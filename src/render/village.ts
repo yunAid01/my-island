@@ -1,3 +1,4 @@
+import {homeHeight} from '../world/home.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {coast,houses,trees,places} from '../world/walk.ts'
@@ -71,7 +72,7 @@ export function village(scene:T.Scene){
  }
  for(let i=0;i<670;i++){
   const x=rand()*21-10.5,z=rand()*21-10.5
-  if(Math.hypot(x,z)>coast(Math.atan2(z,x))-.08)continue
+  if(Math.abs(homeHeight(x,z))>.01)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
   if(i%13||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)

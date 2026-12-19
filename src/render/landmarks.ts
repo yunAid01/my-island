@@ -1,3 +1,4 @@
+import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -33,18 +34,18 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const x=rnd()*16-8,z=-10-rnd()*2.8
    if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3)pine(x,z,.51+rnd()*.52)
   }
-  for(let i=0;i<34;i++){
-   const a=i*2.4,r=12.6+rnd()*.9
+  for(let i=0;i<52;i++){
+   const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
    const w=.16+rnd()*.64
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
-  const lip=height(id,0,-11.3,0)
+  const lip=height(id,0,-11.3,0)+.21
   oval(root,0x44cecf,0,.035,-9.15,1.48,.045,.58)
   for(let i=-5;i<=5;i++){
    const g=group(root,i*.167,0,-9.42)
    const h=lip+.15*rnd()
-   box(g,i%3?0x68dbeb:0xd7ffff,0,h/2,-.94,.21,h+.12,.27).rotation.x=-.457
+   box(g,i%3?0x68dbeb:0xd7ffff,0,h/2,-.76,.21,h+.32,.27).rotation.x=-.457
    oval(g,0xf3ffff,0,.135,rnd()*.34,.24,.13*rnd()+.07,.21)
   }
  }

@@ -1,3 +1,5 @@
+import {breeze} from './render/breeze.ts'
+import {footY} from './world/home.ts'
 import {atlas} from './render/atlas.ts'
 import {landscape} from './render/land.ts'
 import {landmarks} from './render/landmarks.ts'
@@ -18,9 +20,9 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
 const sun=new T.DirectionalLight(0xffedd1,2.25)
-sun.position.set(7,12,6)
+sun.position.set(17,29,15)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.2,far:42})
+Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.2,far:78})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
@@ -31,6 +33,7 @@ scene.add(home)
 const water=landscape(home,'home',0)
 landmarks(home,'home',0)
 const gifts=village(home),players=[friend(home,false),friend(home,true)] as const
+const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
 let active:0|1=0, wave=0,zoom=1,until=0
@@ -107,7 +110,7 @@ home.add(flakes)
 const tour=atlas(scene,home,camera,()=>{reset();resize()})
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
- water(t)
+ water(t);gust(t)
  if(tour.visible()){
   tour.render(t)
   renderer.render(scene,camera)
@@ -118,7 +121,7 @@ function frame(){
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
  const next=step(p.position.x,p.position.z,x,z,dt)
  const other=players[active===0?1:0].root.position
- if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,0,next.z)
+ if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,footY(next.x,next.z),next.z)
  const speed=Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
@@ -131,8 +134,9 @@ function frame(){
  })
  for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
  snow.attributes.position!.needsUpdate=true
- flakes.position.x=Math.sin(t*.54)*.9
- target.lerp(new T.Vector3(p.position.x*.98,0,p.position.z-.92),1-Math.exp(-dt*5))
+ flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
+ flakes.position.z=p.position.z*.75
+ target.lerp(new T.Vector3(p.position.x*.98,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
  camera.position.copy(target).add(new T.Vector3(0,15,21))
  camera.lookAt(target)
  if(t>until)el('note').hidden=true
