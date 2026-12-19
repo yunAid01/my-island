@@ -40,10 +40,11 @@ try{
   assert.equal(await page.getAttribute('[data-id="lava"]','class'),'rival')
   await page.screenshot({path:'screen-map-'+width+'.jpg'})
   await page.click('#fold')
-  await page.click('#openAtlas')
+  await page.press('#openAtlas','Enter')
   await page.screenshot({path:'screen-home-'+width+'.jpg'})
   for(const name of ['용암섬','하늘섬','얼음섬','아마존섬','심해섬','사막섬','다람쥐섬']){
-    await page.click('#next')
+    console.log('review',width,name)
+    await page.press('#next','Enter')
     assert.equal(await page.innerText('#region'),name)
     if(width===1280) await page.screenshot({path:'screen-'+name+'.jpg'})
     else if(name==='하늘섬'){
@@ -51,8 +52,8 @@ try{
      break
     }
   }
-  await page.click('#shuffle')
-  await page.click('#magnify')
+  await page.press('#shuffle','Enter')
+  await page.press('#magnify','Enter')
   if(width===390){
    await page.click('#depart')
    await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:45000})
@@ -60,10 +61,10 @@ try{
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'하늘섬')
    await page.screenshot({path:'screen-sky-arrival.jpg'})
-   await page.click('#openAtlas')
+   await page.press('#openAtlas','Enter')
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='섬 둘러보기',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'꾸익 섬')
-  }else await page.click('#back')
+  }else await page.press('#back','Enter')
   assert.match(await page.innerText('#switch'),/박꾸익/)
   assert.deepEqual(errors,[])
   await page.close()
