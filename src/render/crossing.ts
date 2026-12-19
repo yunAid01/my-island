@@ -1,3 +1,4 @@
+import {motion} from '../world/riding.ts'
 import * as T from 'three'
 import {batch,group,oval,shape} from './toys.ts'
 import {mode} from '../world/harbor.ts'
@@ -94,8 +95,8 @@ export function crossing(scene:T.Scene,id:Region){
   const y=sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
   const pos=mount.position
   pos.set(x,y,z)
-  mount.rotation.y=-Math.atan(.305*Math.cos(x*.095))
-  mount.rotation.x=(sail?.04:.19)*Math.sin(x*.095)
+  const trajectory=motion(x,id)
+  mount.rotation.set(-trajectory.bank,trajectory.yaw,trajectory.pitch,'YXZ')
   globe.position.copy(pos)
   school.position.set(-f.u*15,Math.sin(t),z)
   for(let i=0;i<traces.count;i++){

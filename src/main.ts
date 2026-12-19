@@ -139,7 +139,7 @@ function frame(){
  if(tour.trip.tick(elapsed,t)){
   tour.updateWorld(t)
   const lens=tour.trip.view()
-  players.forEach((a,i)=>a.animate(t+i*.45,0,Math.sin(t*1.3+i*2)>.8))
+  players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!))
   if(lens)scene.fog=null
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
   camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))

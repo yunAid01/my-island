@@ -1,3 +1,4 @@
+import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
 import {group,oval,shape} from './toys.ts'
 const hair=0x30202a,skin=0xffd3aa,ink=0x341d26
@@ -39,7 +40,17 @@ export function friend(scene:T.Scene,park:boolean){
   const path=new T.QuadraticBezierCurve3(new T.Vector3(-.15,-.163,.583),new T.Vector3(.04,-.259,.619),new T.Vector3(.155,-.117,.59))
   shape(head,new T.TubeGeometry(path,12,.019,6,false),ink,0,0,0)
  }
- return {root,animate(t:number,walk:number,wave:boolean){
+ const seated=ridingLimbs(root,park)
+ return {root,ridePose(t:number,inverse:T.Quaternion){
+  seated.rig.visible=true
+  body.position.y=0
+  head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
+  eyes.scale.y=t%4.1<.12?.09:1
+  arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
+  seated.pose(inverse)
+ },animate(t:number,walk:number,wave:boolean){
+  seated.rig.visible=false;head.rotation.y=0
+  arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
   const swing=Math.sin(11*t)*walk
   body.position.y=.026*Math.sin(t*3)+.086*Math.abs(swing)
   head.rotation.x=-.22+.035*Math.sin(3*t)
