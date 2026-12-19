@@ -1,0 +1,21 @@
+export const coast=(a:number)=>19+1.24*Math.sin(3*a)+1.05*Math.cos(5*a)+.57*Math.sin(8*a)
+export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
+export function smooth(a:number,b:number,x:number){
+ const p=Math.max(0,Math.min(1,(x-a)/(b-a)))
+ return p*p*(3-2*p)
+}
+export function homeHeight(x:number,z:number){
+ const r=Math.hypot(x,z),d=r-coast(Math.atan2(z,x))
+ const n=Math.sin(.77*x+.62*z)*.17+Math.sin(x*1.63-z*.54)*.095
+ const beach=-.42*smooth(-3.65,-2.3,d)-.28*smooth(-2.3,.12,d)-2.3*smooth(0,3.3,d)
+ const ridge=Math.min(-z-9.9+.64*Math.sin(x*.51)+n,9.4-Math.abs(x)+n,-d-2)
+ const bluff=2.25*smooth(0,.85,ridge)+2.1*smooth(2.8,3.67,ridge)+n*.55*smooth(0,1,ridge)
+ const hills=smooth(8.65,12,r)*smooth(-3.2,-6,d)*(
+  1.58*Math.exp(-((x-12)**2+(z-2)**2)/23)+.84*Math.exp(-((x+7)**2+(z-11)**2)/11)+.13*(1+Math.sin(x*.78+z*.49)))
+ const channel=Math.abs(x-river(z))
+ const stream=1.67*smooth(2.26,1.03,channel)*smooth(-13,-10,z)
+ return Math.max(-3,beach+bluff+hills-stream)
+}
+export const bridge=(x:number,z:number)=>Math.abs(x+11.5)<3.5&&Math.abs(z)<.93
+export const footY=(x:number,z:number)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):homeHeight(x,z)
+export const groves=[[11,-7],[13,-4],[10,1],[13,4],[9,8],[6,11],[-7,11],[-9,7],[-14,5],[-15,-3],[-6,-8],[7,-8]] as const

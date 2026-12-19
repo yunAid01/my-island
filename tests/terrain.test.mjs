@@ -10,11 +10,11 @@ test('every landscape has a unique footprint and visible relief',()=>{
  const profiles=new Set()
  for(const id of ids){
   const map=[]
-  for(let x=-16;x<=16;x++)for(let z=-16;z<=16;z++){
+  for(let x=-26;x<=26;x++)for(let z=-26;z<=26;z++){
    const h=height(id,x,z,3)
    assert.ok(Number.isFinite(h))
    assert.equal(h,height(id,x,z,3))
-   if(Math.max(Math.abs(x),Math.abs(z))===16)assert.ok(h<-.7,id)
+   if(Math.max(Math.abs(x),Math.abs(z))===26)assert.ok(h<-.7,id)
    map.push(h)
   }
   assert.ok(Math.max(...map)>1.4,id)
