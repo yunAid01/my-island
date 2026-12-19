@@ -2,7 +2,7 @@ import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
-export function landmarks(parent:T.Group,id:Region,seed:number){
+export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
  let n=seed+136
  const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
