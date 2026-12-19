@@ -1,10 +1,17 @@
+import {community} from './render/community.ts'
+import {phenomenon,settle} from './world/community.ts'
+import {life} from './render/life.ts'
+import {pier} from './render/pier.ts'
+import {harbor} from './world/harbor.ts'
+import {breeze} from './render/breeze.ts'
+import {advance,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import {landscape} from './render/land.ts'
 import {landmarks} from './render/landmarks.ts'
 import * as T from 'three'
 import {friend} from './render/friends.ts'
 import {village} from './render/village.ts'
-import {step,places} from './world/walk.ts'
+import {places} from './world/walk.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
@@ -13,14 +20,14 @@ const gl=renderer.getContext()
 const ext=gl.getExtension('WEBGL_debug_renderer_info')
 const software=ext&&/SwiftShader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 renderer.shadowMap.enabled=!software
-if(software)renderer.setPixelRatio(.65)
+if(software)renderer.setPixelRatio(.52)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
 const sun=new T.DirectionalLight(0xffedd1,2.25)
-sun.position.set(7,12,6)
+sun.position.set(99,155,85)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.2,far:42})
+Object.assign(sun.shadow.camera,{left:-138,right:138,top:138,bottom:-138,near:.2,far:380})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
@@ -30,7 +37,8 @@ const home=new T.Scene()
 scene.add(home)
 const water=landscape(home,'home',0)
 landmarks(home,'home',0)
-const gifts=village(home),players=[friend(home,false),friend(home,true)] as const
+const gifts=village(home),players=[friend(scene,false),friend(scene,true)] as const
+const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
 let active:0|1=0, wave=0,zoom=1,until=0
@@ -52,6 +60,7 @@ function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
 window.onkeydown=e=>{
+ if(tour.trip.busy()||tour.chart.opened())return
  if(tour.visible()){
   if(e.code==='Escape')el('back').click()
   if(e.code==='ArrowRight')el('next').click()
@@ -59,6 +68,12 @@ window.onkeydown=e=>{
   return
  }
  if(e.repeat)return
+ if(e.code==='KeyE'){
+  const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())
+  if(Math.abs(p.x-port.x)<2&&p.z>port.start-.5)el('openAtlas').click()
+  else notice('남쪽 깃발이 보이는 부두로 가거나 오른쪽 위 메뉴를 눌러 줘!')
+  return
+ }
  keys.add(e.code)
  if(e.code==='Space'){e.preventDefault();greet()}
  if(e.code==='KeyQ')swap()
@@ -103,37 +118,77 @@ const snow=new T.BufferGeometry(),pts=new Float32Array(750)
 for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
-home.add(flakes)
-const tour=atlas(scene,home,camera,()=>{reset();resize()})
+scene.add(flakes)
+const neighbors=community(home,'home',0)
+const animateHome=life(home,'home',0)
+pier(home,'home',0)
+home.scale.set(span,rise,span)
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
+let previous=0
+let villageKey=''
+let homes:{x:number,z:number}[]=[]
+const label=el('encounter')
+const closeView=new T.Vector3(0,13,13*Math.sqrt(3))
+const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
- water(t)
+ const elapsed=t-previous;previous=t
+ water(t);gust(t);animateHome(t)
+ if(home.visible&&tour.visible())neighbors(t)
+ flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
+ if(tour.trip.tick(elapsed,t)){
+  tour.updateWorld(t)
+  const lens=tour.trip.view()
+  players.forEach((a,i)=>a.animate(t+i*.45,0,Math.sin(t*1.3+i*2)>.8))
+  if(lens)scene.fog=null
+  const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
+  camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
+  camera.lookAt(target)
+  renderer.render(scene,lens??camera)
+  return
+ }
  if(tour.visible()){
   tour.render(t)
   renderer.render(scene,camera)
   return
  }
  const p=players[active].root
+ if(tour.chart.opened())reset()
  const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
- const next=step(p.position.x,p.position.z,x,z,dt)
+ const id=tour.trip.where()
+ if(id!=='home')tour.updateWorld(t)
+ const effect=phenomenon(id,t,p.position.x,p.position.z)
+ const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
+ const message=effect.message||near
+ if(label.textContent!==message){label.textContent=message;label.hidden=!message}
+ const rooted=effect.fall||tour.chart.opened()
+ const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
+ for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
  const other=players[active===0?1:0].root.position
- if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,0,next.z)
- const speed=Math.min(1,Math.hypot(x,z))
+ const key=id+'/'+tour.trip.seed()
+ if(villageKey!==key){
+  villageKey=key
+  homes=id==='deep'?[]:settle(id,tour.trip.seed()).residents
+ }
+ const blocked=homes.some(h=>Math.abs(h.x-next.x)<1.67&&Math.abs(h.z-1.45-next.z)<1.42)
+ if(!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
+ const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
- gifts.forEach((g,i)=>{
+ if(id==='home')gifts.forEach((g,i)=>{
   g.position.y=.46+.09*Math.sin(3*t+i)
   g.rotation.y=t*.75
-  if(!g.visible||Math.hypot(g.position.x-p.position.x,g.position.z-p.position.z)>.97)return
+  if(!g.visible||Math.hypot(g.position.x*span-p.position.x,g.position.z*span-p.position.z)>.97)return
   g.visible=false;bag.add(i);score();greet()
   notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
  })
  for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
  snow.attributes.position!.needsUpdate=true
- flakes.position.x=Math.sin(t*.54)*.9
- target.lerp(new T.Vector3(p.position.x*.98,0,p.position.z-.92),1-Math.exp(-dt*5))
- camera.position.copy(target).add(new T.Vector3(0,15,21))
+ flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
+ flakes.position.z=p.position.z*.75
+ target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
+ camera.position.copy(target).add(zoom===1?closeView:farView)
  camera.lookAt(target)
  if(t>until)el('note').hidden=true
  renderer.render(scene,camera)

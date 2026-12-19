@@ -1,3 +1,4 @@
+import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -9,7 +10,11 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const cone=new T.ConeGeometry(1,1,6)
  const pillar=new T.CylinderGeometry(.78,1,1,7)
  const boulder=new T.DodecahedronGeometry(1,0)
- const at=(x:number,z:number)=>group(root,x,height(id,x,z,seed),z)
+ const at=(x:number,z:number)=>{
+  const g=group(root,x,height(id,x,z,seed),z)
+  if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
+  return g
+ }
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
   g.scale.setScalar(size)
@@ -21,7 +26,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  }
  function palm(x:number,z:number){
   const g=at(x,z)
-  shape(g,pillar,0x996345,0,1,0,.135,2.2,.135).rotation.z=.13
+  shape(g,pillar,0x996345,0,.86,0,.135,2.52,.135).rotation.z=.13
   for(let i=0;i<8;i++){
    const twig=group(g,-.26,2.05,0)
    twig.rotation.y=.785*i
@@ -33,18 +38,18 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const x=rnd()*16-8,z=-10-rnd()*2.8
    if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3)pine(x,z,.51+rnd()*.52)
   }
-  for(let i=0;i<34;i++){
-   const a=i*2.4,r=12.6+rnd()*.9
+  for(let i=0;i<52;i++){
+   const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
    const w=.16+rnd()*.64
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
-  const lip=height(id,0,-11.3,0)
+  const lip=height(id,0,-11.3,0)+.21
   oval(root,0x44cecf,0,.035,-9.15,1.48,.045,.58)
   for(let i=-5;i<=5;i++){
    const g=group(root,i*.167,0,-9.42)
    const h=lip+.15*rnd()
-   box(g,i%3?0x68dbeb:0xd7ffff,0,h/2,-.94,.21,h+.12,.27).rotation.x=-.457
+   box(g,i%3?0x68dbeb:0xd7ffff,0,h/2,-.76,.21,h+.32,.27).rotation.x=-.457
    oval(g,0xf3ffff,0,.135,rnd()*.34,.24,.13*rnd()+.07,.21)
   }
  }
@@ -53,53 +58,16 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const a=i*2.4,r=6+rnd()*4,x=r*Math.cos(a),z=r*Math.sin(a)
    if(height(id,x,z,seed)<-.2)continue
    const g=at(x,z)
-   for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,.26,0,.37,.8+rnd()*1.74,.4)
+   for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,height(id,x+j*.42,z,seed)-g.position.y+.16,0,.37,1.1+rnd()*1.74,.4)
   }
-  oval(root,0xffb326,0,5.45,-2,1.22,.12,1.22)
- }
- if(id==='sky'){
-  for(const [x,z,r] of [[7,-5,3.1],[-1,-1,5.7],[-8,4,2.9],[7,5,3],[-9,-6,2.3]] as const){
-   const g=at(x,z)
-   const depth=r*.87
-   const base=new T.CylinderGeometry(r,.22,depth,14,4)
-   const verts=base.attributes.position!
-   for(let i=0;i<verts.count;i++){
-    const vx=verts.getX(i),vz=verts.getZ(i),y=verts.getY(i)
-    const w=1+.4*(.5-y/depth)+.053*Math.sin(4*Math.atan2(vz,vx)+seed)
-    verts.setXYZ(i,vx*w,y,vz*w)
-   }
-   base.computeVertexNormals()
-   shape(g,base,0x806994,0,-depth*.5-.16,0)
-   shape(g,new T.CylinderGeometry(r*.97,r*1.012,.36,28),0x81d1a1,0,-.12,0)
-   oval(g,0xabe478,0,.018,0,r*.987,.18,r*.987)
-   for(let j=0;j<9;j++){
-    const a=j*2.4+seed
-    const d=.22+rnd()*.53
-    oval(g,0x5cb885,Math.cos(a)*r*.87,.1,Math.sin(a)*r*.87,d,d*.79,d)
-   }
-   if(x===-8||x===7&&z===5){
-    pine(x,z,1.42);pine(x+1,z+.3,.84)
-    continue
-   }
-   for(let k=0;k<6;k++){
-    const a=k*Math.PI/3
-    shape(g,pillar,0xffebba,1.22*Math.cos(a),1,1.22*Math.sin(a),.21,2.4,.21)
-   }
-   shape(g,pillar,0xf8c36b,0,2.3,0,1.72,.32,1.72)
-   shape(g,cone,0x398e9a,0,3.24,0,1.94,1.7,1.94)
-   oval(g,0xffcf55,0,4.16,0,.2)
-  }
-  for(let i=0;i<35;i++){
-   const a=i*2.4,r=8+rnd()*9
-   oval(root,0xf8faff,Math.cos(a)*r,-4+rnd()*2,Math.sin(a)*r,2.2,.88,1.55)
-  }
+  oval(root,0xffb326,0,4.91,-2,1.4,1.16,1.4)
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
    const g=at(x,z)
    for(let j=0;j<10;j++){
     const s=w*(1-j*.09)
-    box(g,j===9?0xffd540:0xdf9347,0,j*w*.098-.24,0,s,w*.2,s)
+    box(g,j===9?0xffd540:0xdf9347,0,j===0?-1.56:j*w*.098-.24,0,s,j===0?3.12+w*.2:w*.2,s)
    }
   }
   palm(-3.4,1);palm(-3.6,2);palm(3.55,.7)
@@ -143,7 +111,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   }
   if(id==='squirrel'&&Math.hypot(x,z)>5&&i%3===0){
    const g=at(x,z)
-   oval(g,0xf7cf92,0,.38,0,.39,.53,.39)
+   oval(g,0xf7cf92,0,.32,0,.39,.61,.39)
    oval(g,0x884325,0,.74,0,.49,.24,.49)
    shape(g,pillar,0x633827,0,1,0,.075,.22,.075)
   }

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const materials=new Map<number,T.MeshStandardMaterial>()
-const sphere=new T.SphereGeometry(1,20,14)
+const sphere=new T.SphereGeometry(1,16,10)
 const cube=new RoundedBoxGeometry(1,1,1,2,.08)
 export function group(p:T.Object3D,x=0,y=0,z=0){
  const g=new T.Group()
@@ -23,7 +23,8 @@ export const oval=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h=w
 export const box=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,cube,c,x,y,z,w,h,d)
 export function batch(root:T.Group){
  const batches=new Map<string,T.Mesh[]>()
- root.updateMatrixWorld(true)
+ root.updateWorldMatrix(true,true)
+ const local=root.matrixWorld.clone().invert()
  root.traverse(o=>{
   if(o instanceof T.Mesh){
    const k=o.geometry.uuid+o.material.uuid
@@ -35,7 +36,7 @@ export function batch(root:T.Group){
  for(const list of batches.values()){
   const m=list[0]!
   const b=new T.InstancedMesh(m.geometry,m.material,list.length)
-  list.forEach((a,i)=>b.setMatrixAt(i,a.matrixWorld))
+  list.forEach((a,i)=>b.setMatrixAt(i,a.matrixWorld.clone().premultiply(local)))
   b.castShadow=b.receiveShadow=true
   root.add(b)
  }

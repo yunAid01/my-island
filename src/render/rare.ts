@@ -1,0 +1,59 @@
+import * as T from 'three'
+import {oval,shape} from './toys.ts'
+import type {Region} from '../world/terrain.ts'
+const horn=new T.ConeGeometry(1,1,12)
+const ivory=0xfff6df,ink=0x302442,gold=0xffc847
+export function rareAnimal(g:T.Group,id:Region){
+ const fox=id==='ice'||id==='desert'
+ const ray=id==='deep',bird=id==='lava',dragon=id==='sky',frog=id==='amazon'
+ const color={home:0xfff7df,ice:0xb4efff,desert:0xffba66,deep:0x7069de,sky:0x49d4c6,amazon:0xffc637,lava:0xfff2a9,squirrel:0xffe5ba}[id]
+ const accent=id==='ice'?0x7d79ec:id==='desert'?0xed7650:0xff95a9
+ if(ray){
+  oval(g,color,0,.58,0,.94,.28,1.19)
+  oval(g,0x72e9fe,0,.56,-1.54,.066,.08,1.38)
+  for(const s of [-1,1]){
+   oval(g,color,s*1.14,.61,0,1.34,.147,.71).rotation.z=s*.16
+   oval(g,ink,s*.42,.72,.86,.084)
+   for(let k=0;k<4;k++)oval(g,ivory,s*(.68+.35*k),.8+.027*k,0,.058)
+  }
+ }else{
+  oval(g,color,0,.55,-.18,.52,.51,.71)
+  oval(g,ivory,0,.43,.265,.36,.37,.26)
+  oval(g,color,0,1.03,.34,.66,frog?.39:.55,.56)
+  for(const s of [-1,1]){
+   oval(g,color,s*.27,.158,.14,.225,.161,.27)
+   if(fox){
+    const w=id==='ice'?.285:.36
+    shape(g,horn,color,s*.415,1.639,.29,w,.94,.26).rotation.z=-s*.24
+    shape(g,horn,accent,s*.415,1.639,.414,w*.62,.61,.168).rotation.z=-s*.24
+    oval(g,ivory,s*.331,.904,.652,.365,.182,.14).rotation.z=s*.26
+   }else if(frog){
+    oval(g,color,s*.37,1.33,.47,.245)
+    oval(g,color,s*.48,.29,-.26,.37,.24,.42)
+   }else if(id==='home'||id==='squirrel'){
+    const h=id==='home'?.67:.24
+    oval(g,color,s*.31,1.42+h*.55,.31,.177,h,.14).rotation.z=-s*.23
+    oval(g,accent,s*.31,1.42+h*.55,.401,.104,h*.76,.068).rotation.z=-s*.23
+   }else{
+    for(let k=0;k<4;k++)
+     oval(g,dragon?[0xf99094,0xffcf5c,0x7fd58e,0x9c9cfa][k]!:k%2?gold:ivory,
+      s*(.78+.21*k),.57+.238*k,-.2,.64,.145,.235).rotation.z=s*.58
+    shape(g,horn,gold,s*.31,1.61,.17,.125,dragon?.69:.48,.115).rotation.z=-s*.35
+   }
+   const y=frog?1.32:1.11
+   oval(g,ink,s*.266,y,frog?.67:.853,.078,.11,.053)
+   oval(g,ivory,s*.263,y+.046,frog?.711:.898,.026)
+  }
+  if(!frog){
+   oval(g,ivory,0,.929,.84,.24,.153,.17)
+   oval(g,bird?gold:ink,0,.98,.99,.09,.064,bird?.16:.062)
+  }
+  if(fox||id==='squirrel'){
+   const bush=id==='squirrel'?.57:.36
+   oval(g,color,.64,.814,-.63,bush,.79,bush).rotation.z=-.58
+   oval(g,id==='ice'?0x8d8cf2:ivory,1.01,1.34,-.63,.27,.36,.29).rotation.z=-.74
+  }
+  if(dragon)for(let i=0;i<8;i++)oval(g,color,.45*Math.sin(i*.53),.49+.065*i,-.68-.18*i,.226-.018*i)
+ }
+ for(let j=0;j<6;j++)oval(g,0xffeb78,Math.cos(j*2.4)*1.21,1.53+.158*j,Math.sin(j*2.4),.052,.104,.052)
+}

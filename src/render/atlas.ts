@@ -1,41 +1,92 @@
+import {community} from './community.ts'
+import {life} from './life.ts'
+import {installChart} from './chart.ts'
+import {pier} from './pier.ts'
+import {sight} from './sight.ts'
+import {weather} from './weather.ts'
+import {voyage} from './voyage.ts'
+import {span,rise} from '../world/journey.ts'
+import {skyGarden} from './sky.ts'
 import * as T from 'three'
 import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
 
-const descriptions=['북쪽 솔숲과 두 단의 절벽','분화구와 용암 골짜기','구름 위 다섯 봉우리','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
+const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호 궁전과 진주빛 해저 마을','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
+ let visit:(t:number,p?:T.Vector3)=>string=()=>''
  let update=(t:number)=>{}
  const remote=new T.Group()
+ const skyColor=scene.background
+ const waterFog=new T.FogExp2(0x116488,.018)
+ const blue=new T.Color(0x116488)
+ function environment(deep:boolean){
+  scene.background=deep?blue:skyColor
+  scene.fog=deep&&!visible()?waterFog:null
+ }
  scene.add(remote)
  const panel=el('atlas'),canvas=el('view')
  const visible=()=>!panel.hidden
  function clear(){
   remote.traverse(o=>{
    if(o instanceof T.Mesh){
-    if(o instanceof T.InstancedMesh)o.dispose()
+    if(o instanceof T.InstancedMesh){
+     o.dispose()
+     if(o.userData.ownGeometry||o.userData.owned)o.geometry.dispose()
+     if(o.userData.owned||o.userData.ownMaterial)o.material.dispose()
+    }
     else {o.geometry.dispose();o.material.dispose()}
    }
   })
+  visit=()=>''
   remote.clear()
+  environment(false)
+  remote.position.set(0,0,0)
+  update=()=>{}
  }
+ const trip=voyage(scene,home,remote,actors,target,restore,clear)
+ el('depart').onclick=()=>trip.fly(ids[index]!,seed)
  function select(i:number){
   clear()
+  remote.scale.setScalar(1)
+  remote.visible=true
   index=(i+ids.length)%ids.length
   const id=ids[index]!
+  if(id==="sky")pitch=.47
+  else if(pitch===.47)pitch=.68
   home.visible=index===0
+  environment(id==='deep')
+  el('depart').hidden=index===0
+  actors.forEach(a=>a.visible=index===0)
   el('region').textContent=names[index]!
   el('subtitle').textContent=descriptions[index]!
   el('shuffle').hidden=index===0
   el('shuffle').textContent='다른 지형 · '+(seed+1)
   if(index){
    update=landscape(remote,id,seed)
-   landmarks(remote,id,seed)
+   if(id==='sky'){
+    const drift=update,flow=skyGarden(remote,seed)
+    update=t=>{drift(t);flow(t)}
+   }
+   else landmarks(remote,id,seed)
+   visit=community(remote,id,seed)
+   pier(remote,id,seed)
+   const reveal=sight(remote,actors)
+   const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
+   update=t=>{landscapeFrame(t);air(t);inhabitants(t);reveal(!visible())}
+   remote.scale.set(span,rise,span)
   }
  }
+ const chart=installChart(i=>{
+  if(!visible())el('openAtlas').click()
+  select(i)
+ },()=>el('depart').click())
+ el('mapBtn').onclick=()=>chart.show('home')
+ el('atlasMap').onclick=()=>chart.show(ids[index]!)
  el('openAtlas').onclick=()=>{
+  if(trip.where()!=='home'){trip.fly(trip.where(),trip.seed());return}
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1
@@ -46,7 +97,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('shuffle').onclick=()=>{seed=(seed+1)%100;select(index)}
  el('magnify').onclick=()=>{scale=scale===1?.72:scale===.72?.5:1}
  el('back').onclick=()=>{
-  panel.hidden=true;clear();home.visible=true
+  panel.hidden=true;clear();home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   restore()
  }
@@ -62,12 +113,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,render(t:number){
-  if(index)update(t)
-  const a=innerWidth/innerHeight,h=Math.max(13,16/a)*scale
-  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:140})
+ return {visible,chart,trip,visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+  if(index){update(t);visit(t)}
+  const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
+  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()
-  camera.position.set(54*Math.sin(yaw)*Math.cos(pitch),54*Math.sin(pitch)+1.5,54*Math.cos(yaw)*Math.cos(pitch))
+  camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))
   camera.lookAt(0,1.5,0)
  }}
 }

@@ -1,4 +1,4 @@
-import {coast} from './walk.ts'
+import {homeHeight} from './home.ts'
 import type {IslandId} from './islands.ts'
 
 export const ids=['home','lava','sky','ice','amazon','deep','desert','squirrel'] as const satisfies readonly ('home'|IslandId)[]
@@ -16,13 +16,7 @@ export function height(id:Region,x:number,z:number,seed:number){
  const shore=(h:number,margin=edge)=>max(-3,min(h,margin*1.45-.72))
  const mound=(cx:number,cz:number,w:number)=>exp(-((x-cx)**2+(z-cz)**2)/(w*w))
  switch(id){
-  case 'home':{
-   const d=r-coast(a)
-   const beach=-.42*ease(-.22,.3,d)-.16*ease(.25,2,d)-1.45*ease(1.85+.31*sin(a*7),3.4,d)
-   const ridge=min(3.9-abs(z+11.2),9.7-abs(x),d+.28)+n*.35
-   const bluff=2.35*ease(0,.62,ridge)+1.65*ease(1.55,2,ridge)+.18*n
-   return d<-.47?0:max(beach,min(bluff,ridge*2.5-.09))
-  }
+  case 'home': return homeHeight(x,z)
   case 'lava':{
    const radial=hypot(x,z+2)+n*.54
    const cone=6.9*exp(-((radial-1.95)**2)/10.6)

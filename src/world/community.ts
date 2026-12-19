@@ -1,0 +1,55 @@
+import {ids,type Region} from './terrain.ts'
+import {harbor,span} from './harbor.ts'
+import {ground} from './journey.ts'
+
+const roster={
+ home:['보리','하루','푸름','소담','밤송이깨비','풀잎뿔새','달빛토끼'],
+ lava:['재리','홍옥','불티','탄이','숯불도깨비','용암날개','백금불새'],
+ sky:['하늘','바람','노을','새벽','천둥뿔','구름가오리','무지개비룡'],
+ ice:['서리','눈비','겨울','빙수','서리뿔','설원올빼미','오로라여우'],
+ amazon:['나비','초록','두리','라임','이끼정령','독가시날개','황금개구리'],
+ deep:['물결','산호','소라','해초','복어깨비','해마날개','별빛가오리'],
+ desert:['해솔','오아','여울','노을비','모래뿔','유리날개','월광여우'],
+ squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
+}
+export function settle(id:Region,seed:number){
+ const {start,x}=harbor(id,seed)
+ const names=roster[id]
+ const residents:{name:string,x:number,z:number}[]=[],wild:{name:string,x:number,z:number,rare:boolean}[]=[]
+ const center=id==='home'?[0,-2]:id==='sky'?[x,start-9]:[x,start-10]
+ const rare=(seed+ids.indexOf(id)*3)%9===0
+ for(let j=0;j<1800&&residents.length<4;j++){
+  const a=j*2.4+seed,r=5+Math.sqrt(j)
+  const u=center[0]!+r*Math.cos(a),v=center[1]!+r*Math.sin(a)
+  if(v>start-2||Math.abs(u-x)<2.8||residents.some(p=>Math.hypot(p.x-u,p.z-v)<5.25))continue
+  const y=ground(id,seed,u,v)
+  if(y===null||![[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dz])=>Math.abs((ground(id,seed,u+dx!,v+dz!)??-100)-y)<1.2))continue
+  residents.push({name:names[residents.length]!,x:u,z:v})
+ }
+ for(let j=0;j<1100&&wild.length<14;j++){
+  const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))
+  const u=r*Math.cos(a),v=r*Math.sin(a)
+  if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
+  const special=rare&&wild.length===3
+  wild.push({x:u,z:v,rare:special,name:names[special?6:4+wild.length%2]!})
+ }
+ return {residents,wild}
+}
+export function phenomenon(id:Region,t:number,x:number,z:number){
+ const c=(t+1)%13,burst=c>1.72&&c<2.48
+ let dx=0,dz=0,fall=false,message=''
+ if(id==='desert'&&c<6){dx=.89*Math.sin(c*Math.PI/6);message='모래 돌풍!  ← 쪽으로 버텨 줘'}
+ if(id==='lava'){
+  const hit=c>3.1&&c<4.2&&Math.hypot(x,z+2*span)<26
+  fall=burst||hit
+  if(c<1.72)message='땅이 울려! 분화구에서 멀리 떨어져!'
+  else if(fall)message=hit?'화산탄 충격!':'흔들흔들… 넘어졌어!'
+  else if(c<4.35)message='분화 중! 분화구 주변을 피해 줘'
+ }
+ if(id==='sky'&&c<5){dx=.27*Math.sin(c*2);message='구름길에 옆바람이 불어와'}
+ if(id==='deep'&&c<6){dz=-.29;message='따뜻한 해류를 타고 있어'}
+ if(id==='amazon'&&c<4){dz=.18;message='강바람이 등을 밀어!'}
+ if(id==='ice'&&c<5){dx=-.32;message='눈보라에 발이 미끄러져!'}
+ if(id==='squirrel'&&c<4){dx=.18*Math.cos(t*3);message='도토리 바람이 불어와!'}
+ return {x:dx,z:dz,fall,message}
+}
