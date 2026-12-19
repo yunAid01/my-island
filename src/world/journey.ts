@@ -3,7 +3,8 @@ import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
 import {footY} from './home.ts'
 
-export const span=2,rise=1.4
+import {span,rise,harbor} from './harbor.ts'
+export {span,rise}
 function skyFloor(x:number,z:number,seed:number){
  let floor:number|null=null
  for(const [cx,cz,r,h] of peaks){
@@ -23,6 +24,8 @@ function skyFloor(x:number,z:number,seed:number){
  return floor
 }
 export function ground(id:Region,seed:number,wx:number,wz:number){
+ const dock=harbor(id,seed)
+ if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y
  const x=wx/span,z=wz/span
  if(id==='home')return valid(x,z)?footY(x,z)*rise:null
  if(id==='sky'){
@@ -36,15 +39,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  return h<-.39?null:h*rise
 }
 export function landing(id:Region,seed:number){
- const [cx,cz]=id==='sky'?[-6,2]:id==='ice'||id==='amazon'?[12,7]:id==='deep'?[9,11]:[0,11]
- for(let i=0;i<1000;i++){
-  const x=cx+.5*Math.sqrt(i)*Math.cos(2.4*i),z=cz+.5*Math.sqrt(i)*Math.sin(2.4*i)
-  const a=ground(id,seed,x-.94,z),b=ground(id,seed,x+.94,z)
-  if(a===null||b===null||Math.min(a,b)<0)continue
-  if(![-1,0,1].every(k=>[-.6,0,.6].every(d=>ground(id,seed,x+k*1.27,z+d)!==null)))continue
-  return [{x:x-.94,y:a,z},{x:x+.94,y:b,z}] as const
- }
- throw Error('Missing landing area on '+id)
+ const {x,y,end}=harbor(id,seed)
+ const z=end-1.34
+ return [{x:x-.94,y,z},{x:x+.94,y,z}] as const
 }
 export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number){
  const speed=5.6*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))

@@ -1,3 +1,5 @@
+import {pier} from './pier.ts'
+import {sight} from './sight.ts'
 import {weather} from './weather.ts'
 import {voyage} from './voyage.ts'
 import {span,rise} from '../world/journey.ts'
@@ -22,7 +24,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     if(o instanceof T.InstancedMesh){
      o.dispose()
      if(o.userData.ownGeometry||o.userData.owned)o.geometry.dispose()
-     if(o.userData.owned)o.material.dispose()
+     if(o.userData.owned||o.userData.ownMaterial)o.material.dispose()
     }
     else {o.geometry.dispose();o.material.dispose()}
    }
@@ -55,8 +57,10 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
+   pier(remote,id,seed)
+   const reveal=sight(remote,actors)
    const landscapeFrame=update,air=weather(remote,id,seed)
-   update=t=>{landscapeFrame(t);air(t)}
+   update=t=>{landscapeFrame(t);air(t);reveal(!visible())}
    remote.scale.set(span,rise,span)
   }
  }

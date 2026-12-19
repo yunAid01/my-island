@@ -18,7 +18,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
   const falls=x===-1||h>4||x===-8
   for(let j=0;j<r*13;j++){
    const a=j*2.4,d=r*rim(a,phase)
-   if(falls&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
+   if((falls||x===7&&z===5)&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
    const edge=group(g,d*Math.cos(a),-.12,d*Math.sin(a))
    const w=.18+rand()*.37
    oval(edge,j%2?0x339465:0x79b944,0,0,0,w,w*.74,w)

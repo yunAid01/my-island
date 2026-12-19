@@ -1,3 +1,5 @@
+import {pier} from './render/pier.ts'
+import {harbor} from './world/harbor.ts'
 import {breeze} from './render/breeze.ts'
 import {advance,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
@@ -63,6 +65,12 @@ window.onkeydown=e=>{
   return
  }
  if(e.repeat)return
+ if(e.code==='KeyE'){
+  const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())
+  if(Math.abs(p.x-port.x)<2&&p.z>port.start-.5)el('openAtlas').click()
+  else notice('남쪽 깃발이 보이는 부두로 가거나 오른쪽 위 메뉴를 눌러 줘!')
+  return
+ }
  keys.add(e.code)
  if(e.code==='Space'){e.preventDefault();greet()}
  if(e.code==='KeyQ')swap()
@@ -108,6 +116,7 @@ for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
 scene.add(flakes)
+pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
 let previous=0
