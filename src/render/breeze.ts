@@ -108,7 +108,7 @@ export function breeze(scene:T.Scene){
   o.material=m
   m.onBeforeCompile=shader=>{
    shader.uniforms.windTime=time
-   shader.vertexShader='uniform float windTime;\n'+gust+shader.vertexShader.replace('#include <begin_vertex>',`
+   shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     vec3 transformed=position;
     vec3 world=(instanceMatrix*vec4(position,1.)).xyz;
     vec3 sway=vec3(.098,-.018,.04)*breeze(world.xz,windTime)*smoothstep(.02,2.1,world.y+.6);
