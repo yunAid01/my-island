@@ -1,3 +1,6 @@
+import {atlas} from './render/atlas.ts'
+import {landscape} from './render/land.ts'
+import {landmarks} from './render/landmarks.ts'
 import * as T from 'three'
 import {friend} from './render/friends.ts'
 import {village} from './render/village.ts'
@@ -23,7 +26,11 @@ sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
 sun.shadow.bias=-.00035
 scene.add(sun,new T.HemisphereLight(0xfff8ed,0xffddca,1.65))
-const gifts=village(scene),players=[friend(scene,false),friend(scene,true)] as const
+const home=new T.Scene()
+scene.add(home)
+const water=landscape(home,'home',0)
+landmarks(home,'home',0)
+const gifts=village(home),players=[friend(home,false),friend(home,true)] as const
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
 let active:0|1=0, wave=0,zoom=1,until=0
@@ -45,6 +52,12 @@ function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
 window.onkeydown=e=>{
+ if(tour.visible()){
+  if(e.code==='Escape')el('back').click()
+  if(e.code==='ArrowRight')el('next').click()
+  if(e.code==='ArrowLeft')el('prev').click()
+  return
+ }
  if(e.repeat)return
  keys.add(e.code)
  if(e.code==='Space'){e.preventDefault();greet()}
@@ -90,9 +103,16 @@ const snow=new T.BufferGeometry(),pts=new Float32Array(750)
 for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
-scene.add(flakes)
+home.add(flakes)
+const tour=atlas(scene,home,camera,()=>{reset();resize()})
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
+ water(t)
+ if(tour.visible()){
+  tour.render(t)
+  renderer.render(scene,camera)
+  return
+ }
  const p=players[active].root
  const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')

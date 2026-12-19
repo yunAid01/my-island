@@ -11,6 +11,21 @@ form>*{width:100%}input{background:#eee9d8;text-align:center;margin:16px 0 10px}
 #game{touch-action:none;user-select:none;position:fixed;inset:0}
 canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:flex;align-items:center;gap:9px}header{left:4vw;top:5vh;background:#fffae9;padding:12px 19px;border-radius:27px;box-shadow:0 5px 15px #0002}b{color:#197661;font-size:18px}#score{border-left:1px solid #c8c5af;padding-left:10px}aside{right:4vw;top:5vh}footer{right:4vw;bottom:6vh;flex-wrap:wrap;justify-content:end;max-width:56vw}#note{left:50%;translate:-50%;bottom:20%;width:max-content;max-width:90%;text-align:center;padding:13px 22px;background:#413524de;color:#fffce5;border-radius:24px;pointer-events:none}#pad{left:5vw;bottom:6vh;border-radius:50%;width:114px;height:114px;background:#fffae960;border:3px solid #fffae9aa;justify-content:center}#knob{background:#fffbe6;border-radius:50%;width:48px;height:48px;box-shadow:0 3px 9px #473e2830}#tips{position:absolute;bottom:2vh;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #362817;pointer-events:none;font-size:13px}
 [hidden]{display:none!important}@media(pointer:coarse),(max-width:720px){#tips{display:none}button{padding:12px 15px;font-size:14px}header{font-size:13px;padding:9px 14px}aside{flex-direction:column;align-items:end}#note{bottom:28%}#pad{width:99px;height:99px}}
+
+#openAtlas{background:#236958;color:#fff8dc}
+.tour header,.tour aside,.tour #note,.tour #pad,.tour #tips,.tour footer{display:none}
+#atlas{position:absolute;inset:0;pointer-events:none;text-align:center}
+#atlas button{pointer-events:auto}
+#atlas nav,#atlas div{position:absolute;left:50%;translate:-50%;display:flex;align-items:center;justify-content:center;gap:9px;width:96%}
+#atlas nav{top:4vh}
+#atlas div{bottom:5vh}
+#atlas section{padding:11px 22px;background:#fff9e9;border-radius:26px;box-shadow:0 4px 0 #43331330}
+#atlas span{display:block;font-size:13px;margin-top:3px}
+#atlas nav button{font-size:24px;padding:8px 18px}
+#back{background:#166453;color:white}
+#atlas p{position:absolute;bottom:14vh;width:100%;color:white;text-shadow:0 1px 5px #152b46;font-size:13px}
+@media(max-width:550px){#atlas button{font-size:13px;padding:12px}#atlas section{padding:10px 14px}#atlas span{font-size:12px}}
+@media(max-height:540px){#atlas p{display:none}#atlas nav{top:2vh}#atlas div{bottom:2vh}}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
@@ -27,10 +42,13 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 </main></section>
 <section id="game" hidden><canvas id="view"></canvas>
 <header><b>꾸익 섬</b><span id="score"></span></header>
-<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button></aside>
+<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="openAtlas">섬 둘러보기</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
 <footer><button id="again" hidden>다시 찾기</button><button id="wave">손 흔들기</button><button onclick="location.reload()">나가기</button></footer>
 <div id="tips">WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 |　한 기기 체험판</div>
+<section id="atlas" hidden><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
+<p>드래그해서 회전 · 좌우로 섬 선택</p>
+<div><button id="shuffle">다른 지형</button><button id="magnify">배율 변경</button><button id="back">산책으로</button></div></section>
 <div id="note" role="status" hidden></div></section>
 <script>
 const form=document.querySelector('form'),msg=document.getElementById('error')

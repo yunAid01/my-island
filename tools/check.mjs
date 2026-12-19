@@ -21,7 +21,7 @@ try{
  for(const [width,height] of [[1280,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height}})
   const errors=[]
-  page.on('console',m=>console.log(m.text().slice(0,200)))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   page.on('pageerror',err=>errors.push(err.message))
   await page.goto('http://127.0.0.1:4173/')
   await page.fill('#pass',process.env.ISLAND_PASS)
@@ -32,6 +32,18 @@ try{
   await page.click('#zoom')
   await page.click('#wave')
   await page.screenshot({path:'screen-'+width+'.jpg'})
+  await page.click('#openAtlas')
+  await page.screenshot({path:'screen-home-'+width+'.jpg'})
+  for(const name of ['용암섬','하늘섬','얼음섬','아마존섬','심해섬','사막섬','다람쥐섬']){
+    await page.click('#next')
+    assert.equal(await page.innerText('#region'),name)
+    if(width===1280) await page.screenshot({path:'screen-'+name+'.jpg'})
+    else break
+  }
+  await page.click('#shuffle')
+  await page.click('#magnify')
+  await page.click('#back')
+  assert.match(await page.innerText('#switch'),/박꾸익/)
   assert.deepEqual(errors,[])
   await page.close()
  }

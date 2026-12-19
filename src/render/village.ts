@@ -45,29 +45,9 @@ function evergreen(root:T.Group,x:number,z:number,holiday=false){
   oval(star,0xffc12f,Math.sin(a)*.15,Math.cos(a)*.15,0,.122,.248,.102).rotation.z=-a
  }
 }
-function islandLayer(parent:T.Group,offset:number,height:number,color:number){
- const s=new T.Shape()
- for(let i=0;i<160;i++){
-  const a=i*Math.PI/80,r=coast(a)+offset
-  const x=Math.cos(a)*r,z=-Math.sin(a)*r
-  if(i===0)s.moveTo(x,z)
-  else s.lineTo(x,z)
- }
- s.closePath()
- const geo=new T.ExtrudeGeometry(s,{depth:.38,bevelThickness:.09,bevelSize:.09,bevelSegments:3})
- geo.rotateX(-Math.PI/2)
- shape(parent,geo,color,0,height-.47,0)
-}
 export function village(scene:T.Scene){
  const root=group(scene)
  const grain=new T.SphereGeometry(1,5,3)
- islandLayer(root,0,0,0x94cf56)
- islandLayer(root,.14,-.17,0xd6914e)
- islandLayer(root,1.9,-.46,0xffd887)
- islandLayer(root,2.32,-.57,0xffedb2)
- islandLayer(root,2.57,-.625,0xe7ffff)
- islandLayer(root,3.5,-.66,0x5adbd2)
- box(root,0x21b7ca,0,-.87,0,140,.32,140)
  for(const x of houses)cottage(root,x)
  for(const [x,z] of trees){
   const g=group(root,x,0,z)
@@ -75,14 +55,14 @@ export function village(scene:T.Scene){
   for(let i=0;i<8;i++){
    const a=i*Math.PI/4
    oval(g,i%2?0x459953:0x5fa947,.77*Math.cos(a),1.88+.18*Math.sin(i*3),.77*Math.sin(a),.76,.84,.77)
-   oval(g,0xf74e3d,1.27*Math.cos(a),1.82,1.27*Math.sin(a),.195,.195,.195)
+   oval(g,0xf74e3d,1.47*Math.cos(a),1.89,1.47*Math.sin(a),.195,.195,.195)
   }
   oval(g,0x76bb48,0,2.67,0,1.17,.99,1.15)
  }
  evergreen(root,0,-1.6,true)
  let n=981
  function rand(){n=(n*16807)%2147483647;return n/2147483647}
- const sand=0xeec17a
+ const sand=0xf2c684
  oval(root,sand,0,.006,.35,3.34,.024,2.73)
  for(let i=0;i<24;i++){
   const f=i/24
@@ -97,10 +77,6 @@ export function village(scene:T.Scene){
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
   oval(root,0xffbf28,x,.199,z,.068)
   oval(root,0x4a9d4a,x,.07,z,.036,.094,.035)
- }
- for(let i=0;i<135;i++){
-  const a=rand()*Math.PI*2,r=13+rand()*12
-  oval(root,0x9aece3,r*Math.cos(a),-.697,r*Math.sin(a),rand()*.48+.09,.015,.056)
  }
  batch(root)
  return places.map(([x,z],i)=>{

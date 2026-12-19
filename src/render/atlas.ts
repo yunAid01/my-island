@@ -1,0 +1,73 @@
+import * as T from 'three'
+import {ids,names} from '../world/terrain.ts'
+import {landscape} from './land.ts'
+import {landmarks} from './landmarks.ts'
+
+const descriptions=['북쪽 솔숲과 쌍단 절벽','분화구와 용암 골짜기','구름 위 다섯 봉우리','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
+const el=(id:string)=>document.getElementById(id)!
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void){
+ let index=0,seed=0,yaw=0,pitch=.68,scale=1
+ let update=(t:number)=>{}
+ const remote=new T.Group()
+ scene.add(remote)
+ const panel=el('atlas'),canvas=el('view')
+ const visible=()=>!panel.hidden
+ function clear(){
+  remote.traverse(o=>{
+   if(o instanceof T.Mesh){
+    if(o instanceof T.InstancedMesh)o.dispose()
+    else {o.geometry.dispose();o.material.dispose()}
+   }
+  })
+  remote.clear()
+ }
+ function select(i:number){
+  clear()
+  index=(i+ids.length)%ids.length
+  const id=ids[index]!
+  home.visible=index===0
+  el('region').textContent=names[index]!
+  el('subtitle').textContent=descriptions[index]!
+  el('shuffle').hidden=index===0
+  el('shuffle').textContent='다른 지형 · '+(seed+1)
+  if(index){
+   update=landscape(remote,id,seed)
+   landmarks(remote,id,seed)
+  }
+ }
+ el('openAtlas').onclick=()=>{
+  panel.hidden=false
+  el('game').classList.add('tour')
+  yaw=0;pitch=.68;scale=1
+  select(0)
+ }
+ el('prev').onclick=()=>select(index-1)
+ el('next').onclick=()=>select(index+1)
+ el('shuffle').onclick=()=>{seed=(seed+1)%100;select(index)}
+ el('magnify').onclick=()=>{scale=scale===1?.72:scale===.72?.5:1}
+ el('back').onclick=()=>{
+  panel.hidden=true;clear();home.visible=true
+  el('game').classList.remove('tour')
+  restore()
+ }
+ let lastX=0,lastY=0
+ canvas.onpointerdown=e=>{
+  if(!visible())return
+  canvas.setPointerCapture(e.pointerId)
+  lastX=e.clientX;lastY=e.clientY
+ }
+ canvas.onpointermove=e=>{
+  if(!visible()||!canvas.hasPointerCapture(e.pointerId))return
+  yaw-=(e.clientX-lastX)*.008
+  pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
+  lastX=e.clientX;lastY=e.clientY
+ }
+ return {visible,render(t:number){
+  if(index)update(t)
+  const a=innerWidth/innerHeight,h=Math.max(13,16/a)*scale
+  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:140})
+  camera.updateProjectionMatrix()
+  camera.position.set(54*Math.sin(yaw)*Math.cos(pitch),54*Math.sin(pitch)+1.5,54*Math.cos(yaw)*Math.cos(pitch))
+  camera.lookAt(0,1.5,0)
+ }}
+}
