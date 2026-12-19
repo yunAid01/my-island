@@ -27,7 +27,14 @@ export function surface(id:Region){
    q+=dot(q,q.yzx+33.33);
    float grain=fract((q.x+q.y)*q.z)-.5;
    float fade=1.-smoothstep(.08,.38,length(fwidth(p)));
-   diffuseColor.rgb*=1.+fade*(${pattern[id]});
+   vec2 cell=p*2.6;
+   vec2 tile=floor(cell);
+   vec2 local=fract(cell)-.5;
+   float seed=fract(sin(dot(tile,vec2(13.17,41.71)))*415.76);
+   local.x+=.28*sin(41.*seed);
+   local.y+=.25*cos(67.*seed);
+   float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
+   diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
    ${id==='deep'?`
     vec2 u=p*.94;
     for(int j=0;j<3;j++)u+=.55*sin(u.yx*1.4+tide*.57+float(j));
