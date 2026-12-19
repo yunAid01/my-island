@@ -1,0 +1,121 @@
+import * as T from 'three'
+import {friend} from './render/friends.ts'
+import {village} from './render/village.ts'
+import {step,places} from './world/walk.ts'
+
+const el=(id:string)=>document.getElementById(id)!
+const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
+scene.background=new T.Color(0x96e3ec)
+const sun=new T.DirectionalLight(0xffedd1,2.25)
+sun.position.set(7,12,6)
+sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.2,far:42})
+sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.mapSize.set(2048,2048)
+sun.shadow.normalBias=.028
+sun.shadow.bias=-.00035
+scene.add(sun,new T.HemisphereLight(0xfff8ed,0xffddca,1.65))
+const gifts=village(scene),players=[friend(scene,false),friend(scene,true)] as const
+players[0].root.position.set(-.86,0,1.6)
+players[1].root.position.set(.86,0,1.6)
+let active:0|1=0, wave=0,zoom=1,until=0
+const keys=new Set<string>(),clock=new T.Clock()
+const pad=el('pad'),knob=el('knob')
+let dx=0,dz=0,touch=-1
+function steer(e:PointerEvent){
+ if(e.pointerId!==touch)return
+ const rect=pad.getBoundingClientRect()
+ dx=(e.clientX-rect.left-rect.width/2)/35
+ dz=(e.clientY-rect.top-rect.height/2)/35
+ const len=Math.max(1,Math.hypot(dx,dz))
+ dx/=len;dz/=len
+ knob.style.transform='translate('+dx*31+'px,'+dz*31+'px)'
+}
+pad.onpointerdown=e=>{touch=e.pointerId;pad.setPointerCapture(touch);steer(e)}
+pad.onpointermove=steer
+function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
+pad.onlostpointercapture=reset
+window.onblur=reset
+window.onkeydown=e=>{
+ if(e.repeat)return
+ keys.add(e.code)
+ if(e.code==='Space'){e.preventDefault();greet()}
+ if(e.code==='KeyQ')swap()
+}
+window.onkeyup=e=>keys.delete(e.code)
+function notice(text:string){
+ el('note').textContent=text
+ until=clock.elapsedTime+3.4
+ el('note').hidden=false
+}
+function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
+function swap(){
+ active=active===0?1:0
+ el('switch').textContent=(active?'박꾸익':'윤꾸익')+'  ⇄'
+ notice(active?'박꾸익의 산책':'윤꾸익의 산책')
+ greet()
+}
+function resize(){
+ const a=innerWidth/innerHeight,h=(a<1?6.6:5.35)*zoom
+ Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a})
+ camera.updateProjectionMatrix()
+ renderer.setSize(innerWidth,innerHeight)
+}
+window.onresize=resize
+el('switch').onclick=swap
+el('wave').onclick=greet
+el('zoom').onclick=()=>{
+ zoom=zoom===1?1.85:1
+ el('zoom').textContent=zoom===1?'멀리 보기':'가까이 보기'
+ resize()
+}
+resize()
+const bag=new Set<number>()
+function score(){
+ el('score').textContent='선물  '+bag.size+' / '+gifts.length
+ el('again').hidden=bag.size!==gifts.length
+}
+el('again').onclick=()=>{bag.clear();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
+const target=new T.Vector3(0,0,.18)
+const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
+const snow=new T.BufferGeometry(),pts=new Float32Array(750)
+for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
+snow.setAttribute('position',new T.BufferAttribute(pts,3))
+const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
+scene.add(flakes)
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
+ const p=players[active].root
+ const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+ const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+ const next=step(p.position.x,p.position.z,x,z,dt)
+ const other=players[active===0?1:0].root.position
+ if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,0,next.z)
+ const speed=Math.min(1,Math.hypot(x,z))
+ if(speed>.04)p.rotation.y=Math.atan2(x,z)
+ players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
+ gifts.forEach((g,i)=>{
+  g.position.y=.46+.09*Math.sin(3*t+i)
+  g.rotation.y=t*.75
+  if(!g.visible||Math.hypot(g.position.x-p.position.x,g.position.z-p.position.z)>.97)return
+  g.visible=false;bag.add(i);score();greet()
+  notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
+ })
+ for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
+ snow.attributes.position!.needsUpdate=true
+ flakes.position.x=Math.sin(t*.54)*.9
+ target.lerp(new T.Vector3(p.position.x*.98,0,p.position.z-.92),1-Math.exp(-dt*5))
+ camera.position.copy(target).add(new T.Vector3(0,15,21))
+ camera.lookAt(target)
+ if(t>until)el('note').hidden=true
+ renderer.render(scene,camera)
+}
+score()
+notice('광장과 해안에서 선물 5개를 찾아봐!')
+el('game').hidden=false
+el('login').hidden=true
+renderer.setAnimationLoop(frame)
