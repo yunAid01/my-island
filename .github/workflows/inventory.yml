@@ -1,7 +1,7 @@
 name: Reference inventory
 on:
-  push:
-    branches: [work/reference-index]
+  pull_request:
+    branches: [work/island-foundation]
 permissions:
   contents: read
 jobs:
