@@ -1,3 +1,4 @@
+import {cottage} from './village.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
 import {group,oval,box,batch} from './toys.ts'
@@ -19,7 +20,12 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   if(i<4){
    const x=p.x,z=p.z-1.45
    const y=ground(id,seed,x,z)
-   if(y!==null&&id!=='deep'){
+   if(y!==null&&id==='home'){
+    const lot=group(houses,x/span,y/rise,z/span)
+    lot.scale.set(1/span,1.41/rise,1/span)
+    const cabin=cottage(lot,0,0,hat)
+    cabin.rotation.y=x<0?.15:-.15
+   }else if(y!==null&&id!=='deep'){
     const house=group(houses,x/span,y/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)
     box(house,0x996349,0,-.52,0,3,1.36,2.44)
@@ -67,7 +73,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
    const x=neighbor?p.x+(pair!.x-p.x)*meet*.68:p.x+1.74*Math.cos(a)
-   const z=neighbor?p.z+.65+.44*Math.sin(a)+(pair!.z-p.z)*meet*.68:p.z+1.41*Math.sin(a)
+   const z=neighbor?p.z+(id==='home'?1.35:.65)+.44*Math.sin(a)+(pair!.z-p.z)*meet*.68:p.z+1.41*Math.sin(a)
    const floor=ground(id,seed,x,z)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!

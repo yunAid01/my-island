@@ -43,7 +43,7 @@ const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
 const pets=[companion(scene,false),companion(scene,true)]
-pets.forEach((pet,i)=>pet.root.position.set(i?2.25:-2.25,0,2.04))
+pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 let active:0|1=0, wave=0,zoom=1,until=0
 const keys=new Set<string>(),clock=new T.Clock()
 const pad=el('pad'),knob=el('knob')
@@ -180,7 +180,8 @@ function frame(){
   villageKey=key
   homes=id==='deep'?[]:settle(id,tour.trip.seed()).residents
  }
- const blocked=homes.some(h=>Math.abs(h.x-next.x)<1.67&&Math.abs(h.z-1.45-next.z)<1.42)
+ const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
+ const blocked=petOverlap||homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
  if(!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)

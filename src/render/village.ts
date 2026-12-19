@@ -4,10 +4,10 @@ import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {coast,houses,trees,places} from '../world/walk.ts'
 
-function cottage(root:T.Group,x:number){
- const g=group(root,x,0,-4)
+export function cottage(root:T.Group,x:number,z=-4,paint?:number){
+ const g=group(root,x,0,z)
  g.rotation.y=x<0?.16:-.16
- const roof=x<0?0xe35b44:0x269a90,wood=0x955033
+ const roof=paint??(x<0?0xe35b44:0x269a90),wood=0x955033
  box(g,0xffdfa0,0,1,0,3.18,2,2.34)
  box(g,wood,0,.155,0,3.29,.31,2.41)
  box(g,0xe99d5c,0,2.06,0,3.4,.24,2.64)
@@ -17,7 +17,7 @@ function cottage(root:T.Group,x:number){
  for(let i=0;i<10;i++){
   const z=-1.385+i*.308
   shape(g,forms.roof,i%2?roof:x<0?0xc74838:0x207b78,0,2.12,z,1.99,1.94,.165)
-  shape(g,forms.roof,0xfff6e4,0,2.224,z,1.99,1.88,.159)
+  shape(g,forms.roof,0xfff6e4,0,2.224,z,1.99,1.88,.157)
  }
  for(const s of [-1,1]){
   box(g,wood,1.49*s,1.15,1.18,.119,1.89,.11)
@@ -49,6 +49,7 @@ function cottage(root:T.Group,x:number){
   box(g,0xc77843,s*1.04,.7,1.37,.85,.13,.27)
  }
  for(let i=0;i<10;i++)oval(g,[0xf95448,0xffe779,0xfdf8ed][i%3]!,i*.35-1.575,1.81+.04*i**1.2/5,1.34,.071)
+ return g
 }
 function evergreen(root:T.Group,x:number,z:number,holiday=false){
  const g=group(root,x,0,z)
