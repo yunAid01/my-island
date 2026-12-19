@@ -60,6 +60,7 @@ function islandLayer(parent:T.Group,offset:number,height:number,color:number){
 }
 export function village(scene:T.Scene){
  const root=group(scene)
+ const grain=new T.SphereGeometry(1,5,3)
  islandLayer(root,0,0,0x94cf56)
  islandLayer(root,.14,-.17,0xd6914e)
  islandLayer(root,1.9,-.46,0xffd887)
@@ -83,15 +84,15 @@ export function village(scene:T.Scene){
  function rand(){n=(n*16807)%2147483647;return n/2147483647}
  const sand=0xeec17a
  oval(root,sand,0,.006,.35,3.34,.024,2.73)
- for(let i=0;i<48;i++){
-  const f=i/48
+ for(let i=0;i<24;i++){
+  const f=i/24
   oval(root,sand,.55*Math.sin(f*6),.006,f*9,1.12,.017,.48)
   for(const side of [-1,1])oval(root,sand,side*(1+f*3),.005,.35-2.97*f,.73,.015,.74)
  }
- for(let i=0;i<1500;i++){
+ for(let i=0;i<670;i++){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(Math.hypot(x,z)>coast(Math.atan2(z,x))-.08)continue
-  oval(root,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
+  shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
   if(i%13||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
   oval(root,0xffbf28,x,.199,z,.068)

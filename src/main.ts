@@ -6,7 +6,11 @@ import {step,places} from './world/walk.ts'
 const el=(id:string)=>document.getElementById(id)!
 const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
-renderer.shadowMap.enabled=true
+const gl=renderer.getContext()
+const ext=gl.getExtension('WEBGL_debug_renderer_info')
+const software=ext&&/SwiftShader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+renderer.shadowMap.enabled=!software
+if(software)renderer.setPixelRatio(.65)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)

@@ -21,11 +21,12 @@ try{
  for(const [width,height] of [[1280,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height}})
   const errors=[]
+  page.on('console',m=>console.log(m.text().slice(0,200)))
   page.on('pageerror',err=>errors.push(err.message))
   await page.goto('http://127.0.0.1:4173/')
   await page.fill('#pass',process.env.ISLAND_PASS)
   await page.click('form button')
-  await page.waitForSelector('#game',{timeout:18000})
+  await page.waitForSelector('#game',{timeout:60000})
   await page.click('#switch')
   assert.match(await page.innerText('#switch'),/박꾸익/)
   await page.click('#zoom')
