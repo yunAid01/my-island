@@ -10,7 +10,11 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const cone=new T.ConeGeometry(1,1,6)
  const pillar=new T.CylinderGeometry(.78,1,1,7)
  const boulder=new T.DodecahedronGeometry(1,0)
- const at=(x:number,z:number)=>group(root,x,height(id,x,z,seed),z)
+ const at=(x:number,z:number)=>{
+  const g=group(root,x,height(id,x,z,seed),z)
+  if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
+  return g
+ }
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
   g.scale.setScalar(size)

@@ -1,3 +1,5 @@
+import {surface} from './surface.ts'
+import {reef} from './reef.ts'
 import {clouds} from './clouds.ts'
 import {sea} from './sea.ts'
 import * as T from 'three'
@@ -9,7 +11,7 @@ const palettes:Record<Region,number[]> = {
  sky:[0xe5d5fe,0x806da1,0x7dd6a5,0xc6ed8b,0x679ade,0xfbf3ff],
  ice:[0x98dcfa,0x468cc2,0xd4f6ff,0xffffff,0x155693,0x59cef1],
  amazon:[0xc9b45c,0x846447,0x5ab048,0x277f49,0x0d6266,0x40bda4],
- deep:[0x8469b9,0x3c407d,0x318e9f,0x7172c4,0x111942,0x227dad],
+ deep:[0x5aa2ad,0x3c607d,0x68bdae,0x7172c4,0x111942,0x227dad],
  desert:[0xffedb9,0xc36b39,0xffca70,0xe69347,0x087d92,0x50ded4],
  squirrel:[0xeebe65,0x8f4831,0xd8a43a,0x99b444,0x246f88,0x81d3bb]
 }
@@ -47,9 +49,14 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   shade.toArray(rgb,3*i)
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
- const land=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.92}))
+ const {mat,time}=surface(id)
+ const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
+ if(id==='deep'){
+  const shimmer=reef(parent,seed)
+  return (t:number)=>{time.value=t;shimmer(t)}
+ }
  const water=sea(id,geo,colors)
 
  parent.add(water)

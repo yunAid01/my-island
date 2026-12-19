@@ -64,7 +64,7 @@ export function breeze(scene:T.Scene){
  const leaf=new T.SphereGeometry(1,8,6)
  for(const [x,z] of groves){
   const g=group(root,x,homeHeight(x,z),z)
-  g.scale.setScalar(.86+random()*.33)
+  g.scale.set(.4,.76,.4).multiplyScalar(.86+random()*.33)
   shape(g,trunk,0x875332,0,1,0)
   for(let i=0;i<6;i++){
    const a=i*1.257,r=i===5?0:.82

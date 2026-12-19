@@ -1,3 +1,4 @@
+import {life} from './life.ts'
 import {installChart} from './chart.ts'
 import {pier} from './pier.ts'
 import {sight} from './sight.ts'
@@ -10,12 +11,18 @@ import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
 
-const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
+const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호 궁전과 진주빛 해저 마을','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
 const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let update=(t:number)=>{}
  const remote=new T.Group()
+ const skyColor=scene.background
+ const blue=new T.Color(0x116488)
+ function environment(deep:boolean){
+  scene.background=deep?blue:skyColor
+  scene.fog=deep&&!visible()?new T.FogExp2(0x116488,.018):null
+ }
  scene.add(remote)
  const panel=el('atlas'),canvas=el('view')
  const visible=()=>!panel.hidden
@@ -31,6 +38,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
   })
   remote.clear()
+  environment(false)
   remote.position.set(0,0,0)
   update=()=>{}
  }
@@ -45,6 +53,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   if(id==="sky")pitch=.47
   else if(pitch===.47)pitch=.68
   home.visible=index===0
+  environment(id==='deep')
   el('depart').hidden=index===0
   actors.forEach(a=>a.visible=index===0)
   el('region').textContent=names[index]!
@@ -60,8 +69,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    else landmarks(remote,id,seed)
    pier(remote,id,seed)
    const reveal=sight(remote,actors)
-   const landscapeFrame=update,air=weather(remote,id,seed)
-   update=t=>{landscapeFrame(t);air(t);reveal(!visible())}
+   const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
+   update=t=>{landscapeFrame(t);air(t);inhabitants(t);reveal(!visible())}
    remote.scale.set(span,rise,span)
   }
  }
@@ -99,12 +108,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,chart,trip,updateWorld:(t:number)=>update(t),render(t:number){
+ return {visible,chart,trip,updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index)update(t)
   const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
-  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:230})
+  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()
-  camera.position.set(96*Math.sin(yaw)*Math.cos(pitch),96*Math.sin(pitch)+1.5,96*Math.cos(yaw)*Math.cos(pitch))
+  camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))
   camera.lookAt(0,1.5,0)
  }}
 }

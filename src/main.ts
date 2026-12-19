@@ -1,3 +1,4 @@
+import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
 import {harbor} from './world/harbor.ts'
 import {breeze} from './render/breeze.ts'
@@ -22,9 +23,9 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
 const sun=new T.DirectionalLight(0xffedd1,2.25)
-sun.position.set(29,50,25)
+sun.position.set(99,155,85)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:.2,far:125})
+Object.assign(sun.shadow.camera,{left:-138,right:138,top:138,bottom:-138,near:.2,far:380})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
@@ -116,6 +117,7 @@ for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
 scene.add(flakes)
+const animateHome=life(home,'home',0)
 pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
@@ -123,7 +125,7 @@ let previous=0
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- water(t);gust(t)
+ water(t);gust(t);animateHome(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  if(tour.trip.tick(Math.max(dt,Math.min(.2,elapsed)),t)){
   tour.updateWorld(t)
@@ -161,7 +163,7 @@ function frame(){
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
  target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
- camera.position.copy(target).add(new T.Vector3(0,15,21))
+ camera.position.copy(target).add(new T.Vector3(0,18,20))
  camera.lookAt(target)
  if(t>until)el('note').hidden=true
  renderer.render(scene,camera)

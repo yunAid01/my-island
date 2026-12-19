@@ -61,6 +61,7 @@ export function village(scene:T.Scene){
   oval(g,0x76bb48,0,2.67,0,1.17,.99,1.15)
  }
  evergreen(root,0,-1.6,true)
+ for(const obj of root.children)obj.scale.set(.38,.66,.38)
  let n=981
  function rand(){n=(n*16807)%2147483647;return n/2147483647}
  const sand=0xf2c684
@@ -82,6 +83,7 @@ export function village(scene:T.Scene){
  batch(root)
  return places.map(([x,z],i)=>{
   const g=group(scene,x,.42,z),c=i%2?0x8463c9:0xf45146
+  g.scale.set(.26,.56,.26)
   box(g,c,0,0,0,.64,.55,.64)
   box(g,0xffdf62,0,0,0,.11,.58,.67)
   box(g,0xffdf62,0,0,0,.67,.58,.11)

@@ -1,3 +1,4 @@
+import {surface} from './surface.ts'
 import * as T from 'three'
 import {rim} from '../world/sky.ts'
 
@@ -39,7 +40,7 @@ export function mesa(parent:T.Object3D,r:number,phase:number){
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setIndex(faces)
  geo.computeVertexNormals()
- const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true}))
+ const mesh=new T.Mesh(geo,surface('sky').mat)
  mesh.castShadow=mesh.receiveShadow=true
  parent.add(mesh)
 }

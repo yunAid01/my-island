@@ -18,7 +18,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
   box(port,0x754832,s*1.37,-.31,length/2,.24,.32,length)
   for(let i=0;i<5;i++){
    const z=.29+(length-.58)*i/4
-   const low=id==='sky'?-.62:-1.8-y
+   const low=id==='sky'?-.62:id==='deep'?-11-y:-3.4-y
    box(port,0x754530,s*1.68,(low+.78)/2,z,.27,.78-low,.27)
    box(port,color,s*1.68,.78,z,.36,.2,.36)
    if(i===4)oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)

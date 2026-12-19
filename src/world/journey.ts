@@ -27,6 +27,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  const dock=harbor(id,seed)
  if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y
  const x=wx/span,z=wz/span
+ if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
  if(id==='home')return valid(x,z)?footY(x,z)*rise:null
  if(id==='sky'){
   const floor=skyFloor(x,z,seed)

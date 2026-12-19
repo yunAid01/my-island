@@ -43,8 +43,8 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   const pos=mount.root.position
   mount.root.visible=true
   const fly=route==='fly',dive=route==='dive'
-  const surface=-.71+.068*Math.sin(t*5)
-  const depth=dive?3.4*T.MathUtils.smoothstep(v,.36,.88):0
+  const surface=(away&&dive?port.y+.68:-1.73)+.068*Math.sin(t*5)
+  const depth=dive?(away?-4.3:3.4)*T.MathUtils.smoothstep(v,.36,.88):0
   pos.set(port.x+Math.sin(u*2*Math.PI)*2.8,
    fly?port.y+1.1+v*11:surface-depth,
    port.end+(fly?-1.23+v*7:1.52+v*16))
