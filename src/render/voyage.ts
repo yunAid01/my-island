@@ -1,3 +1,6 @@
+import {boarding} from '../world/boarding.ts'
+import {lean} from '../world/riding.ts'
+import {mountPose} from './rider.ts'
 import {passage} from '../world/passage.ts'
 import {outfit} from './outfit.ts'
 import {crossing} from './crossing.ts'
@@ -10,6 +13,9 @@ import {islands} from '../world/islands.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void){
+ const seated=actors.map(()=>0)
+ const posture=actors.map(()=>({pitch:0,roll:0}))
+ const joints=actors.map(()=>new T.Quaternion())
  const scenes=new Map<Region,ReturnType<typeof crossing>>()
  const outfits=new Map<Region,T.Group[]>()
  let view:T.Camera|null=null
@@ -51,17 +57,18 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   const dest=away?location:'home'
   const port=harbor(dest,variant)
   const route=mode(location)
-  const v=f.approach
+  const v=boarding(start,0).travel
   const pos=mount.root.position
   mount.root.visible=true
   const fly=route==='fly',dive=route==='dive'
   const surface=(away&&dive?port.y+.68:-1.73)+.068*Math.sin(t*5)
   const depth=dive?(away?-4.3:3.4)*T.MathUtils.smoothstep(v,.36,.88):0
-  pos.set(port.x+Math.sin(u*2*Math.PI)*2.8,
-   fly?port.y+1.1+v*11:surface-depth,
-   port.end+(fly?-1.23+v*7:1.52+v*16))
+  pos.set(port.x+Math.sin(u*2*Math.PI)*2.8*v,
+   fly?port.y+.32+v*11:T.MathUtils.lerp(port.y-.23,surface-depth,v),
+   port.end+1.65+v*(fly?7:16))
   curtain.style.background=dive?'#124469':'#f4fbff'
-  mount.root.rotation.y=(u<.5?-1:1)*(fly?.26:1.18)
+  mount.root.rotation.y=(u<.5?-1:1)*1.36*v
+  mount.root.rotation.z=(fly?.21:dive?-.13:.025)*Math.sin(Math.PI*v)*(f.arrival?-1:1)
   mount.root.rotation.x=0
   if(f.crossing)view=stage.draw(f,start,mount.root)
   mount.flap(t)
@@ -70,10 +77,19 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   if(el('route').textContent!==line)el('route').textContent=line
   el('route').style.setProperty('--progress',100*u+'%')
   actors.forEach((actor,i)=>{
-   const offset=i?.71:-.71
-   const y=location==='sky'||location==='amazon'||location==='desert'?.105:location==='deep'?.476:.389
-   actor.position.set(offset,y,0).applyEuler(mount.root.rotation).add(pos)
-   actor.rotation.set(mount.root.rotation.x*.58,mount.root.rotation.y+.49+.29*Math.sin(t*1.54+i),mount.root.rotation.z*.7)
+   const e=mount.root.rotation
+   const body=lean(posture[i]!,{yaw:e.y,pitch:e.z,bank:-e.x},dt)
+   posture[i]=body
+   joints[i]=mountPose(actor,mount.root,location,i,body)
+   const f=boarding(start,i)
+   seated[i]=f.sit
+   if(f.sit<1){
+    const dock=landing(dest,variant)[1-i]!
+    const from=new T.Vector3(dock.x,dock.y,dock.z)
+    actor.position.lerp(from,1-f.sit)
+    actor.position.y+=f.lift
+    actor.quaternion.slerp(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),start<10?0:Math.PI),1-f.sit)
+   }
   })
   target.copy(pos);target.y+=.86
   curtain.style.opacity=String(f.fade)
@@ -81,7 +97,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    start=-1;mount.root.visible=false
    const pair=landing(dest,variant)
    actors.forEach((actor,i)=>{
-    const p=pair[i]!
+    const p=pair[1-i]!
     actor.rotation.set(0,Math.PI,0)
     actor.position.set(p.x,p.y,p.z)
    })
@@ -97,5 +113,5 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   }
   return true
  }
- return {fly,tick,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
+ return {fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
 }

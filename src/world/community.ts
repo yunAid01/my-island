@@ -18,6 +18,12 @@ export function settle(id:Region,seed:number){
  const residents:{name:string,x:number,z:number}[]=[],wild:{name:string,x:number,z:number,rare:boolean}[]=[]
  const center=id==='home'?[0,-2]:id==='sky'?[x,start-9]:[x,start-10]
  const rare=(seed+ids.indexOf(id)*3)%9===0
+ if(id==='home'){
+  for(const side of [-1,1]){
+   residents.push({name:names[residents.length]!,x:side*5.48,z:-.68})
+   residents.push({name:names[residents.length]!,x:side*10.95,z:-2.31})
+  }
+ }
  for(let j=0;j<1800&&residents.length<4;j++){
   const a=j*2.4+seed,r=5+Math.sqrt(j)
   const u=center[0]!+r*Math.cos(a),v=center[1]!+r*Math.sin(a)
