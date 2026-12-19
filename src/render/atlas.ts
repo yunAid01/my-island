@@ -3,7 +3,7 @@ import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
 
-const descriptions=['북쪽 솔숲과 쌍단 절벽','분화구와 용암 골짜기','구름 위 다섯 봉우리','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
+const descriptions=['북쪽 솔숲과 두 단의 절벽','분화구와 용암 골짜기','구름 위 다섯 봉우리','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
 const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
