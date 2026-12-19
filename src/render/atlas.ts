@@ -25,6 +25,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
   })
   remote.clear()
+  update=()=>{}
  }
  function select(i:number){
   clear()
@@ -39,7 +40,10 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   el('shuffle').textContent='다른 지형 · '+(seed+1)
   if(index){
    update=landscape(remote,id,seed)
-   if(id==='sky')skyGarden(remote,seed)
+   if(id==='sky'){
+    const drift=update,flow=skyGarden(remote,seed)
+    update=t=>{drift(t);flow(t)}
+   }
    else landmarks(remote,id,seed)
   }
  }

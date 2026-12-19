@@ -31,8 +31,7 @@ export function clouds(parent:T.Object3D,seed:number){
  const sea=new T.Mesh(sheet,mat)
  sea.position.y=-10
  parent.add(sea)
- const banks=new T.Group()
- parent.add(banks)
+
  const puff=new T.SphereGeometry(1,16,12)
  const v=puff.attributes.position!
  const colors=new Float32Array(v.count*3)
@@ -58,9 +57,9 @@ export function clouds(parent:T.Object3D,seed:number){
    cloud.setMatrixAt(i*12+j,m.matrix)
   }
  }
- banks.add(cloud)
+ parent.add(cloud)
  return (t:number)=>{
   sea.position.x=4*Math.sin(.047*t)
-  banks.position.set(1.3*Math.sin(.145*t),.28*Math.sin(.41*t),.67*Math.cos(.17*t))
+  cloud.position.set(1.3*Math.sin(.145*t),.28*Math.sin(.41*t),.67*Math.cos(.17*t))
  }
 }

@@ -1,9 +1,11 @@
+import {waterfall} from './waterfall.ts'
 import * as T from 'three'
 import {peaks,rim} from '../world/sky.ts'
 import {mesa} from './mesa.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
 export function skyGarden(parent:T.Object3D,seed:number){
+ const time={value:0}
  const props=group(parent)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
  const hoop=new T.TorusGeometry(1,.085,8,48)
@@ -13,8 +15,10 @@ export function skyGarden(parent:T.Object3D,seed:number){
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase)
   const g=group(props,x,h,z)
+  const falls=x===-1||h>4||x===-8
   for(let j=0;j<r*13;j++){
    const a=j*2.4,d=r*rim(a,phase)
+   if(falls&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
    const edge=group(g,d*Math.cos(a),-.12,d*Math.sin(a))
    const w=.18+rand()*.37
    oval(edge,j%2?0x339465:0x79b944,0,0,0,w,w*.74,w)
@@ -24,6 +28,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
      oval(edge,k%2?0x297b5a:0x539f43,.15*Math.sin(k),-.21*k,.1*Math.cos(k),.115,.195,.14)
    }
    const b=rand()*.72+.13
+   if((b<.54&&x!==-1&&h<4)||(b<.43&&x===-1))continue
    const flower=group(g,b*d*Math.cos(a),.17,b*d*Math.sin(a))
    for(let k=0;k<3;k++)
     oval(flower,j%3?0xffdf66:0xff817c,.12*Math.cos(k*2.1),.02,.12*Math.sin(k*2.1),.084)
@@ -32,6 +37,15 @@ export function skyGarden(parent:T.Object3D,seed:number){
    const a=3.18+j*.73+rand()*.18
    const tree=group(g,r*.71*Math.cos(a),0,r*.71*Math.sin(a))
    tree.scale.setScalar(.6+rand()*.57)
+   tree.rotation.y=rand()*6.28
+   if(x===-9||x===7&&z>0){
+    shape(tree,trunk,0x774039,0,1.1,0,.19,2.3,.19)
+    for(let k=0;k<8;k++){
+     const d=k===7?0:.64
+     oval(tree,k===7?0xffc7af:k%2?0xff8991:0xec6377,d*Math.cos(k*2.4),k===7?2.64:1.93+.33*rand(),d*Math.sin(k*2.4),.78,.7,.78)
+    }
+    continue
+   }
    shape(tree,trunk,0x976040,0,1,0,.17,2.2,.17).rotation.z=.13
    for(let k=0;k<9;k++){
     const frond=group(tree,-.27,2,0)
@@ -62,19 +76,15 @@ export function skyGarden(parent:T.Object3D,seed:number){
    oval(g,0x56ded7,0,.12,0,r*.51,.09,r*.48)
    for(let k=0;k<7;k++)oval(g,0xfff8dc,Math.cos(k)*r*.49,.22,Math.sin(k)*r*.48,.25,.2,.29)
   }
-  if(x===-1||h>4||x===-8){
-   const width=r*.155,end=r*rim(Math.PI/2,phase)+.48
-   for(let k=-5;k<=5;k++){
-    const u=k*width*.17
-    const curve=new T.CatmullRomCurve3([
-     new T.Vector3(u,.16,.38),new T.Vector3(u,.18,end*.72),
-     new T.Vector3(u,.15,end-.2),new T.Vector3(u,-.28,end+.23),
-     new T.Vector3(u,-2,end+.6),new T.Vector3(u*1.26,-h-5.2,end+.86)])
-    const ribbon=new T.Mesh(new T.TubeGeometry(curve,40,width*.113,6,false),
-     new T.MeshBasicMaterial({color:k%3?0x52dcef:0xb4faff}))
-    ribbon.position.set(x,h,z)
-    parent.add(ribbon)
+  if(falls){
+   const width=r*.155,end=r*rim(Math.PI/2,phase)+.46
+   const river=waterfall(width,end,h,time)
+   river.position.set(x,h,z)
+   parent.add(river)
+   for(let k=-7;k<=7;k++){
+    const u=k*width*.145
     oval(g,0xf3ffff,u*1.7,-h-5,end+rand(),.65,.36+rand()*.7,.75)
+    oval(g,0xe9ffff,u,.24+rand()*.07,end-.26+rand()*.25,.12,.08+rand()*.12,.15)
    }
   }
   if(x!==-1){
@@ -91,4 +101,5 @@ export function skyGarden(parent:T.Object3D,seed:number){
  batch(props)
  for(const obj of props.children)if(obj instanceof T.InstancedMesh)
   obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk
+ return (t:number)=>{time.value=t}
 }
