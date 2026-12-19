@@ -22,3 +22,6 @@ test('sand pushes, lava warns before knockdown, calm time is safe',()=>{
  assert.ok(phenomenon('lava',1,0,0).fall)
  assert.equal(phenomenon('lava',9,0,0).fall,false)
 })
+test('the initial plaza and the center of each arrival path stay clear of houses',()=>{
+ for(const p of settle('home',0).residents)assert.ok(Math.abs(p.x)>2.75)
+})

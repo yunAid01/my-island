@@ -70,7 +70,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
     actor.position.set(p.x,p.y,p.z)
    })
    target.copy(actors[0]!.position)
-   if(returning){clear();location='home'}
+   if(returning){clear();location='home';variant=0}
    el('game').classList.remove('tour')
    el('route').hidden=true
    el('place').textContent=names[ids.indexOf(location)]!

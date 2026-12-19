@@ -1,5 +1,5 @@
 import {community} from './render/community.ts'
-import {phenomenon} from './world/community.ts'
+import {phenomenon,settle} from './world/community.ts'
 import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
 import {harbor} from './world/harbor.ts'
@@ -125,6 +125,8 @@ pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
 let previous=0
+let villageKey=''
+let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
 const closeView=new T.Vector3(0,13,13*Math.sqrt(3))
 const farView=new T.Vector3(0,18,20)
@@ -132,7 +134,7 @@ function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
  water(t);gust(t);animateHome(t)
- if(home.visible)neighbors(t)
+ if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  if(tour.trip.tick(Math.max(dt,Math.min(.2,elapsed)),t)){
   tour.updateWorld(t)
@@ -160,7 +162,13 @@ function frame(){
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
  const other=players[active===0?1:0].root.position
- if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
+ const key=id+'/'+tour.trip.seed()
+ if(villageKey!==key){
+  villageKey=key
+  homes=id==='deep'?[]:settle(id,tour.trip.seed()).residents
+ }
+ const blocked=homes.some(h=>Math.abs(h.x-next.x)<1.67&&Math.abs(h.z-1.45-next.z)<1.42)
+ if(!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))

@@ -19,7 +19,7 @@ export function habitat(id:Region,seed:number){
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)
  for(let i=0;i<4600&&result.length<(id==='home'?505:272);i++){
-  const local=i<120
+  const local=i<26
   const x=local?port.x+(rnd()-.5)*19:(rnd()*2-1)*radius
   const z=local?port.start-rnd()*14:(rnd()*2-1)*radius
   if(id==='home'&&Math.hypot(x,z)<11||Math.abs(x-port.x)<2.4&&z>port.start-4)continue

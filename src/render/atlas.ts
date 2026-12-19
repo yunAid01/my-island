@@ -20,10 +20,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  let update=(t:number)=>{}
  const remote=new T.Group()
  const skyColor=scene.background
+ const waterFog=new T.FogExp2(0x116488,.018)
  const blue=new T.Color(0x116488)
  function environment(deep:boolean){
   scene.background=deep?blue:skyColor
-  scene.fog=deep&&!visible()?new T.FogExp2(0x116488,.018):null
+  scene.fog=deep&&!visible()?waterFog:null
  }
  scene.add(remote)
  const panel=el('atlas'),canvas=el('view')

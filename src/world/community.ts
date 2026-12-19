@@ -16,12 +16,12 @@ export function settle(id:Region,seed:number){
  const {start,x}=harbor(id,seed)
  const names=roster[id]
  const residents:{name:string,x:number,z:number}[]=[],wild:{name:string,x:number,z:number,rare:boolean}[]=[]
- const center=id==='home'?[0,6]:id==='sky'?[x,start-9]:[x,start-10]
+ const center=id==='home'?[0,-2]:id==='sky'?[x,start-9]:[x,start-10]
  const rare=(seed+ids.indexOf(id)*3)%9===0
  for(let j=0;j<1800&&residents.length<4;j++){
-  const a=j*2.4+seed,r=3+Math.sqrt(j)
+  const a=j*2.4+seed,r=5+Math.sqrt(j)
   const u=center[0]!+r*Math.cos(a),v=center[1]!+r*Math.sin(a)
-  if(v>start-2||residents.some(p=>Math.hypot(p.x-u,p.z-v)<4))continue
+  if(v>start-2||Math.abs(u-x)<2.8||residents.some(p=>Math.hypot(p.x-u,p.z-v)<5.25))continue
   const y=ground(id,seed,u,v)
   if(y===null||![[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dz])=>Math.abs((ground(id,seed,u+dx!,v+dz!)??-100)-y)<1.2))continue
   residents.push({name:names[residents.length]!,x:u,z:v})
