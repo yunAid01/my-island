@@ -9,7 +9,7 @@ function locate(id:Region,seed:number):Port{
  if(id==='home')return {x:0,start:16*span,end:20*span,y:-.56}
  if(id==='deep')return {x:3*span,start:7*span,end:11.6*span,y:1.68}
  const h=(x:number,z:number)=>height(id,x/span,z/span,seed)*rise
- const center=id==='ice'||id==='amazon'||id==='deep'?5*span:0
+ const center=id==='ice'||id==='amazon'?5*span:0
  for(let j=0;j<45;j++){
   const x=center+(j%2?1:-1)*Math.ceil(j/2)*.7
   let shore=14*span

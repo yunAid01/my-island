@@ -26,7 +26,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i)
-  pos.setY(i,height(id,x,z,seed))
+  if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>15.9){
+   pos.setXYZ(i,Math.abs(x)>15.9?110*Math.sign(x):x,-3,Math.abs(z)>15.9?110*Math.sign(z):z)
+  }else pos.setY(i,height(id,x,z,seed))
  }
  geo.computeVertexNormals()
  const wet=new T.Color(0xb58856)

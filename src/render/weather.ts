@@ -24,7 +24,7 @@ export function weather(parent:T.Object3D,id:Region,seed:number){
  })
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  return (seconds:number)=>{
-  const t=reduced?seconds*.17:seconds,cycle=(t+1)%13
+  const t=reduced?seconds*.17:seconds,cycle=(seconds+1)%13
   const quake=id==='lava'&&!reduced&&cycle<2.8?.048*Math.sin(cycle*45)*Math.sin(cycle*Math.PI/2.8):0
   parent.position.x=quake
   data.forEach(({a,r,s,x,z,y},i)=>{

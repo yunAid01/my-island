@@ -1,3 +1,5 @@
+import {community} from './render/community.ts'
+import {phenomenon} from './world/community.ts'
 import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
 import {harbor} from './world/harbor.ts'
@@ -117,15 +119,20 @@ for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
 scene.add(flakes)
+const neighbors=community(home,'home',0)
 const animateHome=life(home,'home',0)
 pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
 let previous=0
+const label=el('encounter')
+const closeView=new T.Vector3(0,13,13*Math.sqrt(3))
+const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
  water(t);gust(t);animateHome(t)
+ if(home.visible)neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  if(tour.trip.tick(Math.max(dt,Math.min(.2,elapsed)),t)){
   tour.updateWorld(t)
@@ -145,10 +152,16 @@ function frame(){
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
  const id=tour.trip.where()
  if(id!=='home')tour.updateWorld(t)
- const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,x,z,dt)
+ const effect=phenomenon(id,t,p.position.x,p.position.z)
+ const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
+ const message=effect.message||near
+ if(label.textContent!==message){label.textContent=message;label.hidden=!message}
+ const rooted=effect.fall||tour.chart.opened()
+ const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
+ for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
  const other=players[active===0?1:0].root.position
  if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
- const speed=Math.min(1,Math.hypot(x,z))
+ const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
  if(id==='home')gifts.forEach((g,i)=>{
@@ -163,7 +176,7 @@ function frame(){
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
  target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
- camera.position.copy(target).add(new T.Vector3(0,18,20))
+ camera.position.copy(target).add(zoom===1?closeView:farView)
  camera.lookAt(target)
  if(t>until)el('note').hidden=true
  renderer.render(scene,camera)

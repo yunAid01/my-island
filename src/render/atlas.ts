@@ -1,3 +1,4 @@
+import {community} from './community.ts'
 import {life} from './life.ts'
 import {installChart} from './chart.ts'
 import {pier} from './pier.ts'
@@ -15,6 +16,7 @@ const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜
 const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
+ let visit:(t:number,p?:T.Vector3)=>string=()=>''
  let update=(t:number)=>{}
  const remote=new T.Group()
  const skyColor=scene.background
@@ -37,6 +39,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     else {o.geometry.dispose();o.material.dispose()}
    }
   })
+  visit=()=>''
   remote.clear()
   environment(false)
   remote.position.set(0,0,0)
@@ -67,6 +70,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
+   visit=community(remote,id,seed)
    pier(remote,id,seed)
    const reveal=sight(remote,actors)
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
@@ -108,8 +112,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,chart,trip,updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
-  if(index)update(t)
+ return {visible,chart,trip,visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+  if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()

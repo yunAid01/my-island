@@ -34,7 +34,7 @@ export function reef(parent:T.Object3D,seed:number){
   for(const s of [-1,1]){
    oval(g,gold,s*.59,.77,.76,.208,.208,.09)
    oval(g,0x5debf0,s*.59,.77,.796,.159,.159,.08)
-   for(let k=-1;k<2;k++)oval(g,0xff7194,s*1.08+k*.13,.47,0,.105,.73-.17*Math.abs(k),.1,-k*.49)
+   for(let k=-1;k<2;k++)oval(g,0xff7194,s*1.08+k*.13,.47,0,.105,.73-.17*Math.abs(k),.1).rotation.z=-k*.49
   }
   box(g,0xffc893,0,.094,1.12,.91,.13,.36)
   bubble(x,y+.5*r,z,1.98*r)
