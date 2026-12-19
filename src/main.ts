@@ -136,11 +136,15 @@ function frame(){
  water(t);gust(t);animateHome(t)
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
- if(tour.trip.tick(Math.max(dt,Math.min(.2,elapsed)),t)){
+ if(tour.trip.tick(elapsed,t)){
   tour.updateWorld(t)
-  camera.position.copy(target).add(new T.Vector3(4,7,15))
+  const lens=tour.trip.view()
+  players.forEach((a,i)=>a.animate(t+i*.45,0,Math.sin(t*1.3+i*2)>.8))
+  if(lens)scene.fog=null
+  const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
+  camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
   camera.lookAt(target)
-  renderer.render(scene,camera)
+  renderer.render(scene,lens??camera)
   return
  }
  if(tour.visible()){

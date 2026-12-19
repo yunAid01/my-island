@@ -55,6 +55,8 @@ try{
   await page.click('#magnify')
   if(width===390){
    await page.click('#depart')
+   await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:45000})
+   await page.screenshot({path:'screen-sky-passage.jpg'})
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'하늘섬')
    await page.screenshot({path:'screen-sky-arrival.jpg'})
