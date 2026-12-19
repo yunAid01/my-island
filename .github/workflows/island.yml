@@ -20,5 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.20.0'
+      - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
-      - run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit
+      - run: npm run typecheck
+      - run: npm run test:render
