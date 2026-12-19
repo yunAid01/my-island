@@ -35,6 +35,11 @@ try{
   await page.click('#zoom')
   await page.click('#wave')
   await page.screenshot({path:'screen-'+width+'.jpg'})
+  await page.click('#mapBtn')
+  await page.click('[data-id="ice"]')
+  assert.equal(await page.getAttribute('[data-id="lava"]','class'),'rival')
+  await page.screenshot({path:'screen-map-'+width+'.jpg'})
+  await page.click('#fold')
   await page.click('#openAtlas')
   await page.screenshot({path:'screen-home-'+width+'.jpg'})
   for(const name of ['용암섬','하늘섬','얼음섬','아마존섬','심해섬','사막섬','다람쥐섬']){

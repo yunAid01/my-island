@@ -1,3 +1,4 @@
+import {installChart} from './chart.ts'
 import {pier} from './pier.ts'
 import {sight} from './sight.ts'
 import {weather} from './weather.ts'
@@ -64,6 +65,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    remote.scale.set(span,rise,span)
   }
  }
+ const chart=installChart(i=>{
+  if(!visible())el('openAtlas').click()
+  select(i)
+ },()=>el('depart').click())
+ el('mapBtn').onclick=()=>chart.show('home')
+ el('atlasMap').onclick=()=>chart.show(ids[index]!)
  el('openAtlas').onclick=()=>{
   if(trip.where()!=='home'){trip.fly(trip.where(),trip.seed());return}
   panel.hidden=false
@@ -92,7 +99,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,trip,updateWorld:(t:number)=>update(t),render(t:number){
+ return {visible,chart,trip,updateWorld:(t:number)=>update(t),render(t:number){
   if(index)update(t)
   const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:230})

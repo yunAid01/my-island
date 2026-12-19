@@ -85,7 +85,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
    parent.add(river)
    for(let k=-7;k<=7;k++){
     const u=k*width*.145
-    oval(g,0xf3ffff,u*1.7,-h-5,end+rand(),.65,.36+rand()*.7,.75)
+
     oval(g,0xe9ffff,u,.24+rand()*.07,end-.26+rand()*.25,.12,.08+rand()*.12,.15)
    }
   }

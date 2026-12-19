@@ -57,7 +57,7 @@ function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
 window.onkeydown=e=>{
- if(tour.trip.busy())return
+ if(tour.trip.busy()||tour.chart.opened())return
  if(tour.visible()){
   if(e.code==='Escape')el('back').click()
   if(e.code==='ArrowRight')el('next').click()
@@ -138,6 +138,7 @@ function frame(){
   return
  }
  const p=players[active].root
+ if(tour.chart.opened())reset()
  const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
  const id=tour.trip.where()

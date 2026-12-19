@@ -75,6 +75,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    el('route').hidden=true
    el('place').textContent=names[ids.indexOf(location)]!
    el('openAtlas').textContent=returning?'섬 둘러보기':'본섬 복귀'
+   el('mapBtn').hidden=!returning
    el('score').hidden=!returning
    restore()
   }
