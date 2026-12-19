@@ -1,6 +1,7 @@
+import {forms} from './forms.ts'
 import {harness} from './rider.ts'
 import * as T from 'three'
-import {group,box,oval} from './toys.ts'
+import {group,box,oval,shape} from './toys.ts'
 import type {Region} from '../world/terrain.ts'
 
 export function ride(scene:T.Scene,id:Region){
@@ -24,6 +25,10 @@ export function ride(scene:T.Scene,id:Region){
    oval(root,gold,i*.84,-.38,1,.34,.34,.12)
    oval(root,0x99eaff,i*.84,-.38,1.08,.25,.25,.09)
   }
+  for(let i=-1;i<=1;i++){
+   oval(root,gold,i*.84,-.38,-1,.34,.34,.12)
+   oval(root,0x99eaff,i*.84,-.38,-1.08,.25,.25,.09)
+  }
   box(root,0xffbd46,-1.94,-.25,0,.38,1.42,.24)
  }else if(id==='desert'){
   box(root,0xb34169,0,0,0,3.9,.12,2)
@@ -46,12 +51,16 @@ export function ride(scene:T.Scene,id:Region){
   wings.forEach((wing,i)=>{
    const s=i===0?-1:1
    wing.position.set(0,-.32,.63*s)
-   for(let j=0;j<6;j++)
+   for(let j=0;j<6;j++){
+    const plume=shape(wing,forms.feather,id==='ice'?0xb3eafb:id==='lava'?0xff6635:id==='sky'?0xf6ddb1:0xde8850,.68-j*.32,.04,s*.24,.95,2.59-j*.21,.42)
+    plume.rotation.x=s*Math.PI/2
+    plume.rotation.y=s*.1
     oval(wing,id==='lava'?0xff9f43:id==='squirrel'?0xffc488:0xfffced,.62-j*.32,0,s*(1.18-.1*j),.28,.125,1.3-.097*j)
+   }
   })
  }
  return {root,flap(t:number){
-  wings.forEach((wing,i)=>wing.rotation.x=(i?1:-1)*(.48*Math.sin(t*8)-.21))
+  wings.forEach((wing,i)=>wing.rotation.x=(i?1:-1)*((id==='sky'?.21:.48)*Math.sin(t*(id==='sky'?3.4:6.4))-.21))
   root.rotation.z+=(id==='amazon'?.023:.014)*Math.sin(t*4)
  }}
 }
