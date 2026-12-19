@@ -1,3 +1,4 @@
+import {rareAnimal} from './rare.ts'
 import * as T from 'three'
 import {group,oval,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
@@ -13,7 +14,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const actors=[...residents,...wild].map((p,i)=>{
   const model=group(parent)
   const rare='rare' in p&&p.rare
-  const fur=rare?0xffde4f:i<4?[0xffbc87,0xffebce,0xbc895c,0xffafbb][i]!:i%2?theme:0x535077
+  const fur=i<4?[0xffbc87,0xffebce,0xbc895c,0xffafbb][i]!:i%2?theme:0x535077
   const hat=colors[(ids.indexOf(id)+i)%8]!
   if(i<4){
    const x=p.x,z=p.z-1.45
@@ -39,18 +40,19 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    }
    oval(model,pearl,0,1.26,.59,.19,.14,.11)
    oval(model,ink,0,1.33,.71,.074,.045,.04)
+  }else if(rare){
+   rareAnimal(model,id)
   }else{
    oval(model,fur,0,.64,0,.73,.68,.69)
    oval(model,pearl,0,.46,.48,.41,.35,.25)
    for(const s of [-1,1]){
     oval(model,ink,s*.256,.83,.62,.115,.145,.061)
     oval(model,pearl,s*.26,.879,.679,.041)
-    oval(model,rare?0x85fff9:0xffb749,s*.39,1.29,0,.123,.36,.137).rotation.z=-s*.33
-    if(i%2||rare)for(let j=0;j<3;j++)
-     oval(model,rare?0xc9ffff:fur,s*(.84+j*.15),.71+.23*j,0,.51,.154,.24).rotation.z=s*.4
+    oval(model,0xffb749,s*.39,1.29,0,.123,.36,.137).rotation.z=-s*.33
+    if(i%2)for(let j=0;j<3;j++)
+     oval(model,fur,s*(.84+j*.15),.71+.23*j,0,.51,.154,.24).rotation.z=s*.4
     else oval(model,theme,s*.43,.17,0,.24,.19,.26)
    }
-   if(rare)for(let j=0;j<7;j++)oval(model,0xffffa5,Math.cos(j*2.4),1.42+.17*j,Math.sin(j*2.4),.087)
   }
   batch(model)
   model.scale.set(1/span,1/rise,1/span)
@@ -69,7 +71,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const floor=ground(id,seed,x,z)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!
-   const float=neighbor?.045*Math.abs(Math.sin(a*7)):i%2||rare?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
+   const flies=rare?['sky','deep','lava'].includes(id):i%2
+   const float=neighbor?.045*Math.abs(Math.sin(a*7)):flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
    model.position.set(u/span,(y+float)/rise,v/span)
    const dist=player?Math.hypot(u-player.x,v-player.z):999
    model.rotation.y=dist<4?Math.atan2(player!.x-u,player!.z-v):neighbor?Math.atan2(pair!.x-u,pair!.z-v)*meet*2:-a

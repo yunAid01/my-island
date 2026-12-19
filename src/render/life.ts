@@ -80,7 +80,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    for(let k=0;k<4;k++)piece(cream,.32*Math.sin(k*1.57),.92,.32*Math.cos(k*1.57),.083,.045,.08)
   }
  }
- const geometry=new T.IcosahedronGeometry(1,1)
+ const geometry=new T.SphereGeometry(1,8,6)
  geometry.setAttribute('drift',new T.InstancedBufferAttribute(new Float32Array(parts.map(p=>p.motion)),1))
  const time={value:0}
  const mat=new T.MeshStandardMaterial({roughness:.77})

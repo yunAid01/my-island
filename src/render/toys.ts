@@ -2,7 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const materials=new Map<number,T.MeshStandardMaterial>()
-const sphere=new T.SphereGeometry(1,20,14)
+const sphere=new T.SphereGeometry(1,16,10)
 const cube=new RoundedBoxGeometry(1,1,1,2,.08)
 export function group(p:T.Object3D,x=0,y=0,z=0){
  const g=new T.Group()
