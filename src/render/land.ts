@@ -1,3 +1,4 @@
+import {clouds} from './clouds.ts'
 import {sea} from './sea.ts'
 import * as T from 'three'
 import {height,ease,type Region} from '../world/terrain.ts'
@@ -15,13 +16,7 @@ const palettes:Record<Region,number[]> = {
 export function landscape(parent:T.Object3D,id:Region,seed:number){
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
- if(id==='sky'){
-  const sky=new T.Mesh(new T.PlaneGeometry(220,220),new T.MeshBasicMaterial({color:0x83c6ed}))
-  sky.rotation.x=-Math.PI/2
-  sky.position.y=-10
-  parent.add(sky)
-  return (_time:number)=>{}
- }
+ if(id==='sky')return clouds(parent,seed)
  const size=id==='home'?52:32
  const segments=id==='home'?284:196
  const geo=new T.PlaneGeometry(size,size,segments,segments)

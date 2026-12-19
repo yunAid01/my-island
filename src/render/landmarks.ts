@@ -58,43 +58,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   }
   oval(root,0xffb326,0,5.45,-2,1.22,.12,1.22)
  }
- if(id==='sky'){
-  for(const [x,z,r] of [[7,-5,3.1],[-1,-1,5.7],[-8,4,2.9],[7,5,3],[-9,-6,2.3]] as const){
-   const g=at(x,z)
-   const depth=r*.87
-   const base=new T.CylinderGeometry(r,.22,depth,14,4)
-   const verts=base.attributes.position!
-   for(let i=0;i<verts.count;i++){
-    const vx=verts.getX(i),vz=verts.getZ(i),y=verts.getY(i)
-    const w=1+.4*(.5-y/depth)+.053*Math.sin(4*Math.atan2(vz,vx)+seed)
-    verts.setXYZ(i,vx*w,y,vz*w)
-   }
-   base.computeVertexNormals()
-   shape(g,base,0x806994,0,-depth*.5-.16,0)
-   shape(g,new T.CylinderGeometry(r*.97,r*1.012,.36,28),0x81d1a1,0,-.12,0)
-   oval(g,0xabe478,0,.018,0,r*.987,.18,r*.987)
-   for(let j=0;j<9;j++){
-    const a=j*2.4+seed
-    const d=.22+rnd()*.53
-    oval(g,0x5cb885,Math.cos(a)*r*.87,.1,Math.sin(a)*r*.87,d,d*.79,d)
-   }
-   if(x===-8||x===7&&z===5){
-    pine(x,z,1.42);pine(x+1,z+.3,.84)
-    continue
-   }
-   for(let k=0;k<6;k++){
-    const a=k*Math.PI/3
-    shape(g,pillar,0xffebba,1.22*Math.cos(a),1,1.22*Math.sin(a),.21,2.4,.21)
-   }
-   shape(g,pillar,0xf8c36b,0,2.3,0,1.72,.32,1.72)
-   shape(g,cone,0x398e9a,0,3.24,0,1.94,1.7,1.94)
-   oval(g,0xffcf55,0,4.16,0,.2)
-  }
-  for(let i=0;i<35;i++){
-   const a=i*2.4,r=8+rnd()*9
-   oval(root,0xf8faff,Math.cos(a)*r,-4+rnd()*2,Math.sin(a)*r,2.2,.88,1.55)
-  }
- }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
    const g=at(x,z)

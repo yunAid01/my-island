@@ -41,7 +41,10 @@ try{
     await page.click('#next')
     assert.equal(await page.innerText('#region'),name)
     if(width===1280) await page.screenshot({path:'screen-'+name+'.jpg'})
-    else break
+    else if(name==='하늘섬'){
+     await page.screenshot({path:'screen-sky-mobile.jpg'})
+     break
+    }
   }
   await page.click('#shuffle')
   await page.click('#magnify')

@@ -1,0 +1,94 @@
+import * as T from 'three'
+import {peaks,rim} from '../world/sky.ts'
+import {mesa} from './mesa.ts'
+import {batch,box,group,oval,shape} from './toys.ts'
+
+export function skyGarden(parent:T.Object3D,seed:number){
+ const props=group(parent)
+ const trunk=new T.CylinderGeometry(.72,1,1,9)
+ const hoop=new T.TorusGeometry(1,.085,8,48)
+ let n=seed+123
+ const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ for(const [x,z,r,h] of peaks){
+  const phase=seed*2.4+x+z
+  mesa(group(parent,x,h,z),r,phase)
+  const g=group(props,x,h,z)
+  for(let j=0;j<r*13;j++){
+   const a=j*2.4,d=r*rim(a,phase)
+   const edge=group(g,d*Math.cos(a),-.12,d*Math.sin(a))
+   const w=.18+rand()*.37
+   oval(edge,j%2?0x339465:0x79b944,0,0,0,w,w*.74,w)
+   if(j%4===0){
+    const len=3+rand()*8
+    for(let k=0;k<len;k++)
+     oval(edge,k%2?0x297b5a:0x539f43,.15*Math.sin(k),-.21*k,.1*Math.cos(k),.115,.195,.14)
+   }
+   const b=rand()*.72+.13
+   const flower=group(g,b*d*Math.cos(a),.17,b*d*Math.sin(a))
+   for(let k=0;k<3;k++)
+    oval(flower,j%3?0xffdf66:0xff817c,.12*Math.cos(k*2.1),.02,.12*Math.sin(k*2.1),.084)
+  }
+  for(let j=0;j<5;j++){
+   const a=3.18+j*.73+rand()*.18
+   const tree=group(g,r*.71*Math.cos(a),0,r*.71*Math.sin(a))
+   tree.scale.setScalar(.6+rand()*.57)
+   shape(tree,trunk,0x976040,0,1,0,.17,2.2,.17).rotation.z=.13
+   for(let k=0;k<9;k++){
+    const frond=group(tree,-.27,2,0)
+    frond.rotation.y=k*2.4
+    oval(frond,k%2?0x189767:0x77c448,.59,.07,0,.88,.13,.27).rotation.z=.47*Math.sin(k*4)
+    if(k<3)oval(frond,0xff9032,.19,-.2,0,.16)
+   }
+  }
+  if(x===-1||h>4){
+   const ruin=group(g,0,.12,-.66)
+   ruin.scale.setScalar(x===-1?1:.62)
+   for(let k=0;k<4;k++)box(ruin,0xf0d49e,0,k*.21,0,4.3-.38*k,.24,2.75-.36*k)
+   for(const side of [-1,1]){
+    const col=group(ruin,side*1.25,.8,0)
+    shape(col,trunk,0xffedc2,0,1.45,0,.33,3,.33)
+    for(const y of [.14,.39,2.55,2.82])box(col,0xe69933,0,y,0,.78,.16,.78)
+    for(let j=0;j<4;j++)oval(col,0xfff7dc,side*(.55+j*.23),2.63+j*.4,0,.85,.17,.27).rotation.z=side*(.33+.14*j)
+   }
+   box(ruin,0x148c89,0,3.79,0,3.75,.32,.96)
+   box(ruin,0xffbf3a,0,4.03,0,4,.18,1.1)
+   shape(ruin,hoop,0xffb42a,0,4.64,0,.83,.83,.83)
+   oval(ruin,0x26d6cc,0,4.65,0,.41)
+   shape(ruin,trunk,0xf99a21,0,2.62,0,.7,1.45,.7)
+   oval(ruin,0xffce42,0,3.27,0,.51,.44,.51)
+   oval(ruin,0xffcc38,0,1.94,0,.88,.18,.88)
+   oval(ruin,0xa45521,0,1.68,0,.21)
+  }else{
+   oval(g,0x56ded7,0,.12,0,r*.51,.09,r*.48)
+   for(let k=0;k<7;k++)oval(g,0xfff8dc,Math.cos(k)*r*.49,.22,Math.sin(k)*r*.48,.25,.2,.29)
+  }
+  if(x===-1||h>4||x===-8){
+   const width=r*.155,end=r*rim(Math.PI/2,phase)+.48
+   for(let k=-5;k<=5;k++){
+    const u=k*width*.17
+    const curve=new T.CatmullRomCurve3([
+     new T.Vector3(u,.16,.38),new T.Vector3(u,.18,end*.72),
+     new T.Vector3(u,.15,end-.2),new T.Vector3(u,-.28,end+.23),
+     new T.Vector3(u,-2,end+.6),new T.Vector3(u*1.26,-h-5.2,end+.86)])
+    const ribbon=new T.Mesh(new T.TubeGeometry(curve,40,width*.113,6,false),
+     new T.MeshBasicMaterial({color:k%3?0x52dcef:0xb4faff}))
+    ribbon.position.set(x,h,z)
+    parent.add(ribbon)
+    oval(g,0xf3ffff,u*1.7,-h-5,end+rand(),.65,.36+rand()*.7,.75)
+   }
+  }
+  if(x!==-1){
+   for(let k=0;k<=22;k++){
+    const t=.42+.42*k/22
+    const y=2.9+(h-2.9)*t+.5*Math.sin(k*Math.PI/22)
+    const step=group(props,-1+(x+1)*t,y,-1+(z+1)*t)
+    step.rotation.y=-Math.atan2(z+1,x+1)
+    oval(step,0xebfaff,0,-.22,0,.46,.34,.74+rand()*.16)
+    box(step,k%4?0xffe7b6:0xf5b75d,0,.09,0,.18,.08,1)
+   }
+  }
+ }
+ batch(props)
+ for(const obj of props.children)if(obj instanceof T.InstancedMesh)
+  obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk
+}

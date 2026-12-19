@@ -1,9 +1,10 @@
+import {skyGarden} from './sky.ts'
 import * as T from 'three'
 import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
 
-const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름 위 다섯 봉우리','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
+const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
 const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
@@ -15,7 +16,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  function clear(){
   remote.traverse(o=>{
    if(o instanceof T.Mesh){
-    if(o instanceof T.InstancedMesh)o.dispose()
+    if(o instanceof T.InstancedMesh){
+     o.dispose()
+     if(o.userData.ownGeometry||o.userData.owned)o.geometry.dispose()
+     if(o.userData.owned)o.material.dispose()
+    }
     else {o.geometry.dispose();o.material.dispose()}
    }
   })
@@ -25,6 +30,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   clear()
   index=(i+ids.length)%ids.length
   const id=ids[index]!
+  if(id==="sky")pitch=.47
+  else if(pitch===.47)pitch=.68
   home.visible=index===0
   el('region').textContent=names[index]!
   el('subtitle').textContent=descriptions[index]!
@@ -32,7 +39,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   el('shuffle').textContent='다른 지형 · '+(seed+1)
   if(index){
    update=landscape(remote,id,seed)
-   landmarks(remote,id,seed)
+   if(id==='sky')skyGarden(remote,seed)
+   else landmarks(remote,id,seed)
   }
  }
  el('openAtlas').onclick=()=>{
