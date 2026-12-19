@@ -1,0 +1,36 @@
+name: Island
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'work/**']
+permissions:
+  contents: read
+concurrency:
+  group: island-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run test:render
+
+      - run: npm run build
+      - run: npx playwright install chromium --only-shell
+      - run: node tools/check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: island-review
+          path: |
+            screen-*.jpg
+            package-lock.json
