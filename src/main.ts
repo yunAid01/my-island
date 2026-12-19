@@ -1,12 +1,12 @@
 import {breeze} from './render/breeze.ts'
-import {footY} from './world/home.ts'
+import {advance,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import {landscape} from './render/land.ts'
 import {landmarks} from './render/landmarks.ts'
 import * as T from 'three'
 import {friend} from './render/friends.ts'
 import {village} from './render/village.ts'
-import {step,places} from './world/walk.ts'
+import {places} from './world/walk.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
@@ -20,9 +20,9 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
 const sun=new T.DirectionalLight(0xffedd1,2.25)
-sun.position.set(17,29,15)
+sun.position.set(29,50,25)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.2,far:78})
+Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:.2,far:125})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
@@ -32,7 +32,7 @@ const home=new T.Scene()
 scene.add(home)
 const water=landscape(home,'home',0)
 landmarks(home,'home',0)
-const gifts=village(home),players=[friend(home,false),friend(home,true)] as const
+const gifts=village(home),players=[friend(scene,false),friend(scene,true)] as const
 const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
@@ -55,6 +55,7 @@ function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
 window.onkeydown=e=>{
+ if(tour.trip.busy())return
  if(tour.visible()){
   if(e.code==='Escape')el('back').click()
   if(e.code==='ArrowRight')el('next').click()
@@ -106,11 +107,22 @@ const snow=new T.BufferGeometry(),pts=new Float32Array(750)
 for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
-home.add(flakes)
-const tour=atlas(scene,home,camera,()=>{reset();resize()})
+scene.add(flakes)
+home.scale.set(span,rise,span)
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
+let previous=0
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
+ const elapsed=t-previous;previous=t
  water(t);gust(t)
+ flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
+ if(tour.trip.tick(Math.max(dt,Math.min(.2,elapsed)),t)){
+  tour.updateWorld(t)
+  camera.position.copy(target).add(new T.Vector3(4,7,15))
+  camera.lookAt(target)
+  renderer.render(scene,camera)
+  return
+ }
  if(tour.visible()){
   tour.render(t)
   renderer.render(scene,camera)
@@ -119,16 +131,18 @@ function frame(){
  const p=players[active].root
  const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
  const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
- const next=step(p.position.x,p.position.z,x,z,dt)
+ const id=tour.trip.where()
+ if(id!=='home')tour.updateWorld(t)
+ const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,x,z,dt)
  const other=players[active===0?1:0].root.position
- if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,footY(next.x,next.z),next.z)
+ if(Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
  const speed=Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
- gifts.forEach((g,i)=>{
+ if(id==='home')gifts.forEach((g,i)=>{
   g.position.y=.46+.09*Math.sin(3*t+i)
   g.rotation.y=t*.75
-  if(!g.visible||Math.hypot(g.position.x-p.position.x,g.position.z-p.position.z)>.97)return
+  if(!g.visible||Math.hypot(g.position.x*span-p.position.x,g.position.z*span-p.position.z)>.97)return
   g.visible=false;bag.add(i);score();greet()
   notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
  })
@@ -136,7 +150,7 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- target.lerp(new T.Vector3(p.position.x*.98,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
+ target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
  camera.position.copy(target).add(new T.Vector3(0,15,21))
  camera.lookAt(target)
  if(t>until)el('note').hidden=true

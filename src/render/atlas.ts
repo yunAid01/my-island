@@ -1,3 +1,5 @@
+import {voyage} from './voyage.ts'
+import {span,rise} from '../world/journey.ts'
 import {skyGarden} from './sky.ts'
 import * as T from 'three'
 import {ids,names} from '../world/terrain.ts'
@@ -6,7 +8,7 @@ import {landmarks} from './landmarks.ts'
 
 const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호가 감싼 심해 분지','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3){
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let update=(t:number)=>{}
  const remote=new T.Group()
@@ -27,13 +29,19 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   remote.clear()
   update=()=>{}
  }
+ const trip=voyage(scene,home,remote,actors,target,restore,clear)
+ el('depart').onclick=()=>trip.fly(ids[index]!,seed)
  function select(i:number){
   clear()
+  remote.scale.setScalar(1)
+  remote.visible=true
   index=(i+ids.length)%ids.length
   const id=ids[index]!
   if(id==="sky")pitch=.47
   else if(pitch===.47)pitch=.68
   home.visible=index===0
+  el('depart').hidden=index===0
+  actors.forEach(a=>a.visible=index===0)
   el('region').textContent=names[index]!
   el('subtitle').textContent=descriptions[index]!
   el('shuffle').hidden=index===0
@@ -45,9 +53,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
+   remote.scale.set(span,rise,span)
   }
  }
  el('openAtlas').onclick=()=>{
+  if(trip.where()!=='home'){trip.fly(trip.where(),trip.seed());return}
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1
@@ -58,7 +68,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('shuffle').onclick=()=>{seed=(seed+1)%100;select(index)}
  el('magnify').onclick=()=>{scale=scale===1?.72:scale===.72?.5:1}
  el('back').onclick=()=>{
-  panel.hidden=true;clear();home.visible=true
+  panel.hidden=true;clear();home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   restore()
  }
@@ -74,12 +84,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,render(t:number){
+ return {visible,trip,updateWorld:(t:number)=>update(t),render(t:number){
   if(index)update(t)
-  const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale
-  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:140})
+  const a=innerWidth/innerHeight,h=(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
+  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:230})
   camera.updateProjectionMatrix()
-  camera.position.set(54*Math.sin(yaw)*Math.cos(pitch),54*Math.sin(pitch)+1.5,54*Math.cos(yaw)*Math.cos(pitch))
+  camera.position.set(96*Math.sin(yaw)*Math.cos(pitch),96*Math.sin(pitch)+1.5,96*Math.cos(yaw)*Math.cos(pitch))
   camera.lookAt(0,1.5,0)
  }}
 }
