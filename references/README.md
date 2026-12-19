@@ -16,3 +16,7 @@
 ![사용자 원화 · 꾸익씨 표정과 비율](characters/kkuik-sheet.webp)
 
 [원화 출처](https://github.com/yunAid01/ISLAND/blob/71242ce5285a648f6b6743363b68e704ad135d52/docs/references/characters/kkuik-sheet.webp) · 사용자 그림 · 원본과 Git 객체 ID 일치. 이 폴더는 개발 중 열람용이며 게임 배포 자산으로 불러오지 않는다.
+
+## 외부 플레이 영상
+
+- [동물의 숲 · 새벽에 하는 섬 꾸미기 (2:01:18부터)](https://www.youtube.com/watch?v=LSntRj8UTSs&t=7278s) — 섬 꾸미기 작업 시 참고할 사용자 지정 구간.
