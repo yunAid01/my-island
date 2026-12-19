@@ -29,13 +29,15 @@ export function skyGarden(parent:T.Object3D,seed:number){
    }
    const b=rand()*.72+.13
    if((b<.54&&x!==-1&&h<4)||(b<.43&&x===-1))continue
-   const flower=group(g,b*d*Math.cos(a),.17,b*d*Math.sin(a))
+   const fx=b*d*Math.cos(a),fz=b*d*Math.sin(a)
+   const dy=.12*Math.sin(1.6*fx+phase+Math.cos(2*fz))*Math.sin(2.3*fz)+.045*Math.cos(fx*5+fz)
+   const flower=group(g,fx,.14-.13*b**4+dy*b,fz)
    for(let k=0;k<3;k++)
     oval(flower,j%3?0xffdf66:0xff817c,.12*Math.cos(k*2.1),.02,.12*Math.sin(k*2.1),.084)
   }
   for(let j=0;j<5;j++){
    const a=3.18+j*.73+rand()*.18
-   const tree=group(g,r*.71*Math.cos(a),0,r*.71*Math.sin(a))
+   const tree=group(g,r*.71*Math.cos(a),-.16,r*.71*Math.sin(a))
    tree.scale.setScalar(.6+rand()*.57)
    tree.rotation.y=rand()*6.28
    if(x===-9||x===7&&z>0){
@@ -55,7 +57,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
    }
   }
   if(x===-1||h>4){
-   const ruin=group(g,0,.12,-.66)
+   const ruin=group(g,0,.065,-.66)
    ruin.scale.setScalar(x===-1?1:.62)
    for(let k=0;k<4;k++)box(ruin,0xf0d49e,0,k*.21,0,4.3-.38*k,.24,2.75-.36*k)
    for(const side of [-1,1]){

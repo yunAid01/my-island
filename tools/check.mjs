@@ -48,7 +48,15 @@ try{
   }
   await page.click('#shuffle')
   await page.click('#magnify')
-  await page.click('#back')
+  if(width===390){
+   await page.click('#depart')
+   await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
+   assert.equal(await page.innerText('#place'),'하늘섬')
+   await page.screenshot({path:'screen-sky-arrival.jpg'})
+   await page.click('#openAtlas')
+   await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='섬 둘러보기',{},{timeout:60000})
+   assert.equal(await page.innerText('#place'),'꾸익 섬')
+  }else await page.click('#back')
   assert.match(await page.innerText('#switch'),/박꾸익/)
   assert.deepEqual(errors,[])
   await page.close()

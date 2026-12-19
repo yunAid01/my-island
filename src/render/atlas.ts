@@ -1,3 +1,4 @@
+import {weather} from './weather.ts'
 import {voyage} from './voyage.ts'
 import {span,rise} from '../world/journey.ts'
 import {skyGarden} from './sky.ts'
@@ -27,6 +28,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
   })
   remote.clear()
+  remote.position.set(0,0,0)
   update=()=>{}
  }
  const trip=voyage(scene,home,remote,actors,target,restore,clear)
@@ -53,6 +55,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
+   const landscapeFrame=update,air=weather(remote,id,seed)
+   update=t=>{landscapeFrame(t);air(t)}
    remote.scale.set(span,rise,span)
   }
  }

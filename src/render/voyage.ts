@@ -45,7 +45,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   actors.forEach((actor,i)=>{
    actor.position.copy(pos)
    actor.position.x+=i?.67:-.67
-   actor.position.y+=.27
+   actor.position.y+=location==='sky'?.09:.27
    actor.rotation.y=.6
   })
   target.copy(pos);target.y+=.86

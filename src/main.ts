@@ -15,7 +15,7 @@ const gl=renderer.getContext()
 const ext=gl.getExtension('WEBGL_debug_renderer_info')
 const software=ext&&/SwiftShader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 renderer.shadowMap.enabled=!software
-if(software)renderer.setPixelRatio(.65)
+if(software)renderer.setPixelRatio(.52)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)

@@ -22,7 +22,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  }
  function palm(x:number,z:number){
   const g=at(x,z)
-  shape(g,pillar,0x996345,0,1,0,.135,2.2,.135).rotation.z=.13
+  shape(g,pillar,0x996345,0,.86,0,.135,2.52,.135).rotation.z=.13
   for(let i=0;i<8;i++){
    const twig=group(g,-.26,2.05,0)
    twig.rotation.y=.785*i
@@ -54,16 +54,16 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const a=i*2.4,r=6+rnd()*4,x=r*Math.cos(a),z=r*Math.sin(a)
    if(height(id,x,z,seed)<-.2)continue
    const g=at(x,z)
-   for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,.26,0,.37,.8+rnd()*1.74,.4)
+   for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,height(id,x+j*.42,z,seed)-g.position.y+.16,0,.37,1.1+rnd()*1.74,.4)
   }
-  oval(root,0xffb326,0,5.45,-2,1.22,.12,1.22)
+  oval(root,0xffb326,0,4.91,-2,1.4,1.16,1.4)
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
    const g=at(x,z)
    for(let j=0;j<10;j++){
     const s=w*(1-j*.09)
-    box(g,j===9?0xffd540:0xdf9347,0,j*w*.098-.24,0,s,w*.2,s)
+    box(g,j===9?0xffd540:0xdf9347,0,j===0?-1.56:j*w*.098-.24,0,s,j===0?3.12+w*.2:w*.2,s)
    }
   }
   palm(-3.4,1);palm(-3.6,2);palm(3.55,.7)
@@ -107,7 +107,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   }
   if(id==='squirrel'&&Math.hypot(x,z)>5&&i%3===0){
    const g=at(x,z)
-   oval(g,0xf7cf92,0,.38,0,.39,.53,.39)
+   oval(g,0xf7cf92,0,.32,0,.39,.61,.39)
    oval(g,0x884325,0,.74,0,.49,.24,.49)
    shape(g,pillar,0x633827,0,1,0,.075,.22,.075)
   }
