@@ -9,7 +9,7 @@ export function friend(scene:T.Scene,park:boolean){
  oval(body,0xffc64e,0,.69,.336,.065)
  oval(head,skin,0,0,0,.74,.57,.61)
  oval(head,hair,0,.19,-.11,.775,.6,.64)
- const eyes=group(head),legs=[],arms=[]
+ const eyes=group(head),legs:T.Group[]=[],arms:T.Group[]=[]
  for(const s of [-1,1]){
   oval(head,skin,s*.703,-.04,0,.12,.15,.11)
   oval(head,0xfa8a7a,s*.435,-.136,.479,.106,.055,.035).rotation.y=s*.58
