@@ -1,3 +1,4 @@
+import {companion} from './render/companion.ts'
 import {community} from './render/community.ts'
 import {phenomenon,settle} from './world/community.ts'
 import {life} from './render/life.ts'
@@ -41,6 +42,8 @@ const gifts=village(home),players=[friend(scene,false),friend(scene,true)] as co
 const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
+const pets=[companion(scene,false),companion(scene,true)]
+pets.forEach((pet,i)=>pet.root.position.set(i?2.25:-2.25,0,2.04))
 let active:0|1=0, wave=0,zoom=1,until=0
 const keys=new Set<string>(),clock=new T.Clock()
 const pad=el('pad'),knob=el('knob')
@@ -136,7 +139,12 @@ function frame(){
  water(t);gust(t);animateHome(t)
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
- if(tour.trip.tick(elapsed,t)){
+ const sailing=tour.trip.tick(elapsed,t)
+ pets.forEach((pet,i)=>{
+  pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
+  if(pet.root.visible)pet.idle(t+i*.8)
+ })
+ if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
   players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!))
@@ -163,6 +171,7 @@ function frame(){
  const message=effect.message||near
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const rooted=effect.fall||tour.chart.opened()
+ const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
  const other=players[active===0?1:0].root.position
@@ -175,7 +184,8 @@ function frame(){
  if(!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
- players.forEach((p,i)=>p.animate(t+i*.46,i===active?speed:0,t<wave))
+ const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
+ players.forEach((actor,i)=>actor.animate(t+i*.46,i===active&&moved>.001?1:0,t<wave,i===active?moved:0))
  if(id==='home')gifts.forEach((g,i)=>{
   g.position.y=.46+.09*Math.sin(3*t+i)
   g.rotation.y=t*.75
