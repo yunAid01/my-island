@@ -78,7 +78,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   const steep=1-geo.attributes.normal!.getY(i)
   const fleck=Math.sin(13*x+19*z)*.036+.052*Math.sin(2*x+Math.cos(z*4))*Math.cos(z*2)
   shade.copy(grass).lerp(summit,ease(.25,4,y)).lerp(rock,ease(.13,.49,steep))
-  if(id!=='sky')shade.lerp(sand,1-ease(-.41,-.17,y))
+  shade.lerp(sand,1-ease(-.41,-.17,y))
   if(id==='lava'){
    const vein=Math.abs(Math.sin(Math.atan2(z+2,x)*3+.37*Math.sin(y*1.7)+fleck))
    if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37)shade.copy(fire)
