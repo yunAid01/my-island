@@ -1,3 +1,5 @@
+import {Box3,Raycaster,Scene} from 'three'
+import {ride} from '../../src/render/ride.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -27,4 +29,22 @@ test('two-link bend preserves the length of both segments',()=>{
  const a=new Vector3(),b=new Vector3(.12,-.14,.41)
  const joint=hinge(a,b,new Vector3(0,-1,0),.284)
  for(const p of [a,b])assert.ok(Math.abs(joint.distanceTo(p)-.284)<1e-6)
+})
+
+test('both seat supports overlap the mount surface and the cushion',()=>{
+ for(const id of ids.slice(1)){
+  const {root}=ride(new Scene(),id)
+  root.updateMatrixWorld(true)
+  const supports=root.children.filter(child=>child.name==='seat')
+  assert.equal(supports.length,2)
+  for(const saddle of supports){
+   const {x,y}=saddle.position
+   const ray=new Raycaster(new Vector3(x,y,0),new Vector3(0,-1,0))
+   const hit=ray.intersectObjects(root.children.filter(c=>c.name!=='seat'),true)[0]
+   assert.ok(hit,id)
+   const support=new Box3().setFromObject(saddle.getObjectByName('support'))
+   const cushion=new Box3().setFromObject(saddle.children[0])
+   assert.ok(support.min.y<=hit.point.y && support.intersectsBox(cushion),id)
+  }
+ }
 })
