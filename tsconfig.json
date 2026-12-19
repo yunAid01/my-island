@@ -6,7 +6,12 @@
     "noEmit": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "types": [
+      "@webgpu/types"
+    ]
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

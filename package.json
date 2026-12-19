@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@types/three": "0.180.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@webgpu/types": "0.1.64"
   }
 }
