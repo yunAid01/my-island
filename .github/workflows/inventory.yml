@@ -1,0 +1,19 @@
+name: Reference inventory
+on:
+  push:
+    branches: [work/reference-index]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: List public asset metadata only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/yunAid01/ISLAND/branches --paginate --jq '.[] | [.name,.commit.sha] | @tsv' | while read -r name sha; do
+            echo "BRANCH $name $sha"
+            gh api "repos/yunAid01/ISLAND/git/trees/$sha?recursive=1" --jq 'if .truncated then error("truncated") else .tree[] | select(.type=="blob") | [.path,.size,.sha] | @tsv end' | sed 's/^/META /'
+          done
