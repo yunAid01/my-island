@@ -47,13 +47,13 @@ export function friend(scene:T.Scene,park:boolean){
  }
  let phase=0
  const seated=ridingLimbs(root,park)
- return {root,ridePose(t:number,inverse:T.Quaternion){
+ return {root,ridePose(t:number,inverse:T.Quaternion,sit=1){
   seated.rig.visible=true
   body.position.y=0;body.rotation.y=0;head.position.y=1.36
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   eyes.scale.y=t%4.1<.12?.09:1
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
-  seated.pose(inverse)
+  seated.pose(inverse,sit)
  },animate(t:number,walk:number,wave:boolean,distance=0){
   seated.rig.visible=false;head.rotation.y=0
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)

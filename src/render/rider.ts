@@ -52,19 +52,21 @@ export function ridingLimbs(root:T.Group,park:boolean){
   const thigh=oval(rig,0x435063,0,0,0,.14)
   const calf=oval(rig,0x435063,0,0,0,.118)
   const boot=oval(rig,park?0xb93b36:0x684238,0,0,0,.155,.128,.2)
-  return (inv:T.Quaternion)=>{
+  return (inv:T.Quaternion,sit:number)=>{
    const shoulder=new T.Vector3(s*.404,.789,0)
    const h=grip(s).applyQuaternion(inv).add(hip)
+   h.lerp(new T.Vector3(s*.49,.49,.115),1-sit)
    const elbow=hinge(shoulder,h,new T.Vector3(s*.55,-1,0),.284)
    bone(sleeve,shoulder,elbow);bone(wrist,elbow,h);hand.position.copy(h)
    const pelvis=new T.Vector3(s*.198,.4,0)
    const foot=stirrup(s).applyQuaternion(inv).add(hip)
+   foot.lerp(new T.Vector3(s*.19,.128,.05),1-sit)
    const knee=hinge(pelvis,foot,new T.Vector3(s,.21,.8),.293)
    bone(thigh,pelvis,knee);bone(calf,knee,foot)
    boot.position.copy(foot);boot.quaternion.copy(inv)
   }
  })
- return {rig,pose:(inv:T.Quaternion)=>sides.forEach(fn=>fn(inv))}
+ return {rig,pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
 }
 
 const faceForward=new T.Quaternion().setFromAxisAngle(up,Math.PI/2)

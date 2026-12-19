@@ -147,7 +147,7 @@ function frame(){
  if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
-  players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!))
+  players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
   if(lens)scene.fog=null
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
   camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
