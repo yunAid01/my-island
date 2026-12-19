@@ -24,3 +24,13 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run test:render
+
+      - run: npm run build
+      - run: npx playwright install chromium --only-shell
+      - run: node tools/check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: island-review
+          path: |
+            screen-*.jpg
+            package-lock.json

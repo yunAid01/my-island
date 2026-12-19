@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>꾸익 섬 · 겨울 산책</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#bde7e4;color:#3e382c;font:600 15px system-ui,"Malgun Gothic",sans-serif;overflow:hidden}button,input{font:inherit;color:inherit;border:0;border-radius:30px;padding:13px 20px}button{background:#fffae9;cursor:pointer;box-shadow:0 4px 0 #78513738,0 6px 16px #50361122;touch-action:manipulation}button:active{translate:0 2px}button:focus-visible,input:focus{outline:3px solid #eba34b}
+#login{position:absolute;inset:0;overflow:auto;text-align:center;background:radial-gradient(circle at 35% 20%,#fff9de 1px,transparent 3px) 0 0/83px 69px,radial-gradient(circle at 72% 35%,#ffffffad 1.4px,transparent 3px) 0 0/119px 93px,linear-gradient(#79c8cf,#d4efe2 60%,#fff2cf)}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px 0}
+h1{color:#1f6155;font-weight:1000;letter-spacing:-.07em;font-size:clamp(54px,9vh,88px);margin:3px 0 0;text-shadow:0 4px #fff9e1;line-height:1.1}
+small{color:#236458;letter-spacing:.26em;font-weight:800}svg{width:min(500px,96vw);height:auto;max-height:34vh}
+form{border-radius:33px;background:#fff9e8;padding:24px;width:min(364px,90vw);box-shadow:0 7px #c5b99570,0 18px 50px #31646620}
+form>*{width:100%}input{background:#eee9d8;text-align:center;margin:16px 0 10px}form button,#wave{background:#147966;color:#fffbe7}#error{margin:12px 0 0;color:#a44230;font-size:13px}#error:empty{display:none}
+#game{touch-action:none;user-select:none;position:fixed;inset:0}
+canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:flex;align-items:center;gap:9px}header{left:4vw;top:5vh;background:#fffae9;padding:12px 19px;border-radius:27px;box-shadow:0 5px 15px #0002}b{color:#197661;font-size:18px}#score{border-left:1px solid #c8c5af;padding-left:10px}aside{right:4vw;top:5vh}footer{right:4vw;bottom:6vh;flex-wrap:wrap;justify-content:end;max-width:56vw}#note{left:50%;translate:-50%;bottom:20%;width:max-content;max-width:90%;text-align:center;padding:13px 22px;background:#413524de;color:#fffce5;border-radius:24px;pointer-events:none}#pad{left:5vw;bottom:6vh;border-radius:50%;width:114px;height:114px;background:#fffae960;border:3px solid #fffae9aa;justify-content:center}#knob{background:#fffbe6;border-radius:50%;width:48px;height:48px;box-shadow:0 3px 9px #473e2830}#tips{position:absolute;bottom:2vh;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #362817;pointer-events:none;font-size:13px}
+[hidden]{display:none!important}@media(pointer:coarse),(max-width:720px){#tips{display:none}button{padding:12px 15px;font-size:14px}header{font-size:13px;padding:9px 14px}aside{flex-direction:column;align-items:end}#note{bottom:28%}#pad{width:99px;height:99px}}
+</style></head><body>
+<section id="login"><main>
+<small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
+<svg viewBox="0 0 440 230" aria-hidden="true">
+<defs><g id="fir"><rect x="-5" y="-12" width="10" height="24" rx="3" fill="#8c573f"/><path d="M0-90Q-8-90-24-54L-16-53-36-24-24-25-43-4Q0 9 43-4L24-25 36-24 16-53 24-54Q8-90 0-90" fill="#226e57"/><path d="M-25-53Q0-45 25-53M-36-24Q0-14 36-24" fill="none" stroke="#fff9e3" stroke-width="6" stroke-linecap="round"/><circle cy="-64" r="5" fill="#ffbb4e"/><circle cx="-14" cy="-32" r="5" fill="#ff8065"/></g></defs>
+<ellipse cx="220" cy="181" rx="208" ry="42" fill="#60c0c2"/><ellipse cx="220" cy="173" rx="182" ry="41" fill="#f3ba79"/><ellipse cx="220" cy="164" rx="181" ry="40" fill="#fffae9"/>
+<use href="#fir" transform="translate(134 142) scale(.86)"/><use href="#fir" transform="translate(303 139) scale(1.18)"/>
+<rect x="159" y="93" width="120" height="76" rx="9" fill="#e49a59"/><path fill="#a65336" d="M240 44h19v47h-19z"/><path d="M145 103L218 39 293 103Z" fill="#e85e46" stroke="#e85e46" stroke-width="18" stroke-linejoin="round"/><path d="M140 97L218 31 298 97" fill="none" stroke="#fff9e9" stroke-linecap="round" stroke-width="12" stroke-linejoin="round"/>
+<rect x="201" y="122" width="34" height="49" rx="12" fill="#874633"/><circle cx="226" cy="149" r="3" fill="#ffc948"/><path stroke="#fff0a2" stroke-width="19" d="M178 126v20M256 126v20"/>
+<use href="#fir" transform="translate(88 169) scale(.69)"/><use href="#fir" transform="translate(354 173) scale(.87)"/>
+<path d="M218 178q27 7-4 17M33 188h26M328 207h34" stroke="#fff6cc" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M219 20c-22-13-6-24 0-15 9-10 21 4 0 15" fill="#e66357"/></svg>
+<form><label for="pass">둘만의 입장 암호</label><input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required><button>섬에 들어가기</button><p id="error" role="alert"></p></form>
+</main></section>
+<section id="game" hidden><canvas id="view"></canvas>
+<header><b>꾸익 섬</b><span id="score"></span></header>
+<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button></aside>
+<div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
+<footer><button id="again" hidden>다시 찾기</button><button id="wave">손 흔들기</button><button onclick="location.reload()">나가기</button></footer>
+<div id="tips">WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 |　한 기기 체험판</div>
+<div id="note" role="status" hidden></div></section>
+<script>
+const form=document.querySelector('form'),msg=document.getElementById('error')
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const button=form.querySelector('button')
+ button.disabled=true;msg.textContent='섬으로 가는 중…'
+ try{
+ const r=await fetch('/api/game',{method:'POST',body:document.getElementById('pass').value,cache:'no-store'})
+ if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
+ form.reset()
+ const url=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))
+ try{await import(url)}finally{URL.revokeObjectURL(url)}
+ }catch(err){msg.textContent=err.message.includes('줘')?err.message:'3D 화면을 열 수 없어. WebGL 2를 지원하는 브라우저인지 확인해 줘.'}
+ finally{button.disabled=false}
+}
+</script></body></html>
