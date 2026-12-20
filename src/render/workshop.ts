@@ -42,7 +42,7 @@ export function workshop(ctx:Host){
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
  function inventory(){
-  return `공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
+  return `공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
  }
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})

@@ -16,7 +16,7 @@ import {landmarks} from './landmarks.ts'
 
 const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호 궁전과 진주빛 해저 마을','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리','달빛 철도와 저중력 분화구']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void)=>void){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
@@ -51,11 +51,13 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   update=()=>{}
  }
  const trip=voyage(scene,home,remote,actors,target,restore,clear)
- el('depart').onclick=()=>{
+ el('depart').onclick=()=>depart(false)
+ el('solo').onclick=()=>depart(true)
+ function depart(alone:boolean){
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   environment(false);restore()
-  toDock(()=>trip.fly(ids[index]!,seed))
+  toDock(()=>trip.fly(ids[index]!,seed,alone?active():-1),alone)
  }
  function select(i:number){
   clear()
@@ -67,7 +69,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   else if(pitch===.47)pitch=.68
   home.visible=index===0
   environment(id==='deep')
-  el('depart').hidden=index===0
+  el('solo').hidden=el('depart').hidden=index===0
   actors.forEach(a=>a.visible=index===0)
   el('region').textContent=names[index]!
   el('subtitle').textContent=descriptions[index]!
@@ -82,7 +84,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
    else landmarks(remote,id,seed)
    visit=community(remote,id,seed)
-   const pool=fishingPool(remote,id)
+   const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
    const reveal=sight(remote,actors)
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
@@ -93,11 +95,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  const chart=installChart(i=>{
   if(!visible())el('openAtlas').click()
   select(i)
- },()=>el('depart').click())
+ },alone=>depart(alone))
  el('mapBtn').onclick=()=>chart.show('home')
  el('atlasMap').onclick=()=>chart.show(ids[index]!)
  el('openAtlas').onclick=()=>{
-  if(trip.where()!=='home'){toDock(()=>trip.fly(trip.where(),trip.seed()));return}
+  if(trip.where()!=='home'){toDock(()=>trip.fly(trip.where(),trip.seed()),trip.solo()>=0);return}
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1

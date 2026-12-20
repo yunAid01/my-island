@@ -1,3 +1,4 @@
+import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
 import {catchSeconds,celebrate} from '../world/celebrate.ts'
 import {aquarium} from './aquarium.ts'
@@ -28,13 +29,15 @@ export function fishing(scene:T.Scene,ctx:Context){
  function moveTo(x:number,z:number){
   ctx.walk(x,z,()=>{player().rotation.y=Math.PI;ctx.notice('물가에 도착했어! Space로 낚싯대를 던져 봐.')})
  }
+ let net=false
+ const shallows=()=>depthAt(ctx.region(),player().position.x,player().position.z)?.shallow
  let species="",catchAge=-1
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
-  cast=null;end=0;catchAge=-1
+  net=false;cast=null;end=0;catchAge=-1
   ctx.reset()
   hud.classList.remove('fishing')
   el('hookHint').hidden=true
@@ -73,6 +76,16 @@ export function fishing(scene:T.Scene,ctx:Context){
 
    return
   }
+  const basin=depthAt(id,p.x,p.z)
+  if(basin?.shallow){
+   const target=Array.from({length:6},(_,i)=>{
+    const fish=fryAt(basin,i,now),dx=basin.x+fish.x-p.x,dz=basin.z+fish.z-p.z
+    return {distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz),kind:'pool'}
+   }).sort((a,b)=>a.distance-b.distance)[0]!
+   spot=target;actor.rotation.y=target.yaw;net=true
+   hud.classList.add('fishing');el('hookHint').hidden=false
+   finish(target.distance<1.85);return
+  }
   if(!ctx.bait()){ctx.notice('지렁이가 없어! 꾸익 섬 상점에서 5마일에 한 마리를 사 줘.');return}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random())
@@ -104,19 +117,19 @@ export function fishing(scene:T.Scene,ctx:Context){
   building.visible=ctx.region()==='home'
   if(building.visible)exhibitFrame(t,log.colors())
   const target=busy()?spot:waterTarget(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y)
-  let label=target?'낚싯대 던지기':'낚시터로'
+  let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
    const phase=cast?cast.phase(t):result
    const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?catchSeconds:1.1)
    const {distance,yaw,kind}=spot!
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
-   const level=kind==='pool'?poolLevel(ctx.region()):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,t)
+   const level=kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,t)
    catchAge=phase==='caught'?t-start:-1
    if(catchAge>=0){
     const delta=Math.atan2(Math.sin(.49-yaw),Math.cos(.49-yaw))
     actor.rotation.y=yaw+delta*T.MathUtils.smoothstep(catchAge,.22,.86)
    }
-   rod(actor,phase,t-start,level,color,distance,species)
+   rod(actor,phase,t-start,level,color,distance,species,net)
    if(cast){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint
@@ -127,5 +140,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end
   if(button.textContent!==label)button.textContent=label
  }
- return {tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

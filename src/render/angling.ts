@@ -18,6 +18,11 @@ export function angling(scene:T.Scene){
  oval(grip,gold,-.134,-.094,-.133,.028,.068,.068)
  batch(grip)
 
+ const scoop=group(root)
+ const hoop=group(scoop,0,0,1.58)
+ shape(scoop,tube,0xb5773d,0,0,.54,.043,1.25,.043).rotation.x=Math.PI/2
+ shape(hoop,new T.TorusGeometry(.47,.041,6,26),gold,0,0,0).rotation.x=Math.PI/2
+ hoop.add(new T.Mesh(new T.ConeGeometry(.46,.49,14,4,true).translate(0,-.245,0).rotateZ(Math.PI),new T.MeshBasicMaterial({color:cream,wireframe:true})))
  const float=group(root)
  oval(float,cream,0,0,0,.119,.154,.119)
  oval(float,red,0,.071,0,.122,.105,.122)
@@ -53,7 +58,7 @@ export function angling(scene:T.Scene){
   rig.setMatrixAt(i,segment.matrix)
   end.copy(point)
  }
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="")=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(!root.visible)return
   root.position.copy(actor.position)
@@ -81,7 +86,7 @@ export function angling(scene:T.Scene){
    .94+(distance-.94)*cast-(distance-1.08)*reel)
   if(landed){
    const arc=Math.sin(Math.PI*reel)
-   hook.x=-1.01+.91*reel+.19*arc*Math.sin(19*t)
+   hook.x=-.10*reel+.19*arc*Math.sin(19*t)
    hook.y=water+.04+(1.65-water)*reel+1.85*arc
   }
   float.rotation.z=.11*Math.sin(t*4)+bite*.48
@@ -107,8 +112,16 @@ export function angling(scene:T.Scene){
    fish.position.lerp(point.set(0,.97+lift,.61),take)
   }
   const show=landed&&t>.65
-  grip.visible=rig.visible=!landed||t<.8
-  float.visible=!landed
+  grip.visible=rig.visible=!net&&(!landed||t<.8)
+  float.visible=!net&&!landed
+  scoop.visible=net&&t<.83
+  scoop.position.set(-.2,.86,.19)
+  scoop.rotation.x=.41-.99*reel
+  hoop.rotation.x=-scoop.rotation.x
+  if(net&&landed){
+   const anchor=point.set(0,0,1.58).applyQuaternion(scoop.quaternion).add(scoop.position)
+   fish.position.lerp(anchor,1-ease((t-.56)/.28))
+  }
   stars.forEach((star,i)=>{
    star.visible=show&&t<2.7
    if(!star.visible)return
@@ -117,7 +130,7 @@ export function angling(scene:T.Scene){
    star.rotation.z=t*3+i
    star.scale.setScalar(.17*Math.sin(Math.PI*u))
   })
-  pool.position.x=landed?-1.01:0
+  pool.position.x=0
   pool.position.z=distance
   pool.position.y=water+.068
   pool.visible=cast>.96&&reel<1

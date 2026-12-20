@@ -122,6 +122,7 @@ function notice(text:string){
 }
 function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
 function swap(){
+ if(tour.trip.solo()>=0)return
  active=active===0?1:0
  el('switch').textContent=(active?'박꾸익':'윤꾸익')+'  ⇄'
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
@@ -165,8 +166,8 @@ home.scale.set(span,rise,span)
 const room=interior(scene,reset)
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
-function toDock(arrive:()=>void){walks.dock(arrive)}
-const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock)
+function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const studio=workshop({home,orchard,active:()=>active,player:()=>players[active].root,
  onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
@@ -181,6 +182,7 @@ el('view').addEventListener('click',e=>{
  const lens=zoom===1?walkLens:camera
  let best=Infinity,picked=-1
  players.forEach(({root},i)=>{
+  if(!root.visible)return
   const point=root.position.clone()
   point.y+=1.18
   const top=point.clone();top.y+=1
@@ -226,7 +228,7 @@ function frame(){
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
   if(pet.root.visible)pet.idle(t+i*.8)
  })
- for(const team of teams)for(const pet of team.pets)pet.root.visible=!sailing&&!tour.visible()
+ teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
  if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
@@ -258,7 +260,7 @@ function frame(){
  angler.tick(t)
  const nearby=jobs.tick(id,tour.trip.seed(),t,p)
  action=walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()?undefined:
-  studio.nearby()??nearby??(angler.near()?{label:'낚시',run:angler.press}:undefined)
+  studio.nearby()??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
@@ -275,7 +277,7 @@ function frame(){
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
  const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z))
- if(!walks.busy()&&!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
+ if(!walks.busy()&&!blocked&&(tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
@@ -295,6 +297,7 @@ function frame(){
  players[active].cheer(t,joy.lift,joy.pose)
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
+  if(!players[i]!.root.visible)return
   if(angler.casting()){
    team.pets.forEach((pet,j)=>pet.move(t+i*1.2+j*.68,0,dt))
    return

@@ -26,7 +26,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   paths=actors.map(({position},i)=>{
    const goal=goals[i],other=actors[1-i]!.position
    if(!goal)return []
-   const ok=(x:number,z:number)=>pass(x,z)&&(!!goals[1-i]||Math.hypot(other.x-x,other.z-z)>1.16)
+   const ok=(x:number,z:number)=>pass(x,z)&&(!!goals[1-i]||!actors[1-i]!.visible||Math.hypot(other.x-x,other.z-z)>1.16)
    for(const dx of [0,-1.26,1.26]){
     const end={x:goal.x+dx,z:goal.z}
     if(!ok(end.x,end.z))continue
@@ -42,7 +42,9 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   hud.classList.add('walking')
  }
  const walk:Walk=(x,z,arrive)=>begin(actors.map((_,i)=>i===active()?{x,z}:null),arrive)
- function dock(arrive:()=>void){begin([...landing(region(),seed())].reverse(),arrive)}
+ function dock(arrive:()=>void,alone:boolean){
+  begin([...landing(region(),seed())].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive)
+ }
  function step(elapsed:number){
   const distances=[0,0]
   if(!done)return distances

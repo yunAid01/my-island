@@ -41,8 +41,9 @@ export function escort(parent:T.Group,id:Region){
   batch(hull)
   return {craft,rotor,pet}
  })
- return (pos:T.Vector3,t:number,u:number)=>{
+ return (pos:T.Vector3,t:number,u:number,solo=-1)=>{
   squad.forEach(({craft,rotor,pet},i)=>{
+   craft.visible=solo<0||Math.floor(i/2)===solo
    const side=i%2?1:-1,pair=i<2?-1:1
    const phase=t*1.76+pair*1.84
    const play=Math.max(0,Math.sin(phase))
