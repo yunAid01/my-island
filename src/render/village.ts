@@ -85,12 +85,14 @@ function evergreen(root:T.Group,x:number,z:number,holiday=false){
   oval(star,0xffc12f,Math.sin(a)*.15,Math.cos(a)*.15,0,.122,.248,.102).rotation.z=-a
  }
 }
-export function village(scene:T.Scene){
+export function village(scene:T.Scene,orchard:T.Group[]=[]){
  const root=group(scene)
  const grain=new T.SphereGeometry(1,5,3)
  for(const x of houses)cottage(root,x)
  for(const [x,z] of trees){
-  const g=group(root,x,0,z)
+  const g=group(scene,x,0,z)
+  orchard.push(g)
+  g.scale.set(.38,.66,.38)
   oval(g,0x945732,0,.89,0,.32,1.13,.3)
   for(let i=0;i<8;i++){
    const a=i*Math.PI/4
@@ -98,6 +100,7 @@ export function village(scene:T.Scene){
    oval(g,0xf74e3d,1.47*Math.cos(a),1.89,1.47*Math.sin(a),.195,.195,.195)
   }
   oval(g,0x76bb48,0,2.67,0,1.17,.99,1.15)
+  batch(g)
  }
  evergreen(root,0,-1.6,true)
  for(const obj of root.children)obj.scale.set(.38,.66,.38)

@@ -1,3 +1,4 @@
+import {workshop} from './render/workshop.ts'
 import {fishingPool} from './render/pond.ts'
 import {fishing} from './render/fishing.ts'
 import {viewYaw,walkingAxes} from './world/view.ts'
@@ -46,7 +47,8 @@ const home=new T.Scene()
 scene.add(home)
 const water=landscape(home,'home',0)
 landmarks(home,'home',0)
-const gifts=village(home),players=[friend(scene,false),friend(scene,true)] as const
+const orchard:T.Group[]=[]
+const gifts=village(home,orchard),players=[friend(scene,false),friend(scene,true)] as const
 const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
@@ -88,7 +90,8 @@ window.onkeydown=e=>{
   if(e.code==='ArrowLeft')el('prev').click()
   return
  }
- if(angler.key(e)||e.repeat)return
+ if(studio.open()||studio.working()||angler.key(e)||e.repeat)return
+ if(e.code==='KeyT'){studio.show();return}
  if(e.code==='KeyE'){
   const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())
   if(Math.abs(p.x-port.x)<2&&p.z>port.start-.5)el('openAtlas').click()
@@ -148,8 +151,30 @@ const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
+const studio=workshop({home,orchard,active:()=>active,player:()=>players[active].root,
+ onHome:()=>tour.trip.where()==='home',reset,notice,focus:target,now:()=>clock.elapsedTime})
 const angler=fishing(scene,{active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
- seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,focus:target})
+ seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,focus:target,inventory:studio.inventory,award:studio.award})
+el('tools').onclick=()=>studio.show()
+el('view').addEventListener('click',e=>{
+ if(tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
+ const rect=el('view').getBoundingClientRect()
+ const lens=zoom===1?walkLens:camera
+ let best=Infinity,picked=-1
+ players.forEach(({root},i)=>{
+  const point=root.position.clone()
+  point.y+=1.18
+  const top=point.clone();top.y+=1
+  point.project(lens);top.project(lens)
+  const dist=Math.hypot((point.x+1)*rect.width/2+rect.left-e.clientX,(1-point.y)*rect.height/2+rect.top-e.clientY)
+  if(dist<best&&dist<Math.max(22,Math.abs(top.y-point.y)*rect.height*.63)){
+   best=dist;picked=i
+  }
+ })
+ if(picked<0)return
+ if(picked!==active)swap()
+ studio.show()
+})
 let previous=0
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
@@ -162,13 +187,14 @@ function frame(){
  water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
+ const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
  angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){
   el('tips').dataset.region=tour.trip.where()
-  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 F 낚시　 B 가방'
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 F 낚시　 B 가방　 T 도구'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
@@ -204,7 +230,7 @@ function frame(){
  const message=near||effect.message
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  angler.tick(t)
- const rooted=effect.fall||tour.chart.opened()||angler.busy()
+ const rooted=effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
@@ -216,7 +242,7 @@ function frame(){
  }
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
- const blocked=petOverlap||insideHouse(next)
+ const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z))
  if(!blocked&&Math.hypot(next.x-other.x,next.z-other.z)>1.16)p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
@@ -228,7 +254,10 @@ function frame(){
   body.position.y+=lift
   body.rotation.x=-.095*lift
  })
- const floor=(x:number,z:number)=>insideHouse({x,z})?null:ground(id,tour.trip.seed(),x,z)
+ const joy=angler.joy()
+ players.forEach((actor,i)=>actor.work(i===active?task.action:'',task.dt))
+ players[active].cheer(t,joy.lift,joy.pose)
+ const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   const poses=team.follow(players[i]!.root.position,key,dt,floor)
   team.pets.forEach((pet,j)=>{
@@ -249,7 +278,7 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- const close=zoom===1
+ const close=zoom===1||joy.focus>0
  const lens=close?walkLens:camera
  const focus=p.position.clone()
  if(close)focus.y+=1.26
@@ -258,7 +287,13 @@ function frame(){
  lens.position.copy(target)
  if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect))
  else lens.position.add(farView)
- lens.lookAt(target)
+ if(joy.focus>0){
+  const eye=p.position.clone().add(new T.Vector3(0,1.24+joy.lift*.42,0))
+  const aim=target.clone().lerp(eye,joy.focus)
+  const from=eye.clone().addScaledVector(new T.Vector3(.46,.23,.86),Math.max(5.4,4.3/walkLens.aspect))
+  lens.position.lerp(from,joy.focus)
+  lens.lookAt(aim)
+ }else lens.lookAt(target)
  if(t>until)el('note').hidden=true
  renderer.render(scene,lens)
 }

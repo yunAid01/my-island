@@ -1,7 +1,7 @@
 import {fish,donate,release,restore} from '../world/fishing.ts'
 import {ids,names} from '../world/terrain.ts'
 
-export function journal(active:()=>number,reset:()=>void,visit:()=>void){
+export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>string){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
   try{return restore(localStorage.getItem(key(i)))}
@@ -36,9 +36,10 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void){
   const owned=Object.values(book()).reduce((n,e)=>n+e.count,0)
   const exhibits=displayed()
   const seen=Object.keys(book()).length
-  modal.innerHTML=`<div><b>${user}의 바다 노트</b><button aria-label="닫기">×</button></div>
+  modal.innerHTML=`<div><b>${user}의 섬 가방</b><button aria-label="닫기">×</button></div>
    <nav><button aria-pressed="${!guide&&!tank}">가방 · ${owned}마리</button><button aria-pressed="${guide}">도감 · ${seen} / ${fish.length}</button><button aria-pressed="${tank}">수족관 · ${exhibits.length}</button></nav>
    <small>${temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':'이 브라우저에 저장 · 한국 시간 기준 낮 06–18시'}</small>
+   ${!guide&&!tank?'<div class="supplies">'+inventory()+'</div>':''}
    ${guide?'<select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+names.map((n,i)=>'<option value="'+ids[i]+'">'+n+'</option>').join('')+'</select>':''}
    ${tank?'<button id="visitTank">동쪽 집 옆 수족관으로</button>':''}<section></section>`
   modal.querySelector('button')!.onclick=()=>modal.close()
