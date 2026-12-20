@@ -1,3 +1,5 @@
+import type {Tool} from '../world/equipment.ts'
+import {carriedTools} from './carried-tools.ts'
 import {playground} from './playground.ts'
 import {labor} from './labor.ts'
 import {satchel} from './satchel.ts'
@@ -60,8 +62,17 @@ export function friend(scene:T.Scene,park:boolean){
  }
  let phase=0
  const seated=ridingLimbs(root,park)
- return {root,play:playground(root,body,arms,legs,park),work:labor(root,body,head,arms,legs),cheer(t:number,lift:number,pose:number){
+ const held=carriedTools(arms[0]!)
+ const play=playground(root,body,arms,legs,park),work=labor(root,body,head,arms,legs)
+ return {root,play(...args:Parameters<typeof play>){
+  if(args[0]||args[3]>0)held.hide()
+  play(...args)
+ },work(action:string,t:number){
+  if(action)held.hide()
+  work(action,t)
+ },cheer(t:number,lift:number,pose:number){
   if(pose<=0)return
+  held.hide()
   dress(t,true)
   body.position.y+=lift
   head.rotation.z=.13*pose*Math.sin(t*5)
@@ -72,13 +83,14 @@ export function friend(scene:T.Scene,park:boolean){
    arms[i]!.rotation.z=(i?1:-1)*(.25+pose*.29)
   })
  },ridePose(t:number,inverse:T.Quaternion,sit=1){
+  held.hide()
   seated.rig.visible=true
   body.position.y=0;body.rotation.y=0;head.position.y=1.39
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   dress(t,false)
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
   seated.pose(inverse,sit)
- },animate(t:number,walk:number,wave:boolean,distance=0){
+ },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
   seated.rig.visible=false;head.rotation.y=0
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
   phase=(phase+distance*Math.PI/0.87)%(Math.PI*2)
@@ -96,5 +108,6 @@ export function friend(scene:T.Scene,park:boolean){
    arms[i]!.rotation.x=s*swing*.52
    arms[i]!.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*.255
   })
+  held.update(tool,t,swing)
  }}
 }

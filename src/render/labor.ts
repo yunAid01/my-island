@@ -6,7 +6,7 @@ const wood=0xa45730,grip=0x643d36,brass=0xffc14b,steel=0x577389
 const edge=0xdaf5fc,jade=0x129d94,leaf=0x79c952
 const pipe=new T.CylinderGeometry(1,1,1,10)
 
-function handTools(anchor:T.Group){
+export function handTools(anchor:T.Group){
  const chop=group(anchor),build=group(anchor),dig=group(anchor),water=group(anchor)
  for(const tool of [chop,build,dig]){
   const length=tool===build?.77:1.02
