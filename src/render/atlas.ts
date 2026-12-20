@@ -1,3 +1,4 @@
+import {fishingPool} from './pond.ts'
 import {harbor} from '../world/harbor.ts'
 import {community} from './community.ts'
 import {life} from './life.ts'
@@ -76,10 +77,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
    else landmarks(remote,id,seed)
    visit=community(remote,id,seed)
+   const pool=fishingPool(remote,id)
    const flag=pier(remote,id,seed)
    const reveal=sight(remote,actors)
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
-   update=t=>{landscapeFrame(t);air(t);flag(t);inhabitants(t);reveal(!visible())}
+   update=t=>{landscapeFrame(t);air(t);pool?.(t);flag(t);inhabitants(t);reveal(!visible())}
    remote.scale.set(span,rise,span)
   }
  }

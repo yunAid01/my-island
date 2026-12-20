@@ -65,7 +65,7 @@ export function angling(scene:T.Scene){
   rig.setMatrixAt(i,segment.matrix)
   end.copy(point)
  }
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number)=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(!root.visible)return
   root.position.copy(actor.position)
@@ -90,7 +90,7 @@ export function angling(scene:T.Scene){
   hook.set(-1.01*(1-cast)-1.29*reel,
    T.MathUtils.lerp(1.82,water+.056+.045*Math.sin(t*5)-.29*bite,cast)
     +1.48*Math.sin(Math.PI*cast)+(2.09-water)*reel+.53*Math.sin(Math.PI*reel),
-   .94+2.51*cast-2.37*reel)
+   .94+(distance-.94)*cast-(distance-1.08)*reel)
   float.rotation.z=.11*Math.sin(t*4)+bite*.48
   for(let j=1;j<=cord;j++){
    const u=j/cord
@@ -106,6 +106,7 @@ export function angling(scene:T.Scene){
    fish.position.copy(hook);fish.position.y-=.112
    fish.rotation.set(.16*Math.cos(14*t),.34*Math.sin(11*t),.31*Math.sin(17*t))
   }
+  pool.position.z=distance
   pool.position.y=water+.068
   pool.visible=cast>.96&&reel<1
   ripples.forEach((r,i)=>{

@@ -1,3 +1,4 @@
+import {fishingPool} from './render/pond.ts'
 import {fishing} from './render/fishing.ts'
 import {viewYaw,walkingAxes} from './world/view.ts'
 import {galaxy} from './render/galaxy.ts'
@@ -143,6 +144,7 @@ const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,tr
 scene.add(flakes)
 const neighbors=community(home,'home',0)
 const animateHome=life(home,'home',0)
+const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
@@ -157,10 +159,11 @@ const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- water(t);gust(t);animateHome(t);if(home.visible)homeBanner(t)
+ water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
+ angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){

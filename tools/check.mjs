@@ -37,7 +37,7 @@ try{
   await page.screenshot({path:'screen-'+width+'.jpg'})
   await page.click('#satchel')
   await page.getByRole('button',{name:/도감 ·/}).click()
-  assert.equal(await page.locator('#fishBook article').count(),18)
+  assert.equal(await page.locator('#fishBook article').count(),108)
   await page.screenshot({path:'screen-fish-book-'+width+'.jpg'})
   await page.keyboard.press('Escape')
   await page.click('#fish')
