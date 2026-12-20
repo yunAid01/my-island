@@ -1,57 +1,71 @@
-import {forms} from './forms.ts'
+import {syncOutfit} from './outfit.ts'
+import {face} from './expression.ts'
+import {tailored} from './portrait.ts'
 import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
-import {group,oval,shape} from './toys.ts'
-const hair=0x30202a,skin=0xffd3aa,ink=0x341d26
+import {group,oval,box,batch} from './toys.ts'
+
+const skin=0xffe4bd,ivory=0xfff6d8,brass=0xffbf47
+function wardrobe(body:T.Group,park:boolean,cloth:number){
+ const shirt=group(body)
+ tailored(shirt,'shirt',cloth,0,.61,0,.855,.612,.663)
+ tailored(shirt,'brim',ivory,0,.865,0,.56,.122,.52)
+ tailored(shirt,'brim',park?0x68ae55:0x259cad,0,.349,0,.85,.079,.645)
+ const strap=group(shirt,0,.64,.34)
+ strap.rotation.z=park?-.86:.86
+ box(strap,0x804639,0,0,0,.069,.793,.031)
+ for(const s of [-1,1])box(strap,0xe5ad68,.026*s,0,.013,.008,.71,.007)
+ const bag=group(shirt,park?-.235:.235,.463,.33)
+ bag.rotation.z=park?.09:-.09
+ tailored(bag,'pouch',0x75392c,0,0,0,.324,.243,.129)
+ tailored(bag,'pouch',park?0xd95642:0xb97537,0,.052,.064,.336,.144,.052)
+ box(bag,0x632e29,0,0,.091,.062,.108,.027)
+ oval(bag,brass,0,-.024,.11,.033,.035,.012)
+ batch(shirt)
+ return shirt
+}
+
 export function friend(scene:T.Scene,park:boolean){
- const root=group(scene),body=group(root),head=group(body,0,1.36,0)
- const cloth=park?0xa8dc65:0x52bddc
- oval(body,cloth,0,.63,0,.43,.43,.34)
- oval(body,0xfff0cd,0,.86,0,.41,.115,.34)
- oval(body,0xffc64e,0,.69,.336,.065)
- oval(head,skin,0,0,0,.74,.57,.61)
- oval(head,hair,0,.19,-.11,.775,.6,.64)
- const eyes=group(head),legs:T.Group[]=[],arms:T.Group[]=[]
- for(const s of [-1,1]){
-  oval(head,skin,s*.703,-.04,0,.12,.15,.11)
-  oval(head,0xfa8a7a,s*.435,-.136,.479,.106,.055,.035).rotation.y=s*.58
-  const eye=group(eyes,s*.258,.006,.574)
-  eye.rotation.y=s*.34
-  eye.rotation.z=s*(park?.03:.18)
-  oval(eye,ink,0,0,0,.116,park?.102:.065,.034)
-  oval(eye,0xfffcea,0,.012,.021,park?.087:.04,park?.071:.022,.018)
-  if(!park) oval(eye,ink,0,.089,0,.145,.019,.03)
-  const fringe=oval(head,hair,s*(park?.33:.305),.436,.347,.398,.21,.25)
-  fringe.rotation.z=s*(park?.14:-.39)
-  if(park)oval(head,hair,s*.57,-.055,-.37,.257,.27,.262)
-  shape(head,forms.lock,hair,s*.36,.446,.353,s*.42,.44,.7).rotation.y=s*.44
-  oval(body,0xfff1d4,s*.284,.871,.192,.134,.088,.122)
-  const arm=group(body,s*.377,.81,0)
-  oval(arm,cloth,0,-.09,0,.137,.18,.14)
-  oval(arm,skin,0,-.263,0,.119,.149,.12)
-  const leg=group(body,s*.18,.4,0)
-  oval(leg,0x465074,0,-.133,0,.135,.18,.14)
-  oval(leg,park?0xcb5449:0x664331,0,-.27,.05,.148,.122,.21)
-  oval(leg,0xffe7bd,0,-.334,.061,.149,.066,.213)
-  oval(leg,0xfff5d8,0,-.197,.168,.102,.027,.035)
-  arms.push(arm); legs.push(leg)
- }
+ const root=group(scene),body=group(root),head=group(body,0,1.39,0)
+ head.name='portrait-head';body.name='portrait-body'
+ const hair=park?0x3b302c:0x241f29,cloth=park?0xb3e579:0x55cede
+ const express=face(head,park),shirt=wardrobe(body,park,cloth)
+ const cap=tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
+ cap.material=new T.MeshStandardMaterial({color:hair,roughness:.63})
+ const knot=group(head,.45,-.13,-.51)
  if(park){
-  oval(head,hair,0,.444,.466,.197,.205,.144)
-  oval(head,ink,0,-.182,.586,.119,.088,.024)
-  oval(head,0xf27178,0,-.199,.6,.084,.052,.018)
-  oval(head,0xffbb48,.531,.452,.51,.082)
- }else{
-  const path=new T.QuadraticBezierCurve3(new T.Vector3(-.15,-.163,.583),new T.Vector3(.04,-.259,.619),new T.Vector3(.155,-.117,.59))
-  shape(head,new T.TubeGeometry(path,12,.019,6,false),ink,0,0,0)
+  oval(knot,0xd15540,.018,0,0,.138,.137,.114)
+  tailored(knot,'pouch',hair,.108,-.028,-.116,.355,.345,.328).rotation.z=.54
+ }
+ const legs:T.Group[]=[],arms:T.Group[]=[]
+ for(const s of [-1,1]){
+  oval(head,skin,s*.724,-.061,0,.134,.168,.113)
+  oval(head,0xf6b78e,s*.775,-.059,.086,.055,.076,.023)
+  const arm=group(body,s*.377,.81,0)
+  tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
+  tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
+  oval(arm,skin,0,-.291,0,.112,.128,.115)
+  oval(arm,skin,-s*.083,-.267,.068,.058,.069,.064)
+  const leg=group(body,s*.18,.4,0)
+  tailored(leg,'shirt',0x344666,0,-.111,0,.298,.289,.312)
+  tailored(leg,'shoe',park?0xc44839:0x73432d,0,-.269,.05,.316,.226,.445)
+  tailored(leg,'brim',ivory,0,-.367,.052,.323,.066,.451)
+  for(let j=0;j<2;j++)box(leg,ivory,0,-.206-j*.026,.139+j*.051,.143,.02,.038)
+  batch(leg);batch(arm)
+  arms.push(arm);legs.push(leg)
+ }
+ function dress(t:number,wave:boolean){
+  express(t,wave)
+  shirt.visible=!syncOutfit(head)
+  knot.rotation.x=.13*Math.sin(t*3.2)+.21*Math.sin(phase)
  }
  let phase=0
  const seated=ridingLimbs(root,park)
  return {root,ridePose(t:number,inverse:T.Quaternion,sit=1){
   seated.rig.visible=true
-  body.position.y=0;body.rotation.y=0;head.position.y=1.36
+  body.position.y=0;body.rotation.y=0;head.position.y=1.39
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
-  eyes.scale.y=t%4.1<.12?.09:1
+  dress(t,false)
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
   seated.pose(inverse,sit)
  },animate(t:number,walk:number,wave:boolean,distance=0){
@@ -61,10 +75,10 @@ export function friend(scene:T.Scene,park:boolean){
   const swing=Math.sin(phase)*walk
   body.position.y=-.046*swing*swing
   body.rotation.y=-.09*swing
-  head.position.y=1.36+.012*Math.sin(t*3)
+  head.position.y=1.39+.012*Math.sin(t*3)
   head.rotation.x=-.22+.035*Math.sin(3*t)
   head.rotation.z=wave?.13*Math.sin(t*7):swing*.045
-  eyes.scale.y=t%4.1<.12?.09:1
+  dress(t,wave)
   legs.forEach((leg,i)=>{
    const s=i?1:-1
    leg.position.y=.4+.085*Math.max(0,s*Math.cos(phase))*walk
