@@ -1,3 +1,5 @@
+import {galaxyHeight} from '../world/rail-profile.ts'
+import {alignTrain,wheelContact} from './lunar-train.ts'
 import {nightVertex} from './galaxy.ts'
 import {nightRoute} from './rail-night.ts'
 import {escort} from './escort.ts'
@@ -84,12 +86,13 @@ export function crossing(scene:T.Scene,id:Region){
   scenery.position.x=returning?118:0
   flecks.position.set(id==='desert'?-2*t:-.41*t,(id==='ice'?-1:dive||id==='lava'?1:.14)*(t-10)*.62,Math.sin(t*.48))
   const x=f.distance,z=rail?0:3.21*Math.sin(x*.095)
-  const y=rail?7:sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
+  const y=rail?7+galaxyHeight(x):sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
   const pos=mount.position
   pos.set(x,y,z)
   convoy(pos,t,f.u)
   const trajectory=motion(x,id)
   mount.rotation.set(-trajectory.bank,trajectory.yaw,trajectory.pitch,'YXZ')
+  if(rail)alignTrain(mount,galaxyHeight,x,7+wheelContact)
   globe.position.copy(pos)
   school.position.set(-f.u*15,Math.sin(t),z)
   for(let i=0;i<traces.count;i++){

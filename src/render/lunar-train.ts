@@ -1,3 +1,4 @@
+import {trainPose,type Profile} from '../world/rail-profile.ts'
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {cut,badge,cream,gold,sides,type Motion,type Outline} from './transport.ts'
@@ -21,22 +22,46 @@ function light(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:num
 }
 
 // Track origin is the running surface, not the bottom of the sleepers.
-export function rails(parent:T.Group,length:number){
+const railSection=new T.BoxGeometry(1,1,1)
+export function rails(parent:T.Group,length:number,profile?:Profile){
  const track=group(parent)
  track.name='moon-rails'
  const count=Math.ceil(length/.91)
  for(let i=0;i<count;i++){
   const x=((i+.5)/count-.5)*length
-  box(track,i%2?0x65415c:0x78495d,x,-.201,0,.243,.132,2.41)
-  for(const s of sides)box(track,bronze,x,-.135,s*gauge,.196,.044,.308)
+  const sleeper=profile?group(track,x,profile(x),0):track
+  if(profile)sleeper.rotation.z=Math.atan((profile(x+.1)-profile(x-.1))/.2)
+  const dx=profile?0:x
+  box(sleeper,i%2?0x65415c:0x78495d,dx,-.201,0,.243,.132,2.41)
+  for(const s of sides)box(sleeper,bronze,dx,-.135,s*gauge,.196,.044,.308)
  }
- for(const s of sides){
+ if(profile){
+  const step=length/count
+  for(let j=0;j<count;j++){
+   const x=-length/2+j*step,y=profile(x),dy=profile(x+step)-y
+   const section=group(track,x+step/2,y+dy/2,0)
+   section.rotation.z=Math.atan2(dy,step)
+   const width=Math.hypot(step,dy)+.009
+   for(const s of sides){
+    shape(section,railSection,night,0,-.103,s*gauge,width,.11,.102)
+    shape(section,railSection,silver,0,-.033,s*gauge,width,.066,.16)
+    shape(section,railSection,gold,0,-.081,s*(gauge+.05),width,.026,.026)
+   }
+  }
+ }else for(const s of sides){
   box(track,night,0,-.101,s*gauge,length,.094,.086)
   box(track,silver,0,-.037,s*gauge,length,.074,.153)
   box(track,gold,0,-.084,s*(gauge+.047),length,.023,.021)
  }
  batch(track)
  return track
+}
+
+export function alignTrain(root:T.Group,profile:Profile,x:number,level:number){
+ const {y,pitch}=trainPose(profile,x)
+ root.rotation.set(0,0,pitch)
+ root.position.x+=wheelContact*Math.sin(pitch)
+ root.position.y=level+y-wheelContact*Math.cos(pitch)
 }
 
 function tyre(outer:number,inner:number,width:number){

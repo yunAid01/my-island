@@ -1,3 +1,4 @@
+import {approachHeight} from '../world/rail-profile.ts'
 import {islandBanner} from './island-banner.ts'
 import {promenade} from './promenade.ts'
 import {berths} from '../world/marina.ts'
@@ -73,16 +74,19 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    station.name='departure-rail'
    station.visible=false
   }
-  rails(station,36)
+  rails(station,64,approachHeight)
+  for(const side of [-1,1])starGate(station,side*32,approachHeight(32))
   const supports=group(station)
   for(let i=-5;i<=5;i++){
-   box(supports,id==='home'?0x92b9c2:0x342e52,i*3.34,-3.44,0,.41,6.49,.58)
-   box(supports,id==='home'?0x247c85:0x59446e,i*3.34,-.41,0,.83,.32,2.38)
+   box(supports,id==='home'?0x92b9c2:0x342e52,i*3.34,-3.44+approachHeight(i*3.34)/2,0,.41,6.49+approachHeight(i*3.34),.58)
+   box(supports,id==='home'?0x247c85:0x59446e,i*3.34,-.41+approachHeight(i*3.34),0,.83,.32,2.38)
   }
   batch(supports)
   if(id==='home'){
    const b=berths.find(b=>b.id==='moon')!
-   rails(group(base,b.x,0,b.z-start),7.45)
+   const siding=group(base,b.x+7,0,b.z-start)
+   rails(siding,21.45,x=>approachHeight(Math.max(0,x+7)))
+   starGate(siding,10.725,approachHeight(17.725))
   }
  }
  const flagBase=group(parent,x/span,y/rise,start/span)
@@ -139,4 +143,16 @@ function detail(p:T.Group,id:Region,s:number,z:number,beam:number){
 export function setDepartureRail(home:T.Object3D,route?:Region){
  const station=home.getObjectByName('departure-rail')
  if(station)station.visible=route==='moon'
+}
+
+function starGate(parent:T.Group,x:number,y:number){
+ const arch=group(parent,x,y,0)
+ for(let j=0;j<=16;j++){
+  const a=Math.PI*j/16
+  const h=.15+2.85*Math.sin(a),z=2.85*Math.cos(a)
+  box(arch,0x383764,0,h,z,.47,.603,.34).rotation.x=a
+  box(arch,0xffcc70,0,h,z,.49,.606,.096).rotation.x=a
+  if(j%4===0)carve('spark',arch,0xffed89,0,h,z,.34,.37,.32)
+ }
+ batch(arch)
 }

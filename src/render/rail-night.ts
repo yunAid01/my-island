@@ -1,3 +1,4 @@
+import {galaxyHeight} from '../world/rail-profile.ts'
 import * as T from 'three'
 import {rails,wheelContact} from './lunar-train.ts'
 import {group,shape,batch} from './toys.ts'
@@ -5,7 +6,7 @@ import {carve} from './carvings.ts'
 
 export function nightRoute(root:T.Group){
  const stage=group(root)
- const deck=rails(stage,208)
+ const deck=rails(stage,420,x=>galaxyHeight(x+59))
  deck.position.set(59,7+wheelContact,0)
  const stars=new T.BufferGeometry(),xyz:number[]=[]
  let seed=316
@@ -20,9 +21,9 @@ export function nightRoute(root:T.Group){
  }
  for(let j=0;j<39;j++){
   const s=j%2?-1:1
-  carve('spark',rocks,0xffd68a,j*4-16,5.67,s*1.13,.079,.11,.106)
+  carve('spark',rocks,0xffd68a,j*4-16,5.67+galaxyHeight(j*4-16),s*1.13,.079,.11,.106)
  }
- const orb=group(rocks,106,14,-34)
+ const orb=group(rocks,106,21,-34)
  shape(orb,stone,0xe7d8b3,0,0,0,9,9,9)
  for(let j=0;j<20;j++){
   const x=rand()*12-6,y=rand()*11-5.5,r=.42+rand()*.98

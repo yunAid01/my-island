@@ -1,3 +1,5 @@
+import {approachHeight,railDistance} from '../world/rail-profile.ts'
+import {alignTrain} from './lunar-train.ts'
 import {setDepartureRail} from './pier.ts'
 import {boarding,tripTime} from '../world/boarding.ts'
 import {lean} from '../world/riding.ts'
@@ -78,7 +80,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   if(rail){
    const along=(f.arrival?-1:1)*v*13.5
    pos.set(port.x+along,port.y+1.11,port.end+1.65)
-   mount.root.userData.travelDistance=f.crossing?13.5+f.distance:f.arrival?145+along:along
+   mount.root.userData.travelDistance=railDistance(f.crossing?f.distance:along,f.crossing,f.arrival)
   }
   curtain.style.background=dive?'#124469':'#f4fbff'
   mount.root.rotation.y=(u<.5?-1:1)*1.36*v
@@ -87,7 +89,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   if(rail)mount.root.rotation.set(0,0,0)
   if(approach>0){
    pos.x-=13.5*approach
-   if(rail)mount.root.userData.travelDistance=-13.5*approach
+   if(rail)mount.root.userData.travelDistance=railDistance(-13.5*approach,false,false)
    else{
     pos.z+=8*approach*approach
     pos.y+=fly?7*approach:dive?-2.6*approach:approach*(surface-port.y+.23)
@@ -95,6 +97,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
     mount.root.rotation.z=fly?-.24*Math.sin(approach*Math.PI):0
    }
   }
+  if(rail&&!f.crossing)alignTrain(mount.root,approachHeight,pos.x-port.x,port.y)
   if(f.crossing)view=stage.draw(f,seconds,mount.root,returning)
   mount.flap(t)
   const stageName=approach>0?'부두로 오는 중':returning&&start<4.32?'탑승 중':f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
