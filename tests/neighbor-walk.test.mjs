@@ -55,3 +55,30 @@ test('villagers stop to greet, face the speaker, and resume without skipping ahe
   assert.ok(d>0&&d<.15)
  }
 })
+
+test('online neighbors have the same position across different join times, visits and hidden tabs',()=>{
+ for(const lane of lanes){
+  const a=neighborWalk(lane),b=neighborWalk(lane)
+  const far={x:130,z:130}
+  const start=1797850000
+  let stopped=false,moving=false,previous
+  for(let step=0;step<180;step++){
+   const now=start+step*.1
+   const pose=a(step*.1,far,now)
+   const visitor={x:pose.x+.75,z:pose.z}
+   const other=b(400+(step%3)*.02,visitor,now)
+   assert.deepEqual([other.x,other.y,other.z,other.speed],[pose.x,pose.y,pose.z,pose.speed])
+   assert.equal(pose.greet,false)
+   if(pose.speed===0){
+    stopped=true
+    assert.equal(other.greet,true)
+    assert.equal(other.yaw,Math.PI/2)
+   }else moving=true
+   if(previous)assert.ok(Math.hypot(pose.x-previous.x,pose.z-previous.z)<.15)
+   previous=pose
+  }
+  assert.ok(stopped&&moving)
+  const later=start+3640
+  assert.deepEqual(a(1,far,later),neighborWalk(lane)(0,far,later))
+ }
+})

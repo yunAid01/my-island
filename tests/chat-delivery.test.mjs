@@ -118,3 +118,17 @@ test('drop outstanding retries on disconnect and keep the local draft unsent',t=
  assert.ok(p.park.partner())
  assert.equal(p.wire.filter(m=>m.event==='chat').length,1)
 })
+
+test('a stale same-character tab cannot pull the partner back to an older position',t=>{
+ const p=pair(t)
+ const pose=p.wire.find(m=>m.event==='pose'&&m.payload.role===0)
+ function arrive(session,revision,x){
+  const payload={...pose,payload:{...pose.payload,session,revision,x}}
+  p.sockets[1].onmessage({data:JSON.stringify({topic:'realtime:walk-test',event:'broadcast',payload})})
+ }
+ arrive('phone',8,-17.5)
+ arrive('laptop',6,7)
+ assert.equal(p.park.partner().x,-17.5)
+ arrive('laptop',9,7)
+ assert.equal(p.park.partner().x,7)
+})

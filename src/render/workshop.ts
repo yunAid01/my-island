@@ -12,6 +12,7 @@ import {plotCenters} from './homestead.ts'
 import {settlementView,site} from './settlement-view.ts'
 
 import {farmAction,type sharedGarden} from './garden-sync.ts'
+import {farmContact,farmDuration,farmMotion} from '../world/farm-motion.ts'
 import type {Pose} from '../world/pair.ts'
 
 type Host={
@@ -38,20 +39,16 @@ export function workshop(ctx:Host){
  panel.id='studio'
  document.body.append(panel)
  const farmTime=()=>ctx.garden?.now()??Date.now()
- let pending:typeof s|undefined,requesting=false
- let lastPose:Pose|null=null,sampleTime=0
- let preview:{i:number,at:number,old:typeof s.plots[number]}|undefined
- const peerAge=(p:Pose)=>farmAction(p.action)?Math.min(1.65,p.age+Math.max(0,ctx.now()-sampleTime)):p.age
+ const motion=farmMotion()
+ let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
+ const peerAge=(p:Pose)=>farmAction(p.action)?motion.age(ctx.now()):p.age
  function observe(p:Pose|null){
-  if(p!==lastPose){
-   sampleTime=ctx.now();lastPose=p
-   if(p&&farmAction(p.action)&&p.plot!==undefined&&p.age<.9&&p.garden&&p.garden>(ctx.garden?.revision()??0)){
-    preview={i:p.plot,at:sampleTime-p.age,old:{...s.plots[p.plot]!}}
-   }
-  }
+  motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
   ctx.garden?.tick(p?.garden??0)
  }
- let job='',start=-2,index=0,temporary=false
+ let job='',start:number|undefined,index=0,temporary=false
+ const visiblePlots=(t:number)=>motion.display(s.plots,t,requesting||(job&&t-(start??t)<farmContact)?pending:undefined)
+ let fieldKey=''
  const working=()=>requesting||job!==''
  const distance=(x:number,z:number)=>Math.hypot(ctx.player().position.x-x,ctx.player().position.z-z)
  const nearest=()=>trees.map(([x,z],i)=>({i,d:distance(x*span,z*span)}))
@@ -85,10 +82,10 @@ export function workshop(ctx:Host){
    if(farm){
     const pos=ctx.player().position,[x,z]=plotCenters[i]!
     if(Math.hypot(pos.x-x,pos.z-z-1.34)>.12){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
-    if(ctx.profile?.locked()){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
+    if(ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
     pos.x=x;pos.z=z+1.34
    }
-   pending=farm?structuredClone(s):undefined
+   pending=farm?{i,old:{...s.plots[i]!}}:undefined
    if(farm&&ctx.garden){
     requesting=true;el('game').classList.add('working')
     try{
@@ -97,10 +94,11 @@ export function workshop(ctx:Host){
      }
     }catch{ctx.notice('공동 텃밭 연결을 확인해 줘. 다시 불러오는 중이야.');void ctx.garden.refresh().catch(()=>{});return}
     finally{requesting=false;el('game').classList.remove('working')}
-   }else if(!perform(s,a,Date.now()+(farm?900:0))){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
-   save()
-   if(farm&&ctx.profile)void ctx.profile.flush()
-   start=ctx.now();index=i;job=type
+   }else{
+    if(!perform(s,a,Date.now()+(type==='water'?farmContact*1000:0))){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
+    save()
+   }
+   start=undefined;index=i;job=type
    el('game').classList.add('working')
   }
   if(type==='chop'){
@@ -114,9 +112,10 @@ export function workshop(ctx:Host){
   }
  }
  function field(){
-  const now=farmTime()
+  const now=farmTime(),plots=visiblePlots(ctx.now())
+  fieldKey=JSON.stringify(plots)
   return '<p>씨앗은 무료야. 땅을 파고 심은 다음 한 번만 물을 줘.</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
-   s.plots.map((p,i)=>{
+   plots.map((p,i)=>{
     const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
     const state=n<0?p.dug?'고른 흙':'빈 밭':crops[p.crop]+(n===0?' 씨앗':n===3?' 익었어':' · '+left+'초')
     const option=n<0?p.dug?button('plant'+i,crops[seed]+' 심기'):button('dig'+i,'삽질'):
@@ -204,13 +203,16 @@ export function workshop(ctx:Host){
  panel.onclose=ctx.reset
  if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){s=load();if(panel.open)show(page)}})
  function tick(t:number){
-  const dt=t-start
-  if(job&&dt>=1.65){
+  // A delayed reply may land between slow frames. Publish pose zero first.
+  if(job&&start===undefined)start=t
+  const dt=t-(start??t)
+  if(job&&dt>=farmDuration){
    el('game').classList.remove('working')
    ctx.notice(job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.')
    job=''
   }
-  if(panel.open&&(page===0||page===1)&&lastSecond!==Math.floor(Date.now()/1000)){
+  const plots=visiblePlots(t)
+  if(panel.open&&(page===0||page===1)&&(lastSecond!==Math.floor(Date.now()/1000)||page===0&&fieldKey!==JSON.stringify(plots))){
    lastSecond=Math.floor(Date.now()/1000)
    const article=panel.querySelector('article')!
    const next=document.createElement('article')
@@ -221,13 +223,7 @@ export function workshop(ctx:Host){
     if(old&&!old.isEqualNode(row))old.replaceWith(row.cloneNode(true))
    })
   }
-  let visual=s
-  if(preview&&t-preview.at>=.9)preview=undefined
-  if(preview||(job&&pending&&dt<.9)){
-   visual={...s,plots:s.plots.slice()}
-   if(preview)visual.plots[preview.i]=preview.old
-   if(job&&pending&&dt<.9)visual.plots[index]=pending.plots[index]!
-  }
+  const visual=plots===s.plots?s:{...s,plots}
   draw(visual,t,job,index,dt,farmTime())
   return {action:job==='upgrade'?'build':job,plot:farmAction(job)?index:undefined,dt}
  }
@@ -243,7 +239,7 @@ export function workshop(ctx:Host){
   }
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!
   if(bed.d<2.55){
-   const i=bed.i,p=s.plots[i]!,n=stage(p,farmTime())
+   const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
    if(n<0)return p.dug?use(crops[seed]+' 심기','plant'):use('삽질','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}

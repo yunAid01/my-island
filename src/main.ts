@@ -9,7 +9,7 @@ import {together} from './render/together.ts'
 import {playMenu} from './render/play-menu.ts'
 import {isPlay,playNames} from './world/play.ts'
 import {connect} from './render/live.ts'
-import {samePlace} from './world/pair.ts'
+import {samePlace,islandClock,peerLift,type Pose} from './world/pair.ts'
 import {ids,names} from './world/terrain.ts'
 import {autoWalk} from './render/autowalk.ts'
 import {interior} from './render/room.ts'
@@ -79,7 +79,7 @@ const teams=[
  {follow:trail(1),pets:[walker(scene,'pajamas'),walker(scene,'wawa')]}
 ]
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1)&&document.body.dataset.channel?connect(role,document.body.dataset.channel):null
+const live=(role===0||role===1)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -204,10 +204,10 @@ el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
-const garden=profile&&token?sharedGarden(profile.state.home,token):null
+const garden=profile&&token?sharedGarden(profile,token):null
 const studio=workshop({profile,garden,home,orchard,active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
-const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked)
+const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked,!!live)
 const jobs=errands(scene,studio,notice)
 const tools:Tool[]=['','']
 if(profile){
@@ -233,7 +233,9 @@ function captureSpot(){
  const next=readSpot({zone,seed,x:round(x),z:round(z),yaw:round(Math.atan2(Math.sin(a.rotation.y),Math.cos(a.rotation.y)))})
  if(next){profile.state.spot=next;profile.change()}
 }
-const angler=fishing(scene,{profile,equip,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
+const islandSeconds=islandClock()
+let worldTime=0
+const angler=fishing(scene,{profile,equip,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside(),reset,notice)
@@ -279,7 +281,14 @@ badge.onclick=()=>{
  if(tour.trip.where()!=='home'){el('openAtlas').click();return}
  tour.join(ids.indexOf(peer.zone),peer.seed)
 }
-let previous=0
+let previous=0,sampleTime=0
+let lastPeer:Pose|null|undefined
+const workingLabels:Record<string,string>={dig:'삽질 중',plant:'씨앗 심는 중',water:'물 주는 중',harvest:'수확 중',chop:'벌목 중',build:'망치질 중'}
+function describePeer(p:Pose|null|undefined,action:string){
+ const details={zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
+  x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
+ for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
+}
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
@@ -288,10 +297,19 @@ const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
+ const sharedSeconds=islandSeconds(t,live?garden?.now()??Date.now():undefined)
+ // Bound shader uniforms for float precision, retaining the 13-second weather cycle.
+ worldTime=sharedSeconds%(13*3600)
  const me=players[active].root
  const peer=live?.partner()
+ const sampled=peer!==lastPeer
+ if(sampled){lastPeer=peer;sampleTime=t}
+ const sampleAge=t-sampleTime
  const here=peer&&samePlace(peer,'home',0)?peer:null
  studio.observe(here)
+ const remoteAge=peer?studio.peerAge(peer):0
+ const peerAction=peer&&!(farmAction(peer.action)&&remoteAge>=1.65)?peer.action:''
+ if(live&&(sampled||badge.dataset.action!==peerAction))describePeer(peer,peerAction)
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
@@ -304,17 +322,23 @@ function frame(){
  }
  const walked=walks.step(elapsed)
  if(software&&studio.open()){chat.draw();studio.tick(t);return}
- water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
- if(home.visible&&tour.visible())neighbors(t)
+ water(worldTime);gust(worldTime);animateHome(worldTime);if(home.visible){homeBanner(worldTime);pool(worldTime)}
+ if(home.visible&&tour.visible())neighbors(sharedSeconds)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
- const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&tour.trip.where()==='home')
+ const attack=jobs.attack(t)
+ const id=tour.trip.where()
+ const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
+ if(!sailing&&!tour.visible())angler.tick(t)
+ const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&tour.trip.where()==='home',live?sharedSeconds:undefined)
  el('residents').hidden=tour.trip.where()!=='home'
  if(live){
-  const id=tour.trip.where()
-  live.update({role,garden:garden?.revision(),plot:task.plot,tool:angler.casting()||sailing?'':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
-   action:task.action||(angler.casting()?'fish':playing.action),age:task.action?Math.min(task.dt,2):playing.age})
+  const jump=t-jumps[active]!
+  const fishing=!sailing&&!task.action?angler.packet():undefined
+  live.update({role,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+   jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
+   action:task.action||(fishing?'fish':attack>=0?'build':playing.action),age:task.action?Math.min(task.dt,2):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
   const shared=peer&&samePlace(peer,id,tour.trip.seed())
   if(!sailing&&!tour.visible()){
@@ -322,14 +346,14 @@ function frame(){
    partner.visible=!!shared
    if(peer&&shared){
     const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
-    const u=was&&d<6&&!farmAction(peer.action)?1-Math.exp(-elapsed*13):1
+    const u=was&&d<6&&!farmAction(peerAction)?1-Math.exp(-elapsed*13):1
     partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
     partner.rotation.y=peer.yaw
-    walked[1-active]=d<6&&!farmAction(peer.action)?d*u:0
+    walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
    }
   }
   const status=!peer?(live.ready()?'상대 기다리는 중':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?'항해 중':
-   shared?(isPlay(peer.action)?playNames[peer.action]+' 중':peer.wave?'손 흔드는 중 ♥':peer.action==='fish'?'낚시 중':'함께 산책 중'):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
+   shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
   const line=(active?'윤꾸익':'박꾸익')+' · '+status
   if(badge.textContent!==line)badge.textContent=line
  }
@@ -345,9 +369,9 @@ function frame(){
   if(pet.root.visible)pet.idle(t+i*.8)
  })
  teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
- if(sailing||tour.visible())chat.draw()
+ if(sailing||tour.visible()){chat.draw();angler.peer(me)}
  if(sailing){
-  tour.updateWorld(t)
+  tour.updateWorld(worldTime)
   const lens=tour.trip.view()
   const pickup=tour.trip.pickup()
   camera.zoom=1/(1+pickup*(innerWidth<innerHeight?1.54:1.04))
@@ -369,13 +393,11 @@ function frame(){
  if(tour.chart.opened())reset()
  const input=walkingAxes(keys,dx,dz)
  const {x,z}=fun.drive(input.x,input.z,dt)
- const id=tour.trip.where()
- if(id!=='home')tour.updateWorld(t)
- const effect=phenomenon(id,t,p.position.x,p.position.z)
- const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
+ if(id!=='home')tour.updateWorld(worldTime)
+ const nearbyPeer=peer&&samePlace(peer,id,tour.trip.seed())?peer:null
+ const near=id==='home'?neighbors(sharedSeconds,p.position):tour.visit(sharedSeconds,p.position)
  const message=near||effect.message
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
- angler.tick(t)
  const nearby=jobs.tick(id,tour.trip.seed(),t,p)
  action=walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()?undefined:
   studio.nearby()??nearby??residentAction??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
@@ -385,7 +407,10 @@ function frame(){
  const rooted=residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
- for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)
+ for(const actor of players){
+  const fallen=actor.root===p?effect.fall:nearbyPeer?.fall
+  actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:0,12,dt)
+ }
  const other=players[active===0?1:0].root.position
  const key=id+'/'+tour.trip.seed()
  if(villageKey!==key){
@@ -401,21 +426,23 @@ function frame(){
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)
-  const tool=live&&i!==active?(peer?.action==='fish'?'':peer?.tool):i===active&&angler.casting()?'':tools[i]
+  const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
   actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,tool)
  })
- players.forEach((actor,i)=>{
-  const lift=id==='moon'?jumpHeight(t-jumps[i]!):0
+ const joy=angler.joy()
+ players.forEach((actor,i)=>actor.work(i===active?(task.action||(attack>=0?'build':'')):'',task.action?task.dt:attack))
+ const partner=players[active===0?1:0]
+ if(nearbyPeer&&peerAction&&!isPlay(peerAction)&&peerAction!=='fish')partner.work(peerAction,remoteAge)
+ if(id==='moon')players.forEach((actor,i)=>{
+  const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
   const body=actor.root.getObjectByName('portrait-body')!
   body.position.y+=lift
   body.rotation.x=-.095*lift
  })
- const joy=angler.joy()
- const attack=jobs.attack(t)
- players.forEach((actor,i)=>actor.work(i===active?(task.action||(attack>=0?'build':'')):'',task.action?task.dt:attack))
- if(peer&&samePlace(peer,id,tour.trip.seed())&&peer.action&&!isPlay(peer.action)&&peer.action!=='fish')players[active===0?1:0].work(peer.action,studio.peerAge(peer))
  players[active].cheer(t,joy.lift,joy.pose)
- fun.draw(t,peer&&samePlace(peer,id,tour.trip.seed())?peer:null,!!live)
+ const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
+ if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
+ fun.draw(t,nearbyPeer,!!live,sharedSeconds)
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   if(!players[i]!.root.visible)return

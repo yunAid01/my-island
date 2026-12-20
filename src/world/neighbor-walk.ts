@@ -21,9 +21,25 @@ export function walkAt(lane:Lane,seconds:number){
  return {x,y,z,yaw:Math.atan2(dx,dz),speed:Math.min(1,Math.hypot(dx,dz)*rate/1.2)}
 }
 
+// Online walkers pause twice per lap. Only their greeting depends on
+// the visitor, so no client needs to own a resident's position.
+function sharedWalk(lane:Lane,clock:number,visitor:Point){
+ const half=lane.period/2,ramp=.35,travel=half+ramp,leg=travel+2.2
+ const lap=((clock+lane.phase)%(2*leg)+2*leg)%(2*leg)
+ const time=lap%leg,left=travel-time
+ const distance=time<ramp?time*time/(2*ramp):left<=0?half:
+  left<ramp?half-left*left/(2*ramp):time-ramp/2
+ const pose=walkAt(lane,(lap>=leg?half:0)+distance)
+ const dx=visitor.x-pose.x,dz=visitor.z-pose.z
+ const speed=pose.speed*Math.max(0,Math.min(1,time/ramp,left/ramp))
+ const greet=speed===0&&Math.hypot(dx,dz)<3.25
+ return {...pose,greet,speed,yaw:greet?Math.atan2(dx,dz):pose.yaw}
+}
+
 export function neighborWalk(lane:Lane){
  let seconds=0,last=0,pose=walkAt(lane,0),greet=false
- return (t:number,visitor:Point)=>{
+ return (t:number,visitor:Point,sharedSeconds?:number)=>{
+  if(sharedSeconds!==undefined&&Number.isFinite(sharedSeconds))return sharedWalk(lane,sharedSeconds,visitor)
   const dt=Math.max(0,Math.min(.1,t-last))
   last=t
   const dx=visitor.x-pose.x,dz=visitor.z-pose.z

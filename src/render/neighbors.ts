@@ -109,7 +109,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   panel.showModal()
  }
  let last=0
- function tick(t:number,p:T.Vector3,visible:boolean){
+ function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number){
+  const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
   last=t
   let closest:typeof people[number]|undefined,range=2.85
@@ -118,11 +119,11 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const turning=visible&&root.visible
    root.visible=visible
    if(!visible)continue
-   const pose=person.walk(t,p)
+   const pose=person.walk(t,p,sharedSeconds)
    root.position.set(pose.x,pose.y,pose.z)
    const angle=pose.yaw-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
-   rig.animate(t+i*.73,pose.speed,pose.greet)
+   rig.animate(animationTime+i*.73,pose.speed,pose.greet)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(d<range){range=d;closest=person}
   }
