@@ -38,7 +38,9 @@ function paint(kind:Kind,blink:boolean){
  }
  const fill=(path:string,color:string)=>{c.fillStyle=color;c.fill(new Path2D(path))}
  function dot(x:number,y:number,w:number,h:number,color:string){
-  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()
+  c.fillStyle=color;c.save();c.translate(x,y);c.scale(w,h)
+  c.fill(new Path2D("M-.94 .28 Q-1 -.42 -.53 -.82 Q-.12 -1.18 .44 -.94 Q1 -.69 .97 .12 Q.92 .95 .19 .99 Q-.73 1.07 -.94 .28Z"))
+  c.restore()
  }
  const pink=kind==='pajamas',curl=kind==='curl',tiger=kind==='tiger'
  if(tiger||kind==='wawa'){

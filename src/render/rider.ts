@@ -19,7 +19,7 @@ export function harness(parent:T.Group,id:Region){
   box(saddle,0x733820,0,-.04,-.353,.81,.51,.116)
   box(saddle,0xf7bc61,0,.327,.472,1.02,.079,.083)
   // Bridge the raised rear seat to the curved back or flat deck.
-  const bottom=(id==='desert'||id==='sky'||id==='amazon'?.035:-.055)-y
+  const bottom=(id==='desert'||id==='sky'||id==='amazon'?-.085:-.155)-y
   const top=-.43
   box(saddle,0x573326,0,(bottom+top)/2,0,.74,top-bottom,.59).name='support'
   box(saddle,0xd69649,0,-.49,0,.78,.049,.62)

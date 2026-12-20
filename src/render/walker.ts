@@ -1,6 +1,7 @@
+import {carve} from './carvings.ts'
 import {petForms} from './pet-forms.ts'
 import * as T from 'three'
-import {batch,group,oval,shape} from './toys.ts'
+import {batch,group,shape} from './toys.ts'
 
 import {portrait,type Kind} from './portrait.ts'
 export function walker(scene:T.Scene,kind:Kind){
@@ -10,16 +11,17 @@ export function walker(scene:T.Scene,kind:Kind){
  const coat=pink?0xffadbd:fur
  const root=group(scene),body=group(root,0,.355),head=group(body,0,.39,.065)
  root.name=kind
+ if(pink)root.userData.petName='복슬이'
  root.scale.setScalar(curl?.89:tiger?.96:.93)
  const blink=portrait(head,kind),shirt=group(body),tail=group(body,0,.01,-.23)
  const feet:T.Mesh[]=[],ears:T.Group[]=[]
  shape(shirt,petForms.belly,coat,0,0,0)
- oval(shirt,pink?0xffcad1:curl?fur:milk,0,-.028,.189,.248,.233,.126)
+ shape(shirt,petForms.belly,pink?0xffcad1:curl?fur:milk,0,-.028,.189,.74,.75,.437)
  if(tiger){
-  for(let i=0;i<3;i++)oval(shirt,ink,0,.11-i*.088,-.27,.133-i*.018,.021,.022)
+  for(let i=0;i<3;i++)carve('streak',shirt,ink,0,.11-i*.088,-.27,.133-i*.018,.021,.022)
  }
  if(pink){
-  for(const y of [-.085,.018])oval(shirt,ink,0,y,.315,.023)
+  for(const y of [-.085,.018])carve('pin',shirt,ink,0,y,.316,.024,.026,.012)
  }
  for(const s of [-1,1]){
   const ear=group(head,s*(fox?.291:tiger?.326:.427),fox?.247:tiger?.262:.075,0)
@@ -28,8 +30,8 @@ export function walker(scene:T.Scene,kind:Kind){
    shape(ear,petForms.prick,fur,0,0,0)
    shape(ear,petForms.prick,0xffb087,0,.04,.068,.62,.66,.59)
   }else if(tiger){
-   oval(ear,fur,0,0,0,.134,.143,.104)
-   oval(ear,0xff8874,0,.017,.053,.085,.092,.062)
+   shape(ear,petForms.tigerEar,fur,0,0,0,1,1.1,1.22)
+   shape(ear,petForms.tigerEar,0xff8874,0,.017,.053,.63,.71,.77)
   }else{
    shape(ear,petForms.flop,curl?0x928995:milk,s*.057,-.085,0,curl?1.34:1,curl?1.12:1,curl?1.4:1)
   }
@@ -37,10 +39,10 @@ export function walker(scene:T.Scene,kind:Kind){
   const foot=shape(root,petForms.paw,fur,s*.153,.103,.046)
   foot.name=s<0?'left':'right'
   feet.push(foot)
-  oval(shirt,coat,s*.288,.005,.061,.095,.158,.108).rotation.z=s*.34
+  shape(shirt,petForms.sleeve,coat,s*.288,.005,.061).rotation.z=s*.34
  }
- oval(tail,fur,0,.064,-.111,.092,.105,.19).rotation.x=.68
- oval(tail,fox?milk:tiger?ink:fur,0,.183,-.218,curl?.129:.092)
+ shape(tail,petForms.tail,fur,0,.043,-.03)
+ shape(tail,petForms.ruff,fox?milk:tiger?ink:fur,0,.211,-.16,curl?1.1:.8,1,.93)
  batch(shirt);batch(tail)
  let phase=0,run=0
  return {root,move(t:number,distance:number,dt:number){
