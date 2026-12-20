@@ -10,7 +10,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  const names=['윤꾸익','박꾸익']
  const pending=new Map<string,HTMLElement>()
  const seen=new Set<string>()
- let unread=0,composing=false
+ let unread=0,composing=false,unsent=false
  const balloons=players.map(({root},i)=>{
   const node=document.createElement('div')
   node.className='speech role'+i;node.hidden=true
@@ -30,9 +30,19 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  }
  window.visualViewport?.addEventListener('resize',layout)
  window.visualViewport?.addEventListener('scroll',layout)
+ function guidance(){
+  if(!live)return names[active()]+' · 이 기기에서만 보여요. 둘이 대화하려면 각각 온라인으로 입장해 줘.'
+  if(!live.ready())return '온라인 연결 중… 연결되면 전송을 눌러 줘.'
+  if(!live.partner())return names[1-active()]+' 기다리는 중 · 서로 다른 온라인 캐릭터로 입장해 줘.'
+  return names[active()]+' → '+names[1-active()]+' · 최근 '+historyLimit+'개 · Enter 전송'
+ }
+ function updateHint(){
+  const message=(unsent?'전송 안 됨 · ':'')+guidance()
+  if(hint.textContent!==message)hint.textContent=message
+ }
  function open(){
   reset();unread=0;toggle.textContent='대화'
-  hint.textContent=live?'접속 중 최근 50개 · Enter 전송':'한 기기에서 대화 · '+names[active()]+'로 말하기'
+  updateHint()
   panel.showModal();layout();input.focus({preventScroll:true})
  }
  toggle.onclick=open
@@ -45,7 +55,6 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  }
  function add(m:Chat,local=false){
   if(seen.has(m.id))return
-  seen.add(m.id)
   const row=document.createElement('li'),author=document.createElement('strong'),body=document.createElement('span')
   row.dataset.id=m.id
   row.className='role'+m.role+(local?' mine':'')
@@ -56,9 +65,15 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    const status=document.createElement('em')
    status.textContent='전송 중'
    row.append(status);pending.set(m.id,status)
-   setTimeout(()=>{if(pending.delete(m.id))status.textContent='수신 미확인'},6000)
+   setTimeout(()=>{
+    if(pending.has(m.id)){
+     status.textContent='수신 미확인 · 상대도 최신 버전으로 접속했는지 확인해 줘.'
+     if(panel.open&&row===log.lastElementChild)log.scrollTop=log.scrollHeight
+    }
+   },6000)
   }
   log.append(row)
+  seen.add(m.id)
   if(log.childElementCount>historyLimit){
    const first=log.firstElementChild as HTMLElement
    seen.delete(first.dataset.id!);pending.delete(first.dataset.id!);first.remove()
@@ -75,18 +90,19 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  })
  input.addEventListener('compositionstart',()=>{composing=true})
  input.addEventListener('compositionend',()=>{composing=false})
+ input.addEventListener('input',()=>{unsent=false})
  function submit(){
   const text=chatText(input.value)
   if(!text||composing)return
   const m={role:active(),text,id:crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')}
-  if(live&&!live.chat(m)){hint.textContent='친구가 연결되면 다시 보내 줘.';return}
+  if(live&&!live.chat(m)){unsent=true;updateHint();return}
   add(m,true);input.value=''
-  if(live)hint.textContent='접속 중 최근 50개 · Enter 전송'
+  unsent=false;updateHint()
   input.focus({preventScroll:true})
  }
  panel.querySelector('form')!.onsubmit=e=>{e.preventDefault();submit()}
  input.onkeydown=e=>{
-  if(e.isComposing||composing||e.keyCode===229)return
+  if(e.isComposing||composing)return
   if(e.key==='Enter'){e.preventDefault();if(!e.repeat)submit()}
  }
  const point=new T.Vector3()
@@ -98,6 +114,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    e.preventDefault();open();return true
   },
   draw(camera?:T.Camera,solo=false){
+   if(panel.open)updateHint()
    let previous:DOMRect|undefined
    const now=performance.now()
    for(const [i,b] of balloons.entries()){
