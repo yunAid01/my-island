@@ -1,8 +1,9 @@
+import {residents} from '../world/neighbors.ts'
 import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+type State={version:1,role:number,looks:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -15,14 +16,15 @@ function spawn(role:number):Spot{return {zone:'home',seed:0,x:role?.86:-.86,z:1.
 function clean(role:number,s:State):State{
  if(s?.version!==1||s.role!==role||!s.home||!s.fish||!Array.isArray(s.gifts))throw Error('invalid save')
  const home=settlement(JSON.stringify(s.home))
- return {version:1,role,home,fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
+ const looks=residents.map((group,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&group[n]?n:0})
+ return {version:1,role,home,looks,fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
   gifts:[...new Set(s.gifts.filter(i=>Number.isInteger(i)&&i>=0&&i<5))],spot:readSpot(s.spot)??spawn(role)}
 }
 export async function openProfile(role:number,request:Transport|null,store:Store,report:(s:Status)=>void){
  const key='kkuik.profile.v1.'+role
  function get(k:string){try{return store.getItem(k)}catch{return null}}
  const oldHome=get('kkuik.homestead.v1'),oldFish=get('kkuik.fishing.v1.'+(role?'park':'yun'))
- let state:State={version:1,role,home:settlement(oldHome),fish:restore(oldFish),tool:'',spot:spawn(role),gifts:[]}
+ let state:State={version:1,role,looks:residents.map(()=>0),home:settlement(oldHome),fish:restore(oldFish),tool:'',spot:spawn(role),gifts:[]}
  let revision=0,dirty=!!(oldHome||oldFish),known=false,locked=false,editing=0
  const cached=get(key)
  if(cached)try{
@@ -69,6 +71,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   if(!request||locked)return
   try{
    if(!known)await load()
+   if(known&&!dirty&&!locked)report(revision?'saved':'ready')
    while(dirty&&known&&!locked){
     report('saving')
     const n=editing
@@ -120,11 +123,11 @@ export async function startProfile(role:number,token:string,status:HTMLButtonEle
    if(confirm(reason+' 다시 입장해서 최신 기록을 불러올까?'))location.reload()
   }else void p.check()
  }
- const sync=()=>{if(p.pending())void p.flush()}
+ const sync=()=>{if(p.pending()&&!p.locked())void p.flush()}
  setInterval(sync,1800)
  addEventListener('online',()=>void p.check())
  addEventListener('pagehide',sync)
- addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})
  addEventListener('storage',e=>{if(e.key==='kkuik.profile.v1.'+role&&!document.hidden)void p.check()})
  sync()
  return p

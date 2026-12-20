@@ -10,8 +10,8 @@ export function connect(role:number,channel:string){
  function canChat(){
   return ready&&socket.readyState===1&&!!peer&&Date.now()-received<=8500
  }
- function transmit(message:Chat){
-  send('broadcast',{type:'broadcast',event:'chat',payload:{...message,session,to:peerSession||undefined}})
+ function transmit(message:Chat,retry=false){
+  send('broadcast',{type:'broadcast',event:'chat',payload:{...message,session,to:retry?peerSession:undefined}})
  }
  const topic='realtime:walk-'+channel
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
@@ -86,7 +86,7 @@ export function connect(role:number,channel:string){
    if(!canChat()||age>=6000){retries.delete(id);continue}
    if(age>=900*2**entry.attempts){
     if(++entry.attempts>=3)retries.delete(id)
-    transmit(entry.message)
+    transmit(entry.message,true)
    }
   }
   if(!latest)return

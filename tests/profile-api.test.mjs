@@ -95,7 +95,7 @@ test('one winner per expected revision across devices, separate slots, stable af
 test('reject forged roles, invalid progress, oversized payloads and unrelated fields before any query',async t=>{
  setup(t)
  const token=await getToken(0)
- for(const change of [{role:1},{chat:'private'},{gifts:[5]},{tool:'x'},{home:{...state.home,password:'x'}},
+ for(const change of [{role:1},{chat:'private'},{looks:[99,0,0,0,0]},{gifts:[5]},{tool:'x'},{home:{...state.home,password:'x'}},
    {fish:{귤빛돔:{total:2,count:3,best:2}}},{spot:{...state.spot,x:Infinity}}]){
   assert.equal((await request(token,{op:'save',revision:0,state:{...state,...change}})).status,400)
  }
@@ -106,6 +106,7 @@ test('reject forged roles, invalid progress, oversized payloads and unrelated fi
 test('the full fish catalogue and fresh home are accepted',()=>{
  const journal=Object.fromEntries(fish.map(f=>[f.name,{count:0,total:1,best:14,donated:true}]))
  assert.equal(validProfile({...state,fish:journal},0),true)
+ assert.equal(validProfile({...state,looks:[2,1,2,2,3]},0),true)
 })
 test('failed or malformed reads never become empty profiles, errors do not expose secrets',async t=>{
  setup(t)

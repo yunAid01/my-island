@@ -191,7 +191,7 @@ snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
 scene.add(flakes)
 const neighbors=community(home,'home',0)
-const residents=newResidents(scene)
+const residents=newResidents(scene,profile)
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0)
 const pool=fishingPool(home,'home')!
@@ -242,7 +242,7 @@ if(profile){
  setInterval(captureSpot,1200)
  const finish=()=>{captureSpot();return profile.flush()}
  addEventListener('pagehide',finish)
- addEventListener('visibilitychange',()=>{if(document.hidden)void finish()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)void finish()})
  el('leave').onclick=async()=>{
   await finish()
   if(!profile.pending()||confirm('서버에 아직 저장되지 않았어. 이대로 나갈까?'))location.reload()

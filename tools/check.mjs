@@ -2,16 +2,30 @@ import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import game from '../api/game.js'
+import profile from '../api/profile.js'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 process.env.ISLAND_PASS=randomUUID()
+process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
+// Replace only the database transport. No cloud keys or real player data in CI.
+const saves=new Map()
+const originalFetch=globalThis.fetch
+globalThis.fetch=async(url,opts)=>{
+ if(!String(url).endsWith('/rest/v1/rpc/island_profile_v1'))return originalFetch(url,opts)
+ const {player,expected_revision,new_state}=JSON.parse(opts.body)
+ const row=saves.get(player)??{revision:0,state:null}
+ if(expected_revision===null)return Response.json(row)
+ if(expected_revision!==row.revision)return Response.json({conflict:true})
+ saves.set(player,{revision:row.revision+1,state:new_state})
+ return Response.json({revision:row.revision+1})
+}
 const server=createServer(async(req,res)=>{
- if(req.url==='/api/game'){
+ if(req.url==='/api/game'||req.url==='/api/profile'){
   let body=''
   for await(const part of req)body+=part
   req.body=body
   res.status=n=>{res.statusCode=n;return res}
-  return game(req,res)
+  return req.url==='/api/game'?game(req,res):profile(req,res)
  }
  res.setHeader('Content-Type','text/html')
  res.end(await readFile('dist/index.html'))
@@ -50,6 +64,10 @@ try{
   await guest.waitForFunction(()=>document.querySelector('#chatPanel em')?.textContent==='전달됨')
   await host.screenshot({path:'screen-chat-reply.jpg'})
   await Promise.all(clients.map(p=>p.keyboard.press('Escape')))
+  await host.click('#satchel')
+  await host.click('[data-tool="net"]')
+  await host.waitForSelector('#saveState[data-status=saved]')
+  assert.equal(saves.get(0)?.state.tool,'net')
   await host.click('#play')
   await host.click('[data-game=swing]')
   await guest.waitForFunction(()=>document.querySelector('#linkState').textContent.includes('그네'))
@@ -62,6 +80,22 @@ try{
   await guest.click('#together button:first-of-type')
   await Promise.all(clients.map(page=>page.waitForFunction(()=>document.querySelector('#place').textContent==='얼음섬',null,{timeout:130000})))
   await clients[0].screenshot({path:'screen-pair.jpg'})
+  await host.click('#leave')
+  await host.waitForSelector('#login:visible')
+  assert.equal(saves.get(0)?.state.spot.zone,'ice')
+  const phone=await browser.newPage({viewport:{width:390,height:844}})
+  try{
+   await phone.goto('http://127.0.0.1:4173/')
+   await phone.selectOption('#mode','0')
+   await phone.fill('#pass',process.env.ISLAND_PASS)
+   await phone.click('#login form button')
+   await phone.waitForSelector('#game:visible',{timeout:60000})
+   assert.equal(await phone.innerText('#place'),'얼음섬')
+   await phone.click('#satchel')
+   assert.equal(await phone.getAttribute('[data-tool="net"]','aria-pressed'),'true')
+   await phone.screenshot({path:'screen-profile-resume.jpg'})
+   console.log('chat delivered in both directions, inventory and island restored on a fresh client')
+  }finally{await phone.close()}
  }finally{await Promise.all(clients.map(p=>p.close()))}
  for(const [width,height] of [[1280,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height}})
@@ -72,6 +106,13 @@ try{
   await page.fill('#pass',process.env.ISLAND_PASS)
   await page.click('#login form button')
   await page.waitForSelector('#game',{timeout:60000})
+  await page.waitForSelector('#use:has-text("인사하기")')
+  await page.click('#use')
+  await page.waitForSelector('#neighborPanel .outfit')
+  await page.click('#neighborPanel .outfit')
+  assert.match(await page.innerText('.neighborLine'),/파도/)
+  await page.screenshot({path:'screen-neighbor-'+width+'.jpg'})
+  await page.keyboard.press('Escape')
   await page.click('#residents')
   assert.equal(await page.locator('.neighborList li').count(),5)
   await page.keyboard.press('Escape')

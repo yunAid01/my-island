@@ -51,6 +51,11 @@ test('recover a dropped chat and a dropped receipt without showing duplicate tex
  assert.deepEqual(p.receipts,[message.id])
  assert.equal(p.wire.filter(m=>m.event==='chat').length,3)
 })
+test('initial delivery reaches the other character even with a second tab open',t=>{
+ const p=pair(t)
+ p.park.chat(message)
+ assert.equal(p.wire.find(m=>m.event==='chat').payload.to,undefined)
+})
 test('only acknowledge messages accepted by the chat UI, including on retry',t=>{
  const p=pair(t)
  p.yun.listen(()=>{throw Error('chat unavailable')},()=>{})

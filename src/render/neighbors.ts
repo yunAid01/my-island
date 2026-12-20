@@ -21,7 +21,7 @@ function button(style:string,text:string,click:()=>void){
  return element
 }
 
-export function neighbors(scene:T.Scene){
+export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null=null){
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
   const {id,name}=variants[0]!
@@ -37,7 +37,7 @@ export function neighbors(scene:T.Scene){
    cache.set(index,rig)
    return rig
   }
-  let index=savedOutfit(key,variants.length),rig=model(index)
+  let index=profile?.state.looks[i]??savedOutfit(key,variants.length),rig=model(index)
   function change(){
    const old=rig.root
    index=(index+1)%variants.length
@@ -46,6 +46,7 @@ export function neighbors(scene:T.Scene){
    rig.root.rotation.copy(old.rotation)
    rig.root.visible=old.visible
    old.visible=false
+   if(profile){profile.state.looks[i]=index;return profile.change()}
    try{localStorage.setItem(key,String(index));return true}
    catch{return false}
   }
