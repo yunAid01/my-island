@@ -11,7 +11,13 @@ import {trees} from '../world/walk.ts'
 import {plotCenters} from './homestead.ts'
 import {settlementView,site} from './settlement-view.ts'
 
+import {farmAction,type sharedGarden} from './garden-sync.ts'
+import {farmContact,farmDuration,farmMotion} from '../world/farm-motion.ts'
+import type {Pose} from '../world/pair.ts'
+
 type Host={
+ garden:ReturnType<typeof sharedGarden>|null,
+ profile:import('./profile.ts').Profile|null,
  region:()=>Region,variant:()=>number,
  home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
  onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
@@ -24,7 +30,7 @@ const owners=['윤꾸익','박꾸익']
 const tabs=['텃밭','벌목','건축','마일 상점']
 export function workshop(ctx:Host){
  const load=()=>{try{return settlement(localStorage.getItem(key))}catch{return settlement(null)}}
- let s=load(),page=-1,seed=0,lastSecond=-1
+ let s=ctx.profile?.state.home??load(),page=-1,seed=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
  const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
@@ -32,13 +38,23 @@ export function workshop(ctx:Host){
  const panel=document.createElement('dialog')
  panel.id='studio'
  document.body.append(panel)
- let pending:typeof s|undefined
- let job='',start=-2,index=0,temporary=false
- const working=()=>job!==''
+ const farmTime=()=>ctx.garden?.now()??Date.now()
+ const motion=farmMotion()
+ let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
+ const peerAge=(p:Pose)=>farmAction(p.action)?motion.age(ctx.now()):p.age
+ function observe(p:Pose|null){
+  motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
+  ctx.garden?.tick(p?.garden??0)
+ }
+ let job='',start:number|undefined,index=0,temporary=false
+ const visiblePlots=(t:number)=>motion.display(s.plots,t,requesting||(job&&t-(start??t)<farmContact)?pending:undefined)
+ let fieldKey=''
+ const working=()=>requesting||job!==''
  const distance=(x:number,z:number)=>Math.hypot(ctx.player().position.x-x,ctx.player().position.z-z)
  const nearest=()=>trees.map(([x,z],i)=>({i,d:distance(x*span,z*span)}))
   .filter(({i})=>s.cut[i]!<=Date.now()).sort((a,b)=>a.d-b.d)[0]
  function save(){
+  if(ctx.profile){temporary=!ctx.profile.change();return}
   try{localStorage.setItem(key,JSON.stringify(s));temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
  }
@@ -48,7 +64,7 @@ export function workshop(ctx:Host){
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
  function inventory(){
-  return `항구 배지 · ${s.badges.length}/${ids.length} · ${s.badges.map(id=>stores[id].gift).join(' · ')||'항구 상점에서 모아 봐!'}<br>공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
+  return `항구 배지 · ${s.badges.length}/${ids.length} · ${s.badges.map(id=>stores[id].gift).join(' · ')||'항구 상점에서 모아 봐!'}<br>${ctx.profile?'내 창고':'공동 창고'} · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
  }
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
@@ -61,11 +77,28 @@ export function workshop(ctx:Host){
    show(3);return
   }
   panel.close()
-  function begin(){
-   pending=type==='harvest'||type==='water'?structuredClone(s):undefined
-   if(!perform(s,a,Date.now())){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
-   save()
-   start=ctx.now();index=i;job=type
+  async function begin(){
+   const farm=farmAction(type)
+   if(farm){
+    const pos=ctx.player().position,[x,z]=plotCenters[i]!
+    if(Math.hypot(pos.x-x,pos.z-z-1.34)>.12){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
+    if(ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
+    pos.x=x;pos.z=z+1.34
+   }
+   pending=farm?{i,old:{...s.plots[i]!}}:undefined
+   if(farm&&ctx.garden){
+    requesting=true;el('game').classList.add('working')
+    try{
+     if(!await ctx.garden.apply(a)){
+      ctx.notice('밭 상태가 바뀌었거나 도구가 부족해. 텃밭을 다시 확인해 줘.');return
+     }
+    }catch{ctx.notice('공동 텃밭 연결을 확인해 줘. 다시 불러오는 중이야.');void ctx.garden.refresh().catch(()=>{});return}
+    finally{requesting=false;el('game').classList.remove('working')}
+   }else{
+    if(!perform(s,a,Date.now()+(type==='water'?farmContact*1000:0))){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
+    save()
+   }
+   start=undefined;index=i;job=type
    el('game').classList.add('working')
   }
   if(type==='chop'){
@@ -79,9 +112,10 @@ export function workshop(ctx:Host){
   }
  }
  function field(){
-  const now=Date.now()
+  const now=farmTime(),plots=visiblePlots(ctx.now())
+  fieldKey=JSON.stringify(plots)
   return '<p>씨앗은 무료야. 땅을 파고 심은 다음 한 번만 물을 줘.</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
-   s.plots.map((p,i)=>{
+   plots.map((p,i)=>{
     const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
     const state=n<0?p.dug?'고른 흙':'빈 밭':crops[p.crop]+(n===0?' 씨앗':n===3?' 익었어':' · '+left+'초')
     const option=n<0?p.dug?button('plant'+i,crops[seed]+' 심기'):button('dig'+i,'삽질'):
@@ -167,15 +201,18 @@ export function workshop(ctx:Host){
   act({type:type as Action['type'],i,crop:seed})
  }
  panel.onclose=ctx.reset
- window.addEventListener('storage',e=>{if(e.key===key){s=load();if(panel.open)show(page)}})
+ if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){s=load();if(panel.open)show(page)}})
  function tick(t:number){
-  const dt=t-start
-  if(job&&dt>=1.65){
+  // A delayed reply may land between slow frames. Publish pose zero first.
+  if(job&&start===undefined)start=t
+  const dt=t-(start??t)
+  if(job&&dt>=farmDuration){
    el('game').classList.remove('working')
    ctx.notice(job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.')
    job=''
   }
-  if(panel.open&&(page===0||page===1)&&lastSecond!==Math.floor(Date.now()/1000)){
+  const plots=visiblePlots(t)
+  if(panel.open&&(page===0||page===1)&&(lastSecond!==Math.floor(Date.now()/1000)||page===0&&fieldKey!==JSON.stringify(plots))){
    lastSecond=Math.floor(Date.now()/1000)
    const article=panel.querySelector('article')!
    const next=document.createElement('article')
@@ -186,8 +223,9 @@ export function workshop(ctx:Host){
     if(old&&!old.isEqualNode(row))old.replaceWith(row.cloneNode(true))
    })
   }
-  draw(job&&pending&&dt<.85?pending:s,t,job,index,dt)
-  return {action:job==='upgrade'?'build':job,dt}
+  const visual=plots===s.plots?s:{...s,plots}
+  draw(visual,t,job,index,dt,farmTime())
+  return {action:job==='upgrade'?'build':job,plot:farmAction(job)?index:undefined,dt}
  }
  function nearby(){
   if(atPort())return {label:stores[ctx.region()].name,run:()=>show(4)}
@@ -201,7 +239,7 @@ export function workshop(ctx:Host){
   }
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!
   if(bed.d<2.55){
-   const i=bed.i,p=s.plots[i]!,n=stage(p,Date.now())
+   const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
    if(n<0)return p.dug?use(crops[seed]+' 심기','plant'):use('삽질','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}
@@ -212,5 +250,5 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return s.axe?{label:'나무 베기',run:()=>act({type:'chop',i:tree.i})}:{label:'도끼 사러 가기',run:()=>show(3)}
  }
  const blocked=(x:number,z:number)=>(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)
- return {spend,state:()=>s,nearby,show,tick,inventory,award,working,blocked,open:()=>panel.open}
+ return {spend,observe,peerAge,state:()=>s,nearby,show,tick,inventory,award,working,blocked,open:()=>panel.open}
 }

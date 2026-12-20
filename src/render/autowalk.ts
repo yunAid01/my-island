@@ -6,7 +6,7 @@ import type {Region} from '../world/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
 export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
- region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean){
+ region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false){
  const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
  let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
  const busy=()=>!!done
@@ -26,7 +26,8 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   paths=actors.map(({position},i)=>{
    const goal=goals[i],other=actors[1-i]!.position
    if(!goal)return []
-   const ok=(x:number,z:number)=>pass(x,z)&&(!!goals[1-i]||!actors[1-i]!.visible||Math.hypot(other.x-x,other.z-z)>1.16)
+   // Match manual online walking, including the single working position at a bed.
+   const ok=(x:number,z:number)=>pass(x,z)&&(online||!!goals[1-i]||!actors[1-i]!.visible||Math.hypot(other.x-x,other.z-z)>1.16)
    for(const dx of [0,-1.26,1.26]){
     const end={x:goal.x+dx,z:goal.z}
     if(!ok(end.x,end.z))continue

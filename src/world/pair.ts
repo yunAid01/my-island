@@ -1,13 +1,42 @@
+import {isTool,type Tool} from './equipment.ts'
+import {fish} from './fishing.ts'
+import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
-export type Pose={trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
+export type Pose={jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+function validFishing(p:FishingPose){
+ return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
+  Number.isFinite(p.seconds)&&p.seconds>=0&&p.seconds<=6&&Number.isFinite(p.distance)&&p.distance>=0&&p.distance<=20&&
+  Number.isFinite(p.level)&&Math.abs(p.level)<220&&typeof p.net==='boolean'&&
+  (p.phase==='caught'?p.species!==undefined&&Number.isInteger(p.species)&&!!fish[p.species]:p.species===undefined)
+}
 export function readPose(value:unknown,role:number):Pose|null{
  if(!value||typeof value!=='object')return null
  const p=value as Pose
- if((p.trip!==undefined&&!validTrip(p.trip))||p.role!==1-role||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
+ if((p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
+  (p.fall!==undefined&&typeof p.fall!=='boolean')||
+  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)))||
+  (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
+  (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
+  (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip))||p.role!==1-role||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
  return p
+}
+export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
+// Align online weather and moving scenery independently of each page's start time.
+// Slew small clock corrections so a fresh round-trip sample doesn't jerk motion.
+export function islandClock(){
+ let offset:number|undefined,last=0
+ return (local:number,serverMs?:number)=>{
+  if(serverMs===undefined)return local
+  const desired=serverMs/1000-local,limit=Math.max(0,local-last)*.1
+  last=local
+  if(offset===undefined||Math.abs(desired-offset)>2)offset=desired
+  else offset+=Math.max(-limit,Math.min(limit,desired-offset))
+  return local+offset
+ }
 }
 export const samePlace=(p:Pose,id:Region,seed:number)=>p.zone===id&&(id==='home'||p.seed===seed)
 export type Trip={id:string,index:number,variant:number,stage:'offer'|'accept'|'decline'|'walk'|'ready'|'sail'}

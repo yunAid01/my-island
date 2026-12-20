@@ -37,15 +37,14 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   batch(bed)
   return bed
  })
- return (s:Settlement,t:number,action:string,index:number,elapsed:number)=>{
-  const now=Date.now()
+ return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now())=>{
   const build=action==='build'?T.MathUtils.smoothstep(elapsed,.65,1.51):1
   const levels=s.levels.map((n,i)=>action==='upgrade'&&index===i&&elapsed<.93?n-1:n)
-  garden(s.plots.map((p,i)=>i===index&&elapsed<.85&&action==='plant'?-1:stage(p,now)),s.plots.map(p=>p.crop),levels,t)
+  garden(s.plots.map(p=>stage(p,now)),s.plots.map(p=>p.crop),levels,t)
   house.visible=s.built&&build>0
   house.scale.y=.66*build
   lot.visible=!s.built||build<1
-  furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug&&!(i===index&&action==='dig'&&elapsed<.86))
+  furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug)
   trees.forEach((tree,i)=>{
    const felled=s.cut[i]!>now
    const fall=action==='chop'&&index===i?T.MathUtils.smoothstep(elapsed,.91,1.61):1

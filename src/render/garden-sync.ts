@@ -1,0 +1,94 @@
+import {perform,type Action,type Settlement} from '../world/settlement.ts'
+import type {Profile} from './profile.ts'
+
+type Plots=Settlement['plots']
+type Reply={plots:Plots|null,revision:number,changed:boolean,now:number,receipts:number[]}
+type Command={op:'read'}|{op:'seed',plots:Plots}|{op:string,index:number,crop:number,expected:Plots[number]}
+type Send=(cmd:Command)=>Promise<Reply>
+export const farmAction=(action:string)=>['dig','plant','water','harvest'].includes(action)
+
+export function gardenSync(profile:Profile,send:Send){
+ const {state}=profile,home=state.home
+ let revision=0,offset=0
+ const now=()=>Math.round(Date.now()+offset)
+ // The garden records every harvest with its owner, even if the reply never
+ // arrives. Save the redeemed counters together with the awarded inventory.
+ function redeem(counts:number[]){
+  if(!Array.isArray(counts)||counts.length!==3||
+    !counts.every((n,i)=>Number.isSafeInteger(n)&&n>=state.receipts[i]!))throw Error('invalid garden receipts')
+  const delta=counts.map((n,i)=>n-state.receipts[i]!)
+  const total=delta.reduce((a,b)=>a+b,0)
+  if(!total)return false
+  const stock=home.stock.map((n,i)=>n+delta[i]!)
+  const harvested=home.harvested+total,miles=home.miles+total*20
+  if(![...stock,harvested,miles].every(Number.isSafeInteger))throw Error('invalid garden totals')
+  home.stock=stock;home.harvested=harvested;home.miles=miles
+  state.receipts=[...counts]
+  return true
+ }
+ async function ready(){
+  if(!profile.ready()&&!profile.locked())await profile.check()
+  return profile.ready()
+ }
+ async function call(cmd:Command){
+  if(!profile.ready())return false
+  const sent=Date.now(),row=await send(cmd)
+  if(!profile.ready())return false
+  if(row.revision>=revision){
+   const credited=redeem(row.receipts)
+   offset=row.now-(sent+Date.now())/2
+   revision=row.revision
+   if(row.plots)home.plots=row.plots
+   if(credited||(row.changed&&cmd.op!=='seed')){
+    profile.change()
+    void profile.flush()
+   }
+  }
+  return row.changed
+ }
+ async function refresh(){
+  if(!await ready())return
+  await call({op:'read'})
+  if(!revision&&home.plots.some(p=>p.dug))await call({op:'seed',plots:structuredClone(home.plots)})
+ }
+ async function apply(action:Action){
+  const {i,type,crop=0}=action
+  if(!farmAction(type)||!home.plots[i]||!await ready())return false
+  const expected={...home.plots[i]!}
+  if(!revision)await call({op:'seed',plots:structuredClone(home.plots)})
+  const current=home.plots[i]!
+  if(current.dug!==expected.dug||current.watered!==expected.watered||current.crop!==expected.crop)return false
+  if(!perform(structuredClone(home),action,now()))return false
+  return call({op:type,index:i,crop,expected})
+ }
+ return {now,refresh,apply,revision:()=>revision}
+}
+
+export function sharedGarden(profile:Profile,token:string){
+ const garden=gardenSync(profile,async command=>{
+  const response=await fetch('/api/garden',{method:'POST',cache:'no-store',
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
+  if(!response.ok)throw Error('garden offline')
+  return response.json()
+ })
+ let busy=false,next=0
+ async function refresh(){
+  if(busy)return
+  busy=true
+  try{await garden.refresh();next=Date.now()+(profile.ready()?15000:4000)}
+  catch{next=Date.now()+4000}
+  finally{busy=false}
+ }
+ let lastHint=0
+ function tick(hint:number){
+  if(document.hidden||busy||profile.locked())return
+  const due=Date.now()
+  if(hint>garden.revision()&&due-lastHint>1200){lastHint=due;void refresh()}
+  else if(due>=next)void refresh()
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()})
+ addEventListener('online',refresh)
+ void refresh()
+ return {...garden,tick}
+}

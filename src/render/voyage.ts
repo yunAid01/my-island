@@ -10,7 +10,8 @@ import {crossing} from './crossing.ts'
 import {harbor,mode} from '../world/harbor.ts'
 import * as T from 'three'
 import {fleet} from './fleet.ts'
-import {landing} from '../world/journey.ts'
+import {ground,landing} from '../world/journey.ts'
+import type {Spot} from '../world/resume.ts'
 import {names,ids,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
 
@@ -28,6 +29,36 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
 
  const curtain=el('curtain')
  let solo=-1
+ function dress(id:Region){
+  if(id!=='home'&&!outfits.has(id))outfits.set(id,actors.map((a,i)=>outfit(a,id,i)))
+  outfits.forEach((set,k)=>set.forEach(o=>o.visible=k===id))
+ }
+ function walkHud(){
+  const away=location!=='home'
+  el('game').classList.remove('tour')
+  el('game').classList.toggle('solo',solo>=0)
+  el('route').hidden=true
+  el('place').textContent=names[ids.indexOf(location)]!
+  el('openAtlas').textContent=away?'본섬 복귀':'섬 둘러보기'
+  el('mapBtn').hidden=away
+  el('score').hidden=away
+  restore()
+ }
+ function resume(spot:Spot,active:number){
+  const {zone,seed,x,z,yaw}=spot
+  const y=ground(zone,seed,x,z)
+  if(y===null)return
+  location=zone;variant=seed
+  solo=zone==='home'?-1:active
+  home.visible=zone==='home';remote.visible=!home.visible
+  dress(zone)
+  actors.forEach((actor,i)=>actor.visible=i===active)
+  const player=actors[active]!
+  player.position.set(x,y,z)
+  player.rotation.set(0,yaw,0)
+  target.copy(player.position)
+  walkHud()
+ }
  function fly(id:Region,seed:number,only=-1){
   if(id==='home'||start>=0)return
   returning=location!=='home'
@@ -39,8 +70,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   mounts.release(id)
   if(!scenes.has(id))scenes.set(id,crossing(scene,id))
   scenes.get(id)!.root.visible=false
-  if(!outfits.has(id))outfits.set(id,actors.map((a,i)=>outfit(a,id,i)))
-  outfits.forEach((set,k)=>set.forEach(o=>o.visible=k===id))
+  dress(id)
   actors.forEach((a,i)=>{a.visible=solo<0||solo===i;a.rotation.z=0})
   start=0
   home.visible=!returning;remote.visible=returning
@@ -139,17 +169,10 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
     actor.position.set(p.x,p.y,p.z)
    })
    target.copy(actors[Math.max(0,solo)]!.position)
-   if(returning){solo=-1;el('game').classList.remove('solo')}
-   if(returning){outfits.forEach(set=>set.forEach(o=>o.visible=false));clear();location='home';variant=0}
-   el('game').classList.remove('tour')
-   el('route').hidden=true
-   el('place').textContent=names[ids.indexOf(location)]!
-   el('openAtlas').textContent=returning?'섬 둘러보기':'본섬 복귀'
-   el('mapBtn').hidden=!returning
-   el('score').hidden=!returning
-   restore()
+   if(returning){solo=-1;dress('home');clear();location='home';variant=0}
+   walkHud()
   }
   return true
  }
- return {solo:()=>solo,pickup,fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
+ return {resume,solo:()=>solo,pickup,fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
 }

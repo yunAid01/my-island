@@ -84,7 +84,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    if(g&&g!=='bubbles'&&Math.hypot(x,z)>.05)stop(i)
    return {x,z}
   },
-  draw(t:number,peer:Pose|null,online:boolean){
+  draw(t:number,peer:Pose|null,online:boolean,worldTime=t){
    const remote=1-active()
    if(online){
     const game=peer&&isPlay(peer.action)?peer.action:''
@@ -97,7 +97,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
     const hit=games[other]==='hammer'&&strike>0&&strike<.59&&withinReach(actor.root.position,players[other]!.root.position)
      ?Math.sin(Math.PI*strike/.59):0
     const game=games[i]!
-    actor.play(game==='hammer'&&age>1?'':game,t,age,hit)
+    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit)
    })
   }
  }
