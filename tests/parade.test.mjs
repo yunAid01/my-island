@@ -19,3 +19,10 @@ test('a narrow pier keeps both pets on deck behind their owner',()=>{
  assert.ok(first.z<19&&last.z<first.z-1)
  assert.equal(last.y,2)
 })
+
+test('a front-facing walk fans out on open ground',()=>{
+ const step=trail(1)
+ let pair
+ for(let i=0;i<100;i++)pair=step({x:0,z:i/12},'home',1/60,()=>0)
+ assert.ok(pair[0].x>1&&pair[1].x>pair[0].x+.6)
+})
