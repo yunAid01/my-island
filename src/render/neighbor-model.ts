@@ -130,18 +130,26 @@ function hairstyle(head:T.Group,spec:Neighbor){
   h.bead(0xf7b687,s*.693,-.065,.062,.052,.077,.033)
   if(loose){
    const end=hair==='long'?-1.013:wave?-.76:-.53
-   h.rings(c,[[end,.068,.116,s*.5,-.31],[end+.09,.224,.243,s*.497,-.27],
-    [end+.265,.27,.299,s*(wave?.46:.445),-.24],[-.041,.28,.362,s*.425,-.235],[.282,.19,.247,s*.405,-.154]],16)
+   h.rings(c,[[end,.068,.116,s*.5,-.41],[end+.09,.224,.243,s*.497,-.395],
+    [end+.265,.27,.285,s*(wave?.46:.445),-.375],[-.041,.28,.362,s*.425,-.235],[.282,.19,.247,s*.405,-.154]],16)
   }
   if(wave){
    for(let i=0;i<2;i++){
     const w=.57+i*.111,z=.245-i*.27
-    h.rings(i?deep:c,[[-.88,.012,.021,s*(w-.14),z],[-.82,.109,.103,s*w,z+.035],
-     [-.68,.14,.121,s*(w+.033),z],[-.52,.108,.126,s*(w-.026),z-.018],
-     [-.39,.146,.122,s*(w+.047),z],[-.218,.1,.115,s*(w-.014),z+.04],
+    h.rings(i?deep:c,[[-.88,.012,.021,s*(w-.14),z-.44],[-.82,.109,.103,s*w,z-.395],
+     [-.68,.14,.121,s*(w+.033),z-.369],[-.52,.108,.126,s*(w-.026),z-.281],
+     [-.39,.146,.122,s*(w+.047),z-.135],[-.218,.1,.115,s*(w-.014),z+.04],
      [.046,.122,.115,s*w,z+.01],[.28,.093,.091,s*(w-.093),z+.036]],14)
    }
   }
+  // Sweep the temple hair from the crown to the ear. The swim cap covers the parting.
+  if(spec.prop==='swim'){
+   h.rings(c,[[-.046,.043,.052,s*.64,.172],[.142,.069,.152,s*.618,.126],[.196,.041,.102,s*.615,.118]])
+   continue
+  }
+  h.rings(c,[[-.028,.044,.057,s*.645,.18],[.115,.091,.206,s*.624,.137],
+   [.246,.127,.237,s*.573,.118],[.368,.094,.207,s*.495,.113]],14)
+  if(wave)h.bead(c,s*.651,-.098,.163,.091,.237,.145)
   if(hair!=='bangs'){
    const offset=short?.13:0
    h.rings(c,[[short?-.088:-.246,.012,.015,s*.601,.266],[.017,.077,.111,s*.628,.252],
@@ -258,7 +266,7 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
   for(const {arm,leg,side} of pair){
    leg.position.y=.421+.081*walk*Math.max(0,side*Math.cos(phase))
    leg.rotation.x=-.474*stride*side
-   const steady=side>0&&spec.prop==='party'
+   const steady=side>0&&(spec.prop==='party'||spec.prop==='camera')
    arm.rotation.x=(steady?0:.483*stride*side)+.038*idle
    arm.rotation.z=side<0&&greet?-1.391+.312*Math.sin(11*t):.036*side*idle
   }

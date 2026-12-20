@@ -36,6 +36,7 @@ function cake(p:T.Group){
 }
 function camera(p:T.Group){
  const purple=0x804594
+ box(p,purple,.04,-.002,-.136,.106,.095,.174)
  box(p,purple,0,.064,0,.419,.32,.171)
  box(p,0xd087ec,0,.063,.02,.399,.298,.172)
  box(p,purple,-.085,.233,0,.147,.06,.102)
@@ -189,7 +190,7 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
    })
    attach(leftHand,cake,.101,.012,.367)
    break
-  case 'camera':attach(leftHand,camera,.053,.017,.106);break
+  case 'camera':attach(leftHand,camera,-.038,-.031,.219);break
   case 'weights':
    attach(leftHand,barbell,0,0,.045)
    attach(rightHand,barbell,0,0,.045)
