@@ -12,6 +12,7 @@ import {plotCenters} from './homestead.ts'
 import {settlementView,site} from './settlement-view.ts'
 
 type Host={
+ profile:import('./profile.ts').Profile|null,
  region:()=>Region,variant:()=>number,
  home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
  onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
@@ -24,7 +25,7 @@ const owners=['윤꾸익','박꾸익']
 const tabs=['텃밭','벌목','건축','마일 상점']
 export function workshop(ctx:Host){
  const load=()=>{try{return settlement(localStorage.getItem(key))}catch{return settlement(null)}}
- let s=load(),page=-1,seed=0,lastSecond=-1
+ let s=ctx.profile?.state.home??load(),page=-1,seed=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
  const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
@@ -39,6 +40,7 @@ export function workshop(ctx:Host){
  const nearest=()=>trees.map(([x,z],i)=>({i,d:distance(x*span,z*span)}))
   .filter(({i})=>s.cut[i]!<=Date.now()).sort((a,b)=>a.d-b.d)[0]
  function save(){
+  if(ctx.profile){temporary=!ctx.profile.change();return}
   try{localStorage.setItem(key,JSON.stringify(s));temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
  }
@@ -48,7 +50,7 @@ export function workshop(ctx:Host){
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
  function inventory(){
-  return `항구 배지 · ${s.badges.length}/${ids.length} · ${s.badges.map(id=>stores[id].gift).join(' · ')||'항구 상점에서 모아 봐!'}<br>공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
+  return `항구 배지 · ${s.badges.length}/${ids.length} · ${s.badges.map(id=>stores[id].gift).join(' · ')||'항구 상점에서 모아 봐!'}<br>${ctx.profile?'내 창고':'공동 창고'} · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
  }
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
@@ -167,7 +169,7 @@ export function workshop(ctx:Host){
   act({type:type as Action['type'],i,crop:seed})
  }
  panel.onclose=ctx.reset
- window.addEventListener('storage',e=>{if(e.key===key){s=load();if(panel.open)show(page)}})
+ if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){s=load();if(panel.open)show(page)}})
  function tick(t:number){
   const dt=t-start
   if(job&&dt>=1.65){

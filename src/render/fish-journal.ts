@@ -1,16 +1,17 @@
 import {fish,donate,release,restore} from '../world/fishing.ts'
 import {ids,names} from '../world/terrain.ts'
 
-export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>string){
+export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>string,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
+  if(profile)return i===active()?profile.state.fish:restore(null)
   try{return restore(localStorage.getItem(key(i)))}
   catch{return restore(null)}
  })
  function refresh(i:number){
   try{books[i]=restore(localStorage.getItem(key(i)))}catch{ /* retain the current session */ }
  }
- window.addEventListener('storage',event=>{
+ if(!profile)window.addEventListener('storage',event=>{
   for(const i of [0,1])if(event.key===key(i)){
    refresh(i)
    colors=displayed().map(f=>f.color)
@@ -26,6 +27,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  let temporary=false
  function save(){
   colors=displayed().map(f=>f.color)
+  if(profile){temporary=!profile.change();return !temporary}
   try{localStorage.setItem(key(active()),JSON.stringify(book()));temporary=false}
   catch{temporary=true}
   return !temporary
@@ -38,7 +40,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const seen=Object.keys(book()).length
   modal.innerHTML=`<div><b>${user}의 섬 가방</b><button aria-label="닫기">×</button></div>
    <nav><button aria-pressed="${!guide&&!tank}">가방 · ${owned}마리</button><button aria-pressed="${guide}">도감 · ${seen} / ${fish.length}</button><button aria-pressed="${tank}">수족관 · ${exhibits.length}</button></nav>
-   <small>${temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':'이 브라우저에 저장 · 한국 시간 기준 낮 06–18시'}</small>
+   <small>${temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':profile?'캐릭터별 기록 · 한국 시간 기준 낮 06–18시':'이 브라우저에 저장 · 한국 시간 기준 낮 06–18시'}</small>
    ${!guide&&!tank?'<div class="supplies">'+inventory()+'</div>':''}
    ${guide?'<select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+names.map((n,i)=>'<option value="'+ids[i]+'">'+n+'</option>').join('')+'</select>':''}
    ${tank?'<button id="visitTank">동쪽 집 옆 수족관으로</button>':''}<section></section>`
@@ -46,6 +48,8 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   modal.querySelectorAll('nav button').forEach((button,i)=>button.addEventListener('click',()=>show(i===1,i===2)))
   const go=modal.querySelector<HTMLButtonElement>('#visitTank')
   if(go)go.onclick=()=>{modal.close();visit()}
+  const host=modal.querySelector<HTMLElement>('.supplies')
+  if(host)equip(host)
   const grid=modal.querySelector('section')!
   for(const f of fish){
    const item=book()[f.name]
@@ -81,7 +85,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     card.hidden=!!filter.value&&card.dataset.region!==filter.value
    grid.scrollTop=0
   }
-  if(!grid.childElementCount)grid.innerHTML=tank?'<p>가방에서 한 마리를 기증하면 두 사람의 수조에 함께 살아요.</p>':'<p>가방이 비었어요. 낚시터로 가 볼까요?</p>'
+  if(!grid.childElementCount)grid.innerHTML=tank?'<p>가방에서 한 마리를 기증하면 수조에 함께 살아요.</p>':'<p>가방이 비었어요. 낚시터로 가 볼까요?</p>'
   if(!modal.open)modal.showModal()
  }
  modal.onclose=reset
