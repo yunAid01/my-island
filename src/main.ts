@@ -187,7 +187,7 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const studio=workshop({home,orchard,active:()=>active,player:()=>players[active].root,
- onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
+ region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked)
 const jobs=errands(scene,studio,notice)
 const angler=fishing(scene,{active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,

@@ -1,3 +1,4 @@
+import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 
 export const crops=['당근','토마토','호박'] as const
@@ -7,7 +8,7 @@ export const duration=[45000,75000,120000]
 type Plot={crop:number,watered:number,dug:boolean}
 export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
-const fresh=()=>({worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
+const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:Array.from({length:4},empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh>
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
@@ -16,6 +17,7 @@ export function settlement(data:string|null):Settlement{
  if(!data)return s
  try{
   const v={...fresh(),...JSON.parse(data)} as Settlement
+  v.badges=Array.isArray(v.badges)?[...new Set(v.badges.filter(id=>ids.includes(id)))]:[]
   if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
   if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||
     ![v.axe,v.can,v.built].every(x=>typeof x==='boolean')||
