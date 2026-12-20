@@ -12,6 +12,14 @@ const roster={
  desert:['해솔','오아','여울','노을비','모래뿔','유리날개','월광여우'],
  squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
 }
+// World units. The local lane runs past both front doors, then bends uphill.
+const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
+export function gardenLane(side:number){
+ const stops=homeLots.filter(([x])=>Math.sign(x)===side)
+ return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),
+  [side*19.32,-4.65],[side*22.15,-8.32],[side*23.42,-12.63],
+  [side*24.72,-21.08]] as const
+}
 export function settle(id:Region,seed:number){
  const {start,x}=harbor(id,seed)
  const names=roster[id]
@@ -19,9 +27,8 @@ export function settle(id:Region,seed:number){
  const center=id==='home'?[0,-2]:id==='sky'?[x,start-9]:[x,start-10]
  const rare=(seed+ids.indexOf(id)*3)%9===0
  if(id==='home'){
-  for(const side of [-1,1]){
-   residents.push({name:names[residents.length]!,x:side*5.48,z:-.68})
-   residents.push({name:names[residents.length]!,x:side*10.95,z:-2.31})
+  for(const [x,z] of homeLots){
+   residents.push({name:names[residents.length]!,x,z:z+1.45})
   }
  }
  for(let j=0;j<1800&&residents.length<4;j++){
