@@ -22,6 +22,8 @@ import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
 import {trail} from './world/parade.ts'
+import {contactShade,daylight} from './render/daylight.ts'
+import {plazaDragon} from './render/plaza-dragon.ts'
 import {companion} from './render/companion.ts'
 import {community} from './render/community.ts'
 import {phenomenon,settle} from './world/community.ts'
@@ -53,15 +55,7 @@ if(software)renderer.setPixelRatio(.52)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
-const sun=new T.DirectionalLight(0xffedd1,2.25)
-sun.position.set(99,155,85)
-sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-138,right:138,top:138,bottom:-138,near:.2,far:380})
-sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.mapSize.set(2048,2048)
-sun.shadow.normalBias=.028
-sun.shadow.bias=-.00035
-scene.add(sun,new T.HemisphereLight(0xfff8ed,0xffddca,1.65))
+const light=daylight(scene,innerWidth<700?1024:2048)
 const milkyWay=galaxy(scene)
 const home=new T.Scene()
 scene.add(home)
@@ -72,12 +66,15 @@ const gifts=village(home,orchard),players=[friend(scene,false),friend(scene,true
 const gust=breeze(home)
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
-const pets=[companion(scene,false),companion(scene,true)]
+const pets=[companion(scene,false),plazaDragon(scene)]
+const footprints=players.map(actor=>contactShade(actor.root,1.65))
+for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 const teams=[
  {follow:trail(-1),pets:[walker(scene,'tiger'),walker(scene,'curl')]},
  {follow:trail(1),pets:[walker(scene,'pajamas'),walker(scene,'wawa')]}
 ]
+for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
 const live=(role===0||role===1)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0):null
 delete document.body.dataset.channel
@@ -321,12 +318,14 @@ function frame(){
   renderer.render(room.room,room.camera);chat.draw(room.camera,true);return
  }
  const walked=walks.step(elapsed)
- if(software&&studio.open()){chat.draw();studio.tick(t);return}
+ if(software&&(studio.open()||document.getElementById("fishBook")?.hasAttribute("open"))){chat.draw();studio.tick(t);return}
  water(worldTime);gust(worldTime);animateHome(worldTime);if(home.visible){homeBanner(worldTime);pool(worldTime)}
  if(home.visible&&tour.visible())neighbors(sharedSeconds)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
+ light.update(tour.trip.where(),me.position,sailing||tour.visible()||zoom!==1,elapsed)
+ footprints.forEach(shade=>shade(0,!sailing&&!tour.visible()))
  const attack=jobs.attack(t)
  const id=tour.trip.where()
  const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
@@ -348,7 +347,8 @@ function frame(){
     const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
     const u=was&&d<6&&!farmAction(peerAction)?1-Math.exp(-elapsed*13):1
     partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
-    partner.rotation.y=peer.yaw
+    const turn=peer.yaw-partner.rotation.y
+    partner.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(peerAction||!was?1:1-Math.exp(-elapsed*24))
     walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
    }
   }
@@ -422,8 +422,11 @@ function frame(){
  const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z))
  if(!walks.busy()&&!blocked&&(live||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
- if(speed>.04)p.rotation.y=Math.atan2(x,z)
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
+ if(speed>.04&&moved>.0001){
+  const turn=Math.atan2(x,z)-p.rotation.y
+  p.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-elapsed*26))
+ }
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)
   const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
@@ -437,7 +440,8 @@ function frame(){
   const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
   const body=actor.root.getObjectByName('portrait-body')!
   body.position.y+=lift
-  body.rotation.x=-.095*lift
+  body.rotation.x-=.095*lift
+  footprints[i]!(lift)
  })
  players[active].cheer(t,joy.lift,joy.pose)
  const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
