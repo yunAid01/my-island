@@ -1,3 +1,4 @@
+import {setDepartureRail} from './pier.ts'
 import {boarding,tripTime} from '../world/boarding.ts'
 import {lean} from '../world/riding.ts'
 import {mountPose} from './rider.ts'
@@ -29,6 +30,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   returning=location!=='home'
 
   location=id;variant=seed
+  setDepartureRail(home,id)
   mounts.release(id)
   if(!scenes.has(id))scenes.set(id,crossing(scene,id))
   scenes.get(id)!.root.visible=false
@@ -119,6 +121,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   curtain.style.opacity=String(f.fade)
   if(f.done){
    start=-1
+   setDepartureRail(home)
    if(returning)mounts.park(location)
    else mount.root.visible=false
    const pair=landing(dest,variant)

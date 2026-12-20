@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,Box3,Group} from 'three'
 import {fleet} from '../../src/render/fleet.ts'
 import {berths,draft,tideLine,heave} from '../../src/world/marina.ts'
-import {pier} from '../../src/render/pier.ts'
+import {pier,setDepartureRail} from '../../src/render/pier.ts'
 import {ids} from '../../src/world/terrain.ts'
 import {span,rise,harbor} from '../../src/world/harbor.ts'
 import {ground} from '../../src/world/journey.ts'
@@ -52,4 +52,18 @@ test('each harbour has its own structure and stays clear at the landing',()=>{
   for(const s of [-1,1])assert.equal(ground(id,0,p.x+s*.94,p.end-1.34),p.y)
  }
  assert.ok(sizes.size>=6)
+})
+
+test('only the lunar express uses the crossing at the end of the home pier',()=>{
+ const port=new Group()
+ pier(port,'home',0)
+ const crossing=port.getObjectByName('departure-rail')
+ assert.equal(crossing.visible,false)
+ for(const id of ['moon',...ids.slice(1),undefined]){
+  setDepartureRail(port,id)
+  assert.equal(crossing.visible,id==='moon')
+  let rails=0
+  port.traverseVisible(o=>{if(o.name==='moon-rails')rails++})
+  assert.equal(rails,id==='moon'?2:1)
+ }
 })

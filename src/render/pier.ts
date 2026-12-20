@@ -73,6 +73,10 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
   const base=group(parent,x/span,y/rise,start/span)
   base.scale.set(1/span,1/rise,1/span)
   const station=group(base,0,0,length+1.65)
+  if(id==='home'){
+   station.name='departure-rail'
+   station.visible=false
+  }
   rails(station,36)
   const supports=group(station)
   for(let i=-5;i<=5;i++){
@@ -131,4 +135,9 @@ function detail(p:T.Group,id:Region,s:number,z:number,beam:number){
    box(g,0xffcd7a,0,2.45,0,.39,.54,.38)
    carve('spark',g,0xabefff,0,2.97,0,.298,.36,.209)
  }
+}
+
+export function setDepartureRail(home:T.Object3D,route?:Region){
+ const station=home.getObjectByName('departure-rail')
+ if(station)station.visible=route==='moon'
 }
