@@ -5,8 +5,8 @@ import {issueProfile} from '../server/profile-token.js'
 
 const empty={dug:false,crop:-1,watered:-1}
 const plots=[empty,{...empty,dug:true},{dug:true,crop:0,watered:-1},{dug:true,crop:2,watered:1100000000000}]
-const initial={revision:0,plots:null,changed:false,now:1800000000000}
-const ready={...initial,revision:1,plots,changed:true}
+const initial={receipts:[0,0,0],revision:0,plots:null,changed:false,now:1800000000000}
+const ready={...initial,receipts:[2,0,6],revision:1,plots,changed:true}
 const seed={op:'seed',plots}
 const harvest={op:'harvest',index:3,crop:2,expected:plots[3]}
 function setup(t){
@@ -56,7 +56,8 @@ test('garden prevents invalid commands and unauthorized writes before contacting
 test('malformed garden results never grant a harvest or become an empty field',async t=>{
  const token=setup(t)
  for(const bad of [{...ready,revision:0},{...ready,plots:null},{...ready,plots:[empty]},{...ready,now:0},
-  {...ready,changed:1},{...ready,changed:'false'},{...ready,revision:1.1},null]){
+  {...ready,receipts:[1,2]},{...ready,receipts:[0,0,-1]},{...ready,receipts:null},
+  {...ready,receipts:[[0,0,0],[1,2,3]]},{...ready,changed:1},{...ready,changed:'false'},{...ready,revision:1.1},null]){
   fetch.mock.mockImplementationOnce(async()=>Response.json(bad))
   assert.deepEqual(await send(token,harvest),[503,null])
  }

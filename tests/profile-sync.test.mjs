@@ -53,7 +53,7 @@ test('retain an unsent change on reconnect without storing credentials or chat',
  const resumed=await r.open()
  await resumed.flush()
  assert.deepEqual(r.rows.get(0).state.gifts,[2])
- assert.deepEqual(Object.keys(r.rows.get(0).state).sort(),['fish','gifts','home','looks','role','spot','tool','version'])
+ assert.deepEqual(Object.keys(r.rows.get(0).state).sort(),['fish','gifts','home','looks','receipts','role','spot','tool','version'])
 })
 test('a load failure on a new device never seeds a blank profile over the cloud',async()=>{
  const r=rig(),p=await r.open()
@@ -72,4 +72,57 @@ test('edits arriving during a save are serialized at the next revision',async()=
  p.state.home.miles=100;p.change()
  await sent;await p.flush()
  assert.equal(r.rows.get(0).state.home.miles,100)
+})
+test('profiles must load before seeding shared data, and legacy saves start with no receipts',async()=>{
+ const r=rig()
+ const p=await r.open()
+ assert.equal(p.ready(),true)
+ assert.equal(p.revision(),0)
+ p.state.home.harvested=6;p.change();await p.flush()
+ assert.equal(p.revision(),1)
+ delete r.rows.get(0).state.receipts
+ const fresh=await r.open(0,new Map())
+ assert.deepEqual(fresh.state.receipts,[0,0,0])
+ assert.equal(fresh.state.home.harvested,6)
+ r.online(false)
+ const blocked=await r.open(0,new Map())
+ assert.equal(blocked.ready(),false)
+ r.online(true);await blocked.check()
+ assert.equal(blocked.locked(),true)
+ assert.equal(blocked.ready(),false)
+})
+for(const restart of [true,false])test('lost save reply preserves later changes on '+(restart?'reload':'retry'),async()=>{
+ const cache=new Map()
+ let row={revision:0,state:null},lost=true
+ const open=()=>openProfile(0,async body=>{
+  if(body.op==='load')return structuredClone(row)
+  if(body.revision!==row.revision)return {conflict:true}
+  const state=Object.fromEntries(Object.entries(structuredClone(body.state)).reverse())
+  row={revision:row.revision+1,state}
+  if(lost){lost=false;throw Error('lost response')}
+  return {revision:row.revision}
+ },{getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v)},()=>{})
+ const p=await open()
+ p.state.home.miles=150;p.change();await p.flush()
+ p.state.home.miles=180;p.change()
+ const q=restart?await open():p
+ await q.flush()
+ assert.equal(q.locked(),false)
+ assert.equal(row.revision,2)
+ assert.equal(row.state.home.miles,180)
+})
+test('a lost acknowledgement with no later edits also marks the local copy clean on retry',async()=>{
+ const store=new Map()
+ let row={revision:0,state:null}
+ const p=await openProfile(0,async body=>{
+  if(body.op==='load')return structuredClone(row)
+  row={revision:row.revision+1,state:body.state}
+  throw Error('lost response')
+ },{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},()=>{})
+ p.state.home.miles+=5;p.change();await p.flush();await p.flush()
+ assert.equal(p.pending(),false)
+ const saved=JSON.parse(store.get('kkuik.profile.v1.0'))
+ assert.equal(saved.dirty,false)
+ assert.equal(saved.revision,1)
+ assert.equal(saved.unconfirmed,undefined)
 })

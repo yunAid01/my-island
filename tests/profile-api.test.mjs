@@ -108,6 +108,13 @@ test('the full fish catalogue and fresh home are accepted',()=>{
  assert.equal(validProfile({...state,fish:journal},0),true)
  assert.equal(validProfile({...state,looks:[2,1,2,2,3]},0),true)
 })
+test('harvest cursors are optional for older profiles and limited to three nonnegative integers',()=>{
+ assert.equal(validProfile({...state,receipts:[3,0,2]},0),true)
+ assert.equal(validProfile({...state,looks:[2,1,2,2,3],receipts:[0,0,0]},0),true)
+ for(const receipts of [null,{},[1,2],[0,1,2,3],[-1,0,0],[.1,0,0],[0,'2',0],[0,Number.MAX_SAFE_INTEGER+1,0]]){
+  assert.equal(validProfile({...state,receipts},0),false)
+ }
+})
 test('failed or malformed reads never become empty profiles, errors do not expose secrets',async t=>{
  setup(t)
  const token=await getToken(0)

@@ -1,7 +1,8 @@
 import {build} from 'esbuild'
 import {mkdir,copyFile} from 'node:fs/promises'
 // Verify both slots through the deployed server path without seeding or logging a save.
-if(process.env.VERCEL_ENV==='production'&&process.env.ISLAND_SAVE_KEY){
+if(process.env.VERCEL_ENV==='production'){
+ if(!process.env.ISLAND_SAVE_KEY)throw Error('Production profile storage needs its dedicated key.')
  const {default:profile}=await import('../api/profile.js')
  const {default:garden}=await import('../api/garden.js')
  const {issueProfile}=await import('../server/profile-token.js')

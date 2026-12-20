@@ -37,7 +37,16 @@ function journal(book){
 }
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
- if(!fields(value,keys)&&(!fields(value,[...keys,'looks'])||!fixed(value.looks,5,(n,i)=>natural(n)&&n<[3,2,3,3,4][i])))return false
+ if(!record(value))return false
+ if(Object.hasOwn(value,'looks')){
+  if(!fixed(value.looks,5,(n,i)=>natural(n)&&n<[3,2,3,3,4][i]))return false
+  keys.push('looks')
+ }
+ if(Object.hasOwn(value,'receipts')){
+  if(!fixed(value.receipts,3))return false
+  keys.push('receipts')
+ }
+ if(!fields(value,keys))return false
  const {version,home,fish,gifts,tool,spot}=value
  return version===1&&(role===0||role===1)&&value.role===role&&settlement(home)&&journal(fish)&&
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&

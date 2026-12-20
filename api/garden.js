@@ -43,10 +43,11 @@ export default async function garden(req,res){
    body:JSON.stringify({access_key:key,player,command})
   })
   if(!reply.ok)return res.status(503).end()
-  const {revision,now,plots,changed}=await reply.json()
-  if(!integer(revision,0)||!integer(now,1)||typeof changed!=='boolean'||
+  const {revision,now,plots,changed,receipts}=await reply.json()
+  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>integer(n,0))||
+   !integer(revision,0)||!integer(now,1)||typeof changed!=='boolean'||
    (revision===0?plots!==null||changed:!gardenPlots(plots))||
    (command.op==='read'&&changed))return res.status(503).end()
-  return res.status(200).end(JSON.stringify({revision,now,plots,changed}))
+  return res.status(200).end(JSON.stringify({revision,now,plots,changed,receipts}))
  }catch{return res.status(503).end()}
 }
