@@ -19,7 +19,9 @@ test('four distinct Blender heads and closed, finite pet meshes',async()=>{
  const heads=new Set()
  for(const kind of ['tiger','pajamas','curl','wawa']){
   const pet=walker(new Scene(),kind)
-  pet.root.traverse(m=>{if(m.geometry===petForms[kind])heads.add(m.geometry)})
+  const head=pet.root.getObjectByName('portrait').geometry
+  assert.deepEqual(head.attributes.position.array,petForms[kind].toNonIndexed().attributes.position.array)
+  heads.add(head)
  }
  assert.equal(heads.size,4)
  for(const mesh of Object.values(petForms)){
