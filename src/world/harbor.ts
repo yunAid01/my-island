@@ -1,7 +1,7 @@
 import {height,type Region} from './terrain.ts'
 
 export const span=2*Math.sqrt(10),rise=2.8
-export const mode=(id:Region)=>id==='amazon'?'sail':id==='deep'?'dive':'fly'
+export const mode=(id:Region)=>id==='moon'?'rail':id==='amazon'?'sail':id==='deep'?'dive':'fly'
 export type Port={x:number,start:number,end:number,y:number}
 const ports=new Map<string,Port>()
 function locate(id:Region,seed:number):Port{

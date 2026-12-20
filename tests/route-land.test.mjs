@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {ids} from '../src/world/terrain.ts'
 import {edge,profile,floorHeight} from '../src/world/route-land.ts'
 
-test('seven distinct routes leave the travelling party and camera a clear corridor',()=>{
+test('eight distinct routes leave the travelling party and camera a clear corridor',()=>{
  const routes=new Set()
  for(const id of ids.slice(1)){
   const samples=[]
@@ -18,5 +18,5 @@ test('seven distinct routes leave the travelling party and camera a clear corrid
   }
   routes.add(samples.join())
  }
- assert.equal(routes.size,7)
+ assert.equal(routes.size,8)
 })

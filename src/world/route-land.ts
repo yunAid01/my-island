@@ -1,7 +1,7 @@
 import type {Region} from './terrain.ts'
 
 const ramp=(n:number)=>{const u=Math.min(1,Math.max(0,n));return u*u*(3-2*u)}
-export const phase={home:0,lava:2.7,ice:6.8,sky:8.6,desert:12.9,squirrel:14.1,amazon:19.4,deep:25.2}
+export const phase={home:0,moon:27.4,lava:2.7,ice:6.8,sky:8.6,desert:12.9,squirrel:14.1,amazon:19.4,deep:25.2}
 export const floorHeight=(id:Region)=>id==='deep'?-9:id==='sky'?-5:0
 export function edge(id:Region,x:number,side:number){
  const k=phase[id]+side*4
@@ -19,6 +19,7 @@ export function profile(id:Region,x:number,d:number,side:number){
  const base=floorHeight(id)
  const coast=-1.7+band*2.5
  switch(id){
+  case 'moon':return coast+band*(4+roll*3+reach*far*17)
   case 'lava':{
    const crater=Math.abs(Math.hypot((x-96)*.77,d-32)-4)
    return coast+band*((2+reach*5)*(1+roll)+Math.max(0,22-crater*1.16)+far*9+detail*1.35)

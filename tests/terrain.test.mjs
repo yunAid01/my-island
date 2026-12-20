@@ -6,7 +6,7 @@ test('the home plateau hosts the entire existing walk',()=>{
  for(const [x,z] of [...places,...trees,[-4,-4],[4,-4]])assert.equal(height('home',x,z,0),0)
 })
 test('every landscape has a unique footprint and visible relief',()=>{
- assert.equal(ids.length,8)
+ assert.equal(ids.length,9)
  const profiles=new Set()
  for(const id of ids){
   const map=[]
@@ -20,7 +20,7 @@ test('every landscape has a unique footprint and visible relief',()=>{
   assert.ok(Math.max(...map)>1.4,id)
   profiles.add(map.map(h=>Number(h>-.7)).join(''))
  }
- assert.equal(profiles.size,8)
+ assert.equal(profiles.size,9)
 })
 test('crater, river, oasis and airborne gaps remain distinct across seeds',()=>{
  for(let seed=0;seed<12;seed++){

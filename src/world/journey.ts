@@ -1,3 +1,4 @@
+import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
@@ -26,6 +27,7 @@ function skyFloor(x:number,z:number,seed:number){
 export function ground(id:Region,seed:number,wx:number,wz:number){
  const dock=harbor(id,seed)
  if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y
+ if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
  if(id==='home')return valid(x,z)?footY(x,z)*rise:null
@@ -37,7 +39,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  if(id==='lava'&&Math.hypot(x,z+2)<1.45)return null
  if(id==='desert'&&[[-5,-4,4],[4,-5,3.4],[7,-1,2]].some(([a,b,w])=>Math.max(Math.abs(x-a!),Math.abs(z-b!))<w!*.5))return null
  const h=height(id,x,z,seed)
- return h<-.39?null:h*rise
+ return h<(id==='moon'&&Math.hypot(x,z)<9?-1.13:-.39)?null:h*rise
 }
 export function landing(id:Region,seed:number){
  const {x,y,end}=harbor(id,seed)
