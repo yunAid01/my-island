@@ -1,3 +1,4 @@
+import {wrapHeading} from './world/stride.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {availableTool,type Tool} from './world/equipment.ts'
@@ -226,8 +227,8 @@ function captureSpot(){
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
- if(zone===prev.zone&&seed===prev.seed&&Math.hypot(x-prev.x,z-prev.z)<.01&&Math.abs(a.rotation.y-prev.yaw)<.01)return
- const next=readSpot({zone,seed,x:round(x),z:round(z),yaw:round(Math.atan2(Math.sin(a.rotation.y),Math.cos(a.rotation.y)))})
+ if(zone===prev.zone&&seed===prev.seed&&Math.hypot(x-prev.x,z-prev.z)<.01&&Math.abs(wrapHeading(a.rotation.y-prev.yaw))<.01)return
+ const next=readSpot({zone,seed,x:round(x),z:round(z),yaw:round(wrapHeading(a.rotation.y))})
  if(next){profile.state.spot=next;profile.change()}
 }
 const islandSeconds=islandClock()
@@ -335,7 +336,7 @@ function frame(){
  if(live){
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+  live.update({role,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    action:task.action||(fishing?'fish':attack>=0?'build':playing.action),age:task.action?Math.min(task.dt,2):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
@@ -348,7 +349,7 @@ function frame(){
     const u=was&&d<6&&!farmAction(peerAction)?1-Math.exp(-elapsed*13):1
     partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
     const turn=peer.yaw-partner.rotation.y
-    partner.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(peerAction||!was?1:1-Math.exp(-elapsed*24))
+    partner.rotation.y+=wrapHeading(turn)*(peerAction||!was?1:1-Math.exp(-elapsed*24))
     walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
    }
   }
@@ -425,7 +426,7 @@ function frame(){
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  if(speed>.04&&moved>.0001){
   const turn=Math.atan2(x,z)-p.rotation.y
-  p.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-elapsed*26))
+  p.rotation.y+=wrapHeading(turn)*(1-Math.exp(-elapsed*26))
  }
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)

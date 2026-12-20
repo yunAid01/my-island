@@ -85,21 +85,6 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
    arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(game==='dance'?1.54+Math.sin(phase+i*Math.PI):.4+u*1.86))
    legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*.57*Math.sin(phase))
   }
-  if(game==='hammer'||game==='bubbles'){
-   const strike=Math.sin(Math.PI*Math.min(1,age/.82))**4
-   const arm=arms[1]!
-   arm.rotation.set(game==='hammer'?-2.62+strike*.96:-1.62,0,.18)
-   arm.updateMatrix()
-   const tool=game==='hammer'?mallet:wand
-   tool.position.set(0,-.291,0).applyMatrix4(arm.matrix)
-   tool.rotation.set(game==='hammer'?-.51+strike*1.53:0,0,game==='hammer'?.43*strike:.1)
-   if(game==='bubbles')bubbles.forEach((b,i)=>{
-    const u=(t*.39+i/9)%1
-    b.visible=true
-    b.position.set(.42+u*Math.sin(3*t+i),1.21+u*1.92,.36+u*1.5)
-    b.scale.setScalar((.6+i%3*.42)*Math.sin(Math.PI*u))
-   })
-  }
   if(hit>0){
    stars.visible=true
    stars.position.set(0,2.22+body.position.y+hit*.43,body.position.z)
@@ -107,6 +92,21 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
    stars.scale.setScalar(Math.sqrt(hit))
    body.position.y+=hit*.43
    body.rotation.z+=.16*hit*Math.sin(24*t)
+  }
+  if(game==='hammer'||game==='bubbles'){
+   const strike=Math.sin(Math.PI*Math.min(1,age/.82))**4
+   const arm=arms[1]!
+   arm.rotation.set(game==='hammer'?-2.62+strike*.96:-1.62,0,.18)
+   arm.updateMatrix();body.updateMatrix()
+   const tool=game==='hammer'?mallet:wand
+   tool.position.set(0,-.291,0).applyMatrix4(arm.matrix).applyMatrix4(body.matrix)
+   tool.rotation.set(game==='hammer'?-.51+strike*1.53:0,0,game==='hammer'?.43*strike:.1)
+   if(game==='bubbles')bubbles.forEach((b,i)=>{
+    const u=(t*.39+i/9)%1
+    b.visible=true
+    b.position.set(.42+u*Math.sin(3*t+i),1.21+u*1.92,.36+u*1.5)
+    b.scale.setScalar((.6+i%3*.42)*Math.sin(Math.PI*u))
+   })
   }
  }
 }

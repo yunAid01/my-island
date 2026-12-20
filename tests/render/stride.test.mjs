@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Quaternion} from 'three'
 import {friend} from '../../src/render/friends.ts'
-import {footTrack,pace,playerCycle} from '../../src/world/stride.ts'
+import {wrapHeading,footTrack,pace,playerCycle} from '../../src/world/stride.ts'
 
 test('a foot in stance holds its world position, including slow analogue steps',()=>{
  for(const run of [0,.25,.6,1]){
@@ -59,5 +59,13 @@ test('both actors keep their boots grounded on support and release walk offsets 
   assert.equal(body.position.length(),0)
   actor.animate(4,0,false)
   assert.ok(shoes.every(o=>Math.abs(o.getWorldPosition(pos).y)<1e-5))
+ }
+})
+
+test('a full turn does not dirty the saved heading when the avatar stands still',()=>{
+ for(const angle of [Math.PI+.03,-Math.PI-.16,12*Math.PI+.57]){
+  const stored=Math.round(wrapHeading(angle)*1000)/1000
+  assert.ok(Math.abs(stored)<=Math.PI)
+  assert.ok(Math.abs(wrapHeading(angle-stored))<.001)
  }
 })

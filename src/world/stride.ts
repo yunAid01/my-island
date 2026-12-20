@@ -62,3 +62,5 @@ export function playerCycle(){
    torso:weight*pose.torso,arms:weight*pose.arms}
  }
 }
+
+export const wrapHeading=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
