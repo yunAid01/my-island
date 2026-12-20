@@ -1,5 +1,6 @@
+import {carve} from './carvings.ts'
 import * as T from 'three'
-import {batch,group,oval,shape} from './toys.ts'
+import {batch,group} from './toys.ts'
 import type {Region} from '../world/terrain.ts'
 
 // Order follows each island's ground and air entries in the resident roster.
@@ -14,28 +15,27 @@ const habitat={
  squirrel: [0x985139,0xf2a63d,0xe46231,0xffc041,6.6,8]
 } as const
 const ink=0x302035,cream=0xfff3da
-const tip=new T.ConeGeometry(1,1,7)
 const sides=[-1,1] as const
 
 function crown(g:T.Group,id:Region,air:boolean,c:number,a:number){
  if(air){
   if(id==='sky'||id==='lava'){
-   oval(g,c,0,0,-.82,.084,.095,.77)
-   oval(g,a,0,.018,-1.53,.13,.11,.2)
+   carve('pin',g,c,0,0,-.82,.084,.095,.77)
+   carve('spark',g,a,0,.018,-1.53,.13,.11,.2)
   }else if(id==='deep'){
-   oval(g,c,0,.37,.17,.35,.34,.36)
-   oval(g,a,0,-.31,-.23,.18,.22,.36)
-   oval(g,c,0,-.22,-.54,.136,.194,.13)
+   carve('head',g,c,0,.37,.17,.35,.34,.36)
+   carve('chest',g,a,0,-.31,-.23,.18,.22,.36)
+   carve('tail',g,c,0,-.22,-.54,.136,.194,.13)
   }else if(id==='amazon'){
-   for(let i=0;i<3;i++)oval(g,a,0,0,-.12-i*.18,.386-i*.05,.34-i*.04,.064)
-   shape(g,tip,ink,0,0,-.73,.089,.46,.09).rotation.x=-Math.PI/2
+   for(let i=0;i<3;i++)carve('shell',g,a,0,0,-.12-i*.18,.386-i*.05,.34-i*.04,.064)
+   carve('crest',g,ink,0,0,-.73,.089,.23,.09).rotation.x=-Math.PI/2
   }
   for(const s of sides){
    if(id==='lava'||id==='ice')
-    shape(g,tip,c,.25*s,.38,0,.14,.45,.15).rotation.z=-s*.29
+    carve('ear',g,c,.25*s,.38,0,.14,.225,.15).rotation.z=-s*.29
    else if(id!=='sky'&&id!=='deep'){
-    oval(g,a,s*.18,.383,0,.039,.25,.04).rotation.z=-.46*s
-    oval(g,a,s*.285,.59,0,.067)
+    carve('pin',g,a,s*.18,.383,0,.039,.25,.04).rotation.z=-.46*s
+    carve('spark',g,a,s*.285,.59,0,.067)
    }
   }
   return
@@ -45,41 +45,41 @@ function crown(g:T.Group,id:Region,air:boolean,c:number,a:number){
   case 'deep':
    for(let i=0;i<9;i++){
     const angle=i*.71
-    shape(g,tip,a,.51*Math.cos(angle),.29,.51*Math.sin(angle),.132,.46,.14)
+    carve('crest',g,a,.51*Math.cos(angle),.29,.51*Math.sin(angle),.132,.23,.14)
      .rotation.set(.85*Math.sin(angle),0,-.85*Math.cos(angle))
    }
-   if(id==='deep')oval(g,a,0,0,-.68,.12,.31,.28)
+   if(id==='deep')carve('wing',g,a,0,0,-.68,.12,.31,.28)
    break
   case 'lava':
    for(let i=0;i<3;i++)
-    shape(g,tip,i===1?0xffcf55:a,(i-1)*.23,.51,0,.24,i===1?1.1:.63,.22).rotation.z=.29*(1-i)
+    carve('flame',g,i===1?0xffcf55:a,(i-1)*.23,.51,0,.24,i===1?.55:.315,.22).rotation.z=.29*(1-i)
    break
   case 'sky':
-   shape(g,tip,a,0,.68,0,.23,.91,.22)
-   for(const s of sides)oval(g,cream,s*.47,.03,0,.28,.32,.35)
+   carve('crest',g,a,0,.68,0,.23,.455,.22)
+   for(const s of sides)carve('wing',g,cream,s*.47,.03,0,.28,.32,.35)
    break
   case 'ice':
    for(const s of sides){
-    oval(g,c,s*.37,.41,0,.17,.2,.164)
-    oval(g,a,s*.42,.47,0,.092,.1,.102)
-    oval(g,cream,s*.31,-.13,.35,.25,.12,.143)
+    carve('ear',g,c,s*.37,.41,0,.17,.2,.164)
+    carve('ear',g,a,s*.42,.47,0,.092,.1,.102)
+    carve('streak',g,cream,s*.31,-.13,.35,.25,.12,.143)
    }
    break
   case 'amazon':
-   oval(g,a,0,.26,0,.61,.28,.57)
-   for(const s of sides)oval(g,0xff8e63,s*.235,.55,0,.14,.14,.1).rotation.z=-s*.5
+   carve('cap',g,a,0,.26,0,.61,.28,.57)
+   for(const s of sides)carve('leaf',g,0xff8e63,s*.235,.55,0,.14,.14,.1).rotation.z=-s*.5
    break
   case 'desert':
    for(const s of sides){
-    oval(g,c,s*.38,.51,0,.219,.52,.177).rotation.z=-s*.45
-    oval(g,a,s*.38,.51,.106,.117,.36,.094).rotation.z=-s*.45
+    carve('ear',g,c,s*.38,.51,0,.219,.52,.177).rotation.z=-s*.45
+    carve('ear',g,a,s*.38,.51,.106,.117,.36,.094).rotation.z=-s*.45
    }
    break
   case 'squirrel':
-   oval(g,a,0,.34,0,.63,.231,.63)
-   oval(g,ink,.035,.596,0,.069,.17,.076).rotation.z=-.28
-   oval(g,c,0,.1,-.67,.35,.41,.32)
-   oval(g,a,0,.48,-.8,.37,.32,.29)
+   carve('cap',g,a,0,.34,0,.63,.231,.63)
+   carve('pin',g,ink,.035,.596,0,.069,.17,.076).rotation.z=-.28
+   carve('tail',g,c,0,.1,-.67,.35,.41,.32)
+   carve('tail',g,a,0,.48,-.8,.37,.32,.29)
  }
 }
 
@@ -90,10 +90,11 @@ function wing(parent:T.Group,id:Region,s:number,color:number,trim:number){
  const count=fan?2:4
  for(let j=0;j<count;j++){
   const r=width*(1-j*.12)
-  const feather=oval(hinge,j===0?color:trim,s*r*.47,0,.21-j*(fan?.42:.184),r*.62,.066,fan?.246:.156)
-  feather.rotation.y=s*(j-(count-1)*.5)*.29
+  const feather=carve('wing',hinge,j===0?color:trim,s*r*.47,0,.21-j*(fan?.42:.184),r*.62,fan?.246:.156,.066)
+  // Rotate instead of mirroring a batched instance, keeping faces outward.
+  feather.rotation.set(s*Math.PI/2,(s<0?Math.PI:0)+s*(j-(count-1)*.5)*.29,0,'YXZ')
  }
- if(fan)oval(hinge,cream,s*.62*width,.058,.19,.096,.021,.092)
+ if(fan)carve('spark',hinge,cream,s*.62*width,.058,.19,.096,.021,.092)
  batch(hinge)
  return hinge
 }
@@ -105,15 +106,15 @@ export function monster(model:T.Group,id:Region,variant:number){
  const flat=air&&id==='sky'
  const h=flat?.194:air?.37:.48
  const w=flat?.64:air?.41:.54
- oval(shell,c,0,0,0,w,h,.54)
- oval(shell,cream,0,-.29*h,.346,w*.79,h*.64,.214)
+ carve('shell',shell,c,0,0,0,w,h,.54)
+ carve('chest',shell,cream,0,-.29*h,.346,w*.79,h*.64,.214)
  crown(shell,id,air,c,a)
  for(const s of sides){
-  oval(shell,ink,s*.17,.061,.523,.059,.076,.049)
-  oval(shell,cream,s*.17-.01,.09,.563,.019)
-  oval(shell,0xff967a,s*.286,-.03,.46,.051,.029,.034)
+  carve('eye',shell,ink,s*.17,.061,.56,.059,.076,.049)
+  carve('spark',shell,cream,s*.17-.01,.09,.61,.019)
+  carve('streak',shell,0xff967a,s*.286,-.03,.536,.051,.029,.034)
  }
- oval(shell,air?0xffbe46:ink,0,-.04,.569,.069,.044,air?.095:.027)
+ carve('beak',shell,air?0xffbe46:ink,0,-.04,.581,.069,.044,air?.095:.027)
  batch(shell)
  if(air){
   const wings=sides.map(s=>wing(body,id,s,c,a))
@@ -125,7 +126,7 @@ export function monster(model:T.Group,id:Region,variant:number){
    return 1.49+.19*Math.sin(phase*3)-.041*flap
   }
  }
- const feet=sides.map(s=>oval(model,a,s*.246,.128,0,.167,.128,.224))
+ const feet=sides.map(s=>carve('paw',model,a,s*.246,.128,0,.167,.128,.224))
  return (t:number,phase:number)=>{
   const cycle=t*pace+phase
   const push=Math.sin(cycle)

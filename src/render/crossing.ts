@@ -1,3 +1,4 @@
+import {carve} from './carvings.ts'
 import {motion} from '../world/riding.ts'
 import * as T from 'three'
 import {batch,group,oval,shape} from './toys.ts'
@@ -83,9 +84,9 @@ export function crossing(scene:T.Scene,id:Region){
  const school=group(root)
  if(dive)for(let j=0;j<45;j++){
   const fish=group(school,j*2.92,1.83*Math.sin(j*7),-5-2*Math.cos(j*2))
-  oval(fish,j%3?0xffb82b:0x83efed,0,0,0,.54,.245,.215)
-  oval(fish,0xf78253,.51,0,0,.14,.31,.084)
-  oval(fish,0x203645,-.32,.05,.17,.047)
+  carve('leaf',fish,j%3?0xffb82b:0x83efed,0,0,0,.54,.245,.215)
+  carve('wing',fish,0xf78253,.51,0,0,.14,.31,.084)
+  carve('eye',fish,0x203645,-.32,.05,.17,.047)
  }
  batch(school)
  const camera=new T.PerspectiveCamera(42,1,.1,320)

@@ -1,8 +1,9 @@
+import {carve} from './carvings.ts'
 import {monster} from './monster.ts'
 import {cottage} from './village.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
-import {group,oval,box,batch} from './toys.ts'
+import {group,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
 import {ids,type Region} from '../world/terrain.ts'
@@ -39,20 +40,23 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     box(house,pearl,0,1,0,2.94,2.2,2.41)
     for(let j=0;j<4;j++)box(house,hat,0,2.12+j*.27,0,3.52-.68*j,.39,2.87-.46*j)
     box(house,0x844a38,0,.8,1.23,.94,1.53,.1)
-    oval(house,0xffce4d,.27,.8,1.32,.065)
+    carve('spark',house,0xffce4d,.27,.8,1.32,.065)
     for(const s of [-1,1])box(house,0x64cdcf,s*.97,1.19,1.23,.54,.67,.1)
    }
-   oval(model,hat,0,.62,0,.48,.6,.43)
-   oval(model,fur,0,1.42,0,.72,.64,.63)
+   carve('coat',model,hat,0,.62,0,.48,.6,.43)
+   carve('chest',model,pearl,0,.665,.418,.216,.183,.06)
+   carve('spark',model,0xffba42,0,.638,.482,.092,.092,.029)
+   carve('head',model,fur,0,1.42,0,.72,.64,.63)
    for(const s of [-1,1]){
-    oval(model,fur,s*.45,1.96,0,.17,i%2?.36:.2,.18).rotation.z=-s*.29
-    oval(model,ink,s*.24,1.46,.61,.061,.09,.047)
-    oval(model,0xff827e,s*.41,1.33,.52,.1,.064,.05)
-    oval(model,fur,s*.53,.62,0,.154,.32,.157)
-    oval(model,ink,s*.231,.15,.09,.18,.15,.25)
+    carve('ear',model,fur,s*.45,1.96,0,.17,i%2?.36:.2,.18).rotation.z=-s*.29
+    carve('eye',model,ink,s*.24,1.46,.626,.061,.09,.047)
+    carve('spark',model,pearl,s*.24-.012,1.49,.674,.022)
+    carve('streak',model,0xff827e,s*.41,1.33,.62,.1,.064,.05)
+    carve('paw',model,fur,s*.53,.62,0,.154,.32,.157)
+    carve('paw',model,ink,s*.231,.15,.09,.18,.15,.25)
    }
-   oval(model,pearl,0,1.26,.59,.19,.14,.11)
-   oval(model,ink,0,1.33,.71,.074,.045,.04)
+   carve('chest',model,pearl,0,1.26,.632,.19,.14,.11)
+   carve('beak',model,ink,0,1.33,.75,.074,.045,.04)
   }else if(rare){
    rareAnimal(model,id)
   }
