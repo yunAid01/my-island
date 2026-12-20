@@ -3,14 +3,29 @@ import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
+import garden from '../api/garden.js'
+import {perform,settlement} from '../src/world/settlement.ts'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 // Replace only the database transport. No cloud keys or real player data in CI.
 const saves=new Map()
+const field=settlement(null)
+let gardenRevision=0
 const originalFetch=globalThis.fetch
 globalThis.fetch=async(url,opts)=>{
+ if(String(url).endsWith('/rest/v1/rpc/island_garden_v1')){
+  const {command}=JSON.parse(opts.body)
+  const now=Date.now()
+  let changed=false
+  if(command.op==='seed'&&!gardenRevision){field.plots=command.plots;changed=true}
+  if(command.index!==undefined&&JSON.stringify(field.plots[command.index])===JSON.stringify(command.expected)){
+   changed=perform(field,{type:command.op,i:command.index,crop:command.crop},now)
+  }
+  if(changed)gardenRevision++
+  return Response.json({revision:gardenRevision,now,plots:gardenRevision?field.plots:null,changed})
+ }
  if(!String(url).endsWith('/rest/v1/rpc/island_profile_v1'))return originalFetch(url,opts)
  const {player,expected_revision,new_state}=JSON.parse(opts.body)
  const row=saves.get(player)??{revision:0,state:null}
@@ -20,12 +35,12 @@ globalThis.fetch=async(url,opts)=>{
  return Response.json({revision:row.revision+1})
 }
 const server=createServer(async(req,res)=>{
- if(req.url==='/api/game'||req.url==='/api/profile'){
+ if(req.url==='/api/game'||req.url==='/api/profile'||req.url==='/api/garden'){
   let body=''
   for await(const part of req)body+=part
   req.body=body
   res.status=n=>{res.statusCode=n;return res}
-  return req.url==='/api/game'?game(req,res):profile(req,res)
+  return req.url==='/api/game'?game(req,res):req.url==='/api/garden'?garden(req,res):profile(req,res)
  }
  res.setHeader('Content-Type','text/html')
  res.end(await readFile('dist/index.html'))
@@ -72,6 +87,20 @@ try{
   await host.click('[data-game=swing]')
   await guest.waitForFunction(()=>document.querySelector('#linkState').textContent.includes('그네'))
   await host.click('#play')
+  await host.click('#tools')
+  await host.click('[data-job="tab0"]')
+  await host.click('[data-job="dig0"]')
+  await host.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),null,{timeout:90000})
+  await host.click('#tools')
+  await host.click('[data-job="tab0"]')
+  await host.click('[data-job="plant0"]')
+  await host.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),null,{timeout:60000})
+  await guest.click('#tools')
+  await guest.click('[data-job="tab0"]')
+  await guest.waitForSelector('#studio article:has-text("당근 씨앗")')
+  await guest.screenshot({path:'screen-shared-garden.jpg'})
+  await guest.keyboard.press('Escape')
+  console.log('guest sees the host carrot plot')
   await host.click('#mapBtn')
   await host.click('#chart [data-id=ice]')
   await host.click('#board')

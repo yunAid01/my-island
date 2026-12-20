@@ -2,6 +2,7 @@ import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {availableTool,type Tool} from './world/equipment.ts'
 import {readSpot} from './world/resume.ts'
+import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startProfile} from './render/profile.ts'
 import {islandChat} from './render/chat.ts'
 import {together} from './render/together.ts'
@@ -203,7 +204,8 @@ el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
-const studio=workshop({profile,home,orchard,active:()=>active,player:()=>players[active].root,
+const garden=profile&&token?sharedGarden(profile.state.home,token):null
+const studio=workshop({profile,garden,home,orchard,active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked)
 const jobs=errands(scene,studio,notice)
@@ -288,6 +290,8 @@ function frame(){
  const elapsed=t-previous;previous=t
  const me=players[active].root
  const peer=live?.partner()
+ const here=peer&&samePlace(peer,'home',0)?peer:null
+ studio.observe(here)
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
@@ -309,7 +313,7 @@ function frame(){
  el('residents').hidden=tour.trip.where()!=='home'
  if(live){
   const id=tour.trip.where()
-  live.update({role,tool:angler.casting()||sailing?'':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+  live.update({role,garden:garden?.revision(),plot:task.plot,tool:angler.casting()||sailing?'':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
    action:task.action||(angler.casting()?'fish':playing.action),age:task.action?Math.min(task.dt,2):playing.age})
   const partner=players[active===0?1:0].root
   const shared=peer&&samePlace(peer,id,tour.trip.seed())
@@ -318,10 +322,10 @@ function frame(){
    partner.visible=!!shared
    if(peer&&shared){
     const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
-    const u=was&&d<6?1-Math.exp(-elapsed*13):1
+    const u=was&&d<6&&!farmAction(peer.action)?1-Math.exp(-elapsed*13):1
     partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
     partner.rotation.y=peer.yaw
-    walked[1-active]=d<6?d*u:0
+    walked[1-active]=d<6&&!farmAction(peer.action)?d*u:0
    }
   }
   const status=!peer?(live.ready()?'상대 기다리는 중':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?'항해 중':
@@ -409,7 +413,7 @@ function frame(){
  const joy=angler.joy()
  const attack=jobs.attack(t)
  players.forEach((actor,i)=>actor.work(i===active?(task.action||(attack>=0?'build':'')):'',task.action?task.dt:attack))
- if(peer&&samePlace(peer,id,tour.trip.seed())&&peer.action&&!isPlay(peer.action)&&peer.action!=='fish')players[active===0?1:0].work(peer.action,peer.age)
+ if(peer&&samePlace(peer,id,tour.trip.seed())&&peer.action&&!isPlay(peer.action)&&peer.action!=='fish')players[active===0?1:0].work(peer.action,studio.peerAge(peer))
  players[active].cheer(t,joy.lift,joy.pose)
  fun.draw(t,peer&&samePlace(peer,id,tour.trip.seed())?peer:null,!!live)
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
