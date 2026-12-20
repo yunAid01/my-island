@@ -1,3 +1,5 @@
+import {nightRoute} from './rail-night.ts'
+import {escort} from './escort.ts'
 import {atmosphere,below} from './route-weather.ts'
 import {banks} from './route-banks.ts'
 import {floorHeight,phase} from '../world/route-land.ts'
@@ -9,8 +11,8 @@ import {mode} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
 import type {passage} from '../world/passage.ts'
 
-const skies={sky:0x4daee8,ice:0x657ed7,lava:0xe66848,amazon:0x49b9ae,squirrel:0xfa9877,deep:0x043e85,desert:0xef9040,home:0x68cced}
-const haze={sky:0xfff2e4,ice:0xc2fff4,lava:0xffcb95,amazon:0xc7f8ea,squirrel:0xffddb0,deep:0x148ea4,desert:0xffe3ae,home:0xe0faf8}
+const skies={moon:0x080922,sky:0x4daee8,ice:0x657ed7,lava:0xe66848,amazon:0x49b9ae,squirrel:0xfa9877,deep:0x043e85,desert:0xef9040,home:0x68cced}
+const haze={moon:0x251350,sky:0xfff2e4,ice:0xc2fff4,lava:0xffcb95,amazon:0xc7f8ea,squirrel:0xffddb0,deep:0x148ea4,desert:0xffe3ae,home:0xe0faf8}
 
 export function crossing(scene:T.Scene,id:Region){
  const root=group(scene),scenery=group(root)
@@ -40,7 +42,12 @@ export function crossing(scene:T.Scene,id:Region){
  }))
  ocean.position.set(59,floorHeight(id),0)
  root.add(ocean)
- banks(scenery,id,haze[id])
+ const rail=id==='moon'
+ const convoy=escort(root,id)
+ if(rail){
+  ocean.visible=false
+  nightRoute(root)
+ }else banks(scenery,id,haze[id])
  const drift=new T.BufferGeometry()
  const points:number[]=[]
  for(let i=0;i<590;i++){
@@ -73,10 +80,11 @@ export function crossing(scene:T.Scene,id:Region){
   scenery.scale.x=returning?-1:1
   scenery.position.x=returning?118:0
   flecks.position.set(id==='desert'?-2*t:-.41*t,(id==='ice'?-1:dive||id==='lava'?1:.14)*(t-10)*.62,Math.sin(t*.48))
-  const x=f.distance,z=3.21*Math.sin(x*.095)
-  const y=sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
+  const x=f.distance,z=rail?0:3.21*Math.sin(x*.095)
+  const y=rail?7:sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
   const pos=mount.position
   pos.set(x,y,z)
+  convoy(pos,t,f.u)
   const trajectory=motion(x,id)
   mount.rotation.set(-trajectory.bank,trajectory.yaw,trajectory.pitch,'YXZ')
   globe.position.copy(pos)
@@ -96,7 +104,7 @@ export function crossing(scene:T.Scene,id:Region){
   const panorama=Math.sin(Math.PI*f.u)**2
   camera.fov=45+8*panorama+Math.max(0,1-camera.aspect)*12
   camera.updateProjectionMatrix()
-  const radius=(9.9+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
+  const radius=(11.35+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
   const offset=phase[id]+f.u*6.28
   const a=f.angle+.16*Math.sin(offset),h=f.elevation+.072*Math.cos(offset)
   camera.position.set(x+radius*Math.sin(a)*Math.cos(h),y+.65+radius*Math.sin(h),z+radius*Math.cos(a)*Math.cos(h))

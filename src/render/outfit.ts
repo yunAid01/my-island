@@ -20,7 +20,7 @@ const cloth=shell('brim').clone().scale(2,1,2)
 const crest=new T.OctahedronGeometry(1)
 const dome=shell('visor').clone().scale(2,2,2)
 const pane=new T.MeshPhongMaterial({color:0x99eaff,transparent:true,opacity:.125,depthWrite:false})
-const jackets={ice:0x3865ac,lava:0xb13d30,sky:0x206b91,amazon:0x327557,deep:0x15527a,desert:0xb25035,squirrel:0x93522c}
+const jackets={moon:0x4e428a,ice:0x3865ac,lava:0xb13d30,sky:0x206b91,amazon:0x327557,deep:0x15527a,desert:0xb25035,squirrel:0x93522c}
 const garments=new WeakMap<T.Object3D,T.Group>()
 
 // Each hood lives on the moving skull while the voyage owns the coat.
@@ -64,7 +64,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
  const band=(color:number,y:number,width:number,height:number,depth:number)=>
   shape(trimWork,cloth,color,0,y,-.048,width,height,depth)
  const crown=(color:number,h=.51)=>tailored(hat,'cap',color,0,.409+h/2,-.048,1.638,h,1.484)
- if(id==='deep'){
+ if(id==='moon'||id==='deep'){
   const visor=new T.Mesh(dome,pane)
   visor.position.y=.04
   visor.scale.set(.943,.897,.916)

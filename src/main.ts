@@ -1,3 +1,4 @@
+import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
 import {trail} from './world/parade.ts'
 import {companion} from './render/companion.ts'
@@ -68,6 +69,12 @@ pad.onpointermove=steer
 function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
+const jumps=[-Infinity,-Infinity]
+function leap(){
+ const now=clock.elapsedTime
+ if(tour.trip.where()==='moon'&&!tour.trip.busy()&&!tour.visible()&&now-jumps[active]!>=airtime)jumps[active]=now
+}
+el('leap').onclick=leap
 window.onkeydown=e=>{
  if(tour.trip.busy()||tour.chart.opened())return
  if(tour.visible()){
@@ -84,7 +91,7 @@ window.onkeydown=e=>{
   return
  }
  keys.add(e.code)
- if(e.code==='Space'){e.preventDefault();greet()}
+ if(e.code==='Space'){e.preventDefault();if(tour.trip.where()==='moon')leap();else greet()}
  if(e.code==='KeyQ')swap()
 }
 window.onkeyup=e=>keys.delete(e.code)
@@ -146,6 +153,11 @@ function frame(){
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
+ el('leap').hidden=sailing||tour.trip.where()!=='moon'
+ if(el('tips').dataset.region!==tour.trip.where()){
+  el('tips').dataset.region=tour.trip.where()
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판'
+ }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
   if(pet.root.visible)pet.idle(t+i*.8)
@@ -175,7 +187,7 @@ function frame(){
  if(id!=='home')tour.updateWorld(t)
  const effect=phenomenon(id,t,p.position.x,p.position.z)
  const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
- const message=effect.message||near
+ const message=near||effect.message
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const rooted=effect.fall||tour.chart.opened()
  const beforeX=p.position.x,beforeZ=p.position.z
@@ -195,6 +207,12 @@ function frame(){
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  players.forEach((actor,i)=>actor.animate(t+i*.46,i===active&&moved>.001?1:0,t<wave,i===active?moved:0))
+ players.forEach((actor,i)=>{
+  const lift=id==='moon'?jumpHeight(t-jumps[i]!):0
+  const body=actor.root.getObjectByName('portrait-body')!
+  body.position.y+=lift
+  body.rotation.x=-.095*lift
+ })
  const floor=(x:number,z:number)=>insideHouse({x,z})?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   const poses=team.follow(players[i]!.root.position,key,dt,floor)

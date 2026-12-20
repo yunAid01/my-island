@@ -7,6 +7,7 @@ const pattern={
  lava:'0.24*grain-.24*pow(1.-abs(sin(p.x*2.+sin(p.y*3.)+grain*.25)),6.)',
  desert:'0.09*grain+.12*sin(p.y*10.+2.*sin(p.x*1.5+p.y)+sin(p.x*3.))',
  deep:'0.11*grain+.08*sin(p.y*7.+sin(p.x+p.y))',
+ moon:'0.18*grain+.082*sin(p.x*13.+cos(p.y*7.))*cos(9.*p.y)',
  squirrel:'0.13*grain+.14*sin(p.x*4.+p.y*.76+3.*sin(p.y*.91))',
  amazon:'0.22*grain+.08*sin(6.*p.x+2.*sin(3.*p.y))*cos(p.y*7.)'
 }

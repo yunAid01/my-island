@@ -7,6 +7,7 @@ const art:Record<Region,[string,string]>={
  desert:['#ffd176','<path fill="#ee9b42" d="M7 57 39 12 66 56M53 54 72 28 91 55Z"/><path fill="#fff0a2" d="M7 57 39 12 32 56M53 54 72 28 69 54Z"/><ellipse cx="64" cy="58" rx="14" ry="4" fill="#39c6c0"/>'],
  deep:['#278eab','<path stroke="#ff9689" fill="none" stroke-width="7" stroke-linecap="round" d="M49 58V20M49 41Q23 40 24 25M49 50Q75 49 77 31M65 46V34"/><g fill="none" stroke="#e3ffff" stroke-width="3"><circle cx="70" cy="14" r="7"/><circle cx="27" cy="10" r="4"/></g>'],
  amazon:['#589f4f','<path stroke="#965a32" stroke-width="7" d="M35 56 31 25M64 55 68 18"/><g fill="#1e794e"><circle cx="31" cy="29" r="18"/><circle cx="65" cy="22" r="19"/></g><path stroke="#76e2ee" fill="none" stroke-width="7" d="M49 41Q30 50 50 52T48 65"/><g fill="#9ac94d"><circle cx="20" cy="23" r="9"/><circle cx="56" cy="14" r="11"/></g>'],
+ moon:['#34316a','<path fill="#fff0bb" d="M57 9a28 28 0 1 0 24 39Q45 54 57 9"/><path fill="#fff" d="M72 10l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path fill="#af95c9" d="M26 42l6-6 9 4-1 6-11 2Z"/>'],
  squirrel:['#f2b85a','<path fill="#905334" d="M32 59 44 42 43 22H58L57 42 70 59Z"/><g fill="#df6536"><circle cx="32" cy="30" r="17"/><circle cx="68" cy="30" r="17"/></g><circle cx="50" cy="20" r="19" fill="#ffa137"/><circle cx="45" cy="13" r="6" fill="#ffce63"/>']
 }
 export function islet(id:Region){

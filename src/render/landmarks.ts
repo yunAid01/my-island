@@ -15,6 +15,20 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
   return g
  }
+ if(id==='moon'){
+  for(let i=0;i<143;i++){
+   const x=rnd()*21-10.5,z=rnd()*21-10.5
+   if(height(id,x,z,seed)<-.48||Math.abs(x)<1.1&&z>6)continue
+   const g=at(x,z),w=.063+rnd()**4*.58
+   shape(g,boulder,0x746e90,0,.34*w,0,w*.74,w,w*.6).rotation.y=i
+   if(i%5===0)for(let j=-1;j<=1;j++)shape(g,pillar,j?0x93dcf7:0xdcbbff,j*.097,.34,0,.11,.94-.32*Math.abs(j),.1).rotation.z=-j*.42
+  }
+  const station=at(-5.9,-4)
+  shape(station,pillar,0x52445f,0,1.31,0,.57,2.72,.57)
+  for(let j=-3;j<=3;j++)box(station,j%2?0xcfcae6:0x806fc2,j*.35,2.61+j*j*.09,0,.37,.163,1.68).rotation.z=j*.4
+  box(station,0xffc462,0,3.1,0,.062,1.2,.068)
+  batch(root);return
+ }
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
   g.scale.setScalar(size)

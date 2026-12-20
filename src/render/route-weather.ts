@@ -17,6 +17,16 @@ float layers(vec2 p){
 }`
 
 export function atmosphere(id:Region){
+ if(id==='moon')return noise+`
+ varying vec3 dir;uniform float time;
+ void main(){
+  vec3 d=normalize(dir);
+  float dust=layers(d.xy*3.1+vec2(cameraPosition.x*.002,time*.006));
+  vec3 glow=mix(vec3(.005,.004,.035),vec3(.15,.049,.27),dust*dust);
+  glow+=vec3(.026,.084,.19)*exp(-abs(d.y-.46*d.x+.035)*6.)*dust;
+  gl_FragColor=vec4(glow,1.);
+  #include <colorspace_fragment>
+ }`
  return noise+`
  varying vec3 dir;uniform vec3 top,mist;uniform float time;
  void main(){
@@ -61,7 +71,7 @@ const surfaces={
   sea+=vec3(1.5,.23,.018)*exp(-47.*vein)*(.74+.26*sin(time+n*21.))*smoothstep(3.,68.,p.x);`,
  ice:'sea=mix(sea,vec3(.78,.965,1.),smoothstep(.59,.62,n));',
  amazon:'sea=mix(sea,vec3(.014,.127,.091),smoothstep(.25,.74,n)*.69);',
- home:'',squirrel:'sea+=vec3(.57,.211,.045)*smoothstep(.31,.82,n);'
+ moon:'',home:'',squirrel:'sea+=vec3(.57,.211,.045)*smoothstep(.31,.82,n);'
 }
 export function below(id:Region){
  return noise+`

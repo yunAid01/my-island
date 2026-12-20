@@ -11,7 +11,7 @@ test('worn pieces follow their own head and torso and stow on return',()=>{
   body.name='portrait-body'
   head.name='portrait-head';head.position.y=1.39
   const gear=ids.slice(1).map(id=>outfit(actor,id,i))
-  assert.equal(head.children.length,7)
+  assert.equal(head.children.length,8)
   for(const active of [...gear,null]){
    gear.forEach(piece=>{piece.visible=piece===active})
    assert.equal(syncOutfit(head),!!active)

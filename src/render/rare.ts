@@ -7,7 +7,7 @@ const ivory=0xfff6df,ink=0x302442,gold=0xffc847
 export function rareAnimal(g:T.Group,id:Region){
  const fox=id==='ice'||id==='desert'
  const ray=id==='deep',bird=id==='lava',dragon=id==='sky',frog=id==='amazon'
- const color={home:0xfff7df,ice:0xb4efff,desert:0xffba66,deep:0x7069de,sky:0x49d4c6,amazon:0xffc637,lava:0xfff2a9,squirrel:0xffe5ba}[id]
+ const color={moon:0xdee9ff,home:0xfff7df,ice:0xb4efff,desert:0xffba66,deep:0x7069de,sky:0x49d4c6,amazon:0xffc637,lava:0xfff2a9,squirrel:0xffe5ba}[id]
  const accent=id==='ice'?0x7d79ec:id==='desert'?0xed7650:0xff95a9
  if(ray){
   shape(g,anatomy('ray'),color,0,.58,0,.94,.28,1.19)
@@ -18,7 +18,7 @@ export function rareAnimal(g:T.Group,id:Region){
    for(let k=0;k<4;k++)carve('spark',g,ivory,s*(.68+.35*k),.8+.027*k,0,.058)
   }
  }else{
-  const hare=id==='home'
+  const hare=id==='home'||id==='moon'
   const form=hare?'hare':bird||dragon?airForms[id]:groundForms[id]
   shape(g,anatomy(form),color,0,.55,-.18,frog?.65:.52,frog?.39:.51,fox?.87:.71)
   if(hare)carve('tail',g,ivory,0,.475,-.878,.229,.18,.198)

@@ -5,6 +5,8 @@ import type {Region} from '../world/terrain.ts'
 // The rear and front are independent so the centreline can bend.
 type Station=readonly [number,number,number,number]
 const profiles={
+ meteor:[[-100,53,-57,29],[-74,76,-98,67],[-32,100,-78,88],[16,86,-97,100],[42,97,-72,94],[71,44,-68,64],[100,33,-22,39]],
+ moth:[[-100,24,-93,-51],[-61,54,-89,34],[-35,69,-74,88],[3,98,-91,100],[49,88,-68,93],[81,72,-32,71],[100,49,5,57]],
  burr:[[-100,22,-37,34],[-60,73,-83,76],[-29,98,-98,92],[9,100,-92,100],[57,78,-76,88],[86,41,-45,53],[100,14,-20,23]],
  coal:[[-100,66,-67,58],[-78,94,-96,87],[-22,80,-86,97],[15,100,-98,100],[52,91,-93,89],[71,52,-51,68],[100,45,-38,56]],
  thunder:[[-100,16,-41,32],[-48,49,-75,87],[-7,78,-96,99],[28,100,-83,100],[55,91,-67,82],[82,61,-36,62],[100,19,-12,33]],
@@ -26,8 +28,8 @@ const profiles={
  lop:[[-100,38,-45,24],[-59,68,-41,69],[9,100,-46,95],[48,91,-76,53],[76,64,-91,8],[91,39,-100,-26],[100,14,-93,-63]]
 } as const satisfies Record<string,readonly Station[]>
 export type Anatomy=keyof typeof profiles
-export const groundForms={home:'burr',lava:'coal',sky:'thunder',ice:'frost',amazon:'moss',deep:'puffer',desert:'dune',squirrel:'nut'} as const satisfies Record<Region,Anatomy>
-export const airForms={home:'finch',lava:'bat',sky:'ray',ice:'owl',amazon:'wasp',deep:'horse',desert:'glass',squirrel:'maple'} as const satisfies Record<Region,Anatomy>
+export const groundForms={moon:'meteor',home:'burr',lava:'coal',sky:'thunder',ice:'frost',amazon:'moss',deep:'puffer',desert:'dune',squirrel:'nut'} as const satisfies Record<Region,Anatomy>
+export const airForms={moon:'moth',home:'finch',lava:'bat',sky:'ray',ice:'owl',amazon:'wasp',deep:'horse',desert:'glass',squirrel:'maple'} as const satisfies Record<Region,Anatomy>
 const cache=new Map<Anatomy,T.BufferGeometry>()
 const section=[[1,.47],[.91,.77],[.66,.94],[.31,.998],[0,1],[-.31,.998],[-.66,.94],[-.91,.77],[-1,.47],[-.94,.27],[-.68,.11],[-.33,.025],[0,0],[.33,.025],[.68,.11],[.94,.27]] as const
 export function anatomy(kind:Anatomy){

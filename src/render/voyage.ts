@@ -6,7 +6,7 @@ import {outfit} from './outfit.ts'
 import {crossing} from './crossing.ts'
 import {harbor,mode} from '../world/harbor.ts'
 import * as T from 'three'
-import {ride} from './ride.ts'
+import {fleet} from './fleet.ts'
 import {landing} from '../world/journey.ts'
 import {names,ids,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
@@ -19,7 +19,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
  const scenes=new Map<Region,ReturnType<typeof crossing>>()
  const outfits=new Map<Region,T.Group[]>()
  let view:T.Camera|null=null
- const mounts=new Map<Region,ReturnType<typeof ride>>()
+ const mounts=fleet(home,scene)
  let location:Region='home',variant=0
  let start=-1,returning=false
 
@@ -29,7 +29,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   returning=location!=='home'
 
   location=id;variant=seed
-  if(!mounts.has(id))mounts.set(id,ride(scene,id))
+  mounts.release(id)
   if(!scenes.has(id))scenes.set(id,crossing(scene,id))
   scenes.get(id)!.root.visible=false
   if(!outfits.has(id))outfits.set(id,actors.map((a,i)=>outfit(a,id,i)))
@@ -44,12 +44,16 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   restore()
  }
  function tick(dt:number,t:number){
-  if(start<0)return false
+  if(start<0){
+   mounts.show(home.visible&&(actors.some(actor=>actor.position.z>harbor('home',0).start-29)||!el('atlas').hidden))
+   return false
+  }
   start+=dt
   const f=passage(start),u=f.progress
   const away=returning?!f.arrival:f.arrival
   home.visible=!away&&!f.crossing
   remote.visible=away&&!f.crossing
+  mounts.show(home.visible,location)
   const stage=scenes.get(location)!
   stage.root.visible=f.crossing
   view=null
@@ -60,19 +64,26 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   const v=boarding(start,0).travel
   const pos=mount.root.position
   mount.root.visible=true
+  const rail=route==='rail'
   const fly=route==='fly',dive=route==='dive'
   const surface=(away&&dive?port.y+.68:-1.73)+.068*Math.sin(t*5)
   const depth=dive?(away?-4.3:3.4)*T.MathUtils.smoothstep(v,.36,.88):0
   pos.set(port.x+Math.sin(u*2*Math.PI)*2.8*v,
    fly?port.y+.32+v*11:T.MathUtils.lerp(port.y-.23,surface-depth,v),
    port.end+1.65+v*(fly?7:16))
+  if(rail){
+   const along=(f.arrival?-1:1)*v*13.5
+   pos.set(port.x+along,port.y+1.11,port.end+1.65)
+   mount.root.userData.travelDistance=f.crossing?13.5+f.distance:f.arrival?145+along:along
+  }
   curtain.style.background=dive?'#124469':'#f4fbff'
   mount.root.rotation.y=(u<.5?-1:1)*1.36*v
   mount.root.rotation.z=(fly?.21:dive?-.13:.025)*Math.sin(Math.PI*v)*(f.arrival?-1:1)
   mount.root.rotation.x=0
+  if(rail)mount.root.rotation.set(0,0,0)
   if(f.crossing)view=stage.draw(f,start,mount.root,returning)
   mount.flap(t)
-  const stageName=f.crossing?(dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
+  const stageName=f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
   const line=islands[location as keyof typeof islands].ride+'  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
   if(el('route').textContent!==line)el('route').textContent=line
   el('route').style.setProperty('--progress',100*u+'%')
@@ -94,7 +105,9 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   target.copy(pos);target.y+=.86
   curtain.style.opacity=String(f.fade)
   if(f.done){
-   start=-1;mount.root.visible=false
+   start=-1
+   if(returning)mounts.park(location)
+   else mount.root.visible=false
    const pair=landing(dest,variant)
    actors.forEach((actor,i)=>{
     const p=pair[1-i]!

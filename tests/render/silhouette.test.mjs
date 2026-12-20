@@ -35,7 +35,7 @@ test('all rides have a pair of padded seats with separate handgrips',()=>{
 })
 
 import {monster} from '../../src/render/monster.ts'
-test('the sixteen monster torsos differ without their crests, colours or scales',()=>{
+test('the eighteen monster torsos differ without their crests, colours or scales',()=>{
  const shapes=new Set()
  for(const id of ids)for(const variant of [0,1]){
   const root=new Group()
@@ -44,5 +44,5 @@ test('the sixteen monster torsos differ without their crests, colours or scales'
   assert.ok(torso,id)
   shapes.add(torso.geometry.attributes.position.array.join(','))
  }
- assert.equal(shapes.size,16)
+ assert.equal(shapes.size,18)
 })

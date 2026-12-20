@@ -6,6 +6,7 @@ import type {Region} from '../world/terrain.ts'
 
 // Order follows each island's ground and air entries in the resident roster.
 const habitat={
+ moon:     [0x746599,0x95fff8,0x695aad,0xfaff9e,3.5,5],
  home:     [0x99532e,0x86bc47,0x248c77,0x9ed857,6,11],
  lava:     [0x573947,0xff702d,0x663455,0xff9a42,4,7],
  sky:      [0x7873c9,0xffdb4e,0x65a8e8,0xe3fbff,5,3],
@@ -50,6 +51,9 @@ function crown(g:T.Group,id:Region,air:boolean,c:number,a:number){
      .rotation.set(.85*Math.sin(angle),0,-.85*Math.cos(angle))
    }
    if(id==='deep')carve('wing',g,a,0,0,-.68,.12,.31,.28)
+   break
+  case 'moon':
+   for(let k=-2;k<=2;k++)carve('pin',g,a,k*.17,.466,0,.116,.41-.071*Math.abs(k),.134).rotation.z=-k*.34
    break
   case 'lava':
    for(let i=0;i<3;i++)
@@ -134,7 +138,7 @@ export function monster(model:T.Group,id:Region,variant:number){
  return (t:number,phase:number)=>{
   const cycle=t*pace+phase
   const push=Math.sin(cycle)
-  const spring=id==='sky'||id==='squirrel'
+  const spring=id==='moon'||id==='sky'||id==='squirrel'
   const arc=spring?Math.max(0,push):0
   const lift=Math.cos(cycle)
   feet.forEach((foot,i)=>{
