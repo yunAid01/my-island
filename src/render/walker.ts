@@ -14,8 +14,11 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
  if(pink)root.userData.petName='복슬이'
  root.scale.setScalar(curl?.89:tiger?.96:.93)
  const blink=portrait(head,kind),shirt=group(body),tail=group(body,0,.01,-.23)
- const feet:T.Mesh[]=[],ears:T.Group[]=[]
- shape(shirt,petForms.belly,coat,0,0,0)
+ const feet:T.Mesh[]=[],ears:T.Group[]=[],arms:T.Group[]=[]
+ const reach=curl?.345:tiger?.407:fox?.37:.381
+ const toe=fox?milk:curl?0x99929d:fur
+ // A stockier cub, a compact curly pup and the Chihuahua's narrower waist.
+ shape(shirt,petForms.belly,coat,0,0,0,tiger?1.08:fox?.88:1,curl?.95:1,fox?.92:1)
  shape(shirt,petForms.belly,pink?0xffcad1:curl?fur:milk,0,-.028,.189,.74,.75,.437)
  if(tiger){
   for(let i=0;i<3;i++)carve('streak',shirt,ink,0,.11-i*.088,-.27,.133-i*.018,.021,.022)
@@ -40,29 +43,82 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
    shape(ear,petForms.flop,curl?0x928995:milk,s*.057,-.085,0,curl?1.34:1,curl?1.12:1,curl?1.4:1)
   }
   batch(ear)
-  const foot=shape(root,petForms.paw,fur,s*.153,.103,.046)
+  const foot=shape(root,petForms.paw,toe,s*.153,.103,.046,tiger?1.1:1,1,tiger?1.08:1)
   foot.name=s<0?'left':'right'
   feet.push(foot)
-  shape(shirt,petForms.sleeve,coat,s*.288,.005,.061).rotation.z=s*.34
+  const arm=group(body,s*(fox?.226:tiger?.287:.262),.114,.052)
+  arm.name=s<0?'left-arm':'right-arm'
+  arms.push(arm)
+  shape(arm,petForms.sleeve,coat,0,-.102,0,1,1.02,1)
+  if(pink||fox)shape(arm,petForms.paw,milk,0,-.215,.015,.72,.78,.68)
+  if(tiger)carve('streak',arm,ink,s*.089,-.119,.016,.016,.024,.082).rotation.x=-.22
  }
- shape(tail,petForms.tail,fur,0,.043,-.03)
- shape(tail,petForms.ruff,fox?milk:tiger?ink:fur,0,.211,-.16,curl?1.1:.8,1,.93)
- batch(shirt);batch(tail)
- let phase=0,run=0
- return {root,move(t:number,distance:number,dt:number){
-  phase+=distance*(curl?7.3:tiger?5.6:6.25)
-  run=T.MathUtils.damp(run,Math.min(1,distance/Math.max(.001,dt*2)),18,dt)
-  const step=Math.sin(phase)*run,bounce=Math.abs(step)
+ const plume=group(tail,0,.173,-.158)
+ shape(tail,petForms.tail,fur,0,.043,-.03,fox?1.39:tiger?.79:1,fox?1.22:1,fox?1.2:1)
+ shape(plume,petForms.ruff,fox?milk:tiger?ink:fur,0,.047,0,curl?1.2:fox?1:.76,fox?1.36:1,fox?1.28:.93)
+ if(tiger)shape(tail,petForms.ruff,ink,0,.095,-.18,.74,.33,.91)
+ batch(shirt)
+ // Both shins share one draw. Their endpoints follow the heel and hip.
+ const shins=new T.InstancedMesh(petForms.sleeve,feet[0]!.material,2)
+ shins.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ shins.castShadow=shins.receiveShadow=true
+ shins.boundingSphere=new T.Sphere(new T.Vector3(0,.22,0),.8)
+ root.add(shins)
+ const bone=new T.Object3D()
+ const tau=Math.PI*2
+ let phase=.5,moving=0,speed=0,lag=0,lastYaw=root.rotation.y,turn=0
+ function move(t:number,distance:number,dt:number){
+  const yaw=root.rotation.y-lastYaw
+  lastYaw=root.rotation.y
+  turn=T.MathUtils.damp(turn,T.MathUtils.clamp(Math.atan2(Math.sin(yaw),Math.cos(yaw))/Math.max(.001,dt),-5,5),7,dt)
+  const pace=distance/Math.max(.001,dt)
+  speed=T.MathUtils.damp(speed,pace,12,dt)
+  moving=T.MathUtils.damp(moving,Math.min(1,pace/.51),20,dt)
+  const fast=T.MathUtils.smoothstep(speed,1.35,7.8)
+  // Contact time shortens into a bound. During support, each planted
+  // pad travels backwards at the actual speed of the root.
+  const support=.57-.36*fast
+  phase=(phase+distance*support/(reach*root.scale.x))%1
+  const beat=tau*phase
+  const weight=Math.sin(beat+.28)*moving
+  const push=.5-.5*Math.cos(2*beat-.46)
+  const breath=Math.sin(2.95*t)
+  const lift=(push-.32)*moving
+  lag=T.MathUtils.damp(lag,lift,13,dt)
+  body.position.set(-.029*weight,.355+.008*breath+lift*((pink?.051:.04)+.051*fast),0)
+  body.rotation.set(.112*fast,.111*weight,.061*weight-.018*turn)
   feet.forEach((foot,i)=>{
-   const stride=i?step:-step
-   foot.position.y=.103+Math.max(0,stride)*.097
-   foot.position.z=.046+(i?1:-1)*.136*Math.cos(phase)*run
+   const side=i?1:-1,q=(phase+i*.5)%1
+   const swing=Math.max(0,(q-support)/(1-support))
+   // Smooth toe-off and heel strike with matching stance velocity.
+   const arc=16*swing*swing*(1-swing)*(1-swing)
+   const stride=.5+(swing*swing*(3-2*swing)-q)/support
+   foot.position.y=.103+arc*moving*(.103+.048*fast)
+   foot.position.z=.046+reach*stride*moving
+   foot.rotation.x=arc*(1-2*swing)*.81*moving
+   const dy=body.position.y-.037-foot.position.y,dz=-foot.position.z
+   bone.position.set(side*.153+body.position.x*.5,foot.position.y+dy*.5,foot.position.z*.5)
+   bone.scale.set(.91,Math.hypot(dy,dz)/.283,.91)
+   bone.rotation.x=Math.atan2(dz,dy)
+   bone.updateMatrix()
+   shins.setMatrixAt(i,bone.matrix)
+   arms[i]!.rotation.set(stride*moving*.87-.18,.05*side,side*(.31+.12*fast+.047*breath))
   })
-  body.position.y=.355+.009*Math.sin(3*t)+bounce*(pink?.086:.057)
-  body.rotation.z=.078*step
-  head.rotation.set(-.255+.043*bounce,.19*Math.sin(t*1.7)*(1-run),.054*Math.sin(t*2.2)-.04*step)
+  shins.instanceMatrix.needsUpdate=true
+  const look=.19*Math.sin(t*1.7)*(1-moving)
+  head.rotation.set(-.255-.082*fast+.049*lag,look+.036*turn-.077*weight,.052*Math.sin(t*2.2)-.049*weight)
   blink(t)
-  ears.forEach((ear,i)=>ear.rotation.z=(i?1:-1)*((fox?-.5:tiger?-.15:.61)+bounce*(pink?.54:.17)+.042*Math.sin(4*t)))
-  tail.rotation.y=.59*Math.sin(t*5+phase*.4)
- }}
+  ears.forEach((ear,i)=>{
+   const side=i?1:-1
+   const listen=Math.max(0,Math.sin(t*1.4+i*.43))**24
+   const swing=(lag-.49*lift)*(pink?.67:curl?.52:.23)
+   ear.rotation.set(-.12*fast-.13*listen+.17*lag,side*.09*listen,
+    side*((fox?-.5:tiger?-.15:.61)+swing+.087*listen+.027*breath))
+  })
+  const wag=(tiger?3.4:fox?5.7:6.1)*t
+  tail.rotation.set(.17*lag+.05*breath,-turn*.094+.43*Math.sin(wag)+.17*weight,.12*Math.sin(wag-.46))
+  plume.rotation.set(.19*lag,.28*Math.sin(wag-.62),-.24*Math.sin(wag-.76))
+ }
+ move(0,0,0)
+ return {root,move}
 }
