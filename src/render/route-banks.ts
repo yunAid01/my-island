@@ -23,6 +23,7 @@ export function banks(parent:T.Group,id:Region,haze:number){
  let seed=Math.floor(phase[id]*721)+342
  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  for(const side of [-1,1]){
+  let lastIsle=-100
   const xyz:number[]=[],faces:number[]=[],rgb:number[]=[]
   const n=48
   for(let i=0;i<=180;i++){
@@ -44,6 +45,26 @@ export function banks(parent:T.Group,id:Region,haze:number){
     if(id==='lava')level=y>21?2.99:Math.min(1.7,Math.max(0,.47+slope*.69+random()*.31))
     const m=Math.floor(level),tint=palette[m]!.clone().lerp(palette[m+1]!,level-m)
     rgb.push(tint.r,tint.g,tint.b)
+    if(id==='deep'&&j===2&&i%3===1){
+     const reef=group(props,x,y-.11,z)
+     const hue=[0xff8263,0x6399ff,0xf692cb,0x5ae5c6][i%4]!
+     const scale=.68+random()*1.34
+     reef.scale.setScalar(scale)
+     shape(reef,rock,0x334376,0,0,0,1.27,.67,.88)
+     for(let arm=-2;arm<=2;arm++){
+      const coral=group(reef,arm*.248,.27,0)
+      coral.rotation.z=-arm*.32
+      const height=1.11+random()*1.82
+      shape(coral,trunk,hue,0,height*.5,0,.75,height,.75)
+      shape(coral,rock,0xffdab1,0,height,0,.121,.19,.132)
+      for(const sign of [-1,1]){
+       const branch=group(coral,0,height*(sign>0?.51:.69),0)
+       branch.rotation.z=.74*sign
+       shape(branch,trunk,hue,0,.321,0,.46,.726,.5)
+       shape(branch,rock,0xffd9cc,0,.69,0,.084,.153,.092)
+      }
+     }
+    }
     if(x< -40||x>166||j<4||j>22||random()>(id==='amazon'?.19:.061))continue
     const h=1.6+random()*4.5
     if(id==='amazon'||id==='squirrel'){
@@ -64,11 +85,30 @@ export function banks(parent:T.Group,id:Region,haze:number){
       stalk.rotation.z=-b*.29
      }
     }else if(id==='sky'){
-     if(j<10&&random()<.36){
-      const lift=y+8+random()*6
-      shape(props,shard,0x93757e,x,lift,z,2.7,h,2.7).rotation.z=Math.PI
-      shape(props,rock,0x68b687,x,lift+h*.43,z,3.19,.86,3.29)
-      shape(props,rock,0xffe9c1,x,lift+h*.46+.75,z,1.09,1.65,1.32)
+     if(j<12&&x-lastIsle>11){
+      lastIsle=x
+      const isle=group(props,x,y+6+random()*9,z)
+      const width=1.23+random()*3.32
+      isle.rotation.y=random()*3
+      isle.scale.set(width,1,width*(.48+.39*random()))
+      shape(isle,rock,0x886571,0,-h*.34,0,1,h*.64,1)
+      shape(isle,rock,0x6a596f,.18,-h*.69,0,.49,h*.61,.53)
+      shape(isle,rock,0x6cac71,0,.16,0,1.07,.74,1.04)
+      for(let r=0;r<5;r++){
+       const a=1.26*r,len=random()*3.6+.65
+       const u=Math.sin(a)*.87,v=Math.cos(a)*.87
+       shape(isle,rock,r%2?0x55976d:0x91c253,u,.26,v,.33,.4+random()*.57,.41)
+       carve('leaf',isle,0x35765b,u,-len*.41,v,.057,len*.62,.075)
+      }
+      if(i%2===0){
+       const tree=group(isle,0,.58,0)
+       tree.scale.set(1/width,1,1/isle.scale.z)
+       shape(tree,trunk,0x814441,0,1.41,0,1.48,3.65,1.49)
+       for(let t=-1;t<=1;t++)shape(tree,rock,t===0?0xffc5a2:0xf18186,t*1.04,t===0?3.51:2.68,0,1.43,1.3,1.34)
+      }else{
+       for(const s of [-1,1])shape(isle,shard,0xf4e4b7,s*.36,1.65,0,.1,3.66,.13)
+       shape(isle,rock,0xffcb71,0,3.43,0,.59,.49,.19)
+      }
      }
     }else if(id==='ice'){
      shape(props,shard,0x92e8ff,x,y+h*.21,z,1,h,1.13).rotation.z=.47-random()*.9
@@ -98,12 +138,17 @@ export function banks(parent:T.Group,id:Region,haze:number){
   let mat=coatings.get(base)
   if(!mat){
    mat=base.clone()
+   mat.customProgramCacheKey=()=>id==='deep'?'reef-mist':'bank-mist'
    mat.onBeforeCompile=shader=>{
-    shader.uniforms.routeMist={value:new T.Color(haze)}
-    shader.uniforms.mistRange={value:new T.Vector2(id==='deep'?6:11,id==='deep'?43:72)}
+    shader.uniforms.routeMist={value:new T.Color(id==='deep'?0x0b6281:haze)}
+    shader.uniforms.mistRange={value:new T.Vector2(id==='deep'?12:11,id==='deep'?67:72)}
     shader.fragmentShader='uniform vec3 routeMist;uniform vec2 mistRange;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
      float bankFog=smoothstep(mistRange.x,mistRange.y,length(vViewPosition));
      outgoingLight=mix(outgoingLight,routeMist,bankFog);
+     ${id==='deep'?`vec3 submerged=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+     float shaft=.5+.5*sin(submerged.x*.69+submerged.y*.27+submerged.z*.23);
+     outgoingLight+=vec3(.002,.048,.052)*shaft*shaft;
+     outgoingLight*=.72+.37*smoothstep(-9.,7.,submerged.y);`:''}
      #include <opaque_fragment>
     `)
    }
