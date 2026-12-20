@@ -33,4 +33,5 @@ jobs:
           name: island-review
           path: |
             screen-*.jpg
+            motion.glb
             package-lock.json
