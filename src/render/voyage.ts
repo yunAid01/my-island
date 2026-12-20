@@ -1,4 +1,4 @@
-import {boarding} from '../world/boarding.ts'
+import {boarding,tripTime} from '../world/boarding.ts'
 import {lean} from '../world/riding.ts'
 import {mountPose} from './rider.ts'
 import {passage} from '../world/passage.ts'
@@ -43,13 +43,15 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   el('route').hidden=false
   restore()
  }
+ const pickup=()=>returning&&start>=0?1-T.MathUtils.smootherstep(start,0,3):0
  function tick(dt:number,t:number){
   if(start<0){
    mounts.show(home.visible&&(actors.some(actor=>actor.position.z>harbor('home',0).start-29)||!el('atlas').hidden),undefined,t)
    return false
   }
   start+=dt
-  const f=passage(start),u=f.progress
+  const seconds=tripTime(start,returning),approach=pickup()
+  const f=passage(seconds),u=Math.min(1,start/20)
   const away=returning?!f.arrival:f.arrival
   home.visible=!away&&!f.crossing
   remote.visible=away&&!f.crossing
@@ -61,7 +63,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   const dest=away?location:'home'
   const port=harbor(dest,variant)
   const route=mode(location)
-  const v=boarding(start,0).travel
+  const v=boarding(seconds,0).travel
   const pos=mount.root.position
   mount.root.visible=true
   const rail=route==='rail'
@@ -81,9 +83,19 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   mount.root.rotation.z=(fly?.21:dive?-.13:.025)*Math.sin(Math.PI*v)*(f.arrival?-1:1)
   mount.root.rotation.x=0
   if(rail)mount.root.rotation.set(0,0,0)
-  if(f.crossing)view=stage.draw(f,start,mount.root,returning)
+  if(approach>0){
+   pos.x-=13.5*approach
+   if(rail)mount.root.userData.travelDistance=-13.5*approach
+   else{
+    pos.z+=8*approach*approach
+    pos.y+=fly?7*approach:dive?-2.6*approach:approach*(surface-port.y+.23)
+    mount.root.rotation.y=Math.atan2(16*approach,13.5)
+    mount.root.rotation.z=fly?-.24*Math.sin(approach*Math.PI):0
+   }
+  }
+  if(f.crossing)view=stage.draw(f,seconds,mount.root,returning)
   mount.flap(t)
-  const stageName=f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
+  const stageName=approach>0?'부두로 오는 중':returning&&start<4.32?'탑승 중':f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
   const line=islands[location as keyof typeof islands].ride+'  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
   if(el('route').textContent!==line)el('route').textContent=line
   el('route').style.setProperty('--progress',100*u+'%')
@@ -92,7 +104,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    const body=lean(posture[i]!,{yaw:e.y,pitch:e.z,bank:-e.x},dt)
    posture[i]=body
    joints[i]=mountPose(actor,mount.root,location,i,body)
-   const f=boarding(start,i)
+   const f=boarding(seconds,i)
    seated[i]=f.sit
    if(f.sit<1){
     const dock=landing(dest,variant)[1-i]!
@@ -103,6 +115,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    }
   })
   target.copy(pos);target.y+=.86
+  if(approach>0)target.lerp(new T.Vector3(port.x,port.y+1,port.end),.5)
   curtain.style.opacity=String(f.fade)
   if(f.done){
    start=-1
@@ -126,5 +139,5 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   }
   return true
  }
- return {fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
+ return {pickup,fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
 }

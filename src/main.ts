@@ -169,7 +169,10 @@ function frame(){
  if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
-  players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
+  const pickup=tour.trip.pickup()
+  camera.zoom=1/(1+pickup*(innerWidth<innerHeight?1.54:1.04))
+  camera.updateProjectionMatrix()
+  players.forEach((a,i)=>pickup>0?a.animate(t+i*.46,0,false,0):a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
   if(lens)scene.fog=null
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
   camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
@@ -200,7 +203,7 @@ function frame(){
  const key=id+'/'+tour.trip.seed()
  if(villageKey!==key){
   villageKey=key
-  homes=id==='deep'?[]:settle(id,tour.trip.seed()).residents
+  homes=settle(id,tour.trip.seed()).residents
  }
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
