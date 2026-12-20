@@ -141,6 +141,7 @@ export function aquarium(scene:T.Scene,x:number,y:number,z:number){
  const tank=group(root,-.611,0,0)
  const pane=box(tank,lagoon,0,1.564,2.042,3.497,2.04,.029)
  pane.castShadow=pane.receiveShadow=false
- pane.material=new T.MeshBasicMaterial({color:0x84ebff,opacity:.124,transparent:true,depthWrite:false})
+ pane.material=pane.material.clone()
+ pane.material.setValues({color:0x84ebff,opacity:.124,transparent:true,depthWrite:false,roughness:.15})
  return school(tank)
 }

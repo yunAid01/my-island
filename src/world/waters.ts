@@ -4,7 +4,7 @@ import {river,bridge} from './home.ts'
 
 export const exhibit={x:5.35*span,z:-4*span}
 export function pond(id:Region){
- if(id==='home')return {x:4*span,z:1.1*span,r:1.51*span}
+ if(id==='home')return {x:4.45*span,z:.15*span,r:1.41*span}
  if(id==='sky')return {x:8.22*span,z:4.65*span,r:3.8}
  if(id==='moon')return {x:-1.9*span,z:5.8*span,r:5.2}
  return null
@@ -27,4 +27,9 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
   }
  }
  return null
+}
+
+export function nearPond(x:number,z:number,margin:number){
+ const p=pond('home')!
+ return Math.hypot(x*span-p.x,z*span-p.z)<p.r+margin
 }

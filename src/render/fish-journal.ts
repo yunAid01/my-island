@@ -7,6 +7,16 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void){
   try{return restore(localStorage.getItem(key(i)))}
   catch{return restore(null)}
  })
+ function refresh(i:number){
+  try{books[i]=restore(localStorage.getItem(key(i)))}catch{ /* retain the current session */ }
+ }
+ window.addEventListener('storage',event=>{
+  for(const i of [0,1])if(event.key===key(i)){
+   refresh(i)
+   colors=displayed().map(f=>f.color)
+   if(modal.open)show()
+  }
+ })
  const book=()=>books[active()]!
  const modal=document.createElement('dialog')
  modal.id='fishBook'

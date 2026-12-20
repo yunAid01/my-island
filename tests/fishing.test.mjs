@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {fish,choose,Cast,restore,record,release} from '../src/world/fishing.ts'
 import {ids} from '../src/world/terrain.ts'
 import {donate} from '../src/world/fishing.ts'
-import {waterTarget,exhibit,pond} from '../src/world/waters.ts'
+import {waterTarget,exhibit,pond,nearPond} from '../src/world/waters.ts'
 import {ground,span} from '../src/world/journey.ts'
 test('all islands offer twelve reachable species with distinct day, night and rare draws',()=>{
  assert.equal(new Set(fish.map(f=>f.name)).size,108)
@@ -59,4 +59,12 @@ test('bag, lifetime discoveries and personal records survive reload and release'
  assert.deepEqual(restore(JSON.stringify(saved))[id],{count:0,total:2,best:32})
  assert.deepEqual(restore('broken'),{})
  assert.deepEqual(restore(JSON.stringify({[id]:{count:-1,best:0,total:1}})),{})
+})
+
+import {places} from '../src/world/walk.ts'
+test('all holiday gifts remain on walkable ground beyond the lake bank',()=>{
+ for(const [x,z] of places){
+  assert.ok(!nearPond(x,z,2.3))
+  assert.notEqual(ground('home',0,x*span,z*span),null)
+ }
 })
