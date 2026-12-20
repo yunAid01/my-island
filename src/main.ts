@@ -1,3 +1,4 @@
+import {together} from './render/together.ts'
 import {playMenu} from './render/play-menu.ts'
 import {isPlay,playNames} from './world/play.ts'
 import {connect} from './render/live.ts'
@@ -101,7 +102,7 @@ function leap(){
 }
 el('leap').onclick=leap
 window.onkeydown=e=>{
- if(fun.key(e))return
+ if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();walks.cancel()}
   return
@@ -183,7 +184,7 @@ const room=interior(scene,reset)
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
-const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active)
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const studio=workshop({home,orchard,active:()=>active,player:()=>players[active].root,
  onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
@@ -193,6 +194,9 @@ const angler=fishing(scene,{active:()=>active,players:players.map(p=>p.root),reg
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside(),reset,notice)
+const pair=live?together(live.partner,
+ ()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset):null
 el('tools').onclick=()=>studio.show()
 el('view').addEventListener('click',e=>{
  if(walks.busy()||room.inside()||tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
@@ -233,6 +237,7 @@ function frame(){
  const elapsed=t-previous;previous=t
  const me=players[active].root
  const peer=live?.partner()
+ pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
  if(live&&room.inside())live.update({role,zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
@@ -251,7 +256,7 @@ function frame(){
  const sailing=tour.trip.tick(elapsed,t)
  if(live){
   const id=tour.trip.where()
-  live.update({role,zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+  live.update({role,trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
    action:task.action||(angler.casting()?'fish':playing.action),age:task.action?Math.min(task.dt,2):playing.age})
   const partner=players[active===0?1:0].root
   const shared=peer&&samePlace(peer,id,tour.trip.seed())

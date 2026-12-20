@@ -114,7 +114,10 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
 #mode{border:2px solid #9cccbc;border-radius:18px;padding:10px;background:#fffdf4;color:#145349;font:inherit;margin-bottom:10px}
-body.online :is(#switch,#depart,#board){display:none}
+body.online #switch{display:none}
+#together{width:min(360px,93vw);background:#fff8e8;border:0;border-radius:26px;padding:25px;text-align:center;color:#513c25}
+#together::backdrop{background:#15383166}
+#together button:first-of-type{background:#15796b;color:white}
 #linkState{position:absolute;top:14vh;left:4vw;font-size:13px;color:#fff;background:#185850e6;padding:10px 13px;max-width:44vw}
 :is(.walking,.working,.tour,.fishing,.indoors) #linkState{display:none}
 #play{background:#ffda77;color:#583b20}
