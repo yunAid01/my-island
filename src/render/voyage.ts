@@ -70,7 +70,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   mount.root.rotation.y=(u<.5?-1:1)*1.36*v
   mount.root.rotation.z=(fly?.21:dive?-.13:.025)*Math.sin(Math.PI*v)*(f.arrival?-1:1)
   mount.root.rotation.x=0
-  if(f.crossing)view=stage.draw(f,start,mount.root)
+  if(f.crossing)view=stage.draw(f,start,mount.root,returning)
   mount.flap(t)
   const stageName=f.crossing?(dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
   const line=islands[location as keyof typeof islands].ride+'  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
