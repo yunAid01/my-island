@@ -135,7 +135,6 @@ function score(){
 }
 el('again').onclick=()=>{bag.clear();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
-const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
 const snow=new T.BufferGeometry(),pts=new Float32Array(750)
 for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
@@ -191,9 +190,7 @@ function frame(){
  }
  const p=players[active].root
  if(tour.chart.opened())reset()
- const inputX=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
- const inputZ=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
- const {x,z}=walkingAxes(inputX,inputZ,zoom===1)
+ const {x,z}=walkingAxes(keys,dx,dz)
  const id=tour.trip.where()
  if(id!=='home')tour.updateWorld(t)
  const effect=phenomenon(id,t,p.position.x,p.position.z)
@@ -252,7 +249,7 @@ function frame(){
  else focus.z-=.92
  target.lerp(focus,1-Math.exp(-dt*5))
  lens.position.copy(target)
- if(close)lens.position.addScaledVector(closeView,Math.max(11.6,9.9/walkLens.aspect))
+ if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect))
  else lens.position.add(farView)
  lens.lookAt(target)
  if(t>until)el('note').hidden=true

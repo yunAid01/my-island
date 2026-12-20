@@ -1,10 +1,12 @@
 import type {Region} from './terrain.ts'
 
 export const viewYaw=28*Math.PI/180
-export function walkingAxes(x:number,z:number,close:boolean){
- if(!close)return {x,z}
- const c=Math.cos(viewYaw),s=Math.sin(viewYaw)
- return {x:c*x+s*z,z:c*z-s*x}
+export function walkingAxes(keys:ReadonlySet<string>,dx:number,dz:number){
+ const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
+ return {
+  x:dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA'),
+  z:dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+ }
 }
 const flow={home:3.1,lava:4.4,sky:5.2,ice:4.7,amazon:2.7,deep:1.25,desert:5.7,squirrel:3.6,moon:1.72}
 export function flutter(id:Region,u:number,v:number,t:number){
