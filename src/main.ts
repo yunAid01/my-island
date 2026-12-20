@@ -1,3 +1,6 @@
+import {together} from './render/together.ts'
+import {playMenu} from './render/play-menu.ts'
+import {isPlay,playNames} from './world/play.ts'
 import {connect} from './render/live.ts'
 import {samePlace} from './world/pair.ts'
 import {ids,names} from './world/terrain.ts'
@@ -99,6 +102,7 @@ function leap(){
 }
 el('leap').onclick=leap
 window.onkeydown=e=>{
+ if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();walks.cancel()}
   return
@@ -180,14 +184,19 @@ const room=interior(scene,reset)
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
-const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active)
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const studio=workshop({home,orchard,active:()=>active,player:()=>players[active].root,
- onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
+ region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked)
 const jobs=errands(scene,studio,notice)
 const angler=fishing(scene,{active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
+const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
+ ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside(),reset,notice)
+const pair=live?together(live.partner,
+ ()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset):null
 el('tools').onclick=()=>studio.show()
 el('view').addEventListener('click',e=>{
  if(walks.busy()||room.inside()||tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
@@ -228,6 +237,9 @@ function frame(){
  const elapsed=t-previous;previous=t
  const me=players[active].root
  const peer=live?.partner()
+ pair?.tick()
+ fun.tick(t)
+ const playing=fun.packet(t)
  if(live&&room.inside())live.update({role,zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
@@ -244,8 +256,8 @@ function frame(){
  const sailing=tour.trip.tick(elapsed,t)
  if(live){
   const id=tour.trip.where()
-  live.update({role,zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
-   action:task.action||(angler.casting()?'fish':''),age:task.action?Math.min(task.dt,2):0})
+  live.update({role,trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+   action:task.action||(angler.casting()?'fish':playing.action),age:task.action?Math.min(task.dt,2):playing.age})
   const partner=players[active===0?1:0].root
   const shared=peer&&samePlace(peer,id,tour.trip.seed())
   if(!sailing&&!tour.visible()){
@@ -260,7 +272,7 @@ function frame(){
    }
   }
   const status=!peer?(live.ready()?'상대 기다리는 중':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?'항해 중':
-   shared?(peer.wave?'손 흔드는 중 ♥':peer.action==='fish'?'낚시 중':'함께 산책 중'):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
+   shared?(isPlay(peer.action)?playNames[peer.action]+' 중':peer.wave?'손 흔드는 중 ♥':peer.action==='fish'?'낚시 중':'함께 산책 중'):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
   const line=(active?'윤꾸익':'박꾸익')+' · '+status
   if(badge.textContent!==line)badge.textContent=line
  }
@@ -269,7 +281,7 @@ function frame(){
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){
   el('tips').dataset.region=tour.trip.where()
-  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 행동　 F 낚시　 B 가방　 T 도구'
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 행동　 F 낚시　 B 가방　 T 도구　 P 놀이'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
@@ -297,7 +309,8 @@ function frame(){
  }
  const p=players[active].root
  if(tour.chart.opened())reset()
- const {x,z}=walkingAxes(keys,dx,dz)
+ const input=walkingAxes(keys,dx,dz)
+ const {x,z}=fun.drive(input.x,input.z,dt)
  const id=tour.trip.where()
  if(id!=='home')tour.updateWorld(t)
  const effect=phenomenon(id,t,p.position.x,p.position.z)
@@ -341,8 +354,9 @@ function frame(){
  const joy=angler.joy()
  const attack=jobs.attack(t)
  players.forEach((actor,i)=>actor.work(i===active?(task.action||(attack>=0?'build':'')):'',task.action?task.dt:attack))
- if(peer&&peer.action&&peer.action!=='fish')players[active===0?1:0].work(peer.action,peer.age)
+ if(peer&&samePlace(peer,id,tour.trip.seed())&&peer.action&&!isPlay(peer.action)&&peer.action!=='fish')players[active===0?1:0].work(peer.action,peer.age)
  players[active].cheer(t,joy.lift,joy.pose)
+ fun.draw(t,peer&&samePlace(peer,id,tour.trip.seed())?peer:null,!!live)
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   if(!players[i]!.root.visible)return

@@ -32,7 +32,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   if(id==='home'||start>=0)return
   returning=location!=='home'
 
-  if(!returning)solo=only
+  if(!returning||only>=0)solo=only
   el('game').classList.toggle('solo',solo>=0)
   location=id;variant=seed
   setDepartureRail(home,id)

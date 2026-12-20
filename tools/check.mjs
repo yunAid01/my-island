@@ -32,6 +32,18 @@ try{
    assert.equal(await page.isVisible('#switch'),false)
   }))
   console.log('paired sessions exchanged positions')
+  const [host,guest]=clients
+  await host.click('#play')
+  await host.click('[data-game=swing]')
+  await guest.waitForFunction(()=>document.querySelector('#linkState').textContent.includes('그네'))
+  await host.click('#play')
+  await host.click('#mapBtn')
+  await host.click('#chart [data-id=ice]')
+  await host.click('#board')
+  await guest.waitForSelector('#together[open]')
+  assert.match(await guest.innerText('#together'),/얼음섬/)
+  await guest.click('#together button:first-of-type')
+  await Promise.all(clients.map(page=>page.waitForFunction(()=>document.querySelector('#place').textContent==='얼음섬',null,{timeout:130000})))
   await clients[0].screenshot({path:'screen-pair.jpg'})
  }finally{await Promise.all(clients.map(p=>p.close()))}
  for(const [width,height] of [[1280,800],[390,844]]){

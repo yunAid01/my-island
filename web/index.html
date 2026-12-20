@@ -114,9 +114,24 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
 #mode{border:2px solid #9cccbc;border-radius:18px;padding:10px;background:#fffdf4;color:#145349;font:inherit;margin-bottom:10px}
-body.online :is(#switch,#depart,#board){display:none}
+body.online #switch{display:none}
+#together{width:min(360px,93vw);background:#fff8e8;border:0;border-radius:26px;padding:25px;text-align:center;color:#513c25}
+#together::backdrop{background:#15383166}
+#together button:first-of-type{background:#15796b;color:white}
 #linkState{position:absolute;top:14vh;left:4vw;font-size:13px;color:#fff;background:#185850e6;padding:10px 13px;max-width:44vw}
 :is(.walking,.working,.tour,.fishing,.indoors) #linkState{display:none}
+#play{background:#ffda77;color:#583b20}
+#playMenu{border:none;border-radius:26px;background:#fff8e8;text-align:center;padding:23px;width:min(360px,93vw);max-height:90dvh;color:#584531}
+#playMenu::backdrop{background:#17383166}
+#playMenu section{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+#playMenu section button{background:#e2f3df;color:#185c52;padding:14px 6px}
+#playMenu section button:nth-child(4n+2),#playMenu section button:nth-child(4n+3){background:#ffe6ca;color:#85412b}
+#playMenu button:hover,#playMenu button:focus-visible{outline:3px solid #359882}
+#studio .portTitle{display:flex;align-items:center;gap:16px;border-radius:20px;padding:8px 16px;margin:12px 0;color:#fff9e7}
+#studio .portTitle canvas{width:74px;height:74px;background:#fff4d2;border-radius:50%}
+#studio .portTitle strong{font-size:23px}
+#studio .portTitle+article button{flex-shrink:0}
+#studio .portTitle+article button:disabled{background:#ddd4bf;color:#685b4a;opacity:1}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>

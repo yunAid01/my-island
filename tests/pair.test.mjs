@@ -12,3 +12,10 @@ test('do not show a partner from another island, terrain variant or train',()=>{
  assert.ok(!samePlace({...p,zone:'sky',seed:2},'sky',1))
  assert.ok(!samePlace({...p,zone:'travel'},'home',0))
 })
+test('trip proposals bind both players to one valid island and variant',()=>{
+ const trip={id:'run123',index:3,variant:17,stage:'offer'}
+ assert.deepEqual(readPose({...p,trip},0)?.trip,trip)
+ for(const bad of [{index:0},{index:10},{variant:100},{stage:'invalid'},{id:3}]){
+  assert.equal(readPose({...p,trip:{...trip,...bad}},0),null)
+ }
+})

@@ -1,3 +1,4 @@
+import {playground} from './playground.ts'
 import {labor} from './labor.ts'
 import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
@@ -59,7 +60,7 @@ export function friend(scene:T.Scene,park:boolean){
  }
  let phase=0
  const seated=ridingLimbs(root,park)
- return {root,work:labor(root,body,head,arms,legs),cheer(t:number,lift:number,pose:number){
+ return {root,play:playground(root,body,arms,legs,park),work:labor(root,body,head,arms,legs),cheer(t:number,lift:number,pose:number){
   if(pose<=0)return
   dress(t,true)
   body.position.y+=lift

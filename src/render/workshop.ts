@@ -1,3 +1,7 @@
+import {atCounter,stores,trade} from '../world/port-shops.ts'
+import {ids,names,type Region} from '../world/terrain.ts'
+import {colors} from './port-stall.ts'
+import {drawCrest} from './island-crest.ts'
 import type {Walk} from './autowalk.ts'
 import {market,shop} from './market.ts'
 import * as T from 'three'
@@ -8,6 +12,7 @@ import {plotCenters} from './homestead.ts'
 import {settlementView,site} from './settlement-view.ts'
 
 type Host={
+ region:()=>Region,variant:()=>number,
  home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
  onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
  now:()=>number
@@ -21,6 +26,7 @@ export function workshop(ctx:Host){
  const load=()=>{try{return settlement(localStorage.getItem(key))}catch{return settlement(null)}}
  let s=load(),page=-1,seed=0,lastSecond=-1
  market(ctx.home)
+ const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
  const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
  const draw=settlementView(ctx.home,ctx.orchard)
  const panel=document.createElement('dialog')
@@ -42,7 +48,7 @@ export function workshop(ctx:Host){
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
  function inventory(){
-  return `공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
+  return `항구 배지 · ${s.badges.length}/${ids.length} · ${s.badges.map(id=>stores[id].gift).join(' · ')||'항구 상점에서 모아 봐!'}<br>공동 창고 · ${s.miles}마일 · 목재 ${s.wood}개 · 지렁이 ${s.worms}마리<br>펫 장비 · 자석 ${s.gear[0]} · 망치 ${s.gear[1]} · 복주머니 ${s.gear[2]}<br>낚싯대 · 뜰채 · 삽 · 망치${s.axe?' · 도끼':''}${s.can?' · 물뿌리개':''}<br>${crops.map((c,i)=>c+' '+s.stock[i]).join(' · ')}`
  }
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
@@ -104,7 +110,27 @@ export function workshop(ctx:Host){
    (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
    crops.map((c,i)=>'<div>'+c+' × '+s.stock[i]+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')
  }
+ function portPage(){
+  const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
+  const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
+  panel.classList.remove('radial')
+  panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
+   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
+   '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
+   '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+
+   '<div><span>'+crops[item.crop]+' 매입<br><small>보유 '+s.stock[item.crop]+'개 · 한 개씩 판매</small></span>'+button('sell','+'+item.offer+'마일 판매',!s.stock[item.crop])+'</div></article>'+
+   '<small>항구 배지 '+s.badges.length+' / '+ids.length+' · 목재 '+s.wood+'개 · 지렁이 '+s.worms+'마리</small>'+
+   (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
+  panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')
+  drawCrest(panel.querySelector('canvas')!.getContext('2d')!,id)
+ }
  function show(tab=-1){
+  if(tab===4){
+   if(!atPort()){panel.close();return}
+   ctx.reset();page=4;portPage()
+   if(!panel.open)panel.showModal()
+   return
+  }
   if(tab===3&&!atShop()){
    panel.close();move(shop.x,shop.z,0,()=>show(3));return
   }
@@ -121,6 +147,12 @@ export function workshop(ctx:Host){
   const code=(e.target as HTMLElement).closest('button')?.dataset.job
   if(!code)return
   if(code==='close'){panel.close();return}
+  if(page===4){
+   if(!atPort()){panel.close();return}
+   if((code==='gift'||code==='supply'||code==='sell')&&trade(s,ctx.region(),code))save()
+   portPage();return
+  }
+  if(code==='tab3'&&atPort()){show(4);return}
   if(code==='fish'||code==='satchel'){panel.close();el(code).click();return}
   if(!ctx.onHome()){panel.close();ctx.notice('농사와 공사는 꾸익 섬에서 할 수 있어!');return}
   const i=Number(code.slice(-1)),type=code.slice(0,-1)
@@ -158,6 +190,7 @@ export function workshop(ctx:Host){
   return {action:job==='upgrade'?'build':job,dt}
  }
  function nearby(){
+  if(atPort())return {label:stores[ctx.region()].name,run:()=>show(4)}
   if(!ctx.onHome())return
   if(atShop())return {label:'마일 상점',run:()=>show(3)}
   for(const [i,x] of [-4*span,4*span,site.x].entries()){

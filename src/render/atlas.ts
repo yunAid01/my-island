@@ -16,7 +16,7 @@ import {landmarks} from './landmarks.ts'
 
 const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호 궁전과 진주빛 해저 마을','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리','달빛 철도와 저중력 분화구']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
@@ -54,7 +54,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  function depart(alone:boolean){
-  if(document.body.classList.contains('online'))alone=true
+  if(!alone&&invite){invite(index,seed);return}
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   environment(false);restore()
@@ -100,7 +100,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('mapBtn').onclick=()=>chart.show('home')
  el('atlasMap').onclick=()=>chart.show(ids[index]!)
  el('openAtlas').onclick=()=>{
-  if(trip.where()!=='home'){toDock(()=>trip.fly(trip.where(),trip.seed()),trip.solo()>=0);return}
+  if(trip.where()!=='home'){toDock(()=>trip.fly(trip.where(),trip.seed(),invite?active():-1),!!invite||trip.solo()>=0);return}
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1
@@ -140,7 +140,16 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   select(i)
   depart(true)
  }
- return {join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ function pairDock(i:number,variant:number,ready:()=>void){
+  if(chart.opened())el('fold').click()
+  if(!visible()||index!==i||variant!==seed){seed=variant;select(i)}
+  panel.hidden=true;remote.visible=false;home.visible=true
+  actors.forEach(a=>a.visible=true)
+  el('game').classList.remove('tour')
+  environment(false);restore()
+  toDock(ready,true)
+ }
+ return {pairDock,pairSail:()=>trip.fly(ids[index]!,seed),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
