@@ -16,9 +16,11 @@ export function community(parent:T.Object3D,id:Region,seed:number){
 
  const colors=[0x429858,0xde4135,0x56afb8,0x4778d7,0x45a979,0x994eb9,0xda822f,0xbb5341]
  const houses=group(parent)
+ const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...wild].map((p,i)=>{
   const model=group(parent)
   const rare='rare' in p&&p.rare
+  let perform:ReturnType<typeof resident>|undefined
   const hat=colors[(ids.indexOf(id)+i)%8]!
   if(i<4){
    const x=p.x,z=p.z-1.45
@@ -47,21 +49,24 @@ export function community(parent:T.Object3D,id:Region,seed:number){
      box(house,j%2?stone:0xdbaf87,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
     }
    }
-   resident(model,id,i)
+   perform=resident(model,id,i)
   }else if(rare){
    rareAnimal(model,id)
   }
   const move=i>=4&&!rare?monster(model,id,i%2):null
-  if(!move)batch(model)
+  if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span)
-  return {model,p,rare,move}
+  return {model,p,rare,move,perform}
  })
  batch(houses)
+ let last=-1
  return (t:number,player?:T.Vector3)=>{
+  const dt=t-last
+  last=t
   if(player)local=undefined
   let range=3.15
   let indicator='',nearest=6
-  actors.forEach(({model,p,rare,move},i)=>{
+  actors.forEach(({model,p,rare,move,perform},i)=>{
    const neighbor=i<4
    const a=t*.55+i*2.4
    const pair=residents[i^1]
@@ -73,11 +78,23 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!
    const flies=rare?['sky','deep','lava'].includes(id):i%2
-   const float=move?move(t,a):neighbor?.045*Math.abs(Math.sin(a*7)):flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
-   model.position.set(u/span,(y+float)/rise,v/span)
+   const float=move?move(t,a):neighbor?0:flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
    const dist=player?Math.hypot(u-player.x,v-player.z):999
-   model.rotation.y=dist<4?Math.atan2(player!.x-u,player!.z-v):neighbor?Math.atan2(pair!.x-u,pair!.z-v)*meet*2:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
-   model.rotation.z=neighbor&&dist<4?.13*Math.sin(t*5):0
+   const face=dist<4?Math.atan2(player!.x-u,player!.z-v):0
+   if(perform){
+    const dx=u-model.position.x*span,dz=v-model.position.z*span
+    const d=Math.hypot(dx,dz)
+    const moving=dt>0&&dt<=.3&&d<.65
+    const speed=moving?Math.min(1,d/dt):0
+    const idle=meet>.36?Math.atan2(pair!.x-u,pair!.z-v):0
+    const direction=speed>.12?Math.atan2(dx,dz):dist<4?face:idle
+    const turn=direction-model.rotation.y
+    model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(moving?1-Math.exp(-dt*9):1)
+    const aim=face-model.rotation.y
+    const look=T.MathUtils.clamp(Math.atan2(Math.sin(aim),Math.cos(aim)),-.68,.68)
+    perform(t,u,v,model.rotation.y,speed,dist<4,look,floorAt,y)
+   }else model.rotation.y=dist<4?face:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
+   model.position.set(u/span,(y+float)/rise,v/span)
    if(!rare&&dist<range){
     range=dist;local={name:p.name,x:u,z:v,index:i,model}
    }

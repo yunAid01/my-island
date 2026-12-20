@@ -65,6 +65,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
  }
  document.body.append(panel)
+ let speaker:typeof people[number]|undefined,talkingUntil=0
+ panel.onclose=()=>{speaker=undefined}
  function show(){
   if(panel.open)return
   heading.textContent='꾸익 섬 산책 친구들'
@@ -100,7 +102,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    update()
   })
   function update(){
-   line.textContent=person.lines()[index]!
+   const text=person.lines()[index]!
+   line.textContent=text
+   speaker=person
+   talkingUntil=performance.now()+Math.min(4600,650+text.length*87)
    next.textContent=index+1===person.lines().length?'또 만나!':'다음 이야기'
   }
   update()
@@ -123,7 +128,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    root.position.set(pose.x,pose.y,pose.z)
    const angle=pose.yaw-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
-   rig.animate(animationTime+i*.73,pose.speed,pose.greet)
+   const talking=panel.open&&speaker===person&&performance.now()<talkingUntil
+   rig.animate(animationTime+i*.73,pose.speed,pose.greet,talking)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(d<range){range=d;closest=person}
   }

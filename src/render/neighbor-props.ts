@@ -3,6 +3,12 @@ import type {neighborModel} from './neighbor-model.ts'
 import {group,shape,oval,box,batch} from './toys.ts'
 import {carve} from './carvings.ts'
 
+type Sway=(time:number,lag:number)=>void
+const following=new WeakMap<T.Group,Sway>()
+export function followProps(root:T.Group,t:number,lag:number){
+ following.get(root)?.(t,lag)
+}
+
 const ink=0x241a26,white=0xfffcf3,blush=0xffa5b3,pink=0xf5539c,red=0xf44339
 const gold=0xffc329,amber=0xc97727,mint=0x77e1df
 const ring=new T.TorusGeometry(1,.075,6,32)
@@ -67,7 +73,6 @@ function peach(p:T.Group){
 }
 function puppy(p:T.Group){
  oval(p,white,.041,.682,-.012,.23,.124,.136)
- oval(p,white,.278,.708,-.03,.084,.028,.033).rotation.z=.52
  for(const x of [-.062,.185])oval(p,white,x,.607,.097,.056,.061,.092)
  oval(p,ink,-.14,.701,-.092,.057,.095,.039)
  oval(p,white,-.16,.729,.058,.137,.127,.14)
@@ -113,11 +118,17 @@ function keys(p:T.Group){
 }
 function bunny(p:T.Group){
  oval(p,0xffdae8,0,.411,-.044,.606,.255,.489)
- for(const s of [-1,1]){
-  const ear=group(p,s*.283,.837,-.063)
-  ear.rotation.z=-s*(s>0?.61:.21)
-  oval(ear,0xffdae8,0,0,0,.153,.366,.099)
-  oval(ear,blush,0,.024,.075,.083,.256,.033)
+}
+function rabbitEar(anchor:T.Group,s:number){
+ const lean=-s*(s>0?.61:.21)
+ const ear=group(anchor,s*.283+.269*Math.sin(lean),.837-.269*Math.cos(lean),-.063)
+ ear.rotation.z=lean
+ oval(ear,0xffdae8,0,.269,0,.153,.366,.099)
+ oval(ear,blush,0,.293,.075,.083,.256,.033)
+ batch(ear)
+ return (t:number,lag:number)=>{
+  ear.rotation.z=lean-.19*lag+.049*Math.sin(t*2.55+s)
+  ear.rotation.x=.071*Math.sin(t*5+s)
  }
 }
 function swim(p:T.Group){
@@ -168,6 +179,7 @@ function teddy(p:T.Group){
 }
 export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):void{
  const {head,body,leftHand,rightHand}=rig
+ following.delete(rig.root)
  for(const anchor of [head,body,leftHand,rightHand]){
   for(const child of [...anchor.children]){
    if(!child.name.startsWith('accessory-'))continue
@@ -180,6 +192,7 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
   anchor.name='accessory-'+prop
   make(anchor)
   batch(anchor)
+  return anchor
  }
  switch(prop){
   case 'party':
@@ -196,14 +209,30 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
    attach(rightHand,barbell,0,0,.045)
    break
   case 'peach':attach(leftHand,peach,.027,-.059,.182);break
-  case 'puppy':attach(head,puppy);break
+  case 'puppy':{
+   const pup=attach(head,puppy)
+   const tail=group(pup,.209,.669,-.03)
+   oval(tail,white,.079,0,0,.084,.028,.033)
+   batch(tail)
+   following.set(rig.root,(t,lag)=>{
+    tail.rotation.z=.52+.24*Math.sin(8*t)*Math.max(0,Math.sin(1.37*t))-.11*lag
+    pup.scale.y=1+.024*Math.sin(3*t)
+    pup.position.y=.58*(1-pup.scale.y)
+   })
+   break
+  }
   case 'snow':attach(head,snow);break
   case 'crown':attach(head,crown);break
   case 'keys':
    attach(head,glasses)
    attach(leftHand,keys,.042,0,.082)
    break
-  case 'bunny':attach(head,bunny);break
+  case 'bunny':{
+   const cap=attach(head,bunny)
+   const left=rabbitEar(cap,1),right=rabbitEar(cap,-1)
+   following.set(rig.root,(t,lag)=>{left(t,lag);right(t,lag)})
+   break
+  }
   case 'swim':attach(head,swim);break
   case 'shades':
    attach(head,shades)

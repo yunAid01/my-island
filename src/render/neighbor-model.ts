@@ -1,6 +1,8 @@
 import * as T from 'three'
 import type {Neighbor} from '../world/neighbors.ts'
 import {group} from './toys.ts'
+import {followProps} from './neighbor-props.ts'
+import {villagerMotion} from '../world/villager-motion.ts'
 
 const skin=0xffe6c7,cream=0xfff6df,ink=0x261f2a
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.83})
@@ -50,8 +52,8 @@ function sculpture(){
 }
 
 const faces=new Map<string,T.MeshStandardMaterial>()
-function expression(mood:Neighbor['face'],closed:boolean){
- const key=mood+(closed?'-blink':'')
+function expression(mood:Neighbor['face'],closed:boolean,talking=false){
+ const key=mood+(closed?'-blink':talking?'-speech':'')
  const cached=faces.get(key)
  if(cached)return cached
  if(typeof document==='undefined')return paint
@@ -79,6 +81,7 @@ function expression(mood:Neighbor['face'],closed:boolean){
   const proud=mood==='proud',sleep=mood==='sleep',pout=mood==='pout'
   pen.translate(96,16)
   pen.save()
+  if(talking)pen.translate(0,sign===1?-11:-5)
   pen.rotate(proud?-.23:pout?.26:sleep?.17:-.08)
   pen.fillStyle=black
   pen.fill(new Path2D('M-39 -55 Q-51 -65 -31 -70 Q16 -86 44 -62 Q12 -67 -23 -55 Q-32 -51 -39 -55Z'))
@@ -99,7 +102,11 @@ function expression(mood:Neighbor['face'],closed:boolean){
   pen.restore()
  }
  stroke('M-1 33L-4 42L2 43',4)
- if(mood==='laugh'){
+ if(talking){
+  const w=mood==='pout'?14:mood==='laugh'?39:25
+  oval(0,77,w,17,black)
+  oval(0,83,w*.67,7,'#ff9697')
+ }else if(mood==='laugh'){
   const mouth=new Path2D('M-43 65Q3 77 43 65Q9 139 -43 65Z')
   pen.fillStyle='#ed7070';pen.fill(mouth);pen.strokeStyle=black;pen.lineWidth=5;pen.stroke(mouth)
   stroke('M-12 91Q0 82 12 91',7,'#ffafb1')
@@ -184,7 +191,23 @@ function hairstyle(head:T.Group,spec:Neighbor){
    h.bead(c,s*.742,-.954,.252,.083,.111,.082)
   }
  }
- h.mesh(head,'neighbor-hair')
+ const mesh=h.mesh(head,'neighbor-hair')
+ // Only the hanging ends bend. Preserve the hairline, ears and hat sockets.
+ if(wave||hair==='long'||hair==='pony'||hair==='braid'||hair==='bob'){
+  const geo=mesh.geometry,pos=geo.getAttribute('position')
+  const offset=new Float32Array(pos.count*3)
+  for(let i=0;i<pos.count;i++){
+   const y=pos.getY(i),x=pos.getX(i)
+   const free=T.MathUtils.smoothstep(-y,.23,.96)
+   offset[3*i]=free*(hair==='pony'?.21:.123)
+   offset[3*i+1]=free*.023*Math.sign(x)
+   offset[3*i+2]=free*.049*Math.sign(x)
+  }
+  geo.morphTargetsRelative=true
+  geo.morphAttributes.position=[new T.BufferAttribute(offset,3)]
+  mesh.updateMorphTargets()
+ }
+ return mesh
 }
 
 function outfit(body:T.Group,spec:Neighbor){
@@ -222,9 +245,9 @@ function outfit(body:T.Group,spec:Neighbor){
  }
  s.mesh(body,'neighbor-outfit')
 }
-function limbs(body:T.Group,spec:Neighbor,side:number){
+function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
  const arm=group(body,.242*side,.798,.015),hand=group(arm,.13*side,-.066,.085)
- const a=sculpture(),l=sculpture(),leg=group(body,side*.116,.421,0)
+ const a=sculpture(),l=sculpture(),leg=group(root,side*.116,.421,0)
  const swim=spec.outfit==='swim',pants=spec.outfit==='pants',shorts=spec.outfit==='shorts'
  const shoe=swim?0xf3a952:tint(spec.bottom,-.37)
  a.bead(swim?skin:spec.top,.038*side,-.035,.012,.103,.113,.107)
@@ -235,40 +258,58 @@ function limbs(body:T.Group,spec:Neighbor,side:number){
  l.rings(pants?spec.bottom:skin,[[-.308,.075,.086],[-.207,.083,.087],[-.052,.092,.101],[0,.094,.107]])
  if(pants||shorts)l.rings(spec.bottom,[[shorts?-.146:-.265,.1,.105],[.012,.106,.133]],12,.84)
  if(!swim)l.rings(cream,[[-.33,.081,.091],[-.203,.088,.094]])
- l.rings(shoe,[[-.393,.109,.146,0,.037],[-.345,.111,.164,0,.049],[-.29,.093,.128,0,.034],[-.27,.076,.084]],14,.72)
- l.rings(cream,[[-.421,.104,.145,0,.044],[-.383,.115,.163,0,.041]],14,.76)
- if(!swim)l.bead(cream,0,-.303,.154,.059,.019,.019)
  l.mesh(leg,'neighbor-leg')
- return {arm,leg,hand,side}
+ const shoePart=sculpture()
+ shoePart.rings(shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
+ shoePart.rings(cream,[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
+ if(!swim)shoePart.bead(cream,0,.118,.154,.059,.019,.019)
+ const sole=shoePart.mesh(root,side>0?'sole-l':'sole-r')
+ sole.position.x=.116*side
+ return {arm,leg,hand,side,sole}
 }
 
 export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const root=group(parent),body=group(root),head=group(body,0,1.45,0)
- const open=expression(spec.face,false),blink=expression(spec.face,true)
+ const open=expression(spec.face,false),blink=expression(spec.face,true),speech=expression(spec.face,false,true)
  const skull=sculpture()
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],
   [-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],[.04,.679,.562],[.183,.67,.55],
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
  const face=skull.mesh(head,'neighbor-face',open)
- hairstyle(head,spec)
+ const hair=hairstyle(head,spec)
  outfit(body,spec)
- const right=limbs(body,spec,-1),left=limbs(body,spec,1)
+ const right=limbs(root,body,spec,-1),left=limbs(root,body,spec,1)
  const pair=[right,left]
  const seed=Array.from(spec.id).reduce((h,c)=>(h*31+c.charCodeAt(0))%65521,0)*.017
- function animate(t:number,speed:number,greet:boolean){
-  const phase=t*7.5+seed,walk=Math.min(1,Math.abs(speed)),stride=walk*Math.sin(phase)
-  const idle=Math.sin(t*2.4+seed)
-  face.material=(t+seed)%3.77<.114?blink:open
-  body.position.y=-.031*stride*stride
-  body.rotation.y=.069*stride
-  head.position.y=1.45+.011*idle
-  head.rotation.set(-.168+.029*idle+(greet?.04*Math.sin(t*5):0),.041*Math.sin(t*1.41+seed),.045*stride+(greet?.071:0))
-  for(const {arm,leg,side} of pair){
-   leg.position.y=.421+.081*walk*Math.max(0,side*Math.cos(phase))
-   leg.rotation.x=-.474*stride*side
-   const steady=side>0&&(spec.prop==='party'||spec.prop==='camera')
-   arm.rotation.x=(steady?0:.483*stride*side)+.038*idle
-   arm.rotation.z=side<0&&greet?-1.391+.312*Math.sin(11*t):.036*side*idle
+ const motion=villagerMotion(.116,.31,seed)
+ const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
+ const carries=spec.prop==='party'||spec.prop==='camera'
+ function animate(t:number,speed:number,greet:boolean,speaking=false){
+  const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)
+  const {idle,weight,stride,shift,drop,lag,wave,nod,glance,voice}=pose
+  face.material=pose.blink>.43?blink:voice>.43?speech:open
+  body.position.set(shift,-drop,0)
+  body.rotation.set(.026*nod,-.102*stride,.042*weight-.025*nod)
+  head.position.y=1.45+.008*idle
+  const bow=spec.prop==='crown'?.17:spec.prop==='puppy'?.064:.11
+  head.rotation.set(-.168+.023*idle+bow*nod+.034*voice,.16*glance+.069*stride,-.045*weight+.066*pose.aware)
+  followProps(root,t,lag)
+  if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.12*idle
+  for(let i=0;i<pair.length;i++){
+   const {arm,leg,hand,side,sole}=pair[i]!,foot=pose.feet[i]!
+   sole.position.set(foot.x,foot.lift,foot.z)
+   sole.rotation.y=foot.turn
+   // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
+   leg.position.set(.116*side+shift,.421-drop,.012*side*stride)
+   shin.set(foot.x-leg.position.x,foot.lift+.113-leg.position.y,foot.z-leg.position.z)
+   leg.scale.y=shin.length()/.308
+   leg.quaternion.setFromUnitVectors(down,shin.normalize())
+   const steady=side>0&&carries,weights=spec.prop==='weights'
+   const lift=weights?.51+.44*Math.sin(t*5+side*1.57):1
+   arm.rotation.x=steady?.019*idle:-.55*stride*side+.04*idle-(weights?.44*lift:0)
+   arm.rotation.z=weights?side*lift*.81:side<0?-1.79*wave+.026*idle:.034*idle
+   hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:weights?-arm.rotation.z:.11*lag
+   hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
   }
  }
  return {root,body,head,leftHand:left.hand,rightHand:right.hand,animate}
