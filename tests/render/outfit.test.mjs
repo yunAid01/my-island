@@ -19,6 +19,8 @@ test('worn pieces follow their own head and torso and stow on return',()=>{
    assert.equal(shown.length,active?1:0)
    if(!active)continue
    const hat=shown[0]
+   assert.equal(head.userData.sleeve,active.userData.sleeve)
+   assert.ok(Number.isInteger(head.userData.sleeve))
    assert.equal(active.parent,body)
    assert.equal(hat.parent,head)
    const bounds=new Box3().setFromObject(hat,true)

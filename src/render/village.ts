@@ -20,8 +20,8 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number){
  for(let i=0;i<10;i++){
   const z=-1.385+i*.308
   shape(g,forms.roof,i%2?roof:tile,0,2.12,z,1.99,1.94,.165)
-  const cap=1.04+.14*Math.cos(i*1.47)
-  shape(g,forms.roof,0xfff8ef,0,3.58-cap*.72,z,cap,cap,.157)
+  if(i===0||i===9)continue
+  shape(g,forms.roof,0xfff8ef,0,2.212,z,1.988,1.942,.156)
  }
  for(const s of [-1,1]){
   box(g,wood,1.49*s,1.15,1.18,.119,1.89,.11)

@@ -45,8 +45,10 @@ function bone(mesh:T.Mesh,a:T.Vector3,b:T.Vector3){
 export function ridingLimbs(root:T.Group,park:boolean){
  const rig=group(root)
  rig.visible=false
+ const sleeves:T.MeshStandardMaterial[]=[]
  const sides=[-1,1].map(s=>{
   const sleeve=oval(rig,park?0x79b965:0x399bca,0,0,0,.115,.1,.115)
+  sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
   const wrist=oval(rig,skin,0,0,0,.094)
   const hand=oval(rig,skin,0,0,0,.124)
   const thigh=oval(rig,0x435063,0,0,0,.14)
@@ -66,7 +68,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
    boot.position.copy(foot);boot.quaternion.copy(inv)
   }
  })
- return {rig,pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
+ return {rig,tint:(color:number)=>sleeves.forEach(m=>m.color.setHex(color)),pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
 }
 
 const faceForward=new T.Quaternion().setFromAxisAngle(up,Math.PI/2)

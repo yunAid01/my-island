@@ -32,17 +32,19 @@ export function friend(scene:T.Scene,park:boolean){
  const express=face(head,park),shirt=wardrobe(body,park,cloth)
  const cap=tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
  cap.material=new T.MeshStandardMaterial({color:hair,roughness:.63})
- const knot=group(head,.45,-.13,-.51)
+ const knot=group(head,.546,-.13,-.484)
  if(park){
   oval(knot,0xd15540,.018,0,0,.138,.137,.114)
   tailored(knot,'pouch',hair,.108,-.028,-.116,.355,.345,.328).rotation.z=.54
  }
+ const sleeves:T.MeshStandardMaterial[]=[]
  const legs:T.Group[]=[],arms:T.Group[]=[]
  for(const s of [-1,1]){
   oval(head,skin,s*.724,-.061,0,.134,.168,.113)
   oval(head,0xf6b78e,s*.775,-.059,.086,.055,.076,.023)
   const arm=group(body,s*.377,.81,0)
-  tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
+  const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
+  sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
   tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
   oval(arm,skin,0,-.291,0,.112,.128,.115)
   oval(arm,skin,-s*.083,-.267,.068,.058,.069,.064)
@@ -57,6 +59,9 @@ export function friend(scene:T.Scene,park:boolean){
  function dress(t:number,wave:boolean){
   express(t,wave)
   shirt.visible=!syncOutfit(head)
+  const dye=shirt.visible?cloth:head.userData.sleeve
+  sleeves.forEach(m=>m.color.setHex(dye))
+  seated.tint(dye)
   knot.rotation.x=.13*Math.sin(t*3.2)+.21*Math.sin(phase)
  }
  let phase=0
@@ -84,7 +89,7 @@ export function friend(scene:T.Scene,park:boolean){
    leg.position.y=.4+.085*Math.max(0,s*Math.cos(phase))*walk
    leg.rotation.x=-s*swing*.59
    arms[i]!.rotation.x=s*swing*.52
-   arms[i]!.rotation.z=wave&&i?2.45+.39*Math.sin(t*16):s*.255
+   arms[i]!.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*.255
   })
  }}
 }

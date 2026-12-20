@@ -20,7 +20,7 @@ export function syncOutfit(head:T.Object3D){
   const coat=garments.get(part)
   if(!coat)continue
   part.visible=coat.visible
-  if(part.visible)wearing=true
+  if(part.visible){wearing=true;head.userData.sleeve=coat.userData.sleeve}
  }
  return wearing
 }
@@ -33,6 +33,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
  hat.name='travel-hat'
  garments.set(hat,coat)
  const fabric=jackets[id],trim=i?0xff8a80:0xffc654
+ coat.userData.sleeve=fabric
  tailored(coat,'shirt',fabric,0,.626,0,.924,.657,.748)
  const details=group(coat)
  // A folded fly with parallel topstitching and three brass snaps.
@@ -86,7 +87,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
   }
  }else if(id==='sky'){
   crown(ivory,.399)
-  band(night,.445,.824,.127,.753)
+  tailored(hat,'brim',night,0,.445,-.048,1.707,.127,1.563)
   tailored(hat,'brim',night,0,.394,.574,1.237,.072,.553)
   band(brass,.411,.829,.026,.757)
   oval(trimWork,brass,0,.576,.652,.137,.148,.067)
@@ -97,11 +98,11 @@ export function outfit(actor:T.Group,id:Region,i:number){
   }
  }else if(id==='lava'){
   crown(0x503343)
-  band(leather,.51,.839,.144,.752)
-  box(trimWork,brass,0,.513,.704,.214,.047,.044)
+  tailored(hat,'brim',leather,0,.498,-.048,1.712,.134,1.568)
+  box(trimWork,brass,0,.513,.742,.214,.047,.044)
   for(const s of [-1,1]){
    shape(trimWork,forms.feather,brass,s*.554,.667,-.091,.626,.429,.751).rotation.z=-s*.42
-   const goggles=group(hat,s*.235,.512,.666)
+   const goggles=group(hat,s*.235,.512,.701)
    goggles.rotation.y=s*.256
    oval(goggles,trim,0,0,0,.214,.16,.093)
    oval(goggles,night,0,0,.044,.18,.128,.073)
