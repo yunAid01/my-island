@@ -1,4 +1,4 @@
-import {carve} from './carvings.ts'
+import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
 import {cottage} from './village.ts'
@@ -6,12 +6,12 @@ import {rareAnimal} from './rare.ts'
 import * as T from 'three'
 import {group,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
-import {settle} from '../world/community.ts'
+import {settle,foundation} from '../world/community.ts'
 import {ids,type Region} from '../world/terrain.ts'
 
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
- const pearl=0xfff6d3
+
  const colors=[0x429858,0xde4135,0x56afb8,0x4778d7,0x45a979,0x994eb9,0xda822f,0xbb5341]
  const houses=group(parent)
  const actors=[...residents,...wild].map((p,i)=>{
@@ -32,15 +32,18 @@ export function community(parent:T.Object3D,id:Region,seed:number){
       .006,1.928+.445*j,1.05-.054*j,.038,.405)
      step.rotation.y=cabin.rotation.y*(1-j/4)
     }
-   }else if(y!==null&&id!=='deep'){
-    const house=group(houses,x/span,y/rise,z/span)
+   }else if(id!=='home'){
+    const {high,low}=foundation(id,seed,x,z)!
+    const house=group(houses,x/span,(high+.05)/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)
-    box(house,0x996349,0,-.52,0,3,1.36,2.44)
-    box(house,pearl,0,1,0,2.94,2.2,2.41)
-    for(let j=0;j<4;j++)box(house,hat,0,2.12+j*.27,0,3.52-.68*j,.39,2.87-.46*j)
-    box(house,0x844a38,0,.8,1.23,.94,1.53,.1)
-    carve('spark',house,0xffce4d,.27,.8,1.32,.065)
-    for(const s of [-1,1])box(house,0x64cdcf,s*.97,1.19,1.23,.54,.67,.1)
+    dwelling(house,id,i)
+    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x696e9c:0x805340
+    const depth=high-low+.27
+    box(house,stone,0,-depth/2,0,3.02,depth,2.46)
+    for(let j=0;j<4;j++){
+     const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
+     box(house,j%2?stone:0xdbaf87,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
+    }
    }
    resident(model,id,i)
   }else if(rare){
@@ -59,8 +62,9 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const a=t*.55+i*2.4
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
-   const x=neighbor?p.x+(pair!.x-p.x)*meet*.68:p.x+1.74*Math.cos(a)
-   const z=neighbor?p.z+(id==='home'?2.88:.65)+.44*Math.sin(a)+(pair!.z-p.z)*meet*.68:p.z+1.41*Math.sin(a)
+   const stride=neighbor&&id!=='home'?Math.min(.68,3/Math.hypot(pair!.x-p.x,pair!.z-p.z)):.68
+   const x=neighbor?p.x+(pair!.x-p.x)*meet*stride:p.x+1.74*Math.cos(a)
+   const z=neighbor?p.z+(id==='home'?2.88:2.2)+.44*Math.sin(a)+(pair!.z-p.z)*meet*stride:p.z+1.41*Math.sin(a)
    const floor=ground(id,seed,x,z)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!
