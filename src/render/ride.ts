@@ -1,3 +1,4 @@
+import {train} from './lunar-train.ts'
 import type {Scene,Group} from 'three'
 import {harness} from './rider.ts'
 import {batch,group,box} from './toys.ts'
@@ -11,7 +12,8 @@ export function ride(scene:Scene,id:Region){
  root.rotation.order='YXZ'
  harness(root,id)
  const fixed=group(root),animate:Motion[]=[]
- if(id==='sky'||id==='amazon')vessel(root,fixed,id,animate)
+ if(id==='moon')train(root,fixed,animate)
+ else if(id==='sky'||id==='amazon')vessel(root,fixed,id,animate)
  else if(id==='deep')submarine(root,fixed,animate)
  else if(id==='desert')carpet(root,fixed,animate)
  else creature(root,fixed,id,animate)

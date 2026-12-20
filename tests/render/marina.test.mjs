@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Scene,Box3,Group} from 'three'
+import {fleet} from '../../src/render/fleet.ts'
+import {berths} from '../../src/world/marina.ts'
+import {pier} from '../../src/render/pier.ts'
+import {ids} from '../../src/world/terrain.ts'
+import {span,rise,harbor} from '../../src/world/harbor.ts'
+import {ground} from '../../src/world/journey.ts'
+
+test('eight full-size rides sit on separate berths and the same objects sail and return',()=>{
+ const home=new Scene(),scene=new Scene()
+ home.scale.set(span,rise,span)
+ scene.add(home)
+ const boats=fleet(home,scene)
+ boats.show(true)
+ const boxes=[]
+ const port=harbor('home',0)
+ assert.deepEqual(new Set(berths.map(b=>b.id)),new Set(ids.slice(1)))
+ for(const b of berths){
+  const ride=boats.get(b.id)
+  const bounds=new Box3().setFromObject(ride.root,true)
+  assert.ok(Math.abs(bounds.min.y-port.y)<.02,b.id)
+  assert.ok(bounds.min.x>1.8||bounds.max.x< -1.8,b.id)
+  assert.ok(boxes.every(box=>!bounds.intersectsBox(box)),b.id)
+  boxes.push(bounds)
+  assert.equal(ground('home',0,b.x,b.z),null)
+  assert.equal(ground('home',0,0,b.z),port.y)
+  boats.release(b.id)
+  assert.equal(ride.root.parent,scene)
+  boats.park(b.id)
+  assert.equal(boats.get(b.id).root,ride.root)
+  assert.ok(home.getObjectById(ride.root.id))
+ }
+})
+test('each harbour has its own structure and stays clear at the landing',()=>{
+ const sizes=new Set()
+ for(const id of ids){
+  const root=new Group()
+  pier(root,id,0)
+  let count=0
+  root.traverse(o=>{if(o.isInstancedMesh)count+=o.count})
+  sizes.add(count)
+  const p=harbor(id,0)
+  for(const s of [-1,1])assert.equal(ground(id,0,p.x+s*.94,p.end-1.34),p.y)
+ }
+ assert.ok(sizes.size>=6)
+})
