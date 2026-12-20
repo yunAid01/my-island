@@ -306,7 +306,8 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
    const steady=side>0&&carries,weights=spec.prop==='weights'
    const lift=weights?.51+.44*Math.sin(t*5+side*1.57):1
-   arm.rotation.x=steady?.019*idle:-.55*stride*side+.04*idle-(weights?.44*lift:0)
+   const swing=-.55*stride*side+.04*idle
+   arm.rotation.x=steady?.019*idle:weights?swing-.44*lift:side<0?swing*(1-wave):swing
    arm.rotation.z=weights?side*lift*.81:side<0?-1.79*wave+.026*idle:.034*idle
    hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:weights?-arm.rotation.z:.11*lag
    hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
