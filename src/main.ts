@@ -1,3 +1,4 @@
+import {viewYaw,walkingAxes} from './world/view.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
@@ -109,7 +110,10 @@ function swap(){
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
  greet()
 }
+const walkLens=new T.PerspectiveCamera(43,1,.1,360)
 function resize(){
+ walkLens.aspect=innerWidth/innerHeight
+ walkLens.updateProjectionMatrix()
  const a=innerWidth/innerHeight,h=(a<1?Math.max(6.6,4.45/a):5.35)*zoom
  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a})
  camera.updateProjectionMatrix()
@@ -139,19 +143,19 @@ const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,tr
 scene.add(flakes)
 const neighbors=community(home,'home',0)
 const animateHome=life(home,'home',0)
-pier(home,'home',0)
+const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
 let previous=0
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
-const closeView=new T.Vector3(0,13,13*Math.sqrt(3))
+const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
 const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- water(t);gust(t);animateHome(t)
+ water(t);gust(t);animateHome(t);if(home.visible)homeBanner(t)
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
@@ -187,8 +191,9 @@ function frame(){
  }
  const p=players[active].root
  if(tour.chart.opened())reset()
- const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
- const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+ const inputX=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+ const inputZ=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+ const {x,z}=walkingAxes(inputX,inputZ,zoom===1)
  const id=tour.trip.where()
  if(id!=='home')tour.updateWorld(t)
  const effect=phenomenon(id,t,p.position.x,p.position.z)
@@ -240,11 +245,18 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
- camera.position.copy(target).add(zoom===1?closeView:farView)
- camera.lookAt(target)
+ const close=zoom===1
+ const lens=close?walkLens:camera
+ const focus=p.position.clone()
+ if(close)focus.y+=1.26
+ else focus.z-=.92
+ target.lerp(focus,1-Math.exp(-dt*5))
+ lens.position.copy(target)
+ if(close)lens.position.addScaledVector(closeView,Math.max(11.6,9.9/walkLens.aspect))
+ else lens.position.add(farView)
+ lens.lookAt(target)
  if(t>until)el('note').hidden=true
- renderer.render(scene,camera)
+ renderer.render(scene,lens)
 }
 score()
 notice('광장과 해안에서 선물 5개를 찾아봐!')

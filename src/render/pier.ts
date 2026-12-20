@@ -1,3 +1,4 @@
+import {islandBanner} from './island-banner.ts'
 import {promenade} from './promenade.ts'
 import {berths} from '../world/marina.ts'
 import {carve} from './carvings.ts'
@@ -27,11 +28,6 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    box(port,color,s*1.68,.78,z,.36,.2,.36)
    if(i===4)oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)
    if(i%2===0)detail(port,id,s,z,beam)
-   if(i===2&&s<0&&id!=='home'){
-    box(port,0x673a27,-1.68,1.66,z,.105,3.4,.105)
-    box(port,color,-2.32,2.95,z,1.31,.83,.085)
-    oval(port,0xfff3ce,-2.3,2.95,z,.23,.23,.07)
-   }
    if(id==='sky')oval(port,0xf5fbff,s*1.41,-.56,z,.87,.53,1.35)
   }
  }
@@ -89,6 +85,9 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    rails(group(base,b.x,0,b.z-start),7.45)
   }
  }
+ const flagBase=group(parent,x/span,y/rise,start/span)
+ flagBase.scale.set(1/span,1/rise,1/span)
+ return islandBanner(flagBase,id,length,color)
 }
 
 const trim={home:0x218b86,lava:0xe24729,sky:0x60c7df,ice:0x478ad9,amazon:0x61a23e,deep:0x7057ae,desert:0xe99332,squirrel:0xb65733,moon:0x6f5ec5}
