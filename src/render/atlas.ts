@@ -102,6 +102,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   if(index===0){
    dockView=!dockView
    yaw=0;pitch=dockView?.93:.68;scale=1
+   el('subtitle').textContent=dockView?'남쪽 항구 · 여덟 정박지':descriptions[0]!
    el('shuffle').textContent=dockView?'섬 전체':'부두 보기'
   }else{seed=(seed+1)%100;select(index)}
  }
@@ -125,12 +126,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  return {visible,chart,trip,visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
-  const a=innerWidth/innerHeight,h=dockView?Math.max(13,11.6/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
+  const a=innerWidth/innerHeight,h=dockView?Math.max(20,12.5/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()
   camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))
   const dock=harbor('home',0)
-  const focus=dockView?(dock.start+dock.end)*.5:0
+  const focus=dockView?dock.end-16.7:0
   camera.position.z+=focus
   camera.lookAt(0,1.5,focus)
  }}

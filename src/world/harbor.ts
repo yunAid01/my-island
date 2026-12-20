@@ -6,7 +6,7 @@ export type Port={x:number,start:number,end:number,y:number}
 const ports=new Map<string,Port>()
 function locate(id:Region,seed:number):Port{
  if(id==='sky')return {x:7*span,start:6.8*span,end:9*span,y:3.98}
- if(id==='home')return {x:0,start:16*span,end:20*span,y:-.56}
+ if(id==='home')return {x:0,start:16*span,end:24.5*span,y:-.56}
  if(id==='deep')return {x:3*span,start:7*span,end:11.6*span,y:1.68}
  const h=(x:number,z:number)=>height(id,x/span,z/span,seed)*rise
  const center=id==='ice'||id==='amazon'?5*span:0

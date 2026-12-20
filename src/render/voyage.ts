@@ -45,7 +45,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
  }
  function tick(dt:number,t:number){
   if(start<0){
-   mounts.show(home.visible&&(actors.some(actor=>actor.position.z>harbor('home',0).start-29)||!el('atlas').hidden))
+   mounts.show(home.visible&&(actors.some(actor=>actor.position.z>harbor('home',0).start-29)||!el('atlas').hidden),undefined,t)
    return false
   }
   start+=dt
@@ -53,7 +53,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   const away=returning?!f.arrival:f.arrival
   home.visible=!away&&!f.crossing
   remote.visible=away&&!f.crossing
-  mounts.show(home.visible,location)
+  mounts.show(home.visible,location,t)
   const stage=scenes.get(location)!
   stage.root.visible=f.crossing
   view=null

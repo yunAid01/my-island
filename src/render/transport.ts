@@ -66,6 +66,7 @@ export function wing(root:T.Group,id:string,s:number,animate:Motion[]){
  }
  batch(tip)
  animate.push(t=>{
+  if(root.userData.berthed){shoulder.rotation.x=-s*.78;tip.rotation.x=-s*.75;tip.rotation.y=0;return}
   const phase=t*(dragon?4.96:ship?3.4:glider?2.13:6.15)
   const amplitude=glider?.066:ship?.19:.398
   shoulder.rotation.x=-s*(.11+amplitude*Math.sin(phase))

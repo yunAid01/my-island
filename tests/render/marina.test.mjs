@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Group} from 'three'
 import {fleet} from '../../src/render/fleet.ts'
-import {berths} from '../../src/world/marina.ts'
+import {berths,draft,tideLine,heave} from '../../src/world/marina.ts'
 import {pier} from '../../src/render/pier.ts'
 import {ids} from '../../src/world/terrain.ts'
 import {span,rise,harbor} from '../../src/world/harbor.ts'
@@ -20,9 +20,10 @@ test('eight full-size rides sit on separate berths and the same objects sail and
  for(const b of berths){
   const ride=boats.get(b.id)
   const bounds=new Box3().setFromObject(ride.root,true)
-  assert.ok(Math.abs(bounds.min.y-port.y)<.02,b.id)
+  const keel=b.id==='moon'?port.y:tideLine+heave(b.x,b.z,0)+(draft(b.id)?-draft(b.id):.24)
+  assert.ok(Math.abs(bounds.min.y-keel)<.02,b.id+' keel '+bounds.min.y+' '+keel)
   assert.ok(bounds.min.x>1.8||bounds.max.x< -1.8,b.id)
-  assert.ok(boxes.every(box=>!bounds.intersectsBox(box)),b.id)
+  assert.ok(boxes.every(box=>!bounds.intersectsBox(box)),b.id+' clearance')
   boxes.push(bounds)
   assert.equal(ground('home',0,b.x,b.z),null)
   assert.equal(ground('home',0,0,b.z),port.y)
