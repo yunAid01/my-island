@@ -17,7 +17,7 @@ const ramps={
 const rock=new T.DodecahedronGeometry(1,0)
 const trunk=new T.CylinderGeometry(.09,.22,1,7)
 const shard=new T.CylinderGeometry(.58,1,1,5)
-export function banks(parent:T.Group,id:Region){
+export function banks(parent:T.Group,id:Region,haze:number){
  const props=group(parent)
  const palette=ramps[id].map(c=>new T.Color(c))
  let seed=Math.floor(phase[id]*721)+342
@@ -28,7 +28,9 @@ export function banks(parent:T.Group,id:Region){
   for(let i=0;i<=180;i++){
    const x=i*1.5-76
    for(let j=0;j<=n;j++){
-    const d=j*1.5,z=side*(edge(id,x,side)+d),y=profile(id,x,d,side)
+    const d=j*1.5,z=side*(edge(id,x,side)+d)
+    const margin=Math.min(i,180-i,n-j)
+    const y=profile(id,x,d,side)-Math.max(0,7-margin)*4.5
     xyz.push(x,y,z)
     const k=i*(n+1)+j
     if(i&&j){
@@ -88,4 +90,25 @@ export function banks(parent:T.Group,id:Region){
   parent.add(terrain)
  }
  batch(props)
+ // Shared prop materials also live on actors. Keep atmospheric scatter local to this route.
+ const coatings=new Map<T.Material,T.Material>()
+ parent.traverse(node=>{
+  if(!(node instanceof T.Mesh))return
+  const base=node.material as T.Material
+  let mat=coatings.get(base)
+  if(!mat){
+   mat=base.clone()
+   mat.onBeforeCompile=shader=>{
+    shader.uniforms.routeMist={value:new T.Color(haze)}
+    shader.uniforms.mistRange={value:new T.Vector2(id==='deep'?6:11,id==='deep'?43:72)}
+    shader.fragmentShader='uniform vec3 routeMist;uniform vec2 mistRange;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float bankFog=smoothstep(mistRange.x,mistRange.y,length(vViewPosition));
+     outgoingLight=mix(outgoingLight,routeMist,bankFog);
+     #include <opaque_fragment>
+    `)
+   }
+   coatings.set(base,mat)
+  }
+  node.material=mat
+ })
 }

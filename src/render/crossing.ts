@@ -40,7 +40,7 @@ export function crossing(scene:T.Scene,id:Region){
  }))
  ocean.position.set(59,floorHeight(id),0)
  root.add(ocean)
- banks(scenery,id)
+ banks(scenery,id,haze[id])
  const drift=new T.BufferGeometry()
  const points:number[]=[]
  for(let i=0;i<590;i++){
@@ -60,7 +60,7 @@ export function crossing(scene:T.Scene,id:Region){
  const obj=new T.Object3D()
  const school=group(root)
  if(dive)for(let j=0;j<45;j++){
-  const fish=group(school,Math.floor(j/9)*31+(j%9)*.89,1.83*Math.sin(j*7),-5-2*Math.cos(j*2))
+  const fish=group(school,Math.floor(j/9)*31+(j%9)*.89,1.83*Math.sin(j*7),-6-2*Math.cos(j*2))
   carve('leaf',fish,j%3?0xffb82b:0x83efed,0,0,0,.54,.245,.215)
   carve('wing',fish,0xf78253,.51,0,0,.14,.31,.084)
   carve('eye',fish,0x203645,-.32,.05,.17,.047)
@@ -92,12 +92,15 @@ export function crossing(scene:T.Scene,id:Region){
    obj.updateMatrix();traces.setMatrixAt(i,obj.matrix)
   }
   traces.instanceMatrix.needsUpdate=true
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
-  const radius=(8.3+1.45*Math.sin(f.u*12.56))*Math.max(1,.93/camera.aspect)
+  camera.aspect=innerWidth/innerHeight
+  const panorama=Math.sin(Math.PI*f.u)**2
+  camera.fov=45+8*panorama+Math.max(0,1-camera.aspect)*12
+  camera.updateProjectionMatrix()
+  const radius=(9.9+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
   const offset=phase[id]+f.u*6.28
   const a=f.angle+.16*Math.sin(offset),h=f.elevation+.072*Math.cos(offset)
   camera.position.set(x+radius*Math.sin(a)*Math.cos(h),y+.65+radius*Math.sin(h),z+radius*Math.cos(a)*Math.cos(h))
-  camera.lookAt(x+.28,y+.62,z)
+  camera.lookAt(x+.28+panorama*.62,y+.62+panorama*.57,z)
   return camera
  }
  return {root,draw}
