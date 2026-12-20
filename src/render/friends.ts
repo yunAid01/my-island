@@ -3,7 +3,7 @@ import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
-import {group,oval,box,batch} from './toys.ts'
+import {group,box,batch} from './toys.ts'
 
 const skin=0xffe4bd,ivory=0xfff6d8,brass=0xffbf47
 function wardrobe(body:T.Group,park:boolean,cloth:number){
@@ -20,7 +20,7 @@ function wardrobe(body:T.Group,park:boolean,cloth:number){
  tailored(bag,'pouch',0x75392c,0,0,0,.324,.243,.129)
  tailored(bag,'pouch',park?0xd95642:0xb97537,0,.052,.064,.336,.144,.052)
  box(bag,0x632e29,0,0,.091,.062,.108,.027)
- oval(bag,brass,0,-.024,.11,.033,.035,.012)
+ tailored(bag,'pouch',brass,0,-.024,.11,0.066,0.07,0.024)
  batch(shirt)
  return shirt
 }
@@ -34,20 +34,20 @@ export function friend(scene:T.Scene,park:boolean){
  cap.material=new T.MeshStandardMaterial({color:hair,roughness:.63})
  const knot=group(head,.546,-.13,-.484)
  if(park){
-  oval(knot,0xd15540,.018,0,0,.138,.137,.114)
+  tailored(knot,'pouch',0xd15540,.018,0,0,0.276,0.274,0.228)
   tailored(knot,'pouch',hair,.108,-.028,-.116,.355,.345,.328).rotation.z=.54
  }
  const sleeves:T.MeshStandardMaterial[]=[]
  const legs:T.Group[]=[],arms:T.Group[]=[]
  for(const s of [-1,1]){
-  oval(head,skin,s*.724,-.061,0,.134,.168,.113)
-  oval(head,0xf6b78e,s*.775,-.059,.086,.055,.076,.023)
+  tailored(head,'ear',skin,s*.724,-.061,0,0.268,0.336,0.226)
+  tailored(head,'ear',0xf6b78e,s*.775,-.059,.086,0.11,0.152,0.046)
   const arm=group(body,s*.377,.81,0)
   const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
   sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
   tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
-  oval(arm,skin,0,-.291,0,.112,.128,.115)
-  oval(arm,skin,-s*.083,-.267,.068,.058,.069,.064)
+  tailored(arm,'mitt',skin,0,-.291,0,0.224,0.256,0.23)
+  tailored(arm,'mitt',skin,-s*.083,-.267,.068,0.116,0.138,0.128)
   const leg=group(body,s*.18,.4,0)
   tailored(leg,'shirt',0x344666,0,-.111,0,.298,.289,.312)
   tailored(leg,'shoe',park?0xc44839:0x73432d,0,-.269,.05,.316,.226,.445)

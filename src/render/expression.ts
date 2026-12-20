@@ -19,7 +19,9 @@ function paint(park:boolean,blink:boolean,smile:boolean){
   ctx.strokeStyle=ink;ctx.lineWidth=width;ctx.stroke(path)
  }
  function spot(x:number,y:number,w:number,h:number,c:string){
-  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle=c;ctx.save();ctx.translate(x,y);ctx.scale(w,h)
+  ctx.fill(new Path2D("M-.94 .28 Q-1 -.42 -.53 -.82 Q-.12 -1.18 .44 -.94 Q1 -.69 .97 .12 Q.92 .95 .19 .99 Q-.73 1.07 -.94 .28Z"))
+  ctx.restore()
  }
  for(const s of [-1,1]){
   ctx.save()

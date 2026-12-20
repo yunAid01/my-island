@@ -1,5 +1,6 @@
+import {tailored} from './tailoring.ts'
 import * as T from 'three'
-import {group,box,oval} from './toys.ts'
+import {group,box} from './toys.ts'
 import {seats} from '../world/riding.ts'
 import type {Region} from '../world/terrain.ts'
 
@@ -39,7 +40,7 @@ export function hinge(a:T.Vector3,b:T.Vector3,bend:T.Vector3,length:number){
 }
 function bone(mesh:T.Mesh,a:T.Vector3,b:T.Vector3){
  mesh.position.lerpVectors(a,b,.5)
- mesh.scale.y=a.distanceTo(b)*.5+.047
+ mesh.scale.y=a.distanceTo(b)+.094
  mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())
 }
 export function ridingLimbs(root:T.Group,park:boolean){
@@ -47,13 +48,13 @@ export function ridingLimbs(root:T.Group,park:boolean){
  rig.visible=false
  const sleeves:T.MeshStandardMaterial[]=[]
  const sides=[-1,1].map(s=>{
-  const sleeve=oval(rig,park?0x79b965:0x399bca,0,0,0,.115,.1,.115)
+  const sleeve=tailored(rig,'sleeve',park?0x79b965:0x399bca,0,0,0,0.23,0.2,0.23)
   sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
-  const wrist=oval(rig,skin,0,0,0,.094)
-  const hand=oval(rig,skin,0,0,0,.124)
-  const thigh=oval(rig,0x435063,0,0,0,.14)
-  const calf=oval(rig,0x435063,0,0,0,.118)
-  const boot=oval(rig,park?0xb93b36:0x684238,0,0,0,.155,.128,.2)
+  const wrist=tailored(rig,'sleeve',skin,0,0,0,0.188,0.188,0.188)
+  const hand=tailored(rig,'mitt',skin,0,0,0,0.248,0.248,0.248)
+  const thigh=tailored(rig,'sleeve',0x435063,0,0,0,0.28,0.28,0.28)
+  const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236)
+  const boot=tailored(rig,'shoe',park?0xb93b36:0x684238,0,0,0,0.31,0.256,0.4)
   return (inv:T.Quaternion,sit:number)=>{
    const shoulder=new T.Vector3(s*.404,.789,0)
    const h=grip(s).applyQuaternion(inv).add(hip)
