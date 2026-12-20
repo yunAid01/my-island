@@ -90,10 +90,18 @@ try{
   await host.waitForSelector('#saveState[data-status=saved]')
   assert.equal(saves.get(0)?.state.tool,'net')
   await guest.waitForSelector('#linkState[data-tool="net"]')
+  const controlBounds=()=>host.locator('#tools,#satchel').evaluateAll(buttons=>buttons.map(button=>{
+   const {x,y,width,height}=button.getBoundingClientRect()
+   return [x,y,width,height]
+  }))
+  const beforePlay=await controlBounds()
+  assert.equal(beforePlay.length,2)
   await host.click('#play')
   await host.click('[data-game=swing]')
   await guest.waitForFunction(()=>document.querySelector('#linkState').textContent.includes('그네'))
+  assert.deepEqual(await controlBounds(),beforePlay,'swing must not move the gear controls')
   await host.click('#play')
+  assert.deepEqual(await controlBounds(),beforePlay,'ending a swing must keep the controls in place')
   const openField=async p=>{
    await p.click('#tools')
    await p.click('[data-job="tab0"]')

@@ -252,6 +252,27 @@ body.online #switch{display:none}
 .neighborList span{text-align:right;font-size:13px}
 .neighborLine{margin:20px 0 24px;line-height:1.65;word-break:keep-all}
 @media(max-height:500px){#leftHUD{gap:4px}#leftHUD button,#leftHUD #chatToggle,#leftHUD #linkState{padding:5px 9px;font-size:12px}}
+
+/* Variable prompts get their own row, so the gear and bag stay under the thumb. */
+footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
+.fieldActions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.fieldActions:not(:has(button:not([hidden]))),:is(.walking,.fishing) .fieldActions,:is(.walking,.indoors) .islandDock{display:none}
+.islandDock{width:min(55vw,684px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.islandDock button{height:50px;min-width:0;padding:3px 5px;word-break:keep-all;line-height:1.18;overflow-wrap:anywhere}
+.fishing .islandDock{display:block;width:auto}
+.fishing .islandDock #fish{padding:8px 19px}
+@media(max-width:1080px){
+ .islandDock{width:min(56vw,306px);grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .islandDock button{height:46px;font-size:14px}
+}
+@media(max-width:520px){
+ .islandDock{width:58vw;gap:6px}
+ .islandDock button{height:44px;padding:2px;font-size:clamp(12px,3.4vw,14px)}
+}
+@media(max-height:500px){
+ .islandDock{width:min(56vw,282px)}
+ .islandDock button{height:38px;font-size:12px}
+}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
@@ -270,7 +291,9 @@ body.online #switch{display:none}
 <div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
-<div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button><button id="use" hidden></button><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></footer>
+<div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
+<div class="fieldActions"><button id="use" hidden></button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button></div>
+<div class="islandDock"><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
 <div id="tips">WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판</div>
 <section id="atlas" hidden><button id="atlasMap">항해 지도</button><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
 <p>드래그로 회전 · 섬 선택 후 부두에서 출발</p>

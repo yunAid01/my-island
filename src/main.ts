@@ -292,6 +292,7 @@ let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
 const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
 const farView=new T.Vector3(0,18,20)
+let slowDraw=false
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
@@ -319,7 +320,6 @@ function frame(){
   renderer.render(room.room,room.camera);chat.draw(room.camera,true);return
  }
  const walked=walks.step(elapsed)
- if(software&&(studio.open()||document.getElementById("fishBook")?.hasAttribute("open"))){chat.draw();studio.tick(t);return}
  water(worldTime);gust(worldTime);animateHome(worldTime);if(home.visible){homeBanner(worldTime);pool(worldTime)}
  if(home.visible&&tour.visible())neighbors(sharedSeconds)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
@@ -357,6 +357,11 @@ function frame(){
    shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
   const line=(active?'윤꾸익':'박꾸익')+' · '+status
   if(badge.textContent!==line)badge.textContent=line
+ }
+ // Even on a software GPU, keep sending the live pose and farm revision behind menus.
+ if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
+  chat.draw()
+  return
  }
  angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
@@ -496,7 +501,12 @@ function frame(){
   lens.lookAt(aim)
  }else lens.lookAt(target)
  if(t>until)el('note').hidden=true
- renderer.render(scene,lens)
+ // Leave input and live updates a frame to run after an expensive software draw.
+ if(software&&slowDraw&&elapsed>.08)slowDraw=false
+ else{
+  renderer.render(scene,lens)
+  slowDraw=!!software
+ }
  chat.draw(lens)
 }
 score()
