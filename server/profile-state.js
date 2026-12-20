@@ -1,0 +1,45 @@
+// Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
+const species=new Set([
+ '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
+ '불씨망둑 흑요장어 마그마가오리 불씨복 잿빛장어 홍옥놀래기 숯점돔 화산송사리 잿불아귀 용암지느러미 홍련쏠배감펭 불새비늘치',
+ '구름날치 노을송사리 번개꼬리 깃털피라미 무지개돔 솜털복 돌풍은어 새벽비늘치 우박쏘가리 산들바람잉어 천둥가오리 금빛날개돛새치',
+ '눈꽃빙어 서리연어 유리넙치 눈꽃송어 빙하대구 눈송이복 고드름장어 백설가자미 청빙농어 눈별산천어 오로라가오리 빙정왕연어',
+ '수련베타 황금피라냐 덩굴메기 수련피라냐 이끼메기 초록디스커스 덩굴장어 왕잎구피 정글가아 꽃잎시클리드 황금아로와나 비취왕가오리',
+ '별빛아귀 산호해마 등불곰치 심연초롱어 푸른리본장어 검은점해마 진주복 유령가오리 눈먼동굴치 홍산호돔 심해왕실러캔스 수정투명아귀',
+ '달빛잉어 모래복어 선인장붕어 모래보리멸 별사막가자미 오아시스송사리 사금메기 낙타혹돔 노을모래치 야자잎구피 유리해마 신기루황제잉어',
+ '도토리피라미 밤톨볼락 솔잎미꾸리 도토리복 밤송이볼락 개암열매돔 잣송이장어 호두금붕어 갈잎농어 솔방울망둑 단풍잉어 왕도토리비늘치',
+ '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
+].join(' ').split(' '))
+const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
+const tools=['','rod','net','shovel','hammer','axe','can']
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
+const fields=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
+const natural=n=>Number.isSafeInteger(n)&&n>=0
+const fixed=(v,n,check=natural)=>Array.isArray(v)&&v.length===n&&Object.keys(v).length===n&&v.every(check)
+const unique=(v,n,check)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&fixed(v,v.length,check)
+
+function plot(p){
+ return fields(p,['crop','watered','dug'])&&typeof p.dug==='boolean'&&
+  [-1,0,1,2].includes(p.crop)&&(p.watered===-1||natural(p.watered))
+}
+function settlement(s){
+ return fields(s,['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested'])&&
+  unique(s.badges,regions.length,id=>regions.includes(id))&&
+  [s.worms,s.rest,s.miles,s.wood,s.caught,s.harvested].every(natural)&&(s.letter===-1||natural(s.letter))&&
+  [s.axe,s.can,s.built].every(v=>typeof v==='boolean')&&fixed(s.levels,2,n=>natural(n)&&n<=3)&&
+  fixed(s.gear,3)&&fixed(s.stock,3)&&fixed(s.cut,10)&&fixed(s.plots,4,plot)
+}
+function journal(book){
+ return record(book)&&Object.entries(book).every(([name,e])=>
+  species.has(name)&&(fields(e,['count','total','best'])||fields(e,['count','total','best','donated'])&&
+   typeof e.donated==='boolean')&&[e.count,e.total,e.best].every(natural)&&
+  e.best>0&&e.total>0&&e.total>=e.count&&(!e.donated||e.count<e.total))
+}
+export function validProfile(value,role){
+ if(!fields(value,['version','role','home','fish','gifts','tool','spot']))return false
+ const {version,home,fish,gifts,tool,spot}=value
+ return version===1&&(role===0||role===1)&&value.role===role&&settlement(home)&&journal(fish)&&
+  unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
+  fields(spot,['zone','seed','x','z','yaw'])&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
+  [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=220)&&Number.isFinite(spot.yaw)
+}

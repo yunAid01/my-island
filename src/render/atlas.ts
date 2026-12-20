@@ -8,6 +8,7 @@ import {sight} from './sight.ts'
 import {weather} from './weather.ts'
 import {voyage} from './voyage.ts'
 import {span,rise} from '../world/journey.ts'
+import {readSpot,type Spot} from '../world/resume.ts'
 import {skyGarden} from './sky.ts'
 import * as T from 'three'
 import {ids,names} from '../world/terrain.ts'
@@ -134,6 +135,14 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
+ function resume(spot:Spot){
+  const saved=readSpot(spot)
+  if(!saved||trip.busy())return
+  panel.hidden=true
+  seed=saved.seed
+  select(ids.indexOf(saved.zone))
+  trip.resume(saved,active())
+ }
  function join(i:number,variant:number){
   if(visible()||trip.busy()||trip.where()!=='home'||i<=0)return
   seed=variant
@@ -149,7 +158,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   environment(false);restore()
   toDock(ready,true)
  }
- return {pairDock,pairSail:()=>trip.fly(ids[index]!,seed),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ return {resume,pairDock,pairSail:()=>trip.fly(ids[index]!,seed),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
