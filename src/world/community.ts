@@ -10,27 +10,56 @@ const roster={
  amazon:['나비','초록','두리','라임','이끼정령','독가시날개','황금개구리'],
  deep:['물결','산호','소라','해초','복어깨비','해마날개','별빛가오리'],
  desert:['해솔','오아','여울','노을비','모래뿔','유리날개','월광여우'],
+ moon:['루나','보름','미리내','삭이','월석수호자','유성나방','은빛달토끼'],
  squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
+}
+// World units. The local lane runs past both front doors, then bends uphill.
+const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
+export function gardenLane(side:number){
+ const stops=homeLots.filter(([x])=>Math.sign(x)===side)
+ return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),
+  [side*19.32,-4.65],[side*22.15,-8.32],[side*23.42,-12.63],
+  [side*24.72,-21.08]] as const
+}
+const sites={
+ lava:[[-3.4,1],[-4.6,-2.8],[3.5,-3.2],[2.5,2.2]],
+ sky:[[7.9,5.3],[-1,.4],[-8,4],[7,-5]],
+ ice:[[4,5.3],[5.8,3],[4.4,.8],[5.1,-2.6]],
+ amazon:[[6.1,4.5],[3.9,2.2],[5.2,-.6],[4.1,-4.4]],
+ deep:[[5,5.6],[-3,6],[-6,-2],[4,-5]],
+ desert:[[-3,3.2],[-4,.4],[3,1.5],[1.8,4.4]],
+ moon:[[-4,4.7],[-5.1,-1.7],[.7,-5],[4.7,2.8]],
+ squirrel:[[-2.8,2],[.7,3.4],[3.7,-1.2],[-1.4,-4.6]]
+} as const
+export function foundation(id:Region,seed:number,x:number,z:number){
+ let low=Infinity,high=-Infinity
+ for(const dx of [-1.6,0,1.6])for(const dz of [-1.32,0,1.32,1.45,2.8]){
+  const h=ground(id,seed,x+dx,z+dz)
+  if(h===null)return null
+  low=Math.min(h,low);high=Math.max(h,high)
+  if(high-low>.66)return null
+ }
+ return {low,high}
 }
 export function settle(id:Region,seed:number){
  const {start,x}=harbor(id,seed)
  const names=roster[id]
  const residents:{name:string,x:number,z:number}[]=[],wild:{name:string,x:number,z:number,rare:boolean}[]=[]
- const center=id==='home'?[0,-2]:id==='sky'?[x,start-9]:[x,start-10]
  const rare=(seed+ids.indexOf(id)*3)%9===0
  if(id==='home'){
-  for(const side of [-1,1]){
-   residents.push({name:names[residents.length]!,x:side*5.48,z:-.68})
-   residents.push({name:names[residents.length]!,x:side*10.95,z:-2.31})
+  for(const [x,z] of homeLots){
+   residents.push({name:names[residents.length]!,x,z:z+1.45})
   }
  }
- for(let j=0;j<1800&&residents.length<4;j++){
-  const a=j*2.4+seed,r=5+Math.sqrt(j)
-  const u=center[0]!+r*Math.cos(a),v=center[1]!+r*Math.sin(a)
-  if(v>start-2||Math.abs(u-x)<2.8||residents.some(p=>Math.hypot(p.x-u,p.z-v)<5.25))continue
-  const y=ground(id,seed,u,v)
-  if(y===null||![[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dz])=>Math.abs((ground(id,seed,u+dx!,v+dz!)??-100)-y)<1.2))continue
-  residents.push({name:names[residents.length]!,x:u,z:v})
+ if(id!=='home')for(const [cx,cz] of sites[id]){
+  for(let j=0;j<1600;j++){
+   const a=j*2.4+seed,r=1.12*Math.sqrt(j)
+   const u=cx*span+r*Math.cos(a),v=cz*span+r*Math.sin(a)
+   if((Math.abs(u-x)<3.4&&v>start-9)||residents.some(p=>Math.hypot(p.x-u,p.z-v-1.45)<=6.6))continue
+   if(foundation(id,seed,u,v)===null)continue
+   residents.push({name:names[residents.length]!,x:u,z:v+1.45})
+   break
+  }
  }
  for(let j=0;j<1100&&wild.length<14;j++){
   const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))

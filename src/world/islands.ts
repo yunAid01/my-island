@@ -8,6 +8,11 @@ type Habitat = {
 }
 
 export const islands = {
+  moon: {
+    landmark:'고요의 분화구', ride:'별빛 야간열차',
+    sites:['유성 관측대','월석 능선','달그늘 기지','별모래 웅덩이'],
+    fish:['월광유영어','은하꼬리','초승비늘'],ground:0x9892b7,roughness:.96
+  },
   lava: {
     landmark: '흑요석 분화구', ride: '용암 드래곤',
     sites: ['용암 폭포', '현무암 계단', '유황 온천', '잿빛 폐광'],

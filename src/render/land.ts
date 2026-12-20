@@ -13,6 +13,7 @@ const palettes:Record<Region,number[]> = {
  amazon:[0xc9b45c,0x846447,0x5ab048,0x277f49,0x0d6266,0x40bda4],
  deep:[0x5aa2ad,0x3c607d,0x68bdae,0x7172c4,0x111942,0x227dad],
  desert:[0xffedb9,0xc36b39,0xffca70,0xe69347,0x087d92,0x50ded4],
+ moon:[0x564669,0x554666,0xb2abc5,0xe3def7,0x100c24,0x393358],
  squirrel:[0xeebe65,0x8f4831,0xd8a43a,0x99b444,0x246f88,0x81d3bb]
 }
 export function landscape(parent:T.Object3D,id:Region,seed:number){
@@ -52,6 +53,14 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
  const {mat,time}=surface(id)
+ if(id==='moon'){
+  const tris=geo.getIndex()!,keep:number[]=[]
+  for(let i=0;i<tris.count;i+=3){
+   const a=tris.getX(i),b=tris.getX(i+1),c=tris.getX(i+2)
+   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))> -2.88)keep.push(a,b,c)
+  }
+  geo.setIndex(keep)
+ }
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -59,6 +68,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   const shimmer=reef(parent,seed)
   return (t:number)=>{time.value=t;shimmer(t)}
  }
+ if(id==='moon')return (t:number)=>{time.value=t}
  const water=sea(id,geo,colors)
 
  parent.add(water)

@@ -1,9 +1,9 @@
 import {homeHeight} from './home.ts'
 import type {IslandId} from './islands.ts'
 
-export const ids=['home','lava','sky','ice','amazon','deep','desert','squirrel'] as const satisfies readonly ('home'|IslandId)[]
+export const ids=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon'] as const satisfies readonly ('home'|IslandId)[]
 export type Region=typeof ids[number]
-export const names=['꾸익 섬','용암섬','하늘섬','얼음섬','아마존섬','심해섬','사막섬','다람쥐섬'] as const
+export const names=['꾸익 섬','용암섬','하늘섬','얼음섬','아마존섬','심해섬','사막섬','다람쥐섬','달나라섬'] as const
 const {sin,cos,abs,hypot,min,max,exp}=Math
 export function ease(a:number,b:number,x:number){
  const t=max(0,min(1,(x-a)/(b-a)))
@@ -16,6 +16,14 @@ export function height(id:Region,x:number,z:number,seed:number){
  const shore=(h:number,margin=edge)=>max(-3,min(h,margin*1.45-.72))
  const mound=(cx:number,cz:number,w:number)=>exp(-((x-cx)**2+(z-cz)**2)/(w*w))
  switch(id){
+  case 'moon':{
+   let h=.29+.16*n+.98*mound(-6,-4,3.4)
+   for(const [cx,cz,size] of [[0,-2,3.3],[-5,3.2,1.67],[5,-4,1.9],[4.8,3,1.38],[-4,-6.3,.99]] as const){
+    const d=hypot(x-cx,z-cz)/size+.036*n
+    h+=1.46*exp(-((d-1)**2)/.034)-.96*exp(-d*d*1.83)
+   }
+   return shore(h,edge+.31*cos(7*a))
+  }
   case 'home': return homeHeight(x,z)
   case 'lava':{
    const radial=hypot(x,z+2)+n*.54

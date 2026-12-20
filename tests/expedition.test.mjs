@@ -7,12 +7,12 @@ const trip = new Expedition()
 test('both players see the same expedition across sessions', () => {
   assert.deepEqual(trip.plan('lava', 91), new Expedition().plan('lava', 91))
 })
-test('seven distinct habitats, each with its own landmark and fish pool', () => {
+test('eight distinct habitats, each with its own landmark and fish pool', () => {
   const ids = Object.keys(islands)
-  assert.equal(ids.length, 7)
+  assert.equal(ids.length, 8)
   const plans = ids.map(id => trip.plan(id, 0))
-  assert.equal(new Set(plans.map(p => p.landmark)).size, 7)
-  assert.equal(new Set(plans.flatMap(p => p.fish)).size, 21)
+  assert.equal(new Set(plans.map(p => p.landmark)).size, 8)
+  assert.equal(new Set(plans.flatMap(p => p.fish)).size, 24)
 })
 for (const id of Object.keys(islands)) {
   test(id + ' varies its route without losing its identity', () => {

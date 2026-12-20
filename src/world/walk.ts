@@ -9,7 +9,10 @@ export function valid(x:number,z:number){
  !(Math.hypot(x*.64,z+9.15)<.87) &&
  (bridge(x,z)||Math.abs(x-river(z))>1.94) &&
  !groves.some(([a,b])=>Math.hypot(a-x,b-z)<.51) &&
- !houses.some(h=>Math.abs(h-x)<1.91&&Math.abs(z+4)<1.65) &&
+ !houses.some(h=>{
+  const angle=h<0?.16:-.16,c=Math.cos(angle),s=Math.sin(angle)
+  return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58
+ }) &&
  !trees.some(([a,b])=>Math.hypot(a-x,b-z)<.63) && Math.hypot(x,z+1.6)>1.05
 }
 export function step(x:number,z:number,dx:number,dz:number,dt:number){

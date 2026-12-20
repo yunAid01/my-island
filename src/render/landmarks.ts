@@ -1,3 +1,5 @@
+import {settle} from '../world/community.ts'
+import {span} from '../world/harbor.ts'
 import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
@@ -5,6 +7,8 @@ import {batch,box,group,oval,shape} from './toys.ts'
 
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
+ const lots=settle(id,seed).residents
+ const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
  let n=seed+136
  const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  const cone=new T.ConeGeometry(1,1,6)
@@ -14,6 +18,20 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   const g=group(root,x,height(id,x,z,seed),z)
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
   return g
+ }
+ if(id==='moon'){
+  for(let i=0;i<143;i++){
+   const x=rnd()*21-10.5,z=rnd()*21-10.5
+   if(nearHome(x,z)||height(id,x,z,seed)<-.48||Math.abs(x)<1.1&&z>6)continue
+   const g=at(x,z),w=.063+rnd()**4*.58
+   shape(g,boulder,0x746e90,0,.34*w,0,w*.74,w,w*.6).rotation.y=i
+   if(i%5===0)for(let j=-1;j<=1;j++)shape(g,pillar,j?0x93dcf7:0xdcbbff,j*.097,.34,0,.11,.94-.32*Math.abs(j),.1).rotation.z=-j*.42
+  }
+  const station=at(-5.9,-4)
+  shape(station,pillar,0x52445f,0,1.31,0,.57,2.72,.57)
+  for(let j=-3;j<=3;j++)box(station,j%2?0xcfcae6:0x806fc2,j*.35,2.61+j*j*.09,0,.37,.163,1.68).rotation.z=j*.4
+  box(station,0xffc462,0,3.1,0,.062,1.2,.068)
+  batch(root);return
  }
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
@@ -42,6 +60,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
    const w=.16+rnd()*.64
+   if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14)continue
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
   const lip=height(id,0,-11.3,0)+.21
@@ -56,7 +75,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  if(id==='lava'){
   for(let i=0;i<50;i++){
    const a=i*2.4,r=6+rnd()*4,x=r*Math.cos(a),z=r*Math.sin(a)
-   if(height(id,x,z,seed)<-.2)continue
+   if(nearHome(x,z)||height(id,x,z,seed)<-.2)continue
    const g=at(x,z)
    for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,height(id,x+j*.42,z,seed)-g.position.y+.16,0,.37,1.1+rnd()*1.74,.4)
   }
@@ -91,7 +110,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  for(let i=0;i<155;i++){
   const x=rnd()*22-11,z=rnd()*22-11
   const y=height(id,x,z,seed)
-  if(y<.07)continue
+  if(y<.07||nearHome(x,z))continue
   const w=.6+rnd()*.82
   if(id==='ice'&&i%3===0){
    const g=at(x,z)

@@ -1,5 +1,6 @@
+import {tailored} from './tailoring.ts'
 import * as T from 'three'
-import {group,box,oval} from './toys.ts'
+import {group,box} from './toys.ts'
 import {seats} from '../world/riding.ts'
 import type {Region} from '../world/terrain.ts'
 
@@ -15,15 +16,19 @@ export function harness(parent:T.Group,id:Region){
   saddle.rotation.y=Math.PI/2
   box(saddle,0x62392b,0,-.325,0,.85,.315,.71)
   box(saddle,0x9f5435,0,-.254,0,.89,.188,.705)
-  box(saddle,0x733820,0,-.04,-.353,.81,.51,.116)
+  tailored(saddle,'pouch',0x733820,0,-.04,-.353,.81,.51,.116).name='backrest'
+  tailored(saddle,'pouch',0xac6439,0,-.029,-.304,.696,.404,.098)
+  box(saddle,0xd69649,0,.119,-.409,.58,.025,.022)
   box(saddle,0xf7bc61,0,.327,.472,1.02,.079,.083)
   // Bridge the raised rear seat to the curved back or flat deck.
-  const bottom=(id==='desert'||id==='sky'||id==='amazon'?.035:-.055)-y
+  const bottom=(id==='desert'||id==='sky'||id==='amazon'?-.085:-.155)-y
   const top=-.43
   box(saddle,0x573326,0,(bottom+top)/2,0,.74,top-bottom,.59).name='support'
   box(saddle,0xd69649,0,-.49,0,.78,.049,.62)
   for(const s of [-1,1]){
    const hand=grip(s),foot=stirrup(s)
+   box(saddle,0x482e31,hand.x,.327,hand.z,.237,.096,.096).name='grip'
+   box(saddle,0xf7bc61,s*.494,.327,hand.z,.041,.103,.103)
    box(saddle,0x653829,hand.x,.015,hand.z,.067,.63,.069)
    box(saddle,0x694634,foot.x,foot.y-.117,foot.z,.34,.09,.406)
    box(saddle,0xeba950,foot.x,-.292,.205,.069,.113,.51)
@@ -39,19 +44,21 @@ export function hinge(a:T.Vector3,b:T.Vector3,bend:T.Vector3,length:number){
 }
 function bone(mesh:T.Mesh,a:T.Vector3,b:T.Vector3){
  mesh.position.lerpVectors(a,b,.5)
- mesh.scale.y=a.distanceTo(b)*.5+.047
+ mesh.scale.y=a.distanceTo(b)+.094
  mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())
 }
 export function ridingLimbs(root:T.Group,park:boolean){
  const rig=group(root)
  rig.visible=false
+ const sleeves:T.MeshStandardMaterial[]=[]
  const sides=[-1,1].map(s=>{
-  const sleeve=oval(rig,park?0x79b965:0x399bca,0,0,0,.115,.1,.115)
-  const wrist=oval(rig,skin,0,0,0,.094)
-  const hand=oval(rig,skin,0,0,0,.124)
-  const thigh=oval(rig,0x435063,0,0,0,.14)
-  const calf=oval(rig,0x435063,0,0,0,.118)
-  const boot=oval(rig,park?0xb93b36:0x684238,0,0,0,.155,.128,.2)
+  const sleeve=tailored(rig,'sleeve',park?0x79b965:0x399bca,0,0,0,0.23,0.2,0.23)
+  sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
+  const wrist=tailored(rig,'sleeve',skin,0,0,0,0.188,0.188,0.188)
+  const hand=tailored(rig,'mitt',skin,0,0,0,0.248,0.248,0.248)
+  const thigh=tailored(rig,'sleeve',0x435063,0,0,0,0.28,0.28,0.28)
+  const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236)
+  const boot=tailored(rig,'shoe',park?0xb93b36:0x684238,0,0,0,0.31,0.256,0.4)
   return (inv:T.Quaternion,sit:number)=>{
    const shoulder=new T.Vector3(s*.404,.789,0)
    const h=grip(s).applyQuaternion(inv).add(hip)
@@ -66,7 +73,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
    boot.position.copy(foot);boot.quaternion.copy(inv)
   }
  })
- return {rig,pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
+ return {rig,tint:(color:number)=>sleeves.forEach(m=>m.color.setHex(color)),pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
 }
 
 const faceForward=new T.Quaternion().setFromAxisAngle(up,Math.PI/2)

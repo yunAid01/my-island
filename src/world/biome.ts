@@ -1,3 +1,4 @@
+import {settle} from './community.ts'
 import {ground} from './journey.ts'
 import {span,harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
@@ -10,12 +11,14 @@ export const kinds={
  amazon:['탐험가 망고','청개구리','큰부리새','라플레시아','고사리','열대버섯'],
  deep:['잠수사 진주','흰동가리','가오리','말미잘','다시마','빛해파리'],
  desert:['길잡이 모래','사막여우','왕도마뱀','선인장꽃','용설란','기둥선인장'],
+ moon:['관측사 미리','달토끼','별가루새','야광꽃','월석풀','별송이'],
  squirrel:['도토리 상인 밤톨','검은다람쥐','흰다람쥐','국화','단풍나무','밤버섯']
 } as const
 export function habitat(id:Region,seed:number){
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
  let state=seed+493
  const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ const lots=settle(id,seed).residents
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)
  for(let i=0;i<4600&&result.length<(id==='home'?505:272);i++){
@@ -23,6 +26,8 @@ export function habitat(id:Region,seed:number){
   const x=local?port.x+(rnd()-.5)*19:(rnd()*2-1)*radius
   const z=local?port.start-rnd()*14:(rnd()*2-1)*radius
   if(id==='home'&&Math.hypot(x,z)<11||Math.abs(x-port.x)<2.4&&z>port.start-4)continue
+  if(id==='home'&&Math.abs(x)<=8&&z>=port.start-8)continue
+  if(lots.some(h=>Math.abs(x-h.x)<=2.5&&Math.abs(z-h.z+.8)<=3.1))continue
   const y=ground(id,seed,x,z)
   if(y===null||id!=='deep'&&y<-.65)continue
   if(result.some(p=>(p.x-x)**2+(p.z-z)**2<7))continue

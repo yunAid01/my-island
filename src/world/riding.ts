@@ -3,11 +3,12 @@ import type {Region} from './terrain.ts'
 
 export function seats(id:Region){
  const deck=id==='sky'||id==='desert'||id==='amazon'
- const y=deck?.58:id==='deep'?.89:.85
+ const y=id==='moon'?.79:deck?.58:id==='deep'?.89:.85
  return [{x:.78,y},{x:-1.1,y:y+.08}] as const
 }
 // Heading is measured from +X toward -Z. A positive bank turns left.
 export function motion(distance:number,id:Region){
+ if(id==='moon')return {bank:0,pitch:0,yaw:0}
  const speed=118/13,phase=.095*distance
  const slope=3.21*.095*Math.cos(phase)
  const curvature=3.21*.095**2*Math.sin(phase)/(1+slope*slope)**1.5

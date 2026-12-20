@@ -25,3 +25,19 @@ test('sand pushes, lava warns before knockdown, calm time is safe',()=>{
 test('the initial plaza and the center of each arrival path stay clear of houses',()=>{
  for(const p of settle('home',0).residents)assert.ok(Math.abs(p.x)>2.75)
 })
+
+test('expedition villages have different footprints and dry foundations',()=>{
+ const footprints=new Set()
+ for(const id of ids.slice(1)){
+  for(let seed=0;seed<100;seed++){
+   const lots=settle(id,seed).residents
+   if(!seed)footprints.add(JSON.stringify(lots.map(p=>[p.x,p.z])))
+   for(const p of lots){
+    for(const dx of [-1.6,0,1.6])for(const dz of [-1.32,0,1.32,2.8])
+     assert.notEqual(ground(id,seed,p.x+dx,p.z-1.45+dz),null,id+' '+seed)
+    for(const q of lots)if(q!==p)assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>6.6)
+   }
+  }
+ }
+ assert.equal(footprints.size,ids.length-1)
+})

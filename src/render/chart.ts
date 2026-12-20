@@ -24,7 +24,7 @@ export function installChart(select:(i:number)=>void,depart:()=>void){
   picked=id
   const entry=chart[id]
   panel.querySelector('b')!.textContent=names[ids.indexOf(id)]!
-  panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.rival?'  ·  '+names[ids.indexOf(entry.rival)]+'과 앙숙':'')
+  panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.rival?'  ·  '+names[ids.indexOf(entry.rival)]+(id==='moon'||id==='sky'?'과 전쟁 중':'과 앙숙'):'')
   panel.querySelector('p')!.textContent=entry.line
   board.disabled=id==='home'
   routes.querySelectorAll('button').forEach(b=>{

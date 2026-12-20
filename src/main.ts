@@ -1,3 +1,6 @@
+import {viewYaw,walkingAxes} from './world/view.ts'
+import {galaxy} from './render/galaxy.ts'
+import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
 import {trail} from './world/parade.ts'
 import {companion} from './render/companion.ts'
@@ -36,6 +39,7 @@ sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
 sun.shadow.bias=-.00035
 scene.add(sun,new T.HemisphereLight(0xfff8ed,0xffddca,1.65))
+const milkyWay=galaxy(scene)
 const home=new T.Scene()
 scene.add(home)
 const water=landscape(home,'home',0)
@@ -68,6 +72,12 @@ pad.onpointermove=steer
 function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
 pad.onlostpointercapture=reset
 window.onblur=reset
+const jumps=[-Infinity,-Infinity]
+function leap(){
+ const now=clock.elapsedTime
+ if(tour.trip.where()==='moon'&&!tour.trip.busy()&&!tour.visible()&&now-jumps[active]!>=airtime)jumps[active]=now
+}
+el('leap').onclick=leap
 window.onkeydown=e=>{
  if(tour.trip.busy()||tour.chart.opened())return
  if(tour.visible()){
@@ -84,7 +94,7 @@ window.onkeydown=e=>{
   return
  }
  keys.add(e.code)
- if(e.code==='Space'){e.preventDefault();greet()}
+ if(e.code==='Space'){e.preventDefault();if(tour.trip.where()==='moon')leap();else greet()}
  if(e.code==='KeyQ')swap()
 }
 window.onkeyup=e=>keys.delete(e.code)
@@ -100,7 +110,10 @@ function swap(){
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
  greet()
 }
+const walkLens=new T.PerspectiveCamera(43,1,.1,360)
 function resize(){
+ walkLens.aspect=innerWidth/innerHeight
+ walkLens.updateProjectionMatrix()
  const a=innerWidth/innerHeight,h=(a<1?Math.max(6.6,4.45/a):5.35)*zoom
  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a})
  camera.updateProjectionMatrix()
@@ -122,7 +135,6 @@ function score(){
 }
 el('again').onclick=()=>{bag.clear();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
-const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
 const snow=new T.BufferGeometry(),pts=new Float32Array(750)
 for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
 snow.setAttribute('position',new T.BufferAttribute(pts,3))
@@ -130,22 +142,28 @@ const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,tr
 scene.add(flakes)
 const neighbors=community(home,'home',0)
 const animateHome=life(home,'home',0)
-pier(home,'home',0)
+const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
 let previous=0
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
-const closeView=new T.Vector3(0,13,13*Math.sqrt(3))
+const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
 const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- water(t);gust(t);animateHome(t)
+ water(t);gust(t);animateHome(t);if(home.visible)homeBanner(t)
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
+ milkyWay(tour.moonVisible(),t)
+ el('leap').hidden=sailing||tour.trip.where()!=='moon'
+ if(el('tips').dataset.region!==tour.trip.where()){
+  el('tips').dataset.region=tour.trip.where()
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판'
+ }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
   if(pet.root.visible)pet.idle(t+i*.8)
@@ -154,7 +172,10 @@ function frame(){
  if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
-  players.forEach((a,i)=>a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
+  const pickup=tour.trip.pickup()
+  camera.zoom=1/(1+pickup*(innerWidth<innerHeight?1.54:1.04))
+  camera.updateProjectionMatrix()
+  players.forEach((a,i)=>pickup>0?a.animate(t+i*.46,0,false,0):a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
   if(lens)scene.fog=null
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
   camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
@@ -169,13 +190,12 @@ function frame(){
  }
  const p=players[active].root
  if(tour.chart.opened())reset()
- const x=dx+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
- const z=dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+ const {x,z}=walkingAxes(keys,dx,dz)
  const id=tour.trip.where()
  if(id!=='home')tour.updateWorld(t)
  const effect=phenomenon(id,t,p.position.x,p.position.z)
  const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
- const message=effect.message||near
+ const message=near||effect.message
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const rooted=effect.fall||tour.chart.opened()
  const beforeX=p.position.x,beforeZ=p.position.z
@@ -185,7 +205,7 @@ function frame(){
  const key=id+'/'+tour.trip.seed()
  if(villageKey!==key){
   villageKey=key
-  homes=id==='deep'?[]:settle(id,tour.trip.seed()).residents
+  homes=settle(id,tour.trip.seed()).residents
  }
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
@@ -195,6 +215,12 @@ function frame(){
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  players.forEach((actor,i)=>actor.animate(t+i*.46,i===active&&moved>.001?1:0,t<wave,i===active?moved:0))
+ players.forEach((actor,i)=>{
+  const lift=id==='moon'?jumpHeight(t-jumps[i]!):0
+  const body=actor.root.getObjectByName('portrait-body')!
+  body.position.y+=lift
+  body.rotation.x=-.095*lift
+ })
  const floor=(x:number,z:number)=>insideHouse({x,z})?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   const poses=team.follow(players[i]!.root.position,key,dt,floor)
@@ -216,11 +242,18 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- target.lerp(new T.Vector3(p.position.x,p.position.y,p.position.z-.92),1-Math.exp(-dt*5))
- camera.position.copy(target).add(zoom===1?closeView:farView)
- camera.lookAt(target)
+ const close=zoom===1
+ const lens=close?walkLens:camera
+ const focus=p.position.clone()
+ if(close)focus.y+=1.26
+ else focus.z-=.92
+ target.lerp(focus,1-Math.exp(-dt*5))
+ lens.position.copy(target)
+ if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect))
+ else lens.position.add(farView)
+ lens.lookAt(target)
  if(t>until)el('note').hidden=true
- renderer.render(scene,camera)
+ renderer.render(scene,lens)
 }
 score()
 notice('광장과 해안에서 선물 5개를 찾아봐!')

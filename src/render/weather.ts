@@ -5,7 +5,7 @@ export function weather(parent:T.Object3D,id:Region,seed:number){
  const count=id==='ice'||id==='desert'?310:135
  const geometry=id==='deep'?new T.TorusGeometry(1,.115,5,10):new T.IcosahedronGeometry(1,0)
  const palette={
-  lava:[0xff5920,0xffdb42],sky:[0xfffce3,0xffdf64],ice:[0xffffff,0xc9efff],
+  moon:[0xffeb98,0xb4dcff],lava:[0xff5920,0xffdb42],sky:[0xfffce3,0xffdf64],ice:[0xffffff,0xc9efff],
   amazon:[0xc6ff58,0xffee64],deep:[0x96f7ff,0xf3ffff],squirrel:[0xe76f22,0xffcc48],
   desert:[0xffe0a0,0xffcc71],home:[0xffffff,0xffffff]
  }[id]
