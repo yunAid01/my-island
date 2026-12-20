@@ -35,6 +35,13 @@ export function trail(side:number){
     remaining-=d
     target=q
    }
+   // Leave the silhouette of the owner clear in the fixed front camera.
+   const dz=Math.abs(owner.z-target.z)
+   const width=Math.max(0,1-1.6*Math.abs(owner.x-target.x)/Math.max(.01,dz))
+   const offset=side*(1.15+i*.94)*width
+   if(offset && [.33,.67,1].every(f=>floor(target.x+offset*f,target.z)!==null)){
+    target={x:target.x+offset,z:target.z}
+   }
    const avoid=(q:Point,r:number)=>{
     const d=gap(target,q)
     if(d>=r)return
