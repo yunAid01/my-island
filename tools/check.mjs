@@ -18,6 +18,22 @@ const server=createServer(async(req,res)=>{
 }).listen(4173,'127.0.0.1')
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
+ const clients=await Promise.all([0,1].map(async role=>{
+  const page=await browser.newPage({viewport:{width:480,height:680}})
+  await page.goto('http://127.0.0.1:4173/')
+  await page.selectOption('#mode',String(role))
+  await page.fill('#pass',process.env.ISLAND_PASS)
+  await page.click('form button')
+  return page
+ }))
+ try{
+  await Promise.all(clients.map(async (page,i)=>{
+   await page.waitForFunction(name=>document.querySelector('#linkState')?.textContent.includes(name+' · 함께 산책 중'),i?'윤꾸익':'박꾸익',{timeout:75000})
+   assert.equal(await page.isVisible('#switch'),false)
+  }))
+  console.log('paired sessions exchanged positions')
+  await clients[0].screenshot({path:'screen-pair.jpg'})
+ }finally{await Promise.all(clients.map(p=>p.close()))}
  for(const [width,height] of [[1280,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height}})
   const errors=[]
@@ -35,6 +51,7 @@ try{
   await page.click('#zoom')
   await page.click('#wave')
   await page.screenshot({path:'screen-'+width+'.jpg'})
+  console.log('tools',width)
   await page.click('#tools')
   await page.waitForSelector('#studio[open]')
   await page.screenshot({path:'screen-tools-'+width+'.jpg'})
@@ -55,6 +72,7 @@ try{
     await page.keyboard.press('KeyT')
     await page.waitForSelector('#studio[open]')
    }
+   console.log('planting',width)
    await finish('[data-job="plant0"]')
    await page.click('[data-job="tab3"]')
    await page.click('[data-job="can0"]')
@@ -75,6 +93,7 @@ try{
    await page.screenshot({path:'screen-annex.jpg'})
   }
   await page.keyboard.press('Escape')
+  console.log('bag',width)
   await page.click('#satchel')
   await page.getByRole('button',{name:/도감 ·/}).click()
   assert.equal(await page.locator('#fishBook article').count(),108)

@@ -113,6 +113,10 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #use,#stopWalk{background:#15796b;color:white}
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
+#mode{border:2px solid #9cccbc;border-radius:18px;padding:10px;background:#fffdf4;color:#145349;font:inherit;margin-bottom:10px}
+body.online :is(#switch,#depart,#board){display:none}
+#linkState{position:absolute;top:14vh;left:4vw;font-size:13px;color:#fff;background:#185850e6;padding:10px 13px;max-width:44vw}
+:is(.walking,.working,.tour,.fishing,.indoors) #linkState{display:none}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
@@ -125,10 +129,10 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 <use href="#fir" transform="translate(88 169) scale(.69)"/><use href="#fir" transform="translate(354 173) scale(.87)"/>
 <path d="M218 178q27 7-4 17M33 188h26M328 207h34" stroke="#fff6cc" stroke-width="5" stroke-linecap="round" fill="none"/>
 <path d="M219 20c-22-13-6-24 0-15 9-10 21 4 0 15" fill="#e66357"/></svg>
-<form><label for="pass">둘만의 입장 암호</label><input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required><button>섬에 들어가기</button><p id="error" role="alert"></p></form>
+<form><label for="pass">둘만의 입장 암호</label><input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required><select aria-label="플레이 방식" id="mode"><option value="-1">한 기기에서 플레이</option><option value="0">온라인 · 윤꾸익</option><option value="1">온라인 · 박꾸익</option></select><button>섬에 들어가기</button><p id="error" role="alert"></p></form>
 </main></section>
 <section id="game" hidden><canvas id="view"></canvas>
-<header><b id="place">꾸익 섬</b><span id="score"></span></header>
+<button id="linkState" hidden>연결 중</button><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
 <div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button><button id="use" hidden></button><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button><button id="wave">손 흔들기</button><button onclick="location.reload()">나가기</button></footer>
@@ -146,6 +150,8 @@ form.onsubmit=async e=>{
  try{
  const r=await fetch('/api/game',{method:'POST',body:document.getElementById('pass').value,cache:'no-store'})
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
+ document.body.dataset.role=document.getElementById('mode').value
+ document.body.dataset.channel=r.headers.get('X-Island-Room')||''
  form.reset()
  const url=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))
  try{await import(url)}finally{URL.revokeObjectURL(url)}

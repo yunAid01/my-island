@@ -54,6 +54,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  function depart(alone:boolean){
+  if(document.body.classList.contains('online'))alone=true
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   environment(false);restore()
@@ -133,7 +134,13 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ function join(i:number,variant:number){
+  if(visible()||trip.busy()||trip.where()!=='home'||i<=0)return
+  seed=variant
+  select(i)
+  depart(true)
+ }
+ return {join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})

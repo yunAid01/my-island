@@ -1,3 +1,6 @@
+import {connect} from './render/live.ts'
+import {samePlace} from './world/pair.ts'
+import {ids,names} from './world/terrain.ts'
 import {autoWalk} from './render/autowalk.ts'
 import {interior} from './render/room.ts'
 import {errands} from './render/errands.ts'
@@ -62,6 +65,16 @@ const teams=[
  {follow:trail(1),pets:[walker(scene,'pajamas'),walker(scene,'wawa')]}
 ]
 let active:0|1=0, wave=0,zoom=1,until=0
+const role=Number(document.body.dataset.role)
+const live=(role===0||role===1)&&document.body.dataset.channel?connect(role,document.body.dataset.channel):null
+delete document.body.dataset.channel
+const badge=el('linkState')
+if(live){
+ active=role===1?1:0
+ document.body.classList.add('online')
+ badge.hidden=false
+ window.addEventListener('pagehide',()=>live.stop())
+}
 const keys=new Set<string>(),clock=new T.Clock()
 const pad=el('pad'),knob=el('knob')
 let dx=0,dz=0,touch=-1
@@ -122,7 +135,7 @@ function notice(text:string){
 }
 function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
 function swap(){
- if(tour.trip.solo()>=0)return
+ if(live||tour.trip.solo()>=0)return
  active=active===0?1:0
  el('switch').textContent=(active?'박꾸익':'윤꾸익')+'  ⇄'
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
@@ -193,9 +206,17 @@ el('view').addEventListener('click',e=>{
   }
  })
  if(picked<0)return
+ if(picked!==active&&live){greet();return}
  if(picked!==active)swap()
  studio.show()
 })
+badge.onclick=()=>{
+ const peer=live?.partner()
+ if(!peer||peer.zone==='room'||peer.zone==='travel')return
+ if(samePlace(peer,tour.trip.where(),tour.trip.seed())){greet();return}
+ if(tour.trip.where()!=='home'){el('openAtlas').click();return}
+ tour.join(ids.indexOf(peer.zone),peer.seed)
+}
 let previous=0
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
@@ -205,6 +226,9 @@ const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
+ const me=players[active].root
+ const peer=live?.partner()
+ if(live&&room.inside())live.update({role,zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt)
@@ -212,11 +236,34 @@ function frame(){
   renderer.render(room.room,room.camera);return
  }
  const walked=walks.step(elapsed)
+ if(software&&studio.open()){studio.tick(t);return}
  water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
+ if(live){
+  const id=tour.trip.where()
+  live.update({role,zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:me.rotation.y,wave:t<wave,
+   action:task.action||(angler.casting()?'fish':''),age:task.action?Math.min(task.dt,2):0})
+  const partner=players[active===0?1:0].root
+  const shared=peer&&samePlace(peer,id,tour.trip.seed())
+  if(!sailing&&!tour.visible()){
+   const was=partner.visible
+   partner.visible=!!shared
+   if(peer&&shared){
+    const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
+    const u=was&&d<6?1-Math.exp(-elapsed*13):1
+    partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
+    partner.rotation.y=peer.yaw
+    walked[1-active]=d<6?d*u:0
+   }
+  }
+  const status=!peer?(live.ready()?'상대 기다리는 중':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?'항해 중':
+   shared?(peer.wave?'손 흔드는 중 ♥':peer.action==='fish'?'낚시 중':'함께 산책 중'):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
+  const line=(active?'윤꾸익':'박꾸익')+' · '+status
+  if(badge.textContent!==line)badge.textContent=line
+ }
  angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
@@ -277,13 +324,13 @@ function frame(){
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
  const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z))
- if(!walks.busy()&&!blocked&&(tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
+ if(!walks.busy()&&!blocked&&(live||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  if(speed>.04)p.rotation.y=Math.atan2(x,z)
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)
-  actor.animate(t+i*.46,distance>.001?1:0,t<wave,distance)
+  actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance)
  })
  players.forEach((actor,i)=>{
   const lift=id==='moon'?jumpHeight(t-jumps[i]!):0
@@ -294,6 +341,7 @@ function frame(){
  const joy=angler.joy()
  const attack=jobs.attack(t)
  players.forEach((actor,i)=>actor.work(i===active?(task.action||(attack>=0?'build':'')):'',task.action?task.dt:attack))
+ if(peer&&peer.action&&peer.action!=='fish')players[active===0?1:0].work(peer.action,peer.age)
  players[active].cheer(t,joy.lift,joy.pose)
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
