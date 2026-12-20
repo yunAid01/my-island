@@ -1,3 +1,4 @@
+import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
 import {carving,type Cut} from './carvings.ts'
 import * as T from 'three'
 import {habitat} from '../world/biome.ts'
@@ -15,7 +16,7 @@ const colors={
  squirrel:[0xa35133,0x463337,0xfff2da,0xffc955,0xea7034,0xb46532]
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
- const points=habitat(id,seed),buckets=new Map<Cut,{matrix:T.Matrix4,c:number,motion:number}[]>()
+ const points=habitat(id,seed),buckets=new Map<Cut|Anatomy,{matrix:T.Matrix4,c:number,motion:number}[]>()
  const obj=new T.Object3D(),base=new T.Object3D()
  base.scale.set(1/span,1/rise,1/span)
  const dark=0x372739,cream=0xffecd0
@@ -24,7 +25,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   base.position.set(x/span,y/rise,z/span)
   base.rotation.y=yaw
   base.updateMatrix()
-  function piece(cut:Cut,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,motion=0){
+  function piece(cut:Cut|Anatomy,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,motion=0){
    obj.position.set(u,v,w);obj.scale.set(a,b,d);obj.rotation.set(0,0,angle);obj.updateMatrix()
    let parts=buckets.get(cut)
    if(!parts){parts=[];buckets.set(cut,parts)}
@@ -52,9 +53,28 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    piece('shell',tint,0,3.7,0,.74,.25,1.1,0,1)
    for(const s of [-1,1])piece('wing',0x287397,s*.79,3.78,0,1.16,.13,.8,s*.18,1)
    piece('pin',0x317a89,0,3.7,-1.39,.075,.075,1.16,0,1)
+  }else if(kind.includes('토끼')){
+   const sky=id==='sky'
+   piece('hare',tint,0,.409,-.103,.361,.392,.461)
+   piece('head',tint,0,.83,.176,.459,.393,.384)
+   piece('chest',cream,0,.706,.537,.191,.105,.091)
+   piece('beak',dark,0,.752,.623,.048,.035,.018)
+   piece('tail',cream,0,.356,-.544,.159,.138,.146)
+   eyes(.857,.554,.174)
+   for(const s of [-1,1]){
+    const tilt=sky?-s*.63:s>0?-.11:.32
+    const h=sky?.341:s>0?.456:.39
+    piece('lop',tint,s*.216,1.36,.153,.121,h,.109,tilt)
+    piece('lop',sky?0x89d9fc:0xffb7aa,s*.216,1.36,.201,.063,h*.72,.073,tilt)
+    piece('haunch',tint,s*.269,.286,-.167,.194,.279,.353)
+    piece('paw',tint,s*.286,.087,.126,.137,.087,.277)
+    piece('paw',cream,s*.141,.296,.311,.084,.192,.113,s*.25)
+    piece('streak',0xffaa91,s*.31,.774,.536,.066,.036,.029)
+   }
   }else if(i<=2){
    const bird=/새|박쥐/.test(kind),fish=kind==='흰동가리',h=bird?1.55:fish?1.33:.43
-   piece('shell',tint,0,h,0,.42,.39,.55)
+   const form=bird?kind==='붉은박쥐'?'bat':'finch':fish?'puffer':kind.includes('도마뱀')?'horse':kind.includes('여우')?'dune':kind.includes('다람쥐')?'nut':kind==='펭귄'?'owl':'moss'
+   piece(form,tint,0,h,0,.42,.39,.55)
    piece('head',tint,0,h+.29,.27,.438,.4,.396)
    piece('chest',cream,0,h-.05,.36,.32,.3,.23)
    eyes(h+.34,.676)
@@ -62,7 +82,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    for(const s of [-1,1]){
     if(bird||fish||kind==='펭귄')piece('wing',tint,s*.49,h,0,.285,.079,.28,s*.32,.25)
     else{
-     piece('ear',tint,s*.245,h+.689,.2,.134,kind.includes('토끼')?.41:.215,.14,-s*.22)
+     piece('ear',tint,s*.245,h+.689,.2,.134,.215,.14,-s*.22)
      piece('paw',tint,s*.207,.15,.135,.174,.15,.22)
     }
    }
@@ -94,7 +114,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   `)
  }
  for(const [cut,parts] of buckets){
-  const geometry=carving(cut).clone()
+  const geometry=(isAnatomy(cut)?anatomy(cut):carving(cut)).clone()
   geometry.setAttribute('drift',new T.InstancedBufferAttribute(new Float32Array(parts.map(p=>p.motion)),1))
   const mesh=new T.InstancedMesh(geometry,mat,parts.length)
   parts.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,new T.Color(p.c))})

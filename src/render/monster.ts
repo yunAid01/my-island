@@ -1,6 +1,7 @@
+import {anatomy,groundForms,airForms} from './anatomy.ts'
 import {carve} from './carvings.ts'
 import * as T from 'three'
-import {batch,group} from './toys.ts'
+import {batch,group,shape} from './toys.ts'
 import type {Region} from '../world/terrain.ts'
 
 // Order follows each island's ground and air entries in the resident roster.
@@ -105,14 +106,16 @@ export function monster(model:T.Group,id:Region,variant:number){
  const body=group(model),shell=group(body)
  const flat=air&&id==='sky'
  const h=flat?.194:air?.37:.48
- const w=flat?.64:air?.41:.54
- carve('shell',shell,c,0,0,0,w,h,.54)
+ const form=(air?airForms:groundForms)[id]
+ const w=flat?.64:air?.41:id==='lava'?.65:id==='sky'?.45:id==='amazon'?.62:.54
+ const torso=shape(body,anatomy(form),c,0,0,0,w,h,.54)
+ torso.name='torso'
  carve('chest',shell,cream,0,-.29*h,.346,w*.79,h*.64,.214)
  crown(shell,id,air,c,a)
  for(const s of sides){
   carve('eye',shell,ink,s*.17,.061,.56,.059,.076,.049)
   carve('spark',shell,cream,s*.17-.01,.09,.61,.019)
-  carve('streak',shell,0xff967a,s*.286,-.03,.536,.051,.029,.034)
+  carve('streak',shell,0xff967a,s*w*.55,-.03,.484,.061,.033,.054)
  }
  carve('beak',shell,air?0xffbe46:ink,0,-.04,.581,.069,.044,air?.095:.027)
  batch(shell)
@@ -126,20 +129,23 @@ export function monster(model:T.Group,id:Region,variant:number){
    return 1.49+.19*Math.sin(phase*3)-.041*flap
   }
  }
- const feet=sides.map(s=>carve('paw',model,a,s*.246,.128,0,.167,.128,.224))
+ const stance=id==='lava'?.346:id==='sky'?.168:id==='amazon'?.31:.246
+ const feet=sides.map(s=>carve('paw',model,a,s*stance,.128,0,stance*.67,.128,id==='ice'?.299:.224))
  return (t:number,phase:number)=>{
   const cycle=t*pace+phase
   const push=Math.sin(cycle)
+  const spring=id==='sky'||id==='squirrel'
+  const arc=spring?Math.max(0,push):0
   const lift=Math.cos(cycle)
   feet.forEach((foot,i)=>{
    const sign=i?1:-1
    foot.position.z=.052+sign*.18*push
    foot.position.y=.128+.108*Math.max(0,sign*lift)
   })
-  body.position.y=.591+.045*lift*lift
-  body.position.x=-.058*lift
+  body.position.y=.591+.045*lift*lift+.092*arc
+  body.position.x=-(id==='lava'?.084:.058)*lift
   body.rotation.z=.095*lift
-  body.rotation.x=.046*Math.sin(2*cycle)
+  body.rotation.x= .046*Math.sin(2*cycle)-.13*arc
   return 0
  }
 }

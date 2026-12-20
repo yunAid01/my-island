@@ -1,3 +1,5 @@
+import {anatomy,groundForms,airForms} from './anatomy.ts'
+import {shape} from './toys.ts'
 import {carve} from './carvings.ts'
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
@@ -8,7 +10,7 @@ export function rareAnimal(g:T.Group,id:Region){
  const color={home:0xfff7df,ice:0xb4efff,desert:0xffba66,deep:0x7069de,sky:0x49d4c6,amazon:0xffc637,lava:0xfff2a9,squirrel:0xffe5ba}[id]
  const accent=id==='ice'?0x7d79ec:id==='desert'?0xed7650:0xff95a9
  if(ray){
-  carve('shell',g,color,0,.58,0,.94,.28,1.19)
+  shape(g,anatomy('ray'),color,0,.58,0,.94,.28,1.19)
   carve('pin',g,0x72e9fe,0,.56,-1.54,.066,.08,1.38)
   for(const s of [-1,1]){
    carve('wing',g,color,s*1.14,.61,0,1.34,.147,.71).rotation.z=s*.16
@@ -16,11 +18,22 @@ export function rareAnimal(g:T.Group,id:Region){
    for(let k=0;k<4;k++)carve('spark',g,ivory,s*(.68+.35*k),.8+.027*k,0,.058)
   }
  }else{
-  carve('coat',g,color,0,.55,-.18,.52,.51,.71)
+  const hare=id==='home'
+  const form=hare?'hare':bird||dragon?airForms[id]:groundForms[id]
+  shape(g,anatomy(form),color,0,.55,-.18,frog?.65:.52,frog?.39:.51,fox?.87:.71)
+  if(hare)carve('tail',g,ivory,0,.475,-.878,.229,.18,.198)
   carve('chest',g,ivory,0,.43,.265,.36,.37,.26)
   carve('head',g,color,0,1.03,.34,.66,frog?.39:.55,.56)
   for(const s of [-1,1]){
-   carve('paw',g,color,s*.27,.158,.14,.225,.161,.27)
+   if(hare){
+    shape(g,anatomy('haunch'),color,s*.396,.417,-.274,.266,.39,.489)
+    carve('paw',g,color,s*.407,.127,.116,.208,.127,.416)
+    carve('paw',g,ivory,s*.22,.417,.406,.123,.255,.148).rotation.z=s*.24
+    for(const dx of [-.05,.05])carve('streak',g,accent,s*.407+dx,.131,.526,.012,.044,.012)
+    const lean=s>0?-.43:.14
+    shape(g,anatomy('lop'),color,s*.34,1.864,.31,.19,s>0?.61:.69,.155).rotation.z=lean
+    shape(g,anatomy('lop'),accent,s*.34,1.864,.378,.105,s>0?.448:.505,.114).rotation.z=lean
+   }else carve('paw',g,color,s*.27,.158,.14,.225,.161,.27)
    if(fox){
     const w=id==='ice'?.285:.36
     carve('ear',g,color,s*.415,1.639,.29,w,.47,.26).rotation.z=-s*.24
@@ -29,11 +42,11 @@ export function rareAnimal(g:T.Group,id:Region){
    }else if(frog){
     carve('cap',g,color,s*.37,1.33,.47,.245)
     carve('paw',g,color,s*.48,.29,-.26,.37,.24,.42)
-   }else if(id==='home'||id==='squirrel'){
-    const h=id==='home'?.67:.24
+   }else if(id==='squirrel'){
+    const h=.24
     carve('ear',g,color,s*.31,1.42+h*.55,.31,.177,h,.14).rotation.z=-s*.23
     carve('ear',g,accent,s*.31,1.42+h*.55,.401,.104,h*.76,.068).rotation.z=-s*.23
-   }else{
+   }else if(!hare){
     for(let k=0;k<4;k++)
      carve('wing',g,dragon?[0xf99094,0xffcf5c,0x7fd58e,0x9c9cfa][k]!:k%2?gold:ivory,
       s*(.78+.21*k),.57+.238*k,-.2,.64,.145,.235).rotation.z=s*.58
