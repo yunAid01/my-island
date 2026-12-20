@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {settlement,perform,stage,prices,regrowth} from '../src/world/settlement.ts'
+import {celebrate} from '../src/world/celebrate.ts'
+test('seed, water, real-time growth, reload, harvest and sale only pay once',()=>{
+ let s=settlement(null)
+ const act=(type,now=0)=>perform(s,{type,i:0},now)
+ assert.equal(act('water'),false)
+ assert.ok(act('plant'))
+ assert.equal(act('water'),false)
+ assert.ok(act('can'))
+ assert.equal(act('can'),false)
+ assert.ok(act('water',10))
+ assert.equal(act('water',20),false)
+ assert.equal(act('harvest',500),false)
+ s=settlement(JSON.stringify(s))
+ assert.equal(stage(s.plots[0],1000000),3)
+ assert.ok(act('harvest',1000000))
+ assert.equal(act('harvest',1000000),false)
+ assert.equal(s.stock[0],1)
+ assert.ok(act('sell'))
+ assert.equal(act('sell'),false)
+})
+test('tool and wood costs, regrowth, one shared build and capped upgrades',()=>{
+ const s=settlement(null)
+ const act=(type,i=0,t=100)=>perform(s,{type,i},t)
+ assert.equal(act('chop'),false)
+ assert.ok(act('axe'))
+ assert.equal(act('build'),false)
+ for(let i=0;i<3;i++)assert.ok(act('chop',i))
+ assert.equal(s.wood,9)
+ assert.equal(act('chop'),false)
+ assert.ok(act('chop',0,100+regrowth))
+ s.miles=9999
+ assert.ok(act('build'))
+ assert.equal(act('build'),false)
+ assert.equal(s.wood,12-prices.build.wood)
+ s.wood=100
+ for(let j=0;j<3;j++)assert.ok(act('upgrade'))
+ assert.equal(act('upgrade'),false)
+ assert.deepEqual(s.levels,[3,0])
+ assert.equal(act('upgrade',-1),false)
+ assert.deepEqual(settlement('{'),settlement(null))
+})
+test('catch celebration lifts off, lands and restores the walking camera',()=>{
+ assert.equal(celebrate(0).lift,0)
+ assert.ok(celebrate(.94).lift>.2)
+ assert.equal(celebrate(1.9).lift,0)
+ assert.equal(celebrate(3.6).focus,0)
+})
