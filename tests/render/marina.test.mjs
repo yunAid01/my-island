@@ -20,8 +20,14 @@ test('eight full-size rides sit on separate berths and the same objects sail and
  for(const b of berths){
   const ride=boats.get(b.id)
   const bounds=new Box3().setFromObject(ride.root,true)
+  // Compare draft in level water. Clearance below uses the actual rolled geometry.
+  const roll=ride.root.rotation.x
+  ride.root.rotation.x=0
+  ride.root.updateWorldMatrix(true,true)
+  const level=new Box3().setFromObject(ride.root,true)
+  ride.root.rotation.x=roll
   const keel=b.id==='moon'?port.y:tideLine+heave(b.x,b.z,0)+(draft(b.id)?-draft(b.id):.24)
-  assert.ok(Math.abs(bounds.min.y-keel)<.02,b.id+' keel '+bounds.min.y+' '+keel)
+  assert.ok(Math.abs(level.min.y-keel)<.02,b.id+' keel '+level.min.y+' '+keel)
   assert.ok(bounds.min.x>1.8||bounds.max.x< -1.8,b.id)
   assert.ok(boxes.every(box=>!bounds.intersectsBox(box)),b.id+' clearance')
   boxes.push(bounds)
