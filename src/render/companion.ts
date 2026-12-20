@@ -4,7 +4,7 @@ import {oval,group,shape,batch} from './toys.ts'
 export function companion(scene:T.Scene,dragon:boolean){
  const root=group(scene),body=group(root,0,.38,0),face=group(body,0,.35,.23)
  const coat=dragon?0x5cceac:0xfff9e9,cream=0xffe7af,ink=0x382638
- const ears:T.Mesh[]=[],wings:T.Group[]=[]
+ const ears:T.Mesh[]=[],wings:T.Group[]=[],paws:T.Mesh[]=[]
  const trunk=group(body),mask=group(face)
  oval(trunk,coat,0,0,0,.37,.31,.43)
  oval(trunk,dragon?cream:0xf26458,0,.14,.24,.33,.12,.26)
@@ -12,7 +12,10 @@ export function companion(scene:T.Scene,dragon:boolean){
  oval(mask,coat,0,0,0,.48,.397,.41)
  const eyes=group(face)
  for(const s of [-1,1]){
-  for(const z of [-.18,.21])oval(root,coat,s*.21,.124,z,.127,.124,.162)
+  for(const z of [-.18,.21]){
+   const paw=oval(root,coat,s*.21,.124,z,.127,.124,.162)
+   paw.name='paw-'+paws.length;paws.push(paw)
+  }
   oval(eyes,ink,s*.177,0,.381,.047,.062,.041)
   oval(eyes,0xffffff,s*.177-.012,.021,.414,.015)
   oval(mask,0xf99084,s*.29,-.09,.322,.072,.038,.04).rotation.y=s*.66
@@ -34,12 +37,22 @@ export function companion(scene:T.Scene,dragon:boolean){
  if(dragon)for(let i=0;i<3;i++)oval(tail,cream,0,.224+i*.024,-.11-i*.13,.052,.117-i*.018,.075)
  else oval(tail,coat,0,.24,-.33,.17)
  batch(mask);batch(trunk)
- return {root,idle(t:number){
-  body.position.y=.38+.012*Math.sin(t*3)
+ let phase=0
+ function animate(t:number,distance=0){
+  phase=(phase+distance*Math.PI/.32)%(2*Math.PI)
+  const walk=distance>.0001?1:0
+  paws.forEach((paw,i)=>{
+   const q=phase+((i===0||i===3)?0:Math.PI)
+   paw.position.y=.124+walk*.09*Math.max(0,Math.cos(q))
+   paw.position.z=(i%2?.21:-.18)+walk*.09*Math.sin(q)
+   paw.rotation.x=walk*.23*Math.sin(q)
+  })
+  body.position.y=.38+.012*Math.sin(t*3)+walk*.033*Math.abs(Math.sin(phase))
   face.rotation.set(-.14+.039*Math.sin(t*2),.27*Math.sin(t*1.37),.087*Math.sin(t*1.6))
   tail.rotation.y=.55*Math.sin(t*(dragon?3:6))
   eyes.scale.y=(t+.4)%3.2<.125?.1:1
   for(const ear of ears)ear.rotation.x=.14*Math.sin(t*3-.6)
   wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*.25*Math.sin(t*5))
- }}
+ }
+ return {root,animate,idle:(t:number)=>animate(t,0)}
 }
