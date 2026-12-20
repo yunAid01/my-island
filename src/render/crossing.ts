@@ -78,7 +78,7 @@ export function crossing(scene:T.Scene,id:Region){
  }
  batch(school)
  const camera=new T.PerspectiveCamera(42,1,.1,320)
- function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false){
+ function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false,solo=-1){
   time.value=t
   globe.material.uniforms.ratio!.value=innerWidth/innerHeight
   ocean.material.uniforms.back!.value=returning?1:0
@@ -89,7 +89,7 @@ export function crossing(scene:T.Scene,id:Region){
   const y=rail?7+galaxyHeight(x):sail?.179+.07*Math.cos(t*2):dive?1.21*Math.cos(x*.11):7+1.47*Math.sin(x*.125)
   const pos=mount.position
   pos.set(x,y,z)
-  convoy(pos,t,f.u)
+  convoy(pos,t,f.u,solo)
   const trajectory=motion(x,id)
   mount.rotation.set(-trajectory.bank,trajectory.yaw,trajectory.pitch,'YXZ')
   if(rail)alignTrain(mount,galaxyHeight,x,7+wheelContact)

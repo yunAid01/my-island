@@ -79,15 +79,6 @@ export function breeze(scene:T.Scene){
    }
   }
  }
- for(let i=-11;i<=11;i++){
-  const x=i*.312
-  box(root,i%2?0xb67646:0xc08852,-11.5+x,.1+.16*Math.cos(x*.45),0,.302,.13,2.02)
-  if(i%5===0)for(const s of [-1,1]){
-   box(root,0x965530,-11.5+x,.12,s*1.03,.19,1.7,.19)
-   box(root,0xf4be76,-11.5+x,.99,s*1.03,.23,.09,.23)
-  }
- }
- for(const s of [-1,1])box(root,0x824d30,-11.5,.83,s*1.03,6.52,.14,.13)
  for(let i=0;i<110;i++){
   const a=i*2.39996,r=coast(a)-.71-random()*1.15,x=r*Math.cos(a),z=r*Math.sin(a)
   const y=homeHeight(x,z)

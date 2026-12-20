@@ -1,3 +1,4 @@
+import {labor} from './labor.ts'
 import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
 import {face} from './expression.ts'
@@ -58,7 +59,18 @@ export function friend(scene:T.Scene,park:boolean){
  }
  let phase=0
  const seated=ridingLimbs(root,park)
- return {root,ridePose(t:number,inverse:T.Quaternion,sit=1){
+ return {root,work:labor(root,body,head,arms,legs),cheer(t:number,lift:number,pose:number){
+  if(pose<=0)return
+  dress(t,true)
+  body.position.y+=lift
+  head.rotation.z=.13*pose*Math.sin(t*5)
+  head.rotation.x+=.18*pose
+  legs.forEach((leg,i)=>{
+   leg.rotation.x=lift*(i?.58:-.85)
+   arms[i]!.rotation.x=-1.77*pose
+   arms[i]!.rotation.z=(i?1:-1)*(.25+pose*.29)
+  })
+ },ridePose(t:number,inverse:T.Quaternion,sit=1){
   seated.rig.visible=true
   body.position.y=0;body.rotation.y=0;head.position.y=1.39
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))

@@ -1,3 +1,5 @@
+import {trophy} from './trophy.ts'
+import {celebrate} from '../world/celebrate.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
@@ -5,21 +7,6 @@ import {carve} from './carvings.ts'
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 const red=0xef493d,gold=0xffbf48,navy=0x24404f,cream=0xfff7dc
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
-
-function catchModel(root:T.Group){
- const fish=group(root)
- const scales=new T.MeshStandardMaterial({roughness:.38})
- oval(fish,cream,0,-.31,0,.171,.325,.133).material=scales
- oval(fish,cream,.082,-.326,0,.098,.246,.131)
- for(const side of [-1,1]){
-  const tail=carve('leaf',fish,gold,side*.084,-.682,0,.086,.16,.051)
-  tail.rotation.z=side*.55
-  carve('wing',fish,gold,-.047,-.363,side*.122,.1,.073,.026).rotation.z=.5
-  oval(fish,navy,.048,-.167,side*.117,.04,.046,.022)
-  oval(fish,cream,.058,-.151,side*.134,.013)
- }
- return {fish,scales}
-}
 
 export function angling(scene:T.Scene){
  const root=group(scene),grip=group(root,-.48,.88,.31)
@@ -31,13 +18,19 @@ export function angling(scene:T.Scene){
  oval(grip,gold,-.134,-.094,-.133,.028,.068,.068)
  batch(grip)
 
+ const scoop=group(root)
+ const hoop=group(scoop,0,0,1.58)
+ shape(scoop,tube,0xb5773d,0,0,.54,.043,1.25,.043).rotation.x=Math.PI/2
+ shape(hoop,new T.TorusGeometry(.47,.041,6,26),gold,0,0,0).rotation.x=Math.PI/2
+ hoop.add(new T.Mesh(new T.ConeGeometry(.46,.49,14,4,true).translate(0,-.245,0).rotateZ(Math.PI),new T.MeshBasicMaterial({color:cream,wireframe:true})))
  const float=group(root)
  oval(float,cream,0,0,0,.119,.154,.119)
  oval(float,red,0,.071,0,.122,.105,.122)
  shape(float,tube,navy,0,.2,0,.021,.203,.021)
  oval(float,gold,0,.31,0,.048)
  batch(float)
- const {fish,scales}=catchModel(root)
+ const fish=group(root),display=trophy(fish)
+ const stars=Array.from({length:7},()=>carve('spark',root,gold,0,0,0,.12,.15,.075))
  const pool=group(root,0,0,3.45)
  const ring=new T.RingGeometry(.942,1,40)
  ring.rotateX(-Math.PI/2)
@@ -65,14 +58,14 @@ export function angling(scene:T.Scene){
   rig.setMatrixAt(i,segment.matrix)
   end.copy(point)
  }
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45)=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(!root.visible)return
   root.position.copy(actor.position)
   root.rotation.y=actor.rotation.y
   const t=Math.max(0,seconds),water=waterY-root.position.y
   const cast=phase==='cast'?ease(t/.7):1
-  const landed=phase==='caught',reel=landed||phase==='miss'?ease(t/.58):0
+  const landed=phase==='caught',reel=landed||phase==='miss'?ease(t/.78):0
   const bite=phase==='bite'?ease(t/.13)*(.7+.3*Math.sin(18*t)):0
   const angle=.56+.87*(1-cast)+.49*reel-.19*bite+.018*Math.sin(t*4)
   grip.rotation.set(-angle,-.27-.33*reel,0,'YXZ')
@@ -91,21 +84,53 @@ export function angling(scene:T.Scene){
    T.MathUtils.lerp(1.82,water+.056+.045*Math.sin(t*5)-.29*bite,cast)
     +1.48*Math.sin(Math.PI*cast)+(2.09-water)*reel+.53*Math.sin(Math.PI*reel),
    .94+(distance-.94)*cast-(distance-1.08)*reel)
+  if(landed){
+   const arc=Math.sin(Math.PI*reel)
+   hook.x=-.10*reel+.19*arc*Math.sin(19*t)
+   hook.y=water+.04+(1.65-water)*reel+1.85*arc
+  }
   float.rotation.z=.11*Math.sin(t*4)+bite*.48
   for(let j=1;j<=cord;j++){
    const u=j/cord
    point.lerpVectors(tip,hook,u)
+   if(landed)point.y-=.025*u*(1-u)
+   else {
    point.x-=.31*Math.sin(float.rotation.z)*u
    point.y+=.31*Math.cos(float.rotation.z)*u-(.12+.24*(1-cast))*(1-bite)*4*u*(1-u)
+   }
    link(count+j-1,.009)
   }
   rig.instanceMatrix.needsUpdate=true
   fish.visible=landed
   if(landed){
-   scales.color.setHex(color)
-   fish.position.copy(hook);fish.position.y-=.112
-   fish.rotation.set(.16*Math.cos(14*t),.34*Math.sin(11*t),.31*Math.sin(17*t))
+   const mouth=display(name,color,t+.46*reel)
+   const {pose,lift}=celebrate(t)
+   const take=ease((t-.78)/.28)
+   const flick=.31*(1-take)+.08
+   fish.rotation.set(.22*Math.cos(17*t),.21*Math.sin(18*t),-Math.PI/2*(1-take)+flick*Math.sin(23*t))
+   fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
+   fish.position.lerp(point.set(0,.97+lift,.61),take)
   }
+  const show=landed&&t>.65
+  grip.visible=rig.visible=!net&&(!landed||t<.8)
+  float.visible=!net&&!landed
+  scoop.visible=net&&t<.83
+  scoop.position.set(-.2,.86,.19)
+  scoop.rotation.x=.41-.99*reel
+  hoop.rotation.x=-scoop.rotation.x
+  if(net&&landed){
+   const anchor=point.set(0,0,1.58).applyQuaternion(scoop.quaternion).add(scoop.position)
+   fish.position.lerp(anchor,1-ease((t-.56)/.28))
+  }
+  stars.forEach((star,i)=>{
+   star.visible=show&&t<2.7
+   if(!star.visible)return
+   const u=(t-.65)/2.05,a=i*2.4
+   star.position.set(Math.cos(a)*(1+u),1.3+Math.sin(a)*.78+u,.24)
+   star.rotation.z=t*3+i
+   star.scale.setScalar(.17*Math.sin(Math.PI*u))
+  })
+  pool.position.x=0
   pool.position.z=distance
   pool.position.y=water+.068
   pool.visible=cast>.96&&reel<1

@@ -1,4 +1,6 @@
-import {pond,exhibit} from './waters.ts'
+import {deck} from './deck.ts'
+import {depthAt} from './basins.ts'
+import {exhibit} from './waters.ts'
 import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
@@ -26,8 +28,10 @@ function skyFloor(x:number,z:number,seed:number){
  return floor
 }
 export function ground(id:Region,seed:number,wx:number,wz:number){
- const basin=pond(id)
- if(basin&&Math.hypot(wx-basin.x,wz-basin.z)<basin.r+.13)return null
+ const plank=deck(id,seed,wx,wz)
+ if(plank!==null)return plank
+ const basin=depthAt(id,wx,wz)
+ if(basin)return basin.shallow?basin.y-.24:null
  if(id==='home'&&Math.abs(wx-exhibit.x)<3.32&&Math.abs(wz-exhibit.z)<2.48)return null
  const dock=harbor(id,seed)
  if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y

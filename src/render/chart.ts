@@ -3,7 +3,7 @@ import {ids,names,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
 import {islet} from './islets.ts'
 
-export function installChart(select:(i:number)=>void,depart:()=>void){
+export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>void){
  const panel=document.createElement('dialog')
  panel.id='chart'
  panel.setAttribute('aria-label','꾸익 군도 지도')
@@ -15,10 +15,11 @@ export function installChart(select:(i:number)=>void,depart:()=>void){
  <h2>꾸익 군도</h2><button id="fold" aria-label="지도 닫기">×</button>
  <div class="routes"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg></div></div>
  <div class="legend"><div aria-live="polite"><b></b><span></span><p></p></div>
- <div class="go"><button id="look">지형 보기</button><button id="board">출발하기</button></div></div>`
+ <div class="go"><button id="look">지형 보기</button><button id="single">혼자 가기</button><button id="board">같이 가기</button></div></div>`
  document.body.append(panel)
  const routes=panel.querySelector('.routes')!
  const board=panel.querySelector<HTMLButtonElement>('#board')!
+ const single=panel.querySelector<HTMLButtonElement>('#single')!
  let picked:Region='home'
  function choose(id:Region){
   picked=id
@@ -26,7 +27,7 @@ export function installChart(select:(i:number)=>void,depart:()=>void){
   panel.querySelector('b')!.textContent=names[ids.indexOf(id)]!
   panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.rival?'  ·  '+names[ids.indexOf(entry.rival)]+(id==='moon'||id==='sky'?'과 전쟁 중':'과 앙숙'):'')
   panel.querySelector('p')!.textContent=entry.line
-  board.disabled=id==='home'
+  single.disabled=board.disabled=id==='home'
   routes.querySelectorAll('button').forEach(b=>{
    b.setAttribute('aria-pressed',String(b.dataset.id===id))
    b.classList.toggle('rival',b.dataset.id===entry.rival)
@@ -44,6 +45,7 @@ export function installChart(select:(i:number)=>void,depart:()=>void){
  }
  panel.querySelector<HTMLButtonElement>('#fold')!.onclick=()=>panel.close()
  panel.querySelector<HTMLButtonElement>('#look')!.onclick=()=>{panel.close();select(ids.indexOf(picked))}
- board.onclick=()=>{panel.close();select(ids.indexOf(picked));depart()}
+ board.onclick=()=>{panel.close();select(ids.indexOf(picked));depart(false)}
+ single.onclick=()=>{panel.close();select(ids.indexOf(picked));depart(true)}
  return {show:(id:Region)=>{choose(id);panel.showModal()},opened:()=>panel.open}
 }

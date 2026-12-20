@@ -13,7 +13,7 @@ export function valid(x:number,z:number){
   const angle=h<0?.16:-.16,c=Math.cos(angle),s=Math.sin(angle)
   return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58
  }) &&
- !trees.some(([a,b])=>Math.hypot(a-x,b-z)<.63) && Math.hypot(x,z+1.6)>1.05
+ !trees.some(([a,b])=>Math.hypot(a-x,b-z)<.235) && Math.hypot(x,z+1.6)>1.05
 }
 export function step(x:number,z:number,dx:number,dz:number,dt:number){
  const speed=4*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))

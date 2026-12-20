@@ -27,10 +27,13 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
  let start=-1,returning=false
 
  const curtain=el('curtain')
- function fly(id:Region,seed:number){
+ let solo=-1
+ function fly(id:Region,seed:number,only=-1){
   if(id==='home'||start>=0)return
   returning=location!=='home'
 
+  if(!returning)solo=only
+  el('game').classList.toggle('solo',solo>=0)
   location=id;variant=seed
   setDepartureRail(home,id)
   mounts.release(id)
@@ -38,7 +41,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   scenes.get(id)!.root.visible=false
   if(!outfits.has(id))outfits.set(id,actors.map((a,i)=>outfit(a,id,i)))
   outfits.forEach((set,k)=>set.forEach(o=>o.visible=k===id))
-  actors.forEach(a=>{a.visible=true;a.rotation.z=0})
+  actors.forEach((a,i)=>{a.visible=solo<0||solo===i;a.rotation.z=0})
   start=0
   home.visible=!returning;remote.visible=returning
   el('game').classList.add('tour')
@@ -98,13 +101,14 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    }
   }
   if(rail&&!f.crossing)alignTrain(mount.root,approachHeight,pos.x-port.x,port.y)
-  if(f.crossing)view=stage.draw(f,seconds,mount.root,returning)
+  if(f.crossing)view=stage.draw(f,seconds,mount.root,returning,solo)
   mount.flap(t)
   const stageName=approach>0?'부두로 오는 중':returning&&start<4.32?'탑승 중':f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
   const line=islands[location as keyof typeof islands].ride+'  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
   if(el('route').textContent!==line)el('route').textContent=line
   el('route').style.setProperty('--progress',100*u+'%')
   actors.forEach((actor,i)=>{
+   if(solo>=0&&i!==solo)return
    const e=mount.root.rotation
    const body=lean(posture[i]!,{yaw:e.y,pitch:e.z,bank:-e.x},dt)
    posture[i]=body
@@ -129,11 +133,13 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    else mount.root.visible=false
    const pair=landing(dest,variant)
    actors.forEach((actor,i)=>{
+    if(solo>=0&&i!==solo){actor.visible=returning;return}
     const p=pair[1-i]!
     actor.rotation.set(0,Math.PI,0)
     actor.position.set(p.x,p.y,p.z)
    })
-   target.copy(actors[0]!.position)
+   target.copy(actors[Math.max(0,solo)]!.position)
+   if(returning){solo=-1;el('game').classList.remove('solo')}
    if(returning){outfits.forEach(set=>set.forEach(o=>o.visible=false));clear();location='home';variant=0}
    el('game').classList.remove('tour')
    el('route').hidden=true
@@ -145,5 +151,5 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   }
   return true
  }
- return {pickup,fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
+ return {solo:()=>solo,pickup,fly,tick,seated,joints,view:()=>view,progress:()=>start/20,where:()=>location,seed:()=>variant,busy:()=>start>=0}
 }

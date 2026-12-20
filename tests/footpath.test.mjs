@@ -1,0 +1,30 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {route,stride} from '../src/world/footpath.ts'
+import {ground,landing,span} from '../src/world/journey.ts'
+import {trees} from '../src/world/walk.ts'
+import {settle} from '../src/world/community.ts'
+import {pond,exhibit} from '../src/world/waters.ts'
+
+test('walk around walls without skipping turns or moving a stationary actor',()=>{
+ const ok=(x,z)=>Math.abs(x-2)>.5||Math.abs(z)>2
+ const start={x:0,z:0},end={x:4,z:0}
+ const path=route(start,end,ok)
+ assert.ok(path.length>1)
+ let p=start
+ while(path.length){
+  const next=stride(p,path,.15)
+  assert.ok(ok(next.x,next.z)&&Math.hypot(next.x-p.x,next.z-p.z)<.151)
+  p=next
+ }
+ assert.deepEqual(p,end)
+ assert.deepEqual(route(start,end,x=>x<1||x>3),[])
+})
+test('walk to fields, both houses, lot, aquarium, every apple tree and the port',()=>{
+ const homes=settle('home',0).residents
+ const pool=pond('home')
+ const ok=(x,z)=>ground('home',0,x,z)!==null&&!homes.some(h=>Math.abs(h.x-x)<2.04&&Math.abs(h.z-1.45-z)<1.86)
+ for(const [x,z] of [[-17.5,12.94],[-14.5,15.74],[-3.1*span,5.2*span+4.71],[-4*span,-4*span+4.91],[4*span,-4*span+4.91],[exhibit.x,exhibit.z+4.6],[pool.x,pool.z+pool.r+.73],...trees.map(([a,b])=>[a*span,b*span+2.04]),...landing('home',0).map(p=>[p.x,p.z])]){
+  assert.ok(route({x:.86,z:1.6},{x,z},ok).length,'target '+x+','+z)
+ }
+})

@@ -9,6 +9,8 @@ import {span,rise,ground} from '../world/journey.ts'
 import {settle,foundation} from '../world/community.ts'
 import {ids,type Region} from '../world/terrain.ts'
 
+export type Local={name:string,x:number,z:number,index:number,model:T.Group}
+export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
 
@@ -56,6 +58,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  })
  batch(houses)
  return (t:number,player?:T.Vector3)=>{
+  if(player)local=undefined
+  let range=3.15
   let indicator='',nearest=6
   actors.forEach(({model,p,rare,move},i)=>{
    const neighbor=i<4
@@ -74,7 +78,10 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const dist=player?Math.hypot(u-player.x,v-player.z):999
    model.rotation.y=dist<4?Math.atan2(player!.x-u,player!.z-v):neighbor?Math.atan2(pair!.x-u,pair!.z-v)*meet*2:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
    model.rotation.z=neighbor&&dist<4?.13*Math.sin(t*5):0
-   if(dist<nearest){
+   if(!rare&&dist<range){
+    range=dist;local={name:p.name,x:u,z:v,index:i,model}
+   }
+   if(dist<nearest&&model.visible){
     nearest=dist
     indicator=neighbor?p.name+'  ·  '+(id==='moon'?(i%2?'하늘섬과 전쟁 중이라 저쪽 분화구를 지키고 있어.':'기차는 중립이야. 하늘섬 친구도 탈 수 있어.'):id==='sky'?(i%2?'달나라섬과의 전쟁이 끝나면 다시 편지를 부칠 거야.':'달에서 오는 신호를 보고 있어. 구름길은 우리가 지켜!'):meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }

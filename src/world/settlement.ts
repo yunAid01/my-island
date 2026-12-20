@@ -1,0 +1,90 @@
+import {trees} from './walk.ts'
+
+export const crops=['당근','토마토','호박'] as const
+export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50]}
+export const regrowth=180000
+export const duration=[45000,75000,120000]
+type Plot={crop:number,watered:number,dug:boolean}
+export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
+const empty=():Plot=>({crop:-1,watered:-1,dug:false})
+const fresh=()=>({worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
+ stock:[0,0,0],plots:Array.from({length:4},empty),cut:trees.map(()=>0),caught:0,harvested:0})
+export type Settlement=ReturnType<typeof fresh>
+const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
+export function settlement(data:string|null):Settlement{
+ const s=fresh()
+ if(!data)return s
+ try{
+  const v={...fresh(),...JSON.parse(data)} as Settlement
+  if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
+  if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||
+    ![v.axe,v.can,v.built].every(x=>typeof x==='boolean')||
+    ![v.levels,v.stock,v.cut,v.plots].every(Array.isArray)||
+    v.levels.length!==2||!v.levels.every(n=>natural(n)&&n<=3)||
+    v.stock.length!==3||!v.stock.every(natural)||v.cut.length!==trees.length||!v.cut.every(natural)||
+    v.plots.length!==4||!v.plots.every(p=>typeof p.dug==='boolean'&&natural(p.crop+1)&&p.crop<3&&natural(p.watered+1)))return s
+  return v
+ }catch{return s}
+}
+export function stage(p:Plot,now:number){
+ if(p.crop<0)return -1
+ if(p.watered<0)return 0
+ return Math.min(3,1+Math.floor(Math.max(0,now-p.watered)*2/duration[p.crop]!))
+}
+export function upgradeCost(level:number){return {miles:60*(level+1),wood:3*(level+1)}}
+export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
+ if(!natural(i)||!natural(now))return false
+ const p=s.plots[i]
+ switch(type){
+  case 'bait':
+   if(s.miles<5)return false
+   s.miles-=5;s.worms++;break
+  case 'cast':
+   if(!s.worms)return false
+   s.worms--;break
+  case 'letter':
+   if(s.rest>now||s.letter===i)return false
+   if(s.letter<0)s.letter=i
+   else {s.letter=-1;s.rest=now+30000;s.miles+=30}
+   break
+  case 'loot':
+   if(i>3)return false
+   s.miles+=20+(s.gear[2]?5:0)
+   if(i<3)s.gear[i]!++
+   break
+  case 'catch':
+   s.miles+=i;s.caught++;break
+  case 'axe':case 'can':
+   if(s[type]||s.miles<prices[type])return false
+   s[type]=true;s.miles-=prices[type];break
+  case 'dig':
+   if(!p||p.dug)return false
+   p.dug=true;break
+  case 'plant':
+   if(!p||!p.dug||p.crop>=0||!natural(crop)||crop>=crops.length)return false
+   p.crop=crop;break
+  case 'water':
+   if(!p||!s.can||stage(p,now)!==0)return false
+   p.watered=now;break
+  case 'harvest':
+   if(!p||stage(p,now)!==3)return false
+   s.stock[p.crop]!++;s.harvested++;s.miles+=20;s.plots[i]=empty();break
+  case 'sell':
+   if(!s.stock[i])return false
+   s.stock[i]!--;s.miles+=prices.sale[i]!;break
+  case 'chop':
+   if(!s.axe||i>=s.cut.length||s.cut[i]!>now)return false
+   s.cut[i]=now+regrowth;s.wood+=3;s.miles+=30;break
+  case 'build':case 'upgrade':{
+   const building=type==='build'
+   if(building?s.built:i>=2||s.levels[i]!>=3)return false
+   const cost=building?prices.build:upgradeCost(s.levels[i]!)
+   if(s.miles<cost.miles||s.wood<cost.wood)return false
+   s.miles-=cost.miles;s.wood-=cost.wood
+   if(building)s.built=true
+   else s.levels[i]!++
+   break
+  }
+ }
+ return true
+}
