@@ -1,23 +1,32 @@
-import type {Region} from './terrain.ts'
-
-const species={
- home:['귤빛돔','달점농어','진주고래치'],
- lava:['불씨복','잿빛장어','홍련쏠배감펭'],
- ice:['눈꽃송어','빙하대구','오로라가오리'],
- amazon:['수련피라냐','이끼메기','황금아로와나'],
- desert:['모래보리멸','별사막가자미','유리해마'],
- squirrel:['도토리복','밤송이볼락','단풍잉어']
+import {ids,type Region} from './terrain.ts'
+import {islands} from './islands.ts'
+const stock={
+ home:['귤빛돔','달점농어','버들붕어','모래망둑','청보리송사리','달무리메기','조약돌복','수국금붕어','노을숭어','소라볼락','진주고래치','별사탕비단잉어'],
+ lava:['불씨복','잿빛장어','홍옥놀래기','숯점돔','화산송사리','잿불아귀','용암지느러미','홍련쏠배감펭','불새비늘치'],
+ ice:['눈꽃송어','빙하대구','눈송이복','고드름장어','백설가자미','청빙농어','눈별산천어','오로라가오리','빙정왕연어'],
+ amazon:['수련피라냐','이끼메기','초록디스커스','덩굴장어','왕잎구피','정글가아','꽃잎시클리드','황금아로와나','비취왕가오리'],
+ desert:['모래보리멸','별사막가자미','오아시스송사리','사금메기','낙타혹돔','노을모래치','야자잎구피','유리해마','신기루황제잉어'],
+ squirrel:['도토리복','밤송이볼락','개암열매돔','잣송이장어','호두금붕어','갈잎농어','솔방울망둑','단풍잉어','왕도토리비늘치'],
+ sky:['깃털피라미','무지개돔','솜털복','돌풍은어','새벽비늘치','우박쏘가리','산들바람잉어','천둥가오리','금빛날개돛새치'],
+ moon:['별똥송사리','달토끼복','월석붕어','푸른혜성치','운석망둑','분화구대구','은하정어리','개기월식가오리','별자리용어'],
+ deep:['심연초롱어','푸른리본장어','검은점해마','진주복','유령가오리','눈먼동굴치','홍산호돔','심해왕실러캔스','수정투명아귀']
 } as const
-const periods=['day','night','rare'] as const
-const colors=[0xf48245,0x5075b7,0xffbf30,0xe85454,0x725292,0xf54479,
- 0x62c2cd,0x5276ad,0x64daba,0x95ba41,0x378476,0xe49e2e,
- 0xe5a26b,0x685fb0,0x40bfc9,0x996744,0x974e51,0xe9592a]
-export const fish=Object.entries(species).flatMap(([region,list],i)=>list.map((name,j)=>({
- region:region as Region,name,period:periods[j]!,color:colors[3*i+j]!,size:18+(7*i+13*j)%35
-})))
+const colors=[0xf48245,0x5075b7,0xfab355,0xcb6686,0x319cb9,0x8472b4,0x90b441,0x476aa1,0xdf6244,0x468572,0xffbd32,0xb877dd]
+export const fish=ids.flatMap((region,i)=>{
+ const list=region==='home'?stock.home:[...islands[region].fish,...stock[region]]
+ return list.map((name,j)=>({region,name,period:j>=10?'rare':j%2?'night':'day',
+  color:colors[(j+i*5)%12]!,size:14+(7*i+13*j)%47+(j>=10?32:0)}))
+})
 export function choose(id:Region,hour:number,roll:number){
  const period=roll<.08?'rare':hour>=6&&hour<18?'day':'night'
- return fish.find(f=>f.region===id&&f.period===period)
+ const pool=fish.filter(f=>f.region===id&&f.period===period)
+ const u=period==='rare'?roll/.08:(roll-.08)/.92
+ return pool[Math.min(pool.length-1,Math.floor(u*pool.length))]!
+}
+export function donate(book:Journal,name:string){
+ if(book[name]?.donated||!release(book,name))return false
+ book[name]!.donated=true
+ return true
 }
 export class Cast{
  readonly start:number
@@ -38,7 +47,7 @@ export class Cast{
   return this.phase(now)==='bite'?'caught':'miss'
  }
 }
-export type Journal=Record<string,{count:number,total:number,best:number}>
+export type Journal=Record<string,{count:number,total:number,best:number,donated?:boolean}>
 export function record(book:Journal,name:string,cm:number){
  const entry=book[name]??={count:0,total:0,best:0}
  entry.count++;entry.total++;entry.best=Math.max(cm,entry.best)
@@ -58,7 +67,7 @@ export function restore(raw:string|null):Journal{
    if(!item)continue
    const {count,total,best}=item
    if([count,total,best].every(Number.isSafeInteger)&&count>=0&&total>=count&&total>0&&best>0)
-    book[name]={count,total,best}
+    book[name]={count,total,best,...(item.donated===true&&count<total?{donated:true}:{})}
   }
  }catch{ return {} }
  return book
