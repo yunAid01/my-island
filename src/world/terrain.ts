@@ -1,3 +1,4 @@
+import {bank} from './basins.ts'
 import {homeHeight} from './home.ts'
 import type {IslandId} from './islands.ts'
 
@@ -10,6 +11,9 @@ export function ease(a:number,b:number,x:number){
  return t*t*(3-2*t)
 }
 export function height(id:Region,x:number,z:number,seed:number){
+ return bank(id,x,z,relief(id,x,z,seed))
+}
+function relief(id:Region,x:number,z:number,seed:number){
  const r=hypot(x,z),a=Math.atan2(z,x),p=seed*2.39996
  const n=.5*sin(1.41*x+p)*cos(1.25*z)+.24*sin(2.7*z+x)+.09*sin(5*x-4*z+p)
  const edge=11.3-r+sin(3*a+p)*.82+.71*cos(a*5)+n
