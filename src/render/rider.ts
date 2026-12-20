@@ -16,7 +16,9 @@ export function harness(parent:T.Group,id:Region){
   saddle.rotation.y=Math.PI/2
   box(saddle,0x62392b,0,-.325,0,.85,.315,.71)
   box(saddle,0x9f5435,0,-.254,0,.89,.188,.705)
-  box(saddle,0x733820,0,-.04,-.353,.81,.51,.116)
+  tailored(saddle,'pouch',0x733820,0,-.04,-.353,.81,.51,.116).name='backrest'
+  tailored(saddle,'pouch',0xac6439,0,-.029,-.304,.696,.404,.098)
+  box(saddle,0xd69649,0,.119,-.409,.58,.025,.022)
   box(saddle,0xf7bc61,0,.327,.472,1.02,.079,.083)
   // Bridge the raised rear seat to the curved back or flat deck.
   const bottom=(id==='desert'||id==='sky'||id==='amazon'?-.085:-.155)-y
@@ -25,6 +27,8 @@ export function harness(parent:T.Group,id:Region){
   box(saddle,0xd69649,0,-.49,0,.78,.049,.62)
   for(const s of [-1,1]){
    const hand=grip(s),foot=stirrup(s)
+   box(saddle,0x482e31,hand.x,.327,hand.z,.237,.096,.096).name='grip'
+   box(saddle,0xf7bc61,s*.494,.327,hand.z,.041,.103,.103)
    box(saddle,0x653829,hand.x,.015,hand.z,.067,.63,.069)
    box(saddle,0x694634,foot.x,foot.y-.117,foot.z,.34,.09,.406)
    box(saddle,0xeba950,foot.x,-.292,.205,.069,.113,.51)

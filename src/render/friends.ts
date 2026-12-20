@@ -1,3 +1,4 @@
+import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
 import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
@@ -5,22 +6,13 @@ import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
 import {group,box,batch} from './toys.ts'
 
-const skin=0xffe4bd,ivory=0xfff6d8,brass=0xffbf47
+const skin=0xffe4bd,ivory=0xfff6d8
 function wardrobe(body:T.Group,park:boolean,cloth:number){
  const shirt=group(body)
  tailored(shirt,'shirt',cloth,0,.61,0,.855,.612,.663)
  tailored(shirt,'brim',ivory,0,.865,0,.56,.122,.52)
  tailored(shirt,'brim',park?0x68ae55:0x259cad,0,.349,0,.85,.079,.645)
- const strap=group(shirt,0,.64,.34)
- strap.rotation.z=park?-.86:.86
- box(strap,0x804639,0,0,0,.069,.793,.031)
- for(const s of [-1,1])box(strap,0xe5ad68,.026*s,0,.013,.008,.71,.007)
- const bag=group(shirt,park?-.235:.235,.463,.33)
- bag.rotation.z=park?.09:-.09
- tailored(bag,'pouch',0x75392c,0,0,0,.324,.243,.129)
- tailored(bag,'pouch',park?0xd95642:0xb97537,0,.052,.064,.336,.144,.052)
- box(bag,0x632e29,0,0,.091,.062,.108,.027)
- tailored(bag,'pouch',brass,0,-.024,.11,0.066,0.07,0.024)
+ satchel(shirt,park)
  batch(shirt)
  return shirt
 }
