@@ -16,7 +16,7 @@ import {journal} from './fish-journal.ts'
 type Context={
  profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
- reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>string
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>import('../world/settlement.ts').Settlement
 }
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){

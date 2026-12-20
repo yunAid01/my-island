@@ -1,0 +1,41 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {settlement} from '../src/world/settlement.ts'
+import {donate,record,release,fish} from '../src/world/fishing.ts'
+import {supplies,toolShortcut,catalog,findCatch} from '../src/world/bag.ts'
+
+test('bag items reflect gameplay, local market prices and the most valuable real port',()=>{
+ const home=settlement(null)
+ home.wood=12;home.worms=1;home.stock=[3,0,4]
+ assert.deepEqual(supplies(home).map(row=>[row.id,row.count]),
+  [['wood',12],['worm',1],['carrot',3],['tomato',0],['pumpkin',4]])
+ assert.deepEqual(supplies(home,true).map(row=>row.id),['wood','worm','carrot','pumpkin'])
+ const pumpkin=supplies(home).at(-1)
+ assert.match(pumpkin.hint,/50마일/)
+ assert.match(pumpkin.hint,/다람쥐섬.*68마일/)
+ assert.equal(supplies(settlement(null),true).length,0)
+})
+test('numeric hotkeys cannot equip an unowned tool and zero reliably stows it',()=>{
+ const home=settlement(null)
+ assert.deepEqual(['1','2','3','4','5','6','7','0',' '].map(key=>toolShortcut(key,home)),
+  ['rod','net','shovel','hammer',undefined,undefined,undefined,'',undefined])
+ home.can=true
+ assert.equal(toolShortcut('6',home),'can')
+ assert.equal(toolShortcut('5',home),undefined)
+})
+test('catch filters combine island, time and discovery with counts staying distinct from donations',()=>{
+ const book={},other={}
+ const [f,g,h]=fish
+ record(book,f.name,24);record(book,f.name,31)
+ record(book,g.name,17);record(other,h.name,20);donate(other,h.name)
+ assert.equal(catalog(book,[book,other],'guide').length,108)
+ const guide=catalog(book,[book,other],'guide')
+ assert.equal(guide.filter(row=>findCatch(row,'home','rare')).length,2)
+ assert.equal(guide.filter(row=>findCatch(row,'','found')).length,2)
+ assert.equal(catalog(book,[book,other],'tank')[0].donor,1)
+ assert.deepEqual(catalog(book,[book,other],'catch').map(row=>row.entry.count),[2,1])
+ donate(book,f.name);release(book,f.name)
+ assert.deepEqual(catalog(book,[book,other],'catch').map(row=>row.f.name),[g.name])
+ assert.equal(catalog(book,[book,other],'tank').length,2)
+ assert.equal(guide[0].entry.best,31)
+})

@@ -1,3 +1,5 @@
+import {prices} from '../world/settlement.ts'
+import {order} from '../world/bag.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 
 const options:readonly [Tool,string,string][]=[
@@ -9,26 +11,52 @@ const options:readonly [Tool,string,string][]=[
  ['can','물뿌리개','<path d="M6 14V8Q12 1 18 8V14" stroke="#d49225" stroke-width="3"/><path d="M16 19L27 10L29 13L16 25" fill="#33b2a1"/><path d="M4 13H20V27H4Z" fill="#33b2a1"/><path d="M4 14H20M25 9L30 14" stroke="#edb843" stroke-width="3"/><path d="M12 16V24M8 20H16" stroke="#fff6ca"/>'],
  ['','맨손','<path d="M9 26L3 17Q3 13 7 15L10 18V7Q12 4 14 7V15V5Q16 2 18 5V15V7Q20 4 22 7V16V10Q24 7 26 10V20Q25 28 17 28Q12 28 9 26Z" fill="#ffddb3"/>']
 ]
+const helpText:Record<Tool,string>={
+ rod:'물가에서 지렁이로 낚시를 해요.',net:'얕은 물에 다가가 작은 물고기를 떠요.',
+ shovel:'빈 밭을 고르고 씨앗을 심어요.',hammer:'집을 고치거나 별채를 지을 때 써요.',
+ axe:'사과나무를 베어 목재를 모아요.',can:'씨앗을 심은 밭에 한 번 물을 줘요.',
+ '':'들고 있는 도구를 가방에 넣어요.'
+}
 export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean},current:Tool,choose:(tool:Tool)=>void){
- const field=document.createElement('fieldset'),legend=document.createElement('legend'),grid=document.createElement('div')
+ const field=document.createElement('div')
  field.className='equip'
- legend.textContent='손에 들고 다닐 도구'
- field.append(legend,grid)
+ field.innerHTML='<div class="shelfTitle"><h3>손에 들 도구</h3></div><div class="toolSlots"></div><div class="toolHint" aria-live="polite"></div>'
+ const title=field.querySelector('.shelfTitle')!,grid=field.querySelector('.toolSlots')!
+ const hint=field.querySelector('.toolHint')!
+ const selected=options.find(([id])=>current===id)?.[1]??'맨손'
+ const initial=current?selected+' 장착 중 · '+helpText[current]:'도구를 고르면 바로 손에 들어요.'
+ hint.textContent=initial
  for(const [id,label,icon] of options){
   const button=document.createElement('button')
+  const key=String(id?order.indexOf(id)+1:0)
   button.type='button'
   button.dataset.tool=id
   button.disabled=availableTool(id,stock)!==id
   button.setAttribute('aria-pressed',String(id===current))
-  // Icon paths are constant, never loaded from saved game data.
-  button.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg>'
-  button.append(button.disabled?label+' 🔒':label)
+  button.setAttribute('aria-keyshortcuts',key)
+  const price=id==='can'||id==='axe'?prices[id]:0
+  const desc=button.disabled?'꾸익 섬 상점에서 '+price+'마일에 구매해요.':helpText[id]
+  button.title=label+' · '+desc
+  button.setAttribute('aria-label',button.title)
+  button.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg><strong>'+label+'</strong><kbd>'+key+'</kbd>'
+  if(button.disabled)button.insertAdjacentHTML('beforeend','<span>'+price+'마일</span>')
+  button.onpointerenter=button.onfocus=()=>{hint.textContent=label+' · '+desc}
+  button.onpointerleave=button.onblur=()=>{hint.textContent=initial}
   button.onclick=()=>{
    const dialog=host.closest('dialog')
    choose(id)
    dialog?.close()
   }
-  grid.append(button)
+  ;(id?grid:title).append(button)
  }
- host.before(field)
+ field.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return
+  const buttons=Array.from(field.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+  const current=buttons.indexOf(e.target as HTMLButtonElement)
+  if(current<0)return
+  e.preventDefault()
+  const dir=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1
+  buttons[(current+dir+buttons.length)%buttons.length]!.focus()
+ }
+ host.prepend(field)
 }
