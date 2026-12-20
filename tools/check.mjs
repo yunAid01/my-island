@@ -39,18 +39,19 @@ try{
   await page.waitForSelector('#studio[open]')
   await page.screenshot({path:'screen-tools-'+width+'.jpg'})
   await page.click('[data-job="tab3"]')
+  await page.click('[data-job="bait0"]')
   await page.click('[data-job="axe0"]')
   assert.equal(await page.isDisabled('[data-job="axe0"]'),true)
   await page.click('[data-job="tab0"]')
   await page.click('[data-job="dig0"]')
-  await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('working'))
+  await page.waitForFunction(()=>!document.querySelector('#game') .matches('.working,.walking'))
   await page.keyboard.press('KeyT')
   await page.click('[data-job="tab0"]')
   await page.waitForSelector('[data-job="plant0"]')
   if(width===1280){
    const finish=async selector=>{
     await page.locator(selector).click()
-    await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('working'))
+    await page.waitForFunction(()=>!document.querySelector('#game') .matches('.working,.walking'))
     await page.keyboard.press('KeyT')
     await page.waitForSelector('#studio[open]')
    }
@@ -59,7 +60,7 @@ try{
    await page.click('[data-job="can0"]')
    await page.click('[data-job="tab0"]')
    await finish('[data-job="water0"]')
-   for(let n=0;n<3;n++){
+   for(let n=0;n<4;n++){
     await page.click('[data-job="tab1"]')
     await finish('[data-job^="chop"]')
    }
@@ -75,7 +76,7 @@ try{
   await page.screenshot({path:'screen-fish-book-'+width+'.jpg'})
   await page.keyboard.press('Escape')
   await page.click('#fish')
-  await page.waitForFunction(()=>document.querySelector('#fish').textContent==='낚싯대 던지기')
+  await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#fish').textContent==='낚싯대 던지기')
   await page.keyboard.press('KeyF')
   await page.waitForSelector('#hookHint')
   await page.keyboard.press('Escape')
@@ -100,7 +101,7 @@ try{
   await page.press('#magnify','Enter')
   if(width===390){
    await page.click('#depart')
-   await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:45000})
+   await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:110000})
    await page.screenshot({path:'screen-sky-passage.jpg'})
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'하늘섬')

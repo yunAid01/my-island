@@ -1,0 +1,68 @@
+import * as T from 'three'
+import {local} from './community.ts'
+import {group,shape,box,batch} from './toys.ts'
+import {ground} from '../world/journey.ts'
+import {ids,type Region} from '../world/terrain.ts'
+import type {workshop} from './workshop.ts'
+
+const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
+export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void){
+ const hits=new WeakMap<T.Group,number>()
+ const hidden=new Map<T.Group,number>()
+ const drops:{model:T.Group,item:number,expires:number}[]=[]
+ const coin=new T.CylinderGeometry(.25,.25,.081,16)
+ let key='',swing=-10
+ function tick(id:Region,seed:number,t:number,actor:T.Group){
+  const current=id+'/'+seed
+  if(key!==current){
+   key=current
+   for(const model of hidden.keys())model.visible=true
+   hidden.clear()
+   for(const d of drops)scene.remove(d.model)
+   drops.length=0
+  }
+  for(const [model,until] of hidden)if(t>=until){model.visible=true;hidden.delete(model)}
+  const s=shop.state(),p=actor.position
+  for(const d of drops.slice()){
+   const q=d.model.position,age=t+45-d.expires
+   d.model.rotation.y=t*3
+   q.y=d.model.userData.base+.44+Math.max(0,4*age*(1-age))+.08*Math.sin(t*5)
+   if(age<.85||t<d.expires&&Math.hypot(p.x-q.x,p.z-q.z)>(s.gear[0]?4:1.75))continue
+   if(t<d.expires){
+    shop.spend('loot',d.item)
+    notice('+'+(s.gear[2]&&!(d.item===2&&s.gear[2]===1)?25:20)+'마일'+(d.item<3?' · 펫 '+gear[d.item]:''))
+   }
+   scene.remove(d.model);drops.splice(drops.indexOf(d),1)
+  }
+  const npc=local
+  if(!npc||!npc.model.visible)return
+  const who=ids.indexOf(id)*10+npc.index
+  if(npc.index<4){
+   const ready=s.letter<0
+   if(!ready&&s.letter===who||s.rest>Date.now())return
+   return {label:npc.name+(ready?'의 부탁 받기':'에게 편지 전달'),run:()=>{
+    if(shop.spend('letter',who))notice(ready?'다른 주민에게 편지를 전해 줘! 보상은 30마일이야.':'편지를 전했어! +30마일')
+   }}
+  }
+  const hp=hits.get(npc.model)??3
+  return {label:npc.name+' 공격 · ♥ '+hp,run:()=>{
+   if(t-swing<.78)return
+   swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
+   const left=hp-(s.gear[1]?2:1)
+   if(left>0){hits.set(npc.model,left);return}
+   hits.delete(npc.model);npc.model.visible=false;hidden.set(npc.model,t+50)
+   const model=group(scene,npc.x,0,npc.z)
+   model.userData.base=ground(id,seed,npc.x,npc.z)??p.y
+   const item=Math.random()<.4?Math.floor(Math.random()*3):3
+   for(let i=-1;i<=1;i++)shape(model,coin,0xffbc28,i*.39,i===0?.28:0,0).rotation.x=Math.PI/2
+   if(item<3){
+    box(model,[0xeb5343,0x379dad,0x9568d4][item]!,0,.84,0,.6,.5,.55)
+    box(model,0xffdf84,0,.84,0,.13,.53,.58)
+   }
+   batch(model)
+   drops.push({model,item,expires:t+45})
+   notice('가까이 다가가서 전리품을 주워 봐!')
+  }}
+ }
+ return {tick,attack:(t:number)=>t-swing<.78?(t-swing)*2.1:-1}
+}

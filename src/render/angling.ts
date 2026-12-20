@@ -60,7 +60,7 @@ export function angling(scene:T.Scene){
   root.rotation.y=actor.rotation.y
   const t=Math.max(0,seconds),water=waterY-root.position.y
   const cast=phase==='cast'?ease(t/.7):1
-  const landed=phase==='caught',reel=landed||phase==='miss'?ease(t/.58):0
+  const landed=phase==='caught',reel=landed||phase==='miss'?ease(t/.78):0
   const bite=phase==='bite'?ease(t/.13)*(.7+.3*Math.sin(18*t)):0
   const angle=.56+.87*(1-cast)+.49*reel-.19*bite+.018*Math.sin(t*4)
   grip.rotation.set(-angle,-.27-.33*reel,0,'YXZ')
@@ -79,25 +79,36 @@ export function angling(scene:T.Scene){
    T.MathUtils.lerp(1.82,water+.056+.045*Math.sin(t*5)-.29*bite,cast)
     +1.48*Math.sin(Math.PI*cast)+(2.09-water)*reel+.53*Math.sin(Math.PI*reel),
    .94+(distance-.94)*cast-(distance-1.08)*reel)
+  if(landed){
+   const arc=Math.sin(Math.PI*reel)
+   hook.x=-1.01+.91*reel+.19*arc*Math.sin(19*t)
+   hook.y=water+.04+(1.65-water)*reel+1.85*arc
+  }
   float.rotation.z=.11*Math.sin(t*4)+bite*.48
   for(let j=1;j<=cord;j++){
    const u=j/cord
    point.lerpVectors(tip,hook,u)
+   if(landed)point.y-=.025*u*(1-u)
+   else {
    point.x-=.31*Math.sin(float.rotation.z)*u
    point.y+=.31*Math.cos(float.rotation.z)*u-(.12+.24*(1-cast))*(1-bite)*4*u*(1-u)
+   }
    link(count+j-1,.009)
   }
   rig.instanceMatrix.needsUpdate=true
   fish.visible=landed
   if(landed){
-   display(name,color,t)
+   const mouth=display(name,color,t+.46*reel)
    const {pose,lift}=celebrate(t)
-   fish.position.copy(hook);fish.position.y-=.62
-   fish.position.lerp(point.set(0,.91+lift,.61),pose)
-   fish.rotation.set(.12*Math.cos(9*t),.09*Math.sin(11*t),-Math.PI/2*(1-pose)+.085*Math.sin(9*t))
+   const take=ease((t-.78)/.28)
+   const flick=.31*(1-take)+.08
+   fish.rotation.set(.22*Math.cos(17*t),.21*Math.sin(18*t),-Math.PI/2*(1-take)+flick*Math.sin(23*t))
+   fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
+   fish.position.lerp(point.set(0,.97+lift,.61),take)
   }
   const show=landed&&t>.65
-  grip.visible=rig.visible=float.visible=!show
+  grip.visible=rig.visible=!landed||t<.8
+  float.visible=!landed
   stars.forEach((star,i)=>{
    star.visible=show&&t<2.7
    if(!star.visible)return
@@ -106,6 +117,7 @@ export function angling(scene:T.Scene){
    star.rotation.z=t*3+i
    star.scale.setScalar(.17*Math.sin(Math.PI*u))
   })
+  pool.position.x=landed?-1.01:0
   pool.position.z=distance
   pool.position.y=water+.068
   pool.visible=cast>.96&&reel<1

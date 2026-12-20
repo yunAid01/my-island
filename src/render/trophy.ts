@@ -118,7 +118,7 @@ function specimen(parent:T.Group,kind:Kind){
   pos.needsUpdate=true
   mesh.rotation.z=.053*Math.sin(t*8)
  }
- return {mesh,paint,swim}
+ return {mesh,paint,swim,mouth}
 }
 
 export function trophy(parent:T.Group){
@@ -134,5 +134,6 @@ export function trophy(parent:T.Group){
    active.paint(name,color);previous=name;dye=color
   }
   active.swim(t)
+  return active.mouth.clone().applyQuaternion(active.mesh.quaternion)
  }
 }

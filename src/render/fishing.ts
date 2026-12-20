@@ -1,3 +1,4 @@
+import type {Walk} from './autowalk.ts'
 import {catchSeconds,celebrate} from '../world/celebrate.ts'
 import {aquarium} from './aquarium.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
@@ -12,7 +13,7 @@ import {journal} from './fish-journal.ts'
 
 type Context={
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
- reset:()=>void,notice:(s:string)=>void,now:()=>number,focus:T.Vector3,award:(miles:number)=>void,inventory:()=>string
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,walk:Walk,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>string
 }
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){
@@ -21,18 +22,11 @@ export function fishing(scene:T.Scene,ctx:Context){
  const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
-  moveTo(exhibit.x,exhibit.z+4.6)
-  ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!')
+  ctx.walk(exhibit.x,exhibit.z+4.6,()=>ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!'))
  },ctx.inventory)
  let spot:ReturnType<typeof waterTarget>=null
  function moveTo(x:number,z:number){
-  const other=ctx.players[1-ctx.active()]!.position
-  if(Math.hypot(other.x-x,other.z-z)<1.2)x+=1.45
-  const y=ground(ctx.region(),ctx.seed(),x,z)
-  if(y===null)return
-  const actor=player()
-  actor.position.set(x,y,z);actor.rotation.y=Math.PI
-  ctx.focus.copy(actor.position);ctx.focus.y+=1.2
+  ctx.walk(x,z,()=>{player().rotation.y=Math.PI;ctx.notice('물가에 도착했어! Space로 낚싯대를 던져 봐.')})
  }
  let species="",catchAge=-1
  const button=el('fish'),menu=el('satchel'),hud=el('game')
@@ -76,9 +70,10 @@ export function fishing(scene:T.Scene,ctx:Context){
     const other=ctx.players[1-ctx.active()]!.position
     moveTo(port.x+(other.x>port.x?-.94:.94),port.end-1.34)
    }
-   ctx.notice('낚시터에 도착했어! 낚싯대 던지기를 눌러 줘.')
+
    return
   }
+  if(!ctx.bait()){ctx.notice('지렁이가 없어! 꾸익 섬 상점에서 5마일에 한 마리를 사 줘.');return}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random())
   hud.classList.add('fishing')
@@ -132,5 +127,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end
   if(button.textContent!==label)button.textContent=label
  }
- return {tick,key,building,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

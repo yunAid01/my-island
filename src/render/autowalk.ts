@@ -1,0 +1,70 @@
+import type {Group} from 'three'
+import {route,stride} from '../world/footpath.ts'
+import {ground,landing} from '../world/journey.ts'
+import {settle} from '../world/community.ts'
+import type {Region} from '../world/terrain.ts'
+
+export type Walk=(x:number,z:number,arrive:()=>void)=>void
+export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
+ region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean){
+ const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
+ let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
+ const busy=()=>!!done
+ function clear(){
+  done=undefined;paths=[]
+  hud.classList.remove('walking')
+  reset()
+ }
+ function cancel(){if(done){clear();notice('여기서 멈췄어.')}}
+ stop.onclick=cancel
+ function begin(goals:({x:number,z:number}|null)[],arrive:()=>void){
+  if(done)return
+  const id=region(),variant=seed(),homes=settle(id,variant).residents,home=id==='home'
+  const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&
+   !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
+   !(home&&(blocked(x,z)||pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93)))
+  paths=actors.map(({position},i)=>{
+   const goal=goals[i],other=actors[1-i]!.position
+   if(!goal)return []
+   const ok=(x:number,z:number)=>pass(x,z)&&(!!goals[1-i]||Math.hypot(other.x-x,other.z-z)>1.16)
+   for(const dx of [0,-1.26,1.26]){
+    const end={x:goal.x+dx,z:goal.z}
+    if(!ok(end.x,end.z))continue
+    const path=route(position,end,ok)
+    if(path.length)return path
+   }
+   return []
+  })
+  if(goals.some((g,i)=>g&&!paths[i]!.length)){
+   clear();notice('길이 막혔어. 조금 옮겨서 다시 시도해 줘.');return
+  }
+  reset();done=arrive
+  hud.classList.add('walking')
+ }
+ const walk:Walk=(x,z,arrive)=>begin(actors.map((_,i)=>i===active()?{x,z}:null),arrive)
+ function dock(arrive:()=>void){begin([...landing(region(),seed())].reverse(),arrive)}
+ function step(elapsed:number){
+  const distances=[0,0]
+  if(!done)return distances
+  if(paths.every(path=>!path.length)){
+   const arrive=done;clear();arrive()
+   return distances
+  }
+  paths.forEach((path,i)=>{
+   if(!path.length)return
+   const a=actors[i]!,p=a.position
+   const q=stride(p,path,Math.min(elapsed,1)*6.6)
+   const y=ground(region(),seed(),q.x,q.z)
+   if(y===null){cancel();return}
+   const dx=q.x-p.x,dz=q.z-p.z
+   distances[i]=Math.hypot(dx,dz)
+   if(distances[i]!>.001){
+    const delta=Math.atan2(dx,dz)-a.rotation.y
+    a.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-elapsed*16))
+   }
+   p.set(q.x,y,q.z)
+  })
+  return distances
+ }
+ return {walk,busy,dock,step,cancel}
+}
