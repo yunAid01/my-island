@@ -1,3 +1,5 @@
+import {fishingPool} from './render/pond.ts'
+import {fishing} from './render/fishing.ts'
 import {viewYaw,walkingAxes} from './world/view.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
@@ -86,7 +88,7 @@ window.onkeydown=e=>{
   if(e.code==='ArrowLeft')el('prev').click()
   return
  }
- if(e.repeat)return
+ if(angler.key(e)||e.repeat)return
  if(e.code==='KeyE'){
   const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())
   if(Math.abs(p.x-port.x)<2&&p.z>port.start-.5)el('openAtlas').click()
@@ -142,9 +144,12 @@ const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,tr
 scene.add(flakes)
 const neighbors=community(home,'home',0)
 const animateHome=life(home,'home',0)
+const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target)
+const angler=fishing(scene,{active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
+ seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,focus:target})
 let previous=0
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
@@ -154,15 +159,16 @@ const farView=new T.Vector3(0,18,20)
 function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- water(t);gust(t);animateHome(t);if(home.visible)homeBanner(t)
+ water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
+ angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){
   el('tips').dataset.region=tour.trip.where()
-  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판'
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 F 낚시　 B 가방'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
@@ -197,7 +203,8 @@ function frame(){
  const near=id==='home'?neighbors(t,p.position):tour.visit(t,p.position)
  const message=near||effect.message
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
- const rooted=effect.fall||tour.chart.opened()
+ angler.tick(t)
+ const rooted=effect.fall||tour.chart.opened()||angler.busy()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players)actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,actor.root===p&&effect.fall?1.25:0,12,dt)

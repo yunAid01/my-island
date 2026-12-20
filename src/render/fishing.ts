@@ -1,0 +1,127 @@
+import {aquarium} from './aquarium.ts'
+import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
+import {ground} from '../world/journey.ts'
+import * as T from 'three'
+import {Cast,choose,record} from '../world/fishing.ts'
+import {tideLine,heave} from '../world/marina.ts'
+import {harbor} from '../world/harbor.ts'
+import type {Region} from '../world/terrain.ts'
+import {angling} from './angling.ts'
+import {journal} from './fish-journal.ts'
+
+type Context={
+ active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,focus:T.Vector3
+}
+const el=(id:string)=>document.getElementById(id)!
+export function fishing(scene:T.Scene,ctx:Context){
+ const building=new T.Scene()
+ scene.add(building)
+ const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
+ const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
+  if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
+  moveTo(exhibit.x,exhibit.z+4.6)
+  ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!')
+ })
+ let spot:ReturnType<typeof waterTarget>=null
+ function moveTo(x:number,z:number){
+  const other=ctx.players[1-ctx.active()]!.position
+  if(Math.hypot(other.x-x,other.z-z)<1.2)x+=1.45
+  const y=ground(ctx.region(),ctx.seed(),x,z)
+  if(y===null)return
+  const actor=player()
+  actor.position.set(x,y,z);actor.rotation.y=Math.PI
+  ctx.focus.copy(actor.position);ctx.focus.y+=1.2
+ }
+ const button=el('fish'),menu=el('satchel'),hud=el('game')
+ const player=()=>ctx.players[ctx.active()]!
+ let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
+ const busy=()=>!!cast||end>ctx.now()
+ function cancel(){
+  cast=null;end=0
+  ctx.reset()
+  hud.classList.remove('fishing')
+  el('hookHint').hidden=true
+  rod(player(),'idle',0,0,0)
+ }
+ function finish(hit:boolean){
+  const now=ctx.now()
+  cast=null;result=hit?'caught':'miss';end=now+(hit?2.2:1.1)
+  if(!hit){el('hookHint').textContent='앗, 놓쳤어! 다시 도전해 봐.';return}
+  const hour=(new Date().getUTCHours()+9)%24
+  const f=choose(ctx.region(),hour,Math.random())!
+  const cm=Math.round(f.size*(.65+.8*Math.random()))
+  color=f.color
+  const first=!log.book()[f.name]
+  record(log.book(),f.name,cm)
+  const saved=log.save()
+  el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm'+(saved?'':' · 저장 실패')
+ }
+ function press(){
+  const now=ctx.now()
+  if(log.open()||end>now)return
+  if(cast){finish(cast.strike(now)==='caught');return}
+  const id=ctx.region(),port=harbor(id,ctx.seed())
+  const actor=player(),p=actor.position
+  ctx.reset()
+  spot=waterTarget(id,ctx.seed(),p.x,p.z,actor.rotation.y)
+  if(!spot){
+   const pool=pond(id)
+   if(pool)moveTo(pool.x,pool.z+pool.r+.73)
+   else{
+    const other=ctx.players[1-ctx.active()]!.position
+    moveTo(port.x+(other.x>port.x?-.94:.94),port.end-1.34)
+   }
+   ctx.notice('낚시터에 도착했어! 낚싯대 던지기를 눌러 줘.')
+   return
+  }
+  actor.rotation.y=spot.yaw
+  cast=new Cast(now,Math.random())
+  hud.classList.add('fishing')
+  el('hookHint').hidden=false
+ }
+ button.onclick=press
+ menu.onclick=()=>{if(!busy())log.show()}
+ function key(e:KeyboardEvent){
+  if(log.open()){
+   if(e.code==='KeyB'||e.code==='Escape'){e.preventDefault();log.close()}
+   return true
+  }
+  if(e.code==='KeyF'||(busy()&&e.code==='Space')){
+   e.preventDefault();if(!e.repeat)press()
+   return true
+  }
+  if(busy()){
+   if(e.code==='Escape')cancel()
+   return true
+  }
+  if(e.code==='KeyB'){if(!e.repeat)log.show();return true}
+  return false
+ }
+ function tick(t:number){
+  if(end&&t>=end)cancel()
+  if(cast?.phase(t)==='miss')finish(false)
+  const actor=player(),p=actor.position
+  building.visible=ctx.region()==='home'
+  if(building.visible)exhibitFrame(t,log.colors())
+  const target=busy()?spot:waterTarget(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y)
+  let label=target?'낚싯대 던지기':'낚시터로'
+  if(busy()){
+   const phase=cast?cast.phase(t):result
+   const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?2.2:1.1)
+   const {distance,yaw,kind}=spot!
+   const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
+   const level=kind==='pool'?poolLevel(ctx.region()):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,t)
+   rod(actor,phase,t-start,level,color,distance)
+   if(cast){
+    const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
+    if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint
+   }
+   label=phase==='bite'?'지금 당기기!':'당기기'
+   button.classList.toggle('bite',phase==='bite')
+  }else button.classList.remove('bite')
+  button.hidden=!!end
+  if(button.textContent!==label)button.textContent=label
+ }
+ return {tick,key,building,busy:()=>busy()||log.open()}
+}

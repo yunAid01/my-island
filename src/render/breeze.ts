@@ -1,3 +1,4 @@
+import {nearPond} from '../world/waters.ts'
 import * as T from 'three'
 import {homeHeight,groves,bridge,coast} from '../world/home.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -20,7 +21,7 @@ export function breeze(scene:T.Scene){
  for(let k=0;k<6100;k++){
   const x=random()*40-20,z=random()*40-20
   const y=homeHeight(x,z),r=Math.hypot(x,z)
-  if(y<-.06||r<4||bridge(x,z)||Math.abs(x)<1.65&&z>0||Math.abs(x)<6&&z<1&&z>-6)continue
+  if(nearPond(x,z,3.4)||y<-.06||r<4||bridge(x,z)||Math.abs(x)<1.65&&z>0||Math.abs(x)<6&&z<1&&z>-6)continue
   const patch=Math.sin(1.8*x+Math.cos(z))+Math.cos(z*1.6+.8*x)
   if(patch<-.38||y>2)continue
   for(let i=0;i<6;i++){
