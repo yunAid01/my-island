@@ -101,7 +101,7 @@ function swap(){
  greet()
 }
 function resize(){
- const a=innerWidth/innerHeight,h=(a<1?6.6:5.35)*zoom
+ const a=innerWidth/innerHeight,h=(a<1?Math.max(6.6,4.45/a):5.35)*zoom
  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a})
  camera.updateProjectionMatrix()
  renderer.setSize(innerWidth,innerHeight)
