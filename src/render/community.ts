@@ -1,4 +1,5 @@
 import {carve} from './carvings.ts'
+import {resident} from './residents.ts'
 import {monster} from './monster.ts'
 import {cottage} from './village.ts'
 import {rareAnimal} from './rare.ts'
@@ -10,14 +11,12 @@ import {ids,type Region} from '../world/terrain.ts'
 
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
- const ink=0x402c36,pearl=0xfff6d3
+ const pearl=0xfff6d3
  const colors=[0x429858,0xde4135,0x56afb8,0x4778d7,0x45a979,0x994eb9,0xda822f,0xbb5341]
- const theme=colors[ids.indexOf(id)]!
  const houses=group(parent)
  const actors=[...residents,...wild].map((p,i)=>{
   const model=group(parent)
   const rare='rare' in p&&p.rare
-  const fur=i<4?[0xffbc87,0xffebce,0xbc895c,0xffafbb][i]!:i%2?theme:0x535077
   const hat=colors[(ids.indexOf(id)+i)%8]!
   if(i<4){
    const x=p.x,z=p.z-1.45
@@ -43,20 +42,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     carve('spark',house,0xffce4d,.27,.8,1.32,.065)
     for(const s of [-1,1])box(house,0x64cdcf,s*.97,1.19,1.23,.54,.67,.1)
    }
-   carve('coat',model,hat,0,.62,0,.48,.6,.43)
-   carve('chest',model,pearl,0,.665,.418,.216,.183,.06)
-   carve('spark',model,0xffba42,0,.638,.482,.092,.092,.029)
-   carve('head',model,fur,0,1.42,0,.72,.64,.63)
-   for(const s of [-1,1]){
-    carve('ear',model,fur,s*.45,1.96,0,.17,i%2?.36:.2,.18).rotation.z=-s*.29
-    carve('eye',model,ink,s*.24,1.46,.626,.061,.09,.047)
-    carve('spark',model,pearl,s*.24-.012,1.49,.674,.022)
-    carve('streak',model,0xff827e,s*.41,1.33,.62,.1,.064,.05)
-    carve('paw',model,fur,s*.53,.62,0,.154,.32,.157)
-    carve('paw',model,ink,s*.231,.15,.09,.18,.15,.25)
-   }
-   carve('chest',model,pearl,0,1.26,.632,.19,.14,.11)
-   carve('beak',model,ink,0,1.33,.75,.074,.045,.04)
+   resident(model,id,i)
   }else if(rare){
    rareAnimal(model,id)
   }
@@ -86,7 +72,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    model.rotation.z=neighbor&&dist<4?.13*Math.sin(t*5):0
    if(dist<nearest){
     nearest=dist
-    indicator=neighbor?p.name+'  ·  '+(meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
+    indicator=neighbor?p.name+'  ·  '+(id==='moon'?(i%2?'하늘섬과 전쟁 중이라 저쪽 분화구를 지키고 있어.':'기차는 중립이야. 하늘섬 친구도 탈 수 있어.'):id==='sky'?(i%2?'달나라섬과의 전쟁이 끝나면 다시 편지를 부칠 거야.':'달에서 오는 신호를 보고 있어. 구름길은 우리가 지켜!'):meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }
   })
   return indicator
