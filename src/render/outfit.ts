@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {batch,oval,box,group,shape} from './toys.ts'
 import {forms} from './forms.ts'
-import {tailored} from './portrait.ts'
+import {tailored} from './tailoring.ts'
 import type {Region} from '../world/terrain.ts'
 
 const brass=0xffc458,ivory=0xfff2cc,leather=0x673c32,night=0x263859

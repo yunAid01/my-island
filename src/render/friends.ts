@@ -1,6 +1,6 @@
 import {syncOutfit} from './outfit.ts'
 import {face} from './expression.ts'
-import {tailored} from './portrait.ts'
+import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
 import {group,oval,box,batch} from './toys.ts'

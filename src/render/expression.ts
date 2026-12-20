@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {shell} from './portrait.ts'
+import {shell} from './tailoring.ts'
 
 // Paint directly onto the cheek surface, keeping both eyes in register as the head turns.
 function paint(park:boolean,blink:boolean,smile:boolean){

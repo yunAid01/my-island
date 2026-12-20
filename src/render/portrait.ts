@@ -1,52 +1,124 @@
 import * as T from 'three'
-import {patterns} from './patterns.ts'
+import {petForms} from './pet-forms.ts'
 
-type Pattern=keyof typeof patterns
-const library=new Map<Pattern,T.BufferGeometry>()
-const fabrics=new Map<number,T.MeshStandardMaterial>()
+export type Kind='pajamas'|'curl'|'tiger'|'wawa'
+const colors={pajamas:'#fff9ed',curl:'#aaa4ab',tiger:'#ffbd49',wawa:'#ffab48'}
+const ink='#2c1d24'
 
-export function shell(name:Pattern){
- const cached=library.get(name)
- if(cached)return cached
- const [n,encoded]=patterns[name]
- const data=new DataView(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer)
- const points:number[]=[],uv:number[]=[],indices:number[]=[]
- const count=data.byteLength/6,top=count-n
- for(let i=0;i<count;i++){
-  const x=data.getInt16(6*i,true)*.0001,y=data.getInt16(6*i+2,true)*.0001,z=data.getInt16(6*i+4,true)*.0001
-  points.push(x,y,z)
-  uv.push(z<-.1?(x>0?1:0):.5+x/1.6,z<-.1?0:.5+y/1.6)
-  const next=i%n===n-1?i+1-n:i+1
-  if(i<top)indices.push(i,next,i+n,next,next+n,i+n)
-  if(i>0&&i<n-1)indices.push(0,i+1,i,top,top+i,top+i+1)
+// The studio exports 32 vertices per latitude. Split UVs at the nape
+// while preserving the smooth Blender surface normals.
+function unwrap(kind:Kind){
+ const source=petForms[kind]
+ const mesh=source.toNonIndexed()
+ const uv:number[]=[]
+ for(let i=0;i<source.index!.count;i+=3){
+  const ids=[0,1,2].map(j=>source.index!.getX(i+j))
+  const cap=ids.every(v=>Math.floor(v/32)===Math.floor(ids[0]!/32))
+  const us=ids.map(v=>((v+8)%32)/32)
+  ids.forEach((v,j)=>{
+   let u=us[j]!
+   if(cap)u=.01
+   else if(u===0&&us.includes(31/32))u=1
+   uv.push(u,.5+source.attributes.position!.getY(v)/.96)
+  })
  }
- const mesh=new T.BufferGeometry()
- mesh.setAttribute('position',new T.Float32BufferAttribute(points,3))
  mesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- mesh.setIndex(indices)
- mesh.computeVertexNormals()
- library.set(name,mesh)
  return mesh
 }
 
-export function tailored(parent:T.Object3D,name:Pattern,color:number,x:number,y:number,z:number,w:number,h:number,d:number){
- if(!fabrics.has(color)){
-  const mat=new T.MeshStandardMaterial({color,roughness:.84})
-  mat.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec3 weave;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\nweave=position;')
-   shader.fragmentShader='varying vec3 weave;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    float visibility=1.-smoothstep(.006,.027,length(fwidth(weave)));
-    float knit=sin(weave.x*144.+2.*cos(weave.y*98.))*cos(weave.y*98.);
-    diffuseColor.rgb*=.98+.055*knit*visibility;
-   `)
-  }
-  fabrics.set(color,mat)
+function paint(kind:Kind,blink:boolean){
+ const canvas=document.createElement('canvas')
+ canvas.width=1024;canvas.height=384
+ const c=canvas.getContext('2d')!
+ c.fillStyle=colors[kind];c.fillRect(0,0,1024,384)
+ c.translate(512,192);c.scale(1024/2880,384/960)
+ c.lineCap='round';c.lineJoin='round'
+ const stroke=(path:string,width=14,color=ink)=>{
+  c.lineWidth=width;c.strokeStyle=color;c.stroke(new Path2D(path))
  }
- const m=new T.Mesh(shell(name),fabrics.get(color)!)
- m.name=name
- m.castShadow=m.receiveShadow=true
- m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m)
- return m
+ const fill=(path:string,color:string)=>{c.fillStyle=color;c.fill(new Path2D(path))}
+ function dot(x:number,y:number,w:number,h:number,color:string){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()
+ }
+ const pink=kind==='pajamas',curl=kind==='curl',tiger=kind==='tiger'
+ if(tiger||kind==='wawa'){
+  fill(tiger?'M-1440 158 Q-850 158 -485 86 Q-265 37 0 58 Q265 37 485 86 Q850 158 1440 158 V490 H-1440Z':
+   'M-1440 220 Q-600 210 -315 96 C-85 87 -109 50 0 -335 C109 50 85 87 315 96 Q600 210 1440 220 V490 H-1440Z','#fff7e7')
+ }
+ if(tiger){
+  stroke('M0 -296 Q-5 -210 0 -144',22)
+  stroke('M-82 -251 Q0 -263 82 -251 M-75 -202 Q0 -212 75 -202',23)
+ }
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1)
+  const glow=c.createRadialGradient(291,82,3,291,82,77)
+  glow.addColorStop(0,'#ff827da6');glow.addColorStop(1,'#ff938700')
+  c.save();c.translate(0,33);c.scale(1,.6);c.fillStyle=glow;c.fillRect(208,0,170,170);c.restore()
+  if(tiger)stroke('M448 79 Q429 120 441 173 M534 95 Q510 129 522 162',25)
+  if(pink)stroke('M137 -103 Q174 -125 212 -122',16)
+  if(curl)stroke('M152 -119 L190 -127',13)
+  if(tiger)stroke('M132 -107 L192 -127',20)
+  if(blink)stroke('M124 -3 Q175 27 223 -9',17)
+  else{
+   const x=curl?151:pink?178:175,r=curl?30:pink?73:tiger?51:63
+   dot(x,-10,r,r*1.07,ink)
+   dot(x-side*r*.27,-10-r*.33,r*.3,r*.28,'#fffef8')
+   if(!curl)dot(x+side*r*.33,-10+r*.27,r*.19,r*.19,'#fff5e4')
+   if(pink)dot(x-side*r*.28,19,11,11,'#fffdf6')
+  }
+  c.restore()
+ }
+ if(tiger){
+  stroke('M-37 39 L-35 83 Q0 90 35 83 L37 39',21)
+  stroke('M-29 145 L0 114 L29 145 M-103 100 L-78 98 M-105 129 L-78 126 M103 100 L78 98 M105 129 L78 126',15)
+ }else{
+  stroke(pink?'M-111 60 Q-15 -15 111 60':curl?'M-101 53 Q-2 -4 101 53':'M-97 53 Q-10 2 97 53',pink?18:16)
+  dot(0,70,pink?36:32,19,ink)
+  dot(-9,64,10,4,'#815950')
+  if(pink){
+   c.translate(0,-14);c.scale(1.12,1.14)
+   const lips='M-73 126 C-65 103 -35 102 -10 112 C14 119 53 96 70 125 C86 142 75 172 52 180 Q26 191 3 182 C-21 171 -55 196 -70 173 Q-83 151 -73 126Z'
+   fill(lips,'#ff99ab')
+   stroke('M-72 124 C-53 92 -15 117 5 112 Q53 101 72 125 M-73 161 C-64 190 -30 172 -9 177 Q50 195 72 165',17)
+   stroke('M-37 143 Q-8 139 35 147',15)
+  }else if(curl){
+   dot(0,140,49,39,ink);dot(0,149,29,17,'#ff9a9b')
+  }else stroke('M-32 139 Q-1 96 32 139',17)
+ }
+ // Prepare smaller maps in display space so thin dark ink survives minification.
+ const texture=new T.CanvasTexture(canvas)
+ const levels=[canvas]
+ let prev=canvas
+ while(prev.width>1||prev.height>1){
+  const level=document.createElement('canvas')
+  level.width=Math.max(1,prev.width>>1)
+  level.height=Math.max(1,prev.height>>1)
+  level.getContext('2d')!.drawImage(prev,0,0,level.width,level.height)
+  levels.push(level)
+  prev=level
+ }
+ texture.mipmaps=levels
+ texture.generateMipmaps=false
+ texture.anisotropy=4
+ texture.colorSpace=T.SRGBColorSpace
+ return texture
+}
+
+function study(kind:Kind){
+ const geometry=unwrap(kind)
+ const make=(closed:boolean)=>new T.MeshStandardMaterial({
+  color:typeof document==='undefined'?colors[kind]:0xffffff,
+  map:typeof document==='undefined'?null:paint(kind,closed),roughness:.92
+ })
+ return {geometry,open:make(false),closed:make(true)}
+}
+const cache=new Map<Kind,ReturnType<typeof study>>()
+export function portrait(head:T.Group,kind:Kind){
+ if(!cache.has(kind))cache.set(kind,study(kind))
+ const {geometry,open,closed}=cache.get(kind)!
+ const face=new T.Mesh(geometry,open)
+ face.name='portrait'
+ face.castShadow=face.receiveShadow=true
+ head.add(face)
+ return (t:number)=>{face.material=(t+1)%3.6<.13?closed:open}
 }
