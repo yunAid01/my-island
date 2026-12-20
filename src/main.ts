@@ -287,6 +287,11 @@ function frame(){
  lens.position.copy(target)
  if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect))
  else lens.position.add(farView)
+ if(task.action){
+  const ease=T.MathUtils.smoothstep(task.dt,0,.35)*(1-T.MathUtils.smoothstep(task.dt,1.28,1.65))
+  const side=new T.Vector3(-.87,.48,.43).multiplyScalar(Math.max(10,8/lens.aspect))
+  lens.position.lerp(side.add(target),ease)
+ }
  if(joy.focus>0){
   const eye=p.position.clone().add(new T.Vector3(0,1.24+joy.lift*.42,0))
   const aim=target.clone().lerp(eye,joy.focus)

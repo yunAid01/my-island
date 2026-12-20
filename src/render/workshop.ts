@@ -22,6 +22,7 @@ export function workshop(ctx:Host){
  const panel=document.createElement('dialog')
  panel.id='studio'
  document.body.append(panel)
+ let pending:typeof s|undefined
  let job='',start=-2,index=0,temporary=false
  const working=()=>job!==''
  const distance=(x:number,z:number)=>Math.hypot(ctx.player().position.x-x,ctx.player().position.z-z)
@@ -44,10 +45,12 @@ export function workshop(ctx:Host){
  }
  function act(a:Action){
   const {type,i}=a
+  const previous=type==='harvest'||type==='water'?structuredClone(s):undefined
   if(!perform(s,a,Date.now()))return
   save()
   if(type==='sell'||type==='axe'||type==='can'){show(page);return}
   panel.close()
+  pending=previous
   start=ctx.now();index=i;job=type
   if(type==='chop'){
    const [x,z]=trees[i]!
@@ -130,9 +133,15 @@ export function workshop(ctx:Host){
   if(panel.open&&(page===0||page===1)&&lastSecond!==Math.floor(Date.now()/1000)){
    lastSecond=Math.floor(Date.now()/1000)
    const article=panel.querySelector('article')!
-   if(!article.contains(document.activeElement))article.innerHTML=content()
+   const next=document.createElement('article')
+   next.innerHTML=content()
+   // Keep unrelated controls stable while crop and regrowth timers advance.
+   next.childNodes.forEach((row,i)=>{
+    const old=article.childNodes[i]
+    if(old&&!old.isEqualNode(row))old.replaceWith(row.cloneNode(true))
+   })
   }
-  draw(s,t,job,index,dt)
+  draw(job&&pending&&dt<.85?pending:s,t,job,index,dt)
   return {action:job==='upgrade'?'build':job,dt}
  }
  const blocked=(x:number,z:number)=>s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5

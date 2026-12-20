@@ -47,6 +47,27 @@ try{
   await page.keyboard.press('KeyT')
   await page.click('[data-job="tab0"]')
   await page.waitForSelector('[data-job="plant0"]')
+  if(width===1280){
+   const finish=async selector=>{
+    await page.locator(selector).click()
+    await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('working'))
+    await page.keyboard.press('KeyT')
+    await page.waitForSelector('#studio[open]')
+   }
+   await finish('[data-job="plant0"]')
+   await page.click('[data-job="tab3"]')
+   await page.click('[data-job="can0"]')
+   await page.click('[data-job="tab0"]')
+   await finish('[data-job="water0"]')
+   for(let n=0;n<3;n++){
+    await page.click('[data-job="tab1"]')
+    await finish('[data-job^="chop"]')
+   }
+   await page.click('[data-job="tab2"]')
+   await finish('[data-job="build0"]')
+   await page.click('[data-job="tab2"]')
+   await page.waitForSelector('[data-job="visit0"]')
+  }
   await page.keyboard.press('Escape')
   await page.click('#satchel')
   await page.getByRole('button',{name:/도감 ·/}).click()
