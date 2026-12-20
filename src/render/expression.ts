@@ -30,15 +30,17 @@ function paint(park:boolean,blink:boolean,smile:boolean){
   if(blink){
    line('M19 132 Q42 113 64 130',5)
   }else if(park){
-   line('M18 122 Q35 112 63 115 L58 130 Q54 138 27 136 L19 132 Z',4,'#fffff8')
-   line('M30 119 L44 117 Q47 132 35 132 L31 129 Z',2,ink)
-   spot(36,122,3,2,'#ffffff')
+   // Park's open eyes are empty white shapes. The two contours differ in the original sheet.
+   const outline=s<0
+    ?'M15 128 C16 119 29 109 42 110 C53 110 63 117 64 126 Q64 136 43 138 C30 139 18 135 15 128Z'
+    :'M14 128 C15 118 29 111 40 112 Q55 112 63 125 C67 134 54 141 40 140 Q21 139 14 128Z'
+   line(outline,6.2,'#fffff8')
   }else{
    line('M15 120 Q39 120 64 114 C63 148 20 151 15 120Z',3.7,ink)
    line('M14 120 L69 114',3.4)
    spot(s===1?49:30,125,7,2.1,'#fff8db')
   }
-  line(park?'M13 113 L45 98':'M14 111 L52 95',3.5)
+  line(park?'M12 109 L45 93':'M14 111 L52 95',3.5)
   ctx.restore()
  }
  if(park){
