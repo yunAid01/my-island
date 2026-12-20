@@ -99,10 +99,10 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .toolHint,#fishBook .stockHint{text-align:center;padding-top:9px;font-size:13px;color:#566757;word-break:keep-all;line-height:1.35}
 #fishBook .itemSlots b{font-size:13px;overflow-wrap:anywhere;max-width:100%;color:#8c5723}
 #fishBook .warehouse{border-top:2px dashed #decfab;margin-top:14px;padding-top:11px}
-#fishBook .animalKit{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 0;margin-top:10px;border-top:1px solid #e6d9b6}
-#fishBook .animalKit span{display:flex;align-items:center;gap:4px;font-size:13px}
+#fishBook .animalKit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:10px 0;margin-top:10px;border-top:1px solid #e6d9b6}
+#fishBook .animalKit span{min-width:0;display:flex;align-items:center;gap:4px;font-size:13px}
 #fishBook .animalKit svg{width:28px}
-#fishBook .animalKit b,#fishBook .harborBook b{font-size:14px}
+#fishBook .animalKit b,#fishBook .harborBook b{font-size:14px;overflow-wrap:anywhere}
 #fishBook summary{padding:11px 14px;cursor:pointer;background:#ecebd1;border-radius:15px;font-size:14px}
 #fishBook summary b{float:right}
 #fishBook .stampPage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px}

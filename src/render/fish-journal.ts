@@ -114,7 +114,10 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     gift.disabled=donor>=0
     gift.textContent=gift.disabled?'기증 완료':'수족관 기증'
     gift.onclick=()=>{
-     if(donate(book(),f.name)){save();show('tank')}
+     if(donate(book(),f.name)){
+      save();show('tank')
+      modal.querySelector<HTMLButtonElement>('#visitTank')?.focus()
+     }
     }
     free.textContent='한 마리 놓아주기'
     free.onclick=()=>{
