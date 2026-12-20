@@ -19,11 +19,29 @@ float layers(vec2 p){
 export function atmosphere(id:Region){
  if(id==='moon')return noise+`
  varying vec3 dir;uniform float time;
+ float stars(vec2 p,float size,float limit){
+  vec2 key=floor(p);
+  float seed=hash2(key);
+  vec2 v=fract(p)-.19-.62*vec2(hash2(key+71.),hash2(key-31.));
+  float radius=length(v)/size;
+  float core=exp(-radius*radius*2.)+.14*exp(-radius*.7);
+  float rays=exp(-abs(v.x*v.y)*8500.-length(v)*10.);
+  return step(limit,seed)*(.77+.23*sin(3.4*time+seed*1402.))*(core+.53*rays*step(.972,seed));
+ }
  void main(){
-  vec3 d=normalize(dir);
-  float dust=layers(d.xy*3.1+vec2(cameraPosition.x*.002,time*.006));
-  vec3 glow=mix(vec3(.005,.004,.035),vec3(.15,.049,.27),dust*dust);
-  glow+=vec3(.026,.084,.19)*exp(-abs(d.y-.46*d.x+.035)*6.)*dust;
+  vec2 p=dir.xy;
+  p.x+=time*.009;
+  float y=p.y-.39*p.x-.09*sin(p.x*3.1)-.145;
+  float gas=layers(vec2(p.x*2.3,y*5.1)+time*.011);
+  float cloud=layers(vec2(p.x*5.,y*14.)+gas*2.);
+  float trail=exp(-abs(y+.2*(gas-.5))*5.8);
+  vec3 glow=mix(vec3(.003,.004,.032),vec3(.022,.013,.124),gas);
+  glow+=mix(vec3(.05,.14,.52),vec3(.48,.087,.49),gas)*trail*(.33+cloud);
+  glow+=vec3(.62,.54,.99)*trail*trail*smoothstep(.28,.77,cloud);
+  glow+=vec3(.11,.32,.58)*exp(-abs(y-.13)*6.)*gas*gas;
+  glow*=1.-.56*smoothstep(.41,.67,cloud)*exp(-31.*abs(y-.052+.13*(gas-.5)));
+  float pin=stars(p*108.,.138,.69)*(.14+trail*.91)+stars(p*43.,.087,.87);
+  glow+=vec3(.76,.91,1.)*pin+vec3(1.64,1.18,.73)*stars(p*14.,.042,.946);
   gl_FragColor=vec4(glow,1.);
   #include <colorspace_fragment>
  }`

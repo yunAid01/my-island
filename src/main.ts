@@ -1,3 +1,4 @@
+import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
 import {trail} from './world/parade.ts'
@@ -37,6 +38,7 @@ sun.shadow.mapSize.set(2048,2048)
 sun.shadow.normalBias=.028
 sun.shadow.bias=-.00035
 scene.add(sun,new T.HemisphereLight(0xfff8ed,0xffddca,1.65))
+const milkyWay=galaxy(scene)
 const home=new T.Scene()
 scene.add(home)
 const water=landscape(home,'home',0)
@@ -153,6 +155,7 @@ function frame(){
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const sailing=tour.trip.tick(elapsed,t)
+ milkyWay(tour.moonVisible(),t)
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){
   el('tips').dataset.region=tour.trip.where()

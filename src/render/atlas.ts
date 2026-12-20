@@ -124,7 +124,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   pitch=Math.min(1.39,Math.max(.32,pitch+(e.clientY-lastY)*.008))
   lastX=e.clientX;lastY=e.clientY
  }
- return {visible,chart,trip,visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ return {visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(20,12.5/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
   Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})

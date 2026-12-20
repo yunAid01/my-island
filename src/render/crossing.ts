@@ -1,3 +1,4 @@
+import {nightVertex} from './galaxy.ts'
 import {nightRoute} from './rail-night.ts'
 import {escort} from './escort.ts'
 import {atmosphere,below} from './route-weather.ts'
@@ -18,13 +19,14 @@ export function crossing(scene:T.Scene,id:Region){
  const root=group(scene),scenery=group(root)
  const dive=id==='deep',sail=id==='amazon',fly=mode(id)==='fly'
  const time={value:0}
- const globe=new T.Mesh(new T.SphereGeometry(220,40,22),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  uniforms:{top:{value:new T.Color(skies[id])},mist:{value:new T.Color(haze[id])},time},
-  vertexShader:`varying vec3 dir;
+ const globe=new T.Mesh(id==='moon'?new T.PlaneGeometry(2,2):new T.SphereGeometry(220,40,22),new T.ShaderMaterial({
+  side:id==='moon'?T.FrontSide:T.BackSide,depthWrite:false,
+  uniforms:{ratio:{value:1},top:{value:new T.Color(skies[id])},mist:{value:new T.Color(haze[id])},time},
+  vertexShader:id==='moon'?nightVertex:`varying vec3 dir;
   void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:atmosphere(id)
  }))
+ globe.frustumCulled=false
  globe.renderOrder=-3
  root.add(globe)
  const surface=new T.PlaneGeometry(320,222,240,148)
@@ -76,6 +78,7 @@ export function crossing(scene:T.Scene,id:Region){
  const camera=new T.PerspectiveCamera(42,1,.1,320)
  function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false){
   time.value=t
+  globe.material.uniforms.ratio!.value=innerWidth/innerHeight
   ocean.material.uniforms.back!.value=returning?1:0
   scenery.scale.x=returning?-1:1
   scenery.position.x=returning?118:0

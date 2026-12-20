@@ -53,6 +53,14 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
  const {mat,time}=surface(id)
+ if(id==='moon'){
+  const tris=geo.getIndex()!,keep:number[]=[]
+  for(let i=0;i<tris.count;i+=3){
+   const a=tris.getX(i),b=tris.getX(i+1),c=tris.getX(i+2)
+   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))> -2.88)keep.push(a,b,c)
+  }
+  geo.setIndex(keep)
+ }
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)

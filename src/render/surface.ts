@@ -36,6 +36,12 @@ export function surface(id:Region){
    local.y+=.25*cos(67.*seed);
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
    diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
+   ${id==='moon'?`
+    float aurora=.5+.5*sin(.157*p.y-.097*p.x+.59*sin(.14*p.x)+tide*.24);
+    diffuseColor.rgb*=vec3(.41,.42,.72);
+    diffuseColor.rgb+=mix(vec3(.12,.035,.21),vec3(.08,.25,.41),aurora)*(.4+.6*aurora);
+    diffuseColor.rgb+=vec3(.52,.71,1.)*mark*step(.955,seed)*(.5+.5*sin(tide*2.+seed*936.));
+   `:''}
    ${id==='deep'?`
     vec2 u=p*.94;
     for(int j=0;j<3;j++)u+=.55*sin(u.yx*1.4+tide*.57+float(j));
