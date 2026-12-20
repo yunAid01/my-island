@@ -1,3 +1,4 @@
+import {settle} from './community.ts'
 import {ground} from './journey.ts'
 import {span,harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
@@ -17,6 +18,7 @@ export function habitat(id:Region,seed:number){
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
  let state=seed+493
  const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ const lots=settle(id,seed).residents
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)
  for(let i=0;i<4600&&result.length<(id==='home'?505:272);i++){
@@ -24,6 +26,8 @@ export function habitat(id:Region,seed:number){
   const x=local?port.x+(rnd()-.5)*19:(rnd()*2-1)*radius
   const z=local?port.start-rnd()*14:(rnd()*2-1)*radius
   if(id==='home'&&Math.hypot(x,z)<11||Math.abs(x-port.x)<2.4&&z>port.start-4)continue
+  if(id==='home'&&Math.abs(x)<=8&&z>=port.start-8)continue
+  if(lots.some(h=>Math.abs(x-h.x)<=2.5&&Math.abs(z-h.z+.8)<=3.1))continue
   const y=ground(id,seed,x,z)
   if(y===null||id!=='deep'&&y<-.65)continue
   if(result.some(p=>(p.x-x)**2+(p.z-z)**2<7))continue

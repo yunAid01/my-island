@@ -18,3 +18,16 @@ test('tenfold footprint and six different inhabitants per region on safe ground'
 test('the inner reef floor can be crossed underwater',()=>{
  for(let i=-20;i<=20;i++)assert.notEqual(ground('deep',0,i,0),null)
 })
+
+import {harbor} from '../src/world/harbor.ts'
+import {settle} from '../src/world/community.ts'
+test('the terminal promenade and cottage doors remain free of habitat spawns',()=>{
+ for(const id of ids)for(const seed of [0,1,38,99]){
+  const port=harbor(id,seed)
+  const houses=settle(id,seed).residents
+  for(const p of habitat(id,seed)){
+   if(id==='home')assert.ok(Math.abs(p.x)>8||p.z<port.start-8)
+   for(const h of houses)assert.ok(Math.abs(p.x-h.x)>2.5||Math.abs(p.z-h.z+.8)>3.1)
+  }
+ }
+})
