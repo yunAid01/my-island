@@ -1,15 +1,12 @@
-import * as T from 'three'
-import {forms} from './forms.ts'
+import type {Scene,Group} from 'three'
 import {harness} from './rider.ts'
-import {batch,group,box,oval,shape} from './toys.ts'
+import {batch,group,box} from './toys.ts'
+import {creature} from './steeds.ts'
+import {cut,badge,panel,wing,sides,cream,gold,wood,ink,type Motion,type Outline} from './transport.ts'
 import type {Region} from '../world/terrain.ts'
 
-const gold=0xffbc4c,wood=0x914934,cream=0xffedd0,ink=0x352635
-const sides=[-1,1]
-type Motion=(seconds:number)=>void
-
 // +X faces the bow. All hinges are local so the seats share the bank.
-export function ride(scene:T.Scene,id:Region){
+export function ride(scene:Scene,id:Region){
  const root=group(scene)
  root.rotation.order='YXZ'
  harness(root,id)
@@ -22,39 +19,50 @@ export function ride(scene:T.Scene,id:Region){
  return {root,flap(t:number){for(const move of animate)move(t)}}
 }
 
-function vessel(root:T.Group,hull:T.Group,id:Region,animate:Motion[]){
+function vessel(root:Group,hull:Group,id:Region,animate:Motion[]){
  const flying=id==='sky'
  if(flying){
-  oval(hull,wood,0,-.43,0,2.48,.74,1.05)
-  oval(hull,gold,0,-.27,0,2.43,.53,1.06)
-  oval(hull,0x375586,0,-.24,0,2.45,.42,1.07)
-  box(hull,wood,-2.29,1,0,.13,3.52,.13)
-  for(const y of [.28,2.34])box(hull,gold,-2.29,y,0,.14,.1,1.98)
-  for(let i=0;i<8;i++){
-   const angle=i*Math.PI/7
-   box(hull,i%2?cream:0xe75a50,-2.29+.18*Math.sin(angle),2.23-i*.26,0,.105,.286,1.76).rotation.z=.29*Math.cos(angle)
+  cut(hull,wood,[[-2.439,.204],[-1.897,-.012],[1.852,-.018],[2.537,.397],[2.259,-.333],[1.334,-.993],[-1.379,-.989],[-2.113,-.514]],1.759,.051)
+  const stripe:Outline=[[-2.365,.145],[-1.817,.011],[1.833,.009],[2.474,.312],[2.217,-.232],[1.369,-.569],[-1.719,-.566],[-2.239,-.332]]
+  const rail:Outline=[[-2.363,.177],[-1.784,.04],[1.839,.031],[2.485,.36],[2.393,.124],[1.838,-.085],[-1.797,-.089],[-2.331,.023]]
+  for(const s of sides){
+   cut(hull,0x315785,stripe,.094,.021,0,0,s*.883)
+   cut(hull,gold,rail,.132,.022,0,0,s*.906)
+   for(let j=0;j<4;j++)badge(hull,cream,1.192+j*.265,-.259+j*.052,.938*s,.086,.119)
+   wing(root,id,s,animate)
   }
-  const flag=group(root,-2.29,2.65,0)
-  box(flag,0xff5a50,-.34,0,0,.72,.33,.065)
-  oval(flag,gold,-.25,0,0,.093,.093,.05)
+  box(hull,wood,-2.285,1.207,0,.128,3.074,.128)
+  for(const y of [.27,2.338])box(hull,gold,-2.285,y,0,.14,.102,1.962)
+  // Stripes sample one curved sail profile so the cloth edges meet.
+  const camber=(j:number)=>.19*Math.sin(j*Math.PI/8)
+  for(let j=0;j<8;j++){
+   const a=camber(j),b=camber(j+1)
+   cut(hull,j%2?cream:0xe75a50,[[a-.043,0],[a+.043,0],[b+.043,-.255],[b-.043,-.255]],1.758,.006,-2.285,2.331-j*.255)
+  }
+  const flag=group(root,-2.285,2.605,0)
+  cut(flag,0xd9334e,[[0,-.143],[0,.145],[-.844,.197],[-.617,.013],[-.856,-.179]],.064,.012)
+  for(const s of sides)badge(flag,gold,-.25,0,.034*s,.112,.117)
   animate.push(t=>{flag.rotation.y=.21*Math.sin(t*6)})
-  for(const s of sides)wing(root,id,s,animate)
  }else{
   for(let i=-2;i<=2;i++){
-   oval(hull,wood,0,-.16,i*.4,2.37,.26,.24)
-   oval(hull,0xe5ad63,2.29,-.16,i*.4,.086,.13,.123)
+   cut(hull,i%2?wood:0xa95f35,[[-2.359,-.052],[-2.053,-.014],[1.906,-.024],[2.399,.074],[2.206,-.249],[1.683,-.347],[-2.209,-.326]],.387,.041,0,0,i*.399)
   }
   for(const s of sides){
-   const wheel=group(root,-1.22,-.04,s*1.12)
-   oval(wheel,gold,0,0,0,.22,.22,.31)
-   for(let j=0;j<6;j++){
-    const arm=group(wheel)
-    arm.rotation.z=j*Math.PI/3
-    box(arm,wood,0,.22,0,.068,.44,.08)
-    box(arm,0x24896f,0,.38,0,.083,.19,.45)
-   }
-   batch(wheel)
-   animate.push(t=>{wheel.rotation.z=-7*t})
+   const arm=group(root,-1.27,.147,.872*s)
+   // Oarlock pin stays on the rail. A pitching blade pulls back submerged
+   // and rolls narrow-edge first out of the water on recovery.
+   box(hull,wood,-1.27,.135,.852*s,.172,.199,.167)
+   box(hull,gold,-1.27,.237,.852*s,.19,.067,.162)
+   box(arm,wood,0,0,s*.509,.084,.084,1.497)
+   panel(arm,0x168276,[[-.092,1.064],[.085,1.064],[.186,1.366],[.167,1.888],[-.12,1.955],[-.213,1.447]],.08,0,s)
+   panel(arm,cream,[[-.17,1.521],[.168,1.573],[.157,1.674],[-.16,1.621]],.021,.041,s)
+   arm.rotation.order='YXZ'
+   animate.push(t=>{
+    const a=t*3.45
+    arm.rotation.y=s*.611*Math.cos(a)
+    arm.rotation.x=s*(.141+.274*Math.sin(a))
+    arm.rotation.z=.9*Math.max(0,-Math.sin(a))
+   })
   }
  }
  for(let i=-4;i<=4;i++)box(hull,i%2?0xe4a260:0xc98149,0,.008,i*.2,4.48,.144,.196)
@@ -64,134 +72,56 @@ function vessel(root:T.Group,hull:T.Group,id:Region,animate:Motion[]){
  }
 }
 
-function submarine(root:T.Group,hull:T.Group,animate:Motion[]){
- oval(hull,0x087ea5,0,-.4,0,2,.85,1.12)
- oval(hull,0x7bdbcc,0,-.72,0,1.82,.58,1)
+function submarine(root:Group,hull:Group,animate:Motion[]){
+ cut(hull,0x087ea5,[[-2.016,-.228],[-1.48,.221],[1.052,.211],[1.948,-.066],[2.238,-.552],[1.74,-1.042],[-1.179,-1.037],[-2.061,-.571]],1.721,.093)
+ cut(hull,0x69d7bf,[[-1.626,-.764],[1.946,-.772],[1.512,-1.172],[-1.119,-1.177]],1.77,.049)
+ const frame:Outline=[[-.339,-.245],[-.321,.18],[-.116,.285],[.24,.24],[.339,.042],[.237,-.227]]
  for(const s of sides){
   for(let i=-1;i<=1;i++){
-   const z=s*(1.1-.11*Math.abs(i))
-   oval(hull,gold,i*.84,-.38,z,.334,.334,.112)
-   oval(hull,0x18436b,i*.84,-.38,z+s*.071,.26,.26,.08)
-   oval(hull,0x9beeff,i*.84+.074,-.3,z+s*.14,.112,.08,.03)
+   const x=i*.817
+   cut(hull,gold,frame,.105,.018,x,-.324,s*.882)
+   const pane=cut(hull,0x193661,frame,.048,.009,x,-.324,s*.943)
+   pane.scale.set(.789,.755,1)
+   cut(hull,0x9beeff,[[-.061,.105],[.065,.112],[.157,-.091],[.091,-.106]],.016,.004,x,-.324,s*.97)
   }
-  oval(hull,gold,1.79,-.34,s*.43,.21,.22,.19)
-  oval(hull,0xfff7bf,1.91,-.34,s*.43,.14)
-  oval(hull,0x35aab5,-1.34,-.55,s*.92,.46,.085,.61)
+  const lamp=group(hull,2.052,-.307,s*.532)
+  lamp.rotation.z=-.52
+  box(lamp,gold,0,0,0,.204,.328,.352)
+  box(lamp,cream,.094,0,0,.089,.233,.271)
+  panel(hull,0x44cfce,[[-1.681,.797],[-.719,.8],[-1.474,1.469],[-1.947,1.59]],.127,-.664,s)
+  for(let j=0;j<3;j++)box(hull,ink,-1.255-j*.132,-.372,.858*s,.067,.332,.065).rotation.z=-.22
  }
- oval(hull,ink,-1.99,-.4,0,.39,.2,.2)
- const screw=group(root,-2.25,-.4,0)
+ box(hull,ink,-2.055,-.403,0,.394,.219,.228)
+ const screw=group(root,-2.221,-.403,0)
  for(let i=0;i<3;i++){
   const spoke=group(screw)
   spoke.rotation.x=i*Math.PI*2/3
-  oval(spoke,gold,0,.39,0,.082,.37,.175).rotation.y=.48
+  const blade=cut(spoke,gold,[[-.073,.023],[.067,.014],[.229,.471],[.159,.678],[-.08,.602],[-.11,.277]],.08,.022)
+  blade.rotation.y=1.137
  }
+ batch(screw)
  animate.push(t=>{screw.rotation.x=t*13})
 }
 
-function carpet(root:T.Group,cloth:T.Group,animate:Motion[]){
- box(cloth,0xaa3158,0,0,0,3.91,.12,2)
+function carpet(root:Group,cloth:Group,animate:Motion[]){
+ const roll:Outline=[[-2.227,.194],[-1.859,.034],[-1.476,.013],[1.546,.012],[1.972,.124],[2.244,.362],[2.137,.089],[1.804,-.042],[1.465,-.086],[-1.764,-.086],[-2.139,.02]]
+ cut(cloth,0xa63054,roll,1.973,.028)
+ // A second flat woven layer bridges both seat supports.
+ panel(cloth,0x86244c,[[-1.636,-.832],[1.647,-.832],[1.647,.832],[-1.636,.832]],.047,.049)
  for(const s of sides){
-  box(cloth,gold,0,.064,s*.86,3.82,.032,.084)
-  box(cloth,gold,s*1.64,.064,0,.12,.032,1.8)
-  for(let i=-3;i<=3;i++)box(cloth,0x66d4ca,.432*i,.073,s*.71,.151,.027,.151).rotation.y=.785
+  cut(cloth,gold,roll,.069,.014,0,.021,s*.908)
+  box(cloth,gold,0,.078,s*.812,3.272,.02,.064)
+  for(let i=-3;i<=3;i++){
+   const mark=badge(cloth,i%2?0x64d7cf:cream,i*.418,.08,s*.651,.188,.143)
+   mark.rotation.x=Math.PI/2
+  }
   for(let j=-4;j<=4;j++){
-   const tassel=group(root,s*1.91,0,j*.21)
-   oval(tassel,gold,s*.17,0,0,.21,.046,.05)
-   oval(tassel,cream,s*.32,0,0,.078,.061,.061)
-   animate.push(t=>{tassel.rotation.z=s*(.18*Math.sin(6*t+j*.59)-.25)})
+   const tassel=group(root,s>0?2.174:-2.177,s>0?.232:.115,j*.211)
+   const cord=group(tassel)
+   if(s<0)cord.rotation.y=Math.PI
+   cut(cord,gold,[[0,.041],[.121,.031],[.363,.085],[.347,-.057],[.111,-.033],[0,-.027]],.093,.009)
+   box(cord,cream,.133,0,0,.051,.094,.099)
+   animate.push(t=>{tassel.rotation.z=s*(.18*Math.sin(6*t+j*.59)-.28)})
   }
  }
-}
-
-function creature(root:T.Group,body:T.Group,id:Region,animate:Motion[]){
- const bird=id==='ice',dragon=id==='lava'
- const coat=bird?0x44bce6:dragon?0xe85438:0xb46739
- const pale=bird?0xd5fcff:dragon?0xffbb61:cream
- oval(body,coat,0,-.43,0,2.13,.83,.94)
- oval(body,pale,.24,-.69,0,1.77,.62,.8)
- oval(body,coat,1.64,-.08,0,.94,.65,.7).rotation.z=.51
- const head=group(root,1.79,.04,0)
- oval(head,coat,.53,.34,0,.79,.76,.76)
- oval(head,pale,.92,.12,0,.49,.4,.635)
- if(bird){
-  oval(head,gold,1.31,.19,0,.47,.18,.307).rotation.z=-.21
-  oval(head,0xeb8034,1.28,.057,0,.32,.086,.24)
-  for(let i=-1;i<=1;i++)
-   shape(head,forms.feather,i?pale:0x2c79bc,.43,.91,i*.23,.65,i?.46:.67,.64).rotation.z=.53
- }else{
-  oval(head,pale,1.22,.18,0,.46,.26,.51)
-  if(!dragon)oval(head,ink,1.623,.26,0,.088,.105,.13)
- }
- const eyes=group(head,.94,.474,0)
- for(const s of sides){
-  oval(eyes,ink,0,0,s*.621,.104,.137,.087)
-  oval(eyes,0xffffff,.033,.048,s*.69,.036)
-  oval(head,0xff9382,.779,.247,s*.735,.125,.064,.027)
-  if(dragon){
-   shape(head,forms.feather,cream,.476,.814,s*.412,.95,.68,1.1).rotation.z=.46
-   oval(head,ink,1.544,.321,s*.2,.054,.032,.046)
-  }else if(!bird){
-   oval(head,coat,.366,.966,s*.461,.197,.35,.18)
-   oval(head,0xffb492,.477,1,s*.486,.115,.245,.137)
-  }
-  // Tucked hind paws, behind the shoulder pivot.
-  oval(body,coat,-1.16,-.814,s*.53,.51,.355,.292)
-  oval(body,pale,-1.528,-.977,s*.56,.312,.188,.208)
-  wing(root,id,s,animate)
- }
- const tail=group(root,-1.61,-.39,0)
- if(bird){
-  for(let i=-2;i<=2;i++){
-   const plume=shape(tail,forms.feather,i%2?pale:0x459bea,0,0,i*.095,1.58,2.23-Math.abs(i)*.32,.76)
-   plume.rotation.set(0,.219*i,1.56)
-  }
- }else if(dragon){
-  oval(tail,coat,-.63,0,0,1,.34,.34)
-  for(let i=0;i<3;i++)shape(tail,forms.feather,0x993444,-.44-i*.33,.175,0,.81,.4,.88).rotation.z=.42
-  shape(tail,forms.leaf,gold,-1.38,0,0,1.52,.71,2.16).rotation.z=1.29
- }else{
-  oval(tail,coat,-.934,.53,0,1.23,.708,.49).rotation.z=-.7
-  oval(tail,cream,-1.25,1.24,0,.63,.49,.426)
- }
- batch(tail)
- animate.push(t=>{
-  head.rotation.z=.046*Math.sin(t*3.1)
-  eyes.scale.y=t%4.3<.12?.085:1
-  tail.rotation.y=.18*Math.sin(t*3.4)
-  tail.rotation.z=.092*Math.sin(t*4.8-.9)
- })
-}
-
-function wing(root:T.Group,id:Region,s:number,animate:Motion[]){
- const dragon=id==='lava',glider=id==='squirrel',ship=id==='sky'
- const edge=dragon?0x9c3040:glider?0x995333:ship?gold:0x328bc8
- const down=dragon?0xff9a4a:glider?0xf2b276:ship?cream:0xddfaff
- const shoulder=group(root,.12,-.33,.66*s)
- oval(shoulder,edge,0,0,.494*s,.812,.18,.797)
- oval(shoulder,down,-.25,.072,.526*s,.727,.13,.73)
- const tip=group(shoulder,0,0,s*1.05)
- if(dragon||glider){
-  oval(tip,down,-.182,0,.45*s,1.04,.087,.91)
-  for(let i=0;i<4;i++){
-   const rib=group(tip,.54,0,.01*s)
-   rib.rotation.y=-s*i*.482
-   oval(rib,edge,0,.054,s*.76,.057,.067,.82)
-   oval(rib,down,-.16,0,s*.78,.285,.072,.736)
-  }
- }else{
-  for(let j=0;j<6;j++){
-   const plume=shape(tip,forms.feather,j%2?down:edge,.661-j*.32,0,-s*.35,1.21,2.07-j*.158,1.1)
-   plume.rotation.x=s*Math.PI/2
-   oval(tip,down,.57-j*.28,.068,s*.248,.228,.123,.71-j*.051)
-  }
- }
- batch(tip)
- animate.push(t=>{
-  const phase=t*(dragon?4.96:ship?3.4:glider?2.13:6.15)
-  // The wrist trails the shoulder and folds slightly on recovery.
-  const amplitude=glider?.066:ship?.19:.398
-  shoulder.rotation.x=-s*(.11+amplitude*Math.sin(phase))
-  tip.rotation.x=-s*amplitude*.77*Math.sin(phase-.78)
-  tip.rotation.y=-s*(.114+.084*Math.cos(phase))
- })
 }
