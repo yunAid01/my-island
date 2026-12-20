@@ -3,6 +3,37 @@ import {batch,group} from './toys.ts'
 import {cut,badge,panel,wing,sides,cream,gold,ink,type Motion} from './transport.ts'
 import type {Region} from '../world/terrain.ts'
 
+// Hips, knees and feet pivot independently below the rigid saddle frame.
+// Each resting foot has the same lowest point on the boarding platform.
+function leg(root:Group,s:number,x:number,bird:boolean,dragon:boolean,coat:number,pale:number,dark:number,animate:Motion[]){
+ const thigh=group(root,x,-.51,s*.55)
+ const knee=group(thigh,-.072,-.284,0)
+ const foot=group(knee,.075,-.36,0)
+ foot.name='mount-foot'
+ cut(thigh,coat,[[-.286,.071],[-.106,.164],[.19,.113],[.241,-.09],[.11,-.312],[-.118,-.437],[-.299,-.246]],.371,.058)
+ cut(knee,bird?gold:dark,[[-.132,.059],[.108,.111],[.163,-.281],[.127,-.395],[-.058,-.374],[-.139,-.121]],.214,.025)
+ if(bird){
+  cut(foot,gold,[[-.168,.042],[.173,.044],[.258,-.074],[-.093,-.119],[-.22,-.043]],.235,.022)
+  for(const z of [-.071,.071])
+   cut(foot,dark,[[.066,-.039],[.237,-.036],[.319,-.14],[.171,-.104],[.071,-.114]],.076,.012,0,0,z)
+ }else{
+  cut(foot,pale,[[-.176,.059],[.126,.102],[.29,-.018],[.263,-.112],[-.111,-.119],[-.205,-.045]],.292,.027)
+  if(dragon)for(const z of [-.096,0,.096])
+   cut(foot,cream,[[.174,.036],[.293,-.014],[.349,-.113],[.18,-.089]],.067,.012,0,0,z)
+  else cut(foot,dark,[[-.119,-.088],[.264,-.082],[.204,-.149],[-.098,-.149]],.269,.008)
+ }
+ batch(foot)
+ const rate=bird?6.15:dragon?4.96:2.13
+ animate.push(t=>{
+  const wing=t*rate-.61+(x>0?.42:0)
+  const tuck=root.userData.berthed?0:(bird?.83:dragon?.68:.54)+.09*Math.sin(wing)
+  thigh.position.y=-.51+.245*tuck
+  thigh.rotation.z=-.78*tuck
+  knee.rotation.z=.99*tuck
+  foot.rotation.z=-(bird?.64:dragon?.43:.29)*tuck
+ })
+}
+
 export function creature(root:Group,body:Group,id:Region,animate:Motion[]){
  const bird=id==='ice',dragon=id==='lava'
  const coat=bird?0x49bdec:dragon?0xe55c39:0xbd6e3b
@@ -16,11 +47,12 @@ export function creature(root:Group,body:Group,id:Region,animate:Motion[]){
    cut(body,dark,[[x-.137,.207],[x+.092,.214],[x+.173,-.26],[x+.068,-.745],[x-.124,-.726],[x-.045,-.33]],.075,.014,0,0,s*.676)
    badge(body,gold,x,-.096,s*.722,.111,.125)
   }
-  cut(body,coat,[[-1.73,-.52],[-1.2,-.452],[-.768,-.749],[-1.19,-1.003],[-1.76,-1.036]],.323,.062,0,0,s*.551)
-  cut(body,pale,[[-1.931,-.96],[-1.58,-.856],[-1.24,-.988],[-1.58,-1.142],[-1.992,-1.08]],.253,.044,0,0,s*.585)
+  leg(root,s,bird?-.47:-1.17,bird,dragon,coat,pale,dark,animate)
+  if(!bird)leg(root,s,1.18,bird,dragon,coat,pale,dark,animate)
   wing(root,id,s,animate)
  }
  const head=group(root,1.843,.127,0)
+ head.name='mount-head'
  const eyes=group(root,0,0,0)
  cut(head,coat,[[-.203,.259],[-.073,.577],[.355,.901],[.871,.824],[1.168,.528],[1.237,.08],[.781,-.257],[.035,-.279],[-.177,-.064]],1.235,.113)
  for(const s of sides){
@@ -55,6 +87,7 @@ export function creature(root:Group,body:Group,id:Region,animate:Motion[]){
   }
  }
  const tail=group(root,-1.596,-.368,0)
+ tail.name='mount-tail'
  if(bird){
   for(let i=-2;i<=2;i++){
    const feather=group(tail,0,-.046*Math.abs(i),i*.08)
@@ -62,22 +95,42 @@ export function creature(root:Group,body:Group,id:Region,animate:Motion[]){
    feather.rotation.y=.22*i
    panel(feather,i%2?pale:coat,[[.214,-.155],[.224,.15],[-.635,.226],[-length,.004],[-.707,-.171]],.107,0)
    panel(feather,dark,[[-.577,-.056],[-.51,.052],[-length+.123,0]],.028,.053)
+   batch(feather)
+   animate.push(t=>{
+    const flex=root.userData.berthed?0:Math.sin(t*6.15-1.28-.33*Math.abs(i))
+    feather.rotation.z=.108*flex
+    feather.rotation.y=i*(.22+.036*flex)
+   })
   }
  }else if(dragon){
   cut(tail,coat,[[.246,.243],[-.304,.174],[-.99,-.078],[-1.647,.122],[-1.343,-.237],[-.875,-.332],[-.208,-.197],[.238,-.181]],.396,.062)
   for(let i=0;i<3;i++)cut(tail,dark,[[0,0],[-.198,.268],[-.342,-.129]],.127,.015,-.07-i*.287,.163-i*.101)
-  cut(tail,gold,[[-1.298,-.091],[-1.58,.308],[-1.719,.212],[-2.101,.552],[-2.023,.106],[-2.212,.19],[-1.94,-.155],[-1.652,-.234]],.247,.035)
+  batch(tail)
+  const flame=group(tail,-1.445,-.058,0)
+  cut(flame,gold,[[.147,-.033],[-.135,.366],[-.274,.27],[-.656,.61],[-.578,.164],[-.767,.248],[-.495,-.097],[-.207,-.176]],.247,.035)
+  for(const s of sides)
+   cut(flame,0xfff0a2,[[.025,.007],[-.149,.242],[-.227,.128],[-.418,.262],[-.367,-.016],[-.124,-.077]],.034,.009,0,0,.124*s)
+  batch(flame)
+  animate.push(t=>{
+   flame.rotation.z=root.userData.berthed?0:.22*Math.sin(4.96*t-1.86)+.071*Math.sin(11.6*t)
+   flame.rotation.y=root.userData.berthed?0:.14*Math.sin(t*3.3-1.2)
+  })
  }else{
   cut(tail,coat,[[.13,-.279],[-.932,-.287],[-1.639,.329],[-1.882,1.245],[-1.651,1.919],[-1.047,2.178],[-.631,1.991],[-.459,1.486],[-1.129,1.586],[-.836,.643],[.122,.212]],.803,.104)
   for(const s of sides)cut(tail,pale,[[-.366,.065],[-1.324,.429],[-1.655,1.259],[-1.271,1.996],[-.708,1.766],[-1.276,1.736],[-1.325,.996],[-.928,.395]],.072,.027,0,0,s*.4)
  }
- batch(tail)
+ if(!bird&&!dragon)batch(tail)
  batch(head);batch(eyes)
  head.add(eyes);eyes.position.set(.805,.423,0)
  animate.push(t=>{
-  head.rotation.z=.046*Math.sin(t*3.1)
-  eyes.scale.y=t%4.3<.12?.085:1
-  tail.rotation.y=.18*Math.sin(t*3.4)
-  tail.rotation.z=.092*Math.sin(t*4.8-.9)
+  const wing=t*(bird?6.15:dragon?4.96:2.13)
+  const perch=!!root.userData.berthed
+  const bank=perch?0:Math.sin(root.rotation.z)
+  const blink=Math.max(0,1-Math.abs((t+.21)%4.3-.21)/.105)
+  head.rotation.z=perch?.015:(bird?.059:dragon?.039:.085)*Math.sin(wing-.61)-.31*bank
+  head.rotation.y=perch?0:(dragon?.067:.097)*Math.sin(wing*.5-.44)
+  eyes.scale.y=1-.915*blink
+  tail.rotation.y=perch?0:(bird?.087:dragon?.219:.141)*Math.sin(wing*.5-1.11)
+  tail.rotation.z=perch?0:(bird?.073:dragon?.109:.137)*Math.sin(wing-1.16)+.29*bank
  })
 }
