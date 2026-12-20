@@ -5,9 +5,9 @@ export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50]}
 export const regrowth=180000
 export const duration=[45000,75000,120000]
 type Plot={crop:number,watered:number,dug:boolean}
-export type Action={type:'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
+export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
-const fresh=()=>({miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
+const fresh=()=>({worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:Array.from({length:4},empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh>
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
@@ -15,7 +15,8 @@ export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s
  try{
-  const v=JSON.parse(data) as Settlement
+  const v={...fresh(),...JSON.parse(data)} as Settlement
+  if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
   if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||
     ![v.axe,v.can,v.built].every(x=>typeof x==='boolean')||
     ![v.levels,v.stock,v.cut,v.plots].every(Array.isArray)||
@@ -35,6 +36,22 @@ export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
  if(!natural(i)||!natural(now))return false
  const p=s.plots[i]
  switch(type){
+  case 'bait':
+   if(s.miles<5)return false
+   s.miles-=5;s.worms++;break
+  case 'cast':
+   if(!s.worms)return false
+   s.worms--;break
+  case 'letter':
+   if(s.rest>now||s.letter===i)return false
+   if(s.letter<0)s.letter=i
+   else {s.letter=-1;s.rest=now+30000;s.miles+=30}
+   break
+  case 'loot':
+   if(i>3)return false
+   s.miles+=20+(s.gear[2]?5:0)
+   if(i<3)s.gear[i]!++
+   break
   case 'catch':
    s.miles+=i;s.caught++;break
   case 'axe':case 'can':
