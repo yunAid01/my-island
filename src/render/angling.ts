@@ -1,3 +1,5 @@
+import {trophy} from './trophy.ts'
+import {celebrate} from '../world/celebrate.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
@@ -5,21 +7,6 @@ import {carve} from './carvings.ts'
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 const red=0xef493d,gold=0xffbf48,navy=0x24404f,cream=0xfff7dc
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
-
-function catchModel(root:T.Group){
- const fish=group(root)
- const scales=new T.MeshStandardMaterial({roughness:.38})
- oval(fish,cream,0,-.31,0,.171,.325,.133).material=scales
- oval(fish,cream,.082,-.326,0,.098,.246,.131)
- for(const side of [-1,1]){
-  const tail=carve('leaf',fish,gold,side*.084,-.682,0,.086,.16,.051)
-  tail.rotation.z=side*.55
-  carve('wing',fish,gold,-.047,-.363,side*.122,.1,.073,.026).rotation.z=.5
-  oval(fish,navy,.048,-.167,side*.117,.04,.046,.022)
-  oval(fish,cream,.058,-.151,side*.134,.013)
- }
- return {fish,scales}
-}
 
 export function angling(scene:T.Scene){
  const root=group(scene),grip=group(root,-.48,.88,.31)
@@ -37,7 +24,8 @@ export function angling(scene:T.Scene){
  shape(float,tube,navy,0,.2,0,.021,.203,.021)
  oval(float,gold,0,.31,0,.048)
  batch(float)
- const {fish,scales}=catchModel(root)
+ const fish=group(root),display=trophy(fish)
+ const stars=Array.from({length:7},()=>carve('spark',root,gold,0,0,0,.12,.15,.075))
  const pool=group(root,0,0,3.45)
  const ring=new T.RingGeometry(.942,1,40)
  ring.rotateX(-Math.PI/2)
@@ -65,7 +53,7 @@ export function angling(scene:T.Scene){
   rig.setMatrixAt(i,segment.matrix)
   end.copy(point)
  }
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45)=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="")=>{
   root.visible=phase!=='idle'&&actor.visible
   if(!root.visible)return
   root.position.copy(actor.position)
@@ -102,10 +90,22 @@ export function angling(scene:T.Scene){
   rig.instanceMatrix.needsUpdate=true
   fish.visible=landed
   if(landed){
-   scales.color.setHex(color)
-   fish.position.copy(hook);fish.position.y-=.112
-   fish.rotation.set(.16*Math.cos(14*t),.34*Math.sin(11*t),.31*Math.sin(17*t))
+   display(name,color,t)
+   const {pose,lift}=celebrate(t)
+   fish.position.copy(hook);fish.position.y-=.62
+   fish.position.lerp(point.set(0,.91+lift,.61),pose)
+   fish.rotation.set(.12*Math.cos(9*t),.09*Math.sin(11*t),-Math.PI/2*(1-pose)+.085*Math.sin(9*t))
   }
+  const show=landed&&t>.65
+  grip.visible=rig.visible=float.visible=!show
+  stars.forEach((star,i)=>{
+   star.visible=show&&t<2.7
+   if(!star.visible)return
+   const u=(t-.65)/2.05,a=i*2.4
+   star.position.set(Math.cos(a)*(1+u),1.3+Math.sin(a)*.78+u,.24)
+   star.rotation.z=t*3+i
+   star.scale.setScalar(.17*Math.sin(Math.PI*u))
+  })
   pool.position.z=distance
   pool.position.y=water+.068
   pool.visible=cast>.96&&reel<1
