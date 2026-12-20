@@ -46,20 +46,40 @@ function lake(parent:T.Object3D,site:Basin){
  }))
  surface.rotation.x=-Math.PI/2
  root.add(surface)
- const shoal=group(root)
- const fry=Array.from({length:site.shallow?6:3},(_,i)=>{
-  const body=group(shoal)
-  shape(body,stone,0x16454f,0,0,0,.11,.016,.29)
-  shape(body,stone,0x16454f,0,0,-.27,.14,.012,.095)
-  batch(body)
-  return body
- })
+ // Keep one draw per pond. The body anchor must be the same point the net tests.
+ const n=site.shallow?6:3
+ const shoal=new T.InstancedMesh(fryShape,shadow,n*5)
+ shoal.name=site.shallow?'pond-fry-shallows':'pond-fry-deep'
+ shoal.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ shoal.boundingSphere=new T.Sphere(new T.Vector3(),Math.max(1,site.stretch)*r+1)
+ root.add(shoal)
+ const joint=new T.Object3D(),part=new T.Object3D()
+ function piece(index:number,x:number,z:number,w:number,h:number,angle:number){
+  part.position.set(x,0,z);part.rotation.y=angle
+  part.scale.set(w,.009,h)
+  part.updateMatrix()
+  shoal.setMatrixAt(index,part.matrix.premultiply(joint.matrix))
+ }
  return (t:number)=>{
   surface.material.uniforms.time!.value=t
-  fry.forEach((body,i)=>{
-   const p=fryAt(site,i,t)
-   body.position.set(p.x,.014,p.z)
-   body.rotation.y=p.yaw
-  })
+  for(let i=0;i<n;i++){
+   const p=fryAt(site,i,t),j=i*5
+   const beat=t*(8+i*.65)+i*2.4
+   const flick=.46*Math.sin(beat-.65),fan=.16*Math.cos(beat)
+   joint.position.set(p.x,.015,p.z)
+   joint.rotation.y=Math.atan2(site.stretch*Math.sin(p.yaw),Math.cos(p.yaw))
+   joint.scale.setScalar(.88+.071*(i%3))
+   joint.updateMatrix()
+   piece(j,0,0,.098,.246,0)
+   for(let side=-1;side<=1;side+=2){
+    const k=side<0?j+1:j+3
+    piece(k,.082*side,-.022,.034,.084,side*(-.73+fan))
+    const yaw=flick-side*.51
+    piece(k+1,-.078*Math.sin(yaw),-.203-.078*Math.cos(yaw),.036,.11,yaw)
+   }
+  }
+  shoal.instanceMatrix.needsUpdate=true
  }
 }
+const fryShape=new T.SphereGeometry(1,8,5)
+const shadow=new T.MeshBasicMaterial({color:0x16454f})
