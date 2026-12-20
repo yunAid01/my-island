@@ -27,6 +27,14 @@ function skyFloor(x:number,z:number,seed:number){
 export function ground(id:Region,seed:number,wx:number,wz:number){
  const dock=harbor(id,seed)
  if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y
+ if(id==='home'){
+  const z=wz-dock.start,x=Math.abs(wx)
+  if(x<1.53&&z>=-8&&z<0)return dock.y
+  if(z>7.65&&z<16.35&&x<6.8){
+   if(x>1.6&&Math.abs(z-12)<2.38)return null
+   return dock.y
+  }
+ }
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null

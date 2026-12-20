@@ -1,3 +1,4 @@
+import {promenade} from './promenade.ts'
 import {berths} from '../world/marina.ts'
 import {carve} from './carvings.ts'
 import {rails} from './lunar-train.ts'
@@ -26,7 +27,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    box(port,color,s*1.68,.78,z,.36,.2,.36)
    if(i===4)oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)
    if(i%2===0)detail(port,id,s,z,beam)
-   if(i===2&&s<0){
+   if(i===2&&s<0&&id!=='home'){
     box(port,0x673a27,-1.68,1.66,z,.105,3.4,.105)
     box(port,color,-2.32,2.95,z,1.31,.83,.085)
     oval(port,0xfff3ce,-2.3,2.95,z,.23,.23,.07)
@@ -35,6 +36,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
   }
  }
  if(id==='home'){
+  promenade(port,length)
   for(const b of berths){
    const deck=group(port,b.x,0,b.z-start)
    const far=Math.sign(b.x)*3.86
@@ -74,8 +76,8 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
   rails(station,36)
   const supports=group(station)
   for(let i=-5;i<=5;i++){
-   box(supports,0x342e52,i*3.34,-3.44,0,.41,6.49,.58)
-   box(supports,0x59446e,i*3.34,-.41,0,.83,.32,2.38)
+   box(supports,id==='home'?0x92b9c2:0x342e52,i*3.34,-3.44,0,.41,6.49,.58)
+   box(supports,id==='home'?0x247c85:0x59446e,i*3.34,-.41,0,.83,.32,2.38)
   }
   batch(supports)
   if(id==='home'){
@@ -87,7 +89,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
 
 const trim={home:0x218b86,lava:0xe24729,sky:0x60c7df,ice:0x478ad9,amazon:0x61a23e,deep:0x7057ae,desert:0xe99332,squirrel:0xb65733,moon:0x6f5ec5}
 const materials={
- home:[0xb06c3f,0xcc945d,0x754832],lava:[0x453646,0x62414a,0x322c3b],sky:[0xffdea0,0xffefce,0x8c725b],
+ home:[0xfff7e8,0xe6efeb,0x89acb4],lava:[0x453646,0x62414a,0x322c3b],sky:[0xffdea0,0xffefce,0x8c725b],
  ice:[0x9ecddb,0xbaedf5,0x487394],amazon:[0x8a552e,0xbb863d,0x39553a],deep:[0x34476e,0x376783,0x25344c],
  desert:[0xc78748,0xdba764,0x9c4625],squirrel:[0x8c4528,0xb57339,0x61381f],moon:[0x515374,0x7477a1,0x2d2947]
 } as const
