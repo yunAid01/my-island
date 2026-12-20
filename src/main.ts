@@ -1,3 +1,4 @@
+import {islandChat} from './render/chat.ts'
 import {together} from './render/together.ts'
 import {playMenu} from './render/play-menu.ts'
 import {isPlay,playNames} from './world/play.ts'
@@ -101,7 +102,9 @@ function leap(){
  if(tour.trip.where()==='moon'&&!tour.trip.busy()&&!tour.visible()&&now-jumps[active]!>=airtime)jumps[active]=now
 }
 el('leap').onclick=leap
+const chat=islandChat(players,()=>active,live,reset)
 window.onkeydown=e=>{
+ if(chat.key(e))return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();walks.cancel()}
@@ -245,10 +248,10 @@ function frame(){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt)
   players[active].animate(t,moved>.001?1:0,false,moved)
-  renderer.render(room.room,room.camera);return
+  renderer.render(room.room,room.camera);chat.draw(room.camera,true);return
  }
  const walked=walks.step(elapsed)
- if(software&&studio.open()){studio.tick(t);return}
+ if(software&&studio.open()){chat.draw();studio.tick(t);return}
  water(t);gust(t);animateHome(t);if(home.visible){homeBanner(t);pool(t)}
  if(home.visible&&tour.visible())neighbors(t)
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
@@ -288,6 +291,7 @@ function frame(){
   if(pet.root.visible)pet.idle(t+i*.8)
  })
  teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
+ if(sailing||tour.visible())chat.draw()
  if(sailing){
   tour.updateWorld(t)
   const lens=tour.trip.view()
@@ -406,6 +410,7 @@ function frame(){
  }else lens.lookAt(target)
  if(t>until)el('note').hidden=true
  renderer.render(scene,lens)
+ chat.draw(lens)
 }
 score()
 notice('광장과 해안에서 선물 5개를 찾아봐!')

@@ -1,0 +1,12 @@
+export const historyLimit=50
+export type Chat={role:number,id:string,text:string}
+export function chatText(raw:unknown){
+ if(typeof raw!=='string'||raw.length>120)return ''
+ return raw.replace(/[\u0000-\u001f\u007f]/g,' ').trim()
+}
+export function readChat(value:unknown,role:number):Chat|null{
+ if(!value||typeof value!=='object')return null
+ const m=value as Chat,text=chatText(m.text)
+ if(m.role!==1-role||!text||typeof m.id!=='string'||!/^[\w-]{1,64}$/.test(m.id))return null
+ return {role:m.role,id:m.id,text}
+}
