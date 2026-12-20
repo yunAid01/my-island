@@ -1,7 +1,6 @@
 import {carve} from './carvings.ts'
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
-import {forms} from './forms.ts'
 import {tailored,shell} from './tailoring.ts'
 import type {Region} from '../world/terrain.ts'
 
@@ -105,14 +104,14 @@ export function outfit(actor:T.Group,id:Region,i:number){
   carve('pin',trimWork,night,0,.576,.696,.098,.106,.047)
   shape(trimWork,crest,ivory,0,.577,.74,.059,.094,.022)
   for(const s of [-1,1]){
-   for(let j=0;j<3;j++)shape(trimWork,forms.feather,brass,s*.093,.56-j*.041,.693,.129,.207-j*.028,.094).rotation.z=-s*1.167
+   for(let j=0;j<3;j++)carve('leaf',trimWork,brass,s*(.168-j*.014),.578-j*.039,.713,.038,.113-j*.013,.024).rotation.z=-s*1.167
   }
  }else if(id==='lava'){
   crown(0x503343)
   tailored(hat,'brim',leather,0,.498,-.048,1.712,.134,1.568)
   box(trimWork,brass,0,.513,.742,.214,.047,.044)
   for(const s of [-1,1]){
-   shape(trimWork,forms.feather,brass,s*.554,.667,-.091,.626,.429,.751).rotation.z=-s*.42
+   carve('crest',trimWork,brass,s*.636,.836,-.091,.119,.244,.123).rotation.z=-s*.42
    const goggles=group(hat,s*.235,.512,.701)
    goggles.rotation.y=s*.256
    carve('eye',goggles,trim,0,0,0,.214,.16,.093)
@@ -124,7 +123,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
   band(0xeac57d,.402,.928,.073,.853)
   band(leather,.387,.936,.029,.866)
   band(fabric,.49,.825,.133,.745)
-  for(const s of [-1,1])shape(trimWork,forms.leaf,s===1?0x88c858:0x398153,.53,.465,.52,.52,.324,.26).rotation.z=s*.58
+  for(const s of [-1,1])carve('leaf',trimWork,s===1?0x88c858:0x398153,.536-s*.072,.57,.57,.089,.174,.037).rotation.z=s*.58
   carve('pin',trimWork,trim,.543,.474,.563,.074)
  }else if(id==='desert'){
   crown(ivory)
@@ -142,7 +141,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
    carve('streak',trimWork,0x92542e,.816*Math.sin(a),.467,.728*Math.cos(a)-.048,.066,.086,.065)
   }
   box(trimWork,leather,0,.942,-.091,.115,.247,.124).rotation.z=-.31
-  shape(trimWork,forms.leaf,0x75aa4a,.014,.944,-.071,.568,.336,.359).rotation.z=-.898
+  carve('leaf',trimWork,0x75aa4a,.171,1.022,-.071,.094,.195,.041).rotation.z=-.898
  }
  batch(trimWork)
  return coat

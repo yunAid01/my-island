@@ -4,7 +4,7 @@ import * as T from 'three'
 import {batch,group,shape} from './toys.ts'
 
 import {portrait,type Kind} from './portrait.ts'
-export function walker(scene:T.Scene,kind:Kind){
+export function walker(scene:T.Scene,kind:Kind,plaza=false){
  const tiger=kind==='tiger',pink=kind==='pajamas',curl=kind==='curl',fox=kind==='wawa'
  const ink=0x352329,milk=0xfff9ee
  const fur=tiger?0xffbc39:pink?milk:curl?0xaaa4ab:0xf79d37
@@ -21,6 +21,10 @@ export function walker(scene:T.Scene,kind:Kind){
   for(let i=0;i<3;i++)carve('streak',shirt,ink,0,.11-i*.088,-.27,.133-i*.018,.021,.022)
  }
  if(pink){
+  if(plaza){
+   carve('chest',shirt,0xdd463c,0,.101,.265,.222,.101,.062)
+   carve('spark',shirt,0xffdf71,0,.062,.332,.052,.056,.015)
+  }
   for(const y of [-.085,.018])carve('pin',shirt,ink,0,y,.316,.024,.026,.012)
  }
  for(const s of [-1,1]){

@@ -5,7 +5,7 @@ import * as T from 'three'
 import {group,shape,batch} from './toys.ts'
 export function companion(scene:T.Scene,dragon:boolean){
  if(!dragon){
-  const dog=walker(scene,'pajamas')
+  const dog=walker(scene,'pajamas',true)
   return {root:dog.root,idle(t:number){dog.move(t,0,.016)}}
  }
  const root=group(scene),body=group(root,0,.38,0),face=group(body,0,.35,.23)
