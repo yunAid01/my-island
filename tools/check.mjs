@@ -1,3 +1,4 @@
+import {capture} from './motion-capture.mjs'
 import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
@@ -50,6 +51,7 @@ const server=createServer(async(req,res)=>{
 }).listen(4173,'127.0.0.1')
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
+ await capture(browser)
  const clients=await Promise.all([0,1].map(async role=>{
   const page=await browser.newPage({viewport:{width:480,height:680}})
   await page.goto('http://127.0.0.1:4173/')
