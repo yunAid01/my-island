@@ -12,19 +12,22 @@ process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 // Replace only the database transport. No cloud keys or real player data in CI.
 const saves=new Map()
 const field=settlement(null)
+field.can=true
+const collected=[[0,0,0],[0,0,0]]
 let gardenRevision=0
 const originalFetch=globalThis.fetch
 globalThis.fetch=async(url,opts)=>{
  if(String(url).endsWith('/rest/v1/rpc/island_garden_v1')){
-  const {command}=JSON.parse(opts.body)
+  const {command,player}=JSON.parse(opts.body)
   const now=Date.now()
   let changed=false
   if(command.op==='seed'&&!gardenRevision){field.plots=command.plots;changed=true}
   if(command.index!==undefined&&JSON.stringify(field.plots[command.index])===JSON.stringify(command.expected)){
-   changed=perform(field,{type:command.op,i:command.index,crop:command.crop},now)
+   changed=perform(field,{type:command.op,i:command.index,crop:command.crop},now+(command.op==='water'?900:0))
+   if(changed&&command.op==='harvest')collected[player][command.expected.crop]++
   }
   if(changed)gardenRevision++
-  return Response.json({revision:gardenRevision,now,plots:gardenRevision?field.plots:null,changed})
+  return Response.json({revision:gardenRevision,receipts:collected[player],now,plots:gardenRevision?field.plots:null,changed})
  }
  if(!String(url).endsWith('/rest/v1/rpc/island_profile_v1'))return originalFetch(url,opts)
  const {player,expected_revision,new_state}=JSON.parse(opts.body)
@@ -50,6 +53,7 @@ try{
  const clients=await Promise.all([0,1].map(async role=>{
   const page=await browser.newPage({viewport:{width:480,height:680}})
   await page.goto('http://127.0.0.1:4173/')
+  if(role)await page.evaluate(home=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify(home)),{...settlement(null),can:true})
   await page.selectOption('#mode',String(role))
   await page.fill('#pass',process.env.ISLAND_PASS)
   await page.click('#login form button')
@@ -83,24 +87,50 @@ try{
   await host.click('[data-tool="net"]')
   await host.waitForSelector('#saveState[data-status=saved]')
   assert.equal(saves.get(0)?.state.tool,'net')
+  await guest.waitForSelector('#linkState[data-tool="net"]')
   await host.click('#play')
   await host.click('[data-game=swing]')
   await guest.waitForFunction(()=>document.querySelector('#linkState').textContent.includes('그네'))
   await host.click('#play')
-  await host.click('#tools')
-  await host.click('[data-job="tab0"]')
-  await host.click('[data-job="dig0"]')
-  await host.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),null,{timeout:90000})
-  await host.click('#tools')
-  await host.click('[data-job="tab0"]')
-  await host.click('[data-job="plant0"]')
-  await host.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),null,{timeout:60000})
-  await guest.click('#tools')
-  await guest.click('[data-job="tab0"]')
+  const openField=async p=>{
+   await p.click('#tools')
+   await p.click('[data-job="tab0"]')
+  }
+  const doJob=async (actor,observer,job)=>{
+   console.log('two players, job',job)
+   const seen=observer.waitForFunction(action=>{
+    const peer=document.querySelector('#linkState').dataset
+    return peer.action===action&&peer.plot==='0'&&Math.abs(Number(peer.x)+17.5)<.15&&Math.abs(Number(peer.z)-12.94)<.15
+   },job,{timeout:90000,polling:'raf'})
+   await Promise.all([seen,actor.click('[data-job="'+job+'0"]')])
+   await actor.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),null,{timeout:60000})
+  }
+  await openField(host)
+  await doJob(host,guest,'dig')
+  await openField(host)
+  await doJob(host,guest,'plant')
+  await openField(guest)
   await guest.waitForSelector('#studio article:has-text("당근 씨앗")')
   await guest.screenshot({path:'screen-shared-garden.jpg'})
+  await doJob(guest,host,'water')
+  assert.ok(field.plots[0].watered>0)
+  await Promise.all(clients.map(openField))
+  await Promise.all(clients.map(p=>p.waitForSelector('#studio article:has-text("자라는 중")')))
+  const seconds=await Promise.all(clients.map(p=>p.locator('#studio article span').first().innerText()))
+  const counts=seconds.map(s=>Number(s.match(/(\d+)초/)?.[1]))
+  assert.ok(Math.abs(counts[0]-counts[1])<=2,'growth timer mismatch '+seconds.join(' / '))
+  console.log('both players growing the same carrot',seconds)
+  await Promise.all(clients.map(p=>p.waitForSelector('[data-job="harvest0"]',{timeout:70000})))
   await guest.keyboard.press('Escape')
-  console.log('guest sees the host carrot plot')
+  await doJob(host,guest,'harvest')
+  await openField(guest)
+  await guest.waitForSelector('[data-job="dig0"]')
+  await guest.keyboard.press('Escape')
+  await host.waitForSelector('#saveState[data-status=saved]')
+  assert.deepEqual(saves.get(0).state.receipts,[1,0,0])
+  assert.deepEqual(saves.get(0).state.home.stock,[1,0,0])
+  assert.deepEqual(saves.get(1).state.home.stock,[0,0,0])
+  console.log('both clients saw plot 1 and partner actions, exactly one harvest')
   await host.click('#mapBtn')
   await host.click('#chart [data-id=ice]')
   await host.click('#board')
@@ -120,6 +150,9 @@ try{
    await phone.click('#login form button')
    await phone.waitForSelector('#game:visible',{timeout:60000})
    assert.equal(await phone.innerText('#place'),'얼음섬')
+   await phone.waitForSelector('#linkState[data-zone=ice]')
+   await guest.waitForSelector('#linkState[data-zone=ice][data-tool=net]')
+   await phone.waitForFunction(()=>JSON.parse(localStorage.getItem('kkuik.profile.v1.0'))?.state.home.stock[0]===1)
    await phone.click('#satchel')
    assert.equal(await phone.getAttribute('[data-tool="net"]','aria-pressed'),'true')
    await phone.screenshot({path:'screen-profile-resume.jpg'})
