@@ -458,6 +458,7 @@ function frame(){
  const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
  fun.draw(t,nearbyPeer,!!live,sharedSeconds)
+ const shot=residents.shot()
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   if(!players[i]!.root.visible)return
@@ -465,12 +466,14 @@ function frame(){
    team.pets.forEach((pet,j)=>pet.move(t+i*1.2+j*.68,0,dt))
    return
   }
-  const poses=team.follow(players[i]!.root.position,key,dt,floor)
+  const visit=i===active||shot?.groupShot?shot:undefined
+  const petDt=visit?Math.min(elapsed,.125):dt
+  const poses=team.follow(players[i]!.root.position,key,petDt,floor,visit)
   team.pets.forEach((pet,j)=>{
    const pose=poses[j]!
    pet.root.position.set(pose.x,pose.y+.008,pose.z)
    pet.root.rotation.y=pose.yaw
-   pet.move(t+i*1.2+j*.68,pose.distance,dt)
+   pet.move(t+i*1.2+j*.68,pose.distance,petDt)
   })
  })
  if(id==='home')gifts.forEach((g,i)=>{
@@ -484,7 +487,6 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- const shot=residents.shot()
  conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
  groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
  const close=zoom===1||joy.focus>0||conversation>.001

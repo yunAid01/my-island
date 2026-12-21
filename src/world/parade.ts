@@ -1,4 +1,5 @@
 type Point={x:number,z:number}
+type Conversation={point:Point,view:Point,groupShot:boolean}
 type Floor=(x:number,z:number)=>number|null
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 
@@ -6,7 +7,7 @@ const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function trail(side:number){
  let region='',path:Point[]=[]
  const pair=[0,1].map(()=>({x:0,y:0,z:0,yaw:0,distance:0}))
- return (owner:Point,key:string,dt:number,floor:Floor)=>{
+ return (owner:Point,key:string,dt:number,floor:Floor,shot?:Conversation)=>{
   const reset=region!==key||!path.length||gap(path[0]!,owner)>4
   if(reset){
    region=key
@@ -42,6 +43,15 @@ export function trail(side:number){
    if(offset && [.33,.67,1].every(f=>floor(target.x+offset*f,target.z)!==null)){
     target={x:target.x+offset,z:target.z}
    }
+   // Stagger the pair on the outer shoulder in camera space. The owner's
+   // actual trail stays intact for the walk back after the conversation.
+   if(shot){
+    const {x,z}=shot.groupShot?{x:0,z:1}:shot.view
+    const outer=Math.sign((owner.x-shot.point.x)*z-(owner.z-shot.point.z)*x)||side
+    const offset=outer*(i?.51:1.03),depth=i?1.05:-.77
+    const spot={x:owner.x+offset*z+depth*x,z:owner.z-offset*x+depth*z}
+    if(floor(spot.x,spot.z)!==null)target=spot
+   }
    const avoid=(q:Point,r:number)=>{
     const d=gap(target,q)
     if(d>=r)return
@@ -58,14 +68,16 @@ export function trail(side:number){
    p.distance=0
    if(reset)p.yaw=0
    if(y===null){
+    if(shot&&!reset)return
     // Recover at a previously walked point if smoothing cuts a forbidden corner.
     if(floor(target.x,target.z)!==null)Object.assign(p,target,{y:floor(target.x,target.z)!})
     else Object.assign(p,{x:owner.x,z:owner.z,y:floor(owner.x,owner.z)??0})
     return
    }
    p.distance=reset?0:d*f
-   if(p.distance>.002){
-    const turn=Math.atan2(x-p.x,z-p.z)-p.yaw
+   if(p.distance>.002||shot){
+    const face=shot&&d<.3?Math.atan2(shot.point.x-x,shot.point.z-z):Math.atan2(x-p.x,z-p.z)
+    const turn=face-p.yaw
     p.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*15))
    }
    Object.assign(p,{x,y,z})
