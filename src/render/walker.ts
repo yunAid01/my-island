@@ -5,7 +5,8 @@ import * as T from 'three'
 import {batch,group,shape} from './toys.ts'
 
 import {portrait,type Kind} from './portrait.ts'
-export function walker(scene:T.Scene,kind:Kind,plaza=false){
+import {fleece} from './fleece.ts'
+export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  const tiger=kind==='tiger',pink=kind==='pajamas',curl=kind==='curl',fox=kind==='wawa'
  const ink=0x352329,milk=0xfff9ee
  const fur=tiger?0xffbc39:pink?milk:curl?0xaaa4ab:0xf79d37
@@ -66,6 +67,18 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
  shins.boundingSphere=new T.Sphere(new T.Vector3(0,.22,0),.8)
  root.add(shins)
  finishPet(root,kind)
+ const ordinary=[shirt,tail,...ears,...arms]
+ const wool=dressable&&pink&&!plaza?fleece(head,body):undefined
+ let sheep=false,clock=0
+ function dress(look:'pajamas'|'sheep'){
+  if(!wool)return
+  sheep=look==='sheep'
+  for(const part of ordinary)part.visible=!sheep
+  for(const part of wool.pieces)part.visible=sheep
+  head.position.y=sheep?.464:.39
+  blink(clock,sheep)
+ }
+ dress('pajamas')
  const bone=new T.Object3D()
  const tau=Math.PI*2
  let phase=.5,moving=0,speed=0,lag=0,lastYaw=root.rotation.y,turn=0
@@ -109,11 +122,16 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
   shins.instanceMatrix.needsUpdate=true
   const look=.19*Math.sin(t*1.7)*(1-moving)
   head.rotation.set(-.255-.082*fast+.049*lag,look+.036*turn-.077*weight,.052*Math.sin(t*2.2)-.049*weight)
-  blink(t)
+  clock=t
+  blink(t,sheep)
   ears.forEach((ear,i)=>{
    const side=i?1:-1
    const listen=Math.max(0,Math.sin(t*1.4+i*.43))**24
    const swing=(lag-.49*lift)*(pink?.67:curl?.52:.23)
+   if(wool){
+    wool.ears[i]!.rotation.z=side*(-.129+.24*listen+.73*lag+.063*breath)
+    wool.arms[i]!.rotation.set(-1.19+.18*moving*Math.cos(beat)*side,-side*.22,-.48*side)
+   }
    ear.rotation.set(-.12*fast-.13*listen+.17*lag,side*.09*listen,
     side*((fox?-.5:tiger?-.15:.61)+swing+.087*listen+.027*breath))
   })
@@ -122,5 +140,5 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
   plume.rotation.set(.19*lag,.28*Math.sin(wag-.62),-.24*Math.sin(wag-.76))
  }
  move(0,0,0)
- return {root,move}
+ return {root,move,dress}
 }

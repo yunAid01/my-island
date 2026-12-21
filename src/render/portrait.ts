@@ -50,11 +50,11 @@ function groom(c:CanvasRenderingContext2D,kind:Kind){
  c.restore()
 }
 
-function paint(kind:Kind,blink:boolean){
+function paint(kind:Kind,blink:boolean,sheep=false){
  const canvas=document.createElement('canvas')
  canvas.width=1024;canvas.height=384
  const c=canvas.getContext('2d')!
- c.fillStyle=colors[kind];c.fillRect(0,0,1024,384)
+ c.fillStyle=sheep?'#ffffff':colors[kind];c.fillRect(0,0,1024,384)
  groom(c,kind)
  c.translate(512,192);c.scale(1024/2880,384/960)
  c.lineCap='round';c.lineJoin='round'
@@ -82,12 +82,13 @@ function paint(kind:Kind,blink:boolean){
   glow.addColorStop(0,'#ff827da6');glow.addColorStop(1,'#ff938700')
   c.save();c.translate(0,33);c.scale(1,.6);c.fillStyle=glow;c.fillRect(208,0,170,170);c.restore()
   if(tiger)stroke('M448 79 Q429 120 441 173 M534 95 Q510 129 522 162',25)
-  if(pink)stroke('M137 -103 Q174 -125 212 -122',16)
+  if(sheep)stroke('M115 -103 Q151 -129 201 -138',22)
+  else if(pink)stroke('M137 -103 Q174 -125 212 -122',16)
   if(curl)stroke('M152 -119 L190 -127',13)
   if(tiger)stroke('M132 -107 L192 -127',20)
   if(blink)stroke('M124 -3 Q175 27 223 -9',17)
   else{
-   const x=curl?151:pink?178:175,r=curl?30:pink?73:tiger?51:63
+   const x=curl?151:pink?178:175,r=curl?30:sheep?79:pink?73:tiger?51:63
    dot(x,-10,r,r*1.07,ink)
    dot(x-side*r*.27,-10-r*.33,r*.3,r*.28,'#fffef8')
    if(!curl)dot(x+side*r*.33,-10+r*.27,r*.19,r*.19,'#fff5e4')
@@ -99,10 +100,17 @@ function paint(kind:Kind,blink:boolean){
   stroke('M-37 39 L-35 83 Q0 90 35 83 L37 39',21)
   stroke('M-29 145 L0 114 L29 145 M-103 100 L-78 98 M-105 129 L-78 126 M103 100 L78 98 M105 129 L78 126',15)
  }else{
-  stroke(pink?'M-111 60 Q-15 -15 111 60':curl?'M-101 53 Q-2 -4 101 53':'M-97 53 Q-10 2 97 53',pink?18:16)
+  stroke(sheep?'M-99 71 C-75 -21 75 -21 99 71':pink?'M-111 60 Q-15 -15 111 60':curl?'M-101 53 Q-2 -4 101 53':'M-97 53 Q-10 2 97 53',pink?18:16)
   dot(0,70,pink?36:32,19,ink)
   dot(-9,64,10,4,'#815950')
-  if(pink){
+  if(sheep){
+   // The square white opening and wavy lip match the wool costume.
+   fill('M-75 119 Q-41 99 0 116 Q49 98 75 119 L61 226 Q19 210 -2 222 Q-25 212 -65 222Z','#ffc8d4')
+   stroke('M-66 121 Q-55 98 -19 111 Q0 120 22 110 Q53 98 66 120 M-59 212 Q-45 233 -10 222 Q5 217 26 224 Q53 231 61 209',18)
+   const mouth='M-34 139 Q0 134 34 138 L33 197 Q0 203 -33 197Z'
+   fill(mouth,'#fffefd')
+   stroke(mouth,20)
+  }else if(pink){
    c.translate(0,-14);c.scale(1.12,1.14)
    const lips='M-73 126 C-65 103 -35 102 -10 112 C14 119 53 96 70 125 C86 142 75 172 52 180 Q26 191 3 182 C-21 171 -55 196 -70 173 Q-83 151 -73 126Z'
    fill(lips,'#ff99ab')
@@ -131,15 +139,15 @@ function paint(kind:Kind,blink:boolean){
  return texture
 }
 
-function study(kind:Kind){
- const geometry=unwrap(kind)
+function study(kind:Kind,sheep=false,geometry=unwrap(kind)){
  const make=(closed:boolean)=>new T.MeshStandardMaterial({
-  color:typeof document==='undefined'?colors[kind]:0xffffff,
-  map:typeof document==='undefined'?null:paint(kind,closed),roughness:.92,vertexColors:true
+  color:typeof document==='undefined'&&!sheep?colors[kind]:0xffffff,
+  map:typeof document==='undefined'?null:paint(kind,closed,sheep),roughness:.92,vertexColors:true
  })
  return {geometry,open:make(false),closed:make(true)}
 }
 const cache=new Map<Kind,ReturnType<typeof study>>()
+let lamb:ReturnType<typeof study>|undefined
 export function portrait(head:T.Group,kind:Kind){
  if(!cache.has(kind))cache.set(kind,study(kind))
  const {geometry,open,closed}=cache.get(kind)!
@@ -147,5 +155,11 @@ export function portrait(head:T.Group,kind:Kind){
  face.name='portrait'
  face.castShadow=face.receiveShadow=true
  head.add(face)
- return (t:number)=>{face.material=(t+1)%3.6<.13?closed:open}
+ return (t:number,sheep=false)=>{
+  const shut=(t+1)%3.6<.13
+  if(sheep){
+   lamb??=study('pajamas',true,geometry)
+   face.material=shut?lamb.closed:lamb.open
+  }else face.material=shut?closed:open
+ }
 }
