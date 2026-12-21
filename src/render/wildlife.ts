@@ -1,10 +1,16 @@
 import * as T from 'three'
 import {resting} from './wildlife-reaction.ts'
-import type {Cut} from './carvings.ts'
-import type {Anatomy} from './anatomy.ts'
-import type {Fauna} from './fauna.ts'
+import {carving,type Cut} from './carvings.ts'
+import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
+import {fauna,isFauna,type Fauna} from './fauna.ts'
 
-type Part=(joint:T.Object3D,cut:Cut|Anatomy|Fauna,color:number,x:number,y:number,z:number,w:number,h:number,d:number,roll?:number)=>void
+export type WildlifePart=Cut|Anatomy|Fauna
+// Shared, untinted geometry. Clone before applying surface finishes.
+export function wildlifeGeometry(cut:WildlifePart){
+ return isFauna(cut)?fauna(cut):isAnatomy(cut)?anatomy(cut):carving(cut)
+}
+
+type Part=(joint:T.Object3D,cut:WildlifePart,color:number,x:number,y:number,z:number,w:number,h:number,d:number,roll?:number)=>void
 const dark=0x372739,cream=0xffecd0
 const pulse=(t:number,at:number,r:number)=>Math.max(0,1-((t-at)/r)**2)**2
 const sides=[-1,1]

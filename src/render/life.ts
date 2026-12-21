@@ -1,13 +1,10 @@
 import {atelierGeometry} from './atelier.ts'
 import {meadow} from './meadow-data.ts'
-import {fauna,isFauna,type Fauna} from './fauna.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
 import {tailorReserved} from '../world/tailor-shop.ts'
 import {tintGeometry} from './finishes.ts'
-import {wildlife} from './wildlife.ts'
+import {wildlife,wildlifeGeometry,type WildlifePart} from './wildlife.ts'
 import {approach,type Visitor} from './wildlife-reaction.ts'
-import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
-import {carving,type Cut} from './carvings.ts'
 import * as T from 'three'
 import {habitat,visibleWildlife} from '../world/biome.ts'
 import {nurseryReserved} from '../world/boksul-yard.ts'
@@ -29,7 +26,7 @@ const colors={
  squirrel:[0xa35133,0x463337,0xfff2da,0xffc955,0xea7034,0xb46532]
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
- const points=habitat(id,seed),buckets=new Map<Cut|Anatomy|Fauna|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
+ const points=habitat(id,seed),buckets=new Map<WildlifePart|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
  const retreat=id==='home'?null:retreatSites(id,seed)
  const animate:((t:number,p?:Visitor)=>void)[]=[]
  const obj=new T.Object3D(),base=new T.Object3D()
@@ -55,7 +52,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    rig.matrix.copy(base.matrix)
    return rig
   }
-  function piece(cut:Cut|Anatomy|Fauna|Flora,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
+  function piece(cut:WildlifePart|Flora,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
    obj.position.set(u,v,w);obj.scale.set(a,b,d);obj.rotation.set(0,0,angle);obj.updateMatrix()
    let parts=buckets.get(cut)
    if(!parts){parts=[];buckets.set(cut,parts)}
@@ -127,7 +124,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
  const ink=new T.MeshStandardMaterial({roughness:.77})
  const result=new T.Matrix4()
  for(const [cut,parts] of buckets){
-  const geometry=(isFlora(cut)?atelierGeometry(cut):isFauna(cut)?fauna(cut):isAnatomy(cut)?anatomy(cut):carving(cut)).clone()
+  const geometry=(isFlora(cut)?atelierGeometry(cut):wildlifeGeometry(cut)).clone()
   if(id==='home'&&cut==='rabbitCheeks')geometry.name='head'
   const detail=cut==='eye'||cut==='streak'||cut==='spark'||cut==='beak'
   if(!detail&&!isFlora(cut))tintGeometry(geometry,['wing','leaf','plume','primaryLeft','primaryRight'].includes(cut)?'feather':id==='deep'?'glaze':'fur')
