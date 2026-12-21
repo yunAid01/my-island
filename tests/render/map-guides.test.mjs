@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {mapGuides,guideLabels} from '../../src/render/isle-map.ts'
+import {barbecueCenter,barbecueSpot,nearBarbecue} from '../../src/world/barbecue.ts'
+import {tailorCenter,tailorSpot} from '../../src/world/tailor-shop.ts'
+import {yardCenter,yardSpot} from '../../src/world/boksul-yard.ts'
+import {retreatSites,nearRetreat} from '../../src/world/retreat-sites.ts'
+import {ids} from '../../src/world/terrain.ts'
+
+test('the barbecue pin marks the grill but walking stops at the counter',()=>{
+ const guides=mapGuides('home',0)
+ const guide=guides.find(g=>g.key==='barbecue')
+ assert.equal(guide.key,'barbecue')
+ assert.equal(guide.label,'바비큐장')
+ assert.deepEqual(guide.marker,barbecueCenter)
+ assert.deepEqual(guide.goal,barbecueSpot)
+ assert.ok(nearBarbecue(guide.goal.x,guide.goal.z))
+})
+
+test('home routes mark both new buildings and stop outside their doors',()=>{
+ const guides=mapGuides('home',0)
+ assert.equal(guides.length,3)
+ const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
+ assert.equal(tailor.label,'바늘꽃 옷집')
+ assert.deepEqual(tailor.marker,tailorCenter)
+ assert.deepEqual(tailor.goal,tailorSpot)
+ assert.equal(yard.label,'유치원')
+ assert.deepEqual(yard.marker,yardCenter)
+ assert.deepEqual(yard.goal,yardSpot)
+ const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
+ assert.equal(labels.length,3)
+ for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+  assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
+ }
+})
+
+test('each expedition guide marks the current seed and reaches the correct front step',()=>{
+ for(const island of ids.slice(1))for(const seed of [0,1,99]){
+  const sites=retreatSites(island,seed),guides=mapGuides(island,seed)
+  assert.deepEqual(guides.map(g=>g.label),['별장','텃밭','던전 포털'])
+  for(const {key,marker,goal} of guides){
+   assert.deepEqual(marker,sites[key])
+   assert.equal(nearRetreat(sites,goal.x,goal.z),key)
+  }
+  const occupied=[{u:180,v:300,w:82,h:40}]
+  const labels=guideLabels(island,guides,occupied)
+  assert.equal(labels.length,3)
+  for(const box of labels){
+   assert.ok(box.u>=box.w&&box.u+box.w<=360&&box.v>=box.h&&box.v+box.h<=360)
+   for(const b of occupied)assert.ok(Math.abs(b.u-box.u)>=b.w+box.w||Math.abs(b.v-box.v)>=b.h+box.h)
+   occupied.push(box)
+  }
+ }
+})

@@ -11,11 +11,16 @@ import {meadows} from '../world/meadow.ts'
 import {depthAt} from '../world/basins.ts'
 import {exhibit} from '../world/waters.ts'
 import {skylineSites} from '../world/skyline.ts'
+import {barbecueCenter,barbecueSpot} from '../world/barbecue.ts'
+import {tailorCenter,tailorSpot} from '../world/tailor-shop.ts'
+import {yardCenter,yardSpot} from '../world/boksul-yard.ts'
+import {retreatSites} from '../world/retreat-sites.ts'
+import type {Walk} from './autowalk.ts'
 
 type Point={x:number,z:number}
 type Actor={position:Point,visible:boolean}
 type Options={players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
- peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void}
+ peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk}
 const title=(id:Region)=>names[ids.indexOf(id)]!
 const namesOf=['윤꾸익','박꾸익','효선','혜린']
 const inks=['#006481','#c3345c','#863eb0','#3c6d2b']
@@ -41,6 +46,73 @@ function projection(id:Region){
  const scale=id==='home'?1.04:1.76
  const x=(v:number)=>180+v*scale,z=(v:number)=>(id==='home'?168:180)+v*scale
  return {x,z,scale}
+}
+const places={
+ barbecue:{label:'바비큐장',ink:'#ae4834'},
+ tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
+ nursery:{label:'유치원',ink:'#236b54'},
+ house:{label:'별장',ink:'#9c5933'},
+ plot:{label:'텃밭',ink:'#236b54'},
+ arena:{label:'던전 포털',ink:'#675199'}
+}
+type Guide={key:keyof typeof places,label:string,ink:string,marker:Point,goal:Point}
+export function mapGuides(id:Region,seed:number):Guide[]{
+ if(id==='home')return [
+  {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
+  {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
+  {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot}
+ ]
+ const sites=retreatSites(id,seed)
+ return (['house','plot','arena'] as const).map(key=>{
+  const marker=sites[key]
+  return {key,...places[key],marker,goal:{x:marker.x,z:marker.z+2.6}}
+ })
+}
+// Canvas coordinates, with half-widths and half-heights around each centre.
+type Area={u:number,v:number,w:number,h:number}
+function overlaps(a:Area,b:Area){
+ return Math.abs(a.u-b.u)<a.w+b.w+2&&Math.abs(a.v-b.v)<a.h+b.h+2
+}
+export function guideLabels(id:Region,guides:Guide[],occupied:Area[]){
+ const {x,z}=projection(id)
+ const points=guides.map(g=>({u:x(g.marker.x),v:z(g.marker.z),w:6,h:6}))
+ const used=[...occupied,...points]
+ const labels:(Area&{guide:Guide,pin:Area})[]=[]
+ for(const [i,guide] of guides.entries()){
+  const pin=points[i]!,w=7+guide.label.replace(' ','').length*6+(guide.label.includes(' ')?2:0),h=10
+  // Prefer short leaders pointing away from the pier. Fan out if the three
+  // sites share a small beach or friends are standing on their doorsteps.
+  const side=pin.u<180?-1:1
+  search:for(let row=0;row<16;row++){
+   const offset=Math.ceil(row/2)*24*(row%2?-1:1)
+   for(const dir of [side,-side]){
+    const u=pin.u+(w+13)*dir,v=pin.v+offset
+    const box={u,v,w,h}
+    if(u<w+2||u>358-w||v<h+2||v>358-h||used.some(b=>overlaps(box,b)))continue
+    used.push(box);labels.push({...box,guide,pin})
+    break search
+   }
+  }
+ }
+ return labels
+}
+function drawGuides(c:CanvasRenderingContext2D,labels:ReturnType<typeof guideLabels>){
+ const paper='#fff5d8'
+ c.save()
+ c.lineCap='round'
+ for(const {u,v,pin,guide} of labels){
+  c.beginPath();c.moveTo(pin.u,pin.v);c.lineTo(u,v)
+  c.strokeStyle=paper;c.lineWidth=4;c.stroke()
+  c.strokeStyle=guide.ink;c.lineWidth=1.6;c.stroke()
+  dot(c,pin.u,pin.v,5,paper);dot(c,pin.u,pin.v,3.5,guide.ink)
+ }
+ c.textAlign='center';c.textBaseline='middle';c.font='800 12px system-ui,sans-serif'
+ for(const {u,v,w,h,guide} of labels){
+  c.beginPath();c.roundRect(u-w,v-h,2*w,2*h,9)
+  c.fillStyle=paper;c.fill();c.strokeStyle=guide.ink;c.lineWidth=1.4;c.stroke()
+  c.fillStyle=guide.ink;c.fillText(guide.label,u,v+.5)
+ }
+ c.restore()
 }
 function dot(c:CanvasRenderingContext2D,x:number,y:number,r:number,ink:string){
  c.fillStyle=ink;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()
@@ -74,8 +146,10 @@ function paper(id:Region,seed:number){
    c.fillStyle=ink;c.fillRect(i,j,1,1)
   }
  }
+ const occupied:Area[]=[]
  function label(value:string,u:number,v:number){
   c.font='800 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
+  occupied.push({u,v,w:c.measureText(value).width/2+2,h:9})
   c.lineWidth=4;c.strokeStyle='#fff9de';c.strokeText(value,u,v)
   c.fillStyle='#285856';c.fillText(value,u,v)
  }
@@ -97,7 +171,7 @@ function paper(id:Region,seed:number){
    for(const side of [-1,0,1])dot(c,x(m.x)+side*3,z(m.z),1.25,'#dbf284')
   }
   label('들판',x(0),z(meadows[0].z)+12)
-  label('과수원',x(-59),z(0))
+  label('과수원',x(-62),z(0)-13)
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
   dot(c,x(stageCenter.x),z(stageCenter.z),3.5,'#b63263')
@@ -125,17 +199,19 @@ function paper(id:Region,seed:number){
  }
  for(const p of settle(id,seed).residents){
   const u=x(p.x),v=z(p.z-1.45)
+  occupied.push({u,v,w:4,h:5})
   c.fillStyle='#fff3d4';c.fillRect(u-3,v-2,6,5)
   c.fillStyle=p.name==='효선'?'#f06caa':'#bc5940'
   c.beginPath();c.moveTo(u-4,v-1);c.lineTo(u,v-5);c.lineTo(u+4,v-1);c.fill()
  }
  const port=harbor(id,seed)
+ occupied.push({u:x(port.x),v:z((port.start+port.end)/2),w:3,h:Math.abs(z(port.end)-z(port.start))/2})
  path([[port.x,port.start],[port.x,port.end]],'#b76a42',5)
  path([[port.x,port.start],[port.x,port.end]],'#ffcb80',2)
  label('부두',x(port.x)+19,z(port.end)-7)
  label('N',334,19)
  c.fillStyle='#fff4bf';c.beginPath();c.moveTo(334,29);c.lineTo(341,47);c.lineTo(334,43);c.lineTo(327,47);c.fill()
- return sheet
+ return {sheet,occupied,guides:mapGuides(id,seed)}
 }
 
 export function isleMap(ctx:Options){
@@ -143,11 +219,25 @@ export function isleMap(ctx:Options){
  panel.id='isleMap'
  panel.setAttribute('aria-labelledby','isleTitle')
  panel.innerHTML=`<style>
- #isleMap{width:min(500px,95vw,calc(94dvh - 155px));max-width:96vw;max-height:95dvh;border:0;padding:12px;background:#fff8df;color:#23564f;border-radius:26px;box-shadow:0 6px #ddc99a,0 18px 74px #06384266}
+ #isleMap{width:min(500px,95vw,max(290px,calc(94dvh - 204px)));max-width:96vw;max-height:95dvh;border:0;padding:12px;background:#fff8df;color:#23564f;border-radius:26px;box-shadow:0 6px #ddc99a,0 18px 74px #06384266}
  #isleMap::backdrop{background:#103d4799;backdrop-filter:blur(4px)}
  #isleMap h2{font-size:20px;letter-spacing:-.045em;margin:5px 40px 13px 6px;color:#155e53}
  #isleMap canvas{width:100%;height:auto;border-radius:18px;box-shadow:0 2px 0 #ddc99a}
  #isleMap button{box-shadow:none}
+ #isleMap nav{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:9px 0 0}
+ #isleMap nav:empty{display:none}
+ #isleMap nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1 auto;padding:7px 9px;border-radius:17px 20px 16px 21px;font-size:14px;font-weight:800;color:#fff9e6;background:var(--ink);box-shadow:inset 0 -3px #492a322b;white-space:nowrap}
+ #isleMap nav button:before{content:'';width:8px;height:8px;border-radius:50%;background:#ffc559;box-shadow:0 0 0 2px #fff5d8}
+ #isleMap nav button:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0}
+ #isleMap nav button:hover,#isleMap nav button:focus-visible{outline:2px solid #e4a34c;outline-offset:1px}
+ @media(max-width:405px),(max-height:615px){
+ #isleMap nav{gap:4px}
+ #isleMap nav button{font-size:13px;padding:8px 6px}
+ #isleMap nav button:before{display:none}
+ }
+ @media(max-width:335px),(max-height:555px) and (min-aspect-ratio:6/5){
+ #isleMap nav button:after{display:none}
+ }
  #isleClose{position:absolute;top:9px;right:10px;width:37px;height:37px;font-size:24px;background:#eddfbf;padding:0}
  #isleMap section{padding:12px 2px 0;display:grid;gap:8px;grid-template-columns:1fr auto;align-items:center}
  #isleMap p{margin:0 5px;font-size:14px;word-break:keep-all}
@@ -159,13 +249,15 @@ export function isleMap(ctx:Options){
  #isleFind:disabled{color:#594e3c;background:#eedeaf;cursor:default}
  #isleFind[aria-pressed=true]{background:#9c4a5b}
  @media(max-height:555px) and (min-aspect-ratio:6/5){
- #isleMap[open]{display:grid;grid-template-columns:auto min(37vw,228px);grid-template-rows:auto 1fr;width:fit-content;gap:8px}
- #isleMap canvas{grid-area:1/1/3/2;width:min(50vw,calc(93dvh - 24px))}
+ #isleMap[open]{display:grid;grid-template-columns:auto min(39vw,228px);grid-template-rows:auto auto 1fr;width:fit-content;gap:8px}
+ #isleMap canvas{grid-area:1/1/4/2;width:min(50vw,calc(93dvh - 24px))}
+ #isleMap nav{margin:0}
  #isleMap section{display:flex;flex-direction:column;justify-content:center;padding:0;gap:12px;text-align:center}
  #isleMap h2{font-size:16px}
  }
  </style><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
  <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
+ <nav aria-label="걸어갈 곳 선택"></nav>
  <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output></section>`
  document.body.append(panel)
  const canvas=panel.querySelector('canvas')!,c=canvas.getContext('2d')!
@@ -176,7 +268,8 @@ export function isleMap(ctx:Options){
  const tag=(role:number,where:string)=>'<span style="color:'+inks[role]+'">● '+namesOf[role]+where+'</span>'
  const close=()=>panel.close()
  panel.querySelector<HTMLButtonElement>('#isleClose')!.onclick=close
- let timer=0,focus=false,key='',sheet:HTMLCanvasElement
+ const routes=panel.querySelector('nav')!
+ let timer=0,focus=false,key='',map:ReturnType<typeof paper>
  c.scale(2,2)
  function paint(){
   if(!panel.open)return
@@ -184,16 +277,29 @@ export function isleMap(ctx:Options){
   const role=ctx.role??slot,other=role^1
   const next=id+'/'+seed
   if(key!==next){
-   sheet=paper(id,seed)
+   map=paper(id,seed)
    key=next
    panel.querySelector('h2')!.textContent=title(id)+' 지도'
+   routes.replaceChildren()
+   if(ctx.walk)for(const {label,key,ink,goal} of map.guides){
+    const button=document.createElement('button')
+    button.type='button';button.textContent=label;button.dataset.walk=key
+    button.style.setProperty('--ink',ink)
+    button.title=label+'까지 걸어가기'
+    button.onclick=()=>{
+     if(!panel.open||id!==ctx.region()||seed!==ctx.seed())return
+     close()
+     ctx.walk?.(goal.x,goal.z,()=>{})
+    }
+    routes.append(button)
+   }
   }
   const me=ctx.players[slot]!.root.position
   const buddy=locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
   const p=buddy.point,{x,z}=projection(id)
   const name=namesOf[other]!
   if(!p)focus=false
-  c.drawImage(sheet,0,0,360,360)
+  c.drawImage(map.sheet,0,0,360,360)
   const a=x(me.x),b=z(me.z)
   const extras=(ctx.others?.()??[]).filter(r=>r.role!==role&&r.role!==other).sort((a,b)=>a.role-b.role)
   const pins=[{role,u:a,v:b}]
@@ -220,6 +326,8 @@ export function isleMap(ctx:Options){
    }
   }
   // Leader lines retain exact positions when everyone stands at the same pier.
+  const badges=guideLabels(id,map.guides,[...map.occupied,...pins.map(pin=>({...pin,w:13,h:13}))])
+  drawGuides(c,badges)
   const labels:{role:number,u:number,v:number,tx:number,ty:number}[]=[]
   for(const pin of pins){
    if(!extras.length&&(!focus||pin.role!==other))continue
@@ -230,6 +338,7 @@ export function isleMap(ctx:Options){
     const ty=Math.max(11,Math.min(349,pin.v+dy*Math.sin(angle)))
     if(labels.some(l=>Math.abs(l.tx-tx)<47&&Math.abs(l.ty-ty)<20))continue
     if(pins.some(m=>Math.abs(m.u-tx)<29&&Math.abs(m.v-ty)<18))continue
+    if(badges.some(box=>overlaps(box,{u:tx,v:ty,w:22,h:9})))continue
     labels.push({...pin,tx,ty})
     break
    }
