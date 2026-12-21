@@ -107,6 +107,18 @@ function journal(book){
    typeof e.donated==='boolean')&&[e.count,e.total,e.best].every(natural)&&
   e.best>0&&e.total>0&&e.total>=e.count&&(!e.donated||e.count<e.total))
 }
+// Keep the wire format in sync with src/world/hourly-quests.ts.
+function quests(rows){
+ const seen=new Set()
+ return Array.isArray(rows)&&rows.length<=37&&fixed(rows,rows.length,row=>{
+  if(!fields(row,['from','accepted','kind','topic','base','done']))return false
+  const {from,accepted,kind,topic,base,done}=row
+  if(![from,accepted,kind,topic,base].every(natural)||!natural(accepted+3600000)||from>83||
+   (from!==4&&from%10>3)||seen.has(from)||kind>3||topic>2||typeof done!=='boolean')return false
+  seen.add(from)
+  return true
+ })
+}
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
@@ -120,6 +132,17 @@ export function validProfile(value,role){
   if(![day,done,kind,base,topic].every(natural)||done>2||kind>3||topic>2||
    (from===-1?done===0:!natural(from)||from>83||from!==4&&from%10>3||done===2))return false
   keys.push('daily')
+ }
+ if(Object.hasOwn(value,'quests')){
+  if(!quests(value.quests))return false
+  keys.push('quests')
+ }
+ if(Object.hasOwn(value,'wardrobe')){
+  // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
+  const w=value.wardrobe
+  if(!fields(w,['owned','wearing'])||!unique(w.owned,6,n=>natural(n)&&n<6)||
+   !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
+  keys.push('wardrobe')
  }
  if(Object.hasOwn(value,'retreats')){
   if(!retreats(value.retreats))return false
