@@ -319,7 +319,11 @@ body.online #switch{display:none}
 .neighborList li{padding:12px 0;border-top:1px dashed #d8c8a4;font-size:14px}
 .neighborList strong{white-space:nowrap;display:flex;align-items:center;gap:8px}
 .neighborList strong:before{content:"";width:15px;height:15px;background:#429858;clip-path:polygon(50% 0,100% 42%,90% 42%,90% 100%,60% 100%,60% 65%,40% 65%,40% 100%,10% 100%,10% 42%,0 42%)}
-.neighborList li:nth-child(2) strong:before{background:#de4135}
+.neighborList li:first-child strong:before{background:#de4135}
+.neighborList li:nth-child(5) strong:before{background:#9364c2}
+#neighborPanel .visitBotta{width:100%;margin-top:12px;background:#ffe29b;color:#67422d}
+.neighborBio{display:block;color:#765737;font-weight:600;margin-top:4px}
+#neighborPanel .neighborLine{margin:12px 0 18px}
 .neighborList li:nth-child(3) strong:before{background:#56afb8}
 .neighborList li:nth-child(4) strong:before{background:#f34d90}
 .neighborList span{font-size:13px}
@@ -361,8 +365,8 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
 }
 /* Cottage yard */
 body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
-#fishBook #openYard{margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
-#fishBook #openYard svg{width:22px;height:22px}
+#fishBook :is(#openYard,#openDecor){margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
+#fishBook :is(#openYard,#openDecor) svg{width:22px;height:22px}
 #yardEditor{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden;box-shadow:none;border-radius:0;color:#174d46;font:700 15px system-ui,sans-serif;letter-spacing:-.035em;user-select:none;touch-action:none}
 #yardEditor::backdrop{background:linear-gradient(#142f2536,transparent 22% 70%,#27402240)}
 #yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:32px;box-shadow:none;border:0;cursor:pointer;min-height:43px;background:#e4efda}
@@ -371,6 +375,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor :is(.yardTop,.yardDock){position:absolute;left:50%;transform:translateX(-50%);z-index:1}
 #yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
 #yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
+#yardEditor .yardTop button{white-space:nowrap;flex:none}
 #yardEditor .yardTop>div{border-radius:24px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
 #yardName{font-size:20px;font-weight:900}
 #yardBudget{color:#88552c;font-size:14px}
@@ -387,6 +392,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor output{font-size:14px;color:#53695a;text-align:right;word-break:keep-all}
 #yardEditor output.warn{color:#a34026}
 #yardEditor .yardTray{display:grid;gap:6px;grid-template-columns:repeat(10,minmax(0,1fr))}
+#yardEditor .yardTray button[hidden]{display:none}
 #yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:17px;line-height:1.14;font-size:13px;white-space:nowrap}
 #yardEditor .yardTray svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #975a2921)}
 #yardEditor .yardTray small{font-size:11px;letter-spacing:-.03em;color:#805b3e}
@@ -410,13 +416,23 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  #yardEditor .yardLine output{font-size:12px;text-align:center}
  #yardEditor strong{font-size:15px}
 }
-@media(max-width:550px){
+@media(max-width:680px){
  #yardEditor .yardTop{top:max(env(safe-area-inset-top),10px);gap:5px}
- #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 15px;border-radius:19px}
- #yardEditor #yardVisit{font-size:13px;padding:0 10px}
+ #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 11px;border-radius:19px;min-width:0}
+ #yardEditor .yardTop>div span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ #yardEditor .yardTop button:not(#yardClose){font-size:13px;padding:0 9px}
  #yardName{font-size:17px}
  #yardBudget{font-size:12px}
- #fishBook #openYard{padding:5px 9px}
+}
+@media(max-width:375px){
+ #yardEditor .yardTop>div{padding:6px 8px}
+ #yardEditor .yardTop button:not(#yardClose){font-size:12px;padding:0 6px}
+ #yardEditor #yardClose{width:36px}
+ #yardName{font-size:15px}
+ #yardBudget{font-size:11px}
+}
+@media(max-width:550px){
+ #fishBook :is(#openYard,#openDecor){padding:5px 9px}
 }
 @media(max-height:480px){
  #yardEditor .yardTop{top:5px;gap:5px}

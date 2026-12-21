@@ -22,7 +22,7 @@ const unique=(v,n,check)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.len
 // Keep the wire format in sync with src/world/yard.ts. The center lane stays clear.
 function yard(slots){
  const occupied=new Set()
- return fixed(slots,10,slot=>{
+ return fixed(slots,slots?.length===20?20:10,slot=>{
   if(slot===null||slot==='bag')return true
   if(!fixed(slot,3))return false
   const [col,row,turn]=slot
@@ -45,6 +45,52 @@ function plot(p){
 }
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
+ if(!record(s))return false
+ if(Object.hasOwn(s,'meadow')){
+  const m=s.meadow
+  if(!fields(m,['beds','rails'])||!fixed(m.beds,24,p=>p===null||plot(p)&&p.dug&&(p.crop>=0||p.watered===-1))||
+    !unique(m.rails,26,n=>natural(n)&&n<26))return false
+  keys.push('meadow')
+ }
+ if(Object.hasOwn(s,'seeds')){
+  if(!fixed(s.seeds,3))return false
+  keys.push('seeds')
+ }
+ if(Object.hasOwn(s,'orchard')){
+  const o=s.orchard
+  if(!fields(o,['seeds','trees'])||!fixed(o.seeds,3)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
+    fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<3&&natural(p.ready)&&
+    natural(p.grown)&&p.ready>=p.grown&&typeof p.felled==='boolean'))return false
+  keys.push('orchard')
+ }
+ if(Object.hasOwn(s,'garage')){
+  if(!unique(s.garage,4,id=>['motorbike','car','tank','dragon'].includes(id)))return false
+  keys.push('garage')
+ }
+ if(Object.hasOwn(s,'eastFarm')){
+  if(typeof s.eastFarm!=='boolean')return false
+  keys.push('eastFarm')
+ }
+ if(Object.hasOwn(s,'decor')){
+  const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath']
+  const occupied=new Set()
+  if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
+   if(!Array.isArray(item)||!kinds.includes(item[0]))return false
+   if(item.length===1)return true
+   if(item.length!==4)return false
+   const [,x,z,turn]=item
+   if(![x,z].every(n=>Number.isInteger(n)&&Math.abs(n)<=150)||!natural(turn)||turn>3)return false
+   const key=x+','+z
+   if(occupied.has(key))return false
+   occupied.add(key)
+   return true
+  }))return false
+  keys.push('decor')
+ }
+ if(Object.hasOwn(s,'fireUntil')){
+  if(!natural(s.fireUntil))return false
+  keys.push('fireUntil')
+ }
  if(record(s)&&Object.hasOwn(s,'forged')){
   if(!unique(s.forged,2,id=>id==='sword'||id==='spear'))return false
   keys.push('forged')
@@ -53,7 +99,7 @@ function settlement(s){
   unique(s.badges,regions.length,id=>regions.includes(id))&&
   [s.worms,s.rest,s.miles,s.wood,s.caught,s.harvested].every(natural)&&(s.letter===-1||natural(s.letter))&&
   [s.axe,s.can,s.built].every(v=>typeof v==='boolean')&&fixed(s.levels,2,n=>natural(n)&&n<=3)&&
-  fixed(s.gear,3)&&fixed(s.stock,3)&&fixed(s.cut,10)&&fixed(s.plots,4,plot)
+  fixed(s.gear,3)&&fixed(s.stock,3)&&fixed(s.cut,10)&&(fixed(s.plots,4,plot)||fixed(s.plots,12,plot))
 }
 function journal(book){
  return record(book)&&Object.entries(book).every(([name,e])=>
@@ -72,7 +118,7 @@ export function validProfile(value,role){
   if(!fields(value.daily,['day','done','kind','from','base','topic']))return false
   const {day,done,kind,from,base,topic}=value.daily
   if(![day,done,kind,base,topic].every(natural)||done>2||kind>3||topic>2||
-   (from===-1?done===0:!natural(from)||from>83||from%10>3||done===2))return false
+   (from===-1?done===0:!natural(from)||from>83||from!==4&&from%10>3||done===2))return false
   keys.push('daily')
  }
  if(Object.hasOwn(value,'retreats')){
@@ -94,7 +140,8 @@ export function validProfile(value,role){
   keys.push('boksul')
  }
  if(Object.hasOwn(value,'looks')){
-  if(!fixed(value.looks,5,(n,i)=>natural(n)&&n<[3,2,3,3,4][i]))return false
+  const validLook=(n,i)=>natural(n)&&n<[3,2,3,3,4,2][i]
+  if(!fixed(value.looks,5,validLook)&&!fixed(value.looks,6,validLook))return false
   keys.push('looks')
  }
  if(Object.hasOwn(value,'receipts')){

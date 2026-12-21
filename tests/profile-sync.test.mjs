@@ -32,7 +32,7 @@ test('migrate once, keep original solo save, restore on a new browser by role',a
  assert.equal(phone.state.fish.귤빛돔.best,35)
  assert.equal(phone.state.tool,'rod')
  assert.deepEqual(phone.state.gifts,[1,2])
- assert.deepEqual(phone.state.looks,[0,1,0,0,0])
+ assert.deepEqual(phone.state.looks,[0,1,0,0,0,0])
  assert.equal((await r.open(1,new Map())).state.home.miles,130)
  assert.equal((await r.open(1)).state.fish.귤빛돔,undefined)
  assert.equal(JSON.parse(r.cache.get('kkuik.homestead.v1')).miles,450)
@@ -127,15 +127,16 @@ test('a lost acknowledgement with no later edits also marks the local copy clean
  assert.equal(saved.unconfirmed,undefined)
 })
 
-test('four households keep their original wardrobes across five-slot saves',async()=>{
+test('five households preserve the retired slot and load five-slot saves',async()=>{
  const {residents}=await import('../src/world/neighbors.ts')
  const r=rig(),desktop=await r.open(1)
  desktop.state.looks=[2,1,2,1,3]
  desktop.change();await desktop.flush()
  const phone=await r.open(1,new Map())
- assert.deepEqual(phone.state.looks,[2,1,2,1,3])
- assert.deepEqual(residents.map(group=>group[phone.state.looks[group[0].slot]].prop),['bow','snow','heart','bow'])
+ assert.deepEqual(phone.state.looks,[2,1,2,1,3,0])
+ assert.deepEqual(residents.map(group=>group[phone.state.looks[group[0].slot]].prop),['bow','snow','heart','bow','phone'])
  phone.state.looks[residents[1][0].slot]=0
+ phone.state.looks[5]=1
  phone.change();await phone.flush()
- assert.deepEqual((await r.open(1,new Map())).state.looks,[2,1,0,1,3])
+ assert.deepEqual((await r.open(1,new Map())).state.looks,[2,1,0,1,3,1])
 })
