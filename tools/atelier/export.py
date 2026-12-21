@@ -5,11 +5,14 @@ import bpy
 from mathutils import Matrix, Vector
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
-import apple, shapes, tea, wind, flora, orchard, roof, tackle, implements, arms
+import shapes, festive
+winter='--festive' in sys.argv
+if not winter:
+    import apple, tea, wind, flora, orchard, roof, tackle, implements, arms
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
-specs=[
+specs=[(festive,'fir snowman gifts cane wreath brazier')] if winter else [
     (tea,'bench table'),(wind,'mill rotor light pendant'),(flora,'bloom post posy'),
     (apple,'apple'),(orchard,'cherry'),(roof,'gable'),(tackle,'reel handle rim lace'),
     (implements,'axe hammer shovel can packet basket'),(arms,'sword spear')
@@ -62,9 +65,12 @@ def encode(label,collection):
     return packed
 
 assets={name:encode(name,c) for name,c in sections.items()}
-file=here.parents[1]/'src/render/atelier-data.ts'
-file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
-if '--' in sys.argv:
+file=here.parents[1]/'src/render'/('festive-data.ts' if winter else 'atelier-data.ts')
+if winter:
+    file.write_text('// Blender · tools/atelier/export.py --festive\nexport const holiday='+json.dumps(assets,indent=1)+' as const\n')
+else:
+    file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
+if '--' in sys.argv and sys.argv[sys.argv.index('--')+1]!='--festive':
     # Place editable parts around a curved path, still grouped by function.
     placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
        'bloom':(-.9,0,.8),'post':(-2.35,0,.4),'posy':(-2.56,0,1.52),
@@ -73,6 +79,7 @@ if '--' in sys.argv:
        'handle':(-4.03,.7,3.9),'rim':(-4.03,.7,5.48),'lace':(-4.03,.7,5.48)}
     for k,name in enumerate(['shovel','axe','hammer','can','sword','spear','basket','packet']):
         placements[name]=(-2.3+k*.89,.62,4.35)
+    if winter:placements={name:((i%3-1)*2.48,0,i//3*2.72) for i,name in enumerate(['fir','snowman','cane','gifts','brazier','wreath'])}
     for name,c in sections.items():
         marker=bpy.data.objects.new('Anchor · '+name,None)
         marker.empty_display_size=.16
@@ -92,14 +99,18 @@ if '--' in sys.argv:
         studio.objects.link(lamp);lamp.location=pos;point_at(lamp,(0,0,1))
     camera=bpy.data.objects.new('Camera',bpy.data.cameras.new('Atelier'))
     studio.objects.link(camera)
-    camera.location=(6,-15,10)
+    camera.location=(3,-15,10) if winter else (6,-15,10)
     point_at(camera,(0,-1,1.4))
-    camera.data.type='ORTHO';camera.data.ortho_scale=13.7
+    camera.data.type='ORTHO';camera.data.ortho_scale=8 if winter else 13.7
     scene.camera=camera
     scene.world=bpy.data.worlds.new('Dawn')
     scene.world.color=(.24,.28,.34)
     scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=False
     scene.view_settings.view_transform='AgX'
+    if winter:
+        bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.007))
+        bpy.context.object.data.materials.append(shapes.paint(0xbcd8e3))
+        scene.cycles.use_denoising=True
     scene.render.resolution_x=1500;scene.render.resolution_y=1200
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':

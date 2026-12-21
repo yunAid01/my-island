@@ -1,4 +1,6 @@
 import {yardBorder} from './yard-border.ts'
+import {brazierSlot,burning} from '../world/hearth.ts'
+import {fireFx} from './hearth.ts'
 import * as T from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {cellSize,recipes,yardCell,type Placement} from '../world/yard.ts'
@@ -55,6 +57,7 @@ export function yardView(home:T.Scene,book:YardBook){
     pivot.visible=true
     model.position.y=preview?.11+.047*Math.sin(t*4):0
     turnYardProp(model,t)
+    if(i===brazierSlot)fireFx(model,t,Array.isArray(yard[i])&&burning(book.fire(owner),Date.now()))
    }
   }
  }

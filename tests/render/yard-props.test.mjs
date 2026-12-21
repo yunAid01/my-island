@@ -5,7 +5,7 @@ import {yardProp,turnYardProp} from '../../src/render/yard-props.ts'
 import {yardIcon} from '../../src/render/yard-icons.ts'
 
 test('every yard piece rests on the ground and fits its own tile, including the turning blades',()=>{
- for(const [kind,height] of Object.entries({bench:1.15,bloom:.95,post:1.45,mill:2.1,table:1,light:2.1})){
+ for(const [kind,height] of Object.entries({bench:1.15,bloom:.95,post:1.45,mill:2.1,table:1,light:2.1,fir:2.83,snowman:2.12,gifts:1.01,cane:1.83,wreath:1.81,brazier:.61})){
   const root=yardProp(kind)
   let draws=0
   root.traverse(m=>{
