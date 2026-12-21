@@ -19,7 +19,7 @@ import {skylineSites} from '../world/skyline.ts'
 
 const descriptions=['서쪽 개울과 북쪽 폭포','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
@@ -53,7 +53,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   remote.position.set(0,0,0)
   update=()=>{}
  }
- const trip=voyage(scene,home,remote,actors,target,restore,clear)
+ const trip=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  function depart(alone:boolean){

@@ -57,9 +57,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  const h=height(id,x,z,seed)
  return h<(id==='moon'&&Math.hypot(x,z)<9?-1.13:-.39)?null:h*rise
 }
-export function landing(id:Region,seed:number){
+export function landing(id:Region,seed:number,guestRow=false){
  const {x,y,end}=harbor(id,seed)
- const z=end-1.34
+ const z=end-1.34-(guestRow?2.42:0)
  return [{x:x-.94,y,z},{x:x+.94,y,z}] as const
 }
 export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number){
