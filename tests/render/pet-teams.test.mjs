@@ -13,7 +13,10 @@ test('the mirrored outfit follows its pet on the island and never touches the ot
   const profile=await openProfile(role,null,{getItem:()=>null,setItem(){}},()=>{})
   const {pets,teams,change,observe,packet}=petTeams(new Scene(),profile)
   assert.equal(teams[0].pets.length,3)
-  assert.equal(teams[1].pets.length,2)
+  assert.equal(teams[1].pets.length,3)
+  assert.equal(pets.length,1)
+  const dressed=[pets[0],teams[1].pets[1]]
+  assert.equal(dressed[1].root.userData.petName,'용용이')
   const yun=teams[0].pets[0],park=teams[1].pets[0]
   assert.ok(visible(yun,'wool-hood')&&!visible(park,'wool-hood'))
   const own=role?'park':'boksul',peer=role?'boksul':'park'
@@ -22,13 +25,13 @@ test('the mirrored outfit follows its pet on the island and never touches the ot
   const saved=structuredClone(profile.state)
   observe({role:1-role,petOutfits:{[peer]:'sheep',[role?'plaza':'dragon']:'bunny'}})
   assert.ok(visible(teams[1-role].pets[0],'wool-hood'))
-  assert.ok(visible(pets[1-role],'bunny-hood'))
-  assert.ok(!visible(pets[role],'bunny-hood'))
+  assert.ok(visible(dressed[1-role],'bunny-hood'))
+  assert.ok(!visible(dressed[role],'bunny-hood'))
   assert.deepEqual(profile.state,saved)
   assert.equal(packet(role).petOutfits[peer],undefined)
   observe({role:1-role,boksul:role?'pajamas':undefined})
   assert.ok(!visible(teams[1-role].pets[0],'wool-hood'))
-  assert.ok(!visible(pets[1-role],'bunny-hood'))
+  assert.ok(!visible(dressed[1-role],'bunny-hood'))
   assert.ok(visible(teams[role].pets[0],'bunny-hood'))
  }
 })

@@ -5,10 +5,7 @@ import {walker} from './walker.ts'
 
 // The fitting room and island use the very same rigs and costume mounts.
 export function petModel(scene:T.Scene,id:PetId){
- if(id==='dragon'){
-  const dragon=plazaDragon(scene)
-  return {root:dragon.root,move:dragon.idle,dress:dragon.dress}
- }
+ if(id==='dragon')return plazaDragon(scene)
  const kind=id==='boksul'||id==='park'||id==='plaza'?'pajamas':id
  return walker(scene,kind,id==='plaza',true)
 }
