@@ -1,10 +1,13 @@
+import {onPier,type Port} from './harbor.ts'
 type Point={x:number,z:number}
-type Conversation={point:Point,view:Point,groupShot:boolean}
-type Floor=(x:number,z:number)=>number|null
+export type Conversation={point:Point,view:Point,groupShot:boolean}
+export type Floor=(x:number,z:number)=>number|null
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 // Deep Island has walkable seabed several metres below the pier.
 // A valid endpoint alone does not make a sidestep safe.
-function canSpread(from:Point,dx:number,dz:number,floor:Floor){
+function canSpread(from:Point,dx:number,dz:number,floor:Floor,port?:Port){
+ // On ice and squirrel islands a walkable bank can sit right beside the planks.
+ if(port&&onPier(port,from.x,from.z))return false
  let y=floor(from.x,from.z)
  if(y===null)return false
  const n=Math.ceil(Math.hypot(dx,dz)/.8)
@@ -26,7 +29,7 @@ export function trail(side:number,count:2|3=2){
  const spots=count===3?trioSpots:pairSpots
  const team=spots.map(()=>({x:0,y:0,z:0,yaw:0,distance:0}))
  const samples=count===3?40:30
- return (owner:Point,key:string,dt:number,floor:Floor,shot?:Conversation)=>{
+ return (owner:Point,key:string,dt:number,floor:Floor,shot?:Conversation,port?:Port)=>{
   const reset=region!==key||!path.length||gap(path[0]!,owner)>4
   if(reset){
    region=key
@@ -35,7 +38,7 @@ export function trail(side:number,count:2|3=2){
    // The view is angled from the right. The left-hand row starts
    // nearly level with its owner so the closest face stays in view.
    const dx=side<0?-.1:.087,dz=side<0?-.012:-.058
-   const spread=canSpread(owner,samples*dx,samples*dz,floor)
+   const spread=canSpread(owner,samples*dx,samples*dz,floor,port)
    for(let i=1;i<=samples;i++){
     const x=owner.x+(spread?i*dx:0),z=owner.z+i*(spread?dz:-.1)
     path.push(floor(x,z)!==null?{x,z}:{x:owner.x,z})
@@ -64,7 +67,7 @@ export function trail(side:number,count:2|3=2){
    const hidden=side<0&&target.z<owner.z
    const offset=side*(hidden?1.56+i*1.2:1.15+i*.94)*width
    const forward=hidden?dz*.54*width:0
-   if(offset&&canSpread(target,offset,forward,floor)){
+   if(offset&&canSpread(target,offset,forward,floor,port)){
     target={x:target.x+offset,z:target.z+forward}
    }
    // Leave the trail intact for the walk back after the conversation.

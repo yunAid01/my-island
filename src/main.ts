@@ -1,3 +1,4 @@
+import {movePetTeams} from './render/pet-trails.ts'
 import {wrapHeading} from './world/stride.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
@@ -458,23 +459,9 @@ function frame(){
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
  fun.draw(t,nearbyPeer,!!live,sharedSeconds)
  const shot=residents.shot()
+ const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
- teams.forEach((team,i)=>{
-  if(!players[i]!.root.visible)return
-  if(angler.casting()){
-   team.pets.forEach((pet,j)=>pet.move(t+i*1.2+j*.68,0,dt))
-   return
-  }
-  const visit=i===active||shot?.groupShot?shot:undefined
-  const petDt=visit?Math.min(elapsed,.125):dt
-  const poses=team.follow(players[i]!.root.position,key,petDt,floor,visit)
-  team.pets.forEach((pet,j)=>{
-   const pose=poses[j]!
-   pet.root.position.set(pose.x,pose.y+.008,pose.z)
-   pet.root.rotation.y=pose.yaw
-   pet.move(t+i*1.2+j*.68,pose.distance,petDt)
-  })
- })
+ movePetTeams(teams,players,{active,casting:angler.casting(),key,dt,elapsed,t,floor,port,shot})
  if(id==='home')gifts.forEach((g,i)=>{
   g.position.y=.46+.09*Math.sin(3*t+i)
   g.rotation.y=t*.75

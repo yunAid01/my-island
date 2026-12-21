@@ -7,7 +7,7 @@ import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
 import {footY} from './home.ts'
 
-import {span,rise,harbor} from './harbor.ts'
+import {span,rise,harbor,onPier} from './harbor.ts'
 export {span,rise}
 function skyFloor(x:number,z:number,seed:number){
  let floor:number|null=null
@@ -34,7 +34,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  if(basin)return basin.shallow?basin.y-.24:null
  if(id==='home'&&Math.abs(wx-exhibit.x)<3.32&&Math.abs(wz-exhibit.z)<2.48)return null
  const dock=harbor(id,seed)
- if(Math.abs(wx-dock.x)<1.53&&wz>=dock.start&&wz<=dock.end-.14)return dock.y
+ if(onPier(dock,wx,wz))return dock.y
  if(id==='home'){
   const z=wz-dock.start,x=Math.abs(wx)
   if(x<1.53&&z>=-8&&z<0)return dock.y
