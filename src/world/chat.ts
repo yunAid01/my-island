@@ -1,3 +1,4 @@
+import {isRole} from './pair.ts'
 export const historyLimit=50
 export type Chat={role:number,id:string,text:string}
 export function chatText(raw:unknown){
@@ -7,6 +8,6 @@ export function chatText(raw:unknown){
 export function readChat(value:unknown,role:number):Chat|null{
  if(!value||typeof value!=='object')return null
  const m=value as Chat,text=chatText(m.text)
- if(m.role!==1-role||!text||typeof m.id!=='string'||!/^[\w-]{1,64}$/.test(m.id))return null
+ if(!isRole(role)||!isRole(m.role)||role===m.role||!text||typeof m.id!=='string'||!/^[\w-]{1,64}$/.test(m.id))return null
  return {role:m.role,id:m.id,text}
 }

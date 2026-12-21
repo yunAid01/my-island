@@ -12,10 +12,10 @@ import {skylineSites} from '../world/skyline.ts'
 type Point={x:number,z:number}
 type Actor={position:Point,visible:boolean}
 type Options={players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
- peer?:()=>Pose|null|undefined,reset:()=>void}
+ peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void}
 const title=(id:Region)=>names[ids.indexOf(id)]!
-const namesOf=['윤꾸익','박꾸익']
-const inks=['#006481','#c3345c']
+const namesOf=['윤꾸익','박꾸익','효선','혜린']
+const inks=['#006481','#c3345c','#863eb0','#3c6d2b']
 export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['peer']):{point?:Point,status:string}{
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
  const p=peer()
@@ -132,6 +132,9 @@ export function isleMap(ctx:Options){
  #isleClose{position:absolute;top:9px;right:10px;width:37px;height:37px;font-size:24px;background:#eddfbf;padding:0}
  #isleMap section{padding:12px 2px 0;display:grid;gap:8px;grid-template-columns:1fr auto;align-items:center}
  #isleMap p{margin:0 5px;font-size:14px;word-break:keep-all}
+ #isleMap #isleCrew{display:flex;flex-wrap:wrap;justify-content:space-around;gap:5px;grid-column:1/-1;font-size:13px}
+ #isleMap #isleCrew:empty{display:none}
+ #isleMap #isleCrew span{white-space:nowrap}
  #isleMap output{font-size:13px;grid-column:1/-1;margin:0 5px;min-height:20px;color:#655735;word-break:keep-all}
  #isleFind{background:#126959;color:white;padding:12px 14px;font-size:14px}
  #isleFind:disabled{color:#594e3c;background:#eedeaf;cursor:default}
@@ -143,32 +146,48 @@ export function isleMap(ctx:Options){
  #isleMap h2{font-size:16px}
  }
  </style><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
- <canvas width="720" height="720" role="img" aria-label="현재 섬과 두 사람의 위치"></canvas>
- <section><p></p><button id="isleFind"></button><output></output></section>`
+ <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
+ <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output></section>`
  document.body.append(panel)
  const canvas=panel.querySelector('canvas')!,c=canvas.getContext('2d')!
  const find=panel.querySelector<HTMLButtonElement>('#isleFind')!
  const status=panel.querySelector('output')!
+ const crew=panel.querySelector<HTMLElement>('#isleCrew')!
+ let lastCrew=''
+ const tag=(role:number,where:string)=>'<span style="color:'+inks[role]+'">● '+namesOf[role]+where+'</span>'
  const close=()=>panel.close()
  panel.querySelector<HTMLButtonElement>('#isleClose')!.onclick=close
  let timer=0,focus=false,key='',sheet:HTMLCanvasElement
  c.scale(2,2)
  function paint(){
   if(!panel.open)return
-  const id=ctx.region(),seed=ctx.seed(),role=ctx.active(),other=1-role
+  const id=ctx.region(),seed=ctx.seed(),slot=ctx.active()
+  const role=ctx.role??slot,other=role^1
   const next=id+'/'+seed
   if(key!==next){
    sheet=paper(id,seed)
    key=next
    panel.querySelector('h2')!.textContent=title(id)+' 지도'
   }
-  const me=ctx.players[role]!.root.position
-  const buddy=locatePartner(ctx.players[other]!.root,id,seed,ctx.peer)
+  const me=ctx.players[slot]!.root.position
+  const buddy=locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
   const p=buddy.point,{x,z}=projection(id)
   const name=namesOf[other]!
   if(!p)focus=false
   c.drawImage(sheet,0,0,360,360)
   const a=x(me.x),b=z(me.z)
+  const extras=(ctx.others?.()??[]).filter(r=>r.role!==role&&r.role!==other).sort((a,b)=>a.role-b.role)
+  const pins=[{role,u:a,v:b}]
+  if(p)pins.push({role:other,u:x(p.x),v:z(p.z)})
+  const list=extras.map(r=>{
+   if(samePlace(r,id,seed)){
+    pins.push({role:r.role,u:x(r.x),v:z(r.z)})
+    return tag(r.role,' · '+Math.round(Math.hypot(r.x-me.x,r.z-me.z))+' m')
+   }
+   const where=r.zone==='room'?'집 안':r.zone==='travel'?'항해 중':r.zone===id?'다른 지형':title(r.zone)
+   return tag(r.role,' · '+where)
+  }).join('')
+  if(list!==lastCrew){crew.innerHTML=list;lastCrew=list}
   let message=buddy.status
   if(p){
    const u=x(p.x),v=z(p.z),distance=Math.hypot(p.x-me.x,p.z-me.z)
@@ -180,17 +199,40 @@ export function isleMap(ctx:Options){
     c.strokeStyle=inks[other]!
     c.beginPath();c.arc(u,v,15,0,Math.PI*2);c.stroke()
    }
-   const closeBy=Math.hypot(u-a,v-b)<14
-   dot(c,u,v,closeBy?11:8,'#fffbe7')
-   dot(c,u,v,closeBy?9:6,inks[other]!)
-   if(focus){
-    c.font='bold 13px system-ui,sans-serif';c.textAlign='center';c.fillStyle=inks[other]!
-    c.strokeStyle='#fffbe7';c.lineWidth=4
-    const tx=Math.max(22,Math.min(338,u)),ty=v<34?v+32:v-20
-    c.strokeText(name,tx,ty);c.fillText(name,tx,ty)
+  }
+  // Leader lines retain exact positions when everyone stands at the same pier.
+  const labels:{role:number,u:number,v:number,tx:number,ty:number}[]=[]
+  for(const pin of pins){
+   if(!extras.length&&(!focus||pin.role!==other))continue
+   for(let k=0;k<16;k++){
+    const angle=(pin.role+k)%4*Math.PI/2-Math.PI/2
+    const dx=37+Math.floor(k/4)*26,dy=24+Math.floor(k/4)*22
+    const tx=Math.max(23,Math.min(337,pin.u+dx*Math.cos(angle)))
+    const ty=Math.max(11,Math.min(349,pin.v+dy*Math.sin(angle)))
+    if(labels.some(l=>Math.abs(l.tx-tx)<47&&Math.abs(l.ty-ty)<20))continue
+    if(pins.some(m=>Math.abs(m.u-tx)<29&&Math.abs(m.v-ty)<18))continue
+    labels.push({...pin,tx,ty})
+    break
    }
   }
-  dot(c,a,b,6,'#fffbe7');dot(c,a,b,4.5,inks[role]!)
+  for(const l of labels){
+   c.beginPath();c.moveTo(l.u,l.v);c.lineTo(l.tx,l.ty)
+   c.strokeStyle='#fffbe7';c.lineWidth=3;c.stroke()
+   c.strokeStyle=inks[l.role]!;c.lineWidth=1.35;c.stroke()
+  }
+  for(let i=pins.length-1;i>=0;i--){
+   const pin=pins[i]!
+   const crowded=pins.some((m,j)=>j<i&&Math.hypot(m.u-pin.u,m.v-pin.v)<15)
+   const r=i===0?4.5:crowded?5+i*2.5:6
+   dot(c,pin.u,pin.v,r+1.6,'#fffbe7')
+   dot(c,pin.u,pin.v,r,inks[pin.role]!)
+  }
+  c.font='bold 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
+  for(const l of labels){
+   const value=namesOf[l.role]!
+   c.fillStyle=inks[l.role]!;c.strokeStyle='#fffbe7';c.lineWidth=4
+   c.strokeText(value,l.tx,l.ty);c.fillText(value,l.tx,l.ty)
+  }
   find.disabled=!p
   const text=focus?'전체 보기':name+' 찾기'
   if(find.textContent!==text)find.textContent=text
@@ -204,8 +246,8 @@ export function isleMap(ctx:Options){
   clearInterval(timer)
   ctx.reset()
   focus=false
-  const role=ctx.active()
-  panel.querySelector('p')!.innerHTML='<span style="color:'+inks[role]+'">● '+namesOf[role]+' (나)</span><br><span style="color:'+inks[1-role]+'">● '+namesOf[1-role]+'</span>'
+  const role=ctx.role??ctx.active()
+  panel.querySelector('p')!.innerHTML=tag(role,' (나)')+'<br>'+tag(role^1,'')
   panel.showModal()
   paint()
   timer=window.setInterval(paint,160)

@@ -7,7 +7,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  const toggle=document.querySelector<HTMLButtonElement>('#chatToggle')!
  const input=panel.querySelector('input')!,log=panel.querySelector('ol')!
  const hint=panel.querySelector('output')!
- const names=['윤꾸익','박꾸익']
+ const names=['윤꾸익','박꾸익','효선','혜린']
  const pending=new Map<string,HTMLElement>()
  const seen=new Set<string>()
  let unread=0,composing=false,unsent=false
@@ -19,7 +19,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   const speaker=document.createElement('strong'),line=document.createElement('span')
   speaker.textContent=names[i]!
   node.append(speaker,line)
-  return {node,line,root,head:root.getObjectByName('portrait-head')!,until:0}
+  return {node,line,root,head:root.getObjectByName('portrait-head')??root,until:0}
  })
  function layout(){
   if(!panel.open)return
@@ -31,10 +31,11 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  window.visualViewport?.addEventListener('resize',layout)
  window.visualViewport?.addEventListener('scroll',layout)
  function guidance(){
-  if(!live)return names[active()]+' · 이 기기에서만 보여요. 둘이 대화하려면 각각 온라인으로 입장해 줘.'
+  if(!live)return names[active()]+' · 이 기기에서만 보여요. 함께 대화하려면 각자 온라인으로 입장해 줘.'
   if(!live.ready())return '온라인 연결 중… 연결되면 전송을 눌러 줘.'
-  if(!live.partner())return names[1-active()]+' 기다리는 중 · 서로 다른 온라인 캐릭터로 입장해 줘.'
-  return names[active()]+' → '+names[1-active()]+' · 최근 '+historyLimit+'개 · Enter 전송'
+  const online=live.others().map(p=>names[p.role]).join(' · ')
+  if(!online)return names[active()]+' · 다른 친구가 접속하면 모두에게 보낼 수 있어요.'
+  return '전체 대화 · '+names[active()]+' (나) · '+online+' · 최근 '+historyLimit+'개'
  }
  function updateHint(){
   const message=(unsent?'전송 안 됨 · ':'')+guidance()
@@ -54,9 +55,11 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
  }
  function add(m:Chat,local=false){
-  if(seen.has(m.id))return
+  // Retries are duplicates only within the same sender's history.
+  const key=m.role+':'+m.id
+  if(seen.has(key))return
   const row=document.createElement('li'),author=document.createElement('strong'),body=document.createElement('span')
-  row.dataset.id=m.id
+  row.dataset.id=m.id;row.dataset.key=key
   row.className='role'+m.role+(local?' mine':'')
   author.textContent=names[m.role]!
   body.textContent=m.text
@@ -66,21 +69,24 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    status.textContent='전송 중'
    row.append(status);pending.set(m.id,status)
    setTimeout(()=>{
-    if(pending.has(m.id)){
-     status.textContent='수신 미확인 · 상대도 최신 버전으로 접속했는지 확인해 줘.'
+    if(pending.get(m.id)===status){
+     status.textContent='수신 미확인 · 친구들의 접속 상태를 확인해 줘.'
      if(panel.open&&row===log.lastElementChild)log.scrollTop=log.scrollHeight
     }
    },6000)
   }
   log.append(row)
-  seen.add(m.id)
+  seen.add(key)
   if(log.childElementCount>historyLimit){
    const first=log.firstElementChild as HTMLElement
-   seen.delete(first.dataset.id!);pending.delete(first.dataset.id!);first.remove()
+   seen.delete(first.dataset.key!)
+   if(first.classList.contains('mine'))pending.delete(first.dataset.id!)
+   first.remove()
   }
   log.scrollTop=log.scrollHeight
   if(!panel.open&&!local)toggle.textContent='대화 '+Math.min(++unread,historyLimit)
-  const b=balloons[m.role]!
+  const b=balloons[m.role]
+  if(!b)return
   b.line.textContent=m.text
   b.until=performance.now()+Math.min(12000,5200+m.text.length*90)
  }
@@ -115,7 +121,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   },
   draw(camera?:T.Camera,solo=false){
    if(panel.open)updateHint()
-   let previous:DOMRect|undefined
+   const occupied:DOMRect[]=panel.open?[panel.getBoundingClientRect()]:[]
    const now=performance.now()
    for(const [i,b] of balloons.entries()){
     const n=b.node
@@ -127,15 +133,14 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
     n.hidden=false
     const x=(point.x+1)*innerWidth/2,y=(1-point.y)*innerHeight/2
     const w=n.offsetWidth,h=n.offsetHeight
-    const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))
-    let top=Math.max(8,y-h-12)
-    if(previous&&left<previous.right+6&&left+w+6>previous.left&&top<previous.bottom+16&&top+h+16>previous.top){
-     if(previous.top>h+24)top=previous.top-h-16
-     else top=previous.bottom+16
-    }
+    const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2)),ideal=Math.max(8,y-h-12)
+    const slots=[ideal,...occupied.flatMap(r=>[r.top-h-16,r.bottom+16])]
+    const top=slots.sort((a,b)=>Math.abs(a-ideal)-Math.abs(b-ideal)).find(t=>
+     t>=8&&t+h<=innerHeight-8&&occupied.every(r=>left>=r.right+6||left+w+6<=r.left||t>=r.bottom+16||t+h+16<=r.top))
+    if(top===undefined){n.hidden=true;continue}
     n.style.setProperty('--tail',Math.min(w-18,Math.max(18,x-left))+'px')
     n.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
-    previous=new DOMRect(left,top,w,h)
+    occupied.push(new DOMRect(left,top,w,h))
    }
   }
  }

@@ -1,44 +1,79 @@
 import {matches,type Trip,type Pose} from '../world/pair.ts'
-import {names} from '../world/terrain.ts'
+import {ids,names} from '../world/terrain.ts'
+
+const players=['윤꾸익','박꾸익','효선','혜린']
+
+// An invitation covers one immutable itinerary and roster. A later arrival
+// cannot join a vote, and a departure never silently drops a missing voter.
+function same(a:Trip,b?:Trip){
+ return !!b&&matches(a,b)&&a.host===b.host&&a.members?.join()===b.members?.join()
+}
+function copy(plan:Trip):Trip{
+ return plan.members?{...plan,members:[...plan.members]}:{...plan}
+}
 export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  dock:(index:number,variant:number,arrived:()=>void)=>void,walking:()=>boolean,
- cancelWalk:()=>void,sail:()=>void,reset:()=>void){
+ cancelWalk:()=>void,sail:()=>void,reset:()=>void,role?:number,others?:()=>Pose[]){
  const dialog=document.createElement('dialog')
  dialog.id='together'
  dialog.innerHTML='<b></b><p></p><button>같이 가기</button> <button>취소</button>'
  document.body.append(dialog)
  const yes=dialog.querySelector('button')!,no=dialog.querySelectorAll('button')[1]!
- let local:Trip|undefined,incoming:Trip|undefined,deadline=0,seen=''
+ const label=dialog.querySelector('p')!
+ function message(text:string){if(label.textContent!==text)label.textContent=text}
+ let local:Trip|undefined,incoming:Trip|undefined,deadline=0
+ let host=-1,roster:number[]=[]
+ const seen=new Set<string>()
+ function online(){
+  if(others)return others().filter(p=>p.role!==role)
+  const p=peer()
+  return p?[p]:[]
+ }
  function show(message:string,choice=false){
   reset()
   const plan=local??incoming
-  dialog.querySelector('b')!.textContent=plan?names[plan.index]+' · 지형 '+(plan.variant+1):'같이 가기'
-  dialog.querySelector('p')!.textContent=message
+  const head=dialog.querySelector('b')!
+  head.textContent=plan&&plan.stage!=='decline'?names[plan.index]+' · 지형 '+(plan.variant+1)+' · '+(roster.length+1)+'인':'같이 가기'
+  label.textContent=message
   yes.hidden=!choice
-  no.textContent=choice?'다음에':local?'취소':'닫기'
+  no.textContent=choice?'다음에':local&&local.stage!=='decline'?'취소':'닫기'
   if(!dialog.open)dialog.showModal()
  }
- function end(message=''){
-  if(local?.stage==='walk')cancelWalk()
-  local=incoming=undefined
+ function cancel(message=''){
+  const plan=local??incoming
+  if(plan?.stage==='walk')cancelWalk()
+  incoming=undefined
   dialog.close()
+  if(plan&&plan.stage!=='sail'&&plan.stage!=='decline'){
+   local={...plan,stage:'decline'}
+   deadline=Date.now()+3500
+  }
   if(message)show(message)
  }
- function cancel(){
-  const plan=local??incoming
-  end()
-  if(plan){local={...plan,stage:'decline'};deadline=Date.now()+3500}
- }
- no.onclick=cancel
+ no.onclick=()=>cancel()
  dialog.oncancel=e=>{e.preventDefault();cancel()}
  function ask(index:number,variant:number){
-  if(peer()?.zone!=='home'){show('상대가 본섬에 돌아오면 다시 시도해 줘.');return}
+  if(dialog.open||incoming||local&&local.stage!=='decline'||!canJoin())return
+  if(!Number.isInteger(index)||index<1||!ids[index]||!Number.isInteger(variant)||variant<0||variant>=100)return
+  roster=online().filter(p=>p.zone==='home').map(p=>p.role)
+  if(!roster.length){show('친구가 본섬에 돌아오면 다시 시도해 줘.');return}
+  host=role??-1
   local={index,variant,id:crypto.randomUUID(),stage:'offer'}
+  if(role!==undefined){
+   local.host=role
+   local.members=[role,...roster].sort((a,b)=>a-b)
+  }
   deadline=Date.now()+30000
-  show('상대의 수락을 기다리고 있어.')
+  show('친구들의 수락을 기다리고 있어.')
+ }
+ function voting(plan:Trip,all:Pose[]){
+  const sender=all.find(p=>p.role===host)
+  return Date.now()<=deadline&&sender?.zone==='home'&&sender.trip?.stage==='offer'&&same(plan,sender.trip)
+   &&roster.every(r=>all.some(p=>p.role===r&&p.zone==='home'&&!(same(plan,p.trip)&&p.trip?.stage==='decline')))
  }
  yes.onclick=()=>{
-  if(!incoming||!matches(incoming,peer()?.trip)||peer()?.trip?.stage!=='offer'||!canJoin()){end('초대가 만료됐어.');return}
+  if(!incoming)return
+  if(!canJoin()||!voting(incoming,online())){cancel('초대가 만료됐어.');return}
   local={...incoming,stage:'accept'}
   incoming=undefined
   show('함께 출발할 준비 중이야.')
@@ -48,14 +83,13 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
   local={...plan,stage:'walk'}
   deadline=Date.now()+90000
   dock(plan.index,plan.variant,()=>{
-   if(local?.stage!=='walk')return
+   if(local?.stage!=='walk'||!same(plan,local))return
    local.stage='ready'
    show('부두에서 친구를 기다리고 있어.')
   })
  }
  function tick(){
-  const other=peer(),remote=other?.trip
-  const available=other?.zone==='home'
+  const all=online(),available=all.some(p=>p.zone==='home')
   for(const id of ['depart','board']){
    const b=document.getElementById(id)!
    if(b.style.display!==(available?'':'none'))b.style.display=available?'':'none'
@@ -64,31 +98,74 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
    if(Date.now()>deadline)local=undefined
    return
   }
-  if((local||incoming)&&Date.now()>deadline){end('시간이 지나 초대가 끝났어.');return}
+  if((local||incoming)&&Date.now()>deadline){cancel('시간이 지나 초대가 끝났어.');return}
   if(incoming){
-   if(!available||!matches(incoming,remote)||remote?.stage!=='offer')end()
+   if(!voting(incoming,all))cancel()
    return
   }
   if(!local){
-   if(available&&remote?.stage==='offer'&&remote.id!==seen&&canJoin()&&!dialog.open){
-    seen=remote.id;incoming=remote;deadline=Date.now()+30000
-    show('친구가 초대했어. 같이 떠날까?',true)
+   if(!available||dialog.open)return
+   for(const sender of all){
+    const plan=sender.trip
+    if(sender.zone!=='home'||plan?.stage!=='offer'||seen.has(plan.id))continue
+    if(plan.members){
+     if(role===undefined||!plan.members.includes(role)||plan.host!==sender.role)continue
+     roster=plan.members.filter(r=>r!==role)
+    }else{
+     // Old pair clients do not include a roster. Their invitation is ambiguous
+     // when more than one peer is present.
+     if(all.length!==1)continue
+     roster=[sender.role]
+    }
+    host=sender.role
+    deadline=Date.now()+30000
+    if(!voting(plan,all)||!canJoin())continue
+    seen.add(plan.id)
+    if(seen.size>32)seen.delete(seen.values().next().value!)
+    incoming=copy(plan)
+    show((players[host]??'친구')+'의 초대야. '+(plan.members?plan.members.map(r=>players[r]).join(' · ')+' 모두 수락하면 출발해. ':'')+'같이 떠날까?',true)
+    break
    }
    return
   }
-  const same=matches(local,remote)
-  if(!available&&!(same&&remote?.stage==='sail')){end('상대가 본섬을 떠났거나 연결이 끊겼어.');return}
-  if(local.stage==='walk'&&!walking()){cancel();return}
-  if(!same){
-   if(local.stage!=='offer'||remote?.stage==='offer')end('초대가 취소됐어. 다시 시도해 줘.')
-   return
+
+  const plan=local,leader=host===(role??-1)
+  if((plan.stage==='offer'||plan.stage==='accept')&&!canJoin()){cancel();return}
+  if(plan.stage==='walk'&&!walking()){cancel();return}
+  let accepted=0,ready=0,owner:Trip['stage']|undefined
+  for(const r of roster){
+   const p=all.find(o=>o.role===r),trip=p?.trip
+   const aligned=same(plan,trip)
+   const underway=aligned&&trip?.stage==='sail'&&
+    (p?.zone==='travel'||p?.zone===ids[plan.index]&&p?.seed===plan.variant)
+   if(!p||p.zone!=='home'&&!underway){cancel('친구가 본섬을 떠났거나 연결이 끊겼어.');return}
+   if(!aligned||!trip){
+    // Guest notifications can lag one frame behind the host's walk packet.
+    if(r===host||trip?.stage==='offer'||trip?.id===plan.id||leader&&plan.stage!=='offer'){
+     cancel('초대가 취소됐어. 다시 시도해 줘.');return
+    }
+    continue
+   }
+   if(trip.stage==='decline'){cancel('이번에는 함께 떠나지 않기로 했어.');return}
+   if(r===host)owner=trip.stage
+   if(trip.stage==='accept')accepted++
+   if(trip.stage==='ready'||trip.stage==='sail')ready++
   }
-  if(!remote||remote.stage==='decline'){end('이번에는 같이 가지 않기로 했어.');return}
-  if(local.stage==='offer'&&remote.stage==='accept'||local.stage==='accept'&&['walk','ready'].includes(remote.stage)){
-   begin(local)
-  }else if(local.stage==='ready'&&['ready','sail'].includes(remote.stage)){
-   local.stage='sail';deadline=Date.now()+12000;dialog.close();sail()
+  if(plan.stage==='offer'){
+   if(accepted===roster.length)begin(plan)
+   else message(roster.map(r=>players[r]).join(' · ')+'의 수락을 기다리고 있어. ('+(accepted+1)+'/'+(roster.length+1)+')')
+  }else if(plan.stage==='accept'&&(owner==='walk'||owner==='ready')){
+   begin(plan)
+  }else if(plan.stage==='ready'){
+   // Only the host commits a group departure. Guests require that commit
+   // and their own view of every seat at the dock.
+   if(ready===roster.length&&(leader||owner==='sail'||!plan.members)){
+    local.stage='sail'
+    deadline=Date.now()+12000
+    dialog.close()
+    sail()
+   }else message('부두에 모인 친구들 · '+(ready+1)+'/'+(roster.length+1))
   }
  }
- return {ask,tick,blocked:()=>dialog.open,packet:()=>local?{...local}:undefined}
+ return {ask,tick,blocked:()=>dialog.open,packet:()=>local?copy(local):undefined}
 }
