@@ -1,3 +1,6 @@
+import {islandStorage} from './island-storage.ts'
+import {houseParty} from './house-party.ts'
+import {conversation} from '../world/conversation.ts'
 import type * as T from 'three'
 import type {Pose} from '../world/pair.ts'
 import {wardrobe} from '../world/wardrobe.ts'
@@ -11,7 +14,7 @@ import {neighborProps} from './neighbor-props.ts'
 
 function savedOutfit(key:string,count:number){
  try{
-  const n=Number(localStorage.getItem(key))
+  const n=Number(islandStorage.getItem(key))
   if(Number.isInteger(n)&&n>=0&&n<count)return n
  }catch{ /* Storage can be disabled in private windows. */ }
  return 0
@@ -32,6 +35,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
   const {id,name,slot}=variants[0]!
+  const talk=conversation(id)
   const key='kkuik.neighbor.v1.'+id
   const cache=new Map<number,ReturnType<typeof neighborModel>>()
   function model(index:number){
@@ -61,14 +65,15 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    dress((index+1)%variants.length)
    outfits?.choose(i,index)
    if(profile){profile.state.looks[slot]=index;return profile.change()}
-   try{localStorage.setItem(key,String(index));return true}
+   try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {name,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>variants[index]!.lines,
+  return {name,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
+ const party=houseParty(panel)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -102,7 +107,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    row.append(name,place,visit);list.append(row)
   }
   const help=document.createElement('p')
-  help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'집 앞에서 만나면 옷을 바꿔 주거나 편지 심부름을 할 수 있어요.'
+  help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민에게 하루 두 가지 부탁을 받을 수 있어요. 자정에 새 부탁이 찾아와요.'
   panel.replaceChildren(title,list,help)
   panel.showModal()
  }
@@ -115,32 +120,35 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   line.className='neighborLine'
   line.setAttribute('aria-live','polite')
   actions.className='neighborActions'
-  let index=0
+  let index=0,lines=person.lines()
   const next=button('next','다음 이야기',()=>{
-   if(index+1===person.lines().length){panel.close();return}
+   if(index+1===lines.length){panel.close();return}
    index++;update()
   })
   const outfit=button('outfit',person.outfit(),()=>refresh(person.change()))
   function refresh(saved:boolean){
    index=0
+   lines=person.lines()
    outfit.textContent=person.outfit()+(saved?'':' (이번 접속만)')
    update()
   }
   refreshLine=()=>refresh(true)
   function update(){
-   const text=person.lines()[index]!
+   const text=lines[index]!
    line.textContent=text
    speaker=person
    lineStart=performance.now()
    lineIndex=index
    talkingUntil=lineStart+Math.min(4600,650+text.length*87)
-   next.textContent=index+1===person.lines().length?'또 만나!':'다음 이야기'
+   next.textContent=index+1===lines.length?'또 만나!':'다음 이야기'
   }
   update()
   const mail=person.mail()
   actions.append(outfit)
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
-  actions.append(next)
+  const visit=button('houseVisit','집에 놀러 가기',()=>party.enter(person.model(),person.name,people.indexOf(person)))
+  visit.style.background='#ffc9cd'
+  actions.append(visit,next)
   panel.replaceChildren(title,line,actions)
   panel.showModal()
  }
@@ -184,5 +192,5 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  function shot(){
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open}
+ return {party:party.draw,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open}
 }

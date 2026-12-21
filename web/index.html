@@ -321,7 +321,7 @@ body.online #switch{display:none}
 .neighborList strong:before{content:"";width:15px;height:15px;background:#429858;clip-path:polygon(50% 0,100% 42%,90% 42%,90% 100%,60% 100%,60% 65%,40% 65%,40% 100%,10% 100%,10% 42%,0 42%)}
 .neighborList li:nth-child(2) strong:before{background:#de4135}
 .neighborList li:nth-child(3) strong:before{background:#56afb8}
-.neighborList li:nth-child(4) strong:before{background:#4778d7}
+.neighborList li:nth-child(4) strong:before{background:#f34d90}
 .neighborList span{font-size:13px}
 .neighborList+p{font-size:13px;line-height:1.65;word-break:keep-all;margin:8px 0 0}
 body:has(#neighborPanel.talking[open]) #game>:not(canvas){visibility:hidden}
@@ -359,9 +359,110 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
  .islandDock{width:min(56vw,282px)}
  .islandDock button{height:38px;font-size:12px}
 }
+/* Cottage yard */
+body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
+#fishBook #openYard{margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
+#fishBook #openYard svg{width:22px;height:22px}
+#yardEditor{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden;box-shadow:none;border-radius:0;color:#174d46;font:700 15px system-ui,sans-serif;letter-spacing:-.035em;user-select:none;touch-action:none}
+#yardEditor::backdrop{background:linear-gradient(#142f2536,transparent 22% 70%,#27402240)}
+#yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:32px;box-shadow:none;border:0;cursor:pointer;min-height:43px;background:#e4efda}
+#yardEditor button:disabled{background:#e8e4d6;color:#857f6e;cursor:default}
+#yardEditor button:focus-visible{outline:3px solid #f6a71d;outline-offset:1px;z-index:2}
+#yardEditor :is(.yardTop,.yardDock){position:absolute;left:50%;transform:translateX(-50%);z-index:1}
+#yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
+#yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
+#yardEditor .yardTop>div{border-radius:24px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
+#yardName{font-size:20px;font-weight:900}
+#yardBudget{color:#88552c;font-size:14px}
+#yardEditor #yardClose{font-size:26px;width:44px;padding:0;background:#12564b;color:white}
+#yardEditor .yardGrid{position:absolute;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr);gap:2px}
+#yardEditor .yardGrid button{min-height:0;min-width:0;padding:0;border-radius:15%;border:1.5px solid #ffffec9c;background:#ffffef14;position:relative}
+#yardEditor .yardGrid button.lane{border-color:transparent;background:transparent}
+#yardEditor .yardGrid button.filled{background:transparent;border-color:#23645b86}
+#yardEditor .yardGrid button.picked{box-shadow:0 0 0 2px #106955,0 0 9px #07452955;border:3px solid #fffee4;background:#d5ffdd36;z-index:1}
+#yardEditor .yardGrid button.picked.invalid{box-shadow:0 0 0 2px #923e2b;border-color:#ffe7c0;background:#ff6b5a66}
+#yardEditor .yardDock{width:min(900px,96%);bottom:max(env(safe-area-inset-bottom),18px);background:#fff9e9;border:3px solid #fffdf4;box-shadow:0 5px #d4bd89,0 16px 32px #143a3640;border-radius:30px;padding:13px 16px 14px}
+#yardEditor .yardLine{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 10px;min-height:33px;line-height:1.22}
+#yardEditor strong{font-size:18px;font-weight:900;white-space:nowrap}
+#yardEditor output{font-size:14px;color:#53695a;text-align:right;word-break:keep-all}
+#yardEditor output.warn{color:#a34026}
+#yardEditor .yardTray{display:grid;gap:6px;grid-template-columns:repeat(10,minmax(0,1fr))}
+#yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:17px;line-height:1.14;font-size:13px;white-space:nowrap}
+#yardEditor .yardTray svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #975a2921)}
+#yardEditor .yardTray small{font-size:11px;letter-spacing:-.03em;color:#805b3e}
+#yardEditor .yardTray button[data-state="마당"]{background:#d8eed4}
+#yardEditor .yardTray button[aria-pressed=true]{background:#ffdfa0;box-shadow:inset 0 0 0 2.5px #c67c2b}
+#yardEditor .yardControls{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#yardEditor #yardPlace{min-width:132px;background:#116d60;color:#fffbe9}
+#yardEditor #yardPlace:disabled{color:#597369;background:#dbe6d6}
+#yardEditor #yardReturn{margin-right:auto}
+@media(hover:hover){#yardEditor button:not(:disabled):hover{filter:brightness(.94)}#yardEditor .yardGrid button:not(.lane):hover{background:#fff9dd49}}
+@media(max-width:800px) and (min-height:481px){
+ #yardEditor .yardTray{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #yardEditor .yardTray button{font-size:clamp(10px,3.1vw,13px);padding:4px 0;border-radius:13px;gap:0}
+ #yardEditor .yardTray svg{height:clamp(26px,4.5dvh,39px);width:34px}
+ #yardEditor .yardTray small{font-size:10px}
+ #yardEditor .yardDock{padding:9px 8px 10px;border-radius:23px}
+ #yardEditor .yardControls{gap:5px;margin-top:8px}
+ #yardEditor .yardControls button{flex:1;min-width:0;padding:0 3px;white-space:nowrap;font-size:13px}
+ #yardEditor #yardPlace{flex:1.18;min-width:0}
+ #yardEditor .yardLine{flex-direction:column;gap:3px;padding:0 0 7px}
+ #yardEditor .yardLine output{font-size:12px;text-align:center}
+ #yardEditor strong{font-size:15px}
+}
+@media(max-width:550px){
+ #yardEditor .yardTop{top:max(env(safe-area-inset-top),10px);gap:5px}
+ #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 15px;border-radius:19px}
+ #yardEditor #yardVisit{font-size:13px;padding:0 10px}
+ #yardName{font-size:17px}
+ #yardBudget{font-size:12px}
+ #fishBook #openYard{padding:5px 9px}
+}
+@media(max-height:480px){
+ #yardEditor .yardTop{top:5px;gap:5px}
+ #yardEditor .yardTop>div{flex-direction:row;gap:8px;align-items:center;padding:6px 11px}
+ #yardEditor .yardTop button{min-height:34px;font-size:12px}
+ #yardEditor #yardClose{width:34px;font-size:20px}
+ #yardName{font-size:15px}
+ #yardBudget{font-size:11px}
+ #yardEditor .yardDock{display:grid;grid-template-columns:1fr auto;bottom:7px;gap:5px;padding:6px 10px;border-radius:20px}
+ #yardEditor .yardLine{padding:0;align-items:start;flex-direction:column;justify-content:center;gap:1px}
+ #yardEditor output{font-size:11px;text-align:left}
+ #yardEditor strong{font-size:13px}
+ #yardEditor .yardTray{grid-row:1;grid-column:1/-1;gap:4px}
+ #yardEditor .yardTray button{font-size:10px;letter-spacing:-.055em;border-radius:12px;padding:3px 0}
+ #yardEditor .yardTray small{display:none}
+ #yardEditor .yardTray svg{width:26px;height:26px}
+ #yardEditor .yardControls{margin:0;gap:4px}
+ #yardEditor .yardControls button,#yardEditor #yardPlace{min-height:34px;font-size:12px;min-width:0;padding:0 12px}
+}
+@media(max-width:510px) and (max-height:480px){
+ #yardEditor .yardTray span,#yardBudget{display:none}
+ #yardEditor .yardControls button,#yardEditor #yardPlace{font-size:11px;padding:0 6px}
+ #yardEditor .yardDock{padding:4px}
+}
+#fishBook .toolSlots{grid-template-columns:repeat(8,minmax(0,1fr))}
+#linkState[data-presence=offline]{background:#60666b}
+#linkState[data-presence=online]{background:#116c4a}
+#openPost{background:#ffcf80;color:#543017}
+:is(.walking,.working,.indoors,.fishing) #openPost{display:none}
+#quick,#isle{background:#17645a;color:white}
+#game aside{max-width:64vw;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:1100px){#game aside{max-width:52vw;gap:5px}#game aside button{padding:8px 10px;font-size:13px}}
+@media(max-width:830px){#fishBook .toolSlots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px),(pointer:coarse){#game aside{max-height:53vh;max-width:44vw;flex-direction:column;align-content:start;justify-content:flex-start;direction:rtl}#game aside button{direction:ltr}}
+@media(max-height:540px){#game aside{max-height:44vh;max-width:49vw}#game aside button{padding:6px 10px;font-size:12px}}
+#mode{margin-top:14px}
+#backLogin{background:transparent;color:#216653;box-shadow:none;padding:10px 0 0;font-size:14px}
+#entryHint{font-size:13px;color:#76634c;margin:4px 0 14px;word-break:keep-all}
+.role2{--ink:#a13263;--tint:#ffe3eb}.role3{--ink:#90400c;--tint:#ffe4bc}
+#leftHUD>div{flex-wrap:wrap;gap:5px}
+#crew{background:#f5fff2;color:#12634c}
+:is(.walking,.working,.indoors,.fishing) #crew{display:none}
+@media(max-height:500px){#leftHUD{top:calc(5vh + 40px)}#leftHUD>div{max-width:48vw}#leftHUD #linkState{max-width:46vw}}
 </style></head><body>
 <section id="login"><main>
-<small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
+<small>함께 걷는 겨울 산책</small><h1>꾸익 섬</h1>
 <svg viewBox="0 0 440 230" aria-hidden="true">
 <defs><g id="fir"><rect x="-5" y="-12" width="10" height="24" rx="3" fill="#8c573f"/><path d="M0-90Q-8-90-24-54L-16-53-36-24-24-25-43-4Q0 9 43-4L24-25 36-24 16-53 24-54Q8-90 0-90" fill="#226e57"/><path d="M-25-53Q0-45 25-53M-36-24Q0-14 36-24" fill="none" stroke="#fff9e3" stroke-width="6" stroke-linecap="round"/><circle cy="-64" r="5" fill="#ffbb4e"/><circle cx="-14" cy="-32" r="5" fill="#ff8065"/></g></defs>
 <ellipse cx="220" cy="181" rx="208" ry="42" fill="#60c0c2"/><ellipse cx="220" cy="173" rx="182" ry="41" fill="#f3ba79"/><ellipse cx="220" cy="164" rx="181" ry="40" fill="#fffae9"/>
@@ -371,14 +472,23 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
 <use href="#fir" transform="translate(88 169) scale(.69)"/><use href="#fir" transform="translate(354 173) scale(.87)"/>
 <path d="M218 178q27 7-4 17M33 188h26M328 207h34" stroke="#fff6cc" stroke-width="5" stroke-linecap="round" fill="none"/>
 <path d="M219 20c-22-13-6-24 0-15 9-10 21 4 0 15" fill="#e66357"/></svg>
-<form><label for="pass">둘만의 입장 암호</label><input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required><select aria-label="플레이 방식" id="mode"><option value="-1">한 기기에서 플레이</option><option value="0">온라인 · 윤꾸익</option><option value="1">온라인 · 박꾸익</option></select><button>섬에 들어가기</button><p id="error" role="alert"></p></form>
+<form>
+ <label for="pass">섬 입장 암호</label>
+ <input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required>
+ <label for="mode" hidden>누구로 놀러 갈까요?</label>
+ <select id="mode" hidden></select>
+ <p id="entryHint" hidden></p>
+ <button type="submit">캐릭터 고르기</button>
+ <button type="button" id="backLogin" hidden>다른 암호로 입장</button>
+ <p id="error" role="alert"></p>
+</form>
 </main></section>
 <section id="game" hidden><canvas id="view"></canvas>
-<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
-<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button></aside>
+<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체국</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
+<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 안 지도</button><button id="portGuide">항구 직원</button><button id="isle" hidden>별장 · 던전</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
 <div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
-<div class="fieldActions"><button id="use" hidden></button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button></div>
+<div class="fieldActions"><button id="quick" hidden></button><button id="use" hidden></button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button></div>
 <div class="islandDock"><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
 <div id="tips">WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판</div>
 <section id="atlas" hidden><button id="atlasMap">항해 지도</button><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
@@ -392,21 +502,48 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
 <output></output></dialog>
 <script>
 const form=document.querySelector('form'),msg=document.getElementById('error')
+const pass=document.getElementById('pass'),mode=document.getElementById('mode')
+const back=document.getElementById('backLogin'),hint=document.getElementById('entryHint')
+const enter=form.querySelector('button[type=submit]')
+function choose(group){
+ const picking=!!group
+ pass.hidden=pass.labels[0].hidden=picking
+ mode.hidden=mode.labels[0].hidden=back.hidden=hint.hidden=!picking
+ enter.textContent=picking?'섬에 들어가기':'캐릭터 고르기'
+ mode.replaceChildren()
+ if(!picking){pass.value='';pass.focus();return}
+ const guests=group==='guests'
+ const slots=guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
+ for(const [id,name] of slots)mode.add(new Option(id<0?name:'온라인 · '+name,String(id)))
+ hint.textContent=guests?'손님 기록은 이 기기에 저장돼요. 대화는 네 명이 함께 봐요.':'친구 메뉴에서 두 손님에게 줄 암호를 확인해요. 대화는 모두에게 보여요.'
+ mode.focus()
+}
+back.onclick=()=>{msg.textContent='';choose('')}
 form.onsubmit=async e=>{
  e.preventDefault()
  const button=form.querySelector('button')
  button.disabled=true;msg.textContent='섬으로 가는 중…'
  try{
- const role=document.getElementById('mode').value
+ const role=mode.hidden?'choose':mode.value
+ back.disabled=true
  const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
+ if(role==='choose'){
+  const result=await r.json()
+  if(!['owners','guests'].includes(result.group))throw Error()
+  choose(result.group)
+  msg.textContent=''
+  return
+ }
  document.body.dataset.role=role
+ document.body.dataset.host=r.headers.get('X-Island-Host')||''
+ document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
- form.reset()
+ form.reset();choose('')
  const url=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))
  try{await import(url)}finally{URL.revokeObjectURL(url)}
  }catch(err){msg.textContent=err.message.includes('줘')?err.message:'3D 화면을 열 수 없어. WebGL 2를 지원하는 브라우저인지 확인해 줘.'}
- finally{button.disabled=false}
+ finally{button.disabled=back.disabled=false}
 }
 </script></body></html>

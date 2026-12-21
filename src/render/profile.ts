@@ -1,3 +1,8 @@
+import {validPost,type Post} from '../world/post.js'
+import {validDaily,type Daily} from '../world/daily.ts'
+import {validRetreats} from '../world/retreat.ts'
+import type {Retreats} from './retreat-store.ts'
+import {validYard,type Yard} from '../world/yard.ts'
 import {validOutfits,type PetOutfits} from '../world/pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from '../world/boksul.ts'
 import {lookCounts} from '../world/neighbors.ts'
@@ -5,7 +10,7 @@ import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+type State={version:1,role:number,post?:Post,daily?:Daily,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -28,6 +33,10 @@ function clean(role:number,s:State):State{
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
  return {version:1,role,home,looks,
+  ...(validPost(s.post,role)?{post:structuredClone(s.post)}:{}),
+  ...(validDaily(s.daily)?{daily:{...s.daily}}:{}),
+  ...(validRetreats(s.retreats)?{retreats:structuredClone(s.retreats)}:{}),
+  ...(validYard(s.yard)?{yard:structuredClone(s.yard)}:{}),
   ...(validOutfits(s.petOutfits,role)?{petOutfits:{...s.petOutfits}}:{}),
   ...(role===0&&isBoksulLook(s.boksul)?{boksul:s.boksul}:{}),receipts:[...receipts],fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
   gifts:[...new Set(s.gifts.filter(i=>Number.isInteger(i)&&i>=0&&i<5))],spot:readSpot(s.spot)??spawn(role)}
@@ -37,6 +46,16 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  function get(k:string){try{return store.getItem(k)}catch{return null}}
  const oldHome=get('kkuik.homestead.v1'),oldFish=get('kkuik.fishing.v1.'+(role?'park':'yun'))
  let state:State={version:1,role,looks:lookCounts.map(()=>0),receipts:[0,0,0],home:settlement(oldHome),fish:restore(oldFish),tool:'',spot:spawn(role),gifts:[]}
+ if(oldHome){
+  try{
+   const retreats=JSON.parse(get('kkuik.retreats.v1.'+role)??'null')
+   if(validRetreats(retreats))state.retreats=retreats
+  }catch{ /* Ignore invalid solo island records. */ }
+  try{
+   const daily=JSON.parse(get('kkuik.daily.v1.'+role)??'null')
+   if(validDaily(daily))state.daily=daily
+  }catch{ /* Ignore invalid solo requests. */ }
+ }
  let unconfirmed:State|undefined
  let revision=0,dirty=!!(oldHome||oldFish),known=false,locked=false,editing=0
  const cached=get(key)

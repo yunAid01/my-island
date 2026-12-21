@@ -8,7 +8,7 @@ test('both characters hold one tool at the mitten through turns, waves and steps
   const actor=friend(new Scene(),park)
   const grip=actor.root.getObjectByName('held-tool')
   assert.ok(grip&&!grip.visible)
-  for(const tool of ['rod','net','shovel','hammer','axe','can']){
+  for(const tool of ['rod','net','shovel','hammer','axe','can','sword','spear']){
    const angles=[]
    for(let i=0;i<16;i++){
     actor.root.rotation.y=i*.34

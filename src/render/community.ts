@@ -1,61 +1,32 @@
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
-import {cottage} from './village.ts'
+import {neighborCottage} from './neighbor-cottage.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
 import {group,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
 import {settle,foundation} from '../world/community.ts'
-import {ids,type Region} from '../world/terrain.ts'
-
-function doorSign(cabin:T.Group,name:string){
- // A single painted face per house, outside the string lights.
- box(cabin,0x80472c,0,1.86,1.412,1.43,.41,.14)
- if(typeof document==='undefined')return
- const canvas=document.createElement('canvas')
- canvas.width=384;canvas.height=144
- const pen=canvas.getContext('2d')!
- pen.fillStyle='#fff2cf'
- pen.beginPath();pen.roundRect(0,0,384,144,24);pen.fill()
- pen.font='900 94px sans-serif'
- pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='#673923'
- pen.fillText(name+'의 집',192,78,355)
- const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace
- const sign=new T.Mesh(new T.PlaneGeometry(1.34,.35),new T.MeshBasicMaterial({map,alphaTest:.5}))
- sign.position.set(0,1.86,1.488)
- cabin.add(sign)
-}
+import {type Region} from '../world/terrain.ts'
 
 export type Local={name:string,x:number,z:number,index:number,model:T.Group}
 export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
 
- const colors=[0x429858,0xde4135,0x56afb8,0x4778d7,0x45a979,0x994eb9,0xda822f,0xbb5341]
  const houses=group(parent)
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...wild].map((p,i)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined
-  const hat=colors[(ids.indexOf(id)+i)%8]!
   if(i<4){
    const x=p.x,z=p.z-1.45
    const y=ground(id,seed,x,z)
    if(y!==null&&id==='home'){
     const lot=group(houses,x/span,y/rise,z/span)
     lot.scale.set(1/span,1.41/rise,1/span)
-    const cabin=cottage(lot,0,0,hat)
-    cabin.rotation.y=x<0?.15:-.15
-    doorSign(cabin,p.name)
-    // Walk from the rotated threshold to the lane in level world space.
-    for(let j=0;j<5;j++){
-     const step=box(lot,j%2?0xf4d4ac:0xe6b488,-Math.sign(x)*(.27-.057*j),
-      .006,1.928+.445*j,1.05-.054*j,.038,.405)
-     step.rotation.y=cabin.rotation.y*(1-j/4)
-    }
+    neighborCottage(lot,i)
    }else if(id!=='home'){
     const {high,low}=foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)

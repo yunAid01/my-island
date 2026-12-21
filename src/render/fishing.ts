@@ -1,3 +1,4 @@
+import {castShortcut} from '../world/cast-quick.ts'
 import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
 import {catchSeconds,celebrate} from '../world/celebrate.ts'
@@ -69,6 +70,31 @@ export function fishing(scene:T.Scene,ctx:Context){
   const saved=log.save()
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · +'+miles+'마일'+(saved?'':' · 저장 실패')
  }
+ function quick(tool:'rod'|'net'){
+  const next=()=>{
+   const {x,z}=player().position
+   return castShortcut(tool,ctx.region(),x,z)
+  }
+  const {action}=next()
+  const label=tool==='rod'?
+   (action==='walk'||button.textContent==='낚시터로'?'낚시터로':'낚싯대 던지기'):
+   (action==='unsupported'?'뜰채 안내':action==='walk'?'얕은 물로':'뜰채로 잡기')
+  return {label,run(){
+   // The tap may arrive after the actor has crossed the waterline.
+   if(log.open()||busy())return
+   const step=next()
+   if(step.action==='unsupported'){
+    ctx.notice('이 섬에는 얕은 물이 없어. 꾸익 섬, 아마존섬, 사막섬에서 뜰채를 써 봐!')
+    return
+   }
+   if(step.action==='press'){press();return}
+   if(tool==='rod'){moveTo(step.x,step.z);return}
+   ctx.walk(step.x,step.z,()=>{
+    player().rotation.y=Math.PI
+    ctx.notice('얕은 물에 도착했어! 물고기가 다가오면 뜰채로 잡기를 눌러 줘.')
+   })
+  }}
+ }
  function press(){
   const now=ctx.now()
   if(log.open()||end>now)return
@@ -77,7 +103,8 @@ export function fishing(scene:T.Scene,ctx:Context){
   const actor=player(),p=actor.position
   ctx.reset()
   spot=waterTarget(id,ctx.seed(),p.x,p.z,actor.rotation.y)
-  if(!spot){
+  const basin=depthAt(id,p.x,p.z)
+  if(!spot&&!basin?.shallow){
    const pool=pond(id)
    if(pool)moveTo(pool.x,pool.z+pool.r+.73)
    else{
@@ -87,7 +114,6 @@ export function fishing(scene:T.Scene,ctx:Context){
 
    return
   }
-  const basin=depthAt(id,p.x,p.z)
   if(basin?.shallow){
    const target=Array.from({length:6},(_,i)=>{
     const fish=fryAt(basin,i,ctx.worldTime()),dx=basin.x+fish.x-p.x,dz=basin.z+fish.z-p.z
@@ -97,6 +123,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    hud.classList.add('fishing');el('hookHint').hidden=false
    finish(target.distance<1.85);return
   }
+  if(!spot)return
   if(!ctx.bait()){ctx.notice('지렁이가 없어! 꾸익 섬 상점에서 5마일에 한 마리를 사 줘.');return}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random())
@@ -152,5 +179,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end
   if(button.textContent!==label)button.textContent=label
  }
- return {peer,packet:()=>packet,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {quick,gallery:log.gallery,peer,packet:()=>packet,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

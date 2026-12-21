@@ -1,0 +1,111 @@
+"""blender -b -t 4 -noaudio -P tools/atelier/export.py -- [optional editable .blend path]"""
+import base64, json, struct, sys, zlib
+from pathlib import Path
+import bpy
+from mathutils import Matrix, Vector
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here))
+import apple, shapes, tea, wind, flora, orchard, roof, tackle, implements, arms
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene=bpy.context.scene
+specs=[
+    (tea,'bench table'),(wind,'mill rotor light pendant'),(flora,'bloom post posy'),
+    (apple,'apple'),(orchard,'cherry'),(roof,'gable'),(tackle,'reel handle rim lace'),
+    (implements,'axe hammer shovel can packet basket'),(arms,'sword spear')
+]
+sections={}
+for module,names in specs:
+    for name in names.split():
+        c=bpy.data.collections.new(name)
+        scene.collection.children.link(c)
+        sections[name]=shapes.collection=c
+        getattr(module,name)()
+        assert len(c.objects)>0,name
+
+# Deduplicate only vertices with the same split normal and paint. This keeps the
+# edges of steel, fabric seams and bevels crisp while sharing soft leaf normals.
+bpy.context.view_layer.update()
+graph=bpy.context.evaluated_depsgraph_get()
+to_game=shapes.basis.inverted()
+def encode(label,collection):
+    verts={}
+    indices=[]
+    palette={}
+    for obj in collection.objects:
+        evaluated=obj.evaluated_get(graph)
+        geo=evaluated.to_mesh()
+        geo.calc_loop_triangles()
+        matrix=to_game @ evaluated.matrix_world
+        normal=matrix.to_3x3().inverted().transposed()
+        rgb=obj.data.materials[0]['srgb']
+        color=palette.setdefault(rgb,len(palette))
+        points=[tuple(round(f*4096) for f in (matrix @ v.co)) for v in geo.vertices]
+        normals=geo.corner_normals
+        for tri in geo.loop_triangles:
+            if tri.area<1e-10 or len({points[v] for v in tri.vertices})<3:
+                continue
+            for j in tri.loops:
+                pos=points[geo.loops[j].vertex_index]
+                n=normal @ normals[j].vector
+                if n.length<.001:n=normal @ tri.normal
+                key=(*pos,*(round(x*127) for x in n.normalized()),color)
+                indices.append(verts.setdefault(key,len(verts)))
+        evaluated.to_mesh_clear()
+    assert 0<len(verts)<65536 and len(palette)<256
+    raw=struct.pack('<HIB',len(verts),len(indices),len(palette))
+    raw+=b''.join(c.to_bytes(3,'big') for c in palette)
+    raw+=b''.join(struct.pack('<hhhbbbB',*row) for row in verts)
+    raw+=struct.pack('<%dH'%len(indices),*indices)
+    packed=base64.b64encode(zlib.compress(raw,9)).decode()
+    print(label,len(collection.objects),'parts',len(indices)//3,'triangles',len(packed),'bytes')
+    return packed
+
+assets={name:encode(name,c) for name,c in sections.items()}
+file=here.parents[1]/'src/render/atelier-data.ts'
+file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
+if '--' in sys.argv:
+    # Place editable parts around a curved path, still grouped by function.
+    placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
+       'bloom':(-.9,0,.8),'post':(-2.35,0,.4),'posy':(-2.56,0,1.52),
+       'gable':(.6,0,-2.9),'mill':(2.64,0,.06),'rotor':(2.64,1.42,.643),
+       'light':(1.81,0,2.28),'pendant':(2.181,1.861,2.28),'reel':(-3.15,.3,4.52),
+       'handle':(-4.03,.7,3.9),'rim':(-4.03,.7,5.48),'lace':(-4.03,.7,5.48)}
+    for k,name in enumerate(['shovel','axe','hammer','can','sword','spear','basket','packet']):
+        placements[name]=(-2.3+k*.89,.62,4.35)
+    for name,c in sections.items():
+        marker=bpy.data.objects.new('Anchor · '+name,None)
+        marker.empty_display_size=.16
+        c.objects.link(marker)
+        for obj in c.objects:
+            if obj is not marker:obj.parent=marker
+        marker.location=shapes.basis @ Vector(placements[name])
+    studio=bpy.data.collections.new('Studio lights')
+    scene.collection.children.link(studio)
+    def point_at(obj,pos):
+        obj.rotation_euler=(Vector(pos)-obj.location).to_track_quat('-Z','Y').to_euler()
+    for pos,power,warm in [((-4,-6,9),1250,True),((5,-2,6),720,False),((1,6,7),980,True)]:
+        data=bpy.data.lights.new('Silk','AREA')
+        data.energy=power;data.size=5
+        data.color=(1,.83,.72) if warm else (.69,.86,1)
+        lamp=bpy.data.objects.new('Softbox',data)
+        studio.objects.link(lamp);lamp.location=pos;point_at(lamp,(0,0,1))
+    camera=bpy.data.objects.new('Camera',bpy.data.cameras.new('Atelier'))
+    studio.objects.link(camera)
+    camera.location=(6,-15,10)
+    point_at(camera,(0,-1,1.4))
+    camera.data.type='ORTHO';camera.data.ortho_scale=13.7
+    scene.camera=camera
+    scene.world=bpy.data.worlds.new('Dawn')
+    scene.world.color=(.24,.28,.34)
+    scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=False
+    scene.view_settings.view_transform='AgX'
+    scene.render.resolution_x=1500;scene.render.resolution_y=1200
+    for area in bpy.context.screen.areas:
+        if area.type=='VIEW_3D':
+            space=area.spaces.active
+            space.shading.color_type='MATERIAL'
+            space.shading.show_cavity=True
+            space.overlay.show_overlays=False
+            space.region_3d.view_perspective='CAMERA'
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index('--')+1]).resolve()),compress=True)

@@ -14,10 +14,12 @@ import * as T from 'three'
 import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
+import {skyline} from './skyline.ts'
+import {skylineSites} from '../world/skyline.ts'
 
-const descriptions=['서쪽 개울과 북쪽 폭포','분화구와 용암 골짜기','구름길과 바람의 종탑','푸른 빙하와 굽은 해협','밀림을 가르는 강','산호 궁전과 진주빛 해저 마을','모래 능선과 오아시스','거목을 따라 뻗은 여섯 뿌리','달빛 철도와 저중력 분화구']
+const descriptions=['서쪽 개울과 북쪽 폭포','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
@@ -51,7 +53,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   remote.position.set(0,0,0)
   update=()=>{}
  }
- const trip=voyage(scene,home,remote,actors,target,restore,clear)
+ const trip=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  function depart(alone:boolean){
@@ -74,7 +76,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   el('solo').hidden=el('depart').hidden=index===0
   actors.forEach(a=>a.visible=index===0)
   el('region').textContent=names[index]!
-  el('subtitle').textContent=descriptions[index]!
+  el('subtitle').textContent=descriptions[index]!+(id==='home'?'':' · '+skylineSites[id].name)
   dockView=false
   el('shuffle').hidden=false
   el('shuffle').textContent=index===0?'부두 보기':'다른 지형 · '+(seed+1)
@@ -85,12 +87,17 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
+   const monument=skyline(remote,id)
    visit=community(remote,id,seed)
    const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
    const reveal=sight(remote,actors)
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
-   update=t=>{landscapeFrame(t);air(t);pool?.(t);flag(t);inhabitants(t);reveal(!visible())}
+   update=t=>{
+    landscapeFrame(t);monument(t);air(t);pool?.(t);flag(t)
+    inhabitants(t,visible()||trip.busy()?undefined:actors[active()]?.position)
+    reveal(!visible())
+   }
    remote.scale.set(span,rise,span)
   }
  }
@@ -158,10 +165,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   environment(false);restore()
   toDock(ready,true)
  }
- return {resume,pairDock,pairSail:()=>trip.fly(ids[index]!,seed),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ return {resume,pairDock,pairSail:(withPartner=true)=>trip.fly(ids[index]!,seed,withPartner?-1:active()),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
-  const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(13,16/a))*scale*span
-  Object.assign(camera,{top:h,bottom:-h,left:-h*a,right:h*a,far:810})
+  const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*span
+  // Reserve the title strip above the northern horizon on the full view.
+  const lift=index&&scale===1?Math.max(0,15*Math.cos(yaw)):0
+  Object.assign(camera,{top:h+lift,bottom:-h+lift,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()
   camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))
   const dock=harbor('home',0)

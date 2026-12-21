@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {resting} from './wildlife-reaction.ts'
 import type {Cut} from './carvings.ts'
 import type {Anatomy} from './anatomy.ts'
 
@@ -33,9 +34,9 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
    part(arm,'pin',0xff9fef,0,-.35,0,.048,.46+.1*Math.cos(k),.045)
    arms.push(arm)
   }
-  return (t:number)=>{
+  return (t:number,{near,side,front}=resting)=>{
    const push=pulse(t%2.65,1.3,.56)
-   body.position.set(.16*Math.sin(t*1.3),2.2+.19*Math.sin(t*2.37-2.3),0)
+   body.position.set(.16*Math.sin(t*1.3)-.19*side,2.2+.19*Math.sin(t*2.37-2.3)+.28*near,-.19*front)
    body.scale.set(1-.11*push,1+.1*push,1-.11*push)
    arms.forEach((arm,i)=>arm.rotation.z=(i-2)*(.17-.13*push)+.117*Math.sin(2.37*t-i*.56))
   }
@@ -50,8 +51,8 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
   })
   const tail=pivot(body,0,0,-.79)
   part(tail,'pin',0x317a89,0,0,-.657,.075,.075,.996)
-  return (t:number)=>{
-   body.position.set(0,3.7+.18*Math.sin(1.87*t),.34*Math.sin(t*.83))
+  return (t:number,{near,side,front}=resting)=>{
+   body.position.set(-.37*side,3.7+.18*Math.sin(1.87*t)+.24*near,.34*Math.sin(t*.83)-.37*front)
    body.rotation.set(.053*Math.sin(t*1.87),.23*Math.sin(t*1.14),.08*Math.sin(t*.78))
    fins.forEach((fin,i)=>fin.rotation.z=(i?1:-1)*.42*Math.sin(t*1.87-1.17))
    tail.rotation.y=.34*Math.sin(t*1.14-.81)
@@ -86,7 +87,7 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
    part(body,'paw',cream,s*.141,frog?.19:.296,.311,.084,frog?.161:.192,.113,s*.25)
    part(head,'streak',0xffaa91,s*.31,-.056,.36,.066,.036,.029)
   }
-  return (t:number)=>{
+  return (t:number,{near,side}=resting)=>{
    const cycle=t%(frog?4.6:6.4),duration=moon?.886:frog?.45:.39
    const u=T.MathUtils.clamp((cycle-2)/duration,0,1)
    const lift=4*u*(1-u)*(frog?.46:moon?.54:.31)
@@ -96,10 +97,11 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
    heel.rotation.x=lift*.65
    body.position.y=lift
    body.scale.y=1-.138*crouch+.018*Math.sin(t*3.4)
-   head.rotation.set(.139*crouch-.24*lift+.046*Math.sin(t*5),.21*Math.sin(t*1.49),.034*Math.sin(t*2))
+   head.rotation.set(.139*crouch-.24*lift+.046*Math.sin(t*5)-.15*near,.21*Math.sin(t*1.49)+.52*side,.034*Math.sin(t*2))
    ears.forEach((ear,i)=>{
     const s=i?1:-1
-    ear.rotation.set(-.8*lift+.13*crouch,0,(sky?-.63*s:i?-.11:.32)+s*.21*pulse(cycle,3.85+i*.14,.24))
+    const spread=(sky?-.63*s:i?-.11:.32)+s*.21*pulse(cycle,3.85+i*.14,.24)
+    ear.rotation.set(-.8*lift+.13*crouch-.26*near,.15*side,spread*(1-.66*near))
    })
    blink(t)
   }
@@ -125,14 +127,23 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
   })
   const tail=pivot(body,0,-.031,-.381)
   part(tail,'wing',tint,0,0,-.214,fish?.084:.22,fish?.266:.083,.26)
-  return (t:number)=>{
+  return (t:number,{near,side,front}=resting)=>{
    const flap=(bat?14.9:fish?7.7:11.9)*t
-   const glide=pulse(t%3.48,1.68,.84)
+   const glide=pulse(t%3.48,1.68,.84)*(1-near)
    body.position.set(fish?.23*Math.sin(t*1.61):0,h+(penguin?.011*Math.sin(3*t):.128*Math.sin(t*2.22)-.039*Math.cos(flap)),penguin?0:.29*Math.sin(t*1.45))
    body.rotation.set(penguin?.093*glide:.07*Math.cos(t*2.22),.247*Math.sin(t*1.56),.064*Math.sin(t*1.29))
-   head.rotation.y=.168*Math.sin(t*2.13)
+   // Airborne animals break out of their glide and bank away from a visitor.
+   // Penguins keep their toes down and answer with a flipper instead.
+   if(!penguin){
+    body.position.x-=.52*side
+    body.position.z-=.52*front
+    body.position.y+=(fish?.22:.94)*near
+    body.rotation.y-=.38*side
+    body.rotation.z+=.21*side
+   }
+   head.rotation.y=.168*Math.sin(t*2.13)+(penguin?.47:-.19)*side
    wings.forEach((wing,i)=>{
-    const roll=penguin?-1.28+.79*glide:.17+(fish?.34:.815)*(1-glide)*Math.sin(flap)
+    const roll=penguin?-1.28+.79*glide+near*(.78+.27*Math.sin(t*8+i)):.17+(fish?.34:.815)*(1-glide)*Math.sin(flap)
     wing.rotation.set(.128*Math.cos(flap),0,(i?1:-1)*roll)
    })
    tail.rotation.y=(fish?.52:.14)*Math.sin((fish?7.7:2.64)*t-.73)
@@ -176,11 +187,11 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
   part(tail,'tail',tint,.236,fox?.173:.336,-.185,fox?.26:.314,fox?.448:.632,.247,-.49)
   part(tail,'cap',cream,fox?.39:.441,fox?.482:.732,-.19,.176,.151,.176,-.49)
  }
- return (t:number)=>{
-  const sniff=pulse(t%5.37,2.18,.53)
+ return (t:number,{near,side}=resting)=>{
+  const sniff=pulse(t%5.37,2.18,.53)*(1-near)
   body.scale.y=1+.027*Math.sin(t*3.9)-.054*sniff
-  head.rotation.set(.286*sniff,.245*Math.sin(t*1.46),.071*Math.sin(t*2.13))
-  ears.forEach((ear,i)=>ear.rotation.z=(i?1:-1)*(-.31-.22*pulse(t%4.85,3.12+i*.23,.31)))
+  head.rotation.set(.286*sniff-.16*near,.245*Math.sin(t*1.46)+.51*side,.071*Math.sin(t*2.13))
+  ears.forEach((ear,i)=>ear.rotation.z=(i?1:-1)*(-.31-.22*pulse(t%4.85,3.12+i*.23,.31)+.2*near))
   tail.rotation.y=(fox?.588:lizard?.284:.366)*Math.sin(t*(fox?3.11:lizard?1.88:4.12)-.46)
   tail.rotation.z=lizard?0:.114*Math.sin(t*3.33)
   blink(t)

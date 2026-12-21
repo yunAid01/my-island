@@ -1,7 +1,33 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
+import {river,smooth} from '../world/home.ts'
+
+// Measure the winding route once per row. Both waves and foam then follow the
+// same channel on the original shore grid without a second overlapping mesh.
+function channels(geo:T.PlaneGeometry,id:'home'|'amazon'){
+ const p=geo.attributes.position!
+ const {widthSegments:w,heightSegments:h}=geo.parameters
+ const flow=new T.BufferAttribute(new Float32Array(p.count*3),3)
+ const home=id==='home'
+ let length=0,x0=0,z0=0
+ for(let i=0;i<=h;i++){
+  const start=i*(w+1),z=p.getZ(start)
+  const x=home?river(z):2.75*Math.sin(z*.58)
+  if(i)length+=Math.hypot(x-x0,z-z0)
+  x0=x
+  z0=z
+  const mouth=home?smooth(-13,-9,z)*smooth(17,11,z):smooth(13,8,Math.abs(z))
+  for(let j=start;j<=start+w;j++){
+   const across=p.getX(j)-x
+   flow.setXYZ(j,across,length,mouth*smooth(2.28,.98,Math.abs(across)))
+  }
+ }
+ geo.setAttribute('current',flow)
+}
 export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
  const geo=ground.clone(),pos=geo.attributes.position!
+ const stream=id==='home'||id==='amazon'
+ geo.deleteAttribute('color').deleteAttribute('normal').deleteAttribute('uv')
  const edge=ground.parameters.width/2-.001
  const depths=new Float32Array(pos.count)
  for(let i=0;i<pos.count;i++){
@@ -12,13 +38,19 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
   pos.setY(i,-.7)
  }
  geo.setAttribute('depthAt',new T.BufferAttribute(depths,1))
+ if(stream)channels(geo,id)
  const material=new T.ShaderMaterial({
+  defines:stream?{CHANNEL:1}:{},
   uniforms:{time:{value:0},deep:{value:colors[4]},shallow:{value:colors[5]}},
   vertexShader:`
   uniform float time;
   attribute float depthAt;
   varying float depthV;
   varying vec2 point;
+  #ifdef CHANNEL
+   attribute vec3 current;
+   varying vec3 flow;
+  #endif
   void main(){
     point=position.xz;
     vec3 p=position;
@@ -26,6 +58,12 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
                +.024*sin(dot(point,vec2(-1.25,1.5))-time*2.47);
     float surge=.085*sin(time*1.32+depthAt*3.2+.38*sin(point.x+.52*point.y));
     float lift=mix(surge,swell,smoothstep(.1,1.6,depthAt));
+    #ifdef CHANNEL
+     flow=current;
+     float drift=current.y-time*.57;
+     float wave=.028*sin(4.6*drift+sin(3.*current.x))+.012*cos(7.*drift-current.x);
+     lift=mix(lift,wave,current.z);
+    #endif
     depthV=depthAt+lift;
     p.y+=lift;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -35,6 +73,9 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
   uniform vec3 deep,shallow;
   varying float depthV;
   varying vec2 point;
+  #ifdef CHANNEL
+   varying vec3 flow;
+  #endif
   void main(){
     vec2 p=point;
     float depth=max(0.,depthV);
@@ -55,6 +96,21 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
     float lace=pow(max(0.,cos(crest)),5.)*smoothstep(-.45,.6,chop+.63*ripple);
     float foam=clamp(swash+.79*lace*(1.-smoothstep(.1,.94,depth)),0.,1.);
     vec3 result=mix(c,vec3(.90,1.,.96),foam);
+    #ifdef CHANNEL
+     if(flow.z>0.){
+      float v=flow.y-time*.57;
+      float u=flow.x+.052*sin(v*3.+flow.x*4.)+.04*cos(v*4.8-flow.x);
+      float ripple=sin(9.*v+sin(u*12.));
+      float curl=sin(u*18.+.7*sin(v*3.))+.54*cos(u*31.-v*2.);
+      float thread=smoothstep(.82,1.51,curl)*smoothstep(.35,.99,sin(4.*v+7.*u+ripple));
+      float rim=1.-smoothstep(.015,.17,depth+.029*curl+.016*ripple);
+      float lace=thread*(1.-smoothstep(.17,.62,depth));
+      vec3 fresh=mix(shallow,deep,.12+.51*smoothstep(.08,1.45,depth));
+      fresh+=.016*curl+.011*ripple+.22*thread+.081*caustic;
+      vec3 channel=mix(fresh,vec3(.86,1.,.95),clamp(.86*rim+.74*lace,0.,1.));
+      result=mix(result,channel,flow.z);
+     }
+    #endif
     gl_FragColor=vec4(mix(result,deep,smoothstep(26.,62.,length(p))),1.);
     #include <colorspace_fragment>
   }`

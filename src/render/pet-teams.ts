@@ -1,7 +1,9 @@
+import {islandStorage} from './island-storage.ts'
 import type * as T from 'three'
 import {trail} from '../world/parade.ts'
 import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState} from '../world/pet-looks.ts'
 import type {Profile} from './profile.ts'
+import type {DragonMode} from './plaza-dragon.ts'
 import {petModel} from './pet-model.ts'
 import {petCloset} from './pet-closet.ts'
 
@@ -19,10 +21,22 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   apply(id,closets[role].current(id))
  }
  const model=(id:PetId)=>models.get(id)!
- const pets=[model('plaza'),model('dragon')]
+ const pets=[model('plaza')]
+ const dragon=model('dragon')
+ const key='kkuik.yongyong.motion.v1'
+ // Movement is a local display preference. No outfit or save schema changes.
+ if('mode' in dragon)try{
+  const local=islandStorage.getItem(key)
+  if(local==='fly'||local==='walk')dragon.mode(local)
+ }catch{ /* Continue with the default movement. */ }
+ function dragonMode(next?:DragonMode){
+  if(!('mode' in dragon))return 'free'
+  if(next)try{islandStorage.setItem(key,next)}catch{ /* Applies to this session. */ }
+  return dragon.mode(next)
+ }
  const teams=[
   {follow:trail(-1,3),pets:[model('boksul'),model('tiger'),model('curl')]},
-  {follow:trail(1),pets:[model('park'),model('wawa')]}
+  {follow:trail(1,3),pets:[model('park'),dragon,model('wawa')]}
  ]
  function change(role:0|1,id:PetId,look:PetLook){
   if(!caresFor(role,id)||profile&&role!==profile.state.role)return
@@ -34,5 +48,5 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   if(peer.role===profile?.state.role)return
   for(const id of rosters[peer.role]!)apply(id,outfitFor(peer,id))
  }
- return {pets,teams,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
+ return {pets,teams,dragonMode,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
 }

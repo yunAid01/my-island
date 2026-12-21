@@ -1,19 +1,57 @@
 import {readFile} from 'node:fs/promises'
 import {issueProfile} from '../server/profile-token.js'
+import {guestPassword,invite,issueHost} from '../server/guest-ticket.js'
 import {timingSafeEqual,createHash,createHmac} from 'node:crypto'
 const digest=value=>createHash('sha256').update(value).digest()
+
 export default async function game(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  if(req.method!=='POST')return res.status(405).end()
  const expected=process.env.ISLAND_PASS
  if(!expected||expected.length<16)return res.status(503).end()
- if(typeof req.body!=='string'||!timingSafeEqual(digest(req.body),digest(expected)))return res.status(401).end()
+ const role=req.headers?.['x-island-role']
+ let password=req.body
+ if(/^application\/json(?:;|$)/i.test(req.headers?.['content-type']??'')||typeof req.body==='object'&&req.body!==null){
+  res.setHeader('Content-Type','application/json; charset=utf-8')
+  let body
+  try{
+   const raw=typeof req.body==='string'?req.body:JSON.stringify(req.body)
+   if(Buffer.byteLength(raw)>1024)return res.status(413).end()
+   body=JSON.parse(raw)
+  }catch{return res.status(400).end()}
+  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1)return res.status(400).end()
+  if(role==='choose')password=body.password??body.pass
+  else{
+   if(body.op!=='invite')return res.status(400).end()
+   const result=invite(req.headers?.authorization)
+   return res.status(result.status).end(JSON.stringify(result.data))
+  }
+ }
+ if(typeof password!=='string')return res.status(401).end()
+ const visitor=guestPassword(),supplied=digest(password)
+ const owners=timingSafeEqual(supplied,digest(expected))
+ const guests=!!visitor&&timingSafeEqual(supplied,digest(visitor))
+ if(role==='choose'){
+  if(!owners&&!guests)return res.status(401).end()
+  res.setHeader('Content-Type','application/json; charset=utf-8')
+  return res.status(200).end(JSON.stringify({group:owners?'owners':'guests'}))
+ }
+ const owner=role==='0'||role==='1',guest=role==='2'||role==='3'
+ const solo=role===undefined||role==='-1'
+ if(!(owners&&(owner||solo)||guests&&guest))return res.status(401).end()
  const code=await readFile(process.cwd()+'/private/game.txt')
  res.setHeader('Content-Type','text/plain; charset=utf-8')
- const channel=createHmac('sha256',expected).update('pair-v1/'+(process.env.VERCEL_ENV||'test')).digest('hex')
- res.setHeader('X-Island-Room',channel)
- const token=issueProfile(req.headers?.['x-island-role'])
- if(token)res.setHeader('X-Island-Profile',token)
+ const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
+ res.setHeader('X-Island-Room',channel('outing-v2'))
+ if(owner){
+  res.setHeader('X-Island-Private',channel('pair-v1'))
+  const token=issueProfile(role)
+  if(token)res.setHeader('X-Island-Profile',token)
+  else{
+   const host=issueHost(role)
+   if(host)res.setHeader('X-Island-Host',host)
+  }
+ }
  res.status(200).end(code)
 }

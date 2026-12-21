@@ -1,0 +1,63 @@
+import * as T from 'three'
+import {samePlace,peerLift,type Pose} from '../world/pair.ts'
+import type {Region} from '../world/terrain.ts'
+import {isPlay} from '../world/play.ts'
+import {isWeapon} from '../world/equipment.ts'
+import {friend} from './friends.ts'
+import {guestStyle} from './guest-style.ts'
+import {outfit} from './outfit.ts'
+import {contactShade} from './daylight.ts'
+
+// The existing vehicle and pet rigs have two local seats. Chat and position packets
+// always use the global seat number, including when a visitor is the local player.
+type Actor=ReturnType<typeof friend>
+export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number){
+ const guest=role>=2
+ const extra=[friend(scene,false),friend(scene,true)]
+ const ordered=guest?[...extra,...local]:[...local,...extra]
+ for(const i of [2,3] as const)guestStyle(ordered[i]!.root,i)
+ const actors=extra.map((actor,i)=>{
+  const {root}=actor
+  const slot=guest?i:i+2
+  const shadow=contactShade(root,1.65)
+  const wardrobe=new Map<Region,T.Group>()
+  root.visible=false
+  let last:Pose|undefined,stamp=0
+  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
+   if(!p||!samePlace(p,zone,seed)){root.visible=false;last=undefined;return}
+   if(!root.visible||last?.zone!==zone){
+    if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
+    wardrobe.forEach((coat,key)=>coat.visible=key===zone)
+   }
+   if(p!==last){last=p;stamp=t}
+   const since=t-stamp,age=p.age+since
+   const distance=Math.hypot(p.x-root.position.x,p.z-root.position.z)
+   const smooth=root.visible&&distance<6
+   const u=smooth?1-Math.exp(-dt*13):1
+   root.visible=true
+   root.position.lerp(new T.Vector3(p.x,p.y,p.z),u)
+   const turn=p.yaw-root.rotation.y
+   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*u
+   root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
+   const step=smooth?distance*u:0
+   actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool)
+   const move=p.action
+   const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<1.65?move:''
+   actor.work(task,age)
+   actor.cast(p.fishing,since)
+   if(isWeapon(move))actor.strike(move,age)
+   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,0)
+   const lift=peerLift(p,since)
+   if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
+   shadow(lift)
+  }
+  return {slot,draw}
+ })
+ return {
+  ordered,
+  hide(){for(const a of extra)a.root.visible=false},
+  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
+   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world)
+  }
+ }
+}

@@ -8,6 +8,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const time={value:0}
  const props=group(parent)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
+ const stone=new T.DodecahedronGeometry(1,0)
  const hoop=new T.TorusGeometry(1,.085,8,48)
  let n=seed+123
  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
@@ -15,7 +16,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase)
   const g=group(props,x,h,z)
-  const falls=x===-1||h>4||x===-8
+  const temple=x===-1||h>4,falls=temple||x===-8
   for(let j=0;j<r*13;j++){
    const a=j*2.4,d=r*rim(a,phase)
    if((falls||x===7&&z===5)&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
@@ -30,6 +31,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
    const b=rand()*.72+.13
    if((b<.54&&x!==-1&&h<4)||(b<.43&&x===-1))continue
    const fx=b*d*Math.cos(a),fz=b*d*Math.sin(a)
+   if(falls&&Math.abs(fx)<r*.155+.12&&fz>0)continue
    const dy=.12*Math.sin(1.6*fx+phase+Math.cos(2*fz))*Math.sin(2.3*fz)+.045*Math.cos(fx*5+fz)
    const flower=group(g,fx,.14-.13*b**4+dy*b,fz)
    for(let k=0;k<3;k++)
@@ -56,7 +58,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
     if(k<3)oval(frond,0xff9032,.19,-.2,0,.16)
    }
   }
-  if(x===-1||h>4){
+  if(temple){
    const ruin=group(g,0,.065,-.66)
    ruin.scale.setScalar(x===-1?1:.62)
    for(let k=0;k<4;k++)box(ruin,0xf0d49e,0,k*.21,0,4.3-.38*k,.24,2.75-.36*k)
@@ -79,14 +81,24 @@ export function skyGarden(parent:T.Object3D,seed:number){
    for(let k=0;k<7;k++)oval(g,0xfff8dc,Math.cos(k)*r*.49,.22,Math.sin(k)*r*.48,.25,.2,.29)
   }
   if(falls){
-   const width=r*.155,end=r*rim(Math.PI/2,phase)+.46
-   const river=waterfall(width,end,h,time)
+   const width=r*.155
+   // Clear even the irregular outermost part of the ledge.
+   let end=0
+   for(let i=-4;i<=4;i++){
+    const a=Math.PI/2+.044*i
+    end=Math.max(end,r*rim(a,phase)*Math.sin(a))
+   }
+   const river=waterfall(width,end+.06,h,time,!temple)
    river.position.set(x,h,z)
    parent.add(river)
-   for(let k=-7;k<=7;k++){
-    const u=k*width*.145
-
-    oval(g,0xe9ffff,u,.24+rand()*.07,end-.26+rand()*.25,.12,.08+rand()*.12,.15)
+   for(let k=0;k<15;k++){
+    const side=k%2?1:-1
+    const u=side*width*(.98+.21*rand())
+    const t=.18+.68*(k+rand())/15
+    const v=t*r*rim(Math.atan2(t*r,u),phase)
+    const size=.09+rand()*.11
+    const dy=.12*Math.sin(1.6*u+phase+Math.cos(2*v))*Math.sin(2.3*v)+.045*Math.cos(u*5+v)
+    shape(g,stone,0x82a58b,u,.106-.13*t**4+dy*t,v,size,size*.86,size*1.46).rotation.y=k
    }
   }
   if(x!==-1){
@@ -102,6 +114,6 @@ export function skyGarden(parent:T.Object3D,seed:number){
  }
  batch(props)
  for(const obj of props.children)if(obj instanceof T.InstancedMesh)
-  obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk
+  obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk||obj.geometry===stone
  return (t:number)=>{time.value=t}
 }

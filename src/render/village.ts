@@ -1,3 +1,5 @@
+import {atelierMesh} from './atelier.ts'
+import {nearYard} from '../world/yard.ts'
 import {nearPond} from '../world/waters.ts'
 import {forms} from './forms.ts'
 import {homeHeight} from '../world/home.ts'
@@ -7,31 +9,41 @@ import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {houses,trees,places} from '../world/walk.ts'
 
-export function cottage(root:T.Group,x:number,z=-4,paint?:number){
+type CottageFinish={
+ wall:number,wood:number,trim:number,frost:number,planter:number,
+ flowers:readonly number[],lights:readonly number[],berry:number,step:number
+}
+const honey:CottageFinish={
+ wall:0xffdfa0,wood:0x955033,trim:0xe99d5c,frost:0xfff8ef,planter:0xc77843,
+ flowers:[0xffce48,0xfc6153],lights:[0xf95448,0xffe779,0xfdf8ed],berry:0xe34841,step:0xcb8850
+}
+export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageFinish=honey){
  const g=group(root,x,0,z)
  g.rotation.y=x<0?.16:-.16
- const roof=paint??(x<0?0xe35b44:0x269a90),wood=0x955033
+ const roof=paint??(x<0?0xe35b44:0x269a90),{wood}=finish
  const tile=new T.Color(roof).multiplyScalar(.74).getHex()
- box(g,0xffdfa0,0,1,0,3.18,2,2.34)
+ box(g,finish.wall,0,1,0,3.18,2,2.34)
  box(g,wood,0,.155,0,3.29,.31,2.41)
- box(g,0xe99d5c,0,2.06,0,3.4,.24,2.64)
+ box(g,finish.trim,0,2.06,0,3.4,.24,2.64)
  for(let i=0;i<8;i++){
-  box(g,0xffdfa0,0,2.13+i*.15,0,3.32-i*.374,.24,2.34)
+  box(g,finish.wall,0,2.13+i*.15,0,3.32-i*.374,.24,2.34)
  }
- for(let i=0;i<10;i++){
+ if(paint===0xf34d90)g.add(atelierMesh('gable'))
+ else for(let i=0;i<10;i++){
   const z=-1.385+i*.308
   shape(g,forms.roof,i%2?roof:tile,0,2.12,z,1.99,1.94,.165)
   if(i===0||i===9)continue
-  shape(g,forms.roof,0xfff8ef,0,2.212,z,1.988,1.942,.156)
+  shape(g,forms.roof,finish.frost,0,2.212,z,1.988,1.942,.156)
  }
  for(const s of [-1,1]){
   box(g,wood,1.49*s,1.15,1.18,.119,1.89,.11)
   box(g,wood,1.04*s,.736,1.433,.89,.151,.23)
-  box(g,0xe99d5c,1.04*s,.79,1.531,.933,.062,.096)
+  box(g,finish.trim,1.04*s,.79,1.531,.933,.062,.096)
+  if(paint===0xf34d90)continue
   for(let j=0;j<4;j++){
    const u=s*(.76+j*.17)
    shape(g,forms.leaf,0x3c8950,u,.8,1.43,.23,.25,.21)
-   oval(g,j%2?0xfc6153:0xffce48,u,.931+.05*(j%2),1.472,.072)
+   oval(g,finish.flowers[j%finish.flowers.length]!,u,.931+.05*(j%2),1.472,.072)
   }
  }
  oval(g,wood,0,2.52,1.18,.342,.41,.08)
@@ -41,13 +53,13 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number){
  for(let j=0;j<5;j++){
   oval(g,0x34784a,.18*Math.cos(j*1.257),1.17+.2*Math.sin(j*1.257),1.386,.109,.119,.043)
  }
- oval(g,0xe34841,0,.961,1.443,.076)
+ oval(g,finish.berry,0,.961,1.443,.076)
  box(g,wood,1,3,-.43,.48,1.05,.49)
  box(g,0xffc98c,1,3.54,-.43,.6,.15,.62)
  box(g,wood,0,.79,1.207,.98,1.6,.16)
  box(g,roof,0,.78,1.313,.79,1.44,.074)
  oval(g,0xffd652,.26,.69,1.39,.073)
- box(g,0xcb8850,0,.1,1.49,1.28,.2,.5)
+ box(g,finish.step,0,.1,1.49,1.28,.2,.5)
  box(g,roof,0,.206,1.546,.843,.024,.282)
  // Wall sconce mounted to the door frame.
  box(g,wood,-.544,1.56,1.298,.182,.072,.316)
@@ -58,12 +70,12 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number){
   box(g,0xffef98,s*1.04,1.15,1.29,.61,.72,.08)
   box(g,wood,s*1.04,1.15,1.35,.05,.72,.055)
   box(g,wood,s*1.04,1.15,1.35,.65,.05,.055)
-  box(g,0xc77843,s*1.04,.7,1.37,.85,.13,.27)
+  box(g,finish.planter,s*1.04,.7,1.37,.85,.13,.27)
  }
  for(let i=0;i<10;i++){
   const u=i*.35-1.575
   box(g,wood,u,1.93,1.313,.017,.26,.032)
-  oval(g,[0xf95448,0xffe779,0xfdf8ed][i%3]!,u,1.81,1.318,.071)
+  oval(g,finish.lights[i%finish.lights.length]!,u,1.81,1.318,.071)
  }
  return g
 }
@@ -93,14 +105,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const g=group(scene,x,0,z)
   orchard.push(g)
   g.scale.set(.38,.66,.38)
-  oval(g,0x945732,0,.89,0,.32,1.13,.3)
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4
-   oval(g,i%2?0x459953:0x5fa947,.77*Math.cos(a),1.88+.18*Math.sin(i*3),.77*Math.sin(a),.76,.84,.77)
-   oval(g,0xf74e3d,1.47*Math.cos(a),1.89,1.47*Math.sin(a),.195,.195,.195)
-  }
-  oval(g,0x76bb48,0,2.67,0,1.17,.99,1.15)
-  batch(g)
+  g.add(atelierMesh('apple'))
  }
  evergreen(root,0,-1.6,true)
  for(const obj of root.children)obj.scale.set(.38,.66,.38)
@@ -143,7 +148,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(nearPond(x,z,1.15)||Math.abs(homeHeight(x,z))>.01)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
-  if(i%13||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
+  if(i%13||nearYard(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
   oval(root,0xffbf28,x,.199,z,.068)
   oval(root,0x4a9d4a,x,.07,z,.036,.094,.035)

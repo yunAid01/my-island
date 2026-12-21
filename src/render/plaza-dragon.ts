@@ -1,72 +1,35 @@
 import * as T from 'three'
-import {finishMesh,finishPet} from './finishes.ts'
+import {finishMesh} from './finishes.ts'
 import {bonnet,suitForms} from './fleece.ts'
-import {petForms} from './pet-forms.ts'
-import {carve} from './carvings.ts'
-import {group,shape,batch} from './toys.ts'
+import {group,shape} from './toys.ts'
+import {dragonForms} from './dragon-forms.ts'
 
-const coat=0x5cceac,cream=0xffe7af,ink=0x382638
+export type DragonMode='free'|'walk'|'fly'
 const pulse=(t:number,center:number,width:number)=>Math.max(0,1-((t-center)/width)**2)**2
+const {damp,smoothstep,clamp}=T.MathUtils
+const {sin,cos}=Math
 
-// A stationary four-legged rig. The three supporting pads stay in world
-// contact while the shoulders shift onto the right leg to free the left.
+// The trail root stays on the ground. The hips, paws and head leave the
+// shadow together when YongYong takes off.
 export function plazaDragon(scene:T.Scene){
- const root=group(scene),body=group(root,0,.38),face=group(body,0,.35,.23)
+ const root=group(scene),flight=group(root),body=group(flight,0,.405),face=group(body,0,.47,.096)
+ root.name='dragon'
  root.userData.petName='용용이'
- const chest=group(body),mask=group(face),eyes=group(face),horns=group(face)
- horns.name='dragon-horns'
- shape(chest,petForms.belly,coat,0,0,0,1.1,1,1.47)
- carve('chest',chest,cream,0,.06,.3,.301,.201,.153)
- carve('spark',chest,0xffbd4d,0,.029,.458,.071,.081,.026)
- shape(mask,petForms.wawa,coat,0,0,0)
- shape(mask,petForms.paw,cream,0,-.118,.354,1.7,1.24,.84)
- const wings:{side:number,elbow:T.Group,tip:T.Group}[]=[]
- const fore=group(root,-.21,.103,.21)
- fore.name='front-left'
- const planted=group(root)
- for(const side of [-1,1]){
-  shape(planted,petForms.paw,coat,side*.21,.103,-.18)
-  shape(planted,petForms.sleeve,coat,side*.208,.234,-.209,1.22,1.1,1.15).rotation.x=.21
-  if(side>0){
-   shape(planted,petForms.paw,coat,.21,.103,.21)
-   shape(planted,petForms.sleeve,coat,.21,.236,.191)
-  }else{
-   shape(fore,petForms.paw,coat,0,0,0)
-   shape(fore,petForms.sleeve,coat,0,.133,-.019)
-  }
-  carve('eye',eyes,ink,side*.177,0,.4,.047,.062,.041)
-  carve('spark',eyes,0xffffff,side*.177-.012,.021,.442,.015)
-  carve('streak',mask,0xf99084,side*.29,-.09,.322,.072,.038,.04).rotation.y=side*.66
-  carve('crest',horns,cream,side*.25,.327,0,.115,.19,.111).rotation.z=-side*.25
-  carve('beak',mask,ink,side*.064,-.092,.468,.019)
-  const elbow=group(body,side*.252,.137,-.18)
-  elbow.name=side<0?'wing-left':'wing-right'
-  const tip=group(elbow,side*.222,.117,-.034)
-  carve('wing',elbow,0x31ad98,side*.147,.066,0,.212,.191,.052).rotation.z=-side*.72
-  carve('wing',tip,0x95e3b6,side*.088,.037,-.017,.203,.17,.041).rotation.z=-side*1.09
-  carve('wing',tip,0x31ad98,side*.049,-.038,-.067,.204,.138,.037).rotation.z=-side*1.61
-  wings.push({side,elbow,tip})
- }
- const tail=group(body,0,0,-.28)
- tail.name='dragon-tail'
- shape(tail,petForms.tail,coat,0,.014,-.013,1.48,1.51,2)
- for(let i=0;i<3;i++)carve('crest',tail,cream,0,.158+i*.07,-.13-i*.065,.052,.113-i*.011,.071)
- finishPet(root,'dragon')
- batch(mask);batch(planted);batch(eyes);batch(tail);batch(horns)
-
- // The longer back and short hem clear the four feet and wing hinges.
+ flight.name='dragon-flight'
+ const {chest,ears,horns,eyes,tail,arms,paws,feet,feelers}=dragonForms(body,face,flight)
  type Costume=Parameters<typeof suitForms>[0]
  function fit(style:Costume){
   const {coat,color}=suitForms(style)
   const jacket=group(body)
-  const wrap=shape(jacket,coat,color,0,.014,0,.408,.285,.477)
+  const wrap=shape(jacket,coat,color,0,.013,0,.367,.318,.373)
   wrap.name='dragon-coat'
   finishMesh(wrap,'fur')
   if(style==='bunny'){
-   const bib=shape(jacket,coat,0xfff5e3,0,-.06,.308,.231,.173,.192)
+   const bib=shape(jacket,coat,0xfff5e3,0,-.06,.243,.202,.183,.154)
    finishMesh(bib,'fur')
   }
   const cap=group(face)
+  cap.scale.set(1.03,1.015,1)
   const {ears}=bonnet(cap,style)
   // Set the long ears wide to leave room for the horns and berry clip.
   if(style==='bunny')for(const ear of ears)ear.position.set(Math.sign(ear.position.x)*.355,.348,.082)
@@ -81,37 +44,91 @@ export function plazaDragon(scene:T.Scene){
   worn=next
   chest.visible=!worn
   if(worn)worn.jacket.visible=worn.cap.visible=true
-  face.position.y=worn?.43:.35
+  ears.visible=!worn
+  feelers.forEach((joint,i)=>{
+   joint.position.set((i?1:-1)*(worn?.229:.273),-.087,worn?.342:.291)
+   joint.scale.z=worn?-.62:1
+  })
+  face.position.y=worn?.536:.47
   // Bring the tips through the brim, in front of the two long ears.
   horns.scale.x=look==='bunny'?.86:1
-  horns.position.set(0,worn?.099:0,worn?.184:0)
+  horns.position.set(0,worn?.128:0,worn?.123:0)
  }
- function idle(t:number){
-  const cycle=t%7.6,breath=Math.sin(t*2.71)
-  const lean=pulse(cycle,2.14,1.02),paw=pulse(cycle,2.19,.64)
-  const stretch=pulse(cycle,5.55,1.23),sniff=pulse(cycle,3.35,.54)
-  body.position.set(.055*lean,.38+.012*breath+.032*stretch-.022*sniff,0)
-  body.rotation.set(.073*sniff-.056*stretch,0,-.095*lean)
-  fore.position.set(-.21-.047*paw,.103+.122*paw,.21+.102*paw)
-  fore.rotation.x=-.45*paw
-  face.rotation.set(-.14+.031*breath+.16*sniff,-.32*lean+.23*Math.sin(t*1.37),.16*lean+.035*Math.sin(t*1.6))
+ let preference:DragonMode='free'
+ let run=0,rest=0,lift=0,moving=0,phase=0,yaw=0,turn=0
+ function mode(next?:DragonMode){
+  if(next&&next!==preference){
+   preference=next
+   run=0
+  }
+  return preference
+ }
+ function move(t:number,distance=0,dt=0){
+  const speed=distance/Math.max(dt,.001)
+  const angle=root.rotation.y-yaw
+  yaw=root.rotation.y
+  turn=damp(turn,clamp(Math.atan2(sin(angle),cos(angle))/Math.max(.001,dt),-4,4),6,dt)
+  moving=damp(moving,Math.min(1,speed/.64),21,dt)
+  if(speed>.36){rest=0;run=(run+dt)%8.7}
+  else if((rest+=dt)>.54)run=0
+  const airborne=preference==='fly'||(preference==='free'&&run>1.37&&run<6.71)
+  const previous=lift
+  lift=clamp(lift+dt*(airborne?1.08:-1.17),0,1)
+  const flying=smoothstep(lift,0,1),climb=(flying-smoothstep(previous,0,1))/Math.max(dt,.001)
+  const swell=sin(2.13*t-.8),dive=sin(1.23*t+.37)
+  const height=flying*(1.086+.164*swell+.178*dive)
+  flight.position.y=height
+  const shadow=root.getObjectByName('contact-shade')
+  if(shadow){
+   const size=1.16/(1+.39*height)
+   shadow.scale.set(size,1,size*.65)
+  }
+  const cycle=t%7.6,breath=sin(t*2.71)
+  const quiet=(1-moving)*(1-flying)
+  const lean=pulse(cycle,2.14,1.02)*quiet,paw=pulse(cycle,2.19,.64)*quiet
+  const stretch=pulse(cycle,5.55,1.23)*quiet,sniff=pulse(cycle,3.35,.54)*quiet
+  // Advance the contact patch by actual trail distance. While a paw
+  // swings forward, its partner slides back at the exact speed of the root.
+  const fast=smoothstep(speed,1.4,7)
+  const support=.56-.33*fast
+  phase=(phase+distance*support/.344)%1
+  const beat=2*Math.PI*phase,walking=moving*(1-flying),weight=sin(beat)*walking
+  const catchStep=pulse(lift,.12,.12)
+  const bob=.015*breath+(.015-.026*cos(beat*2))*walking-.048*catchStep
+  const bank=-.09*turn+.095*dive
+  body.position.set(.019*lean-.021*weight,.405+bob+.029*stretch-.023*sniff,0)
+  body.rotation.set(.073*sniff-.055*stretch+.085*walking+.41*flying-.132*climb,
+   .077*weight,-.084*lean+.043*weight+bank*flying)
+  face.rotation.set(-.113+.031*breath+.164*sniff-.314*flying-.095*walking,
+   -.29*lean+.198*sin(t*1.37)*quiet-.067*weight+.042*turn,.12*lean+.035*sin(t*1.6)-.68*bank*flying)
   eyes.scale.y=1-.93*(pulse(cycle,.86,.095)+pulse(cycle,3.48,.092)+pulse(cycle,5.64,.19))
-  tail.rotation.set(.072*breath,.36*Math.sin(t*2.9)-.47*lean,.145*Math.sin(t*2.9-.38))
+  tail.rotation.set(.072*breath-.19*flying+.167*sin(2.13*t-1.29)*flying,
+   .248*sin(t*2.63)-.34*lean-.109*turn+.109*weight,.062*sin(t*2.9-.38))
+  for(let i=0;i<2;i++){
+   const side=i?1:-1,q=(phase+i*.5)%1,foot=feet[i]!,arm=arms[i]!
+   const swing=Math.max(0,(q-support)/(1-support))
+   const arc=16*swing*swing*(1-swing)*(1-swing)
+   const stride=.5+(swing*swing*(3-2*swing)-q)/support
+   foot.position.y=.103+arc*walking*(.092+.048*fast)+flying*(.101+.026*sin(3*t+i))
+   foot.position.z=.026+.344*stride*walking-.183*flying
+   foot.rotation.x=.67*(1-2*swing)*arc*walking+.9*flying
+   arm.rotation.set(stride*walking*.99-.19-.92*(i?0:paw)+flying*(.44+.26*swell),
+    side*.16*stretch,side*(.053*breath+.54*stretch+flying*(.94+.34*sin(t*4.09-.48))))
+   paws[i]!.position.y=.103+.074*(i?0:paw)
+   feelers[i]!.rotation.set(.042*breath+.17*flying,side*.22*flying,side*(.079*sin(t*3.87+i*.5)+.17*climb))
+  }
   if(worn){
    const rabbit=worn.style==='bunny'
    worn.ears.forEach((ear,i)=>{
     const side=i?1:-1
     const twitch=pulse(cycle,1.68+i*.31,.29)
     const tilt=rabbit?(i?-.49:-.26):-.13
-    ear.rotation.x=rabbit?(i?.29:-.09)-.18*sniff+.06*breath:0
+    ear.rotation.x=(rabbit?(i?.29:-.09)-.18*sniff+.06*breath:0)-.31*flying
     ear.rotation.z=side*(tilt+.15*twitch+.074*breath+.12*stretch)
    })
   }
-  for(const {side,elbow,tip} of wings){
-   elbow.rotation.set(-.17*stretch,side*.19*stretch,side*(.088*breath+.66*stretch))
-   tip.rotation.z=side*(.13*Math.sin(t*2.71-.56)+.44*pulse(cycle,5.69,1.06))
-  }
  }
+ function idle(t:number){move(t,0,1/60)}
  idle(0)
- return {root,idle,dress}
+ return {root,idle,dress,move,mode}
 }

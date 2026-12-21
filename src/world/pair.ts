@@ -1,13 +1,24 @@
+import {validYard,type Yard} from './yard.ts'
 import {validOutfits,type PetOutfits} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
-import {isTool,type Tool} from './equipment.ts'
+import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
+const roomFields=new Set(['role','zone','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','fishing','trip','session','revision','serial'])
+// Deliberately list public keys, including nested packets. Adding a field to
+// the saved profile must never silently publish it to the guest room.
+export function publicPose(p:Pose):Pose{
+ const {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing:f,trip:t}=p
+ const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species}
+ const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
+ return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip}
+}
 function validFishing(p:FishingPose){
  return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
   Number.isFinite(p.seconds)&&p.seconds>=0&&p.seconds<=6&&Number.isFinite(p.distance)&&p.distance>=0&&p.distance<=20&&
@@ -17,7 +28,10 @@ function validFishing(p:FishingPose){
 export function readPose(value:unknown,role:number):Pose|null{
  if(!value||typeof value!=='object')return null
  const p=value as Pose
+ if(!isRole(role)||!isRole(p.role)||role===p.role)return null
+ if(p.role>=2&&Object.keys(p).some(key=>!roomFields.has(key)))return null
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=4))||
+  (p.yard!==undefined&&!validYard(p.yard))||
   (p.petOutfits!==undefined&&!validOutfits(p.petOutfits,p.role))||
   (p.boksul!==undefined&&(p.role!==0||!isBoksulLook(p.boksul)))||
   (p.looks!==undefined&&!validLooks(p.looks))||
@@ -26,9 +40,9 @@ export function readPose(value:unknown,role:number):Pose|null{
   (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)))||
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
-  (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip))||p.role!==1-role||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
+  (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
-  (!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
+  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
  return p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
@@ -46,8 +60,14 @@ export function islandClock(){
  }
 }
 export const samePlace=(p:Pose,id:Region,seed:number)=>p.zone===id&&(id==='home'||p.seed===seed)
-export type Trip={id:string,index:number,variant:number,stage:'offer'|'accept'|'decline'|'walk'|'ready'|'sail'}
-function validTrip(trip:Trip){
+export type Trip={id:string,index:number,variant:number,stage:'offer'|'accept'|'decline'|'walk'|'ready'|'sail',host?:number,members?:number[]}
+function validTrip(trip:Trip,sender:number){
+ if(trip&&(trip.host!==undefined||trip.members!==undefined)){
+  const {host,members}=trip
+  if(host===undefined||!isRole(host)||!Array.isArray(members)||members.length<2||members.length>4||
+   !members.every((role,i)=>isRole(role)&&(i===0||role>members[i-1]!))||
+   !members.includes(host)||!members.includes(sender)||(trip.stage==='offer'&&sender!==host))return false
+ }
  return !!trip&&typeof trip.id==='string'&&/^[a-zA-Z0-9-]{1,40}$/.test(trip.id)&&
   Number.isInteger(trip.index)&&trip.index>0&&trip.index<ids.length&&
   Number.isInteger(trip.variant)&&trip.variant>=0&&trip.variant<100&&

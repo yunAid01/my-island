@@ -1,3 +1,4 @@
+import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
 import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
@@ -49,6 +50,12 @@ const server=createServer(async(req,res)=>{
  res.setHeader('Content-Type','text/html')
  res.end(await readFile('dist/index.html'))
 }).listen(4173,'127.0.0.1')
+async function enterIsland(page,role){
+ await page.fill('#pass',process.env.ISLAND_PASS)
+ await page.click('#login button[type=submit]')
+ await page.selectOption('#mode',role)
+ await page.click('#login button[type=submit]')
+}
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  await capture(browser)
@@ -57,9 +64,7 @@ try{
   const page=await browser.newPage({viewport:{width:480,height:680}})
   await page.goto('http://127.0.0.1:4173/')
   if(role)await page.evaluate(home=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify(home)),{...settlement(null),can:true})
-  await page.selectOption('#mode',String(role))
-  await page.fill('#pass',process.env.ISLAND_PASS)
-  await page.click('#login form button')
+  await enterIsland(page,String(role))
   return page
  }))
  try{
@@ -196,9 +201,7 @@ try{
   const phone=await browser.newPage({viewport:{width:390,height:844}})
   try{
    await phone.goto('http://127.0.0.1:4173/')
-   await phone.selectOption('#mode','0')
-   await phone.fill('#pass',process.env.ISLAND_PASS)
-   await phone.click('#login form button')
+   await enterIsland(phone,'0')
    await phone.waitForSelector('#game:visible',{timeout:60000})
    assert.equal(await phone.innerText('#place'),'얼음섬')
    await phone.waitForSelector('#linkState[data-zone=ice]')
@@ -222,8 +225,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   page.on('pageerror',err=>errors.push(err.message))
   await page.goto('http://127.0.0.1:4173/')
-  await page.fill('#pass',process.env.ISLAND_PASS)
-  await page.click('#login form button')
+  await enterIsland(page,'-1')
   await page.waitForSelector('#game',{timeout:60000})
   await page.click('#residents')
   assert.deepEqual(await page.locator('.neighborList strong').allTextContents(),['강','박','민','효선'])
@@ -265,6 +267,7 @@ try{
    await page.keyboard.press('Escape')
   }
   console.log('four homes, outfit change and letter delivery verified',width)
+  await checkYard(page,width)
   await page.click('#satchel')
   assert.ok(await page.isDisabled('[data-tool="axe"]'))
   await page.screenshot({path:'screen-carry-bag-'+width+'.jpg'})

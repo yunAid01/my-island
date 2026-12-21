@@ -32,6 +32,8 @@ export function syncOutfit(head:T.Object3D){
   part.visible=coat.visible
   if(part.visible){wearing=true;head.userData.sleeve=coat.userData.sleeve}
  }
+ const visitor=head.children.find(part=>part.name==='guest-headwear')
+ if(visitor)visitor.visible=!wearing
  return wearing
 }
 

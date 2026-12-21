@@ -16,7 +16,7 @@ import {names,ids,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
 
 const el=(id:string)=>document.getElementById(id)!
-export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void){
+export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void,guestRow=false){
  const seated=actors.map(()=>0)
  const posture=actors.map(()=>({pitch:0,roll:0}))
  const joints=actors.map(()=>new T.Quaternion())
@@ -146,7 +146,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    const f=boarding(seconds,i)
    seated[i]=f.sit
    if(f.sit<1){
-    const dock=landing(dest,variant)[1-i]!
+    const dock=landing(dest,variant,guestRow)[1-i]!
     const from=new T.Vector3(dock.x,dock.y,dock.z)
     actor.position.lerp(from,1-f.sit)
     actor.position.y+=f.lift
@@ -161,7 +161,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    setDepartureRail(home)
    if(returning)mounts.park(location)
    else mount.root.visible=false
-   const pair=landing(dest,variant)
+   const pair=landing(dest,variant,guestRow)
    actors.forEach((actor,i)=>{
     if(solo>=0&&i!==solo){actor.visible=returning;return}
     const p=pair[1-i]!

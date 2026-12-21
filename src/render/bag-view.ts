@@ -1,6 +1,6 @@
 import {ids,names} from '../world/terrain.ts'
 import {stores} from '../world/port-shops.ts'
-import {supplies,type CatchRow} from '../world/bag.ts'
+import {supplies,type CatchRow,type SupplyGroup} from '../world/bag.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {drawCrest} from './island-crest.ts'
 
@@ -18,6 +18,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const sheet=document.createElement('div')
  sheet.className='warehouse'
  sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="quantitySort" aria-pressed="false">수량순</button><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
+  '<div class="shelfTitle supplyGroups" role="group" aria-label="창고 물건 분류"></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
   '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
   '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
@@ -26,15 +27,37 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const hint=sheet.querySelector<HTMLElement>('.stockHint')!
  const owned=sheet.querySelector<HTMLButtonElement>('#ownedOnly')!
  const sort=sheet.querySelector<HTMLButtonElement>('#quantitySort')!
- let byQuantity=false,selected=''
+ const groups=sheet.querySelector<HTMLElement>('.supplyGroups')!
+ const labels:Record<SupplyGroup,string>={all:'전체',materials:'재료',crops:'농작물'}
+ let byQuantity=false,selected='',group:SupplyGroup='all'
+ const redraw=()=>draw(owned.getAttribute('aria-pressed')==='true')
+ for(const key of Object.keys(labels) as SupplyGroup[]){
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset.group=key
+  button.textContent=labels[key]
+  button.style.cssText='flex:1;justify-content:center;min-height:36px'
+  button.onclick=()=>{group=key;redraw()}
+  groups.append(button)
+ }
+ function describe(item:ReturnType<typeof supplies>[number]|undefined,empty=false){
+  hint.textContent=item?item.hint:empty?'이 분류에 보유한 물건이 없어요.':'물건을 누르면 쓰임새와 판매가를 알 수 있어요.'
+  if(item?.detail){
+   const detail=document.createElement('strong')
+   detail.textContent=item.detail
+   detail.style.cssText='display:block;margin-top:4px;color:#126554;overflow-wrap:anywhere'
+   hint.append(detail)
+  }
+ }
  function draw(only:boolean){
-  const rows=supplies(s,only,byQuantity)
+  const rows=supplies(s,only,byQuantity,group)
   const current=rows.find(row=>row.id===selected)
   if(!current)selected=''
+  for(const button of groups.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.group===group))
   sort.setAttribute('aria-pressed',String(byQuantity))
   owned.setAttribute('aria-pressed',String(only))
   slots.replaceChildren()
-  hint.textContent=current?current.hint:rows.length?'물건을 눌러 쓰임새와 판매가를 확인해 봐요.':'아직 가진 재료가 없어요.'
+  describe(current,!rows.length)
   for(const item of rows){
    const button=document.createElement('button')
    button.dataset.item=item.id
@@ -44,7 +67,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    button.onclick=()=>{
     selected=item.id
     for(const el of slots.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===button))
-    hint.textContent=item.hint
+    describe(item)
    }
    slots.append(button)
   }
@@ -52,7 +75,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  draw(false)
  sort.onclick=()=>{
   byQuantity=!byQuantity
-  draw(owned.getAttribute('aria-pressed')==='true')
+  redraw()
  }
  owned.onclick=()=>draw(owned.getAttribute('aria-pressed')!=='true')
  const album=sheet.querySelector('details')!

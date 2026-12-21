@@ -1,5 +1,6 @@
 import {tintGeometry} from './finishes.ts'
 import {wildlife} from './wildlife.ts'
+import {approach,type Visitor} from './wildlife-reaction.ts'
 import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
 import {carving,type Cut} from './carvings.ts'
 import * as T from 'three'
@@ -20,7 +21,7 @@ const colors={
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
  const points=habitat(id,seed),buckets=new Map<Cut|Anatomy,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
- const animate:((t:number)=>void)[]=[]
+ const animate:((t:number,p?:Visitor)=>void)[]=[]
  const obj=new T.Object3D(),base=new T.Object3D()
  base.scale.set(1/span,1/rise,1/span)
  const dark=0x372739,cream=0xffecd0
@@ -29,6 +30,12 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   base.position.set(x/span,y/rise,z/span)
   base.rotation.y=yaw
   base.updateMatrix()
+  function anchor(){
+   const rig=new T.Object3D()
+   rig.matrixAutoUpdate=false
+   rig.matrix.copy(base.matrix)
+   return rig
+  }
   function piece(cut:Cut|Anatomy,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
    obj.position.set(u,v,w);obj.scale.set(a,b,d);obj.rotation.set(0,0,angle);obj.updateMatrix()
    let parts=buckets.get(cut)
@@ -63,23 +70,26 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    piece('spark',0xffcc4b,0,1.93,.5,.126)
    if(id==='deep')piece('spark',0x7bfafa,0,2.33,0,.14)
   }else if(i<=2||id==='deep'&&i===5){
-   const rig=new T.Object3D()
-   rig.matrixAutoUpdate=false
-   rig.matrix.copy(base.matrix)
+   const rig=anchor(),sense=approach(x,z,yaw,4.5)
    const pose=wildlife(rig,kind,tint,(joint,cut,c,x,y,z,w,h,d,roll)=>piece(cut,c,x,y,z,w,h,d,roll,joint))
    const offset=(x*.671+z*.239+273)%17
-   animate.push(t=>{pose(t+offset);rig.updateMatrixWorld(true)})
-  }else if(i===3){
-   piece('pin',0x368851,0,.25,0,.054,.345,.056)
-   for(let k=0;k<6;k++)piece('leaf',tint,.23*Math.sin(k*1.047),.55,.23*Math.cos(k*1.047),.167,.112,.166)
-   piece('spark',0xffc645,0,.65,0,.15)
-  }else if(i===4){
-   const stem=new T.Object3D()
-   stem.position.copy(base.position)
-   stem.scale.copy(base.scale)
-   const phase=x*.22
-   animate.push(t=>{stem.rotation.set(0,yaw,.061*Math.sin(t*1.55+phase));stem.updateMatrixWorld()})
-   for(let k=-2;k<=2;k++)piece('leaf',tint,k*.22,.41,k%2*.19,.135,.72+.22*Math.cos(k),.13,-k*.42,stem)
+   animate.push((t,p)=>{pose(t+offset,sense(p));rig.updateMatrixWorld(true)})
+  }else if(i===3||i===4){
+   // Hinge the entire plant below the flower so the petals stay attached.
+   const rig=anchor(),stem=new T.Object3D(),sense=approach(x,z,yaw,1.72)
+   rig.add(stem)
+   const phase=x*.22+z*.13,amplitude=i===3?.049:.084
+   animate.push((t,p)=>{
+    const {side,front}=sense(p)
+    const wind=amplitude*(Math.sin(t*1.55+phase)+.32*Math.sin(t*3.36+phase*2))
+    stem.rotation.set(-.36*front,0,wind+.36*side)
+    rig.updateMatrixWorld(true)
+   })
+   if(i===3){
+    piece('pin',0x368851,0,.25,0,.054,.345,.056,0,stem)
+    for(let k=0;k<6;k++)piece('leaf',tint,.23*Math.sin(k*1.047),.55,.23*Math.cos(k*1.047),.167,.112,.166,0,stem)
+    piece('spark',0xffc645,0,.65,0,.15,.15,.15,0,stem)
+   }else for(let k=-2;k<=2;k++)piece('leaf',tint,k*.22,.41,k%2*.19,.135,.72+.22*Math.cos(k),.13,-k*.42,stem)
   }else if(id==='desert'){
    piece('pin',tint,0,.88,0,.33,1.05,.33)
    for(const s of [-1,1])piece('pin',tint,s*.37,.94,0,.19,.46,.2,-s*.59)
@@ -118,7 +128,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   parent.add(mesh)
  }
  // Evaluate from the supplied clock, including on return from a hidden island.
- const pose=(t:number)=>{for(const update of animate)update(t)}
+ const pose=(t:number,p?:Visitor)=>{for(const update of animate)update(t,p)}
  pose(0)
- return (t:number)=>{if(parent.visible)pose(t)}
+ return (t:number,p?:Visitor)=>{if(parent.visible)pose(t,p)}
 }

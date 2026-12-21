@@ -1,4 +1,4 @@
-import type {Group} from 'three'
+import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,MathUtils,Matrix4,MeshStandardMaterial,type Group} from 'three'
 import {group,box,shape,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
@@ -16,20 +16,53 @@ function foliage(p:Group,y:number,n:number,width:number,height:number,tilt:numbe
   shape(node,forms.leaf,i%2?leaf:tip,0,0,0,width,height*(1-.1*(i%3)),width*.68).rotation.z=-tilt
  }
 }
-function carrots(row:Group,ripe:boolean){
+// Cross-sections run from root to crown. Lobes taper at the ends of the
+// fruit, and the carrot spine curves away from its shoulder below ground.
+function fruit(name:string,sections:[number,number,number?][],lobes:number,depth:number){
+ const n=lobes*4,geometry=new BufferGeometry(),xyz:number[]=[],tints:number[]=[],triangles:number[]=[]
+ for(const [i,ring] of sections.entries()){
+  const [y,r,offset=0]=ring
+  for(let j=0;j<n;j++){
+   const a=j*2*Math.PI/n,rib=Math.cos(a*lobes),d=r*(1+depth*rib)
+   xyz.push(d*Math.cos(a)+offset,y,d*Math.sin(a))
+   const stripe=.77+.26*i/(sections.length-1)+depth*rib
+   tints.push(stripe,stripe*stripe,stripe*stripe)
+   if(i){
+    const l=(i-1)*n+j,k=(i-1)*n+(j+1)%n
+    triangles.push(l,l+n,k,k,l+n,k+n)
+   }
+  }
+ }
+ const last=(sections.length-1)*n
+ for(let i=1;i<n-1;i++)triangles.push(0,i,i+1,last,last+i+1,last+i)
+ geometry.name='fruit-'+name
+ geometry.setAttribute('position',new Float32BufferAttribute(xyz,3))
+ geometry.setAttribute('color',new Float32BufferAttribute(tints,3))
+ geometry.setIndex(triangles)
+ geometry.computeVertexNormals()
+ return geometry
+}
+const produce=[
+ fruit('carrot',[[-.22,.015,-.059],[-.07,.098,-.017],[.063,.151],[.076,.135],[.092,.157],
+  [.163,.173],[.18,.16],[.193,.174],[.242,.138],[.268,.071],[.248,.025]],4,.036),
+ fruit('tomato',[[-.134,.028],[-.144,.087],[-.112,.136],[-.043,.174],
+  [.041,.18],[.113,.152],[.144,.082],[.117,.03]],5,.053),
+ fruit('squash',[[.005,.098],[.025,.269],[.117,.337],[.281,.37],
+  [.409,.351],[.526,.301],[.57,.187],[.497,.062]],9,.093)
+]
+const finish=new MeshStandardMaterial({roughness:.61,vertexColors:true})
+const unripe=[0xffb13c,0x9cc849,0x48813b].map(c=>new Color(c))
+const ripe=[0xff7322,0xf44229,0xff9622].map(c=>new Color(c))
+
+function carrots(row:Group){
  for(let j=0;j<3;j++){
   const plant=group(row,0,0,.521*(j-1))
-  const h=ripe?.319:.144
-  carve('beak',plant,ripe?0xf97222:amber,0,h-.254,0,.192,.283,.177)
-  if(ripe){
-   box(plant,0xffbc56,.047,.192,.176,.171,.026,.018)
-   box(plant,0xe2561f,-.064,.104,.163,.124,.023,.019)
-  }
-  box(plant,stem,0,h-.031,0,.052,.139,.05)
-  foliage(plant,h,5,.545,.453,.37)
+  shape(plant,produce[0]!,amber,0,0,0)
+  box(plant,stem,0,.286,0,.052,.139,.05)
+  foliage(plant,.31,5,.545,.453,.37)
  }
 }
-function tomatoes(row:Group,ripe:boolean){
+function tomatoes(row:Group){
  box(row,0x935532,0,.621,-.129,.071,1.356,.069)
  box(row,stem,0,.543,0,.065,1.14,.061)
  for(let i=0;i<3;i++){
@@ -38,52 +71,106 @@ function tomatoes(row:Group,ripe:boolean){
   const branch=group(row,s*.119,h+.08,0)
   box(branch,stem,0,0,0,.341,.042,.042).rotation.z=s*.51
   shape(branch,forms.leaf,leaf,0,.017,0,.537,.391,.541).rotation.z=-s*.511
-  const fruit=group(branch,s*.093,-.073,.067)
-  carve('chest',fruit,ripe?0xeb3c28:tip,0,0,0,.176,.151,.158)
-  carve('crest',fruit,stem,0,.119,.022,.127,.064,.125)
-  if(ripe)carve('streak',fruit,0xff9963,-.073,.043,.139,.048,.023,.012)
+  const truss=group(branch,s*.093,-.073,.067)
+  shape(truss,produce[1]!,tip,0,0,0)
+  box(truss,stem,0,.132,-.025,.039,.042,.089)
+  foliage(truss,.142,5,.174,.156,1.71)
  }
  foliage(row,1.036,4,.573,.338,.77)
 }
-function squash(row:Group,ripe:boolean){
- const size=ripe?1:.7
- const p=group(row,0,0,.109)
- p.scale.setScalar(size)
- for(let i=0;i<7;i++){
-  const rib=group(p,0,0,0)
-  rib.rotation.y=i*2*Math.PI/7
-  carve('chest',rib,ripe?(i%2?0xf08019:amber):leaf,0,.279,.222,.215,.292,.249)
- }
- box(p,stem,.028,.558,0,.106,.264,.117).rotation.z=-.307
- carve('leaf',p,tip,.154,.646,.005,.141,.087,.043)
+function squash(row:Group){
+ shape(row,produce[2]!,amber,0,0,.084)
+ box(row,stem,.028,.571,.084,.106,.226,.117).rotation.z=-.307
+ carve('leaf',row,tip,.154,.646,.083,.141,.087,.043)
  for(const s of sides){
   const vine=group(row,.084*s,0,.421*s)
   box(vine,stem,0,.039,0,.067,.072,.472)
   foliage(vine,.021,3,.746,.44,.803)
  }
 }
+
+function restPose(m:InstancedMesh){
+ return Array.from({length:m.count},(_,i)=>{
+  const matrix=new Matrix4()
+  m.getMatrixAt(i,matrix)
+  return matrix
+ })
+}
+
 function plants(plot:Group,stage:number,crop:number){
  const g=group(plot)
  g.name='crop-'+crop+'-stage-'+stage
  const tag=group(g,.856,0,-.796)
+ tag.name='crop-label'
  box(tag,0x8c5330,0,.288,0,.059,.647,.059)
  box(tag,0xffedc9,0,.541,0,.361,.279,.059)
  carve(crop===0?'beak':'chest',tag,signs[crop]!,0,.524,.047,.079,.078,.026)
  carve('leaf',tag,leaf,.035,.602,.051,.062,.038,.016)
+ batch(tag)
+ const shoots=group(g)
+ shoots.name='shoots'
  for(const s of sides){
-  const row=group(g,.414*s,0,0)
+  const row=group(shoots,.414*s,0,0)
   if(stage<=1){
    for(let j=-1;j<=1;j++){
     const plant=group(row,0,0,j*.504)
     if(stage===0)carve('pin',plant,0xffda93,0,.019,0,.054,.057,.04).rotation.z=.55*j
     else foliage(plant,0,3,.46,.285,.54)
    }
-  }else if(crop===0)carrots(row,stage===3)
-  else if(crop===1)tomatoes(row,stage===3)
-  else squash(row,stage===3)
+  }else if(crop===0)carrots(row)
+  else if(crop===1)tomatoes(row)
+  else squash(row)
  }
- batch(g)
- return g
+ batch(shoots)
+ const meshes=shoots.children as InstancedMesh[]
+ const leaves=meshes.filter(m=>m.geometry===forms.leaf).map(m=>({m,base:restPose(m)}))
+ const produceBatch=meshes.find(m=>m.geometry===produce[crop])
+ const fruitBases=produceBatch?restPose(produceBatch):[]
+ if(produceBatch){
+  // Keep the produce independent so the picking arc never lifts soil,
+  // trellises or the label. Instance colours belong to this plot only.
+  g.add(produceBatch)
+  produceBatch.name='produce'
+  produceBatch.material=finish
+ }
+ const temp=new Matrix4(),rotation=new Matrix4(),color=new Color()
+ let lastHeight=-1,lastPick=-1
+ function update(t:number,age:number,pick:number){
+  const growth=MathUtils.smoothstep(age,0,.74)
+  const from=stage===3?.79:stage===2?.34:.13,to=stage===2?.79:1
+  const height=MathUtils.lerp(from,to,growth)
+  const yieldScale=1-MathUtils.smoothstep(pick,0,.86)
+  shoots.scale.y=height*Math.max(.005,yieldScale)
+  tag.scale.y=Math.max(.005,yieldScale)
+  for(const {m,base} of leaves){
+   for(let i=0;i<m.count;i++){
+    const rest=base[i]!,e=rest.elements
+    const phase=1.47*(plot.position.x+e[12])+.8*(plot.position.z+e[14])
+    const tilt=.118*Math.sin(t*2.37-phase)+.057*Math.cos(4.01*t+phase+i)
+    // Local leaf bases sit at zero. Post-multiplication keeps each base
+    // attached to its own branch, even during an accelerated growth cycle.
+    m.setMatrixAt(i,temp.multiplyMatrices(rest,rotation.makeRotationZ(tilt)))
+   }
+   m.instanceMatrix.needsUpdate=true
+  }
+  if(!produceBatch||height===lastHeight&&lastPick===pick)return
+  lastHeight=height;lastPick=pick
+  const lift=MathUtils.smoothstep(pick,0,1)
+  color.copy(unripe[crop]!).lerp(ripe[crop]!,stage===3?growth:0)
+  const size=height*(1-.95*lift)
+  for(let i=0;i<fruitBases.length;i++){
+   const m=fruitBases[i]!.elements
+   temp.makeScale(size,size,size)
+   temp.setPosition(m[12]*(1-lift),height*m[13]*(1-lift)+.49*lift+.38*Math.sin(lift*Math.PI),
+    m[14]*(1-lift)+.47*lift)
+   produceBatch.setMatrixAt(i,temp)
+   produceBatch.setColorAt(i,color)
+  }
+  produceBatch.instanceMatrix.needsUpdate=true
+  produceBatch.instanceColor!.needsUpdate=true
+  produceBatch.boundingSphere=null
+ }
+ return {g,update}
 }
 
 export function bed(root:Group,frame:Group,x:number,z:number,index:number){
@@ -107,19 +194,34 @@ export function bed(root:Group,frame:Group,x:number,z:number,index:number){
  soil.name='plot-'+index
  const glint=carve('spark',soil,0xffe574,-.746,1.089,.389,.104,.163,.043)
  glint.visible=false
- const cache=new Map<number,Group>()
- let previous=-2
- let shown:Group|undefined
+ type Pose=ReturnType<typeof plants>
+ const cache=new Map<number,Pose>()
+ let previous=-2,changed=-Infinity,pickAge=0
+ let shown:Pose|undefined,picked:Pose|undefined
  return (stage:number,crop:number,t:number)=>{
   const key=stage<0?-1:crop*4+stage
   if(key!==previous){
-   if(shown)shown.visible=false
+   // The shared garden already delays a change until hand contact. Begin
+   // here, without a second timer or a command to mutate either save.
+   if(picked)picked.g.visible=false
+   picked=key<0&&previous%4===3?shown:undefined
+   if(picked)pickAge=t-changed
+   if(shown&&!picked)shown.g.visible=false
+   shown=undefined
    if(key>=0){
     shown=cache.get(key)??plants(soil,stage,crop)
     cache.set(key,shown)
-    shown.visible=true
+    shown.g.visible=true
    }
+   changed=previous===-2?-Infinity:t
    previous=key
+  }
+  const age=t-changed
+  shown?.update(t,age,0)
+  if(picked){
+   const pick=age/.36
+   if(pick>=1){picked.g.visible=false;picked=undefined}
+   else picked.update(t,pickAge+age,pick)
   }
   glint.visible=stage===3
   if(glint.visible){

@@ -6,7 +6,7 @@ import type {Region} from '../world/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
 export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
- region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false){
+ region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow=false){
  const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
  let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
  const busy=()=>!!done
@@ -44,7 +44,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  }
  const walk:Walk=(x,z,arrive)=>begin(actors.map((_,i)=>i===active()?{x,z}:null),arrive)
  function dock(arrive:()=>void,alone:boolean){
-  begin([...landing(region(),seed())].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive)
+  begin([...landing(region(),seed(),guestRow)].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive)
  }
  function step(elapsed:number){
   const distances=[0,0]
@@ -69,5 +69,5 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   })
   return distances
  }
- return {walk,busy,dock,step,cancel}
+ return {walk,busy,dock,step,cancel,path:()=>paths[active()]??[]}
 }

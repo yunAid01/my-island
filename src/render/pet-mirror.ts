@@ -51,7 +51,7 @@ function fittingRoom(){
   select(id)
   pet.dress('base')
   pet.move(.05,0,.04)
-  focus(id==='dragon'?.67:.62,id==='dragon'?.77:.69)
+  focus(id==='dragon'?.715:.62,id==='dragon'?.795:.69)
   turn(0)
   icon=document.createElement('canvas')
   icon.width=icon.height=104
@@ -90,7 +90,7 @@ function fittingRoom(){
  function show(id:PetId,look:PetLook){
   select(id)
   const bunny=look==='bunny',dragon=id==='dragon'
-  focus(bunny?.8:.61,bunny?(dragon?1.08:1.02):dragon?.96:.87)
+  focus(dragon?(bunny?.86:.76):bunny?.8:.61,bunny?(dragon?1.12:1.02):dragon?1.026:.87)
   pet.dress(look)
   pet.move(performance.now()*.001,0,.04)
   turn(turntable.rotation.y)
@@ -138,6 +138,16 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
    }
    options.append(button)
   }
+  const motion=document.createElement('select')
+  motion.setAttribute('aria-label','용용이 이동 방식 (이 기기)')
+  motion.style.gridColumn='1 / -1'
+  motion.innerHTML='<option value="free">자유롭게 걷고 날기</option><option value="walk">걸어서 따라오기</option><option value="fly">날아서 따라오기</option>'
+  motion.value=team.dragonMode()
+  motion.onchange=()=>{
+   const mode=motion.value
+   if(id==='dragon'&&(mode==='free'||mode==='walk'||mode==='fly'))team.dragonMode(mode)
+  }
+  options.append(motion)
   mirror.open(stage)
   stage.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>mirror.rotate(i?Math.PI/4:-Math.PI/4))
   function update(){
@@ -148,7 +158,8 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
    for(const b of options.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look))
    mirror.show(id,look)
-   const home=id==='plaza'||id==='dragon'?'광장':'산책'
+   motion.hidden=id!=='dragon'
+   const home=id==='plaza'?'광장':'산책'
    status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+names[look]
   }
   update()

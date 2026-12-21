@@ -1,21 +1,56 @@
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
-import {readPose,type Pose} from '../world/pair.ts'
+import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
-export function connect(role:number,channel:string,revision:()=>number|null=()=>0){
+
+type Revision=()=>number|null
+type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
+type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,string>}
+const roles=[0,1,2,3]
+const timeout=8500
+
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string){
+ if(!isRole(role))throw Error('Unknown player role')
+ // Only the owners receive the separate channel name. Never downgrade to
+ // publishing their saved state on the guest channel on a reconnect.
+ const owners=role<2&&privateChannel&&privateChannel!==channel?room(role,privateChannel,revision,true):null
+ const lobby=room(role,channel,owners?()=>revision()===null?null:0:revision,false)
+ const get=(i:number)=>owners&&i<2?owners.get(i):lobby.get(i)
+ return {
+  get,partner:()=>get(role^1),
+  others:()=>roles.map(get).filter((p):p is Pose=>!!p),
+  listen:lobby.listen,chat:lobby.chat,ready:lobby.ready,
+  update(p:Pose){
+   if(p.role!==role)return
+   owners?.update(p)
+   lobby.update(publicPose(p))
+  },
+  stop(){owners?.stop();lobby.stop()}
+ }
+}
+
+function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
  let receive:((msg:Chat)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
- const retries=new Map<string,{message:Chat,start:number,attempts:number}>()
+ const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
- let session='',peerSession='',peerRevision=0
- function canChat(){
-  return revision()!==null&&ready&&socket.readyState===1&&!!peer&&Date.now()-received<=8500
- }
- function transmit(message:Chat,retry=false){
-  send('broadcast',{type:'broadcast',event:'chat',payload:{...message,session,to:retry?peerSession:undefined}})
- }
+ const peers=new Map<number,Peer>()
+ const retired=new Map<string,number>()
  const topic='realtime:walk-'+channel
+ let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
- let received=0,peer:Pose|null=null,latest:Pose|null=null,last='',sent=0,pong=0
+ let latest:Pose|null=null,last='',sent=0,pong=0
+
+ function current(i:number){
+  const slot=peers.get(i)
+  if(slot&&Date.now()-slot.received<=timeout)return slot
+  peers.delete(i)
+ }
+ function canChat(){
+  return revision()!==null&&ready&&socket.readyState===1&&roles.some(current)
+ }
+ function transmit(message:Chat,to?:string){
+  send('broadcast',{type:'broadcast',event:'chat',payload:{...message,session,to}})
+ }
  function send(event:string,payload:object,ref=String(++seq)){
   if(socket?.readyState===1)socket.send(JSON.stringify({topic:event==='heartbeat'?'phoenix':topic,event,payload,ref,join_ref:'1'}))
  }
@@ -36,45 +71,58 @@ export function connect(role:number,channel:string,revision:()=>number|null=()=>
     }
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
-    if(m.payload?.event==='chat'){
-     const packet=m.payload.payload,msg=readChat(packet,role)
-     if(msg&&receive&&(packet.to===undefined||packet.to===session)){
-      // Repeat the receipt if it was lost, but never append the same line twice.
-      if(!accepted.has(msg.id)){
-       receive(msg)
-       accepted.add(msg.id)
-       if(accepted.size>historyLimit)accepted.delete(accepted.values().next().value!)
-      }
-      send('broadcast',{type:'broadcast',event:'chat-received',payload:{role,id:msg.id,to:packet.session}})
+    const packet=m.payload?.payload
+    if(!packet||!isRole(packet.role)||packet.role===role||privateRoom&&packet.role>=2)return
+    const id=packet.session
+    if(id!==undefined&&(typeof id!=='string'||!/^[-\w]{1,64}$/.test(id)))return
+    if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
+    const previous=current(packet.role)
+    if(m.payload.event==='pose'){
+     const next=readPose(packet,role)
+     if(!next)return
+     const now=Date.now(),version=packet.revision??0,n=packet.serial??0
+     if(!Number.isSafeInteger(version)||version<0||!Number.isSafeInteger(n)||n<0)return
+     if(previous&&version<previous.revision)return
+     if(previous&&previous.session===(id??'')){
+      if(previous.serial&&n<=previous.serial)return
+     }else{
+      // Once a slot moves to a new phone, ignore delayed snapshots from its old session.
+      for(const [token,until] of retired)if(now>until)retired.delete(token)
+      if(retired.has(id)&&previous&&version<=previous.revision)return
+      if(previous?.session)retired.set(previous.session,now+timeout)
+      if(retired.size>historyLimit)retired.delete(retired.keys().next().value!)
+      last=''
      }
+     peers.set(next.role,{pose:privateRoom?next:publicPose(next),session:id??'',revision:version,serial:n,received:now})
      return
     }
-    if(m.payload?.event==='chat-received'){
-     const ack=m.payload.payload
-     if(ack?.role===1-role&&typeof ack.id==='string'&&(ack.to===undefined||ack.to===session)){
-      retries.delete(ack.id)
-      receipt(ack.id)
+    if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
+    if(m.payload.event==='chat'){
+     const msg=readChat(packet,role)
+     if(!msg||!receive)return
+     const key=msg.role+':'+msg.id
+     if(!accepted.has(key)){
+      receive(msg)
+      accepted.add(key)
+      if(accepted.size>historyLimit*3)accepted.delete(accepted.values().next().value!)
      }
-     return
-    }
-    if(m.payload?.event!=='pose')return
-    const next=readPose(m.payload.payload,role)
-    if(next){
-     const id=m.payload.payload.session
-     const nextSession=typeof id==='string'&&/^[\w-]{1,64}$/.test(id)?id:''
-     // A previous phone or tab can still be broadcasting while the new one resumes.
-     const version=m.payload.payload.revision
-     const nextRevision=Number.isSafeInteger(version)&&version>=0?version:0
-     if(peer&&Date.now()-received<8500&&nextRevision<peerRevision)return
-     peerRevision=nextRevision
-     if(nextSession!==peerSession)retries.clear()
-     peerSession=nextSession
-     peer=next;received=Date.now()
+     send('broadcast',{type:'broadcast',event:'chat-received',payload:{role,id:msg.id,to:id,session}})
+    }else if(m.payload.event==='chat-received'&&typeof packet.id==='string'){
+     const entry=retries.get(packet.id)
+     if(!entry){
+      if(packet.to===undefined)receipt(packet.id)
+      return
+     }
+     const target=entry.waiting.get(packet.role)
+     if(target===undefined||target!==(id??previous?.session??''))return
+     entry.waiting.delete(packet.role)
+     if(!entry.waiting.size){retries.delete(packet.id);receipt(packet.id)}
     }
    }catch{return}
   }
   ws.onclose=()=>{
-   ready=false;peer=null;peerSession='';retries.clear()
+   if(ws!==socket)return
+   ready=false;peers.clear();retired.clear();retries.clear()
    if(!closed)setTimeout(open,Math.min(30000,1000*2**attempt++))
   }
  }
@@ -88,31 +136,39 @@ export function connect(role:number,channel:string,revision:()=>number|null=()=>
   const now=Date.now()
   for(const [id,entry] of retries){
    const age=now-entry.start
-   if(!canChat()||age>=6000){retries.delete(id);continue}
-   if(age>=900*2**entry.attempts){
-    if(++entry.attempts>=3)retries.delete(id)
-    transmit(entry.message,true)
+   if(age>60000){retries.delete(id);continue}
+   if(age>=6000||entry.attempts>=3||age<900*2**entry.attempts||!canChat())continue
+   entry.attempts++
+   for(const [r,target] of entry.waiting){
+    if(target&&current(r)?.session===target)transmit(entry.message,target)
    }
   }
   const version=revision()
   if(!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
   const value=JSON.stringify(latest)+':'+version
-  if(now-sent<(last===value||!peer?1800:140))return
+  if(last&&now-sent<(last===value||!roles.some(current)?1800:120))return
   last=value;sent=now
-  send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version}})
- },75)
+  send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
+ },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
   chat:(message:Chat)=>{
-   if(!canChat())return false
-   // Older clients do not announce a session. Send once without replay in that case.
-   if(peerSession&&retries.size<historyLimit)retries.set(message.id,{message,start:Date.now(),attempts:0})
-   transmit(message)
+   if(!canChat()||message.role!==role)return false
+   const clean=readChat(message,role^1)
+   if(!clean)return false
+   const waiting=new Map<number,string>()
+   for(const i of roles){
+    const slot=current(i)
+    if(slot)waiting.set(i,slot.session)
+   }
+   if(retries.size>=historyLimit)retries.delete(retries.keys().next().value!)
+   retries.set(clean.id,{message:clean,start:Date.now(),attempts:0,waiting})
+   transmit(clean)
    return true
   },
   update:(p:Pose)=>{latest=p},
-  partner:()=>{if(Date.now()-received>8500)peer=null;return peer},
+  get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
-  stop:()=>{closed=true;ready=false;retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close()}
+  stop:()=>{closed=true;ready=false;peers.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close()}
  }
 }
