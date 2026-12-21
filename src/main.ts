@@ -128,6 +128,7 @@ el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 window.onkeydown=e=>{
+ if(room.editing())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
@@ -223,7 +224,7 @@ const animateHome=life(home,'home',0)
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
-const room=interior(scene,reset)
+const room=interior(scene,reset,()=>active)
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
