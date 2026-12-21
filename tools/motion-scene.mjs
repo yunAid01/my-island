@@ -182,3 +182,26 @@ export async function study(){
  renderer.dispose()
  return {glb:await take.finish(),sheet:sheet.toDataURL('image/jpeg',.92).split(',')[1]}
 }
+
+// Four seconds at 24 fps. Keep the panel clock separate from the
+// character clock, exactly as when a visitor opens the second line.
+export async function porch(){
+ const cast=new T.Group(),take=recorder()
+ const rigs=residents.map(([spec],i)=>{
+  const rig=neighborModel(cast,spec)
+  neighborProps(rig,spec.prop)
+  rig.root.name=['Kang','Park','Min','Hyoseon'][i]
+  rig.root.position.x=2*i-3
+  rig.root.rotation.y=[.13,-.1,.09,-.16][i]
+  return rig
+ })
+ for(let frame=0;frame<96;frame++){
+  const t=frame/24
+  for(const [i,rig] of rigs.entries()){
+   const line=frame<48?0:1,seconds=t-2*line
+   rig.animate(1+t+.73*i,0,true,seconds>.08&&seconds<1.55,{line,seconds})
+  }
+  take.sample(cast,t)
+ }
+ return take.finish()
+}

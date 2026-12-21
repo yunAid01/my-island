@@ -52,6 +52,7 @@ const server=createServer(async(req,res)=>{
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  await capture(browser)
+ await capture(browser,true)
  const clients=await Promise.all([0,1].map(async role=>{
   const page=await browser.newPage({viewport:{width:480,height:680}})
   await page.goto('http://127.0.0.1:4173/')
@@ -208,8 +209,13 @@ try{
   assert.equal(await page.innerText('#neighborName'),'강')
   assert.equal(await page.innerText('#neighborPanel .letter'),'부탁 받기')
   await page.waitForSelector('#neighborPanel .outfit')
+  await page.waitForTimeout(900)
+  await page.screenshot({path:'screen-cake-'+width+'.jpg'})
+  await page.click('#neighborPanel .next')
+  assert.match(await page.innerText('.neighborLine'),/촛불/)
   await page.click('#neighborPanel .outfit')
   assert.match(await page.innerText('.neighborLine'),/파도/)
+  assert.equal(await page.innerText('#neighborPanel .next'),'다음 이야기')
   await page.waitForTimeout(750)
   await page.screenshot({path:'screen-neighbor-'+width+'.jpg'})
   await page.click('#neighborPanel .letter')
