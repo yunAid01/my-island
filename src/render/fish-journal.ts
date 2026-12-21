@@ -36,7 +36,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   catch{temporary=true}
   return !temporary
  }
- let page:Page='bag',region='',period=''
+ let page:Page='bag',region='',period='',query=''
  modal.setAttribute('aria-labelledby','bagOwner')
  modal.style.setProperty('--bag-sprites','url("'+bagAtlas+'")')
  modal.onpointerdown=e=>{
@@ -48,6 +48,15 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   // Keep input in the dialog, including Space, Enter and the game's hotkeys.
   e.stopPropagation()
   if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  if(e.target instanceof HTMLInputElement){
+   if(e.code!=='Escape')return
+   if(e.target.value){
+    e.preventDefault()
+    e.target.value=''
+    e.target.dispatchEvent(new Event('input'))
+    return
+   }
+  }
   if(e.code==='Escape'||e.code==='KeyB'){
    e.preventDefault()
    modal.close()
@@ -61,7 +70,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function show(next:Page='bag'){
   reset()
-  if(next!==page||!modal.open){region='';period=''}
+  if(next!==page||!modal.open){region='';period='';query=''}
   page=next
   const user=active()?'박꾸익':'윤꾸익',stock=inventory()
   const owned=Object.values(book()).reduce((n,e)=>n+e.count,0)
@@ -89,7 +98,8 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  function renderFish(host:HTMLElement,view:Exclude<Page,'bag'>){
   const tank=view==='tank',guide=view==='guide'
   host.innerHTML=(tank?'<button id="visitTank">동쪽 집 옆 수족관으로</button>':
-   '<div class="catchFilters"><select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+
+   '<div class="catchFilters"><input type="search" id="fishSearch" maxlength="32" autocomplete="off" placeholder="물고기 이름 또는 번호" aria-label="발견한 물고기 이름 또는 도감 번호 검색">'+
+    '<select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+
     names.map((name,i)=>'<option value="'+ids[i]+'">'+name+'</option>').join('')+
     '</select><select id="fishPeriod" aria-label="물고기 분류"><option value="">전체</option>'+
     (guide?'<option value="found">발견</option><option value="missing">미발견</option>':'')+
@@ -143,19 +153,25 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   })
   const island=host.querySelector<HTMLSelectElement>('#fishFilter')
   const kind=host.querySelector<HTMLSelectElement>('#fishPeriod')
+  const search=host.querySelector<HTMLInputElement>('#fishSearch')
   const total=host.querySelector('output')
   function filter(){
    let count=0
    rows.forEach((row,i)=>{
-    const visible=findCatch(row,region,period)
+    const visible=findCatch(row,region,period,query)
     cards[i]!.hidden=!visible
     if(visible)count++
    })
    if(total)total.value=count+'종'
    message.hidden=count>0
    message.textContent=tank?'잡은 물고기를 기증하면 여기서 만날 수 있어요.':
+    query.trim()&&guide?'찾는 물고기가 없어요. 미발견 물고기는 도감 번호로 찾아보세요.':
     rows.length?'이 조건에 맞는 물고기가 없어요.':'아직 잡은 물고기가 없어요. 낚시터에서 만나 봐요!'
    host.scrollTop=0
+  }
+  if(search){
+   search.value=query
+   search.oninput=()=>{query=search.value;filter()}
   }
   if(island&&kind){
    island.value=region;kind.value=period

@@ -39,3 +39,25 @@ test('catch filters combine island, time and discovery with counts staying disti
  assert.equal(catalog(book,[book,other],'tank').length,2)
  assert.equal(guide[0].entry.best,31)
 })
+test('quantity order keeps tied crops in catalog order and never changes saved stacks',()=>{
+ const home=settlement(null)
+ home.wood=11;home.worms=0;home.stock=[2,30,2]
+ const before=structuredClone(home)
+ assert.deepEqual(supplies(home,false,true).map(r=>r.id),['tomato','wood','carrot','pumpkin','worm'])
+ assert.deepEqual(supplies(home,true,true).map(r=>r.id),['tomato','wood','carrot','pumpkin'])
+ assert.deepEqual(home,before)
+})
+test('search combines with filters and respects undiscovered fish silhouettes',()=>{
+ const book={},other={}
+ record(book,fish[0].name,22)
+ record(other,fish[1].name,16);donate(other,fish[1].name)
+ const guide=catalog(book,[book,other],'guide')
+ assert.ok(findCatch(guide[0],'home','day',' 귤 빛 '))
+ assert.ok(findCatch(guide[0],'home','day','귤빛'.normalize('NFD')))
+ assert.equal(findCatch(guide[0],'home','night','귤빛'),false)
+ assert.equal(findCatch(guide[1],'home','night','달점'),false)
+ assert.equal(findCatch(guide[1],'home','missing','002'),true)
+ assert.equal(guide.filter(row=>findCatch(row,'','','1')).length,1)
+ assert.equal(guide.filter(row=>findCatch(row,'','','108')).length,1)
+ assert.equal(guide.filter(row=>findCatch(row,'','','   ')).length,108)
+})

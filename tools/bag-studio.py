@@ -8,7 +8,7 @@ import bpy
 from mathutils import Vector as V
 
 root = Path(__file__).resolve().parents[1]
-preview = root / '.local-only' / 'bag-atlas.png'
+preview = root / '.local-only' / 'bag-atlas.webp'
 preview.parent.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -16,21 +16,22 @@ scene.name = 'Winter harvest'
 render = scene.render
 render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 16
-scene.cycles.use_denoising = True
+# Use direct sampling on Blender builds without OpenImageDenoise.
+scene.cycles.samples = 64
+scene.cycles.use_denoising = False
 scene.cycles.max_bounces = 4
 render.film_transparent = True
 render.resolution_x, render.resolution_y = 864, 144
 render.resolution_percentage = 100
-render.image_settings.file_format = 'PNG'
+render.image_settings.file_format = 'WEBP'
 render.image_settings.color_mode = 'RGBA'
-render.image_settings.compression = 90
+render.image_settings.quality = 95
 render.filepath = str(preview)
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
-scene.view_settings.exposure = -.32
+scene.view_settings.exposure = -.43
 scene.world = bpy.data.worlds.new('Open sky')
-scene.world.color = (.56, .60, .72)
+scene.world.color = (.42, .48, .62)
 bpy.ops.object.camera_add(location=(0, 0, 15))
 scene.camera = bpy.context.object
 scene.camera.data.type = 'ORTHO'
@@ -67,7 +68,7 @@ cream = paint('Glints', 'fff4db', .22)
 gold = paint('Honey gold', 'ffb619', .29, .55)
 light_gold = paint('Raised gold', 'ffe276', .24, .43)
 amber = paint('Struck gold', 'd97a04', .38, .46)
-ink = paint('Cocoa', '3e1a27', .28)
+ink = paint('Cocoa', '310f1b', .32)
 
 
 def node(parent, pos=(0, 0, 0), data=None, name='Detail'):
@@ -207,7 +208,7 @@ def timber(p):
 
 
 def worm(p):
-    pink = paint('Berry', 'fa6685', .34)
+    pink = paint('Berry', 'f75984', .34)
     band = paint('Guava', 'ff9792', .39)
     cheek = paint('Warm cheeks', 'ef355d')
     # One continuous tube follows the curl. Annuli compress toward the tail.
@@ -239,7 +240,7 @@ def worm(p):
     head.rotation_euler.z = -.155
     oval(head, pink, (0, 0, 0), .354, .319, .31)
     for s in (-1, 1):
-        oval(head, ink, (.139*s, .032, .285), .039, .058, .027)
+        oval(head, ink, (.139*s, .032, .285), .043, .065, .029)
         oval(head, cream, (.139*s-.009, .052, .309), .013)
         oval(head, cheek, (.2*s, -.047, .254), .055, .031, .021)
     cord(head, ink, [(-.065, -.038, .307), (0, -.084, .302), (.065, -.038, .307)], .016,
@@ -248,7 +249,7 @@ def worm(p):
 
 
 def carrot(p):
-    orange = paint('Mandarin', 'ff7515')
+    orange = paint('Mandarin', 'ff6711')
     line = paint('Root creases', 'ba4211')
     p.rotation_euler = (.14, 0, -.727)
     levels = [(-1.134, .014), (-1.08, .08), (-.839, .158), (-.458, .262),
@@ -265,7 +266,7 @@ def carrot(p):
 
 def tomato(p):
     p.rotation_euler = (.525, 0, .185)
-    ruby = paint('Ripe tomato', 'f12d18', .285)
+    ruby = paint('Ripe tomato', 'f22313', .265)
     levels = [(-.734, .055), (-.74, .289), (-.67, .513), (-.464, .738),
               (-.196, .846), (.113, .891), (.396, .795), (.618, .649), (.743, .434),
               (.702, .26), (.534, .114), (.492, .041)]
@@ -283,7 +284,7 @@ def tomato(p):
 
 def pumpkin(p):
     p.rotation_euler = (.387, 0, -.082)
-    flesh = paint('Harvest', 'ff8e0a', .355)
+    flesh = paint('Harvest', 'ff8805', .44)
     stem = paint('Old vine', '76502b')
     levels = [(-.582, .048), (-.694, .29), (-.677, .5), (-.59, .71), (-.417, .88),
               (-.155, .956), (.144, .948), (.418, .861), (.604, .702), (.674, .515),
@@ -354,8 +355,9 @@ for index, (build, extent) in enumerate(zip((timber, worm, carrot, tomato, pumpk
                                             (1.81, 1.73, 1.806, 1.72, 1.80, 1.72))):
     fit(index, build, extent)
 
+bpy.ops.wm.save_as_mainfile(filepath=str(preview.with_suffix('.blend')), compress=True)
 bpy.ops.render.render(write_still=True)
 data = b64encode(preview.read_bytes()).decode('ascii')
 out = root / 'src/render/bag-atlas.ts'
 out.write_text("// Rendered by tools/bag-studio.py · wood, bait, carrot, tomato, pumpkin, miles\n"
-               "export const bagAtlas='data:image/png;base64,"+data+"'\n", encoding='utf8')
+               "export const bagAtlas='data:image/webp;base64,"+data+"'\n", encoding='utf8')

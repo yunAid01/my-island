@@ -84,6 +84,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook h3{margin:0;font-weight:850;font-size:16px;letter-spacing:-.04em}
 #fishBook .shelfTitle button{background:#e6f1df;display:flex;align-items:center;gap:5px;font-size:13px;padding:6px 12px;min-height:32px}
 #fishBook .shelfTitle svg{width:20px}
+#fishBook #quantitySort{margin-left:auto}
 #fishBook .toolSlots,#fishBook .itemSlots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #fishBook .itemSlots{grid-template-columns:repeat(5,minmax(0,1fr))}
 #fishBook .toolSlots button,#fishBook .itemSlots button{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;background:#f8ebcd;border-radius:20px;min-width:0;padding:8px 2px;position:relative;box-shadow:inset 0 3px #aa87551e;line-height:1.3;letter-spacing:-.04em}
@@ -111,12 +112,17 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .stamp.earned canvas{background:#f8d883;border:2px solid #db9d33;filter:none;opacity:1;transform:rotate(-8deg)}
 #fishBook small{font-size:12px;letter-spacing:-.03em;color:#536958;font-weight:600}
 #fishBook .bagFoot{padding:9px 8px;text-align:center;font-size:12px;flex:none;color:#577264;background:#f3eedb}
-#fishBook .catchFilters{display:flex;align-items:center;gap:7px;position:sticky;top:-14px;padding:10px 0;margin-top:-10px;z-index:1;background:#fff9e9}
+#fishBook .catchFilters{display:grid;grid-template-columns:minmax(0,1fr) auto auto 48px;align-items:center;gap:7px;position:sticky;top:-14px;padding:10px 0;margin-top:-10px;z-index:1;background:#fff9e9}
 #fishBook select{font:inherit;font-size:14px;border:1px solid #c5d9bd;border-radius:16px;padding:7px 10px;background:#f1f5e2;color:#174f48;min-width:0}
-#fishBook output{font-size:13px;margin-left:auto}
+#fishBook #fishSearch{font-size:16px;width:100%;min-width:0;margin:0;border-radius:16px;padding:7px 12px;background:#fffefd;border:1px solid #dcd1b1;text-align:left;color:#174f48}
+#fishBook #fishSearch::placeholder{font-size:13px;color:#637873}
+#fishBook output{font-size:13px;text-align:right;white-space:nowrap}
 #fishBook .fishGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #fishBook article{background:#eaf3df;padding:12px 6px;border-radius:20px;display:grid;grid-template-rows:auto 48px auto auto;justify-items:center;align-items:center;gap:4px;text-align:center;word-break:keep-all}
-#fishBook article svg{width:75px}
+#fishBook article svg{width:75px;max-width:100%}
+#fishBook article>*{max-width:100%;min-width:0;overflow-wrap:anywhere}
+#fishBook .stamp>*{max-width:100%;overflow-wrap:anywhere}
+#fishBook .catchFilters:focus-within{z-index:2}
 #fishBook article button{font-size:12px;background:#fff8e4;padding:8px 12px;min-width:80%}
 #fishBook article>button:first-of-type,#fishBook #visitTank{background:#157264;color:#fff8e4}
 #fishBook article button:disabled{opacity:.65;cursor:default}
@@ -137,13 +143,15 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  #fishBook nav{padding:7px;gap:1px}
  #fishBook nav button{font-size:clamp(11px,3.15vw,14px)}
  #fishBook .bagBody{padding:10px 12px}
- #fishBook .catchFilters{top:-10px}
+ #fishBook .catchFilters{top:-10px;grid-template-columns:1fr 1fr 44px}
+ #fishBook #fishSearch{grid-column:1 / -1}
+ #fishBook select{width:100%}
  #fishBook .toolSlots,#fishBook .itemSlots{gap:6px}
  #fishBook .toolSlots{grid-template-columns:repeat(3,minmax(0,1fr))}
  #fishBook .toolSlots button{min-height:72px;padding:6px 4px;justify-content:center;gap:0;border-radius:16px}
  #fishBook .toolSlots svg{width:31px;margin:0}
  #fishBook .itemSlots button{border-radius:14px;font-size:13px;padding:7px 2px}
- #fishBook .itemSlots .bagSprite{width:40px}
+ #fishBook .itemSlots .bagSprite{width:46px}
  #fishBook .animalKit span{font-size:12px;gap:2px}
  #fishBook .animalKit b{font-size:12px}
  #fishBook .animalKit svg{width:22px}
@@ -153,7 +161,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  #fishBook .stamp small{font-size:11px}
 }
 @media(max-width:360px){#fishBook .bagTop>svg,#fishBook .animalKit h3{display:none}#fishBook .shelfTitle button{font-size:12px}}
-@media(max-height:520px){#fishBook .bagFoot{display:none}#fishBook .bagTop{padding:5px 15px}#fishBook .bagTop>svg{width:30px}#fishBook nav{padding:4px 10px}}
+@media(max-height:520px){#fishBook .bagFoot{display:none}#fishBook .bagTop{padding:5px 15px}#fishBook .bagTop>svg{width:30px}#fishBook nav{padding:4px 10px}#fishBook .catchFilters{position:static}}
 @media(pointer:coarse){#fishBook kbd{display:none}}
 #hookHint{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);padding:11px 20px;color:#184d4c;background:#fff9de;border-radius:22px;width:max-content;max-width:90%;pointer-events:none}
 #game.fishing :is(aside,#note,#encounter,#pad,footer button:not(#fish)){display:none}

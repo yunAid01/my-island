@@ -17,7 +17,7 @@ export const tile=(i:number)=>'<i class="bagSprite" aria-hidden="true" style="ba
 export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const sheet=document.createElement('div')
  sheet.className='warehouse'
- sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
+ sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="quantitySort" aria-pressed="false">수량순</button><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
   '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
   '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
@@ -25,18 +25,24 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!
  const hint=sheet.querySelector<HTMLElement>('.stockHint')!
  const owned=sheet.querySelector<HTMLButtonElement>('#ownedOnly')!
+ const sort=sheet.querySelector<HTMLButtonElement>('#quantitySort')!
+ let byQuantity=false,selected=''
  function draw(only:boolean){
-  const rows=supplies(s,only)
+  const rows=supplies(s,only,byQuantity)
+  const current=rows.find(row=>row.id===selected)
+  if(!current)selected=''
+  sort.setAttribute('aria-pressed',String(byQuantity))
   owned.setAttribute('aria-pressed',String(only))
   slots.replaceChildren()
-  hint.textContent=rows.length?'물건을 눌러 쓰임새와 판매가를 확인해 봐요.':'아직 가진 재료가 없어요.'
+  hint.textContent=current?current.hint:rows.length?'물건을 눌러 쓰임새와 판매가를 확인해 봐요.':'아직 가진 재료가 없어요.'
   for(const item of rows){
    const button=document.createElement('button')
    button.dataset.item=item.id
    button.dataset.count=String(item.count)
-   button.setAttribute('aria-pressed','false')
+   button.setAttribute('aria-pressed',String(item.id===selected))
    button.innerHTML=tile(item.tile)+'<strong>'+item.label+'</strong><b>× '+item.count.toLocaleString('ko')+'</b>'
    button.onclick=()=>{
+    selected=item.id
     for(const el of slots.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===button))
     hint.textContent=item.hint
    }
@@ -44,6 +50,10 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   }
  }
  draw(false)
+ sort.onclick=()=>{
+  byQuantity=!byQuantity
+  draw(owned.getAttribute('aria-pressed')==='true')
+ }
  owned.onclick=()=>draw(owned.getAttribute('aria-pressed')!=='true')
  const album=sheet.querySelector('details')!
  const page=sheet.querySelector<HTMLElement>('.stampPage')!
