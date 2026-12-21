@@ -24,6 +24,15 @@ function bookcase(p:T.Group){
  batch(p)
 }
 
+export function teaCup(p:T.Object3D,color=0xffbc47){
+ const cup=group(p)
+ shape(cup,cylinder,color,0,.151,0,.128,.233,.128)
+ shape(cup,cylinder,cream,0,.229,0,.13,.026,.13)
+ shape(cup,cylinder,wood,0,.266,0,.109,.009,.109)
+ shape(cup,handle,color,.13,.152,0)
+ return cup
+}
+
 function teaTable(p:T.Group){
  p.name='tea-table'
  shape(p,cylinder,wood,0,.068,0,.45,.126,.45)
@@ -36,14 +45,14 @@ function teaTable(p:T.Group){
   box(cushion,teal,0,.118,0,.654,.236,.658)
   box(cushion,cream,0,.16,0,.664,.041,.67)
   oval(cushion,brass,0,.233,0,.055,.021,.055)
-  const cup=group(p,s*.308,.75,s*.201)
-  shape(cup,cylinder,cream,0,.018,0,.212,.039,.212)
-  shape(cup,cylinder,s<0?red:teal,0,.151,0,.128,.233,.128)
-  shape(cup,cylinder,wood,0,.266,0,.109,.009,.109)
-  shape(cup,handle,s<0?red:teal,s*.13,.152,0)
+  shape(p,cylinder,cream,s*.308,.768,s*.201,.212,.039,.212)
  }
+ teaCup(p,red).position.set(-.308,.75,-.201)
  for(let i=0;i<3;i++)shape(p,cylinder,honey,.019*i,.789+.064*i,-.32,.127,.061,.127)
  batch(p)
+ const cup=teaCup(p)
+ cup.position.set(.308,.75,.201)
+ return cup
 }
 
 function fireplace(p:T.Group){
@@ -66,12 +75,15 @@ function fireplace(p:T.Group){
  box(masonry,brass,0,.587,.452,1.55,.043,.048)
  batch(masonry)
  const flame=group(p,0,.433,-.036)
+ flame.name='hearth-fire'
  carve('flame',flame,0xff6b22,0,.421,0,.585,.553,.124)
  carve('flame',flame,0xffdf56,.048,.261,.17,.338,.347,.092)
  const glow=new T.PointLight(0xff9639,2.9,4.4)
+ glow.name='hearth-glow'
  glow.position.set(0,.991,.62)
  p.add(glow)
- return (t:number)=>{
+ return (t:number,lit:boolean)=>{
+  flame.visible=glow.visible=lit
   const flicker=Math.sin(8.53*t)*.11+.057*Math.cos(14*t)
   flame.scale.y=1+flicker
   glow.intensity=2.9+3*flicker
@@ -92,15 +104,31 @@ export function roomLayout(plan:HousePlan){
  box(wall,wood,bed.x,.28,bed.z,bed.w,.55,bed.d)
  box(wall,cream,bed.x,.61,bed.z,2.62,.32,3.92)
  box(wall,0xfffbeb,bed.x,.89,bed.z-1.3,1.91,.35,.81)
- box(wall,wood,dresser.x,.6,dresser.z,dresser.w,1.2,dresser.d)
- for(const i of [-1,0,1]){
+ const cabinet=group(wall,dresser.x,0,dresser.z)
+ box(cabinet,wood,0,.391,0,dresser.w,.782,dresser.d)
+ box(cabinet,wood,0,1.16,0,dresser.w,.08,dresser.d)
+ box(cabinet,wood,0,.957,-.688,dresser.w,.36,.09)
+ for(const s of [-1,1])box(cabinet,wood,s*1.29,.943,0,.105,.371,dresser.d)
+ for(const i of [-1,0]){
   box(wall,honey,dresser.x,.6+i*.36,dresser.z+.8,2.5,.33,.1)
   oval(wall,cream,dresser.x,.6+i*.36,dresser.z+.91,.09)
  }
  box(wall,0x538f7b,0,.016,depth/2-.25,2,.032,.5)
  batch(wall)
+ const drawer=group(root,dresser.x,.96,dresser.z+.8)
+ drawer.name='room-drawer'
+ box(drawer,honey,0,0,0,2.5,.33,.1)
+ oval(drawer,cream,0,0,.11,.09)
+ box(drawer,wood,0,-.128,-.681,2.42,.071,1.28)
+ for(const s of [-1,1])box(drawer,honey,s*1.172,0,-.684,.074,.286,1.285)
+ for(let i=-1;i<=1;i++)box(drawer,[teal,red,cream][i+1]!,i*.699,-.015,-.35,.642,.156,.514)
+ batch(drawer)
  if(books)bookcase(group(root,books.x,0,books.z))
- if(tea)teaTable(group(root,tea.x,0,tea.z))
- const animate=fire?fireplace(group(root,fire.x,0,fire.z)):undefined
- return {root,paint:roomFurnishings(root,plan),animate,plan}
+ const cup=tea?teaTable(group(root,tea.x,0,tea.z)):undefined
+ const hearth=fire?fireplace(group(root,fire.x,0,fire.z)):undefined
+ function animate(t:number,dt=0,opened=false,lit=true){
+  drawer.position.z=T.MathUtils.damp(drawer.position.z,dresser.z+.8+(opened?.67:0),13,dt)
+  hearth?.(t,lit)
+ }
+ return {root,paint:roomFurnishings(root,plan),animate,plan,drawer,cup}
 }

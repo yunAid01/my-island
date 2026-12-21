@@ -1,20 +1,10 @@
 import * as T from 'three'
-import {housePlan} from '../world/house-plan.ts'
-import {roomOptions,type RoomDecor} from '../world/room-decor.ts'
-import {contactShade} from './daylight.ts'
+import {cottagePlan} from '../world/cottage-plan.ts'
 import type {neighborModel} from './neighbor-model.ts'
-import {roomLayout} from './room-layout.ts'
+import {cottageHobby} from './cottage-hobbies.ts'
+import {cottageFurniture} from './cottage-furniture.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
-
-// Keep the resident's taste tied to their stable ID, not the current outfit or roster order.
-const homes:Record<string,{theme:string,decor:RoomDecor}>={
- kang:{theme:'여행 사진관',decor:{wall:1,floor:2,quilt:1,rug:3,bedside:1,cabinet:3}},
- 'park-pup':{theme:'강아지와 낮잠',decor:{wall:0,floor:0,quilt:0,rug:1,bedside:2,cabinet:1}},
- min:{theme:'왕관과 피아노',decor:{wall:2,floor:2,quilt:4,rug:0,bedside:1,cabinet:2}},
- hyoseon:{theme:'바다 유리방',decor:{wall:1,floor:1,quilt:3,rug:2,bedside:3,cabinet:2}},
- hyerin:{theme:'시루의 별밤',decor:{wall:3,floor:3,quilt:2,rug:4,bedside:2,cabinet:1}}
-}
 const cream=0xfff1cc,wood=0x83482f,ink=0x332840,gold=0xffbc3a,pink=0xf78987
 const lens=new T.CylinderGeometry(1,1,1,20)
 const hoop=new T.TorusGeometry(1,.23,10,36)
@@ -101,56 +91,36 @@ function keepsake(p:T.Group,id:string,accent:number){
  batch(p)
 }
 
-function curtains(root:T.Group,width:number,depth:number,accent:number){
- const trim=group(root,0,0,-depth/2+.449)
- for(const side of sides){
-  const x=side*(width/2-2.4)
-  box(trim,wood,x,3.526,0,2.951,.084,.107)
-  for(const s of sides){
-   oval(trim,gold,x+1.435*s,3.529,0,.102)
-   for(let j=0;j<3;j++)box(trim,accent,x+s*(1.036+j*.117),2.373,.055+j*.049,.199,2.246,.151).rotation.z=s*.083
-   box(trim,cream,x+s*1.194,2.061,.203,.508,.123,.125)
-  }
-  box(trim,cream,x,1.107,0,2.861,.121,.441)
- }
- batch(trim)
-}
-
 export function residentHome(id:string){
- const {theme,decor}=homes[id]!
- const plan=housePlan(2)
- const layout=roomLayout(plan)
- layout.paint(decor)
- const tint=roomOptions.quilt[decor.quilt]![1]
- const z=-plan.depth/2+.739,xShelf=1.04
- keepsake(group(layout.root,xShelf,0,z),id,tint)
- curtains(layout.root,plan.width,plan.depth,tint)
- for(const piece of [plan.bed,plan.dresser,plan.books,plan.tea,{x:xShelf,z,w:3.4,d:1.1}]){
-  if(!piece)continue
-  const shadow=group(layout.root,piece.x,0,piece.z)
-  shadow.scale.set(piece.w*1.58,1,piece.d*2.44)
-  contactShade(shadow,1)()
+ const plan=cottagePlan(id)
+ const root=new T.Group(),decor=group(root)
+ for(const piece of plan.items){
+  const anchor=group(decor,piece.x,0,piece.z)
+  anchor.rotation.y=piece.yaw
+  if(piece.kind==='hobby')cottageHobby(anchor,id)
+  else cottageFurniture(anchor,id,piece.kind)
  }
- const glow=new T.PointLight(id==='hyoseon'?0x9beeff:0xffc995,4,5.7)
- glow.position.set(.48,2.83,z+.866);layout.root.add(glow)
+ batch(decor)
+ const display=group(root,plan.display.x,0,plan.display.z)
+ display.scale.setScalar(.615)
+ keepsake(display,id,id==='park-pup'?0xe09841:0x43a588)
+ const glow=new T.PointLight(id==='hyoseon'?0x9beeff:0xffc995,2.5,4.3)
+ glow.position.set(0,1.98,plan.display.z+.8);root.add(glow)
  function welcome(host:ReturnType<typeof neighborModel>){
-  // Borrow the existing rig so clothing, expressions and hand-held items follow the resident.
   const npc=host.root,parent=npc.parent!,outside=npc.position.clone(),orientation=npc.quaternion.clone()
-  layout.root.add(npc);npc.position.set(-1.29,0,-.61);npc.rotation.y=.31
+  const visible=npc.visible
+  root.add(npc);npc.visible=true;npc.position.set(plan.host.x,.02,plan.host.z);npc.rotation.y=.31
   let age=0
   return {
-   clear(x:number,v:number){
-    return plan.clear(x,v)&&Math.hypot(x-npc.position.x,v-npc.position.z)>1.27&&
-     !(Math.abs(x-xShelf)<2.23&&Math.abs(v-z)<1.185)
-   },
+   clear:plan.clear,
    tick(dt:number,p:T.Vector3){
     age+=dt
     const turn=Math.atan2(p.x-npc.position.x,p.z-npc.position.z)-npc.rotation.y
     npc.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*4))
-    host.animate(age,0,age<1.76)
+    host.animate(age,0,age<1.76,Math.hypot(p.x-npc.position.x,p.z-npc.position.z)<1.85)
    },
-   leave(){parent.add(npc);npc.position.copy(outside);npc.quaternion.copy(orientation)}
+   leave(){parent.add(npc);npc.visible=visible;npc.position.copy(outside);npc.quaternion.copy(orientation)}
   }
  }
- return {...layout,theme,welcome}
+ return {root,plan,theme:plan.theme,welcome}
 }
