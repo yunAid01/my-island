@@ -2,7 +2,7 @@ import {validYard,type Yard} from './yard.ts'
 import {validOutfits,type PetOutfits} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
-import {isTool,type Tool} from './equipment.ts'
+import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
@@ -30,7 +30,7 @@ export function readPose(value:unknown,role:number):Pose|null{
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip))||p.role!==1-role||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
-  (!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
+  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
  return p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0

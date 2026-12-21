@@ -9,12 +9,15 @@ const options:readonly [Tool,string,string][]=[
  ['hammer','망치','<path d="M5 27L20 12" stroke="#a46337" stroke-width="5"/><path d="M11 9L17 3L29 15L23 21Z" fill="#80a0b6"/><path d="M10 10L18 2M22 22L30 14" stroke="#e6a939" stroke-width="4"/>'],
  ['axe','도끼','<path d="M6 27L23 6" stroke="#ad6335" stroke-width="5"/><path fill="#aacbdb" d="M13 4L22 7L29 13L23 23Q14 20 9 13Z"/><path stroke="#f3fdff" d="M12 13Q17 19 23 20"/><path d="M19 5L25 10" stroke="#d29a37" stroke-width="3"/>'],
  ['can','물뿌리개','<path d="M6 14V8Q12 1 18 8V14" stroke="#d49225" stroke-width="3"/><path d="M16 19L27 10L29 13L16 25" fill="#33b2a1"/><path d="M4 13H20V27H4Z" fill="#33b2a1"/><path d="M4 14H20M25 9L30 14" stroke="#edb843" stroke-width="3"/><path d="M12 16V24M8 20H16" stroke="#fff6ca"/>'],
+ ['sword','별빛 검','<path d="M8 21L20 5L29 3L26 12L12 24Z" fill="#a6def8"/><path d="M10 22L26 6" stroke="#fff"/><path d="M3 29L12 20" stroke-width="5"/><path d="M5 15Q8 22 18 27" stroke-width="4" stroke="#dd922f"/>'],
+ ['spear','파도 창','<path d="M4 29L22 10" stroke="#885434" stroke-width="4"/><path d="M15 12L28 3L23 17L18 16Z" fill="#75d6dd"/><path d="M12 13L21 21" stroke="#f4aa41" stroke-width="3"/><path d="M14 15Q6 11 3 15L10 18Z" fill="#ed7761"/>'],
  ['','맨손','<path d="M9 26L3 17Q3 13 7 15L10 18V7Q12 4 14 7V15V5Q16 2 18 5V15V7Q20 4 22 7V16V10Q24 7 26 10V20Q25 28 17 28Q12 28 9 26Z" fill="#ffddb3"/>']
 ]
 const helpText:Record<Tool,string>={
  rod:'물가에서 지렁이로 낚시를 해요.',net:'얕은 물에 다가가 작은 물고기를 떠요.',
  shovel:'빈 밭을 고르고 씨앗을 심어요.',hammer:'집을 고치거나 별채를 지을 때 써요.',
  axe:'사과나무를 베어 목재를 모아요.',can:'씨앗을 심은 밭에 한 번 물을 줘요.',
+ sword:'가까이 다가가 검을 휘둘러요.',spear:'한 걸음 떨어져 창으로 찔러요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
 export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean},current:Tool,choose:(tool:Tool)=>void){

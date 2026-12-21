@@ -1,5 +1,7 @@
+import {atelierMesh} from './atelier.ts'
 import {trophy} from './trophy.ts'
-import {celebrate} from '../world/celebrate.ts'
+import {castAction} from './cast-action.ts'
+import {scoopNet} from './cast-net.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
@@ -9,29 +11,24 @@ const red=0xef493d,gold=0xffbf48,navy=0x24404f,cream=0xfff7dc
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
 
 export function angling(scene:T.Scene){
- const root=group(scene),grip=group(root,-.48,.88,.31)
+ const root=group(scene),grip=group(root)
+ grip.name='rod-handle'
  root.visible=false
  const tube=new T.CylinderGeometry(1,1,1,10)
- shape(grip,tube,navy,0,0,0,.052,.53,.052).rotation.x=Math.PI/2
- for(const z of [-.25,.238])shape(grip,tube,gold,0,0,z,.058,.042,.058).rotation.x=Math.PI/2
- shape(grip,tube,red,-.07,-.094,-.133,.103,.11,.103).rotation.z=Math.PI/2
- oval(grip,gold,-.134,-.094,-.133,.028,.068,.068)
- batch(grip)
-
- const scoop=group(root)
- const hoop=group(scoop,0,0,1.58)
- shape(scoop,tube,0xb5773d,0,0,.54,.043,1.25,.043).rotation.x=Math.PI/2
- shape(hoop,new T.TorusGeometry(.47,.041,6,26),gold,0,0,0).rotation.x=Math.PI/2
- hoop.add(new T.Mesh(new T.ConeGeometry(.46,.49,14,4,true).translate(0,-.245,0).rotateZ(Math.PI),new T.MeshBasicMaterial({color:cream,wireframe:true})))
+ grip.add(atelierMesh('reel'))
+ const scoop=scoopNet(root),sample=castAction()
  const float=group(root)
+ float.name='cast-float'
  oval(float,cream,0,0,0,.119,.154,.119)
  oval(float,red,0,.071,0,.122,.105,.122)
  shape(float,tube,navy,0,.2,0,.021,.203,.021)
  oval(float,gold,0,.31,0,.048)
  batch(float)
  const fish=group(root),display=trophy(fish)
+ fish.name='cast-catch'
  const stars=Array.from({length:7},()=>carve('spark',root,gold,0,0,0,.12,.15,.075))
  const pool=group(root,0,0,3.45)
+ pool.name='cast-ripples'
  const ring=new T.RingGeometry(.942,1,40)
  ring.rotateX(-Math.PI/2)
  const ripples=Array.from({length:3},()=>new T.Mesh(ring,new T.MeshBasicMaterial({
@@ -59,96 +56,116 @@ export function angling(scene:T.Scene){
   rig.setMatrixAt(i,segment.matrix)
   end.copy(point)
  }
+ const wetPoint=new T.Vector3()
+ let last:Phase='idle',strikeYaw=0
  return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false)=>{
   root.visible=phase!=='idle'&&actor.visible
-  if(!root.visible)return
+  if(phase==='idle'||!actor.visible){last='idle';return}
   root.position.copy(actor.position)
-  root.rotation.y=actor.rotation.y
+  root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
-  const cast=phase==='cast'?ease(t/.7):1
-  const landed=phase==='caught',reel=landed||phase==='miss'?ease(t/.78):0
-  const bite=phase==='bite'?ease(t/.13)*(.7+.3*Math.sin(18*t)):0
-  const angle=.56+.87*(1-cast)+.49*reel-.19*bite+.018*Math.sin(t*4)
-  grip.rotation.set(-angle,-.27-.33*reel,0,'YXZ')
-  end.copy(grip.position)
-  for(let i=0;i<count;i++){
-   const u=(i+1)/count
-   const bend=angle-u*u*(.22+.47*bite+.51*Math.sin(Math.PI*reel))
-   const yaw=-.27-.33*reel
-   point.set(Math.sin(yaw)*Math.cos(bend),Math.sin(bend),Math.cos(yaw)*Math.cos(bend))
-   point.multiplyScalar(1.99/count).add(end)
-   link(i,.037-.021*u)
-  }
-  tip.copy(end)
+  const frame=sample(phase,t,net)
+  const {flight,bite,pitch,yaw,spring,pull,tug,hand}=frame
+  const landed=phase==='caught',miss=phase==='miss'
+  const reel=landed||miss?ease((t-.056)/.723):0
+  if(last!==phase)strikeYaw=actor.rotation.y
+  last=phase
+  // Ripples stay at the strike, even as the player turns towards the camera.
+  const bearing=landed?strikeYaw-actor.rotation.y:0
+  const reach=net?T.MathUtils.clamp(distance,1.49,1.85):distance
+  wetPoint.set(Math.sin(bearing)*reach,water+.042,Math.cos(bearing)*reach)
+  grip.visible=rig.visible=!net&&(!landed||t<.8)
+  float.visible=!net&&!landed
+  scoop.handle.visible=net&&t<.815
+  const hoop=net?scoop.swing(frame,t,water,distance):undefined
   const hook=float.position
-  hook.set(-1.01*(1-cast)-1.29*reel,
-   T.MathUtils.lerp(1.82,water+.056+.045*Math.sin(t*5)-.29*bite,cast)
-    +1.48*Math.sin(Math.PI*cast)+(2.09-water)*reel+.53*Math.sin(Math.PI*reel),
-   .94+(distance-.94)*cast-(distance-1.08)*reel)
-  if(landed){
+  const bobTime=phase==='cast'?t-.7:t
+  hook.copy(wetPoint)
+  hook.y+=.042*Math.sin(bobTime*5)-.297*(bite+tug)
+  // The line can disappear one frame before the hands support the fish.
+  // Keep solving the catch arc on late packets during that hand-off.
+  if(!net&&(landed||miss)){
    const arc=Math.sin(Math.PI*reel)
-   hook.x=-.10*reel+.19*arc*Math.sin(19*t)
-   hook.y=water+.04+(1.65-water)*reel+1.85*arc
+   hook.lerp(point.set(landed?-.37:-1.18,landed?1.582:1.495,.817),reel)
+   hook.x+=.177*arc*Math.sin(17*t)
+   hook.y+=(landed?1.583:.456)*arc
   }
-  float.rotation.z=.11*Math.sin(t*4)+bite*.48
-  for(let j=1;j<=cord;j++){
-   const u=j/cord
-   point.lerpVectors(tip,hook,u)
-   if(landed)point.y-=.025*u*(1-u)
-   else {
-   point.x-=.31*Math.sin(float.rotation.z)*u
-   point.y+=.31*Math.cos(float.rotation.z)*u-(.12+.24*(1-cast))*(1-bite)*4*u*(1-u)
+  if(grip.visible){
+   grip.position.copy(hand)
+   grip.rotation.set(-pitch,yaw,0,'YXZ')
+   end.copy(hand)
+   const rebound=.309*spring+.161*pull*Math.sin(25*t)
+   for(let i=0;i<count;i++){
+    const u=(i+1)/count
+    const bend=pitch-u*u*(.19+.661*bite+.733*tug+rebound+.469*pull)
+    const trail=yaw-.37*u*spring
+    point.set(Math.sin(trail)*Math.cos(bend),Math.sin(bend),Math.cos(trail)*Math.cos(bend))
+    point.multiplyScalar(1.99/count).add(end)
+    link(i,.037-.021*u)
    }
-   link(count+j-1,.009)
+   tip.copy(end)
+   if(phase==='cast'){
+    hook.lerp(point.copy(tip).add(delta.set(-.084,-.649,.121)),1-flight)
+    hook.y+=1.134*Math.sin(Math.PI*flight)
+   }
+   float.rotation.z=.11*Math.sin(bobTime*4)+bite*.48
+   for(let j=1;j<=cord;j++){
+    const u=j/cord
+    point.lerpVectors(tip,hook,u)
+    if(landed)point.y-=.025*u*(1-u)
+    else{
+     point.x-=.31*Math.sin(float.rotation.z)*u
+     point.y+=.31*Math.cos(float.rotation.z)*u-(.088+.129*(1-flight))*(1-bite)*4*u*(1-u)
+    }
+    link(count+j-1,.009)
+   }
+   rig.instanceMatrix.needsUpdate=true
   }
-  rig.instanceMatrix.needsUpdate=true
-  fish.visible=landed
-  if(landed){
+  fish.visible=landed&&(!net||t>=.236)
+  if(fish.visible){
    const mouth=display(name,color,t+.46*reel)
-   const {pose,lift}=celebrate(t)
-   const take=ease((t-.8)/.27)
+   const take=net?ease((t-.54)/.353):ease((t-.8)/.23)
    const impulse=Math.exp(-3.7*Math.max(0,t-.46))
    const flick=.052+.305*impulse
    const follow=.052*Math.sin(t*3.4)
    fish.rotation.set(follow+.19*impulse*Math.cos(17*t),-.16*take+.21*impulse*Math.sin(18*t),
-    -Math.PI/2*(1-take)+flick*Math.sin(23*t))
-   fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
-   fish.position.lerp(point.set(0,.97+lift+.024*pose*Math.sin(t*4.6),.61),take)
-  }
-  const show=landed&&t>.65
-  grip.visible=rig.visible=!net&&(!landed||t<.8)
-  float.visible=!net&&!landed
-  scoop.visible=net&&t<.83
-  scoop.position.set(-.2,.86,.19)
-  scoop.rotation.x=.41-.99*reel
-  hoop.rotation.x=-scoop.rotation.x
-  if(net&&landed){
-   const anchor=point.set(0,0,1.58).applyQuaternion(scoop.quaternion).add(scoop.position)
-   fish.position.lerp(anchor,1-ease((t-.56)/.28))
+    (net?0:-Math.PI/2*(1-take))+flick*Math.sin(23*t))
+   if(hoop){
+    fish.position.copy(hoop)
+    fish.position.y+=-.091-.115*frame.pull+.37*Math.sin(Math.PI*take)
+    fish.scale.setScalar(.68+.32*take)
+   }else{
+    fish.scale.setScalar(1)
+    fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
+   }
+   fish.position.lerp(frame.palms,take)
   }
   stars.forEach((star,i)=>{
-   star.visible=show&&t<2.7
+   star.visible=landed&&t>.65&&t<2.7
    if(!star.visible)return
    const u=(t-.65)/2.05,a=i*2.4
    star.position.set(Math.cos(a)*(1+u),1.3+Math.sin(a)*.78+u,.24)
    star.rotation.z=t*3+i
    star.scale.setScalar(.17*Math.sin(Math.PI*u))
   })
-  pool.position.x=0
-  pool.position.z=distance
-  pool.position.y=water+.068
-  pool.visible=cast>.96&&reel<1
+  pool.position.copy(wetPoint)
+  const impact=net?t-.181:phase==='cast'?t-.69:phase==='wait'?t+.01:t
+  const fade=landed||miss?1-ease(impact/.689):1
+  pool.visible=impact>=0&&fade>0
+  if(!pool.visible)return
   ripples.forEach((r,i)=>{
-   const age=(t*(phase==='bite'?1.54:.71)+i/3)%1
+   const age=(impact*(phase==='bite'?1.54:.71)+i/3)%1
    r.scale.setScalar(.16+age*(.65+.45*bite))
-   r.material.opacity=.84*(1-age)*(1-reel)
+   r.material.opacity=.84*(1-age)*fade
   })
-  const burst=phase==='bite'?(t*2.4)%1:reel
+  const burst=phase==='bite'?(t*2.4)%1:impact/(net?.45:.41)
   spray.forEach((drop,i)=>{
-   drop.visible=burst>0
+   drop.visible=burst>0&&burst<1
+   if(!drop.visible)return
    const a=i*Math.PI*2/spray.length,r=.138+burst*.53
-   drop.position.set(Math.sin(a)*r,(2+i%3*.42)*burst*(1-burst),Math.cos(a)*r)
-   drop.scale.y=.096*(1-burst)
+   drop.position.set(Math.sin(a)*r,(1.37+i%3*.49)*burst*(1-burst),Math.cos(a)*r)
+   drop.rotation.z=-Math.sin(a)*burst
+   drop.scale.set(.04,.109-.063*burst,.04)
   })
  }
 }

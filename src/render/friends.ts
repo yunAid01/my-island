@@ -1,3 +1,6 @@
+import type {FishingPose} from '../world/pair.ts'
+import {castAction} from './cast-action.ts'
+import {weaponMotion} from './weapon-motion.ts'
 import {playerCycle} from '../world/stride.ts'
 import {strideLeg} from './stride-rig.ts'
 import type {Tool} from '../world/equipment.ts'
@@ -69,7 +72,8 @@ export function friend(scene:T.Scene,park:boolean){
   body.rotation.set(0,0,0)
   for(const limb of limbs)limb.neutral()
  }
- const held=carriedTools(arms[0]!)
+ const held=carriedTools(arms[0]!),sampleCast=castAction()
+ let casting=false
  const play=playground(root,body,arms,legs,park),work=labor(root,body,head,arms,legs)
  return {root,play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0)held.hide()
@@ -78,10 +82,33 @@ export function friend(scene:T.Scene,park:boolean){
  },work(action:string,t:number){
   if(action){held.hide();releaseStride()}
   work(action,t)
+ },strike(tool:'sword'|'spear',age:number){
+  if(age<0||age>=.78||!held.grip.visible||held.grip.userData.tool!==tool)return
+  weaponMotion(body,head,arms,legs,held.grip,tool,age)
+  limbs.forEach(l=>l.step(0,0,0))
+ },cast(packet?:FishingPose,elapsed=0){
+  casting=!!packet
+  if(!packet)return
+  held.hide()
+  const a=sampleCast(packet.phase,packet.seconds+elapsed,packet.net)
+  body.position.copy(a.body.position)
+  body.quaternion.copy(a.body.quaternion)
+  head.position.y=1.39
+  head.rotation.copy(a.head)
+  // Solve both knees against fixed feet, then lift the whole pose at takeoff.
+  body.position.y-=a.lift
+  limbs.forEach(l=>l.step(0,0,0))
+  body.position.y+=a.lift
+  arms.forEach((arm,i)=>{
+   const lead=i?a.left:a.right
+   arm.position.copy(lead.position)
+   arm.quaternion.copy(lead.quaternion)
+  })
  },cheer(t:number,lift:number,pose:number){
   if(pose<=0)return
   held.hide()
   dress(t,true)
+  if(casting)return
   body.position.y+=lift
   head.rotation.z=.13*pose*Math.sin(t*5)
   head.rotation.x+=.18*pose
@@ -99,6 +126,7 @@ export function friend(scene:T.Scene,park:boolean){
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
   seated.pose(inverse,sit)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
+  casting=false
   seated.rig.visible=false;head.rotation.y=0
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
   const gait=cycle(t,distance,walk>0)
@@ -116,6 +144,8 @@ export function friend(scene:T.Scene,park:boolean){
   limbs.forEach(l=>l.step(gait.phase,gait.run,gait.weight))
   arms.forEach((arm,i)=>{
    const s=i?1:-1
+   arm.position.set(s*.377,.81,0)
+   arm.rotation.y=0
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
   })

@@ -17,8 +17,8 @@ test('bag items reflect gameplay, local market prices and the most valuable real
 })
 test('numeric hotkeys cannot equip an unowned tool and zero reliably stows it',()=>{
  const home=settlement(null)
- assert.deepEqual(['1','2','3','4','5','6','7','0',' '].map(key=>toolShortcut(key,home)),
-  ['rod','net','shovel','hammer',undefined,undefined,undefined,'',undefined])
+ assert.deepEqual(['1','2','3','4','5','6','7','8','9','0',' '].map(key=>toolShortcut(key,home)),
+  ['rod','net','shovel','hammer',undefined,undefined,'sword','spear',undefined,'',undefined])
  home.can=true
  assert.equal(toolShortcut('6',home),'can')
  assert.equal(toolShortcut('5',home),undefined)
@@ -60,4 +60,30 @@ test('search combines with filters and respects undiscovered fish silhouettes',(
  assert.equal(guide.filter(row=>findCatch(row,'','','1')).length,1)
  assert.equal(guide.filter(row=>findCatch(row,'','','108')).length,1)
  assert.equal(guide.filter(row=>findCatch(row,'','','   ')).length,108)
+})
+
+test('warehouse groups combine with stock and quantity filters without changing the save',()=>{
+ const home=settlement(null)
+ home.wood=1;home.worms=3;home.stock=[2,0,6]
+ const before=structuredClone(home)
+ assert.deepEqual(supplies(home,false,true,'materials').map(i=>i.id),['worm','wood'])
+ assert.deepEqual(supplies(home,true,true,'crops').map(i=>i.id),['pumpkin','carrot'])
+ assert.deepEqual(supplies(home,false,false,'crops').map(i=>i.id),['carrot','tomato','pumpkin'])
+ assert.deepEqual(supplies(home,true,false,'all').map(i=>i.id),['wood','worm','carrot','pumpkin'])
+ assert.deepEqual(home,before)
+})
+
+test('item details use the whole stack, distinguish completed houses and retain unit prices',()=>{
+ const home=settlement(null)
+ home.wood=7;home.worms=3;home.stock=[0,0,4]
+ const [wood,worm,carrot,,pumpkin]=supplies(home)
+ assert.match(wood.detail,/2개 부족/)
+ assert.match(worm.detail,/3번/)
+ assert.equal(carrot.detail,'')
+ assert.match(pumpkin.hint,/68마일/)
+ assert.match(pumpkin.detail,/4개.*200마일.*다람쥐섬.*272마일/)
+ home.wood=11
+ assert.match(supplies(home)[0].detail,/2개 남/)
+ home.built=true
+ assert.match(supplies(home)[0].detail,/완공/)
 })

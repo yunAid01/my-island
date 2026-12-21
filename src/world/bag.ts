@@ -5,23 +5,39 @@ import {ids,names} from './terrain.ts'
 import {stores} from './port-shops.ts'
 
 export type Page='bag'|'catch'|'guide'|'tank'
-export const order=['rod','net','shovel','hammer','axe','can'] as const
+export const order=['rod','net','shovel','hammer','axe','can','sword','spear'] as const
 export function toolShortcut(key:string,home:Pick<Settlement,'axe'|'can'>):Tool|undefined{
  if(key==='0')return ''
- if(!/^[1-6]$/.test(key))return
+ if(!/^[1-8]$/.test(key))return
  const id=order[Number(key)-1]
  return id&&availableTool(id,home)===id?id:undefined
 }
 const harvest=['carrot','tomato','pumpkin'].map((id,i)=>{
  const best=ids.filter(key=>stores[key].crop===i).sort((a,b)=>stores[b].offer-stores[a].offer)[0]!
- return {id,label:crops[i]!,tile:i+2,hint:'섬 상점에서 '+prices.sale[i]+'마일, '+names[ids.indexOf(best)]+' 항구에서 '+stores[best].offer+'마일에 팔 수 있어요.'}
+ const name=names[ids.indexOf(best)]!,port=stores[best].offer,local=prices.sale[i]!
+ return {id,label:crops[i]!,tile:i+2,name,port,local}
 })
-export function supplies(home:Settlement,ownedOnly=false,byQuantity=false){
- const rows=[
-  {id:'wood',tile:0,label:'목재',count:home.wood,hint:'나무 한 그루에서 3개를 얻어요. 별채를 지으려면 목재 '+prices.build.wood+'개가 필요해요.'},
-  {id:'worm',tile:1,label:'지렁이',count:home.worms,hint:'낚싯대를 던질 때 한 마리씩 써요. 꾸익 섬 상점에서 5마일에 살 수 있어요.'},
-  ...harvest.map((row,i)=>({...row,count:home.stock[i]!}))
- ].filter(row=>!ownedOnly||row.count>0)
+export type SupplyGroup='all'|'materials'|'crops'
+export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:SupplyGroup='all'){
+ const spare=home.wood-prices.build.wood
+ const wood=home.built?'별채 완공 · 마당 소품을 만들 때 쓸 수 있어요.':
+  spare<0?'별채를 짓기엔 목재가 '+(-spare)+'개 부족해요.':
+  spare?'별채를 지으면 목재가 '+spare.toLocaleString('ko')+'개 남아요.':'별채에 필요한 목재가 딱 맞아요.'
+ const materials=[
+  {id:'wood',tile:0,label:'목재',count:home.wood,detail:wood,
+   hint:'사과나무를 베면 목재 3개를 얻어요.'+(home.built?'':' 별채는 목재 '+prices.build.wood+'개와 '+prices.build.miles+'마일이 필요해요.')},
+  {id:'worm',tile:1,label:'지렁이',count:home.worms,
+   detail:home.worms?'낚싯대를 '+home.worms.toLocaleString('ko')+'번 더 던질 수 있어요.':'미끼가 없어요.',
+   hint:'한 번에 한 마리씩 써요. 꾸익 섬 상점에서 5마일에 살 수 있어요.'}
+ ]
+ const produce=harvest.map(({id,tile,label,name,port,local},i)=>{
+  const count=home.stock[i]!
+  const total=(price:number)=>(BigInt(count)*BigInt(price)).toLocaleString('ko')+'마일'
+  return {id,tile,label,count,hint:'한 개에 섬 상점 '+local+'마일, '+name+' 항구 '+port+'마일이에요.',
+   detail:count?count.toLocaleString('ko')+'개 판매 시 · 섬 상점 '+total(local)+' · '+name+' '+total(port):''}
+ })
+ const items=group==='crops'?produce:group==='materials'?materials:[...materials,...produce]
+ const rows=items.filter(row=>!ownedOnly||row.count>0)
  return byQuantity?rows.sort((a,b)=>b.count-a.count):rows
 }
 
