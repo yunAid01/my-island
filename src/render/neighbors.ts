@@ -79,7 +79,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
  }
  document.body.append(panel)
- let speaker:typeof people[number]|undefined,talkingUntil=0
+ let speaker:typeof people[number]|undefined,talkingUntil=0,lineStart=0,lineIndex=0
  let refreshLine:(()=>void)|undefined
  let view:ReturnType<typeof greetingView>|undefined
  panel.onclose=()=>{if(!panel.open){speaker=undefined;refreshLine=undefined}}
@@ -131,7 +131,9 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const text=person.lines()[index]!
    line.textContent=text
    speaker=person
-   talkingUntil=performance.now()+Math.min(4600,650+text.length*87)
+   lineStart=performance.now()
+   lineIndex=index
+   talkingUntil=lineStart+Math.min(4600,650+text.length*87)
    next.textContent=index+1===person.lines().length?'또 만나!':'다음 이야기'
   }
   update()
@@ -170,8 +172,9 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    if(facing&&view)aim=groupShot?0:Math.atan2(p.x-pose.x+view.x*1.85,p.z-pose.z+view.z*1.85)
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
-   const talking=facing&&performance.now()<talkingUntil
-   rig.animate(animationTime+i*.73,pose.speed,pose.greet||facing,talking)
+   const now=facing?performance.now():0
+   const cue=facing?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
+   rig.animate(animationTime+i*.73,pose.speed,pose.greet||facing,facing&&now<talkingUntil,cue)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(d<range){range=d;closest=person}
   }

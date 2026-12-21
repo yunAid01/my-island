@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {porchGesture,type LineCue} from '../world/porch.ts'
 import type {Neighbor} from '../world/neighbors.ts'
 import {group} from './toys.ts'
 import {followProps} from './neighbor-props.ts'
@@ -321,30 +322,33 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const motion=villagerMotion(.116,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
  const carries=spec.prop==='party'||spec.prop==='camera'
- function animate(t:number,speed:number,greet:boolean,speaking=false){
+ function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
+  const act=porchGesture(spec.prop,cue)
   const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)
   const {idle,weight,stride,shift,drop,lag,wave,nod,glance,voice}=pose
   face.material=pose.blink>.43?blink:voice>.43?speech:open
-  body.position.set(shift,-drop,0)
+  body.position.set(shift,-drop-act.dip,0)
   body.rotation.set(.026*nod,-.102*stride,.042*weight-.025*nod)
   head.position.y=1.45+.008*idle
   const bow=spec.prop==='crown'?.17:spec.prop==='puppy'?.064:.11
-  head.rotation.set(-.168+.023*idle+bow*nod+.034*voice,.16*glance+.069*stride,-.045*weight+.066*pose.aware)
-  followProps(root,t,lag)
-  if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.12*idle
+  head.rotation.set(-.168+.023*idle+bow*nod+.034*voice+act.bow,
+   .16*glance+.069*stride+act.turn,-.045*weight+.066*pose.aware+act.tilt)
+  followProps(root,t,lag,act)
+  if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.12*idle-.57*act.tilt
   for(let i=0;i<pair.length;i++){
    const {arm,leg,hand,side,sole}=pair[i]!,foot=pose.feet[i]!
    sole.position.set(foot.x,foot.lift,foot.z)
    sole.rotation.y=foot.turn
    // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
-   leg.position.set(.116*side+shift,.421-drop,.012*side*stride)
+   leg.position.set(.116*side+shift,.421-drop-act.dip,.012*side*stride)
    shin.set(foot.x-leg.position.x,foot.lift+.113-leg.position.y,foot.z-leg.position.z)
    leg.scale.y=shin.length()/.308
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
    const steady=side>0&&carries
    const swing=-.55*stride*side+.04*idle
    arm.rotation.x=steady?.019*idle:side<0?swing*(1-wave):swing
-   arm.rotation.z=side<0?-1.79*wave+.026*idle:.034*idle
+   const offer=side>0?.73*act.reach:0
+   arm.rotation.z=side<0?-Math.max(1.79*wave,act.open)+.026*idle:.034*idle+offer+act.open
    hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:.11*lag
    hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
   }
