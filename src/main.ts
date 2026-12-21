@@ -228,7 +228,7 @@ const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
  arrive()
-}),(i,name)=>jobs.letter(i,name),companions)
+}),(i,name)=>jobs.letter(i,name),(host,id,name)=>room.visitHome(players[active].root,host,id,name))
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0)
 const pool=fishingPool(home,'home')!
@@ -468,7 +468,7 @@ function frame(){
  // Even on a software GPU, keep sending the live pose and farm revision behind menus.
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
- if(angler.gallery(renderer,t)||away.draw(renderer,t)||residents.party(renderer,t,active))return
+ if(angler.gallery(renderer,t)||away.draw(renderer,t))return
  el('isle').hidden=sailing||id==='home'||tour.visible()
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()

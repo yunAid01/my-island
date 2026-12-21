@@ -2,6 +2,8 @@ import * as T from 'three'
 import {housePlan} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
+import {residentHome} from './resident-home.ts'
+import type {neighborModel} from './neighbor-model.ts'
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=new T.Color(0x453333)
@@ -9,22 +11,43 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  sun.position.set(4,8,4)
  room.add(sun,new T.HemisphereLight(0xfff7ec,0xffd5ba,1.8))
  const layouts=new Map<number,ReturnType<typeof roomLayout>>()
+ const homes=new Map<string,ReturnType<typeof residentHome>>()
+ let visit:ReturnType<ReturnType<typeof residentHome>['welcome']>|undefined
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
  const outside=new T.Vector3(),hud=document.getElementById('game')!,button=document.getElementById('use')!
  const editor=roomEditor(hud,reset,d=>layout.paint(d))
- function enter(root:T.Group,id:number,level:number){
-  reset();actor=root;outside.copy(root.position)
-  layout=layouts.get(level)??roomLayout(housePlan(level))
-  layouts.set(level,layout)
+ const plaque=document.createElement('div')
+ plaque.id='residentHome'
+ plaque.hidden=true
+ hud.append(plaque)
+ function arrive(root:T.Group,place:ReturnType<typeof roomLayout>){
+  reset();actor=root;outside.copy(root.position);layout=place
   width=0
   room.add(layout.root,root);root.position.set(0,0,layout.plan.entry);root.rotation.y=Math.PI
-  editor.enter(active(),id)
   hud.classList.add('indoors');button.hidden=false;button.textContent='Space · 밖으로'
+ }
+ function enter(root:T.Group,id:number,level:number){
+  if(actor)return
+  const place=layouts.get(level)??roomLayout(housePlan(level))
+  layouts.set(level,place)
+  arrive(root,place)
+  editor.enter(active(),id)
+ }
+ function visitHome(root:T.Group,host:ReturnType<typeof neighborModel>,id:string,name:string){
+  if(actor)return
+  const place=homes.get(id)??residentHome(id)
+  homes.set(id,place)
+  arrive(root,place)
+  visit=place.welcome(host)
+  plaque.textContent=name+'의 집 · '+place.theme
+  plaque.hidden=false
+  button.textContent='집 나가기'
  }
  function exit(){
   if(!actor)return
-  editor.exit()
+  if(visit){visit.leave();visit=undefined;plaque.hidden=true}
+  else editor.exit()
   layout.root.removeFromParent()
   scene.add(actor);actor.position.copy(outside);actor.rotation.y=0;actor=undefined
   hud.classList.remove('indoors');reset()
@@ -60,14 +83,16 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   layout.animate?.(clock)
   if(editing)return 0
   const p=actor!.position
-  const {left,near,far,clear}=layout.plan
+  const {left,near,far}=layout.plan
+  const clear=visit?.clear??layout.plan.clear
   const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,near)
   const a=p.x,b=p.z
   if(clear(u,p.z))p.x=u
   if(clear(p.x,v))p.z=v
+  visit?.tick(dt,p)
   camera.position.x=T.MathUtils.clamp(p.x,-pan,pan)
   if(x||z)actor!.rotation.y=Math.atan2(x,z)
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,exit,update,room,camera,inside:()=>!!actor,editing:editor.editing}
+ return {enter,visitHome,exit,update,room,camera,inside:()=>!!actor,editing:editor.editing}
 }

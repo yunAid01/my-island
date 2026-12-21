@@ -1,6 +1,5 @@
 import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
-import {houseParty} from './house-party.ts'
 import {conversation} from '../world/conversation.ts'
 import type * as T from 'three'
 import type {Pose} from '../world/pair.ts'
@@ -32,7 +31,7 @@ function button(style:string,text:string,click:()=>void){
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],
- companions:ReturnType<typeof import('./pet-teams.ts').petTeams>){
+ visitHome:(host:ReturnType<typeof neighborModel>,id:string,name:string)=>void){
  const visitors=botta(scene)
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
@@ -71,12 +70,11 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
+  return {id,name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
- const party=houseParty(panel,companions)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -153,7 +151,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   const mail=person.mail()
   actions.append(outfit)
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
-  const visit=button('houseVisit','집에 놀러 가기',()=>party.enter(person.model(),person.name,people.indexOf(person)))
+  const visit=button('houseVisit','집에 놀러 가기',()=>{
+   panel.close()
+   visitHome(person.model(),person.id,person.name)
+  })
   visit.style.background='#ffc9cd'
   actions.append(visit,next)
   const bio=document.createElement('small')
@@ -204,5 +205,5 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(visitors.open())return {point:visitors.point,view:{x:0,z:1},groupShot:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {party:party.draw,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
+ return {tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
 }

@@ -5,9 +5,6 @@ import {friend} from '../../src/render/friends.ts'
 import {petTeams} from '../../src/render/pet-teams.ts'
 import {movePetTeams} from '../../src/render/pet-trails.ts'
 import {dances,danceStep} from '../../src/world/dance.ts'
-import {houseParty} from '../../src/render/house-party.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {residents} from '../../src/world/neighbors.ts'
 
 test('performers keep their roots and land the supporting shoe on all three scores',()=>{
  const p=new Vector3()
@@ -34,7 +31,7 @@ test('performers keep their roots and land the supporting shoe on all three scor
  }
 })
 
-test('all seven pets join their own leader with or without costumes and return to idle',()=>{
+test('all pets join their own leader with or without costumes and return to idle',()=>{
  const group=petTeams(new Scene(),null),players=[{root:new Group()},{root:new Group()}]
  const {pets,teams}=group
  const frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}
@@ -64,41 +61,5 @@ test('all seven pets join their own leader with or without costumes and return t
     })
    }
   }
- }
-})
-
-test('all five home parties can change dances without moving the outdoor pet rigs',()=>{
- const old=globalThis.document,scene=new Scene(),companions=petTeams(scene,null)
- const parties=houseParty({open:true,addEventListener(){},setAttribute(){},append(){},querySelector(){},
-  classList:{add(){},remove(){}}},companions)
- const close={focus(){}}
- let current,seat=0
- const renderer={domElement:{width:390,height:844},render(room){
-  room.updateMatrixWorld()
-  const pets=[...room.getObjectsByProperty('name','pet-step'),...room.getObjectsByProperty('name','dragon-flight')]
-  assert.equal(pets.length,seat===0?4:3)
-  for(const pet of pets)assert.ok(Math.abs(pet.rotation.y-(current?.spin??0))<.0001)
-  room.traverseVisible(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
- }}
- for(const [index,[spec]] of residents.entries()){
-  seat=index%2
-  const host=neighborModel(scene,spec)
-  const choices=[]
-  try{
-   globalThis.document={createElement:()=>({remove(){},dataset:{},setAttribute(){},
-    querySelector:key=>key==='button'?close:{},querySelectorAll:()=>[{before:b=>choices.push(b)},{}]})}
-   parties.enter(host,spec.name,index)
-  }finally{globalThis.document=old}
-  assert.equal(choices.length,3)
-  current=undefined
-  parties.draw(renderer,0,seat)
-  for(const [i,b] of choices.entries()){
-   b.onclick()
-   current=danceStep(b.dataset.dance,i+.71,1)
-   parties.draw(renderer,i+.71,seat)
-  }
-  close.onclick()
-  assert.equal(parties.draw(renderer,4,seat),false)
-  for(const pet of [...companions.pets,...companions.teams.flatMap(t=>t.pets)])assert.equal(pet.root.parent,scene)
  }
 })
