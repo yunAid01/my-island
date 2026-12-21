@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import {aquariumView} from './aquarium-view.ts'
 import {bagAtlas} from './bag-atlas.ts'
 import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
@@ -11,11 +12,11 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
   if(profile)return i===active()?profile.state.fish:restore(null)
-  try{return restore(localStorage.getItem(key(i)))}
+  try{return restore(islandStorage.getItem(key(i)))}
   catch{return restore(null)}
  })
  function refresh(i:number){
-  try{books[i]=restore(localStorage.getItem(key(i)))}catch{ /* retain the current session */ }
+  try{books[i]=restore(islandStorage.getItem(key(i)))}catch{ /* retain the current session */ }
  }
  if(!profile)window.addEventListener('storage',event=>{
   for(const i of [0,1])if(event.key===key(i)){
@@ -38,7 +39,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  function save(){
   colors=displayed().map(f=>f.color)
   if(profile){temporary=!profile.change();return !temporary}
-  try{localStorage.setItem(key(active()),JSON.stringify(book()));temporary=false}
+  try{islandStorage.setItem(key(active()),JSON.stringify(book()));temporary=false}
   catch{temporary=true}
   return !temporary
  }

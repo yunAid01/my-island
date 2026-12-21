@@ -1,0 +1,134 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import {createHmac} from 'node:crypto'
+import {syncBuiltinESMExports} from 'node:module'
+import game from '../api/game.js'
+import profile from '../api/profile.js'
+import garden from '../api/garden.js'
+import {verifyProfile,saveKey} from '../server/profile-token.js'
+
+const pass='owner-password-for-tests-only',secret='9'.repeat(64)
+function setup(t,env='production'){
+ process.env.VERCEL_ENV=env
+ process.env.ISLAND_PASS=pass
+ process.env.ISLAND_SAVE_KEY=secret
+ delete process.env.ISLAND_SAVE_PREVIEW_KEY
+ delete process.env.ISLAND_GUEST_PASS
+ t.mock.timers.enable({apis:['Date'],now:1800000000000})
+ t.mock.method(fs,'readFile',async()=>Buffer.from('game'))
+ syncBuiltinESMExports()
+ t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
+}
+async function run(body,headers){
+ const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},end(data){this.data=data}}
+ await game({method:'POST',headers,body},res)
+ assert.equal(res.headers['Cache-Control'],'private, no-store')
+ return res
+}
+const login=(role,body=pass)=>run(body,role===undefined?{}:{'x-island-role':String(role)})
+const invite=(token,raw=false)=>run(raw?'{"op":"invite"}':{op:'invite'},
+ {authorization:'Bearer '+token,'content-type':'application/json'})
+function noSecrets(res){
+ for(const key of ['Room','Host','Profile','Private'])assert.equal(res.headers['X-Island-'+key],undefined)
+}
+
+test('one guest password works for both guest roles only, with separate owner channels',async t=>{
+ setup(t)
+ const host=await login(0)
+ const token=host.headers['X-Island-Profile']
+ const reply=await invite(token,true)
+ assert.equal(reply.code,200)
+ const {code}=JSON.parse(reply.data)
+ assert.deepEqual(JSON.parse(reply.data),{code})
+ assert.ok(code.length>=20)
+ assert.ok(![pass,secret,token].some(v=>reply.data.includes(v)))
+ noSecrets(reply)
+ assert.equal(host.headers['X-Island-Private'],createHmac('sha256',pass).update('pair-v1/production').digest('hex'))
+ assert.notEqual(host.headers['X-Island-Private'],host.headers['X-Island-Room'])
+ for(const guest of [2,3]){
+  const admitted=await login(guest,code)
+  assert.equal(admitted.code,200)
+  assert.equal(admitted.data.toString(),'game')
+  assert.equal(admitted.headers['X-Island-Room'],host.headers['X-Island-Room'])
+  for(const key of ['Host','Profile','Private'])assert.equal(admitted.headers['X-Island-'+key],undefined)
+  for(const bad of [pass,token,'',code+'a',code.slice(0,-1)])assert.equal((await login(guest,bad)).code,401)
+ }
+ assert.equal(verifyProfile('Bearer '+code,saveKey()),null)
+ for(const [handler,op] of [[profile,'load'],[profile,'post'],[garden,'read']]){
+  const res={setHeader(){},status(status){this.statusCode=status;return this},end(data){this.data=data}}
+  await handler({method:'POST',headers:{authorization:'Bearer '+code,'content-type':'application/json'},body:{op}},res)
+  assert.equal(res.statusCode,401)
+  assert.equal(res.data,undefined)
+ }
+ assert.equal((await invite(code)).code,401)
+ for(const role of [undefined,0,1,-1,4,'other'])assert.equal((await login(role,code)).code,401)
+ for(const role of [undefined,-1])assert.equal((await login(role)).headers['X-Island-Private'],undefined)
+ t.mock.timers.tick(2*86400000)
+ assert.equal((await login(2,code)).code,200)
+ const refreshed=await login(1)
+ assert.equal(JSON.parse((await invite(refreshed.headers['X-Island-Profile'])).data).code,code)
+ assert.equal((await invite(token)).code,401)
+})
+test('choose reveals only the matching group, honors the configured password and rejects role mixing',async t=>{
+ setup(t)
+ const guest=process.env.ISLAND_GUEST_PASS='independent-guest-password'
+ for(const [password,group] of [[pass,'owners'],[guest,'guests']]){
+  const reply=await login('choose',password)
+  assert.equal(reply.code,200)
+  assert.deepEqual(JSON.parse(reply.data),{group})
+  for(const body of [{password},{pass:password},JSON.stringify({password})]){
+   const choice=await run(body,{'x-island-role':'choose','content-type':'application/json'})
+   assert.equal(choice.code,200)
+   noSecrets(choice)
+   assert.deepEqual(JSON.parse(choice.data),{group})
+  }
+  noSecrets(reply)
+ }
+ assert.equal(fs.readFile.mock.calls.length,0)
+ assert.equal((await login('choose','wrong')).code,401)
+ assert.equal((await login(2,guest)).code,200)
+ assert.equal((await login(3,guest)).code,200)
+ const token=(await login(1)).headers['X-Island-Profile']
+ assert.deepEqual(JSON.parse((await invite(token)).data),{code:guest})
+ for(const role of [undefined,0,1,-1,'',99])assert.equal((await login(role,guest)).code,401)
+ process.env.ISLAND_GUEST_PASS=pass
+ assert.equal((await invite(token)).code,503)
+ assert.equal((await login(2,pass)).code,401)
+ assert.equal((await login('choose',pass)).code,200)
+})
+test('preview host permission is separate from account access and bound to password and environment',async t=>{
+ setup(t,'preview')
+ const host=await login(1),token=host.headers['X-Island-Host']
+ assert.ok(token)
+ assert.equal(host.headers['X-Island-Profile'],undefined)
+ assert.equal((await login(-1)).headers['X-Island-Host'],undefined)
+ const {code}=JSON.parse((await invite(token)).data)
+ assert.equal((await login(3,code)).code,200)
+ assert.equal((await login(3,token)).code,401)
+ process.env.ISLAND_PASS=pass+'new'
+ assert.equal((await invite(token)).code,401)
+ assert.equal((await login(3,code)).code,401)
+ process.env.ISLAND_PASS=pass
+ process.env.VERCEL_ENV='production'
+ assert.equal((await invite(token)).code,401)
+ assert.equal((await login(3,code)).code,401)
+ delete process.env.ISLAND_SAVE_KEY
+ assert.equal((await login(1)).headers['X-Island-Host'],undefined)
+ assert.equal((await invite(token)).code,503)
+ process.env.VERCEL_ENV='preview'
+ t.mock.timers.tick(86400000)
+ assert.equal((await invite(token)).code,401)
+})
+test('only authenticated, bounded JSON requests can retrieve the separate password',async t=>{
+ setup(t)
+ const token=(await login(0)).headers['X-Island-Profile']
+ for(const auth of [undefined,'',pass,token+'x'])assert.equal((await invite(auth)).code,401)
+ for(const role of [4,-2,'02','owner'])assert.equal((await login(role)).code,401)
+ const headers={'content-type':'application/json',authorization:'Bearer '+token}
+ for(const body of ['{',null,[],{op:'invite',role:2},{op:'load'}]){
+  assert.equal((await run(body,headers)).code,400)
+ }
+ assert.equal((await run('x'.repeat(2048),headers)).code,413)
+ assert.equal(fs.readFile.mock.calls.length,1)
+})

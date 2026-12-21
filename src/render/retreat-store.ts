@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
 import type {workshop} from './workshop.ts'
 import {retreatAct,retreatState,validRetreats,type Retreat,type RetreatAction} from '../world/retreat.ts'
@@ -14,7 +15,7 @@ export function retreatStore(profile:Profile|null,active:()=>number,studio:Retur
   if(!records){
    records={}
    try{
-    const raw=JSON.parse(localStorage.getItem(key(role))??'null')
+    const raw=JSON.parse(islandStorage.getItem(key(role))??'null')
     if(validRetreats(raw))records=raw
    }catch{ /* Storage can be unavailable in private browsing. */ }
    local.set(role,records)
@@ -32,7 +33,7 @@ export function retreatStore(profile:Profile|null,active:()=>number,studio:Retur
   else{
    const role=active(),entries=load(role)
    entries[id]=s
-   try{localStorage.setItem(key(role),JSON.stringify(entries))}catch{ /* Keep playing in memory. */ }
+   try{islandStorage.setItem(key(role),JSON.stringify(entries))}catch{ /* Keep playing in memory. */ }
   }
   studio.save()
   return ''

@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import {houseParty} from './house-party.ts'
 import {conversation} from '../world/conversation.ts'
 import type * as T from 'three'
@@ -13,7 +14,7 @@ import {neighborProps} from './neighbor-props.ts'
 
 function savedOutfit(key:string,count:number){
  try{
-  const n=Number(localStorage.getItem(key))
+  const n=Number(islandStorage.getItem(key))
   if(Number.isInteger(n)&&n>=0&&n<count)return n
  }catch{ /* Storage can be disabled in private windows. */ }
  return 0
@@ -64,7 +65,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    dress((index+1)%variants.length)
    outfits?.choose(i,index)
    if(profile){profile.state.looks[slot]=index;return profile.change()}
-   try{localStorage.setItem(key,String(index));return true}
+   try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
   return {name,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),

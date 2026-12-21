@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import {questBook} from './quest-book.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
 import type {Tool} from '../world/equipment.ts'
@@ -39,7 +40,7 @@ export function workshop(ctx:Host){
  const book=yardBook(ctx.profile)
  const load=()=>{
   let raw=null
-  try{raw=localStorage.getItem(key)}catch{ /* no local store */ }
+  try{raw=islandStorage.getItem(key)}catch{ /* no local store */ }
   book.restore(raw)
   return settlement(raw)
  }
@@ -68,7 +69,7 @@ export function workshop(ctx:Host){
   .filter(({i})=>s.cut[i]!<=Date.now()).sort((a,b)=>a.d-b.d)[0]
  function save(){
   if(ctx.profile){temporary=!ctx.profile.change();return}
-  try{localStorage.setItem(key,book.encode(s));temporary=false}
+  try{islandStorage.setItem(key,book.encode(s));temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
  }
  const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)

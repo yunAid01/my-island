@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import type * as T from 'three'
 import {trail} from '../world/parade.ts'
 import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState} from '../world/pet-looks.ts'
@@ -25,12 +26,12 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
  const key='kkuik.yongyong.motion.v1'
  // Movement is a local display preference. No outfit or save schema changes.
  if('mode' in dragon)try{
-  const local=localStorage.getItem(key)
+  const local=islandStorage.getItem(key)
   if(local==='fly'||local==='walk')dragon.mode(local)
  }catch{ /* Continue with the default movement. */ }
  function dragonMode(next?:DragonMode){
   if(!('mode' in dragon))return 'free'
-  if(next)try{localStorage.setItem(key,next)}catch{ /* Applies to this session. */ }
+  if(next)try{islandStorage.setItem(key,next)}catch{ /* Applies to this session. */ }
   return dragon.mode(next)
  }
  const teams=[

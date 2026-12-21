@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import {isBoksulLook} from '../world/boksul.ts'
 import {caresFor,isPetLook,outfitFor,validOutfits,type PetId,type PetLook,type PetOutfits} from '../world/pet-looks.ts'
 import type {Profile} from './profile.ts'
@@ -13,7 +14,7 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
    if(role===0)petOutfits.boksul=outfitFor(profile.state,'boksul')
   }
  }else try{
-  const local=store??localStorage
+  const local=store??islandStorage
   const data=JSON.parse(local.getItem(key)??'null')
   if(validOutfits(data,role))petOutfits=data
   if(!role&&!petOutfits.boksul){
@@ -40,7 +41,7 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
    else delete profile.state.boksul
    temporary=!profile.change()
   }else try{
-   (store??localStorage).setItem(key,JSON.stringify(petOutfits))
+   (store??islandStorage).setItem(key,JSON.stringify(petOutfits))
    temporary=false
   }catch{temporary=true}
   return !temporary

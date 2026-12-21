@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import type {WebGLRenderer} from 'three'
 import type {CatchRow} from '../world/bag.ts'
 import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../world/aquarium-design.ts'
@@ -53,7 +54,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
   fish=stock.map(row=>row.f);focus=0;pan=0;started=NaN
   const key=tankKey(role)
   let raw=null
-  try{raw=localStorage.getItem(key)}catch{ /* Private browsing may block storage. */ }
+  try{raw=islandStorage.getItem(key)}catch{ /* Private browsing may block storage. */ }
   state=tankDesign(raw)
   modal.classList.add('oceanView')
   modal.innerHTML='<style>'+skin+'</style>'+
@@ -76,7 +77,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
     state=cycleDesign(state,field)
     label()
     try{
-     localStorage.setItem(key,JSON.stringify(state))
+     islandStorage.setItem(key,JSON.stringify(state))
      status.textContent=labels[field]+' 변경 · '+(role?'박꾸익':'윤꾸익')+'의 설정을 이 기기에 저장했어요.'
     }catch{status.textContent='저장 공간이 없어 이번 관람 동안만 유지돼요.'}
    }
