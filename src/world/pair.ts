@@ -1,3 +1,4 @@
+import {validOutfits,type PetOutfits} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
 import {isTool,type Tool} from './equipment.ts'
@@ -6,7 +7,7 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={boksul?:BoksulLook,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 function validFishing(p:FishingPose){
  return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
   Number.isFinite(p.seconds)&&p.seconds>=0&&p.seconds<=6&&Number.isFinite(p.distance)&&p.distance>=0&&p.distance<=20&&
@@ -17,6 +18,7 @@ export function readPose(value:unknown,role:number):Pose|null{
  if(!value||typeof value!=='object')return null
  const p=value as Pose
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=4))||
+  (p.petOutfits!==undefined&&!validOutfits(p.petOutfits,p.role))||
   (p.boksul!==undefined&&(p.role!==0||!isBoksulLook(p.boksul)))||
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
