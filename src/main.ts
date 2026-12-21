@@ -293,7 +293,7 @@ function describePeer(p:Pose|null|undefined,action:string){
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
-let conversation=0
+let conversation=0,groupFraming=0
 const visitEye=new T.Vector3(),visitAim=new T.Vector3()
 const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
 const farView=new T.Vector3(0,18,20)
@@ -336,12 +336,12 @@ function frame(){
  const id=tour.trip.where()
  const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
  if(!sailing&&!tour.visible())angler.tick(t)
- const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&id==='home',live?sharedSeconds:undefined,here?.looks)
+ const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&id==='home',live?sharedSeconds:undefined,here)
  el('residents').hidden=sailing||tour.visible()||id!=='home'
  if(live){
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    action:task.action||(fishing?'fish':attack>=0?'build':playing.action),age:task.action?Math.min(task.dt,2):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
@@ -486,6 +486,7 @@ function frame(){
  flakes.position.z=p.position.z*.75
  const shot=residents.shot()
  conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
+ groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
  const close=zoom===1||joy.focus>0||conversation>.001
  const lens=close?walkLens:camera
  const focus=p.position.clone()
@@ -502,10 +503,14 @@ function frame(){
  }
  if(shot){
   const {point,view}=shot
-  visitAim.copy(point).lerp(p.position,.46)
+  // Arc around the speaker as the second visitor arrives, keeping a steady focal distance.
+  const side=1-groupFraming
+  const azimuth=Math.atan2(view.x,view.z)*side
+  const radius=side*Math.max(6.65,6.25/walkLens.aspect)+groupFraming*Math.max(7.4,7.55/walkLens.aspect)
+  visitAim.copy(point).lerp(p.position,.46*side)
+  visitAim.z+=.62*groupFraming
   visitAim.y+=.76
-  const radius=Math.max(6.65,6.25/walkLens.aspect)
-  visitEye.set(view.x,.35,view.z).multiplyScalar(radius).add(visitAim)
+  visitEye.set(Math.sin(azimuth),.36,Math.cos(azimuth)).multiplyScalar(radius).add(visitAim)
   const angle=Math.atan2(point.x-p.position.x,point.z-p.position.z)
   p.rotation.y+=wrapHeading(angle-p.rotation.y)*(1-Math.exp(-elapsed*10))
  }

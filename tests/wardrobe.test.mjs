@@ -40,3 +40,10 @@ test('only four bounded outfit choices are allowed and legacy packets still work
   assert.equal(readPose({...pose,looks:data},1),null)
  }
 })
+
+test('a conversation can hold only one of the four island neighbors',()=>{
+ const pose={role:0,zone:'home',seed:0,x:1,y:0,z:1,yaw:0,wave:false,action:'',age:0}
+ for(const visiting of [0,1,2,3])assert.ok(readPose({...pose,visiting},1))
+ for(const visiting of [-1,4,1.2,'3',null])assert.equal(readPose({...pose,visiting},1),null)
+ assert.equal(readPose({...pose,zone:'ice',visiting:1},1),null)
+})

@@ -9,6 +9,11 @@ export const lanes=homeLots.map(([x,z],i)=>({
 type Lane=typeof lanes[number]
 type Point={x:number,z:number}
 
+// From the front of the porch both heads stay outside the resident's silhouette.
+export function visitorMark(lane:Lane,role:number){
+ return {x:lane.x+(role===0?-1.62:1.62),z:lane.z+1.43}
+}
+
 // Pick the open side of the path once, so passing the visitor cannot flip the shot.
 export function greetingView(person:Point,guest:Point){
  const x=guest.x>person.x?-.88:.88
@@ -41,9 +46,26 @@ function sharedWalk(lane:Lane,clock:number,visitor:Point){
 }
 
 export function neighborWalk(lane:Lane){
+ let blend=0,previousTime:number|undefined
+ let previous:ReturnType<typeof walkAt>|undefined
  let seconds=0,last=0,pose=walkAt(lane,0),greet=false
- return (t:number,visitor:Point,sharedSeconds?:number)=>{
-  if(sharedSeconds!==undefined&&Number.isFinite(sharedSeconds))return sharedWalk(lane,sharedSeconds,visitor)
+ return (t:number,visitor:Point,sharedSeconds?:number,meeting=false)=>{
+  if(sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)){
+   const path=sharedWalk(lane,sharedSeconds,visitor)
+   // The shared clock keeps running during a visit. Ease off the path and
+   // rejoin its current position once both visitors finish talking.
+   const dt=previousTime===undefined?1:Math.max(0,t-previousTime)
+   previousTime=t
+   blend=Math.min(1,Math.max(0,blend+(meeting?1:-1)*dt/.85))
+   if(!blend){previous=path;return path}
+   const u=blend*blend*(3-2*blend)
+   const x=path.x+(lane.x-path.x)*u,z=path.z+(lane.z-path.z)*u
+   const dx=x-(previous?.x??x),dz=z-(previous?.z??z)
+   const speed=blend===1||!dt?0:Math.min(1,Math.hypot(dx,dz)/dt/1.2)
+   const yaw=speed>.08?Math.atan2(dx,dz):0
+   previous={x,z,y:ground('home',0,x,z)??path.y,speed,yaw}
+   return {...previous,greet:meeting&&blend===1}
+  }
   const dt=Math.max(0,Math.min(.1,t-last))
   last=t
   const dx=visitor.x-pose.x,dz=visitor.z-pose.z

@@ -183,6 +183,7 @@ try{
    await phone.waitForSelector('#linkState[data-zone=ice]')
    await guest.waitForSelector('#linkState[data-zone=ice][data-tool=net]')
    await phone.waitForFunction(()=>JSON.parse(localStorage.getItem('kkuik.profile.v1.0'))?.state.home.stock[0]===1)
+   assert.equal(await phone.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.profile.v1.0')).state.looks[2]),1)
    await phone.click('#satchel')
    assert.equal(await phone.getAttribute('#fishBook [data-tool="net"]','aria-pressed'),'true')
    assert.equal(await phone.getAttribute('#fishBook [data-item=carrot]','data-count'),'1')

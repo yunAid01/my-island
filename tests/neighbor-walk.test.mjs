@@ -104,3 +104,31 @@ test('plants stay off the four paths and conversation frames keep foreground hea
   }
  }
 })
+
+test('two visitors leave a clear view of the host through a long conversation and a return to walking',async()=>{
+ const {visitorMark}=await import('../src/world/neighbor-walk.ts')
+ for(const lane of lanes){
+  const visitors=[0,1].map(role=>visitorMark(lane,role))
+  for(const p of visitors){
+   assert.notEqual(ground('home',0,p.x,p.z),null)
+   assert.equal(depthAt('home',p.x,p.z),undefined)
+   assert.ok(Math.hypot(p.x-lane.x,p.z-lane.z)<2.85)
+  }
+  const [a,b]=visitors.map(()=>neighborWalk(lane))
+  const first=1345
+  let previous=a(0,visitors[0],first)
+  for(let i=1;i<240;i++){
+   const now=first+i*.05,meeting=i<=180
+   const p=a(i*.05,visitors[0],now,meeting)
+   const q=b(200+i*.05,visitors[1],now,meeting)
+   assert.ok(Math.hypot(previous.x-p.x,previous.z-p.z)<.18,'no jump on arrival or departure')
+   previous=p
+   if(i>22&&meeting){
+    assert.deepEqual([p.x,p.z,p.speed],[lane.x,lane.z,0])
+    assert.deepEqual([p.x,p.z],[q.x,q.z])
+    for(const v of visitors)assert.ok(Math.abs(v.x-p.x)>1.5,'clear sight line from the front')
+   }
+   if(i>202)assert.deepEqual(p,neighborWalk(lane)(0,visitors[0],now))
+  }
+ }
+})

@@ -1,10 +1,11 @@
 import type * as T from 'three'
-import {wardrobe,type Looks} from '../world/wardrobe.ts'
+import type {Pose} from '../world/pair.ts'
+import {wardrobe} from '../world/wardrobe.ts'
 import type {Walk} from './autowalk.ts'
 import type {errands} from './errands.ts'
 import {contactShade} from './daylight.ts'
 import {residents} from '../world/neighbors.ts'
-import {lanes,neighborWalk,greetingView} from '../world/neighbor-walk.ts'
+import {lanes,neighborWalk,greetingView,visitorMark} from '../world/neighbor-walk.ts'
 import {neighborModel} from './neighbor-model.ts'
 import {neighborProps} from './neighbor-props.ts'
 
@@ -94,8 +95,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    place.textContent=person.lane.place
    const visit=button('visit','찾아가기',()=>{
     panel.close()
-    const offset=profile?(profile.state.role ? .73 : -.73):0
-    walkTo(person.lane.x+offset,person.lane.z+(profile?1.68:1.95),()=>greet(person))
+    const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
+    walkTo(mark.x,mark.z,()=>greet(person))
    })
    visit.setAttribute('aria-label',person.name+'의 집 찾아가기')
    row.append(name,place,visit);list.append(row)
@@ -141,9 +142,12 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   panel.replaceChildren(title,line,actions)
   panel.showModal()
  }
- let last=0
- function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Looks){
-  const looks=visible?outfits?.observe(peer):undefined
+ function visiting(){
+  return panel.open&&speaker?people.indexOf(speaker):undefined
+ }
+ let last=0,groupShot=false
+ function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
+  const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
   last=t
@@ -154,11 +158,16 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const turning=visible&&root.visible
    root.visible=visible
    if(!visible)continue
-   const pose=person.walk(t,p,sharedSeconds)
-   root.position.set(pose.x,pose.y,pose.z)
    const facing=panel.open&&speaker===person
-   if(facing&&!view)view=greetingView(pose,p)
-   const aim=facing&&view?Math.atan2(p.x-pose.x+view.x*1.85,p.z-pose.z+view.z*1.85):pose.yaw
+   const partnerHere=peer?.visiting===i
+   const pose=person.walk(t,p,sharedSeconds,facing||partnerHere)
+   root.position.set(pose.x,pose.y,pose.z)
+   if(facing){
+    if(!view)view=greetingView(pose,p)
+    groupShot=partnerHere&&Math.hypot(peer.x-p.x,peer.z-p.z)<4.6
+   }
+   let aim=pose.yaw
+   if(facing&&view)aim=groupShot?0:Math.atan2(p.x-pose.x+view.x*1.85,p.z-pose.z+view.z*1.85)
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
    const talking=facing&&performance.now()<talkingUntil
@@ -170,7 +179,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
-  if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view}
+  if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {tick,show,shot,packet:()=>outfits?.packet(),open:()=>panel.open}
+ return {tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open}
 }
