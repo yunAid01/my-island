@@ -14,38 +14,51 @@ const options:readonly [Tool,string,string][]=[
  ['','맨손','<path d="M9 26L3 17Q3 13 7 15L10 18V7Q12 4 14 7V15V5Q16 2 18 5V15V7Q20 4 22 7V16V10Q24 7 26 10V20Q25 28 17 28Q12 28 9 26Z" fill="#ffddb3"/>']
 ]
 const helpText:Record<Tool,string>={
- rod:'물가에서 지렁이로 낚시를 해요.',net:'얕은 물에 다가가 작은 물고기를 떠요.',
- shovel:'빈 밭을 고르고 씨앗을 심어요.',hammer:'집을 고치거나 별채를 지을 때 써요.',
- axe:'사과나무를 베어 목재를 모아요.',can:'씨앗을 심은 밭에 한 번 물을 줘요.',
- sword:'가까이 다가가 검을 휘둘러요.',spear:'한 걸음 떨어져 창으로 찔러요.',
+ rod:'물가에서 F로 던지고 찌가 잠기면 ‘당기기’를 눌러요. 지렁이가 필요해요.',
+ net:'꾸익 섬, 아마존섬, 사막섬의 얕은 물에서 물고기가 오면 F로 떠요.',
+ shovel:'꾸익 섬 밭에서 F로 땅을 파고 다시 눌러 씨앗을 심어요. 다 익으면 수확해요.',
+ hammer:'꾸익 섬에서 F로 건축을 열어 집을 넓히거나 제작대를 써요.',
+ axe:'꾸익 섬에서 F로 가까운 사과나무를 베어 목재를 모아요.',
+ can:'꾸익 섬에서 씨앗을 심은 뒤 F로 물을 한 번 줘요.',
+ sword:'다른 섬에서 몬스터 코앞까지 다가가 Space로 공격해요.',
+ spear:'다른 섬에서 몬스터와 한 걸음 떨어져 Space로 공격해요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
-export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean,forged?:Weapon[]},current:Tool,choose:(tool:Tool)=>void){
+type Stock={axe:boolean,can:boolean,forged?:Weapon[]}
+export function toolGuide(id:Tool,stock:Stock){
+ const [,name,icon]=options.find(([tool])=>tool===id)!
+ const enhanced=isWeapon(id)&&stock.forged?.includes(id)
+ const disabled=availableTool(id,stock)!==id
+ const price=id==='can'||id==='axe'?prices[id]:0
+ const label=name+(enhanced?' +1':'')
+ const desc=helpText[id]+(disabled?' 마일 상점 '+price+'마일 · 건축 → 제작대에서도 만들 수 있어요.':
+  enhanced?' 야외 공격력 +1, 던전은 기본이에요.':'')
+ const key=String(id?order.indexOf(id)+1:0)
+ const svg='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg>'
+ return {name,label,desc,key,svg,disabled,price}
+}
+export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false){
  const field=document.createElement('div')
  field.className='equip'
  field.innerHTML='<div class="shelfTitle"><h3>손에 들 도구</h3></div><div class="toolSlots"></div><div class="toolHint" aria-live="polite"></div>'
  const title=field.querySelector('.shelfTitle')!,grid=field.querySelector('.toolSlots')!
  const hint=field.querySelector('.toolHint')!
- const selected=options.find(([id])=>current===id)?.[1]??'맨손'
- const enhanced=(id:Tool)=>isWeapon(id)&&stock.forged?.includes(id)
- const help=(id:Tool)=>enhanced(id)?'야외 공격력 +1 · 던전에서는 기본 공격력이에요.':helpText[id]
- const initial=current?selected+' 장착 중 · '+help(current):'도구를 고르면 바로 손에 들어요.'
+ const selected=toolGuide(current,stock)
+ const initial=current?selected.label+' 장착 중 · '+selected.desc:'도구를 고르면 바로 손에 들어요.'
  hint.textContent=initial
- for(const [id,name,icon] of options){
-  const label=name+(enhanced(id)?' +1':'')
+ for(const [id] of options){
+  const {label,desc,key,svg,disabled,price}=toolGuide(id,stock)
   const button=document.createElement('button')
-  const key=String(id?order.indexOf(id)+1:0)
   button.type='button'
   button.dataset.tool=id
-  button.disabled=availableTool(id,stock)!==id
+  button.disabled=disabled
   button.setAttribute('aria-pressed',String(id===current))
   button.setAttribute('aria-keyshortcuts',key)
-  const price=id==='can'||id==='axe'?prices[id]:0
-  const desc=button.disabled?'건축의 제작대에서 만들거나 상점에서 '+price+'마일에 사요.':help(id)
   button.title=label+' · '+desc
   button.setAttribute('aria-label',button.title)
-  button.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg><strong>'+label+'</strong><kbd>'+key+'</kbd>'
-  if(button.disabled)button.insertAdjacentHTML('beforeend','<span>'+price+'마일</span>')
+  button.innerHTML=svg+'<strong>'+label+'</strong><kbd>'+key+'</kbd>'
+  if(guided&&id)button.insertAdjacentHTML('beforeend','<small>'+desc+'</small>')
+  else if(disabled)button.insertAdjacentHTML('beforeend','<span>'+price+'마일</span>')
   button.onpointerenter=button.onfocus=()=>{hint.textContent=label+' · '+desc}
   button.onpointerleave=button.onblur=()=>{hint.textContent=initial}
   button.onclick=()=>{

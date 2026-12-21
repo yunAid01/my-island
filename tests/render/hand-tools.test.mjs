@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {toolGuide} from '../../src/render/equip-menu.ts'
+import {order} from '../../src/world/bag.ts'
+import {settlement} from '../../src/world/settlement.ts'
+
+test('tool hints point at the actual action button even when a weapon has been upgraded',()=>{
+ const stock=settlement(null)
+ stock.axe=stock.can=true
+ stock.forged=['sword','spear']
+ for(const [i,id] of order.entries()){
+  const guide=toolGuide(id,stock)
+  assert.equal(guide.key,String(i+1))
+  assert.equal(guide.disabled,false)
+  assert.match(guide.svg,/<svg .*<path /)
+  if(i<6)assert.match(guide.desc,/F/)
+  else{
+   assert.match(guide.label,/\+1/)
+   assert.match(guide.desc,/Space/)
+   assert.match(guide.desc,/공격/)
+  }
+ }
+ assert.equal(toolGuide('',stock).key,'0')
+})
+
+test('locked tools give a recipe route and the actual shop price',()=>{
+ const stock=settlement(null)
+ for(const id of ['axe','can']){
+  const guide=toolGuide(id,stock)
+  assert.ok(guide.disabled)
+  assert.match(guide.desc,/제작대/)
+  assert.match(guide.desc,/F/)
+  assert.ok(guide.desc.includes('상점'))
+  assert.ok(guide.desc.includes(guide.price+'마일'))
+ }
+})

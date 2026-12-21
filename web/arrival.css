@@ -1,0 +1,35 @@
+#login{position:absolute;inset:0;overflow:auto;text-align:center;background:#6ac6cb;color:#66432e}
+#bay,#bay svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bay{overflow:hidden}
+#bay:before,#bay:after{content:"";position:absolute;inset:-200px 0 0 -50px;z-index:1;background:radial-gradient(circle,#fffef4 1.7px,transparent 2.5px) 28px 30px/186px 200px,radial-gradient(circle,#fff9 1px,transparent 1.9px) 56px 3px/115px 100px}
+#bay:after{opacity:.73;filter:blur(1px);translate:-23px 68px}
+@media(prefers-reduced-motion:no-preference){#bay:before{animation:flakes 13s linear infinite}#bay:after{animation:flakes 7s linear infinite reverse;animation-direction:normal;animation-delay:-3s}}
+@keyframes flakes{50%{transform:translate(17px,100px)}to{transform:translateY(200px)}}
+#arrival{position:relative;min-height:100%;display:flex;flex-flow:column;align-items:center;justify-content:center;padding:14px 0 max(23px,env(safe-area-inset-bottom));font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+.postcard{width:min(740px,99vw,max(315px,calc(129svh - 340px)));filter:drop-shadow(0 9px 4px #2158652e);pointer-events:none}
+#arrival h1{width:65%;margin:0 auto -2%;position:relative;z-index:1;transform:rotate(-3deg);filter:drop-shadow(0 4px 1px #53383330)}
+.postcard svg{display:block;width:100%}
+#arrival form{position:relative;width:min(377px,90vw);margin-top:max(-32px,-3.6svh);padding:21px 27px 24px;border:3px solid #fffdf0;box-shadow:0 6px #d9b98b,0 12px 0 -2px #63604847,0 18px 30px #15495242;background:#fff5d9;border-radius:33px 29px 36px 31px;letter-spacing:-.035em}
+#arrival form:before{content:'';position:absolute;inset:6px;border:2px dashed #eac591;border-radius:25px 21px 28px 23px;pointer-events:none}
+#arrival label{font-size:17px;font-weight:900;display:flex;justify-content:center;align-items:center;gap:9px}
+#arrival label:before,#arrival label:after{content:'';display:inline-block;background:#ea8c4d;width:8px;height:8px;transform:rotate(45deg);border-radius:1px 4px}
+#arrival #pass,#arrival #mode{border:2px solid #e8cda3;box-shadow:inset 0 3px #ceaa6d27;background:#fffef5;font-size:16px;padding:0 14px;height:48px;border-radius:17px;color:#744e39;margin:13px 0;outline-offset:2px}
+#arrival input::placeholder{font-size:14px;color:#99795a}
+#arrival button[type=submit]{border-radius:24px 22px 23px 25px;background:#187c68;color:#fffce5;box-shadow:inset 0 3px #4da98a,0 4px #125244,0 6px #c9aa725e;font-weight:900;font-size:17px;position:relative;letter-spacing:-.02em;padding:11px 17px 12px}
+#arrival button[type=submit]:after{content:'';position:absolute;right:24px;top:38%;width:8px;height:8px;border:solid #ffd881;border-width:4px 4px 0 0;transform:rotate(45deg);border-radius:1px}
+#arrival button[type=submit]:hover{background:#218f71}
+#arrival #backLogin{color:#815436;padding-top:14px}
+#arrival #entryHint{font-size:13px;line-height:1.5;margin:0 0 11px}
+#arrival:has(.choosing) .postcard{max-width:max(280px,calc(128svh - 460px))}
+@media(max-width:550px) and (min-height:640px){
+ #arrival h1{width:86%;margin-bottom:1%}
+ #arrival form{margin-top:0;padding:24px 26px 27px}
+ #arrival{padding-bottom:7vh}
+}
+@media(max-height:520px) and (min-width:555px){
+ #arrival{flex-direction:row;gap:1vw;padding:12px 1vw 17px}
+ #arrival .postcard{width:min(49vw,110svh)}
+ #arrival form{width:min(365px,46vw);margin:0;padding:16px 20px 19px}
+ #arrival #mode,#arrival #pass{margin:8px 0;height:42px}
+ #arrival #entryHint{font-size:12px;margin-bottom:6px}
+}
