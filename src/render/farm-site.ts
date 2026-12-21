@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {meadows} from '../world/meadow.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
+import {tuft} from './wild-grass.ts'
 
 export const expansionSeconds=6
 const site=meadows[1],cream=0xfff0c5,amber=0xffb927,iron=0x34454b,coral=0xe65532
@@ -87,29 +88,35 @@ export function farmSite(parent:T.Group){
   box(pins,cream,s*6.4,.27,j*2,.232,.074,.232)
  }
  batch(pins)
- // One instanced draw for the weeds and stones. Scale down each clump as the blade passes.
- const debris=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true}),72)
+ // Stones tumble at odd angles. The weeds grow upright from the soil.
+ const stones=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true,color:0x8e9187}),12)
+ const weeds=new T.InstancedMesh(tuft('plantain'),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),60)
+ weeds.name='east-weeds'
  const matrix=new T.Object3D()
- const tufts=Array.from({length:debris.count},(_,i)=>{
+ const tufts=Array.from({length:stones.count+weeds.count},(_,i)=>{
   const col=Math.floor(i/6)%4,row=Math.floor(i/24),rock=i%6===0
   const x=(col-1.5)*3.2+.53*Math.sin(i*7.2),z=(row-1)*4+.57*Math.cos(i*5.2)
-  debris.setColorAt(i,new T.Color(rock?0x8e9187:i%2?0x72912b:0x91b438))
-  return {x,z,rock,at:row*1.8+.02+(.5+(row===1?-x:x)/13)*1.16}
+  const index=rock?i/6:i-Math.ceil(i/6)
+  if(!rock)weeds.setColorAt(index,new T.Color(i%2?0xffecae:0xbdebc8))
+  return {x,z,rock,index,at:row*1.8+.02+(.5+(row===1?-x:x)/13)*1.16}
  })
- brush.add(debris)
+ brush.add(stones,weeds)
  let prev=-1
  function clear(t:number){
   if(t===prev)return
   prev=t
-  tufts.forEach(({x,z,rock,at},i)=>{
+  tufts.forEach(({x,z,rock,at,index},i)=>{
    const k=1-ease(t,at-.08,at+.16)
    matrix.position.set(x,rock?.074:0,z)
-   matrix.rotation.set(.5*Math.cos(i),i,.55*Math.sin(i))
-   matrix.scale.set(rock?.34:.145,rock?.302:.38+i%4*.106,rock?.33:.132).multiplyScalar(k)
+   matrix.rotation.set(rock?.5*Math.cos(i):0,i,rock?.55*Math.sin(i):0)
+   if(rock)matrix.scale.set(.34,.302,.33)
+   else matrix.scale.set(.77+.09*(i%4),1.03+.19*(i%4),.83+.09*(i%3))
+   matrix.scale.multiplyScalar(k)
    matrix.updateMatrix()
-   debris.setMatrixAt(i,matrix.matrix)
+   const mesh=rock?stones:weeds
+   mesh.setMatrixAt(index,matrix.matrix)
   })
-  debris.instanceMatrix.needsUpdate=true
+  stones.instanceMatrix.needsUpdate=weeds.instanceMatrix.needsUpdate=true
  }
  clear(0)
  function assemble(){

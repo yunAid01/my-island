@@ -10,6 +10,7 @@ import {span,rise} from '../world/harbor.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {houses,trees,places} from '../world/walk.ts'
+import {tuft} from './wild-grass.ts'
 
 type CottageFinish={
  wall:number,wood:number,trim:number,frost:number,planter:number,
@@ -116,13 +117,31 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
  const sand=0xf2c684
  // Smaller courtyard surrounded by a broken border of river stones.
  oval(root,sand,0,-.004,.35,.94,.013,.81)
+ const rosettes=new T.InstancedMesh(tuft('plantain'),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),54)
+ rosettes.name='plaza-rosettes'
+ rosettes.count=0
+ scene.add(rosettes)
+ const plant=new T.Object3D()
  for(let j=0;j<54;j++){
   const a=j*Math.PI/27,u=.94*Math.cos(a),v=.35+.81*Math.sin(a)
   if(Math.abs(u)<.37||Math.abs(v-.35)<.26)continue
-  oval(root,j%2?0xda9662:0xffd299,u,.009,v,.056,.029,.061)
-  for(let k=0;k<4;k++){
-   const b=a+.016*k
-   shape(root,forms.leaf,k%2?0x6ba840:0x95c943,1.07*Math.cos(b),0,.35+.92*Math.sin(b),.09,.09+rand()*.055,.09).rotation.y=k*1.8
+  const size=.73+rand()*.46,offset=rand(),sprout=rand(),bloom=rand()
+  oval(root,j%2?0xda9662:0xffd299,u,.009,v,.052*size,.027,.055*size).rotation.y=-a
+  if(sprout<.34)continue
+  const b=a+.033*(offset-.5),x=(1.036+.062*offset)*Math.cos(b),z=.35+(.916+.059*offset)*Math.sin(b)
+  plant.position.set(x,0,z)
+  plant.scale.set(size/span,.77*size/rise,size/span)
+  plant.rotation.y=offset*6
+  plant.updateMatrix()
+  rosettes.setMatrixAt(rosettes.count++,plant.matrix)
+  if(bloom>.45){
+   const y=.123*size
+   oval(root,0x4a9d4a,x,y*.48,z,.009,y*.54,.009)
+   for(let k=0;k<5;k++){
+    const t=b+k*1.257
+    oval(root,j%3?0xfffbe5:0xff9184,x+.029*Math.cos(t),y,z+.029*Math.sin(t),.026,.029,.019).rotation.y=-t
+   }
+   oval(root,0xffbf28,x,y+.023,z,.022,.023,.022)
   }
  }
  for(let i=0;i<24;i++){

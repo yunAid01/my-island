@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
-import {Scene,Group,Vector3} from 'three'
+import {Scene,Group,Vector3,Matrix4} from 'three'
 import {landscape} from '../../src/render/land.ts'
 import {daylight} from '../../src/render/daylight.ts'
 import {breeze} from '../../src/render/breeze.ts'
@@ -10,11 +10,21 @@ import {rise,span} from '../../src/world/harbor.ts'
 test('wind cannot push meadow grass through the plunge pool',()=>{
  const scene=new Scene()
  breeze(scene)
- const grass=scene.children[0].children[0].geometry
- const p=grass.attributes.position
- for(let i=0;i<p.count;i+=3){
-  const u=(p.getX(i)+p.getX(i+1))/2,v=(p.getZ(i)+p.getZ(i+1))/2
-  assert.ok(Math.hypot(u*.73,(v+9.15)*1.16)>1)
+ const root=scene.getObjectByName('wild-grass')
+ root.updateWorldMatrix(true,true)
+ const matrix=new Matrix4(),q=new Vector3()
+ for(const grass of root.children){
+  const {position,flex}=grass.geometry.attributes
+  for(let i=0;i<grass.count;i++){
+   grass.getMatrixAt(i,matrix)
+   matrix.premultiply(grass.matrixWorld)
+   for(let j=0;j<position.count;j++){
+    q.fromBufferAttribute(position,j).applyMatrix4(matrix)
+    const drift=flex.getX(j)*1.35/span
+    assert.ok(Math.hypot(q.x*.73,(q.z+9.15)*1.16)>1)
+    assert.ok(Math.hypot((q.x+.22*drift)*.73,(q.z+.094*drift+9.15)*1.16)>1)
+   }
+  }
  }
 })
 
