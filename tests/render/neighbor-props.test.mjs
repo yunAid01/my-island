@@ -50,8 +50,8 @@ test('changing outfits replaces only accessories while retaining the resident an
  assert.equal(rig.leftHand.children.length,0)
  assert.equal(rig.body.children.length,3)
 })
-test('the five residents carry their outfit props safely through a walk and a greeting',()=>{
- assert.equal(residents.length,5)
+test('the four residents carry their outfit props safely through a walk and a greeting',()=>{
+ assert.equal(residents.length,4)
  for(const spec of residents.flat()){
   const rig=neighborModel(new Group(),spec)
   neighborProps(rig,spec.prop)

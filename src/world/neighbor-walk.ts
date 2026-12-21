@@ -1,15 +1,19 @@
 import {ground} from './journey.ts'
+import {homeLots} from './community.ts'
 
-// World coordinates, in the same order as the five resident groups.
-export const lanes=[
- {place:'광장 북쪽 · 큰 트리 앞',x:0,z:-1.64,rx:1.4,rz:.8,phase:1.46,period:8.9},
- {place:'광장 서쪽 · 텃밭 가는 길',x:-4.8,z:4.95,rx:1.23,rz:.95,phase:3.45,period:7.8},
- {place:'광장 동쪽 · 상점 가는 길',x:4.55,z:3.96,rx:.84,rz:1.12,phase:5.3,period:8.1},
- {place:'텃밭 북쪽 · 풍차 앞',x:-15.93,z:6.3,rx:2.1,rz:.91,phase:.65,period:12.4},
- {place:'낚시 연못 남쪽 · 상점 동편',x:14.95,z:10.68,rx:1.29,rz:.82,phase:2.62,period:9.9}
-] as const
+// Each porch opens onto the same garden path used by the village geometry.
+const addresses=['서쪽 초록 지붕','서쪽 빨간 지붕','동쪽 청록 지붕','동쪽 파란 지붕']
+export const lanes=homeLots.map(([x,z],i)=>({
+ place:addresses[i]!,x,z:z+4.33,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i
+}))
 type Lane=typeof lanes[number]
 type Point={x:number,z:number}
+
+// Pick the open side of the path once, so passing the visitor cannot flip the shot.
+export function greetingView(person:Point,guest:Point){
+ const x=guest.x>person.x?-.88:.88
+ return {x,z:Math.sqrt(1-x*x)}
+}
 
 export function walkAt(lane:Lane,seconds:number){
  const rate=2*Math.PI/lane.period,a=seconds*rate+lane.phase

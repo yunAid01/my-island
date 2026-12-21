@@ -190,7 +190,10 @@ snow.setAttribute('position',new T.BufferAttribute(pts,3))
 const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
 scene.add(flakes)
 const neighbors=community(home,'home',0)
-const residents=newResidents(scene,profile)
+const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
+ players[active].root.rotation.y=Math.PI
+ arrive()
+}),(i,name)=>jobs.letter(i,name))
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0)
 const pool=fishingPool(home,'home')!
@@ -290,6 +293,8 @@ function describePeer(p:Pose|null|undefined,action:string){
 let villageKey=''
 let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
+let conversation=0
+const visitEye=new T.Vector3(),visitAim=new T.Vector3()
 const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
 const farView=new T.Vector3(0,18,20)
 let slowDraw=false
@@ -332,7 +337,7 @@ function frame(){
  const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
  if(!sailing&&!tour.visible())angler.tick(t)
  const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&tour.trip.where()==='home',live?sharedSeconds:undefined)
- el('residents').hidden=tour.trip.where()!=='home'
+ el('residents').hidden=sailing||tour.visible()||id!=='home'
  if(live){
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
@@ -406,7 +411,7 @@ function frame(){
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const nearby=jobs.tick(id,tour.trip.seed(),t,p)
  action=walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()?undefined:
-  studio.nearby()??nearby??residentAction??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  residentAction??studio.nearby()??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
@@ -479,7 +484,9 @@ function frame(){
  snow.attributes.position!.needsUpdate=true
  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
  flakes.position.z=p.position.z*.75
- const close=zoom===1||joy.focus>0
+ const shot=residents.shot()
+ conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
+ const close=zoom===1||joy.focus>0||conversation>.001
  const lens=close?walkLens:camera
  const focus=p.position.clone()
  if(close)focus.y+=1.26
@@ -493,7 +500,19 @@ function frame(){
   const side=new T.Vector3(-.87,.48,.43).multiplyScalar(Math.max(10,8/walkLens.aspect))
   lens.position.lerp(side.add(target),ease)
  }
- if(joy.focus>0){
+ if(shot){
+  const {point,view}=shot
+  visitAim.copy(point).lerp(p.position,.46)
+  visitAim.y+=.76
+  const radius=Math.max(6.65,6.25/walkLens.aspect)
+  visitEye.set(view.x,.35,view.z).multiplyScalar(radius).add(visitAim)
+  const angle=Math.atan2(point.x-p.position.x,point.z-p.position.z)
+  p.rotation.y+=wrapHeading(angle-p.rotation.y)*(1-Math.exp(-elapsed*10))
+ }
+ if(conversation>.001){
+  lens.position.lerp(visitEye,conversation)
+  lens.lookAt(target.clone().lerp(visitAim,conversation))
+ }else if(joy.focus>0){
   const eye=p.position.clone().add(new T.Vector3(0,1.24+joy.lift*.42,0))
   const aim=target.clone().lerp(eye,joy.focus)
   const from=eye.clone().addScaledVector(new T.Vector3(.46,.23,.86),Math.max(5.4,4.3/walkLens.aspect))
@@ -510,7 +529,7 @@ function frame(){
  chat.draw(lens)
 }
 score()
-notice(profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'가방에서 도구를 골라 봐! 본섬에 새 이웃 다섯 명이 왔어.')
+notice(profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'주민 메뉴에서 강, 박, 민, 효선의 집을 찾아가 봐!')
 el('game').hidden=false
 el('login').hidden=true
 renderer.setAnimationLoop(frame)

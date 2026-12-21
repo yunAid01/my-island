@@ -1,25 +1,23 @@
 export type Neighbor={
- id:string,name:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',
+ slot:number,id:string,name:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',
  hairColor:number,top:number,bottom:number,outfit:'dress'|'skirt'|'pants'|'shorts'|'swim'|'check',
  face:'smile'|'pout'|'wink'|'laugh'|'sleep'|'proud',prop:string,lines:readonly string[]
 }
 const ink=0x211f26,chestnut=0x4a301e,cocoa=0x835436,cream=0xfff8e9
-function resident(id:string,name:string,hairColor:number){
+// Profile v1 reserves slot 1 for the retired resident. Never compact old saves.
+export const lookCounts=[3,2,3,3,4] as const
+function resident(slot:number,id:string,name:string,hairColor:number){
  return (hair:Neighbor['hair'],top:number,bottom:number,outfit:Neighbor['outfit'],face:Neighbor['face'],prop:string,...lines:string[]):Neighbor=>
-  ({id,name,hair,hairColor,top,bottom,outfit,face,prop,lines})
+  ({slot,id,name,hair,hairColor,top,bottom,outfit,face,prop,lines})
 }
-const kang=resident('kang','강',ink),gym=resident('park-gym','박 · 운동',ink)
-const pup=resident('park-pup','박 · 강아지',chestnut),min=resident('min','민',ink)
-const hyoseon=resident('hyoseon','효선',cocoa)
+const kang=resident(0,'kang','강',ink)
+const pup=resident(2,'park-pup','박',chestnut),min=resident(3,'min','민',ink)
+const hyoseon=resident(4,'hyoseon','효선',cocoa)
 export const residents:readonly (readonly Neighbor[])[]=[
  [
   kang('curl',cream,0x48424e,'pants','smile','party','오늘 누구 생일이게?','아무도 없으면 오늘은 꾸익 섬 생일로 할까? 촛불은 네가 불어 줘!'),
   kang('curl',0x81b6a2,0x413f4e,'pants','wink','camera','거기서 잠깐만! 파도가 들어올 때 찍어 줄게.','하나, 둘, 꾸익! 앗, 나만 눈 감았네.'),
   kang('curl',ink,0x574c47,'pants','proud','bow','오늘은 꽃핀을 꽂았어. 바람에 날아가면 꼭 잡아 줘.')
- ],
- [
-  gym('bangs',cream,0x40394a,'pants','proud','weights','하나, 둘… 하나, 둘…','왜 계속 둘까지만 세냐고? 그다음은 간식 시간이거든!'),
-  gym('bangs',0xf8efdd,0x654b58,'pants','smile','peach','내 분홍 열매 인형이야. 눈썹이 아주 당당하지?','볼을 꾹 누르면 나보다 더 삐죽거려.')
  ],
  [
   pup('long',ink,0x3fb6bc,'pants','smile','puppy','쉿! 머리 위에서 누가 자고 있거든.','산책 나왔는데 오늘도 나만 걷는 중이야.'),

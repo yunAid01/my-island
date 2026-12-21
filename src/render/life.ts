@@ -36,7 +36,19 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    parts.push({c,matrix:joint?obj.matrix.clone():base.matrix.clone().multiply(obj.matrix),joint})
   }
   const eyes=(h:number,z:number,dx=.15)=>{for(const s of [-1,1])piece('eye',dark,s*dx,h,z,.061,.081,.044)}
-  if(i===0){
+  if(i===0&&id==='home'){
+   // Fruit ornaments occupy the decorative postman's old points, preserving the seed.
+   piece('head',0xf56dac,0,.48,0,.51,.5,.47)
+   piece('pin',0x80472c,.025,.99,0,.045,.18,.043,-.23)
+   piece('leaf',0x47af5e,.23,1.08,0,.25,.108,.069,.25)
+   piece('streak',0xffbfd8,.28,.69,.35,.069,.103,.022,-.44)
+   for(const s of [-1,1]){
+    piece('eye',dark,s*.19,.51,.435,.074,.043,.025,s*.28)
+    piece('streak',dark,s*.18,.65,.412,.109,.021,.018,s*.33)
+    piece('streak',0xffb9bf,s*.29,.397,.37,.068,.035,.021)
+    piece('streak',dark,s*.036,.38,.461,.05,.013,.012,s*.23)
+   }
+  }else if(i===0){
    piece('coat',tint,0,.56,0,.49,.63,.45)
    piece('head',cream,0,1.27,0,.68,.63,.63)
    for(const s of [-1,1]){

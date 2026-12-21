@@ -1,4 +1,4 @@
-import {residents} from '../world/neighbors.ts'
+import {lookCounts} from '../world/neighbors.ts'
 import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
@@ -22,7 +22,7 @@ function sameSave(a:State,b:State){
 function clean(role:number,s:State):State{
  if(s?.version!==1||s.role!==role||!s.home||!s.fish||!Array.isArray(s.gifts))throw Error('invalid save')
  const home=settlement(JSON.stringify(s.home))
- const looks=residents.map((group,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&group[n]?n:0})
+ const looks=lookCounts.map((count,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&n>=0&&n<count?n:0})
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
  return {version:1,role,home,looks,receipts:[...receipts],fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
@@ -32,7 +32,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  const key='kkuik.profile.v1.'+role
  function get(k:string){try{return store.getItem(k)}catch{return null}}
  const oldHome=get('kkuik.homestead.v1'),oldFish=get('kkuik.fishing.v1.'+(role?'park':'yun'))
- let state:State={version:1,role,looks:residents.map(()=>0),receipts:[0,0,0],home:settlement(oldHome),fish:restore(oldFish),tool:'',spot:spawn(role),gifts:[]}
+ let state:State={version:1,role,looks:lookCounts.map(()=>0),receipts:[0,0,0],home:settlement(oldHome),fish:restore(oldFish),tool:'',spot:spawn(role),gifts:[]}
  let unconfirmed:State|undefined
  let revision=0,dirty=!!(oldHome||oldFish),known=false,locked=false,editing=0
  const cached=get(key)

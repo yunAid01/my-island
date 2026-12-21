@@ -9,6 +9,25 @@ import {span,rise,ground} from '../world/journey.ts'
 import {settle,foundation} from '../world/community.ts'
 import {ids,type Region} from '../world/terrain.ts'
 
+function doorSign(cabin:T.Group,name:string){
+ // A single painted face per house, outside the string lights.
+ box(cabin,0x80472c,0,1.86,1.412,1.43,.41,.14)
+ if(typeof document==='undefined')return
+ const canvas=document.createElement('canvas')
+ canvas.width=384;canvas.height=144
+ const pen=canvas.getContext('2d')!
+ pen.fillStyle='#fff2cf'
+ pen.beginPath();pen.roundRect(0,0,384,144,24);pen.fill()
+ pen.font='900 94px sans-serif'
+ pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='#673923'
+ pen.fillText(name+'의 집',192,78,355)
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace
+ const sign=new T.Mesh(new T.PlaneGeometry(1.34,.35),new T.MeshBasicMaterial({map,alphaTest:.5}))
+ sign.position.set(0,1.86,1.488)
+ cabin.add(sign)
+}
+
 export type Local={name:string,x:number,z:number,index:number,model:T.Group}
 export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
@@ -18,7 +37,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const houses=group(parent)
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...wild].map((p,i)=>{
-  const model=group(parent)
+  const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined
   const hat=colors[(ids.indexOf(id)+i)%8]!
@@ -30,6 +49,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     lot.scale.set(1/span,1.41/rise,1/span)
     const cabin=cottage(lot,0,0,hat)
     cabin.rotation.y=x<0?.15:-.15
+    doorSign(cabin,p.name)
     // Walk from the rotated threshold to the lane in level world space.
     for(let j=0;j<5;j++){
      const step=box(lot,j%2?0xf4d4ac:0xe6b488,-Math.sign(x)*(.27-.057*j),
@@ -49,10 +69,13 @@ export function community(parent:T.Object3D,id:Region,seed:number){
      box(house,j%2?stone:0xdbaf87,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
     }
    }
+   // Home residents use the interactive human rigs in neighbors.ts.
+   if(id==='home')return null
    perform=resident(model,id,i)
   }else if(rare){
    rareAnimal(model,id)
   }
+  parent.add(model)
   const move=i>=4&&!rare?monster(model,id,i%2):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span)
@@ -66,14 +89,16 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   if(player)local=undefined
   let range=3.15
   let indicator='',nearest=6
-  actors.forEach(({model,p,rare,move,perform},i)=>{
+  actors.forEach((actor,i)=>{
+   if(!actor)return
+   const {model,p,rare,move,perform}=actor
    const neighbor=i<4
    const a=t*.55+i*2.4
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
-   const stride=neighbor&&id!=='home'?Math.min(.68,3/Math.hypot(pair!.x-p.x,pair!.z-p.z)):.68
+   const stride=neighbor?Math.min(.68,3/Math.hypot(pair!.x-p.x,pair!.z-p.z)):.68
    const x=neighbor?p.x+(pair!.x-p.x)*meet*stride:p.x+1.74*Math.cos(a)
-   const z=neighbor?p.z+(id==='home'?2.88:2.2)+.44*Math.sin(a)+(pair!.z-p.z)*meet*stride:p.z+1.41*Math.sin(a)
+   const z=neighbor?p.z+2.2+.44*Math.sin(a)+(pair!.z-p.z)*meet*stride:p.z+1.41*Math.sin(a)
    const floor=ground(id,seed,x,z)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!

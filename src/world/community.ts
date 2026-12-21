@@ -1,9 +1,10 @@
+import {residents as families} from './neighbors.ts'
 import {ids,type Region} from './terrain.ts'
 import {harbor,span} from './harbor.ts'
 import {ground} from './journey.ts'
 
 const roster={
- home:['보리','하루','푸름','소담','밤송이깨비','풀잎뿔새','달빛토끼'],
+ home:[...families.map(group=>group[0]!.name),'밤송이깨비','풀잎뿔새','달빛토끼'],
  lava:['재리','홍옥','불티','탄이','숯불도깨비','용암날개','백금불새'],
  sky:['하늘','바람','노을','새벽','천둥뿔','구름가오리','무지개비룡'],
  ice:['서리','눈비','겨울','빙수','서리뿔','설원올빼미','오로라여우'],
@@ -14,7 +15,7 @@ const roster={
  squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
 }
 // World units. The local lane runs past both front doors, then bends uphill.
-const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
+export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
 export function gardenLane(side:number){
  const stops=homeLots.filter(([x])=>Math.sign(x)===side)
  return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),

@@ -4,7 +4,7 @@ import {span,harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
 
 export const kinds={
- home:['우체부 모모','토끼','참새','데이지','클로버','버섯'],
+ home:['분홍 열매','토끼','참새','데이지','클로버','버섯'],
  sky:['종지기 구름이','구름토끼','파랑새','별꽃','하늘고사리','솜방울'],
  lava:['대장장이 불콩','불도마뱀','붉은박쥐','불꽃백합','잿빛고사리','용암버섯'],
  ice:['빙하 안내원 소복','북극여우','펭귄','눈꽃','은빛솔풀','눈송이버섯'],
@@ -36,5 +36,7 @@ export function habitat(id:Region,seed:number){
   const index=n%65===0?0:n%10===1?1:n%10===2?2:3+n%3
   result.push({kind:kinds[id][index]!,index,x,y,z,yaw:(rnd()-.5)*2.5})
  }
+ // Keep the seeded habitat intact outside the four new visiting paths.
+ if(id==='home')return result.filter(p=>!lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1))
  return result
 }

@@ -126,3 +126,16 @@ test('a lost acknowledgement with no later edits also marks the local copy clean
  assert.equal(saved.revision,1)
  assert.equal(saved.unconfirmed,undefined)
 })
+
+test('four households keep their original wardrobes across five-slot saves',async()=>{
+ const {residents}=await import('../src/world/neighbors.ts')
+ const r=rig(),desktop=await r.open(1)
+ desktop.state.looks=[2,1,2,1,3]
+ desktop.change();await desktop.flush()
+ const phone=await r.open(1,new Map())
+ assert.deepEqual(phone.state.looks,[2,1,2,1,3])
+ assert.deepEqual(residents.map(group=>group[phone.state.looks[group[0].slot]].prop),['bow','snow','heart','bow'])
+ phone.state.looks[residents[1][0].slot]=0
+ phone.change();await phone.flush()
+ assert.deepEqual((await r.open(1,new Map())).state.looks,[2,1,0,1,3])
+})
