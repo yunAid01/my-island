@@ -359,6 +359,88 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
  .islandDock{width:min(56vw,282px)}
  .islandDock button{height:38px;font-size:12px}
 }
+/* Cottage yard */
+body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
+#fishBook #openYard{margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
+#fishBook #openYard svg{width:22px;height:22px}
+#yardEditor{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden;box-shadow:none;border-radius:0;color:#174d46;font:700 15px system-ui,sans-serif;letter-spacing:-.035em;user-select:none;touch-action:none}
+#yardEditor::backdrop{background:linear-gradient(#142f2536,transparent 22% 70%,#27402240)}
+#yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:32px;box-shadow:none;border:0;cursor:pointer;min-height:43px;background:#e4efda}
+#yardEditor button:disabled{background:#e8e4d6;color:#857f6e;cursor:default}
+#yardEditor button:focus-visible{outline:3px solid #f6a71d;outline-offset:1px;z-index:2}
+#yardEditor :is(.yardTop,.yardDock){position:absolute;left:50%;transform:translateX(-50%);z-index:1}
+#yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
+#yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
+#yardEditor .yardTop>div{border-radius:24px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
+#yardName{font-size:20px;font-weight:900}
+#yardBudget{color:#88552c;font-size:14px}
+#yardEditor #yardClose{font-size:26px;width:44px;padding:0;background:#12564b;color:white}
+#yardEditor .yardGrid{position:absolute;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr);gap:2px}
+#yardEditor .yardGrid button{min-height:0;min-width:0;padding:0;border-radius:15%;border:1.5px solid #ffffec9c;background:#ffffef14;position:relative}
+#yardEditor .yardGrid button.lane{border-color:transparent;background:transparent}
+#yardEditor .yardGrid button.filled{background:transparent;border-color:#23645b86}
+#yardEditor .yardGrid button.picked{box-shadow:0 0 0 2px #106955,0 0 9px #07452955;border:3px solid #fffee4;background:#d5ffdd36;z-index:1}
+#yardEditor .yardGrid button.picked.invalid{box-shadow:0 0 0 2px #923e2b;border-color:#ffe7c0;background:#ff6b5a66}
+#yardEditor .yardDock{width:min(900px,96%);bottom:max(env(safe-area-inset-bottom),18px);background:#fff9e9;border:3px solid #fffdf4;box-shadow:0 5px #d4bd89,0 16px 32px #143a3640;border-radius:30px;padding:13px 16px 14px}
+#yardEditor .yardLine{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 10px;min-height:33px;line-height:1.22}
+#yardEditor strong{font-size:18px;font-weight:900;white-space:nowrap}
+#yardEditor output{font-size:14px;color:#53695a;text-align:right;word-break:keep-all}
+#yardEditor output.warn{color:#a34026}
+#yardEditor .yardTray{display:grid;gap:6px;grid-template-columns:repeat(10,minmax(0,1fr))}
+#yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:17px;line-height:1.14;font-size:13px;white-space:nowrap}
+#yardEditor .yardTray svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #975a2921)}
+#yardEditor .yardTray small{font-size:11px;letter-spacing:-.03em;color:#805b3e}
+#yardEditor .yardTray button[data-state="마당"]{background:#d8eed4}
+#yardEditor .yardTray button[aria-pressed=true]{background:#ffdfa0;box-shadow:inset 0 0 0 2.5px #c67c2b}
+#yardEditor .yardControls{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#yardEditor #yardPlace{min-width:132px;background:#116d60;color:#fffbe9}
+#yardEditor #yardPlace:disabled{color:#597369;background:#dbe6d6}
+#yardEditor #yardReturn{margin-right:auto}
+@media(hover:hover){#yardEditor button:not(:disabled):hover{filter:brightness(.94)}#yardEditor .yardGrid button:not(.lane):hover{background:#fff9dd49}}
+@media(max-width:800px) and (min-height:481px){
+ #yardEditor .yardTray{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #yardEditor .yardTray button{font-size:clamp(10px,3.1vw,13px);padding:4px 0;border-radius:13px;gap:0}
+ #yardEditor .yardTray svg{height:clamp(26px,4.5dvh,39px);width:34px}
+ #yardEditor .yardTray small{font-size:10px}
+ #yardEditor .yardDock{padding:9px 8px 10px;border-radius:23px}
+ #yardEditor .yardControls{gap:5px;margin-top:8px}
+ #yardEditor .yardControls button{flex:1;min-width:0;padding:0 3px;white-space:nowrap;font-size:13px}
+ #yardEditor #yardPlace{flex:1.18;min-width:0}
+ #yardEditor .yardLine{flex-direction:column;gap:3px;padding:0 0 7px}
+ #yardEditor .yardLine output{font-size:12px;text-align:center}
+ #yardEditor strong{font-size:15px}
+}
+@media(max-width:550px){
+ #yardEditor .yardTop{top:max(env(safe-area-inset-top),10px);gap:5px}
+ #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 15px;border-radius:19px}
+ #yardEditor #yardVisit{font-size:13px;padding:0 10px}
+ #yardName{font-size:17px}
+ #yardBudget{font-size:12px}
+ #fishBook #openYard{padding:5px 9px}
+}
+@media(max-height:480px){
+ #yardEditor .yardTop{top:5px;gap:5px}
+ #yardEditor .yardTop>div{flex-direction:row;gap:8px;align-items:center;padding:6px 11px}
+ #yardEditor .yardTop button{min-height:34px;font-size:12px}
+ #yardEditor #yardClose{width:34px;font-size:20px}
+ #yardName{font-size:15px}
+ #yardBudget{font-size:11px}
+ #yardEditor .yardDock{display:grid;grid-template-columns:1fr auto;bottom:7px;gap:5px;padding:6px 10px;border-radius:20px}
+ #yardEditor .yardLine{padding:0;align-items:start;flex-direction:column;justify-content:center;gap:1px}
+ #yardEditor output{font-size:11px;text-align:left}
+ #yardEditor strong{font-size:13px}
+ #yardEditor .yardTray{grid-row:1;grid-column:1/-1;gap:4px}
+ #yardEditor .yardTray button{font-size:10px;letter-spacing:-.055em;border-radius:12px;padding:3px 0}
+ #yardEditor .yardTray small{display:none}
+ #yardEditor .yardTray svg{width:26px;height:26px}
+ #yardEditor .yardControls{margin:0;gap:4px}
+ #yardEditor .yardControls button,#yardEditor #yardPlace{min-height:34px;font-size:12px;min-width:0;padding:0 12px}
+}
+@media(max-width:510px) and (max-height:480px){
+ #yardEditor .yardTray span,#yardBudget{display:none}
+ #yardEditor .yardControls button,#yardEditor #yardPlace{font-size:11px;padding:0 6px}
+ #yardEditor .yardDock{padding:4px}
+}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>

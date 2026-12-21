@@ -107,7 +107,7 @@ function leap(){
 el('leap').onclick=leap
 const chat=islandChat(players,()=>active,live,reset)
 window.onkeydown=e=>{
- if(chat.key(e)||residents.open())return
+ if(studio.yard.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();walks.cancel()}
@@ -202,7 +202,8 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null
-const studio=workshop({profile,garden,home,orchard,active:()=>active,player:()=>players[active].root,
+const studio=workshop({profile,garden,home,orchard,
+ people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked,!!live)
 const jobs=errands(scene,studio,notice)
@@ -220,6 +221,7 @@ function equip(host:HTMLElement){
   if(profile){profile.state.tool=tool;profile.change()}
   else try{localStorage.setItem('kkuik.tool.'+active,tool)}catch{}
  })
+ studio.yardButton(host)
 }
 function captureSpot(){
  if(!profile||profile.locked()||room.inside()||tour.trip.busy()||tour.visible()||walks.busy()||angler.casting())return
@@ -283,7 +285,7 @@ let previous=0,sampleTime=0
 let lastPeer:Pose|null|undefined
 const workingLabels:Record<string,string>={dig:'삽질 중',plant:'씨앗 심는 중',water:'물 주는 중',harvest:'수확 중',chop:'벌목 중',build:'망치질 중'}
 function describePeer(p:Pose|null|undefined,action:string){
- const details={outfits:JSON.stringify(p?.petOutfits??{}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
+ const details={yard:String(p?.yard?.filter(Array.isArray).length??0),outfits:JSON.stringify(p?.petOutfits??{}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
   x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
  for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
 }
@@ -306,7 +308,7 @@ function frame(){
  const sampled=peer!==lastPeer
  if(sampled){
   lastPeer=peer;sampleTime=t
-  if(peer)companions.observe(peer)
+  if(peer){companions.observe(peer);studio.book.observe(peer)}
  }
  const sampleAge=t-sampleTime
  const here=peer&&samePlace(peer,'home',0)?peer:null
@@ -317,7 +319,7 @@ function frame(){
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
- if(live&&room.inside())live.update({role,...companions.packet(active),zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
+ if(live&&room.inside())live.update({role,yard:profile?.state.yard,...companions.packet(active),zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt)
@@ -330,7 +332,8 @@ function frame(){
  flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
- light.update(tour.trip.where(),me.position,sailing||tour.visible()||zoom!==1,elapsed)
+ light.update(tour.trip.where(),studio.yard.open()?studio.yard.focus:me.position,
+  sailing||tour.visible()||zoom!==1&&!studio.yard.open(),elapsed)
  footprints.forEach(shade=>shade(0,!sailing&&!tour.visible()))
  const attack=jobs.attack(t)
  const id=tour.trip.where()
@@ -341,7 +344,7 @@ function frame(){
  if(live){
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,...companions.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,yard:profile?.state.yard,...companions.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    action:task.action||(fishing?'fish':attack>=0?'build':playing.action),age:task.action?Math.min(task.dt,2):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
@@ -364,6 +367,7 @@ function frame(){
   if(badge.textContent!==line)badge.textContent=line
  }
  // Even on a software GPU, keep sending the live pose and farm revision behind menus.
+ const yardCamera=studio.yard.draw(t)
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()
   return
@@ -415,7 +419,7 @@ function frame(){
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
- const rooted=residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
+ const rooted=studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players){
@@ -430,7 +434,8 @@ function frame(){
  }
  const petOverlap=id==='home'&&pets.some(({root})=>Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
  const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
- const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z))
+ // A guest can receive the host's furniture while already standing there.
+ const blocked=petOverlap||insideHouse(next)||(id==='home'&&studio.blocked(next.x,next.z)&&!studio.book.blocked(beforeX,beforeZ))
  if(!walks.busy()&&!blocked&&(live||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
@@ -516,7 +521,7 @@ function frame(){
  // Leave input and live updates a frame to run after an expensive software draw.
  if(software&&slowDraw&&elapsed>.08)slowDraw=false
  else{
-  renderer.render(scene,lens)
+  renderer.render(scene,yardCamera??lens)
   slowDraw=!!software
  }
  chat.draw(lens)

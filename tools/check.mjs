@@ -1,3 +1,4 @@
+import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
 import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
@@ -265,6 +266,7 @@ try{
    await page.keyboard.press('Escape')
   }
   console.log('four homes, outfit change and letter delivery verified',width)
+  await checkYard(page,width)
   await page.click('#satchel')
   assert.ok(await page.isDisabled('[data-tool="axe"]'))
   await page.screenshot({path:'screen-carry-bag-'+width+'.jpg'})
