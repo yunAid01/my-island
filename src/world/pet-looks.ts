@@ -1,8 +1,8 @@
 import type {BoksulLook} from './boksul.ts'
 
 // The three white pups use the same model but have independent wardrobes.
-// One caretaker per plaza friend keeps simultaneous edits unambiguous.
-export const rosters=[['boksul','tiger','curl','plaza'],['park','wawa','dragon']] as const
+// Each player's YongYong uses that player's own outfit and walking trail.
+export const rosters=[['boksul','tiger','curl','plaza','dragon'],['park','wawa','dragon']] as const
 export type PetId=typeof rosters[number][number]
 export const petLooks=['base','sheep','bunny','acorn','star'] as const
 export type PetLook=typeof petLooks[number]

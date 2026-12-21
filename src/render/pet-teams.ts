@@ -9,46 +9,54 @@ import {petCloset} from './pet-closet.ts'
 
 export function petTeams(scene:T.Scene,profile:Profile|null){
  const closets=[petCloset(0,profile),petCloset(1,profile)] as const
- const models=new Map<PetId,ReturnType<typeof petModel>>()
- const shown:Partial<Record<PetId,PetLook>>={}
- function apply(id:PetId,look:PetLook){
-  if(shown[id]===look)return
-  models.get(id)!.dress(look)
-  shown[id]=look
+ function makeTeam(role:0|1){
+  const models=new Map<PetId,ReturnType<typeof petModel>>()
+  const shown:Partial<Record<PetId,PetLook>>={}
+  const model=(id:PetId)=>models.get(id)!
+  function apply(id:PetId,look:PetLook){
+   if(shown[id]===look)return
+   model(id).dress(look)
+   shown[id]=look
+  }
+  for(const id of rosters[role]){
+   models.set(id,petModel(scene,id))
+   apply(id,closets[role].current(id))
+  }
+  return {model,apply}
  }
- for(const role of [0,1] as const)for(const id of rosters[role]){
-  models.set(id,petModel(scene,id))
-  apply(id,closets[role].current(id))
- }
- const model=(id:PetId)=>models.get(id)!
- const pets=[model('plaza')]
- const dragon=model('dragon')
- const key='kkuik.yongyong.motion.v1'
- // Movement is a local display preference. No outfit or save schema changes.
- if('mode' in dragon)try{
-  const local=islandStorage.getItem(key)
-  if(local==='fly'||local==='walk')dragon.mode(local)
+ const parties=[makeTeam(0),makeTeam(1)] as const
+ const [yun,park]=parties
+ const pets=[yun.model('plaza')]
+ const dragons=[yun.model('dragon'),park.model('dragon')] as const
+ // Park keeps the original preference key for existing devices.
+ const keys=['kkuik.yongyong.motion.v1.yun','kkuik.yongyong.motion.v1'] as const
+ for(const role of [0,1] as const)try{
+  const dragon=dragons[role],local=islandStorage.getItem(keys[role])
+  if('mode' in dragon&&(local==='fly'||local==='walk'))dragon.mode(local)
  }catch{ /* Continue with the default movement. */ }
- function dragonMode(next?:DragonMode){
+ function dragonMode(role:0|1,next?:DragonMode){
+  const dragon=dragons[role]
   if(!('mode' in dragon))return 'free'
-  if(next)try{islandStorage.setItem(key,next)}catch{ /* Applies to this session. */ }
+  if(next)try{islandStorage.setItem(keys[role],next)}catch{ /* Applies to this session. */ }
   return dragon.mode(next)
  }
  const teams=[
-  {follow:trail(-1,3),pets:[model('boksul'),model('tiger'),model('curl')]},
-  {follow:trail(1,3),pets:[model('park'),dragon,model('wawa')]}
+  {follow:trail(-1,4),pets:[yun.model('boksul'),yun.model('tiger'),yun.model('curl'),dragons[0]]},
+  {follow:trail(1,3),pets:[park.model('park'),dragons[1],park.model('wawa')]}
  ]
  function change(role:0|1,id:PetId,look:PetLook){
   if(!caresFor(role,id)||profile&&role!==profile.state.role)return
   const closet=closets[role]
   closet.choose(id,look)
-  apply(id,closet.current(id))
+  parties[role].apply(id,closet.current(id))
  }
  function observe(peer:PetState){
-  if(peer.role===profile?.state.role)return
-  for(const id of rosters[peer.role]!)apply(id,outfitFor(peer,id))
+  const role=peer.role
+  if(role===profile?.state.role||(role!==0&&role!==1))return
+  for(const id of rosters[role])parties[role].apply(id,outfitFor(peer,id))
  }
- function dragonCare(action:DragonAction){
+ function dragonCare(role:0|1,action:DragonAction){
+  const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
  return {pets,teams,dragonMode,dragonCare,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}

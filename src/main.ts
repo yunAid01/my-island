@@ -137,7 +137,7 @@ el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 window.onkeydown=e=>{
- if(room.editing()||jobs.reading())return
+ if(room.editing()||jobs.reading()||residents.cottage.inside())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||studio.decor.open()||rides.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
@@ -145,7 +145,7 @@ window.onkeydown=e=>{
   return
  }
  if(room.inside()){
-  if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat)room.exit()}
+  if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')room.exit();else room.use()}}
   else keys.add(e.code)
   return
  }
@@ -228,7 +228,7 @@ const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
  arrive()
-}),(i,name)=>jobs.letter(i,name),companions)
+}),(i,name)=>jobs.letter(i,name),reset)
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0)
 const pool=fishingPool(home,'home')!
@@ -236,7 +236,7 @@ const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const room=interior(scene,reset,()=>active)
 let action:{label:string,run:()=>void}|undefined
-el('use').onclick=()=>{if(room.inside())room.exit();else action?.run()}
+el('use').onclick=()=>{if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
@@ -406,13 +406,16 @@ function frame(){
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
- if(room.inside()||tour.visible()||tour.trip.busy())guide.hide()
- if(room.inside()){rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
- if(live&&room.inside())live.update({role,yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
+ const indoors=room.inside()||residents.cottage.inside()
+ if(indoors||tour.visible()||tour.trip.busy())guide.hide()
+ if(indoors){rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
+ if(live&&indoors)live.update({role,yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
+ if(residents.cottage.draw(renderer,t,dt,active))return
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt)
-  players[active].animate(t,moved>.001?1:0,false,moved,tools[active])
+  players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active])
+  room.pose()
   renderer.render(room.room,room.camera);chat.draw(room.camera,true);return
  }
  const walked=walks.step(elapsed)
@@ -468,7 +471,7 @@ function frame(){
  // Even on a software GPU, keep sending the live pose and farm revision behind menus.
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
- if(angler.gallery(renderer,t)||away.draw(renderer,t)||residents.party(renderer,t,active))return
+ if(angler.gallery(renderer,t)||away.draw(renderer,t))return
  el('isle').hidden=sailing||id==='home'||tour.visible()
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()

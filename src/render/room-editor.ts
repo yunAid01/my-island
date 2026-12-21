@@ -99,13 +99,14 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDecor)=
   hud.classList.remove('decorating')
   panel.close();open.blur();reset()
  }
- open.onclick=()=>{
+ function show(key:keyof RoomDecor){
   reset();draft={...saved}
-  choose('wall')
+  choose(key)
   hud.classList.add('decorating')
   panel.showModal()
-  nav.querySelector('button')!.focus()
+  nav.querySelector<HTMLButtonElement>('[data-part='+key+']')!.focus()
  }
+ open.onclick=()=>show('wall')
  panel.oncancel=e=>{e.preventDefault();close()}
  panel.querySelector<HTMLButtonElement>('#cancelRoomDecor')!.onclick=close
  panel.querySelector<HTMLButtonElement>('#resetRoomDecor')!.onclick=()=>{draft=roomDefaults(house);sync()}
@@ -123,5 +124,5 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDecor)=
   open.hidden=true
   open.innerHTML=icon+'집 꾸미기'
  }
- return {enter,exit,editing:()=>panel.open,panel}
+ return {enter,exit,editing:()=>panel.open,panel,cabinet:()=>show('cabinet')}
 }

@@ -1,6 +1,6 @@
 import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
-import {houseParty} from './house-party.ts'
+import {cottageVisit} from './cottage-visit.ts'
 import {conversation} from '../world/conversation.ts'
 import type * as T from 'three'
 import type {Pose} from '../world/pair.ts'
@@ -31,8 +31,7 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],
- companions:ReturnType<typeof import('./pet-teams.ts').petTeams>){
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void){
  const visitors=botta(scene)
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
@@ -71,12 +70,12 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
+  return {id,name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
- const party=houseParty(panel,companions)
+ const cottage=cottageVisit(panel)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -91,6 +90,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  let refreshLine:(()=>void)|undefined
  let view:ReturnType<typeof greetingView>|undefined
  panel.onclose=()=>{if(!panel.open){speaker=undefined;refreshLine=undefined}}
+ function enter(person:typeof people[number]){
+  reset();speaker=undefined;refreshLine=undefined;view=undefined
+  cottage.enter(person.model(),person.name,person.id)
+ }
  function show(){
   if(panel.open)return
   panel.classList.remove('talking')
@@ -101,13 +104,16 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
    place.textContent=person.lane.place
-   const visit=button('visit','찾아가기',()=>{
+   function go(arrive:()=>void){
     panel.close()
     const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
-    walkTo(mark.x,mark.z,()=>greet(person))
-   })
-   visit.setAttribute('aria-label',person.name+'의 집 찾아가기')
-   row.append(name,place,visit);list.append(row)
+    walkTo(mark.x,mark.z,arrive)
+   }
+   const visit=button('visit','인사',()=>go(()=>greet(person)))
+   visit.setAttribute('aria-label',person.name+'에게 인사하러 가기')
+   const home=button('visitHome','집 방문',()=>go(()=>enter(person)))
+   home.setAttribute('aria-label',person.name+'의 집 들어가기')
+   row.append(name,place,visit,home);list.append(row)
   }
   const help=document.createElement('p')
   help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민에게 하루 두 가지 부탁을 받을 수 있어요. 자정에 새 부탁이 찾아와요.'
@@ -153,7 +159,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   const mail=person.mail()
   actions.append(outfit)
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
-  const visit=button('houseVisit','집에 놀러 가기',()=>party.enter(person.model(),person.name,people.indexOf(person)))
+  const visit=button('houseVisit','집 들어가기',()=>enter(person))
   visit.style.background='#ffc9cd'
   actions.append(visit,next)
   const bio=document.createElement('small')
@@ -197,6 +203,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    if(d<range){range=d;closest=person}
   }
   if(visitorAction&&!panel.open)return visitorAction
+  if(visible&&!panel.open){
+   const doorstep=people.find(({lane})=>Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
+   if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
+  }
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
@@ -204,5 +214,5 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(visitors.open())return {point:visitors.point,view:{x:0,z:1},groupShot:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {party:party.draw,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
+ return {cottage,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
 }

@@ -21,6 +21,14 @@ test('a narrow pier keeps both pets on deck behind their owner',()=>{
  assert.equal(last.y,2)
 })
 
+test('Yun’s fourth companion keeps its distance even at a slow walk on the pier',()=>{
+ const follow=trail(-1,4),port={x:0,y:0,start:-10,end:12}
+ let team
+ for(let i=0;i<165;i++)team=follow({x:0,z:i*.056},'pier',1/60,()=>0,undefined,port)
+ for(let i=0;i<60;i++)team=follow({x:0,z:164*.056},'pier',1/60,()=>0,undefined,port)
+ assert.ok(Math.abs(team[2].z-team[3].z-1.14)<.01)
+})
+
 test('a front-facing walk fans out on open ground',()=>{
  const step=trail(1)
  let pair
@@ -56,14 +64,14 @@ test('both pet groups stay in single file on arrival, even beside a walkable ban
  const {ids}=await import('../src/world/terrain.ts')
  const {landing,ground}=await import('../src/world/journey.ts')
  const {harbor}=await import('../src/world/harbor.ts')
- const teams=[trail(-1,3),trail(1)]
+ const teams=[trail(-1,4),trail(1,3)]
  for(const id of ids)for(let seed=0;seed<100;seed++){
   const port=harbor(id,seed)
   const floor=(x,z)=>ground(id,seed,x,z)
   for(const [role,owner] of landing(id,seed).entries()){
    const where=id+'/'+seed+' role '+role
    const team=teams[role](owner,where,1/60,floor,undefined,port)
-   assert.equal(team.length,role?2:3)
+   assert.equal(team.length,role?3:4)
    let previous=owner
    for(const p of team){
     assert.equal(p.distance,0,where)
@@ -90,7 +98,7 @@ test('porch visitors keep all pets outside the speaker silhouette and resume the
   const view=greetingView(point,owner)
   const {x,z}=groupShot?{x:0,z:1}:view
   const across=p=>(p.x-point.x)*z-(p.z-point.z)*x
-  const step=role?trail(1):trail(-1,3)
+  const step=role?trail(1,3):trail(-1,4)
   const tick=shot=>step(owner,'home',1/60,floor,shot).map(p=>({...p}))
   let before
   for(let i=0;i<90;i++)before=tick()
@@ -103,7 +111,7 @@ test('porch visitors keep all pets outside the speaker silhouette and resume the
    })
    pair=next
   }
-  assert.equal(pair.length,role?2:3)
+  assert.equal(pair.length,role?3:4)
   for(const [i,p] of pair.entries()){
    for(const q of pair.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1)
    assert.ok(Math.sign(across(owner))*across(p)>Math.abs(across(owner))+.4,lane.place+' '+mode)

@@ -144,7 +144,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
    button.onclick=()=>{
     if(id!=='dragon'||active()!==role)return
     mirror.react(action)
-    team.dragonCare(action)
+    team.dragonCare(role,action)
     feedback.textContent=reply
    }
    care.append(button)
@@ -171,10 +171,10 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
   motion.setAttribute('aria-label','용용이 이동 방식 (이 기기)')
   motion.style.gridColumn='1 / -1'
   motion.innerHTML='<option value="free">자유롭게 걷고 날기</option><option value="walk">걸어서 따라오기</option><option value="fly">날아서 따라오기</option>'
-  motion.value=team.dragonMode()
+  motion.value=team.dragonMode(role)
   motion.onchange=()=>{
    const mode=motion.value
-   if(id==='dragon'&&(mode==='free'||mode==='walk'||mode==='fly'))team.dragonMode(mode)
+   if(id==='dragon'&&active()===role&&(mode==='free'||mode==='walk'||mode==='fly'))team.dragonMode(role,mode)
   }
   options.append(motion)
   mirror.open(stage)

@@ -11,7 +11,7 @@ function visible(pet){
 }
 
 for(const style of ['acorn','star']){
- test(style+' fits all seven companions, with shared fabric and independent moving trims',()=>{
+ test(style+' fits both pet teams, with shared fabric and independent moving trims',()=>{
   const scene=new Scene()
   let first
   for(const id of rosters.flat()){

@@ -41,7 +41,7 @@ function retreats(records){
 }
 function plot(p){
  return fields(p,['crop','watered','dug'])&&typeof p.dug==='boolean'&&
-  [-1,0,1,2].includes(p.crop)&&(p.watered===-1||natural(p.watered))
+  [-1,0,1,2,3].includes(p.crop)&&(p.crop!==3||p.dug)&&(p.watered===-1||natural(p.watered))
 }
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
@@ -53,7 +53,7 @@ function settlement(s){
   keys.push('meadow')
  }
  if(Object.hasOwn(s,'seeds')){
-  if(!fixed(s.seeds,3))return false
+  if(!fixed(s.seeds,3)&&!fixed(s.seeds,4))return false
   keys.push('seeds')
  }
  if(Object.hasOwn(s,'orchard')){
@@ -99,7 +99,7 @@ function settlement(s){
   unique(s.badges,regions.length,id=>regions.includes(id))&&
   [s.worms,s.rest,s.miles,s.wood,s.caught,s.harvested].every(natural)&&(s.letter===-1||natural(s.letter))&&
   [s.axe,s.can,s.built].every(v=>typeof v==='boolean')&&fixed(s.levels,2,n=>natural(n)&&n<=3)&&
-  fixed(s.gear,3)&&fixed(s.stock,3)&&fixed(s.cut,10)&&(fixed(s.plots,4,plot)||fixed(s.plots,12,plot))
+  fixed(s.gear,3)&&(fixed(s.stock,3)||fixed(s.stock,4))&&fixed(s.cut,10)&&(fixed(s.plots,4,plot)||fixed(s.plots,12,plot))
 }
 function journal(book){
  return record(book)&&Object.entries(book).every(([name,e])=>
@@ -130,7 +130,7 @@ export function validProfile(value,role){
   keys.push('yard')
  }
  if(Object.hasOwn(value,'petOutfits')){
-  const allowed=role===0?['boksul','tiger','curl','plaza']:['park','wawa','dragon']
+  const allowed=role===0?['boksul','tiger','curl','plaza','dragon']:['park','wawa','dragon']
   if(!record(value.petOutfits)||!Object.entries(value.petOutfits).every(([id,look])=>
    allowed.includes(id)&&['base','sheep','bunny','acorn','star'].includes(look)))return false
   keys.push('petOutfits')

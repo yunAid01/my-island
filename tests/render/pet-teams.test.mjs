@@ -12,7 +12,7 @@ test('the mirrored outfit follows its pet on the island and never touches the ot
  for(const role of [0,1]){
   const profile=await openProfile(role,null,{getItem:()=>null,setItem(){}},()=>{})
   const {pets,teams,change,observe,packet}=petTeams(new Scene(),profile)
-  assert.equal(teams[0].pets.length,3)
+  assert.equal(teams[0].pets.length,4)
   assert.equal(teams[1].pets.length,3)
   assert.equal(pets.length,1)
   const dressed=[pets[0],teams[1].pets[1]]
@@ -33,5 +33,23 @@ test('the mirrored outfit follows its pet on the island and never touches the ot
   assert.ok(!visible(teams[1-role].pets[0],'wool-hood'))
   assert.ok(!visible(dressed[1-role],'bunny-hood'))
   assert.ok(visible(teams[role].pets[0],'bunny-hood'))
+ }
+})
+
+test('Yun and Park can both care for YongYong without affecting one another',async()=>{
+ for(const role of [0,1]){
+  const profile=await openProfile(role,null,{getItem:()=>null,setItem(){}},()=>{})
+  const {teams,change,observe,dragonCare,packet}=petTeams(new Scene(),profile)
+  const dragons=teams.map(team=>team.pets.find(pet=>pet.root.name==='dragon'))
+  const own=dragons[role],peer=dragons[1-role]
+  assert.ok(own&&peer&&own.root!==peer.root)
+  change(role,'dragon','star')
+  observe({role:1-role,petOutfits:{dragon:'bunny'}})
+  assert.ok(visible(own,'star-hood')&&!visible(own,'bunny-hood'))
+  assert.ok(visible(peer,'bunny-hood')&&!visible(peer,'star-hood'))
+  dragonCare(role,'pet')
+  for(const dragon of dragons)dragon.move(.4,0,.4)
+  assert.ok(visible(own,'dragon-heart')&&!visible(peer,'dragon-heart'))
+  assert.equal(packet(role).petOutfits.dragon,'star')
  }
 })

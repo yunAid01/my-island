@@ -24,7 +24,7 @@ import {drawCrest} from './island-crest.ts'
 import type {Walk} from './autowalk.ts'
 import {market,shop} from './market.ts'
 import * as T from 'three'
-import {crops,duration,perform,prices,settlement,stage,upgradeCost,type Action} from '../world/settlement.ts'
+import {crops,duration,perform,prices,produceName,rice,settlement,stage,upgradeCost,type Action} from '../world/settlement.ts'
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
 import {settlementView,site} from './settlement-view.ts'
@@ -121,8 +121,11 @@ export function workshop(ctx:Host){
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
  }
+ const riceBlocked=(i:number)=>!!ctx.garden&&i<bedsPerField&&seed===rice
+ function pond(){patch=1;show(0)}
  function act(a:Action){
   const {type,i}=a
+  if(type==='plant'&&riceBlocked(i))return pond()
   if(type==='bait'||type==='sell'||type==='axe'||type==='can'){
    if(!atShop()){ctx.notice('가게 앞에서만 거래할 수 있어.');return}
    if(perform(s,a,Date.now()))save()
@@ -262,13 +265,16 @@ export function workshop(ctx:Host){
    const owner=ctx.garden?(j?'내 ':'공동 '):''
    return button('patch'+j,owner+name+(ripe?' ✓':''),patch===j)
   }).join('')
-  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭 12칸에는 씨앗이 무료야. 물은 한 번만 줘.</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
+  const hint=ctx.garden&&!patch?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
+   seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
+  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
    plots.slice(first,first+bedsPerField).map((p,j)=>{
     const i=first+j
     const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
     const state=n<0?p.dug?'고른 흙':'빈 밭':crops[p.crop]+(n===0?' 씨앗':n===3?' 익었어':' · '+left+'초')
-    const option=n<0?p.dug?button('plant'+i,crops[seed]+' 심기'):button('dig'+i,'삽질'):
-     n===0?s.can?button('water'+i,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+i,'수확 +20'): '자라는 중'
+    const sow=riceBlocked(i)?button('patch1','내 연못밭으로'):button('plant'+i,crops[seed]+' 심기')
+    const option=n<0?p.dug?sow:button('dig'+i,'삽질'):
+     n===0?s.can?button('water'+i,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+i,p.crop===rice?'쌀 수확 +20':'수확 +20'): '자라는 중'
     return '<div><span>'+(i+1)+'번 · '+state+'</span>'+option+'</div>'
    }).join('')
  }
@@ -306,7 +312,7 @@ export function workshop(ctx:Host){
   return '<p>낚시 +10 · 첫 발견 +25 · 희귀 +45마일<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
    (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
-   crops.map((c,i)=>'<div>'+c+' × '+s.stock[i]+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
+   crops.map((_,i)=>'<div>'+produceName(i)+' × '+(s.stock[i]??0)+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
    seedShop(s,button)+button('meadow','들판 가꾸기')+treeSale(s)
  }
  function portPage(){
@@ -392,7 +398,11 @@ export function workshop(ctx:Host){
   const i=Number(match[2]),type=match[1]
   if(type==='tab'){show(i);return}
   if(type==='patch'&&fields[i]){patch=i;show(0);return}
-  if(type==='seed'){seed=i;show(page===meadowPage?meadowPage:0);return}
+  if(type==='seed'&&crops[i]){
+   seed=i
+   if(page!==meadowPage&&riceBlocked(patch*bedsPerField))return pond()
+   show(page===meadowPage?meadowPage:0);return
+  }
   if(type==='seedbuy'){
    if(page!==3||!atShop()||ctx.profile?.locked())return
    if(buySeeds(s,i))save()
@@ -477,6 +487,8 @@ export function workshop(ctx:Host){
   }
   const suggestion=fieldShortcut(tool,s,ctx.player().position,plotCenters,seed,farmTime(),Date.now())
   if(!suggestion)return
+  if('action' in suggestion&&suggestion.action.type==='plant'&&riceBlocked(suggestion.action.i))
+   return {label:'벼 · 내 연못밭으로',run:()=>{if(enabled())pond()}}
   return {label:suggestion.label,run:()=>{
    if(!enabled())return
    if('tab' in suggestion)show(suggestion.tab)
@@ -501,9 +513,10 @@ export function workshop(ctx:Host){
   if(bed.d<2.55){
    const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
+   if(n<0&&p.dug&&riceBlocked(i))return {label:'벼 · 내 연못밭으로',run:pond}
    if(n<0)return p.dug?use(crops[seed]+' 심기','plant'):use('삽질','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}
-   if(n===3)return use(crops[p.crop]+' 수확','harvest')
+   if(n===3)return use(produceName(p.crop)+' 수확','harvest')
    return {label:'텃밭 살피기',run:()=>{patch=Math.floor(i/bedsPerField);show(0)}}
   }
   const {x,z}=yardCell(ctx.active(),4,1.5)
