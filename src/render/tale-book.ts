@@ -1,4 +1,5 @@
-import {chapters,epilogue,finale,summary,type Clue} from '../world/island-tale.ts'
+import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../world/island-tale.ts'
+import {connections} from '../world/island-stories.ts'
 import {taleStore} from './tale-store.ts'
 
 const css=`
@@ -12,9 +13,17 @@ const css=`
 #islandTale button.primary,#islandTale button[aria-pressed=true]{background:#1b7360;color:#fffcea}
 #islandTale .choices{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
 #islandTale .choices:empty{display:none}
-#islandTale nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-#islandTale nav button{border-radius:14px;font-size:13px;padding:6px 2px}
+#islandTale .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+#islandTale nav{display:contents}
+#islandTale .tabs button{border-radius:14px;font-size:13px;padding:6px 2px}
+#islandTale .links[aria-pressed=false]{color:#814822;background:#f5e2b7}
 #islandTale nav span{display:block;font-size:11px;margin-top:1px}
+#islandTale .intro{font-size:14px;color:#635235;margin:13px 3px}
+#islandTale .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:3px 9px;padding:9px 12px;border-radius:18px;margin:7px 0;background:var(--paper);color:var(--ink);font-size:13px}
+#islandTale .pair:first-child{margin-top:14px}
+#islandTale .pair b{grid-column:1/-1}
+#islandTale .pair button{min-height:40px;color:inherit;background:#ffffffa6;padding:5px;font-size:14px;border-radius:13px}
+#islandTale .pair button:only-of-type{grid-column:1/-1}
 #islandTale article{border-radius:19px;margin:13px 0 10px;padding:14px 17px;background:#f5ead1}
 #islandTale p{margin:5px 0 0;font-size:16px;line-height:1.55}
 #islandTale article+article{margin-top:6px}
@@ -49,12 +58,13 @@ export function taleBook(active:()=>number,reset:()=>void){
   </svg>
   <div><h2 id="taleTitle">일곱 섬 이야기</h2><div class="totals"></div></div>
   <button type="button">닫기</button>
- </div><nav aria-label="섬별 이야기"></nav><div class="pages" aria-live="polite"></div>
+ </div><div class="tabs"><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
+ <div class="pages" aria-live="polite"></div>
  <div class="hint"></div><div class="device"></div><div class="choices"></div>`
  document.head.append(style)
  document.body.append(panel)
  const get=(selector:string)=>panel.querySelector<HTMLElement>(selector)!
- const tabs=get('nav'),pages=get('.pages'),actions=get('.choices')
+ const tabs=get('.tabs'),pages=get('.pages'),actions=get('.choices')
  get('.heading button').onclick=()=>panel.close()
  panel.onclose=reset
  function button(parent:HTMLElement,label:string,run:()=>void,primary=false){
@@ -65,13 +75,17 @@ export function taleBook(active:()=>number,reset:()=>void){
   parent.append(el)
   return el
  }
- function article(title:string,line?:string){
+ function article(title:string,line?:string,reply?:string){
   const item=document.createElement('article')
   if(line){
-   const who=document.createElement('b'),text=document.createElement('p')
+   const who=document.createElement('b')
    who.textContent=title
-   text.textContent=line
-   item.append(who,text)
+   item.append(who)
+   for(const sentence of [line,reply])if(sentence){
+    const text=document.createElement('p')
+    text.textContent=sentence
+    item.append(text)
+   }
   }else{
    item.className='unheard'
    item.textContent=title+' · 아직 듣지 못한 이야기'
@@ -83,43 +97,72 @@ export function taleBook(active:()=>number,reset:()=>void){
   const notesHere=notes.read()
   const {islands,total,ending,epilogue:bonus}=summary(notesHere)
   const heard=(v:Clue)=>notesHere.heard.includes(v.key)
-  const place=chapters.find(c=>c.id===clue?.id)??chapters.find(c=>c.clues.some(heard))??chapters[0]!
+  const find=(id:string)=>notebooks.find(c=>c.id===id)!
+  const speaker=(v:Clue)=>v.role?v.who+' · '+v.role:v.who
   get('.totals').textContent='섬 '+islands+'/7   ·   주민 '+total+'/28'
   get('.device').textContent=notes.temporary()?'저장할 수 없어 이번 접속 동안만 기록해.':''
-  get('.hint').textContent=bonus?'스물여덟 목소리를 모두 모았어. 편지 뒷면도 읽어 봐!':
+  get('.hint').textContent=notesHere.oldLetter!=='none'&&islands<7?'전에 열었던 편지는 그대로 간직했어. 달나라섬에서 새 이야기를 들어 봐.':
+   bonus?'편지 뒷면도 읽어 봐!':
    ending?'주민 28명의 이야기를 모두 들으면 편지 뒷면을 읽을 수 있어.':
    islands===7?'다람쥐섬 주민에게 다시 말을 걸어 마지막 편지를 열어 봐.':
    '일곱 섬에서 주민 한 명씩 만나고 다람쥐섬에서 마지막 편지를 열어 봐.'
+  function pair(left:string,right:string|undefined,title:string,paper:string,ink:string){
+   const row=document.createElement('div'),label=document.createElement('b')
+   row.className='pair'
+   row.style.setProperty('--paper',paper)
+   row.style.setProperty('--ink',ink)
+   label.textContent=title
+   row.append(label)
+   function add(id:string){
+    const chapter=find(id)
+    button(row,chapter.name+(chapter.clues.some(heard)?' ✓':''),()=>view(id))
+   }
+   add(left)
+   if(right){row.append('↔');add(right)}
+   pages.append(row)
+  }
   function view(page:string){
    pages.replaceChildren()
    actions.replaceChildren()
    tabs.hidden=page==='talk'
    for(const el of tabs.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.island===page))
    if(page==='talk'&&clue){
-    article(place.name+' · '+clue.who,clue.line)
-    button(actions,'모아 보기',()=>view(place.id))
+    article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
+    button(actions,'모아 보기',()=>view(clue.id))
     if(offer)button(actions,offer.text,()=>{panel.close();offer.run()},true)
    }else{
     if(page==='end'&&ending){
      article('거목에 남긴 편지',finale)
      if(bonus)article('편지 뒷면',epilogue)
+    }else if(page==='links'){
+     pair(...connections[0],'#e7e5f8','#51478c')
+     pair(...connections[1],'#deefdb','#256446')
+     pair(...connections[2],'#f8dfd3','#914929')
+     pair('squirrel',undefined,'모든 사건을 연결하는 마지막 단서','#f5e5c8','#71431c')
+     button(actions,'심해섬 별책 · '+seaNotes.clues.filter(heard).length+'/4',()=>view('deep'))
     }else{
-     for(const entry of chapters.find(c=>c.id===page)!.clues)article(entry.who,heard(entry)?entry.line:undefined)
+     const chapter=find(page),intro=document.createElement('p')
+     intro.className='intro'
+     intro.textContent=chapter.intro
+     pages.append(intro)
+     for(const entry of chapter.clues)article(speaker(entry),heard(entry)?entry.line:undefined,entry.reply)
     }
     if(clue)button(actions,'대화로 돌아가기',()=>view('talk'))
    }
    if(ending&&page!=='end')button(actions,bonus?'편지와 후일담':'마지막 편지',()=>view('end'),true)
    panel.scrollTop=0
   }
-  tabs.replaceChildren()
+  const nav=get('nav')
+  nav.replaceChildren()
+  get('.links').onclick=()=>view('links')
   for(const c of chapters){
-   const tab=button(tabs,c.name,()=>view(c.id))
+   const tab=button(nav,c.name,()=>view(c.id))
    tab.dataset.island=c.id
    const number=document.createElement('span')
    number.textContent=c.clues.filter(heard).length+'/4'
    tab.append(number)
   }
-  view(clue?'talk':place.id)
+  view(clue?'talk':'links')
   panel.showModal()
  }
  function talk(clue:Clue,offer?:Offer){
