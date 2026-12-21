@@ -1,3 +1,4 @@
+import {aquariumView} from './aquarium-view.ts'
 import {bagAtlas} from './bag-atlas.ts'
 import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
 import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../world/bag.ts'
@@ -26,6 +27,10 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const book=()=>books[active()]!
  const modal=document.createElement('dialog')
  modal.id='fishBook'
+ const ocean=aquariumView(modal,()=>{
+  show('tank')
+  modal.querySelector<HTMLButtonElement>('#oceanEnter')?.focus()
+ })
  document.body.append(modal)
  const displayed=()=>fish.filter(f=>books.some(b=>b[f.name]?.donated))
  let colors=displayed().map(f=>f.color)
@@ -49,6 +54,11 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   // Keep input in the dialog, including Space, Enter and the game's hotkeys.
   e.stopPropagation()
   if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  if(ocean.opened()&&e.code==='Escape'){
+   e.preventDefault()
+   modal.querySelector<HTMLButtonElement>('#oceanExit')?.click()
+   return
+  }
   if(e.target instanceof HTMLInputElement){
    if(e.code!=='Escape')return
    if(e.target.value){
@@ -71,6 +81,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function show(next:Page='bag'){
   reset()
+  modal.classList.remove('oceanView')
   if(next!==page||!modal.open){region='';period='';query=''}
   page=next
   const user=active()?'박꾸익':'윤꾸익',stock=inventory()
@@ -99,7 +110,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function renderFish(host:HTMLElement,view:Exclude<BookPage,'bag'>){
   const tank=view==='tank',guide=view==='guide'
-  host.innerHTML=(tank?'<button id="visitTank">동쪽 집 옆 수족관으로</button>':
+  host.innerHTML=(tank?'<button id="oceanEnter" style="display:block;width:100%;margin:0 auto 12px;color:#fffce7;background:linear-gradient(105deg,#104b76,#0d7d87);padding:15px;font-weight:800">바다 터널 관람 · 수족관 꾸미기</button><button id="visitTank">동쪽 집 옆 수족관으로</button>':
    '<div class="catchFilters"><input type="search" id="fishSearch" maxlength="32" autocomplete="off" placeholder="물고기 이름 또는 번호" aria-label="발견한 물고기 이름 또는 도감 번호 검색">'+
     '<select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+
     names.map((name,i)=>'<option value="'+ids[i]+'">'+name+'</option>').join('')+
@@ -111,6 +122,8 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   if(go)go.onclick=()=>{modal.close();visit()}
   const grid=host.querySelector('section')!,message=host.querySelector<HTMLElement>('.noCatch')!
   const rows=catalog(book(),books,view)
+  const enter=host.querySelector<HTMLButtonElement>('#oceanEnter')
+  if(enter)enter.onclick=()=>ocean.display(active(),rows)
   const cards=rows.map(row=>{
    const {f,index,donor,entry}=row
    const card=document.createElement('article')
@@ -181,6 +194,6 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   filter()
  }
- modal.onclose=reset
- return {book,show,colors:()=>colors,save,open:()=>modal.open,close:()=>modal.close()}
+ modal.onclose=()=>{if(!modal.open){modal.classList.remove('oceanView');reset()}}
+ return {gallery:ocean.draw,book,show,colors:()=>colors,save,open:()=>modal.open,close:()=>modal.close()}
 }
