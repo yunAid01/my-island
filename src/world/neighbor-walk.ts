@@ -2,7 +2,7 @@ import {ground} from './journey.ts'
 import {homeLots} from './community.ts'
 
 // Each porch opens onto the same garden path used by the village geometry.
-const addresses=['서쪽 초록 지붕','서쪽 빨간 지붕','동쪽 청록 지붕','동쪽 파란 지붕']
+const addresses=['서쪽 초록 지붕','서쪽 빨간 지붕','동쪽 청록 지붕','동쪽 분홍 지붕']
 export const lanes=homeLots.map(([x,z],i)=>({
  place:addresses[i]!,x,z:z+4.33,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i
 }))
