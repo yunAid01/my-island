@@ -63,14 +63,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14)continue
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
-  const lip=height(id,0,-11.3,0)+.21
-  oval(root,0x44cecf,0,.035,-9.15,1.48,.045,.58)
-  for(let i=-5;i<=5;i++){
-   const g=group(root,i*.167,0,-9.42)
-   const h=lip+.15*rnd()
-   box(g,i%3?0x68dbeb:0xd7ffff,0,h/2,-.76,.21,h+.32,.27).rotation.x=-.457
-   oval(g,0xf3ffff,0,.135,rnd()*.34,.24,.13*rnd()+.07,.21)
-  }
  }
  if(id==='lava'){
   for(let i=0;i<50;i++){

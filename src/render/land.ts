@@ -2,6 +2,8 @@ import {surface} from './surface.ts'
 import {reef} from './reef.ts'
 import {clouds} from './clouds.ts'
 import {sea} from './sea.ts'
+import {skyFor} from './daylight.ts'
+import {homeCascade} from './home-cascade.ts'
 import * as T from 'three'
 import {height,ease,type Region} from '../world/terrain.ts'
 
@@ -69,7 +71,8 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   return (t:number)=>{time.value=t;shimmer(t)}
  }
  if(id==='moon')return (t:number)=>{time.value=t}
- const water=sea(id,geo,colors)
+ const water=sea(id,geo,colors,skyFor(parent))
+ if(id==='home')homeCascade(land,water.material.uniforms.time!,skyFor(parent))
 
  parent.add(water)
 

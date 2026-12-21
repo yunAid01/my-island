@@ -24,7 +24,7 @@ function channels(geo:T.PlaneGeometry,id:'home'|'amazon'){
  }
  geo.setAttribute('current',flow)
 }
-export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
+export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:T.Color,glow:T.Color}){
  const geo=ground.clone(),pos=geo.attributes.position!
  const stream=id==='home'||id==='amazon'
  geo.deleteAttribute('color').deleteAttribute('normal').deleteAttribute('uv')
@@ -41,7 +41,7 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
  if(stream)channels(geo,id)
  const material=new T.ShaderMaterial({
   defines:stream?{CHANNEL:1}:{},
-  uniforms:{time:{value:0},deep:{value:colors[4]},shallow:{value:colors[5]}},
+  uniforms:{time:{value:0},deep:{value:colors[4]},shallow:{value:colors[5]},skyTint:{value:sky.tint},skyGlow:{value:sky.glow}},
   vertexShader:`
   uniform float time;
   attribute float depthAt;
@@ -70,7 +70,7 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
   }`,
   fragmentShader:`
   uniform float time;
-  uniform vec3 deep,shallow;
+  uniform vec3 deep,shallow,skyTint,skyGlow;
   varying float depthV;
   varying vec2 point;
   #ifdef CHANNEL
@@ -111,7 +111,11 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[]){
       result=mix(result,channel,flow.z);
      }
     #endif
-    gl_FragColor=vec4(mix(result,deep,smoothstep(26.,62.,length(p))),1.);
+    float gleam=.5+.5*cos(.53*p.x+.038*chop+.09*ripple);
+    vec3 color=mix(result,deep,smoothstep(26.,62.,length(p)));
+    color*=${id==='lava'?'mix(skyTint,vec3(1.),.6)':'skyTint'};
+    color+=skyGlow*(.09+.47*sparkle+.18*gleam*gleam)*(.36+.64*shadow);
+    gl_FragColor=vec4(color,1.);
     #include <colorspace_fragment>
   }`
  })

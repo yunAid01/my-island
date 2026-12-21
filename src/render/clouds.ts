@@ -1,7 +1,9 @@
 import * as T from 'three'
+import {skyFor} from './daylight.ts'
 
 // The low cloud sea moves more slowly than nearby cumulus banks.
 export function clouds(parent:T.Object3D,seed:number){
+ const {tint}=skyFor(parent)
  const sheet=new T.PlaneGeometry(230,230,230,230)
  sheet.rotateX(-Math.PI/2)
  const p=sheet.attributes.position!
@@ -12,6 +14,7 @@ export function clouds(parent:T.Object3D,seed:number){
  }
  sheet.computeVertexNormals()
  const mat=new T.ShaderMaterial({
+  uniforms:{skyTint:{value:tint}},
   vertexShader:`
   varying vec3 tone;
   void main(){
@@ -23,8 +26,9 @@ export function clouds(parent:T.Object3D,seed:number){
   }`,
   fragmentShader:`
   varying vec3 tone;
+  uniform vec3 skyTint;
   void main(){
-   gl_FragColor=vec4(tone,1.);
+   gl_FragColor=vec4(tone*skyTint,1.);
    #include <colorspace_fragment>
   }`
  })
@@ -59,6 +63,7 @@ export function clouds(parent:T.Object3D,seed:number){
  }
  parent.add(cloud)
  return (t:number)=>{
+  cloud.material.color.copy(tint)
   sea.position.x=4*Math.sin(.047*t)
   cloud.position.set(1.3*Math.sin(.145*t),.28*Math.sin(.41*t),.67*Math.cos(.17*t))
  }

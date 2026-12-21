@@ -1,4 +1,5 @@
 import {nearPond} from '../world/waters.ts'
+import {poolRadius} from './home-cascade.ts'
 import * as T from 'three'
 import {homeHeight,groves,bridge,coast} from '../world/home.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -27,10 +28,13 @@ export function breeze(scene:T.Scene){
   for(let i=0;i<6;i++){
    const a=random()*6.28,u=x+random()*.31,v=z+random()*.31
    const b=homeHeight(u,v)-.026,w=.024+random()*.032,h=.11+.055*patch+.18*random()
+   const tint=random()*.51
+   // Leave room for the tips to sway. Keep other plants on the same random stream.
+   if(Math.abs(u)<2&&v< -7.9&&poolRadius(u,v)<1.21)continue
    const dx=w*Math.cos(a),dz=w*Math.sin(a)
    positions.push(u-dx,b,v-dz,u+dx,b,v+dz,u+dz*2,b+h,v-dx*2)
    weights.push(0,0,h)
-   const c=tip.clone().lerp(base,random()*.51)
+   const c=tip.clone().lerp(base,tint)
    colors.push(...base.toArray(),...base.toArray(),...c.toArray())
   }
  }
