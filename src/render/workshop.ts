@@ -1,3 +1,6 @@
+import {questBook} from './quest-book.ts'
+import {fieldShortcut} from '../world/field-shortcut.ts'
+import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
 import {yardIcon} from './yard-icons.ts'
@@ -68,6 +71,7 @@ export function workshop(ctx:Host){
   try{localStorage.setItem(key,book.encode(s));temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
  }
+ const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)
  const yard=yardEditor({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
   save:()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary},
   visit:()=>{
@@ -250,6 +254,17 @@ export function workshop(ctx:Host){
   draw(visual,t,job,index,dt,farmTime())
   return {action:job==='upgrade'?'build':job,plot:farmAction(job)?index:undefined,dt}
  }
+ function quick(tool:Tool):{label:string,run:()=>void}|undefined{
+  const enabled=()=>ctx.onHome()&&!working()&&!panel.open&&!yard.open()
+  if(!enabled())return
+  const suggestion=fieldShortcut(tool,s,ctx.player().position,plotCenters,seed,farmTime(),Date.now())
+  if(!suggestion)return
+  return {label:suggestion.label,run:()=>{
+   if(!enabled())return
+   if('tab' in suggestion)show(suggestion.tab)
+   else act(suggestion.action)
+  }}
+ }
  function nearby(){
   if(atPort())return {label:stores[ctx.region()].name,run:()=>show(4)}
   if(!ctx.onHome())return
@@ -275,5 +290,5 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return s.axe?{label:'나무 베기',run:()=>act({type:'chop',i:tree.i})}:{label:'도끼 사러 가기',run:()=>show(3)}
  }
  const blocked=(x:number,z:number)=>book.blocked(x,z)||(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)
- return {yard,book,yardButton,spend,observe,peerAge,state:()=>s,nearby,show,tick,inventory,award,working,blocked,open:()=>panel.open}
+ return {yard,book,yardButton,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,show,tick,inventory,award,working,blocked,open:()=>panel.open}
 }

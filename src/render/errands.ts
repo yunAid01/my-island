@@ -1,3 +1,4 @@
+import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
@@ -14,14 +15,9 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
  let key='',swing=-10
  function letter(who:number,name:string){
-  const s=shop.state(),ready=s.letter<0
-  if(s.letter===who||s.rest>Date.now())return
-  const text=ready?'부탁 받기':'편지 전달'
-  return {label:ready?name+'의 '+text:name+'에게 '+text,text,run:()=>{
-   if(shop.spend('letter',who))notice(ready?'다른 주민에게 편지를 전해 줘! 보상은 30마일이야.':'편지를 전했어! +30마일')
-  }}
+  return shop.quest(who,name)
  }
- function tick(id:Region,seed:number,t:number,actor:T.Group){
+ function tick(id:Region,seed:number,t:number,actor:T.Group,tool:Tool){
   const current=id+'/'+seed
   if(key!==current){
    key=current
@@ -50,6 +46,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
   if(npc.index<4)return letter(ids.indexOf(id)*10+npc.index,npc.name)
+  if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
+  if(!canStrike(tool,Math.hypot(npc.x-p.x,npc.z-p.z)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
   const hp=hits.get(npc.model)??3
   return {label:npc.name+' 공격 · ♥ '+hp,run:()=>{
    if(t-swing<.78||hidden.has(npc.model))return
@@ -74,5 +72,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,attack:(t:number)=>t-swing<.78?(t-swing)*2.1:-1}
+ return {tick,letter,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }
