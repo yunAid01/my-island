@@ -1,3 +1,4 @@
+import {validPost} from '../src/world/post.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -11,7 +12,7 @@ const species=new Set([
  '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
 ].join(' ').split(' '))
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
-const tools=['','rod','net','shovel','hammer','axe','can']
+const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const fields=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const natural=n=>Number.isSafeInteger(n)&&n>=0
@@ -31,6 +32,12 @@ function yard(slots){
   occupied.add(cell)
   return true
  })
+}
+function retreats(records){
+ return record(records)&&Object.entries(records).every(([id,s])=>
+  id!=='home'&&regions.includes(id)&&fields(s,['built','style','planted','watered','stock','wins'])&&
+  typeof s.built==='boolean'&&[s.style,s.planted,s.watered,s.stock,s.wins].every(natural)&&
+  s.style<3&&(s.built||s.style===0)&&(!s.watered||s.planted>0&&s.watered>=s.planted))
 }
 function plot(p){
  return fields(p,['crop','watered','dug'])&&typeof p.dug==='boolean'&&
@@ -52,6 +59,21 @@ function journal(book){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
+ if(Object.hasOwn(value,'post')){
+  if(!validPost(value.post,role))return false
+  keys.push('post')
+ }
+ if(Object.hasOwn(value,'daily')){
+  if(!fields(value.daily,['day','done','kind','from','base','topic']))return false
+  const {day,done,kind,from,base,topic}=value.daily
+  if(![day,done,kind,base,topic].every(natural)||done>2||kind>3||topic>2||
+   (from===-1?done===0:!natural(from)||from>83||from%10>3||done===2))return false
+  keys.push('daily')
+ }
+ if(Object.hasOwn(value,'retreats')){
+  if(!retreats(value.retreats))return false
+  keys.push('retreats')
+ }
  if(Object.hasOwn(value,'yard')){
   if(!yard(value.yard))return false
   keys.push('yard')

@@ -21,15 +21,17 @@ export default async function profile(req,res){
   if(Buffer.byteLength(typeof raw==='string'?raw:JSON.stringify(raw))>limit)return res.status(413).end()
   body=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
- const saving=body?.op==='save'
- if(!saving&&body?.op!=='load')return res.status(400).end()
+ const saving=body?.op==='save',post=body?.op==='post'
+ if(post&&Object.keys(body).length!==1)return res.status(400).end()
+ const target=post?1-player:player
+ if(!saving&&!post&&body?.op!=='load')return res.status(400).end()
  if(saving&&(!Number.isSafeInteger(body.revision)||body.revision<0||
     body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,player)))return res.status(400).end()
  try{
   const reply=await fetch(endpoint,{
    method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
    headers:{apikey,'Content-Type':'application/json'},
-   body:JSON.stringify({access_key:key,player,expected_revision:saving?body.revision:null,new_state:saving?body.state:null})
+   body:JSON.stringify({access_key:key,player:target,expected_revision:saving?body.revision:null,new_state:saving?body.state:null})
   })
   if(!reply.ok)return res.status(503).end()
   const {conflict,revision,state}=await reply.json()
@@ -39,7 +41,9 @@ export default async function profile(req,res){
    if(revision!==body.revision+1)return res.status(503).end()
    return res.status(200).end(JSON.stringify({revision}))
   }
-  if(revision===0?state!==null:!validProfile(state,player))return res.status(503).end()
+  if(revision===0?state!==null:!validProfile(state,target))return res.status(503).end()
+  // A partner read has no caller-selected slot and never returns revision or profile.
+  if(post)return res.status(200).end(JSON.stringify({post:state?.post??null}))
   return res.status(200).end(JSON.stringify({revision,state}))
  }catch{return res.status(503).end()}
 }
