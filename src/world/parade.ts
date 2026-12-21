@@ -1,7 +1,7 @@
 import {onPier,type Port} from './harbor.ts'
 type Point={x:number,z:number}
-type Conversation={point:Point,view:Point,groupShot:boolean}
-type Floor=(x:number,z:number)=>number|null
+export type Conversation={point:Point,view:Point,groupShot:boolean}
+export type Floor=(x:number,z:number)=>number|null
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 // Deep Island has walkable seabed several metres below the pier.
 // A valid endpoint alone does not make a sidestep safe.
