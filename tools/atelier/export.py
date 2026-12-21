@@ -7,12 +7,15 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes, festive
 winter='--festive' in sys.argv
-if not winter:
+garden='--meadow' in sys.argv
+if garden:
+    import meadow
+elif not winter:
     import apple, tea, wind, flora, orchard, roof, tackle, implements, arms
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
-specs=[(festive,'fir snowman gifts cane wreath brazier')] if winter else [
+specs=[(meadow,'marigold starcup toadstool bellcap')] if garden else [(festive,'fir snowman gifts cane wreath brazier')] if winter else [
     (tea,'bench table'),(wind,'mill rotor light pendant'),(flora,'bloom post posy'),
     (apple,'apple'),(orchard,'cherry'),(roof,'gable'),(tackle,'reel handle rim lace'),
     (implements,'axe hammer shovel can packet basket'),(arms,'sword spear')
@@ -66,11 +69,13 @@ def encode(label,collection):
 
 assets={name:encode(name,c) for name,c in sections.items()}
 file=here.parents[1]/'src/render'/('festive-data.ts' if winter else 'atelier-data.ts')
-if winter:
+if garden:
+    file.with_name('meadow-data.ts').write_text('// Blender · tools/atelier/export.py --meadow\nexport const meadow='+json.dumps(assets,indent=1)+' as const\n',encoding='utf8')
+elif winter:
     file.write_text('// Blender · tools/atelier/export.py --festive\nexport const holiday='+json.dumps(assets,indent=1)+' as const\n')
 else:
     file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
-if '--' in sys.argv and sys.argv[sys.argv.index('--')+1]!='--festive':
+if not garden and '--' in sys.argv and sys.argv[sys.argv.index('--')+1]!='--festive':
     # Place editable parts around a curved path, still grouped by function.
     placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
        'bloom':(-.9,0,.8),'post':(-2.35,0,.4),'posy':(-2.56,0,1.52),

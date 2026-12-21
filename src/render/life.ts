@@ -1,13 +1,22 @@
+import {atelierGeometry} from './atelier.ts'
+import {meadow} from './meadow-data.ts'
+import {fauna,isFauna,type Fauna} from './fauna.ts'
+import {barbecueReserved} from '../world/barbecue.ts'
+import {tailorReserved} from '../world/tailor-shop.ts'
 import {tintGeometry} from './finishes.ts'
 import {wildlife} from './wildlife.ts'
 import {approach,type Visitor} from './wildlife-reaction.ts'
 import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
 import {carving,type Cut} from './carvings.ts'
 import * as T from 'three'
-import {habitat} from '../world/biome.ts'
+import {habitat,visibleWildlife} from '../world/biome.ts'
+import {nurseryReserved} from '../world/boksul-yard.ts'
+import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {span,rise} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
 
+type Flora=keyof typeof meadow
+const isFlora=(value:string):value is Flora=>Object.hasOwn(meadow,value)
 const colors={
  home:[0x34947c,0xffecdb,0xad743d,0xffffed,0x4ab745,0xe1493c],
  sky:[0xe3a53c,0xffffff,0x3892ee,0xffc925,0x74dcc5,0xffede8],
@@ -20,12 +29,22 @@ const colors={
  squirrel:[0xa35133,0x463337,0xfff2da,0xffc955,0xea7034,0xb46532]
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
- const points=habitat(id,seed),buckets=new Map<Cut|Anatomy,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
+ const points=habitat(id,seed),buckets=new Map<Cut|Anatomy|Fauna|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
+ const retreat=id==='home'?null:retreatSites(id,seed)
  const animate:((t:number,p?:Visitor)=>void)[]=[]
  const obj=new T.Object3D(),base=new T.Object3D()
  base.scale.set(1/span,1/rise,1/span)
+ const seen=[0,0,0,0,0,0]
+ let wildlifeCount=0
  const dark=0x372739,cream=0xffecd0
  for(const {x,y,z,yaw,index:i,kind} of points){
+  const animal=i===1||i===2||id==='deep'&&i===5
+  const ordinal=seen[i]!
+  seen[i]=ordinal+1
+  if(animal&&!visibleWildlife(ordinal))continue
+  if(id==='home'&&(nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)))continue
+  if(animal)wildlifeCount++
+  if(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))continue
   const tint=colors[id][i]!
   base.position.set(x/span,y/rise,z/span)
   base.rotation.y=yaw
@@ -36,7 +55,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    rig.matrix.copy(base.matrix)
    return rig
   }
-  function piece(cut:Cut|Anatomy,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
+  function piece(cut:Cut|Anatomy|Fauna|Flora,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
    obj.position.set(u,v,w);obj.scale.set(a,b,d);obj.rotation.set(0,0,angle);obj.updateMatrix()
    let parts=buckets.get(cut)
    if(!parts){parts=[];buckets.set(cut,parts)}
@@ -45,7 +64,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   const eyes=(h:number,z:number,dx=.15)=>{for(const s of [-1,1])piece('eye',dark,s*dx,h,z,.061,.081,.044)}
   if(i===0&&id==='home'){
    // Fruit ornaments occupy the decorative postman's old points, preserving the seed.
-   piece('head',0xf56dac,0,.48,0,.51,.5,.47)
+   piece('rabbitCheeks',0xf56dac,0,.48,0,.51,.5,.47)
    piece('pin',0x80472c,.025,.99,0,.045,.18,.043,-.23)
    piece('leaf',0x47af5e,.23,1.08,0,.25,.108,.069,.25)
    piece('streak',0xffbfd8,.28,.69,.35,.069,.103,.022,-.44)
@@ -87,25 +106,31 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    })
    if(i===3){
     piece('pin',0x368851,0,.25,0,.054,.345,.056,0,stem)
-    for(let k=0;k<6;k++)piece('leaf',tint,.23*Math.sin(k*1.047),.55,.23*Math.cos(k*1.047),.167,.112,.166,0,stem)
-    piece('spark',0xffc645,0,.65,0,.15,.15,.15,0,stem)
+    const lily=ordinal%3===1
+    const hue=id==='home'&&lily?0xff9d9c:tint
+    const width=.95+.15*Math.sin(phase)
+    piece(lily?'starcup':'marigold',hue,0,.55,0,width,1,width,.11*Math.sin(phase),stem)
+    piece('spark',0xffc645,0,.598,0,.117,.082,.112,0,stem)
    }else for(let k=-2;k<=2;k++)piece('leaf',tint,k*.22,.41,k%2*.19,.135,.72+.22*Math.cos(k),.13,-k*.42,stem)
   }else if(id==='desert'){
    piece('pin',tint,0,.88,0,.33,1.05,.33)
    for(const s of [-1,1])piece('pin',tint,s*.37,.94,0,.19,.46,.2,-s*.59)
   }else{
-   piece('pin',cream,0,.32,0,.22,.38,.2)
-   piece('cap',tint,0,.68,0,.58,.32,.56)
-   for(let k=0;k<4;k++)piece('spark',cream,.32*Math.sin(k*1.57),.92,.32*Math.cos(k*1.57),.083,.045,.08)
+   const hue=id==='home'?0xffffff:id==='ice'?0xb5e9ff:id==='moon'?0xdbbcff:0xffdbbf
+   const size=.78+.16*Math.sin(x+z)
+   piece(ordinal%3?'toadstool':'bellcap',hue,0,0,0,size,size,size)
+   if(ordinal%3===2)piece('bellcap',hue,.34,.02,.15,.5,.53,.5,-.22)
   }
  }
+ parent.userData.wildlifeCount=wildlifeCount
  const mat=new T.MeshStandardMaterial({roughness:.77,vertexColors:true})
  const ink=new T.MeshStandardMaterial({roughness:.77})
  const result=new T.Matrix4()
  for(const [cut,parts] of buckets){
-  const geometry=(isAnatomy(cut)?anatomy(cut):carving(cut)).clone()
+  const geometry=(isFlora(cut)?atelierGeometry(cut):isFauna(cut)?fauna(cut):isAnatomy(cut)?anatomy(cut):carving(cut)).clone()
+  if(id==='home'&&cut==='rabbitCheeks')geometry.name='head'
   const detail=cut==='eye'||cut==='streak'||cut==='spark'||cut==='beak'
-  if(!detail)tintGeometry(geometry,cut==='wing'||cut==='leaf'?'feather':id==='deep'?'glaze':'fur')
+  if(!detail&&!isFlora(cut))tintGeometry(geometry,['wing','leaf','plume','primaryLeft','primaryRight'].includes(cut)?'feather':id==='deep'?'glaze':'fur')
   const mesh=new T.InstancedMesh(geometry,detail?ink:mat,parts.length)
   const moving:number[]=[]
   parts.forEach((p,i)=>{

@@ -19,6 +19,11 @@ export const kinds={
  moon:['관측사 미리','달토끼','별가루새','야광꽃','월석풀','별송이'],
  squirrel:['도토리 상인 밤톨','검은다람쥐','흰다람쥐','국화','단풍나무','밤버섯']
 } as const
+// Preserve every location in the seeded habitat. The visible sample always
+// includes the first individual of each species, even on a small sky shelf.
+export function visibleWildlife(ordinal:number){
+ return ordinal%5===0||ordinal%5===2||ordinal%5===4
+}
 export function habitat(id:Region,seed:number){
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
  let state=seed+493
