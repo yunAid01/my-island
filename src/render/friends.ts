@@ -12,12 +12,14 @@ import {syncOutfit} from './outfit.ts'
 import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
+import {landRider} from './land-rider.ts'
 import * as T from 'three'
 import {group,batch} from './toys.ts'
 
 const skin=0xffe4bd,ivory=0xfff6d8
 function wardrobe(body:T.Group,park:boolean,cloth:number){
  const shirt=group(body)
+ shirt.name='home-outfit'
  tailored(shirt,'shirt',cloth,0,.61,0,.855,.612,.663)
  tailored(shirt,'brim',ivory,0,.865,0,.56,.122,.52)
  tailored(shirt,'brim',park?0x68ae55:0x259cad,0,.349,0,.85,.079,.645)
@@ -33,6 +35,7 @@ export function friend(scene:T.Scene,park:boolean){
  const express=face(head,park),shirt=wardrobe(body,park,cloth)
  tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
  const knot=group(head,.546,-.13,-.484)
+ knot.name='portrait-knot'
  if(park){
   tailored(knot,'pouch',0xd15540,.018,0,0,0.276,0.274,0.228)
   tailored(knot,'pouch',hair,.108,-.028,-.116,.355,.345,.328).rotation.z=.54
@@ -66,18 +69,33 @@ export function friend(scene:T.Scene,park:boolean){
  }
  let follow=0
  const cycle=playerCycle()
- const seated=ridingLimbs(root,park)
+ const seated=ridingLimbs(body,park)
+ const land=landRider(body,head,seated)
  function releaseStride(){
   body.position.set(0,0,0)
   body.rotation.set(0,0,0)
   for(const limb of limbs)limb.neutral()
  }
  const held=carriedTools(arms[0]!),sampleCast=castAction()
+ function prepareRide(t:number){
+  held.hide()
+  seated.rig.visible=true
+  releaseStride();head.position.y=1.39
+  dress(t,false)
+  arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
+ }
  let casting=false
- const play=playground(root,body,arms,legs,park),work=labor(root,body,head,arms,legs)
+ const work=labor(root,body,head,arms,legs)
+ const play=playground(root,body,arms,legs,park,d=>{
+  head.rotation.set(-.2+d.nod,-.58*d.turn,-.54*d.lean)
+  limbs.forEach((limb,i)=>{
+   const foot=d.limbs[i]!
+   limb.place(d.hop+foot.lift,foot.kick,-1.6*foot.lift,foot.out,d.spin)
+  })
+ })
  return {root,play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0)held.hide()
-  if(['picnic','chair','swing','sled','dance','bounce'].includes(args[0]))releaseStride()
+  if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()
   play(...args)
  },work(action:string,t:number){
   if(action){held.hide();releaseStride()}
@@ -117,13 +135,12 @@ export function friend(scene:T.Scene,park:boolean){
    arms[i]!.rotation.x=-1.77*pose
    arms[i]!.rotation.z=(i?1:-1)*(.25+pose*.29)
   })
+ },landPose(...args:Parameters<typeof land>){
+  prepareRide(args[2])
+  land(...args)
  },ridePose(t:number,inverse:T.Quaternion,sit=1){
-  held.hide()
-  seated.rig.visible=true
-  releaseStride();head.position.y=1.39
+  prepareRide(t)
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
-  dress(t,false)
-  arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
   seated.pose(inverse,sit)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
   casting=false

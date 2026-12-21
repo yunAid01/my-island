@@ -47,8 +47,10 @@ function bone(mesh:T.Mesh,a:T.Vector3,b:T.Vector3){
  mesh.scale.y=a.distanceTo(b)+.094
  mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())
 }
+type Contact=(side:number,hand:T.Vector3,foot:T.Vector3)=>void
 export function ridingLimbs(root:T.Group,park:boolean){
  const rig=group(root)
+ rig.name='riding-limbs'
  rig.visible=false
  const sleeves:T.MeshStandardMaterial[]=[]
  const sides=[-1,1].map(s=>{
@@ -59,21 +61,24 @@ export function ridingLimbs(root:T.Group,park:boolean){
   const thigh=tailored(rig,'sleeve',0x435063,0,0,0,0.28,0.28,0.28)
   const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236)
   const boot=tailored(rig,'shoe',park?0xb93b36:0x684238,0,0,0,0.31,0.256,0.4)
-  return (inv:T.Quaternion,sit:number)=>{
+  return (inv:T.Quaternion,sit:number,contact?:Contact)=>{
    const shoulder=new T.Vector3(s*.404,.789,0)
-   const h=grip(s).applyQuaternion(inv).add(hip)
+   const h=grip(s),foot=stirrup(s)
+   contact?.(s,h,foot)
+   h.applyQuaternion(inv).add(hip)
    h.lerp(new T.Vector3(s*.49,.49,.115),1-sit)
    const elbow=hinge(shoulder,h,new T.Vector3(s*.55,-1,0),.284)
    bone(sleeve,shoulder,elbow);bone(wrist,elbow,h);hand.position.copy(h)
    const pelvis=new T.Vector3(s*.198,.4,0)
-   const foot=stirrup(s).applyQuaternion(inv).add(hip)
+   foot.applyQuaternion(inv).add(hip)
    foot.lerp(new T.Vector3(s*.19,.128,.05),1-sit)
    const knee=hinge(pelvis,foot,new T.Vector3(s,.21,.8),.293)
    bone(thigh,pelvis,knee);bone(calf,knee,foot)
    boot.position.copy(foot);boot.quaternion.copy(inv)
   }
  })
- return {rig,tint:(color:number)=>sleeves.forEach(m=>m.color.setHex(color)),pose:(inv:T.Quaternion,sit=1)=>sides.forEach(fn=>fn(inv,sit))}
+ return {rig,tint:(color:number)=>sleeves.forEach(m=>m.color.setHex(color)),
+  pose:(inv:T.Quaternion,sit=1,contact?:Contact)=>sides.forEach(fn=>fn(inv,sit,contact))}
 }
 
 const faceForward=new T.Quaternion().setFromAxisAngle(up,Math.PI/2)
