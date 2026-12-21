@@ -19,4 +19,7 @@
 
 ## 외부 플레이 영상
 
-- [동물의 숲 · 새벽에 하는 섬 꾸미기 (2:01:18부터)](https://www.youtube.com/watch?v=LSntRj8UTSs&t=7278s) — 섬 꾸미기 작업 시 참고할 사용자 지정 구간.
+- [플레이 레퍼런스 · 영상 전체](https://www.youtube.com/watch?v=5xOdW1uoqLg)
+- 동물의 숲 · 새벽에 하는 섬 꾸미기 — [2:01:27부터](https://www.youtube.com/watch?v=LSntRj8UTSs&t=7287s) · [9초 전부터 보기 (2:01:18)](https://www.youtube.com/watch?v=LSntRj8UTSs&t=7278s)
+
+섬을 꾸밀 때는 같은 거리에서 보이는 길의 폭, 소품 사이의 여백, 캐릭터가 나무 뒤를 지날 때의 가시성을 비교한다.
