@@ -452,9 +452,17 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 @media(max-width:830px){#fishBook .toolSlots{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px),(pointer:coarse){#game aside{max-height:53vh;max-width:44vw;flex-direction:column;align-content:start;justify-content:flex-start;direction:rtl}#game aside button{direction:ltr}}
 @media(max-height:540px){#game aside{max-height:44vh;max-width:49vw}#game aside button{padding:6px 10px;font-size:12px}}
+#mode{margin-top:14px}
+#backLogin{background:transparent;color:#216653;box-shadow:none;padding:10px 0 0;font-size:14px}
+#entryHint{font-size:13px;color:#76634c;margin:4px 0 14px;word-break:keep-all}
+.role2{--ink:#a13263;--tint:#ffe3eb}.role3{--ink:#90400c;--tint:#ffe4bc}
+#leftHUD>div{flex-wrap:wrap;gap:5px}
+#crew{background:#f5fff2;color:#12634c}
+:is(.walking,.working,.indoors,.fishing) #crew{display:none}
+@media(max-height:500px){#leftHUD{top:calc(5vh + 40px)}#leftHUD>div{max-width:48vw}#leftHUD #linkState{max-width:46vw}}
 </style></head><body>
 <section id="login"><main>
-<small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
+<small>함께 걷는 겨울 산책</small><h1>꾸익 섬</h1>
 <svg viewBox="0 0 440 230" aria-hidden="true">
 <defs><g id="fir"><rect x="-5" y="-12" width="10" height="24" rx="3" fill="#8c573f"/><path d="M0-90Q-8-90-24-54L-16-53-36-24-24-25-43-4Q0 9 43-4L24-25 36-24 16-53 24-54Q8-90 0-90" fill="#226e57"/><path d="M-25-53Q0-45 25-53M-36-24Q0-14 36-24" fill="none" stroke="#fff9e3" stroke-width="6" stroke-linecap="round"/><circle cy="-64" r="5" fill="#ffbb4e"/><circle cx="-14" cy="-32" r="5" fill="#ff8065"/></g></defs>
 <ellipse cx="220" cy="181" rx="208" ry="42" fill="#60c0c2"/><ellipse cx="220" cy="173" rx="182" ry="41" fill="#f3ba79"/><ellipse cx="220" cy="164" rx="181" ry="40" fill="#fffae9"/>
@@ -464,10 +472,19 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 <use href="#fir" transform="translate(88 169) scale(.69)"/><use href="#fir" transform="translate(354 173) scale(.87)"/>
 <path d="M218 178q27 7-4 17M33 188h26M328 207h34" stroke="#fff6cc" stroke-width="5" stroke-linecap="round" fill="none"/>
 <path d="M219 20c-22-13-6-24 0-15 9-10 21 4 0 15" fill="#e66357"/></svg>
-<form><label for="pass">둘만의 입장 암호</label><input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required><select aria-label="플레이 방식" id="mode"><option value="-1">한 기기에서 플레이</option><option value="0">온라인 · 윤꾸익</option><option value="1">온라인 · 박꾸익</option></select><button>섬에 들어가기</button><p id="error" role="alert"></p></form>
+<form>
+ <label for="pass">섬 입장 암호</label>
+ <input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required>
+ <label for="mode" hidden>누구로 놀러 갈까요?</label>
+ <select id="mode" hidden></select>
+ <p id="entryHint" hidden></p>
+ <button type="submit">캐릭터 고르기</button>
+ <button type="button" id="backLogin" hidden>다른 암호로 입장</button>
+ <p id="error" role="alert"></p>
+</form>
 </main></section>
 <section id="game" hidden><canvas id="view"></canvas>
-<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><button id="openPost" aria-haspopup="dialog">우체국</button><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
+<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체국</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 안 지도</button><button id="portGuide">항구 직원</button><button id="isle" hidden>별장 · 던전</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
 <div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
@@ -485,21 +502,48 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 <output></output></dialog>
 <script>
 const form=document.querySelector('form'),msg=document.getElementById('error')
+const pass=document.getElementById('pass'),mode=document.getElementById('mode')
+const back=document.getElementById('backLogin'),hint=document.getElementById('entryHint')
+const enter=form.querySelector('button[type=submit]')
+function choose(group){
+ const picking=!!group
+ pass.hidden=pass.labels[0].hidden=picking
+ mode.hidden=mode.labels[0].hidden=back.hidden=hint.hidden=!picking
+ enter.textContent=picking?'섬에 들어가기':'캐릭터 고르기'
+ mode.replaceChildren()
+ if(!picking){pass.value='';pass.focus();return}
+ const guests=group==='guests'
+ const slots=guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
+ for(const [id,name] of slots)mode.add(new Option(id<0?name:'온라인 · '+name,String(id)))
+ hint.textContent=guests?'손님 기록은 이 기기에 저장돼요. 대화는 네 명이 함께 봐요.':'친구 메뉴에서 두 손님에게 줄 암호를 확인해요. 대화는 모두에게 보여요.'
+ mode.focus()
+}
+back.onclick=()=>{msg.textContent='';choose('')}
 form.onsubmit=async e=>{
  e.preventDefault()
  const button=form.querySelector('button')
  button.disabled=true;msg.textContent='섬으로 가는 중…'
  try{
- const role=document.getElementById('mode').value
+ const role=mode.hidden?'choose':mode.value
+ back.disabled=true
  const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
+ if(role==='choose'){
+  const result=await r.json()
+  if(!['owners','guests'].includes(result.group))throw Error()
+  choose(result.group)
+  msg.textContent=''
+  return
+ }
  document.body.dataset.role=role
+ document.body.dataset.host=r.headers.get('X-Island-Host')||''
+ document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
- form.reset()
+ form.reset();choose('')
  const url=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))
  try{await import(url)}finally{URL.revokeObjectURL(url)}
  }catch(err){msg.textContent=err.message.includes('줘')?err.message:'3D 화면을 열 수 없어. WebGL 2를 지원하는 브라우저인지 확인해 줘.'}
- finally{button.disabled=false}
+ finally{button.disabled=back.disabled=false}
 }
 </script></body></html>

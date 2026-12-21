@@ -1,3 +1,6 @@
+import {crew} from './render/crew.ts'
+import {islandStorage,selectGuestStorage} from './render/island-storage.ts'
+import {onlineVisitors} from './render/online-visitors.ts'
 import {postOffice} from './render/post-office.ts'
 import {postStore} from './render/post-store.ts'
 import {retreatPanel} from './render/retreat-panel.ts'
@@ -48,7 +51,13 @@ import {places} from './world/walk.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 const role=Number(document.body.dataset.role)
+const guest=role===2||role===3
+selectGuestStorage(role)
 const token=document.body.dataset.profile??''
+const hostToken=document.body.dataset.host||token
+const privateChannel=document.body.dataset.privateChannel
+delete document.body.dataset.host
+delete document.body.dataset.privateChannel
 delete document.body.dataset.profile
 const profile=role===0||role===1?await startProfile(role,token,el('saveState') as HTMLButtonElement):null
 const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
@@ -79,11 +88,16 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0):null
+const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
- active=role===1?1:0
+ active=role===1||role===3?1:0
+ if(guest){
+  players[0].root.position.set(-2.87,0,2.25)
+  players[1].root.position.set(2.87,0,2.25)
+ }
+ players[1-active]!.root.visible=false
  document.body.classList.add('online')
  badge.hidden=false
  window.addEventListener('pagehide',e=>{if(!e.persisted)live.stop()})
@@ -111,9 +125,10 @@ function leap(){
  if(tour.trip.where()==='moon'&&!tour.trip.busy()&&!tour.visible()&&now-jumps[active]!>=airtime)jumps[active]=now
 }
 el('leap').onclick=leap
-const chat=islandChat(players,()=>active,live,reset)
+const visitors=live?onlineVisitors(scene,players,role):null
+const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 window.onkeydown=e=>{
- if(post.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||chat.key(e)||residents.open())return
+ if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();walks.cancel()}
@@ -226,13 +241,13 @@ if(profile){
  const spot=profile.state.spot
  if(spot.zone!=='home'||!studio.blocked(spot.x,spot.z))tour.resume(spot)
 }else{
- try{for(const i of [0,1])tools[i]=availableTool(localStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
+ try{for(const i of [0,1])tools[i]=availableTool(islandStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
 }
 function equip(host:HTMLElement){
  equipMenu(host,studio.state(),tools[active]!,tool=>{
   tools[active]=tool
   if(profile){profile.state.tool=tool;profile.change()}
-  else try{localStorage.setItem('kkuik.tool.'+active,tool)}catch{}
+  else try{islandStorage.setItem('kkuik.tool.'+active,tool)}catch{}
  })
  studio.yardButton(host)
 }
@@ -250,10 +265,11 @@ let worldTime=0
 const mirror=petMirror(companions,()=>active)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
-const post=postOffice(postStore(profile,()=>active,token),()=>active,reset)
-el('openPost').onclick=()=>post.show()
+const post=guest?null:postOffice(postStore(profile,()=>active,token),()=>active,reset)
+el('openPost').hidden=guest
+el('openPost').onclick=()=>post?.show()
 const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!)
-const localMap=isleMap({players,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,reset})
+const localMap=isleMap({players,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
 el('portGuide').onclick=()=>guide.find()
@@ -271,7 +287,19 @@ const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside(),reset,notice)
 const pair=live?together(live.partner,
  ()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset):null
+ tour.pairDock,walks.busy,walks.cancel,()=>{
+  const invited=pair?.packet()?.members
+  tour.pairSail(!invited||invited.includes(role^1))
+ },reset,role,live.others):null
+const roster=live?crew(live,role,hostToken,reset,peer=>{
+ if(walks.busy()||tour.trip.busy()||tour.visible()||room.inside()||angler.busy()||studio.working())return
+ if(peer.zone==='room'||peer.zone==='travel')return
+ if(samePlace(peer,tour.trip.where(),tour.trip.seed())){
+  if(players[active].root.position.distanceTo(new T.Vector3(peer.x,peer.y,peer.z))<2.6){greet();return}
+  walk(peer.x+(role%2?1.32:-1.32),peer.z,greet)
+ }else if(tour.trip.where()==='home')tour.join(ids.indexOf(peer.zone),peer.seed)
+ else el('openAtlas').click()
+}):null
 if(profile){
  setInterval(captureSpot,1200)
  const finish=()=>{captureSpot();return profile.flush()}
@@ -338,7 +366,7 @@ function frame(){
  const sampled=peer!==lastPeer
  if(sampled){
   lastPeer=peer;sampleTime=t
-  if(peer){companions.observe(peer);studio.book.observe(peer)}
+  if(peer&&peer.role<2){companions.observe(peer);studio.book.observe(peer)}
  }
  const sampleAge=t-sampleTime
  const here=peer&&samePlace(peer,'home',0)?peer:null
@@ -346,6 +374,7 @@ function frame(){
  const remoteAge=peer?studio.peerAge(peer):0
  const peerAction=peer&&!(farmAction(peer.action)&&remoteAge>=1.65)?peer.action:''
  if(live&&(sampled||badge.dataset.action!==peerAction))describePeer(peer,peerAction)
+ roster?.tick()
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
@@ -374,6 +403,8 @@ function frame(){
  const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&id==='home',live?sharedSeconds:undefined,here)
  el('residents').hidden=sailing||tour.visible()||id!=='home'
  if(live){
+  if(tour.visible()||sailing)visitors?.hide()
+  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds)
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
   live.update({role,yard:profile?.state.yard,...companions.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
@@ -395,7 +426,7 @@ function frame(){
   }
   const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?'항해 중':
    shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
-  const line=(active?'윤꾸익':'박꾸익')+' · '+status+(peer?' · 온라인':'')
+  const line=(guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
   if(sampled||!badge.dataset.presence)badge.dataset.presence=peer?'online':'offline'
   if(badge.textContent!==line)badge.textContent=line
  }
@@ -450,7 +481,7 @@ function frame(){
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
- const unavailable=post.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
+ const unavailable=roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  shortcut=unavailable?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
  quick.hidden=!shortcut
  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
@@ -459,7 +490,7 @@ function frame(){
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
- const rooted=post.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
+ const rooted=roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players){
@@ -571,7 +602,7 @@ function frame(){
  chat.draw(lens)
 }
 score()
-notice(profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'주민 메뉴에서 강, 박, 민, 효선의 집을 찾아가 봐!')
+notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'주민 메뉴에서 강, 박, 민, 효선의 집을 찾아가 봐!')
 el('game').hidden=false
 el('login').hidden=true
 renderer.setAnimationLoop(frame)
