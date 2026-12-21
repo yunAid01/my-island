@@ -69,5 +69,5 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   })
   return distances
  }
- return {walk,busy,dock,step,cancel}
+ return {walk,busy,dock,step,cancel,path:()=>paths[active()]??[]}
 }
