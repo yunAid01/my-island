@@ -89,10 +89,10 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   const row=await request({op:'load'})
   if(before!==revision||locked)return
   if(!Number.isSafeInteger(row.revision)||row.revision<revision||(!row.state&&row.revision!==0))throw Error('invalid revision')
-  if(row.state&&row.revision===revision+1&&unconfirmed&&sameSave(row.state,unconfirmed)){
+  if(row.state&&row.revision===revision+1&&unconfirmed&&sameSave(clean(role,row.state),unconfirmed)){
    // The previous write reached the server but its reply was lost.
    revision=row.revision
-   dirty=!sameSave(row.state,state)
+   dirty=!sameSave(clean(role,row.state),state)
   }else if(row.state&&row.revision>revision){
    if(!initial){conflict();return}
    if(dirty&&cached)cache(true)

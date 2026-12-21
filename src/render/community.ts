@@ -1,3 +1,4 @@
+import {clueFor} from '../world/island-tale.ts'
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
@@ -20,7 +21,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined
-  if(i<4){
+  if(i<residents.length){
    const x=p.x,z=p.z-1.45
    const y=ground(id,seed,x,z)
    if(y!==null&&id==='home'){
@@ -47,7 +48,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    rareAnimal(model,id)
   }
   parent.add(model)
-  const move=i>=4&&!rare?monster(model,id,i%2):null
+  const move=i>=residents.length&&!rare?monster(model,id,(i-residents.length)%2):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span)
   return {model,p,rare,move,perform}
@@ -63,7 +64,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   actors.forEach((actor,i)=>{
    if(!actor)return
    const {model,p,rare,move,perform}=actor
-   const neighbor=i<4
+   const neighbor=i<residents.length
    const a=t*.55+i*2.4
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
@@ -73,7 +74,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const floor=ground(id,seed,x,z)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!
-   const flies=rare?['sky','deep','lava'].includes(id):i%2
+   const flies=rare?['sky','deep','lava'].includes(id):(i-residents.length)%2
    const float=move?move(t,a):neighbor?0:flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
    const dist=player?Math.hypot(u-player.x,v-player.z):999
    const face=dist<4?Math.atan2(player!.x-u,player!.z-v):0
@@ -96,7 +97,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    }
    if(dist<nearest&&model.visible){
     nearest=dist
-    indicator=neighbor?p.name+'  ·  '+(id==='moon'?(i%2?'하늘섬과 전쟁 중이라 저쪽 분화구를 지키고 있어.':'기차는 중립이야. 하늘섬 친구도 탈 수 있어.'):id==='sky'?(i%2?'달나라섬과의 전쟁이 끝나면 다시 편지를 부칠 거야.':'달에서 오는 신호를 보고 있어. 구름길은 우리가 지켜!'):meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
+    indicator=neighbor?p.name+'  ·  '+(clueFor(id,i)?.line??(meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!')):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }
   })
   return indicator

@@ -1,3 +1,4 @@
+import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
 import {houseParty} from './house-party.ts'
 import {conversation} from '../world/conversation.ts'
@@ -30,11 +31,13 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter']){
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],
+ companions:ReturnType<typeof import('./pet-teams.ts').petTeams>){
+ const visitors=botta(scene)
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
-  const {id,name,slot}=variants[0]!
+  const {id,name,slot,bio}=variants[0]!
   const talk=conversation(id)
   const key='kkuik.neighbor.v1.'+id
   const cache=new Map<number,ReturnType<typeof neighborModel>>()
@@ -68,12 +71,12 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {name,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
+  return {name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
- const party=houseParty(panel)
+ const party=houseParty(panel,companions)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -94,7 +97,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   heading.textContent='꾸익 섬 주민'
   const list=document.createElement('ul')
   list.className='neighborList'
-  for(const person of people){
+  for(const person of [people[1]!,people[0]!,...people.slice(2)]){
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
    place.textContent=person.lane.place
@@ -108,7 +111,11 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   }
   const help=document.createElement('p')
   help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민에게 하루 두 가지 부탁을 받을 수 있어요. 자정에 새 부탁이 찾아와요.'
-  panel.replaceChildren(title,list,help)
+  const meet=button('visitBotta','방문객 · 유튜버 보따 만나기',()=>{
+   panel.close()
+   walkTo(visitors.spot.x,visitors.spot.z,visitors.meet)
+  })
+  panel.replaceChildren(title,list,help,meet)
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -149,7 +156,9 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   const visit=button('houseVisit','집에 놀러 가기',()=>party.enter(person.model(),person.name,people.indexOf(person)))
   visit.style.background='#ffc9cd'
   actions.append(visit,next)
-  panel.replaceChildren(title,line,actions)
+  const bio=document.createElement('small')
+  bio.className='neighborBio';bio.textContent=person.bio
+  panel.replaceChildren(title,bio,line,actions)
   panel.showModal()
  }
  function visiting(){
@@ -157,6 +166,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  }
  let last=0,groupShot=false
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
+  const visitorAction=visitors.tick(p,visible)
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
@@ -186,11 +196,13 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(d<range){range=d;closest=person}
   }
+  if(visitorAction&&!panel.open)return visitorAction
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
+  if(visitors.open())return {point:visitors.point,view:{x:0,z:1},groupShot:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {party:party.draw,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open}
+ return {party:party.draw,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
 }

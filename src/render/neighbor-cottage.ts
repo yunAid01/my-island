@@ -7,7 +7,7 @@ import {carve} from './carvings.ts'
 import {cottage} from './village.ts'
 
 const roofById=new Map([
- ['kang',0x429858],['park-pup',0xde4135],['min',0x56afb8],['hyoseon',0xf34d90]
+ ['kang',0x429858],['park-pup',0xde4135],['min',0x56afb8],['hyoseon',0xf34d90],['hyerin',0x9364c2]
 ])
 const roseFinish={
  wall:0xffcadb,wood:0x99415c,trim:0xff78a4,frost:0xff97bc,planter:0xce446f,

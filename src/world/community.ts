@@ -16,14 +16,15 @@ const roster={
  squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
 }
 export function residentName(id:Region,index:number){
- return index>=0&&index<4?roster[id][index]:undefined
+ return index>=0&&index<roster[id].length-3?roster[id][index]:undefined
 }
-// World units. The local lane runs past both front doors, then bends uphill.
-export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
+// World units. The local lane runs past the front doors, then bends uphill.
+export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91],[-21,-10.35]] as const
 export function gardenLane(side:number){
  const stops=homeLots.filter(([x])=>Math.sign(x)===side)
  return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),
-  [side*19.32,-4.65],[side*22.15,-8.32],[side*yardOffset,-12.63],
+  ...side<0?[[-24.1,-7.35] as const]:[[19.32,-4.65] as const,[22.15,-8.32] as const],
+  [side*yardOffset,-12.63],
   [side*yardOffset,-21.08]] as const
 }
 const sites={
@@ -71,7 +72,7 @@ export function settle(id:Region,seed:number){
   const u=r*Math.cos(a),v=r*Math.sin(a)
   if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
   const special=rare&&wild.length===3
-  wild.push({x:u,z:v,rare:special,name:names[special?6:4+wild.length%2]!})
+  wild.push({x:u,z:v,rare:special,name:names[residents.length+(special?2:wild.length%2)]!})
  }
  return {residents,wild}
 }

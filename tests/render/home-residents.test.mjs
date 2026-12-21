@@ -6,7 +6,7 @@ import {lanes} from '../../src/world/neighbor-walk.ts'
 import {habitat} from '../../src/world/biome.ts'
 import {settle} from '../../src/world/community.ts'
 
-test('the four main island homes have no second animal resident or hidden interaction',()=>{
+test('the five main island homes have no second animal resident or hidden interaction',()=>{
  const root=new Group()
  const tick=community(root,'home',0)
  assert.ok(!root.getObjectByName('skull'))
@@ -14,7 +14,7 @@ test('the four main island homes have no second animal resident or hidden intera
  for(const lane of lanes){
   for(const t of [0,2.1,4,8]){
    tick(t,new Vector3(lane.x,0,lane.z))
-   assert.ok(!local||local.index>=4)
+   assert.ok(!local||local.index>=5)
   }
  }
  const kinds=habitat('home',0).filter(p=>p.index===0)

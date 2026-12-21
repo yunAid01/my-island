@@ -17,7 +17,7 @@ function guest(index,look=0){
 }
 const location=part=>part.getWorldPosition(new Vector3())
 
-test('Kang offers level cake and the flame goes out only at the birthday cue',()=>{
+test('Gyeongmin offers level cake and the flame goes out only at the birthday cue',()=>{
  const {pose,rig,part}=guest(0)
  pose(0,0)
  const hand=location(rig.leftHand)
@@ -32,7 +32,7 @@ test('Kang offers level cake and the flame goes out only at the birthday cue',()
  assert.ok(part('candle-flame').scale.y>.8)
 })
 
-test('Park keeps the sleeping puppy on the head while it dreams of running',()=>{
+test('Subin keeps the sleeping puppy on the head while it dreams of running',()=>{
  const {pose,part}=guest(1)
  const paw=part('dream-paws')
  pose(0,.9)
@@ -48,7 +48,7 @@ test('Park keeps the sleeping puppy on the head while it dreams of running',()=>
  assert.equal(Math.abs(paw.rotation.x),0)
 })
 
-test('Min curtsies with both heels planted and Hyoseon perks one ear before the other',()=>{
+test('Seoyeong curtsies with both heels planted and Hyoseon perks one ear before the other',()=>{
  const royal=guest(2),ears=guest(3)
  royal.pose(0,0)
  const start=location(royal.rig.head)

@@ -7,12 +7,12 @@ import {depthAt} from '../src/world/basins.ts'
 import {settle} from '../src/world/community.ts'
 import {places,trees} from '../src/world/walk.ts'
 
-test('four neighbors live by their own doors on dry, unobstructed walking paths',()=>{
- assert.equal(lanes.length,4)
+test('five neighbors live by their own doors on dry, unobstructed walking paths',()=>{
+ assert.equal(lanes.length,5)
  assert.equal(new Set(lanes.map(l=>l.place)).size,residents.length)
  const homes=settle('home',0).residents
- assert.deepEqual(homes.map(h=>h.name),['강','박','민','효선'])
- assert.deepEqual(residents.map(group=>group[0].id),['kang','park-pup','min','hyoseon'])
+ assert.deepEqual(homes.map(h=>h.name),['경민','수빈','서영','효선','혜린'])
+ assert.deepEqual(residents.map(group=>group[0].id),['kang','park-pup','min','hyoseon','hyerin'])
  assert.ok(residents[1].some(spec=>spec.prop==='puppy'))
  assert.ok(residents.flat().every(spec=>spec.prop!=='weights'))
  const start=[[-.86,1.6],[.86,1.6],[-1.75,3.22],[1.75,3.22],[-3.1,0],[3.1,0]]
@@ -89,7 +89,7 @@ test('online neighbors have the same position across different join times, visit
  }
 })
 
-test('plants stay off the four paths and conversation frames keep foreground heads apart',async()=>{
+test('plants stay off the five paths and conversation frames keep foreground heads apart',async()=>{
  const {habitat}=await import('../src/world/biome.ts')
  const {greetingView}=await import('../src/world/neighbor-walk.ts')
  const points=habitat('home',0)

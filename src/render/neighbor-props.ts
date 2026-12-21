@@ -209,6 +209,15 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
    break
   }
   case 'camera':attach(leftHand,camera,-.038,-.031,.219);break
+  case 'phone':
+   attach(leftHand,p=>{
+    box(p,ink,0,.043,0,.175,.288,.043)
+    box(p,0xe3dac8,0,.043,.022,.161,.273,.012)
+    box(p,0xa2eac3,0,.043,-.022,.154,.262,.008)
+    for(const y of [.115,.162])oval(p,ink,.05,y,.032,.019,.019,.007)
+    oval(p,white,-.047,.158,.032,.009,.009,.006)
+   },.01,.008,.099)
+   break
   case 'peach':attach(leftHand,peach,.027,-.059,.182);break
   case 'puppy':{
    const pup=attach(head,puppy)
@@ -228,7 +237,10 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
    break
   }
   case 'snow':attach(head,snow);break
-  case 'crown':attach(head,crown);break
+  case 'crown':
+   attach(head,crown,0,0,.11)
+   attach(leftHand,teddy,.026,-.053,.097)
+   break
   case 'keys':
    attach(head,glasses)
    attach(leftHand,keys,.042,0,.082)

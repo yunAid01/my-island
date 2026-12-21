@@ -4,7 +4,7 @@ import {residents} from './neighbors.ts'
 // Remote appearances must never become writes to this player's saved profile.
 export type Looks=readonly (readonly [number,number])[]
 export function validLooks(data:unknown):data is Looks{
- return Array.isArray(data)&&data.length===residents.length&&data.every((value,i)=>
+ return Array.isArray(data)&&(data.length===residents.length||data.length===4)&&data.every((value,i)=>
   Array.isArray(value)&&value.length===2&&Number.isSafeInteger(value[0])&&value[0]>=0&&
   value[0]<Number.MAX_SAFE_INTEGER&&Number.isInteger(value[1])&&value[1]>=0&&value[1]<residents[i]!.length)
 }

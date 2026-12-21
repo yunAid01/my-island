@@ -6,12 +6,13 @@ import {lanes} from '../../src/world/neighbor-walk.ts'
 import {neighborCottage} from '../../src/render/neighbor-cottage.ts'
 import {forms} from '../../src/render/forms.ts'
 
-test('the four porch addresses match their roofs and only Hyoseon has the rose cottage',()=>{
+test('the five porch addresses match their roofs and only Hyoseon has the rose cottage',()=>{
  const expected={
   kang:['서쪽 초록 지붕',0x429858],
   'park-pup':['서쪽 빨간 지붕',0xde4135],
   min:['동쪽 청록 지붕',0x56afb8],
-  hyoseon:['동쪽 분홍 지붕',0xf34d90]
+  hyoseon:['동쪽 분홍 지붕',0xf34d90],
+  hyerin:['서쪽 보라 지붕',0x9364c2]
  }
  for(const [i,looks] of residents.entries()){
   const {id}=looks[0],rose=id==='hyoseon'

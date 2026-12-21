@@ -26,7 +26,7 @@ export async function capture(browser,porch=false){
   for(const {input} of doc.animations[0].samplers){
    assert.equal(doc.accessors[input].count,porch?96:49,'Incomplete animation track')
   }
-  for(const actor of porch?['Kang','Park','Min','Hyoseon']:['Yun','Park','Boksul','Neighbor','Cloud hare','Magma']){
+  for(const actor of porch?['Kang','Park','Min','Hyoseon','Hyerin']:['Yun','Park','Boksul','Neighbor','Cloud hare','Magma']){
    assert.equal(doc.nodes.filter(o=>o.name?.startsWith(actor+'_')).length,1,actor)
   }
   assert.ok(doc.images.length>=2)

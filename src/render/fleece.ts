@@ -131,6 +131,7 @@ export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
  }
  const arms=[-1,1].map(side=>{
   const arm=group(body,side*(fluffy?.319:.296),.114,.188)
+  arm.name=side<0?'coat-left':'coat-right'
   const sleeve=shape(arm,curl,color,0,-.08,0,.153,.169,.14)
   const paw=shape(arm,petForms.paw,pawColor,0,-.236,0,.61,1.06,.56)
   finishMesh(sleeve,'fur')
