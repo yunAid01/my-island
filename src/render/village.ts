@@ -1,3 +1,4 @@
+import {atelierMesh} from './atelier.ts'
 import {nearYard} from '../world/yard.ts'
 import {nearPond} from '../world/waters.ts'
 import {forms} from './forms.ts'
@@ -27,7 +28,8 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
  for(let i=0;i<8;i++){
   box(g,finish.wall,0,2.13+i*.15,0,3.32-i*.374,.24,2.34)
  }
- for(let i=0;i<10;i++){
+ if(paint===0xf34d90)g.add(atelierMesh('gable'))
+ else for(let i=0;i<10;i++){
   const z=-1.385+i*.308
   shape(g,forms.roof,i%2?roof:tile,0,2.12,z,1.99,1.94,.165)
   if(i===0||i===9)continue
@@ -37,6 +39,7 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
   box(g,wood,1.49*s,1.15,1.18,.119,1.89,.11)
   box(g,wood,1.04*s,.736,1.433,.89,.151,.23)
   box(g,finish.trim,1.04*s,.79,1.531,.933,.062,.096)
+  if(paint===0xf34d90)continue
   for(let j=0;j<4;j++){
    const u=s*(.76+j*.17)
    shape(g,forms.leaf,0x3c8950,u,.8,1.43,.23,.25,.21)
@@ -102,14 +105,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const g=group(scene,x,0,z)
   orchard.push(g)
   g.scale.set(.38,.66,.38)
-  oval(g,0x945732,0,.89,0,.32,1.13,.3)
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4
-   oval(g,i%2?0x459953:0x5fa947,.77*Math.cos(a),1.88+.18*Math.sin(i*3),.77*Math.sin(a),.76,.84,.77)
-   oval(g,0xf74e3d,1.47*Math.cos(a),1.89,1.47*Math.sin(a),.195,.195,.195)
-  }
-  oval(g,0x76bb48,0,2.67,0,1.17,.99,1.15)
-  batch(g)
+  g.add(atelierMesh('apple'))
  }
  evergreen(root,0,-1.6,true)
  for(const obj of root.children)obj.scale.set(.38,.66,.38)

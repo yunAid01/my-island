@@ -20,7 +20,7 @@ test('the four porch addresses match their roofs and only Hyoseon has the rose c
   const lot=new Group(),house=neighborCottage(lot,i)
   const parts=[]
   house.traverse(m=>{if(m.isMesh)parts.push(m)})
-  assert.ok(parts.some(m=>m.geometry===forms.roof&&m.material.color.getHex()===paint))
+  assert.ok(parts.some(m=>rose?m.geometry.name==='atelier-gable':m.geometry===forms.roof&&m.material.color.getHex()===paint))
   const colorAt=(y,z)=>parts.find(m=>m.position.x===0&&m.position.y===y&&m.position.z===z)?.material.color.getHex()
   assert.equal(colorAt(1,0),rose?0xffcadb:0xffdfa0)
   assert.equal(colorAt(.78,1.313),paint)

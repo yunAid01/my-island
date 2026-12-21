@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Box3,Matrix4} from 'three'
+import {Box3,Matrix4,Vector3} from 'three'
 import {yardProp,turnYardProp} from '../../src/render/yard-props.ts'
 import {yardIcon} from '../../src/render/yard-icons.ts'
 
@@ -21,16 +21,17 @@ test('every yard piece rests on the ground and fits its own tile, including the 
   assert.ok(draws>0&&draws<=8,kind+' '+draws)
   for(let i=0;i<16;i++){
    turnYardProp(root,i*.12)
-   // Transform each blade separately. Rotating the entire rotor AABB
+   // Measure actual blade vertices. Rotating the entire rotor AABB
    // would include empty corners outside its sweep.
    const bounds=new Box3(),matrix=new Matrix4()
    root.updateMatrixWorld(true)
    root.traverse(m=>{
     if(!m.isInstancedMesh)return
-    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+    const pos=m.geometry.attributes.position,point=new Vector3()
     for(let j=0;j<m.count;j++){
      m.getMatrixAt(j,matrix)
-     bounds.union(m.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(m.matrixWorld)))
+     matrix.premultiply(m.matrixWorld)
+     for(let k=0;k<pos.count;k++)bounds.expandByPoint(point.fromBufferAttribute(pos,k).applyMatrix4(matrix))
     }
    })
    const {min,max}=bounds

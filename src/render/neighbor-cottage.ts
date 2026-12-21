@@ -1,7 +1,8 @@
+import {atelierMesh} from './atelier.ts'
 import * as T from 'three'
 import {homeLots} from '../world/community.ts'
 import {residents} from '../world/neighbors.ts'
-import {group,box,oval} from './toys.ts'
+import {box} from './toys.ts'
 import {carve} from './carvings.ts'
 import {cottage} from './village.ts'
 
@@ -34,27 +35,19 @@ function doorSign(cabin:T.Group,name:string,rose:boolean){
 }
 
 function rosePorch(cabin:T.Group){
- // Folded double bow fastened above the attic window.
- const ribbon=group(cabin,0,3.337,1.56)
- for(const s of [-1,1]){
-  const loop=group(ribbon,.237*s,.034,0)
-  loop.rotation.z=.26*s
-  oval(loop,0x99415c,0,0,0,.271,.183,.091)
-  oval(loop,0xff488f,0,0,.023,.251,.164,.105)
-  oval(loop,0xff97bc,.042*s,.062,.111,.128,.053,.024)
-  box(ribbon,0xce446f,s*.196,-.138,-.019,.142,.42,.076).rotation.z=.88*s
-  // Alternating blossoms sit in the existing sill box, clear of the walkway.
+ for(const side of [-1,1]){
   for(let j=0;j<3;j++){
-   const bloom=group(cabin,s*(.768+j*.266),.951+(j%2)*.064,1.54)
-   bloom.rotation.x=-.44
-   for(let k=0;k<5;k++){
-    const a=k*Math.PI*.4
-    oval(bloom,roseFinish.flowers[j]!,Math.sin(a)*.069,Math.cos(a)*.069,0,.056,.076,.032).rotation.z=-a
-   }
-   oval(bloom,0xffda77,0,0,.04,.048)
+   const bloom=atelierMesh('posy')
+   bloom.position.set(side*(.765+j*.27),.796,1.465)
+   bloom.rotation.y=.29*j*side
+   bloom.scale.setScalar(.38)
+   cabin.add(bloom)
   }
  }
- carve('roseHeart',ribbon,0xffedf2,0,0,.11,.144,.13,.064)
+ const tree=atelierMesh('cherry')
+ tree.position.set(1.77,0,-1.57)
+ tree.scale.set(.87,.83,.87)
+ cabin.add(tree)
  carve('roseHeart',cabin,0xffedf2,0,1.18,1.445,.131,.12,.036)
 }
 
