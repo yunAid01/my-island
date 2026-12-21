@@ -14,6 +14,7 @@ import {angling} from './angling.ts'
 import {journal} from './fish-journal.ts'
 
 type Context={
+ mirror:(host:HTMLElement)=>void,
  profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
  reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>import('../world/settlement.ts').Settlement
@@ -26,7 +27,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
   ctx.walk(exhibit.x,exhibit.z+4.6,()=>ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!'))
- },ctx.inventory,ctx.profile,ctx.equip)
+ },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror)
  let spot:ReturnType<typeof waterTarget>=null
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
  function peer(actor:T.Group,p?:FishingPose,elapsed=0){

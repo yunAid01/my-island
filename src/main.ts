@@ -22,6 +22,8 @@ import {viewYaw,walkingAxes} from './world/view.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {walker} from './render/walker.ts'
+import {boksulCloset} from './render/boksul-closet.ts'
+import {boksulMirror} from './render/boksul-mirror.ts'
 import {trail} from './world/parade.ts'
 import {contactShade,daylight} from './render/daylight.ts'
 import {plazaDragon} from './render/plaza-dragon.ts'
@@ -71,8 +73,16 @@ const pets=[companion(scene,false),plazaDragon(scene)]
 const footprints=players.map(actor=>contactShade(actor.root,1.65))
 for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
+const closet=boksulCloset(profile)
+const boksul=walker(scene,'pajamas',false,true)
+let dressed=closet.current()
+boksul.dress(dressed)
+const mirror=boksulMirror(closet,look=>{
+ dressed=look
+ boksul.dress(look)
+})
 const teams=[
- {follow:trail(-1),pets:[walker(scene,'tiger'),walker(scene,'curl')]},
+ {follow:trail(-1,3),pets:[boksul,walker(scene,'tiger'),walker(scene,'curl')]},
  {follow:trail(1),pets:[walker(scene,'pajamas'),walker(scene,'wawa')]}
 ]
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
@@ -236,7 +246,7 @@ function captureSpot(){
 }
 const islandSeconds=islandClock()
 let worldTime=0
-const angler=fishing(scene,{profile,equip,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
+const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside(),reset,notice)
@@ -286,7 +296,7 @@ let previous=0,sampleTime=0
 let lastPeer:Pose|null|undefined
 const workingLabels:Record<string,string>={dig:'삽질 중',plant:'씨앗 심는 중',water:'물 주는 중',harvest:'수확 중',chop:'벌목 중',build:'망치질 중'}
 function describePeer(p:Pose|null|undefined,action:string){
- const details={zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
+ const details={boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
   x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
  for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
 }
@@ -307,7 +317,13 @@ function frame(){
  const me=players[active].root
  const peer=live?.partner()
  const sampled=peer!==lastPeer
- if(sampled){lastPeer=peer;sampleTime=t}
+ if(sampled){
+  lastPeer=peer;sampleTime=t
+  if(peer?.role===0&&dressed!==(peer.boksul??'sheep')){
+   dressed=peer.boksul??'sheep'
+   boksul.dress(dressed)
+  }
+ }
  const sampleAge=t-sampleTime
  const here=peer&&samePlace(peer,'home',0)?peer:null
  studio.observe(here)
@@ -341,7 +357,7 @@ function frame(){
  if(live){
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,boksul:role===0?dressed:undefined,visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    action:task.action||(fishing?'fish':attack>=0?'build':playing.action),age:task.action?Math.min(task.dt,2):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
