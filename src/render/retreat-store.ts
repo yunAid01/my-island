@@ -1,0 +1,41 @@
+import type {Profile} from './profile.ts'
+import type {workshop} from './workshop.ts'
+import {retreatAct,retreatState,validRetreats,type Retreat,type RetreatAction} from '../world/retreat.ts'
+import type {Region} from '../world/terrain.ts'
+
+type Island=Exclude<Region,'home'>
+export type Retreats=Partial<Record<Island,Retreat>>
+const key=(role:number)=>'kkuik.retreats.v1.'+role
+
+export function retreatStore(profile:Profile|null,active:()=>number,studio:ReturnType<typeof workshop>){
+ const local=new Map<number,Retreats>()
+ function load(role:number){
+  let records=local.get(role)
+  if(!records){
+   records={}
+   try{
+    const raw=JSON.parse(localStorage.getItem(key(role))??'null')
+    if(validRetreats(raw))records=raw
+   }catch{ /* Storage can be unavailable in private browsing. */ }
+   local.set(role,records)
+  }
+  return records
+ }
+ const records=()=>profile?profile.state.retreats:load(active())
+ function state(id:Island):Retreat{return records()?.[id]??retreatState()}
+ function act(id:Island,action:RetreatAction){
+  if(profile?.locked())return '저장 상태를 확인한 뒤 다시 시도해 줘.'
+  const s=state(id)
+  const error=retreatAct(s,id,action,Date.now(),studio.state())
+  if(error)return error
+  if(profile)(profile.state.retreats??={})[id]=s
+  else{
+   const role=active(),entries=load(role)
+   entries[id]=s
+   try{localStorage.setItem(key(role),JSON.stringify(entries))}catch{ /* Keep playing in memory. */ }
+  }
+  studio.save()
+  return ''
+ }
+ return {state,act}
+}
