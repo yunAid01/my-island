@@ -14,7 +14,7 @@ function model(){
  return {root,body,head,leftHand,rightHand}
 }
 test('each accessory stays attached, above ground and batched, including the peach plush',()=>{
- const anchors={party:['head','leftHand'],camera:['leftHand'],weights:['leftHand','rightHand'],
+ const anchors={party:['head','leftHand'],camera:['leftHand'],
   peach:['leftHand'],puppy:['head'],snow:['head'],crown:['head'],keys:['head','leftHand'],
   bunny:['head'],swim:['head'],shades:['head','body'],bow:['head'],heart:['leftHand','rightHand']}
  for(const [prop,nodes] of Object.entries(anchors)){

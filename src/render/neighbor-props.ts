@@ -51,13 +51,6 @@ function camera(p:T.Group){
   shape(p,tube,c,-.019,.043,z,r,.05,r).rotation.x=Math.PI/2
  oval(p,mint,-.043,.067,.187,.025,.021,.006)
 }
-function barbell(p:T.Group){
- shape(p,tube,0xfec5f1,0,0,0,.027,.391,.027).rotation.z=Math.PI/2
- for(const s of [-1,1]){
-  shape(p,tube,pink,s*.136,0,0,.111,.069,.111).rotation.z=Math.PI/2
-  shape(p,tube,0xe43590,s*.18,0,0,.08,.038,.08).rotation.z=Math.PI/2
- }
-}
 function peach(p:T.Group){
  oval(p,0xef6db0,0,.076,.028,.235,.231,.219)
  oval(p,0x844224,.017,.311,.021,.017,.066,.016).rotation.z=-.4
@@ -204,10 +197,6 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
    attach(leftHand,cake,.101,.012,.367)
    break
   case 'camera':attach(leftHand,camera,-.038,-.031,.219);break
-  case 'weights':
-   attach(leftHand,barbell,0,0,.045)
-   attach(rightHand,barbell,0,0,.045)
-   break
   case 'peach':attach(leftHand,peach,.027,-.059,.182);break
   case 'puppy':{
    const pup=attach(head,puppy)
