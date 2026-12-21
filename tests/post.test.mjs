@@ -11,7 +11,7 @@ function memory(){
  const data=new Map()
  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
 }
-test('local mail and events persist for the pair, with author-only deletion, date and size checks',async()=>{
+test('local mail persists for the pair with author-only deletion and size checks',async()=>{
  const old=globalThis.localStorage
  globalThis.localStorage=memory()
  let active=0
@@ -20,23 +20,17 @@ test('local mail and events persist for the pair, with author-only deletion, dat
   const book=open()
   assert.ok(!book.online)
   assert.equal(await book.send('  토요일에 산책할까?  '),'')
-  assert.equal(await book.schedule('2028-02-29','같이 낚시'),'')
-  assert.ok(await book.schedule('2027-02-29','불가능'))
-  assert.ok(await book.schedule('2000-01-01','x'.repeat(61)))
   assert.ok(await book.send(' '))
   assert.ok(await book.send('x'.repeat(161)))
   active=1
   const partner=open()
-  const {letters,events}=await partner.read()
+  const {letters}=await partner.read()
   assert.equal(letters[0].text,'토요일에 산책할까?')
   assert.equal(letters[0].role,0)
-  assert.equal(events[0].date,'2028-02-29')
   assert.ok(await partner.remove(letters[0].id))
-  assert.ok(await partner.remove(events[0].id))
   active=0
   assert.equal(await book.remove(letters[0].id),'')
-  assert.equal(await book.remove(events[0].id),'')
-  assert.deepEqual(await open().read(),{letters:[],events:[]})
+  assert.deepEqual(await open().read(),{letters:[]})
   for(let i=0;i<20;i++)assert.equal(await book.send('편지 '+i),'')
   assert.ok(await book.send('스물한 번째'))
   assert.equal((await book.read()).letters.length,20)
@@ -74,14 +68,15 @@ test('authenticated partners see only validated posts, never a profile or its se
  assert.equal((await request('',{op:'post'})).status,401)
  assert.equal((await request(tokens[0],{op:'post',player:0})).status,400)
  assert.equal(await a.send('내일 같이 놀자!'),'')
- assert.equal(await b.schedule('2027-05-01','산책'),'')
+
  const raw=await (await request(tokens[1],{op:'post'})).json()
  assert.deepEqual(Object.keys(raw),['post'])
  assert.deepEqual(raw.post,own.state.post)
  assert.equal((await b.read()).letters[0].role,0)
- assert.equal((await a.read()).events[0].role,1)
+ assert.equal(await b.send('응, 내일 보자!'),'')
+ assert.equal((await a.read()).letters.find(v=>v.role===1).text,'응, 내일 보자!')
  const again=postStore(await open(0),()=>0,tokens[0])
- assert.equal((await again.read()).letters[0].text,'내일 같이 놀자!')
+ assert.equal((await again.read()).letters.find(v=>v.role===0).text,'내일 같이 놀자!')
  const post=raw.post
  assert.ok(validPost(post,0))
  assert.ok(!validPost(post,1))
