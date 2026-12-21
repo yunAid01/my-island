@@ -81,6 +81,21 @@ function room(t,privateChannel){
  tick(150)
  return {clients,wire,seen,receipts,inject,tick,sockets,drop:fn=>{drop=fn}}
 }
+test('a farm start is sent on the private channel before a slow frame can overwrite it',t=>{
+ const {clients,wire,tick}=room(t,'field')
+ const plant={...pose(0),action:'plant',plot:0,garden:32,x:-17.5,z:12.94}
+ const start=wire.length
+ clients[0].update(plant)
+ clients[0].update({...plant,age:.05})
+ assert.equal(clients[1].partner().action,'plant')
+ assert.equal(clients[1].partner().plot,0)
+ assert.equal(clients[1].partner().x,plant.x)
+ assert.deepEqual(wire.slice(start).map(m=>m.topic),['realtime:walk-field'])
+ clients[0].update(pose(0))
+ tick(200)
+ assert.equal(clients[1].partner().action,'')
+})
+
 test('presence, revision, ordering and expiry belong to one sender at a time',t=>{
  const {clients,wire,tick,drop,inject}=room(t)
  for(const [i,c] of clients.entries()){
