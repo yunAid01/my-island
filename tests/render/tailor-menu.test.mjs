@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tailorBook} from '../../src/render/tailor-menu.ts'
 import {clothes} from '../../src/world/player-clothes.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {settlement,refreshSettlement} from '../../src/world/settlement.ts'
 import {selectGuestStorage} from '../../src/render/island-storage.ts'
 
 test('trying outfits does not spend materials and a solo purchase stays with its owner',t=>{
@@ -25,6 +25,31 @@ test('trying outfits does not spend materials and a solo purchase stays with its
  assert.equal(saves,1)
  selectGuestStorage(3)
  assert.equal(book().read(1).wearing,0)
+})
+
+test('a local storage refresh charges the current stock and preserves purchases from another tab',t=>{
+ const data=new Map(),old=globalThis.localStorage
+ globalThis.localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}
+ t.after(()=>{if(old)globalThis.localStorage=old;else delete globalThis.localStorage})
+ const home=settlement(null)
+ home.eastFarm=true
+ let saved
+ const first=tailorBook(null,home,()=>{saved=settlement(JSON.stringify(home))})
+ first.read(0)
+ const other=settlement(null)
+ other.miles=500
+ const second=tailorBook(null,other,()=>{})
+ assert.equal(second.apply(0,1),'saved')
+ other.miles=0
+ refreshSettlement(home,settlement(JSON.stringify(other)))
+ assert.equal(home.eastFarm,undefined)
+ assert.equal(first.apply(0,2),'short')
+ assert.equal(saved,undefined)
+ other.miles=500
+ refreshSettlement(home,settlement(JSON.stringify(other)))
+ assert.equal(first.apply(0,2),'saved')
+ assert.equal(saved.miles,500-clothes[2].miles)
+ assert.ok(first.read(0).owned.includes(1))
 })
 
 test('the tailor rechecks the latest funds, profile owner and lock before sewing',()=>{

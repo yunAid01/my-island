@@ -12,19 +12,19 @@ export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
  const key=(i:number)=>'kkuik.wardrobe.v1.'+i
  const local=new Map<number,Wardrobe>()
  const empty=wardrobe()
- function read(owner:number){
+ function read(owner:number,refresh=false){
   if(profile)return profile.state.role===owner?profile.state.wardrobe??empty:empty
   let rack=local.get(owner)
-  if(!rack){
+  if(!rack||refresh){
    try{rack=wardrobe(JSON.parse(islandStorage.getItem(key(owner))??'null'))}
-   catch{rack=wardrobe()}
+   catch{rack??=wardrobe()}
    local.set(owner,rack)
   }
   return rack
  }
  function apply(owner:number,index:number){
   if(profile&&(profile.state.role!==owner||profile.locked()))return 'locked'
-  const next=wardrobe(read(owner))
+  const next=wardrobe(read(owner,true))
   if(index===next.wearing)return 'same'
   const stock={...home,stock:[...home.stock]}
   if(!changeClothes(stock,next,index))return 'short'
@@ -231,7 +231,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    if(panel.open)return
    owner=active()
    panel.showModal()
-   select(book.read(owner).wearing)
+   select(book.read(owner,true).wearing)
    get('[data-look="'+index+'"]').focus()
   },
   open:()=>panel.open,
