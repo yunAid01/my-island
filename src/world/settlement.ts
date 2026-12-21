@@ -1,27 +1,42 @@
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
+import {bedsPerField,plotCenters} from './fields.ts'
 import type {Weapon} from './equipment.ts'
 import {validForged} from './workbench.ts'
+import {validGarage,type Vehicle} from './garage.ts'
+import {validOrchard,treeHour,type Orchard} from './orchard.ts'
+import {validMeadow,type Meadow} from './meadow.ts'
+import {validDecor,type Decor} from './village-decor.ts'
 
 export const crops=['당근','토마토','호박'] as const
 export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50]}
-export const regrowth=180000
+export const regrowth=treeHour
 export const duration=[45000,75000,120000]
 type Plot={crop:number,watered:number,dug:boolean}
 export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
- stock:[0,0,0],plots:Array.from({length:4},empty),cut:trees.map(()=>0),caught:0,harvested:0})
-export type Settlement=ReturnType<typeof fresh> & {forged?:Weapon[]}
+ stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
+export type Settlement=ReturnType<typeof fresh> & {
+ forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
+ decor?:Decor,eastFarm?:boolean
+}
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s
  try{
   // The single-device save includes both gardens. They never enter an online home.
-  const {localYards,...home}=JSON.parse(data)
+  const {localYards,localFires,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
   if(!validForged(v.forged))delete v.forged
+  if(!validGarage(v.garage))delete v.garage
+  if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
+  if(!validOrchard(v.orchard))delete v.orchard
+  if(!validMeadow(v.meadow))delete v.meadow
+  if(!validDecor(v.decor))delete v.decor
+  if(typeof v.eastFarm!=='boolean')delete v.eastFarm
+  if(!Array.isArray(v.seeds)||v.seeds.length!==3||!v.seeds.every(natural))delete v.seeds
   v.badges=Array.isArray(v.badges)?[...new Set(v.badges.filter(id=>ids.includes(id)))]:[]
   if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
   if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||
@@ -29,7 +44,9 @@ export function settlement(data:string|null):Settlement{
     ![v.levels,v.stock,v.cut,v.plots].every(Array.isArray)||
     v.levels.length!==2||!v.levels.every(n=>natural(n)&&n<=3)||
     v.stock.length!==3||!v.stock.every(natural)||v.cut.length!==trees.length||!v.cut.every(natural)||
-    v.plots.length!==4||!v.plots.every(p=>typeof p.dug==='boolean'&&natural(p.crop+1)&&p.crop<3&&natural(p.watered+1)))return s
+    (v.plots.length!==bedsPerField&&v.plots.length!==plotCenters.length)||
+    !v.plots.every(p=>typeof p.dug==='boolean'&&natural(p.crop+1)&&p.crop<3&&natural(p.watered+1)))return s
+  if(v.plots.length===bedsPerField)v.plots.push(...s.plots.slice(bedsPerField))
   return v
  }catch{return s}
 }

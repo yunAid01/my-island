@@ -9,6 +9,7 @@ function server(){
  let revision=0,now=1100000,online=true,drop=false
  const send=role=>async cmd=>{
   let changed=false
+  if(cmd.op==='seed')assert.equal(cmd.plots.length,4)
   if(cmd.op==='seed'&&!revision){shared.plots=structuredClone(cmd.plots);changed=true}
   if(['dig','plant','water','harvest'].includes(cmd.op)&&JSON.stringify(shared.plots[cmd.index])===JSON.stringify(cmd.expected)){
    changed=perform(shared,{type:cmd.op,i:cmd.index,crop:cmd.crop},now)
@@ -124,7 +125,7 @@ test('a stale offline profile cannot initialize or change the shared field befor
 })
 test('malformed or decreasing receipt totals never roll inventory or plots back',async()=>{
  const {profile,home}=await server().open()
- let row={revision:3,now:Date.now(),plots:structuredClone(home.plots),receipts:[1,2,0],changed:false}
+ let row={revision:3,now:Date.now(),plots:structuredClone(home.plots.slice(0,4)),receipts:[1,2,0],changed:false}
  const garden=gardenSync(profile,async()=>row)
  await garden.refresh()
  assert.deepEqual(home.stock,[1,2,0])
@@ -133,7 +134,7 @@ test('malformed or decreasing receipt totals never roll inventory or plots back'
   await assert.rejects(garden.refresh())
   assert.equal(garden.revision(),3)
   assert.deepEqual(home.stock,[1,2,0])
-  assert.equal(home.plots.length,4)
+  assert.equal(home.plots.length,12)
  }
 })
 test('delayed refresh arriving after a harvest cannot resurrect the crop or reset the cursor',async()=>{
@@ -165,11 +166,48 @@ test('a later garden read recovers multiple crops while a receipt already in sto
  profile.state.receipts=[1,2,0]
  home.stock=[0,1,0];home.harvested=3
  const garden=gardenSync(profile,async()=>({
-  revision:14,now:Date.now(),plots:structuredClone(home.plots),changed:false,receipts:[2,2,3]
+  revision:14,now:Date.now(),plots:structuredClone(home.plots.slice(0,4)),changed:false,receipts:[2,2,3]
  }))
  await garden.refresh();await garden.refresh()
  assert.deepEqual(home.stock,[1,1,3])
  assert.equal(home.harvested,7)
  assert.equal(home.miles,210)
  assert.deepEqual(profile.state.receipts,[2,2,3])
+})
+test('private crops survive shared updates and rejoining without leaving the owner profile',async()=>{
+ const db=server(),a=await db.open(),b=await db.open(1)
+ a.home.can=true
+ for(const type of ['dig','plant','water'])assert.ok(perform(a.home,{type,i:11,crop:2},100))
+ a.profile.change();await a.profile.flush()
+ await a.garden.refresh()
+ assert.equal(db.revision(),0)
+ assert.equal(await a.garden.apply({type:'dig',i:4}),false)
+ assert.equal(db.revision(),0)
+ assert.ok(await a.garden.apply({type:'dig',i:3}))
+ await b.garden.refresh()
+ assert.equal(b.home.plots[3].dug,true)
+ assert.equal(b.home.plots[11].crop,-1)
+ assert.ok(await b.garden.apply({type:'plant',i:3,crop:1}))
+ await a.garden.refresh()
+ assert.equal(a.home.plots[3].crop,1)
+ assert.equal(a.home.plots[11].crop,2)
+ await a.profile.flush()
+ const next=await db.open()
+ await next.garden.refresh()
+ assert.deepEqual(next.home.plots,a.home.plots)
+ assert.ok(perform(next.home,{type:'harvest',i:11},120100))
+ await next.garden.refresh()
+ assert.equal(next.home.plots[11].crop,-1)
+ assert.deepEqual(next.profile.state.receipts,[0,0,0])
+ assert.deepEqual(next.home.stock,[0,0,1])
+})
+test('shared replies cannot extend into the private plots or grant credits on bad layout',async()=>{
+ const {profile,home}=await server().open()
+ const bad={revision:1,now:Date.now(),changed:false,receipts:[1,0,0],plots:structuredClone(home.plots)}
+ home.plots[4]={dug:true,crop:1,watered:0}
+ const garden=gardenSync(profile,async()=>bad)
+ await assert.rejects(garden.refresh(),/invalid shared plot count/)
+ assert.equal(home.plots[4].crop,1)
+ assert.equal(garden.revision(),0)
+ assert.equal(home.harvested,0)
 })

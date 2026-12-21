@@ -1,12 +1,14 @@
 import type {Group,Scene} from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {houses} from '../world/walk.ts'
+import {fields,plotCenters} from '../world/fields.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,shape} from './toys.ts'
 import {bed} from './crops.ts'
+import {assemble} from './construction.ts'
 
-export const plotCenters=[[-17.5,11.6],[-14.5,11.6],[-17.5,14.4],[-14.5,14.4]] as const
+export {plotCenters}
 const oak=0x905033,plank=0xd68d4b,cream=0xffefc7,gold=0xffbf45
 const sides=[-1,1]
 
@@ -92,12 +94,16 @@ function additions(home:Scene,x:number){
   return node
  })
  return (level:number)=>{
-  for(let j=0;j<changes.length;j++)changes[j]!.visible=level>j
+  for(let j=0;j<changes.length;j++){
+   const node=changes[j]!
+   node.visible=level>j
+   if(node.visible)assemble(node,level-j)
+  }
  }
 }
 
 function gardenWindmill(root:Group,frame:Group){
- const x=-16,z=10.018
+ const {x,z:center}=fields[0],z=center-2.982
  for(const s of sides){
   box(frame,oak,x+s*.217,.793,z,.125,1.685,.156).rotation.z=s*.173
   for(let i=0;i<3;i++){
@@ -121,6 +127,29 @@ function gardenWindmill(root:Group,frame:Group){
  return rotor
 }
 
+// Hand-painted signs sit behind the beds, clear of the working lane.
+function gardenFence(frame:Group,field:typeof fields[number]){
+ const pond=field===fields[1],paint=pond?0x249b98:0xd7553b
+ const fence=group(frame,field.x,0,field.z-2.96)
+ for(const y of [.25,.61])box(fence,plank,0,y,-.12,5.62,.125,.089)
+ for(let i=-3;i<=3;i++){
+  const x=i*.9
+  box(fence,oak,x,.43,0,.146,.91,.17)
+  box(fence,paint,x,.884,0,.188,.127,.211)
+ }
+ box(fence,oak,0,1.19,0,1.39,.93,.163)
+ box(fence,cream,0,1.19,.082,1.262,.802,.051)
+ if(pond){
+  carve('beak',fence,paint,-.066,1.2,.143,.32,.21,.04)
+  carve('crest',fence,paint,.25,1.2,.143,.181,.17,.04).rotation.z=Math.PI/2
+  carve('pin',fence,cream,-.204,1.24,.185,.039,.039,.018)
+ }else{
+  carve('chest',fence,paint,0,1.12,.143,.271,.225,.04)
+  box(fence,oak,0,1.38,.143,.041,.179,.025).rotation.z=.14
+  carve('leaf',fence,0x498346,.13,1.43,.149,.152,.064,.039)
+ }
+}
+
 export function homestead(home:Scene){
  const root=group(home)
  root.name='kitchen-garden'
@@ -128,6 +157,7 @@ export function homestead(home:Scene){
  const frame=group(root)
  const plots=plotCenters.map(([x,z],i)=>bed(root,frame,x,z,i))
  const rotor=gardenWindmill(root,frame)
+ for(const field of fields.slice(1))gardenFence(frame,field)
  batch(frame)
  const cottages=houses.map(x=>additions(home,x))
  return (stages:readonly number[],crops:readonly number[],levels:readonly number[],t:number)=>{

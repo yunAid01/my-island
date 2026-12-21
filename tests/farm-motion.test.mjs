@@ -23,7 +23,7 @@ test('a delayed movement sample cannot replay the soil contact or an expired act
  assert.ok(Math.abs(motion.age(13)-.33)<1e-6)
 })
 test('peer and local plots reveal at separate contact times without modifying the shared state',()=>{
- const {plots}=settlement(null),motion=farmMotion()
+ const plots=settlement(null).plots.slice(0,4),motion=farmMotion()
  motion.observe({action:'plant',plot:1,age:.02,garden:4},0,plots,3)
  const local={i:0,old:{...plots[0]}}
  plots[1]={dug:true,crop:2,watered:-1}

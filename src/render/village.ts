@@ -1,5 +1,7 @@
 import {atelierMesh} from './atelier.ts'
 import {nearYard} from '../world/yard.ts'
+import {nearMeadow} from '../world/meadow.ts'
+import {nearStage} from '../world/concert.ts'
 import {nearPond} from '../world/waters.ts'
 import {forms} from './forms.ts'
 import {homeHeight} from '../world/home.ts'
@@ -148,7 +150,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(nearPond(x,z,1.15)||Math.abs(homeHeight(x,z))>.01)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
-  if(i%13||nearYard(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
+  if(i%13||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
   oval(root,0xffbf28,x,.199,z,.068)
   oval(root,0x4a9d4a,x,.07,z,.036,.094,.035)
