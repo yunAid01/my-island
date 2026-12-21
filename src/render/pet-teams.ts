@@ -3,7 +3,7 @@ import type * as T from 'three'
 import {trail} from '../world/parade.ts'
 import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState} from '../world/pet-looks.ts'
 import type {Profile} from './profile.ts'
-import type {DragonMode} from './plaza-dragon.ts'
+import type {DragonMode,DragonAction} from './plaza-dragon.ts'
 import {petModel} from './pet-model.ts'
 import {petCloset} from './pet-closet.ts'
 
@@ -48,5 +48,8 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   if(peer.role===profile?.state.role)return
   for(const id of rosters[peer.role]!)apply(id,outfitFor(peer,id))
  }
- return {pets,teams,dragonMode,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
+ function dragonCare(action:DragonAction){
+  if('react' in dragon)dragon.react(action)
+ }
+ return {pets,teams,dragonMode,dragonCare,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
 }

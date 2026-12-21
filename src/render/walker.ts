@@ -69,15 +69,15 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  finishPet(root,kind)
  const ordinary=[shirt,tail,...ears,...arms]
  type Suit=ReturnType<typeof fleece>
- let lamb:Suit|undefined,bunny:Suit|undefined,worn:Suit|undefined,clock=0
+ const suits:Partial<Record<Suit['style'],Suit>>={}
+ let worn:Suit|undefined,clock=0
  // Only Boksul has a special wool expression. All other faces keep their
  // own markings, shading and blink textures whichever hood is on.
- const woolFace=()=>pink&&!!worn&&worn===lamb
- function dress(look:'base'|'pajamas'|'sheep'|'bunny'){
+ const woolFace=()=>pink&&worn?.style==='sheep'
+ function dress(look:'base'|'pajamas'|Suit['style']){
   if(!dressable)return
   const paw=pink?0xfffefa:toe
-  const next=look==='sheep'?(lamb??=fleece(head,body,'sheep',paw)):
-   look==='bunny'?(bunny??=fleece(head,body,'bunny',paw)):undefined
+  const next=look==='base'||look==='pajamas'?undefined:(suits[look]??=fleece(head,body,look,paw))
   if(worn===next)return
   if(worn)for(const part of worn.pieces)part.visible=false
   worn=next
@@ -137,7 +137,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
    const swing=(lag-.49*lift)*(pink?.67:curl?.52:.23)
    if(worn){
     const flap=worn.ears[i]!
-    if(worn===bunny){
+    if(worn.style==='bunny'){
      // One ear folds forward. Both lag behind the bound and swivel to listen.
      flap.rotation.set((i?.56:-.09)-.31*lag-.19*fast+.06*breath,side*.12*listen,
       side*((i?-.49:-.26)+.15*listen+.29*lag+.062*breath)-.033*turn)

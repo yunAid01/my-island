@@ -460,6 +460,25 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #crew{background:#f5fff2;color:#12634c}
 :is(.walking,.working,.indoors,.fishing) #crew{display:none}
 @media(max-height:500px){#leftHUD{top:calc(5vh + 40px)}#leftHUD>div{max-width:48vw}#leftHUD #linkState{max-width:46vw}}
+#fishBook #openTales{display:flex;align-items:center;gap:9px;background:#f5ecd7;border:1px solid #e8d6ae;font-weight:800;border-radius:16px;padding:8px 14px;width:100%;margin:10px 0;color:#633d27}
+#openTales svg{width:29px}
+#openTales span{margin-left:auto;color:#805f39;font-size:12px}
+#fishBook .petPreview{min-width:0}
+#fishBook .dragonCare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#fishBook .dragonCare button{display:flex;gap:4px;align-items:center;justify-content:center;background:#dcf1df;color:#12584d;font-size:clamp(12px,3vw,14px);font-weight:800;letter-spacing:-.04em;border-radius:14px;min-height:43px}
+#fishBook .dragonCare button:hover{background:#c6ebd7}
+#fishBook .dragonCare button:active{transform:scale(.96)}
+#fishBook .dragonCare svg{width:21px;flex-shrink:0}
+#fishBook .dragonCare output{grid-column:1/-1;text-align:center;font-size:13px;color:#4b6956;min-height:1.4em}
+#fishBook .coatOptions select{width:100%}
+@media(min-width:601px) and (min-height:540px){
+ #fishBook .coatOptions button{padding:8px 12px}
+ #fishBook .coatOptions{gap:7px}
+}
+@media(max-width:360px){
+ #fishBook .dragonCare button{flex-direction:column;gap:1px;padding:4px 0}
+ #fishBook .coatOptions button{font-size:11px}
+}
 </style></head><body>
 <section id="login"><main>
 <small>함께 걷는 겨울 산책</small><h1>꾸익 섬</h1>
