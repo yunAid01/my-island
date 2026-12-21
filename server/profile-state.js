@@ -18,6 +18,20 @@ const natural=n=>Number.isSafeInteger(n)&&n>=0
 const fixed=(v,n,check=natural)=>Array.isArray(v)&&v.length===n&&Object.keys(v).length===n&&v.every(check)
 const unique=(v,n,check)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&fixed(v,v.length,check)
 
+// Keep the wire format in sync with src/world/yard.ts. The center lane stays clear.
+function yard(slots){
+ const occupied=new Set()
+ return fixed(slots,10,slot=>{
+  if(slot===null||slot==='bag')return true
+  if(!fixed(slot,3))return false
+  const [col,row,turn]=slot
+  if(col>8||col===4||row>3||turn>3)return false
+  const cell=row*9+col
+  if(occupied.has(cell))return false
+  occupied.add(cell)
+  return true
+ })
+}
 function plot(p){
  return fields(p,['crop','watered','dug'])&&typeof p.dug==='boolean'&&
   [-1,0,1,2].includes(p.crop)&&(p.watered===-1||natural(p.watered))
@@ -38,6 +52,10 @@ function journal(book){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
+ if(Object.hasOwn(value,'yard')){
+  if(!yard(value.yard))return false
+  keys.push('yard')
+ }
  if(Object.hasOwn(value,'petOutfits')){
   const allowed=role===0?['boksul','tiger','curl','plaza']:['park','wawa','dragon']
   if(!record(value.petOutfits)||!Object.entries(value.petOutfits).every(([id,look])=>

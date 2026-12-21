@@ -16,7 +16,9 @@ export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s
  try{
-  const v={...fresh(),...JSON.parse(data)} as Settlement
+  // The single-device save includes both gardens. They never enter an online home.
+  const {localYards,...home}=JSON.parse(data)
+  const v={...fresh(),...home} as Settlement
   v.badges=Array.isArray(v.badges)?[...new Set(v.badges.filter(id=>ids.includes(id)))]:[]
   if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
   if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||

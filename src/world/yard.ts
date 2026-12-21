@@ -1,0 +1,75 @@
+// Fixed slots keep duplicate pieces distinct when a player moves or retrieves one.
+export type YardKind='bench'|'bloom'|'post'|'mill'|'table'|'light'
+export type Placement=[number,number,number]
+export type Yard=Array<'bag'|null|Placement>
+type Stock={wood:number,miles:number}
+type Recipe=Stock & {kind:YardKind,name:string}
+function item(kind:YardKind,name:string,wood=0,miles=0):Recipe{return {kind,name,wood,miles}}
+export const recipes=[
+ item('bench','노을 벤치'),item('bloom','튤립 상자'),item('light','별빛 등불'),
+ item('post','냥이 우편함',0,25),item('mill','바람개비',2,20),item('table','둘이서 찻상',1,15),
+ item('bloom','튤립 상자',0,15),item('light','별빛 등불',1,10),
+ item('bench','노을 벤치',2,15),item('bloom','튤립 상자',0,15)
+] as const
+export const starterYard=():Yard=>recipes.map(r=>r.wood||r.miles?null:'bag')
+export const cellSize=1.8
+const middle=(owner:number)=>owner===0?-24.5:24.5
+export const yardCell=(owner:number,col:number,row:number)=>({x:middle(owner)+(col-4)*cellSize,z:-19.1+row*cellSize})
+export function cellAt(owner:number,x:number,z:number):[number,number]|null{
+ const col=Math.round((x-middle(owner))/cellSize+4),row=Math.round((z+19.1)/cellSize)
+ return col>=0&&col<9&&row>=0&&row<4?[col||0,row||0]:null
+}
+function legal(v:unknown):v is Placement{
+ if(!Array.isArray(v)||v.length!==3||Object.keys(v).length!==3||!v.every(Number.isInteger))return false
+ const [c,r,d]=v
+ return c>=0&&c<=8&&c!==4&&r>=0&&r<4&&d>=0&&d<4
+}
+export function validYard(v:unknown):v is Yard{
+ if(!Array.isArray(v)||v.length!==recipes.length||Object.keys(v).length!==v.length)return false
+ const used=new Set<number>()
+ for(const a of v){
+  if(a==='bag'||a===null)continue
+  if(!legal(a))return false
+  const k=a[0]+a[1]*9
+  if(used.has(k))return false
+  used.add(k)
+ }
+ return true
+}
+export function canChange(yard:Yard,stock:Stock,i:number,target:Placement|'bag'){
+ const recipe=recipes[i]
+ if(!Number.isInteger(i)||!recipe)return '소품을 골라 줘.'
+ if(target==='bag')return Array.isArray(yard[i])?'':'이미 마당에 놓인 소품만 챙길 수 있어.'
+ if(!legal(target))return '집으로 가는 가운데 길은 비워 둬.'
+ if(yard.some((v,j)=>j!==i&&Array.isArray(v)&&v[0]===target[0]&&v[1]===target[1]))return '다른 소품이 있어. 빈칸을 골라 줘.'
+ if(yard[i]===null){
+  if(stock.wood<recipe.wood)return '도구에서 나무를 베어 목재를 모아 줘.'
+  if(stock.miles<recipe.miles)return '마일이 조금 더 필요해.'
+ }
+ return ''
+}
+export function changeYard(yard:Yard,stock:Stock,i:number,target:Placement|'bag'){
+ const error=canChange(yard,stock,i,target)
+ if(error)return error
+ if(yard[i]===null){
+  stock.wood-=recipes[i]!.wood
+  stock.miles-=recipes[i]!.miles
+ }
+ yard[i]=target==='bag'?target:[...target]
+ return ''
+}
+export function checkPosition(owner:number,cell:Placement|'bag',people:readonly {x:number,z:number}[]){
+ if(cell==='bag')return ''
+ const {x,z}=yardCell(owner,cell[0],cell[1])
+ return people.some(p=>Math.abs(p.x-x)<1.16&&Math.abs(p.z-z)<1.16)?'친구가 있는 자리야. 옆 칸에 놓아 볼까?':''
+}
+export function blocksYard(yard:Yard,owner:number,x:number,z:number){
+ if(Math.abs(x-middle(owner))>8.6||z< -20.4||z> -12.4)return false
+ return yard.some((slot,i)=>{
+  if(!Array.isArray(slot))return false
+  const pos=yardCell(owner,slot[0],slot[1]),dx=Math.abs(x-pos.x),dz=Math.abs(z-pos.z)
+  const kind=recipes[i]!.kind
+  if(kind==='bench'||kind==='bloom')return slot[2]%2?dx<.75&&dz<1.09:dx<1.09&&dz<.75
+  return Math.hypot(dx,dz)<(kind==='table'?.94:.76)
+ })
+}
