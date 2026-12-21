@@ -50,16 +50,25 @@ export function strideLeg(body:T.Group,side:number,park:boolean){
   boot.position.set(0,-.4,0)
   bend()
  }
- function step(phase:number,run:number,weight:number){
-  const p=footTrack(phase+(side<0?.5:0),run)
+ function place(y:number,z:number,pitch:number,out=0,turn=0){
   leg.position.set(side*.18,.4,0)
   leg.rotation.set(0,0,0)
   inv.copy(body.quaternion).invert()
-  boot.position.set(side*.18,p.y*weight,p.z*weight)
-   .sub(body.position).applyQuaternion(inv).sub(leg.position)
-  boot.quaternion.copy(inv).multiply(roll.setFromAxisAngle(forward,p.pitch*weight))
+  boot.position.set(side*(.18+out),y,z)
+  boot.quaternion.copy(inv)
+  if(turn){
+   roll.setFromAxisAngle(up,turn)
+   boot.position.applyQuaternion(roll)
+   boot.quaternion.multiply(roll)
+  }
+  boot.position.sub(body.position).applyQuaternion(inv).sub(leg.position)
+  boot.quaternion.multiply(roll.setFromAxisAngle(forward,pitch))
   bend()
  }
+ function step(phase:number,run:number,weight:number){
+  const p=footTrack(phase+(side<0?.5:0),run)
+  place(p.y*weight,p.z*weight,p.pitch*weight)
+ }
  neutral()
- return {leg,step,neutral}
+ return {leg,step,place,neutral}
 }

@@ -16,7 +16,7 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
   }
   assert.ok(clear(p.x,p.z+.8))
  }
- assert.equal(new Set(people.map(p=>p.z)).size,4)
+ assert.equal(new Set(people.map(p=>p.z)).size,5)
  for(const side of [-1,1]){
   const route=gardenLane(side)
   for(let i=1;i<route.length-1;i++){
@@ -29,9 +29,9 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
 })
 test('plaza neighbors meet on the same side without crossing the pets',()=>{
  const people=settle('home',0).residents
- assert.equal(people.length,4)
+ assert.equal(people.length,5)
  people.forEach((p,i)=>{
-  const partner=people[i^1]
+  const partner=people[i^1]??people[1]
   assert.ok(Math.abs(p.x)>4 && p.x*partner.x>0)
   assert.ok(Math.hypot(p.x-partner.x,p.z-partner.z)>5.25)
  })

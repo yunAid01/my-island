@@ -1,9 +1,11 @@
 import {isPlay,playNames,slide,withinReach,type Play} from '../world/play.ts'
+import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
 import type {friend} from './friends.ts'
 
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
- available:()=>boolean,reset:()=>void,notice:(s:string)=>void){
+ available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
+ atHome=()=>false,visitStage?:(arrive:()=>void)=>void){
  const menu=document.createElement('dialog')
  menu.id='playMenu'
  const button=document.createElement('button')
@@ -16,10 +18,12 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  let velocity={x:0,z:0}
  function label(){
   const g=games[active()]
-  const text=g?playNames[g]+' 끝내기':'놀이'
+  const text=g?(isDance(g)?'춤 멈추기':playNames[g]+' 끝내기'):'놀이'
   if(button.textContent!==text)button.textContent=text
  }
  function stop(i:number){
+  const mode=games[i]!
+  if(!connected&&isDance(mode)&&games[1-i]===mode)games[1-i]=''
   games[i]=''
   if(i===active())velocity={x:0,z:0}
   label()
@@ -33,15 +37,27 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   if(menu.open){menu.close();return}
   if(!available())return
   if(games[active()])stop(active())
-  else{reset();menu.showModal()}
+  else{reset();stage.hidden=!visitStage||!atHome();menu.showModal()}
  }
  button.onclick=toggle
- menu.innerHTML='<b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>'
+ menu.innerHTML=`<style>
+  #playMenu section{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #playMenu section button{grid-column:span 3}
+  #playMenu section [data-game=bubbles]{grid-column:span 6}
+  #playMenu #visitStage{grid-column:span 6;background:#196857;color:#fffae4;font-weight:800}
+  #playMenu section button.duet{grid-column:span 2;background:#ffdfdf;color:#84334a;padding:10px 1px;font-size:clamp(11px,3.45vw,14px);line-height:1.45}
+  #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
+  @media(max-height:530px){#playMenu section{margin:10px 0;gap:5px}#playMenu section button{padding-block:7px}}
+ </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
  menu.querySelector('button')!.onclick=()=>menu.close()
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g))continue
   const choice=document.createElement('button')
   choice.textContent=title
+  if(isDance(g)){
+   choice.className='duet'
+   choice.innerHTML=title+'<small>'+dances[g]+'</small>'
+  }
   choice.dataset.game=g
   choice.onclick=()=>{
    menu.close()
@@ -50,14 +66,40 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    if(g==='hammer'){
     if(!other.visible||!withinReach(me.position,other.position)){notice('친구에게 조금 더 가까이 가 줘!');return}
     me.rotation.y=Math.atan2(other.position.x-me.position.x,other.position.z-me.position.z)
+   }else if(isDance(g)){
+    me.rotation.y=0
+    if(!connected&&other.visible){
+     games[1-i]=g;start[1-i]=now();other.rotation.y=0
+    }
+    notice(connected&&games[1-i]!==g?'펫들과 '+dances[g]+'! 친구도 같은 번호를 고르면 박자가 맞아.':'펫들과 함께 '+dances[g]+'!')
    }else if(g==='sled')notice('방향키나 조이스틱으로 출발! 손을 떼면 천천히 멈춰.')
    else me.rotation.y=0
    games[i]=g;start[i]=now();label()
   }
   menu.querySelector('section')!.append(choice)
  }
+ const stage=document.createElement('button')
+ stage.id='visitStage'
+ stage.textContent='별빛 공연장으로 가기'
+ stage.onclick=()=>{
+  if(!available()||!visitStage||!atHome())return
+  menu.close()
+  visitStage(()=>{
+   if(!available()||!atHome())return
+   players[active()]!.root.rotation.y=0
+   if(!connected)players[1-active()]!.root.rotation.y=0
+   toggle()
+   stage.hidden=true
+   menu.querySelector<HTMLButtonElement>('[data-game=dance]')?.focus()
+  })
+ }
+ menu.querySelector('section')!.append(stage)
  label()
  return {clear,toggle,open:()=>menu.open,
+  dance(i:number,seconds:number){
+   const g=games[i]!
+   return isDance(g)&&players[i]!.root.visible?danceStep(g,seconds,i):undefined
+  },
   key(e:KeyboardEvent){
    if(menu.open)return true
    if(e.code==='KeyP'){if(!e.repeat)toggle();return true}

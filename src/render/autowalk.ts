@@ -1,5 +1,6 @@
 import type {Group} from 'three'
 import {route,stride} from '../world/footpath.ts'
+import {stageSeats} from '../world/concert.ts'
 import {ground,landing} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
 import type {Region} from '../world/terrain.ts'
@@ -46,6 +47,10 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  function dock(arrive:()=>void,alone:boolean){
   begin([...landing(region(),seed(),guestRow)].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive)
  }
+ function stage(arrive:()=>void){
+  if(region()!=='home')return
+  begin(stageSeats.map((p,i)=>online&&i!==active()?null:p),arrive)
+ }
  function step(elapsed:number){
   const distances=[0,0]
   if(!done)return distances
@@ -69,5 +74,5 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   })
   return distances
  }
- return {walk,busy,dock,step,cancel,path:()=>paths[active()]??[]}
+ return {walk,busy,dock,stage,step,cancel,path:()=>paths[active()]??[]}
 }

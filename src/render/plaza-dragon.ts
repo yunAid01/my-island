@@ -5,6 +5,7 @@ import {group,shape} from './toys.ts'
 import {dragonForms} from './dragon-forms.ts'
 import {dragonCare} from '../world/dragon-care.ts'
 import {dragonTreats} from './dragon-treats.ts'
+import type {DanceStep} from '../world/dance.ts'
 
 export type {DragonAction} from '../world/dragon-care.ts'
 export type DragonMode='free'|'walk'|'fly'
@@ -68,7 +69,7 @@ export function plazaDragon(scene:T.Scene){
   }
   return preference
  }
- function move(t:number,distance=0,dt=0){
+ function move(t:number,distance=0,dt=0,dance?:DanceStep){
   const speed=distance/Math.max(dt,.001)
   const angle=root.rotation.y-yaw
   yaw=root.rotation.y
@@ -82,7 +83,8 @@ export function plazaDragon(scene:T.Scene){
   const flying=smoothstep(lift,0,1),climb=(flying-smoothstep(previous,0,1))/Math.max(dt,.001)
   const swell=sin(2.13*t-.8),dive=sin(1.23*t+.37)
   const pose=care.advance(dt)
-  const height=flying*(1.086+.164*swell+.178*dive)+(pose?.hop??0)
+  const height=flying*(1.086+.164*swell+.178*dive)+(pose?.hop??0)+.72*(dance?.hop??0)
+  flight.rotation.y=dance?.spin??0
   flight.position.y=height
   const shadow=root.getObjectByName('contact-shade')
   if(shadow){
@@ -122,6 +124,18 @@ export function plazaDragon(scene:T.Scene){
     side*.16*stretch,side*(.053*breath+.54*stretch+flying*(.94+.34*sin(t*4.09-.48))))
    paws[i]!.position.y=.103+.074*(i?0:paw)
    feelers[i]!.rotation.set(.042*breath+.17*flying,side*.22*flying,side*(.079*sin(t*3.87+i*.5)+.17*climb))
+  }
+  if(dance){
+   body.position.set(.58*dance.shift,.405+.61*dance.bob,0)
+   body.rotation.set(.33*flying+.3*dance.nod,dance.turn,dance.lean)
+   face.rotation.set(-.11+dance.nod-.28*flying,-.41*dance.turn,-.68*dance.lean)
+   tail.rotation.y+=.54*dance.turn
+   dance.limbs.forEach((step,i)=>{
+    arms[i]!.rotation.set(-step.reach,0,(i?1:-1)*(.16+.72*step.open+.28*flying))
+    feet[i]!.position.y=.103+.6*step.lift+.1*flying
+    feet[i]!.position.z=.026+.58*step.kick-.18*flying
+    feet[i]!.rotation.x=-2*step.lift+.9*flying
+   })
   }
   // Layer gestures over the live gait. Travel, flight mode and clothes
   // keep their original state when an interaction ends or changes.
