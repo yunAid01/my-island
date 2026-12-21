@@ -2,7 +2,7 @@ import * as T from 'three'
 import {rise,span} from '../world/harbor.ts'
 import {smooth} from '../world/home.ts'
 
-export function waterfall(width:number,lip:number,h:number,time:{value:number},fromPool=false){
+export function waterfall(width:number,lip:number,h:number,time:{value:number},fromPool=false,skyTint=new T.Color(0xffffff)){
  // The island is scaled differently along Y. Measure distance in horizontal
  // island units so the bend stays circular and spray accelerates past the lip.
  const across=24,run=32,bend=12,fall=48
@@ -31,7 +31,7 @@ export function waterfall(width:number,lip:number,h:number,time:{value:number},f
  }
  geo.setAttribute('current',flow)
  const mat=new T.ShaderMaterial({
-  uniforms:{time,turn:{value:travelTime(arc)},inlet:{value:fromPool?.155:.036}},
+  uniforms:{time,turn:{value:travelTime(arc)},inlet:{value:fromPool?.155:.036},skyTint:{value:skyTint}},
   side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true,
   vertexShader:`
    attribute vec2 current;
@@ -54,6 +54,7 @@ export function waterfall(width:number,lip:number,h:number,time:{value:number},f
    varying vec2 st;
    varying float row;
    uniform float time,turn,inlet;
+   uniform vec3 skyTint;
    void main(){
     float v=st.y-time*.49;
     float u=st.x+.019*sin(v*8.+st.x*7.)+.011*cos(v*14.-st.x*4.);
@@ -72,7 +73,7 @@ export function waterfall(width:number,lip:number,h:number,time:{value:number},f
     col=mix(col,vec3(.98,1.,1.),clamp(white,0.,1.));
     float edges=1.-smoothstep(.93,1.04,abs(u)+.033*eddy*down);
     float mist=1.-smoothstep(.72,1.,row+.013*eddy+.026*stream);
-    gl_FragColor=vec4(col,edges*mist*smoothstep(0.,inlet,row)*.96);
+    gl_FragColor=vec4(col*skyTint,edges*mist*smoothstep(0.,inlet,row)*.96);
     #include <colorspace_fragment>
    }`
  })

@@ -4,6 +4,7 @@ import type {Region} from '../world/terrain.ts'
 import {isPlay} from '../world/play.ts'
 import {isWeapon} from '../world/equipment.ts'
 import {friend} from './friends.ts'
+import {mount} from './mount.ts'
 import {guestStyle} from './guest-style.ts'
 import {outfit} from './outfit.ts'
 import {contactShade} from './daylight.ts'
@@ -20,11 +21,17 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
   const {root}=actor
   const slot=guest?i:i+2
   const shadow=contactShade(root,1.65)
+  const ride=mount(actor)
   const wardrobe=new Map<Region,T.Group>()
   root.visible=false
   let last:Pose|undefined,stamp=0
+  function hide(){
+   root.visible=false
+   last=undefined
+   ride(undefined,0,0)
+  }
   function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
-   if(!p||!samePlace(p,zone,seed)){root.visible=false;last=undefined;return}
+   if(!p||!samePlace(p,zone,seed)){hide();return}
    if(!root.visible||last?.zone!==zone){
     if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
     wardrobe.forEach((coat,key)=>coat.visible=key===zone)
@@ -47,15 +54,16 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    actor.cast(p.fishing,since)
    if(isWeapon(move))actor.strike(move,age)
    actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,0)
+   ride(p.vehicle,t,step)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
    shadow(lift)
   }
-  return {slot,draw}
+  return {slot,draw,hide}
  })
  return {
   ordered,
-  hide(){for(const a of extra)a.root.visible=false},
+  hide(){for(const a of actors)a.hide()},
   draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
    for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world)
   }

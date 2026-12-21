@@ -1,9 +1,13 @@
 import * as T from 'three'
 import {finishMesh} from './finishes.ts'
-import {bonnet,suitForms} from './fleece.ts'
+import {bonnet,coatTrim,suitForms} from './fleece.ts'
 import {group,shape} from './toys.ts'
 import {dragonForms} from './dragon-forms.ts'
+import {dragonCare} from '../world/dragon-care.ts'
+import {dragonTreats} from './dragon-treats.ts'
+import type {DanceStep} from '../world/dance.ts'
 
+export type {DragonAction} from '../world/dragon-care.ts'
 export type DragonMode='free'|'walk'|'fly'
 const pulse=(t:number,center:number,width:number)=>Math.max(0,1-((t-center)/width)**2)**2
 const {damp,smoothstep,clamp}=T.MathUtils
@@ -17,6 +21,7 @@ export function plazaDragon(scene:T.Scene){
  root.userData.petName='용용이'
  flight.name='dragon-flight'
  const {chest,ears,horns,eyes,tail,arms,paws,feet,feelers}=dragonForms(body,face,flight)
+ const care=dragonCare(),treats=dragonTreats(flight,face)
  type Costume=Parameters<typeof suitForms>[0]
  function fit(style:Costume){
   const {coat,color}=suitForms(style)
@@ -24,6 +29,7 @@ export function plazaDragon(scene:T.Scene){
   const wrap=shape(jacket,coat,color,0,.013,0,.367,.318,.373)
   wrap.name='dragon-coat'
   finishMesh(wrap,'fur')
+  coatTrim(jacket,style)
   if(style==='bunny'){
    const bib=shape(jacket,coat,0xfff5e3,0,-.06,.243,.202,.183,.154)
    finishMesh(bib,'fur')
@@ -63,7 +69,7 @@ export function plazaDragon(scene:T.Scene){
   }
   return preference
  }
- function move(t:number,distance=0,dt=0){
+ function move(t:number,distance=0,dt=0,dance?:DanceStep){
   const speed=distance/Math.max(dt,.001)
   const angle=root.rotation.y-yaw
   yaw=root.rotation.y
@@ -76,7 +82,9 @@ export function plazaDragon(scene:T.Scene){
   lift=clamp(lift+dt*(airborne?1.08:-1.17),0,1)
   const flying=smoothstep(lift,0,1),climb=(flying-smoothstep(previous,0,1))/Math.max(dt,.001)
   const swell=sin(2.13*t-.8),dive=sin(1.23*t+.37)
-  const height=flying*(1.086+.164*swell+.178*dive)
+  const pose=care.advance(dt)
+  const height=flying*(1.086+.164*swell+.178*dive)+(pose?.hop??0)+.72*(dance?.hop??0)
+  flight.rotation.y=dance?.spin??0
   flight.position.y=height
   const shadow=root.getObjectByName('contact-shade')
   if(shadow){
@@ -117,12 +125,48 @@ export function plazaDragon(scene:T.Scene){
    paws[i]!.position.y=.103+.074*(i?0:paw)
    feelers[i]!.rotation.set(.042*breath+.17*flying,side*.22*flying,side*(.079*sin(t*3.87+i*.5)+.17*climb))
   }
+  if(dance){
+   body.position.set(.58*dance.shift,.405+.61*dance.bob,0)
+   body.rotation.set(.33*flying+.3*dance.nod,dance.turn,dance.lean)
+   face.rotation.set(-.11+dance.nod-.28*flying,-.41*dance.turn,-.68*dance.lean)
+   tail.rotation.y+=.54*dance.turn
+   dance.limbs.forEach((step,i)=>{
+    arms[i]!.rotation.set(-step.reach,0,(i?1:-1)*(.16+.72*step.open+.28*flying))
+    feet[i]!.position.y=.103+.6*step.lift+.1*flying
+    feet[i]!.position.z=.026+.58*step.kick-.18*flying
+    feet[i]!.rotation.x=-2*step.lift+.9*flying
+   })
+  }
+  // Layer gestures over the live gait. Travel, flight mode and clothes
+  // keep their original state when an interaction ends or changes.
+  treats(pose)
+  if(pose){
+   const {nuzzle,chew,age,star,hop,crouch}=pose
+   const joy=hop*4.55,wiggle=sin(age*7.8)
+   body.position.y-=.042*crouch+.017*nuzzle
+   body.rotation.x+=.115*crouch-.086*joy
+   face.rotation.x+=.18*star+.12*chew-.12*nuzzle-.08*joy
+   face.rotation.z+=(.25+.084*wiggle)*nuzzle+.12*joy
+   face.rotation.y+=.19*wiggle*nuzzle
+   eyes.scale.y*=1-.94*nuzzle-.78*chew
+   tail.rotation.y+=.41*sin(age*12)*(nuzzle+joy)
+   tail.rotation.x+=.27*joy
+   for(let i=0;i<2;i++){
+    const side=i?1:-1
+    arms[i]!.rotation.x-=.72*star+.18*chew
+    arms[i]!.rotation.z+=side*(.91*joy+.23*nuzzle)
+    feet[i]!.position.y+=.048*joy
+    feet[i]!.rotation.x+=.34*joy
+    feelers[i]!.rotation.z+=side*(.21*nuzzle+.17*chew)
+   }
+  }
   if(worn){
    const rabbit=worn.style==='bunny'
    worn.ears.forEach((ear,i)=>{
     const side=i?1:-1
     const twitch=pulse(cycle,1.68+i*.31,.29)
-    const tilt=rabbit?(i?-.49:-.26):-.13
+    // Loose ears fan out as the hood springs up, then fall back at contact.
+    const tilt=rabbit?(i?-.49:-.26)-3.6*(pose?.hop??0):-.13
     ear.rotation.x=(rabbit?(i?.29:-.09)-.18*sniff+.06*breath:0)-.31*flying
     ear.rotation.z=side*(tilt+.15*twitch+.074*breath+.12*stretch)
    })
@@ -130,5 +174,5 @@ export function plazaDragon(scene:T.Scene){
  }
  function idle(t:number){move(t,0,1/60)}
  idle(0)
- return {root,idle,dress,move,mode}
+ return {root,idle,dress,move,mode,react:care.react}
 }

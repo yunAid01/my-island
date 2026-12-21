@@ -1,6 +1,12 @@
 import type {YardKind} from '../world/yard.ts'
 
 const art:Record<YardKind,string>={
+ fir:`<path fill="#a8644a" d="M18 32H30L29 44H19Z"/><path fill="#178568" d="M24 4L10 21H15L6 30H14L4 39H44L34 30H42L33 21H38Z"/><path fill="#ffd35b" d="M24 1L26 6L32 7L27 11L28 16L24 13L19 16L20 11L16 7L22 6Z"/><circle cx="18" cy="26" r="3" fill="#ed4a50"/><circle cx="31" cy="31" r="3" fill="#ffcd51"/>`,
+ snowman:`<circle cx="24" cy="33" r="13" fill="white"/><circle cx="24" cy="17" r="10" fill="white"/><path fill="#de4150" d="M14 12L25 2L36 7L31 8L34 12ZM13 25H35V30H21V37H16V30H13Z"/><path d="M20 17V18M28 17V18"/><path d="M24 20L31 21L24 23Z" fill="#fa8c40"/>`,
+ gifts:`<path fill="#ef5855" d="M6 17H42V42H6Z"/><path fill="#ffd662" d="M4 15H44V22H4ZM20 15H28V42H20ZM24 14Q2 13 12 5Q19 1 24 14Q32 0 37 6Q42 15 24 14Z"/>`,
+ cane:`<path stroke-width="10" d="M11 41L24 12Q29 2 37 9Q42 14 37 21"/><path stroke="#fff6d6" stroke-width="6" d="M11 41L24 12Q29 2 37 9Q42 14 37 21"/><path stroke="#e54649" stroke-width="6" stroke-dasharray="4 7" d="M11 41L24 12Q29 2 37 9Q42 14 37 21"/>`,
+ wreath:`<circle cx="24" cy="25" r="15" stroke="#287b4b" stroke-width="11"/><path fill="#f85253" d="M12 3L24 8L36 3V16L24 12L12 16Z"/><path fill="#ffcf46" d="M18 29L21 20H27L30 29Z"/><circle cx="11" cy="31" r="3" fill="#e75652"/><circle cx="37" cy="31" r="3" fill="#e75652"/>`,
+ brazier:`<path fill="#897575" d="M3 34L13 30L25 33L36 30L45 34L40 42H8Z"/><path fill="#fb6c29" d="M22 35Q3 32 14 14Q14 24 19 20Q26 15 21 3Q35 13 32 20L37 15Q43 37 22 35Z"/><path fill="#ffde71" d="M20 33L25 20L30 33Z"/>`,
  bench:`
   <path fill="#ffce82" d="M8 27V13Q24 3 40 13V27Z"/>
   <path stroke="#d68a4e" d="M14 12V25M20 10V25M28 10V25M34 12V25"/>

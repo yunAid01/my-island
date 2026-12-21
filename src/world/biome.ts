@@ -1,3 +1,7 @@
+import {fields} from './fields.ts'
+import {nearOrchard} from './orchard.ts'
+import {nearMeadow} from './meadow.ts'
+import {nearStage} from './concert.ts'
 import {nearYard} from './yard.ts'
 import {settle} from './community.ts'
 import {ground} from './journey.ts'
@@ -37,7 +41,15 @@ export function habitat(id:Region,seed:number){
   const index=n%65===0?0:n%10===1?1:n%10===2?2:3+n%3
   result.push({kind:kinds[id][index]!,index,x,y,z,yaw:(rnd()-.5)*2.5})
  }
- // Keep the seeded habitat intact outside the four new visiting paths.
- if(id==='home')return result.filter(p=>!nearYard(p.x,p.z)&&!lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1))
- return result
+ // Thin after placement, so every remaining plant and critter keeps its seeded location.
+ const counts=[0,0,0,0,0,0]
+ return result.filter(p=>{
+  if(id==='home'&&(nearYard(p.x,p.z)||
+   fields.some(f=>Math.abs(p.x-f.x)<3.6&&Math.abs(p.z-f.z)<3.95)||
+   nearMeadow(p.x,p.z)||nearOrchard(p.x,p.z)||nearStage(p.x,p.z)||
+   Math.abs(p.x+7.6)<3.5&&Math.abs(p.z-12.8)<2.8||
+   lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1)))return false
+  if(p.index!==1&&p.index!==2&&!(id==='deep'&&p.index===5))return true
+  return ++counts[p.index]!%5!==0
+ })
 }

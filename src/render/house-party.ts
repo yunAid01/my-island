@@ -6,6 +6,11 @@ import {group,batch,oval,shape,box} from './toys.ts'
 import {carve} from './carvings.ts'
 import {friend} from './friends.ts'
 import {contactShade} from './daylight.ts'
+import {danceStep,dances,isDance,type Dance} from '../world/dance.ts'
+import {playNames} from '../world/play.ts'
+import {rosters,type PetId} from '../world/pet-looks.ts'
+import {petModel} from './pet-model.ts'
+import type {petTeams} from './pet-teams.ts'
 
 type Host=ReturnType<typeof neighborModel>
 const cream=0xfff7df,berry=0xff5286,gold=0xffc441,night=0x2a274e,mint=0x79f6ce
@@ -13,7 +18,8 @@ const themes=[
  [0x17a982,0xffdc93,0x8f5339],
  [0xd24d43,0xffb582,0x8f3f3b],
  [0x6e6ed2,0xb1f8f0,0x51437e],
- [0xf53e99,0xffcade,0xa6446b]
+ [0xf53e99,0xffcade,0xa6446b],
+ [0x9965db,0xffe6c0,0x69507d]
 ] as const
 const sides=[-1,1]
 const ring=new T.TorusGeometry(1,.086,7,28)
@@ -175,7 +181,8 @@ function release(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
 }
 
-function visit(host:Host,index:number,player:ReturnType<typeof friend>){
+type Dancer=ReturnType<typeof petModel>
+function visit(host:Host,index:number,player:ReturnType<typeof friend>,pets:Dancer[]){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,52)
  const hall=ballroom(scene,index),shower=confetti(scene)
  // Share the resident's current clothes, prop, and face without moving their island rig.
@@ -187,32 +194,58 @@ function visit(host:Host,index:number,player:ReturnType<typeof friend>){
  const source=host.head.getObjectByName('neighbor-face')
  const face=head.getObjectByName('neighbor-face')
  const arms=[host.rightHand,host.leftHand].map(hand=>body.children[host.body.children.indexOf(hand.parent!)]!)
+ const shoes=['sole-r','sole-l'].map(name=>guest.getObjectByName(name)!)
+ const legs=guest.getObjectsByProperty('name','neighbor-leg').map(mesh=>mesh.parent!)
+ const down=new T.Vector3(0,-1,0),bone=new T.Vector3()
  scene.add(guest,player.root)
  const shades=group(scene,0,.065,.584)
  for(const side of sides)contactShade(group(shades,side*1.041),1.55)()
- return {draw(renderer:T.WebGLRenderer,t:number,dance:boolean,age:number){
+ // These are independent fitting-room rigs, so a home visit cannot move
+ // the outdoor followers, overwrite a costume or interrupt dragon care.
+ const chorus=group(scene,0,.066,1.98)
+ pets.forEach(({root},i)=>{
+  const x=i-(pets.length-1)/2
+  const spot=group(chorus,x*1.08,0,-Math.abs(x)*.22)
+  spot.scale.setScalar(.7)
+  spot.add(root)
+  contactShade(spot,1.08)()
+ })
+ let previous=0
+ return {draw(renderer:T.WebGLRenderer,t:number,dance:Dance|'',age:number){
   const view=renderer.domElement
   camera.aspect=view.width/Math.max(1,view.height)
-  const z=Math.max(6.15,6.79/camera.aspect)
+  // Frame the front row above the controls even on short landscape screens.
+  const z=Math.max(6.85,6.79/camera.aspect)
   camera.position.set(.175*Math.sin(t*.53),1.331+.232*z,z+.52)
-  camera.lookAt(0,1.322,.46);camera.updateProjectionMatrix()
+  camera.lookAt(0,1.322-.32*Math.min(1,camera.aspect),.46);camera.updateProjectionMatrix()
   hall.lights(t);shower.draw(age)
-  const phase=Math.sin(t*6),peak=Math.abs(phase)
-  guest.position.set(-1.041,.061+(dance?.166*peak:0),.584)
-  guest.rotation.set(0,.27+(dance?.29*phase:0),0)
-  body.rotation.z=dance?-.139*phase:0
-  head.rotation.set(-.096,.104*Math.sin(t*2),.094*phase)
+  const d=dance?danceStep(dance,t,0):undefined
+  const answer=dance?danceStep(dance,t,1):undefined
+  guest.position.set(-1.041,.061+(d?.hop??0),.584)
+  guest.rotation.set(0,.239+(d?.spin??0),0)
+  body.position.set(d?.shift??0,d?.bob??0,0)
+  body.rotation.set(0,d?.turn??0,d?.lean??0)
+  head.rotation.set(-.096+(d?.nod??0),.104*Math.sin(t*2),d?-.65*d.lean:.046*Math.sin(t*3))
   if(source instanceof T.Mesh&&face instanceof T.Mesh)face.material=source.material
   arms.forEach((arm,i)=>{
-   const s=i?1:-1
-   arm.rotation.set(-.14,0,s*(dance?.486+.488*s*phase:.095))
+   const s=i?1:-1,l=d?.limbs[i],foot=shoes[i]!,leg=legs[i]!
+   arm.rotation.set(l?-.52*l.reach:-.14,0,s*(l?.78*l.open:.095))
+   foot.position.set(s*(.116+.72*(l?.out??0)),.73*(l?.lift??0),.7*(l?.kick??0))
+   foot.rotation.set(0,0,0)
+   leg.position.set(.116*s+(d?.shift??0),.421+(d?.bob??0),0)
+   bone.copy(foot.position).sub(leg.position);bone.y+=.113
+   leg.scale.y=bone.length()/.308
+   leg.quaternion.setFromUnitVectors(down,bone.normalize())
   })
   player.root.position.set(1.041,.061,.584);player.root.rotation.y=-.239
-  player.animate(t,0,dance)
-  player.play(dance?'dance':'',t,t,0)
+  player.animate(t,0,!!dance)
+  player.play(dance,t,t,0,1)
+  pets.forEach((pet,i)=>pet.move(t+.57*i,0,Math.min(.1,t-previous),answer))
+  previous=t
   renderer.render(scene,camera)
  },dispose(){
   player.root.removeFromParent()
+  for(const pet of pets)pet.root.removeFromParent()
   release(scene);scene.clear()
   hall.tile.dispose();shower.material.dispose()
  }}
@@ -227,16 +260,20 @@ const css=`
 #neighborPanel .partyLayer h2{font-size:clamp(18px,3.1vw,27px);text-shadow:0 2px 5px #310c46aa;margin:0}
 #neighborPanel .partyLayer button{font-size:14px;font-weight:750;min-height:46px;background:#fff7dc;color:#67324e;box-shadow:0 3px 0 #45142c55}
 #neighborPanel .partyLayer button[aria-pressed=true]{background:#a12a60;color:white}
-#neighborPanel .partyLayer .partyDock{width:min(100%,426px);align-self:center;justify-content:center;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#neighborPanel .partyDock button{padding:8px 2px;font-size:clamp(12px,3.65vw,15px)}
+#neighborPanel .partyLayer .partyDock{width:min(100%,426px);align-self:center;justify-content:center;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#neighborPanel .partyDock button{grid-column:span 3;padding:5px 2px;font-size:clamp(12px,3.65vw,15px)}
+#neighborPanel .partyDock button[data-dance]{grid-column:span 2}
+#neighborPanel .partyDock small{display:block;font-weight:500;letter-spacing:0;color:inherit}
 #neighborPanel .partyDock button:last-child{background:#ffdc69}
+@media(max-height:550px) and (min-width:560px){#neighborPanel .partyLayer .partyDock{display:flex;width:100%}#neighborPanel .partyDock button{flex:1;min-width:0;min-height:42px}#neighborPanel .partyDock small{display:none}}
 @media(max-height:400px){#neighborPanel .partyLayer{padding:5px 2vw 10px}#neighborPanel .partyLayer button{min-height:39px}}
 `
-export function houseParty(panel:HTMLDialogElement){
+export function houseParty(panel:HTMLDialogElement,companions:ReturnType<typeof petTeams>){
  const players=new Map<number,ReturnType<typeof friend>>()
+ const performers=new Map<PetId,Dancer>()
  let layer:HTMLElement|undefined,host:Host|undefined,idx=0
  let room:ReturnType<typeof visit>|undefined
- let start=NaN,last=0,burst=-9,dancing=false
+ let start=NaN,last=0,burst=-9,dancing:Dance|''=''
  let music:AudioContext|undefined,score:(()=>void)|undefined
  function mute(){
   score=undefined
@@ -258,23 +295,35 @@ export function houseParty(panel:HTMLDialogElement){
  panel.addEventListener('close',()=>{if(!panel.open)close()})
  function enter(rig:Host,name:string,index:number){
   close();host=rig;idx=index
-  dancing=false;start=NaN;burst=-9;last=0
+  dancing='';start=NaN;burst=-9;last=0
   panel.classList.add('houseParty')
   panel.setAttribute('aria-labelledby','partyTitle')
   layer=document.createElement('section')
   layer.className='partyLayer'
   layer.innerHTML='<style>'+css+'</style><div><h2 id="partyTitle"></h2><button class="leaveHouse">집 나가기</button></div>'+
-   '<div class="partyDock"><button aria-pressed="false">같이 춤추기</button><button aria-pressed="false">음악 켜기</button><button>꽃가루 팡!</button></div>'
+   '<div class="partyDock"><button aria-pressed="false">음악 켜기</button><button>꽃가루 팡!</button></div>'
   layer.querySelector('h2')!.textContent=name+'의 홈 파티'
   const exit=layer.querySelector('button')!
   exit.onclick=close
   const buttons=layer.querySelectorAll<HTMLButtonElement>('.partyDock button')
-  const dance=buttons[0]!,listen=buttons[1]!
-  dance.onclick=()=>{
-   dancing=!dancing
-   dance.setAttribute('aria-pressed',String(dancing))
-   dance.textContent=dancing?'춤 멈추기':'같이 춤추기'
-   if(dancing)burst=last
+  const listen=buttons[0]!,choices:HTMLButtonElement[]=[]
+  for(const id of Object.keys(dances)){
+   if(!isDance(id))continue
+   const button=document.createElement('button')
+   choices.push(button)
+   button.dataset.dance=id
+   button.innerHTML=playNames[id]+'<small>'+dances[id]+'</small>'
+   button.setAttribute('aria-pressed','false')
+   button.onclick=()=>{
+    dancing=dancing===id?'':id
+    for(const choice of choices){
+     const style=choice.dataset.dance as Dance
+     choice.setAttribute('aria-pressed',String(style===dancing))
+     choice.querySelector('small')!.textContent=style===dancing?'춤 멈추기':dances[style]
+    }
+    if(dancing)burst=last
+   }
+   listen.before(button)
   }
   listen.onclick=()=>{
    if(music)mute()
@@ -286,7 +335,7 @@ export function houseParty(panel:HTMLDialogElement){
    listen.textContent=music?'음악 끄기':'음악 켜기'
    listen.setAttribute('aria-pressed',String(!!music))
   }
-  buttons[2]!.onclick=()=>{burst=last}
+  buttons[1]!.onclick=()=>{burst=last}
   panel.append(layer)
   exit.focus()
  }
@@ -300,7 +349,17 @@ export function houseParty(panel:HTMLDialogElement){
     if(seat===2||seat===3)guestStyle(player.root,seat)
     players.set(active,player)
    }
-   room=visit(host,idx,player);start=t
+   const seat=active?1:0
+   const pets=rosters[seat].map(id=>{
+    let pet=performers.get(id)
+    if(!pet){
+     pet=petModel(new T.Scene(),id)
+     performers.set(id,pet)
+    }
+    pet.dress(companions.closets[seat].current(id))
+    return pet
+   })
+   room=visit(host,idx,player,pets);start=t
   }
   last=t-start
   score?.()

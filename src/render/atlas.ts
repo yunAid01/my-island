@@ -126,7 +126,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  el('magnify').onclick=()=>{scale=scale===1?.72:scale===.72?.5:1}
  el('back').onclick=()=>{
-  panel.hidden=true;clear();home.visible=true;actors.forEach(a=>a.visible=true)
+  panel.hidden=true;home.visible=true;clear();actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   restore()
  }
@@ -165,7 +165,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   environment(false);restore()
   toDock(ready,true)
  }
- return {resume,pairDock,pairSail:(withPartner=true)=>trip.fly(ids[index]!,seed,withPartner?-1:active()),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ const lightRegion=()=>home.visible?'home' as const:ids[index]!
+ return {resume,pairDock,lightRegion,pairSail:(withPartner=true)=>trip.fly(ids[index]!,seed,withPartner?-1:active()),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*span
   // Reserve the title strip above the northern horizon on the full view.

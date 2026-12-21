@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
+import {sunlight,type SunTone} from '../world/sunlight.ts'
 
 // Sun / ambient / light bounced from the ground / edge light.
 const sky:Record<Region,[number,number,number,number]>={
@@ -14,14 +15,35 @@ const sky:Record<Region,[number,number,number,number]>={
  squirrel:[0xffe1bf,0xfff4ea,0xe7c398,0xffcb81]
 }
 
+// Multipliers for the key, sky, ground, rim and unlit surfaces, then
+// reflected light and horizon. Moon and underwater scenes supply their own sky.
+const tones:Record<SunTone,number[]>={
+ morning:[0xffdaa6,0xf5deed,0xffbb94,0xffdfbc,0xffd4bd,0xffa069,0xffbd9e],
+ day:    [0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x000000,0x96e3ec],
+ sunset: [0xffa05e,0xefafcb,0xff8a77,0xffad60,0xff9775,0xff7232,0xff8f6c],
+ dusk:   [0xa17cc9,0xbc98df,0xb47ec3,0xff9561,0x836fae,0xbb558c,0x8e6dbe],
+ night:  [0x7894ed,0x91ade0,0x927da7,0xb9c9ff,0x445790,0x000000,0x19284c]
+}
+
+// Shader materials and nested scenes share live colors only within this game.
+const skies=new WeakMap<T.Object3D,{tint:T.Color,glow:T.Color}>()
+export function skyFor(node:T.Object3D){
+ let parent:T.Object3D|null=node
+ while(parent){
+  const colors=skies.get(parent)
+  if(colors)return colors
+  parent=parent.parent
+ }
+ return {tint:new T.Color(0xffffff),glow:new T.Color(0)}
+}
+
 export function daylight(scene:T.Scene,shadowSize:number){
  const sun=new T.DirectionalLight(0xffedce,2.16)
  const skyLight=new T.HemisphereLight(0xecf7ff,0xffdfc7,1.5)
  const rim=new T.DirectionalLight(0xffedbe,.64)
  const direction=new T.Vector3(99,155,85)
- const along=direction.clone().normalize()
- const east=new T.Vector3().crossVectors(new T.Vector3(0,1,0),along).normalize()
- const north=new T.Vector3().crossVectors(along,east).normalize()
+ const aim=direction.clone(),up=new T.Vector3(0,1,0)
+ const along=new T.Vector3(),east=new T.Vector3(),north=new T.Vector3()
  const camera=sun.shadow.camera
  sun.position.copy(direction)
  rim.position.set(-5,4,-7)
@@ -29,16 +51,35 @@ export function daylight(scene:T.Scene,shadowSize:number){
  sun.shadow.normalBias=.02
  sun.shadow.mapSize.set(shadowSize,shadowSize)
  scene.add(sun,sun.target,skyLight,rim)
- const palette=[sun.color,skyLight.color,skyLight.groundColor,rim.color]
+ const air={tint:new T.Color(0xffffff),glow:new T.Color(0)}
+ skies.set(scene,air)
+ const horizon=scene.background instanceof T.Color?scene.background:new T.Color(0x96e3ec)
+ const palette=[sun.color,skyLight.color,skyLight.groundColor,rim.color,air.tint,air.glow,horizon]
  const goals=palette.map(c=>c.clone())
- let region:Region|undefined,radius=0
- function update(id:Region,focus:T.Vector3,wide:boolean,dt:number){
-  if(id!==region){
-   goals.forEach((c,i)=>c.setHex(sky[id][i]!))
+ const mixColor=new T.Color()
+ let region:Region|undefined,radius=0,second:number|undefined
+ function update(id:Region,focus:T.Vector3,wide:boolean,dt:number,epochMs?:number){
+  const sample=epochMs===undefined?undefined:Math.floor(epochMs/1000)
+  const k=sample!==undefined&&second===undefined?1:1-Math.exp(-4*dt)
+  if(id!==region||sample!==second){
+   const local=id!=='moon'&&id!=='deep'&&epochMs!==undefined
+   const {from,to,mix,hour}=sunlight(local?epochMs:3*3600000)
+   goals.forEach((c,i)=>{
+    c.setHex(tones[from][i]!).lerp(mixColor.setHex(tones[to][i]!),mix)
+    if(i<4)c.multiply(mixColor.setHex(sky[id][i]!))
+   })
+   if(local){
+    const angle=(hour-12)*Math.PI/12,altitude=Math.cos(angle)
+    aim.set(-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
+   }else aim.set(99,155,85)
    region=id
+   second=sample
   }
-  const k=1-Math.exp(-4*dt)
   palette.forEach((c,i)=>c.lerp(goals[i]!,k))
+  direction.lerp(aim,k)
+  along.copy(direction).normalize()
+  east.crossVectors(up,along).normalize()
+  north.crossVectors(along,east).normalize()
   const span=wide?138:32
   if(radius!==span){
    radius=span

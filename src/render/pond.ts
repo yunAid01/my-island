@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {skyFor} from './daylight.ts'
 import {group,shape,batch} from './toys.ts'
 import {basins,fryAt,rim,type Basin} from '../world/basins.ts'
 import {suspension} from './ropeway.ts'
@@ -32,15 +33,15 @@ function lake(parent:T.Object3D,site:Basin){
  }
  const surface=new T.Mesh(disk,new T.ShaderMaterial({
   transparent:site.shallow,depthWrite:!site.shallow,
-  uniforms:{time:{value:0},tint:{value:new T.Color(site.tint)}},
+  uniforms:{time:{value:0},tint:{value:new T.Color(site.tint)},skyTint:{value:skyFor(parent).tint}},
   vertexShader:'varying vec2 p; void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 p;uniform float time;uniform vec3 tint;
+  fragmentShader:`varying vec2 p;uniform float time;uniform vec3 tint,skyTint;
   void main(){
    float d=length(p),wave=sin(p.y*70.+sin(p.x*30.+time)+time*2.);
    float glints=smoothstep(.91,1.,wave)*smoothstep(.4,.9,sin(p.x*27.-time*.7));
    vec3 c=mix(tint*.43,tint,smoothstep(.0,.95,d));
    c+=.32*glints+.3*smoothstep(.92,.98,d+.012*wave);
-   gl_FragColor=vec4(c,${site.shallow?'0.60':'1.'});
+   gl_FragColor=vec4(c*skyTint,${site.shallow?'0.60':'1.'});
    #include <colorspace_fragment>
   }`
  }))

@@ -1,6 +1,6 @@
 import {onPier,type Port} from './harbor.ts'
 type Point={x:number,z:number}
-export type Conversation={point:Point,view:Point,groupShot:boolean}
+export type Conversation={point:Point,view:Point,groupShot:boolean,performance?:boolean}
 export type Floor=(x:number,z:number)=>number|null
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 // Deep Island has walkable seabed several metres below the pier.
@@ -22,6 +22,7 @@ function canSpread(from:Point,dx:number,dz:number,floor:Floor,port?:Port){
 // Across and depth in camera space, away from the centre of the conversation.
 const pairSpots=[[1.03,-.77],[.51,1.05]] as const
 const trioSpots=[[.65,.98],pairSpots[0],[.55,-1.92]] as const
+const danceSpots=[[.98,1.55],[1.97,-.2],[3.13,1.21]] as const
 
 // Sample the owner's accepted steps by distance so corners survive a speed change.
 export function trail(side:number,count:2|3=2){
@@ -74,7 +75,7 @@ export function trail(side:number,count:2|3=2){
    if(shot){
     const {x,z}=shot.groupShot?{x:0,z:1}:shot.view
     const outer=Math.sign((owner.x-shot.point.x)*z-(owner.z-shot.point.z)*x)||side
-    const [across,depth]=spots[i]!,offset=outer*across
+    const [across,depth]=(shot.performance?danceSpots:spots)[i]!,offset=outer*across
     const spot={x:owner.x+offset*z+depth*x,z:owner.z-offset*x+depth*z}
     if(floor(spot.x,spot.z)!==null)target=spot
    }

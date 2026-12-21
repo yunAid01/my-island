@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {group,box,oval,batch} from './toys.ts'
 import {type Play} from '../world/play.ts'
+import {danceStep,isDance,type DanceStep} from '../world/dance.ts'
 
 const wood=0xa95c35,honey=0xeaa85b,cream=0xfff4ce,berry=0xf14b57,mint=0x23aa9b,gold=0xffc633
-export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group[],park:boolean){
+export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group[],park:boolean,
+ poseFeet?:(step:DanceStep)=>void){
  const color=park?berry:mint
  const props=group(root)
  const mat=group(props),chair=group(props),swing=group(props),sled=group(props),bounce=group(props)
@@ -59,8 +61,8 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  }
  batch(stars)
  props.visible=false
- const models={picnic:mat,chair,swing,sled,bounce,hammer:mallet,bubbles:wand,dance:null}
- return (game:Play|'',t:number,age:number,hit:number)=>{
+ const models:Partial<Record<Play,T.Group>>={picnic:mat,chair,swing,sled,bounce,hammer:mallet,bubbles:wand}
+ return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0)=>{
   props.visible=!!game||hit>0
   if(!props.visible)return
   for(const g of props.children)g.visible=false
@@ -77,12 +79,22 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
     arm.rotation.z=(i?1:-1)*(game==='swing'?.55:.27)
    })
   }
-  if(game==='bounce'||game==='dance'){
-   const phase=t*(game==='dance'?6:3.15)
+  if(isDance(game)){
+   const d=danceStep(game,t,seat)
+   body.position.set(d.shift,d.bob+d.hop,0)
+   body.rotation.set(.25*d.nod,d.spin+d.turn,d.lean)
+   arms.forEach((arm,i)=>{
+    const step=d.limbs[i]!
+    arm.rotation.set(-step.reach,0,(i?1:-1)*step.open)
+   })
+   poseFeet?.(d)
+  }
+  if(game==='bounce'){
+   const phase=t*3.15
    const u=Math.abs(Math.sin(phase))
-   body.position.y=game==='bounce'?.09+1.44*u*u:.16*u
-   body.rotation.z=game==='dance'?.23*Math.sin(phase):0
-   arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(game==='dance'?1.54+Math.sin(phase+i*Math.PI):.4+u*1.86))
+   body.position.y=.09+1.44*u*u
+   body.rotation.z=0
+   arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(.4+u*1.86))
    legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*.57*Math.sin(phase))
   }
   if(hit>0){

@@ -6,12 +6,14 @@ import {batch,group,shape} from './toys.ts'
 
 import {portrait,type Kind} from './portrait.ts'
 import {fleece} from './fleece.ts'
+import type {DanceStep} from '../world/dance.ts'
 export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  const tiger=kind==='tiger',pink=kind==='pajamas',curl=kind==='curl',fox=kind==='wawa'
  const ink=0x352329,milk=0xfff9ee
  const fur=tiger?0xffbc39:pink?milk:curl?0xaaa4ab:0xf79d37
  const coat=pink?0xffadbd:fur
- const root=group(scene),body=group(root,0,.355),head=group(body,0,.39,.065)
+ const root=group(scene),stage=group(root),body=group(stage,0,.355),head=group(body,0,.39,.065)
+ stage.name='pet-step'
  root.name=kind
  if(pink)root.userData.petName='복슬이'
  root.scale.setScalar(curl?.89:tiger?.96:.93)
@@ -45,7 +47,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
    shape(ear,petForms.flop,curl?0x928995:milk,s*.057,-.085,0,curl?1.34:1,curl?1.12:1,curl?1.4:1)
   }
   batch(ear)
-  const foot=shape(root,petForms.paw,toe,s*.153,.103,.046,tiger?1.1:1,1,tiger?1.08:1)
+  const foot=shape(stage,petForms.paw,toe,s*.153,.103,.046,tiger?1.1:1,1,tiger?1.08:1)
   foot.name=s<0?'left':'right'
   feet.push(foot)
   const arm=group(body,s*(fox?.226:tiger?.287:.262),.114,.052)
@@ -65,19 +67,19 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  shins.instanceMatrix.setUsage(T.DynamicDrawUsage)
  shins.castShadow=shins.receiveShadow=true
  shins.boundingSphere=new T.Sphere(new T.Vector3(0,.22,0),.8)
- root.add(shins)
+ stage.add(shins)
  finishPet(root,kind)
  const ordinary=[shirt,tail,...ears,...arms]
  type Suit=ReturnType<typeof fleece>
- let lamb:Suit|undefined,bunny:Suit|undefined,worn:Suit|undefined,clock=0
+ const suits:Partial<Record<Suit['style'],Suit>>={}
+ let worn:Suit|undefined,clock=0
  // Only Boksul has a special wool expression. All other faces keep their
  // own markings, shading and blink textures whichever hood is on.
- const woolFace=()=>pink&&!!worn&&worn===lamb
- function dress(look:'base'|'pajamas'|'sheep'|'bunny'){
+ const woolFace=()=>pink&&worn?.style==='sheep'
+ function dress(look:'base'|'pajamas'|Suit['style']){
   if(!dressable)return
   const paw=pink?0xfffefa:toe
-  const next=look==='sheep'?(lamb??=fleece(head,body,'sheep',paw)):
-   look==='bunny'?(bunny??=fleece(head,body,'bunny',paw)):undefined
+  const next=look==='base'||look==='pajamas'?undefined:(suits[look]??=fleece(head,body,look,paw))
   if(worn===next)return
   if(worn)for(const part of worn.pieces)part.visible=false
   worn=next
@@ -89,7 +91,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  const bone=new T.Object3D()
  const tau=Math.PI*2
  let phase=.5,moving=0,speed=0,lag=0,lastYaw=root.rotation.y,turn=0
- function move(t:number,distance:number,dt:number){
+ function move(t:number,distance:number,dt:number,dance?:DanceStep){
   const yaw=root.rotation.y-lastYaw
   lastYaw=root.rotation.y
   turn=T.MathUtils.damp(turn,T.MathUtils.clamp(Math.atan2(Math.sin(yaw),Math.cos(yaw))/Math.max(.001,dt),-5,5),7,dt)
@@ -109,6 +111,13 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   lag=T.MathUtils.damp(lag,lift,13,dt)
   body.position.set(-.029*weight,.355+.008*breath+lift*((pink?.051:.04)+.051*fast),0)
   body.rotation.set(.112*fast,.111*weight,.061*weight-.018*turn)
+  // Keep the shadow and trail anchor still while the whole animal spins.
+  stage.rotation.y=dance?.spin??0
+  stage.position.y=.72*(dance?.hop??0)
+  if(dance){
+   body.position.set(.53*dance.shift,.355+.56*dance.bob,0)
+   body.rotation.set(.42*dance.nod,dance.turn,1.24*dance.lean)
+  }
   feet.forEach((foot,i)=>{
    const side=i?1:-1,q=(phase+i*.5)%1
    const swing=Math.max(0,(q-support)/(1-support))
@@ -118,6 +127,12 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
    foot.position.y=.103+arc*moving*(.103+.048*fast)
    foot.position.z=.046+reach*stride*moving
    foot.rotation.x=arc*(1-2*swing)*.81*moving
+   if(dance){
+    const step=dance.limbs[i]!
+    foot.position.y=.103+.65*step.lift
+    foot.position.z=.046+.58*step.kick
+    foot.rotation.x=-2*step.lift
+   }
    const dy=body.position.y-.037-foot.position.y,dz=-foot.position.z
    bone.position.set(side*.153+body.position.x*.5,foot.position.y+dy*.5,foot.position.z*.5)
    bone.scale.set(.91,Math.hypot(dy,dz)/.283,.91)
@@ -129,6 +144,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   shins.instanceMatrix.needsUpdate=true
   const look=.19*Math.sin(t*1.7)*(1-moving)
   head.rotation.set(-.255-.082*fast+.049*lag,look+.036*turn-.077*weight,.052*Math.sin(t*2.2)-.049*weight)
+  if(dance)head.rotation.set(-.23+dance.nod,-.28*dance.turn,-.82*dance.lean)
   clock=t
   blink(t,woolFace())
   ears.forEach((ear,i)=>{
@@ -137,12 +153,16 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
    const swing=(lag-.49*lift)*(pink?.67:curl?.52:.23)
    if(worn){
     const flap=worn.ears[i]!
-    if(worn===bunny){
+    if(worn.style==='bunny'){
      // One ear folds forward. Both lag behind the bound and swivel to listen.
      flap.rotation.set((i?.56:-.09)-.31*lag-.19*fast+.06*breath,side*.12*listen,
       side*((i?-.49:-.26)+.15*listen+.29*lag+.062*breath)-.033*turn)
     }else flap.rotation.z=side*(-.129+.24*listen+.73*lag+.063*breath)
     worn.arms[i]!.rotation.set(-1.19+.18*moving*Math.cos(beat)*side,-side*.22,-.48*side)
+   }
+   if(dance){
+    const step=dance.limbs[i]!,arm=(worn?.arms??arms)[i]!
+    arm.rotation.set(-.34-step.reach,0,side*.86*step.open)
    }
    ear.rotation.set(-.12*fast-.13*listen+.17*lag,side*.09*listen,
     side*((fox?-.5:tiger?-.15:.61)+swing+.087*listen+.027*breath))

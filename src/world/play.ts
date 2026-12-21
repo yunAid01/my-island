@@ -1,6 +1,7 @@
 export const playNames={
  picnic:'피크닉',chair:'캠핑 의자',swing:'그네',sled:'눈썰매',
- hammer:'뿅망치',bounce:'트램펄린',dance:'커플 댄스',bubbles:'비눗방울'
+ hammer:'뿅망치',bounce:'트램펄린',bubbles:'비눗방울',
+ dance:'커플댄스 1번',twirl:'커플댄스 2번',disco:'커플댄스 3번'
 }
 export type Play=keyof typeof playNames
 export const isPlay=(name:string):name is Play=>Object.hasOwn(playNames,name)

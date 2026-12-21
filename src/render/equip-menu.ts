@@ -1,6 +1,6 @@
 import {prices} from '../world/settlement.ts'
 import {order} from '../world/bag.ts'
-import {availableTool,type Tool} from '../world/equipment.ts'
+import {availableTool,isWeapon,type Tool,type Weapon} from '../world/equipment.ts'
 
 const options:readonly [Tool,string,string][]=[
  ['rod','낚싯대','<path d="M5 27Q12 5 25 4" stroke="#c47a2e" stroke-width="3"/><path d="M25 4V18"/><circle cx="11" cy="22" r="4" fill="#e75644"/><path fill="#ffefc5" d="M25 16Q19 24 25 25Q31 24 25 16Z"/><path stroke="#df5344" d="M23 21H27"/>'],
@@ -20,16 +20,19 @@ const helpText:Record<Tool,string>={
  sword:'가까이 다가가 검을 휘둘러요.',spear:'한 걸음 떨어져 창으로 찔러요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
-export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean},current:Tool,choose:(tool:Tool)=>void){
+export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean,forged?:Weapon[]},current:Tool,choose:(tool:Tool)=>void){
  const field=document.createElement('div')
  field.className='equip'
  field.innerHTML='<div class="shelfTitle"><h3>손에 들 도구</h3></div><div class="toolSlots"></div><div class="toolHint" aria-live="polite"></div>'
  const title=field.querySelector('.shelfTitle')!,grid=field.querySelector('.toolSlots')!
  const hint=field.querySelector('.toolHint')!
  const selected=options.find(([id])=>current===id)?.[1]??'맨손'
- const initial=current?selected+' 장착 중 · '+helpText[current]:'도구를 고르면 바로 손에 들어요.'
+ const enhanced=(id:Tool)=>isWeapon(id)&&stock.forged?.includes(id)
+ const help=(id:Tool)=>enhanced(id)?'야외 공격력 +1 · 던전에서는 기본 공격력이에요.':helpText[id]
+ const initial=current?selected+' 장착 중 · '+help(current):'도구를 고르면 바로 손에 들어요.'
  hint.textContent=initial
- for(const [id,label,icon] of options){
+ for(const [id,name,icon] of options){
+  const label=name+(enhanced(id)?' +1':'')
   const button=document.createElement('button')
   const key=String(id?order.indexOf(id)+1:0)
   button.type='button'
@@ -38,7 +41,7 @@ export function equipMenu(host:HTMLElement,stock:{axe:boolean,can:boolean},curre
   button.setAttribute('aria-pressed',String(id===current))
   button.setAttribute('aria-keyshortcuts',key)
   const price=id==='can'||id==='axe'?prices[id]:0
-  const desc=button.disabled?'꾸익 섬 상점에서 '+price+'마일에 구매해요.':helpText[id]
+  const desc=button.disabled?'건축의 제작대에서 만들거나 상점에서 '+price+'마일에 사요.':help(id)
   button.title=label+' · '+desc
   button.setAttribute('aria-label',button.title)
   button.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg><strong>'+label+'</strong><kbd>'+key+'</kbd>'

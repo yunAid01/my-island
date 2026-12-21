@@ -1,8 +1,46 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,Scene,Vector3} from 'three'
+import {Color,Group,Scene,Vector3} from 'three'
+import {landscape} from '../../src/render/land.ts'
 import {daylight,contactShade} from '../../src/render/daylight.ts'
 import {ids} from '../../src/world/terrain.ts'
+
+const kst=h=>Date.UTC(2026,11,21,h-9)
+test('real Korean time tints outdoor light, horizon and water even on the first frame',()=>{
+ const scene=new Scene(),home=new Group(),p=new Vector3(3,0,-9)
+ scene.background=new Color(0x96e3ec)
+ const {sun,update}=daylight(scene,1024)
+ scene.add(home)
+ landscape(home,'home',1)
+ const water=home.children[1].material.uniforms
+ update('home',p,false,0,kst(23))
+ const night=sun.color.clone()
+ assert.ok(night.b>night.r&&night.r>.1)
+ assert.ok(scene.background.r<.1&&water.skyTint.value.b<.55)
+ update('home',p,false,8,kst(6))
+ assert.ok(sun.position.x>p.x)
+ update('home',p,false,8,kst(18))
+ assert.ok(sun.position.x<p.x)
+ assert.ok(sun.color.r>sun.color.b*3&&scene.background.r>scene.background.b)
+ assert.ok(water.skyGlow.value.r>water.skyGlow.value.b)
+ update('home',p,false,8,kst(12))
+ assert.equal(sun.color.getHex(),0xffedce)
+ assert.equal(water.skyTint.value.getHex(),0xffffff)
+ assert.equal(scene.background.getHex(),0x96e3ec)
+ assert.ok(sun.target.position.distanceTo(p)<.06)
+})
+
+test('moon and deep preserve authored colors and an unclocked preview stays deterministic',()=>{
+ for(const id of ['moon','deep']){
+  const p=new Vector3(),{sun,update}=daylight(new Scene(),1024)
+  update(id,p,true,9,kst(0))
+  const midnight=sun.color.getHex()
+  update(id,p,true,9,kst(18))
+  assert.equal(sun.color.getHex(),midnight)
+  update(id,p,true,9)
+  assert.equal(sun.color.getHex(),midnight)
+ }
+})
 
 test('shadow follows each island, stays stable at a standstill and returns to the overview',()=>{
  const {sun,update}=daylight(new Scene(),1024)

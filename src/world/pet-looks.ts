@@ -4,7 +4,8 @@ import type {BoksulLook} from './boksul.ts'
 // One caretaker per plaza friend keeps simultaneous edits unambiguous.
 export const rosters=[['boksul','tiger','curl','plaza'],['park','wawa','dragon']] as const
 export type PetId=typeof rosters[number][number]
-export type PetLook='base'|'sheep'|'bunny'
+export const petLooks=['base','sheep','bunny','acorn','star'] as const
+export type PetLook=typeof petLooks[number]
 export type PetOutfits=Partial<Record<PetId,PetLook>>
 export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits}
 export const petNames:Record<PetId,string>={
@@ -14,7 +15,7 @@ export const petNames:Record<PetId,string>={
 export function caresFor(role:number,id:string):id is PetId{
  return (role===0||role===1)&&rosters[role].some(p=>id===p)
 }
-export const isPetLook=(look:unknown):look is PetLook=>look==='base'||look==='sheep'||look==='bunny'
+export const isPetLook=(look:unknown):look is PetLook=>petLooks.some(id=>id===look)
 export function validOutfits(data:unknown,role:number):data is PetOutfits{
  return !!data&&typeof data==='object'&&Object.getPrototypeOf(data)===Object.prototype&&
   Object.entries(data).every(([id,look])=>caresFor(role,id)&&isPetLook(look))

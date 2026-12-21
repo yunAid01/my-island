@@ -1,6 +1,9 @@
+import {isVehicle,type Vehicle} from './garage.ts'
+import {validDecor,type Decor} from './village-decor.ts'
 import {validYard,type Yard} from './yard.ts'
 import {validOutfits,type PetOutfits} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
+import {residents} from './neighbors.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
 import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
@@ -8,16 +11,16 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
-const roomFields=new Set(['role','zone','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','fishing','trip','session','revision','serial'])
+const roomFields=new Set(['role','zone','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','fishing','trip','session','revision','serial'])
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
  const {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing:f,trip:t}=p
  const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
- return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip}
+ return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,...(p.vehicle?{vehicle:p.vehicle}:{})}
 }
 function validFishing(p:FishingPose){
  return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
@@ -30,7 +33,10 @@ export function readPose(value:unknown,role:number):Pose|null{
  const p=value as Pose
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&Object.keys(p).some(key=>!roomFields.has(key)))return null
- if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=4))||
+ if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=residents.length))||
+  (p.vehicle!==undefined&&(!isVehicle(p.vehicle)||p.zone==='room'||p.zone==='travel'||p.action!==''))||
+  (p.fireUntil!==undefined&&(!Number.isSafeInteger(p.fireUntil)||p.fireUntil<0))||
+  (p.decor!==undefined&&(!validDecor(p.decor)||p.decor.some(piece=>piece.length!==4)))||
   (p.yard!==undefined&&!validYard(p.yard))||
   (p.petOutfits!==undefined&&!validOutfits(p.petOutfits,p.role))||
   (p.boksul!==undefined&&(p.role!==0||!isBoksulLook(p.boksul)))||

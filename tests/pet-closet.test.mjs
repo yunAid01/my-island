@@ -80,11 +80,31 @@ test('save and pair validators reject unknown ids, foreign slots and invalid out
    assert.equal(validProfile({...profile.state,petOutfits:bad},role),false)
    assert.equal(readPose({...pose,role,petOutfits:bad},1-role),null)
   }
-  for(const id of rosters[role])for(const look of ['sheep','bunny','base']){
+  for(const id of rosters[role])for(const look of ['sheep','bunny','acorn','star','base']){
    const petOutfits={[id]:look}
    assert.ok(validOutfits(petOutfits,role))
    assert.ok(validProfile({...profile.state,petOutfits},role))
    assert.ok(readPose({...pose,role,petOutfits},1-role))
+  }
+ }
+})
+
+test('forest and night outfits round-trip without corrupting the legacy puppy field',async()=>{
+ for(const role of [0,1]){
+  const store=storage()
+  const profile=await openProfile(role,null,store,()=>{})
+  const closet=petCloset(role,profile)
+  for(const look of ['acorn','star']){
+   for(const id of rosters[role])assert.equal(closet.choose(id,look),true)
+   assert.equal(closet.packet().boksul,undefined)
+   assert.equal(profile.state.boksul,undefined)
+   assert.ok(validProfile(profile.state,role))
+   const remote=readPose({...pose,role,...closet.packet()},1-role)
+   const loaded=petCloset(role,await openProfile(role,null,store,()=>{}))
+   for(const id of rosters[role]){
+    assert.equal(outfitFor(remote,id),look)
+    assert.equal(loaded.current(id),look)
+   }
   }
  }
 })

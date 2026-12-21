@@ -46,7 +46,7 @@ export function atmosphere(id:Region){
   #include <colorspace_fragment>
  }`
  return noise+`
- varying vec3 dir;uniform vec3 top,mist;uniform float time;
+ varying vec3 dir;uniform vec3 top,mist,skyTint;uniform float time;
  void main(){
   vec3 d=normalize(dir);
   vec2 plane=d.xz/max(.105,d.y+.13);
@@ -65,7 +65,7 @@ export function atmosphere(id:Region){
    ${id==='ice'?'sky+=vec3(.09,.54,.39)*exp(-abs(d.y-.32-.15*sin(d.x*5.+time*.37))*16.)*n;':''}
    ${id==='lava'?'sky=mix(sky,vec3(.235,.115,.15),smoothstep(.42,.78,n)*smoothstep(.0,.6,d.y));':''}
   `}
-  gl_FragColor=vec4(sky,1.);
+  gl_FragColor=vec4(sky*skyTint,1.);
   #include <colorspace_fragment>
  }`
 }
@@ -93,7 +93,7 @@ const surfaces={
 }
 export function below(id:Region){
  return noise+`
- uniform float time;uniform float back;uniform vec3 tint,mist;varying vec3 point;
+ uniform float time;uniform float back;uniform vec3 tint,mist,skyTint;varying vec3 point;
  void main(){
   vec2 p=point.xz;p.x=mix(p.x,118.-p.x,back);
   float n=layers(.094*p+vec2(0.,time*.016));
@@ -101,7 +101,7 @@ export function below(id:Region){
   vec3 sea=tint*(.62+.84*n)+vec3(.043,.185,.17)*ripples;
   sea+=.49*smoothstep(.819,.972,ripples);
   ${surfaces[id]}
-  gl_FragColor=vec4(mix(sea,mist,smoothstep(21.,89.,distance(cameraPosition,point))),1.);
+  gl_FragColor=vec4(skyTint*mix(sea,mist,smoothstep(21.,89.,distance(cameraPosition,point))),1.);
   #include <colorspace_fragment>
  }`
 }

@@ -1,0 +1,102 @@
+import {recipes,nearYard,type YardKind,type Placement} from './yard.ts'
+import {fields} from './fields.ts'
+import {nearOrchard} from './orchard.ts'
+import {nearMeadow} from './meadow.ts'
+import {nearStage} from './concert.ts'
+import {homeLots} from './community.ts'
+import {ground,span} from './journey.ts'
+import {depthAt} from './basins.ts'
+import {bridge} from './home.ts'
+import {places,trees} from './walk.ts'
+
+// Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
+export type Placed=[YardKind,number,number,number]
+export type Decor=([YardKind]|Placed)[]
+type Stock={miles:number,decor?:Decor}
+type People=readonly {x:number,z:number}[]
+const limit=60
+const kinds=new Set(recipes.map(r=>r.kind))
+kinds.delete('brazier')
+export const decorShop=Array.from(kinds,kind=>{
+ const {name,miles,wood}=recipes.find(r=>r.kind===kind&&r.miles>0)!
+ return {kind,name,price:miles+wood*5}
+})
+function legal(x:number,z:number,turn:number){
+ return Number.isInteger(x)&&Math.abs(x)<=150&&Number.isInteger(z)&&Math.abs(z)<=150&&
+  Number.isInteger(turn)&&turn>=0&&turn<4
+}
+export function validDecor(value:unknown):value is Decor{
+ if(!Array.isArray(value)||value.length>limit)return false
+ const used=new Set<number>()
+ for(const item of value){
+  if(!Array.isArray(item)||!kinds.has(item[0]))return false
+  if(item.length===1)continue
+  if(item.length!==4||!legal(item[1],item[2],item[3]))return false
+  const key=item[1]*301+item[2]
+  if(used.has(key))return false
+  used.add(key)
+ }
+ return true
+}
+export function buyDecor(s:Stock,i:number){
+ const offer=decorShop[i]
+ if(!Number.isInteger(i)||!offer)return '소품을 골라 줘.'
+ if((s.decor?.length??0)>=limit)return '마을 소품은 60개까지 살 수 있어.'
+ if(s.miles<offer.price)return '마일이 조금 더 필요해.'
+ s.miles-=offer.price
+ s.decor=[...s.decor??[],[offer.kind]]
+ return ''
+}
+
+// Preserve the routes to both homes, the dock and all interactive sites.
+const points=[...places,...trees].map(([x,z])=>[x*span,z*span] as const)
+function reserved(x:number,z:number){
+ const a=Math.abs(x)
+ return nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||
+  bridge(x/span,z/span)||(a<1.95&&z>0)||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
+  (Math.abs(a-4*span)<5&&Math.abs(z+4*span)<6.5)||
+  (Math.abs(x+3.1*span)<5&&Math.abs(z-5.2*span)<6.5)||
+  (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||
+  fields.some(f=>Math.abs(x-f.x)<4&&Math.abs(z-f.z)<4.3)||
+  points.some(([px,pz])=>Math.hypot(x-px,z-pz)<2.85)||
+  homeLots.some(([px,pz])=>Math.abs(x-px)<3.15&&Math.abs(z-pz-1.2)<4.3)
+}
+const footprint=[[0,0],[-.88,-.88],[-.88,.88],[.88,-.88],[.88,.88]] as const
+export function freeGround(x:number,z:number){
+ if(!legal(x,z,0))return false
+ const y=ground('home',0,x,z)
+ if(y===null||y<-.4)return false
+ return footprint.every(([dx,dz])=>{
+  const u=x+dx,v=z+dz
+  if(reserved(u,v)||depthAt('home',u,v))return false
+  const h=ground('home',0,u,v)
+  return h!==null&&Math.abs(y-h)<.11
+ })
+}
+export function canDecorate(s:Stock,i:number,at:Placement|'bag',peer:Decor=[],people:People=[]){
+ const slot=s.decor?.[i]
+ if(!Number.isInteger(i)||!slot)return '소품을 골라 줘.'
+ if(at==='bag')return slot.length===1?'이미 가방에 있어.':''
+ const [x,z,turn]=at
+ if(!legal(x,z,turn)||!freeGround(x,z))return '길과 건물을 피해 평평한 땅을 골라 줘.'
+ if(people.some(p=>Math.abs(p.x-x)<1.3&&Math.abs(p.z-z)<1.3))return '누군가 있는 자리야. 한 칸만 더 옮겨 봐.'
+ const close=(v:Decor[number])=>v.length===4&&Math.abs(x-v[1])<2&&Math.abs(z-v[2])<2
+ if(s.decor!.some((v,j)=>j!==i&&close(v))||peer.some(close))return '다른 소품과 너무 가까워.'
+ return ''
+}
+export function changeDecor(s:Stock,i:number,at:Placement|'bag',peer?:Decor,people?:People){
+ const error=canDecorate(s,i,at,peer,people)
+ if(error)return error
+ const next=s.decor!.slice(),kind=next[i]![0]
+ next[i]=at==='bag'?[kind]:[kind,...at]
+ s.decor=next
+ return ''
+}
+export function blocksDecor(items:Decor|undefined,x:number,z:number){
+ return !!items?.some(item=>{
+  if(item.length!==4)return false
+  const [kind,u,v,turn]=item,a=Math.abs(u-x),b=Math.abs(v-z)
+  if(kind==='bench'||kind==='bloom')return turn%2?a<.75&&b<1.09:a<1.09&&b<.75
+  return Math.hypot(a,b)<(kind==='table'||kind==='fir'?.94:.76)
+ })
+}

@@ -25,12 +25,12 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
   picked=id
   const entry=chart[id]
   panel.querySelector('b')!.textContent=names[ids.indexOf(id)]!
-  panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.rival?'  ·  '+names[ids.indexOf(entry.rival)]+(id==='moon'||id==='sky'?'과 전쟁 중':'과 앙숙'):'')
+  panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.related?'  ·  단서 ↔ '+names[ids.indexOf(entry.related)]:'')
   panel.querySelector('p')!.textContent=entry.line
   single.disabled=board.disabled=id==='home'
   routes.querySelectorAll('button').forEach(b=>{
    b.setAttribute('aria-pressed',String(b.dataset.id===id))
-   b.classList.toggle('rival',b.dataset.id===entry.rival)
+   b.classList.toggle('rival',b.dataset.id===entry.related)
   })
   routes.querySelectorAll('path[data-path]').forEach(p=>p.classList.toggle('active',p.getAttribute('data-path')===id))
  }

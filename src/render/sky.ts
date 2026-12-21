@@ -1,4 +1,5 @@
 import {waterfall} from './waterfall.ts'
+import {skyFor} from './daylight.ts'
 import * as T from 'three'
 import {peaks,rim} from '../world/sky.ts'
 import {mesa} from './mesa.ts'
@@ -88,7 +89,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
     const a=Math.PI/2+.044*i
     end=Math.max(end,r*rim(a,phase)*Math.sin(a))
    }
-   const river=waterfall(width,end+.06,h,time,!temple)
+   const river=waterfall(width,end+.06,h,time,!temple,skyFor(parent).tint)
    river.position.set(x,h,z)
    parent.add(river)
    for(let k=0;k<15;k++){

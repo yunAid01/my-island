@@ -7,7 +7,7 @@ export function validDaily(v:unknown):v is Daily{
  const {day,done,kind,from,base,topic}=v as Daily
  return [day,done,kind,base,topic,from].every(Number.isSafeInteger)&&day>=0&&base>=0&&
   done>=0&&done<=2&&kind>=0&&kind<=3&&topic>=0&&topic<3&&
-  (from===-1?done>0:done<2&&from>=0&&from<=83&&from%10<4)
+  (from===-1?done>0:done<2&&from>=0&&from<=83&&(from===4||from%10<4))
 }
 const requests=[
  ['소풍 초대장을 다른 주민에게 전해 줘!','다른 주민에게 내 비밀 요리법을 보내 줘.','고마운 마음을 편지에 썼어. 다른 주민에게 전해 줄래?'],
@@ -17,7 +17,8 @@ const requests=[
 ]
 const dayAt=(now:number)=>Math.floor((now+9*3600000)/86400000)
 function progress(s:Settlement,kind:number){
- return kind===1?s.caught:kind===2?s.harvested:kind===3?Math.max(...s.cut):0
+ if(kind===3)return Math.max(...s.cut,...(s.orchard?.trees.map(t=>t?.felled?t.grown:0)??[]))
+ return kind===1?s.caught:kind===2?s.harvested:0
 }
 type Result={message:string,daily?:Daily}
 export function dailyQuest(home:Settlement,saved:Daily|undefined,who:number,now:number){
@@ -34,7 +35,7 @@ export function dailyQuest(home:Settlement,saved:Daily|undefined,who:number,now:
    // Teach delivery once. Later requests choose a different activity the player can do.
    const pool=[0,1]
    if(home.can)pool.push(2)
-   if(home.axe&&home.cut.some(t=>t<=now))pool.push(3)
+   if(home.axe&&(home.cut.some(t=>t<=now)||home.orchard?.trees.some(t=>t&&t.grown<=now)))pool.push(3)
    const options=pool.filter(k=>k!==today?.kind)
    const chosen=saved?options[Math.floor(random()*options.length)]!:0
    const topic=Math.floor(random()*3)

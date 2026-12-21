@@ -1,18 +1,29 @@
 import * as T from 'three'
 import {shell} from './tailoring.ts'
+import {guestInk} from './guest-ink.ts'
 
 // Paint directly onto the cheek surface, keeping both eyes in register as the head turns.
-function paint(park:boolean,blink:boolean,smile:boolean){
+function paint(park:boolean,blink:boolean,smile:boolean,role?:2|3){
  const mat=new T.MeshStandardMaterial({color:0xffdfb7,roughness:.89})
+ if(role)mat.name='guest-'+role+(blink?'-blink':smile?'-wave':'-idle')
  if(typeof document==='undefined')return mat
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=512
  const ctx=canvas.getContext('2d')!
  ctx.scale(2,2)
- const ink='#251b22'
  ctx.fillStyle='#ffe4bd'
  ctx.fillRect(0,0,256,256)
  ctx.lineCap='round';ctx.lineJoin='round'
+ if(role)guestInk(ctx,role,blink,smile)
+ else ownerInk(ctx,park,blink,smile)
+ const texture=new T.CanvasTexture(canvas)
+ texture.colorSpace=T.SRGBColorSpace
+ texture.anisotropy=4
+ mat.color.set(0xffffff);mat.map=texture
+ return mat
+}
+function ownerInk(ctx:CanvasRenderingContext2D,park:boolean,blink:boolean,smile:boolean){
+ const ink='#251b22'
  function line(d:string,width:number,fill?:string){
   const path=new Path2D(d)
   if(fill){ctx.fillStyle=fill;ctx.fill(path)}
@@ -52,18 +63,24 @@ function paint(park:boolean,blink:boolean,smile:boolean){
    line('M136 157 L137 166 L153 164',2)
   }else line('M99 157 C110 167 141 167 156 151',3.8)
  }
- const texture=new T.CanvasTexture(canvas)
- texture.colorSpace=T.SRGBColorSpace
- texture.anisotropy=4
- mat.color.set(0xffffff);mat.map=texture
- return mat
+}
+
+// Keep the frames on the individual head, including when it changes travel outfits.
+const frames=new WeakMap<T.Object3D,T.MeshStandardMaterial[]>()
+export function guestFace(head:T.Object3D,role:2|3){
+ const mesh=head.getObjectByName('face')
+ if(!(mesh instanceof T.Mesh))return
+ const moods=[paint(false,false,false,role),paint(false,true,false,role),paint(false,false,true,role)]
+ frames.set(head,moods)
+ mesh.material=moods[0]!
 }
 export function face(head:T.Group,park:boolean){
  const moods=[paint(park,false,false),paint(park,true,false),paint(park,false,true)]
+ frames.set(head,moods)
  const mesh=new T.Mesh(shell('cheeks'),moods[0]!)
  mesh.name='face';mesh.castShadow=true
  head.add(mesh)
  return (t:number,wave:boolean)=>{
-  mesh.material=moods[wave?2:t%4.15<.124?1:0]!
+  mesh.material=frames.get(head)![wave?2:t%4.15<.124?1:0]!
  }
 }

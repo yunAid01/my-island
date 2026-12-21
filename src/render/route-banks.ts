@@ -18,7 +18,7 @@ const ramps={
 const rock=new T.DodecahedronGeometry(1,0)
 const trunk=new T.CylinderGeometry(.09,.22,1,7)
 const shard=new T.CylinderGeometry(.58,1,1,5)
-export function banks(parent:T.Group,id:Region,haze:number){
+export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xffffff)){
  const props=group(parent)
  const palette=ramps[id].map(c=>new T.Color(c))
  let seed=Math.floor(phase[id]*721)+342
@@ -142,10 +142,11 @@ export function banks(parent:T.Group,id:Region,haze:number){
    mat.customProgramCacheKey=()=>id==='deep'?'reef-mist':'bank-mist'
    mat.onBeforeCompile=shader=>{
     shader.uniforms.routeMist={value:new T.Color(id==='deep'?0x0b6281:haze)}
+    shader.uniforms.skyTint={value:tint}
     shader.uniforms.mistRange={value:new T.Vector2(id==='deep'?12:11,id==='deep'?67:72)}
-    shader.fragmentShader='uniform vec3 routeMist;uniform vec2 mistRange;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader='uniform vec3 routeMist,skyTint;uniform vec2 mistRange;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
      float bankFog=smoothstep(mistRange.x,mistRange.y,length(vViewPosition));
-     outgoingLight=mix(outgoingLight,routeMist,bankFog);
+     outgoingLight=mix(outgoingLight,routeMist*skyTint,bankFog);
      ${id==='deep'?`vec3 submerged=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
      float shaft=.5+.5*sin(submerged.x*.69+submerged.y*.27+submerged.z*.23);
      outgoingLight+=vec3(.002,.048,.052)*shaft*shaft;

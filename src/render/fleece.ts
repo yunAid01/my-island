@@ -3,6 +3,7 @@ import {group,shape} from './toys.ts'
 import {finishMesh} from './finishes.ts'
 import {bunnyEar} from './bunny-ear.ts'
 import {petForms} from './pet-forms.ts'
+import {travelHat,travelTie,travelTrim} from './pet-travel.ts'
 
 const cream=0xfff5d3
 
@@ -70,14 +71,16 @@ function romper(fluffy:boolean){
  return g
 }
 
-type Style='sheep'|'bunny'
+type Style='sheep'|'bunny'|'acorn'|'star'
+const colors={sheep:cream,bunny:0xff91aa,acorn:0x398462,star:0x4b4b9c}
 type Forms={hood:T.BufferGeometry,coat:T.BufferGeometry,color:number}
 const patterns=new Map<Style,Forms>()
-export function suitForms(style:Style){
+export function suitForms(style:Style):Forms{
  let pieces=patterns.get(style)
  if(!pieces){
   const fluffy=style==='sheep'
-  pieces={hood:hood(fluffy),coat:romper(fluffy),color:fluffy?cream:0xff91aa}
+  const fabric=style==='acorn'||style==='star'?suitForms('bunny'):undefined
+  pieces={hood:fabric?.hood??hood(fluffy),coat:fabric?.coat??romper(fluffy),color:colors[style]}
   patterns.set(style,pieces)
  }
  return pieces
@@ -85,11 +88,13 @@ export function suitForms(style:Style){
 
 export function bonnet(head:T.Group,style:Style){
  const {hood,color}=suitForms(style)
- const hoodMesh=shape(head,hood,color,0,0,0)
- hoodMesh.name=style==='sheep'?'wool-hood':'bunny-hood'
+ const hoodMesh=shape(head,hood,style==='acorn'?0xe7a657:color,0,0,0)
+ hoodMesh.name=style==='sheep'?'wool-hood':style+'-hood'
  finishMesh(hoodMesh,'fur')
+ if(style==='acorn'||style==='star')travelHat(hoodMesh,style)
  const ears=[-1,1].map(side=>{
   if(style==='bunny')return bunnyEar(head,side)
+  if(style==='acorn'||style==='star')return travelTie(head,style,side)
   const ear=group(head,side*.507,.038,.21)
   ear.name='wool-ear'
   const flap=shape(ear,petForms.flop,0xfffefa,side*.077,0,0,.61,.919,.79)
@@ -100,22 +105,33 @@ export function bonnet(head:T.Group,style:Style){
  return {hoodMesh,ears}
 }
 
+export function coatTrim(body:T.Group,style:Style,dragon=true){
+ if(style!=='acorn'&&style!=='star')return
+ return travelTrim(body,style,dragon)
+}
+
 export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
  const {coat:curl,color}=suitForms(style)
  const {hoodMesh,ears}=bonnet(head,style)
  const fluffy=style==='sheep'
  const coat=shape(body,curl,color,0,.01,0,fluffy?.482:.42,.31,fluffy?.39:.36)
  finishMesh(coat,'fur')
- const bob=shape(body,suitForms('sheep').coat,0xfff9e5,0,-.064,fluffy?-.385:-.364,.135,.128,.133)
- finishMesh(bob,'fur')
- const pieces:T.Object3D[]=[hoodMesh,coat,bob,...ears]
- if(!fluffy){
+ const pieces:T.Object3D[]=[hoodMesh,coat,...ears]
+ const trim=coatTrim(body,style,false)
+ if(trim)pieces.push(trim)
+ else{
+  const bob=shape(body,suitForms('sheep').coat,0xfff9e5,0,-.064,fluffy?-.385:-.364,.135,.128,.133)
+  finishMesh(bob,'fur')
+  pieces.push(bob)
+ }
+ if(style==='bunny'){
   const bib=shape(body,curl,0xfff5e3,0,-.052,.222,.253,.212,.151)
   finishMesh(bib,'fur')
   pieces.push(bib)
  }
  const arms=[-1,1].map(side=>{
   const arm=group(body,side*(fluffy?.319:.296),.114,.188)
+  arm.name=side<0?'coat-left':'coat-right'
   const sleeve=shape(arm,curl,color,0,-.08,0,.153,.169,.14)
   const paw=shape(arm,petForms.paw,pawColor,0,-.236,0,.61,1.06,.56)
   finishMesh(sleeve,'fur')
@@ -123,5 +139,5 @@ export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
   pieces.push(arm)
   return arm
  })
- return {pieces,ears,arms}
+ return {pieces,ears,arms,style}
 }

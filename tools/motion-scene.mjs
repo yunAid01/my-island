@@ -190,9 +190,9 @@ export async function porch(){
  const rigs=residents.map(([spec],i)=>{
   const rig=neighborModel(cast,spec)
   neighborProps(rig,spec.prop)
-  rig.root.name=['Kang','Park','Min','Hyoseon'][i]
-  rig.root.position.x=2*i-3
-  rig.root.rotation.y=[.13,-.1,.09,-.16][i]
+  rig.root.name=['Kang','Park','Min','Hyoseon','Hyerin'][i]
+  rig.root.position.x=2*i-4
+  rig.root.rotation.y=[.13,-.1,.09,-.16,-.07][i]
   return rig
  })
  for(let frame=0;frame<96;frame++){

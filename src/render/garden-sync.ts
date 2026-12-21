@@ -1,4 +1,5 @@
 import {perform,type Action,type Settlement} from '../world/settlement.ts'
+import {bedsPerField} from '../world/fields.ts'
 import type {Profile} from './profile.ts'
 
 type Plots=Settlement['plots']
@@ -9,6 +10,7 @@ export const farmAction=(action:string)=>['dig','plant','water','harvest'].inclu
 
 export function gardenSync(profile:Profile,send:Send){
  const {state}=profile,home=state.home
+ const shared=()=>home.plots.slice(0,bedsPerField)
  let revision=0,offset=0
  const now=()=>Math.round(Date.now()+offset)
  // The garden records every harvest with its owner, even if the reply never
@@ -35,10 +37,12 @@ export function gardenSync(profile:Profile,send:Send){
   const sent=Date.now(),row=await send(cmd)
   if(!profile.ready())return false
   if(row.revision>=revision){
+   if(row.plots&&row.plots.length!==bedsPerField)throw Error('invalid shared plot count')
    const credited=redeem(row.receipts)
    offset=row.now-(sent+Date.now())/2
    revision=row.revision
-   if(row.plots)home.plots=row.plots
+   // Merge into the latest profile. A slow read must not replace private crops.
+   if(row.plots)home.plots.splice(0,bedsPerField,...row.plots)
    if(credited||(row.changed&&cmd.op!=='seed')){
     profile.change()
     void profile.flush()
@@ -49,13 +53,13 @@ export function gardenSync(profile:Profile,send:Send){
  async function refresh(){
   if(!await ready())return
   await call({op:'read'})
-  if(!revision&&home.plots.some(p=>p.dug))await call({op:'seed',plots:structuredClone(home.plots)})
+  if(!revision&&shared().some(p=>p.dug))await call({op:'seed',plots:structuredClone(shared())})
  }
  async function apply(action:Action){
   const {i,type,crop=0}=action
-  if(!farmAction(type)||!home.plots[i]||!await ready())return false
+  if(!farmAction(type)||i>=bedsPerField||!home.plots[i]||!await ready())return false
   const expected={...home.plots[i]!}
-  if(!revision)await call({op:'seed',plots:structuredClone(home.plots)})
+  if(!revision)await call({op:'seed',plots:structuredClone(shared())})
   const current=home.plots[i]!
   if(current.dug!==expected.dug||current.watered!==expected.watered||current.crop!==expected.crop)return false
   if(!perform(structuredClone(home),action,now()))return false

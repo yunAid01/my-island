@@ -240,6 +240,18 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #studio nav button,#studio .seeds button{flex:1;padding:10px 3px;font-size:13px;background:#e7edd6;color:#265a50}
 #studio nav button:disabled{background:#16796b;color:white}
 #studio article button:disabled{opacity:.48}
+#studio .buildTools{display:flex;gap:5px}
+#studio .buildTools button{flex:1;padding:10px 3px;white-space:nowrap}
+#studio .buildCard{font-size:13px;line-height:1.6;word-break:keep-all}
+#studio .buildCard b{color:#176455;font-size:15px}
+#studio .buildCard em{color:#b23f28;font-style:normal}
+#studio .buildCard span:last-child{display:grid;gap:4px;flex:none}
+#studio .buildCard button[data-job^=visit]{background:#e1ecda;color:#166153}
+#constructionMeter{position:fixed;left:50%;bottom:max(6dvh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:grid;grid-template-columns:1fr auto;gap:7px;width:min(340px,88vw);padding:13px 18px;border-radius:22px;background:#fff9e9;color:#64422a;box-shadow:0 4px #77432036,0 7px 22px #31221430;pointer-events:none;font-size:clamp(13px,3.2vw,15px)}
+#constructionMeter span{color:#187265;font-variant-numeric:tabular-nums}
+#constructionMeter progress{grid-column:1/-1;width:100%;height:9px;border:none;border-radius:12px;overflow:hidden;background:#eadcbf;accent-color:#208873}
+#constructionMeter progress::-webkit-progress-bar{background:#eadcbf}
+#constructionMeter progress::-webkit-progress-value{background:#208873;border-radius:12px}
 #studio p{font-size:14px;line-height:1.7}
 #studio .wheel{position:relative;width:min(76vw,324px);aspect-ratio:1;margin:14px auto 0;border-radius:50%;background:radial-gradient(circle,#fffcf0 28%,#ffedb4 29%,#d7f2db 68%,#c3e8d4 69%);display:grid;place-items:center}
 #studio .wheel button{position:absolute;width:29%;aspect-ratio:1.12;border-radius:44%;padding:0;background:#fffcf1;color:#275954;font-weight:800;font-size:clamp(12px,3.1vw,16px)}
@@ -319,7 +331,11 @@ body.online #switch{display:none}
 .neighborList li{padding:12px 0;border-top:1px dashed #d8c8a4;font-size:14px}
 .neighborList strong{white-space:nowrap;display:flex;align-items:center;gap:8px}
 .neighborList strong:before{content:"";width:15px;height:15px;background:#429858;clip-path:polygon(50% 0,100% 42%,90% 42%,90% 100%,60% 100%,60% 65%,40% 65%,40% 100%,10% 100%,10% 42%,0 42%)}
-.neighborList li:nth-child(2) strong:before{background:#de4135}
+.neighborList li:first-child strong:before{background:#de4135}
+.neighborList li:nth-child(5) strong:before{background:#9364c2}
+#neighborPanel .visitBotta{width:100%;margin-top:12px;background:#ffe29b;color:#67422d}
+.neighborBio{display:block;color:#765737;font-weight:600;margin-top:4px}
+#neighborPanel .neighborLine{margin:12px 0 18px}
 .neighborList li:nth-child(3) strong:before{background:#56afb8}
 .neighborList li:nth-child(4) strong:before{background:#f34d90}
 .neighborList span{font-size:13px}
@@ -361,8 +377,8 @@ footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
 }
 /* Cottage yard */
 body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
-#fishBook #openYard{margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
-#fishBook #openYard svg{width:22px;height:22px}
+#fishBook :is(#openYard,#openDecor){margin-left:auto;background:#1d7969;color:#fffbe7;gap:6px}
+#fishBook :is(#openYard,#openDecor) svg{width:22px;height:22px}
 #yardEditor{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden;box-shadow:none;border-radius:0;color:#174d46;font:700 15px system-ui,sans-serif;letter-spacing:-.035em;user-select:none;touch-action:none}
 #yardEditor::backdrop{background:linear-gradient(#142f2536,transparent 22% 70%,#27402240)}
 #yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:32px;box-shadow:none;border:0;cursor:pointer;min-height:43px;background:#e4efda}
@@ -371,6 +387,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor :is(.yardTop,.yardDock){position:absolute;left:50%;transform:translateX(-50%);z-index:1}
 #yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
 #yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
+#yardEditor .yardTop button{white-space:nowrap;flex:none}
 #yardEditor .yardTop>div{border-radius:24px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
 #yardName{font-size:20px;font-weight:900}
 #yardBudget{color:#88552c;font-size:14px}
@@ -387,6 +404,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor output{font-size:14px;color:#53695a;text-align:right;word-break:keep-all}
 #yardEditor output.warn{color:#a34026}
 #yardEditor .yardTray{display:grid;gap:6px;grid-template-columns:repeat(10,minmax(0,1fr))}
+#yardEditor .yardTray button[hidden]{display:none}
 #yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:17px;line-height:1.14;font-size:13px;white-space:nowrap}
 #yardEditor .yardTray svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #975a2921)}
 #yardEditor .yardTray small{font-size:11px;letter-spacing:-.03em;color:#805b3e}
@@ -410,13 +428,23 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  #yardEditor .yardLine output{font-size:12px;text-align:center}
  #yardEditor strong{font-size:15px}
 }
-@media(max-width:550px){
+@media(max-width:680px){
  #yardEditor .yardTop{top:max(env(safe-area-inset-top),10px);gap:5px}
- #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 15px;border-radius:19px}
- #yardEditor #yardVisit{font-size:13px;padding:0 10px}
+ #yardEditor .yardTop>div{flex-direction:column;align-items:start;gap:0;padding:8px 11px;border-radius:19px;min-width:0}
+ #yardEditor .yardTop>div span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ #yardEditor .yardTop button:not(#yardClose){font-size:13px;padding:0 9px}
  #yardName{font-size:17px}
  #yardBudget{font-size:12px}
- #fishBook #openYard{padding:5px 9px}
+}
+@media(max-width:375px){
+ #yardEditor .yardTop>div{padding:6px 8px}
+ #yardEditor .yardTop button:not(#yardClose){font-size:12px;padding:0 6px}
+ #yardEditor #yardClose{width:36px}
+ #yardName{font-size:15px}
+ #yardBudget{font-size:11px}
+}
+@media(max-width:550px){
+ #fishBook :is(#openYard,#openDecor){padding:5px 9px}
 }
 @media(max-height:480px){
  #yardEditor .yardTop{top:5px;gap:5px}
@@ -460,6 +488,32 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #crew{background:#f5fff2;color:#12634c}
 :is(.walking,.working,.indoors,.fishing) #crew{display:none}
 @media(max-height:500px){#leftHUD{top:calc(5vh + 40px)}#leftHUD>div{max-width:48vw}#leftHUD #linkState{max-width:46vw}}
+#fishBook #openTales{display:flex;align-items:center;gap:9px;background:#f5ecd7;border:1px solid #e8d6ae;font-weight:800;border-radius:16px;padding:8px 14px;width:100%;margin:10px 0;color:#633d27}
+#openTales svg{width:29px}
+#openTales span{margin-left:auto;color:#805f39;font-size:12px}
+#fishBook .petPreview{min-width:0}
+#fishBook .dragonCare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#fishBook .dragonCare button{display:flex;gap:4px;align-items:center;justify-content:center;background:#dcf1df;color:#12584d;font-size:clamp(12px,3vw,14px);font-weight:800;letter-spacing:-.04em;border-radius:14px;min-height:43px}
+#fishBook .dragonCare button:hover{background:#c6ebd7}
+#fishBook .dragonCare button:active{transform:scale(.96)}
+#fishBook .dragonCare svg{width:21px;flex-shrink:0}
+#fishBook .dragonCare output{grid-column:1/-1;text-align:center;font-size:13px;color:#4b6956;min-height:1.4em}
+#fishBook .coatOptions select{width:100%}
+#studio small{letter-spacing:0}
+#studio p,#studio small{word-break:keep-all}
+@media(max-width:560px){
+ #fishBook .petPreview:has(.dragonCare:not([hidden])) .petStage canvas{height:clamp(126px,92dvh - 548px,69vw)}
+}
+@media(min-width:601px) and (min-height:540px){
+ #fishBook .coatOptions button{padding:8px 12px}
+ #fishBook .coatOptions{gap:7px}
+}
+@media(max-width:360px){
+ #studio nav button{font-size:12px;letter-spacing:-.06em}
+ #studio article button{padding:10px 9px;font-size:13px}
+ #fishBook .dragonCare button{flex-direction:column;gap:1px;padding:4px 0}
+ #fishBook .coatOptions button{font-size:11px}
+}
 </style></head><body>
 <section id="login"><main>
 <small>함께 걷는 겨울 산책</small><h1>꾸익 섬</h1>

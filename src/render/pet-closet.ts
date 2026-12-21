@@ -28,7 +28,7 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
  // an unknown boksul value, which would invalidate the whole walking pose.
  function packet(){
   const look=current('boksul')
-  const boksul=role===1||look==='bunny'?undefined:look==='base'?'pajamas' as const:'sheep' as const
+  const boksul=role===1?undefined:look==='base'?'pajamas' as const:look==='sheep'?'sheep' as const:undefined
   return {petOutfits,boksul}
  }
  function choose(id:PetId,next:PetLook){

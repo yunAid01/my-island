@@ -2,6 +2,7 @@ import * as T from 'three'
 import {porchGesture,type LineCue} from '../world/porch.ts'
 import type {Neighbor} from '../world/neighbors.ts'
 import {group} from './toys.ts'
+import {drawPortrait} from './neighbor-ink.ts'
 import {followProps} from './neighbor-props.ts'
 import {villagerMotion} from '../world/villager-motion.ts'
 
@@ -90,8 +91,8 @@ function sculpture(material=paint){
 }
 
 const faces=new Map<string,T.MeshStandardMaterial>()
-function expression(mood:Neighbor['face'],closed:boolean,talking=false){
- const key=mood+(closed?'-blink':talking?'-speech':'')
+function expression(spec:Neighbor,closed:boolean,talking=false){
+ const key=spec.id+'-'+spec.prop+'-'+spec.face+(closed?'-blink':talking?'-speech':'')
  const cached=faces.get(key)
  if(cached)return cached
  if(typeof document==='undefined')return paint
@@ -101,56 +102,7 @@ function expression(mood:Neighbor['face'],closed:boolean,talking=false){
  pen.fillStyle='#ffe6c7'
  pen.fillRect(0,0,512,512)
  pen.translate(256,256)
- pen.lineCap='round'
- const black='#231a24'
- function oval(x:number,y:number,w:number,h:number,color:string,angle=0){
-  pen.fillStyle=color
-  pen.beginPath();pen.ellipse(x,y,w,h,angle,0,Math.PI*2);pen.fill()
- }
- function stroke(s:string,width:number,color=black){
-  pen.strokeStyle=color;pen.lineWidth=width;pen.stroke(new Path2D(s))
- }
- for(const sign of [-1,1]){
-  pen.save();pen.scale(sign,1)
-  const cheek=pen.createRadialGradient(130,56,0,130,56,55)
-  cheek.addColorStop(0,'#ff828bbb');cheek.addColorStop(1,'#ff9b8d00')
-  pen.fillStyle=cheek;pen.fillRect(73,1,114,110)
-  for(let i=0;i<3;i++)stroke('M'+(116+13*i)+' 51l-5 11',3,'#f58580')
-  const proud=mood==='proud',sleep=mood==='sleep',pout=mood==='pout'
-  pen.translate(96,16)
-  pen.save()
-  if(talking)pen.translate(0,sign===1?-11:-5)
-  pen.rotate(proud?-.23:pout?.26:sleep?.17:-.08)
-  pen.fillStyle=black
-  pen.fill(new Path2D('M-39 -55 Q-51 -65 -31 -70 Q16 -86 44 -62 Q12 -67 -23 -55 Q-32 -51 -39 -55Z'))
-  pen.restore()
-  if(closed||sleep||(mood==='wink'&&sign===1)||mood==='laugh'){
-   stroke(sleep?'M-40 2Q1 25 41 1':'M-40 8Q0 -26 41 3',9)
-   stroke('M34 2l15 -7',5)
-  }else{
-   pen.rotate(proud?-.18:-.08)
-   const height=pout?28:proud?17:22
-   oval(0,0,44,height,black)
-   pen.fillStyle=black
-   pen.fill(new Path2D('M-42 0Q-28 -23 9 -21Q38 -18 58 -32Q50 -5 32 9Z'))
-   for(let i=0;i<3;i++)stroke('M'+(22+i*9)+' -13l'+(5+i*3)+' -16',4.2)
-   oval(-11*sign,-3,20,height*.57,'#fffdf4',-.04)
-   oval(22*sign,3,4.8,4.4,'#fffef7')
-  }
-  pen.restore()
- }
- stroke('M-1 33L-4 42L2 43',4)
- if(talking){
-  const w=mood==='pout'?14:mood==='laugh'?39:25
-  oval(0,77,w,17,black)
-  oval(0,83,w*.67,7,'#ff9697')
- }else if(mood==='laugh'){
-  const mouth=new Path2D('M-43 65Q3 77 43 65Q9 139 -43 65Z')
-  pen.fillStyle='#ed7070';pen.fill(mouth);pen.strokeStyle=black;pen.lineWidth=5;pen.stroke(mouth)
-  stroke('M-12 91Q0 82 12 91',7,'#ffafb1')
- }else stroke(mood==='pout'?'M-18 68Q-4 63 10 70L-4 76L10 81Q-5 87 -18 81':
-  mood==='proud'?'M-33 68Q5 88 31 57':mood==='sleep'?'M-16 76Q0 81 16 76':
-  mood==='wink'?'M-29 69Q-11 88 0 67Q17 88 31 68':'M-32 67Q1 91 32 66',5)
+ drawPortrait(pen,spec,closed,talking)
  const map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=4
@@ -168,13 +120,13 @@ function hairstyle(head:T.Group,spec:Neighbor){
   [.36,.615,.437,0,-.114],[.51,.45,.312,0,-.088]],26,.83)
  h.rings(c,[[.284,.643,.52,0,-.02],[.367,.616,.503],[.506,.498,.416],
   [.584,.343,.324],[.62,.163,.155],[.632,.03,.026]],28,.87)
- if(hair==='long'||wave)h.rings(deep,[[-.79,.391,.148,0,-.329],[-.63,.539,.252,0,-.337],
+ if(hair==='long'||hair==='bangs'||wave)h.rings(deep,[[-.79,.391,.148,0,-.329],[-.63,.539,.252,0,-.337],
   [-.31,.55,.272,0,-.319],[.008,.57,.274,0,-.306]],18,.8)
  for(const s of [-1,1]){
   h.bead(skin,s*.664,-.066,0,.094,.121,.093)
   h.bead(0xf7b687,s*.693,-.065,.062,.052,.077,.033)
   if(loose){
-   const end=hair==='long'?-1.013:wave?-.76:-.53
+   const end=hair==='long'||hair==='bangs'?-1.013:wave?-.76:-.53
    h.rings(c,[[end,.068,.116,s*.5,-.41],[end+.09,.224,.243,s*.497,-.395],
     [end+.265,.27,.285,s*(wave?.46:.445),-.375],[-.041,.28,.362,s*.425,-.235],[.282,.19,.247,s*.405,-.154]],16)
   }
@@ -195,7 +147,7 @@ function hairstyle(head:T.Group,spec:Neighbor){
   h.rings(c,[[-.028,.044,.057,s*.645,.18],[.115,.091,.206,s*.624,.137],
    [.246,.127,.237,s*.573,.118],[.368,.094,.207,s*.495,.113]],14)
   if(wave)h.bead(c,s*.651,-.098,.163,.091,.237,.145)
-  if(hair!=='bangs'){
+  if(hair!=='bangs'&&!wave){
    const offset=short?.13:0
    h.rings(c,[[short?-.088:-.246,.012,.015,s*.601,.266],[.017,.077,.111,s*.628,.252],
     [.164,.101,.136,s*.594,.33],[.247,.2,.158,s*.49,.36],
@@ -205,7 +157,7 @@ function hairstyle(head:T.Group,spec:Neighbor){
     [.393,.038,.014,s*.333,.5],[.47,.008,.011,s*.228,.43]],8)
   }else h.bead(c,s*.59,.137,.291,.114,.296,.135)
  }
- if(hair==='bangs'){
+ if(hair==='bangs'||wave){
   for(const k of [-1,0,1]){
    const x=k*.328,z=k?.392:.483
    h.rings(c,[[.196,.091,.06,x,z+.031],[.211,.163,.127,x,z+.018],
@@ -258,7 +210,7 @@ function outfit(body:T.Group,spec:Neighbor){
   const cloth=style==='dress'?top:bottom
   s.rings(cloth,[[.318,.316,.239],[.348,.325,.251],[.577,.239,.194]],20,.86)
   s.rings(cream,[[.329,.325,.253],[.357,.325,.255]],20,.86)
-  s.rings(tint(cloth,-.28),[[.539,.256,.205],[.584,.242,.197]],16,.86)
+  s.rings(style==='dress'?bottom:tint(cloth,-.28),[[.539,.256,.205],[.584,.242,.197]],16,.86)
  }else{
   s.rings(bottom,[[.359,.216,.157],[.445,.238,.175],[.493,.224,.173]],16,.84)
   s.rings(tint(top,-.17),[[.462,.241,.185],[.503,.254,.199]],16,.86)
@@ -270,7 +222,7 @@ function outfit(body:T.Group,spec:Neighbor){
   for(let i=0;i<3;i++)s.bead(ink,0,.746-i*.061,.186,.014,.014,.009)
  }
  if(check){
-  const contrast=tint(top,-.51)
+  const contrast=tint(top,.65)
   for(let i=0;i<2;i++)s.rings(contrast,[[.393+i*.086,.318-i*.032,.246-i*.021],[.412+i*.086,.311-i*.032,.24-i*.021]],20,.86)
   for(const side of [-1,1])for(const i of [1,2]){
    s.rings(contrast,[[.36,.014,.017,.106*i*side,i===1?.238:.193],[.551,.013,.017,.083*i*side,i===1?.193:.155]],6)
@@ -308,7 +260,7 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
 
 export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const root=group(parent),body=group(root),head=group(body,0,1.45,0)
- const open=expression(spec.face,false),blink=expression(spec.face,true),speech=expression(spec.face,false,true)
+ const open=expression(spec,false),blink=expression(spec,true),speech=expression(spec,false,true)
  const skull=sculpture(open)
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],
   [-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],[.04,.679,.562],[.183,.67,.55],
@@ -321,7 +273,7 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const seed=Array.from(spec.id).reduce((h,c)=>(h*31+c.charCodeAt(0))%65521,0)*.017
  const motion=villagerMotion(.116,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
- const carries=spec.prop==='party'||spec.prop==='camera'
+ const carries=spec.prop==='party'||spec.prop==='camera'||spec.prop==='phone'
  function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
   const act=porchGesture(spec.prop,cue)
   const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)

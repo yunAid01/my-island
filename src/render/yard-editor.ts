@@ -5,6 +5,7 @@ import type {Settlement} from '../world/settlement.ts'
 import type {YardBook} from './yard-book.ts'
 import {frameYard,yardView,type Draft} from './yard-view.ts'
 import {yardIcon} from './yard-icons.ts'
+import {brazierSlot,burning,changeFire} from '../world/hearth.ts'
 
 type Options={
  home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,
@@ -19,7 +20,7 @@ export function yardEditor(ctx:Options){
  panel.id='yardEditor'
  panel.setAttribute('aria-labelledby','yardName')
  panel.innerHTML='<div class="yardTop"><div><span id="yardName"></span><span id="yardBudget"></span></div>'+
-  '<button id="yardVisit">마당으로 걷기</button><button id="yardClose" aria-label="꾸미기 닫기">×</button></div>'+
+  '<button id="yardHoliday" style="background:#9d3742;color:#fff4cf">성탄 상점</button><button id="yardVisit">마당으로 걷기</button><button id="yardClose" aria-label="꾸미기 닫기">×</button></div>'+
   '<div class="yardGrid" role="group" aria-label="놓을 위치"></div>'+
   '<div class="yardDock"><div class="yardLine"><strong></strong><output aria-live="polite"></output></div>'+
   '<div class="yardTray"></div><div class="yardControls"><button id="yardReturn">가방에 담기</button>'+
@@ -29,6 +30,10 @@ export function yardEditor(ctx:Options){
  const button=(s:string)=>panel.querySelector<HTMLButtonElement>(s)!
  const grid=el('.yardGrid'),tray=el('.yardTray'),top=el('.yardTop'),dock=el('.yardDock')
  const put=button('#yardPlace'),take=button('#yardReturn')
+ const fire=document.createElement('button')
+ fire.id='yardFire';fire.type='button';fire.hidden=true
+ el('.yardControls').append(fire)
+ let lit=false,secondsLeft=0
  let owner=0,index=0,cell:Placement=[2,1,0],draft:Draft|undefined
  const yard=()=>book.get(owner)
  const at=(c:number,r:number)=>yard().findIndex(v=>Array.isArray(v)&&v[0]===c&&v[1]===r)
@@ -63,6 +68,18 @@ export function yardEditor(ctx:Options){
  }
  const observer=new ResizeObserver(reframe)
  for(const node of [top,panel,dock])observer.observe(node)
+ function fireLabel(seconds:number){
+  secondsLeft=seconds
+  fire.textContent=seconds>0?'불 끄기 · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'불 피우기'
+ }
+ fire.onclick=e=>{
+  if(fire.hidden||index!==brazierSlot||e.detail>1)return
+  if(!book.canTend(owner)){update('저장 상태를 확인한 뒤 다시 열어 줘.');return}
+  const result=changeFire(ctx.stock(),yard(),book.fire(owner),!lit,Date.now())
+  if(result.error){update(result.error);return}
+  book.setFire(owner,result.until)
+  update(ctx.save()?(result.until?'목재 1개로 불쏘시개를 만들어 불을 피웠어!':'불을 껐어.'):'이번 접속 동안만 유지돼.')
+ }
  function update(message=''){
   const items=yard(),slot=items[index],stock=ctx.stock(),recipe=recipes[index]!
   const same=Array.isArray(slot)&&slot.every((v,i)=>cell[i]===v)
@@ -75,12 +92,26 @@ export function yardEditor(ctx:Options){
   el('strong').textContent=recipe.name+(cost?' · '+cost:'')
   el('output').textContent=message||invalid||(same?'다른 칸을 눌러 옮겨 봐.':'빈칸을 눌러 자리를 골라 줘.')
   el('output').classList.toggle('warn',!!invalid&&!same)
-  put.textContent=same?'배치 완료':slot===null?'만들어 놓기':slot==='bag'?'여기에 놓기':'이대로 옮기기'
+  put.textContent=same?'배치 완료':slot===null?(index>=10?'사서 놓기':'만들어 놓기'):slot==='bag'?'여기에 놓기':'이대로 옮기기'
   put.disabled=!!invalid||same
+  put.hidden=index===brazierSlot&&same
+  fire.hidden=!put.hidden
+  if(!fire.hidden){
+   const now=Date.now(),until=book.fire(owner)
+   lit=burning(until,now)
+   fire.disabled=!lit&&stock.wood<1
+   fireLabel(lit?Math.ceil((until-now)/1000):0)
+   fire.style.background=fire.disabled?'':lit?'#325568':'#a3421b'
+   fire.style.color=fire.disabled?'':'#fff9e9'
+   if(!message)el('output').textContent=lit?'가방에 담으면 불이 꺼져.':
+    fire.disabled?'나무를 베어 목재 1개를 모아 줘.':'목재 1개로 불쏘시개를 만들면 10분간 타올라.'
+  }
   take.disabled=!Array.isArray(slot)
+  button('#yardHoliday').textContent=index<10?'성탄 상점':'내 소품'
   controls.forEach((b,i)=>{
+   b.hidden=(i<10)!==(index<10)
    b.setAttribute('aria-pressed',String(index===i))
-   const state=items[i]===null?'제작':items[i]==='bag'?'가방':'마당'
+   const state=items[i]===null?(i>=10?recipes[i]!.miles+'마일':'제작'):items[i]==='bag'?'가방':'마당'
    b.dataset.state=state
    b.querySelector('small')!.textContent=state
   })
@@ -97,7 +128,7 @@ export function yardEditor(ctx:Options){
   const slot=yard()[i]
   if(Array.isArray(slot))cell=[...slot]
   else{
-   const [x,z]=preferred[i]!
+   const [x,z]=preferred[i%preferred.length]!
    const choices:[number,number][]=[[x,z],...tiles.map((_,n):[number,number]=>[n%9,Math.floor(n/9)])]
    const free=choices.find(([c,r])=>c!==4&&at(c,r)<0&&!checkPosition(owner,[c,r,0],ctx.people()))
    cell=free?[free[0],free[1],0]:[x,z,0]
@@ -107,8 +138,9 @@ export function yardEditor(ctx:Options){
  function commit(destination:Placement|'bag'){
   const reason=book.edit(owner,ctx.stock(),index,destination,ctx.people())
   if(reason){update(reason);return}
+  if(index===brazierSlot&&destination==='bag')book.setFire(owner,0)
   const saved=ctx.save()
-  const action=destination==='bag'?'가방에 챙겼어.':'마당에 놓았어!'
+  const action=destination==='bag'?'가방에 챙겼어.':index===brazierSlot?'':'마당에 놓았어!'
   update(saved?action:'저장할 수 없어 이번 접속만 유지돼.')
   if(destination==='bag')draft=undefined
  }
@@ -124,6 +156,7 @@ export function yardEditor(ctx:Options){
  const turn=()=>{cell=[cell[0],cell[1],(cell[2]+1)%4];update()}
  button('#yardClose').onclick=close
  button('#yardVisit').onclick=()=>{close();ctx.visit()}
+ button('#yardHoliday').onclick=()=>select(index<10?10:0)
  button('#yardTurn').onclick=turn
  put.onclick=()=>commit(cell)
  take.onclick=()=>commit('bag')
@@ -144,6 +177,11 @@ export function yardEditor(ctx:Options){
  }
  function draw(t:number){
   view.draw(t,panel.open?draft:undefined)
+  if(panel.open&&!fire.hidden&&lit){
+   const left=Math.ceil((book.fire(owner)-Date.now())/1000)
+   if(left<=0)update('장작이 다 탔어. 목재 1개로 다시 피울 수 있어.')
+   else if(left!==secondsLeft)fireLabel(left)
+  }
   return panel.open?camera:undefined
  }
  return {show,draw,focus,open:()=>panel.open,refresh:()=>{if(panel.open)select(index)}}

@@ -8,7 +8,7 @@ test('two clocks and a late arrival agree on four plots and the growth threshold
  const start=1800000000000
  let clock=start,skew=0
  t.mock.method(Date,'now',()=>clock+skew)
- const {plots}=settlement(null)
+ const plots=settlement(null).plots.slice(0,4)
  plots[0]={dug:true,crop:0,watered:start}
  plots[1]={dug:true,crop:1,watered:start}
  plots[2]={dug:true,crop:2,watered:start}
@@ -18,7 +18,7 @@ test('two clocks and a late arrival agree on four plots and the growth threshold
   const profile=await openProfile(role,async()=>({revision:0,state:null}),{getItem:()=>null,setItem(){}},()=>{})
   const garden=gardenSync(profile,send)
   await garden.refresh()
-  return ()=>profile.state.home.plots.map(p=>stage(p,garden.now()))
+  return ()=>profile.state.home.plots.slice(0,4).map(p=>stage(p,garden.now()))
  }
  const yun=await join(0)
  skew=240000

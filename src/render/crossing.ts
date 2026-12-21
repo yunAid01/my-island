@@ -1,6 +1,7 @@
 import {galaxyHeight} from '../world/rail-profile.ts'
 import {alignTrain,wheelContact} from './lunar-train.ts'
 import {nightVertex} from './galaxy.ts'
+import {skyFor} from './daylight.ts'
 import {nightRoute} from './rail-night.ts'
 import {escort} from './escort.ts'
 import {atmosphere,below} from './route-weather.ts'
@@ -21,9 +22,10 @@ export function crossing(scene:T.Scene,id:Region){
  const root=group(scene),scenery=group(root)
  const dive=id==='deep',sail=id==='amazon',fly=mode(id)==='fly'
  const time={value:0}
+ const skyTint={value:dive||id==='moon'?new T.Color(0xffffff):skyFor(scene).tint}
  const globe=new T.Mesh(id==='moon'?new T.PlaneGeometry(2,2):new T.SphereGeometry(220,40,22),new T.ShaderMaterial({
   side:id==='moon'?T.FrontSide:T.BackSide,depthWrite:false,
-  uniforms:{ratio:{value:1},top:{value:new T.Color(skies[id])},mist:{value:new T.Color(haze[id])},time},
+  uniforms:{ratio:{value:1},top:{value:new T.Color(skies[id])},mist:{value:new T.Color(haze[id])},time,skyTint},
   vertexShader:id==='moon'?nightVertex:`varying vec3 dir;
   void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:atmosphere(id)
@@ -34,7 +36,7 @@ export function crossing(scene:T.Scene,id:Region){
  const surface=new T.PlaneGeometry(320,222,240,148)
  surface.rotateX(-Math.PI/2)
  const ocean=new T.Mesh(surface,new T.ShaderMaterial({
-  uniforms:{time,back:{value:0},tint:{value:new T.Color(dive?0x064071:id==='lava'?0x783755:0x137b9b)},mist:{value:new T.Color(haze[id])}},
+  uniforms:{time,skyTint,back:{value:0},tint:{value:new T.Color(dive?0x064071:id==='lava'?0x783755:0x137b9b)},mist:{value:new T.Color(haze[id])}},
   vertexShader:`uniform float time;varying vec3 point;
    void main(){
     vec3 p=position;
@@ -51,7 +53,7 @@ export function crossing(scene:T.Scene,id:Region){
  if(rail){
   ocean.visible=false
   nightRoute(root)
- }else banks(scenery,id,haze[id])
+ }else banks(scenery,id,haze[id],skyTint.value)
  const drift=new T.BufferGeometry()
  const points:number[]=[]
  for(let i=0;i<590;i++){
