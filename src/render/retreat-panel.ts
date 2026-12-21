@@ -197,7 +197,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  function start(){
   const weapon=tool()
   if(!isWeapon(weapon)){
-   text(hint,'섬으로 돌아가 도구(T)에서 검이나 창을 들어 주세요.')
+   text(hint,'섬으로 돌아가 가방(B)에서 검이나 창을 들어 주세요.')
    until=Date.now()+5000
    return
   }
