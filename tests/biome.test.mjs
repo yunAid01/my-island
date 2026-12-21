@@ -3,6 +3,15 @@ import assert from 'node:assert/strict'
 import {ids} from '../src/world/terrain.ts'
 import {span,ground} from '../src/world/journey.ts'
 import {kinds,habitat} from '../src/world/biome.ts'
+test('expedition thinning keeps rare spawns and drops every fifth common animal',()=>{
+ for(const id of ids.filter(id=>id!=='home')){
+  const count=i=>habitat(id,0).filter(p=>p.index===i).length
+  assert.equal(count(0),5,id)
+  assert.equal(count(1),23,id)
+  assert.equal(count(2),22,id)
+  assert.equal(count(5),id==='deep'?56:70,id)
+ }
+})
 test('tenfold footprint and six different inhabitants per region on safe ground',()=>{
  assert.ok(Math.abs((span/2)**2-10)<.01)
  for(const id of ids){

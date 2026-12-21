@@ -6,6 +6,8 @@ import {ground} from '../world/journey.ts'
 import {settle,gardenLane} from '../world/community.ts'
 import {groves} from '../world/home.ts'
 import {fields} from '../world/fields.ts'
+import {stageCenter} from '../world/concert.ts'
+import {meadows} from '../world/meadow.ts'
 import {depthAt} from '../world/basins.ts'
 import {exhibit} from '../world/waters.ts'
 import {skylineSites} from '../world/skyline.ts'
@@ -90,6 +92,16 @@ function paper(id:Region,seed:number){
    dot(c,a,b-3,5,'#2e9060');dot(c,a-1,b-5,3,'#51af65')
   }
   label('수족관',x(exhibit.x)+12,z(exhibit.z)-6)
+  for(const m of meadows){
+   c.fillStyle='#996746';c.fillRect(x(m.x)-6,z(m.z)-4,12,8)
+   for(const side of [-1,0,1])dot(c,x(m.x)+side*3,z(m.z),1.25,'#dbf284')
+  }
+  label('들판',x(0),z(meadows[0].z)+12)
+  label('과수원',x(-59),z(0))
+  c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
+  dot(c,x(-32),z(0),2.5,'#ff7966')
+  dot(c,x(stageCenter.x),z(stageCenter.z),3.5,'#b63263')
+  label('공연장',x(stageCenter.x)-24,z(stageCenter.z)+2)
   for(const field of fields){
    const a=x(field.x),b=z(field.z)
    c.fillStyle='#fff3d4';c.fillRect(a-5,b-4,10,8)

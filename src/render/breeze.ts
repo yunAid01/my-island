@@ -1,4 +1,9 @@
 import {nearPond} from '../world/waters.ts'
+import {nearStage} from '../world/concert.ts'
+import {nearMeadow} from '../world/meadow.ts'
+import {nearOrchard} from '../world/orchard.ts'
+import {fields} from '../world/fields.ts'
+import {span} from '../world/harbor.ts'
 import {poolRadius} from './home-cascade.ts'
 import * as T from 'three'
 import {homeHeight,groves,bridge,coast} from '../world/home.ts'
@@ -31,6 +36,9 @@ export function breeze(scene:T.Scene){
    const tint=random()*.51
    // Leave room for the tips to sway. Keep other plants on the same random stream.
    if(Math.abs(u)<2&&v< -7.9&&poolRadius(u,v)<1.21)continue
+   const wx=u*span,wz=v*span
+   if(nearStage(wx,wz)||nearMeadow(wx,wz)||nearOrchard(wx,wz)||
+    fields.some(f=>Math.abs(f.x-wx)<3.6&&Math.abs(f.z-wz)<3.95))continue
    const dx=w*Math.cos(a),dz=w*Math.sin(a)
    positions.push(u-dx,b,v-dz,u+dx,b,v+dz,u+dz*2,b+h,v-dx*2)
    weights.push(0,0,h)
