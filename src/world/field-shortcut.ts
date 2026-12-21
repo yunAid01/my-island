@@ -1,6 +1,6 @@
 import type {Tool} from './equipment.ts'
 import {span} from './harbor.ts'
-import {crops,stage,type Action,type Settlement} from './settlement.ts'
+import {crops,produceName,stage,type Action,type Settlement} from './settlement.ts'
 import {trees} from './walk.ts'
 
 type Suggestion={label:string,tab:0|1|2}|{label:string,action:Action}
@@ -34,7 +34,7 @@ export function fieldShortcut(tool:Tool,s:Settlement,p:Point,beds:Centers,seed:n
  if(target<0)return {label:'텃밭 살피기',tab:0}
  const i=target,plot=s.plots[i]!,bed=(i+1)+'번 '
  if(tool==='can')return {label:bed+crops[plot.crop]+' 물 주기',action:{type:'water',i}}
- if(plot.crop>=0)return {label:bed+crops[plot.crop]+' 수확',action:{type:'harvest',i}}
+ if(plot.crop>=0)return {label:bed+produceName(plot.crop)+' 수확',action:{type:'harvest',i}}
  if(plot.dug)return {label:bed+crops[seed]+' 심기',action:{type:'plant',i,crop:seed}}
  return {label:bed+'땅 파기',action:{type:'dig',i}}
 }

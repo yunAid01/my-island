@@ -1,10 +1,11 @@
-import {BufferGeometry,Color,Float32BufferAttribute,InstancedMesh,MathUtils,Matrix4,MeshStandardMaterial,type Group} from 'three'
+import {BufferGeometry,CatmullRomCurve3,Color,CylinderGeometry,Float32BufferAttribute,InstancedMesh,MathUtils,Matrix4,MeshStandardMaterial,TubeGeometry,Vector3,type Group} from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group,box,shape,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
 
 const leaf=0x48813b,tip=0x9cc849,stem=0x4e7631,amber=0xffb13c
-const signs=[0xf26e29,0xf44336,0xffb13c]
+const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39]
 const sides=[-1,1]
 
 // Each pose is built once on first use, then toggled without rebuilding
@@ -42,17 +43,58 @@ function fruit(name:string,sections:[number,number,number?][],lobes:number,depth
  geometry.computeVertexNormals()
  return geometry
 }
+// Each bent ear and its two rows of grains share one geometry. The stem
+// stays rooted when the golden panicles lift during the harvest animation.
+function panicle(){
+ const arc=new CatmullRomCurve3([
+  new Vector3(),new Vector3(.043,.153,0),new Vector3(.155,.225,.012),
+  new Vector3(.291,.19,.021),new Vector3(.374,.057,.042)
+ ])
+ const branch=new TubeGeometry(arc,12,.012,5)
+ branch.deleteAttribute('uv')
+ branch.setAttribute('color',new Float32BufferAttribute(new Float32Array(branch.attributes.position!.count*3).fill(.7),3))
+ const kernel=fruit('kernel',[[0,.004],[.038,.031],[.073,.024],[.108,.002]],2,.02)
+ const parts:BufferGeometry[]=[branch]
+ for(let i=0;i<11;i++){
+  const t=.26+.07*i,p=arc.getPoint(t),side=i%2?1:-1
+  const grain=kernel.clone().rotateX(side*.63).rotateZ(-1.35-t*1.61)
+  parts.push(grain.translate(p.x,p.y,p.z))
+ }
+ const ear=mergeGeometries(parts)
+ ear.name='fruit-rice'
+ return ear
+}
+const straw=new CylinderGeometry(.015,.024,1,6)
+const blade=fruit('blade',[[0,.009],[.2,.029,.015],[.45,.049,.072],[.69,.037,.184],[.79,.018,.299],[.806,.002,.38]],2,.02).scale(.7,1,1.26)
+blade.name='rice-blade'
+function rice(row:Group,seedling:boolean){
+ for(let j=-1;j<=1;j++){
+  const tuft=group(row,0,0,j*.53)
+  tuft.rotation.y=j*2.1+row.position.x
+  for(let i=0;i<7;i++){
+   const h=(seedling?.47:1)*(.74+.16*(i%3))
+   shape(tuft,blade,i%2?leaf:tip,0,0,0,h,h,h).rotation.y=i*2.4
+  }
+  if(seedling)continue
+  for(const s of sides){
+   const h=.853+s*.091+j*.056
+   shape(tuft,straw,stem,s*.062,h*.5,0,1,h,1)
+   shape(tuft,produce[3]!,amber,s*.062,h,0).rotation.y=s*1.41
+  }
+ }
+}
 const produce=[
  fruit('carrot',[[-.22,.015,-.059],[-.07,.098,-.017],[.063,.151],[.076,.135],[.092,.157],
   [.163,.173],[.18,.16],[.193,.174],[.242,.138],[.268,.071],[.248,.025]],4,.036),
  fruit('tomato',[[-.134,.028],[-.144,.087],[-.112,.136],[-.043,.174],
   [.041,.18],[.113,.152],[.144,.082],[.117,.03]],5,.053),
  fruit('squash',[[.005,.098],[.025,.269],[.117,.337],[.281,.37],
-  [.409,.351],[.526,.301],[.57,.187],[.497,.062]],9,.093)
+  [.409,.351],[.526,.301],[.57,.187],[.497,.062]],9,.093),
+ panicle()
 ]
 const finish=new MeshStandardMaterial({roughness:.61,vertexColors:true})
-const unripe=[0xffb13c,0x9cc849,0x48813b].map(c=>new Color(c))
-const ripe=[0xff7322,0xf44229,0xff9622].map(c=>new Color(c))
+const unripe=[0xffb13c,0x9cc849,0x48813b,0xa9c84b].map(c=>new Color(c))
+const ripe=[0xff7322,0xf44229,0xff9622,0xffc13b].map(c=>new Color(c))
 
 function carrots(row:Group){
  for(let j=0;j<3;j++){
@@ -111,7 +153,8 @@ function plants(plot:Group,stage:number,crop:number){
  shoots.name='shoots'
  for(const s of sides){
   const row=group(shoots,.414*s,0,0)
-  if(stage<=1){
+  if(crop===3&&stage>0)rice(row,stage===1)
+  else if(stage<=1){
    for(let j=-1;j<=1;j++){
     const plant=group(row,0,0,j*.504)
     if(stage===0)carve('pin',plant,0xffda93,0,.019,0,.054,.057,.04).rotation.z=.55*j
@@ -123,7 +166,7 @@ function plants(plot:Group,stage:number,crop:number){
  }
  batch(shoots)
  const meshes=shoots.children as InstancedMesh[]
- const leaves=meshes.filter(m=>m.geometry===forms.leaf).map(m=>({m,base:restPose(m)}))
+ const leaves=meshes.filter(m=>m.geometry===forms.leaf||m.geometry===blade).map(m=>({m,base:restPose(m)}))
  const produceBatch=meshes.find(m=>m.geometry===produce[crop])
  const fruitBases=produceBatch?restPose(produceBatch):[]
  if(produceBatch){
@@ -160,7 +203,8 @@ function plants(plot:Group,stage:number,crop:number){
   const size=height*(1-.95*lift)
   for(let i=0;i<fruitBases.length;i++){
    const m=fruitBases[i]!.elements
-   temp.makeScale(size,size,size)
+   if(crop===3)temp.multiplyMatrices(fruitBases[i]!,rotation.makeScale(size,size,size))
+   else temp.makeScale(size,size,size)
    temp.setPosition(m[12]*(1-lift),height*m[13]*(1-lift)+.49*lift+.38*Math.sin(lift*Math.PI),
     m[14]*(1-lift)+.47*lift)
    produceBatch.setMatrixAt(i,temp)
@@ -226,7 +270,7 @@ export function bed(root:Group,frame:Group,x:number,z:number,index:number){
   glint.visible=stage===3
   if(glint.visible){
    glint.rotation.z=t*1.84+index
-   glint.position.y=(crop===1?1.28:.875)+.093*Math.sin(t*3+index)
+   glint.position.y=(crop===1||crop===3?1.28:.875)+.093*Math.sin(t*3+index)
   }
  }
 }

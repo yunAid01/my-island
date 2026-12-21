@@ -44,7 +44,7 @@ test('seedlings unfurl once and the breeze leaves the roots and sign anchored',(
 })
 
 test('distinct crops ripen on the vine without changing an already loaded bed',()=>{
- for(const [crop,kind] of ['carrot','tomato','squash'].entries()){
+ for(const [crop,kind] of ['carrot','tomato','squash','rice'].entries()){
   const a=fixture(),b=fixture(1)
   a.tick(2,crop,0)
   b.tick(3,crop,0)
@@ -62,6 +62,34 @@ test('distinct crops ripen on the vine without changing an already loaded bed',(
   a.tick(3,crop,2)
   assert.ok(tint(mesh).equals(ripe))
  }
+})
+
+test('rice has rooted, narrow shoots and arched golden panicles in a single harvest batch',()=>{
+ const {tick,pose}=fixture()
+ tick(1,3,0)
+ const seedling=pose(3,1)
+ const blade=seedling.getObjectByName('shoots').children.find(m=>m.geometry.name==='rice-blade')
+ assert.ok(blade?.isInstancedMesh)
+ assert.ok(!seedling.getObjectByName('produce'))
+ tick(3,3,1)
+ tick(3,3,2)
+ const ripe=pose(3,3),head=ripe.getObjectByName('produce')
+ assert.ok(head.isInstancedMesh&&head.count>=6)
+ const c=tint(head)
+ assert.ok(c.r>c.g&&c.g>c.b)
+ const shoots=ripe.getObjectByName('shoots')
+ assert.ok(shoots.children.some(m=>m.geometry===blade.geometry))
+ assert.ok(shoots.children.length<=4)
+ const pos=head.geometry.getAttribute('position')
+ const points=Array.from({length:pos.count},(_,i)=>new Vector3().fromBufferAttribute(pos,i))
+ const crest=Math.max(...points.map(p=>p.y))
+ assert.ok(points.some(p=>p.x>.25&&p.y<crest-.08))
+ const start=first(head)
+ tick(-1,-1,3)
+ tick(-1,-1,3.12)
+ assert.ok(first(head).elements[13]>start.elements[13])
+ tick(-1,-1,3.5)
+ assert.equal(ripe.visible,false)
 })
 
 test('only picked produce lifts at contact and a replant cancels the pickup cleanly',()=>{

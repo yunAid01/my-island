@@ -4,7 +4,7 @@ type Soil={crop:number,watered:number,dug:boolean}
 type Point={x:number,z:number}
 export type Meadow={beds:(Soil|null)[],rails:number[]}
 export type Task='dig'|'restore'|'plant'|'water'|'harvest'
-export const seedPrices=[5,8,10] as const
+export const seedPrices=[5,8,10,12] as const
 export const meadows=[{name:'서쪽 들판',x:-11,z:42.65},{name:'동쪽 들판',x:11,z:42.65}] as const
 export const expansionCost=350
 // Already tended eastern beds and rails predate the paid expansion.
@@ -30,7 +30,7 @@ export const railSites=meadows.flatMap(m=>[
 export function validMeadow(v:Meadow|undefined):v is Meadow{
  return !!v&&Object.keys(v).length===2&&Array.isArray(v.beds)&&v.beds.length===bedSites.length&&
   v.beds.every(p=>p===null||!!p&&Object.keys(p).length===3&&p.dug===true&&
-   [-1,0,1,2].includes(p.crop)&&(p.watered===-1||p.crop>=0&&Number.isSafeInteger(p.watered)&&p.watered>=0))&&
+   [-1,0,1,2,3].includes(p.crop)&&(p.watered===-1||p.crop>=0&&Number.isSafeInteger(p.watered)&&p.watered>=0))&&
   Array.isArray(v.rails)&&new Set(v.rails).size===v.rails.length&&v.rails.every(i=>Number.isInteger(i)&&!!railSites[i])
 }
 const open=(s:Settlement)=>s.meadow??={beds:bedSites.map(()=>null),rails:[]}
@@ -55,7 +55,7 @@ export function buySeeds(s:Settlement,crop:number){
  if(!Number.isInteger(crop)||!price||s.miles<price||s.seeds?.[crop]===Number.MAX_SAFE_INTEGER)return false
  s.miles-=price
  s.seeds??=[0,0,0]
- s.seeds[crop]!++
+ s.seeds[crop]=(s.seeds[crop]??0)+1
  return true
 }
 export function tend(s:Settlement,type:Task,i:number,crop:number,now:number){

@@ -1,4 +1,4 @@
-import {perform,type Action,type Settlement} from '../world/settlement.ts'
+import {perform,rice,transplantRice,type Action,type Settlement} from '../world/settlement.ts'
 import {bedsPerField} from '../world/fields.ts'
 import type {Profile} from './profile.ts'
 
@@ -21,7 +21,7 @@ export function gardenSync(profile:Profile,send:Send){
   const delta=counts.map((n,i)=>n-state.receipts[i]!)
   const total=delta.reduce((a,b)=>a+b,0)
   if(!total)return false
-  const stock=home.stock.map((n,i)=>n+delta[i]!)
+  const stock=home.stock.map((n,i)=>n+(delta[i]??0))
   const harvested=home.harvested+total,miles=home.miles+total*20
   if(![...stock,harvested,miles].every(Number.isSafeInteger))throw Error('invalid garden totals')
   home.stock=stock;home.harvested=harvested;home.miles=miles
@@ -30,7 +30,9 @@ export function gardenSync(profile:Profile,send:Send){
  }
  async function ready(){
   if(!profile.ready()&&!profile.locked())await profile.check()
-  return profile.ready()
+  if(!profile.ready())return false
+  if(transplantRice(home)){profile.change();void profile.flush()}
+  return true
  }
  async function call(cmd:Command){
   if(!profile.ready())return false
@@ -56,7 +58,9 @@ export function gardenSync(profile:Profile,send:Send){
   if(!revision&&shared().some(p=>p.dug))await call({op:'seed',plots:structuredClone(shared())})
  }
  async function apply(action:Action){
-  const {i,type,crop=0}=action
+  const {i,type}=action
+  const crop=type==='plant'?action.crop??0:0
+  if(crop===rice)return false
   if(!farmAction(type)||i>=bedsPerField||!home.plots[i]||!await ready())return false
   const expected={...home.plots[i]!}
   if(!revision)await call({op:'seed',plots:structuredClone(shared())})

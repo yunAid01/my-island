@@ -1,4 +1,4 @@
-import {prices,crops,type Settlement} from './settlement.ts'
+import {prices,produceName,type Settlement} from './settlement.ts'
 import {fish,type Journal} from './fishing.ts'
 import {availableTool,type Tool} from './equipment.ts'
 import {ids,names} from './terrain.ts'
@@ -12,10 +12,10 @@ export function toolShortcut(key:string,home:Pick<Settlement,'axe'|'can'>):Tool|
  const id=order[Number(key)-1]
  return id&&availableTool(id,home)===id?id:undefined
 }
-const harvest=['carrot','tomato','pumpkin'].map((id,i)=>{
- const best=ids.filter(key=>stores[key].crop===i).sort((a,b)=>stores[b].offer-stores[a].offer)[0]!
- const name=names[ids.indexOf(best)]!,port=stores[best].offer,local=prices.sale[i]!
- return {id,label:crops[i]!,tile:i+2,name,port,local}
+const harvest=['carrot','tomato','pumpkin','rice'].map((id,i)=>{
+ const best=ids.filter(key=>stores[key].crop===i).sort((a,b)=>stores[b].offer-stores[a].offer)[0]
+ const market=best?{name:names[ids.indexOf(best)]!,port:stores[best].offer}:null
+ return {id,label:produceName(i),tile:i+2,market,local:prices.sale[i]!}
 })
 export type SupplyGroup='all'|'materials'|'crops'
 export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:SupplyGroup='all'){
@@ -30,9 +30,12 @@ export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:
    detail:home.worms?'낚싯대를 '+home.worms.toLocaleString('ko')+'번 더 던질 수 있어요.':'미끼가 없어요.',
    hint:'한 번에 한 마리씩 써요. 꾸익 섬 상점에서 5마일에 살 수 있어요.'}
  ]
- const produce=harvest.map(({id,tile,label,name,port,local},i)=>{
-  const count=home.stock[i]!
+ const produce=harvest.map(({id,tile,label,market,local},i)=>{
+  const count=home.stock[i]??0
   const total=(price:number)=>(BigInt(count)*BigInt(price)).toLocaleString('ko')+'마일'
+  if(!market)return {id,tile,label,count,hint:'벼를 수확하면 얻어요. 섬 상점에서 한 개에 '+local+'마일이에요.',
+   detail:count?count.toLocaleString('ko')+'개 판매 시 · 섬 상점 '+total(local):''}
+  const {name,port}=market
   return {id,tile,label,count,hint:'한 개에 섬 상점 '+local+'마일, '+name+' 항구 '+port+'마일이에요.',
    detail:count?count.toLocaleString('ko')+'개 판매 시 · 섬 상점 '+total(local)+' · '+name+' '+total(port):''}
  })

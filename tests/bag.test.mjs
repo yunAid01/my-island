@@ -8,9 +8,9 @@ test('bag items reflect gameplay, local market prices and the most valuable real
  const home=settlement(null)
  home.wood=12;home.worms=1;home.stock=[3,0,4]
  assert.deepEqual(supplies(home).map(row=>[row.id,row.count]),
-  [['wood',12],['worm',1],['carrot',3],['tomato',0],['pumpkin',4]])
+  [['wood',12],['worm',1],['carrot',3],['tomato',0],['pumpkin',4],['rice',0]])
  assert.deepEqual(supplies(home,true).map(row=>row.id),['wood','worm','carrot','pumpkin'])
- const pumpkin=supplies(home).at(-1)
+ const pumpkin=supplies(home).find(i=>i.id==='pumpkin')
  assert.match(pumpkin.hint,/50마일/)
  assert.match(pumpkin.hint,/다람쥐섬.*68마일/)
  assert.equal(supplies(settlement(null),true).length,0)
@@ -43,7 +43,7 @@ test('quantity order keeps tied crops in catalog order and never changes saved s
  const home=settlement(null)
  home.wood=11;home.worms=0;home.stock=[2,30,2]
  const before=structuredClone(home)
- assert.deepEqual(supplies(home,false,true).map(r=>r.id),['tomato','wood','carrot','pumpkin','worm'])
+ assert.deepEqual(supplies(home,false,true).map(r=>r.id),['tomato','wood','carrot','pumpkin','worm','rice'])
  assert.deepEqual(supplies(home,true,true).map(r=>r.id),['tomato','wood','carrot','pumpkin'])
  assert.deepEqual(home,before)
 })
@@ -68,7 +68,7 @@ test('warehouse groups combine with stock and quantity filters without changing 
  const before=structuredClone(home)
  assert.deepEqual(supplies(home,false,true,'materials').map(i=>i.id),['worm','wood'])
  assert.deepEqual(supplies(home,true,true,'crops').map(i=>i.id),['pumpkin','carrot'])
- assert.deepEqual(supplies(home,false,false,'crops').map(i=>i.id),['carrot','tomato','pumpkin'])
+ assert.deepEqual(supplies(home,false,false,'crops').map(i=>i.id),['carrot','tomato','pumpkin','rice'])
  assert.deepEqual(supplies(home,true,false,'all').map(i=>i.id),['wood','worm','carrot','pumpkin'])
  assert.deepEqual(home,before)
 })

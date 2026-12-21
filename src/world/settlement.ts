@@ -8,10 +8,12 @@ import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validDecor,type Decor} from './village-decor.ts'
 
-export const crops=['당근','토마토','호박'] as const
-export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50]}
+export const crops=['당근','토마토','호박','벼'] as const
+export const rice=3
+export const produceName=(i:number)=>i===rice?'쌀':crops[i]!
+export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50,60]}
 export const regrowth=treeHour
-export const duration=[45000,75000,120000]
+export const duration=[45000,75000,120000,150000]
 type Plot={crop:number,watered:number,dug:boolean}
 export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
@@ -36,19 +38,37 @@ export function settlement(data:string|null):Settlement{
   if(!validMeadow(v.meadow))delete v.meadow
   if(!validDecor(v.decor))delete v.decor
   if(typeof v.eastFarm!=='boolean')delete v.eastFarm
-  if(!Array.isArray(v.seeds)||v.seeds.length!==3||!v.seeds.every(natural))delete v.seeds
+  if(!Array.isArray(v.seeds)||![3,4].includes(v.seeds.length)||!v.seeds.every(natural))delete v.seeds
   v.badges=Array.isArray(v.badges)?[...new Set(v.badges.filter(id=>ids.includes(id)))]:[]
   if(!natural(v.worms)||!natural(v.rest)||!natural(v.letter+1)||!Array.isArray(v.gear)||v.gear.length!==3||!v.gear.every(natural))return s
   if(![v.miles,v.wood,v.caught,v.harvested].every(natural)||
     ![v.axe,v.can,v.built].every(x=>typeof x==='boolean')||
     ![v.levels,v.stock,v.cut,v.plots].every(Array.isArray)||
     v.levels.length!==2||!v.levels.every(n=>natural(n)&&n<=3)||
-    v.stock.length!==3||!v.stock.every(natural)||v.cut.length!==trees.length||!v.cut.every(natural)||
+    ![3,4].includes(v.stock.length)||!v.stock.every(natural)||v.cut.length!==trees.length||!v.cut.every(natural)||
     (v.plots.length!==bedsPerField&&v.plots.length!==plotCenters.length)||
-    !v.plots.every(p=>typeof p.dug==='boolean'&&natural(p.crop+1)&&p.crop<3&&natural(p.watered+1)))return s
+    !v.plots.every(p=>typeof p.dug==='boolean'&&natural(p.crop+1)&&p.crop<crops.length&&(p.crop!==rice||p.dug)&&natural(p.watered+1)))return s
   if(v.plots.length===bedsPerField)v.plots.push(...s.plots.slice(bedsPerField))
   return v
  }catch{return s}
+}
+// The shared garden supports only three crops. When importing a local
+// save, preserve rice in a private bed or refund a seed if all eight are busy.
+export function transplantRice(s:Settlement){
+ let moved=false
+ for(let i=0;i<bedsPerField;i++){
+  const p=s.plots[i]!
+  if(p.crop!==rice)continue
+  const target=s.plots.findIndex((bed,index)=>index>=bedsPerField&&bed.crop===-1)
+  if(target>=0)s.plots[target]=p
+  else{
+   s.seeds??=[0,0,0]
+   s.seeds[rice]=Math.min(Number.MAX_SAFE_INTEGER,(s.seeds[rice]??0)+1)
+  }
+  s.plots[i]={...empty(),dug:true}
+  moved=true
+ }
+ return moved
 }
 export function stage(p:Plot,now:number){
  if(p.crop<0)return -1
@@ -92,7 +112,7 @@ export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
    p.watered=now;break
   case 'harvest':
    if(!p||stage(p,now)!==3)return false
-   s.stock[p.crop]!++;s.harvested++;s.miles+=20;s.plots[i]=empty();break
+   s.stock[p.crop]=(s.stock[p.crop]??0)+1;s.harvested++;s.miles+=20;s.plots[i]=empty();break
   case 'sell':
    if(!s.stock[i])return false
    s.stock[i]!--;s.miles+=prices.sale[i]!;break

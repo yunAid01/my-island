@@ -12,6 +12,7 @@ const charms=[
  svg('<path d="M8 35L26 10" stroke-width="8"/><path d="M8 35L26 10" stroke-width="4" stroke="#fab451"/><g transform="rotate(34 25 13)"><rect x="10" y="7" width="29" height="13" rx="4" fill="#6aa6c1"/><path d="M15 8V19M33 8V19" stroke="#c8edf9"/></g>'),
  svg('<path d="M15 15L10 7Q14 4 20 8Q26 3 30 7L25 15C39 28 34 36 20 36S0 28 15 15Z" fill="#f48b6c"/><path d="M13 14H27" stroke-width="5"/><path d="M13 14H27" stroke="#ffcd57"/><path fill="#ffe796" d="M20 18L23 23L28 25L23 27L20 32L17 27L12 25L17 23Z" stroke-width="1.3"/>')
 ]
+const riceIcon=svg('<path d="M5 17Q6 10 12 10Q14 4 21 7Q26 5 29 11Q35 11 35 18Z" fill="#fffdf0"/><path d="M15 13L17 11M20 15L22 13M26 11L28 14M10 16L12 14" stroke="#d6af6a"/><path d="M13 29H27V34Q20 36 13 34Z" fill="#4e9f96"/><path d="M3 18H37Q34 32 20 32T3 18Z" fill="#83d1c1"/><path d="M8 22Q20 25 32 22" stroke="#fff6cc"/>')
 export const tile=(i:number)=>'<i class="bagSprite" aria-hidden="true" style="background-position:'+i*20+'% center"></i>'
 
 export function storage(host:HTMLElement,s:Settlement,personal:boolean){
@@ -24,6 +25,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
  host.append(sheet)
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!
+ slots.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,72px),1fr))'
  const hint=sheet.querySelector<HTMLElement>('.stockHint')!
  const owned=sheet.querySelector<HTMLButtonElement>('#ownedOnly')!
  const sort=sheet.querySelector<HTMLButtonElement>('#quantitySort')!
@@ -63,7 +65,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    button.dataset.item=item.id
    button.dataset.count=String(item.count)
    button.setAttribute('aria-pressed',String(item.id===selected))
-   button.innerHTML=tile(item.tile)+'<strong>'+item.label+'</strong><b>× '+item.count.toLocaleString('ko')+'</b>'
+   const icon=item.id==='rice'?'<i class="bagSprite" style="background:none">'+riceIcon+'</i>':tile(item.tile)
+   button.innerHTML=icon+'<strong>'+item.label+'</strong><b>× '+item.count.toLocaleString('ko')+'</b>'
    button.onclick=()=>{
     selected=item.id
     for(const el of slots.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===button))

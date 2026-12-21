@@ -2,7 +2,7 @@ import type {Scene} from 'three'
 import {bed} from './crops.ts'
 import {group,box,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {crops,duration,stage,type Settlement} from '../world/settlement.ts'
+import {crops,duration,rice,stage,type Settlement} from '../world/settlement.ts'
 import {bedSites,railSites,meadows,seedPrices,eastOpen,expansionCost,type Meadow} from '../world/meadow.ts'
 import {farmSite} from './farm-site.ts'
 export {expansionSeconds,frameExpansion} from './farm-site.ts'
@@ -86,11 +86,11 @@ export function meadowPanel(s:Settlement,cell:number,seed:number,now:number,butt
  const action=!p?button('till','밭 일구기'):
   p.crop<0?(units(seed)?button('sow',crops[seed]+' 심기'):button('tab3','씨앗 사러 가기'))+' '+button('undo','잔디 복원'):
   n===0?s.can?button('wet','물 주기'):button('tab3','물뿌리개 사러 가기'):
-  n===3?button('pick','수확 +20'):left+'초 후 수확'
+  n===3?button('pick',p.crop===rice?'쌀 수확 +20':'수확 +20'):left+'초 후 수확'
  return nav+
   '<p>잔디를 골라 밭을 일궈 봐. 가장자리의 ＋를 누르면 울타리가 생기고 한 번 더 누르면 걷혀.</p>'+
   '<section style="display:grid;grid-template-columns:30px repeat(4,1fr) 30px;gap:7px;align-items:center">'+grid+'</section>'+
   '<div class="seeds">'+crops.map((name,i)=>button('seed'+i,(seed===i?'✓ ':'')+name+' '+units(i))).join('')+'</div>'+
   '<div><b>'+(cell%12+1)+'번</b><section>'+action+'</section></div>'+
-  '<small>수확을 마친 빈 밭은 잔디로 되돌릴 수 있어.</small>'
+  (seed===rice?'<small>벼에 물을 주고 2분 30초 뒤 쌀을 수확해 봐.</small>':'<small>수확을 마친 빈 밭은 잔디로 되돌릴 수 있어.</small>')
 }
