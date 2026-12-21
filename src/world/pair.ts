@@ -1,10 +1,11 @@
+import {validLooks,type Looks} from './wardrobe.ts'
 import {isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 function validFishing(p:FishingPose){
  return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
   Number.isFinite(p.seconds)&&p.seconds>=0&&p.seconds<=6&&Number.isFinite(p.distance)&&p.distance>=0&&p.distance<=20&&
@@ -14,7 +15,8 @@ function validFishing(p:FishingPose){
 export function readPose(value:unknown,role:number):Pose|null{
  if(!value||typeof value!=='object')return null
  const p=value as Pose
- if((p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
+ if((p.looks!==undefined&&!validLooks(p.looks))||
+  (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
   (p.fall!==undefined&&typeof p.fall!=='boolean')||
   (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)))||
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||

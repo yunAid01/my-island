@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import {wardrobe,type Looks} from '../world/wardrobe.ts'
 import type {Walk} from './autowalk.ts'
 import type {errands} from './errands.ts'
 import {contactShade} from './daylight.ts'
@@ -26,6 +27,7 @@ function button(style:string,text:string,click:()=>void){
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter']){
+ const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
   const {id,name,slot}=variants[0]!
@@ -43,19 +45,25 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    return rig
   }
   let index=profile?.state.looks[slot]??savedOutfit(key,variants.length),rig=model(index)
-  function change(){
+  function dress(next:number){
+   if(next===index)return false
    const old=rig.root
-   index=(index+1)%variants.length
+   index=next
    rig=model(index)
    rig.root.position.copy(old.position)
    rig.root.rotation.copy(old.rotation)
    rig.root.visible=old.visible
    old.visible=false
+   return true
+  }
+  function change(){
+   dress((index+1)%variants.length)
+   outfits?.choose(i,index)
    if(profile){profile.state.looks[slot]=index;return profile.change()}
    try{localStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {name,lane,walk,change,mail:()=>letter(i,name),model:()=>rig,lines:()=>variants[index]!.lines,
+  return {name,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>variants[index]!.lines,
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
@@ -71,8 +79,9 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  }
  document.body.append(panel)
  let speaker:typeof people[number]|undefined,talkingUntil=0
+ let refreshLine:(()=>void)|undefined
  let view:ReturnType<typeof greetingView>|undefined
- panel.onclose=()=>{if(!panel.open)speaker=undefined}
+ panel.onclose=()=>{if(!panel.open){speaker=undefined;refreshLine=undefined}}
  function show(){
   if(panel.open)return
   panel.classList.remove('talking')
@@ -85,13 +94,14 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    place.textContent=person.lane.place
    const visit=button('visit','찾아가기',()=>{
     panel.close()
-    walkTo(person.lane.x,person.lane.z+1.95,()=>greet(person))
+    const offset=profile?(profile.state.role ? .73 : -.73):0
+    walkTo(person.lane.x+offset,person.lane.z+(profile?1.68:1.95),()=>greet(person))
    })
    visit.setAttribute('aria-label',person.name+'의 집 찾아가기')
    row.append(name,place,visit);list.append(row)
   }
   const help=document.createElement('p')
-  help.textContent='집 앞에서 만나면 옷을 바꿔 주거나 편지 심부름을 할 수 있어요.'
+  help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'집 앞에서 만나면 옷을 바꿔 주거나 편지 심부름을 할 수 있어요.'
   panel.replaceChildren(title,list,help)
   panel.showModal()
  }
@@ -109,12 +119,13 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    if(index+1===person.lines().length){panel.close();return}
    index++;update()
   })
-  const outfit=button('outfit',person.outfit(),()=>{
-   const saved=person.change()
+  const outfit=button('outfit',person.outfit(),()=>refresh(person.change()))
+  function refresh(saved:boolean){
    index=0
    outfit.textContent=person.outfit()+(saved?'':' (이번 접속만)')
    update()
-  })
+  }
+  refreshLine=()=>refresh(true)
   function update(){
    const text=person.lines()[index]!
    line.textContent=text
@@ -131,12 +142,14 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   panel.showModal()
  }
  let last=0
- function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number){
+ function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Looks){
+  const looks=visible?outfits?.observe(peer):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
   last=t
   let closest:typeof people[number]|undefined,range=2.85
   for(const [i,person] of people.entries()){
+   if(looks&&person.dress(looks[i]!)&&speaker===person)refreshLine?.()
    const rig=person.model(),root=rig.root
    const turning=visible&&root.visible
    root.visible=visible
@@ -159,5 +172,5 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  function shot(){
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view}
  }
- return {tick,show,shot,open:()=>panel.open}
+ return {tick,show,shot,packet:()=>outfits?.packet(),open:()=>panel.open}
 }
