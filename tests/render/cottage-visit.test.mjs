@@ -4,7 +4,27 @@ import {Scene,Vector3} from 'three'
 import {residents} from '../../src/world/neighbors.ts'
 import {neighborModel} from '../../src/render/neighbor-model.ts'
 import {friend} from '../../src/render/friends.ts'
-import {visitScene} from '../../src/render/cottage-visit.ts'
+import {visitScene,cottageVisit} from '../../src/render/cottage-visit.ts'
+
+test('Escape is consumed before native dialog cancellation and a held key cannot skip a visit',t=>{
+ const element=()=>({style:{},querySelector:element,append(){},before(){},focus(){},remove(){},dataset:{}})
+ const panel={...element(),open:true,addEventListener(){},setAttribute(){},replaceChildren(){},
+  classList:{add(){},remove(){}},close(){this.open=false}}
+ const view=element()
+ const old=[globalThis.window,globalThis.document]
+ t.after(()=>{[globalThis.window,globalThis.document]=old})
+ globalThis.window={innerWidth:900,innerHeight:500,addEventListener(){},removeEventListener(){}}
+ globalThis.document={createElement:()=>view}
+ const visit=cottageVisit(panel)
+ visit.enter({},'경민','kang')
+ let prevented=false
+ const key={code:'Escape',stopPropagation(){},preventDefault(){prevented=true}}
+ panel.onkeydown({...key,repeat:true})
+ assert.equal(prevented,true)
+ assert.equal(visit.inside(),true)
+ panel.onkeydown(key)
+ assert.equal(visit.inside(),false)
+})
 
 test('all five homes keep the actual host, confine walking to their floor and restore the outdoor pose',()=>{
  const outside=new Scene(),actor=friend(new Scene(),false)
@@ -13,6 +33,7 @@ test('all five homes keep the actual host, confine walking to their floor and re
   owner.root.position.set(12,2,5)
   owner.root.rotation.y=1.1
   const room=visitScene(owner,actor,spec.id)
+  assert.ok(room.camera.isPerspectiveCamera)
   assert.notEqual(owner.root.parent,outside)
   const before=actor.root.position.clone()
   for(let j=0;j<40;j++){
@@ -29,6 +50,25 @@ test('all five homes keep the actual host, confine walking to their floor and re
     const projected=new Vector3(p.x,1,p.z).project(room.camera)
     assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1)
    }
+  }
+  const saved=actor.root.position.clone()
+  for(const shape of [[390,844],[1280,800],[667,320]]){
+   const views=new Set()
+   for(const activity of ['tea','host','shelf','hobby']){
+    for(const step of [0,1,2,3]){
+     for(let i=0;i<14;i++)room.frame(3,.05,0,0,...shape,activity,step)
+     views.add(room.camera.position.toArray().map(n=>n.toFixed(1)).join(','))
+     for(const model of [actor,owner]){
+      const point=model.root.position.clone()
+      point.y=1.42
+      point.project(room.camera)
+      assert.ok(Math.abs(point.x)<.85&&point.y>-.16&&point.y<.9,JSON.stringify([shape,activity,step,point]))
+     }
+    }
+   }
+   assert.ok(views.size>=9)
+   room.frame(4,.03,0,0,...shape)
+   assert.ok(actor.root.position.distanceTo(saved)<.001)
   }
   room.dispose()
   assert.equal(owner.root.parent,outside)

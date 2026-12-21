@@ -1,4 +1,5 @@
 type Point={x:number,z:number}
+export const cottageSize={width:13.6,depth:11.2}
 const themes:Record<string,[string,string,number]>={
  kang:['드라이브 사진관','여행 지도 보기',-1],
  'park-pup':['햇살 드는 서재','책상 살펴보기',1],
@@ -9,21 +10,29 @@ const themes:Record<string,[string,string,number]>={
 export function cottagePlan(id:string){
  const [theme,hobby,side]=themes[id]!
  const items=[
-  {kind:'hobby',x:3.17*side,z:-2.98,w:3,d:1.7,yaw:0,label:hobby},
-  {kind:'bed',x:-3.5*side,z:-2.14,w:2.35,d:3.1,yaw:0},
-  {kind:'plant',x:-1.76*side,z:-3.12,w:1.05,d:1.05,yaw:0},
-  {kind:'sofa',x:4.17*side,z:.07,w:1.3,d:2.85,yaw:-side*Math.PI/2},
-  {kind:'tea',x:2.42*side,z:.17,w:1.1,d:1.6,yaw:-side*Math.PI/2,label:'함께 차 마시기'},
-  {kind:'shelf',x:-4.37*side,z:1.3,w:.85,d:1.65,yaw:side*Math.PI/2,label:'추억 꺼내기'}
+  {kind:'hobby',x:4.53*side,z:-4.51,w:3,d:1.7,yaw:0,label:hobby},
+  {kind:'bed',x:-5.09*side,z:-3.65,w:2.35,d:3.1,yaw:0},
+  {kind:'plant',x:-3.05*side,z:-4.74,w:1.05,d:1.05,yaw:0},
+  {kind:'sofa',x:5.85*side,z:.15,w:1.3,d:2.85,yaw:-side*Math.PI/2},
+  {kind:'tea',x:3.78*side,z:.17,w:1.1,d:1.6,yaw:-side*Math.PI/2,label:'함께 차 마시기'},
+  {kind:'shelf',x:-6.04*side,z:.95,w:.85,d:1.65,yaw:side*Math.PI/2,label:'추억 꺼내기'}
  ] as const
- const host={kind:'host',x:-1.12*side,z:-.76,w:.96,d:.81,label:'이야기하기'} as const
- const display={kind:'display',x:0,z:-3.37,w:2.21,d:1.08} as const
+ const host={kind:'host',x:-1.38*side,z:-1.26,w:.96,d:.81,label:'이야기하기'} as const
+ const display={kind:'display',x:0,z:-4.97,w:2.21,d:1.08} as const
  const obstacles=[host,display,...items]
  function clear(x:number,z:number){
-  return Math.abs(x)<=4.47&&z>=-3.46&&z<=3.48&&
+  return Math.abs(x)<=cottageSize.width/2-.56&&Math.abs(z)<=cottageSize.depth/2-.56&&
    obstacles.every(o=>Math.abs(x-o.x)>=o.w/2+.44||Math.abs(z-o.z)>=o.d/2+.44)
  }
- return {theme,items,host,display,bed:items[1],obstacles,clear,entry:2.5}
+ // A visit is a temporary pose. Neither the furniture nor free-roam positions move.
+ const poses={
+  tea:{host:{x:3.66*side,z:-1.24},visitor:{x:3.75*side,z:1.58}},
+  host:{host,visitor:{x:.95*side,z:-1.14}},
+  shelf:{host:{x:-4.58*side,z:-.24},visitor:{x:-4.51*side,z:2.16}},
+  hobby:{host:{x:3.27*side,z:-2.73},visitor:{x:5.49*side,z:-2.62}}
+ }
+ const stage=(kind:keyof typeof poses)=>poses[kind]
+ return {theme,items,host,display,bed:items[1],obstacles,clear,entry:4.25,stage}
 }
 type Plan=ReturnType<typeof cottagePlan>
 export function nearby(plan:Plan,p:Point){

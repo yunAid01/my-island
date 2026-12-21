@@ -61,3 +61,36 @@ test('choose an infusion, steep and share once, then start again with a differen
   assert.ok(outcomes.size>=2)
  }
 })
+
+test('each tea offers its own pairing and a conversation that can continue over a second cup',()=>{
+ const brews=new Set(),stories=new Set(),answers=new Set(),treats=new Set()
+ for(const [resident] of residents){
+  const tea=createActivity(resident.id,'tea'),intro=tea.page()
+  assert.equal(tea.talk(),false)
+  for(let type=0;type<2;type++)for(let style=0;style<2;style++)for(let reply=0;reply<2;reply++){
+   tea.choose(type)
+   brews.add(tea.page().words)
+   assert.ok(tea.choose(style))
+   assert.equal(tea.page().selected,type)
+   treats.add(tea.page().words)
+   tea.choose(0)
+   assert.equal(tea.choose(0),false)
+   assert.equal(tea.talk(),true)
+   assert.equal(tea.talk(),false)
+   stories.add(tea.page().words)
+   assert.equal(tea.page().choices.length,2)
+   assert.equal(tea.choose(2),false)
+   assert.ok(tea.choose(reply))
+   answers.add(tea.page().words)
+   assert.equal(tea.page().reply,reply)
+   assert.equal(tea.page().selected,type)
+   assert.equal(tea.page().choices.length,0)
+   tea.restart()
+   assert.deepEqual(tea.page(),intro)
+  }
+ }
+ assert.equal(brews.size,10)
+ assert.equal(treats.size,20)
+ assert.equal(stories.size,10)
+ assert.equal(answers.size,20)
+})

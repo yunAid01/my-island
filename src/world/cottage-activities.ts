@@ -80,15 +80,82 @@ const stories:Record<string,Story>={
  }
 }
 
+type TeaTable={
+ brew:string,pairing:string,plain:string,paired:string,
+ story:string,replies:[Conversation,Conversation]
+}
+const table:Record<string,TeaTable>={
+ 청귤차:{
+  brew:'제주도 한 바퀴 돌고 온 날 담근 청이야. 얇게 썬 거 보이지?',
+  pairing:'꿀 한 숟갈',plain:'껍질까지 꼭꼭 눌러 봐. 차 안에 햇빛이 다 들었지?',paired:'꿀이 바닥에 가라앉네. 우리 숟가락으로 소용돌이 만들자.',
+  story:'혼자 드라이브 가면 꼭 네가 좋아하는 노래가 나와. 그때마다 조수석 쪽으로 볼륨을 올린다?',
+  replies:[['나도 태워 줘','그럼 내일 해 질 때 데리러 갈게. 첫 곡은 네가 골라.'],['어떤 노래야?','아, 그거 있잖아. 우리 둘 다 가사 몰라서 후렴만 크게 부르는 거!']]
+ },
+ 민트차:{
+  brew:'창가 화분에서 딱 여섯 잎 땄어. 세 잎씩 나눠 줄게.',
+  pairing:'레몬 띄우기',plain:'잎을 손바닥으로 톡 쳐 봐. 자, 이제 손에도 민트 향 나지?',paired:'레몬이 둥둥 떠서 노란 달 두 개가 됐네.',
+  story:'요즘 퇴근길에 만나는 비둘기가 있어. 구구… 구. 이게 걔 인사야.',
+  replies:[['구구… 구!','헐, 똑같아. 혹시 너 퇴근하고 비둘기 해?'],['이름은 지었어?','아직! 매일 같은 정류장에서 만나니까 정류미 어때?']]
+ },
+ 꿀유자차:{
+  brew:'ㅎㅇㅎㅇ~ 시험 기간 유일한 사치, 유자청 듬뿍! 너도 진하게 갈까?',
+  pairing:'유자청 더 넣기',plain:'유자 한 조각이 책갈피처럼 걸렸네. 이건 내가 먹어야지 ㅋㅋ',paired:'한 숟갈 더 넣었더니 거의 잼인데? 빵도 꺼낼까? ㅋㅋ',
+  story:'하 이번주도 개바빠. 근데 오늘은 다이어리에 네 이름 크게 써 놨음. 무슨 뜻일까?',
+  replies:[['나랑 노는 날!','딩동댕! 큰 글씨일수록 중요한 일정임. 오늘 회의는 여기까지~~'],['같이 공부하기?','땡! 우리 오늘만큼은 책 펴는 사람 설거지하기로 해 ㅋㅋ']]
+ },
+ 보리차:{
+  brew:'어릴 때 엄마가 끓여 주던 맛을 찾았어. 볶은 보리를 살짝 더 넣는 거였더라.',
+  pairing:'누룽지 곁들이기',plain:'후후 불어서 마셔. 내가 방금 급하게 마시다 혀 데임…',paired:'누룽지 반쪽 줄게. 바삭할 때 한입, 푹 불었을 때 한입!',
+  story:'어제는 책상에서 잠들어 버렸어. 일어나 보니까 볼에 노트 줄이 쭉쭉 찍혀 있더라?',
+  replies:[['거기에 별 그릴래','그럼 채점도 해 줘. 나 오늘 진짜 열심히 살았거든 ㅎㅎ'],['오늘은 일찍 자자','응. 오늘은 진짜로. 네가 내 책 좀 덮어 줘라. 도비는 자유야~~']]
+ },
+ 장미차:{
+  brew:'우리 집에 온 걸 환영합니다~ 오늘은 여왕님이 직접 차를 타 드려요!',
+  pairing:'꽃잎 더 얹기',plain:'어머, 꽃봉오리가 펴진다! 내 잔보다 네 잔이 먼저 폈어.',paired:'꽃잎 한 장 더! 으흠, 이제야 왕실 정원 같군요.',
+  story:'있잖아, 오늘 왕관을 두 개 만들었어. 하나는 내 거고 다른 하나는… 맞혀 봐!',
+  replies:[['당연히 내 거지!','자신감 합격! 이리 와. 네 머리에 직접 씌워 줄게.'],['머리 위 강아지?','흥! 걔는 이미 내 머리 꼭대기에 앉았잖아. 이건 네 거야~~']]
+ },
+ 딸기차:{
+  brew:'딸기를 반으로 갈랐더니 하트가 됐어! 제일 예쁜 두 개만 골라 봐.',
+  pairing:'우유 살짝 붓기',plain:'빨간 물이 사르르 번지는 거 봐. 딱 내 볼 색깔이지?',paired:'짜잔! 분홍 구름 한 잔 나왔습니다. 내 잔이랑 짠 할까?',
+  story:'우리 또 언제볼까?! >< 벌써 다음에 입을 옷까지 골라 뒀단 말이야.',
+  replies:[['내일 또 놀자','약속했다! 내일은 내가 딸기 케이크까지 준비할게~~'],['오늘 더 놀면 되지','천재 아니야? 잠깐만, 그 옷 지금 바로 입고 올게!']]
+ },
+ 레몬차:{
+  brew:'수영 끝나고 마시면 진짜 맛있어. 레몬 씨는 내가 미리 다 건졌당!',
+  pairing:'설탕 한 꼬집',plain:'네 잔에 뜬 레몬이 내 것보다 커! 튜브 같당. 퐁당~',paired:'설탕이 모래처럼 반짝인다. 잠깐, 저어 버리기 전에 봐 봐!',
+  story:'쉿, 바다 소리 안 들려? 꼬르르륵… 사실 내 배에서 나는 소리양. 아 배고파..',
+  replies:[['토스트 구워 줄게','그럼 난 잼 발라 줄겡! 네 건 끝까지 꼼꼼하게 발라야징.'],['나도 꼬르륵!','어머, 우리 둘이 합치면 파도 소리잖앙! 바다 보면서 밥 먹을까?']]
+ },
+ 캐모마일차:{
+  brew:'작은 꽃을 물에 띄우면 수영장처럼 보여. 이 꽃이 제일 빠른 선수야!',
+  pairing:'사과 한 조각',plain:'저기 꽃 하나가 빙글빙글 돌아. 나도 배영하면 꼭 저렇게 돼.',paired:'사과 섬에 꽃들이 다 모였넹. 이제 선수들도 쉬는 시간이야.',
+  story:'처음 물에 뜬 날엔 너무 신나서 수영장 천장에 별이 보였어. 근데 진짜 별이었을까?',
+  replies:[['물에 비친 조명?','그런가 봥. 다음엔 너도 같이 누워서 세 보자. 내 손 잡고!'],['공주님 왕관이겠지','나도 귀여운 거 알아~~ 네 것도 하나 챙겨 갈겡!']]
+ },
+ 복숭아차:{
+  brew:'헐 ~~ 복숭아에서 솜털 냄새 나! 시루 귀 뒤쪽이랑 똑같앙.',
+  pairing:'복숭아 더 넣기',plain:'조각이 하나씩 동동 떠. 우리 숟가락으로 잡기 놀이 할래?',paired:'복숭아가 너무 많아서 차가 안 보인당! 이건 과일 샐러드인가 봐.',
+  story:'나 오늘 데굴데굴 굴렀엉. 시루가 공 물어 오랬더니 나만 쳐다보길래 시범 보여 줬지!',
+  replies:[['시루는 따라 했어?','아니… 내 옆에 털썩 누워서 잠들었엉. 그래서 나도 같이 잤지!'],['등에 풀 붙었어','헐 떼 줘! 초록색이라 시루가 나를 산책길로 착각하겠엉.']]
+ },
+ 사과차:{
+  brew:'오늘 사과 껍질을 한 번도 안 끊고 깎았어! 이거 봐, 길쭉한 리본 같지?',
+  pairing:'계피 한 조각',plain:'컵을 살짝 기울여 봐. 사과 조각이 서로 뽀뽀한당!',paired:'계피 향이 솔솔~ 우리 집이 갑자기 빵집이 됐엉.',
+  story:'시루가 산책길에서 맨날 같은 나무에 멈춰. 거기 뭐가 있는지 알아?',
+  replies:[['친구가 남긴 냄새?','맞아! 엄청 오래 킁킁대. 오늘은 장문 편지가 왔나 봥.'],['숨겨 둔 보물!','우와 비밀 지도 그려야겠엉. 너도 같이 가자, 시루 탐험대 출발!']]
+ }
+}
+
 // Each visit owns its current branch. Nothing enters the profile or the clock.
 export function createActivity(id:string,kind:ActivityKind){
  const resident=residents.find(group=>group[0]?.id===id)?.[0],story=stories[id]
  if(!resident||!story)throw new RangeError('Unknown cottage')
  const name=resident.name
- let step=0,selected=0
+ let step=0,selected=0,pairing=0,reply=0
  function page(){
   function scene(title:string,words:string,...choices:string[]){
-   return {name,title,words,choices,step,selected}
+   return {name,title,words,choices,step,selected,pairing,reply}
   }
   if(kind==='shelf'){
    const [title,front,back]=story!.memory
@@ -105,16 +172,26 @@ export function createActivity(id:string,kind:ActivityKind){
    if(!step)return scene(hobby,invite,...options.map(([label])=>label))
    return step===1?scene(hobby,prompt,action):scene(hobby,result)
   }
-  const teas=story!.teas,[title,reply]=teas[selected]!
-  if(!step)return scene('둘이서 차 한 잔','찻잔 두 개 꺼내 놨어. 무슨 차를 마실까?',...teas.map(([label])=>label))
-  if(step===1)return scene(title,'찻주전자에 재료를 담았어. 따뜻한 물을 부어 볼래?','차 우리기')
-  return step===2?scene(title,'찻물이 곱게 우러났어. 두 잔에 사이좋게 따르자.','나눠 마시기'):scene(title,reply)
+  const teas=story!.teas,[title,taste]=teas[selected]!,tea=table[title]!
+  if(!step)return scene('둘이서 차 한 잔',title+'도 있고, '+teas[1][0]+'도 있어. 오늘은 뭐 마실래?',...teas.map(([label])=>label))
+  if(step===1)return scene(title,tea.brew,'그대로 우리기',tea.pairing)
+  if(step===2)return scene(title,pairing?tea.paired:tea.plain,'나눠 마시기')
+  if(step===3)return scene(title,taste)
+  if(step===4)return scene(title,tea.story,...tea.replies.map(([label])=>label))
+  return scene(title,tea.replies[reply]![1])
  }
  function choose(index:number){
   if(!Number.isInteger(index)||!page().choices[index])return false
   if(!step)selected=index
+  if(kind==='tea'&&step===1)pairing=index
+  if(kind==='tea'&&step===4)reply=index
   step++
   return true
  }
- return {page,choose,restart:()=>{step=0;selected=0}}
+ function talk(){
+  if(kind!=='tea'||step!==3)return false
+  step=4
+  return true
+ }
+ return {page,choose,talk,restart:()=>{step=0;selected=0;pairing=0;reply=0}}
 }

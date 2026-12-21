@@ -1,8 +1,8 @@
 export const houseSizes=[
- {width:10,depth:8,area:'아늑한 방'},
- {width:12,depth:8,area:'창가 책장'},
- {width:14,depth:9,area:'티 테이블'},
- {width:16,depth:10,area:'벽난로'}
+ {width:13,depth:10,area:'아늑한 방'},
+ {width:15,depth:12,area:'창가 책장'},
+ {width:18,depth:13,area:'티 테이블'},
+ {width:21,depth:15,area:'벽난로'}
 ] as const
 
 // The collision footprint travels with the furniture on each extension.
@@ -12,8 +12,8 @@ export function housePlan(level:number){
  const bed={x:2-right,z:back+2.3,w:2.7,d:4}
  const dresser={x:right-2,z:back+1.2,w:2.68,d:1.5}
  const books=level>=1?{x:5-right,z:back+.57,w:2.3,d:.89}:null
- const tea=level>=2?{x:right-1.75,z:.75,w:2.52,d:2.28}:null
- const fire=level>=3?{x:2.42,z:back+.8,w:2.8,d:1.36}:null
+ const tea=level>=2?{x:right-2.6,z:.6,w:2.52,d:2.28}:null
+ const fire=level>=3?{x:2.25,z:back+.8,w:2.8,d:1.36}:null
  const pieces=[bed,dresser,books,tea,fire]
  const left=.7-right,near=-back-.52,far=back+.8
  function clear(x:number,z:number){

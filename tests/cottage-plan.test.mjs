@@ -9,6 +9,14 @@ test('a visitor can walk from the mat to each activity in every furnished cottag
   const plan=cottagePlan(resident.id)
   titles.add(plan.theme)
   assert.ok(plan.clear(0,plan.entry))
+  assert.ok(plan.entry>3.8)
+  assert.ok(plan.clear(5.65,4.4)&&plan.clear(-5.65,4.4))
+  assert.ok(!plan.clear(7,0)&&!plan.clear(0,5.8))
+  for(const spot of plan.obstacles.filter(o=>'label' in o)){
+   const {host,visitor}=plan.stage(spot.kind)
+   assert.ok(Math.hypot(host.x-visitor.x,host.z-visitor.z)>1.7)
+   assert.ok(plan.clear(visitor.x,visitor.z))
+  }
   for(const piece of plan.items)assert.equal(plan.clear(piece.x,piece.z),false)
   const queue=[{x:0,z:plan.entry}],seen=new Set(),found=new Set()
   for(const p of queue){

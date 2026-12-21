@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {housePlan} from '../world/house-plan.ts'
+import {housePlan,type HousePlan} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
-import {pages,roomTarget} from '../world/room-activities.ts'
+import {pages,roomTarget,type RoomActivity} from '../world/room-activities.ts'
 import {roomActivities} from './room-activities.ts'
 
 const css=`
@@ -22,18 +22,67 @@ const css=`
  #roomExtra{bottom:calc(6vh + 45px)}
 }
 `
+// The editor sees the full cutaway. Walking and activity shots use the same
+// perspective lens so changing focus moves the viewer through real space.
+export function roomCamera(camera:T.PerspectiveCamera){
+ const eye=new T.Vector3(),aim=new T.Vector3(),look=new T.Vector3()
+ function overview(plan:HousePlan,aspect:number){
+  const a=.705,c=Math.cos(a),s=Math.sin(a)
+  const slope=Math.tan(camera.fov*Math.PI/360)
+  let distance=0
+  for(const y of [-2.35,2.35])for(const z of [-plan.depth/2,plan.depth/2]){
+   const offset=y*s+z*c
+   distance=Math.max(distance,offset+Math.max((plan.width/2+.48)/aspect,Math.abs(c*y-s*z)+.3)/slope)
+  }
+  camera.position.set(0,2+s*distance,c*distance)
+  camera.lookAt(0,2,0)
+ }
+ function follow(plan:HousePlan,p:T.Vector3,kind:RoomActivity|undefined,dt:number,snap=false){
+  const portrait=camera.aspect<1
+  const inset=portrait?Math.max(1.32,.55/camera.aspect):1.2
+  if(kind==='bed'){
+   aim.set(p.x,p.y+.39,p.z-.61)
+   eye.set(2.32,3.55,2.61).multiplyScalar(portrait?inset*.84:1).add(aim)
+  }else if(kind==='tea'){
+   aim.set(p.x-.068,.61,p.z+.17)
+   eye.set(-1.31,1.36,3.64).multiplyScalar(inset).add(aim)
+  }else if(kind==='books'){
+   aim.set(p.x+.056,1.075,p.z+.22)
+   eye.set(1.46,1.04,3.26).multiplyScalar(inset).add(aim)
+  }else{
+   const range=portrait?10.8:9+plan.depth*.29
+   aim.set(p.x*(portrait?.953:.66),.9,.65*p.z-.65)
+   eye.set(.77*p.x+.52,.9+range*.545,aim.z+range*.838)
+  }
+  const u=snap?1:1-Math.exp(-dt*(kind?6:8))
+  camera.position.lerp(eye,u)
+  look.lerp(aim,u)
+  camera.lookAt(look)
+ }
+ return {overview,follow}
+}
+
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=new T.Color(0x453333)
- const sun=new T.DirectionalLight(0xffe9c2,2)
- sun.position.set(4,8,4)
- room.add(sun,new T.HemisphereLight(0xfff7ec,0xffd5ba,1.8))
+ const view=roomCamera(camera)
+ const sun=new T.DirectionalLight(0xffe1b8,2.3)
+ sun.position.set(-7,13,6)
+ sun.castShadow=true
+ sun.shadow.mapSize.set(1024,1024)
+ sun.shadow.normalBias=.021
+ sun.shadow.bias=-.00032
+ Object.assign(sun.shadow.camera,{left:-14,right:14,top:13,bottom:-13,near:.5,far:36})
+ sun.shadow.camera.updateProjectionMatrix()
+ const windowLight=new T.DirectionalLight(0xbadfff,.79)
+ windowLight.position.set(3,4,-7)
+ room.add(sun,windowLight,new T.HemisphereLight(0xfff7ec,0xffc295,1.27))
  const layouts=new Map<number,ReturnType<typeof roomLayout>>()
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
  const outside=new T.Vector3(),hud=document.getElementById('game')!,button=document.getElementById('use')!
  const editor=roomEditor(hud,reset,d=>layout.paint(d))
- const act=roomActivities(room)
+ const act=roomActivities(room,hud)
  const style=document.createElement('style')
  style.textContent=css
  document.head.append(style)
@@ -51,7 +100,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   const kind=act.kind(),near=target()
   const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
-  const action=kind?({bed:'일어나기',books:'책 덮기',tea:'찻잔 내려놓기'} as const)[kind]:near&&labels[near]
+  const action=kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near&&labels[near]
   const text=kind==='books'?(page+1)+' / '+pages.length+'　'+pages[page]:
    kind==='bed'?'포근한 침대에서 잠깐 쉬어 가자.':kind==='tea'?'따뜻한 차 한 모금…':
    opened?'서랍 안에서 소품을 골라 서랍장 위에 놓아 봐.':
@@ -72,6 +121,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  }
  function use(){
   if(!actor||editor.editing())return
+  if(act.kind()==='tea'){act.nextTea();prompts();return}
   if(act.busy()){act.stop();prompts();return}
   const near=target()
   if(!near)return
@@ -111,40 +161,26 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   scene.add(actor);actor.position.copy(outside);actor.rotation.y=0;actor=undefined
   hud.classList.remove('indoors');reset()
  }
- let width=0,height=0,editing=false,pan=0,clock=0,focus=0,distance=0
+ let width=0,height=0,editing=false,clock=0
  // Frame the live 3D room in the area left free by the editor, including
  // portrait phones where the controls sit below the scene.
  function frame(){
   if(width===innerWidth&&height===innerHeight&&editing===editor.editing())return
   width=innerWidth;height=innerHeight;editing=editor.editing()
-  camera.zoom=1;focus=0
   let w=width,h=height
   if(editing){
+   act.finish()
    const panel=editor.panel.getBoundingClientRect()
    if(panel.left>width*.4)w=panel.left
    else h=panel.top
+   w=Math.max(1,w);h=Math.max(1,h)
    camera.setViewOffset(w,h,0,0,width,height)
+   view.overview(layout.plan,w/h)
   }else{
    camera.aspect=w/h
    camera.clearViewOffset()
+   view.follow(layout.plan,actor!.position,act.kind(),0,true)
   }
-  // Fit the nearest upper corners while decorating. On narrow screens,
-  // follow the walker across the room so they stay large enough to see.
-  const plan=layout.plan
-  const slope=Math.tan(camera.fov*Math.PI/360)*w/h
-  const near=.4*plan.depth+1.8
-  distance=Math.max(5+plan.depth,near+Math.min(editing?Infinity:15,(plan.width/2+.35)/slope))
-  pan=editing?0:Math.max(0,plan.width/2+.35-slope*(distance-near))
-  camera.position.set(0,1+.6*distance,.8*distance);camera.lookAt(0,1,0)
- }
- function follow(p:T.Vector3,dt:number){
-  const target=act.busy()?1:0
-  focus=T.MathUtils.damp(focus,target,6.2,dt)
-  if(Math.abs(focus-target)<.001)focus=target
-  camera.position.x=T.MathUtils.lerp(T.MathUtils.clamp(p.x,-pan,pan),p.x,focus)
-  camera.position.z=.8*distance+p.z*focus
-  const zoom=1+focus*.92
-  if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
  }
  function update(x:number,z:number,dt:number){
   frame()
@@ -154,7 +190,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   const p=actor!.position
   if(act.busy()){
    act.update(dt,Math.hypot(x,z)>.1)
-   follow(p,dt)
+   view.follow(layout.plan,p,act.kind(),dt)
    prompts()
    return 0
   }
@@ -163,7 +199,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   const a=p.x,b=p.z
   if(clear(u,p.z))p.x=u
   if(clear(p.x,v))p.z=v
-  follow(p,dt)
+  view.follow(layout.plan,p,undefined,dt)
   if(x||z)actor!.rotation.y=Math.atan2(x,z)
   if(opened&&target()!=='dresser')opened=false
   prompts()
