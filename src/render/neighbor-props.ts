@@ -1,7 +1,14 @@
 import * as T from 'three'
+import type {Gesture} from '../world/porch.ts'
 import type {neighborModel} from './neighbor-model.ts'
 import {group,shape,oval,box,batch} from './toys.ts'
 import {carve} from './carvings.ts'
+
+type Sway=(time:number,lag:number,act:Gesture)=>void
+const following=new WeakMap<T.Group,Sway>()
+export function followProps(root:T.Group,t:number,lag:number,act:Gesture){
+ following.get(root)?.(t,lag,act)
+}
 
 const ink=0x241a26,white=0xfffcf3,blush=0xffa5b3,pink=0xf5539c,red=0xf44339
 const gold=0xffc329,amber=0xc97727,mint=0x77e1df
@@ -32,7 +39,6 @@ function cake(p:T.Group){
  }
  for(const x of [-.075,.075])oval(p,red,x,.225,.03,.051,.063,.052)
  box(p,pink,0,.252,-.018,.032,.13,.032)
- carve('flame',p,gold,0,.351,-.018,.028,.054,.027)
 }
 function camera(p:T.Group){
  const purple=0x804594
@@ -44,13 +50,6 @@ function camera(p:T.Group){
  for(const [z,r,c] of [[.103,.118,purple],[.139,.099,0xeed8fe],[.16,.075,ink]] as const)
   shape(p,tube,c,-.019,.043,z,r,.05,r).rotation.x=Math.PI/2
  oval(p,mint,-.043,.067,.187,.025,.021,.006)
-}
-function barbell(p:T.Group){
- shape(p,tube,0xfec5f1,0,0,0,.027,.391,.027).rotation.z=Math.PI/2
- for(const s of [-1,1]){
-  shape(p,tube,pink,s*.136,0,0,.111,.069,.111).rotation.z=Math.PI/2
-  shape(p,tube,0xe43590,s*.18,0,0,.08,.038,.08).rotation.z=Math.PI/2
- }
 }
 function peach(p:T.Group){
  oval(p,0xef6db0,0,.076,.028,.235,.231,.219)
@@ -67,8 +66,6 @@ function peach(p:T.Group){
 }
 function puppy(p:T.Group){
  oval(p,white,.041,.682,-.012,.23,.124,.136)
- oval(p,white,.278,.708,-.03,.084,.028,.033).rotation.z=.52
- for(const x of [-.062,.185])oval(p,white,x,.607,.097,.056,.061,.092)
  oval(p,ink,-.14,.701,-.092,.057,.095,.039)
  oval(p,white,-.16,.729,.058,.137,.127,.14)
  oval(p,white,-.22,.689,.166,.108,.076,.082)
@@ -113,11 +110,18 @@ function keys(p:T.Group){
 }
 function bunny(p:T.Group){
  oval(p,0xffdae8,0,.411,-.044,.606,.255,.489)
- for(const s of [-1,1]){
-  const ear=group(p,s*.283,.837,-.063)
-  ear.rotation.z=-s*(s>0?.61:.21)
-  oval(ear,0xffdae8,0,0,0,.153,.366,.099)
-  oval(ear,blush,0,.024,.075,.083,.256,.033)
+}
+function rabbitEar(anchor:T.Group,s:number){
+ const lean=-s*(s>0?.61:.21)
+ const ear=group(anchor,s*.283+.269*Math.sin(lean),.837-.269*Math.cos(lean),-.063)
+ ear.name=s>0?'ear-l':'ear-r'
+ ear.rotation.z=lean
+ oval(ear,0xffdae8,0,.269,0,.153,.366,.099)
+ oval(ear,blush,0,.293,.075,.083,.256,.033)
+ batch(ear)
+ return (t:number,lag:number,perk:number)=>{
+  ear.rotation.z=lean-.19*lag+.049*Math.sin(t*2.55+s)+s*perk
+  ear.rotation.x=.071*Math.sin(t*5+s)
  }
 }
 function swim(p:T.Group){
@@ -168,6 +172,7 @@ function teddy(p:T.Group){
 }
 export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):void{
  const {head,body,leftHand,rightHand}=rig
+ following.delete(rig.root)
  for(const anchor of [head,body,leftHand,rightHand]){
   for(const child of [...anchor.children]){
    if(!child.name.startsWith('accessory-'))continue
@@ -180,30 +185,60 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
   anchor.name='accessory-'+prop
   make(anchor)
   batch(anchor)
+  return anchor
  }
  switch(prop){
-  case 'party':
+  case 'party':{
    attach(head,p=>{
     shape(p,cone,gold,0,.834,0,.273,.535,.273)
     oval(p,amber,0,1.1,0,.032)
     carve('beak',p,amber,.079,1.091,0,.09,.043,.023).rotation.z=Math.PI/2
    })
-   attach(leftHand,cake,.101,.012,.367)
+   const plate=attach(leftHand,cake,.101,.012,.367)
+   const flame=group(plate,0,.313,-.018)
+   flame.name='candle-flame'
+   carve('flame',flame,gold,0,.041,0,.048,.092,.043)
+   carve('flame',flame,0xfff6dc,0,.028,.013,.026,.055,.028)
+   batch(flame)
+   following.set(rig.root,(t,lag,act)=>{
+    flame.rotation.z=.1*Math.sin(t*13)-.12*lag+.95*act.blow
+    // Keep scales positive even when the flame is out, for glTF interpolation.
+    const k=1-.999*act.blow
+    flame.scale.set(k,k*(1+.12*Math.sin(t*17)),k)
+   })
    break
+  }
   case 'camera':attach(leftHand,camera,-.038,-.031,.219);break
-  case 'weights':
-   attach(leftHand,barbell,0,0,.045)
-   attach(rightHand,barbell,0,0,.045)
-   break
   case 'peach':attach(leftHand,peach,.027,-.059,.182);break
-  case 'puppy':attach(head,puppy);break
+  case 'puppy':{
+   const pup=attach(head,puppy)
+   const paws=group(pup,.062,.65,.046)
+   paws.name='dream-paws'
+   for(const x of [-.124,.123])oval(paws,white,x,-.043,.051,.056,.061,.092)
+   batch(paws)
+   const tail=group(pup,.209,.669,-.03)
+   oval(tail,white,.079,0,0,.084,.028,.033)
+   batch(tail)
+   following.set(rig.root,(t,lag,act)=>{
+    paws.rotation.x=act.kick
+    tail.rotation.z=.52+act.wag+.24*Math.sin(8*t)*Math.max(0,Math.sin(1.37*t))-.11*lag
+    pup.scale.y=1+.024*Math.sin(3*t)
+    pup.position.y=.58*(1-pup.scale.y)
+   })
+   break
+  }
   case 'snow':attach(head,snow);break
   case 'crown':attach(head,crown);break
   case 'keys':
    attach(head,glasses)
    attach(leftHand,keys,.042,0,.082)
    break
-  case 'bunny':attach(head,bunny);break
+  case 'bunny':{
+   const cap=attach(head,bunny)
+   const left=rabbitEar(cap,1),right=rabbitEar(cap,-1)
+   following.set(rig.root,(t,lag,act)=>{left(t,lag,act.leftEar);right(t,lag,act.rightEar)})
+   break
+  }
   case 'swim':attach(head,swim);break
   case 'shades':
    attach(head,shades)

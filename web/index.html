@@ -63,21 +63,167 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #route{padding:12px 22px 16px;overflow:hidden;font-size:clamp(12px,2vw,15px)}
 #route:after{position:absolute;bottom:5px;left:8%;width:calc(var(--progress,0%)*.84);background:#42b799;height:4px;border-radius:5px;content:''}
 
-#fishBook{border:5px solid #fffbe6;background:#cfeee3;color:#31574e;border-radius:31px;width:min(535px,95vw);padding:18px;max-height:86dvh;box-shadow:0 18px 60px #19383150}
-#fishBook::backdrop{background:#102f3a77}
-#fishBook>div,#fishBook nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#fishBook button{padding:9px 14px;font-size:14px}
-#fishBook nav{margin:13px 0}#fishBook nav button{flex:1;padding:9px 3px;font-size:clamp(11px,3.2vw,14px)}
-#fishBook article button:first-of-type,#visitTank{background:#206f67;color:#fff9dc}
-#fishBook button:disabled{opacity:.55}
-#fishFilter{display:block;margin:8px auto;border:0;border-radius:18px;padding:8px 14px;color:#175f52;background:#fff8de;font:inherit}
-#visitTank{display:block;margin:12px auto}
-#fishBook [aria-pressed=true],#fish{background:#116956;color:#fffbea}
-#fishBook section{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:auto;max-height:50dvh;overscroll-behavior:contain;touch-action:pan-y}
-#fishBook article{background:#fff9e9;padding:13px 4px;border-radius:21px;display:grid;place-items:center;gap:5px;text-align:center}
-#fishBook article button{background:#f6e2b3;font-size:12px}
-#fishBook p{grid-column:1/-1;text-align:center}
-#fishBook small{font-size:12px}
+#fish{background:#116956;color:#fffbea}
+#fishBook{width:min(638px,96vw);max-width:96vw;max-height:92dvh;border:4px solid #fffdf3;border-radius:31px;padding:0;background:#fff9e9;color:#234c49;box-shadow:0 6px #d4bd89,0 24px 64px #0a354555;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#fishBook[open]{display:flex;flex-direction:column}
+#fishBook::backdrop{background:#123a4491;backdrop-filter:blur(3px)}
+#fishBook button{box-shadow:none;padding:0;color:inherit;font-size:14px;background:none}
+#fishBook button:focus-visible,#fishBook select:focus-visible,#fishBook summary:focus-visible{outline:3px solid #c65c30;outline-offset:1px}
+#fishBook .bagTop{display:flex;gap:10px;padding:15px 20px 14px;align-items:center;background:radial-gradient(ellipse at 50% 0,transparent 45%,#fff4 46% 51%,transparent 52%) 0 0/42px 24px,linear-gradient(168deg,#a7ead5,#7dd6c9);border-bottom:2px dashed #56af9a;flex:none}
+#fishBook .bagTop>svg{width:44px;flex:none;transform:rotate(-9deg);filter:drop-shadow(0 3px 0 #12695b35)}
+#fishBook h2{font-size:23px;color:#144b48;line-height:1.2;margin:0;letter-spacing:-.065em;word-break:keep-all}
+#fishBook .miles{margin-left:auto;display:flex;align-items:center;gap:4px;border-radius:25px;padding:3px 12px 3px 3px;background:#fff3c7;color:#72491e;font-size:15px;font-weight:900;box-shadow:0 3px #8b784c39;word-break:break-all}
+#fishBook .bagSprite{width:50px;max-width:100%;aspect-ratio:1;display:block;background:var(--bag-sprites) no-repeat;background-size:600% 100%;filter:drop-shadow(0 2px 1px #805e3326)}
+#fishBook .miles i{width:31px;flex:none}
+#fishBook #closeBag{width:39px;height:39px;flex:none;color:#f8fff1;background:#175f55;font-size:25px;line-height:1}
+#fishBook nav{display:grid;grid-template-columns:.85fr .84fr 1fr 1.14fr .95fr;background:#f4ecd5;padding:9px 17px;gap:4px;flex:none}
+#fishBook .petPicker{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-bottom:12px}
+#fishBook .petPicker button{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;letter-spacing:-.045em;background:#f3ebd6;border-radius:17px;min-height:54px}
+#fishBook .petPicker canvas{width:43px}
+#fishBook .petPicker button[aria-pressed=true]{color:#115647;background:#d4f2df;box-shadow:inset 0 0 0 2px #167466}
+#fishBook .petRack{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:20px}
+#fishBook .petStage{border-radius:24px;isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:
+ radial-gradient(ellipse 12% 7% at 8% 23%,#ffffffa6 98%,transparent),
+ radial-gradient(ellipse 14% 9% at 96% 17%,#ffffff9e 98%,transparent),
+ radial-gradient(ellipse 48% 35% at 10% 83%,#91cea8 99%,transparent),
+ radial-gradient(ellipse 60% 38% at 95% 80%,#abd6a8 99%,transparent),linear-gradient(#95dedf,#edfcdf 71%)}
+#fishBook .meadow{position:absolute;inset:0;z-index:-1;background:
+ radial-gradient(circle at 12% 84%,#ffa457 0 2px,#fffcdb 2px 5px,transparent 6px),
+ radial-gradient(circle at 18% 88%,#ffd96c 0 3px,transparent 4px),
+ radial-gradient(circle at 84% 79%,#ffac61 0 2px,#fffdf0 2px 6px,transparent 7px),
+ radial-gradient(circle at 89% 85%,#ffefae 0 4px,transparent 5px),
+ radial-gradient(ellipse 92% 41% at 50% 99%,#bfe29e 70%,#a1d38e 99%,transparent)}
+#fishBook .petStage canvas{height:clamp(182px,39dvh,312px);max-width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;cursor:grab}
+#fishBook .petStage canvas:active{cursor:grabbing}
+#fishBook .petStage button{position:absolute;z-index:1;left:7px;top:58%;background:#ffffeff2;border-radius:50%;font:700 29px/1 system-ui;width:39px;height:39px;padding-bottom:5px;box-shadow:0 3px #3f855539}
+#fishBook .petStage button:last-of-type{left:auto;right:7px}
+#fishBook .coatOptions{display:grid;grid-template-columns:1fr;gap:10px}
+#fishBook .coatOptions h3{font-size:22px}
+#fishBook .coatOptions output{font-size:13px;color:#547059;text-align:left;margin:-5px 0 8px}
+#fishBook .coatOptions button{display:flex;align-items:center;gap:9px;border-radius:19px;padding:14px;background:#f4ead2;font-size:16px;font-weight:800;letter-spacing:-.04em}
+#fishBook .coatOptions svg{width:32px;flex:none;filter:drop-shadow(0 2px 0 #6f410e22)}
+#fishBook .coatOptions button[data-outfit=base] path:first-child{fill:#fea9b7}
+#fishBook .coatOptions button[aria-pressed=true]{background:#d4f2df;box-shadow:inset 0 0 0 2px #137365;color:#12584d}
+#fishBook .coatOptions button[aria-pressed=true]:after{content:'✓';margin-left:auto;color:white;background:#137365;width:21px;line-height:21px;border-radius:50%;font-size:13px}
+@media(max-width:560px){
+ #fishBook .petPicker{gap:4px;margin-bottom:8px}
+ #fishBook .petPicker button{flex-direction:column;gap:0;font-size:clamp(11px,3.3vw,14px);padding:2px 0 6px;border-radius:14px}
+ #fishBook .petPicker canvas{width:38px}
+ #fishBook .petRack{grid-template-columns:minmax(0,1fr);gap:10px}
+ #fishBook .coatOptions{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:9px 6px}
+ #fishBook .coatOptions h3{font-size:16px;padding-left:4px;white-space:nowrap}
+ #fishBook .coatOptions output{grid-column:2/-1;text-align:right;margin:0 4px 0 0}
+ #fishBook .coatOptions button{position:relative;flex-direction:column;justify-content:center;font-size:clamp(12px,3.4vw,15px);padding:7px 0;gap:3px;border-radius:15px}
+ #fishBook .coatOptions button[aria-pressed=true]:after{position:absolute;right:6px;top:6px;width:16px;line-height:16px;font-size:10px}
+ #fishBook .coatOptions svg{width:27px}
+ #fishBook .petStage canvas{height:clamp(126px,min(36dvh,92dvh - 359px),73vw)}
+}
+@media(max-height:560px) and (min-width:561px){
+ #fishBook .coatOptions{gap:5px}
+ #fishBook .coatOptions h3{font-size:16px}
+ #fishBook .coatOptions output{margin:0}
+ #fishBook .coatOptions button{padding:6px 12px}
+ #fishBook .coatOptions svg{width:24px}
+ #fishBook .petPicker button{min-height:39px}
+ #fishBook .petPicker canvas{width:34px}
+ #fishBook .petPicker{margin-bottom:7px}
+ #fishBook .petStage canvas{height:clamp(122px,min(43dvh,92dvh - 180px),228px)}
+}
+@media(max-height:365px) and (min-width:561px){
+ #fishBook .coatOptions{grid-template-columns:1fr auto;gap:3px}
+ #fishBook .coatOptions button{grid-column:1/-1;padding:3px 10px}
+ #fishBook .coatOptions h3{font-size:14px}
+ #fishBook .coatOptions output{font-size:12px}
+ #fishBook .petPicker button{min-height:33px}
+ #fishBook .petPicker canvas{width:29px}
+ #fishBook:has(.petRack) .bagBody{padding-block:6px}
+}
+#fishBook nav button{padding:10px 0;font-weight:800;letter-spacing:-.04em}
+#fishBook nav button[aria-pressed=true],#fishBook #ownedOnly[aria-pressed=true],#fishBook .shelfTitle button[aria-pressed=true]{background:#137365;color:#fff9e7;box-shadow:0 2px #0e584f}
+#fishBook .bagBody{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#a1cdbd transparent;scrollbar-width:thin;padding:14px 21px 16px}
+#fishBook .shelfTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+#fishBook h3{margin:0;font-weight:850;font-size:16px;letter-spacing:-.04em}
+#fishBook .shelfTitle button{background:#e6f1df;display:flex;align-items:center;gap:5px;font-size:13px;padding:6px 12px;min-height:32px}
+#fishBook .shelfTitle svg{width:20px}
+#fishBook #quantitySort{margin-left:auto}
+#fishBook .toolSlots,#fishBook .itemSlots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#fishBook .itemSlots{grid-template-columns:repeat(5,minmax(0,1fr))}
+#fishBook .toolSlots button,#fishBook .itemSlots button{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;background:#f8ebcd;border-radius:20px;min-width:0;padding:8px 2px;position:relative;box-shadow:inset 0 3px #aa87551e;line-height:1.3;letter-spacing:-.04em}
+#fishBook .toolSlots button{min-height:93px;justify-content:start;padding-top:13px;background:#e4f2e6}
+#fishBook .toolSlots svg{width:40px;filter:drop-shadow(0 2px 0 #286e5226);margin-bottom:3px}
+#fishBook .toolSlots button:disabled{cursor:default;background:#efe9d7;color:#76654b}
+#fishBook .toolSlots button:disabled svg{filter:grayscale(.6);opacity:.65}
+#fishBook .toolSlots button:disabled span{font-size:11px;font-weight:800;color:#805425}
+#fishBook kbd{background:#fffefaad;padding:2px 5px;font:700 10px system-ui;border-radius:6px;color:#49685d}
+#fishBook .toolSlots kbd{position:absolute;top:4px;left:5px}
+#fishBook .toolSlots button[aria-pressed=true],#fishBook .itemSlots button[aria-pressed=true]{background:#c9efd9;box-shadow:inset 0 0 0 3px #0f806a}
+#fishBook .toolSlots button[aria-pressed=true]:after{content:"✓";position:absolute;top:4px;right:5px;padding:3px 5px;border-radius:50%;background:#137365;color:white;font-size:10px}
+#fishBook .toolHint,#fishBook .stockHint{text-align:center;padding-top:9px;font-size:13px;color:#566757;word-break:keep-all;line-height:1.35}
+#fishBook .itemSlots b{font-size:13px;overflow-wrap:anywhere;max-width:100%;color:#8c5723}
+#fishBook .warehouse{border-top:2px dashed #decfab;margin-top:14px;padding-top:11px}
+#fishBook .animalKit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:10px 0;margin-top:10px;border-top:1px solid #e6d9b6}
+#fishBook .animalKit span{min-width:0;display:flex;align-items:center;gap:4px;font-size:13px}
+#fishBook .animalKit svg{width:28px}
+#fishBook .animalKit b,#fishBook .harborBook b{font-size:14px;overflow-wrap:anywhere}
+#fishBook summary{padding:11px 14px;cursor:pointer;background:#ecebd1;border-radius:15px;font-size:14px}
+#fishBook summary b{float:right}
+#fishBook .stampPage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px}
+#fishBook .stamp{display:grid;place-items:center;text-align:center;gap:2px;font-size:13px}
+#fishBook .stamp canvas{width:64px;background:#eae3cf;border:2px dashed #9b8a62;border-radius:50%;filter:grayscale(1);opacity:.55}
+#fishBook .stamp.earned canvas{background:#f8d883;border:2px solid #db9d33;filter:none;opacity:1;transform:rotate(-8deg)}
+#fishBook small{font-size:12px;letter-spacing:-.03em;color:#536958;font-weight:600}
+#fishBook .bagFoot{padding:9px 8px;text-align:center;font-size:12px;flex:none;color:#577264;background:#f3eedb}
+#fishBook .catchFilters{display:grid;grid-template-columns:minmax(0,1fr) auto auto 48px;align-items:center;gap:7px;position:sticky;top:-14px;padding:10px 0;margin-top:-10px;z-index:1;background:#fff9e9}
+#fishBook select{font:inherit;font-size:14px;border:1px solid #c5d9bd;border-radius:16px;padding:7px 10px;background:#f1f5e2;color:#174f48;min-width:0}
+#fishBook #fishSearch{font-size:16px;width:100%;min-width:0;margin:0;border-radius:16px;padding:7px 12px;background:#fffefd;border:1px solid #dcd1b1;text-align:left;color:#174f48}
+#fishBook #fishSearch::placeholder{font-size:13px;color:#637873}
+#fishBook output{font-size:13px;text-align:right;white-space:nowrap}
+#fishBook .fishGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#fishBook article{background:#eaf3df;padding:12px 6px;border-radius:20px;display:grid;grid-template-rows:auto 48px auto auto;justify-items:center;align-items:center;gap:4px;text-align:center;word-break:keep-all}
+#fishBook article svg{width:75px;max-width:100%}
+#fishBook article>*{max-width:100%;min-width:0;overflow-wrap:anywhere}
+#fishBook .stamp>*{max-width:100%;overflow-wrap:anywhere}
+#fishBook .catchFilters:focus-within{z-index:2}
+#fishBook article button{font-size:12px;background:#fff8e4;padding:8px 12px;min-width:80%}
+#fishBook article>button:first-of-type,#fishBook #visitTank{background:#157264;color:#fff8e4}
+#fishBook article button:disabled{opacity:.65;cursor:default}
+#fishBook #visitTank{display:block;margin:0 auto 14px;padding:11px 18px}
+#fishBook .releaseFish{font-size:12px;display:grid;gap:5px;width:92%}
+#fishBook .releaseFish button:last-child{background:#a34128;color:white}
+#fishBook .noCatch{text-align:center;font-size:14px;word-break:keep-all;color:#527065;padding:26px 0}
+@media(hover:hover){#fishBook button:not(:disabled):hover{filter:brightness(.96)}#fishBook .toolSlots button:not(:disabled):hover svg,#fishBook .itemSlots button:hover i{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){#fishBook[open]{animation:unpack .18s ease-out}#fishBook svg,#fishBook i{transition:transform .16s ease-out}@keyframes unpack{from{opacity:.1;transform:translateY(13px) scale(.97)}}}
+@media(max-width:560px){
+ #fishBook{border-radius:24px;border-width:3px}
+ #fishBook .bagTop{padding:12px;gap:6px}
+ #fishBook .bagTop>svg{width:33px}
+ #fishBook h2{font-size:18px}
+ #fishBook .miles{font-size:13px;padding-right:8px;gap:1px}
+ #fishBook .miles i{width:24px}
+ #fishBook #closeBag{width:34px;height:34px}
+ #fishBook nav{padding:7px;gap:1px}
+ #fishBook nav button{font-size:clamp(11px,3.15vw,14px)}
+ #fishBook .bagBody{padding:10px 12px}
+ #fishBook .catchFilters{top:-10px;grid-template-columns:1fr 1fr 44px}
+ #fishBook #fishSearch{grid-column:1 / -1}
+ #fishBook select{width:100%}
+ #fishBook .toolSlots,#fishBook .itemSlots{gap:6px}
+ #fishBook .toolSlots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #fishBook .toolSlots button{min-height:72px;padding:6px 4px;justify-content:center;gap:0;border-radius:16px}
+ #fishBook .toolSlots svg{width:31px;margin:0}
+ #fishBook .itemSlots button{border-radius:14px;font-size:13px;padding:7px 2px}
+ #fishBook .itemSlots .bagSprite{width:46px}
+ #fishBook .animalKit span{font-size:12px;gap:2px}
+ #fishBook .animalKit b{font-size:12px}
+ #fishBook .animalKit svg{width:22px}
+ #fishBook .fishGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #fishBook .toolHint,#fishBook .stockHint,#fishBook .bagFoot{font-size:12px}
+ #fishBook .stampPage{gap:7px}
+ #fishBook .stamp small{font-size:11px}
+}
+@media(max-width:360px){#fishBook .bagTop>svg,#fishBook .animalKit h3{display:none}#fishBook .shelfTitle button{font-size:12px}}
+@media(max-height:520px){#fishBook .bagFoot{display:none}#fishBook .bagTop{padding:5px 15px}#fishBook .bagTop>svg{width:30px}#fishBook nav{padding:4px 10px}#fishBook .catchFilters{position:static}}
+@media(pointer:coarse){#fishBook kbd{display:none}}
 #hookHint{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);padding:11px 20px;color:#184d4c;background:#fff9de;border-radius:22px;width:max-content;max-width:90%;pointer-events:none}
 #game.fishing :is(aside,#note,#encounter,#pad,footer button:not(#fish)){display:none}
 #fish.bite{background:#f8bc42;color:#473218;box-shadow:0 0 0 5px #fff8}
@@ -94,7 +240,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #studio nav button,#studio .seeds button{flex:1;padding:10px 3px;font-size:13px;background:#e7edd6;color:#265a50}
 #studio nav button:disabled{background:#16796b;color:white}
 #studio article button:disabled{opacity:.48}
-#studio p,.supplies{font-size:14px;line-height:1.7}
+#studio p{font-size:14px;line-height:1.7}
 #studio .wheel{position:relative;width:min(76vw,324px);aspect-ratio:1;margin:14px auto 0;border-radius:50%;background:radial-gradient(circle,#fffcf0 28%,#ffedb4 29%,#d7f2db 68%,#c3e8d4 69%);display:grid;place-items:center}
 #studio .wheel button{position:absolute;width:29%;aspect-ratio:1.12;border-radius:44%;padding:0;background:#fffcf1;color:#275954;font-weight:800;font-size:clamp(12px,3.1vw,16px)}
 #studio .wheel button:hover,#studio .wheel button:focus-visible{background:#ffe390;scale:1.05}
@@ -107,8 +253,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #studio .wheel strong{color:#187561;font-size:20px}
 #tools{background:#ffcf62;color:#51351d}
 #game.working :is(aside,footer,#pad,#note,#encounter){display:none}
-#fishBook .supplies{margin:10px 0;background:#fff9e9;border-radius:18px;padding:10px 16px}
-@media(max-width:520px){#studio{padding:12px}footer{max-width:58vw}#fishBook section{max-height:41dvh}}
+@media(max-width:520px){#studio{padding:12px}footer{max-width:58vw}}
 #game.walking :is(aside,footer button:not(#stopWalk),#encounter,#tips),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#tips,#note),#game:not(.walking) #stopWalk{display:none}
 #use,#stopWalk{background:#15796b;color:white}
 #atlas div{flex-wrap:wrap;justify-content:center}
@@ -167,21 +312,53 @@ body.online #switch{display:none}
 #neighborPanel{border:4px solid #fffdf2;background:#fff7df;width:min(390px,92vw);max-height:82dvh;overflow:auto;padding:20px 22px;border-radius:28px;color:#4d4134;box-shadow:0 16px 45px #1d3b4540}
 #neighborPanel::backdrop{background:#16343240}
 #neighborPanel button{font-size:14px;padding:9px 14px;box-shadow:none;background:#efe3c7}
-#neighborPanel .next{background:#1c7060;color:white}
+#neighborPanel .visit,#neighborPanel .next{background:#1c7060;color:white}
 .neighborTitle,.neighborActions,.neighborList li{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .neighborTitle h2{margin:0;font-size:20px;color:#186255}
 .neighborList{list-style:none;margin:16px 0 0;padding:0}
 .neighborList li{padding:12px 0;border-top:1px dashed #d8c8a4;font-size:14px}
-.neighborList strong{white-space:nowrap}
-.neighborList span{text-align:right;font-size:13px}
+.neighborList strong{white-space:nowrap;display:flex;align-items:center;gap:8px}
+.neighborList strong:before{content:"";width:15px;height:15px;background:#429858;clip-path:polygon(50% 0,100% 42%,90% 42%,90% 100%,60% 100%,60% 65%,40% 65%,40% 100%,10% 100%,10% 42%,0 42%)}
+.neighborList li:nth-child(2) strong:before{background:#de4135}
+.neighborList li:nth-child(3) strong:before{background:#56afb8}
+.neighborList li:nth-child(4) strong:before{background:#4778d7}
+.neighborList span{font-size:13px}
+.neighborList+p{font-size:13px;line-height:1.65;word-break:keep-all;margin:8px 0 0}
+body:has(#neighborPanel.talking[open]) #game>:not(canvas){visibility:hidden}
+#neighborPanel.talking{margin:auto auto max(5dvh,env(safe-area-inset-bottom));width:min(460px,94vw)}
+#neighborPanel.talking::backdrop{background:linear-gradient(transparent 40%,#143e4040)}
+.neighborActions{flex-wrap:wrap}
+#neighborPanel .letter{background:#ffdf9c}
+#neighborPanel .neighborActions button{padding:11px 10px;flex:auto}
+@media(max-width:410px){
+ #neighborPanel{padding:15px 14px}
+ #neighborPanel .neighborActions button{font-size:13px;padding:11px 7px}
+ #neighborPanel .visit{padding:11px 10px}
+ .neighborList span{font-size:12px}
+}
 .neighborLine{margin:20px 0 24px;line-height:1.65;word-break:keep-all}
-#fishBook .equip{border:0;min-width:0;margin:10px 0;padding:0}
-#fishBook .equip legend{font-size:13px;font-weight:700;margin-bottom:6px}
-#fishBook .equip>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-#fishBook .equip button{font-size:13px;padding:6px 2px;border-radius:15px;box-shadow:0 2px #32665b29;display:grid;justify-items:center;gap:3px;white-space:nowrap}
-#fishBook .equip svg{width:26px;height:26px}
-#fishBook .equip button:disabled{opacity:.5;cursor:default}
 @media(max-height:500px){#leftHUD{gap:4px}#leftHUD button,#leftHUD #chatToggle,#leftHUD #linkState{padding:5px 9px;font-size:12px}}
+
+/* Variable prompts get their own row, so the gear and bag stay under the thumb. */
+footer{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
+.fieldActions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.fieldActions:not(:has(button:not([hidden]))),:is(.walking,.fishing) .fieldActions,:is(.walking,.indoors) .islandDock{display:none}
+.islandDock{width:min(55vw,684px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.islandDock button{height:50px;min-width:0;padding:3px 5px;word-break:keep-all;line-height:1.18;overflow-wrap:anywhere}
+.fishing .islandDock{display:block;width:auto}
+.fishing .islandDock #fish{padding:8px 19px}
+@media(max-width:1080px){
+ .islandDock{width:min(56vw,306px);grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .islandDock button{height:46px;font-size:14px}
+}
+@media(max-width:520px){
+ .islandDock{width:58vw;gap:6px}
+ .islandDock button{height:44px;padding:2px;font-size:clamp(12px,3.4vw,14px)}
+}
+@media(max-height:500px){
+ .islandDock{width:min(56vw,282px)}
+ .islandDock button{height:38px;font-size:12px}
+}
 </style></head><body>
 <section id="login"><main>
 <small>우리 둘의 겨울 산책</small><h1>꾸익 섬</h1>
@@ -200,7 +377,9 @@ body.online #switch{display:none}
 <div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
-<div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button><button id="use" hidden></button><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></footer>
+<div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
+<div class="fieldActions"><button id="use" hidden></button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button></div>
+<div class="islandDock"><button id="tools">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
 <div id="tips">WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판</div>
 <section id="atlas" hidden><button id="atlasMap">항해 지도</button><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
 <p>드래그로 회전 · 섬 선택 후 부두에서 출발</p>

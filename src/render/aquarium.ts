@@ -88,35 +88,57 @@ function reef(g:T.Group){
 
 // The fish, tail lobes, eyes and bubbles share a single dynamic draw call.
 function school(tank:T.Group){
- const cloud=new T.InstancedMesh(bead,new T.MeshStandardMaterial({roughness:.42}),8*8+14+8)
- cloud.frustumCulled=false
+ const cloud=new T.InstancedMesh(bead,new T.MeshStandardMaterial({roughness:.42}),8*12+14+8)
+ cloud.name='aquarium-school'
+ cloud.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ cloud.boundingSphere=new T.Sphere(new T.Vector3(0,1.56,1.61),2.33)
  cloud.count=0
  tank.add(cloud)
- const q=new T.Object3D(),tint=new T.Color()
- function add(c:number,x:number,y:number,z:number,w:number,h:number,d:number,angle=0){
-  q.position.set(x,y,z);q.scale.set(w,h,d);q.rotation.z=angle;q.updateMatrix()
+ const frame=new T.Object3D(),q=new T.Object3D(),tint=new T.Color()
+ let local=false
+ function add(c:number,x:number,y:number,z:number,w:number,h:number,d:number,angle=0,yaw=0){
+  q.position.set(x,y,z);q.scale.set(w,h,d)
+  q.rotation.set(0,yaw,angle,'YXZ')
+  q.updateMatrix()
+  if(local)q.matrix.premultiply(frame.matrix)
   cloud.setMatrixAt(cloud.count,q.matrix)
   cloud.setColorAt(cloud.count++,tint.setHex(c))
  }
  return (t:number,colors:readonly number[])=>{
   cloud.count=0
+  local=true
   for(let i=0;i<Math.min(8,colors.length);i++){
    const lane=i%4
    const phase=t*(.66+.071*lane)+lane*1.83+(i>=4?Math.PI:0)
-   const x=1.266*Math.sin(phase)
-   const y=1.024+.386*lane+.106*Math.sin(phase*2.47+i)
-   const z=1.654-.157*Math.cos(phase)
-   const s=Math.tanh(Math.cos(phase)*6),c=colors[colors.length>8?(i+Math.floor(t/12))%colors.length:i]!
-   const flick=.045*Math.sin(10*t+i)
-   add(c,x,y,z,.211,.121,.089)
-   add(cream,x+.015*s,y-.059,z,.144,.062,.074)
-   for(const sign of [-1,1])
-    add(c,x-.243*s,y+sign*.044,z+flick,.111,.05,.026,-sign*s*.546)
-   add(brass,x-.045*s,y+.096,z,.078,.049,.026,-s*.33)
-   add(c,x-.042*s,y-.027,z+.078,.069,.045,.027,s*.6+flick*3)
-   add(ink,x+.11*s,y+.024,z+.082,.03,.031,.018)
-   add(pearl,x+.115*s,y+.034,z+.098,.01,.01,.007)
+   const s=Math.sin(phase),c=Math.cos(phase)
+   const x=1.216*s*(1.195-.195*s*s)
+   const y=1.024+.386*lane+.076*Math.sin(phase*2.47+i)
+   const z=1.61-.166*c
+   // Follow the tangent in all three dimensions instead of flipping the fish
+   // at the end of each lane. Roll into the corner before the tail follows.
+   const vx=1.216*c*(1.195-.585*s*s),vz=.166*s
+   const yaw=Math.atan2(-vz,vx)
+   const pitch=.082*Math.cos(phase*2.47+i)
+   const beat=t*(8.5+.52*lane)+i+.61*Math.sin(2*phase)
+   frame.position.set(x,y,z)
+   frame.rotation.set(.21*s**5,yaw,pitch,'YXZ')
+   frame.scale.set(1-.04*lane,.85+.058*lane,1)
+   frame.updateMatrix()
+   const dye=colors[colors.length>8?(i+Math.floor(t/12))%colors.length:i]!
+   const sway=.37*Math.sin(beat-.88),sweep=.39*Math.sin(beat-1.55)
+   const tailZ=.09*Math.sin(sway)
+   add(dye,.023,0,0,.196,.116,.089)
+   add(cream,.037,-.056,0,.145,.063,.076)
+   add(dye,-.156,0,tailZ*.5,.095,.061,.048,0,sway)
+   add(brass,-.035,.096,0,.076,.052,.024,-.33)
+   for(let side=-1;side<=1;side+=2){
+    add(dye,-.268,side*.044,tailZ+.05*Math.sin(sweep),.098,.043,.021,-side*.51,sweep)
+    add(dye,-.03,-.022,side*.085,.077,.038,.024,.54+.2*Math.sin(beat),side*(.27+.2*Math.sin(beat-.43)))
+    add(ink,.128,.028,side*.073,.029,.031,.017)
+    add(pearl,.135,.038,side*.087,.009,.01,.007)
+   }
   }
+  local=false
   for(let j=0;j<14;j++){
    const u=(j*.381+t*(.25+.044*(j%3)))%1
    const r=.014+.028*Math.sin(u*Math.PI)

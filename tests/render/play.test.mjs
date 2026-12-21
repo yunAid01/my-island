@@ -22,3 +22,18 @@ test('each toy uses finite transforms, then clears without adding scene nodes',(
  play('',1,0,1)
  assert.ok(body.position.y>0&&props.visible)
 })
+
+test('toys meet the mitten during torso turns, steps and hit reactions',()=>{
+ const root=new T.Group(),body=new T.Group(),arms=[new T.Group(),new T.Group()]
+ const play=playground(root,body,arms,[],false)
+ const props=root.children[0]
+ root.add(body);body.add(...arms)
+ arms[1].position.set(.377,.81,0)
+ for(const game of ['hammer','bubbles'])for(const hit of [0,.4]){
+  body.rotation.set(.13,.16,-.08)
+  body.position.set(.04,.05,-.031)
+  play(game,.31,.31,hit)
+  const grip=arms[1].localToWorld(new T.Vector3(0,-.291,0))
+  assert.ok(props.children.some(tool=>tool.visible&&tool.getWorldPosition(new T.Vector3()).distanceTo(grip)<1e-6))
+ }
+})

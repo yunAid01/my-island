@@ -1,3 +1,4 @@
+import {finishMesh} from './finishes.ts'
 import {anatomy,groundForms,airForms} from './anatomy.ts'
 import {carve} from './carvings.ts'
 import * as T from 'three'
@@ -100,56 +101,124 @@ function wing(parent:T.Group,id:Region,s:number,color:number,trim:number){
   feather.rotation.set(s*Math.PI/2,(s<0?Math.PI:0)+s*(j-(count-1)*.5)*.29,0,'YXZ')
  }
  if(fan)carve('spark',hinge,cream,s*.62*width,.058,.19,.096,.021,.092)
+ hinge.traverse(m=>{if(m instanceof T.Mesh&&m.geometry.name==='wing')finishMesh(m,'feather')})
  batch(hinge)
  return hinge
 }
 
+// The encounter owns damage and loot. The rig only receives a visual cue,
+// using its last sampled scene time (shared online, session-local offline).
+const reactions=new WeakMap<T.Group,()=>void>()
+export function braceMonster(model:T.Group){reactions.get(model)?.()}
+
 export function monster(model:T.Group,id:Region,variant:number){
  const [coat,accent,flight,trim,pace,beat]=habitat[id]
  const air=variant===1,c=air?flight:coat,a=air?trim:accent
- const body=group(model),shell=group(body)
+ const body=group(model),shell=group(body),eyes=group(body,0,.061,.56)
  const flat=air&&id==='sky'
  const h=flat?.194:air?.37:.48
  const form=(air?airForms:groundForms)[id]
  const w=flat?.64:air?.41:id==='lava'?.65:id==='sky'?.45:id==='amazon'?.62:.54
  const torso=shape(body,anatomy(form),c,0,0,0,w,h,.54)
  torso.name='torso'
+ finishMesh(torso,id==='lava'?'coal':id==='ice'||id==='deep'?'glaze':air?'feather':'fur')
  carve('chest',shell,cream,0,-.29*h,.346,w*.79,h*.64,.214)
  crown(shell,id,air,c,a)
  for(const s of sides){
-  carve('eye',shell,ink,s*.17,.061,.56,.059,.076,.049)
-  carve('spark',shell,cream,s*.17-.01,.09,.61,.019)
+  carve('eye',eyes,ink,s*.17,0,0,.059,.076,.049)
+  carve('spark',eyes,cream,s*.17-.01,.029,.05,.019)
   carve('streak',shell,0xff967a,s*w*.55,-.03,.484,.061,.033,.054)
  }
  carve('beak',shell,air?0xffbe46:ink,0,-.04,.581,.069,.044,air?.095:.027)
- batch(shell)
+ shell.traverse(m=>{
+  if(!(m instanceof T.Mesh))return
+  if(m.geometry.name==='flame')finishMesh(m,'flame')
+  else if(m.geometry.name==='chest'||m.geometry.name==='ear')finishMesh(m,'fur')
+  else if(m.geometry.name==='wing'||m.geometry.name==='crest')finishMesh(m,'feather')
+ })
+ batch(shell);batch(eyes)
+ const impact=group(body,0,.13,.68)
+ for(const s of sides){
+  carve('spark',impact,0xffdb63,s*.34,.23,0,.082,.168,.042).rotation.z=-s*.58
+  carve('streak',impact,cream,s*.47,.05,0,.14,.041,.038).rotation.z=s*.16
+ }
+ batch(impact);impact.visible=false
+ let last=0,start=-Infinity
+ reactions.set(model,()=>{start=last})
+ // The attack cycle plays at 2.1x and the first hammer stroke lands at .53.
+ const contact=.53/2.1
+ function react(t:number,phase:number){
+  last=t
+  const age=t-start
+  const smooth=(a:number,b:number)=>T.MathUtils.smoothstep(age,a,b)
+  const tell=smooth(0,.17)*(1-smooth(.19,contact+.035))
+  const hit=smooth(contact-.016,contact+.077)*(1-smooth(.36,.62))
+  const settle=smooth(.41,.55)*(1-smooth(.55,.74))
+  const blink=T.MathUtils.smoothstep(Math.cos(phase*2.93),.986,1)
+  eyes.scale.y=1-.9*Math.max(blink,hit)
+  impact.visible=age>=contact&&age<.52
+  if(impact.visible){
+   impact.scale.setScalar(.45+.81*smooth(contact,.34)-1.26*smooth(.34,.52))
+   impact.position.y=.13+.19*smooth(contact,.52)
+  }
+  const recoil=id==='lava'&&!air?.108:air?.266:.184
+  body.position.z=.072*tell-recoil*hit+.036*settle
+  return {tell,hit,settle}
+ }
  if(air){
   const wings=sides.map(s=>wing(body,id,s,c,a))
+  const insect=id==='amazon'||id==='desert'
+  const glide=flat?.21:insect?.45:id==='ice'?.46:.66
   return (t:number,phase:number)=>{
-   const flap=Math.sin(t*beat+phase)
-   const glide=flat?.23:id==='ice'?.46:.67
-   wings.forEach((joint,i)=>joint.rotation.z=(i?1:-1)*(.14+glide*flap))
-   body.rotation.x=.087*Math.sin(t*beat+phase-.65)
-   return 1.49+.19*Math.sin(phase*3)-.041*flap
+   const {tell,hit,settle}=react(t,phase)
+   const cycle=t*beat+phase
+   // Rays flex slowly, insects scull fore and aft. Broad wings feather
+   // on the upstroke and briefly arrest their beat when startled.
+   const flap=Math.sin(cycle+.17*Math.sin(cycle))*(1-.68*hit)
+   const bank=.081*Math.sin(phase*2.4)
+   wings.forEach((joint,i)=>{
+    const sign=i?1:-1
+    joint.rotation.z=sign*(.14+glide*flap+.23*tell-.14*hit+.116*settle)
+    joint.rotation.y=sign*((insect?.46:flat?.04:.14)*Math.cos(cycle-.46)+.15*hit)
+    joint.rotation.x=(flat?.14:.085)*Math.sin(cycle-1.14)
+   })
+   body.rotation.x=.072*Math.sin(cycle-.65)+.21*tell-.31*hit+.083*settle
+   body.rotation.z=bank+.104*hit
+   return 1.49+.18*Math.sin(phase*3)-.041*flap-.091*tell+.144*hit-.024*settle
   }
  }
  const stance=id==='lava'?.346:id==='sky'?.168:id==='amazon'?.31:.246
- const feet=sides.map(s=>carve('paw',model,a,s*stance,.128,0,stance*.67,.128,id==='ice'?.299:.224))
+ const feet=sides.map(s=>{
+  const paw=carve('paw',model,a,s*stance,.128,0,stance*.67,.128,id==='ice'?.299:.224)
+  paw.name='monster-paw'
+  const leg=carve('paw',model,c,s*stance,.24,0,stance*.48,.13,.11)
+  return {paw,leg,s}
+ })
+ const spring=id==='moon'||id==='sky'||id==='squirrel'
+ const lift=id==='ice'?.062:spring?.154:.106
+ const reach=Math.min(.236,1.34/(pace+.55))
  return (t:number,phase:number)=>{
   const cycle=t*pace+phase
-  const push=Math.sin(cycle)
-  const spring=id==='moon'||id==='sky'||id==='squirrel'
-  const arc=spring?Math.max(0,push):0
-  const lift=Math.cos(cycle)
-  feet.forEach((foot,i)=>{
-   const sign=i?1:-1
-   foot.position.z=.052+sign*.18*push
-   foot.position.y=.128+.108*Math.max(0,sign*lift)
-  })
-  body.position.y=.591+.045*lift*lift+.092*arc
-  body.position.x=-(id==='lava'?.084:.058)*lift
-  body.rotation.z=.095*lift
-  body.rotation.x= .046*Math.sin(2*cycle)-.13*arc
+  const {tell,hit,settle}=react(t,phase)
+  const stride=1-.57*tell-.83*hit
+  const shift=Math.cos(cycle)*stride,push=Math.sin(cycle)*stride
+  body.position.y=.601+.042*shift*shift+(spring?.065:0)*Math.max(0,push)+.085*hit-.023*tell
+  body.position.x=-(id==='lava'?.084:.058)*shift
+  body.rotation.z=.089*shift+.067*hit
+  body.rotation.x=.046*Math.sin(2*cycle)-.062*Math.max(0,push)+.085*tell-.226*hit+.064*settle
+  // The supporting sole stays on the surface while the other swings.
+  // Each ankle is joined to the pelvis, including during the recoil.
+  for(const {paw,leg,s} of feet){
+   const up=Math.max(0,s*shift)
+   paw.position.z=.052+s*reach*push
+   paw.position.y=.128+lift*up*up
+   const z=body.position.z-paw.position.z
+   const y=body.position.y-.207-paw.position.y
+   leg.position.y=paw.position.y+y*.5
+   leg.position.z=paw.position.z+z*.5
+   leg.rotation.x=Math.atan2(z,y)
+   leg.scale.y=.5*Math.hypot(z,y)+.035
+  }
   return 0
  }
 }

@@ -59,14 +59,14 @@ export function labor(actor:T.Group,body:T.Group,head:T.Group,arms:T.Group[],leg
  const origin=new T.Vector3(),inverse=new T.Quaternion()
  set.visible=false
  return (action:string,t:number)=>{
-  // Called after normal gait sampling. Undo only fields that gait doesn't own.
+  set.visible=!!action
+  if(!action)return
+  // The actor releases its walking rig before entering a work pose.
   body.rotation.x=body.rotation.z=body.position.z=0
   legs.forEach((leg,i)=>{
    leg.rotation.y=leg.rotation.z=leg.position.z=0
    leg.position.x=i?.18:-.18
   })
-  set.visible=!!action
-  if(!action)return
   const pulse=(a:number,b:number)=>T.MathUtils.smoothstep(t,a,b)
   const ready=pulse(0,.26)*(1-pulse(1.31,1.65))
   const water=action==='water'

@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Scene} from 'three'
+import {petTeams} from '../../src/render/pet-teams.ts'
+import {openProfile} from '../../src/render/profile.ts'
+const visible=(pet,name)=>{
+ let found=false
+ pet.root.traverseVisible(node=>{if(node.name===name)found=true})
+ return found
+}
+test('the mirrored outfit follows its pet on the island and never touches the other owner',async()=>{
+ for(const role of [0,1]){
+  const profile=await openProfile(role,null,{getItem:()=>null,setItem(){}},()=>{})
+  const {pets,teams,change,observe,packet}=petTeams(new Scene(),profile)
+  assert.equal(teams[0].pets.length,3)
+  assert.equal(teams[1].pets.length,2)
+  const yun=teams[0].pets[0],park=teams[1].pets[0]
+  assert.ok(visible(yun,'wool-hood')&&!visible(park,'wool-hood'))
+  const own=role?'park':'boksul',peer=role?'boksul':'park'
+  change(role,own,'bunny')
+  assert.ok(visible(teams[role].pets[0],'bunny-hood'))
+  const saved=structuredClone(profile.state)
+  observe({role:1-role,petOutfits:{[peer]:'sheep',[role?'plaza':'dragon']:'bunny'}})
+  assert.ok(visible(teams[1-role].pets[0],'wool-hood'))
+  assert.ok(visible(pets[1-role],'bunny-hood'))
+  assert.ok(!visible(pets[role],'bunny-hood'))
+  assert.deepEqual(profile.state,saved)
+  assert.equal(packet(role).petOutfits[peer],undefined)
+  observe({role:1-role,boksul:role?'pajamas':undefined})
+  assert.ok(!visible(teams[1-role].pets[0],'wool-hood'))
+  assert.ok(!visible(pets[1-role],'bunny-hood'))
+  assert.ok(visible(teams[role].pets[0],'bunny-hood'))
+ }
+})

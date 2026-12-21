@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {trail} from '../src/world/parade.ts'
+import {viewYaw} from '../src/world/view.ts'
 
 test('pets round a corner in order, settle and reset on arrival',()=>{
  const follow=trail(-1)
@@ -25,4 +26,91 @@ test('a front-facing walk fans out on open ground',()=>{
  let pair
  for(let i=0;i<100;i++)pair=step({x:0,z:i/12},'home',1/60,()=>0)
  assert.ok(pair[0].x>1&&pair[1].x>pair[0].x+.6)
+})
+
+test('Yun keeps Boksul nearest without losing either of the two older companions',()=>{
+ const follow=trail(-1,3),other=trail(1)
+ const check=owner=>{
+  const team=follow(owner,'home',1/60,()=>0)
+  assert.equal(team.length,3)
+  const distance=team.map(p=>Math.hypot(p.x-owner.x,p.z-owner.z))
+  assert.ok(distance[0]>1.1&&distance[0]<1.9)
+  assert.ok(distance[1]>distance[0]&&distance[2]>distance[1])
+  const across=team.map(p=>(p.x-owner.x)*Math.cos(viewYaw)-(p.z-owner.z)*Math.sin(viewYaw))
+  assert.ok(across[0]<-1,'Yun should not obscure Boksul')
+  assert.ok(across[1]<across[0]-.7&&across[2]<across[1]-.7)
+  for(const [i,p] of team.entries()){
+   for(const q of team.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1)
+   assert.ok(Math.abs(across[i])<4.35,'fits a portrait camera')
+  }
+ }
+ check({x:-.86,z:1.6})
+ assert.equal(other({x:.86,z:1.6},'home',1/60,()=>0).length,2)
+ for(let i=1;i<=110;i++)follow({x:i/12,z:1.6},'home',1/60,()=>0)
+ for(let i=1;i<=110;i++)follow({x:110/12,z:1.6+i/12},'home',1/60,()=>0)
+ for(let i=1;i<=90;i++)follow({x:110/12,z:1.6+110/12},'home',1/60,()=>0)
+ check({x:110/12,z:1.6+110/12})
+})
+
+test('both pet groups stay in single file on arrival, even beside a walkable bank',async()=>{
+ const {ids}=await import('../src/world/terrain.ts')
+ const {landing,ground}=await import('../src/world/journey.ts')
+ const {harbor}=await import('../src/world/harbor.ts')
+ const teams=[trail(-1,3),trail(1)]
+ for(const id of ids)for(let seed=0;seed<100;seed++){
+  const port=harbor(id,seed)
+  const floor=(x,z)=>ground(id,seed,x,z)
+  for(const [role,owner] of landing(id,seed).entries()){
+   const where=id+'/'+seed+' role '+role
+   const team=teams[role](owner,where,1/60,floor,undefined,port)
+   assert.equal(team.length,role?2:3)
+   let previous=owner
+   for(const p of team){
+    assert.equal(p.distance,0,where)
+    assert.equal(p.y,floor(p.x,p.z),where)
+    assert.equal(p.y,owner.y,where)
+    assert.ok(Math.abs(p.x-port.x)<1.53&&p.z>=port.start,where)
+    assert.ok(previous.z-p.z>1,where)
+    previous=p
+   }
+  }
+ }
+})
+
+test('porch visitors keep all pets outside the speaker silhouette and resume the same trail',async()=>{
+ const {lanes,visitorMark,greetingView,walkAt}=await import('../src/world/neighbor-walk.ts')
+ const {ground}=await import('../src/world/journey.ts')
+ const {homeLots}=await import('../src/world/community.ts')
+ const floor=(x,z)=>homeLots.some(([a,b])=>Math.abs(x-a)<2.04&&Math.abs(z-b)<1.86)||
+  Math.abs(x-10)<2.65&&Math.abs(z-7.4)<1.52?null:ground('home',0,x,z)
+ for(const lane of lanes)for(const role of [0,1])for(const mode of ['local','online','group']){
+  const groupShot=mode==='group'
+  const owner=mode==='local'?{x:lane.x,z:lane.z+1.95}:visitorMark(lane,role)
+  const point=mode==='local'?walkAt(lane,lane.period*role/2):lane
+  const view=greetingView(point,owner)
+  const {x,z}=groupShot?{x:0,z:1}:view
+  const across=p=>(p.x-point.x)*z-(p.z-point.z)*x
+  const step=role?trail(1):trail(-1,3)
+  const tick=shot=>step(owner,'home',1/60,floor,shot).map(p=>({...p}))
+  let before
+  for(let i=0;i<90;i++)before=tick()
+  let pair=before
+  for(let i=0;i<100;i++){
+   const next=tick({point,view,groupShot})
+   next.forEach((p,j)=>{
+    assert.equal(p.y,floor(p.x,p.z))
+    assert.ok(Math.hypot(p.x-pair[j].x,p.z-pair[j].z)<=8/60+.00001,'no teleport')
+   })
+   pair=next
+  }
+  assert.equal(pair.length,role?2:3)
+  for(const [i,p] of pair.entries()){
+   for(const q of pair.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1)
+   assert.ok(Math.sign(across(owner))*across(p)>Math.abs(across(owner))+.4,lane.place+' '+mode)
+   assert.ok(Math.cos(p.yaw-Math.atan2(point.x-p.x,point.z-p.z))>.99)
+   assert.ok(p.distance<.001)
+  }
+  for(let i=0;i<100;i++)pair=tick()
+  pair.forEach((p,j)=>assert.ok(Math.hypot(p.x-before[j].x,p.z-before[j].z)<.01))
+ }
 })

@@ -38,6 +38,16 @@ function journal(book){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
+ if(Object.hasOwn(value,'petOutfits')){
+  const allowed=role===0?['boksul','tiger','curl','plaza']:['park','wawa','dragon']
+  if(!record(value.petOutfits)||!Object.entries(value.petOutfits).every(([id,look])=>
+   allowed.includes(id)&&['base','sheep','bunny'].includes(look)))return false
+  keys.push('petOutfits')
+ }
+ if(Object.hasOwn(value,'boksul')){
+  if(role!==0||!['sheep','pajamas'].includes(value.boksul))return false
+  keys.push('boksul')
+ }
  if(Object.hasOwn(value,'looks')){
   if(!fixed(value.looks,5,(n,i)=>natural(n)&&n<[3,2,3,3,4][i]))return false
   keys.push('looks')

@@ -7,3 +7,6 @@ coverage/
 *.blend1
 
 private/
+.local-only/
+screen-*.jpg
+motion.glb

@@ -44,6 +44,7 @@ export function angling(scene:T.Scene){
  // segment in local space so the grip, tip and hook remain coincident.
  const count=8,cord=10
  const rig=new T.InstancedMesh(tube,new T.MeshStandardMaterial(),count+cord)
+ rig.name='rod-line'
  rig.frustumCulled=false
  for(let i=0;i<rig.count;i++)rig.setColorAt(i,new T.Color(i>=count?cream:i%3===1?red:gold))
  root.add(rig)
@@ -105,11 +106,14 @@ export function angling(scene:T.Scene){
   if(landed){
    const mouth=display(name,color,t+.46*reel)
    const {pose,lift}=celebrate(t)
-   const take=ease((t-.78)/.28)
-   const flick=.31*(1-take)+.08
-   fish.rotation.set(.22*Math.cos(17*t),.21*Math.sin(18*t),-Math.PI/2*(1-take)+flick*Math.sin(23*t))
+   const take=ease((t-.8)/.27)
+   const impulse=Math.exp(-3.7*Math.max(0,t-.46))
+   const flick=.052+.305*impulse
+   const follow=.052*Math.sin(t*3.4)
+   fish.rotation.set(follow+.19*impulse*Math.cos(17*t),-.16*take+.21*impulse*Math.sin(18*t),
+    -Math.PI/2*(1-take)+flick*Math.sin(23*t))
    fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
-   fish.position.lerp(point.set(0,.97+lift,.61),take)
+   fish.position.lerp(point.set(0,.97+lift+.024*pose*Math.sin(t*4.6),.61),take)
   }
   const show=landed&&t>.65
   grip.visible=rig.visible=!net&&(!landed||t<.8)

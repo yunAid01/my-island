@@ -1,3 +1,5 @@
+import {playerCycle} from '../world/stride.ts'
+import {strideLeg} from './stride-rig.ts'
 import type {Tool} from '../world/equipment.ts'
 import {carriedTools} from './carried-tools.ts'
 import {playground} from './playground.ts'
@@ -8,7 +10,7 @@ import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
 import * as T from 'three'
-import {group,box,batch} from './toys.ts'
+import {group,batch} from './toys.ts'
 
 const skin=0xffe4bd,ivory=0xfff6d8
 function wardrobe(body:T.Group,park:boolean,cloth:number){
@@ -26,8 +28,7 @@ export function friend(scene:T.Scene,park:boolean){
  head.name='portrait-head';body.name='portrait-body'
  const hair=park?0x3b302c:0x241f29,cloth=park?0xb3e579:0x55cede
  const express=face(head,park),shirt=wardrobe(body,park,cloth)
- const cap=tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
- cap.material=new T.MeshStandardMaterial({color:hair,roughness:.63})
+ tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
  const knot=group(head,.546,-.13,-.484)
  if(park){
   tailored(knot,'pouch',0xd15540,.018,0,0,0.276,0.274,0.228)
@@ -35,6 +36,7 @@ export function friend(scene:T.Scene,park:boolean){
  }
  const sleeves:T.MeshStandardMaterial[]=[]
  const legs:T.Group[]=[],arms:T.Group[]=[]
+ const limbs:ReturnType<typeof strideLeg>[]=[]
  for(const s of [-1,1]){
   tailored(head,'ear',skin,s*.724,-.061,0,0.268,0.336,0.226)
   tailored(head,'ear',0xf6b78e,s*.775,-.059,.086,0.11,0.152,0.046)
@@ -44,12 +46,10 @@ export function friend(scene:T.Scene,park:boolean){
   tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
   tailored(arm,'mitt',skin,0,-.291,0,0.224,0.256,0.23)
   tailored(arm,'mitt',skin,-s*.083,-.267,.068,0.116,0.138,0.128)
-  const leg=group(body,s*.18,.4,0)
-  tailored(leg,'shirt',0x344666,0,-.111,0,.298,.289,.312)
-  tailored(leg,'shoe',park?0xc44839:0x73432d,0,-.269,.05,.316,.226,.445)
-  tailored(leg,'brim',ivory,0,-.367,.052,.323,.066,.451)
-  for(let j=0;j<2;j++)box(leg,ivory,0,-.206-j*.026,.139+j*.051,.143,.02,.038)
-  batch(leg);batch(arm)
+  const limb=strideLeg(body,s,park)
+  limbs.push(limb)
+  const leg=limb.leg
+  batch(arm)
   arms.push(arm);legs.push(leg)
  }
  function dress(t:number,wave:boolean){
@@ -58,17 +58,25 @@ export function friend(scene:T.Scene,park:boolean){
   const dye=shirt.visible?cloth:head.userData.sleeve
   sleeves.forEach(m=>m.color.setHex(dye))
   seated.tint(dye)
-  knot.rotation.x=.13*Math.sin(t*3.2)+.21*Math.sin(phase)
+  knot.rotation.x=.095*Math.sin(t*3.2)+.23*follow
+  knot.rotation.z=-.07*follow
  }
- let phase=0
+ let follow=0
+ const cycle=playerCycle()
  const seated=ridingLimbs(root,park)
+ function releaseStride(){
+  body.position.set(0,0,0)
+  body.rotation.set(0,0,0)
+  for(const limb of limbs)limb.neutral()
+ }
  const held=carriedTools(arms[0]!)
  const play=playground(root,body,arms,legs,park),work=labor(root,body,head,arms,legs)
  return {root,play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0)held.hide()
+  if(['picnic','chair','swing','sled','dance','bounce'].includes(args[0]))releaseStride()
   play(...args)
  },work(action:string,t:number){
-  if(action)held.hide()
+  if(action){held.hide();releaseStride()}
   work(action,t)
  },cheer(t:number,lift:number,pose:number){
   if(pose<=0)return
@@ -85,7 +93,7 @@ export function friend(scene:T.Scene,park:boolean){
  },ridePose(t:number,inverse:T.Quaternion,sit=1){
   held.hide()
   seated.rig.visible=true
-  body.position.y=0;body.rotation.y=0;head.position.y=1.39
+  releaseStride();head.position.y=1.39
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   dress(t,false)
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
@@ -93,20 +101,23 @@ export function friend(scene:T.Scene,park:boolean){
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
   seated.rig.visible=false;head.rotation.y=0
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
-  phase=(phase+distance*Math.PI/0.87)%(Math.PI*2)
-  const swing=Math.sin(phase)*walk
-  body.position.y=-.046*swing*swing
-  body.rotation.y=-.09*swing
-  head.position.y=1.39+.012*Math.sin(t*3)
-  head.rotation.x=-.22+.035*Math.sin(3*t)
-  head.rotation.z=wave?.13*Math.sin(t*7):swing*.045
+  const gait=cycle(t,distance,walk>0)
+  const swing=gait.arms,run=gait.run*gait.weight
+  const breath=Math.sin(t*2.68+(park?1.37:0))
+  const lean=.047*gait.weight+.069*run
+  body.rotation.set(lean,-.134*gait.torso,-.042*gait.shift)
+  body.position.set(.037*gait.shift,gait.rise,-.4*Math.sin(lean))
+  head.position.y=1.39+.011*breath-.24*gait.rise
+  head.rotation.x=-.22+.027*breath-.74*lean-.11*gait.rise
+  head.rotation.y=.097*gait.torso+.068*Math.sin(t*1.21)*(1-gait.weight)
+  head.rotation.z=wave?.13*Math.sin(t*7):.063*gait.shift
+  follow=(gait.shift-.52*gait.torso)
   dress(t,wave)
-  legs.forEach((leg,i)=>{
+  limbs.forEach(l=>l.step(gait.phase,gait.run,gait.weight))
+  arms.forEach((arm,i)=>{
    const s=i?1:-1
-   leg.position.y=.4+.085*Math.max(0,s*Math.cos(phase))*walk
-   leg.rotation.x=-s*swing*.59
-   arms[i]!.rotation.x=s*swing*.52
-   arms[i]!.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*.255
+   arm.rotation.x=s*swing*(.52+.21*run)-lean
+   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
   })
   held.update(tool,t,swing)
  }}
