@@ -45,7 +45,7 @@ export function friend(scene:T.Scene,park:boolean){
   tailored(head,'ear',0xf6b78e,s*.775,-.059,.086,0.11,0.152,0.046)
   const arm=group(body,s*.377,.81,0)
   const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
-  sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
+  sleeve.material=sleeve.material.clone();sleeve.material.userData.animatedSleeve=true;sleeves.push(sleeve.material)
   tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
   tailored(arm,'mitt',skin,0,-.291,0,0.224,0.256,0.23)
   tailored(arm,'mitt',skin,-s*.083,-.267,.068,0.116,0.138,0.128)
@@ -58,7 +58,7 @@ export function friend(scene:T.Scene,park:boolean){
  function dress(t:number,wave:boolean){
   express(t,wave)
   shirt.visible=!syncOutfit(head)
-  const dye=shirt.visible?cloth:head.userData.sleeve
+  const dye=shirt.visible?(head.userData.guestColor??cloth):head.userData.sleeve
   sleeves.forEach(m=>m.color.setHex(dye))
   seated.tint(dye)
   knot.rotation.x=.095*Math.sin(t*3.2)+.23*follow
