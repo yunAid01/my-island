@@ -13,6 +13,51 @@ import {gardenLane} from '../../src/world/community.ts'
 import {height} from '../../src/world/terrain.ts'
 import {poolRadius} from '../../src/render/home-cascade.ts'
 import {village} from '../../src/render/village.ts'
+import {barbecueReserved} from '../../src/world/barbecue.ts'
+import {tailorReserved} from '../../src/world/tailor-shop.ts'
+import {nurseryReserved} from '../../src/world/boksul-yard.ts'
+import {groves,homeHeight} from '../../src/world/home.ts'
+
+test('four Blender silhouettes reuse exactly the existing groves, separate from harvest trees',()=>{
+ const scene=new Scene(),m=new Matrix4(),anchors=[]
+ const tick=breeze(scene)
+ const woods=scene.getObjectByName('woodland')
+ assert.ok(woods)
+ assert.deepEqual(woods.children.map(mesh=>mesh.name).sort(),['birch','maple','pine','willow'])
+ assert.equal(new Set(woods.children.map(m=>m.material)).size,1)
+ for(const mesh of woods.children){
+  assert.ok(mesh.isInstancedMesh&&mesh.count>=2)
+  assert.ok(mesh.geometry.index.count/3<5000)
+  assert.ok(mesh.geometry.boundingBox.max.y>6)
+  assert.ok(mesh.geometry.boundingBox.min.y<0)
+  assert.ok(new Set(mesh.geometry.attributes.color.array).size>10)
+  for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,m)
+   const [x,y,z]=m.elements.slice(12,15)
+   assert.ok(Math.abs(y-homeHeight(x,z))<1e-5)
+   anchors.push([x,z])
+  }
+ }
+ assert.deepEqual(anchors.sort(),groves.slice().sort())
+ tick(5)
+})
+
+test('tall meadow plumes and low runners leave the new village lots clear',()=>{
+ const scene=new Scene(),m=new Matrix4()
+ breeze(scene)
+ const root=scene.getObjectByName('wild-grass')
+ for(const name of ['runner','plume']){
+  const geo=root.getObjectByName(name)?.geometry
+  assert.ok(geo,name)
+  geo.computeBoundingBox()
+  assert.ok(name==='runner'?geo.boundingBox.max.y<.3:geo.boundingBox.max.y>1.1)
+ }
+ for(const mesh of root.children)for(let i=0;i<mesh.count;i++){
+  mesh.getMatrixAt(i,m)
+  const x=m.elements[12],z=m.elements[14]
+  assert.ok(!barbecueReserved(x,z)&&!tailorReserved(x,z)&&!nurseryReserved(x,z))
+ }
+})
 
 test('the village border has low flowering rosettes and grass receives indirect light at night',()=>{
  const scene=new Scene(),sky=daylight(scene,512)

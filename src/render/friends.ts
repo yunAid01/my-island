@@ -9,6 +9,7 @@ import {playground} from './playground.ts'
 import {labor} from './labor.ts'
 import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
+import {syncPlayerClothes} from './player-clothes.ts'
 import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
@@ -60,8 +61,9 @@ export function friend(scene:T.Scene,park:boolean){
  }
  function dress(t:number,wave:boolean){
   express(t,wave)
-  shirt.visible=!syncOutfit(head)
-  const dye=shirt.visible?(head.userData.guestColor??cloth):head.userData.sleeve
+  const travelling=syncOutfit(head),selected=syncPlayerClothes(root,travelling)
+  shirt.visible=!travelling&&selected===undefined
+  const dye=travelling?head.userData.sleeve:selected??head.userData.guestColor??cloth
   sleeves.forEach(m=>m.color.setHex(dye))
   seated.tint(dye)
   knot.rotation.x=.095*Math.sin(t*3.2)+.23*follow

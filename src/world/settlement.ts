@@ -24,6 +24,12 @@ export type Settlement=ReturnType<typeof fresh> & {
  decor?:Decor,eastFarm?:boolean
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
+// Tools, quests and shops share the same settlement even after another tab saves.
+// Drop absent optional upgrades as well as replacing the saved resources.
+export function refreshSettlement(current:Settlement,next:Settlement){
+ for(const key of Object.keys(current))if(!Object.hasOwn(next,key))Reflect.deleteProperty(current,key)
+ Object.defineProperties(current,Object.getOwnPropertyDescriptors(next))
+}
 export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s

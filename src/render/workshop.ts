@@ -24,7 +24,7 @@ import {drawCrest} from './island-crest.ts'
 import type {Walk} from './autowalk.ts'
 import {market,shop} from './market.ts'
 import * as T from 'three'
-import {crops,duration,perform,prices,produceName,rice,settlement,stage,upgradeCost,type Action} from '../world/settlement.ts'
+import {crops,duration,perform,prices,produceName,rice,refreshSettlement,settlement,stage,upgradeCost,type Action} from '../world/settlement.ts'
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
 import {settlementView,site} from './settlement-view.ts'
@@ -57,7 +57,8 @@ export function workshop(ctx:Host){
   book.restore(raw)
   return settlement(raw)
  }
- let s=ctx.profile?.state.home??load(),page=-1,seed=0,patch=0,lastSecond=-1
+ const s=ctx.profile?.state.home??load()
+ let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
  const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
@@ -427,7 +428,7 @@ export function workshop(ctx:Host){
   act({type:type as Action['type'],i,crop:seed})
  }
  panel.onclose=ctx.reset
- if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){s=load();yard.refresh();decor.refresh();if(panel.open)show(page)}})
+ if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){refreshSettlement(s,load());yard.refresh();decor.refresh();if(panel.open)show(page)}})
  function tick(t:number){
   // A delayed reply may land between slow frames. Publish pose zero first.
   if(job&&start===undefined)start=t

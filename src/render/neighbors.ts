@@ -1,3 +1,4 @@
+import {neighborStationery} from './neighbor-stationery.ts'
 import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
 import {cottageVisit} from './cottage-visit.ts'
@@ -31,7 +32,7 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void){
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number){
  const visitors=botta(scene)
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
@@ -75,7 +76,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  })
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
- const cottage=cottageVisit(panel)
+ neighborStationery(panel)
+ const cottage=cottageVisit(panel,wearing)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -103,6 +105,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   for(const person of [people[1]!,people[0]!,...people.slice(2)]){
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
+   row.dataset.neighbor=person.id
    place.textContent=person.lane.place
    function go(arrive:()=>void){
     panel.close()
@@ -116,7 +119,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    row.append(name,place,visit,home);list.append(row)
   }
   const help=document.createElement('p')
-  help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민에게 하루 두 가지 부탁을 받을 수 있어요. 자정에 새 부탁이 찾아와요.'
+  help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민마다 한 시간에 한 번 새 부탁을 받을 수 있어요. 진행 상황은 퀘스트 북에 적어 둘게요.'
   const meet=button('visitBotta','방문객 · 유튜버 보따 만나기',()=>{
    panel.close()
    walkTo(visitors.spot.x,visitors.spot.z,visitors.meet)
@@ -129,6 +132,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   view=undefined
   panel.classList.add('talking')
   heading.textContent=person.name
+  panel.dataset.neighbor=person.id
   const line=document.createElement('p'),actions=document.createElement('div')
   line.className='neighborLine'
   line.setAttribute('aria-live','polite')

@@ -1,6 +1,10 @@
+import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {gardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
+import {nurseryReserved} from '../world/boksul-yard.ts'
+import {tailorReserved} from '../world/tailor-shop.ts'
+import {barbecueReserved} from '../world/barbecue.ts'
 import {fields} from '../world/fields.ts'
 import {span,rise} from '../world/harbor.ts'
 import {bridge} from '../world/home.ts'
@@ -13,25 +17,27 @@ import {skyFor} from './daylight.ts'
 import {poolRadius} from './home-cascade.ts'
 import {group} from './toys.ts'
 
-type Habit='sedge'|'plantain'|'foxtail'
+type Habit='sedge'|'plantain'|'foxtail'|'runner'|'plume'
 // All dimensions here are in player units. Fold each blade along a lighter
 // midrib, then curve its outer half away from the crown.
 export function tuft(habit:Habit){
  const positions:number[]=[],colors:number[]=[],weights:number[]=[],indices:number[]=[]
- const low=new T.Color(0x54883e),high=new T.Color(habit==='plantain'?0xa7d95e:0xe2ee83)
- const straw=new T.Color(0xffdc87),tint=new T.Color()
+ const runner=habit==='runner',plume=habit==='plume'
+ const low=new T.Color(runner?0x287452:0x54883e),high=new T.Color(runner?0x78ceb2:habit==='plantain'?0xa7d95e:0xe2ee83)
+ const straw=new T.Color(plume?0xffedbf:0xffdc87),tint=new T.Color()
  function vertex(x:number,y:number,z:number,light:number,fold:number,seed=false){
   positions.push(x,y,z)
-  weights.push(Math.max(0,y)**1.8)
+  weights.push(Math.max(0,y)**1.8*(plume?.71:1))
   tint.copy(low).lerp(seed?straw:high,light).multiplyScalar(fold)
   colors.push(tint.r,tint.g,tint.b)
  }
  const broad=habit==='plantain'
- const profile=broad?[[0,.022],[.42,.112],[.78,.107]] as const:[[0,.046],[.57,.054]] as const
- for(let i=0;i<(broad?7:6);i++){
+ const profile=runner?[[0,.009],[.54,.014],[.68,.08],[.88,.093]] as const:
+  broad?[[0,.022],[.42,.112],[.78,.107]] as const:[[0,.046],[.57,.054]] as const
+ for(let i=0;i<(runner?5:broad?7:6);i++){
   const angle=i*2.4,dx=Math.cos(angle),dz=Math.sin(angle)
   const reach=(broad?.42:.39)*(1-.091*i)
-  const size=(broad?.36:.57)*(.76+.25*Math.cos(i*4.6)+.045*i)
+  const size=(runner?.135:plume?.82:broad?.36:.57)*(.76+.25*Math.cos(i*4.6)+.045*i)
   for(const [t,w] of profile){
    const k=weights.length,r=.02+reach*t*t,y=size*t+.29*reach*Math.sin(Math.PI*t)
    for(const edge of [-1,0,1]){
@@ -43,6 +49,26 @@ export function tuft(habit:Habit){
   const k=weights.length
   vertex(dx*(reach+.02),size,dz*(reach+.02),.8-.11*(i%3),1)
   indices.push(k-3,k-2,k,k-2,k-1,k)
+ }
+ if(plume){
+  // The two arched culms carry alternating spikelets rather than solid cones.
+  for(const side of [-1,1]){
+   const h=side<0?1.02:1.24
+   for(const t of [0,.42,.7,.85,1]){
+    const x=side*.205*t*t,z=side*.09*t,k=weights.length
+    for(const edge of [-1,1])vertex(x+.014*edge,t*h,z,t,1,t>.7)
+    if(t)indices.push(k-2,k-1,k,k,k-1,k+1)
+   }
+   for(let j=0;j<11;j++){
+    const t=.68+j*.028,x=side*.205*t*t,z=side*.09*t,y=h*t,k=weights.length
+    const a=j*2.4,dx=Math.cos(a)*(.107-j*.006),dz=Math.sin(a)*(.107-j*.006)
+    vertex(x,y,z,.73,.93,true)
+    vertex(x+dx*.6-dz*.32,y+.056,z+dz*.6+dx*.32,.91,1.08,true)
+    vertex(x+dx,y+.14,z+dz,1,1,true)
+    vertex(x+dx*.6+dz*.32,y+.056,z+dz*.6-dx*.32,.78,.95,true)
+    indices.push(k,k+1,k+2,k,k+2,k+3)
+   }
+  }
  }
  if(habit==='foxtail'){
   // Three leaning stems, each with a short spindle of ripe seed.
@@ -133,26 +159,32 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
  })
  let seed=9402
  function random(){seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296}
- const clusters:Record<Habit,{matrix:T.Matrix4,color:T.Color}[]>={sedge:[],plantain:[],foxtail:[]}
+ const clusters:Record<Habit,{matrix:T.Matrix4,color:T.Color}[]>={sedge:[],plantain:[],foxtail:[],runner:[],plume:[]}
  const plant=new T.Object3D(),warm=new T.Color(0xffefb7)
  for(let k=0;k<8200;k++){
   const u=random()*40-20,v=random()*40-20,y=height('home',u,v,0)
   const patch=Math.sin(1.8*u+Math.cos(v))+Math.cos(v*1.6+.8*u)
   if(y<-.05||y>2||patch<-.69||!free(u,v))continue
   if([-.12,.12].some(d=>Math.abs(height('home',u+d,v,0)-y)>.062||Math.abs(height('home',u,v+d,0)-y)>.062))continue
-  const choice=random(),kind=choice<.075?'foxtail':choice<.33?'plantain':'sedge'
+  const choice=random(),kind=choice<.075?'foxtail':choice<.33?'plantain':choice<.49?'runner':
+   choice<.64&&patch>.5&&Math.hypot(u,v)>5?'plume':'sedge'
   const scale=.63+.4*random()+.087*patch
   plant.position.set(u*span,y*rise-.034,v*span)
   plant.rotation.y=random()*Math.PI*2
   plant.scale.set(scale,scale*(.8+.44*random()),scale)
   plant.updateMatrix()
   const color=new T.Color(0xc2efca).lerp(warm,random()).multiplyScalar(.87+.22*random())
+  // Filter after sampling so changing a lot never reseeds the surrounding field.
+  const {x,z}=plant.position
+  if(nurseryReserved(x,z,1)||[-1,1].some(dx=>[-1,1].some(dz=>
+   tailorReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz))))continue
   clusters[kind].push({matrix:plant.matrix.clone(),color})
  }
- for(const kind of ['sedge','plantain','foxtail'] as const){
+ for(const kind of ['sedge','plantain','foxtail','runner','plume'] as const){
   const patches=clusters[kind],mesh=new T.InstancedMesh(tuft(kind),material,patches.length)
   mesh.name=kind
   patches.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
+  sceneryBatch(mesh)
   root.add(mesh)
  }
 }

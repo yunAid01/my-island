@@ -3,19 +3,23 @@ import {span} from '../world/harbor.ts'
 import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
+import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
  const lots=settle(id,seed).residents
+ const retreat=id==='home'?null:retreatSites(id,seed)
  const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
  let n=seed+136
  const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  const cone=new T.ConeGeometry(1,1,6)
  const pillar=new T.CylinderGeometry(.78,1,1,7)
  const boulder=new T.DodecahedronGeometry(1,0)
- const at=(x:number,z:number)=>{
+ const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
+  // Consume the same random draws even when a prop is outside the visible set.
+  if(!fixed&&retreat&&retreatReserved(retreat,x*span,z*span))g.removeFromParent()
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
   return g
  }
@@ -27,7 +31,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    shape(g,boulder,0x746e90,0,.34*w,0,w*.74,w,w*.6).rotation.y=i
    if(i%5===0)for(let j=-1;j<=1;j++)shape(g,pillar,j?0x93dcf7:0xdcbbff,j*.097,.34,0,.11,.94-.32*Math.abs(j),.1).rotation.z=-j*.42
   }
-  const station=at(-5.9,-4)
+  const station=at(-5.9,-4,true)
   shape(station,pillar,0x52445f,0,1.31,0,.57,2.72,.57)
   for(let j=-3;j<=3;j++)box(station,j%2?0xcfcae6:0x806fc2,j*.35,2.61+j*j*.09,0,.37,.163,1.68).rotation.z=j*.4
   box(station,0xffc462,0,3.1,0,.062,1.2,.068)
@@ -75,7 +79,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
-   const g=at(x,z)
+   const g=at(x,z,true)
    for(let j=0;j<10;j++){
     const s=w*(1-j*.09)
     box(g,j===9?0xffd540:0xdf9347,0,j===0?-1.56:j*w*.098-.24,0,s,j===0?3.12+w*.2:w*.2,s)
@@ -84,7 +88,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   palm(-3.4,1);palm(-3.6,2);palm(3.55,.7)
  }
  if(id==='squirrel'){
-  const g=at(0,-1)
+  const g=at(0,-1,true)
   shape(g,pillar,0x84452a,0,2,0,1.55,5.6,1.55)
   for(let i=0;i<11;i++){
    const a=i*2.4,r=2.65-i*.18

@@ -10,12 +10,13 @@ import {cottageShell} from './cottage-shell.ts'
 import {residentHome} from './resident-home.ts'
 import {cottageActivity} from './cottage-activities.ts'
 import {contactShade} from './daylight.ts'
+import {dressPlayer} from './player-clothes.ts'
 
 type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
 export function visitScene(owner:Resident,player:Visitor,id:string){
- const {plan,root,welcome}=residentHome(id),scene=new T.Scene(),camera=new T.OrthographicCamera(-6,6,5,-5,.1,80)
+ const {plan,root,welcome}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
  const stay=welcome(owner),actor=player.root
  scene.add(root,actor)
@@ -24,22 +25,64 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
  const shadow=group(scene)
  contactShade(shadow,1.45)()
  const p=actor.position
- let aspect=0
- function frame(t:number,dt:number,x:number,z:number,width:number,height:number){
-  const moved=moveVisitor(plan,p,x,z,dt)
-  if(x||z)actor.rotation.y=Math.atan2(x,z)
-  player.animate(t,moved>.001?1:0,false,moved)
-  shadow.position.copy(p)
-  stay.tick(dt,p)
-  const ratio=width/Math.max(1,height)
-  if(aspect!==ratio){
-   aspect=ratio
-   const h=Math.max(5.65,5.38/aspect)
-   camera.left=-h*aspect;camera.right=h*aspect;camera.bottom=-h;camera.top=h
-   camera.position.set(0,12.82,15)
-   camera.lookAt(0,1.82,0)
-   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ const hostShade=group(scene)
+ contactShade(hostShade,1.6)()
+ const previous=new T.Vector3(),look=new T.Vector3(),eye=new T.Vector3(),focus=new T.Vector3()
+ const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ let facing=0,last:Spot['kind']|undefined,mode=0
+ function frame(t:number,dt:number,x:number,z:number,width:number,height:number,activity?:Spot['kind'],step=0,view=0){
+  const ratio=width/Math.max(1,height),s=Math.sign(plan.host.x)
+  const tan=.334/Math.min(1,ratio)
+  const cut=last!==activity||mode!==view||ratio!==camera.aspect||still
+  if(activity&&!last){previous.copy(p);facing=actor.rotation.y}
+  if(!activity&&last){
+   p.copy(previous);actor.rotation.y=facing
+   owner.root.position.set(plan.host.x,.02,plan.host.z)
   }
+  const yaw=view===1?-.39:view===2?.39:0
+  const u=x*Math.cos(yaw)+z*Math.sin(yaw),v=z*Math.cos(yaw)-x*Math.sin(yaw)
+  let distance:number,angle:number,elevation:number
+  if(activity){
+   const a=plan.stage(activity)
+   p.set(a.visitor.x,.02,a.visitor.z)
+   owner.root.position.set(a.host.x,.02,a.host.z)
+   // Keep the pair on opposite sides of the frame. Move the lens along
+   // their eyeline between the establishing shot and each reply.
+   const across=activity==='tea'||activity==='shelf'
+   const front=across?s*(activity==='tea'?1:-1)*Math.PI/2:0
+   const offset=(step%3===1?-.32:step%3===2?.29:.06)*(activity==='hobby'?.5:1)
+   const side=across?Math.sign(Math.sin(front)):Math.sign(a.host.x-p.x)
+   actor.rotation.y=front+side*.87
+   owner.root.rotation.y=front-side*.87
+   angle=front+offset
+   elevation=activity==='hobby'?.373:step%3===0?.322:step%3===1?.153:.225
+   const blend=.5+offset*.25*side
+   focus.lerpVectors(owner.root.position,p,blend);focus.y=1.21
+   distance=Math.max(2.74,2.7/ratio)/tan*(step%3===0?1.1:1)
+  }else{
+   const moved=moveVisitor(plan,p,u,v,dt)
+   if(x||z)actor.rotation.y=Math.atan2(u,v)
+   player.animate(t,moved>.001?1:0,false,moved)
+   const near=view===3
+   if(near)focus.set(p.x*.83,1.14,Math.min(p.z*.86-.45,ratio<1?1.05:2.9))
+   else focus.set(0,1.33,.18)
+   angle=yaw;elevation=near&&ratio>1?.45:.61
+   distance=near?Math.max(3.32,3.68/ratio)/tan:Math.max(5.55,7.45/ratio)/tan+3.75
+  }
+  shadow.position.copy(p)
+  hostShade.position.copy(owner.root.position)
+  if(activity){
+   owner.animate(t,0,false,step%2===0)
+   player.animate(t,0,false)
+  }else stay.tick(dt,p)
+  const k=cut?1:1-Math.exp(-dt*9)
+  eye.setFromSphericalCoords(distance,Math.PI/2-elevation,angle).add(focus)
+  camera.position.lerp(eye,k);look.lerp(focus,k)
+  camera.lookAt(look)
+  camera.fov=2*Math.atan(tan)*180/Math.PI
+  camera.setViewOffset(width,height,0,activity?height*(ratio>1.86?.222:.184):0,width,height)
+  camera.updateMatrixWorld()
+  last=activity;mode=view
   return nearby(plan,p)
  }
  function dispose(){
@@ -59,6 +102,7 @@ const style=`
 #neighborPanel .cottageView h2{margin:0;font-size:clamp(18px,2.1vw,24px);letter-spacing:-.05em;color:#fffdee;text-shadow:0 2px 3px #32151299}
 .cottageView strong{font-size:13px;font-weight:600;color:#ffe3ac}
 #neighborPanel .cottageView button{min-height:44px;background:#fff5d9;color:#613c24;box-shadow:0 3px 0 #45142c42}
+#neighborPanel .cottageView .cottageAngle{margin-left:auto;background:#226457;color:#fffde7}
 #neighborPanel .cottageView .useSpot{background:#126459;color:white}
 #neighborPanel .cottageView .hint{font-size:13px;line-height:1.6;background:#352017b8;border-radius:18px;padding:9px 16px;color:#fffaf1;text-align:center;word-break:keep-all}
 #neighborPanel .cottageView .spot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent;box-shadow:none;display:grid;place-items:center}
@@ -68,8 +112,14 @@ const style=`
 .cottageView .stick{touch-action:none;display:grid;place-items:center;flex:none;width:92px;height:92px;border-radius:50%;border:2px solid #fff6d77a;background:#ffefc523}
 .cottageView .stick i{display:block;width:43px;height:43px;border-radius:50%;background:#fff6dcda;box-shadow:0 3px 5px #461b1438}
 @media(max-height:510px){.cottageView{padding:8px 2vw}.cottageView .stick{width:75px;height:75px}.cottageView strong,.cottageView .hint{display:none}}
+@media(max-width:530px){
+ .cottageView>div{gap:5px}
+ #neighborPanel .cottageView button:not(.spot){font-size:13px;padding:8px 11px;white-space:nowrap}
+ #neighborPanel .cottageView h2{font-size:16px}
+ .cottageView strong{font-size:11px}
+}
 `
-export function cottageVisit(panel:HTMLDialogElement){
+export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number){
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
@@ -88,7 +138,7 @@ export function cottageVisit(panel:HTMLDialogElement){
  function reset(){keys.clear();dx=dz=0;const knob=layer?.querySelector('i');if(knob)knob.style.transform=''}
  function finish(){
   card?.remove();card=undefined
-  if(layer){layer.inert=false;layer.focus()}
+  if(layer){layer.inert=false;layer.style.visibility='';layer.focus()}
  }
  panel.addEventListener('cancel',e=>{if(layer){e.preventDefault();if(card)finish();else leave()}})
  panel.addEventListener('close',()=>{if(!panel.open)leave()})
@@ -101,6 +151,13 @@ export function cottageVisit(panel:HTMLDialogElement){
    '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot" hidden></button></div>'
   view.querySelector('h2')!.textContent=name+'의 집'
   const exit=view.querySelector('button')!,use=view.querySelector<HTMLButtonElement>('.useSpot')!
+  const angle=document.createElement('button')
+  angle.className='cottageAngle'
+  let perspective=window.innerWidth<window.innerHeight?3:0
+  const angles=['왼쪽에서','오른쪽에서','가까이','전체 보기']
+  angle.textContent=angles[perspective]!
+  angle.onclick=()=>{perspective=(perspective+1)%angles.length;angle.textContent=angles[perspective]!}
+  exit.before(angle)
   const hint=view.querySelector<HTMLElement>('.hint')!
   const stick=view.querySelector<HTMLElement>('.stick')!,knob=stick.querySelector('i')!
   exit.onclick=leave
@@ -112,19 +169,27 @@ export function cottageVisit(panel:HTMLDialogElement){
   }
   stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);steer(e)}
   stick.onpointermove=steer;stick.onlostpointercapture=reset
-  let current:Spot|undefined
+  let current:Spot|undefined,activity:Spot['kind']|undefined
   function interact(spot:Spot){
    if(card)return
    reset()
+   activity=spot.kind
    card=cottageActivity(id,spot.kind,finish)
-   panel.append(card);view.inert=true
-   card.querySelector('button')?.focus()
+   panel.append(card);view.inert=true;view.style.visibility='hidden'
+   card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
   use.onclick=()=>{if(current)interact(current)}
   panel.onkeydown=e=>{
    e.stopPropagation()
+   // Repeated native dialog cancel events may be non-cancelable. Consume
+   // the key here so leaving an activity cannot also leave the house.
+   if(e.code==='Escape'){
+    e.preventDefault()
+    if(!e.repeat){if(card)finish();else leave()}
+    return
+   }
    if(card)return
-   if(e.code==='Space'){
+   if(e.code==='Space'&&e.target!==angle&&e.target!==exit){
     e.preventDefault()
     if(current&&!e.repeat)interact(current)
    }else if(/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)){
@@ -140,7 +205,7 @@ export function cottageVisit(panel:HTMLDialogElement){
   view.focus()
   let start=0
   const markers:{button:HTMLButtonElement,point:T.Vector3}[]=[]
-  let width=0,height=0
+  const point=new T.Vector3()
   update=(time,dt,renderer,seat)=>{
    if(!room){
     let actor=players.get(seat)
@@ -150,6 +215,7 @@ export function cottageVisit(panel:HTMLDialogElement){
      if(role===2||role===3)guestStyle(actor.root,role)
      players.set(seat,actor)
     }
+    dressPlayer(actor.root,wearing?.(seat))
     room=visitScene(owner,actor,id)
     start=time
     view.querySelector('strong')!.textContent=room.plan.theme
@@ -167,16 +233,23 @@ export function cottageVisit(panel:HTMLDialogElement){
    }
    const canvas=renderer.domElement
    const {x,z}=walkingAxes(keys,dx,dz)
-   const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height)
+   const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective)
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot
     use.textContent=spot?'Space · '+spot.label:''
    }
-   if(width!==canvas.width||height!==canvas.height){
-    width=canvas.width;height=canvas.height
+   if(!card){
+    const placed:{x:number,y:number}[]=[]
     for(const marker of markers){
-     const p=marker.point.clone().project(room.camera)
-     marker.button.style.left=(50+50*p.x)+'%';marker.button.style.top=(50-50*p.y)+'%'
+     const p=point.copy(marker.point).project(room.camera)
+     const left=T.MathUtils.clamp(50+50*p.x,8,92)
+     let top=T.MathUtils.clamp(50-50*p.y,18,76)
+     for(const prev of placed){
+      if(Math.abs(prev.x-left)*window.innerWidth<4400&&Math.abs(prev.y-top)*window.innerHeight<4400)
+       top=prev.y+(prev.y<47?1:-1)*4500/window.innerHeight
+     }
+     placed.push({x:left,y:top})
+     marker.button.style.left=left+'%';marker.button.style.top=top+'%'
     }
    }
    renderer.render(room.scene,room.camera)

@@ -1,0 +1,283 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {rise,span} from '../world/harbor.ts'
+import type {Grill,GrillPhase,Skewer} from '../world/barbecue.ts'
+import {group,shape} from './toys.ts'
+import {carve} from './carvings.ts'
+
+type Point=[number,number,number]
+const oak=0x8b4b32,cider=0xc57339,honey=0xe9a656,gold=0xffbd3f,cream=0xfff0cf
+const red=0xda373c,berry=0x9c2437,ink=0x27343b,iron=0x4a555e,steel=0xbac7ca,teal=0x128373
+const soft=new RoundedBoxGeometry(1,1,1,1,.09),flat=new T.BoxGeometry()
+const bulb=new T.DodecahedronGeometry(1),bolt=new T.CylinderGeometry(1,1,1,10)
+const pi=Math.PI
+function block(p:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number){
+ return shape(p,Math.min(w,h,d)<.065?flat:soft,c,x,y,z,w,h,d)
+}
+function curve(p:T.Group,c:number,r:number,points:Point[]){
+ const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)))
+ shape(p,new T.TubeGeometry(path,points.length*3,r,6),c,0,0,0)
+}
+
+// Pack each rigid assembly once. The animated parts use independent paints.
+function bake(p:T.Group,name:string,glow=false){
+ p.updateMatrixWorld()
+ const parts:T.BufferGeometry[]=[]
+ p.traverse(m=>{
+  if(!(m instanceof T.Mesh))return
+  const geo:T.BufferGeometry=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
+  geo.applyMatrix4(m.matrixWorld)
+  const paint=new T.Color(m.material.color)
+  const colors=new Float32Array(geo.getAttribute('position').count*3)
+  for(let i=0;i<colors.length;i+=3)paint.toArray(colors,i)
+  geo.setAttribute('color',new T.BufferAttribute(colors,3))
+  geo.deleteAttribute('uv')
+  parts.push(geo)
+ })
+ const material=glow?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
+  new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
+ const mesh=new T.Mesh(mergeGeometries(parts),material)
+ mesh.name='barbecue-'+name
+ mesh.castShadow=mesh.receiveShadow=!glow
+ return mesh
+}
+
+function lanterns(frame:T.Group,light:T.Group){
+ for(let i=-4;i<=4;i++)
+  block(frame,[0xbd713e,0xcf814b,0xd48a4c][(i+4)%3]!,0,0,.29*i,4.14-.07*Math.abs(i%2),.12,.282)
+ for(const s of [-1,1]){
+  const x=s*1.84,z=-1.085
+  block(frame,oak,x,1.39,z,.165,2.69,.165)
+  block(frame,cider,x,1.42,z+.074,.132,2.55,.035)
+  block(frame,iron,x,.2,z,.26,.34,.26)
+  for(const y of [.34,2.48,2.66])block(frame,honey,x,y,z,.24,.077,.24)
+  block(frame,0xf7faff,x,2.748,z,.27,.126,.263)
+  for(const y of [.23,2.57])shape(frame,bolt,gold,x,y,z+.135,.035,.028,.035).rotation.x=pi/2
+  for(const k of [-1,1]){
+   carve('leaf',frame,teal,x+.076*k,2.33,z+.14,.085,.159,.028).rotation.z=-k*.6
+   block(frame,red,x+.064*k,2.13,z+.151,.069,.246,.027).rotation.z=k*.28
+  }
+  shape(frame,bulb,red,x,2.27,z+.209,.091,.091,.091)
+ }
+ const wire=(u:number):Point=>[u*1.84,2.18+.408*u*u,-1.037]
+ curve(frame,ink,.018,[-1,-.5,0,.5,1].map(wire))
+ for(let i=-4;i<=4;i++){
+  const [x,y,z]=wire(i*.215)
+  block(frame,ink,x,y-.055,z,.082,.118,.083)
+  if(i===0){
+   carve('spark',light,0xffdd72,x,y-.236,z,.145,.222,.05)
+  }else{
+   const color=[0xff9a72,0xffe092,0x8ff7d5][(i+4)%3]!
+   shape(light,bulb,color,x,y-.184,z,.105,.129,.105)
+   block(frame,gold,x,y-.305,z,.07,.046,.07)
+  }
+ }
+}
+
+function picnic(frame:T.Group){
+ const p=group(frame,.908,0,.05)
+ for(const s of [-1,1]){
+  const x=.59*s
+  block(p,oak,x,.345,0,.108,.11,1.9)
+  for(const k of [-1,1]){
+   block(p,cider,x,.461,k*.424,.139,.938,.123).rotation.x=-k*.59
+   block(p,honey,x,.274,k*.804,.124,.443,.132)
+   shape(p,bolt,iron,x+s*.078,.34,k*.517,.028,.025,.028).rotation.z=pi/2
+   block(p,k>0?honey:cider,0,.519,s*(.793+k*.097),1.9,.113,.182)
+  }
+ }
+ block(p,cider,0,.838,0,1.92,.126,1.019)
+ // Gingham cloth wraps down both ends. Adjacent checks share a fold line.
+ const hem=[[-1.035,.651],[-1.015,.777],[-.985,.891],[-.923,.922],
+  ...Array.from({length:11},(_,i)=>[(i-5)*.154,.922]),[.923,.922],[.985,.891],[1.015,.777],[1.035,.651]] as [number,number][]
+ for(let i=1;i<hem.length;i++){
+  const [a,h]=hem[i-1]!,[b,k]=hem[i]!
+  for(let j=-3;j<=3;j++){
+   const tone=i%2?j%2?red:0xffaca1:j%2?0xffaca1:cream
+   block(p,tone,(a+b)/2,(h+k)/2,j*.15,Math.hypot(b-a,k-h),.018,.15).rotation.z=Math.atan2(k-h,b-a)
+  }
+ }
+ const enamel=new T.LatheGeometry([[0,0],[.134,0],[.178,.026],[.168,.039],[.123,.02],[0,.02]].map(([x,y])=>new T.Vector2(x,y)),16)
+ for(const s of [-1,1]){
+  const z=.258*s,x=.326*s
+  shape(p,enamel,cream,x,.933,z)
+  for(const k of [0,1])block(p,oak,x+.212+k*.042,.948,z,.021,.022,.287).rotation.y=.091*k
+  const mug=group(p,x-.362*s,.93,z)
+  shape(mug,bolt,s>0?teal:berry,0,.098,0,.09,.19,.09)
+  shape(mug,bolt,cream,0,.189,0,.096,.024,.096)
+  shape(mug,bolt,oak,0,.202,0,.077,.009,.077)
+  curve(mug,cream,.019,[[-.075,.152,0],[-.147,.145,0],[-.147,.062,0],[-.073,.062,0]])
+ }
+ for(const k of [-1,1]){
+  const x=k*.131
+  block(p,k>0?gold:red,x,1.043,0,.133,.225,.133)
+  shape(p,bolt,cream,x,1.172,0,.047,.064,.047)
+ }
+}
+
+const pitX=-1.073,pitZ=.112
+function hearth(frame:T.Group,coals:T.Group){
+ const p=group(frame,pitX,0,pitZ)
+ const heat=group(coals,pitX,0,pitZ)
+ // Staggered masonry around a recessed firewood locker.
+ block(p,iron,0,.118,0,1.832,.132,1.272)
+ block(p,ink,0,.448,-.279,1.25,.577,.198)
+ for(const s of [-1,1]){
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+   const stagger=i%2?.055:-.055
+   block(p,[0xb34f39,0xdc764c,0xc16242][(i+j)%3]!,s*.653,.25+.153*i,(j-1)*.336+stagger,.307,.146,.329)
+  }
+  for(let i=0;i<4;i++){
+   const log=group(p,s*(.139+.251*(i%2)),.298+Math.floor(i/2)*.221,.1)
+   log.rotation.x=pi/2
+   shape(log,bolt,oak,0,0,0,.124,.691,.124)
+   shape(log,bolt,honey,0,.342,0,.093,.02,.093)
+   shape(log,bolt,cider,0,.356,0,.05,.014,.05)
+  }
+ }
+ block(p,iron,0,.812,0,1.718,.136,1.21)
+ block(p,ink,0,.895,0,1.571,.127,1.059)
+ for(const s of [-1,1]){
+  block(p,berry,s*.75,1,0,.118,.235,1.085).rotation.z=-s*.19
+  block(p,red,0,1,s*.506,1.547,.233,.08).rotation.x=s*.191
+  block(p,steel,0,1.112,s*.495,1.648,.044,.075)
+  for(const k of [-1,1])shape(p,bolt,steel,s*.667,.994,k*.555,.038,.025,.038).rotation.x=pi/2
+ }
+ carve('flame',p,gold,0,.996,.566,.095,.094,.021)
+ for(const s of [-1,1])for(let i=0;i<3;i++)
+  block(p,ink,s*(.232+i*.124),1,.563,.062,.124,.021).rotation.z=.3
+ const hood=group(p,0,1.12,-.517)
+ hood.rotation.x=-.282
+ block(hood,berry,0,.246,-.066,1.59,.552,.163)
+ block(hood,ink,0,.237,.016,1.44,.414,.039)
+ block(hood,red,0,.498,-.033,1.611,.076,.188)
+ curve(hood,ink,.034,[[-.354,.505,0],[-.3,.64,0],[.3,.64,0],[.354,.505,0]])
+ block(hood,honey,0,.659,0,.541,.075,.074)
+ for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
+  const c=(i+j)%2?0xff7d2b:0xffcf62
+  const x=i*.192,z=j*.177
+  shape(p,bulb,iron,x,.964,z,.124,.091,.105)
+  shape(heat,bulb,c,x,.977,z,.129,.094,.116)
+ }
+ for(let i=-7;i<=7;i++)block(p,steel,i*.097,1.108,0,.034,.044,1.011)
+}
+
+// Build each recipe around the bamboo axis. Three servings share one draw.
+const curl=new T.TorusGeometry(.077,.043,7,12,1.48*pi)
+const cap=new T.LatheGeometry([[0,0],[.096,0],[.107,.022],[.097,.055],[.068,.085],[.036,.099],[0,.103]]
+ .map(([x,y])=>new T.Vector2(x,y)),12)
+function servings(id:Skewer['id']){
+ const sk=new T.Group()
+ block(sk,honey,0,0,.087,.052,.044,1.19)
+ block(sk,oak,0,0,.698,.093,.093,.279)
+ for(let k=-2;k<=2;k++){
+  const bite=group(sk,0,0,k*.17)
+  if(k%2){
+   block(bite,0x71c63d,0,0,0,.221,.168,.097).rotation.z=k*.156
+  }else if(id==='mushroom'){
+   shape(bite,bolt,cream,0,0,-.048,.055,.103,.055).rotation.x=pi/2
+   shape(bite,cap,0xc47533,0,0,-.005).rotation.x=pi/2
+   shape(bite,bolt,0xffd692,0,0,-.006,.094,.016,.094).rotation.x=pi/2
+  }else if(id==='shrimp'){
+   shape(bite,curl,0xff7541,0,0,0,1,.93,1.65).rotation.x=pi/2
+   for(const a of [.74,1.57,2.4,3.22]){
+    const stripe=group(bite,.077*Math.cos(a),0,.072*Math.sin(a))
+    stripe.rotation.y=-a
+    block(stripe,0xffcf99,0,0,0,.078,.145,.021)
+   }
+   for(const s of [-1,1])
+    carve('leaf',bite,0xed4a2c,.113,0,.03*s,.058,.038,.04).rotation.y=-s*.48
+  }else{
+   block(bite,0xe56942,0,0,0,.245,.198,.214)
+   block(bite,0xffb869,0,.066,0,.254,.029,.219)
+   for(const s of [-1,1])
+    block(bite,oak,s*.052,-.099,0,.023,.021,.177).rotation.y=.2
+  }
+ }
+ const source=bake(sk,id==='meat'?'skewers':id)
+ const mesh=new T.InstancedMesh(source.geometry,source.material,3)
+ mesh.name=source.name
+ mesh.castShadow=mesh.receiveShadow=true
+ mesh.position.set(pitX,1.236,pitZ+.05)
+ mesh.boundingSphere=new T.Sphere(new T.Vector3(0,0,.14),1.05)
+ return mesh
+}
+
+export function barbecuePark(home:T.Object3D,x:number,z:number){
+ const root=group(home,x/span,0,z/span)
+ root.scale.set(1/span,1/rise,1/span)
+ root.name='barbecue-park'
+ const frame=new T.Group(),light=new T.Group(),coals=new T.Group()
+ lanterns(frame,light)
+ picnic(frame)
+ hearth(frame,coals)
+ const food={meat:servings('meat'),shrimp:servings('shrimp'),mushroom:servings('mushroom')}
+ const trays=Object.values(food)
+ const heat=bake(coals,'coals',true),bulbs=bake(light,'lamps',true)
+ root.add(bake(frame,'deck'),bulbs,heat,...trays)
+ const trail=new T.CatmullRomCurve3([
+  new T.Vector3(0,0,0),new T.Vector3(-.083,.21,.051),new T.Vector3(.06,.47,0),
+  new T.Vector3(.19,.675,-.037),new T.Vector3(.116,.89,0)
+ ])
+ const smoke=new T.InstancedMesh(new T.TubeGeometry(trail,16,.047,6),new T.MeshBasicMaterial({
+  color:0xfff1df,transparent:true,opacity:.42,depthWrite:false
+ }),3)
+ const sparks=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffc040,toneMapped:false}),9)
+ smoke.name='barbecue-smoke'
+ sparks.name='barbecue-sparks'
+ for(const m of [smoke,sparks]){
+  m.position.set(pitX,1.207,pitZ)
+  m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  m.boundingSphere=new T.Sphere(new T.Vector3(0,.49,0),1.072)
+  root.add(m)
+ }
+ const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ const pose=new T.Object3D()
+ let flipAt:number|undefined
+ function tick(seconds:number,phase:GrillPhase,grill:Grill|null=null){
+  const t=still?0:seconds
+  bulbs.material.color.setScalar(1+.105*Math.sin(2*t))
+  const skewers=food[grill?.skewer.id??'meat']
+  heat.visible=smoke.visible=phase!=='idle'
+  for(const tray of trays)tray.visible=heat.visible&&tray===skewers
+  sparks.visible=phase==='grilling'||phase==='ready'
+  if(!grill?.flipped||phase==='idle')flipAt=undefined
+  else flipAt??=t
+  if(phase==='idle')return
+  const turn=flipAt===undefined?0:still?1:Math.min(1,Math.max(0,(t-flipAt)/.36))
+  for(let i=-1;i<=1;i++){
+   pose.position.set(i*.401,.113*Math.sin(pi*turn),0)
+   pose.scale.setScalar(1)
+   pose.rotation.set(0,.068*i,turn*pi)
+   pose.updateMatrix()
+   skewers.setMatrixAt(i+1,pose.matrix)
+  }
+  skewers.instanceMatrix.needsUpdate=true
+  const charred=phase==='burnt'
+  skewers.material.color.setHex(charred?0x433538:phase==='ready'?0xffc57e:0xffffff)
+  smoke.material.color.setHex(charred?0x66555c:0xfff1df)
+  heat.material.color.setScalar(charred?.32:.932+.129*Math.sin(t*8)+.056*Math.cos(t*17))
+  for(let i=0;i<3;i++){
+   const a=t*2+i*4
+   pose.position.set((i-1)*.396+.052*Math.sin(a),.065+.071*Math.sin(a),.057*Math.cos(a))
+   pose.rotation.set(0,.54*Math.sin(a),.14*Math.cos(a))
+   const width=charred?1.99:.76
+   pose.scale.set(width,.815+.121*Math.cos(a),width)
+   pose.updateMatrix()
+   smoke.setMatrixAt(i,pose.matrix)
+  }
+  smoke.instanceMatrix.needsUpdate=true
+  if(!sparks.visible)return
+  for(let i=0;i<sparks.count;i++){
+   const f=(t*.91+i*.618)%1,r=.026*Math.sin(pi*f)
+   pose.position.set(.609*Math.sin(i*3.67)+.128*f,f*.79,.34*Math.cos(i*2.39))
+   pose.scale.set(r,1.87*r,r)
+   pose.updateMatrix()
+   sparks.setMatrixAt(i,pose.matrix)
+  }
+  sparks.instanceMatrix.needsUpdate=true
+ }
+ tick(0,'idle')
+ return {tick}
+}

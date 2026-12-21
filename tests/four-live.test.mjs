@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPose} from '../src/world/pair.ts'
+import {readPose,publicPose} from '../src/world/pair.ts'
+import {clothes} from '../src/world/player-clothes.ts'
 import {readChat} from '../src/world/chat.ts'
 import {connect} from '../src/render/live.ts'
 
@@ -29,6 +30,22 @@ test('a group invitation requires the host and sender in an ordered roster',()=>
   assert.equal(readPose({...packet,trip:{...trip,...change}},0),null)
  }
  assert.equal(readPose({...packet,role:1,trip:{...trip,stage:'accept'}},0),null)
+})
+
+test('the public pose exposes only the worn outfit and accepts older packets',()=>{
+ for(const role of [0,1,2,3]){
+  for(const wearing of clothes.keys()){
+   const p={...pose(role),wearing}
+   const shared=publicPose({...p,wardrobe:{owned:[0,wearing],wearing}})
+   assert.ok(!('wardrobe' in shared))
+   assert.equal(readPose(shared,role^1).wearing??0,wearing)
+   assert.equal(readPose(p,role^1).wearing,wearing)
+  }
+  assert.ok(!('wearing' in publicPose({...pose(role),wearing:0})))
+  for(const wearing of [null,false,'1',-1,.2,clothes.length,{},[1]]){
+   assert.equal(readPose({...pose(role),wearing},role^1),null)
+  }
+ }
 })
 
 function room(t,privateChannel){
@@ -64,6 +81,21 @@ function room(t,privateChannel){
  tick(150)
  return {clients,wire,seen,receipts,inject,tick,sockets,drop:fn=>{drop=fn}}
 }
+test('a farm start is sent on the private channel before a slow frame can overwrite it',t=>{
+ const {clients,wire,tick}=room(t,'field')
+ const plant={...pose(0),action:'plant',plot:0,garden:32,x:-17.5,z:12.94}
+ const start=wire.length
+ clients[0].update(plant)
+ clients[0].update({...plant,age:.05})
+ assert.equal(clients[1].partner().action,'plant')
+ assert.equal(clients[1].partner().plot,0)
+ assert.equal(clients[1].partner().x,plant.x)
+ assert.deepEqual(wire.slice(start).map(m=>m.topic),['realtime:walk-field'])
+ clients[0].update(pose(0))
+ tick(200)
+ assert.equal(clients[1].partner().action,'')
+})
+
 test('presence, revision, ordering and expiry belong to one sender at a time',t=>{
  const {clients,wire,tick,drop,inject}=room(t)
  for(const [i,c] of clients.entries()){
@@ -110,6 +142,19 @@ test('each recipient acknowledges once and retries only reach missing recipients
  assert.ok(clients[2].chat(chat(2)))
  assert.equal(seen.length,6)
  assert.deepEqual(receipts,[[0,'wave'],[2,'wave']])
+})
+test('owners and guests share a new outfit and clear it on the next ordinary pose',t=>{
+ const {clients,wire,tick}=room(t,'couple')
+ clients[0].update({...pose(0),wearing:4,x:25})
+ clients[2].update({...pose(2),wearing:2,x:88})
+ tick(240)
+ const packets=wire.filter(m=>m.event==='pose'&&m.payload.role===2&&m.payload.x===88)
+ assert.ok(packets.length&&packets.every(m=>m.payload.wearing===2))
+ for(const i of [1,2,3])assert.equal(clients[i].get(0).wearing,4)
+ for(const i of [0,1,3])assert.equal(clients[i].get(2).wearing,2)
+ clients[2].update({...pose(2),x:89})
+ tick(240)
+ for(const i of [0,1,3])assert.equal(clients[i].get(2).wearing,undefined)
 })
 test('only owners join the private channel and public packets cannot replace a private partner',t=>{
  const {clients,wire,inject,sockets}=room(t,'couple')

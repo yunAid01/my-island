@@ -1,9 +1,16 @@
 import * as T from 'three'
 import {resting} from './wildlife-reaction.ts'
-import type {Cut} from './carvings.ts'
-import type {Anatomy} from './anatomy.ts'
+import {carving,type Cut} from './carvings.ts'
+import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
+import {fauna,isFauna,type Fauna} from './fauna.ts'
 
-type Part=(joint:T.Object3D,cut:Cut|Anatomy,color:number,x:number,y:number,z:number,w:number,h:number,d:number,roll?:number)=>void
+export type WildlifePart=Cut|Anatomy|Fauna
+// Shared, untinted geometry. Clone before applying surface finishes.
+export function wildlifeGeometry(cut:WildlifePart){
+ return isFauna(cut)?fauna(cut):isAnatomy(cut)?anatomy(cut):carving(cut)
+}
+
+type Part=(joint:T.Object3D,cut:WildlifePart,color:number,x:number,y:number,z:number,w:number,h:number,d:number,roll?:number)=>void
 const dark=0x372739,cream=0xffecd0
 const pulse=(t:number,at:number,r:number)=>Math.max(0,1-((t-at)/r)**2)**2
 const sides=[-1,1]
@@ -18,11 +25,12 @@ function pivot(parent:T.Object3D,x=0,y=0,z=0){
 // instances by life(), so eyes, paws and wing tips share the island's draws.
 export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
  const body=pivot(root)
- function eyes(head:T.Object3D,y:number,z:number,dx=.15){
+ function eyes(head:T.Object3D,y:number,z:number,dx=.15,rounded=false){
   const lids=pivot(head,0,y,z)
+  const eye=rounded?'muzzle':'eye'
   for(const side of sides){
-   part(lids,'eye',dark,side*dx,0,0,.056,.074,.041)
-   part(lids,'eye',0xfffcf4,side*dx-.012,.026,.038,.016,.021,.009)
+   part(lids,eye,dark,side*dx,0,0,.056,.074,.041)
+   part(lids,eye,0xfffcf4,side*dx-.012,.026,.038,.016,.021,.009)
   }
   return (t:number)=>{lids.scale.y=1-.94*pulse(t%4.2,1.78,.092)}
  }
@@ -64,13 +72,14 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
   const head=pivot(body,0,frog?.59:.83,.176)
   const h=frog?.34:.409
   part(body,frog?'moss':'hare',tint,0,h,-.103,.361,frog?.31:.392,.461)
-  part(head,'head',tint,0,0,0,.459,frog?.255:.393,.384)
-  part(head,'chest',cream,0,-.124,.361,frog?.319:.191,.105,.091)
+  part(head,frog?'head':'rabbitCheeks',tint,0,0,0,.459,frog?.255:.393,.384)
+  if(frog)part(head,'chest',cream,0,-.124,.361,.319,.105,.091)
   if(!frog){
-   part(head,'beak',dark,0,-.078,.447,.048,.035,.018)
-   part(body,'tail',cream,0,.356,-.544,.159,.138,.146)
+   for(const s of sides)part(head,'muzzle',0xfff9e8,s*.072,-.127,.355,.104,.083,.071)
+   part(head,'muzzle',dark,0,-.073,.415,.044,.031,.023)
+   part(body,'muzzle',0xfff9e8,0,.356,-.544,.159,.158,.151)
   }
-  const blink=eyes(head,frog?.209:.027,.378,frog?.249:.174)
+  const blink=eyes(head,frog?.209:.027,frog?.378:.333,frog?.249:.174,!frog)
   const ears:T.Object3D[]=[]
   const heel=pivot(root,0,.087,.126)
   for(const s of sides){
@@ -79,13 +88,13 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
     const ear=pivot(head,s*.176,.277,-.02)
     const len=sky?.341:s>0?.456:.39
     part(ear,'lop',tint,0,.255,0,.121,len,.109)
-    part(ear,'lop',sky?0x89d9fc:0xffb7aa,0,.255,.048,.063,len*.72,.073)
+    part(ear,'lop',sky?0x89d9fc:0xffa7a4,0,.266,.052,.073,len*.75,.066)
     ears.push(ear)
    }
    part(body,'haunch',tint,s*.269,.286,-.167,.194,.279,.353)
    part(heel,'paw',tint,s*.286,0,0,.137,.087,.277)
    part(body,'paw',cream,s*.141,frog?.19:.296,.311,.084,frog?.161:.192,.113,s*.25)
-   part(head,'streak',0xffaa91,s*.31,-.056,.36,.066,.036,.029)
+   part(head,frog?'streak':'muzzle',0xffaa91,s*(frog?.31:.271),-.056,frog?.36:.302,.066,.036,.029)
   }
   return (t:number,{near,side}=resting)=>{
    const cycle=t%(frog?4.6:6.4),duration=moon?.886:frog?.45:.39
@@ -110,23 +119,42 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
  if(fish||penguin||bat||kind.includes('새')){
   const h=fish?1.33:penguin?.544:1.55,toucan=kind==='큰부리새'
   part(body,fish?'puffer':penguin?'owl':bat?'bat':'finch',tint,0,0,0,.42,penguin?.49:.39,.55)
-  part(body,'chest',cream,0,-.05,.36,.32,.3,.23)
+  const bird=!fish&&!bat
+  if(bird)part(body,'muzzle',cream,0,-.115,.39,.309,.297,.227)
+  else part(body,'chest',cream,0,-.05,.36,.32,.3,.23)
   const head=pivot(body,0,fish?.06:.29,.27)
-  part(head,'head',tint,0,0,0,.438,fish?.323:.4,.396)
-  const blink=eyes(head,.05,.406)
-  part(head,'beak',fish||bat?dark:0xffa924,0,-.064,toucan?.56:.412,toucan?.161:.093,toucan?.127:.066,fish||bat?.061:toucan?.38:.191)
+  part(head,bird?'chick':'head',tint,0,0,0,.438,fish?.323:.4,.396)
+  const blink=eyes(head,.05,bird?.36:.406,bird?.175:.15,bird)
+  part(head,bird?'bill':'beak',fish||bat?dark:0xffa924,0,-.064,toucan?.56:.412,toucan?.161:.093,toucan?.127:.066,fish||bat?.061:toucan?.38:.157)
   if(fish)part(body,'shell',0xffffff,0,0,-.09,.433,.399,.08)
   const span=bat?.437:fish?.17:.321
   const wings=sides.map(s=>{
    const wing=pivot(body,s*.317,0,0)
-   part(wing,'wing',tint,s*span*.83,0,0,span,.074,.28)
-   if(!fish&&!penguin)part(wing,'wing',bat?0x512442:cream,s*span*1.24,0,-.147,span*.62,.062,.174)
+   if(bird){
+    const primary=s<0?'primaryLeft':'primaryRight'
+    part(wing,primary,tint,s*.333,0,-.015,.421,.102,.304)
+    if(!penguin){
+     part(wing,primary,cream,s*.354,-.027,-.227,.347,.074,.193)
+     part(wing,primary,tint,s*.256,-.032,-.279,.231,.066,.22)
+     part(body,'paw',0xe6a043,s*.112,-.308,-.14,.058,.063,.121)
+    }
+    part(head,'muzzle',cream,s*.247,-.069,.298,.094,.066,.049)
+   }else part(wing,'wing',tint,s*span*.83,0,0,span,.074,.28)
+   if(bat)part(wing,'wing',0x512442,s*span*1.24,0,-.147,span*.62,.062,.174)
    if(bat)part(head,'ear',tint,s*.24,.323,.06,.11,.2,.09,-s*.26)
    if(penguin)part(root,'paw',0xffa924,s*.184,.078,.14,.157,.078,.258)
    return wing
   })
   const tail=pivot(body,0,-.031,-.381)
-  part(tail,'wing',tint,0,0,-.214,fish?.084:.22,fish?.266:.083,.26)
+  if(bird){
+   const fan=pivot(tail,0,.131,0)
+   fan.rotation.x=.203
+   for(const s of [-1,0,1]){
+    const feather=pivot(fan,s*.081,0,0)
+    feather.rotation.y=-s*.246
+    part(feather,'plume',tint,0,0,-.201,.106,.061,s?.26:.309)
+   }
+  }else part(tail,'wing',tint,0,0,-.214,fish?.084:.22,fish?.266:.083,.26)
   return (t:number,{near,side,front}=resting)=>{
    const flap=(bat?14.9:fish?7.7:11.9)*t
    const glide=pulse(t%3.48,1.68,.84)*(1-near)

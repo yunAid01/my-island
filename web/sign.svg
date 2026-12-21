@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 184" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <path id="island-sign" d="M30 69 Q28 52 49 49 Q235 7 425 40 Q450 44 449 61 L445 136 Q446 151 427 149 Q239 123 58 159 Q39 162 37 143Z"/>
+  <g id="island-name" fill="none">
+   <path transform="rotate(-7 135 100)" d="M97 72h33l-2 24 M143 72h29l-1 24 M93 111h83m-41 1v23"/>
+   <path transform="rotate(-3 241 98)" d="M228 77a19 18 0 1 1-38 0 19 18 0 1 1 38 0 M249 56v41 M196 111h53v17"/>
+   <path transform="rotate(5 335 94)" d="M311 59q0 24-26 41 M309 76l23 20 M338 76h16m1-19v42 M294 111h60v24h-60Z"/>
+  </g>
+  <path id="sign-star" d="m0-16 5 10 11 1-8 8 2 11-10-5-11 5 3-11-8-8 11-1Z"/>
+ </defs>
+ <g transform="rotate(-1 240 84)">
+ <use href="#island-sign" stroke="#885034" stroke-width="10" fill="#975736" y="7"/>
+ <use href="#island-sign" stroke="#985434" stroke-width="8" fill="#db8c4b"/>
+ <path d="M39 103Q227 59 445 91M44 119Q210 85 437 103m-91 23q45 1 84 11M51 70q43-14 106-21" fill="none" stroke="#bf713d" stroke-width="4"/>
+ <path d="M28 58Q32 41 62 38Q135 16 230 21Q346 11 423 30Q461 31 456 57Q451 69 438 59Q429 48 409 53Q385 56 379 45Q350 48 338 42Q278 31 246 41Q228 46 210 42Q175 41 159 49Q143 58 131 51Q85 55 59 68Q24 84 28 58" fill="#d3efed"/>
+ <path d="M28 53Q32 37 62 34Q135 12 230 17Q346 7 423 26Q461 27 456 53Q451 64 438 55Q429 44 409 49Q385 52 379 41Q350 44 338 38Q278 27 246 37Q228 42 210 38Q175 37 159 45Q143 54 131 47Q85 51 59 64Q24 80 28 53" fill="#fffdf1"/>
+ <g fill="#914d32" stroke="#ffbd78" stroke-width="2"><circle cx="61" cy="90" r="6"/><circle cx="423" cy="109" r="6"/><circle cx="65" cy="139" r="6"/></g>
+ <use href="#island-name" stroke="#884626" stroke-width="22" y="3"/>
+ <use href="#island-name" stroke="#fff7d6" stroke-width="15"/>
+ <use href="#sign-star" x="392" y="81" fill="#ffde56" stroke="#fff1ac" stroke-width="3"/>
+ <path fill="#257161" d="M97 46Q61 59 42 24Q66 18 84 28Q82 8 112 2Q118 28 97 46"/>
+ <path fill="#469663" d="M88 46Q56 41 53 60Q76 67 88 46"/>
+ <g fill="#ed5e50" stroke="#a73d2e" stroke-width="2"><circle cx="88" cy="38" r="10"/><circle cx="100" cy="49" r="9"/><circle cx="83" cy="54" r="8"/></g>
+ <path d="M87 34h-2m14 11h-1m-18 6h1" stroke="white" stroke-width="3"/>
+ <path d="M12 70q4 18 14 18Q15 91 12 105Q9 91 0 89Q9 85 12 70M465 80q1 16 14 18Q468 102 466 113Q464 101 454 98Q464 94 465 80" fill="#fff5ab"/>
+ </g>
+</svg>

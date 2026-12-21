@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
+import {cottageSize} from '../world/cottage-plan.ts'
 
 const palettes={
  kang:      {wall:0xdce9c9,cloth:0x237263,edge:0x174947,yarn:0x9ad2aa,sky:0x425988},
@@ -100,6 +101,7 @@ sideWall.translate(0,0,-.08)
 function structure(scene:T.Scene,p:Palette){
  const shell=group(scene)
  shell.name='cottage-structure'
+ shell.scale.set(cottageSize.width/10,1,cottageSize.depth/8)
  box(shell,0x6b4034,0,-.221,0,10.28,.292,8.2)
  box(shell,oak,0,-.143,4.09,10.24,.067,.064)
  for(let j=0;j<16;j++){
@@ -124,6 +126,20 @@ function structure(scene:T.Scene,p:Palette){
   for(let i=0;i<16;i++)box(shell,oak,4.889*side,.462,.5*(i-7.5),.096,.914,.487)
   for(const h of [.09,.944])box(shell,wood,4.841*side,h,0,.128,.119,8)
   box(shell,wood,4.888*side,2.236,-3.872,.167,4.471,.186)
+  // Brass wall brackets with pleated shades, framed by painted battens.
+  for(const i of [1.45,2.54,3.64])box(shell,cream,i*side,2.68,-3.902,.029,3.44,.024)
+  box(shell,cream,side*3.01,4.16,-3.882,3.91,.056,.039)
+  box(shell,wood,side*2,2.85,-3.855,.152,.648,.102)
+  box(shell,gold,side*2,2.712,-3.67,.066,.074,.43)
+  box(shell,gold,side*2,2.931,-3.49,.057,.47,.063)
+  oval(shell,0xffcc70,side*2,3.08,-3.49,.113,.149,.15)
+  for(let j=0;j<10;j++){
+   const a=j*Math.PI/5
+   const fold=group(shell,side*2,3.2,-3.49)
+   fold.rotation.y=a
+   box(fold,j%2?0xffd699:cream,0,0,.185,.166,.313,.029).rotation.x=-.351
+  }
+  carve('spark',shell,gold,side*2,2.497,-3.482,.069,.136,.033)
  }
  // A short bound runner marks the exit.
  box(shell,p.edge,0,.005,3.608,2.08,.01,.773)
@@ -136,7 +152,7 @@ function structure(scene:T.Scene,p:Palette){
 }
 
 function windowView(scene:T.Scene,p:Palette){
- const frame=group(scene,0,0,-3.836)
+ const frame=group(scene,0,0,-cottageSize.depth/2+.18)
  frame.name='cottage-window'
  box(frame,wood,0,2.606,0,2.701,2.735,.151)
  box(frame,p.sky,0,2.6,.084,2.464,2.48,.042)
@@ -179,13 +195,13 @@ export function cottageShell(scene:T.Scene,id:string):void{
  windowView(scene,p)
  const shade=new T.Mesh(plane,baseShade)
  shade.rotation.x=-Math.PI/2
- shade.scale.set(10,8,1)
+ shade.scale.set(cottageSize.width,cottageSize.depth,1)
  shade.position.y=.004
  shade.renderOrder=-3
  const rug=new T.Mesh(plane,carpet(p))
  rug.name='cottage-rug'
  rug.rotation.x=-Math.PI/2
- rug.scale.set(5.412,3.741,1)
+ rug.scale.set(7.38,5.17,1)
  rug.position.set(0,.011,.333)
  rug.receiveShadow=true
  const sun=new T.DirectionalLight(0xffedd5,1.985)
@@ -193,6 +209,6 @@ export function cottageShell(scene:T.Scene,id:string):void{
  sun.position.set(3.6,8.1,5.3)
  const fill=new T.HemisphereLight(0xfff8eb,0xffd2ad,1.478)
  const winter=new T.PointLight(0xb4ddff,3.85,6.81)
- winter.position.set(0,2.962,-2.138)
+ winter.position.set(0,2.962,-3.97)
  scene.add(rug,shade,sun,fill,winter)
 }

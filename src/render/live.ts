@@ -131,6 +131,14 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   if(Date.now()-pong>45000)socket.close()
   else if(ready)send('heartbeat',{})
  },20000)
+ function broadcastPose(now:number,starting=false){
+  const version=revision()
+  if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
+  const value=JSON.stringify(latest)+':'+version
+  if(!starting&&last&&now-sent<(last===value||!roles.some(current)?1800:120))return
+  last=value;sent=now
+  send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
+ }
  const timer=setInterval(()=>{
   if(!ready)return
   const now=Date.now()
@@ -143,12 +151,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
     if(target&&current(r)?.session===target)transmit(entry.message,target)
    }
   }
-  const version=revision()
-  if(!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const value=JSON.stringify(latest)+':'+version
-  if(last&&now-sent<(last===value||!roles.some(current)?1800:120))return
-  last=value;sent=now
-  send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
+  broadcastPose(now)
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
@@ -166,7 +169,13 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
    transmit(clean)
    return true
   },
-  update:(p:Pose)=>{latest=p},
+  update:(p:Pose)=>{
+   // A slow software frame can span a whole action between two timer ticks.
+   const start=privateRoom&&p.plot!==undefined&&p.action!==''&&
+    (p.action!==latest?.action||p.plot!==latest.plot||p.garden!==latest.garden)
+   latest=p
+   if(start)broadcastPose(Date.now(),true)
+  },
   get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
   stop:()=>{closed=true;ready=false;peers.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close()}

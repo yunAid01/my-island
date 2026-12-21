@@ -8,6 +8,22 @@ const shade=new T.CylinderGeometry(.23,.39,.44,16)
 const pot=new T.CylinderGeometry(.28,.205,.39,16)
 const weave=new T.CylinderGeometry(1,1,1,56)
 const brass=0xc38037,ivory=0xfff0cf
+// Soft contact under furniture also survives the low-power renderer without shadow maps.
+const shadePlane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+function makeShade(){
+ const data=new Uint8Array(64*64*4)
+ for(let i=0;i<4096;i++){
+  const x=(i%64-31.5)/32,z=(Math.floor(i/64)-31.5)/32
+  const d=Math.pow(x**4+z**4,.25)
+  data.set([255,255,255,Math.round(119*(1-T.MathUtils.smoothstep(d,.42,1)))],4*i)
+ }
+ const map=new T.DataTexture(data,64,64)
+ map.magFilter=T.LinearFilter
+ map.needsUpdate=true
+ return new T.MeshBasicMaterial({map,color:0x431c21,transparent:true,depthWrite:false})
+}
+const shadeMaterial=makeShade()
+const board=new T.BoxGeometry()
 function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
  const slot=group(room,x,y,z)
  slot.name=name
@@ -44,20 +60,44 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  // Own only the mutable finishes. Other rooms and outdoor props share toy materials.
  const paint=()=>new T.MeshStandardMaterial({roughness:.88})
  const wall=paint(),floorA=paint(),floorB=paint(),quilt=paint(),rug=paint()
+ const shadows=group(room)
+ shadows.name='furniture-shadows'
+ for(const part of [bed,dresser,plan.tea,plan.books,plan.fire]){
+  if(!part)continue
+  const mat=new T.Mesh(shadePlane,shadeMaterial)
+  mat.position.set(part.x+.1,.013,part.z+.11)
+  mat.scale.set(part.w+1.28,1,part.d+1.17)
+  shadows.add(mat)
+ }
+ box(shell,0x6d4136,0,-.131,0,width,.2,depth)
  for(let i=0;i<depth*2;i++){
-  box(shell,ivory,0,-.1,(i-depth+.5)*.5,width,.2,.492).material=i%2?floorA:floorB
+  let start=-width/2
+  for(let j=0;start<width/2;j++){
+   const end=Math.min(width/2,start+(j===0?1.5+(i%3)*1.24:4))
+   if(end-start>.03)
+    shape(shell,board,ivory,(start+end)/2,-.1,(i-depth+.5)*.5,end-start-.019,.2,.486).material=(i+j)%3?floorA:floorB
+   start=end
+  }
  }
  box(shell,ivory,0,2,-depth/2,width,4,.18).material=wall
  for(const side of [-1,1]){
   box(shell,ivory,width/2*side,2,0,.2,4,depth).material=wall
   box(shell,0xac683a,(width/2-.12)*side,.13,0,.091,.26,depth)
+  box(shell,0xb66d46,(width/2-.125)*side,1.063,0,.094,.099,depth)
+  for(let i=0;i<depth;i++)box(shell,ivory,(width/2-.115)*side,.616,i+.5-depth/2,.062,.788,.07)
  }
  box(shell,0xac683a,0,.13,.138-depth/2,width-.3,.26,.09)
  box(shell,ivory,bed.x,.82,bed.z+.56,2.65,.32,2.79).material=quilt
  for(const z of [-.615,1.665,1.752])box(shell,ivory,bed.x,.981,bed.z+z,2.604,.022,.044)
- shape(shell,weave,ivory,1,.014,.5,2.38,.027,1.8).material=rug
- shape(shell,weave,ivory,1,.03,.5,2.195,.01,1.66)
- shape(shell,weave,ivory,1,.038,.5,2.14,.01,1.608).material=rug
+ const mat=group(shell,0,0,.62)
+ mat.scale.set(width/10,1,depth/8)
+ shape(mat,weave,ivory,0,.014,0,2.38,.027,1.8).material=rug
+ shape(mat,weave,ivory,0,.03,0,2.195,.01,1.66)
+ shape(mat,weave,ivory,0,.038,0,2.14,.01,1.608).material=rug
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12
+  box(mat,ivory,1.97*Math.sin(a),.046,1.47*Math.cos(a),.067,.009,.067).rotation.y=a+.785
+ }
  // A framed tide clock between the windows, with the minute hand in brass.
  const clock=group(shell,0,2.63,-depth/2)
  oval(clock,0x8f5230,0,0,.17,.676,.676,.119)

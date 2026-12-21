@@ -90,16 +90,44 @@ function fireplace(p:T.Group){
  }
 }
 
+function windowBay(wall:T.Group,x:number,z:number){
+ const bay=group(wall,x,2.25,z)
+ box(bay,wood,0,0,.2,2.4,2.35,.13)
+ for(const side of [-1,1]){
+  for(const dy of [-.5,.5]){
+   box(bay,dy>0?0x87cddf:0xbbe8dd,.51*side,dy,.3,.94,.91,.1)
+   box(bay,0xe1ffff,side*.51,dy,.359,.043,.91,.019)
+  }
+  box(bay,cream,side*.506,-.239,.369,.926,.049,.034)
+  // Each panel is drawn back into a tied waist, then fans out below the sash.
+  for(let i=0;i<3;i++){
+   const a=side*(1.046+i*.112)
+   box(bay,i===1?0x387e78:teal,a,.476,.446+.032*i,.222,1.636,.157).rotation.z=side*.152
+   box(bay,i===1?0x387e78:teal,a,-.728,.446+.032*i,.224,.823,.153).rotation.z=-side*.209
+  }
+  box(bay,brass,side*1.24,-.327,.502,.478,.126,.232)
+  oval(bay,brass,side*1.594,1.309,.408,.12)
+ }
+ box(bay,honey,0,-1.157,.35,2.84,.129,.489)
+ box(bay,wood,0,1.309,.408,3.18,.088,.094)
+ for(let i=-3;i<=3;i++)
+  box(bay,cream,i*.4,1.093,.489,.419,.29,.127).rotation.z=i*.032
+}
+
 export function roomLayout(plan:HousePlan){
  const root=new T.Group(),wall=group(root)
  const {width,depth,bed,dresser,books,tea,fire}=plan
  for(const side of [-1,1]){
   const x=side*(width/2-2.4)
   box(wall,wood,width/2*side,4,0,.26,.16,depth+.1)
-  box(wall,wood,x,2.25,.2-depth/2,2.4,2.35,.13)
-  for(const dx of [-.51,.51])for(const y of [-.5,.5])
-   box(wall,0x9de4eb,x+dx,2.25+y,.3-depth/2,.94,.91,.1)
+  windowBay(wall,x,-depth/2)
+  box(wall,wood,(width/2-.15)*side,2,.16-depth/2,.218,4,.218)
+  box(wall,wood,bed.x+side*1.269,.693,bed.z-1.851,.134,1.388,.125)
+  oval(wall,brass,bed.x+side*1.269,1.417,bed.z-1.851,.109)
  }
+ box(wall,honey,bed.x,.976,bed.z-1.844,2.5,.611,.116)
+ box(wall,wood,bed.x,1.286,bed.z-1.844,2.5,.084,.174)
+ for(let i=-2;i<=2;i++)carve('spark',wall,cream,bed.x+i*.465,1.162,bed.z-1.771,.066,.082,.026)
  box(wall,wood,0,4,-depth/2,width+.18,.16,.25)
  box(wall,wood,bed.x,.28,bed.z,bed.w,.55,bed.d)
  box(wall,cream,bed.x,.61,bed.z,2.62,.32,3.92)

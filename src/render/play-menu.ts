@@ -5,7 +5,7 @@ import type {friend} from './friends.ts'
 
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
- atHome=()=>false,visitStage?:(arrive:()=>void)=>void){
+ atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void){
  const menu=document.createElement('dialog')
  menu.id='playMenu'
  const button=document.createElement('button')
@@ -37,7 +37,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   if(menu.open){menu.close();return}
   if(!available())return
   if(games[active()])stop(active())
-  else{reset();stage.hidden=!visitStage||!atHome();menu.showModal()}
+  else{reset();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();menu.showModal()}
  }
  button.onclick=toggle
  menu.innerHTML=`<style>
@@ -93,7 +93,15 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    menu.querySelector<HTMLButtonElement>('[data-game=dance]')?.focus()
   })
  }
- menu.querySelector('section')!.append(stage)
+ const picnic=document.createElement('button')
+ picnic.id='visitBarbecue'
+ picnic.textContent='바비큐장으로 가기'
+ picnic.onclick=()=>{
+  if(!atHome()||!visitBarbecue)return
+  menu.close()
+  visitBarbecue()
+ }
+ menu.querySelector('section')!.append(stage,picnic)
  label()
  return {clear,toggle,open:()=>menu.open,
   dance(i:number,seconds:number){

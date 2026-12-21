@@ -2,12 +2,15 @@ import {waterfall} from './waterfall.ts'
 import {skyFor} from './daylight.ts'
 import * as T from 'three'
 import {peaks,rim} from '../world/sky.ts'
+import {span} from '../world/harbor.ts'
+import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {mesa} from './mesa.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
 export function skyGarden(parent:T.Object3D,seed:number){
  const time={value:0}
  const props=group(parent)
+ const retreat=retreatSites('sky',seed)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
  const stone=new T.DodecahedronGeometry(1,0)
  const hoop=new T.TorusGeometry(1,.085,8,48)
@@ -17,11 +20,13 @@ export function skyGarden(parent:T.Object3D,seed:number){
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase)
   const g=group(props,x,h,z)
+  const reserved=(u:number,v:number)=>retreatReserved(retreat,(x+u)*span,(z+v)*span)
   const temple=x===-1||h>4,falls=temple||x===-8
   for(let j=0;j<r*13;j++){
    const a=j*2.4,d=r*rim(a,phase)
    if((falls||x===7&&z===5)&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
    const edge=group(g,d*Math.cos(a),-.12,d*Math.sin(a))
+   if(reserved(edge.position.x,edge.position.z))edge.removeFromParent()
    const w=.18+rand()*.37
    oval(edge,j%2?0x339465:0x79b944,0,0,0,w,w*.74,w)
    if(j%4===0){
@@ -32,7 +37,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
    const b=rand()*.72+.13
    if((b<.54&&x!==-1&&h<4)||(b<.43&&x===-1))continue
    const fx=b*d*Math.cos(a),fz=b*d*Math.sin(a)
-   if(falls&&Math.abs(fx)<r*.155+.12&&fz>0)continue
+   if(falls&&Math.abs(fx)<r*.155+.12&&fz>0||reserved(fx,fz))continue
    const dy=.12*Math.sin(1.6*fx+phase+Math.cos(2*fz))*Math.sin(2.3*fz)+.045*Math.cos(fx*5+fz)
    const flower=group(g,fx,.14-.13*b**4+dy*b,fz)
    for(let k=0;k<3;k++)
@@ -41,6 +46,8 @@ export function skyGarden(parent:T.Object3D,seed:number){
   for(let j=0;j<5;j++){
    const a=3.18+j*.73+rand()*.18
    const tree=group(g,r*.71*Math.cos(a),-.16,r*.71*Math.sin(a))
+   // Build off-scene to keep the seeded foliage sequence unchanged.
+   if(reserved(tree.position.x,tree.position.z))tree.removeFromParent()
    tree.scale.setScalar(.6+rand()*.57)
    tree.rotation.y=rand()*6.28
    if(x===-9||x===7&&z>0){
@@ -77,7 +84,8 @@ export function skyGarden(parent:T.Object3D,seed:number){
    oval(ruin,0xffce42,0,3.27,0,.51,.44,.51)
    oval(ruin,0xffcc38,0,1.94,0,.88,.18,.88)
    oval(ruin,0xa45521,0,1.68,0,.21)
-  }else{
+  }else if(x!==7||z!==5){
+   // The landing island already has its own shore and water in fishingPool.
    oval(g,0x56ded7,0,.12,0,r*.51,.09,r*.48)
    for(let k=0;k<7;k++)oval(g,0xfff8dc,Math.cos(k)*r*.49,.22,Math.sin(k)*r*.48,.25,.2,.29)
   }

@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Vector2,Vector3} from 'three'
+import {BoxGeometry,Color,Fog,InstancedMesh,MeshBasicMaterial,Scene,Vector2,Vector3} from 'three'
 import {hollowRules} from '../../src/world/hollow.ts'
 import {hollow} from '../../src/render/hollow.ts'
 import {ids} from '../../src/world/terrain.ts'
+import {ground} from '../../src/world/journey.ts'
 
 test('combat samples exact weapon contact once, a tell can be evaded and a counter receives bonus damage',()=>{
  const game=hollowRules('sky','sword')
@@ -86,4 +87,64 @@ test('all eight theatres compose both fighters inside the mobile play area and r
   assert.equal(released,1)
  }
  assert.ok(themes.size>=6)
+})
+
+test('a field battle frames its island location and leaves the map and its resources intact on exit',()=>{
+ const scene=new Scene(),sky=new Color(0xe0bdec),fog=new Fog(0xeadcf5,16,54)
+ scene.background=sky
+ scene.fog=fog
+ const fence=new InstancedMesh(new BoxGeometry(7,.9,.2),new MeshBasicMaterial(),1)
+ const site={scene,x:31,y:4,z:-24}
+ fence.position.set(site.x,site.y+.45,site.z-1.6)
+ scene.add(fence)
+ let draws=0,released=0
+ fence.addEventListener('dispose',()=>released++)
+ const renderer={getSize:v=>v.set(draws?390:1280,draws?844:800),render(world,camera){
+  draws++
+  assert.ok(world===scene,'battle must render the same island scene')
+  assert.equal(world.getObjectByName('hollow-stage'),undefined)
+  assert.equal(world.background,sky)
+  assert.equal(world.fog,fog)
+  world.updateMatrixWorld(true)
+  camera.updateMatrixWorld(true)
+  for(const name of ['portrait-head','hollow-guard']){
+   const p=world.getObjectByName(name).getWorldPosition(new Vector3())
+   assert.ok(Math.abs(p.x-site.x)<2&&Math.abs(p.z-site.z)<.55)
+   p.project(camera)
+   assert.ok(Math.abs(p.x)<.9&&Math.abs(p.y)<.48&&Math.abs(p.z)<1,name)
+  }
+  const backdrop=fence.getWorldPosition(new Vector3()).project(camera)
+  assert.ok(Math.abs(backdrop.x)<.01&&Math.abs(backdrop.y)<.7)
+ }}
+ const battle=hollow('sky',0,'sword',site)
+ battle.draw(renderer,1)
+ battle.attack()
+ battle.draw(renderer,1.2)
+ battle.dispose();battle.dispose()
+ battle.draw(renderer,1.3)
+ assert.equal(draws,2)
+ assert.equal(scene.children.length,1)
+ assert.equal(scene.children[0],fence)
+ assert.equal(released,0)
+})
+
+test('fighters and the warning ring follow the ground across a sloped ice field',()=>{
+ const scene=new Scene(),x=22,z=50,seed=0,y=ground('ice',seed,x,z)
+ const battle=hollow('ice',1,'spear',{scene,x,y,z,seed})
+ const renderer={getSize:v=>v.set(1000,700),render(world){
+  world.updateMatrixWorld(true)
+  const hero=world.getObjectByName('portrait-body').parent
+  for(const root of [hero,world.getObjectByName('hollow-guard')]){
+   const p=root.getWorldPosition(new Vector3())
+   assert.ok(Math.abs(p.y-ground('ice',seed,p.x,p.z))<.001,'fighter feet on current slope')
+  }
+  const circle=world.getObjectByName('hollow-limit')
+  assert.ok(circle.visible)
+  const p=circle.getWorldPosition(new Vector3())
+  const gap=p.y-ground('ice',seed,p.x,p.z)
+  assert.ok(gap>0&&gap<.15)
+ }}
+ battle.draw({...renderer,render(){}},0)
+ battle.draw(renderer,1.52)
+ battle.dispose()
 })

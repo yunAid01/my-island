@@ -9,9 +9,7 @@ import {neighborModel} from '../src/render/neighbor-model.ts'
 import {neighborProps} from '../src/render/neighbor-props.ts'
 import {residents} from '../src/world/neighbors.ts'
 import {monster,braceMonster} from '../src/render/monster.ts'
-import {wildlife} from '../src/render/wildlife.ts'
-import {isAnatomy,anatomy} from '../src/render/anatomy.ts'
-import {carving} from '../src/render/carvings.ts'
+import {wildlife,wildlifeGeometry} from '../src/render/wildlife.ts'
 import {daylight,contactShade} from '../src/render/daylight.ts'
 
 // The runtime wireframe flag has no glTF equivalent. Model the net as
@@ -44,7 +42,7 @@ function cast(){
  const rabbit=new T.Group(),foe=new T.Group()
  group.add(rabbit,foe)
  const hop=wildlife(rabbit,'구름토끼',0xfff6e7,(joint,cut,color,x,y,z,w,h,d,roll=0)=>{
-  const mesh=new T.Mesh(isAnatomy(cut)?anatomy(cut):carving(cut),new T.MeshStandardMaterial({color}))
+  const mesh=new T.Mesh(wildlifeGeometry(cut).clone(),new T.MeshStandardMaterial({color}))
   if(!['eye','streak','spark','beak'].includes(cut))finishMesh(mesh,cut==='wing'||cut==='leaf'?'feather':'fur')
   mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.z=roll
   joint.add(mesh)

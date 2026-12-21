@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {mkdir,copyFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
  if(!process.env.ISLAND_SAVE_KEY)throw Error('Production profile storage needs its dedicated key.')
@@ -17,4 +17,10 @@ if(process.env.VERCEL_ENV==='production'){
 }
 await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,outfile:'private/game.txt'})
 await mkdir('dist',{recursive:true})
-await copyFile('web/index.html','dist/index.html')
+// The admission screen must work before a private bundle has been issued.
+let page=await readFile('web/index.html','utf8')
+for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
+ const art=await readFile('web/'+file,'utf8')
+ page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
+}
+await writeFile('dist/index.html',page)

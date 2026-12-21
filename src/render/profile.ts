@@ -1,5 +1,7 @@
 import {validPost,type Post} from '../world/post.js'
 import {validDaily,type Daily} from '../world/daily.ts'
+import {validQuests,type Quests} from '../world/hourly-quests.ts'
+import {validWardrobe,type Wardrobe} from '../world/player-clothes.ts'
 import {validRetreats} from '../world/retreat.ts'
 import type {Retreats} from './retreat-store.ts'
 import {validYard,type Yard} from '../world/yard.ts'
@@ -10,7 +12,7 @@ import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,post?:Post,daily?:Daily,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+type State={version:1,role:number,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -35,6 +37,8 @@ function clean(role:number,s:State):State{
  return {version:1,role,home,looks,
   ...(validPost(s.post,role)?{post:structuredClone(s.post)}:{}),
   ...(validDaily(s.daily)?{daily:{...s.daily}}:{}),
+  ...(validQuests(s.quests)?{quests:structuredClone(s.quests)}:{}),
+  ...(validWardrobe(s.wardrobe)?{wardrobe:structuredClone(s.wardrobe)}:{}),
   ...(validRetreats(s.retreats)?{retreats:structuredClone(s.retreats)}:{}),
   ...(validYard(s.yard)?{yard:structuredClone(s.yard)}:{}),
   ...(validOutfits(s.petOutfits,role)?{petOutfits:{...s.petOutfits}}:{}),
@@ -55,6 +59,14 @@ export async function openProfile(role:number,request:Transport|null,store:Store
    const daily=JSON.parse(get('kkuik.daily.v1.'+role)??'null')
    if(validDaily(daily))state.daily=daily
   }catch{ /* Ignore invalid solo requests. */ }
+  try{
+   const quests=JSON.parse(get('kkuik.quests.v1.'+role)??'null')
+   if(validQuests(quests))state.quests=quests
+  }catch{ /* Ignore invalid solo quest records. */ }
+  try{
+   const clothes=JSON.parse(get('kkuik.wardrobe.v1.'+role)??'null')
+   if(validWardrobe(clothes))state.wardrobe=clothes
+  }catch{ /* Ignore invalid solo wardrobe records. */ }
  }
  let unconfirmed:State|undefined
  let revision=0,dirty=!!(oldHome||oldFish),known=false,locked=false,editing=0

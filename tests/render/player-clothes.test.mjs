@@ -1,0 +1,76 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Scene} from 'three'
+import {friend} from '../../src/render/friends.ts'
+import {guestStyle} from '../../src/render/guest-style.ts'
+import {outfit} from '../../src/render/outfit.ts'
+import {clothes} from '../../src/world/player-clothes.ts'
+import {dressPlayer} from '../../src/render/player-clothes.ts'
+
+function model(role){
+ const actor=friend(new Scene(),role===1)
+ if(role>=2)guestStyle(actor.root,role)
+ const obj=name=>actor.root.getObjectByName(name)
+ const sleeve=()=>{
+  let dye
+  actor.root.traverse(m=>{if(m.material?.userData?.animatedSleeve)dye=m.material.color.getHex()})
+  return dye
+ }
+ actor.animate(2,0,false)
+ return {actor,obj,sleeve}
+}
+
+test('every outfit has its own physical hat and tailored coat, without replacing the portrait',()=>{
+ const {actor,obj}=model(1)
+ const portrait=obj('face').material,hatCuts=new Set(),coatCuts=new Set()
+ for(let i=1;i<clothes.length;i++){
+  dressPlayer(actor.root,i)
+  actor.animate(2,.5,false,1)
+  assert.equal(obj('home-outfit').visible,false)
+  assert.ok(obj('boutique-hat').visible&&obj('boutique-coat').visible)
+  assert.ok(obj('face').material===portrait)
+  assert.equal(obj('boutique-hat').parent.name,'portrait-head')
+  assert.equal(actor.root.getObjectsByProperty('name','boutique-boot').length,2)
+  assert.equal(obj('boutique-boot').parent.name,'stride-boot')
+  const hat=obj('boutique-hat').geometry,coat=obj('boutique-coat').geometry
+  hat.computeBoundingBox()
+  assert.ok(hat.boundingBox.max.y>.72&&hat.boundingBox.max.y<1.65)
+  hatCuts.add(hat.getAttribute('position').count)
+  coatCuts.add(coat.getAttribute('position').count)
+ }
+ assert.equal(hatCuts.size,clothes.length-1)
+ assert.equal(coatCuts.size,clothes.length-1)
+})
+
+test('the four players recover their own clothes after a voyage or invalid selection',()=>{
+ for(let i=0;i<4;i++){
+  const {actor,obj,sleeve}=model(i)
+  const base=sleeve()
+  dressPlayer(actor.root,2)
+  actor.animate(1,0,false)
+  assert.equal(sleeve(),clothes[2].color)
+  const cloth=obj('boutique-coat')
+  const travel=outfit(actor.root,'deep',i)
+  actor.animate(2,0,false)
+  assert.ok(!cloth.visible&&!obj('boutique-hat').visible&&!obj('boutique-boot').visible)
+  assert.equal(sleeve(),travel.userData.sleeve)
+  dressPlayer(actor.root,4)
+  assert.ok(!cloth.visible)
+  travel.visible=false
+  actor.animate(3,0,false)
+  assert.ok(cloth.visible&&obj('boutique-hat').visible)
+  assert.equal(sleeve(),clothes[4].color)
+  dressPlayer(actor.root,999)
+  actor.animate(4,0,false)
+  assert.ok(!cloth.visible&&obj('home-outfit').visible)
+  assert.equal(sleeve(),base)
+ }
+})
+
+test('players share the cut but may move and change independently',()=>{
+ const a=model(0),b=model(1)
+ for(const p of [a,b])dressPlayer(p.actor.root,3)
+ assert.ok(a.obj('boutique-hat').geometry===b.obj('boutique-hat').geometry)
+ dressPlayer(a.actor.root,undefined)
+ assert.ok(!a.obj('boutique-hat').visible&&b.obj('boutique-hat').visible)
+})
