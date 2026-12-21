@@ -475,6 +475,7 @@ function frame(){
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
  fun.draw(t,nearbyPeer,!!live,sharedSeconds)
  const shot=residents.shot()
+ const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>insideHouse({x,z})||id==='home'&&studio.blocked(x,z)?null:ground(id,tour.trip.seed(),x,z)
  teams.forEach((team,i)=>{
   if(!players[i]!.root.visible)return
@@ -484,7 +485,7 @@ function frame(){
   }
   const visit=i===active||shot?.groupShot?shot:undefined
   const petDt=visit?Math.min(elapsed,.125):dt
-  const poses=team.follow(players[i]!.root.position,key,petDt,floor,visit)
+  const poses=team.follow(players[i]!.root.position,key,petDt,floor,visit,port)
   team.pets.forEach((pet,j)=>{
    const pose=poses[j]!
    pet.root.position.set(pose.x,pose.y+.008,pose.z)

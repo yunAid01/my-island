@@ -52,22 +52,27 @@ test('Yun keeps Boksul nearest without losing either of the two older companions
  check({x:110/12,z:1.6+110/12})
 })
 
-test('three companions land in single file on all nine docks',async()=>{
+test('both pet groups stay in single file on arrival, even beside a walkable bank',async()=>{
  const {ids}=await import('../src/world/terrain.ts')
  const {landing,ground}=await import('../src/world/journey.ts')
- const follow=trail(-1,3)
- for(const id of ids){
-  const [owner]=landing(id,13)
-  const floor=(x,z)=>ground(id,13,x,z)
-  const team=follow(owner,id,1/60,floor)
-  assert.equal(team.length,3)
-  let previous=owner
-  for(const p of team){
-   assert.equal(p.distance,0)
-   assert.equal(p.y,floor(p.x,p.z))
-   assert.equal(p.y,owner.y,id+' pets stay on deck')
-   assert.ok(previous.z-p.z>1,id)
-   previous=p
+ const {harbor}=await import('../src/world/harbor.ts')
+ const teams=[trail(-1,3),trail(1)]
+ for(const id of ids)for(let seed=0;seed<100;seed++){
+  const port=harbor(id,seed)
+  const floor=(x,z)=>ground(id,seed,x,z)
+  for(const [role,owner] of landing(id,seed).entries()){
+   const where=id+'/'+seed+' role '+role
+   const team=teams[role](owner,where,1/60,floor,undefined,port)
+   assert.equal(team.length,role?2:3)
+   let previous=owner
+   for(const p of team){
+    assert.equal(p.distance,0,where)
+    assert.equal(p.y,floor(p.x,p.z),where)
+    assert.equal(p.y,owner.y,where)
+    assert.ok(Math.abs(p.x-port.x)<1.53&&p.z>=port.start,where)
+    assert.ok(previous.z-p.z>1,where)
+    previous=p
+   }
   }
  }
 })

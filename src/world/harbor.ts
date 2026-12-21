@@ -3,6 +3,9 @@ import {height,type Region} from './terrain.ts'
 export const span=2*Math.sqrt(10),rise=2.8
 export const mode=(id:Region)=>id==='moon'?'rail':id==='amazon'?'sail':id==='deep'?'dive':'fly'
 export type Port={x:number,start:number,end:number,y:number}
+export function onPier(port:Port,x:number,z:number){
+ return Math.abs(x-port.x)<1.53&&z>=port.start&&z<=port.end-.14
+}
 const ports=new Map<string,Port>()
 function locate(id:Region,seed:number):Port{
  if(id==='sky')return {x:7*span,start:6.8*span,end:9*span,y:3.98}
