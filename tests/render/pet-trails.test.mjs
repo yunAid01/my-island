@@ -21,7 +21,15 @@ test('casting pauses only the angler’s pets, even if the other player arrives 
   const frame={key:'home/0',active,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}
   const step=()=>{frame.t+=frame.dt;movePetTeams(teams,players,frame)}
   step()
+  // Start casting mid-stride, before the pets have settled on the trail.
+  const angler=players[active].root
+  for(let n=0;n<20;n++){
+   angler.position.x+=.08
+   step()
+  }
   const before=teams[active].pets.map(p=>p.root.position.clone())
+  const atCast=teams[active].pets.map(p=>p.steps)
+  assert.ok(atCast.every(steps=>steps>0))
   frame.casting=true
   peer.visible=true
   peer.position.set(15,0,7)
@@ -35,12 +43,15 @@ test('casting pauses only the angler’s pets, even if the other player arrives 
    step()
   }
   for(const p of teams[1-active].pets)assert.ok(p.steps>4,'the walking team keeps moving')
-  teams[active].pets.forEach((p,i)=>assert.deepEqual(p.root.position,before[i]))
+  teams[active].pets.forEach((p,i)=>{
+   assert.deepEqual(p.root.position,before[i])
+   assert.equal(p.steps,atCast[i])
+  })
   frame.casting=false
   for(let n=0;n<60;n++){
-   players[active].root.position.x+=.08
+   angler.position.x+=.08
    step()
   }
-  for(const p of teams[active].pets)assert.ok(p.steps>1,'the angler can walk away after fishing')
+  teams[active].pets.forEach((p,i)=>assert.ok(p.steps>atCast[i]+1,'the angler can walk away after fishing'))
  }
 })
