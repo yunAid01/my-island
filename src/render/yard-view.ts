@@ -1,3 +1,4 @@
+import {yardBorder} from './yard-border.ts'
 import * as T from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {cellSize,recipes,yardCell,type Placement} from '../world/yard.ts'
@@ -24,6 +25,7 @@ export function frameYard(camera:T.OrthographicCamera,owner:number,width:number,
 }
 
 export function yardView(home:T.Scene,book:YardBook){
+ yardBorder(home)
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
  const items=new Map<number,{pivot:T.Group,model:T.Group}>()
