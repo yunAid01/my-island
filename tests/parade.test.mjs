@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {trail} from '../src/world/parade.ts'
+import {viewYaw} from '../src/world/view.ts'
 
 test('pets round a corner in order, settle and reset on arrival',()=>{
  const follow=trail(-1)
@@ -27,7 +28,51 @@ test('a front-facing walk fans out on open ground',()=>{
  assert.ok(pair[0].x>1&&pair[1].x>pair[0].x+.6)
 })
 
-test('porch visitors keep both pets outside the speaker silhouette and resume the same trail',async()=>{
+test('Yun keeps Boksul nearest without losing either of the two older companions',()=>{
+ const follow=trail(-1,3),other=trail(1)
+ const check=owner=>{
+  const team=follow(owner,'home',1/60,()=>0)
+  assert.equal(team.length,3)
+  const distance=team.map(p=>Math.hypot(p.x-owner.x,p.z-owner.z))
+  assert.ok(distance[0]>1.1&&distance[0]<1.9)
+  assert.ok(distance[1]>distance[0]&&distance[2]>distance[1])
+  const across=team.map(p=>(p.x-owner.x)*Math.cos(viewYaw)-(p.z-owner.z)*Math.sin(viewYaw))
+  assert.ok(across[0]<-1,'Yun should not obscure Boksul')
+  assert.ok(across[1]<across[0]-.7&&across[2]<across[1]-.7)
+  for(const [i,p] of team.entries()){
+   for(const q of team.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1)
+   assert.ok(Math.abs(across[i])<4.35,'fits a portrait camera')
+  }
+ }
+ check({x:-.86,z:1.6})
+ assert.equal(other({x:.86,z:1.6},'home',1/60,()=>0).length,2)
+ for(let i=1;i<=110;i++)follow({x:i/12,z:1.6},'home',1/60,()=>0)
+ for(let i=1;i<=110;i++)follow({x:110/12,z:1.6+i/12},'home',1/60,()=>0)
+ for(let i=1;i<=90;i++)follow({x:110/12,z:1.6+110/12},'home',1/60,()=>0)
+ check({x:110/12,z:1.6+110/12})
+})
+
+test('three companions land in single file on all nine docks',async()=>{
+ const {ids}=await import('../src/world/terrain.ts')
+ const {landing,ground}=await import('../src/world/journey.ts')
+ const follow=trail(-1,3)
+ for(const id of ids){
+  const [owner]=landing(id,13)
+  const floor=(x,z)=>ground(id,13,x,z)
+  const team=follow(owner,id,1/60,floor)
+  assert.equal(team.length,3)
+  let previous=owner
+  for(const p of team){
+   assert.equal(p.distance,0)
+   assert.equal(p.y,floor(p.x,p.z))
+   assert.equal(p.y,owner.y,id+' pets stay on deck')
+   assert.ok(previous.z-p.z>1,id)
+   previous=p
+  }
+ }
+})
+
+test('porch visitors keep all pets outside the speaker silhouette and resume the same trail',async()=>{
  const {lanes,visitorMark,greetingView,walkAt}=await import('../src/world/neighbor-walk.ts')
  const {ground}=await import('../src/world/journey.ts')
  const {homeLots}=await import('../src/world/community.ts')
@@ -40,7 +85,7 @@ test('porch visitors keep both pets outside the speaker silhouette and resume th
   const view=greetingView(point,owner)
   const {x,z}=groupShot?{x:0,z:1}:view
   const across=p=>(p.x-point.x)*z-(p.z-point.z)*x
-  const step=trail(role?1:-1)
+  const step=role?trail(1):trail(-1,3)
   const tick=shot=>step(owner,'home',1/60,floor,shot).map(p=>({...p}))
   let before
   for(let i=0;i<90;i++)before=tick()
@@ -53,8 +98,9 @@ test('porch visitors keep both pets outside the speaker silhouette and resume th
    })
    pair=next
   }
-  assert.ok(Math.hypot(pair[0].x-pair[1].x,pair[0].z-pair[1].z)>1)
-  for(const p of pair){
+  assert.equal(pair.length,role?2:3)
+  for(const [i,p] of pair.entries()){
+   for(const q of pair.slice(0,i))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1)
    assert.ok(Math.sign(across(owner))*across(p)>Math.abs(across(owner))+.4,lane.place+' '+mode)
    assert.ok(Math.cos(p.yaw-Math.atan2(point.x-p.x,point.z-p.z))>.99)
    assert.ok(p.distance<.001)
