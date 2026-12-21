@@ -21,8 +21,11 @@ export async function capture(browser){
   const doc=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
   assert.equal(doc.animations.length,1)
   assert.ok(doc.animations[0].channels.length>30)
+  for(const {input} of doc.animations[0].samplers){
+   assert.equal(doc.accessors[input].count,49,'Incomplete animation track')
+  }
   for(const actor of ['Yun','Park','Boksul','Neighbor','Cloud hare','Magma']){
-   assert.ok(doc.nodes.some(o=>o.name?.startsWith(actor+'_')),actor)
+   assert.equal(doc.nodes.filter(o=>o.name?.startsWith(actor+'_')).length,1,actor)
   }
   assert.ok(doc.images.length>=2)
   const jpg=Buffer.from(sheet,'base64')
@@ -36,6 +39,6 @@ export async function capture(browser){
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
  try{await capture(browser)}finally{await browser.close()}
 }

@@ -1,6 +1,8 @@
 // Bundled only for the local art bench. No game server, account or save is opened.
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
+import {finishMesh} from '../src/render/finishes.ts'
 import {friend} from '../src/render/friends.ts'
 import {walker} from '../src/render/walker.ts'
 import {neighborModel} from '../src/render/neighbor-model.ts'
@@ -12,16 +14,38 @@ import {isAnatomy,anatomy} from '../src/render/anatomy.ts'
 import {carving} from '../src/render/carvings.ts'
 import {daylight,contactShade} from '../src/render/daylight.ts'
 
+// The runtime wireframe flag has no glTF equivalent. Model the net as
+// open, woven strands for both inspection cameras and the exported take.
+function weave(root){
+ const strand=new T.MeshStandardMaterial({color:0xfff8da,roughness:.84})
+ root.traverse(o=>{
+  if(!o.isMesh||!o.material.wireframe)return
+  const threads=[]
+  for(let i=0;i<16;i++)for(const turn of [-1,1]){
+   const points=[]
+   for(let j=0;j<=4;j++){
+    const a=(i+turn*j)*Math.PI/8,r=.38*(1-j/4)
+    points.push(new T.Vector3(r*Math.sin(a),-j*.0975,r*Math.cos(a)))
+   }
+   threads.push(new T.TubeGeometry(new T.CatmullRomCurve3(points),10,.005,4,false))
+  }
+  o.geometry=mergeGeometries(threads)
+  o.material=strand
+  for(const thread of threads)thread.dispose()
+ })
+}
+
 function cast(){
  const group=new T.Group()
  const yun=friend(group,false),park=friend(group,true)
  const pet=walker(group,'pajamas')
- const spec=residents[2][0],neighbor=neighborModel(group,spec)
+ const spec=residents[0][0],neighbor=neighborModel(group,spec)
  neighborProps(neighbor,spec.prop)
  const rabbit=new T.Group(),foe=new T.Group()
  group.add(rabbit,foe)
  const hop=wildlife(rabbit,'구름토끼',0xfff6e7,(joint,cut,color,x,y,z,w,h,d,roll=0)=>{
   const mesh=new T.Mesh(isAnatomy(cut)?anatomy(cut):carving(cut),new T.MeshStandardMaterial({color}))
+  if(!['eye','streak','spark','beak'].includes(cut))finishMesh(mesh,cut==='wing'||cut==='leaf'?'feather':'fur')
   mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.z=roll
   joint.add(mesh)
  })
@@ -31,13 +55,14 @@ function cast(){
  for(const [i,root] of roots.entries()){
   root.name=labels[i]
   root.position.x=(i-2.5)*2.12
-  root.rotation.y=[-.58,.66,-.34,.21,-.41,.26][i]
+  root.rotation.y=[-.32,.64,-.24,.24,-.40,.15][i]
  }
  pet.root.scale.multiplyScalar(1.18)
  foe.scale.setScalar(1.26)
  return {group,pose(frame){
   const t=frame/24
   yun.animate(t+1,1,false,1.68/24,'net')
+  if(!frame)weave(yun.root)
   park.animate(t+1,0,false,0)
   park.work(t<1.65?'water':'',t)
   pet.move(2+t,1.04/24,1/24)
@@ -128,10 +153,12 @@ export async function study(){
   const stand=new T.Group()
   stand.position.x=model.position.x
   rig.add(stand)
-  contactShade(stand,1.88)()
+  const shadow=contactShade(stand,1.88)
+  shadow()
+  if(model.name==='Cloud hare')stand.userData.hop=shadow
  }
- const camera=new T.OrthographicCamera(-6.5,6.5,1.56,-1.56,.1,100)
- camera.position.set(0,3.6,14);camera.lookAt(0,1.13,0)
+ const camera=new T.OrthographicCamera(-7.65,7.65,1.834,-1.834,.1,100)
+ camera.position.set(-.4,3.6,14);camera.lookAt(-.4,1.22,0)
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  renderer.setSize(1560,374)
  const sheet=document.createElement('canvas')
@@ -144,6 +171,8 @@ export async function study(){
   const row=shots.indexOf(frame)
   if(row<0)continue
   scene.background=new T.Color([0xfff3dc,0xe4f4ee,0xeaf0ff][row])
+  const feet=new T.Box3().setFromObject(set.group.children[4],true)
+  rig.children[4].userData.hop(Math.max(0,feet.min.y))
   renderer.render(scene,camera)
   pen.drawImage(renderer.domElement,0,row*374)
   pen.fillStyle='#344d59'
