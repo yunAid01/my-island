@@ -3,6 +3,7 @@ import {route,stride} from '../world/footpath.ts'
 import {stageSeats} from '../world/concert.ts'
 import {ground,landing} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
+import {retreatSites,retreatBlocked} from '../world/retreat-sites.ts'
 import type {Region} from '../world/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
@@ -21,7 +22,9 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  function begin(goals:({x:number,z:number}|null)[],arrive:()=>void){
   if(done)return
   const id=region(),variant=seed(),homes=settle(id,variant).residents,home=id==='home'
+  const sites=home?null:retreatSites(id,variant)
   const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&
+   !(sites&&retreatBlocked(sites,x,z))&&
    !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
    !(home&&(blocked(x,z)||pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93)))
   paths=actors.map(({position},i)=>{

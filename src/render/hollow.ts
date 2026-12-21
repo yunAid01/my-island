@@ -3,6 +3,7 @@ import {guestStyle} from './guest-style.ts'
 import * as T from 'three'
 import {hollowRules,evade,contact,recovery,type Blade} from '../world/hollow.ts'
 import type {Region} from '../world/terrain.ts'
+import {ground} from '../world/journey.ts'
 import {friend} from './friends.ts'
 import {outfit} from './outfit.ts'
 import {monster,braceMonster} from './monster.ts'
@@ -17,7 +18,7 @@ function pulse(t:number,peak:number,end:number){
  return smooth(t,0,peak)*(1-smooth(t,peak,end))
 }
 
-function warning(scene:T.Scene){
+function warning(scene:T.Object3D,floor:(x:number,z:number)=>number){
  const tell=group(scene)
  tell.name='hollow-warning'
  box(tell,0xff5142,0,.19,0,.125,.322,.089).rotation.z=-.084
@@ -27,6 +28,14 @@ function warning(scene:T.Scene){
  halo.rotateX(-PI/2)
  const fire=new T.MeshBasicMaterial({color:0xff5247,side:T.DoubleSide,transparent:true,depthWrite:false})
  const focus=new T.Mesh(halo,fire),limit=new T.Mesh(halo,fire)
+ limit.name='hollow-limit'
+ const cx=-1.37,cz=.16
+ const normal=new T.Vector3(floor(cx-1,cz)-floor(cx+1,cz),2,floor(cx,cz-1)-floor(cx,cz+1)).normalize()
+ limit.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),normal)
+ focus.quaternion.copy(limit.quaternion)
+ limit.position.set(cx,floor(cx,cz)+.067,cz)
+ focus.position.copy(limit.position)
+ limit.scale.set(1.07,1,.94)
  scene.add(focus,limit)
  return {
   draw(t:number,until:number,x:number,y:number,z:number){
@@ -36,9 +45,6 @@ function warning(scene:T.Scene){
    const danger=until<=evade
    tell.position.set(x,y+.18+.072*sin(t*15),z)
    tell.scale.setScalar(danger?1.31:1)
-   limit.position.set(-1.37,.023,.16)
-   focus.position.copy(limit.position)
-   limit.scale.set(1.07,1,.94)
    focus.scale.copy(limit.scale).multiplyScalar(.32+.68*(1-until/.97))
    fire.color.setHex(danger?0xff3127:0xff9027)
    fire.opacity=danger?.88:.63
@@ -47,7 +53,7 @@ function warning(scene:T.Scene){
  }
 }
 
-function opponents(scene:T.Scene,id:Region){
+function opponents(scene:T.Object3D,id:Region){
  return [0,1,2].map(n=>{
   const rig=group(scene),tick=monster(rig,id,n===1?1:0)
   const shadow=group(scene),shade=contactShade(shadow,n===2?1.96:1.47)
@@ -69,23 +75,34 @@ function opponents(scene:T.Scene,id:Region){
  })
 }
 
-export function hollow(id:Region,role:number,weapon:Blade){
+type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number}
+export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
  const game=hollowRules(id,weapon)
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,60)
- const clearStage=hollowStage(scene,id),alarm=warning(scene)
+ const scene=placement?.scene??new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,60)
+ // All choreography uses ring-local coordinates. In the field the terrain,
+ // fence, weather and lights still belong to the island.
+ const ring=group(scene,placement?.x,placement?.y,placement?.z)
+ ring.name='hollow-fighters'
+ const clearStage=placement?undefined:hollowStage(scene,id)
+ function floor(x:number,z:number){
+  if(placement?.seed===undefined)return 0
+  return (ground(id,placement.seed,placement.x+x,placement.z+z)??placement.y)-placement.y
+ }
+ const alarm=warning(ring,floor)
  const hero=friend(scene,role===1)
+ ring.add(hero.root)
  const seat=seatRole(role)
  if(seat===2||seat===3)guestStyle(hero.root,seat)
  outfit(hero.root,id,role)
  const face=hero.root.getObjectByName('face') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  const faces=new Set([face.material])
- const feet=group(scene),shade=contactShade(feet,1.7),foes=opponents(scene,id)
+ const feet=group(ring),shade=contactShade(feet,1.7),foes=opponents(ring,id)
  const size=new T.Vector2()
  let closed=false,last:number|undefined,elapsed=0
- const poof=group(scene)
+ const poof=group(ring)
  const stars=Array.from({length:9},(_,k)=>carve('spark',poof,k%2?0xffe270:0xfffbe3,0,0,0,.11,.17,.067))
- camera.position.set(0,5,10.5)
- camera.lookAt(0,1,0)
+ camera.position.set(0,5,10.5).add(ring.position)
+ camera.lookAt(ring.position.x,ring.position.y+1,ring.position.z)
 
  function draw(renderer:T.WebGLRenderer,t:number){
   if(closed)return
@@ -112,19 +129,20 @@ export function hollow(id:Region,role:number,weapon:Blade){
   const lift=tick(time,time*.986+wave)
   const y=air?lerp(lift,.788,Math.max(swing,approach)):.12*sin(approach*PI)
   rig.scale.setScalar(Math.max(.0001,scale))
-  rig.position.set(x,y+.46*sin(fall*PI),z)
+  const enemyFloor=floor(x,z)
+  rig.position.set(x,enemyFloor+y+.46*sin(fall*PI),z)
   rig.rotation.set(.22*approach-.18*prep,-1.03-.428*approach+.15*sin(time*2.3),-.75*fall)
   crown.rotation.y=.94*time
   crown.position.y=1.67+.056*sin(time*3)
-  shadow.position.set(x,0,z)
+  shadow.position.set(x,enemyFloor,z)
   shadow.scale.setScalar(scale)
   active.shade(y)
-  alarm.draw(time,lose?Infinity:until,x,y+(chief?2.65:air?1.01:1.93),z)
+  alarm.draw(time,lose?Infinity:until,x,enemyFloor+y+(chief?2.65:air?1.01:1.93),z)
   poof.visible=knock>=0&&knock<.78
   if(poof.visible)stars.forEach((star,i)=>{
    const a=i*PI*2/stars.length
    const r=.16+1.07*smooth(knock,0,.613)
-   star.position.set(x+sin(a)*r,y+.82+cos(a)*r+.49*knock,z+.52)
+   star.position.set(x+sin(a)*r,enemyFloor+y+.82+cos(a)*r+.49*knock,z+.52)
    star.rotation.z=knock*4+a
    star.scale.set(.11,.17,.067).multiplyScalar(pulse(knock,.264,.766))
   })
@@ -134,7 +152,8 @@ export function hollow(id:Region,role:number,weapon:Blade){
   const hx=-1.37+step-.42*dodge-.242*flinch,hz=.16+sidestep-.21*swing
   const hop=.408*dodge+.16*flinch
   const victory=win?smooth(knock,.34,.86):0
-  hero.root.position.set(hx,hop,hz)
+  const heroFloor=floor(hx,hz)
+  hero.root.position.set(hx,heroFloor+hop,hz)
   const aim=Math.atan2(x-hx,z-hz)
   hero.root.rotation.set(-.188*flinch-.339*dodge-.47*Number(lose),
    lerp(1.092,aim,swing)-1.04*victory,.221*dodge-.128*flinch)
@@ -142,7 +161,7 @@ export function hollow(id:Region,role:number,weapon:Blade){
   if(assault>=0&&assault<recovery)hero.strike(weapon,assault)
   if(victory>0)hero.cheer(time,.27*Math.abs(sin(time*5))*victory,victory)
   faces.add(face.material)
-  feet.position.set(hx,0,hz);shade(hop)
+  feet.position.set(hx,heroFloor,hz);shade(hop)
 
   renderer.getSize(size)
   const aspect=size.x/Math.max(1,size.y),height=Math.max(5.68,6.65/Math.max(.16,aspect))
@@ -158,11 +177,16 @@ export function hollow(id:Region,role:number,weapon:Blade){
  function dispose(){
   if(closed)return
   closed=true
-  clearStage();alarm.dispose()
+  clearStage?.();alarm.dispose()
   for(const mat of faces){mat.map?.dispose();mat.dispose()}
   // The rig's shared carving, outfit and tool buffers also serve the main map.
-  scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
-  scene.clear()
+  ring.traverse(o=>{
+   if(o instanceof T.InstancedMesh)o.dispose()
+   if(o instanceof T.Mesh&&o.material.userData?.animatedSleeve)o.material.dispose()
+  })
+  ring.removeFromParent()
+  ring.clear()
+  if(!placement)scene.clear()
  }
  return {draw,attack,dodge,status:game.status,dispose}
 }
