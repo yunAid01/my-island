@@ -28,8 +28,7 @@ export function friend(scene:T.Scene,park:boolean){
  head.name='portrait-head';body.name='portrait-body'
  const hair=park?0x3b302c:0x241f29,cloth=park?0xb3e579:0x55cede
  const express=face(head,park),shirt=wardrobe(body,park,cloth)
- const cap=tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
- cap.material=new T.MeshStandardMaterial({color:hair,roughness:.63})
+ tailored(head,park?'bangs':'part',hair,0,0,0,1,1,1)
  const knot=group(head,.546,-.13,-.484)
  if(park){
   tailored(knot,'pouch',0xd15540,.018,0,0,0.276,0.274,0.228)

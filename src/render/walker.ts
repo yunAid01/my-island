@@ -1,3 +1,4 @@
+import {finishPet} from './finishes.ts'
 import {carve} from './carvings.ts'
 import {petForms} from './pet-forms.ts'
 import * as T from 'three'
@@ -64,6 +65,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false){
  shins.castShadow=shins.receiveShadow=true
  shins.boundingSphere=new T.Sphere(new T.Vector3(0,.22,0),.8)
  root.add(shins)
+ finishPet(root,kind)
  const bone=new T.Object3D()
  const tau=Math.PI*2
  let phase=.5,moving=0,speed=0,lag=0,lastYaw=root.rotation.y,turn=0

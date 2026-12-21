@@ -1,3 +1,4 @@
+import {finishMesh} from './finishes.ts'
 import {anatomy,groundForms,airForms} from './anatomy.ts'
 import {carve} from './carvings.ts'
 import * as T from 'three'
@@ -100,6 +101,7 @@ function wing(parent:T.Group,id:Region,s:number,color:number,trim:number){
   feather.rotation.set(s*Math.PI/2,(s<0?Math.PI:0)+s*(j-(count-1)*.5)*.29,0,'YXZ')
  }
  if(fan)carve('spark',hinge,cream,s*.62*width,.058,.19,.096,.021,.092)
+ hinge.traverse(m=>{if(m instanceof T.Mesh&&m.geometry.name==='wing')finishMesh(m,'feather')})
  batch(hinge)
  return hinge
 }
@@ -119,6 +121,7 @@ export function monster(model:T.Group,id:Region,variant:number){
  const w=flat?.64:air?.41:id==='lava'?.65:id==='sky'?.45:id==='amazon'?.62:.54
  const torso=shape(body,anatomy(form),c,0,0,0,w,h,.54)
  torso.name='torso'
+ finishMesh(torso,id==='lava'?'coal':id==='ice'||id==='deep'?'glaze':air?'feather':'fur')
  carve('chest',shell,cream,0,-.29*h,.346,w*.79,h*.64,.214)
  crown(shell,id,air,c,a)
  for(const s of sides){
@@ -127,6 +130,12 @@ export function monster(model:T.Group,id:Region,variant:number){
   carve('streak',shell,0xff967a,s*w*.55,-.03,.484,.061,.033,.054)
  }
  carve('beak',shell,air?0xffbe46:ink,0,-.04,.581,.069,.044,air?.095:.027)
+ shell.traverse(m=>{
+  if(!(m instanceof T.Mesh))return
+  if(m.geometry.name==='flame')finishMesh(m,'flame')
+  else if(m.geometry.name==='chest'||m.geometry.name==='ear')finishMesh(m,'fur')
+  else if(m.geometry.name==='wing'||m.geometry.name==='crest')finishMesh(m,'feather')
+ })
  batch(shell);batch(eyes)
  const impact=group(body,0,.13,.68)
  for(const s of sides){

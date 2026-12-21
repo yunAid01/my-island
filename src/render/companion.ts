@@ -1,4 +1,5 @@
 import {walker} from './walker.ts'
+import {finishPet} from './finishes.ts'
 import {petForms} from './pet-forms.ts'
 import {carve} from './carvings.ts'
 import * as T from 'three'
@@ -35,6 +36,7 @@ export function companion(scene:T.Scene,dragon:boolean){
  const tail=group(body,0,0,-.28)
  shape(tail,petForms.tail,coat,0,.014,-.013,1.48,1.51,2)
  for(let i=0;i<3;i++)carve('crest',tail,cream,0,.158+i*.07,-.13-i*.065,.052,.113-i*.011,.071)
+ finishPet(root,'dragon')
  batch(mask);batch(trunk)
  return {root,idle(t:number){
   body.position.y=.38+.012*Math.sin(t*3)

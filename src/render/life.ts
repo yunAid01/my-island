@@ -1,3 +1,4 @@
+import {tintGeometry} from './finishes.ts'
 import {wildlife} from './wildlife.ts'
 import {anatomy,isAnatomy,type Anatomy} from './anatomy.ts'
 import {carving,type Cut} from './carvings.ts'
@@ -76,11 +77,14 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    for(let k=0;k<4;k++)piece('spark',cream,.32*Math.sin(k*1.57),.92,.32*Math.cos(k*1.57),.083,.045,.08)
   }
  }
- const mat=new T.MeshStandardMaterial({roughness:.77})
+ const mat=new T.MeshStandardMaterial({roughness:.77,vertexColors:true})
+ const ink=new T.MeshStandardMaterial({roughness:.77})
  const result=new T.Matrix4()
  for(const [cut,parts] of buckets){
   const geometry=(isAnatomy(cut)?anatomy(cut):carving(cut)).clone()
-  const mesh=new T.InstancedMesh(geometry,mat,parts.length)
+  const detail=cut==='eye'||cut==='streak'||cut==='spark'||cut==='beak'
+  if(!detail)tintGeometry(geometry,cut==='wing'||cut==='leaf'?'feather':id==='deep'?'glaze':'fur')
+  const mesh=new T.InstancedMesh(geometry,detail?ink:mat,parts.length)
   const moving:number[]=[]
   parts.forEach((p,i)=>{
    if(p.joint)moving.push(i)

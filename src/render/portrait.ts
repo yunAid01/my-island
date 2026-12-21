@@ -1,3 +1,4 @@
+import {tintGeometry} from './finishes.ts'
 import * as T from 'three'
 import {petForms} from './pet-forms.ts'
 
@@ -23,7 +24,30 @@ function unwrap(kind:Kind){
   })
  }
  mesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- return mesh
+ return tintGeometry(mesh,'fur')
+}
+
+// The ink is applied afterwards. The same strokes stay fixed on the
+// coat in both eye poses, with short scallops for the curly puppy.
+function groom(c:CanvasRenderingContext2D,kind:Kind){
+ c.save()
+ const curl=kind==='curl'
+ for(let layer=0;layer<2;layer++){
+  c.beginPath()
+  for(let j=0;j<750;j++){
+   const i=j+layer*750
+   const x=6+1012*(i*.618034%1),y=9+352*(i*.754878%1)
+   if(Math.abs(x-512)<121&&y>126&&y<266)continue
+   const lean=4*Math.sin((x-512)*Math.PI/512)
+   c.moveTo(x,y)
+   if(curl)c.quadraticCurveTo(x+3,y+7,x+8,y+1)
+   else c.quadraticCurveTo(x+lean,y+2,x+lean*.74,y+4+i%5)
+  }
+  c.lineWidth=curl?2.4:1.65
+  c.strokeStyle=layer?'#fffdf235':'#60354219'
+  c.stroke()
+ }
+ c.restore()
 }
 
 function paint(kind:Kind,blink:boolean){
@@ -31,6 +55,7 @@ function paint(kind:Kind,blink:boolean){
  canvas.width=1024;canvas.height=384
  const c=canvas.getContext('2d')!
  c.fillStyle=colors[kind];c.fillRect(0,0,1024,384)
+ groom(c,kind)
  c.translate(512,192);c.scale(1024/2880,384/960)
  c.lineCap='round';c.lineJoin='round'
  const stroke=(path:string,width=14,color=ink)=>{
@@ -110,7 +135,7 @@ function study(kind:Kind){
  const geometry=unwrap(kind)
  const make=(closed:boolean)=>new T.MeshStandardMaterial({
   color:typeof document==='undefined'?colors[kind]:0xffffff,
-  map:typeof document==='undefined'?null:paint(kind,closed),roughness:.92
+  map:typeof document==='undefined'?null:paint(kind,closed),roughness:.92,vertexColors:true
  })
  return {geometry,open:make(false),closed:make(true)}
 }
