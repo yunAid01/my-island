@@ -1,4 +1,4 @@
-import {islandStorage} from './island-storage.ts'
+import {islandStorage,seatNames} from './island-storage.ts'
 import {aquariumView} from './aquarium-view.ts'
 import {bagAtlas} from './bag-atlas.ts'
 import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
@@ -85,7 +85,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   modal.classList.remove('oceanView')
   if(next!==page||!modal.open){region='';period='';query=''}
   page=next
-  const user=active()?'박꾸익':'윤꾸익',stock=inventory()
+  const user=seatNames()[active()]!,stock=inventory()
   const owned=Object.values(book()).reduce((n,e)=>n+e.count,0)
   const exhibits=displayed(),seen=Object.keys(book()).length
   const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+seen+'/'+fish.length,tank:'수족관 · '+exhibits.length}
@@ -131,7 +131,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    card.dataset.region=f.region
    const when=f.period==='day'?'낮':f.period==='night'?'밤':'희귀 · 종일'
    const title=tank||entry?f.name:'미발견'
-   const progress=tank?(donor?'박꾸익':'윤꾸익')+' 기증':!entry?'No. '+String(index+1).padStart(3,'0'):
+   const progress=tank?seatNames()[donor]!+' 기증':!entry?'No. '+String(index+1).padStart(3,'0'):
     guide?'누적 '+entry.total+'마리 · 최고 '+entry.best+'cm':'보유 '+entry.count+'마리'
    card.innerHTML='<small>'+names[ids.indexOf(f.region)]+' · '+when+'</small>'+fishIcon(row,!!entry||tank)+
     '<strong>'+title+'</strong><small>'+progress+'</small>'

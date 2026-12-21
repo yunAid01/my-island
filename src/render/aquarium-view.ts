@@ -1,4 +1,4 @@
-import {islandStorage} from './island-storage.ts'
+import {islandStorage,seatNames} from './island-storage.ts'
 import type {WebGLRenderer} from 'three'
 import type {CatchRow} from '../world/bag.ts'
 import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../world/aquarium-design.ts'
@@ -78,7 +78,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
     label()
     try{
      islandStorage.setItem(key,JSON.stringify(state))
-     status.textContent=labels[field]+' 변경 · '+(role?'박꾸익':'윤꾸익')+'의 설정을 이 기기에 저장했어요.'
+     status.textContent=labels[field]+' 변경 · '+seatNames()[role]!+'의 설정을 이 기기에 저장했어요.'
     }catch{status.textContent='저장 공간이 없어 이번 관람 동안만 유지돼요.'}
    }
    label();options.append(button)
@@ -87,7 +87,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
   function choose(step:number){
    focus=(focus+step+stock.length)%stock.length
    const row=stock[focus]!
-   card.querySelector('span')!.textContent=(row.donor?'박꾸익':'윤꾸익')+' 기증 · '+row.f.name+' '+(focus+1)+'/'+stock.length
+   card.querySelector('span')!.textContent=(seatNames()[row.donor]!)+' 기증 · '+row.f.name+' '+(focus+1)+'/'+stock.length
   }
   if(stock.length){
    card.hidden=false;choose(0)

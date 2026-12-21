@@ -1,3 +1,4 @@
+import {seatNames} from './island-storage.ts'
 import * as T from 'three'
 import {recipes,canChange,checkPosition,type Placement} from '../world/yard.ts'
 import type {Settlement} from '../world/settlement.ts'
@@ -9,7 +10,6 @@ type Options={
  home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,
  people:()=>readonly {x:number,z:number}[],reset:()=>void,save:()=>boolean,visit:()=>void
 }
-const labels=['윤꾸익','박꾸익']
 const preferred=[[2,1],[1,1],[3,0],[5,0],[7,1],[6,2],[7,2],[5,3],[6,1],[2,3]] as const
 export function yardEditor(ctx:Options){
  const {book}=ctx,view=yardView(ctx.home,book)
@@ -70,7 +70,7 @@ export function yardEditor(ctx:Options){
   const invalid=canChange(items,stock,index,cell)||checkPosition(owner,cell,ctx.people())
   const occupied=at(cell[0],cell[1])
   draft=!same&&cell[0]!==4&&(occupied<0||occupied===index)?{owner,index,cell}:undefined
-  el('#yardName').textContent=labels[owner]+'의 마당'
+  el('#yardName').textContent=seatNames()[owner]+'의 마당'
   el('#yardBudget').textContent='목재 '+stock.wood+'  ·  '+stock.miles+'마일'
   el('strong').textContent=recipe.name+(cost?' · '+cost:'')
   el('output').textContent=message||invalid||(same?'다른 칸을 눌러 옮겨 봐.':'빈칸을 눌러 자리를 골라 줘.')

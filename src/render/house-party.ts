@@ -1,3 +1,5 @@
+import {seatRole} from './island-storage.ts'
+import {guestStyle} from './guest-style.ts'
 import * as T from 'three'
 import type {neighborModel} from './neighbor-model.ts'
 import {group,batch,oval,shape,box} from './toys.ts'
@@ -294,6 +296,8 @@ export function houseParty(panel:HTMLDialogElement){
    let player=players.get(active)
    if(!player){
     player=friend(new T.Scene(),!!active)
+    const seat=seatRole(active)
+    if(seat===2||seat===3)guestStyle(player.root,seat)
     players.set(active,player)
    }
    room=visit(host,idx,player);start=t

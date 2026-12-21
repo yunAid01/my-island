@@ -1,4 +1,4 @@
-import {islandStorage} from './island-storage.ts'
+import {islandStorage,seatNames} from './island-storage.ts'
 import {questBook} from './quest-book.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
 import type {Tool} from '../world/equipment.ts'
@@ -34,9 +34,9 @@ type Host={
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 const button=(id:string,label:string,disabled=false)=>`<button data-job="${id}" ${disabled?'disabled':''}>${label}</button>`
-const owners=['윤꾸익','박꾸익']
 const tabs=['텃밭','벌목','건축','마일 상점']
 export function workshop(ctx:Host){
+ const owners=seatNames()
  const book=yardBook(ctx.profile)
  const load=()=>{
   let raw=null

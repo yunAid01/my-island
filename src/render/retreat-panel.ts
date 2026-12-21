@@ -1,3 +1,4 @@
+import {seatNames} from './island-storage.ts'
 import type {WebGLRenderer} from 'three'
 import type {Region} from '../world/terrain.ts'
 import {isWeapon,type Tool} from '../world/equipment.ts'
@@ -184,7 +185,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  function status(){
   if(!battle||finished)return
   const s=battle.status()
-  health(hero?'박꾸익':'윤꾸익',s.hp,s.maxHp)
+  health(seatNames()[hero]!,s.hp,s.maxHp)
   enemy(s.name,s.foe,s.maxFoe)
   text(wave,s.wave+' / 3')
   text(hint,s.tip)

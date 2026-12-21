@@ -1,3 +1,5 @@
+import {seatRole} from './island-storage.ts'
+import {guestStyle} from './guest-style.ts'
 import * as T from 'three'
 import {hollowRules,evade,contact,recovery,type Blade} from '../world/hollow.ts'
 import type {Region} from '../world/terrain.ts'
@@ -72,6 +74,8 @@ export function hollow(id:Region,role:number,weapon:Blade){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,60)
  const clearStage=hollowStage(scene,id),alarm=warning(scene)
  const hero=friend(scene,role===1)
+ const seat=seatRole(role)
+ if(seat===2||seat===3)guestStyle(hero.root,seat)
  outfit(hero.root,id,role)
  const face=hero.root.getObjectByName('face') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  const faces=new Set([face.material])
