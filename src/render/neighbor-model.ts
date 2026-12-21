@@ -6,13 +6,38 @@ import {villagerMotion} from '../world/villager-motion.ts'
 
 const skin=0xffe6c7,cream=0xfff6df,ink=0x261f2a
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.83})
+const hairFinish=new T.MeshStandardMaterial({name:'Brushed hair',vertexColors:true,roughness:.57})
+const shoeFinish=new T.MeshStandardMaterial({name:'Soft leather',vertexColors:true,roughness:.54})
+const swimFinish=new T.MeshStandardMaterial({name:'Swim jersey',vertexColors:true,roughness:.65})
+
+// One twill swatch for every garment dye. The neutral margin keeps the
+// neck clear of the weave without splitting a resident into more draws.
+function twill(){
+ const size=128,pixels=new Uint8Array(size*size*4)
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const stitch=(y===12||y===13||y===41||y===42)&&x%12<8
+  const thread=(x+2*y)%7<3?8:0
+  const hem=y<10||y>=39&&y<46
+  const tone=y>=112?0:stitch?42:hem?18+thread:thread
+  pixels.set([255-tone,255-tone,255-Math.round(.84*tone),255],(y*size+x)*4)
+ }
+ const map=new T.DataTexture(pixels,size,size)
+ map.channel=1
+ map.colorSpace=T.SRGBColorSpace
+ map.generateMipmaps=true
+ map.minFilter=T.LinearMipmapLinearFilter
+ map.magFilter=T.LinearFilter
+ map.needsUpdate=true
+ return map
+}
+const clothFinish=new T.MeshStandardMaterial({name:'Island twill',vertexColors:true,map:twill(),roughness:.92})
 type Ring=[y:number,width:number,depth:number,x?:number,z?:number]
 const tint=(color:number,light:number)=>new T.Color(color).lerp(new T.Color(light<0?0:0xffffff),Math.abs(light)).getHex()
 
 // Bake the differently colored pieces of each rigid part into one indexed mesh.
 // Rings run from the bottom to the crown. The seam is behind the character.
-function sculpture(){
- const positions:number[]=[],colors:number[]=[],indices:number[]=[],uv:number[]=[]
+function sculpture(material=paint){
+ const positions:number[]=[],colors:number[]=[],indices:number[]=[],uv:number[]=[],clothUV:number[]=[]
  function rings(c:number,rows:Ring[],sides=12,power=1){
   const value=new T.Color(c),first=positions.length/3
   const curve=(n:number)=>Math.sign(n)*Math.abs(n)**power
@@ -22,7 +47,18 @@ function sculpture(){
     const px=x+w*curve(Math.sin(a)),pz=z+d*curve(Math.cos(a))
     positions.push(px,y,pz)
     uv.push(.5+px/1.4,pz<-.15?.98:.5+y/1.4)
-    colors.push(value.r,value.g,value.b)
+    if(material===clothFinish){
+     if(c===skin)clothUV.push(.5,.94)
+     else clothUV.push(.5+px/.68,(y-.3)*1.44)
+    }
+    if(material===hairFinish&&c!==skin&&c!==0xf7b687){
+     // Curve the sheen over the temples. Bake it in linear light so the
+     // glTF performance carries it along with the swaying hair tips.
+     const arc=y+.29*px*px-.42
+     const shine=.026*Math.exp(-90*arc*arc)*(.84+.16*Math.cos(39*px+6*y))
+     const shade=1-.3*T.MathUtils.smoothstep(-y,.06,.9)
+     colors.push(value.r*shade+shine,value.g*shade+.91*shine,value.b*shade+.81*shine)
+    }else colors.push(value.r,value.g,value.b)
     if(j){
      const l=first+(j-1)*sides+i,r=first+(j-1)*sides+(i+1)%sides
      indices.push(l,r,l+sides,r,r+sides,l+sides)
@@ -35,11 +71,12 @@ function sculpture(){
  function bead(c:number,x:number,y:number,z:number,w:number,h:number,d:number){
   rings(c,[-.97,-.73,-.28,.28,.73,.97].map(u=>[y+u*h,w*Math.sqrt(1-u*u),d*Math.sqrt(1-u*u),x,z]),10)
  }
- function mesh(parent:T.Group,name:string,material=paint){
+ function mesh(parent:T.Group,name:string){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  if(clothUV.length)geo.setAttribute('uv1',new T.Float32BufferAttribute(clothUV,2))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const m=new T.Mesh(geo,material)
@@ -123,7 +160,7 @@ function expression(mood:Neighbor['face'],closed:boolean,talking=false){
 
 function hairstyle(head:T.Group,spec:Neighbor){
  const {hair,hairColor:c}=spec
- const h=sculpture(),shine=tint(c,.045),deep=tint(c,-.25)
+ const h=sculpture(hairFinish),shine=tint(c,.045),deep=tint(c,-.25)
  const short=hair==='short',wave=hair==='curl'
  const loose=wave||hair==='long'||hair==='bob'||hair==='bangs'
  h.rings(deep,[[-.53,.46,.23,0,-.26],[-.38,.64,.35,0,-.24],[.07,.719,.454,0,-.163],
@@ -213,7 +250,7 @@ function hairstyle(head:T.Group,spec:Neighbor){
 function outfit(body:T.Group,spec:Neighbor){
  const {top,bottom,outfit:style}=spec
  const check=style==='check',dress=style==='dress'||style==='skirt'||check,swim=style==='swim'
- const s=sculpture()
+ const s=sculpture(swim?swimFinish:clothFinish)
  s.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  s.rings(top,[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]],16,.86)
  if(dress){
@@ -259,7 +296,7 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
  if(pants||shorts)l.rings(spec.bottom,[[shorts?-.146:-.265,.1,.105],[.012,.106,.133]],12,.84)
  if(!swim)l.rings(cream,[[-.33,.081,.091],[-.203,.088,.094]])
  l.mesh(leg,'neighbor-leg')
- const shoePart=sculpture()
+ const shoePart=sculpture(shoeFinish)
  shoePart.rings(shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
  shoePart.rings(cream,[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
  if(!swim)shoePart.bead(cream,0,.118,.154,.059,.019,.019)
@@ -271,11 +308,11 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
 export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const root=group(parent),body=group(root),head=group(body,0,1.45,0)
  const open=expression(spec.face,false),blink=expression(spec.face,true),speech=expression(spec.face,false,true)
- const skull=sculpture()
+ const skull=sculpture(open)
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],
   [-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],[.04,.679,.562],[.183,.67,.55],
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
- const face=skull.mesh(head,'neighbor-face',open)
+ const face=skull.mesh(head,'neighbor-face')
  const hair=hairstyle(head,spec)
  outfit(body,spec)
  const right=limbs(root,body,spec,-1),left=limbs(root,body,spec,1)
