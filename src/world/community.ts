@@ -15,6 +15,9 @@ const roster={
  moon:['루나','보름','미리내','삭이','월석수호자','유성나방','은빛달토끼'],
  squirrel:['다람','토리','밤비','호두','밤송이뿔','단풍날개','백금다람쥐']
 }
+export function residentName(id:Region,index:number){
+ return index>=0&&index<4?roster[id][index]:undefined
+}
 // World units. The local lane runs past both front doors, then bends uphill.
 export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] as const
 export function gardenLane(side:number){

@@ -128,7 +128,7 @@ el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 window.onkeydown=e=>{
- if(room.editing())return
+ if(room.editing()||jobs.reading())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
  if(walks.busy()){
@@ -235,7 +235,7 @@ const studio=workshop({profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,studio.blocked,!!live,guest)
-const jobs=errands(scene,studio,notice)
+const jobs=errands(scene,studio,notice,()=>active,reset)
 const tools:Tool[]=['','']
 if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
@@ -251,6 +251,11 @@ function equip(host:HTMLElement){
   else try{islandStorage.setItem('kkuik.tool.'+active,tool)}catch{}
  })
  studio.yardButton(host)
+ const story=document.createElement('button')
+ story.id='openTales'
+ story.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="#fff5ce" stroke="#6b4638" stroke-width="1.6" stroke-linejoin="round"><path d="M2 8Q9 5 16 9Q23 5 30 8V27Q23 24 16 28Q9 24 2 27Z" fill="#e7b66a"/><path d="M4 5Q10 3 16 7Q22 3 28 5V23Q22 21 16 25Q10 21 4 23ZM16 7V25"/><path d="M10 9L11 12L14 13L11 14L10 18L9 14L6 13L9 12Z" fill="#fdb846"/><path d="M19 11H25M19 15H24M19 19H22"/></svg>일곱 섬 이야기<span>단서 수첩  ›</span>'
+ story.onclick=()=>{host.closest('dialog')?.close();jobs.openBook()}
+ host.append(story)
 }
 function captureSpot(){
  if(!profile||profile.locked()||room.inside()||tour.trip.busy()||tour.visible()||walks.busy()||angler.casting())return
@@ -482,7 +487,7 @@ function frame(){
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
- const unavailable=roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
+ const unavailable=jobs.reading()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  shortcut=unavailable?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
  quick.hidden=!shortcut
  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
@@ -491,7 +496,7 @@ function frame(){
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
- const rooted=roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
+ const rooted=jobs.reading()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const next=advance(id,tour.trip.seed(),p.position.x,p.position.z,rooted?0:x+effect.x,rooted?0:z+effect.z,dt)
  for(const actor of players){

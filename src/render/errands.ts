@@ -2,13 +2,16 @@ import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
+import {clueFor} from '../world/island-tale.ts'
+import {taleBook} from './tale-book.ts'
 import {group,shape,box,batch} from './toys.ts'
 import {ground} from '../world/journey.ts'
 import {ids,type Region} from '../world/terrain.ts'
 import type {workshop} from './workshop.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
-export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void){
+export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void){
+ const book=taleBook(active,reset)
  const hits=new WeakMap<T.Group,number>()
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,expires:number}[]=[]
@@ -45,7 +48,12 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
-  if(npc.index<4)return letter(ids.indexOf(id)*10+npc.index,npc.name)
+  if(npc.index<4){
+   const who=ids.indexOf(id)*10+npc.index
+   const clue=clueFor(id,npc.index)
+   if(!clue)return letter(who,npc.name)
+   return {label:npc.name+' · 이야기 듣기',run:()=>book.talk(clue,letter(who,npc.name))}
+  }
   if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
   if(!canStrike(tool,Math.hypot(npc.x-p.x,npc.z-p.z)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
   const hp=hits.get(npc.model)??3
@@ -72,5 +80,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }
