@@ -1,3 +1,4 @@
+import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {gardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
@@ -183,6 +184,7 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
   const patches=clusters[kind],mesh=new T.InstancedMesh(tuft(kind),material,patches.length)
   mesh.name=kind
   patches.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
+  sceneryBatch(mesh)
   root.add(mesh)
  }
 }

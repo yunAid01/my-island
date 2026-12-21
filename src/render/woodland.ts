@@ -1,3 +1,4 @@
+import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
 import {groves,homeHeight} from '../world/home.ts'
@@ -64,6 +65,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
    pose.updateMatrix()
    mesh.setMatrixAt(i,pose.matrix)
   })
+  sceneryBatch(mesh)
   root.add(mesh)
  }
  return root

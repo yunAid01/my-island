@@ -1,3 +1,4 @@
+import {sceneryPass} from './render/scenery-pass.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
 import {tailorShop} from './render/tailor-shop.ts'
 import {dressPlayer} from './render/player-clothes.ts'
@@ -90,6 +91,11 @@ if(software)renderer.setPixelRatio(.52)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
+const packScenery=software?sceneryPass(scene):null
+function drawWorld(view:T.Camera){
+ if(packScenery)packScenery(view,()=>renderer.render(scene,view))
+ else renderer.render(scene,view)
+}
 const light=daylight(scene,innerWidth<700?1024:2048)
 const milkyWay=galaxy(scene)
 const home=new T.Scene()
@@ -526,12 +532,12 @@ function frame(){
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
   camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
   camera.lookAt(target)
-  renderer.render(scene,lens??camera)
+  drawWorld(lens??camera)
   return
  }
  if(tour.visible()){
   tour.render(t)
-  renderer.render(scene,camera)
+  drawWorld(camera)
   return
  }
  const p=players[active].root
@@ -690,7 +696,7 @@ function frame(){
  // Leave input and live updates a frame to run after an expensive software draw.
  if(software&&slowDraw&&elapsed>.08)slowDraw=false
  else{
-  renderer.render(scene,yardCamera??lens)
+  drawWorld(yardCamera??lens)
   slowDraw=!!software
  }
  chat.draw(lens)

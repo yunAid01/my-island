@@ -1,3 +1,4 @@
+import {sceneryBatch} from './scenery-pass.ts'
 import {atelierGeometry} from './atelier.ts'
 import {meadow} from './meadow-data.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
@@ -147,6 +148,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   }
   mesh.userData.owned=true
   mesh.receiveShadow=mesh.castShadow=true
+  sceneryBatch(mesh)
   parent.add(mesh)
  }
  // Evaluate from the supplied clock, including on return from a hidden island.
