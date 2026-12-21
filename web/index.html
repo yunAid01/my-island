@@ -76,10 +76,13 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .bagSprite{width:50px;max-width:100%;aspect-ratio:1;display:block;background:var(--bag-sprites) no-repeat;background-size:600% 100%;filter:drop-shadow(0 2px 1px #805e3326)}
 #fishBook .miles i{width:31px;flex:none}
 #fishBook #closeBag{width:39px;height:39px;flex:none;color:#f8fff1;background:#175f55;font-size:25px;line-height:1}
-#fishBook nav{display:grid;grid-template-columns:.92fr 1fr 1.17fr 1fr;background:#f4ecd5;padding:9px 17px;gap:4px;flex:none}
-#fishBook nav.withPet{grid-template-columns:.85fr .84fr 1fr 1.14fr .95fr}
-#fishBook .boksulRack{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:20px}
-#fishBook .boksulStage{border-radius:24px;isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:
+#fishBook nav{display:grid;grid-template-columns:.85fr .84fr 1fr 1.14fr .95fr;background:#f4ecd5;padding:9px 17px;gap:4px;flex:none}
+#fishBook .petPicker{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-bottom:12px}
+#fishBook .petPicker button{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;letter-spacing:-.045em;background:#f3ebd6;border-radius:17px;min-height:54px}
+#fishBook .petPicker canvas{width:43px}
+#fishBook .petPicker button[aria-pressed=true]{color:#115647;background:#d4f2df;box-shadow:inset 0 0 0 2px #167466}
+#fishBook .petRack{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:20px}
+#fishBook .petStage{border-radius:24px;isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:
  radial-gradient(ellipse 12% 7% at 8% 23%,#ffffffa6 98%,transparent),
  radial-gradient(ellipse 14% 9% at 96% 17%,#ffffff9e 98%,transparent),
  radial-gradient(ellipse 48% 35% at 10% 83%,#91cea8 99%,transparent),
@@ -90,26 +93,50 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  radial-gradient(circle at 84% 79%,#ffac61 0 2px,#fffdf0 2px 6px,transparent 7px),
  radial-gradient(circle at 89% 85%,#ffefae 0 4px,transparent 5px),
  radial-gradient(ellipse 92% 41% at 50% 99%,#bfe29e 70%,#a1d38e 99%,transparent)}
-#fishBook .boksulStage canvas{height:clamp(182px,39dvh,312px);max-width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;cursor:grab}
-#fishBook .boksulStage canvas:active{cursor:grabbing}
-#fishBook .boksulStage button{position:absolute;z-index:1;left:7px;top:58%;background:#ffffeff2;border-radius:50%;font:700 29px/1 system-ui;width:39px;height:39px;padding-bottom:5px;box-shadow:0 3px #3f855539}
-#fishBook .boksulStage button:last-of-type{left:auto;right:7px}
+#fishBook .petStage canvas{height:clamp(182px,39dvh,312px);max-width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;cursor:grab}
+#fishBook .petStage canvas:active{cursor:grabbing}
+#fishBook .petStage button{position:absolute;z-index:1;left:7px;top:58%;background:#ffffeff2;border-radius:50%;font:700 29px/1 system-ui;width:39px;height:39px;padding-bottom:5px;box-shadow:0 3px #3f855539}
+#fishBook .petStage button:last-of-type{left:auto;right:7px}
 #fishBook .coatOptions{display:grid;grid-template-columns:1fr;gap:10px}
 #fishBook .coatOptions h3{font-size:22px}
-#fishBook .coatOptions output{font-size:13px;color:#547059;margin:-5px 0 8px}
+#fishBook .coatOptions output{font-size:13px;color:#547059;text-align:left;margin:-5px 0 8px}
 #fishBook .coatOptions button{display:flex;align-items:center;gap:9px;border-radius:19px;padding:14px;background:#f4ead2;font-size:16px;font-weight:800;letter-spacing:-.04em}
-#fishBook .coatOptions i{width:27px;height:27px;background:radial-gradient(6px 6px at 35% 35%,#fff,transparent),#fff5d5;border-radius:50%;box-shadow:inset 0 -3px #cb9b4366,0 0 0 1.5px #ba98536b}
-#fishBook [data-boksul=pajamas] i{background:repeating-linear-gradient(45deg,#ffadbd 0 5px,#ffccd2 5px 9px);box-shadow:inset 0 -3px #b6466566,0 0 0 1.5px #c05a7455}
+#fishBook .coatOptions svg{width:32px;flex:none;filter:drop-shadow(0 2px 0 #6f410e22)}
+#fishBook .coatOptions button[data-outfit=base] path:first-child{fill:#fea9b7}
 #fishBook .coatOptions button[aria-pressed=true]{background:#d4f2df;box-shadow:inset 0 0 0 2px #137365;color:#12584d}
 #fishBook .coatOptions button[aria-pressed=true]:after{content:'✓';margin-left:auto;color:white;background:#137365;width:21px;line-height:21px;border-radius:50%;font-size:13px}
 @media(max-width:560px){
- #fishBook .boksulRack{grid-template-columns:1fr;gap:12px}
- #fishBook .coatOptions{grid-template-columns:1fr 1fr;align-items:center;gap:10px 7px}
- #fishBook .coatOptions h3{font-size:17px}
- #fishBook .coatOptions output{margin:0;text-align:right}
- #fishBook .coatOptions button{font-size:14px;padding:12px 9px;gap:6px}
- #fishBook .coatOptions i{width:22px;height:22px}
- #fishBook .boksulStage canvas{height:min(36dvh,74vw)}
+ #fishBook .petPicker{gap:4px;margin-bottom:8px}
+ #fishBook .petPicker button{flex-direction:column;gap:0;font-size:clamp(11px,3.3vw,14px);padding:2px 0 6px;border-radius:14px}
+ #fishBook .petPicker canvas{width:38px}
+ #fishBook .petRack{grid-template-columns:minmax(0,1fr);gap:10px}
+ #fishBook .coatOptions{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:9px 6px}
+ #fishBook .coatOptions h3{font-size:16px;padding-left:4px;white-space:nowrap}
+ #fishBook .coatOptions output{grid-column:2/-1;text-align:right;margin:0 4px 0 0}
+ #fishBook .coatOptions button{position:relative;flex-direction:column;justify-content:center;font-size:clamp(12px,3.4vw,15px);padding:7px 0;gap:3px;border-radius:15px}
+ #fishBook .coatOptions button[aria-pressed=true]:after{position:absolute;right:6px;top:6px;width:16px;line-height:16px;font-size:10px}
+ #fishBook .coatOptions svg{width:27px}
+ #fishBook .petStage canvas{height:clamp(126px,min(36dvh,92dvh - 359px),73vw)}
+}
+@media(max-height:560px) and (min-width:561px){
+ #fishBook .coatOptions{gap:5px}
+ #fishBook .coatOptions h3{font-size:16px}
+ #fishBook .coatOptions output{margin:0}
+ #fishBook .coatOptions button{padding:6px 12px}
+ #fishBook .coatOptions svg{width:24px}
+ #fishBook .petPicker button{min-height:39px}
+ #fishBook .petPicker canvas{width:34px}
+ #fishBook .petPicker{margin-bottom:7px}
+ #fishBook .petStage canvas{height:clamp(122px,min(43dvh,92dvh - 180px),228px)}
+}
+@media(max-height:365px) and (min-width:561px){
+ #fishBook .coatOptions{grid-template-columns:1fr auto;gap:3px}
+ #fishBook .coatOptions button{grid-column:1/-1;padding:3px 10px}
+ #fishBook .coatOptions h3{font-size:14px}
+ #fishBook .coatOptions output{font-size:12px}
+ #fishBook .petPicker button{min-height:33px}
+ #fishBook .petPicker canvas{width:29px}
+ #fishBook:has(.petRack) .bagBody{padding-block:6px}
 }
 #fishBook nav button{padding:10px 0;font-weight:800;letter-spacing:-.04em}
 #fishBook nav button[aria-pressed=true],#fishBook #ownedOnly[aria-pressed=true],#fishBook .shelfTitle button[aria-pressed=true]{background:#137365;color:#fff9e7;box-shadow:0 2px #0e584f}

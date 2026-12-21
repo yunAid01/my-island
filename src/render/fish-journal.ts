@@ -5,7 +5,7 @@ import type {Settlement} from '../world/settlement.ts'
 import {fish,donate,release,restore} from '../world/fishing.ts'
 import {ids,names} from '../world/terrain.ts'
 
-type Page=BookPage|'boksul'
+type Page=BookPage|'pets'
 export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
@@ -76,12 +76,12 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const user=active()?'박꾸익':'윤꾸익',stock=inventory()
   const owned=Object.values(book()).reduce((n,e)=>n+e.count,0)
   const exhibits=displayed(),seen=Object.keys(book()).length
-  const labels:Partial<Record<Page,string>>={bag:'소지품',...(!active()?{boksul:'복슬이'}:{}),catch:'물고기 · '+owned,guide:'도감 · '+seen+'/'+fish.length,tank:'수족관 · '+exhibits.length}
-  const legend=page==='boksul'?'옷을 눌러 입히고, 복슬이를 옆으로 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
+  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+seen+'/'+fish.length,tank:'수족관 · '+exhibits.length}
+  const legend=page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
    page==='bag'?profile?'캐릭터별 보관 · 도구를 누르면 바로 착용해요.':'이 기기에 보관 · 창고 물건은 둘이 함께 써요.':'한국 시간 기준 · 낮 06–18시 · 밤 18–06시'
   modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+user+'의 섬 가방</h2>'+
    '<div class="miles">'+tile(5)+stock.miles.toLocaleString('ko')+'마일</div><button id="closeBag" aria-label="가방 닫기">×</button></div>'+
-   '<nav aria-label="가방 분류" class="'+(active()?'':'withPet')+'">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(page===id)+'">'+label+'</button>').join('')+'</nav>'+
+   '<nav aria-label="가방 분류">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(page===id)+'">'+label+'</button>').join('')+'</nav>'+
    '<div class="bagBody"></div><div class="bagFoot">'+legend+'</div>'
   modal.querySelector<HTMLButtonElement>('#closeBag')!.onclick=()=>modal.close()
   for(const button of modal.querySelectorAll<HTMLButtonElement>('nav button')){
@@ -93,7 +93,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   const body=modal.querySelector<HTMLElement>('.bagBody')!
   if(page==='bag'){equip(body);storage(body,stock,!!profile)}
-  else if(page==='boksul')mirror(body)
+  else if(page==='pets')mirror(body)
   else renderFish(body,page)
   if(!modal.open)modal.showModal()
  }
