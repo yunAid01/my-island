@@ -5,6 +5,8 @@ const button=(action:string,label:string,disabled=false)=>
  '<button data-job="orchard-'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>'
 export function remaining(ms:number){
  const seconds=Math.max(0,Math.ceil(ms/1000))
+ if(seconds===3600)return '1시간'
+ if(seconds>0&&seconds%60===0)return seconds/60+'분'
  return (seconds>=60?Math.floor(seconds/60)+'분 ':'')+seconds%60+'초'
 }
 export function treeSale(s:Settlement){

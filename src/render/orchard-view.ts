@@ -42,8 +42,9 @@ function sapling(kind:number){
   branch(trunk,joint,[x,y,z],.14)
   shape(trunk,crown,colors[kind]![i%2]!,x,y,z,w,h,w*.91).rotation.y=i*1.3
   for(const sign of [-1,1]){
-   const leaf=shape(trunk,crown,colors[kind]![1-i%2]!,x+sign*w*.29,y+h*.67,z+w*.56,w*.24,h*.09,w*.08)
-   leaf.rotation.set(-.44,sign*.3,sign*.45)
+   const side=i%2?-1:1
+   const leaf=shape(trunk,crown,colors[kind]![1-i%2]!,x+side*w*(.27+sign*.13),y+h*(.68-sign*.13),z+w*.57,w*.19,h*.095,w*.08)
+   leaf.rotation.set(-.44,side*.3,side*.68)
   }
   if(kind===2){
    const bud=group(trunk,x,y+h*.5,z+w*.78)

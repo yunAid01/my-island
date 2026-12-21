@@ -9,7 +9,8 @@ import {meadows,eastOpen,expandFarm} from '../world/meadow.ts'
 import {fruitTrees,orchardSites,orchardAction,nearOrchard,treeBlocks} from '../world/orchard.ts'
 import {orchardPage,remaining,treeSale} from './orchard-page.ts'
 import {orchardView,orchardDuration} from './orchard-view.ts'
-import {constructionDuration} from './construction.ts'
+import {constructionDuration,constructionMeter} from './construction.ts'
+import {houseSizes} from '../world/house-plan.ts'
 import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
@@ -61,6 +62,7 @@ export function workshop(ctx:Host){
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
  const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
  const draw=settlementView(ctx.home,ctx.orchard)
+ const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
  const drawOrchard=orchardView(ctx.home)
  let treeKind=0,orchardJob:{slot:number,message:string}|undefined
@@ -129,6 +131,9 @@ export function workshop(ctx:Host){
   panel.close()
   async function begin(){
    const farm=farmAction(type)
+   if((type==='build'||type==='upgrade')&&ctx.profile?.locked()){
+    ctx.notice('저장 상태를 확인한 뒤 공사를 시작해 줘.');return
+   }
    if(farm){
     patch=Math.floor(i/bedsPerField)
     const pos=ctx.player().position,[x,z]=plotCenters[i]!
@@ -285,14 +290,18 @@ export function workshop(ctx:Host){
     '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라.</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')
   }
-  if(page===2)return '<p>'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에 도착하면 들어가서 실내를 꾸며 봐. 남서쪽에는 공동 별채도 지을 수 있어.</p>'+
+  if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    ['공동 별채',...owners].map((owner,j)=>{
     const level=j?s.levels[j-1]!:Number(s.built)
     const cost=j?upgradeCost(level):prices.build
     const done=j?level===3:s.built
-    return '<div><span style="flex:1">'+owner+(j?' · '+level+'단계':'')+'<br><small>'+(done?'완공':cost.wood+' 목재 · '+cost.miles+'마일')+'</small></span>'+
+    const current=houseSizes[level]!,next=houseSizes[level+1]
+    const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)
+    const size=j?current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장'):'남서쪽에 함께 쓰는 집'
+    const budget=done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
+    return '<div class="buildCard"><span><b>'+owner+(j?' · '+level+'단계':'')+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
      (j||done?button('visit'+j,'집 보기'):'')+
-     (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',s.wood<cost.wood||s.miles<cost.miles))+'</div>'
+     (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
    }).join('')
   return '<p>낚시 +10 · 첫 발견 +25 · 희귀 +45마일<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
@@ -440,6 +449,7 @@ export function workshop(ctx:Host){
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
   const construction=job==='build'||job==='upgrade'
+  progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'
   return {action:hammer?'build':job,plot:farmAction(job)&&index<bedsPerField?index:undefined,dt:hammer?dt%farmDuration:dt,
    expanding:job==='east',construction:construction?dt:undefined,orchardExpansion:job==='orchard',siteTime:dt}

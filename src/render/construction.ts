@@ -17,22 +17,25 @@ function pieces(node:T.Group){
    const matrix=new T.Matrix4()
    mesh.getMatrixAt(i,matrix)
    const e=matrix.elements
-   const y=e[13]+e[12]*.037-e[14]*.051
+   const upright=mesh.geometry instanceof T.BoxGeometry&&e[5]>.65&&Math.abs(e[1])<.04&&Math.abs(e[9])<.04
+   const offset=upright?-e[5]/2:.55
+   const y=e[13]+e[12]*.037-e[14]*.051+(upright?.84*offset:0)
    bottom=Math.min(y,bottom);top=Math.max(y,top)
-   return {matrix,y}
+   return {matrix,y,offset}
   })
   return {mesh,parts}
  })
  const temp=new T.Matrix4(),size=new T.Vector3()
  return (progress:number)=>{
   for(const {mesh,parts} of batches){
-   parts.forEach(({matrix,y},i)=>{
+   parts.forEach(({matrix,y,offset},i)=>{
     const start=.72*(y-bottom)/Math.max(.001,top-bottom)
     const u=smooth(progress,start,start+.28)
     temp.copy(matrix)
     if(u<1){
-     temp.scale(size.setScalar(Math.max(.0001,u)))
-     temp.elements[13]+=(1-u)*.55
+     const h=Math.max(.0001,u),w=offset<0?Math.min(1,h*4):h
+     temp.scale(size.set(w,h,w))
+     temp.elements[13]+=(1-h)*offset
     }
     mesh.setMatrixAt(i,temp)
    })
@@ -153,9 +156,27 @@ export function buildingSite(parent:T.Object3D){
 
 export function frameConstruction(camera:T.Camera,target:T.Vector3,t:number,aspect:number){
  const ease=smooth(t,0,.8)*(1-smooth(t,5.73,constructionDuration))
- const aim=target.clone().add(new T.Vector3(0,2.51,-3.94))
+ const aim=target.clone().add(new T.Vector3(0,1.98,-3.94))
  const a=-.43+.69*smooth(t,.6,5.73)
- const view=new T.Vector3(Math.sin(a),.32,Math.cos(a)).multiplyScalar(Math.max(16.9,16.3/aspect))
+ const view=new T.Vector3(Math.sin(a),.32,Math.cos(a)).multiplyScalar(Math.max(20.55,16.3/aspect))
  camera.position.lerp(view.add(aim),ease)
  return target.clone().lerp(aim,ease)
+}
+
+export function constructionMeter(){
+ const meter=document.createElement('section')
+ meter.id='constructionMeter'
+ meter.innerHTML='<b role="status"></b><span aria-hidden="true"></span><progress aria-label="공사 진행률" max="100"></progress>'
+ const phase=meter.querySelector('b')!,number=meter.querySelector('span')!,bar=meter.querySelector('progress')!
+ return (title:string,t:number)=>{
+  if(!title){if(meter.isConnected)meter.remove();return}
+  if(!meter.isConnected)document.body.append(meter)
+  const label=title+' · '+(t<.7?'터 다지기':t<2?'기둥 세우기':t<3.39?'서까래 올리기':t<5.25?'목재 조립하기':'마무리')
+  if(phase.textContent!==label)phase.textContent=label
+  const value=Math.min(100,Math.round(100*t/constructionDuration))
+  if(value!==bar.value||!number.textContent){
+   bar.value=value
+   number.textContent=value+'%'
+  }
+ }
 }

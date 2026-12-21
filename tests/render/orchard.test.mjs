@@ -20,6 +20,7 @@ test('seed shop, planting prompts and orchard timers follow the saved trees',()=
  assert.match(orchardPage(home,2,300000),/orchard-pick5/)
  home.axe=true
  orchardAction(home,'chop',5,2,300000)
+ assert.match(orchardPage(home,2,300000),/다시 자라는 중 · 1시간/)
  assert.match(orchardPage(home,2,301000),/59분 59초/)
 })
 
