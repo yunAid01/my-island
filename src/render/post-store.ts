@@ -60,7 +60,7 @@ export function postStore(profile:Profile|null,active:()=>number,token:string){
  }
  async function remove(id:string){
   const owner=role(),p=structuredClone(own(owner))
-  if(!p.letters.some(e=>e.id===id))return '내가 쓴 편지와 일정만 지울 수 있어.'
+  if(!p.letters.some(e=>e.id===id))return '내가 쓴 편지만 지울 수 있어.'
   p.letters=p.letters.filter(e=>e.id!==id)
   return write(owner,p)
  }
