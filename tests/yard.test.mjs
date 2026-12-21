@@ -57,3 +57,15 @@ test('both houses have 32 flat planting spots, a clear entrance and no shared ob
   assert.equal(cellAt(owner,0,0),null)
  }
 })
+
+test('decorative spawns stay out of the yard and the last path segment follows the reserved column',async()=>{
+ const {habitat}=await import('../src/world/biome.ts')
+ const {gardenLane}=await import('../src/world/community.ts')
+ const points=habitat('home',0)
+ for(const role of [0,1]){
+  const {x,z}=yardCell(role,4,1.5)
+  for(const p of points)assert.ok(Math.abs(p.x-x)>=8.75||Math.abs(p.z-z)>=4.4,p.kind)
+  const approach=gardenLane(role?1:-1).slice(-2)
+  for(const [lane] of approach)assert.equal(lane,x)
+ }
+})

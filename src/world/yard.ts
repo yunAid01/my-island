@@ -13,7 +13,9 @@ export const recipes=[
 ] as const
 export const starterYard=():Yard=>recipes.map(r=>r.wood||r.miles?null:'bag')
 export const cellSize=1.8
-const middle=(owner:number)=>owner===0?-24.5:24.5
+export const yardOffset=24.5
+const middle=(owner:number)=>owner===0?-yardOffset:yardOffset
+export const nearYard=(x:number,z:number)=>Math.abs(Math.abs(x)-yardOffset)<8.75&&Math.abs(z+16.4)<4.4
 export const yardCell=(owner:number,col:number,row:number)=>({x:middle(owner)+(col-4)*cellSize,z:-19.1+row*cellSize})
 export function cellAt(owner:number,x:number,z:number):[number,number]|null{
  const col=Math.round((x-middle(owner))/cellSize+4),row=Math.round((z+19.1)/cellSize)

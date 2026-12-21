@@ -1,3 +1,4 @@
+import {yardOffset} from './yard.ts'
 import {residents as families} from './neighbors.ts'
 import {ids,type Region} from './terrain.ts'
 import {harbor,span} from './harbor.ts'
@@ -19,8 +20,8 @@ export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91]] 
 export function gardenLane(side:number){
  const stops=homeLots.filter(([x])=>Math.sign(x)===side)
  return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),
-  [side*19.32,-4.65],[side*22.15,-8.32],[side*23.42,-12.63],
-  [side*24.72,-21.08]] as const
+  [side*19.32,-4.65],[side*22.15,-8.32],[side*yardOffset,-12.63],
+  [side*yardOffset,-21.08]] as const
 }
 const sites={
  lava:[[-3.4,1],[-4.6,-2.8],[3.5,-3.2],[2.5,2.2]],

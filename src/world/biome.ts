@@ -1,3 +1,4 @@
+import {nearYard} from './yard.ts'
 import {settle} from './community.ts'
 import {ground} from './journey.ts'
 import {span,harbor} from './harbor.ts'
@@ -37,6 +38,6 @@ export function habitat(id:Region,seed:number){
   result.push({kind:kinds[id][index]!,index,x,y,z,yaw:(rnd()-.5)*2.5})
  }
  // Keep the seeded habitat intact outside the four new visiting paths.
- if(id==='home')return result.filter(p=>!lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1))
+ if(id==='home')return result.filter(p=>!nearYard(p.x,p.z)&&!lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1))
  return result
 }
