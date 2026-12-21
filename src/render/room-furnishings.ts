@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {roomOptions,type RoomDecor} from '../world/room-decor.ts'
+import {housePlan} from '../world/house-plan.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 
@@ -7,7 +8,7 @@ const shade=new T.CylinderGeometry(.23,.39,.44,16)
 const pot=new T.CylinderGeometry(.28,.205,.39,16)
 const weave=new T.CylinderGeometry(1,1,1,56)
 const brass=0xc38037,ivory=0xfff0cf
-function shelf(room:T.Scene,name:string,x:number,y:number,z:number){
+function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
  const slot=group(room,x,y,z)
  slot.name=name
  const lamp=group(slot),flowers=group(slot),boat=group(slot)
@@ -37,41 +38,43 @@ function shelf(room:T.Scene,name:string,x:number,y:number,z:number){
  return (choice:number)=>slot.children.forEach((toy,i)=>toy.visible=i+1===choice)
 }
 
-export function roomFurnishings(room:T.Scene){
+export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  const shell=group(room)
+ const {width,depth,bed,dresser}=plan
  // Own only the mutable finishes. Other rooms and outdoor props share toy materials.
  const paint=()=>new T.MeshStandardMaterial({roughness:.88})
  const wall=paint(),floorA=paint(),floorB=paint(),quilt=paint(),rug=paint()
- for(let i=0;i<16;i++){
-  box(shell,ivory,0,-.1,(i-7.5)*.5,10,.2,.492).material=i%2?floorA:floorB
+ for(let i=0;i<depth*2;i++){
+  box(shell,ivory,0,-.1,(i-depth+.5)*.5,width,.2,.492).material=i%2?floorA:floorB
  }
- box(shell,ivory,0,2,-4,10,4,.18).material=wall
+ box(shell,ivory,0,2,-depth/2,width,4,.18).material=wall
  for(const side of [-1,1]){
-  box(shell,ivory,5*side,2,0,.2,4,8).material=wall
-  box(shell,0xac683a,4.88*side,.13,0,.091,.26,8)
+  box(shell,ivory,width/2*side,2,0,.2,4,depth).material=wall
+  box(shell,0xac683a,(width/2-.12)*side,.13,0,.091,.26,depth)
  }
- box(shell,0xac683a,0,.13,-3.862,9.7,.26,.09)
- box(shell,ivory,-3,.82,-1.14,2.65,.32,2.79).material=quilt
- for(const z of [-2.315,-.035,.052])box(shell,ivory,-3,.981,z,2.604,.022,.044)
+ box(shell,0xac683a,0,.13,.138-depth/2,width-.3,.26,.09)
+ box(shell,ivory,bed.x,.82,bed.z+.56,2.65,.32,2.79).material=quilt
+ for(const z of [-.615,1.665,1.752])box(shell,ivory,bed.x,.981,bed.z+z,2.604,.022,.044)
  shape(shell,weave,ivory,1,.014,.5,2.38,.027,1.8).material=rug
  shape(shell,weave,ivory,1,.03,.5,2.195,.01,1.66)
  shape(shell,weave,ivory,1,.038,.5,2.14,.01,1.608).material=rug
  // A framed tide clock between the windows, with the minute hand in brass.
- oval(shell,0x8f5230,0,2.63,-3.83,.676,.676,.119)
- oval(shell,ivory,0,2.63,-3.763,.596,.596,.091)
+ const clock=group(shell,0,2.63,-depth/2)
+ oval(clock,0x8f5230,0,0,.17,.676,.676,.119)
+ oval(clock,ivory,0,0,.237,.596,.596,.091)
  for(let i=0;i<12;i++){
   const t=i*Math.PI/6
-  oval(shell,brass,.502*Math.sin(t),2.63+.502*Math.cos(t),-3.707,i%3?.026:.052)
+  oval(clock,brass,.502*Math.sin(t),.502*Math.cos(t),.293,i%3?.026:.052)
  }
- box(shell,0x35555b,-.119,2.714,-3.649,.341,.064,.054).rotation.z=-.613
- box(shell,brass,.156,2.767,-3.64,.447,.046,.05).rotation.z=.723
- oval(shell,0x9e5b36,0,2.63,-3.59,.078)
+ box(clock,0x35555b,-.119,.084,.351,.341,.064,.054).rotation.z=-.613
+ box(clock,brass,.156,.137,.36,.447,.046,.05).rotation.z=.723
+ oval(clock,0x9e5b36,0,0,.41,.078)
  // The floating shelf and its brackets stay inside the bed footprint.
- box(shell,0xb47545,-4.44,1.42,-1.12,.93,.12,1.23)
- for(const s of [-1,1])box(shell,0x975633,-4.66,1.251,-1.12+s*.4,.46,.09,.084).rotation.z=.53
+ box(shell,0xb47545,bed.x-1.44,1.42,bed.z+.58,.93,.12,1.23)
+ for(const s of [-1,1])box(shell,0x975633,bed.x-1.66,1.251,bed.z+.58+s*.4,.46,.09,.084).rotation.z=.53
  batch(shell)
- const bedside=shelf(room,'bedside',-4.44,1.48,-1.12)
- const cabinet=shelf(room,'cabinet',3.81,1.2,-2.69)
+ const bedside=shelf(room,'bedside',bed.x-1.44,1.48,bed.z+.58)
+ const cabinet=shelf(room,'cabinet',dresser.x+.81,1.2,dresser.z+.11)
  return (d:RoomDecor)=>{
   wall.color.setHex(roomOptions.wall[d.wall]![1])
   const plank=roomOptions.floor[d.floor]!

@@ -6,6 +6,8 @@ import {box,group,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {cottage} from './village.ts'
+import {assemble,buildingSite,constructionDuration} from './construction.ts'
+import {houses} from '../world/walk.ts'
 
 export const site={x:-3.1*span,z:5.2*span}
 export function settlementView(home:T.Scene,trees:T.Group[]){
@@ -23,21 +25,28 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
  }
  batch(lot)
  const orchard=treeFall(root,trees)
+ let siteView:ReturnType<typeof buildingSite>|undefined
  const furrows=plotCenters.map(([x,z])=>{
   const bed=group(root,x,.194,z)
   for(const s of [-1,1])box(bed,0x603327,.4*s,0,0,.28,.064,1.6)
   batch(bed)
   return bed
  })
- return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now())=>{
-  const build=action==='build'?T.MathUtils.smoothstep(elapsed,.65,1.51):1
-  const levels=s.levels.map((n,i)=>action==='upgrade'&&index===i&&elapsed<.93?n-1:n)
+ return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now(),treeNow=now)=>{
+  const adding=action==='upgrade',building=action==='build'
+  if(adding||building){
+   siteView??=buildingSite(root)
+   const x=adding?houses[index]!*span:site.x
+   siteView(elapsed,x,adding?-4*span:site.z,adding&&x<0?.16:-.16)
+  }else siteView?.(constructionDuration)
+  const progress=T.MathUtils.clamp((elapsed-1.57)/3.68,0,1)
+  const levels=adding?s.levels.map((n,i)=>index===i?n-1+progress:n):s.levels
   garden(s.plots.map(p=>stage(p,now)),s.plots.map(p=>p.crop),levels,t)
-  house.visible=s.built&&build>0
-  house.scale.y=.66*build
-  lot.visible=!s.built||build<1
+  house.visible=s.built&&(!building||progress>0)
+  if(house.visible)assemble(house,building?progress:1)
+  lot.visible=!s.built||(building&&progress===0)
   furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug)
-  orchard(s.cut,action,index,elapsed,now)
+  orchard(s.cut,action,index,elapsed,treeNow)
  }
 }
 
@@ -89,7 +98,7 @@ function timber(stump:boolean){
  return geo
 }
 
-function treeFall(root:T.Group,trees:T.Group[]){
+export function treeFall(root:T.Group,trees:T.Group[],worldUnits=false){
  if(!trees.length)return ()=>{}
  const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.86})
  function instances(name:string,geo:T.BufferGeometry,mat:T.Material,count:number){
@@ -108,10 +117,11 @@ function treeFall(root:T.Group,trees:T.Group[]){
   // Put the pivot at saw height in undistorted world units. The village
   // stretches Y less than XZ so rotating inside that scale would stretch limbs.
   const {x,y,z}=tree.position
-  const hinge=group(root,x*span,y*rise+.62,z*span)
+  const horizontal=worldUnits?1:span,vertical=worldUnits?1:rise
+  const hinge=group(root,x*horizontal,y*vertical+.62,z*horizontal)
   const local=group(hinge)
   local.position.copy(hinge.position).negate()
-  local.scale.set(span,rise,span)
+  local.scale.set(horizontal,vertical,horizontal)
   local.add(tree)
   return {tree,hinge}
  })

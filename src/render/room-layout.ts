@@ -1,0 +1,106 @@
+import * as T from 'three'
+import type {HousePlan} from '../world/house-plan.ts'
+import {group,box,oval,batch,shape} from './toys.ts'
+import {roomFurnishings} from './room-furnishings.ts'
+import {carve} from './carvings.ts'
+
+const wood=0x9a5331,cream=0xffefc8,honey=0xd4834f,teal=0x348475,red=0xc94d46,brass=0xefad3a
+const cylinder=new T.CylinderGeometry(1,1,1,32)
+const handle=new T.TorusGeometry(.088,.022,6,12)
+
+function bookcase(p:T.Group){
+ p.name='bookcase'
+ box(p,wood,0,.82,-.31,2.2,1.61,.11)
+ for(const x of [-1.04,1.04])box(p,wood,x,.82,0,.12,1.64,.72)
+ for(const y of [.08,.837,1.6])box(p,honey,0,y,0,2.29,.134,.841)
+ for(const row of [0,1])for(let i=0;i<8;i++){
+  const h=.45+.114*Math.cos(i*3.53+row*2.1)
+  const x=-.847+.226*i,y=.147+.757*row
+  const book=group(p,x,y,0)
+  if(i===7)book.rotation.z=-.38
+  box(book,[teal,red,brass,0x597eb8][(i+row)%4]!,0,h*.5,.04,.202,h,.513)
+  box(book,cream,0,h*.73,.301,.15,.046,.012)
+ }
+ batch(p)
+}
+
+function teaTable(p:T.Group){
+ p.name='tea-table'
+ shape(p,cylinder,wood,0,.068,0,.45,.126,.45)
+ shape(p,cylinder,honey,0,.36,0,.147,.55,.147)
+ shape(p,cylinder,wood,0,.672,0,.725,.145,.725)
+ shape(p,cylinder,cream,0,.747,0,.674,.014,.674)
+ for(const s of [-1,1]){
+  const cushion=group(p,s*.8,0,s*.64)
+  cushion.rotation.y=.55
+  box(cushion,teal,0,.118,0,.654,.236,.658)
+  box(cushion,cream,0,.16,0,.664,.041,.67)
+  oval(cushion,brass,0,.233,0,.055,.021,.055)
+  const cup=group(p,s*.308,.75,s*.201)
+  shape(cup,cylinder,cream,0,.018,0,.212,.039,.212)
+  shape(cup,cylinder,s<0?red:teal,0,.151,0,.128,.233,.128)
+  shape(cup,cylinder,wood,0,.266,0,.109,.009,.109)
+  shape(cup,handle,s<0?red:teal,s*.13,.152,0)
+ }
+ for(let i=0;i<3;i++)shape(p,cylinder,honey,.019*i,.789+.064*i,-.32,.127,.061,.127)
+ batch(p)
+}
+
+function fireplace(p:T.Group){
+ p.name='fireplace'
+ const masonry=group(p)
+ box(masonry,0x502e31,0,.856,-.482,2.37,1.71,.273)
+ box(masonry,0xa66953,0,.1,0,2.8,.2,1.36)
+ for(let j=0;j<5;j++){
+  for(const s of [-1,1])box(masonry,j%2?0xbb5746:0xcd684c,s*.986,.342+j*.263,-.039,.407,.245,1.057)
+ }
+ for(let k=-3;k<=3;k++)box(masonry,k%2?0xbb5746:0xcd684c,.347*k,1.644,-.048,.329,.267,1.085)
+ box(masonry,wood,0,1.844,-.065,2.68,.162,1.21)
+ box(masonry,cream,0,1.781,.535,2.53,.058,.068)
+ for(const s of [-1,1]){
+  shape(masonry,cylinder,wood,s*.111,.349,.17,.132,1.22,.132).rotation.z=1.57+.17*s
+  for(let i=0;i<4;i++)carve('leaf',masonry,teal,s*(.268+i*.251),1.948,.23,.213,.117,.063).rotation.z=-s*.33
+ }
+ carve('roseHeart',masonry,red,0,1.992,.27,.18,.17,.07)
+ for(let j=-3;j<=3;j++)box(masonry,brass,j*.206,.402,.452,.034,.41,.047)
+ box(masonry,brass,0,.587,.452,1.55,.043,.048)
+ batch(masonry)
+ const flame=group(p,0,.433,-.036)
+ carve('flame',flame,0xff6b22,0,.421,0,.585,.553,.124)
+ carve('flame',flame,0xffdf56,.048,.261,.17,.338,.347,.092)
+ const glow=new T.PointLight(0xff9639,2.9,4.4)
+ glow.position.set(0,.991,.62)
+ p.add(glow)
+ return (t:number)=>{
+  const flicker=Math.sin(8.53*t)*.11+.057*Math.cos(14*t)
+  flame.scale.y=1+flicker
+  glow.intensity=2.9+3*flicker
+ }
+}
+
+export function roomLayout(plan:HousePlan){
+ const root=new T.Group(),wall=group(root)
+ const {width,depth,bed,dresser,books,tea,fire}=plan
+ for(const side of [-1,1]){
+  const x=side*(width/2-2.4)
+  box(wall,wood,width/2*side,4,0,.26,.16,depth+.1)
+  box(wall,wood,x,2.25,.2-depth/2,2.4,2.35,.13)
+  for(const dx of [-.51,.51])for(const y of [-.5,.5])
+   box(wall,0x9de4eb,x+dx,2.25+y,.3-depth/2,.94,.91,.1)
+ }
+ box(wall,wood,0,4,-depth/2,width+.18,.16,.25)
+ box(wall,wood,bed.x,.28,bed.z,bed.w,.55,bed.d)
+ box(wall,cream,bed.x,.61,bed.z,2.62,.32,3.92)
+ box(wall,0xfffbeb,bed.x,.89,bed.z-1.3,1.91,.35,.81)
+ box(wall,wood,dresser.x,.6,dresser.z,dresser.w,1.2,dresser.d)
+ for(const i of [-1,0,1]){
+  box(wall,honey,dresser.x,.6+i*.36,dresser.z+.8,2.5,.33,.1)
+  oval(wall,cream,dresser.x,.6+i*.36,dresser.z+.91,.09)
+ }
+ box(wall,0x538f7b,0,.016,depth/2-.25,2,.032,.5)
+ batch(wall)
+ if(books)bookcase(group(root,books.x,0,books.z))
+ if(tea)teaTable(group(root,tea.x,0,tea.z))
+ const animate=fire?fireplace(group(root,fire.x,0,fire.z)):undefined
+ return {root,paint:roomFurnishings(root,plan),animate,plan}
+}
