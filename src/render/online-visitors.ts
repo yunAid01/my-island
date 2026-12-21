@@ -7,6 +7,7 @@ import {friend} from './friends.ts'
 import {mount} from './mount.ts'
 import {guestStyle} from './guest-style.ts'
 import {outfit} from './outfit.ts'
+import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
 
 // The existing vehicle and pet rigs have two local seats. Chat and position packets
@@ -47,6 +48,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*u
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
    const step=smooth?distance*u:0
+   dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool)
    const move=p.action
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<1.65?move:''
