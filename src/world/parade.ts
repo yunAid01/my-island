@@ -22,14 +22,17 @@ function canSpread(from:Point,dx:number,dz:number,floor:Floor,port?:Port){
 // Across and depth in camera space, away from the centre of the conversation.
 const pairSpots=[[1.03,-.77],[.51,1.05]] as const
 const trioSpots=[[.65,.98],pairSpots[0],[.55,-1.92]] as const
-const danceSpots=[[.98,1.55],[1.97,-.2],[3.13,1.21]] as const
+const quartetSpots=[...trioSpots,[1.82,1.73]] as const
+const danceSpots=[[.98,1.55],[1.97,-.2],[3.13,1.21],[2.15,2.05]] as const
 
 // Sample the owner's accepted steps by distance so corners survive a speed change.
-export function trail(side:number,count:2|3=2){
+export function trail(side:number,count:2|3|4=2){
  let region='',path:Point[]=[]
- const spots=count===3?trioSpots:pairSpots
- const team=spots.map(()=>({x:0,y:0,z:0,yaw:0,distance:0}))
- const samples=count===3?40:30
+ const spots=count===2?pairSpots:quartetSpots
+ const team=Array.from({length:count},()=>({x:0,y:0,z:0,yaw:0,distance:0}))
+ const samples=10*(count+1)
+ // Keep enough accepted steps to place the last follower at a slow walk.
+ const step=.055,history=Math.ceil((1.35+(count-1)*1.14)/step)+2
  return (owner:Point,key:string,dt:number,floor:Floor,shot?:Conversation,port?:Port)=>{
   const reset=region!==key||!path.length||gap(path[0]!,owner)>4
   if(reset){
@@ -44,9 +47,9 @@ export function trail(side:number,count:2|3=2){
     const x=owner.x+(spread?i*dx:0),z=owner.z+i*(spread?dz:-.1)
     path.push(floor(x,z)!==null?{x,z}:{x:owner.x,z})
    }
-  }else if(gap(path[0]!,owner)>.055){
+  }else if(gap(path[0]!,owner)>step){
    path.unshift({x:owner.x,z:owner.z})
-   path.length=Math.min(70,path.length)
+   path.length=Math.min(history,path.length)
   }
   team.forEach((p,i)=>{
    let remaining=1.35+i*1.14
@@ -75,9 +78,15 @@ export function trail(side:number,count:2|3=2){
    if(shot){
     const {x,z}=shot.groupShot?{x:0,z:1}:shot.view
     const outer=Math.sign((owner.x-shot.point.x)*z-(owner.z-shot.point.z)*x)||side
-    const [across,depth]=(shot.performance?danceSpots:spots)[i]!,offset=outer*across
-    const spot={x:owner.x+offset*z+depth*x,z:owner.z-offset*x+depth*z}
-    if(floor(spot.x,spot.z)!==null)target=spot
+    // The third spot can be outside the walkable area. If the
+    // group is smaller, use its next free spot rather than hiding a pet.
+    const marks=shot.performance?danceSpots:spots
+    for(let j=i;j<marks.length;j++){
+     if(j!==i&&j<count)continue
+     const [across,depth]=marks[j]!,offset=outer*across
+     const spot={x:owner.x+offset*z+depth*x,z:owner.z-offset*x+depth*z}
+     if(floor(spot.x,spot.z)!==null){target=spot;break}
+    }
    }
    const avoid=(q:Point,r:number)=>{
     const d=gap(target,q)

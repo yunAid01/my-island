@@ -55,7 +55,7 @@ test('movement choice affects only the trailing dragon, leaving owner clothing p
  const dragon=group.teams[1].pets[1].root
  const packet=structuredClone(group.packet(1))
  for(const mode of ['fly','walk']){
-  group.dragonMode(mode)
+  group.dragonMode(1,mode)
   for(let n=0;n<220;n++){
    players[1].root.position.z+=.045
    frame.t+=frame.dt
@@ -67,4 +67,30 @@ test('movement choice affects only the trailing dragon, leaving owner clothing p
   assert.ok(Math.abs(dragon.position.z-players[1].root.position.z)<3)
  }
  assert.deepEqual(group.packet(1),packet)
+})
+
+test('Yun can fly independently while Park keeps the original movement preference',()=>{
+ const before=globalThis.localStorage,items=new Map([['kkuik.yongyong.motion.v1','walk']])
+ try{
+  globalThis.localStorage={getItem:key=>items.get(key)??null,setItem:(key,value)=>items.set(key,value)}
+  const gear=petTeams(new Scene(),null)
+  assert.equal(gear.dragonMode(0),'free')
+  assert.equal(gear.dragonMode(1),'walk')
+  gear.dragonMode(0,'fly')
+  const restored=petTeams(new Scene(),null)
+  const frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>.3}
+  const players=[{root:new Group()},{root:new Group()}]
+  for(let i=0;i<120;i++){
+   players[0].root.position.z+=.05
+   frame.t+=frame.dt
+   movePetTeams(restored.teams,players,frame)
+  }
+  const [yun,park]=restored.teams.map(team=>team.pets.find(p=>p.root.name==='dragon').root)
+  assert.ok(yun.getObjectByName('dragon-flight').position.y>.65)
+  assert.equal(park.getObjectByName('dragon-flight').position.y,0)
+  assert.ok(yun.position.z>0)
+ }finally{
+  if(before===undefined)delete globalThis.localStorage
+  else globalThis.localStorage=before
+ }
 })

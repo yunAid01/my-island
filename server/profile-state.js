@@ -130,7 +130,7 @@ export function validProfile(value,role){
   keys.push('yard')
  }
  if(Object.hasOwn(value,'petOutfits')){
-  const allowed=role===0?['boksul','tiger','curl','plaza']:['park','wawa','dragon']
+  const allowed=role===0?['boksul','tiger','curl','plaza','dragon']:['park','wawa','dragon']
   if(!record(value.petOutfits)||!Object.entries(value.petOutfits).every(([id,look])=>
    allowed.includes(id)&&['base','sheep','bunny','acorn','star'].includes(look)))return false
   keys.push('petOutfits')
