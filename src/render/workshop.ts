@@ -1,5 +1,6 @@
 import {islandStorage,seatNames} from './island-storage.ts'
 import {questBook} from './quest-book.ts'
+import {availability,craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
 import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
@@ -35,6 +36,7 @@ const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 const button=(id:string,label:string,disabled=false)=>`<button data-job="${id}" ${disabled?'disabled':''}>${label}</button>`
 const tabs=['텃밭','벌목','건축','마일 상점']
+const bench=5
 export function workshop(ctx:Host){
  const owners=seatNames()
  const book=yardBook(ctx.profile)
@@ -151,6 +153,13 @@ export function workshop(ctx:Host){
    }).join('')
  }
  function content(){
+  if(page===bench)return '<p><b>제작대</b> · 목재와 마일로 도구를 만들어요.<br>강화한 검과 창은 야외 공격력 +1, 던전에서는 기본 공격력이에요.</p>'+
+   recipes.map(plan=>{
+    const reason=availability(s,plan)
+    return '<div><span>'+plan.name+'<br><small>목재 '+plan.wood+'개 · '+plan.miles+'마일</small></span>'+
+     button('craft-'+plan.id,reason||'만들기',!!reason)+'</div>'
+   }).join('')+
+   '<small role="status">첫 목재는 꾸익 섬 항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
   if(page===0)return field()
   if(page===1){
    const target=nearest()
@@ -158,13 +167,14 @@ export function workshop(ctx:Host){
    return '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 3분 뒤 새 나무가 자라.</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):seconds+'초 뒤에 다시 벨 수 있어.')
   }
-  if(page===2)return button('yard','우리 집 마당 꾸미기')+'<p>남서쪽 빈 부지에 둘만의 별채를 짓거나 기존 집에 현관, 돌출창, 지붕 탑을 차례로 추가해.</p>'+
+  if(page===2)return '<p>'+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에 도착하면 들어가서 실내를 꾸며 봐. 남서쪽에는 공동 별채도 지을 수 있어.</p>'+
    ['공동 별채',...owners].map((owner,j)=>{
     const level=j?s.levels[j-1]!:Number(s.built)
     const cost=j?upgradeCost(level):prices.build
     const done=j?level===3:s.built
-    return '<div><span>'+owner+(j?' · '+level+'단계':'')+'<br><small>'+(done?'완공':cost.wood+' 목재 · '+cost.miles+'마일')+'</small></span>'+
-     (done?button('visit'+j,'집 보기'):button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',s.wood<cost.wood||s.miles<cost.miles))+'</div>'
+    return '<div><span style="flex:1">'+owner+(j?' · '+level+'단계':'')+'<br><small>'+(done?'완공':cost.wood+' 목재 · '+cost.miles+'마일')+'</small></span>'+
+     (j||done?button('visit'+j,'집 보기'):'')+
+     (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',s.wood<cost.wood||s.miles<cost.miles))+'</div>'
    }).join('')
   return '<p>낚시 +10 · 첫 발견 +25 · 희귀 +45마일<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
@@ -217,12 +227,30 @@ export function workshop(ctx:Host){
   if(code==='fish'||code==='satchel'){panel.close();el(code).click();return}
   if(!ctx.onHome()){panel.close();ctx.notice('농사와 공사는 꾸익 섬에서 할 수 있어!');return}
   if(code==='yard'){panel.close();yard.show();return}
+  if(code==='bench'){show(bench);return}
+  if(code.startsWith('craft-')){
+   if(page!==bench)return
+   const plan=recipes.find(r=>'craft-'+r.id===code)
+   if(!plan)return
+   const feedback=panel.querySelector<HTMLElement>('[role="status"]')!
+   if(ctx.profile?.locked()){
+    feedback.textContent='저장 상태를 먼저 확인해 줘.'
+    return
+   }
+   if(craft(s,plan.id)){
+    save()
+    if(ctx.profile)void ctx.profile.flush()
+    show(bench)
+    panel.querySelector<HTMLElement>('[role="status"]')!.textContent=plan.name+' 완성! 가방에서 장착해 봐.'
+   }else show(bench)
+   return
+  }
   const i=Number(code.slice(-1)),type=code.slice(0,-1)
   if(type==='tab'){show(i);return}
   if(type==='seed'){seed=i;show(0);return}
   if(type==='visit'){
    panel.close()
-   if(i)move((i===1?-4:4)*span,-4*span,6.4)
+   if(i)move((i===1?-4:4)*span,-4*span,4.91)
    else move(site.x,site.z,6.4)
    return
   }

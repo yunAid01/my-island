@@ -1,4 +1,5 @@
 import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
+import {fieldPower} from '../world/workbench.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
@@ -61,7 +62,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(t-swing<.78||hidden.has(npc.model))return
    braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
-   const left=hp-(s.gear[1]?2:1)
+   const left=hp-fieldPower(s,tool)
    if(left>0){hits.set(npc.model,left);return}
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.

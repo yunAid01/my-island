@@ -44,7 +44,12 @@ function plot(p){
   [-1,0,1,2].includes(p.crop)&&(p.watered===-1||natural(p.watered))
 }
 function settlement(s){
- return fields(s,['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested'])&&
+ const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
+ if(record(s)&&Object.hasOwn(s,'forged')){
+  if(!unique(s.forged,2,id=>id==='sword'||id==='spear'))return false
+  keys.push('forged')
+ }
+ return fields(s,keys)&&
   unique(s.badges,regions.length,id=>regions.includes(id))&&
   [s.worms,s.rest,s.miles,s.wood,s.caught,s.harvested].every(natural)&&(s.letter===-1||natural(s.letter))&&
   [s.axe,s.can,s.built].every(v=>typeof v==='boolean')&&fixed(s.levels,2,n=>natural(n)&&n<=3)&&
