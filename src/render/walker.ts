@@ -68,17 +68,24 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  root.add(shins)
  finishPet(root,kind)
  const ordinary=[shirt,tail,...ears,...arms]
- const wool=dressable&&pink&&!plaza?fleece(head,body):undefined
- let sheep=false,clock=0
- function dress(look:'pajamas'|'sheep'){
-  if(!wool)return
-  sheep=look==='sheep'
-  for(const part of ordinary)part.visible=!sheep
-  for(const part of wool.pieces)part.visible=sheep
-  head.position.y=sheep?.464:.39
-  blink(clock,sheep)
+ type Suit=ReturnType<typeof fleece>
+ let lamb:Suit|undefined,bunny:Suit|undefined,worn:Suit|undefined,clock=0
+ // Only Boksul has a special wool expression. All other faces keep their
+ // own markings, shading and blink textures whichever hood is on.
+ const woolFace=()=>pink&&!!worn&&worn===lamb
+ function dress(look:'base'|'pajamas'|'sheep'|'bunny'){
+  if(!dressable)return
+  const paw=pink?0xfffefa:toe
+  const next=look==='sheep'?(lamb??=fleece(head,body,'sheep',paw)):
+   look==='bunny'?(bunny??=fleece(head,body,'bunny',paw)):undefined
+  if(worn===next)return
+  if(worn)for(const part of worn.pieces)part.visible=false
+  worn=next
+  for(const part of ordinary)part.visible=!worn
+  if(worn)for(const part of worn.pieces)part.visible=true
+  head.position.y=worn?.464:.39
+  blink(clock,woolFace())
  }
- dress('pajamas')
  const bone=new T.Object3D()
  const tau=Math.PI*2
  let phase=.5,moving=0,speed=0,lag=0,lastYaw=root.rotation.y,turn=0
@@ -123,14 +130,19 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   const look=.19*Math.sin(t*1.7)*(1-moving)
   head.rotation.set(-.255-.082*fast+.049*lag,look+.036*turn-.077*weight,.052*Math.sin(t*2.2)-.049*weight)
   clock=t
-  blink(t,sheep)
+  blink(t,woolFace())
   ears.forEach((ear,i)=>{
    const side=i?1:-1
    const listen=Math.max(0,Math.sin(t*1.4+i*.43))**24
    const swing=(lag-.49*lift)*(pink?.67:curl?.52:.23)
-   if(wool){
-    wool.ears[i]!.rotation.z=side*(-.129+.24*listen+.73*lag+.063*breath)
-    wool.arms[i]!.rotation.set(-1.19+.18*moving*Math.cos(beat)*side,-side*.22,-.48*side)
+   if(worn){
+    const flap=worn.ears[i]!
+    if(worn===bunny){
+     // One ear folds forward. Both lag behind the bound and swivel to listen.
+     flap.rotation.set((i?.56:-.09)-.31*lag-.19*fast+.06*breath,side*.12*listen,
+      side*((i?-.49:-.26)+.15*listen+.29*lag+.062*breath)-.033*turn)
+    }else flap.rotation.z=side*(-.129+.24*listen+.73*lag+.063*breath)
+    worn.arms[i]!.rotation.set(-1.19+.18*moving*Math.cos(beat)*side,-side*.22,-.48*side)
    }
    ear.rotation.set(-.12*fast-.13*listen+.17*lag,side*.09*listen,
     side*((fox?-.5:tiger?-.15:.61)+swing+.087*listen+.027*breath))

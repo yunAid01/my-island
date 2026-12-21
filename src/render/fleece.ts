@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {group,shape} from './toys.ts'
 import {finishMesh} from './finishes.ts'
+import {bunnyEar} from './bunny-ear.ts'
 import {petForms} from './pet-forms.ts'
 
 const cream=0xfff5d3
 
 // A continuous hood, from the rolled fringe around the face to the nape.
 // The scallops narrow into valleys where adjacent locks meet.
-function hood(){
+function hood(fluffy:boolean){
  const points:number[]=[],index:number[]=[]
  const segments=84
  // horizontal radius, vertical radius, centre height, depth, scallop
@@ -25,13 +26,13 @@ function hood(){
  rings.forEach(([w,h,y,z,amount],j)=>{
   for(let i=0;i<segments;i++){
    const a=i*2*Math.PI/segments,c=Math.cos(a),s=Math.sin(a)
-   const lock=Math.sqrt(.5+.5*Math.cos(14*a+.56*Math.sin(5*a)+.27*Math.sin(3*a)))
+   const lock=fluffy?Math.sqrt(.5+.5*Math.cos(14*a+.56*Math.sin(5*a)+.27*Math.sin(3*a))):.5
    const swell=amount*(2*lock-1)
    const curved=Math.min(1,Math.max(0,(6-j)*.5))
    const corner=.14*curved
    const trim=(j<5?(.025*(lock-.5)-.029*(1-c*c)):0)
     +Math.min(0,c)*.085*curved
-   const rear=j>9?Math.sin((j-9)*1.15)*Math.min(1,w*w*8)*.018*Math.cos(a*6+Math.sin(3*a)):0
+   const rear=fluffy&&j>9?Math.sin((j-9)*1.15)*Math.min(1,w*w*8)*.018*Math.cos(a*6+Math.sin(3*a)):0
    points.push((w+swell)*s*(1-.067*c+corner*c*c),(h+swell)*c*(1+corner*s*s)+y,z+trim+rear)
    const p=j*segments+i,q=j*segments+(i+1)%segments
    if(j>0)index.push(p-segments,q,p,q,p-segments,q-segments)
@@ -47,14 +48,14 @@ function hood(){
 }
 
 // Round the romper between tufts without overlapping individual spheres.
-function romper(){
+function romper(fluffy:boolean){
  const g=new T.SphereGeometry(1,45,17)
  const p=g.attributes.position!
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   const row=Math.asin(y)*9
   const wave=Math.cos(9*Math.atan2(z,x)+1.55*Math.sin(row*.5))
-  const puff=.047*(wave+Math.cos(row))*(1-y*y)
+  const puff=fluffy?.047*(wave+Math.cos(row))*(1-y*y):.016*Math.cos(row)*Math.cos(3*Math.atan2(z,x))*(1-y*y)
   p.setXYZ(i,x*(1-.15*y+puff),y*(1+.11*(1-y*y)+puff),z*(1+puff))
  }
  g.computeVertexNormals()
@@ -69,31 +70,58 @@ function romper(){
  return g
 }
 
-let crown:T.BufferGeometry|undefined,suit:T.BufferGeometry|undefined
-export function fleece(head:T.Group,body:T.Group){
- crown??=hood()
- const curl=suit??=romper()
- const hoodMesh=shape(head,crown,cream,0,0,0)
- hoodMesh.name='wool-hood'
- const coat=shape(body,curl,cream,0,.01,0,.482,.31,.39)
+type Style='sheep'|'bunny'
+type Forms={hood:T.BufferGeometry,coat:T.BufferGeometry,color:number}
+const patterns=new Map<Style,Forms>()
+export function suitForms(style:Style){
+ let pieces=patterns.get(style)
+ if(!pieces){
+  const fluffy=style==='sheep'
+  pieces={hood:hood(fluffy),coat:romper(fluffy),color:fluffy?cream:0xff91aa}
+  patterns.set(style,pieces)
+ }
+ return pieces
+}
+
+export function bonnet(head:T.Group,style:Style){
+ const {hood,color}=suitForms(style)
+ const hoodMesh=shape(head,hood,color,0,0,0)
+ hoodMesh.name=style==='sheep'?'wool-hood':'bunny-hood'
  finishMesh(hoodMesh,'fur')
- finishMesh(coat,'fur')
- const bob=shape(body,curl,0xfff9e5,0,-.064,-.385,.135,.128,.133)
- finishMesh(bob,'fur')
- const pieces:T.Object3D[]=[hoodMesh,coat,bob]
- const ears:T.Group[]=[],arms:T.Group[]=[]
- for(const side of [-1,1]){
-  const arm=group(body,side*.319,.114,.188)
+ const ears=[-1,1].map(side=>{
+  if(style==='bunny')return bunnyEar(head,side)
   const ear=group(head,side*.507,.038,.21)
   ear.name='wool-ear'
   const flap=shape(ear,petForms.flop,0xfffefa,side*.077,0,0,.61,.919,.79)
   flap.rotation.z=side*1.5
-  const sleeve=shape(arm,curl,cream,0,-.08,0,.153,.169,.14)
-  const paw=shape(arm,petForms.paw,0xfffefa,0,-.236,0,.61,1.06,.56)
-  for(const part of [flap,sleeve,paw])finishMesh(part,'fur')
-  pieces.push(ear,arm)
-  ears.push(ear)
-  arms.push(arm)
+  finishMesh(flap,'fur')
+  return ear
+ })
+ return {hoodMesh,ears}
+}
+
+export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
+ const {coat:curl,color}=suitForms(style)
+ const {hoodMesh,ears}=bonnet(head,style)
+ const fluffy=style==='sheep'
+ const coat=shape(body,curl,color,0,.01,0,fluffy?.482:.42,.31,fluffy?.39:.36)
+ finishMesh(coat,'fur')
+ const bob=shape(body,suitForms('sheep').coat,0xfff9e5,0,-.064,fluffy?-.385:-.364,.135,.128,.133)
+ finishMesh(bob,'fur')
+ const pieces:T.Object3D[]=[hoodMesh,coat,bob,...ears]
+ if(!fluffy){
+  const bib=shape(body,curl,0xfff5e3,0,-.052,.222,.253,.212,.151)
+  finishMesh(bib,'fur')
+  pieces.push(bib)
  }
+ const arms=[-1,1].map(side=>{
+  const arm=group(body,side*(fluffy?.319:.296),.114,.188)
+  const sleeve=shape(arm,curl,color,0,-.08,0,.153,.169,.14)
+  const paw=shape(arm,petForms.paw,pawColor,0,-.236,0,.61,1.06,.56)
+  finishMesh(sleeve,'fur')
+  finishMesh(paw,'fur')
+  pieces.push(arm)
+  return arm
+ })
  return {pieces,ears,arms}
 }

@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {finishPet} from './finishes.ts'
+import {finishMesh,finishPet} from './finishes.ts'
+import {bonnet,suitForms} from './fleece.ts'
 import {petForms} from './pet-forms.ts'
 import {carve} from './carvings.ts'
 import {group,shape,batch} from './toys.ts'
@@ -12,7 +13,8 @@ const pulse=(t:number,center:number,width:number)=>Math.max(0,1-((t-center)/widt
 export function plazaDragon(scene:T.Scene){
  const root=group(scene),body=group(root,0,.38),face=group(body,0,.35,.23)
  root.userData.petName='용용이'
- const chest=group(body),mask=group(face),eyes=group(face)
+ const chest=group(body),mask=group(face),eyes=group(face),horns=group(face)
+ horns.name='dragon-horns'
  shape(chest,petForms.belly,coat,0,0,0,1.1,1,1.47)
  carve('chest',chest,cream,0,.06,.3,.301,.201,.153)
  carve('spark',chest,0xffbd4d,0,.029,.458,.071,.081,.026)
@@ -35,7 +37,7 @@ export function plazaDragon(scene:T.Scene){
   carve('eye',eyes,ink,side*.177,0,.4,.047,.062,.041)
   carve('spark',eyes,0xffffff,side*.177-.012,.021,.442,.015)
   carve('streak',mask,0xf99084,side*.29,-.09,.322,.072,.038,.04).rotation.y=side*.66
-  carve('crest',mask,cream,side*.25,.327,0,.115,.19,.111).rotation.z=-side*.25
+  carve('crest',horns,cream,side*.25,.327,0,.115,.19,.111).rotation.z=-side*.25
   carve('beak',mask,ink,side*.064,-.092,.468,.019)
   const elbow=group(body,side*.252,.137,-.18)
   elbow.name=side<0?'wing-left':'wing-right'
@@ -46,10 +48,44 @@ export function plazaDragon(scene:T.Scene){
   wings.push({side,elbow,tip})
  }
  const tail=group(body,0,0,-.28)
+ tail.name='dragon-tail'
  shape(tail,petForms.tail,coat,0,.014,-.013,1.48,1.51,2)
  for(let i=0;i<3;i++)carve('crest',tail,cream,0,.158+i*.07,-.13-i*.065,.052,.113-i*.011,.071)
  finishPet(root,'dragon')
- batch(mask);batch(planted);batch(eyes);batch(tail)
+ batch(mask);batch(planted);batch(eyes);batch(tail);batch(horns)
+
+ // The longer back and short hem clear the four feet and wing hinges.
+ type Costume=Parameters<typeof suitForms>[0]
+ function fit(style:Costume){
+  const {coat,color}=suitForms(style)
+  const jacket=group(body)
+  const wrap=shape(jacket,coat,color,0,.014,0,.408,.285,.477)
+  wrap.name='dragon-coat'
+  finishMesh(wrap,'fur')
+  if(style==='bunny'){
+   const bib=shape(jacket,coat,0xfff5e3,0,-.06,.308,.231,.173,.192)
+   finishMesh(bib,'fur')
+  }
+  const cap=group(face)
+  const {ears}=bonnet(cap,style)
+  // Set the long ears wide to leave room for the horns and berry clip.
+  if(style==='bunny')for(const ear of ears)ear.position.set(Math.sign(ear.position.x)*.355,.348,.082)
+  return {cap,jacket,ears,style}
+ }
+ const wardrobe:Partial<Record<Costume,ReturnType<typeof fit>>>={}
+ let worn:ReturnType<typeof fit>|undefined
+ function dress(look:Costume|'base'){
+  const next=look==='base'?undefined:(wardrobe[look]??=fit(look))
+  if(next===worn)return
+  if(worn)worn.jacket.visible=worn.cap.visible=false
+  worn=next
+  chest.visible=!worn
+  if(worn)worn.jacket.visible=worn.cap.visible=true
+  face.position.y=worn?.43:.35
+  // Bring the tips through the brim, in front of the two long ears.
+  horns.scale.x=look==='bunny'?.86:1
+  horns.position.set(0,worn?.099:0,worn?.184:0)
+ }
  function idle(t:number){
   const cycle=t%7.6,breath=Math.sin(t*2.71)
   const lean=pulse(cycle,2.14,1.02),paw=pulse(cycle,2.19,.64)
@@ -61,11 +97,21 @@ export function plazaDragon(scene:T.Scene){
   face.rotation.set(-.14+.031*breath+.16*sniff,-.32*lean+.23*Math.sin(t*1.37),.16*lean+.035*Math.sin(t*1.6))
   eyes.scale.y=1-.93*(pulse(cycle,.86,.095)+pulse(cycle,3.48,.092)+pulse(cycle,5.64,.19))
   tail.rotation.set(.072*breath,.36*Math.sin(t*2.9)-.47*lean,.145*Math.sin(t*2.9-.38))
+  if(worn){
+   const rabbit=worn.style==='bunny'
+   worn.ears.forEach((ear,i)=>{
+    const side=i?1:-1
+    const twitch=pulse(cycle,1.68+i*.31,.29)
+    const tilt=rabbit?(i?-.49:-.26):-.13
+    ear.rotation.x=rabbit?(i?.29:-.09)-.18*sniff+.06*breath:0
+    ear.rotation.z=side*(tilt+.15*twitch+.074*breath+.12*stretch)
+   })
+  }
   for(const {side,elbow,tip} of wings){
    elbow.rotation.set(-.17*stretch,side*.19*stretch,side*(.088*breath+.66*stretch))
    tip.rotation.z=side*(.13*Math.sin(t*2.71-.56)+.44*pulse(cycle,5.69,1.06))
   }
  }
  idle(0)
- return {root,idle}
+ return {root,idle,dress}
 }
