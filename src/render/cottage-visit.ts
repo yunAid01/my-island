@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {cottageKey} from '../world/indoor-presence.ts'
+import type {IndoorView} from './roommates.ts'
 import {group} from './toys.ts'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
@@ -91,7 +93,7 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
   scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
   scene.clear()
  }
- return {plan,scene,camera,frame,dispose}
+ return {plan,scene,camera,actor,frame,dispose}
 }
 
 const style=`
@@ -123,7 +125,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
- let update:((t:number,dt:number,renderer:T.WebGLRenderer,seat:number)=>void)|undefined
+ let update:((t:number,dt:number,renderer:T.WebGLRenderer,seat:number,sync?:(view:IndoorView)=>void)=>void)|undefined
  function leave(){
   if(!layer)return
   keys.clear();window.removeEventListener('blur',reset)
@@ -206,7 +208,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   let start=0
   const markers:{button:HTMLButtonElement,point:T.Vector3}[]=[]
   const point=new T.Vector3()
-  update=(time,dt,renderer,seat)=>{
+  update=(time,dt,renderer,seat,sync)=>{
    if(!room){
     let actor=players.get(seat)
     if(!actor){
@@ -234,6 +236,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    const canvas=renderer.domElement
    const {x,z}=walkingAxes(keys,dx,dz)
    const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective)
+   sync?.({key:cottageKey(id),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot
     use.textContent=spot?'Space · '+spot.label:''
@@ -255,9 +258,9 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    renderer.render(room.scene,room.camera)
   }
  }
- function draw(renderer:T.WebGLRenderer,t:number,dt:number,seat:number){
+ function draw(renderer:T.WebGLRenderer,t:number,dt:number,seat:number,sync?:(view:IndoorView)=>void){
   if(!panel.open||!update)return false
-  update(t,dt,renderer,seat);return true
+  update(t,dt,renderer,seat,sync);return true
  }
  return {draw,enter,inside:()=>panel.open&&!!layer}
 }
