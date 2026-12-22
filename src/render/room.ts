@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {houseKey} from '../world/indoor-presence.ts'
 import {housePlan,type HousePlan} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
@@ -206,5 +207,6 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   return Math.hypot(a-p.x,b-p.z)
  }
  return {enter,exit,use,update,room,camera,busy:act.busy,pose:act.pose,sleeping:act.sleeping,
+  viewFor:(role:number)=>({key:houseKey(home,role),scene:room,camera,actor:actor!,clear:layout.plan.clear,focus:act.busy()||editor.editing()}),
   inside:()=>!!actor,editing:editor.editing}
 }

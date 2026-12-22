@@ -37,6 +37,7 @@ import {connect} from './render/live.ts'
 import {samePlace,islandClock,peerLift,type Pose} from './world/pair.ts'
 import {ids,names} from './world/terrain.ts'
 import {autoWalk} from './render/autowalk.ts'
+import {roommates,indoorPose,type IndoorView} from './render/roommates.ts'
 import {interior} from './render/room.ts'
 import {errands} from './render/errands.ts'
 import {concertStage} from './render/concert-stage.ts'
@@ -263,6 +264,7 @@ const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
 const room=interior(scene,reset,()=>active)
+const company=roommates(),indoorHud=el('game')
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
@@ -440,14 +442,24 @@ function frame(){
  const indoors=room.inside()||residents.cottage.inside()
  if(indoors||tour.visible()||tour.trip.busy())guide.hide()
  if(indoors){rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
- if(live&&indoors)live.update({role,wearing:tailor.wearing(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),zone:'room',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
- if(residents.cottage.draw(renderer,t,dt,active))return
+ if(!indoors&&indoorHud.dataset.roomKey){
+  company.clear();delete indoorHud.dataset.roomKey;delete indoorHud.dataset.roommates
+ }
+ function syncRoom(view:IndoorView){
+  if(!live)return
+  live.update({role,wearing:tailor.wearing(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...indoorPose(view)})
+  const seats=company.draw(view,live.others(),t,dt)
+  if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
+  if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
+ }
+ if(residents.cottage.draw(renderer,t,dt,active,syncRoom)){chat.draw();return}
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt)
   players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active])
   room.pose()
-  renderer.render(room.room,room.camera);chat.draw(room.camera,true);return
+  if(live)syncRoom(room.viewFor(role))
+  renderer.render(room.room,room.camera);chat.draw(room.camera,company.root);return
  }
  const walked=walks.step(elapsed)
  water(worldTime);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);if(home.visible){homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)}

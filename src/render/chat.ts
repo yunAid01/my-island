@@ -119,14 +119,16 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
       e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement||!toggle.offsetWidth)return false
    e.preventDefault();open();return true
   },
-  draw(camera?:T.Camera,solo=false){
+  draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined){
    if(panel.open)updateHint()
    const occupied:DOMRect[]=panel.open?[panel.getBoundingClientRect()]:[]
    const now=performance.now()
    for(const [i,b] of balloons.entries()){
     const n=b.node
-    if(!camera||now>b.until||!b.root.visible||(solo&&active()!==i)){n.hidden=true;continue}
-    b.head.getWorldPosition(point)
+    const root=indoorRoot&&active()!==i?indoorRoot(i):b.root
+    if(!camera||now>b.until||!root?.visible){n.hidden=true;continue}
+    const head=root===b.root?b.head:root.getObjectByName('portrait-head')??root
+    head.getWorldPosition(point)
     point.y+=.99
     point.project(camera)
     if(Math.abs(point.x)>1||Math.abs(point.y)>1||Math.abs(point.z)>1){n.hidden=true;continue}
