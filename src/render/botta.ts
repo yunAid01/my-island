@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {group,box,oval} from './toys.ts'
-import {ground} from '../world/journey.ts'
+import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta} from '../world/botta-village.ts'
+import {bottaVillage} from './botta-village.ts'
 
-const ink=0x211c22,cream=0xfff9e9,red=0xed544a,honey=0xffb630,wood=0x995631
+const ink=0x211c22,cream=0xfff9e9,honey=0xffb630
 const cast=[
  {name:'chicken',skin:0xffe4bf,shirt:0x596165,hair:0x37343a,w:.60,h:.55,tilt:.12},
  {name:'toast',skin:0xffe7cd,shirt:0xffdc86,hair:0x191520,w:.565,h:.61,tilt:-.06},
@@ -63,33 +64,37 @@ function portraits(){
  return new T.MeshStandardMaterial({map,roughness:.86})
 }
 
-// Static set dressing uses just two shared geometries, even for the small
-// colour accents on the food. Keep the four individual portrait surfaces.
+// Bake a resident independently, keeping the painted face on its own material.
+const clothing=new T.MeshStandardMaterial({roughness:.79,vertexColors:true})
 function bake(set:T.Group,details:T.Group){
- const groups=new Map<T.BufferGeometry,T.Mesh[]>()
- details.updateMatrixWorld()
+ const vertices:number[]=[],colors:number[]=[],normals:number[]=[],indices:number[]=[]
+ const normal=new T.Matrix3(),v=new T.Vector3()
+ details.updateMatrixWorld(true)
  details.traverse(m=>{
   if(!(m instanceof T.Mesh))return
-  if(!groups.has(m.geometry))groups.set(m.geometry,[])
-  groups.get(m.geometry)!.push(m)
+  const g=m.geometry as T.BufferGeometry,p=g.getAttribute('position'),n=g.getAttribute('normal')
+  const base=vertices.length/3,c=(m.material as T.MeshStandardMaterial).color
+  normal.getNormalMatrix(m.matrixWorld)
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).toArray(vertices,vertices.length)
+   v.fromBufferAttribute(n,i).applyNormalMatrix(normal).toArray(normals,normals.length)
+   colors.push(c.r,c.g,c.b)
+  }
+  for(let i=0;i<(g.index?.count??p.count);i++)indices.push(base+(g.index?g.index.getX(i):i))
  })
- const finish=new T.MeshStandardMaterial({roughness:.79})
- for(const [geo,parts] of groups){
-  const mesh=new T.InstancedMesh(geo,finish,parts.length)
-  parts.forEach((m,i)=>{
-   mesh.setMatrixAt(i,m.matrixWorld)
-   mesh.setColorAt(i,(m.material as T.MeshStandardMaterial).color)
-  })
-  mesh.castShadow=mesh.receiveShadow=true
-  set.add(mesh)
- }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(indices)
+ const mesh=new T.Mesh(geo,clothing)
+ mesh.castShadow=mesh.receiveShadow=true
+ set.add(mesh)
 }
 
 function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
  const {w,h,skin,shirt,hair,name,tilt}=cast[i]!
- const x=1.36*(i-1.5),z=.081*x*x-.21
- const person=group(props,x,0,z)
- person.rotation.y=-.115*x
+ const person=group(props)
  const head=group(person,0,[1.48,1.69,1.55,1.63][i]!,0)
  head.rotation.set(-.18,0,tilt)
  const geo=new T.SphereGeometry(1,32,18),pos=geo.getAttribute('position'),uv=geo.getAttribute('uv')
@@ -125,7 +130,7 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
   box(person,ink,.13*s,.267,0,.21,.41,.243)
   oval(person,ink,.136*s,.094,.071,.129,.094,.188)
   oval(person,shirt,.306*s,.773,.086,.122,.204,.152).rotation.z=s*.44
-  const high=i===2&&s===-1||i===0&&s===1
+  const high=i===2&&s===-1||i===0&&s===1||i===1&&s===-1
   const hand=new T.Vector3(s*(i===3?.458:.355),i===3?1.29:high?.978:.806,i===3?.57:.421)
   const elbow=new T.Vector3(s*(i===3?.46:.356),.781,.192)
   const reach=hand.clone().sub(elbow)
@@ -145,6 +150,13 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
   oval(wing,0xb9681f,0,.212,0,.19,.238,.147)
   for(let a=0;a<10;a++)oval(wing,a%3?honey:0xcd7822,.135*Math.sin(a*2.4),.084+a*.028,.114,.052)
  }
+ if(i===1){
+  const slice=group(person,-.369,1.159,.515)
+  slice.rotation.z=.392
+  box(slice,0xaa5e31,0,0,0,.313,.319,.107)
+  box(slice,cream,0,0,.046,.26,.261,.052)
+  box(slice,honey,0,.031,.077,.123,.117,.021).rotation.z=.39
+ }
  if(i===2){
   box(person,0x7b8299,-.355,1.104,.486,.046,.391,.042)
   oval(person,0xccccdf,-.355,1.322,.497,.096,.12,.038)
@@ -152,49 +164,7 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
  }
 }
 
-function lunch(set:T.Group){
- const props=new T.Group(),faces=portraits()
- cast.forEach((_,i)=>cook(set,props,i,faces))
- for(const x of [-2.25,2.25])for(const z of [.36,.97])box(props,wood,x,.33,z,.133,.66,.138)
- box(props,wood,0,.667,.67,5.34,.121,.99)
- box(props,honey,0,.741,.67,5.39,.042,1.01)
- for(let j=-11;j<=11;j++){
-  const c=j%2?cream:honey
-  box(props,c,j*.23,.618,1.18,.23,.28,.035)
-  oval(props,c,j*.23,.477,1.18,.115,.068,.018)
- }
- for(const x of [-1.52,-.244,1.52]){
-  oval(props,cream,x,.793,.797,.578,.055,.279)
-  for(const d of [-1,0,1]){
-   const a=x+.31*d
-   if(x< -1){
-    box(props,0xb66a33,a,.949,.8,.26,.24,.24).rotation.z=.12*d
-    box(props,cream,a,1.04,.8,.265,.062,.246).rotation.z=.12*d
-   }else if(x>0){
-    oval(props,cream,a,.898,.811,.134,.103,.16)
-    oval(props,red,a,1.003,.814,.149,.069,.216)
-    box(props,0xffab89,a,1.051,.813,.042,.026,.262).rotation.y=.21
-   }else{
-    oval(props,red,a,.972,.803,.149,.149,.144)
-    oval(props,0x42965f,a,1.113,.8,.09,.029,.084)
-   }
-  }
- }
- // A little tripod set to one side keeps the table and the visitors in view.
- const tripod=group(props,-2.39,0,1.54)
- tripod.rotation.y=-1.07
- for(let j=0;j<3;j++){
-  const leg=group(tripod);leg.rotation.y=j*2*Math.PI/3
-  box(leg,ink,.137,.552,0,.047,1.137,.047).rotation.z=.244
- }
- box(tripod,ink,0,1.173,0,.459,.303,.214)
- box(tripod,0x85b0bb,0,1.173,.112,.354,.202,.021)
- oval(tripod,red,.139,1.259,.13,.038)
- oval(tripod,ink,0,1.173,-.181,.128,.128,.136)
- bake(set,props)
-}
-
-function visitCard(){
+function visitCard(reply:()=>void){
  const panel=document.createElement('dialog')
  panel.id='bottaVisit'
  panel.setAttribute('aria-labelledby','bottaTitle')
@@ -203,57 +173,98 @@ function visitCard(){
  #bottaVisit{margin:auto auto max(4dvh,env(safe-area-inset-bottom));width:min(424px,94vw);color:#493025;border:3px solid #fffcf1;border-radius:24px;padding:14px 18px;background:#fff3c8;box-shadow:0 6px #e8b968}
  #bottaVisit::backdrop{background:linear-gradient(transparent 54%,#17353066)}
  #bottaVisit .clapper{display:flex;align-items:center;gap:12px}
- #bottaVisit h2{margin:0 auto 0 0;font-size:18px}
+ #bottaVisit h2{margin:0 auto 0 0;font-size:18px;letter-spacing:-.04em}
+ #bottaVisit small{font-size:12px;color:#976032;font-weight:700}
+ #bottaVisit button:focus-visible{outline:3px solid #ac4a2c;outline-offset:2px}
  #bottaVisit p{margin:8px 0 12px;word-break:keep-all;line-height:1.5;font-size:15px}
  #bottaVisit button{box-shadow:none;padding:9px 14px;font-size:14px;background:#fffefa;color:#59342a}
  #bottaVisit .picks{display:flex;gap:7px}
  #bottaVisit .picks button{flex:1;background:#216958;color:white}
  #bottaVisit .picks button[aria-pressed=true]{background:#ad392a}
  @media(max-height:475px){#bottaVisit{padding:6px 12px}#bottaVisit p{margin:4px 0}}
- </style><div class="clapper"><h2 id="bottaTitle">유튜버 보따 · 꾸익 섬 먹방</h2><button>닫기</button></div>
+ </style><div class="clapper"><h2 id="bottaTitle"></h2><button>닫기</button></div><small></small>
  <p aria-live="polite"></p><div class="picks"></div>`
  document.body.append(panel)
  const line=panel.querySelector('p')!,choices=panel.querySelector('.picks')!
  panel.querySelector('button')!.onclick=()=>panel.close()
- for(const [crop,answer] of [
-  ['당근','당근 튀김을 하나씩 들고… 자, 다 같이 바삭!'],
-  ['토마토','토마토 샌드위치 완성! 어라, 벌써 한 조각이 사라졌어.'],
-  ['호박','호박 수프에 빵을 퐁당! 잠깐, 숟가락이 세 개뿐인데?']
- ] as const){
-  const pick=document.createElement('button')
-  pick.textContent=crop
-  pick.onclick=()=>{
-   line.textContent=answer
-   for(const b of choices.children)b.setAttribute('aria-pressed',String(b===pick))
+ panel.onkeydown=e=>e.stopPropagation()
+ function show(h:typeof bottaHomes[number]){
+  panel.querySelector('h2')!.textContent='보따마을 · '+h.name
+  panel.querySelector('small')!.textContent=h.place+'　·　유튜버 보따'
+  line.textContent=h.welcome
+  choices.replaceChildren()
+  for(const [label,answer] of h.choices){
+   const pick=document.createElement('button')
+   pick.textContent=label
+   pick.setAttribute('aria-pressed','false')
+   pick.onclick=()=>{
+    line.textContent=answer
+    for(const b of choices.children)b.setAttribute('aria-pressed',String(b===pick))
+    reply()
+   }
+   choices.append(pick)
   }
-  choices.append(pick)
- }
- function show(){
-  line.textContent='오늘은 텃밭 옆에서 먹방 촬영 중! 다음 메뉴에 쓸 채소를 골라 줄래?'
-  for(const b of choices.children)b.setAttribute('aria-pressed','false')
   panel.showModal()
  }
  return {show,open:()=>panel.open,close:()=>panel.close()}
 }
 
 export function botta(scene:T.Scene){
- const x=-7.6,z=12.8,spot={x,z:z+3},set=group(scene,x,ground('home',0,x,z)!,z)
+ const set=group(scene),point=new T.Vector3(),view={x:-.804,z:.595}
  set.name='botta';set.visible=false
+ const buildings=bottaVillage(scene)
+ buildings.visible=false
  let card:ReturnType<typeof visitCard>|undefined
+ let current=0,time=0,reaction=-1
  const open=()=>card?.open()??false
- function meet(){
+ const actors:T.Group[]=[]
+ function populate(){
+  const face=portraits()
+  for(const [i,h] of bottaHomes.entries()){
+   const actor=group(set,h.x,0,h.counter),props=new T.Group()
+   cook(actor,props,i,face)
+   bake(actor,props)
+   actors.push(actor)
+  }
+ }
+ function meet(i:number){
   if(!set.visible||open())return
-  card??=visitCard()
-  card.show()
+  const h=bottaHomes[i]!
+  current=i
+  point.set(h.x,0,h.counter)
+  reaction=time
+  card??=visitCard(()=>{reaction=time})
+  card.show(h)
  }
- const greet={label:'유튜버 보따 · 인사하기',run:meet}
- function tick(p:T.Vector3,visible:boolean){
-  const d=Math.hypot(p.x-x,p.z-z)
-  set.visible=visible&&d<26
+ const residents=bottaHomes.map((h,i)=>({...h,meet:()=>meet(i)}))
+ const first=residents[0]!
+ point.set(first.x,0,first.counter)
+ const actions=residents.map((person,i)=>({
+  label:i?'보따 · '+person.name+' 인사하기':'유튜버 보따 · 인사하기',run:person.meet
+ }))
+ function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000){
+  time=t
+  const d=Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)
+  buildings.visible=visible&&d<65
+  set.visible=visible&&d<35
   if(!set.visible){if(open())card!.close();return}
-  if(!set.children.length)lunch(set)
-  if(Math.abs(p.x-x)<3.42&&p.z>z&&p.z<z+4&&!open())return greet
+  if(!actors.length)populate()
+  const near=nearBotta(p.x,p.z)
+  for(const [i,actor] of actors.entries()){
+   const h=bottaHomes[i]!
+   const speaking=open()&&i===current
+   const pulse=Math.sin(time*(2.06+.157*i)+i*1.76)
+   const beat=speaking?Math.sin(Math.min(1,Math.max(0,time-reaction)*2.28)*Math.PI):0
+   const face=near===h||speaking?Math.atan2(p.x-h.x,p.z-h.counter):pulse*.103
+   actor.rotation.y=face
+   actor.rotation.z=.019*pulse-.062*beat
+   actor.scale.y=1+.009*pulse+.05*beat
+   actor.position.y=.12*beat
+  }
+  if(!near||open())return
+  const side=p.x<near.x?-1:1
+  view.x=-side*.804
+  return actions[bottaHomes.indexOf(near)]
  }
- const blocked=(u:number,v:number)=>Math.abs(u-x)<3.06&&v>z-1.13&&v<z+1.73
- return {spot,point:set.position,open,tick,meet,blocked}
+ return {spot:bottaSpot,point,view,residents,open,tick,meet:first.meet,blocked:bottaBlocked}
 }
