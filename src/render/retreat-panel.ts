@@ -1,3 +1,8 @@
+import {forgeMenu} from './forge-menu.ts'
+import {chosenRare} from '../world/rare-weapons.ts'
+import {forgeSite,forgeBlocked,nearForge,type ForgeSite} from '../world/forge-site.ts'
+import {gateMenu} from './gate-menu.ts'
+import type {Level} from '../world/attack-marks.ts'
 import {islandTrees,treeBlocked} from '../world/island-trees.ts'
 import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
 import {seatNames} from './island-storage.ts'
@@ -116,7 +121,7 @@ function text(el:HTMLElement,s:string){
 }
 
 export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>number,tool:()=>Tool,
- ctx:{scene:Scene,wearing?:()=>number,avatar?:()=>string|undefined,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
+ ctx:{scene:Scene,hold:(tool:Tool)=>void,wearing?:()=>number,avatar?:()=>string|undefined,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
  const style=element('style',document.head)
  style.textContent=css
  const panel=element('dialog',document.body)
@@ -203,7 +208,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
 
  panel.setAttribute('aria-label','던전')
  leave.textContent='포털로 나가기'
- const hit=command(arena,'attack','blade',()=>finished?start():battle?.attack())
+ const hit=command(arena,'attack','blade',()=>finished?pick():battle?.attack())
  const dash=command(arena,'dodge','shield',()=>finished?back():battle?.dodge())
  const gift=document.createElement('button')
  gift.id='shareHarvest'
@@ -211,6 +216,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
  let battle:ReturnType<typeof hollow>|undefined,finished=false
+ let smith:ForgeSite|undefined
  let landmark:SkylineSite|undefined
  let prior:Retreat|undefined
  function farm(action:'plant'|'water'|'harvest'){
@@ -239,24 +245,38 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   const s=battle.status()
   health(seatNames()[role()]??'나',s.hp,s.maxHp)
   enemy(s.name,s.foe,s.maxFoe)
-  text(wave,s.wave+' / 3')
+  text(wave,level+' · '+s.wave+'/3')
   text(hint,s.tip)
   if(s.result==='play')return
   finished=true
   release()
   stick.hidden=radar.hidden=true
   if(s.result==='win')act('win')
-  hit.set('다시 도전',retreats[id].dungeon)
+  hit.set('다시 도전','난이도 선택')
   dash.set('나가기','포털 앞으로')
  }
- function start(){
+ let level:Level='중'
+ const menu=gateMenu(panel,start,back)
+ const smithy=forgeMenu(panel,store,ctx.hold,back)
+ function pick(){
+  if(!sites)return
+  if(!isWeapon(tool())){ctx.notice('가방에서 검이나 창을 장착한 뒤 포털로 들어가 줘.');return}
+  ctx.reset()
+  release()
+  battle?.dispose()
+  battle=undefined
+  menu.show(id,level,store.state(id).wins)
+ }
+ function start(choice:Level){
   if(!sites)return
   const weapon=tool()
-  if(!isWeapon(weapon)){ctx.notice('가방에서 검이나 창을 장착한 뒤 포털로 들어가 줘.');return}
+  if(!isWeapon(weapon)){back();return}
+  level=choice
+  menu.hide()
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
+  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,relic:chosenRare(store.home(),weapon),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
   finished=false
   release()
   stick.hidden=radar.hidden=false
@@ -269,6 +289,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   status()
  }
  function back(){
+  smithy.hide()
+  menu.hide()
   release()
   battle?.dispose()
   battle=undefined
@@ -276,11 +298,15 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   ctx.reset()
  }
  panel.oncancel=e=>{e.preventDefault();back()}
- panel.onclose=()=>{if(!panel.open&&battle)back()}
+ panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()))back()}
  leave.onclick=back
  window.addEventListener('keydown',e=>{
   if(!panel.open)return
   e.stopImmediatePropagation()
+  if(menu.active()||smithy.active()){
+   if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
+   return
+  }
   if(!finished&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&/^(Key[WASD]|Arrow(Up|Right|Down|Left))$/.test(e.code)){
    e.preventDefault()
    keys.add(e.code)
@@ -299,9 +325,12 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  function nearby(x:number,z:number,available:boolean){
   const key=available&&sites?nearRetreat(sites,x,z):undefined
   gift.hidden=true
+  if(available&&smith&&nearForge(smith,x,z))return {label:'희귀 무기 제작소',run:()=>{
+   if(!panel.open){ctx.reset();smithy.show(id)}
+  }}
   if(!key)return
   const s=store.state(id),data=retreats[id]
-  if(key==='arena')return {label:data.dungeon+' 입장 · '+s.wins+'승',run:start}
+  if(key==='arena')return {label:data.dungeon+' 입장 · '+s.wins+'승',run:pick}
   if(key==='house')return s.built?{label:data.villa+' 외관 바꾸기 '+(s.style+1)+'/3',run:()=>act('style')}:
    {label:'별장 짓기 · 목재 '+retreatPrice.wood+' / '+retreatPrice.miles+'마일',run:()=>act('build')}
   if(s.stock){
@@ -315,26 +344,34 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  return {
   nearby,
-  blocked:(x:number,z:number)=>(!!sites&&(retreatBlocked(sites,x,z)||treeBlocked(islandTrees(id,seed),x,z)))||(!!landmark&&skylineBlocked(landmark,x,z)),
+  blocked:(x:number,z:number)=>(!!sites&&(retreatBlocked(sites,x,z)||treeBlocked(islandTrees(id,seed),x,z)))||(!!landmark&&skylineBlocked(landmark,x,z))||(!!smith&&forgeBlocked(smith,x,z)),
   open:()=>panel.open,
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
-    if(battle)back()
+    if(battle||menu.active()||smithy.active())back()
     view.dispose()
-    view=sites=prior=landmark=undefined
+    view=sites=prior=landmark=smith=undefined
     gift.hidden=true
    }
    if(region==='home')return
    if(!view){
     id=region;seed=variant
+    smith=forgeSite(region,seed)
     sites=retreatSites(region,seed)
     landmark=skylineSite(region,seed)
     view=retreatScenery(ctx.scene,region,seed)
    }
-   view.tick(t,prior??store.state(region),Date.now(),!!battle)
+   smithy.tick(t)
+   view.tick(t,prior??store.state(region),Date.now(),!!battle,ctx.player().position,smithy.working())
   },
   draw(renderer:WebGLRenderer,t:number){
+   if(smithy.active()){
+    const player=ctx.player(),visible=player.visible
+    player.visible=false
+    try{return smithy.draw(renderer,ctx.scene)}finally{player.visible=visible}
+   }
+   if(menu.active())return menu.draw(renderer,ctx.scene)
    if(!battle)return false
    // Keep the walking actor parked at the gate and draw its combat rig inside the fence.
    const actor=ctx.player(),visible=actor.visible

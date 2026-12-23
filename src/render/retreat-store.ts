@@ -1,3 +1,4 @@
+import {forgeRare,rarePlans,selectRare} from '../world/rare-weapons.ts'
 import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
 import type {workshop} from './workshop.ts'
@@ -38,5 +39,20 @@ export function retreatStore(profile:Profile|null,active:()=>number,studio:Retur
   studio.save()
   return ''
  }
- return {state,act}
+ const locked=()=>!!profile?.locked()
+ function forge(id:Island){
+  if(locked())return '저장 상태를 확인해 줘.'
+  const error=forgeRare(studio.state(),id,state(id).wins)
+  if(!error)studio.save()
+  return error
+ }
+ function wield(id:Island){
+  if(locked())return '저장 상태를 확인해 줘.'
+  const home=studio.state(),tool=rarePlans[id].type
+  if(home.relics?.[tool]===id)return ''
+  if(!selectRare(home,tool,id))return '아직 만들지 않은 무기예요.'
+  studio.save()
+  return ''
+ }
+ return {state,act,forge,wield,home:studio.state,locked}
 }
