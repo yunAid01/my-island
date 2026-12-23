@@ -16,6 +16,20 @@ const ramps={
  home:[0xffce7c,0x749944,0x487a51,0x7ca857]
 } as const
 const rock=new T.DodecahedronGeometry(1,0)
+// A folded centre rib gives distant fronds two lit faces at every angle.
+// The very dense reef and jungle share these small, double-sided meshes.
+function frond(reef:boolean){
+ const g=new T.BufferGeometry()
+ const v=[0,-1,0,-.8,-.39,.05,-1,.22,-.4,-.5,.68,-.04,0,1,.23,.56,.43,-.16,1,.14,.06,.67,-.43,-.1,0,.03,.78]
+ if(reef){v[7]=.51;v[9]=-.31;v[10]=.12;v[16]=.07;v[19]=.47}
+ g.setAttribute('position',new T.Float32BufferAttribute(v,3))
+ const faces:number[]=[]
+ for(let i=0;i<8;i++)faces.push(8,(i+1)%8,i)
+ g.setIndex(faces)
+ g.computeVertexNormals()
+ return g
+}
+const palm=frond(false),kelp=frond(true)
 const trunk=new T.CylinderGeometry(.09,.22,1,7)
 const shard=new T.CylinderGeometry(.58,1,1,5)
 export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xffffff)){
@@ -76,13 +90,13 @@ export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xff
       shape(props,rock,shade,x+(b-1)*h*.21,y+h*(b===1?1.19:.93),z+.39*b,h*.47,h*(jungle?.43:.67),h*.51)
      }
      if(jungle&&j<10)for(let r=0;r<6;r++){
-      const frond=carve('leaf',props,0x8abb41,x,y+h*1.39,z,.44,h*.49,.21)
+      const frond=shape(props,palm,0x8abb41,x,y+h*1.39,z,.44,h*.49,.21)
       frond.rotation.set(.96,r*1.047,.19,'YXZ')
      }
     }else if(id==='deep'){
      const c=[0xec7968,0xa37de9,0x50e6c5][i%3]!
      for(let b=-2;b<=2;b++){
-      const stalk=carve('crest',props,c,x+b*.35,y+h*.29,z,.36,h*(.31+random()*.3),.34)
+      const stalk=shape(props,kelp,c,x+b*.35,y+h*.29,z,.36,h*(.31+random()*.3),.34)
       stalk.rotation.z=-b*.29
      }
     }else if(id==='sky'){
@@ -139,6 +153,7 @@ export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xff
   let mat=coatings.get(base)
   if(!mat){
    mat=base.clone()
+   if(node.geometry===palm||node.geometry===kelp)mat.side=T.DoubleSide
    mat.customProgramCacheKey=()=>id==='deep'?'reef-mist':'bank-mist'
    mat.onBeforeCompile=shader=>{
     shader.uniforms.routeMist={value:new T.Color(id==='deep'?0x0b6281:haze)}

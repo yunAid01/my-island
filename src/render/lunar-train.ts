@@ -32,8 +32,8 @@ export function rails(parent:T.Group,length:number,profile?:Profile){
   const sleeper=profile?group(track,x,profile(x),0):track
   if(profile)sleeper.rotation.z=Math.atan((profile(x+.1)-profile(x-.1))/.2)
   const dx=profile?0:x
-  box(sleeper,i%2?0x65415c:0x78495d,dx,-.201,0,.243,.132,2.41)
-  for(const s of sides)box(sleeper,bronze,dx,-.135,s*gauge,.196,.044,.308)
+  shape(sleeper,railSection,i%2?0x65415c:0x78495d,dx,-.201,0,.243,.132,2.41)
+  for(const s of sides)shape(sleeper,railSection,bronze,dx,-.135,s*gauge,.196,.044,.308)
  }
  if(profile){
   const step=length/count
