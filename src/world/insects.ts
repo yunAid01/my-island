@@ -7,7 +7,7 @@ export const insects=[
  {name:'물빛잠자리',place:'남쪽 들판 어귀',x:1.57,z:30.42,color:0x36c8c2,note:'두 쌍의 긴 날개를 펼쳐요. 물가에 멈춰 있다가 번개처럼 방향을 바꿔요.'},
  {name:'별점무당벌레',place:'남서쪽 풀숲',x:-21.17,z:28.02,color:0xe54949,note:'빨간 겉날개 아래 얇은 속날개를 숨기고 다녀요. 별처럼 찍힌 무늬가 보여요.'},
  {name:'은하제비나비',place:'북쪽 숲길',x:-23.77,z:-39.68,color:0x579eff,note:'파란 뒷날개 아래 길쭉한 꼬리가 달려 있어요. 하늘을 닮은 색이 햇살에 반짝여요.'},
- {name:'초롱반딧불이',place:'동남쪽 풀밭',x:23.60,z:38.47,color:0xc3f24a,note:'배 끝의 작은 불빛을 반짝이며 친구에게 신호를 보내요.'}
+ {name:'초롱반딧불이',place:'동남쪽 풀밭',x:27.42,z:47.17,color:0xc3f24a,note:'배 끝의 작은 불빛을 반짝이며 친구에게 신호를 보내요.'}
 ] as const
 export const readyAfter=180000
 type Point={x:number,z:number}

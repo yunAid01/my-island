@@ -1,5 +1,6 @@
 // World coordinates. Keep the forecourt open for the turn out onto the plaza.
-export const garageCenter={x:11,z:-17}
+import {garageSite} from './harbor-district.ts'
+export const garageCenter=garageSite
 export const garageSpot={x:garageCenter.x,z:garageCenter.z+4.5}
 
 export function garageBlocked(x:number,z:number){

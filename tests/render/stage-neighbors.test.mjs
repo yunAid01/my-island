@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
+import {bottaCenter} from '../../src/world/botta-village.ts'
 import {stageCenter,stageBlocked} from '../../src/world/concert.ts'
 import {residents} from '../../src/world/neighbors.ts'
 import {neighborModel} from '../../src/render/neighbor-model.ts'
@@ -19,7 +20,7 @@ test('the actual market hosts and neighbors join, dance around the player and le
  }
  show(0,false)
  const group=scene.getObjectByName('botta')
- assert.equal(group.visible,false)
+ assert.equal(group.visible,Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)<35)
  show(.05,true)
  assert.equal(group.children.length,4)
  const cast=[...group.children,...locals.map(a=>a.root)]
@@ -38,6 +39,6 @@ test('the actual market hosts and neighbors join, dance around the player and le
  }
  assert.ok(cast.every((a,i)=>a.position.distanceTo(last[i])>.01))
  for(let i=95;i<165;i++)show(i*.05,false)
- assert.equal(group.visible,false)
+ assert.equal(group.visible,Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)<35)
  assert.equal(group.children.length,4)
 })

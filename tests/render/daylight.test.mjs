@@ -70,3 +70,16 @@ test('contact shadows shrink on a jump and hide when mounted',()=>{
  draw(0,false)
  assert.equal(shade.visible,false)
 })
+
+test('midnight ambient is substantially dimmer than noon without changing daylight',()=>{
+ const scene=new Scene(),{sun,update}=daylight(scene,1024),p=new Vector3()
+ const sky=scene.children.find(x=>x.isHemisphereLight)
+ update('home',p,true,9,kst(12))
+ const dayKey=sun.intensity,dayAmbient=sky.intensity
+ update('home',p,true,9,kst(23))
+ assert.ok(sun.intensity<dayKey*.7)
+ assert.ok(sky.intensity<dayAmbient*.8)
+ update('home',p,true,9,kst(12))
+ assert.ok(Math.abs(dayKey-sun.intensity)<1e-8)
+ assert.ok(Math.abs(dayAmbient-sky.intensity)<1e-8)
+})

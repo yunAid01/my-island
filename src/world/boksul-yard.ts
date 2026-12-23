@@ -1,4 +1,5 @@
-export const yardCenter={x:-9,z:-24.5}
+import {nurserySite} from './harbor-district.ts'
+export const yardCenter=nurserySite
 export const nursery={side:8.7,front:3.9,back:-3.8,gate:1.72}
 // Local coordinates: equipment is separated by soft ground and the middle
 // remains a wide, unobstructed arrival / ball-play court.

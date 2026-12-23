@@ -4,7 +4,9 @@ export function smooth(a:number,b:number,x:number){
  const p=Math.max(0,Math.min(1,(x-a)/(b-a)))
  return p*p*(3-2*p)
 }
-export function homeHeight(x:number,z:number){
+import {districtGrade} from './harbor-district.ts'
+import {span} from './scale.ts'
+export function naturalHomeHeight(x:number,z:number){
  const r=Math.hypot(x,z),d=r-coast(Math.atan2(z,x))
  const n=Math.sin(.77*x+.62*z)*.17+Math.sin(x*1.63-z*.54)*.095
  const beach=-.42*smooth(-3.65,-2.3,d)-.28*smooth(-2.3,.12,d)-2.3*smooth(0,3.3,d)
@@ -16,6 +18,11 @@ export function homeHeight(x:number,z:number){
  const stream=1.67*smooth(2.26,1.03,channel)*smooth(-13,-10,z)
  return Math.max(-3,beach+bluff+hills-stream)
 }
+export function homeHeight(x:number,z:number){
+ const h=naturalHomeHeight(x,z)
+ // Use a shallow, blended level foundation, not a new artificial island.
+ return h*(1-districtGrade(x*span,z*span))||0
+}
 export const bridge=(x:number,z:number)=>Math.abs(x+11.5)<3.5&&Math.abs(z)<.22
-export const footY=(x:number,z:number)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):homeHeight(x,z)
+export const footY=(x:number,z:number,natural=false)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):natural?naturalHomeHeight(x,z):homeHeight(x,z)
 export const groves=[[11,-7],[13,-4],[10,1],[13,4],[9,8],[6,11],[-7,11],[-9,7],[-14,5],[-15,-3],[-6,-8],[7,-8]] as const

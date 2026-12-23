@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Scene,Vector3,Box3,PerspectiveCamera} from 'three'
 import {span,rise,ground} from '../../src/world/journey.ts'
+import {yardSpot} from '../../src/world/boksul-yard.ts'
 import {plazaTree} from '../../src/world/walk.ts'
 import {mapGuides} from '../../src/render/isle-map.ts'
 import {plazaFir,frameFir} from '../../src/render/plaza-fir.ts'
@@ -49,12 +50,12 @@ test('tree portrait fits the golden star, bough tips and the visitors on narrow 
  }
 })
 
-test('fir hides only when foreground canopy obscures the nursery and returns elsewhere',()=>{
+test('fir remains visible when the harbor nursery is far from the central tree',()=>{
  const scene=new Scene(),fir=plazaFir(scene),root=scene.getObjectByName('plaza-fir')
- const lens=new PerspectiveCamera(43,1,.1,360),gate=new Vector3(-9,0,-20.6)
- lens.position.set(-2,15,0);fir.frame(lens,gate,1)
- assert.equal(root.visible,false)
- lens.position.set(-24,10,-20.6);fir.frame(lens,gate,2)
+ const lens=new PerspectiveCamera(43,1,.1,360),gate=new Vector3(yardSpot.x,0,yardSpot.z)
+ lens.position.set(gate.x+6,15,gate.z+12);fir.frame(lens,gate,1)
+ assert.equal(root.visible,true)
+ lens.position.set(gate.x-15,10,gate.z);fir.frame(lens,gate,2)
  assert.equal(root.visible,true)
  lens.position.set(0,15,4);fir.frame(lens,new Vector3(0,0,plazaTree.z-2),3)
  assert.equal(root.visible,true)

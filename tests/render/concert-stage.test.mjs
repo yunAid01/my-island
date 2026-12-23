@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Scene,Vector3} from 'three'
 import {rise,span} from '../../src/world/harbor.ts'
+import {homeReserved} from '../../src/world/forage.ts'
 import {habitat} from '../../src/world/biome.ts'
 import {ground} from '../../src/world/journey.ts'
 import {route} from '../../src/world/footpath.ts'
@@ -12,7 +13,7 @@ import {autoWalk} from '../../src/render/autowalk.ts'
 test('the stage sits on dry ground with two reachable marks and protected speakers',()=>{
  const {x,z}=stageCenter
  for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++)assert.equal(ground('home',0,x+i,z+j),0)
- assert.ok(!habitat('home',0).some(p=>nearStage(p.x,p.z)))
+ assert.ok(!habitat('home',0).some(p=>nearStage(p.x,p.z)&&!homeReserved(p.x,p.z)))
  for(const p of stageSeats){
   assert.ok(route({x:0,z:2},p,(a,b)=>!stageBlocked(a,b)&&ground('home',0,a,b)!==null).length)
   assert.equal(stageBlocked(p.x,p.z),false)

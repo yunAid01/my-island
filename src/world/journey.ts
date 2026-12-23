@@ -28,7 +28,7 @@ function skyFloor(x:number,z:number,seed:number){
  }
  return floor
 }
-export function ground(id:Region,seed:number,wx:number,wz:number){
+export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=false){
  const span=spanFor(id)
  const plank=deck(id,seed,wx,wz)
  if(plank!==null)return plank
@@ -48,7 +48,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number){
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
- if(id==='home')return valid(x,z)?footY(x,z)*rise:null
+ if(id==='home')return valid(x,z)?footY(x,z,naturalHome)*rise:null
  if(id==='sky'){
   const floor=skyFloor(x,z,seed)
   return floor===null?null:floor*rise

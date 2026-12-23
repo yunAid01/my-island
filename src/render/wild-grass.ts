@@ -1,3 +1,4 @@
+import {homeReserved} from '../world/forage.ts'
 import {bottaReserved} from '../world/botta-village.ts'
 import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
@@ -112,7 +113,7 @@ function free(u:number,v:number){
  // Include the canopy at maximum wind displacement, not just its root.
  for(const dx of [-.94,.94])for(const dz of [-.94,.94]){
   const p=x+dx,q=z+dz
-  if(nearStage(p,q)||nearMeadow(p,q)||nearOrchard(p,q)||nearYard(p,q))return false
+  if(homeReserved(p,q)||nearStage(p,q)||nearMeadow(p,q)||nearOrchard(p,q)||nearYard(p,q))return false
  }
  return true
 }

@@ -60,7 +60,7 @@ export function countryStation(home:T.Scene){
  box(g,wood,2.8,.44,1.6,1.2,.13,.4)
  track(g,-2.8,7.5)
  batch(g)
- sign(site,'꾸익역',0,2.38,.65,2.55)
+ sign(site,'꾸익역',0,2.55,2.43,2.55)
  const local=train(site,1.1,-2.8,teal,false);local.scale.setScalar(.65)
  return site
 }
