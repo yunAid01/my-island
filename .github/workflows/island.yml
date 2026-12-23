@@ -36,3 +36,30 @@ jobs:
             screen-*.jpg
             motion.glb
             package-lock.json
+  tea-studio:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Sample the real snack clips
+        run: node --experimental-strip-types tools/teatime-sample.mjs > teatime.json
+      - name: Validate the prop meshes and contact poses
+        run: python3 tools/teatime.py --samples teatime.json --check
+      - name: Install Blender from Ubuntu
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
+      - name: Render the joint and porcelain study
+        run: blender --background --factory-startup --python-exit-code 1 --python tools/teatime.py -- --samples teatime.json --blend teatime.blend --png screen-teatime.png --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: island-teatime
+          if-no-files-found: error
+          path: |
+            screen-teatime.png
+            teatime.blend
