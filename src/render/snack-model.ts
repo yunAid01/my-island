@@ -2,30 +2,28 @@ import * as T from 'three'
 import {fruitModel} from './snack-fruit.ts'
 import {isFruit,type FruitKind,type SnackKind} from '../world/snack.ts'
 import {box,group,shape,batch} from './toys.ts'
+import {atelierGeometry,atelierMesh} from './atelier.ts'
 
 const ease=T.MathUtils.smoothstep
 function lathe(...points:[number,number][]){
  return new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),24)
 }
-const porcelain=lathe([0,-.108],[.082,-.108],[.084,-.092],[.119,-.07],[.142,-.029],[.15,.103],[.146,.108],[.135,.105],[.127,-.023],[.101,-.061],[0,-.072])
-const handle=new T.TorusGeometry(.067,.018,8,24)
-const gold=new T.TorusGeometry(.149,.006,6,32)
+const gold=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.23})
 const liquid=lathe([.133,0],[0,.001])
 const curl=new T.TubeGeometry(new T.CatmullRomCurve3([
  new T.Vector3(),new T.Vector3(.016,.04,0),new T.Vector3(-.012,.09,0),new T.Vector3(.005,.137,0)
 ]),12,.006,5,false)
 const glazes=new Map<number,T.MeshStandardMaterial>()
 function tea(root:T.Group){
- const cup=shape(root,porcelain,0x2da698,0,0,0)
- const loop=shape(root,handle,0x2da698,.177,.015,0)
- glazes.set(0x2da698,cup.material)
- shape(root,gold,0xffce61,0,.092,0).rotation.x=Math.PI/2
+ const cup=atelierMesh('petalCup'),trim=atelierMesh('petalGold')
+ trim.material=gold
+ root.add(cup,trim)
  const drink=shape(root,liquid,0xb45521,0,.074,0)
  const steam=[-.042,.042].map(x=>shape(root,curl,0xfff5cc,x,.13,0))
  return (t:number)=>{
   const color=root.userData.teaColor??0x2da698
-  if(!glazes.has(color))glazes.set(color,new T.MeshStandardMaterial({color,roughness:.58}))
-  cup.material=loop.material=glazes.get(color)!
+  if(!glazes.has(color))glazes.set(color,new T.MeshStandardMaterial({color,vertexColors:true,roughness:.4}))
+  cup.material=glazes.get(color)!
   drink.position.y=.074-.055*ease(t,1.46,2.08)
   steam.forEach((wisp,i)=>{
    const u=(t*1.2+i*.5)%1
@@ -35,28 +33,13 @@ function tea(root:T.Group){
  }
 }
 
-function baked(bitten:boolean){
- const outline=new T.Shape()
- outline.moveTo(-.077,.076)
- outline.lineTo(0,.171);outline.lineTo(.068,.076);outline.lineTo(.17,.049)
- outline.lineTo(.095,-.042);outline.lineTo(.105,-.144);outline.lineTo(0,-.095)
- outline.lineTo(-.105,-.144);outline.lineTo(-.095,-.042)
- if(bitten){
-  outline.quadraticCurveTo(-.045,-.029,-.065,.011)
-  outline.quadraticCurveTo(-.023,.043,-.077,.076)
- }else outline.lineTo(-.17,.049)
- outline.closePath()
- return new T.ExtrudeGeometry(outline,{depth:.044,bevelSize:.009,bevelThickness:.008,bevelSegments:3})
-}
-const whole=baked(false),bitten=baked(true)
 function cookie(root:T.Group){
- const biscuit=shape(root,whole,0xe99539,0,0,-.022)
- const frosting=shape(root,whole,0xffdb87,0,0,.015,.88,.88,.36)
- for(const [x,y] of [[.039,-.051],[-.016,.072],[.084,.025],[-.046,-.055]] as const)
-  box(root,0x793621,x,y,.038,.032,.03,.013).rotation.z=y*31
+ const biscuit=atelierMesh('teaCookie')
+ const whole=biscuit.geometry,bitten=atelierGeometry('teaBite')
+ root.add(biscuit)
  const crumbs=[-1,0,1].map(i=>box(root,i?0xf6b452:0x934532,0,0,0,.026,.019,.021))
  return (t:number)=>{
-  biscuit.geometry=frosting.geometry=t<1.53?whole:bitten
+  biscuit.geometry=t<1.53?whole:bitten
   crumbs.forEach((crumb,i)=>{
    const u=ease(t,1.53,1.87+.085*i)
    crumb.visible=u>0&&u<1
