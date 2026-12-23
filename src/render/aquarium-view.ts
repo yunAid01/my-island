@@ -49,13 +49,14 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
  let fish:CatchRow['f'][]=[],focus=0,pan=0,started=NaN
  let state=tankDesign(null)
  const opened=()=>modal.open&&modal.classList.contains('oceanView')
- function display(role:number,stock:CatchRow[]){
+ function display(role:number,stock:CatchRow[],initial=0){
   room??=oceanGallery()
-  fish=stock.map(row=>row.f);focus=0;pan=0;started=NaN
+  fish=stock.map(row=>row.f);focus=initial;pan=0;started=NaN
   const key=tankKey(role)
   let raw=null
   try{raw=islandStorage.getItem(key)}catch{ /* Private browsing may block storage. */ }
   state=tankDesign(raw)
+  modal.classList.remove('fishStudy')
   modal.classList.add('oceanView')
   modal.innerHTML='<style>'+skin+'</style>'+
    '<div class="oceanSummary"><div><h2 id="bagOwner">바다 터널</h2><span>상설 전시 · 고래상어와 가오리</span></div><button id="oceanExit">목록으로</button></div>'+

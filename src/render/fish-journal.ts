@@ -1,4 +1,5 @@
 import {islandStorage,seatNames} from './island-storage.ts'
+import {fishStudy} from './fish-study.ts'
 import {aquariumView} from './aquarium-view.ts'
 import {bagAtlas} from './bag-atlas.ts'
 import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
@@ -21,23 +22,24 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  if(!profile)window.addEventListener('storage',event=>{
   for(const i of [0,1])if(event.key===key(i)){
    refresh(i)
-   colors=displayed().map(f=>f.color)
+   stock=displayed()
    if(modal.open)show(page)
   }
  })
  const book=()=>books[active()]!
  const modal=document.createElement('dialog')
  modal.id='fishBook'
+ const study=fishStudy(modal)
  const ocean=aquariumView(modal,()=>{
   show('tank')
   modal.querySelector<HTMLButtonElement>('#oceanEnter')?.focus()
  })
  document.body.append(modal)
  const displayed=()=>fish.filter(f=>books.some(b=>b[f.name]?.donated))
- let colors=displayed().map(f=>f.color)
+ let stock=displayed()
  let temporary=false
  function save(){
-  colors=displayed().map(f=>f.color)
+  stock=displayed()
   if(profile){temporary=!profile.change();return !temporary}
   try{islandStorage.setItem(key(active()),JSON.stringify(book()));temporary=false}
   catch{temporary=true}
@@ -55,6 +57,9 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   // Keep input in the dialog, including Space, Enter and the game's hotkeys.
   e.stopPropagation()
   if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  if(study.opened()&&e.code==='Escape'){
+   e.preventDefault();modal.querySelector<HTMLButtonElement>('#studyBack')?.click();return
+  }
   if(ocean.opened()&&e.code==='Escape'){
    e.preventDefault()
    modal.querySelector<HTMLButtonElement>('#oceanExit')?.click()
@@ -82,7 +87,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function show(next:Page='bag'){
   reset()
-  modal.classList.remove('oceanView')
+  modal.classList.remove('oceanView','fishStudy')
   if(next!==page||!modal.open){region='';period='';query=''}
   page=next
   const user=seatNames()[active()]!,stock=inventory()
@@ -164,6 +169,21 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     }
     card.append(gift,free)
    }
+   const inspect=document.createElement('button')
+   inspect.dataset.study=String(index)
+   inspect.textContent=tank||entry?'3D로 살펴보기':'발견 힌트'
+   inspect.onclick=()=>{
+    const top=host.scrollTop
+    study.open(rows.filter((_,i)=>!cards[i]!.hidden),row,tank,item=>{
+     show(view)
+     modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
+     modal.querySelector<HTMLButtonElement>('[data-study="'+item.index+'"]')?.focus()
+    },item=>{
+     const exhibits=catalog(book(),books,'tank')
+     ocean.display(active(),exhibits,Math.max(0,exhibits.findIndex(e=>e.index===item.index)))
+    })
+   }
+   card.append(inspect)
    grid.append(card)
    return card
   })
@@ -195,6 +215,6 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   filter()
  }
- modal.onclose=()=>{if(!modal.open){modal.classList.remove('oceanView');reset()}}
- return {gallery:ocean.draw,book,show,colors:()=>colors,save,open:()=>modal.open,close:()=>modal.close()}
+ modal.onclose=()=>{if(!modal.open){modal.classList.remove('oceanView','fishStudy');reset()}}
+ return {gallery:(...args:Parameters<typeof ocean.draw>)=>study.draw(...args)||ocean.draw(...args),book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
 }

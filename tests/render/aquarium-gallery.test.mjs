@@ -46,3 +46,22 @@ test('the public shoal is separate from donations and revisiting reuses fish mod
   g.scene.traverse(m=>assert.ok(m.matrixWorld.elements.every(Number.isFinite)))
  }
 })
+
+test('public shoals share animated fish skins and each donated species is shown by name',()=>{
+ const g=oceanGallery(),design=tankDesign(null)
+ g.animate(0,1.6,design,[],0)
+ const school=g.scene.getObjectByName('ocean-shoal')
+ assert.ok(school.isInstancedMesh&&school.geometry.getAttribute('normal'))
+ assert.ok(school.geometry.getAttribute('position').count>=100)
+ const before=school.geometry.getAttribute('position').array.slice()
+ g.animate(.29,1.6,design,[],0)
+ assert.notDeepEqual(school.geometry.getAttribute('position').array,before)
+ const selected=g.scene.getObjectByName('ocean-donation')
+ for(const i of [2,14,41,83,107]){
+  g.animate(4,390/844,design,fish,i)
+  assert.equal(selected.userData.species,fish[i].name)
+  let active=0
+  selected.traverseVisible(m=>{if(m.name==='specimen-skin')active++})
+  assert.equal(active,1)
+ }
+})

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import type {fish} from '../world/fishing.ts'
+import {trophy} from './trophy.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 
@@ -86,59 +88,53 @@ function reef(g:T.Group){
   oval(g,j%3?0xffcf85:cream,-1.603+j*.178,.556,1.671,.212,.085+.053*Math.sin(j*2.46),.339)
 }
 
-// The fish, tail lobes, eyes and bubbles share a single dynamic draw call.
+// Keep the bubbles and waving plants in one draw. The fish use the
+// same articulated bodies as a fresh catch, each on its own swim cycle.
 function school(tank:T.Group){
- const cloud=new T.InstancedMesh(bead,new T.MeshStandardMaterial({roughness:.42}),8*12+14+8)
- cloud.name='aquarium-school'
+ const rack=group(tank)
+ rack.name='aquarium-school'
+ const swimmers=Array.from({length:8},()=>{
+  const body=group(rack)
+  body.visible=false
+  return {body,swim:trophy(body)}
+ })
+ const cloud=new T.InstancedMesh(bead,new T.MeshStandardMaterial({roughness:.42}),22)
+ cloud.name='aquarium-current'
  cloud.instanceMatrix.setUsage(T.DynamicDrawUsage)
  cloud.boundingSphere=new T.Sphere(new T.Vector3(0,1.56,1.61),2.33)
  cloud.count=0
  tank.add(cloud)
- const frame=new T.Object3D(),q=new T.Object3D(),tint=new T.Color()
- let local=false
- function add(c:number,x:number,y:number,z:number,w:number,h:number,d:number,angle=0,yaw=0){
+ const q=new T.Object3D(),tint=new T.Color()
+ function add(c:number,x:number,y:number,z:number,w:number,h:number,d:number,angle=0){
   q.position.set(x,y,z);q.scale.set(w,h,d)
-  q.rotation.set(0,yaw,angle,'YXZ')
+  q.rotation.set(0,0,angle)
   q.updateMatrix()
-  if(local)q.matrix.premultiply(frame.matrix)
   cloud.setMatrixAt(cloud.count,q.matrix)
   cloud.setColorAt(cloud.count++,tint.setHex(c))
  }
- return (t:number,colors:readonly number[])=>{
-  cloud.count=0
-  local=true
-  for(let i=0;i<Math.min(8,colors.length);i++){
+ return (t:number,stock:readonly (typeof fish)[number][])=>{
+  for(const [i,{body,swim}] of swimmers.entries()){
+   body.visible=i<stock.length
+   if(!body.visible)continue
+   // With a full window replace only the oldest fish at each change.
+   const slots=swimmers.length
+   const turn=stock.length>slots?Math.ceil((Math.floor(t/3)-i)/slots):0
+   const spec=stock[(i+turn*slots)%stock.length]!
+   body.userData.species=spec.name
    const lane=i%4
    const phase=t*(.66+.071*lane)+lane*1.83+(i>=4?Math.PI:0)
    const s=Math.sin(phase),c=Math.cos(phase)
    const x=1.216*s*(1.195-.195*s*s)
-   const y=1.024+.386*lane+.076*Math.sin(phase*2.47+i)
-   const z=1.61-.166*c
-   // Follow the tangent in all three dimensions instead of flipping the fish
-   // at the end of each lane. Roll into the corner before the tail follows.
-   const vx=1.216*c*(1.195-.585*s*s),vz=.166*s
-   const yaw=Math.atan2(-vz,vx)
-   const pitch=.082*Math.cos(phase*2.47+i)
-   const beat=t*(8.5+.52*lane)+i+.61*Math.sin(2*phase)
-   frame.position.set(x,y,z)
-   frame.rotation.set(.21*s**5,yaw,pitch,'YXZ')
-   frame.scale.set(1-.04*lane,.85+.058*lane,1)
-   frame.updateMatrix()
-   const dye=colors[colors.length>8?(i+Math.floor(t/12))%colors.length:i]!
-   const sway=.37*Math.sin(beat-.88),sweep=.39*Math.sin(beat-1.55)
-   const tailZ=.09*Math.sin(sway)
-   add(dye,.023,0,0,.196,.116,.089)
-   add(cream,.037,-.056,0,.145,.063,.076)
-   add(dye,-.156,0,tailZ*.5,.095,.061,.048,0,sway)
-   add(brass,-.035,.096,0,.076,.052,.024,-.33)
-   for(let side=-1;side<=1;side+=2){
-    add(dye,-.268,side*.044,tailZ+.05*Math.sin(sweep),.098,.043,.021,-side*.51,sweep)
-    add(dye,-.03,-.022,side*.085,.077,.038,.024,.54+.2*Math.sin(beat),side*(.27+.2*Math.sin(beat-.43)))
-    add(ink,.128,.028,side*.073,.029,.031,.017)
-    add(pearl,.135,.038,side*.087,.009,.01,.007)
-   }
+   const y=.994+.39*lane+.047*Math.sin(phase*2.47+i)
+   const z=1.61-.149*c
+   const vx=1.216*c*(1.195-.585*s*s),vz=.149*s
+   const roll=/가오리|넙치|가자미/.test(spec.name)?-.72:0
+   body.position.set(x,y,z)
+   body.rotation.set(roll+.17*s**5,Math.atan2(vz,-vx),-.079*Math.cos(phase*2.47+i),'YZX')
+   body.scale.setScalar(.356+Math.min(.07,spec.size*.00085))
+   swim(spec.name,spec.color,3.8+t*(.65+.056*lane)+i*.84)
   }
-  local=false
+  cloud.count=0
   for(let j=0;j<14;j++){
    const u=(j*.381+t*(.25+.044*(j%3)))%1
    const r=.014+.028*Math.sin(u*Math.PI)
