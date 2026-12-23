@@ -96,6 +96,30 @@ const finish=new MeshStandardMaterial({roughness:.61,vertexColors:true})
 const unripe=[0xffb13c,0x9cc849,0x48813b,0xa9c84b].map(c=>new Color(c))
 const ripe=[0xff7322,0xf44229,0xff9622,0xffc13b].map(c=>new Color(c))
 
+export function pickedProduce(parent:Group,crop:number){
+ if(crop===3){
+  for(const s of sides){
+   shape(parent,straw,0xc99236,s*.034,-.03,0,1,.404,1)
+   shape(parent,produce[3]!,amber,s*.034,.132,0,.67,.67,.67).rotation.y=s*1.13
+  }
+  box(parent,0xc45e38,0,-.091,0,.114,.075,.083)
+ }else if(crop<3){
+  const k=crop===2?.59:1
+  shape(parent,produce[crop]!,signs[crop]!,0,crop===2?-.169:0,0,k,k,k)
+  if(crop===2){
+   box(parent,stem,.023,.18,0,.07,.124,.067).rotation.z=-.307
+   carve('leaf',parent,tip,.096,.217,0,.099,.049,.025)
+  }else if(crop===0)foliage(parent,.234,4,.32,.265,.41)
+  else foliage(parent,.135,5,.155,.128,1.67)
+ }else{
+  const c=crop===4?0xe33232:crop===5?0xff991b:0xff948d
+  if(crop===5)shape(parent,produce[1]!,c,0,0,0)
+  else for(const side of sides)shape(parent,produce[1]!,c,side*.063,0,0,.72,1.17,.95).rotation.z=side*.13
+  box(parent,0x744122,0,.169,0,.027,.111,.037).rotation.z=-.21
+  carve('leaf',parent,leaf,.084,.197,0,.089,.045,.03)
+ }
+}
+
 function carrots(row:Group){
  for(let j=0;j<3;j++){
   const plant=group(row,0,0,.521*(j-1))

@@ -4,7 +4,9 @@ import {nearRetreat,retreatBlocked,retreatSites,type RetreatSites} from '../worl
 import type {WebGLRenderer,Object3D,Scene} from 'three'
 import type {Region} from '../world/terrain.ts'
 import {isWeapon, type Tool} from '../world/equipment.ts'
-import {retreats,retreatStage,retreatPrice,retreatRewards,type RetreatAction} from '../world/retreat.ts'
+import {retreats,retreatStage,retreatPrice,retreatRewards,type Retreat,type RetreatAction} from '../world/retreat.ts'
+import {farmContact} from '../world/farm-motion.ts'
+import type {workshop} from './workshop.ts'
 import type {retreatStore} from './retreat-store.ts'
 import {retreatScenery} from './retreat-view.ts'
 import {hollow} from './hollow.ts'
@@ -90,7 +92,7 @@ function text(el:HTMLElement,s:string){
 }
 
 export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>number,tool:()=>Tool,
- ctx:{scene:Scene,player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
+ ctx:{scene:Scene,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
  const style=element('style',document.head)
  style.textContent=css
  const panel=element('dialog',document.body)
@@ -140,10 +142,23 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
  let battle:ReturnType<typeof hollow>|undefined,finished=false
- function act(action:RetreatAction){
+ let prior:Retreat|undefined
+ function farm(action:'plant'|'water'|'harvest'){
+  if(!sites)return
+  ctx.reset()
+  ctx.tend(action,sites.plot,()=>{
+   const snapshot={...store.state(id)},data=retreats[id]
+   const error=store.act(id,action)
+   if(error){ctx.notice(error);return}
+   prior=snapshot
+   if(action==='harvest')return data.crop+' 1개를 수확했어요!'
+   if(action==='water')return data.crop+'에 물을 줬어요!'
+   return '물을 주면 자라기 시작해요.'
+  })
+ }
+ function act(action:Exclude<RetreatAction,'plant'|'water'|'harvest'>){
   const data=retreats[id],msg=store.act(id,action)
-  const notes={build:data.villa+' 완성!',style:'별장 외관을 바꿨어요.',plant:'물을 주면 자라기 시작해요.',
-   water:data.seconds+'초 뒤에 수확할 수 있어요.',harvest:data.crop+' 1개를 수확했어요!',
+  const notes={build:data.villa+' 완성!',style:'별장 외관을 바꿨어요.',
    gift:'주민에게 선물했어요! +'+retreatRewards.gift+'마일',win:'던전 정복! +'+retreatRewards.win+'마일'}
   if(action==='win')text(hint,msg||notes.win)
   else ctx.notice(msg||notes[action])
@@ -215,17 +230,18 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   const now=Date.now(),step=retreatStage(s,id,now)
   if(step==='growing')return {label:data.crop+' · '+Math.ceil((s.watered+data.seconds*1000-now)/1000)+'초 후 수확',run:()=>ctx.notice('잘 자라고 있어요!')}
   return {label:data.crop+({empty:' 심기',seed:' 물 주기',ripe:' 수확하기'})[step],
-   run:()=>act(step==='empty'?'plant':step==='seed'?'water':'harvest')}
+   run:()=>farm(step==='empty'?'plant':step==='seed'?'water':'harvest')}
  }
  return {
   nearby,
   blocked:(x:number,z:number)=>!!sites&&retreatBlocked(sites,x,z),
   open:()=>panel.open,
-  update(region:Region,variant:number,t:number){
+  update(region:Region,variant:number,t:number,farmAge:number){
+   if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
     if(battle)back()
     view.dispose()
-    view=sites=undefined
+    view=sites=prior=undefined
     gift.hidden=true
    }
    if(region==='home')return
@@ -234,7 +250,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
     sites=retreatSites(region,seed)
     view=retreatScenery(ctx.scene,region,seed)
    }
-   view.tick(t,store.state(region),Date.now(),!!battle)
+   view.tick(t,prior??store.state(region),Date.now(),!!battle)
   },
   draw(renderer:WebGLRenderer,t:number){
    if(!battle)return false
