@@ -146,7 +146,9 @@ export function bumperFrame(r:Round):Frame{
 export function followFrame(r:Round,packet:BumperPacket|undefined,dt:number){
  if(!Number.isFinite(dt)||dt<=0||!r.remaining)return
  r.hits.length=0
- r.remaining=Math.max(0,r.remaining-dt)
+ // Await the last authoritative score instead of leaving on an estimated
+ // zero. The ride lobby closes invalid or disconnected sessions separately.
+ r.remaining=Math.max(.001,r.remaining-dt)
  if(!validBumper(packet,true)||!('ms'in packet)||packet.ms>r.frame)return
  const fresh=packet.ms<r.frame
  const weight=r.frame===Infinity||packet.ms===0?1:1-Math.exp(-dt*22)

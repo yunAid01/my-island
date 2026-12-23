@@ -124,9 +124,15 @@ test('only current members can submit inputs and hidden memory identities stay h
  const h=session(1),g=session(2)
  h.host('memory');g.tick([pose(1,h.packet())])
  assert.ok(g.join(1));h.tick([pose(2,g.packet())])
- assert.ok(h.start());assert.ok(h.play(1)&&h.play(0))
+ assert.ok(h.start())
+ assert.equal(h.packet().log,'')
+ assert.ok(h.play(1)&&h.play(0))
+ assert.equal(h.packet().log,'1100')
  time+=1100;h.tick([pose(2,g.packet())]);g.tick([pose(1,h.packet())])
+ const wait=g.packet()
  assert.ok(g.play(3))
+ h.tick([pose(2,wait),pose(3,g.packet())])
+ assert.equal(h.view().board.seq,2,'an observer cannot take a seat after the start')
  h.tick([pose(2,{...g.packet(),id:88}),pose(3,g.packet())])
  assert.equal(h.view().board?.seq??0,0)
 })
@@ -136,7 +142,8 @@ test('public packets reject malformed state, wrong senders, extraneous data and 
  const value=s.packet()
  assert.ok(readPose(pose(3,value),2))
  assert.ok(JSON.stringify(pose(3,value)).length<4096)
- for(const p of [null,{},[1],{...value,host:1},{...value,id:0},{...value,players:[3,3]},
+ const slots=[3,,1];slots.extra='not a role'
+ for(const p of [null,{},[1],{...value,players:slots},{...value,host:1},{...value,id:0},{...value,players:[3,3]},
   {...value,players:[3,1,0,2,2]},{...value,game:'x'},{...value,leak:{}},
   {...value,log:'x'.repeat(3000)},{...value,log:'91'},{...value,log:'0000',players:[3,1]}]){
   assert.equal(readPose(pose(3,p),1),null)

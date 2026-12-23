@@ -1,3 +1,5 @@
+import {validRide,type RidePack} from './ride-party.ts'
+import {validTable,type TablePacket} from './fair-table.ts'
 import {validCarpool,type CarpoolPacket} from './carpool.ts'
 import {validAvatar,type Avatar} from './avatar.ts'
 import {validEnrollment} from './enrollment.ts'
@@ -18,11 +20,13 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
+export type Pose={fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
  room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(zone:Pose['zone'],food?:Snack)=>zone==='room'||zone==='home'||zone!=='travel'&&(isFruit(food?.kind)||food?.kind==='tea')
 const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
+roomFields.add('table')
+roomFields.add('fair')
 roomFields.add('hammerOff')
 roomFields.add('hammerTarget')
 // Deliberately list public keys, including nested packets. Adding a field to
@@ -38,6 +42,8 @@ export function publicPose(p:Pose):Pose{
   ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
   ...(canSnack(zone,p.snack)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
+  ...(validRide(p.fair,p)?{fair:structuredClone(p.fair)}:{}),
+  ...(validTable(p.table,p)?{table:structuredClone(p.table)}:{}),
   ...(p.hammerOff===true?{hammerOff:true}:{}),
   ...(action==='hammer'&&p.hammerTarget!==undefined&&isRole(p.hammerTarget)&&p.hammerTarget!==role?{hammerTarget:p.hammerTarget}:{}),
   ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
@@ -58,6 +64,8 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
+ if(p.fair!==undefined&&!validRide(p.fair,p))return null
+ if(p.table!==undefined&&!validTable(p.table,p))return null
  if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return null
  if(p.hammerTarget!==undefined&&(p.action!=='hammer'||!isRole(p.hammerTarget)||p.hammerTarget===p.role||p.zone==='travel'||p.zone==='room'))return null
  if(p.snack!==undefined&&(!canSnack(p.zone,p.snack)||!validSnack(p.snack)))return null

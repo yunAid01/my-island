@@ -125,7 +125,7 @@ export function validTable(value:unknown,p:Pose):value is TablePacket{
   const roles=a.players
   return exact(a,['host','id','players','game','log','busy'])&&a.host===p.role&&kind(a.game)&&
    Array.isArray(roles)&&roles.length>0&&roles.length<=4&&roles[0]===a.host&&roles.length===Object.keys(roles).length&&
-   roles.every(seat)&&new Set(roles).size===roles.length&&typeof a.busy==='boolean'&&
+   Object.keys(roles).every((k,i)=>String(i)===k)&&roles.every(seat)&&new Set(roles).size===roles.length&&typeof a.busy==='boolean'&&
    (a.log===null?!a.busy:!!replay(a))
  }
  return exact(a,['host','id','seq','move'])&&a.host!==p.role&&between(a.seq,0,limit)&&between(a.move,-2,15)

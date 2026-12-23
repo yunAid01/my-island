@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import {rideParty,validRide} from '../src/world/ride-party.ts'
+import {publicPose,readPose} from '../src/world/pair.ts'
+const pose=(role,fair)=>({role,zone:'travel',seed:0,park:true,x:0,y:0,z:0,yaw:0,action:'',wave:false,age:0,fair})
+for(const size of [2,3,4])test(size+' seats require explicit acceptance, one agreed time and distinct players',()=>{
+ const seats=[3,1,0,2].slice(0,size)
+ const crew=seats.map(role=>rideParty(role))
+ const host=crew[0]
+ const packets=()=>crew.map((p,i)=>pose(seats[i],p.packet()))
+ host.create(82,8,'coaster',size)
+ for(const p of crew.slice(1))p.join(host.packet())
+ host.tick(packets(),300)
+ const first=host.packet()
+ assert.ok(first.start>300)
+ for(const p of crew.slice(1))p.tick(packets(),380)
+ for(const [i,p] of crew.entries()){
+  const sent=pose(seats[i],p.packet())
+  assert.deepEqual(readPose(publicPose(sent),seats[(i+1)%size]).fair,first)
+  assert.equal(validRide({...first,extra:'secret'},sent),false)
+  assert.equal(validRide({...first,members:[3,3]},sent),false)
+  assert.equal(validRide(first,{...sent,zone:'room'}),false)
+ }
+ host.end()
+ crew[1].tick(packets(),420)
+ assert.equal(crew[1].packet(),undefined)
+})
+test('one last seat cannot be taken twice',()=>{
+ const seats=[0,1,2].map(rideParty),host=seats[0]
+ host.create(121,4,'bumper',2)
+ for(const s of seats.slice(1))s.join(host.packet())
+ const all=()=>seats.map((p,i)=>pose(i,p.packet()))
+ host.tick(all(),200)
+ for(const s of seats.slice(1))s.tick(all(),300)
+ assert.deepEqual(host.packet().members,[0,1])
+ assert.equal(seats[2].packet(),undefined)
+})
