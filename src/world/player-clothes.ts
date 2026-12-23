@@ -1,6 +1,6 @@
 import type {Settlement} from './settlement.ts'
 
-export type Wardrobe={owned:number[],wearing:number}
+export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
  id:string,name:string,note:string,color:number,trim:number,
  miles:number,wood:number,stock:number[]
@@ -33,14 +33,20 @@ export function validOutfit(index:unknown):index is number{
 }
 export function validWardrobe(raw:unknown):raw is Wardrobe{
  if(!raw||typeof raw!=='object'||Object.getPrototypeOf(raw)!==Object.prototype||
-  Object.keys(raw).length!==2||!Object.hasOwn(raw,'owned')||!Object.hasOwn(raw,'wearing'))return false
- const {owned,wearing}=raw as Wardrobe
+  Object.keys(raw).length!==(Object.hasOwn(raw,'hat')?3:2)||!Object.hasOwn(raw,'owned')||!Object.hasOwn(raw,'wearing'))return false
+ const {owned,wearing,hat}=raw as Wardrobe
  return Array.isArray(owned)&&owned.length<=clothes.length&&Object.keys(owned).length===owned.length&&
   owned.every(validOutfit)&&owned.includes(0)&&new Set(owned).size===owned.length&&
-  validOutfit(wearing)&&owned.includes(wearing)
+  validOutfit(wearing)&&owned.includes(wearing)&&(!Object.hasOwn(raw,'hat')||validOutfit(hat)&&owned.includes(hat))
 }
 export function wardrobe(raw?:unknown):Wardrobe{
- return validWardrobe(raw)?{owned:raw.owned.slice(),wearing:raw.wearing}:{owned:[0],wearing:0}
+ return validWardrobe(raw)?{owned:raw.owned.slice(),wearing:raw.wearing,...(raw.hat!==undefined?{hat:raw.hat}:{})}:{owned:[0],wearing:0}
+}
+export function chooseHat(closet:Wardrobe,index:number){
+ if(!validWardrobe(closet)||!validOutfit(index)||!closet.owned.includes(index))return false
+ if(index===closet.wearing)delete closet.hat
+ else closet.hat=index
+ return true
 }
 export function changeClothes(home:Settlement,closet:Wardrobe,index:number):boolean{
  if(!validOutfit(index)||!validWardrobe(closet)||index===closet.wearing)return false
@@ -52,6 +58,7 @@ export function changeClothes(home:Settlement,closet:Wardrobe,index:number):bool
   stock.forEach((n,i)=>{if(n)home.stock[i]!-=n})
   closet.owned.push(index)
  }
+ delete closet.hat
  closet.wearing=index
  return true
 }

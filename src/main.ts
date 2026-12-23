@@ -366,7 +366,7 @@ if(profile){
 }
 const tailor=tailorMenu(profile,()=>active,studio.state(),studio.save,notice,choices.get)
 const extras=furnitureExtras({stock:studio.state,save:studio.save,locked:()=>!!profile?.locked(),
- dress:()=>tailor.show(),notice:room.notice,taste:room.taste})
+ dress:()=>tailor.show(true),notice:room.notice,taste:room.taste})
 room.setExtras(extras)
 function hold(tool:Tool){
   tools[active]=tool
@@ -445,7 +445,7 @@ let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
 const tables=fairTable(live?role:null)
-const fair=themePark({online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),reset,
+const fair=themePark({online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
 function sailToPark(){
@@ -548,7 +548,7 @@ function frame(){
   chat.draw(fair.chatView(),fair.speaker,true)
   if(live){
    const a=fair.point(),pos=a.position
-   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),zone:'travel',seed:0,
+   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,
     ...(fair.walking()?{park:true,table:tables.packet(),fair:fair.packet(),snack:fair.snack()}:{}),x:pos.x,y:pos.y,z:pos.z,yaw:a.rotation.y,action:'',age:0,wave:false,...school.packet(active)})
   }
   return
@@ -558,7 +558,7 @@ function frame(){
  belt.refresh()
  players.forEach((actor,i)=>{
   applyAvatar(actor.root,live&&i!==active?peer?.avatar:choices.get(i))
-  dressPlayer(actor.root,live&&i!==active?peer?.wearing:tailor.wearing(i))
+  dressPlayer(actor.root,live&&i!==active?peer?.wearing:tailor.wearing(i),live&&i!==active?peer?.hat:tailor.hat(i))
  })
  const sampled=peer!==lastPeer
  if(sampled){
@@ -587,7 +587,7 @@ function frame(){
  }
  function syncRoom(view:IndoorView){
   if(!live)return
-  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view)})
+  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view)})
   const seats=company.draw(view,live.others(),t,dt)
   if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
   if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
@@ -644,7 +644,7 @@ function frame(){
   else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits)
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    carpool:convoy.packet(),...hammer.packet(),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})

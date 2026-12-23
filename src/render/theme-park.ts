@@ -27,7 +27,7 @@ import {tastingFocus} from './snack-motion.ts'
 import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
 
-type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,reset:()=>void,begin:()=>void,leave:()=>void,
+type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
  inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
@@ -125,7 +125,7 @@ export function themePark(ctx:Options){
   env.actors.forEach(a=>a.root.visible=false)
   actor=env.player(seatRole(seat))
   applyAvatar(actor.root,ctx.avatar())
-  dressPlayer(actor.root,ctx.wearing())
+  dressPlayer(actor.root,ctx.wearing(),ctx.hat?.())
   env.ferry.deck.add(actor.root)
   actor.root.visible=true
   actor.root.position.set(0,0,0)
@@ -275,7 +275,7 @@ export function themePark(ctx:Options){
    const other=world!.player(id),pose=peers.find(p=>p.role===id)
    other.root.visible=true
    applyAvatar(other.root,pose?.avatar)
-   dressPlayer(other.root,pose?.wearing)
+   dressPlayer(other.root,pose?.wearing,pose?.hat)
    return other
   })
   launch(r.kind,people)
@@ -508,7 +508,7 @@ export function themePark(ctx:Options){
    other.root.rotation.set(0,pose.yaw,0)
    other.root.scale.setScalar(1)
    applyAvatar(other.root,p.avatar)
-   dressPlayer(other.root,p.wearing)
+   dressPlayer(other.root,p.wearing,p.hat)
    other.animate(peerClock,pose.step>.001?1:0,p.wave,pose.step)
    other.snack(advanceSnack(p.snack,pose.age))
   }
