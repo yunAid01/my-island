@@ -1,14 +1,16 @@
+import {spanFor,expeditionScale} from '../world/scale.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import type {IslandId} from '../world/islands.ts'
 import {plazaTree} from '../world/walk.ts'
 import {bottaCenter,bottaSpot} from '../world/botta-village.ts'
 import {garageCenter,garageSpot} from '../world/village-garage.ts'
 import {ids,names,height,type Region} from '../world/terrain.ts'
-import {harbor,rise,span} from '../world/harbor.ts'
+import {harbor,rise} from '../world/harbor.ts'
 import {peaks} from '../world/sky.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
 import {ground} from '../world/journey.ts'
-import {settle,gardenLane} from '../world/community.ts'
+import {settle,gardenLane,gardenSpur} from '../world/community.ts'
+import {mainHomes} from '../world/main-homes.ts'
 import {groves} from '../world/home.ts'
 import {fields} from '../world/fields.ts'
 import {stageCenter} from '../world/concert.ts'
@@ -17,6 +19,7 @@ import {depthAt} from '../world/basins.ts'
 import {exhibit} from '../world/waters.ts'
 import {skylineSite} from '../world/skyline.ts'
 import {barbecueCenter,barbecueSpot} from '../world/barbecue.ts'
+import {shops} from '../world/high-street.ts'
 import {tailorCenter,tailorSpot} from '../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../world/boksul-yard.ts'
 import {retreatSites} from '../world/retreat-sites.ts'
@@ -27,8 +30,8 @@ type Actor={position:Point,visible:boolean}
 type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
  peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk}
 const title=(id:Region)=>names[ids.indexOf(id)]!
-const namesOf=['윤꾸익','박꾸익','효선','혜린']
-const inks=['#006481','#c3345c','#863eb0','#3c6d2b']
+const namesOf=mainHomes.map(h=>h.name)
+const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
 export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['peer']):{point?:Point,status:string}{
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
  const p=peer()
@@ -36,7 +39,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  if(p.zone==='room')return {status:'집 안에 있어요'}
  if(p.zone==='travel')return {status:p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
- const place=title(p.zone)+(p.zone===id?' · 다른 지형':'')
+ const place=title(p.zone)+(p.zone===id?' · 이전 항로':'')
  return {status:place+' · '+(id==='home'?'왼쪽 위 이름을 눌러 따라가세요':'본섬으로 돌아가서 합류하세요')}
 }
 
@@ -48,13 +51,16 @@ const palette={
  squirrel:['#ebc165','#db914a','#c7753e']
 } as const
 function projection(id:Region,town=false){
- const scale=town?3.7:id==='home'?1.04:1.76
+ const scale=town?3.7:id==='home'?1.04:1.76/expeditionScale
  const x=(v:number)=>180+v*scale,z=(v:number)=>(town?171:id==='home'?168:180)+v*scale
  return {x,z,scale}
 }
 const places={
+ myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
+ cafe:{label:shops[0].name,ink:'#874326'},
+ furniture:{label:shops[1].name,ink:'#346751'},
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
  botta:{label:'보따 마을',ink:'#a74838'},
  landmark:{label:'명소',ink:'#625195'},
@@ -65,9 +71,15 @@ const places={
  arena:{label:'던전 포털',ink:'#675199'}
 }
 type Guide={key:keyof typeof places|'forge'|'port'|'angler'|`resident${number}`,label:string,ink:string,marker:Point,goal:Point}
+export function mainHomeGuide(role:number):Guide{
+ const h=mainHomes[role]!
+ return {key:'myHome',...places.myHome,ink:role>=2?inks[role]!:places.myHome.ink,marker:h,goal:h.door}
+}
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
+  {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
+  {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
   {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
@@ -141,11 +153,12 @@ function drawGuides(c:CanvasRenderingContext2D,labels:ReturnType<typeof guideLab
 function dot(c:CanvasRenderingContext2D,x:number,y:number,r:number,ink:string){
  c.fillStyle=ink;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()
 }
-function paper(id:Region,seed:number,town=false){
+function paper(id:Region,seed:number,town=false,mini=false){
+ const span=spanFor(id)
  const sheet=document.createElement('canvas')
- sheet.width=sheet.height=720
+ sheet.width=sheet.height=mini?360:720
  const c=sheet.getContext('2d')!,{x,z,scale}=projection(id,town)
- c.scale(2,2)
+ if(!mini)c.scale(2,2)
  const space=id==='moon'
  c.fillStyle=space?'#434364':id==='sky'?'#84c4e4':id==='deep'?'#295b83':'#58bbc3'
  c.fillRect(0,0,360,360)
@@ -157,9 +170,10 @@ function paper(id:Region,seed:number,town=false){
  }
  // Sample the same terrain seed used for walking. Cache this layer while the pins move.
  const tints=palette[id]
- for(let j=0;j<360;j++){
+ const step=mini?3:1
+ for(let j=0;j<360;j+=step){
   const b=(j-z(0))/scale
-  for(let i=0;i<360;i++){
+  for(let i=0;i<360;i+=step){
    const a=(i-x(0))/scale
    const high=id==='sky'?ground(id,seed,a,b):height(id,a/span,b/span,seed)
    if(high===null||high<(space?-1.13:-.7)&&id!=='deep')continue
@@ -167,11 +181,12 @@ function paper(id:Region,seed:number,town=false){
    const ink=depthAt(id,a,b)?'#4aaace':id==='sky'?tints[high>3.5*rise?0:high>2*rise?1:2]:
     high<-.37&&id!=='deep'&&!space?'#ffe1a0':
     high>2?tints[2]:high>.57?tints[1]:tints[0]
-   c.fillStyle=ink;c.fillRect(i,j,1,1)
+   c.fillStyle=ink;c.fillRect(i,j,step,step)
   }
  }
  const occupied:Area[]=[]
  function label(value:string,u:number,v:number){
+  if(mini&&value!=='N')return
   c.font=town&&value.length===2?'800 10.5px system-ui,sans-serif':'800 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
   occupied.push({u,v,w:c.measureText(value).width/2+2,h:9})
   c.lineWidth=4;c.strokeStyle='#fff9de';c.strokeText(value,u,v)
@@ -205,12 +220,13 @@ function paper(id:Region,seed:number,town=false){
    dot(c,x(0),z(2),21,'#fff3bf');dot(c,x(0),z(2),19,'#ffd68a')
   }
   for(const side of [-1,1])path(gardenLane(side),'#f4d997',town?8:4)
+  path(gardenSpur,'#f4d997',town?6:3)
   for(const [u,v] of groves){
    const a=x(u*span),b=z(v*span)
    c.fillStyle='#925742';c.fillRect(a-1,b-2,2,7)
    dot(c,a,b-3,5,'#2e9060');dot(c,a-1,b-5,3,'#51af65')
   }
-  label('수족관',x(exhibit.x)+12,z(exhibit.z)-6)
+  label('박물관 · 수족관',x(exhibit.x)+12,z(exhibit.z)-6)
   for(const m of meadows){
    c.fillStyle='#996746';c.fillRect(x(m.x)-6,z(m.z)-4,12,8)
    for(const side of [-1,0,1])dot(c,x(m.x)+side*3,z(m.z),1.25,'#dbf284')
@@ -254,12 +270,12 @@ function paper(id:Region,seed:number,town=false){
    c.fillStyle='#fff5dc';c.fillRect(u-7,v-3,14,10)
    label(p.name,u,v-17)
    path([[p.x,p.z],[p.x,p.z+2.88]],'#ffe7b4',4)
-   c.fillStyle=({'경민':'#319667','수빈':'#c85440','서영':'#228f95','효선':'#de6187','혜린':'#875ab5'} as Record<string,string>)[p.name]??'#bc5940'
+   c.fillStyle=({'경민':'#319667','수빈':'#c85440','서영':'#228f95','효선':'#eb4783','혜린':'#71af24'} as Record<string,string>)[p.name]??'#bc5940'
    c.fillRect(u-2,v+1,4,6)
    c.beginPath();c.moveTo(u-9,v-2);c.lineTo(u,v-10);c.lineTo(u+9,v-2);c.fill()
    continue
   }
-  c.fillStyle=p.name==='효선'?'#f06caa':'#bc5940'
+  c.fillStyle=p.name==='효선'?'#f06caa':p.name==='혜린'?'#71af24':'#bc5940'
   c.beginPath();c.moveTo(u-4,v-1);c.lineTo(u,v-5);c.lineTo(u+4,v-1);c.fill()
  }
  const port=harbor(id,seed)
@@ -269,7 +285,99 @@ function paper(id:Region,seed:number,town=false){
  if(!town&&id==='home')label('부두',x(port.x)+19,z(port.end)-7)
  label('N',334,19)
  c.fillStyle='#fff4bf';c.beginPath();c.moveTo(334,29);c.lineTo(341,47);c.lineTo(334,43);c.lineTo(327,47);c.fill()
- return {sheet,occupied,guides:mapGuides(id,seed)}
+ return {sheet,occupied,guides:mini?[]:mapGuides(id,seed)}
+}
+
+// Only the local pair has scene actors. The other seats come from the live
+// channel, and are never projected onto a different island or seed.
+export function livePins(ctx:Options){
+ const seat=ctx.active(),role=ctx.role??seat,id=ctx.region(),seed=ctx.seed()
+ const pins=[{role,point:ctx.players[seat]!.root.position}]
+ const buddy=locatePartner(ctx.players[1-seat]!.root,id,seed,ctx.peer)
+ if(buddy.point)pins.push({role:role^1,point:buddy.point})
+ for(const p of ctx.others?.()??[]){
+  if(p.role!==role&&p.role!==(role^1)&&samePlace(p,id,seed))pins.push({role:p.role,point:p})
+ }
+ return pins
+}
+
+function pocketMap(ctx:Options,show:()=>void){
+ const game=document.getElementById('game')!,bar=game.querySelector('aside')!
+ const box=document.createElement('div')
+ box.id='pocketMap'
+ box.innerHTML=`<style>
+ #game #pocketMap{position:absolute;top:calc(var(--top) + var(--shelf,70px) + 13px);right:var(--edge);--size:clamp(110px,18vh,156px);width:var(--size)}
+ #game #pocketMap button{display:block;padding:0;background:#fff7de;border:3px solid #fffbed;box-shadow:var(--shade);color:#295f4c}
+ #game #pocketMap canvas{width:100%;height:auto;aspect-ratio:1;border-radius:21px}
+ #game #pocketMap [data-open]{width:100%;border-radius:24px;overflow:hidden}
+ #game #pocketMap [data-fold]{position:absolute;bottom:-7px;left:-6px;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1}
+ #game #pocketMap [aria-expanded=false]{position:static;margin-left:auto;width:auto;font-size:12px;border-radius:20px;padding:6px 10px}
+ #game:is(.indoors,.tour,.working,.fishing,.firPortrait) #pocketMap{display:none}
+ @media(max-width:675px){#game #pocketMap{--size:clamp(84px,26vw,112px)}}
+ @media(max-height:530px){#game #pocketMap{--size:clamp(72px,22vh,94px)}}
+ </style><button type="button" data-open aria-haspopup="dialog" aria-label="실시간 지도 크게 보기"><canvas width="288" height="288" aria-hidden="true"></canvas></button>
+ <button type="button" data-fold aria-label="실시간 지도 접기" aria-expanded="true">−</button>`
+ game.append(box)
+ // When controls wrap on a phone, anchor below their actual last row.
+ const place=()=>box.style.setProperty('--shelf',bar.offsetHeight+'px')
+ new ResizeObserver(place).observe(bar)
+ place()
+ const canvas=box.querySelector('canvas')!,c=canvas.getContext('2d')!
+ c.scale(2,2)
+ const open=box.querySelector<HTMLButtonElement>('[data-open]')!,fold=box.querySelector<HTMLButtonElement>('[data-fold]')!
+ open.onclick=show
+ fold.onclick=()=>{
+  open.hidden=!open.hidden
+  fold.textContent=open.hidden?'지도 ＋':'−'
+  fold.setAttribute('aria-expanded',String(!open.hidden))
+  fold.setAttribute('aria-label',open.hidden?'실시간 지도 펼치기':'실시간 지도 접기')
+ }
+ let prev=-Infinity,last='',sheet:HTMLCanvasElement|undefined
+ return (hidden=false)=>{
+  if(box.hidden!==hidden)box.hidden=hidden
+  const now=performance.now()
+  if(hidden||open.hidden||now-prev<100)return
+  prev=now
+  const pins=livePins(ctx),id=ctx.region(),seed=ctx.seed()
+  const town=id==='home'&&pins.every(({point})=>Math.max(Math.abs(point.x),Math.abs(point.z))<41)
+  const key=id+'/'+seed+'/'+town
+  if(!sheet||last!==key){
+   sheet=paper(id,seed,town,true).sheet
+   last=key
+  }
+  c.drawImage(sheet,0,0,144,144)
+  const {x,z}=projection(id,town)
+  const points=pins.map(({role,point})=>({role,u:x(point.x)*.4,v:z(point.z)*.4}))
+  const labels:{u:number,v:number}[]=[]
+  c.textAlign='center';c.textBaseline='middle';c.font='900 14px system-ui,sans-serif';c.lineCap='round'
+  // Fan out initials and connect each to the exact dot, even when all four
+  // players are standing on the same pier or tea-table side of the plaza.
+  points.forEach(({u,v,role},i)=>{
+   for(let j=0;j<24;j++){
+    const a=((j%8)+i*2)*Math.PI/4-Math.PI/2,d=19+Math.floor(j/8)*15
+    const tx=u+Math.cos(a)*d,ty=v+Math.sin(a)*d
+    if(tx<15||ty<15||tx>129||ty>129||labels.some(l=>Math.hypot(tx-l.u,ty-l.v)<24)||
+       points.some(p=>Math.hypot(tx-p.u,ty-p.v)<16))continue
+    labels.push({u:tx,v:ty})
+    c.beginPath();c.moveTo(u,v);c.lineTo(tx,ty)
+    c.lineWidth=4;c.strokeStyle='#fffbe8';c.stroke()
+    c.lineWidth=2;c.strokeStyle=inks[role]!;c.stroke()
+    dot(c,tx,ty,12,'#fffbe8');dot(c,tx,ty,10,inks[role]!)
+    c.fillStyle='#fff';c.fillText(i?namesOf[role]![0]!:'나',tx,ty+.5)
+    break
+   }
+  })
+  for(let i=points.length-1;i>=0;i--){
+   const {u,v,role}=points[i]!
+   dot(c,u,v,i?4.2:5.2,'#fffbe8');dot(c,u,v,i?2.9:3.8,inks[role]!)
+  }
+  const members=pins.map(({role},i)=>namesOf[role]+(i?'':'(나)')).join(', ')
+  if(open.dataset.members!==members){
+   open.dataset.members=members
+   open.setAttribute('aria-label','실시간 지도 크게 보기 · '+members)
+   open.title=members
+  }
+ }
 }
 
 export function isleMap(ctx:Options){
@@ -375,11 +483,14 @@ export function isleMap(ctx:Options){
   const id=ctx.region(),seed=ctx.seed(),slot=ctx.active()
   const role=ctx.role??slot,other=role^1
   if(id!=='home')town=false
-  const layer=id+'/'+seed+'/'+town
+  const layer=id+'/'+seed+'/'+town+'/'+role
   const next=layer+'/'+homes
   if(key!==next){
    hover=undefined
-   if(!key.startsWith(layer+'/'))map=paper(id,seed,town)
+   if(!key.startsWith(layer+'/')){
+    map=paper(id,seed,town)
+    if(id==='home')map.guides.push(mainHomeGuide(role))
+   }
    if(id!=='home')map.guides=expeditionGuides(id,seed,homes)
    routes.classList.toggle('trails',id!=='home')
    scaleButton.textContent=id==='home'?town?'섬 전체':'마을 확대':homes?'시설 보기':'주민 집 보기'
@@ -417,7 +528,7 @@ export function isleMap(ctx:Options){
     pins.push({role:r.role,u:x(r.x),v:z(r.z)})
     return tag(r.role,' · '+Math.round(Math.hypot(r.x-me.x,r.z-me.z))+' m')
    }
-   const where=r.zone==='room'?'집 안':r.zone==='travel'?'항해 중':r.zone===id?'다른 지형':title(r.zone)
+   const where=r.zone==='room'?'집 안':r.zone==='travel'?'항해 중':r.zone===id?'이전 항로':title(r.zone)
    return tag(r.role,' · '+where)
   }).join('')
   if(list!==lastCrew){crew.innerHTML=list;lastCrew=list}
@@ -508,5 +619,6 @@ export function isleMap(ctx:Options){
   paint()
   timer=window.setInterval(paint,160)
  }
- return {show,opened:()=>panel.open}
+ const tick=pocketMap(ctx,show)
+ return {show,opened:()=>panel.open,tick}
 }

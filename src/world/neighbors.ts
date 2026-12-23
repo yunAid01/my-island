@@ -1,3 +1,5 @@
+import type {Avatar} from './avatar.ts'
+
 export type Neighbor={
  slot:number,id:string,name:string,bio:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',
  hairColor:number,top:number,bottom:number,outfit:'dress'|'skirt'|'pants'|'shorts'|'swim'|'check',
@@ -30,16 +32,24 @@ export const residents:readonly (readonly Neighbor[])[]=[
  [
   min('bun',0x40b464,0x40b464,'check','laugh','crown','흥 !','우리 만나자~~ 놀자~~','우리 또 언제볼까?! ><'),
   min('long',cream,0xf64dba,'skirt','proud','heart','오늘은 여왕님의 초대야!','곰돌이는 내가 데려올게. 너는 놀 장소를 골라 줘!'),
-  min('bun',ink,0x474156,'pants','smile','keys','열쇠는 챙겼는데… 차를 어디 뒀더라?','에이, 그냥 같이 걸어가자.')
+  min('bun',ink,0x474156,'pants','smile','camera','오늘은 섬 한 바퀴 걸으면서 사진 찍을 거야.','모델은 너! 여왕님이 직접 찍어 줄게.')
  ],
  [
-  hyoseon('braid',0xdff4e0,0xffd358,'skirt','pout','bunny','나 수영 다녀올겡!','바다소리 안들리냐구 ? 내 배에서 나는 소리양 아 배고파..','나도 귀여운거 알아~~'),
+  hyoseon('long',0xfff3d6,0xc8431d,'dress','pout','bunny','나 수영 다녀올겡!','바다소리 안들리냐구 ? 내 배에서 나는 소리양 아 배고파..','나도 귀여운거 알아~~'),
   hyoseon('long',0xf04025,0xf04025,'swim','pout','swim','준비 운동은 끝! 오늘 바닷물은 차가우려나?','발끝만 담가 보고 올게. 먼저 들어가면 안 돼!'),
   hyoseon('bangs',0xfff3d6,0xc8431d,'dress','smile','shades','선글라스 찾느라 한참 헤맸는데, 머리 위에 있었어.'),
   hyoseon('pony',0xf9dc53,0x87dae4,'skirt','wink','bow','섬을 걷다가 노란 꽃을 찾았어. 나랑 잘 어울려?')
  ],
  [
-  hyerin('bangs',0xa4f597,0x2a2b31,'pants','laugh','phone','헐 ~~ 너무 귀엽다','나 오늘 데굴데굴 굴렀엉','잠시만 시루랑 산책 다녀올게!'),
-  hyerin('bangs',0x684637,0x29272c,'pants','smile','peach','시루야, 산책 한 바퀴 더 갈까?','어라, 벌써 현관에 가 있네!')
+  hyerin('bangs',0x684637,0x29272c,'pants','laugh','phone','헐 ~~ 너무 귀엽다','나 오늘 데굴데굴 굴렀엉','잠시만 시루랑 산책 다녀올게!'),
+  hyerin('bangs',0xa4f597,0x2a2b31,'pants','smile','peach','시루야, 산책 한 바퀴 더 갈까?','어라, 벌써 현관에 가 있네!')
  ]
 ]
+
+// Lookup by identity, never by wardrobe or menu position.
+export function mainRole(id:string){
+ return id==='hyoseon'?2 as const:id==='hyerin'?3 as const:undefined
+}
+export function mainLook(id:Avatar){
+ return residents.find(([first])=>first!.id===id)![0]!
+}

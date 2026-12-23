@@ -2,16 +2,20 @@ import {siruModel} from './siru.ts'
 import {ground} from '../world/journey.ts'
 import {neighborStationery} from './neighbor-stationery.ts'
 import {botta} from './botta.ts'
-import {islandStorage} from './island-storage.ts'
+import {stageNeighbors} from './stage-neighbors.ts'
+import {nearStage} from '../world/concert.ts'
+import {islandStorage,seatRole} from './island-storage.ts'
 import {cottageVisit} from './cottage-visit.ts'
-import {conversation} from '../world/conversation.ts'
+import {conversation,tasteLine,type Friendship,type Treat} from '../world/conversation.ts'
+import {advanceSnack,type Snack} from '../world/snack.ts'
+import {hostSip} from './host-sip.ts'
 import type * as T from 'three'
 import type {Pose} from '../world/pair.ts'
 import {wardrobe} from '../world/wardrobe.ts'
 import type {Walk} from './autowalk.ts'
 import type {errands} from './errands.ts'
 import {contactShade} from './daylight.ts'
-import {residents} from '../world/neighbors.ts'
+import {mainRole,residents} from '../world/neighbors.ts'
 import {lanes,neighborWalk,greetingView,visitorMark} from '../world/neighbor-walk.ts'
 import {neighborModel} from './neighbor-model.ts'
 import {neighborProps} from './neighbor-props.ts'
@@ -34,8 +38,8 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
- const visitors=botta(scene)
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
+ const visitors=botta(scene,friendship)
  const siru=siruModel(scene)
  siru.root.visible=false
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
@@ -79,9 +83,14 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
+ const party=stageNeighbors(visitors,people.slice(0,3).map(person=>person.model))
+ let atStage=false
+ function performanceFrame(t:number,dt:number,dancing:boolean){
+  party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
+ }
  panel.id='neighborPanel'
  neighborStationery(panel)
- const cottage=cottageVisit(panel,wearing,avatar)
+ const cottage=cottageVisit(panel,wearing,avatar,friendship)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -95,22 +104,31 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  let speaker:typeof people[number]|undefined,talkingUntil=0,lineStart=0,lineIndex=0
  let refreshLine:(()=>void)|undefined
  let view:ReturnType<typeof greetingView>|undefined
- panel.onclose=()=>{if(!panel.open){speaker=undefined;refreshLine=undefined}}
+ let serving:((t:number)=>Snack|undefined)|undefined,bite:Snack|undefined
+ const dining=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof hostSip>>()
+ function clearTable(){
+  for(const pose of dining.values())pose.dispose()
+  dining.clear()
+  serving=undefined;bite=undefined
+  panel.classList.remove('havingSnack')
+ }
+ panel.onclose=()=>{if(!panel.open){speaker=undefined;refreshLine=undefined;clearTable()}}
  function enter(person:typeof people[number]){
+  clearTable()
   reset();speaker=undefined;refreshLine=undefined;view=undefined
   cottage.enter(person.model(),person.name,person.id)
  }
  function show(){
   if(panel.open)return
   panel.classList.remove('talking')
-  heading.textContent='꾸익 섬 주민'
+  heading.textContent='꾸익섬 · 주인공과 이웃'
   const list=document.createElement('ul')
   list.className='neighborList'
-  for(const person of [people[1]!,people[0]!,...people.slice(2)]){
+  for(const person of [...people.slice(3),people[1]!,people[0]!,people[2]!]){
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
    row.dataset.neighbor=person.id
-   place.textContent=person.lane.place
+   place.textContent=(mainRole(person.id)?'주인공 · ':'')+person.lane.place
    function go(arrive:()=>void){
     panel.close()
     const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
@@ -154,6 +172,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   line.setAttribute('aria-live','polite')
   actions.className='neighborActions'
   let index=0,lines=person.lines()
+  const bonus=friendship?.(person.id,'talk')
+  if(bonus)lines=[...lines,bonus]
   const next=button('next','다음 이야기',()=>{
    if(index+1===lines.length){panel.close();return}
    index++;update()
@@ -176,8 +196,24 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    next.textContent=index+1===lines.length?'또 만나!':'다음 이야기'
   }
   update()
+  function share(kind:Treat){
+   if(serving)return
+   let start:number|undefined,shared=false
+   panel.classList.add('havingSnack')
+   line.textContent=kind==='cookie'?'별 쿠키 하나씩, 같이 먹자!':'우리 같이 한 모금, 짠!'
+   serving=t=>{
+    start??=t
+    const age=t-start
+    if(!shared&&age>=1.6){
+     shared=true
+     const extra=friendship?.(person.id,kind)
+     line.textContent=tasteLine(person.id,kind)+(extra?' '+extra:'')
+    }
+    return advanceSnack({kind,age:0},age)
+   }
+  }
   const mail=person.mail()
-  actions.append(outfit)
+  actions.append(button('shareCookie','쿠키 먹기',()=>share('cookie')),button('shareTea','차 마시기',()=>share('tea')),outfit)
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
   const visit=button('houseVisit','집 들어가기',()=>enter(person))
   visit.style.background='#ffc9cd'
@@ -191,13 +227,25 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   return panel.open&&speaker?people.indexOf(speaker):undefined
  }
  let last=0,groupShot=false
+ let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
+  atStage=visible&&nearStage(p.x,p.z)
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
   siru.root.visible=false
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
   last=t
+  if(previousPeer!==peer){previousPeer=peer;peerStamp=t}
+  const peerSnack=advanceSnack(peer?.snack,t-peerStamp)
+  bite=panel.open&&visible?serving?.(t):undefined
+  if(serving&&!bite)clearTable()
+  for(const [rig,pose] of dining){
+   if(!visible||!people.some((person,i)=>person.model()===rig&&
+     (speaker===person&&bite||peer?.visiting===i&&peerSnack))){
+    pose.dispose();dining.delete(rig)
+   }
+  }
   let closest:typeof people[number]|undefined,range=2.85
   for(const [i,person] of people.entries()){
    if(looks&&person.dress(looks[i]!)&&speaker===person)refreshLine?.()
@@ -218,8 +266,14 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
    const now=facing?performance.now():0
-   const cue=facing?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
-   rig.animate(animationTime+i*.73,pose.speed,pose.greet||facing,facing&&now<talkingUntil,cue)
+   const snack=(facing?bite:undefined)??(partnerHere?peerSnack:undefined)
+   const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
+   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing),!snack&&facing&&now<talkingUntil,cue)
+   if(snack&&(snack.kind==='cookie'||snack.kind==='tea')){
+    let meal=dining.get(rig)
+    if(!meal){meal=hostSip(rig);dining.set(rig,meal)}
+    meal.pose(snack.age,snack.kind)
+   }
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(person.id==='hyerin'&&d<36){
     // One companion survives both wardrobe changes and camera cuts.
@@ -237,14 +291,15 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({lane})=>Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
+   if(doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
-  if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:false}
+  if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
+ return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
 }

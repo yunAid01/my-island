@@ -108,7 +108,7 @@ export function residentHome(id:string){
  const display=group(root,plan.display.x,0,plan.display.z)
  display.scale.setScalar(.615)
  keepsake(display,id,id==='park-pup'?0xe09841:0x43a588)
- const glow=new T.PointLight(id==='hyoseon'?0x9beeff:0xffc995,2.5,4.3)
+ const glow=new T.PointLight(id==='hyoseon'?0xffbad7:id==='hyerin'?0xe2ffa1:0xffc995,2.5,4.3)
  glow.position.set(0,1.98,plan.display.z+.8);root.add(glow)
  function welcome(host:ReturnType<typeof neighborModel>){
   const npc=host.root,parent=npc.parent!,outside=npc.position.clone(),orientation=npc.quaternion.clone()

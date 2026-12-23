@@ -3,6 +3,7 @@ import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import {hostSip} from './host-sip.ts'
+import type {Friendship,Treat} from '../world/conversation.ts'
 import {cottageKey} from '../world/indoor-presence.ts'
 import type {IndoorView} from './roommates.ts'
 import {group} from './toys.ts'
@@ -21,14 +22,14 @@ import {dressPlayer} from './player-clothes.ts'
 type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
-export function visitScene(owner:Resident,player:Visitor,id:string){
+export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:Friendship){
  const {plan,root,welcome,setSipping}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
  const siru=id==='hyerin'?siruModel(scene):undefined
  const kennel=plan.items[0]
  if(siru)siru.root.position.set(kennel.x-.22,.018,kennel.z+1.303)
  const stay=welcome(owner),actor=player.root,sip=hostSip(owner)
- let serveAt:number|undefined,snack:Snack|undefined
+ let serveAt:number|undefined,snack:Snack|undefined,shared=false
  scene.add(root,actor)
  actor.position.set(0,.02,plan.entry)
  actor.rotation.y=Math.PI
@@ -40,7 +41,7 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
  const previous=new T.Vector3(),look=new T.Vector3(),eye=new T.Vector3(),focus=new T.Vector3()
  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  let facing=0,last:Spot['kind']|undefined,mode=0
- function frame(t:number,dt:number,x:number,z:number,width:number,height:number,activity?:Spot['kind'],step=0,view=0){
+ function frame(t:number,dt:number,x:number,z:number,width:number,height:number,activity?:Spot['kind'],step=0,view=0,treat?:Treat){
   const ratio=width/Math.max(1,height),s=Math.sign(plan.host.x)
   const tan=.334/Math.min(1,ratio)
   const cut=last!==activity||mode!==view||ratio!==camera.aspect||still
@@ -97,11 +98,13 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
    owner.animate(t,0,false,step%2===0)
    player.animate(t,0,false)
   }else stay.tick(dt,p)
-  if(activity==='tea'&&step===3)serveAt??=t
-  else serveAt=undefined
-  snack=serveAt===undefined?undefined:advanceSnack({kind:'tea',age:0},t-serveAt)
-  setSipping(!!snack)
-  sip.pose(snack?.age)
+  const item=activity==='tea'&&step===3?'tea':activity==='host'?treat:undefined
+  if(!item){serveAt=undefined;shared=false}
+  else serveAt??=t
+  snack=item&&serveAt!==undefined?advanceSnack({kind:item,age:0},t-serveAt):undefined
+  if(!shared&&item&&serveAt!==undefined&&t-serveAt>=1.6){shared=true;friendship?.(id,item)}
+  setSipping(activity==='tea'&&!!snack)
+  sip.pose(snack?.age,item)
   player.snack(snack)
   const k=cut?1:1-Math.exp(-dt*9)
   eye.setFromSphericalCoords(distance,Math.PI/2-elevation,angle).add(focus)
@@ -148,7 +151,7 @@ const style=`
  .cottageView strong{font-size:11px}
 }
 `
-export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
+export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
@@ -246,7 +249,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
     }
     applyAvatar(actor.root,avatar?.(seat))
     dressPlayer(actor.root,wearing?.(seat))
-    room=visitScene(owner,actor,id)
+    room=visitScene(owner,actor,id,friendship)
     start=time
     view.querySelector('strong')!.textContent=room.plan.theme
     for(const item of room.plan.obstacles){
@@ -263,7 +266,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    }
    const canvas=renderer.domElement
    const {x,z}=walkingAxes(keys,dx,dz)
-   const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective)
+   const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective,card?.dataset.tasting as Treat|undefined)
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot

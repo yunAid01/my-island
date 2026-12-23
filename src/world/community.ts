@@ -1,7 +1,8 @@
+import {spanFor} from './scale.ts'
 import {yardOffset} from './yard.ts'
 import {residents as families} from './neighbors.ts'
 import {ids,type Region} from './terrain.ts'
-import {harbor,span} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import {ground} from './journey.ts'
 
 const roster={
@@ -21,19 +22,21 @@ export function residentName(id:Region,index:number){
 // World units. The local lane runs past the front doors, then bends uphill.
 // Keep the resident order stable for post, friendship and room ownership.
 export const streetZ=-5.75
-export const homeLots=[[-7.45,streetZ],[-14.18,streetZ],[7.45,streetZ],[14.18,streetZ],[-20.91,streetZ]] as const
+// The second house sits up a garden spur. The orchard and pond remain clear.
+const eastZ=-6.92
+export const homeLots=[[-7.45,streetZ],[-13.7,-14],[7.45,eastZ],[15.5,eastZ],[-20.91,streetZ]] as const
+export const gardenSpur=[[homeLots[1][0],streetZ+4.33],[homeLots[1][0],homeLots[1][1]+4.33]] as const
 export function gardenLane(side:number){
- const curb=streetZ+4.33
+ const curb=(side>0?eastZ:streetZ)+4.33
  // Sweep around the east pond. The west bend passes outside the fifth cottage.
- if(side>0)return [[4.52,.33],[6.9,curb],[16.38,curb],[18.32,-3.31],
-  [19.62,-6.95],[22.85,-9.8],[yardOffset,-11.32],[yardOffset,-12.63],[yardOffset,-21.08]] as const
+ if(side>0)return [[4.52,.33],[6.9,curb],[17.1,curb],[19.25,-4.51],
+  [20.15,-6.95],[22.85,-9.8],[yardOffset,-11.32],[yardOffset,-12.63],[yardOffset,-21.08]] as const
  return [[side*4.52,.33],[side*6.9,curb],[side*22.46,curb],
   [side*24.08,curb-1.56],[side*24.08,-8.15],[side*24.05,-10.95],
   [side*yardOffset,-12.63],[side*yardOffset,-21.08]] as const
 }
 // Distances in metres. Share one outline between the walk, grass and furniture.
-const gardenEdges=[-1,1].flatMap(side=>{
- const line=gardenLane(side)
+const gardenEdges=[gardenLane(-1),gardenLane(1),gardenSpur].flatMap(line=>{
  return line.slice(1).map(([u,v],i)=>{
   const [x,z]=line[i]!,dx=u-x,dz=v-z
   return {x,z,dx,dz,length2:dx*dx+dz*dz}
@@ -69,6 +72,7 @@ export function foundation(id:Region,seed:number,x:number,z:number){
  return {low,high}
 }
 export function settle(id:Region,seed:number){
+ const span=spanFor(id)
  const {start,x}=harbor(id,seed)
  const names=roster[id]
  const residents:{name:string,x:number,z:number}[]=[],wild:{name:string,x:number,z:number,rare:boolean}[]=[]
@@ -98,6 +102,7 @@ export function settle(id:Region,seed:number){
  return {residents,wild}
 }
 export function phenomenon(id:Region,t:number,x:number,z:number){
+ const span=spanFor(id)
  const c=(t+1)%13,burst=c>1.72&&c<2.48
  let dx=0,dz=0,fall=false,message=''
  if(id==='desert'&&c<6){dx=.89*Math.sin(c*Math.PI/6);message='모래 돌풍!  ← 쪽으로 버텨 줘'}

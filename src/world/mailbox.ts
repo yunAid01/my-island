@@ -1,4 +1,4 @@
-import {homeLots} from './community.ts'
+import {mainHomes} from './main-homes.ts'
 import {span} from './harbor.ts'
 import {houses} from './walk.ts'
 
@@ -12,11 +12,11 @@ export const mailPosts=([0,1] as const).map(owner=>({
 }))
 
 // Place both guest posts on the verge, clear of the new through lane.
-const [roseX,roseZ]=homeLots[3], [lilacX,lilacZ]=homeLots[4]
+const rose=mainHomes[2]!,lime=mainHomes[3]!
 export const allMailPosts=[
  ...mailPosts,
- {owner:2 as const,x:roseX-3.365,z:roseZ+2.37},
- {owner:3 as const,x:lilacX+3.365,z:lilacZ+2.37}
+ {owner:2 as const,x:rose.x-3.365,z:rose.z+2.37},
+ {owner:3 as const,x:lime.x+3.365,z:lime.z+2.37}
 ]
 
 export function mailStop(owner:number){
