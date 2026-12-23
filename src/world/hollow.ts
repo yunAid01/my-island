@@ -1,6 +1,6 @@
 import type {Region} from './terrain.ts'
 
-const roster={
+export const roster={
  lava:['숯불도깨비','용암날개','잿불 대장'],
  sky:['천둥뿔','구름가오리','번개 대장'],
  ice:['서리뿔','설원올빼미','빙하 대장'],

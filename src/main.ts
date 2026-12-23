@@ -1,3 +1,6 @@
+import {provisions} from './render/island-provisions.ts'
+import {carpool} from './render/carpool.ts'
+import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
 import {themePark} from './render/theme-park.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
@@ -47,6 +50,7 @@ import {startProfile} from './render/profile.ts'
 import {islandChat} from './render/chat.ts'
 import {together} from './render/together.ts'
 import {playMenu} from './render/play-menu.ts'
+import {hammerControls} from './render/toy-hammer.ts'
 import {isPlay,playNames} from './world/play.ts'
 import {connect} from './render/live.ts'
 import {samePlace,islandClock,peerLift,type Pose} from './world/pair.ts'
@@ -90,13 +94,16 @@ const el=(id:string)=>document.getElementById(id)!
 const role=Number(document.body.dataset.role)
 const guest=role===2||role===3
 selectGuestStorage(role)
-const token=document.body.dataset.profile??''
-const hostToken=document.body.dataset.host||token
+const token=(guest?document.body.dataset.village:document.body.dataset.profile)??''
+const hostToken=guest?'':document.body.dataset.host||token
 const privateChannel=document.body.dataset.privateChannel
+const guestChannel=document.body.dataset.neighbors
+delete document.body.dataset.neighbors
+delete document.body.dataset.village
 delete document.body.dataset.host
 delete document.body.dataset.privateChannel
 delete document.body.dataset.profile
-const profile=role===0||role===1?await startProfile(role,token,el('saveState') as HTMLButtonElement):null
+const profile=role===0||role===1||guest&&!!token?await startProfile(role%2,token,el('saveState') as HTMLButtonElement):null
 const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
 const gl=renderer.getContext()
@@ -127,7 +134,7 @@ const showroom=villageGarage(home)
 const daycare=nursery(home)
 let yardFocus=0
 const park=barbecuePark(home,barbecueCenter.x,barbecueCenter.z)
-let skewer:{bite:Snack,start:number,seat:number,yaw:number}|undefined
+let skewer:{portable?:boolean,bite:Snack,start:number,seat:number,yaw:number}|undefined
 const bbq=barbecueMenu(notice,kind=>{
  reset()
  skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y}
@@ -143,7 +150,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel):null
+const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -189,7 +196,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return kiosk.open()||convoy.open()||fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(room.editing()||jobs.reading()||specialMenu()||residents.cottage.inside())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||studio.decor.open()||rides.open()||chat.key(e)||residents.open())return
@@ -211,12 +218,14 @@ window.onkeydown=e=>{
   return
  }
  if(studio.open()||studio.working())return
+ if(hammer.key(e))return
  if(!angler.busy()&&e.code==='KeyF'&&shortcut){
   e.preventDefault()
   if(!e.repeat)shortcut.run()
   return
  }
  if(angler.key(e)||e.repeat)return
+ if(e.code==='KeyV'&&convoy.riding()){convoy.leave();return}
  if(e.code==='KeyV'&&!angler.busy()&&!fun.packet(clock.elapsedTime).action){rides.toggle();return}
  if(e.code==='KeyG'){belt.show();return}
  if(e.code==='KeyJ'){el('quests').click();return}
@@ -298,10 +307,10 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null
-const studio=workshop({profile,garden,home,orchard,
+const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
-const builtSites=(x:number,z:number)=>barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||(!guest&&mailboxBlocked(x,z))
+const builtSites=(x:number,z:number)=>barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
 const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
  const home=tour.trip.where()==='home'
@@ -312,6 +321,8 @@ const rides=garage({state:studio.state,save:studio.save,active:()=>active,locked
   const {x,z}=players[active].root.position
   return clearance(tour.trip.where(),tour.trip.seed(),x,z,kind,scenery)&&!walks.busy()&&!studio.working()&&!angler.busy()
  }})
+const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
+ vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest)
 const jobs=errands(scene,studio,notice,()=>active,reset)
 const tools:Tool[]=['','']
@@ -332,7 +343,16 @@ const belt=handTools(studio.state(),()=>tools[active]!,hold,()=>{
  if(tour.trip.where()==='home')studio.show(3)
  else notice('본섬으로 돌아가서 마일 상점에 들러 줘.')
 },reset)
+const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:studio.save,reset,
+ canEat:()=>!room.inside()&&!fair.open()&&!vehicleBusy()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!studio.working()&&!skewer&&!angler.busy()&&!fun.packet(clock.elapsedTime).action,
+ eat:kind=>{
+  reset()
+  skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}
+ }
+})
+function vehicleBusy(){return !!rides.current()||convoy.riding()}
 function equip(host:HTMLElement){
+ kiosk.attach(host)
  equipMenu(host,studio.state(),tools[active]!,hold)
  picker.button(host)
  rides.button(host)
@@ -357,15 +377,15 @@ let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
 const mirror=petMirror(companions,()=>active,tricks.button)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
- seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
-const boxes=guest?null:houseMailboxes(home)
+ seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:kiosk.show,bait:()=>studio.spend('cast'),inventory:studio.inventory,award:studio.award})
+const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
-const post=guest?null:postOffice(postStore(profile,()=>active,token),()=>active,reset,owner=>{deposited=owner})
-const mailbox=mailWalk({post,active:()=>active,walk,position:()=>players[active].root.position,notice,
+const mailRole=()=>live?role:active
+const post=postOffice(guest?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
+const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>players[active].root.position,notice,
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
-el('openPost').hidden=guest
 el('openPost').onclick=mailbox.show
-const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,avatar:()=>choices.get(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();rides.dismount()},notice})
+const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,wearing:()=>tailor.wearing(active),avatar:()=>choices.get(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
 const localMap=isleMap({players,walk,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
@@ -374,7 +394,7 @@ el('quests').onclick=()=>{reset();studio.quest.show()}
 let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
-const fair=themePark({seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),reset,
+const fair=themePark({inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 function sailToPark(){
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||walks.busy()||studio.working()||angler.busy()||room.inside()){
@@ -389,12 +409,12 @@ ferry.onclick=()=>{el('fold').click();if(tour.visible())el('back').click();sailT
 el('chart').querySelector('.legend > div')!.append(ferry)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),sailToPark)
+const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
+ get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
+ blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const pair=live?together(live.partner,
  ()=>!fair.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,()=>{
-  const invited=pair?.packet()?.members
-  tour.pairSail(!invited||invited.includes(role^1))
- },reset,role,live.others):null
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others):null
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(walks.busy()||tour.trip.busy()||tour.visible()||room.inside()||angler.busy()||studio.working())return
  if(peer.zone==='room'||peer.zone==='travel')return
@@ -467,6 +487,7 @@ function frame(){
  // Bound shader uniforms for float precision, retaining the 13-second weather cycle.
  worldTime=sharedSeconds%(13*3600)
  if(fair.open()){
+  convoy.stop()
   fair.frame(renderer,elapsed,live?.others()??[])
   if(live){
    const a=fair.point(),pos=a.position
@@ -486,7 +507,10 @@ function frame(){
  if(sampled){
   lastPeer=peer;sampleTime=t
   school.observe(peer)
-  if(peer&&peer.role<2){companions.observe(peer);studio.book.observe(peer);studio.decor.observe(peer.decor)}
+  if(peer){
+   const housemate=guest?{...peer,role:peer.role%2}:peer
+   companions.observe(housemate);studio.book.observe(housemate);studio.decor.observe(peer.decor)
+  }
  }
  const sampleAge=t-sampleTime
  const here=peer&&samePlace(peer,'home',0)?peer:null
@@ -500,7 +524,7 @@ function frame(){
  const playing=fun.packet(t)
  const indoors=room.inside()||residents.cottage.inside()
  if(indoors||tour.visible()||tour.trip.busy())guide.hide()
- if(indoors){skewer=undefined;rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
+ if(indoors){convoy.stop();skewer=undefined;rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
  if(!indoors&&indoorHud.dataset.roomKey){
   company.clear();delete indoorHud.dataset.roomKey;delete indoorHud.dataset.roommates
  }
@@ -545,21 +569,24 @@ function frame(){
  if(task.action||playing.action||strike||angler.busy()||effect.fall||t-jumps[active]!<airtime)rides.dismount()
  if(!live&&fun.dance(active,sharedSeconds))rides.dismount(1-active)
  const vehicle=rides.current()
+ convoy.tick(t,id,tour.trip.seed(),!sailing&&!tour.visible()&&!walks.busy()&&!task.action&&!playing.action&&!strike&&!angler.busy()&&!effect.fall&&t-jumps[active]!>=airtime&&!skewer)
  const input=walkingAxes(keys,dx,dz)
- if(skewer&&(Math.hypot(input.x,input.z)>.1||skewer.seat!==active||sailing||id!=='home'||walks.busy()||
-   angler.busy()||task.action||playing.action||strike||vehicle||residents.open()||bbq.opened()||!nearBarbecue(me.position.x,me.position.z)))skewer=undefined
+ if(skewer&&(Math.hypot(input.x,input.z)>.1||skewer.seat!==active||sailing||tour.visible()||walks.busy()||
+   angler.busy()||task.action||playing.action||strike||vehicle||residents.open()||bbq.opened()||!skewer.portable&&(id!=='home'||!nearBarbecue(me.position.x,me.position.z))))skewer=undefined
  const bite=skewer&&advanceSnack(skewer.bite,t-skewer.start)
  if(skewer&&bite)me.rotation.y=skewer.yaw+wrapHeading(viewYaw+.21-skewer.yaw)*tastingFocus(bite.age)
  else if(skewer){me.rotation.y=skewer.yaw;skewer=undefined}
  const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&id==='home',live?sharedSeconds:undefined,here)
  el('residents').hidden=sailing||tour.visible()||id!=='home'
+ const hits=hammer.tick()
  if(live){
   if(tour.visible()||sailing)visitors?.hide()
-  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds)
+  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits)
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),snack:bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
+   carpool:convoy.packet(),...hammer.packet(),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})
   const partner=players[active===0?1:0].root
   const shared=peer&&samePlace(peer,id,tour.trip.seed())
@@ -635,7 +662,7 @@ function frame(){
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
- const unavailable=rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
+ const unavailable=convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  shortcut=unavailable?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
  quick.hidden=!shortcut
  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
@@ -658,7 +685,7 @@ function frame(){
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
- const rooted=rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
+ const rooted=convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const vx=rooted?0:x+effect.x,vz=rooted?0:z+effect.z
  const next=vehicle?drive(id,tour.trip.seed(),beforeX,beforeZ,vx,vz,dt,vehicle,scenery):
@@ -680,7 +707,7 @@ function frame(){
  const blocked=petOverlap||insideHouse(next)||(structure(next.x,next.z)&&!structure(beforeX,beforeZ))||(id==='home'&&studio.blocked(next.x,next.z)&&!studio.blocked(beforeX,beforeZ))||
   (id==='home'&&residents.blocked(next.x,next.z)&&!residents.blocked(beforeX,beforeZ))||
   (id==='home'&&stageBlocked(next.x,next.z)&&!stageBlocked(beforeX,beforeZ))
- if(!walks.busy()&&!blocked&&(live||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
+ if(!walks.busy()&&!blocked&&(live||convoy.driving()||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
  if(speed>.04&&moved>.0001){
@@ -710,10 +737,11 @@ function frame(){
  players[active].cheer(t,joy.lift,joy.pose)
  const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
- fun.draw(t,nearbyPeer,!!live,sharedSeconds)
+ fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits)
  players[active].snack(bite)
  if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))
+ convoy.draw(t)
  const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
  const port=harbor(id,tour.trip.seed())
@@ -770,7 +798,8 @@ function frame(){
   lens.position.lerp(visitEye,conversation)
   lens.lookAt(target.clone().lerp(visitAim,conversation))
  }else if(bite){
-  const u=tastingFocus(bite.age)
+  // Cut from the grill straight to the diner, then pull back after the bite.
+  const u=tastingFocus(skewer&&!skewer.portable?Math.max(.64,bite.age):bite.age)
   const face=p.position.clone().add(new T.Vector3(0,1.11,.18))
   const eye=new T.Vector3(Math.sin(viewYaw),.22,Math.cos(viewYaw))
   lens.position.lerp(face.clone().addScaledVector(eye,Math.max(4.85,3.49/walkLens.aspect)),u)
@@ -802,7 +831,10 @@ function frame(){
  // Leave input and live updates a frame to run after an expensive software draw.
  if(software&&slowDraw&&elapsed>.08&&!trick)slowDraw=false
  else{
-  drawWorld(yardCamera??lens)
+  if(bbq.opened()){
+   const cast=[...(visitors?.ordered??players),...pets,...teams.flatMap(team=>team.pets)]
+   park.draw(innerWidth,innerHeight,bbq.controls(),cast.map(a=>a.root),drawWorld)
+  }else drawWorld(yardCamera??lens)
   slowDraw=!!software
  }
  chat.draw(lens)

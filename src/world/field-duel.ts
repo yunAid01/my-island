@@ -1,0 +1,112 @@
+import {contact,evade,recovery,roster,type Blade} from './hollow.ts'
+import type {IslandId} from './islands.ts'
+
+type Point={x:number,z:number}
+const norm=(p:Point,q:Point)=>Math.hypot(q.x-p.x,q.z-p.z)
+function confine(p:Point){
+ const scale=19.1/Math.hypot(p.x,p.z)
+ if(scale<1){p.x*=scale;p.z*=scale}
+}
+const endurance=[6,8,14]
+export function fieldDuel(id:IslandId,weapon:Blade){
+ const hero={x:0,z:5},foe={x:0,z:-3},mark={...hero}
+ const pose={hero,foe,mark,reach:weapon==='spear'?3.85:2.95,radius:2,walk:0,distance:0,yaw:Math.PI}
+ let clock=0,start=0,wave=0,hp=6,health=endurance[0]!,result:'play'|'win'|'lose'='play'
+ let slash=-Infinity,impact=Infinity,dash=-Infinity,hurt=-Infinity,knock=-Infinity,parry=-Infinity,bonus=false
+ let incoming=Infinity,rest=.6,dx=0,dz=0,evadeX=0,evadeZ=0
+ function move(x:number,z:number){
+  if(!Number.isFinite(x)||!Number.isFinite(z))return
+  const length=Math.max(1,Math.hypot(x,z))
+  dx=x/length;dz=z/length
+ }
+ function attack(){
+  if(!health||result!=='play'||clock-slash<recovery||clock-dash<.43)return false
+  slash=clock;impact=clock+contact
+  bonus=clock-parry<.9;parry=-Infinity
+  return true
+ }
+ function dodge(){
+  if(!health||result!=='play'||clock-dash<.8)return false
+  dash=clock;slash=-Infinity;impact=Infinity
+  const d=Math.hypot(dx,dz)
+  evadeX=d?dx/d:Math.cos(pose.yaw);evadeZ=d?dz/d:-Math.sin(pose.yaw)
+  return true
+ }
+ function step(dt:number){
+  clock+=dt
+  if(result!=='play')return
+  const n=Math.hypot(dx,dz),rolling=clock-dash<.32,slow=clock-slash<.38
+  const vx=rolling?evadeX*10.4:dx*(slow?2.25:6.8),vz=rolling?evadeZ*10.4:dz*(slow?2.25:6.8)
+  hero.x+=vx*dt;hero.z+=vz*dt
+  confine(hero)
+  pose.walk=n;pose.distance+=Math.hypot(vx,vz)*dt
+  const gap=Math.max(.001,norm(hero,foe))
+  pose.yaw=n>.05&&!slow?Math.atan2(dx,dz):Math.atan2(foe.x-hero.x,foe.z-hero.z)
+  if(!health){
+   if(clock-knock<1.1)return
+   wave++;start=clock;health=endurance[wave]!
+   rest=clock+.5;pose.radius=wave===2?2.55:2
+   knock=parry=-Infinity
+   const dir=Math.atan2(-hero.x,-hero.z)+(wave===1?.48:-.48)
+   foe.x=hero.x+Math.sin(dir)*8;foe.z=hero.z+Math.cos(dir)*8;confine(foe)
+   return
+  }
+  if(clock>=impact){
+   impact=Infinity
+   if(gap<=pose.reach){
+    health=Math.max(0,health-(bonus?3:2))
+    if(!health){
+     knock=clock;incoming=Infinity
+     if(wave===2)result='win'
+     return
+    }
+   }
+  }
+  if(!Number.isFinite(incoming)){
+   if(gap>1.95){
+    const distance=Math.min(gap-1.95,dt*[3.55,4.55,4.18][wave]!)/gap
+    foe.x+=(hero.x-foe.x)*distance;foe.z+=(hero.z-foe.z)*distance
+   }
+   if(gap<3.95&&clock>=rest){
+    Object.assign(mark,hero)
+    incoming=clock+(wave===2?.77:.95)
+   }
+  }else if(clock>=incoming){
+   if(norm(hero,mark)<pose.radius){
+    if(clock-dash<=evade)parry=clock
+    else{
+     hurt=clock;hp=Math.max(0,hp-(wave===2?2:1))
+     if(!hp){result='lose';slash=-Infinity}
+    }
+   }else if(clock-dash<=evade)parry=clock
+   rest=clock+(wave===2?.91:1.14);incoming=Infinity
+  }else if(incoming-clock<.27){
+   const k=Math.max(0,Math.min(dt*10,1-1.25/Math.max(.001,norm(foe,mark))))
+   foe.x+=(mark.x-foe.x)*k;foe.z+=(mark.z-foe.z)*k
+  }
+  const d=norm(foe,hero)
+  if(d<1.28){
+   const angle=Math.atan2(foe.x-hero.x,foe.z-hero.z)
+   foe.x=hero.x+1.28*Math.sin(angle);foe.z=hero.z+1.28*Math.cos(angle)
+   confine(foe)
+  }
+ }
+ function advance(t:number){
+  if(!Number.isFinite(t)||t<=clock)return
+  const end=Math.min(t,clock+60)
+  while(end-clock>1e-8)step(Math.min(end-clock,1/90))
+ }
+ function status(){
+  const gap=norm(hero,foe)
+  const tip=result==='win'?'던전 정복 성공!':result==='lose'?'다시 도전해 봐요!':
+   !health?'다음 상대가 다가와요':clock-parry<.9?'회피 성공! 반격 피해 +1':
+   Number.isFinite(incoming)&&norm(hero,mark)<pose.radius?'붉은 원을 벗어나세요!':
+   gap>pose.reach?'상대까지 '+Math.ceil(gap)+'m · 가까이 다가가세요':'사거리 안이에요! 공격하세요'
+  return {hp,maxHp:6,foe:health,maxFoe:endurance[wave]!,wave:wave+1,name:roster[id][wave]!,tip,result}
+ }
+ function sample(){
+  return {time:clock,until:incoming-clock,waveAge:clock-start,assault:clock-slash,evasion:clock-dash,
+   hurt:clock-hurt,knock:clock-knock,counter:clock-parry}
+ }
+ return {advance,attack,dodge,status,sample,move,pose}
+}
