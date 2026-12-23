@@ -48,3 +48,16 @@ test('tree portrait fits the golden star, bough tips and the visitors on narrow 
   }
  }
 })
+
+test('fir hides only when foreground canopy obscures the nursery and returns elsewhere',()=>{
+ const scene=new Scene(),fir=plazaFir(scene),root=scene.getObjectByName('plaza-fir')
+ const lens=new PerspectiveCamera(43,1,.1,360),gate=new Vector3(-9,0,-20.6)
+ lens.position.set(-2,15,0);fir.frame(lens,gate,1)
+ assert.equal(root.visible,false)
+ lens.position.set(-24,10,-20.6);fir.frame(lens,gate,2)
+ assert.equal(root.visible,true)
+ lens.position.set(0,15,4);fir.frame(lens,new Vector3(0,0,plazaTree.z-2),3)
+ assert.equal(root.visible,true)
+ fir.frame(lens,undefined,4)
+ assert.equal(root.visible,true)
+})

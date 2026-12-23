@@ -10,12 +10,13 @@ import {assemble,buildingSite,constructionDuration} from './construction.ts'
 import {mainHomes} from '../world/main-homes.ts'
 import {seatRole} from './island-storage.ts'
 
-export const site={x:-3.1*span,z:5.2*span}
+import {constructionSite as site} from '../world/construction-site.ts'
+export {site}
 export function settlementView(home:T.Scene,trees:T.Group[]){
  const garden=homestead(home)
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
- const house=group(home,-3.1,0,5.2)
+ const house=group(home,site.x/span,0,site.z/span)
  house.scale.set(.38,.66,.38)
  cottage(house,0,0,0x4187ae)
  batch(house)
