@@ -11,3 +11,8 @@ export function readChat(value:unknown,role:number):Chat|null{
  if(!isRole(role)||!isRole(m.role)||role===m.role||!text||typeof m.id!=='string'||!/^[\w-]{1,64}$/.test(m.id))return null
  return {role:m.role,id:m.id,text}
 }
+
+export function chatShortcut(event:{code:string,repeat?:boolean,isComposing?:boolean,metaKey?:boolean,ctrlKey?:boolean,altKey?:boolean}){
+ return ['KeyC','Slash','Enter','NumpadEnter'].includes(event.code)&&
+  !event.repeat&&!event.isComposing&&!event.metaKey&&!event.ctrlKey&&!event.altKey
+}

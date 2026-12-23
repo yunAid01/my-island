@@ -100,13 +100,22 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
    return
   }
   if((local||incoming)&&Date.now()>deadline){cancel('시간이 지나 초대가 끝났어.');return}
+  // Simultaneous invitations with the same group elect one proposer. The
+  // losing proposer still sees the final itinerary and must explicitly agree.
+  const vote=incoming??local
+  if(vote?.members&&(vote.stage==='offer'||vote.stage==='accept')&&all.some(p=>
+   p.zone==='home'&&p.role<host&&p.trip?.host===p.role&&p.trip.stage==='offer'&&
+   p.trip.members?.join()===vote.members!.join()&&!seen.has(p.trip.id))){
+   local=incoming=undefined
+   dialog.close()
+  }
   if(incoming){
    if(!voting(incoming,all))cancel()
    return
   }
   if(!local){
    if(!available||dialog.open)return
-   for(const sender of all){
+   for(const sender of all.sort((a,b)=>a.role-b.role)){
     const plan=sender.trip
     if(sender.zone!=='home'||plan?.stage!=='offer'||seen.has(plan.id))continue
     if(plan.members){
@@ -141,6 +150,8 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     (p?.zone==='travel'||p?.zone===ids[plan.index]&&p?.seed===plan.variant)
    if(!p||p.zone!=='home'&&!underway){cancel('친구가 본섬을 떠났거나 연결이 끊겼어.');return}
    if(!aligned||!trip){
+    if(trip?.stage==='offer'&&trip.host===r&&host<r&&plan.members&&
+     trip.members?.join()===plan.members.join()&&(plan.stage==='offer'||plan.stage==='accept'))continue
     // Guest notifications can lag one frame behind the host's walk packet.
     if(r===host||trip?.stage==='offer'||trip?.id===plan.id||leader&&plan.stage!=='offer'){
      cancel('초대가 취소됐어. 다시 시도해 줘.');return

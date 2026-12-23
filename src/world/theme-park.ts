@@ -3,12 +3,21 @@ import type {SnackKind} from './snack.ts'
 
 export const price={wheel:30,carousel:20,ship:25} as const
 export type RideKind=keyof typeof price
-export const rideNames={wheel:'관람차',carousel:'회전목마',ship:'바이킹'}
+export const landmarks=[
+ {site:10,kind:'tower',x:-50,z:-17,radius:5.5,blurb:'서쪽 별빛 광장 꼭대기에서 바다가 보여요. 긴장을 푸는 순간, 슝!'},
+ {site:11,kind:'cups',x:0,z:-55,radius:7,blurb:'북쪽 달빛 정원에서 빙글빙글! 찻잔마다 도는 방향과 속도가 달라요.'},
+ {site:12,kind:'swing',x:50,z:-17,radius:8,blurb:'동쪽 하늘길을 날아 봐요. 회전이 빨라질수록 그네가 활짝 펼쳐져요.'}
+] as const
+export type Landmark=typeof landmarks[number]
+export const landmark=(site:number)=>landmarks.find(v=>v.site===site)
+export const rideNames={wheel:'관람차',carousel:'회전목마',ship:'바이킹',tower:'별똥 타워',cups:'달빛 찻잔',swing:'구름 그네'}
 export const isRide=(kind:unknown):kind is RideKind=>typeof kind==='string'&&Object.hasOwn(price,kind)
 export type Park={sites:(RideKind|null)[],tickets:number,best:number}
 export const parkPads=[{x:-14,z:-6},{x:14,z:-6},{x:-14,z:7},{x:14,z:7}]
 export const boardHouse={x:6,z:3.6}
 export function parkGoal(i:number){
+ const ride=landmark(i)
+ if(ride)return {x:ride.x,z:ride.z+ride.radius+1.3}
  if(i===6)return {x:22.5,z:2.91}
  if(i===8)return {x:-29,z:-13}
  if(i===7)return {x:boardHouse.x,z:boardHouse.z+2.5}
@@ -19,7 +28,8 @@ export function parkClear(x:number,z:number){
  // Keep the original rides and promenade. New paths go around the carts,
  // the old north garden, the west station, the palace and the splash fountain.
  const ax=Math.abs(x)
- if(ax>37||z< -35||z>14)return false
+ if(ax>63||z< -70||z>14)return false
+ if(landmarks.some(r=>(x-r.x)**2+(z-r.z)**2<=r.radius*r.radius))return false
  if(x> -35&&x< -30&&z> -21&&z< -5)return false
  if(ax<7.24&&Math.abs(z+25)<4.7||Math.hypot(x-26,z+23)<4.38)return false
  if(Math.hypot(x-boardHouse.x,z-boardHouse.z)<=2.08)return false

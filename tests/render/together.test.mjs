@@ -33,6 +33,20 @@ function group(count,legacy=false){
  return {clients,tick}
 }
 
+test('two simultaneous planners keep one invitation and still ask every passenger for approval',()=>{
+ const {clients,tick}=group(3)
+ for(const c of clients)c.link.ask(3,17)
+ tick(4)
+ assert.equal(clients[0].link.packet().stage,'offer')
+ for(const c of clients.slice(1)){
+  assert.equal(c.link.packet(),undefined)
+  assert.ok(c.dialog.open)
+  c.yes()
+ }
+ tick(3)
+ assert.ok(clients.every(c=>c.walking))
+})
+
 test('a 2, 3 or 4 seat departure needs every explicit yes and every arrival at the pier',()=>{
  for(const n of [2,3,4]){
   const {clients,tick}=group(n)
@@ -119,7 +133,7 @@ test('each passenger receives only consenting fellow riders, even from the other
  for(const roles of [[0,2],[1,3],[1,2,3],[0,1,2,3]]){
   const {clients,tick}=group(4)
   const aboard=clients.filter(c=>roles.includes(c.role))
-  for(const c of clients){c.avatar=['subin','seoyoung','hyoseon','hyerin'][c.role];c.online=roles.includes(c.role)}
+  for(const c of clients){c.avatar=['hyoseon','hyerin','hyerin','hyoseon'][c.role];c.online=roles.includes(c.role)}
   aboard.at(-1).link.ask(3,17)
   tick()
   for(const c of aboard.slice(0,-1))c.yes()

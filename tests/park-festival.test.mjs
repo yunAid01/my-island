@@ -10,7 +10,7 @@ test('expanded gardens connect both coasts and the rear promenade to each activi
   assert.ok(parkClear(p.x,p.z))
   for(const q of goals)if(p!==q)assert.ok(route(p,q,parkClear).length,JSON.stringify([p,q]))
  }
- for(const [x,z] of [[-33,-12],[20.24,2.91],[38,4],[0,-36],[0,-25],[26,-23]])assert.ok(!parkClear(x,z))
+ for(const [x,z] of [[-33,-12],[20.24,2.91],[64,4],[0,-71],[0,-25],[26,-23]])assert.ok(!parkClear(x,z))
 })
 test('cart takes only the listed number of tickets and supports an actual popcorn serving',()=>{
  const p=readPark(null)

@@ -8,6 +8,25 @@ const now=()=>time
 const session=role=>tableSession(role,now,()=>.999)
 const pose=(role,table)=>({role,zone:'travel',park:true,seed:0,x:5,y:0,z:4,yaw:0,action:'',age:0,wave:false,table})
 
+test('simultaneous hosts of the same online game gather at one table, different games need a choice',()=>{
+ const group=[0,1,2,3].map(session)
+ function tick(){
+  const peers=group.map((s,i)=>pose(i,s.packet())).reverse()
+  group.forEach(s=>s.tick(peers))
+ }
+ for(const s of group)s.host('memory')
+ tick();tick();tick()
+ assert.deepEqual(group.map(s=>s.view().mode),['host','guest','guest','guest'])
+ assert.ok(group[0].start());tick()
+ for(const s of group)assert.deepEqual(s.view().players,[0,1,2,3])
+ group.forEach(s=>s.leave());tick()
+ group[0].host('race');group[1].host('memory');tick()
+ assert.equal(group[1].view().mode,'host')
+ assert.equal(group[1].view().offers[0].game,'race')
+ assert.ok(group[1].join(0));tick()
+ assert.ok(group[0].start())
+})
+
 test('memory hides misses, keeps matches and extra turns, and deals all eight pairs',()=>{
  const s=session(null),view=()=>s.view().board
  for(const count of [0,2.1,5])assert.equal(s.local('memory',count),false)

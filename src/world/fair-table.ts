@@ -173,7 +173,8 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
  }
  function join(owner:number){
   const offer=hosts.find(h=>h.host===owner)
-  if(role===null||!seat(role)||mode!=='idle'||!offer||offer.players.length>=4)return false
+  const empty=mode==='host'&&!b&&table?.players.length===1
+  if(role===null||!seat(role)||mode!=='idle'&&!empty||!offer||offer.players.length>=4)return false
   error='';mode='guest';table=offer
   return true
  }
@@ -258,6 +259,11 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
    }
    if(!b){
     current.players=[current.host,...[0,1,2,3].filter(i=>accepted(i)?.move===-2)]
+    if(current.players.length===1){
+     const same=hosts.filter(o=>o.host<current.host&&o.game===current.game&&o.players.length<4)
+     const first=same.sort((a,b)=>a.host-b.host)[0]
+     if(first)join(first.host)
+    }
     return
    }
    if(!current.players.slice(1).every(accepted))return leave(closed)

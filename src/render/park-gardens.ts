@@ -145,9 +145,20 @@ function avenues(scene:T.Scene){
   }
  }
  for(const s of sides){
+  path(s*44,.676,20,3.997,false)
+  path(s*50,-5.78,16,4,true)
+  path(s*39.5,-21.6,44.5,3.3,true)
+  path(s*15.67,-37.6,12.7,3.3,true)
+  path(s*46,-31.85,27.4,3.87,false)
+  path(s*54.3,-43.5,22,3.3,true)
+  path(s*30.7,-54.5,47.7,3.3,false)
+  path(s*31.7,-59.4,10,3.3,true)
   const plinth=group(g,s*25.966,-.049,-23.352)
   if(s>0)shape(plinth,new T.CircleGeometry(5.34,32),0x52beab,0,.006,0).rotation.x=-PI/2
  }
+ path(0,-64,65.7,3.3,false)
+ path(0,-43.75,81.6,3.94,false)
+ path(0,-46,5.2,4,true)
  const floor=paint(g,'park-gardens')
  floor.castShadow=false
  scene.add(floor)
@@ -155,20 +166,20 @@ function avenues(scene:T.Scene){
 function fence(scene:T.Scene){
  const g=new T.Group()
  for(const s of sides){
-  const arcade=group(g,s*38.28,0,-10.53)
+  const arcade=group(g,s*64.28,0,-28)
   arcade.rotation.y=PI/2
-  for(let j=-12;j<=12;j++){
+  for(let j=-21;j<=21;j++){
    const x=j*2.025
    bar(arcade,teal,x,.56,0,.164,1.31,.174)
    gem(arcade,gold,x,1.266,0,.183)
-   if(j<12)for(const y of [.45,.894])bar(arcade,cream,x+1.012,y,0,2.014,.124,.129)
+   if(j<21)for(const y of [.45,.894])bar(arcade,cream,x+1.012,y,0,2.014,.124,.129)
   }
  }
- for(let i=-18;i<=18;i++){
+ for(let i=-31;i<=31;i++){
   const x=i*2.036
-  bar(g,red,x,.582,-36,.164,1.403,.164)
-  gem(g,sun,x,1.278,-36,.175)
-  if(i<18)for(const y of [.366,.894])bar(g,cream,x+1.018,y,-36,2.04,.154,.121)
+  bar(g,red,x,.582,-71,.164,1.403,.164)
+  gem(g,sun,x,1.278,-71,.175)
+  if(i<31)for(const y of [.366,.894])bar(g,cream,x+1.018,y,-71,2.04,.154,.121)
  }
  scene.add(paint(g,'park-fence'))
 }
@@ -191,6 +202,10 @@ function drifts(scene:T.Scene){
  const stem=paint(petal,'bud')
  const plots=[[10.72,-25.54],[20.92,-27.11],[34,-22.67],[32.91,-6.48],[32.91,5.43],[23.01,8.71],
   [-10.46,-24.87],[-20.39,-26.34],[-34.35,-25.72],[-33.02,6.125],[-23.08,7.7],[-23.21,-9.02]]
+ for(const s of sides){
+  for(const [x,z] of [[52,6],[44,-5],[59,-12],[56,-26],[49,-36],[48,-49],[38,-59],[32,-49],[27,-39],[22,-60],[11,-49],[7,-68]] as const)
+   plots.push([s*x,z])
+ }
  const bed=new T.InstancedMesh(stem.geometry,stem.material,plots.length*23)
  bed.name='park-blossoms'
  const stamp=new T.Object3D()

@@ -49,8 +49,8 @@ function headlands(scene:T.Scene){
   lathe(p,c,[[1.05,.064],[.73,.348],[.425,.766],[.254,.934],[0,1]],9)
  }
  for(let j=0;j<18;j++){
-  const a=j*PI/9,r=69+11*sin(24*j),w=7.4+3.1*sin(5.86*j)
-  const x=r*cos(a),z=r*sin(a)-9
+  const a=j*PI/9,r=116+7*sin(24*j),w=7.4+3.1*sin(5.86*j)
+  const x=r*cos(a),z=r*sin(a)-28
   ridge(x,z,w,6.7+4*cos(j*2.17),j%2?0x52a78b:0x63a9a1)
   ridge(x+w*.87,z+.35*w,w*.519,2.9+1.42*sin(j*3.7),0x96cb72)
  }
@@ -95,8 +95,8 @@ function glints(scene:T.Scene){
  const g=new T.Group()
  for(let i=0;i<627;i++){
   const a=i*2.39996,x=sin(a),z=cos(a)
-  const r=((x/45)**8+(z/31)**8)**(-.125)+.75+(i*17.3)%32
-  const s=group(g,x*r,-.58,z*r-10.5)
+  const r=((x/71)**8+(z/49)**8)**(-.125)+.75+(i*17.3)%32
+  const s=group(g,x*r,-.58,z*r-28)
   s.rotation.y=.314*sin(i*13.3)
   bar(s,i%3?0x92ecdf:0xd9f9ed,0,0,0,.26+(i%9)*.202,.031,.079+(i%3)*.056)
   if(i%3===2)bar(s,0x7ce2e2,.48,0,.293,.67,.023,.086)
@@ -115,8 +115,8 @@ export function parkHorizon(scene:T.Scene){
   shimmer.position.set(.72*sin(t*.54),.022*cos(t*1.62),.314*sin(t*.663))
   for(const [i,sail] of sails.entries()){
    const theta=i*1.254+.037*t+.31
-   sail.position.set(56.43*sin(theta),-.556+.042*sin(2*t+i),-10.5+59.37*cos(theta))
-   sail.rotation.set(.054*cos(t+i),Math.atan2(59.37*sin(theta),56.43*cos(theta)),.088*sin(t+i),'YXZ')
+   sail.position.set(101*sin(theta),-.556+.042*sin(2*t+i),-28+76*cos(theta))
+   sail.rotation.set(.054*cos(t+i),Math.atan2(76*sin(theta),101*cos(theta)),.088*sin(t+i),'YXZ')
   }
  }
 }

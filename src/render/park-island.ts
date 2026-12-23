@@ -61,8 +61,8 @@ function shore(root:T.Group){
  const water=seaFloor.getAttribute('position'),colors:number[]=[]
  const lagoon=new T.Color(0x51d6cf),ocean=new T.Color(0x248ec3),tint=new T.Color()
  for(let i=0;i<water.count;i++){
-  const x=water.getX(i),z=water.getZ(i)+10.5
-  const d=((x/42)**8+(z/30)**8)**.125
+  const x=water.getX(i),z=water.getZ(i)+28
+  const d=((x/68)**8+(z/47.5)**8)**.125
   tint.copy(lagoon).lerp(ocean,T.MathUtils.smoothstep(d,1,1.9))
   colors.push(tint.r,tint.g,tint.b)
  }
@@ -77,23 +77,23 @@ function shore(root:T.Group){
    const ripple=noise*(.44*Math.sin(a*13)+.28*Math.cos(a*19))
    const u=Math.cos(a),v=Math.sin(a)
    const radius=((u/w)**14+(v/d)**14)**(-1/14)+ripple
-   return [radius*u,radius*v+10.5]
+   return [radius*u,radius*v+28]
   })
   cut(sand,c,outline,.23,0,0,y-.115).rotation.x=-pi/2
  }
- ring(46.7,33.3,0x55d5d1,-.587,1.5)
- ring(44.12,30.65,foam,-.533,1.1)
- ring(43.4,30.36,0xf7d58c,-.477,1)
- ring(42.88,29.94,0xffe3a3,-.396,.97)
- ring(42.13,28.71,0x9fce67,-.238,.42)
- ring(41.67,28.28,0xbfe479,-.113,.38)
+ ring(72.7,50.8,0x55d5d1,-.587,1.5)
+ ring(70.12,48.15,foam,-.533,1.1)
+ ring(69.4,47.86,0xf7d58c,-.477,1)
+ ring(68.88,47.44,0xffe3a3,-.396,.97)
+ ring(68.13,46.21,0x9fce67,-.238,.42)
+ ring(67.67,45.78,0xbfe479,-.113,.38)
  root.add(paint(sand,'park-shore'))
  const flashes=new T.InstancedMesh(cube,new T.MeshBasicMaterial({color:0xa2f4e9}),124)
  flashes.name='park-ripples'
  const stamp=new T.Object3D()
  for(let i=0;i<flashes.count;i++){
   const a=i*2.4,r=1.16+(i%11)*.065
-  stamp.position.set(50*Math.cos(a)*r,-.591,35*Math.sin(a)*r-10.5)
+  stamp.position.set(77*Math.cos(a)*r,-.591,52*Math.sin(a)*r-28)
   stamp.scale.set(.33+(i%7)*.127,.02,.051+(i%3)*.049)
   stamp.rotation.y=Math.sin(i)*.33
   stamp.updateMatrix()
