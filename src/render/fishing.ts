@@ -18,7 +18,7 @@ type Context={
  mirror:(host:HTMLElement)=>void,
  profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
- reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>import('../world/settlement.ts').Settlement
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>import('../world/settlement.ts').Settlement
 }
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){
@@ -124,7 +124,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    finish(target.distance<1.85);return
   }
   if(!spot)return
-  if(!ctx.bait()){ctx.notice('지렁이가 없어! 꾸익 섬 상점에서 5마일에 한 마리를 사 줘.');return}
+  if(!ctx.bait()){ctx.restock();return}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random())
   hud.classList.add('fishing')
