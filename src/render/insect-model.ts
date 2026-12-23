@@ -134,7 +134,8 @@ export function bugGarden(scene:T.Scene){
    display.root.visible=!!s.insects?.donated.includes(i)
    if(display.root.visible){
     const u=.71*t+i*2.36
-    display.root.position.set(exhibit.x+(i-2.5)*.94+.24*Math.cos(u),4.55+.43*Math.sin(1.8*u),exhibit.z+1.45+.65*Math.cos(u))
+    const height=s.aquarium===2?8.59:s.aquarium?6.76:4.55
+    display.root.position.set(exhibit.x+(i-2.5)*.94+.24*Math.cos(u),height+.43*Math.sin(1.8*u),exhibit.z+1.45+.65*Math.cos(u))
     display.root.rotation.y=Math.sin(u)
     display.flap(t)
    }

@@ -4,6 +4,7 @@ import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
 import {catchSeconds,celebrate} from '../world/celebrate.ts'
 import {aquarium} from './aquarium.ts'
+import {nearAquarium} from '../world/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
@@ -34,8 +35,8 @@ export function fishing(scene:T.Scene,ctx:Context){
  let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
-  ctx.walk(exhibit.x,exhibit.z+4.6,()=>ctx.notice('꾸익 박물관 · 물고기와 곤충을 기증해 봐!'))
- },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug)
+  ctx.walk(exhibit.x,exhibit.z+4.6,()=>{player().rotation.y=Math.PI;museum()?.run()})
+ },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk)
  let spot:ReturnType<typeof waterTarget>=null
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
  function peer(actor:T.Group,p?:FishingPose,elapsed=0){
@@ -79,11 +80,13 @@ export function fishing(scene:T.Scene,ctx:Context){
   const saved=log.save()
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · +'+miles+'마일'+(saved?'':' · 저장 실패')
  }
- function museum(){
-  if(ctx.region()!=='home'||busy()||log.open())return
+ function atDesk(){
   const p=player().position
-  if(Math.hypot(p.x-exhibit.x,p.z-exhibit.z-3.6)<2.55)
-   return {label:'꾸익 박물관',run:()=>log.show('tank')}
+  return nearAquarium(ctx.region(),p.x,p.z)
+ }
+ function museum(){
+  if(busy()||log.open()||!atDesk())return
+  return {label:'물고기 넣기 · '+((ctx.inventory().aquarium??0)<2?'증축':'관람'),run:()=>{if(atDesk())log.show('tank')}}
  }
  function findBug(i:number){
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아와서 곤충을 찾아보자.');return}
@@ -199,7 +202,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    // Keep full motion up close and avoid deforming eight bodies across the island.
    const distance=Math.hypot(p.x-exhibit.x,p.z-exhibit.z)
    if(distance<16||distance<44&&t-lastExhibit>=1/12){
-    exhibitFrame(t,log.stock())
+    exhibitFrame(t,log.stock(),ctx.inventory().aquarium)
     lastExhibit=t
    }
   }

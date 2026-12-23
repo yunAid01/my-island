@@ -3,6 +3,7 @@ import type {WebGLRenderer} from 'three'
 import type {CatchRow} from '../world/bag.ts'
 import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../world/aquarium-design.ts'
 import {oceanGallery} from './aquarium-gallery.ts'
+import {aquariumName} from '../world/aquarium-project.ts'
 
 const skin=`
 body:has(#fishBook.oceanView[open]) :is(#game>:not(#view),.speech){visibility:hidden!important}
@@ -44,7 +45,7 @@ body:has(#fishBook.oceanView[open]) :is(#game>:not(#view),.speech){visibility:hi
 `
 const labels:Record<Feature,string>={light:'조명',decor:'장식',garden:'수초',place:'장식 위치'}
 
-export function aquariumView(modal:HTMLDialogElement,back:()=>void){
+export function aquariumView(modal:HTMLDialogElement,back:()=>void,level=()=>0){
  let room:ReturnType<typeof oceanGallery>|undefined
  let fish:CatchRow['f'][]=[],focus=0,pan=0,started=NaN
  let state=tankDesign(null)
@@ -59,7 +60,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
   modal.classList.remove('fishStudy')
   modal.classList.add('oceanView')
   modal.innerHTML='<style>'+skin+'</style>'+
-   '<div class="oceanSummary"><div><h2 id="bagOwner">바다 터널</h2><span>상설 전시 · 고래상어와 가오리</span></div><button id="oceanExit">목록으로</button></div>'+
+   '<div class="oceanSummary"><div><h2 id="bagOwner">'+aquariumName(level())+'</h2><span>바다 터널 · 고래상어와 가오리</span></div><button id="oceanExit">목록으로</button></div>'+
    '<div class="oceanFocus" hidden><button aria-label="이전 기증 물고기">‹</button><span aria-live="polite"></span><button aria-label="다음 기증 물고기">›</button></div>'+
    '<div class="oceanSpace" aria-label="좌우로 드래그해서 둘러보기"></div>'+
    '<div class="oceanDock"><p role="status"></p><div class="oceanOptions" role="group" aria-label="수족관 꾸미기"></div></div>'
@@ -111,7 +112,7 @@ export function aquariumView(modal:HTMLDialogElement,back:()=>void){
   if(!opened()||!room)return false
   const canvas=renderer.domElement
   if(!Number.isFinite(started))started=t
-  room.animate(t-started,canvas.width/Math.max(1,canvas.height),state,fish,focus,pan)
+  room.animate(t-started,canvas.width/Math.max(1,canvas.height),state,fish,focus,pan,level())
   renderer.render(room.scene,room.camera)
   return true
  }

@@ -1,6 +1,8 @@
 import {islandStorage,seatNames} from './island-storage.ts'
 import {fishStudy} from './fish-study.ts'
 import {aquariumView} from './aquarium-view.ts'
+import {aquariumDesk} from './aquarium-desk.ts'
+import {aquariumName,expandAquarium} from '../world/aquarium-project.ts'
 import {bagAtlas} from './bag-atlas.ts'
 import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
 import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../world/bag.ts'
@@ -14,7 +16,7 @@ import {bugBook,bugLink} from './insect-book.ts'
 import {donateBug,insects} from '../world/insects.ts'
 
 type Page=BookPage|'pets'|'bugs'|'bugHall'
-export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void){
+export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
   if(profile)return i===active()?profile.state.fish:restore(null)
@@ -38,7 +40,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const ocean=aquariumView(modal,()=>{
   show('tank')
   modal.querySelector<HTMLButtonElement>('#oceanEnter')?.focus()
- })
+ },()=>inventory().aquarium??0)
  document.body.append(modal)
  const displayed=()=>fish.filter(f=>books.some(b=>b[f.name]?.donated))
  let stock=displayed()
@@ -164,6 +166,22 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   else renderFish(body,page)
   if(!modal.open)modal.showModal()
  }
+ function addFish(name:string){
+  if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+  if(books.some(b=>b[name]?.donated)||!donate(book(),name))return
+  const saved=save()
+  show('tank')
+  receipt(name+' 한 마리를 수족관에 넣었어요!'+(saved?'':' · 저장 실패'))
+ }
+ function expand(level:number){
+  if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+  if(!atDesk()||!expandAquarium(inventory(),level,displayed().length)){
+   show('tank');receipt('입구에서 기증 종수와 자원을 확인해 주세요.');return
+  }
+  temporary=!saveInventory()
+  show('tank')
+  receipt(aquariumName(level+1)+' 완공! 바다 터널도 넓어졌어요.'+(temporary?' · 저장 실패':''))
+ }
  function renderFish(host:HTMLElement,view:Exclude<BookPage,'bag'>){
   const tank=view==='tank',guide=view==='guide'
   host.innerHTML=(tank?'<button id="oceanEnter" style="display:block;width:100%;margin:0 auto 12px;color:#fffce7;background:linear-gradient(105deg,#104b76,#0d7d87);padding:15px;font-weight:800">바다 터널 관람 · 수족관 꾸미기</button><button id="visitTank">동쪽 집 옆 수족관으로</button>':
@@ -176,9 +194,16 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     '<section class="fishGrid"></section><p class="noCatch" hidden></p>'
   const go=host.querySelector<HTMLButtonElement>('#visitTank')
   if(guide||tank)host.prepend(bugLink(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
-  if(go)go.onclick=()=>{modal.close();visit()}
+  if(go){
+   go.hidden=atDesk()
+   go.onclick=()=>{modal.close();visit()}
+  }
   const grid=host.querySelector('section')!,message=host.querySelector<HTMLElement>('.noCatch')!
   const rows=catalog(book(),books,view)
+  if(tank){
+   const offer=catalog(book(),books,'catch').filter(row=>row.donor<0)
+   host.prepend(aquariumDesk(inventory(),offer,rows.length,atDesk(),addFish,expand))
+  }
   const counter=view==='catch'&&rows.length?fishCounter(host,cart=>{
    if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
    const top=host.scrollTop,home=inventory(),current=book()
@@ -217,12 +242,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     const gift=document.createElement('button'),free=document.createElement('button')
     gift.disabled=donor>=0
     gift.textContent=gift.disabled?'기증 완료':'수족관 기증'
-    gift.onclick=()=>{
-     if(donate(book(),f.name)){
-      save();show('tank')
-      modal.querySelector<HTMLButtonElement>('#visitTank')?.focus()
-     }
-    }
+    gift.onclick=()=>addFish(f.name)
     free.textContent='한 마리 놓아주기'
     free.onclick=()=>{
      const box=document.createElement('div')
