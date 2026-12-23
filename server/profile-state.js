@@ -214,6 +214,7 @@ export function validProfile(value,role){
  const {version,home,fish,gifts,tool,spot}=value
  return version===1&&(role===0||role===1)&&value.role===role&&settlement(home)&&journal(fish)&&
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
-  fields(spot,['zone','seed','x','z','yaw'])&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
+  (fields(spot,['zone','seed','x','z','yaw'])||
+   fields(spot,['zone','seed','x','z','yaw','route'])&&spot.route===2&&spot.seed===0&&spot.zone!=='home')&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
   [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=220)&&Number.isFinite(spot.yaw)
 }

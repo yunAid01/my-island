@@ -163,7 +163,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  function join(i:number,variant:number){
   if(visible()||trip.busy()||trip.where()!=='home'||i<=0)return
-  seed=variant
+  if(variant!==0)return
+  seed=0
   select(i)
   depart(true)
  }

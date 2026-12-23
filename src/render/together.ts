@@ -14,7 +14,7 @@ function copy(plan:Trip):Trip{
 }
 export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  dock:(index:number,variant:number,arrived:()=>void)=>void,walking:()=>boolean,
- cancelWalk:()=>void,sail:(passengers:Passenger[])=>void,reset:()=>void,role?:number,others?:()=>Pose[]){
+ cancelWalk:()=>void,sail:(passengers:Passenger[])=>void,reset:()=>void,role?:number,others?:()=>Pose[],fixedSeed?:number){
  const dialog=document.createElement('dialog')
  dialog.id='together'
  dialog.innerHTML='<b></b><p></p><button>같이 가기</button> <button>취소</button>'
@@ -34,7 +34,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
   reset()
   const plan=local??incoming
   const head=dialog.querySelector('b')!
-  head.textContent=plan&&plan.stage!=='decline'?names[plan.index]+' · 지형 '+(plan.variant+1)+' · '+(roster.length+1)+'인':'같이 가기'
+  head.textContent=plan&&plan.stage!=='decline'?names[plan.index]+' · '+(roster.length+1)+'인':'같이 가기'
   label.textContent=message
   yes.hidden=!choice
   no.textContent=choice?'다음에':local&&local.stage!=='decline'?'취소':'닫기'
@@ -54,6 +54,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  no.onclick=()=>cancel()
  dialog.oncancel=e=>{e.preventDefault();cancel()}
  function ask(index:number,variant:number){
+  if(fixedSeed!==undefined&&variant!==fixedSeed)return
   if(dialog.open||incoming||local&&local.stage!=='decline'||!canJoin())return
   if(!Number.isInteger(index)||index<1||!ids[index]||!Number.isInteger(variant)||variant<0||variant>=100)return
   roster=online().filter(p=>p.zone==='home').map(p=>p.role)
@@ -118,6 +119,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
    for(const sender of all.sort((a,b)=>a.role-b.role)){
     const plan=sender.trip
     if(sender.zone!=='home'||plan?.stage!=='offer'||seen.has(plan.id))continue
+    if(fixedSeed!==undefined&&plan.variant!==fixedSeed)continue
     if(plan.members){
      if(role===undefined||!plan.members.includes(role)||plan.host!==sender.role)continue
      roster=plan.members.filter(r=>r!==role)
