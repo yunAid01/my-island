@@ -1,3 +1,4 @@
+import {station,stationDoor,nearStation} from '../../src/world/city.ts'
 import {skylineSite} from '../../src/world/skyline.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -20,7 +21,11 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,8)
+ assert.equal(guides.length,9)
+ const rail=guides.find(g=>g.key==='station')
+ assert.deepEqual(rail.marker,station)
+ assert.deepEqual(rail.goal,stationDoor)
+ assert.ok(nearStation(rail.goal.x,rail.goal.z))
  assert.equal(guides.find(g=>g.key==='botta').label,'보따 마을')
  assert.equal(guides.find(g=>g.key==='garage').label,'차고')
  const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
@@ -31,7 +36,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,8)
+ assert.equal(labels.length,9)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }

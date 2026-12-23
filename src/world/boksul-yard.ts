@@ -1,5 +1,15 @@
 export const yardCenter={x:-9,z:-24.5}
 export const nursery={side:8.7,front:3.9,back:-3.8,gate:1.72}
+// Local coordinates: equipment is separated by soft ground and the middle
+// remains a wide, unobstructed arrival / ball-play court.
+export const nurseryLayout={
+ zones:[
+  {id:'snow',x:-6.55,z:-.11,w:3.62,d:6.86,color:0xa4d4e8},
+  {id:'slide',x:5.36,z:-.11,w:1.7,d:6.86,color:0xf2c87c},
+  {id:'gym',x:7.25,z:-.11,w:1.95,d:6.86,color:0x92cbb4}
+ ],
+ path:{x:0,z:3.8,w:2.45,d:3.7},court:{x:0,z:-.32,r:2.87}
+} as const
 export const yardSpot={x:yardCenter.x,z:yardCenter.z+nursery.front}
 
 export function nurseryBlocked(x:number,z:number){

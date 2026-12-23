@@ -1,3 +1,4 @@
+import {cityClear} from './city.ts'
 import {fits} from './rare-weapons.ts'
 import {concessions} from './theme-park.ts'
 import {validRide,type RidePack} from './ride-party.ts'
@@ -24,7 +25,7 @@ import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
- room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
@@ -33,6 +34,7 @@ roomFields.add('relic')
 roomFields.add('hat')
 roomFields.add('table')
 roomFields.add('fair')
+roomFields.add('city')
 roomFields.add('hammerOff')
 roomFields.add('hammerTarget')
 // Deliberately list public keys, including nested packets. Adding a field to
@@ -47,6 +49,7 @@ export function publicPose(p:Pose):Pose{
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
+  ...(zone==='travel'&&!p.park&&p.city===true&&cityClear(x,z)?{city:true}:{}),
   ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
   ...(canSnack(p)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
@@ -74,6 +77,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
+ if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null
  // Previous clients can finish their session in a retired costume. Preserve
  // their position and activity, displaying the native seat's face instead.
  const retired=p.avatar!==undefined&&['subin','kyungmin','seoyoung'].includes(p.avatar)

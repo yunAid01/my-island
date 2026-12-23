@@ -1,3 +1,6 @@
+import {stationReserved} from '../world/city.ts'
+import {marketReserved} from '../world/high-street.ts'
+import {nurseryReserved} from '../world/boksul-yard.ts'
 import {atelierMesh} from './atelier.ts'
 import {nearYard} from '../world/yard.ts'
 import {nearMeadow} from '../world/meadow.ts'
@@ -100,7 +103,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(nearPond(x,z,1.15)||Math.abs(homeHeight(x,z))>.01)continue
   const u=x*span,v=z*span
-  if(nearGardenLane(u,v,1.77)||Math.hypot(u,v-2.2)<7.3||Math.abs(u)<3.6&&v<0&&v>-14||
+  if(stationReserved(u,v)||marketReserved(u,v,.3)||nurseryReserved(u,v)||nearGardenLane(u,v,1.77)||Math.hypot(u,v-2.2)<7.3||Math.abs(u)<3.6&&v<0&&v>-14||
    homeLots.some(([a,b])=>Math.abs(a-u)<3.15&&Math.abs(b-v)<3.8)||v>=0&&v<56&&Math.abs(x-.55*Math.sin(z/1.5))<.41)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
   if(i%13||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
