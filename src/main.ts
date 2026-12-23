@@ -129,10 +129,15 @@ if(software)renderer.setPixelRatio(.52)
 renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
-const packScenery=software?sceneryPass(scene):null
+const packScenery=sceneryPass(scene,software?undefined:()=>{
+  // Preserve all off-screen instances that can still cast a visible shadow.
+  light.sun.updateWorldMatrix(true,false)
+  light.sun.target.updateWorldMatrix(true,false)
+  light.sun.shadow.updateMatrices(light.sun)
+  return light.sun.shadow.getFrustum()
+ })
 function drawWorld(view:T.Camera){
- if(packScenery)packScenery(view,()=>renderer.render(scene,view))
- else renderer.render(scene,view)
+ packScenery(view,()=>renderer.render(scene,view))
 }
 const light=daylight(scene,innerWidth<700?1024:2048)
 const milkyWay=galaxy(scene)

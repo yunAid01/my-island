@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {sceneryBatch} from './scenery-pass.ts'
 import {districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
 import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
@@ -71,6 +72,7 @@ function instances(parent:T.Group,name:string,geo:T.BufferGeometry,pieces:Piece[
   mesh.setColorAt(i,new T.Color(p.color))
  }
  mesh.receiveShadow=true
+ sceneryBatch(mesh)
  parent.add(mesh)
 }
 

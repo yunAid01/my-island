@@ -54,3 +54,28 @@ test('the home walking view submits fewer than half the habitat triangles and an
  camera.position.set(0,200,0);camera.lookAt(0,0,0);camera.updateProjectionMatrix()
  draw(camera,()=>assert.equal(triangles(),all))
 })
+
+test('hardware preserves off-screen sun shadow casters, but not unrelated instances',()=>{
+ const scene=new T.Scene()
+ const view=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const sun=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ sun.position.x=12
+ sun.updateWorldMatrix(true,false)
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse))
+ function batch(castShadow){
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3)
+  for(const [i,x] of [0,12,30].entries())mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-5))
+  mesh.castShadow=castShadow;scene.add(mesh);sceneryBatch(mesh)
+  return mesh
+ }
+ const caster=batch(true),plain=batch(false),original=caster.instanceMatrix.array.slice()
+ const render=sceneryPass(scene,()=>frustum)
+ render(view,()=>{
+  assert.equal(caster.count,2)
+  assert.equal(caster.instanceMatrix.array[28],12)
+  assert.equal(plain.count,1)
+ })
+ assert.equal(caster.count,3)
+ assert.equal(plain.count,3)
+ assert.deepEqual(caster.instanceMatrix.array,original)
+})
