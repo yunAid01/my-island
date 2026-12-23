@@ -2,9 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {valid,coast} from '../src/world/walk.ts'
 import {height} from '../src/world/terrain.ts'
-test('a continuous route reaches the southern beach beyond the old coast',()=>{
+test('a continuous route reaches the southern beach beside the shortened pier',()=>{
  const beach=coast(Math.PI/2)-.66
- assert.ok(beach>16)
+ assert.ok(beach>14&&beach<16)
  for(let z=3;z<beach;z+=.1)assert.ok(valid(0,z))
  assert.ok(height('home',0,beach,0)<-.35)
  assert.ok(!valid(0,beach+1))

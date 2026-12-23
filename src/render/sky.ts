@@ -1,3 +1,4 @@
+import {spanFor} from '../world/scale.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {trailTexture} from './island-roads.ts'
@@ -6,12 +7,12 @@ import {waterfall} from './waterfall.ts'
 import {skyFor} from './daylight.ts'
 import * as T from 'three'
 import {peaks,rim} from '../world/sky.ts'
-import {span} from '../world/harbor.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {mesa} from './mesa.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
 export function skyGarden(parent:T.Object3D,seed:number){
+ const span=spanFor('sky')
  const time={value:0}
  const forge=forgeSite('sky',seed)
  const roads=islandPaths('sky',seed),mask=trailTexture('sky',seed)

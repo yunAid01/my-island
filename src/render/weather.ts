@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 
-export function weather(parent:T.Object3D,id:Region,seed:number){
+export function weather(parent:T.Object3D,id:Region,seed:number,stage=parent){
  const count=id==='ice'||id==='desert'?310:135
  const geometry=id==='deep'?new T.TorusGeometry(1,.115,5,10):new T.IcosahedronGeometry(1,0)
  const palette={
@@ -26,7 +26,7 @@ export function weather(parent:T.Object3D,id:Region,seed:number){
  return (seconds:number)=>{
   const t=reduced?seconds*.17:seconds,cycle=(seconds+1)%13
   const quake=id==='lava'&&!reduced&&cycle<2.8?.048*Math.sin(cycle*45)*Math.sin(cycle*Math.PI/2.8):0
-  parent.position.x=quake
+  stage.position.x=quake
   data.forEach(({a,r,s,x,z,y},i)=>{
    const u=(t*.19+s)%1
    m.rotation.set(0,0,0)

@@ -1,3 +1,4 @@
+import {trailExtent} from '../world/scale.ts'
 import * as T from 'three'
 import {islandPaths} from '../world/island-paths.ts'
 import {ground} from '../world/journey.ts'
@@ -11,7 +12,7 @@ import {carve} from './carvings.ts'
 // shader keeps the stones flush with slopes, without floating ribbon meshes.
 export function trailTexture(id:IslandId,seed:number){
  const {lines,stops}=islandPaths(id,seed)
- const n=768,scale=n/192,bytes=new Uint8Array(n*n)
+ const n=1024,scale=n/trailExtent,bytes=new Uint8Array(n*n)
  function dab(x:number,z:number,r:number){
   const u=n/2+x*scale-.5,v=n/2+z*scale-.5,w=scale*r
   for(let j=Math.max(0,Math.ceil(v-w));j<=Math.min(n-1,v+w);j++){

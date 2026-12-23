@@ -1,10 +1,12 @@
+import {spanFor,expeditionScale} from '../world/scale.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import * as T from 'three'
 import {height} from '../world/terrain.ts'
-import {rise,span} from '../world/harbor.ts'
+import {rise} from '../world/harbor.ts'
 import {group,oval,box,batch} from './toys.ts'
 
 export function reef(parent:T.Object3D,seed:number){
+ const span=spanFor('deep')
  const roads=islandPaths('deep',seed)
  const village=group(parent)
  const ground=(x:number,z:number)=>height('deep',x/span,z/span,seed)*rise
@@ -20,6 +22,7 @@ export function reef(parent:T.Object3D,seed:number){
   g.add(new T.Mesh(dome,glass),new T.Mesh(halo,rim))
  }
  function house(x:number,z:number,r:number,i:number){
+  x*=expeditionScale;z*=expeditionScale
   if(roads.near(x,z,r*1.98+1.7)||roads.stops.some(s=>Math.hypot(x-s.marker.x,z-s.marker.z)<r*1.35+4))return
   const y=ground(x,z)
   const g=group(village,x/span,y/rise,z/span)

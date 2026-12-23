@@ -1,3 +1,4 @@
+import {spanFor} from './scale.ts'
 import {basins,depthAt} from './basins.ts'
 import {height,type Region} from './terrain.ts'
 import {span,harbor} from './harbor.ts'
@@ -9,6 +10,7 @@ export function pond(id:Region){
 }
 export const poolLevel=(id:Region)=>pond(id)?.y??0
 export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
+ const span=spanFor(id)
  if((id==='home'&&Math.abs(x+11.5*span)<7||id==='amazon'&&Math.abs(x)<5)&&Math.abs(z)<1.45)
   return {kind:'lake',yaw:0,distance:3.45}
  const port=harbor(id,seed)

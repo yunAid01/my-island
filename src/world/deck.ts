@@ -1,6 +1,8 @@
+import {spanFor} from './scale.ts'
 import {height,type Region} from './terrain.ts'
-import {span,rise} from './harbor.ts'
+import {rise} from './harbor.ts'
 export function deck(id:Region,seed:number,x:number,z:number){
+ const span=spanFor(id)
  if(id!=='home'&&id!=='amazon'||Math.abs(z)>1.4)return null
  const c=id==='home'?-11.5*span:0,w=(id==='home'?3.5:2.84)*span
  const u=(x-c)/w
