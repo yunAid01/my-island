@@ -43,7 +43,284 @@ function bow(p:T.Group,c:number){
  }
  button(p,gold,0,.677,.407,.043)
 }
-function cap(hat:T.Group,{color,trim,id}:Outfit){
+// A flat embroidered petal at skirt scale. The headpiece uses folded, bevelled petals.
+const stitch=new T.Shape()
+stitch.moveTo(0,-1)
+stitch.bezierCurveTo(-1.65,.32,-.84,1.56,0,.69)
+stitch.bezierCurveTo(.84,1.56,1.65,.32,0,-1)
+const petal=new T.ShapeGeometry(stitch,4)
+function flower(p:T.Group,x:number,y:number,z:number,r:number,c:number,count=5){
+ const pin=group(p,x,y,z)
+ pin.scale.setScalar(r)
+ for(let i=0;i<count;i++){
+  const a=i*2*PI/count
+  const x=.57*sin(a),y=.57*cos(a)
+  if(r<.1)shape(pin,petal,c,x,y,0,.363,.555,1).rotation.z=-a
+  else carve('roseHeart',pin,c,x,y,0,.363,.555,.116).rotation.z=-a
+ }
+ button(pin,gold,0,0,.156,.288)
+ return pin
+}
+
+const bark=0x57301e,clover=0x3b8547
+function seasonalHat(hat:T.Group,{color,trim,id}:Outfit){
+ if(id==='blossom'){
+  // Pleated organza brim, a wrapped ribbon and a spray of cherry blossom.
+  sew(hat,trim,[[.284,1.059,0,.063],[.393,.971,0,.038],[.457,.837],[.647,.721],[.773,.549],[.813,0]])
+  sew(hat,color,[[.272,1.072,0,.063],[.31,1.061,0,.061]])
+  sew(hat,rose,[[.433,.867],[.532,.818]])
+  flower(hat,.54,.536,.6,.182,color).rotation.y=.68
+  flower(hat,.34,.48,.709,.115,cream).rotation.y=.38
+  carve('leaf',hat,clover,.658,.617,.47,.063,.173,.052).rotation.z=-.67
+ }else if(id==='honey'){
+  sew(hat,color,[[.285,.864],[.5,.851],[.662,.747],[.825,.475],[.886,.237],[.9,0]])
+  sew(hat,trim,[[.258,.877],[.389,.889],[.416,.881]])
+  sew(hat,trim,[[.563,.825],[.65,.77]])
+  for(const s of [-1,1]){
+   piping(hat,trim,.038,[[s*.239,.77,.128],[s*.257,.952,.179],[s*.375,1.063,.195]])
+   button(hat,trim,s*.377,1.063,.195,.093)
+   button(hat,cream,s*.383,1.086,.273,.028)
+  }
+ }else if(id==='rain'){
+  sew(hat,color,[[.209,.885],[.456,.898],[.702,.709],[.808,.522],[.847,0]])
+  sew(hat,trim,[[.226,.912],[.287,.93],[.327,.905]])
+  for(const s of [-1,1]){
+   const eye=group(hat,s*.484,.714,.29)
+   carve('shell',eye,color,0,0,0,.232,.223,.194)
+   carve('shell',eye,cream,0,0,.127,.165,.157,.086)
+   carve('shell',eye,ink,-s*.016,.009,.203,.073,.091,.032)
+   button(eye,cream,.012,.048,.232,.026)
+  }
+  piping(hat,ink,.021,[[-.17,.509,.733],[0,.46,.772],[.17,.509,.733]])
+ }else if(id==='surf'||id==='ski'){
+  const ski=id==='ski',lens=ski?0xf57943:0x2783af
+  if(ski){
+   sew(hat,color,[[.273,.884],[.424,.891],[.703,.767],[.84,.526],[.895,0]])
+   for(const s of [-1,1])carve('shell',hat,trim,s*.833,.122,0,.159,.242,.218)
+   sew(hat,ink,[[.382,.905],[.522,.876]])
+  }else{
+   sew(hat,trim,[[.313,.853],[.557,.803],[.711,.664],[.81,.412],[.846,0]])
+   sew(hat,color,[[.368,.87],[.452,.849]])
+  }
+  for(const s of [-1,1]){
+   const frame=group(hat,s*(ski?.248:.207),ski?.488:.426,.709)
+   frame.rotation.order='YXZ';frame.rotation.set(-.34,s*.286,-s*.068)
+   const radius=ski?.287:.184
+   carve('chest',frame,ski?ink:color,0,0,0,radius,.157,.064)
+   carve('chest',frame,lens,0,0,.048,radius-.024,.127,.038)
+   carve('streak',frame,cream,-.039,.031,.091,.019,.084,.009).rotation.z=-.59
+  }
+  if(!ski)piping(hat,ink,.018,[[-.052,.423,.758],[0,.44,.77],[.052,.423,.758]])
+  else for(let i=0;i<3;i++)piping(hat,trim,.019,[[i*.102-.102,.715,.46],[i*.096-.096,.896,0],[i*.102-.102,.661,-.58]])
+ }else if(id==='melon'){
+  sew(hat,color,[[.343,.837],[.497,.824],[.683,.665],[.798,.364],[.813,0]])
+  sew(hat,cream,[[.357,.861],[.437,.855]])
+  sew(hat,trim,[[.188,1.018],[.242,1.012],[.384,.875]])
+  for(let j=0;j<12;j++){
+   const a=j*PI/6
+   carve('pin',hat,ink,.783*sin(a),.569,.708*cos(a)-.04,.037,.06,.027).rotation.y=a
+  }
+  button(hat,clover,0,.824,-.04,.064)
+ }else if(id==='lantern'){
+  const knot=group(hat,.459,.612,.129)
+  knot.rotation.z=-.43;knot.rotation.y=.523
+  for(const s of [-1,1]){
+   carve('wing',knot,color,.236*s,.099,.194,.254,.204,.071).scale.x*=s
+   carve('spark',knot,trim,.295*s,.117,.274,.068,.093,.026)
+  }
+  flower(knot,0,.089,.265,.181,rose,6)
+  for(let i=0;i<3;i++){
+   const x=.227+i*.066,y=.273+i*.041
+   piping(hat,trim,.013,[[.665,.646,.414],[.745,.501,.368],[.772,y,x]])
+   carve('pin',hat,i===1?gold:rose,.772,y-.052,x,.035,.074,.03)
+  }
+ }else if(id==='acorn'){
+  sew(hat,trim,[[.297,.859],[.531,.827],[.695,.643],[.824,0]])
+  sew(hat,bark,[[.529,.845,0,.018],[.554,.86],[.733,.726],[.864,.421],[.904,.113],[.89,0]])
+  for(let j=0;j<20;j++){
+   const a=j*PI/10
+   const stud=carve('leaf',hat,color,.817*sin(a),.641,.745*cos(a)-.04,.084,.101,.034)
+   stud.rotation.order='YXZ';stud.rotation.set(-.59,a,.243)
+  }
+  piping(hat,bark,.065,[[0,.853,-.04],[0,1.013,-.04],[-.091,1.065,-.038]])
+  carve('leaf',hat,leaf,.192,.944,.02,.201,.115,.052)
+ }else if(id==='witch'){
+  sew(hat,color,[[.244,1.144,0,.084],[.315,1.127,0,.076],[.387,.882],[.59,.791],[.797,.529,.09],[.997,.219,.249],[1.093,.103,.518],[.972,0,.726]])
+  sew(hat,trim,[[.244,1.147,0,.084],[.279,1.152,0,.082]])
+  sew(hat,trim,[[.428,.878],[.578,.815]])
+  const buckle=group(hat,-.243,.513,.708)
+  buckle.rotation.y=-.23
+  carve('shell',buckle,ink,0,0,0,.137,.122,.048)
+  carve('spark',buckle,gold,0,0,.054,.082,.095,.022)
+  carve('spark',hat,gold,.749,.849,.012,.091,.145,.036)
+ }else if(id==='detective'){
+  sew(hat,color,[[.309,.839],[.512,.894],[.681,.765],[.784,.466],[.833,0]])
+  for(const s of [-1,1]){
+   const brim=group(hat,0,.325,s*.695)
+   brim.rotation.x=s*.182
+   tailored(brim,'pouch',trim,0,0,0,1.18,.077,.658)
+   carve('wing',hat,trim,s*.813,.364,0,.106,.244,.228).rotation.z=-s*.182
+  }
+  for(let i=0;i<8;i++){
+   const gore=group(hat)
+   gore.rotation.y=i*PI/4
+   piping(gore,trim,.014,[[0,.397,.746],[0,.549,.773],[0,.698,.635],[0,.818,.273],[0,.839,0]])
+  }
+  button(hat,bark,0,.85,-.036,.063)
+ }else if(id==='santa'){
+  sew(hat,color,[[.305,.848],[.624,.788],[.819,.6,-.13],[.998,.328,-.363],[.983,.212,-.682],[.801,.147,-.828],[.612,0,-.881]])
+  sew(hat,trim,[[.255,.865],[.302,.913],[.478,.914],[.52,.848]])
+  for(let i=0;i<21;i++){
+   const a=i*2*PI/21
+   carve('shell',hat,trim,.89*sin(a),.382,.8*cos(a)-.04,.147,.135,.059).rotation.y=a
+  }
+  for(let i=0;i<6;i++)button(hat,trim,-.891+.076*sin(i*2),.613+.08*cos(i*2),.077*sin(i*5),.108)
+ }else if(id==='deer'){
+  sew(hat,color,[[.292,.846],[.476,.845],[.593,.759],[.763,.579],[.806,0]])
+  sew(hat,trim,[[.248,.887],[.373,.882]])
+  for(const s of [-1,1]){
+   carve('ear',hat,color,s*.801,.499,.008,.137,.273,.103).rotation.z=-s*.882
+   carve('ear',hat,0xffbd86,s*.812,.504,.084,.079,.167,.041).rotation.z=-s*.882
+   piping(hat,bark,.066,[[s*.412,.593,.013],[s*.547,.827,.016],[s*.562,1.105,.034]])
+   piping(hat,bark,.053,[[s*.54,.813,.014],[s*.742,.914,.009],[s*.771,1.004,.011]])
+   piping(hat,bark,.046,[[s*.555,.935,.031],[s*.415,1.002,.043],[s*.403,1.104,.03]])
+  }
+  button(hat,trim,0,.438,.732,.114)
+  button(hat,cream,-.028,.468,.831,.029)
+ }
+}
+
+function seasonalCoat(p:T.Group,{color,trim,id}:Outfit){
+ if(id==='blossom'||id==='melon'){
+  const pink=id==='blossom'
+  const wave=pink?.043:.014
+  sew(p,color,[[.244,.54,0,wave],[.376,.506],[.595,.426]],.804)
+  sew(p,trim,[[.227,.545,0,wave],[.288,.542,0,wave]],.811)
+  tailored(p,'brim',trim,0,.585,0,.918,.091,.751)
+  if(pink){
+   for(const s of [-1,1])carve('roseHeart',p,trim,s*.118,.755,.326,.142,.102,.033)
+   bow(p,rose)
+   for(let j=0;j<10;j++){
+    const a=j*PI/5
+    flower(p,.524*sin(a),.374,.426*cos(a)-.04,.067,cream).rotation.y=a
+   }
+  }else{
+   for(const s of [-1,1]){
+    piping(p,trim,.032,[[.197*s,.568,.344],[.241*s,.752,.309],[.24*s,.856,0],[.174*s,.597,-.346]])
+    button(p,cream,s*.194,.638,.366,.039)
+   }
+   carve('shell',p,trim,0,.461,.382,.177,.088,.046).rotation.z=PI
+   carve('shell',p,cream,0,.483,.418,.146,.073,.03).rotation.z=PI
+   carve('shell',p,rose,0,.493,.441,.121,.057,.016).rotation.z=PI
+   for(let j=-1;j<=1;j++)button(p,ink,j*.052,.491,.461,.01)
+  }
+ }else if(id==='honey'){
+  for(let i=0;i<2;i++)tailored(p,'brim',trim,0,.446+.172*i,0,.936,.09,.71)
+  for(const s of [-1,1]){
+   piping(p,trim,.035,[[s*.166,.603,.365],[s*.228,.827,.254],[s*.223,.816,-.213],[s*.198,.599,-.322]])
+   button(p,gold,s*.185,.658,.372,.035)
+   carve('wing',p,cream,s*.244,.722,-.354,.179,.254,.079).rotation.z=-s*.457
+   carve('streak',p,0xffd578,s*.215,.683,-.429,.023,.147,.017).rotation.z=-s*.457
+  }
+  flower(p,0,.536,.383,.092,cream,6)
+ }else if(id==='rain'){
+  sew(p,color,[[.238,.526],[.439,.504],[.708,.442],[.832,.453]],.836)
+  sew(p,trim,[[.213,.531],[.279,.53]],.839)
+  piping(p,trim,.019,[[0,.241,.407],[0,.397,.389],[0,.65,.357],[0,.816,.335]])
+  tailored(p,'brim',trim,0,.828,0,.989,.149,.793)
+  for(const s of [-1,1]){
+   const pocket=group(p,.249*s,.433,.342)
+   pocket.rotation.y=s*.512
+   tailored(pocket,'pouch',trim,0,0,0,.179,.159,.056)
+   tailored(pocket,'pouch',leaf,0,.052,.025,.192,.067,.051)
+  }
+  for(let i=0;i<3;i++)button(p,cream,.048,.369+i*.15,.407-i*.02,.022)
+ }else if(id==='surf'){
+  for(const s of [-1,1]){
+   const wave=group(p,0,.491,0)
+   if(s<0)wave.rotation.y=PI
+   for(let j=0;j<3;j++)piping(wave,[ink,trim,cream][j]!,.032,[
+    [-.356,j*.063,.212],[-.171,-.05+j*.063,.328],[.158,.065+j*.063,.333],[.355,j*.063,.216]])
+  }
+  tailored(p,'brim',ink,0,.811,0,.769,.125,.683)
+  carve('spark',p,cream,.142,.748,.331,.047,.062,.017)
+ }else if(id==='lantern'){
+  for(const s of [-1,1]){
+   piping(p,cream,.042,[[s*.304,.833,.242],[s*.172,.729,.348],[-s*.139,.511,.349]])
+   carve('roseHeart',p,trim,s*.192,.53,-.388,.147,.206,.082).rotation.z=s*1.327
+   carve('streak',p,trim,s*.081,.401,-.398,.056,.125,.037).rotation.z=s*.371
+  }
+  tailored(p,'brim',trim,0,.509,0,.962,.174,.789)
+  tailored(p,'brim',rose,0,.511,0,.979,.035,.811)
+  button(p,gold,0,.509,-.419,.093)
+  flower(p,.186,.539,.389,.091,cream)
+  for(let j=-2;j<=2;j++)carve('spark',p,j%2?rose:cream,j*.137,.378,.367-.022*j*j,.047,.065,.018)
+ }else if(id==='acorn'){
+  tailored(p,'pouch',cream,0,.633,.297,.395,.428,.102)
+  for(const s of [-1,1]){
+   const panel=group(p,s*.223,.579,.263)
+   panel.rotation.y=s*.463
+   tailored(panel,'pouch',color,0,0,0,.306,.497,.153)
+   piping(panel,trim,.013,[[-s*.103,-.202,.074],[-s*.105,.074,.082],[s*.071,.203,.075]])
+   carve('leaf',panel,trim,s*.021,-.079,.096,.054,.089,.019)
+  }
+  for(let i=0;i<3;i++)button(p,bark,0,.453+i*.104,.362,.026)
+ }else if(id==='witch'){
+  sew(p,color,[[.222,.557,0,.062],[.412,.511],[.748,.456],[.8,.417]],.837)
+  sew(p,trim,[[.201,.562,0,.062],[.251,.562,0,.062]],.842)
+  tailored(p,'brim',ink,0,.613,0,.972,.096,.75)
+  for(let i=-1;i<=1;i++)carve('shell',p,i?trim:0xffab2d,i*.073,.622,.39-.021*Math.abs(i),.074,.089,.035)
+  carve('leaf',p,leaf,.031,.719,.393,.049,.037,.018)
+  for(let i=0;i<9;i++){
+   const a=2*PI*i/9
+   carve('spark',p,gold,.534*sin(a),.387,.446*cos(a)-.04,.046,.068,.012).rotation.y=a
+  }
+ }else if(id==='detective'){
+  sew(p,color,[[.246,.484],[.61,.47],[.806,.438]],.847)
+  for(let j=0;j<4;j++)sew(p,trim,[[.31+j*.109,.489-j*.004],[.334+j*.109,.489-j*.004]],.86)
+  for(let j=0;j<16;j++){
+   const a=j*PI/8
+   piping(p,trim,.012,[[.492*sin(a),.239,.424*cos(a)-.04],[.463*sin(a),.741,.398*cos(a)-.04]])
+  }
+  for(const s of [-1,1]){
+   carve('leaf',p,trim,s*.171,.721,.328,.099,.179,.037).rotation.z=-s*.386
+   for(let i=0;i<2;i++)button(p,gold,s*.081,.383+.147*i,.39,.032)
+  }
+  tailored(p,'brim',bark,0,.464,0,.995,.059,.803)
+ }else if(id==='ski'){
+  for(let j=0;j<4;j++){
+   const y=.312+.14*j,r=.474-j*.008
+   sew(p,j===2?trim:color,[[y,r-.036],[y+.025,r],[y+.087,r+.015],[y+.123,r],[y+.14,r-.038]],.888)
+  }
+  piping(p,ink,.026,[[0,.31,.411],[0,.52,.404],[0,.825,.391]])
+  tailored(p,'pouch',gold,0,.708,.421,.072,.107,.036)
+  for(const s of [-1,1])piping(p,ink,.019,[[s*.218,.37,.35],[s*.312,.481,.283]])
+ }else if(id==='santa'){
+  tailored(p,'brim',trim,0,.331,0,.996,.153,.757)
+  tailored(p,'brim',trim,0,.806,0,.956,.166,.769)
+  tailored(p,'pouch',trim,0,.59,.334,.126,.464,.061)
+  tailored(p,'brim',bark,0,.49,0,.956,.105,.786)
+  tailored(p,'pouch',gold,0,.491,.394,.207,.136,.041)
+  tailored(p,'pouch',bark,0,.491,.418,.127,.072,.019)
+  for(let i=0;i<2;i++)button(p,bark,0,.621+.095*i,.383,.028)
+ }else if(id==='deer'){
+  for(let j=0;j<12;j++){
+   const a=j*PI/6
+   const knit=group(p,.452*sin(a),.51,.367*cos(a))
+   knit.rotation.y=a
+   carve('spark',knit,cream,0,0,0,.089,.116,.027)
+   button(knit,cream,.103,.098,0,.016)
+  }
+  tailored(p,'brim',trim,0,.772,0,.991,.167,.817)
+  carve('streak',p,trim,-.209,.588,.354,.099,.272,.034).rotation.z=-.352
+  for(let i=0;i<4;i++)carve('streak',p,cream,-.369+i*.04,.34,.366,.012,.061,.017).rotation.z=-.356
+  button(p,gold,0,.674,.406,.079)
+  button(p,bark,0,.641,.474,.018)
+ }
+}
+
+function cap(hat:T.Group,o:Outfit){
+ const {color,trim,id}=o
  if(id==='sailor'){
   sew(hat,trim,[[.34,.78],[.528,.877],[.67,.86,.011],[.795,.565,.053],[.828,0,.08]])
   sew(hat,ink,[[.326,.792],[.369,.821],[.458,.858]])
@@ -95,7 +372,7 @@ function cap(hat:T.Group,{color,trim,id}:Outfit){
    carve('spark',hat,cream,s*.873,.053,.183,.071,.114,.04)
    piping(hat,trim,.046,[[s*.789,.417,-.041],[s*.836,.181,-.047]])
   }
- }else{
+ }else if(id==='star'){
   const tilt=group(hat,.159,.641,-.029)
   tilt.rotation.z=-.22
   sew(tilt,ink,[[-.097,.632],[-.042,.711],[.026,.692],[.05,.442]])
@@ -109,10 +386,11 @@ function cap(hat:T.Group,{color,trim,id}:Outfit){
   }
   carve('wing',tilt,cream,-.394,.308,.195,.15,.347,.053).rotation.z=.641
   carve('spark',tilt,gold,-.243,.139,.331,.126,.143,.052)
- }
+ }else seasonalHat(hat,o)
 }
 
-function coat(p:T.Group,{color,trim,id}:Outfit){
+function coat(p:T.Group,o:Outfit){
+ const {color,trim,id}=o
  tailored(p,'shirt',color,0,.593,0,.891,.658,.696)
  tailored(p,'brim',trim,0,.312,0,.886,.072,.685)
  if(id==='sailor'){
@@ -150,7 +428,7 @@ function coat(p:T.Group,{color,trim,id}:Outfit){
   tailored(p,'brim',trim,0,.795,0,.988,.211,.774)
   for(let j=0;j<3;j++)carve('streak',p,cream,0,.524,.377,.023,.115,.039).rotation.z=j*PI/3
   carve('spark',p,0x90eceb,0,.711,.395,.084,.091,.033)
- }else{
+ }else if(id==='star'){
   tailored(p,'brim',rose,0,.415,0,.931,.087,.723)
   for(const s of [-1,1]){
    carve('leaf',p,cream,s*.158,.725,.311,.091,.178,.027).rotation.z=-s*.3
@@ -160,7 +438,7 @@ function coat(p:T.Group,{color,trim,id}:Outfit){
   }
   bow(p,rose)
   carve('spark',p,gold,0,.611,-.349,.124,.157,.035)
- }
+ }else seasonalCoat(p,o)
 }
 
 function boot(p:T.Group,{color,trim}:Outfit){

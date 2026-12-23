@@ -34,7 +34,7 @@ test('no purchase or craft takes partial payment, including saves without a rice
   assert.equal(outfits.wearing,i)
  }
  assert.equal(new Set(clothes.map(c=>c.id)).size,clothes.length)
- assert.equal(clothes.filter(c=>c.wood>0).length,2)
+ assert.equal(clothes.slice(0,6).filter(c=>c.wood>0).length,2)
 })
 
 function profiles(){
@@ -103,4 +103,19 @@ test('a different device restores the paid outfit and matching balance from one 
  assert.equal(b.state.home.miles,130-clothes[1].miles)
  assert.deepEqual(b.state.wardrobe,{owned:[0,1],wearing:1})
  assert.equal(changeClothes(b.state.home,b.state.wardrobe,1),false)
+})
+
+test('old sets keep their IDs and an entire seasonal wardrobe survives a server round trip',async()=>{
+ assert.deepEqual(clothes.slice(0,6).map(item=>item.id),['default','sailor','berry','apron','snow','star'])
+ assert.ok(clothes.length>=18)
+ assert.equal(new Set(clothes.map(c=>c.name)).size,clothes.length)
+ for(const i of [6,9,12,15]){
+  const season=clothes.slice(i,i+3)
+  assert.ok(season.some(c=>c.wood>0)&&season.some(c=>c.miles>0))
+  assert.ok(season.every(c=>c.stock.length===4&&c.stock.every(n=>Number.isInteger(n)&&n>=0)))
+ }
+ const profile=await profiles().open(0)
+ const rack={owned:Array.from(clothes.keys()),wearing:clothes.length-1}
+ assert.ok(validProfile({...profile.state,wardrobe:rack},0))
+ assert.deepEqual(wardrobe(JSON.parse(JSON.stringify(rack))),rack)
 })

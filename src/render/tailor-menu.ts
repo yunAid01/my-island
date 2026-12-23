@@ -1,3 +1,4 @@
+import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import type {Profile} from './profile.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
@@ -61,7 +62,7 @@ function mirror(host:HTMLElement){
   player.root.rotation.y=yaw
   renderer.render(scene,camera)
  }
- function show(owner:number,index:number){
+ function show(owner:number,index:number,avatar?:string){
   const role=seatRole(owner)
   if(player)player.root.visible=false
   let next=models.get(role)
@@ -73,6 +74,7 @@ function mirror(host:HTMLElement){
   }
   player=next
   player.root.visible=true
+  applyAvatar(player.root,avatar)
   dressPlayer(player.root,index)
   player.animate(.45,0,false)
   turn(-.14)
@@ -89,7 +91,7 @@ function mirror(host:HTMLElement){
  return {show,rotate:()=>turn(player.root.rotation.y+Math.PI/2)}
 }
 
-function swatch(index:number){
+export function swatch(index:number){
  const item=clothes[index]!
  const dye=(v:number)=>'#'+v.toString(16).padStart(6,'0')
  const details=[
@@ -98,7 +100,19 @@ function swatch(index:number){
   '<path d="M14 10C7 -2 37 -2 30 10L22 14Z"/><path d="M12 13L22 17 32 13M18 16V21M26 16V21" fill="none" stroke="#ffeac2"/><path d="M17 26Q22 20 27 26L23 32H21Z"/>',
   '<path fill="#fffbde" d="M13 6L17 7 18 14H26L27 7 31 6 29 16 33 34H11L15 16Z"/><path d="M22 29Q12 26 17 20Q21 20 22 24Q24 19 29 21Q28 26 22 26Z" fill="#5ba675"/>',
   '<path d="M12 10Q22 19 32 10L40 31Q21 39 4 31Z"/><path d="M22 17V31M15 21L29 28M29 21L15 28" stroke="#fff6dc"/>',
-  '<path d="M22 10L25 19 35 19 27 24 30 33 22 27 14 33 17 24 9 19 19 19Z" fill="#ffe482"/>'
+  '<path d="M22 10L25 19 35 19 27 24 30 33 22 27 14 33 17 24 9 19 19 19Z" fill="#ffe482"/>',
+  '<path d="M14 20H30L37 34Q32 39 27 35Q21 39 16 35Q10 39 7 34Z"/><path fill="#db3355" d="M22 13Q14 7 15 16Q15 22 22 18Q29 22 29 16Q30 7 22 13Z"/>',
+  '<path d="M12 14H32V19H12ZM11 25H33V30H11Z"/><path d="M15 6L19 16M29 6L25 16" stroke-width="3"/>',
+  '<path fill="#75c96f" d="M10 11Q9 4 15 3T21 9H23Q23 2 29 3T34 11L29 14 15 14Z"/><path d="M16 8H17M27 8H28M22 16V34M12 23H19V29H12ZM25 23H32V29H25Z"/>',
+  '<path fill="none" stroke="#acf8eb" stroke-width="3" d="M12 20Q17 24 22 20T32 20M12 27Q17 31 22 27T32 27"/>',
+  '<path d="M15 7L18 20M29 7L26 20" stroke-width="3"/><path d="M13 20H31Q30 31 22 31Q14 31 13 20Z"/><path fill="#ffcac5" d="M16 20H28Q22 34 16 20Z"/>',
+  '<path d="M13 7L28 21M31 7L16 21" stroke="#ffe0b5" stroke-width="3"/><path d="M11 19H33V27H11Z"/><circle cx="27" cy="23" r="4" fill="#dc3758"/>',
+  '<path d="M13 7L22 18 31 7L29 25 22 34 15 25Z"/><path d="M22 18V33M12 27L16 24M28 24L32 27"/><circle cx="20" cy="21" r="1"/>',
+  '<path d="M10 32L13 17H31L36 33Z" fill="#472457"/><path d="M14 22Q14 16 22 19Q30 16 30 22Q30 31 22 28Q14 31 14 22ZM22 19L24 15"/><path d="M18 22H19M25 22H26"/>',
+  '<path fill="none" stroke-width="1.5" d="M16 10V34M28 10V34M11 16H33M11 29H33"/><path d="M11 20H33V25H11Z"/><path fill="#ffbf52" d="M18 19H26V26H18Z"/>',
+  '<path d="M12 13H32V20H12Z"/><path fill="none" d="M11 26H33M22 9V34M15 26L12 30M29 26L32 30"/>',
+  '<path d="M19 9H25V34H19ZM11 29H33V34H11Z"/><path fill="#53261f" d="M12 19H32V24H12Z"/><path fill="#ffc443" d="M18 18H26V25H18Z"/>',
+  '<path d="M11 9Q22 14 33 9V15Q28 19 18 18L15 27 10 24 13 16Z"/><circle cx="23" cy="19" r="3" fill="#ffca48"/><path d="M19 29L23 25 27 29 23 33Z" fill="#fff3d6"/>'
  ]
  return `<svg viewBox="0 0 44 39" aria-hidden="true" stroke="#613e32" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path fill="${dye(item.color)}" d="M15 5Q22 13 29 5L37 9 42 19 34 23 32 19 33 34Q22 37 11 34L12 19 10 23 2 19 7 9Z"/><g fill="${dye(item.trim)}">${details[index]??''}</g></svg>`
 }
@@ -117,6 +131,9 @@ const style=`
 #tailorMenu .glass{width:100%;aspect-ratio:1}
 #tailorMenu canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #tailorMenu .turn{padding:7px 13px;color:#713e2c}
+#tailorMenu .racks{display:flex;gap:6px;margin:0 0 10px}
+#tailorMenu .racks button{flex:1;min-height:36px;font-size:13px;letter-spacing:-.03em;white-space:nowrap;padding:6px 2px}
+#tailorMenu .racks [aria-pressed=true]{color:white;background:#267968;box-shadow:0 3px #205546}
 #tailorMenu .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
 #tailorMenu [data-look]{border:2px solid transparent;border-radius:18px 15px 21px 16px;padding:6px 1px;font-size:13px;letter-spacing:-.03em;white-space:nowrap}
 #tailorMenu [data-look][aria-pressed=true]{border-color:#237266;background:#dbf1de;box-shadow:0 3px #237266}
@@ -152,7 +169,7 @@ const style=`
 }
 `
 
-export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlement,save:()=>void,notice:(s:string)=>void){
+export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlement,save:()=>void,notice:(s:string)=>void,avatar?:(owner:number)=>string|undefined){
  const book=tailorBook(profile,home,save)
  const panel=document.createElement('dialog')
  panel.id='tailorMenu'
@@ -161,7 +178,8 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  <div class="front"><h2 id="tailorTitle"><svg width="28" height="30" viewBox="0 0 30 31" aria-hidden="true" stroke="#81442e" stroke-width="2"><path fill="#e8615b" d="M15 6Q20 -3 25 4Q29 9 22 12Q33 16 26 23Q20 28 16 20Q12 32 5 25Q2 19 7 16Q-3 14 3 7Q8 1 15 6Z"/><circle cx="14" cy="14" r="5" fill="#ffe698"/></svg>바늘꽃 옷집</h2><span></span><button aria-label="닫기">×</button></div>
  <div class="boutique">
  <div class="mirror"><div class="glass"></div><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button></div>
- <div><div class="rail">${clothes.map((item,i)=>`<button data-look="${i}">${swatch(i)}${item.name}<small></small></button>`).join('')}</div>
+ <div><nav class="racks" aria-label="옷걸이"><button data-rack="0">기본 옷장</button><button data-rack="1">봄 · 여름</button><button data-rack="2">가을 · 겨울</button></nav>
+ <div class="rail">${clothes.map((item,i)=>`<button data-look="${i}">${swatch(i)}${item.name}<small></small></button>`).join('')}</div>
  <div class="about" role="status"></div><div class="price"></div>
  <div class="order"><button hidden>취소</button><button id="tailorWear"></button></div></div></div>`
  document.body.append(panel)
@@ -181,8 +199,13 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   }
   const short=needs.some(([,have,need])=>have<need)
   get('.front span').textContent=home.miles.toLocaleString('ko-KR')+' 마일'
+  const rackIndex=Math.floor(index/6)
+  for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
+   tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rackIndex))
+  }
   clothes.forEach((look,i)=>{
    const btn=get('[data-look="'+i+'"]')
+   btn.hidden=Math.floor(i/6)!==rackIndex
    btn.setAttribute('aria-pressed',String(i===index))
    btn.querySelector('small')!.textContent=rack.wearing===i?'입는 중':rack.owned.includes(i)?'내 옷':look.miles?look.miles+' 마일':'직접 만들기'
   })
@@ -201,10 +224,18 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   paint()
   try{
    model??=mirror(get('.glass'))
-   model.show(owner,index)
+   model.show(owner,index,avatar?.(owner))
   }catch{
    get('.glass').textContent='거울을 켜지 못했어.'
    get('.turn').hidden=true
+  }
+ }
+ for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
+  tab.onclick=()=>{
+   const page=Number(tab.dataset.rack)
+   if(Math.floor(index/6)===page)return
+   const current=book.read(owner).wearing
+   select(Math.floor(current/6)===page?current:page*6)
   }
  }
  clothes.forEach((_,i)=>get('[data-look="'+i+'"]').onclick=()=>select(i))
