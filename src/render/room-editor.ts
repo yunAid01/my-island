@@ -1,6 +1,6 @@
 import {roomDefaults,roomOptions,roomParts,type RoomDecor} from '../world/room-decor.ts'
 import {decorationBook} from './room-book.ts'
-import {seatNames} from './island-storage.ts'
+import {seatNames,seatRole} from './island-storage.ts'
 
 const labels={wall:'벽지',floor:'바닥',quilt:'이불',rug:'러그',bedside:'침대 선반',cabinet:'서랍장 위'}
 const sheet=`
@@ -16,7 +16,7 @@ const sheet=`
 #roomDecor button:focus-visible{outline-offset:1px}
 #roomDecor nav,#roomDecor .samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
 #roomDecor nav button[aria-pressed=true]{background:#236f63;color:white}
-#roomDecor .samples{display:flex;padding:8px 0;border-block:1px dashed #dbcdb0}
+#roomDecor .samples{grid-template-columns:repeat(auto-fit,minmax(54px,1fr));padding:8px 0;border-block:1px dashed #dbcdb0}
 #roomDecor .samples button{flex:1;background:none;border:2px solid transparent;font-size:12px;padding:4px 0}
 #roomDecor .samples button[aria-pressed=true]{border-color:#20806b;background:#e2f1e6;color:#105548}
 #roomDecor i{display:block;margin:0 auto 5px;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 -3px 0 #583a2b25,0 0 0 1px #71472022}
@@ -109,7 +109,7 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDecor)=
  open.onclick=()=>show('wall')
  panel.oncancel=e=>{e.preventDefault();close()}
  panel.querySelector<HTMLButtonElement>('#cancelRoomDecor')!.onclick=close
- panel.querySelector<HTMLButtonElement>('#resetRoomDecor')!.onclick=()=>{draft=roomDefaults(house);sync()}
+ panel.querySelector<HTMLButtonElement>('#resetRoomDecor')!.onclick=()=>{draft=roomDefaults(house,seatRole(seat)>=2);sync()}
  panel.querySelector<HTMLButtonElement>('#saveRoomDecor')!.onclick=()=>{
   saved={...draft}
   const ok=book.save(seat,house,saved)

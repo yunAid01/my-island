@@ -246,7 +246,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   prompts()
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,exit,use,update,room,camera,busy:()=>!!snack||act.busy(),snack:()=>snack,pose:act.pose,sleeping:act.sleeping,
+ return {enter,exit,use,update,room,camera,busy:()=>!!snack||act.busy(),snack:()=>snack??act.sip(),pose:act.pose,sleeping:act.sleeping,
   viewFor:(role:number)=>({key:houseKey(home,role),scene:room,camera,actor:actor!,clear:layout.plan.clear,snack:snack??act.sip(),focus:!!snack||act.busy()||editor.editing()}),
   inside:()=>!!actor,editing:editor.editing}
 }
