@@ -8,9 +8,10 @@ export function sceneryBatch(mesh:T.InstancedMesh){
 }
 
 type Backup={matrices:Float32Array,colors?:Float32Array,count:number}
-export function sceneryPass(scene:T.Scene){
+export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum){
  const copies=new WeakMap<T.InstancedMesh,Backup>()
  const changed:T.InstancedMesh[]=[]
+ let shadow:T.Frustum|undefined
  const view=new T.Frustum(),matrix=new T.Matrix4(),bound=new T.Sphere()
  function pack(node:T.Object3D){
   if(!scenery.has(node))return
@@ -27,7 +28,7 @@ export function sceneryPass(scene:T.Scene){
    mesh.getMatrixAt(i,matrix)
    bound.copy(geometry.boundingSphere!).applyMatrix4(matrix).applyMatrix4(mesh.matrixWorld)
    bound.radius+=.6
-   if(!view.intersectsSphere(bound)){
+   if(!view.intersectsSphere(bound)&&!(mesh.castShadow&&shadow?.intersectsSphere(bound))){
     if(i===n){
      let copy=copies.get(mesh)
      if(!copy){
@@ -53,12 +54,13 @@ export function sceneryPass(scene:T.Scene){
    if(instanceColor)instanceColor.needsUpdate=true
   }
  }
- // This path is for the shadow-free CPU fallback only. Hardware shadow passes
- // still need objects outside the main camera. Keep full indices between draws.
+ // Keep off-screen shadow casters within the sun camera as well as the view.
+ // The shadow-free fallback supplies no shadow camera. Restore all indices after drawing.
  return (camera:T.Camera,render:()=>void)=>{
   camera.updateWorldMatrix(true,false)
   view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   try{
+   shadow=shadowView?.()
    scene.traverseVisible(pack)
    render()
   }finally{
