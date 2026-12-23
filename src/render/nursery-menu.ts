@@ -17,7 +17,7 @@ export function nurserySheet(role:0|1,enrolled:readonly PetId[]){
   const staying=enrolled.includes(id)
   return '<button data-pet-id="'+id+'" data-enrolled="'+staying+'">'+petNames[id]+'<span>'+(staying?'데려오기':'맡기기')+'</span></button>'
  }).join('')
- return '<header>'+pupil+'<h2 id="classTitle">복슬이 유치원</h2><button data-close aria-label="닫기">×</button></header>'+
+ return '<div class="classroomTitle">'+pupil+'<h2 id="classTitle">복슬이 유치원</h2><button data-close aria-label="닫기">×</button></div>'+
  '<div class="toys">'+tiles+'</div><button data-greet>복슬이 부르기</button>'+
  '<h3>'+seatNames()[role]+'의 펫</h3><div class="roll">'+rows+'</div>'+
  '<p>데려올 때까지 유치원에서 놀아. 맡긴 기록은 이 기기에만 저장돼.</p>'
@@ -28,7 +28,7 @@ const style=`
 #nurseryMenu::backdrop{background:#3d33275e}
 #nurseryMenu button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;background:#ffebbe;color:#62432f;border:0;border-radius:15px;font:inherit;font-weight:800;min-height:40px;padding:6px 9px;box-shadow:0 3px 0 #8a592827}
 #nurseryMenu button:is(:hover,:focus-visible){outline:3px solid #e69736;outline-offset:1px}
-#nurseryMenu header{display:flex;align-items:center;gap:8px}
+#nurseryMenu .classroomTitle{display:flex;align-items:center;gap:8px}
 #nurseryMenu h2{margin:0;font-size:22px}
 #nurseryMenu svg{width:43px;height:43px}
 #nurseryMenu [data-close]{margin-left:auto;width:40px;border-radius:50%;font-size:22px}
