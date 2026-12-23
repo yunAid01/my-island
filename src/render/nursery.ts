@@ -1,24 +1,31 @@
 import * as T from 'three'
-import {puppyAt,puppyLooks} from '../world/boksul-play.ts'
+import {puppyLooks} from '../world/boksul-play.ts'
 import {yardCenter} from '../world/boksul-yard.ts'
 import {walker} from './walker.ts'
 import {contactShade} from './daylight.ts'
 import {boksulYard} from './boksul-yard.ts'
-import {wrapHeading} from '../world/stride.ts'
+import {courseAt,sledAt,ballAt} from '../world/nursery-course.ts'
+import {nurseryToys} from './nursery-toys.ts'
+import {group,shape} from './toys.ts'
 
 export function nursery(home:T.Scene){
  const yard=boksulYard(home)
+ const {sled}=nurseryToys(yard)
+ const ball=group(yard),panel=new T.SphereGeometry(.253,6,14,0,Math.PI/3)
+ ball.name='class-ball'
+ for(let i=0;i<6;i++)shape(ball,panel,[0xe54c58,0xffbd31,0x4abc94][i%3]!,0,0,0).rotation.y=i*Math.PI/3
  const heart=new T.Shape()
  heart.moveTo(0,-.14)
  heart.bezierCurveTo(-.38,.11,-.09,.25,0,.104)
  heart.bezierCurveTo(.09,.25,.38,.11,0,-.14)
  const geometry=new T.ExtrudeGeometry(heart,{depth:.025,bevelSize:.013,bevelThickness:.02,bevelSegments:2,curveSegments:8})
  const pink=new T.MeshStandardMaterial({color:0xff5b62,emissive:0xa31821,side:T.DoubleSide})
- const pupils=puppyLooks.map((look,i)=>{
+ const pupils=[...puppyLooks,'base' as const].map((look,i)=>{
   const pup=walker(home,'pajamas',i===1,true)
   yard.add(pup.root)
   pup.dress(look)
-  pup.root.scale.setScalar(i===1?.86:.79)
+  pup.root.name='classmate-'+i
+  pup.root.scale.setScalar(i===5?1.22:i<3?.68:.79)
   const feet=new T.Group(),love=new T.Mesh(geometry,pink)
   yard.add(feet,love)
   const shade=contactShade(feet,1.02)
@@ -33,19 +40,22 @@ export function nursery(home:T.Scene){
    const dt=Math.min(.1,t-last),reset=last<0||t-last>.3
    if(!active){last=-1;return}
    last=t
+   const ride=sledAt(t),pass=ballAt(t,t-call)
+   sled.position.set(ride.x,ride.y,ride.z)
+   sled.rotation.set(ride.pitch,ride.yaw,0,'YXZ')
+   ball.position.set(pass.x,pass.y,pass.z)
+   ball.rotation.set(t*2.44,.4,t*1.06)
    pupils.forEach(({pup,feet,love,shade},i)=>{
-    const {x,y,z,gather}=puppyAt(i,t,t-call)
-    const dx=x-pup.root.position.x,dz=z-pup.root.position.z
-    const yaw=gather>.9?Math.atan2(-x*.4,2):Math.atan2(dx,dz)
-    const d=Math.hypot(dx,dz)
-    if(d>.001||gather>.9)pup.root.rotation.y+=wrapHeading(yaw-pup.root.rotation.y)*(reset?1:1-Math.exp(-10*dt))
+    const {x,y,z,gather,yaw,pitch,paws}=courseAt(i,t,t-call)
+    const d=Math.hypot(x-pup.root.position.x,z-pup.root.position.z)
+    pup.root.rotation.set(pitch,yaw,0,'YXZ')
     pup.root.position.set(x,y,z)
-    pup.move(t+i*.43,reset?0:d,dt)
+    pup.move(t+i*.43,reset?0:d,Math.max(dt,0),paws)
     feet.position.set(x,0,z)
     shade(y)
     love.visible=gather>.82
     if(love.visible){
-     love.position.set(x,1.62+y+.08*Math.sin(4*t+i),z)
+     love.position.set(x,(i===5?2.37:1.62)+y+.08*Math.sin(4*t+i),z)
      love.scale.setScalar(Math.min(1,(gather-.82)*6))
      love.rotation.set(-.27,.31,.17*Math.sin(t*3+i))
     }

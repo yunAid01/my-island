@@ -21,7 +21,7 @@ function line(p:T.Group,c:number,r:number,points:number[][]){
 }
 
 // Bake static parts together, leaving the world-space parent clear for moving pets.
-function build(root:T.Group,name:string,draw:(p:T.Group)=>void){
+export function build(root:T.Group,name:string,draw:(p:T.Group)=>void){
  const parts:T.BufferGeometry[]=[],p=new T.Group()
  draw(p)
  p.updateMatrixWorld()
@@ -39,6 +39,7 @@ function build(root:T.Group,name:string,draw:(p:T.Group)=>void){
  mesh.name='nursery-'+name
  mesh.castShadow=mesh.receiveShadow=true
  root.add(mesh)
+ return mesh
 }
 function blossom(p:T.Group,x:number,y:number,z:number,c:number){
  for(let i=0;i<5;i++){
@@ -108,7 +109,7 @@ function school(p:T.Group){
 function fence(p:T.Group){
  const {side,front,back,gate}=nursery
  for(const s of [-1,1]){
-  for(const [x,z,yaw,len] of [[side*s,(back+front)/2,pi/2,front-back],[(gate+side)*s/2,front,0,side-gate],[4.96*s,back,0,1.92]] as const){
+  for(const [x,z,yaw,len] of [[side*s,(back+front)/2,pi/2,front-back],[(gate+side)*s/2,front,0,side-gate],[(4+side)*s/2,back,0,side-4]] as const){
    const panel=group(p,x,0,z)
    panel.rotation.y=yaw
    for(const y of [.25,.611])block(panel,honey,0,y,0,len,.095,.12)
