@@ -59,10 +59,11 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    return {label:npc.name+' · 이야기 듣기',run:()=>book.talk(clue,letter(who,npc.name))}
   }
   if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
-  if(!canStrike(tool,Math.hypot(npc.x-p.x,npc.z-p.z)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
   const health=healthOf(npc.model)
   if(!health||!health.hp)return
-  return {label:npc.name+' 공격 · ♥ '+health.hp,run:()=>{
+  if(!canStrike(tool,Math.max(0,Math.hypot(npc.x-p.x,npc.z-p.z)-health.reach)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
+  const meter=health.hp+(health.maxHp>3?'/'+health.maxHp:'')
+  return {label:npc.name+' 공격 · ♥ '+meter,run:()=>{
    if(t-swing<.78||hidden.has(npc.model))return
    braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)

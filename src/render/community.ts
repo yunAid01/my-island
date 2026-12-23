@@ -1,4 +1,6 @@
 import {clueFor} from '../world/island-tale.ts'
+import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
+import {fieldSpawns} from '../world/field-spawns.ts'
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
@@ -15,10 +17,11 @@ export type Local={name:string,x:number,z:number,index:number,model:T.Group}
 export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
+ const encounters=id==='home'?wild.map(p=>({...p,patrol:1})):fieldSpawns(id,seed)
 
  const houses=group(parent)
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
- const actors=[...residents,...wild].map((p,i)=>{
+ const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined
@@ -49,11 +52,12 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    rareAnimal(model,id)
   }
   parent.add(model)
-  const move=i>=residents.length&&!rare?monster(model,id,(i-residents.length)%2):null
-  const health=move?wildHealth(model,(i-residents.length)%2===1):null
+  const rank=i>=residents.length&&!rare?fieldMonster(id,i-residents.length):null
+  const move=rank?monster(model,id,rank.variant,rank.tempo):null
+  const health=rank?wildHealth(model,rank.variant===1,rank.hp,rank.reach):null
   if(!move&&!perform)batch(model)
-  model.scale.set(1/span,1/rise,1/span)
-  return {model,p,rare,move,perform,health}
+  model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
+  return {model,p,rare,move,perform,health,rank}
  })
  batch(houses)
  let last=-1
@@ -65,20 +69,22 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   let indicator='',nearest=6
   actors.forEach((actor,i)=>{
    if(!actor)return
-   const {model,p,rare,move,perform}=actor
+   const {model,p,rare,move,perform,rank}=actor
    const neighbor=i<residents.length
-   const a=t*.55+i*2.4
+   const a=t*.55*(rank?.tempo??1)+i*2.4
+   const patrol='patrol' in p&&typeof p.patrol==='number'?p.patrol:1
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
    const stride=neighbor?Math.min(.68,3/Math.hypot(pair!.x-p.x,pair!.z-p.z)):.68
-   const x=neighbor?p.x+(pair!.x-p.x)*meet*stride:p.x+1.74*Math.cos(a)
-   const z=neighbor?p.z+2.2+.44*Math.sin(a)+(pair!.z-p.z)*meet*stride:p.z+1.41*Math.sin(a)
-   const floor=ground(id,seed,x,z)
+   const x=neighbor?p.x+(pair!.x-p.x)*meet*stride:p.x+1.74*patrol*Math.cos(a)
+   const z=neighbor?p.z+2.2+.44*Math.sin(a)+(pair!.z-p.z)*meet*stride:p.z+1.41*patrol*Math.sin(a)
+   const floor=fieldFooting(floorAt,x,z,rank?.radius??0)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
    const y=floor??ground(id,seed,u,v)!
    const flies=rare?['sky','deep','lava'].includes(id):(i-residents.length)%2
    const float=move?move(t,a):neighbor?0:flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
-   const dist=player?Math.hypot(u-player.x,v-player.z):999
+   const distance=player?Math.hypot(u-player.x,v-player.z):999
+   const dist=Math.max(0,distance-(rank?.reach??0))
    const face=dist<4?Math.atan2(player!.x-u,player!.z-v):0
    if(perform){
     const dx=u-model.position.x*span,dz=v-model.position.z*span

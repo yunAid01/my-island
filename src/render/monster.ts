@@ -19,7 +19,7 @@ const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
 const reactions=new WeakMap<T.Group,()=>void>()
 export function braceMonster(model:T.Group){reactions.get(model)?.()}
 
-export function monster(model:T.Group,id:Region,variant:number){
+export function monster(model:T.Group,id:Region,variant:number,tempo=1){
  const air=variant===1,chief=variant===2
  const entry=bestiary[id][chief?2:air?1:0]
  const [kind,c,a,d]=entry
@@ -125,7 +125,7 @@ export function monster(model:T.Group,id:Region,variant:number){
  const reach=Math.min(.236,1.34/(pace+.55))
  return (t:number,phase:number)=>{
   const {tell,hit,settle}=react(t,phase)
-  const cycle=t*pace*(chief?.866:1)+phase
+  const cycle=t*pace*(chief?.866:1)*tempo+phase
   const stride=1-.57*tell-.83*hit
   const shift=cos(cycle)*stride,push=sin(cycle)*stride
   body.position.y=.614+.042*shift*shift+(spring?.085:0)*Math.max(0,push)+.085*hit-.023*tell

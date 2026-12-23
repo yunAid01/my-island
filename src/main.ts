@@ -1,3 +1,4 @@
+import {graphicsQuality} from './render/graphics-quality.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
 import {furnitureExtras} from './render/furniture-extras.ts'
@@ -130,6 +131,7 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
 scene.background=new T.Color(0x96e3ec)
 const packScenery=sceneryPass(scene,software?undefined:()=>{
+  if(!renderer.shadowMap.enabled)return
   // Preserve all off-screen instances that can still cast a visible shadow.
   light.sun.updateWorldMatrix(true,false)
   light.sun.target.updateWorldMatrix(true,false)
@@ -140,6 +142,7 @@ function drawWorld(view:T.Camera){
  packScenery(view,()=>renderer.render(scene,view))
 }
 const light=daylight(scene,innerWidth<700?1024:2048)
+const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
 const milkyWay=galaxy(scene)
 const home=new T.Scene()
 scene.add(home)
@@ -227,6 +230,7 @@ const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 function specialMenu(){return extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
+ if(quality.open())return
  if(firPortrait){
   setFir(false)
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
@@ -291,6 +295,7 @@ function swap(){
 }
 const walkLens=new T.PerspectiveCamera(43,1,.1,360)
 function resize(){
+ quality.resize()
  walkLens.aspect=innerWidth/innerHeight
  walkLens.updateProjectionMatrix()
  const a=innerWidth/innerHeight,h=(a<1?Math.max(6.6,4.45/a):5.35)*zoom
@@ -556,6 +561,7 @@ const closeView=new T.Vector3()
 const farView=new T.Vector3(0,18,20)
 let slowDraw=false
 function frame(){
+ quality.frame(performance.now(),!document.hidden&&!document.querySelector('dialog[open]')&&!localMap.opened()&&!tour.trip.busy())
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
  const wallTime=live?(garden?.now()??Date.now()):Date.now()
