@@ -52,11 +52,18 @@ export function postStore(profile:Profile|null,active:()=>number,token:string){
   if(profile.locked())return locked
   return profile.pending()?'서버 저장 대기 중이야. 연결되면 다시 시도할게.':''
  }
+ // A delayed flush can already have put this letter in the author's profile.
+ let queuedId:string|undefined
  async function send(text:string){
   const owner=role(),p=structuredClone(own(owner))
-  if(p.letters.length>=20)return '보낸 편지가 20통이야. 지난 편지를 하나 지워 줘.'
-  p.letters.push({id:owner+'-'+crypto.randomUUID(),time:Date.now(),text:text.trim()})
-  return write(owner,p)
+  const retry=p.letters.find(l=>l.id===queuedId&&l.text===text.trim())
+  if(!retry&&p.letters.length>=20)return '보낸 편지가 20통이야. 내 우체통에서 지난 편지를 하나 지워 줘.'
+  const letter=retry??{id:owner+'-'+crypto.randomUUID(),time:Date.now(),text:text.trim()}
+  if(!retry)p.letters.push(letter)
+  if(online)queuedId=letter.id
+  const err=await write(owner,p)
+  if(!err)queuedId=undefined
+  return err
  }
  async function remove(id:string){
   const owner=role(),p=structuredClone(own(owner))
