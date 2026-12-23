@@ -35,7 +35,7 @@ function sameSave(a:State,b:State){
 // Only move fields understood by the online home. Mail has its own storage.
 function visitorHome(data:string|null){
  const home=settlement(data)
- const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','orchard','meadow','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','aquarium'])
+ const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','orchard','meadow','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','aquarium','cupboard','dishes'])
  for(const k of Object.keys(home))if(!allowed.has(k))Reflect.deleteProperty(home,k)
  home.plots=home.plots.map(({dug,crop,watered})=>({dug,crop,watered}))
  return home

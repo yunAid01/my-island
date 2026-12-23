@@ -48,8 +48,17 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'aquarium')){
+  if(!natural(s.aquarium)||s.aquarium>2)return false
+  keys.push('aquarium')
+ }
+ for(const k of ['cupboard','dishes']){
+  if(!Object.hasOwn(s,k))continue
+  if(!fixed(s[k],4))return false
+  keys.push(k)
+ }
  if(Object.hasOwn(s,'furniture')){
-  if(!unique(s.furniture,8,i=>natural(i)&&i<8))return false
+  if(!unique(s.furniture,21,i=>natural(i)&&i<21))return false
   keys.push('furniture')
  }
  if(Object.hasOwn(s,'forage')){

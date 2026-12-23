@@ -24,7 +24,7 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- furniture?:number[]
+ furniture?:number[],aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects
 }
@@ -51,6 +51,11 @@ export function settlement(data:string|null):Settlement{
   if(!validMeadow(v.meadow))delete v.meadow
   if(!validDecor(v.decor))delete v.decor
   if(!validFurniture(v.furniture))delete v.furniture
+  if(v.aquarium!==undefined&&(!natural(v.aquarium)||v.aquarium>2))delete v.aquarium
+  for(const key of ['cupboard','dishes'] as const){
+   const list=v[key]
+   if(!Array.isArray(list)||list.length!==4||!list.every(natural))delete v[key]
+  }
   if(!validForage(v.forage))delete v.forage
   if(!validInsects(v.insects))delete v.insects
   if(typeof v.eastFarm!=='boolean')delete v.eastFarm
