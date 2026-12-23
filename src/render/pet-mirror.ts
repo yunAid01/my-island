@@ -110,7 +110,7 @@ const swatches={
  bunny:'<path fill="#ff9db8" d="M9 15Q1 -1 10 2Q15 4 16 13H20Q25 -2 31 3Q34 7 27 16C40 37 -7 37 9 15Z"/><path fill="white" d="M10 24C9 15 27 15 26 24Q19 31 10 24Z"/>',
  base:'<path fill="#91d4c8" d="M13 6Q18 11 23 6L34 13L29 20L26 18V30H10V18L7 20L2 13Z"/><path fill="#fff8db" d="M14 6Q18 10 22 6Q22 12 18 12T14 6ZM18 16L23 21L18 25L13 21Z"/>'
 }
-export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
+export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillButton?:(id:PetId)=>HTMLButtonElement){
  let room:ReturnType<typeof fittingRoom>|undefined
  const selected:PetId[]=['boksul','park']
  return (host:HTMLElement)=>{
@@ -185,7 +185,9 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1){
    heading.textContent=petNames[id]
    options.querySelector('[data-outfit=base] span')!.textContent=names.base
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
-   for(const b of options.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look))
+   for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look))
+   options.querySelector('[data-pet-skill]')?.remove()
+   if(skillButton)options.append(skillButton(id))
    mirror.show(id,look)
    care.hidden=id!=='dragon'
    feedback.textContent='용용이에게 마음을 전해 보세요.'
