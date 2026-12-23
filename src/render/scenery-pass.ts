@@ -8,7 +8,7 @@ export function sceneryBatch(mesh:T.InstancedMesh){
 }
 
 type Backup={matrices:Float32Array,colors?:Float32Array,count:number}
-export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum){
+export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum|undefined){
  const copies=new WeakMap<T.InstancedMesh,Backup>()
  const changed:T.InstancedMesh[]=[]
  let shadow:T.Frustum|undefined

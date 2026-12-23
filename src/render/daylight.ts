@@ -97,7 +97,7 @@ export function daylight(scene:T.Scene,shadowSize:number){
    sun.shadow.bias=wide?-.00035:-.00009
   }
   // Snap the light in shadow-camera space. Feet stay sharp during a follow shot.
-  const texel=2*span/shadowSize
+  const texel=2*span/sun.shadow.mapSize.x
   const snap=(axis:T.Vector3)=>texel*Math.round(focus.dot(axis)/texel)
   const target=sun.target.position.set(0,0,0)
   if(!wide)target.addScaledVector(east,snap(east)).addScaledVector(north,snap(north)).addScaledVector(along,snap(along))
