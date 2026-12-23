@@ -5,12 +5,12 @@ import {nearStage} from '../world/concert.ts'
 import {nearPond} from '../world/waters.ts'
 import {forms} from './forms.ts'
 import {homeHeight} from '../world/home.ts'
-import {gardenLane} from '../world/community.ts'
-import {span,rise} from '../world/harbor.ts'
+import {nearGardenLane,homeLots} from '../world/community.ts'
+import {span} from '../world/harbor.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {houses,trees,places} from '../world/walk.ts'
-import {tuft} from './wild-grass.ts'
+import {gardenWalk} from './garden-walk.ts'
 
 type CottageFinish={
  wall:number,wood:number,trim:number,frost:number,planter:number,
@@ -82,24 +82,6 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
  }
  return g
 }
-function evergreen(root:T.Group,x:number,z:number,holiday=false){
- const g=group(root,x,0,z)
- oval(g,0x925437,0,.54,0,.255,.65,.26)
- for(let i=0;i<3;i++){
-  const r=1.36-i*.26
-  shape(g,new T.ConeGeometry(r,1.85,16),[0x156b53,0x20805b,0x39a16b][i]!,0,1.58+i*.78,0)
-  oval(g,0xf8ffef,0,.7+i*.78,0,r*.99,.127,r*.99)
-  for(let j=0;j<10;j++){
-   const a=j*.628+i*.31
-   oval(g,[0xff5446,0xffd53e,0xfaffdc][j%3]!,Math.cos(a)*r*.85,1+i*.78,Math.sin(a)*r*.85,.107)
-  }
- }
- const star=group(g,0,4.12,0)
- for(let j=0;j<5;j++){
-  const a=j*2*Math.PI/5
-  oval(star,0xffc12f,Math.sin(a)*.15,Math.cos(a)*.15,0,.122,.248,.102).rotation.z=-a
- }
-}
 export function village(scene:T.Scene,orchard:T.Group[]=[]){
  const root=group(scene)
  const grain=new T.SphereGeometry(1,5,3)
@@ -110,64 +92,16 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   g.scale.set(.38,.66,.38)
   g.add(atelierMesh('apple'))
  }
- evergreen(root,0,-1.6,true)
  for(const obj of root.children)obj.scale.set(.38,.66,.38)
  let n=981
  function rand(){n=(n*16807)%2147483647;return n/2147483647}
- const sand=0xf2c684
- // Smaller courtyard surrounded by a broken border of river stones.
- oval(root,sand,0,-.004,.35,.94,.013,.81)
- const rosettes=new T.InstancedMesh(tuft('plantain'),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),54)
- rosettes.name='plaza-rosettes'
- rosettes.count=0
- scene.add(rosettes)
- const plant=new T.Object3D()
- for(let j=0;j<54;j++){
-  const a=j*Math.PI/27,u=.94*Math.cos(a),v=.35+.81*Math.sin(a)
-  if(Math.abs(u)<.37||Math.abs(v-.35)<.26)continue
-  const size=.73+rand()*.46,offset=rand(),sprout=rand(),bloom=rand()
-  oval(root,j%2?0xda9662:0xffd299,u,.009,v,.052*size,.027,.055*size).rotation.y=-a
-  if(sprout<.34)continue
-  const b=a+.033*(offset-.5),x=(1.036+.062*offset)*Math.cos(b),z=.35+(.916+.059*offset)*Math.sin(b)
-  plant.position.set(x,0,z)
-  plant.scale.set(size/span,.77*size/rise,size/span)
-  plant.rotation.y=offset*6
-  plant.updateMatrix()
-  rosettes.setMatrixAt(rosettes.count++,plant.matrix)
-  if(bloom>.45){
-   const y=.123*size
-   oval(root,0x4a9d4a,x,y*.48,z,.009,y*.54,.009)
-   for(let k=0;k<5;k++){
-    const t=b+k*1.257
-    oval(root,j%3?0xfffbe5:0xff9184,x+.029*Math.cos(t),y,z+.029*Math.sin(t),.026,.029,.019).rotation.y=-t
-   }
-   oval(root,0xffbf28,x,y+.023,z,.022,.023,.022)
-  }
- }
- for(let i=0;i<24;i++){
-  const f=i/24
-  oval(root,sand,.55*Math.sin(f*6),-.004,f*9,.32,.013,.48)
- }
- for(const side of [-1,1]){
-  const route=gardenLane(side)
-  const lane=group(root)
-  lane.scale.set(1/span,1/rise,1/span)
-  for(let i=1;i<route.length;i++){
-   const [x,z]=route[i-1]!,[u,v]=route[i]!
-   const count=Math.ceil(Math.hypot(u-x,v-z)/.56)
-   for(let k=0;k<=count;k++){
-    const a=x+(u-x)*k/count,b=z+(v-z)*k/count
-    oval(lane,sand,a,-.083,b,1.12,.109,1.12)
-    if(k%3===1){
-     oval(lane,0xe5ad75,a+side*.67,.022,b,.135,.021,.098)
-     oval(lane,0xffdaa1,a+side*.57,.024,b+.19,.062,.018,.075)
-    }
-   }
-  }
- }
+ gardenWalk(scene)
  for(let i=0;i<670;i++){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(nearPond(x,z,1.15)||Math.abs(homeHeight(x,z))>.01)continue
+  const u=x*span,v=z*span
+  if(nearGardenLane(u,v,1.77)||Math.hypot(u,v-2.2)<7.3||Math.abs(u)<3.6&&v<0&&v>-14||
+   homeLots.some(([a,b])=>Math.abs(a-u)<3.15&&Math.abs(b-v)<3.8)||v>=0&&v<56&&Math.abs(x-.55*Math.sin(z/1.5))<.41)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
   if(i%13||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
