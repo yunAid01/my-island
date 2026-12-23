@@ -1,9 +1,10 @@
+import {solstice} from './plaza-data.ts'
 import * as T from 'three'
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
 import {enamel as originals} from './atelier-data.ts'
 import {holiday} from './festive-data.ts'
 import {meadow} from './meadow-data.ts'
-const enamel={...originals,...holiday,...meadow}
+const enamel={...originals,...holiday,...meadow,...solstice}
 
 export type Part=keyof typeof enamel
 const cache=new Map<Part,T.BufferGeometry>()
