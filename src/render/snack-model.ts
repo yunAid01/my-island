@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fruitModel} from './snack-fruit.ts'
 import {isFruit,type FruitKind,type SnackKind} from '../world/snack.ts'
-import {box,group,shape} from './toys.ts'
+import {box,group,shape,batch} from './toys.ts'
 
 const ease=T.MathUtils.smoothstep
 function lathe(...points:[number,number][]){
@@ -66,7 +66,42 @@ const cap=lathe([0,-.019],[.084,-.017],[.095,0],[.085,.041],[.06,.063],[.027,.07
 const stem=lathe([0,-.086],[.042,-.085],[.032,-.04],[.046,.012],[0,.012])
 const prawn=new T.TorusGeometry(.062,.038,10,20,4.57)
 const stripe=new T.TorusGeometry(.062,.04,8,4,.21)
-function skewer(root:T.Group,kind:Exclude<SnackKind,'tea'|'cookie'|FruitKind>){
+function popcorn(root:T.Group){
+ const cup=group(root),grain=new T.IcosahedronGeometry(1,0)
+ const seam=new T.BoxGeometry()
+ for(const side of [-1,1]){
+  for(const turn of [0,Math.PI/2]){
+   const row=group(cup)
+   row.rotation.y=turn
+   for(let i=-2;i<=2;i++){
+    const part=shape(row,seam,i%2?0xfff4ca:0xd84145,i*.054,-.014,.126*side,.054,.308,.014)
+    part.rotation.x=side*.127
+   }
+   shape(row,seam,0xffdf8d,0,.144,.148*side,.315,.025,.026)
+  }
+ }
+ shape(cup,seam,0xe9a543,0,.139,0,.273,.021,.27)
+ const kernel=(g:T.Group,x:number,y:number,z:number,r:number)=>{
+  shape(g,grain,0xffbf48,x,y,z,r,r,r)
+  for(let j=0;j<3;j++){
+   const a=j*2.09
+   shape(g,grain,0xfff1b8,x+r*.57*Math.cos(a),y+.63*r,z+r*.67*Math.sin(a),r*.779,r*.625,r*.869)
+  }
+ }
+ for(let i=0;i<22;i++){
+  const radius=.123*Math.sqrt(i/22)
+  kernel(cup,radius*Math.sin(i*2.4),.207-radius*.34,radius*Math.cos(i*2.4),.03+.009*Math.sin(i))
+ }
+ batch(cup)
+ const piece=group(root)
+ piece.name='popcorn-kernel'
+ kernel(piece,0,0,0,.053)
+ return (t:number)=>{
+  piece.visible=t<1.61
+  piece.scale.setScalar(1-ease(t,1.48,1.61))
+ }
+}
+function skewer(root:T.Group,kind:Exclude<SnackKind,'popcorn'|'tea'|'cookie'|FruitKind>){
  box(root,0xb46b2d,.19,0,0,.495,.024,.024)
  box(root,0xf4bc6f,.369,0,0,.144,.054,.043)
  const first=group(root)
@@ -90,6 +125,6 @@ function skewer(root:T.Group,kind:Exclude<SnackKind,'tea'|'cookie'|FruitKind>){
 }
 export function snackModel(kind:SnackKind){
  const root=new T.Group()
- const update=kind==='tea'?tea(root):kind==='cookie'?cookie(root):isFruit(kind)?fruitModel(root,kind):skewer(root,kind)
+ const update=kind==='popcorn'?popcorn(root):kind==='tea'?tea(root):kind==='cookie'?cookie(root):isFruit(kind)?fruitModel(root,kind):skewer(root,kind)
  return {root,update}
 }

@@ -1,18 +1,51 @@
+import {parkTrees} from './park-timber.ts'
+import type {SnackKind} from './snack.ts'
+
 export const price={wheel:30,carousel:20,ship:25} as const
 export type RideKind=keyof typeof price
 export const rideNames={wheel:'관람차',carousel:'회전목마',ship:'바이킹'}
 export const isRide=(kind:unknown):kind is RideKind=>typeof kind==='string'&&Object.hasOwn(price,kind)
 export type Park={sites:(RideKind|null)[],tickets:number,best:number}
 export const parkPads=[{x:-14,z:-6},{x:14,z:-6},{x:-14,z:7},{x:14,z:7}]
+export const boardHouse={x:6,z:3.6}
 export function parkGoal(i:number){
+ if(i===6)return {x:22.5,z:2.91}
+ if(i===8)return {x:-29,z:-13}
+ if(i===7)return {x:boardHouse.x,z:boardHouse.z+2.5}
  const pad=parkPads[i]
  return pad?{x:pad.x-Math.sign(pad.x)*2,z:pad.z+5.5}:{x:0,z:2.55}
 }
 export function parkClear(x:number,z:number){
- // The north gardens were sealed off where the rink met the two ride pads.
- // Two side promenades run around the pads without narrowing their clearances.
- return Math.abs(x)<=(z<=1.12?20.48:18)&&Math.abs(z)<=14&&!(Math.abs(x)<9.03&&Math.abs(z+5)<6.56)&&
-  parkPads.every(p=>Math.abs(x-p.x)>5.02||Math.abs(z-p.z)>5.12)
+ // Keep the original rides and promenade. New paths go around the carts,
+ // the old north garden, the west station, the palace and the splash fountain.
+ const ax=Math.abs(x)
+ if(ax>37||z< -35||z>14)return false
+ if(x> -35&&x< -30&&z> -21&&z< -5)return false
+ if(ax<7.24&&Math.abs(z+25)<4.7||Math.hypot(x-26,z+23)<4.38)return false
+ if(Math.hypot(x-boardHouse.x,z-boardHouse.z)<=2.08)return false
+ if(Math.abs(ax-20.24)<1.54&&Math.abs(z-2.91)<1.64)return false
+ if(Math.abs(z+15.78)<1.26&&ax<20.07||Math.abs(ax-21.34)<.86&&Math.abs(z+7.12)<4.09)return false
+ if(Math.abs(ax-19.83)<1.02&&Math.abs(z-7.91)<4.08)return false
+ if(parkTrees.some(tree=>Math.abs(tree.x-x)<.98&&Math.abs(tree.z-z)<.98))return false
+ // Round only the unused corners of the circular ride pads. A sharp corner
+ // forced the cart-to-pier route to detour behind the entire bumper rink.
+ return !(ax<9.03&&Math.abs(z+5)<6.56)&&parkPads.every(p=>{
+  const dx=Math.abs(x-p.x),dz=Math.abs(z-p.z)
+  return dx>5.02||dz>5.12||dx>4.16&&dz>4.16
+ })
+}
+export const concessions=[
+ {kind:'popcorn',label:'버터 팝콘',cost:2},
+ {kind:'cookie',label:'별 쿠키',cost:1},
+ {kind:'tea',label:'따뜻한 차',cost:1},
+ {kind:'shrimp',label:'새우꼬치',cost:3},
+ {kind:'meat',label:'바비큐 꼬치',cost:4}
+] as const satisfies readonly {kind:SnackKind,label:string,cost:number}[]
+export function buySnack(park:Park,kind:SnackKind){
+ const item=concessions.find(d=>d.kind===kind)
+ if(!item||park.tickets<item.cost)return false
+ park.tickets-=item.cost
+ return true
 }
 const count=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=1e7
 export function readPark(raw:string|null):Park{

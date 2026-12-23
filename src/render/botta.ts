@@ -92,7 +92,7 @@ function bake(set:T.Group,details:T.Group){
  set.add(mesh)
 }
 
-function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
+function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]){
  const {w,h,skin,shirt,hair,name,tilt}=cast[i]!
  const person=group(props)
  const head=group(person,0,[1.48,1.69,1.55,1.63][i]!,0)
@@ -127,8 +127,10 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
     oval(head,dye,s*.122,.276,.458,.069,.125,.057).rotation.z=s*.38
    }else oval(head,dye,s*.194,.345,.365,.285,.146,.132).rotation.z=s*(i===1?.39:-.25)
   }
-  box(person,ink,.13*s,.267,0,.21,.41,.243)
-  oval(person,ink,.136*s,.094,.071,.129,.094,.188)
+  const leg=group(person,.13*s,.442,0)
+  box(leg,ink,0,-.175,0,.21,.41,.243)
+  oval(leg,ink,.006*s,-.348,.071,.129,.094,.188)
+  if(legs){set.add(leg);leg.name='stroll-leg';legs.push(leg)}
   oval(person,shirt,.306*s,.773,.086,.122,.204,.152).rotation.z=s*.44
   const high=i===2&&s===-1||i===0&&s===1||i===1&&s===-1
   const hand=new T.Vector3(s*(i===3?.458:.355),i===3?1.29:high?.978:.806,i===3?.57:.421)
@@ -162,6 +164,19 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material){
   oval(person,0xccccdf,-.355,1.322,.497,.096,.12,.038)
   oval(person,cream,-.331,1.366,.524,.047,.05,.015)
  }
+}
+
+// Keep each portrait and costume identical to the village originals. On the
+// promenade the legs pivot independently; no shop or dialog is instantiated.
+export function walkingHosts(scene:T.Scene){
+ const faces=portraits()
+ return cast.map(({name},i)=>{
+  const root=group(scene),body=group(root),legs:T.Group[]=[],props=new T.Group()
+  root.name='stroll-'+name
+  cook(body,props,i,faces,legs)
+  bake(body,props)
+  return {root,body,legs}
+ })
 }
 
 function visitCard(reply:()=>void){
