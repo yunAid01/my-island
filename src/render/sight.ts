@@ -9,7 +9,7 @@ export function sight(root:T.Object3D,actors:T.Group[],landmark?:T.Object3D){
   if(o instanceof T.InstancedMesh&&leaves.has(o.material.color.getHex())){
    o.material=o.material.clone()
    o.userData.ownMaterial=true
-  }else if(o.parent!==landmark||!(o.material instanceof T.MeshStandardMaterial))return
+  }else if(!o.userData.awayTree&&o.parent!==landmark||!(o.material instanceof T.MeshStandardMaterial))return
   const material:T.MeshStandardMaterial=o.material
   material.onBeforeCompile=shader=>{
    shader.uniforms.walkers={value:actors.map(a=>a.position)}

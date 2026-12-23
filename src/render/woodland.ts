@@ -10,7 +10,7 @@ type Tree=keyof typeof woodlandData
 const planting:readonly Tree[]=[
  'pine','birch','maple','pine','birch','maple','birch','willow','willow','willow','maple','pine'
 ]
-function geometry(kind:Tree){
+export function woodlandGeometry(kind:Tree){
  const bytes=unzlibSync(Uint8Array.from(atob(woodlandData[kind]),c=>c.charCodeAt(0)))
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
  const n=view.getUint16(0,true)
@@ -55,7 +55,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  const pose=new T.Object3D()
  for(const kind of Object.keys(woodlandData) as Tree[]){
   const anchors=groves.filter((_,i)=>planting[i]===kind)
-  const mesh=new T.InstancedMesh(geometry(kind),material,anchors.length)
+  const mesh=new T.InstancedMesh(woodlandGeometry(kind),material,anchors.length)
   mesh.name=kind
   mesh.castShadow=mesh.receiveShadow=true
   anchors.forEach(([x,z],i)=>{

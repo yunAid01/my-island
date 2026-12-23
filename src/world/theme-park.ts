@@ -9,7 +9,9 @@ export function parkGoal(i:number){
  return pad?{x:pad.x-Math.sign(pad.x)*2,z:pad.z+5.5}:{x:0,z:2.55}
 }
 export function parkClear(x:number,z:number){
- return Math.abs(x)<=18&&Math.abs(z)<=14&&!(Math.abs(x)<9.03&&Math.abs(z+5)<6.56)&&
+ // The north gardens were sealed off where the rink met the two ride pads.
+ // Two side promenades run around the pads without narrowing their clearances.
+ return Math.abs(x)<=(z<=1.12?20.48:18)&&Math.abs(z)<=14&&!(Math.abs(x)<9.03&&Math.abs(z+5)<6.56)&&
   parkPads.every(p=>Math.abs(x-p.x)>5.02||Math.abs(z-p.z)>5.12)
 }
 const count=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=1e7

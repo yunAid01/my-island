@@ -3,6 +3,9 @@ import {group,shape} from './toys.ts'
 import {atelierMesh} from './atelier.ts'
 import {cut} from './transport.ts'
 import {carve} from './carvings.ts'
+import {woodlandGeometry} from './woodland.ts'
+import {treeFall} from './settlement-view.ts'
+import {parkTrees} from '../world/park-timber.ts'
 
 const pi=Math.PI,sides=[-1,1]
 const plum=0x613249,oak=0x8c4e36,berry=0xdb4053,teal=0x167974,honey=0xffbc42
@@ -105,6 +108,13 @@ function paving(){
   }
  }
  for(const s of sides){
+  // Brick ribbons between the northern ride pads and the seaward flower beds.
+  block(g,0xc97953,s*20,-.124,-6.53,2.08,.176,16.06)
+  for(let i=0;i<20;i++){
+   const z=-14.1+i*.8
+   for(let j=0;j<2;j++)block(g,(i+j)%2?0xffd89c:0xfbd29d,s*(19.49+j*.98),-.032,z,.961,.043,.782)
+   for(const offset of [-.208,.208])block(g,offset<0?teal:cream,s*20.964,-.021,z+offset,.149,.04,.379)
+  }
   for(let j=0;j<72;j++)block(g,j%2?cream:berry,(j-35.5)*.52,-.021,s*14.531,.513,.04,.227)
   for(let j=0;j<55;j++)block(g,j%2?cream:teal,s*18.86,-.021,(j-27)*.52,.227,.04,.514)
  }
@@ -166,7 +176,7 @@ function stall(ticket:boolean){
  const g=new T.Group()
  const color=ticket?teal:berry
  const x=ticket?-20.24:20.24
- const body=group(g,x,0,.5)
+ const body=group(g,x,0,2.91)
  body.rotation.y=ticket?pi/2:-pi/2
  for(const s of sides){
   block(body,plum,s*.931,1.623,-.414,.105,2.725,.102)
@@ -217,8 +227,7 @@ function stall(ticket:boolean){
 
 function gardens(root:T.Group){
  const beds=new T.Group()
- const trees:{x:number,z:number,scale:number}[]=[]
- const blossoms:typeof trees=[]
+ const blossoms:{x:number,z:number,scale:number}[]=[]
  function strip(x:number,z:number,w:number,d:number){
   block(beds,oak,x,-.036,z,w,.415,d)
   block(beds,cream,x,.16,z,w+.053,.082,d+.051)
@@ -230,21 +239,19 @@ function gardens(root:T.Group){
   }
  }
  for(const s of sides){
-  strip(13.5*s,-15.29,6.755,1.026)
+  strip(13.35*s,-15.29,5.86,1.026)
   strip(s*5.358,15.478,4.286,1.133)
-  strip(s*19.832,-7.118,.978,6.914)
+  strip(s*21.34,-7.118,.571,6.914)
   strip(s*19.832,7.91,.978,6.822)
-  for(const [x,z,k] of [[9,-15.817,1.34],[17.934,-15.381,.94],[20.06,-12.398,.87],[20.112,3.312,.96],[18.232,14.731,.85],[9.483,15.786,.716]] as const)
-   trees.push({x:s*x,z,scale:k})
  }
  root.add(paint(beds,'park-planters'))
  const tmp=new T.Object3D()
- function plants(kind:'fir'|'marigold'|'starcup',places:typeof trees){
+ function plants(kind:'marigold'|'starcup',places:typeof blossoms){
   const model=atelierMesh(kind)
   const mesh=new T.InstancedMesh(model.geometry,model.material,places.length)
   mesh.name='park-'+kind
   places.forEach(({x,z,scale},i)=>{
-   tmp.position.set(x,kind==='fir'?-.119:.514,z)
+   tmp.position.set(x,.514,z)
    tmp.rotation.y=i*1.647
    tmp.scale.setScalar(scale)
    tmp.updateMatrix()
@@ -253,14 +260,48 @@ function gardens(root:T.Group){
   mesh.receiveShadow=mesh.castShadow=true
   root.add(mesh)
  }
- plants('fir',trees)
  plants('marigold',blossoms.filter((_,i)=>i%2===0))
  plants('starcup',blossoms.filter((_,i)=>i%2===1))
 }
 
+function parkGrove(scene:T.Scene){
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide})
+ const geometry=new Map<string,T.BufferGeometry>()
+ // Rotate each row so trees fall toward the sea and logs fly toward the player.
+ const rows=[0,pi/2,pi,-pi/2].map(yaw=>{
+  const root=group(scene)
+  root.rotation.y=yaw
+  root.name='park-grove'
+  const ids=parkTrees.flatMap((tree,i)=>tree.yaw===yaw?[i]:[])
+  const trees=ids.map(i=>{
+   const {x,z,size,kind}=parkTrees[i]!
+   const tree=new T.Group()
+   tree.position.set(x,-.113,z).applyAxisAngle(new T.Vector3(0,1,0),-yaw)
+   tree.rotation.y=i*1.647
+   tree.scale.setScalar(size)
+   if(kind!=='fir'&&!geometry.has(kind))geometry.set(kind,woodlandGeometry(kind))
+   const model=kind==='fir'?atelierMesh(kind):new T.Mesh(geometry.get(kind)!,material)
+   model.name='park-'+kind;model.userData.woodlot=i
+   model.castShadow=model.receiveShadow=true
+   tree.add(model)
+   return tree
+  })
+  const fall=treeFall(root,trees,true)
+  const times=ids.map(()=>0)
+  return (cuts:number[],index:number,elapsed:number,now:number)=>{
+   ids.forEach((id,j)=>times[j]=cuts[id]!)
+   const i=ids.indexOf(index)
+   fall(times,i<0?'':'chop',i,elapsed,now)
+  }
+ })
+ return (cuts:number[],index:number,elapsed:number,now:number)=>{
+  for(const row of rows)row(cuts,index,elapsed,now)
+ }
+}
+
 function strands(root:T.Group){
  const posts=new T.Group(),lamps=new T.Group(),banners=new T.Group()
- const run=[-18,-11.75,-5.875,0,5.875,11.75,18]
+ const run=[-19.24,-11.75,-5.875,0,5.875,11.75,19.24]
  const z=-15.78
  function light(x:number,y:number,z:number){
   shape(lamps,gem,0xffe382,x,y,z,.224,.301,.224)
@@ -310,7 +351,7 @@ export function parkIsland(scene:T.Scene){
  const waves=shore(root),flags=strands(root)
  gardens(root)
  root.add(paving(),pier(),stall(true),stall(false))
- return {tick(t:number){
+ return {timber:parkGrove(scene),tick(t:number){
   flags(t)
   waves.position.x=.32*Math.sin(.73*t)
   waves.position.z=.235*Math.cos(.574*t)

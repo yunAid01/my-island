@@ -1,3 +1,4 @@
+import {islandTrees} from '../world/island-trees.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {settle} from '../world/community.ts'
 import {span} from '../world/harbor.ts'
@@ -11,6 +12,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
  const lots=settle(id,seed).residents
  const retreat=id==='home'?null:retreatSites(id,seed)
+ const grove=id==='home'?[]:islandTrees(id,seed)
  const landmark=id==='home'?null:skylineSite(id,seed)
  const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
  let n=seed+136
@@ -21,7 +23,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
   // Consume the same random draws even when a prop is outside the visible set.
-  if(!fixed&&(retreat&&retreatReserved(retreat,x*span,z*span)||
+  if(!fixed&&(grove.some(p=>Math.hypot(x*span-p.x,z*span-p.z-1)<(id==='lava'?7.5:id==='moon'?4.8:3.6))||
+    retreat&&retreatReserved(retreat,x*span,z*span)||
     landmark&&skylineReserved(landmark,x*span,z*span,id==='lava'?5.4:4.2)))g.removeFromParent()
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
   return g
@@ -47,15 +50,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   for(let j=0;j<3;j++){
    const w=.7-j*.13
    shape(g,cone,[0x215947,0x277654,0x459354][j]!,0,1+j*.48,0,w,1.43,w)
-  }
- }
- function palm(x:number,z:number){
-  const g=at(x,z)
-  shape(g,pillar,0x996345,0,.86,0,.135,2.52,.135).rotation.z=.13
-  for(let i=0;i<8;i++){
-   const twig=group(g,-.26,2.05,0)
-   twig.rotation.y=.785*i
-   oval(twig,i%2?0x7bbb47:0x30845b,.54,0,0,.81,.095,.26).rotation.z=.36*Math.sin(i*4)
   }
  }
  if(id==='home'){
@@ -88,7 +82,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
     box(g,j===9?0xffd540:0xdf9347,0,j===0?-1.56:j*w*.098-.24,0,s,j===0?3.12+w*.2:w*.2,s)
    }
   }
-  palm(-3.4,1);palm(-3.6,2);palm(3.55,.7)
  }
  if(id==='squirrel'){
   const g=at(0,-1,true)
@@ -115,12 +108,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const g=at(x,z)
    for(let j=-1;j<=1;j++)
     shape(g,cone,j?0x79d0fc:0xbcf4ff,.4*j,.55*w,0,.52,1.8*w+rnd()*1.9,.51).rotation.z=-j*.26
-  }
-  if(id==='amazon'){
-   if(i%4===0){palm(x,z);continue}
-   const g=at(x,z)
-   shape(g,pillar,0x714834,0,w*.62,0,.19,w*1.65,.2)
-   for(let j=0;j<3;j++)oval(g,[0x15604b,0x298957,0x8ac345][j]!,Math.cos(j*2.1)*.42,w*1.45+j*.24,Math.sin(j*2.1)*.42,w*.92,w*.72,w*.89)
   }
   if(id==='deep'){
    const g=at(x,z)

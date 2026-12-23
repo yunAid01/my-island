@@ -42,11 +42,11 @@ body.park-playing #game>:not(canvas),body.park-playing #chatToggle{visibility:hi
  #funfair .quick{top:calc(var(--top) + 55px);flex-direction:row;gap:3px;left:6px;right:6px;justify-content:center;flex-wrap:wrap}
  #funfair .quick button{padding:7px 8px;font-size:12px;min-height:35px}
  #funfair .return{font-size:12px;padding:8px 11px}
- #funfair .hint{font-size:12px}
+ #funfair .hint{font-size:12px;top:auto;bottom:calc(var(--safe) + 100px)}
  #funfair .act{font-size:15px}#funfair .stick{height:88px}
 }
 `
-export function parkPanel(){
+export function parkPanel(openBait:()=>void){
  const hud=document.createElement('div'),card=document.createElement('dialog')
  hud.id='funfair';card.id='parkCard';hud.hidden=true
  hud.innerHTML='<style>'+css+'</style><div class="bar"><div class="pass">'+wheel+
@@ -73,7 +73,7 @@ export function parkPanel(){
  stick.onlostpointercapture=clear
  window.addEventListener('blur',clear)
  function key(e:KeyboardEvent){
-  if(hud.hidden||card.open)return
+  if(hud.hidden||card.open||document.getElementById('baitShop')?.hasAttribute('open'))return
   e.stopPropagation()
   if(e.code==='Escape'||e.code==='Space'){
    e.preventDefault()
@@ -133,6 +133,10 @@ export function parkPanel(){
    b.onclick=()=>go(n)
    quick.append(b)
   }
+  const grove=document.createElement('button'),supplies=document.createElement('button')
+  grove.dataset.parkGo='5';grove.textContent='벌목';grove.onclick=()=>go(5)
+  supplies.dataset.parkStore='';supplies.textContent='미끼 매점';supplies.onclick=()=>{clear();openBait()}
+  quick.append(grove,supplies)
  }
  return {hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
 }

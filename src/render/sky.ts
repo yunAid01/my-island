@@ -45,29 +45,9 @@ export function skyGarden(parent:T.Object3D,seed:number){
    for(let k=0;k<3;k++)
     oval(flower,j%3?0xffdf66:0xff817c,.12*Math.cos(k*2.1),.02,.12*Math.sin(k*2.1),.084)
   }
-  for(let j=0;j<5;j++){
-   const a=3.18+j*.73+rand()*.18
-   const tree=group(g,r*.71*Math.cos(a),-.16,r*.71*Math.sin(a))
-   // Build off-scene to keep the seeded foliage sequence unchanged.
-   if(reserved(tree.position.x,tree.position.z))tree.removeFromParent()
-   tree.scale.setScalar(.6+rand()*.57)
-   tree.rotation.y=rand()*6.28
-   if(x===-9||x===7&&z>0){
-    shape(tree,trunk,0x774039,0,1.1,0,.19,2.3,.19)
-    for(let k=0;k<8;k++){
-     const d=k===7?0:.64
-     oval(tree,k===7?0xffc7af:k%2?0xff8991:0xec6377,d*Math.cos(k*2.4),k===7?2.64:1.93+.33*rand(),d*Math.sin(k*2.4),.78,.7,.78)
-    }
-    continue
-   }
-   shape(tree,trunk,0x976040,0,1,0,.17,2.2,.17).rotation.z=.13
-   for(let k=0;k<9;k++){
-    const frond=group(tree,-.27,2,0)
-    frond.rotation.y=k*2.4
-    oval(frond,k%2?0x189767:0x77c448,.59,.07,0,.88,.13,.27).rotation.z=.47*Math.sin(k*4)
-    if(k<3)oval(frond,0xff9032,.19,-.2,0,.16)
-   }
-  }
+  // Harvestable trees now live in islandForest. Preserve the seeded streams,
+  // bridge colours and flower positions after retiring the five old props.
+  for(let j=0;j<5*(x===-9||x===7&&z>0?10:3);j++)rand()
   if(temple){
    // Keep the central arch below the sight line from the harp terrace.
    const ruin=group(g,0,.065,x===-1?0:-.66)

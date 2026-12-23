@@ -1,5 +1,8 @@
 import * as T from 'three'
 import {route,stride} from '../world/footpath.ts'
+import {farmContact,farmDuration} from '../world/farm-motion.ts'
+import {chopParkTree,nearTree,parkTrees,readParkCuts,treeGoal} from '../world/park-timber.ts'
+import type {Settlement} from '../world/settlement.ts'
 import {readPark,changeRide,parkPads,parkGoal,parkClear,rideNames,earnTickets,type RideKind} from '../world/theme-park.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {applyAvatar} from './player-avatar.ts'
@@ -15,7 +18,8 @@ import {ride} from './ride.ts'
 import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
 
-type Options={seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,reset:()=>void,begin:()=>void,leave:()=>void}
+type Options={seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,reset:()=>void,begin:()=>void,leave:()=>void,
+ inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
 function site(parent:T.Scene,x:number,z:number){
@@ -80,9 +84,10 @@ function parkScene(){
 }
 
 export function themePark(ctx:Options){
- const ui=parkPanel()
+ const ui=parkPanel(ctx.openBait)
  let world:ReturnType<typeof parkScene>|undefined
- let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'walk'|'ferry'|'race'|'ride'|'build'='walk'
+ let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'walk'|'ferry'|'race'|'ride'|'build'|'chop'='walk'
+ let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
  let destination=-1,target=-1,boost=false,temporary=false
  let path:ReturnType<typeof route>=[]
  const eye=new T.Vector3(),look=new T.Vector3(),focus=new T.Vector3()
@@ -99,6 +104,7 @@ export function themePark(ctx:Options){
   const seat=ctx.seat()
   key='kkuik.funfair.v1.'+seat
   park=readPark(islandStorageSafe(key))
+  cuts=readParkCuts(islandStorageSafe(key+'.trees'),Date.now())
   env.sites.forEach((site,i)=>site.set(park.sites[i]??null))
   env.actors.forEach(a=>a.root.visible=false)
   actor=env.player(seatRole(seat))
@@ -124,11 +130,11 @@ export function themePark(ctx:Options){
   ui.quick.hidden=next!=='walk'
   ui.stick.hidden=next!=='walk'&&next!=='race'
   ui.action.disabled=false
-  ui.action.hidden=next==='build'
+  ui.action.hidden=next==='build'||next==='chop'
   ui.action.textContent=next==='ride'?'내리기':next==='race'?'부스트':next==='ferry'?'바로 입장':'범퍼카 타러 가기'
   ui.hint.textContent=next==='ferry'?'놀이공원 선착장으로 가는 중':next==='race'?'화살표가 내 차예요 · 달리면서 부스트!':next==='build'?'놀이기구를 조립하고 있어요…':''
   ui.back.textContent=next==='race'?'경기 중단':next==='ride'?'내리기':'본섬 복귀'
-  ui.back.disabled=next==='build'
+  ui.back.disabled=next==='build'||next==='chop'
   summary()
  }
  function summary(){
@@ -147,7 +153,7 @@ export function themePark(ctx:Options){
   state('walk')
  }
  function leave(){
-  if(!open()||mode==='build')return
+  if(!open()||mode==='build'||mode==='chop')return
   if(mode==='ride'){stand(target);return}
   if(mode==='race'){
    ui.dialog('경기를 그만둘까?','완주한 경기에만 티켓을 받아요.')
@@ -193,8 +199,34 @@ export function themePark(ctx:Options){
   if(i===4)ui.race(park.best,race)
   else ui.build(park,i,()=>board(i),kind=>install(i,kind))
  }
+ function message(text:string){
+  ui.hint.textContent=text
+  hintUntil=time+3.5
+ }
+ function canChop(){
+  if(!ctx.inventory().axe){message('본섬 마일 상점에서 도끼를 사 와 주세요.');return false}
+  if(ctx.locked()){message('저장 상태를 확인한 뒤 다시 시도해 주세요.');return false}
+  return true
+ }
+ function approach(i:number,start:boolean){
+  const until=cuts[i]!-Date.now()
+  if(until>0){message('새 나무까지 '+Math.ceil(until/60000)+'분');return}
+  if(!canChop())return
+  tree=i
+  path=route(actor.root.position,treeGoal(i),parkClear)
+  if(!path.length){message('나무 앞까지 가는 길을 찾지 못했어요.');return}
+  destination=start?6:5
+ }
  function go(i:number){
   if(mode!=='walk'||ui.card.open)return
+  if(i===5){
+   const p=actor.root.position,now=Date.now()
+   const nearest=parkTrees.map(({x,z},index)=>({index,d:Math.hypot(x-p.x,z-p.z)}))
+    .filter(a=>cuts[a.index]!<=now).sort((a,b)=>a.d-b.d)[0]
+   if(nearest)approach(nearest.index,false)
+   else message('모든 나무가 자라고 있어요. 남은 시간은 그루터기에서 확인해요.')
+   return
+  }
   destination=i
   path=route(actor.root.position,parkGoal(i),parkClear)
   if(!path.length){destination=-1;ui.hint.textContent='조금 옮겨서 다시 시도해 주세요.'}
@@ -206,11 +238,14 @@ export function themePark(ctx:Options){
   if(mode==='ferry'){stand();return}
   if(mode!=='walk')return
   if(destination>=0){destination=-1;path=[];return}
+  const woodlot=nearTree(actor.root.position)
+  if(woodlot>=0){approach(woodlot,true);return}
   if(target===-1)go(4)
   else interact(target)
  }
  function walk(dt:number){
   const {x,z}=ui.input(),n=Math.hypot(x,z),p=actor.root.position
+  if(time>=hintUntil)ui.hint.textContent=''
   const distance=dt*7.5/Math.max(1,n),a=p.x,b=p.z
   if(n>.1){
    destination=-1;path=[]
@@ -225,16 +260,49 @@ export function themePark(ctx:Options){
   actor.animate(time,step>.001?1:0,false,step)
   if(destination>=0&&!path.length){
    const i=destination;destination=-1
-   actor.root.rotation.y=Math.PI
-   interact(i)
+   if(i>=5){
+    actor.root.rotation.y=parkTrees[tree]!.yaw+Math.PI
+    if(i===6&&canChop()){
+     cutDone=false
+     state('chop')
+     ui.hint.textContent=parkTrees[tree]!.name+' 베는 중…'
+     return
+    }
+   }else{
+    actor.root.rotation.y=Math.PI
+    interact(i)
+   }
   }
   target=parkPads.findIndex(pad=>Math.hypot(p.x-pad.x,p.z-pad.z)<7.4)
   if(Math.abs(p.x)<8.65&&p.z<=4&&p.z>=1.5)target=4
-  ui.action.textContent=destination>=0?'걷기 중지':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
+  const i=nearTree(p)
+  ui.action.textContent=destination>=0?'걷기 중지':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
+   target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
+ }
+ function chop(now:number){
+  actor.animate(time,0,false)
+  actor.work('chop',elapsed)
+  if(!cutDone&&elapsed>=farmContact){
+   if(ctx.locked()||!chopParkTree(ctx.inventory(),cuts,tree,now)){
+    actor.work('',0)
+    state('walk')
+    message('도끼와 저장 상태를 다시 확인해 주세요.')
+    return
+   }
+   cutDone=true
+   try{islandStorage.setItem(key+'.trees',JSON.stringify(cuts))}catch{temporary=true}
+   ctx.save()
+  }
+  if(elapsed>=farmDuration){
+   actor.work('',0)
+   state('walk')
+   message('목재 +3 · 30마일 획득! 한 시간 뒤에 다시 자라요.')
+  }
  }
  function frame(renderer:T.WebGLRenderer,delta:number,peers:readonly Pose[]){
   const {camera,scene,boat,sites,island,rink,actors,player}=world!
-  const dt=document.hidden||ui.card.open?0:Math.min(delta,.25)
+  const shopping=document.getElementById('baitShop')?.hasAttribute('open')
+  const dt=document.hidden||ui.card.open||shopping?0:Math.min(delta,.25)
   time+=dt;elapsed+=dt
   const aspect=camera.aspect=innerWidth/innerHeight
   camera.updateProjectionMatrix()
@@ -300,9 +368,11 @@ export function themePark(ctx:Options){
    view(base.x,3.46,base.z,Math.max(15,13/aspect),.52,1)
    if(k>=1){state('walk');interact(target)}
   }else{
-   if(!ui.card.open)walk(dt)
+   if(mode==='chop')chop(Date.now())
+   else if(!ui.card.open&&!shopping)walk(dt)
    view(p.x*.91,1,p.z-1.7,Math.max(16,9.2/aspect),.88,.82)
   }
+  island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
   camera.position.copy(eye)
   camera.lookAt(look)
   renderer.render(scene,camera)

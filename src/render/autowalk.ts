@@ -1,3 +1,4 @@
+import {islandTrees,treeBlocked} from '../world/island-trees.ts'
 import type {Group} from 'three'
 import {skylineSite,skylineBlocked} from '../world/skyline.ts'
 import {route,stride} from '../world/footpath.ts'
@@ -24,7 +25,8 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   if(done)return
   const id=region(),variant=seed(),homes=settle(id,variant).residents,home=id==='home'
   const sites=home?null:retreatSites(id,variant),landmark=home?null:skylineSite(id,variant)
-  const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&
+  const trees=home?[]:islandTrees(id,variant)
+  const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&!treeBlocked(trees,x,z)&&
    !(sites&&retreatBlocked(sites,x,z))&&!(landmark&&skylineBlocked(landmark,x,z))&&
    !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
    !(home&&(blocked(x,z)||pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93)))
