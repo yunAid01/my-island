@@ -1,4 +1,6 @@
 import * as T from 'three'
+import type {RoomPiece} from '../world/furniture.ts'
+import {wrapHeading} from '../world/stride.ts'
 import {snackDuration} from '../world/snack.ts'
 import {teaFlavors,teaChoice,teaOpening,teaPage,type TeaTalk,type RoomActivity} from '../world/room-activities.ts'
 import {teaDialogue} from './tea-dialogue.ts'
@@ -45,14 +47,15 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
   if(next)showTea(next)
   else finish()
  }
- function begin(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>){
+ function begin(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece){
   const body=actor.getObjectByName('portrait-body')!,head=body.getObjectByName('portrait-head')!
   const arms=body.children.filter(o=>Math.abs(o.position.x)===.377)
   const shade=actor.getObjectByName('contact-shade')
   const origin=actor.position.clone(),yaw=actor.rotation.y
-  const bed=layout.plan.bed
-  return {kind,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,
-   pillow:new T.Vector3(bed.x,1.263,bed.z+.04),time:0,reclined:0,rising:false}
+  const bed=piece??layout.plan.bed,heading=piece?piece.turn*Math.PI/2:0
+  const shift=piece?.index===8?.14:.04
+  return {kind,heading,customBed:piece?.index===8,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,
+   pillow:new T.Vector3(bed.x+shift*Math.sin(heading),1.263,bed.z+shift*Math.cos(heading)),time:0,reclined:0,rising:false}
  }
  let current:ReturnType<typeof begin>|undefined
  function finish(){
@@ -81,7 +84,7 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
    const u=T.MathUtils.smoothstep(a.reclined,0,1)
    a.actor.position.lerpVectors(a.origin,a.pillow,u)
    a.actor.position.y+=.558*Math.sin(Math.PI*u)
-   a.actor.rotation.y=a.yaw*(1-T.MathUtils.smoothstep(u,0,.55))
+   a.actor.rotation.y=a.yaw+wrapHeading(a.heading-a.yaw)*T.MathUtils.smoothstep(u,0,.55)
    if(a.shade)a.shade.visible=false
   }else{
    a.actor.rotation.y=0
@@ -121,10 +124,11 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
    layout.cup.visible=false
   }
  }
- return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>){
-  finish();current=begin(kind,actor,layout)
+ return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece){
+  finish();current=begin(kind,actor,layout,piece)
   if(kind==='tea'&&dialogue)showTea(teaOpening)
  },update,stop,finish,pose,nextTea,teaLabel:()=>label,kind:()=>current?.kind,busy:()=>!!current,
  sip:()=>current?.kind==='tea'&&current.layout.cup?.visible===false&&current.time<snackDuration?{kind:'tea' as const,age:current.time}:undefined,
+ customBed:()=>!!current?.customBed&&current.reclined>.55,
  sleeping:()=>current?.kind==='bed'&&current.reclined>.84}
 }

@@ -1,24 +1,28 @@
 import {islandStorage,seatRole} from './island-storage.ts'
-import {roomDecor,roomKey,type RoomDecor} from '../world/room-decor.ts'
+import {deskItems,roomDecor,roomKey,type RoomDecor} from '../world/room-decor.ts'
 import {roomPieces,type RoomPiece} from '../world/furniture.ts'
 import type {HousePlan} from '../world/house-plan.ts'
 
-export type RoomDesign=RoomDecor&{pieces?:RoomPiece[]}
+export type RoomDesign=RoomDecor&{pieces?:RoomPiece[],desk?:number}
 
 export function decorationBook(store=islandStorage){
  const temporary=new Map<string,string>()
  function read(active:number,id:number,plan?:HousePlan,owned:number[]=[]):RoomDesign{
-  const key=roomKey(seatRole(active),id)
+  const key=roomKey(seatRole(active),id,plan?.room)
   let raw:string|null=temporary.get(key)??null
   if(!raw)try{raw=store.getItem(key)}catch{ /* Device storage disabled. */ }
-  const decor=roomDecor(raw,id,seatRole(active)>=2)
+  const decor=roomDecor(raw,id,seatRole(active)>=2,plan?.room)
   if(!plan)return decor
-  let pieces:unknown
-  if(raw)try{pieces=JSON.parse(raw)?.pieces}catch{}
-  return {...decor,pieces:roomPieces(pieces,plan,owned)}
+  let pieces:unknown,desk=1
+  if(raw)try{
+   const saved=JSON.parse(raw)
+   pieces=saved?.pieces
+   if(Number.isInteger(saved?.desk)&&deskItems[saved.desk])desk=saved.desk
+  }catch{}
+  return {...decor,desk,pieces:roomPieces(pieces,plan,owned)}
  }
- function save(active:number,id:number,decor:RoomDesign){
-  const key=roomKey(seatRole(active),id),raw=JSON.stringify(decor)
+ function save(active:number,id:number,decor:RoomDesign,room=0){
+  const key=roomKey(seatRole(active),id,room),raw=JSON.stringify(decor)
   try{
    store.setItem(key,raw)
    temporary.delete(key)

@@ -26,6 +26,7 @@ const bell=new T.LatheGeometry([[.03,.24],[.1,.18],[.12,.07],[.17,.03],[.17,0],[
 function doorSign(cabin:T.Group,name:string,role?:2|3){
  // A single painted face per house, outside the string lights.
  const rose=role===2,lime=role===3,z=role?1.83:1.412
+ if(role)for(const side of [-1,1])box(cabin,rose?0x94345a:0x537438,.51*side,1.87,1.524,.065,.083,.57)
  box(cabin,rose?0x94345a:lime?0x537438:0x80472c,0,1.86,z,1.43,.41,.14)
  if(typeof document==='undefined')return
  const canvas=document.createElement('canvas')

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {furnishings,type RoomPiece} from '../world/furniture.ts'
+import {applianceModel} from './appliances.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
@@ -113,8 +114,6 @@ function desk(p:T.Group,color:number){
  box(p,birch,0,.91,0,2.111,.122,1.136)
  box(p,color,.574,.691,.031,.799,.322,.958)
  oval(p,gold,.573,.677,.53,.079,.042,.044)
- box(p,cream,-.278,.991,.148,.589,.02,.387).rotation.y=.094
- carve('roseHeart',p,0xe85a55,-.286,1.005,.165,.059,.014,.057)
  for(const row of [0,1,2])box(p,[color,cream,0xd97640][row]!,.684,1.023+.096*row,-.16,.517,.102,.439).rotation.y=.06*row
  shape(p,cylinder,sea,-.756,1.099,-.269,.144,.266,.144)
  for(const i of [-1,0,1])box(p,i?gold:walnut,-.756+i*.066,1.247,-.263,.034,.399,.031).rotation.z=-i*.233
@@ -134,12 +133,44 @@ function piano(p:T.Group,color:number){
  }
 }
 
+const desks=new WeakMap<T.Group,T.Group[]>()
+function accessories(node:T.Group){
+ const paper=group(node),pc=group(node),flowers=group(node)
+ box(paper,cream,-.278,.991,.148,.589,.02,.387).rotation.y=.094
+ carve('roseHeart',paper,0xe85a55,-.286,1.005,.165,.059,.014,.057)
+ box(pc,night,-.076,1.39,-.235,.943,.62,.09)
+ box(pc,night,-.076,1.069,-.235,.1,.18,.08)
+ box(pc,night,-.076,.986,-.235,.4,.05,.27)
+ box(pc,night,-.076,.996,.27,.758,.045,.306)
+ for(let i=0;i<9;i++)for(let j=0;j<3;j++)box(pc,cream,-.39+i*.079,1.029,.175+j*.091,.065,.025,.075)
+ const display=group(pc,-.076,1.39,-.176)
+ display.name='desk-display'
+ display.visible=false
+ box(display,0x7ad8d1,0,0,0,.868,.548,.013)
+ carve('roseHeart',display,0xff5675,-.164,.028,.015,.127,.123,.016)
+ for(let i=0;i<3;i++)box(display,cream,.163,.104-i*.108,.017,.227,.038,.013)
+ for(let i=-1;i<=1;i++){
+  box(flowers,sea,-.1+i*.106,1.35,0,.018,.49,.018).rotation.z=-i*.337
+  for(let j=0;j<5;j++)oval(flowers,i?0xf899a2:gold,-.1+i*.184+.072*Math.sin(j*1.257),1.599-.06*i*i+.072*Math.cos(j*1.257),0,.058)
+ }
+ oval(flowers,cream,-.1,1.137,0,.213,.189,.213)
+ desks.set(node,[paper,pc,flowers])
+ paper.visible=flowers.visible=false
+}
 const models=[sofa,plant,bunny,stool,aquarium,gramophone,desk,piano]
 export function furnitureModel(parent:T.Object3D,index:number){
+ if(index>=8)return applianceModel(parent,index)
  const node=group(parent)
  node.name='furniture-'+index
  models[index]!(node,furnishings[index]!.color)
+ if(index===6||index===7){
+  const bench=group(node,0,0,1.002)
+  legs(bench,.297,.186,.484)
+  box(bench,walnut,0,.474,0,.85,.103,.606)
+  box(bench,index===6?sea:0x9c4050,0,.583,0,.838,.164,.611)
+ }
  batch(node)
+ if(index===6)accessories(node)
  return node
 }
 
@@ -150,22 +181,44 @@ export function indoorPieces(parent:T.Object3D){
  const ring=new T.Mesh(border,highlight)
  ring.visible=false
  parent.add(ring)
- return (pieces:RoomPiece[],selected=-1)=>{
-  for(const model of models.values())model.visible=false
+ const slides=new Map<T.Group,{start:T.Vector3,end:T.Vector3,angle:number,spin:number,age:number}>()
+ function draw(pieces:RoomPiece[],selected=-1,desk=1){
+  const kept=new Set(pieces.map(p=>p.index))
+  for(const [id,model] of models)if(!kept.has(id)){model.visible=false;slides.delete(model)}
   ring.visible=false
   for(const {index,x,z,turn} of pieces){
    let model=models.get(index)
+   const moving=!!model?.visible&&index===selected
    if(!model){model=furnitureModel(parent,index);models.set(index,model)}
    model.visible=true
-   model.position.set(x,0,z)
-   model.rotation.y=turn*Math.PI/2
+   const y=index===13?.052:0,angle=turn*Math.PI/2
+   if(moving&&(x!==model.position.x||z!==model.position.z||angle!==model.rotation.y)){
+    const spin=angle-model.rotation.y
+    slides.set(model,{start:model.position.clone(),end:new T.Vector3(x,y,z),angle:model.rotation.y,spin:Math.atan2(Math.sin(spin),Math.cos(spin)),age:0})
+   }else{
+    slides.delete(model)
+    model.position.set(x,y,z)
+    model.rotation.y=angle
+   }
+   desks.get(model)?.forEach((g,i)=>g.visible=desk===i)
    if(index===selected){
     const {w,d}=furnishings[index]!
     ring.scale.set(w*.61,1,d*.64)
-    ring.position.set(x,.066,z)
-    ring.rotation.y=model.rotation.y
+    ring.position.set(x,.106,z)
+    ring.rotation.y=angle
     ring.visible=true
    }
   }
  }
+ function tick(dt:number){
+  for(const [model,s] of slides){
+   s.age+=dt
+   const u=T.MathUtils.smoothstep(s.age,0,.29)
+   model.position.lerpVectors(s.start,s.end,u)
+   model.rotation.y=s.angle+s.spin*u
+   if(u===1)slides.delete(model)
+   else model.position.y+=.117*Math.sin(Math.PI*u)
+  }
+ }
+ return Object.assign(draw,{models,tick})
 }

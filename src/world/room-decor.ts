@@ -12,14 +12,29 @@ export const roomOptions={
 } as const
 export type RoomDecor=Record<keyof typeof roomOptions,number>
 export const roomParts=Object.keys(roomOptions) as (keyof RoomDecor)[]
-export const roomKey=(seat:number,house:number)=>'kkuik.room.v1.home.'+seat+'.'+house
+export const roomKey=(seat:number,house:number,room=0)=>'kkuik.room.v1.home.'+seat+'.'+house+(room?'.room.'+room:'')
+export const deskItems=['편지지','컴퓨터','꽃병']
+export const roomThemes=[
+ {name:'자작나무 숲',wall:5,floor:1,quilt:6,rug:1},
+ {name:'딸기 케이크',wall:4,floor:0,quilt:5,rug:5},
+ {name:'바다 별장',wall:1,floor:3,quilt:2,rug:2},
+ {name:'달빛 정원',wall:3,floor:2,quilt:4,rug:4},
+ {name:'꿀빛 오두막',wall:0,floor:0,quilt:3,rug:3}
+]
+export function roomTheme<T extends RoomDecor>(decor:T,index:number):T{
+ const theme=roomThemes[index]
+ if(!theme)return decor
+ const {wall,floor,quilt,rug}=theme
+ return {...decor,wall,floor,quilt,rug}
+}
 export function roomDefaults(house:number,guest=false):RoomDecor{
  if(guest===true&&(house===0||house===1))return {wall:4+house,floor:1,quilt:5+house,rug:5+house,bedside:2,cabinet:1}
  const cloth=house===1||house===2?house:0
  return {wall:0,floor:0,quilt:cloth,rug:cloth,bedside:0,cabinet:0}
 }
-export function roomDecor(raw:string|null,house:number,guest=false):RoomDecor{
- const decor=roomDefaults(house,guest)
+export function roomDecor(raw:string|null,house:number,guest=false,room=0):RoomDecor{
+ const base=roomDefaults(house,guest)
+ const decor=room?roomTheme(base,[0,0,4,3][room]??0):base
  if(!raw)return decor
  try{
   const saved=JSON.parse(raw)

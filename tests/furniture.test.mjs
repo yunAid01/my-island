@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import {validProfile} from '../server/profile-state.js'
 import {openProfile} from '../src/render/profile.ts'
 import {decorationBook} from '../src/render/room-book.ts'
-import {roomDefaults} from '../src/world/room-decor.ts'
+import {roomDefaults,roomTheme} from '../src/world/room-decor.ts'
 import {settlement} from '../src/world/settlement.ts'
 import {housePlan} from '../src/world/house-plan.ts'
-import {buyFurniture,canPlace,firstSpace,furnishings,furnitureBlocks,roomPieces} from '../src/world/furniture.ts'
+import {houseKey,validRoomKey} from '../src/world/indoor-presence.ts'
+import {buyFurniture,targetPiece,furnitureAvailable,canPlace,firstSpace,furnishings,furnitureBlocks,roomPieces} from '../src/world/furniture.ts'
 
 test('each furniture design unlocks once per profile and invalid inventory does not discard savings',async()=>{
  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
@@ -14,10 +15,10 @@ test('each furniture design unlocks once per profile and invalid inventory does 
  s.miles=0
  assert.ok(buyFurniture(s,0))
  assert.equal(s.furniture,undefined)
- s.miles=20000
+ s.miles=50000
  for(const [i,{price}] of furnishings.entries()){
   const before=s.miles
-  assert.equal(buyFurniture(s,i),'')
+  assert.equal(buyFurniture(s,i,Date.UTC(2026,11,23),1),'')
   assert.ok(buyFurniture(s,i))
   assert.equal(s.miles,before-price)
  }
@@ -46,6 +47,8 @@ test('furniture keeps each door, character and fixture accessible, including aft
   }
   const pieces=[]
   for(const i of furnishings.keys()){
+   assert.ok(firstSpace(plan,[],i,here))
+   if(i>=8)continue
    const item=firstSpace(plan,pieces,i,here)
    assert.ok(item,'item '+i+' fits in room '+level)
    pieces.push(item)
@@ -70,4 +73,30 @@ test('furniture positions are per room and player, with cancel, store, and reloa
  book.save(1,0,{...draft,pieces:[]})
  assert.deepEqual(read(1,0).pieces,[])
  assert.equal(read(1,0).wall,2)
+})
+
+test('seasonal and festival items only unlock during the right event',()=>{
+ const s={miles:5000},winter=Date.UTC(2026,10,30,15)
+ assert.ok(buyFurniture(s,19,winter-1))
+ assert.ok(buyFurniture(s,20,winter,0))
+ assert.equal(s.miles,5000)
+ assert.equal(furnitureAvailable(19,winter,0),'')
+ assert.equal(buyFurniture(s,20,winter,1),'')
+ assert.equal(buyFurniture(s,19,winter,0),'')
+})
+
+test('extensions preserve an independent theme and desk choice and expose reachable furniture',()=>{
+ const data=new Map(),book=decorationBook({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)})
+ assert.throws(()=>housePlan(1,2))
+ const lounge=housePlan(3),study=housePlan(3,1)
+ const desk={index:6,x:0,z:0,turn:1},rug={index:13,x:0,z:1.5,turn:0}
+ assert.equal(validRoomKey(houseKey(1,3,1)),true)
+ assert.notEqual(houseKey(1,3,1),houseKey(1,3))
+ assert.ok(canPlace(study,[desk],rug))
+ assert.ok(!furnitureBlocks([rug],0,0))
+ assert.equal(targetPiece(study,[desk,rug],2,0),desk)
+ const design={...roomTheme(roomDefaults(1),3),desk:2,pieces:[desk,rug]}
+ book.save(1,1,design,1)
+ assert.deepEqual(book.read(1,1,study,[6,13]),design)
+ assert.deepEqual(book.read(1,1,lounge,[6,13]).pieces,[])
 })

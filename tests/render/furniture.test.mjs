@@ -9,7 +9,8 @@ test('every preview fits the same footprint as its full-size room model, which c
  for(const [i,item] of furnishings.entries()){
   const model=furnitureModel(new T.Scene(),i)
   const box=new T.Box3().setFromObject(model)
-  assert.ok(box.max.y>.38&&Math.abs(box.min.y)<.06,item.name+' meets the floor')
+  const height=i===13?box.max.y>.02&&box.max.y<.045:box.max.y>.38
+  assert.ok(height&&Math.abs(box.min.y)<.06,item.name+' meets the floor')
   assert.ok(Math.max(box.max.x,-box.min.x)<=item.w/2+.025,item.name+' width')
   assert.ok(Math.max(box.max.z,-box.min.z)<=item.d/2+.025,item.name+' depth')
   draw([{index:i,x:1,z:2,turn:1}],i)

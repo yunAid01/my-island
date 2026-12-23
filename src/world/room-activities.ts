@@ -8,6 +8,7 @@ export function roomTarget(plan:HousePlan,x:number,z:number):RoomTarget|undefine
  if(Math.abs(x)<=1.28&&z>=plan.entry-.24)return 'door'
  let closest:RoomTarget|undefined,reach=1.24
  for(const key of ['bed','dresser','books','tea','fire'] as const){
+  if(plan.room&&(key==='bed'||key==='dresser'))continue
   const part=plan[key]
   if(!part)continue
   const distance=Math.hypot(Math.max(0,Math.abs(x-part.x)-part.w/2),Math.max(0,Math.abs(z-part.z)-part.d/2))

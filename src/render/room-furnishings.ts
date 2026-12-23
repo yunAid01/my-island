@@ -62,7 +62,7 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  const wall=paint(),floorA=paint(),floorB=paint(),quilt=paint(),rug=paint()
  const shadows=group(room)
  shadows.name='furniture-shadows'
- for(const part of [bed,dresser,plan.tea,plan.books,plan.fire]){
+ for(const part of plan.pieces){
   if(!part)continue
   const mat=new T.Mesh(shadePlane,shadeMaterial)
   mat.position.set(part.x+.1,.013,part.z+.11)
@@ -87,8 +87,8 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
   for(let i=0;i<depth;i++)box(shell,ivory,(width/2-.115)*side,.616,i+.5-depth/2,.062,.788,.07)
  }
  box(shell,0xac683a,0,.13,.138-depth/2,width-.3,.26,.09)
- box(shell,ivory,bed.x,.82,bed.z+.56,2.65,.32,2.79).material=quilt
- for(const z of [-.615,1.665,1.752])box(shell,ivory,bed.x,.981,bed.z+z,2.604,.022,.044)
+ if(!plan.room)box(shell,ivory,bed.x,.82,bed.z+.56,2.65,.32,2.79).material=quilt
+ if(!plan.room)for(const z of [-.615,1.665,1.752])box(shell,ivory,bed.x,.981,bed.z+z,2.604,.022,.044)
  const mat=group(shell,0,0,.62)
  mat.scale.set(width/10,1,depth/8)
  shape(mat,weave,ivory,0,.014,0,2.38,.027,1.8).material=rug
@@ -110,17 +110,17 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  box(clock,brass,.156,.137,.36,.447,.046,.05).rotation.z=.723
  oval(clock,0x9e5b36,0,0,.41,.078)
  // The floating shelf and its brackets stay inside the bed footprint.
- box(shell,0xb47545,bed.x-1.44,1.42,bed.z+.58,.93,.12,1.23)
- for(const s of [-1,1])box(shell,0x975633,bed.x-1.66,1.251,bed.z+.58+s*.4,.46,.09,.084).rotation.z=.53
+ if(!plan.room)box(shell,0xb47545,bed.x-1.44,1.42,bed.z+.58,.93,.12,1.23)
+ if(!plan.room)for(const s of [-1,1])box(shell,0x975633,bed.x-1.66,1.251,bed.z+.58+s*.4,.46,.09,.084).rotation.z=.53
  batch(shell)
- const bedside=shelf(room,'bedside',bed.x-1.44,1.48,bed.z+.58)
- const cabinet=shelf(room,'cabinet',dresser.x+.81,1.2,dresser.z+.11)
+ const bedside=plan.room?undefined:shelf(room,'bedside',bed.x-1.44,1.48,bed.z+.58)
+ const cabinet=plan.room?undefined:shelf(room,'cabinet',dresser.x+.81,1.2,dresser.z+.11)
  return (d:RoomDecor)=>{
   wall.color.setHex(roomOptions.wall[d.wall]![1])
   const plank=roomOptions.floor[d.floor]!
   floorA.color.setHex(plank[1]);floorB.color.setHex(plank[2])
   quilt.color.setHex(roomOptions.quilt[d.quilt]![1])
   rug.color.setHex(roomOptions.rug[d.rug]![1])
-  bedside(d.bedside);cabinet(d.cabinet)
+  bedside?.(d.bedside);cabinet?.(d.cabinet)
  }
 }

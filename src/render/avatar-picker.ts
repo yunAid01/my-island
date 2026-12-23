@@ -154,7 +154,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  const title=stage.querySelector('strong')!,detail=stage.querySelector('span')!
  let view:ReturnType<typeof mirror>|undefined
  let selected=0,owner:Seat=0
- const choices=avatarRoster(seatRole(seat()))
+ let choices=avatarRoster(seatRole(seat()))
  roster.style.setProperty('--count',String(choices.length))
  const index=()=>{const key=get();return Math.max(0,choices.findIndex(choice=>choice.key===key))}
  const label=(i:number)=>choices[i]!.id==='default'?seatNames()[seat()]:choices[i]!.name
@@ -167,7 +167,12 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
   view?.show(owner,key)
  }
- const cards=choices.map(({id,name,tint},i)=>{
+ let cards:HTMLButtonElement[]=[]
+ function rosterFor(role:number){
+  choices=avatarRoster(role)
+  roster.style.setProperty('--count',String(choices.length))
+  roster.replaceChildren()
+  cards=choices.map(({id,name,tint},i)=>{
   const card=document.createElement('button')
   card.dataset.avatar=id
   card.style.setProperty('--card',tint)
@@ -175,7 +180,8 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   card.onclick=()=>select(i)
   roster.append(card)
   return card
- })
+  })
+ }
  const rotate=panel.querySelector<HTMLButtonElement>('[data-turn]')!
  rotate.onclick=()=>view?.rotate()
  panel.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>panel.close()
@@ -188,6 +194,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   if(panel.open)return
   reset()
   owner=seat()
+  rosterFor(seatRole(owner))
   view??=mirror(stage)
   rotate.hidden=!view
   cards.forEach((b,i)=>{
@@ -201,6 +208,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   cards[selected]!.focus({preventScroll:true})
  }
  function button(host:HTMLElement){
+  choices=avatarRoster(seatRole(seat()))
   const entry=document.createElement('button')
   entry.id='openAvatars'
   const current=index()
