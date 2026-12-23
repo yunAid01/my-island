@@ -1,8 +1,11 @@
+import {validEnrollment} from './enrollment.ts'
+import {validSnack,type Snack} from './snack.ts'
+import {workDuration,validHarvestCrop} from './farm-motion.ts'
 import {isVehicle,type Vehicle} from './garage.ts'
 import {validOutfit} from './player-clothes.ts'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validYard,type Yard} from './yard.ts'
-import {validOutfits,type PetOutfits} from './pet-looks.ts'
+import {validOutfits,type PetId,type PetOutfits} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {residents} from './neighbors.ts'
 import {validRoomKey,type RoomKey} from './indoor-presence.ts'
@@ -13,9 +16,10 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={room?:RoomKey,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={room?:RoomKey,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
-const roomFields=new Set(['role','zone','room','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
+const canSnack=(zone:Pose['zone'])=>zone==='room'||zone==='home'
+const roomFields=new Set(['role','zone','room','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -24,6 +28,9 @@ export function publicPose(p:Pose):Pose{
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
+  ...(canSnack(zone)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
+  ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
+  ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
   ...(p.vehicle?{vehicle:p.vehicle}:{}),...(p.wearing&&validOutfit(p.wearing)?{wearing:p.wearing}:{})}
 }
 function validFishing(p:FishingPose){
@@ -38,6 +45,9 @@ export function readPose(value:unknown,role:number):Pose|null{
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&Object.keys(p).some(key=>!roomFields.has(key)))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
+ if(p.snack!==undefined&&(!canSnack(p.zone)||!validSnack(p.snack)))return null
+ if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
+ if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=residents.length))||
   (p.wearing!==undefined&&!validOutfit(p.wearing))||
   (p.vehicle!==undefined&&(!isVehicle(p.vehicle)||p.zone==='room'||p.zone==='travel'||p.action!==''))||
@@ -54,7 +64,7 @@ export function readPose(value:unknown,role:number):Pose|null{
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
-  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>2)return null
+  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
  return p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0

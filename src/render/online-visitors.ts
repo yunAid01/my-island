@@ -1,3 +1,5 @@
+import {workDuration} from '../world/farm-motion.ts'
+import {advanceSnack} from '../world/snack.ts'
 import * as T from 'three'
 import {samePlace,peerLift,type Pose} from '../world/pair.ts'
 import type {Region} from '../world/terrain.ts'
@@ -51,12 +53,13 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool)
    const move=p.action
-   const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<1.65?move:''
-   actor.work(task,age)
+   const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
+   actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
    if(isWeapon(move))actor.strike(move,age)
    actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,0)
    ride(p.vehicle,t,step)
+   if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
    shadow(lift)
