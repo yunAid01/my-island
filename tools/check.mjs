@@ -532,7 +532,7 @@ try{
   assert.equal(await page.innerText('#postOffice .words'),'오늘은 유치원에서 같이 놀자!')
   await page.click('#postOffice .closePost')
   console.log('nursery',width)
-  await page.keyboard.press('KeyM')
+  await page.click('#openIsleMap')
   await page.click('#isleMap [data-walk=nursery]')
   await page.waitForSelector('#use:has-text("복슬이 유치원")',{timeout:60000})
   await page.click('#use')
