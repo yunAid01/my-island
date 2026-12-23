@@ -2,6 +2,7 @@ import {clueFor} from '../world/island-tale.ts'
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
+import {wildHealth} from './wild-health.ts'
 import {neighborCottage} from './neighbor-cottage.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
@@ -49,9 +50,10 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   }
   parent.add(model)
   const move=i>=residents.length&&!rare?monster(model,id,(i-residents.length)%2):null
+  const health=move?wildHealth(model,(i-residents.length)%2===1):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span)
-  return {model,p,rare,move,perform}
+  return {model,p,rare,move,perform,health}
  })
  batch(houses)
  let last=-1
@@ -92,10 +94,12 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     perform(t,u,v,model.rotation.y,speed,dist<4,look,floorAt,y)
    }else model.rotation.y=dist<4?face:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
    model.position.set(u/span,(y+float)/rise,v/span)
+   actor.health?.sample(t,dist,!!player)
+   if(!model.visible||actor.health?.hp===0)return
    if(!rare&&dist<range){
     range=dist;local={name:p.name,x:u,z:v,index:i,model}
    }
-   if(dist<nearest&&model.visible){
+   if(dist<nearest){
     nearest=dist
     indicator=neighbor?p.name+'  ·  '+(clueFor(id,i)?.line??(meet>.36?pair!.name+'랑 산책 중이야!':'우리 마을에 온 걸 환영해!')):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }
