@@ -1,8 +1,13 @@
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
-import {equipMenu,toolGuide} from './equip-menu.ts'
+import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
 const styleText=`
+.equip .relicShelf{margin:10px 0;padding:9px 12px;background:#f7e5b2;border-radius:16px;text-align:left;grid-column:1/-1}
+.equip .relicShelf summary{cursor:pointer;color:#70452b;font-size:14px;padding:4px;font-weight:800}
+#toolBelt .relicShelf button,.equip .relicShelf button{width:100%;padding:8px 10px;font-size:13px;background:#fff9e5;color:#58376b;margin:4px 0;border-radius:12px}
+.equip .relicShelf button[aria-pressed=true]{background:#e0f1d8;color:#205e4c}
+
 #game #handTools{position:absolute;left:calc(var(--edge,5vw) + 57px);bottom:calc(max(33px,6vh) + 132px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 7px;min-height:44px;border:2px solid #fffded;background:#fff2cc;color:#593f32;box-shadow:0 3px #d5a66d,0 5px 8px #35201438;border-radius:21px 17px 21px 16px;white-space:nowrap;font-size:13px;line-height:1.17}
 #game #handTools svg{width:27px;transform:rotate(-9deg)}
 #game #handTools small{display:block;font-size:10px;color:#206455}
@@ -52,7 +57,7 @@ const styleText=`
 }
 `
 
-export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void){
+export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare){
  const style=document.createElement('style')
  style.textContent=styleText
  document.head.append(style)
@@ -80,11 +85,12 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   const r=panel.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
  }
- let last:Tool|undefined
+ let last=''
  function refresh(){
   const id=equipped()
-  if(id===last)return
-  last=id
+  const key=id+'/'+stock.relics?.sword+'/'+stock.relics?.spear+'/'+stock.forged?.length
+  if(key===last)return
+  last=key
   const {svg,name,label,desc}=toolGuide(id,stock)
   trigger.innerHTML=svg+'<span>'+name+'<small>도구 바꾸기</small></span>'
   trigger.setAttribute('aria-label','도구 바꾸기 · 현재 '+label)
@@ -94,7 +100,7 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   if(panel.open)return
   reset()
   gear.replaceChildren()
-  equipMenu(gear,stock,equipped(),tool=>{choose(tool);refresh()},true)
+  equipMenu(gear,stock,equipped(),tool=>{choose(tool);refresh()},true,select)
   purchase.hidden=stock.axe&&stock.can
   panel.showModal()
   gear.scrollTop=0

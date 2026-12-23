@@ -1,3 +1,4 @@
+import type {IslandId} from '../world/islands.ts'
 import {poseAvatar} from './player-avatar.ts'
 import type {Harvest} from './harvest.ts'
 import {snackMotion} from './snack-motion.ts'
@@ -159,7 +160,7 @@ export function friend(scene:T.Scene,park:boolean){
   prepareRide(t)
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   seated.pose(inverse,sit)
- },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
+ },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId){
   tasting?.hide()
   casting=false
   seated.rig.visible=false;head.rotation.y=0
@@ -184,6 +185,6 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
   })
-  held.update(tool,t,swing)
+  held.update(tool,t,swing,relic)
  }}
 }
