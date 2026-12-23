@@ -1,11 +1,13 @@
+import {spanFor} from './scale.ts'
 import {fields} from './fields.ts'
+import {habitatLimit} from './forage-save.js'
 import {nearOrchard} from './orchard.ts'
 import {nearMeadow} from './meadow.ts'
 import {nearStage} from './concert.ts'
 import {nearYard} from './yard.ts'
 import {settle} from './community.ts'
 import {ground} from './journey.ts'
-import {span,harbor} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
 
 export const kinds={
@@ -25,13 +27,14 @@ export function visibleWildlife(ordinal:number){
  return ordinal%5===0||ordinal%5===2||ordinal%5===4
 }
 export function habitat(id:Region,seed:number){
+ const span=spanFor(id)
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
  let state=seed+493
  const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
  const lots=settle(id,seed).residents
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)
- for(let i=0;i<4600&&result.length<(id==='home'?505:272);i++){
+ for(let i=0;i<4600&&result.length<(id==='home'?habitatLimit:272);i++){
   const local=i<26
   const x=local?port.x+(rnd()-.5)*19:(rnd()*2-1)*radius
   const z=local?port.start-rnd()*14:(rnd()*2-1)*radius

@@ -1,3 +1,4 @@
+import {spanFor} from '../src/world/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fish,choose,Cast,restore,record,release} from '../src/world/fishing.ts'
@@ -19,7 +20,7 @@ test('all islands offer twelve reachable species with distinct day, night and ra
 test('a real shoreline, river, oasis and inland pool can be fished without a dock',()=>{
  assert.equal(waterTarget('home',0,0,0,0),null)
  assert.equal(waterTarget('home',0,19.52*span,0,1.57)?.kind,'sea')
- assert.equal(waterTarget('desert',0,0,3.6*span,Math.PI)?.kind,'lake')
+ assert.equal(waterTarget('desert',0,0,3.6*spanFor('desert'),Math.PI)?.kind,'lake')
  for(const id of ['sky','moon','home']){
   const p=pond(id)
   assert.equal(ground(id,0,p.x,p.z),null)

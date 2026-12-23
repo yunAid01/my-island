@@ -1,19 +1,16 @@
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
-import {bottaReserved} from '../world/botta-village.ts'
-import {garageReserved} from '../world/village-garage.ts'
+import {homeReserved,remaining,regrow} from '../world/forage.ts'
+import type {Forage} from '../world/forage-save.js'
 import {sceneryBatch} from './scenery-pass.ts'
 import {atelierGeometry} from './atelier.ts'
 import {meadow} from './meadow-data.ts'
-import {barbecueReserved} from '../world/barbecue.ts'
-import {tailorReserved} from '../world/tailor-shop.ts'
 import {tintGeometry} from './finishes.ts'
 import {wildlife,wildlifeGeometry,type WildlifePart} from './wildlife.ts'
 import {approach,type Visitor} from './wildlife-reaction.ts'
 import * as T from 'three'
 import {habitat,visibleWildlife} from '../world/biome.ts'
-import {nurseryReserved} from '../world/boksul-yard.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {span,rise} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
@@ -31,7 +28,7 @@ const colors={
  moon:[0x596098,0xe3eeff,0xb59afa,0xedb5ff,0x897ff1,0xffdd83],
  squirrel:[0xa35133,0x463337,0xfff2da,0xffc955,0xea7034,0xb46532]
 }
-export function life(parent:T.Object3D,id:Region,seed:number){
+export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>Forage|undefined){
  const points=habitat(id,seed),buckets=new Map<WildlifePart|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
  const forge=id==='home'?null:forgeSite(id,seed)
  const roads=id==='home'?null:islandPaths(id,seed)
@@ -43,12 +40,13 @@ export function life(parent:T.Object3D,id:Region,seed:number){
  const seen=[0,0,0,0,0,0]
  let wildlifeCount=0
  const dark=0x372739,cream=0xffecd0
- for(const {x,y,z,yaw,index:i,kind} of points){
+ let pouch:Forage|undefined,now=0
+ for(const [slot,{x,y,z,yaw,index:i,kind}] of points.entries()){
   const animal=i===1||i===2||id==='deep'&&i===5
   const ordinal=seen[i]!
   seen[i]=ordinal+1
   if(animal&&!visibleWildlife(ordinal))continue
-  if(id==='home'&&(nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)))continue
+  if(id==='home'&&homeReserved(x,z))continue
   if(monument&&skylineReserved(monument,x,z,.3))continue
   if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
   if(animal)wildlifeCount++
@@ -62,6 +60,12 @@ export function life(parent:T.Object3D,id:Region,seed:number){
    rig.matrixAutoUpdate=false
    rig.matrix.copy(base.matrix)
    return rig
+  }
+  function pickup(root:T.Object3D){
+   const left=remaining(pouch,slot,now)
+   const age=left?Math.min(1,(regrow-left)/420):0
+   root.position.y=age*(1.8-.75*age)
+   root.scale.setScalar(1-age*age)
   }
   function piece(cut:WildlifePart|Flora,c:number,u:number,v:number,w:number,a:number,b=a,d=a,angle=0,joint?:T.Object3D){
    obj.position.set(u,v,w);obj.scale.set(a,b,d);obj.rotation.set(0,0,angle);obj.updateMatrix()
@@ -110,6 +114,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
     const {side,front}=sense(p)
     const wind=amplitude*(Math.sin(t*1.55+phase)+.32*Math.sin(t*3.36+phase*2))
     stem.rotation.set(-.36*front,0,wind+.36*side)
+    if(id==='home'&&i===3)pickup(stem)
     rig.updateMatrixWorld(true)
    })
    if(i===3){
@@ -126,8 +131,14 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   }else{
    const hue=id==='home'?0xffffff:id==='ice'?0xb5e9ff:id==='moon'?0xdbbcff:0xffdbbf
    const size=.78+.16*Math.sin(x+z)
-   piece(ordinal%3?'toadstool':'bellcap',hue,0,0,0,size,size,size)
-   if(ordinal%3===2)piece('bellcap',hue,.34,.02,.15,.5,.53,.5,-.22)
+   const clump=id==='home'?new T.Object3D():undefined
+   if(clump){
+    const rig=anchor()
+    rig.add(clump)
+    animate.push(()=>{pickup(clump);rig.updateMatrixWorld(true)})
+   }
+   piece(ordinal%3?'toadstool':'bellcap',hue,0,0,0,size,size,size,0,clump)
+   if(ordinal%3===2)piece('bellcap',hue,.34,.02,.15,.5,.53,.5,-.22,clump)
   }
  }
  parent.userData.wildlifeCount=wildlifeCount
@@ -164,5 +175,9 @@ export function life(parent:T.Object3D,id:Region,seed:number){
  // Evaluate from the supplied clock, including on return from a hidden island.
  const pose=(t:number,p?:Visitor)=>{for(const update of animate)update(t,p)}
  pose(0)
- return (t:number,p?:Visitor)=>{if(parent.visible)pose(t,p)}
+ return (t:number,p?:Visitor)=>{
+  if(!parent.visible)return
+  if(readForage){pouch=readForage();now=Date.now()}
+  pose(t,p)
+ }
 }

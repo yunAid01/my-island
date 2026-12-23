@@ -2,6 +2,7 @@ import {atelierMesh} from './atelier.ts'
 import {trophy} from './trophy.ts'
 import {castAction} from './cast-action.ts'
 import {scoopNet} from './cast-net.ts'
+import {bugModel} from './insect-model.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
@@ -26,6 +27,9 @@ export function angling(scene:T.Scene){
  batch(float)
  const fish=group(root),display=trophy(fish)
  fish.name='cast-catch'
+ const specimen=group(root)
+ specimen.name='net-insect'
+ const specimens=new Map<number,ReturnType<typeof bugModel>>()
  const stars=Array.from({length:7},()=>carve('spark',root,gold,0,0,0,.12,.15,.075))
  const pool=group(root,0,0,3.45)
  pool.name='cast-ripples'
@@ -58,7 +62,7 @@ export function angling(scene:T.Scene){
  }
  const wetPoint=new T.Vector3()
  let last:Phase='idle',strikeYaw=0
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false)=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(phase==='idle'||!actor.visible){last='idle';return}
   root.position.copy(actor.position)
@@ -121,7 +125,23 @@ export function angling(scene:T.Scene){
    }
    rig.instanceMatrix.needsUpdate=true
   }
-  fish.visible=landed&&(!net||t>=.236)
+  fish.visible=insect===undefined&&landed&&(!net||t>=.236)
+  specimen.visible=insect!==undefined
+  if(insect!==undefined&&hoop){
+   let bug=specimens.get(insect)
+   if(!bug){
+    bug=bugModel(insect)
+    specimens.set(insect,bug)
+    specimen.add(bug.root)
+   }
+   for(const child of specimen.children)child.visible=child===bug.root
+   const raise=ease((t-.48)/.48)
+   specimen.position.lerpVectors(wetPoint,hoop,ease(t/.21)).lerp(frame.palms,raise)
+   specimen.position.y+=.14+.17*raise
+   specimen.rotation.x=.46*raise
+   specimen.scale.setScalar(1+.56*raise)
+   bug.flap(t)
+  }
   if(fish.visible){
    const mouth=display(name,color,t+.46*reel)
    const take=net?ease((t-.54)/.353):ease((t-.8)/.23)
@@ -151,7 +171,7 @@ export function angling(scene:T.Scene){
   pool.position.copy(wetPoint)
   const impact=net?t-.181:phase==='cast'?t-.69:phase==='wait'?t+.01:t
   const fade=landed||miss?1-ease(impact/.689):1
-  pool.visible=impact>=0&&fade>0
+  pool.visible=insect===undefined&&impact>=0&&fade>0
   if(!pool.visible)return
   ripples.forEach((r,i)=>{
    const age=(impact*(phase==='bite'?1.54:.71)+i/3)%1
