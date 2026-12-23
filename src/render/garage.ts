@@ -119,5 +119,5 @@ export function garage(ctx:Host){
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }
- return {button,show,open:()=>panel.open,current,dismount,toggle}
+ return {button,show,preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
 }
