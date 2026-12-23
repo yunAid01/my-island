@@ -2,7 +2,7 @@ import {slideHeight,stepRise} from '../world/nursery-course.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {nursery,yardCenter} from '../world/boksul-yard.ts'
+import {nursery,nurseryLayout,yardCenter} from '../world/boksul-yard.ts'
 import {rise,span} from '../world/harbor.ts'
 import {group,shape} from './toys.ts'
 
@@ -205,10 +205,30 @@ function sign(root:T.Group){
  name.position.set(0,2.69,-3.233)
  root.add(name)
 }
+// Mark the play zones with low, clean mats; nothing protrudes into the walking lane.
+function grounds(p:T.Group){
+ for(const zone of nurseryLayout.zones){
+  block(p,0xd8b87e,zone.x,.006,zone.z,zone.w+.09,.035,zone.d+.09)
+  block(p,zone.color,zone.x,.025,zone.z,zone.w,.032,zone.d)
+  for(const side of [-1,1])block(p,milk,zone.x+side*(zone.w*.5-.05),.046,zone.z,.075,.016,zone.d-.14)
+ }
+ const path=nurseryLayout.path
+ block(p,0xe5bf8d,path.x,.016,path.z,path.w,.038,path.d)
+ for(let i=0;i<6;i++){
+  const tile=path.z-path.d*.5+(i+.5)*path.d/6
+  block(p,i%2?0xf1d4a1:milk,path.x,.037,tile,path.w-.25,.027,path.d/6-.06)
+ }
+ const court=nurseryLayout.court
+ shape(p,clock,0xffd68c,court.x,.012,court.z,court.r,.032,court.r)
+ shape(p,clock,0xf9e9c7,court.x,.031,court.z,court.r-.10,.024,court.r-.10)
+ // Rear step joins the school entrance without narrowing the gate.
+ block(p,0xe5bf8d,0,.016,-3.13,2.45,.041,1.15)
+}
 export function boksulYard(home:T.Scene){
  const lawn=group(home,yardCenter.x/span,0,yardCenter.z/span)
  lawn.name='boksul-yard'
  lawn.scale.set(1/span,1/rise,1/span)
+ build(lawn,'grounds',grounds)
  build(lawn,'school',school)
  build(lawn,'fence',fence)
  build(lawn,'slide',slide)

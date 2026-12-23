@@ -5,7 +5,7 @@ import {validProfile} from '../server/profile-state.js'
 import {insects,bugAt,catchBug,donateBug,readyAfter,nearBug} from '../src/world/insects.ts'
 import {readPose,publicPose} from '../src/world/pair.ts'
 import {ground} from '../src/world/journey.ts'
-import {forageSites} from '../src/world/forage.ts'
+import {forageSites,homeReserved} from '../src/world/forage.ts'
 
 test('walk-up spots lead to six distinct, reachable bugs at every wing phase',()=>{
  const s=settlement(null)
@@ -13,6 +13,7 @@ test('walk-up spots lead to six distinct, reachable bugs at every wing phase',()
  assert.equal(new Set(insects.map(p=>p.name)).size,6)
  for(const [i,spot] of insects.entries()){
   assert.ok(flowers.some(p=>Math.hypot(p.x-spot.x,p.z-spot.z)<.1),spot.name)
+  assert.ok(!homeReserved(spot.x,spot.z),spot.name)
   const p={x:spot.x,z:spot.z+1.6}
   assert.notEqual(ground('home',0,p.x,p.z),null)
   for(let time=0;time<30;time+=.5)assert.equal(nearBug(s,p,time,5000)?.i,i)

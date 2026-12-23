@@ -1,3 +1,4 @@
+import {station,stationDoor} from '../world/city.ts'
 import {spanFor,expeditionScale} from '../world/scale.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import type {IslandId} from '../world/islands.ts'
@@ -37,7 +38,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  const p=peer()
  if(!p)return {status:'접속을 기다리는 중'}
  if(p.zone==='room')return {status:'집 안에 있어요'}
- if(p.zone==='travel')return {status:p.park?'놀이공원에 있어요':'항해 중이에요'}
+ if(p.zone==='travel')return {status:p.city?'미래도시에 있어요':p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
  const place=title(p.zone)+(p.zone===id?' · 이전 항로':'')
  return {status:place+' · '+(id==='home'?'왼쪽 위 이름을 눌러 따라가세요':'본섬으로 돌아가서 합류하세요')}
@@ -56,6 +57,7 @@ function projection(id:Region,town=false){
  return {x,z,scale}
 }
 const places={
+ station:{label:'꾸익역',ink:'#367f82'},
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
@@ -77,6 +79,7 @@ export function mainHomeGuide(role:number):Guide{
 }
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
+  {key:'station',...places.station,marker:station,goal:stationDoor},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},

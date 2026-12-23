@@ -1,7 +1,12 @@
 export const shops=[
- {id:'cafe',name:'별콩 커피',x:-17.9,z:23.4,door:{x:-17.9,z:26.2}},
- {id:'furniture',name:'나뭇결 가구점',x:-26.5,z:6.7,door:{x:-26.5,z:9.85}}
+ {id:'cafe',name:'별콩 커피',x:-19,z:31,door:{x:-19,z:33.8}},
+ {id:'furniture',name:'나뭇결 가구점',x:-27,z:31,door:{x:-27,z:34.15}}
 ] as const
+// South-facing shops share a pedestrian street, clear of farm plots and orchard.
+export const marketLane={left:-31,right:-3,z:34.35,halfWidth:1.15} as const
+export function marketReserved(x:number,z:number,margin=0){
+ return x>=marketLane.left-margin&&x<=marketLane.right+margin&&Math.abs(z-marketLane.z)<=marketLane.halfWidth+margin
+}
 export const streetCorner={x:2.15,z:-5.3}
 export function streetLight(epochMs:number){
  const hour=((epochMs/3600000+9)%24+24)%24

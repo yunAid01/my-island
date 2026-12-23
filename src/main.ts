@@ -13,6 +13,8 @@ import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
 import {fairTable} from './render/fair-table.ts'
+import {cityTour,countryStation} from './render/city.ts'
+import {stationBlocked,nearStation,stationDoor} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
@@ -153,6 +155,7 @@ const stage=concertStage(home)
 tailorShop(home)
 const showroom=villageGarage(home)
 const daycare=nursery(home)
+countryStation(home)
 let yardFocus=0
 const park=barbecuePark(home,barbecueCenter.x,barbecueCenter.z)
 let skewer:{portable?:boolean,bite:Snack,start:number,seat:number,yaw:number}|undefined
@@ -217,7 +220,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(firPortrait){
   setFir(false)
@@ -336,7 +339,7 @@ const garden=profile&&token?sharedGarden(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
-const builtSites=(x:number,z:number)=>storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
+const builtSites=(x:number,z:number)=>stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
 const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
  const home=tour.trip.where()==='home'
@@ -385,7 +388,7 @@ const belt=handTools(studio.state(),()=>tools[active]!,hold,()=>{
  else notice('본섬으로 돌아가서 마일 상점에 들러 줘.')
 },reset,swapRare)
 const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:studio.save,reset,
- canEat:()=>!room.inside()&&!fair.open()&&!vehicleBusy()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!studio.working()&&!skewer&&!angler.busy()&&!fun.packet(clock.elapsedTime).action,
+ canEat:()=>!room.inside()&&!fair.open()&&!city.open()&&!vehicleBusy()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!studio.working()&&!skewer&&!angler.busy()&&!fun.packet(clock.elapsedTime).action,
  eat:kind=>{
   reset()
   skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}
@@ -405,7 +408,7 @@ function equip(host:HTMLElement){
  host.append(story)
 }
 function captureSpot(){
- if(!profile||profile.locked()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||walks.busy()||angler.casting())return
+ if(!profile||profile.locked()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
@@ -449,6 +452,20 @@ const tables=fairTable(live?role:null)
 const fair=themePark({online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
+const city=cityTour({role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
+ leave:()=>notice('꾸익역에 도착했어!')})
+function rideCity(){
+ if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||fair.open()||city.open()||walks.busy()||studio.working()||angler.busy()||room.inside())return
+ rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear()
+ captureSpot() // store the valid home platform before a transient journey
+ city.enter()
+}
+const stationTrip=document.createElement('button')
+stationTrip.id='cityTrain'
+stationTrip.textContent='꾸익역 · 미래도시 열차'
+stationTrip.onclick=()=>{el('fold').click();if(tour.visible())el('back').click()
+ if(tour.trip.where()==='home'&&!walks.busy()&&!tour.trip.busy())walk(stationDoor.x,stationDoor.z,rideCity)}
+el('chart').querySelector('.legend > div')!.append(stationTrip)
 function sailToPark(){
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||walks.busy()||studio.working()||angler.busy()||room.inside()){
   notice('본섬에서 산책할 때 배를 타러 가자.');return
@@ -466,7 +483,7 @@ const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsed
  get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const pair=live?together(live.partner,
- ()=>!fair.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
+ ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
  tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0):null
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(walks.busy()||tour.trip.busy()||tour.visible()||room.inside()||angler.busy()||studio.working())return
@@ -489,7 +506,7 @@ if(profile){
 }
 el('tools').onclick=()=>studio.show()
 el('view').addEventListener('click',e=>{
- if(walks.busy()||room.inside()||tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
+ if(city.open()||fair.open()||walks.busy()||room.inside()||tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
  const rect=el('view').getBoundingClientRect()
  const lens=zoom===1?walkLens:camera
  let best=Infinity,picked=-1
@@ -529,7 +546,7 @@ let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
 let conversation=0,groupFraming=0
 const visitEye=new T.Vector3(),visitAim=new T.Vector3()
-const orbit=walkCamera(el('view'),()=>!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!room.inside()&&!residents.cottage.inside()&&!firPortrait&&!document.querySelector('dialog[open]'))
+const orbit=walkCamera(el('view'),()=>!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!room.inside()&&!residents.cottage.inside()&&!firPortrait&&!document.querySelector('dialog[open]'))
 const closeView=new T.Vector3()
 const farView=new T.Vector3(0,18,20)
 let slowDraw=false
@@ -540,7 +557,14 @@ function frame(){
  const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
- localMap.tick(fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||!!document.querySelector('dialog[open]'))
+ localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||!!document.querySelector('dialog[open]'))
+ if(city.open()){
+  city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])
+  chat.draw(city.walking()?city.chatView():undefined,city.speaker,true)
+  if(live&&city.open())live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,
+   ...(city.walking()?{city:true}:{}),...city.point(),action:'',age:0,wave:false})
+  return
+ }
  if(fair.open()){
   convoy.stop()
   const nearby=live?.others()??[]
@@ -663,7 +687,7 @@ function frame(){
     walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
    }
   }
-  const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.park?'놀이공원':'항해 중':
+  const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.city?'미래도시':peer.park?'놀이공원':'항해 중':
    shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
   const line=(guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
   if(sampled||!badge.dataset.presence)badge.dataset.presence=peer?'online':'offline'
@@ -740,10 +764,11 @@ function frame(){
   if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())rides.show()
   else walk(garageSpot.x,garageSpot.z,rides.show)
  }}:undefined
+ const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:'미래도시행 열차 타기',run:rideCity}:undefined
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
  action=unavailable?undefined:
-  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??garageAction??boutique??pups??grill??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
  if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

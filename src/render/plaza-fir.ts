@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {nearNursery} from '../world/boksul-yard.ts'
 import {plazaTree} from '../world/walk.ts'
 import {rise,span} from '../world/harbor.ts'
 import {sunlight} from '../world/sunlight.ts'
@@ -10,6 +11,16 @@ const {sin,cos,PI}=Math
 const tau=PI*2
 const base=new T.Vector3(plazaTree.x,0,plazaTree.z)
 const ring=(a:number,h:number,r:number)=>new T.Vector3(sin(a)*r,h,cos(a)*r)
+/** Only remove the giant foreground fir when it obscures a nursery visit. */
+export function firBlocksNursery(camera:T.Vector3,walker:T.Vector3){
+ if(!nearNursery(walker.x,walker.z))return false
+ const dx=camera.x-walker.x,dz=camera.z-walker.z
+ const length=dx*dx+dz*dz
+ if(length<.01)return false
+ const t=T.MathUtils.clamp(((base.x-walker.x)*dx+(base.z-walker.z)*dz)/length,0,1)
+ const h=walker.y+1.15+t*(camera.y-walker.y-1.15)
+ return Math.hypot(walker.x+t*dx-base.x,walker.z+t*dz-base.z)<10.5&&h<20&&h>-.5
+}
 export function frameFir(lens:T.PerspectiveCamera,walker:T.Vector3,amount:number){
  const center=base.clone().add(new T.Vector3(0,7.4,0))
  const reach=Math.max(32,18.4/lens.aspect)
@@ -114,7 +125,8 @@ export function plazaFir(parent:T.Object3D){
  let last=-1
  return {
   frame(camera:T.Camera,walker:T.Vector3|undefined,time:number,epochMs=Date.now()){
-   clearance.value=0
+   root.visible=!walker||!firBlocksNursery(camera.getWorldPosition(new T.Vector3()),walker)
+    clearance.value=0
    if(walker&&walker.distanceToSquared(base)<42**2){
     camera.updateMatrixWorld()
     eye.value.copy(walker)
