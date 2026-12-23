@@ -60,6 +60,8 @@ async function enterIsland(page,role){
 }
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
+ await (await import('./fair-check.mjs')).checkFair(browser)
+ await (await import('./ride-check.mjs')).checkRides(browser,true)
  await capture(browser)
  await capture(browser,true)
  const clients=await Promise.all([0,1].map(async role=>{
@@ -476,6 +478,12 @@ try{
   await page.screenshot({path:'screen-fish-book-'+width+'.jpg'})
   await page.fill('#fishSearch','102')
   assert.equal(await page.locator('#fishBook article:not([hidden])').count(),1)
+  await page.click('#fishBook article:not([hidden]) [data-study]')
+  await page.waitForSelector('.studySheet')
+  await page.waitForTimeout(450)
+  await page.screenshot({path:'screen-study-'+width+'.jpg'})
+  await page.keyboard.press('Escape')
+  assert.equal(await page.inputValue('#fishSearch'),'102')
   await page.press('#fishSearch','Escape')
   assert.equal(await page.locator('#fishBook article:not([hidden])').count(),108)
   await page.selectOption('#fishFilter','home')
