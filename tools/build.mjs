@@ -1,3 +1,12 @@
+// Run the project checks on the preview builder while the Actions runner is unavailable.
+// Pass only the toolchain path, not any preview credentials, to the test processes.
+if(process.env.VERCEL_ENV==='preview'){
+ const {execFileSync}=await import('node:child_process')
+ const env={PATH:process.env.PATH,HOME:process.env.HOME,CI:'true'}
+ for(const suite of ['typecheck','test','test:render']){
+  execFileSync('npm',['run',suite],{stdio:'inherit',env})
+ }
+}
 import {build} from 'esbuild'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 // Verify both slots through the deployed server path without seeding or logging a save.
