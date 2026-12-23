@@ -10,7 +10,7 @@ import type {Region} from '../world/terrain.ts'
 export function ride(scene:Scene,id:Region){
  const root=group(scene)
  root.rotation.order='YXZ'
- harness(root,id)
+ const fit=harness(root,id)
  const fixed=group(root),animate:Motion[]=[]
  if(id==='moon')train(root,fixed,animate)
  else if(id==='sky'||id==='amazon')vessel(root,fixed,id,animate)
@@ -18,7 +18,7 @@ export function ride(scene:Scene,id:Region){
  else if(id==='desert')carpet(root,fixed,animate)
  else creature(root,fixed,id,animate)
  batch(fixed)
- return {root,flap(t:number){for(const move of animate)move(t)}}
+ return {root,fit,flap(t:number){for(const move of animate)move(t)}}
 }
 
 function vessel(root:Group,hull:Group,id:Region,animate:Motion[]){
@@ -51,6 +51,7 @@ function vessel(root:Group,hull:Group,id:Region,animate:Motion[]){
   }
   for(const s of sides){
    const arm=group(root,-1.27,.147,.872*s)
+   arm.name='deck-oar'
    // Oarlock pin stays on the rail. A pitching blade pulls back submerged
    // and rolls narrow-edge first out of the water on recovery.
    box(hull,wood,-1.27,.135,.852*s,.172,.199,.167)

@@ -68,3 +68,47 @@ test('the picnic grill swaps ingredients and turns each skewer on its own axis',
  }
  assert.equal(shapeSizes.size,3)
 })
+
+test('3D grill closeup keeps all three skewers above the controls, even on the flip',()=>{
+ const {get,park}=picnic()
+ const front=startGrill(skewers[2],0),back=flipGrill(front,2.75)
+ park.tick(1,'grilling',back)
+ park.tick(1.17,'grilling',back)
+ const food=get('skewers')
+ const m=new Matrix4()
+ for(const [w,h,bottom] of [[390,844,120],[320,568,120],[568,320,95],[1280,800,125]]){
+  const camera=park.frame(w,h,bottom)
+  camera.updateMatrixWorld()
+  for(let i=0;i<3;i++){
+   food.getMatrixAt(i,m)
+   for(const x of [-.12,.12])for(const y of [-.14,.14])for(const z of [-.48,.841]){
+    const p=new Vector3(x,y,z).applyMatrix4(m).applyMatrix4(food.matrixWorld).project(camera)
+    assert.ok(Math.abs(p.x)<.97&&p.y<.99&&p.y>2*bottom/h-1,'skewer inside safe area')
+   }
+  }
+ }
+})
+
+test('the skewer browns gradually on both sides and resets for the next batch',()=>{
+ const {get,park}=picnic()
+ const front=startGrill(skewers[0],10),back=flipGrill(front,12.6)
+ function tint(grill,t){
+  park.tick(t,'grilling',grill,t)
+  return get('shrimp').material.color.getHex()
+ }
+ const fresh=tint(front,10),warming=tint(front,11.3),gold=tint(front,12.5)
+ assert.ok(fresh>warming&&warming>gold)
+ assert.ok(tint(back,13.8)<tint(back,12.61))
+ assert.equal(tint(startGrill(skewers[0],26),26),fresh)
+})
+
+test('a player or pet cannot block the grill lens and the normal camera keeps original visibility',()=>{
+ const {park}=picnic()
+ const guest=new Scene(),pet=new Scene()
+ pet.visible=false
+ assert.throws(()=>park.draw(320,568,120,[guest,pet],camera=>{
+  assert.ok(camera.isPerspectiveCamera&&!guest.visible&&!pet.visible)
+  throw new Error('dropped frame')
+ }),/dropped frame/)
+ assert.ok(guest.visible&&!pet.visible)
+})

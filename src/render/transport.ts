@@ -42,6 +42,7 @@ export function wing(root:T.Group,id:string,s:number,animate:Motion[]){
  const edge=dragon?0x932d44:glider?0x90442f:ship?0x265783:0x2975b4
  const down=dragon?0xff873e:glider?0xf1aa66:ship?cream:0xc5fcff
  const shoulder=group(root,.11,ship?-.26:-.32,.63*s)
+ if(ship)shoulder.name='deck-wing'
  panel(shoulder,edge,[[-1.14,0],[.94,-.14],[.76,.51],[.38,1.15],[-.78,1.09]],.183,0,s)
  panel(shoulder,down,[[-.95,.09],[.76,.02],[.34,1.1],[-.67,1.09]],.059,.089,s)
  const tip=group(shoulder,0,0,s*1.01)

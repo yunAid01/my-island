@@ -1,13 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene,Vector3,Box3} from 'three'
+import {Scene,Vector3,Box3,Group,Raycaster} from 'three'
 import {houseMailboxes} from '../../src/render/house-mailboxes.ts'
 import {mailboxAt,mailboxBlocked,mailStop} from '../../src/world/mailbox.ts'
 import {span,rise} from '../../src/world/harbor.ts'
+import {selectGuestStorage} from '../../src/render/island-storage.ts'
+import {neighborCottage} from '../../src/render/neighbor-cottage.ts'
+import {homeLots} from '../../src/world/community.ts'
+import {viewYaw} from '../../src/world/view.ts'
 
-function village(){
+function village(full=false){
  const home=new Scene()
- const mail=houseMailboxes(home)
+ const mail=houseMailboxes(home,full)
  home.scale.set(span,rise,span)
  home.updateMatrixWorld()
  return {home,mail}
@@ -57,4 +61,40 @@ test('delivery hinges the correct door, slides a letter inside and raises its fl
  assert.equal(letter.visible,false)
  assert.equal(door.rotation.x,0)
  assert.equal(flag.rotation.x,rest)
+})
+
+test('guest sessions see all four permanent nameplates and each letter reaches its own box',()=>{
+ assert.equal(village().home.getObjectByName('mailbox-2'),undefined)
+ selectGuestStorage(3)
+ try{
+  const {home,mail}=village(true)
+  const houses=new Group()
+  for(const [i,[x,z]] of homeLots.entries()){
+   const lot=new Group()
+   lot.position.set(x,0,z)
+   lot.scale.y=1.41
+   neighborCottage(lot,i)
+   houses.add(lot)
+  }
+  houses.updateMatrixWorld(true)
+  const towardEye=new Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
+  const posts=[0,1,2,3].map(owner=>home.getObjectByName('mailbox-'+owner))
+  for(const [owner,name] of ['윤꾸익','박꾸익','효선','혜린'].entries()){
+   const post=posts[owner],center=post.getWorldPosition(new Vector3())
+   assert.equal(mailboxAt(center.x,center.z,true),owner)
+   assert.ok(Math.abs(new Box3().setFromObject(post,true).min.y)<.02)
+   const plate=new Box3().setFromObject(post.getObjectByName(name),true)
+   assert.ok(plate.min.z>center.z&&plate.max.z<mailStop(owner).z)
+   for(const x of [plate.min.x,plate.max.x]){
+    const ray=new Raycaster(new Vector3(x,plate.min.y,plate.max.z),towardEye)
+    assert.equal(ray.intersectObject(houses,true).length,0)
+   }
+   mail.deliver(owner,owner*10)
+   mail.tick(owner*10+.8)
+   for(const [i,p] of posts.entries()){
+    assert.equal(p.getObjectByName('letter').visible,i===owner)
+    assert.equal(p.getObjectByName('door').rotation.x>1,i===owner)
+   }
+  }
+ }finally{selectGuestStorage(0)}
 })

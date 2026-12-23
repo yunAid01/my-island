@@ -1,3 +1,5 @@
+import {islandForest} from './island-forest.ts'
+import type {Passenger} from './together.ts'
 import {fishingPool} from './pond.ts'
 import {harbor} from '../world/harbor.ts'
 import {community} from './community.ts'
@@ -25,6 +27,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
  let update=(t:number)=>{}
  const remote=new T.Group()
+ const forest=islandForest(remote,active)
  const skyColor=scene.background
  const waterFog=new T.FogExp2(0x116488,.018)
  const lunarNight=new T.Color(0x100e2d)
@@ -48,6 +51,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    }
   })
   visit=()=>''
+  forest.clear()
   remote.clear()
   environment(false)
   remote.position.set(0,0,0)
@@ -87,11 +91,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
-   const monument=skyline(remote,id)
+   const monument=skyline(remote,id,seed)
    visit=community(remote,id,seed)
    const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
-   const reveal=sight(remote,actors)
+   if(id!=='home')forest.show(id,seed)
+   const reveal=sight(remote,actors,id==='home'?undefined:remote.getObjectByName(skylineSites[id].name))
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
    update=t=>{
     landscapeFrame(t);monument(t);air(t);pool?.(t);flag(t)
@@ -166,7 +171,12 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   toDock(ready,true)
  }
  const lightRegion=()=>home.visible?'home' as const:ids[index]!
- return {resume,pairDock,lightRegion,pairSail:(withPartner=true)=>trip.fly(ids[index]!,seed,withPartner?-1:active()),join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ function pairSail(passengers:Passenger[]){
+  const me=active()+(guestRow?2:0)
+  const withPartner=passengers.some(p=>p.role===(me^1))
+  trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
+ }
+ return {forest,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*span
   // Reserve the title strip above the northern horizon on the full view.

@@ -148,3 +148,43 @@ test('fighters and the warning ring follow the ground across a sloped ice field'
  battle.draw(renderer,1.52)
  battle.dispose()
 })
+
+test('field battles keep the selected avatar under the island outfit and release the temporary portrait',()=>{
+ const scene=new Scene()
+ const battle=hollow('ice',1,'spear',{scene,x:0,y:0,z:0,avatar:'subin'})
+ const hero=scene.getObjectByName('portrait-body').parent
+ let released=0
+ const renderer={getSize:v=>v.set(390,844),render(){
+  const head=hero.getObjectByName('play-subin')
+  assert.ok(head?.visible)
+  assert.equal(hero.getObjectByName('face').visible,false)
+  assert.equal(hero.getObjectByName('travel-hat').visible,true)
+  assert.equal(hero.getObjectByName('play-shirt-subin').visible,false)
+  for(const part of ['neighbor-face','neighbor-hair'])head.getObjectByName(part).geometry.addEventListener('dispose',()=>released++)
+ }}
+ battle.draw(renderer,1)
+ battle.dispose()
+ assert.equal(released,2)
+ assert.equal(scene.children.length,0)
+})
+
+test('field portal opens a walkable duel with a tracking camera on the island scene',()=>{
+ const scene=new Scene()
+ const b=hollow('moon',0,'spear',{scene,x:2,y:1,z:-6,seed:4,roam:true,wearing:2})
+ let x0
+ const renderer={getSize:v=>v.set(390,844),render(world,camera){
+  assert.equal(world,scene)
+  scene.updateMatrixWorld(true)
+  camera.updateMatrixWorld(true)
+  x0??=camera.position.x
+  const head=scene.getObjectByName('portrait-head').getWorldPosition(new Vector3()).project(camera)
+  assert.ok(Math.abs(head.x)<.8&&Math.abs(head.y)<.6)
+  assert.ok(scene.getObjectByName('duel-stands'))
+  if(b.locations().hero.x>9)assert.ok(camera.position.x-x0>4)
+ }}
+ b.draw(renderer,10);b.move(1,0);b.draw(renderer,11.75)
+ assert.ok(b.locations().hero.x<1.1)
+ for(let i=1;i<=50;i++)b.draw(renderer,11.75+i/30)
+ assert.ok(b.locations().hero.x>9)
+ b.dispose();assert.equal(scene.children.length,0)
+})

@@ -1,0 +1,95 @@
+import {fruits,type FruitKind} from '../world/snack.ts'
+import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
+import type {Settlement} from '../world/settlement.ts'
+
+type Shop={
+ home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
+ canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
+}
+const worm='<path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke-width="11"/><path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke="#ff957b" stroke-width="8"/><path d="m12 22-3 4m10-4 2 4m4-13 5 2"/><circle cx="36" cy="9" r=".95"/>'
+const leaf='<path d="M22 14l3-9m-1 6Q13 13 11 3Q22 1 24 11" fill="#7bae4b"/>'
+const art=[leaf+'<path d="M22 14C7 6 2 26 13 37Q17 41 22 38Q30 43 35 34C43 18 34 8 22 14Z" fill="#ee6055"/><path stroke="#fffbd3" d="M13 19q-3 2-2 7"/>',
+ '<ellipse cx="22" cy="25" rx="17" ry="14" fill="#ffac2c"/>'+leaf+'<path stroke="#fff1b9" d="M15 18q-4 1-5 6"/>',
+ '<path d="M22 39C-5 30 6 6 21 13C39 4 47 32 22 39Z" fill="#ffa4a1"/><path d="M21 13q8 6 5 16"/>'+leaf,
+ '<path d="M29 21Q44 17 39 29L29 33" fill="#ffffdc"/><path d="M6 19H33Q33 39 21 39H18Q6 39 6 19" fill="#79c6b2"/><ellipse fill="#bc722e" cx="19.5" cy="19" rx="13.5" ry="4"/><path d="M16 11q4-3 0-7M23 11q4-3 0-7"/>']
+const svg=(art:string)=>'<svg viewBox="0 0 44 44" fill="none" stroke="#784233" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true">'+art+'</svg>'
+export function provisions(ctx:Shop){
+ const panel=document.createElement('dialog')
+ panel.id='baitShop'
+ panel.setAttribute('aria-label','섬 매점')
+ panel.innerHTML=`<style>
+ #baitShop{color:#573928;background:#fff7de;border:4px solid #fffefa;border-radius:30px;padding:16px;width:min(400px,94vw);max-height:93dvh;box-shadow:0 5px #dbac77;overflow:auto}
+ #baitShop::backdrop{background:#1d242966}
+ #baitShop section{display:flex;align-items:center;gap:6px;padding:8px 1px;border-bottom:1px dashed #dcc49d}
+ #baitShop strong{font-size:15px;flex:1}#baitShop small{display:block;margin-top:3px;font-weight:600}
+ #baitShop .title{font-size:19px;color:#246550}
+ #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:18px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
+ #baitShop [data-eat],#baitShop [data-close]{color:#704529;background:#ffdc87}
+ #baitShop button:disabled{background:#eadeca;color:#896c57;box-shadow:none}
+ #baitShop svg,#fishBook #suppliesBtn svg{width:37px;vertical-align:middle}
+ #baitShop output{display:block;color:#83552d;min-height:19px;font-weight:700;font-size:13px;margin-top:11px;word-break:keep-all}
+ #fishBook #suppliesBtn{display:flex;align-items:center;gap:8px;background:#ffefc3;color:#744224;margin:8px 0;width:100%;justify-content:center;padding:5px}
+ @media(max-width:370px){#baitShop{padding:11px}#baitShop button{padding:8px;font-size:12px}#baitShop svg{width:29px}}
+ </style><div></div><output aria-live="polite"></output>`
+ document.body.append(panel)
+ const menu=panel.querySelector('div')!,note=panel.querySelector('output')!
+ panel.onkeydown=e=>{e.stopPropagation();if(e.repeat)e.preventDefault()}
+ panel.onclose=ctx.reset
+ function show(){
+  if(panel.open)return
+  ctx.reset()
+  paint()
+  panel.showModal()
+ }
+ function paint(msg=''){
+  const home=ctx.home(),locked=ctx.locked(),eat=ctx.canEat()&&!locked
+  const row=(icon:string,name:string,info:string)=>{
+   const item=document.createElement('section')
+   item.innerHTML=(icon?svg(icon):'')+'<strong>'+name+'<small>'+info+'</small></strong>'
+   menu.append(item)
+   return item
+  }
+  function button(root:HTMLElement,text:string,key:string,value:string,run:()=>void,disabled=false){
+   const b=document.createElement('button')
+   b.textContent=text
+   b.disabled=disabled
+   b.dataset[key]=value
+   b.onclick=()=>{if(!b.disabled&&panel.open&&menu.contains(b))run()}
+   root.append(b)
+  }
+  menu.replaceChildren()
+  const top=row('','섬 매점',home.miles.toLocaleString('ko')+'마일')
+  top.className='title'
+  button(top,'닫기','close','',()=>panel.close())
+  const w=row(worm,'지렁이 × '+home.worms,'한 마리 '+baitPrice+'마일')
+  for(const n of [1,5])button(w,n+'마리 · '+baitPrice*n,'bait',String(n),()=>{
+   if(ctx.locked()||!buyWorms(home,n))return paint('잔액과 저장 상태를 확인해 줘.')
+   ctx.save();paint('지렁이 '+n+'마리를 담았어. 지금 '+home.worms+'마리야!')
+  },locked||home.miles<n*baitPrice)
+  for(const [i,f] of fruitTrees.entries()){
+   const stock=home.fruit?.[i]??0
+   const item=row(art[i]!,f.name+' × '+stock,'한 개 '+f.sale+'마일')
+   button(item,'한 개 사기','buy',fruits[i]!,()=>{
+    if(ctx.locked()||!changeFruit(home,i,'buy'))return paint('잔액과 저장 상태를 확인해 줘.')
+    ctx.save();paint(f.name+' 한 개를 담았어.')
+   },locked||home.miles<f.sale)
+   button(item,'먹기','eat',fruits[i]!,()=>{
+    if(ctx.locked()||!ctx.canEat()||!changeFruit(home,i,'eat'))return paint()
+    ctx.save();panel.close();ctx.eat(fruits[i]!)
+   },!eat||stock===0)
+  }
+  button(row(art[3]!,'따뜻한 차','오늘도 무료'),'한 잔 마시기','eat','tea',()=>{
+   if(!ctx.canEat())return paint()
+   panel.close();ctx.eat('tea')
+  },!eat)
+  note.textContent=msg||(locked?'저장 상태를 먼저 확인해 줘.':eat?'과수원에서 따서 담은 열매도 여기서 먹을 수 있어.':'섬에서 걸어 다닐 때 간식을 먹을 수 있어.')
+ }
+ function attach(host:HTMLElement){
+  const entry=document.createElement('button')
+  entry.id='suppliesBtn'
+  entry.innerHTML=svg(worm)+'지렁이 사기 · 과일과 차'+svg(art[0]!)
+  entry.onclick=()=>{host.closest('dialog')?.close();show()}
+  host.prepend(entry)
+ }
+ return {attach,show,open:()=>panel.open}
+}

@@ -1,11 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mailStop,mailboxAt,mailboxBlocked} from '../src/world/mailbox.ts'
+import {allMailPosts,mailPosts,mailNames,mailStop,mailboxAt,mailboxBlocked} from '../src/world/mailbox.ts'
 import {houses} from '../src/world/walk.ts'
 import {ground,span} from '../src/world/journey.ts'
 import {blocksYard} from '../src/world/yard.ts'
 import {route} from '../src/world/footpath.ts'
 import {plotCenters} from '../src/world/fields.ts'
+import {homeLots,settle} from '../src/world/community.ts'
+import {lanes,visitorMark,walkAt} from '../src/world/neighbor-walk.ts'
+import {garageBlocked} from '../src/world/village-garage.ts'
+import {nurseryBlocked} from '../src/world/boksul-yard.ts'
+import {tailorBlocked} from '../src/world/tailor-shop.ts'
+import {freeGround} from '../src/world/village-decor.ts'
 
 test('the post and the porch have separate approach zones on either side',()=>{
  for(const [owner,h] of houses.entries()){
@@ -25,7 +31,7 @@ test('the post and the porch have separate approach zones on either side',()=>{
   assert.equal(mailboxAt(x,z),undefined)
   assert.equal(mailboxBlocked(x,z),false)
  }
- assert.throws(()=>mailStop(2),RangeError)
+ for(const owner of [-1,4,1.5,NaN])assert.throws(()=>mailStop(owner),RangeError)
 })
 
 test('a fully decorated first row leaves both the entrance and posting position walkable',()=>{
@@ -38,5 +44,49 @@ test('a fully decorated first row leaves both the entrance and posting position 
   assert.ok(route({x:0,z:0},stop,walkable).length)
   assert.ok(route(stop,door,walkable).length)
   assert.equal(mailboxAt(door.x,door.z),undefined)
+ }
+})
+
+test('online posts are beside the correct cottage without taking over greetings or doors',()=>{
+ assert.deepEqual(mailNames,['윤꾸익','박꾸익','효선','혜린'])
+ assert.equal(mailPosts.length,2)
+ assert.deepEqual(allMailPosts.slice(0,2),mailPosts)
+ assert.deepEqual(allMailPosts.map(p=>p.owner),[0,1,2,3])
+ const {residents}=settle('home',0)
+ for(const {owner,x,z} of allMailPosts.slice(2)){
+  assert.equal(mailboxAt(x,z),undefined)
+  assert.ok(!mailboxBlocked(x,z))
+  assert.equal(mailboxAt(x,z,true),owner)
+  assert.ok(mailboxBlocked(x,z,true))
+  const lot=residents.find(r=>r.name===mailNames[owner])
+  assert.ok(Math.hypot(lot.x-x,lot.z-z)<4.5)
+  assert.ok(z>lot.z)
+  assert.ok(!freeGround(Math.round(x),Math.round(z)))
+  for(const lane of lanes){
+   for(const p of [visitorMark(lane,0),visitorMark(lane,1),{x:lane.x,z:lane.z+1.95}])
+    assert.equal(mailboxAt(p.x,p.z,true),undefined)
+   const dx=Math.max(0,Math.abs(x-lane.x)-1.35)
+   const dz=Math.max(0,Math.abs(z-lane.z+1.8)-1.12)
+   assert.ok(Math.hypot(dx,dz)>=2,'door and mail prompts are separate')
+   for(let i=0;i<64;i++){
+    const p=walkAt(lane,lane.period*i/64)
+    assert.equal(mailboxAt(p.x,p.z,true),undefined)
+   }
+  }
+ }
+})
+
+test('all four online boxes are reachable for both delivery and pickup',()=>{
+ const pass=(x,z)=>ground('home',0,x,z)!==null&&!mailboxBlocked(x,z,true)&&
+  !garageBlocked(x,z)&&!nurseryBlocked(x,z)&&!tailorBlocked(x,z)&&
+  homeLots.every(([a,b])=>Math.abs(x-a)>=2.04||Math.abs(z-b)>=1.86)
+ for(const {x,owner} of allMailPosts){
+  const stop=mailStop(owner)
+  for(const goal of [stop,{x,z:stop.z}]){
+   assert.equal(mailboxAt(goal.x,goal.z,true),owner)
+   assert.ok(pass(goal.x,goal.z))
+   for(const start of [{x:0,z:2},...allMailPosts.map(p=>mailStop(p.owner))])
+    assert.deepEqual(route(start,goal,pass).at(-1),goal)
+  }
  }
 })

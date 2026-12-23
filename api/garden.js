@@ -1,3 +1,5 @@
+import {verifyVisitor} from '../server/guest-ticket.js'
+import {withRow} from '../server/village-rows.js'
 import {saveKey,verifyProfile} from '../server/profile-token.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_garden_v1'
@@ -25,7 +27,7 @@ export default async function garden(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey()
  if(!key)return res.status(503).end()
- const player=verifyProfile(req.headers?.authorization,key)
+ const player=verifyProfile(req.headers?.authorization,key)??verifyVisitor(req.headers?.authorization,key)
  if(player===null)return res.status(401).end()
  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
@@ -37,6 +39,10 @@ export default async function garden(req,res){
  }catch{return res.status(400).end()}
  if(!valid(command))return res.status(400).end()
  try{
+  if(player>=2){
+   const row=await withRow(key,0,data=>visitorFarm(data,player-2,command))
+   return res.status(200).end(JSON.stringify(row))
+  }
   const reply=await fetch(endpoint,{
    method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
    headers:{apikey,'Content-Type':'application/json'},
@@ -50,4 +56,30 @@ export default async function garden(req,res){
    (command.op==='read'&&changed))return res.status(503).end()
   return res.status(200).end(JSON.stringify({revision,now,plots,changed,receipts}))
  }catch{return res.status(503).end()}
+}
+
+// Same four beds, ripening delays and durable harvest counters as island_garden_v1,
+// with a separate pair of receipts for the two additional residents.
+function visitorFarm(data,seat,{op,plots,index,crop,expected}){
+ let changed=false
+ const now=Date.now()
+ if(op==='seed'&&!data.farm){
+  data.farm={plots,receipts:[[0,0,0],[0,0,0]],revision:1}
+  changed=true
+ }
+ const farm=data.farm
+ if(farm&&!gardenPlots(farm.plots))throw Error('Invalid farm')
+ const bed=farm?.plots[index]
+ if(bed&&expected&&['dug','crop','watered'].every(k=>expected[k]===bed[k])){
+  if(op==='dig'&&!bed.dug&&bed.crop===-1){bed.dug=true;changed=true}
+  if(op==='plant'&&bed.dug&&bed.crop===-1){bed.crop=crop;changed=true}
+  if(op==='water'&&bed.crop>=0&&bed.watered===-1){bed.watered=now+900;changed=true}
+  if(op==='harvest'&&bed.watered>=0&&now-bed.watered>=[45000,75000,120000][bed.crop]){
+   farm.receipts[seat][bed.crop]++
+   farm.plots[index]={dug:false,crop:-1,watered:-1}
+   changed=true
+  }
+  if(changed)farm.revision++
+ }
+ return {write:changed,result:{changed,now,revision:farm?.revision??0,plots:farm?.plots??null,receipts:farm?.receipts[seat]??[0,0,0]}}
 }

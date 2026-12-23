@@ -47,4 +47,45 @@ export const stationery=`
  #postOffice .words{height:128px}#postOffice h2{font-size:18px}
  #postOffice button{font-size:13px;padding:7px 10px}#postOffice .seal{width:48px}
 }
+:is(#mailDirections,#postOffice) button:focus-visible{outline:3px solid #216f66;outline-offset:2px}
+#mailDirections .addresses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 15px}
+#mailDirections .addresses button{margin:0;padding:10px 4px 9px;background:#ffe3b2;border-radius:17px;line-height:1.4}
+#mailDirections .addresses button.mine{background:#bee6d3;color:#20554d}
+#mailDirections .addresses svg{width:34px}
+#mailDirections .addresses button>*{display:block;margin:auto}
+#mailDirections .addresses strong{font-size:15px}
+#mailDirections .addresses small{font-size:12px}
+#mailDirections .privatePost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 14px 5px;padding:10px 9px 11px;border-radius:18px;background:#fce3de;border:2px dashed #db9185}
+#mailDirections .privatePost h3{display:flex;justify-content:center;gap:6px;margin:0;align-items:center;grid-column:1/-1;font-size:16px;letter-spacing:-.04em;color:#823d4c}
+#mailDirections .privatePost h3 svg{width:28px;transform:rotate(-9deg)}
+#mailDirections .privatePost button{font-size:13px;background:#91485c;color:#fffaf0;margin:0;padding:7px 2px;border-radius:14px}
+#postOffice.privatePaper{background:#fff1e8;box-shadow:0 5px #c78076,0 23px 60px #2e1e135c}
+#postOffice.privatePaper::before{background:repeating-linear-gradient(120deg,#c16a79 0 16px,#fffbdf 16px 29px,#f2b08e 29px 45px,#fffbdf 45px 58px)}
+#postOffice.privatePaper h2,#postOffice.privatePaper .signature{color:#823d4c}
+#postOffice.privatePaper .save,#postOffice.privatePaper [aria-pressed=true]{background:#91485c}
+#postOffice.privatePaper .receipt{background:#fbe1d9;color:#813e49}
+#postOffice.privatePaper .words{background:repeating-linear-gradient(transparent 0 31px,#eed2ca 31px 32px)}
+@media(max-width:350px){#postOffice .row{gap:4px}#postOffice button{padding-inline:7px;font-size:12px}}
+@media(max-height:535px) and (min-width:545px){
+ #mailDirections:has(.addresses){width:min(570px,94vw);padding-bottom:4px}
+ #mailDirections h2{font-size:18px;margin-top:7px}
+ #mailDirections p{margin:4px 0 9px}
+ #mailDirections .addresses{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #mailDirections .addresses button{padding:6px 3px}
+ #mailDirections .privatePost{grid-template-columns:1.3fr 1fr 1fr;gap:5px;align-items:center;margin:10px 14px 2px;padding:6px}
+ #mailDirections .privatePost h3{grid-column:auto;font-size:14px}
+ #mailDirections .privatePost h3 svg{width:22px}
+ #postOffice .paper{margin:6px 0}
+ #postOffice .seal{width:32px}
+ #postOffice .line{margin:5px 0}
+ #postOffice textarea.words{height:96px}
+ #postOffice .signature{margin-top:5px}
+}
 `
+
+export const privateSeal=`<svg viewBox="0 0 72 76" aria-hidden="true" stroke="#763f52" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2">
+<rect x="4" y="4" width="64" height="68" rx="6" fill="#ce7e8a" stroke="#fff9de" stroke-dasharray="4 3" stroke-width="5"/>
+<path fill="#ffe7b1" d="M19 35V24C19 2 53 2 53 24V35H45V24C45 12 27 12 27 24V35Z"/>
+<rect x="14" y="29" width="44" height="32" rx="8" fill="#ffe8b5"/>
+<path fill="#d85a68" d="M36 54C17 43 30 32 36 41C42 32 55 43 36 54Z"/>
+<path stroke="#fff9de" d="M11 21h5M13.5 18.5v5M56 16h5M58.5 13.5v5"/></svg>`

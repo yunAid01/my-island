@@ -1,6 +1,7 @@
 import {settle} from './community.ts'
 import {ground} from './journey.ts'
-import {skylineSites} from './skyline.ts'
+import {skylineSite,skylineBlocked} from './skyline.ts'
+import {retreatSites,retreatBlocked} from './retreat-sites.ts'
 import type {Region} from './terrain.ts'
 
 const sights={
@@ -17,8 +18,11 @@ const sights={
 
 export function tourStops(id:Region,seed:number){
  const homes=settle(id,seed).residents
+ const monument=id==='home'?null:skylineSite(id,seed)
+ const retreat=id==='home'?null:retreatSites(id,seed)
  function free(x:number,z:number){
-  return ground(id,seed,x,z)!==null&&!homes.some(h=>
+  return ground(id,seed,x,z)!==null&&!(monument&&skylineBlocked(monument,x,z))&&
+   !(retreat&&retreatBlocked(retreat,x,z))&&!homes.some(h=>
    Math.abs(x-h.x)<(id==='home'?2.18:1.85)&&Math.abs(z+1.45-h.z)<(id==='home'?2:1.6))
  }
  function stop(x:number,z:number,name:string,line:string){
@@ -29,16 +33,15 @@ export function tourStops(id:Region,seed:number){
   throw new Error('No landing for '+name)
  }
  const first=homes.reduce((a,b)=>b.z>a.z?b:a)
- if(id==='home')return [
+ if(!monument)return [
   stop(3,28,'남쪽 들판','부두가 한눈에 보이죠? 이 들판을 지나면 이웃들이 사는 마을이에요.'),
   stop(...sights.home),stop(33,-21,'수족관 앞','오늘 잡은 물고기는 수족관에 들여보내 주세요. 다음에 함께 만나러 와요!')
  ]
- const monument=skylineSites[id]
  const [x,z,name,line]=sights[id]
  return [
   stop(first.x,first.z+1.37,first.name+'의 집 앞',first.name+'의 집이 여기예요. 마을에서 길을 잃었다면 남쪽으로 내려오세요.'),
   stop(x,z,name,line),
-  stop(id==='sky'?1:monument.x,id==='sky'?-36:-59,monument.name+' 전망길',
-   '북쪽 바다에 있는 '+monument.name+'까지가 오늘의 여정이에요. 여기서 더 구경할까요?')
+  {...monument.goal,name:monument.name+' 앞',
+   line:'바로 앞에 보이는 곳이 '+monument.name+'예요. 가까이서 천천히 둘러보세요!'}
  ]
 }

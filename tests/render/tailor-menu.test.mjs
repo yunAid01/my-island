@@ -71,3 +71,15 @@ test('the tailor rechecks the latest funds, profile owner and lock before sewing
  assert.equal(home.wood,200-clothes[3].wood)
  assert.equal(saves,1)
 })
+
+test('each clothing rack has six individually illustrated options',async()=>{
+ const {swatch}=await import('../../src/render/tailor-menu.ts')
+ assert.equal(clothes.length,18)
+ const icons=clothes.map((item,i)=>{
+  const art=swatch(i)
+  assert.match(art,/^<svg /)
+  assert.doesNotMatch(art,/undefined|NaN|<g fill="#[a-z0-9]+"><\/g>/i)
+  return art.replaceAll(/#[a-f0-9]{6}/gi,'#000000')
+ })
+ assert.equal(new Set(icons).size,clothes.length)
+})

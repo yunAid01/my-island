@@ -34,7 +34,7 @@ export function orchardPage(s:Settlement,kind:number,now:number){
    const label=state==='stump'?'다시 자라는 중':state==='sprout'?'새싹':state==='tree'?'열매 익는 중':'수확 가능'
    const time=state==='ripe'?'':' · '+remaining(tree.ready-now)
    return start+fruit.name+'나무<br><small>'+label+time+'</small></span>'+
-    (state==='ripe'?button('pick'+i,'따서 판매 +'+fruit.sale):'')+
+    (state==='ripe'?'<span>'+button('store'+i,'가방에 담기')+button('pick'+i,'판매 +'+fruit.sale)+'</span>':'')+
     (state==='tree'||state==='ripe'?button('chop'+i,'벌목',!s.axe):'')+'</div>'
   }).join('')+'<small>도끼로 벤 나무는 1시간 뒤에 다시 자라.</small>'
 }

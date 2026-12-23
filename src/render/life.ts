@@ -1,3 +1,6 @@
+import {skylineSite,skylineReserved} from '../world/skyline.ts'
+import {bottaReserved} from '../world/botta-village.ts'
+import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import {atelierGeometry} from './atelier.ts'
 import {meadow} from './meadow-data.ts'
@@ -28,6 +31,7 @@ const colors={
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
  const points=habitat(id,seed),buckets=new Map<WildlifePart|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
+ const monument=id==='home'?null:skylineSite(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)
  const animate:((t:number,p?:Visitor)=>void)[]=[]
  const obj=new T.Object3D(),base=new T.Object3D()
@@ -40,7 +44,8 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   const ordinal=seen[i]!
   seen[i]=ordinal+1
   if(animal&&!visibleWildlife(ordinal))continue
-  if(id==='home'&&(nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)))continue
+  if(id==='home'&&(nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)))continue
+  if(monument&&skylineReserved(monument,x,z,.3))continue
   if(animal)wildlifeCount++
   if(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))continue
   const tint=colors[id][i]!

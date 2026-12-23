@@ -2,8 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {rise,span} from '../world/harbor.ts'
-import {mailPosts} from '../world/mailbox.ts'
-import {seatNames} from './island-storage.ts'
+import {allMailPosts,mailNames,mailPosts} from '../world/mailbox.ts'
 import {carve} from './carvings.ts'
 import {group,shape} from './toys.ts'
 
@@ -83,7 +82,13 @@ function frame(color:number,edge:number,side:number){
  return rigid(p,'post')
 }
 
-function doorPanel(color:number,owner:number){
+const finishes=[
+ {color:0xe35b44,edge:0x94392d,side:1,seal:'spark',wax:0xe68b22},
+ {color:0x269a90,edge:0x165d60,side:-1,seal:'roseHeart',wax:berry},
+ {color:0xf34d90,edge:0x983255,side:1,seal:'roseHeart',wax:0xe03d83},
+ {color:0x9364c2,edge:0x5d398e,side:1,seal:'paw',wax:0x7442b1}
+] as const
+function doorPanel({color,seal,wax}:typeof finishes[number]){
  const p=new T.Group()
  shape(p,panel,color,0,-.025,-.043)
  for(const s of [-1,1]){
@@ -99,11 +104,11 @@ function doorPanel(color:number,owner:number){
  plank(p,ivory,0,.895,.047,.561,.315,.055)
  shape(p,fold,0xe7ab5a,0,.884,.077,.56,.61,.43)
  shape(p,fold,0xfff7de,0,.917,.091,.56,.54,.41)
- carve(owner?'roseHeart':'spark',p,owner?berry:0xe68b22,0,.864,.117,.093,.077,.024)
+ carve(seal,p,wax,0,.864,.117,.093,.077,.024)
  return rigid(p,'door')
 }
 
-// Raised Hangul strokes use the same local grid on both plaques. They
+// Raised Hangul strokes use the same local grid on all four plaques. They
 // keep their edges at oblique angles and need no installed Korean font.
 const letters:Record<string,number[][]>={
  윤:[[0,6,10,6],[4,6,4,3.7],[7,6,7,3.7],[1.6,3.3,1.6,.6,9,.6]],
@@ -164,17 +169,17 @@ function semaphore(){
  return rigid(p,'flag')
 }
 
-export function houseMailboxes(home:T.Scene){
+export function houseMailboxes(home:T.Scene,full=false){
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
- const names=seatNames(),message=envelope(),signal=semaphore()
- const boxes=mailPosts.map(({owner,x,z})=>{
-  const side=owner?-1:1,edge=owner?0x165d60:0x94392d,color=owner?0x269a90:0xe35b44
+ const message=envelope(),signal=semaphore()
+ const boxes=(full?allMailPosts:mailPosts).map(({owner,x,z})=>{
+  const {side,edge,color}=finishes[owner]
   const pivot=group(root,x,0,z)
   pivot.name='mailbox-'+owner
   pivot.rotation.y=side*.16
-  const door=doorPanel(color,owner),letter=message.clone(),flag=signal.clone()
-  door.add(plaque(names[owner]))
+  const door=doorPanel(finishes[owner]),letter=message.clone(),flag=signal.clone()
+  door.add(plaque(mailNames[owner]))
   door.position.set(0,1.212,.621)
   letter.position.set(0,1.59,0)
   flag.scale.x=side

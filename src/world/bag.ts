@@ -28,7 +28,7 @@ export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:
    hint:'사과나무를 베면 목재 3개를 얻어요.'+(home.built?'':' 별채는 목재 '+prices.build.wood+'개와 '+prices.build.miles+'마일이 필요해요.')},
   {id:'worm',tile:1,label:'지렁이',count:home.worms,
    detail:home.worms?'낚싯대를 '+home.worms.toLocaleString('ko')+'번 더 던질 수 있어요.':'미끼가 없어요.',
-   hint:'한 번에 한 마리씩 써요. 꾸익 섬 상점에서 5마일에 살 수 있어요.'}
+   hint:'한 번에 한 마리씩 써요. 가방이나 각 섬 항구에서 5마일에 살 수 있어요.'}
  ]
  const produce=harvest.map(({id,tile,label,market,local},i)=>{
   const count=home.stock[i]??0

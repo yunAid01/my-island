@@ -2,7 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {rise,span} from '../world/harbor.ts'
-import type {Grill,GrillPhase,Skewer} from '../world/barbecue.ts'
+import {grillStatus,type Grill,type GrillPhase,type Skewer} from '../world/barbecue.ts'
 import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 
@@ -178,6 +178,8 @@ function servings(id:Skewer['id']){
   }else if(id==='mushroom'){
    shape(bite,bolt,cream,0,0,-.048,.055,.103,.055).rotation.x=pi/2
    shape(bite,cap,0xc47533,0,0,-.005).rotation.x=pi/2
+   for(const sign of [-1,1])for(const i of [-1,1])
+    block(bite,0x864129,i*.028,sign*.093,.023,.012,.009,.043).rotation.y=.19
    shape(bite,bolt,0xffd692,0,0,-.006,.094,.016,.094).rotation.x=pi/2
   }else if(id==='shrimp'){
    shape(bite,curl,0xff7541,0,0,0,1,.93,1.65).rotation.x=pi/2
@@ -190,9 +192,11 @@ function servings(id:Skewer['id']){
     carve('leaf',bite,0xed4a2c,.113,0,.03*s,.058,.038,.04).rotation.y=-s*.48
   }else{
    block(bite,0xe56942,0,0,0,.245,.198,.214)
+   for(let i=-1;i<=1;i++){
+    block(bite,0xfdae72,.063*i,.1,.019*i,.012,.006,.079).rotation.y=.47
+    block(bite,0x96341b,.06*i,-.099,0,.021,.008,.151).rotation.y=.2
+   }
    block(bite,0xffb869,0,.066,0,.254,.029,.219)
-   for(const s of [-1,1])
-    block(bite,oak,s*.052,-.099,0,.023,.021,.177).rotation.y=.2
   }
  }
  const source=bake(sk,id==='meat'?'skewers':id)
@@ -221,7 +225,7 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
   new T.Vector3(.19,.675,-.037),new T.Vector3(.116,.89,0)
  ])
  const smoke=new T.InstancedMesh(new T.TubeGeometry(trail,16,.047,6),new T.MeshBasicMaterial({
-  color:0xfff1df,transparent:true,opacity:.42,depthWrite:false
+  color:0xfff1df,transparent:true,opacity:.26,depthWrite:false
  }),3)
  const sparks=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffc040,toneMapped:false}),9)
  smoke.name='barbecue-smoke'
@@ -235,7 +239,21 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  const pose=new T.Object3D()
  let flipAt:number|undefined
- function tick(seconds:number,phase:GrillPhase,grill:Grill|null=null){
+ const white=new T.Color(0xffffff),golden=new T.Color(0xffae66),toasted=new T.Color(0xb05e42)
+ // Clip the cooking view above the actual control strip instead of moving
+ // any scenery, so it remains the same island in both portrait and landscape.
+ const lens=new T.PerspectiveCamera(41,1,.06,180)
+ const focus=new T.Vector3(x+pitX,1.263,z+pitZ+.082)
+ const angle=new T.Vector3(-.196,.811,.571).normalize()
+ function closeup(width:number,height:number,bottom:number){
+  const clear=Math.max(.35,1-bottom/height)
+  const h=Math.max(2.35*height/width,2.42/clear)
+  lens.position.copy(focus).addScaledVector(angle,h/(2*Math.tan(lens.fov*pi/360)))
+  lens.lookAt(focus)
+  lens.setViewOffset(width,height,0,height*(1-clear)/2,width,height)
+  return lens
+ }
+ function tick(seconds:number,phase:GrillPhase,grill:Grill|null=null,now=performance.now()/1000){
   const t=still?0:seconds
   bulbs.material.color.setScalar(1+.105*Math.sin(2*t))
   const skewers=food[grill?.skewer.id??'meat']
@@ -255,7 +273,20 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
   }
   skewers.instanceMatrix.needsUpdate=true
   const charred=phase==='burnt'
-  skewers.material.color.setHex(charred?0x433538:phase==='ready'?0xffc57e:0xffffff)
+  const progress=grillStatus(grill,now).progress
+  const sear=phase==='ready'?1:grill?Math.min(1,progress/.65):0
+  const roast=(phase==='ready'||grill?.flipped) ? .52+.48*sear:.52*sear
+  const paint=skewers.material
+  if(charred)paint.color.setHex(0x433538)
+  else{
+   paint.color.lerpColors(white,golden,roast)
+   if(grill&&progress>.78)paint.color.lerp(toasted,(progress-.78)*3.7)
+  }
+  if(paint instanceof T.MeshStandardMaterial){
+   paint.emissive.setHex(0xff5e19)
+   paint.emissiveIntensity=charred?0:.07+.022*Math.sin(t*7)
+   paint.roughness=.76-.39*roast
+  }
   smoke.material.color.setHex(charred?0x66555c:0xfff1df)
   heat.material.color.setScalar(charred?.32:.932+.129*Math.sin(t*8)+.056*Math.cos(t*17))
   for(let i=0;i<3;i++){
@@ -279,5 +310,11 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
   sparks.instanceMatrix.needsUpdate=true
  }
  tick(0,'idle')
- return {tick}
+ function draw(width:number,height:number,bottom:number,cast:T.Object3D[],render:(lens:T.Camera)=>void){
+  const visible=cast.filter(o=>o.visible)
+  for(const o of visible)o.visible=false
+  try{render(closeup(width,height,bottom))}
+  finally{for(const o of visible)o.visible=true}
+ }
+ return {tick,frame:closeup,draw}
 }

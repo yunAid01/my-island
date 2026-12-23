@@ -1,3 +1,6 @@
+import {changeFruit} from './provisions.ts'
+export {fruitTrees} from './provisions.ts'
+import {fruitTrees} from './provisions.ts'
 import type {Settlement} from './settlement.ts'
 
 export const treeHour=60*60*1000
@@ -7,14 +10,9 @@ export const orchardSites=[
  [-38,-9],[-32,-9],[-26,-9],[-38,-3],[-32,-3],[-26,-3]
 ] as const
 export const nearOrchard=(x:number,z:number)=>Math.abs(x+32)<8.5&&Math.abs(z)<12
-export const fruitTrees=[
- {name:'사과',price:15,sale:20,minutes:3},
- {name:'귤',price:20,sale:30,minutes:4},
- {name:'복숭아',price:25,sale:40,minutes:5}
-] as const
 export type FruitTree={kind:number,ready:number,grown:number,felled:boolean}
 export type Orchard={seeds:number[],trees:(FruitTree|null)[]}
-export type TreeAction='create'|'expand'|'buy'|'plant'|'pick'|'chop'
+export type TreeAction='create'|'expand'|'buy'|'plant'|'pick'|'store'|'chop'
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function validOrchard(raw:unknown):raw is Orchard{
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==2)return false
@@ -63,12 +61,17 @@ export function orchardAction(home:Settlement,action:TreeAction,slot:number,kind
    grove.trees[slot]={kind,grown,ready:grown,felled:false}
    return ''
   }
+  case 'store':
   case 'pick':{
    if(!tree||treeStage(tree,now)!=='ripe')return '아직 열매가 익지 않았어.'
    const fruit=fruitTrees[tree.kind]!
-   if(!natural(home.miles+fruit.sale))return '마일을 더 받을 수 없어.'
+   if(action==='store'){
+    if(!changeFruit(home,tree.kind,'store'))return '과일 가방에 더 담을 수 없어.'
+   }else{
+    if(!natural(home.miles+fruit.sale))return '마일을 더 받을 수 없어.'
+    home.miles+=fruit.sale
+   }
    tree.ready=now+fruit.minutes*60000
-   home.miles+=fruit.sale
    return ''
   }
   case 'chop':

@@ -1,3 +1,5 @@
+import {siruModel} from './siru.ts'
+import {ground} from '../world/journey.ts'
 import {neighborStationery} from './neighbor-stationery.ts'
 import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
@@ -32,8 +34,10 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number){
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
  const visitors=botta(scene)
+ const siru=siruModel(scene)
+ siru.root.visible=false
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
@@ -77,7 +81,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  const panel=document.createElement('dialog')
  panel.id='neighborPanel'
  neighborStationery(panel)
- const cottage=cottageVisit(panel,wearing)
+ const cottage=cottageVisit(panel,wearing,avatar)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -120,11 +124,23 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   }
   const help=document.createElement('p')
   help.textContent=outfits?'함께 만나면 같은 옷이 보여요. 내가 고른 옷만 내 기록에 저장돼요.':'주민마다 한 시간에 한 번 새 부탁을 받을 수 있어요. 진행 상황은 퀘스트 북에 적어 둘게요.'
-  const meet=button('visitBotta','방문객 · 유튜버 보따 만나기',()=>{
+  const meet=button('visitBotta','보따 마을 · 먹방 골목으로 가기',()=>{
    panel.close()
    walkTo(visitors.spot.x,visitors.spot.z,visitors.meet)
   })
-  panel.replaceChildren(title,list,help,meet)
+  const street=document.createElement('div')
+  street.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'
+  for(const resident of visitors.residents){
+   const visit=button('bottaNeighbor',resident.name,()=>{
+    panel.close()
+    walkTo(resident.spot.x,resident.spot.z,resident.meet)
+   })
+   visit.dataset.botta=resident.id
+   visit.setAttribute('aria-label',resident.place+' · '+resident.name+' 만나기')
+   visit.style.cssText='flex:1;min-width:62px;font-size:14px;background:#ffedc8;color:#64382f;padding:9px 4px'
+   street.append(visit)
+  }
+  panel.replaceChildren(title,list,help,meet,street)
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -176,7 +192,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  }
  let last=0,groupShot=false
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
-  const visitorAction=visitors.tick(p,visible)
+  const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
+  siru.root.visible=false
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
@@ -204,6 +221,17 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const cue=facing?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    rig.animate(animationTime+i*.73,pose.speed,pose.greet||facing,facing&&now<talkingUntil,cue)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
+   if(person.id==='hyerin'&&d<36){
+    // One companion survives both wardrobe changes and camera cuts.
+    const dog=siru.root,near=facing||pose.greet
+    const x=pose.x+1.192,z=pose.z+.528
+    dog.visible=true
+    dog.position.set(x,ground('home',0,x,z)??pose.y,z)
+    const look=near?Math.atan2(p.x-x,p.z-z):pose.yaw
+    const turn=look-dog.rotation.y
+    dog.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7))
+    siru.tick(animationTime,pose.speed,near)
+   }
    if(d<range){range=d;closest=person}
   }
   if(visitorAction&&!panel.open)return visitorAction
@@ -215,7 +243,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
-  if(visitors.open())return {point:visitors.point,view:{x:0,z:1},groupShot:true}
+  if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:false}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
  return {cottage,tick,show,shot,visiting,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}

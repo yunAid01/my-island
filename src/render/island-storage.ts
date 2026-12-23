@@ -1,8 +1,9 @@
-// The two visitors have device-local keepsakes, separate from offline play and each other.
+// Never read another pair's cached profiles or device-local keepsakes.
 let prefix=''
 export function selectGuestStorage(role:number){
  prefix=role===2||role===3?'kkuik.visitor.'+role+'.':''
 }
+export const storageKey=(key:string)=>prefix+key
 export const islandStorage={
  getItem(key:string){return localStorage.getItem(prefix+key)},
  setItem(key:string,value:string){localStorage.setItem(prefix+key,value)}

@@ -74,3 +74,26 @@ test('players share the cut but may move and change independently',()=>{
  dressPlayer(a.actor.root,undefined)
  assert.ok(!a.obj('boutique-hat').visible&&b.obj('boutique-hat').visible)
 })
+
+test('seasonal cuts have complete meshes, different silhouettes and stay within the fitting mirror',()=>{
+ const {actor,obj}=model(0)
+ assert.ok(clothes.length>=18)
+ const silhouettes=new Set()
+ for(let i=6;i<clothes.length;i++){
+  dressPlayer(actor.root,i)
+  actor.animate(1,0,false)
+  for(const piece of ['boutique-hat','boutique-coat','boutique-boot']){
+   const mesh=obj(piece)
+   const g=mesh.geometry
+   g.computeBoundingBox()
+   for(const a of ['normal','position','color'])assert.ok(g.getAttribute(a).array.every(Number.isFinite))
+   assert.ok(g.getAttribute('position').count<30000)
+   if(piece==='boutique-hat'){
+    const {max,min}=g.boundingBox
+    assert.ok(max.y<1.22&&max.x<1.23&&min.x> -1.23,clothes[i].id)
+    silhouettes.add([max.x,min.x,max.y,min.y].map(v=>v.toFixed(2)).join(','))
+   }
+  }
+ }
+ assert.equal(silhouettes.size,clothes.length-6)
+})

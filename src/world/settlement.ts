@@ -1,3 +1,4 @@
+import {buyWorms,validFruit} from './provisions.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 import {bedsPerField,plotCenters} from './fields.ts'
@@ -20,7 +21,7 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
+ fruit?:number[],forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  decor?:Decor,eastFarm?:boolean
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
@@ -38,6 +39,7 @@ export function settlement(data:string|null):Settlement{
   const {localYards,localFires,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
   if(!validForged(v.forged))delete v.forged
+  if(!validFruit(v.fruit))delete v.fruit
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
   if(!validOrchard(v.orchard))delete v.orchard
@@ -87,8 +89,7 @@ export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
  const p=s.plots[i]
  switch(type){
   case 'bait':
-   if(s.miles<5)return false
-   s.miles-=5;s.worms++;break
+   return buyWorms(s,1)
   case 'cast':
    if(!s.worms)return false
    s.worms--;break

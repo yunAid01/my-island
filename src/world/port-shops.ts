@@ -1,3 +1,4 @@
+import {buyWorms} from './provisions.ts'
 import {harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
 import type {Settlement} from './settlement.ts'
@@ -24,7 +25,8 @@ export function atCounter(id:Region,seed:number,p:{x:number,y:number,z:number}){
  const c=counter(id,seed)
  return Math.abs(p.y-c.y)<.85&&Math.hypot(p.x-c.x,p.z-c.z)<2.05
 }
-export function trade(s:Settlement,id:Region,kind:'gift'|'supply'|'sell'){
+export function trade(s:Settlement,id:Region,kind:'gift'|'supply'|'sell'|'bait'){
+ if(kind==='bait')return buyWorms(s,1)
  const item=stores[id]
  if(kind==='gift'){
   if(s.badges.includes(id)||s.miles<item.price)return false

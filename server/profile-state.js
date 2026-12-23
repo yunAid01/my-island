@@ -56,6 +56,10 @@ function settlement(s){
   if(!fixed(s.seeds,3)&&!fixed(s.seeds,4))return false
   keys.push('seeds')
  }
+ if(Object.hasOwn(s,'fruit')){
+  if(!fixed(s.fruit,3))return false
+  keys.push('fruit')
+ }
  if(Object.hasOwn(s,'orchard')){
   const o=s.orchard
   if(!fields(o,['seeds','trees'])||!fixed(o.seeds,3)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
@@ -140,7 +144,7 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!fields(w,['owned','wearing'])||!unique(w.owned,6,n=>natural(n)&&n<6)||
+  if(!fields(w,['owned','wearing'])||!unique(w.owned,18,n=>natural(n)&&n<18)||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')
  }

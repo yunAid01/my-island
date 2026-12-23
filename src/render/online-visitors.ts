@@ -1,3 +1,4 @@
+import {applyAvatar} from './player-avatar.ts'
 import {workDuration} from '../world/farm-motion.ts'
 import {advanceSnack} from '../world/snack.ts'
 import * as T from 'three'
@@ -33,7 +34,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    last=undefined
    ride(undefined,0,0)
   }
-  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
+  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number){
    if(!p||!samePlace(p,zone,seed)){hide();return}
    if(!root.visible||last?.zone!==zone){
     if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
@@ -47,9 +48,10 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    root.visible=true
    root.position.lerp(new T.Vector3(p.x,p.y,p.z),u)
    const turn=p.yaw-root.rotation.y
-   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*u
+   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(p.action==='hammer'?1:u)
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
    const step=smooth?distance*u:0
+   applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool)
    const move=p.action
@@ -57,7 +59,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
    if(isWeapon(move))actor.strike(move,age)
-   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,0)
+   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,hit)
    ride(p.vehicle,t,step)
    if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
    const lift=peerLift(p,since)
@@ -69,8 +71,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
  return {
   ordered,
   hide(){for(const a of actors)a.hide()},
-  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number){
-   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world)
+  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[]){
+   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0)
   }
  }
 }

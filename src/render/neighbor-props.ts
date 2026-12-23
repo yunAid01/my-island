@@ -64,7 +64,7 @@ function peach(p:T.Group){
  }
  oval(p,0xffb9dc,.15,.194,.157,.021,.038,.016).rotation.z=.58
 }
-function puppy(p:T.Group){
+export function puppy(p:T.Group){
  oval(p,white,.041,.682,-.012,.23,.124,.136)
  oval(p,ink,-.14,.701,-.092,.057,.095,.039)
  oval(p,white,-.16,.729,.058,.137,.127,.14)

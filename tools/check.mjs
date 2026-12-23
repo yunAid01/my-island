@@ -1,3 +1,4 @@
+import {checkNewActivities} from './island-fun-check.mjs'
 import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
 import {chromium} from 'playwright'
@@ -120,6 +121,11 @@ try{
   await host.click('.leaveHouse')
   await Promise.all(clients.map(p=>p.setViewportSize({width:480,height:680})))
   console.log('both clients share the last outfit and preserve their separate saves')
+  await host.click('#satchel')
+  await host.click('#openAvatars')
+  await host.click('#avatarPicker [data-avatar=kyungmin]')
+  await host.click('#avatarPicker [data-choose-avatar]')
+  await guest.waitForSelector('#linkState[data-avatar=kyungmin]',{state:'attached',timeout:60000})
   await host.click('#satchel')
   await host.click('[data-view=pets]')
   await host.click('[data-outfit=base]')
@@ -330,8 +336,9 @@ try{
    await page.waitForSelector('#neighborPanel',{state:'hidden'})
   }
   await page.click('#residents')
+  assert.equal(await page.locator('.bottaNeighbor').count(),4)
   await page.click('.visitBotta')
-  await page.waitForSelector('#bottaVisit[open]')
+  await page.waitForSelector('#bottaVisit[open]',{timeout:90000})
   await page.click('#bottaVisit button:has-text("호박")')
   assert.match(await page.innerText('#bottaVisit p'),/호박 수프/)
   await page.waitForTimeout(800)
@@ -543,6 +550,7 @@ try{
   await page.waitForSelector('#use:has-text("구경 마치기")')
   await page.waitForTimeout(850)
   await page.screenshot({path:'screen-yard-play-'+width+'.jpg'})
+  await checkNewActivities(page,width)
   assert.deepEqual(errors,[])
   await page.close()
  }

@@ -13,7 +13,7 @@ function group(count,legacy=false){
    online:true,sailed:0,walks:0,canceled:0,yes:()=>yes.onclick(),no:()=>no.onclick()}
   function others(){
    return clients.filter(c=>c!==state&&c.online).map(c=>({
-    role:c.role,zone:c.zone,trip:c.override??c.link.packet()
+    role:c.role,avatar:c.avatar,zone:c.zone,trip:c.override??c.link.packet()
    }))
   }
   const args=[()=>others()[0]??null,()=>state.eligible,(i,v,arrive)=>{
@@ -21,7 +21,8 @@ function group(count,legacy=false){
    state.walks++
    state.walking=true
    state.arrive=()=>{state.walking=false;arrive()}
-  },()=>state.walking,()=>{state.walking=false;state.canceled++},()=>{
+  },()=>state.walking,()=>{state.walking=false;state.canceled++},passengers=>{
+   state.passengers=passengers
    state.sailed++;state.zone='travel'
   },()=>{}]
   state.link=together(...args,...(legacy?[]:[role,others]))
@@ -111,4 +112,23 @@ test('two existing callers can still depart without an explicit group transport'
  b.yes();tick()
  host.arrive();b.arrive();tick()
  assert.deepEqual(clients.map(c=>c.sailed),[1,1])
+})
+
+
+test('each passenger receives only consenting fellow riders, even from the other pair',()=>{
+ for(const roles of [[0,2],[1,3],[1,2,3],[0,1,2,3]]){
+  const {clients,tick}=group(4)
+  const aboard=clients.filter(c=>roles.includes(c.role))
+  for(const c of clients){c.avatar=['subin','seoyoung','hyoseon','hyerin'][c.role];c.online=roles.includes(c.role)}
+  aboard.at(-1).link.ask(3,17)
+  tick()
+  for(const c of aboard.slice(0,-1))c.yes()
+  tick(4)
+  for(const c of aboard)c.arrive()
+  tick(6)
+  for(const c of aboard){
+   assert.equal(c.sailed,1)
+   assert.deepEqual(c.passengers,aboard.filter(p=>p!==c).map(({role,avatar})=>({role,avatar})))
+  }
+ }
 })

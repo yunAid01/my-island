@@ -1,3 +1,5 @@
+import {bottaReserved} from '../world/botta-village.ts'
+import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {gardenLane,homeLots} from '../world/community.ts'
@@ -177,7 +179,7 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
   // Filter after sampling so changing a lot never reseeds the surrounding field.
   const {x,z}=plant.position
   if(nurseryReserved(x,z,1)||[-1,1].some(dx=>[-1,1].some(dz=>
-   tailorReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz))))continue
+   tailorReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz))))continue
   clusters[kind].push({matrix:plant.matrix.clone(),color})
  }
  for(const kind of ['sedge','plantain','foxtail','runner','plume'] as const){

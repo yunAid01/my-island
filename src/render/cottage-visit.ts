@@ -1,3 +1,5 @@
+import {siruModel} from './siru.ts'
+import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import {hostSip} from './host-sip.ts'
@@ -22,6 +24,9 @@ type Spot=NonNullable<ReturnType<typeof nearby>>
 export function visitScene(owner:Resident,player:Visitor,id:string){
  const {plan,root,welcome,setSipping}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
+ const siru=id==='hyerin'?siruModel(scene):undefined
+ const kennel=plan.items[0]
+ if(siru)siru.root.position.set(kennel.x-.22,.018,kennel.z+1.303)
  const stay=welcome(owner),actor=player.root,sip=hostSip(owner)
  let serveAt:number|undefined,snack:Snack|undefined
  scene.add(root,actor)
@@ -76,6 +81,18 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
   }
   shadow.position.copy(p)
   hostShade.position.copy(owner.root.position)
+  if(siru){
+   const dog=siru.root,play=activity==='hobby'
+   const pair=plan.stage('hobby')
+   const x=play?(pair.host.x+pair.visitor.x)/2:kennel.x-.22
+   const z=play?pair.host.z+.629:kennel.z+1.303
+   const gap=Math.hypot(dog.position.x-x,dog.position.z-z)
+   const k=still?1:Math.min(1,dt*2.05/Math.max(.001,gap))
+   dog.position.x+=(x-dog.position.x)*k
+   dog.position.z+=(z-dog.position.z)*k
+   dog.rotation.y=play?.286*Math.sin(t*2.514):.447
+   siru.tick(t,Math.min(1,gap*5),play)
+  }
   if(activity){
    owner.animate(t,0,false,step%2===0)
    player.animate(t,0,false)
@@ -131,7 +148,7 @@ const style=`
  .cottageView strong{font-size:11px}
 }
 `
-export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number){
+export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
@@ -227,6 +244,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
      if(role===2||role===3)guestStyle(actor.root,role)
      players.set(seat,actor)
     }
+    applyAvatar(actor.root,avatar?.(seat))
     dressPlayer(actor.root,wearing?.(seat))
     room=visitScene(owner,actor,id)
     start=time

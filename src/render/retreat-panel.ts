@@ -1,3 +1,5 @@
+import {islandTrees,treeBlocked} from '../world/island-trees.ts'
+import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
 import {seatNames} from './island-storage.ts'
 import {ground} from '../world/journey.ts'
 import {nearRetreat,retreatBlocked,retreatSites,type RetreatSites} from '../world/retreat-sites.ts'
@@ -74,6 +76,28 @@ body:has(#retreat[open]) #game>:not(canvas){visibility:hidden}
  #retreat .meters{gap:4px}
  #retreat button{padding:8px}
 }
+#retreat .stick,#retreat .radar{position:absolute;display:grid;place-items:center;border-radius:50%;aspect-ratio:1;background:#16333f99;border:2px solid #fff9e7b0;box-shadow:0 3px 9px #18344138}
+#retreat .radar{width:clamp(58px,10vmin,93px);top:calc(max(2.8vh,env(safe-area-inset-top)) + 70px);right:var(--x);background:radial-gradient(circle,#23435580 41%,#fff9e780 42%,#183441bb 46%);pointer-events:none}
+#retreat .radar i{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff6038;border:1.5px solid white;translate:-50% -50%}
+#retreat .radar i:last-child{background:#46f5b5}
+#retreat .stick{width:clamp(86px,23vmin,120px);bottom:max(3.8vh,env(safe-area-inset-bottom));left:var(--x);touch-action:none;cursor:grab}
+#retreat .stick b{display:grid;place-items:center;width:50%;aspect-ratio:1;border-radius:50%;background:var(--paper);box-shadow:0 3px #172d3960;color:#204453;font-size:11px}
+#retreat .stick[hidden],#retreat .radar[hidden]{display:none}
+#retreat .bottom{width:100%;pointer-events:none}
+#retreat .commands{justify-self:end;pointer-events:auto}
+#retreat .commands button{touch-action:none}
+@media(max-width:610px){
+ #retreat .commands{width:calc(100% - clamp(96px,26vmin,135px));max-width:277px}
+ #retreat .commands button{flex:1;gap:3px;padding:6px 5px}
+ #retreat .commands span{font-size:10px}
+ #retreat .commands svg{display:none}
+ #retreat .hint{margin-bottom:clamp(26px,9vmin,48px)}
+}
+@media(max-height:480px){
+ #retreat .hint{margin:0}
+ #retreat .radar{top:66px}
+ #retreat .stick{bottom:max(10px,env(safe-area-inset-bottom))}
+}
 `
 
 const icons={
@@ -92,7 +116,7 @@ function text(el:HTMLElement,s:string){
 }
 
 export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>number,tool:()=>Tool,
- ctx:{scene:Scene,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
+ ctx:{scene:Scene,wearing?:()=>number,avatar?:()=>string|undefined,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
  const style=element('style',document.head)
  style.textContent=css
  const panel=element('dialog',document.body)
@@ -113,6 +137,51 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  const bottom=element('div',panel,'bottom'),hint=element('div',bottom,'hint')
  hint.setAttribute('role','status')
  const arena=element('div',bottom,'commands')
+ const radar=element('div',panel,'radar')
+ radar.setAttribute('aria-label','결투장 위치 · 초록은 나, 빨강은 상대')
+ const target=element('i',radar),self=element('i',radar)
+ function dot(node:HTMLElement,p:{x:number,z:number}){
+  node.style.left=(50+2.35*p.x)+'%'
+  node.style.top=(50+2.35*p.z)+'%'
+ }
+ const stick=element('div',panel,'stick'),handle=element('b',stick)
+ text(handle,'WASD')
+ stick.setAttribute('aria-label','드래그하거나 방향키로 이동')
+ const keys=new Set<string>()
+ let finger:number|undefined,dx=0,dz=0
+ function center(){
+  finger=undefined
+  dx=dz=0
+  handle.style.transform=''
+ }
+ function release(){
+  keys.clear()
+  center()
+  battle?.move(0,0)
+ }
+ function drag(e:PointerEvent){
+  if(finger!==e.pointerId)return
+  const r=stick.getBoundingClientRect()
+  const x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2
+  const scale=Math.max(r.width*.31,Math.hypot(x,z))
+  dx=x/scale;dz=z/scale
+  handle.style.transform='translate('+dx*64+'%,'+dz*64+'%)'
+ }
+ stick.onpointerdown=e=>{
+  if(finger!==undefined||finished)return
+  finger=e.pointerId
+  stick.setPointerCapture(finger)
+  drag(e)
+ }
+ stick.onpointermove=drag
+ stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(finger===e.pointerId)center()}
+ function direction(a:string,b:string){return Number(keys.has(a)||keys.has(b))}
+ function steering(){
+  battle?.move(dx+direction('KeyD','ArrowRight')-direction('KeyA','ArrowLeft'),
+   dz+direction('KeyS','ArrowDown')-direction('KeyW','ArrowUp'))
+ }
+ window.addEventListener('keyup',e=>{keys.delete(e.code)},true)
+ window.addEventListener('blur',release)
  function command(parent:HTMLElement,cls:string,icon:keyof typeof icons,run:()=>void){
   const btn=element('button',parent,cls)
   btn.onclick=run
@@ -142,6 +211,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
  let battle:ReturnType<typeof hollow>|undefined,finished=false
+ let landmark:SkylineSite|undefined
  let prior:Retreat|undefined
  function farm(action:'plant'|'water'|'harvest'){
   if(!sites)return
@@ -173,6 +243,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   text(hint,s.tip)
   if(s.result==='play')return
   finished=true
+  release()
+  stick.hidden=radar.hidden=true
   if(s.result==='win')act('win')
   hit.set('다시 도전',retreats[id].dungeon)
   dash.set('나가기','포털 앞으로')
@@ -184,8 +256,10 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed})
+  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
   finished=false
+  release()
+  stick.hidden=radar.hidden=false
   panel.setAttribute('aria-label',retreats[id].dungeon)
   panel.style.setProperty('--accent','#'+retreats[id].accent.toString(16).padStart(6,'0'))
   hit.set(weapon==='sword'?'검 공격':'창 공격','F')
@@ -195,6 +269,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   status()
  }
  function back(){
+  release()
   battle?.dispose()
   battle=undefined
   if(panel.open)panel.close()
@@ -206,6 +281,12 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  window.addEventListener('keydown',e=>{
   if(!panel.open)return
   e.stopImmediatePropagation()
+  if(!finished&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&/^(Key[WASD]|Arrow(Up|Right|Down|Left))$/.test(e.code)){
+   e.preventDefault()
+   keys.add(e.code)
+   steering()
+   return
+  }
   const dodge=e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'
   if(e.code==='Escape'){
    e.preventDefault()
@@ -234,20 +315,21 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  return {
   nearby,
-  blocked:(x:number,z:number)=>!!sites&&retreatBlocked(sites,x,z),
+  blocked:(x:number,z:number)=>(!!sites&&(retreatBlocked(sites,x,z)||treeBlocked(islandTrees(id,seed),x,z)))||(!!landmark&&skylineBlocked(landmark,x,z)),
   open:()=>panel.open,
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
     if(battle)back()
     view.dispose()
-    view=sites=prior=undefined
+    view=sites=prior=landmark=undefined
     gift.hidden=true
    }
    if(region==='home')return
    if(!view){
     id=region;seed=variant
     sites=retreatSites(region,seed)
+    landmark=skylineSite(region,seed)
     view=retreatScenery(ctx.scene,region,seed)
    }
    view.tick(t,prior??store.state(region),Date.now(),!!battle)
@@ -257,7 +339,13 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
    // Keep the walking actor parked at the gate and draw its combat rig inside the fence.
    const actor=ctx.player(),visible=actor.visible
    actor.visible=false
-   try{battle.draw(renderer,t);status()}finally{actor.visible=visible}
+   try{
+    if(!finished)steering()
+    battle.draw(renderer,t)
+    const path=battle.locations()
+    if(path&&!finished){dot(target,path.foe);dot(self,path.hero)}
+    status()
+   }finally{actor.visible=visible}
    return true
   }
  }

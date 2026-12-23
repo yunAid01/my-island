@@ -1,3 +1,4 @@
+import {capacity} from '../world/carpool.ts'
 import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/garage.ts'
 
 type Host={
@@ -71,7 +72,7 @@ export function garage(ctx:Host){
   const riding=current()===id,owned=ownsVehicle(s,id),short=price-s.miles
   const label=owned?riding?'내리기':current()?'갈아타기':'타기':short>0?miles(short)+' 부족':'구매'
   return '<section class="'+(riding?'riding':'')+'">'+icon(id)+'<div><strong>'+name+'</strong><small>'+
-   (owned?riding?'탑승 중':price?'보유':'무료':miles(price))+' · '+speed+'배</small></div>'+
+   (owned?riding?'탑승 중':price?'보유':'무료':miles(price))+' · '+speed+'배 · '+capacity(id)+'인승</small></div>'+
    '<button data-vehicle="'+id+'" aria-label="'+name+' '+label+'" '+(!owned&&short>0?'disabled':'')+'>'+label+'</button></section>'
  }
  function draw(id?:Vehicle){
@@ -119,5 +120,5 @@ export function garage(ctx:Host){
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }
- return {button,show,open:()=>panel.open,current,dismount,toggle}
+ return {button,show,preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
 }

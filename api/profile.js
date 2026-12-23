@@ -1,8 +1,9 @@
+import {withRow} from '../server/village-rows.js'
+import {villageMail} from '../server/village-mail.js'
+import {verifyVisitor} from '../server/guest-ticket.js'
 import {saveKey,verifyProfile} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
 
-const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1'
-const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 const limit=48*1024
 export default async function profile(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -11,7 +12,7 @@ export default async function profile(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey()
  if(!key)return res.status(503).end()
- const player=verifyProfile(req.headers?.authorization,key)
+ const player=verifyProfile(req.headers?.authorization,key)??verifyVisitor(req.headers?.authorization,key)
  if(player===null)return res.status(401).end()
  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
@@ -22,28 +23,28 @@ export default async function profile(req,res){
   body=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
  const saving=body?.op==='save',post=body?.op==='post'
+ if(post&&player>=2)return res.status(403).end()
  if(post&&Object.keys(body).length!==1)return res.status(400).end()
- const target=post?1-player:player
- if(!saving&&!post&&body?.op!=='load')return res.status(400).end()
+ const slot=post?1-player:player%2
  if(saving&&(!Number.isSafeInteger(body.revision)||body.revision<0||
-    body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,player)))return res.status(400).end()
+    body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,slot)||
+    (player>=2&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
  try{
-  const reply=await fetch(endpoint,{
-   method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
-   headers:{apikey,'Content-Type':'application/json'},
-   body:JSON.stringify({access_key:key,player:target,expected_revision:saving?body.revision:null,new_state:saving?body.state:null})
-  })
-  if(!reply.ok)return res.status(503).end()
-  const {conflict,revision,state}=await reply.json()
-  if(saving&&conflict===true)return res.status(409).end()
-  if(!Number.isSafeInteger(revision)||revision<0)return res.status(503).end()
-  if(saving){
-   if(revision!==body.revision+1)return res.status(503).end()
-   return res.status(200).end(JSON.stringify({revision}))
+  if(!saving&&!post&&body?.op!=='load'){
+   if(!body||typeof body!=='object')return res.status(400).end()
+   const {code,data}=await villageMail(key,player,body)
+   return res.status(code).end(JSON.stringify(data))
   }
-  if(revision===0?state!==null:!validProfile(state,target))return res.status(503).end()
-  // A partner read has no caller-selected slot and never returns revision or profile.
-  if(post)return res.status(200).end(JSON.stringify({post:state?.post??null}))
-  return res.status(200).end(JSON.stringify({revision,state}))
+  const result=await withRow(key,slot,data=>{
+   const record=player<2?data.owner:data.visitor
+   if(post)return {result:{post:record.state?.post??null}}
+   if(!saving)return {result:{state:record.state,revision:record.revision}}
+   if(record.revision!==body.revision)return {result:null}
+   record.state=body.state
+   record.revision++
+   return {write:true,result:{revision:record.revision}}
+  })
+  if(result===null)return res.status(409).end()
+  return res.status(200).end(JSON.stringify(result))
  }catch{return res.status(503).end()}
 }
