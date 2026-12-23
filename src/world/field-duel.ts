@@ -1,3 +1,4 @@
+import {attackMark,inMark,tiers,threats,type Level} from './attack-marks.ts'
 import {contact,evade,recovery,roster,type Blade} from './hollow.ts'
 import type {IslandId} from './islands.ts'
 
@@ -7,11 +8,11 @@ function confine(p:Point){
  const scale=19.1/Math.hypot(p.x,p.z)
  if(scale<1){p.x*=scale;p.z*=scale}
 }
-const endurance=[6,8,14]
-export function fieldDuel(id:IslandId,weapon:Blade){
+export function fieldDuel(id:IslandId,weapon:Blade,level:Level='중'){
+ const {life,endurance,pace,windup,span}=tiers[level]
  const hero={x:0,z:5},foe={x:2.35,z:-3},mark={...hero}
- const pose={hero,foe,mark,reach:weapon==='spear'?3.85:2.95,radius:2,walk:0,distance:0,yaw:Math.PI}
- let clock=0,start=0,wave=0,hp=6,health=endurance[0]!,result:'play'|'win'|'lose'='play'
+ const pose={hero,foe,mark,reach:weapon==='spear'?3.85:2.95,radius:2*span,zone:attackMark(id,hero,foe,2*span),windup:0,strike:-Infinity,walk:0,distance:0,yaw:Math.PI}
+ let clock=0,start=0,wave=0,hp:number=life,health:number=endurance[0],result:'play'|'win'|'lose'='play'
  let slash=-Infinity,impact=Infinity,dash=-Infinity,hurt=-Infinity,knock=-Infinity,parry=-Infinity,bonus=false
  let incoming=Infinity,rest=.6,dx=0,dz=0,evadeX=0,evadeZ=0
  function move(x:number,z:number){
@@ -45,7 +46,7 @@ export function fieldDuel(id:IslandId,weapon:Blade){
   if(!health){
    if(clock-knock<1.1)return
    wave++;start=clock;health=endurance[wave]!
-   rest=clock+.5;pose.radius=wave===2?2.55:2
+   rest=clock+.5;pose.radius=(wave===2?2.55:2)*span
    knock=parry=-Infinity
    const dir=Math.atan2(-hero.x,-hero.z)+(wave===1?.48:-.48)
    foe.x=hero.x+Math.sin(dir)*8;foe.z=hero.z+Math.cos(dir)*8;confine(foe)
@@ -64,22 +65,25 @@ export function fieldDuel(id:IslandId,weapon:Blade){
   }
   if(!Number.isFinite(incoming)){
    if(gap>1.95){
-    const distance=Math.min(gap-1.95,dt*[3.55,4.55,4.18][wave]!)/gap
+    const distance=Math.min(gap-1.95,dt*pace*[3.55,4.55,4.18][wave]!)/gap
     foe.x+=(hero.x-foe.x)*distance;foe.z+=(hero.z-foe.z)*distance
    }
    if(gap<3.95&&clock>=rest){
     Object.assign(mark,hero)
-    incoming=clock+(wave===2?.77:.95)
+    pose.zone=attackMark(id,mark,foe,pose.radius)
+    pose.windup=(wave===2?.77:.95)*windup
+    incoming=clock+pose.windup
    }
   }else if(clock>=incoming){
-   if(norm(hero,mark)<pose.radius){
+   pose.strike=clock
+   if(inMark(pose.zone,hero)){
     if(clock-dash<=evade)parry=clock
     else{
      hurt=clock;hp=Math.max(0,hp-(wave===2?2:1))
      if(!hp){result='lose';slash=-Infinity}
     }
    }else if(clock-dash<=evade)parry=clock
-   rest=clock+(wave===2?.91:1.14);incoming=Infinity
+   rest=clock+(wave===2?.91:1.14)/pace;incoming=Infinity
   }else if(incoming-clock<.27){
    const k=Math.max(0,Math.min(dt*4.9,1-1.84/Math.max(.001,norm(foe,mark))))
    foe.x+=(mark.x-foe.x)*k;foe.z+=(mark.z-foe.z)*k
@@ -107,9 +111,9 @@ export function fieldDuel(id:IslandId,weapon:Blade){
   const gap=norm(hero,foe)
   const tip=result==='win'?'던전 정복 성공!':result==='lose'?'다시 도전해 봐요!':
    !health?'다음 상대가 다가와요':clock-parry<.9?'회피 성공! 반격 피해 +1':
-   Number.isFinite(incoming)&&norm(hero,mark)<pose.radius?'붉은 원을 벗어나세요!':
+   Number.isFinite(incoming)?threats[id]+(inMark(pose.zone,hero)?' · 빛나는 바닥을 피해요!':' · 지금 자리는 안전해요'):
    gap>pose.reach?'상대까지 '+Math.ceil(gap)+'m · 가까이 다가가세요':'사거리 안이에요! 공격하세요'
-  return {hp,maxHp:6,foe:health,maxFoe:endurance[wave]!,wave:wave+1,name:roster[id][wave]!,tip,result}
+  return {hp,maxHp:life,foe:health,maxFoe:endurance[wave]!,wave:wave+1,name:roster[id][wave]!,tip,result}
  }
  function sample(){
   return {time:clock,until:incoming-clock,waveAge:clock-start,assault:clock-slash,evasion:clock-dash,
