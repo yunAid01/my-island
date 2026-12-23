@@ -1,3 +1,4 @@
+import {validAvatar,type Avatar} from './avatar.ts'
 import {validEnrollment} from './enrollment.ts'
 import {validSnack,type Snack} from './snack.ts'
 import {workDuration,validHarvestCrop} from './farm-motion.ts'
@@ -16,10 +17,10 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={room?:RoomKey,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(zone:Pose['zone'])=>zone==='room'||zone==='home'
-const roomFields=new Set(['role','zone','room','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
+const roomFields=new Set(['role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -28,6 +29,8 @@ export function publicPose(p:Pose):Pose{
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
+  ...(zone==='travel'&&p.park===true?{park:true}:{}),
+  ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
   ...(canSnack(zone)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
   ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
@@ -45,6 +48,8 @@ export function readPose(value:unknown,role:number):Pose|null{
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&Object.keys(p).some(key=>!roomFields.has(key)))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
+ if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
+ if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
  if(p.snack!==undefined&&(!canSnack(p.zone)||!validSnack(p.snack)))return null
  if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
  if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null

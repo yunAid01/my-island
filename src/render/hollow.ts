@@ -1,5 +1,6 @@
 import {seatRole} from './island-storage.ts'
 import {guestStyle} from './guest-style.ts'
+import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {hollowRules,evade,contact,recovery,type Blade} from '../world/hollow.ts'
 import type {Region} from '../world/terrain.ts'
@@ -75,7 +76,7 @@ function opponents(scene:T.Object3D,id:Region){
  })
 }
 
-type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number}
+type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number,avatar?:string}
 export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
  const game=hollowRules(id,weapon)
  const scene=placement?.scene??new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,60)
@@ -93,6 +94,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
  ring.add(hero.root)
  const seat=seatRole(role)
  if(seat===2||seat===3)guestStyle(hero.root,seat)
+ applyAvatar(hero.root,placement?.avatar)
  outfit(hero.root,id,role)
  const face=hero.root.getObjectByName('face') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  const faces=new Set([face.material])
@@ -184,6 +186,11 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
    if(o instanceof T.InstancedMesh)o.dispose()
    if(o instanceof T.Mesh&&o.material.userData?.animatedSleeve)o.material.dispose()
   })
+  // The portrait owns its sculpted buffers but shares its expressions and hair material.
+  for(const part of ['neighbor-face','neighbor-hair']){
+   const mesh=hero.root.getObjectByName(part)
+   if(mesh instanceof T.Mesh)mesh.geometry.dispose()
+  }
   ring.removeFromParent()
   ring.clear()
   if(!placement)scene.clear()

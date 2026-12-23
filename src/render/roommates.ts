@@ -1,3 +1,4 @@
+import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import type {Pose} from '../world/pair.ts'
@@ -81,6 +82,7 @@ export function roommates(){
    const delta=p.yaw-root.rotation.y
    root.rotation.y=snap?p.yaw:root.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta))*u
    const moved=snap?0:distance*u
+   applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing)
    actor.animate(t,moved>.001?1:0,false,moved)
    if(p.snack){

@@ -1,3 +1,4 @@
+import {guestInk} from './guest-ink.ts'
 import * as T from 'three'
 import {porchGesture,type LineCue} from '../world/porch.ts'
 import type {Neighbor} from '../world/neighbors.ts'
@@ -102,7 +103,11 @@ function expression(spec:Neighbor,closed:boolean,talking=false){
  pen.fillStyle='#ffe6c7'
  pen.fillRect(0,0,512,512)
  pen.translate(256,256)
- drawPortrait(pen,spec,closed,talking)
+ if(spec.prop==='avatar-hyoseon'||spec.prop==='avatar-hyerin'){
+  pen.scale(2,2);pen.translate(-128,-120)
+  pen.lineJoin='round';pen.lineCap='round'
+  guestInk(pen,spec.prop==='avatar-hyoseon'?2:3,closed,talking)
+ }else drawPortrait(pen,spec,closed,talking)
  const map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=4
@@ -258,8 +263,7 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
  return {arm,leg,hand,side,sole}
 }
 
-export function neighborModel(parent:T.Object3D,spec:Neighbor){
- const root=group(parent),body=group(root),head=group(body,0,1.45,0)
+export function portraitParts(head:T.Group,spec:Neighbor){
  const open=expression(spec,false),blink=expression(spec,true),speech=expression(spec,false,true)
  const skull=sculpture(open)
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],
@@ -267,6 +271,12 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
  const face=skull.mesh(head,'neighbor-face')
  const hair=hairstyle(head,spec)
+ return {face,hair,open,blink,speech}
+}
+
+export function neighborModel(parent:T.Object3D,spec:Neighbor){
+ const root=group(parent),body=group(root),head=group(body,0,1.45,0)
+ const {face,hair,open,blink,speech}=portraitParts(head,spec)
  outfit(body,spec)
  const right=limbs(root,body,spec,-1),left=limbs(root,body,spec,1)
  const pair=[right,left]

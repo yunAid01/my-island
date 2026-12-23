@@ -148,3 +148,22 @@ test('fighters and the warning ring follow the ground across a sloped ice field'
  battle.draw(renderer,1.52)
  battle.dispose()
 })
+
+test('field battles keep the selected avatar under the island outfit and release the temporary portrait',()=>{
+ const scene=new Scene()
+ const battle=hollow('ice',1,'spear',{scene,x:0,y:0,z:0,avatar:'subin'})
+ const hero=scene.getObjectByName('portrait-body').parent
+ let released=0
+ const renderer={getSize:v=>v.set(390,844),render(){
+  const head=hero.getObjectByName('play-subin')
+  assert.ok(head?.visible)
+  assert.equal(hero.getObjectByName('face').visible,false)
+  assert.equal(hero.getObjectByName('travel-hat').visible,true)
+  assert.equal(hero.getObjectByName('play-shirt-subin').visible,false)
+  for(const part of ['neighbor-face','neighbor-hair'])head.getObjectByName(part).geometry.addEventListener('dispose',()=>released++)
+ }}
+ battle.draw(renderer,1)
+ battle.dispose()
+ assert.equal(released,2)
+ assert.equal(scene.children.length,0)
+})

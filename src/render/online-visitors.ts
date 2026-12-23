@@ -1,3 +1,4 @@
+import {applyAvatar} from './player-avatar.ts'
 import {workDuration} from '../world/farm-motion.ts'
 import {advanceSnack} from '../world/snack.ts'
 import * as T from 'three'
@@ -50,6 +51,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*u
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
    const step=smooth?distance*u:0
+   applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool)
    const move=p.action

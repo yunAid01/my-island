@@ -1,3 +1,4 @@
+import {poseAvatar} from './player-avatar.ts'
 import type {Harvest} from './harvest.ts'
 import {snackMotion} from './snack-motion.ts'
 import type {Snack} from '../world/snack.ts'
@@ -65,8 +66,9 @@ export function friend(scene:T.Scene,park:boolean){
  function dress(t:number,wave:boolean){
   express(t,wave)
   const travelling=syncOutfit(head),selected=syncPlayerClothes(root,travelling)
-  shirt.visible=!travelling&&selected===undefined
-  const dye=travelling?head.userData.sleeve:selected??head.userData.guestColor??cloth
+  const avatarColor=poseAvatar(root,head,t,wave,follow,travelling||selected!==undefined)
+  shirt.visible=!travelling&&selected===undefined&&avatarColor===undefined
+  const dye=travelling?head.userData.sleeve:selected??avatarColor??head.userData.guestColor??cloth
   sleeves.forEach(m=>m.color.setHex(dye))
   seated.tint(dye)
   knot.rotation.x=.095*Math.sin(t*3.2)+.23*follow

@@ -1,3 +1,4 @@
+import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import {hostSip} from './host-sip.ts'
@@ -131,7 +132,7 @@ const style=`
  .cottageView strong{font-size:11px}
 }
 `
-export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number){
+export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
@@ -227,6 +228,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
      if(role===2||role===3)guestStyle(actor.root,role)
      players.set(seat,actor)
     }
+    applyAvatar(actor.root,avatar?.(seat))
     dressPlayer(actor.root,wearing?.(seat))
     room=visitScene(owner,actor,id)
     start=time
