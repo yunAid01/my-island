@@ -5,6 +5,7 @@ import {residents as families} from './neighbors.ts'
 import {ids,type Region} from './terrain.ts'
 import {harbor} from './harbor.ts'
 import {ground} from './journey.ts'
+import {fieldMonster,fieldFooting} from './field-monsters.ts'
 
 const roster={
  home:[...families.map(group=>group[0]!.name),'밤송이깨비','풀잎뿔새','달빛토끼'],
@@ -96,9 +97,10 @@ export function settle(id:Region,seed:number){
  for(let j=0;j<1100&&wild.length<14;j++){
   const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))
   const u=r*Math.cos(a),v=r*Math.sin(a)
-  if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
-  const special=rare&&wild.length===3
-  wild.push({x:u,z:v,rare:special,name:names[residents.length+(special?2:wild.length%2)]!})
+  const special=rare&&wild.length===3,rank=fieldMonster(id,wild.length)
+  if(Math.hypot(x-u,start-v)<11||fieldFooting((x,z)=>ground(id,seed,x,z),u,v,special?0:rank.radius)===null)continue
+  if(!special&&rank.radius&&residents.some(p=>Math.hypot(p.x-u,p.z-v)<5+rank.radius))continue
+  wild.push({x:u,z:v,rare:special,name:special?names[residents.length+2]!:rank.name??names[residents.length+wild.length%2]!})
  }
  return {residents,wild}
 }

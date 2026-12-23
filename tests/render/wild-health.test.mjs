@@ -5,6 +5,7 @@ import {community,local} from '../../src/render/community.ts'
 import {errands} from '../../src/render/errands.ts'
 import {span,rise} from '../../src/world/journey.ts'
 import {settle} from '../../src/world/community.ts'
+import {healthOf} from '../../src/render/wild-health.ts'
 
 function field(id='home'){
  const root=new Group(),actor=new Group()
@@ -43,7 +44,7 @@ test('only nearby field monsters wear billboards, including the flying variant',
   for(const [i,model] of beasts.entries()){
    const bar=meter(model)
    assert.ok(bar?.isSprite)
-   assert.equal(bar.material,meter(beasts[0]).material)
+   assert.equal(bar.material,meter(beasts.find(other=>healthOf(other).maxHp===healthOf(model).maxHp)).material)
    assert.ok(bar.material.map.isDataTexture)
    assert.equal(bar.visible,false)
    if(i<2){
@@ -111,4 +112,26 @@ test('matching forged weapons and pet hammers take off an extra segment each',()
  }
  assert.deepEqual(results,['2','1','1',undefined])
  assert.equal(meter(beasts[1]).material,meter(beasts[2]).material)
+})
+
+test('large expedition enemies have distinct sizes and a max-health meter that resets correctly',()=>{
+ const {actor,near,beasts}=field('lava'),chief=beasts.find(m=>healthOf(m).maxHp===12),heavy=beasts.find(m=>healthOf(m).maxHp===10)
+ assert.ok(chief&&heavy)
+ assert.ok(chief.scale.x>beasts[0].scale.x*1.7&&heavy.scale.x>beasts[0].scale.x*2)
+ const bar=meter(heavy),health=healthOf(heavy),full=bar.material
+ near(heavy)
+ assert.ok(bar.visible)
+ const play=jobs(0,[])
+ near(heavy,0,2.8)
+ const hit=play.tick('lava',0,0,actor,'sword')
+ assert.ok(hit.label.includes("♥ 10/10"))
+ hit.run()
+ assert.equal(health.hp,9)
+ assert.notEqual(bar.material,full)
+ health.hit(20)
+ assert.equal(health.hp,0)
+ assert.equal(bar.visible,false)
+ health.restore()
+ assert.equal(health.hp,10)
+ assert.equal(bar.material,full)
 })
