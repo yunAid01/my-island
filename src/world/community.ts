@@ -1,3 +1,4 @@
+import {weatherAge,sandStrength} from './island-weather.ts'
 import {spanFor} from './scale.ts'
 import {yardOffset} from './yard.ts'
 import {residents as families} from './neighbors.ts'
@@ -103,20 +104,20 @@ export function settle(id:Region,seed:number){
 }
 export function phenomenon(id:Region,t:number,x:number,z:number){
  const span=spanFor(id)
- const c=(t+1)%13,burst=c>1.72&&c<2.48
+ const c=weatherAge(id,t)
  let dx=0,dz=0,fall=false,message=''
- if(id==='desert'&&c<6){dx=.89*Math.sin(c*Math.PI/6);message='모래 돌풍!  ← 쪽으로 버텨 줘'}
+ if(c<0||c>=5)return {x:0,z:0,fall,message}
+ if(id==='desert'&&c>0){dx=.17*sandStrength(c);message='모래바람이 사구를 넘어와'}
  if(id==='lava'){
-  const hit=c>3.1&&c<4.2&&Math.hypot(x,z+2*span)<26
-  fall=burst||hit
+  fall=c>1.72&&c<2.38&&Math.hypot(x,z+2*span)<21
   if(c<1.72)message='땅이 울려! 분화구에서 멀리 떨어져!'
-  else if(fall)message=hit?'화산탄 충격!':'흔들흔들… 넘어졌어!'
+  else if(fall)message='흔들흔들… 넘어졌어!'
   else if(c<4.35)message='분화 중! 분화구 주변을 피해 줘'
  }
- if(id==='sky'&&c<5){dx=.27*Math.sin(c*2);message='구름길에 옆바람이 불어와'}
- if(id==='deep'&&c<6){dz=-.29;message='따뜻한 해류를 타고 있어'}
- if(id==='amazon'&&c<4){dz=.18;message='강바람이 등을 밀어!'}
- if(id==='ice'&&c<5){dx=-.32;message='눈보라에 발이 미끄러져!'}
- if(id==='squirrel'&&c<4){dx=.18*Math.cos(t*3);message='도토리 바람이 불어와!'}
+ if(id==='sky'&&c<3.8){dx=.15*Math.sin(c*2);message='구름길에 옆바람이 불어와'}
+ if(id==='deep'&&c<4){dz=-.16;message='따뜻한 해류를 타고 있어'}
+ if(id==='amazon'&&c<3){dz=.11;message='강바람이 등을 밀어!'}
+ if(id==='ice'&&c<3.6){dx=-.15;message='눈보라에 발이 미끄러져!'}
+ if(id==='squirrel'&&c<3){dx=.11*Math.cos(c*3);message='도토리 바람이 불어와!'}
  return {x:dx,z:dz,fall,message}
 }

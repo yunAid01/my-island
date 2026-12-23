@@ -1,15 +1,19 @@
+import {sandDrift} from './sand-drift.ts'
+import {weatherAge} from '../world/island-weather.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 
 export function weather(parent:T.Object3D,id:Region,seed:number,stage=parent){
- const count=id==='ice'||id==='desert'?310:135
+ const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(id==='desert')return sandDrift(parent,seed,reduced)
+ const count=id==='ice'?205:110
  const geometry=id==='deep'?new T.TorusGeometry(1,.115,5,10):new T.IcosahedronGeometry(1,0)
  const palette={
   moon:[0xffeb98,0xb4dcff],lava:[0xff5920,0xffdb42],sky:[0xfffce3,0xffdf64],ice:[0xffffff,0xc9efff],
   amazon:[0xc6ff58,0xffee64],deep:[0x96f7ff,0xf3ffff],squirrel:[0xe76f22,0xffcc48],
-  desert:[0xffe0a0,0xffcc71],home:[0xffffff,0xffffff]
+  home:[0xffffff,0xffffff]
  }[id]
- const motes=new T.InstancedMesh(geometry,new T.MeshBasicMaterial({transparent:true,opacity:id==='desert'?.62:.93}),count)
+ const motes=new T.InstancedMesh(geometry,new T.MeshBasicMaterial({transparent:true,opacity:.84}),count)
  motes.userData.owned=true
  motes.frustumCulled=false
  parent.add(motes)
@@ -22,11 +26,14 @@ export function weather(parent:T.Object3D,id:Region,seed:number,stage=parent){
   motes.setColorAt(i,new T.Color(palette[i%2]!))
   return {a,r,s,x,z,y:height(id,x,z,seed)}
  })
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  return (seconds:number)=>{
-  const t=reduced?seconds*.17:seconds,cycle=(seconds+1)%13
-  const quake=id==='lava'&&!reduced&&cycle<2.8?.048*Math.sin(cycle*45)*Math.sin(cycle*Math.PI/2.8):0
+  const t=reduced?seconds*.17:seconds,cycle=weatherAge(id,seconds)
+  const quake=id==='lava'&&!reduced&&cycle>=0&&cycle<2.8?.018*Math.sin(cycle*45)*Math.sin(cycle*Math.PI/2.8):0
   stage.position.x=quake
+  if(id==='lava'){
+   motes.visible=cycle>=1.7&&cycle<5.75
+   if(!motes.visible)return
+  }
   data.forEach(({a,r,s,x,z,y},i)=>{
    const u=(t*.19+s)%1
    m.rotation.set(0,0,0)
@@ -42,12 +49,6 @@ export function weather(parent:T.Object3D,id:Region,seed:number,stage=parent){
     m.position.set(x+.27*Math.sin(t+a),Math.max(-.63,y)+u*3.9,z)
     m.scale.setScalar(.09*Math.sin(u*Math.PI))
     m.rotation.y=t*.62+a
-   }else if(id==='desert'){
-    const xx=(x+18+t*2.9)%27-13.5
-    const zz=z+.52*Math.sin(t+s)
-    const floor=height(id,xx,zz,seed)
-    m.position.set(xx,floor+.12+s*.69,zz)
-    m.scale.set(floor<0?0:.1+.18*r,.016,.026)
    }else if(id==='squirrel'){
     m.position.set(x+Math.sin(5*u+a),Math.max(0,y)+8*(1-u),z+Math.cos(10*u))
     m.scale.set(.145,.044,.089)

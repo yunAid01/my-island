@@ -88,6 +88,7 @@ import {petTeams} from './render/pet-teams.ts'
 import {petMirror} from './render/pet-mirror.ts'
 import {contactShade,daylight} from './render/daylight.ts'
 import {community} from './render/community.ts'
+import {weatherClock} from './world/island-weather.ts'
 import {phenomenon,settle} from './world/community.ts'
 import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
@@ -537,8 +538,8 @@ function frame(){
  const elapsed=t-previous;previous=t
  const wallTime=live?(garden?.now()??Date.now()):Date.now()
  const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
- // Bound shader uniforms for float precision, retaining the 13-second weather cycle.
- worldTime=sharedSeconds%(13*3600)
+ // Bound shader uniforms for float precision, keeping every island in sync.
+ worldTime=sharedSeconds%weatherClock
  localMap.tick(fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||!!document.querySelector('dialog[open]'))
  if(fair.open()){
   convoy.stop()
