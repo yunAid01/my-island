@@ -70,7 +70,7 @@ const menuStyle=`
 }
 `
 
-export function barbecueMenu(notice:(s:string)=>void){
+export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=>void){
  const panel=document.createElement('dialog')
  panel.id='barbecueMenu'
  panel.setAttribute('aria-labelledby','barbecueTitle')
@@ -127,8 +127,10 @@ export function barbecueMenu(notice:(s:string)=>void){
   if(phase==='burnt')choose()
   else if(phase==='ready'&&!eatGrill(grill,t)){
    const line=grill.skewer.name+' 한 입! 숯불 향이 솔솔 나.'
+   const kind=grill.skewer.id
    choose(line)
    notice(line)
+   if(serve){panel.close();serve(kind);return}
   }else return
   get('[data-skewer]').focus()
  }

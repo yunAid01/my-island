@@ -1,5 +1,5 @@
 export const yardCenter={x:-9,z:-24.5}
-export const nursery={side:5.9,front:3.9,back:-3.8,gate:1.72}
+export const nursery={side:8.7,front:3.9,back:-3.8,gate:1.72}
 export const yardSpot={x:yardCenter.x,z:yardCenter.z+nursery.front}
 
 export function nurseryBlocked(x:number,z:number){
@@ -8,7 +8,7 @@ export function nurseryBlocked(x:number,z:number){
  if(b<nursery.back-.38)return a<4.48
  return b<nursery.back+.38||a>nursery.side-.38||
   (b>nursery.front-.38&&a>nursery.gate-.38)||
-  (a>4.4&&b> -3.42&&b<2.95)
+  (a>4.4&&b> -3.8&&b<3.34)
 }
 export function nearNursery(x:number,z:number){
  const a=Math.abs(x-yardCenter.x),b=z-yardCenter.z

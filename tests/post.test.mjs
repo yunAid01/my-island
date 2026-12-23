@@ -86,3 +86,16 @@ test('authenticated partners see only validated posts, never a profile or its se
   assert.ok(!validProfile({...own.state,post:bad},0))
  }
 })
+
+test('retrying a letter pending online save keeps its original ID and one copy',async()=>{
+ let pending=true
+ const state={role:0}
+ const store=postStore({state,locked:()=>false,ready:()=>true,change(){},flush:async()=>{},pending:()=>pending},()=>0,'test')
+ assert.ok(await store.send('산책할까?'))
+ const before=structuredClone(state.post.letters)
+ pending=false
+ assert.equal(await store.send(' 산책할까? '),'')
+ assert.deepEqual(state.post.letters,before)
+ assert.equal(await store.send('산책할까?'),'')
+ assert.equal(state.post.letters.length,2)
+})

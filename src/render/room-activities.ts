@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {snackDuration} from '../world/snack.ts'
 import {teaFlavors,teaChoice,teaOpening,teaPage,type TeaTalk,type RoomActivity} from '../world/room-activities.ts'
 import {teaDialogue} from './tea-dialogue.ts'
 import {type roomLayout,teaCup} from './room-layout.ts'
@@ -87,7 +88,7 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
    if(a.shade)a.shade.visible=false
   }else{
    a.actor.rotation.y=0
-   if(a.kind==='tea'&&a.time>=3.3){
+   if(a.kind==='tea'&&a.time>=snackDuration){
     if(!talk)finish()
     else if(talk.stage==='sip'){restCup();nextTea()}
     else if(talk.stage==='note'&&cup.visible)restCup()
@@ -117,7 +118,7 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
     arm.rotation.set(-1.33*u,0,(i?1:-1)*.16)
    })
   }else if(teaStart&&layout.cup){
-   if(talk&&(talk.stage==='choose'||talk.stage==='mood'||time>=3.3))return
+   if(talk&&(talk.stage==='choose'||talk.stage==='mood'||time>=snackDuration))return
    const reach=T.MathUtils.smoothstep(time,0,.51)*(1-T.MathUtils.smoothstep(time,2.83,3.3))
    const sip=T.MathUtils.smoothstep(time,.6,1.48)*(1-T.MathUtils.smoothstep(time,2.14,2.79))
    layout.cup.visible=false
@@ -139,5 +140,6 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
   finish();current=begin(kind,actor,layout)
   if(kind==='tea'&&dialogue)showTea(teaOpening)
  },update,stop,finish,pose,nextTea,teaLabel:()=>label,kind:()=>current?.kind,busy:()=>!!current,
+ sip:()=>current?.kind==='tea'&&cup.visible&&current.time<snackDuration?{kind:'tea' as const,age:current.time}:undefined,
  sleeping:()=>current?.kind==='bed'&&current.reclined>.84}
 }

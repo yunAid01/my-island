@@ -1,3 +1,6 @@
+import type {Harvest} from './harvest.ts'
+import {snackMotion} from './snack-motion.ts'
+import type {Snack} from '../world/snack.ts'
 import type {FishingPose} from '../world/pair.ts'
 import {castAction} from './cast-action.ts'
 import {weaponMotion} from './weapon-motion.ts'
@@ -79,7 +82,9 @@ export function friend(scene:T.Scene,park:boolean){
   for(const limb of limbs)limb.neutral()
  }
  const held=carriedTools(arms[0]!),sampleCast=castAction()
+ let tasting:ReturnType<typeof snackMotion>|undefined
  function prepareRide(t:number){
+  tasting?.hide()
   held.hide()
   seated.rig.visible=true
   releaseStride();head.position.y=1.39
@@ -95,13 +100,21 @@ export function friend(scene:T.Scene,park:boolean){
    limb.place(d.hop+foot.lift,foot.kick,-1.6*foot.lift,foot.out,d.spin)
   })
  })
- return {root,play(...args:Parameters<typeof play>){
+ return {root,snack(snack?:Snack){
+  if(!snack){tasting?.hide();return}
+  held.hide()
+  arms.forEach(arm=>arm.visible=false)
+  tasting??=snackMotion(body,head,sleeves)
+  tasting.pose(snack)
+  if(snack.age>1.38&&snack.age<1.89)express(0,false)
+  else if(snack.age>=1.89&&snack.age<2.92)express(1,true)
+ },play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0)held.hide()
   if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()
   play(...args)
- },work(action:string,t:number){
+ },work(action:string,t:number,crop?:Harvest){
   if(action){held.hide();releaseStride()}
-  work(action,t)
+  work(action,t,crop)
  },strike(tool:'sword'|'spear',age:number){
   if(age<0||age>=.78||!held.grip.visible||held.grip.userData.tool!==tool)return
   weaponMotion(body,head,arms,legs,held.grip,tool,age)
@@ -145,6 +158,7 @@ export function friend(scene:T.Scene,park:boolean){
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   seated.pose(inverse,sit)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool=''){
+  tasting?.hide()
   casting=false
   seated.rig.visible=false;head.rotation.y=0
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)

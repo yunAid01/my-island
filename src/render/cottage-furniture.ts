@@ -79,15 +79,15 @@ function sofa(p:T.Group,dye:number,trim:number){
  }
 }
 
-function tea(p:T.Group,dye:number,trim:number){
+function tea(p:T.Group,dye:number,trim:number,cups=p){
  feet(p,.598,.364,.463)
  box(p,oak,0,.456,0,1.543,.102,1.05)
  box(p,maple,0,.517,0,1.591,.105,1.093)
  for(let j=-2;j<=2;j++)oval(p,oak,.196*Math.cos(j*3),.571,j*.175,.432,.003,.008)
  box(p,trim,0,.578,0,.651,.018,1.084)
  for(const a of sides){
-  const cup=group(p,.465*a,.574,.059*a)
-  oval(cup,cream,0,.019,0,.193,.024,.193)
+  const cup=group(cups,.465*a,.574,.059*a)
+  oval(p,cream,.465*a,.593,.059*a,.193,.024,.193)
   shape(cup,clay,dye,0,.149,0,.116,.218,.116)
   shape(cup,handle,dye,.127*a,.153,0,.062,.069,.062)
   oval(cup,oak,0,.258,0,.103,.006,.103)
@@ -203,7 +203,7 @@ function shelf(p:T.Group,id:string,dye:number,trim:number){
  keepsake(top,id,dye,trim)
 }
 
-export function cottageFurniture(root:T.Group,id:string,kind:keyof typeof sizes):void{
+export function cottageFurniture(root:T.Group,id:string,kind:keyof typeof sizes,cups?:T.Group):void{
  const [w,d]=sizes[kind],[dye,trim]=palette.get(id)??[0x2a886f,0xa3db9e]
  const shadow=new T.Mesh(floor,shade)
  shadow.name='contact-shadow'
@@ -211,5 +211,6 @@ export function cottageFurniture(root:T.Group,id:string,kind:keyof typeof sizes)
  shadow.position.y=.004
  root.add(shadow)
  if(kind==='shelf')shelf(root,id,dye,trim)
- else ({bed,sofa,tea,plant})[kind](root,dye,trim)
+ else if(kind==='tea')tea(root,dye,trim,cups)
+ else ({bed,sofa,plant})[kind](root,dye,trim)
 }

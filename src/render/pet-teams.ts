@@ -59,5 +59,5 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
- return {pets,teams,dragonMode,dragonCare,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
+ return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),dragonMode,dragonCare,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
 }
