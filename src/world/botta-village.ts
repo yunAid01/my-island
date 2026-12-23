@@ -1,32 +1,59 @@
-// The four labels describe props in the supplied drawing and are in-game nicknames.
+// Stable prop IDs keep the same cottage, wardrobe and promenade models.
 export const bottaCenter={x:39,z:17}
 const hosts=[
- {id:'chicken',name:'치킨',place:'바삭바삭 치킨집',roof:0xd95837,accent:0xffbd39,
-  welcome:'우리 먹방 골목에 잘 왔어! 오늘 닭다리랑 같이 먹을 채소를 골라 줄래?',
-  choices:[['당근','당근 튀김을 하나씩 들고… 자, 다 같이 바삭!'],
-   ['토마토','토마토 샌드위치 완성! 어라, 벌써 한 조각이 사라졌어.'],
-   ['호박','호박 수프에 빵을 퐁당! 잠깐, 숟가락이 세 개뿐인데?']]},
- {id:'toast',name:'토스트',place:'노릇노릇 빵집',roof:0xb16a39,accent:0xffcb68,
-  welcome:'새벽부터 빵을 구웠어. 동네 친구들한테 나눠 줄 건데, 뭘 발라 볼까?',
-  choices:[['딸기잼','하트 모양으로 잼을 발랐어. 첫 조각은 네 거야!'],
-   ['꿀버터','버터가 사르르 녹네. 옆집까지 고소한 냄새가 나겠어.'],
-   ['달걀','반숙 달걀에 소금 톡톡! 앗, 내 안경에 김이 서렸어.']]},
- {id:'spoon',name:'숟가락',place:'한술 더 식당',roof:0x2f8178,accent:0xff9753,
-  welcome:'내 숟가락 소리 들려? 냄비를 두드리면 다들 달려와. 오늘은 무슨 국을 끓일까?',
-  choices:[['떡국','별 모양 떡을 넣어 봤어. 별을 먹으면 소원이 이뤄질까?'],
-   ['버섯탕','버섯이 둥둥 떠다니네. 작은 섬 하나가 냄비에 생겼어!'],
-   ['미역국','생일은 아니지만… 오늘 우리 만난 날이니까 축하하자!']]},
- {id:'peace',name:'브이',place:'찰칵 스튜디오',roof:0x496db8,accent:0xfe9acc,
-  welcome:'머리색까지 화면에 쏙 들어왔어. 오늘 보따 영상의 마지막 장면, 같이 찍을래?',
-  choices:[['더블 브이','양손을 들고 브이! 앗, 카메라 버튼은 누가 누르지?'],
-   ['손하트','하트 반쪽씩 맞추면 완성! 오늘 썸네일은 이걸로 하자.'],
-   ['다 같이 인사','하나, 둘, 셋! 다음에 또 먹으러 와. 보따마을에서 기다릴게!']]}
+ {id:'chicken',partner:'toast',name:'조현덕',role:'보따 편집자',place:'바삭바삭 치킨집',roof:0xd95837,accent:0xffbd39,
+  welcome:'다이어트 첫날 브이로그 편집 중이야. 운동 장면이 3초고 닭다리 장면이 30분인데…',
+  choices:[['운동부터!','하나, 둘! 이 닭다리, 생각보다 훌륭한 아령인데?','현덕아, 그 아령 자꾸 가벼워지는 것 같아.'],
+   ['짧게 편집해','30분을 3초로 줄였어. 나 꽤 소식하는 것 같지?','먹는 소리도 빨라져서 다람쥐 한 마리 같아!'],
+   ['같이 걷자','한 바퀴 돌고 올게! 호빈아, 내 닭다리 좀 지켜 줘.','응, 외롭지 않게 내 식빵이랑 옆에 앉혀 둘게.']]},
+ {id:'toast',partner:'chicken',name:'김호빈',role:'보따 편집자',place:'노릇노릇 빵집',roof:0xb16a39,accent:0xffcb68,
+  welcome:'먼 길 걸어왔구나. 가장 포근한 식빵 쪽은 너 줄게. 나머지는 베개로 쓸까 해.',
+  choices:[['한 장만 줘','따뜻할 때 먹어. 손 시릴까 봐 양쪽에 빵을 대 봤어.','우리 편집실에도 그 토스트 장갑 두 켤레만!'],
+   ['편집 도와줄까?','고마워. 파도 소리를 조금만 왼쪽으로 옮겨 줄래? 바다가 오른쪽 귀에만 들어와.','잠깐, 나도 볼륨 줄여 줘. 내 배꼽시계 울린다!'],
+   ['좀 쉬어 갈래','여기 기대. 구름이 지나가는 부분만 느리게 재생해 놨어.','야, 진짜 느려졌잖아. 저 구름 빵 모양이야!']]},
+ {id:'spoon',partner:'peace',name:'김원식',role:'보따 · 게임 마니아',place:'한술 더 식당',roof:0xe86a28,accent:0xffb44b,
+  welcome:'캡사이신을 너무 먹어서 미각이 잠들었어. 잠깐만, 이 판만 깨고… 아까도 그 말 했나?',
+  choices:[['매운맛 도전','다현아, 이거 맹물이지? 아무렇지도 않은데. 한 판 더!','실험 결과 발표! 고추는 졌고, 원식이 키보드만 빨개졌습니다.'],
+   ['보스가 떴어!','어디? 어디?! 아, 다현이가 또 내 화면에 고추 그림 붙였네.','메롱! 이번 보스는 공격하면 매운맛이 두 배야.'],
+   ['잠깐 쉬자','알았어. 저장부터… 다현아, 내 저장 버튼 어디 갔어?','히히, 딱 5초만 숨겼어. 이따 둘이 협동 모드 할까?']]},
+ {id:'peace',partner:'spoon',name:'조다현',role:'보따 · 유튜버 겸 과학자',place:'찰칵 실험실',roof:0x496db8,accent:0xfe9acc,
+  welcome:'쉿, 카메라 켰어! 오늘의 실험은 원식이가 게임에서 눈 떼는 데 몇 초 걸리나 보기. 메롱!',
+  choices:[['고추 흔들기','원식아, 화면 좀 봐! 전설의 불고추 아이템이야!','그거 내 숟가락에 올려 봐. 맵기 능력치가 0인데?'],
+   ['효과음 내기','띠링! 레벨 업! …봐 봐, 숟가락 들고 바로 돌아보잖아.','다현아, 그 소리 녹음했어? 내 알람으로 쓰게!'],
+   ['실험 종료?','오늘 실험은 실패! 원식이가 눈치채기 전에 도망가야지. 메롱!','실패 아니야. 내가 네 영상에 좋아요 누르러 나왔잖아.']]}
 ] as const
+type HostId=typeof hosts[number]['id']
+export function conversationBeat(id:HostId,choice:number,seconds:number){
+ const host=hosts.find(h=>h.id===id)!,lines=host.choices[choice]!
+ return seconds<2.55?{id,line:lines[1]}:{id:host.partner,line:lines[2]}
+}
 export const bottaHomes=hosts.map((host,i)=>{
  const x=bottaCenter.x+(i-1.5)*4.5,z=bottaCenter.z-2.9
  return {...host,x,z,counter:z+3.5,spot:{x,z:z+6.5}}
 })
 export const bottaSpot=bottaHomes[0]!.spot
+const secondGreetings=[
+ '오늘은 계단 오르는 장면만 모아 봤어. 편집하다가 나까지 숨차네!',
+ '방금 나온 따뜻한 빵이야. 네가 오는 길에 식지 말라고 내가 먼저 담요를 덮어 줬어.',
+ '한 판만 더 하려다 해가 떴어. 어? 이 빨간 건 딸기잼이 아니라 다현이의 불소스였어?',
+ '메롱! 오늘은 원식이의 숟가락이 게임 조이스틱으로도 작동하는지 실험 중이야.'
+]
+export function hostOpening(index:number,visit:number){
+ return visit%2?secondGreetings[index]!:bottaHomes[index]!.welcome
+}
+
+// Only one neighbor in each pair uses their shared gap at a time. Walk
+// around the edge of the stall, then pause by the road to greet visitors.
+export function marketWalk(index:number,seconds:number){
+ const h=bottaHomes[index]!,side=index%2?-1:1
+ const phase=seconds%40-(index%2?23:4)-(index>=2?1:0)
+ const u=Math.max(0,Math.min(5,phase,14-phase))
+ const x=side*(Math.min(2.25,u*1.125)-Math.max(0,u-4)*1.05)
+ const z=Math.min(2.84,Math.max(0,u-2)*1.42)
+ const moving=u>0&&u<5
+ const yaw=u<2?side*Math.PI/2:u<4?0:-side*Math.PI/2
+ return {x:h.x+x,z:h.counter+z,moving,yaw:moving?yaw+(phase>7?Math.PI:0):0}
+}
 export function bottaReserved(x:number,z:number,margin=0){
  return Math.abs(x-bottaCenter.x)<=9.5+margin&&Math.abs(z-bottaCenter.z)<=5.5+margin
 }

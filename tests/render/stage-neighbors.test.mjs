@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Scene,Vector3} from 'three'
+import {stageCenter,stageBlocked} from '../../src/world/concert.ts'
+import {residents} from '../../src/world/neighbors.ts'
+import {neighborModel} from '../../src/render/neighbor-model.ts'
+import {botta} from '../../src/render/botta.ts'
+import {stageNeighbors} from '../../src/render/stage-neighbors.ts'
+
+test('the actual market hosts and neighbors join, dance around the player and leave',()=>{
+ const scene=new Scene(),market=botta(scene)
+ const locals=residents.slice(0,3).map(([spec])=>neighborModel(scene,spec))
+ const p=new Vector3(stageCenter.x,0,stageCenter.z)
+ const party=stageNeighbors(market,locals.map(person=>()=>person))
+ const show=(t,dancing)=>{
+  market.tick(p,true,t)
+  for(const actor of locals)actor.animate(t,0,false)
+  party(t,.05,dancing)
+ }
+ show(0,false)
+ const group=scene.getObjectByName('botta')
+ assert.equal(group.visible,false)
+ show(.05,true)
+ assert.equal(group.children.length,4)
+ const cast=[...group.children,...locals.map(a=>a.root)]
+ const first=cast[0].position.x
+ for(let i=2;i<65;i++)show(i*.05,true)
+ assert.ok(Math.abs(first-p.x)>Math.abs(cast[0].position.x-p.x)+3)
+ const last=cast.map(a=>a.position.clone())
+ assert.ok(cast.every(a=>a.visible))
+ for(let i=65;i<95;i++){
+  show(i*.05,true)
+  for(const actor of cast){
+   const {x,z}=actor.position
+   assert.ok(Math.abs(x-p.x)>2.45&&Math.abs(x-p.x)<5.4)
+   assert.ok(!stageBlocked(x,z))
+  }
+ }
+ assert.ok(cast.every((a,i)=>a.position.distanceTo(last[i])>.01))
+ for(let i=95;i<165;i++)show(i*.05,false)
+ assert.equal(group.visible,false)
+ assert.equal(group.children.length,4)
+})

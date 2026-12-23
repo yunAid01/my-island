@@ -67,17 +67,33 @@ function ownerInk(ctx:CanvasRenderingContext2D,park:boolean,blink:boolean,smile:
 
 // Keep the frames on the individual head, including when it changes travel outfits.
 const frames=new WeakMap<T.Object3D,T.MeshStandardMaterial[]>()
+// The default, guest and chosen portraits use different UVs. Keep the bite
+// and smile on the mesh that owns the portrait, including after a costume swap.
+const tasting=new WeakMap<T.Object3D,(happy:boolean)=>T.Material>()
+export function registerTaste(mesh:T.Object3D,closed:T.Material,smile:()=>T.Material){
+ let happy:T.Material|undefined
+ tasting.set(mesh,joy=>joy?(happy??=smile()):closed)
+}
+export function tasteFace(head:T.Object3D,t:number){
+ if(t<1.32||t>3.06)return
+ const mesh=head.getObjectByName('neighbor-face')??head.getObjectByName('face')
+ if(!(mesh instanceof T.Mesh))return
+ const frame=tasting.get(mesh)
+ if(frame)mesh.material=frame(t>=1.92)
+}
 export function guestFace(head:T.Object3D,role:2|3){
  const mesh=head.getObjectByName('face')
  if(!(mesh instanceof T.Mesh))return
  const moods=[paint(false,false,false,role),paint(false,true,false,role),paint(false,false,true,role)]
  frames.set(head,moods)
  mesh.material=moods[0]!
+ registerTaste(mesh,moods[1]!,()=>paint(false,true,true,role))
 }
 export function face(head:T.Group,park:boolean){
  const moods=[paint(park,false,false),paint(park,true,false),paint(park,false,true)]
  frames.set(head,moods)
  const mesh=new T.Mesh(shell('cheeks'),moods[0]!)
+ registerTaste(mesh,moods[1]!,()=>paint(park,true,true))
  mesh.name='face';mesh.castShadow=true
  head.add(mesh)
  return (t:number,wave:boolean)=>{

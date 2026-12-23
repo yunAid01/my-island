@@ -14,6 +14,7 @@ test('nap returns to the same walking spot, reading and sipping release their pr
   act.update(.05,false)
   actor.animate(i*.05,0,false)
   act.pose()
+  actor.snack(act.sip())
  }}
  p.set(plan.bed.x,0,plan.bed.z+2.65)
  const start=p.clone()
@@ -32,9 +33,12 @@ test('nap returns to the same walking spot, reading and sipping release their pr
  assert.ok(!act.busy()&&!scene.getObjectByName('reading-book').visible)
  act.start('tea',actor.root,layout)
  tick(24)
- assert.ok(!layout.cup.visible&&scene.getObjectByName('tea-sip').visible)
+ assert.ok(!layout.cup.visible&&scene.getObjectByName('serving-tea').visible)
+ assert.ok(scene.getObjectByName('snack-sleeve-1').parent.visible)
+ assert.equal(scene.getObjectByName('serving-tea').userData.teaColor,0xffbc47)
  tick(75)
  assert.ok(!act.busy()&&layout.cup.visible)
+ assert.equal(scene.getObjectByName('serving-tea').visible,false)
 })
 
 test('drawer slides out and closing the fireplace extinguishes the glow as well as the flames',()=>{

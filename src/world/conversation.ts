@@ -1,5 +1,18 @@
 import type {Neighbor} from './neighbors.ts'
 
+export type Treat='cookie'|'tea'
+export type Friendship=(id:string,event:'talk'|Treat)=>string|undefined
+const thanks:Record<string,[string,string]>={
+ kang:['진짜 바삭하다! 이 소리까지 사진에 담고 싶어.','한 모금 마시니까 노을이 생각나. 조금만 더 같이 있을래?'],
+ 'park-pup':['아, 이 맛에 쉬는 거구나. 딱 5분만 더 쉬자!','후우… 이제 한 페이지 더 읽을 힘이 난다.'],
+ min:['여왕님이 인정한 쿠키야. 마지막 별은 네 거!','오늘의 티 파티는 대성공! 다음엔 내가 초대할게.'],
+ hyoseon:['바삭! 내 배에서 나던 파도 소리가 멈췄당.','따뜻하다아. 내 볼도 찻잔처럼 분홍색 됐지?'],
+ hyerin:['별 하나 먹었더니 눈앞에 별이 또 떴엉!','후우… 시루도 기지개 켠다. 다 같이 낮잠 잘까?']
+}
+export function tasteLine(id:string,kind:Treat){
+ return thanks[id]![kind==='cookie'?0:1]
+}
+
 const stories:Record<string,string[][]>={
  kang:[
   ['해 질 때 부두 끝에 서 봤어?','바다에 난 길이 꼭 내 발밑에서 시작하더라.'],

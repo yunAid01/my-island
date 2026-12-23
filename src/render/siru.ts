@@ -3,7 +3,7 @@ import {contactShade} from './daylight.ts'
 import {group} from './toys.ts'
 
 const {sin,cos,PI}=Math,tau=2*PI
-const honey=0xe6a13b,curl=0xffc965,toast=0xb76728,milk=0xffe9af,ink=0x352231
+const honey=0xde8438,curl=0xffdfad,toast=0x9c4e24,milk=0xfff0d3,ink=0x352231
 const plum=0x692454,berry=0xaa2853,thread=0xf3aa8a,gold=0xffc04b
 const sides=[-1,1] as const
 type Row=[number,number,number,number?,number?]
@@ -103,34 +103,42 @@ function vest(){
 }
 const colors=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.87})
 function tailor(){
- const head=sculpt(({loft,bead,pipe})=>{
-  loft(honey,[[-.344,0,0,.059],[-.311,.253,.242,.053],[-.236,.384,.337,.03],
-   [-.136,.445,.366,.043],[-.045,.451,.39,.019],[.072,.447,.376],[.183,.416,.344],
-   [.247,.372,.29],[.331,.276,.203],[.385,.15,.13],[.402,0,0]],.022,56)
+ const head=sculpt(({loft,bead,pipe,patch})=>{
+  // A red Shiba's short wedge, high-set ears and unbroken cream urajiro.
+  loft(honey,[[-.344,0,0,.06],[-.31,.22,.22,.08],[-.235,.394,.318,.046],
+   [-.132,.469,.365,.049],[-.055,.465,.382,.025],[.085,.437,.376],
+   [.21,.393,.332],[.31,.313,.25],[.37,.21,.177],[.404,0,0]],.008,48)
   for(const s of sides){
-   // Floppy ears widen at the tips and fold forward at the cheeks.
-   loft(toast,[[-.253,0,0,.025,s*.483],[-.219,.111,.11,.034,.502*s],
-    [-.136,.149,.146,.022,.494*s],[.016,.131,.147,.014,.46*s],
-    [.168,.131,.113,-.021,.415*s],[.263,.085,.076,-.034,.336*s],[.27,0,0,0,.31*s]],.064,32)
-   loft(curl,[[-.196,0,0,.189,s*.323],[-.114,.115,.103,.196,s*.322],
-    [-.062,.111,.111,.199,s*.31],[-.021,0,0,.165,s*.31]],.067)
-   bead(0xff885c,s*.268,-.114,.325,.068,.035,.018)
-   bead(milk,.074*s,-.142,.374,.124,.092,.083)
-   pipe(ink,.011,[[0,-.126,.452],[.024*s,-.16,.462],[.069*s,-.17,.464],[s*.104,-.146,.457]])
+   loft(toast,[[.156,0,0,-.04,.29*s],[.226,.182,.11,-.023,.292*s],
+    [.329,.162,.119,-.02,.317*s],[.455,.104,.092,.012,.343*s],
+    [.555,.051,.051,.038,.366*s],[.593,.022,.025,.048,.373*s],[.602,0,0,.051,.373*s]],.008)
+   patch(12,12,(u,v)=>{
+    const a=2*u-1,f=(1-v)**.82
+    return [s*(.304+.068*v+.117*a*f),.295+.249*v+.036*a*a*f,.109+.013*sin(v*PI)-.013*a*a-.018*v]
+   },(u,v)=>v<.14||u<.1||u>.9?curl:0xe59a79)
+   // Cream cheek sweeps from the lower jaw towards the outer corners of the eyes.
+   patch(24,14,(u,v)=>{
+    const a=u*1.55,y=-.315+.125*u+v*(.256+.075*u-.089*sin(PI*u))
+    const r=.35+.102*cos(5.1*(y+.082))-.064*(1-v)**2
+    return [s*r*sin(a),y,.061+.83*r*cos(a)+.005]
+   },milk)
+   bead(curl,s*.199,.144,.348,.062,.028,.019)
+   bead(0xffaa7b,s*.298,-.095,.347,.048,.019,.012)
+   pipe(ink,.011,[[0,-.148,.546],[.029*s,-.177,.532],[.088*s,-.18,.512],[s*.134,-.139,.49]])
   }
-  for(let i=-1;i<=1;i++){
-   const x=i*.154
-   loft(curl,[[.232,0,0,.232,x],[.267,.103,.08,.222,x],[.318,.119,.116,.181,x],
-    [.394,.095,.08,.147,x+.029],[.43,0,0,.122,x+.077]],.042)
-  }
-  bead(0xf97975,0,-.198,.42,.059,.061,.026)
-  loft(ink,[[-.144,0,0,.456],[-.125,.049,.037,.45],[-.083,.082,.05,.457],[-.05,.065,.036,.455],[-.042,0,0,.45]])
-  bead(0xfff6cf,-.021,-.069,.506,.018,.008,.006)
+  loft(milk,[[-.318,0,0,.195],[-.279,.147,.134,.288],[-.216,.224,.168,.33],
+   [-.143,.225,.183,.352],[-.083,.168,.155,.365],[.004,.084,.086,.349],[.02,0,0,.343]],.008)
+  bead(0xf77978,0,-.206,.51,.052,.051,.024)
+  loft(ink,[[-.153,0,0,.533],[-.133,.055,.037,.532],[-.089,.09,.05,.524],[-.061,.077,.04,.522],[-.05,0,0,.521]])
+  bead(0xfff1d2,-.023,-.073,.567,.019,.008,.006)
  })
- const eyes=sculpt(({bead})=>{
+ const eyes=sculpt(({patch,bead})=>{
   for(const s of sides){
-   bead(ink,.188*s,0,.354,.057,.066,.044)
-   bead(0xfffcf0,.188*s-.017,.024,.395,.015)
+   patch(16,12,(u,v)=>{
+    const a=tau*u,r=sin(PI*v)
+    return [s*(.196+.062*r*sin(a)),.023*r*sin(a)-.048*cos(PI*v),.346+.043*r*cos(a)-.021*r*sin(a)]
+   },ink)
+   bead(0xfffcf0,.196*s-.013,.013,.389,.012)
   }
  })
  const neck=sculpt(({loft})=>loft(curl,[[.562,0,0],[.694,.248,.252],[.833,.297,.267],[.927,.237,.216],[.946,0,0]],.04))
@@ -139,9 +147,13 @@ function tailor(){
   loft(curl,[[0,.087,.094,.014],[.029,.132,.153,.03],[.104,.127,.14,.022],[.16,.103,.091],[.245,.088,.086],[.27,0,0]],.031)
   for(const s of sides)pipe(toast,.007,[[s*.042,.052,.184],[s*.042,.087,.166],[s*.042,.105,.157]])
  })
- const tail=sculpt(({loft})=>{
-  loft(honey,[[0,.039,.04],[.114,.101,.117,-.119,.091],[.232,.159,.162,-.185,.171],[.361,.152,.133,-.186,.188],[.471,.098,.092,-.11,.163],[.518,0,0,-.062,.118]],.059)
-  loft(curl,[[.36,0,0,-.095,.14],[.409,.122,.113,-.094,.148],[.486,.139,.091,-.067,.132],[.551,.097,.079,-.046,.038],[.57,0,0,-.045,-.096]],.057)
+ const tail=sculpt(({patch})=>{
+  // A tapering spiral, with the pale underside curling back towards the spine.
+  patch(24,44,(u,v)=>{
+   const a=-1.8+5.93*v,r=.31-.154*v,b=u*tau
+   const thick=(.07+.055*sin(PI*v))*(1-v**8)
+   return [.026+(r+thick*cos(b))*cos(a),.293+(r+thick*cos(b))*sin(a),-.154+.09*cos(a)+thick*sin(b)]
+  },(u,v)=>v>.78||cos(tau*u)<-.46?milk:honey)
  })
  return {head,eyes,arm,paw,neck,tail,vest:vest()}
 }
@@ -166,7 +178,7 @@ export function siruModel(parent:T.Object3D){
  const face=group(body,0,1.117,.036)
  piece(face,parts.head,'siru-face')
  const eyes=piece(face,parts.eyes,'siru-eyes',0,.036,0)
- const tail=piece(body,parts.tail,'siru-plume',.197,.342,-.225)
+ const tail=piece(body,parts.tail,'siru-plume',.184,.358,-.245)
  const legs=sides.map(side=>{
   const arm=piece(body,parts.arm,'siru-sleeve',side*.383,.636,.049)
   const foot=piece(root,parts.paw,'siru-'+(side<0?'left':'right'),side*.176,0,.038)
@@ -179,7 +191,7 @@ export function siruModel(parent:T.Object3D){
   body.rotation.set(.026*speed+bow*.45,.089*stride,.046*stride)
   face.rotation.set(-.214+.044*sin(3.25*t)+bow,.16*sin(t*1.84),.073*sin(t*2.06)+bow)
   eyes.scale.y=1-.91*Math.max(0,cos(t*1.72+1.14))**158
-  tail.rotation.set(.071*sin(t*4),-.336+.729*sin(t*7.01+joy),-.47-.246*sin(t*7))
+  tail.rotation.set(.071*sin(t*4),-.22+.53*sin(t*7.01+joy),-.23-.194*sin(t*7))
   for(const {arm,foot,side} of legs){
    const phase=side*stride
    arm.rotation.set(-.284+.62*phase-joy*.42,0,side*(.412+.052*sin(t*3.86)+joy*(.463+.283*beat)))

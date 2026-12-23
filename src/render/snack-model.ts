@@ -14,13 +14,18 @@ const liquid=lathe([.133,0],[0,.001])
 const curl=new T.TubeGeometry(new T.CatmullRomCurve3([
  new T.Vector3(),new T.Vector3(.016,.04,0),new T.Vector3(-.012,.09,0),new T.Vector3(.005,.137,0)
 ]),12,.006,5,false)
+const glazes=new Map<number,T.MeshStandardMaterial>()
 function tea(root:T.Group){
- shape(root,porcelain,0x2da698,0,0,0)
- shape(root,handle,0x2da698,.177,.015,0)
+ const cup=shape(root,porcelain,0x2da698,0,0,0)
+ const loop=shape(root,handle,0x2da698,.177,.015,0)
+ glazes.set(0x2da698,cup.material)
  shape(root,gold,0xffce61,0,.092,0).rotation.x=Math.PI/2
  const drink=shape(root,liquid,0xb45521,0,.074,0)
  const steam=[-.042,.042].map(x=>shape(root,curl,0xfff5cc,x,.13,0))
  return (t:number)=>{
+  const color=root.userData.teaColor??0x2da698
+  if(!glazes.has(color))glazes.set(color,new T.MeshStandardMaterial({color,roughness:.58}))
+  cup.material=loop.material=glazes.get(color)!
   drink.position.y=.074-.055*ease(t,1.46,2.08)
   steam.forEach((wisp,i)=>{
    const u=(t*1.2+i*.5)%1
