@@ -22,7 +22,12 @@ const tones:Record<SunTone,number[]>={
  day:    [0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x000000,0x96e3ec],
  sunset: [0xffa05e,0xefafcb,0xff8a77,0xffad60,0xff9775,0xff7232,0xff8f6c],
  dusk:   [0xa17cc9,0xbc98df,0xb47ec3,0xff9561,0x836fae,0xbb558c,0x8e6dbe],
- night:  [0x7894ed,0x91ade0,0x927da7,0xb9c9ff,0x445790,0x000000,0x19284c]
+ night:  [0x7490e3,0x829bd1,0x796b9b,0x9aafff,0x354779,0x000000,0x101b38]
+}
+
+// Dusk and night use lower intensity as well as cooler colors.
+const strength:Record<SunTone,readonly [number,number,number]>={
+ morning:[1,1,1],day:[1,1,1],sunset:[.94,.95,.96],dusk:[.77,.87,.87],night:[.55,.68,.73]
 }
 
 // Shader materials and nested scenes share live colors only within this game.
@@ -57,6 +62,8 @@ export function daylight(scene:T.Scene,shadowSize:number){
  const palette=[sun.color,skyLight.color,skyLight.groundColor,rim.color,air.tint,air.glow,horizon]
  const goals=palette.map(c=>c.clone())
  const mixColor=new T.Color()
+ const lights=[sun,skyLight,rim] as const,baseIntensity=[2.16,1.5,.64]
+ const goalIntensity=baseIntensity.slice()
  let region:Region|undefined,radius=0,second:number|undefined
  function update(id:Region,focus:T.Vector3,wide:boolean,dt:number,epochMs?:number){
   const sample=epochMs===undefined?undefined:Math.floor(epochMs/1000)
@@ -68,6 +75,7 @@ export function daylight(scene:T.Scene,shadowSize:number){
     c.setHex(tones[from][i]!).lerp(mixColor.setHex(tones[to][i]!),mix)
     if(i<4)c.multiply(mixColor.setHex(sky[id][i]!))
    })
+   lights.forEach((_,i)=>{goalIntensity[i]=baseIntensity[i]!*T.MathUtils.lerp(strength[from][i]!,strength[to][i]!,mix)})
    if(local){
     const angle=(hour-12)*Math.PI/12,altitude=Math.cos(angle)
     aim.set(-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
@@ -76,6 +84,7 @@ export function daylight(scene:T.Scene,shadowSize:number){
    second=sample
   }
   palette.forEach((c,i)=>c.lerp(goals[i]!,k))
+  lights.forEach((l,i)=>{l.intensity=T.MathUtils.lerp(l.intensity,goalIntensity[i]!,k)})
   direction.lerp(aim,k)
   along.copy(direction).normalize()
   east.crossVectors(up,along).normalize()

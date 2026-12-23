@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {districtLanes} from '../world/harbor-district.ts'
+import {homeHeight} from '../world/home.ts'
 import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
 import {plazaTree} from '../world/walk.ts'
 import {rise,span} from '../world/harbor.ts'
@@ -9,6 +11,17 @@ import {tuft} from './wild-grass.ts'
 const tau=Math.PI*2
 const {sin,cos}=Math
 const point=(x:number,z:number)=>new T.Vector2(x,z)
+// The landscape is a 52-unit plane sampled at 284 segments. Its triangles
+// can sit above the analytic height between samples at a graded plot edge.
+// Sample that same surface so a road never disappears into the hillside.
+function pavedHeight(x:number,z:number){
+ const step=52/284,u=(x/span+26)/step,v=(z/span+26)/step
+ const ix=Math.floor(u),iz=Math.floor(v),a=u-ix,b=v-iz
+ const sample=(dx:number,dz:number)=>homeHeight(-26+(ix+dx)*step,-26+(iz+dz)*step)
+ const h=a+b<=1?sample(0,0)*(1-a-b)+sample(1,0)*a+sample(0,1)*b:
+  sample(1,1)*(a+b-1)+sample(1,0)*(1-b)+sample(0,1)*(1-a)
+ return Math.max(homeHeight(x/span,z/span),h)*rise
+}
 
 // Three rings of clipped corners, with a sloped shoulder catching the light.
 // The same dressed stone lines the lanes, the beds and both roundabouts.
@@ -98,7 +111,7 @@ export function gardenWalk(scene:T.Scene){
  function strip(a:number,b:number){
   indices.push(a,a+1,b,b,a+1,b+1)
  }
- function lane(points:T.Vector2[],width:(p:T.Vector2)=>number,h:number,border:boolean){
+ function lane(points:T.Vector2[],width:(p:T.Vector2)=>number,h:number,border:boolean,follow=false){
   const last=points.length-1
   let previous=-1
   const edge=[[],[]] as [T.Vector2[],T.Vector2[]]
@@ -107,13 +120,15 @@ export function gardenWalk(scene:T.Scene){
    const across=point(b.y-a.y,a.x-b.x).normalize()
    const w=width(p)
    const at=(x:number)=>p.clone().addScaledVector(across,x)
-   const first=vertex(at(-w),h,clay)
-   vertex(at(-w+.11),h,sand)
-   vertex(at(-w+.25),h,0xf3c281)
-   vertex(at(w-.25),h,0xf3c281)
-   vertex(at(w-.11),h,sand)
-   vertex(at(w),h,clay)
-   if(previous>=0)for(let k=0;k<5;k++)strip(previous+k,first+k)
+   const lay=(offset:number,c:number)=>{const q=at(offset);return vertex(q,h+(follow?pavedHeight(q.x,q.y):0),c)}
+   const first=lay(-w,clay)
+   lay(-w+.11,sand)
+   lay(-w+.25,0xf3c281)
+   if(follow){lay(-w*.45,0xf3c281);lay(0,0xf3c281);lay(w*.45,0xf3c281)}
+   lay(w-.25,0xf3c281)
+   lay(w-.11,sand)
+   lay(w,clay)
+   if(previous>=0)for(let k=0;k<(follow?8:5);k++)strip(previous+k,first+k)
    previous=first
    edge[0].push(at(-w));edge[1].push(at(w))
   })
@@ -142,6 +157,15 @@ export function gardenWalk(scene:T.Scene){
   return point(.55*span*sin(v/1.5),span*v)
  })
  lane(south,p=>1.96-.64*T.MathUtils.smoothstep(p.y,47,54),.013,false)
+ for(const line of districtLanes){
+  const pts:T.Vector2[]=[]
+  for(let i=1;i<line.length;i++){
+   const a=point(line[i-1]![0],line[i-1]![1]),b=point(line[i]![0],line[i]![1]),n=Math.ceil(a.distanceTo(b)/.25)
+   for(let j=0;j<n;j++)pts.push(a.clone().lerp(b,j/n))
+  }
+  pts.push(point(line[line.length-1]![0],line[line.length-1]![1]))
+  lane(pts,()=>1.15,.065,false,true)
+ }
  for(let i=14;i<south.length-2;i+=3){
   const p=south[i]!,side=i%2?-1:1
   if(p.y>46)break

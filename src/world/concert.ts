@@ -1,4 +1,7 @@
-export const stageCenter={x:-9,z:25}
+import {concertSite} from './harbor-district.ts'
+export const stageCenter=concertSite
+// The old habitat filter is a persisted forage-slot boundary. Do not relocate it.
+export const historicalStage=(x:number,z:number)=>Math.abs(x+9)<5.8&&Math.abs(z-25)<3.6
 export const stageSeats=[-1,1].map(side=>({x:stageCenter.x+side*1.22,z:stageCenter.z}))
 export const nearStage=(x:number,z:number)=>Math.abs(x-stageCenter.x)<5.8&&Math.abs(z-stageCenter.z)<3.6
 export function stageBlocked(x:number,z:number){

@@ -1,6 +1,7 @@
 type Point={x:number,z:number}
-export const station={x:20.5,z:-15}
-export const stationDoor={x:20.5,z:-11.4}
+import {stationSite} from './harbor-district.ts'
+export const station=stationSite
+export const stationDoor={x:station.x,z:station.z+3.6}
 export const stationBlocked=(x:number,z:number)=>Math.abs(x-station.x)<3.7&&z>=station.z-2.8&&z<station.z+2.4
 export const stationReserved=(x:number,z:number)=>Math.abs(x-station.x)<4.6&&z>station.z-4&&z<station.z+5
 export const nearStation=(x:number,z:number)=>Math.hypot(x-stationDoor.x,z-stationDoor.z)<1.9&&!stationBlocked(x,z)

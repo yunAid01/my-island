@@ -21,7 +21,7 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,9)
+ assert.equal(guides.length,11)
  const rail=guides.find(g=>g.key==='station')
  assert.deepEqual(rail.marker,station)
  assert.deepEqual(rail.goal,stationDoor)
@@ -36,7 +36,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,9)
+ assert.equal(labels.length,11)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }
@@ -71,7 +71,7 @@ test('village close-up spaces out the street and keeps guides inside the card',(
  assert.equal(labels.length,guides.length)
  for(const a of labels){
   assert.ok(a.u-a.w>=0&&a.u+a.w<=360)
-  assert.equal(a.pin.u,180+a.guide.marker.x*3.7)
-  assert.equal(a.pin.v,171+a.guide.marker.z*3.7)
+  assert.equal(a.pin.u,180+a.guide.marker.x*2.25)
+  assert.equal(a.pin.v,145+a.guide.marker.z*2.25)
  }
 })

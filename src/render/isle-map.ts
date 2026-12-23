@@ -1,3 +1,5 @@
+import {districtLanes} from '../world/harbor-district.ts'
+import {constructionSite} from '../world/construction-site.ts'
 import {station,stationDoor} from '../world/city.ts'
 import {spanFor,expeditionScale} from '../world/scale.ts'
 import {islandPaths} from '../world/island-paths.ts'
@@ -52,12 +54,14 @@ const palette={
  squirrel:['#ebc165','#db914a','#c7753e']
 } as const
 function projection(id:Region,town=false){
- const scale=town?3.7:id==='home'?1.04:1.76/expeditionScale
- const x=(v:number)=>180+v*scale,z=(v:number)=>(town?171:id==='home'?168:180)+v*scale
+ const scale=town?2.25:id==='home'?1.04:1.76/expeditionScale
+ const x=(v:number)=>180+v*scale,z=(v:number)=>(town?145:id==='home'?168:180)+v*scale
  return {x,z,scale}
 }
 const places={
  station:{label:'꾸익역',ink:'#367f82'},
+ stage:{label:'공연장',ink:'#b63263'},
+ villa:{label:'별채',ink:'#9c5933'},
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
@@ -80,6 +84,8 @@ export function mainHomeGuide(role:number):Guide{
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'station',...places.station,marker:station,goal:stationDoor},
+  {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
+  {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
@@ -117,7 +123,8 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
  const points=guides.map(g=>({u:x(g.marker.x),v:z(g.marker.z),w:6,h:6}))
  const used=[...occupied,...points]
  const labels:(Area&{guide:Guide,pin:Area})[]=[]
- for(const [i,guide] of guides.entries()){
+ const order=guides.map((guide,i)=>({guide,i})).sort((a,b)=>Number(b.guide.key==='tailor')-Number(a.guide.key==='tailor'))
+ for(const {guide,i} of order){
   const pin=points[i]!,w=7+guide.label.replace(' ','').length*6+(guide.label.includes(' ')?2:0),h=10
   // Prefer short leaders pointing away from the pier. Fan out if the three
   // sites share a small beach or friends are standing on their doorsteps.
@@ -238,8 +245,7 @@ function paper(id:Region,seed:number,town=false,mini=false){
   label('과수원',x(town?-36:-62),z(0)-13)
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
-  dot(c,x(stageCenter.x),z(stageCenter.z),3.5,'#b63263')
-  label('공연장',x(stageCenter.x)-24,z(stageCenter.z)+2)
+  for(const line of districtLanes)path(line,'#efd49d',town?5:3)
   for(const field of fields){
    const a=x(field.x),b=z(field.z)
    c.fillStyle='#fff3d4';c.fillRect(a-5,b-4,10,8)

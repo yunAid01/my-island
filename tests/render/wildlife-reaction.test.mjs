@@ -2,26 +2,54 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Scene,Vector3} from 'three'
 import {life} from '../../src/render/life.ts'
-import {habitat} from '../../src/world/biome.ts'
+import {habitat,visibleWildlife} from '../../src/world/biome.ts'
+import {homeReserved} from '../../src/world/forage.ts'
+import {forgeSite,forgeReserved} from '../../src/world/forge-site.ts'
+import {islandPaths} from '../../src/world/island-paths.ts'
+import {skylineSite,skylineReserved} from '../../src/world/skyline.ts'
+import {retreatSites,retreatReserved} from '../../src/world/retreat-sites.ts'
 import {span,rise} from '../../src/world/harbor.ts'
 import {ids} from '../../src/world/terrain.ts'
 
 const beside=(p,d)=>({x:p.x+d*Math.cos(p.yaw),z:p.z-d*Math.sin(p.yaw)})
 function sample(id='home'){
  const scene=new Scene(),tick=life(scene,id,0)
- const points=habitat(id,0)
+ const seen=[0,0,0,0,0,0]
+ const forge=id==='home'?null:forgeSite(id,0),roads=id==='home'?null:islandPaths(id,0)
+ const monument=id==='home'?null:skylineSite(id,0),retreat=id==='home'?null:retreatSites(id,0)
+ // Use the first rendered individual of each species, not a reserved/masked point.
+ const points=habitat(id,0).filter(({index:i,x,z})=>{
+  const animal=i===1||i===2||id==='deep'&&i===5
+  const ordinal=seen[i]++
+  return (!animal||visibleWildlife(ordinal))&&
+   !(id==='home'&&homeReserved(x,z))&&
+   !(monument&&skylineReserved(monument,x,z,.3))&&
+   !(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))&&
+   !(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))
+ })
  const first=i=>points.find(p=>p.index===i)
  const at=(name,i=0)=>{
   const mesh=scene.children.find(o=>o.geometry.name===name),m=new Matrix4()
   mesh.getMatrixAt(i,m)
   return m.premultiply(new Matrix4().makeScale(span,rise,span))
  }
- return {scene,tick,first,at}
+ const closest=(name,p)=>{
+  const mesh=scene.children.find(o=>o.geometry.name===name)
+  let nearest=0,d=Infinity
+  for(let i=0;i<mesh.count;i++){
+   const pos=new Vector3().setFromMatrixPosition(at(name,i))
+   const dist=Math.hypot(pos.x-p.x,pos.z-p.z)
+   if(dist<d){d=dist;nearest=i}
+  }
+  assert.ok(d<1,`${name} instance near habitat site`)
+  return nearest
+ }
+ return {scene,tick,first,at,closest}
 }
 
 test('a passing player draws the rabbit’s gaze without dragging its feet or changing other rabbits',()=>{
- const {scene,tick,first,at}=sample(),rabbit=first(1)
- const forward=()=>new Vector3(0,0,1).transformDirection(at('head',1))
+ const {scene,tick,first,at,closest}=sample(),rabbit=first(1),head=closest('head',rabbit)
+ const forward=()=>new Vector3(0,0,1).transformDirection(at('head',head))
  const batches=scene.children.slice(),t=3.77
  tick(t)
  const paw=at('paw'),far=at('lop',4),rest=at('lop')
@@ -53,12 +81,12 @@ test('a bird climbs away from footsteps, but a penguin stays grounded',()=>{
 })
 
 test('a brushed daisy bends away with its stem still rooted and recovers outside the path',()=>{
- const {tick,first,at}=sample(),p=first(3)
- const center=()=>new Vector3().setFromMatrixPosition(at('spark'))
+ const {tick,first,at,closest}=sample(),p=first(3),spark=closest('spark',p),pin=closest('pin',p)
+ const center=()=>new Vector3().setFromMatrixPosition(at('spark',spark))
  tick(3.3)
  const idle=center()
  tick(3.3,beside(p,.65))
- const after=center(),stem=at('pin',1)
+ const after=center(),stem=at('pin',pin)
  const base=new Vector3(0,-.25/.345,0).applyMatrix4(stem)
  assert.ok(base.distanceTo(new Vector3(p.x,p.y,p.z))<1e-5)
  assert.ok(after.sub(idle).dot(new Vector3(Math.cos(p.yaw),0,-Math.sin(p.yaw)))<-.08)

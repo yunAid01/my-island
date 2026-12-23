@@ -37,3 +37,21 @@ test('paving meets each porch, both yards and the tree without floating over the
  }
  assert.equal(porches.size,5)
 })
+
+
+test('harbor garage road stays above the actual terrain triangles through the graded approach',async()=>{
+ const {PlaneGeometry,Mesh,MeshBasicMaterial}=await import('three')
+ const {homeHeight}=await import('../../src/world/home.ts')
+ const home=new Scene(),terrain=new PlaneGeometry(52,52,284,284).rotateX(-Math.PI/2)
+ const pos=terrain.attributes.position
+ for(let i=0;i<pos.count;i++)pos.setY(i,homeHeight(pos.getX(i),pos.getZ(i)))
+ const land=new Mesh(terrain,new MeshBasicMaterial())
+ home.add(land);village(home);home.scale.set(span,rise,span);home.updateMatrixWorld(true)
+ const path=home.getObjectByName('garden-walk'),ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+ for(let x=17;x<=23;x+=.25)for(const z of [61.62,62.5,63.38]){
+  ray.ray.origin.set(x,2,z)
+  const paving=ray.intersectObject(path,false)[0],ground=ray.intersectObject(land,false)[0]
+  assert.ok(paving&&ground&&paving.point.y>ground.point.y+.008,`road clips terrain at ${x},${z}: ${paving?.point.y} / ${ground?.point.y}`)
+ }
+ terrain.dispose();land.material.dispose()
+})
