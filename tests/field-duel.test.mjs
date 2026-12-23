@@ -43,3 +43,12 @@ test('one can walk clear of a marked impact and idle opponents eventually defeat
  b.move(0,0);b.advance(t+48)
  assert.equal(b.status().result,'lose')
 })
+
+test('head-on monsters flank the player so their strike stays visible from above',()=>{
+ const b=fieldDuel('sky','spear')
+ for(let i=0;i<=200;i++){
+  b.advance(i/60)
+  const {hero,foe}=b.pose
+  if(Math.hypot(foe.x-hero.x,foe.z-hero.z)<2.5)assert.ok(Math.abs(foe.x-hero.x)>1.3)
+ }
+})

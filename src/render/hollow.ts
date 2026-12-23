@@ -123,7 +123,8 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
 
  function draw(renderer:T.WebGLRenderer,t:number){
   if(closed)return
-  if(last!==undefined&&t>last&&t-last<3)elapsed+=t-last
+  // Never skip a whole telegraph or a dodge window on a slow device.
+  if(last!==undefined&&t>last&&t-last<3)elapsed+=field?Math.min(.125,t-last):t-last
   last=t
   game.advance(elapsed)
   const {time,until,waveAge,assault,evasion,hurt,knock,counter}=game.sample()

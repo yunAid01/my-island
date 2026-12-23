@@ -183,6 +183,8 @@ test('field portal opens a walkable duel with a tracking camera on the island sc
   if(b.locations().hero.x>9)assert.ok(camera.position.x-x0>4)
  }}
  b.draw(renderer,10);b.move(1,0);b.draw(renderer,11.75)
+ assert.ok(b.locations().hero.x<1.1)
+ for(let i=1;i<=50;i++)b.draw(renderer,11.75+i/30)
  assert.ok(b.locations().hero.x>9)
  b.dispose();assert.equal(scene.children.length,0)
 })

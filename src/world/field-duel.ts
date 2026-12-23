@@ -9,7 +9,7 @@ function confine(p:Point){
 }
 const endurance=[6,8,14]
 export function fieldDuel(id:IslandId,weapon:Blade){
- const hero={x:0,z:5},foe={x:0,z:-3},mark={...hero}
+ const hero={x:0,z:5},foe={x:2.35,z:-3},mark={...hero}
  const pose={hero,foe,mark,reach:weapon==='spear'?3.85:2.95,radius:2,walk:0,distance:0,yaw:Math.PI}
  let clock=0,start=0,wave=0,hp=6,health=endurance[0]!,result:'play'|'win'|'lose'='play'
  let slash=-Infinity,impact=Infinity,dash=-Infinity,hurt=-Infinity,knock=-Infinity,parry=-Infinity,bonus=false
@@ -81,13 +81,20 @@ export function fieldDuel(id:IslandId,weapon:Blade){
    }else if(clock-dash<=evade)parry=clock
    rest=clock+(wave===2?.91:1.14);incoming=Infinity
   }else if(incoming-clock<.27){
-   const k=Math.max(0,Math.min(dt*10,1-1.25/Math.max(.001,norm(foe,mark))))
+   const k=Math.max(0,Math.min(dt*4.9,1-1.84/Math.max(.001,norm(foe,mark))))
    foe.x+=(mark.x-foe.x)*k;foe.z+=(mark.z-foe.z)*k
   }
   const d=norm(foe,hero)
-  if(d<1.28){
-   const angle=Math.atan2(foe.x-hero.x,foe.z-hero.z)
-   foe.x=hero.x+1.28*Math.sin(angle);foe.z=hero.z+1.28*Math.cos(angle)
+  // Circle into the open side before contact. From the fixed camera a
+  // straight approach along z would hide a small opponent behind the head.
+  if(d<4.2){
+   const offset=foe.x-hero.x,depth=foe.z-hero.z,r=Math.max(1.76,d)
+   const side=Math.abs(hero.x)>17.4?-Math.sign(hero.x):Math.sign(offset)||1
+   const angle=Math.atan2(offset*side,Math.abs(depth))
+   const target=Math.asin(1.61/r)
+   const turn=angle+Math.min(Math.max(0,target-angle),dt*4.3)
+   foe.x=hero.x+side*r*Math.sin(turn)
+   foe.z=hero.z+Math.sign(depth||1)*r*Math.cos(turn)
    confine(foe)
   }
  }
