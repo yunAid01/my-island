@@ -18,3 +18,9 @@ export function flutter(id:Region,u:number,v:number,t:number){
   depth:gust*u*(.49*Math.sin(phase)+.11*Math.sin(2.3*phase+v))
  }
 }
+
+export function adjustOrbit(now:{yaw:number,pitch:number},dx:number,dy:number,reset=false){
+ if(reset)return {yaw:0,pitch:0}
+ return {yaw:Math.max(-.84,Math.min(.84,now.yaw+dx*.004)),
+  pitch:Math.max(-.21,Math.min(.22,now.pitch+dy*.003))}
+}
