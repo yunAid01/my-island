@@ -1,3 +1,7 @@
+import type {IslandId} from '../world/islands.ts'
+import {attackLight} from './attack-light.ts'
+import type {Level} from '../world/attack-marks.ts'
+import {retreats} from '../world/retreat.ts'
 import {duelGround} from './duel-ground.ts'
 import {fieldDuel} from '../world/field-duel.ts'
 import {dressPlayer} from './player-clothes.ts'
@@ -22,7 +26,7 @@ function pulse(t:number,peak:number,end:number){
  return smooth(t,0,peak)*(1-smooth(t,peak,end))
 }
 
-function warning(scene:T.Object3D,floor:(x:number,z:number)=>number,path?:ReturnType<typeof fieldDuel>['pose']){
+function warning(scene:T.Object3D,floor:(x:number,z:number)=>number){
  const tell=group(scene)
  tell.name='hollow-warning'
  box(tell,0xff5142,0,.19,0,.125,.322,.089).rotation.z=-.084
@@ -46,11 +50,6 @@ function warning(scene:T.Object3D,floor:(x:number,z:number)=>number,path?:Return
    const show=until<.97&&until>=0
    focus.visible=limit.visible=tell.visible=show
    if(!show)return
-   if(path){
-    limit.position.set(path.mark.x,.085,path.mark.z)
-    focus.position.copy(limit.position)
-    limit.scale.set(path.radius,1,path.radius)
-   }
    const danger=until<=evade
    tell.position.set(x,y+.18+.072*sin(t*15),z)
    tell.scale.setScalar(danger?1.31:1)
@@ -64,33 +63,21 @@ function warning(scene:T.Object3D,floor:(x:number,z:number)=>number,path?:Return
 
 function opponents(scene:T.Object3D,id:Region){
  return [0,1,2].map(n=>{
-  const rig=group(scene),tick=monster(rig,id,n===1?1:0)
+  const rig=group(scene),tick=monster(rig,id,n)
   const shadow=group(scene),shade=contactShade(shadow,n===2?1.96:1.47)
   rig.visible=shadow.visible=false
   rig.name=['hollow-guard','hollow-flier','hollow-chief'][n]!
-  const crown=group(rig,0,1.62,0)
-  if(n===2){
-   for(let i=0;i<7;i++){
-    const a=2*PI*i/7
-    const point=carve('crest',crown,0xffc553,.246*sin(a),0,.246*cos(a),.149,.182,.048)
-    point.rotation.y=a
-    const band=box(crown,0xc77243,.246*sin(a),-.146,.246*cos(a),.248,.074,.061)
-    band.rotation.y=a
-   }
-   carve('spark',crown,0x39fff3,0,-.04,.317,.061,.082,.04)
-   batch(crown)
-  }
-  return {rig,shadow,shade,tick,crown}
+  return {rig,shadow,shade,tick}
  })
 }
 
-type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number,avatar?:string,wearing?:number,roam?:boolean}
+type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number,avatar?:string,wearing?:number,roam?:boolean,level?:Level,relic?:IslandId}
 export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
- const field=placement?.roam&&id!=='home'?fieldDuel(id,weapon):undefined
+ const field=placement?.roam&&id!=='home'?fieldDuel(id,weapon,placement.level,placement.relic):undefined
  const path=field?.pose
  const game=field??hollowRules(id,weapon)
  let walked=0
- const scene=placement?.scene??new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,60)
+ const scene=placement?.scene??new T.Scene(),camera=new T.OrthographicCamera(-4,4,3,-3,.05,field?100:60)
  // All choreography uses ring-local coordinates. In the field the terrain,
  // fence, weather and lights still belong to the island.
  const ring=group(scene,placement?.x,placement?.y,placement?.z)
@@ -103,7 +90,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   if(field||placement?.seed===undefined)return 0
   return (ground(id,placement.seed,placement.x+x,placement.z+z)??placement.y)-placement.y
  }
- const alarm=warning(ring,floor,path)
+ const alarm=path&&id!=='home'?attackLight(ring,path,retreats[id].accent):warning(ring,floor)
  const hero=friend(scene,role===1)
  ring.add(hero.root)
  const seat=seatRole(role)
@@ -132,7 +119,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   const win=result==='win',lose=result==='lose'
   const active=foes[wave-1]!
   for(const foe of foes)foe.rig.visible=foe.shadow.visible=foe===active
-  const {rig,shadow,tick,crown}=active
+  const {rig,shadow,tick}=active
   const air=wave===2,chief=wave===3
   const spawn=wave===1?1:smooth(waveAge,0,.39)
   const fall=Number.isFinite(knock)?smooth(knock,.12,.6):0
@@ -150,12 +137,10 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   const enemyFloor=floor(x,z)
   rig.position.set(x,enemyFloor+y+.46*sin(fall*PI),z)
   rig.rotation.set(.22*approach-.18*prep,path?Math.atan2(path.hero.x-x,path.hero.z-z):-1.03-.428*approach+.15*sin(time*2.3),-.75*fall)
-  crown.rotation.y=.94*time
-  crown.position.y=1.67+.056*sin(time*3)
   shadow.position.set(x,enemyFloor,z)
   shadow.scale.setScalar(scale)
   active.shade(y)
-  alarm.draw(time,lose?Infinity:until,x,enemyFloor+y+(chief?2.65:air?1.01:1.93),z)
+  alarm.draw(time,lose?Infinity:until,x,enemyFloor+y+(chief?3:air?1.41:2.04),z)
   poof.visible=knock>=0&&knock<.78
   if(poof.visible)stars.forEach((star,i)=>{
    const a=i*PI*2/stars.length
@@ -175,7 +160,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   const aim=Math.atan2(x-hx,z-hz)
   hero.root.rotation.set(-.188*flinch-.339*dodge-.47*Number(lose),
    (path?.yaw??lerp(1.092,aim,swing))-1.04*victory,.221*dodge-.128*flinch)
-  hero.animate(time,path?.walk??0,win,(path?.distance??0)-walked,weapon)
+  hero.animate(time,path?.walk??0,win,(path?.distance??0)-walked,weapon,placement?.relic)
   walked=path?.distance??0
   if(assault>=0&&assault<recovery)hero.strike(weapon,assault)
   if(victory>0)hero.cheer(time,.27*Math.abs(sin(time*5))*victory,victory)
@@ -184,12 +169,13 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
 
   renderer.getSize(size)
   const aspect=Math.max(.16,size.x/Math.max(1,size.y))
-  const height=field?Math.max(12,9.7/aspect):Math.max(5.68,6.65/aspect)
+  const reveal=field?1-smooth(time,.14,1.15):0
+  const height=field?lerp(Math.max(12,9.7/aspect),Math.max(34,29/aspect),reveal):Math.max(5.68,6.65/aspect)
   if(path){
    // Track the player, biasing the frame toward the foe only while it is close.
    const follow=Math.min(.33,2.5/Math.max(.001,Math.hypot(x-hx,z-hz)))
-   const cx=ring.position.x+lerp(hx,x,follow),cz=ring.position.z+lerp(hz,z,follow)
-   camera.position.set(cx,ring.position.y+14,cz+15)
+   const cx=ring.position.x+lerp(hx,x,follow),cz=ring.position.z+lerp(lerp(hz,z,follow),-4,reveal)
+   camera.position.set(cx,ring.position.y+14+10*reveal,cz+15+16*reveal)
    camera.lookAt(cx,ring.position.y+.74,cz)
   }
   camera.left=-height*aspect/2;camera.right=-camera.left
