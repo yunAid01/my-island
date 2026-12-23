@@ -5,7 +5,7 @@ import type {friend} from './friends.ts'
 
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
- atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void){
+ atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void,visitPark?:()=>void){
  const menu=document.createElement('dialog')
  menu.id='playMenu'
  const button=document.createElement('button')
@@ -37,7 +37,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   if(menu.open){menu.close();return}
   if(!available())return
   if(games[active()])stop(active())
-  else{reset();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();menu.showModal()}
+  else{reset();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();menu.showModal()}
  }
  button.onclick=toggle
  menu.innerHTML=`<style>
@@ -101,7 +101,14 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   menu.close()
   visitBarbecue()
  }
- menu.querySelector('section')!.append(stage,picnic)
+ const park=document.createElement('button')
+ park.id='visitPark'
+ park.textContent='꾸익꾸익 에버랜드 · 배 타기'
+ park.onclick=()=>{
+  if(!atHome()||!visitPark)return
+  menu.close();visitPark()
+ }
+ menu.querySelector('section')!.append(stage,picnic,park)
  label()
  return {clear,toggle,open:()=>menu.open,
   dance(i:number,seconds:number){
