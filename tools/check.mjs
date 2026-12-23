@@ -61,6 +61,9 @@ async function enterIsland(page,role){
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  await (await import('./fair-check.mjs')).checkFair(browser)
+ const portals=await import('./portal-check.mjs')
+ await portals.checkVoyage(browser)
+ await portals.checkPortal(browser)
  await (await import('./ride-check.mjs')).checkRides(browser,true)
  await capture(browser)
  await capture(browser,true)
