@@ -1,5 +1,6 @@
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
+import {fieldSpawns} from '../world/field-spawns.ts'
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {monster} from './monster.ts'
@@ -16,10 +17,11 @@ export type Local={name:string,x:number,z:number,index:number,model:T.Group}
 export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents,wild}=settle(id,seed)
+ const encounters=id==='home'?wild.map(p=>({...p,patrol:1})):fieldSpawns(id,seed)
 
  const houses=group(parent)
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
- const actors=[...residents,...wild].map((p,i)=>{
+ const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined
@@ -70,7 +72,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const {model,p,rare,move,perform,rank}=actor
    const neighbor=i<residents.length
    const a=t*.55*(rank?.tempo??1)+i*2.4
-   const patrol=rank?.radius ? .6 : 1
+   const patrol='patrol' in p&&typeof p.patrol==='number'?p.patrol:1
    const pair=residents[i^1]
    const meet=neighbor?.5*T.MathUtils.smoothstep(Math.sin(t*.33),-.6,.65):0
    const stride=neighbor?Math.min(.68,3/Math.hypot(pair!.x-p.x,pair!.z-p.z)):.68

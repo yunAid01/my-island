@@ -4,6 +4,10 @@ import {ids} from '../src/world/terrain.ts'
 import {settle} from '../src/world/community.ts'
 import {fieldMonster,fieldFooting} from '../src/world/field-monsters.ts'
 import {ground} from '../src/world/journey.ts'
+import {fieldSpawns} from '../src/world/field-spawns.ts'
+import {islandTrees} from '../src/world/island-trees.ts'
+import {spanFor} from '../src/world/scale.ts'
+import {harbor} from '../src/world/harbor.ts'
 
 test('each expedition has three field species and multiple size and health tiers without adding monsters',()=>{
  for(const id of ids){
@@ -20,7 +24,6 @@ test('each expedition has three field species and multiple size and health tiers
    assert.ok(enemies.some(m=>m.tier==='heavy'&&m.hp>=5&&m.size>=1.5),id)
    assert.ok(enemies.some(m=>m.hp===3),id)
    assert.ok(enemies.every(m=>!m.name||m.p.name===m.name))
-   for(const m of enemies)if(m.radius)assert.notEqual(fieldFooting((x,z)=>ground(id,seed,x,z),m.p.x,m.p.z,m.radius),null,id)
   }
  }
  assert.ok(fieldMonster('lava',4).name.includes('골렘'))
@@ -31,4 +34,32 @@ test('heavy creatures stay off holes and steep edges',()=>{
  assert.equal(fieldFooting(cliff,0,0,1),0)
  assert.equal(fieldFooting(cliff,1,0,1),null)
  assert.equal(fieldFooting(cliff,2,0,1),null)
+})
+
+test('large combat spawns use safe clearings without changing persistent settlement anchors',()=>{
+ for(const id of ids.slice(1)){
+  const before=settle(id,0).wild,trees=islandTrees(id,0)
+  const spawns=fieldSpawns(id,0)
+  assert.deepEqual(settle(id,0).wild,before)
+  for(const [i,p] of spawns.entries()){
+   const rank=fieldMonster(id,i)
+   if(p.rare||!rank.radius){assert.deepEqual([p.x,p.z],[before[i].x,before[i].z]);continue}
+   assert.notEqual(fieldFooting((x,z)=>ground(id,0,x,z),p.x,p.z,rank.radius),null,id+' '+i)
+   assert.ok(trees.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>6.5+rank.radius),id+' '+i)
+  }
+ }
+})
+
+test('the legacy settlement anchor coordinates and rare slots are unchanged',()=>{
+ for(const id of ids)for(const seed of [0,1,9,50,99]){
+  const {x,start}=harbor(id,seed),span=spanFor(id)
+  const legacy=[],rare=(seed+ids.indexOf(id)*3)%9===0
+  for(let j=0;j<1100&&legacy.length<14;j++){
+   const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))
+   const u=r*Math.cos(a),v=r*Math.sin(a)
+   if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
+   legacy.push({x:u,z:v,rare:rare&&legacy.length===3})
+  }
+  assert.deepEqual(settle(id,seed).wild.map(({x,z,rare})=>({x,z,rare})),legacy)
+ }
 })
