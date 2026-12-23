@@ -1,10 +1,11 @@
 import {islandStorage,seatNames} from './island-storage.ts'
 import {fishStudy} from './fish-study.ts'
+import {fishPrints,printStyle} from './fish-prints.ts'
 import {aquariumView} from './aquarium-view.ts'
 import {aquariumDesk} from './aquarium-desk.ts'
 import {aquariumName,expandAquarium} from '../world/aquarium-project.ts'
 import {bagAtlas} from './bag-atlas.ts'
-import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
+import {satchelIcon,tile,storage} from './bag-view.ts'
 import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../world/bag.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {fish,donate,release,restore} from '../world/fishing.ts'
@@ -37,6 +38,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const modal=document.createElement('dialog')
  modal.id='fishBook'
  const study=fishStudy(modal)
+ const prints=fishPrints()
  const ocean=aquariumView(modal,()=>{
   show('tank')
   modal.querySelector<HTMLButtonElement>('#oceanEnter')?.focus()
@@ -102,6 +104,8 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function show(next:Page='bag'){
   reset()
+  study.close()
+  prints.reset()
   modal.classList.remove('oceanView','fishStudy')
   if(next!==page||!modal.open){region='';period='';query=''}
   page=next
@@ -128,7 +132,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   const body=modal.querySelector<HTMLElement>('.bagBody')!
   const sheet=document.createElement('style')
-  sheet.textContent=marketStyle
+  sheet.textContent=marketStyle+printStyle
   modal.append(sheet)
   if(page==='bag'){
    equip(body)
@@ -226,7 +230,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    receipt('물고기 '+n+'마리 판매 · +'+paid.toLocaleString('ko')+'마일')
   }):undefined
   const enter=host.querySelector<HTMLButtonElement>('#oceanEnter')
-  if(enter)enter.onclick=()=>ocean.display(active(),rows)
+  if(enter)enter.onclick=()=>{prints.reset();ocean.display(active(),rows)}
   const cards=rows.map(row=>{
    const {f,index,donor,entry}=row
    const card=document.createElement('article')
@@ -235,7 +239,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    const title=tank||entry?f.name:'미발견'
    const progress=tank?seatNames()[donor]!+' 기증':!entry?'No. '+String(index+1).padStart(3,'0'):
     guide?'누적 '+entry.total+'마리 · 최고 '+entry.best+'cm':'보유 '+entry.count+'마리'
-   card.innerHTML='<small>'+names[ids.indexOf(f.region)]+' · '+when+'</small>'+fishIcon(row,!!entry||tank)+
+   card.innerHTML='<small>'+names[ids.indexOf(f.region)]+' · '+when+'</small>'+
     '<strong>'+title+'</strong><small>'+progress+'</small>'
    if(view==='catch'){
     counter?.attach(card,row)
@@ -266,17 +270,20 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    inspect.dataset.study=String(index)
    inspect.textContent=tank||entry?'3D로 살펴보기':'발견 힌트'
    inspect.onclick=()=>{
+    prints.reset()
     const top=host.scrollTop
     study.open(rows.filter((_,i)=>!cards[i]!.hidden),row,tank,item=>{
      show(view)
      modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
      modal.querySelector<HTMLButtonElement>('[data-study="'+item.index+'"]')?.focus()
     },item=>{
+     study.close()
      const exhibits=catalog(book(),books,'tank')
      ocean.display(active(),exhibits,Math.max(0,exhibits.findIndex(e=>e.index===item.index)))
     })
    }
    card.append(inspect)
+   prints.attach(card,row,tank,()=>inspect.click())
    grid.append(card)
    return card
   })
@@ -309,6 +316,12 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   filter()
  }
- modal.onclose=()=>{if(!modal.open){modal.classList.remove('oceanView','fishStudy');reset()}}
- return {gallery:(...args:Parameters<typeof ocean.draw>)=>study.draw(...args)||ocean.draw(...args),book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
+ modal.onclose=()=>{if(!modal.open){study.close();prints.reset();modal.classList.remove('oceanView','fishStudy');reset()}}
+ function gallery(...args:Parameters<typeof ocean.draw>){
+  if(!modal.open)return false
+  if(study.draw(...args)||ocean.draw(...args))return true
+  prints.draw(args[0])
+  return false
+ }
+ return {gallery,book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
 }

@@ -1,6 +1,6 @@
 import {ids,names} from '../world/terrain.ts'
 import {stores} from '../world/port-shops.ts'
-import {supplies,type CatchRow,type SupplyGroup} from '../world/bag.ts'
+import {supplies,type SupplyGroup} from '../world/bag.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {drawCrest} from './island-crest.ts'
 
@@ -96,22 +96,4 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   })
   album.scrollIntoView({block:'nearest'})
  }
-}
-
-// Give the field guide distinct silhouettes even before discovery.
-export function fishIcon({f,index}:CatchRow,known:boolean){
- const color=known?'#'+f.color.toString(16).padStart(6,'0'):'#a8bdb9'
- const pattern=[
-  '<path d="M27 14Q35 24 27 32M37 15Q46 24 37 32" stroke="#fff9" stroke-width="4" fill="none"/>',
-  '<path fill="none" d="M20 28Q36 30 55 22" stroke="#fff9" stroke-width="4"/>',
-  '<g fill="#fff9"><circle cx="31" cy="21" r="3"/><circle cx="43" cy="23" r="2.5"/><circle cx="37" cy="29" r="2"/></g>'
- ]
- const ray=f.name.includes('가오리'),long=/장어|갈치/.test(f.name),round=f.name.endsWith('복'),chubby=/금붕어|디스커스/.test(f.name)
- const shape=ray?'M5 23Q9 14 23 15L43 3L42 16L48 21Q73 17 75 25Q68 21 48 26L40 33L42 45L23 34Q9 34 5 23Z':
-  long?'M4 24Q9 10 30 19Q58 33 74 11Q71 40 31 30Q8 33 4 24Z':
-  round?'M5 24C8 1 42 0 55 19L70 11L70 38L55 30C42 50 6 46 5 24Z':
-  chubby?'M7 24Q15 10 24 11L37 2L49 16Q63 4 75 10L67 23L76 37Q62 44 49 31L33 43L23 37Q13 34 7 24Z':
-  'M5 24Q13 11 26 10L37 2L46 10Q55 13 60 21L74 10Q69 24 74 38L60 27Q32 53 5 24Z'
- return '<svg viewBox="0 0 80 48" aria-hidden="true"><path d="'+shape+'" fill="'+color+'" stroke="#28464d77" stroke-linejoin="round" stroke-width="1.5"/>'+
-  (known?pattern[long?1:index%3]+'<circle fill="#254047" cx="16" cy="22" r="3"/><circle fill="white" cx="15" cy="21" r="1.1"/>':'')+'</svg>'
 }

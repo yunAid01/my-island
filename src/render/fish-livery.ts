@@ -51,10 +51,12 @@ const ramp=(v:number,center:number,r:number)=>Math.min(1,Math.max(0,.5+(v-center
 // A bilateral flank chart in body-station coordinates. The markings follow the
 // spine in motion, with no seam down the dorsal ridge or loose decals.
 export function scales(p:Livery){
- const w=128,h=64,data=new Uint8Array(w*h*4),out=new T.Color()
+ const w=192,h=96,data=new Uint8Array(w*h*4),out=new T.Color()
  const shade=p.base.clone().multiplyScalar(.23),belly=new T.Color(0xffedd0),light=new T.Color(0xfffbde)
  const stride=5+(p.code%4),phase=p.variation*2*PI
  const wing=p.kind==='ray'||p.kind==='flat'
+ const plated=['bream','carp','trout','guppy','gar'].includes(p.kind)
+ const rows=p.kind==='carp'?7:9,columns=p.kind==='carp'?15:19
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const x=(i+.5)/w,y=(j+.5)/h
   let a=x*stride,b=y*3
@@ -100,8 +102,17 @@ export function scales(p:Livery){
     out.lerp(shade,mask*.86*(1-ramp(d,.059,.04)))
    }
   }
+  // Stagger the rows and put a fine highlight just inside each overlapping
+  // scale. Leave the snout, smooth-skinned species and tapering tail bare.
+  if(plated&&x>.245&&x<.93){
+   const band=y*rows+.2*sin(5*x+phase),arc=frac(band)
+   const edge=frac(x*columns+floor(band)*.5+1.6*arc*arc)
+   const amount=mask*ramp(x,.29,.09)*(1-ramp(x,.85,.15))*(1-ramp(y,.89,.18))
+   out.multiplyScalar(1-.21*amount*(1-ramp(abs(edge-.066),.064,.092)))
+   out.lerp(light,.22*amount*(1-ramp(abs(edge+.056),.052,.081)))
+  }
   const spark=frac(a*2.56+phase)**2*2+frac(b*2.52+a*.24)**2
-  if(spark<.022&&v>.46)out.lerp(light,.35)
+  if(spark<.022&&v>.46&&x>.245)out.lerp(light,.29)
   const n=(j*w+i)*4
   out.convertLinearToSRGB()
   data[n]=out.r*255;data[n+1]=out.g*255;data[n+2]=out.b*255;data[n+3]=255
