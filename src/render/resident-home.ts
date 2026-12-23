@@ -93,12 +93,16 @@ function keepsake(p:T.Group,id:string,accent:number){
 
 export function residentHome(id:string){
  const plan=cottagePlan(id)
- const root=new T.Group(),decor=group(root)
+ const root=new T.Group(),decor=group(root),cups=group(root)
+ cups.name='table-cups'
  for(const piece of plan.items){
   const anchor=group(decor,piece.x,0,piece.z)
   anchor.rotation.y=piece.yaw
   if(piece.kind==='hobby')cottageHobby(anchor,id)
-  else cottageFurniture(anchor,id,piece.kind)
+  else if(piece.kind==='tea'){
+   cups.position.copy(anchor.position);cups.rotation.copy(anchor.rotation)
+   cottageFurniture(anchor,id,piece.kind,cups)
+  }else cottageFurniture(anchor,id,piece.kind)
  }
  batch(decor)
  const display=group(root,plan.display.x,0,plan.display.z)
@@ -122,5 +126,5 @@ export function residentHome(id:string){
    leave(){parent.add(npc);npc.visible=visible;npc.position.copy(outside);npc.quaternion.copy(orientation)}
   }
  }
- return {root,plan,theme:plan.theme,welcome}
+ return {root,plan,theme:plan.theme,welcome,setSipping(active:boolean){cups.visible=!active}}
 }

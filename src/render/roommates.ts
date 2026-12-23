@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {advanceSnack,type Snack} from '../world/snack.ts'
 import type {Pose} from '../world/pair.ts'
 import {sameRoom,type RoomKey} from '../world/indoor-presence.ts'
 import {friend} from './friends.ts'
@@ -8,12 +9,12 @@ import {contactShade} from './daylight.ts'
 
 export type IndoorView={
  key:RoomKey,scene:T.Scene,camera:T.PerspectiveCamera,actor:T.Group,host?:T.Group,
- clear:(x:number,z:number)=>boolean,focus:boolean
+ clear:(x:number,z:number)=>boolean,focus:boolean,snack?:Snack
 }
 
-export function indoorPose({actor,key}:IndoorView){
+export function indoorPose({actor,key,snack}:IndoorView){
  const {x,y,z}=actor.position
- return {zone:'room' as const,room:key,seed:0,x,y,z,yaw:actor.rotation.y,wave:false,action:'',age:0}
+ return {zone:'room' as const,room:key,seed:0,x,y,z,yaw:actor.rotation.y,wave:false,action:'',age:0,...(snack?{snack}:{})}
 }
 
 // Both arrivals use the same doorway. Separate overlapping silhouettes locally,
@@ -42,6 +43,7 @@ function setZoom(camera:T.PerspectiveCamera,value:number){
 
 // Outdoor actors keep their own equipment and scene parents throughout a visit.
 export function roommates(){
+ const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
  const point=new T.Vector3()
  let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
@@ -81,6 +83,10 @@ export function roommates(){
    const moved=snap?0:distance*u
    dressPlayer(root,p.wearing)
    actor.animate(t,moved>.001?1:0,false,moved)
+   if(p.snack){
+    if(!received.has(p))received.set(p,t)
+    actor.snack(advanceSnack(p.snack,t-received.get(p)!))
+   }
    if(!view.focus)for(const height of [0,1.65,2.4]){
     point.copy(root.position);point.y+=height
     point.applyMatrix4(lens.matrixWorldInverse)

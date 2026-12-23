@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {advanceSnack,type Snack} from '../world/snack.ts'
+import {tastingFocus} from './snack-motion.ts'
+import {snackTray} from './snack-tray.ts'
 import {houseKey} from '../world/indoor-presence.ts'
 import {housePlan,type HousePlan} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
@@ -26,7 +29,7 @@ const css=`
 // The editor sees the full cutaway. Walking and activity shots use the same
 // perspective lens so changing focus moves the viewer through real space.
 export function roomCamera(camera:T.PerspectiveCamera){
- const eye=new T.Vector3(),aim=new T.Vector3(),look=new T.Vector3()
+ const eye=new T.Vector3(),aim=new T.Vector3(),look=new T.Vector3(),close=new T.Vector3()
  function overview(plan:HousePlan,aspect:number){
   const a=.705,c=Math.cos(a),s=Math.sin(a)
   const slope=Math.tan(camera.fov*Math.PI/360)
@@ -38,7 +41,7 @@ export function roomCamera(camera:T.PerspectiveCamera){
   camera.position.set(0,2+s*distance,c*distance)
   camera.lookAt(0,2,0)
  }
- function follow(plan:HousePlan,p:T.Vector3,kind:RoomActivity|undefined,dt:number,snap=false){
+ function follow(plan:HousePlan,p:T.Vector3,kind:RoomActivity|undefined,dt:number,snap=false,snack?:Snack){
   const portrait=camera.aspect<1
   const inset=portrait?Math.max(1.32,.55/camera.aspect):1.2
   if(kind==='bed'){
@@ -54,6 +57,13 @@ export function roomCamera(camera:T.PerspectiveCamera){
    const range=portrait?10.8:9+plan.depth*.29
    aim.set(p.x*(portrait?.953:.66),.9,.65*p.z-.65)
    eye.set(.77*p.x+.52,.9+range*.545,aim.z+range*.838)
+  }
+  if(snack){
+   const k=tastingFocus(snack.age)
+   close.set(p.x,1.12,p.z+.24)
+   aim.lerp(close,k)
+   close.x+=.47;close.y+=.57;close.z+=Math.max(3.25,2.52/camera.aspect)
+   eye.lerp(close,k)
   }
   const u=snap?1:1-Math.exp(-dt*(kind?6:8))
   camera.position.lerp(eye,u)
@@ -94,6 +104,18 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  hud.append(leave,hint,extra)
  const unlit=new Set<number>()
  let home=0,opened=false,page=0
+ let snack:Snack|undefined,previousYaw=0
+ const tray=snackTray(hud,kind=>{
+  if(!actor||editor.editing()||act.busy()||snack)return
+  previousYaw=actor.rotation.y
+  snack={kind,age:0}
+  prompts()
+ },reset)
+ function stopSnack(){
+  if(actor&&snack)actor.rotation.y=previousYaw
+  snack=undefined
+  tray.close()
+ }
  function target(){
   return actor?roomTarget(layout.plan,actor.position.x,actor.position.z):undefined
  }
@@ -102,6 +124,13 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
   const action=kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near&&labels[near]
+  tray.button.hidden=!!snack||act.busy()||opened
+  if(snack){
+   button.hidden=extra.hidden=true
+   const message=snack.kind==='cookie'?'바삭바삭, 별 쿠키 한 입!':'후후… 따뜻한 차 한 모금!'
+   if(hint.textContent!==message)hint.textContent=message
+   return
+  }
   const text=kind==='books'?(page+1)+' / '+pages.length+'　'+pages[page]:
    kind==='bed'?'포근한 침대에서 잠깐 쉬어 가자.':kind==='tea'?'따뜻한 차 한 모금…':
    opened?'서랍 안에서 소품을 골라 서랍장 위에 놓아 봐.':
@@ -121,7 +150,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   else if(act.kind()==='books'){page=(page+1)%pages.length;prompts()}
  }
  function use(){
-  if(!actor||editor.editing())return
+  if(!actor||editor.editing()||snack||tray.opened())return
   if(act.kind()==='tea'){act.nextTea();prompts();return}
   if(act.busy()){act.stop();prompts();return}
   const near=target()
@@ -154,7 +183,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
  }
  function exit(){
   if(!actor)return
-  act.finish()
+  stopSnack();act.finish()
   layout.animate(clock,1,false,true)
   button.hidden=true
   editor.exit()
@@ -170,7 +199,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   width=innerWidth;height=innerHeight;editing=editor.editing()
   let w=width,h=height
   if(editing){
-   act.finish()
+   stopSnack();act.finish()
    const panel=editor.panel.getBoundingClientRect()
    if(panel.left>width*.4)w=panel.left
    else h=panel.top
@@ -180,15 +209,26 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   }else{
    camera.aspect=w/h
    camera.clearViewOffset()
-   view.follow(layout.plan,actor!.position,act.kind(),0,true)
+   view.follow(layout.plan,actor!.position,act.kind(),0,true,snack)
   }
  }
- function update(x:number,z:number,dt:number){
+ function update(x:number,z:number,dt:number,elapsed=dt){
   frame()
   clock+=dt
   layout.animate(clock,dt,opened,!unlit.has(home))
   if(editing)return 0
   const p=actor!.position
+  if(tray.opened())return 0
+  if(snack){
+   const next=advanceSnack(snack,elapsed)
+   if(next){
+    snack=next
+    actor!.rotation.y=previousYaw*(1-tastingFocus(next.age))
+    view.follow(layout.plan,p,undefined,dt,false,next)
+    return 0
+   }
+   stopSnack()
+  }
   if(act.busy()){
    act.update(dt,Math.hypot(x,z)>.1)
    view.follow(layout.plan,p,act.kind(),dt)
@@ -206,7 +246,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0){
   prompts()
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,exit,use,update,room,camera,busy:act.busy,pose:act.pose,sleeping:act.sleeping,
-  viewFor:(role:number)=>({key:houseKey(home,role),scene:room,camera,actor:actor!,clear:layout.plan.clear,focus:act.busy()||editor.editing()}),
+ return {enter,exit,use,update,room,camera,busy:()=>!!snack||act.busy(),snack:()=>snack,pose:act.pose,sleeping:act.sleeping,
+  viewFor:(role:number)=>({key:houseKey(home,role),scene:room,camera,actor:actor!,clear:layout.plan.clear,snack:snack??act.sip(),focus:!!snack||act.busy()||editor.editing()}),
   inside:()=>!!actor,editing:editor.editing}
 }

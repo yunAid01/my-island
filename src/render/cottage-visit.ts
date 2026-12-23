@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {advanceSnack,type Snack} from '../world/snack.ts'
+import {hostSip} from './host-sip.ts'
 import {cottageKey} from '../world/indoor-presence.ts'
 import type {IndoorView} from './roommates.ts'
 import {group} from './toys.ts'
@@ -18,9 +20,10 @@ type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
 export function visitScene(owner:Resident,player:Visitor,id:string){
- const {plan,root,welcome}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
+ const {plan,root,welcome,setSipping}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
- const stay=welcome(owner),actor=player.root
+ const stay=welcome(owner),actor=player.root,sip=hostSip(owner)
+ let serveAt:number|undefined,snack:Snack|undefined
  scene.add(root,actor)
  actor.position.set(0,.02,plan.entry)
  actor.rotation.y=Math.PI
@@ -77,6 +80,12 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
    owner.animate(t,0,false,step%2===0)
    player.animate(t,0,false)
   }else stay.tick(dt,p)
+  if(activity==='tea'&&step===3)serveAt??=t
+  else serveAt=undefined
+  snack=serveAt===undefined?undefined:advanceSnack({kind:'tea',age:0},t-serveAt)
+  setSipping(!!snack)
+  sip.pose(snack?.age)
+  player.snack(snack)
   const k=cut?1:1-Math.exp(-dt*9)
   eye.setFromSphericalCoords(distance,Math.PI/2-elevation,angle).add(focus)
   camera.position.lerp(eye,k);look.lerp(focus,k)
@@ -88,12 +97,13 @@ export function visitScene(owner:Resident,player:Visitor,id:string){
   return nearby(plan,p)
  }
  function dispose(){
+  sip.dispose();player.snack(undefined)
   stay.leave()
   actor.removeFromParent()
   scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
   scene.clear()
  }
- return {plan,scene,camera,actor,frame,dispose}
+ return {plan,scene,camera,actor,frame,dispose,snack:()=>snack}
 }
 
 const style=`
@@ -236,7 +246,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    const canvas=renderer.domElement
    const {x,z}=walkingAxes(keys,dx,dz)
    const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective)
-   sync?.({key:cottageKey(id),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
+   sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot
     use.textContent=spot?'Space · '+spot.label:''
