@@ -1,3 +1,5 @@
+import type {Journey} from '../world/lanterns.ts'
+import {validJourney} from '../world/lantern-save.js'
 import {islandStorage,storageKey} from './island-storage.ts'
 import {validPost,type Post} from '../world/post.js'
 import {validDaily,type Daily} from '../world/daily.ts'
@@ -13,7 +15,7 @@ import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+type State={version:1,role:number,journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -33,7 +35,7 @@ function sameSave(a:State,b:State){
 // Only move fields understood by the online home. Mail has its own storage.
 function visitorHome(data:string|null){
  const home=settlement(data)
- const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','orchard','meadow','seeds','fireUntil','decor','eastFarm'])
+ const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','orchard','meadow','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','aquarium'])
  for(const k of Object.keys(home))if(!allowed.has(k))Reflect.deleteProperty(home,k)
  home.plots=home.plots.map(({dug,crop,watered})=>({dug,crop,watered}))
  return home
@@ -45,6 +47,7 @@ function clean(role:number,s:State,guest:boolean):State{
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
  return {version:1,role,home,looks,
+  ...(validJourney(s.journey)?{journey:structuredClone(s.journey)}:{}),
   ...(!guest&&validPost(s.post,role)?{post:structuredClone(s.post)}:{}),
   ...(validDaily(s.daily)?{daily:{...s.daily}}:{}),
   ...(validQuests(s.quests)?{quests:structuredClone(s.quests)}:{}),

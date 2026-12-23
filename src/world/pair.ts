@@ -18,10 +18,11 @@ import {validRoomKey,type RoomKey} from './indoor-presence.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
 import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
+import {insects} from './insects.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
-export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
+export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
  room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
@@ -37,7 +38,8 @@ roomFields.add('hammerTarget')
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
  const {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing:f,trip:t}=p
- const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species}
+ const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species,
+  ...(f.insect!==undefined&&Number.isInteger(f.insect)&&insects[f.insect]?{insect:f.insect}:{})}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
   ...(fits(p.relic,tool)?{relic:p.relic}:{}),
@@ -58,7 +60,8 @@ function validFishing(p:FishingPose){
  return !!p&&['cast','wait','bite','caught','miss'].includes(p.phase)&&
   Number.isFinite(p.seconds)&&p.seconds>=0&&p.seconds<=6&&Number.isFinite(p.distance)&&p.distance>=0&&p.distance<=20&&
   Number.isFinite(p.level)&&Math.abs(p.level)<220&&typeof p.net==='boolean'&&
-  (p.phase==='caught'?p.species!==undefined&&Number.isInteger(p.species)&&!!fish[p.species]:p.species===undefined)
+  (p.insect!==undefined?p.net&&p.phase==='caught'&&p.species===undefined&&Number.isInteger(p.insect)&&!!insects[p.insect]:
+   p.phase==='caught'?p.species!==undefined&&Number.isInteger(p.species)&&!!fish[p.species]:p.species===undefined)
 }
 export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(!value||typeof value!=='object')return null
@@ -69,7 +72,10 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
- if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
+ // Previous clients can finish their session in a retired costume. Preserve
+ // their position and activity, displaying the native seat's face instead.
+ const retired=p.avatar!==undefined&&['subin','kyungmin','seoyoung'].includes(p.avatar)
+ if(p.avatar!==undefined&&!retired&&!validAvatar(p.avatar))return null
  if(p.fair!==undefined&&!validRide(p.fair,p))return null
  if(p.table!==undefined&&!validTable(p.table,p))return null
  if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return null
@@ -88,13 +94,13 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
   (p.fall!==undefined&&typeof p.fall!=='boolean')||
-  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)))||
+  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)||p.fishing.insect!==undefined&&p.zone!=='home'))||
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
- return p
+ return retired?{...p,avatar:undefined}:p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
 // Align online weather and moving scenery independently of each page's start time.
