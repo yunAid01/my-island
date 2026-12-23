@@ -1,10 +1,31 @@
-import {envelope,seal,stationery} from './stationery.ts'
+import {envelope,seal,stationery,privateSeal} from './stationery.ts'
+import {mailNames} from '../world/mailbox.ts'
 import type {postStore} from './post-store.ts'
 
 type Store=ReturnType<typeof postStore>
-type Bag=Awaited<ReturnType<Store['read']>>
-const names=['윤꾸익','박꾸익']
+type Letter={id:string,role:number,to:number,time:number,text:string}
+type VillageStore={
+ read:()=>Promise<{letters:Letter[]}>
+ send:(text:string,to:number)=>Promise<string>
+ remove:(id:string)=>Promise<string>
+}
+type Visit={me:number,box:number,kind:'solo'|'pair'|'village',store:VillageStore}
 const stamp=new Intl.DateTimeFormat('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+const owner=(role:number)=>role===0||role===1
+const known=(role:number)=>Number.isInteger(role)&&role>=0&&role<mailNames.length
+
+// The original two-person store has no recipient field. Only infer it for
+// that format, never for an incomplete village letter.
+function pairStore(store:Store):VillageStore{
+ return {
+  async read(){
+   const {letters}=await store.read()
+   return {letters:letters.filter(l=>owner(l.role)).map(l=>({...l,to:1-l.role}))}
+  },
+  send:text=>store.send(text),
+  remove:id=>store.remove(id)
+ }
+}
 function add<K extends keyof HTMLElementTagNameMap>(root:HTMLElement,tag:K,cls='',label=''){
  const node=document.createElement(tag)
  node.className=cls
@@ -19,7 +40,7 @@ function button(root:HTMLElement,label:string,run:()=>void,cls=''){
  return btn
 }
 
-export function postOffice(store:Store,role:()=>number,reset:()=>void,delivered?:(owner:number)=>void){
+export function postOffice(store:Store|null,role:()=>number,reset:()=>void,delivered?:(owner:number)=>void,village?:VillageStore|null){
  add(document.head,'style','',stationery)
  const dialog=add(document.body,'dialog')
  dialog.id='postOffice'
@@ -27,63 +48,73 @@ export function postOffice(store:Store,role:()=>number,reset:()=>void,delivered?
  const panel=add(dialog,'div','inner'),head=add(panel,'div','row')
  const title=add(head,'h2')
  const exit=button(head,'닫기',close,'closePost')
- add(panel,'div','line',store.online?'둘만의 우편함':'이 기기에만 저장되는 편지예요.')
+ const line=add(panel,'div','line')
  const status=add(panel,'output')
  const mail=add(panel,'section')
- const drafts=new Map<number,string>()
- let me=0,generation=0,saving=false,timer=0
- let snapshot:Bag={letters:[]}
+ const drafts=new Map<string,string>()
+ let visit:Visit|undefined,generation=0,saving=false,timer=0
+
  function close(){
   if(saving)return
   generation++
   clearTimeout(timer)
   if(dialog.open)dialog.close()
+  visit=undefined
+  title.textContent=line.textContent=status.textContent=''
+  dialog.className=''
   mail.replaceChildren()
   reset()
  }
+ const current=(v:Visit)=>visit===v&&dialog.open&&role()===v.me
  dialog.onkeydown=e=>e.stopPropagation()
  dialog.oncancel=e=>{e.preventDefault();close()}
- async function save(run:()=>Promise<string>,done:()=>void){
-  if(!dialog.open||saving||role()!==me)return
+ async function save(v:Visit,run:()=>Promise<string>,done:()=>void){
+  if(!current(v)||saving)return
   saving=true
   exit.disabled=mail.inert=true
   status.textContent='저장 중…'
-  try{status.textContent=await run()}catch{status.textContent='저장하지 못했어요. 연결을 확인해 주세요.'}
+  let error=''
+  try{error=await run()}catch{error='저장하지 못했어요. 연결을 확인해 주세요.'}
   saving=false
   exit.disabled=mail.inert=false
-  if(!status.textContent)done()
+  if(!current(v)){if(visit===v)close();return}
+  status.textContent=error
+  if(!error)done()
  }
- function sheet(author:number){
+ function sheet(v:Visit,to:number){
   const paper=add(mail,'article','paper'),row=add(paper,'div','row')
-  add(row,'strong','',names[1-author]+'에게')
-  add(row,'div','seal').innerHTML=seal
+  add(row,'strong','',mailNames[to]+'에게')
+  add(row,'div','seal').innerHTML=v.kind==='pair'?privateSeal:seal
   return paper
  }
- function sign(paper:HTMLElement,author:number){add(paper,'strong','signature',names[author]+' 씀')}
- function write(){
-  const paper=sheet(me)
+ function sign(paper:HTMLElement,author:number){add(paper,'strong','signature',mailNames[author]+' 씀')}
+ function write(v:Visit){
+  const {me,box,kind}=v
+  const key=[kind,me,box].join('/')
+  const paper=sheet(v,box)
   const draft=add(paper,'textarea','words')
-  draft.placeholder='오늘 함께하고 싶은 일을 적어 볼까?'
+  draft.placeholder=kind==='pair'?'우리 둘만 아는 이야기를 적어 봐.':'오늘 함께하고 싶은 일을 적어 볼까?'
   draft.maxLength=160
   draft.setAttribute('aria-label','편지 내용')
-  draft.value=drafts.get(me)??''
+  draft.value=drafts.get(key)??''
   sign(paper,me)
   const tools=add(mail,'div','row'),count=add(tools,'span','tag')
-  const send=button(tools,'우체통에 넣기',()=>{
+  const send=button(tools,kind==='pair'?'비밀 편지 넣기':'우체통에 넣기',()=>{
    const msg=draft.value.trim()
    if(!msg)return
-   save(()=>store.send(msg),()=>{
-    drafts.delete(me)
+   save(v,()=>v.store.send(msg,box),()=>{
+    drafts.delete(key)
     mail.replaceChildren()
     const receipt=add(mail,'div','receipt')
     receipt.innerHTML=envelope
-    add(receipt,'strong','',names[1-me]+'의 우체통에 넣었어요!')
-    delivered?.(1-me)
+    add(receipt,'strong','',mailNames[box]+'의 '+(kind==='pair'?'비밀 ':'')+'우체통에 넣었어요!')
+    delivered?.(box)
     timer=window.setTimeout(close,1650)
    })
   },'save')
   const update=()=>{
-   drafts.set(me,draft.value)
+   if(draft.value)drafts.set(key,draft.value)
+   else drafts.delete(key)
    count.textContent=draft.value.length+' / 160'
    send.disabled=!draft.value.trim()
   }
@@ -91,18 +122,37 @@ export function postOffice(store:Store,role:()=>number,reset:()=>void,delivered?
   update()
   draft.focus()
  }
- function read(l:Bag['letters'][number]){
+
+ // The letter list belongs to a single visit. Neither IDs nor drafts are
+ // looked up in a different store when reopening another mailbox.
+ function list(v:Visit,snapshot:Letter[],sent:boolean){
+  if(!current(v))return
   mail.replaceChildren()
-  const sent=l.role===me
-  const paper=sheet(l.role)
-  add(paper,'p','words',l.text)
-  sign(paper,l.role)
-  const row=add(mail,'div','row')
-  button(row,'목록',()=>list(sent))
-  add(row,'span','tag',stamp.format(l.time))
-  if(sent){
+  status.textContent=''
+  const tabs=add(mail,'div','row')
+  for(const side of [false,true])button(tabs,side?'보낸 편지':'받은 편지',()=>list(v,snapshot,side)).setAttribute('aria-pressed',String(side===sent))
+  button(tabs,'새로고침',()=>refresh(v,sent))
+  const letters=snapshot.filter(l=>sent?l.role===v.me:l.to===v.me)
+  if(!letters.length)add(mail,'p','line',sent?'상대 집 앞 우체통에서 편지를 쓸 수 있어요.':'아직 도착한 편지가 없어요.')
+  for(const l of letters){
+   const item=button(mail,'',()=>read(l),'envelope')
+   item.innerHTML=envelope
+   const text=add(item,'div')
+   add(text,'small','tag',(sent?mailNames[l.to]+'에게':mailNames[l.role]+'에게서')+' · '+stamp.format(l.time))
+   add(text,'div','',Array.from(l.text).slice(0,18).join('')+(Array.from(l.text).length>18?'…':''))
+  }
+  function read(l:Letter){
+   if(!current(v))return
+   mail.replaceChildren()
+   const paper=sheet(v,l.to)
+   add(paper,'p','words',l.text)
+   sign(paper,l.role)
+   const row=add(mail,'div','row')
+   button(row,'목록',()=>list(v,snapshot,sent))
+   add(row,'span','tag',stamp.format(l.time))
+   if(l.role!==v.me)return
    const del=button(row,'삭제',()=>{
-    if(del.dataset.sure){save(()=>store.remove(l.id),()=>refresh(true));return}
+    if(del.dataset.sure){save(v,()=>v.store.remove(l.id),()=>refresh(v,true));return}
     del.dataset.sure='1'
     del.textContent='정말 삭제'
     const undo=()=>{delete del.dataset.sure;del.textContent='삭제'}
@@ -111,46 +161,42 @@ export function postOffice(store:Store,role:()=>number,reset:()=>void,delivered?
    })
   }
  }
- function list(sent:boolean){
-  mail.replaceChildren()
-  status.textContent=''
-  const tabs=add(mail,'div','row')
-  for(const side of [false,true])button(tabs,side?'보낸 편지':'받은 편지',()=>list(side)).setAttribute('aria-pressed',String(side===sent))
-  button(tabs,'새로고침',()=>refresh(sent))
-  const letters=snapshot.letters.filter(l=>(l.role===me)===sent)
-  if(!letters.length)add(mail,'p','line',sent?'상대 집 앞 우체통에서 편지를 쓸 수 있어요.':'아직 도착한 편지가 없어요.')
-  for(const l of letters){
-   const item=button(mail,'',()=>read(l),'envelope')
-   item.innerHTML=envelope
-   const text=add(item,'div')
-   add(text,'small','tag',names[l.role]+' · '+stamp.format(l.time))
-   add(text,'div','',Array.from(l.text).slice(0,18).join('')+(Array.from(l.text).length>18?'…':''))
-  }
- }
- async function refresh(sent=false){
+ async function refresh(v:Visit,sent=false){
+  if(!current(v))return
   const version=++generation
   mail.replaceChildren()
   status.textContent='우체통을 열고 있어요…'
   try{
-   const data=await store.read()
-   if(version!==generation||!dialog.open||me!==role())return
-   snapshot=data
-   list(sent)
+   const {letters}=await v.store.read()
+   if(version!==generation||!current(v))return
+   const visible=letters.filter(l=>known(l.role)&&known(l.to)&&l.to!==l.role&&(l.role===v.me||l.to===v.me))
+   list(v,visible,sent)
   }catch(err){
-   if(version!==generation)return
+   if(version!==generation||!current(v))return
    status.textContent=err instanceof Error?err.message:'우체통을 다시 열어 주세요.'
-   button(mail,'다시 열기',()=>refresh(sent))
+   button(mail,'다시 열기',()=>refresh(v,sent))
   }
  }
- return {open:()=>dialog.open,close,show(owner:number){
-  if(dialog.open||(owner!==0&&owner!==1))return
+ return {open:()=>dialog.open,close,show(box:number,secret=false){
+  const me=role()
+  if(dialog.open||saving||!known(me)||!known(box))return
+  let v:Visit
+  if(village&&!secret)v={me,box,kind:'village',store:village}
+  else{
+   if(!store||!owner(me)||!owner(box)||secret!==store.online)return
+   v={me,box,kind:secret?'pair':'solo',store:pairStore(store)}
+  }
   reset()
-  me=role()
   generation++
-  title.textContent=names[owner]+'의 우체통'
+  visit=v
+  dialog.className=secret?'privatePaper':''
+  title.textContent=secret?'둘만의 비밀 우체국':mailNames[box]+'의 우체통'
+  line.textContent=secret?'윤꾸익과 박꾸익만 이곳에서 편지를 주고받아요.':
+   village?'보낸 사람과 받는 사람만 편지를 볼 수 있어요.':'이 기기에만 저장되는 편지예요.'
   status.textContent=''
+  mail.replaceChildren()
   dialog.showModal()
-  if(owner===me)refresh()
-  else write()
+  if(box===me)refresh(v)
+  else write(v)
  }}
 }
