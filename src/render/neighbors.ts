@@ -1,3 +1,5 @@
+import {siruModel} from './siru.ts'
+import {ground} from '../world/journey.ts'
 import {neighborStationery} from './neighbor-stationery.ts'
 import {botta} from './botta.ts'
 import {islandStorage} from './island-storage.ts'
@@ -34,6 +36,8 @@ function button(style:string,text:string,click:()=>void){
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined){
  const visitors=botta(scene)
+ const siru=siruModel(scene)
+ siru.root.visible=false
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
@@ -189,6 +193,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  let last=0,groupShot=false
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
+  siru.root.visible=false
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
@@ -216,6 +221,17 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const cue=facing?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    rig.animate(animationTime+i*.73,pose.speed,pose.greet||facing,facing&&now<talkingUntil,cue)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
+   if(person.id==='hyerin'&&d<36){
+    // One companion survives both wardrobe changes and camera cuts.
+    const dog=siru.root,near=facing||pose.greet
+    const x=pose.x+1.192,z=pose.z+.528
+    dog.visible=true
+    dog.position.set(x,ground('home',0,x,z)??pose.y,z)
+    const look=near?Math.atan2(p.x-x,p.z-z):pose.yaw
+    const turn=look-dog.rotation.y
+    dog.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7))
+    siru.tick(animationTime,pose.speed,near)
+   }
    if(d<range){range=d;closest=person}
   }
   if(visitorAction&&!panel.open)return visitorAction

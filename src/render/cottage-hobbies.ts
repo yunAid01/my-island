@@ -196,6 +196,7 @@ function kennelFront(){
  return new T.ExtrudeGeometry(face,{depth:.103,bevelThickness:.023,bevelSize:.024,bevelSegments:2})
 }
 const doorway=kennelFront()
+const ballPatch=new T.SphereGeometry(.146,6,12,0,Math.PI/2)
 function paws(p:T.Group){
  const gallery=named(p,'paw-gallery',0,2.831,-.785)
  box(gallery,honey,0,.381,0,2.686,.115,.113)
@@ -216,15 +217,9 @@ function paws(p:T.Group){
  shape(house,doorway,peach,0,.146,.551)
  oval(house,ivory,0,.287,.185,.622,.151,.511)
  carve('roseHeart',house,rose,0,1.628,.698,.23,.196,.046)
- // A sleepy cream puppy and a stitched bear beside the door.
- const pup=group(house,0,.529,.473)
- oval(pup,ivory,0,0,0,.345,.296,.237)
- for(const s of sides){
-  oval(pup,honey,s*.297,.072,0,.115,.211,.119).rotation.z=.42*s
-  box(pup,dark,s*.116,.027,.225,.088,.023,.018).rotation.z=-.1*s
-  oval(pup,ivory,s*.216,-.192,.194,.109,.079,.106)
- }
- oval(pup,dark,0,-.048,.244,.063,.044,.033)
+ // The kennel stays open while Siru plays on the rug.
+ const ball=group(house,0,.572,.423)
+ for(let i=0;i<4;i++)shape(ball,ballPatch,[red,ivory,gold,mint][i]!,0,0,0).rotation.y=i*Math.PI/2
  const bear=group(p,.967,0,.18)
  oval(bear,honey,0,.453,0,.294,.376,.245)
  oval(bear,ivory,0,.436,.139,.202,.231,.151)
