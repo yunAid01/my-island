@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import {issueProfile} from '../server/profile-token.js'
-import {guestPassword,invite,issueHost} from '../server/guest-ticket.js'
+import {guestPassword,invite,issueHost,issueVisitor} from '../server/guest-ticket.js'
 import {timingSafeEqual,createHash,createHmac} from 'node:crypto'
 const digest=value=>createHash('sha256').update(value).digest()
 
@@ -44,6 +44,11 @@ export default async function game(req,res){
  res.setHeader('Content-Type','text/plain; charset=utf-8')
  const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
  res.setHeader('X-Island-Room',channel('outing-v2'))
+ if(guest){
+  const token=issueVisitor(role)
+  if(token)res.setHeader('X-Island-Village',token)
+  res.setHeader('X-Island-Neighbors',channel('neighbors-v1/'+visitor))
+ }
  if(owner){
   res.setHeader('X-Island-Private',channel('pair-v1'))
   const token=issueProfile(role)
