@@ -14,7 +14,14 @@ export const parkTrees=[-1,1].flatMap(s=>[
  tree(19.86*s,13.03,-s*Math.PI/2,s<0?'maple':'willow',s<0?.377:.42),
  tree(16.32*s,15.78,Math.PI,s<0?'birch':'maple',s<0?.367:.348),
  tree(9.46*s,15.78,Math.PI,s<0?'fir':'birch',s<0?1.075:.335)
-])
+]).concat([-1,1].flatMap(s=>[
+ tree(47*s,8.2,Math.PI,s<0?'willow':'maple',s<0?.384:.376),
+ tree(59*s,-22,-s*Math.PI/2,s<0?'birch':'pine',.36),
+ tree(46*s,-27,Math.PI,s<0?'fir':'willow',s<0?1.4:.414),
+ tree(49*s,-60,0,s<0?'pine':'maple',.421),
+ tree(27*s,-49,0,s<0?'maple':'fir',s<0?.357:1.39),
+ tree(12*s,-59,Math.PI,s<0?'birch':'willow',.384)
+]))
 export function treeGoal(i:number){
  const tree=parkTrees[i]!
  return {x:tree.x+2.04*Math.sin(tree.yaw),z:tree.z+2.04*Math.cos(tree.yaw)}

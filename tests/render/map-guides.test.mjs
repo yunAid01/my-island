@@ -20,7 +20,7 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,6)
+ assert.equal(guides.length,8)
  assert.equal(guides.find(g=>g.key==='botta').label,'보따 마을')
  assert.equal(guides.find(g=>g.key==='garage').label,'차고')
  const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
@@ -31,7 +31,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,6)
+ assert.equal(labels.length,8)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }

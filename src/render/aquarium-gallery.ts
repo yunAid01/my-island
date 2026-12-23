@@ -83,7 +83,13 @@ export function oceanGallery(){
  const underwater=new T.PointLight(0x7dfff2,13,10)
  underwater.position.set(0,3.7,-1)
  scene.add(underwater)
- function animate(t:number,aspect:number,state:TankDesign,stock:readonly Specimen[],focus:number,pan=0){
+ const companions=Array.from({length:6},()=>{
+  const member=group(scene)
+  member.visible=false
+  member.name='ocean-companion'
+  return {member,swim:trophy(member)}
+ })
+ function animate(t:number,aspect:number,state:TankDesign,stock:readonly Specimen[],focus:number,pan=0,level=0){
   const narrow=Math.min(1,aspect/1.25)
   if(camera.aspect!==aspect||camera.fov===56){
    camera.aspect=aspect;camera.fov=53+31*(1-narrow)
@@ -91,7 +97,7 @@ export function oceanGallery(){
   }
   const xLimit=Math.max(.88,Math.min(3.8,aspect*2.39))
   const width=6*Math.tan(camera.fov*Math.PI/360)*aspect
-  camera.position.set(.46*pan,2.13,6)
+  camera.position.set(.46*pan,2.13,6+.36*level)
   camera.lookAt(pan*2.85,2.36,-6)
   arch.scale.set(width/3.98,1.04+.43*(1-narrow),1)
   decor.position.x=(state.place-1)*xLimit
@@ -104,6 +110,17 @@ export function oceanGallery(){
   shark.rotation.set(.065*Math.sin(1.76*a),Math.atan2(-2.79*Math.sin(a),5.67*Math.cos(a)),-.068*Math.cos(t*.46),'YXZ')
   swim(t)
   for(const ray of rays)ray(t)
+  for(const [i,{member,swim}] of companions.entries()){
+   member.visible=i<3*level&&i+1<stock.length
+   if(!member.visible)continue
+   const spec=stock[(focus+i+1)%stock.length]!,phase=.42*t+i*2.399
+   member.userData.species=spec.name
+   const radius=Math.min(width*.65,4.1)
+   member.position.set(radius*Math.cos(phase),1.11+.47*i+.16*Math.cos(phase*2),-6.58+.71*Math.sin(phase))
+   member.rotation.set(.07*Math.cos(phase),Math.atan2(.71*Math.cos(phase),radius*Math.sin(phase)),.12*Math.sin(phase*2),'YXZ')
+   member.scale.setScalar(.69+spec.size*.003)
+   swim(spec.name,spec.color,t*.64+i+3)
+  }
   const spec=stock[focus]
   focal.visible=!!spec
   focal.userData.species=spec?.name

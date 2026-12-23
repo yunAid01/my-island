@@ -1,8 +1,10 @@
 import * as T from 'three'
+import type {RoomPiece} from '../world/furniture.ts'
+import {wrapHeading} from '../world/stride.ts'
 import {snackDuration} from '../world/snack.ts'
 import {teaFlavors,teaChoice,teaOpening,teaPage,type TeaTalk,type RoomActivity} from '../world/room-activities.ts'
 import {teaDialogue} from './tea-dialogue.ts'
-import {type roomLayout,teaCup} from './room-layout.ts'
+import type {roomLayout} from './room-layout.ts'
 import {box,group,batch} from './toys.ts'
 
 function storybook(scene:T.Scene){
@@ -22,12 +24,11 @@ function storybook(scene:T.Scene){
 }
 
 export function roomActivities(scene:T.Scene,hud?:HTMLElement){
- const book=storybook(scene),cups=teaFlavors.map(blend=>teaCup(scene,blend.cup))
- cups.forEach((m,i)=>{m.name=i?'tea-sip-'+i:'tea-sip';m.visible=false})
- let cup=cups[0]!,talk:TeaTalk|undefined,label='찻잔 내려놓기'
+ const book=storybook(scene)
+ let talk:TeaTalk|undefined,label='찻잔 내려놓기'
  const dialogue=hud?teaDialogue(hud,nextTea,finish):undefined
  function restCup(){
-  cup.visible=false
+  if(current)delete current.body.userData.teaColor
   if(current?.layout.cup)current.layout.cup.visible=true
  }
  function showTea(t:TeaTalk){
@@ -35,7 +36,6 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
   talk=t
   label=teaPage(t).options[0]!
   if(t.stage==='sip'){
-   cup=cups[t.flavor]!
    current.time=0
   }else if(t.stage==='choose')restCup()
   dialogue?.paint(t)
@@ -47,15 +47,15 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
   if(next)showTea(next)
   else finish()
  }
- function begin(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>){
+ function begin(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece){
   const body=actor.getObjectByName('portrait-body')!,head=body.getObjectByName('portrait-head')!
   const arms=body.children.filter(o=>Math.abs(o.position.x)===.377)
   const shade=actor.getObjectByName('contact-shade')
   const origin=actor.position.clone(),yaw=actor.rotation.y
-  const bed=layout.plan.bed
-  const teaStart=layout.cup?.getWorldPosition(new T.Vector3())
-  return {kind,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,teaStart,
-   pillow:new T.Vector3(bed.x,1.263,bed.z+.04),time:0,reclined:0,rising:false}
+  const bed=piece??layout.plan.bed,heading=piece?piece.turn*Math.PI/2:0
+  const shift=piece?.index===8?.14:.04
+  return {kind,heading,customBed:piece?.index===8,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,
+   pillow:new T.Vector3(bed.x+shift*Math.sin(heading),1.263,bed.z+shift*Math.cos(heading)),time:0,reclined:0,rising:false}
  }
  let current:ReturnType<typeof begin>|undefined
  function finish(){
@@ -84,21 +84,21 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
    const u=T.MathUtils.smoothstep(a.reclined,0,1)
    a.actor.position.lerpVectors(a.origin,a.pillow,u)
    a.actor.position.y+=.558*Math.sin(Math.PI*u)
-   a.actor.rotation.y=a.yaw*(1-T.MathUtils.smoothstep(u,0,.55))
+   a.actor.rotation.y=a.yaw+wrapHeading(a.heading-a.yaw)*T.MathUtils.smoothstep(u,0,.55)
    if(a.shade)a.shade.visible=false
   }else{
    a.actor.rotation.y=0
    if(a.kind==='tea'&&a.time>=snackDuration){
     if(!talk)finish()
     else if(talk.stage==='sip'){restCup();nextTea()}
-    else if(talk.stage==='note'&&cup.visible)restCup()
+    else if(talk.stage==='note')restCup()
    }
   }
  }
  // Apply after the regular avatar animation so outfits and facial frames stay live.
  function pose(){
   if(!current)return
-  const {kind,body,head,arms,actor,reclined,time,layout,teaStart}=current
+  const {kind,body,head,arms,actor,reclined,time,layout}=current
   if(kind==='bed'){
    const u=T.MathUtils.smoothstep(reclined,.16,1)
    body.rotation.set(-1.303*u,0,0)
@@ -117,29 +117,18 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
     arm.position.z=.099*u
     arm.rotation.set(-1.33*u,0,(i?1:-1)*.16)
    })
-  }else if(teaStart&&layout.cup){
+  }else if(layout.cup){
    if(talk&&(talk.stage==='choose'||talk.stage==='mood'||time>=snackDuration))return
-   const reach=T.MathUtils.smoothstep(time,0,.51)*(1-T.MathUtils.smoothstep(time,2.83,3.3))
-   const sip=T.MathUtils.smoothstep(time,.6,1.48)*(1-T.MathUtils.smoothstep(time,2.14,2.79))
+   // Both the local player and remote players consume the same sip pose.
+   body.userData.teaColor=teaFlavors[talk?.flavor??0]!.cup
    layout.cup.visible=false
-   cup.visible=true
-   cup.position.copy(actor.position)
-   cup.position.x+=.197-.08*sip
-   cup.position.y+=.51+.388*sip
-   cup.position.z+=.508+.293*sip
-   cup.position.lerp(teaStart,1-reach)
-   cup.rotation.x=-.46*sip
-   head.rotation.x=-.054-.094*sip
-   arms.forEach((arm,i)=>{
-    if(i)arm.position.z=reach*(.132+.348*sip)
-    arm.rotation.set(i?-reach*(1.4+.971*sip):-.33,0,i?-.231*reach:-.26)
-   })
   }
  }
- return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>){
-  finish();current=begin(kind,actor,layout)
+ return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece){
+  finish();current=begin(kind,actor,layout,piece)
   if(kind==='tea'&&dialogue)showTea(teaOpening)
  },update,stop,finish,pose,nextTea,teaLabel:()=>label,kind:()=>current?.kind,busy:()=>!!current,
- sip:()=>current?.kind==='tea'&&cup.visible&&current.time<snackDuration?{kind:'tea' as const,age:current.time}:undefined,
+ sip:()=>current?.kind==='tea'&&current.layout.cup?.visible===false&&current.time<snackDuration?{kind:'tea' as const,age:current.time}:undefined,
+ customBed:()=>!!current?.customBed&&current.reclined>.55,
  sleeping:()=>current?.kind==='bed'&&current.reclined>.84}
 }

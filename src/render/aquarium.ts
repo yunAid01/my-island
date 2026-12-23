@@ -3,6 +3,7 @@ import type {fish} from '../world/fishing.ts'
 import {trophy} from './trophy.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 import {carve} from './carvings.ts'
+import {whaleShark} from './aquarium-whale.ts'
 
 const ink=0x183959,teal=0x207f87,lagoon=0x3bbabd,cream=0xfff1d4
 const coral=0xfb7d66,brass=0xffbe4b,pearl=0xfafaff
@@ -151,6 +152,74 @@ function school(tank:T.Group){
  }
 }
 
+// Build upwards over the existing plinth. The street, stair and the original
+// donation window stay in the same place through both building stages.
+function upperAquarium(root:T.Group){
+ const upper=group(root)
+ upper.name='upper-aquarium'
+ const hall=group(upper)
+ const glass=new T.MeshPhongMaterial({color:0x81e6ff,transparent:true,opacity:.17,depthWrite:false,shininess:105})
+ for(const side of [-1,1])for(const end of [-1,1]){
+  box(hall,ink,side*2.62,4.4,1.39*end,.24,3.1,.24)
+  for(const y of [3.12,3.78,5.79])box(hall,brass,side*2.62,y,1.39*end,.29,.094,.29)
+ }
+ for(const y of [4.11,5.98]){
+  box(hall,teal,0,y,0,5.83,.25,3.28)
+  box(hall,brass,0,y+.09,0,5.91,.066,3.32)
+  box(hall,cream,0,y-.09,0,5.93,.061,3.34)
+ }
+ box(hall,0x217fa1,0,5,-1.43,5.29,1.8,.08)
+ for(let j=0;j<25;j++){
+  const u=(j-12)*.204,v=.12+.14*Math.sin(j*2.3)
+  oval(hall,j%2?0xfbb363:0xffe7a2,u,4.25,.87+v,.21,.09+v*.26,.36)
+  if(j%4===0)for(const s of [-1,0,1])
+   oval(hall,j%3?0xff7964:0x6bf2bc,u+s*.097,4.41,.74,.047,s?.18:.27,.06).rotation.z=-s*.36
+ }
+ batch(hall)
+ const pane=new T.Mesh(new T.BoxGeometry(5.25,1.64,2.8),glass)
+ upper.add(pane);pane.position.y=5.04
+ const ray=group(upper),swim=trophy(ray)
+ ray.scale.setScalar(.94)
+ let dome:ReturnType<typeof whaleDome>|undefined
+ return (t:number,level:number)=>{
+  upper.visible=level>0
+  if(!upper.visible)return
+  const a=t*.59
+  ray.position.set(1.56*Math.cos(a),5.1+.093*Math.sin(2.2*a),.61*Math.sin(a))
+  ray.rotation.set(-.78+.12*Math.cos(3*a),Math.atan2(.61*Math.cos(a),1.56*Math.sin(a)),0,'YXZ')
+  swim('오로라가오리',0x80d7ff,t*.65+4)
+  if(level>1)dome??=whaleDome(upper,glass)
+  dome?.(t,level>1)
+ }
+}
+function whaleDome(parent:T.Group,glass:T.Material){
+ const dome=group(parent,0,6.15,0)
+ dome.name='whale-dome'
+ const base=group(dome),ring=new T.TorusGeometry(1,.055,8,48)
+ const rib=new T.TorusGeometry(1,.013,6,32,Math.PI)
+ shape(base,rib,brass,0,0,0,2.49,1.97,1.9)
+ shape(base,rib,teal,0,0,0,1.54,1.97,1.9).rotation.y=Math.PI/2
+ oval(base,brass,0,1.994,0,.123,.081,.123)
+ carve('spark',base,brass,0,2.198,0,.134,.195,.079)
+ for(const [y,c] of [[0,ink],[.12,brass]] as const)
+  shape(base,ring,c,0,y,0,2.48,1.52,.89).rotation.x=Math.PI/2
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12
+  oval(base,i%2?lagoon:pearl,2.46*Math.cos(a),.18,1.52*Math.sin(a),.059)
+ }
+ batch(base)
+ const roof=new T.Mesh(new T.SphereGeometry(1,40,16,0,2*Math.PI,0,Math.PI/2),glass)
+ roof.scale.set(2.49,1.97,1.54);dome.add(roof)
+ const animal=group(dome),swim=whaleShark(animal)
+ animal.scale.setScalar(.57)
+ return (t:number,show:boolean)=>{
+  dome.visible=show
+  if(!show)return
+  animal.position.set(-.2*Math.sin(t*.7),.92+.11*Math.sin(t*.85),0)
+  animal.rotation.y=.16*Math.sin(t*.59)
+  swim(t)
+ }
+}
 export function aquarium(scene:T.Scene,x:number,y:number,z:number){
  const root=group(scene,x,y,z),building=group(root)
  pavilion(building)
@@ -161,5 +230,11 @@ export function aquarium(scene:T.Scene,x:number,y:number,z:number){
  pane.castShadow=pane.receiveShadow=false
  pane.material=pane.material.clone()
  pane.material.setValues({color:0x84ebff,opacity:.124,transparent:true,depthWrite:false,roughness:.15})
- return school(tank)
+ const display=school(tank)
+ let upper:ReturnType<typeof upperAquarium>|undefined
+ return (t:number,stock:readonly (typeof fish)[number][],level=0)=>{
+  display(t,stock)
+  if(level>0)upper??=upperAquarium(root)
+  upper?.(t,level)
+ }
 }

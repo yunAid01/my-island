@@ -1,15 +1,23 @@
 import {islandStorage,seatNames} from './island-storage.ts'
 import {fishStudy} from './fish-study.ts'
+import {fishPrints,printStyle} from './fish-prints.ts'
 import {aquariumView} from './aquarium-view.ts'
+import {aquariumDesk} from './aquarium-desk.ts'
+import {aquariumName,expandAquarium} from '../world/aquarium-project.ts'
 import {bagAtlas} from './bag-atlas.ts'
-import {satchelIcon,tile,storage,fishIcon} from './bag-view.ts'
+import {satchelIcon,tile,storage} from './bag-view.ts'
 import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../world/bag.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {fish,donate,release,restore} from '../world/fishing.ts'
 import {ids,names} from '../world/terrain.ts'
+import {sellFish} from '../world/fish-sale.ts'
+import {marketStyle,wildBasket,fishCounter} from './market-basket.ts'
+import {harvested} from './harvest-events.ts'
+import {bugBook,bugLink} from './insect-book.ts'
+import {donateBug,insects} from '../world/insects.ts'
 
-type Page=BookPage|'pets'
-export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void){
+type Page=BookPage|'pets'|'bugs'|'bugHall'
+export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
  const books=[0,1].map(i=>{
   if(profile)return i===active()?profile.state.fish:restore(null)
@@ -30,10 +38,11 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const modal=document.createElement('dialog')
  modal.id='fishBook'
  const study=fishStudy(modal)
+ const prints=fishPrints()
  const ocean=aquariumView(modal,()=>{
   show('tank')
   modal.querySelector<HTMLButtonElement>('#oceanEnter')?.focus()
- })
+ },()=>inventory().aquarium??0)
  document.body.append(modal)
  const displayed=()=>fish.filter(f=>books.some(b=>b[f.name]?.donated))
  let stock=displayed()
@@ -85,20 +94,33 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    }
   }
  }
+ function receipt(note:string){
+  const banner=document.createElement('div')
+  banner.className='tradeThanks'
+  banner.setAttribute('role','status')
+  banner.textContent=note
+  modal.querySelector('.tradeThanks')?.remove()
+  modal.querySelector('nav')!.after(banner)
+ }
  function show(next:Page='bag'){
   reset()
+  study.close()
+  prints.reset()
   modal.classList.remove('oceanView','fishStudy')
   if(next!==page||!modal.open){region='';period='';query=''}
   page=next
   const user=seatNames()[active()]!,stock=inventory()
   const owned=Object.values(book()).reduce((n,e)=>n+e.count,0)
   const exhibits=displayed(),seen=Object.keys(book()).length
-  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+seen+'/'+fish.length,tank:'수족관 · '+exhibits.length}
+  const bugs=page==='bugs'||page==='bugHall'
+  const current=page==='bugs'?'guide':page==='bugHall'?'tank':page
+  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'박물관 · '+(exhibits.length+(stock.insects?.donated.length??0))}
   const legend=page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
+   bugs?'곤충관 · '+(stock.insects?.donated.length??0)+' / '+insects.length+'종 기증':
    page==='bag'?profile?'캐릭터별 보관 · 도구를 누르면 바로 착용해요.':'이 기기에 보관 · 창고 물건은 둘이 함께 써요.':'한국 시간 기준 · 낮 06–18시 · 밤 18–06시'
   modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+user+'의 섬 가방</h2>'+
    '<div class="miles">'+tile(5)+stock.miles.toLocaleString('ko')+'마일</div><button id="closeBag" aria-label="가방 닫기">×</button></div>'+
-   '<nav aria-label="가방 분류">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(page===id)+'">'+label+'</button>').join('')+'</nav>'+
+   '<nav aria-label="가방 분류">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(current===id)+'">'+label+'</button>').join('')+'</nav>'+
    '<div class="bagBody"></div><div class="bagFoot">'+legend+'</div>'
   modal.querySelector<HTMLButtonElement>('#closeBag')!.onclick=()=>modal.close()
   for(const button of modal.querySelectorAll<HTMLButtonElement>('nav button')){
@@ -109,10 +131,60 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    }
   }
   const body=modal.querySelector<HTMLElement>('.bagBody')!
-  if(page==='bag'){equip(body);storage(body,stock,!!profile)}
+  const sheet=document.createElement('style')
+  sheet.textContent=marketStyle+printStyle
+  modal.append(sheet)
+  if(page==='bag'){
+   equip(body)
+   body.append(bugLink(stock,false,()=>show('bugs')))
+   wildBasket(body,stock,{
+    find:kind=>{modal.close();findPlant(kind)},
+    locked:()=>!!profile?.locked(),
+    commit:(kind,count,note)=>{
+     const top=body.scrollTop
+     harvested(kind,count)
+     temporary=!saveInventory()
+     show('bag')
+     if(kind==='craft')modal.querySelector<HTMLDetailsElement>('.wildBasket details')!.open=true
+     modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
+     receipt(note)
+    }
+   })
+   storage(body,stock,!!profile)
+  }
   else if(page==='pets')mirror(body)
+  else if(page==='bugs'||page==='bugHall'){
+   const hall=page==='bugHall'
+   bugBook(body,stock,hall,{
+    back:()=>show(hall?'tank':'guide'),
+    find:i=>{modal.close();findBug(i)},
+    donate:i=>{
+     if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+     if(!donateBug(stock,i))return
+     temporary=!saveInventory()
+     show('bugHall')
+     receipt(insects[i]!.name+' 기증 완료! 박물관 지붕 위를 살펴보세요.')
+    }
+   })
+  }
   else renderFish(body,page)
   if(!modal.open)modal.showModal()
+ }
+ function addFish(name:string){
+  if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+  if(books.some(b=>b[name]?.donated)||!donate(book(),name))return
+  const saved=save()
+  show('tank')
+  receipt(name+' 한 마리를 수족관에 넣었어요!'+(saved?'':' · 저장 실패'))
+ }
+ function expand(level:number){
+  if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+  if(!atDesk()||!expandAquarium(inventory(),level,displayed().length)){
+   show('tank');receipt('입구에서 기증 종수와 자원을 확인해 주세요.');return
+  }
+  temporary=!saveInventory()
+  show('tank')
+  receipt(aquariumName(level+1)+' 완공! 바다 터널도 넓어졌어요.'+(temporary?' · 저장 실패':''))
  }
  function renderFish(host:HTMLElement,view:Exclude<BookPage,'bag'>){
   const tank=view==='tank',guide=view==='guide'
@@ -125,11 +197,40 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     '<option value="day">낮</option><option value="night">밤</option><option value="rare">희귀</option></select><output></output></div>')+
     '<section class="fishGrid"></section><p class="noCatch" hidden></p>'
   const go=host.querySelector<HTMLButtonElement>('#visitTank')
-  if(go)go.onclick=()=>{modal.close();visit()}
+  if(guide||tank)host.prepend(bugLink(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
+  if(go){
+   go.hidden=atDesk()
+   go.onclick=()=>{modal.close();visit()}
+  }
   const grid=host.querySelector('section')!,message=host.querySelector<HTMLElement>('.noCatch')!
   const rows=catalog(book(),books,view)
+  if(tank){
+   const offer=catalog(book(),books,'catch').filter(row=>row.donor<0)
+   host.prepend(aquariumDesk(inventory(),offer,rows.length,atDesk(),addFish,expand))
+  }
+  const counter=view==='catch'&&rows.length?fishCounter(host,cart=>{
+   if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
+   const top=host.scrollTop,home=inventory(),current=book()
+   const paid=sellFish(home,current,cart)
+   if(!paid){show('catch');receipt('보유 수량을 다시 확인해 주세요.');return}
+   // Online profiles store the fish and wallet together. In local mode avoid
+   // awarding spendable miles if either of the two old device keys failed.
+   const saved=save()
+   if(!profile&&(!saved||!saveInventory())){
+    home.miles-=paid
+    for(const [name,n] of cart)current[name]!.count+=n
+    if(saved)save()
+    receipt('저장 공간을 확인해 주세요. 판매를 취소했어요.')
+    return
+   }
+   const n=[...cart.values()].reduce((a,b)=>a+b,0)
+   harvested('sale',n)
+   show('catch')
+   modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
+   receipt('물고기 '+n+'마리 판매 · +'+paid.toLocaleString('ko')+'마일')
+  }):undefined
   const enter=host.querySelector<HTMLButtonElement>('#oceanEnter')
-  if(enter)enter.onclick=()=>ocean.display(active(),rows)
+  if(enter)enter.onclick=()=>{prints.reset();ocean.display(active(),rows)}
   const cards=rows.map(row=>{
    const {f,index,donor,entry}=row
    const card=document.createElement('article')
@@ -138,18 +239,14 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    const title=tank||entry?f.name:'미발견'
    const progress=tank?seatNames()[donor]!+' 기증':!entry?'No. '+String(index+1).padStart(3,'0'):
     guide?'누적 '+entry.total+'마리 · 최고 '+entry.best+'cm':'보유 '+entry.count+'마리'
-   card.innerHTML='<small>'+names[ids.indexOf(f.region)]+' · '+when+'</small>'+fishIcon(row,!!entry||tank)+
+   card.innerHTML='<small>'+names[ids.indexOf(f.region)]+' · '+when+'</small>'+
     '<strong>'+title+'</strong><small>'+progress+'</small>'
    if(view==='catch'){
+    counter?.attach(card,row)
     const gift=document.createElement('button'),free=document.createElement('button')
     gift.disabled=donor>=0
     gift.textContent=gift.disabled?'기증 완료':'수족관 기증'
-    gift.onclick=()=>{
-     if(donate(book(),f.name)){
-      save();show('tank')
-      modal.querySelector<HTMLButtonElement>('#visitTank')?.focus()
-     }
-    }
+    gift.onclick=()=>addFish(f.name)
     free.textContent='한 마리 놓아주기'
     free.onclick=()=>{
      const box=document.createElement('div')
@@ -173,17 +270,20 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    inspect.dataset.study=String(index)
    inspect.textContent=tank||entry?'3D로 살펴보기':'발견 힌트'
    inspect.onclick=()=>{
+    prints.reset()
     const top=host.scrollTop
     study.open(rows.filter((_,i)=>!cards[i]!.hidden),row,tank,item=>{
      show(view)
      modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
      modal.querySelector<HTMLButtonElement>('[data-study="'+item.index+'"]')?.focus()
     },item=>{
+     study.close()
      const exhibits=catalog(book(),books,'tank')
      ocean.display(active(),exhibits,Math.max(0,exhibits.findIndex(e=>e.index===item.index)))
     })
    }
    card.append(inspect)
+   prints.attach(card,row,tank,()=>inspect.click())
    grid.append(card)
    return card
   })
@@ -199,6 +299,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     if(visible)count++
    })
    if(total)total.value=count+'종'
+   counter?.reset()
    message.hidden=count>0
    message.textContent=tank?'잡은 물고기를 기증하면 여기서 만날 수 있어요.':
     query.trim()&&guide?'찾는 물고기가 없어요. 미발견 물고기는 도감 번호로 찾아보세요.':
@@ -215,6 +316,12 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   filter()
  }
- modal.onclose=()=>{if(!modal.open){modal.classList.remove('oceanView','fishStudy');reset()}}
- return {gallery:(...args:Parameters<typeof ocean.draw>)=>study.draw(...args)||ocean.draw(...args),book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
+ modal.onclose=()=>{if(!modal.open){study.close();prints.reset();modal.classList.remove('oceanView','fishStudy');reset()}}
+ function gallery(...args:Parameters<typeof ocean.draw>){
+  if(!modal.open)return false
+  if(study.draw(...args)||ocean.draw(...args))return true
+  prints.draw(args[0])
+  return false
+ }
+ return {gallery,book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
 }

@@ -146,11 +146,19 @@ function portrait(p:Livery,at:At){
   details.bead(white,lens(.14,-.19,.99),r*.094)
   const z=(k:number)=>s===1?k:16-k
   if(!flat&&!horse&&!gar&&!eel){
-   const mark=V(0,0,.005*s)
-   details.filament(base.clone().lerp(ink,.45),.009,[at(4,z(2)),at(4,z(3)).add(mark),
-    at(4,z(4)).add(mark),at(4,z(5)).add(mark),at(4,z(6))],.7)
-   const glint=at(3,z(5))
-   details.bead(fin.clone().lerp(cream,.42),glint,.039,.018,.016)
+   // The edge of the operculum curves around the pectoral root and tucks
+   // back into the throat. Sample the same contours used for the skin.
+   const gill=(shift:number)=>[.47,.11,0,.16,.61,.95].map((d,j)=>{
+    const k=z(j+2)
+    return at(4,k).lerp(at(3,k),d+shift).add(V(0,0,s*.005))
+   })
+   details.filament(base.clone().lerp(ink,.67),.007,gill(0),.54)
+   details.filament(base.clone().lerp(pearl,.47),.006,gill(.123),.26)
+   if(kind!=='puffer'&&kind!=='angler'){
+    const root=at(6,z(7))
+    membrane(details,p,4,(u,v,ridge)=>root.clone().add(V(
+     v*(.09+.086*u)+.02*u,-v*(.1-.041*u)+.009*u,s*v*(.065+.012*ridge))))
+   }
   }
   if(kind==='catfish'||/잉어|용어|아로와나|대구/.test(name)){
    const start=at(0,z(4)),length=kind==='catfish'?.235:.112
@@ -195,8 +203,9 @@ function portrait(p:Livery,at:At){
  if(kind!=='ray'){
   const width=gar?.013:kind==='angler'?.069:.028
   const center=lip.clone().lerp(at(0,0),.42)
-  details.bead(ink,center,width*.65,width*.69,width*1.45)
-  details.bead(cherry,lip.clone().add(V(-.004,.006)),width*.8,width*.39,width*1.2)
+  details.bead(ink,center,width*.56,width*.49,width*1.28)
+  details.bead(cherry.clone().lerp(base,.34),lip.clone().add(V(.001,.011)),width*.75,width*.43,width*1.17)
+  details.bead(base.clone().lerp(cream,.16),center.clone().add(V(-.003,width*.63)),width*.69,width*.4,width*1.29)
  }
  return details.build()!
 }

@@ -1,7 +1,8 @@
+import {spanFor,expeditionScale} from './scale.ts'
 import type {Spot} from './resume.ts'
 import {depthAt} from './basins.ts'
 import {settle} from './community.ts'
-import {harbor,span} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import {ground} from './journey.ts'
 import {retreatSites} from './retreat-sites.ts'
 import type {IslandId} from './islands.ts'
@@ -36,10 +37,12 @@ export function skylineReserved(site:Point,x:number,z:number,margin=0){
 
 const cache=new Map<string,SkylineSite>()
 export function skylineSite(id:IslandId,seed:number):SkylineSite{
+ const span=spanFor(id)
  const key=id+'/'+seed
  const known=cache.get(key)
  if(known)return known
- const {anchor:[cx,cz],name}=skylineSites[id]
+ const {anchor:[u,v],name}=skylineSites[id]
+ const cx=u*expeditionScale,cz=v*expeditionScale
  const port=harbor(id,seed),{residents,wild}=settle(id,seed)
  const {arena,house,plot}=retreatSites(id,seed)
  const avoid=[

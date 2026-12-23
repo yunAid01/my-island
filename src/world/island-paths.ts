@@ -1,8 +1,9 @@
+import {spanFor} from './scale.ts'
 import {forgeSite} from './forge-site.ts'
 import {ratio,rim} from './basins.ts'
 import {settle} from './community.ts'
 import {route} from './footpath.ts'
-import {harbor,span} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
 import {ground} from './journey.ts'
@@ -30,6 +31,7 @@ export function islandPaths(id:IslandId,seed:number){
 // Read the generated lots, never consume the terrain's random stream. Coordinates
 // and the paths shared by the map, walking and ground materials are in metres.
 function plan(id:IslandId,seed:number){
+ const span=spanFor(id)
  const dock=harbor(id,seed),pier:Point=counter(id,seed),basin=pond(id)!
  const residents=settle(id,seed).residents,sites=retreatSites(id,seed),site=skylineSite(id,seed)
  const trees=islandTrees(id,seed),forge=forgeSite(id,seed)
@@ -56,7 +58,7 @@ function plan(id:IslandId,seed:number){
  }
  const cells=new Map<number,boolean>()
  function pass(u:number,v:number){
-  const i=Math.round(u*8),j=Math.round(v*8),key=i*2048+j
+  const i=Math.round(u*8),j=Math.round(v*8),key=i*4096+j
   const stored=cells.get(key)
   if(stored!==undefined)return stored
   const x=i/8,z=j/8

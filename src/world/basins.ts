@@ -1,6 +1,8 @@
+import {spanFor} from './scale.ts'
 import type {Region} from './terrain.ts'
-const unit=2*Math.sqrt(10)
+const unit=spanFor('home')
 function pool(id:Region,x:number,z:number,r:number,y:number,tint:number,stone:number,lobes:number,stretch:number,shallow=false){
+ const unit=spanFor(id)
  return {id,x:x*unit,z:z*unit,r,y,tint,stone,lobes,stretch,shallow}
 }
 export const basins=[
@@ -25,6 +27,7 @@ export function depthAt(id:Region,x:number,z:number){
  return basins.find(b=>b.id===id&&ratio(b,x,z)<1)
 }
 export function bank(id:Region,x:number,z:number,h:number){
+ const unit=spanFor(id)
  if(id==='home'||id==='sky')return h
  for(const b of basins){
   if(b.id!==id)continue

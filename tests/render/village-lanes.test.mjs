@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3,Matrix4,Raycaster} from 'three'
 import {village} from '../../src/render/village.ts'
 import {rise,span} from '../../src/world/harbor.ts'
-import {gardenLane,homeLots} from '../../src/world/community.ts'
+import {gardenLane,gardenSpur,homeLots} from '../../src/world/community.ts'
 import {allMailPosts} from '../../src/world/mailbox.ts'
 import {plazaTree} from '../../src/world/walk.ts'
 
@@ -14,7 +14,7 @@ test('paving meets each porch, both yards and the tree without floating over the
  const path=home.getObjectByName('garden-walk')
  assert.ok(path?.isMesh)
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
- for(const [x,z] of [...gardenLane(1),...gardenLane(-1),[0,plazaTree.z+2],[0,1.5]]){
+ for(const [x,z] of [...gardenLane(1),...gardenLane(-1),...gardenSpur,[0,plazaTree.z+2],[0,1.5]]){
   ray.ray.origin.set(x,2,z+.01)
   const hit=ray.intersectObject(path,false)[0]
   assert.ok(hit&&hit.point.y>.006&&hit.point.y<.035,x+' / '+z)

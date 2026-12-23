@@ -4,15 +4,17 @@ import {guestStyle} from './guest-style.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {seatNames,seatRole} from './island-storage.ts'
 import {daylight,contactShade} from './daylight.ts'
+import {avatars} from '../world/avatar.ts'
+import {mainLook,mainRole} from '../world/neighbors.ts'
 
-const choices=[
- ['default','기본','처음 입고 온 옷','#cfefe8'],
- ['subin','수빈','땋은 머리','#ffe8c4'],
- ['kyungmin','경민','연두색 상의','#def1bc'],
- ['seoyoung','서영','머리 위 강아지','#f8dae6'],
- ['hyoseon','효선','크림색 드레스','#ffedbc'],
- ['hyerin','혜린','브라운 재킷','#f6dcc8']
-] as const
+export function avatarRoster(role:number){
+ const choices=avatars.map(id=>({
+  id,key:mainRole(id)===role?'default':id,name:mainLook(id).name,
+  hint:id==='hyoseon'?'크림색 드레스':'브라운 재킷',
+  tint:id==='hyoseon'?'#ffdbea':'#e2f6bc'
+ }))
+ return role>=2?choices:[{id:'default',key:'default',name:'기본',hint:'기본 캐릭터',tint:'#cfefe8'},...choices]
+}
 type Seat=0|1
 const icon=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="#ffdfa9" stroke="#553b34" stroke-width="1.8" stroke-linejoin="round">
  <path fill="#fff9dc" d="M9 5Q17 2 32 5Q37 6 37 13L35 30Q34 36 28 36H10Q4 36 4 30V13Q4 7 9 5Z"/>
@@ -38,7 +40,7 @@ const css=`<style>
 #avatarPicker [data-turn]{position:absolute;right:8px;top:8px;width:42px;display:grid;place-items:center;background:#fffdf1e6}
 #avatarPicker .caption{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;background:#fffdf0f5;font-size:13px}
 #avatarPicker strong{color:#116456;font-size:16px}
-#avatarPicker .roster{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#avatarPicker .roster{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:9px}
 #avatarPicker [data-avatar]{min-width:0;background:var(--card);border-radius:19px;font-size:15px;padding:6px 2px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #avatarPicker [data-avatar] canvas{width:min(100%,88px);aspect-ratio:1}
 #avatarPicker [aria-pressed=true]{box-shadow:inset 0 0 0 3px #116958;background:#f6ffee}
@@ -69,7 +71,7 @@ const css=`<style>
 }
 </style>`
 
-// A single off-player scene supplies both the six portraits and the turnable preview.
+// A single off-player scene supplies both the portraits and the turnable preview.
 function mirror(host:HTMLElement){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,18)
  // Mobile browsers may refuse another WebGL context. Keep selection usable.
@@ -98,11 +100,10 @@ function mirror(host:HTMLElement){
   actor.root.visible=true
   applyAvatar(actor.root,key)
   actor.animate(.5,0,false)
-  const tall=key==='seoyoung'
-  const focus=portrait?(tall?1.42:1.31):(tall?1.29:1.115)
+  const focus=portrait?1.31:1.115
   camera.position.set(0,focus+1.1,6)
   camera.lookAt(0,focus,0)
-  camera.zoom=1/(portrait?(tall?1.25:1.06):(tall?1.53:1.33))
+  camera.zoom=1/(portrait?1.06:1.33)
   camera.updateProjectionMatrix()
   turn(portrait?0:-.16)
  }
@@ -153,31 +154,39 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  const title=stage.querySelector('strong')!,detail=stage.querySelector('span')!
  let view:ReturnType<typeof mirror>|undefined
  let selected=0,owner:Seat=0
- const index=()=>{const key=get();return Math.max(0,choices.findIndex(([id])=>id===key))}
- const label=(i:number)=>i===0?seatNames()[owner]:choices[i]![1]
+ let choices=avatarRoster(seatRole(seat()))
+ roster.style.setProperty('--count',String(choices.length))
+ const index=()=>{const key=get();return Math.max(0,choices.findIndex(choice=>choice.key===key))}
+ const label=(i:number)=>choices[i]!.id==='default'?seatNames()[seat()]:choices[i]!.name
  function select(i:number){
   selected=i
-  const [key,,hint,tint]=choices[i]!
+  const {key,hint,tint}=choices[i]!
   stage.style.setProperty('--tint',tint)
   title.textContent=label(i)
-  detail.textContent=i===0?'기본 캐릭터':hint
+  detail.textContent=hint
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
   view?.show(owner,key)
  }
- const cards=choices.map(([key,name,,color],i)=>{
+ let cards:HTMLButtonElement[]=[]
+ function rosterFor(role:number){
+  choices=avatarRoster(role)
+  roster.style.setProperty('--count',String(choices.length))
+  roster.replaceChildren()
+  cards=choices.map(({id,name,tint},i)=>{
   const card=document.createElement('button')
-  card.dataset.avatar=key
-  card.style.setProperty('--card',color)
+  card.dataset.avatar=id
+  card.style.setProperty('--card',tint)
   card.textContent=name
   card.onclick=()=>select(i)
   roster.append(card)
   return card
- })
+  })
+ }
  const rotate=panel.querySelector<HTMLButtonElement>('[data-turn]')!
  rotate.onclick=()=>view?.rotate()
  panel.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>panel.close()
  panel.querySelector<HTMLButtonElement>('[data-choose-avatar]')!.onclick=()=>{
-  if(owner===seat())set(choices[selected]![0])
+  if(owner===seat())set(choices[selected]!.key)
   panel.close()
  }
  panel.onclose=reset
@@ -185,12 +194,13 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   if(panel.open)return
   reset()
   owner=seat()
+  rosterFor(seatRole(owner))
   view??=mirror(stage)
   rotate.hidden=!view
   cards.forEach((b,i)=>{
    if(!view)return
    b.querySelector('canvas')?.remove()
-   b.prepend(view.portrait(owner,choices[i]![0]))
+   b.prepend(view.portrait(owner,choices[i]!.key))
   })
   select(index())
   panel.showModal()
@@ -198,10 +208,11 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   cards[selected]!.focus({preventScroll:true})
  }
  function button(host:HTMLElement){
+  choices=avatarRoster(seatRole(seat()))
   const entry=document.createElement('button')
   entry.id='openAvatars'
   const current=index()
-  entry.innerHTML=icon+'캐릭터 선택<span>'+(current?choices[current]![1]:seatNames()[seat()])+' ›</span>'
+  entry.innerHTML=icon+'캐릭터 선택<span>'+label(current)+' ›</span>'
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }

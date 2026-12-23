@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {group,box,oval} from './toys.ts'
-import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta} from '../world/botta-village.ts'
+import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta,conversationBeat,marketWalk,hostOpening} from '../world/botta-village.ts'
+import type {Friendship} from '../world/conversation.ts'
 import {bottaVillage} from './botta-village.ts'
 
 const ink=0x211c22,cream=0xfff9e9,honey=0xffb630
@@ -13,7 +14,7 @@ const cast=[
 
 // Paint eyes, brows and mouths in one atlas. Each cheek has its own
 // profile and projects onto its own quarter, with no mirrored face behind.
-function portraits(){
+function portraits(reply=false){
  if(typeof document==='undefined')return new T.MeshStandardMaterial({color:0xffe4be})
  const sheet=document.createElement('canvas')
  sheet.width=1536;sheet.height=384
@@ -34,12 +35,12 @@ function portraits(){
    c.fillStyle=blush;c.fillRect(x-48,6,96,96)
   }
   if(i===0){
-   line('M-120 -15L-65 -5M49 1L83 -19M57 -43L96 -75',13)
+   line(reply?'M-118 3Q-87 -44 -55 4M51 4Q83 -44 113 4':'M-120 -15L-65 -5M49 1L83 -19M57 -43L96 -75',13)
    line('M-109 74L-88 51L-82 59L-62 42L-56 51L-37 37L-29 46L-8 34L2 41L22 30L32 40L43 32L60 45L68 38L94 58',13)
    line('M-77 85Q-67 67 2 63Q55 52 68 64C96 114 -103 158 -77 85Z',8,'#fffdfa')
    line('M-41 90Q-10 103 30 78M-18 82L-13 103M2 79L11 97',5)
   }else if(i===1){
-   line('M-108 -65L-57 -43M40 -56L89 -49M-95 4L-54 -14M51 -11L85 0',11)
+   line(reply?'M-110 -64L-60 -55M39 -55L93 -63M-100 6Q-74 -21 -46 7M49 3Q74 -25 99 2':'M-108 -65L-57 -43M40 -56L89 -49M-95 4L-54 -14M51 -11L85 0',11)
    line('M-116 -45C-173 45 -44 79 -23 5Q-19 -15 -35 -35M-23 -13Q-7 -21 19 -13M35 -43C-21 45 112 66 128 0Q134 -26 109 -45',9)
    line('M-4 -5Q-38 61 6 40L19 49M-44 105Q12 124 68 72',8)
    for(let j=0;j<7;j++)line('M'+(-53+j*14)+' '+(74-j*2)+'l5 11',6)
@@ -47,12 +48,12 @@ function portraits(){
    line('M-123 -64L-105 -78L-97 -62L-84 -72L-70 -57L-54 -65L-42 -52M32 -60L46 -45L52 -59L68 -44L76 -58L99 -45L108 -52L117 -46',14)
    line('M-125 -31C-173 57 -49 79 -24 14Q-19 -20 -47 -36M-19 0Q2 -23 21 0M42 -33C-21 36 106 88 127 11Q136 -16 112 -30',8)
    line('M-103 -11L-64 -1M51 -1L95 -11',10)
-   line('M-79 -7L-73 1M65 -2L69 2',18)
+   if(!reply)line('M-79 -7L-73 1M65 -2L69 2',18)
    line('M-2 0Q-41 47 2 43L16 47M-62 92Q-45 61 -13 91Q8 68 37 91M53 65Q19 98 50 125M-57 115Q-2 146 37 109',8)
   }else{
    line('M-122 -67L-68 -46M66 -42L99 -74',13)
    line('M-145 -44L-23 -35L-25 41L-135 39ZM-21 -19H17M18 -37L142 -48L140 39L23 41Z',9)
-   line('M-97 -18L-69 7M63 4L94 -20',13)
+   line(reply?'M-103 -18L-69 -1L-103 14M53 0Q79 -23 106 2':'M-97 -18L-69 7M63 4L94 -20',13)
    line('M-12 -13L-19 48L13 49L12 -12',7)
    line('M-99 91Q-113 47 -59 65Q0 87 58 67Q111 51 100 85Q92 143 0 140Q-81 141 -99 91Z',8,'#ea4535')
    line('M-49 70Q-120 172 0 176Q109 172 48 71L1 77L-3 142L1 77Z',7,'#ff958e')
@@ -66,19 +67,22 @@ function portraits(){
 
 // Bake a resident independently, keeping the painted face on its own material.
 const clothing=new T.MeshStandardMaterial({roughness:.79,vertexColors:true})
-function bake(set:T.Group,details:T.Group){
+function bake(set:T.Group,details:T.Group,actor?:number){
  const vertices:number[]=[],colors:number[]=[],normals:number[]=[],indices:number[]=[]
+ const joints:number[]=[],weights:number[]=[]
  const normal=new T.Matrix3(),v=new T.Vector3()
  details.updateMatrixWorld(true)
  details.traverse(m=>{
   if(!(m instanceof T.Mesh))return
   const g=m.geometry as T.BufferGeometry,p=g.getAttribute('position'),n=g.getAttribute('normal')
   const base=vertices.length/3,c=(m.material as T.MeshStandardMaterial).color
+  const joint=m.parent!.userData.joint??0
   normal.getNormalMatrix(m.matrixWorld)
   for(let i=0;i<p.count;i++){
    v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).toArray(vertices,vertices.length)
    v.fromBufferAttribute(n,i).applyNormalMatrix(normal).toArray(normals,normals.length)
    colors.push(c.r,c.g,c.b)
+   if(actor!==undefined){joints.push(joint,0,0,0);weights.push(1,0,0,0)}
   }
   for(let i=0;i<(g.index?.count??p.count);i++)indices.push(base+(g.index?g.index.getX(i):i))
  })
@@ -87,9 +91,24 @@ function bake(set:T.Group,details:T.Group){
  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setIndex(indices)
- const mesh=new T.Mesh(geo,clothing)
+ const bones:T.Bone[]=[]
+ let mesh:T.Mesh
+ if(actor===undefined)mesh=new T.Mesh(geo,clothing)
+ else{
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4))
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
+  const rig=new T.SkinnedMesh(geo,clothing)
+  for(const [x,y,z] of [[0,0,0],[-.13,.442,0],[.13,.442,0],[-.356,.781,.192],[.356,.781,.192]] as const){
+   const bone=new T.Bone()
+   bone.position.set(x,y,z)
+   rig.add(bone);bones.push(bone)
+  }
+  rig.bind(new T.Skeleton(bones))
+  mesh=rig
+ }
  mesh.castShadow=mesh.receiveShadow=true
  set.add(mesh)
+ return bones
 }
 
 function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]){
@@ -128,25 +147,42 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
    }else oval(head,dye,s*.194,.345,.365,.285,.146,.132).rotation.z=s*(i===1?.39:-.25)
   }
   const leg=group(person,.13*s,.442,0)
+  leg.userData.joint=s<0?1:2
   box(leg,ink,0,-.175,0,.21,.41,.243)
   oval(leg,ink,.006*s,-.348,.071,.129,.094,.188)
   if(legs){set.add(leg);leg.name='stroll-leg';legs.push(leg)}
   oval(person,shirt,.306*s,.773,.086,.122,.204,.152).rotation.z=s*.44
   const high=i===2&&s===-1||i===0&&s===1||i===1&&s===-1
-  const hand=new T.Vector3(s*(i===3?.458:.355),i===3?1.29:high?.978:.806,i===3?.57:.421)
-  const elbow=new T.Vector3(s*(i===3?.46:.356),.781,.192)
+  const hand=new T.Vector3(s*(i===3?.497:.355),i===3?1.056:high?.978:.806,i===3?.388:.421)
+  const elbow=new T.Vector3(s*.356,.781,.192)
+  const forearm=group(person)
+  forearm.userData.joint=s<0?3:4
   const reach=hand.clone().sub(elbow)
   const mid=elbow.lerp(hand,.5)
-  const arm=oval(person,skin,mid.x,mid.y,mid.z,.092,reach.length()/2+.059,.096)
+  const arm=oval(forearm,skin,mid.x,mid.y,mid.z,.092,reach.length()/2+.059,.096)
   arm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),reach.normalize())
-  oval(person,skin,hand.x,hand.y,hand.z,.104,.102,.094)
-  if(i===3)for(const k of [-1,1]){
-   oval(person,skin,hand.x+k*.064,1.418,.579,.039,.103,.047).rotation.z=-k*.36
+  oval(forearm,skin,hand.x,hand.y,hand.z,.104,.102,.094)
+  if(i===3&&s<0)for(const k of [-1,1]){
+   oval(forearm,skin,hand.x+k*.064,hand.y+.115,hand.z,.039,.103,.047).rotation.z=-k*.36
+  }
+  if(i===3&&s>0){
+   // A sealed vial and two marks on the glass for the studio experiments.
+   box(forearm,0xccf6fc,.539,1.185,.448,.107,.375,.111)
+   box(forearm,0x26bd86,.539,1.124,.507,.101,.196,.031)
+   box(forearm,0xdf935c,.539,1.398,.448,.138,.072,.135)
+   for(const h of [1.265,1.312])box(forearm,ink,.514,h,.502,.046,.016,.02)
+  }
+  if(i===2&&s>0){
+   box(forearm,ink,.352,.866,.455,.394,.211,.117)
+   box(forearm,cream,.258,.866,.523,.097,.028,.018)
+   box(forearm,cream,.258,.866,.523,.028,.097,.018)
+   for(const k of [-1,1])oval(forearm,k===1?0xef5533:0x6cd8dc,.447+k*.034,.873+k*.022,.524,.026)
   }
  }
  oval(person,shirt,0,.697,0,.347,.427,.242)
  if(i===0){
   const wing=group(person,.411,1.06,.484)
+  wing.userData.joint=4
   wing.rotation.z=-.48
   box(wing,cream,0,.028,0,.08,.29,.09)
   oval(wing,0xb9681f,0,.212,0,.19,.238,.147)
@@ -154,16 +190,20 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
  }
  if(i===1){
   const slice=group(person,-.369,1.159,.515)
+  slice.userData.joint=3
   slice.rotation.z=.392
   box(slice,0xaa5e31,0,0,0,.313,.319,.107)
   box(slice,cream,0,0,.046,.26,.261,.052)
   box(slice,honey,0,.031,.077,.123,.117,.021).rotation.z=.39
  }
  if(i===2){
-  box(person,0x7b8299,-.355,1.104,.486,.046,.391,.042)
-  oval(person,0xccccdf,-.355,1.322,.497,.096,.12,.038)
-  oval(person,cream,-.331,1.366,.524,.047,.05,.015)
+  const spoon=group(person)
+  spoon.userData.joint=3
+  box(spoon,0x7b8299,-.355,1.104,.486,.046,.391,.042)
+  oval(spoon,0xccccdf,-.355,1.322,.497,.096,.12,.038)
+  oval(spoon,cream,-.331,1.366,.524,.047,.05,.015)
  }
+ return portrait
 }
 
 // Keep each portrait and costume identical to the village originals. On the
@@ -179,7 +219,8 @@ export function walkingHosts(scene:T.Scene){
  })
 }
 
-function visitCard(reply:()=>void){
+type Host=typeof bottaHomes[number]
+function visitCard(reply:(choice:number)=>void){
  const panel=document.createElement('dialog')
  panel.id='bottaVisit'
  panel.setAttribute('aria-labelledby','bottaTitle')
@@ -194,7 +235,7 @@ function visitCard(reply:()=>void){
  #bottaVisit p{margin:8px 0 12px;word-break:keep-all;line-height:1.5;font-size:15px}
  #bottaVisit button{box-shadow:none;padding:9px 14px;font-size:14px;background:#fffefa;color:#59342a}
  #bottaVisit .picks{display:flex;gap:7px}
- #bottaVisit .picks button{flex:1;background:#216958;color:white}
+ #bottaVisit .picks button{flex:1;background:#216958;color:white;padding:10px 4px;word-break:keep-all}
  #bottaVisit .picks button[aria-pressed=true]{background:#ad392a}
  @media(max-height:475px){#bottaVisit{padding:6px 12px}#bottaVisit p{margin:4px 0}}
  </style><div class="clapper"><h2 id="bottaTitle"></h2><button>닫기</button></div><small></small>
@@ -203,53 +244,93 @@ function visitCard(reply:()=>void){
  const line=panel.querySelector('p')!,choices=panel.querySelector('.picks')!
  panel.querySelector('button')!.onclick=()=>panel.close()
  panel.onkeydown=e=>e.stopPropagation()
- function show(h:typeof bottaHomes[number]){
+ function say(h:Host,text:string){
   panel.querySelector('h2')!.textContent='보따마을 · '+h.name
-  panel.querySelector('small')!.textContent=h.place+'　·　유튜버 보따'
-  line.textContent=h.welcome
+  panel.querySelector('small')!.textContent=h.place+'　·　'+h.role
+  line.textContent=text
+ }
+ function show(h:Host,opening:string){
+  say(h,opening)
   choices.replaceChildren()
-  for(const [label,answer] of h.choices){
+  for(const [index,[label,answer]] of h.choices.entries()){
    const pick=document.createElement('button')
    pick.textContent=label
    pick.setAttribute('aria-pressed','false')
    pick.onclick=()=>{
-    line.textContent=answer
+    say(h,answer)
     for(const b of choices.children)b.setAttribute('aria-pressed',String(b===pick))
-    reply()
+    reply(index)
    }
    choices.append(pick)
   }
   panel.showModal()
  }
- return {show,open:()=>panel.open,close:()=>panel.close()}
+ return {show,say,open:()=>panel.open,close:()=>panel.close()}
 }
 
-export function botta(scene:T.Scene){
+function perform(bones:T.Bone[],id:Host['id'],time:number,walking:boolean,accent:number){
+ const step=walking?.46*Math.sin(time*8.6):0
+ bones[1]!.rotation.x=step;bones[2]!.rotation.x=-step
+ const left=bones[3]!.rotation,right=bones[4]!.rotation
+ const sway=.5+.5*Math.sin(time*3.3)
+ left.set(.14*step,0,0);right.set(-.14*step,0,0)
+ if(id==='chicken'){
+  // Lift the drumstick like a dumbbell, then switch to the empty hand.
+  right.x=-.52*(.25+accent*.75)*sway
+  left.x=-.64*accent*(1-sway)
+ }else if(id==='toast'){
+  left.x=.48*accent
+  right.z=-.42*accent
+  right.x=-.26*sway
+ }else if(id==='spoon'){
+  left.y=(.41+.084*sway)*accent
+  right.z=(.057+.16*accent)*Math.sin(time*14)
+ }else{
+  right.z=-(.09+.31*accent)*Math.sin(time*8)
+  left.z=.18+.37*accent
+ }
+}
+export function botta(scene:T.Scene,friendship?:Friendship){
  const set=group(scene),point=new T.Vector3(),view={x:-.804,z:.595}
  set.name='botta';set.visible=false
  const buildings=bottaVillage(scene)
  buildings.visible=false
  let card:ReturnType<typeof visitCard>|undefined
- let current=0,time=0,reaction=-1
+ let current=0,time=0,reaction=-1,travel=0,choice:number|undefined,responded=false
  const open=()=>card?.open()??false
- const actors:T.Group[]=[]
+ const paired=()=>open()&&choice!==undefined
+ let actors:ReturnType<typeof populate>|undefined
  function populate(){
-  const face=portraits()
-  for(const [i,h] of bottaHomes.entries()){
+  const face=portraits(),smile=portraits(true)
+  return bottaHomes.map((h,i)=>{
    const actor=group(set,h.x,0,h.counter),props=new T.Group()
-   cook(actor,props,i,face)
-   bake(actor,props)
-   actors.push(actor)
-  }
+   const portrait=cook(actor,props,i,face)
+   const bones=bake(actor,props,i)
+   function dance(t:number,traveling:boolean,kick:number,accent:number){
+    portrait.material=accent>.3?smile:face
+    perform(bones,h.id,t,traveling,accent)
+    if(!traveling){
+     bones[1]!.rotation.x=kick
+     bones[2]!.rotation.x=-kick
+    }
+   }
+   return {actor,bones,portrait,face,smile,visits:0,dance}
+  })
+ }
+ function band(){
+  actors??=populate()
+  set.visible=true
+  return actors
  }
  function meet(i:number){
-  if(!set.visible||open())return
-  const h=bottaHomes[i]!
-  current=i
-  point.set(h.x,0,h.counter)
+  if(!set.visible||open()||!actors)return
+  const h=bottaHomes[i]!,host=actors[i]!
+  current=i;choice=undefined
+  point.copy(host.actor.position)
   reaction=time
-  card??=visitCard(()=>{reaction=time})
-  card.show(h)
+  card??=visitCard(index=>{reaction=time;choice=index;responded=false})
+  const bonus=friendship?.(h.id,'talk')
+  card.show(h,hostOpening(i,host.visits++)+(bonus?' '+bonus:''))
  }
  const residents=bottaHomes.map((h,i)=>({...h,meet:()=>meet(i)}))
  const first=residents[0]!
@@ -258,28 +339,52 @@ export function botta(scene:T.Scene){
   label:i?'보따 · '+person.name+' 인사하기':'유튜버 보따 · 인사하기',run:person.meet
  }))
  function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000){
+  const dt=T.MathUtils.clamp(t-time,0,.35)
   time=t
   const d=Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)
   buildings.visible=visible&&d<65
   set.visible=visible&&d<35
   if(!set.visible){if(open())card!.close();return}
-  if(!actors.length)populate()
-  const near=nearBotta(p.x,p.z)
-  for(const [i,actor] of actors.entries()){
+  actors??=populate()
+  if(!open())travel+=dt
+  let near=nearBotta(p.x,p.z),range=2.34
+  const from=bottaHomes[current]!,elapsed=Math.max(0,time-reaction)
+  const beat=paired()?conversationBeat(from.id,choice!,elapsed):undefined
+  if(beat&&!responded&&beat.id!==from.id){
+   responded=true
+   card!.say(bottaHomes.find(h=>h.id===beat.id)!,beat.line)
+  }
+  const focus=actors[current]!.actor.position
+  const other=actors[current^1]!.actor.position
+  if(open()){
+   point.copy(focus)
+   if(beat)point.lerp(other,.5)
+  }
+  for(const [i,{actor,portrait,face,smile,bones}] of actors.entries()){
    const h=bottaHomes[i]!
-   const speaking=open()&&i===current
+   const path=marketWalk(i,travel)
+   actor.position.set(path.x,0,path.z)
+   const dist=Math.hypot(p.x-path.x,p.z-path.z)
+   if(dist<range){range=dist;near=h}
+   const pair=!!beat&&(h.id===from.id||h.id===from.partner)
+   const speaking=open()&&(beat?h.id===beat.id:i===current)
    const pulse=Math.sin(time*(2.06+.157*i)+i*1.76)
-   const beat=speaking?Math.sin(Math.min(1,Math.max(0,time-reaction)*2.28)*Math.PI):0
-   const face=near===h||speaking?Math.atan2(p.x-h.x,p.z-h.counter):pulse*.103
-   actor.rotation.y=face
-   actor.rotation.z=.019*pulse-.062*beat
-   actor.scale.y=1+.009*pulse+.05*beat
-   actor.position.y=.12*beat
+   const age=elapsed-(responded&&beat?2.55:0)
+   const accent=speaking?Math.max(0,Math.sin(Math.PI*Math.min(1,age/2.4))):0
+   const walking=path.moving&&!open()
+   const gaze=pair?(i%2?-.63:.63):speaking||dist<1.87?Math.atan2(p.x-path.x,p.z-path.z):path.yaw+.103*pulse
+   const turn=gaze-actor.rotation.y
+   actor.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*8))
+   actor.rotation.z=.019*pulse+accent*(i===3?.125*Math.sin(time*7):i===1?.098:-.052)
+   actor.rotation.x=i===1?.134*accent:i===2?.029*Math.sin(13*time)*accent:0
+   actor.position.y=.009*pulse+(walking?.052*Math.abs(Math.cos(time*8.6)):0)+accent*(i===3?.165:.043)
+   portrait.material=accent>.2?smile:face
+   perform(bones,h.id,time,walking,accent)
   }
   if(!near||open())return
   const side=p.x<near.x?-1:1
   view.x=-side*.804
   return actions[bottaHomes.indexOf(near)]
  }
- return {spot:bottaSpot,point,view,residents,open,tick,meet:first.meet,blocked:bottaBlocked}
+ return {spot:bottaSpot,point,view,residents,open,paired,tick,band,meet:first.meet,blocked:bottaBlocked}
 }

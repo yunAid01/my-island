@@ -27,3 +27,12 @@ test('flag hoist stays pinned and every free edge moves',()=>{
  }
  assert.equal(ends.size,ids.length)
 })
+
+test('manual orbit is bounded and resets to the original perspective',async()=>{
+ const {adjustOrbit}=await import('../src/world/view.ts')
+ const a=adjustOrbit({yaw:0,pitch:0},24,-23)
+ assert.ok(a.yaw>0&&a.pitch<0)
+ const b=adjustOrbit(a,5000,-5000)
+ assert.ok(b.yaw<=Math.PI/3&&b.pitch>=-.23)
+ assert.deepEqual(adjustOrbit(b,0,0,true),{yaw:0,pitch:0})
+})

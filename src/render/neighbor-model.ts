@@ -1,7 +1,8 @@
 import {guestInk} from './guest-ink.ts'
 import * as T from 'three'
 import {porchGesture,type LineCue} from '../world/porch.ts'
-import type {Neighbor} from '../world/neighbors.ts'
+import {mainRole,type Neighbor} from '../world/neighbors.ts'
+import {registerTaste} from './expression.ts'
 import {group} from './toys.ts'
 import {drawPortrait} from './neighbor-ink.ts'
 import {followProps} from './neighbor-props.ts'
@@ -93,20 +94,21 @@ function sculpture(material=paint){
 
 const faces=new Map<string,T.MeshStandardMaterial>()
 function expression(spec:Neighbor,closed:boolean,talking=false){
- const key=spec.id+'-'+spec.prop+'-'+spec.face+(closed?'-blink':talking?'-speech':'')
+ const key=spec.id+'-'+spec.prop+'-'+spec.face+(closed&&talking?'-delight':closed?'-blink':talking?'-speech':'')
  const cached=faces.get(key)
  if(cached)return cached
- if(typeof document==='undefined')return paint
+ if(typeof document==='undefined')return closed&&talking?paint.clone():paint
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=512
  const pen=canvas.getContext('2d')!
  pen.fillStyle='#ffe6c7'
  pen.fillRect(0,0,512,512)
  pen.translate(256,256)
- if(spec.prop==='avatar-hyoseon'||spec.prop==='avatar-hyerin'){
+ const role=mainRole(spec.id)
+ if(role){
   pen.scale(2,2);pen.translate(-128,-120)
   pen.lineJoin='round';pen.lineCap='round'
-  guestInk(pen,spec.prop==='avatar-hyoseon'?2:3,closed,talking)
+  guestInk(pen,role,closed,talking)
  }else drawPortrait(pen,spec,closed,talking)
  const map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace
@@ -270,6 +272,7 @@ export function portraitParts(head:T.Group,spec:Neighbor){
   [-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],[.04,.679,.562],[.183,.67,.55],
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
  const face=skull.mesh(head,'neighbor-face')
+ registerTaste(face,blink,()=>expression(spec,true,true))
  const hair=hairstyle(head,spec)
  return {face,hair,open,blink,speech}
 }
@@ -315,5 +318,5 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
    hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
   }
  }
- return {root,body,head,leftHand:left.hand,rightHand:right.hand,animate}
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate}
 }

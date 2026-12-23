@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenLane,settle} from '../src/world/community.ts'
+import {gardenLane,gardenSpur,settle} from '../src/world/community.ts'
 import {advance,ground,span} from '../src/world/journey.ts'
 import {route,stride} from '../src/world/footpath.ts'
 import {freeGround} from '../src/world/village-decor.ts'
@@ -21,10 +21,12 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
   }
   assert.ok(clear(p.x,p.z+.8))
  }
- assert.equal(new Set(people.map(p=>p.z)).size,1,'one continuous residential street')
+ assert.equal(new Set(people.map(p=>p.z)).size,3,'streets by the pond and orchard plus the garden spur')
  assert.equal(people[0].x,-people[2].x)
- assert.equal(people[1].x,-people[3].x)
- assert.ok(Math.abs(people[1].x-people[0].x-(people[4].x-people[1].x))<.001)
+ assert.ok(Math.abs(gardenSpur[1][1]-people[1].z-2.88)<.001)
+ for(let z=gardenSpur[1][1];z<=gardenSpur[0][1];z+=.1){
+  for(const dx of [-.85,0,.85])assert.ok(clear(gardenSpur[0][0]+dx,z))
+ }
  for(const side of [-1,1]){
   const route=gardenLane(side)
   for(let i=1;i<route.length-1;i++){

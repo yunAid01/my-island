@@ -1,3 +1,4 @@
+import {spanFor} from '../../src/world/scale.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene,Matrix4,Vector3} from 'three'
@@ -5,7 +6,7 @@ import {autoWalk} from '../../src/render/autowalk.ts'
 import {landmarks} from '../../src/render/landmarks.ts'
 import {skyGarden} from '../../src/render/sky.ts'
 import {life} from '../../src/render/life.ts'
-import {span} from '../../src/world/harbor.ts'
+import {span as homeSpan} from '../../src/world/harbor.ts'
 import {retreatSites,retreatBlocked} from '../../src/world/retreat-sites.ts'
 
 for(const [id,draw] of [
@@ -14,7 +15,7 @@ for(const [id,draw] of [
  ['ice',scene=>life(scene,'ice',0)]
 ])test(id+' scenery leaves the retreat clear',()=>{
  const root=new Scene(),matrix=new Matrix4(),point=new Vector3()
- const sites=retreatSites(id,0)
+ const sites=retreatSites(id,0),span=id==='ice'?homeSpan:spanFor(id)
  draw(root)
  root.traverse(mesh=>{
   if(!mesh.isInstancedMesh)return
@@ -49,6 +50,7 @@ test('auto-walk goes around the villa and a visit still ends at its front door',
 })
 
 test('lava pillars leave the diagonal view of each plot unobstructed',()=>{
+ const span=spanFor('lava')
  for(const seed of [0,1,2,12,19,35,42,63,89]){
   const scene=new Scene(),matrix=new Matrix4(),point=new Vector3()
   landmarks(scene,'lava',seed)

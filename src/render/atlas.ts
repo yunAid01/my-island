@@ -1,3 +1,4 @@
+import {expeditionScale,spanFor} from '../world/scale.ts'
 import {waymarks} from './island-roads.ts'
 import {islandForest} from './island-forest.ts'
 import type {Passenger} from './together.ts'
@@ -20,7 +21,7 @@ import {landmarks} from './landmarks.ts'
 import {skyline} from './skyline.ts'
 import {skylineSites} from '../world/skyline.ts'
 
-const descriptions=['서쪽 개울과 북쪽 폭포','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
+const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false){
  let dockView=false
@@ -83,22 +84,26 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   el('region').textContent=names[index]!
   el('subtitle').textContent=descriptions[index]!+(id==='home'?'':' · '+skylineSites[id].name)
   dockView=false
-  el('shuffle').hidden=false
-  el('shuffle').textContent=index===0?'부두 보기':'다른 지형 · '+(seed+1)
+  el('shuffle').hidden=index!==0
+  el('shuffle').textContent='부두 보기'
   if(index){
-   update=landscape(remote,id,seed)
+   // Only normalized terrain is stretched. Visitors and buildings use world metres.
+   const terrain=new T.Group()
+   remote.add(terrain)
+   terrain.scale.set(expeditionScale,1,expeditionScale)
+   update=landscape(terrain,id,seed)
    if(id==='sky'){
-    const drift=update,flow=skyGarden(remote,seed)
+    const drift=update,flow=skyGarden(terrain,seed)
     update=t=>{drift(t);flow(t)}
    }
-   else landmarks(remote,id,seed)
+   else landmarks(terrain,id,seed)
    const monument=skyline(remote,id,seed)
    visit=community(remote,id,seed)
    const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
    if(id!=='home'){forest.show(id,seed);waymarks(remote,id,seed)}
    const reveal=sight(remote,actors,id==='home'?undefined:remote.getObjectByName(skylineSites[id].name))
-   const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
+   const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(terrain,id,seed,remote)
    update=t=>{
     landscapeFrame(t);monument(t);air(t);pool?.(t);flag(t)
     inhabitants(t,visible()||trip.busy()?undefined:actors[active()]?.position)
@@ -118,7 +123,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1
-  select(0)
+  seed=0;select(0)
  }
  el('prev').onclick=()=>select(index-1)
  el('next').onclick=()=>select(index+1)
@@ -128,7 +133,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    yaw=0;pitch=dockView?.93:.68;scale=1
    el('subtitle').textContent=dockView?'흰등대 항구 · 여덟 정박지':descriptions[0]!
    el('shuffle').textContent=dockView?'섬 전체':'부두 보기'
-  }else{seed=(seed+1)%100;select(index)}
+  }
  }
  el('magnify').onclick=()=>{scale=scale===1?.72:scale===.72?.5:1}
  el('back').onclick=()=>{
@@ -158,7 +163,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  function join(i:number,variant:number){
   if(visible()||trip.busy()||trip.where()!=='home'||i<=0)return
-  seed=variant
+  if(variant!==0)return
+  seed=0
   select(i)
   depart(true)
  }
@@ -179,9 +185,9 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  return {forest,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
-  const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*span
+  const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*spanFor(ids[index]!)
   // Reserve the title strip above the northern horizon on the full view.
-  const lift=index&&scale===1?Math.max(0,15*Math.cos(yaw)):0
+  const lift=index&&scale===1?Math.max(0,15*expeditionScale*Math.cos(yaw)):0
   Object.assign(camera,{top:h+lift,bottom:-h+lift,left:-h*a,right:h*a,far:810})
   camera.updateProjectionMatrix()
   camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))

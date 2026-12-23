@@ -11,7 +11,7 @@ import {parkParade} from './park-parade.ts'
 import {parkGardens} from './park-gardens.ts'
 
 const {sin,cos,PI}=Math
-// Four raised enamel letters spelling 에버랜드. Keeping the strokes in the mesh works on kiosks
+// Four raised enamel letters spelling 꾸버랜드. Keeping the strokes in the mesh works on kiosks
 // and headless devices that have no Korean font installed.
 function nameplate(g:T.Group){
  const sign=group(g,0,5.38,.36)
@@ -21,7 +21,7 @@ function nameplate(g:T.Group){
  for(let i=-8;i<=8;i++)gem(sign,cream,i*.371,.74+.327*cos(i*.298),.284,.08)
  for(const s of sides)star(sign,s*2.94,0,.311,.294)
  const glyphs=[
-  [[.09,.013,.089,.93],[.33,.013,.095,.972],[-.036,.054,.266,.083]],
+  [[-.218,.41,.329,.091],[-.099,.236,.091,.414],[.192,.41,.357,.091],[.327,.236,.092,.414],[0,-.128,.898,.098],[0,-.299,.103,.381]],
   [[-.344,.02,.083,.8],[.031,.02,.083,.8],[-.159,-.334,.448,.091],[-.159,.024,.448,.091],[.322,.013,.096,.972],[.199,.071,.226,.087]],
   [[-.156,.41,.487,.078],[.037,.281,.083,.304],[-.156,.155,.47,.083],[-.349,.03,.083,.306],[-.156,-.078,.471,.083],[.178,.184,.085,.665],[.373,.184,.084,.665],[.271,.198,.195,.077],[-.249,-.328,.094,.279],[.054,-.43,.687,.084]],
   [[0,.366,.678,.092],[-.309,.146,.098,.506],[0,-.06,.678,.092],[0,-.354,.889,.104]]
@@ -30,7 +30,6 @@ function nameplate(g:T.Group){
   const letter=group(sign,(i-1.5)*1.178,.013,.3)
   letter.scale.setScalar(1.24)
   for(const [x,y,w,h] of glyph)bar(letter,cream,x,y,0,w,h,.087)
-  if(i===0)hoop(letter,cream,-.236,.054,0,.208,.055)
  }
 }
 function entrance(scene:T.Scene){
@@ -147,7 +146,7 @@ export function fairground(scene:T.Scene){
   gate.visible=shore<.54
   balloons.forEach((b,i)=>{
    const s=i%2?1:-1
-   b.position.set(s*(i<2?18:53)+5*sin(t*.175+i),10.36+i*1.18+1.33*cos(t*.64+i),i<2?-48:-13)
+   b.position.set(s*(i<2?25:72)+5*sin(t*.175+i),10.36+i*1.18+1.33*cos(t*.64+i),i<2?-77:-21)
    b.rotation.z=.069*sin(t*.812+i)
   })
  }}

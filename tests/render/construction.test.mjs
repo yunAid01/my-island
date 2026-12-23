@@ -8,6 +8,25 @@ import {settlementView,site} from '../../src/render/settlement-view.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {span,rise} from '../../src/world/harbor.ts'
 
+test('guest upgrades and scaffold line up with the real pink and green cottages',async t=>{
+ const {selectGuestStorage}=await import('../../src/render/island-storage.ts')
+ const {mainHomes}=await import('../../src/world/main-homes.ts')
+ selectGuestStorage(2)
+ t.after(()=>selectGuestStorage(0))
+ const home=new T.Scene(),s=settlement(null),draw=settlementView(home,[])
+ home.scale.set(span,rise,span)
+ s.levels=[3,3]
+ for(const i of [0,1]){
+  draw(s,3,'upgrade',i,3)
+  const {x,z,angle}=mainHomes[i+2]
+  const site=home.getObjectByName('construction'),parts=home.getObjectByName((i?'left':'right')+'-upgrades')
+  assert.deepEqual(site.position.toArray(),[x,0,z])
+  assert.equal(parts.rotation.y,angle)
+  assert.ok(parts.getWorldPosition(new T.Vector3()).distanceTo(site.position)<.0001)
+  assert.ok(parts.children.every(o=>o.visible))
+ }
+})
+
 test('permanent pieces land from bottom to top and restore the exact batched house',()=>{
  const house=group(new T.Scene())
  box(house,0x884422,0,.15,0,4,.3,4)

@@ -9,6 +9,8 @@ import {validGarage,type Vehicle} from './garage.ts'
 import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validDecor,type Decor} from './village-decor.ts'
+import {validFurniture} from './furniture.ts'
+import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
 
 export const crops=['당근','토마토','호박','벼'] as const
 export const rice=3
@@ -22,8 +24,9 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
+ furniture?:number[],aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- decor?:Decor,eastFarm?:boolean
+ decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -47,6 +50,14 @@ export function settlement(data:string|null):Settlement{
   if(!validOrchard(v.orchard))delete v.orchard
   if(!validMeadow(v.meadow))delete v.meadow
   if(!validDecor(v.decor))delete v.decor
+  if(!validFurniture(v.furniture))delete v.furniture
+  if(v.aquarium!==undefined&&(!natural(v.aquarium)||v.aquarium>2))delete v.aquarium
+  for(const key of ['cupboard','dishes'] as const){
+   const list=v[key]
+   if(!Array.isArray(list)||list.length!==4||!list.every(natural))delete v[key]
+  }
+  if(!validForage(v.forage))delete v.forage
+  if(!validInsects(v.insects))delete v.insects
   if(typeof v.eastFarm!=='boolean')delete v.eastFarm
   if(!Array.isArray(v.seeds)||![3,4].includes(v.seeds.length)||!v.seeds.every(natural))delete v.seeds
   v.badges=Array.isArray(v.badges)?[...new Set(v.badges.filter(id=>ids.includes(id)))]:[]
@@ -85,7 +96,11 @@ export function stage(p:Plot,now:number){
  if(p.watered<0)return 0
  return Math.min(3,1+Math.floor(Math.max(0,now-p.watered)*2/duration[p.crop]!))
 }
-export function upgradeCost(level:number){return {miles:60*(level+1),wood:3*(level+1)}}
+export function upgradeCost(level:number){
+ if(level===0)return {miles:60,wood:3}
+ if(level===1)return {miles:980,wood:21}
+ return {miles:4200,wood:60}
+}
 export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
  if(!natural(i)||!natural(now))return false
  const p=s.plots[i]

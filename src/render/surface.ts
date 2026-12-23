@@ -1,3 +1,4 @@
+import {trailExtent} from '../world/scale.ts'
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 const pattern={
@@ -60,7 +61,7 @@ export function surface(id:Region,mask?:T.DataTexture){
     diffuseColor.rgb+=vec3(.11,.35,.29)*glow;
    `:''}
    ${mask?`
-    float lane=texture2D(trails,p/192.+.5).r+grain*.049;
+    float lane=texture2D(trails,p/${trailExtent.toFixed(6)}+.5).r+grain*.049;
     // Rounded, staggered paving stones edged in darker sand.
     vec2 block=mat2(.94,.342,-.342,.94)*p*vec2(1.31,1.91);
     block.x+=.5*mod(floor(block.y),2.);

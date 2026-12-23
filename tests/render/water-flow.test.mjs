@@ -1,8 +1,9 @@
+import {spanFor} from '../../src/world/scale.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Group,Vector3} from 'three'
 import {river} from '../../src/world/home.ts'
-import {rise,span} from '../../src/world/harbor.ts'
+import {rise} from '../../src/world/harbor.ts'
 import {landscape} from '../../src/render/land.ts'
 import {skyGarden} from '../../src/render/sky.ts'
 
@@ -25,7 +26,7 @@ test('a single ribbon carries each sky stream around a rounded lip and down into
     if(i===0)assert.ok(t<0)
     else {
      const step=q.clone().sub(last)
-     step.y*=rise/span
+     step.y*=rise/spanFor('sky')
      assert.ok(step.z>=-1e-5 && step.length()<.64)
      assert.ok(t>phase)
      if(dir)assert.ok(step.angleTo(dir)<.24,'no sharp change in tangent')

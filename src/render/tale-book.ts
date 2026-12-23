@@ -1,6 +1,7 @@
 import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../world/island-tale.ts'
 import {connections} from '../world/island-stories.ts'
-import {taleStore} from './tale-store.ts'
+import {friends,bond,friendLine,progress,stages} from '../world/lanterns.ts'
+import {taleStore,type Festival} from './tale-store.ts'
 
 const css=`
 #islandTale{width:min(510px,94vw);max-width:none;max-height:88dvh;inset:auto 0 max(4vh,env(safe-area-inset-bottom));margin:auto;padding:20px;border:0;border-radius:29px;background:#fffae9;color:#493928;box-shadow:0 7px #c9ad78,0 19px 55px #1839344a;letter-spacing:-.03em;word-break:keep-all;overscroll-behavior:contain}
@@ -39,8 +40,8 @@ const css=`
 }`
 
 type Offer={text:string,run:()=>void}
-export function taleBook(active:()=>number,reset:()=>void){
- const notes=taleStore(active)
+export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
+ const notes=taleStore(active,undefined,ctx)
  const style=document.createElement('style')
  style.textContent=css
  const panel=document.createElement('dialog')
@@ -56,9 +57,9 @@ export function taleBook(active:()=>number,reset:()=>void){
     <path fill="none" stroke="#b97c4e" stroke-width="2" d="M10 17L14 14L18 17L22 14L26 17L30 14"/>
    </g>
   </svg>
-  <div><h2 id="taleTitle">일곱 섬 이야기</h2><div class="totals"></div></div>
+  <div><h2 id="taleTitle">꾸익섬 등불 축제</h2><div class="totals"></div></div>
   <button type="button">닫기</button>
- </div><div class="tabs"><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
+ </div><div class="tabs"><button type="button" data-island="home" style="grid-column:span 2">본섬 · 등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">지난 이야기</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
  <div class="pages" aria-live="polite"></div>
  <div class="hint"></div><div class="device"></div><div class="choices"></div>`
  document.head.append(style)
@@ -104,8 +105,7 @@ export function taleBook(active:()=>number,reset:()=>void){
   get('.hint').textContent=notesHere.oldLetter!=='none'&&islands<7?'전에 열었던 편지는 그대로 간직했어. 달나라섬에서 새 이야기를 들어 봐.':
    bonus?'편지 뒷면도 읽어 봐!':
    ending?'주민 28명의 이야기를 모두 들으면 편지 뒷면을 읽을 수 있어.':
-   islands===7?'다람쥐섬 주민에게 다시 말을 걸어 마지막 편지를 열어 봐.':
-   '일곱 섬에서 주민 한 명씩 만나고 다람쥐섬에서 마지막 편지를 열어 봐.'
+   '탐험 기록은 차곡차곡 쌓여. 꾸익섬에 돌아와 등불을 켜면 보상을 받을 수 있어.'
   function pair(left:string,right:string|undefined,title:string,paper:string,ink:string){
    const row=document.createElement('div'),label=document.createElement('b')
    row.className='pair'
@@ -131,14 +131,55 @@ export function taleBook(active:()=>number,reset:()=>void){
     button(actions,'모아 보기',()=>view(clue.id))
     if(offer)button(actions,offer.text,()=>{panel.close();offer.run()},true)
    }else{
-    if(page==='end'&&ending){
+    const j=notes.journey(),step=j.step
+    if(page==='home'){
+     const {stage,goals,ready}=progress(j)
+     if(stage){
+      article('등불 '+(step+1)+' / '+stages.length+'  ·  '+stage.title,stage.lead)
+      for(const {label,target,value} of goals){
+       const row=document.createElement('div')
+       row.style.cssText='display:flex;justify-content:space-between;padding:6px 10px;font-size:14px;font-weight:700'
+       row.style.color=value===target?'#267355':'#83552d'
+       const count=document.createElement('span')
+       count.textContent=value+' / '+target
+       row.append((value===target?'✓ ':'○ ')+label,count)
+       pages.append(row)
+      }
+      const claim=button(actions,ready&&ctx.where()!=='home'?'꾸익섬에서 불 켜기':'등불 켜기  ·  +'+stage.miles+'마일',()=>{
+       const done=notes.claim(step)
+       if(!done){get('.device').textContent='저장 상태를 확인하고 수첩을 다시 열어 줘.';return}
+       pages.replaceChildren();actions.replaceChildren()
+       article(done.title+'  ·  +'+done.miles+'마일',done.result)
+       if(j.tale.ending&&j.step===stages.length)article('광장에 도착한 편지',finale)
+       if(notes.temporary())get('.device').textContent='이번 접속 동안만 기록해.'
+       button(actions,j.step===stages.length?'축제 보러 가기':'다음 이야기',()=>{
+        if(j.step===stages.length){panel.close();ctx.celebrate()}else view('home')
+       },true)
+      },ready)
+      claim.disabled=!ready||ctx.where()!=='home'||!!ctx.profile?.locked()
+      if(claim.disabled)claim.style.opacity='.7'
+     }else{
+      article('아홉 개의 등불을 모두 켰어!',stages.at(-1)!.result)
+      if(ctx.where()==='home')button(actions,'축제 다시 보기',()=>{panel.close();ctx.celebrate()})
+     }
+    }else if(page==='friends'){
+     article('마음을 여는 세 가지 방법','인사, 차 한 잔, 쿠키 한 입마다 하트가 하나씩 쌓여. 서로 다른 추억을 둘 이상 모아 봐.')
+     for(const [i,[id,name]] of friends.entries()){
+      const mask=j.bonds[i]!,n=bond(j,id)
+      const list=['인사','차','쿠키'].map((action,bit)=>((mask&(1<<bit))?'✓ ':'○ ')+action).join('  ·  ')
+      article(name+'   '+'♥'.repeat(n)+'♡'.repeat(3-n),list,friendLine(j,id))
+     }
+    }else if(page==='album'){
+     if(!step)article('축제 앨범','첫 등불을 켜면 친구들과의 추억이 여기에 남아.')
+     for(const s of stages.slice(0,step).reverse())article(s.title,s.result)
+    }else if(page==='end'&&ending){
      article('거목에 남긴 편지',finale)
      if(bonus)article('편지 뒷면',epilogue)
     }else if(page==='links'){
      pair(...connections[0],'#e7e5f8','#51478c')
      pair(...connections[1],'#deefdb','#256446')
      pair(...connections[2],'#f8dfd3','#914929')
-     pair('squirrel',undefined,'모든 사건을 연결하는 마지막 단서','#f5e5c8','#71431c')
+     pair('squirrel',undefined,'도토리 악보를 찾아서','#f5e5c8','#71431c')
      button(actions,'심해섬 별책 · '+seaNotes.clues.filter(heard).length+'/4',()=>view('deep'))
     }else{
      const chapter=find(page),intro=document.createElement('p')
@@ -162,12 +203,13 @@ export function taleBook(active:()=>number,reset:()=>void){
    number.textContent=c.clues.filter(heard).length+'/4'
    tab.append(number)
   }
-  view(clue?'talk':'links')
+  for(const id of ['home','friends','album'])get('[data-island='+id+']').onclick=()=>view(id)
+  view(clue?'talk':'home')
   panel.showModal()
  }
  function talk(clue:Clue,offer?:Offer){
   notes.listen(clue)
   show(clue,offer)
  }
- return {talk,browse:()=>show(),open:()=>panel.open}
+ return {talk,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
 }

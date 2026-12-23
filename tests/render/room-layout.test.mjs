@@ -30,3 +30,21 @@ test('rooms expand with intact ornaments, floor, and cumulative furniture',()=>{
   }
  }
 })
+
+test('extra rooms have a single permanent activity and animate furniture independently',()=>{
+ for(let i=1;i<=3;i++){
+  const plan=housePlan(3,i),l=roomLayout(plan)
+  assert.equal(plan.pieces.filter(Boolean).length,1)
+  assert.equal(l.drawer.visible,false)
+  assert.ok(plan.clear(plan.bed.x,plan.bed.z))
+  const item={index:0,x:0,z:0,turn:0}
+  l.furniture([item],0)
+  l.furniture([{...item,x:2,turn:1}],0)
+  const sofa=l.furniture.models.get(0)
+  l.animate(.1,.1)
+  assert.ok(sofa.position.x>0&&sofa.position.x<2)
+  l.animate(.5,.4)
+  assert.equal(sofa.position.x,2)
+  assert.ok(Math.abs(sofa.rotation.y-Math.PI/2)<.01)
+ }
+})

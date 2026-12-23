@@ -1,6 +1,8 @@
 import type {Group,Scene} from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {houses} from '../world/walk.ts'
+import {mainHomes} from '../world/main-homes.ts'
+import {seatRole} from './island-storage.ts'
 import {fields,plotCenters} from '../world/fields.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
@@ -78,13 +80,13 @@ function tower(p:Group,paint:number){
  box(turret,gold,0,4.962,0,.047,.526,.049)
  carve('spark',turret,gold,0,5.222,0,.114,.127,.057)
 }
-function additions(home:Scene,x:number){
- const cottage=group(home,x,0,-4)
+function additions(home:Scene,i:number){
+ const {x,z,angle,roof:paint,role}=mainHomes[seatRole(i)]!
+ const cottage=group(home,x/span,0,z/span)
  cottage.name=x<0?'left-upgrades':'right-upgrades'
- // Keep the same local axes, rotation and scale as village.cottage.
- cottage.rotation.y=x<0?.16:-.16
- cottage.scale.set(.38,.66,.38)
- const paint=x<0?0xe35b44:0x269a90
+ cottage.rotation.y=angle
+ if(role>=2)cottage.scale.set(1/span,1.41/rise,1/span)
+ else cottage.scale.set(.38,.66,.38)
  const changes=[veranda,bayWindows,tower].map(make=>{
   const node=group(cottage)
   node.name=make.name
@@ -159,7 +161,7 @@ export function homestead(home:Scene){
  const rotor=gardenWindmill(root,frame)
  for(const field of fields.slice(1))gardenFence(frame,field)
  batch(frame)
- const cottages=houses.map(x=>additions(home,x))
+ const cottages=houses.map((_,i)=>additions(home,i))
  return (stages:readonly number[],crops:readonly number[],levels:readonly number[],t:number)=>{
   for(let i=0;i<plots.length;i++)plots[i]!(stages[i]??-1,crops[i]??0,t)
   for(let i=0;i<cottages.length;i++)cottages[i]!(levels[i]??0)

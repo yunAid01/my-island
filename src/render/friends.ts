@@ -109,8 +109,6 @@ export function friend(scene:T.Scene,park:boolean){
   arms.forEach(arm=>arm.visible=false)
   tasting??=snackMotion(body,head,sleeves)
   tasting.pose(snack)
-  if(snack.age>1.38&&snack.age<1.89)express(0,false)
-  else if(snack.age>=1.89&&snack.age<2.92)express(1,true)
  },play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0)held.hide()
   if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()

@@ -4,6 +4,7 @@ import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
 import {catchSeconds,celebrate} from '../world/celebrate.ts'
 import {aquarium} from './aquarium.ts'
+import {nearAquarium} from '../world/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
@@ -14,8 +15,12 @@ import {harbor} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
 import {angling} from './angling.ts'
 import {journal} from './fish-journal.ts'
+import {harvested} from './harvest-events.ts'
+import {insects,bugAway,nearBug,catchBug} from '../world/insects.ts'
+import {bugGarden} from './insect-model.ts'
 
 type Context={
+ saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
  mirror:(host:HTMLElement)=>void,
  profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
@@ -26,18 +31,19 @@ export function fishing(scene:T.Scene,ctx:Context){
  const building=new T.Scene()
  scene.add(building)
  const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
+ const bugs=bugGarden(building)
  let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
-  ctx.walk(exhibit.x,exhibit.z+4.6,()=>ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!'))
- },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror)
+  ctx.walk(exhibit.x,exhibit.z+4.6,()=>{player().rotation.y=Math.PI;museum()?.run()})
+ },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk)
  let spot:ReturnType<typeof waterTarget>=null
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
  function peer(actor:T.Group,p?:FishingPose,elapsed=0){
   if(!p){remoteRod?.(actor,'idle',0,0,0);return}
   remoteRod??=angling(scene)
   const seconds=p.seconds+elapsed,spec=p.species===undefined?undefined:fish[p.species]
-  remoteRod(actor,p.phase,seconds,p.level,spec?.color??0,p.distance,spec?.name,p.net)
+  remoteRod(actor,p.phase,seconds,p.level,spec?.color??0,p.distance,spec?.name,p.net,p.insect)
   if(p.phase==='caught')return celebrate(seconds)
  }
  function moveTo(x:number,z:number){
@@ -46,12 +52,13 @@ export function fishing(scene:T.Scene,ctx:Context){
  let net=false
  const shallows=()=>depthAt(ctx.region(),player().position.x,player().position.z)?.shallow
  let species="",catchAge=-1
+ let insect:number|undefined
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
-  net=false;cast=null;end=0;catchAge=-1;packet=undefined
+  net=false;cast=null;end=0;catchAge=-1;packet=undefined;insect=undefined
   ctx.reset()
   hud.classList.remove('fishing')
   el('hookHint').hidden=true
@@ -69,10 +76,45 @@ export function fishing(scene:T.Scene,ctx:Context){
   const miles=catchBonus(f.period,first)
   ctx.award(miles)
   record(log.book(),f.name,cm)
+  harvested('fish')
   const saved=log.save()
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · +'+miles+'마일'+(saved?'':' · 저장 실패')
  }
+ function atDesk(){
+  const p=player().position
+  return nearAquarium(ctx.region(),p.x,p.z)
+ }
+ function museum(){
+  if(busy()||log.open()||!atDesk())return
+  return {label:'물고기 넣기 · '+((ctx.inventory().aquarium??0)<2?'증축':'관람'),run:()=>{if(atDesk())log.show('tank')}}
+ }
+ function findBug(i:number){
+  if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아와서 곤충을 찾아보자.');return}
+  const spot=insects[i]
+  if(!spot||bugAway(ctx.inventory(),i,Date.now())){ctx.notice('이곳에는 잠시 뒤에 다시 나타나.');return}
+  ctx.holdNet()
+  ctx.walk(spot.x,spot.z+1.6,()=>{
+   player().rotation.y=Math.PI
+   ctx.notice('곤충이 날아다녀! 뜰채로 곤충 잡기를 눌러 봐.')
+  })
+ }
+ const nearbyBug=()=>ctx.region()==='home'&&!shallows()?nearBug(ctx.inventory(),player().position,ctx.worldTime(),Date.now()):undefined
+ function sweep(){
+  if(busy()||log.open())return
+  if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
+  const bug=nearbyBug(),home=ctx.inventory(),actor=player(),p=actor.position
+  if(!bug||!catchBug(home,bug.i,p,ctx.worldTime(),Date.now())){ctx.notice('곤충 가까이에서 다시 시도해 봐.');return}
+  ctx.reset()
+  const dx=bug.x-p.x,dz=bug.z-p.z
+  spot={kind:'insect',distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz)}
+  actor.rotation.y=spot.yaw
+  net=true;insect=bug.i;species='';color=0;result='caught';end=ctx.now()+catchSeconds
+  hud.classList.add('fishing');el('hookHint').hidden=false
+  const saved=ctx.saveInventory()
+  el('hookHint').textContent=(home.insects!.total[bug.i]===1?'첫 발견! ':'')+insects[bug.i]!.name+' · 가방에서 박물관 기증'+(saved?'':' · 저장 실패')
+ }
  function quick(tool:'rod'|'net'){
+  if(tool==='net'&&nearbyBug())return {label:'뜰채로 곤충 잡기',run:sweep}
   const next=()=>{
    const {x,z}=player().position
    return castShortcut(tool,ctx.region(),x,z)
@@ -156,10 +198,11 @@ export function fishing(scene:T.Scene,ctx:Context){
   const actor=player(),p=actor.position
   building.visible=ctx.region()==='home'
   if(building.visible){
+   bugs(ctx.inventory(),ctx.worldTime(),Date.now())
    // Keep full motion up close and avoid deforming eight bodies across the island.
    const distance=Math.hypot(p.x-exhibit.x,p.z-exhibit.z)
    if(distance<16||distance<44&&t-lastExhibit>=1/12){
-    exhibitFrame(t,log.stock())
+    exhibitFrame(t,log.stock(),ctx.inventory().aquarium)
     lastExhibit=t
    }
   }
@@ -170,14 +213,14 @@ export function fishing(scene:T.Scene,ctx:Context){
    const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?catchSeconds:1.1)
    const {distance,yaw,kind}=spot!
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
-   const level=kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
+   const level=kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
    catchAge=phase==='caught'?t-start:-1
    if(catchAge>=0){
     const delta=Math.atan2(Math.sin(.49-yaw),Math.cos(.49-yaw))
     actor.rotation.y=yaw+delta*T.MathUtils.smoothstep(catchAge,.22,.86)
    }
-   packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'?fish.findIndex(f=>f.name===species):undefined}
-   rod(actor,phase,packet.seconds,level,color,distance,species,net)
+   packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
+   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect)
    if(cast){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint
@@ -188,5 +231,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end
   if(button.textContent!==label)button.textContent=label
  }
- return {quick,gallery:log.gallery,peer,packet:()=>packet,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {museum,quick,gallery:log.gallery,peer,packet:()=>packet,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

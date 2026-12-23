@@ -2,7 +2,8 @@ import * as T from 'three'
 import type {HousePlan} from '../world/house-plan.ts'
 import {group,box,oval,batch,shape} from './toys.ts'
 import {roomFurnishings} from './room-furnishings.ts'
-import {carve} from './carvings.ts'
+import {carve,carving} from './carvings.ts'
+import {indoorPieces} from './furniture.ts'
 
 const wood=0x9a5331,cream=0xffefc8,honey=0xd4834f,teal=0x348475,red=0xc94d46,brass=0xefad3a
 const cylinder=new T.CylinderGeometry(1,1,1,32)
@@ -114,6 +115,34 @@ function windowBay(wall:T.Group,x:number,z:number){
   box(bay,cream,i*.4,1.093,.489,.419,.29,.127).rotation.z=i*.032
 }
 
+function projector(room:T.Group,plan:HousePlan){
+ const stars=new T.InstancedMesh(carving('spark'),new T.MeshBasicMaterial({color:0xffdf91}),72)
+ stars.name='projected-stars'
+ stars.visible=false
+ stars.frustumCulled=false
+ room.add(stars)
+ const stamp=new T.Object3D()
+ return (t:number,on:boolean)=>{
+  stars.visible=on
+  if(!on)return
+  for(let i=0;i<stars.count;i++){
+   const angle=i*2.4+t*.067,radius=.46+i%17*.03,size=.073+.033*Math.sin(1.7*t+i)
+   const x=(plan.width/2-.18)*radius*Math.sin(angle)
+   if(i%3){
+    stamp.position.set(x,.062,(plan.depth/2-.18)*radius*Math.cos(angle))
+    stamp.rotation.set(-Math.PI/2,0,angle)
+   }else{
+    stamp.position.set(x,2.1+1.7*Math.sin(i*2.3+t*.16),.18-plan.depth/2)
+    stamp.rotation.set(0,0,angle)
+   }
+   stamp.scale.set(size,size,.01)
+   stamp.updateMatrix()
+   stars.setMatrixAt(i,stamp.matrix)
+  }
+  stars.instanceMatrix.needsUpdate=true
+ }
+}
+
 export function roomLayout(plan:HousePlan){
  const root=new T.Group(),wall=group(root)
  const {width,depth,bed,dresser,books,tea,fire}=plan
@@ -122,13 +151,15 @@ export function roomLayout(plan:HousePlan){
   box(wall,wood,width/2*side,4,0,.26,.16,depth+.1)
   windowBay(wall,x,-depth/2)
   box(wall,wood,(width/2-.15)*side,2,.16-depth/2,.218,4,.218)
+  if(plan.room)continue
   box(wall,wood,bed.x+side*1.269,.693,bed.z-1.851,.134,1.388,.125)
   oval(wall,brass,bed.x+side*1.269,1.417,bed.z-1.851,.109)
  }
+ box(wall,wood,0,4,-depth/2,width+.18,.16,.25)
+ if(!plan.room){
  box(wall,honey,bed.x,.976,bed.z-1.844,2.5,.611,.116)
  box(wall,wood,bed.x,1.286,bed.z-1.844,2.5,.084,.174)
  for(let i=-2;i<=2;i++)carve('spark',wall,cream,bed.x+i*.465,1.162,bed.z-1.771,.066,.082,.026)
- box(wall,wood,0,4,-depth/2,width+.18,.16,.25)
  box(wall,wood,bed.x,.28,bed.z,bed.w,.55,bed.d)
  box(wall,cream,bed.x,.61,bed.z,2.62,.32,3.92)
  box(wall,0xfffbeb,bed.x,.89,bed.z-1.3,1.91,.35,.81)
@@ -141,10 +172,12 @@ export function roomLayout(plan:HousePlan){
   box(wall,honey,dresser.x,.6+i*.36,dresser.z+.8,2.5,.33,.1)
   oval(wall,cream,dresser.x,.6+i*.36,dresser.z+.91,.09)
  }
+ }
  box(wall,0x538f7b,0,.016,depth/2-.25,2,.032,.5)
  batch(wall)
  const drawer=group(root,dresser.x,.96,dresser.z+.8)
  drawer.name='room-drawer'
+ drawer.visible=!plan.room
  box(drawer,honey,0,0,0,2.5,.33,.1)
  oval(drawer,cream,0,0,.11,.09)
  box(drawer,wood,0,-.128,-.681,2.42,.071,1.28)
@@ -154,9 +187,12 @@ export function roomLayout(plan:HousePlan){
  if(books)bookcase(group(root,books.x,0,books.z))
  const cup=tea?teaTable(group(root,tea.x,0,tea.z)):undefined
  const hearth=fire?fireplace(group(root,fire.x,0,fire.z)):undefined
- function animate(t:number,dt=0,opened=false,lit=true){
+ const furniture=indoorPieces(root),stars=fire?projector(root,plan):undefined
+ function animate(t:number,dt=0,opened=false,lit=true,starlight=false){
+  furniture.tick(dt)
+  stars?.(t,starlight)
   drawer.position.z=T.MathUtils.damp(drawer.position.z,dresser.z+.8+(opened?.67:0),13,dt)
   hearth?.(t,lit)
  }
- return {root,paint:roomFurnishings(root,plan),animate,plan,drawer,cup}
+ return {root,furniture,paint:roomFurnishings(root,plan),animate,plan,drawer,cup}
 }

@@ -7,6 +7,7 @@ import {islandStorage} from './island-storage.ts'
 import {islandWood} from './island-wood.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import {treeFall} from './settlement-view.ts'
+import {logBook} from '../world/forage.ts'
 
 function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
  const root=new T.Group()
@@ -62,10 +63,12 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
 
 export function islandForest(parent:T.Group,active:()=>number){
  let zone='',key='',index=-1,nextGrowth=Infinity,animating=false
+ let island:IslandId|undefined
  let trees:readonly IslandTree[]=[],cuts:number[]=[]
  let draw:ReturnType<typeof plant>|undefined
  const temporary=new Map<string,string>()
  function clear(){
+  island=undefined
   zone=key='';index=-1;trees=[];cuts=[];draw=undefined;animating=false
  }
  function load(now:number){
@@ -86,6 +89,7 @@ export function islandForest(parent:T.Group,active:()=>number){
  }
  function show(id:IslandId,seed:number){
   clear()
+  island=id
   zone='kkuik.forest.v1.'+id+'.'+seed
   trees=islandTrees(id,seed)
   draw=plant(parent,id,trees)
@@ -102,14 +106,15 @@ export function islandForest(parent:T.Group,active:()=>number){
  }
  function chop(tree:IslandTree,home:Settlement){
   const i=trees.indexOf(tree),now=Date.now()
-  if(i<0||key!==zone+'.'+active())return
+  if(!island||i<0||key!==zone+'.'+active())return
   load(now)
-  if(!chopTree(home,cuts,i,now)){nextGrowth=0;return}
+  if(!chopTree(home,cuts,i,now,island)){nextGrowth=0;return}
   index=i
+  const reward=logBook.find(p=>p.id===island)!.name+' 1개 · 목재 3개 · +30마일'
   const value=JSON.stringify(cuts)
   try{islandStorage.setItem(key,value);temporary.delete(key)}
-  catch{temporary.set(key,value);return '목재 3개 · +30마일 · 그루터기는 이번 접속 동안만 남아.'}
-  return '목재 3개 · +30마일 · 1시간 뒤에 다시 자라.'
+  catch{temporary.set(key,value);return reward+' · 그루터기는 이번 접속 동안만 남아.'}
+  return reward+' · 1시간 뒤에 다시 자라.'
  }
  return {show,clear,tick,nearest,chop}
 }

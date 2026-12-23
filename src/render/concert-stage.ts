@@ -2,6 +2,7 @@ import * as T from 'three'
 import {rise,span} from '../world/harbor.ts'
 import {stageCenter,stageSeats} from '../world/concert.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
+import {confetti} from './festival-lights.ts'
 import {carve} from './carvings.ts'
 
 const oak=0x945335,honey=0xf1b563,cream=0xffedb5,red=0xcc3553,pine=0x1c7663,ink=0x253b4c
@@ -85,7 +86,56 @@ export function concertStage(home:T.Scene){
   box(frame,red,.129*s,3.18,rear+.64,.124,.364,.054).rotation.z=s*.48
  }
  light(0,3.39,rear+.76,0,1.27)
+ // Fluted fan shell with a graduated sky behind the dancers.
+ const arch=new T.TorusGeometry(1,.018,6,56,Math.PI)
+ for(let band=0;band<3;band++){
+  const trim=shape(frame,arch,[0xf2ae50,0xffdb8b,0x27746e][band]!,0,.3,rear-.28,4.13-.22*band,3.57-.17*band,2)
+  trim.rotation.z=0
+ }
+ const backdrop=new T.Shape()
+ backdrop.moveTo(-4.12,-.04);backdrop.lineTo(-4.12,.28)
+ backdrop.absellipse(0,.28,4.12,3.55,Math.PI,0,true,0)
+ backdrop.lineTo(4.12,-.04);backdrop.closePath()
+ const cloth=new T.ShapeGeometry(backdrop),attr=cloth.attributes.position!,colorsAt:number[]=[]
+ for(let i=0;i<attr.count;i++){
+  const color=new T.Color(0x734576).lerp(new T.Color(0x112e54),Math.min(1,attr.getY(i)/3))
+  colorsAt.push(color.r,color.g,color.b)
+ }
+ cloth.setAttribute('color',new T.Float32BufferAttribute(colorsAt,3))
+ const curtain=new T.Mesh(cloth,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+ curtain.position.z=rear-.36
+ root.add(curtain)
+ for(let i=0;i<24;i++){
+  const x=(i%8-3.5)*.82+.16*Math.sin(i*11)
+  const y=.58+(i%3)*.74+.17*Math.cos(i*13)
+  if(i%4===0)carve('spark',frame,cream,x,y,rear-.2,.127,.177,.04)
+  else light(x,y,rear-.2,i,.31+.17*(i%3))
+ }
+ for(const side of [-1,1]){
+  for(let j=0;j<7;j++){
+   const x=side*(.51+j*.723)
+   const stand=group(frame,x,.077,2.86)
+   box(stand,ink,0,0,0,.31,.149,.22)
+   light(x,.158,2.86,j,.78)
+  }
+  for(let j=0;j<4;j++){
+   const x=side*(1.42+j*.9)
+   box(frame,ink,x,3.96,-1.85,.086,.482,.106)
+   box(frame,ink,x,3.76,-1.75,.316,.335,.45).rotation.x=.62
+   light(x,3.624,-1.58,j,1.38)
+  }
+ }
  batch(frame)
+ const encore=group(root)
+ encore.name='encore';encore.visible=false
+ const rain=confetti(encore,'stage-streamers')
+ const beam=new T.CylinderGeometry(.072,1.11,1,24,1,true)
+ const beams=[-1,1].map((side,i)=>{
+  const mesh=new T.Mesh(beam,new T.MeshBasicMaterial({color:i?0x80ebf4:0xffacde,transparent:true,opacity:.135,depthWrite:false,blending:T.AdditiveBlending}))
+  encore.add(mesh)
+  return {mesh,origin:new T.Vector3(side*3.22,3.624,-1.58),direction:new T.Vector3()}
+ })
+ const up=new T.Vector3(0,1,0)
  const spots=lights.map((m,i)=>{
   const mat=new T.MeshBasicMaterial({color:m.color,transparent:true,opacity:.31,depthWrite:false,blending:T.AdditiveBlending})
   const cone=new T.Mesh(new T.CircleGeometry(1.21,32),mat)
@@ -104,16 +154,26 @@ export function concertStage(home:T.Scene){
   },
   tick(seconds:number){
    const t=reduced?0:seconds
+   rain(t,encore.visible)
    spots.forEach((spot,i)=>{
     const phase=i*2*Math.PI/3
     lights[i]!.color.copy(colors[i]!).multiplyScalar(.95+.28*Math.cos(3.4*t+phase))
+    spot.visible=encore.visible
     spot.position.set(3.12*Math.cos(t*1.24+phase),.044,.88*Math.sin(t*1.7+phase))
+    const b=beams[i]
+    if(b&&encore.visible){
+     b.mesh.position.lerpVectors(b.origin,spot.position,.5)
+     b.direction.subVectors(b.origin,spot.position)
+     b.mesh.scale.y=b.direction.length()
+     b.mesh.quaternion.setFromUnitVectors(up,b.direction.normalize())
+    }
    })
   },
   frame(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:number,on:boolean){
    blend=reduced?Number(on):T.MathUtils.damp(blend,Number(on),6,dt)
+   encore.visible=blend>.035
    if(blend<.001)return
-   const r=lens instanceof T.PerspectiveCamera?Math.max(9.85,14/lens.aspect):18
+   const r=lens instanceof T.PerspectiveCamera?Math.max(11.45,3.7+15.8/lens.aspect):18
    eye.set(0,r*.28,r).add(aim)
    rotation.copy(lens.quaternion)
    lens.position.lerp(eye,blend)

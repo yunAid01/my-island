@@ -2,7 +2,7 @@ import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import type {Profile} from './profile.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
-import {clothes,wardrobe,changeClothes,type Wardrobe} from '../world/player-clothes.ts'
+import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../world/player-clothes.ts'
 import {produceName,type Settlement} from '../world/settlement.ts'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
@@ -23,12 +23,12 @@ export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
   }
   return rack
  }
- function apply(owner:number,index:number){
+ function apply(owner:number,index:number,hatOnly=false){
   if(profile&&(profile.state.role!==owner||profile.locked()))return 'locked'
   const next=wardrobe(read(owner,true))
-  if(index===next.wearing)return 'same'
+  if(index===(hatOnly?next.hat??next.wearing:next.wearing))return 'same'
   const stock={...home,stock:[...home.stock]}
-  if(!changeClothes(stock,next,index))return 'short'
+  if(!(hatOnly?chooseHat(next,index):changeClothes(stock,next,index)))return 'short'
   if(profile)profile.state.wardrobe=next
   else{
    try{islandStorage.setItem(key(owner),JSON.stringify(next))}
@@ -62,7 +62,7 @@ function mirror(host:HTMLElement){
   player.root.rotation.y=yaw
   renderer.render(scene,camera)
  }
- function show(owner:number,index:number,avatar?:string){
+ function show(owner:number,index:number,avatar?:string,hat?:number){
   const role=seatRole(owner)
   if(player)player.root.visible=false
   let next=models.get(role)
@@ -75,7 +75,7 @@ function mirror(host:HTMLElement){
   player=next
   player.root.visible=true
   applyAvatar(player.root,avatar)
-  dressPlayer(player.root,index)
+  dressPlayer(player.root,index,hat)
   player.animate(.45,0,false)
   turn(-.14)
  }
@@ -181,16 +181,20 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  <div><nav class="racks" aria-label="옷걸이"><button data-rack="0">기본 옷장</button><button data-rack="1">봄 · 여름</button><button data-rack="2">가을 · 겨울</button></nav>
  <div class="rail">${clothes.map((item,i)=>`<button data-look="${i}">${swatch(i)}${item.name}<small></small></button>`).join('')}</div>
  <div class="about" role="status"></div><div class="price"></div>
- <div class="order"><button hidden>취소</button><button id="tailorWear"></button></div></div></div>`
+ <div class="order"><button hidden>취소</button><button hidden id="closetSwitch">모자·장식</button><button id="tailorWear"></button></div></div></div>`
  document.body.append(panel)
  const get=(s:string)=>panel.querySelector<HTMLElement>(s)!
  const wear=panel.querySelector<HTMLButtonElement>('#tailorWear')!
  const cancel=get('.order button'),about=get('.about')
  let model:ReturnType<typeof mirror>|undefined
- let owner=0,index=0,confirm=false
+ const accessory=get('#closetSwitch')
+ let owner=0,index=0,confirm=false,closet=false,hats=false
  function paint(message=''){
   const rack=book.read(owner),item=clothes[index]!,owned=rack.owned.includes(index)
-  const current=rack.wearing===index
+  const worn=hats?rack.hat??rack.wearing:rack.wearing,current=worn===index
+  accessory.hidden=!closet
+  accessory.textContent=hats?'옷 고르기':'모자·장식'
+  get('#tailorTitle').lastChild!.textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
   const needs:[string,number,number][]=[]
   if(!owned){
    if(item.miles)needs.push(['마일',home.miles,item.miles])
@@ -201,20 +205,21 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   get('.front span').textContent=home.miles.toLocaleString('ko-KR')+' 마일'
   const rackIndex=Math.floor(index/6)
   for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
+   tab.hidden=closet&&!rack.owned.some(i=>Math.floor(i/6)===Number(tab.dataset.rack))
    tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rackIndex))
   }
   clothes.forEach((look,i)=>{
    const btn=get('[data-look="'+i+'"]')
-   btn.hidden=Math.floor(i/6)!==rackIndex
+   btn.hidden=Math.floor(i/6)!==rackIndex||closet&&!rack.owned.includes(i)
    btn.setAttribute('aria-pressed',String(i===index))
-   btn.querySelector('small')!.textContent=rack.wearing===i?'입는 중':rack.owned.includes(i)?'내 옷':look.miles?look.miles+' 마일':'직접 만들기'
+   btn.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):rack.owned.includes(i)?'내 옷':look.miles?look.miles+' 마일':'직접 만들기'
   })
   const verb=item.miles?'구매':'제작'
-  about.textContent=message||(confirm?item.name+' · '+verb+'할까?':item.note)
+  about.textContent=message||(hats?(index?item.name+' 세트의 모자나 머리 장식만 바꿔 봐.':'모자와 머리 장식을 벗어.'):confirm?item.name+' · '+verb+'할까?':item.note)
   get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장</span>':
    needs.map(([name,have,need])=>`<span class="${have<need?'short':''}">${name} ${have} / ${need}</span>`).join('')
   const locked=!!profile?.locked()
-  wear.textContent=current?'지금 입은 옷':locked?'저장 상태를 확인해 줘':short?item.miles?'마일이 부족해':'재료가 부족해':owned?'갈아입기':confirm?verb+' 확정':verb+'해서 입기'
+  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short?item.miles?'마일이 부족해':'재료가 부족해':owned?'갈아입기':confirm?verb+' 확정':verb+'해서 입기'
   wear.disabled=current||short||locked
   cancel.hidden=!confirm
  }
@@ -224,7 +229,8 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   paint()
   try{
    model??=mirror(get('.glass'))
-   model.show(owner,index,avatar?.(owner))
+   const rack=book.read(owner)
+   model.show(owner,hats?rack.wearing:index,avatar?.(owner),hats?index:rack.wearing===index?rack.hat:undefined)
   }catch{
    get('.glass').textContent='거울을 켜지 못했어.'
    get('.turn').hidden=true
@@ -234,8 +240,9 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   tab.onclick=()=>{
    const page=Number(tab.dataset.rack)
    if(Math.floor(index/6)===page)return
-   const current=book.read(owner).wearing
-   select(Math.floor(current/6)===page?current:page*6)
+   const rack=book.read(owner),current=hats?rack.hat??rack.wearing:rack.wearing
+   const first=closet?rack.owned.find(i=>Math.floor(i/6)===page):page*6
+   if(first!==undefined)select(Math.floor(current/6)===page?current:first)
   }
  }
  clothes.forEach((_,i)=>get('[data-look="'+i+'"]').onclick=()=>select(i))
@@ -246,26 +253,34 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
  }
  cancel.onclick=()=>{confirm=false;paint();wear.focus()}
+ accessory.onclick=()=>{
+  if(!closet)return
+  hats=!hats
+  const rack=book.read(owner)
+  select(hats?rack.hat??rack.wearing:rack.wearing)
+ }
  wear.onclick=()=>{
   if(owner!==active()||!panel.open)return
   if(!book.read(owner).owned.includes(index)&&!confirm){confirm=true;paint();return}
   confirm=false
-  const result=book.apply(owner,index)
-  const message={saved:clothes[index]!.name+' 잘 어울려!',storage:'기기에 저장할 공간을 확인해 줘.',
+  const result=book.apply(owner,index,hats)
+  const message={saved:hats?(index?'모자와 장식을 바꿨어.':'모자를 벗었어.'):clothes[index]!.name+' 잘 어울려!',storage:'기기에 저장할 공간을 확인해 줘.',
    same:'벌써 입고 있어!',locked:'저장 상태를 확인해 줘.',short:'재료나 마일이 부족해.'}[result]
   paint(message)
   if(result==='saved')notice(message)
   get('[data-look="'+index+'"]').focus()
  }
  return {
-  show(){
+  show(ownedOnly=false){
    if(panel.open)return
+   closet=ownedOnly;hats=false
    owner=active()
    panel.showModal()
    select(book.read(owner,true).wearing)
    get('[data-look="'+index+'"]').focus()
   },
   open:()=>panel.open,
+  hat:(i:number)=>book.read(i).hat,
   wearing:(i:number)=>book.read(i).wearing
  }
 }

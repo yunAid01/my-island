@@ -1,8 +1,9 @@
 import {createActivity,type ActivityKind} from '../world/cottage-activities.ts'
+import {tasteLine,type Treat} from '../world/conversation.ts'
 
 const palettes:Record<string,[string,string]>={
  kang:['#216550','#d6f2da'],'park-pup':['#8e500c','#ffe6a7'],min:['#a32856','#ffdaea'],
- hyoseon:['#12648a','#d8f3ff'],hyerin:['#a24422','#ffdbbd']
+ hyoseon:['#a82d64','#ffdbe9'],hyerin:['#436921','#dcf5b2']
 }
 const labels={shelf:'추억 한 장',tea:'티타임',host:'이야기',hobby:'함께 놀기'}
 const css=`
@@ -107,9 +108,11 @@ export function activityArt(id:string,kind:ActivityKind,step:number,selected:num
    <path d="M83 43Q78 56 81 61M98 39L96 65" stroke="white" stroke-width="6"/>
    <circle cx="116" cy="51" r="2"/><circle cx="138" cy="39" r="5" fill="none" stroke="#fff"/><circle cx="151" cy="25" r="3" fill="white" stroke="none"/>
    <path d="M158 78Q147 60 151 50M156 66Q176 63 173 48M160 80L178 69" fill="none" stroke="#ed7273" stroke-width="7"/>`,
-  hyerin:`<path d="M74 34Q77 17 98 19Q122 16 127 35Q131 51 122 60Q126 74 119 82H77Q70 75 75 60Q64 49 74 34Z" fill="#fff8ee"/>
-   <path d="M81 25Q70 11 57 37Q49 56 68 53L81 33ZM119 25Q135 13 144 40Q145 56 131 52Z" fill="#a46a48"/>
-   <circle cx="87" cy="40" r="2"/><circle cx="111" cy="40" r="2"/><path d="M96 47Q99 53 103 47ZM100 52q-4 6-9 1M100 52q4 6 9 1"/>
+  hyerin:`<path d="M119 70Q145 40 151 57Q156 69 141 68Q133 66 143 61" fill="none" stroke="#dc8842" stroke-width="10"/>
+   <path d="M74 33L75 9Q78 6 89 20Q100 16 111 20Q125 6 126 10L126 33Q136 46 122 60Q126 74 119 82H77Q70 75 75 60Q63 48 74 33Z" fill="#dc8842"/>
+   <path d="M77 46Q87 51 94 42Q100 36 105 42Q114 51 123 45Q121 58 108 59L111 80H87L91 59Q78 56 77 46Z" fill="#fff8e7" stroke="none"/>
+   <path d="M84 32l5 1M115 32l-5 1" stroke="#fff5db" stroke-width="4"/>
+   <path d="M83 38l6 3-4 1ZM116 38l-6 3 4 1ZM96 45Q99 51 103 45ZM100 50q-4 6-9 1M100 50q4 6 9 1"/>
    <path d="M78 62Q100 69 122 62" stroke="#eb7363" stroke-width="6" fill="none"/>
    <path d="M76 82q-3-16 14-9l1 9Zm32 0q0-14 15-9l1 9Z" fill="#fff"/>
    <circle cx="148" cy="72" r="12" fill="#eb7859"/><path d="M139 69Q151 72 152 82" stroke="white" fill="none"/>`
@@ -165,6 +168,7 @@ export function cottageActivity(id:string,kind:ActivityKind,done:()=>void):HTMLE
  }
  function draw(){
   const state=activity.page()
+  delete overlay.dataset.tasting
   overlay.dataset.step=String(state.step)
   overlay.dataset.selected=String(state.selected)
   overlay.dataset.reply=String(state.reply)
@@ -180,6 +184,7 @@ export function cottageActivity(id:string,kind:ActivityKind,done:()=>void):HTMLE
    choices.append(b)
   })
   if(!state.choices.length)choices.innerHTML=(kind==='tea'&&state.step===3?'<button type="button" data-talk>수다 더 떨기</button>':'')+
+   (kind==='host'?'<button type="button" data-serve="cookie">쿠키 먹기</button><button type="button" data-serve="tea">차 마시기</button>':'')+
    '<button type="button" data-again>'+
    (kind==='host'?'다른 이야기':kind==='shelf'?'사진 보기':'한 번 더')+'</button><button type="button" data-finish>방으로 돌아가기</button>'
   if(overlay.isConnected)choices.querySelector('button')?.focus({preventScroll:true})
@@ -198,6 +203,15 @@ export function cottageActivity(id:string,kind:ActivityKind,done:()=>void):HTMLE
   const button=node.closest('button')
   if(!button)return
   if(button.matches('[data-done],[data-finish]'))return done()
+  if(button.dataset.serve){
+   const treat=button.dataset.serve as Treat
+   overlay.dataset.tasting=treat
+   find('h3').textContent=button.textContent
+   say(tasteLine(id,treat))
+   find('.caChoices').innerHTML='<button type="button" data-again>다른 이야기</button><button type="button" data-finish>방으로 돌아가기</button>'
+   find('[data-again]').focus({preventScroll:true})
+   return
+  }
   if(button.hasAttribute('data-talk'))activity.talk()
   else if(button.hasAttribute('data-again'))activity.restart()
   else if(!activity.choose(Number(button.dataset.choice)))return

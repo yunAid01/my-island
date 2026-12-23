@@ -1,6 +1,7 @@
+import {spanFor,expeditionScale} from './scale.ts'
 import {depthAt} from './basins.ts'
 import {settle} from './community.ts'
-import {harbor,span} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
 import {ground} from './journey.ts'
@@ -34,6 +35,7 @@ const cache=new Map<string,ForgeSite>()
 // Read every legacy placement before surveying the remaining land. No forge
 // can move a saved tree, retreat, pier, cottage or landmark to make room.
 export function forgeSite(id:IslandId,seed:number):ForgeSite{
+ const span=spanFor(id)
  const key=id+'/'+seed
  const known=cache.get(key)
  if(known)return known
@@ -61,10 +63,10 @@ export function forgeSite(id:IslandId,seed:number):ForgeSite{
   if(id==='sky'){
    // Leave the entire suspension bridge intact, including its landings.
    const along=.8*(x+span)+.6*(z+span),across=.6*(x+span)-.8*(z+span)
-   if(Math.abs(across)<6.6&&along>22&&along<57)continue
+   if(Math.abs(across)<6.6*expeditionScale&&along>22*expeditionScale&&along<57*expeditionScale)continue
    // A crowded landing terrace can borrow the meadow over the bridge.
    const meadow=x> -25&&x<20&&z>4&&z<17&&Math.abs(x+span)>8&&Math.hypot(x+span,z+span)<29
-   if(!meadow&&(x<29||z<17||Math.abs(x-7*span)<3&&z>5*span))continue
+   if(!meadow&&(x<29*expeditionScale||z<17*expeditionScale||Math.abs(x-7*span)<3&&z>5*span))continue
   }
   if(lots.some(p=>Math.abs(x-p.x)<p.w+4.4&&Math.abs(z-p.z)<p.d+5.4))continue
   if(trees.some(t=>Math.abs(x-t.x)<4.45&&Math.abs(z+.32-t.z)<4.8))continue

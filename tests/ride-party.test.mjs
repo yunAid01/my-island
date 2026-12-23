@@ -3,6 +3,34 @@ import {test} from 'node:test'
 import {rideParty,validRide} from '../src/world/ride-party.ts'
 import {publicPose,readPose} from '../src/world/pair.ts'
 const pose=(role,fair)=>({role,zone:'travel',seed:0,park:true,x:0,y:0,z:0,yaw:0,action:'',wave:false,age:0,fair})
+test('simultaneous ride requests agree on one host and one start time, even with reversed snapshots',()=>{
+ for(const count of [2,3,4]){
+  const crew=Array.from({length:count},(_,role)=>rideParty(role))
+  crew.forEach((p,i)=>p.create(100+i,8,'coaster',count))
+  for(let frame=0;frame<4;frame++){
+   const peers=crew.map((p,i)=>pose(i,structuredClone(p.packet()))).reverse()
+   crew.forEach(p=>p.tick(peers,200+frame*125))
+  }
+  for(const member of crew){
+   assert.equal(member.packet().host,0)
+   assert.ok(member.packet().start>200)
+   assert.deepEqual(member.packet(),crew[0].packet())
+  }
+ }
+})
+test('a different ride, party size or already accepted seat prevents automatic reassignment',()=>{
+ const a=rideParty(0),b=rideParty(1),c=rideParty(2)
+ a.create(90,4,'bumper',2)
+ b.create(91,4,'bumper',3)
+ b.tick([pose(0,a.packet())],200)
+ assert.equal(b.packet().host,1)
+ a.create(92,8,'coaster',3)
+ b.tick([pose(0,a.packet())],300)
+ assert.equal(b.packet().host,1)
+ c.join(b.packet());a.create(93,4,'bumper',3)
+ b.tick([pose(0,a.packet()),pose(2,c.packet())],400)
+ assert.deepEqual(b.packet().members,[1,2])
+})
 for(const size of [2,3,4])test(size+' seats require explicit acceptance, one agreed time and distinct players',()=>{
  const seats=[3,1,0,2].slice(0,size)
  const crew=seats.map(role=>rideParty(role))

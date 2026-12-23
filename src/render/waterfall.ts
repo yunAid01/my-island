@@ -1,5 +1,6 @@
+import {spanFor} from '../world/scale.ts'
 import * as T from 'three'
-import {rise,span} from '../world/harbor.ts'
+import {rise} from '../world/harbor.ts'
 import {smooth} from '../world/home.ts'
 
 export function waterfall(width:number,lip:number,h:number,time:{value:number},fromPool=false,skyTint=new T.Color(0xffffff)){
@@ -9,7 +10,7 @@ export function waterfall(width:number,lip:number,h:number,time:{value:number},f
  const geo=new T.PlaneGeometry(2,1,across,run+bend+fall)
  const p=geo.attributes.position!
  const flow=new T.BufferAttribute(new Float32Array(p.count*2),2)
- const radius=.25,ratio=rise/span,arc=radius*Math.PI/2
+ const radius=.25,ratio=rise/spanFor('sky'),arc=radius*Math.PI/2
  const travelTime=(s:number)=>2*s/(1+Math.sqrt(1+3*s))
  const top=.226,drop=(top+h+10)*ratio-radius
  for(let i=0;i<p.count;i++){

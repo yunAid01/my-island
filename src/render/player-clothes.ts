@@ -487,7 +487,7 @@ function prepare(root:T.Object3D){
   node.add(m)
   return m
  })
- return {head,original,pieces,index:0}
+ return {head,original,pieces,index:0,hat:0}
 }
 const actors=new WeakMap<T.Object3D,ReturnType<typeof prepare>>()
 
@@ -495,28 +495,34 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  const actor=actors.get(root)
  if(!actor)return undefined
  const show=actor.index>0&&!travelling
- for(const piece of actor.pieces)piece.visible=show
+ for(const piece of actor.pieces)piece.visible=piece===actor.pieces[0]?actor.hat>0&&!travelling:show
  return show?clothes[actor.index]!.color:undefined
 }
 
-export function dressPlayer(root:T.Object3D,wearing?:number){
- const index=validOutfit(wearing)?wearing:0
+function pattern(index:number){
+ let parts=patterns.get(index)
+ if(!parts){
+  const o=clothes[index]!
+  parts=[cut(cap,o),cut(coat,o),cut(boot,o)]
+  patterns.set(index,parts)
+ }
+ return parts
+}
+export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
+ const index=validOutfit(wearing)?wearing:0,hat=validOutfit(accessory)?accessory:index
  let actor=actors.get(root)
  if(!actor){
-  if(!index)return
+  if(!index&&!hat)return
   actor=prepare(root)
   actors.set(root,actor)
  }
- if(index===actor.index)return
+ if(index===actor.index&&hat===actor.hat)return
  actor.index=index
+ actor.hat=hat
+ if(hat)actor.pieces[0]!.geometry=pattern(hat)[0]!
  if(index){
-  let parts=patterns.get(index)
-  if(!parts){
-   const o=clothes[index]!
-   parts=[cut(cap,o),cut(coat,o),cut(boot,o)]
-   patterns.set(index,parts)
-  }
-  for(const [i,piece] of actor.pieces.entries())piece.geometry=parts[Math.min(i,2)]!
+  const parts=pattern(index)
+  for(let i=1;i<actor.pieces.length;i++)actor.pieces[i]!.geometry=parts[Math.min(i,2)]!
  }
  const travelling=syncOutfit(actor.head)
  syncPlayerClothes(root,travelling)

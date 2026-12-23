@@ -5,6 +5,8 @@ import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
 import {healthOf} from './wild-health.ts'
 import {clueFor} from '../world/island-tale.ts'
+import type {Profile} from './profile.ts'
+import {festivalLights} from './festival-lights.ts'
 import {taleBook} from './tale-book.ts'
 import {group,shape,box,batch} from './toys.ts'
 import {ground} from '../world/journey.ts'
@@ -12,8 +14,9 @@ import {ids,type Region} from '../world/terrain.ts'
 import type {workshop} from './workshop.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
-export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void){
- const book=taleBook(active,reset)
+export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void,profile:Profile|null,where:()=>Region){
+ const lights=festivalLights(scene)
+ const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
@@ -81,5 +84,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:book.harvest,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }

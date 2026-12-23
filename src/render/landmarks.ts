@@ -1,9 +1,9 @@
+import {spanFor} from '../world/scale.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {islandTrees} from '../world/island-trees.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {settle} from '../world/community.ts'
-import {span} from '../world/harbor.ts'
 import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
@@ -11,6 +11,7 @@ import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
+ const span=spanFor(id)
  const root=group(parent)
  const forge=id==='home'?null:forgeSite(id,seed)
  const roads=id==='home'?null:islandPaths(id,seed)

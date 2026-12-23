@@ -1,6 +1,8 @@
+import {spanFor,expeditionScale} from './scale.ts'
 import {depthAt} from './basins.ts'
+import {takeLog} from './forage.ts'
 import {settle} from './community.ts'
-import {harbor,span} from './harbor.ts'
+import {harbor} from './harbor.ts'
 import type {IslandId} from './islands.ts'
 import {ground} from './journey.ts'
 import {treeHour} from './orchard.ts'
@@ -22,6 +24,7 @@ export function treeBlocked(trees:readonly IslandTree[],x:number,z:number){
 }
 const cache=new Map<string,IslandTree[]>()
 export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
+ const span=spanFor(id)
  const key=id+'/'+seed
  const known=cache.get(key)
  if(known)return known
@@ -39,8 +42,8 @@ export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
  // Start near the landing so there is a wood source on the village side of a river.
  for(let i=0;i<2100&&grove.length<count;i++){
   const near=i<160&&grove.length<3
-  const x=near?port.x+36*(rnd()-.5):132*(rnd()-.5)
-  const z=near?port.start-4-rnd()*20:132*(rnd()-.5)
+  const x=near?port.x+36*(rnd()-.5):132*expeditionScale*(rnd()-.5)
+  const z=near?port.start-4-rnd()*20:132*expeditionScale*(rnd()-.5)
   if(Math.abs(x-port.x)<5&&z>port.start-13)continue
   if(retreatReserved(retreat,x,z)||skylineReserved(monument,x,z,2))continue
   if(residents.some(p=>Math.hypot(x-p.x,z-p.z)<7)||wild.some(p=>Math.hypot(x-p.x,z-p.z)<3.4))continue
@@ -77,8 +80,10 @@ export function restoreCuts(raw:string|null,count:number,now:number){
   return Number.isSafeInteger(t)&&t>now&&t<=now+treeHour?t:0
  })
 }
-export function chopTree(home:Pick<Settlement,'axe'|'wood'|'miles'>,cuts:number[],index:number,now:number){
+export function chopTree(home:Pick<Settlement,'axe'|'wood'|'miles'|'forage'>,cuts:number[],index:number,now:number,island?:IslandId){
  if(!home.axe||!Number.isInteger(index)||index<0||index>=cuts.length||cuts[index]!>now)return false
+ if(!Number.isSafeInteger(home.wood+3)||!Number.isSafeInteger(home.miles+30)||!Number.isSafeInteger(now+treeHour)||now<0)return false
+ if(island&&!takeLog(home,island))return false
  cuts[index]=now+treeHour
  home.wood+=3
  home.miles+=30

@@ -1,4 +1,4 @@
-export const coast=(a:number)=>19+1.24*Math.sin(3*a)+1.05*Math.cos(5*a)+.57*Math.sin(8*a)
+export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math.sin(8*a)+.88*Math.cos(4*a)
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
 export function smooth(a:number,b:number,x:number){
  const p=Math.max(0,Math.min(1,(x-a)/(b-a)))

@@ -1,6 +1,8 @@
+import {spanFor} from './scale.ts'
 import {height,type Region} from './terrain.ts'
 
-export const span=2*Math.sqrt(10),rise=2.8
+export {span} from './scale.ts'
+export const rise=2.8
 export const mode=(id:Region)=>id==='moon'?'rail':id==='amazon'?'sail':id==='deep'?'dive':'fly'
 export type Port={x:number,start:number,end:number,y:number}
 export function onPier(port:Port,x:number,z:number){
@@ -8,8 +10,9 @@ export function onPier(port:Port,x:number,z:number){
 }
 const ports=new Map<string,Port>()
 function locate(id:Region,seed:number):Port{
+ const span=spanFor(id)
  if(id==='sky')return {x:7*span,start:6.8*span,end:9*span,y:3.98}
- if(id==='home')return {x:0,start:16*span,end:24.5*span,y:-.56}
+ if(id==='home')return {x:0,start:14*span,end:22.5*span,y:-.56}
  if(id==='deep')return {x:3*span,start:7*span,end:11.6*span,y:1.68}
  const h=(x:number,z:number)=>height(id,x/span,z/span,seed)*rise
  const center=id==='ice'||id==='amazon'?5*span:0

@@ -62,7 +62,11 @@ export function drawPortrait(p:CanvasRenderingContext2D,s:Neighbor,blink:boolean
   p.restore()
  }
  stroke('M1 31Q-7 39 0 42',4)
- if(speaking){
+ if(speaking&&blink){
+  const smile='M-45 66Q0 79 45 66C37 124 -37 124 -45 66Z'
+  fill(smile,'#ef7b74');stroke(smile,6)
+  stroke('M-23 86Q0 101 23 86',7,light)
+ }else if(speaking){
   const w=min||s.id==='hyerin'?44:kyung?18:27
   dot(0,81,w,20,ink);dot(0,87,w*.7,9,'#ff9697')
  }else if(subin){

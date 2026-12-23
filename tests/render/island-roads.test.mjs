@@ -1,3 +1,4 @@
+import {spanFor,trailExtent} from '../../src/world/scale.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {islandPaths} from '../../src/world/island-paths.ts'
@@ -10,7 +11,7 @@ test('paving follows actual access routes and is freed when returning to the hom
   const mask=trailTexture(id,0),root=new T.Group()
   const {data,width}=mask.image
   for(const {goal} of islandPaths(id,0).stops){
-   const i=Math.floor(width*(goal.x/192+.5)),j=Math.floor(width*(goal.z/192+.5))
+   const i=Math.floor(width*(goal.x/trailExtent+.5)),j=Math.floor(width*(goal.z/trailExtent+.5))
    assert.ok(data[i+j*width]>170)
   }
   assert.equal(data[0],0)
@@ -38,7 +39,7 @@ test('the quiet map layer keeps each cottage identifiable and both layers naviga
 
 test('decorative pearl domes leave the deep village walking lanes and doorsteps unobstructed',async()=>{
  const {reef}=await import('../../src/render/reef.ts')
- const {span}=await import('../../src/world/harbor.ts')
+ const span=spanFor('deep')
  const roads=islandPaths('deep',0),root=new T.Group()
  reef(root,0)
  const domes=root.children.filter(g=>g.isGroup&&g.children.some(m=>m.material?.isMeshPhongMaterial))

@@ -1,0 +1,239 @@
+import * as T from 'three'
+import {walkingHosts} from './botta.ts'
+import {bottaHomes} from '../world/botta-village.ts'
+import {atStore,duty,order,price,shops} from '../world/high-street.ts'
+import {buyDecor,decorShop} from '../world/village-decor.ts'
+import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts'
+import type {Settlement} from '../world/settlement.ts'
+import type {Friendship} from '../world/conversation.ts'
+import {furnitureModel} from './furniture.ts'
+import {yardProp} from './yard-props.ts'
+import {group,box,oval,shape,batch} from './toys.ts'
+import {span,rise} from '../world/harbor.ts'
+import {snackModel} from './snack-model.ts'
+
+const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
+function storefront(home:T.Scene,i:0|1){
+ const site=shops[i],w=i?2.75:1.95,ink=i?0x326c60:0x904035
+ const root=group(home,site.x/span,0,site.z/span)
+ root.scale.set(1/span,1/rise,1/span)
+ root.name=site.id
+ const building=group(root)
+ box(building,wood,0,.12,0,w*2,.24,3.2)
+ box(building,ink,0,1.52,-1.32,w*2,3,.32)
+ for(const s of [-1,1]){
+  box(building,wood,w*s,1.55,0,.23,3.11,2.94)
+  box(building,brass,w*s,1.34,1.5,.24,.087,.11)
+  const x=(w-.43)*s
+  box(building,wood,x,2.31,1.64,.045,.56,.045)
+  oval(building,0xffcb55,x,1.97,1.64,.132,.184,.131)
+  box(building,brass,x,2.138,1.64,.22,.091,.22)
+ }
+ for(let j=0;j<13;j++){
+  const a=j-6,x=(2*w+.68)*a/13,dx=(2*w+.68)/13
+  const color=i?(j%2?0x2c6659:0x478574):j%2?0xf29660:cream
+  box(building,color,x,3.18,0,dx+.015,.2,3.98).rotation.x=.19
+  box(building,color,x,2.7,1.91,dx,.24,.102)
+  oval(building,color,x,2.586,1.91,dx*.495,.14,.058)
+ }
+ for(let j=0;j<3;j++)box(building,brass,0,.56+j*.82,-1.063,w*1.92,.105,.51)
+ if(i){
+  for(let j=0;j<7;j++){
+   box(building,j%2?0xd49055:0xca7a49,(j-3)*.77,.255,0,.756,.067,3.02)
+   for(let k=0;k<2;k++)box(building,[0xfcdb98,0x94c8b3,0xfeae89][(k+j)%3]!, (j-3)*.634,1.62+k*.78,-1,.44,.34,.26)
+  }
+  for(const [j,index] of [0,1,2].entries()){
+   const model=furnitureModel(root,index)
+   model.position.set((j-1)*1.62,.302,.55)
+   model.scale.setScalar(.73)
+   model.rotation.y=(1-j)*.35
+  }
+ }else{
+  box(building,wood,0,.553,1.1,3.86,.95,.53)
+  box(building,cream,0,1.084,1.1,4.18,.105,.718)
+  for(let j=-4;j<=4;j++)box(building,0xba6a3e,j*.401,.63,1.387,.365,.763,.05)
+  for(let j=0;j<6;j++){
+   const x=j*.523-1.33
+   oval(building,0xb46d36,x,1.68,-.943,.166,.218,.162)
+   box(building,cream,x,1.67,-.782,.19,.1,.031)
+  }
+  for(const s of [-1,1]){
+   const item=snackModel(s>0?'tea':'cookie')
+   item.root.scale.setScalar(1.5)
+   item.root.position.set(s*1.09,1.312,1.12)
+   if(s<0)item.root.rotation.x=-Math.PI/2
+   item.update(.2)
+   root.add(item.root)
+  }
+ }
+ batch(building)
+ const canvas=document.createElement('canvas')
+ canvas.width=600;canvas.height=144
+ const c=canvas.getContext('2d')!
+ c.fillStyle='#ffedc7';c.beginPath();c.roundRect(5,5,590,134,53);c.fill()
+ c.strokeStyle='#bb804d';c.lineWidth=7;c.stroke()
+ c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
+ sign.position.set(0,3.186,1.97);root.add(sign)
+ return root
+}
+
+function displayCase(){
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+ renderer.setSize(400,226,false)
+ const scene=new T.Scene(),spot=new T.DirectionalLight(0xfff9e8,2.3)
+ spot.position.set(3,6,4)
+ scene.add(spot,new T.HemisphereLight(0xfffaff,0xffc78c,2.1))
+ const lens=new T.OrthographicCamera(-2.28,2.28,1.29,-1.29,.1,24)
+ lens.position.set(0,2.15,6)
+ lens.lookAt(0,0,0)
+ const plate=shape(scene,new T.CylinderGeometry(1.34,1.26,.12,48),0xdca26a,0,-.766,0)
+ plate.receiveShadow=true
+ const samples=new Map<string,T.Group>()
+ let item:T.Group|undefined
+ function select(indoor:boolean,index:number){
+  if(item)item.visible=false
+  const key=indoor+'-'+index
+  item=samples.get(key)
+  if(!item){
+   item=group(scene)
+   const model=indoor?furnitureModel(item,index):yardProp(decorShop[index]!.kind)
+   item.add(model)
+   const bounds=new T.Box3().setFromObject(model,true),size=bounds.getSize(new T.Vector3())
+   const center=bounds.getCenter(new T.Vector3())
+   model.position.sub(center);model.position.y+=size.y/2
+   item.scale.setScalar(Math.min(1.63/size.y,2.35/Math.max(size.x,size.z)))
+   item.position.y=-.702
+   samples.set(key,item)
+  }
+  item.visible=true
+  item.rotation.y=-.42
+  renderer.render(scene,lens)
+ }
+ return {select,canvas:renderer.domElement,turn:()=>{if(item)item.rotation.y+=Math.PI/2;renderer.render(scene,lens)}}
+}
+const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기']
+type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void}
+export function highStreet(home:T.Scene,ctx:Service){
+ const cafe=storefront(home,0)
+ storefront(home,1)
+ const panel=document.createElement('dialog')
+ panel.id='highStreet'
+ panel.innerHTML=`<style>
+ #highStreet{background:#fff7e2;color:#5e3828;border:4px solid #fffdef;border-radius:27px;box-shadow:0 6px #ce9d5b;max-height:89dvh;width:min(450px,92vw);padding:15px;word-break:keep-all}
+ #highStreet header{position:static;background:none;box-shadow:none;padding:0;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+ #highStreet select{max-width:64%;font:inherit;font-size:15px;font-weight:bold;color:#1e604f;border:1px solid #c9ceb2;background:#fffdf1;border-radius:10px;padding:8px}
+ #highStreet .tip{font-size:14px;text-align:center;margin:4px;color:#22705a;font-weight:bold}
+ #highStreet strong{font-size:20px}
+ #highStreet p{font-size:15px;line-height:1.55;margin:8px 0}
+ #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:15px}
+ #highStreet button[aria-pressed=true],#highStreet .buy{color:white;background:#216c59}
+ #highStreet .row{display:flex;gap:6px;align-items:center;justify-content:center;margin:7px 0;flex-wrap:wrap}
+ #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
+ #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
+ #highStreet.coffee{margin:auto auto max(5vh,16px)}
+ </style><header><strong></strong><button type="button">닫기</button></header><div class="shelves"></div><output aria-live="polite"></output>`
+ document.body.append(panel)
+ const heading=panel.querySelector('strong')!,body=panel.querySelector<HTMLDivElement>('.shelves')!,status=panel.querySelector('output')!
+ panel.querySelector('button')!.onclick=()=>panel.close()
+ panel.onclose=ctx.reset
+ let hosts:ReturnType<typeof walkingHosts>|undefined,preview:ReturnType<typeof displayCase>|undefined
+ let today=-1
+ function tick(t:number,near:boolean){
+  if(!near){if(hosts)for(const h of hosts)h.root.visible=false;return}
+  if(!hosts){
+   const parent=new T.Scene();cafe.add(parent)
+   hosts=walkingHosts(parent)
+  }
+  today=duty(Date.now())
+  hosts.forEach(({root,body},i)=>{
+   root.visible=i===today
+   if(!root.visible)return
+   root.position.set(.08*Math.sin(t),.22,.03)
+   root.rotation.y=.17*Math.sin(t*1.34)
+   body.rotation.z=.055*Math.cos(t*2.87)
+  })
+ }
+ function row(){
+  const div=document.createElement('div')
+  div.className='row';body.append(div);return div
+ }
+ function button(parent:HTMLElement,text:string,run:()=>void){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=text;b.onclick=run;parent.append(b);return b
+ }
+ function catalog(inside:boolean,i:number){
+  preview??=displayCase()
+  const list=inside?furnishings:decorShop
+  const item=list[i]!
+  body.replaceChildren()
+  const tabs=row()
+  for(const [j,title] of ['집 안 가구','마을 소품'].entries()){
+   const tab=button(tabs,title,()=>{status.textContent='';catalog(!j,0)})
+   tab.setAttribute('aria-pressed',String(!j===inside))
+  }
+  button(tabs,'돌려 보기',()=>preview!.turn())
+  body.append(preview.canvas)
+  preview.select(inside,i)
+  const line=row()
+  button(line,'이전',()=>{status.textContent='';catalog(inside,(i+list.length-1)%list.length)})
+  const name=document.createElement('select')
+  name.setAttribute('aria-label',inside?'가구 목록':'소품 목록')
+  list.forEach((v,j)=>name.add(new Option((j+1)+'. '+v.name,String(j))))
+  name.value=String(i)
+  name.onchange=()=>{status.textContent='';catalog(inside,Number(name.value))}
+  line.append(name)
+  button(line,'다음',()=>{status.textContent='';catalog(inside,(i+1)%list.length)})
+  const s=ctx.stock()
+  const locked=inside?furnitureAvailable(i,Date.now(),ctx.chapters()):''
+  if(inside){
+   const tip=document.createElement('p'),piece=furnishings[i]!
+   tip.className='tip'
+   tip.textContent=(i===19?'겨울 한정 · ':i===20?'축제 선물 · ':'')+uses[i]+'　'+piece.w+' × '+piece.d+' m'
+   body.append(tip)
+  }
+  const help=document.createElement('p')
+  help.textContent=(inside?'집 꾸미기에서 방마다 하나씩 꺼내 놓을 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
+  body.append(help)
+  const actions=row()
+  const owned=inside&&s.furniture?.includes(i)
+  if(locked&&!owned)help.textContent=locked
+  const buy=button(actions,owned?'보유 중':!item.price?'선물 받기':item.price+'마일 구매',()=>{
+   if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
+   const error=inside?buyFurniture(s,i,Date.now(),ctx.chapters()):buyDecor(s,i)
+   if(error){status.textContent=error;return}
+   status.textContent=ctx.save()?item.name+' 구입 완료!':'이번 접속 동안만 보관해.'
+   catalog(inside,i)
+  })
+  buy.className='buy';buy.disabled=!!owned||!!locked
+  if(!inside)button(actions,'마을 꾸미기',()=>{panel.close();ctx.decorate()})
+ }
+ function open(i:0|1){
+  if(panel.open)return
+  ctx.reset();panel.classList.toggle('coffee',i===0)
+  heading.textContent=shops[i].name;status.textContent='';body.replaceChildren()
+  if(i)catalog(true,0)
+  else{
+   const index=today<0?duty(Date.now()):today
+   const host=bottaHomes[index]!
+   const hello=['나는 오늘 디카페인! 칼로리도 디카페인이면 좋겠다.','컵을 데워 뒀어. 창가의 햇살도 한 스푼 담았고.','게임 저장하고 왔어. 오늘도 불고추 라테 도전할래?','메롱! 거품 위에 원식이 얼굴 그리는 실험 중이야.']
+   const line=document.createElement('p')
+   line.textContent='오늘의 바리스타 · '+host.name+' — '+(ctx.meet(host.id,'talk')??hello[index])
+   body.append(line)
+   const buttons=row()
+   for(const kind of ['tea','cookie'] as const)button(buttons,(kind==='tea'?'별콩 라테':'별 쿠키')+' · '+price[kind]+'마일',()=>{
+    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
+    if(!order(ctx.stock(),kind)){status.textContent='마일이 부족해.';return}
+    ctx.meet(host.id,kind);ctx.save()
+    panel.close();ctx.snack(kind)
+   })
+   status.textContent='보유 '+ctx.stock().miles+'마일'
+  }
+  panel.showModal()
+ }
+ return {opened:()=>panel.open,open,tick,nearby(x:number,z:number){
+  const shop=atStore(x,z)
+  if(shop)return {label:shop.name+' 들르기',run:()=>open(shop.id==='cafe'?0:1)}
+ }}
+}

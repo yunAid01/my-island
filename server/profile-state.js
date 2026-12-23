@@ -1,4 +1,6 @@
+import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
+import {validForage,validInsects} from '../src/world/forage-save.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -46,6 +48,27 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'aquarium')){
+  if(!natural(s.aquarium)||s.aquarium>2)return false
+  keys.push('aquarium')
+ }
+ for(const k of ['cupboard','dishes']){
+  if(!Object.hasOwn(s,k))continue
+  if(!fixed(s[k],4))return false
+  keys.push(k)
+ }
+ if(Object.hasOwn(s,'furniture')){
+  if(!unique(s.furniture,21,i=>natural(i)&&i<21))return false
+  keys.push('furniture')
+ }
+ if(Object.hasOwn(s,'forage')){
+  if(!validForage(s.forage))return false
+  keys.push('forage')
+ }
+ if(Object.hasOwn(s,'insects')){
+  if(!validInsects(s.insects))return false
+  keys.push('insects')
+ }
  if(Object.hasOwn(s,'meadow')){
   const m=s.meadow
   if(!fields(m,['beds','rails'])||!fixed(m.beds,24,p=>p===null||plot(p)&&p.dug&&(p.crop>=0||p.watered===-1))||
@@ -134,6 +157,10 @@ function quests(rows){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
+ if(Object.hasOwn(value,'journey')){
+  if(!validJourney(value.journey))return false
+  keys.push('journey')
+ }
  if(Object.hasOwn(value,'post')){
   if(!validPost(value.post,role))return false
   keys.push('post')
@@ -152,7 +179,8 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!fields(w,['owned','wearing'])||!unique(w.owned,18,n=>natural(n)&&n<18)||
+  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,18,n=>natural(n)&&n<18)||
+   (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')
  }
@@ -187,6 +215,7 @@ export function validProfile(value,role){
  const {version,home,fish,gifts,tool,spot}=value
  return version===1&&(role===0||role===1)&&value.role===role&&settlement(home)&&journal(fish)&&
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
-  fields(spot,['zone','seed','x','z','yaw'])&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
+  (fields(spot,['zone','seed','x','z','yaw'])||
+   fields(spot,['zone','seed','x','z','yaw','route'])&&spot.route===2&&spot.seed===0&&spot.zone!=='home')&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
   [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=220)&&Number.isFinite(spot.yaw)
 }

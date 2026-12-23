@@ -7,7 +7,8 @@ import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {cottage} from './village.ts'
 import {assemble,buildingSite,constructionDuration} from './construction.ts'
-import {houses} from '../world/walk.ts'
+import {mainHomes} from '../world/main-homes.ts'
+import {seatRole} from './island-storage.ts'
 
 export const site={x:-3.1*span,z:5.2*span}
 export function settlementView(home:T.Scene,trees:T.Group[]){
@@ -36,8 +37,8 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   const adding=action==='upgrade',building=action==='build'
   if(adding||building){
    siteView??=buildingSite(root)
-   const x=adding?houses[index]!*span:site.x
-   siteView(elapsed,x,adding?-4*span:site.z,adding&&x<0?.16:-.16)
+   const buildingLot=adding?mainHomes[seatRole(index)]!:undefined
+   siteView(elapsed,buildingLot?.x??site.x,buildingLot?.z??site.z,buildingLot?.angle??-.16)
   }else siteView?.(constructionDuration)
   const progress=T.MathUtils.clamp((elapsed-1.57)/3.68,0,1)
   const levels=adding?s.levels.map((n,i)=>index===i?n-1+progress:n):s.levels

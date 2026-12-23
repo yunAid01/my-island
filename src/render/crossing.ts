@@ -7,11 +7,11 @@ import {escort} from './escort.ts'
 import {atmosphere,below} from './route-weather.ts'
 import {banks} from './route-banks.ts'
 import {floorHeight,phase} from '../world/route-land.ts'
-import {carve} from './carvings.ts'
+import {routeEffects} from './route-effects.ts'
+import {voyageVistas} from './voyage-vistas.ts'
 import {formationOffset,motion} from '../world/riding.ts'
 import * as T from 'three'
-import {batch,group} from './toys.ts'
-import {mode} from '../world/harbor.ts'
+import {group} from './toys.ts'
 import type {Region} from '../world/terrain.ts'
 import type {passage} from '../world/passage.ts'
 
@@ -20,7 +20,7 @@ const haze={moon:0x251350,sky:0xfff2e4,ice:0xc2fff4,lava:0xffcb95,amazon:0xc7f8e
 
 export function crossing(scene:T.Scene,id:Region){
  const root=group(scene),scenery=group(root)
- const dive=id==='deep',sail=id==='amazon',fly=mode(id)==='fly'
+ const dive=id==='deep',sail=id==='amazon'
  const time={value:0}
  const skyTint={value:dive||id==='moon'?new T.Color(0xffffff):skyFor(scene).tint}
  const globe=new T.Mesh(id==='moon'?new T.PlaneGeometry(2,2):new T.SphereGeometry(220,40,22),new T.ShaderMaterial({
@@ -54,9 +54,12 @@ export function crossing(scene:T.Scene,id:Region){
   ocean.visible=false
   nightRoute(root)
  }else banks(scenery,id,haze[id],skyTint.value)
+ const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ const vistas=voyageVistas(scenery,id)
+ const effects=routeEffects(root,id,reduced)
  const drift=new T.BufferGeometry()
  const points:number[]=[]
- for(let i=0;i<590;i++){
+ for(let i=0;i<(reduced?55:265);i++){
   const rand=(k:number)=>T.MathUtils.euclideanModulo(Math.sin(i*13.721+k+phase[id])*8743.21,1)
   points.push(170*rand(3)-22,rand(5)*18-5,-4-23*rand(8))
  }
@@ -66,19 +69,6 @@ export function crossing(scene:T.Scene,id:Region){
   size:id==='squirrel'?.21:id==='ice'?.14:.084,transparent:true,opacity:.69,depthWrite:false
  }))
  root.add(flecks)
- const traces=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({
-  color:dive?0x99faff:id==='lava'?0xffdc60:0xfffeed,transparent:true,opacity:.69
- }),100)
- traces.frustumCulled=false;root.add(traces)
- const obj=new T.Object3D()
- const school=group(root)
- if(dive)for(let j=0;j<45;j++){
-  const fish=group(school,Math.floor(j/9)*31+(j%9)*.89,1.83*Math.sin(j*7),-6-2*Math.cos(j*2))
-  carve('leaf',fish,j%3?0xffb82b:0x83efed,0,0,0,.54,.245,.215)
-  carve('wing',fish,0xf78253,.51,0,0,.14,.31,.084)
-  carve('eye',fish,0x203645,-.32,.05,.17,.047)
- }
- batch(school)
  const camera=new T.PerspectiveCamera(42,1,.1,320)
  function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false,solo=-1,passengers=2,formation=false){
   time.value=t
@@ -96,30 +86,25 @@ export function crossing(scene:T.Scene,id:Region){
   mount.rotation.set(-trajectory.bank,trajectory.yaw,trajectory.pitch,'YXZ')
   if(rail)alignTrain(mount,galaxyHeight,x,7+wheelContact)
   globe.position.copy(pos)
-  school.position.set(-f.u*15,Math.sin(t),z)
-  for(let i=0;i<traces.count;i++){
-   const u=(t*.79+i*.618)%1,s=i%2?1:-1
-   obj.position.set(-1.16-u*6,dive?u*4:fly?-.54+.27*Math.sin(i):.008,s*(.46+u*(1.3+Math.sin(i))))
-   if(!sail)obj.position.applyEuler(mount.rotation)
-   obj.position.x+=x;obj.position.z+=z
-   if(!sail)obj.position.y+=y
-   const w=(1-u)*.089
-   obj.scale.set(dive?w:fly?.38:.24,fly?.018:w,fly?.021:w)
-   obj.updateMatrix();traces.setMatrixAt(i,obj.matrix)
-  }
-  traces.instanceMatrix.needsUpdate=true
+  vistas.update(t)
+  effects(pos,t,returning)
   camera.aspect=innerWidth/innerHeight
   const panorama=Math.sin(Math.PI*f.u)**2
-  camera.fov=45+8*panorama+Math.max(0,1-camera.aspect)*12
+  const narrow=Math.max(0,1-camera.aspect)
+  camera.fov=45+(reduced?4:6*panorama)+narrow*12
   camera.updateProjectionMatrix()
-  const radius=(formation?1.56:passengers>2?1.08:1)*(11.35+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
-  const offset=phase[id]+f.u*6.28
-  const a=(f.angle+.16*Math.sin(offset))*(formation?.5:1)
-  const h=f.elevation+.072*Math.cos(offset)+(passengers>2?.36:0)
+  const radius=(formation?1.56:passengers>2?1.12:1)*(reduced?13.8:11.65+3.6*panorama)*Math.min(1.58,Math.max(1,.91/camera.aspect))
+  // Ease into broadside views as each landmark passes. The return sees
+  // the stations in reverse, from a different bearing, without reversing time.
+  const offset=phase[id]+f.u*Math.PI*2
+  const sweep=.755*f.angle
+  const a=reduced?.18:(sweep*(returning?-.73:1)+.09*Math.sin(offset))*(formation?.46:1)
+  const lift=rail?.21:sail?.26:dive?.15:id==='sky'?.3:.23
+  const h=lift+(reduced?.08:f.elevation+.056*Math.cos(offset))+(passengers>2?.21:0)
   const mid=formation?.5:0
   const cx=x+formationOffset.x*mid,cy=y+formationOffset.y*mid,cz=z+formationOffset.z*mid
   camera.position.set(cx+radius*Math.sin(a)*Math.cos(h),cy+.65+radius*Math.sin(h),cz+radius*Math.cos(a)*Math.cos(h))
-  camera.lookAt(cx+.28+panorama*.62,cy+.62+panorama*.57,cz)
+  camera.lookAt(cx+.25+panorama*.42,cy+1.04+panorama*.52,cz-.15)
   return camera
  }
  return {root,draw}

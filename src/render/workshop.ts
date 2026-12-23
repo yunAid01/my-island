@@ -1,6 +1,9 @@
 import {axeReach} from '../world/island-trees.ts'
+import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
+import {harvested as harvestEvent} from './harvest-events.ts'
 import type {islandForest} from './island-forest.ts'
-import {islandStorage,seatNames} from './island-storage.ts'
+import {islandStorage,seatNames,seatRole} from './island-storage.ts'
+import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
 import {questBook} from './quest-book.ts'
 import {availability,craft,recipes} from '../world/workbench.ts'
@@ -54,6 +57,11 @@ const meadowPage=6
 const grovePage=7
 export function workshop(ctx:Host){
  const owners=seatNames()
+ const houses=owners.map((_,i)=>mainHomes[seatRole(i)]!)
+ function approachHouse(i:number,arrive?:()=>void){
+  const {x,z}=houses[i]!.door
+  move(x,z,0,arrive)
+ }
  const book=yardBook(ctx.profile)
  const load=()=>{
   let raw:string|null=null
@@ -62,6 +70,7 @@ export function workshop(ctx:Host){
   return settlement(raw)
  }
  const s=ctx.profile?.state.home??load()
+ const patches=forageSites()
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
@@ -106,11 +115,36 @@ export function workshop(ctx:Host){
  const nearest=()=>trees.map(([x,z],i)=>({i,d:distance(x*span,z*span)}))
   .filter(({i})=>s.cut[i]!<=Date.now()).sort((a,b)=>a.d-b.d)[0]
  function save(){
-  if(ctx.profile){temporary=!ctx.profile.change();return}
+  if(ctx.profile){temporary=!ctx.profile.change();return !temporary}
   try{islandStorage.setItem(key,book.encode(s));temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
+  return !temporary
  }
  const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)
+ function gather(){
+  if(!ctx.onHome()||working()||panel.open)return
+  const spot=nearFind(patches,s,ctx.player().position,Date.now())
+  if(!spot)return
+  const {name}=finds[spot.kind]
+  return {label:name+' 줍기',run:()=>{
+   if(!ctx.onHome()||working()||panel.open)return
+   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
+   const actor=ctx.player()
+   if(!pickPlant(s,spot,actor.position,Date.now()))return
+   actor.rotation.y=Math.atan2(spot.x-actor.position.x,spot.z-actor.position.z)
+   harvestEvent(spot.kind)
+   save()
+   ctx.notice(name+' +1 · 가방에 '+s.forage![spot.kind]+'개'+(temporary?' · 이번 접속 동안만 보관돼.':' · 15분 뒤에 다시 자라.'))
+  }}
+ }
+ function findPlant(kind:keyof typeof finds){
+  if(!ctx.onHome()){ctx.notice('꾸익 섬에서 채집할 수 있어.');return}
+  const now=Date.now()
+  const target=patches.filter(p=>p.kind===kind&&!regrowthLeft(s.forage,p.slot,now)&&!blocked(p.x,p.z))
+   .sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z)).find(p=>!trees.some(([x,z])=>Math.hypot(p.x-x*span,p.z-z*span)<4.5))
+  if(!target){ctx.notice('조금 뒤에 다시 찾아보자. 15분마다 새로 자라.');return}
+  ctx.walk(target.x,target.z,()=>ctx.notice(finds[kind].name+' 옆이야. 걸어서 가까이 가서 줍기를 눌러 봐!'))
+ }
  const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
  const decor=villageDecor({home:ctx.home,stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
@@ -176,6 +210,8 @@ export function workshop(ctx:Host){
    }else{
     const now=farm?farmTime():Date.now()
     if(!perform(s,a,now+(type==='water'?farmContact*1000:0))){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
+    if(type==='chop')harvestEvent('wood',3)
+    if(type==='build'||type==='upgrade')harvestEvent('craft')
     save()
    }
    harvested=type==='harvest'?pending?.old.crop:undefined
@@ -185,7 +221,7 @@ export function workshop(ctx:Host){
   if(type==='chop'){
    const [x,z]=trees[i]!
    move(x*span,z*span,2.04,begin)
-  }else if(type==='upgrade')move((i?4:-4)*span,-4*span,4.91,begin)
+  }else if(type==='upgrade')approachHouse(i,begin)
   else if(type==='build')move(site.x,site.z,4.71,begin)
   else{
    const [x,z]=plotCenters[i]!
@@ -270,6 +306,7 @@ export function workshop(ctx:Host){
    const error=orchardAction(s,type,i,treeKind,Date.now())
    if(error){ctx.notice(error);return}
    const fruit=fruitTrees[s.orchard!.trees[i]!.kind]!
+   if(type==='chop')harvestEvent('wood',3)
    save()
    pending=undefined;start=undefined;index=plotCenters.length+bedSites.length+i
    harvested=type==='pick'||type==='store'?crops.length+s.orchard!.trees[i]!.kind:undefined
@@ -313,10 +350,19 @@ export function workshop(ctx:Host){
    '<small role="status">첫 목재는 꾸익 섬 항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
   if(page===0)return field()
   if(page===1){
+   if(!ctx.onHome()){
+    const log=logBook.find(p=>p.id===ctx.region())!
+    const tree=awayTree(Infinity)
+    return '<p><b>'+names[ids.indexOf(ctx.region())]+' 숲 · '+log.name+'</b></p>'+
+     '<p>한 그루에서 목재 3개, '+log.name+' 1개와 30마일을 얻어. 한 시간 뒤에 다시 자라.</p>'+
+     '<p>가방의 채집 바구니에서 본섬 들꽃과 원목을 조합해 소품을 만들어 봐.</p>'+
+     (!s.axe?button('away-axe',prices.axe+'마일로 도끼 구입',s.miles<prices.axe):
+      tree?button('away-chop','가까운 나무로 걸어가서 베기'):'숲의 나무들이 다시 자라고 있어.')
+   }
    const target=nearest()
    const left=remaining(Math.min(...s.cut)-Date.now())
    return '<div><span>서쪽 들판<br><small>사과 · 귤 · 복숭아</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
-    '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라.</p>'+
+    '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라. 다른 섬에서도 도끼를 누르면 그 섬의 원목을 얻을 수 있어!</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')
   }
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
@@ -387,6 +433,17 @@ export function workshop(ctx:Host){
   }
   if(code==='tab3'&&atPort()){show(4);return}
   if(code==='fish'||code==='satchel'){panel.close();el(code).click();return}
+  if(!ctx.onHome()&&code==='tab1'){show(1);return}
+  if(!ctx.onHome()&&page===1&&code==='away-axe'){
+   if(ctx.profile?.locked()){panel.close();ctx.notice('저장 상태를 확인해 줘.');return}
+   if(perform(s,{type:'axe',i:0},Date.now()))save()
+   show(1);return
+  }
+  if(!ctx.onHome()&&page===1&&code==='away-chop'){
+   panel.close()
+   awayTree(Infinity)?.run()
+   return
+  }
   if(!ctx.onHome()){panel.close();ctx.notice('농사와 공사는 꾸익 섬에서 할 수 있어!');return}
   if(code==='yard'){panel.close();yard.show();return}
   if(code==='decor'){panel.close();decor.show();return}
@@ -411,6 +468,7 @@ export function workshop(ctx:Host){
     return
    }
    if(craft(s,plan.id)){
+    harvestEvent('craft')
     save()
     if(ctx.profile)void ctx.profile.flush()
     show(bench)
@@ -445,7 +503,7 @@ export function workshop(ctx:Host){
   }
   if(type==='visit'){
    panel.close()
-   if(i)move((i===1?-4:4)*span,-4*span,4.91)
+   if(i)approachHouse(i-1)
    else move(site.x,site.z,6.4)
    return
   }
@@ -503,13 +561,15 @@ export function workshop(ctx:Host){
  function awayTree(range:number){
   const {x,z}=ctx.player().position,tree=ctx.forest.nearest(x,z,range)
   if(!tree)return
-  if(!s.axe)return {label:'도끼가 필요해',run:()=>ctx.notice('꾸익 섬 마일 상점이나 제작대에서 도끼를 구해 줘.')}
-  return {label:'나무 베기',run:()=>{
+  if(!s.axe)return {label:'도끼 구입',run:()=>show(1)}
+  const log=logBook.find(p=>p.id===ctx.region())
+  return {label:log?log.name+' 베기':'나무 베기',run:()=>{
    if(working()||ctx.onHome()||panel.open)return
    tendVilla('chop',tree,()=>{
     if(ctx.profile?.locked()){ctx.notice('저장 상태를 확인한 뒤 나무를 베어 줘.');return}
     const note=ctx.forest.chop(tree,s)
     if(!note){ctx.notice('나무 상태를 다시 확인해 줘.');return}
+    harvestEvent('wood',3)
     save();return note
    })
   }}
@@ -544,12 +604,14 @@ export function workshop(ctx:Host){
   if(grove)return grove
   const meadow=nearGrass()
   if(meadow)return meadow
-  for(const [i,x] of [-4*span,4*span,site.x].entries()){
-   const z=i===2?site.z:-4*span
-   if((i!==2||s.built)&&distance(x,z+4.45)<2.65)
-    return {label:(owners[i]??'공동 별채')+' 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
-   if(i===2&&!s.built&&distance(x,z+4.45)<3)return {label:'별채 짓기',run:()=>show(2)}
+  for(const [i,home] of houses.entries()){
+   const {x,z}=ctx.player().position
+   if(atHomeDoor(home.role,x,z))
+    return {label:home.name+'의 집 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
   }
+  const annex=distance(site.x,site.z+4.45)
+  if(s.built&&annex<2.65)return {label:'공동 별채 들어가기',run:()=>ctx.enter(2,0)}
+  if(!s.built&&annex<3)return {label:'별채 짓기',run:()=>show(2)}
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!
   if(bed.d<2.55){
    const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
@@ -566,5 +628,5 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return s.axe?{label:'나무 베기',run:()=>act({type:'chop',i:tree.i})}:{label:'도끼 사러 가기',run:()=>show(3)}
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
- return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,show,tick,inventory,award,working,blocked,open:()=>panel.open}
+ return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,gather,findPlant,show,tick,inventory,award,working,blocked,open:()=>panel.open}
 }

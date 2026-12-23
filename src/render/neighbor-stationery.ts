@@ -8,7 +8,7 @@ const addresses=[
   '<path d="M5 24L2 8L10 14L15 4L20 14L28 8L25 24Z" fill="#ffc247"/><path d="M6 20H24" stroke="#e78235"/><circle cx="15" cy="16" r="2.3" fill="#ca446c" stroke="none"/>'],
  ['hyoseon','#f388a7','#b5456c','M4 28Q10 4 31 4Q51 4 58 28Z',
   '<path d="M11 25Q-2 17 4 10Q5 6 9 8Q14 1 20 7Q25 6 26 11Q32 17 19 25Z" fill="#ffae98"/><path d="M15 9V20M9 12L12 20M21 12L18 20" stroke="#fffae9"/>'],
- ['hyerin','#a690dc','#6957ac','M4 28L12 10L38 5Q40 14 58 27Z',
+ ['hyerin','#b7e76e','#477835','M4 28L12 10L38 5Q40 14 58 27Z',
   '<g fill="#854c39" stroke="none"><path d="M6 21Q15 3 24 21Q25 27 16 25Q6 28 6 21Z"/><ellipse cx="5" cy="13" rx="3" ry="4"/><ellipse cx="12" cy="7" rx="3" ry="4"/><ellipse cx="20" cy="8" rx="3" ry="4"/><ellipse cx="26" cy="14" rx="3" ry="4"/></g>']
 ] as const
 
@@ -87,6 +87,11 @@ ${scope} .neighborBio{display:block;margin:10px 0 0;color:#80614a;letter-spacing
 ${scope} .neighborLine{margin:7px 0 14px;font-size:clamp(17px,3vw,20px);font-weight:750;line-height:1.46;word-break:keep-all;overflow-wrap:anywhere}
 ${scope} .neighborActions{border-top:1px dashed #dbbf8c;padding-top:12px;gap:7px}
 ${scope} .neighborActions button{padding:8px 10px;font-size:14px;word-break:keep-all}
+${scope} .neighborActions .shareTea{background:#d3eed3;color:#24604d}
+${scope} .neighborActions .shareCookie{background:#ffe3aa;color:#7d3d1d}
+${scope}.havingSnack :is(.neighborActions,.neighborBio){display:none}
+${scope}.havingSnack .neighborLine{margin-block:7px 0;font-size:16px}
+${scope}:not(.talking) .neighborTitle h2{white-space:nowrap;font-size:16px}
 @media(max-width:490px){
  ${scope},${scope}.talking{padding:13px 14px 16px}
  ${scope} .neighborList li{--picture:52px;column-gap:6px}

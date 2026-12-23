@@ -1,3 +1,4 @@
+import {spanFor} from './scale.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
 import {exhibit} from './waters.ts'
@@ -28,6 +29,7 @@ function skyFloor(x:number,z:number,seed:number){
  return floor
 }
 export function ground(id:Region,seed:number,wx:number,wz:number){
+ const span=spanFor(id)
  const plank=deck(id,seed,wx,wz)
  if(plank!==null)return plank
  const basin=depthAt(id,wx,wz)

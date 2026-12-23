@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {gardenLane,homeLots,nearGardenLane} from '../world/community.ts'
+import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
 import {plazaTree} from '../world/walk.ts'
 import {rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
@@ -126,6 +126,7 @@ export function gardenWalk(scene:T.Scene){
     const a=line[i]!,b=line[i+1]!,p=a.clone().lerp(b,.5)
     if(Math.hypot(p.x,(p.y-2.2)*1.16)<5.86||p.distanceTo(point(0,plazaTree.z))<2.9)continue
     if(homeLots.some(([x,z])=>Math.abs(p.x-x)<.89&&p.y<z+4.1))continue
+    if(Math.abs(p.x-gardenSpur[0][0])<1.02&&p.y<gardenSpur[0][1])continue
     curb(p,Math.atan2(b.y-a.y,b.x-a.x),a.distanceTo(b)*.965)
    }
   }
@@ -133,6 +134,7 @@ export function gardenWalk(scene:T.Scene){
  for(const side of [-1,1]){
   lane(street(side),p=>1.046-.27*T.MathUtils.smoothstep(-p.y,9.8,12.3),.011,true)
  }
+ lane(gardenSpur.map(([x,z])=>point(x,z)),()=>.85,.009,false)
  lane([point(0,.3),point(0,plazaTree.z)],()=>1.49,.013,true)
  // The promenade to the south follows the original grass exclusion strip.
  const south=Array.from({length:81},(_,i)=>{

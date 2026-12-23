@@ -31,3 +31,17 @@ test('invalid saves, special scenes, ocean, buildings and volcanic craters are n
   {x:150,z:150},{x:4*span,z:-4*span},{zone:'lava',x:0,z:-2*span}
  ])assert.equal(readSpot({...home,...change}),null)
 })
+
+test('untagged old landscapes use the new port once, then resume the exact saved spot',async()=>{
+ const {resumeOnMap,routeVersion}=await import('../src/world/resume.ts')
+ for(const zone of ids.slice(1)){
+  const [a,b]=landing(zone,0)
+  const old={zone,seed:0,x:b.x,z:b.z,yaw:.7}
+  assert.equal(resumeOnMap(old,0).x,a.x)
+  const now=readSpot({...old,route:routeVersion})
+  assert.equal(now.route,2)
+  assert.deepEqual(resumeOnMap(now,0),now)
+  assert.equal(resumeOnMap({...old,route:1},0).x,a.x)
+ }
+ assert.deepEqual(readSpot({...home,route:2}),home)
+})

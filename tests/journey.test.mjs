@@ -1,3 +1,4 @@
+import {spanFor} from '../src/world/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {ids} from '../src/world/terrain.ts'
@@ -15,6 +16,7 @@ test('every expedition admits a pair of walkers and blocks the distant ocean',()
  }
 })
 test('cloud paths connect every satellite and gaps are not walkable',()=>{
+ const span=spanFor('sky')
  for(const [x,z] of peaks.slice(1))for(let i=0;i<=100;i++){
   assert.notEqual(ground('sky',7,span*(-1+(x+1)*i/100),span*(-1+(z+1)*i/100)),null)
  }

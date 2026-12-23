@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {chatText,historyLimit,type Chat} from '../world/chat.ts'
+import {chatShortcut,chatText,historyLimit,type Chat} from '../world/chat.ts'
 import type {connect} from './live.ts'
 
 export function islandChat(players:readonly {root:T.Group}[],active:()=>number,live:ReturnType<typeof connect>|null,reset:()=>void){
@@ -47,6 +47,25 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   panel.showModal();layout();input.focus({preventScroll:true})
  }
  toggle.onclick=open
+ toggle.title='대화 열기 (C, /, Enter)'
+ toggle.setAttribute('aria-keyshortcuts','C / Enter')
+ const parkToggle=document.createElement('button')
+ parkToggle.id='parkChat';parkToggle.title=toggle.title
+ parkToggle.setAttribute('aria-haspopup','dialog')
+ parkToggle.textContent='대화 · C'
+ parkToggle.onclick=open
+ new MutationObserver(()=>{parkToggle.textContent=unread?toggle.textContent:'대화 · C'}).observe(toggle,{childList:true})
+ // Register before the amusement controls so a chat shortcut never starts a ride.
+ function shortcut(e:KeyboardEvent){
+  if(panel.open)return true
+  if(!chatShortcut(e)||document.querySelector('dialog[open]')||
+    e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable=true]')||
+    e.code.endsWith('Enter')&&e.target instanceof HTMLButtonElement||
+    !(document.body.classList.contains('park-playing')?parkToggle:toggle).offsetWidth)return false
+  e.preventDefault();e.stopImmediatePropagation()
+  open();return true
+ }
+ window.addEventListener('keydown',shortcut,true)
  panel.querySelector('button')!.onclick=()=>panel.close()
  panel.onclose=()=>{composing=false;reset();toggle.blur()}
  panel.onpointerdown=e=>{
@@ -113,19 +132,15 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  }
  const point=new T.Vector3()
  return {
-  key(e:KeyboardEvent){
-   if(panel.open)return true
-   if(e.key!=='Enter'||e.repeat||e.isComposing||document.querySelector('dialog[open]')||
-      e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement||!toggle.offsetWidth)return false
-   e.preventDefault();open();return true
-  },
-  draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined){
+  parkToggle,
+  key:(_e:KeyboardEvent)=>panel.open,
+  draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
    if(panel.open)updateHint()
    const occupied:DOMRect[]=panel.open?[panel.getBoundingClientRect()]:[]
    const now=performance.now()
    for(const [i,b] of balloons.entries()){
     const n=b.node
-    const root=indoorRoot&&active()!==i?indoorRoot(i):b.root
+    const root=indoorRoot&&(park||active()!==i)?indoorRoot(i):b.root
     if(!camera||now>b.until||!root?.visible){n.hidden=true;continue}
     const head=root===b.root?b.head:root.getObjectByName('portrait-head')??root
     head.getWorldPosition(point)

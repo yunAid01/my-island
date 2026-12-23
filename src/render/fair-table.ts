@@ -35,7 +35,10 @@ export function fairTable(role:number|null){
   for(let n=1;n<=4;n++)get('[data-count="'+n+'"]').setAttribute('aria-pressed',String(n===count))
   get('.fa-detail').textContent=rules[game]
   get('[data-local]').textContent=count===1?'복슬봇과 시작하기':count+'명 번갈아 하기'
-  if(role!==null)get('.fa-offers').innerHTML=v.offers.map(o=>
+  if(role!==null)offers(v)
+ }
+ function offers(v:TableView){
+  get('.fa-offers').innerHTML=v.offers.map(o=>
    '<button data-join="'+o.host+'"'+(o.players.length>=4?' disabled':'')+'><strong>'+mailNames[o.host]+'의 '+games[o.game]+
     '</strong> · '+o.players.length+'/4 · '+(o.players.length>=4?'가득 참':'참가하기')+'</button>').join('')
  }
@@ -43,9 +46,11 @@ export function fairTable(role:number|null){
   const host=v.mode==='host',joining=!host&&!v.players.includes(role!)
   content.innerHTML='<div class="fa-wait">'+portrait(4)+'<p>'+rules[v.game]+'</p>'+
    '<div class="fa-cut">'+mailNames[v.host]+'의 테이블 · '+v.players.length+'/4</div>'+
-   '<div class="fa-score">'+seats(v)+'</div><p role="status">'+(host?'친구도 에버랜드에서 보드게임을 열고 이 방에 참가하면 돼요.':
+   '<div class="fa-score">'+seats(v)+'</div><p role="status">'+(host?'친구도 꾸버랜드에서 보드게임을 열고 이 방에 참가하면 돼요.':
     joining?'참가 신청 중이에요.':'방장이 게임을 시작할 때까지 기다려요.')+'</p>'+
-   (host?'<button data-start class="fa-online"'+(v.players.length<2?' disabled':'')+'>'+(v.players.length<2?'친구 기다리는 중':v.players.length+'명으로 시작')+'</button>':'')+'</div>'
+   (host?'<button data-start class="fa-online"'+(v.players.length<2?' disabled':'')+'>'+(v.players.length<2?'친구 기다리는 중':v.players.length+'명으로 시작')+'</button>':'')+
+   '<div class="fa-offers"></div></div>'
+  if(host&&v.players.length===1)offers(v)
  }
  function seatView(){
   content.classList.toggle('fa-first',first)
@@ -58,7 +63,7 @@ export function fairTable(role:number|null){
   const v=session.view(),b=v.board,idle=v.mode==='idle'
   const page=idle?'lobby':b?'play':'wait'
   // The live loop calls this each frame. Update only changes that affect the table.
-  const stamp=page+';'+(b?[b.seq,b.pair.length,v.mine].join():JSON.stringify([v.mode,v.players,v.error,idle?v.offers:[]]))
+  const stamp=page+';'+(b?[b.seq,b.pair.length,v.mine].join():JSON.stringify([v.mode,v.host,v.game,v.players,v.error,v.offers]))
   if(stamp===previous)return
   previous=stamp
   if(page!==lastPage){
@@ -68,7 +73,7 @@ export function fairTable(role:number|null){
    get('[data-close]').hidden=!idle
    get('[data-leave]').hidden=idle
    viewpoint.hidden=!b
-   get('#faTitle').innerHTML='<small>에버랜드</small>'+(idle?'보드게임 살롱':games[v.game])
+   get('#faTitle').innerHTML='<small>꾸버랜드</small>'+(idle?'보드게임 살롱':games[v.game])
    content.className='fa-content'
    if(idle)lobby()
    else if(b){
@@ -80,7 +85,10 @@ export function fairTable(role:number|null){
   }
   if(idle)options(v)
   else if(b)board!(v)
-  else waiting(v)
+  else{
+   get('#faTitle').lastChild!.textContent=games[v.game]
+   waiting(v)
+  }
   get('.fa-notice').textContent=v.error
  }
  let prior:HTMLElement|null=null

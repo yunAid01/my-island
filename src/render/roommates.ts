@@ -83,7 +83,7 @@ export function roommates(){
    root.rotation.y=snap?p.yaw:root.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta))*u
    const moved=snap?0:distance*u
    applyAvatar(root,p.avatar)
-   dressPlayer(root,p.wearing)
+   dressPlayer(root,p.wearing,p.hat)
    actor.animate(t,moved>.001?1:0,false,moved)
    if(p.snack){
     if(!received.has(p))received.set(p,t)

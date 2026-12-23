@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {CatchRow} from '../world/bag.ts'
 import {fishGuide} from '../world/fish-guide.ts'
-import {trophy} from './trophy.ts'
+import {fishStage,sideView} from './fish-stage.ts'
 import {livery,type Kind} from './fish-livery.ts'
 import {seatNames} from './island-storage.ts'
 
@@ -23,8 +23,16 @@ body:has(#fishBook.fishStudy[open]) :is(#game>:not(#view),.speech){visibility:hi
 #fishBook .studyMain{display:grid;grid-template-rows:minmax(190px,1fr) auto;gap:14px;align-items:center}
 #fishBook .studyGlass{display:flex;position:relative;align-items:center;justify-content:space-between;height:100%;min-width:0;cursor:grab;touch-action:none}
 #fishBook .studyGlass:active{cursor:grabbing}
-#fishBook .studyGlass button{width:42px;height:42px;font:800 30px/1 system-ui;padding:0;background:#f7ffedd9}
-#fishBook .studyGlass span{position:absolute;left:50%;transform:translateX(-50%);bottom:0;white-space:nowrap;font:600 13px system-ui;padding:5px 14px;border-radius:22px;background:#02536f99}
+#fishBook .studyGlass>button{width:42px;height:42px;font:800 30px/1 system-ui;padding:0;background:#f7ffedd9}
+#fishBook .studyGlass>span{position:absolute;left:50%;transform:translateX(-50%);top:0;white-space:nowrap;font:600 13px system-ui;padding:5px 14px;border-radius:22px;background:#02536f80}
+#fishBook .studyAngles{position:absolute;left:50%;transform:translateX(-50%);bottom:0;display:flex;align-items:center;gap:4px;background:#06466599;padding:4px;border-radius:26px;white-space:nowrap}
+#fishBook .studyAngles button{background:transparent;color:white;font-size:14px;padding:0 14px;box-shadow:none;min-height:37px}
+#fishBook .studyAngles button[aria-pressed=true]{background:#ffedbf;color:#194951}
+#fishBook .studyAngles button:last-child{background:#99f1df;color:#144952}
+#fishBook .studyGlass:focus-visible{outline:2px solid #ffedbf;outline-offset:2px;border-radius:20px}
+@media(max-aspect-ratio:6/5){#fishBook .studyGlass>button{align-self:flex-end;margin-bottom:0}#fishBook .studyAngles{bottom:0;gap:0}#fishBook .studyAngles button{padding:0 clamp(6px,2.45vw,15px);font-size:13px}}
+@media(max-width:355px){#fishBook .studyGlass>button{width:33px}#fishBook .studyAngles button{font-size:12px;padding:0 6px}}
+@media(max-height:620px){#fishBook .studyGlass>span{display:none}}
 #fishBook .studySheet{position:relative;border:3px solid #fffef6;border-radius:29px;background:#fff8e1;color:#155662;padding:18px 6%;box-shadow:0 5px #b6e0ce,0 14px 26px #00284844;text-align:left;word-break:keep-all;width:min(100%,420px);justify-self:center;box-sizing:border-box}
 #fishBook .studySheet small{font-size:13px;color:#a54e2d;font-weight:800}
 #fishBook .studySheet h2{font-size:clamp(22px,3.2vh,30px);margin:5px 0}
@@ -43,10 +51,16 @@ function tide(){
  wash.addColorStop(0,'#3fb8be');wash.addColorStop(.28,'#158aab');wash.addColorStop(1,'#082d54')
  p.fillStyle=wash;p.fillRect(0,0,960,780)
  const glow=p.createLinearGradient(0,0,0,580)
- glow.addColorStop(0,'#f0ffeb30');glow.addColorStop(1,'#dcffff00')
+ glow.addColorStop(0,'#f0ffeb38');glow.addColorStop(1,'#dcffff00')
  p.fillStyle=glow
  for(const x of [58,145,352,388,600,809,940]){
   p.beginPath();p.moveTo(x,0);p.lineTo(x+20+x%46,0);p.lineTo(x-88,580);p.lineTo(x-229,580);p.fill()
+ }
+ // Broken highlights from the underside of the water surface.
+ for(let i=0;i<180;i++){
+  const x=(i*317)%970,y=(i*29%101)**2/108
+  p.fillStyle='rgba(227,255,241,'+(.25-y*.002)+')'
+  p.beginPath();p.ellipse(x,y,5+i%42,1+i%4,.05*Math.sin(i),0,Math.PI*2);p.fill()
  }
  for(let i=0;i<140;i++){
   const x=i*523%959,y=i*i*107%769,r=1.1+i%17*.19
@@ -57,43 +71,80 @@ function tide(){
  return map
 }
 function tank(){
- const scene=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,.1,20),parent=new T.Group()
- scene.background=tide()
- const light=new T.DirectionalLight(0xfff3da,2.18)
- light.position.set(-4,6,5)
- scene.add(parent,light,new T.HemisphereLight(0xecffff,0xaccfff,1.62))
- lens.position.z=5
- return {scene,lens,parent,display:trophy(parent),shadow:new T.MeshBasicMaterial({color:0x074462,side:T.DoubleSide})}
+ const stage=fishStage(),water=tide()
+ stage.scene.background=water
+ const c=document.createElement('canvas')
+ c.width=c.height=96
+ const p=c.getContext('2d')!,halo=p.createRadialGradient(48,48,0,48,48,48)
+ halo.addColorStop(0,'#03275790');halo.addColorStop(.56,'#06346348');halo.addColorStop(1,'#06346300')
+ p.fillStyle=halo;p.fillRect(0,0,96,96)
+ const shade=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false}))
+ shade.position.set(.04,-.57,-.56)
+ shade.scale.set(1.5,.19,1)
+ stage.scene.add(shade)
+ return {...stage,water,shade}
 }
 export function fishStudy(modal:HTMLDialogElement){
  let world:ReturnType<typeof tank>|undefined,glass:HTMLElement,row:CatchRow,yaw=0,pitch=0
+ let expanded=false,exhibiting=false,dirty=true,last=-1,angleIndex=-1
+ let previousSize=''
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const opened=()=>modal.open&&modal.classList.contains('fishStudy')
  function open(rows:CatchRow[],first:CatchRow,exhibit:boolean,exit:(item:CatchRow)=>void,visit:(item:CatchRow)=>void){
   world??=tank()
+  exhibiting=exhibit
   modal.classList.add('fishStudy')
   modal.innerHTML='<style>'+css+'</style><div class="studyHead"><button id="studyBack">‹ 목록으로</button><span></span></div>'+
-   '<div class="studyMain"><div class="studyGlass"><button aria-label="이전 물고기">‹</button><button aria-label="다음 물고기">›</button><span>드래그해서 돌려 보기</span></div>'+
+   '<div class="studyMain"><div class="studyGlass" tabindex="0" role="group" aria-label="물고기 3D 관찰 · 방향키로 돌리기"><button aria-label="이전 물고기">‹</button><button aria-label="다음 물고기">›</button><span>드래그해서 돌려 보기</span>'+
+   '<div class="studyAngles"><button>옆면</button><button>정면</button><button>위에서</button><button>확대</button></div></div>'+
    '<div class="studySheet" aria-live="polite"></div></div>'
   const back=modal.querySelector<HTMLButtonElement>('#studyBack')!
   back.onclick=()=>exit(row);back.focus()
   glass=modal.querySelector('.studyGlass')!
+  const angles=glass.querySelectorAll<HTMLButtonElement>('.studyAngles button')
+  function select(angle:number){
+   angleIndex=angle
+   angles.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===3?expanded:angle===i)))
+   angles[3]!.textContent=expanded?'축소':'확대'
+   dirty=true
+  }
+  angles.forEach((button,i)=>button.onclick=()=>{
+   if(i===3){
+    expanded=!expanded
+    select(angleIndex)
+   }else{
+    yaw=i===1?Math.PI/2:0;pitch=i===2?Math.PI/2:0
+    select(i)
+   }
+  })
+  function turn(dx:number,dy:number){
+   yaw+=dx
+   pitch=T.MathUtils.clamp(pitch+dy,-Math.PI/2,Math.PI/2)
+   select(-1)
+  }
+  glass.onkeydown=e=>{
+   if(e.key.startsWith('Arrow')){
+    e.preventDefault()
+    turn(e.key==='ArrowRight'?.18:e.key==='ArrowLeft'?-.18:0,e.key==='ArrowDown'?.18:e.key==='ArrowUp'?-.18:0)
+   }
+  }
   let x=0,y=0
   glass.onpointerdown=e=>{
-   if((e.target as HTMLElement).closest('button'))return
+   if(!e.isPrimary||(e.target as HTMLElement).closest('button'))return
    x=e.clientX;y=e.clientY;glass.setPointerCapture(e.pointerId)
   }
   glass.onpointermove=e=>{
    if(!glass.hasPointerCapture(e.pointerId))return
-   yaw+=(e.clientX-x)*6/glass.clientWidth
-   pitch=T.MathUtils.clamp(pitch+(e.clientY-y)*4/glass.clientHeight,-1.55,1.55)
+   turn((e.clientX-x)*6/glass.clientWidth,(e.clientY-y)*4/glass.clientHeight)
    x=e.clientX;y=e.clientY
   }
   const sheet=modal.querySelector<HTMLElement>('.studySheet')!
   function choose(i:number){
    row=rows[(i+rows.length)%rows.length]!
    const data=fishGuide(row,exhibit),skin=livery(row.f.name,row.f.color)
-   world!.scene.overrideMaterial=data.known?null:world!.shadow
-   yaw=-.15;pitch=skin.kind==='ray'||skin.kind==='flat'?.94:0
+   world!.shade.visible=data.known
+   const [tilt,angle]=sideView(row.f)
+   yaw=angle;pitch=tilt;expanded=false;select(-1)
    modal.querySelector('.studyHead span')!.textContent='물고기 도감　'+(rows.indexOf(row)+1)+' / '+rows.length
    const pair=(name:string,value:string)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>'
    sheet.innerHTML='<small>No. '+data.no+'　'+data.rarity+(data.known?' · '+patterns[skin.motif]:'')+'</small><h2 id="bagOwner">'+data.title+'</h2>'+
@@ -110,23 +161,42 @@ export function fishStudy(modal:HTMLDialogElement){
     sheet.append(gift)
    }
   }
-  glass.querySelectorAll('button').forEach((b,i)=>{
+  glass.querySelectorAll<HTMLButtonElement>(':scope>button').forEach((b,i)=>{
    b.hidden=rows.length===1;b.onclick=()=>choose(rows.indexOf(row)+(i?1:-1))
   })
   choose(rows.indexOf(first))
  }
  function draw(renderer:T.WebGLRenderer,t:number){
   if(!opened()||!world)return false
-  const {scene,lens,parent,display}=world
+  if(document.hidden)return true
+  if(!dirty&&t>=last&&t-last<1/30)return true
+  const {scene,camera,water,shade}=world
   const rect=glass.getBoundingClientRect(),w=innerWidth,h=innerHeight
-  lens.left=-w/2;lens.right=w/2;lens.top=h/2;lens.bottom=-h/2
-  lens.position.z=w+h;lens.far=(w+h)*2;lens.updateProjectionMatrix()
-  parent.position.set(rect.left+(rect.width-w)/2,(h-rect.height)/2-rect.top+12+Math.sin(t*1.43)*4,0)
-  parent.scale.setScalar(Math.min((rect.width-74)/1.77,(rect.height-35)/1.43))
-  parent.rotation.set(pitch,yaw+Math.sin(t*.8)*.095,0,'YXZ')
-  display(row.f.name,row.f.color,t)
-  renderer.render(scene,lens)
+  if(rect.width<100||rect.height<110)return true
+  if(reduce.matches){
+   const size=[w,h,rect.width,rect.height,rect.top,rect.left].join(',')
+   if(!dirty&&previousSize===size)return true
+   previousSize=size
+  }else previousSize=''
+  const time=reduce.matches?0:t,zoom=expanded?1.27:1
+  const padding=w/h>1.2?86:16
+  const bob=Math.sin(time*1.43)*5
+  water.repeat.set(Math.min(1,w/h*780/960),Math.min(1,h/w*960/780))
+  water.offset.x=(1-water.repeat.x)/2;water.offset.y=1-water.repeat.y
+  world.pose(row,exhibiting,4+time*.76,pitch,yaw+(angleIndex<0?Math.sin(time*.8)*.082:0))
+  world.frame(w,h,rect.left+rect.width/2,rect.top+rect.height/2-10+bob,(rect.width-padding)*zoom,(rect.height-92)*zoom)
+  shade.position.y=-.57-bob*.008
+  renderer.render(scene,camera)
+  dirty=false;last=t
   return true
  }
- return {open,opened,draw}
+ function close(){
+  if(!world)return
+  world.dispose()
+  world.water.dispose()
+  world.shade.material.map?.dispose()
+  world.shade.material.dispose()
+  world=undefined
+ }
+ return {open,opened,draw,close}
 }

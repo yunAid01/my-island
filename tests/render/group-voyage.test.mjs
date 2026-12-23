@@ -46,7 +46,7 @@ function session(guestRow){
  const party=voyageParty(scene,actors,guestRow)
  function board(craft,id,roles){
   const seats=roles.filter(role=>(role>=2)===guestRow)
-  const peers=roles.filter(role=>role!==seats[0]).map(role=>({role,avatar:['subin','kyungmin','hyoseon','hyerin'][role]}))
+  const peers=roles.filter(role=>role!==seats[0]).map(role=>({role,avatar:['hyoseon','hyerin','hyerin','hyoseon'][role]}))
   party.board(id,craft,seats.length===1?seats[0]%2:-1,peers)
   assert.equal(party.count(),roles.length)
   return roles.map(role=>{

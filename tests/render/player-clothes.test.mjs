@@ -97,3 +97,18 @@ test('seasonal cuts have complete meshes, different silhouettes and stay within 
  }
  assert.equal(silhouettes.size,clothes.length-6)
 })
+
+test('the wardrobe can switch a hat independently of clothing',()=>{
+ const {actor,obj}=model(0)
+ dressPlayer(actor.root,1)
+ const coat=obj('boutique-coat').geometry,original=obj('boutique-hat').geometry
+ dressPlayer(actor.root,1,3)
+ assert.notEqual(obj('boutique-hat').geometry,original)
+ assert.equal(obj('boutique-coat').geometry,coat)
+ dressPlayer(actor.root,1,0)
+ actor.animate(3,0,false)
+ assert.equal(obj('boutique-hat').visible,false)
+ assert.equal(obj('boutique-coat').visible,true)
+ dressPlayer(actor.root,1)
+ assert.equal(obj('boutique-hat').geometry,original)
+})
