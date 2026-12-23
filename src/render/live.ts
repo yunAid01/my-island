@@ -8,23 +8,23 @@ type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,strin
 const roles=[0,1,2,3]
 const timeout=8500
 
-export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string){
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string){
  if(!isRole(role))throw Error('Unknown player role')
- // Only the owners receive the separate channel name. Never downgrade to
- // publishing their saved state on the guest channel on a reconnect.
- const owners=role<2&&privateChannel&&privateChannel!==channel?room(role,privateChannel,revision,true):null
- const lobby=room(role,channel,owners?()=>revision()===null?null:0:revision,false)
- const get=(i:number)=>owners&&i<2?owners.get(i):lobby.get(i)
+ // Save-dependent scenery stays inside each distinct two-seat group.
+ const pairChannel=role<2?privateChannel:neighbors
+ const pair=pairChannel&&pairChannel!==channel?room(role,pairChannel,revision,true):null
+ const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false)
+ const get=(i:number)=>pair&&i===(role^1)?pair.get(i):lobby.get(i)
  return {
   get,partner:()=>get(role^1),
   others:()=>roles.map(get).filter((p):p is Pose=>!!p),
   listen:lobby.listen,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
-   owners?.update(p)
+   pair?.update(p)
    lobby.update(publicPose(p))
   },
-  stop(){owners?.stop();lobby.stop()}
+  stop(){pair?.stop();lobby.stop()}
  }
 }
 
@@ -72,13 +72,13 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
     const packet=m.payload?.payload
-    if(!packet||!isRole(packet.role)||packet.role===role||privateRoom&&packet.role>=2)return
+    if(!packet||!isRole(packet.role)||packet.role===role||privateRoom&&packet.role!==(role^1))return
     const id=packet.session
     if(id!==undefined&&(typeof id!=='string'||!/^[-\w]{1,64}$/.test(id)))return
     if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
     const previous=current(packet.role)
     if(m.payload.event==='pose'){
-     const next=readPose(packet,role)
+     const next=readPose(packet,role,privateRoom)
      if(!next)return
      const now=Date.now(),version=packet.revision??0,n=packet.serial??0
      if(!Number.isSafeInteger(version)||version<0||!Number.isSafeInteger(n)||n<0)return
@@ -171,8 +171,9 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   },
   update:(p:Pose)=>{
    // A slow software frame can span a whole action between two timer ticks.
-   const start=privateRoom&&p.plot!==undefined&&p.action!==''&&
-    (p.action!==latest?.action||p.plot!==latest.plot||p.garden!==latest.garden)
+   const start=(privateRoom&&p.plot!==undefined&&p.action!==''&&
+    (p.action!==latest?.action||p.plot!==latest.plot||p.garden!==latest.garden))||
+    (p.action==='hammer'&&(latest?.action!=='hammer'||p.age<latest.age))
    latest=p
    if(start)broadcastPose(Date.now(),true)
   },

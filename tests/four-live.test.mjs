@@ -48,7 +48,7 @@ test('the public pose exposes only the worn outfit and accepts older packets',()
  }
 })
 
-function room(t,privateChannel){
+function room(t,privateChannel,neighbors){
  t.mock.timers.enable({apis:['Date','setInterval','setTimeout'],now:10000})
  const original=globalThis.WebSocket,sockets=[],wire=[],seen=[],receipts=[]
  let drop=()=>false
@@ -66,7 +66,7 @@ function room(t,privateChannel){
   close(){this.readyState=3;this.onclose()}
  }
  const clients=[0,1,2,3].map(role=>{
-  const c=connect(role,'four',()=>role===1?33:0,privateChannel)
+  const c=connect(role,'four',()=>role===1?33:0,privateChannel,neighbors)
   c.listen(m=>seen.push([role,m.role,m.id]),id=>receipts.push([role,id]))
   c.update({...pose(role),garden:31,plot:1,privateStuff:'secret'})
   return c
@@ -94,6 +94,17 @@ test('a farm start is sent on the private channel before a slow frame can overwr
  clients[0].update(pose(0))
  tick(200)
  assert.equal(clients[1].partner().action,'')
+})
+
+test('a short hammer swing immediately reaches the chosen guest and all other witnesses',t=>{
+ const {clients,tick}=room(t,'field')
+ clients[0].update({...pose(0),action:'hammer',hammerTarget:3})
+ for(const role of [1,2,3])assert.equal(clients[role].get(0).hammerTarget,3)
+ clients[3].update({...pose(3),hammerOff:true})
+ tick(180)
+ assert.equal(clients[0].get(3).hammerOff,true)
+ clients[2].update({...pose(2),action:'hammer',hammerTarget:1})
+ for(const role of [0,1,3])assert.equal(clients[role].get(2).hammerTarget,1)
 })
 
 test('presence, revision, ordering and expiry belong to one sender at a time',t=>{
@@ -176,4 +187,15 @@ test('only owners join the private channel and public packets cannot replace a p
  sockets[0].close()
  assert.equal(clients[0].partner(),null)
  assert.deepEqual(clients[0].others().map(p=>p.role),[2,3])
+})
+
+test('each pair shares its own farm and pet updates over a separate channel',t=>{
+ const {clients,wire}=room(t,'private','neighbors')
+ for(const i of [0,1,2,3]){
+  assert.equal(clients[i].partner().garden,31)
+  for(const j of [0,1,2,3])if((i>>1)!==(j>>1))assert.equal(clients[i].get(j).garden,undefined)
+ }
+ const neighbors=wire.filter(m=>m.topic==='realtime:walk-neighbors')
+ assert.deepEqual([...new Set(neighbors.map(p=>p.payload.role))].sort(),[2,3])
+ assert.equal(wire.some(p=>p.topic==='realtime:walk-four'&&p.payload.garden),false)
 })

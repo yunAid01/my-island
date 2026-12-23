@@ -1,4 +1,6 @@
-import {isPlay,playNames,slide,withinReach,type Play} from '../world/play.ts'
+import {isPlay,playNames,slide,type Play} from '../world/play.ts'
+import {seatRole} from './island-storage.ts'
+import type {HammerActor} from '../world/toy-hammer.ts'
 import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
 import type {friend} from './friends.ts'
@@ -14,11 +16,13 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  document.body.append(menu)
  const games:[Play|'',Play|'']=['','']
  const start=[0,0]
- let lastAge=-1
+ const targets:number[]=[]
+ let previous:Pose|null=null
  let velocity={x:0,z:0}
  function label(){
   const g=games[active()]
-  const text=g?(isDance(g)?'춤 멈추기':playNames[g]+' 끝내기'):'놀이'
+  const text=g&&g!=='hammer'?(isDance(g)?'춤 멈추기':playNames[g]+' 끝내기'):'놀이'
+  button.disabled=g==='hammer'
   if(button.textContent!==text)button.textContent=text
  }
  function stop(i:number){
@@ -35,7 +39,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  function toggle(){
   if(menu.open){menu.close();return}
-  if(!available())return
+  if(!available()||games[active()]==='hammer')return
   if(games[active()])stop(active())
   else{reset();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();menu.showModal()}
  }
@@ -43,7 +47,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  menu.innerHTML=`<style>
   #playMenu section{grid-template-columns:repeat(6,minmax(0,1fr))}
   #playMenu section button{grid-column:span 3}
-  #playMenu section [data-game=bubbles]{grid-column:span 6}
+  #playMenu #visitPark{grid-column:span 6}
   #playMenu #visitStage{grid-column:span 6;background:#196857;color:#fffae4;font-weight:800}
   #playMenu section button.duet{grid-column:span 2;background:#ffdfdf;color:#84334a;padding:10px 1px;font-size:clamp(11px,3.45vw,14px);line-height:1.45}
   #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
@@ -51,7 +55,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
  menu.querySelector('button')!.onclick=()=>menu.close()
  for(const [g,title] of Object.entries(playNames)){
-  if(!isPlay(g))continue
+  if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
   choice.textContent=title
   if(isDance(g)){
@@ -63,10 +67,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    menu.close()
    if(!available())return
    const i=active(),me=players[i]!.root,other=players[1-i]!.root
-   if(g==='hammer'){
-    if(!other.visible||!withinReach(me.position,other.position)){notice('친구에게 조금 더 가까이 가 줘!');return}
-    me.rotation.y=Math.atan2(other.position.x-me.position.x,other.position.z-me.position.z)
-   }else if(isDance(g)){
+   if(isDance(g)){
     me.rotation.y=0
     if(!connected&&other.visible){
      games[1-i]=g;start[1-i]=now();other.rotation.y=0
@@ -110,7 +111,15 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  menu.querySelector('section')!.append(stage,picnic,park)
  label()
- return {clear,toggle,open:()=>menu.open,
+ const canSwing=()=>!games[active()]&&!menu.open&&available()
+ return {clear,toggle,open:()=>menu.open,canSwing,
+  swing(target:HammerActor){
+   if(!canSwing())return
+   const i=active(),me=players[i]!.root
+   me.rotation.y=Math.atan2(target.x-me.position.x,target.z-me.position.z)
+   targets[i]=target.role
+   games[i]='hammer';start[i]=now();label()
+  },
   dance(i:number,seconds:number){
    const g=games[i]!
    return isDance(g)&&players[i]!.root.visible?danceStep(g,seconds,i):undefined
@@ -126,9 +135,10 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    games.forEach((g,i)=>{if(g==='hammer'&&t-start[i]!>=1)stop(i)})
    label()
   },
-  packet(t:number){
-   const i=active(),action=games[i]!
-   return {action,age:action==='hammer'?t-start[i]!:0}
+  packet(t:number,i=active()){
+   const action=games[i]!
+   return {action,age:action==='hammer'?t-start[i]!:0,
+    ...(action==='hammer'?{hammerTarget:targets[i]}:{})}
   },
   drive(x:number,z:number,dt:number){
    const i=active(),g=games[i]
@@ -141,18 +151,16 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    if(g&&g!=='bubbles'&&Math.hypot(x,z)>.05)stop(i)
    return {x,z}
   },
-  draw(t:number,peer:Pose|null,online:boolean,worldTime=t){
+  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[]){
    const remote=1-active()
    if(online){
     const game=peer&&isPlay(peer.action)?peer.action:''
-    if(game==='hammer'&&peer&&(games[remote]!==game||peer.age<lastAge))start[remote]=t-peer.age
-    lastAge=peer?.age??-1
+    if(game==='hammer'&&peer&&peer!==previous)start[remote]=t-peer.age
+    previous=peer
     games[remote]=game
    }
    players.forEach((actor,i)=>{
-    const other=1-i,age=t-start[i]!,strike=t-start[other]!-.33
-    const hit=games[other]==='hammer'&&strike>0&&strike<.59&&withinReach(actor.root.position,players[other]!.root.position)
-     ?Math.sin(Math.PI*strike/.59):0
+    const age=t-start[i]!,hit=hits[seatRole(i)]??0
     const game=games[i]!
     actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit)
    })
