@@ -19,13 +19,34 @@ export function residentName(id:Region,index:number){
  return index>=0&&index<roster[id].length-3?roster[id][index]:undefined
 }
 // World units. The local lane runs past the front doors, then bends uphill.
-export const homeLots=[[-7.95,-2.92],[-14.35,-6.58],[8.31,-3.75],[15.16,-5.91],[-21,-10.35]] as const
+// Keep the resident order stable for post, friendship and room ownership.
+export const streetZ=-5.75
+export const homeLots=[[-7.45,streetZ],[-14.18,streetZ],[7.45,streetZ],[14.18,streetZ],[-20.91,streetZ]] as const
 export function gardenLane(side:number){
- const stops=homeLots.filter(([x])=>Math.sign(x)===side)
- return [[side*4.35,2.57],...stops.map(([x,z])=>[x,z+4.33] as const),
-  ...side<0?[[-24.1,-7.35] as const]:[[19.32,-4.65] as const,[22.15,-8.32] as const],
-  [side*yardOffset,-12.63],
-  [side*yardOffset,-21.08]] as const
+ const curb=streetZ+4.33
+ // Sweep around the east pond. The west bend passes outside the fifth cottage.
+ if(side>0)return [[4.52,.33],[6.9,curb],[16.38,curb],[18.32,-3.31],
+  [19.62,-6.95],[22.85,-9.8],[yardOffset,-11.32],[yardOffset,-12.63],[yardOffset,-21.08]] as const
+ return [[side*4.52,.33],[side*6.9,curb],[side*22.46,curb],
+  [side*24.08,curb-1.56],[side*24.08,-8.15],[side*24.05,-10.95],
+  [side*yardOffset,-12.63],[side*yardOffset,-21.08]] as const
+}
+// Distances in metres. Share one outline between the walk, grass and furniture.
+const gardenEdges=[-1,1].flatMap(side=>{
+ const line=gardenLane(side)
+ return line.slice(1).map(([u,v],i)=>{
+  const [x,z]=line[i]!,dx=u-x,dz=v-z
+  return {x,z,dx,dz,length2:dx*dx+dz*dz}
+ })
+})
+export function nearGardenLane(x:number,z:number,width:number){
+ const a=Math.abs(x)
+ if(a>27+width||z>1+width||z<-22-width)return false
+ return gardenEdges.some(e=>{
+  const dx=x-e.x,dz=z-e.z
+  const t=Math.max(0,Math.min(1,(dx*e.dx+dz*e.dz)/e.length2))
+  return (dx-t*e.dx)**2+(dz-t*e.dz)**2<width*width
+ })
 }
 const sites={
  lava:[[-3.4,1],[-4.6,-2.8],[3.5,-3.2],[2.5,2.2]],

@@ -1,3 +1,7 @@
+import {fits} from './rare-weapons.ts'
+import {concessions} from './theme-park.ts'
+import {validRide,type RidePack} from './ride-party.ts'
+import {validTable,type TablePacket} from './fair-table.ts'
 import {validCarpool,type CarpoolPacket} from './carpool.ts'
 import {validAvatar,type Avatar} from './avatar.ts'
 import {validEnrollment} from './enrollment.ts'
@@ -18,11 +22,15 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
+export type Pose={relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
  room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
-const canSnack=(zone:Pose['zone'],food?:Snack)=>zone==='room'||zone==='home'||zone!=='travel'&&(isFruit(food?.kind)||food?.kind==='tea')
+const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
+ p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
 const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
+roomFields.add('relic')
+roomFields.add('table')
+roomFields.add('fair')
 roomFields.add('hammerOff')
 roomFields.add('hammerTarget')
 // Deliberately list public keys, including nested packets. Adding a field to
@@ -32,12 +40,15 @@ export function publicPose(p:Pose):Pose{
  const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
+  ...(fits(p.relic,tool)?{relic:p.relic}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
   ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
-  ...(canSnack(zone,p.snack)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
+  ...(canSnack(p)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
+  ...(validRide(p.fair,p)?{fair:structuredClone(p.fair)}:{}),
+  ...(validTable(p.table,p)?{table:structuredClone(p.table)}:{}),
   ...(p.hammerOff===true?{hammerOff:true}:{}),
   ...(action==='hammer'&&p.hammerTarget!==undefined&&isRole(p.hammerTarget)&&p.hammerTarget!==role?{hammerTarget:p.hammerTarget}:{}),
   ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
@@ -54,13 +65,16 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  const p=value as Pose
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&!(paired&&p.role===(role^1))&&Object.keys(p).some(key=>!roomFields.has(key)))return null
+ if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
+ if(p.fair!==undefined&&!validRide(p.fair,p))return null
+ if(p.table!==undefined&&!validTable(p.table,p))return null
  if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return null
  if(p.hammerTarget!==undefined&&(p.action!=='hammer'||!isRole(p.hammerTarget)||p.hammerTarget===p.role||p.zone==='travel'||p.zone==='room'))return null
- if(p.snack!==undefined&&(!canSnack(p.zone,p.snack)||!validSnack(p.snack)))return null
+ if(p.snack!==undefined&&(!canSnack(p)||!validSnack(p.snack)))return null
  if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
  if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=residents.length))||

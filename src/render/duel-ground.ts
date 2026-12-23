@@ -1,5 +1,8 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
+import {mineralGrain} from './duel-grain.ts'
+import {laneInlays} from './duel-inlay.ts'
+import {skyline} from './duel-skyline.ts'
 
 type Island=Exclude<Region,'home'>
 type Point=[number,number,number]
@@ -9,14 +12,14 @@ const {sin,cos,PI}=Math,tau=2*PI
 const sides=[-1,1]
 // Capstone, dark joints, tile, silk, bright metal, enamel, emblem highlight.
 const themes:Record<Island,[number,number,number,number,number,number,number]>={
- lava:[0x79414a,0x38233c,0xbb7962,0xaf2c25,0xffbb50,0xff602d,0xffed95],
- sky:[0x70a2c4,0x465782,0xaddbdc,0x3477a8,0xffca61,0x76d5e6,0xfff6d9],
- ice:[0x527cab,0x304775,0xa4ceed,0x316497,0x86faff,0x6fbbea,0xf1ffff],
+ lava:[0x634258,0x33263f,0x987675,0x552c40,0xf7b460,0xe38c46,0xffde92],
+ sky:[0x70a2c4,0x465782,0xaed9d9,0x4383a3,0xffca61,0x76d5e6,0xfff6d9],
+ ice:[0x527cab,0x304775,0x94c1dd,0x426f9b,0x86faff,0x6fbbea,0xf1ffff],
  amazon:[0x417969,0x193d45,0x99b87f,0x158061,0xffca62,0x68bd60,0xd9ed88],
- deep:[0x3f6b98,0x273667,0x66a8b2,0x695392,0x96f6e7,0xf4988d,0xffedc7],
+ deep:[0x386475,0x27365c,0x729c9e,0x4b537f,0x96f6e7,0xf4988d,0xffedc7],
  desert:[0xb36c49,0x663947,0xe3b276,0x14777c,0xffda75,0x35b2a8,0xfff1ab],
  squirrel:[0xa6693e,0x593538,0xd6a56b,0x995031,0xffc977,0xea8042,0xffedc5],
- moon:[0x64548e,0x302847,0xa99bcf,0x513f85,0xffcc65,0xf6b544,0xffeba4]
+ moon:[0x64548e,0x302847,0x887fbc,0x514778,0xffcc65,0xf6b544,0xffeba4]
 }
 const polar=(a:number,r:number,y:number):Point=>[sin(a)*r,y,cos(a)*r]
 
@@ -48,7 +51,7 @@ function stonework(){
  }
  return {tri,quad,band,wall,mesh}
 }
-type Stone=ReturnType<typeof stonework>
+export type Stone=ReturnType<typeof stonework>
 
 // The same hand-cut device is set into the floor and stitched onto the high banners.
 function crest(g:Stone,id:Island,map:Stamp){
@@ -133,16 +136,24 @@ function mosaic(id:Island){
  for(let i=0;i<n;i++){
   const a=tau*i/n,b=tau*(i+1)/n
   g.tri(stone,[0,-.009,0],polar(a,20.4,-.009),polar(b,20.4,-.009),.8)
-  g.tri(cloth,[0,0,0],polar(a,4.71,0),polar(b,4.71,0),.85)
-  g.band(metal,a,b,4.71,4.87,0)
-  g.band(ink,a,b,4.87,5.37,0)
-  g.band(metal,a,b,5.37,5.47,0)
+  // Lay a small, chamfered medallion flush with the pavers. The edge is
+  // deliberately quieter than the moving attack indicators above it.
+  g.tri(cloth,[0,.004,0],polar(a,3.581,.004),polar(b,3.581,.004),.86)
+  g.band(metal,a,b,3.581,3.667,.003,.81)
+  g.band(ink,a,b,3.667,3.784,.003)
+  g.band(stone,a,b,3.784,4.696,.002,.92+.096*cos((i>>2)*3.67))
+  g.band(metal,a,b,4.696,4.71,.001,.86)
+  g.band(stone,a,b,4.71,4.87,0,1.26)
+  g.band(ink,a,b,4.87,5.37,0,1.29)
+  g.band(metal,a,b,5.37,5.47,0,.691)
   g.band(ink,a,b,16.82,17.04,0)
   g.band(metal,a,b,17.04,17.17,0)
   g.band(stone,a,b,17.17,19.34,0)
   g.band(metal,a,b,19.34,19.52,0)
   g.band(ink,a,b,19.52,20.25,0)
-  if(i%4===0)g.band(pale,a+.003,b-.003,4.97,5.27,.012)
+  if(i%4===0)g.band(metal,a+.006,b-.006,4.994,5.211,.012,.762)
+  if(i%2===0)g.band(tile,a+.003,b+tau/n-.003,3.818,3.91,.011,.83)
+  if(i%4===1)g.band(ink,a+.005,a+.018,3.935,4.662,.012,.83)
   if(i%2===0)g.band(i%4?cloth:stone,a+.003,b+tau/n-.003,19.57,20.24,.009)
  }
  // Stagger the long joints so that the central fighting area stays easy to read.
@@ -152,7 +163,11 @@ function mosaic(id:Island){
    const a=tau*(i+(j%2)*.5)/n,b=a+tau/n
    for(let k=0;k<5;k++){
     const start=a+(b-a)*k/5
-    g.band(tile,start+(k===0?.008/r:0),start+(b-a)/5-(k===4?.008/r:0),r+.015,r+1.88,0,.97+.036*cos(1.67*i+4*j))
+    const from=start+(k===0?.019/r:0),to=start+(b-a)/5-(k===4?.019/r:0)
+    const gain=.946+.052*cos(1.67*i+4*j)-.045*j*.52
+    g.band(tile,from,to,r+.026,r+1.859,0,gain)
+    g.band(tile,from,to,r+.014,r+.052,.002,gain*1.12)
+    g.band(tile,from,to,r+1.85,r+1.874,.002,gain*.748)
    }
   }
  }
@@ -169,8 +184,11 @@ function mosaic(id:Island){
    kite(ink,6.244,.486,.043,.036)
   }
  }
- crest(g,id,(x,y,k)=>[x*4.34,k*.012,-y*4.34])
- return g.mesh('duel-floor')
+ crest(g,id,(x,y,k)=>[x*3.17,.004+k*.011,-y*3.17])
+ laneInlays(g,id,themes[id])
+ const floor=g.mesh('duel-floor')
+ floor.material.map=mineralGrain(floor.geometry,id)
+ return floor
 }
 
 function gallery(id:Island){
@@ -275,6 +293,7 @@ function gallery(id:Island){
   }
  }
  for(let i=-3;i<=3;i++){
+  if(i===0)continue
   const a=PI+i*.398,r=24.89
   const high=i===0?7.95:i%2?5.94:6.78
   standard(a,r,high,i%2===0)
@@ -303,6 +322,7 @@ function gallery(id:Island){
    }
   }
  }
+ skyline(g,id,themes[id])
  return g.mesh('duel-stands')
 }
 
@@ -313,6 +333,7 @@ export function duelGround(parent:T.Group,id:Island):()=>void{
  return ()=>{
   if(closed)return
   closed=true
+  floor.material.map?.dispose()
   for(const piece of [floor,stands]){
    piece.removeFromParent()
    piece.geometry.dispose()

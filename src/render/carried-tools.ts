@@ -1,3 +1,6 @@
+import type {IslandId} from '../world/islands.ts'
+import {rareModel} from './rare-model.ts'
+import {fits} from '../world/rare-weapons.ts'
 import {atelierMesh} from './atelier.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
@@ -48,12 +51,21 @@ export function carriedTools(right:T.Group){
  let kit:ReturnType<typeof rack>|undefined
  const angles=new T.Euler(0,0,0,'YXZ'),orientation=new T.Quaternion()
  function hide(){grip.visible=false}
- function update(tool:Tool,t:number,swing:number){
+ const rare=new Map<IslandId,T.Group>()
+ function update(tool:Tool,t:number,swing:number,relic?:IslandId){
   if(!tool){hide();return}
   kit??=rack(grip)
-  if(grip.userData.tool!==tool){
+  const id=fits(relic,tool)?relic:undefined
+  if(grip.userData.tool!==tool||grip.userData.relic!==id){
+   grip.userData.relic=id
+   if(id&&!rare.has(id)){
+    const blade=rareModel(id)
+    rare.set(id,blade)
+    grip.add(blade)
+   }
+   const display=id?rare.get(id):kit.models[tool]
    grip.userData.tool=tool
-   for(const child of grip.children)child.visible=child===kit.models[tool]
+   for(const child of grip.children)child.visible=child===display
   }
   grip.visible=true
   const can=tool==='can',long=tool==='rod'||tool==='net'

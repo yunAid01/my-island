@@ -24,7 +24,7 @@ function rope(g:T.Group,c:number,r:number,points:Point[]){
 
 // Flatten each fixed assembly into one indexed, painted mesh. The scenery can
 // be revisited without rebuilding the source models or adding per-tile draws.
-function paint(g:T.Group,name:string,lit=false){
+export function paint(g:T.Group,name:string,lit=false){
  const xyz:number[]=[],rgb:number[]=[],normals:number[]=[],index:number[]=[]
  const m=new T.Matrix3(),v=new T.Vector3()
  g.updateMatrixWorld()
@@ -56,10 +56,19 @@ function paint(g:T.Group,name:string,lit=false){
 
 // A low, scalloped shelf at the tideline. All of the promenades are level.
 function shore(root:T.Group){
- const sea=new T.Mesh(new T.PlaneGeometry(240,240),new T.MeshBasicMaterial({color:0x41bace}))
- sea.rotation.x=-pi/2
+ const seaFloor=new T.PlaneGeometry(325,325,54,54)
+ seaFloor.rotateX(-pi/2).translate(0,-.62,0)
+ const water=seaFloor.getAttribute('position'),colors:number[]=[]
+ const lagoon=new T.Color(0x51d6cf),ocean=new T.Color(0x248ec3),tint=new T.Color()
+ for(let i=0;i<water.count;i++){
+  const x=water.getX(i),z=water.getZ(i)+10.5
+  const d=((x/42)**8+(z/30)**8)**.125
+  tint.copy(lagoon).lerp(ocean,T.MathUtils.smoothstep(d,1,1.9))
+  colors.push(tint.r,tint.g,tint.b)
+ }
+ seaFloor.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ const sea=new T.Mesh(seaFloor,new T.MeshBasicMaterial({vertexColors:true}))
  sea.name='park-sea'
- sea.position.y=-.62
  root.add(sea)
  const sand=new T.Group()
  const ring=(w:number,d:number,c:number,y:number,noise:number)=>{
@@ -67,24 +76,24 @@ function shore(root:T.Group){
    const a=i*pi/80
    const ripple=noise*(.44*Math.sin(a*13)+.28*Math.cos(a*19))
    const u=Math.cos(a),v=Math.sin(a)
-   const radius=((u/w)**8+(v/d)**8)**(-1/8)+ripple
-   return [radius*u,radius*v]
+   const radius=((u/w)**14+(v/d)**14)**(-1/14)+ripple
+   return [radius*u,radius*v+10.5]
   })
   cut(sand,c,outline,.23,0,0,y-.115).rotation.x=-pi/2
  }
- ring(26.7,22.2,0x55d5d1,-.587,1.5)
- ring(23.96,20.2,foam,-.533,1.1)
- ring(23.4,19.86,0xf7d58c,-.477,1)
- ring(22.88,19.44,0xffe3a3,-.396,.97)
- ring(22.13,18.21,0x9fce67,-.238,.42)
- ring(21.67,17.78,0xbfe479,-.113,.38)
+ ring(46.7,33.3,0x55d5d1,-.587,1.5)
+ ring(44.12,30.65,foam,-.533,1.1)
+ ring(43.4,30.36,0xf7d58c,-.477,1)
+ ring(42.88,29.94,0xffe3a3,-.396,.97)
+ ring(42.13,28.71,0x9fce67,-.238,.42)
+ ring(41.67,28.28,0xbfe479,-.113,.38)
  root.add(paint(sand,'park-shore'))
  const flashes=new T.InstancedMesh(cube,new T.MeshBasicMaterial({color:0xa2f4e9}),124)
  flashes.name='park-ripples'
  const stamp=new T.Object3D()
  for(let i=0;i<flashes.count;i++){
   const a=i*2.4,r=1.16+(i%11)*.065
-  stamp.position.set(28*Math.cos(a)*r,-.591,24*Math.sin(a)*r)
+  stamp.position.set(50*Math.cos(a)*r,-.591,35*Math.sin(a)*r-10.5)
   stamp.scale.set(.33+(i%7)*.127,.02,.051+(i%3)*.049)
   stamp.rotation.y=Math.sin(i)*.33
   stamp.updateMatrix()
@@ -177,7 +186,7 @@ function stall(ticket:boolean){
  const color=ticket?teal:berry
  const x=ticket?-20.24:20.24
  const body=group(g,x,0,2.91)
- body.rotation.y=ticket?pi/2:-pi/2
+ body.rotation.y=pi/2
  for(const s of sides){
   block(body,plum,s*.931,1.623,-.414,.105,2.725,.102)
   block(body,cream,s*.931,1.723,.565,.107,2.02,.099)
@@ -301,7 +310,7 @@ function parkGrove(scene:T.Scene){
 
 function strands(root:T.Group){
  const posts=new T.Group(),lamps=new T.Group(),banners=new T.Group()
- const run=[-19.24,-11.75,-5.875,0,5.875,11.75,19.24]
+ const run=[-19.24,-11.75,-5.875,5.875,11.75,19.24]
  const z=-15.78
  function light(x:number,y:number,z:number){
   shape(lamps,gem,0xffe382,x,y,z,.224,.301,.224)
@@ -314,10 +323,11 @@ function strands(root:T.Group){
   light(x,4.454,z)
   if(i===0)continue
   const prev=run[i-1]!,width=x-prev
-  const hang=(u:number)=>4.05-.91*Math.sin(pi*u)
+  const hang=(u:number)=>4.05-(width>10?.38:.91)*Math.sin(pi*u)
   rope(posts,navy,.032,[0,.25,.5,.75,1].map(u=>[prev+width*u,hang(u),z]))
-  for(let j=0;j<8;j++){
-   const u=(j+.5)/8,a=prev+u*width,b=hang(u)
+  const bulbs=width>10?16:8
+  for(let j=0;j<bulbs;j++){
+   const u=(j+.5)/bulbs,a=prev+u*width,b=hang(u)
    cut(banners,flagColors[(i*3+j)%4]!,[[-.316,0],[.315,0],[0,-.752]],.036,.006,a,b,z)
     .rotation.z=Math.atan(-.91*pi*Math.cos(pi*u)/width)
    shape(lamps,gem,cream,a,b+.031,z+.072,.088,.088,.088)

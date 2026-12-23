@@ -33,3 +33,26 @@
  #arrival #mode,#arrival #pass{margin:8px 0;height:42px}
  #arrival #entryHint{font-size:12px;margin-bottom:6px}
 }
+
+/* The arrival card gives way to a night crossing until the first island frame. */
+#voyage{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;text-align:center;overflow:hidden;color:#fff6cf;background:radial-gradient(ellipse at 50% 48%,#2d7285 0,#1b415f 48%,#172747 100%);font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+#voyage:before{content:'';position:absolute;inset:-90px -60px;opacity:.57;background:radial-gradient(circle,#fff9ea 1px,transparent 2px) 0 0/117px 127px,radial-gradient(circle,#fff9ea 1.3px,transparent 2px) 37px 5px/173px 155px}
+#voyage svg{width:min(93vw,72vh,534px);overflow:visible}
+#voyage h2{position:relative;margin:clamp(8px,2vh,20px) 0 0;font-size:clamp(20px,3.3vh,29px);letter-spacing:-.025em;text-shadow:0 3px #172d47}
+#voyage .lights{display:flex;gap:10px;margin-top:21px}
+#voyage i{display:block;width:9px;height:9px;border-radius:50%;background:#ffdb8a}
+#voyage .boat{transform-origin:144px 210px}
+@media(prefers-reduced-motion:no-preference){
+ #voyage:before{animation:drift 7s linear infinite}
+ #voyage .crossing{animation:crossing 5s cubic-bezier(.2,.44,.2,1) both}
+ #voyage .boat{animation:bob 2.25s ease-in-out infinite}
+ #voyage .ripples{animation:lapping 2.5s ease-in-out infinite alternate}
+ #voyage i{animation:lit 1.18s ease-in-out infinite}
+ #voyage i:nth-child(2){animation-delay:.16s}
+ #voyage i:nth-child(3){animation-delay:.32s}
+}
+@keyframes drift{to{background-position:24px 127px,71px 160px}}
+@keyframes crossing{from{transform:translate(-40px,7px)}to{transform:translate(77px,-5px)}}
+@keyframes bob{0%,100%{transform:rotate(2deg)}50%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes lapping{to{transform:translateX(-15px)}}
+@keyframes lit{0%,80%,100%{opacity:.38}40%{transform:translateY(-6px);opacity:1}}

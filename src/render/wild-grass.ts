@@ -2,7 +2,7 @@ import {bottaReserved} from '../world/botta-village.ts'
 import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
-import {gardenLane,homeLots} from '../world/community.ts'
+import {nearGardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
 import {nurseryReserved} from '../world/boksul-yard.ts'
 import {tailorReserved} from '../world/tailor-shop.ts'
@@ -98,16 +98,6 @@ export function tuft(habit:Habit){
  return geo
 }
 
-const lanes=[-1,1].flatMap(side=>{
- const points=gardenLane(side)
- return points.slice(1).map(([u,v],i)=>{
-  const [x,z]=points[i]!,dx=u-x,dz=v-z
-  return (a:number,b:number)=>{
-   const t=T.MathUtils.clamp(((a-x)*dx+(b-z)*dz)/(dx*dx+dz*dz),0,1)
-   return (a-x-dx*t)**2+(b-z-dz*t)**2<2.05**2
-  }
- })
-})
 function free(u:number,v:number){
  const x=u*span,z=v*span,a=Math.abs(x)
  if(nearPond(u,v,3.4)||bridge(u,v)||Math.abs(u+11.5)<3.7&&Math.abs(v)<.42)return false
@@ -116,7 +106,7 @@ function free(u:number,v:number){
  if(z> -2&&z<59&&Math.abs(u-.55*Math.sin(v/1.5))<.62)return false
  if(Math.abs(a-4*span)<5.9&&Math.abs(z+4*span)<7.4||Math.hypot(x-5.35*span,z+4*span)<6)return false
  if(Math.abs(x+3.1*span)<6&&Math.abs(z-5.2*span)<7.4||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
- if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||lanes.some(hit=>hit(x,z)))return false
+ if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||nearGardenLane(x,z,2.05))return false
  if(fields.some(f=>Math.abs(x-f.x)<4.6&&Math.abs(z-f.z)<4.95))return false
  // Include the canopy at maximum wind displacement, not just its root.
  for(const dx of [-.94,.94])for(const dz of [-.94,.94]){

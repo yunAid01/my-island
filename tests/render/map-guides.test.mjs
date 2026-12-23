@@ -20,7 +20,7 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,5)
+ assert.equal(guides.length,6)
  assert.equal(guides.find(g=>g.key==='botta').label,'보따 마을')
  assert.equal(guides.find(g=>g.key==='garage').label,'차고')
  const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
@@ -31,7 +31,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,5)
+ assert.equal(labels.length,6)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }
@@ -57,5 +57,16 @@ test('each expedition guide marks the current seed and reaches the correct front
    for(const b of occupied)assert.ok(Math.abs(b.u-box.u)>=b.w+box.w||Math.abs(b.v-box.v)>=b.h+box.h)
    occupied.push(box)
   }
+ }
+})
+
+test('village close-up spaces out the street and keeps guides inside the card',()=>{
+ const guides=mapGuides('home',0)
+ const labels=guideLabels('home',guides,[{u:180,v:172,w:14,h:14}],true)
+ assert.equal(labels.length,guides.length)
+ for(const a of labels){
+  assert.ok(a.u-a.w>=0&&a.u+a.w<=360)
+  assert.equal(a.pin.u,180+a.guide.marker.x*3.7)
+  assert.equal(a.pin.v,171+a.guide.marker.z*3.7)
  }
 })

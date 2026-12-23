@@ -48,9 +48,11 @@ export function yardVisitors(teams:Teams,online:boolean,seat:0|1,reset:()=>void)
    root.visible=onHome
    if(!onHome)continue
    const pose=playAt(seat,id,t)
-   root.position.set(yardCenter.x+pose.x,pose.y,yardCenter.z+pose.z)
+   const x=yardCenter.x+pose.x,z=yardCenter.z+pose.z
+   const step=Math.hypot(x-root.position.x,z-root.position.z)
+   root.position.set(x,pose.y,z)
    root.rotation.y=pose.yaw
-   model.move(t,dt*2,dt)
+   model.move(t,Math.min(step,4.5*dt),dt)
   }
  }
  return {open,opened:school.opened,focus,frame,tick,packet:roster.packet,staying:(root:T.Group)=>here.has(root),

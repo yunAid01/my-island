@@ -1,3 +1,4 @@
+import {slideHeight,stepRise} from '../world/nursery-course.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -159,12 +160,12 @@ function slide(p:T.Group){
   shape(tower,bud,sun,x,1.879,z,.089,.089,.089)
  }
  block(tower,mint,0,1.24,0,.935,.173,1.08)
- for(let i=0;i<5;i++)block(tower,paints[i]!,0,1.1-i*.213,-.65-.23*i,.853,.119,.258)
+ for(let i=0;i<5;i++)block(tower,paints[i]!,0,(5-i)*stepRise-.0595,-.65-.23*i,.853,.119,.258)
  for(const x of [-.425,.425]){
   line(tower,berry,.062,[[x,1.8,-.51],[x,1.92,0],[x,1.79,.5],[x,1.052,1.52],[x,.366,2.51],[x,.332,2.95]])
   line(tower,pine,.054,[[x,.67,-1.66],[x,1.34,-1.04],[x,1.83,-.482]])
  }
- const chute=(z:number)=>1.32-1.18*(.5-.5*Math.cos(Math.min(1,(z-.48)/2.24)*pi))
+ const chute=(z:number)=>slideHeight(z-1.36)-.046
  for(let i=0;i<20;i++){
   const z=.48+i*.126,y=chute(z),delta=chute(z+.126)-y
   block(tower,sun,0,y+delta/2,z+.063,.89,.092,.151).rotation.x=-Math.atan2(delta,.126)

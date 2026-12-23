@@ -263,6 +263,9 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #game.working :is(aside,footer,#pad,#note,#encounter){display:none}
 @media(max-width:520px){#studio{padding:12px}footer{max-width:58vw}}
 #game.walking :is(aside,footer button:not(#stopWalk),#encounter,#tips),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#tips,#note),#game:not(.walking) #stopWalk{display:none}
+#game.firPortrait>:is(aside,header,#handTools,#leftHUD,footer,#tips,#encounter,#note){display:none!important}
+#game.firPortrait #pad{opacity:.48}
+#firBack{position:absolute;right:4vw;bottom:max(4vh,env(safe-area-inset-bottom));min-height:44px;background:#126550;color:#fffbe8;border:2px solid #ffefce;border-radius:30px;box-shadow:0 4px #1936344d}
 #use,#stopWalk{background:#15796b;color:white}
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
@@ -517,6 +520,40 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  #fishBook .coatOptions button{font-size:11px}
 }
 </style><!--arrival.css--></head><body>
+<section id="voyage" role="status" aria-live="polite" hidden>
+ <svg aria-hidden="true" viewBox="0 0 480 266" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+   <g id="snowFir"><path d="M0 0V-15" stroke="#613b43" stroke-width="8"/><path d="M-20-8L-11-24H-16L-6-42H-10L0-63 12-41H8L17-24H12L22-8Q3 0-20-8" fill="#21897a"/><path d="M-15-26L0-62 15-26Q7-26 1-33Q-7-23-15-26M-20-8L-12-23Q-4-17 0-24Q7-15 13-22L21-8Q10-6 5-12Q-8-6-20-8" fill="#e4f9ef"/></g>
+   <g id="passenger"><path d="M-15-4Q-24-24-9-15Q0-19 9-15Q24-24 15-4Q23 17 1 17Q-23 17-15-4" fill="#ffbba0" stroke="#8a4c52" stroke-width="2"/>
+    <path d="M-5-6V-4M10-6V-4" stroke="#492c3a" stroke-width="3.5"/><path d="M-3 4Q4-4 11 4Q14 13 3 12Q-7 11-3 4" fill="#f77880"/><path d="M1 6V7M7 6V7" stroke="#ac4844" stroke-width="2.5"/></g>
+   <path id="sailStar" fill="#fff5b5" d="M0-10L2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+  </defs>
+  <path fill="#ffdf8a" d="M117 25a34 34 0 1 0 41 49Q107 82 117 25"/>
+  <use href="#sailStar" x="180" y="52"/><use href="#sailStar" x="414" y="37"/><use href="#sailStar" x="63" y="107"/>
+  <path d="M236 162Q227 127 276 131L408 126Q458 140 433 164Q357 185 236 162" fill="#537e8e"/>
+  <path d="M227 150Q238 123 283 126L403 124Q435 125 443 151Q396 172 227 150" fill="#e4f9ff"/>
+  <use href="#snowFir" x="268" y="140"/><use href="#snowFir" transform="translate(294 138) scale(1.4)"/><use href="#snowFir" x="412" y="142"/>
+  <path fill="#d17450" d="M311 97H387V144H311Z"/><path d="M370 91V65H382V94" fill="#cc7e55"/>
+  <path d="M300 103L348 58 397 103Z" fill="#923e42"/><path d="M300 98L348 55 397 98" stroke="#fff9e3" stroke-width="12"/>
+  <path d="M337 144V117Q348 103 359 117V144" fill="#5a4051"/><path d="M322 117V127M373 117V127" stroke="#ffde79" stroke-width="13"/>
+  <path d="M301 104Q350 112 396 104" stroke="#fff6a8" stroke-dasharray="1 9" stroke-width="4.3"/>
+  <path d="M378 51Q399 35 378 19" stroke="#f4ffff" stroke-opacity=".25" stroke-width="8" stroke-dasharray="3 12"/>
+  <path d="M44 183Q101 155 217 181Q352 149 459 181Q397 209 429 217Q368 240 251 235Q170 269 35 233Q5 209 44 183" fill="#3597a7" opacity=".75"/>
+  <g stroke="#9debe6" stroke-width="4" class="ripples"><path d="M48 193h26m-34 25h61m179 6h29m7-37h29m-6 18h67m-313 32h29m262-53h36"/></g>
+  <g class="crossing"><g class="boat">
+   <path d="M142 185V106" stroke="#623a40" stroke-width="6"/><path d="M140 111L95 119 140 132" fill="#ee6758"/>
+   <use href="#passenger" x="119" y="170"/><use href="#passenger" x="171" y="170"/>
+   <path d="M100 163Q108 131 126 141L136 159" fill="#f95646"/><path d="M102 161L135 158" stroke="#fff3cd" stroke-width="6"/>
+   <path d="M155 158Q167 128 186 156" fill="#efaf37"/><path d="M154 159H186" stroke="#ffdd82" stroke-width="6"/>
+   <path d="M76 181Q150 192 216 176L203 200Q194 218 168 218H115Q86 218 76 181" fill="#c84e41" stroke="#633849" stroke-width="4"/>
+   <path d="M77 180Q150 191 216 176" stroke="#ffe5a1" stroke-width="8"/>
+   <path d="M88 201Q144 211 204 197" stroke="#fff2df" stroke-width="6"/>
+   <circle cx="169" cy="201" r="12" stroke="#fff3dc" stroke-width="7"/><circle cx="169" cy="201" r="12" stroke="#f38240" stroke-width="7" stroke-dasharray="9.42 9.42"/>
+   <path d="M66 217Q82 209 98 217T130 217T162 217T194 217T226 217" stroke="#bbf7f1" stroke-width="6"/>
+  </g></g>
+ </svg>
+ <h2>꾸익 섬으로 가는 중</h2><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+</section>
 <section id="login">
  <div id="bay" aria-hidden="true"><!--winter-bay.svg--></div>
  <main id="arrival">
@@ -535,7 +572,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  <p id="error" role="alert"></p>
 </form>
 </main></section>
-<section id="game" hidden><canvas id="view"></canvas>
+<section id="game" hidden><canvas id="view"></canvas><button id="firBack" hidden>감상 마치기</button>
 <div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="quests" aria-haspopup="dialog">퀘스트 북</button><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체통</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 안 지도</button><button id="portGuide">항구 직원</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
@@ -575,11 +612,17 @@ back.onclick=()=>{msg.textContent='';choose('')}
 form.onsubmit=async e=>{
  e.preventDefault()
  const button=form.querySelector('button')
- button.disabled=true;msg.textContent='섬으로 가는 중…'
+ if(button.disabled)return
+ const voyage=document.getElementById('voyage'),arrival=document.getElementById('arrival')
+ const title=voyage.querySelector('h2')
+ button.disabled=true;msg.textContent=''
+ title.textContent=mode.hidden?'초대장 확인 중':'꾸익 섬으로 가는 중'
+ arrival.hidden=true;voyage.hidden=false
  try{
  const role=mode.hidden?'choose':mode.value
  back.disabled=true
  const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
+ if(r.status===401)choose('')
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
  if(role==='choose'){
   const result=await r.json()
@@ -596,9 +639,15 @@ form.onsubmit=async e=>{
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
  form.reset();choose('')
- const url=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))
+ const source=await r.text()
+ title.textContent='마을을 깨우는 중'
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
  try{await import(url)}finally{URL.revokeObjectURL(url)}
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  }catch(err){msg.textContent=err.message.includes('줘')?err.message:'3D 화면을 열 수 없어. WebGL 2를 지원하는 브라우저인지 확인해 줘.'}
- finally{button.disabled=back.disabled=false}
+ finally{
+  voyage.hidden=true;arrival.hidden=false;button.disabled=back.disabled=false
+  if(!document.getElementById('login').hidden)(mode.hidden?pass:mode).focus()
+ }
 }
 </script></body></html>

@@ -8,11 +8,11 @@ import {fields} from './fields.ts'
 import {nearOrchard} from './orchard.ts'
 import {nearMeadow} from './meadow.ts'
 import {nearStage} from './concert.ts'
-import {homeLots} from './community.ts'
+import {homeLots,nearGardenLane} from './community.ts'
 import {ground,span} from './journey.ts'
 import {depthAt} from './basins.ts'
 import {bridge} from './home.ts'
-import {places,trees} from './walk.ts'
+import {places,trees,plazaTree} from './walk.ts'
 
 // Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
 export type Placed=[YardKind,number,number,number]
@@ -57,8 +57,8 @@ export function buyDecor(s:Stock,i:number){
 const points=[...places,...trees].map(([x,z])=>[x*span,z*span] as const)
 function reserved(x:number,z:number){
  const a=Math.abs(x)
- return nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
-  bridge(x/span,z/span)||(a<1.95&&z>0)||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
+ return nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
+  bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
   (Math.abs(a-4*span)<5&&Math.abs(z+4*span)<6.5)||
   (Math.abs(x+3.1*span)<5&&Math.abs(z-5.2*span)<6.5)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||

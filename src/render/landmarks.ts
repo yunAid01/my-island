@@ -1,3 +1,5 @@
+import {forgeSite,forgeReserved} from '../world/forge-site.ts'
+import {islandPaths} from '../world/island-paths.ts'
 import {islandTrees} from '../world/island-trees.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {settle} from '../world/community.ts'
@@ -10,6 +12,8 @@ import {batch,box,group,oval,shape} from './toys.ts'
 
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
+ const forge=id==='home'?null:forgeSite(id,seed)
+ const roads=id==='home'?null:islandPaths(id,seed)
  const lots=settle(id,seed).residents
  const retreat=id==='home'?null:retreatSites(id,seed)
  const grove=id==='home'?[]:islandTrees(id,seed)
@@ -23,7 +27,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
   // Consume the same random draws even when a prop is outside the visible set.
-  if(!fixed&&(grove.some(p=>Math.hypot(x*span-p.x,z*span-p.z-1)<(id==='lava'?7.5:id==='moon'?4.8:3.6))||
+  if(!fixed&&(roads?.near(x*span,z*span,id==='lava'?6.3:3.5)||grove.some(p=>Math.hypot(x*span-p.x,z*span-p.z-1)<(id==='lava'?7.5:id==='moon'?4.8:3.6))||
+    forge&&forgeReserved(forge,x*span,z*span,id==='lava'?5:2.8)||
     retreat&&retreatReserved(retreat,x*span,z*span)||
     landmark&&skylineReserved(landmark,x*span,z*span,id==='lava'?5.4:4.2)))g.removeFromParent()
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)

@@ -95,6 +95,14 @@ function settlement(s){
   if(!natural(s.fireUntil))return false
   keys.push('fireUntil')
  }
+ if(Object.hasOwn(s,'relics')){
+  const rack=s.relics
+  const swords=['lava','amazon','desert','moon']
+  if(!fields(rack,['owned','sword','spear'])||!unique(rack.owned,8,id=>id!=='home'&&regions.includes(id))||
+    rack.sword!==null&&(!rack.owned.includes(rack.sword)||!swords.includes(rack.sword))||
+    rack.spear!==null&&(!rack.owned.includes(rack.spear)||swords.includes(rack.spear)))return false
+  keys.push('relics')
+ }
  if(record(s)&&Object.hasOwn(s,'forged')){
   if(!unique(s.forged,2,id=>id==='sword'||id==='spear'))return false
   keys.push('forged')

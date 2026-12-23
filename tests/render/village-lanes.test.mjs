@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Scene,Box3,Vector3,Matrix4,Raycaster} from 'three'
+import {village} from '../../src/render/village.ts'
+import {rise,span} from '../../src/world/harbor.ts'
+import {gardenLane,homeLots} from '../../src/world/community.ts'
+import {allMailPosts} from '../../src/world/mailbox.ts'
+import {plazaTree} from '../../src/world/walk.ts'
+
+test('paving meets each porch, both yards and the tree without floating over their thresholds',()=>{
+ const home=new Scene()
+ village(home)
+ home.scale.set(span,rise,span);home.updateMatrixWorld(true)
+ const path=home.getObjectByName('garden-walk')
+ assert.ok(path?.isMesh)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+ for(const [x,z] of [...gardenLane(1),...gardenLane(-1),[0,plazaTree.z+2],[0,1.5]]){
+  ray.ray.origin.set(x,2,z+.01)
+  const hit=ray.intersectObject(path,false)[0]
+  assert.ok(hit&&hit.point.y>.006&&hit.point.y<.035,x+' / '+z)
+ }
+ const stone=home.getObjectByName('garden-coping')
+ assert.ok(stone?.isInstancedMesh&&stone.count>48)
+ const bounds=new Box3().setFromObject(stone,true)
+ assert.ok(bounds.max.y<.21)
+ const blossoms=home.getObjectByName('porch-blooms')
+ assert.ok(blossoms?.isInstancedMesh)
+ const m=new Matrix4(),p=new Vector3(),porches=new Set()
+ for(let i=0;i<blossoms.count;i++){
+  blossoms.getMatrixAt(i,m)
+  p.setFromMatrixPosition(m.premultiply(blossoms.matrixWorld))
+  for(const post of allMailPosts)assert.ok(Math.hypot(p.x-post.x,p.z-post.z)>1.2)
+  for(const [x,z] of homeLots)if(Math.abs(x-p.x)<2.9&&Math.abs(z+2.2-p.z)<1.2){
+   assert.ok(Math.abs(x-p.x)>.82)
+   porches.add(x)
+  }
+ }
+ assert.equal(porches.size,5)
+})

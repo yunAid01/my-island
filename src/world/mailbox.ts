@@ -11,13 +11,12 @@ export const mailPosts=([0,1] as const).map(owner=>({
  owner,x:houses[owner]!*span+(owner?-4.64:4.64),z:-4*span+3.75
 }))
 
-// Tuck the guest posts between cottages. Bring the lilac post closer to the
-// lane so the red roof does not obscure its plaque from the walking camera.
+// Place both guest posts on the verge, clear of the new through lane.
 const [roseX,roseZ]=homeLots[3], [lilacX,lilacZ]=homeLots[4]
 export const allMailPosts=[
  ...mailPosts,
- {owner:2 as const,x:roseX-3.43,z:roseZ+2.37},
- {owner:3 as const,x:lilacX+3.5,z:lilacZ+3.7}
+ {owner:2 as const,x:roseX-3.365,z:roseZ+2.37},
+ {owner:3 as const,x:lilacX+3.365,z:lilacZ+2.37}
 ]
 
 export function mailStop(owner:number){

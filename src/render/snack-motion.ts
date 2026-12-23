@@ -70,6 +70,19 @@ export function snackMotion(body:T.Group,head:T.Group,sleeves:T.MeshStandardMate
   head.rotation.set(-.206+.32*lift-.24*tilt+.05*chew-.11*swallow,.12*(1-lift),.048*swallow)
   head.position.y+=.012*chew
   mouth.set(0,-.19,.61).applyQuaternion(head.quaternion).add(head.position)
+  if(kind==='popcorn'){
+   const piece=food.getObjectByName('popcorn-kernel')!
+   food.position.set(-.172+.027*chew,.395+.26*show,.333+.193*show)
+   food.scale.setScalar(show)
+   item.update(t)
+   left(grip.set(-.175,-.042,.026).add(food.position),.17)
+   edge.set(.071,.232,.038).multiplyScalar(show).add(food.position)
+   const pick=ease(t,.716,1.36)*(1-ease(t,1.59,2.28))
+   edge.lerp(mouth,pick)
+   piece.position.copy(edge).sub(food.position).divideScalar(Math.max(.001,show))
+   right(grip.set(.097+.336*(1-ease(t,.19,.68)+ease(t,1.8,2.53)),-.028,.066).add(edge),pick)
+   return
+  }
   if(isFruit(kind)){
    // Roll the unbroken edge towards the lips. The hands support opposite
    // sides from below as the fruit turns back out to reveal the bite.

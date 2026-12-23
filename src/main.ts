@@ -1,7 +1,13 @@
+import {clearForge} from './world/forge-site.ts'
+import {chosenRare,selectRare} from './world/rare-weapons.ts'
+import type {EquipRare} from './render/equip-menu.ts'
+import {plazaFir,frameFir} from './render/plaza-fir.ts'
+import {plazaTree} from './world/walk.ts'
 import {provisions} from './render/island-provisions.ts'
 import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
+import {fairTable} from './render/fair-table.ts'
 import {themePark} from './render/theme-park.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
@@ -127,6 +133,14 @@ const water=landscape(home,'home',0)
 landmarks(home,'home',0)
 const orchard:T.Group[]=[]
 const gifts=village(home,orchard),players=[friend(scene,false),friend(scene,true)] as const
+const fir=plazaFir(home)
+let firPortrait=false,firBlend=0
+const setFir=(show:boolean)=>{
+ firPortrait=show
+ el('game').classList.toggle('firPortrait',show)
+ el('firBack').hidden=!show
+}
+el('firBack').onclick=()=>setFir(false)
 const gust=breeze(home)
 const stage=concertStage(home)
 tailorShop(home)
@@ -198,6 +212,10 @@ const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 function specialMenu(){return kiosk.open()||convoy.open()||fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
+ if(firPortrait){
+  setFir(false)
+  if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
+ }
  if(room.editing()||jobs.reading()||specialMenu()||residents.cottage.inside())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||guide.open()||studio.yard.open()||studio.decor.open()||rides.open()||chat.key(e)||residents.open())return
  if(pair?.blocked()||fun.key(e))return
@@ -328,7 +346,7 @@ const jobs=errands(scene,studio,notice,()=>active,reset)
 const tools:Tool[]=['','']
 if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
- const spot=clearLandmark(profile.state.spot)
+ const spot=clearForge(clearLandmark(profile.state.spot))
  if(spot.zone==='home'?!homeBlocked(spot.x,spot.z):!retreatBlocked(retreatSites(spot.zone,spot.seed),spot.x,spot.z))tour.resume(spot)
 }else{
  try{for(const i of [0,1])tools[i]=availableTool(islandStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
@@ -339,10 +357,16 @@ function hold(tool:Tool){
   if(profile){profile.state.tool=tool;profile.change()}
   else try{islandStorage.setItem('kkuik.tool.'+active,tool)}catch{}
 }
+const swapRare:EquipRare=(type,id)=>{
+ if(profile?.locked()){notice('저장 상태를 확인해 줘.');return}
+ if(!selectRare(studio.state(),type,id))return
+ hold(type)
+ studio.save()
+}
 const belt=handTools(studio.state(),()=>tools[active]!,hold,()=>{
  if(tour.trip.where()==='home')studio.show(3)
  else notice('본섬으로 돌아가서 마일 상점에 들러 줘.')
-},reset)
+},reset,swapRare)
 const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:studio.save,reset,
  canEat:()=>!room.inside()&&!fair.open()&&!vehicleBusy()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!studio.working()&&!skewer&&!angler.busy()&&!fun.packet(clock.elapsedTime).action,
  eat:kind=>{
@@ -353,7 +377,7 @@ const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:st
 function vehicleBusy(){return !!rides.current()||convoy.riding()}
 function equip(host:HTMLElement){
  kiosk.attach(host)
- equipMenu(host,studio.state(),tools[active]!,hold)
+ equipMenu(host,studio.state(),tools[active]!,hold,false,swapRare)
  picker.button(host)
  rides.button(host)
  studio.yardButton(host)
@@ -385,8 +409,8 @@ const post=postOffice(guest?null:postStore(profile,()=>active,token),mailRole,re
 const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>players[active].root.position,notice,
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
 el('openPost').onclick=mailbox.show
-const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,wearing:()=>tailor.wearing(active),avatar:()=>choices.get(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
-const localMap=isleMap({players,walk,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
+const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>choices.get(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
+const localMap=isleMap({players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
 el('portGuide').onclick=()=>guide.find()
@@ -394,7 +418,8 @@ el('quests').onclick=()=>{reset();studio.quest.show()}
 let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
-const fair=themePark({inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),reset,
+const tables=fairTable(live?role:null)
+const fair=themePark({online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 function sailToPark(){
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||walks.busy()||studio.working()||angler.busy()||room.inside()){
@@ -404,7 +429,7 @@ function sailToPark(){
 }
 const ferry=document.createElement('button')
 ferry.id='ferryPark'
-ferry.textContent='꾸익꾸익 에버랜드행 배 타기'
+ferry.textContent='에버랜드행 배 타기'
 ferry.onclick=()=>{el('fold').click();if(tour.visible())el('back').click();sailToPark()}
 el('chart').querySelector('.legend > div')!.append(ferry)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
@@ -488,11 +513,13 @@ function frame(){
  worldTime=sharedSeconds%(13*3600)
  if(fair.open()){
   convoy.stop()
-  fair.frame(renderer,elapsed,live?.others()??[])
+  const nearby=live?.others()??[]
+  tables.tick(nearby)
+  fair.frame(renderer,elapsed,nearby)
   if(live){
    const a=fair.point(),pos=a.position
    live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),zone:'travel',seed:0,
-    ...(fair.walking()?{park:true}:{}),x:pos.x,y:pos.y,z:pos.z,yaw:a.rotation.y,action:'',age:0,wave:false,...school.packet(active)})
+    ...(fair.walking()?{park:true,table:tables.packet(),fair:fair.packet(),snack:fair.snack()}:{}),x:pos.x,y:pos.y,z:pos.z,yaw:a.rotation.y,action:'',age:0,wave:false,...school.packet(active)})
   }
   return
  }
@@ -539,7 +566,7 @@ function frame(){
  if(room.inside()){
   const {x,z}=walkingAxes(keys,dx,dz)
   const moved=room.update(x,z,dt,elapsed)
-  players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active])
+  players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active],chosenRare(studio.state(),tools[active]))
   room.pose()
   players[active].snack(room.snack())
   if(live)syncRoom(room.viewFor(role))
@@ -584,7 +611,7 @@ function frame(){
   else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits)
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),snack:bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),snack:bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    carpool:convoy.packet(),...hammer.packet(),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})
@@ -646,6 +673,7 @@ function frame(){
  }
  if(tour.visible()){
   tour.render(t)
+  if(home.visible)fir.frame(camera,undefined,worldTime,wallTime)
   drawWorld(camera)
   return
  }
@@ -662,7 +690,7 @@ function frame(){
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
- const unavailable=convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
+ const unavailable=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  shortcut=unavailable?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
  quick.hidden=!shortcut
  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
@@ -682,10 +710,13 @@ function frame(){
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
  action=unavailable?undefined:
   siteAction??(id==='home'?mailbox.nearby():undefined)??garageAction??boutique??pups??grill??portAction??residentAction??studio.nearby()??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+ const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
+ if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
+ if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
  const use=el('use')
  use.hidden=!action
  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
- const rooted=convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
+ const rooted=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const beforeX=p.position.x,beforeZ=p.position.z
  const vx=rooted?0:x+effect.x,vz=rooted?0:z+effect.z
  const next=vehicle?drive(id,tour.trip.seed(),beforeX,beforeZ,vx,vz,dt,vehicle,scenery):
@@ -717,7 +748,7 @@ function frame(){
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)
   const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
-  actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool)
+  actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool))
  })
  const joy=angler.joy()
  players.forEach((actor,i)=>actor.work(i===active?task.action:'',task.action?task.dt:attack,id==='home'?task.crop:id))
@@ -765,7 +796,8 @@ function frame(){
  const trick=tricks.view(t)
  if(trick?.peak)el('game').dataset.trick=trick.kind
  else if(el('game').dataset.trick)delete el('game').dataset.trick
- const close=zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
+ firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
+ const close=firBlend>.001||zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
  const lens=close?walkLens:camera
  const focus=p.position.clone()
  if(close)focus.y+=vehicle==='dragon'?2.3:vehicle?1.62:1.26
@@ -827,6 +859,8 @@ function frame(){
  }
  yardFocus=T.MathUtils.damp(yardFocus,inYard&&(watching||daycare.greeting(t))&&close&&!shot&&!task.action?1:0,5,elapsed)
  if(yardFocus>.001&&close)school.frame(lens,yardFocus,target,walkLens.aspect)
+ if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
+ if(home.visible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
  if(t>until)el('note').hidden=true
  // Leave input and live updates a frame to run after an expensive software draw.
  if(software&&slowDraw&&elapsed>.08&&!trick)slowDraw=false

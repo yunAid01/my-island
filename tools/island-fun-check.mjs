@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 
 export async function checkNewActivities(page,width){
+  // Watching ends by itself after 14 seconds. On a slow software GPU the
+  // preceding screenshot may span that deadline, so the first press either
+  // stops watching or opens the classroom directly.
+  const menu=page.locator('#nurseryMenu[open]')
+  await page.locator('#use').filter({hasText:/구경 마치기|복슬이 유치원/}).click()
+  await page.waitForSelector('#nurseryMenu[open], #use:has-text("복슬이 유치원")')
+  if(!await menu.count())await page.click('#use:has-text("복슬이 유치원")')
+  await menu.locator('[data-pet-id=boksul][data-enrolled=true]').click()
+  assert.equal(await menu.locator('[data-pet-id=boksul][data-enrolled=false] span').innerText(),'맡기기')
+  await menu.locator('[data-close]').click()
+  await page.waitForSelector('#nurseryMenu',{state:'hidden'})
+  assert.match(await page.innerText('#switch'),/윤꾸익/)
   if(await page.innerText('#zoom')==='가까이 보기')await page.click('#zoom')
   console.log('avatar')
   await page.click('#satchel')
@@ -12,13 +24,25 @@ export async function checkNewActivities(page,width){
   await page.click('#satchel')
   assert.match(await page.innerText('#openAvatars'),/서영/)
   await page.click('[data-view=pets]')
+  await page.click('[data-pet=boksul]')
+  assert.ok(await page.isEnabled('[data-pet-skill=boksul]'),'picked up Boksul must be able to perform')
   await page.click('[data-pet=dragon]')
-  await page.click('[data-pet-skill=dragon]')
-  await page.waitForSelector('#fishBook',{state:'hidden'})
-  await page.waitForSelector('#game[data-trick=fire]',{state:'attached',timeout:60000})
+  const fire=page.locator('#fishBook [data-pet-skill=dragon]')
+  assert.equal(await fire.locator('span').innerText(),'불 뿜기 보여 줘!')
+  assert.equal(await page.getAttribute('#game','data-trick'),null)
+  // The peak lasts only a few rendered frames on SwiftShader. Start sampling
+  // before the click so dialog teardown cannot consume the observation window.
+  await Promise.all([
+   page.waitForFunction(()=>document.querySelector('#game[data-trick="fire"]')!==null,
+    undefined,{polling:'raf',timeout:60000}),
+   fire.click()
+  ])
   await page.screenshot({path:'screen-skill-'+width+'.jpg'})
+  await page.waitForSelector('#fishBook',{state:'hidden'})
   console.log('garage')
   await page.click('#openIsleMap')
+  await page.screenshot({path:'screen-village-'+width+'.jpg'})
+  await page.click('#isleScale')
   await page.click('#isleMap [data-walk=garage]')
   await page.waitForSelector('#use:has-text("차고 열기")',{timeout:90000})
   await page.waitForTimeout(1650)
@@ -54,6 +78,12 @@ export async function checkNewActivities(page,width){
   await page.click('#funfair .return')
   await page.getByRole('button',{name:'그만두기',exact:true}).click()
   await page.click('#funfair .return')
-  await page.waitForSelector('#funfair',{state:'hidden'})
+  await page.waitForSelector('#funfair',{state:'hidden',timeout:85000})
   assert.equal(await page.innerText('#place'),'꾸익 섬')
+  await page.click('#openIsleMap')
+  await page.click('[data-walk=fir]')
+  await page.waitForSelector('#firBack:visible',{timeout:100000})
+  await page.waitForTimeout(1600)
+  await page.screenshot({path:'screen-fir-'+width+'.jpg'})
+  await page.click('#firBack')
 }

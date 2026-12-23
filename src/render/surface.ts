@@ -11,17 +11,28 @@ const pattern={
  squirrel:'0.13*grain+.14*sin(p.x*4.+p.y*.76+3.*sin(p.y*.91))',
  amazon:'0.22*grain+.08*sin(6.*p.x+2.*sin(3.*p.y))*cos(p.y*7.)'
 }
-export function surface(id:Region){
+const paving={
+ home:0,sky:0xf7d99c,ice:0xa18375,lava:0xd89d71,desert:0xaa6045,
+ deep:0xc6ffdc,moon:0xc5b2f4,squirrel:0xe6ae6a,amazon:0xe4c483
+}
+export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
- mat.customProgramCacheKey=()=>id
+ if(mask)mat.addEventListener('dispose',()=>mask.dispose())
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
-  shader.vertexShader='varying vec2 landUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  if(mask){
+   shader.uniforms.trails={value:mask}
+   shader.uniforms.stone={value:new T.Color(paving[id])}
+   shader.fragmentShader='uniform sampler2D trails;\nuniform vec3 stone;\n'+shader.fragmentShader
+  }
+  shader.vertexShader='varying vec2 landUV; varying float landHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
+   landHeight=position.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
-  shader.fragmentShader='varying vec2 landUV;\nuniform float tide;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='varying vec2 landUV; varying float landHeight;\nuniform float tide;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 p=landUV;
    vec3 q=fract(vec3(floor(p*19.),p.x>0.?1.:0.)*.1031);
@@ -47,6 +58,21 @@ export function surface(id:Region){
     for(int j=0;j<3;j++)u+=.55*sin(u.yx*1.4+tide*.57+float(j));
     float glow=pow(max(0.,1.-abs(sin(u.x)+cos(u.y+tide*.32))),6.);
     diffuseColor.rgb+=vec3(.11,.35,.29)*glow;
+   `:''}
+   ${mask?`
+    float lane=texture2D(trails,p/192.+.5).r+grain*.049;
+    // Rounded, staggered paving stones edged in darker sand.
+    vec2 block=mat2(.94,.342,-.342,.94)*p*vec2(1.31,1.91);
+    block.x+=.5*mod(floor(block.y),2.);
+    vec2 qStone=abs(fract(block)-.5)-vec2(.39,.345);
+    float edge=length(max(qStone,0.))+min(max(qStone.x,qStone.y),0.);
+    float grout=smoothstep(.046,.105,edge)*fade;
+    float variation=fract(sin(dot(floor(block),vec2(79.1,37.3)))*5427.17);
+    vec3 bricks=stone*(.92+.15*variation+.075*grain-.31*grout);
+    vec3 pathInk=mix(stone*.62,bricks,smoothstep(.26,.39,lane));
+    float coverage=smoothstep(.115,.26,lane);
+    ${id==='sky'?'coverage*=smoothstep(-.18,.0,landHeight);':''}
+    diffuseColor.rgb=mix(diffuseColor.rgb,pathInk,coverage);
    `:''}
   `)
  }

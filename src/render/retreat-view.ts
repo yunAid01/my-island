@@ -1,3 +1,8 @@
+import {forgeSite} from '../world/forge-site.ts'
+import {rarePlans} from '../world/rare-weapons.ts'
+import {islandForge} from './island-forge.ts'
+import {rareModel} from './rare-model.ts'
+import {archway} from './archway.ts'
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {retreatStage,retreats,type Retreat} from '../world/retreat.ts'
@@ -143,60 +148,6 @@ function villa(home:T.Group,id:Island){
 }
 
 const crystal=new T.OctahedronGeometry(1)
-const entrance=new T.PlaneGeometry(1.94,2.55)
-
-function gateway(gate:T.Group,id:Island){
- const {accent,color}=retreats[id]
- const stone=group(gate)
- for(const s of sides){
-  for(let k=0;k<4;k++)
-   box(stone,k%2?0x534d63:0x72677c,s*1.116,.16+.317*k,0,.432,.309,.59)
-  for(const y of [.106,1.284]){
-   box(stone,color,s*1.116,y,0,.589,.19,.689)
-   box(stone,accent,s*1.116,y+.079,0,.608,.046,.702)
-  }
- }
- for(let k=-5;k<=5;k++){
-  const a=k*Math.PI/11
-  const x=1.122*Math.sin(a),y=1.337+1.122*Math.cos(a)
-  box(stone,k===0?color:k%2?0x72677c:0x534d63,x,y,0,k?.337:.437,k?.448:.58,k?.626:.713).rotation.z=-a
-  if(k!==0)box(stone,accent,x,y,.32,.078,.157,.027).rotation.z=-a
- }
- carve(crest[id],stone,cream,0,2.46,.389,.17,.194,.047)
- for(const s of sides)box(stone,0x776574,0,.041,s*.231,1.94,.161,.466)
- batch(stone)
- // One arched surface. Fade out beyond the masonry, animate the inner rings in place.
- const glow=new T.ShaderMaterial({
-  uniforms:{hue:{value:new T.Color(color)},rim:{value:new T.Color(accent)},time:{value:0}},
-  side:T.DoubleSide,
-  vertexShader:`varying vec2 vUv;
-   void main(){
-    vUv=uv;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-   }`,
-  fragmentShader:`varying vec2 vUv;
-   uniform vec3 rim,hue;
-   uniform float time;
-   void main(){
-    vec2 p=vec2(2.*vUv.x-1.,2.65*vUv.y-1.38);
-    float edge=length(vec2(p.x,max(p.y,0.)));
-    if(edge>1.)discard;
-    float r=length(p*vec2(1.,.78));
-    float wave=.5+.5*cos(21.*r-time*4.+1.4*sin(atan(p.y,p.x+.0001)*3.+time));
-    vec3 light=mix(.13*hue,rim,.2+.72*pow(wave,3.));
-    light+=rim*(1.5*smoothstep(.69,.97,edge))+.7*(1.-smoothstep(.0,.24,r));
-    gl_FragColor=vec4(light,1.);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-   }`
- })
- const portal=new T.Mesh(entrance,glow)
- portal.name='retreat-portal'
- portal.position.y=1.275
- gate.add(portal)
- return glow
-}
-
 function enclosure(fence:T.Group,id:Island,height:(x:number,z:number)=>number){
  const {color,accent}=retreats[id]
  // Follow terrain along each rail. Only the far corners carry tall crystal beacons.
@@ -269,20 +220,29 @@ export function retreatScenery(scene:T.Scene,id:Island,seed:number){
  }
  const build=villa(footing(place('house',house),1.85,1.38),id)
  const grow=garden(footing(place('plot',plot),1.1,.95),id)
+ const forgeBase=footing(place('forge',forgeSite(id,seed)),2.1,1.3)
+ const forge=islandForge(forgeBase,id)
+ const blade=rareModel(id),long=rarePlans[id].type==='spear'
+ blade.rotation.x=-Math.PI/2
+ blade.position.set(1.27,long?.934:.892,.96)
+ blade.scale.setScalar(long?.65:.96)
+ forgeBase.add(blade)
  const gate=place('gate',{x:arena.x,z:arena.z+1.6})
- const glow=gateway(footing(gate,1.32,.274),id)
+ const glow=archway(footing(gate,3.53,.207),id,crest[id])
  const fence=place('fence',arena)
  const barrier=enclosure(fence,id,(x,z)=>(ground(id,seed,x+arena.x,z+arena.z)??fence.position.y)-fence.position.y)
- function tick(t:number,s:Retreat,now:number,fighting:boolean){
+ function tick(t:number,s:Retreat,now:number,fighting:boolean,player?:Point,working=false){
+  forge.tick(t,working)
   build(s,t)
   grow(s,t,now)
   gate.visible=!fighting
   barrier.visible=fighting
-  glow.uniforms.time!.value=t
+  glow.tick(t,player?Math.hypot(player.x-gate.position.x,player.z-gate.position.z):Infinity)
  }
  function dispose(){
   root.removeFromParent()
   root.traverse(node=>{if(node instanceof T.InstancedMesh)node.dispose()})
+  forge.dispose()
   glow.dispose()
  }
  return {tick,dispose}

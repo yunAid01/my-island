@@ -3,6 +3,7 @@ import {fieldPower} from '../world/workbench.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
+import {healthOf} from './wild-health.ts'
 import {clueFor} from '../world/island-tale.ts'
 import {taleBook} from './tale-book.ts'
 import {group,shape,box,batch} from './toys.ts'
@@ -13,7 +14,6 @@ import type {workshop} from './workshop.ts'
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
 export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void){
  const book=taleBook(active,reset)
- const hits=new WeakMap<T.Group,number>()
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
@@ -25,13 +25,13 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   const current=id+'/'+seed
   if(key!==current){
    key=current
-   for(const model of hidden.keys())model.visible=true
+   for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
    for(const d of drops)scene.remove(d.model)
    drops.length=0
   }
   for(const [model,until] of hidden){
-   if(t>=until){model.visible=true;hidden.delete(model)}
+   if(t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
    else if(t>=until-50+.52)model.visible=false
   }
   const s=shop.state(),p=actor.position
@@ -57,16 +57,16 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
   if(!canStrike(tool,Math.hypot(npc.x-p.x,npc.z-p.z)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
-  const hp=hits.get(npc.model)??3
-  return {label:npc.name+' 공격 · ♥ '+hp,run:()=>{
+  const health=healthOf(npc.model)
+  if(!health||!health.hp)return
+  return {label:npc.name+' 공격 · ♥ '+health.hp,run:()=>{
    if(t-swing<.78||hidden.has(npc.model))return
    braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
-   const left=hp-fieldPower(s,tool)
-   if(left>0){hits.set(npc.model,left);return}
+   if(health.hit(fieldPower(s,tool))>0)return
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.
-   hits.delete(npc.model);hidden.set(npc.model,t+50)
+   hidden.set(npc.model,t+50)
    const model=group(scene,npc.x,0,npc.z)
    model.visible=false
    model.userData.base=ground(id,seed,npc.x,npc.z)??p.y

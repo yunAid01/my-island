@@ -163,12 +163,13 @@ function wheel(root:T.Group){
   assemble(cabin,'gondola-'+i,p=>gondola(p,c),1.274+i*.179)
   return cabin
  })
- const seat=anchor(cabins[0]!,0,-1.636,0)
+ const seats=[0,2,4,6].map(i=>anchor(cabins[i]!,0,-1.636,0))
+ const seat=seats[0]!
  function tick(t:number){
   rotor.rotation.z=t*tau/24
   for(const cabin of cabins)cabin.rotation.z=-rotor.rotation.z
  }
- return {seat,tick}
+ return {seat,seats,tick}
 }
 
 function pony(p:T.Group,coat:number,silk:number){
@@ -250,13 +251,14 @@ function carousel(root:T.Group){
   assemble(horse,'painted-pony-'+i,p=>pony(p,[cream,0xeea757,0xffcfc1][i%3]!,silk),.921+i*.254)
   return horse
  })
- const seat=anchor(mounts[0]!,-.096,.395,0)
- seat.rotation.y=PI/2
+ const seats=[0,1,3,4].map(i=>anchor(mounts[i]!,-.096,.395,0))
+ seats.forEach(s=>s.rotation.y=PI/2)
+ const seat=seats[0]!
  function tick(t:number){
   floor.rotation.y=t*tau/12
   mounts.forEach((m,i)=>m.position.y=1.438+.195*sin(4*floor.rotation.y+i*PI))
  }
- return {seat,tick}
+ return {seat,seats,tick}
 }
 
 // Each station gives the distance from midships, beam at the waterline,
@@ -353,11 +355,12 @@ function ship(root:T.Group){
    }
   }
  },2.365)
- const seat=anchor(swing,0,-drop,.024)
+ const seats=[0,1,-1,2].map(i=>anchor(swing,i*.98,-drop,.024))
+ const seat=seats[0]!
  function tick(t:number){
   swing.rotation.z=.844*sin(t*tau/4.51)
  }
- return {seat,tick}
+ return {seat,seats,tick}
 }
 
 export const constructionSeconds=3.6
@@ -461,9 +464,9 @@ function worksite(root:T.Group){
 export function parkRide(parent:T.Object3D,kind:Ride){
  const root=group(parent)
  root.name='park-'+kind
- const {tick:move,seat}=kind==='wheel'?wheel(root):kind==='carousel'?carousel(root):ship(root)
+ const {tick:move,seat,seats}=kind==='wheel'?wheel(root):kind==='carousel'?carousel(root):ship(root)
  let site:ReturnType<typeof worksite>|undefined,started=0
- function tick(t:number,building?:number){
+ function tick(t:number,building?:number,aboard?:number){
   if(building!==undefined){
    started=t-building+releaseAt
    if(building<constructionSeconds){
@@ -473,8 +476,8 @@ export function parkRide(parent:T.Object3D,kind:Ride){
     if(building<=releaseAt)return
    }else site?.finish()
   }else site?.finish()
-  move(Math.max(0,t-started))
+  move(aboard??Math.max(0,t-started))
  }
  tick(0)
- return {root,tick,seat}
+ return {root,tick,seat,seats}
 }

@@ -1,3 +1,5 @@
+import type {IslandId} from '../world/islands.ts'
+import {chosenRare,rarePlans,type RareRack} from '../world/rare-weapons.ts'
 import {prices} from '../world/settlement.ts'
 import {order} from '../world/bag.ts'
 import {availableTool,isWeapon,type Tool,type Weapon} from '../world/equipment.ts'
@@ -24,20 +26,22 @@ const helpText:Record<Tool,string>={
  spear:'다른 섬에서 몬스터와 한 걸음 떨어져 Space로 공격해요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
-type Stock={axe:boolean,can:boolean,forged?:Weapon[]}
+type Stock={axe:boolean,can:boolean,forged?:Weapon[],relics?:RareRack}
+export type EquipRare=(weapon:Weapon,id:IslandId|null)=>void
 export function toolGuide(id:Tool,stock:Stock){
- const [,name,icon]=options.find(([tool])=>tool===id)!
+ const [,basic,icon]=options.find(([tool])=>tool===id)!
  const enhanced=isWeapon(id)&&stock.forged?.includes(id)
  const disabled=availableTool(id,stock)!==id
  const price=id==='can'||id==='axe'?prices[id]:0
+ const relic=chosenRare(stock,id),name=relic?rarePlans[relic].name:basic
  const label=name+(enhanced?' +1':'')
- const desc=helpText[id]+(disabled?' 마일 상점 '+price+'마일 · 건축 → 제작대에서도 만들 수 있어요.':
+ const desc=helpText[id]+(relic?' 희귀 무기 · 공격력 +1 · 던전에서 '+rarePlans[relic].perk+' '+(enhanced?'· 야외 강화 +1':''):disabled?' 마일 상점 '+price+'마일 · 건축 → 제작대에서도 만들 수 있어요.':
   enhanced?' 야외 공격력 +1, 던전은 기본이에요.':'')
  const key=String(id?order.indexOf(id)+1:0)
  const svg='<svg viewBox="0 0 32 32" fill="none" stroke="#354d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+icon+'</svg>'
  return {name,label,desc,key,svg,disabled,price}
 }
-export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false){
+export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false,select?:EquipRare){
  const field=document.createElement('div')
  field.className='equip'
  field.innerHTML='<div class="shelfTitle"><h3>손에 들 도구</h3></div><div class="toolSlots"></div><div class="toolHint" aria-live="polite"></div>'
@@ -67,6 +71,27 @@ export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool
    dialog?.close()
   }
   ;(id?grid:title).append(button)
+ }
+ if(select&&stock.relics?.owned.length){
+  const shelf=document.createElement('details')
+  shelf.className='relicShelf'
+  const legend=document.createElement('summary')
+  legend.textContent='희귀 무기 바꿔 들기 · '+stock.relics.owned.length+'/8'
+  shelf.append(legend)
+  function add(tool:Weapon,id:IslandId|null){
+   const btn=document.createElement('button')
+   btn.type='button'
+   btn.dataset.relic=id??tool
+   const active=chosenRare(stock,tool)===id
+   btn.setAttribute('aria-pressed',String(active))
+   const base=options.find(([key])=>key===tool)![1]
+   btn.textContent=id?(active?'✓ ':'')+rarePlans[id].name+' · '+rarePlans[id].perk:base+'으로 돌아가기'
+   btn.onclick=()=>{select?.(tool,id);host.closest('dialog')?.close()}
+   shelf.append(btn)
+  }
+  for(const id of stock.relics.owned)add(rarePlans[id].type,id)
+  for(const tool of ['sword','spear'] as const)if(chosenRare(stock,tool))add(tool,null)
+  field.insertBefore(shelf,grid)
  }
  field.onkeydown=e=>{
   if(!e.key.startsWith('Arrow'))return

@@ -1,3 +1,4 @@
+import {chosenRare} from './rare-weapons.ts'
 import {isWeapon,type Weapon} from './equipment.ts'
 import type {Settlement} from './settlement.ts'
 
@@ -30,5 +31,5 @@ export function craft(s:Settlement,id:string){
 
 // Hollow duels have their own timed hit rules. This perk is for outdoor encounters.
 export function fieldPower(s:Settlement,weapon:Weapon){
- return 1+Number(!!s.gear[1])+Number(!!s.forged?.includes(weapon))
+ return 1+Number(!!s.gear[1])+Number(!!s.forged?.includes(weapon))+Number(!!chosenRare(s,weapon))
 }

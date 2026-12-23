@@ -1,3 +1,4 @@
+import {catchSize,catchBonus} from "../world/fish-guide.ts"
 import {castShortcut} from '../world/cast-quick.ts'
 import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
@@ -25,6 +26,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const building=new T.Scene()
  scene.add(building)
  const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
+ let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
   ctx.walk(exhibit.x,exhibit.z+4.6,()=>ctx.notice('우리 수족관 · 가방에서 물고기를 기증해 봐!'))
@@ -61,10 +63,10 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!hit){el('hookHint').textContent='앗, 놓쳤어! 다시 도전해 봐.';return}
   const hour=(new Date().getUTCHours()+9)%24
   const f=choose(ctx.region(),hour,Math.random())!
-  const cm=Math.round(f.size*(.65+.8*Math.random()))
+  const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
-  const miles=f.period==='rare'?45:first?25:10
+  const miles=catchBonus(f.period,first)
   ctx.award(miles)
   record(log.book(),f.name,cm)
   const saved=log.save()
@@ -153,7 +155,14 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(cast?.phase(t)==='miss')finish(false)
   const actor=player(),p=actor.position
   building.visible=ctx.region()==='home'
-  if(building.visible)exhibitFrame(t,log.colors())
+  if(building.visible){
+   // Keep full motion up close and avoid deforming eight bodies across the island.
+   const distance=Math.hypot(p.x-exhibit.x,p.z-exhibit.z)
+   if(distance<16||distance<44&&t-lastExhibit>=1/12){
+    exhibitFrame(t,log.stock())
+    lastExhibit=t
+   }
+  }
   const target=busy()?spot:waterTarget(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y)
   let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
