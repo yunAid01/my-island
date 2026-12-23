@@ -8,7 +8,7 @@ import {atmosphere,below} from './route-weather.ts'
 import {banks} from './route-banks.ts'
 import {floorHeight,phase} from '../world/route-land.ts'
 import {carve} from './carvings.ts'
-import {motion} from '../world/riding.ts'
+import {formationOffset,motion} from '../world/riding.ts'
 import * as T from 'three'
 import {batch,group} from './toys.ts'
 import {mode} from '../world/harbor.ts'
@@ -80,7 +80,7 @@ export function crossing(scene:T.Scene,id:Region){
  }
  batch(school)
  const camera=new T.PerspectiveCamera(42,1,.1,320)
- function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false,solo=-1){
+ function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false,solo=-1,passengers=2,formation=false){
   time.value=t
   globe.material.uniforms.ratio!.value=innerWidth/innerHeight
   ocean.material.uniforms.back!.value=returning?1:0
@@ -112,11 +112,14 @@ export function crossing(scene:T.Scene,id:Region){
   const panorama=Math.sin(Math.PI*f.u)**2
   camera.fov=45+8*panorama+Math.max(0,1-camera.aspect)*12
   camera.updateProjectionMatrix()
-  const radius=(11.35+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
+  const radius=(formation?1.56:passengers>2?1.08:1)*(11.35+3.8*panorama+1.1*Math.sin(f.u*12.56))*Math.min(1.58,Math.max(1,.91/camera.aspect))
   const offset=phase[id]+f.u*6.28
-  const a=f.angle+.16*Math.sin(offset),h=f.elevation+.072*Math.cos(offset)
-  camera.position.set(x+radius*Math.sin(a)*Math.cos(h),y+.65+radius*Math.sin(h),z+radius*Math.cos(a)*Math.cos(h))
-  camera.lookAt(x+.28+panorama*.62,y+.62+panorama*.57,z)
+  const a=(f.angle+.16*Math.sin(offset))*(formation?.5:1)
+  const h=f.elevation+.072*Math.cos(offset)+(passengers>2?.36:0)
+  const mid=formation?.5:0
+  const cx=x+formationOffset.x*mid,cy=y+formationOffset.y*mid,cz=z+formationOffset.z*mid
+  camera.position.set(cx+radius*Math.sin(a)*Math.cos(h),cy+.65+radius*Math.sin(h),cz+radius*Math.cos(a)*Math.cos(h))
+  camera.lookAt(cx+.28+panorama*.62,cy+.62+panorama*.57,cz)
   return camera
  }
  return {root,draw}

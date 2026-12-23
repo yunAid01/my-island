@@ -1,6 +1,7 @@
 import {matches,type Trip,type Pose} from '../world/pair.ts'
 import {ids,names} from '../world/terrain.ts'
 
+export type Passenger=Pick<Pose,'role'|'avatar'>
 const players=['윤꾸익','박꾸익','효선','혜린']
 
 // An invitation covers one immutable itinerary and roster. A later arrival
@@ -13,7 +14,7 @@ function copy(plan:Trip):Trip{
 }
 export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  dock:(index:number,variant:number,arrived:()=>void)=>void,walking:()=>boolean,
- cancelWalk:()=>void,sail:()=>void,reset:()=>void,role?:number,others?:()=>Pose[]){
+ cancelWalk:()=>void,sail:(passengers:Passenger[])=>void,reset:()=>void,role?:number,others?:()=>Pose[]){
  const dialog=document.createElement('dialog')
  dialog.id='together'
  dialog.innerHTML='<b></b><p></p><button>같이 가기</button> <button>취소</button>'
@@ -163,7 +164,8 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     local.stage='sail'
     deadline=Date.now()+12000
     dialog.close()
-    sail()
+    // Snapshot the accepted roles before the invitation expires mid-crossing.
+    sail(roster.map(role=>({role,avatar:all.find(p=>p.role===role)!.avatar})))
    }else message('부두에 모인 친구들 · '+(ready+1)+'/'+(roster.length+1))
   }
  }

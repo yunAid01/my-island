@@ -2,8 +2,9 @@ import {approachHeight,railDistance} from '../world/rail-profile.ts'
 import {alignTrain} from './lunar-train.ts'
 import {setDepartureRail} from './pier.ts'
 import {boarding,tripTime} from '../world/boarding.ts'
-import {lean} from '../world/riding.ts'
-import {mountPose} from './rider.ts'
+import {voyageParty} from './voyage-party.ts'
+import {formationOffset} from '../world/riding.ts'
+import type {Passenger} from './together.ts'
 import {passage} from '../world/passage.ts'
 import {outfit} from './outfit.ts'
 import {crossing} from './crossing.ts'
@@ -17,9 +18,8 @@ import {islands} from '../world/islands.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void,guestRow=false){
- const seated=actors.map(()=>0)
- const posture=actors.map(()=>({pitch:0,roll:0}))
- const joints=actors.map(()=>new T.Quaternion())
+ const party=voyageParty(scene,actors,guestRow)
+ const {seated,joints}=party
  const scenes=new Map<Region,ReturnType<typeof crossing>>()
  const outfits=new Map<Region,T.Group[]>()
  let view:T.Camera|null=null
@@ -59,7 +59,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   target.copy(player.position)
   walkHud()
  }
- function fly(id:Region,seed:number,only=-1){
+ function fly(id:Region,seed:number,only=-1,peers:readonly Passenger[]=[]){
   if(id==='home'||start>=0)return
   returning=location!=='home'
 
@@ -67,7 +67,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
   el('game').classList.toggle('solo',solo>=0)
   location=id;variant=seed
   setDepartureRail(home,id)
-  mounts.release(id)
+  party.board(id,mounts.release(id),solo,peers)
   if(!scenes.has(id))scenes.set(id,crossing(scene,id))
   scenes.get(id)!.root.visible=false
   dress(id)
@@ -131,33 +131,21 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
    }
   }
   if(rail&&!f.crossing)alignTrain(mount.root,approachHeight,pos.x-port.x,port.y)
-  if(f.crossing)view=stage.draw(f,seconds,mount.root,returning,solo)
+  if(f.crossing)view=stage.draw(f,seconds,mount.root,returning,party.count()>1?-1:solo,party.count(),party.formation())
   mount.flap(t)
   const stageName=approach>0?'부두로 오는 중':returning&&start<4.32?'탑승 중':f.crossing?(rail?'별빛 선로 위':location==='desert'?'모래 능선 위':location==='ice'?'빙벽을 따라':location==='squirrel'?'단풍 숲 위':location==='lava'?'분화구를 지나':dive?'해류를 따라':fly?'구름 사이로':'파도를 따라'):f.arrival?'부두에 도착하는 중':'부두에서 출발'
-  const line=islands[location as keyof typeof islands].ride+'  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
+  const line=islands[location as keyof typeof islands].ride+'  ·  '+party.count()+'인  ·  '+stageName+'  ·  '+Math.ceil(20*(1-u))+'초'
   if(el('route').textContent!==line)el('route').textContent=line
   el('route').style.setProperty('--progress',100*u+'%')
-  actors.forEach((actor,i)=>{
-   if(solo>=0&&i!==solo)return
-   const e=mount.root.rotation
-   const body=lean(posture[i]!,{yaw:e.y,pitch:e.z,bank:-e.x},dt)
-   posture[i]=body
-   joints[i]=mountPose(actor,mount.root,location,i,body)
-   const f=boarding(seconds,i)
-   seated[i]=f.sit
-   if(f.sit<1){
-    const dock=landing(dest,variant,guestRow)[1-i]!
-    const from=new T.Vector3(dock.x,dock.y,dock.z)
-    actor.position.lerp(from,1-f.sit)
-    actor.position.y+=f.lift
-    actor.quaternion.slerp(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),start<10?0:Math.PI),1-f.sit)
-   }
-  })
+  party.draw(mount,location,dest,variant,seconds,dt,t)
   target.copy(pos);target.y+=.86
+  if(party.formation()){target.x+=formationOffset.x*.5;target.y+=formationOffset.y*.5;target.z+=formationOffset.z*.5}
   if(approach>0)target.lerp(new T.Vector3(port.x,port.y+1,port.end),.5)
   curtain.style.opacity=String(f.fade)
   if(f.done){
    start=-1
+   party.clear()
+   mount.fit(2)
    setDepartureRail(home)
    if(returning)mounts.park(location)
    else mount.root.visible=false

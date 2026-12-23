@@ -1,7 +1,7 @@
 import {tailored} from './tailoring.ts'
 import * as T from 'three'
-import {group,box} from './toys.ts'
-import {seats} from '../world/riding.ts'
+import {group,box,batch} from './toys.ts'
+import {seats,seatPlan} from '../world/riding.ts'
 import type {Region} from '../world/terrain.ts'
 
 const up=new T.Vector3(0,1,0),hip=new T.Vector3(0,.4,0)
@@ -9,10 +9,43 @@ const skin=0xffd3aa
 const grip=(s:number)=>new T.Vector3(s*.37,.326,.472)
 const stirrup=(s:number)=>new T.Vector3(s*.42,-.244,.339)
 
+// The pull-out deck rests on crossbeams over the original keel or chassis.
+// Keep the rail gauge, drive wheels, sail and propulsion independent of its width.
+function passengerDeck(parent:T.Group,id:Region){
+ const deck=group(parent)
+ deck.name='passenger-deck'
+ const metal=id==='moon'||id==='deep',trim=id==='moon'?0x334b88:id==='deep'?0x1a938c:0x9c5432
+ for(const x of [-1.35,-.53,.42,1.14])box(deck,trim,x,.177,0,.19,.31,3.27)
+ for(let i=-4;i<=4;i++){
+  const color=metal?(i%2?0x6494a2:0x72a5b5):(i%2?0xe8af6b:0xc9874c)
+  box(deck,color,-.16,.343,i*.385,3.24,.154,.379)
+ }
+ for(const s of [-1,1]){
+  box(deck,trim,-.16,.351,s*1.722,3.41,.226,.126)
+  box(deck,0xffca62,-.16,.361,s*1.791,3.3,.047,.029)
+  for(const x of [-1.704,.01,1.388]){
+   box(deck,trim,x,.544,s*1.705,.092,.54,.123)
+   box(deck,0xffedbd,x,.839,s*1.705,.114,.072,.144)
+  }
+  box(deck,0xf6b647,-.16,.757,s*1.705,3.235,.053,.068)
+  if(id==='amazon'){
+   box(deck,trim,-1.27,.235,s*1.838,.184,.263,.222)
+   box(deck,0xf6b647,-1.27,.381,s*1.838,.218,.067,.222)
+  }
+ }
+ batch(deck)
+ return deck
+}
+
+const fitted=new WeakMap<T.Group,T.Group[]>()
 export function harness(parent:T.Group,id:Region){
+ const chairs:T.Group[]=[]
+ fitted.set(parent,chairs)
+ let deck:T.Group|undefined
  for(const {x,y} of seats(id)){
   const saddle=group(parent,x,y,0)
   saddle.name='seat'
+  chairs.push(saddle)
   saddle.rotation.y=Math.PI/2
   box(saddle,0x62392b,0,-.325,0,.85,.315,.71)
   box(saddle,0x9f5435,0,-.254,0,.89,.188,.705)
@@ -27,11 +60,34 @@ export function harness(parent:T.Group,id:Region){
   box(saddle,0xd69649,0,-.49,0,.78,.049,.62)
   for(const s of [-1,1]){
    const hand=grip(s),foot=stirrup(s)
-   box(saddle,0x482e31,hand.x,.327,hand.z,.237,.096,.096).name='grip'
+   box(saddle,0x482e31,hand.x,hand.y,hand.z,.237,.096,.096).name='grip'
    box(saddle,0xf7bc61,s*.494,.327,hand.z,.041,.103,.103)
    box(saddle,0x653829,hand.x,.015,hand.z,.067,.63,.069)
    box(saddle,0x694634,foot.x,foot.y-.117,foot.z,.34,.09,.406)
    box(saddle,0xeba950,foot.x,-.292,.205,.069,.113,.51)
+  }
+ }
+ return (count:number)=>{
+  const plan=seatPlan(id,count),wide=count>2
+  if(wide&&!deck)deck=passengerDeck(parent,id)
+  if(deck)deck.visible=wide
+  while(chairs.length<count){
+   const chair=chairs[chairs.length-2]!.clone()
+   parent.add(chair)
+   chairs.push(chair)
+  }
+  chairs.forEach((chair,i)=>{
+   const seat=plan[i]
+   chair.visible=!!seat
+   if(seat)chair.position.set(seat.x,seat.y,seat.z)
+  })
+  for(const part of parent.children){
+   const side=Math.sign(part.position.z)
+   if(part.name==='deck-wing')part.position.z=side*(wide?1.53:.63)
+   if(part.name==='deck-oar'){
+    part.position.z=side*(wide?1.838:.872)
+    part.position.y=wide?.327:.147
+   }
   }
  }
 }
@@ -83,10 +139,10 @@ export function ridingLimbs(root:T.Group,park:boolean){
 
 const faceForward=new T.Quaternion().setFromAxisAngle(up,Math.PI/2)
 export function mountPose(actor:T.Group,vehicle:T.Group,id:Region,index:number,tilt:{pitch:number,roll:number}){
- const seat=seats(id)[index]!
+ const seat=fitted.get(vehicle)?.[index]?.position??{...seats(id)[index]!,z:0}
  const local=new T.Quaternion().setFromEuler(new T.Euler(tilt.pitch,0,tilt.roll))
  actor.quaternion.copy(vehicle.quaternion).multiply(faceForward).multiply(local)
- actor.position.set(seat.x,seat.y,0).applyQuaternion(vehicle.quaternion).add(vehicle.position)
+ actor.position.set(seat.x,seat.y,seat.z).applyQuaternion(vehicle.quaternion).add(vehicle.position)
  actor.position.sub(hip.clone().applyQuaternion(actor.quaternion))
  return local.invert()
 }
