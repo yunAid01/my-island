@@ -52,8 +52,7 @@ export function readTale(raw:string|null):Tale{
 // Reading an old note never counts as visiting its speaker.
 export function hear(tale:Tale,clue:Clue):Tale{
  const heard=tale.heard.includes(clue.key)?tale.heard:[...tale.heard,clue.key]
- const ending=tale.ending||clue.id==='squirrel'&&count(heard)===chapters.length
- return {...tale,heard,ending}
+ return {...tale,heard}
 }
 export function summary({heard,ending,oldLetter}:Tale){
  const total=main.filter(k=>heard.includes(k)).length

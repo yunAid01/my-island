@@ -25,7 +25,7 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
   picked=id
   const entry=chart[id]
   panel.querySelector('b')!.textContent=names[ids.indexOf(id)]!
-  panel.querySelector('span')!.textContent=id==='home'?'우리의 출발지':islands[id].ride+(entry.related?'  ·  단서 ↔ '+names[ids.indexOf(entry.related)]:'')
+  panel.querySelector('span')!.textContent=id==='home'?'본섬 · 생활과 축제의 중심':islands[id].ride+(entry.related?'  ·  단서 ↔ '+names[ids.indexOf(entry.related)]:'')
   panel.querySelector('p')!.textContent=entry.line
   single.disabled=board.disabled=id==='home'
   routes.querySelectorAll('button').forEach(b=>{
@@ -39,6 +39,7 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
   b.dataset.id=id
   b.style.left=chart[id].x+'%'
   b.style.top=chart[id].y+'%'
+  if(id==='home')b.style.filter='drop-shadow(0 0 7px #fff4a5)'
   b.innerHTML=islet(id)+'<strong>'+names[ids.indexOf(id)]+'</strong>'
   b.onclick=()=>choose(id)
   routes.append(b)

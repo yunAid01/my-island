@@ -36,7 +36,7 @@ test('a deep sea visit unlocks side notes but cannot substitute for a moon visit
  for(const c of chapters.slice(1))for(const clue of c.clues)tale=hear(tale,clue)
  assert.deepEqual(summary(readTale(JSON.stringify(tale))),{islands:6,total:24,ending:false,epilogue:false})
  tale=hear(hear(tale,clueFor('moon',3)),clueFor('squirrel',0))
- assert.deepEqual(summary(readTale(JSON.stringify(tale))),{islands:7,total:25,ending:true,epilogue:false})
+ assert.deepEqual(summary(readTale(JSON.stringify(tale))),{islands:7,total:25,ending:false,epilogue:false})
 })
 
 test('older notebooks retain their earned letter, epilogue and deep-sea entries, without faking moon visits',()=>{
@@ -49,25 +49,12 @@ test('older notebooks retain their earned letter, epilogue and deep-sea entries,
  }
 })
 
-test('squirrel first requires returning to hear the ending, even if the last clue came from another island',()=>{
+test('revisiting squirrel never bypasses the home festival, even with all 28 voices',()=>{
  let tale=readTale(null)
- for(const chapter of [...chapters].reverse())tale=hear(tale,chapter.clues[2])
- assert.deepEqual(summary(tale),{islands:7,total:7,ending:false,epilogue:false})
- const revisited=hear(tale,clueFor('squirrel',2))
- assert.deepEqual(summary(revisited),{islands:7,total:7,ending:true,epilogue:false})
- assert.deepEqual(hear(revisited,clueFor('squirrel',2)),revisited)
- assert.deepEqual(readTale(JSON.stringify(revisited)),revisited)
-})
-
-test('six complete chapters are insufficient, then squirrel last reveals the ending and 28 voices reveal the epilogue',()=>{
- let tale=readTale(null)
- for(const c of chapters.slice(0,6))for(const clue of c.clues)tale=hear(tale,clue)
- assert.deepEqual(summary(tale),{islands:6,total:24,ending:false,epilogue:false})
- const tree=chapters.at(-1)
- tale=hear(tale,tree.clues[0])
- assert.deepEqual(summary(tale),{islands:7,total:25,ending:true,epilogue:false})
- for(const clue of tree.clues)tale=hear(tale,clue)
- assert.deepEqual(summary(tale),{islands:7,total:28,ending:true,epilogue:true})
+ for(const chapter of chapters)for(const v of chapter.clues)tale=hear(tale,v)
+ assert.deepEqual(summary(tale),{islands:7,total:28,ending:false,epilogue:false})
+ assert.deepEqual(hear(tale,clueFor('squirrel',2)),tale)
+ assert.deepEqual(readTale(JSON.stringify(tale)),tale)
 })
 
 test('invalid and duplicate entries cannot grant extra clues or an early finale',()=>{
