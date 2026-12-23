@@ -35,3 +35,12 @@ test('one last seat cannot be taken twice',()=>{
  assert.deepEqual(host.packet().members,[0,1])
  assert.equal(seats[2].packet(),undefined)
 })
+test('a snack can be shared with other park visitors only between rides',()=>{
+ for(const kind of ['popcorn','tea','cookie','shrimp','meat']){
+  const p={...pose(3),snack:{kind,age:1.65}}
+  assert.deepEqual(readPose(publicPose(p),0).snack,p.snack)
+  assert.equal(readPose({...p,park:undefined},0),null)
+  const fair={id:2,host:3,kind:'coaster',site:8,members:[3,1],count:2,start:11}
+  assert.equal(readPose({...p,fair},0),null)
+ }
+})

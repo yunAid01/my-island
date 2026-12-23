@@ -1,9 +1,12 @@
+import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
+import {starRun} from './star-run.ts'
+import {mailNames} from '../world/mailbox.ts'
 import * as T from 'three'
 import {route,stride} from '../world/footpath.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {chopParkTree,nearTree,parkTrees,readParkCuts,treeGoal} from '../world/park-timber.ts'
 import type {Settlement} from '../world/settlement.ts'
-import {readPark,changeRide,parkPads,parkGoal,parkClear,rideNames,earnTickets,type RideKind} from '../world/theme-park.ts'
+import {readPark,concessions,buySnack,changeRide,parkPads,parkGoal,parkClear,rideNames,earnTickets,type RideKind} from '../world/theme-park.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {dressPlayer} from './player-clothes.ts'
@@ -14,12 +17,15 @@ import {parkPanel} from './park-panel.ts'
 import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
 import {bumper} from './bumper.ts'
-import {ride} from './ride.ts'
+import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
+import {fairground} from './park-festival.ts'
+import {snackDuration,type SnackKind} from '../world/snack.ts'
+import {tastingFocus} from './snack-motion.ts'
 import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
 
-type Options={seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,reset:()=>void,begin:()=>void,leave:()=>void,
- inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void}
+type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,reset:()=>void,begin:()=>void,leave:()=>void,
+ inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
 function site(parent:T.Scene,x:number,z:number){
@@ -50,7 +56,7 @@ function site(parent:T.Scene,x:number,z:number){
    current.root.visible=true
   }
  }
- return {set,ride:()=>current,tick:(t:number,building?:number)=>current?.tick(t,building)}
+ return {set,ride:()=>current,tick:(t:number,building?:number,aboard?:number)=>current?.tick(t,building,aboard)}
 }
 
 function parkScene(){
@@ -65,8 +71,7 @@ function parkScene(){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.026
  scene.add(sky,sun)
- const island=parkIsland(scene),boat=ride(scene,'amazon')
- const dock=boat.root.getObjectByName('seat')!
+ const island=parkIsland(scene),ferry=parkFerry(scene),fair=fairground(scene)
  const rink=bumper(group(scene,0,.05,-5))
  const sites=parkPads.map(({x,z})=>site(scene,x,z))
  const actors=new Map<number,ReturnType<typeof friend>>()
@@ -80,13 +85,17 @@ function parkScene(){
   }
   return actor
  }
- return {scene,camera,island,boat,dock,rink,sites,player,actors}
+ return {scene,camera,coaster:starRun(scene),island,ferry,fair,rink,sites,player,actors}
 }
 
 export function themePark(ctx:Options){
- const ui=parkPanel(ctx.openBait)
+ const ui=parkPanel(ctx.openBait,ctx.online)
  let world:ReturnType<typeof parkScene>|undefined
- let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'walk'|'ferry'|'race'|'ride'|'build'|'chop'='walk'
+ let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'wait'|'coaster'|'walk'|'ferry'|'depart'|'snack'|'race'|'ride'|'build'|'chop'='walk'
+ let party=rideParty(0),slot=0,inviteKey='',lastFrame=0
+ let riders:ReturnType<typeof friend>[]=[]
+ let playing:Attraction='coaster'
+ let order:SnackKind='popcorn'
  let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
  let destination=-1,target=-1,boost=false,temporary=false
  let path:ReturnType<typeof route>=[]
@@ -102,6 +111,7 @@ export function themePark(ctx:Options){
   ctx.reset()
   const env=world??=parkScene()
   const seat=ctx.seat()
+  party=rideParty(seatRole(seat))
   key='kkuik.funfair.v1.'+seat
   park=readPark(islandStorageSafe(key))
   cuts=readParkCuts(islandStorageSafe(key+'.trees'),Date.now())
@@ -110,7 +120,7 @@ export function themePark(ctx:Options){
   actor=env.player(seatRole(seat))
   applyAvatar(actor.root,ctx.avatar())
   dressPlayer(actor.root,ctx.wearing())
-  env.dock.add(actor.root)
+  env.ferry.deck.add(actor.root)
   actor.root.visible=true
   actor.root.position.set(0,0,0)
   actor.root.rotation.set(0,0,0)
@@ -127,14 +137,16 @@ export function themePark(ctx:Options){
   mode=next;elapsed=0;boost=false;destination=-1;path=[]
   ui.clear()
   ui.hud.dataset.mode=next
+  ui.invite.replaceChildren();inviteKey=''
+  ui.views(next==='coaster'?['1인칭','뒤따라가기','옆에서','하늘에서']:next==='race'?['경기장','1인칭','추적']:next==='ride'?['바깥에서','1인칭']:[])
   ui.quick.hidden=next!=='walk'
   ui.stick.hidden=next!=='walk'&&next!=='race'
   ui.action.disabled=false
-  ui.action.hidden=next==='build'||next==='chop'
-  ui.action.textContent=next==='ride'?'내리기':next==='race'?'부스트':next==='ferry'?'바로 입장':'범퍼카 타러 가기'
-  ui.hint.textContent=next==='ferry'?'놀이공원 선착장으로 가는 중':next==='race'?'화살표가 내 차예요 · 달리면서 부스트!':next==='build'?'놀이기구를 조립하고 있어요…':''
-  ui.back.textContent=next==='race'?'경기 중단':next==='ride'?'내리기':'본섬 복귀'
-  ui.back.disabled=next==='build'||next==='chop'
+  ui.action.hidden=next==='wait'||next==='coaster'||next==='snack'||next==='build'||next==='chop'
+  ui.action.textContent=next==='ride'?'내리기':next==='race'?'부스트':next==='depart'?'바로 복귀':next==='ferry'?'바로 입장':'범퍼카 타러 가기'
+  ui.hint.textContent=next==='depart'?'꾸익 섬으로 돌아가는 중':next==='ferry'?'에버랜드 선착장으로 가는 중':next==='race'?'화살표가 내 차예요 · 달리면서 부스트!':next==='build'?'놀이기구를 조립하고 있어요…':''
+  ui.back.textContent=next==='wait'?'대기 취소':next==='coaster'?'내리기':next==='depart'?'바로 복귀':next==='race'?'경기 중단':next==='ride'?'내리기':'본섬 복귀'
+  ui.back.disabled=next==='snack'||next==='build'||next==='chop'
   summary()
  }
  function summary(){
@@ -143,22 +155,35 @@ export function themePark(ctx:Options){
  function stand(index?:number){
   const {scene,rink}=world!
   if(mode==='race')rink.stop()
+  if(mode==='coaster')world!.coaster.stop()
+  if(mode==='ride')world!.sites[target]!.set(park.sites[target]??null)
+  for(const other of riders)if(other!==actor){
+   other.root.removeFromParent();other.root.visible=false
+  }
+  riders=[];slot=0;party.end();lastFrame=0
+  actor.root.visible=true
   const pos=index===undefined?{x:0,z:13}:parkGoal(index)
   scene.add(actor.root)
   actor.root.position.set(pos.x,.04,pos.z)
-  actor.root.rotation.set(0,0,0)
+  actor.root.rotation.set(0,index===undefined?Math.PI:0,0)
   actor.root.scale.setScalar(1)
   actor.animate(time,0,false)
   target=index??-1
   state('walk')
  }
+ const atTable=()=>!!document.querySelector('#fairTable[open]')
  function leave(){
-  if(!open()||mode==='build'||mode==='chop')return
-  if(mode==='ride'){stand(target);return}
+  if(atTable()||mode==='snack'||!open()||mode==='build'||mode==='chop')return
+  if(mode==='wait'||mode==='coaster'||mode==='ride'){stand(target);return}
   if(mode==='race'){
    ui.dialog('경기를 그만둘까?','완주한 경기에만 티켓을 받아요.')
    ui.button('그만두기',()=>stand(4))
    ui.button('계속 달리기',()=>{})
+   return
+  }
+  if(mode==='walk'){
+   state('depart')
+   path=route(actor.root.position,{x:0,z:13},parkClear)
    return
   }
   actor.root.removeFromParent()
@@ -169,20 +194,80 @@ export function themePark(ctx:Options){
   ctx.reset()
   ctx.leave()
  }
- function race(){
-  state('race')
-  world!.rink.start(actor)
- }
- function board(i:number){
-  const seat=world!.sites[i]?.ride()?.seat
-  if(!seat)return
+ function race(){requestRide(4,'bumper')}
+ function requestRide(i:number,kind:Attraction){
+  if(mode!=='walk')return
   target=i
-  seat.add(actor.root)
-  actor.root.position.set(0,0,0)
-  actor.root.rotation.set(0,0,0)
-  actor.root.scale.setScalar(.65)
-  state('ride')
-  ui.hint.textContent=rideNames[park.sites[i]!]
+  const count=ui.count()
+  if(count===1){launch(kind,[actor]);return}
+  party.create(Math.max(1,Math.floor(ctx.now())),i,kind,count)
+  state('wait')
+ }
+ function launch(kind:Attraction,people:typeof riders){
+  playing=kind;riders=people;slot=riders.indexOf(actor)
+  if(kind==='bumper'){
+   state('race')
+   world!.rink.start(actor,people.filter(p=>p!==actor),slot)
+  }else if(kind==='coaster'){
+   state('coaster')
+   world!.coaster.start(people)
+  }else{
+   const site=world!.sites[target]!
+   site.set(kind)
+   const ride=site.ride()!
+   people.forEach(({root},i)=>{
+    ride.seats[i]!.add(root)
+    root.position.set(0,0,0);root.rotation.set(0,0,0);root.scale.setScalar(.65)
+    if(kind==='ship')root.position.x=-(people.length===4?.49:people.length===2?.49:0)
+   })
+   state('ride')
+   ui.hint.textContent=rideNames[kind]
+  }
+ }
+ function boarding(peers:readonly Pose[],now:number){
+  if(mode==='walk'){
+   const hosts=ui.card.open||atTable()?[]:peers.filter(p=>p.fair&&p.role===p.fair.host&&!p.fair.start)
+   const key=hosts.map(p=>p.role+'-'+p.fair!.id).join()
+   if(inviteKey===key)return
+   inviteKey=key;ui.invite.replaceChildren()
+   for(const p of hosts){
+    const r=p.fair!,b=document.createElement('button')
+    const name=r.kind==='bumper'?'범퍼카':r.kind==='coaster'?'롤러코스터':rideNames[r.kind]
+    b.textContent=mailNames[p.role]+' · '+name+' 합류'
+    b.dataset.joinRide=String(p.role)
+    b.onclick=()=>{
+     if(mode!=='walk'||ui.card.open||atTable())return
+     party.join(r);target=r.site;state('wait')
+    }
+    ui.invite.append(b)
+   }
+   return
+  }
+  if(!party.packet())return
+  party.tick(peers,now)
+  const r=party.packet()
+  if(!r){
+   stand(target);message('모집이 끝났거나 방장이 먼저 내렸어요.');return
+  }
+  if(mode!=='wait')return
+  if(!r.start||r.start>now){
+   const hosts=peers.find(p=>p.role===r.host)?.fair
+   ui.hint.textContent=r.start?Math.ceil((r.start-now)/1000)+'초 뒤 출발!':
+    '친구 기다리는 중 · '+(hosts??r).members.length+' / '+r.count+'명'
+   return
+  }
+  const people=r.members.map(id=>{
+   if(id===seatRole(ctx.seat()))return actor
+   const other=world!.player(id),pose=peers.find(p=>p.role===id)
+   applyAvatar(other.root,pose?.avatar)
+   dressPlayer(other.root,pose?.wearing)
+   return other
+  })
+  launch(r.kind,people)
+ }
+ function packet():RidePack|undefined{
+  const active=party.packet()
+  return active&&mode==='race'?{...active,bumper:world!.rink.packet()}:active
  }
  function install(i:number,kind:RideKind|null){
   if(!changeRide(park,i,kind))return
@@ -193,11 +278,29 @@ export function themePark(ctx:Options){
   if(kind)state('build')
   else summary()
  }
+ function refreshment(){
+  ui.dialog('에버랜드 간식 수레','가진 티켓 '+park.tickets+'장 · 고른 간식은 바로 먹어요.')
+  for(const food of concessions){
+   const button=ui.button(food.label+' · 티켓 '+food.cost+'장',()=>{
+    if(mode!=='walk'||!buySnack(park,food.kind))return
+    order=food.kind
+    save()
+    state('snack')
+    ui.hint.textContent=food.label+' 맛보는 중'
+   })
+   button.disabled=food.cost>park.tickets
+   button.dataset.treat=food.kind
+  }
+  ui.dismiss()
+ }
  function interact(i:number){
   if(ui.card.open||mode!=='walk')return
   target=i
-  if(i===4)ui.race(park.best,race)
-  else ui.build(park,i,()=>board(i),kind=>install(i,kind))
+  if(i===8)ui.coaster(()=>requestRide(8,'coaster'))
+  else if(i===7){ui.clear();ctx.openBoard()}
+  else if(i===6)refreshment()
+  else if(i===4)ui.race(park.best,race)
+  else ui.build(park,i,()=>requestRide(i,park.sites[i]!),kind=>install(i,kind))
  }
  function message(text:string){
   ui.hint.textContent=text
@@ -215,10 +318,10 @@ export function themePark(ctx:Options){
   tree=i
   path=route(actor.root.position,treeGoal(i),parkClear)
   if(!path.length){message('나무 앞까지 가는 길을 찾지 못했어요.');return}
-  destination=start?6:5
+  destination=start?9:5
  }
  function go(i:number){
-  if(mode!=='walk'||ui.card.open)return
+  if(mode!=='walk'||ui.card.open||atTable())return
   if(i===5){
    const p=actor.root.position,now=Date.now()
    const nearest=parkTrees.map(({x,z},index)=>({index,d:Math.hypot(x-p.x,z-p.z)}))
@@ -233,6 +336,8 @@ export function themePark(ctx:Options){
  }
  ui.back.onclick=leave
  ui.action.onclick=()=>{
+  if(atTable())return
+  if(mode==='depart'){leave();return}
   if(mode==='race'){boost=true;return}
   if(mode==='ride'){stand(target);return}
   if(mode==='ferry'){stand();return}
@@ -260,24 +365,28 @@ export function themePark(ctx:Options){
   actor.animate(time,step>.001?1:0,false,step)
   if(destination>=0&&!path.length){
    const i=destination;destination=-1
-   if(i>=5){
+   if(i===5||i===9){
     actor.root.rotation.y=parkTrees[tree]!.yaw+Math.PI
-    if(i===6&&canChop()){
+    if(i===9&&canChop()){
      cutDone=false
      state('chop')
      ui.hint.textContent=parkTrees[tree]!.name+' 베는 중…'
      return
     }
    }else{
-    actor.root.rotation.y=Math.PI
+    actor.root.rotation.y=i===6?-Math.PI/2:Math.PI
     interact(i)
    }
   }
   target=parkPads.findIndex(pad=>Math.hypot(p.x-pad.x,p.z-pad.z)<7.4)
   if(Math.abs(p.x)<8.65&&p.z<=4&&p.z>=1.5)target=4
+  for(const n of [6,7,8]){
+   const q=parkGoal(n)
+   if(Math.hypot(q.x-p.x,q.z-p.z)<1.92)target=n
+  }
   const i=nearTree(p)
   ui.action.textContent=destination>=0?'걷기 중지':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
-   target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
+   target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
  function chop(now:number){
   actor.animate(time,0,false)
@@ -299,10 +408,63 @@ export function themePark(ctx:Options){
    message('목재 +3 · 30마일 획득! 한 시간 뒤에 다시 자라요.')
   }
  }
+ function crossing(dt:number,aspect:number,leaving:boolean){
+  const {ferry,scene}=world!
+  const p=actor.root.position
+  // Returning guests retrace the promenade, then cross the boarding step.
+  if(leaving&&path.length){
+   const q=stride(p,path,dt*11.4),dx=q.x-p.x,dz=q.z-p.z
+   if(dx||dz)actor.root.rotation.y=Math.atan2(dx,dz)
+   p.set(q.x,.04,q.z)
+   actor.animate(time,1,false,Math.hypot(dx,dz))
+   elapsed=0
+  }
+  if(elapsed>1.15)ui.hint.textContent=''
+  const progress=leaving?Math.max(0,crossingSeconds-elapsed):Math.min(crossingSeconds,elapsed)
+  const shore=T.MathUtils.smoothstep(progress,seaTime,crossingSeconds)
+  const {yaw}=ferry.tick(time,leaving?1-Math.min(1,progress/seaTime):Math.min(1,progress/seaTime),leaving)
+  const turn=T.MathUtils.smoothstep(progress,seaTime-.44,seaTime+.26)
+  ferry.deck.getWorldPosition(focus)
+  if(progress<seaTime){
+   if(actor.root.parent!==ferry.deck)ferry.deck.add(actor.root)
+   p.set(0,0,0)
+   const face=leaving?1.11:1.11-.81*(1-T.MathUtils.smoothstep(progress,.38,1.97))
+   actor.root.rotation.y=T.MathUtils.lerp(face,leaving?0:Math.PI,turn)
+   actor.animate(time,0,!leaving&&elapsed<1.66||leaving&&progress<1.62)
+  }else if(!path.length){
+   if(actor.root.parent!==scene)scene.attach(actor.root)
+   const prev=p.z
+   p.set(focus.x*(1-shore),.04*shore+focus.y*(1-shore),T.MathUtils.lerp(focus.z,13,shore))
+   actor.root.rotation.set(0,(leaving?0:Math.PI)+(1-turn)*(1.11-(leaving?0:Math.PI)),0)
+   actor.animate(time,1,false,Math.abs(prev-p.z))
+  }
+  const walkView=Math.max(16,9.2/aspect)
+  if(leaving&&path.length){
+   look.set(p.x,1,p.z-2.76)
+   eye.copy(look).add(focus.set(0,walkView*.724,walkView*.934))
+  }else{
+   if(progress>=seaTime)focus.copy(p)
+   const zoom=Math.max(1,.81/aspect)
+   const panor=T.MathUtils.smoothstep(progress,.48,seaTime)
+   const mobile=T.MathUtils.smoothstep(aspect,.45,.925)
+   look.set(focus.x*(1-(.09+.046*panor)*mobile),1.43,focus.z-(1.34+1.94*mobile)-1.45*panor)
+   eye.set(focus.x+(8.59-5.92*panor)*zoom*(.68+.32*mobile),5.57+3.05*panor,focus.z+(8.6+2.9*panor)*zoom)
+   if(leaving)eye.x-=yaw*1.3
+   look.lerp(new T.Vector3(focus.x,1,focus.z-2.76),shore)
+   eye.lerp(new T.Vector3(focus.x,1+walkView*.724,focus.z-2.76+walkView*.934),shore)
+  }
+  if(elapsed>=crossingSeconds){if(leaving)leave();else stand()}
+  return shore
+ }
  function frame(renderer:T.WebGLRenderer,delta:number,peers:readonly Pose[]){
-  const {camera,scene,boat,sites,island,rink,actors,player}=world!
+  const {camera,scene,ferry,fair,sites,island,rink,actors,player}=world!
   const shopping=document.getElementById('baitShop')?.hasAttribute('open')
-  const dt=document.hidden||ui.card.open||shopping?0:Math.min(delta,.25)
+  const now=ctx.now()
+  boarding(peers,now)
+  const shared=party.packet()
+  const dt=document.hidden||(!shared&&(ui.card.open||shopping))?0:Math.min(delta,.25)
+  const rideTime=shared?.start?Math.max(0,(now-shared.start)/1000):elapsed+dt
+  camera.fov=44;camera.up.copy(up)
   time+=dt;elapsed+=dt
   const aspect=camera.aspect=innerWidth/innerHeight
   camera.updateProjectionMatrix()
@@ -310,14 +472,12 @@ export function themePark(ctx:Options){
    look.set(x,y,z);eye.set(x,y+d*v,z+d*w)
   }
   island.tick(time)
-  boat.flap(time)
-  const sail=mode==='ferry'?1-T.MathUtils.smoothstep(elapsed,0,3.1):0
-  boat.root.position.set(-7*sail,-.423+.047*Math.sin(time*2),24.8+10*sail)
-  boat.root.rotation.y=1.02*sail
-  sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined))
+  if(mode!=='ferry'&&mode!=='depart')ferry.tick(time,1,false)
+  let gate=1
+  sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined,mode==='ride'&&i===target?rideTime:undefined))
   if(mode!=='race')rink.idle(time)
-  for(const other of actors.values())if(other!==actor)other.root.visible=false
-  for(const p of peers)if(p.park&&p.zone==='travel'&&mode==='walk'){
+  for(const other of actors.values())if(other!==actor&&!riders.includes(other))other.root.visible=false
+  for(const p of peers)if(p.park&&!p.fair?.start&&p.zone==='travel'&&(mode==='walk'||mode==='snack'||mode==='wait')){
    const other=player(p.role)
    if(other===actor)continue
    scene.add(other.root)
@@ -328,38 +488,64 @@ export function themePark(ctx:Options){
    applyAvatar(other.root,p.avatar)
    dressPlayer(other.root,p.wearing)
    other.animate(time,0,p.wave)
+   if(p.snack)other.snack(p.snack)
   }
   const p=actor.root.position
-  if(mode==='ferry'){
-   actor.ridePose(time,identity)
-   view(boat.root.position.x,1,boat.root.position.z-2.7,Math.max(11,8/aspect),.61,1)
-   eye.x+=4.6
-   if(elapsed>=3.15)stand()
+  if(mode==='ferry'||mode==='depart'){
+   gate=crossing(dt,aspect,mode==='depart')
+  }else if(mode==='snack'){
+   actor.animate(time,0,false)
+   actor.snack({kind:order,age:elapsed})
+   const u=tastingFocus(elapsed),d=Math.max(16,9.2/aspect)
+   actor.root.rotation.y=-.32
+   look.set(p.x,1,p.z-2.76).lerp(focus.set(p.x-Math.min(.48,.281*aspect),1.03,p.z),u)
+   eye.set(p.x,1+d*.724,p.z-2.76+d*.934).lerp(focus.set(p.x+1.37,1.72,p.z+Math.max(3.82,2.73/aspect)),u)
+   if(elapsed>=snackDuration){actor.animate(time,0,false);state('walk')}
   }else if(mode==='race'){
    const {x,z}=ui.input()
-   const result=rink.step(dt,x,z,boost)
+   const remotes=shared?.members.map(id=>{
+    const peer=peers.find(p=>p.role===id)
+    return peer&&party.match(peer)?.bumper
+   })
+   const result=rink.step(dt,x,z,boost,remotes,ui.angle())
+   camera.fov=ui.angle()===1?78:ui.angle()===2?63:44
    boost=false
    ui.info.textContent=Math.ceil(result.remaining)+'초 · '+result.score+'점'
    ui.action.disabled=!result.boostReady
    ui.action.textContent=result.boostReady?'부스트':'충전 중'
    if(elapsed>4)ui.hint.textContent=''
    view(0,.4,-5,Math.max(21,25/aspect),.858,.61)
-   if(result.done){
+   rink.camera(ui.angle(),eye,look)
+   if(result.done&&!lastFrame)lastFrame=now
+   if(result.done&&(!shared||slot>0||now-lastFrame>=2500)&&!ui.card.open){
     const earned=earnTickets(park,result.score)
     save();stand(4)
     ui.race(park.best,race,result.score,earned)
    }
+  }else if(mode==='coaster'){
+   const ride=world!.coaster.tick(rideTime,slot,ui.angle(),camera,eye,look)
+   ui.info.textContent=Math.round(ride.speed*3.6)+' km/h · '+riders.length+'인'
+   if(ride.done){stand(8);message('한 바퀴 완주!')}
   }else if(mode==='ride'){
    const site=sites[target]!.ride()!
-   const spin=park.sites[target]==='carousel'
-   if(spin)actor.ridePose(time,identity)
-   else actor.animate(time,0,true)
-   site.seat.getWorldPosition(focus)
+   const spin=playing==='carousel'
+   for(const r of riders){
+    r.root.visible=r!==actor||ui.angle()===0
+    if(spin)r.ridePose(time,identity)
+    else r.animate(time,0,true)
+   }
+   actor.root.getWorldPosition(focus)
    site.root.getWorldPosition(look)
    const dx=focus.x-look.x,dz=focus.z-look.z
    look.lerp(focus,spin?.95:.65);look.y=focus.y+.85
    if(spin)eye.copy(look).add(new T.Vector3(dx,.62,dz).normalize().multiplyScalar(5.6))
    else eye.copy(look).add(new T.Vector3(1.96,1.8,Math.max(9.7,6.4/aspect)))
+   if(ui.angle()){
+    camera.fov=73
+    actor.root.localToWorld(eye.set(0,1.62,.2))
+    actor.root.localToWorld(look.set(0,1.06,4))
+    if(playing==='ship')camera.up.applyQuaternion(site.seat.getWorldQuaternion(new T.Quaternion()))
+   }
   }else if(mode==='build'){
    const base=parkPads[target]!
    const k=Math.min(1,elapsed/constructionSeconds)
@@ -369,13 +555,18 @@ export function themePark(ctx:Options){
    if(k>=1){state('walk');interact(target)}
   }else{
    if(mode==='chop')chop(Date.now())
-   else if(!ui.card.open&&!shopping)walk(dt)
-   view(p.x*.91,1,p.z-1.7,Math.max(16,9.2/aspect),.88,.82)
+   else if(mode==='walk'&&!ui.card.open&&!shopping&&!atTable())walk(dt)
+   view(p.x,1,p.z-2.76,Math.max(16,9.2/aspect),.724,.934)
   }
+  fair.tick(time,gate,mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
+  camera.updateProjectionMatrix()
   camera.position.copy(eye)
   camera.lookAt(look)
+  const fog=scene.fog
+  if(mode==='coaster'&&ui.angle()===3)scene.fog=null
   renderer.render(scene,camera)
+  scene.fog=fog
  }
- return {open,enter,frame,walking:()=>mode==='walk',point:()=>actor.root}
+ return {open,enter,frame,packet,snack:()=>mode==='snack'?{kind:order,age:elapsed}:undefined,walking:()=>mode==='walk'||mode==='snack'||!!party.packet(),point:()=>actor.root}
 }

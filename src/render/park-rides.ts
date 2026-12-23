@@ -466,7 +466,7 @@ export function parkRide(parent:T.Object3D,kind:Ride){
  root.name='park-'+kind
  const {tick:move,seat,seats}=kind==='wheel'?wheel(root):kind==='carousel'?carousel(root):ship(root)
  let site:ReturnType<typeof worksite>|undefined,started=0
- function tick(t:number,building?:number){
+ function tick(t:number,building?:number,aboard?:number){
   if(building!==undefined){
    started=t-building+releaseAt
    if(building<constructionSeconds){
@@ -476,7 +476,7 @@ export function parkRide(parent:T.Object3D,kind:Ride){
     if(building<=releaseAt)return
    }else site?.finish()
   }else site?.finish()
-  move(Math.max(0,t-started))
+  move(aboard??Math.max(0,t-started))
  }
  tick(0)
  return {root,tick,seat,seats}

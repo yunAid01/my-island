@@ -35,6 +35,20 @@ body.park-playing #game>:not(canvas),body.park-playing #chatToggle{visibility:hi
 #parkCard button:disabled{background:#e9d9b5;color:#79583f}
 #parkCard [data-park-close],#parkCard [data-build=remove]{background:#ffe9ba;color:#6e3e30}
 #parkCard [data-board],#parkCard [data-race]{background:#754c93}
+#funfair .quick{max-height:calc(100dvh - 225px);overflow:auto;padding-bottom:5px;scrollbar-width:thin}
+#funfair .quick [data-park-go="8"]{background:#a52d49}
+#funfair .quick [data-park-go="7"]{background:#654594}
+#funfair .quick [data-park-go="6"]{background:#97541d}
+#funfair .lens{position:absolute;right:14px;bottom:calc(var(--safe) + 58px);display:flex;gap:5px;max-width:92%;flex-wrap:wrap;justify-content:end}
+#funfair .lens button{min-height:36px;font-size:13px;padding:6px 10px;background:#213452d9}
+#funfair .lens button[aria-pressed=true]{background:#ffdb85;color:#4c3735}
+#funfair .invite{position:absolute;left:12px;bottom:calc(var(--safe) + 125px);max-width:90vw;display:flex;flex-wrap:wrap;gap:4px}
+#funfair .invite button{background:#873649;font-size:13px;padding:7px 11px}
+#parkCard .capacity{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0 12px}
+#parkCard .capacity button{margin:0;padding:9px 4px;background:#efe4c7;color:#684339}
+#parkCard .capacity button[aria-pressed=true]{color:white;background:#126960}
+#parkCard .capacity button:disabled{opacity:.49}
+#parkCard small{display:block;font-size:12px;margin:8px 2px;word-break:keep-all}
 #funfair [hidden]{display:none!important}
 @media(max-width:620px),(max-height:510px){
  #funfair .pass strong{font-size:14px}#funfair .pass svg{width:27px}
@@ -46,12 +60,12 @@ body.park-playing #game>:not(canvas),body.park-playing #chatToggle{visibility:hi
  #funfair .act{font-size:15px}#funfair .stick{height:88px}
 }
 `
-export function parkPanel(openBait:()=>void){
+export function parkPanel(openBait:()=>void,online:boolean){
  const hud=document.createElement('div'),card=document.createElement('dialog')
  hud.id='funfair';card.id='parkCard';hud.hidden=true
  hud.innerHTML='<style>'+css+'</style><div class="bar"><div class="pass">'+wheel+
- '<div><strong>꾸익꾸익 에버랜드</strong><output></output></div></div><button class="return">본섬 복귀</button></div>'+
- '<div class="quick"></div><div class="hint"></div><div class="controls"><div class="stick"><i></i></div><button class="act"></button></div>'
+ '<div><strong>에버랜드</strong><output></output></div></div><button class="return">본섬 복귀</button></div>'+
+ '<div class="quick"></div><div class="invite"></div><div class="lens"></div><div class="hint"></div><div class="controls"><div class="stick"><i></i></div><button class="act"></button></div>'
  document.body.append(hud,card)
  card.setAttribute('aria-labelledby','parkTitle')
  const get=(s:string)=>hud.querySelector<HTMLElement>(s)!
@@ -73,7 +87,7 @@ export function parkPanel(openBait:()=>void){
  stick.onlostpointercapture=clear
  window.addEventListener('blur',clear)
  function key(e:KeyboardEvent){
-  if(hud.hidden||card.open||document.getElementById('baitShop')?.hasAttribute('open'))return
+  if(hud.hidden||card.open||document.querySelector('#baitShop[open],#fairTable[open]'))return
   e.stopPropagation()
   if(e.code==='Escape'||e.code==='Space'){
    e.preventDefault()
@@ -103,11 +117,52 @@ export function parkPanel(openBait:()=>void){
   return b
  }
  function dismiss(){button('돌아가기',()=>{}).dataset.parkClose=''}
+ let count=1
+ function seats(){
+  count=1
+  const row=document.createElement('div')
+  row.className='capacity';row.setAttribute('role','group');row.setAttribute('aria-label','탑승 인원')
+  for(let n=1;n<=4;n++){
+   const b=document.createElement('button')
+   b.textContent=n+'인';b.dataset.seats=String(n);b.disabled=!online&&n>1
+   b.setAttribute('aria-pressed',String(n===1))
+   b.onclick=()=>{
+    count=n
+    for(const item of row.children)item.setAttribute('aria-pressed',String(item===b))
+   }
+   row.append(b)
+  }
+  const note=document.createElement('small')
+  note.textContent=online?'둘 이상이면 에버랜드에 있는 친구가 합류할 때까지 기다려요.':'친구와 같이 타려면 각자 온라인으로 접속해 주세요.'
+  card.append(row,note)
+ }
+ const lens=get('.lens'),invite=get('.invite')
+ let angle=0
+ function views(labels:string[]){
+  lens.replaceChildren()
+  angle=0
+  labels.forEach((s,i)=>{
+   const b=document.createElement('button')
+   b.textContent=s;b.dataset.lens=String(i)
+   b.setAttribute('aria-pressed',String(i===0))
+   b.onclick=()=>{
+    angle=i
+    for(const item of lens.children)item.setAttribute('aria-pressed',String(item===b))
+   }
+   lens.append(b)
+  })
+ }
+ function coaster(run:()=>void){
+  dialog('별빛 롤러코스터','성 위로 올라갔다가 바다를 가로질러요! 탑승 중 시점을 바꿀 수 있어요.')
+  seats()
+  button('출발하기',run).dataset.coaster=''
+  dismiss()
+ }
  function build(park:Park,i:number,board:()=>void,install:(kind:RideKind|null)=>void){
   const current=park.sites[i],balance=park.tickets+(current?price[current]:0)
   dialog((i+1)+'번 자리 · '+(current?rideNames[current]:'놀이기구 짓기'),current?
    '교체하거나 철거하면 기존 티켓 '+price[current]+'장을 전부 돌려받아요.':'범퍼카를 완주하면 점수에 따라 티켓을 받아요. 내 공원은 이 기기에 저장돼요.')
-  if(current)button('지금 타기',board).dataset.board=current
+  if(current){seats();button('지금 타기',board).dataset.board=current}
   for(const kind of ['wheel','carousel','ship'] as const){
    if(kind===current)continue
    const b=button(rideNames[kind]+(current?'로 교체':' 짓기')+' · 티켓 '+price[kind]+'장',()=>install(kind))
@@ -120,14 +175,15 @@ export function parkPanel(openBait:()=>void){
  function race(best:number,run:()=>void,score?:number,earned=0){
   dialog(score===undefined?'범퍼카 경기장':score+'점 · 티켓 '+earned+'장 획득',
    '최고 기록 '+best+'점 · 45초 동안 노란 화살표가 내 차예요. 방향키나 조이스틱으로 달려 상대 차를 들이받으면 1점! 달리면서 스페이스바나 부스트를 눌러 보세요.')
+  seats()
   button(score===undefined?'경기 시작':'한 번 더!',run).dataset.race=''
   dismiss()
  }
  function routes(p:Park,go:(n:number)=>void){
   quick.replaceChildren()
-  for(const n of [4,0,1,2,3]){
+  for(const n of [8,4,7,6,0,1,2,3]){
    const b=document.createElement('button'),site=p.sites[n]
-   b.textContent=n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
+   b.textContent=n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
    b.dataset.parkGo=String(n)
    if(n<4)b.style.background=colors[n]!
    b.onclick=()=>go(n)
@@ -138,5 +194,5 @@ export function parkPanel(openBait:()=>void){
   supplies.dataset.parkStore='';supplies.textContent='미끼 매점';supplies.onclick=()=>{clear();openBait()}
   quick.append(grove,supplies)
  }
- return {hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
+ return {coaster,views,invite,count:()=>count,angle:()=>angle,hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
 }

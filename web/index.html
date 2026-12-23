@@ -263,6 +263,9 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #game.working :is(aside,footer,#pad,#note,#encounter){display:none}
 @media(max-width:520px){#studio{padding:12px}footer{max-width:58vw}}
 #game.walking :is(aside,footer button:not(#stopWalk),#encounter,#tips),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#tips,#note),#game:not(.walking) #stopWalk{display:none}
+#game.firPortrait>:is(aside,header,#handTools,#leftHUD,footer,#tips,#encounter,#note){display:none!important}
+#game.firPortrait #pad{opacity:.48}
+#firBack{position:absolute;right:4vw;bottom:max(4vh,env(safe-area-inset-bottom));min-height:44px;background:#126550;color:#fffbe8;border:2px solid #ffefce;border-radius:30px;box-shadow:0 4px #1936344d}
 #use,#stopWalk{background:#15796b;color:white}
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
@@ -535,7 +538,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  <p id="error" role="alert"></p>
 </form>
 </main></section>
-<section id="game" hidden><canvas id="view"></canvas>
+<section id="game" hidden><canvas id="view"></canvas><button id="firBack" hidden>감상 마치기</button>
 <div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="quests" aria-haspopup="dialog">퀘스트 북</button><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체통</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
 <aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 안 지도</button><button id="portGuide">항구 직원</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>

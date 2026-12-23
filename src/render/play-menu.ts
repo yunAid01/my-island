@@ -104,7 +104,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  const park=document.createElement('button')
  park.id='visitPark'
- park.textContent='꾸익꾸익 에버랜드 · 배 타기'
+ park.textContent='에버랜드 · 배 타기'
  park.onclick=()=>{
   if(!atHome()||!visitPark)return
   menu.close();visitPark()
