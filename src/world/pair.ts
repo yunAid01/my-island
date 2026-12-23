@@ -1,3 +1,4 @@
+import {fits} from './rare-weapons.ts'
 import {concessions} from './theme-park.ts'
 import {validRide,type RidePack} from './ride-party.ts'
 import {validTable,type TablePacket} from './fair-table.ts'
@@ -21,12 +22,13 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number}
-export type Pose={fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
+export type Pose={relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
  room?:RoomKey,park?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
 const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
+roomFields.add('relic')
 roomFields.add('table')
 roomFields.add('fair')
 roomFields.add('hammerOff')
@@ -38,6 +40,7 @@ export function publicPose(p:Pose):Pose{
  const fishing=f&&{phase:f.phase,net:f.net,level:f.level,seconds:f.seconds,distance:f.distance,species:f.species}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
+  ...(fits(p.relic,tool)?{relic:p.relic}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
@@ -62,6 +65,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  const p=value as Pose
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&!(paired&&p.role===(role^1))&&Object.keys(p).some(key=>!roomFields.has(key)))return null
+ if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
