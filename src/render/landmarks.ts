@@ -1,3 +1,4 @@
+import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {settle} from '../world/community.ts'
 import {span} from '../world/harbor.ts'
 import {coast} from '../world/home.ts'
@@ -10,6 +11,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
  const lots=settle(id,seed).residents
  const retreat=id==='home'?null:retreatSites(id,seed)
+ const landmark=id==='home'?null:skylineSite(id,seed)
  const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
  let n=seed+136
  const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
@@ -19,7 +21,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
   // Consume the same random draws even when a prop is outside the visible set.
-  if(!fixed&&retreat&&retreatReserved(retreat,x*span,z*span))g.removeFromParent()
+  if(!fixed&&(retreat&&retreatReserved(retreat,x*span,z*span)||
+    landmark&&skylineReserved(landmark,x*span,z*span,id==='lava'?5.4:4.2)))g.removeFromParent()
   if(id==='amazon'||id==='ice'||id==='deep'||id==='squirrel'&&x!==0)g.scale.set(.4,.75,.4)
   return g
  }

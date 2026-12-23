@@ -1,3 +1,4 @@
+import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {waterfall} from './waterfall.ts'
 import {skyFor} from './daylight.ts'
 import * as T from 'three'
@@ -10,7 +11,7 @@ import {batch,box,group,oval,shape} from './toys.ts'
 export function skyGarden(parent:T.Object3D,seed:number){
  const time={value:0}
  const props=group(parent)
- const retreat=retreatSites('sky',seed)
+ const retreat=retreatSites('sky',seed),landmark=skylineSite('sky',seed)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
  const stone=new T.DodecahedronGeometry(1,0)
  const hoop=new T.TorusGeometry(1,.085,8,48)
@@ -20,7 +21,8 @@ export function skyGarden(parent:T.Object3D,seed:number){
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase)
   const g=group(props,x,h,z)
-  const reserved=(u:number,v:number)=>retreatReserved(retreat,(x+u)*span,(z+v)*span)
+  const reserved=(u:number,v:number)=>retreatReserved(retreat,(x+u)*span,(z+v)*span)||
+   skylineReserved(landmark,(x+u)*span,(z+v)*span,3)
   const temple=x===-1||h>4,falls=temple||x===-8
   for(let j=0;j<r*13;j++){
    const a=j*2.4,d=r*rim(a,phase)
@@ -67,8 +69,9 @@ export function skyGarden(parent:T.Object3D,seed:number){
    }
   }
   if(temple){
-   const ruin=group(g,0,.065,-.66)
-   ruin.scale.setScalar(x===-1?1:.62)
+   // Keep the central arch below the sight line from the harp terrace.
+   const ruin=group(g,0,.065,x===-1?0:-.66)
+   ruin.scale.setScalar(x===-1?.52:.62)
    for(let k=0;k<4;k++)box(ruin,0xf0d49e,0,k*.21,0,4.3-.38*k,.24,2.75-.36*k)
    for(const side of [-1,1]){
     const col=group(ruin,side*1.25,.8,0)

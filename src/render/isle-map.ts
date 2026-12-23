@@ -1,3 +1,5 @@
+import {bottaCenter,bottaSpot} from '../world/botta-village.ts'
+import {garageCenter,garageSpot} from '../world/village-garage.ts'
 import {ids,names,height,type Region} from '../world/terrain.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {peaks} from '../world/sky.ts'
@@ -10,7 +12,7 @@ import {stageCenter} from '../world/concert.ts'
 import {meadows} from '../world/meadow.ts'
 import {depthAt} from '../world/basins.ts'
 import {exhibit} from '../world/waters.ts'
-import {skylineSites} from '../world/skyline.ts'
+import {skylineSite} from '../world/skyline.ts'
 import {barbecueCenter,barbecueSpot} from '../world/barbecue.ts'
 import {tailorCenter,tailorSpot} from '../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../world/boksul-yard.ts'
@@ -29,7 +31,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  const p=peer()
  if(!p)return {status:'접속을 기다리는 중'}
  if(p.zone==='room')return {status:'집 안에 있어요'}
- if(p.zone==='travel')return {status:'항해 중이에요'}
+ if(p.zone==='travel')return {status:p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
  const place=title(p.zone)+(p.zone===id?' · 다른 지형':'')
  return {status:place+' · '+(id==='home'?'왼쪽 위 이름을 눌러 따라가세요':'본섬으로 돌아가서 합류하세요')}
@@ -50,6 +52,9 @@ function projection(id:Region){
 const places={
  barbecue:{label:'바비큐장',ink:'#ae4834'},
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
+ botta:{label:'보따 마을',ink:'#a74838'},
+ landmark:{label:'명소',ink:'#625195'},
+ garage:{label:'차고',ink:'#186681'},
  nursery:{label:'유치원',ink:'#236b54'},
  house:{label:'별장',ink:'#9c5933'},
  plot:{label:'텃밭',ink:'#236b54'},
@@ -60,13 +65,17 @@ export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
-  {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot}
+  {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
+  {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
+  {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot}
  ]
- const sites=retreatSites(id,seed)
- return (['house','plot','arena'] as const).map(key=>{
+ const sites=retreatSites(id,seed),site=skylineSite(id,seed)
+ const list:Guide[]=(['house','plot','arena'] as const).map(key=>{
   const marker=sites[key]
   return {key,...places[key],marker,goal:{x:marker.x,z:marker.z+2.6}}
  })
+ list.push({key:'landmark',ink:places.landmark.ink,label:site.name,marker:site,goal:site.goal})
+ return list
 }
 // Canvas coordinates, with half-widths and half-heights around each centre.
 type Area={u:number,v:number,w:number,h:number}
@@ -182,9 +191,6 @@ function paper(id:Region,seed:number){
    c.fillStyle='#925742';c.fillRect(a-4,b-3,8,6)
    for(const side of [-1,1])dot(c,a+1.7*side,b-1,1.65,'#bdf369')
   }
- }else{
-  const spot=skylineSites[id]
-  label('✦ '+spot.name,x(spot.x),z(spot.z))
  }
  if(id==='sky')for(const [a,b] of peaks){
   if(a===-1)continue

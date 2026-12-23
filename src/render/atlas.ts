@@ -87,11 +87,11 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
     update=t=>{drift(t);flow(t)}
    }
    else landmarks(remote,id,seed)
-   const monument=skyline(remote,id)
+   const monument=skyline(remote,id,seed)
    visit=community(remote,id,seed)
    const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
-   const reveal=sight(remote,actors)
+   const reveal=sight(remote,actors,id==='home'?undefined:remote.getObjectByName(skylineSites[id].name))
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
    update=t=>{
     landscapeFrame(t);monument(t);air(t);pool?.(t);flag(t)

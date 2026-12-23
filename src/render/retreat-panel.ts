@@ -1,3 +1,4 @@
+import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
 import {seatNames} from './island-storage.ts'
 import {ground} from '../world/journey.ts'
 import {nearRetreat,retreatBlocked,retreatSites,type RetreatSites} from '../world/retreat-sites.ts'
@@ -92,7 +93,7 @@ function text(el:HTMLElement,s:string){
 }
 
 export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>number,tool:()=>Tool,
- ctx:{scene:Scene,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
+ ctx:{scene:Scene,avatar?:()=>string|undefined,tend:ReturnType<typeof workshop>['tendVilla'],player:()=>Object3D,reset:()=>void,notice:(s:string)=>void}){
  const style=element('style',document.head)
  style.textContent=css
  const panel=element('dialog',document.body)
@@ -142,6 +143,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
  let battle:ReturnType<typeof hollow>|undefined,finished=false
+ let landmark:SkylineSite|undefined
  let prior:Retreat|undefined
  function farm(action:'plant'|'water'|'harvest'){
   if(!sites)return
@@ -184,7 +186,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed})
+  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,avatar:ctx.avatar?.()})
   finished=false
   panel.setAttribute('aria-label',retreats[id].dungeon)
   panel.style.setProperty('--accent','#'+retreats[id].accent.toString(16).padStart(6,'0'))
@@ -234,20 +236,21 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  return {
   nearby,
-  blocked:(x:number,z:number)=>!!sites&&retreatBlocked(sites,x,z),
+  blocked:(x:number,z:number)=>(!!sites&&retreatBlocked(sites,x,z))||(!!landmark&&skylineBlocked(landmark,x,z)),
   open:()=>panel.open,
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
     if(battle)back()
     view.dispose()
-    view=sites=prior=undefined
+    view=sites=prior=landmark=undefined
     gift.hidden=true
    }
    if(region==='home')return
    if(!view){
     id=region;seed=variant
     sites=retreatSites(region,seed)
+    landmark=skylineSite(region,seed)
     view=retreatScenery(ctx.scene,region,seed)
    }
    view.tick(t,prior??store.state(region),Date.now(),!!battle)

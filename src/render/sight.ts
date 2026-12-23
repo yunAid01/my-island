@@ -1,14 +1,16 @@
 import * as T from 'three'
 
-// Only discard foliage fragments between the eye and a walker, in view space.
-export function sight(root:T.Object3D,actors:T.Group[]){
+// Only discard foliage and landmark fragments between the eye and a walker, in view space.
+export function sight(root:T.Object3D,actors:T.Group[],landmark?:T.Object3D){
  const leaves=new Set([0x15604b,0x298957,0x8ac345,0x7bbb47,0x30845b,0x189767,0x77c448,0xffc7af,0xff8991,0xec6377,0xe5792c,0xffbb38,0xc6472b])
  const enabled={value:0}
  root.traverse(o=>{
-  if(!(o instanceof T.InstancedMesh)||!leaves.has(o.material.color.getHex()))return
-  const material:T.MeshStandardMaterial=o.material.clone()
-  o.material=material
-  o.userData.ownMaterial=true
+  if(!(o instanceof T.Mesh))return
+  if(o instanceof T.InstancedMesh&&leaves.has(o.material.color.getHex())){
+   o.material=o.material.clone()
+   o.userData.ownMaterial=true
+  }else if(o.parent!==landmark||!(o.material instanceof T.MeshStandardMaterial))return
+  const material:T.MeshStandardMaterial=o.material
   material.onBeforeCompile=shader=>{
    shader.uniforms.walkers={value:actors.map(a=>a.position)}
    shader.uniforms.reveal=enabled
