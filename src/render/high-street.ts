@@ -3,7 +3,7 @@ import {walkingHosts} from './botta.ts'
 import {bottaHomes} from '../world/botta-village.ts'
 import {atStore,duty,order,price,shops} from '../world/high-street.ts'
 import {buyDecor,decorShop} from '../world/village-decor.ts'
-import {furnishings,buyFurniture} from '../world/furniture.ts'
+import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Friendship} from '../world/conversation.ts'
 import {furnitureModel} from './furniture.ts'
@@ -113,7 +113,8 @@ function displayCase(){
  }
  return {select,canvas:renderer.domElement,turn:()=>{if(item)item.rotation.y+=Math.PI/2;renderer.render(scene,lens)}}
 }
-type Service={stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void}
+const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기']
+type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void}
 export function highStreet(home:T.Scene,ctx:Service){
  const cafe=storefront(home,0)
  storefront(home,1)
@@ -121,7 +122,9 @@ export function highStreet(home:T.Scene,ctx:Service){
  panel.id='highStreet'
  panel.innerHTML=`<style>
  #highStreet{background:#fff7e2;color:#5e3828;border:4px solid #fffdef;border-radius:27px;box-shadow:0 6px #ce9d5b;max-height:89dvh;width:min(450px,92vw);padding:15px;word-break:keep-all}
- #highStreet header{position:static;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+ #highStreet header{position:static;background:none;box-shadow:none;padding:0;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+ #highStreet select{max-width:64%;font:inherit;font-size:15px;font-weight:bold;color:#1e604f;border:1px solid #c9ceb2;background:#fffdf1;border-radius:10px;padding:8px}
+ #highStreet .tip{font-size:14px;text-align:center;margin:4px;color:#22705a;font-weight:bold}
  #highStreet strong{font-size:20px}
  #highStreet p{font-size:15px;line-height:1.55;margin:8px 0}
  #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:15px}
@@ -130,9 +133,9 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
  #highStreet.coffee{margin:auto auto max(5vh,16px)}
- </style><header><strong></strong><button type="button">닫기</button></header><main></main><output aria-live="polite"></output>`
+ </style><header><strong></strong><button type="button">닫기</button></header><div class="shelves"></div><output aria-live="polite"></output>`
  document.body.append(panel)
- const heading=panel.querySelector('strong')!,body=panel.querySelector('main')!,status=panel.querySelector('output')!
+ const heading=panel.querySelector('strong')!,body=panel.querySelector<HTMLDivElement>('.shelves')!,status=panel.querySelector('output')!
  panel.querySelector('button')!.onclick=()=>panel.close()
  panel.onclose=ctx.reset
  let hosts:ReturnType<typeof walkingHosts>|undefined,preview:ReturnType<typeof displayCase>|undefined
@@ -175,22 +178,35 @@ export function highStreet(home:T.Scene,ctx:Service){
   preview.select(inside,i)
   const line=row()
   button(line,'이전',()=>{status.textContent='';catalog(inside,(i+list.length-1)%list.length)})
-  const name=document.createElement('b');name.textContent=(i+1)+' / '+list.length+'  '+item.name;line.append(name)
+  const name=document.createElement('select')
+  name.setAttribute('aria-label',inside?'가구 목록':'소품 목록')
+  list.forEach((v,j)=>name.add(new Option((j+1)+'. '+v.name,String(j))))
+  name.value=String(i)
+  name.onchange=()=>{status.textContent='';catalog(inside,Number(name.value))}
+  line.append(name)
   button(line,'다음',()=>{status.textContent='';catalog(inside,(i+1)%list.length)})
   const s=ctx.stock()
+  const locked=inside?furnitureAvailable(i,Date.now(),ctx.chapters()):''
+  if(inside){
+   const tip=document.createElement('p'),piece=furnishings[i]!
+   tip.className='tip'
+   tip.textContent=(i===19?'겨울 한정 · ':i===20?'축제 선물 · ':'')+uses[i]+'　'+piece.w+' × '+piece.d+' m'
+   body.append(tip)
+  }
   const help=document.createElement('p')
-  help.textContent=(inside?'한 번 사면 방마다 하나씩 놓을 수 있어. 집 안에서 꾸미기를 열어 봐.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
+  help.textContent=(inside?'집 꾸미기에서 방마다 하나씩 꺼내 놓을 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
   body.append(help)
   const actions=row()
   const owned=inside&&s.furniture?.includes(i)
-  const buy=button(actions,owned?'보유 중':item.price+'마일 구매',()=>{
+  if(locked&&!owned)help.textContent=locked
+  const buy=button(actions,owned?'보유 중':!item.price?'선물 받기':item.price+'마일 구매',()=>{
    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
-   const error=inside?buyFurniture(s,i):buyDecor(s,i)
+   const error=inside?buyFurniture(s,i,Date.now(),ctx.chapters()):buyDecor(s,i)
    if(error){status.textContent=error;return}
    status.textContent=ctx.save()?item.name+' 구입 완료!':'이번 접속 동안만 보관해.'
    catalog(inside,i)
   })
-  buy.className='buy';buy.disabled=!!owned
+  buy.className='buy';buy.disabled=!!owned||!!locked
   if(!inside)button(actions,'마을 꾸미기',()=>{panel.close();ctx.decorate()})
  }
  function open(i:0|1){

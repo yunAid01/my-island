@@ -1,4 +1,6 @@
 import {onHarvest} from './render/harvest-events.ts'
+import {streetLamp} from './render/street-light.ts'
+import {furnitureExtras} from './render/furniture-extras.ts'
 import {highStreet} from './render/high-street.ts'
 import {shops,storeBlocked} from './world/high-street.ts'
 import {clearForge} from './world/forge-site.ts'
@@ -53,7 +55,7 @@ import {wrapHeading} from './world/stride.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
-import {readSpot,resumeOnMap} from './world/resume.ts'
+import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startProfile} from './render/profile.ts'
 import {islandChat} from './render/chat.ts'
@@ -78,6 +80,7 @@ import {workshop} from './render/workshop.ts'
 import {frameConstruction} from './render/construction.ts'
 import {fishingPool} from './render/pond.ts'
 import {fishing} from './render/fishing.ts'
+import {walkCamera} from './render/walk-camera.ts'
 import {viewYaw,walkingAxes} from './world/view.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
@@ -213,7 +216,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return street.opened()||kiosk.open()||convoy.open()||fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(firPortrait){
   setFir(false)
@@ -251,6 +254,7 @@ window.onkeydown=e=>{
  if(e.code==='KeyG'){belt.show();return}
  if(e.code==='KeyJ'){el('quests').click();return}
  if(e.code==='KeyM'){localMap.show();return}
+ if(e.code==='KeyR'){orbit.reset();return}
  if(e.code==='KeyT'){studio.show();return}
  if(e.code==='KeyE'){
   const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())
@@ -347,7 +351,8 @@ const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:activ
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest)
 const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where)
 onHarvest(jobs.harvest)
-const street=highStreet(home,{stock:studio.state,save:studio.save,meet:jobs.meet,locked:()=>!!profile?.locked(),
+const pathLamp=streetLamp(home)
+const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:studio.save,meet:jobs.meet,locked:()=>!!profile?.locked(),
  reset:()=>{reset();rides.dismount();fun.clear()},decorate:()=>studio.decor.show(),
  snack:kind=>{skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}}
 })
@@ -360,6 +365,9 @@ if(profile){
  try{for(const i of [0,1])tools[i]=availableTool(islandStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
 }
 const tailor=tailorMenu(profile,()=>active,studio.state(),studio.save,notice,choices.get)
+const extras=furnitureExtras({stock:studio.state,save:studio.save,locked:()=>!!profile?.locked(),
+ dress:()=>tailor.show(),notice:room.notice,taste:room.taste})
+room.setExtras(extras)
 function hold(tool:Tool){
   tools[active]=tool
   if(profile){profile.state.tool=tool;profile.change()}
@@ -400,8 +408,8 @@ function captureSpot(){
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
- if(zone===prev.zone&&seed===prev.seed&&Math.hypot(x-prev.x,z-prev.z)<.01&&Math.abs(wrapHeading(a.rotation.y-prev.yaw))<.01)return
- const next=readSpot({zone,seed,x:round(x),z:round(z),yaw:round(wrapHeading(a.rotation.y))})
+ if((zone==='home'||prev.route===routeVersion)&&zone===prev.zone&&seed===prev.seed&&Math.hypot(x-prev.x,z-prev.z)<.01&&Math.abs(wrapHeading(a.rotation.y-prev.yaw))<.01)return
+ const next=readSpot({zone,seed,route:routeVersion,x:round(x),z:round(z),yaw:round(wrapHeading(a.rotation.y))})
  if(next){profile.state.spot=next;profile.change()}
 }
 const islandSeconds=islandClock()
@@ -458,7 +466,7 @@ const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsed
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const pair=live?together(live.partner,
  ()=>!fair.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others):null
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0):null
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(walks.busy()||tour.trip.busy()||tour.visible()||room.inside()||angler.busy()||studio.working())return
  if(peer.zone==='room'||peer.zone==='travel')return
@@ -520,7 +528,8 @@ let homes:{x:number,z:number}[]=[]
 const label=el('encounter')
 let conversation=0,groupFraming=0
 const visitEye=new T.Vector3(),visitAim=new T.Vector3()
-const closeView=new T.Vector3(Math.sin(viewYaw),Math.tan(Math.PI/6),Math.cos(viewYaw)).normalize()
+const orbit=walkCamera(el('view'),()=>!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!room.inside()&&!residents.cottage.inside()&&!firPortrait&&!document.querySelector('dialog[open]'))
+const closeView=new T.Vector3()
 const farView=new T.Vector3(0,18,20)
 let slowDraw=false
 function frame(){
@@ -598,6 +607,7 @@ function frame(){
  water(worldTime);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);if(home.visible){homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
+  pathLamp(wallTime)
   street.tick(t,Math.hypot(me.position.x-shops[0].x,me.position.z-shops[0].z)<16)
   showroom.tick(t,me.position,studio.state(),rides.current(),rides.preview())
  }
@@ -672,7 +682,7 @@ function frame(){
  el('leap').hidden=sailing||tour.trip.where()!=='moon'
  if(el('tips').dataset.region!==tour.trip.where()){
   el('tips').dataset.region=tour.trip.where()
-  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'방향키로 이동　 Space 가까운 곳과 상호작용　 G 도구 교체　 F 도구 사용　 M 길 찾기　 J 퀘스트 북'
+  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'방향키 이동　Space 사용　G 도구　F 실행　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
@@ -798,7 +808,8 @@ function frame(){
  convoy.draw(t)
  const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
- residents.performance(t,dt,!!onStage&&!shot)
+ const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
+ residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot)
  const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>scenery(x,z)?null:ground(id,tour.trip.seed(),x,z)
  movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
@@ -828,6 +839,9 @@ function frame(){
  else focus.z-=.92
  target.lerp(focus,1-Math.exp(-(walks.busy()?elapsed:dt)*5))
  lens.position.copy(target)
+ const offset=orbit.angles()
+ closeView.set(Math.sin(viewYaw+offset.yaw),Math.tan(Math.PI/6+offset.pitch),Math.cos(viewYaw+offset.yaw)).normalize()
+ farView.set(Math.sin(offset.yaw),Math.tan(Math.atan2(18,20)+offset.pitch),Math.cos(offset.yaw)).setLength(Math.hypot(18,20))
  if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect)*(vehicle==='dragon'?1.26:1))
  else lens.position.add(farView)
  let aim=target

@@ -84,5 +84,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:book.harvest,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:book.harvest,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }
