@@ -1,3 +1,4 @@
+import {waymarks} from './island-roads.ts'
 import {islandForest} from './island-forest.ts'
 import type {Passenger} from './together.ts'
 import {fishingPool} from './pond.ts'
@@ -95,7 +96,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
    visit=community(remote,id,seed)
    const pool=fishingPool(remote,id,seed)
    const flag=pier(remote,id,seed)
-   if(id!=='home')forest.show(id,seed)
+   if(id!=='home'){forest.show(id,seed);waymarks(remote,id,seed)}
    const reveal=sight(remote,actors,id==='home'?undefined:remote.getObjectByName(skylineSites[id].name))
    const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(remote,id,seed)
    update=t=>{

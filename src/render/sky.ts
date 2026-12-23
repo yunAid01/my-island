@@ -1,3 +1,6 @@
+import {forgeSite,forgeReserved} from '../world/forge-site.ts'
+import {islandPaths} from '../world/island-paths.ts'
+import {trailTexture} from './island-roads.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {waterfall} from './waterfall.ts'
 import {skyFor} from './daylight.ts'
@@ -10,6 +13,8 @@ import {batch,box,group,oval,shape} from './toys.ts'
 
 export function skyGarden(parent:T.Object3D,seed:number){
  const time={value:0}
+ const forge=forgeSite('sky',seed)
+ const roads=islandPaths('sky',seed),mask=trailTexture('sky',seed)
  const props=group(parent)
  const retreat=retreatSites('sky',seed),landmark=skylineSite('sky',seed)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
@@ -19,9 +24,9 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  for(const [x,z,r,h] of peaks){
   const phase=seed*2.4+x+z
-  mesa(group(parent,x,h,z),r,phase)
+  mesa(group(parent,x,h,z),r,phase,mask)
   const g=group(props,x,h,z)
-  const reserved=(u:number,v:number)=>retreatReserved(retreat,(x+u)*span,(z+v)*span)||
+  const reserved=(u:number,v:number)=>forgeReserved(forge,(x+u)*span,(z+v)*span,2.9)||roads.near((x+u)*span,(z+v)*span,3.4)||retreatReserved(retreat,(x+u)*span,(z+v)*span)||
    skylineReserved(landmark,(x+u)*span,(z+v)*span,3)
   const temple=x===-1||h>4,falls=temple||x===-8
   for(let j=0;j<r*13;j++){

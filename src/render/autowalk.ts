@@ -1,3 +1,5 @@
+import {forgeSite,forgeBlocked} from '../world/forge-site.ts'
+import {islandPaths} from '../world/island-paths.ts'
 import {islandTrees,treeBlocked} from '../world/island-trees.ts'
 import type {Group} from 'three'
 import {skylineSite,skylineBlocked} from '../world/skyline.ts'
@@ -25,9 +27,10 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   if(done)return
   const id=region(),variant=seed(),homes=settle(id,variant).residents,home=id==='home'
   const sites=home?null:retreatSites(id,variant),landmark=home?null:skylineSite(id,variant)
+  const forge=home?null:forgeSite(id,variant)
   const trees=home?[]:islandTrees(id,variant)
   const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&!treeBlocked(trees,x,z)&&
-   !(sites&&retreatBlocked(sites,x,z))&&!(landmark&&skylineBlocked(landmark,x,z))&&
+   !(forge&&forgeBlocked(forge,x,z))&&!(sites&&retreatBlocked(sites,x,z))&&!(landmark&&skylineBlocked(landmark,x,z))&&
    !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
    !(home&&(blocked(x,z)||pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93)))
   paths=actors.map(({position},i)=>{
@@ -35,6 +38,10 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    if(!goal)return []
    // Match manual online walking, including the single working position at a bed.
    const ok=(x:number,z:number)=>pass(x,z)&&(online||!!goals[1-i]||!actors[1-i]!.visible||Math.hypot(other.x-x,other.z-z)>1.16)
+   if(id!=='home'){
+    const trail=islandPaths(id,variant).follow(position,goal,ok)
+    if(trail.length)return trail
+   }
    for(const dx of [0,-1.26,1.26]){
     const end={x:goal.x+dx,z:goal.z}
     if(!ok(end.x,end.z))continue

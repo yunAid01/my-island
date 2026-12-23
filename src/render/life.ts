@@ -1,3 +1,5 @@
+import {forgeSite,forgeReserved} from '../world/forge-site.ts'
+import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {bottaReserved} from '../world/botta-village.ts'
 import {garageReserved} from '../world/village-garage.ts'
@@ -31,6 +33,8 @@ const colors={
 }
 export function life(parent:T.Object3D,id:Region,seed:number){
  const points=habitat(id,seed),buckets=new Map<WildlifePart|Flora,{matrix:T.Matrix4,c:number,joint?:T.Object3D}[]>()
+ const forge=id==='home'?null:forgeSite(id,seed)
+ const roads=id==='home'?null:islandPaths(id,seed)
  const monument=id==='home'?null:skylineSite(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)
  const animate:((t:number,p?:Visitor)=>void)[]=[]
@@ -46,6 +50,7 @@ export function life(parent:T.Object3D,id:Region,seed:number){
   if(animal&&!visibleWildlife(ordinal))continue
   if(id==='home'&&(nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)))continue
   if(monument&&skylineReserved(monument,x,z,.3))continue
+  if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
   if(animal)wildlifeCount++
   if(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))continue
   const tint=colors[id][i]!

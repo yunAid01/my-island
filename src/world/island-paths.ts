@@ -1,0 +1,164 @@
+import {forgeSite} from './forge-site.ts'
+import {ratio,rim} from './basins.ts'
+import {settle} from './community.ts'
+import {route} from './footpath.ts'
+import {harbor,span} from './harbor.ts'
+import {islandTrees} from './island-trees.ts'
+import type {IslandId} from './islands.ts'
+import {ground} from './journey.ts'
+import {counter} from './port-shops.ts'
+import {retreatSites} from './retreat-sites.ts'
+import {peaks,rim as shelf} from './sky.ts'
+import {skylineSite} from './skyline.ts'
+import {pond} from './waters.ts'
+
+type Point={x:number,z:number}
+type Stop={key:'forge'|'house'|'plot'|'arena'|'landmark'|'port'|'angler'|`resident${number}`,goal:Point,marker:Point,label:string}
+const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
+function nearest(a:Point,b:Point,p:Point){
+ const u=b.x-a.x,v=b.z-a.z
+ const t=((p.x-a.x)*u+(p.z-a.z)*v)/(u*u+v*v||1)
+ return t<=0?a:t>=1?b:{x:a.x+u*t,z:a.z+v*t}
+}
+const cached=new Map<string,ReturnType<typeof plan>>()
+export function islandPaths(id:IslandId,seed:number){
+ const key=id+'/'+seed
+ if(!cached.has(key))cached.set(key,plan(id,seed))
+ return cached.get(key)!
+}
+
+// Read the generated lots, never consume the terrain's random stream. Coordinates
+// and the paths shared by the map, walking and ground materials are in metres.
+function plan(id:IslandId,seed:number){
+ const dock=harbor(id,seed),pier:Point=counter(id,seed),basin=pond(id)!
+ const residents=settle(id,seed).residents,sites=retreatSites(id,seed),site=skylineSite(id,seed)
+ const trees=islandTrees(id,seed),forge=forgeSite(id,seed)
+ const lots=[
+  ...residents.map(h=>({x:h.x,z:h.z-1.45,w:1.67,d:1.42})),
+  {...forge,w:2.35,d:1.55},{...sites.house,w:2.25,d:1.75},{...sites.plot,w:1.45,d:1.25},
+  {...sites.arena,w:3.85,d:1.85},{...site,w:5.65,d:4.15}
+ ]
+ // Keep a margin along cliff faces. Cache the search samples in a small
+ // lattice so probing the same cell in eight directions stays inexpensive.
+ // A path that clips the very corner where a hanging bridge meets
+ // a scalloped island rim can skip a narrow strip of air between samples.
+ // Keep its centreline inside either the bridge or the terrace by 40 cm.
+ function skyLane(x:number,z:number){
+  for(const [cx,cz,r] of peaks){
+   const a=Math.atan2(z-cz*span,x-cx*span)
+   if(Math.hypot(x-cx*span,z-cz*span)<(r*shelf(a,seed*2.4+cx+cz)-.12)*span-.4)return true
+   if(cx===-1)continue
+   const dx=(cx+1)*span,dz=(cz+1)*span
+   const t=((x+span)*dx+(z+span)*dz)/(dx*dx+dz*dz)
+   if(t>.41&&t<.85&&Math.hypot(x+span-t*dx,z+span-t*dz)<.59*span-.4)return true
+  }
+  return false
+ }
+ const cells=new Map<number,boolean>()
+ function pass(u:number,v:number){
+  const i=Math.round(u*8),j=Math.round(v*8),key=i*2048+j
+  const stored=cells.get(key)
+  if(stored!==undefined)return stored
+  const x=i/8,z=j/8
+  const clear=!lots.some(h=>Math.abs(x-h.x)<h.w+.55&&Math.abs(z-h.z)<h.d+.55)&&
+  !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.7**2)&&ratio(basin,x,z)>1.06&&
+  (id==='sky'?skyLane(x,z):ground(id,seed,x,z)!==null&&ground(id,seed,x+.26,z)!==null&&
+   ground(id,seed,x-.26,z)!==null&&ground(id,seed,x,z+.26)!==null&&ground(id,seed,x,z-.26)!==null)
+  cells.set(key,clear)
+  return clear
+ }
+ const stops:Stop[]=[]
+ for(const [key,label] of [['house','별장'],['plot','텃밭'],['arena','던전 포털']] as const){
+  const marker=sites[key]
+  stops.push({key,label,marker,goal:{x:marker.x,z:marker.z+2.6}})
+ }
+ stops.push({key:'landmark',label:site.name,marker:site,goal:site.goal})
+ stops.push({key:'forge',label:'희귀 무기 제작소',marker:forge,goal:forge.goal})
+ for(const [i,h] of residents.entries()){
+  // A shallow cove sometimes laps right up to the Amazon cottages.
+  const options=[1.35,.94,.8,.65,0,-1.25].flatMap(dz=>[0,1,-1,1.6,-1.6,2.3,-2.3,2.8,-2.8,3.4,-3.4].map(dx=>({x:h.x+dx,z:h.z+dz})))
+  const goal=options.find(p=>pass(p.x,p.z))??options[0]!
+  stops.push({key:`resident${i}`,label:h.name+'네',marker:{x:h.x,z:h.z-1.45},goal})
+ }
+ const shore={x:dock.x,z:dock.start}
+ const banks=Array.from({length:48},(_,i)=>{
+  const angle=i*Math.PI/24,r=rim(basin,angle)+1.7
+  return {x:basin.x+Math.sin(angle)*r*basin.stretch,z:basin.z+Math.cos(angle)*r}
+ }).filter(p=>pass(p.x,p.z))
+ banks.sort((a,b)=>distance(a,shore)-distance(b,shore))
+ if(banks.length)stops.push({key:'angler',label:'낚시터',marker:basin,goal:banks[0]!})
+ const lines:Point[][]=[[pier,shore]]
+ // Each new branch joins its closest point on the existing path network,
+ // so neighbouring front doors share a lane instead of crossing one another.
+ // The ice fjord has only one dry crossing at its northern tip. Join the
+ // nearest northern road first, then follow the western shore to the basin.
+ const crossing=id==='ice'?[0,2,-2,4,-4,6,-6].map(dx=>({x:dx,z:-6*span})).find(p=>pass(p.x,p.z)):undefined
+ const pending=stops.slice()
+ while(pending.length){
+  let best=Infinity,from=shore,index=0,join=lines[0]!,at=1
+  for(const [j,{goal}] of pending.entries())for(const line of lines)for(let i=1;i<line.length;i++){
+   const target=crossing&&pending[j]!.key==='angler'?crossing:goal
+   const a=line[i-1]!,b=line[i]!,p=nearest(a,b,target)
+   // A rail-lined pier has a single exit on land. A nearby beach may
+   // look closer from the shop but can be separated by a sliver of water.
+   const q=line===lines[0]?shore:distance(p,a)<1.7?a:distance(p,b)<1.7?b:p
+   const d=distance(q,target)+distance(target,goal)
+   if(d<best){best=d;from=q;index=j;join=line;at=i}
+  }
+  const {key,goal}=pending.splice(index,1)[0]!
+  const via=crossing&&key==='angler'?crossing:undefined
+  let path=route(from,via??goal,pass)
+  if(via&&path.length){
+   const west=route(via,goal,pass)
+   path=west.length?path.concat(west):[]
+  }
+  // Some cliff-side plots leave only a narrow gap behind the cottage.
+  if(!path.length)path=route(from,goal,(x,z)=>
+   !lots.some(h=>Math.abs(x-h.x)<h.w+.14&&Math.abs(z-h.z)<h.d+.14)&&
+   !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.12**2)&&ratio(basin,x,z)>1.022&&ground(id,seed,x,z)!==null)
+  if(path.length){
+   if(from!==join[at]&&from!==join[at-1])join.splice(at,0,from)
+   lines.push([from,...path])
+  }
+ }
+ stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})
+ function near(x:number,z:number,width:number){
+  const p={x,z}
+  return lines.some(line=>line.some((b,i)=>i&&distance(nearest(line[i-1]!,b,p),p)<width))
+ }
+ // Split junctions share the same object, so each branch has a unique
+ // route back to the pier. A walker can join midway along any segment.
+ const parent=new Map<Point,Point>()
+ for(const line of lines)for(let i=1;i<line.length;i++)parent.set(line[i]!,line[i-1]!)
+ function follow(start:Point,end:Point,ok:(x:number,z:number)=>boolean){
+  const finish=stops.find(s=>s.goal.x===end.x&&s.goal.z===end.z)?.goal
+  if(!finish||finish!==pier&&!parent.has(finish)||distance(start,end)<3)return []
+  let best=6,a=pier,b=shore,entry=pier
+  for(const [q,p] of parent){
+   const r=nearest(q,p,start),d=distance(r,start)
+   if(d<best){a=p;b=q;entry=r;best=d}
+  }
+  if(best===6)return []
+  const chain=(p:Point)=>{
+   const points=[p]
+   while(parent.has(p)){p=parent.get(p)!;points.push(p)}
+   return points
+  }
+  const to=chain(finish)
+  const path=[entry]
+  if(to.includes(b))path.push(...to.slice(0,to.indexOf(b)+1).reverse())
+  else{
+   const from=chain(a),common=from.find(p=>to.includes(p))!
+   path.push(...from.slice(0,from.indexOf(common)+1),...to.slice(0,to.indexOf(common)).reverse())
+  }
+  let p=start
+  for(const q of path){
+   const n=Math.ceil(distance(p,q)*6)
+   for(let i=1;i<=n;i++)if(!ok(p.x+(q.x-p.x)*i/n,p.z+(q.z-p.z)*i/n))return []
+   p=q
+  }
+  return path
+ }
+ cells.clear()
+ return {lines,stops,near,clear:pass,follow}
+}

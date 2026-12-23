@@ -1,8 +1,9 @@
+
 import {surface} from './surface.ts'
 import * as T from 'three'
 import {rim} from '../world/sky.ts'
 
-export function mesa(parent:T.Object3D,r:number,phase:number){
+export function mesa(parent:T.Object3D,r:number,phase:number,mask?:T.DataTexture){
  const geo=new T.BufferGeometry(),points:number[]=[],colors:number[]=[],faces:number[]=[]
  const N=112
  function ring(radius:number,y:number,color:number,rock=false){
@@ -40,7 +41,7 @@ export function mesa(parent:T.Object3D,r:number,phase:number){
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setIndex(faces)
  geo.computeVertexNormals()
- const mesh=new T.Mesh(geo,surface('sky').mat)
+ const mesh=new T.Mesh(geo,surface('sky',mask).mat)
  mesh.castShadow=mesh.receiveShadow=true
  parent.add(mesh)
 }

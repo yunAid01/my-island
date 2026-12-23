@@ -1,3 +1,4 @@
+import {trailTexture} from './island-roads.ts'
 import {surface} from './surface.ts'
 import {reef} from './reef.ts'
 import {clouds} from './clouds.ts'
@@ -54,7 +55,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   shade.toArray(rgb,3*i)
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
- const {mat,time}=surface(id)
+ const {mat,time}=surface(id,id==='home'?undefined:trailTexture(id,seed))
  if(id==='moon'){
   const tris=geo.getIndex()!,keep:number[]=[]
   for(let i=0;i<tris.count;i+=3){
