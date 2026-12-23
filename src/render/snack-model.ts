@@ -1,5 +1,6 @@
 import * as T from 'three'
-import type {SnackKind} from '../world/snack.ts'
+import {fruitModel} from './snack-fruit.ts'
+import {isFruit,type FruitKind,type SnackKind} from '../world/snack.ts'
 import {box,group,shape} from './toys.ts'
 
 const ease=T.MathUtils.smoothstep
@@ -65,7 +66,7 @@ const cap=lathe([0,-.019],[.084,-.017],[.095,0],[.085,.041],[.06,.063],[.027,.07
 const stem=lathe([0,-.086],[.042,-.085],[.032,-.04],[.046,.012],[0,.012])
 const prawn=new T.TorusGeometry(.062,.038,10,20,4.57)
 const stripe=new T.TorusGeometry(.062,.04,8,4,.21)
-function skewer(root:T.Group,kind:Exclude<SnackKind,'tea'|'cookie'>){
+function skewer(root:T.Group,kind:Exclude<SnackKind,'tea'|'cookie'|FruitKind>){
  box(root,0xb46b2d,.19,0,0,.495,.024,.024)
  box(root,0xf4bc6f,.369,0,0,.144,.054,.043)
  const first=group(root)
@@ -89,6 +90,6 @@ function skewer(root:T.Group,kind:Exclude<SnackKind,'tea'|'cookie'>){
 }
 export function snackModel(kind:SnackKind){
  const root=new T.Group()
- const update=kind==='tea'?tea(root):kind==='cookie'?cookie(root):skewer(root,kind)
+ const update=kind==='tea'?tea(root):kind==='cookie'?cookie(root):isFruit(kind)?fruitModel(root,kind):skewer(root,kind)
  return {root,update}
 }

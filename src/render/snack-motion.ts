@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {snackDuration,type Snack,type SnackKind} from '../world/snack.ts'
+import {fruitReaction} from './snack-fruit.ts'
+import {isFruit,snackDuration,type Snack,type SnackKind} from '../world/snack.ts'
 import {tailored} from './tailoring.ts'
 import {snackModel} from './snack-model.ts'
 
@@ -16,6 +17,7 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial){
  tailored(sleeve,'brim',0xfff6d8,0,-.82,0,.263,.178,.261)
  tailored(wrist,'mitt',skin,0,-.46,0,.195,1.48,.188)
  const hand=tailored(parent,'mitt',skin,0,0,0,.226,.222,.231)
+ hand.name='snack-hand-'+side
  const thumb=tailored(parent,'mitt',skin,0,0,0,.126,.138,.134)
  const shoulder=new T.Vector3(side*.361,.794,.052),elbow=new T.Vector3(),direction=new T.Vector3()
  const offset=new T.Vector3(-side*.071,.059,.043)
@@ -41,9 +43,9 @@ export function snackMotion(body:T.Group,head:T.Group,sleeves:T.MeshStandardMate
  const left=arm(rig,-1,sleeves[0]!),right=arm(rig,1,sleeves[1]!)
  const models=new Map<SnackKind,ReturnType<typeof snackModel>>()
  const mouth=new T.Vector3(),grip=new T.Vector3(),edge=new T.Vector3()
- let serving:T.Group|undefined
+ let serving:T.Group|undefined,reaction:ReturnType<typeof fruitReaction>|undefined
  function hide(){
-  rig.visible=false
+  rig.visible=false;reaction?.(0)
   if(serving)serving.visible=false
  }
  function pose({kind,age:t}:Snack){
@@ -68,6 +70,22 @@ export function snackMotion(body:T.Group,head:T.Group,sleeves:T.MeshStandardMate
   head.rotation.set(-.206+.32*lift-.24*tilt+.05*chew-.11*swallow,.12*(1-lift),.048*swallow)
   head.position.y+=.012*chew
   mouth.set(0,-.19,.61).applyQuaternion(head.quaternion).add(head.position)
+  if(isFruit(kind)){
+   // Roll the unbroken edge towards the lips. The hands support opposite
+   // sides from below as the fruit turns back out to reveal the bite.
+   food.rotation.set(-.093*lift,.19-2.19*lift,-.08*(1-lift))
+   mouth.sub(edge.set(-.142,.087,.061).applyQuaternion(food.quaternion))
+   food.position.set(.022*chew,.451+.24*show,.4+.182*show).lerp(mouth,lift)
+   food.scale.setScalar(show)
+   item.update(t)
+   const spread=.243+.11*(1-show)
+   right(grip.set(spread,-.042,.036).add(food.position),lift)
+   left(grip.set(-spread,-.042,.036).add(food.position),lift)
+   head.rotation.z+=.055*chew
+   reaction??=fruitReaction(body)
+   reaction(t)
+   return
+  }
   food.rotation.set(-.43*tilt,0,tea?0:cookie?-.22:.2)
   if(tea)edge.set(0,.108,-.15)
   else if(cookie)edge.set(-.14,0,-.035)

@@ -14,44 +14,25 @@ export function skewerArt(id:Skewer['id']){
  <g transform="translate(46 5)">${pepper}</g><g transform="translate(89 4)">${pepper}</g></svg>`
 }
 
-const charcoal=`<svg viewBox="0 0 328 146" aria-hidden="true" fill="none" stroke="#633631" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M72 105L61 137H76L91 111M251 105L262 137H247L232 111" fill="#9b6750"/>
- <path d="M40 73Q44 124 64 124H262Q282 124 288 73" fill="#db5842"/>
- <path d="M61 109L80 110" stroke="#ffa87a"/>
- <path d="M140 110H146M161 110H167M182 110H188" stroke-width="7"/>
- <path d="M54 33H274L296 79Q299 95 283 95H45Q30 95 32 79Z" fill="#cbad8a"/>
- <path d="M62 42H265L284 84H44Z" fill="#573e40"/>
- <g fill="#ff8850" stroke="#a84428" stroke-width="2">
- ${[0,1,2,3,4,5,6].map(i=>`<path transform="translate(${55+i*31} 52)" d="M3 12L13 4L27 7L25 22L12 29L0 24Z"/>`).join('')}</g>
- <path stroke="#3f3036" stroke-width="6" d="M55 58H272M51 74H278${Array.from({length:13},(_,i)=>'M'+(66+i*16)+' 42l'+(i-6)*2.6+' 42').join('')}"/>
- <g class="puffs" stroke="#fff6d7" stroke-width="5"><path d="M92 34Q82 26 90 17T92 6M233 27Q240 22 234 15T237 4M167 38Q157 28 165 20T165 10"/></g></svg>`
-
 export function grillPrompt(grill:Grill,now:number){
  const status=grillStatus(grill,now)
  const burnt=status.phase==='burnt',ready=status.phase==='ready'
  const enabled=burnt||ready||status.canFlip
  const label=burnt?'다시 고르기':ready?'맛있게 먹기':status.canFlip?'뒤집기':grill.flipped?'뒷면 굽는 중':'앞면 굽는 중'
- const hint=burnt?'앗, 까맣게 탔다! 새 꼬치로 해 보자.':ready?'노릇노릇, 지금이야!':status.canFlip?'지금 뒤집어 줘!':grill.flipped?'초록 칸에 오면 먹어 보자!':'초록 칸에 오면 뒤집어 줘!'
+ const hint=burnt?'앗, 탔다! 다시 구워 볼까?':ready?'노릇노릇, 지금이야!':status.canFlip?'지금 뒤집어 줘!':grill.flipped?'초록 칸에 오면 먹어 보자!':'초록 칸에 오면 뒤집어 줘!'
  return {status,enabled,label,hint}
 }
 
 const menuStyle=`
-#barbecueMenu{background:#fff2d4;color:#60372b;border:4px solid #fffbeb;width:min(408px,95vw);max-width:96vw;max-height:95dvh;padding:0;overflow:auto;border-radius:33px 31px 38px 32px;text-align:center;box-shadow:0 5px #d7955e,0 18px 40px #462d2a45;font-size:15px}
-#barbecueMenu::backdrop{background:#45262b73}
+body:has(#barbecueMenu[open]) #game>:not(canvas){visibility:hidden}
+#barbecueMenu{margin:auto auto max(16px,env(safe-area-inset-bottom));background:#fff2d4;color:#60372b;border:4px solid #fffbeb;width:min(408px,94vw);max-width:96vw;max-height:88dvh;padding:0;overflow:auto;border-radius:30px 29px 31px 27px;text-align:center;box-shadow:0 5px #d7955e,0 15px 34px #462d2a45;font-size:15px}
+#barbecueMenu::backdrop{background:linear-gradient(transparent 64%,#34170b45);backdrop-filter:none}
 #barbecueMenu button{color:inherit;font-weight:850;touch-action:manipulation;line-height:1.2}
 #barbecueMenu button:focus-visible{outline:3px solid #23675d;outline-offset:2px}
 #barbecueMenu .cloth{padding:12px 14px;background-color:#ef8263;background-image:linear-gradient(90deg,#ffedd745 50%,transparent 50%),linear-gradient(#ffedd745 50%,transparent 50%);background-size:30px 30px;border-bottom:2px dashed #fffae5;position:relative}
 #barbecueMenu h2{background:#fff6d9;border-radius:50px 38px 48px 37px;margin:auto;padding:6px 16px;display:inline-block;color:#783c2a;box-shadow:0 3px #b8503a70;font-size:20px;letter-spacing:-.035em}
 #barbecueMenu .close{position:absolute;right:10px;top:calc(50% - 19px);width:38px;height:38px;border-radius:50%;padding:0;background:#fffae5;box-shadow:0 3px #b8503a70;font-size:22px}
 #barbecueMenu .picnic{padding:0 16px 18px}
-#barbecueMenu .brazier{width:98%;max-width:42vh;position:relative;margin:5px auto 0;border-radius:44% 41% 47% 35%;background:radial-gradient(ellipse,#ffa95d 5%,#ffc48970 46%,transparent 70%)}
-#barbecueMenu .brazier>svg{display:block;width:100%}
-#barbecueMenu .spit{position:absolute;inset:13% 0 auto;transform:rotate(-5deg);filter:drop-shadow(0 5px 1px #4c202779)}
-#barbecueMenu .spit svg{display:block;width:100%;transition:transform .32s,filter .5s}
-#barbecueMenu .spit.flipped svg{transform:rotateX(180deg)}
-#barbecueMenu .puffs{animation:grill-steam 1.6s infinite ease-in-out}
-@keyframes grill-steam{0%{opacity:0;transform:translateY(12px)}50%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){#barbecueMenu .puffs{animation:none}#barbecueMenu .spit svg{transition:none}}
 #barbecueMenu .status{font-weight:800;margin:6px 0 12px;line-height:1.35;font-size:clamp(14px,4.2vw,16px);word-break:keep-all}
 #barbecueMenu .choices:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #barbecueMenu .choices button{border-radius:18px 15px 19px 17px;padding:9px 4px 12px;font-size:clamp(13px,4vw,15px);box-shadow:0 4px #edc484;background:#fffaf0}
@@ -62,11 +43,26 @@ const menuStyle=`
 #grillAction{width:92%;min-height:46px;padding:9px;background:#216e62;color:#fffce8!important;box-shadow:0 4px #175247}
 #grillAction[aria-disabled=true]{background:#85634a;box-shadow:0 4px #6a4631;cursor:wait}
 #barbecueMenu small{display:block;font-size:12px;color:#865641;line-height:1.3;margin:14px 0 0}
-@media(max-height:420px) and (min-width:510px){
- #barbecueMenu{width:min(580px,96vw)}
- #barbecueMenu .picnic{display:grid;grid-template-columns:36% 1fr;column-gap:10px;align-items:center}
- #barbecueMenu .brazier{grid-row:1/4;max-width:none}
- #barbecueMenu .status{margin-top:10px}
+#barbecueMenu.hot{width:min(448px,96vw);overflow:hidden}
+#barbecueMenu.hot .cloth{padding:0;position:static;border:0}
+#barbecueMenu.hot .close{top:calc(50% - 18px);right:8px;background:#eed3ae}
+#barbecueMenu.hot :is(h2,small){display:none}
+#barbecueMenu.hot .picnic{padding:10px 57px 13px 12px;position:static}
+#barbecueMenu.hot .status{font-size:14px;margin:0 0 6px}
+#barbecueMenu.hot .cooking{display:grid;align-items:center;grid-template-columns:1fr minmax(115px,37%);gap:9px}
+#barbecueMenu.hot .meter{margin:0 auto;height:14px}
+#barbecueMenu.hot .meter i{height:22px}
+#barbecueMenu.hot #grillAction{width:100%;font-size:14px;min-height:41px;padding:7px 3px}
+@media(max-height:440px){
+ #barbecueMenu{margin-bottom:9px}
+ #barbecueMenu:not(.hot) .cloth{padding:5px}
+ #barbecueMenu:not(.hot) :is(small,.status){display:none}
+ #barbecueMenu .picnic{padding:6px 12px 10px}
+ #barbecueMenu .choices svg{max-height:17px;margin:0 auto 6px}
+ #barbecueMenu .choices button{padding:7px 4px}
+ #barbecueMenu.hot .picnic{padding:6px 56px 9px 10px}
+ #barbecueMenu.hot .status{font-size:13px;margin-bottom:2px}
+ #barbecueMenu.hot #grillAction{min-height:35px}
 }
 `
 
@@ -76,23 +72,24 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
  panel.setAttribute('aria-labelledby','barbecueTitle')
  panel.innerHTML=`<style>${menuStyle}</style>
  <div class="cloth"><h2 id="barbecueTitle">숯불 바비큐장</h2><button class="close" aria-label="닫기">×</button></div>
- <div class="picnic"><div class="brazier">${charcoal}<div class="spit"></div></div>
+ <div class="picnic">
  <div class="status" role="status"></div>
  <div class="choices">${skewers.map(s=>`<button data-skewer="${s.id}">${skewerArt(s.id)}${s.name}</button>`).join('')}</div>
  <div class="cooking" hidden><div class="meter" aria-hidden="true" style="--grill-start:${greenStart*100}%"><i></i></div>
  <button id="grillAction"></button></div><small></small></div>`
  document.body.append(panel)
  const get=(s:string)=>panel.querySelector<HTMLElement>(s)!
- const spit=get('.spit'),choices=get('.choices'),cooking=get('.cooking'),hint=get('.status'),pointer=get('.meter i'),action=get('#grillAction'),caption=get('small')
+ const choices=get('.choices'),cooking=get('.cooking'),hint=get('.status'),pointer=get('.meter i'),action=get('#grillAction'),caption=get('small')
  let grill:Grill|null=null
  const now=()=>performance.now()/1000
  function choose(message='오늘은 어떤 꼬치를 구워 볼까?'){
   grill=null
-  spit.innerHTML=''
+  panel.classList.remove('hot')
+  get('h2').textContent='숯불 바비큐장'
   choices.hidden=false
   cooking.hidden=true
   hint.textContent=message
-  caption.textContent='마을에서 준비했어. 마음껏 골라!'
+  caption.textContent='자리를 비워도 꼬치는 계속 익어!'
  }
  function update(){
   if(!grill)return
@@ -101,12 +98,8 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
    hint.textContent=message
    action.textContent=label
    action.setAttribute('aria-disabled',String(!enabled))
-   spit.classList.toggle('flipped',grill.flipped)
-   caption.textContent=status.phase==='burnt'?'조금 더 일찍 꺼내 보자!':grill.skewer.name+' · 자리를 비워도 계속 익어!'
   }
   pointer.style.left=status.progress*100+'%'
-  const shade=grill.flipped ? .3+status.progress*.7 : status.progress*.55
-  spit.querySelector('svg')!.style.filter=status.phase==='burnt'?'brightness(.32) saturate(.3)':`brightness(${1-shade*.24}) saturate(${1+shade*.6})`
  }
  for(const s of skewers){
   get('[data-skewer='+s.id+']').onclick=()=>{
@@ -114,7 +107,8 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
    grill=startGrill(s,now())
    choices.hidden=true
    cooking.hidden=false
-   spit.innerHTML=skewerArt(s.id)
+   panel.classList.add('hot')
+   get('h2').textContent=s.name+' 굽기'
    update()
    action.focus()
   }
@@ -152,6 +146,7 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
    window.clearInterval(timer)
    timer=window.setInterval(update,40)
   },
+  controls:()=>panel.open?innerHeight-panel.getBoundingClientRect().top:0,
   phase:()=>grillStatus(grill,now()).phase,
   grill:()=>grill,
   opened:()=>panel.open

@@ -1,4 +1,7 @@
-const kinds=['tea','cookie','shrimp','mushroom','meat'] as const
+export const fruits=['apple','orange','peach'] as const
+export type FruitKind=typeof fruits[number]
+export function isFruit(kind:unknown):kind is FruitKind{return fruits.some(f=>f===kind)}
+const kinds=['tea','cookie','shrimp','mushroom','meat',...fruits] as const
 export type SnackKind=typeof kinds[number]
 export type Snack={kind:SnackKind,age:number}
 export const snackDuration=3.3
