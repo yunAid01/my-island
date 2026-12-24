@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gemBoard,gemJewel} from '../../src/render/fair-gem-board.ts'
+import {boksulCardArt} from '../../src/render/boksul-card-art.ts'
 import {gemStart,gemPlay,gemLegal} from '../../src/world/fair-cards.ts'
 const view=(g=gemStart(),mine=true,wins=[])=>({mode:'local',players:[0,1],mine,bot:null,board:{turn:0,by:-1,last:-1,seq:0,wins,scores:[0,0,0,0],gem:g}})
 const draw=v=>gemBoard(v,i=>'Player '+i)
@@ -44,4 +45,21 @@ test('purchased Boksul cards retain their actual identity and appear only in the
  assert.match(html,/data-gem-market-card="5"/)
  assert.match(html,/복슬이/)
  assert.equal(moves(html).length,13)
+})
+test('Boksul card artwork uses the same white droopy-eared pout mascot on sunny, ocean, garden and starlight cards',()=>{
+ const faces=['D','S','C','H'].map(suit=>boksulCardArt({suit,rank:1}))
+ for(const art of faces){
+  assert.match(art,/data-boksul-mascot="white-pout"/)
+  assert.match(art,/data-boksul-ear="left"/)
+  assert.match(art,/data-boksul-ear="right"/)
+  assert.match(art,/data-boksul-head="true"[^>]+fill="#fffcfa"/)
+  assert.doesNotMatch(art,/<image|https?:\/\/[^"]+\.(png|jpg|webp)/)
+ }
+ assert.equal(new Set(faces).size,4)
+ const shaded=boksulCardArt({suit:'D',rank:11},'gem-card-10')
+ assert.match(shaded,/id="gem-card-10-white"/)
+ assert.match(shaded,/url\(#gem-card-10-white\)/)
+ const html=draw(view())
+ assert.match(html,/data-boksul-mascot="white-pout"/)
+ assert.match(html,/id="gem-card-0-white"/)
 })

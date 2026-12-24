@@ -1,12 +1,11 @@
+import {boksulCardArt} from './boksul-card-art.ts'
 import type {TableView} from '../world/fair-table.ts'
 import {gemBoard} from './fair-gem-board.ts'
 import {cardLabel} from '../world/fair-cards.ts'
 import {mailNames} from '../world/mailbox.ts'
 const names=(v:TableView,i:number)=>v.mode!=='local'?mailNames[i]:v.bot!==null?(i===v.bot?'복슬봇':'나'):(i+1)+'번 친구'
-const puppy='<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M12 25Q1 7 14 7L23 16H27L36 7Q49 7 38 25L40 34Q39 46 25 46Q11 46 10 34Z" fill="#f4d4b1" stroke="#6c5044" stroke-width="2"/><ellipse cx="25" cy="35" rx="11" ry="8" fill="#fff4df"/><circle cx="18" cy="26" r="2.5" fill="#533b39"/><circle cx="32" cy="26" r="2.5" fill="#533b39"/><ellipse cx="25" cy="32" rx="3" ry="2" fill="#60423b"/><path d="M25 34v3m0 0q-4 4-7 0m7 0q4 4 7 0" fill="none" stroke="#60423b" stroke-width="1.5"/><ellipse cx="13" cy="32" rx="4" ry="2" fill="#f7a6a6"/><ellipse cx="37" cy="32" rx="4" ry="2" fill="#f7a6a6"/></svg>'
-const face=(n:number)=>{const r=n===52?13:n%13,accent=['#f3a1b0','#7bcbb7','#ffca68','#ae93da'][r%4]!
- const decoration=r===13?'<path d="M9 14L7 1 18 8 25 0 32 8 43 1 41 14Z" fill="#d68cc8" stroke="#6c5044" stroke-width="1.5"/>':r>=10?'<path d="M13 13L10 5 20 9 25 2 30 9 40 5 37 13Z" fill="#ffcb65" stroke="#8b6040" stroke-width="1.5"/>':r%3===0?'<path d="M9 12Q5 1 18 6L24 11 19 17Z" fill="'+accent+'"/>' :'<path d="M20 43L12 39V48L20 45 25 48 30 45 38 48V39L30 43Z" fill="'+accent+'"/>'
- return puppy.replace('</svg>',decoration+'</svg>').replace('cx="18" cy="26" r="2.5"',r%3===1?'cx="18" cy="26" r="1"':'cx="18" cy="26" r="2.5"').replace('M25 34v3m0 0q-4 4-7 0m7 0q4 4 7 0',r%3===2?'M18 36q7 8 14 0':'M25 34v3m0 0q-4 4-7 0m7 0q4 4 7 0')}
+const puppy=boksulCardArt()
+const face=(n:number)=>boksulCardArt(n===52?{suit:'J',rank:14}:{suit:(['S','H','C','D'] as const)[Math.floor(n/13)]!,rank:n%13+1})
 const card=(n:number)=>'<span class="card-face" data-red="'+(n>=13&&n<26||n>=39&&n<52)+'"><b>'+cardLabel(n)+'</b>'+face(n)+'</span>'
 const css=`#fairTable .card-room{text-align:left;padding:6px var(--pad) 20px}
 #fairTable .card-room h3{font-size:13px;margin:12px 0 6px;color:#795038}

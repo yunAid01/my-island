@@ -30,9 +30,7 @@ const scenes=[
 function cardTitle(id:number){const c=gemCard(id);return '복슬이 '+crafts[c.color]+' '+jobs[c.points-1]}
 function cardPicture(id:number){
  const c=gemCard(id),rank=[1,6,11][c.points-1]!+(Math.floor(id/12)%3)
- const prefix='gem-card-'+id
- const defs='<defs><radialGradient id="'+prefix+'-fur" cx="34%" cy="25%" r="78%"><stop stop-color="#fffdf3"/><stop offset=".58" stop-color="#ffeecf"/><stop offset="1" stop-color="#dbb991"/></radialGradient><linearGradient id="'+prefix+'-ear" x2=".72" y2="1"><stop stop-color="#ebc89f"/><stop offset="1" stop-color="#916947"/></linearGradient><radialGradient id="'+prefix+'-blush"><stop stop-color="#f4a39f"/><stop offset="1" stop-color="#f9cbb4" stop-opacity=".25"/></radialGradient></defs>'
- const face=boksulCardArt({suit:suits[c.color]!,rank}).replace('><ellipse','>'+defs+'<ellipse').replaceAll('fill="#fff2d5"','fill="url(#'+prefix+'-fur)"').replaceAll('fill="#cda982"','fill="url(#'+prefix+'-ear)"').replaceAll('fill="#efacaa"','fill="url(#'+prefix+'-blush)"')
+ const face=boksulCardArt({suit:suits[c.color]!,rank},'gem-card-'+id)
  return '<span class="gem-illustration"><svg class="gem-landscape" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="73" cy="22" r="16" fill="#fff3c3" opacity=".91"/>'+scenes[c.color]+'<path d="M13 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM84 51l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fffdf2"/></svg><span class="gem-boksul">'+face+'</span><span class="gem-card-jewel">'+gemJewel(c.color)+'</span></span>'
 }
 function collected(id:number){
