@@ -4,7 +4,7 @@
 
 ## 탐색 범위 (AI 공통)
 
-- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 15개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
+- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 및 서버 런타임 16개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
 - 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
 - 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
 
@@ -41,14 +41,16 @@
 | 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
 | 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
 | 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
-| 온라인 카드방 (8종) | src/world/online-cards.ts, api/cards.js, server/village-rows.js | src/render/online-card-room.ts | tests/online-cards.test.mjs, tests/village.test.mjs, tools/online-card-check.mjs |
+| 온라인 카드방 (8종) | src/world/online-cards.ts, api/cards.js, server/village-rows.js, server/online-cards-runtime.js (생성), tools/card-runtime.mjs | src/render/online-card-room.ts | tests/{online-cards,village,server-runtime}.test.mjs, tools/online-card-check.mjs |
 | 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
 | 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
 | 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
-| 시간대·화질·모델 | src/world/sunlight.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
-| 멀티플레이·저장 | src/world/pair.ts, api/, server/ | src/render/{profile,garden-sync}.ts | tools/check.mjs |
+| 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
+| 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
+| 장기 스토리·출석 | src/world/{island-chronicle,hourly-quests}.ts, attendance.js, life-calendar.js, quest-save.js | src/render/{tale-book,life-calendar,quest-book}.ts | tests/{island-chronicle,quest-variety}.test.mjs, tools/{chronicle-check,life-calendar-check}.mjs |
+| 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | tests/{production-smoke,server-runtime}.test.mjs, 배포 전후 API 상태 확인 |
 
 공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
 
@@ -57,3 +59,16 @@
 도메인별 E2E를 기존 전체 검사와 분리된 선택 검증으로 먼저 만든다. 전체 검사 자체는 유지한다. GPU 비교는 고정 시간·화면 크기·카메라에서 실제 A/B를 실행한 뒤 조명/후처리별 성능 수치를 결정한다. 작은 반복 메시 인라인 포맷 유지, 큰 랜드마크 한 개로 GLB 지연 로딩을 실험하며 비공개 게임 로딩/저장 호환성 확인. 유료 멀티모달 API·유료 러너·컨테이너 서비스는 도입하지 않는다.
 
 - 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 	ools/atelier/park-roof-glb.py, 압축 	ools/atelier/pack-native-park-roof.mjs, 검사 	ests/render/park-roof-native.test.mjs. 상세 수치는 docs/garden-roof-native-pilot.md 참고.
+
+## 기능 추가 전 3분 점검 — 실제 파일 지도와 이름 규칙
+
+- `node tools/repo-map.mjs --summary`는 현재 파일 수와 큰 비생성 파일을 읽지 않고 표시한다. `node tools/repo-map.mjs fishing` (또는 `낚시`, `cards`, `주민`, `saves`, `graphics`, `operations`)은 현재 파일 이름으로 레이어별 실제 경로를 조회한다. `--file src/world/online-cards.ts`는 해당 파일의 export/import와 역할을 출력한다. 생성 파일은 내용을 펼치지 않고 생성 표시만 한다. 이름 기반 매칭은 탐색 보조이며 모든 종속 테스트를 자동 보장하지 않는다.
+- `node tools/repo-map.mjs cards --check`는 해당 이름의 집중 테스트만 실행하고 전체 상세 로그를 `.local-only/domain-check-*`에 보존한다. 빨리 반복할 때 사용하지만 통합 전 `verify:ai` 및 해당 실제 브라우저 검사 필수. 다른 기능의 교차 회귀 검사 생략 금지.
+- 신규 코드 폴더/파일은 영문 소문자 kebab-case, 기능명 중심. 접미어 `-save`는 저장 구조, `-view`/`-menu`는 UI, `-data`/`-runtime`는 생성 페이로드, `-check.mjs`는 실제 검수 도구, `.test.mjs`는 자동 테스트로 쓴다. 기존 파일명은 역할이 명확할 때 보존하며 대규모 일괄 이동·이름 변경 금지. `tests/repo-map.test.mjs`가 코드 경로를 자동 확인한다. 루트 AGENTS/CLAUDE/GEMINI, CI·도구 관례명, Blender 내부 MAT_/COL_/SOCK_/ANIM_ 이름은 별도 계약이므로 예외다.
+- 레이어 의존: `src/world` 순수 도메인 → `src/render` 시각/상호작용 → `src/app` 기능 조립 → `src/main.ts` 얇은 시작점. `api`는 인증·요청 검증→`server` 저장/동시성→공유 순수 규칙; 런타임 JS가 추적되지 않는 raw TS를 직접 import하면 실패. `server/online-cards-runtime.js`는 도구로만 재생성, 생성 일치 검사로 두 구현의 분기를 막는다. 원본 생성 스크립트, 참조하는 소비 코드, 테스트는 검색 제외하지 않는다.
+
+## 운영 안정성 및 확장 순서
+
+- PR: 타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않는다. 새 유료 러너/API/별도 서버 없음.
+- 실측 #39 기준: src 524개 약 4.14MB, src/main.ts 961줄(렌더러 조립 추출 전), tools/check.mjs 619줄. 우선순위는 main.ts에서 부트스트랩·HUD·입력·씬 전환·프레임을 안전한 단위로 추출, 기존 E2E를 도메인별로 독립화, 반복 에셋 공유와 지연 초기화/메모리·번들 실측이다. 기존 전체 게임의 경로·저장 ID·입장 인증·그림자·저사양 티어를 변경 없이 보존한다. 안전한 조립 분리와 새로운 기능은 같은 커밋에서 섞지 않는다.
+- 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art-direction.md` 단일 원본을 따른다.

@@ -6,6 +6,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  statuses: read
 concurrency:
   group: island-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +22,11 @@ jobs:
         with:
           node-version: '22.20.0'
           cache: npm
+      - name: Verify actual production API for this release
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/production-smoke.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
