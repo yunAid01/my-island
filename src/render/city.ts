@@ -9,7 +9,7 @@ import {applyAvatar} from './player-avatar.ts'
 import {dressPlayer} from './player-clothes.ts'
 import type {Pose} from '../world/pair.ts'
 
-const cream=0xffeed6,wood=0xa76a48,roof=0xb85b43,teal=0x367f82,ink=0x35495c
+const cream=0xffeed6,wood=0xa76a48,roof=0xb85b43,teal=0x367f82,ink=0x35495c,trim=0xe9f1f2
 function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
  const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff4d7';ctx.fillRect(0,0,512,128)
@@ -91,17 +91,59 @@ function cityScene(){
   box(g,b.color,b.x,b.h/2,b.z,b.w,b.h,b.d)
   box(g,0x385768,b.x,b.h+.19,b.z,b.w+.3,.38,b.d+.3)
   box(g,0x5e8490,b.x,b.h+.7,b.z,b.w*.42,1.1,b.d*.35)
+  // Ground-floor plinth, a ledge at every slab and corner pilasters give the
+  // facade a readable structure before any window is placed.
+  box(g,0x385768,b.x,.42,b.z,b.w+.1,.34,b.d+.1)
+  for(let y=.85+1.43;y<b.h-.2;y+=1.43)box(g,trim,b.x,y,b.z,b.w+.1,.075,b.d+.1)
+  for(const sx of [-1,1])for(const sz of [-1,1])
+   box(g,0x385768,b.x+sx*(b.w/2-.06),b.h/2,b.z+sz*(b.d/2-.06),.26,b.h,.26)
+  // Framed glazing on all four faces: a pale frame plate, the pane standing
+  // just proud of it and a projecting sill. (nx,nz) is the outward normal.
+  const glaze=(x:number,y:number,z:number,nx:number,nz:number,lit:boolean)=>{
+   const across=nx!==0,at=(o:number):[number,number]=>[x+nx*o,z+nz*o]
+   const [fx,fz]=at(.02),[px,pz]=at(.045),[sx,sz]=at(.07)
+   box(g,trim,fx,y,fz,across?.05:1.1,1,across?1.1:.05)
+   box(g,lit?0xffe7ad:0x486d85,px,y+.04,pz,across?.04:.9,.8,across?.9:.04)
+   box(g,trim,sx,y-.5,sz,across?.14:1.2,.07,across?1.2:.14)
+  }
   for(let y=1.5;y<b.h-.5;y+=1.43){
+   const floor=Math.floor(y)
    for(let k=0;k<Math.floor(b.w/1.5);k++)for(const side of [-1,1]){
     const u=b.x-b.w/2+.82+k*1.5
-    box(g,(k+Math.floor(y))%3?0x486d85:0xffe7ad,u,y,b.z+side*(b.d/2+.025),.98,.88,.07)
+    if(y<2&&side>0&&Math.abs(u-b.x)<1.1)continue
+    glaze(u,y,b.z+side*b.d/2,0,side,(k+floor)%3===0)
+   }
+   for(let k=0;k<Math.floor(b.d/1.5);k++)for(const side of [-1,1]){
+    const v=b.z-b.d/2+.82+k*1.5+(b.d%1.5)/2
+    glaze(b.x+side*b.w/2,y,v,side,0,(k+floor+1)%4===0)
    }
   }
+  // Entrance: door, glass transom and a cantilevered canopy on two brackets.
   box(g,0x32576d,b.x,.98,b.z+b.d/2+.045,1.6,1.9,.10)
+  box(g,0xffe7ad,b.x,1.86,b.z+b.d/2+.06,1.3,.16,.06)
+  box(g,trim,b.x,2.12,b.z+b.d/2+.42,2.3,.1,.86)
+  for(const s of [-1,1])box(g,0x385768,b.x+s*1.02,1.98,b.z+b.d/2+.2,.07,.24,.4)
+  // Roof: parapet, plant room louvres, solar rack and a beacon mast.
+  for(const s of [-1,1]){
+   box(g,0x385768,b.x,b.h+.47,b.z+s*(b.d/2+.1),b.w+.3,.18,.1)
+   box(g,0x385768,b.x+s*(b.w/2+.1),b.h+.47,b.z,.1,.18,b.d+.3)
+  }
+  for(let i=0;i<4;i++)box(g,trim,b.x,b.h+.4+i*.24,b.z+b.d*.175+.01,b.w*.38,.05,.03)
+  box(g,0x9aafbc,b.x-b.w*.32,b.h+.62,b.z-b.d*.22,.9,.5,.7)
+  box(g,0x9aafbc,b.x-b.w*.32,b.h+.92,b.z-b.d*.22,.5,.1,.5)
+  for(let i=0;i<3;i++)box(g,0x2f4f7a,b.x+b.w*.3,b.h+.55,b.z-b.d*.3+i*.55,1.3,.05,.45).rotation.x=-.32
+  box(g,ink,b.x+b.w*.12,b.h+2.05,b.z,.07,1.7,.07)
+  box(g,0xff6b5b,b.x+b.w*.12,b.h+2.93,b.z,.16,.12,.16)
  }
+ // Street lamps: footing, tapered column, outreach arm and a lantern head.
  for(const x of [-4,4,12,-12])for(const z of [-14,4,16]){
+  const reach=z>0?-1:1
+  box(g,0x9aafbc,x,.12,z,.36,.24,.36)
+  box(g,ink,x,.4,z,.2,.32,.2)
   box(g,ink,x,1.25,z,.12,2.5,.12)
-  box(g,0xffe7a6,x,2.5,z,.48,.23,.35)
+  box(g,ink,x,2.42,z+reach*.22,.09,.07,.5)
+  box(g,ink,x,2.55,z+reach*.46,.4,.06,.3)
+  box(g,0xffe7a6,x,2.44,z+reach*.46,.32,.14,.22)
  }
  for(const side of [-1,1]){
   box(g,0x6e9481,side*5.2,.12,16.2,3.2,.24,2.8)
