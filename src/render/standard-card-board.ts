@@ -1,7 +1,7 @@
 import {act,blackjackValue,canPlay,cardRank,cardText,newRound,pokerLabel,suitText,validMeld,type Card,type CardMode,type Command,type Round,type Suit} from '../world/standard-cards.ts'
 import {boksulTarotRoom} from './boksul-tarot-room.ts'
 const modes=[
- ['one','원카드','우리 룰: 같은 숫자/문양 또는 7·조커, 공격 2=2장/A=3장(♠A=5장)/조커=5·7장. 공격은 이어 받기. J·Q·K 한 번 더(2인), 7·조커 문양 변경. 두 장일 때 원카드 선언 후 한 장 내기(누락 시 1장 벌칙). 마지막 카드 내면 즉시 승리.'],
+ ['one','원카드','우리 룰: 같은 숫자/문양 또는 7·조커. 같은 숫자는 여러 장 한 번에 내기(첫 장이 맞아야 해요). 공격 2=2장/A=3장(♠A=5장)/조커=5·7장. 공격은 이어 받기. J·Q·K 한 번 더(2인), 7·조커 문양 변경. 두 장일 때 원카드 선언 후 한 장 내기(누락 시 1장 벌칙). 마지막 카드 내면 즉시 승리.'],
  ['hula','훌라 · 기본 등록','한 장 뽑고 같은 숫자 3장 이상 또는 같은 문양 연속 숫자 3장 이상을 등록. 마지막에 한 장 버려요. A는 낮은 숫자. 스톱·붙이기는 없는 간단판.'],
  ['doubt','다우트','A부터 K까지 순서대로 1~4장을 내며 숫자를 주장. 다음 사람이 받을지 다우트할지 결정. 거짓말한 사람이나 틀린 의심을 한 사람이 더미를 가져가요.'],
  ['poker','포커 · 5장 드로우','두 명이 카드 5장을 받고 각자 최대 3장 한 번 교환. 모든 카드를 공개해 족보 비교. 베팅 없음.'],
@@ -95,7 +95,7 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom main>section{position:relative;margin:10px 0;padding:10px 12px 12px;border-radius:18px;background:radial-gradient(120% 140% at 50% 0,#3f9b84,#24705f 62%,#1b5a4d);border:5px solid #b9824f;box-shadow:inset 0 0 0 2px #e6b77c,inset 0 8px 18px #0e3b3355,0 3px #8a5d36}
 #standardCardRoom main>section::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;background:repeating-linear-gradient(45deg,#ffffff06 0 2px,#00000008 2px 4px)}
 #standardCardRoom main>section>h3{color:#fff6dc;text-shadow:0 1px 2px #0d3a32;margin:0 0 8px;font-size:13px;letter-spacing:.02em}
-#standardCardRoom .bc-hand{padding:14px 2px 6px;margin:0;gap:0}
+#standardCardRoom .bc-hand{padding:30px 2px 8px;margin:0;gap:0}
 #standardCardRoom .bc-hand>.bc-card{margin-right:-10px;transform:rotate(calc((var(--i,0) - 3) * 1.6deg)) translateY(calc(var(--lift,0) * 1px));transform-origin:50% 120%;transition:transform .16s ease,box-shadow .16s ease}
 #standardCardRoom .bc-hand>.bc-card:last-child{margin-right:0}
 #standardCardRoom .bc-hand>button.bc-card:hover,#standardCardRoom .bc-hand>button.bc-card:focus-visible{--lift:-7;z-index:2;box-shadow:0 10px 16px #0b2c2655,0 0 0 2px #fff6dc}
@@ -146,6 +146,23 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom .bc-hand[data-deal]>.bc-card{animation:bc-deal .5s cubic-bezier(.2,.8,.3,1.2) backwards;animation-delay:calc(var(--i,0) * 55ms)}
 @keyframes bc-deal{from{opacity:0;transform:translateY(-90px) rotateY(180deg) rotateZ(-14deg) scale(.7)}}
 @media(max-width:420px){#standardCardRoom .bc-stage{height:236px}#standardCardRoom .bc-table{height:200px;left:1%;right:1%}#standardCardRoom .bc-avatar{width:70px;height:78px}#standardCardRoom .bc-fan{top:58px}#standardCardRoom .bc-name{top:104px}#standardCardRoom .bc-felt{gap:18px}#standardCardRoom .bc-felt .bc-lay{width:52px;height:74px;min-height:74px}#standardCardRoom .bc-felt .bc-lay .bc-face{width:36px;height:32px}#standardCardRoom .bc-deck{width:48px;height:68px}}
+#standardCardRoom .bc-guide{display:flex;align-items:flex-start;gap:12px;margin:10px 0;padding:12px;background:linear-gradient(135deg,#eef4dc,#e2edd2);border:2px solid #fff8e6;border-radius:18px;box-shadow:0 3px #c9d3ac}
+#standardCardRoom .bc-guide-face{flex:0 0 72px;display:grid;justify-items:center;gap:4px;text-align:center}
+#standardCardRoom .bc-guide-face svg{width:60px!important;height:60px;flex:none!important;filter:drop-shadow(0 3px 0 #b9c89a)}
+#standardCardRoom .bc-guide-face span{font-size:10px;font-weight:800;color:#5c7a5f;line-height:1.2;word-break:keep-all}
+#standardCardRoom .bc-bubble{position:relative;flex:1;background:#fffdf4;border-radius:14px;padding:10px 12px 8px;box-shadow:0 2px #d8cfa9}
+#standardCardRoom .bc-bubble::before{content:"";position:absolute;left:-9px;top:18px;border:9px solid transparent;border-left:0;border-right-color:#fffdf4}
+#standardCardRoom .bc-bubble strong{display:inline-block;background:#2f7d6d;color:#fff6dc;border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:6px;box-shadow:0 2px #1f5a4f}
+#standardCardRoom .bc-bubble ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+#standardCardRoom .bc-bubble li{position:relative;padding-left:18px;font-size:12.5px;line-height:1.45;word-break:keep-all}
+#standardCardRoom .bc-bubble li::before{content:"♣";position:absolute;left:0;top:0;color:#58937d;font-size:12px}
+#standardCardRoom .bc-bubble li:nth-child(4n+2)::before{content:"♥";color:#dc747d}
+#standardCardRoom .bc-bubble li:nth-child(4n+3)::before{content:"♦";color:#da9a54}
+#standardCardRoom .bc-bubble li:nth-child(4n)::before{content:"♠";color:#406d79}
+@media(max-width:420px){#standardCardRoom .bc-guide{flex-direction:column;align-items:stretch}#standardCardRoom .bc-guide-face{flex:none;grid-auto-flow:column;justify-content:start;align-items:center}#standardCardRoom .bc-guide-face svg{width:40px!important;height:40px}#standardCardRoom .bc-bubble::before{left:22px;top:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#fffdf4}}
+#standardCardRoom .bc-hand>.bc-card.selected{transform:translateY(-22px) rotateX(-14deg) scale(1.2);z-index:4;margin:0 4px}
+#standardCardRoom .bc-hand>.bc-card.selected+.bc-card.selected{margin-left:-2px}
+#standardCardRoom .bc-hand>.bc-card[data-order]::after{content:attr(data-order);position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#ffd45e;color:#6a4a16;font:900 12px/22px system-ui;text-align:center;box-shadow:0 2px #c99c5c;transform:none}
 @media(prefers-reduced-motion:reduce){#standardCardRoom .bc-hand>.bc-card{transition:none;animation:none!important}#standardCardRoom .bc-seat.active em{animation:none}}`
 export function standardCardRoom(){
  const dialog=document.createElement('dialog')
@@ -164,8 +181,18 @@ export function standardCardRoom(){
  function paragraph(text:string,className=''){
   const p=document.createElement('p');p.textContent=text;p.className=className;return p
  }
- function guide(text:string){
-  const panel=document.createElement('aside');panel.className='bc-rules';panel.style.cssText='display:flex;align-items:center;gap:9px;margin:8px 0';panel.innerHTML='<svg style="flex:0 0 44px" width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#aad6c8"/><circle cx="28" cy="29" r="18" fill="#ffdfbf"/><path d="M9 26Q7 7 28 7L29 24Z" fill="#e79cbc"/><path d="M29 7Q51 7 47 26L29 19Z" fill="#679acf"/><rect x="15" y="24" width="11" height="8" rx="2" fill="none" stroke="#54464a" stroke-width="2"/><rect x="30" y="24" width="11" height="8" rx="2" fill="none" stroke="#54464a" stroke-width="2"/><path d="M26 28h4m-8 10q6 6 12 0" fill="none" stroke="#54464a" stroke-width="2" stroke-linecap="round"/></svg>';const box=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p');title.textContent='조다현 · 규칙 안내원';line.textContent=text;box.append(title,line);panel.append(box);return panel
+ // The rule guide: her portrait, a speech bubble with the game's name, and
+ // the rules split into short points instead of one long paragraph.
+ function guide(text:string,title=''){
+  const panel=document.createElement('aside');panel.className='bc-rules bc-guide'
+  const face=document.createElement('div');face.className='bc-guide-face';face.innerHTML='<svg style="flex:0 0 44px" width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#aad6c8"/><circle cx="28" cy="29" r="18" fill="#ffdfbf"/><path d="M9 26Q7 7 28 7L29 24Z" fill="#e79cbc"/><path d="M29 7Q51 7 47 26L29 19Z" fill="#679acf"/><rect x="15" y="24" width="11" height="8" rx="2" fill="none" stroke="#54464a" stroke-width="2"/><rect x="30" y="24" width="11" height="8" rx="2" fill="none" stroke="#54464a" stroke-width="2"/><path d="M26 28h4m-8 10q6 6 12 0" fill="none" stroke="#54464a" stroke-width="2" stroke-linecap="round"/></svg>'
+  const who=document.createElement('span');who.textContent='조다현 · 규칙 안내원';face.append(who)
+  const bubble=document.createElement('div');bubble.className='bc-bubble'
+  const head=document.createElement('strong');head.textContent=title||'어서 와요!'
+  const points=text.replace(/^우리 룰:\s*/,'').split(/(?<=[.!])\s+/).filter(Boolean)
+  const list=document.createElement('ul')
+  for(const point of points){const li=document.createElement('li');li.textContent=point;list.append(li)}
+  bubble.append(head,list);panel.append(face,bubble);return panel
  }
  function showLobby(){
   round=undefined;selected.clear();revealed=false;render()
@@ -192,7 +219,7 @@ export function standardCardRoom(){
   const navigation=document.createElement('div');navigation.className='bc-actions'
   button(navigation,'종목 선택',showLobby,'lobby')
   button(navigation,'새 판',()=>begin(r.mode),'restart')
-  main.append(navigation,guide(name+' · '+rules),paragraph(r.note,'bc-message'))
+  main.append(navigation,guide(rules,name),paragraph(r.note,'bc-message'))
   if(r.finished){
    main.append(paragraph(r.mode==='blackjack'?r.results?.map((v,i)=>(i+1)+'번 '+v).join(' · ')??'결산':r.winner===null?'무승부':(r.winner+1)+'번 플레이어 승리!','bc-message'))
    for(const i of [0,1]){
@@ -227,12 +254,15 @@ export function standardCardRoom(){
   // Play the deal-in flip once per newly revealed hand, not on every click.
   const deal=r.mode+':'+r.turn+':'+r.stock.length+':'+r.hands[r.turn]!.length
   if(deal!==dealt){dealt=deal;hand.dataset.deal=''}
+  const order=[...selected]
   r.hands[r.turn]!.forEach((c,i)=>hand.append(cardButton(c,i,selected.has(i),()=>{
-   if(r.mode==='one'||r.mode==='blackjack'){selected.clear();selected.add(i)}
+   if(r.mode==='blackjack'){selected.clear();selected.add(i)}
    else if(selected.has(i))selected.delete(i)
    else selected.add(i)
    render()
   })))
+  // Number the picks in play order; several picked cards stand out together.
+  hand.querySelectorAll<HTMLElement>('.bc-card').forEach((n,i)=>{const k=order.indexOf(i);if(k>=0&&order.length>1)n.dataset.order=String(k+1)})
   main.append(block((r.turn+1)+'번 내 카드'+(r.mode==='blackjack'?' · '+blackjackValue(r.hands[r.turn]!)+'점':r.mode==='poker'?' · '+pokerLabel(r.hands[r.turn]!):''),hand))
   const actions=document.createElement('div');actions.className='bc-actions'
   const picks=[...selected].map(i=>r.hands[r.turn]![i]!)
@@ -242,7 +272,8 @@ export function standardCardRoom(){
    for(const key of ['S','H','D','C'] as const){const o=document.createElement('option');o.value=key;o.textContent=suitText(key);choose.append(o)}
    choose.value=suit;choose.onchange=()=>{suit=choose.value as Suit};actions.append(choose)
    command(r.declared?'원카드 선언 완료':'원카드!','declare',r.declared||r.hands[r.turn]!.length!==2)
-   command('카드 내기','play',picks.length!==1||!canPlay(r,picks[0]!));command(r.penalty?r.penalty+'장 뽑기':'한 장 뽑기','draw')
+   const together=picks.every(k=>k.suit!=='J'&&k.rank===picks[0]!.rank)
+   command(picks.length>1?picks.length+'장 함께 내기':'카드 내기','play',!picks.length||picks.length>1&&!together||!canPlay(r,picks[0]!));command(r.penalty?r.penalty+'장 뽑기':'한 장 뽑기','draw')
   }else if(r.mode==='hula'){
    command('한 장 뽑기','draw',r.drawn);command('선택 등록','meld',!r.drawn||!validMeld(picks));command('한 장 버리기','discard',!r.drawn||picks.length!==1)
   }else if(r.mode==='doubt'){
