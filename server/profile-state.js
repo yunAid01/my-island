@@ -2,6 +2,7 @@ import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
+import {validFreePlots} from '../src/world/free-farm-save.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -77,6 +78,10 @@ function settlement(s){
  if(Object.hasOwn(s,'insects')){
   if(!validInsects(s.insects))return false
   keys.push('insects')
+ }
+ if(Object.hasOwn(s,'freePlots')){
+  if(!validFreePlots(s.freePlots))return false
+  keys.push('freePlots')
  }
  if(Object.hasOwn(s,'meadow')){
   const m=s.meadow

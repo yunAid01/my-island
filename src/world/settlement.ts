@@ -9,6 +9,7 @@ import {validForged} from './workbench.ts'
 import {validGarage,type Vehicle} from './garage.ts'
 import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
+import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
@@ -28,7 +29,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock
+ decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[]
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -52,6 +53,7 @@ export function settlement(data:string|null):Settlement{
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
   if(!validOrchard(v.orchard))delete v.orchard
   if(!validMeadow(v.meadow))delete v.meadow
+  if(!validFreePlots(v.freePlots))delete v.freePlots
   if(!validDecor(v.decor))delete v.decor
   if(!validFurniture(v.furniture))delete v.furniture
   if(!validFurnitureRooms(v.furnitureRooms,v.furniture??[]))delete v.furnitureRooms
