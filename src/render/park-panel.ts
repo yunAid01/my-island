@@ -1,3 +1,4 @@
+import {gardenSite} from '../world/park-garden-district.ts'
 import {rideNames,price,landmarks,landmark,type Landmark,type Park,type RideKind} from '../world/theme-park.ts'
 
 const colors=['#218574','#be534a','#68568f','#ad572a']
@@ -57,6 +58,14 @@ body.park-playing #game .speech{z-index:16}
 #parkCard .capacity button:disabled{opacity:.49}
 #parkCard small{display:block;font-size:12px;margin:8px 2px;word-break:keep-all}
 #funfair [hidden]{display:none!important}
+#funfair .quick{background:#fff8e6f2;border:3px solid #fffdf4;border-radius:22px;padding:8px;box-shadow:0 5px #5c31453d;gap:8px;width:182px}
+#funfair .quick .park-menu-head{background:#684084;color:#fffaf0;font-size:13px;min-height:34px}
+#funfair .quick.folded{width:auto;padding:4px;background:none;border:0;box-shadow:none}
+#funfair .quick.folded>section{display:none}
+#funfair .park-menu-group{display:flex;flex-wrap:wrap;gap:5px}
+#funfair .park-menu-group h3{flex:1 0 100%;margin:2px 4px 0;font-size:11px;letter-spacing:.02em;color:#8a5a3c}
+#funfair .park-menu-group button{flex:1 1 auto;font-size:12.5px!important;min-height:32px!important;padding:5px 10px!important}
+@media(max-width:620px),(max-height:510px){#funfair .quick{width:auto;left:6px;right:6px;flex-direction:row;flex-wrap:wrap;max-height:40dvh}#funfair .quick .park-menu-head{flex:1 0 100%}#funfair .park-menu-group{flex:1 1 45%}}
 @media(max-width:620px),(max-height:510px){
  #funfair .pass strong{font-size:14px}#funfair .pass svg{width:27px}
  #funfair .pass{padding:7px 10px}#funfair output{font-size:12px}
@@ -196,20 +205,35 @@ export function parkPanel(openBait:()=>void,online:boolean){
   button(score===undefined?'경기 시작':'한 번 더!',run).dataset.race=''
   dismiss()
  }
+ // One map menu grouped by mood instead of a long column of buttons. It
+ // starts open (every button keeps its data-park-go) and folds to one chip.
  function routes(p:Park,go:(n:number)=>void){
   quick.replaceChildren()
-  for(const n of [8,4,...landmarks.map(r=>r.site),13,15,14,7,6,0,1,2,3]){
-   const b=document.createElement('button'),site=p.sites[n],fixed=landmark(n)
-   b.textContent=n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
-   b.dataset.parkGo=String(n)
-   if(n<4)b.style.background=colors[n]!
-   b.onclick=()=>go(n)
-   quick.append(b)
+  const head=document.createElement('button');head.dataset.parkMenu='';head.className='park-menu-head'
+  const sync=()=>{head.textContent=quick.classList.contains('folded')?'꾸버랜드 지도 펼치기':'꾸버랜드 지도 접기';head.setAttribute('aria-expanded',String(!quick.classList.contains('folded')))}
+  head.onclick=()=>{quick.classList.toggle('folded');sync()}
+  quick.append(head)
+  const name=(n:number)=>{const site=p.sites[n],fixed=landmark(n);return n===gardenSite.site?'바람꽃 전망정원':n===16?'꾸버 동물원':n===17?'꽃 축제':n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')}
+  const groups:[string,number[]][]=[['짜릿한 기구',[8,...landmarks.map(r=>r.site)]],['함께 타요',[4,13,15,14]],['구경하기',[16,17,gardenSite.site]],['놀거리 · 쉼터',[7,6]],['내 놀이터 짓기',[0,1,2,3]]]
+  for(const [title,sites] of groups){
+   const box=document.createElement('section');box.className='park-menu-group'
+   const label=document.createElement('h3');label.textContent=title;box.append(label)
+   for(const n of sites){
+    const b=document.createElement('button')
+    b.textContent=name(n);b.dataset.parkGo=String(n)
+    if(n<4)b.style.background=colors[n]!
+    b.onclick=()=>go(n)
+    box.append(b)
+   }
+   quick.append(box)
   }
+  const extra=document.createElement('section');extra.className='park-menu-group'
+  const label=document.createElement('h3');label.textContent='섬 생활';extra.append(label)
   const grove=document.createElement('button'),supplies=document.createElement('button')
   grove.dataset.parkGo='5';grove.textContent='벌목';grove.onclick=()=>go(5)
   supplies.dataset.parkStore='';supplies.textContent='미끼 매점';supplies.onclick=()=>{clear();openBait()}
-  quick.append(grove,supplies)
+  extra.append(grove,supplies);quick.append(extra)
+  sync()
  }
  return {coaster,featured,views,invite,count:()=>count,angle:()=>angle,hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
 }

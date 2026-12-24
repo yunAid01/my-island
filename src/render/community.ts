@@ -17,7 +17,7 @@ export type Local={name:string,x:number,z:number,index:number,model:T.Group}
 export let local:Local|undefined
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
- const encounters=id==='home'?[]:fieldSpawns(id,seed)
+ const encounters=fieldSpawns(id,seed)
 
  const houses=group(parent)
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)

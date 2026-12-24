@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {rise,span} from '../world/harbor.ts'
 import {grillStatus,type Grill,type GrillPhase,type Skewer} from '../world/barbecue.ts'
+import {grillFishModel} from './fish-grill.ts'
 import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 
@@ -169,6 +170,7 @@ const cap=new T.LatheGeometry([[0,0],[.096,0],[.107,.022],[.097,.055],[.068,.085
  .map(([x,y])=>new T.Vector2(x,y)),12)
 function servings(id:Skewer['id']){
  const sk=new T.Group()
+ if(id==='fish'){grillFishModel(sk).scale.setScalar(1.65)}else{
  block(sk,honey,0,0,.087,.052,.044,1.19)
  block(sk,oak,0,0,.698,.093,.093,.279)
  for(let k=-2;k<=2;k++){
@@ -199,8 +201,9 @@ function servings(id:Skewer['id']){
    block(bite,0xffb869,0,.066,0,.254,.029,.219)
   }
  }
+ }
  const source=bake(sk,id==='meat'?'skewers':id)
- const mesh=new T.InstancedMesh(source.geometry,source.material,3)
+ const mesh=new T.InstancedMesh(source.geometry,source.material,id==='fish'?1:3)
  mesh.name=source.name
  mesh.castShadow=mesh.receiveShadow=true
  mesh.position.set(pitX,1.236,pitZ+.05)
@@ -216,7 +219,7 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
  lanterns(frame,light)
  picnic(frame)
  hearth(frame,coals)
- const food={meat:servings('meat'),shrimp:servings('shrimp'),mushroom:servings('mushroom')}
+ const food={fish:servings('fish'),meat:servings('meat'),shrimp:servings('shrimp'),mushroom:servings('mushroom')}
  const trays=Object.values(food)
  const heat=bake(coals,'coals',true),bulbs=bake(light,'lamps',true)
  root.add(bake(frame,'deck'),bulbs,heat,...trays)
@@ -264,12 +267,13 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
   else flipAt??=t
   if(phase==='idle')return
   const turn=flipAt===undefined?0:still?1:Math.min(1,Math.max(0,(t-flipAt)/.36))
-  for(let i=-1;i<=1;i++){
-   pose.position.set(i*.401,.113*Math.sin(pi*turn),0)
+  for(let i=0;i<skewers.count;i++){
+   const offset=skewers.count===1?0:i-1
+   pose.position.set(offset*.401,.113*Math.sin(pi*turn),0)
    pose.scale.setScalar(1)
-   pose.rotation.set(0,.068*i,turn*pi)
+   pose.rotation.set(0,.068*offset,turn*pi)
    pose.updateMatrix()
-   skewers.setMatrixAt(i+1,pose.matrix)
+   skewers.setMatrixAt(i,pose.matrix)
   }
   skewers.instanceMatrix.needsUpdate=true
   const charred=phase==='burnt'

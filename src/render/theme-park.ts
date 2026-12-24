@@ -2,12 +2,17 @@ import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
 import {starRun} from './star-run.ts'
 import {mailNames} from '../world/mailbox.ts'
 import * as T from 'three'
-import {route,stride} from '../world/footpath.ts'
+import {parkFootstep} from '../world/park-contact.ts'
+import {activePlotBlocked,emptySign} from '../world/park-footprints.ts'
+import {stride} from '../world/footpath.ts'
+import {workStance,atWorkReach,frontWorkView,angleDelta} from '../world/work-stance.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {chopParkTree,nearTree,parkTrees,readParkCuts,treeGoal} from '../world/park-timber.ts'
 import {harvested} from './harvest-events.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {readPark,concessions,buySnack,changeRide,parkPads,parkGoal,parkClear,rideNames,earnTickets,landmarks,landmark,isRide,type RideKind} from '../world/theme-park.ts'
+import {gardenSite,gardenRoute as route} from '../world/park-garden-district.ts'
+import {gardenDistrict} from './park-garden-district.ts'
 import {parkFrontier} from './park-frontier.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {applyAvatar} from './player-avatar.ts'
@@ -20,12 +25,17 @@ import {constructionSeconds,parkRide} from './park-rides.ts'
 import {parkPanel} from './park-panel.ts'
 import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
+import {parkPeople,shrinkParkPeople} from './park-scale.ts'
+import {parkTickets} from './park-tickets.ts'
+import {parkZoo} from './park-zoo.ts'
+import {parkFlowers} from './park-flowers.ts'
+import {nearTicketGuide,ticketGreeting} from '../world/park-tickets.ts'
 import {bumper} from './bumper.ts'
 import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
 import {fairground} from './park-festival.ts'
 import {advanceSnack,snackDuration,type SnackKind} from '../world/snack.ts'
 import {parkWalker} from '../world/park-walker.ts'
-import {nearParkHost,nearParkAttendant,parkHostNames,parkGreeting,parkQuestions,parkReply} from '../world/park-social.ts'
+import {nearParkHost,nearParkAttendant,parkHostNames,pickParkGreeting,parkQuestions,pickParkReply,type ParkMood} from '../world/park-social.ts'
 import {rideAttendants} from './park-attendants.ts'
 import {parkEntryClear} from '../world/park-entry.ts'
 import {rideEyes} from './ride-eyes.ts'
@@ -43,7 +53,7 @@ type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undef
  petVisitors?:()=>readonly PetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
-const entrances=[6,7,8,13,15,petParkSite.site,...landmarks.map(r=>r.site)]
+const entrances=[6,7,8,13,15,16,17,gardenSite.site,petParkSite.site,...landmarks.map(r=>r.site)]
 function site(parent:T.Scene,x:number,z:number){
  const ground=group(parent,x,.01,z)
  const rim=shape(ground,new T.RingGeometry(4.35,4.58,56),0xfff0c9,0,.025,0)
@@ -57,7 +67,7 @@ function site(parent:T.Scene,x:number,z:number){
   box(sign,0x794538,d*.64,.64,0,.142,1.32,.142)
   box(sign,0xffd465,d*.64,1.53,0,.175,.21,.175)
  }
- box(sign,0x197768,0,.98,.11,2.17,1.04,.17)
+ box(sign,0x197768,emptySign.x,.98,emptySign.z,emptySign.w,1.04,emptySign.d)
  for(const d of [0,1])box(sign,0xfff5c6,0,1,.225,d?.15:.64,d?.64:.15,.076)
  batch(sign)
  emptyRideGarden(sign,x<0?0:2)
@@ -89,6 +99,7 @@ function parkScene(){
  sun.shadow.normalBias=.026
  scene.add(sky,sun)
  const island=parkIsland(scene),ferry=parkFerry(scene),fair=fairground(scene)
+ gardenDistrict(scene)
  hauntedExterior(scene)
  const railway=scenicRail(scene)
  const rink=bumper(group(scene,0,.05,-5))
@@ -105,27 +116,29 @@ function parkScene(){
   return actor
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- return {scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene)}
+ const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
+ shrinkParkPeople(scene)
+ return env
 }
 
 export function themePark(ctx:Options){
  const ui=parkPanel(ctx.openBait,ctx.online)
  let world:ReturnType<typeof parkScene>|undefined
  let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'wait'|'coaster'|'walk'|'ferry'|'depart'|'snack'|'race'|'ride'|'build'|'chop'|'haunt'|'rail'='walk'
- let haunt:ReturnType<typeof hauntedInterior>|undefined
+ let haunt:ReturnType<typeof hauntedInterior>|undefined,ticketVisits=0
  let party=rideParty(0),slot=0,inviteKey='',lastFrame=0
  const walkers=Array.from({length:4},parkWalker)
- let peerClock=0,socialTime=0,talking=-1
- const visits=Array.from({length:4},()=>Math.floor(Math.random()*4))
+ let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
+ const lastLines=new Map<string,number>()
  let riders:ReturnType<typeof friend>[]=[]
  let playing:Attraction='coaster'
  let order:SnackKind='popcorn'
  let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
- let destination=-1,target=-1,boost=false,temporary=false
- let path:ReturnType<typeof route>=[],watchPets=false
+ let destination=-1,target=-1,boost=false,temporary=false,parkWorkMix=0
+ let path:ReturnType<typeof route>=[],watchPets=false,watchGarden=false
  const eye=new T.Vector3(),look=new T.Vector3(),focus=new T.Vector3()
  const entryActive=(site:number)=>site>=4||!!park.sites[site]
- const walkClear=(x:number,z:number)=>parkClear(x,z)&&parkEntryClear(x,z,entryActive)
+ const walkClear=(x:number,z:number)=>parkClear(x,z,park.sites)&&parkEntryClear(x,z,entryActive)
  const open=()=>!ui.hud.hidden
  function save(){
   try{islandStorage.setItem(key,JSON.stringify(park));temporary=false}
@@ -150,7 +163,7 @@ export function themePark(ctx:Options){
   actor.root.visible=true
   actor.root.position.set(0,0,0)
   actor.root.rotation.set(0,0,0)
-  actor.root.scale.setScalar(1)
+  actor.root.scale.setScalar(parkPeople)
   ui.hud.hidden=false
   document.body.classList.add('park-playing')
   ui.routes(park,go)
@@ -160,7 +173,7 @@ export function themePark(ctx:Options){
   try{return islandStorage.getItem(k)}catch{temporary=true;return null}
  }
  function state(next:typeof mode){
-  mode=next;elapsed=0;boost=false;destination=-1;path=[];watchPets=false
+  mode=next;elapsed=0;boost=false;destination=-1;path=[];watchPets=false;watchGarden=false
   ui.clear()
   ui.hud.dataset.mode=next
   ui.invite.replaceChildren();inviteKey=''
@@ -193,7 +206,7 @@ export function themePark(ctx:Options){
   scene.add(actor.root)
   actor.root.position.set(pos.x,.04,pos.z)
   actor.root.rotation.set(0,index===undefined?Math.PI:0,0)
-  actor.root.scale.setScalar(1)
+  actor.root.scale.setScalar(parkPeople)
   actor.animate(time,0,false)
   target=index??-1
   state('walk')
@@ -308,6 +321,8 @@ export function themePark(ctx:Options){
   return active&&mode==='race'?{...active,bumper:world!.rink.packet()}:active
  }
  function install(i:number,kind:RideKind|null){
+  const pad=parkPads[i],p=actor.root.position
+  if(kind&&pad&&activePlotBlocked(p.x-pad.x,p.z-pad.z)){message('안전선 밖으로 나온 뒤 놀이기구를 지어 주세요.');go(i);return}
   if(!changeRide(park,i,kind))return
   save()
   target=i
@@ -335,7 +350,11 @@ export function themePark(ctx:Options){
   if(ui.card.open||mode!=='walk')return
   target=i
   const fixed=landmark(i)
-  if(i===15){
+  if(i===gardenSite.site){
+   ui.dialog('바람꽃 전망정원','바다 너머에서 쉬어 가요. 꽃밭과 바람꽃 정자를 천천히 구경할 수 있어요.')
+   ui.button('바다 전망 감상하기',()=>{watchGarden=true}).dataset.gardenWatch=''
+   ui.dismiss()
+  }else if(i===15){
    ui.dialog('별빛 미니열차','안전요원: 귀여운 열차를 타고 22초간 공원을 구경할까요? 언제든 내리고 시점을 바꿀 수 있어요.')
    ui.button('탑승하기',()=>{world!.railway.start();world!.railway.seat.add(actor.root);actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.scale.setScalar(.65);state('rail')}).dataset.rail=''
    ui.dismiss()
@@ -349,6 +368,13 @@ export function themePark(ctx:Options){
   else if(i===petParkSite.site){
    ui.dialog('어린이동산','복슬이와 친구들이 자기만의 놀이를 즐기는 펫 전용 놀이터예요. 유치원에 맡긴 펫은 본섬에 그대로 있어요. 보호자는 펜스 밖에서 무료로 구경해요.')
    ui.button('펫들 구경하기',()=>{watchPets=true}).dataset.petWatch=''
+   ui.dismiss()
+  }
+  else if(i===16){
+   ui.dialog('꾸버 동물원','사육사: 기린, 코끼리, 얼룩말이 사는 초원이에요. 울타리 너머로 천천히 걸어 다니는 모습을 구경해 보세요. 먹이는 사육사만 줄 수 있어요!')
+   ui.dismiss()
+  }else if(i===17){
+   ui.dialog('꽃 축제','축제 안내원: 튤립이 색색으로 줄지어 피었어요! 가운데 커다란 튤립 앞에서 사진도 찍고, 화단 사이 길을 따라 산책해 보세요.')
    ui.dismiss()
   }
   else if(i===6)refreshment()
@@ -369,13 +395,24 @@ export function themePark(ctx:Options){
   if(until>0){message('새 나무까지 '+Math.ceil(until/60000)+'분');return}
   if(!canChop())return
   tree=i
-  path=route(actor.root.position,treeGoal(i),walkClear)
+  const resource=parkTrees[i]!,p=actor.root.position
+  const near=workStance(p,resource,2.04)
+  if(start&&near.inPlace){beginChop();return}
+  const goal=start&&Math.hypot(p.x-resource.x,p.z-resource.z)<2.76&&walkClear(near.x,near.z)?near:treeGoal(i)
+  path=route(p,goal,walkClear)
   if(!path.length){message('나무 앞까지 가는 길을 찾지 못했어요.');return}
   destination=start?9:5
  }
+ function beginChop(){
+  const resource=parkTrees[tree]!,p=actor.root.position
+  if(!canChop()||!atWorkReach(p,resource,2.04)){message('나무 근처의 빈 공간에서 다시 시도해 주세요.');return}
+  actor.root.rotation.y=Math.atan2(resource.x-p.x,resource.z-p.z)
+  cutDone=false;state('chop')
+  ui.hint.textContent=resource.name+' 베는 중…'
+ }
  function go(i:number){
   if(mode!=='walk'||ui.card.open||atTable())return
-  watchPets=false
+  watchPets=false;watchGarden=false
   if(i===5){
    const p=actor.root.position,now=Date.now()
    const nearest=parkTrees.map(({x,z},index)=>({index,d:Math.hypot(x-p.x,z-p.z)}))
@@ -390,10 +427,10 @@ export function themePark(ctx:Options){
  }
  function talkHost(i:number,choice?:number){
   talking=i
-  const count=visits[i]!
-  if(choice===undefined)visits[i]=count+1
-  const line=choice===undefined?parkGreeting(i,count):parkReply(i,choice,count)
-  ui.dialog(i===3?'조다현 · 규칙 안내원':'보따 · '+parkHostNames[i],line)
+  const key=i+'/'+(choice??'greet'),last=lastLines.get(key)
+  const line=choice===undefined?pickParkGreeting(i,Math.random(),last):pickParkReply(i,choice,Math.random(),last)
+  lastLines.set(key,line.index);talkMood=line.mood;talkStart=socialTime
+  ui.dialog(i===3?'조다현 · 규칙 안내원':'보따 · '+parkHostNames[i],line.text)
   for(const [n,label] of parkQuestions.entries())ui.button(label,()=>talkHost(i,n)).dataset.bottaChoice=String(n)
   if(i===3)ui.button('카드 게임방 안내',()=>{talking=-1;go(7)}).dataset.rulesGuide=''
   ui.button('다음에 또 봐!',()=>{talking=-1}).dataset.parkClose=''
@@ -408,26 +445,28 @@ export function themePark(ctx:Options){
   if(mode==='ride'){stand(target);return}
   if(mode==='ferry'){stand();return}
   if(mode!=='walk')return
+  if(watchGarden){watchGarden=false;return}
   if(watchPets){watchPets=false;return}
   if(destination>=0){destination=-1;path=[];return}
   const host=nearHost(),staff=nearStaff()
   if(host>=0){talkHost(host);return}
+  if(nearTicketGuide(actor.root.position)){ui.dialog('꾸버랜드 매표소','매표소 안내원: '+ticketGreeting(park.tickets,ticketVisits++));ui.dismiss();return}
   if(staff){interact(staff.site);return}
   const woodlot=nearTree(actor.root.position)
   if(woodlot>=0){approach(woodlot,true);return}
   if(target===-1)go(4)
-  else if(target>=0&&(target<4&&park.sites[target]||target===4||target===8||target===13||target===15||!!landmark(target)))go(target)
+  else if(target>=0&&(target<4&&park.sites[target]||target===4||target===8||target===13||target===15||target===16||target===17||!!landmark(target)))go(target)
   else interact(target)
  }
  function walk(dt:number){
   const {x,z}=ui.input(),n=Math.hypot(x,z),p=actor.root.position
   if(time>=hintUntil)ui.hint.textContent=''
-  const distance=dt*7.5/Math.max(1,n),a=p.x,b=p.z
+  const distance=dt*6.4/Math.max(1,n),a=p.x,b=p.z
   if(n>.1){
-   watchPets=false
+   watchPets=false;watchGarden=false
    destination=-1;path=[]
-   if(walkClear(p.x+x*distance,p.z))p.x+=x*distance
-   if(walkClear(p.x,p.z+z*distance))p.z+=z*distance
+   const next=parkFootstep(p,x*distance,z*distance,walkClear)
+   p.x=next.x;p.z=next.z
   }else if(destination>=0){
    const q=stride(p,path,dt*(destination>=10||Math.abs(p.x)>37||p.z< -35?14:10))
    p.set(q.x,.04,q.z)
@@ -438,13 +477,9 @@ export function themePark(ctx:Options){
   if(destination>=0&&!path.length){
    const i=destination;destination=-1
    if(i===5||i===9){
-    actor.root.rotation.y=parkTrees[tree]!.yaw+Math.PI
-    if(i===9&&canChop()){
-     cutDone=false
-     state('chop')
-     ui.hint.textContent=parkTrees[tree]!.name+' 베는 중…'
-     return
-    }
+    const resource=parkTrees[tree]!
+    actor.root.rotation.y=Math.atan2(resource.x-p.x,resource.z-p.z)
+    if(i===9){beginChop();return}
    }else{
     actor.root.rotation.y=i===6?-Math.PI/2:Math.PI
     interact(i)
@@ -458,9 +493,9 @@ export function themePark(ctx:Options){
   }
   const i=nearTree(p),fixed=landmark(target)
   const host=nearHost(),staff=nearStaff()
-  ui.action.textContent=watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
+  ui.action.textContent=watchGarden?'전망 감상 마치기':watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearTicketGuide(p)?'매표소 안내원 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
    fixed?rideNames[fixed.kind]+' 타기':
-   target===petParkSite.site?'어린이동산 구경하기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
+   target===gardenSite.site?'바람꽃 정원 감상':target===petParkSite.site?'어린이동산 구경하기':target===16?'동물원 구경하기':target===17?'꽃 축제 둘러보기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
  function chop(now:number){
   actor.animate(time,0,false)
@@ -568,7 +603,7 @@ export function themePark(ctx:Options){
    other.root.visible=true
    other.root.position.set(pose.x,.045,pose.z)
    other.root.rotation.set(0,pose.yaw,0)
-   other.root.scale.setScalar(1)
+   other.root.scale.setScalar(parkPeople)
    applyAvatar(other.root,p.avatar)
    dressPlayer(other.root,p.wearing,p.hat)
    other.animate(peerClock,pose.step>.001?1:0,p.wave,pose.step)
@@ -649,7 +684,19 @@ export function themePark(ctx:Options){
   }else{
    if(mode==='chop')chop(Date.now())
    else if(mode==='walk'&&!ui.card.open&&!shopping&&!atTable())walk(dt)
-   view(p.x,1,p.z-3.25,Math.max(19,10.4/aspect),.64,1.02)
+   // Closer and lower than the island camera so the rides tower over people.
+   const distance=Math.max(13.5,7.6/aspect)
+   parkWorkMix=T.MathUtils.damp(parkWorkMix,mode==='chop'?1:0,5,delta)
+   view(p.x,.7,p.z-3.25*(1-parkWorkMix),distance,.6,1.02)
+   if(parkWorkMix>.001){
+    const yaw=angleDelta(frontWorkView(actor.root.rotation.y,0),0)*parkWorkMix
+    eye.x=look.x+distance*1.02*Math.sin(yaw);eye.z=look.z+distance*1.02*Math.cos(yaw)
+   }
+  }
+  if(watchGarden&&mode==='walk'){
+   const distance=Math.max(16,14/aspect)
+   view(gardenSite.x,2.25,gardenSite.z,distance,.39,.82)
+   eye.x+=distance*.58
   }
   if(watchPets&&mode==='walk')view(petParkSite.x,.9,petParkSite.z-.75,Math.max(17,17/aspect),.67,.79)
   const petVisitors=ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())})
@@ -659,11 +706,13 @@ export function themePark(ctx:Options){
   if(!ui.card.open)talking=-1
   socialTime+=document.hidden?0:Math.min(delta,.25)
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined
-  fair.tick(time,gate,walking,socialTime,talking)
+  fair.tick(time,gate,walking,socialTime,talking,talkMood,socialTime-talkStart)
   world!.attendants(socialTime,walking,entryActive)
+  world!.tickets(socialTime,walking)
+  world!.zoo(socialTime)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
   camera.updateProjectionMatrix()
-  if(mode==='walk'&&!watchPets)world!.sight.adjust(eye,look,p,delta)
+  if(mode==='walk'&&!watchPets&&!watchGarden)world!.sight.adjust(eye,look,p,delta)
   else world!.sight.reset()
   camera.position.copy(eye)
   camera.lookAt(look)

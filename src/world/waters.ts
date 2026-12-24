@@ -11,14 +11,14 @@ export function pond(id:Region){
 export const poolLevel=(id:Region)=>pond(id)?.y??0
 export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
  const span=spanFor(id)
- if((id==='home'&&Math.abs(x+11.5*span)<7||id==='amazon'&&Math.abs(x)<5)&&Math.abs(z)<1.45)
-  return {kind:'lake',yaw:0,distance:3.45}
+ const riverCrossing=(id==='home'&&Math.abs(x+11.5*span)<7||id==='amazon'&&Math.abs(x)<5)&&Math.abs(z)<1.45
  const port=harbor(id,seed)
  if(id==='deep')return {kind:'deep',yaw,distance:3.45}
- const pier=Math.abs(x-port.x)<1.54&&z>port.end-2.25
- for(const d of [3.45,4.9,6.6,8.25]){
-  for(let i=0;i<24;i++){
-   const angle=(pier?0:yaw)+Math.ceil(i/2)*(i%2?1:-1)*Math.PI/12
+ // Prioritize the player's direction at any reachable length. Only turn
+ // when the aimed ray has no valid water, including on the pier.
+ for(let i=0;i<24;i++){
+  const angle=yaw+Math.ceil(i/2)*(i%2?1:-1)*Math.PI/12
+  for(const d of [3.45,4.9,6.6,8.25]){
    const u=x+d*Math.sin(angle),v=z+d*Math.cos(angle)
    if(depthAt(id,u,v))return {kind:'pool',yaw:angle,distance:d}
    if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end)continue
@@ -28,6 +28,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
    return {kind:fresh?'lake':'sea',yaw:angle,distance:d}
   }
  }
+ if(riverCrossing)return {kind:'lake',yaw:0,distance:3.45}
  return null
 }
 

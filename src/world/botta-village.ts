@@ -57,8 +57,9 @@ export function marketWalk(index:number,seconds:number){
 // Each pair shares a little performance loop beyond the counter. They're
 // harmless theatrical gestures, never damage, combat, or player rewards.
 export function bottaLife(index:number,seconds:number){
- const h=bottaHomes[index]!,t=((seconds%100)+100)%100
- type Act='stall'|'walk'|'chase'|'bonk'|'laugh'
+ const h=bottaHomes[index]!,t=((seconds%100)+100)%100,cycle=Math.floor(seconds/100)
+ const pattern=((cycle%3)+3)%3,bonker=index%2===((cycle%2)+2)%2
+ type Act='stall'|'walk'|'chase'|'bonk'|'laugh'|'surprised'|'chat'|'listen'
  const make=(x:number,z:number,yaw:number,moving:boolean,kind:Act)=>({x,z,yaw,moving,kind})
  if(t<40||t>=94)return {...marketWalk(index,t<40?t:40),kind:'stall' as Act}
  const side=index%2?-1:1,mid=bottaHomes[index-index%2]!.x+2.25
@@ -72,12 +73,14 @@ export function bottaLife(index:number,seconds:number){
  }
  if(t<52){const startTime=index%2?43:40;return transit(Math.max(0,(t-startTime)/(52-startTime)))}
  if(t>=82){const startTime=index%2?82:85;return transit(1-Math.max(0,(t-startTime)/(94-startTime)),true)}
- const a=(t-52)/20*2*Math.PI+Math.PI+(index%2)*Math.PI
+ const chaseStart=pattern===2?62:52
+ if(t<72&&(pattern===1||t<chaseStart))return make(q.x,q.z,side*Math.PI/2,false,(Math.floor(t/3)+index)%2?'chat':'listen')
+ const a=(t-chaseStart)/(72-chaseStart)*2*Math.PI+Math.PI+(index%2)*Math.PI
  if(t<72){
   const x=mid+1.36*Math.cos(a),z=h.counter+3.35+.7*Math.sin(a)
   return make(x,z,Math.atan2(-1.36*Math.sin(a),.7*Math.cos(a)),true,'chase')
  }
- return make(q.x,q.z,side*Math.PI/2,false,t<77?(index%2?'laugh':'bonk'):'laugh')
+ return make(q.x,q.z,side*Math.PI/2,false,t<77?(bonker?'bonk':'surprised'):'laugh')
 }
 export function bottaReserved(x:number,z:number,margin=0){
  return Math.abs(x-bottaCenter.x)<=9.5+margin&&Math.abs(z-bottaCenter.z)<=5.5+margin

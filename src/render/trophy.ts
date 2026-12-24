@@ -2,7 +2,7 @@ import * as T from 'three'
 import {byteView,decodeBase64} from './binary-mesh.ts'
 import {fishForms} from './fish-forms.ts'
 import {group} from './toys.ts'
-import {livery,scales,type Livery,type Kind} from './fish-livery.ts'
+import {livery,scales,relief,type Livery,type Kind} from './fish-livery.ts'
 import {fishParts} from './fish-fins.ts'
 
 const rings=16
@@ -56,7 +56,7 @@ const satin=new T.MeshStandardMaterial({roughness:.42,side:T.DoubleSide,vertexCo
 function portrait(name:string,color:number){
  const p=livery(name,color)
  const skin=bodyForm(p)
- const material=new T.MeshStandardMaterial({map:scales(p),roughness:.39})
+ const material=new T.MeshStandardMaterial({map:scales(p),normalMap:relief(p),normalScale:new T.Vector2(.85,.85),roughness:.36})
  const points=skin.attributes.position!
  const at=(row:number,k:number)=>new T.Vector3().fromBufferAttribute(points,row*rings+k)
  const last=points.count/rings-1,origin=at(last,4).lerp(at(last,12),.5)

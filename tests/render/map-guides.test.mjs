@@ -23,7 +23,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
  assert.equal(guides.length,11)
  const rail=guides.find(g=>g.key==='station')
- assert.equal(rail.label,'꾸익역(공사중)')
+ assert.equal(rail.label,'꾸익역')
  assert.deepEqual(rail.marker,station)
  assert.deepEqual(rail.goal,stationDoor)
  assert.ok(nearStation(rail.goal.x,rail.goal.z))

@@ -24,6 +24,7 @@ async function run(body,headers){
  const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},end(data){this.data=data}}
  await game({method:'POST',headers,body},res)
  assert.equal(res.headers['Cache-Control'],'private, no-store')
+ assert.equal(res.headers['X-Content-Type-Options'],'nosniff')
  return res
 }
 const login=(role,body=pass)=>run(body,role===undefined?{}:{'x-island-role':String(role)})
@@ -36,6 +37,10 @@ function noSecrets(res){
 test('one guest password works for both guest roles only, with separate owner channels',async t=>{
  setup(t)
  const host=await login(0)
+ assert.equal(host.code,200)
+ assert.equal(host.data.toString(),'game')
+ assert.equal(host.headers['Content-Type'],'text/plain; charset=utf-8')
+ assert.equal(fs.readFile.mock.calls[0].arguments[0],process.cwd()+'/private/game.txt')
  const token=host.headers['X-Island-Profile']
  const reply=await invite(token,true)
  assert.equal(reply.code,200)
@@ -50,9 +55,14 @@ test('one guest password works for both guest roles only, with separate owner ch
   const admitted=await login(guest,code)
   assert.equal(admitted.code,200)
   assert.equal(admitted.data.toString(),'game')
+  assert.equal(admitted.headers['Content-Type'],'text/plain; charset=utf-8')
   assert.equal(admitted.headers['X-Island-Room'],host.headers['X-Island-Room'])
   for(const key of ['Host','Profile','Private'])assert.equal(admitted.headers['X-Island-'+key],undefined)
-  for(const bad of [pass,token,'',code+'a',code.slice(0,-1)])assert.equal((await login(guest,bad)).code,401)
+  const reads=fs.readFile.mock.calls.length
+  for(const bad of [pass,token,'',code+'a',code.slice(0,-1)]){
+   const invalid=await login(guest,bad);assert.equal(invalid.code,401);assert.equal(invalid.data,undefined);noSecrets(invalid)
+  }
+  assert.equal(fs.readFile.mock.calls.length,reads)
  }
  assert.equal(verifyProfile('Bearer '+code,saveKey()),null)
  for(const [handler,op] of [[profile,'load'],[profile,'post'],[garden,'read']]){

@@ -25,7 +25,19 @@ const css=`#fairTable .card-room{text-align:left;padding:6px var(--pad) 20px}
 #fairTable .card-room .card-face,#fairTable .card-room .card-back{display:inline-flex;align-items:center;justify-content:center;width:54px;height:72px;border:2px solid #a47b60;background:#fff9e7;border-radius:9px;font-size:19px;font-weight:900;color:#39414a}
 #fairTable .card-room .card-face{flex-direction:column;gap:1px}#fairTable .card-room .card-face svg,#fairTable .card-room .card-back svg{width:30px;height:30px}#fairTable .card-room .card-face[data-red=true]{color:#bc3649}#fairTable .card-room .card-back{background:repeating-linear-gradient(135deg,#5eaa9d 0 8px,#8bc9b7 8px 16px);color:#fff}
 #fairTable .card-room .card-result{margin-top:12px;padding:10px 12px;border-radius:12px;background:#deefe0;color:#185c52;text-align:center}
-#fairTable .card-room .card-result button{width:100%;margin-top:8px}`
+#fairTable .card-room .card-result button{width:100%;margin-top:8px}
+#fairTable .card-room .card-face,#fairTable .card-room .card-back{position:relative;width:60px;height:84px;border:1px solid #c9ae86;border-radius:10px;box-shadow:0 1px #fff inset,0 3px 0 #d8c09a,0 6px 10px #3b2a1a33}
+#fairTable .card-room .card-face{background:linear-gradient(160deg,#fffef8,#fff8e6 55%,#f6ead0);justify-content:space-between;padding:5px 0 6px}
+#fairTable .card-room .card-face::before,#fairTable .card-room .card-back::before{content:"";position:absolute;inset:4px;border:1.5px solid #d9bf96;border-radius:7px;pointer-events:none}
+#fairTable .card-room .card-face[data-red=true]::before{border-color:#e7a3ad}
+#fairTable .card-room .card-face b{position:relative;align-self:flex-start;margin-left:7px;font-size:15px;line-height:1}
+#fairTable .card-room .card-back{background:radial-gradient(circle at 50% 50%,#fff3d6 0 17px,transparent 18px),repeating-linear-gradient(45deg,#2f8574 0 5px,#3d9a87 5px 10px);border-color:#1f5a4f;transition:transform .14s ease,box-shadow .14s ease}
+#fairTable .card-room .card-back::before{border:2px solid #f2cf8c;box-shadow:inset 0 0 0 2px #2f8574}
+#fairTable .card-room button.card-back:not(:disabled):hover,#fairTable .card-room button.card-back:focus-visible{transform:translateY(-6px) rotate(-2deg);box-shadow:0 10px 14px #0b2c2655,0 0 0 2px #ffe08a}
+#fairTable .card-room .card-row:has(.card-face,.card-back){gap:0;padding:12px 10px 10px;border-radius:16px;background:radial-gradient(120% 140% at 50% 0,#3f9b84,#24705f 62%,#1b5a4d);border:4px solid #b9824f;box-shadow:inset 0 0 0 2px #e6b77c,inset 0 8px 18px #0e3b3355}
+#fairTable .card-room .card-row:has(.card-face,.card-back)>*{margin-right:-8px}
+#fairTable .card-room .card-market button{background:linear-gradient(160deg,#fff6dc,#ffe6ae);border:1px solid #d9b57a;box-shadow:0 3px #c99c5c,inset 0 1px #fff}
+#fairTable .card-room .card-gem{box-shadow:inset 0 -2px #0000001f,inset 0 1px #ffffff80}`
 export function cardTable(host:HTMLElement,game:'gems'|'joker',role:number|null){
  let revealed=false,seq=-1
  function draw(v:TableView){

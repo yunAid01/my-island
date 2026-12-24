@@ -1,3 +1,5 @@
+import {sideFenceX,sideFenceCenter,fencePostStep,sideFenceGateOpen,sideFenceRailOpen} from '../world/park-footprints.ts'
+import {gardenBridge,gardenConnectorArea} from '../world/park-garden-district.ts'
 import * as T from 'three'
 import {group,shape} from './toys.ts'
 import {cut,cream,gold,sides} from './transport.ts'
@@ -214,13 +216,15 @@ function avenues(scene:T.Scene){
 function fence(scene:T.Scene){
  const g=new T.Group()
  for(const s of sides){
-  const arcade=group(g,s*64.28,0,-28)
+  const arcade=group(g,s*sideFenceX,0,sideFenceCenter)
   arcade.rotation.y=PI/2
   for(let j=-21;j<=21;j++){
-   const x=j*2.025
-   bar(arcade,teal,x,.56,0,.164,1.31,.174)
-   gem(arcade,gold,x,1.266,0,.183)
-   if(j<21)for(const y of [.45,.894])bar(arcade,cream,x+1.012,y,0,2.014,.124,.129)
+   const x=j*fencePostStep
+   if(!sideFenceGateOpen(s,j)){
+    bar(arcade,teal,x,.56,0,.164,1.31,.174)
+    gem(arcade,gold,x,1.266,0,.183)
+   }
+   if(j<21&&!sideFenceRailOpen(s,j))for(const y of [.45,.894])bar(arcade,cream,x+fencePostStep/2,y,0,fencePostStep-.011,.124,.129)
   }
  }
  for(let i=-31;i<=31;i++){
@@ -245,7 +249,7 @@ for(const side of sides)for(const [x,z,rx,rz] of [
  [56.8,-60.2,3.3,4.1],[19.5,-67.2,5.5,1.8],[4.3,-67.4,3.3,1.8]
 ] as const)gardenPlots.push([side*x,z,rx,rz])
 const allowedGround=(x:number,z:number)=>{
- if(!parkClear(x,z)||avenueContains(x,z,.45))return false
+ if(!parkClear(x,z)||avenueContains(x,z,.45)||gardenConnectorArea(x,z,.5))return false
  // Preserve the pet district, staff/queue zone and the curved east/west
  // approaches (whose stone surface comes from park-island).
  if(x>29&&x<52&&z> -57&&z< -39)return false
@@ -356,7 +360,10 @@ function drifts(scene:T.Scene){
  }
  shrub.computeVertexNormals();shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  const border:{x:number,z:number}[]=[]
- for(const side of sides)for(let z=-68;z<=12;z+=1.36)border.push({x:side*64.05,z})
+ for(const side of sides)for(let z=-68;z<=12;z+=1.36){
+  if(side>0&&Math.abs(z-gardenBridge.z)<gardenBridge.half+1.1)continue // leave the new bridge entry clear
+  border.push({x:side*64.05,z})
+ }
  for(let x=-61.7;x<=61.7;x+=1.36)border.push({x,z:-70.97})
  const rim=new T.InstancedMesh(shrub,new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),border.length)
  rim.name='park-border-hedges';rim.castShadow=true;rim.receiveShadow=true

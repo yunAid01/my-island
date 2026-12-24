@@ -1,5 +1,6 @@
 import type {HousePlan} from '../world/house-plan.ts'
 import {canPlace,firstSpace,furnishings,pieceKey,roomPieces,type RoomPiece} from '../world/furniture.ts'
+import {shelfInventory} from './room-shelf.ts'
 import {roomSound} from './room-sound.ts'
 import {deskItems,roomDecor,roomTheme,roomThemes,roomDefaults,roomOptions,roomParts,type RoomDecor} from '../world/room-decor.ts'
 import {decorationBook,type RoomDesign} from './room-book.ts'
@@ -32,7 +33,10 @@ const sheet=`
 #roomDecor select{font:inherit;font-size:13px;background:#f6ebd1;color:#564027;border:none;border-radius:10px;padding:6px}
 #roomDecor [data-part=furniture]{grid-column:1/-1;background:#c0eada;color:#185249}
 #roomDecor.arranging nav button:not([data-part=furniture]){display:none}
-#roomDecor .pieceShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-height:86px;overflow-y:auto;overscroll-behavior:contain}
+#roomDecor .pieceShelf{display:grid;gap:6px;max-height:138px;overflow-y:auto;overscroll-behavior:contain}
+#roomDecor .pieceShelf h3{font-size:12px;margin:2px 0;color:#175851}
+#roomDecor .pieceGroup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#roomDecor .pieceGroup p{grid-column:1/-1;margin:2px 0}
 #roomDecor .pieceShelf button{font-size:12px;min-height:36px}
 #roomDecor .pieceShelf button[aria-pressed=true]{background:#206657;color:white}
 #roomDecor .moves{display:flex;gap:4px;margin:6px 0}
@@ -155,16 +159,29 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
   for(const b of samples.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===draft[part]))
   if(!pane.hidden){
    shelf.replaceChildren()
-   for(const i of new Set(owned())){
-    if(!furnishings[i])continue
-    const b=document.createElement('button')
-    b.dataset.piece=String(i);b.textContent=furnishings[i]!.name+' · 보관 '+free(i)+'개'
-    b.disabled=free(i)===0;b.onclick=()=>pick(i);shelf.append(b)
+   const group=(title:string,key:string)=>{
+    const h=document.createElement('h3'),list=document.createElement('div')
+    h.textContent=title;list.className='pieceGroup';list.dataset.shelf=key
+    list.setAttribute('role','group');list.setAttribute('aria-label',title)
+    shelf.append(h,list)
+    return list
    }
+   const stored=group('보관 중인 가구','stored')
+   const stock=shelfInventory(owned(),free)
+   for(const {index:i,count} of stock){
+    const b=document.createElement('button')
+    b.dataset.piece=String(i);b.textContent=furnishings[i]!.name+' · 보관 '+count+'개'
+    b.onclick=()=>pick(i);stored.append(b)
+   }
+   if(!stock.length){
+    const text=document.createElement('p');text.textContent='보관 중인 가구가 없어요. 추가 배치는 마을 가구점에서 구매해 주세요.'
+    stored.append(text)
+   }
+   const placed=group('배치된 가구','placed')
    for(const p of pieces()){
     const k=pieceKey(pieces(),p),b=document.createElement('button')
     b.dataset.placed=String(k);b.textContent='✓ '+furnishings[p.index]!.name+' #'+(Math.floor(k/furnishings.length)+1)
-    b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;sync()};shelf.append(b)
+    b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;sync()};placed.append(b)
    }
    for(const b of moves)b.disabled=!available()
    desk.hidden=available()?.index!==6

@@ -8,7 +8,7 @@ export function catchMileageRange(period:string,first:boolean):MileageRange{
  const discovery=first?(period==='rare'?5:15):0
  return [range[0]!+discovery,range[1]!+discovery]
 }
-export const catchBonus=(period:string,first:boolean,roll=Math.random())=>rollMileage(catchMileageRange(period,first),roll)
+export const catchBonus=(period:string,first:boolean,roll=Math.random())=>rollMileage(catchMileageRange(period,first),roll,period==='rare'?1.45:1)
 export function fishGuide({index,f,entry,donor}:CatchRow,tank:boolean){
  const known=!!entry||tank&&donor>=0
  return {known,title:known?f.name:'미발견',no:String(index+1).padStart(3,'0'),

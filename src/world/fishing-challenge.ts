@@ -1,0 +1,89 @@
+export const fishingTargets=[.18,.39,.61,.82] as const
+export type ChallengeStatus='playing'|'won'|'lost'
+export type FishReaction='burst'|'reverse'|'stop'|'dive'
+export type ReactionPhase='cruise'|'warning'|'react'|'recovery'
+type Leg={start:number,end:number,origin:number,velocity:number,pattern?:FishReaction,phase:ReactionPhase}
+const patterns:readonly FishReaction[]=['burst','reverse','stop','dive']
+const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
+const folded=(p:number)=>{const n=Math.floor(p);return Math.abs(n%2)?1-(p-n):p-n}
+// Piecewise-linear course: no frame-rate dependence or per-frame randomness.
+function course(speed:number,rare:boolean,seed:number,duration:number):Leg[]{
+ const legs:Leg[]=[];let time=0,origin=0,direction=1
+ const add=(end:number,multiplier:number,phase:ReactionPhase,pattern?:FishReaction)=>{
+  if(end<=time)return
+  const velocity=speed*direction*multiplier
+  legs.push({start:time,end,origin,velocity,phase,pattern});origin+=(end-time)*velocity;time=end
+ }
+ const offset=Math.floor(seed*patterns.length)
+ for(let i=0;i<(rare?5:4);i++){
+  const pattern=patterns[(offset+i)%patterns.length]!,begin=(rare?1.12:1.35)+i*(rare?2.9:3.65)
+  add(begin,1,'cruise');add(begin+.65,.82,'warning',pattern)
+  if(pattern==='reverse')direction=-direction
+  const effect=pattern==='burst'?1.65:pattern==='stop'?0:pattern==='dive'?.58:1.1
+  add(begin+1.58,effect,'react',pattern);add(begin+2.13,.65,'recovery',pattern)
+ }
+ add(duration,1,'cruise');return legs
+}
+export class FishingChallenge{
+ readonly duration=18
+ readonly speed:number
+ readonly tolerance:number
+ readonly maxStamina:number
+ readonly start:number
+ private stamina:number
+ private hearts=3
+ private status:ChallengeStatus='playing'
+ private consumed:{key:number,time:number,center:number}|undefined
+ private goldSpent=false
+ private goldIndex:number
+ private legs:Leg[]
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0){
+  this.start=start
+  this.speed=rare?.42:.26
+  const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
+  this.tolerance=Math.min(.092,(rare?.045:.068)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.54)*this.speed/5)
+  this.stamina=this.maxStamina=rare?8:5
+  this.goldIndex=Math.floor(seed*fishingTargets.length)
+  this.legs=course(this.speed,rare,seed,this.duration)
+ }
+ private motion(elapsed:number){
+  const t=clamp(elapsed,0,this.duration),leg=this.legs.find(s=>t<s.end)??this.legs[this.legs.length-1]!
+  const progress=leg.origin+leg.velocity*(t-leg.start)
+  return {leg,progress}
+ }
+ private exited(elapsed:number,progress:number){
+  const last=this.consumed
+  if(!last)return true
+  // A stop, warning or reversal inside the same oval must not reset it.
+  if(Math.abs(progress-last.center)>this.tolerance)return true
+  return this.legs.some(leg=>leg.start>last.time&&leg.start<elapsed&&Math.abs(leg.origin-last.center)>this.tolerance)
+ }
+ snapshot(now:number){
+  const elapsed=Math.max(0,now-this.start),{leg,progress}=this.motion(elapsed)
+  const section=Math.floor(progress),position=folded(progress)
+  if(elapsed>=this.duration&&this.status==='playing')this.status='lost'
+  const direction=(Math.abs(section%2)?-1:1)*(leg.velocity<0?-1:1)
+  const submerged=leg.pattern==='dive'&&leg.phase==='react'
+  const i=fishingTargets.findIndex(target=>Math.abs(position-target)<=this.tolerance)
+  const key=i<0?undefined:section*fishingTargets.length+i
+  const center=i<0?0:section+(Math.abs(section%2)?1-fishingTargets[i]!:fishingTargets[i]!)
+  const ready=this.status==='playing'&&!submerged&&key!==undefined&&(key!==this.consumed?.key||this.exited(elapsed,progress))
+  const goldTarget=this.goldSpent?-1:this.goldIndex,special=ready&&i===goldTarget
+  return {status:this.status,position,target:i,ready,key,center,tolerance:this.tolerance,direction,
+   phase:leg.phase,pattern:leg.pattern,submerged,motionSpeed:Math.abs(leg.velocity),special,goldTarget,
+   stamina:this.stamina,maxStamina:this.maxStamina,hearts:this.hearts,remaining:Math.max(0,this.duration-elapsed)}
+ }
+ hit(now:number){
+  const s=this.snapshot(now)
+  if(s.status!=='playing')return 'idle'
+  if(s.ready&&s.key!==undefined){
+   this.consumed={key:s.key,time:Math.max(0,now-this.start),center:s.center}
+   const damage=s.special?2:1;if(s.special)this.goldSpent=true
+   this.stamina=Math.max(0,this.stamina-damage)
+   if(this.stamina===0){this.status='won';return 'won'}
+   return s.special?'gold':'hit'
+  }
+  if(--this.hearts===0){this.status='lost';return 'lost'}
+  return 'miss'
+ }
+}

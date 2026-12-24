@@ -36,6 +36,7 @@ body:has(#fishBook.fishStudy[open]) :is(#game>:not(#view),.speech){visibility:hi
 #fishBook .studySheet{position:relative;border:3px solid #fffef6;border-radius:29px;background:#fff8e1;color:#155662;padding:18px 6%;box-shadow:0 5px #b6e0ce,0 14px 26px #00284844;text-align:left;word-break:keep-all;width:min(100%,420px);justify-self:center;box-sizing:border-box}
 #fishBook .studySheet small{font-size:13px;color:#a54e2d;font-weight:800}
 #fishBook .studySheet h2{font-size:clamp(22px,3.2vh,30px);margin:5px 0}
+#fishBook .studySheet h2#bagOwner{color:#155662}
 #fishBook .studySheet p{font-size:14px;line-height:1.55;margin:6px 0 10px}
 #fishBook .studySheet dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 0;border-block:2px dashed #e5d8b8}
 #fishBook .studySheet dt{font-size:12px;color:#5f7465}#fishBook .studySheet dd{font-size:15px;font-weight:800;margin:2px 0 0}

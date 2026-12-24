@@ -10,6 +10,7 @@ import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../world/bag
 import type {Settlement} from '../world/settlement.ts'
 import {fish,donate,release,restore} from '../world/fishing.ts'
 import {ids,names} from '../world/terrain.ts'
+import {heldFish,consumeCaughtFish} from '../world/fish-market.ts'
 import {sellFish} from '../world/fish-sale.ts'
 import {marketStyle,wildBasket,fishCounter} from './market-basket.ts'
 import {harvested} from './harvest-events.ts'
@@ -323,5 +324,5 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   prints.draw(args[0])
   return false
  }
- return {gallery,book,show,stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
+ return {gallery,book,show,held:()=>heldFish(book()),consume:(name:string)=>{if(profile?.locked())return false;if(!profile)refresh(active());return consumeCaughtFish(book(),name,save)},stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
 }

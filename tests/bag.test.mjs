@@ -28,9 +28,9 @@ test('catch filters combine island, time and discovery with counts staying disti
  const [f,g,h]=fish
  record(book,f.name,24);record(book,f.name,31)
  record(book,g.name,17);record(other,h.name,20);donate(other,h.name)
- assert.equal(catalog(book,[book,other],'guide').length,108)
+ assert.equal(catalog(book,[book,other],'guide').length,144)
  const guide=catalog(book,[book,other],'guide')
- assert.equal(guide.filter(row=>findCatch(row,'home','rare')).length,2)
+ assert.equal(guide.filter(row=>findCatch(row,'home','rare')).length,3)
  assert.equal(guide.filter(row=>findCatch(row,'','found')).length,2)
  assert.equal(catalog(book,[book,other],'tank')[0].donor,1)
  assert.deepEqual(catalog(book,[book,other],'catch').map(row=>row.entry.count),[2,1])
@@ -59,7 +59,7 @@ test('search combines with filters and respects undiscovered fish silhouettes',(
  assert.equal(findCatch(guide[1],'home','missing','002'),true)
  assert.equal(guide.filter(row=>findCatch(row,'','','1')).length,1)
  assert.equal(guide.filter(row=>findCatch(row,'','','108')).length,1)
- assert.equal(guide.filter(row=>findCatch(row,'','','   ')).length,108)
+ assert.equal(guide.filter(row=>findCatch(row,'','','   ')).length,144)
 })
 
 test('warehouse groups combine with stock and quantity filters without changing the save',()=>{

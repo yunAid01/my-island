@@ -66,7 +66,6 @@ export function hammerControls(ctx:Controls){
   return people
  }
  function press(){
-  if(ctx.zone()==='home'){ctx.notice('꾸익섬은 평화로운 섬이야. 뿅망치 놀이는 원정에서 즐겨 줘.');return}
   if(!fun.canSwing()||ctx.blocked())return
   if(!enabled(owner())){ctx.notice('생활 메뉴에서 뿅망치 놀이를 켜 줘.');return}
   const target=nearestFriend(nearby(),owner())
@@ -80,9 +79,8 @@ export function hammerControls(ctx:Controls){
    if(!e.repeat){e.preventDefault();press()}
    return true
   },
-  packet:()=>ctx.zone()!=='home'&&enabled(owner())?{}:{hammerOff:true as const},
+  packet:()=>enabled(owner())?{}:{hammerOff:true as const},
   tick(){
-   if(ctx.zone()==='home'){button.hidden=true;return [0,0,0,0]}
    const people=nearby(),target=nearestFriend(people,owner())
    button.hidden=!target||!fun.canSwing()||ctx.blocked()
    if(target&&!button.hidden){

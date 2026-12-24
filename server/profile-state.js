@@ -2,6 +2,8 @@ import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
+import {validFreePlots} from '../src/world/free-farm-save.js'
+import {extraFish} from '../src/world/fish-expansion.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -14,6 +16,7 @@ const species=new Set([
  '도토리피라미 밤톨볼락 솔잎미꾸리 도토리복 밤송이볼락 개암열매돔 잣송이장어 호두금붕어 갈잎농어 솔방울망둑 단풍잉어 왕도토리비늘치',
  '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
 ].join(' ').split(' '))
+for(const entry of extraFish)species.add(entry.name)
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
 const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
@@ -49,6 +52,10 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'bait')){
+  if(!fields(s.bait,['selected','stock'])||!natural(s.bait.selected)||s.bait.selected>3||!fixed(s.bait.stock,3))return false
+  keys.push('bait')
+ }
  if(Object.hasOwn(s,'aquarium')){
   if(!natural(s.aquarium)||s.aquarium>2)return false
   keys.push('aquarium')
@@ -74,6 +81,10 @@ function settlement(s){
   if(!validInsects(s.insects))return false
   keys.push('insects')
  }
+ if(Object.hasOwn(s,'freePlots')){
+  if(!validFreePlots(s.freePlots))return false
+  keys.push('freePlots')
+ }
  if(Object.hasOwn(s,'meadow')){
   const m=s.meadow
   if(!fields(m,['beds','rails'])||!fixed(m.beds,24,p=>p===null||plot(p)&&p.dug&&(p.crop>=0||p.watered===-1))||
@@ -94,6 +105,12 @@ function settlement(s){
     fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<3&&natural(p.ready)&&
     natural(p.grown)&&p.ready>=p.grown&&typeof p.felled==='boolean'))return false
   keys.push('orchard')
+ }
+ if(Object.hasOwn(s,'rodRack')){
+  const r=s.rodRack,ids=['river','ocean','star']
+  if(!fields(r,['owned','equipped'])||!unique(r.owned,3,id=>ids.includes(id))||
+   (r.equipped!=='basic'&&!r.owned.includes(r.equipped)))return false
+  keys.push('rodRack')
  }
  if(Object.hasOwn(s,'garage')){
   if(!unique(s.garage,4,id=>['motorbike','car','tank','dragon'].includes(id)))return false

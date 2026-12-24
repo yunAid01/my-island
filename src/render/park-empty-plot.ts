@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {box,group,shape} from './toys.ts'
+import {emptyPotCenters,emptyPotRadius} from '../world/park-footprints.ts'
 import {paint} from './park-island.ts'
 
 const terra=0xb76e51,cream=0xf8dfae,soil=0x7d5d42,leaf=0x4f9070
@@ -27,12 +28,11 @@ export function emptyRideGarden(parent:T.Group,variant:number){
  shape(g,rim,0xbca686,0,.018,0,3.9,.04,3.9)
  shape(g,rim,0xe6c69a,0,.042,0,3.77,.025,3.77)
  shape(g,rim,0xa7be82,0,.065,0,3.48,.032,3.48)
- const n=8
- for(let i=0;i<n;i++){
-  const a=i*Math.PI*2/n,x=Math.sin(a)*2.64,z=Math.cos(a)*2.64
+ for(const [i,{x,z}] of emptyPotCenters.entries()){
+  const a=i*Math.PI/4
   const bed=group(g,x,0,z)
   shape(bed,rim,terra,0,.15,0,.63,.26,.63)
-  shape(bed,rim,cream,0,.30,0,.68,.09,.68)
+  shape(bed,rim,cream,0,.30,0,emptyPotRadius,.09,emptyPotRadius)
   shape(bed,rim,soil,0,.352,0,.57,.025,.57)
   const stems=group(bed,0,.35,0)
   for(let j=0;j<5;j++){

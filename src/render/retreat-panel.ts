@@ -3,7 +3,7 @@ import {chosenRare} from '../world/rare-weapons.ts'
 import {forgeSite,forgeBlocked,nearForge,type ForgeSite} from '../world/forge-site.ts'
 import {gateMenu} from './gate-menu.ts'
 import type {Level} from '../world/attack-marks.ts'
-import {islandTrees,treeBlocked} from '../world/island-trees.ts'
+
 import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
 import {seatNames} from './island-storage.ts'
 import {ground} from '../world/journey.ts'
@@ -344,7 +344,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  return {
   nearby,
-  blocked:(x:number,z:number)=>(!!sites&&(retreatBlocked(sites,x,z)||treeBlocked(islandTrees(id,seed),x,z)))||(!!landmark&&skylineBlocked(landmark,x,z))||(!!smith&&forgeBlocked(smith,x,z)),
+  blocked:(x:number,z:number)=>(!!sites&&retreatBlocked(sites,x,z))||(!!landmark&&skylineBlocked(landmark,x,z))||(!!smith&&forgeBlocked(smith,x,z)),
   open:()=>panel.open,
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined

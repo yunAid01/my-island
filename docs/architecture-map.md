@@ -1,0 +1,58 @@
+# 꾸익 섬 작업 경로 안내
+
+현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
+
+## 탐색 범위 (AI 공통)
+
+- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 15개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
+- 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
+- 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
+
+## 모델 간 로컬 협업 순서
+
+1. `git status --short`와 `git rev-parse HEAD`로 깨끗한 공통 기준의 **정확한 커밋 SHA** 및 담당 경로를 기록한다. 같은 경로는 한 작업자만 변경한다.
+2. 각 작업자는 `git worktree add --detach <개별 경로> <기준 SHA>`로 작업 공간을 분리한다. 다른 작업자의 파일과 브랜치를 수정하지 않는다.
+3. 자기 변경에 맞는 테스트를 먼저 수행하고 `npm run verify:ai` 전체 통과 후 작은 로컬 커밋 SHA, 변경 범위·검수 증거·미검증 사항을 전달한다.
+4. 통합 담당자만 기준과 최신 로컬 변경을 확인하고 `git cherry-pick <검수된 커밋 SHA>`로 통합한다. 충돌을 임의로 덮지 않고 영향을 확인한 뒤 통합본에서 `npm run verify:ai`를 다시 실행한다.
+5. 배포 보류 중에는 검수가 끝나도 원격 push·PR·프리뷰·운영 배포를 하지 않는다. 사용자 재개 승인과 기존 검수/배포 조건이 모두 충족된 경우에만 통합 담당자가 일반 push를 한다(force-push 금지).
+
+공통 작업 규칙은 AGENTS.md 하나다. 루트 CLAUDE.md와 GEMINI.md는 이를 자동으로 불러오고, 이 구조도와 다른 문서는 필요한 항목만 연다. 공식 지원 문법: [Claude Code imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), [Gemini CLI imports](https://geminicli.com/docs/cli/gemini-md/#modularize-context-with-imports).
+
+## 검수 루프 (무료 로컬)
+
+- Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
+- `npm run verify:ai`: 같은 네 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
+- `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 20% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
+- `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
+- `npm run verify:visual -- baseline` 후 변경본에서 `npm run verify:visual -- candidate baseline`: PC 1280×720/모바일 390×844, 낮/밤 광장과 도감 화면의 실제 게임 픽셀 차이와 결함 후보 이미지 비교. 기준 시간, 난수, 애니메이션 프레임, 화질을 고정한다. 기준과 후보는 같은 컴퓨터·브라우저로 찍고 변경을 직접 검토한다. 결과는 .local-only/visual-review이며 저장소나 운영 서버에 보내지 않는다. 차이 >0.5%는 리뷰 표시, 의도된 변경도 있을 수 있으므로 자동으로 기준 업데이트하지 않는다.
+- `npm run verify:work`: 실제 게임의 테스트 전용 격리 진입점으로 가까운 작업 위치·낚시 방향·가구 수량 UI를 검사한다. 테스트 번들은 운영에 쓰지 않는다.
+- 작업 브랜치 push와 PR의 중복 CI를 없애고 main push 및 PR 검수는 유지한다.
+- `npm run verify:park`: 꾸버랜드 주민 대화와 근접 벌목을 PC/모바일에서 검사한다.
+- 실제 두 기기 운영 계정, 네트워크나 장기 FPS 확인은 격리 검수와 구별한다.
+- 무료 한도를 넘는 CI, 서버, 배포 및 모델 API는 사용하지 않는다. 로컬 검수 뒤 한 번에 검수판을 올리고 비용이 발생할 수 있으면 중단한다.
+
+## 기능별 경로
+
+| 기능 | 규칙 | 렌더·UI | 검수 |
+|---|---|---|---|
+| 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |
+| 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js | src/render/{fishing,fishing-challenge,angling,fish-journal,island-provisions,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
+| 수산시장·요리 | src/world/{fish-market,fish-sale}.ts | src/render/fish-market.ts | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
+| 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
+| 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
+| 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
+| 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
+| 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
+| 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
+| 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
+| 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
+| 시간대·화질·모델 | src/world/sunlight.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
+| 멀티플레이·저장 | src/world/pair.ts, api/, server/ | src/render/{profile,garden-sync}.ts | tools/check.mjs |
+
+공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
+
+## 다음 품질 개선
+
+도메인별 E2E를 기존 전체 검사와 분리된 선택 검증으로 먼저 만든다. 전체 검사 자체는 유지한다. GPU 비교는 고정 시간·화면 크기·카메라에서 실제 A/B를 실행한 뒤 조명/후처리별 성능 수치를 결정한다. 작은 반복 메시 인라인 포맷 유지, 큰 랜드마크 한 개로 GLB 지연 로딩을 실험하며 비공개 게임 로딩/저장 호환성 확인. 유료 멀티모달 API·유료 러너·컨테이너 서비스는 도입하지 않는다.
+
+- 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 	ools/atelier/park-roof-glb.py, 압축 	ools/atelier/pack-native-park-roof.mjs, 검사 	ests/render/park-roof-native.test.mjs. 상세 수치는 docs/garden-roof-native-pilot.md 참고.

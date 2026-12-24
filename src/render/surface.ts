@@ -28,12 +28,13 @@ export function surface(id:Region,mask?:T.DataTexture){
    shader.uniforms.stone={value:new T.Color(paving[id])}
    shader.fragmentShader='uniform sampler2D trails;\nuniform vec3 stone;\n'+shader.fragmentShader
   }
-  shader.vertexShader='varying vec2 landUV; varying float landHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.vertexShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    landHeight=position.y;
+   landSlope=1.-normal.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
-  shader.fragmentShader='varying vec2 landUV; varying float landHeight;\nuniform float tide;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 p=landUV;
    vec3 q=fract(vec3(floor(p*19.),p.x>0.?1.:0.)*.1031);
@@ -48,6 +49,17 @@ export function surface(id:Region,mask?:T.DataTexture){
    local.y+=.25*cos(67.*seed);
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
    diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
+   ${id==='deep'?'':`
+    // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
+    // a pale cap where the bed weathers out and a darker seam beneath it.
+    float cliff=smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
+    float bed=landHeight*3.3+.42*sin(.83*p.x+.6*sin(1.3*p.y))+.24*sin(2.1*p.y-p.x);
+    float layer=fract(bed);
+    float band=fract(sin(floor(bed)*91.7)*437.1);
+    float strata=(.24*band-.12)-.24*smoothstep(.7,.97,layer)+.14*smoothstep(.0,.06,layer)*(1.-smoothstep(.06,.24,layer));
+    float crack=1.-smoothstep(.0,.06,abs(sin(p.x*3.7+sin(bed*1.3)*.8+p.y*2.9)));
+    diffuseColor.rgb*=1.+cliff*(strata-.16*crack*step(.5,band));
+   `}
    ${id==='moon'?`
     float aurora=.5+.5*sin(.157*p.y-.097*p.x+.59*sin(.14*p.x)+tide*.24);
     diffuseColor.rgb*=vec3(.41,.42,.72);

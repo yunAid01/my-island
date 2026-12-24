@@ -2,19 +2,16 @@ import type {Scene} from 'three'
 import {walkingHosts} from './botta.ts'
 import {contactShade} from './daylight.ts'
 
-type Point=[number,number]
-const loops:Point[][]=[
- [[-2.34,12.32],[-7.47,10.27],[-7.29,3.06],[-2.01,3.31],[-1.58,7.52]],
- [[1.98,11.96],[1.75,5.58],[3.24,6.39],[7.66,7.51],[7.77,12.76]],
- [[25.45,3.58],[25.01,-5.57],[28.52,-7.11],[31.19,5.01],[26.32,8.77]],
- [[-26.79,-7.47],[-22.62,-4.61],[-23.34,8.76],[-28.31,10.61],[-30.51,3.68]]
-]
+import {parkHostRoutes,type ParkMood} from '../world/park-social.ts'
+import {group,box,oval} from './toys.ts'
+
+type Point=readonly [number,number]
 const clamp=(u:number)=>Math.min(1,Math.max(0,u))
 const ease=(u:number)=>clamp(u)**2*(3-2*clamp(u))
 
 // Each leg has a different duration. Feet are phase-locked to distance and
 // shoulders turn during the pause instead of snapping to the next waypoint.
-function itinerary(points:Point[],speed:number){
+function itinerary(points:readonly Point[],speed:number){
  let distance=0,lap=0
  const heading=(i:number)=>{
   const [x,z]=points[i%points.length]!,[a,b]=points[(i+1)%points.length]!
@@ -41,9 +38,16 @@ function itinerary(points:Point[],speed:number){
 }
 export function parkParade(scene:Scene){
  const hosts=walkingHosts(scene)
- let focus=-1
+ let focus=-1,mood:ParkMood='greet',talkAge=0
+ const hammers=hosts.map(h=>{
+  const hammer=group(h.body,.55,.98,.32);hammer.name='park-toy-hammer'
+  box(hammer,0x8f6b43,0,.17,0,.095,.48,.095)
+  box(hammer,0xffb636,0,.43,0,.43,.21,.26)
+  for(const x of [-.22,.22])oval(hammer,0xed6c76,x,.43,0,.11,.13,.14)
+  hammer.visible=false;return hammer
+ })
  const actors=hosts.map(({root,body,legs},i)=>{
-  const course=itinerary(loops[i]!,1.66+.103*i)
+  const course=itinerary(parkHostRoutes[i]!,1.66+.103*i)
   contactShade(root,1.2)()
   let paused=0,last=0
   return (t:number,p?:{x:number,z:number})=>{
@@ -57,6 +61,12 @@ export function parkParade(scene:Scene){
    body.position.y=.025*moving*Math.sin(phase)**2+.035*gesture
    body.rotation.z=.046*moving*Math.cos(phase)+.08*gesture*Math.sin(5*t)
    body.rotation.x=.029*gesture*Math.cos(5*t)
+   if(chatting){
+    if(mood==='joke')body.rotation.z+=.14*Math.sin(talkAge*9)
+    else if(mood==='laugh'){body.position.y+=.09*Math.abs(Math.sin(talkAge*8));body.rotation.x+=.09*Math.sin(talkAge*7)}
+    else if(mood==='surprised'){body.position.y+=.22*Math.sin(Math.PI*clamp(talkAge/.7));body.rotation.x-=.18*(1-clamp(talkAge/.7))}
+    else body.rotation.x+=.08*Math.sin(talkAge*4)
+   }
    for(const [i,leg] of legs.entries()){
     const swing=(i?1:-1)*Math.sin(phase)
     leg.rotation.x=.456*swing*moving
@@ -64,10 +74,11 @@ export function parkParade(scene:Scene){
    }
   }
  })
- const tick=(t:number,p?:{x:number,z:number},talk=-1)=>{
-  focus=talk
+ const tick=(t:number,p?:{x:number,z:number},talk=-1,nextMood:ParkMood='greet',age=0)=>{
+  focus=talk;mood=nextMood;talkAge=age
+  for(const hammer of hammers)hammer.visible=false
   actors.forEach(move=>move(t,p))
-  hosts.forEach((h,i)=>(h as typeof h&{emote?:(on:boolean)=>void}).emote?.(i===focus&&Math.sin(t*3)>-.4))
+  hosts.forEach((h,i)=>(h as typeof h&{emote?:(on:boolean)=>void}).emote?.(i===focus&&(mood==='laugh'||mood==='joke'||Math.sin(t*3)>-.4)))
   // Neighbours exchange little waves and laughs as their promenade paths meet.
   for(let i=0;i<hosts.length;i++)for(let j=i+1;j<hosts.length;j++){
    const a=hosts[i]!,b=hosts[j]!,d=a.root.position.distanceTo(b.root.position)
@@ -75,6 +86,11 @@ export function parkParade(scene:Scene){
    const play=Math.sin(t*2.4+i+j)**2
    a.body.rotation.z+=.10*play;b.body.rotation.z-=.10*play
    a.body.position.y+=.045*play;b.body.position.y+=.045*(1-play)
+   if(Math.floor(i/2)===Math.floor(j/2)&&d<3.5&&play>.65){
+    const prank=Math.floor(t/8)%2===0?i:j,victim=prank===i?b:a
+    hammers[prank]!.visible=true;hammers[prank]!.rotation.z=-.8+.6*Math.sin(t*5)
+    victim.body.position.y+=.13*play;victim.body.rotation.x-=.14*play
+   }
    if(play>.65){(a as typeof a&{emote?:(on:boolean)=>void}).emote?.(true);(b as typeof b&{emote?:(on:boolean)=>void}).emote?.(true)}
   }
  }

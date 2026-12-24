@@ -9,6 +9,8 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 import {build} from 'esbuild'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
+import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
  if(!process.env.ISLAND_SAVE_KEY)throw Error('Production profile storage needs its dedicated key.')
@@ -25,6 +27,8 @@ if(process.env.VERCEL_ENV==='production'){
  console.log('Profile storage verified for both characters (read only).')
 }
 await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,outfile:'private/game.txt'})
+const privateBundle=await readFile('private/game.txt')
+enforceBundleBudget(bundleSizes(privateBundle))
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')
@@ -33,3 +37,4 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css'])
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
 await writeFile('dist/index.html',page)
+await verifyPublicAdmission('dist',privateBundle)

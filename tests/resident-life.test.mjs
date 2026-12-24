@@ -45,3 +45,37 @@ test('two other residents have staggered independent walk and rest routines',()=
   assert.deepEqual(kinds,new Set(['walk','idle']))
  }
 })
+
+test('daily loops vary deterministically, exchange prank roles and stay on dry paths',()=>{
+ const kinds=new Set()
+ for(let cycle=0;cycle<3;cycle++)for(let i=0;i<4;i++){
+  for(let t=0;t<100;t+=.5){
+   const p=bottaLife(i,cycle*100+t)
+   kinds.add(p.kind)
+   assert.notEqual(ground('home',0,p.x,p.z),null)
+   if(['bonk','surprised','laugh','chat','listen'].includes(p.kind))assert.ok(!bottaBlocked(p.x,p.z))
+  }
+ }
+ assert.ok(kinds.has('surprised')&&kinds.has('chat'))
+ assert.equal(bottaLife(0,74).kind,'bonk')
+ assert.equal(bottaLife(1,74).kind,'surprised')
+ assert.equal(bottaLife(1,174).kind,'bonk')
+ assert.equal(bottaLife(0,174).kind,'surprised')
+ const signatures=[]
+ for(let cycle=0;cycle<3;cycle++){
+  const states=[]
+  let last
+  for(let t=0;t<=120;t+=.2){
+   const poses=Array.from({length:5},(_,i)=>residentLife(i,t+120*cycle))
+   for(const p of poses){
+    assert.equal(p.y,ground('home',0,p.x,p.z))
+    assert.equal(depthAt('home',p.x,p.z),undefined)
+   }
+   if(last)for(let i=0;i<5;i++)assert.ok(Math.hypot(poses[i].x-last[i].x,poses[i].z-last[i].z)<.7)
+   last=poses
+   states.push(poses.map(p=>p.kind).join(','))
+  }
+  signatures.push(states.join('|'))
+ }
+ assert.equal(new Set(signatures).size,3)
+})

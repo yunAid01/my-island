@@ -3,7 +3,7 @@ import {box,group,oval,shape} from './toys.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
 
-const chalk=0xfff5dc,reef=0xea5a46,blue=0x164458,teal=0x168783
+const chalk=0xfff5dc,reef=0xea5a46,blue=0x254b72,teal=0x3678b6
 const gold=0xffb33c,oak=0xa55e39,light=0xffdc87
 const brassRing=new T.TorusGeometry(1,.134,6,24)
 const glass=new T.MeshStandardMaterial({
@@ -73,7 +73,7 @@ function kiosk(port:T.Group){
  box(g,blue,0,.164,-.426,4.042,.328,2.691)
  for(let k=0;k<9;k++){
   const z=-1.816+k*.356
-  shape(g,forms.roof,k%2?teal:0x197977,0,2.694,z,2.282,1.602,.186)
+  shape(g,forms.roof,k%2?teal:0x2b669c,0,2.694,z,2.282,1.602,.186)
  }
  for(const s of [-1,1]){
   const side=group(g,1.993*s,1.431,-.417)

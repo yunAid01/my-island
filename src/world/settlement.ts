@@ -1,5 +1,7 @@
+import {validRods,type RodRack} from './fishing-rods.ts'
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
+import {validBait,consumeBait,type BaitStock} from './bait.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 import {bedsPerField,plotCenters} from './fields.ts'
@@ -8,6 +10,7 @@ import {validForged} from './workbench.ts'
 import {validGarage,type Vehicle} from './garage.ts'
 import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
+import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
@@ -27,7 +30,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects
+ rodRack?:RodRack,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[]
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -43,13 +46,16 @@ export function settlement(data:string|null):Settlement{
   // The single-device save includes both gardens. They never enter an online home.
   const {localYards,localFires,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
+  if(!validRods(v.rodRack))delete v.rodRack
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
+  if(!validBait(v.bait))delete v.bait
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
   if(!validOrchard(v.orchard))delete v.orchard
   if(!validMeadow(v.meadow))delete v.meadow
+  if(!validFreePlots(v.freePlots))delete v.freePlots
   if(!validDecor(v.decor))delete v.decor
   if(!validFurniture(v.furniture))delete v.furniture
   if(!validFurnitureRooms(v.furnitureRooms,v.furniture??[]))delete v.furnitureRooms
@@ -110,8 +116,7 @@ export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
   case 'bait':
    return buyWorms(s,1)
   case 'cast':
-   if(!s.worms)return false
-   s.worms--;break
+   return consumeBait(s)
   case 'letter':
    if(s.rest>now||s.letter===i)return false
    if(s.letter<0)s.letter=i

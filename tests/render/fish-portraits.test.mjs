@@ -4,7 +4,7 @@ import {Group} from 'three'
 import {fish} from '../../src/world/fishing.ts'
 import {trophy} from '../../src/render/trophy.ts'
 
-test('108 catches have sculpted silhouettes, individual markings and finite swimming poses',()=>{
+test('all catches have distinct family-scaled silhouettes, individual markings and finite swimming poses',()=>{
  const root=new Group(),pose=trophy(root)
  const bodies=new Set(),patterns=new Set(),motion=new Set()
  for(const f of fish){
@@ -29,9 +29,9 @@ test('108 catches have sculpted silhouettes, individual markings and finite swim
   })
   assert.ok(calls<=6,f.name)
  }
- assert.equal(bodies.size,108)
- assert.equal(patterns.size,108)
- assert.equal(motion.size,108)
+ assert.equal(bodies.size,fish.length)
+ assert.equal(patterns.size,fish.length)
+ assert.equal(motion.size,fish.length)
 })
 
 test('repeated previews share art but swim independently and release old dynamic buffers',()=>{

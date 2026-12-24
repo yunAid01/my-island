@@ -7,6 +7,10 @@ import type {friend} from './friends.ts'
 
 const up=new T.Vector3(0,1,0),unit=new T.Vector3(0,0,1)
 const gold=0xffbd46,coral=0xe13256,sea=0x157b87,midnight=0x273962,cream=0xfff4d1
+// Weathered timber for a wooden coaster: pale lumber, darker ledgers and ties,
+// steel running rails. starRunPost is the colour the sight camera avoids.
+export const starRunPost=0xb8946a
+const timber=0xcfb088,ledger=0x8f6c49,steel=0xaeb7bb
 const pipe=new T.CylinderGeometry(1,1,1,8),beam=new T.BoxGeometry(),sides=[-1,1]
 function frame(d:number){
  const {x,y,z,dx,dy,dz,roll}=rail(d)
@@ -24,17 +28,83 @@ function strut(root:T.Group,c:number,a:T.Vector3,b:T.Vector3,r:number){
  const part=shape(root,pipe,c,p.x,p.y,p.z,r,axis.length(),r)
  part.quaternion.setFromUnitVectors(up,axis.normalize())
 }
+// What a real lift-hill coaster needs to read true: a chain with dogs up the
+// lift, anti-rollback ratchet teeth, a stepped maintenance catwalk with a
+// handrail beside it, and brake fins before the station.
+const liftFrom=5,liftTo=48.5,brakeFrom=226,brakeTo=242
+function liftAndBrakes(root:T.Group){
+ const chain=0x3d3a38,ratchet=0x7d8589,brake=0xc9783c,walk=0x9a7650
+ for(let d=liftFrom;d<liftTo;d+=.34){
+  const {local,q}=frame(d)
+  const p=local(0,-.05)
+  shape(root,beam,chain,p.x,p.y,p.z,.16,.07,.3).quaternion.copy(q)
+  const t=local(0,.04)
+  if(Math.round(d/.34)%3===0)shape(root,beam,ratchet,t.x,t.y,t.z,.07,.1,.06).quaternion.copy(q)
+ }
+ for(let d=liftFrom;d<liftTo;d+=.6){
+  const {local,q}=frame(d)
+  const plank=local(1.28,-.16)
+  shape(root,beam,walk,plank.x,plank.y,plank.z,.62,.06,.56).quaternion.copy(q)
+  if(Math.round(d/.6)%2===0){
+   strut(root,ledger,local(1.56,-.16),local(1.56,.82),.026)
+   strut(root,ledger,local(.98,-.36),local(1.56,-.17),.03)
+  }
+ }
+ const rail=[] as T.Vector3[]
+ for(let d=liftFrom;d<=liftTo;d+=1.2)rail.push(frame(d).local(1.56,.82))
+ shape(root,new T.TubeGeometry(new T.CatmullRomCurve3(rail),rail.length*3,.03,6),ledger,0,0,0)
+ for(let d=brakeFrom;d<brakeTo;d+=.9){
+  const {local,q}=frame(d)
+  for(const s of sides){const f=local(s*.2,.03);shape(root,beam,brake,f.x,f.y,f.z,.035,.16,.7).quaternion.copy(q)}
+ }
+}
+type Bent={foot:T.Vector3,height:number,line:string}
+// Square lattice towers under every pier and braced timber walls between
+// neighbours on the same footing line: posts, ledgers every 1.5 m and X braces.
+// Each tower stands on the pier's own concrete footing.
+function trestle(root:T.Group,bents:Bent[]){
+ const w=.72,step=1.5
+ const post=(a:T.Vector3,b:T.Vector3,c=timber,r=.075)=>strut(root,c,a,b,r)
+ const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
+ for(const {foot,height} of bents){
+  const corners=[[-w,-w],[w,-w],[w,w],[-w,w]] as const
+  for(const [cx,cz] of corners)post(v(foot.x+cx,0,foot.z+cz),v(foot.x+cx,height,foot.z+cz),timber,.085)
+  for(let y=step;y<height;y+=step){
+   for(let k=0;k<4;k++){
+    const [ax,az]=corners[k]!,[bx,bz]=corners[(k+1)%4]!
+    post(v(foot.x+ax,y,foot.z+az),v(foot.x+bx,y,foot.z+bz),ledger,.055)
+    post(v(foot.x+ax,y-step,foot.z+az),v(foot.x+bx,y,foot.z+bz),timber,.04)
+    post(v(foot.x+bx,y-step,foot.z+bz),v(foot.x+ax,y,foot.z+az),timber,.04)
+   }
+  }
+ }
+ // Braced walls along each footing line make the long timber lattice.
+ for(let i=0;i<bents.length;i++){
+  const a=bents[i]!,b=bents[(i+1)%bents.length]!
+  if(a.line!==b.line||a.foot.distanceTo(b.foot)>11)continue
+  // Walls begin above head height so walkways under the coaster stay open.
+  const top=Math.min(a.height,b.height),clear=3
+  for(let y=clear+step;y<=top;y+=step){
+   post(v(a.foot.x,y,a.foot.z),v(b.foot.x,y,b.foot.z),ledger,.055)
+   post(v(a.foot.x,y-step,a.foot.z),v(b.foot.x,y,b.foot.z),timber,.045)
+   post(v(b.foot.x,y-step,b.foot.z),v(a.foot.x,y,a.foot.z),timber,.045)
+  }
+  if(top>clear+step)post(v(a.foot.x,clear,a.foot.z),v(b.foot.x,clear,b.foot.z),ledger,.07)
+ }
+}
 function course(parent:T.Scene){
  const root=group(parent)
  root.name='star-run-track'
  const rails=[-.56,.56,0],spine=rails.map(()=>[] as T.Vector3[])
- const n=Math.ceil(length/.86)
+ const n=Math.ceil(length/.86),bents:Bent[]=[]
  for(let i=0;i<n;i++){
   const {center,local,q}=frame(i*length/n)
   const p=local(0,-.117)
-  shape(root,beam,coral,p.x,p.y,p.z,1.5,.136,.167).quaternion.copy(q)
+  shape(root,beam,ledger,p.x,p.y,p.z,1.5,.136,.167).quaternion.copy(q)
   rails.forEach((s,j)=>spine[j]!.push(local(s,s===0?-.32:0)))
-  if(i%2===0)for(const s of sides)strut(root,coral,local(0,-.33),local(s*.59,-.04),.057)
+  if(i%2===0)for(const s of sides)strut(root,timber,local(0,-.33),local(s*.59,-.04),.057)
+  // Walkway handrail posts along the outside of the track, as on a timber coaster.
+  if(i%3===0)for(const s of sides){const a=local(s*.86,-.1),b=local(s*.86,.62);strut(root,ledger,a,b,.03)}
   if(i%8!==0||Math.abs(center.x)<10&&center.z>13)continue
   const {x,y,z}=local(0,-.4)
   // Piers sit outside the promenade and leave the middle of the harbour open.
@@ -43,15 +113,17 @@ function course(parent:T.Scene){
   else if(z>12){foot.z=17.4;foot.x=Math.sign(x)*Math.max(12,Math.abs(x))}
   else foot.x=Math.sign(x)*38.1
   const top=new T.Vector3(x,y,z)
-  strut(root,sea,foot,top,.235)
-  shape(root,pipe,midnight,foot.x,-.34,foot.z,.5,1.55,.5)
-  shape(root,pipe,gold,foot.x,.41,foot.z,.48,.15,.48)
-  for(const side of sides)strut(root,sea,top.clone().lerp(foot,.29),local(0,-.36,side*1.65),.104)
+  strut(root,starRunPost,foot,top,.2)
+  shape(root,beam,0xd8d0c0,foot.x,-.12,foot.z,1.9,.5,1.9)
+  for(const side of sides)strut(root,timber,top.clone().lerp(foot,.29),local(0,-.36,side*1.65),.09)
+  bents.push({foot,height:Math.max(1.2,Math.min(y,top.y-.3)),line:z< -29?'n':z>12?'s':x<0?'w':'e'})
  }
+ trestle(root,bents)
+ liftAndBrakes(root)
  batch(root)
  for(const [i,line] of spine.entries()){
   const g=new T.TubeGeometry(new T.CatmullRomCurve3(line,true),n*2,i===2?.143:.085,8,true)
-  shape(root,g,i===2?coral:gold,0,0,0)
+  shape(root,g,i===2?ledger:steel,0,0,0)
  }
  const station=group(parent,-33,0,-13)
  station.name='star-run-station'

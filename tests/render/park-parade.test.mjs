@@ -86,3 +86,31 @@ test('flower drifts stay beside the outer paths and clear the central plaza',()=
   assert.ok(Math.abs(x)>21||z< -20)
  }
 })
+
+
+test('park dialogue freezes only the talking host and gives mood-specific gestures',()=>{
+ const scene=new Scene(),parade=parkParade(scene),actor=scene.getObjectByName('stroll-chicken')
+ parade(1)
+ const before=actor.position.clone(),other=parade.positions()[1].clone(),visitor={x:before.x+.4,z:before.z+2}
+ const variations=[]
+ for(const mood of ['greet','joke','laugh','surprised']){
+  parade(2,visitor,0,mood,.3)
+  assert.ok(actor.position.distanceTo(before)<.00001)
+  assert.equal(actor.getObjectByName('park-toy-hammer').visible,false)
+  const body=actor.children[0]
+  variations.push([body.position.y,body.rotation.x,body.rotation.z].join(','))
+ }
+ assert.equal(new Set(variations).size,4)
+ assert.ok(parade.positions()[1].distanceTo(other)>.01)
+ parade(3,visitor,-1)
+ assert.ok(actor.position.distanceTo(before)>.001)
+})
+test('both pairs can show harmless prank props and all hosts remain separate',()=>{
+ const scene=new Scene(),parade=parkParade(scene),hosts=['chicken','toast','spoon','peace'].map(k=>scene.getObjectByName('stroll-'+k))
+ const seen=new Set()
+ for(let t=0;t<200;t+=.1){
+  parade(t)
+  hosts.forEach((h,i)=>{if(h.getObjectByName('park-toy-hammer').visible)seen.add(Math.floor(i/2))})
+ }
+ assert.deepEqual(seen,new Set([0,1]))
+})

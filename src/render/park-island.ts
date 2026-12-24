@@ -5,7 +5,10 @@ import {cut} from './transport.ts'
 import {carve} from './carvings.ts'
 import {woodlandGeometry} from './woodland.ts'
 import {treeFall} from './settlement-view.ts'
+import {gardenConnectorArea} from '../world/park-garden-district.ts'
+import {promenadePlanters,buntingPosts} from '../world/park-footprints.ts'
 import {parkTrees} from '../world/park-timber.ts'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const pi=Math.PI,sides=[-1,1]
 const plum=0x613249,oak=0x8c4e36,berry=0xdb4053,teal=0x167974,honey=0xffbc42
@@ -125,9 +128,59 @@ function shore(root:T.Group){
    if([a,b,c].every(j=>radius(p.getX(j),p.getZ(j))<.995))index.push(a,b,c)
   }
   surface.setIndex(index);surface.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
-  const grass=new T.Mesh(surface,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}))
+  const trails=[
+   [[-19,-11],[-25,-13],[-37,-13],[-47,-10]],
+   [[19,-11],[26,-13],[37,-13],[47,-9],[57,0],[60.5,0]],
+   [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
+   [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
+  ] as const
+  const lawn=new T.MeshStandardMaterial({vertexColors:true,roughness:.97})
+  // Groundskeeper finish in world space: gently curving mown stripes, fine
+  // blade grain and darker clover drifts. The walking plane stays flat.
+  lawn.customProgramCacheKey=()=>'park-lawn'
+  lawn.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec2 lawnXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlawnXZ=(modelMatrix*vec4(position,1.)).xz;')
+   shader.fragmentShader='varying vec2 lawnXZ;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec2 q=lawnXZ;
+    float fade=1.-smoothstep(.06,.3,length(fwidth(q)));
+    float bend=q.x+.9*sin(q.y*.11)+.5*sin(q.y*.27+q.x*.05);
+    float stripe=smoothstep(-.18,.18,sin(bend*.62));
+    vec2 cell=floor(q*7.);
+    float grain=fract(sin(dot(cell,vec2(12.99,78.23)))*43758.55)-.5;
+    float clover=smoothstep(.55,.9,sin(q.x*.41+sin(q.y*.37)*2.)*sin(q.y*.53-sin(q.x*.29)*1.7));
+    diffuseColor.rgb*=1.+.15*(stripe-.5)+fade*.1*grain-.14*clover;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,1.04,.84),.5*clover);`)
+  }
+  const grass=new T.Mesh(surface,lawn)
   grass.name='park-meadow-surface';grass.receiveShadow=true
   root.add(grass)
+  // Standing tufts: one five-blade clump stamped across the open lawns with
+  // darker roots and sunlit tips, baked into the painted marks mesh below.
+  const clump=new T.BufferGeometry(),blade:number[]=[],shadeTip:number[]=[]
+  const root0=new T.Color(0x4e7f45),tip=new T.Color(0xc9e39a)
+  for(let b=0;b<5;b++){
+   const a=b*2.4,lean=.07+.04*(b%3),h=.27+.08*(b%2),w=.04
+   const cx=Math.cos(a),cz=Math.sin(a)
+   blade.push(-w*cz,0,w*cx, w*cz,0,-w*cx, cx*lean,h,cz*lean)
+   shadeTip.push(root0.r,root0.g,root0.b,root0.r,root0.g,root0.b,tip.r,tip.g,tip.b)
+  }
+  clump.setAttribute('position',new T.Float32BufferAttribute(blade,3))
+  clump.setAttribute('color',new T.Float32BufferAttribute(shadeTip,3))
+  clump.computeVertexNormals()
+  const near=(x:number,z:number)=>trails.some(trail=>trail.some(([ax,az],j)=>{
+   const next=trail[j+1];if(!next)return false
+   const [bx,bz]=next,dx=bx-ax,dz=bz-az,t=T.MathUtils.clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1)
+   return Math.hypot(x-ax-t*dx,z-az-t*dz)<2.1
+  }))
+  const spots:T.Matrix4[]=[],m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
+  for(let i=0;i<6000&&spots.length<3200;i++){
+   const x=Math.sin(i*3.1731)*24634.6345,z=Math.sin(i*5.9123)*12345.6789
+   const px=(x-Math.floor(x)-.5)*130,pz=(z-Math.floor(z)-.5)*86-28
+   if(radius(px,pz)>.95||Math.abs(px)<20&&Math.abs(pz)<15.5||near(px,pz)||gardenConnectorArea(px,pz,.35))continue
+   const size=.75+.6*((i*7)%10)/10
+   spots.push(m.compose(new T.Vector3(px,-.106,pz),turn.setFromAxisAngle(up,i*1.7),new T.Vector3(size,size*(.8+.4*((i*3)%5)/5),size)).clone())
+  }
+
   // Sparse painted clover and grass marks break up the large lawns without
   // adding collision surfaces or individual draw calls.
   const details:number[]=[],tones:number[]=[]
@@ -135,7 +188,7 @@ function shore(root:T.Group){
   for(let i=0;i<4200;i++){
    const x=Math.sin(i*12.9898)*43758.5453,z=Math.sin(i*78.233)*9631.5347
    const px=(x-Math.floor(x)-.5)*134,pz=(z-Math.floor(z)-.5)*90-28
-   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17)continue
+   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17||gardenConnectorArea(px,pz,.2))continue
    const color=shades[i%4]!,a=i*2.39996,k=.09+(i%7)*.022
    for(let b=-1;b<=1;b++){
     const angle=a+b*.7,dx=Math.cos(angle)*k,dz=Math.sin(angle)*k
@@ -143,6 +196,13 @@ function shore(root:T.Group){
     for(let j=0;j<3;j++)tones.push(color.r,color.g,color.b)
    }
   }
+  const corner=new T.Vector3(),bladeAt=clump.getAttribute('position'),bladeTone=clump.getAttribute('color')
+  for(const matrix of spots)for(let v=0;v<bladeAt.count;v++){
+   corner.fromBufferAttribute(bladeAt,v).applyMatrix4(matrix)
+   details.push(corner.x,corner.y,corner.z)
+   tones.push(bladeTone.getX(v),bladeTone.getY(v),bladeTone.getZ(v))
+  }
+  clump.dispose()
   const specks=new T.BufferGeometry()
   specks.setAttribute('position',new T.Float32BufferAttribute(details,3))
   specks.setAttribute('color',new T.Float32BufferAttribute(tones,3))
@@ -152,12 +212,6 @@ function shore(root:T.Group){
   const paths=new T.Group()
   // Stone flagstone trails link the promenade to the three landmark rides.
   // Tiles are flat below the avatar and keep the existing route/obstructions.
-  const trails=[
-   [[-19,-11],[-25,-13],[-37,-13],[-47,-10]],
-   [[19,-11],[26,-13],[37,-13],[47,-9]],
-   [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
-   [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
-  ] as const
   const stones=[0xe9d0a8,0xdec299,0xf1dfbd,0xe6cda5]
   for(const trail of trails)for(let j=0;j<trail.length-1;j++){
    const [ax,az]=trail[j]!,[bx,bz]=trail[j+1]!,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)
@@ -370,12 +424,7 @@ function gardens(root:T.Group){
    }
   }
  }
- for(const s of sides){
-  strip(13.35*s,-15.29,5.86,1.026)
-  strip(s*5.358,15.478,4.286,1.133)
-  strip(s*21.34,-7.118,.571,6.914)
-  strip(s*19.832,7.91,.978,6.822)
- }
+ for(const p of promenadePlanters)strip(p.x,p.z,p.w,p.d)
  root.add(paint(beds,'park-planters'))
  const tmp=new T.Object3D()
  function plants(kind:'marigold'|'starcup',places:typeof blossoms){
@@ -431,10 +480,44 @@ function parkGrove(scene:T.Scene){
  }
 }
 
+// A dense decorative woodland framing the island, like the tree line around a
+// real park. One merged, non-interactive mesh on the lawn rim outside the
+// walkable area, clear of the arrival pier and every choppable tree.
+function forestBelt(scene:T.Scene){
+ const kinds=['pine','maple','birch','willow'] as const
+ const sources=kinds.map(kind=>woodlandGeometry(kind).toNonIndexed())
+ const radius=(x:number,z:number)=>((x/67.5)**14+((z+28)/45.5)**14)**(1/14)
+ const parts:T.BufferGeometry[]=[],m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0)
+ for(let i=0;i<2400&&parts.length<150;i++){
+  const a=i*2.39996,band=.93+.055*((i*37)%100)/100
+  // Walk the rounded-rectangle rim at this band.
+  let lo=0,hi=90
+  for(let k=0;k<18;k++){const mid=(lo+hi)/2;radius(Math.cos(a)*mid,Math.sin(a)*mid-28)<band?lo=mid:hi=mid}
+  const x=Math.cos(a)*lo,z=Math.sin(a)*lo-28
+  // Only the lawn strip outside parkClear's walkable box (|x|<=63, -70<=z<=14).
+  if(gardenConnectorArea(x,z,2.8))continue
+  if(Math.abs(x)<=63.8&&z>=-70.8&&z<=14.8)continue
+  if(Math.abs(x)<16&&z>2)continue
+  if(parkTrees.some(t=>Math.hypot(t.x-x,t.z-z)<4.2))continue
+  if(parts.some(p=>Math.hypot(p.userData.x-x,p.userData.z-z)<2.1))continue
+  const size=.34+.14*((i*13)%10)/10
+  const g=sources[i%4]!.clone()
+  g.applyMatrix4(m.compose(new T.Vector3(x,-.113,z),q.setFromAxisAngle(up,i*1.31),new T.Vector3(size,size*(.9+.25*((i*7)%5)/5),size)))
+  g.userData={x,z}
+  parts.push(g)
+ }
+ const merged=parts.length?mergeGeometries(parts,false):null
+ parts.forEach(p=>p.dispose());sources.forEach(s=>s.dispose())
+ if(!merged)return
+ const belt=new T.Mesh(merged,new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide}))
+ belt.name='park-forest-belt';belt.castShadow=true;belt.receiveShadow=true
+ scene.add(belt)
+}
+
 function strands(root:T.Group){
  const posts=new T.Group(),lamps=new T.Group(),banners=new T.Group()
- const run=[-19.24,-11.75,-5.875,5.875,11.75,19.24]
- const z=-15.78
+ const run=buntingPosts.map(p=>p.x)
+ const z=buntingPosts[0]!.z
  function light(x:number,y:number,z:number){
   shape(lamps,gem,0xffe382,x,y,z,.224,.301,.224)
   block(posts,navy,x,y-.315,z,.484,.074,.484)
@@ -485,6 +568,7 @@ export function parkIsland(scene:T.Scene){
  gardens(root)
  meadow(root)
  root.add(paving(),pier(),stall(true),stall(false))
+ forestBelt(scene)
  return {timber:parkGrove(scene),tick(t:number){
   flags(t)
   waves.position.x=.32*Math.sin(.73*t)

@@ -1,9 +1,11 @@
+import {habitatPlacement,habitatAnchor} from './placement.ts'
 import {districtLane} from './harbor-district.ts'
 import {nearStage} from './concert.ts'
 import {constructionReserved} from './construction-site.ts'
 import {stationReserved} from './city.ts'
 import {habitat} from './biome.ts'
 import {nurseryReserved} from './boksul-yard.ts'
+import {fishMarketReserved} from './fish-market.ts'
 import {barbecueReserved} from './barbecue.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {garageReserved} from './village-garage.ts'
@@ -22,12 +24,13 @@ const reach=1.85
 
 // Keep planted scenery and interactive targets on the same footprint.
 export function homeReserved(x:number,z:number){
- return districtLane(x,z)||nearStage(x,z)||constructionReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
+ return districtLane(x,z)||nearStage(x,z)||constructionReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
 }
 export function forageSites(){
  const sites:Site[]=[]
- habitat('home',0).forEach(({index,x,z},slot)=>{
-  if((index===3||index===5)&&!homeReserved(x,z))sites.push({x,z,slot,kind:index===3?'flower':'mushroom'})
+ habitat('home',0).forEach(({index,x:originalX,z:originalZ},slot)=>{
+  const {x,z}=habitatAnchor('home',0,slot,originalX,originalZ)
+  if((index===3||index===5)&&!homeReserved(x,z)&&habitatPlacement('home',0,x,z))sites.push({x,z,slot,kind:index===3?'flower':'mushroom'})
  })
  return sites
 }
