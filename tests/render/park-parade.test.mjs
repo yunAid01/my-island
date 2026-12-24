@@ -33,12 +33,11 @@ test('north palace, east fountain and west promenade mark the new walkable land'
  const paths=new Box3().setFromObject(get('gardens')).union(new Box3().setFromObject(get('avenue-stones')))
  assert.ok(paths.min.x< -32&&paths.max.x>32&&paths.min.z< -31)
  const drops=get('mist')
- tick(0)
- const initial=drops.instanceMatrix.array.slice()
+ // The jets run on the park clock, forward or back.
  tick(.5)
- assert.notDeepEqual(drops.instanceMatrix.array,initial)
+ assert.equal(drops.material.uniforms.time.value,.5)
  tick(0)
- assert.deepEqual(drops.instanceMatrix.array,initial)
+ assert.equal(drops.material.uniforms.time.value,0)
 })
 test('the player can see through the entrance towers, castle and pavilion from the far side',async()=>{
  const {fairground}=await import('../../src/render/park-festival.ts')
