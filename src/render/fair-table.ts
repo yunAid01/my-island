@@ -1,3 +1,4 @@
+import {gostopRoom} from './gostop-room.ts'
 import {standardCardRoom} from './standard-card-board.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
@@ -9,7 +10,7 @@ const eye='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="curre
 const gameIds=Object.keys(games) as TableGame[]
 
 export function fairTable(role:number|null){
- const session=tableSession(role),standard=standardCardRoom()
+ const session=tableSession(role),standard=standardCardRoom(),gostop=gostopRoom()
  const modal=document.createElement('dialog')
  modal.id='fairTable';modal.setAttribute('aria-labelledby','faTitle')
  modal.innerHTML='<style>'+fairStyle+'</style><div class="fa-head"><h2 id="faTitle"></h2>'+
@@ -25,7 +26,7 @@ export function fairTable(role:number|null){
   content.innerHTML='<div class="fa-lobby">'+
    '<div class="fa-games" role="group" aria-label="게임 고르기">'+
    gameIds.map(name=>'<button data-game="'+name+'">'+cover[name]+games[name]+'</button>').join('')+'</div>'+
-   '<div class="fa-detail" aria-live="polite"></div><button data-standard class="fa-primary">복슬이 트럼프 카드룸</button>'+
+   '<div class="fa-detail" aria-live="polite"></div><button data-standard class="fa-primary">복슬이 트럼프 카드룸</button><button data-gostop class="fa-primary">복슬이 화투 · 고스톱/맞고</button>'+
    '<div class="fa-cut">한 기기에서</div><div class="fa-count" role="group" aria-label="참가 인원">'+
    [1,2,3,4].map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
    '<button data-local class="fa-primary"></button>'+
@@ -144,6 +145,7 @@ export function fairTable(role:number|null){
   if('cancel'in d)return cancel()
   if('confirm'in d)return leave()
   if(!question.hidden)return
+  if('gostop'in d){if(session.view().mode==='idle'){close();gostop.open()}return}
   if('standard'in d){if(session.view().mode==='idle'){close();standard.open()}return}
   if('close'in d||'leave'in d)return requestExit()
   if('viewpoint'in d){first=!first;return seatView()}
