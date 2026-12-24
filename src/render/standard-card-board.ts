@@ -1,5 +1,6 @@
 import {act,blackjackValue,canPlay,cardRank,cardText,newRound,pokerLabel,suitText,validMeld,type Card,type CardMode,type Command,type Round,type Suit} from '../world/standard-cards.ts'
 import {boksulTarotRoom} from './boksul-tarot-room.ts'
+import {boksulFace,boksulFaceBody} from './boksul-face.ts'
 const modes=[
  ['one','원카드','우리 룰: 같은 숫자/문양 또는 7·조커. 같은 숫자는 여러 장 한 번에 내기(첫 장이 맞아야 해요). 공격 2=2장/A=3장(♠A=5장)/조커=5·7장. 공격은 이어 받기. J·Q·K 한 번 더(2인), 7·조커 문양 변경. 두 장일 때 원카드 선언 후 한 장 내기(누락 시 1장 벌칙). 마지막 카드 내면 즉시 승리.'],
  ['hula','훌라 · 기본 등록','한 장 뽑고 같은 숫자 3장 이상 또는 같은 문양 연속 숫자 3장 이상을 등록. 마지막에 한 장 버려요. A는 낮은 숫자. 스톱·붙이기는 없는 간단판.'],
@@ -8,18 +9,14 @@ const modes=[
  ['blackjack','블랙잭 · 딜러 대전','딜러와 두 손이 각각 대결. 21을 넘지 않고 딜러보다 높으면 승리. A는 1/11, 그림 카드는 10, 딜러는 17 이상 멈춤.']
 ] as const
 const colors:Record<Suit,string>={S:'#406d79',H:'#dc747d',D:'#da9a54',C:'#58937d',J:'#9176b8'}
-// Original Boksul mascot artwork only; every card, including backs and
-// numbered cards, keeps this face and changes accessory/expressions.
+// Every card, back and seat uses the one shared Boksul face; the rank picks
+// the mood and the suit colours the bow, crown or jester cap.
+const moods=['plain','happy','grump','wink','sleepy','wonder','teary'] as const
 export function boksulCardArt(card?:Card){
- const rank=card?.rank??0,c=card?(card.suit==='J'?(card.rank===14?'#bc78b3':'#526574'):colors[card.suit]):'#569b8c',face=rank%4
- const eyes=face===1?'<path d="M27 42q5-7 10 0m12 0q5-7 10 0" fill="none" stroke="#654d46" stroke-width="3" stroke-linecap="round"/>':
-  face===2?'<path d="M27 43l9-2m14 1q5-5 10 0" fill="none" stroke="#654d46" stroke-width="3" stroke-linecap="round"/>':
-  '<ellipse cx="32" cy="42" rx="3.3" ry="4" fill="#654d46"/><ellipse cx="54" cy="42" rx="3.3" ry="4" fill="#654d46"/>'
- const mouth=face===3?'<path d="M36 55q7 12 14 0" fill="#db8a8c" stroke="#654d46" stroke-width="2"/>':'<path d="M43 51v3m0 0q-5 7-10 0m10 0q5 7 10 0" fill="none" stroke="#654d46" stroke-linecap="round" stroke-width="2"/>'
- const cap=card?.suit==='J'?'<path d="M24 25l-9-17 19 9L43 2l9 15 19-9-9 17z" fill="'+c+'" stroke="#715d70" stroke-width="2"/><circle cx="15" cy="8" r="3" fill="#fbd881"/><circle cx="71" cy="8" r="3" fill="#fbd881"/>':
-  rank>=11&&rank<=13?'<path d="M26 24l-4-15 13 8 8-13 8 13 13-8-4 15z" fill="#f5c95e" stroke="#b3803e" stroke-width="2"/><circle cx="43" cy="15" r="3" fill="'+c+'"/>':
-  '<path d="M43 26l-13-8v13zm0 0l13-8v13z" fill="'+c+'" stroke="#fff4dc" stroke-width="1.5"/><circle cx="43" cy="26" r="4" fill="#f5d58c"/>'
- return '<svg aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg"><ellipse cx="19" cy="40" rx="11" ry="23" fill="#cda982" transform="rotate(17 19 40)"/><ellipse cx="67" cy="40" rx="11" ry="23" fill="#cda982" transform="rotate(-17 67 40)"/><path d="M15 42Q12 33 21 28Q21 19 33 20Q43 12 54 20Q67 19 67 30Q76 34 72 45Q77 59 63 64Q55 73 43 68Q30 73 22 64Q9 60 15 42" fill="#fff2d5" stroke="#ccac86" stroke-width="2"/>'+cap+'<ellipse cx="24" cy="51" rx="6" ry="3" fill="#efacaa"/><ellipse cx="62" cy="51" rx="6" ry="3" fill="#efacaa"/>'+eyes+'<ellipse cx="43" cy="50" rx="5" ry="3.7" fill="#654d46"/>'+mouth+'</svg>'
+ if(!card)return boksulFace({hat:'bow',tint:'#569b8c'})
+ const joker=card.suit==='J',tint=joker?(card.rank===14?'#bc78b3':'#526574'):colors[card.suit]
+ const hat=joker?'jester':card.rank>=11&&card.rank<=13?'crown':card.rank===1?'tophat':'bow'
+ return boksulFace({mood:joker?'happy':moods[card.rank%moods.length]!,hat,tint})
 }
 function cardButton(c:Card,index:number,selected:boolean,click?:()=>void){
  const node=document.createElement(click?'button':'span')
@@ -55,7 +52,7 @@ function cards(h:Card[],hidden=false){
 // current card lie on the cloth, and the turn badge follows whoever plays.
 const seatColors=['#e58ea3','#6fa8d8','#8fbf6f']
 function seatArt(tone:string){
- return '<svg viewBox="0 0 96 104" aria-hidden="true"><path d="M14 104Q12 74 48 70Q84 74 82 104Z" fill="'+tone+'"/><path d="M30 76Q48 88 66 76" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>'+boksulCardArt().replace('<svg aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg">','<g transform="translate(5 0)">').replace('</svg>','</g>')+'</svg>'
+ return '<svg viewBox="0 0 96 104" aria-hidden="true"><path d="M14 104Q12 74 48 70Q84 74 82 104Z" fill="'+tone+'"/><path d="M30 76Q48 88 66 76" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>'+'<g transform="translate(2 -6) scale(.92)">'+boksulFaceBody({hat:'bow',tint:tone})+'</g></svg>'
 }
 function seat(name:string,count:number,active:boolean,tone:string,open?:Card){
  const wrap=document.createElement('div');wrap.className='bc-seat'+(active?' active':'')
