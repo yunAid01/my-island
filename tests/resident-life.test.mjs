@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {residentLife,teaTable,teaSeats} from '../src/world/resident-life.ts'
 import {bottaLife,bottaBlocked,bottaCenter} from '../src/world/botta-village.ts'
-import {ground} from '../src/world/journey.ts'
+import {ground,walkingGround} from '../src/world/journey.ts'
 import {depthAt} from '../src/world/basins.ts'
 test('three friends gather, face the table and use varying social cues, then return',()=>{
  const modes=new Set()
@@ -42,7 +42,7 @@ test('social paths remain continuous and friends keep a body-width separation',(
 test('two other residents have staggered independent walk and rest routines',()=>{
  for(const i of [3,4]){
   const kinds=new Set(Array.from({length:80},(_,t)=>residentLife(i,t).kind))
-  assert.deepEqual(kinds,new Set(['walk','idle']))
+  assert.ok(kinds.has('walk')&&kinds.has('idle')&&kinds.has('observe')&&kinds.has('wave'))
  }
 })
 
@@ -78,4 +78,21 @@ test('daily loops vary deterministically, exchange prank roles and stay on dry p
   signatures.push(states.join('|'))
  }
  assert.equal(new Set(signatures).size,3)
+})
+
+
+test('independent residents explore beyond their porch, pause to look and return without collisions',()=>{
+ const starts=Array.from({length:5},(_,i)=>residentLife(i,0)),distances=[0,0,0,0,0],modes=Array.from({length:5},()=>new Set())
+ let previous
+ for(let t=0;t<=360;t+=.2){
+  const poses=Array.from({length:5},(_,i)=>residentLife(i,t))
+  for(let i=0;i<5;i++){
+   const p=poses[i];distances[i]=Math.max(distances[i],Math.hypot(p.x-starts[i].x,p.z-starts[i].z));modes[i].add(p.kind)
+   assert.notEqual(walkingGround('home',0,p.x,p.z),null);assert.equal(depthAt('home',p.x,p.z),undefined)
+   if(previous)assert.ok(Math.hypot(p.x-previous[i].x,p.z-previous[i].z)<.7)
+   for(let j=0;j<i;j++)assert.ok(Math.hypot(p.x-poses[j].x,p.z-poses[j].z)>1.15,`residents ${i}/${j} overlap at ${t}`)
+  }
+  previous=poses
+ }
+ for(const i of [3,4])assert.ok(distances[i]>3.5&&modes[i].has('observe')&&modes[i].has('wave')&&modes[i].has('stretch'))
 })
