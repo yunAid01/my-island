@@ -1,3 +1,4 @@
+import type {FreePlot} from './free-farm-save.js'
 import {districtLane} from './harbor-district.ts'
 import {constructionReserved} from './construction-site.ts'
 import {stationReserved} from './city.ts'
@@ -22,7 +23,7 @@ import {places,trees,plazaTree} from './walk.ts'
 // Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
 export type Placed=[YardKind,number,number,number]
 export type Decor=([YardKind]|Placed)[]
-type Stock={miles:number,decor?:Decor}
+type Stock={miles:number,decor?:Decor,freePlots?:FreePlot[]}
 type People=readonly {x:number,z:number}[]
 const limit=60
 const kinds=new Set(recipes.map(r=>r.kind))
@@ -90,6 +91,7 @@ export function canDecorate(s:Stock,i:number,at:Placement|'bag',peer:Decor=[],pe
  const [x,z,turn]=at
  if(!legal(x,z,turn)||!freeGround(x,z))return '길과 건물을 피해 평평한 땅을 골라 줘.'
  if(people.some(p=>Math.abs(p.x-x)<1.3&&Math.abs(p.z-z)<1.3))return '누군가 있는 자리야. 한 칸만 더 옮겨 봐.'
+ if(s.freePlots?.some(p=>p.region==='home'&&p.seed===0&&Math.abs(p.x-x)<2.5&&Math.abs(p.z-z)<2.5))return '개인 농지와 너무 가까워.'
  const close=(v:Decor[number])=>v.length===4&&Math.abs(x-v[1])<2&&Math.abs(z-v[2])<2
  if(s.decor!.some((v,j)=>j!==i&&close(v))||peer.some(close))return '다른 소품과 너무 가까워.'
  return ''

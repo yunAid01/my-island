@@ -2,6 +2,7 @@ import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
 import {settlement} from '../src/world/settlement.ts'
 import {canTill,freeKey,tendFree,freeSpot} from '../src/world/free-farm.ts'
+import {buyDecor,changeDecor} from '../src/world/village-decor.ts'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {validProfile} from '../server/profile-state.js'
 import {basins} from '../src/world/basins.ts'
@@ -77,4 +78,13 @@ test('each above-ground expedition supports at least one valid private plot',()=
  }
  assert.equal(s.freePlots.length,7)
  assert(!canTill(s,'deep',0,{x:0,z:0}))
+})
+test('new village decoration cannot overwrite personal farmland',()=>{
+ const s=settlement(null),p=find(s)
+ assert(tendFree(s,'home',0,p,'dig',0,1000))
+ assert.equal(buyDecor(s,0),'')
+ assert.ok(changeDecor(s,0,[p.x,p.z,0]))
+ assert.deepEqual(s.decor,[['bench']])
+ assert(tendFree(s,'home',0,p,'restore',0,2000))
+ assert.equal(changeDecor(s,0,[p.x,p.z,0]),'')
 })
