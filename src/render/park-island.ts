@@ -510,17 +510,18 @@ function strands(root:T.Group){
   shape(posts,gem,honey,x,y+.395,z,.122,.122,.122)
  }
  for(const [i,x] of run.entries()){
-  block(posts,teal,x,1.993,z,.144,4.36,.144)
-  light(x,4.454,z)
+  // Poles about two people tall; the strings sag well above their heads.
+  block(posts,teal,x,1.18,z,.144,2.74,.144)
+  light(x,2.55,z)
   if(i===0)continue
   const prev=run[i-1]!,width=x-prev
-  const hang=(u:number)=>4.05-(width>10?.38:.91)*Math.sin(pi*u)
+  const hang=(u:number)=>2.38-(width>10?.22:.35)*Math.sin(pi*u)
   rope(posts,navy,.032,[0,.25,.5,.75,1].map(u=>[prev+width*u,hang(u),z]))
   const bulbs=width>10?16:8
   for(let j=0;j<bulbs;j++){
    const u=(j+.5)/bulbs,a=prev+u*width,b=hang(u)
-   cut(banners,flagColors[(i*3+j)%4]!,[[-.316,0],[.315,0],[0,-.752]],.036,.006,a,b,z)
-    .rotation.z=Math.atan(-.91*pi*Math.cos(pi*u)/width)
+   cut(banners,flagColors[(i*3+j)%4]!,[[-.2,0],[.2,0],[0,-.46]],.036,.006,a,b,z)
+    .rotation.z=Math.atan(-(width>10?.22:.35)*pi*Math.cos(pi*u)/width)
    shape(lamps,gem,cream,a,b+.031,z+.072,.088,.088,.088)
   }
  }

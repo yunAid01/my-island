@@ -28,6 +28,7 @@ import {friend} from './friends.ts'
 import {parkPeople,shrinkParkPeople,fitParkProps} from './park-scale.ts'
 import {parkTickets} from './park-tickets.ts'
 import {parkZoo} from './park-zoo.ts'
+import {rinkScale,rinkTerrace} from './park-rink-terrace.ts'
 import {restraint} from './ride-restraint.ts'
 import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../world/ride-boarding.ts'
 import {guideCheck,guideVoice} from '../world/park-voices.ts'
@@ -105,7 +106,8 @@ function parkScene(){
  gardenDistrict(scene)
  hauntedExterior(scene)
  const railway=scenicRail(scene)
- const rink=bumper(group(scene,0,.05,-5))
+ const rinkRoot=group(scene,0,.05,-5);rinkRoot.scale.setScalar(rinkScale);rinkTerrace(scene)
+ const rink=bumper(rinkRoot)
  const sites=parkPads.map(({x,z})=>site(scene,x,z))
  const actors=new Map<number,ReturnType<typeof friend>>()
  function player(role:number){
@@ -685,7 +687,7 @@ export function themePark(ctx:Options){
    ui.action.disabled=!result.boostReady
    ui.action.textContent=result.boostReady?'부스트':'충전 중'
    if(elapsed>4)ui.hint.textContent=''
-   view(0,.4,-5,Math.max(21,25/aspect),.858,.61)
+   view(0,.4,-5,Math.max(21,25/aspect)*rinkScale*1.08,.858,.61)
    rink.camera(ui.angle(),eye,look)
    if(result.done&&!lastFrame)lastFrame=now
    if(result.done&&(!shared||slot>0||now-lastFrame>=2500)&&!ui.card.open){
