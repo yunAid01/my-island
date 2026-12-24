@@ -1,3 +1,4 @@
+import {gardenBridge} from '../world/park-garden-district.ts'
 import * as T from 'three'
 import {group,shape} from './toys.ts'
 import {cut,cream,gold,sides} from './transport.ts'
@@ -356,7 +357,10 @@ function drifts(scene:T.Scene){
  }
  shrub.computeVertexNormals();shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  const border:{x:number,z:number}[]=[]
- for(const side of sides)for(let z=-68;z<=12;z+=1.36)border.push({x:side*64.05,z})
+ for(const side of sides)for(let z=-68;z<=12;z+=1.36){
+  if(side>0&&Math.abs(z-gardenBridge.z)<gardenBridge.half+1.1)continue // leave the new bridge entry clear
+  border.push({x:side*64.05,z})
+ }
  for(let x=-61.7;x<=61.7;x+=1.36)border.push({x,z:-70.97})
  const rim=new T.InstancedMesh(shrub,new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),border.length)
  rim.name='park-border-hedges';rim.castShadow=true;rim.receiveShadow=true
