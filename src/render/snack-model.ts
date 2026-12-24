@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {grillFishModel} from './fish-grill.ts'
 import {fruitModel} from './snack-fruit.ts'
 import {isFruit,type FruitKind,type SnackKind} from '../world/snack.ts'
 import {box,group,shape,batch} from './toys.ts'
@@ -90,6 +91,10 @@ function popcorn(root:T.Group){
  }
 }
 function skewer(root:T.Group,kind:Exclude<SnackKind,'popcorn'|'tea'|'cookie'|FruitKind>){
+ if(kind==='fish'){
+  const item=grillFishModel(root);item.scale.setScalar(.7)
+  return (t:number)=>{item.scale.setScalar(.7*(1-ease(t,1.46,1.61)));item.visible=t<1.61}
+ }
  box(root,0xb46b2d,.19,0,0,.495,.024,.024)
  box(root,0xf4bc6f,.369,0,0,.144,.054,.043)
  const first=group(root)

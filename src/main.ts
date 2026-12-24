@@ -16,6 +16,8 @@ import {landmarkView} from './render/landmark-view.ts'
 import {fairTable} from './render/fair-table.ts'
 import {cityTour,countryStation} from './render/city.ts'
 import {shopCrewView} from './render/shop-crew.ts'
+import {fishMarketView} from './render/fish-market.ts'
+import {fishMarketBlocked,nearFishMarket} from './world/fish-market.ts'
 import {nearSupplies} from './world/shop-crew.ts'
 import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
@@ -168,6 +170,8 @@ tailorShop(home)
 const showroom=villageGarage(home)
 const daycare=nursery(home)
 countryStation(home)
+const fishMarket=fishMarketView(home)
+let fishMarketNext=0
 const crewShops=shopCrewView(home)
 let yardFocus=0
 const park=barbecuePark(home,barbecueCenter.x,barbecueCenter.z)
@@ -175,7 +179,7 @@ let skewer:{portable?:boolean,bite:Snack,start:number,seat:number,yaw:number}|un
 const bbq=barbecueMenu(notice,kind=>{
  reset()
  skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y}
-})
+},{held:()=>angler.heldFish(),consume:name=>angler.consumeFish(name)})
 function picnic(){reset();rides.dismount();bbq.open()}
 const mounts=players.map(actor=>mount(actor))
 players[0].root.position.set(-.86,0,1.6)
@@ -354,7 +358,7 @@ const garden=profile&&token?sharedGarden(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime})
-const builtSites=(x:number,z:number)=>stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
+const builtSites=(x:number,z:number)=>fishMarketBlocked(x,z)||stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
 const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
  const home=tour.trip.where()==='home'
@@ -672,6 +676,7 @@ function frame(){
  const strike=attack>=0&&isWeapon(equipped)?equipped:undefined
  const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
  if(!sailing&&!tour.visible())angler.tick(t)
+ if(id==='home'&&t>=fishMarketNext){fishMarketNext=t+.5;fishMarket.tick(angler.heldFish())}
  if(sailing||tour.visible()||walks.busy()){
   for(const i of [0,1]){rides.dismount(i);mounts[i]!(undefined,t,0)}
  }
@@ -792,7 +797,7 @@ function frame(){
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
  action=unavailable?undefined:
-  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
  if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

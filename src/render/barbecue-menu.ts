@@ -1,6 +1,7 @@
-import {eatGrill,flipGrill,grillStatus,greenStart,skewers,startGrill,type Grill,type Skewer} from '../world/barbecue.ts'
+import {fishSkewer,eatGrill,flipGrill,grillStatus,greenStart,skewers,startGrill,type Grill,type Skewer} from '../world/barbecue.ts'
 
 const fillings={
+ fish:'<path fill="#eac687" d="M3 15Q14 -2 28 15Q14 32 3 15L0 4V26Z"/><path stroke="#9e4327" d="M12 8L18 20M18 7L24 18"/>',
  shrimp:'<path fill="#f78a53" d="M4 9L0 1 8 3 13 1 11 9Q24 2 29 15C35 31 17 37 8 27Q5 24 10 23C22 27 22 16 14 17L7 18Z"/><path fill="none" stroke="#ffe3b5" d="M15 9L16 15M24 11L21 15M28 19L23 19M26 26L21 24M19 29L17 26"/>',
  mushroom:'<path fill="#fff0bd" d="M10 15Q13 22 9 27C10 32 23 31 22 27L20 15Z"/><path fill="#c47737" d="M2 18C-1 0 31-4 30 17Q29 21 15 20T2 18Z"/><path fill="none" stroke="#ffdc8b" d="M7 13Q8 10 13 9M18 8L20 8"/>',
  meat:'<path fill="#e47547" d="M4 5L20 3Q26 3 29 9L28 23Q27 28 23 28L9 29Q2 29 2 21L1 10Z"/><path fill="#ffbc7c" d="M2 13L7 8L27 7 22 13Z"/><path stroke="#9e4327" d="M7 18L13 25M15 17L20 23M22 16L24 19"/>'
@@ -37,7 +38,7 @@ body:has(#barbecueMenu[open]) #game>:not(canvas){visibility:hidden}
 #barbecueMenu .choices:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #barbecueMenu .choices button{border-radius:18px 15px 19px 17px;padding:9px 4px 12px;font-size:clamp(13px,4vw,15px);box-shadow:0 4px #edc484;background:#fffaf0}
 #barbecueMenu .choices svg{display:block;width:100%;transform:rotate(-11deg);margin:4px auto 10px}
-#barbecueMenu .choices button:hover{background:#ffe5a0}
+#barbecueMenu .fishChoice:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px;padding:8px;background:#fffae5;border-radius:16px} #barbecueMenu .fishChoice label{grid-column:1/-1;font-weight:800} #grillFishSelect{min-width:0;width:100%;color:inherit;background:#fff;border:1px solid #d7955e;border-radius:8px} #grillFish{background:#fff1c6;padding:9px} #barbecueMenu .choices button:hover{background:#ffe5a0}
 #barbecueMenu .meter{margin:16px auto 13px;width:90%;height:18px;background:linear-gradient(to right,#ffc15b var(--grill-start),#42a97f var(--grill-start));border-radius:12px;box-shadow:inset 0 2px #73381f29;position:relative}
 #barbecueMenu .meter i{position:absolute;width:14px;height:26px;top:-4px;border-radius:9px;background:#703d31;box-shadow:0 2px 3px #67371c74;border:3px solid #fffef0;transform:translateX(-50%)}
 #grillAction{width:92%;min-height:46px;padding:9px;background:#216e62;color:#fffce8!important;box-shadow:0 4px #175247}
@@ -66,7 +67,7 @@ body:has(#barbecueMenu[open]) #game>:not(canvas){visibility:hidden}
 }
 `
 
-export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=>void){
+export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=>void,catches?:{held:()=>{name:string,count:number}[],consume:(name:string)=>boolean}){
  const panel=document.createElement('dialog')
  panel.id='barbecueMenu'
  panel.setAttribute('aria-labelledby','barbecueTitle')
@@ -75,11 +76,12 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
  <div class="picnic">
  <div class="status" role="status"></div>
  <div class="choices">${skewers.map(s=>`<button data-skewer="${s.id}">${skewerArt(s.id)}${s.name}</button>`).join('')}</div>
- <div class="cooking" hidden><div class="meter" aria-hidden="true" style="--grill-start:${greenStart*100}%"><i></i></div>
+ <div class="fishChoice" hidden><label for="grillFishSelect">잡은 생선으로 직접 굽기</label><select id="grillFishSelect"></select><button id="grillFish">생선 굽기</button></div><div class="cooking" hidden><div class="meter" aria-hidden="true" style="--grill-start:${greenStart*100}%"><i></i></div>
  <button id="grillAction"></button></div><small></small></div>`
  document.body.append(panel)
  const get=(s:string)=>panel.querySelector<HTMLElement>(s)!
  const choices=get('.choices'),cooking=get('.cooking'),hint=get('.status'),pointer=get('.meter i'),action=get('#grillAction'),caption=get('small')
+ const fishChoice=get('.fishChoice'),fishSelect=get('#grillFishSelect') as HTMLSelectElement,fishButton=get('#grillFish') as HTMLButtonElement
  let grill:Grill|null=null
  const now=()=>performance.now()/1000
  function choose(message='오늘은 어떤 꼬치를 구워 볼까?'){
@@ -87,6 +89,10 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
   panel.classList.remove('hot')
   get('h2').textContent='숯불 바비큐장'
   choices.hidden=false
+  fishChoice.hidden=!catches
+  fishSelect.replaceChildren(...((panel.open?catches?.held():[])??[]).map(({name,count})=>new Option(name+' ×'+count,name)))
+  fishButton.disabled=fishSelect.options.length===0
+  if(fishButton.disabled)fishSelect.add(new Option('잡은 생선 없음',''))
   cooking.hidden=true
   hint.textContent=message
   caption.textContent='자리를 비워도 꼬치는 계속 익어!'
@@ -101,18 +107,20 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
   }
   pointer.style.left=status.progress*100+'%'
  }
- for(const s of skewers){
-  get('[data-skewer='+s.id+']').onclick=()=>{
+ function begin(s:Skewer){
+  if(!s)return
    if(grill)return
    grill=startGrill(s,now())
    choices.hidden=true
+   fishChoice.hidden=true
    cooking.hidden=false
    panel.classList.add('hot')
    get('h2').textContent=s.name+' 굽기'
    update()
    action.focus()
-  }
  }
+ for(const s of skewers)get('[data-skewer='+s.id+']').onclick=()=>begin(s)
+ fishButton.onclick=()=>{const chosen=fishSkewer(fishSelect.value);if(chosen)begin(chosen)}
  action.onclick=()=>{
   if(!grill)return
   const t=now(),{label,status:{phase,canFlip}}=grillPrompt(grill,t)
@@ -122,6 +130,7 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
   else if(phase==='ready'&&!eatGrill(grill,t)){
    const line=grill.skewer.name+' 한 입! 숯불 향이 솔솔 나.'
    const kind=grill.skewer.id
+   if(grill.skewer.id==='fish'&&!catches?.consume(grill.skewer.species)){choose('생선이 없거나 저장할 수 없어요. 다시 확인해 주세요.');return}
    choose(line)
    notice(line)
    if(serve){panel.close();serve(kind);return}
@@ -134,13 +143,14 @@ export function barbecueMenu(notice:(s:string)=>void,serve?:(kind:Skewer['id'])=
   if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
  }
  let timer:number|undefined
- panel.onclose=()=>{if(!panel.open)window.clearInterval(timer)}
+ panel.onclose=()=>{if(!panel.open){window.clearInterval(timer);if(grill?.skewer.id==='fish')choose()}}
  choose()
  return {
   open(){
    if(panel.open)return
-   update()
    panel.showModal()
+   if(!grill)choose()
+   update()
    if(grill)action.focus()
    else get('[data-skewer]').focus()
    window.clearInterval(timer)

@@ -18,7 +18,12 @@ export const skewers=[
  {id:'mushroom',name:'버섯 꼬치',seconds:3},
  {id:'meat',name:'고기 꼬치',seconds:4}
 ] as const
-export type Skewer=typeof skewers[number]
+export type Skewer=typeof skewers[number]|{id:'fish',name:string,seconds:number,species:string}
+import {fish} from './fishing.ts'
+export function fishSkewer(name:string):Skewer|undefined{
+ const species=fish.find(f=>f.name===name)
+ return species?{id:'fish',name:species.name+' 구이',seconds:4,species:name}:undefined
+}
 export type GrillPhase='idle'|'grilling'|'ready'|'burnt'
 export type Grill={skewer:Skewer,start:number,flipped:boolean}
 export const greenStart=.6
