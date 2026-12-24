@@ -78,12 +78,12 @@ export const districtRail=(t:number)=>((t*6.5+80)%160+160)%160-80
 // Story: the city studies the islands' split and keeps the old continent map.
 type Voice=readonly [role:string,line:string,reply:string]
 export const cityStory={
- intro:'갈라진 섬들을 다시 잇기 위해 기차와 다리를 연구하는 미래의 도시. 북적이는 시장 골목과 빛나는 하늘 정원, 바다가 보이는 전망대가 있다. 중앙 기록관에는 대륙이 하나였던 시절의 지도가 조각난 채 흩어져 있다.',
+ intro:'섬과 섬 사이에 철길을 놓겠다고 밤낮으로 다리를 설계하는 도시. 시장 골목은 늘 시끌벅적하고, 하늘 정원 유리 지붕에는 오후 햇빛이 고인다. 그런데 기록관에 있던 옛 대륙 지도가 찢어져 조각들이 동네 여기저기로 흩어졌다.',
  voices:[
-  ['역무원 로봇 띠리','띠리리! 미래도시 중앙역에 어서 오세요.','기록관의 옛 지도가 조각나 도시 곳곳에 흩어졌어요.'],
+  ['역무원 로봇 띠리','띠리리! 미래도시 중앙역입니다. 내리실 때 발밑 조심하세요.','기록관장님이 요즘 한숨만 쉬세요. 옛 지도가 찢어졌거든요.'],
   ['꿈 상인 모아','오늘 꿈은 어떤 맛으로 드릴까요?','시장 골목 상자 속에서 반짝이는 조각을 찾았어요.'],
-  ['정원사 로로','하늘 정원의 꽃은 밤에도 은은하게 빛나요.','연못 다리 밑에서 오래된 종이를 건졌지.'],
-  ['등대지기 해미','저 바다 너머가 꾸익섬이에요.','옛날엔 걸어서 건넜대요. 지도에 길이 남아 있을까요?']
+  ['정원사 로로','여기 꽃은 해 지면 꽃잎에 불이 들어와. 물은 꼭 낮에 줘야 하고.','연못 다리 밑에 웬 종이가 걸려 있더라고.'],
+  ['등대지기 해미','저기 수평선에 콩알만 한 게 꾸익섬이에요.','할머니가 그러는데, 옛날엔 저기까지 걸어서 갔대요.']
  ] as readonly [Voice,Voice,Voice,Voice]
 }
 
@@ -99,9 +99,9 @@ export const cityStops:readonly Stop[]=[
 export const stopNear=(x:number,z:number,reach=2.4)=>cityStops.find(s=>Math.hypot(s.x-x,s.z-z)<reach)
 const pieceStops=['market','garden','seaside'] as const
 const pieceLine:Record<(typeof pieceStops)[number],string>={
- market:'반짝이는 지도 조각이에요. 시장 골목 사람들이 옛 장터 길을 그려 두었대요.',
- garden:'젖은 지도 조각이에요. 숲과 강이 이어져 있던 자리가 보이네요.',
- seaside:'바닷바람에 날아온 조각이에요. 꾸익섬까지 이어진 다리 그림이 있어요!'
+ market:'어머, 이거 찾으러 왔구나? 상자 정리하다 나왔어. 옛날 장터 골목이 그려져 있더라.',
+ garden:'다리 밑에 걸려 있던 거야. 좀 젖었는데, 숲이랑 강이 이어져 있는 게 보이지?',
+ seaside:'바람에 날아와서 등대 난간에 붙어 있었어요. 봐요, 꾸익섬까지 다리가 그려져 있어요!'
 }
 
 // Progress for one visit to the city: three pieces, then the archive map.
@@ -112,23 +112,23 @@ export class CityTour{
  has(id:StopId){return this.found.has(id)}
  complete(){return this.finished}
  goal(){
-  if(this.finished)return '옛 대륙 지도 완성! 섬들이 하나였던 길을 찾았어요'
+  if(this.finished)return '옛 대륙 지도 완성!'
   if(this.found.size===pieceStops.length)return '지도 조각 3/3 · 중앙 기록관으로 가져가기'
   return '지도 조각 '+this.found.size+'/3 · 시장 골목, 하늘 정원, 해변 전망대'
  }
  talk(id:StopId){
   const who=cityStops.find(s=>s.id===id)!.who
   if(id==='station'){
-   const line=this.finished?'지도를 완성해 주셔서 고마워요! 다음 열차도 정시 운행합니다, 띠리리.'
-    :this.found.size===3?'조각을 다 모았네요! 남쪽 중앙 기록관으로 가 보세요.'
-    :'기록관의 옛 지도가 조각났어요. 시장 골목, 하늘 정원, 해변 전망대에서 조각을 찾아 주세요!'
+   const line=this.finished?'기록관장님이 웃으시는 거 처음 봤어요. 다음 열차도 정시 출발입니다, 띠리리.'
+    :this.found.size===3?'조각을 다 모으셨네요! 기록관은 남쪽 끝, 둥근 지붕 건물이에요.'
+    :'찢어진 지도 조각이 시장 골목, 하늘 정원, 해변 전망대 쪽에 떨어져 있대요. 혹시 지나가시면 주워 주실래요?'
    return {who,line,gained:false,done:false}
   }
   if(id==='archive'){
-   if(this.finished)return {who,line:'완성된 지도는 기록관 가운데에 걸어 두었단다. 언젠가 섬들을 잇는 다리를 놓을 거야.',gained:false,done:true}
-   if(this.found.size<3)return {who,line:'부엉… 지도를 맞추려면 조각 3개가 필요하단다. 지금은 '+this.found.size+'개구나.',gained:false,done:false}
+   if(this.finished)return {who,line:'지도는 저기 가운데 벽에 걸어 뒀단다. 저 길 따라 언젠가 다리를 놓아야지.',gained:false,done:true}
+   if(this.found.size<3)return {who,line:'부엉… 조각이 3개는 있어야 맞춰 보지. 지금 '+this.found.size+'개 가져왔구나.',gained:false,done:false}
    this.finished=true
-   return {who,line:'조각이 딱 맞는구나! 섬들이 하나의 대륙이던 시절의 길이 다시 보여. 고맙다, 꼬마 여행자.',gained:false,done:true}
+   return {who,line:'딱 맞는구나! 섬들이 다 붙어 있던 시절 길이야. 고맙다, 꼬마 여행자.',gained:false,done:true}
   }
   const gained=!this.found.has(id)
   this.found.add(id)
