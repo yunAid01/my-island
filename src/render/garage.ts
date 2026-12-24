@@ -1,4 +1,5 @@
 import {capacity} from '../world/carpool.ts'
+import {visitShop} from './shop-crew.ts'
 import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/garage.ts'
 
 type Host={
@@ -49,7 +50,7 @@ export function garage(ctx:Host){
  panel.innerHTML=css
  document.body.append(panel)
  const seats=new Map<number,Vehicle>(),last=new Map<number,Vehicle>()
- let pending:Vehicle|undefined
+ let pending:Vehicle|undefined,welcome=''
  const current=(i=ctx.active())=>seats.get(i)
  const dismount=(i=ctx.active())=>seats.delete(i)
  function mount(id:Vehicle,bought=false){
@@ -78,14 +79,14 @@ export function garage(ctx:Host){
  function draw(id?:Vehicle){
   pending=id
   panel.innerHTML=css+'<div class="top"><h2 id="garageTitle">탈것 차고</h2><span>'+miles(ctx.state().miles)+'</span><button data-close aria-label="차고 닫기">×</button></div>'+
-   (id?'<div class="confirm">'+icon(id)+'<strong>'+vehicles[id].name+' · '+miles(vehicles[id].price)+'</strong><p>구매 후 '+miles(ctx.state().miles-vehicles[id].price)+'이 남아.</p></div>'+
+   '<p style="color:#267767;font-weight:700">'+welcome+'</p>'+ (id?'<div class="confirm">'+icon(id)+'<strong>'+vehicles[id].name+' · '+miles(vehicles[id].price)+'</strong><p>구매 후 '+miles(ctx.state().miles-vehicles[id].price)+'이 남아.</p></div>'+
     '<nav><button data-cancel>취소</button><button data-confirm="'+id+'">구매하고 타기</button></nav>':
     Object.keys(vehicles).filter(isVehicle).map(row).join('')+'<p>걷기 기준 속도 · 구매 후 계속 이용 가능<span class="keyHint"><br><kbd>V</kbd> 마지막 탈것 타기 · 내리기</span></p>')
   panel.scrollTop=0
   if(id)panel.querySelector<HTMLButtonElement>('[data-cancel]')?.focus()
  }
  function show(){
-  ctx.reset();draw()
+  ctx.reset();welcome=visitShop('garage');draw()
   if(!panel.open)panel.showModal()
  }
  function cancel(){

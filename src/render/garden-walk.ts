@@ -8,6 +8,7 @@ import {rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
 import {group} from './toys.ts'
 import {tuft} from './wild-grass.ts'
+import {flagstoneTexture} from './flagstone.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
@@ -176,6 +177,7 @@ export function gardenWalk(scene:T.Scene){
   curb(point(p.x+1.18*side,p.y+.13),a*.61,.117,.079,.04)
  }
 
+ const laneIndexCount=indices.length
  function ring(z:number,rx:number,rz:number,inner:number,h:number,c:number){
   let prev=-1
   for(let i=0;i<=96;i++){
@@ -246,7 +248,14 @@ export function gardenWalk(scene:T.Scene){
  }
  geo.setIndex(indices)
  geo.computeVertexNormals()
- const paving=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.96}))
+ const uv:number[]=[]
+ for(let i=0;i<coords.length;i+=3)uv.push(coords[i]!/4.5,coords[i+2]!/4.5)
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.addGroup(0,laneIndexCount,0);geo.addGroup(laneIndexCount,indices.length-laneIndexCount,1)
+ const paving=new T.Mesh(geo,[
+  new T.MeshStandardMaterial({map:flagstoneTexture(),roughness:.98}),
+  new T.MeshStandardMaterial({vertexColors:true,roughness:.96})
+ ])
  paving.name='garden-walk'
  paving.receiveShadow=true
  root.add(paving)

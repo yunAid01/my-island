@@ -1,4 +1,5 @@
 import {fruits,type FruitKind} from '../world/snack.ts'
+import {visitShop} from './shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
 import type {Settlement} from '../world/settlement.ts'
 
@@ -35,9 +36,10 @@ export function provisions(ctx:Shop){
  const menu=panel.querySelector('div')!,note=panel.querySelector('output')!
  panel.onkeydown=e=>{e.stopPropagation();if(e.repeat)e.preventDefault()}
  panel.onclose=ctx.reset
+ let welcome=''
  function show(){
   if(panel.open)return
-  ctx.reset()
+  ctx.reset();welcome=visitShop('supplies')
   paint()
   panel.showModal()
  }
@@ -60,6 +62,7 @@ export function provisions(ctx:Shop){
   menu.replaceChildren()
   const top=row('','섬 매점',home.miles.toLocaleString('ko')+'마일')
   top.className='title'
+  const greeting=document.createElement('p');greeting.textContent=welcome;greeting.style.cssText='font-size:13px;color:#267767;font-weight:700';menu.append(greeting)
   button(top,'닫기','close','',()=>panel.close())
   const w=row(worm,'지렁이 × '+home.worms,'한 마리 '+baitPrice+'마일')
   for(const n of [1,5])button(w,n+'마리 · '+baitPrice*n,'bait',String(n),()=>{

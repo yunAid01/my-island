@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {walkingHosts} from './botta.ts'
+import {visitShop} from './shop-crew.ts'
 import {bottaHomes} from '../world/botta-village.ts'
 import {atStore,duty,order,price,shops} from '../world/high-street.ts'
 import {buyDecor,decorShop} from '../world/village-decor.ts'
@@ -135,7 +136,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
  #highStreet.coffee{margin:auto auto max(5vh,16px)}
- </style><header><strong></strong><button type="button">닫기</button></header><div class="shelves"></div><output aria-live="polite"></output>`
+ </style><header><strong></strong><button type="button">닫기</button></header><p class="keeper" style="color:#267767;font-weight:700"></p><div class="shelves"></div><output aria-live="polite"></output>`
  document.body.append(panel)
  const heading=panel.querySelector('strong')!,body=panel.querySelector<HTMLDivElement>('.shelves')!,status=panel.querySelector('output')!
  panel.querySelector('button')!.onclick=()=>panel.close()
@@ -215,7 +216,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  function open(i:0|1){
   if(panel.open)return
   ctx.reset();panel.classList.toggle('coffee',i===0)
-  heading.textContent=shops[i].name;status.textContent='';body.replaceChildren()
+  heading.textContent=shops[i].name;panel.querySelector('.keeper')!.textContent=visitShop(i?'furniture':'cafe');status.textContent='';body.replaceChildren()
   if(i)catalog(true,0)
   else{
    const index=today<0?duty(Date.now()):today

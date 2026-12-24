@@ -4,12 +4,12 @@ export const station=stationSite
 export const stationDoor={x:station.x,z:station.z+3.6}
 type StationService='open'|'construction'
 // Flip this service state to reopen; saved locations and the city route stay intact.
-export const stationService:StationService='construction'
+export const stationService:StationService='open'
 export const canBoardCity=()=>stationService as StationService==='open'
 export const stationWorkBounds={halfWidth:4.15,back:-3.55,front:2.85} as const
 export const stationClosedMessage='꾸익역은 안전하게 공사 중이에요. 미래도시행 열차는 잠시 쉬어갑니다.'
 export const stationBlocked=(x:number,z:number)=>canBoardCity()
- ?Math.abs(x-station.x)<3.7&&z>=station.z-2.8&&z<station.z+2.4
+ ?Math.abs(x-station.x)<3.7&&z>=station.z-3.3&&z<station.z+2.4
  :Math.abs(x-station.x)<stationWorkBounds.halfWidth&&z>=station.z+stationWorkBounds.back&&z<station.z+stationWorkBounds.front
 export const stationReserved=(x:number,z:number)=>Math.abs(x-station.x)<4.6&&z>station.z-4&&z<station.z+5
 export const nearStation=(x:number,z:number)=>Math.hypot(x-stationDoor.x,z-stationDoor.z)<1.9&&!stationBlocked(x,z)

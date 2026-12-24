@@ -3,6 +3,7 @@ import {batch,box,group,shape} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
 import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,trafficAt,railAt} from '../world/city.ts'
 import {stationWorksite} from './station-worksite.ts'
+import {commuterTerminal} from './station-terminal.ts'
 import {guestStyle} from './guest-style.ts'
 import {friend} from './friends.ts'
 import {applyAvatar} from './player-avatar.ts'
@@ -49,26 +50,11 @@ export function countryStation(home:T.Scene){
   sign(site,'열차 운행 중단',0,2.42,.65,2.7)
   return site
  }
- const g=group(site)
- box(g,0xdac6a7,0,.04,0,8.5,.12,7.2)
- box(g,cream,0,1.38,-.9,5.1,2.7,2.75)
- for(const side of [-1,1]){
-  box(g,roof,0,3.0,-.9+side*.81,5.65,.18,1.86).rotation.x=side*.4
-  box(g,wood,side*2.35,1.4,.48,.18,2.8,.22)
-  box(g,teal,side*1.51,1.55,.51,1.1,.9,.09)
-  box(g,cream,side*1.51,1.55,.57,.055,.91,.055)
-  box(g,cream,side*1.51,1.55,.57,1.1,.06,.055)
-  box(g,wood,side*2.45,1.25,2.19,.16,2.5,.16)
- }
- box(g,wood,0,.85,.51,1.3,1.7,.12)
- box(g,0xf5b35b,0,2.37,.53,2.8,.45,.16)
- box(g,teal,0,2.54,1.52,5.5,.19,1.7)
- box(g,wood,-2.8,.44,1.6,1.2,.13,.4)
- box(g,wood,2.8,.44,1.6,1.2,.13,.4)
- track(g,-2.8,7.5)
- batch(g)
- sign(site,'꾸익역',0,2.55,2.43,2.55)
- const local=train(site,1.1,-2.8,teal,false);local.scale.setScalar(.65)
+ commuterTerminal(site)
+ const rails=group(site);track(rails,-2.72,7.2);batch(rails)
+ sign(site,'꾸익역',0,2.76,2.43,2.65)
+ sign(site,'미래도시행',0,2.17,1.03,1.65)
+ const local=train(site,1.64,-2.58,teal,false);local.scale.setScalar(.65)
  return site
 }
 

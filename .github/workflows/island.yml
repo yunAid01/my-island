@@ -36,7 +36,6 @@ jobs:
           path: |
             screen-*.jpg
             motion.glb
-            package-lock.json
   tea-studio:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

@@ -1,3 +1,4 @@
+import {visitShop} from './shop-crew.ts'
 import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import type {Profile} from './profile.ts'
@@ -165,7 +166,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  panel.setAttribute('aria-labelledby','tailorTitle')
  panel.innerHTML=`<style>${style}</style>
  <div class="front"><h2 id="tailorTitle"><svg width="28" height="30" viewBox="0 0 30 31" aria-hidden="true" stroke="#81442e" stroke-width="2"><path fill="#e8615b" d="M15 6Q20 -3 25 4Q29 9 22 12Q33 16 26 23Q20 28 16 20Q12 32 5 25Q2 19 7 16Q-3 14 3 7Q8 1 15 6Z"/><circle cx="14" cy="14" r="5" fill="#ffe698"/></svg>바늘꽃 옷집</h2><span></span><button aria-label="닫기">×</button></div>
- <div class="boutique">
+ <p class="shopkeeper" style="font-size:13px;color:#267767;font-weight:700;margin:4px 0"></p><div class="boutique">
  <div class="mirror"><div class="glass"></div><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button></div>
  <div><nav class="racks" aria-label="옷걸이"><button data-rack="0">기본 옷장</button><button data-rack="1">봄 · 여름</button><button data-rack="2">가을 · 겨울</button></nav>
  <div class="rail">${clothes.map((item,i)=>`<button data-look="${i}">${swatch(i)}${item.name}<small></small></button>`).join('')}</div>
@@ -263,6 +264,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   show(ownedOnly=false){
    if(panel.open)return
    closet=ownedOnly;hats=false
+   get('.shopkeeper').hidden=ownedOnly;get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
    owner=active()
    panel.showModal()
    select(book.read(owner,true).wearing)
