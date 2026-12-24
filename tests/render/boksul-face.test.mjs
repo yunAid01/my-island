@@ -1,24 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boksulFace,boksulMoods} from '../../src/render/boksul-face.ts'
-import {boksulCardArt} from '../../src/render/standard-card-board.ts'
-
-test('Boksul is a white fluffy pup with floppy ears, lidded dot eyes and a pout',()=>{
- const svg=boksulFace()
- assert.match(svg,/^<svg [^>]*viewBox="0 0 100 100"/)
- assert.match(svg,/data-part="fluff"[^>]*fill="#fffefb"/)
- assert.equal((svg.match(/data-part="ear"/g)||[]).length,2)
- assert.match(svg,/data-part="lid"/)
- assert.match(svg,/data-part="pout"/)
- assert.doesNotMatch(svg,/#cda982|#f4d4b1/,'no beige puppy left over')
+import {boksulCardArt} from '../../src/render/boksul-card-art.ts'
+import {boksulCardArt as standardArt} from '../../src/render/standard-card-board.ts'
+test('all playing cards, backs and standard room share one user-approved white Boksul silhouette',()=>{
+ const arts=[boksulCardArt(),...['S','H','D','C'].flatMap(suit=>Array.from({length:13},(_,i)=>boksulCardArt({suit,rank:i+1})))]
+ for(const svg of arts){
+  assert.match(svg,/data-boksul-mascot="white-pout"/)
+  assert.equal((svg.match(/data-boksul-ear="/g)||[]).length,2)
+  assert.match(svg,/data-boksul-head="true"[^>]*fill="#fffcfa"/)
+  assert.doesNotMatch(svg,/#cda982|#f4d4b1/)
+ }
+ const head=svg=>svg.match(/<path data-boksul-head="true"[^>]*>/)[0]
+ assert.equal(new Set(arts.map(head)).size,1)
+ assert.equal(standardArt,boksulCardArt)
 })
-test('every mood draws a different face and keeps the same head',()=>{
- const faces=boksulMoods.map(mood=>boksulFace({mood}))
- assert.equal(new Set(faces).size,boksulMoods.length)
- const head=s=>s.match(/<path data-part="fluff"[^>]*>/)[0]
- assert.equal(new Set(faces.map(head)).size,1)
-})
-test('playing cards and card backs all use the shared face',()=>{
- for(const suit of ['S','H','D','C'])for(let rank=1;rank<=13;rank++)assert.match(boksulCardArt({suit,rank}),/data-part="fluff"/)
- assert.match(boksulCardArt(),/data-part="fluff"/)
+test('the card deck conveys seven distinct expressions without changing the character identity',()=>{
+ const arts=Array.from({length:13},(_,i)=>boksulCardArt({suit:'H',rank:i+1}))
+ const moods=new Set(arts.map(svg=>svg.match(/data-boksul-mood="([^"]+)"/)[1]))
+ assert.equal(moods.size,7)
+ assert.ok(arts.some(svg=>svg.includes('data-boksul-mood="teary"')&&svg.includes('#a0dbee')))
 })
