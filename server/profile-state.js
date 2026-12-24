@@ -1,3 +1,4 @@
+import {validStarlight} from '../src/world/life-calendar.js'
 import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
@@ -52,6 +53,10 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'starlight')){
+  if(!validStarlight(s.starlight))return false
+  keys.push('starlight')
+ }
  if(Object.hasOwn(s,'bait')){
   if(!fields(s.bait,['selected','stock'])||!natural(s.bait.selected)||s.bait.selected>3||!fixed(s.bait.stock,3))return false
   keys.push('bait')
