@@ -3,7 +3,7 @@ import {islandPaths} from '../world/island-paths.ts'
 import {islandTrees,treeBlocked} from '../world/island-trees.ts'
 import type {Group} from 'three'
 import {skylineSite,skylineBlocked} from '../world/skyline.ts'
-import {route,stride} from '../world/footpath.ts'
+import {route,stride,checkedStride} from '../world/footpath.ts'
 import {stageSeats} from '../world/concert.ts'
 import {walkingGround,landing} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
@@ -76,14 +76,11 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
   paths.forEach((path,i)=>{
    if(!path.length)return
    const a=actors[i]!,p=a.position
-   const q=stride(p,path,Math.min(elapsed,1)*6.6)
-   const id=region(),variant=seed(),y=walkingGround(id,variant,q.x,q.z)
-   const samples=Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)/.18)
-   // A tree may regrow or furniture arrive while an automatic route is running.
-   if(sharedBlocked)for(let j=1;j<=samples;j++){
-    const x=p.x+(q.x-p.x)*j/samples,z=p.z+(q.z-p.z)*j/samples
-    if(sharedBlocked(x,z)||walkingGround(id,variant,x,z)===null){cancel();return}
-   }
+   const id=region(),variant=seed(),distance=Math.min(elapsed,1)*6.6
+   // Recheck each actual route leg, not the diagonal joining its endpoints.
+   const q=sharedBlocked?checkedStride(p,path,distance,(x,z)=>!sharedBlocked(x,z)&&walkingGround(id,variant,x,z)!==null):stride(p,path,distance)
+   if(q===null){cancel();return}
+   const y=walkingGround(id,variant,q.x,q.z)
    if(y===null){cancel();return}
    const dx=q.x-p.x,dz=q.z-p.z
    distances[i]=Math.hypot(dx,dz)

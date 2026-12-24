@@ -1,8 +1,8 @@
 type Point={x:number,z:number}
 type Pass=(x:number,z:number)=>boolean
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
-function clear(a:Point,b:Point,ok:Pass){
- const n=Math.max(1,Math.ceil(gap(a,b)/.2))
+function clear(a:Point,b:Point,ok:Pass,spacing=.2){
+ const n=Math.max(1,Math.ceil(gap(a,b)/spacing))
  for(let i=1;i<=n;i++)if(!ok(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
  return true
 }
@@ -49,5 +49,20 @@ export function stride(p:Point,path:Point[],distance:number):Point{
   p=path.shift()!
   distance-=d
  }
+ return p
+}
+// Validate each leg of the frame's walk before mutating the route. Testing
+// only its start/end chord can cut across a wall at a turn, falsely canceling
+// a valid path during a slow frame. A changed obstacle blocks the whole step.
+export function checkedStride(p:Point,path:Point[],distance:number,ok:Pass):Point|null{
+ let consumed=0
+ while(consumed<path.length){
+  const q=path[consumed]!,d=gap(p,q)
+  const next=d>distance?{x:p.x+(q.x-p.x)*distance/d,z:p.z+(q.z-p.z)*distance/d}:q
+  if(!clear(p,next,ok,.18))return null
+  if(d>distance){p=next;break}
+  p=q;distance-=d;consumed++
+ }
+ path.splice(0,consumed)
  return p
 }

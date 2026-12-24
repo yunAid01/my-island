@@ -242,7 +242,21 @@ try{
   await guest.waitForSelector('#together[open]')
   assert.match(await guest.innerText('#together'),/얼음섬/)
   await guest.click('#together button:first-of-type')
-  await Promise.all(clients.map(page=>page.waitForFunction(()=>document.querySelector('#place').textContent==='얼음섬',null,{timeout:130000})))
+  try{
+   await Promise.all(clients.map(page=>page.waitForFunction(()=>document.querySelector('#place').textContent==='얼음섬',null,{timeout:130000})))
+  }catch(error){
+   // Record both clients on failure without accepting a failed trip.
+   for(const [role,page] of clients.entries()){
+    console.error('joint voyage failure',role,await page.evaluate(()=>({
+     place:document.querySelector('#place')?.textContent,route:document.querySelector('#route')?.hidden?'':document.querySelector('#route')?.textContent,
+     walking:document.querySelector('#game')?.classList.contains('walking'),
+     dialogue:document.querySelector('#together')?.open?document.querySelector('#together')?.textContent:'',
+     note:document.querySelector('#note')?.textContent,peer:{...document.querySelector('#linkState')?.dataset}
+    })).catch(()=>null))
+    await page.screenshot({path:'screen-voyage-failure-'+role+'.jpg'}).catch(()=>{})
+   }
+   throw error
+  }
   await clients[0].screenshot({path:'screen-pair.jpg'})
   await host.click('#leave')
   await host.waitForSelector('#login:visible')
