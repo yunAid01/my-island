@@ -54,6 +54,62 @@ function sails(){
  const arm=tube([new T.Vector3(-.18,-.02,.06),new T.Vector3(.21,.061,.326),wrist],.111)
  return {cloth,fabric,fingers,arm,wrist}
 }
+
+// A swept tube whose radius follows r(u); aspect < 1 squashes the section
+// along the curve normal. The radius should reach ~0 at the ends to close it.
+function sweep(points:T.Vector3[],r:(u:number)=>number,segments=24,sides=10,aspect=1,tint?:(u:number)=>T.Color){
+ const curve=new T.CatmullRomCurve3(points)
+ const frames=curve.computeFrenetFrames(segments,false)
+ const pos:number[]=[],col:number[]=[],ix:number[]=[]
+ for(let i=0;i<=segments;i++){
+  const u=i/segments,c=curve.getPointAt(u),rad=r(u)
+  const n=frames.normals[i]!,b=frames.binormals[i]!
+  for(let j=0;j<sides;j++){
+   const a=2*PI*j/sides,p=cos(a)*aspect,q=sin(a)
+   pos.push(c.x+rad*(p*n.x+q*b.x),c.y+rad*(p*n.y+q*b.y),c.z+rad*(p*n.z+q*b.z))
+   if(tint)col.push(...tint(u).toArray())
+   if(i)ix.push((i-1)*sides+j,(i-1)*sides+(j+1)%sides,i*sides+j,i*sides+j,(i-1)*sides+(j+1)%sides,i*sides+(j+1)%sides)
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ if(tint)g.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ g.setIndex(ix);g.computeVertexNormals()
+ return g
+}
+const v3=(list:number[][])=>list.map(([x,y,z])=>new T.Vector3(x,y,z))
+const hornPaint=new T.MeshStandardMaterial({vertexColors:true,roughness:.45})
+
+// Ringed ivory horns leave the skull just behind the ears, rise a little,
+// then sweep back over the neck with a slight outward flare.
+const hornForm=(()=>{
+ const base=new T.Color(0xd9c58d),tip=new T.Color(0xfffbe6),groove=new T.Color(0xb39c64)
+ return sweep(v3([[0,-.02,.01],[.02,.11,-.05],[.05,.17,-.16],[.08,.18,-.29],[.1,.15,-.4]]),
+  u=>.064*(1-u)**.8+.004,32,10,1,
+  u=>(u<.7&&Math.abs(sin(u*PI*7))<.2?groove:base).clone().lerp(tip,u**1.4))
+})()
+// Jaw frills: three spines joined by a thin fan behind each cheek.
+const frillForm=(()=>{
+ const o=new T.Shape()
+ o.moveTo(0,-.07)
+ o.quadraticCurveTo(.08,-.1,.21,-.12)
+ o.quadraticCurveTo(.13,-.055,.18,-.015)
+ o.quadraticCurveTo(.1,-.005,.2,.06)
+ o.quadraticCurveTo(.09,.05,.12,.12)
+ o.quadraticCurveTo(.05,.07,0,.07)
+ o.closePath()
+ return new T.ExtrudeGeometry(o,{depth:.012,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:6}).translate(0,0,-.006)
+})()
+// The shin keeps a knee at the top, a calf bulge, then a narrow ankle.
+const shinForm=new T.LatheGeometry([
+ [0,1.06],[.62,1],[.93,.82],[1,.5],[.92,.1],[.74,-.35],[.66,-.75],[.6,-.95],[0,-1.03]
+].map(([r,y])=>new T.Vector2(r!,y!)),14)
+const toeForm=sweep(v3([[0,.07,-.07],[0,.08,.02],[0,.068,.1],[0,.058,.13]]),u=>.064*(1-.3*u)*Math.min(1,(1-u)*7),10,9,1.15)
+const wristForm=sweep(v3([[-.1,0,.06],[0,.02,0],[.1,.05,-.06],[.17,.1,-.04]]),u=>.12*(1-u)**.7+.006,12,10,.85)
+// A soft ridge over each eye gives the king a steadier look.
+const browForm=sweep(v3([[-.085,-.018,-.01],[-.03,.008,.012],[.03,.012,.012],[.085,-.008,-.012]]),u=>.026*Math.sin(PI*u)**.6+.002,14,8,.7)
+// A thick neck rises from the chest into the jaw instead of a ball.
+const neckForm=sweep(v3([[0,.05,.72],[0,.28,1.18],[0,.56,1.6],[0,.8,1.86]]),u=>.74-.2*u+.06*sin(PI*u),20,22,.92)
 const sail=sails()
 function wing(parent:T.Group,side:number){
  const pivot=group(parent,side*.68,.358,.618)
@@ -65,7 +121,7 @@ function wing(parent:T.Group,side:number){
  shape(pivot,sail.arm,mint,0,0,0)
  for(const [i,finger] of sail.fingers.entries())shape(pivot,finger,i===0?mint:teal,0,0,0)
  const {x,y,z}=sail.wrist
- oval(pivot,teal,x,y,z,.134,.116,.141)
+ shape(pivot,wristForm,teal,x,y,z)
  carve('crest',pivot,ivory,x,y+.084,z+.018,.076,.149,.067).rotation.z=-.57
  return pivot
 }
@@ -152,6 +208,8 @@ function leg(root:T.Group,side:number,front:boolean,foot:T.Mesh,arm:T.Group,bend
  foot.scale.set(2.19,2.24,2.43)
  const toes=group(paw)
  for(const i of [-1,0,1]){
+  const toe=shape(toes,toeForm,mint,i*.112,0,.15-.036*Math.abs(i))
+  toe.rotation.y=-i*.16
   const nail=carve('beak',toes,ivory,i*.119,.088,.243-.039*Math.abs(i),.058,.087,.051)
   nail.rotation.x=-1.11
  }
@@ -160,7 +218,8 @@ function leg(root:T.Group,side:number,front:boolean,foot:T.Mesh,arm:T.Group,bend
  hip.add(arm)
  arm.position.set(0,0,0)
  arm.scale.set(front?2.52:3.06,2.97,front?2.89:3.51)
- const shin=oval(root,mint,0,0,0,.194,.322,.191)
+ const shin=shape(root,shinForm,mint,0,0,0,.194,.322,.191)
+ shin.name='king-shin'
  finishMesh(shin,'glaze')
  const knee=new T.Vector3(),ankle=new T.Vector3(),axis=new T.Vector3()
  return (phase:number,moving:number,bob:number)=>{
@@ -185,15 +244,35 @@ export function kingDragon(){
  const neck=group(body,0,-.126,1.55)
  root.name='king-dragon';root.userData.petName='왕용용이'
  head.name='king-head'
- head.scale.setScalar(2.61)
+ // A little longer front to back and lower than the pet, so the king's
+ // face reads as a muzzle rather than a ball.
+ head.scale.set(2.61,2.46,2.92)
  neck.scale.setScalar(1.83)
  const {chest,tail,arms,feet,eyes,feelers}=dragonForms(neck,head,root)
+ // The pet's flat plaque horns give way to the king's ringed, swept horns.
+ const horns=head.getObjectByName('dragon-horns')!
+ horns.clear()
+ for(const s of sides){
+  const horn=new T.Mesh(hornForm,hornPaint)
+  horn.name='king-horn';horn.castShadow=true
+  horn.position.set(s*.13,.25,-.02)
+  horn.scale.set(s*1.25,1.25,1.25)
+  horn.rotation.z=-s*.12
+  horns.add(horn)
+  const brow=shape(head,browForm,0x52c79a,s*.138,.105,.318)
+  brow.scale.x=s
+  finishMesh(brow,'glaze')
+  const frill=shape(head,frillForm,teal,s*.33,-.07,-.06)
+  frill.name='king-frill'
+  frill.rotation.set(0,s>0?-.9:PI+.9,-.15)
+  finishMesh(frill,'feather')
+ }
  body.add(chest,tail)
  chest.scale.set(2.867,2.356,5.119)
  tail.position.set(0,-.057,-1.023)
  tail.scale.set(2.591,2.28,3.276)
- const throat=oval(body,mint,0,.319,1.296,.687,.728,1.02)
- throat.rotation.x=-.548
+ const throat=shape(body,neckForm,mint,0,0,0)
+ throat.name='king-neck'
  finishMesh(throat,'glaze')
  const feather=group(tail,0,.018,-.823)
  for(const s of sides){

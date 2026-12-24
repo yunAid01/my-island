@@ -44,3 +44,30 @@ test('wings, tail and whiskers follow stride while planted paws keep ground cont
   assert.ok(Math.max(...values)-Math.min(...values)>.09)
  }
 })
+
+test('King Yongyong is sculpted from swept forms, not stretched balls',()=>{
+ const {root}=kingDragon()
+ // Eyes, glints and crown studs may stay round; no body part is a stretched ball.
+ root.updateMatrixWorld(true)
+ const balls=[]
+ root.traverse(o=>{if(o.isMesh&&o.geometry.type==='SphereGeometry'){
+  const size=new Box3().setFromObject(o,true).getSize(new Vector3())
+  const stretched=!(o.scale.x===1&&o.scale.y===1&&o.scale.z===1)
+  if(stretched&&Math.max(size.x,size.y,size.z)>.35)balls.push(o.parent?.name)
+ }})
+ assert.deepEqual(balls,[])
+ const horns=root.getObjectsByProperty('name','king-horn')
+ assert.equal(horns.length,2)
+ const head=root.getObjectByName('king-head')
+ for(const horn of horns){
+  const b=new Box3().setFromObject(horn,true)
+  const base=head.localToWorld(new Vector3(0,.27,0))
+  assert.ok(b.min.z<base.z-.35,'horns sweep back past the crown')
+ }
+ assert.equal(root.getObjectsByProperty('name','king-frill').length,2)
+ assert.equal(root.getObjectsByProperty('name','king-shin').length,4)
+ assert.ok(root.getObjectByName('king-neck'))
+ let tris=0
+ root.traverse(o=>{if(o.isMesh){const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}})
+ assert.ok(tris<32000,String(tris))
+})
