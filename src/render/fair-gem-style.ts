@@ -38,8 +38,9 @@ export const gemStyle=`
 #fairTable .gem-market{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #fairTable .gem-board .gem-stall{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;padding:6px 3px 5px;background:#fff5dc;border:1px solid #d6bb87;border-radius:8px;box-shadow:0 3px #b98f54,inset 0 0 0 2px #fffdf4;min-height:136px;position:relative;text-align:center;color:#514335;gap:2px}
 #fairTable .gem-stall-points{align-self:flex-start;font-size:11px;font-weight:900;color:#fff9e1;border-radius:5px;background:#98663c;padding:2px 5px;line-height:1.15}
-#fairTable .gem-stall-art{width:100%;max-width:57px;aspect-ratio:1.65;background:var(--jewel);border-radius:5px;border:1px solid var(--jewel-dark);display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fff6d488}
-#fairTable .gem-stall-art svg{height:31px;width:31px;filter:drop-shadow(0 3px 1px #42362555)}
+#fairTable .gem-stall-art{position:relative;overflow:hidden;width:100%;max-width:85px;aspect-ratio:auto;height:34px;background:var(--jewel);border-radius:5px;border:1px solid var(--jewel-dark);display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fff6d488}
+#fairTable .gem-stall-art .gem-vignette{position:absolute;left:0;bottom:0;width:78%;height:100%;filter:none}
+#fairTable .gem-stall-art svg:last-child{position:absolute;bottom:0;right:0;height:28px;width:28px;filter:drop-shadow(0 2px 1px #42362566)}
 #fairTable .gem-stall strong{font-size:12px;white-space:nowrap}
 #fairTable .gem-stall-benefit{color:#3d6c50;font-size:10px;white-space:nowrap}
 #fairTable .gem-stall-cost{display:flex;justify-content:center;gap:1px;flex-wrap:wrap;min-height:23px;align-items:center;width:100%}
@@ -73,8 +74,8 @@ export const gemStyle=`
  #fairTable .gem-bank,#fairTable .gem-return-row{gap:4px}
  #fairTable .gem-market{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  #fairTable .gem-board .gem-stall{min-height:118px;padding:4px 3px}
- #fairTable .gem-stall-art{max-width:48px}
- #fairTable .gem-stall-art svg{height:26px;width:26px}
+ #fairTable .gem-stall-art{max-width:64px;height:29px}
+ #fairTable .gem-stall-art svg:last-child{height:24px;width:24px}
  #fairTable .gem-turn{gap:4px;align-items:flex-start}
  #fairTable .gem-turn strong{font-size:12px}
  #fairTable .gem-turn small{font-size:10px}
