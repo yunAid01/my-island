@@ -52,3 +52,15 @@ test('city and transit are never persistent spots; existing moon route still res
  assert.equal(readSpot({...home,zone:'city'}),null)
  assert.equal(readSpot({...home,zone:'travel'}),null)
 })
+
+test('closed station blocks its work yard, keeps the public viewing approach and cannot board',async()=>{
+ const {stationService,stationWorkBounds,canBoardCity}=await import('../src/world/city.ts')
+ assert.equal(stationService,'construction')
+ assert.equal(canBoardCity(),false)
+ const {halfWidth,back,front}=stationWorkBounds
+ for(const z of [back+.15,0,front-.15])for(const x of [-halfWidth+.1,0,halfWidth-.1])
+  assert.ok(stationBlocked(station.x+x,station.z+z))
+ assert.ok(!stationBlocked(stationDoor.x,stationDoor.z))
+ assert.ok(nearStation(stationDoor.x,stationDoor.z))
+ assert.equal(ground('home',0,stationDoor.x,stationDoor.z),0)
+})

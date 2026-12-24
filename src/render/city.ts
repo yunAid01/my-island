@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {station,cityBuildings,cityEntry,cityClear,cityStep,trafficAt,railAt} from '../world/city.ts'
+import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,trafficAt,railAt} from '../world/city.ts'
+import {stationWorksite} from './station-worksite.ts'
 import {guestStyle} from './guest-style.ts'
 import {friend} from './friends.ts'
 import {applyAvatar} from './player-avatar.ts'
@@ -42,6 +43,12 @@ export function countryStation(home:T.Scene){
  const site=group(home,station.x/span,0,station.z/span)
  site.scale.set(1/span,1/rise,1/span)
  site.name='country-train-terminal'
+ if(!canBoardCity()){
+  stationWorksite(site)
+  sign(site,'꾸익역 · 공사 중',0,1.65,2.87,3.2)
+  sign(site,'열차 운행 중단',0,2.42,.65,2.7)
+  return site
+ }
  const g=group(site)
  box(g,0xdac6a7,0,.04,0,8.5,.12,7.2)
  box(g,cream,0,1.38,-.9,5.1,2.7,2.75)
@@ -168,7 +175,7 @@ export function cityTour(ctx:Options){
  },true)
  window.addEventListener('keyup',e=>keys.delete(e.code),true)
  function enter(){
-  if(open())return
+  if(!canBoardCity()||open())return
   world??=cityScene();point={...cityEntry};yaw=Math.PI;elapsed=started=0
   mode='outbound';hud.hidden=false;document.body.classList.add('city-playing');ctx.reset();reset()
  }
