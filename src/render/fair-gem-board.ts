@@ -1,6 +1,8 @@
 import type {TableView} from '../world/fair-table.ts'
 import {gemNames,gemGoal,gemCard,gemCost,gemLegal} from '../world/fair-cards.ts'
 import {gemStyle} from './fair-gem-style.ts'
+import {boksulCardArt} from './boksul-card-art.ts'
+import type {Suit} from '../world/standard-cards.ts'
 const colors=[['#ffe69b','#e7a33f','#9a5a28'],['#b6f3f0','#449dc7','#256c91'],['#ddecad','#7dbb7a','#3e7952'],['#e7d0fa','#a789cf','#6c4a98']] as const
 const forms=[
  ['M9 15L18 5H40L49 15 29 51Z','M9 15H49L29 51 20 15 29 5 38 15 29 51','M18 5L20 15H9Z','M38 15L49 15 29 51Z'],
@@ -16,15 +18,28 @@ const tone=(i:number)=>'--jewel:'+colors[i]![0]+';--jewel-dark:'+colors[i]![2]
 const chip=(i:number,n:number,extra='')=>'<span class="gem-chip" style="'+tone(i)+'" '+extra+' aria-label="'+gemNames[i]+' '+n+'개">'+gemJewel(i)+'<b>'+n+'</b></span>'
 const chips=(a:number[])=>a.map((n,i)=>chip(i,n)).join('')
 const sum=(a:number[])=>a.reduce((total,n)=>total+n,0)
-function workshopArt(color:number,level:number){
- const props=[
- '<path d="M3 42H49V25L40 10 30 25 21 14 3 29Z" fill="#cb8654"/><path d="M4 40V27L21 15 37 27V43Z" fill="#f2cd83"/><path d="M12 43V31Q20 20 28 31V43M37 16V4H44V21" fill="#a66a42"/><path d="M3 43H48" stroke="#946944" stroke-width="2"/>',
- '<path d="M3 41H50L46 34H9Z" fill="#80bac0"/><path d="M17 34V14L27 6 37 14V34" fill="#d6f5ec" stroke="#5b9fa8" stroke-width="1.5"/><path d="M16 21Q8 13 4 29M38 21Q46 13 50 29" fill="none" stroke="#edf7d9" stroke-width="2"/><path d="M9 35Q27 42 46 35" stroke="#317d9a" fill="none" stroke-width="2"/>',
- '<path d="M4 40V24Q4 7 26 7T49 24V40Z" fill="#c9e3a4" stroke="#649972" stroke-width="2"/><path d="M6 24H47M14 12V40M26 7V40M39 12V40" fill="none" stroke="#7f9b6d" stroke-width="1.5"/><path d="M5 32Q17 21 24 38Q31 18 47 32V42H5Z" fill="#78a46e"/>',
- '<path d="M7 42V31L18 23V14Q20 5 28 5T38 14V29L49 35V42Z" fill="#b2a0cb" stroke="#6b5686" stroke-width="1.5"/><path d="M18 15H38M27 5V1M20 42V29H34V42" fill="#5d5284" stroke="#f5e5ed" stroke-width="1.4"/><path d="M42 7V17M37 12H47" stroke="#fef0cf" stroke-width="2"/>'
- ][color]!
- return '<svg class="gem-vignette" viewBox="0 0 64 46" aria-hidden="true" focusable="false"><path d="M0 38Q32 26 64 38V46H0Z" fill="#fffbe4" opacity=".85"/><g opacity=".92">'+props+'</g>'+(level>1?'<path d="M53 5L55 10 60 12 55 14 53 19 51 14 46 12 51 10Z" fill="#fffdf0" stroke="#a48653" stroke-width=".6"/>':'')+(level>2?'<circle cx="7" cy="8" r="3" fill="#fffdf0"/>':'')+'</svg>'
+const crafts=['금세공','조개세공','정원세공','별빛세공'] as const
+const jobs=['수습','장인','명장'] as const
+const suits:Suit[]=['D','S','C','H']
+const scenes=[
+ '<path d="M0 62 14 47 27 51 49 32 64 45 86 27 100 46V100H0Z" fill="#bb814f"/><path d="M0 75Q48 53 100 72V100H0Z" fill="#f4c982"/>',
+ '<path d="M0 51Q25 36 50 51T100 51V100H0Z" fill="#81bdc5"/><path d="M0 72Q25 59 50 72T100 72V100H0Z" fill="#e0f3eb"/>',
+ '<path d="M0 58Q14 17 29 53Q49 12 62 53Q86 19 100 54V100H0Z" fill="#78a66d"/><path d="M0 75Q48 52 100 75V100H0Z" fill="#d7e6a6"/>',
+ '<path d="M0 61 30 39 54 57 79 34 100 59V100H0Z" fill="#9b84be"/><path d="M0 80Q50 53 100 80V100H0Z" fill="#e1c8e3"/>'
+]
+function cardTitle(id:number){const c=gemCard(id);return '복슬이 '+crafts[c.color]+' '+jobs[c.points-1]}
+function cardPicture(id:number){
+ const c=gemCard(id),rank=[1,6,11][c.points-1]!+(Math.floor(id/12)%3)
+ const prefix='gem-card-'+id
+ const defs='<defs><radialGradient id="'+prefix+'-fur" cx="34%" cy="25%" r="78%"><stop stop-color="#fffdf3"/><stop offset=".58" stop-color="#ffeecf"/><stop offset="1" stop-color="#dbb991"/></radialGradient><linearGradient id="'+prefix+'-ear" x2=".72" y2="1"><stop stop-color="#ebc89f"/><stop offset="1" stop-color="#916947"/></linearGradient><radialGradient id="'+prefix+'-blush"><stop stop-color="#f4a39f"/><stop offset="1" stop-color="#f9cbb4" stop-opacity=".25"/></radialGradient></defs>'
+ const face=boksulCardArt({suit:suits[c.color]!,rank}).replace('><ellipse','>'+defs+'<ellipse').replaceAll('fill="#fff2d5"','fill="url(#'+prefix+'-fur)"').replaceAll('fill="#cda982"','fill="url(#'+prefix+'-ear)"').replaceAll('fill="#efacaa"','fill="url(#'+prefix+'-blush)"')
+ return '<span class="gem-illustration"><svg class="gem-landscape" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="73" cy="22" r="16" fill="#fff3c3" opacity=".91"/>'+scenes[c.color]+'<path d="M13 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM84 51l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fffdf2"/></svg><span class="gem-boksul">'+face+'</span><span class="gem-card-jewel">'+gemJewel(c.color)+'</span></span>'
 }
+function collected(id:number){
+ const c=gemCard(id)
+ return '<article class="gem-owned-card" tabindex="0" style="'+tone(c.color)+'" data-gem-owned="'+id+'" aria-label="'+cardTitle(id)+', '+c.points+'점, 상시 할인 1"><span class="gem-card-top"><b>+'+c.points+'점</b><small>No. '+String(id+1).padStart(2,'0')+'</small></span>'+cardPicture(id)+'<strong>'+cardTitle(id)+'</strong><small>상시 할인 +1</small></article>'
+}
+
 export function gemBoard(v:TableView,name:(i:number)=>string){
  const b=v.board!,g=b.gem!,r=b.turn,done=!!b.wins.length,active=v.mine&&!done
  const lock=(i:number)=>!active||!gemLegal(g,r,i)?' disabled':''
@@ -38,8 +53,13 @@ export function gemBoard(v:TableView,name:(i:number)=>string){
   if(id<0)return '<button class="gem-stall gem-sold" data-card-move="'+(i+4)+'" disabled>매진</button>'
   const c=gemCard(id),cost=gemCost(g,r,id),affordable=gemLegal(g,r,i+4)
   const costChips=cost.map((n,k)=>n?chip(k,n,'data-missing="'+(n>g.wallets[r]![k]!)+'"'):'').join('')
-  return '<button class="gem-stall" style="'+tone(c.color)+'" data-card-move="'+(i+4)+'" data-affordable="'+affordable+'"'+lock(i+4)+' aria-label="'+gemNames[c.color]+' 공방, '+c.points+'점, 상시 할인 1, 필요한 보석 '+(cost.map((n,k)=>n?gemNames[k]+' '+n+'개':'').filter(Boolean).join(' ')||'없음')+'"><span class="gem-stall-points">+'+c.points+'점</span><div class="gem-stall-art">'+workshopArt(c.color,c.points)+gemJewel(c.color)+'</div><strong>'+gemNames[c.color]+' 공방</strong><small class="gem-stall-benefit">상시 할인 +1</small><span class="gem-stall-cost" data-gem-cost>'+ (costChips||'<small>무료</small>')+'</span><span class="gem-stall-action">'+(affordable?'구매 가능':'보석 필요')+'</span></button>'
+  return '<button class="gem-stall" style="'+tone(c.color)+'" data-card-move="'+(i+4)+'" data-gem-market-card="'+id+'" data-affordable="'+affordable+'"'+lock(i+4)+' aria-label="'+gemNames[c.color]+' 공방, '+c.points+'점, 상시 할인 1, 필요한 보석 '+(cost.map((n,k)=>n?gemNames[k]+' '+n+'개':'').filter(Boolean).join(' ')||'없음')+'"><span class="gem-card-top"><b>+'+c.points+'점</b><small>No. '+String(id+1).padStart(2,'0')+'</small></span>'+cardPicture(id)+'<strong>'+cardTitle(id)+'</strong><small class="gem-stall-benefit">상시 할인 +1</small><span class="gem-stall-cost" data-gem-cost>'+ (costChips||'<small>무료</small>')+'</span><span class="gem-stall-action">'+(affordable?'구매 가능':'보석 필요')+'</span></button>'
  }).join('')
+ const collection='<section class="gem-collection"><div class="gem-section-title"><h3>복슬이 카드 진열대</h3><small>이번 판에 구매한 카드 · 공개 정보</small></div>'+v.players.map(i=>{
+  const ids=g.owned[i]!
+  return '<section class="gem-collector" data-gem-collector="'+i+'"><header><b>'+name(i)+'의 카드</b><span data-gem-owned-count="'+ids.length+'">'+ids.length+'장</span></header>'+(ids.length?'<div class="gem-owned-row" tabindex="0" aria-label="'+name(i)+'의 수집 카드">'+ids.map(collected).join('')+'</div>':'<p class="gem-empty">공방을 구매하면 여기에 카드가 꽂혀요.</p>')+'</section>'
+ }).join('')+'</section>'
+
  const give=g.wallets[r]!.map((_,i)=>'<button class="gem-return" style="'+tone(i)+'" data-card-move="'+(i+9)+'"'+lock(i+9)+' aria-label="'+gemNames[i]+' 보석 1개 반납">'+gemJewel(i)+'<span>'+gemNames[i]+'</span><small>−1</small></button>').join('')
- return '<style>'+gemStyle+'</style><div class="gem-board"><header class="gem-banner"><div class="gem-emblem">'+gemJewel(0)+'</div><div><h3>보석 공방</h3><p>작은 보석으로 나만의 공방을 열어요</p></div><b>목표 '+gemGoal+'점</b></header><div class="gem-seats">'+seats+'</div><div class="gem-turn" role="status"><strong>'+(done?b.wins.map(name).join(' · ')+' 승리!':name(r)+' 차례')+'</strong><small>'+guidance+'</small></div><div class="gem-felt"><div class="gem-section-title"><h3>보석 창고</h3><small>한 색 최대 2개</small></div><div class="gem-bank">'+bank+'</div><div class="gem-section-title"><h3>오늘의 공방 시장</h3><small>할인 적용 비용 · 부족한 보석은 빨간 테두리</small></div><div class="gem-market">'+market+'</div></div><div class="gem-return-title"><h3>보석 돌려놓기</h3><small>한 번에 1개</small></div><div class="gem-return-row">'+give+'</div>'+(done?'<button class="fa-primary gem-again" data-again>한 판 더</button>':'')+'</div>'
+ return '<style>'+gemStyle+'</style><div class="gem-board"><header class="gem-banner"><div class="gem-emblem">'+gemJewel(0)+'</div><div><h3>보석 공방</h3><p>작은 보석으로 나만의 공방을 열어요</p></div><b>목표 '+gemGoal+'점</b></header><div class="gem-seats">'+seats+'</div><div class="gem-turn" role="status"><strong>'+(done?b.wins.map(name).join(' · ')+' 승리!':name(r)+' 차례')+'</strong><small>'+guidance+'</small></div><div class="gem-felt"><div class="gem-section-title"><h3>보석 창고</h3><small>한 색 최대 2개</small></div><div class="gem-bank">'+bank+'</div><div class="gem-section-title"><h3>오늘의 공방 시장</h3><small>할인 적용 비용 · 부족한 보석은 빨간 테두리</small></div><div class="gem-market">'+market+'</div></div>'+collection+'<div class="gem-return-title"><h3>보석 돌려놓기</h3><small>한 번에 1개</small></div><div class="gem-return-row">'+give+'</div>'+(done?'<button class="fa-primary gem-again" data-again>한 판 더</button>':'')+'</div>'
 }

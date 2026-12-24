@@ -31,3 +31,17 @@ test('board exposes wallet capacity, goal progress, discount and available cost 
  assert.match(html,/data-missing="true"/)
  assert.match(html,/data-card-move="1"/)
 })
+
+test('purchased Boksul cards retain their actual identity and appear only in the owner collection',()=>{
+ const g=gemStart()
+ const before=draw(view(g))
+ assert.match(before,/data-gem-owned-count="0"/)
+ gemPlay(g,0,1);gemPlay(g,0,2);gemPlay(g,0,4)
+ const html=draw(view(g))
+ assert.match(html,/data-gem-collector="0"[\s\S]*?data-gem-owned="0"/)
+ assert.match(html,/data-gem-collector="1"[\s\S]*?data-gem-owned-count="0"/)
+ assert.doesNotMatch(html,/data-gem-market-card="0"/)
+ assert.match(html,/data-gem-market-card="5"/)
+ assert.match(html,/복슬이/)
+ assert.equal(moves(html).length,13)
+})

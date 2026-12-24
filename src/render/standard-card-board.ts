@@ -1,6 +1,5 @@
 import {act,blackjackValue,canPlay,cardRank,cardText,newRound,pokerLabel,suitText,validMeld,type Card,type CardMode,type Command,type Round,type Suit} from '../world/standard-cards.ts'
 import {boksulTarotRoom} from './boksul-tarot-room.ts'
-import {boksulFace,boksulFaceBody} from './boksul-face.ts'
 const modes=[
  ['one','원카드','우리 룰: 같은 숫자/문양 또는 7·조커. 같은 숫자는 여러 장 한 번에 내기(첫 장이 맞아야 해요). 공격 2=2장/A=3장(♠A=5장)/조커=5·7장. 공격은 이어 받기. J·Q·K 한 번 더(2인), 7·조커 문양 변경. 두 장일 때 원카드 선언 후 한 장 내기(누락 시 1장 벌칙). 마지막 카드 내면 즉시 승리.'],
  ['hula','훌라 · 기본 등록','한 장 뽑고 같은 숫자 3장 이상 또는 같은 문양 연속 숫자 3장 이상을 등록. 마지막에 한 장 버려요. A는 낮은 숫자. 스톱·붙이기는 없는 간단판.'],
@@ -8,16 +7,8 @@ const modes=[
  ['poker','포커 · 5장 드로우','두 명이 카드 5장을 받고 각자 최대 3장 한 번 교환. 모든 카드를 공개해 족보 비교. 베팅 없음.'],
  ['blackjack','블랙잭 · 딜러 대전','딜러와 두 손이 각각 대결. 21을 넘지 않고 딜러보다 높으면 승리. A는 1/11, 그림 카드는 10, 딜러는 17 이상 멈춤.']
 ] as const
-const colors:Record<Suit,string>={S:'#406d79',H:'#dc747d',D:'#da9a54',C:'#58937d',J:'#9176b8'}
-// Every card, back and seat uses the one shared Boksul face; the rank picks
-// the mood and the suit colours the bow, crown or jester cap.
-const moods=['plain','happy','grump','wink','sleepy','wonder','teary'] as const
-export function boksulCardArt(card?:Card){
- if(!card)return boksulFace({hat:'bow',tint:'#569b8c'})
- const joker=card.suit==='J',tint=joker?(card.rank===14?'#bc78b3':'#526574'):colors[card.suit]
- const hat=joker?'jester':card.rank>=11&&card.rank<=13?'crown':card.rank===1?'tophat':'bow'
- return boksulFace({mood:joker?'happy':moods[card.rank%moods.length]!,hat,tint})
-}
+import {boksulCardArt,colors} from './boksul-card-art.ts'
+export {boksulCardArt} from './boksul-card-art.ts'
 function cardButton(c:Card,index:number,selected:boolean,click?:()=>void){
  const node=document.createElement(click?'button':'span')
  if(node instanceof HTMLButtonElement){node.type='button';node.onclick=()=>click?.();node.setAttribute('aria-pressed',String(selected))}
@@ -52,7 +43,7 @@ function cards(h:Card[],hidden=false){
 // current card lie on the cloth, and the turn badge follows whoever plays.
 const seatColors=['#e58ea3','#6fa8d8','#8fbf6f']
 function seatArt(tone:string){
- return '<svg viewBox="0 0 96 104" aria-hidden="true"><path d="M14 104Q12 74 48 70Q84 74 82 104Z" fill="'+tone+'"/><path d="M30 76Q48 88 66 76" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>'+'<g transform="translate(2 -6) scale(.92)">'+boksulFaceBody({hat:'bow',tint:tone})+'</g></svg>'
+ return '<svg viewBox="0 0 96 104" aria-hidden="true"><path d="M14 104Q12 74 48 70Q84 74 82 104Z" fill="'+tone+'"/><path d="M30 76Q48 88 66 76" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>'+boksulCardArt().replace('<svg aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg">','<g transform="translate(5 0)">').replace('</svg>','</g>')+'</svg>'
 }
 function seat(name:string,count:number,active:boolean,tone:string,open?:Card){
  const wrap=document.createElement('div');wrap.className='bc-seat'+(active?' active':'')

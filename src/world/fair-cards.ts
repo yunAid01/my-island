@@ -11,8 +11,8 @@ const card=(id:number)=>{
  return {id,color,cost,points:1+level}
 }
 export const gemCard=card
-export type GemState={bank:number[],wallets:number[][],workshops:number[][],market:number[],next:number}
-export function gemStart():GemState{return {bank:[8,8,8,8],wallets:seats(),workshops:seats(),market:[0,1,2,3,4],next:5}}
+export type GemState={bank:number[],wallets:number[][],workshops:number[][],owned:number[][],market:number[],next:number}
+export function gemStart():GemState{return {bank:[8,8,8,8],wallets:seats(),workshops:seats(),owned:Array.from({length:4},()=>[]),market:[0,1,2,3,4],next:5}}
 export function gemCost(g:GemState,role:number,id:number){
  return card(id).cost.map((m,i)=>Math.max(0,m-g.workshops[role]![i]!))
 }
@@ -36,6 +36,7 @@ export function gemPlay(g:GemState,role:number,move:number){
  const slot=move-4,id=g.market[slot]!,{color,points}=card(id)
  gemCost(g,role,id).forEach((n,i)=>{g.wallets[role]![i]!-=n;g.bank[i]!+=n})
  g.workshops[role]![color]!++
+ g.owned[role]!.push(id)
  g.market[slot]=g.next<36?g.next++:-1
  return points
 }
