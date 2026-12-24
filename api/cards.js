@@ -1,5 +1,5 @@
 import {randomUUID,randomInt} from 'node:crypto'
-import {cardRooms,cardRequest,validCardRequest} from '../src/world/online-cards.ts'
+import {cardRooms,cardRequest,validCardRequest} from '../server/online-cards-runtime.js'
 import {withRow} from '../server/village-rows.js'
 import {saveKey,verifyProfile} from '../server/profile-token.js'
 import {verifyVisitor} from '../server/guest-ticket.js'

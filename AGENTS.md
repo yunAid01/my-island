@@ -25,3 +25,5 @@
 
 - 개발 및 운영에는 무료 한도만 사용한다. 유료 요금제·결제 정보 등록·추가 사용료가 발생하는 작업 및 서버는 금지한다. 한도가 부족하면 로컬 검수 또는 배포 보류를 선택한다.
 - 기능별 기본 경로 및 무료 검수 명령은 docs/architecture-map.md에서 확인한다. 월드 의존성 경계는 tests/architecture.test.mjs로 자동 검증한다.
+
+- 운영 배포 전후에는 실제 배포 주소에서 저장/농사/카드 API가 인증 없는 읽기 요청을 401로 거절하는지 확인한다 (node tools/deployed-api-check.mjs <HTTPS 주소>). 500/503 또는 인증 우회 시 배포 완료로 보고하지 않는다. API의 TypeScript 공유 규칙은 node tools/card-runtime.mjs로 JS 번들을 갱신하고 서버 런타임 회귀 검사를 통과한다. 실제 운영 저장 데이터는 수정하지 않는다.
