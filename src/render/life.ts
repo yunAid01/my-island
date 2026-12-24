@@ -1,3 +1,4 @@
+import {habitatPlacement} from '../world/placement.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
@@ -47,6 +48,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
   seen[i]=ordinal+1
   if(animal&&!visibleWildlife(ordinal))continue
   if(id==='home'&&homeReserved(x,z))continue
+  if(!animal&&!habitatPlacement(id,seed,x,z))continue
   if(monument&&skylineReserved(monument,x,z,.3))continue
   if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
   if(animal)wildlifeCount++

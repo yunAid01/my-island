@@ -4,6 +4,7 @@ import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {constructionReserved} from '../world/construction-site.ts'
+import {habitatPlacement} from '../world/placement.ts'
 import {nearGardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
 import {nurseryReserved} from '../world/boksul-yard.ts'
@@ -102,7 +103,7 @@ export function tuft(habit:Habit){
 
 function free(u:number,v:number){
  const x=u*span,z=v*span,a=Math.abs(x)
- if(nearPond(u,v,3.4)||bridge(u,v)||Math.abs(u+11.5)<3.7&&Math.abs(v)<.42)return false
+ if(!habitatPlacement('home',0,x,z)||nearPond(u,v,3.4)||bridge(u,v)||Math.abs(u+11.5)<3.7&&Math.abs(v)<.42)return false
  if(a<13&&v< -7.9&&poolRadius(u,v)<1.32)return false
  if(Math.hypot(x,z-2)<7.4||Math.hypot(x,z+10)<3.7||a<4.2&&z>52)return false
  if(z> -2&&z<59&&Math.abs(u-.55*Math.sin(v/1.5))<.62)return false

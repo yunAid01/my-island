@@ -1,0 +1,46 @@
+import {depthAt} from './basins.ts'
+import {nearGardenLane} from './community.ts'
+import {deck} from './deck.ts'
+import {districtLane} from './harbor-district.ts'
+import {harbor,onPier,rise} from './harbor.ts'
+import {marketReserved} from './high-street.ts'
+import {ground} from './journey.ts'
+import {span,spanFor} from './scale.ts'
+import {peaks,rim} from './sky.ts'
+import {height,type Region} from './terrain.ts'
+import {plazaTree} from './walk.ts'
+
+// Walking supports planks and shallow pools; scenery roots need actual soil.
+// Keep the entire footprint above the maximum ordinary sea swell and off decks.
+export function drySoil(id:Region,seed:number,x:number,z:number,radius=.22){
+ const unit=spanFor(id),port=harbor(id,seed),center=ground(id,seed,x,z)
+ if(center===null)return false
+ for(const dx of [-radius,0,radius])for(const dz of [-radius,0,radius]){
+  const u=x+dx,v=z+dz,a=u/unit,b=v/unit
+  if(depthAt(id,u,v)||deck(id,seed,u,v)!==null||onPier(port,u,v))return false
+  const floor=ground(id,seed,u,v)
+  if(floor===null||Math.abs(floor-center)>.48)return false
+  if(id==='sky'){
+   if(!peaks.some(([cx,cz,r])=>Math.hypot(a-cx,b-cz)<r*rim(Math.atan2(b-cz,a-cx),seed*2.4+cx+cz)-.12))return false
+  }else{
+   const h=height(id,a,b,seed)
+   if(id!=='deep'&&h<-.53||Math.abs(floor-h*rise)>.18)return false
+  }
+ }
+ return true
+}
+
+// Match the garden-walk centre lines, curved promenade and civic road widths.
+// A small allowance includes the stone edging; margin is the prop radius.
+export function homePath(x:number,z:number,margin=0){
+ const a=Math.abs(x)
+ return districtLane(x,z,1.25+margin)||marketReserved(x,z,.1+margin)||nearGardenLane(x,z,1.2+margin)||
+  (z>=plazaTree.z-margin&&z<=.3+margin&&a<1.49+margin)||
+  (z>=.33*span-margin&&z<=8.57*span+margin&&Math.abs(x-.55*span*Math.sin(z/span/1.5))<1.96-.64*smooth(47,54,z)+margin)||
+  Math.hypot(x/(5.96+margin),(z-2.2)/(5.08+margin))<1||Math.hypot(x,z-plazaTree.z)<2.94+margin
+}
+function smooth(lo:number,hi:number,x:number){const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t)}
+
+export function habitatPlacement(id:Region,seed:number,x:number,z:number){
+ return drySoil(id,seed,x,z)&&!(id==='home'&&homePath(x,z,.22))
+}

@@ -10,6 +10,7 @@ import {nearStage} from '../world/concert.ts'
 import {nearPond} from '../world/waters.ts'
 import {forms} from './forms.ts'
 import {homeHeight} from '../world/home.ts'
+import {habitatPlacement} from '../world/placement.ts'
 import {nearGardenLane,homeLots} from '../world/community.ts'
 import {span} from '../world/harbor.ts'
 import * as T from 'three'
@@ -105,7 +106,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   const x=rand()*21-10.5,z=rand()*21-10.5
   if(nearPond(x,z,1.15)||Math.abs(homeHeight(x,z))>.01)continue
   const u=x*span,v=z*span
-  if(homeReserved(u,v)||constructionReserved(u,v)||stationReserved(u,v)||marketReserved(u,v,.3)||nurseryReserved(u,v)||nearGardenLane(u,v,1.77)||Math.hypot(u,v-2.2)<7.3||Math.abs(u)<3.6&&v<0&&v>-14||
+  if(!habitatPlacement('home',0,u,v)||homeReserved(u,v)||constructionReserved(u,v)||stationReserved(u,v)||marketReserved(u,v,.3)||nurseryReserved(u,v)||nearGardenLane(u,v,1.77)||Math.hypot(u,v-2.2)<7.3||Math.abs(u)<3.6&&v<0&&v>-14||
    homeLots.some(([a,b])=>Math.abs(a-u)<3.15&&Math.abs(b-v)<3.8)||v>=0&&v<56&&Math.abs(x-.55*Math.sin(z/1.5))<.41)continue
   shape(root,grain,i%3?0xafe064:0x7dbf4b,x,.004,z,.04+rand()*.076,.006,.047).rotation.y=rand()*6
   if(i%13||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue

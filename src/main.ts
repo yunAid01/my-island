@@ -1,3 +1,4 @@
+import {snowfall} from './render/snowfall.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
@@ -332,11 +333,7 @@ function score(){
 }
 el('again').onclick=()=>{bag.clear();saveGifts();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
-const snow=new T.BufferGeometry(),pts=new Float32Array(750)
-for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?12:28)
-snow.setAttribute('position',new T.BufferAttribute(pts,3))
-const flakes=new T.Points(snow,new T.PointsMaterial({color:0xffffff,size:.048,transparent:true,opacity:.8}))
-scene.add(flakes)
+const {points:flakes,tick:tickSnowfall}=snowfall(scene)
 const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
@@ -877,12 +874,7 @@ function frame(){
   g.visible=false;bag.add(i);saveGifts();score();greet()
   notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
  })
- if(flakes.visible){
-  for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
-  snow.attributes.position!.needsUpdate=true
-  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
-  flakes.position.z=p.position.z*.75
- }
+ if(flakes.visible)tickSnowfall(t,p.position.x,p.position.z)
  conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
  groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
  const trick=tricks.view(t)

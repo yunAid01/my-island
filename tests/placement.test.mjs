@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {habitat} from '../src/world/biome.ts'
+import {forageSites} from '../src/world/forage.ts'
+import {depthAt} from '../src/world/basins.ts'
+import {streetLamps} from '../src/world/high-street.ts'
+import {drySoil,homePath,habitatPlacement} from '../src/world/placement.ts'
+
+test('lamps keep their full base clear of the actual promenade and civic paths',()=>{
+ for(const p of streetLamps){
+  assert.ok(drySoil('home',0,p.x,p.z,.36),JSON.stringify(p))
+  assert.ok(!homePath(p.x,p.z,.36),JSON.stringify(p))
+ }
+})
+test('flora stands on soil, not shallow pools, decks, roads or steep unsupported edges; saved slots stay unchanged',()=>{
+ for(const id of ['home','amazon','ice','desert','lava','sky','moon','squirrel','deep']){
+  const points=habitat(id,0)
+  for(const p of points){
+   if(p.index<3||!habitatPlacement(id,0,p.x,p.z))continue
+   assert.ok(!depthAt(id,p.x,p.z),`${id} flora in basin`)
+   assert.ok(drySoil(id,0,p.x,p.z,.22))
+   if(id==='home')assert.ok(!homePath(p.x,p.z,.22))
+  }
+ }
+ const points=habitat('home',0)
+ const slots=forageSites()
+ assert.ok(slots.length>100)
+ for(const p of slots){
+  assert.deepEqual([p.x,p.z],[points[p.slot].x,points[p.slot].z])
+  assert.ok(habitatPlacement('home',0,p.x,p.z))
+ }
+ assert.ok(!slots.some(p=>depthAt('home',p.x,p.z)))
+})
