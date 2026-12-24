@@ -198,9 +198,9 @@ export function parkPanel(openBait:()=>void,online:boolean){
  }
  function routes(p:Park,go:(n:number)=>void){
   quick.replaceChildren()
-  for(const n of [8,4,...landmarks.map(r=>r.site),13,15,14,7,6,0,1,2,3]){
+  for(const n of [8,4,...landmarks.map(r=>r.site),13,15,14,16,7,6,0,1,2,3]){
    const b=document.createElement('button'),site=p.sites[n],fixed=landmark(n)
-   b.textContent=n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
+   b.textContent=n===16?'바람꽃 전망정원':n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
    b.dataset.parkGo=String(n)
    if(n<4)b.style.background=colors[n]!
    b.onclick=()=>go(n)

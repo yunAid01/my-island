@@ -5,6 +5,7 @@ import {cut} from './transport.ts'
 import {carve} from './carvings.ts'
 import {woodlandGeometry} from './woodland.ts'
 import {treeFall} from './settlement-view.ts'
+import {gardenConnector} from '../world/park-garden-district.ts'
 import {parkTrees} from '../world/park-timber.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -128,7 +129,7 @@ function shore(root:T.Group){
   surface.setIndex(index);surface.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   const trails=[
    [[-19,-11],[-25,-13],[-37,-13],[-47,-10]],
-   [[19,-11],[26,-13],[37,-13],[47,-9]],
+   [[19,-11],[26,-13],[37,-13],[47,-9],[57,0],[60.5,0]],
    [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
    [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
   ] as const
@@ -498,6 +499,7 @@ function forestBelt(scene:T.Scene){
   for(let k=0;k<18;k++){const mid=(lo+hi)/2;radius(Math.cos(a)*mid,Math.sin(a)*mid-28)<band?lo=mid:hi=mid}
   const x=Math.cos(a)*lo,z=Math.sin(a)*lo-28
   // Only the lawn strip outside parkClear's walkable box (|x|<=63, -70<=z<=14).
+  if(gardenConnector(x,z))continue
   if(Math.abs(x)<=63.8&&z>=-70.8&&z<=14.8)continue
   if(Math.abs(x)<16&&z>2)continue
   if(parkTrees.some(t=>Math.hypot(t.x-x,t.z-z)<4.2))continue

@@ -1,3 +1,4 @@
+import {gardenSite,gardenWalkable,gardenBridgeBlocked} from './park-garden-district.ts'
 import {parkTrees} from './park-timber.ts'
 import {petParkSite,petParkBlocked} from './park-pet-play.ts'
 import {hauntedGoal,hauntedBlocked} from './park-haunt.ts'
@@ -19,6 +20,7 @@ export type Park={sites:(RideKind|null)[],tickets:number,best:number}
 export const parkPads=[{x:-14,z:-6},{x:14,z:-6},{x:-14,z:7},{x:14,z:7}]
 export const boardHouse={x:6,z:3.6}
 export function parkGoal(i:number){
+ if(i===gardenSite.site)return {...gardenSite.goal}
  if(i===petParkSite.site)return {...petParkSite.goal}
  if(i===13)return hauntedGoal
  if(i===15)return railGoal
@@ -34,6 +36,8 @@ export function parkClear(x:number,z:number){
  // Keep the original rides and promenade. New paths go around the carts,
  // the old north garden, the west station, the palace and the splash fountain.
  const ax=Math.abs(x)
+ if(x>63)return gardenWalkable(x,z)
+ if(gardenBridgeBlocked(x,z))return false
  if(ax>63||z< -70||z>14||hauntedBlocked(x,z)||railBlocked(x,z)||petParkBlocked(x,z))return false
  if(landmarks.some(r=>(x-r.x)**2+(z-r.z)**2<=r.radius*r.radius))return false
  if(x> -35&&x< -30&&z> -21&&z< -5)return false
