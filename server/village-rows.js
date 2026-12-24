@@ -1,7 +1,6 @@
 import {deflateRawSync,inflateRawSync} from 'node:zlib'
 import {validProfile} from './profile-state.js'
 import {validPost} from '../src/world/post.js'
-import {cardRooms} from '../src/world/online-cards.ts'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
