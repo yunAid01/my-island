@@ -30,20 +30,41 @@ def base(color):
         limb([(0,1,0,.39),(.73*cos(a),.25,.73*sin(a),.3),
               ((1.7+.22*sin(i))*cos(a),-.21,1.65*sin(a),.085)],color,5)
 
-def crown(p,r,h,color,seed,fir=False):
-    # Stagger the notched hem and top of each bough, with gaps between skirts.
+def crown(p,r,h,color,seed,fir=False,puffs=2):
+    # Fir boughs keep their notched skirts. Broadleaf crowns are lumpy leaf
+    # masses: a rounded body with smaller clumps breaking up the top line,
+    # so no two crowns read as the same cap.
+    if fir:
+        rows=[]
+        for level,(y,width) in enumerate([(-.78,.35),(-.63,1),(-.18,.81),(1,.025)]):
+            row=[]
+            for j in range(16):
+                a=tau*j/16+.08*level+seed
+                d=width*r*(1+.12*sin(3*a+seed)+.07*cos(5*a)-.19*(j%2))
+                lift=.29*(j%2)-.16 if level==1 else .08*sin(4*a+seed)
+                row.append((d*cos(a)+.12*r*y,h*(y+lift),d*sin(a)*.94))
+            rows.append(row)
+        art.skin("Needle fans",color,rows,p)
+        return
     rows=[]
-    for level,(y,width) in enumerate([(-.78,.35),(-.63,1),(-.18,.81),(1,.025)] if fir
-                                    else [(-.81,.35),(-.42,.88),(.13,1),(.75,.68),(1,.19)]):
+    profile=([(-.8,.38),(-.5,.86),(-.1,1),(.35,.9),(.7,.62),(1,.12)] if puffs else
+             [(-.7,.5),(-.15,1),(.45,.82),(1,.14)])
+    sides=13 if puffs else 9
+    puffs=min(puffs,2 if r>1.3 else 1)
+    for level,(y,width) in enumerate(profile):
         row=[]
-        for j in range(16):
-            a=tau*j/16+.08*level+seed
-            d=width*r*(1+.12*sin(3*a+seed)+.07*cos(5*a)-(.19 if fir else .085)*(j%2))
-            lift=(.29*(j%2)-.16 if fir and level==1 else .08*sin(4*a+seed))
-            row.append((d*cos(a)+.12*r*y,h*(y+lift),d*sin(a)*(.94 if fir else .85)))
+        for j in range(sides):
+            a=tau*j/sides+.11*level+seed
+            lump=.11*sin(3*a+seed)+.07*cos(5*a+2*seed)+.05*sin(8*a+level+seed)+.04*cos(2*a-level)
+            d=width*r*(1+lump)
+            lift=.06*sin(4*a+seed+level)+.04*cos(7*a)
+            row.append((d*cos(a)+.1*r*y,h*(y+lift),d*sin(a)*.88))
         rows.append(row)
-    art.skin("Needle fans" if fir else "Leaf sprays",color,rows,p)
-
+    art.skin("Leaf sprays",color,rows,p)
+    for k in range(puffs):
+        b=seed*1.7+k*tau/puffs+.4*sin(seed+k)
+        q=(p[0]+.52*r*cos(b),p[1]+h*(.42+.12*sin(k+seed)),p[2]+.46*r*sin(b))
+        crown(q,r*(.5-.06*k),h*.52,color,seed+k+1.3,puffs=0)
 def maple():
     bark=0x794532
     base(bark)
@@ -52,9 +73,11 @@ def maple():
         d=2.62-i*.19
         x,z,y=d*cos(a),d*sin(a),4.25+.42*i+.24*cos(i*3)
         limb([(0,1.45+.38*i,0,.31),(x*.66,y-1.46,z*.43,.23),(x,y,z,.103)],bark)
+        for t in ((-.6,) if i%2 else (.7,)):
+            limb([(x*.8,y-.95,z*.6,.07),(x+.7*cos(a+t),y-.15,z+.7*sin(a+t),.03)],bark,4)
         crown((x,y,z),1.85,1.2,[0xb83139,0xdd4834,0xf56839,0xf59545][i//2],a)
         crown((x*1.22,y-.55,z*1.2),.98,.58,[0xc3372e,0xe75531,0xff8039][i%3],a)
-    crown((0,7.35,0),1.74,1.17,0xffa546,.4)
+    crown((0,7.35,0),1.74,1.17,0xffa546,.4,puffs=1)
 
 def willow():
     base(0x725136)
@@ -112,8 +135,22 @@ def export(draw):
         geo=obj.data
         geo.calc_loop_triangles()
         offset=len(vertices)
-        rgb=geo.materials[0]['srgb'].to_bytes(3,'big')
-        for v in geo.vertices:
+        c=geo.materials[0]['srgb']
+        rgb=c.to_bytes(3,'big')
+        leafy=obj.name.startswith(('Leaf sprays','Hanging fronds'))
+        if leafy:
+            ys=[v.co.y for v in geo.vertices]
+            low,high=min(ys),max(ys)
+        for k,v in enumerate(geo.vertices):
+            if leafy:
+                # Self-shadowed underside, warm sunlit top, a little leaf-to-leaf scatter.
+                t=(v.co.y-low)/max(high-low,1e-6)
+                shade=.58+.5*t**.85+.05*sin(k*12.9898)
+                warm=.16*t*t
+                col=[((c>>i)&255)/255 for i in (16,8,0)]
+                col=[min(1,max(0,x*shade+(w-x)*warm)) for x,w in zip(col,(1,.93,.62))]
+                col[2]*=1+.08*(1-t)
+                rgb=bytes(round(255*min(1,x)) for x in col)
             vertices.append(struct.pack('<hhh',*(round(x*1024) for x in m @ v.co))+rgb)
         for tri in geo.loop_triangles:
             indices.extend(offset+i for i in tri.vertices)
