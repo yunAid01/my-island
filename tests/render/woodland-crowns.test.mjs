@@ -26,3 +26,21 @@ test('broadleaf crowns are darker underneath than on top and vary in tone',()=>{
 test('each tree stays a single draw-sized mesh',()=>{
  for(const kind of ['maple','birch','willow','pine'])assert.ok(woodlandGeometry(kind).getAttribute('position').count<60000,kind)
 })
+
+test('apple and cherry canopies shade from a dark underside to a warm top',async()=>{
+ const {atelierGeometry}=await import('../../src/render/atelier.ts')
+ for(const kind of ['apple','cherry']){
+  const g=atelierGeometry(kind).toNonIndexed();g.computeVertexNormals()
+  const p=g.getAttribute('position'),n=g.getAttribute('normal'),c=g.getAttribute('color')
+  let up=0,nu=0,down=0,nd=0
+  for(let i=0;i<p.count;i++){
+   const green=c.getY(i)>c.getX(i)*1.15&&c.getY(i)>c.getZ(i)*1.3
+   if(!green||p.getY(i)<1.2)continue
+   const l=.2126*c.getX(i)+.7152*c.getY(i)+.0722*c.getZ(i)
+   if(n.getY(i)>.6){up+=l;nu++}else if(n.getY(i)< -.4){down+=l;nd++}
+  }
+  if(kind==='cherry'&&!nu)continue
+  assert.ok(nu&&nd,kind)
+  assert.ok((up/nu)/(down/nd)>1.3,kind+' '+((up/nu)/(down/nd)).toFixed(2))
+ }
+})

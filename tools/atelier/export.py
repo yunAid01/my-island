@@ -24,6 +24,8 @@ specs=[(solstice,'spray trunk finial ribbon bauble')] if plaza else [(meadow,'ma
     (implements,'axe hammer shovel can packet basket'),(arms,'sword spear')
 ]
 sections={}
+canopy=('Leafy fan','Blooming bough')
+only=next((a.split('=',1)[1].split(',') for a in sys.argv if a.startswith('--only=')),None)
 for module,names in specs:
     for name in names.split():
         c=bpy.data.collections.new(name)
@@ -50,6 +52,19 @@ def encode(label,collection):
         rgb=obj.data.materials[0]['srgb']
         color=palette.setdefault(rgb,len(palette))
         points=[tuple(round(f*4096) for f in (matrix @ v.co)) for v in geo.vertices]
+        # Leafy shells self-shade: eight tones from a shadowed underside to a
+        # warm sunlit top, so a canopy is not one flat enamel per spray.
+        leafy=obj.name.startswith(canopy)
+        if leafy:
+            heights=[p[1] for p in points]
+            low,high=min(heights),max(heights)
+            def tone(y,rgb=rgb,low=low,high=high):
+                t=round(7*(y-low)/max(high-low,1))/7
+                shade,warm=.62+.48*t**.85,.14*t*t
+                c=[((rgb>>i)&255)/255 for i in (16,8,0)]
+                c=[min(1,max(0,x*shade+(w-x)*warm)) for x,w in zip(c,(1,.93,.62))]
+                c[2]=min(1,c[2]*(1+.08*(1-t)))
+                return palette.setdefault(int.from_bytes(bytes(round(255*x) for x in c),'big'),len(palette))
         normals=geo.corner_normals
         for tri in geo.loop_triangles:
             if tri.area<1e-10 or len({points[v] for v in tri.vertices})<3:
@@ -58,7 +73,7 @@ def encode(label,collection):
                 pos=points[geo.loops[j].vertex_index]
                 n=normal @ normals[j].vector
                 if n.length<.001:n=normal @ tri.normal
-                key=(*pos,*(round(x*127) for x in n.normalized()),color)
+                key=(*pos,*(round(x*127) for x in n.normalized()),tone(pos[1]) if leafy else color)
                 indices.append(verts.setdefault(key,len(verts)))
         evaluated.to_mesh_clear()
     assert 0<len(verts)<65536 and len(palette)<256
@@ -79,8 +94,13 @@ elif garden:
 elif winter:
     file.write_text('// Blender · tools/atelier/export.py --festive\nexport const holiday='+json.dumps(assets,indent=1)+' as const\n')
 else:
+    if only:
+        # Replace just the named parts; every other mesh keeps its committed bytes.
+        text=file.read_text(encoding='utf8')
+        kept=json.loads(text[text.index('{'):text.rindex('}')+1])
+        assets={name:(assets[name] if name in only else kept[name]) for name in kept}
     file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
-if not plaza and not garden and '--' in sys.argv and sys.argv[sys.argv.index('--')+1]!='--festive':
+if not plaza and not garden and '--' in sys.argv and not sys.argv[sys.argv.index('--')+1].startswith('--'):
     # Place editable parts around a curved path, still grouped by function.
     placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
        'bloom':(-.9,0,.8),'post':(-2.35,0,.4),'posy':(-2.56,0,1.52),
