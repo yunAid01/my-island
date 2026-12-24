@@ -19,6 +19,7 @@ import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
+import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
 import * as T from 'three'
 import {group,batch} from './toys.ts'
 
@@ -82,6 +83,7 @@ export function friend(scene:T.Scene,park:boolean){
  function releaseStride(){
   body.position.set(0,0,0)
   body.rotation.set(0,0,0)
+  head.scale.setScalar(1)
   for(const limb of limbs)limb.neutral()
  }
  const held=carriedTools(arms[0]!),sampleCast=castAction()
@@ -103,6 +105,7 @@ export function friend(scene:T.Scene,park:boolean){
    limb.place(d.hop+foot.lift,foot.kick,-1.6*foot.lift,foot.out,d.spin)
   })
  })
+ plushCharacter(root)
  return {root,snack(snack?:Snack){
   if(!snack){tasting?.hide();return}
   held.hide()
@@ -166,12 +169,15 @@ export function friend(scene:T.Scene,park:boolean){
   const gait=cycle(t,distance,walk>0)
   const swing=gait.arms,run=gait.run*gait.weight
   const breath=Math.sin(t*2.68+(park?1.37:0))
-  const lean=.047*gait.weight+.069*run
+  const lean=.047*gait.weight+.069*run,still=1-gait.weight
   body.rotation.set(lean,-.134*gait.torso,-.042*gait.shift)
   body.position.set(.037*gait.shift,gait.rise,-.4*Math.sin(lean))
+  // The big head squashes as each foot lands; the planted feet are untouched.
+  const squash=stepSquash(gait.rise,gait.weight)
+  head.scale.set(squash.x,squash.y,squash.x)
   head.position.y=1.39+.011*breath-.24*gait.rise
   head.rotation.x=-.22+.027*breath-.74*lean-.11*gait.rise
-  head.rotation.y=.097*gait.torso+.068*Math.sin(t*1.21)*(1-gait.weight)
+  head.rotation.y=.097*gait.torso+(.03*Math.sin(t*1.21)+idleGlance(t,park?1:0))*still
   head.rotation.z=wave?.13*Math.sin(t*7):.063*gait.shift
   follow=(gait.shift-.52*gait.torso)
   dress(t,wave)
