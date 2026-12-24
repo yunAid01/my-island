@@ -1,4 +1,5 @@
-import {habitatPlacement} from '../world/placement.ts'
+import {ground} from '../world/journey.ts'
+import {habitatPlacement,habitatAnchor} from '../world/placement.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
@@ -42,7 +43,9 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  let wildlifeCount=0
  const dark=0x372739,cream=0xffecd0
  let pouch:Forage|undefined,now=0
- for(const [slot,{x,y,z,yaw,index:i,kind}] of points.entries()){
+ for(const [slot,{x:originalX,y:originalY,z:originalZ,yaw,index:i,kind}] of points.entries()){
+  const {x,z}=habitatAnchor(id,seed,slot,originalX,originalZ)
+  const y=x===originalX&&z===originalZ?originalY:ground(id,seed,x,z)??originalY
   const animal=i===1||i===2||id==='deep'&&i===5
   const ordinal=seen[i]!
   seen[i]=ordinal+1

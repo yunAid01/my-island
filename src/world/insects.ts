@@ -1,4 +1,4 @@
-import {dragonflyFlower} from './biome.ts'
+import {dragonflyFlower} from './placement.ts'
 import type {Settlement} from './settlement.ts'
 
 // Fixed display order doubles as the wire id for a net catch.

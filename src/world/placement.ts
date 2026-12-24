@@ -44,3 +44,10 @@ function smooth(lo:number,hi:number,x:number){const t=Math.max(0,Math.min(1,(x-l
 export function habitatPlacement(id:Region,seed:number,x:number,z:number){
  return drySoil(id,seed,x,z)&&!(id==='home'&&homePath(x,z,.22))
 }
+
+// Correct one legacy flower's visible footprint, without mutating the seeded
+// habitat array (whose entire coordinate order is guarded by a save test).
+export const dragonflyFlower={slot:364,x:2.65,z:30.42} as const
+export function habitatAnchor(id:Region,seed:number,slot:number,x:number,z:number){
+ return id==='home'&&seed===0&&slot===dragonflyFlower.slot&&Math.abs(x-1.57)<.05&&Math.abs(z-30.42)<.05?dragonflyFlower:{x,z}
+}

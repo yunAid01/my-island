@@ -4,7 +4,7 @@ import {habitat} from '../src/world/biome.ts'
 import {forageSites} from '../src/world/forage.ts'
 import {depthAt} from '../src/world/basins.ts'
 import {streetLamps} from '../src/world/high-street.ts'
-import {drySoil,homePath,habitatPlacement} from '../src/world/placement.ts'
+import {drySoil,homePath,habitatPlacement,habitatAnchor,dragonflyFlower} from '../src/world/placement.ts'
 
 test('lamps keep their full base clear of the actual promenade and civic paths',()=>{
  for(const p of streetLamps){
@@ -26,8 +26,11 @@ test('flora stands on soil, not shallow pools, decks, roads or steep unsupported
  const slots=forageSites()
  assert.ok(slots.length>100)
  for(const p of slots){
-  assert.deepEqual([p.x,p.z],[points[p.slot].x,points[p.slot].z])
+  const raw=points[p.slot],anchor=habitatAnchor('home',0,p.slot,raw.x,raw.z)
+  assert.deepEqual([p.x,p.z],[anchor.x,anchor.z])
   assert.ok(habitatPlacement('home',0,p.x,p.z))
  }
  assert.ok(!slots.some(p=>depthAt('home',p.x,p.z)))
+ assert.ok(slots.some(p=>p.slot===dragonflyFlower.slot&&p.x===dragonflyFlower.x&&p.z===dragonflyFlower.z))
+ assert.ok(Math.abs(points[dragonflyFlower.slot].x-1.56618)<.01)
 })

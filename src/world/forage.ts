@@ -1,4 +1,4 @@
-import {habitatPlacement} from './placement.ts'
+import {habitatPlacement,habitatAnchor} from './placement.ts'
 import {districtLane} from './harbor-district.ts'
 import {nearStage} from './concert.ts'
 import {constructionReserved} from './construction-site.ts'
@@ -28,7 +28,8 @@ export function homeReserved(x:number,z:number){
 }
 export function forageSites(){
  const sites:Site[]=[]
- habitat('home',0).forEach(({index,x,z},slot)=>{
+ habitat('home',0).forEach(({index,x:originalX,z:originalZ},slot)=>{
+  const {x,z}=habitatAnchor('home',0,slot,originalX,originalZ)
   if((index===3||index===5)&&!homeReserved(x,z)&&habitatPlacement('home',0,x,z))sites.push({x,z,slot,kind:index===3?'flower':'mushroom'})
  })
  return sites

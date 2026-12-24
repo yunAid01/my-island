@@ -26,9 +26,6 @@ export const kinds={
 export function visibleWildlife(ordinal:number){
  return ordinal%5===0||ordinal%5===2||ordinal%5===4
 }
-// Legacy slot 364 is the water-blue dragonfly flower. Keep its wire identity
-// and shift the road-intersecting anchor only, after seeded thinning.
-export const dragonflyFlower={slot:364,x:2.65,z:30.42} as const
 export function habitat(id:Region,seed:number){
  const span=spanFor(id)
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
@@ -54,7 +51,7 @@ export function habitat(id:Region,seed:number){
  }
  // Thin after placement, so every remaining plant and critter keeps its seeded location.
  const counts=[0,0,0,0,0,0]
- const visible=result.filter(p=>{
+ return result.filter(p=>{
   if(id==='home'&&(nearYard(p.x,p.z)||
    fields.some(f=>Math.abs(p.x-f.x)<3.6&&Math.abs(p.z-f.z)<3.95)||
    nearMeadow(p.x,p.z)||nearOrchard(p.x,p.z)||historicalStage(p.x,p.z)||
@@ -63,12 +60,4 @@ export function habitat(id:Region,seed:number){
   if(p.index!==1&&p.index!==2&&!(id==='deep'&&p.index===5))return true
   return ++counts[p.index]!%5!==0
  })
- if(id==='home'&&seed===0){
-  const flower=visible[dragonflyFlower.slot]
-  if(flower?.index===3&&Math.abs(flower.x-1.57)<.05&&Math.abs(flower.z-30.42)<.05){
-   flower.x=dragonflyFlower.x;flower.z=dragonflyFlower.z
-   flower.y=ground(id,seed,flower.x,flower.z)??flower.y
-  }
- }
- return visible
 }
