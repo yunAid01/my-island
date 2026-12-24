@@ -25,7 +25,7 @@ import {constructionSeconds,parkRide} from './park-rides.ts'
 import {parkPanel} from './park-panel.ts'
 import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
-import {parkPeople,shrinkParkPeople} from './park-scale.ts'
+import {parkPeople,shrinkParkPeople,fitParkProps} from './park-scale.ts'
 import {parkTickets} from './park-tickets.ts'
 import {parkZoo} from './park-zoo.ts'
 import {restraint} from './ride-restraint.ts'
@@ -120,7 +120,7 @@ function parkScene(){
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
  const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
- shrinkParkPeople(scene)
+ shrinkParkPeople(scene);fitParkProps(scene)
  return env
 }
 
