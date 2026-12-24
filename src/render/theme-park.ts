@@ -677,7 +677,11 @@ export function themePark(ctx:Options){
     eye.x=look.x+distance*1.02*Math.sin(yaw);eye.z=look.z+distance*1.02*Math.cos(yaw)
    }
   }
-  if(watchGarden&&mode==='walk')view(gardenSite.x,1.8,gardenSite.z,Math.max(19,16/aspect),.51,.78)
+  if(watchGarden&&mode==='walk'){
+   const distance=Math.max(16,14/aspect)
+   view(gardenSite.x,2.25,gardenSite.z,distance,.39,.82)
+   eye.x+=distance*.58
+  }
   if(watchPets&&mode==='walk')view(petParkSite.x,.9,petParkSite.z-.75,Math.max(17,17/aspect),.67,.79)
   const petVisitors=ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())})
   const others=peers.filter(q=>q.role!==seatRole(ctx.seat())&&q.park&&q.zone==='travel').flatMap(parkPetVisitors)
