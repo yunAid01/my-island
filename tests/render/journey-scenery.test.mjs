@@ -26,3 +26,13 @@ test('the sea moves with time and foams around every pier',()=>{
  assert.match(shader.fragmentShader,/vec2\(20\.0,0\.0\)/)
  assert.doesNotMatch(shader.fragmentShader+shader.vertexShader,/\b(patch|sample|filter|input|output)\b/)
 })
+test('the journey train has a glazed panorama car with a seat for the traveller',async()=>{
+ const {cityTrain}=await import('../../src/render/city-train.ts')
+ const {Box3,Vector3}=await import('three')
+ const train=cityTrain(3,1),seat=train.userData.seat,glass=train.getObjectByName('city-train-panorama')
+ assert.ok(seat&&glass&&glass.material.transparent)
+ train.updateMatrixWorld(true)
+ const pane=new Box3().setFromObject(glass),spot=seat.getWorldPosition(new Vector3())
+ assert.ok(spot.x>pane.min.x&&spot.x<pane.max.x,'the seat sits behind the glass')
+ assert.equal(cityTrain(4).userData.seat,undefined,'city trains stay closed')
+})

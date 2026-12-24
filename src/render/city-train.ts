@@ -35,7 +35,7 @@ function bogie(k:Kit,x:number){
   k.box(0x6b7782,x,.52,s*.62,.5,.06,.12)
  }
 }
-function sideDetail(k:Kit,x:number,len:number,lead:boolean){
+function sideDetail(k:Kit,x:number,len:number,lead:boolean,open=false){
  for(const s of [-1,1]){
   const z=s*.83
   // Livery: a wide teal band through the windows and a thin sun-yellow line.
@@ -50,7 +50,7 @@ function sideDetail(k:Kit,x:number,len:number,lead:boolean){
   }
   for(let i=-1;i<=1;i++){
    const wx=x+i*len*.15
-   if(lead&&i===1)continue
+   if(lead&&i===1||open&&s>0)continue
    k.box(0xdfe4e1,wx,1.72,z,.86,.66,.025)
    k.box(glass,wx,1.72,s*.846,.76,.56,.02)
   }
@@ -106,14 +106,53 @@ function cab(k:Kit,root:T.Object3D,x:number,dir:1|-1,lit:boolean){
  board.position.set(x+dir*.92,2.12,0);board.rotation.set(0,dir*PI/2,0);board.rotateX(-.55);root.add(board)
 }
 
-export function cityTrain(cars=3){
+// A car whose +z side opens into one wide panorama window: lower wall and
+// roof from the same rounded section, the band between them glazed with clear
+// glass, and a lit interior (floor, ceiling, seats, far wall) behind it.
+const sill=1.42,lintel=2.04,bay=1.2
+function wallBand(lo:number,hi:number){
+ const s=new T.Shape(),w=.82,low=.62,top=trainRoof,r=.36
+ if(lo<=low){
+  s.moveTo(-w+.06,low);s.lineTo(w-.06,low);s.quadraticCurveTo(w,low,w,low+.12);s.lineTo(w,hi);s.lineTo(-w,hi);s.lineTo(-w,low+.12);s.quadraticCurveTo(-w,low,-w+.06,low)
+ }else{
+  s.moveTo(-w,lo);s.lineTo(w,lo);s.lineTo(w,top-r);s.quadraticCurveTo(w,top,w-r,top);s.lineTo(-w+r,top);s.quadraticCurveTo(-w,top,-w,top-r);s.lineTo(-w,lo)
+ }
+ const g=new T.ExtrudeGeometry(s,{depth:carLength,bevelEnabled:false,curveSegments:6})
+ g.rotateY(PI/2);g.translate(-carLength/2,0,0)
+ return g
+}
+function cabin(k:Kit,root:T.Group,x:number){
+ k.geo(wallBand(0,sill),body,x,0,0);k.geo(wallBand(lintel,0),body,x,0,0)
+ // Far wall, piers either side of the panorama, mullions and a slim frame.
+ k.box(body,x,(sill+lintel)/2,-.81,carLength,lintel-sill,.04)
+ for(const s of [-1,1])k.box(body,x+s*(bay+carLength/2)/2,(sill+lintel)/2,.81,carLength/2-bay,lintel-sill,.04)
+ for(const q of [-.4,.4])k.box(0xdfe4e1,x+q,(sill+lintel)/2,.83,.05,lintel-sill,.03)
+ for(const y of [sill,lintel])k.box(0xdfe4e1,x,y,.83,bay*2+.06,.05,.03)
+ // Inside: warm floor, cream ceiling with a light strip, rows of red seats.
+ k.box(0x9b6b4f,x,.8,0,carLength-.1,.06,1.56)
+ k.box(0xfff3dc,x,lintel+.14,0,carLength-.1,.05,1.56)
+ k.box(0xfff8d8,x,lintel+.11,0,carLength-.5,.03,.18)
+ k.box(0xe8dccb,x,(sill+lintel)/2,-.78,carLength-.1,lintel-sill+.4,.02)
+ for(let i=-2;i<=2;i++)for(const s of [-1,1]){
+  k.box(0xc4664f,x+i*.95,1.05,s*.45,.5,.12,.56)
+  k.box(0xc4664f,x+i*.95-.22,1.4,s*.45,.1,.62,.56)
+  k.box(0xd9c7a4,x+i*.95-.22,1.74,s*.45,.12,.08,.4)
+ }
+ const glass=new T.Mesh(new T.PlaneGeometry(bay*2,lintel-sill),new T.MeshStandardMaterial({color:0xd8f2f6,roughness:.05,metalness:.1,transparent:true,opacity:.22,depthWrite:false}))
+ glass.position.set(x,(sill+lintel)/2,.845);glass.name='city-train-panorama';root.add(glass)
+ const seat=new T.Group();seat.name='city-train-seat';seat.position.set(x+.1,.8,.42);root.add(seat)
+ return seat
+}
+
+export function cityTrain(cars=3,open=-1){
  const root=new T.Group();root.name='city-train'
  const k=kit(),shell=section(carLength)
  const span=carLength+carGap
  for(let c=0;c<cars;c++){
   const x=-c*span,lead=c===0,tail=c===cars-1
-  k.geo(shell,body,x,0,0)
-  sideDetail(k,x,carLength,lead||tail)
+  if(c===open)root.userData.seat=cabin(k,root,x)
+  else k.geo(shell,body,x,0,0)
+  sideDetail(k,x,carLength,lead||tail,c===open)
   bogie(k,x-carLength*.33);bogie(k,x+carLength*.33)
   if(c===1||cars===1)pantograph(k,x)
   if(!tail)gangway(k,x-carLength/2-carGap/2)

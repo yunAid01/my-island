@@ -194,23 +194,9 @@ export function cityJourney(){
  bk.ball(ink,0,0,0,.3);hub.add(bk.mesh('journey-blades'))
  // Gulls glide in loose circles over the sea.
  const gulls=Array.from({length:6},(_,i)=>{const g=kit();for(const s of [-1,1])g.box(0xfaf7ef,s*.35,0,0,.7,.04,.18,0,0,s*.35);g.ball(0xfaf7ef,0,0,0,.12,.1,.22,6);const m=g.mesh('journey-gull');scene.add(m);return m})
- const train=cityTrain(3);train.position.y=railTop;scene.add(train)
- // An open observation car behind the tail cab: the traveller stands at its
- // railing so the whole trip shows them riding, waving at the scenery.
- const deck=new T.Group();deck.name='journey-deck'
- deck.position.x=-2*(carLength+carGap)-carLength/2-1.15-.55-1.7;train.add(deck)
- const dk=kit()
- dk.box(0x2f6f9f,0,.72,0,3.4,.18,2.3);dk.box(wood,0,.83,0,3.3,.05,2.2)
- for(let x=-1.2;x<=1.25;x+=.6)dk.box(0x8d6a4a,x,.86,0,.04,.012,2.2)
- for(const s of [-1,1]){
-  dk.box(0x26323c,s*1,.36,0,1.6,.22,1.3);for(const q of [-.55,.55])dk.cyl(0x26323c,s*1+q,.3,.68,.26,.1,12,1,0,0,PI/2)
-  for(let x=-1.6;x<=1.61;x+=.4)dk.cyl(trim,x,1.25,s*1.08,.03,.8,6)
-  dk.box(0xffd36a,0,1.66,s*1.08,3.3,.07,.07)
- }
- for(let z=-1.08;z<=1.09;z+=.36)dk.cyl(trim,-1.65,1.25,z,.03,.8,6)
- dk.box(0xffd36a,-1.65,1.66,0,.07,.07,2.2)
- dk.box(0x3a4651,1.95,.65,0,.6,.12,.2)
- const deckBody=dk.mesh('journey-deck-car');deck.add(deckBody)
+ const train=cityTrain(3,1);train.position.y=railTop;scene.add(train)
+ // The traveller sits by the panorama window of the middle car.
+ const seat=train.userData.seat as T.Group
  let rider:T.Object3D|undefined
  const camera=new T.PerspectiveCamera(46,1,.1,420)
  const look=new T.Vector3()
@@ -220,20 +206,21 @@ export function cityJourney(){
   const e=u<a?v*u*u/(2*a):u>1-a?1-v*(1-u)**2/(2*a):v*(a/2+u-a)
   return country+(cityStop-country)*e
  }
- return {scene,camera,train,deck,
-  // Put the traveller on the observation car (or take them off with undefined).
+ return {scene,camera,train,seat,
+  // Seat the traveller by the window (or take them off with undefined).
   ride(who?:T.Object3D){
    if(who===rider)return
-   if(rider&&rider.parent===deck)deck.remove(rider)
+   if(rider&&rider.parent===seat)seat.remove(rider)
    rider=who
-   if(who){deck.add(who);who.position.set(-.2,.86,.15);who.scale.setScalar(.8)}
+   if(who){seat.add(who);who.position.set(0,.17,-.08);who.scale.setScalar(.5)}
   },
   // u: 0..1 through the trip. Returns the caption for this shot.
   frame(u:number,inbound:boolean,t:number,aspect:number){
    u=min(1,max(0,u))
    const x=inbound?country+cityStop-at(u):at(u)
    train.position.x=x;train.rotation.y=inbound?PI:0
-   if(rider)rider.rotation.y=inbound?PI:0
+   // Facing the glass, turned a little toward where the train is heading.
+   if(rider)rider.rotation.y=.45
    hub.rotation.z=t*1.2
    seaTime.value=t
    gulls.forEach((g,i)=>{const a=t*.4+i*1.05;g.position.set(134+cos(a)*(10+i*2),5+i*.6+sin(t*1.3+i)*.4,sin(a)*(8+i));g.rotation.y=-a;g.rotation.z=sin(t*3+i)*.25})
@@ -247,10 +234,10 @@ export function cityJourney(){
     camera.position.set(cityStop+11,2,4.4);look.set(x-2,1.4,0)
     caption=inbound?'미래도시 중앙역 출발':'미래도시 도착'
    }else if(stage===1){
-    // Ride along beside the observation car: the traveller in front, the
-    // train pulling ahead of them and the fields and hills beyond.
-    const d=inbound?-1:1,car=x+d*deck.position.x
-    camera.position.set(car-d*2.5,2.6,6.2);look.set(car+d*5,1.6,-1)
+    // Look in through the panorama window: the traveller gazing out, the
+    // seats behind them, and the fields sliding past in the reflection.
+    const d=inbound?-1:1,car=x-d*(carLength+carGap)
+    camera.position.set(car+d*3.4,2.3,7.2);look.set(car-d*.4,railTop+1.45,0)
     caption='꾸익섬 들판'
    }else{
     const d=inbound?-1:1
