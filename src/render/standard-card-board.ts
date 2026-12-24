@@ -50,6 +50,45 @@ function cards(h:Card[],hidden=false){
  h.forEach((c,i)=>row.append(hidden?back():cardButton(c,i,false)))
  return row
 }
+// A seated table above the controls: the other player (or the dealer) sits
+// across the felt holding a fan of real-count card backs, the deck and the
+// current card lie on the cloth, and the turn badge follows whoever plays.
+const seatColors=['#e58ea3','#6fa8d8','#8fbf6f']
+function seatArt(tone:string){
+ return '<svg viewBox="0 0 96 104" aria-hidden="true"><path d="M14 104Q12 74 48 70Q84 74 82 104Z" fill="'+tone+'"/><path d="M30 76Q48 88 66 76" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>'+boksulCardArt().replace('<svg aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg">','<g transform="translate(5 0)">').replace('</svg>','</g>')+'</svg>'
+}
+function seat(name:string,count:number,active:boolean,tone:string,open?:Card){
+ const wrap=document.createElement('div');wrap.className='bc-seat'+(active?' active':'')
+ const n=Math.min(count,12),fan=document.createElement('div');fan.className='bc-fan'
+ for(let i=0;i<n;i++){
+  const c=document.createElement('i');c.style.setProperty('--k',String(i-(n-1)/2))
+  if(open&&i===0){c.className='bc-open';c.style.setProperty('--ink',open.suit==='J'?'#526574':colors[open.suit]);c.textContent=cardRank(open)+suitText(open.suit)}
+  fan.append(c)
+ }
+ const art=document.createElement('div');art.className='bc-avatar';art.innerHTML=seatArt(tone)
+ const label=document.createElement('span');label.className='bc-name';label.textContent=name+' · '+count+'장'
+ const badge=document.createElement('em');badge.textContent='차례'
+ wrap.append(art,fan,label,badge)
+ return wrap
+}
+function tableStage(r:Round,caption=''){
+ const stage=document.createElement('div');stage.className='bc-stage';stage.setAttribute('aria-hidden','true')
+ const other=1-r.turn,dealer=r.mode==='blackjack'
+ const far=dealer?seat('딜러',r.dealer.length,false,seatColors[2]!,r.dealer[0]):seat((other+1)+'번 친구',r.hands[other]!.length,false,seatColors[other]!)
+ far.classList.add('bc-far')
+ const table=document.createElement('div');table.className='bc-table'
+ const felt=document.createElement('div');felt.className='bc-felt'
+ const deck=document.createElement('div');deck.className='bc-deck';deck.style.setProperty('--n',String(Math.min(8,Math.ceil(r.stock.length/6))))
+ deck.innerHTML=boksulCardArt();felt.append(deck)
+ const top=r.mode==='one'||r.mode==='hula'?r.discard[r.discard.length-1]:undefined
+ if(top){const lay=cardButton(top,0,false);lay.classList.add('bc-lay');felt.append(lay)}
+ else if(r.mode==='doubt'&&r.pile.length){const pile=document.createElement('div');pile.className='bc-deck bc-pile';pile.style.setProperty('--n',String(Math.min(8,Math.ceil(r.pile.length/3))));pile.innerHTML=boksulCardArt();felt.append(pile)}
+ if(caption){const note=document.createElement('span');note.className='bc-caption';note.textContent=caption;felt.append(note)}
+ table.append(felt)
+ const near=document.createElement('div');near.className='bc-near';near.textContent=(r.turn+1)+'번 · 내 자리'
+ stage.append(far,table,near)
+ return stage
+}
 // Card-table finish: felt mat in a wooden rim, printed card stock with an
 // inner frame and mirrored corner index, a fanned hand and a stacked pile.
 const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);box-shadow:0 6px #b08a5e,0 18px 40px #10282d66}
@@ -79,7 +118,35 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom .bc-pass p{color:#fff6dc}
 #standardCardRoom .bc-grid button{min-height:52px;font-size:14px}
 @media(max-width:420px){#standardCardRoom .bc-card{width:50px;height:74px;min-height:74px;padding:3px}#standardCardRoom .bc-card .bc-face{width:38px;height:34px}#standardCardRoom .bc-card b{font-size:12px}#standardCardRoom .bc-card small{font-size:9px}#standardCardRoom .bc-hand>.bc-card{margin-right:-12px}#standardCardRoom main>section{padding:8px;border-width:4px}}
-@media(prefers-reduced-motion:reduce){#standardCardRoom .bc-hand>.bc-card{transition:none}}`
+#standardCardRoom .bc-stage{position:relative;height:268px;margin:10px 0 4px;perspective:760px;perspective-origin:50% 0;border-radius:18px;background:radial-gradient(90% 70% at 50% 18%,#fff3dc,#f0d4a6 70%,#e2bd86);overflow:hidden}
+#standardCardRoom .bc-table{position:absolute;left:4%;right:4%;bottom:-24px;height:236px;border-radius:50%;background:radial-gradient(#c58b55,#9a6236 70%,#7c4b28);transform:rotateX(46deg);transform-origin:50% 100%;box-shadow:0 26px 30px #5a3a1d66,inset 0 -6px 0 #6a3f20}
+#standardCardRoom .bc-felt{position:absolute;inset:13px 15px;border-radius:50%;background:radial-gradient(80% 90% at 50% 40%,#46a68e,#257562 60%,#1b5a4c);box-shadow:inset 0 0 0 2px #e6b77c,inset 0 10px 24px #0d3a3266;display:flex;align-items:center;justify-content:center;gap:34px;transform-style:preserve-3d}
+#standardCardRoom .bc-deck{position:relative;width:58px;height:82px;border-radius:7px;border:1px solid #1f5a4f;background:repeating-linear-gradient(45deg,#2f8574 0 5px,#3d9a87 5px 10px);box-shadow:calc(var(--n,4)*-1px) calc(var(--n,4)*1px) 0 -1px #f3e6c9,calc(var(--n,4)*-1px - 1px) calc(var(--n,4)*1px + 1px) 0 0 #1f5a4f,0 8px 10px #0b2c2666;display:grid;place-items:center}
+#standardCardRoom .bc-deck svg{width:30px;height:28px;background:#fff3d6;border-radius:50%;padding:2px}
+#standardCardRoom .bc-pile{transform:rotate(-9deg)}
+#standardCardRoom .bc-felt .bc-lay{transform:rotate(7deg) translateZ(1px);width:62px;height:88px;min-height:88px;font-size:13px;box-shadow:0 8px 10px #0b2c2666}
+#standardCardRoom .bc-felt .bc-lay .bc-face{width:44px;height:40px}#standardCardRoom .bc-felt .bc-lay b{font-size:13px}#standardCardRoom .bc-felt .bc-lay small{font-size:10px}
+#standardCardRoom .bc-caption{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);color:#fff6dc;font-weight:900;font-size:13px;background:#0e3b3388;padding:2px 10px;border-radius:10px;white-space:nowrap}
+#standardCardRoom .bc-seat{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:170px;height:150px;display:grid;justify-items:center;z-index:1}
+#standardCardRoom .bc-avatar{width:84px;height:92px;transition:transform .3s;filter:drop-shadow(0 4px 3px #6a4a2a44)}
+#standardCardRoom .bc-avatar svg{width:100%;height:100%}
+#standardCardRoom .bc-fan{position:absolute;top:70px;left:50%;width:0;height:52px}
+#standardCardRoom .bc-fan i{position:absolute;left:-16px;bottom:0;width:32px;height:46px;border-radius:5px;border:1px solid #1f5a4f;background:radial-gradient(circle,#fff3d6 0 5px,transparent 6px),repeating-linear-gradient(45deg,#2f8574 0 4px,#3d9a87 4px 8px);transform-origin:50% 230%;transform:rotate(calc(var(--k)*7.5deg));box-shadow:0 2px 3px #0b2c2655}
+#standardCardRoom .bc-fan i.bc-open{background:#fffaf0;color:var(--ink);font:900 11px/42px system-ui;text-align:center;font-style:normal}
+#standardCardRoom .bc-name{position:absolute;top:122px;background:#fff8e6;border:1px solid #d9b57a;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px #c99c5c}
+#standardCardRoom .bc-seat em{display:none}
+#standardCardRoom .bc-seat.active em{display:block;position:absolute;top:-2px;right:6px;font-style:normal;background:#ffd45e;color:#6a4a16;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:900;animation:bc-bob 1.2s ease-in-out infinite}
+#standardCardRoom .bc-seat.active .bc-avatar{transform:translateY(-3px)}
+#standardCardRoom .bc-seat.active .bc-name{border-color:#2f7d6d;box-shadow:0 0 0 3px #ffe08a}
+#standardCardRoom .bc-near{position:absolute;left:12px;bottom:10px;background:#2f7d6d;color:#fff6dc;border-radius:12px;padding:3px 12px;font-size:12px;font-weight:800;box-shadow:0 0 0 3px #ffe08a,0 3px #1f5a4f;z-index:1}
+@keyframes bc-bob{50%{transform:translateY(-4px)}}
+#standardCardRoom .bc-hand{perspective:700px}
+#standardCardRoom .bc-hand>button.bc-card:hover,#standardCardRoom .bc-hand>button.bc-card:focus-visible{transform:rotate(calc((var(--i,0) - 3) * 1.6deg)) translateY(-9px) rotateX(-14deg) scale(1.05)}
+#standardCardRoom .bc-hand>.bc-card.selected{transform:translateY(-16px) rotateX(-18deg) scale(1.07)}
+#standardCardRoom .bc-hand[data-deal]>.bc-card{animation:bc-deal .5s cubic-bezier(.2,.8,.3,1.2) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes bc-deal{from{opacity:0;transform:translateY(-90px) rotateY(180deg) rotateZ(-14deg) scale(.7)}}
+@media(max-width:420px){#standardCardRoom .bc-stage{height:236px}#standardCardRoom .bc-table{height:200px;left:1%;right:1%}#standardCardRoom .bc-avatar{width:70px;height:78px}#standardCardRoom .bc-fan{top:58px}#standardCardRoom .bc-name{top:104px}#standardCardRoom .bc-felt{gap:18px}#standardCardRoom .bc-felt .bc-lay{width:52px;height:74px;min-height:74px}#standardCardRoom .bc-felt .bc-lay .bc-face{width:36px;height:32px}#standardCardRoom .bc-deck{width:48px;height:68px}}
+@media(prefers-reduced-motion:reduce){#standardCardRoom .bc-hand>.bc-card{transition:none;animation:none!important}#standardCardRoom .bc-seat.active em{animation:none}}`
 export function standardCardRoom(){
  const dialog=document.createElement('dialog')
  dialog.id='standardCardRoom'
@@ -87,7 +154,7 @@ export function standardCardRoom(){
  dialog.innerHTML='<style>#standardCardRoom{border:2px solid #fff8e9;border-radius:24px;background:#fff4db;color:#594a3d;padding:12px;max-height:90dvh;width:min(740px,94vw);overflow:auto;box-shadow:0 6px #c5a67f;font-family:inherit}#standardCardRoom::backdrop{background:#213d41aa}#standardCardRoom header{position:static;background:none;box-shadow:none;padding:0;display:flex;justify-content:space-between;gap:8px;align-items:center}#standardCardRoom h2{font-size:20px;margin:5px 0}#standardCardRoom h3{font-size:14px;margin:8px 0 5px}#standardCardRoom p{margin:8px 0;line-height:1.42;font-size:13px;word-break:keep-all}#standardCardRoom .bc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:7px;margin:10px 0}#standardCardRoom button,#standardCardRoom select{border:1px solid #fff0cc;background:#477c72;color:white;border-radius:12px;padding:9px;font-weight:700;box-shadow:none;min-height:36px;font-family:inherit}#standardCardRoom button:disabled{opacity:.58}#standardCardRoom .bc-rules{position:static;flex-direction:row;max-width:100%;background:#e9ebd1;padding:9px;border-radius:12px}#standardCardRoom .bc-hand{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}#standardCardRoom .bc-card{position:relative;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;width:64px;height:88px;min-height:88px;padding:4px;border:2px solid #dbc6a4;border-radius:9px;background:#fffcf0;color:var(--ink,#466f73);box-shadow:0 2px #d6ba8e;vertical-align:middle;font-size:17px}#standardCardRoom .bc-card.backs{background:#8fbab2}#standardCardRoom .bc-card b{align-self:flex-start;font-size:14px;line-height:1}#standardCardRoom .bc-card small{font-size:10px;align-self:flex-end;line-height:1}#standardCardRoom .bc-card .bc-face{width:47px;height:43px;display:block}#standardCardRoom .bc-card svg{width:100%;height:100%}#standardCardRoom .bc-card.selected{border-color:#497b70;transform:translateY(-3px);outline:2px solid #80b3a2;background:#f1f6d7}#standardCardRoom .bc-back{background:#52978b;color:white;border-color:#356e63}#standardCardRoom .bc-back svg{max-height:60px}#standardCardRoom .bc-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}#standardCardRoom .bc-action{padding:9px 11px}#standardCardRoom .bc-message{background:#f1dbac;border-radius:12px;padding:8px;font-weight:700}#standardCardRoom .bc-pass{padding:20px;text-align:center;background:#e2eedc;border-radius:14px}#standardCardRoom .bc-pass button{width:100%;margin-top:10px}#standardCardRoom .bc-melds{font-size:12px;display:flex;gap:6px;flex-wrap:wrap}#standardCardRoom .bc-melds span{background:#e4e9cf;border-radius:8px;padding:5px} @media(max-width:420px){#standardCardRoom .bc-card{width:49px;height:72px;min-height:72px;border-radius:7px;padding:3px}#standardCardRoom .bc-card .bc-face{width:35px;height:32px}#standardCardRoom .bc-card b{font-size:12px}#standardCardRoom .bc-hand{gap:4px}#standardCardRoom .bc-actions button{flex:1}}</style><style>'+tableCss+'</style><header><h2 id="bc-title">복슬이 카드 놀이방</h2><button type="button" data-bc-close>닫기</button></header><main></main>'
  document.body.append(dialog)
  const main=dialog.querySelector('main')!
- let round:Round|undefined,revealed=false,selected=new Set<number>(),suit:Suit='S',tarot:ReturnType<typeof boksulTarotRoom>|undefined
+ let dealt='',round:Round|undefined,revealed=false,selected=new Set<number>(),suit:Suit='S',tarot:ReturnType<typeof boksulTarotRoom>|undefined
  dialog.querySelector<HTMLButtonElement>('[data-bc-close]')!.onclick=()=>dialog.close()
  function button(parent:Element,label:string,click:()=>void,id?:string,disabled=false){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=click;b.disabled=disabled
@@ -135,9 +202,11 @@ export function standardCardRoom(){
    if(r.mode==='blackjack')main.append(block('딜러 · '+blackjackValue(r.dealer)+'점',cards(r.dealer)))
    return
   }
-  main.append(paragraph('1번 '+r.hands[0].length+'장 · 2번 '+r.hands[1].length+'장 · 덱 '+r.stock.length+'장'))
+  // The current card lies on the table itself; its suit and attack notes
+  // become the felt caption instead of a second copy of the card.
+  const caption=r.mode==='one'?'문양 '+suitText(r.suit)+(r.penalty?' · 공격 '+r.penalty+'장':''):r.mode==='hula'?'버린 카드':''
+  main.append(tableStage(r,caption),paragraph('1번 '+r.hands[0].length+'장 · 2번 '+r.hands[1].length+'장 · 덱 '+r.stock.length+'장'))
   if(r.mode==='one'||r.mode==='hula'){
-   main.append(block(r.mode==='one'?'현재 카드 / 문양 '+suitText(r.suit)+(r.penalty?' · 공격 '+r.penalty+'장':''):'버린 카드',cards(r.discard.slice(-1))))
    if(r.mode==='hula'){
     const melds=document.createElement('div');melds.className='bc-melds'
     r.melds.forEach((sets,i)=>sets.forEach(set=>{const b=document.createElement('span');b.textContent=(i+1)+'번: '+set.map(cardText).join(' ');melds.append(b)}))
@@ -155,6 +224,9 @@ export function standardCardRoom(){
    main.append(pass);return
   }
   const hand=document.createElement('div');hand.className='bc-hand'
+  // Play the deal-in flip once per newly revealed hand, not on every click.
+  const deal=r.mode+':'+r.turn+':'+r.stock.length+':'+r.hands[r.turn]!.length
+  if(deal!==dealt){dealt=deal;hand.dataset.deal=''}
   r.hands[r.turn]!.forEach((c,i)=>hand.append(cardButton(c,i,selected.has(i),()=>{
    if(r.mode==='one'||r.mode==='blackjack'){selected.clear();selected.add(i)}
    else if(selected.has(i))selected.delete(i)
