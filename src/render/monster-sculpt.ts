@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
+import {byteView,decodeZlib,readUint16Array,unpackSignedBytes} from './binary-mesh.ts'
 import {moulds} from './monster-data.ts'
 
 type Mould=keyof typeof moulds
@@ -8,12 +8,11 @@ const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export function form(id:Mould){
  const ready=sources.get(id)
  if(ready)return ready
- const packed=unzlibSync(Uint8Array.from(atob(moulds[id]),c=>c.charCodeAt(0)))
- const bytes=new DataView(packed.buffer,packed.byteOffset,packed.byteLength)
+ const packed=decodeZlib(moulds[id])
+ const bytes=byteView(packed)
  const n=bytes.getUint16(0,true)*3
- const points=Float32Array.from(packed.subarray(2,2+n),x=>x/127-1)
- const indices=new Uint16Array((packed.length-n-2)/2)
- for(let i=0;i<indices.length;i++)indices[i]=bytes.getUint16(2+n+i*2,true)
+ const points=unpackSignedBytes(packed,2,n)
+ const indices=readUint16Array(bytes,2+n,(packed.length-n-2)/2)
  let geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.BufferAttribute(points,3))
  geo.setIndex(new T.BufferAttribute(indices,1))

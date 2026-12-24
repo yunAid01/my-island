@@ -1,6 +1,6 @@
 import {solstice} from './plaza-data.ts'
 import * as T from 'three'
-import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
+import {byteView,decodeZlib,readUint16Array} from './binary-mesh.ts'
 import {enamel as originals} from './atelier-data.ts'
 import {holiday} from './festive-data.ts'
 import {meadow} from './meadow-data.ts'
@@ -17,8 +17,8 @@ const metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalnes
 export function atelierGeometry(name:Part){
  const ready=cache.get(name)
  if(ready)return ready
- const data=unzlibSync(Uint8Array.from(atob(enamel[name]),s=>s.charCodeAt(0)))
- const v=new DataView(data.buffer,data.byteOffset,data.byteLength)
+ const data=decodeZlib(enamel[name])
+ const v=byteView(data)
  const count=v.getUint16(0,true),size=v.getUint32(2,true),swatches=v.getUint8(6)
  let at=7
  const palette=Array.from({length:swatches},()=>{
@@ -39,8 +39,7 @@ export function atelierGeometry(name:Part){
   tint[3*i+1]=Math.min(255,Math.round(c.g*shade*255))
   tint[3*i+2]=Math.min(255,Math.round(c.b*(.15+.85*shade)*255))
  }
- const index=new Uint16Array(size)
- for(let i=0;i<size;i++)index[i]=v.getUint16(at+2*i,true)
+ const index=readUint16Array(v,at,size)
  const geo=new T.BufferGeometry()
  geo.name='atelier-'+name
  geo.setAttribute('position',new T.BufferAttribute(pos,3))

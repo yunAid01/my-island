@@ -563,16 +563,20 @@ const visitEye=new T.Vector3(),visitAim=new T.Vector3()
 const orbit=walkCamera(el('view'),()=>!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!room.inside()&&!residents.cottage.inside()&&!firPortrait&&!document.querySelector('dialog[open]'))
 const closeView=new T.Vector3()
 const farView=new T.Vector3(0,18,20)
+const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
+const residentsBtn=el('residents'),leapBtn=el('leap'),tipsEl=el('tips'),gameEl=el('game'),noteEl=el('note')
+const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 function frame(){
- quality.frame(performance.now(),!document.hidden&&!document.querySelector('dialog[open]')&&!localMap.opened()&&!tour.trip.busy())
+ const dialogOpen=!!document.querySelector('dialog[open]')
+ quality.frame(performance.now(),!document.hidden&&!dialogOpen&&!localMap.opened()&&!tour.trip.busy())
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
  const wallTime=live?(garden?.now()??Date.now()):Date.now()
  const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
- localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||!!document.querySelector('dialog[open]'))
+ localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
  if(city.open()){
   city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])
   chat.draw(city.walking()?city.chatView():undefined,city.speaker,true)
@@ -644,7 +648,7 @@ function frame(){
  }
  jobs.lights(home.visible&&!tour.visible()&&!tour.trip.busy(),t,me.position)
  const walked=walks.step(elapsed)
- water(worldTime);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);if(home.visible){homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
+ if(home.visible){water(worldTime);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
   pathLamp(wallTime,me.position)
@@ -677,7 +681,7 @@ function frame(){
  if(skewer&&bite)me.rotation.y=skewer.yaw+wrapHeading(viewYaw+.21-skewer.yaw)*tastingFocus(bite.age)
  else if(skewer){me.rotation.y=skewer.yaw;skewer=undefined}
  const residentAction=residents.tick(t,me.position,!sailing&&!tour.visible()&&id==='home',live?sharedSeconds:undefined,here)
- el('residents').hidden=sailing||tour.visible()||id!=='home'
+ residentsBtn.hidden=sailing||tour.visible()||id!=='home'
  const hits=hammer.tick()
  if(live){
   if(tour.visible()||sailing)visitors?.hide()
@@ -696,7 +700,7 @@ function frame(){
    if(peer&&shared){
     const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
     const u=was&&d<6&&!farmAction(peerAction)?1-Math.exp(-elapsed*13):1
-    partner.position.lerp(new T.Vector3(peer.x,peer.y,peer.z),u)
+    partner.position.lerp(scratchA.set(peer.x,peer.y,peer.z),u)
     const turn=peer.yaw-partner.rotation.y
     partner.rotation.y+=wrapHeading(turn)*(peerAction||!was?1:1-Math.exp(-elapsed*24))
     walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
@@ -719,10 +723,10 @@ function frame(){
  }
  angler.building.visible=home.visible
  milkyWay(tour.moonVisible(),t)
- el('leap').hidden=sailing||tour.trip.where()!=='moon'
- if(el('tips').dataset.region!==tour.trip.where()){
-  el('tips').dataset.region=tour.trip.where()
-  el('tips').textContent=tour.trip.where()==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'방향키 이동　Space 사용　G 도구　F 실행　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
+ leapBtn.hidden=sailing||id!=='moon'
+ if(tipsEl.dataset.region!==id){
+  tipsEl.dataset.region=id
+  tipsEl.textContent=id==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'방향키 이동　Space 사용　G 도구　F 실행　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
@@ -739,7 +743,7 @@ function frame(){
   players.forEach((a,i)=>pickup>0?a.animate(t+i*.46,0,false,0):a.ridePose(t+i*.45,tour.trip.joints[i]!,tour.trip.seated[i]!))
   if(lens)scene.fog=null
   const turn=1.1*Math.sin(tour.trip.progress()*Math.PI*2)
-  camera.position.copy(target).add(new T.Vector3(16*Math.sin(turn),7,16*Math.cos(turn)))
+  camera.position.copy(target).add(scratchA.set(16*Math.sin(turn),7,16*Math.cos(turn)))
   camera.lookAt(target)
   drawWorld(lens??camera)
   return
@@ -834,7 +838,7 @@ function frame(){
  if(id!=='home'&&nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
  if(id==='moon')players.forEach((actor,i)=>{
   const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
-  const body=actor.root.getObjectByName('portrait-body')!
+  const body=portraitBodies[i]!
   body.position.y+=lift
   body.rotation.x-=.095*lift
   footprints[i]!(lift)
@@ -863,19 +867,21 @@ function frame(){
   g.visible=false;bag.add(i);saveGifts();score();greet()
   notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
  })
- for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
- snow.attributes.position!.needsUpdate=true
- flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
- flakes.position.z=p.position.z*.75
+ if(flakes.visible){
+  for(let i=1;i<pts.length;i+=3)pts[i]=pts[i]! < -1 ? 10 : pts[i]! - dt*.76
+  snow.attributes.position!.needsUpdate=true
+  flakes.position.x=Math.sin(t*.54)*1.7+p.position.x*.75
+  flakes.position.z=p.position.z*.75
+ }
  conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
  groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
  const trick=tricks.view(t)
- if(trick?.peak)el('game').dataset.trick=trick.kind
- else if(el('game').dataset.trick)delete el('game').dataset.trick
+ if(trick?.peak)gameEl.dataset.trick=trick.kind
+ else if(gameEl.dataset.trick)delete gameEl.dataset.trick
  firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
  const close=firBlend>.001||zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
  const lens=close?walkLens:camera
- const focus=p.position.clone()
+ const focus=scratchFocus.copy(p.position)
  if(close)focus.y+=vehicle==='dragon'?2.3:vehicle?1.62:1.26
  else focus.z-=.92
  target.lerp(focus,1-Math.exp(-(walks.busy()?elapsed:dt)*5))
@@ -889,8 +895,8 @@ function frame(){
  if(task.construction!==undefined)aim=frameConstruction(lens,target,task.construction,walkLens.aspect)
  else if(task.action&&!farmAction(task.action)){
   const ease=T.MathUtils.smoothstep(task.dt,0,.35)*(1-T.MathUtils.smoothstep(task.dt,1.28,1.65))
-  const side=new T.Vector3(-.87,.48,.43).multiplyScalar(Math.max(10,8/walkLens.aspect))
-  lens.position.lerp(side.add(target),ease)
+  scratchA.set(-.87,.48,.43).multiplyScalar(Math.max(10,8/walkLens.aspect)).add(target)
+  lens.position.lerp(scratchA,ease)
  }
  if(shot){
   const {point,view}=shot
@@ -907,40 +913,41 @@ function frame(){
  }
  if(conversation>.001){
   lens.position.lerp(visitEye,conversation)
-  lens.lookAt(target.clone().lerp(visitAim,conversation))
+  lens.lookAt(scratchA.copy(target).lerp(visitAim,conversation))
  }else if(bite){
   // Cut from the grill straight to the diner, then pull back after the bite.
   const u=tastingFocus(skewer&&!skewer.portable?Math.max(.64,bite.age):bite.age)
-  const face=p.position.clone().add(new T.Vector3(0,1.11,.18))
-  const eye=new T.Vector3(Math.sin(viewYaw),.22,Math.cos(viewYaw))
-  lens.position.lerp(face.clone().addScaledVector(eye,Math.max(4.85,3.49/walkLens.aspect)),u)
-  lens.lookAt(target.clone().lerp(face,u))
+  const face=scratchA.set(p.position.x,p.position.y+1.11,p.position.z+.18)
+  const eye=scratchB.set(Math.sin(viewYaw),.22,Math.cos(viewYaw))
+  lens.position.lerp(scratchC.copy(face).addScaledVector(eye,Math.max(4.85,3.49/walkLens.aspect)),u)
+  lens.lookAt(scratchB.copy(target).lerp(face,u))
  }else if(joy.focus>0){
-  const eye=p.position.clone().add(new T.Vector3(0,1.24+joy.lift*.42,0))
-  const aim=target.clone().lerp(eye,joy.focus)
-  const from=eye.clone().addScaledVector(new T.Vector3(.46,.23,.86),Math.max(5.4,4.3/walkLens.aspect))
+  const eye=scratchA.set(p.position.x,p.position.y+1.24+joy.lift*.42,p.position.z)
+  const focusAim=scratchB.copy(target).lerp(eye,joy.focus)
+  const distance=Math.max(5.4,4.3/walkLens.aspect)
+  const from=scratchC.set(eye.x+.46*distance,eye.y+.23*distance,eye.z+.86*distance)
   lens.position.lerp(from,joy.focus)
-  lens.lookAt(aim)
+  lens.lookAt(focusAim)
  }else if(trick&&!task.action&&!angler.busy()){
-  const eye=trick.aim.clone().addScaledVector(new T.Vector3(0,.29,1),Math.max(7.8,5.9/walkLens.aspect))
+  const eye=scratchA.copy(trick.aim).addScaledVector(scratchB.set(0,.29,1),Math.max(7.8,5.9/walkLens.aspect))
   lens.position.lerp(eye,trick.weight)
-  lens.lookAt(target.clone().lerp(trick.aim,trick.weight))
+  lens.lookAt(scratchB.copy(target).lerp(trick.aim,trick.weight))
  }else if(site&&!task.action&&!angler.busy())lens.lookAt(landmarkView(lens,site,p.position,aim,walkLens.aspect))
  else lens.lookAt(aim)
  stage.frame(lens,elapsed,!!onStage&&!shot)
  if(task.expanding)frameExpansion(lens,task.siteTime)
  if(task.orchardExpansion){
   const mix=T.MathUtils.smoothstep(task.siteTime,0,.58)*(1-T.MathUtils.smoothstep(task.siteTime,2.68,3.3))
-  const aim=new T.Vector3(-32,.55,-4)
-  const offset=new T.Vector3(0,.75,.66).multiplyScalar(Math.max(17,18/walkLens.aspect))
-  lens.position.lerp(aim.clone().add(offset),mix)
-  lens.lookAt(target.clone().lerp(aim,mix))
+  const orchardAim=scratchA.set(-32,.55,-4)
+  const offset=scratchB.set(0,.75,.66).multiplyScalar(Math.max(17,18/walkLens.aspect))
+  lens.position.lerp(scratchC.copy(orchardAim).add(offset),mix)
+  lens.lookAt(scratchB.copy(target).lerp(orchardAim,mix))
  }
  yardFocus=T.MathUtils.damp(yardFocus,inYard&&(watching||daycare.greeting(t))&&close&&!shot&&!task.action?1:0,5,elapsed)
  if(yardFocus>.001&&close)school.frame(lens,yardFocus,target,walkLens.aspect)
  if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
  if(home.visible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
- if(t>until)el('note').hidden=true
+ if(t>until&&!noteEl.hidden)noteEl.hidden=true
  // Leave input and live updates a frame to run after an expensive software draw.
  if(software&&slowDraw&&elapsed>.08&&!trick)slowDraw=false
  else{

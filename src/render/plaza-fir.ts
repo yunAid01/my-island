@@ -21,14 +21,14 @@ export function firBlocksNursery(camera:T.Vector3,walker:T.Vector3){
  const h=walker.y+1.15+t*(camera.y-walker.y-1.15)
  return Math.hypot(walker.x+t*dx-base.x,walker.z+t*dz-base.z)<10.5&&h<20&&h>-.5
 }
+const firCenter=new T.Vector3(),firEye=new T.Vector3(),firDir=new T.Vector3(),camPos=new T.Vector3()
 export function frameFir(lens:T.PerspectiveCamera,walker:T.Vector3,amount:number){
- const center=base.clone().add(new T.Vector3(0,7.4,0))
+ firCenter.set(base.x,base.y+7.4,base.z)
  const reach=Math.max(32,18.4/lens.aspect)
- const eye=new T.Vector3(0,.23,1).normalize().multiplyScalar(reach).add(center)
- lens.position.lerp(eye,amount)
- const direction=lens.getWorldDirection(new T.Vector3())
- const aim=direction.multiplyScalar(lens.position.distanceTo(walker)).add(lens.position)
- lens.lookAt(aim.lerp(center,amount))
+ firEye.set(0,.23,1).normalize().multiplyScalar(reach).add(firCenter)
+ lens.position.lerp(firEye,amount)
+ lens.getWorldDirection(firDir).multiplyScalar(lens.position.distanceTo(walker)).add(lens.position)
+ lens.lookAt(firDir.lerp(firCenter,amount))
 }
 
 export function plazaFir(parent:T.Object3D){
@@ -126,8 +126,9 @@ export function plazaFir(parent:T.Object3D){
  let last=-1
  return {
   frame(camera:T.Camera,walker:T.Vector3|undefined,time:number,epochMs=Date.now()){
-   root.visible=!walker||!firBlocksNursery(camera.getWorldPosition(new T.Vector3()),walker)
-    clearance.value=0
+   root.visible=!walker||!firBlocksNursery(camera.getWorldPosition(camPos),walker)
+   clearance.value=0
+   if(!root.visible)return
    if(walker&&walker.distanceToSquared(base)<42**2){
     camera.updateMatrixWorld()
     eye.value.copy(walker)

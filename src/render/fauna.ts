@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {decodeBase64,unpackSignedBytes} from './binary-mesh.ts'
 import {faunaData} from './fauna-data.ts'
 
 export type Fauna=keyof typeof faunaData
@@ -11,9 +12,9 @@ const meshes=new Map<Fauna,T.BufferGeometry>()
 export function fauna(kind:Fauna){
  const existing=meshes.get(kind)
  if(existing)return existing
- const bytes=Uint8Array.from(atob(faunaData[kind]),c=>c.charCodeAt(0))
+ const bytes=decodeBase64(faunaData[kind])
  const count=bytes[0]!,end=1+count*3
- const points=Float32Array.from(bytes.subarray(1,end),v=>v/127-1)
+ const points=unpackSignedBytes(bytes,1,count*3)
  const mesh=new T.BufferGeometry()
  mesh.name=kind==='primaryLeft'?'wing':kind
  mesh.setAttribute('position',new T.BufferAttribute(points,3))

@@ -1,6 +1,6 @@
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
-import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
+import {byteView,decodeZlib,readUint16Array} from './binary-mesh.ts'
 import {groves,homeHeight} from '../world/home.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
@@ -14,8 +14,8 @@ const cache=new Map<Tree,T.BufferGeometry>()
 export function woodlandGeometry(kind:Tree){
  const cached=cache.get(kind)
  if(cached)return cached.clone()
- const bytes=unzlibSync(Uint8Array.from(atob(woodlandData[kind]),c=>c.charCodeAt(0)))
- const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ const bytes=decodeZlib(woodlandData[kind])
+ const view=byteView(bytes)
  const n=view.getUint16(0,true)
  const position=new Float32Array(n*3),color=new Uint8Array(n*3),paint=new T.Color()
  // Three fixed-point coordinates and three bytes of sRGB per vertex,
@@ -29,8 +29,7 @@ export function woodlandGeometry(kind:Tree){
   color[3*i+1]=Math.round(255*light*paint.g)
   color[3*i+2]=Math.round(255*light*paint.b)
  }
- const index=new Uint16Array((bytes.length-at)/2)
- for(let i=0;i<index.length;i++)index[i]=view.getUint16(at+2*i,true)
+ const index=readUint16Array(view,at,(bytes.length-at)/2)
  const mesh=new T.BufferGeometry()
  mesh.setAttribute('position',new T.BufferAttribute(position,3))
  mesh.setAttribute('color',new T.BufferAttribute(color,3,true))
