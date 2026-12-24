@@ -37,7 +37,7 @@ test('garden footprints and every existing entrance remain reachable for empty a
  for(const sites of [readPark(null).sites,['wheel','carousel','ship','wheel']]){
   const ok=(x,z)=>parkClear(x,z,sites)&&parkEntryClear(x,z,id=>id>=4||!!sites[id])
   const dock={x:0,z:13}
-  for(const id of [0,1,2,3,4,6,7,8,10,11,12,13,14,15,16]){
+  for(const id of [0,1,2,3,4,6,7,8,10,11,12,13,14,15,16,17,18]){
       const p=parkGoal(id);assert.ok(ok(p.x,p.z),String(id))
    for(const [a,b] of [[dock,p],[p,dock]]){
     const path=gardenRoute(a,b,ok);assert.ok(path.length,String(id))

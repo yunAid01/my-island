@@ -4,6 +4,7 @@ import {parkTreeBlocked} from './park-timber.ts'
 import {petParkSite,petParkBlocked} from './park-pet-play.ts'
 import {hauntedGoal,hauntedBlocked} from './park-haunt.ts'
 import {railGoal,railBlocked} from './park-rail.ts'
+import {zooGoal,flowerGoal,zooBlocked,flowerBlocked} from './park-zones.ts'
 import type {SnackKind} from './snack.ts'
 
 export const price={wheel:30,carousel:20,ship:25} as const
@@ -25,6 +26,8 @@ export function parkGoal(i:number){
  if(i===petParkSite.site)return {...petParkSite.goal}
  if(i===13)return hauntedGoal
  if(i===15)return railGoal
+ if(i===16)return {...zooGoal}
+ if(i===17)return {...flowerGoal}
  const ride=landmark(i)
  if(ride)return {x:ride.x,z:ride.z+ride.radius+1.3}
  if(i===6)return {x:22.5,z:2.91}
@@ -39,7 +42,7 @@ export function parkClear(x:number,z:number,sites?:readonly (RideKind|null)[]){
  const ax=Math.abs(x)
  if(x>63)return gardenWalkable(x,z)
  if(gardenBridgeBlocked(x,z))return false
- if(ax>63||z< -70||z>14||hauntedBlocked(x,z)||railBlocked(x,z)||petParkBlocked(x,z))return false
+ if(ax>63||z< -70||z>14||hauntedBlocked(x,z)||railBlocked(x,z)||petParkBlocked(x,z)||zooBlocked(x,z)||flowerBlocked(x,z))return false
  if(landmarks.some(r=>(x-r.x)**2+(z-r.z)**2<=r.radius*r.radius))return false
  if(x> -35&&x< -30&&z> -21&&z< -5)return false
  if(ax<7.24&&Math.abs(z+25)<4.7||Math.hypot(x-26,z+23)<4.38)return false

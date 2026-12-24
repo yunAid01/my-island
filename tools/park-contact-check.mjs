@@ -34,7 +34,7 @@ const {outputFiles}=await build({stdin:{contents:`
   return park.point().position.toArray()
  }
  window.crossGate=()=>{
-  root.querySelector('[data-park-go="16"]').click()
+  root.querySelector('[data-park-go="18"]').click()
   let frames=0,bridge,px=0
   while(!document.querySelector('#parkCard[open]')&&frames++<1000){
    const a=park.point().position.clone();step();const p=park.point().position
@@ -82,6 +82,22 @@ try{
    assert.ok(Math.hypot(crossed.p[0]-103,crossed.p[2]+5)<.03)
    await writeFile('.local-only/park-contact-gate-'+width+'.png',Buffer.from(crossed.bridge.capture,'base64'))
    delete crossed.bridge.capture
+   await page.locator('#parkCard [data-park-close]').click()
+   const menu=page.locator('[data-park-menu]')
+   await menu.click()
+   assert.equal(await menu.getAttribute('aria-expanded'),'false')
+   await menu.click()
+   assert.equal(await menu.getAttribute('aria-expanded'),'true')
+   const zoo=await page.evaluate(()=>window.goUntilDialog(16))
+   assert.ok(Math.hypot(zoo.p[0]+49.3,zoo.p[2]-4.8)<.05,JSON.stringify(zoo))
+   assert.match(await page.locator('#parkCard').innerText(),/꾸버 동물원/)
+   await writeFile('.local-only/park-zoo-'+width+'.png',Buffer.from(await page.evaluate(()=>window.photo()),'base64'))
+   await page.locator('#parkCard [data-park-close]').click()
+   const flowers=await page.evaluate(()=>window.goUntilDialog(17))
+   assert.ok(Math.hypot(flowers.p[0]-56.3,flowers.p[2]-8.8)<.05,JSON.stringify(flowers))
+   assert.match(await page.locator('#parkCard').innerText(),/꽃 축제/)
+   await writeFile('.local-only/park-flowers-'+width+'.png',Buffer.from(await page.evaluate(()=>window.photo()),'base64'))
+   console.log(width,JSON.stringify({zoo,flowers}))
    assert.deepEqual(errors,[])
    console.log(width,JSON.stringify({arrival,stopped,returned,crossed}))
   }finally{await page.close()}

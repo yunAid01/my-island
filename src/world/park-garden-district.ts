@@ -2,7 +2,7 @@ import {solidRect} from './park-contact.ts'
 import {route} from './footpath.ts'
 // First actual expansion: a garden peninsula linked by a broad boardwalk.
 // Coordinates are additive; existing park plots, rides and stored IDs never move.
-export const gardenSite={site:16,x:103,z:-9,goal:{x:103,z:-5}} as const
+export const gardenSite={site:18,x:103,z:-9,goal:{x:103,z:-5}} as const
 export const gardenLand={x:99,z:-6,rx:24,rz:23} as const
 export const gardenBridge={left:60,right:85,z:0,half:3.5} as const
 export const gardenBeds=[{x:91,z:-18,w:10,d:5},{x:91,z:10,w:10,d:5},{x:106,z:9,w:8,d:4},{x:113,z:-17,w:6,d:4}] as const

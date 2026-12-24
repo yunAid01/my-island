@@ -26,7 +26,7 @@ try{
    await page.waitForSelector('#game:visible',{timeout:120000})
    await page.click('#play');await page.click('#visitPark')
    await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
-   await page.click('[data-park-go="16"]')
+   await page.click('[data-park-go="18"]')
    await page.waitForSelector('#funfair .act:has-text("걷기 중지")',{timeout:15000})
    await page.waitForSelector('#parkCard [data-garden-watch]',{timeout:180000})
    await page.screenshot({path:'.local-only/garden-arrival-'+width+'.png'})

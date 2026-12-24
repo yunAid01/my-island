@@ -26,7 +26,7 @@ const {outputFiles}=await build({stdin:{contents:`
  }
  window.garden=()=>{
   const before=snap(false),after=snap(true)
-  root.querySelector('[data-park-go="16"]').click()
+  root.querySelector('[data-park-go="18"]').click()
   let frames=0,maxStep=0
   while(!document.querySelector('#parkCard[open]')&&frames++<800){
    const a=park.point().position.clone();step();const p=park.point().position

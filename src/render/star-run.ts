@@ -28,6 +28,36 @@ function strut(root:T.Group,c:number,a:T.Vector3,b:T.Vector3,r:number){
  const part=shape(root,pipe,c,p.x,p.y,p.z,r,axis.length(),r)
  part.quaternion.setFromUnitVectors(up,axis.normalize())
 }
+// What a real lift-hill coaster needs to read true: a chain with dogs up the
+// lift, anti-rollback ratchet teeth, a stepped maintenance catwalk with a
+// handrail beside it, and brake fins before the station.
+const liftFrom=5,liftTo=48.5,brakeFrom=226,brakeTo=242
+function liftAndBrakes(root:T.Group){
+ const chain=0x3d3a38,ratchet=0x7d8589,brake=0xc9783c,walk=0x9a7650
+ for(let d=liftFrom;d<liftTo;d+=.34){
+  const {local,q}=frame(d)
+  const p=local(0,-.05)
+  shape(root,beam,chain,p.x,p.y,p.z,.16,.07,.3).quaternion.copy(q)
+  const t=local(0,.04)
+  if(Math.round(d/.34)%3===0)shape(root,beam,ratchet,t.x,t.y,t.z,.07,.1,.06).quaternion.copy(q)
+ }
+ for(let d=liftFrom;d<liftTo;d+=.6){
+  const {local,q}=frame(d)
+  const plank=local(1.28,-.16)
+  shape(root,beam,walk,plank.x,plank.y,plank.z,.62,.06,.56).quaternion.copy(q)
+  if(Math.round(d/.6)%2===0){
+   strut(root,ledger,local(1.56,-.16),local(1.56,.82),.026)
+   strut(root,ledger,local(.98,-.36),local(1.56,-.17),.03)
+  }
+ }
+ const rail=[] as T.Vector3[]
+ for(let d=liftFrom;d<=liftTo;d+=1.2)rail.push(frame(d).local(1.56,.82))
+ shape(root,new T.TubeGeometry(new T.CatmullRomCurve3(rail),rail.length*3,.03,6),ledger,0,0,0)
+ for(let d=brakeFrom;d<brakeTo;d+=.9){
+  const {local,q}=frame(d)
+  for(const s of sides){const f=local(s*.2,.03);shape(root,beam,brake,f.x,f.y,f.z,.035,.16,.7).quaternion.copy(q)}
+ }
+}
 type Bent={foot:T.Vector3,height:number,line:string}
 // Square lattice towers under every pier and braced timber walls between
 // neighbours on the same footing line: posts, ledgers every 1.5 m and X braces.
@@ -89,6 +119,7 @@ function course(parent:T.Scene){
   bents.push({foot,height:Math.max(1.2,Math.min(y,top.y-.3)),line:z< -29?'n':z>12?'s':x<0?'w':'e'})
  }
  trestle(root,bents)
+ liftAndBrakes(root)
  batch(root)
  for(const [i,line] of spine.entries()){
   const g=new T.TubeGeometry(new T.CatmullRomCurve3(line,true),n*2,i===2?.143:.085,8,true)

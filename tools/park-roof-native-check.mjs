@@ -33,7 +33,7 @@ const {outputFiles}=await build({stdin:{contents:`
   glb.position.copy(native.position);scene.add(glb)
   let triangles=0;glb.traverse(o=>{if(o instanceof T.Mesh)triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3})
   let frames=0,maxStep=0
-  root.querySelector('[data-park-go="16"]').click()
+  root.querySelector('[data-park-go="18"]').click()
   while(!document.querySelector('#parkCard[open]')&&frames++<800){
    const a=park.point().position.clone();step();const p=park.point().position
    maxStep=Math.max(maxStep,p.distanceTo(a));if(!parkClear(p.x,p.z))throw Error('blocked step '+p.toArray())
