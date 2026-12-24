@@ -431,7 +431,15 @@ try{
   await page.waitForSelector('#studio[open]')
   await page.screenshot({path:'screen-tools-'+width+'.jpg'})
   await page.click('[data-job="tab3"]')
-  await page.click('[data-job="bait0"]')
+  try{
+   await page.click('[data-job="bait0"]')
+  }catch(error){
+   console.error('mile shop failure',width,await page.evaluate(()=>({walking:document.querySelector('#game')?.classList.contains('walking'),
+    note:document.querySelector('#note')?.textContent,studio:document.querySelector('#studio')?.open})).catch(()=>null))
+   await page.screenshot({path:'screen-mile-shop-failure-'+width+'.jpg'}).catch(()=>{})
+   throw error
+  }
+  console.log('mile shop reached and purchased bait',width)
   await page.click('[data-job="axe0"]')
   assert.equal(await page.isDisabled('[data-job="axe0"]'),true)
   await page.click('[data-job="tab0"]')

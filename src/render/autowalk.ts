@@ -3,7 +3,7 @@ import {islandPaths} from '../world/island-paths.ts'
 import {islandTrees,treeBlocked} from '../world/island-trees.ts'
 import type {Group} from 'three'
 import {skylineSite,skylineBlocked} from '../world/skyline.ts'
-import {route,stride,checkedStride} from '../world/footpath.ts'
+import {route,stride,checkedStride,bufferedRoute} from '../world/footpath.ts'
 import {stageSeats} from '../world/concert.ts'
 import {walkingGround,landing} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
@@ -47,7 +47,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    for(const dx of [0,-1.26,1.26]){
     const end={x:goal.x+dx,z:goal.z}
     if(!ok(end.x,end.z))continue
-    const path=route(position,end,ok)
+    const path=bufferedRoute(position,end,ok)
     if(path.length)return path
    }
    return []

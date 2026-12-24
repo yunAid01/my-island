@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {route,stride,checkedStride} from '../src/world/footpath.ts'
+import {route,stride,checkedStride,bufferedRoute} from '../src/world/footpath.ts'
 import {ground,landing,span} from '../src/world/journey.ts'
 import {trees} from '../src/world/walk.ts'
 import {settle} from '../src/world/community.ts'
@@ -41,4 +41,20 @@ test('a newly obstructed path is rejected before consuming waypoints or moving t
  const start={x:0,z:0}
  assert.equal(checkedStride(start,path,4,(x,z)=>!(x===2&&z>.4)),null)
  assert.deepEqual(path,[{x:2,z:0},{x:2,z:2}])
+})
+
+test('shop-corner routing leaves collision clearance even when frames sample between planner samples',()=>{
+ const ok=(x,z)=>!(Math.abs(x-10)<2.65&&Math.abs(z-7.4)<1.52)
+ const a={x:.86,z:1.6},b={x:10,z:10}
+ for(const dt of [.019,.046,.11,.25,.5,.96]){
+  const path=bufferedRoute(a,b,ok)
+  assert.ok(path.length>1)
+  let p=a,n=0
+  while(path.length&&n++<1000){
+   const q=checkedStride(p,path,dt*6.6,ok)
+   assert.ok(q,'frame '+dt+' should not stop at the shop corner')
+   p=q
+  }
+  assert.deepEqual(p,b)
+ }
 })
