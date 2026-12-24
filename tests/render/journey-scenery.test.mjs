@@ -26,7 +26,12 @@ test('the sea moves with time and foams around every pier',()=>{
  assert.match(shader.fragmentShader,/vec2\(20\.0,0\.0\)/)
  assert.doesNotMatch(shader.fragmentShader+shader.vertexShader,/\b(patch|sample|filter|input|output)\b/)
 })
-test('the journey train has a glazed panorama car with a seat for the traveller',async()=>{
+test('the journey train has a glazed panorama car with a seat for the traveller',async t=>{
+ // Station signs paint onto a canvas; a tiny stand-in is enough here.
+ const ctx=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:10}):()=>{},set:()=>true})
+ const original=globalThis.document
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})}
+ t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document})
  const {cityTrain}=await import('../../src/render/city-train.ts')
  const {Box3,Vector3}=await import('three')
  const train=cityTrain(3,1),seat=train.userData.seat,glass=train.getObjectByName('city-train-panorama')
