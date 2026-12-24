@@ -49,6 +49,10 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'bait')){
+  if(!fields(s.bait,['selected','stock'])||!natural(s.bait.selected)||s.bait.selected>3||!fixed(s.bait.stock,3))return false
+  keys.push('bait')
+ }
  if(Object.hasOwn(s,'aquarium')){
   if(!natural(s.aquarium)||s.aquarium>2)return false
   keys.push('aquarium')

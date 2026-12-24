@@ -1,6 +1,7 @@
 import {fruits,type FruitKind} from '../world/snack.ts'
 import {visitShop} from './shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
+import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../world/bait.ts'
 import type {Settlement} from '../world/settlement.ts'
 
 type Shop={
@@ -8,6 +9,11 @@ type Shop={
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
 }
 const worm='<path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke-width="11"/><path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke="#ff957b" stroke-width="8"/><path d="m12 22-3 4m10-4 2 4m4-13 5 2"/><circle cx="36" cy="9" r=".95"/>'
+const upgrades=[
+ '<circle cx="16" cy="23" r="10" fill="#e9c181"/><circle cx="29" cy="16" r="7" fill="#f5da98"/><path d="M10 23l5 2m13-10 4 1m-11 13 4-2" stroke="#ad7746"/>',
+ '<path d="M8 29Q4 12 24 9T32 28L37 33 29 35 26 27Q17 36 8 29Z" fill="#f49a88"/><path d="M21 10l-6 15m13-13-8 17m10-12-5 12"/><circle cx="8" cy="20" r="1.5"/>',
+ '<path d="M22 4L27 14 38 22 27 28 22 40 17 28 6 22 17 14Z" fill="#8bc5e9"/><circle cx="22" cy="22" r="8" fill="#fff7d9"/><path d="M2 7h7M5 3v8M34 37h7M38 34v7" stroke="#c78d39"/>'
+]
 const leaf='<path d="M22 14l3-9m-1 6Q13 13 11 3Q22 1 24 11" fill="#7bae4b"/>'
 const art=[leaf+'<path d="M22 14C7 6 2 26 13 37Q17 41 22 38Q30 43 35 34C43 18 34 8 22 14Z" fill="#ee6055"/><path stroke="#fffbd3" d="M13 19q-3 2-2 7"/>',
  '<ellipse cx="22" cy="25" rx="17" ry="14" fill="#ffac2c"/>'+leaf+'<path stroke="#fff1b9" d="M15 18q-4 1-5 6"/>',
@@ -23,6 +29,8 @@ export function provisions(ctx:Shop){
  #baitShop::backdrop{background:#1d242966}
  #baitShop section{display:flex;align-items:center;gap:6px;padding:8px 1px;border-bottom:1px dashed #dcc49d}
  #baitShop strong{font-size:15px;flex:1}#baitShop small{display:block;margin-top:3px;font-weight:600}
+ #baitShop section{flex-wrap:wrap}#baitShop strong{min-width:100px}
+ #baitShop [data-select-bait][aria-pressed=true]{background:#ffdc87;color:#704529}
  #baitShop .title{font-size:19px;color:#246550}
  #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:18px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
  #baitShop [data-eat],#baitShop [data-close]{color:#704529;background:#ffdc87}
@@ -69,6 +77,30 @@ export function provisions(ctx:Shop){
    if(ctx.locked()||!buyWorms(home,n))return paint('잔액과 저장 상태를 확인해 줘.')
    ctx.save();paint('지렁이 '+n+'마리를 담았어. 지금 '+home.worms+'마리야!')
   },locked||home.miles<n*baitPrice)
+  function equipBait(row:HTMLElement,i:number){
+   const active=selectedBait(home)===i
+   button(row,active?'선택됨':'사용','selectBait',String(i),()=>{
+    if(ctx.locked()||!selectBait(home,i))return paint('미끼를 먼저 준비해 줘.')
+    ctx.save();paint(baitKinds[i]!.name+'를 선택했어!')
+   },locked||active||i!==0&&!baitCount(home,i))
+   const b=row.querySelector('[data-select-bait]')!
+   b.setAttribute('aria-pressed',String(active))
+  }
+  w.querySelector('small')!.append(' · 희귀 8%')
+  equipBait(w,0)
+  for(let i=1;i<baitKinds.length;i++){
+   const kind=baitKinds[i]!,count=baitCount(home,i)
+   const item=row(upgrades[i-1]!,kind.name+' × '+count,'한 마리 '+kind.price+'마일 · 희귀 '+Math.round(kind.rare*100)+'%')
+   button(item,'1개 · '+kind.price,'specialBait',String(i),()=>{
+    if(ctx.locked()||!buyBait(home,i,1))return paint('잔액과 저장 상태를 확인해 줘.')
+    ctx.save();paint(kind.name+'를 샀어. 사용 버튼을 눌러 선택할 수 있어.')
+   },locked||home.miles<kind.price)
+   equipBait(item,i)
+  }
+  const explanation=document.createElement('p')
+  explanation.textContent='희귀 확률은 물고기를 실제로 낚았을 때 기준이야. 던질 때 선택한 미끼 하나가 소모돼.'
+  explanation.style.cssText='font-size:12px;line-height:1.5;color:#83552d'
+  menu.append(explanation)
   for(const [i,f] of fruitTrees.entries()){
    const stock=home.fruit?.[i]??0
    const item=row(art[i]!,f.name+' × '+stock,'한 개 '+f.sale+'마일')

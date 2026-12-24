@@ -10,6 +10,7 @@ import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
 import {Cast,choose,fish,record} from '../world/fishing.ts'
+import {selectedBait} from '../world/bait.ts'
 import type {FishingPose} from '../world/pair.ts'
 import {tideLine,heave} from '../world/marina.ts'
 import {harbor} from '../world/harbor.ts'
@@ -56,6 +57,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  let insect:number|undefined
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
+ let castBait=0
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
@@ -70,7 +72,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   cast=null;result=hit?'caught':'miss';end=now+(hit?catchSeconds:1.1)
   if(!hit){el('hookHint').textContent='앗, 놓쳤어! 다시 도전해 봐.';return}
   const hour=(new Date().getUTCHours()+9)%24
-  const f=choose(ctx.region(),hour,Math.random())!
+  const f=choose(ctx.region(),hour,Math.random(),net?0:castBait)!
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
@@ -169,7 +171,10 @@ export function fishing(scene:T.Scene,ctx:Context){
    finish(target.distance<1.85);return
   }
   if(!spot)return
+  if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
+  const quality=selectedBait(ctx.inventory())
   if(!ctx.bait()){ctx.restock();return}
+  castBait=quality
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random())
   hud.classList.add('fishing')

@@ -1,5 +1,6 @@
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
+import {validBait,consumeBait,type BaitStock} from './bait.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 import {bedsPerField,plotCenters} from './fields.ts'
@@ -27,7 +28,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects
+ decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -46,6 +47,7 @@ export function settlement(data:string|null):Settlement{
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
+  if(!validBait(v.bait))delete v.bait
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
   if(!validOrchard(v.orchard))delete v.orchard
@@ -110,8 +112,7 @@ export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
   case 'bait':
    return buyWorms(s,1)
   case 'cast':
-   if(!s.worms)return false
-   s.worms--;break
+   return consumeBait(s)
   case 'letter':
    if(s.rest>now||s.letter===i)return false
    if(s.letter<0)s.letter=i

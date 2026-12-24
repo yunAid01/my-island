@@ -168,8 +168,17 @@ export function workshop(ctx:Host){
   host.querySelector('h3')!.after(entry,village)
  }
  function spend(type:'cast'|'loot'|'letter',i=0,miles?:number){
+  if(type==='cast'&&ctx.profile?.locked())return false
+  const before=type==='cast'?{worms:s.worms,bait:s.bait?structuredClone(s.bait):undefined}:undefined
   if(!perform(s,{type,i,miles},Date.now()))return false
-  save();return true
+  if(!save()&&before){
+   // Do not start a cast whose bait could not be stored for this device.
+   s.worms=before.worms
+   if(before.bait)s.bait=before.bait
+   else delete s.bait
+   return false
+  }
+  return true
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
  function inventory(){return s}
