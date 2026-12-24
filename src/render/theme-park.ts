@@ -2,6 +2,8 @@ import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
 import {starRun} from './star-run.ts'
 import {mailNames} from '../world/mailbox.ts'
 import * as T from 'three'
+import {parkFootstep} from '../world/park-contact.ts'
+import {activePlotBlocked,emptySign} from '../world/park-footprints.ts'
 import {stride} from '../world/footpath.ts'
 import {workStance,atWorkReach,frontWorkView,angleDelta} from '../world/work-stance.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
@@ -61,7 +63,7 @@ function site(parent:T.Scene,x:number,z:number){
   box(sign,0x794538,d*.64,.64,0,.142,1.32,.142)
   box(sign,0xffd465,d*.64,1.53,0,.175,.21,.175)
  }
- box(sign,0x197768,0,.98,.11,2.17,1.04,.17)
+ box(sign,0x197768,emptySign.x,.98,emptySign.z,emptySign.w,1.04,emptySign.d)
  for(const d of [0,1])box(sign,0xfff5c6,0,1,.225,d?.15:.64,d?.64:.15,.076)
  batch(sign)
  emptyRideGarden(sign,x<0?0:2)
@@ -132,7 +134,7 @@ export function themePark(ctx:Options){
  let path:ReturnType<typeof route>=[],watchPets=false,watchGarden=false
  const eye=new T.Vector3(),look=new T.Vector3(),focus=new T.Vector3()
  const entryActive=(site:number)=>site>=4||!!park.sites[site]
- const walkClear=(x:number,z:number)=>parkClear(x,z)&&parkEntryClear(x,z,entryActive)
+ const walkClear=(x:number,z:number)=>parkClear(x,z,park.sites)&&parkEntryClear(x,z,entryActive)
  const open=()=>!ui.hud.hidden
  function save(){
   try{islandStorage.setItem(key,JSON.stringify(park));temporary=false}
@@ -315,6 +317,8 @@ export function themePark(ctx:Options){
   return active&&mode==='race'?{...active,bumper:world!.rink.packet()}:active
  }
  function install(i:number,kind:RideKind|null){
+  const pad=parkPads[i],p=actor.root.position
+  if(kind&&pad&&activePlotBlocked(p.x-pad.x,p.z-pad.z)){message('안전선 밖으로 나온 뒤 놀이기구를 지어 주세요.');go(i);return}
   if(!changeRide(park,i,kind))return
   save()
   target=i
@@ -449,8 +453,8 @@ export function themePark(ctx:Options){
   if(n>.1){
    watchPets=false;watchGarden=false
    destination=-1;path=[]
-   if(walkClear(p.x+x*distance,p.z))p.x+=x*distance
-   if(walkClear(p.x,p.z+z*distance))p.z+=z*distance
+   const next=parkFootstep(p,x*distance,z*distance,walkClear)
+   p.x=next.x;p.z=next.z
   }else if(destination>=0){
    const q=stride(p,path,dt*(destination>=10||Math.abs(p.x)>37||p.z< -35?14:10))
    p.set(q.x,.04,q.z)

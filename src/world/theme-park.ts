@@ -1,5 +1,6 @@
+import {activePlotBlocked,emptyPlotBlocked,promenadeBlocked} from './park-footprints.ts'
 import {gardenSite,gardenWalkable,gardenBridgeBlocked} from './park-garden-district.ts'
-import {parkTrees} from './park-timber.ts'
+import {parkTreeBlocked} from './park-timber.ts'
 import {petParkSite,petParkBlocked} from './park-pet-play.ts'
 import {hauntedGoal,hauntedBlocked} from './park-haunt.ts'
 import {railGoal,railBlocked} from './park-rail.ts'
@@ -32,7 +33,7 @@ export function parkGoal(i:number){
  const pad=parkPads[i]
  return pad?{x:pad.x-Math.sign(pad.x)*2,z:pad.z+5.5}:{x:0,z:2.55}
 }
-export function parkClear(x:number,z:number){
+export function parkClear(x:number,z:number,sites?:readonly (RideKind|null)[]){
  // Keep the original rides and promenade. New paths go around the carts,
  // the old north garden, the west station, the palace and the splash fountain.
  const ax=Math.abs(x)
@@ -45,15 +46,14 @@ export function parkClear(x:number,z:number){
  if(Math.abs(x-30.8)<1.45&&Math.abs(z+12.5)<1.35)return false
  if(Math.hypot(x-boardHouse.x,z-boardHouse.z)<=2.08)return false
  if(Math.abs(ax-20.24)<1.54&&Math.abs(z-2.91)<1.64)return false
- if(Math.abs(z+15.78)<1.26&&ax<20.07||Math.abs(ax-21.34)<.86&&Math.abs(z+7.12)<4.09)return false
- if(Math.abs(ax-19.83)<1.02&&Math.abs(z-7.91)<4.08)return false
- if(parkTrees.some(tree=>Math.abs(tree.x-x)<.98&&Math.abs(tree.z-z)<.98))return false
- // Round only the unused corners of the circular ride pads. A sharp corner
- // forced the cart-to-pier route to detour behind the entire bumper rink.
- return !(ax<9.03&&Math.abs(z+5)<6.56)&&parkPads.every(p=>{
-  const dx=Math.abs(x-p.x),dz=Math.abs(z-p.z)
-  return dx>5.02||dz>5.12||dx>4.16&&dz>4.16
- })
+ if(promenadeBlocked(x,z))return false
+
+ if(parkTreeBlocked(x,z))return false
+ // Static callers (NPC and scenery placement) reserve all possible ride pads.
+ // A player actually visiting sees the current plot: bare grass and stone
+ // are walkable, whereas the sign and flower pots are solid.
+ return !(ax<9.03&&Math.abs(z+5)<6.56)&&parkPads.every((p,i)=>
+  sites&&sites[i]===null?!emptyPlotBlocked(x-p.x,z-p.z):!activePlotBlocked(x-p.x,z-p.z))
 }
 export const concessions=[
  {kind:'popcorn',label:'버터 팝콘',cost:2},

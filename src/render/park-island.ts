@@ -5,7 +5,8 @@ import {cut} from './transport.ts'
 import {carve} from './carvings.ts'
 import {woodlandGeometry} from './woodland.ts'
 import {treeFall} from './settlement-view.ts'
-import {gardenConnector} from '../world/park-garden-district.ts'
+import {gardenConnectorArea} from '../world/park-garden-district.ts'
+import {promenadePlanters,buntingPosts} from '../world/park-footprints.ts'
 import {parkTrees} from '../world/park-timber.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -175,7 +176,7 @@ function shore(root:T.Group){
   for(let i=0;i<6000&&spots.length<3200;i++){
    const x=Math.sin(i*3.1731)*24634.6345,z=Math.sin(i*5.9123)*12345.6789
    const px=(x-Math.floor(x)-.5)*130,pz=(z-Math.floor(z)-.5)*86-28
-   if(radius(px,pz)>.95||Math.abs(px)<20&&Math.abs(pz)<15.5||near(px,pz))continue
+   if(radius(px,pz)>.95||Math.abs(px)<20&&Math.abs(pz)<15.5||near(px,pz)||gardenConnectorArea(px,pz,.35))continue
    const size=.75+.6*((i*7)%10)/10
    spots.push(m.compose(new T.Vector3(px,-.106,pz),turn.setFromAxisAngle(up,i*1.7),new T.Vector3(size,size*(.8+.4*((i*3)%5)/5),size)).clone())
   }
@@ -187,7 +188,7 @@ function shore(root:T.Group){
   for(let i=0;i<4200;i++){
    const x=Math.sin(i*12.9898)*43758.5453,z=Math.sin(i*78.233)*9631.5347
    const px=(x-Math.floor(x)-.5)*134,pz=(z-Math.floor(z)-.5)*90-28
-   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17)continue
+   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17||gardenConnectorArea(px,pz,.2))continue
    const color=shades[i%4]!,a=i*2.39996,k=.09+(i%7)*.022
    for(let b=-1;b<=1;b++){
     const angle=a+b*.7,dx=Math.cos(angle)*k,dz=Math.sin(angle)*k
@@ -423,12 +424,7 @@ function gardens(root:T.Group){
    }
   }
  }
- for(const s of sides){
-  strip(13.35*s,-15.29,5.86,1.026)
-  strip(s*5.358,15.478,4.286,1.133)
-  strip(s*21.34,-7.118,.571,6.914)
-  strip(s*19.832,7.91,.978,6.822)
- }
+ for(const p of promenadePlanters)strip(p.x,p.z,p.w,p.d)
  root.add(paint(beds,'park-planters'))
  const tmp=new T.Object3D()
  function plants(kind:'marigold'|'starcup',places:typeof blossoms){
@@ -499,7 +495,7 @@ function forestBelt(scene:T.Scene){
   for(let k=0;k<18;k++){const mid=(lo+hi)/2;radius(Math.cos(a)*mid,Math.sin(a)*mid-28)<band?lo=mid:hi=mid}
   const x=Math.cos(a)*lo,z=Math.sin(a)*lo-28
   // Only the lawn strip outside parkClear's walkable box (|x|<=63, -70<=z<=14).
-  if(gardenConnector(x,z))continue
+  if(gardenConnectorArea(x,z,2.8))continue
   if(Math.abs(x)<=63.8&&z>=-70.8&&z<=14.8)continue
   if(Math.abs(x)<16&&z>2)continue
   if(parkTrees.some(t=>Math.hypot(t.x-x,t.z-z)<4.2))continue
@@ -520,8 +516,8 @@ function forestBelt(scene:T.Scene){
 
 function strands(root:T.Group){
  const posts=new T.Group(),lamps=new T.Group(),banners=new T.Group()
- const run=[-19.24,-11.75,-5.875,5.875,11.75,19.24]
- const z=-15.78
+ const run=buntingPosts.map(p=>p.x)
+ const z=buntingPosts[0]!.z
  function light(x:number,y:number,z:number){
   shape(lamps,gem,0xffe382,x,y,z,.224,.301,.224)
   block(posts,navy,x,y-.315,z,.484,.074,.484)

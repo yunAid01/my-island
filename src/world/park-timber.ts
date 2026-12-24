@@ -1,3 +1,4 @@
+import {solidCircle} from './park-contact.ts'
 import {perform,regrowth,type Settlement} from './settlement.ts'
 
 type Point={x:number,z:number}
@@ -22,6 +23,11 @@ export const parkTrees=[-1,1].flatMap(s=>[
  tree(27*s,-49,0,s<0?'maple':'fir',s<0?.357:1.39),
  tree(12*s,-59,Math.PI,s<0?'birch':'willow',.384)
 ]))
+// Measured from the existing authored model's lowest .5 local units: roots
+// of pine/maple/willow, birch's slender trunk and fir's low skirt. Scale the
+// disk with the actual rendered tree, not one fixed square for every species.
+export const parkTreeBaseRadius={pine:1.82,maple:1.82,willow:1.82,birch:.48,fir:.81} as const
+export function parkTreeBlocked(x:number,z:number){return parkTrees.some(t=>solidCircle(x,z,t.x,t.z,parkTreeBaseRadius[t.kind]*t.size))}
 export function treeGoal(i:number){
  const tree=parkTrees[i]!
  return {x:tree.x+2.04*Math.sin(tree.yaw),z:tree.z+2.04*Math.cos(tree.yaw)}

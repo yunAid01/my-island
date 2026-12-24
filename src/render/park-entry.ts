@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {box,group,shape,oval} from './toys.ts'
 import {paint} from './park-island.ts'
-import {parkEntrySide,parkEntryPostOffsets} from '../world/park-entry.ts'
+import {parkEntrySide,parkEntryPostOffsets,parkEntryBase} from '../world/park-entry.ts'
 
 const cream=0xffedc6,gold=0xdcb15d,wood=0x704335,ink=0x354451
 const palettes=[0x2e9f92,0xd26755,0xc89b40,0x8774ba,0x3795b2]
@@ -40,7 +40,7 @@ export function parkEntry(parent:T.Object3D,site:number,x:number,z:number){
  for(const p of parkEntryPostOffsets){
   // Timber-painted uprights, metal bases and brass capital details.
   box(model,wood,p.x,1.15,p.z,.17,2.3,.17)
-  box(model,ink,p.x,.09,p.z,.29,.18,.29)
+  box(model,ink,p.x,.09,p.z,parkEntryBase,.18,parkEntryBase)
   box(model,gold,p.x,.25,p.z,.21,.08,.21)
   box(model,cream,p.x,2.22,p.z,.24,.13,.24)
   box(model,wood,.44,2.28,p.z,1.22,.12,.15)

@@ -1,0 +1,15 @@
+# Park collision first pass
+
+A shared ground-contact helper uses a 0.27 game-unit visitor clearance and rounded rectangle / circular footprints. Low lawn marks and flowers are not added as colliders. The static occupied-ride safety zones are retained (moving-ride swept volume has not been independently audited yet), and no existing placement, ride ID, ticket balance or save format changes.
+
+Reproduced and corrected:
+
+- Before: the world considered `(64.28,0)` walkable while the visible east fence contained 48 solid rail vertices across the bridge. After: both posts and connecting rails skip the physical bridge entrance; the opposite fence remains solid. The overlay tree canopy, hedge and decorative flowers/grass no longer intrude into the deck.
+- Before: `(0,-15.78)`, the empty central bunting passage, was blocked by a continuous invisible band. After: only the actual masonry strips and individual posts block, sharing their positions and dimensions with rendering.
+- Before: empty construction plots blocked paving, sign and planter alike. After: paving/grass is walkable, sign/pots block, and occupied rides retain the previous safety clearance. Buying a ride while inside a plot first walks the visitor to the original construction approach, asking them to select again instead of trapping them inside the new ride.
+- Before: every tree used a square of half-width 0.98, making slender birch approach too distant and larger fir edges penetrable. After: measured model root/low-skirt radii are multiplied by the existing rendered size, including visitor clearance. The canopy support and garden pillar footprints use their actual square bases rather than mismatched circles.
+- Before: a low frame rate could jump past a narrow post because only the endpoint was tested. The manual input path now checks steps at most 0.12 units, with existing wall sliding. Auto routes use a small margin, fixing six previously observed corner cuts across the standard entrance routes.
+
+Local verification: all 15 existing attraction/plot entrances in both empty and occupied-ride configurations, walking to/from the ferry, were checked at every 0.12-unit step. Actual game scene input tests at 1280×720 keyboard and 390×844 joystick started from the original auto-walk plot entrance `(-12,-0.5)`, approached the real planter to approximately `(-12,-3.129)` even in 250 ms frames, retreated to the existing build entrance before constructing, then entered the cleared bridge and reached the garden at `(103,-5)`. Both synthetic-login full app ferry→garden→return runs also passed. Screenshots and browser tests remain local, with no production save access.
+
+Remaining scope: this is not a complete audit of every moving ride, boundary shore, NPC-to-player or networked player collision. Existing active ride exclusion, palace, coaster, train, pool/rink and most building footprints remain conservative pending individual geometry/motion review.
