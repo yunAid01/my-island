@@ -1,7 +1,7 @@
 import type {questProgress} from '../world/hourly-quests.ts'
 import {residentName} from '../world/community.ts'
 import {ids,names} from '../world/terrain.ts'
-import {lifeEvaluationSheet,lifeEvaluationStyle,type LifeEvaluation} from './life-evaluation.ts'
+import {lifeEvaluationSheet,lifeMilestoneSheet,lifeEvaluationStyle,type LifeEvaluation} from './life-evaluation.ts'
 
 type Entries=ReturnType<typeof questProgress>
 type Entry=Entries[number]
@@ -151,9 +151,12 @@ export function questPages(){
     <b>${done.length?'부탁을 모두 마쳤어!':'누구의 부탁을 들어줄까?'}</b>
     꾸익 섬의 주민 메뉴에서 친구에게 인사하고 ‘부탁 받기’를 눌러 봐. 다른 섬에서도 마을 주민과 이야기하면 부탁을 받을 수 있어.</div>`
    const wasOpen=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')?.open??false
-   sheets.innerHTML=(evaluation?lifeEvaluationSheet(evaluation):'')+first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)
+   const journeyOpen=sheets.querySelector<HTMLDetailsElement>('.life-journey')?.open??false
+   sheets.innerHTML=(evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')+first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)
    const rating=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')
    if(rating)rating.open=wasOpen
+   const journey=sheets.querySelector<HTMLDetailsElement>('.life-journey')
+   if(journey)journey.open=journeyOpen
   }
   paint()
   panel.showModal()
