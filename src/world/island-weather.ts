@@ -19,3 +19,11 @@ export function weatherAge(id:Region,seconds:number){
 export function sandStrength(age:number){
  return ease(0,1.55,age)*(1-ease(3.1,5,age))
 }
+
+// Brief visual shower during the existing Amazon wind cycle; shares the
+// deterministic weather clock but changes no walking or encounter rules.
+export function rainStrength(id:Region,seconds:number){
+ if(id!=='amazon')return 0
+ const age=weatherAge(id,seconds)
+ return ease(0,2,age)*(1-ease(15,19,age))
+}

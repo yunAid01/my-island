@@ -31,3 +31,33 @@ export function snowfall(scene:T.Object3D,reduced=typeof matchMedia!=='undefined
  tick(0,0,0)
  return {points,tick}
 }
+
+// The same periodic world field as snow, drawn in one line batch. A shower
+// moves the rain downward/with wind rather than the character or the camera.
+export function rainfall(scene:T.Object3D,reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const count=reduced?200:560
+ const geometry=new T.BufferGeometry(),positions=new Float32Array(count*6)
+ const attr=new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage)
+ geometry.setAttribute('position',attr)
+ const material=new T.LineBasicMaterial({color:0xc3edff,transparent:true,opacity:0,depthWrite:false})
+ const lines=new T.LineSegments(geometry,material)
+ lines.name='world-rainfall';lines.frustumCulled=false;lines.visible=false
+ scene.add(lines)
+ let seed=66701
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const data=Array.from({length:count},()=>({x:random()*extent-half,z:random()*extent-half,y:random()*16,speed:8+4*random(),length:.34+.36*random()}))
+ function tick(seconds:number,x:number,z:number,strength:number){
+  lines.visible=strength>.001
+  if(!lines.visible)return
+  material.opacity=strength*(reduced?.42:.68)
+  const t=seconds*(reduced?.35:1)
+  for(let i=0;i<count;i++){
+   const p=data[i]!,n=i*6
+   const u=wrap(p.x+.72*t,x),v=wrap(p.z+.29*t,z),y=mod(p.y-t*p.speed,16)-1
+   positions[n]=u;positions[n+1]=y;positions[n+2]=v
+   positions[n+3]=u-p.length*.72/p.speed;positions[n+4]=y+p.length;positions[n+5]=v-p.length*.29/p.speed
+  }
+  attr.needsUpdate=true
+ }
+ return {lines,tick}
+}

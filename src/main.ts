@@ -1,4 +1,4 @@
-import {snowfall} from './render/snowfall.ts'
+import {snowfall,rainfall} from './render/snowfall.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
@@ -98,7 +98,7 @@ import {petTeams} from './render/pet-teams.ts'
 import {petMirror} from './render/pet-mirror.ts'
 import {contactShade,daylight} from './render/daylight.ts'
 import {community} from './render/community.ts'
-import {weatherClock} from './world/island-weather.ts'
+import {weatherClock,rainStrength} from './world/island-weather.ts'
 import {phenomenon,settle} from './world/community.ts'
 import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
@@ -334,6 +334,7 @@ function score(){
 el('again').onclick=()=>{bag.clear();saveGifts();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
 const {points:flakes,tick:tickSnowfall}=snowfall(scene)
+const {tick:tickRainfall}=rainfall(scene)
 const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
@@ -875,6 +876,7 @@ function frame(){
   notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
  })
  if(flakes.visible)tickSnowfall(t,p.position.x,p.position.z)
+ tickRainfall(t,p.position.x,p.position.z,sailing||tour.visible()?0:rainStrength(id,worldTime))
  conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
  groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
  const trick=tricks.view(t)
