@@ -48,6 +48,7 @@ export type Livery=ReturnType<typeof livery>
 const {cos,sin,abs,floor,PI}=Math
 const frac=(t:number)=>t-floor(t)-.5
 const ramp=(v:number,center:number,r:number)=>Math.min(1,Math.max(0,.5+(v-center)/r))
+const bell=(t:number)=>Math.exp(-t*t)
 // A bilateral flank chart in body-station coordinates. The markings follow the
 // spine in motion, with no seam down the dorsal ridge or loose decals.
 export function scales(p:Livery){
@@ -119,6 +120,62 @@ export function scales(p:Livery){
  }
  const texture=new T.DataTexture(data,w,h)
  texture.colorSpace=T.SRGBColorSpace
+ texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
+ texture.generateMipmaps=true;texture.needsUpdate=true
+ return texture
+}
+// Tangent-space relief on the same flank chart as scales(): the gill cover
+// rim, a pored lateral line and raised overlapping scale rows. The height
+// field follows the colour layout so highlights sit on the painted edges.
+export function relief(p:Livery){
+ const w=256,h=128,height=new Float32Array(w*h),data=new Uint8Array(w*h*4)
+ const wing=p.kind==='ray'||p.kind==='flat'
+ const plated=['bream','carp','trout','guppy','gar'].includes(p.kind)
+ const smooth=p.kind==='eel'||p.kind==='catfish'||p.kind==='puffer'||p.kind==='angler'
+ const rows=p.kind==='carp'?7:9,columns=p.kind==='carp'?15:19
+ const phase=p.variation*2*PI
+ const gill=p.kind==='horse'?.31:p.kind==='eel'?.16:.225
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=(i+.5)/w,y=(j+.5)/h
+  let z=0
+  if(!wing){
+   // Operculum: a crescent lip that overhangs the flank just behind it.
+   const bow=gill+.035*Math.cos((y-.5)*PI*2.1)
+   const d=x-bow
+   if(Math.abs(y-.5)<.43)z+=d<0?.55*bell((d+.012)/.02):-.38*bell(d/.014)
+   // Lateral line with a pore every few scales.
+   const line=.62+.018*sin(phase+x*6)
+   const along=ramp(x,gill+.04,.05)*(1-ramp(x,.9,.08))
+   const groove=bell((y-line)/.009)
+   const pore=.5+.5*cos(x*columns*2*PI)
+   z-=along*groove*(.25+.35*pore*pore)
+  }
+  if(plated&&x>.245&&x<.93){
+   const band=y*rows+.2*sin(5*x+phase),arc=frac(band)
+   const edge=frac(x*columns+floor(band)*.5+1.6*arc*arc)+.5
+   const amount=ramp(x,.29,.09)*(1-ramp(x,.85,.15))*(1-ramp(y,.89,.18))*ramp(y,.12,.12)
+   // Each scale rises toward its free trailing rim, then drops onto the next.
+   z+=amount*.42*(edge**1.6-bell((edge-1)/.05)*.6)
+  }else if(smooth||wing){
+   // Fine dermal pebbling instead of scales on mucous and skin-covered species.
+   const n=sin(x*157+sin(y*71)*2+phase)*sin(y*113+sin(x*53)*2)
+   z+=.06*n*ramp(x,.12,.1)
+   if(wing){
+    // Radial cartilage ridges spreading out from the disc's centre.
+    const r=Math.abs(y-.5)
+    z+=.09*Math.max(0,cos(Math.atan2(r,x-.18)*26))*ramp(r,.12,.08)*(1-ramp(x,.92,.1))
+   }
+  }
+  height[j*w+i]=z
+ }
+ const strength=wing?2.2:3.1
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const at=(a:number,b:number)=>height[Math.min(h-1,Math.max(0,b))*w+((a+w)%w)]!
+  const dx=(at(i+1,j)-at(i-1,j))*strength,dy=(at(i,j+1)-at(i,j-1))*strength
+  const l=Math.hypot(dx,dy,1),n=(j*w+i)*4
+  data[n]=(.5-.5*dx/l)*255;data[n+1]=(.5-.5*dy/l)*255;data[n+2]=(.5+.5/l)*255;data[n+3]=255
+ }
+ const texture=new T.DataTexture(data,w,h)
  texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
  texture.generateMipmaps=true;texture.needsUpdate=true
  return texture
