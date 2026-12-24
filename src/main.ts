@@ -90,7 +90,8 @@ import {frameConstruction} from './render/construction.ts'
 import {fishingPool} from './render/pond.ts'
 import {fishing} from './render/fishing.ts'
 import {walkCamera} from './render/walk-camera.ts'
-import {viewYaw,walkingAxes} from './world/view.ts'
+import {viewYaw} from './world/view.ts'
+import {movementInput} from './app/movement-input.ts'
 import {angleDelta,frontWorkView} from './world/work-stance.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
@@ -213,23 +214,9 @@ const picker=avatarPicker(()=>choices.get(active)??'default',key=>{
  notice(saved?'새 모습으로 산책하자!':'이번 산책에만 적용했어.')
 },reset,()=>active)
 const school=yardVisitors(companions,!!live,active,reset)
-const keys=new Set<string>(),clock=new T.Clock()
-const pad=el('pad'),knob=el('knob')
-let dx=0,dz=0,touch=-1
-function steer(e:PointerEvent){
- if(e.pointerId!==touch)return
- const rect=pad.getBoundingClientRect()
- dx=(e.clientX-rect.left-rect.width/2)/35
- dz=(e.clientY-rect.top-rect.height/2)/35
- const len=Math.max(1,Math.hypot(dx,dz))
- dx/=len;dz/=len
- knob.style.transform='translate('+dx*31+'px,'+dz*31+'px)'
-}
-pad.onpointerdown=e=>{touch=e.pointerId;pad.setPointerCapture(touch);steer(e)}
-pad.onpointermove=steer
-function reset(){dx=dz=0;touch=-1;knob.style.transform='none';keys.clear()}
-pad.onlostpointercapture=reset
-window.onblur=reset
+const clock=new T.Clock()
+const movement=movementInput(el('pad'),el('knob'),window)
+function reset(){movement.reset()}
 const jumps=[-Infinity,-Infinity]
 function leap(){
  const now=clock.elapsedTime
@@ -254,7 +241,7 @@ window.onkeydown=e=>{
  }
  if(room.inside()){
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')room.exit();else room.use()}}
-  else keys.add(e.code)
+  else movement.press(e.code)
   return
  }
  if(tour.trip.busy()||tour.chart.opened())return
@@ -285,11 +272,11 @@ window.onkeydown=e=>{
   else notice('남쪽 깃발이 보이는 부두로 가거나 오른쪽 위 메뉴를 눌러 줘!')
   return
  }
- keys.add(e.code)
+ movement.press(e.code)
  if(e.code==='Space'){e.preventDefault();if(action)action.run();else if(tour.trip.where()==='moon')leap();else greet()}
  if(e.code==='KeyQ')swap()
 }
-window.onkeyup=e=>keys.delete(e.code)
+window.onkeyup=e=>movement.release(e.code)
 function notice(text:string){
  el('note').textContent=text
  until=clock.elapsedTime+3.4
@@ -644,7 +631,7 @@ function frame(){
  }
  if(residents.cottage.draw(renderer,t,dt,active,syncRoom)){chat.draw();return}
  if(room.inside()){
-  const {x,z}=walkingAxes(keys,dx,dz)
+  const {x,z}=movement.axes()
   const moved=room.update(x,z,dt,elapsed)
   players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active],chosenRare(studio.state(),tools[active]))
   room.pose()
@@ -682,7 +669,7 @@ function frame(){
  if(!live&&fun.dance(active,sharedSeconds))rides.dismount(1-active)
  const vehicle=rides.current()
  convoy.tick(t,id,tour.trip.seed(),!sailing&&!tour.visible()&&!walks.busy()&&!task.action&&!playing.action&&!strike&&!angler.busy()&&!effect.fall&&t-jumps[active]!>=airtime&&!skewer)
- const input=walkingAxes(keys,dx,dz)
+ const input=movement.axes()
  if(skewer&&(Math.hypot(input.x,input.z)>.1||skewer.seat!==active||sailing||tour.visible()||walks.busy()||
    angler.busy()||task.action||playing.action||strike||vehicle||residents.open()||bbq.opened()||!skewer.portable&&(id!=='home'||!nearBarbecue(me.position.x,me.position.z))))skewer=undefined
  const bite=skewer&&advanceSnack(skewer.bite,t-skewer.start)
