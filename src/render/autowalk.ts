@@ -5,14 +5,14 @@ import type {Group} from 'three'
 import {skylineSite,skylineBlocked} from '../world/skyline.ts'
 import {route,stride} from '../world/footpath.ts'
 import {stageSeats} from '../world/concert.ts'
-import {ground,landing} from '../world/journey.ts'
+import {walkingGround,landing} from '../world/journey.ts'
 import {settle} from '../world/community.ts'
 import {retreatSites,retreatBlocked} from '../world/retreat-sites.ts'
 import type {Region} from '../world/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
 export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
- region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow=false){
+ region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow=false,sharedBlocked?:(x:number,z:number)=>boolean){
  const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
  let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
  const busy=()=>!!done
@@ -25,14 +25,16 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  stop.onclick=cancel
  function begin(goals:({x:number,z:number}|null)[],arrive:()=>void){
   if(done)return
-  const id=region(),variant=seed(),homes=settle(id,variant).residents,home=id==='home'
-  const sites=home?null:retreatSites(id,variant),landmark=home?null:skylineSite(id,variant)
-  const forge=home?null:forgeSite(id,variant)
-  const trees=home?[]:islandTrees(id,variant)
-  const pass=(x:number,z:number)=>ground(id,variant,x,z)!==null&&!treeBlocked(trees,x,z)&&
+  const id=region(),variant=seed(),homes=sharedBlocked?[]:settle(id,variant).residents,home=id==='home'
+  const sites=home||sharedBlocked?null:retreatSites(id,variant),landmark=home||sharedBlocked?null:skylineSite(id,variant)
+  const forge=home||sharedBlocked?null:forgeSite(id,variant)
+  const trees=home||sharedBlocked?[]:islandTrees(id,variant)
+  const fallback=(x:number,z:number)=>!treeBlocked(trees,x,z)&&
    !(forge&&forgeBlocked(forge,x,z))&&!(sites&&retreatBlocked(sites,x,z))&&!(landmark&&skylineBlocked(landmark,x,z))&&
    !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
-   !(home&&(blocked(x,z)||pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93)))
+   !(home&&blocked(x,z))
+  const pass=(x:number,z:number)=>walkingGround(id,variant,x,z)!==null&&(sharedBlocked?!sharedBlocked(x,z):fallback(x,z))&&
+   !(home&&pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93))
   paths=actors.map(({position},i)=>{
    const goal=goals[i],other=actors[1-i]!.position
    if(!goal)return []
@@ -75,7 +77,13 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    if(!path.length)return
    const a=actors[i]!,p=a.position
    const q=stride(p,path,Math.min(elapsed,1)*6.6)
-   const y=ground(region(),seed(),q.x,q.z)
+   const id=region(),variant=seed(),y=walkingGround(id,variant,q.x,q.z)
+   const samples=Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)/.18)
+   // A tree may regrow or furniture arrive while an automatic route is running.
+   if(sharedBlocked)for(let j=1;j<=samples;j++){
+    const x=p.x+(q.x-p.x)*j/samples,z=p.z+(q.z-p.z)*j/samples
+    if(sharedBlocked(x,z)||walkingGround(id,variant,x,z)===null){cancel();return}
+   }
    if(y===null){cancel();return}
    const dx=q.x-p.x,dz=q.z-p.z
    distances[i]=Math.hypot(dx,dz)

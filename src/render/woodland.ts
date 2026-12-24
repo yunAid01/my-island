@@ -1,15 +1,13 @@
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {byteView,decodeZlib,readUint16Array} from './binary-mesh.ts'
+import {grovePlanting,groveScale} from '../world/tree-footprint.ts'
 import {groves,homeHeight} from '../world/home.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
 
 type Tree=keyof typeof woodlandData
 // Match existing grove anchors, keeping the willows near the west stream.
-const planting:readonly Tree[]=[
- 'pine','birch','maple','pine','birch','maple','birch','willow','willow','willow','maple','pine'
-]
 const cache=new Map<Tree,T.BufferGeometry>()
 export function woodlandGeometry(kind:Tree){
  const cached=cache.get(kind)
@@ -60,14 +58,14 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  }
  const pose=new T.Object3D()
  for(const kind of Object.keys(woodlandData) as Tree[]){
-  const anchors=groves.filter((_,i)=>planting[i]===kind)
+  const anchors=groves.filter((_,i)=>grovePlanting[i]===kind)
   const mesh=new T.InstancedMesh(woodlandGeometry(kind),material,anchors.length)
   mesh.name=kind
   mesh.castShadow=mesh.receiveShadow=true
   anchors.forEach(([x,z],i)=>{
    pose.position.set(x,homeHeight(x,z),z)
    pose.rotation.y=x*2.4+z
-   pose.scale.set(1/span,1/rise,1/span).multiplyScalar(.98+.11*Math.sin(x+z*2.4))
+   pose.scale.set(1/span,1/rise,1/span).multiplyScalar(groveScale(x,z))
    pose.updateMatrix()
    mesh.setMatrixAt(i,pose.matrix)
   })

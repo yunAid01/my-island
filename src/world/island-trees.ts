@@ -1,3 +1,4 @@
+import {treeRadius} from './tree-footprint.ts'
 import {spanFor,expeditionScale} from './scale.ts'
 import {depthAt} from './basins.ts'
 import {takeLog} from './forage.ts'
@@ -19,8 +20,8 @@ export const woodKinds={
 export type WoodKind=typeof woodKinds[IslandId][number]
 export type IslandTree={x:number,y:number,z:number,kind:WoodKind,angle:number,width:number,height:number}
 export const axeReach=2.04
-export function treeBlocked(trees:readonly IslandTree[],x:number,z:number){
- return trees.some(p=>(x-p.x)**2+(z-p.z)**2<.84**2)
+export function treeBlocked(trees:readonly IslandTree[],x:number,z:number,radii?:readonly number[]){
+ return trees.some((p,i)=>(x-p.x)**2+(z-p.z)**2<(radii?.[i]??treeRadius(p.kind,p.width))**2)
 }
 const cache=new Map<string,IslandTree[]>()
 export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{

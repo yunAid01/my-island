@@ -29,7 +29,7 @@ function skyFloor(x:number,z:number,seed:number){
  }
  return floor
 }
-export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=false){
+export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=false,exactWalking=false){
  const span=spanFor(id)
  const plank=deck(id,seed,wx,wz)
  if(plank!==null)return plank
@@ -51,7 +51,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
- if(id==='home')return valid(x,z)?footY(x,z,naturalHome)*rise:null
+ if(id==='home')return valid(x,z,exactWalking)?footY(x,z,naturalHome)*rise:null
  if(id==='sky'){
   const floor=skyFloor(x,z,seed)
   return floor===null?null:floor*rise
@@ -67,10 +67,13 @@ export function landing(id:Region,seed:number,guestRow=false){
  const z=end-1.34-(guestRow?2.42:0)
  return [{x:x-.94,y,z},{x:x+.94,y,z}] as const
 }
-export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number){
+// Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
+// Actual walking alone uses the measured trunk footprint.
+export function walkingGround(id:Region,seed:number,x:number,z:number){return ground(id,seed,x,z,false,true)}
+export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false){
  const speed=5.6*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
  const nx=x+dx*speed,nz=z+dz*speed
- if(ground(id,seed,nx,z)!==null)x=nx
- if(ground(id,seed,x,nz)!==null)z=nz
- return {x,z,y:ground(id,seed,x,z)??0}
+ if(nx!==x&&walkingGround(id,seed,nx,z)!==null&&(!blocked(nx,z)||blocked(x,z)))x=nx
+ if(nz!==z&&walkingGround(id,seed,x,nz)!==null&&(!blocked(x,nz)||blocked(x,z)))z=nz
+ return {x,z,y:walkingGround(id,seed,x,z)??0}
 }

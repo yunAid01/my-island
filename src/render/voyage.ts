@@ -11,7 +11,7 @@ import {crossing} from './crossing.ts'
 import {harbor,mode} from '../world/harbor.ts'
 import * as T from 'three'
 import {fleet} from './fleet.ts'
-import {ground,landing} from '../world/journey.ts'
+import {walkingGround,landing} from '../world/journey.ts'
 import type {Spot} from '../world/resume.ts'
 import {names,ids,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
@@ -46,7 +46,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
  }
  function resume(spot:Spot,active:number){
   const {zone,seed,x,z,yaw}=spot
-  const y=ground(zone,seed,x,z)
+  const y=walkingGround(zone,seed,x,z)
   if(y===null)return
   location=zone;variant=seed
   solo=zone==='home'?-1:active

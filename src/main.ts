@@ -105,7 +105,7 @@ import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
 import {harbor} from './world/harbor.ts'
 import {breeze} from './render/breeze.ts'
-import {ground,advance,span,rise} from './world/journey.ts'
+import {walkingGround,advance,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import {landscape} from './render/land.ts'
 import {landmarks} from './render/landmarks.ts'
@@ -346,8 +346,9 @@ const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
 const builtSites=(x:number,z:number)=>fishMarketBlocked(x,z)||stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
 const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
- const home=tour.trip.where()==='home'
- return (home?homeBlocked(x,z):away.blocked(x,z))||homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))
+ const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
+ if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
+ return (home?homeBlocked(x,z):away.blocked(x,z)||tour.forest.blocked(x,z))||homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))
 }
 const rides=garage({state:studio.state,save:studio.save,active:()=>active,locked:()=>!!profile?.locked(),notice,reset,
  canMount:kind=>{
@@ -356,7 +357,7 @@ const rides=garage({state:studio.state,save:studio.save,active:()=>active,locked
  }})
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
-const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest)
+const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest,scenery)
 const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where)
 onHarvest(jobs.harvest)
 const pathLamp=streetLamp(home)
@@ -793,24 +794,16 @@ function frame(){
  const beforeX=p.position.x,beforeZ=p.position.z
  const vx=rooted?0:x+effect.x,vz=rooted?0:z+effect.z
  const next=vehicle?drive(id,tour.trip.seed(),beforeX,beforeZ,vx,vz,dt,vehicle,scenery):
-  advance(id,tour.trip.seed(),beforeX,beforeZ,vx,vz,dt)
+  advance(id,tour.trip.seed(),beforeX,beforeZ,vx,vz,dt,scenery)
  for(const actor of players){
   const fallen=actor.root===p?effect.fall:nearbyPeer?.fall
   actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:0,12,dt)
  }
  const other=players[active===0?1:0].root.position
  const key=id+'/'+tour.trip.seed()
- if(villageKey!==key){
-  villageKey=key
-  homes=settle(id,tour.trip.seed()).residents
- }
  const petOverlap=id==='home'&&pets.some(({root})=>!school.staying(root)&&Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
- const insideHouse=(next:{x:number,z:number})=>homes.some(h=>Math.abs(h.x-next.x)<(id==='home'?2.04:1.67)&&Math.abs(h.z-1.45-next.z)<(id==='home'?1.86:1.42))
- // A guest can receive the host's furniture while already standing there.
- const structure=id==='home'?builtSites:away.blocked
- const blocked=petOverlap||insideHouse(next)||(structure(next.x,next.z)&&!structure(beforeX,beforeZ))||(id==='home'&&studio.blocked(next.x,next.z)&&!studio.blocked(beforeX,beforeZ))||
-  (id==='home'&&residents.blocked(next.x,next.z)&&!residents.blocked(beforeX,beforeZ))||
-  (id==='home'&&stageBlocked(next.x,next.z)&&!stageBlocked(beforeX,beforeZ))
+ // The walking step already uses the shared scenery predicate on both axes.
+ const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
  if(!walks.busy()&&!blocked&&(live||convoy.driving()||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
@@ -851,7 +844,7 @@ function frame(){
  const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
  residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot)
  const port=harbor(id,tour.trip.seed())
- const floor=(x:number,z:number)=>scenery(x,z)?null:ground(id,tour.trip.seed(),x,z)
+ const floor=(x:number,z:number)=>scenery(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
  movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
  school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)

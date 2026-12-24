@@ -1,6 +1,8 @@
 import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
-import {chopTree,islandTrees,restoreCuts,woodKinds,type IslandTree} from '../world/island-trees.ts'
+import {treeRadius,stumpRadius} from '../world/tree-footprint.ts'
+import {farmContact,farmDuration} from '../world/farm-motion.ts'
+import {chopTree,islandTrees,restoreCuts,woodKinds,treeBlocked,type IslandTree} from '../world/island-trees.ts'
 import {rise,span} from '../world/harbor.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {islandStorage} from './island-storage.ts'
@@ -64,12 +66,12 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
 export function islandForest(parent:T.Group,active:()=>number){
  let zone='',key='',index=-1,nextGrowth=Infinity,animating=false
  let island:IslandId|undefined
- let trees:readonly IslandTree[]=[],cuts:number[]=[]
+ let trees:readonly IslandTree[]=[],cuts:number[]=[],radii:number[]=[]
  let draw:ReturnType<typeof plant>|undefined
  const temporary=new Map<string,string>()
  function clear(){
   island=undefined
-  zone=key='';index=-1;trees=[];cuts=[];draw=undefined;animating=false
+  zone=key='';index=-1;trees=[];cuts=[];radii=[];draw=undefined;animating=false
  }
  function load(now:number){
   let raw=temporary.get(key)
@@ -84,6 +86,12 @@ export function islandForest(parent:T.Group,active:()=>number){
   }else if(!animating&&!Number.isFinite(age)&&now<nextGrowth)return
   animating=Number.isFinite(age)&&index>=0
   draw(cuts,index,age,now)
+  // Compute from the same saved cut and animation phase as the rendered batch.
+  const phase=(age-farmContact)/(farmDuration-farmContact)
+  radii=trees.map((p,i)=>{
+   const felled=cuts[i]!>now,active=felled&&animating&&i===index,u=active?phase:felled?1:0
+   return Math.max(u<.69?treeRadius(p.kind,p.width):0,u>.18?stumpRadius:0)
+  })
   nextGrowth=Infinity
   for(const t of cuts)if(t>now)nextGrowth=Math.min(nextGrowth,t)
  }
@@ -116,5 +124,5 @@ export function islandForest(parent:T.Group,active:()=>number){
   catch{temporary.set(key,value);return reward+' · 그루터기는 이번 접속 동안만 남아.'}
   return reward+' · 1시간 뒤에 다시 자라.'
  }
- return {show,clear,tick,nearest,chop}
+ return {show,clear,tick,nearest,chop,blocked:(x:number,z:number)=>treeBlocked(trees,x,z,radii)}
 }
