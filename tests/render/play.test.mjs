@@ -37,3 +37,18 @@ test('toys meet the mitten during torso turns, steps and hit reactions',()=>{
   assert.ok(props.children.some(tool=>tool.visible&&tool.getWorldPosition(new T.Vector3()).distanceTo(grip)<1e-6))
  }
 })
+
+
+test('toy hammer has a distinct overhead wind-up and follow through, with a large tumble and orbiting stars',()=>{
+ const root=new T.Group(),body=new T.Group(),arms=[new T.Group(),new T.Group()],legs=[new T.Group(),new T.Group()]
+ root.add(body);body.add(...arms,...legs)
+ const play=playground(root,body,arms,legs,false)
+ const mallet=root.getObjectByName('toy-hammer-mallet'),stars=root.getObjectByName('toy-hammer-dizzy-stars')
+ play('hammer',1,.30,0);const raised=arms[1].rotation.x
+ play('hammer',1,.55,0);assert.ok(arms[1].rotation.x-raised>1.4);assert.ok(mallet.rotation.x>1.5)
+ body.rotation.set(0,0,0);body.position.set(0,0,0)
+ play('',1,.625,1)
+ assert.ok(Math.abs(body.rotation.z)>1.2);assert.ok(stars.visible);assert.ok(stars.position.y>.75)
+ assert.equal(mallet.visible,false)
+ play('',2,0,0);assert.equal(stars.parent.visible,false)
+})

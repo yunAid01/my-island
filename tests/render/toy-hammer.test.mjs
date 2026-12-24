@@ -84,3 +84,15 @@ test('peaceful main island allows harmless consensual hammer animation without m
  assert.equal(fun.packet(11).action,'hammer')
  assert.equal(fun.packet(11).hammerTarget,1)
 })
+
+test('the peaceful main island actually displays outgoing and incoming swings through the hit window',t=>{
+ const {fun,step,poses,button,actors}=harness(t,0,true,'home')
+ poses.set(1,pose(1,.7,{zone:'home'}));step();button.onclick()
+ step(10.625)
+ assert.equal(fun.packet(10.625).action,'hammer')
+ assert.equal(actors[0].game,'hammer');assert.ok(actors[1].hit>.99)
+ step(11.1)
+ poses.set(1,pose(1,.7,{zone:'home',action:'hammer',hammerTarget:0,age:.625}))
+ step(11.2)
+ assert.equal(actors[1].game,'hammer');assert.ok(actors[0].hit>.99)
+})
