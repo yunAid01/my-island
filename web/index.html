@@ -519,7 +519,19 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  #fishBook .dragonCare button{flex-direction:column;gap:1px;padding:4px 0}
  #fishBook .coatOptions button{font-size:11px}
 }
+#kkutendo{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;cursor:pointer;animation:kt-out .5s ease-in 2.1s forwards}
+#kkutendo[hidden]{display:none}
+#kkutendo .kt-logo{display:grid;justify-items:center;gap:6px;color:#fff;animation:kt-in .7s cubic-bezier(.2,1.6,.4,1) .25s backwards}
+#kkutendo .kt-word{position:relative;color:#fff;background:none;text-shadow:none;font:900 clamp(46px,11vw,96px)/1 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:.02em;padding:.12em .5em .16em;border:.09em solid #fff;border-radius:.42em .42em .42em .1em}
+#kkutendo .kt-word::after{content:'';position:absolute;left:-.09em;bottom:-.34em;border:.17em solid transparent;border-top-color:#fff;border-left-color:#fff}
+#kkutendo .kt-word i{position:absolute;top:-.3em;right:.42em;width:.5em;height:.32em;background:#5fd0a8;border-radius:0 100% 0 100%;transform:rotate(-18deg)}
+#kkutendo .kt-sub{color:#fff;margin-top:.9em;font:800 clamp(11px,2.2vw,15px)/1 system-ui,sans-serif;letter-spacing:.5em;margin-left:.5em;opacity:.8;animation:kt-fade .5s .75s backwards}
+@keyframes kt-in{from{opacity:0;transform:scale(1.5)}60%{opacity:1}}
+@keyframes kt-fade{from{opacity:0}}
+@keyframes kt-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#kkutendo .kt-logo,#kkutendo .kt-sub{animation:none}}
 </style><!--arrival.css--></head><body>
+<div id="kkutendo" hidden aria-hidden="true"><div class="kt-logo"><b class="kt-word">꾸텐도<i></i></b><span class="kt-sub">KKUTENDO</span></div></div>
 <section id="voyage" role="status" aria-live="polite" hidden>
  <svg aria-hidden="true" viewBox="0 0 480 266" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -609,6 +621,24 @@ function choose(group){
  mode.focus()
 }
 back.onclick=()=>{msg.textContent='';choose('')}
+// An original "꾸텐도" splash: a speech-bubble wordmark with a leaf pops in
+// on black with two low beats, while the island loads behind it.
+function kkutendo(){
+ const el=document.getElementById('kkutendo')
+ el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation=''
+ const hide=()=>{el.hidden=true}
+ el.onclick=hide;clearTimeout(kkutendo.timer);kkutendo.timer=setTimeout(hide,2700)
+ try{
+  const ctx=new AudioContext(),out=ctx.createGain();out.gain.value=.5;out.connect(ctx.destination)
+  for(const [at,f] of [[.25,98],[.6,73]]){
+   const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at
+   o.type='triangle';o.frequency.setValueAtTime(f*2,t);o.frequency.exponentialRampToValueAtTime(f,t+.18)
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6)
+   o.connect(g).connect(out);o.start(t);o.stop(t+.65)
+  }
+  setTimeout(()=>ctx.close(),1600)
+ }catch{}
+}
 form.onsubmit=async e=>{
  e.preventDefault()
  const button=form.querySelector('button')
@@ -620,6 +650,7 @@ form.onsubmit=async e=>{
  arrival.hidden=true;voyage.hidden=false
  try{
  const role=mode.hidden?'choose':mode.value
+ if(role!=='choose')kkutendo()
  back.disabled=true
  const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
  if(r.status===401)choose('')
