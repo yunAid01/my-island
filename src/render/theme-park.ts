@@ -395,7 +395,7 @@ export function themePark(ctx:Options){
   target=i
   const fixed=landmark(i)
   if(i===gardenSite.site){
-   ui.dialog('바람꽃 전망정원','바다 너머에서 쉬어 가요. 꽃밭과 바람꽃 정자를 천천히 구경할 수 있어요.')
+   ui.dialog('바람꽃 전망정원','바다 보면서 잠깐 쉬었다 가요. 바람꽃 정자 밑이 제일 시원해요.')
    ui.button('바다 전망 감상하기',()=>{watchGarden=true}).dataset.gardenWatch=''
    ui.dismiss()
   }else if(i===15){

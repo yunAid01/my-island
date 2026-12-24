@@ -312,7 +312,7 @@ export function workshop(ctx:Host){
    save()
    harvested=type==='harvest'?oldCrop:undefined;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type==='restore'?'dig':type
-   villaNote=type==='restore'?'잔디 복원 완료!':type==='dig'?'새로운 밭을 만들었어요! 가까이에서 밭을 돌볼 수 있어요.':undefined
+   villaNote=type==='restore'?'잔디 복원 완료!':type==='dig'?'밭 한 뙈기 새로 일궜어요! 가까이 가면 씨 뿌리고 물 줄 수 있어요.':undefined
    el('game').classList.add('working')
   })
  }
