@@ -22,6 +22,9 @@ for(const [name,args,test] of steps){
   result=spawnSync(process.execPath,command,{cwd:root,stdio:['ignore',test?'inherit':stream,stream]})
  }finally{closeSync(stream)}
  const status=result.status??1
+ if(name==='build'){
+  for(const line of readFileSync(file,'utf8').split(/\r?\n/))if(line.startsWith('Bundle budget'))console.log(line)
+ }
  console.log(`${name}: exit=${status}${result.signal?' signal='+result.signal:''}`)
  if(result.error)console.error(result.error)
  if(status!==0){
