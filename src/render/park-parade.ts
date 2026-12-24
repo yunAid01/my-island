@@ -40,13 +40,20 @@ function itinerary(points:Point[],speed:number){
  }
 }
 export function parkParade(scene:Scene){
- const actors=walkingHosts(scene).map(({root,body,legs},i)=>{
+ const hosts=walkingHosts(scene)
+ let focus=-1
+ const actors=hosts.map(({root,body,legs},i)=>{
   const course=itinerary(loops[i]!,1.66+.103*i)
   contactShade(root,1.2)()
-  return (t:number)=>{
-   const {x,z,yaw,phase,moving,gesture}=course(t+i*6.81)
+  let paused=0,last=0
+  return (t:number,p?:{x:number,z:number})=>{
+   if(i===focus)paused+=Math.max(0,t-last)
+   last=t
+   const {x,z,yaw,phase,moving:pace,gesture:idle}=course(t-paused+i*6.81)
+   const chatting=i===focus&&!!p
+   const moving=chatting?0:pace,gesture=chatting?.7+.3*Math.sin(t*7):idle
    root.position.set(x,.021,z)
-   root.rotation.y=yaw
+   root.rotation.y=chatting?Math.atan2(p!.x-x,p!.z-z):yaw
    body.position.y=.025*moving*Math.sin(phase)**2+.035*gesture
    body.rotation.z=.046*moving*Math.cos(phase)+.08*gesture*Math.sin(5*t)
    body.rotation.x=.029*gesture*Math.cos(5*t)
@@ -57,5 +64,19 @@ export function parkParade(scene:Scene){
    }
   }
  })
- return (t:number)=>actors.forEach(move=>move(t))
+ const tick=(t:number,p?:{x:number,z:number},talk=-1)=>{
+  focus=talk
+  actors.forEach(move=>move(t,p))
+  hosts.forEach((h,i)=>(h as typeof h&{emote?:(on:boolean)=>void}).emote?.(i===focus&&Math.sin(t*3)>-.4))
+  // Neighbours exchange little waves and laughs as their promenade paths meet.
+  for(let i=0;i<hosts.length;i++)for(let j=i+1;j<hosts.length;j++){
+   const a=hosts[i]!,b=hosts[j]!,d=a.root.position.distanceTo(b.root.position)
+   if(i===focus||j===focus||d>4.8)continue
+   const play=Math.sin(t*2.4+i+j)**2
+   a.body.rotation.z+=.10*play;b.body.rotation.z-=.10*play
+   a.body.position.y+=.045*play;b.body.position.y+=.045*(1-play)
+   if(play>.65){(a as typeof a&{emote?:(on:boolean)=>void}).emote?.(true);(b as typeof b&{emote?:(on:boolean)=>void}).emote?.(true)}
+  }
+ }
+ return Object.assign(tick,{positions:()=>hosts.map(h=>h.root.position)})
 }

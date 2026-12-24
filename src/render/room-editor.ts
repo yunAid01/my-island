@@ -1,8 +1,10 @@
 import type {HousePlan} from '../world/house-plan.ts'
-import {canPlace,firstSpace,furnishings,type RoomPiece} from '../world/furniture.ts'
+import {canPlace,firstSpace,furnishings,pieceKey,roomPieces,type RoomPiece} from '../world/furniture.ts'
 import {roomSound} from './room-sound.ts'
 import {deskItems,roomDecor,roomTheme,roomThemes,roomDefaults,roomOptions,roomParts,type RoomDecor} from '../world/room-decor.ts'
 import {decorationBook,type RoomDesign} from './room-book.ts'
+import type {Settlement} from '../world/settlement.ts'
+import {availableFurniture,migrateFurniture,storeFurniture} from './furniture-ledger.ts'
 import {seatNames,seatRole} from './island-storage.ts'
 
 const labels={wall:'벽지',floor:'바닥',quilt:'이불',rug:'러그',bedside:'침대 선반',cabinet:'서랍장 위'}
@@ -51,7 +53,7 @@ const sheet=`
 }`
 
 export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,selected?:number)=>void,
- plan:()=>HousePlan,player:()=>{x:number,z:number},owned:()=>number[]){
+ plan:()=>HousePlan,player:()=>{x:number,z:number},owned:()=>number[],inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked=()=>false){
  const styles=document.createElement('style')
  styles.textContent=sheet
  document.head.append(styles)
@@ -67,13 +69,13 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
  const panel=document.createElement('dialog')
  panel.id='roomDecor'
  panel.setAttribute('aria-labelledby','roomTitle')
- panel.innerHTML=`<section><div><h2 id="roomTitle"></h2><p>미리보기 · 이 기기에만 저장돼요</p></div>
+ panel.innerHTML=`<section><div><h2 id="roomTitle"></h2><p>가구 배치는 프로필에, 방 테마는 이 기기에 저장돼요</p></div>
   <select data-theme aria-label="방 테마"><option value="">테마 선택</option></select>
   <button id="resetRoomDecor">처음 모습</button></section>
   <nav aria-label="꾸밀 곳"></nav><div class="samples" role="group"></div>
   <div class="arrange" hidden>
    <div class="pieceShelf"></div>
-   <p>한 번 산 가구는 방마다 하나씩 놓을 수 있어요.</p>
+   <p>보관 중인 가구만 배치할 수 있어요. 배치된 가구는 선택하여 회수할 수 있어요.</p>
    <div class="moves">
     <button data-move="ArrowLeft" aria-label="왼쪽">←</button><button data-move="ArrowUp" aria-label="뒤로">↑</button>
     <button data-move="ArrowDown" aria-label="앞으로">↓</button><button data-move="ArrowRight" aria-label="오른쪽">→</button>
@@ -85,13 +87,15 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
  document.body.append(panel)
  const nav=panel.querySelector('nav')!,samples=panel.querySelector<HTMLElement>('.samples')!
  let seat=0,house=0,part:keyof RoomDecor='wall',saved:RoomDesign=roomDefaults(0),draft={...saved}
- let timer=0,selected=-1
+ let timer=0,selected=-1,basePieces=''
  const pane=panel.querySelector<HTMLElement>('.arrange')!,shelf=panel.querySelector<HTMLElement>('.pieceShelf')!
  const theme=panel.querySelector<HTMLSelectElement>('[data-theme]')!,desk=panel.querySelector<HTMLSelectElement>('[data-desk]')!
  const status=panel.querySelector('output')!,arrange=document.createElement('button')
  const moves=panel.querySelectorAll<HTMLButtonElement>('[data-move]')
  const pieces=()=>draft.pieces??[]
- const available=()=>pieces().find(p=>p.index===selected)
+ const available=()=>pieces().find(p=>pieceKey(pieces(),p)===selected)
+ const layoutKey=()=>house+'.'+plan().room
+ const free=(i:number)=>Math.max(0,(inventory?availableFurniture(inventory(),layoutKey(),i):owned().filter(n=>n===i).length)-pieces().filter(p=>p.index===i).length)
  roomThemes.forEach(({name},i)=>theme.add(new Option(name,String(i))))
  theme.onchange=()=>{
   if(!theme.value)return
@@ -102,14 +106,12 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
  deskItems.forEach((name,i)=>desk.add(new Option('책상 위 · '+name,String(i))))
  desk.onchange=()=>{draft={...draft,desk:Number(desk.value)};roomSound();sync()}
  function pick(i:number){
-  const p=pieces().find(p=>p.index===i)
-  if(!p){
+  if(free(i)>0){
    const item=firstSpace(plan(),pieces(),i,player())
    if(!item){status.textContent='공간이 부족해요. 다른 가구를 먼저 보관해 주세요.';return}
    draft={...draft,pieces:[...pieces(),item]}
-   roomSound()
-  }
-  selected=i;sync()
+   selected=pieceKey(pieces(),item);roomSound();sync()
+  }else{status.textContent='가구점에서 같은 가구를 추가 구매해 주세요.'}
  }
  function move(direction:string){
   const p=available()
@@ -146,32 +148,29 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
   arrange.textContent=on?'‹ 벽지와 소품 꾸미기':'가구 배치하기'
   arrange.setAttribute('aria-pressed',String(on))
   selected=-1
-  if(on){
-   shelf.replaceChildren()
-   for(const i of owned()){
-    if(!furnishings[i])continue
-    const b=document.createElement('button')
-    b.dataset.piece=String(i)
-    b.onclick=()=>pick(i)
-    shelf.append(b)
-   }
-  }
+
   sync()
  }
  function sync(){
   for(const b of samples.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===draft[part]))
   if(!pane.hidden){
-   const placed=new Set(pieces().map(p=>p.index))
-   for(const b of shelf.querySelectorAll('button')){
-    const i=Number(b.dataset.piece)
-    b.setAttribute('aria-pressed',String(i===selected))
-    b.textContent=(placed.has(i)?'✓ ':'')+furnishings[i]!.name
+   shelf.replaceChildren()
+   for(const i of new Set(owned())){
+    if(!furnishings[i])continue
+    const b=document.createElement('button')
+    b.dataset.piece=String(i);b.textContent=furnishings[i]!.name+' · 보관 '+free(i)+'개'
+    b.disabled=free(i)===0;b.onclick=()=>pick(i);shelf.append(b)
+   }
+   for(const p of pieces()){
+    const k=pieceKey(pieces(),p),b=document.createElement('button')
+    b.dataset.placed=String(k);b.textContent='✓ '+furnishings[p.index]!.name+' #'+(Math.floor(k/furnishings.length)+1)
+    b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;sync()};shelf.append(b)
    }
    for(const b of moves)b.disabled=!available()
-   desk.hidden=selected!==6
+   desk.hidden=available()?.index!==6
    desk.value=String(draft.desk??1)
    status.textContent=selected<0?(owned().length?'가구를 골라 놓아 보세요.':'마을 가구점에서 산 가구가 여기에 보여요.'):
-    furnishings[selected]!.name+' · 방향키로 옮기거나 회전할 수 있어요.'
+    furnishings[selected%furnishings.length]!.name+' · 방향키로 옮기거나 회전할 수 있어요.'
   }
   preview(draft,selected)
  }
@@ -203,7 +202,10 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
  nav.append(arrange)
  function enter(active:number,id:number){
   seat=active;house=id
+  const state=inventory?.()
+  if(state&&!inventoryLocked()&&migrateFurniture(state,seat))saveInventory?.()
   saved=book.read(seat,house,plan(),owned())
+  if(state?.furnitureRooms)saved={...saved,pieces:roomPieces(state.furnitureRooms[layoutKey()],plan(),owned())}
   for(const b of nav.querySelectorAll('button'))b.hidden=!!plan().room&&['quilt','bedside','cabinet'].includes(b.dataset.part!)
   preview(saved)
   open.hidden=false
@@ -216,7 +218,13 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
   panel.close();open.blur();reset()
  }
  function show(key:keyof RoomDecor){
-  reset();draft={...saved}
+  reset()
+  const state=inventory?.()
+  if(state&&inventoryLocked()){open.textContent='저장 상태를 확인해 주세요';return}
+  if(state&&migrateFurniture(state,seat))saveInventory?.()
+  if(state?.furnitureRooms)saved={...saved,pieces:roomPieces(state.furnitureRooms[layoutKey()],plan(),owned())}
+  basePieces=JSON.stringify(state?.furnitureRooms?.[layoutKey()]??[])
+  draft={...saved}
   tab(false);choose(key)
   hud.classList.add('decorating')
   panel.showModal()
@@ -227,8 +235,11 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
  panel.querySelector<HTMLButtonElement>('#cancelRoomDecor')!.onclick=close
  panel.querySelector<HTMLButtonElement>('#resetRoomDecor')!.onclick=()=>{draft={...roomDecor(null,house,seatRole(seat)>=2,plan().room),pieces:[],desk:1};selected=-1;sync()}
  panel.querySelector<HTMLButtonElement>('#saveRoomDecor')!.onclick=()=>{
+  const state=inventory?.()
+  if(state&&(inventoryLocked()||basePieces!==JSON.stringify(state.furnitureRooms?.[layoutKey()]??[])||!storeFurniture(state,layoutKey(),pieces()))){close();open.textContent='저장 상태 또는 배치가 바뀌었어요. 다시 열어 주세요.';return}
   saved={...draft}
-  const ok=book.save(seat,house,saved,plan().room)
+  const profileOk=state?saveInventory?.()??false:true
+  const ok=book.save(seat,house,saved,plan().room)&&profileOk
   close()
   open.textContent=ok?'저장했어요':'이번 접속 동안만 유지돼요'
   clearTimeout(timer)

@@ -1,3 +1,4 @@
+import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
@@ -58,8 +59,12 @@ function settlement(s){
   keys.push(k)
  }
  if(Object.hasOwn(s,'furniture')){
-  if(!unique(s.furniture,21,i=>natural(i)&&i<21))return false
+  if(!Array.isArray(s.furniture)||s.furniture.length>420||!fixed(s.furniture,s.furniture.length,i=>natural(i)&&i<21))return false
   keys.push('furniture')
+ }
+ if(Object.hasOwn(s,'furnitureRooms')){
+  if(!validFurnitureRooms(s.furnitureRooms,s.furniture??[]))return false
+  keys.push('furnitureRooms')
  }
  if(Object.hasOwn(s,'forage')){
   if(!validForage(s.forage))return false

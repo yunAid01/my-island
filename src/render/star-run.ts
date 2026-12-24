@@ -139,9 +139,10 @@ export function starRun(scene:T.Scene){
   camera.up.copy(up)
   if(view===0){
    eye.copy(local(0,1.78,-.34))
-   look.copy(frame(d+3.1).local(0,1.39))
-   camera.up.applyQuaternion(q)
-   camera.fov=69+Math.min(9,p.speed*.45)
+   look.copy(frame(d+3.8+Math.min(2,p.speed*.07)).local(0,1.42))
+   // Keep some bank but limit the horizon roll for the passenger viewpoint.
+   camera.up.lerp(up.clone().applyQuaternion(q),.48).normalize()
+   camera.fov=70+Math.min(8,p.speed*.33)+T.MathUtils.clamp((.92-camera.aspect)*8,0,5)
   }else if(view===1){
    eye.copy(frame(p.distance-9*width**.37).local(1.75,4.32))
    look.copy(frame(p.distance-1).local(0,1))

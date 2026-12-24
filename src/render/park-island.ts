@@ -64,6 +64,9 @@ function shore(root:T.Group){
   const x=water.getX(i),z=water.getZ(i)+28
   const d=((x/68)**8+(z/47.5)**8)**.125
   tint.copy(lagoon).lerp(ocean,T.MathUtils.smoothstep(d,1,1.9))
+  // A quiet moving-water palette reads as depth, not a flat blue plate.
+  tint.lerp(lagoon,.035*(1+Math.sin(x*.37+z*.22)))
+  tint.multiplyScalar(.974+.025*Math.sin(z*.64-x*.17))
   colors.push(tint.r,tint.g,tint.b)
  }
  seaFloor.setAttribute('color',new T.Float32BufferAttribute(colors,3))
@@ -103,7 +106,84 @@ function shore(root:T.Group){
  return flashes
 }
 
-function paving(){
+ // The grass uses one deterministic low-poly surface and one flat pathway
+ // mesh. Nothing raises a collision or changes the walking plane.
+ function meadow(root:T.Group){
+  const surface=new T.PlaneGeometry(134,90,68,46).rotateX(-pi/2).translate(0,-.106,-28)
+  const p=surface.getAttribute('position'),index:number[]=[],rgb:number[]=[]
+  const light=new T.Color(0xc7e68a),deep=new T.Color(0x8fbd65),tint=new T.Color()
+  const radius=(x:number,z:number)=>((x/67.5)**14+((z+28)/45.5)**14)**(1/14)
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),z=p.getZ(i)
+   const wave=.5+.23*Math.sin(x*.16+z*.21)+.15*Math.cos(z*.46-x*.17)+.08*Math.sin(i*2.4)
+   tint.copy(deep).lerp(light,T.MathUtils.clamp(wave,0,1))
+   rgb.push(tint.r,tint.g,tint.b)
+  }
+  const ix=surface.index!
+  for(let i=0;i<ix.count;i+=3){
+   const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2)
+   if([a,b,c].every(j=>radius(p.getX(j),p.getZ(j))<.995))index.push(a,b,c)
+  }
+  surface.setIndex(index);surface.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  const grass=new T.Mesh(surface,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}))
+  grass.name='park-meadow-surface';grass.receiveShadow=true
+  root.add(grass)
+  // Sparse painted clover and grass marks break up the large lawns without
+  // adding collision surfaces or individual draw calls.
+  const details:number[]=[],tones:number[]=[]
+  const shades=[0x9cbe68,0xa9d378,0xb5dd82,0xd4e79a].map(c=>new T.Color(c))
+  for(let i=0;i<2100;i++){
+   const x=Math.sin(i*12.9898)*43758.5453,z=Math.sin(i*78.233)*9631.5347
+   const px=(x-Math.floor(x)-.5)*134,pz=(z-Math.floor(z)-.5)*90-28
+   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17)continue
+   const color=shades[i%4]!,a=i*2.39996,k=.08+(i%7)*.014
+   for(let b=-1;b<=1;b++){
+    const angle=a+b*.7,dx=Math.cos(angle)*k,dz=Math.sin(angle)*k
+    details.push(px+dz*.3,-.101,pz-dx*.3,px-dz*.3,-.101,pz+dx*.3,px+dx,-.101,pz+dz)
+    for(let j=0;j<3;j++)tones.push(color.r,color.g,color.b)
+   }
+  }
+  const specks=new T.BufferGeometry()
+  specks.setAttribute('position',new T.Float32BufferAttribute(details,3))
+  specks.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  specks.computeVertexNormals()
+  const marks=new T.Mesh(specks,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+  marks.name='park-meadow-marks';root.add(marks)
+  const paths=new T.Group()
+  // Stone flagstone trails link the promenade to the three landmark rides.
+  // Tiles are flat below the avatar and keep the existing route/obstructions.
+  const trails=[
+   [[-19,-11],[-25,-13],[-37,-13],[-47,-10]],
+   [[19,-11],[26,-13],[37,-13],[47,-9]],
+   [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
+   [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
+  ] as const
+  const stones=[0xf3cd91,0xe7bf82,0xf5d7a6,0xe9c996]
+  for(const trail of trails)for(let j=0;j<trail.length-1;j++){
+   const [ax,az]=trail[j]!,[bx,bz]=trail[j+1]!,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)
+   const n=Math.ceil(len/.76),yaw=Math.atan2(dx,dz)
+   for(let i=0;i<n;i++){
+    const u=(i+.5)/n,x=ax+u*dx,z=az+u*dz
+    block(paths,0xbb9666,x,-.082,z,2.9,.035,len/n+.02).rotation.y=yaw
+    for(const s of [-1,0,1]){
+     const offset=s*.91
+     block(paths,stones[(i+j+5+s)%4]!,x+Math.cos(yaw)*offset,-.055,z-Math.sin(yaw)*offset,.882,.017,len/n-.033).rotation.y=yaw
+    }
+   }
+  }
+  // Rounded inset stone medallions bridge every change of direction.
+  for(const trail of trails)for(const [x,z] of trail.slice(1,-1)){
+   shape(paths,new T.CircleGeometry(1.46,18),0xbb9666,x,-.047,z).rotation.x=-pi/2
+   shape(paths,new T.CircleGeometry(1.4,18),0xf3cd91,x,-.043,z).rotation.x=-pi/2
+   for(let i=0;i<6;i++){
+    const a=i*pi/3
+    block(paths,0xe9c996,x+Math.cos(a)*.93,-.041,z+Math.sin(a)*.93,.28,.005,.28).rotation.y=a
+   }
+  }
+  const walk=paint(paths,'park-garden-walkways')
+  walk.castShadow=false;root.add(walk)
+ }
+ function paving(){
  const g=new T.Group()
  block(g,0xc97953,0,-.119,0,38.32,.17,29.56)
  // Staggered brick rows and a checkerboard edge around the walking area.
@@ -112,7 +192,7 @@ function paving(){
   for(let i=-18;i<=(side?18:17);i++){
    const width=side&&Math.abs(i)===18?.52:1.04
    const x=side?Math.sign(i)*Math.min(Math.abs(i)*1.04,18.46):(i+.5)*1.04
-   const c=[0xffd89c,0xffd299,0xfed597,0xfbd29d][Math.abs(i*13+j*3)%4]!
+   const c=[0xffdba3,0xeec18b,0xfed597,0xf4cb95,0xf9dbb1,0xeac38d][Math.abs(i*13+j*3)%6]!
    block(g,c,x,-.032,(j+.5)*.8,width-.018,.043,.782)
   }
  }
@@ -360,6 +440,7 @@ export function parkIsland(scene:T.Scene){
  root.name='park-island'
  const waves=shore(root),flags=strands(root)
  gardens(root)
+ meadow(root)
  root.add(paving(),pier(),stall(true),stall(false))
  return {timber:parkGrove(scene),tick(t:number){
   flags(t)

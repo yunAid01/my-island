@@ -5,7 +5,7 @@ import {hammerControls,hammerSetting} from '../../src/render/toy-hammer.ts'
 import {selectGuestStorage} from '../../src/render/island-storage.ts'
 
 const pose=(role,x,fields={})=>({role,x,y:0,z:0,zone:'ice',seed:42,action:'',age:0,...fields})
-function harness(t,role,online){
+function harness(t,role,online,zone='ice'){
  const doc=globalThis.document,storage=globalThis.localStorage
  selectGuestStorage(role)
  t.after(()=>{globalThis.document=doc;globalThis.localStorage=storage;selectGuestStorage(0)})
@@ -20,9 +20,9 @@ function harness(t,role,online){
  const actors=[0,1,2,3].map(()=>({root:{position:{x:0,y:0,z:0},rotation:{},visible:true},
   play(game,world,age,hit){this.game=game;this.hit=hit}}))
  const active=()=>role%2,now=()=>time,players=actors.slice(role&2,(role&2)+2)
- const fun=playMenu(players,active,now,()=>true,()=>{},()=>{},online)
+ const fun=playMenu(players,active,now,()=>true,()=>{},()=>{},online,()=>zone==='home')
  const poses=new Map(),button={hidden:true}
- const toy=hammerControls({players,active,now,button,fun,zone:()=>'ice',seed:()=>42,
+ const toy=hammerControls({players,active,now,button,fun,zone:()=>zone,seed:()=>42,
   riding:()=>undefined,blocked:()=>blocked,notice:()=>{},get:online?(r=>poses.get(r)??null):undefined})
  const step=(clock=10)=>{
   time=clock;fun.tick(time)
@@ -71,4 +71,15 @@ test('offline distance and visibility guard keyboard and button, including a sta
  peer.visible=true;step();block()
  toy.key({code:'KeyH',preventDefault(){}})
  assert.equal(fun.packet(10).action,'')
+})
+
+test('peaceful main island blocks local and incoming player hammer strikes',t=>{
+ const {toy,fun,actors,button,step,poses}=harness(t,0,true,'home')
+ poses.set(1,pose(1,.7,{zone:'home',action:'hammer',hammerTarget:0,age:.625}))
+ assert.deepEqual(step(),[0,0,0,0])
+ assert.equal(button.hidden,true)
+ button.onclick();toy.key({code:'KeyH',preventDefault(){}})
+ assert.equal(fun.packet(10).action,'')
+ assert.equal(actors[1].game,'')
+ assert.equal(toy.packet().hammerOff,true)
 })

@@ -133,14 +133,14 @@ export function fairground(scene:T.Scene){
  scene.add(house)
  scene.fog=new T.Fog(0xaee7e6,72,137)
  const balloons=[rose,teal,purple,sun].map(c=>balloon(scene,c))
- return {tick(t:number,shore:number,walking?:{x:number,z:number}){
+ return {hosts:parade.positions,tick(t:number,shore:number,walking?:{x:number,z:number},socialTime=t,talk=-1){
   // Hide only the foreground set piece that the walking camera would cut
   // through. On the coaster the entire skyline stays visible.
   towers.forEach((tower,i)=>{
    tower.visible=!walking||Math.abs(walking.x-(i?3.65:-3.65))>1.78||walking.z<5.34
   })
   house.visible=!walking||walking.z>boardHouse.z||Math.abs(walking.x-boardHouse.x)>2.35
-  parade(t)
+  parade(socialTime,walking,talk)
   horizon(t)
   gardens(t,!!walking&&walking.z< -28&&Math.abs(walking.x)<7.42)
   gate.visible=shore<.54

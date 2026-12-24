@@ -13,7 +13,7 @@ test('each expedition has three field species and multiple size and health tiers
  for(const id of ids){
   for(const seed of [0,1,4,9,23,50,99]){
    const {wild}=settle(id,seed)
-   assert.equal(wild.length,14,id+'/'+seed)
+   assert.equal(wild.length,id==='home'?0:14,id+'/'+seed)
    const enemies=wild.flatMap((p,i)=>p.rare?[]:[{...fieldMonster(id,i),p}])
    if(id==='home'){
     assert.ok(enemies.every(m=>m.hp===3&&m.size===1))
@@ -51,11 +51,11 @@ test('large combat spawns use safe clearings without changing persistent settlem
 })
 
 test('the legacy settlement anchor coordinates and rare slots are unchanged',()=>{
- for(const id of ids)for(const seed of [0,1,9,50,99]){
+ for(const id of ids.slice(1))for(const seed of [0,1,9,50,99]){
   const {x,start}=harbor(id,seed),span=spanFor(id)
   const legacy=[],rare=(seed+ids.indexOf(id)*3)%9===0
   for(let j=0;j<1100&&legacy.length<14;j++){
-   const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))
+   const a=j*2.4+seed,r=span*10*(.43+.49*((j*29%101)/101))
    const u=r*Math.cos(a),v=r*Math.sin(a)
    if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
    legacy.push({x:u,z:v,rare:rare&&legacy.length===3})

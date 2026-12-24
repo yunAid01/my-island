@@ -80,8 +80,8 @@ function cabin(g:T.Group){
   shape(g,new T.CylinderGeometry(r,r*.96,h,12),c,-1.975,y,0)
  trim(g,pine,-.85,2.554,0,.078,1.227,.075)
  shape(g,puff,gold,-.85,3.195,0,.107,.119,.107)
- cut(g,coral,[[0,0],[-.964,.073],[-.733,-.181],[-.982,-.478],[0,-.38]],.046,.009,-.85,3.086)
- trim(g,cream,-1.19,2.893,0,.21,.211,.065).rotation.z=.782
+
+
 }
 
 export function parkFerry(scene:T.Scene){
@@ -90,22 +90,62 @@ export function parkFerry(scene:T.Scene){
  boat.rotation.order='YXZ'
  hull(boat)
  const fixed=new T.Group()
+ // Oak trim, brass cleats, cabin-side fenders and exposed foredeck planking.
+ for(let i=0;i<7;i++)trim(fixed,i%2?0xeeb379:0xd99459,1.53+i*.23,.068,0,.213,.043,2.38-i*.26)
+ for(const side of sides){
+  for(const x of [-2.6,-.62,1.62]) {
+   trim(fixed,navy,x,.015,side*1.13,.26,.13,.19)
+   trim(fixed,gold,x,.142,side*1.13,.38,.071,.095)
+  }
+  for(const x of [-2.76,-.74]) {
+   const f=group(fixed,x,-.235,side*1.24)
+   f.rotation.z=.15
+   shape(f,new T.CapsuleGeometry(.135,.26,4,8),0x263b4c,0,0,side*.055)
+   trim(f,cream,0,.235,0,.053,.38,.05)
+  }
+  trim(fixed,0x216a70,-1.46,.2,side*1.13,1.91,.078,.18)
+  trim(fixed,gold,2.72,.59,side*.63,.27,.13,.262)
+  shape(fixed,puff,side>0?0xef7760:0x63e4a1,2.72,.69,side*.63,.093,.123,.093)
+ }
+ trim(fixed,pine,2.14,.29,0,.76,.16,.54)
+ trim(fixed,cream,2.14,.39,0,.72,.045,.49)
  cabin(fixed)
  boat.add(paint(fixed,'park-wheelhouse'))
+ const pennant=group(boat,-.85,3.086,.035)
+ pennant.name='park-ferry-pennant'
+ cut(pennant,0xd74d54,[[0,0],[-.964,.073],[-.733,-.181],[-.982,-.478],[0,-.38]],.037,.007)
+ trim(pennant,cream,-.34,-.19,.024,.22,.22,.024).rotation.z=.782
  const deck=group(boat,.65,.044,0)
  deck.name='park-ferry-deck'
  const vapour=new T.InstancedMesh(puff,new T.MeshBasicMaterial({color:0xfff7e3}),6)
  const wake=new T.InstancedMesh(puff,new T.MeshBasicMaterial({color:0xe2ffef}),66)
  wake.name='park-wake'
- scene.add(vapour,wake)
+ const spray=new T.InstancedMesh(puff,new T.MeshBasicMaterial({color:0xf1fff2}),28)
+ spray.name='park-bow-spray';spray.frustumCulled=false
+ scene.add(vapour,wake,spray)
  wake.frustumCulled=vapour.frustumCulled=false
  const stamp=new T.Object3D()
  function tick(t:number,u:number,leaving:boolean){
   const a=leaving?u:1-u,sign=leaving?1:-1,s=a*a*(1.25-.25*a)
   const speed=(2.5-.75*a)*a*Math.hypot(15,32*s)/(1.75*Math.hypot(15,32))
   const yaw=-sign*Math.atan2(32*s,15)
-  boat.position.set(-.65+sign*15*s,-.042+.026*sin(t*2.17),24.434+16*s*s)
-  boat.rotation.set(.021*sin(t*2.84)-.047*speed,yaw,.016*cos(t*2.6)+.044*speed,'YXZ')
+  const swell=Math.min(1,speed*2.3)
+  boat.position.set(-.65+sign*15*s,-.042+(.012+.076*swell)*sin(t*2.17)+.032*swell*cos(t*4.67),24.434+16*s*s)
+  boat.rotation.set((.012+.035*swell)*sin(t*2.84)-.045*speed,yaw,(.01+.034*swell)*cos(t*2.6)+.044*speed,'YXZ')
+  pennant.rotation.y=.2*sin(t*6.8)+.27*swell*sin(t*9.4)
+  spray.visible=speed>.012
+  if(spray.visible){
+   for(let i=0;i<spray.count;i++){
+    const v=(i*.38197+t*1.37)%1,side=i%2?1:-1
+    const fade=sin(PI*v)*Math.sqrt(speed)
+    stamp.position.set(2.98-2.24*v,-.48+.47*fade,side*(.61+v*.87))
+      .applyQuaternion(boat.quaternion).add(boat.position)
+    stamp.scale.set(.15*fade,.055*fade,.08*fade)
+    stamp.rotation.y=yaw
+    stamp.updateMatrix();spray.setMatrixAt(i,stamp.matrix)
+   }
+   spray.instanceMatrix.needsUpdate=true
+  }
   wake.visible=speed>.012
   if(wake.visible){
    for(let i=0;i<wake.count;i++){

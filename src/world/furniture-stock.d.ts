@@ -1,0 +1,3 @@
+import type {RoomPiece} from './furniture.ts'
+export function validFurnitureRooms(value:unknown,owned:number[]):value is Record<string,RoomPiece[]>
+export function freeFurniture(owned:number[],rooms:Record<string,RoomPiece[]>,key:string,index:number):number

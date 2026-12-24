@@ -1,13 +1,16 @@
+import {cardTable} from './fair-card-board.ts'
 import {finish,jumps,type TableBoard,type TableGame,type TableView} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
 import {cardBack,dice,portrait,stickers} from './fair-toys.ts'
 import {raceSpot,raceSteps} from './fair-track.ts'
 
-export const games:Record<TableGame,string>={memory:'그림 짝맞추기',race:'주사위 경주',four:'네 줄 잇기'}
+export const games:Record<TableGame,string>={memory:'그림 짝맞추기',race:'주사위 경주',four:'네 줄 잇기',gems:'반짝 보석 공방',joker:'조커 피하기'}
 export const rules:Record<TableGame,string>={
  memory:'그림이 같은 카드 두 장을 찾으면 한 번 더! 여덟 쌍 중 가장 많이 모은 사람이 이겨요.',
  race:'주사위를 굴려 24칸을 먼저 달리세요. 노란 칸은 앞으로, 보라 칸은 뒤로 한 번 더 움직여요.',
- four:'줄을 눌러 내 말을 떨어뜨려요. 가로, 세로, 대각선 중 한 방향으로 네 개를 이으면 승리!'
+ four:'줄을 눌러 내 말을 떨어뜨려요. 가로, 세로, 대각선 중 한 방향으로 네 개를 이으면 승리!',
+ gems:'보석을 모아서 공방 카드를 구매하세요. 같은 색의 공방을 모을수록 다음 구매가 할인돼요. 먼저 10점을 만들면 승리!',
+ joker:'트럼프 카드로 같은 숫자 짝을 자동으로 버려요. 상대의 뒷면 카드 한 장을 뽑아 손패를 먼저 다 비우면 승리! 한 기기에서 번갈아 해요.'
 }
 const colors=['#ffa4ab','#f4d2ff','#ffe281','#76e2c2']
 export function seatName(v:TableView,i:number){
@@ -150,6 +153,7 @@ function updateTrack(el:HTMLElement,v:TableView,b:TableBoard,prev:number[],anima
 }
 
 export function fairBoard(host:HTMLElement,game:TableGame,role:number|null){
+ if(game==='gems'||game==='joker')return cardTable(host,game,role)
  host.innerHTML='<div class="fa-score"></div><div class="fa-viewport"><div class="fa-peers" aria-hidden="true"></div><div class="fa-board fa-'+game+'">'+cells(game)+'</div>'+
   '<div class="fa-hands" aria-hidden="true">'+glove+glove+'</div><div class="fa-draw" style="opacity:0"></div></div>'+
   '<div class="fa-foot"><output aria-live="polite"></output>'+(game==='race'?'<button class="fa-primary" data-roll></button>':'')+

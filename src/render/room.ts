@@ -2,7 +2,7 @@ import * as T from 'three'
 import {indoorPlay} from './indoor-play.ts'
 import {muteRoom,roomSound} from './room-sound.ts'
 import type {Settlement} from '../world/settlement.ts'
-import {furnishings,furnitureBlocks,targetPiece,type RoomPiece} from '../world/furniture.ts'
+import {furnishings,furnitureBlocks,targetPiece,pieceKey,type RoomPiece} from '../world/furniture.ts'
 import {advanceSnack,type SnackKind,type Snack} from '../world/snack.ts'
 import {tastingFocus} from './snack-motion.ts'
 import {snackTray} from './snack-tray.ts'
@@ -81,7 +81,7 @@ export function roomCamera(camera:T.PerspectiveCamera){
  return {overview,follow}
 }
 
-export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement){
+export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=new T.Color(0x453333)
  const view=roomCamera(camera)
@@ -110,7 +110,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   desk=d.desk??1
   layout.paint(d)
   layout.furniture(pieces,selected,desk)
- },()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[])
+ },()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked)
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
  const act=roomActivities(room,hud)
  const style=document.createElement('style')
@@ -158,7 +158,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const kind=act.kind(),near=target(),piece=nearby()
   const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
-  const action=play.seated()?'일어나기':piece?play.label(piece.index,desk):kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near&&labels[near]
+  const action=play.seated()?'일어나기':piece?play.label(piece.index,desk,pieceKey(pieces,piece)):kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near&&labels[near]
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
   if(snack){
    button.hidden=extra.hidden=true
@@ -203,8 +203,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const piece=nearby()
   if(piece){
    reset()
-   if(piece.index===8){roomSound();act.start('bed',actor,layout,piece)}
-   else play.use(piece,actor,desk)
+   if(piece.index===8){roomSound();act.start('bed',actor,layout,piece,pieceKey(pieces,piece))}
+   else play.use(piece,actor,desk,pieceKey(pieces,piece))
    prompts();return
   }
   const near=target()
@@ -284,7 +284,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   frame()
   clock+=dt
   layout.animate(clock,dt,opened,!unlit.has(home),starry&&!editing)
-  play.draw(layout.furniture.models,clock,dt,desk,act.customBed())
+  play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
   const dark=!editing&&(night()||starry)
   sun.intensity=T.MathUtils.damp(sun.intensity,dark?.42:2.3,5,dt)
   windowLight.intensity=dark?.38:.79

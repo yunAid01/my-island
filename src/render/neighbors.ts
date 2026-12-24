@@ -19,6 +19,9 @@ import {mainRole,residents} from '../world/neighbors.ts'
 import {lanes,neighborWalk,greetingView,visitorMark} from '../world/neighbor-walk.ts'
 import {neighborModel} from './neighbor-model.ts'
 import {neighborProps} from './neighbor-props.ts'
+import {residentLife,returnToLife,teaBlocked} from '../world/resident-life.ts'
+import {stride} from '../world/footpath.ts'
+import {socialTable} from './resident-life.ts'
 
 function savedOutfit(key:string,count:number){
  try{
@@ -40,6 +43,10 @@ function button(style:string,text:string,click:()=>void){
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
  const visitors=botta(scene,friendship)
+ const teaGarden=socialTable(scene)
+ const socialMeals=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof hostSip>>()
+ const held=new Map<number,ReturnType<typeof residentLife>>()
+ const returning=new Map<number,{x:number,z:number,path:{x:number,z:number}[]}>()
  const siru=siruModel(scene)
  siru.root.visible=false
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
@@ -134,7 +141,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
     walkTo(mark.x,mark.z,arrive)
    }
-   const visit=button('visit','인사',()=>go(()=>greet(person)))
+   const visit=button('visit','인사',()=>{
+    const p=person.model().root.position
+    panel.close();walkTo(p.x,p.z+1.3,()=>greet(person))
+   })
    visit.setAttribute('aria-label',person.name+'에게 인사하러 가기')
    const home=button('visitHome','집 방문',()=>go(()=>enter(person)))
    home.setAttribute('aria-label',person.name+'의 집 들어가기')
@@ -232,6 +242,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   atStage=visible&&nearStage(p.x,p.z)
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
   siru.root.visible=false
+  teaGarden.visible=visible
+  for(const [rig,meal] of socialMeals)if(!visible||!people.some(person=>person.model()===rig)){meal.dispose();socialMeals.delete(rig)}
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
   const dt=Math.max(0,t-last)
@@ -255,7 +267,31 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    if(!visible)continue
    const facing=panel.open&&speaker===person
    const partnerHere=peer?.visiting===i
-   const pose=person.walk(t,p,sharedSeconds,facing||partnerHere)
+   const life=residentLife(i,animationTime)
+   if((facing||partnerHere)&&!held.has(i)){
+    returning.delete(i)
+    held.set(i,{...life,x:root.position.x,y:root.position.y,z:root.position.z,yaw:root.rotation.y,speed:0})
+   }
+   let together=held.get(i)??life
+   if(!facing&&!partnerHere){
+    const previous=held.get(i)
+    if(previous){
+     held.delete(i)
+     returning.set(i,{x:previous.x,z:previous.z,path:returnToLife(previous,life)})
+    }
+    const rejoin=returning.get(i)
+    if(rejoin){
+     if(Math.hypot(rejoin.x-life.x,rejoin.z-life.z)<.24){returning.delete(i);together=life}
+     else{
+      if(!rejoin.path.length)rejoin.path=returnToLife(rejoin,life)
+      const q=stride(rejoin,rejoin.path,Math.min(.1,dt)*1.85)
+      const dx=q.x-rejoin.x,dz=q.z-rejoin.z
+      together={...life,...q,y:ground('home',0,q.x,q.z)??life.y,kind:'walk',speed:Math.min(1,Math.hypot(dx,dz)*16),yaw:Math.atan2(dx,dz)}
+      rejoin.x=q.x;rejoin.z=q.z
+     }
+    }
+   }
+   const pose={...together,greet:false}
    root.position.set(pose.x,pose.y,pose.z)
    if(facing){
     if(!view)view=greetingView(pose,p)
@@ -268,7 +304,19 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const now=facing?performance.now():0
    const snack=(facing?bite:undefined)??(partnerHere?peerSnack:undefined)
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
-   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing),!snack&&facing&&now<talkingUntil,cue)
+   const social=!facing&&!partnerHere?together.kind:undefined
+   const seated=!!social&&['tea','chat','listen','laugh'].includes(social)
+   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing),!snack&&(facing&&now<talkingUntil||social==='chat'||social==='laugh'),cue)
+   if(seated){
+    rig.sit()
+    rig.head.rotation.x+=social==='listen'?.13*Math.sin(t*3):social==='laugh'?.15*Math.sin(t*7):0
+    if(social==='laugh')rig.body.rotation.z+=.045*Math.sin(t*5)
+   }
+   if(social==='tea'){
+    let sip=socialMeals.get(rig)
+    if(!sip){sip=hostSip(rig);socialMeals.set(rig,sip)}
+    sip.pose((animationTime%4)/4,i%2?'cookie':'tea')
+   }else if(socialMeals.has(rig)){socialMeals.get(rig)!.dispose();socialMeals.delete(rig)}
    if(snack&&(snack.kind==='cookie'||snack.kind==='tea')){
     let meal=dining.get(rig)
     if(!meal){meal=hostSip(rig);dining.set(rig,meal)}
@@ -301,5 +349,5 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:visitors.blocked}
+ return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
 }

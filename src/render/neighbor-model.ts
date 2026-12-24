@@ -318,5 +318,15 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
    hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
   }
  }
- return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate}
+ function sit(){
+  body.position.y=-.19
+  for(const {leg,sole,side} of pair){
+   sole.position.set(side*.13,0,.25)
+   leg.position.set(side*.116,.245,-.03)
+   shin.set(sole.position.x-leg.position.x,.113-leg.position.y,sole.position.z-leg.position.z)
+   leg.scale.y=shin.length()/.308
+   leg.quaternion.setFromUnitVectors(down,shin.normalize())
+  }
+ }
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate,sit}
 }

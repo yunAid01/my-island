@@ -97,7 +97,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  stick.onlostpointercapture=clear
  window.addEventListener('blur',clear)
  function key(e:KeyboardEvent){
-  if(hud.hidden||card.open||document.querySelector('#baitShop[open],#fairTable[open],#chatPanel[open]'))return
+  if(hud.hidden||card.open||document.querySelector('#baitShop[open],#fairTable[open],#standardCardRoom[open],#boksulTarotRoom[open],#chatPanel[open]'))return
   e.stopPropagation()
   if(e.code==='Escape'||e.code==='Space'){
    e.preventDefault()
@@ -109,7 +109,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  card.onkeydown=e=>e.stopPropagation()
  card.onclose=clear
  function input(){
-  if(document.querySelector('#chatPanel[open]')){clear();return {x:0,z:0}}
+  if(document.querySelector('#chatPanel[open],#fairTable[open],#standardCardRoom[open],#boksulTarotRoom[open]')){clear();return {x:0,z:0}}
   const pressed=(k:string,arrow:string)=>Number(keys.has('Key'+k)||keys.has('Arrow'+arrow))
   return {x:dx+pressed('D','Right')-pressed('A','Left'),z:dz+pressed('S','Down')-pressed('W','Up')}
  }
@@ -164,13 +164,13 @@ export function parkPanel(openBait:()=>void,online:boolean){
   })
  }
  function coaster(run:()=>void){
-  dialog('별빛 롤러코스터','성 위로 올라갔다가 바다를 가로질러요! 탑승 중 시점을 바꿀 수 있어요.')
+  dialog('별빛 롤러코스터','안전요원: 안전벨트를 확인하고 탑승하시겠어요? 성 위로 올라갔다가 바다를 가로질러요! 탑승 중 시점을 바꿀 수 있어요.')
   seats()
   button('출발하기',run).dataset.coaster=''
   dismiss()
  }
  function featured(r:Landmark,run:()=>void){
-  dialog(rideNames[r.kind],r.blurb+' · 무료 탑승')
+  dialog(rideNames[r.kind],'안전요원: 안전장치를 확인하고 탑승하시겠어요? '+r.blurb+' · 무료 탑승')
   seats()
   button('지금 타기',run).dataset.board=r.kind
   dismiss()
@@ -178,7 +178,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  function build(park:Park,i:number,board:()=>void,install:(kind:RideKind|null)=>void){
   const current=park.sites[i],balance=park.tickets+(current?price[current]:0)
   dialog((i+1)+'번 자리 · '+(current?rideNames[current]:'놀이기구 짓기'),current?
-   '교체하거나 철거하면 기존 티켓 '+price[current]+'장을 전부 돌려받아요.':'범퍼카를 완주하면 점수에 따라 티켓을 받아요. 내 공원은 이 기기에 저장돼요.')
+   '안전요원: 탑승하시겠어요? 교체하거나 철거하면 기존 티켓 '+price[current]+'장을 전부 돌려받아요.':'범퍼카를 완주하면 점수에 따라 티켓을 받아요. 내 공원은 이 기기에 저장돼요.')
   if(current){seats();button('지금 타기',board).dataset.board=current}
   for(const kind of ['wheel','carousel','ship'] as const){
    if(kind===current)continue
@@ -191,16 +191,16 @@ export function parkPanel(openBait:()=>void,online:boolean){
  }
  function race(best:number,run:()=>void,score?:number,earned=0){
   dialog(score===undefined?'범퍼카 경기장':score+'점 · 티켓 '+earned+'장 획득',
-   '최고 기록 '+best+'점 · 45초 동안 노란 화살표가 내 차예요. 방향키나 조이스틱으로 달려 상대 차를 들이받으면 1점! 달리면서 스페이스바나 부스트를 눌러 보세요.')
+   '안전요원: 안전벨트를 매고 출발하시겠어요? 최고 기록 '+best+'점 · 45초 동안 노란 화살표가 내 차예요. 방향키나 조이스틱으로 달려 상대 차를 들이받으면 1점! 달리면서 스페이스바나 부스트를 눌러 보세요.')
   seats()
   button(score===undefined?'경기 시작':'한 번 더!',run).dataset.race=''
   dismiss()
  }
  function routes(p:Park,go:(n:number)=>void){
   quick.replaceChildren()
-  for(const n of [8,4,...landmarks.map(r=>r.site),7,6,0,1,2,3]){
+  for(const n of [8,4,...landmarks.map(r=>r.site),13,15,14,7,6,0,1,2,3]){
    const b=document.createElement('button'),site=p.sites[n],fixed=landmark(n)
-   b.textContent=fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
+   b.textContent=n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')
    b.dataset.parkGo=String(n)
    if(n<4)b.style.background=colors[n]!
    b.onclick=()=>go(n)

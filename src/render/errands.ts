@@ -1,5 +1,6 @@
 import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
 import {fieldPower} from '../world/workbench.ts'
+import {monsterMileage} from '../world/mileage.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {local} from './community.ts'
@@ -18,7 +19,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  const lights=festivalLights(scene)
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  const hidden=new Map<T.Group,number>()
- const drops:{model:T.Group,item:number,expires:number}[]=[]
+ const drops:{model:T.Group,item:number,miles:number,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
  let key='',swing=-10
  function letter(who:number,name:string){
@@ -27,7 +28,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  function tick(id:Region,seed:number,t:number,actor:T.Group,tool:Tool){
   const current=id+'/'+seed
   if(key!==current){
-   key=current
+   key=current;swing=-10
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
    for(const d of drops)scene.remove(d.model)
@@ -45,8 +46,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    q.y=d.model.userData.base+.44+Math.max(0,4*age*(1-age))+.08*Math.sin(t*5)
    if(age<.85||t<d.expires&&Math.hypot(p.x-q.x,p.z-q.z)>(s.gear[0]?4:1.75))continue
    if(t<d.expires){
-    shop.spend('loot',d.item)
-    notice('+'+(s.gear[2]&&!(d.item===2&&s.gear[2]===1)?25:20)+'마일'+(d.item<3?' · 펫 '+gear[d.item]:''))
+    const reward=d.miles+(s.gear[2]?5:0)
+    if(shop.spend('loot',d.item,d.miles))notice('+'+reward+'마일'+(d.item<3?' · 펫 '+gear[d.item]:''))
    }
    scene.remove(d.model);drops.splice(drops.indexOf(d),1)
   }
@@ -58,13 +59,14 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(!clue)return letter(who,npc.name)
    return {label:npc.name+' · 이야기 듣기',run:()=>book.talk(clue,letter(who,npc.name))}
   }
+  if(id==='home')return
   if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
   const health=healthOf(npc.model)
   if(!health||!health.hp)return
   if(!canStrike(tool,Math.max(0,Math.hypot(npc.x-p.x,npc.z-p.z)-health.reach)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
   const meter=health.hp+(health.maxHp>3?'/'+health.maxHp:'')
   return {label:npc.name+' 공격 · ♥ '+meter,run:()=>{
-   if(t-swing<.78||hidden.has(npc.model))return
+   if(where?.()==='home'||key!==current||t-swing<.78||hidden.has(npc.model))return
    braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
    if(health.hit(fieldPower(s,tool))>0)return
@@ -81,7 +83,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
     box(model,0xffdf84,0,.84,0,.13,.53,.58)
    }
    batch(model)
-   drops.push({model,item,expires:t+45})
+   drops.push({model,item,miles:monsterMileage(health.maxHp,Math.random()),expires:t+45})
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }

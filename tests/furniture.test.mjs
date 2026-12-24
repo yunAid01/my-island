@@ -9,7 +9,7 @@ import {housePlan} from '../src/world/house-plan.ts'
 import {houseKey,validRoomKey} from '../src/world/indoor-presence.ts'
 import {buyFurniture,targetPiece,furnitureAvailable,canPlace,firstSpace,furnishings,furnitureBlocks,roomPieces} from '../src/world/furniture.ts'
 
-test('each furniture design unlocks once per profile and invalid inventory does not discard savings',async()=>{
+test('purchases add individual furniture units per profile and invalid inventory does not discard savings',async()=>{
  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
  const profile=await openProfile(1,null,store,()=>{}),s=profile.state.home
  s.miles=0
@@ -19,14 +19,15 @@ test('each furniture design unlocks once per profile and invalid inventory does 
  for(const [i,{price}] of furnishings.entries()){
   const before=s.miles
   assert.equal(buyFurniture(s,i,Date.UTC(2026,11,23),1),'')
-  assert.ok(buyFurniture(s,i))
   assert.equal(s.miles,before-price)
+  if(i!==20){assert.equal(buyFurniture(s,i,Date.UTC(2026,11,23),1),'');assert.equal(s.miles,before-2*price)}
+  else assert.ok(buyFurniture(s,i,Date.UTC(2026,11,23),1))
  }
  assert.ok(validProfile(profile.state,1))
  profile.change()
  const restored=await openProfile(1,null,store,()=>{})
  assert.deepEqual(restored.state.home.furniture,s.furniture)
- for(const bad of [[0,0],[.5],[furnishings.length],[-1],null,'sofa']){
+ for(const bad of [[.5],[furnishings.length],[-1],null,'sofa']){
   const home={...s,furniture:bad}
   assert.equal(validProfile({...profile.state,home},1),false)
   const clean=settlement(JSON.stringify(home))
@@ -99,4 +100,41 @@ test('extensions preserve an independent theme and desk choice and expose reacha
  book.save(1,1,design,1)
  assert.deepEqual(book.read(1,1,study,[6,13]),design)
  assert.deepEqual(book.read(1,1,lounge,[6,13]).pieces,[])
+})
+
+test('multiple units place independently, transfer between rooms and survive profile reload',async()=>{
+ const {migrateFurniture,availableFurniture,storeFurniture}=await import('../src/render/furniture-ledger.ts')
+ const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
+ const profile=await openProfile(1,null,store,()=>{}),home=profile.state.home
+ home.miles=5000
+ assert.equal(buyFurniture(home,9),'');assert.equal(buyFurniture(home,9),'')
+ assert.equal(migrateFurniture(home,1,store),true)
+ const plan=housePlan(1),a=firstSpace(plan,[],9),b=firstSpace(plan,[a],9)
+ assert.ok(a&&b);assert.equal(availableFurniture(home,'0.0',9),2)
+ assert.ok(storeFurniture(home,'0.0',[a,b]))
+ assert.equal(availableFurniture(home,'1.0',9),0)
+ assert.equal(storeFurniture(home,'1.0',[a]),false)
+ assert.ok(storeFurniture(home,'0.0',[b]))
+ assert.equal(availableFurniture(home,'1.0',9),1)
+ assert.ok(storeFurniture(home,'1.0',[a]))
+ assert.ok(validProfile(profile.state,1))
+ profile.change()
+ const restored=await openProfile(1,null,store,()=>{})
+ assert.deepEqual(restored.state.home.furnitureRooms,home.furnitureRooms)
+ assert.equal(availableFurniture(restored.state.home,'0.1',9),0)
+ assert.equal(validProfile({...profile.state,home:{...home,furnitureRooms:{...home.furnitureRooms,'0.1':[a]}}},1),false)
+})
+
+test('legacy one-per-room unlocks migrate once without losing placed items or granting extra free units',async()=>{
+ const {migrateFurniture,availableFurniture}=await import('../src/render/furniture-ledger.ts')
+ const home=settlement(null),data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
+ home.levels=[1,1];home.furniture=[0]
+ const book=decorationBook(store),p=firstSpace(housePlan(1),[],0)
+ book.save(0,0,{...roomDefaults(0),pieces:[p]})
+ book.save(0,1,{...roomDefaults(1),pieces:[p]})
+ assert.ok(migrateFurniture(home,0,store))
+ assert.deepEqual(home.furniture,[0,0]);assert.deepEqual(home.furnitureRooms['0.0'],[p]);assert.deepEqual(home.furnitureRooms['1.0'],[p])
+ assert.equal(availableFurniture(home,'0.1',0),0)
+ assert.equal(migrateFurniture(home,0,store),false)
+ assert.deepEqual(home.furniture,[0,0])
 })

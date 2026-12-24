@@ -74,3 +74,18 @@ test('popcorn stays in the left hand as the right hand lifts an actual kernel to
  player.animate(4,0,false)
  assert.equal(cup.visible,false)
 })
+
+test('the ferry carries animated pennants and fenders and settles when docking',()=>{
+ const scene=new Scene(),ferry=parkFerry(scene)
+ const flag=scene.getObjectByName('park-ferry-pennant')
+ const foam=scene.getObjectByName('park-bow-spray')
+ assert.ok(flag&&foam)
+ ferry.tick(0,0,false)
+ const before=flag.rotation.y
+ ferry.tick(1,0,false)
+ assert.notEqual(flag.rotation.y,before)
+ assert.ok(foam.visible)
+ ferry.tick(2,1,false)
+ assert.equal(foam.visible,false)
+ assert.ok(ferry.deck.getWorldPosition(new Vector3()).y<.05)
+})

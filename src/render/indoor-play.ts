@@ -44,11 +44,11 @@ function effect(parent:T.Group,index:number){
 }
 
 export function indoorPlay(notice:(text:string)=>void,extras?:Extras){
- let seat:ReturnType<typeof sit>|undefined,beat=-1,time=0
+ let seat:(ReturnType<typeof sit>&{key:number})|undefined,beat=-1,time=0
  const switches=new Set<number>(),until=new Map<number,number>(),effects=new WeakMap<T.Group,T.Group>()
  const tune=[392,494,587,659,784,659,587,494,440,523,659,587,523,440,392,330]
- function label(index:number,desk:number){
-  const on=switches.has(index)
+ function label(index:number,desk:number,key=index){
+  const on=switches.has(key)
   if(index>=10)return extras?.extraLabel(index,on)??furnishings[index]!.name
   return ['소파에 앉기','화분에 물 주기',on?'조명 끄기':'조명 켜기','스툴에 앉기','물고기 밥 주기',
    on?'음악 멈추기':'축음기 돌리기',desk===1?'컴퓨터 사용하기':desk===2?'꽃향기 맡기':'편지 쓰기',
@@ -59,24 +59,24 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras){
   else switches.add(index)
   return switches.has(index)
  }
- function use(piece:RoomPiece,actor:T.Group,desk:number){
+ function use(piece:RoomPiece,actor:T.Group,desk:number,key=piece.index){
   const {index}=piece
   if(seat)return
   roomSound([440,659])
   if([0,3,6,7,9].includes(index)){
-   seat=sit(piece,actor,desk)
-   if(index===6&&desk===1)switches.add(index)
+   seat={...sit(piece,actor,desk),key}
+   if(index===6&&desk===1)switches.add(key)
    if(index===6)notice(['친구에게 오늘의 이야기를 써 볼까?','컴퓨터가 켜졌어.','꽃향기가 솔솔 나네.'][desk]!)
    else if(index===7)notice('오늘의 연주곡은 별빛 산책이야.')
    else notice('앉아서 다리를 쭉 뻗으니 편안해.')
    return
   }
   if(index===1||index===4){
-   until.set(index,time+3.4)
+   until.set(key,time+3.4)
    notice(index===1?'잎사귀가 물을 마시고 반짝여!':'물고기들이 밥 먹으러 모여들어.')
-  }else if(index===2)notice(toggle(index)?'달토끼가 환하게 빛나.':'달토끼도 잘 시간이야.')
-  else if(index===5)notice(toggle(index)?'단풍잎처럼 사뿐한 선율이 흘러나와.':'바늘을 들어 올렸어.')
-  else if(index>=10)extras?.useExtra(index,toggle(index))
+  }else if(index===2)notice(toggle(key)?'달토끼가 환하게 빛나.':'달토끼도 잘 시간이야.')
+  else if(index===5)notice(toggle(key)?'단풍잎처럼 사뿐한 선율이 흘러나와.':'바늘을 들어 올렸어.')
+  else if(index>=10)extras?.useExtra(index,toggle(key))
  }
  function finish(){
   if(!seat)return
@@ -102,7 +102,7 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras){
  function pose(){
   if(!seat)return
   const {phase,index,body,arms,legs,time,desk}=seat,f=T.MathUtils.smoothstep(phase,.14,1)
-  const typing=index===7||index===6&&(desk===0||desk===1&&switches.has(6))
+  const typing=index===7||index===6&&(desk===0||desk===1&&switches.has(seat.key))
   body.rotation.x=(typing?.143:-.132)*f
   for(const leg of legs){
    leg.rotation.x=-1.235*f
@@ -111,12 +111,13 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras){
   }
   arms.forEach((arm,i)=>arm.rotation.set((typing?-1.6+.154*Math.sin(time*13+i*Math.PI):-.589)*f,0,(i?1:-1)*.24))
  }
- function draw(models:Map<number,T.Group>,t:number,dt:number,desk:number,customBed=false){
+ function draw(models:Map<number,T.Group>,t:number,dt:number,desk:number,customBed:boolean|number=false){
   time=t
-  for(const [i,model] of models){
+  for(const [key,model] of models){
+   const i=key%furnishings.length
    if(!model.visible)continue
-   const on=i===8?customBed:i===9?seat?.index===9&&seat.phase>.6:i===7?seat?.index===7:
-    i===1||i===4?(until.get(i)??0)>t:switches.has(i)
+   const on=i===8?(typeof customBed==='number'?customBed===key:customBed):i===9?seat?.key===key&&seat.phase>.6:i===7?seat?.key===key:
+    i===1||i===4?(until.get(key)??0)>t:switches.has(key)
    if(i>=8){
     if(extras)extras.extraPlay(model,i,on,t,dt)
     else animateAppliance(model,i,on,t,dt)
@@ -145,11 +146,11 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras){
   }
  }
  function secondLabel(){
-  if(seat?.index===6&&seat.desk===1)return switches.has(6)?'컴퓨터 끄기':'컴퓨터 켜기'
+  if(seat?.index===6&&seat.desk===1)return switches.has(seat.key)?'컴퓨터 끄기':'컴퓨터 켜기'
  }
  function secondary(){
   if(!secondLabel())return
-  roomSound(toggle(6)?[494,659,988]:[659,494])
+  roomSound(toggle(seat!.key)?[494,659,988]:[659,494])
  }
  function clear(){finish();switches.clear();until.clear()}
  return {label,use,draw,pose,update,finish,clear,secondLabel,secondary,
