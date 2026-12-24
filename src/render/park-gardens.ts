@@ -1,6 +1,7 @@
 import {sideFenceX,sideFenceCenter,fencePostStep,sideFenceGateOpen,sideFenceRailOpen} from '../world/park-footprints.ts'
 import {gardenBridge,gardenConnectorArea} from '../world/park-garden-district.ts'
 import * as T from 'three'
+import {spray} from './vfx.ts'
 import {group,shape} from './toys.ts'
 import {cut,cream,gold,sides} from './transport.ts'
 import {red,rose,teal,navy,blue,mint,wood,sun,bar,gem,hoop,lathe,star,spire} from './park-craft.ts'
@@ -115,21 +116,15 @@ function fountain(scene:T.Scene){
  const basin=atelierMesh('fountain')
  basin.name='park-fountain'
  basin.position.set(26,0,-23)
- const drops=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xcdfaef}),128)
+ // Eight jets from the rim arc inward and meet over the centre: launch
+ // 7.2 up and 2.5 inward under g = 10, the same arc the basin was cut for.
+ const jets=spray({count:320,life:1.12,velocity:[0,7.21,0],spread:.07,gravity:10,radius:3.39,ring:-2.46,jets:8,size:[.16,.22],color:[0xffffff,0xbdeef0],opacity:.85,seed:7})
+ const splash=spray({count:120,life:.5,velocity:[0,1.6,0],spread:.6,gravity:10,radius:.7,size:[.14,.08],color:[0xffffff,0xd4f6f2],opacity:.7,seed:9})
+ const drops=jets.points
  drops.name='park-mist'
- drops.position.set(26,0,-23)
- scene.add(basin,drops)
- const temp=new T.Object3D()
- return (t:number)=>{
-  for(let i=0;i<drops.count;i++){
-   const a=PI*(i%8)*.25,u=(t*.89+i*.38196)%1,r=3.39-2.762*u
-   temp.position.set(r*sin(a),.539+u*1.796+(6.28+.571*sin(t*1.68+i%8))*u*(1-u),r*cos(a))
-   temp.scale.setScalar(.078+.037*u)
-   temp.updateMatrix()
-   drops.setMatrixAt(i,temp.matrix)
-  }
-  drops.instanceMatrix.needsUpdate=true
- }
+ drops.position.set(26,.54,-23);splash.points.position.set(26,.62,-23)
+ scene.add(basin,drops,splash.points)
+ return (t:number)=>{jets.time.value=t;splash.time.value=t}
 }
 
 // The park has a single avenue plan shared by the tiled surface and the
