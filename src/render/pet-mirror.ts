@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {daylight,contactShade} from './daylight.ts'
+import {previewStage} from './preview-stage.ts'
 import {petModel} from './pet-model.ts'
 import type {petTeams} from './pet-teams.ts'
 import {petLooks,petNames,rosters,type PetId,type PetLook} from '../world/pet-looks.ts'
@@ -11,15 +12,12 @@ function fittingRoom(){
  const scene=new T.Scene()
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,22)
  daylight(scene,512)
- const display=new T.WebGLRenderer({alpha:true,antialias:true})
- display.setSize(480,480,false)
- const canvas=display.domElement
- canvas.setAttribute('aria-hidden','true')
  const models=new Map<PetId,ReturnType<typeof petModel>>()
  const icons=new Map<PetId,HTMLCanvasElement>()
  const turntable=new T.Group()
  scene.add(turntable)
- let pet:ReturnType<typeof petModel>,from=0,start=0,drag=-1,frame=0
+ let pet:ReturnType<typeof petModel>,frame=0
+ const stage=previewStage(480,480,{get:()=>turntable.rotation.y,set:turn})
  function focus(height:number,half:number){
   camera.position.set(0,height+1.95,8)
   camera.lookAt(0,height,0)
@@ -42,7 +40,7 @@ function fittingRoom(){
  }
  function turn(angle:number){
   turntable.rotation.y=angle
-  display.render(scene,camera)
+  stage.render(scene,camera)
  }
  // Portraits use the original face even after a change of clothes, so
  // two pets in matching suits remain easy to distinguish in the picker.
@@ -54,34 +52,20 @@ function fittingRoom(){
   pet.move(.05,0,.04)
   focus(id==='dragon'?.715:.62,id==='dragon'?.795:.69)
   turn(0)
-  icon=document.createElement('canvas')
-  icon.width=icon.height=104
-  icon.setAttribute('aria-hidden','true')
-  icon.getContext('2d')!.drawImage(canvas,0,0,104,104)
+  icon=stage.snapshot(104)
   icons.set(id,icon)
   return icon
  }
- canvas.onpointerdown=e=>{
-  if(drag!==-1)return
-  from=turntable.rotation.y;start=e.clientX;drag=e.pointerId
-  canvas.setPointerCapture(drag)
- }
- canvas.onpointermove=e=>{
-  if(drag!==e.pointerId)return
-  turn(from+(e.clientX-start)*Math.PI*2/canvas.clientWidth)
- }
- canvas.onlostpointercapture=()=>{drag=-1}
  function open(host:HTMLElement){
-  host.append(canvas)
-  drag=-1
+  stage.mount(host)
   turntable.rotation.y=0
   cancelAnimationFrame(frame)
   let last=0
   function idle(ms:number){
-   if(!canvas.closest('dialog[open]'))return
+   if(!stage.canvas.closest('dialog[open]'))return
    if(ms-last>=40){
     pet.move(ms*.001,0,Math.min(.08,(ms-last)*.001))
-    display.render(scene,camera)
+    stage.render(scene,camera)
     last=ms
    }
    frame=requestAnimationFrame(idle)

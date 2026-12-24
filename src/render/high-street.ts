@@ -12,6 +12,7 @@ import {group,box,oval,shape,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
 import {snackModel} from './snack-model.ts'
 import {marketPromenade} from './market-promenade.ts'
+import {previewStage} from './preview-stage.ts'
 
 const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
 function storefront(home:T.Scene,i:0|1){
@@ -81,8 +82,7 @@ function storefront(home:T.Scene,i:0|1){
 }
 
 function displayCase(){
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
- renderer.setSize(400,226,false)
+ const stage=previewStage(400,226)
  const scene=new T.Scene(),spot=new T.DirectionalLight(0xfff9e8,2.3)
  spot.position.set(3,6,4)
  scene.add(spot,new T.HemisphereLight(0xfffaff,0xffc78c,2.1))
@@ -110,9 +110,9 @@ function displayCase(){
   }
   item.visible=true
   item.rotation.y=-.42
-  renderer.render(scene,lens)
+  stage.render(scene,lens)
  }
- return {select,canvas:renderer.domElement,turn:()=>{if(item)item.rotation.y+=Math.PI/2;renderer.render(scene,lens)}}
+ return {select,mount:(host:HTMLElement)=>stage.mount(host),turn:()=>{if(item)item.rotation.y+=Math.PI/2;stage.render(scene,lens)}}
 }
 const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기']
 type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void}
@@ -176,7 +176,7 @@ export function highStreet(home:T.Scene,ctx:Service){
    tab.setAttribute('aria-pressed',String(!j===inside))
   }
   button(tabs,'돌려 보기',()=>preview!.turn())
-  body.append(preview.canvas)
+  preview.mount(body)
   preview.select(inside,i)
   const line=row()
   button(line,'이전',()=>{status.textContent='';catalog(inside,(i+list.length-1)%list.length)})

@@ -10,7 +10,10 @@ type Tree=keyof typeof woodlandData
 const planting:readonly Tree[]=[
  'pine','birch','maple','pine','birch','maple','birch','willow','willow','willow','maple','pine'
 ]
+const cache=new Map<Tree,T.BufferGeometry>()
 export function woodlandGeometry(kind:Tree){
+ const cached=cache.get(kind)
+ if(cached)return cached.clone()
  const bytes=unzlibSync(Uint8Array.from(atob(woodlandData[kind]),c=>c.charCodeAt(0)))
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
  const n=view.getUint16(0,true)
@@ -35,7 +38,8 @@ export function woodlandGeometry(kind:Tree){
  mesh.computeVertexNormals()
  mesh.computeBoundingBox()
  mesh.computeBoundingSphere()
- return mesh
+ cache.set(kind,mesh)
+ return mesh.clone()
 }
 
 export function woodland(home:T.Scene,time?:{value:number},gust?:string){
@@ -43,14 +47,17 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  root.name='woodland'
  home.add(root)
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide})
- if(time&&gust)material.onBeforeCompile=shader=>{
-  shader.uniforms.windTime=time
-  shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-   vec3 transformed=position;
-   vec3 localTree=(instanceMatrix*vec4(position,1.)).xyz;
-   float wind=breeze(localTree.xz,windTime)*smoothstep(1.5,8.6,position.y);
-   transformed+=inverse(mat3(instanceMatrix))*vec3(.067,-.014,.029)*wind;
-  `)
+ if(time&&gust){
+  material.customProgramCacheKey=()=>'woodland-wind:'+gust
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.windTime=time
+   shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    vec3 transformed=position;
+    vec3 localTree=(instanceMatrix*vec4(position,1.)).xyz;
+    float wind=breeze(localTree.xz,windTime)*smoothstep(1.5,8.6,position.y);
+    transformed+=inverse(mat3(instanceMatrix))*vec3(.067,-.014,.029)*wind;
+   `)
+  }
  }
  const pose=new T.Object3D()
  for(const kind of Object.keys(woodlandData) as Tree[]){

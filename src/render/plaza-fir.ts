@@ -40,6 +40,7 @@ export function plazaFir(parent:T.Object3D){
  // In camera space the hole has the same size as the walker at every zoom.
  function windowed<M extends T.Material>(m:M){
   m.userData.clearance=clearance
+  m.customProgramCacheKey=()=>'fir-window'
   m.onBeforeCompile=s=>{
    s.uniforms.firCut=clearance
    s.uniforms.firPersp=persp
