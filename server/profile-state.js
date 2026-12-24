@@ -1,5 +1,6 @@
 import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
+import {validQuests as quests} from '../src/world/quest-save.js'
 import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
@@ -175,17 +176,6 @@ function journal(book){
   e.best>0&&e.total>0&&e.total>=e.count&&(!e.donated||e.count<e.total))
 }
 // Keep the wire format in sync with src/world/hourly-quests.ts.
-function quests(rows){
- const seen=new Set()
- return Array.isArray(rows)&&rows.length<=37&&fixed(rows,rows.length,row=>{
-  if(!fields(row,['from','accepted','kind','topic','base','done']))return false
-  const {from,accepted,kind,topic,base,done}=row
-  if(![from,accepted,kind,topic,base].every(natural)||!natural(accepted+3600000)||from>83||
-   (from!==4&&from%10>3)||seen.has(from)||kind>3||topic>2||typeof done!=='boolean')return false
-  seen.add(from)
-  return true
- })
-}
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false

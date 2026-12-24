@@ -74,8 +74,8 @@ test('pending legacy letters, harvest and logging requests retain their progress
 test('farming and orchard requests require a new action and the right tools',()=>{
  const h=settlement(null)
  const first=run(h,run(h,[],0),1)
- const offer=roll=>run(h,first,0,at+hour,roll)
- assert.equal(offer(.99)[0].kind,1)
+ const offer=roll=>{let i=0;return hourlyQuest(h,first,0,at+hour).run(()=>i++===0?roll:0).quests}
+ assert.equal(offer(0)[0].kind,1)
  h.can=true
  h.harvested=5
  const vegetables=offer(.99)
@@ -112,7 +112,7 @@ test('local and online saves allow every resident once and reject malformed reco
  for(const who of [5,14,84,90,-1,1.5])assert.equal(hourlyQuest(h,all,who,at),undefined)
  const [q]=all
  for(const bad of [null,{},Array(1),[null],[q,q],[...all,q],...[{from:5},{from:84},{from:-1},{accepted:-1},
-  {accepted:Number.MAX_SAFE_INTEGER},{accepted:{toString:null}},{kind:4},{topic:3},{base:1.5},{done:1},{bonus:300}].map(patch=>[{...q,...patch}])]){
+  {accepted:Number.MAX_SAFE_INTEGER},{accepted:{toString:null}},{kind:7},{topic:999},{base:1.5},{done:1},{bonus:300}].map(patch=>[{...q,...patch}])]){
   assert.equal(validQuests(bad),false)
   assert.equal(validProfile({...p.state,quests:bad},0),false)
  }
