@@ -44,7 +44,7 @@ try{
   await page.waitForSelector('.fishing-rhythm:visible')
   const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width)
   await page.screenshot({path:`.local-only/fishing-challenge-${width}.png`})
-  for(let i=0;i<5;i++){
+  for(let i=0;i<8;i++){
    if(!(await page.locator('.fishing-rhythm').isVisible()))break
    await page.evaluate(async()=>{
     const start=performance.now()
