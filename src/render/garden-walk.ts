@@ -9,6 +9,7 @@ import {atelierGeometry} from './atelier.ts'
 import {group} from './toys.ts'
 import {tuft} from './wild-grass.ts'
 import {flagstoneTexture} from './flagstone.ts'
+import {plazaMaterial} from './plaza-material.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
@@ -104,10 +105,10 @@ export function gardenWalk(scene:T.Scene){
 
  // All horizontal inlays are batched into one mesh. Distinct elevations
  // keep the paths, plazas and flush mosaics stable under the walking camera.
- const coords:number[]=[],colors:number[]=[],indices:number[]=[]
+ const coords:number[]=[],colors:number[]=[],indices:number[]=[],plazaFloor:number[]=[]
  const tint=new T.Color()
- function vertex(v:T.Vector2,y:number,c:number){
-  coords.push(v.x,y,v.y)
+ function vertex(v:T.Vector2,y:number,c:number,floor=0){
+  coords.push(v.x,y,v.y);plazaFloor.push(floor)
   tint.setHex(c).toArray(colors,colors.length)
   return colors.length/3-1
  }
@@ -178,20 +179,20 @@ export function gardenWalk(scene:T.Scene){
  }
 
  const laneIndexCount=indices.length
- function ring(z:number,rx:number,rz:number,inner:number,h:number,c:number){
+ function ring(z:number,rx:number,rz:number,inner:number,h:number,c:number,floor=0){
   let prev=-1
   for(let i=0;i<=96;i++){
    const angle=tau*i/96
    const x=rx*cos(angle),v=rz*sin(angle)
-   const at=vertex(point(x,z+v),h,c)
-   vertex(point(x*inner,z+v*inner),h,c)
+   const at=vertex(point(x,z+v),h,c,floor)
+   vertex(point(x*inner,z+v*inner),h,c,floor)
    if(prev>=0)strip(prev,at)
    prev=at
   }
  }
- ring(2.2,5.96,5.08,0,.016,sand)
+ ring(2.2,5.96,5.08,0,.016,0xe6c9a1,1)
  ring(2.2,5.48,4.67,.986,.018,0xe2a56c)
- ring(plazaTree.z,2.94,2.94,0,.016,sand)
+ ring(plazaTree.z,2.94,2.94,0,.016,0xe6c9a1,2)
  ring(plazaTree.z,2.71,2.71,.96,.019,terra)
  ring(plazaTree.z,2.53,2.53,.967,.019,cream)
  // Paired compass points pick up the star mounted on the fir.
@@ -239,6 +240,7 @@ export function gardenWalk(scene:T.Scene){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setAttribute('plazaFloor',new T.Float32BufferAttribute(plazaFloor,1))
  for(let i=0;i<indices.length;i+=3){
   const a=indices[i]!*3,b=indices[i+1]!*3,c=indices[i+2]!*3
   if((coords[b]!-coords[a]!)*(coords[c+2]!-coords[a+2]!)>(coords[b+2]!-coords[a+2]!)*(coords[c]!-coords[a]!)){
@@ -254,7 +256,7 @@ export function gardenWalk(scene:T.Scene){
  geo.addGroup(0,laneIndexCount,0);geo.addGroup(laneIndexCount,indices.length-laneIndexCount,1)
  const paving=new T.Mesh(geo,[
   new T.MeshStandardMaterial({map:flagstoneTexture(),roughness:.98}),
-  new T.MeshStandardMaterial({vertexColors:true,roughness:.96})
+  plazaMaterial()
  ])
  paving.name='garden-walk'
  paving.receiveShadow=true
