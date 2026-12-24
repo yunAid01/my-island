@@ -1,4 +1,4 @@
-export const hauntedSite={x:-29,z:-39}
+export const hauntedSite={x:-34,z:-58}
 export const hauntedGoal={x:hauntedSite.x,z:hauntedSite.z+5.8}
 export const hauntDuration=18
 export function hauntedBlocked(x:number,z:number){return Math.abs(x-hauntedSite.x)<4.45&&Math.abs(z-hauntedSite.z)<4.9}
