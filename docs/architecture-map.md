@@ -2,9 +2,16 @@
 
 현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
 
+## 탐색 범위 (AI 공통)
+
+- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 14개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
+- 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
+- 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
+
 ## 검수 루프 (무료 로컬)
 
 - Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
+- `npm run verify:ai`: 같은 네 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
 - `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
 - `npm run verify:visual -- baseline` 후 변경본에서 `npm run verify:visual -- candidate baseline`: PC 1280×720/모바일 390×844, 낮/밤 광장과 도감 화면의 실제 게임 픽셀 차이와 결함 후보 이미지 비교. 기준 시간, 난수, 애니메이션 프레임, 화질을 고정한다. 기준과 후보는 같은 컴퓨터·브라우저로 찍고 변경을 직접 검토한다. 결과는 .local-only/visual-review이며 저장소나 운영 서버에 보내지 않는다. 차이 >0.5%는 리뷰 표시, 의도된 변경도 있을 수 있으므로 자동으로 기준 업데이트하지 않는다.
 - `npm run verify:work`: 실제 게임의 테스트 전용 격리 진입점으로 가까운 작업 위치·낚시 방향·가구 수량 UI를 검사한다. 테스트 번들은 운영에 쓰지 않는다.
@@ -17,7 +24,11 @@
 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
-| 낚시 | src/world/{fishing,fish-guide,waters,cast-quick,mileage}.ts | src/render/{fishing,angling,fish-journal,aquarium-view}.ts | tests/{fishing,fish-guide,mileage-rewards}.test.mjs |
+| 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js | src/render/{fishing,fishing-challenge,angling,fish-journal,island-provisions,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
+| 수산시장·요리 | src/world/{fish-market,fish-sale}.ts | src/render/fish-market.ts | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
+| 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
+| 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
+| 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
 | 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
 | 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |

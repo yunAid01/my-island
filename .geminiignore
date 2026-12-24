@@ -1,0 +1,16 @@
+# Generated payloads only; tracked, built and tested normally.
+# Use an explicit file path to inspect one when the task needs its data.
+/src/render/atelier-data.ts
+/src/render/bag-atlas.ts
+/src/render/fauna-data.ts
+/src/render/festive-data.ts
+/src/render/fish-forms.ts
+/src/render/meadow-data.ts
+/src/render/monster-data.ts
+/src/render/park-props-data.ts
+/src/render/patterns.ts
+/src/render/pet-meshes.ts
+/src/render/plaza-data.ts
+/src/render/resident-meshes.ts
+/src/render/teatime-data.ts
+/src/render/woodland-data.ts
