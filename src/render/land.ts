@@ -37,9 +37,17 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  geo.computeVertexNormals()
  const wet=new T.Color(0xb58856)
  const shade=new T.Color(),fire=new T.Color(0xff5a12)
+ const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
+ const row=segments+1,step=size/segments
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i)
   const steep=1-geo.attributes.normal!.getY(i)
+  // Cavity from the height grid, as in Blender's pointiness: creases collect
+  // shade and moss, crests and ledge rims catch light and wear paler.
+  const c=i%row,r=(i-c)/row
+  const n=(a:number,b:number)=>pos.getY(Math.min(segments,Math.max(0,r+b))*row+Math.min(segments,Math.max(0,c+a)))
+  let molten=false
+  const curve=T.MathUtils.clamp((n(-1,0)+n(1,0)+n(0,-1)+n(0,1)-4*y)/(step*step)*.045,-1,1)
   const fleck=Math.sin(13*x+19*z)*.036+.052*Math.sin(2*x+Math.cos(z*4))*Math.cos(z*2)
   shade.copy(grass).lerp(summit,ease(.25,4,y)).lerp(rock,ease(.13,.49,steep))
   shade.lerp(sand,1-ease(-.41,-.17,y))
@@ -49,9 +57,22 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   }
   if(id==='lava'){
    const vein=Math.abs(Math.sin(Math.atan2(z+2,x)*3+.37*Math.sin(y*1.7)+fleck))
-   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37)shade.copy(fire)
+   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37){shade.copy(fire);molten=true}
   }
   shade.multiplyScalar(1+fleck+.039*Math.sin(y*15))
+  if(id!=='lava'&&id!=='moon'&&y>-.12){
+   // Meadow clumps: two octaves of soft patches so open lawns are not flat.
+   const clump=Math.sin(x*1.37+Math.sin(z*.83)*1.6)*Math.cos(z*1.21-Math.sin(x*.61))
+   const tuft=Math.sin(x*4.3+z*2.1+Math.sin(z*3.7))*Math.sin(z*3.9-x*1.3)
+   const flat=1-ease(.05,.3,steep)
+   shade.lerp(clump>0?summit:moss,flat*(.16*Math.abs(clump)+.05*tuft*tuft))
+  }
+  if(!molten){
+   if(curve>0){
+    if(id!=='lava'&&id!=='moon')shade.lerp(moss,.5*curve)
+    shade.multiplyScalar(1-.22*curve)
+   }else shade.lerp(id==='lava'?rock:lit,-.24*curve)
+  }
   shade.toArray(rgb,3*i)
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
