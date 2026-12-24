@@ -36,7 +36,7 @@ import {yardVisitors} from './render/yard-visitors.ts'
 import {mailWalk} from './render/mail-walk.ts'
 import {houseMailboxes} from './render/house-mailboxes.ts'
 import {mailboxBlocked} from './world/mailbox.ts'
-import {sceneryPass} from './render/scenery-pass.ts'
+import {createRenderContext} from './app/render-context.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
 import {tailorShop} from './render/tailor-shop.ts'
 import {dressPlayer} from './render/player-clothes.ts'
@@ -98,7 +98,7 @@ import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {petTeams} from './render/pet-teams.ts'
 import {petMirror} from './render/pet-mirror.ts'
-import {contactShade,daylight} from './render/daylight.ts'
+import {contactShade} from './render/daylight.ts'
 import {community} from './render/community.ts'
 import {weatherClock,rainStrength} from './world/island-weather.ts'
 import {phenomenon,settle} from './world/community.ts'
@@ -129,28 +129,7 @@ delete document.body.dataset.host
 delete document.body.dataset.privateChannel
 delete document.body.dataset.profile
 const profile=role===0||role===1||guest&&!!token?await startProfile(role%2,token,el('saveState') as HTMLButtonElement):null
-const renderer=new T.WebGLRenderer({antialias:true,canvas:el('view')})
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
-const gl=renderer.getContext()
-const ext=gl.getExtension('WEBGL_debug_renderer_info')
-const software=ext&&/SwiftShader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
-renderer.shadowMap.enabled=!software
-if(software)renderer.setPixelRatio(.52)
-renderer.shadowMap.type=T.PCFSoftShadowMap
-const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
-scene.background=new T.Color(0x96e3ec)
-const packScenery=sceneryPass(scene,software?undefined:()=>{
-  if(!renderer.shadowMap.enabled)return
-  // Preserve all off-screen instances that can still cast a visible shadow.
-  light.sun.updateWorldMatrix(true,false)
-  light.sun.target.updateWorldMatrix(true,false)
-  light.sun.shadow.updateMatrices(light.sun)
-  return light.sun.shadow.getFrustum()
- })
-function drawWorld(view:T.Camera){
- packScenery(view,()=>renderer.render(scene,view))
-}
-const light=daylight(scene,innerWidth<700?1024:2048)
+const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
 const milkyWay=galaxy(scene)
 const home=new T.Scene()
