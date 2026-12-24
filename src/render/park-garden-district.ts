@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {gardenBeds,gardenBridge,gardenLand,gardenPosts,gardenSite} from '../world/park-garden-district.ts'
 import {shape} from './toys.ts'
+import {parkNativeRoof} from './park-roof-native.ts'
 import {paint} from './park-island.ts'
 const cube=new T.BoxGeometry(),pi=Math.PI
 const cream=0xffebc2,stone=0xc5b18d,teal=0x3d827d,cedar=0x956240,rose=0xe87892
@@ -75,25 +76,27 @@ export function gardenDistrict(scene:T.Scene){
   block(landmark,0xcaab7b,p.x,.42,p.z,.49,.12,.49)
   for(const s of [-1,1])block(landmark,0xe3c699,p.x+s*.21,1.82,p.z,.055,2.37,.41)
  }
- const roof=new T.ConeGeometry(1,1,8)
- shape(landmark,roof,teal,gardenSite.x,4.12,gardenSite.z,4.76,1.58,4.76).rotation.y=pi/8
- shape(landmark,roof,0x79bcb0,gardenSite.x,4.92,gardenSite.z,3.15,.65,3.15).rotation.y=pi/8
- // Brushed metal ridge ribs and cream eaves make the silhouette read as a
- // patterned pavilion roof rather than overlapping cones.
- for(const [r,y,c] of [[4.76,3.35,0xd9c490],[3.16,4.62,0xebd49d],[.65,5.15,0xedcf82]] as const){
-  const rim=shape(landmark,new T.TorusGeometry(r,.075,4,8),c,gardenSite.x,y,gardenSite.z)
-  rim.rotation.x=-pi/2;rim.rotation.z=pi/8
+ try{scene.add(parkNativeRoof())}catch{
+  const roof=new T.ConeGeometry(1,1,8)
+  shape(landmark,roof,teal,gardenSite.x,4.12,gardenSite.z,4.76,1.58,4.76).rotation.y=pi/8
+  shape(landmark,roof,0x79bcb0,gardenSite.x,4.92,gardenSite.z,3.15,.65,3.15).rotation.y=pi/8
+  // Brushed metal ridge ribs and cream eaves make the silhouette read as a
+  // patterned pavilion roof rather than overlapping cones.
+  for(const [r,y,c] of [[4.76,3.35,0xd9c490],[3.16,4.62,0xebd49d],[.65,5.15,0xedcf82]] as const){
+   const rim=shape(landmark,new T.TorusGeometry(r,.075,4,8),c,gardenSite.x,y,gardenSite.z)
+   rim.rotation.x=-pi/2;rim.rotation.z=pi/8
+  }
+  const up=new T.Vector3(0,1,0)
+  for(let j=0;j<24;j++){
+   const a=pi/8+j*pi/12,edge=Math.cos(pi/8)/Math.cos((j%3)*pi/12-pi/8)
+   const from=new T.Vector3(gardenSite.x+4.69*edge*Math.cos(a),3.37,gardenSite.z+4.69*edge*Math.sin(a))
+   const to=new T.Vector3(gardenSite.x+2.08*edge*Math.cos(a),4.26,gardenSite.z+2.08*edge*Math.sin(a))
+   const v=to.clone().sub(from),mid=from.clone().add(to).multiplyScalar(.5)
+   const rib=shape(landmark,new T.CylinderGeometry(.035,.052,v.length(),5),j%3===0?0xd7c391:0x63a49c,mid.x,mid.y,mid.z)
+   rib.quaternion.setFromUnitVectors(up,v.normalize())
+  }
+  shape(landmark,bloom,0xeec65d,gardenSite.x,5.48,gardenSite.z,.37,.45,.37)
  }
- const up=new T.Vector3(0,1,0)
- for(let j=0;j<24;j++){
-  const a=pi/8+j*pi/12,edge=Math.cos(pi/8)/Math.cos((j%3)*pi/12-pi/8)
-  const from=new T.Vector3(gardenSite.x+4.69*edge*Math.cos(a),3.37,gardenSite.z+4.69*edge*Math.sin(a))
-  const to=new T.Vector3(gardenSite.x+2.08*edge*Math.cos(a),4.26,gardenSite.z+2.08*edge*Math.sin(a))
-  const v=to.clone().sub(from),mid=from.clone().add(to).multiplyScalar(.5)
-  const rib=shape(landmark,new T.CylinderGeometry(.035,.052,v.length(),5),j%3===0?0xd7c391:0x63a49c,mid.x,mid.y,mid.z)
-  rib.quaternion.setFromUnitVectors(up,v.normalize())
- }
- shape(landmark,bloom,0xeec65d,gardenSite.x,5.48,gardenSite.z,.37,.45,.37)
  for(const p of gardenPosts){
   shape(landmark,new T.CylinderGeometry(.15,.20,.46,8),0xffe09e,p.x,2.81,p.z)
   block(landmark,teal,p.x,3.1,p.z,.32,.13,.32)

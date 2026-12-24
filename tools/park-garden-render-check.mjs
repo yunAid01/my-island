@@ -19,7 +19,7 @@ const {outputFiles}=await build({stdin:{contents:`
  step()
  const gl=new WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  gl.setSize(innerWidth,innerHeight)
- const district=scene.children.filter(o=>['park-garden-land','park-garden-lawn','park-garden-trail','park-garden-pavilion','park-garden-terraces'].includes(o.name))
+ const district=scene.children.filter(o=>['park-garden-land','park-garden-lawn','park-garden-trail','park-garden-pavilion','park-garden-terraces','park-garden-roof-native'].includes(o.name))
  function snap(enabled){
   district.forEach(o=>o.visible=enabled);gl.render(scene,camera)
   return {calls:gl.info.render.calls,triangles:gl.info.render.triangles}
