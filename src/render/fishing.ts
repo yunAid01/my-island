@@ -11,6 +11,8 @@ import {ground} from '../world/journey.ts'
 import * as T from 'three'
 import {Cast,choose,fish,record} from '../world/fishing.ts'
 import {selectedBait} from '../world/bait.ts'
+import {FishingChallenge} from '../world/fishing-challenge.ts'
+import {challengeOverlay} from './fishing-challenge.ts'
 import type {FishingPose} from '../world/pair.ts'
 import {tideLine,heave} from '../world/marina.ts'
 import {harbor} from '../world/harbor.ts'
@@ -59,20 +61,24 @@ export function fishing(scene:T.Scene,ctx:Context){
  const player=()=>ctx.players[ctx.active()]!
  let castBait=0
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
+ let challenge:FishingChallenge|null=null,candidate:typeof fish[number]|undefined
+ const overlay=challengeOverlay(hud,press,cancel)
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
+  challenge=null;candidate=undefined;overlay.hide()
   net=false;cast=null;end=0;catchAge=-1;packet=undefined;insect=undefined
   ctx.reset()
   hud.classList.remove('fishing')
   el('hookHint').hidden=true
   rod(player(),'idle',0,0,0)
  }
- function finish(hit:boolean){
+ function finish(hit:boolean,selected?:typeof fish[number]){
   const now=ctx.now()
+  challenge=null;candidate=undefined;overlay.hide()
   cast=null;result=hit?'caught':'miss';end=now+(hit?catchSeconds:1.1)
   if(!hit){el('hookHint').textContent='앗, 놓쳤어! 다시 도전해 봐.';return}
   const hour=(new Date().getUTCHours()+9)%24
-  const f=choose(ctx.region(),hour,Math.random(),net?0:castBait)!
+  const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait)!
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
@@ -145,7 +151,20 @@ export function fishing(scene:T.Scene,ctx:Context){
  function press(){
   const now=ctx.now()
   if(log.open()||end>now)return
-  if(cast){finish(cast.strike(now)==='caught');return}
+  if(challenge){
+   const r=challenge.hit(now)
+   if(r==='won'){finish(true,candidate);return}
+   if(r==='lost'){finish(false);return}
+   if(r==='hit'||r==='miss')overlay.result(r==='hit'?'좋아! 한 번 더!':'앗, 타이밍을 놓쳤어!',now)
+   return
+  }
+  if(cast){
+   if(cast.strike(now)!=='caught'){finish(false);return}
+   const hour=(new Date().getUTCHours()+9)%24
+   candidate=choose(ctx.region(),hour,Math.random(),castBait)!
+   challenge=new FishingChallenge(now,candidate.period==='rare');overlay.show()
+   return
+  }
   const id=ctx.region(),port=harbor(id,ctx.seed())
   const actor=player(),p=actor.position
   ctx.reset()
@@ -200,7 +219,8 @@ export function fishing(scene:T.Scene,ctx:Context){
  }
  function tick(t:number){
   if(end&&t>=end)cancel()
-  if(cast?.phase(t)==='miss')finish(false)
+  if(challenge){if(challenge.snapshot(t).status==='lost')finish(false);else overlay.update(challenge,t)}
+  else if(cast?.phase(t)==='miss')finish(false)
   const actor=player(),p=actor.position
   building.visible=ctx.region()==='home'
   if(building.visible){
@@ -215,7 +235,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   const target=busy()?spot:waterTarget(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y)
   let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
-   const phase=cast?cast.phase(t):result
+   const phase=challenge?'bite':cast?cast.phase(t):result
    const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?catchSeconds:1.1)
    const {distance,yaw,kind}=spot!
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
@@ -224,14 +244,15 @@ export function fishing(scene:T.Scene,ctx:Context){
 
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
    rod(actor,phase,packet.seconds,level,color,distance,species,net,insect)
-   if(cast){
+   if(cast&&!challenge){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint
    }
    label=phase==='bite'?'지금 당기기!':'당기기'
    button.classList.toggle('bite',phase==='bite')
   }else button.classList.remove('bite')
-  button.hidden=!!end
+  el('hookHint').hidden=!!challenge||!busy()
+  button.hidden=!!end||!!challenge
   if(button.textContent!==label)button.textContent=label
  }
  return {museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),gallery:log.gallery,peer,packet:()=>packet,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
