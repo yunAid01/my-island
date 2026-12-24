@@ -8,6 +8,16 @@
 - 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
 - 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
 
+## 모델 간 로컬 협업 순서
+
+1. `git status --short`와 `git rev-parse HEAD`로 깨끗한 공통 기준의 **정확한 커밋 SHA** 및 담당 경로를 기록한다. 같은 경로는 한 작업자만 변경한다.
+2. 각 작업자는 `git worktree add --detach <개별 경로> <기준 SHA>`로 작업 공간을 분리한다. 다른 작업자의 파일과 브랜치를 수정하지 않는다.
+3. 자기 변경에 맞는 테스트를 먼저 수행하고 `npm run verify:ai` 전체 통과 후 작은 로컬 커밋 SHA, 변경 범위·검수 증거·미검증 사항을 전달한다.
+4. 통합 담당자만 기준과 최신 로컬 변경을 확인하고 `git cherry-pick <검수된 커밋 SHA>`로 통합한다. 충돌을 임의로 덮지 않고 영향을 확인한 뒤 통합본에서 `npm run verify:ai`를 다시 실행한다.
+5. 배포 보류 중에는 검수가 끝나도 원격 push·PR·프리뷰·운영 배포를 하지 않는다. 사용자 재개 승인과 기존 검수/배포 조건이 모두 충족된 경우에만 통합 담당자가 일반 push를 한다(force-push 금지).
+
+공통 작업 규칙은 AGENTS.md 하나다. 루트 CLAUDE.md와 GEMINI.md는 이를 자동으로 불러오고, 이 구조도와 다른 문서는 필요한 항목만 연다. 공식 지원 문법: [Claude Code imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), [Gemini CLI imports](https://geminicli.com/docs/cli/gemini-md/#modularize-context-with-imports).
+
 ## 검수 루프 (무료 로컬)
 
 - Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
