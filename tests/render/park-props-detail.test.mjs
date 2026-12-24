@@ -25,3 +25,22 @@ test('sculpted Blender fountain and photo booth have detailed bounded indexed me
  tick(0);assert.equal(mist.material.uniforms.time.value,0)
  assert.ok(mist.isPoints&&mist.material.uniforms.gravity.value>9)
 })
+
+test('fountain water is live: no rigid baked streams between the upper bowl and the basin',async()=>{
+ const {atelierGeometry}=await import('../../src/render/atelier.ts')
+ const p=atelierGeometry('fountain').getAttribute('position')
+ let solid=0
+ for(let i=0;i<p.count;i++){
+  const r=Math.hypot(p.getX(i),p.getZ(i)),y=p.getY(i)
+  if(r>1.8&&r<3.3&&y>.75&&y<2.05)solid++
+ }
+ assert.equal(solid,0,'nothing hangs in the air where the water falls')
+ const scene=new Scene(),tick=parkGardens(scene),pour=scene.getObjectByName('park-overflow')
+ assert.ok(pour?.isPoints)
+ const u=pour.material.uniforms
+ // Leaves the lip at r 1.62 and lands at the basin's water (h .54) near r 2.25.
+ const fall=u.gravity.value*u.life.value**2/2
+ assert.ok(Math.abs(pour.position.y-fall-.54)<.15)
+ assert.ok(Math.abs(u.radius.value+u.ring.value*u.life.value-2.25)<.1)
+ tick(1.3);assert.equal(u.time.value,1.3)
+})

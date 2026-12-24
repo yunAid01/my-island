@@ -116,15 +116,21 @@ function fountain(scene:T.Scene){
  const basin=atelierMesh('fountain')
  basin.name='park-fountain'
  basin.position.set(26,0,-23)
- // Eight jets from the rim arc inward and meet over the centre: launch
- // 7.2 up and 2.5 inward under g = 10, the same arc the basin was cut for.
+ // Eight jets from the rim arc inward over the star and drop into the upper
+ // bowl: launch 7.2 up and 2.5 inward under g = 10.
  const jets=spray({count:320,life:1.12,velocity:[0,7.21,0],spread:.07,gravity:10,radius:3.39,ring:-2.46,jets:8,size:[.16,.22],color:[0xffffff,0xbdeef0],opacity:.85,seed:7})
  const splash=spray({count:120,life:.5,velocity:[0,1.6,0],spread:.6,gravity:10,radius:.7,size:[.14,.08],color:[0xffffff,0xd4f6f2],opacity:.7,seed:9})
+ // Twelve carved lips on the upper bowl (h 2.2, r 1.62) pour over the edge:
+ // water leaves sideways at about 1.1 and falls 1.6 into the basin, landing
+ // near r 2.25 after sqrt(2*1.6/9.8) = .57 s, where it splashes.
+ const pour=spray({count:600,life:.57,velocity:[0,-.1,0],spread:.05,gravity:9.8,radius:1.62,ring:1.1,jets:12,size:[.14,.18],color:[0xf4feff,0xa9e6ea],opacity:.8,seed:11})
+ const land=spray({count:96,life:.32,velocity:[0,.8,0],spread:.32,gravity:9.8,radius:2.25,jets:12,size:[.1,.06],color:[0xffffff,0xd4f6f2],opacity:.7,seed:13})
  const drops=jets.points
- drops.name='park-mist'
- drops.position.set(26,.54,-23);splash.points.position.set(26,.62,-23)
- scene.add(basin,drops,splash.points)
- return (t:number)=>{jets.time.value=t;splash.time.value=t}
+ drops.name='park-mist';pour.points.name='park-overflow'
+ drops.position.set(26,.54,-23);splash.points.position.set(26,2.24,-23)
+ pour.points.position.set(26,2.15,-23);land.points.position.set(26,.56,-23)
+ scene.add(basin,drops,splash.points,pour.points,land.points)
+ return (t:number)=>{for(const e of [jets,splash,pour,land])e.time.value=t}
 }
 
 // The park has a single avenue plan shared by the tiled surface and the

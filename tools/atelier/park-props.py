@@ -28,7 +28,9 @@ def fountain():
         a=j*tau/12
         with move((0,0,0),(0,a,0)):
             tube('Moulded pedestal fluting',stone,[(0,.82,.84),(0,1.09,.60),(0,1.42,.43),(0,1.71,.40)],.052,sides=6)
-            tube('Teal water arc',0xb4f5ec,[(0,2.20,1.41),(0,2.13,1.64),(0,1.71,1.91),(0,1.03,2.14),(0,.54,2.23)],.055,sides=6)
+            # A short carved pouring lip; the falling water itself is a live
+            # particle stream in the game (park-gardens.ts), not baked geometry.
+            tube('Bowl pouring lip',gold,[(0,2.19,1.42),(0,2.2,1.55),(0,2.17,1.64)],.045,sides=6)
             plaque('Carved rim star',gold,[(0,.19),(.13,.07),(.14,-.08),(0,-.16),(-.14,-.08),(-.13,.07)],.06,(0,.43,4.04),.012)
     lathe('Upper brass lip',gold,[(2.09,1.51),(2.11,1.58),(2.19,1.58),(2.22,1.52)],sides=40,smooth=True,caps=False)
     lathe('Star statue footing',stone,[(2.77,.43),(2.85,.47),(2.91,.31)],sides=24,smooth=True)
