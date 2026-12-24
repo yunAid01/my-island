@@ -19,7 +19,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   const speaker=document.createElement('strong'),line=document.createElement('span')
   speaker.textContent=names[i]!
   node.append(speaker,line)
-  return {node,line,root,head:root.getObjectByName('portrait-head')??root,until:0}
+  return {node,line,root,head:root.getObjectByName('portrait-head')??root,until:0,tail:'',transform:''}
  })
  function layout(){
   if(!panel.open)return
@@ -136,27 +136,30 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   key:(_e:KeyboardEvent)=>panel.open,
   draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
    if(panel.open)updateHint()
-   const occupied:DOMRect[]=panel.open?[panel.getBoundingClientRect()]:[]
+   let occupied:DOMRect[]|undefined
    const now=performance.now()
    for(const [i,b] of balloons.entries()){
     const n=b.node
     const root=indoorRoot&&(park||active()!==i)?indoorRoot(i):b.root
-    if(!camera||now>b.until||!root?.visible){n.hidden=true;continue}
+    if(!camera||now>b.until||!root?.visible){if(!n.hidden)n.hidden=true;continue}
     const head=root===b.root?b.head:root.getObjectByName('portrait-head')??root
     head.getWorldPosition(point)
     point.y+=.99
     point.project(camera)
-    if(Math.abs(point.x)>1||Math.abs(point.y)>1||Math.abs(point.z)>1){n.hidden=true;continue}
-    n.hidden=false
+    if(Math.abs(point.x)>1||Math.abs(point.y)>1||Math.abs(point.z)>1){if(!n.hidden)n.hidden=true;continue}
+    if(!occupied)occupied=panel.open?[panel.getBoundingClientRect()]:[]
+    if(n.hidden)n.hidden=false
     const x=(point.x+1)*innerWidth/2,y=(1-point.y)*innerHeight/2
     const w=n.offsetWidth,h=n.offsetHeight
     const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2)),ideal=Math.max(8,y-h-12)
     const slots=[ideal,...occupied.flatMap(r=>[r.top-h-16,r.bottom+16])]
     const top=slots.sort((a,b)=>Math.abs(a-ideal)-Math.abs(b-ideal)).find(t=>
-     t>=8&&t+h<=innerHeight-8&&occupied.every(r=>left>=r.right+6||left+w+6<=r.left||t>=r.bottom+16||t+h+16<=r.top))
-    if(top===undefined){n.hidden=true;continue}
-    n.style.setProperty('--tail',Math.min(w-18,Math.max(18,x-left))+'px')
-    n.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
+     t>=8&&t+h<=innerHeight-8&&occupied!.every(r=>left>=r.right+6||left+w+6<=r.left||t>=r.bottom+16||t+h+16<=r.top))
+    if(top===undefined){if(!n.hidden)n.hidden=true;continue}
+    const tail=Math.min(w-18,Math.max(18,x-left))+'px'
+    if(b.tail!==tail){b.tail=tail;n.style.setProperty('--tail',tail)}
+    const transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
+    if(b.transform!==transform){b.transform=transform;n.style.transform=transform}
     occupied.push(new DOMRect(left,top,w,h))
    }
   }

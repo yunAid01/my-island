@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {byteView,decodeBase64} from './binary-mesh.ts'
 import {fishForms} from './fish-forms.ts'
 import {group} from './toys.ts'
 import {livery,scales,type Livery,type Kind} from './fish-livery.ts'
@@ -9,8 +10,7 @@ const samples=new Map<Kind,Float32Array>()
 function stations(kind:Kind){
  const cached=samples.get(kind)
  if(cached)return cached
- const bytes=Uint8Array.from(atob(fishForms[kind]),c=>c.charCodeAt(0))
- const data=new DataView(bytes.buffer),source=new Float32Array(data.byteLength/2)
+ const data=byteView(decodeBase64(fishForms[kind])),source=new Float32Array(data.byteLength/2)
  for(let i=0;i<source.length;i++)source[i]=data.getInt16(i*2,true)/10000
  samples.set(kind,source)
  return source

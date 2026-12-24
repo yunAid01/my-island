@@ -4,15 +4,26 @@ import * as T from 'three'
 export function sight(root:T.Object3D,actors:T.Group[],landmark?:T.Object3D){
  const leaves=new Set([0x15604b,0x298957,0x8ac345,0x7bbb47,0x30845b,0x189767,0x77c448,0xffc7af,0xff8991,0xec6377,0xe5792c,0xffbb38,0xc6472b])
  const enabled={value:0}
+ const walkers={value:actors.map(a=>a.position)}
+ const cloned=new WeakMap<T.MeshStandardMaterial,T.MeshStandardMaterial>()
+ const configured=new WeakSet<T.MeshStandardMaterial>()
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
-  if(o instanceof T.InstancedMesh&&leaves.has(o.material.color.getHex())){
-   o.material=o.material.clone()
+  if(o instanceof T.InstancedMesh&&o.material instanceof T.MeshStandardMaterial&&leaves.has(o.material.color.getHex())){
+   let m=cloned.get(o.material)
+   if(!m){
+    m=o.material.clone()
+    cloned.set(o.material,m)
+   }
+   o.material=m
    o.userData.ownMaterial=true
   }else if(!o.userData.awayTree&&o.parent!==landmark||!(o.material instanceof T.MeshStandardMaterial))return
   const material:T.MeshStandardMaterial=o.material
+  if(configured.has(material))return
+  configured.add(material)
+  material.customProgramCacheKey=()=>'sight-cutout'
   material.onBeforeCompile=shader=>{
-   shader.uniforms.walkers={value:actors.map(a=>a.position)}
+   shader.uniforms.walkers=walkers
    shader.uniforms.reveal=enabled
    shader.fragmentShader='uniform vec3 walkers[2];\nuniform float reveal;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
     #include <clipping_planes_fragment>

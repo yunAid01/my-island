@@ -30,7 +30,7 @@ test('north palace, east fountain and west promenade mark the new walkable land'
  assert.ok(castle.containsPoint(new Vector3(0,10,-25)))
  const fountain=new Box3().setFromObject(get('fountain'))
  assert.ok(fountain.containsPoint(new Vector3(26,1,-23)))
- const paths=new Box3().setFromObject(get('gardens'))
+ const paths=new Box3().setFromObject(get('gardens')).union(new Box3().setFromObject(get('avenue-stones')))
  assert.ok(paths.min.x< -32&&paths.max.x>32&&paths.min.z< -31)
  const drops=get('mist')
  tick(0)
@@ -76,9 +76,10 @@ test('the horizon moves outside the tram clearance and water spans the entire ap
 test('flower drifts stay beside the outer paths and clear the central plaza',()=>{
  const scene=new Scene()
  parkGardens(scene)
- const flower=scene.getObjectByName('park-blossoms')
- assert.ok(flower?.isInstancedMesh&&flower.count>120)
- for(let i=0;i<flower.count;i++){
+ const batches=[0,1].map(i=>scene.getObjectByName('park-garden-carpet-'+i))
+ assert.ok(batches.every(flower=>flower?.isInstancedMesh))
+ assert.ok(batches.reduce((total,flower)=>total+flower.count,0)>120)
+ for(const flower of batches)for(let i=0;i<flower.count;i++){
   const frame=new Matrix4()
   flower.getMatrixAt(i,frame)
   const {x,z}=new Vector3().setFromMatrixPosition(frame)

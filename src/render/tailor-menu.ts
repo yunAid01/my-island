@@ -8,6 +8,7 @@ import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {daylight,contactShade} from './daylight.ts'
+import {previewStage} from './preview-stage.ts'
 
 export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
  const key=(i:number)=>'kkuik.wardrobe.v1.'+i
@@ -51,18 +52,15 @@ function mirror(host:HTMLElement){
  daylight(scene,256)
  camera.position.set(0,2.05,6)
  camera.lookAt(0,1.17,0)
- const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
- renderer.setSize(520,520,false)
- const canvas=renderer.domElement
- canvas.setAttribute('aria-hidden','true')
- host.append(canvas)
  const models=new Map<number,ReturnType<typeof friend>>()
- let player:ReturnType<typeof friend>,drag=-1,start=0,angle=0
+ let player:ReturnType<typeof friend>
+ const stage=previewStage(520,520,{get:()=>player.root.rotation.y,set:turn})
  function turn(yaw:number){
   player.root.rotation.y=yaw
-  renderer.render(scene,camera)
+  stage.render(scene,camera)
  }
  function show(owner:number,index:number,avatar?:string,hat?:number){
+  stage.mount(host)
   const role=seatRole(owner)
   if(player)player.root.visible=false
   let next=models.get(role)
@@ -79,15 +77,6 @@ function mirror(host:HTMLElement){
   player.animate(.45,0,false)
   turn(-.14)
  }
- canvas.onpointerdown=e=>{
-  if(drag!==-1)return
-  start=e.clientX;angle=player.root.rotation.y;drag=e.pointerId
-  canvas.setPointerCapture(drag)
- }
- canvas.onpointermove=e=>{
-  if(drag===e.pointerId)turn(angle+(e.clientX-start)*Math.PI*2/canvas.clientWidth)
- }
- canvas.onlostpointercapture=()=>{drag=-1}
  return {show,rotate:()=>turn(player.root.rotation.y+Math.PI/2)}
 }
 

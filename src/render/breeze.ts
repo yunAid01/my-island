@@ -38,19 +38,25 @@ export function breeze(scene:T.Scene){
  }
  batch(root)
  const leaves=new Set([0x428849,0x89bd40,0x67af43,0x47984d,0x459953,0x5fa947,0x76bb48,0xf74e3d,0xff9184,0xfffbe5,0xffbf28,0x4a9d4a])
+ const cloned=new WeakMap<T.MeshStandardMaterial,T.MeshStandardMaterial>()
  scene.traverse(o=>{
   if(!(o instanceof T.InstancedMesh)||!(o.material instanceof T.MeshStandardMaterial)||!leaves.has(o.material.color.getHex()))return
-  const m:T.MeshStandardMaterial=o.material.clone()
-  o.material=m
-  m.onBeforeCompile=shader=>{
-   shader.uniforms.windTime=time
-   shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-    vec3 transformed=position;
-    vec3 world=(instanceMatrix*vec4(position,1.)).xyz;
-    vec3 sway=vec3(.098,-.018,.04)*breeze(world.xz,windTime)*smoothstep(.02,2.1,world.y+.6);
-    transformed+=inverse(mat3(instanceMatrix))*sway;
-   `)
+  let m=cloned.get(o.material)
+  if(!m){
+   m=o.material.clone()
+   m.customProgramCacheKey=()=>'breeze-leaves'
+   m.onBeforeCompile=shader=>{
+    shader.uniforms.windTime=time
+    shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+     vec3 transformed=position;
+     vec3 world=(instanceMatrix*vec4(position,1.)).xyz;
+     vec3 sway=vec3(.098,-.018,.04)*breeze(world.xz,windTime)*smoothstep(.02,2.1,world.y+.6);
+     transformed+=inverse(mat3(instanceMatrix))*sway;
+    `)
+   }
+   cloned.set(o.material,m)
   }
+  o.material=m
  })
  return (t:number)=>{time.value=t}
 }

@@ -109,13 +109,13 @@ function shore(root:T.Group){
  // The grass uses one deterministic low-poly surface and one flat pathway
  // mesh. Nothing raises a collision or changes the walking plane.
  function meadow(root:T.Group){
-  const surface=new T.PlaneGeometry(134,90,68,46).rotateX(-pi/2).translate(0,-.106,-28)
+  const surface=new T.PlaneGeometry(134,90,92,64).rotateX(-pi/2).translate(0,-.106,-28)
   const p=surface.getAttribute('position'),index:number[]=[],rgb:number[]=[]
-  const light=new T.Color(0xc7e68a),deep=new T.Color(0x8fbd65),tint=new T.Color()
+  const light=new T.Color(0xb6d798),deep=new T.Color(0x68975c),tint=new T.Color()
   const radius=(x:number,z:number)=>((x/67.5)**14+((z+28)/45.5)**14)**(1/14)
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),z=p.getZ(i)
-   const wave=.5+.23*Math.sin(x*.16+z*.21)+.15*Math.cos(z*.46-x*.17)+.08*Math.sin(i*2.4)
+   const wave=.56+.17*Math.sin(x*.12+z*.19)+.12*Math.cos(z*.29-x*.26)+.12*Math.sin(x*.95+z*.81)+.07*Math.cos(i*2.4)
    tint.copy(deep).lerp(light,T.MathUtils.clamp(wave,0,1))
    rgb.push(tint.r,tint.g,tint.b)
   }
@@ -131,12 +131,12 @@ function shore(root:T.Group){
   // Sparse painted clover and grass marks break up the large lawns without
   // adding collision surfaces or individual draw calls.
   const details:number[]=[],tones:number[]=[]
-  const shades=[0x9cbe68,0xa9d378,0xb5dd82,0xd4e79a].map(c=>new T.Color(c))
-  for(let i=0;i<2100;i++){
+  const shades=[0x669553,0x86aa66,0xa7c887,0xc5db99].map(c=>new T.Color(c))
+  for(let i=0;i<4200;i++){
    const x=Math.sin(i*12.9898)*43758.5453,z=Math.sin(i*78.233)*9631.5347
    const px=(x-Math.floor(x)-.5)*134,pz=(z-Math.floor(z)-.5)*90-28
    if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17)continue
-   const color=shades[i%4]!,a=i*2.39996,k=.08+(i%7)*.014
+   const color=shades[i%4]!,a=i*2.39996,k=.09+(i%7)*.022
    for(let b=-1;b<=1;b++){
     const angle=a+b*.7,dx=Math.cos(angle)*k,dz=Math.sin(angle)*k
     details.push(px+dz*.3,-.101,pz-dx*.3,px-dz*.3,-.101,pz+dx*.3,px+dx,-.101,pz+dz)
@@ -158,13 +158,13 @@ function shore(root:T.Group){
    [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
    [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
   ] as const
-  const stones=[0xf3cd91,0xe7bf82,0xf5d7a6,0xe9c996]
+  const stones=[0xe9d0a8,0xdec299,0xf1dfbd,0xe6cda5]
   for(const trail of trails)for(let j=0;j<trail.length-1;j++){
    const [ax,az]=trail[j]!,[bx,bz]=trail[j+1]!,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)
    const n=Math.ceil(len/.76),yaw=Math.atan2(dx,dz)
    for(let i=0;i<n;i++){
     const u=(i+.5)/n,x=ax+u*dx,z=az+u*dz
-    block(paths,0xbb9666,x,-.082,z,2.9,.035,len/n+.02).rotation.y=yaw
+    block(paths,0x9e8d76,x,-.082,z,2.9,.035,len/n+.02).rotation.y=yaw
     for(const s of [-1,0,1]){
      const offset=s*.91
      block(paths,stones[(i+j+5+s)%4]!,x+Math.cos(yaw)*offset,-.055,z-Math.sin(yaw)*offset,.882,.017,len/n-.033).rotation.y=yaw
@@ -173,11 +173,11 @@ function shore(root:T.Group){
   }
   // Rounded inset stone medallions bridge every change of direction.
   for(const trail of trails)for(const [x,z] of trail.slice(1,-1)){
-   shape(paths,new T.CircleGeometry(1.46,18),0xbb9666,x,-.047,z).rotation.x=-pi/2
-   shape(paths,new T.CircleGeometry(1.4,18),0xf3cd91,x,-.043,z).rotation.x=-pi/2
+   shape(paths,new T.CircleGeometry(1.46,18),0x9e8d76,x,-.047,z).rotation.x=-pi/2
+   shape(paths,new T.CircleGeometry(1.4,18),0xe9d0a8,x,-.043,z).rotation.x=-pi/2
    for(let i=0;i<6;i++){
     const a=i*pi/3
-    block(paths,0xe9c996,x+Math.cos(a)*.93,-.041,z+Math.sin(a)*.93,.28,.005,.28).rotation.y=a
+    block(paths,0xd5bc94,x+Math.cos(a)*.93,-.041,z+Math.sin(a)*.93,.28,.005,.28).rotation.y=a
    }
   }
   const walk=paint(paths,'park-garden-walkways')
@@ -185,31 +185,31 @@ function shore(root:T.Group){
  }
  function paving(){
  const g=new T.Group()
- block(g,0xc97953,0,-.119,0,38.32,.17,29.56)
+ block(g,0xa99073,0,-.119,0,38.32,.17,29.56)
  // Staggered brick rows and a checkerboard edge around the walking area.
  for(let j=-18;j<18;j++){
   const side=j%2!==0
   for(let i=-18;i<=(side?18:17);i++){
    const width=side&&Math.abs(i)===18?.52:1.04
    const x=side?Math.sign(i)*Math.min(Math.abs(i)*1.04,18.46):(i+.5)*1.04
-   const c=[0xffdba3,0xeec18b,0xfed597,0xf4cb95,0xf9dbb1,0xeac38d][Math.abs(i*13+j*3)%6]!
+   const c=[0xf1dcb8,0xdcc29b,0xeed6ac,0xe8cda7,0xf4e3c8,0xdcc5a6][Math.abs(i*13+j*3)%6]!
    block(g,c,x,-.032,(j+.5)*.8,width-.018,.043,.782)
   }
  }
  for(const s of sides){
   // Brick ribbons between the northern ride pads and the seaward flower beds.
-  block(g,0xc97953,s*20,-.124,-6.53,2.08,.176,16.06)
+  block(g,0xa99073,s*20,-.124,-6.53,2.08,.176,16.06)
   for(let i=0;i<20;i++){
    const z=-14.1+i*.8
-   for(let j=0;j<2;j++)block(g,(i+j)%2?0xffd89c:0xfbd29d,s*(19.49+j*.98),-.032,z,.961,.043,.782)
+   for(let j=0;j<2;j++)block(g,(i+j)%2?0xe8d5b1:0xf3e4c7,s*(19.49+j*.98),-.032,z,.961,.043,.782)
    for(const offset of [-.208,.208])block(g,offset<0?teal:cream,s*20.964,-.021,z+offset,.149,.04,.379)
   }
   for(let j=0;j<72;j++)block(g,j%2?cream:berry,(j-35.5)*.52,-.021,s*14.531,.513,.04,.227)
   for(let j=0;j<55;j++)block(g,j%2?cream:teal,s*18.86,-.021,(j-27)*.52,.227,.04,.514)
  }
  const lane=group(g,0,-.0095,7)
- block(lane,0x60c3ae,0,0,1.012,4.676,.002,13.496)
- block(lane,0x6eceb7,0,.0014,0,17.41,.002,3.673)
+ block(lane,0x559b93,0,0,1.012,4.676,.002,13.496)
+ block(lane,0x77b2a5,0,.0014,0,17.41,.002,3.673)
  for(const s of sides){
   for(let j=0;j<18;j++){
    const tone=j%2?cream:honey
@@ -234,6 +234,36 @@ function shore(root:T.Group){
   }
   const star=group(ray,.93,0,2.198)
   block(star,cream,0,-.0005,0,.182,.001,.182).rotation.y=pi/4
+ }
+ // An inlaid ceramic-and-brass frame breaks the broad plaza into a central
+ // boulevard and side courtyards. It is flush, so no new collision or mount.
+ for(const s of sides){
+  for(const x of [9.7,17.8]){
+   block(g,0x9c8a79,s*x,-.0085,0,.14,.002,26.9)
+   block(g,0xeee2c8,s*(x-.19),-.0082,0,.115,.002,26.9)
+   for(let i=0;i<25;i++){
+    const z=-12+(i+.5)*.98
+    block(g,i%2?0x648f84:0xc88b75,s*(x-.41),-.0077,z,.23,.002,.23).rotation.y=pi/4
+   }
+  }
+  for(const z of [-13.83,13.83]){
+   block(g,0xae967b,0,-.0084,z,35.45,.002,.115)
+   for(let i=-16;i<=16;i++){
+    block(g,i%2?0xc88b75:0x689e93,i*1.035,-.0076,z-s*.33,.28,.002,.28).rotation.y=pi/4
+   }
+  }
+ }
+ // Double ceramic edging and repeating quatrefoil inlays meet the pier.
+ for(let i=0;i<8;i++){
+  const z=10.7+i*.48
+  for(const s of sides){
+   const rose=group(g,s*1.79,-.003,z)
+   for(const a of [0,pi/2,pi,3*pi/2]){
+    const petal=group(rose);petal.rotation.y=a
+    shape(petal,new T.CircleGeometry(.09,12),0xffedca,0,0,.092).rotateX(-pi/2)
+   }
+   shape(rose,new T.CircleGeometry(.06,12),0xd9a961,0,.002,0).rotateX(-pi/2)
+  }
  }
  const floor=paint(g,'park-promenade')
  floor.castShadow=false
@@ -318,13 +348,26 @@ function gardens(root:T.Group){
  const beds=new T.Group()
  const blossoms:{x:number,z:number,scale:number}[]=[]
  function strip(x:number,z:number,w:number,d:number){
-  block(beds,oak,x,-.036,z,w,.415,d)
-  block(beds,cream,x,.16,z,w+.053,.082,d+.051)
-  block(beds,0x598d50,x,.21,z,w-.155,.083,d-.155)
-  const n=Math.floor(Math.max(w,d)/.53)
-  for(let j=0;j<n;j++){
-   const u=(j+.5)/n-.5
-   blossoms.push({x:x+u*(w-.39),z:z+u*(d-.39),scale:.79+.15*Math.cos(j*3.47)})
+  // Layered terracotta/ivory masonry with actual narrow inset joints,
+  // built on the pre-existing planter footprint.
+  const alongX=w>d,span=alongX?w:d,n=Math.ceil(span/.48)
+  block(beds,0x896653,x,-.022,z,w,.29,d)
+  for(let j=0;j<n;j++)for(const side of [-1,1]){
+   const u=((j+.5)/n-.5)*span
+   const tone=[0xb57f6c,0xc49276,0xd0a286,0xc18e79][j%4]!
+   block(beds,tone,x+(alongX?u:side*(w/2-.037)),.127,z+(alongX?side*(d/2-.037):u),
+     alongX?span/n-.014:.074,.145,alongX?.074:span/n-.014)
+  }
+  block(beds,0xe8d8b5,x,.221,z,w,.078,d)
+  block(beds,0x4c7650,x,.25,z,w-.13,.05,d-.13)
+  const density=Math.ceil(span/.39)
+  for(let j=0;j<density;j++){
+   const u=(j+.5)/density-.5
+   for(const row of (Math.min(w,d)>.75?[-1,1]:[0])){
+    const cross=row*.18
+    blossoms.push({x:x+u*(alongX?w-.34:0)+(alongX?0:cross),
+      z:z+u*(alongX?0:d-.34)+(alongX?cross:0),scale:.68+.14*Math.cos(j*3.47+row)})
+   }
   }
  }
  for(const s of sides){
@@ -340,7 +383,7 @@ function gardens(root:T.Group){
   const mesh=new T.InstancedMesh(model.geometry,model.material,places.length)
   mesh.name='park-'+kind
   places.forEach(({x,z,scale},i)=>{
-   tmp.position.set(x,.514,z)
+   tmp.position.set(x,.50,z)
    tmp.rotation.y=i*1.647
    tmp.scale.setScalar(scale)
    tmp.updateMatrix()

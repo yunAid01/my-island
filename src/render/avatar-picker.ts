@@ -4,6 +4,7 @@ import {guestStyle} from './guest-style.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {seatNames,seatRole} from './island-storage.ts'
 import {daylight,contactShade} from './daylight.ts'
+import {previewStage,type PreviewMount} from './preview-stage.ts'
 import {avatars} from '../world/avatar.ts'
 import {mainLook,mainRole} from '../world/neighbors.ts'
 
@@ -74,18 +75,14 @@ const css=`<style>
 // A single off-player scene supplies both the portraits and the turnable preview.
 function mirror(host:HTMLElement){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,18)
- // Mobile browsers may refuse another WebGL context. Keep selection usable.
- let renderer:T.WebGLRenderer
- try{renderer=new T.WebGLRenderer({alpha:true,antialias:true})}
- catch{return}
- renderer.setSize(464,464,false)
- daylight(scene,256)
- const canvas=renderer.domElement
- canvas.setAttribute('aria-hidden','true')
- host.prepend(canvas)
  const actors=new Map<number,ReturnType<typeof friend>>()
  const portraits=new Map<string,HTMLCanvasElement>()
- let actor:ReturnType<typeof friend>,drag=-1,start=0,angle=0
+ let actor:ReturnType<typeof friend>
+ // Mobile browsers may refuse another WebGL context. Keep selection usable.
+ let stage:PreviewMount
+ try{stage=previewStage(464,464,{get:()=>actor.root.rotation.y,set:turn})}
+ catch{return}
+ daylight(scene,256)
  function draw(owner:Seat,key:string,portrait:boolean){
   const role=seatRole(owner)
   if(actor)actor.root.visible=false
@@ -109,31 +106,19 @@ function mirror(host:HTMLElement){
  }
  function turn(yaw:number){
   actor.root.rotation.y=yaw
-  renderer.render(scene,camera)
+  stage.render(scene,camera)
  }
  function portrait(owner:Seat,key:string){
   const id=seatRole(owner)+'-'+key
   let img=portraits.get(id)
   if(!img){
    draw(owner,key,true)
-   img=document.createElement('canvas')
-   img.width=img.height=164
-   img.setAttribute('aria-hidden','true')
-   img.getContext('2d')!.drawImage(canvas,0,0,164,164)
+   img=stage.snapshot(164)
    portraits.set(id,img)
   }
   return img
  }
- canvas.onpointerdown=e=>{
-  if(drag!==-1)return
-  start=e.clientX;angle=actor.root.rotation.y;drag=e.pointerId
-  canvas.setPointerCapture(drag)
- }
- canvas.onpointermove=e=>{
-  if(drag===e.pointerId)turn(angle+(e.clientX-start)*Math.PI*2/canvas.clientWidth)
- }
- canvas.onlostpointercapture=()=>{drag=-1}
- return {portrait,show:(owner:Seat,key:string)=>draw(owner,key,false),rotate:()=>turn(actor.root.rotation.y+Math.PI/2)}
+ return {portrait,show:(owner:Seat,key:string)=>{stage.mount(host,'prepend');draw(owner,key,false)},rotate:()=>turn(actor.root.rotation.y+Math.PI/2)}
 }
 
 export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat){

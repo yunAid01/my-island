@@ -32,3 +32,22 @@ test('existing pet rigs play in separated toy lanes, never instantiate enrollmen
  park.tick(150,.1,true,visitors)
  assert.ok(models.every(o=>o.visible))
 })
+
+test('pet park scenery is two batched meshes, with bounded paths and readable low-poly structures',()=>{
+ const scene=new Scene(),park=parkPetPlay(scene)
+ const garden=park.root.getObjectByName('pet-park-garden'),playground=park.root.getObjectByName('pet-park-playground')
+ let triangles=0
+ for(const m of [garden,playground]){
+  assert.ok(m?.isMesh&&m.material.vertexColors)
+  const positions=m.geometry.getAttribute('position')
+  assert.ok(positions.array.every(Number.isFinite))
+  assert.ok(m.geometry.getAttribute('normal').array.every(Number.isFinite))
+  triangles+=m.geometry.index.count/3
+  m.geometry.computeBoundingBox()
+  const bounds=m.geometry.boundingBox
+  assert.ok(bounds.min.x>=-6.85&&bounds.max.x<=6.85)
+  assert.ok(bounds.min.z>=-3.95&&bounds.max.z<=4.10)
+ }
+ assert.ok(triangles<115000, 'static scenery triangle budget: '+triangles)
+ assert.equal(park.root.children.filter(o=>o.name.startsWith('pet-park-')&&o.isMesh).length,2)
+})

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {landmarks,type Landmark} from '../world/theme-park.ts'
-import {group} from './toys.ts'
-import {cream,gold,sides} from './transport.ts'
+import {group,oval,shape} from './toys.ts'
+import {cream,gold,sides,cut} from './transport.ts'
 import {paint} from './park-island.ts'
 import {red,rose,teal,navy,blue,purple,mint,sun,bar,gem,hoop,lathe,star,flag} from './park-craft.ts'
 
@@ -16,6 +16,13 @@ function station(r:number,c:number){
  const g=new T.Group()
  lathe(g,c,[[r,-.12],[r,.16],[r-.14,.23],[0,.23]],48)
  hoop(g,gold,0,.215,0,r-.19,.086).rotation.x=PI/2
+ // Painted enamel rim, inset stone border, and riveted decoration within the old footprint.
+ hoop(g,navy,0,.085,0,r-.035,.065).rotation.x=PI/2
+ hoop(g,cream,0,.231,0,r-.94,.047).rotation.x=PI/2
+ for(let i=0;i<48;i++){
+  const p=spoke(g,i,48)
+  bar(p,i%3===0?gold:cream,0,.136,r-.028,.13,.072,.063)
+ }
  for(let i=0;i<24;i++){
   const p=spoke(g,i,24)
   bar(p,i%2?cream:gold,0,.236,r-.62,.411,.013,.41).rotation.y=PI/4
@@ -33,7 +40,10 @@ function station(r:number,c:number){
 function chair(g:T.Group,c:number){
  bar(g,navy,0,.124,0,.85,.167,.65)
  bar(g,c,0,.221,0,.806,.086,.56)
- bar(g,c,0,.409,-.31,.85,.568,.112)
+ // Bowed back shell and a contrasting plush inset, with curved headrest.
+ cut(g,c,[[-.435,.15],[.435,.15],[.435,.52],[.32,.69],[-.32,.69],[-.435,.52]],.15,.032,0,0,-.31)
+ oval(g,cream,0,.48,-.216,.315,.144,.075)
+ bar(g,navy,0,.194,-.19,.78,.072,.1)
  bar(g,sun,0,.472,.307,.814,.057,.062)
  for(const s of sides){
   bar(g,navy,.342*s,.336,.306,.044,.305,.037)
@@ -55,7 +65,14 @@ function tower(root:T.Group,r:number){
    gem(p,sun,.985,2.25+j*2,1.13,.112)
   }
  }
- lathe(steel,navy,[[0,18.25],[2.46,18.25],[2.443,18.82],[1.96,19.41],[0,19.41]],24)
+ lathe(steel,navy,[[0,18.25],[2.46,18.25],[2.443,18.82],[2.23,19.17],[1.96,19.41],[0,19.41]],38)
+ for(let i=0;i<12;i++){
+  const crown=spoke(steel,i,12)
+  bar(crown,red,0,18.57,2.35,.27,.45,.17)
+  gem(crown,sun,0,18.57,2.463,.112)
+ }
+ lathe(steel,red,[[.001,19.37],[1.83,19.37],[1.60,19.62],[.78,19.96],[.14,20.13]],28)
+ gem(steel,gold,0,20.23,0,.197)
  for(const y of [18.32,18.81])hoop(steel,gold,0,y,0,2.44,.08).rotation.x=PI/2
  for(let i=0;i<4;i++)star(spoke(steel,i,4),0,20.15,.31,1.354)
  root.add(paint(steel,'tower-mast'))
@@ -86,6 +103,13 @@ function cups(root:T.Group,r:number){
  }
  lathe(plate,rose,[[1.44,.39],[1.6,.51],[.903,.68],[1.382,1.42],[1.46,2.09],[.856,2.84],[.864,3.09],[0,3.09]],24)
  hoop(plate,gold,-1.45,1.99,0,.725,.151)
+ for(let k=0;k<10;k++){
+  const panel=spoke(plate,k,10)
+  star(panel,0,1.75,1.435,.153,cream)
+  bar(panel,gold,0,1.30,1.35,.095,.21,.038).rotation.z=.33
+ }
+ hoop(plate,cream,0,1.4,0,1.36,.047).rotation.x=PI/2
+ hoop(plate,gold,0,2.15,0,1.412,.043).rotation.x=PI/2
  const spout=group(plate,1,1.488)
  spout.rotation.z=-.75
  lathe(spout,cream,[[.479,0],[.319,.97],[.384,1.84],[.235,1.84],[.221,1.5]])
@@ -98,7 +122,13 @@ function cups(root:T.Group,r:number){
   lathe(cup,c,[[.559,.044],[.787,.181],[.941,.465],[.984,.725],[.889,.725],[.715,.256],[0,.256]],24)
   hoop(cup,gold,0,.71,0,.951,.052).rotation.x=PI/2
   hoop(cup,c,1.101,.443,0,.301,.083)
-  for(let k=0;k<8;k++)star(spoke(cup,k,8),0,.472,.926,.167,cream).rotation.x=.314
+  for(let k=0;k<8;k++){
+   const shell=spoke(cup,k,8)
+   star(shell,0,.472,.926,.147,cream).rotation.x=.314
+   bar(shell,gold,0,.26,.841,.095,.09,.065)
+  }
+  hoop(cup,cream,0,.61,0,.957,.032).rotation.x=PI/2
+  hoop(cup,gold,0,.145,0,.729,.031).rotation.x=PI/2
   chair(group(cup,0,.257),c)
   stand.add(paint(cup,'porcelain-cup'))
   return group(stand,0,.257)
@@ -114,16 +144,24 @@ function swing(root:T.Group,r:number){
  for(let i=0;i<11;i++)hoop(support,i%2?gold:cream,0,1.19+i*.364,0,.708-.019*i,.044).rotation.x=PI/2
  root.add(paint(support,'swing-column'))
  for(let i=0;i<12;i++){
-  lathe(roof,i%2?blue:cream,[[0,0],[3.881,0],[3.902,.529],[2.671,1],[.56,2.016],[0,2.366]],2,i*PI/6,PI/6)
+  lathe(roof,i%2?blue:cream,[[0,0],[3.881,0],[3.902,.529],[3.35,.75],[2.671,1],[1.72,1.38],[.56,2.016],[0,2.366]],5,i*PI/6,PI/6)
   const p=spoke(roof,i,12)
   star(p,0,.264,3.881,.261)
   gem(p,gold,0,-.048,3.862,.131)
+  cut(p,i%2?blue:cream,[[-.96,0],[.96,0],[.8,-.2],[.54,-.35],[0,-.45],[-.54,-.35],[-.8,-.2]],.09,.012,0,0,3.835)
+  gem(p,gold,0,-.39,3.89,.078)
  }
  hoop(roof,gold,0,.512,0,3.89,.104).rotation.x=PI/2
  flag(roof,0,2.98,0,rose)
  rotor.add(paint(roof,'swing-canopy'))
  const pair=new T.Group()
- for(const s of sides)bar(pair,navy,s*.473,-2.36,0,.043,4.748,.042)
+ for(const s of sides){
+  bar(pair,navy,s*.473,-2.36,0,.039,4.748,.036)
+  for(let j=0;j<12;j++){
+   const link=shape(pair,new T.TorusGeometry(.056,.012,5,12),gold,s*.473,-.16-j*.396,0,.72,1.75,.75)
+   link.rotation.y=j%2?PI/2:0
+  }
+ }
  const ropes=paint(pair,'swing-chains')
  const swings=Array.from({length:6},(_,i)=>{
   const pivot=group(spoke(rotor,i,6),0,0,3.342),seat=group(pivot,0,-5.084)

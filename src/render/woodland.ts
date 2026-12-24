@@ -1,6 +1,6 @@
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
-import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
+import {byteView,decodeZlib,readUint16Array} from './binary-mesh.ts'
 import {groves,homeHeight} from '../world/home.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
@@ -10,9 +10,12 @@ type Tree=keyof typeof woodlandData
 const planting:readonly Tree[]=[
  'pine','birch','maple','pine','birch','maple','birch','willow','willow','willow','maple','pine'
 ]
+const cache=new Map<Tree,T.BufferGeometry>()
 export function woodlandGeometry(kind:Tree){
- const bytes=unzlibSync(Uint8Array.from(atob(woodlandData[kind]),c=>c.charCodeAt(0)))
- const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ const cached=cache.get(kind)
+ if(cached)return cached.clone()
+ const bytes=decodeZlib(woodlandData[kind])
+ const view=byteView(bytes)
  const n=view.getUint16(0,true)
  const position=new Float32Array(n*3),color=new Uint8Array(n*3),paint=new T.Color()
  // Three fixed-point coordinates and three bytes of sRGB per vertex,
@@ -26,8 +29,7 @@ export function woodlandGeometry(kind:Tree){
   color[3*i+1]=Math.round(255*light*paint.g)
   color[3*i+2]=Math.round(255*light*paint.b)
  }
- const index=new Uint16Array((bytes.length-at)/2)
- for(let i=0;i<index.length;i++)index[i]=view.getUint16(at+2*i,true)
+ const index=readUint16Array(view,at,(bytes.length-at)/2)
  const mesh=new T.BufferGeometry()
  mesh.setAttribute('position',new T.BufferAttribute(position,3))
  mesh.setAttribute('color',new T.BufferAttribute(color,3,true))
@@ -35,7 +37,8 @@ export function woodlandGeometry(kind:Tree){
  mesh.computeVertexNormals()
  mesh.computeBoundingBox()
  mesh.computeBoundingSphere()
- return mesh
+ cache.set(kind,mesh)
+ return mesh.clone()
 }
 
 export function woodland(home:T.Scene,time?:{value:number},gust?:string){
@@ -43,14 +46,17 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  root.name='woodland'
  home.add(root)
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide})
- if(time&&gust)material.onBeforeCompile=shader=>{
-  shader.uniforms.windTime=time
-  shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-   vec3 transformed=position;
-   vec3 localTree=(instanceMatrix*vec4(position,1.)).xyz;
-   float wind=breeze(localTree.xz,windTime)*smoothstep(1.5,8.6,position.y);
-   transformed+=inverse(mat3(instanceMatrix))*vec3(.067,-.014,.029)*wind;
-  `)
+ if(time&&gust){
+  material.customProgramCacheKey=()=>'woodland-wind:'+gust
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.windTime=time
+   shader.vertexShader='uniform float windTime;\n'+gust+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    vec3 transformed=position;
+    vec3 localTree=(instanceMatrix*vec4(position,1.)).xyz;
+    float wind=breeze(localTree.xz,windTime)*smoothstep(1.5,8.6,position.y);
+    transformed+=inverse(mat3(instanceMatrix))*vec3(.067,-.014,.029)*wind;
+   `)
+  }
  }
  const pose=new T.Object3D()
  for(const kind of Object.keys(woodlandData) as Tree[]){

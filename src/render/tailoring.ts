@@ -1,5 +1,6 @@
 import {finishMesh} from './finishes.ts'
 import * as T from 'three'
+import {byteView,decodeBase64} from './binary-mesh.ts'
 import {patterns} from './patterns.ts'
 
 type Pattern=keyof typeof patterns
@@ -10,7 +11,7 @@ export function shell(name:Pattern){
  const cached=library.get(name)
  if(cached)return cached
  const [n,encoded]=patterns[name]
- const data=new DataView(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer)
+ const data=byteView(decodeBase64(encoded))
  const points:number[]=[],uv:number[]=[],indices:number[]=[]
  const count=data.byteLength/6,top=count-n
  for(let i=0;i<count;i++){
