@@ -23,6 +23,8 @@ import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
 import {parkPeople,shrinkParkPeople} from './park-scale.ts'
 import {parkTickets} from './park-tickets.ts'
+import {parkZoo} from './park-zoo.ts'
+import {parkFlowers} from './park-flowers.ts'
 import {nearTicketGuide,ticketGreeting} from '../world/park-tickets.ts'
 import {bumper} from './bumper.ts'
 import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
@@ -47,7 +49,7 @@ type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undef
  petVisitors?:()=>readonly PetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
-const entrances=[6,7,8,13,15,petParkSite.site,...landmarks.map(r=>r.site)]
+const entrances=[6,7,8,13,15,16,17,petParkSite.site,...landmarks.map(r=>r.site)]
 function site(parent:T.Scene,x:number,z:number){
  const ground=group(parent,x,.01,z)
  const rim=shape(ground,new T.RingGeometry(4.35,4.58,56),0xfff0c9,0,.025,0)
@@ -109,7 +111,7 @@ function parkScene(){
   return actor
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene)}
+ const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
  shrinkParkPeople(scene)
  return env
 }
@@ -357,6 +359,13 @@ export function themePark(ctx:Options){
    ui.button('펫들 구경하기',()=>{watchPets=true}).dataset.petWatch=''
    ui.dismiss()
   }
+  else if(i===16){
+   ui.dialog('꾸버 동물원','사육사: 기린, 코끼리, 얼룩말이 사는 초원이에요. 울타리 너머로 천천히 걸어 다니는 모습을 구경해 보세요. 먹이는 사육사만 줄 수 있어요!')
+   ui.dismiss()
+  }else if(i===17){
+   ui.dialog('꽃 축제','축제 안내원: 튤립이 색색으로 줄지어 피었어요! 가운데 커다란 튤립 앞에서 사진도 찍고, 화단 사이 길을 따라 산책해 보세요.')
+   ui.dismiss()
+  }
   else if(i===6)refreshment()
   else if(i===4)ui.race(park.best,race)
   else ui.build(park,i,()=>requestRide(i,park.sites[i]!),kind=>install(i,kind))
@@ -434,7 +443,7 @@ export function themePark(ctx:Options){
   const woodlot=nearTree(actor.root.position)
   if(woodlot>=0){approach(woodlot,true);return}
   if(target===-1)go(4)
-  else if(target>=0&&(target<4&&park.sites[target]||target===4||target===8||target===13||target===15||!!landmark(target)))go(target)
+  else if(target>=0&&(target<4&&park.sites[target]||target===4||target===8||target===13||target===15||target===16||target===17||!!landmark(target)))go(target)
   else interact(target)
  }
  function walk(dt:number){
@@ -474,7 +483,7 @@ export function themePark(ctx:Options){
   const host=nearHost(),staff=nearStaff()
   ui.action.textContent=watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearTicketGuide(p)?'매표소 안내원 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
    fixed?rideNames[fixed.kind]+' 타기':
-   target===petParkSite.site?'어린이동산 구경하기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
+   target===petParkSite.site?'어린이동산 구경하기':target===16?'동물원 구경하기':target===17?'꽃 축제 둘러보기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
  function chop(now:number){
   actor.animate(time,0,false)
@@ -683,6 +692,7 @@ export function themePark(ctx:Options){
   fair.tick(time,gate,walking,socialTime,talking,talkMood,socialTime-talkStart)
   world!.attendants(socialTime,walking,entryActive)
   world!.tickets(socialTime,walking)
+  world!.zoo(socialTime)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
   camera.updateProjectionMatrix()
   if(mode==='walk'&&!watchPets)world!.sight.adjust(eye,look,p,delta)

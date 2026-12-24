@@ -212,8 +212,8 @@ export function parkPanel(openBait:()=>void,online:boolean){
   const sync=()=>{head.textContent=quick.classList.contains('folded')?'꾸버랜드 지도 펼치기':'꾸버랜드 지도 접기';head.setAttribute('aria-expanded',String(!quick.classList.contains('folded')))}
   head.onclick=()=>{quick.classList.toggle('folded');sync()}
   quick.append(head)
-  const name=(n:number)=>{const site=p.sites[n],fixed=landmark(n);return n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')}
-  const groups:[string,number[]][]=[['짜릿한 기구',[8,...landmarks.map(r=>r.site)]],['함께 타요',[4,13,15,14]],['놀거리 · 쉼터',[7,6]],['내 놀이터 짓기',[0,1,2,3]]]
+  const name=(n:number)=>{const site=p.sites[n],fixed=landmark(n);return n===16?'꾸버 동물원':n===17?'꽃 축제':n===14?'어린이동산':n===15?'별빛 미니열차':n===13?'귀신의 집':fixed?rideNames[fixed.kind]:n===8?'롤러코스터':n===7?'보드게임':n===6?'간식 수레':n===4?'범퍼카':(n+1)+' '+(site?rideNames[site]:'짓기')}
+  const groups:[string,number[]][]=[['짜릿한 기구',[8,...landmarks.map(r=>r.site)]],['함께 타요',[4,13,15,14]],['구경하기',[16,17]],['놀거리 · 쉼터',[7,6]],['내 놀이터 짓기',[0,1,2,3]]]
   for(const [title,sites] of groups){
    const box=document.createElement('section');box.className='park-menu-group'
    const label=document.createElement('h3');label.textContent=title;box.append(label)
