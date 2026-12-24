@@ -20,7 +20,7 @@ const style=`
 #gostopRoom .gs-seat small{display:block;line-height:1.45}
 #gostopRoom .gs-felt{border:6px solid #a7764d;background:radial-gradient(ellipse at top,#3f987b,#21604f);border-radius:20px;color:#fff4d6;padding:12px;box-shadow:inset 0 4px 12px #0c4537aa}
 #gostopRoom .gs-hand{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px;align-items:center}
-#gostopRoom .gs-card{position:relative;display:grid;grid-template-rows:17px 1fr 17px;place-items:center;gap:1px;flex:none;width:clamp(47px,8vw,66px);height:clamp(76px,12vw,100px);padding:3px;border:2px solid var(--tone);border-radius:8px;background:linear-gradient(165deg,#fffaf0,#efe4cc);box-shadow:0 3px 0 #9c8263,0 5px 9px #0d372c55;color:var(--tone);font-size:11px;line-height:1}
+#gostopRoom .gs-card{box-sizing:border-box;position:relative;display:grid;grid-template-rows:17px 1fr 17px;place-items:center;gap:1px;flex:none;width:clamp(47px,8vw,66px);height:clamp(76px,12vw,100px);padding:3px;border:2px solid var(--tone);border-radius:8px;background:linear-gradient(165deg,#fffaf0,#efe4cc);box-shadow:0 3px 0 #9c8263,0 5px 9px #0d372c55;color:var(--tone);font-size:11px;line-height:1}
 #gostopRoom .gs-card b,#gostopRoom .gs-card small{z-index:1;white-space:nowrap;font-size:inherit}
 #gostopRoom .gs-card svg{width:100%;height:100%;max-height:54px;z-index:1}
 #gostopRoom .gs-card i{position:absolute;font-style:normal;font-size:40px;opacity:.17;color:var(--tone)}
@@ -35,15 +35,14 @@ const style=`
 `
 const rules='<details><summary>규칙 안내원 조다현 · 우리 섬 고스톱 규칙</summary><p>복슬이 화투 48장(12개월마다 4장). 맞고는 2인 7점, 고스톱은 3인 3점부터 고/스톱을 선택해요. 손패 한 장을 내고 산패 한 장을 뒤집어요. 같은 달이 한 장이면 가져오고, 두 장이면 선택, 세 장이면 모두 가져와요. 없으면 바닥에 남겨요.</p><p>광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점. 열끗·띠는 각각 5장부터 1점씩, 고도리 5점, 홍단·초단·청단 각각 3점. 피는 10장부터 1점씩, 쌍피는 2장으로 계산해요. 고는 점수가 다시 오를 때 다음 선택을 하고 스톱 시 고 1회당 1점을 더해요.</p><p>간편판: 총통, 폭탄, 흔들기, 뻑, 보너스피, 피박·광박 및 배수 규칙은 생략돼요. 끝까지 스톱하지 않으면 나가리. 점수 기록만 있고 돈·마일리지·베팅·교환 보상은 없어요.</p></details>'
 function cardArt(c:Hwatu){
- const title=c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind])
- return '<b>'+c.month+'월 · '+names[c.month-1]+'</b><i aria-hidden="true">'+accents[c.month-1]+'</i>'+
+ return '<b>'+c.month+'월</b><i aria-hidden="true">'+accents[c.month-1]+'</i>'+
   boksulCardArt({suit:['H','D','C','S'][Math.floor((c.month-1)/3)]! as 'H'|'D'|'C'|'S',rank:c.id%13+1})+
   '<small>'+ (c.double?'쌍피':c.bird?'고도리':c.ribbon==='red'?'홍단':c.ribbon==='grass'?'초단':c.ribbon==='blue'?'청단':kinds[c.kind])+'</small>'
 }
 function cardNode(id:number,action?:()=>void){
  const c=hwatu[id]!,node=document.createElement(action?'button':'span')
  node.className='gs-card';node.style.setProperty('--tone',tones[c.month-1]!)
- node.setAttribute('aria-label',c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind]))
+ node.setAttribute('aria-label',c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind]));node.title=node.getAttribute('aria-label')!
  if(c.kind==='bright')node.setAttribute('data-bright','')
  node.innerHTML=cardArt(c)
  if(action&&node instanceof HTMLButtonElement){node.type='button';node.onclick=action}
@@ -89,7 +88,7 @@ export function gostopRoom(){
   v.captured.forEach((cards,i)=>{
    const s=scoreGostop(cards),seat=document.createElement('div')
    seat.className='gs-seat'+(!ended&&v.turn===i?' active':'')
-   seat.innerHTML='<strong>'+name(i)+' · '+s.total+'점</strong><small>손패 '+v.handCounts[i]+'장 · 고 '+v.go[i]+'회</small><small>광 '+s.brightCount+' · 열끗 '+s.animalCount+' · 띠 '+s.ribbonCount+' · 피 '+s.plainCount+'</small><small>광 '+s.bright+'점 · 열끗 '+s.animal+'점 · 띠 '+s.ribbon+'점 · 피 '+s.plain+'점</small>'
+   seat.innerHTML='<strong>'+name(i)+'</strong><b>'+s.total+'점</b><small>손패 '+v.handCounts[i]+'장 · 고 '+v.go[i]+'회</small><small>광 '+s.brightCount+' · 열끗 '+s.animalCount+' · 띠 '+s.ribbonCount+' · 피 '+s.plainCount+'</small><small>광 '+s.bright+'점 · 열끗 '+s.animal+'점 · 띠 '+s.ribbon+'점 · 피 '+s.plain+'점</small>'
    score.append(seat)
   })
   const info=document.createElement('p');info.className='gs-status';info.setAttribute('role','status')
