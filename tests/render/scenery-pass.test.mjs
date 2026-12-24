@@ -79,3 +79,114 @@ test('hardware preserves off-screen sun shadow casters, but not unrelated instan
  assert.equal(plain.count,3)
  assert.deepEqual(caster.instanceMatrix.array,original)
 })
+
+test('only uploads the visible slice of instance buffers during draw and clears ranges after',()=>{
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),4)
+ for(const [i,x] of [12,0,1,20].entries()){
+  batch.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-5))
+  batch.setColorAt(i,new T.Color(0x112233*(i+1)))
+ }
+ scene.add(batch)
+ sceneryBatch(batch)
+ const draw=sceneryPass(scene)
+ draw(camera,()=>{
+  assert.equal(batch.count,2)
+  assert.deepEqual(batch.instanceMatrix.updateRanges,[{start:0,count:32}])
+  assert.deepEqual(batch.instanceColor.updateRanges,[{start:0,count:6}])
+ })
+ assert.deepEqual(batch.instanceMatrix.updateRanges,[])
+ assert.deepEqual(batch.instanceColor.updateRanges,[])
+ batch.dispose()
+})
+
+test('caches static instance bounds and skips traversing unrelated scene nodes',()=>{
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const filler=new T.Group()
+ for(let i=0;i<50;i++)filler.add(new T.Object3D())
+ scene.add(filler)
+ const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3)
+ for(const [i,x] of [12,0,20].entries())batch.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-5))
+ scene.add(batch)
+ sceneryBatch(batch)
+ const draw=sceneryPass(scene)
+ let traversed=0
+ const origTraverse=scene.traverseVisible.bind(scene)
+ scene.traverseVisible=cb=>{traversed++;return origTraverse(cb)}
+ batch.computeBoundingSphere()
+ let matrixReads=0
+ const origGet=batch.getMatrixAt.bind(batch)
+ batch.getMatrixAt=(i,m)=>{matrixReads++;return origGet(i,m)}
+ draw(camera,()=>{assert.equal(batch.count,1)})
+ assert.equal(traversed,0)
+ assert.equal(matrixReads,3)
+ // Second frame with unchanged static batch reuses cached world bounds.
+ draw(camera,()=>{assert.equal(batch.count,1)})
+ assert.equal(matrixReads,3)
+ // Moving the parent invalidates the cached world bounds.
+ batch.position.x=-12
+ draw(camera,()=>{assert.equal(batch.count,1);assert.equal(batch.instanceMatrix.array[12],12)})
+ assert.equal(matrixReads,6)
+ // Disposing removes the batch from future passes.
+ batch.dispose()
+})
+
+test('fractional static parent transform reuses bounds without float precision churn',()=>{
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const parent=new T.Group();parent.position.set(.13,.27,0);parent.rotation.y=.07;scene.add(parent)
+ const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3)
+ for(const [i,x] of [15,0,20].entries())batch.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-5))
+ parent.add(batch);sceneryBatch(batch);batch.computeBoundingSphere()
+ let reads=0
+ const get=batch.getMatrixAt.bind(batch)
+ batch.getMatrixAt=(i,m)=>{reads++;return get(i,m)}
+ const draw=sceneryPass(scene)
+ draw(camera,()=>assert.equal(batch.count,1))
+ assert.equal(reads,3)
+ draw(camera,()=>assert.equal(batch.count,1))
+ assert.equal(reads,3,'fractional parent world matrix must cache exactly')
+ batch.dispose()
+})
+
+test('dynamic matrix updates invalidate bounds and late-added tint safely restores',()=>{
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2)
+ batch.setMatrixAt(0,new T.Matrix4().makeTranslation(12,0,-5))
+ batch.setMatrixAt(1,new T.Matrix4().makeTranslation(0,0,-5))
+ scene.add(batch);sceneryBatch(batch)
+ const draw=sceneryPass(scene)
+ draw(camera,()=>assert.equal(batch.count,1))
+ batch.setColorAt(0,new T.Color(0xff0000));batch.setColorAt(1,new T.Color(0x00ff00))
+ batch.instanceColor.needsUpdate=true
+ const colors=batch.instanceColor.array.slice()
+ draw(camera,()=>{assert.equal(batch.count,1);assert.equal(batch.instanceColor.array[1],1)})
+ assert.deepEqual(batch.instanceColor.array,colors)
+ batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ batch.setMatrixAt(0,new T.Matrix4().makeTranslation(0,0,-5))
+ batch.setMatrixAt(1,new T.Matrix4().makeTranslation(12,0,-5))
+ batch.instanceMatrix.needsUpdate=true
+ draw(camera,()=>{assert.equal(batch.count,1);assert.equal(batch.instanceColor.array[0],1)})
+ assert.equal(batch.count,2)
+ assert.deepEqual(batch.instanceColor.array,colors)
+ batch.dispose()
+})
+
+test('only visible registered meshes belonging to this scene are processed; empty visibility recovers',()=>{
+ const scene=new T.Scene(),otherScene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
+ const group=new T.Group();scene.add(group)
+ const create=(parent,x)=>{
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),1)
+  mesh.setMatrixAt(0,new T.Matrix4().makeTranslation(x,0,-5))
+  parent.add(mesh);sceneryBatch(mesh);return mesh
+ }
+ const mesh=create(group,20),other=create(otherScene,20)
+ const draw=sceneryPass(scene)
+ draw(camera,()=>{assert.equal(mesh.count,0);assert.equal(other.count,1)})
+ assert.equal(mesh.count,1)
+ group.visible=false
+ draw(camera,()=>assert.equal(mesh.count,1))
+ group.visible=true
+ camera.position.x=20
+ draw(camera,()=>assert.equal(mesh.count,1))
+ mesh.dispose();other.dispose()
+})
