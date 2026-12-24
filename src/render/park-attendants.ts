@@ -48,16 +48,27 @@ export function rideAttendants(scene:T.Scene){
   oval(body,0xffc397,0,1.36,.389,.045,.04,.025)
   hat(body,look.hat,coat,trim)
   batch(body)
-  return {root,body,site,entry}
+  // A raised arm with a green 'all clear' paddle for the safety check.
+  const arm=group(root,.36,1.02,.04),hand=group(arm)
+  box(hand,coat,0,-.16,0,.16,.36,.18)
+  oval(hand,0xffd6af,0,-.37,0,.085)
+  box(hand,0x7b5a3c,0,-.52,.02,.035,.32,.035)
+  oval(hand,0x3fbf6a,0,-.75,.02,.17,.17,.03)
+  oval(hand,0xffffff,0,-.75,.04,.07,.07,.01)
+  arm.visible=false
+  return {root,body,site,entry,arm}
  })
- return (time:number,p?:{x:number,z:number},active=(site:number)=>true)=>{
-  for(const {root,body,site,entry} of people){
+ return (time:number,p?:{x:number,z:number},active=(site:number)=>true,signal?:{site:number,k:number})=>{
+  for(const {root,body,site,entry,arm} of people){
    entry.visible=root.visible=active(site)
    if(!root.visible)continue
    const near=p&&Math.hypot(p.x-root.position.x,p.z-root.position.z)<4
    root.rotation.y=near?Math.atan2(p!.x-root.position.x,p!.z-root.position.z):0
    body.rotation.z=near?.035*Math.sin(time*5):.012*Math.sin(time+site)
    body.position.y=near?.025*Math.sin(time*4)**2:0
+   const k=signal?.site===site?signal.k:0
+   arm.visible=k>0
+   arm.rotation.z=k*2.7+.08*Math.sin(time*7)*k
   }
  }
 }

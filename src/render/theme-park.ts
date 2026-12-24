@@ -28,6 +28,8 @@ import {friend} from './friends.ts'
 import {parkPeople,shrinkParkPeople} from './park-scale.ts'
 import {parkTickets} from './park-tickets.ts'
 import {parkZoo} from './park-zoo.ts'
+import {restraint} from './ride-restraint.ts'
+import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../world/ride-boarding.ts'
 import {parkFlowers} from './park-flowers.ts'
 import {nearTicketGuide,ticketGreeting} from '../world/park-tickets.ts'
 import {bumper} from './bumper.ts'
@@ -131,6 +133,7 @@ export function themePark(ctx:Options){
  let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
  const lastLines=new Map<string,number>()
  let riders:ReturnType<typeof friend>[]=[]
+ let belts:ReturnType<typeof restraint>[]=[],seatHomes:T.Vector3[]=[],boardShown=''
  let playing:Attraction='coaster'
  let order:SnackKind='popcorn'
  let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
@@ -200,7 +203,7 @@ export function themePark(ctx:Options){
   for(const other of riders)if(other!==actor){
    other.root.removeFromParent();other.root.visible=false
   }
-  riders=[];slot=0;party.end();lastFrame=0
+  riders=[];slot=0;party.end();lastFrame=0;unbuckle()
   actor.root.visible=true
   const pos=index===undefined?{x:0,z:13}:parkGoal(index)
   scene.add(actor.root)
@@ -264,6 +267,44 @@ export function themePark(ctx:Options){
    state('ride')
    ui.hint.textContent=rideNames[kind]
   }
+  if(kind!=='bumper')buckle(kind,people)
+ }
+ // Every seated rider gets the ride's restraint at their own seat; the
+ // frame loop then plays the boarding steps before the ride clock runs.
+ function buckle(kind:Attraction,people:typeof riders){
+  unbuckle()
+  for(const p of people){
+   const seat=p.root.parent
+   if(!seat)continue
+   const b=restraint(seat,restraintFor(kind).style,p.root.scale.x)
+   b.root.position.copy(p.root.position);b.close(0)
+   belts.push(b);seatHomes.push(p.root.position.clone())
+  }
+  boardShown=''
+ }
+ function unbuckle(){belts.forEach(b=>b.remove());belts=[];seatHomes=[]}
+ function boardingHud(kind:Attraction,b:ReturnType<typeof boardingStage>,seconds:number){
+  const name=kind==='coaster'?'롤러코스터':kind==='bumper'?'범퍼카':rideNames[kind]
+  const steps=boardingSteps.map((s,i)=>(i<b.index?'✔ ':i===b.index?'▶ ':'')+(s.id==='bar'?restraintFor(kind).label:s.label)).join('  ·  ')
+  const line=b.id==='go'?name:b.id==='check'?'안전요원: '+restraintFor(kind).check:steps
+  if(boardShown!==line){ui.hint.textContent=line;boardShown=line}
+  return b.id==='go'?'':name+' 탑승 준비 · '+Math.max(1,Math.ceil(boardingPrep-seconds))+'초 뒤 출발'
+ }
+ // Riders walk in from the entrance side of their seat while sitting down.
+ function walkIn(b:ReturnType<typeof boardingStage>,from:{x:number,z:number}){
+  riders.forEach((r,i)=>{
+   const home=seatHomes[i],seat=r.root.parent
+   if(!home||!seat)return
+   r.root.position.copy(home)
+   if(b.walk>=1)return
+   seat.getWorldPosition(focus)
+   const out=new T.Vector3(from.x-focus.x,0,from.z-focus.z)
+   if(out.lengthSq()<1e-4)out.set(1,0,0)
+   out.normalize().multiplyScalar(1.5*(1-b.walk)).add(focus)
+   seat.worldToLocal(out)
+   r.root.position.add(out.sub(seat.worldToLocal(focus.clone())))
+   r.root.position.y+=.05*Math.abs(Math.sin(time*9))*(1-b.walk)
+  })
  }
  function canSwitch(){
   const r=party.packet()
@@ -574,6 +615,7 @@ export function themePark(ctx:Options){
   const shared=party.packet()
   const dt=document.hidden||(!shared&&(ui.card.open||shopping))?0:Math.min(delta,.25)
   const rideTime=shared?.start?Math.max(0,(now-shared.start)/1000):elapsed+dt
+  const board=boardingStage(rideTime),rideClock=board.ride
   camera.fov=44;camera.up.copy(up)
   time+=dt;elapsed+=dt
   if(mode==='haunt'){
@@ -590,7 +632,7 @@ export function themePark(ctx:Options){
   island.tick(time)
   if(mode!=='ferry'&&mode!=='depart')ferry.tick(time,1,false)
   let gate=1
-  sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined,mode==='ride'&&i===target?rideTime:undefined))
+  sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined,mode==='ride'&&i===target?rideClock:undefined))
   if(mode!=='race')rink.idle(time)
   peerClock+=delta
   let present=0
@@ -611,7 +653,7 @@ export function themePark(ctx:Options){
   }
   for(const [role,other] of actors)if(other!==actor&&!riders.includes(other)&&!(present&(1<<role)))other.root.visible=false
   const p=actor.root.position
-  world!.frontier.tick(time,mode==='ride'?target:-1,rideTime,actor.root.parent===scene?p:undefined)
+  world!.frontier.tick(time,mode==='ride'?target:-1,rideClock,actor.root.parent===scene?p:undefined)
   world!.railway.tick(mode==='rail'?elapsed:0)
   if(mode==='ferry'||mode==='depart'){
    gate=crossing(dt,aspect,mode==='depart')
@@ -651,16 +693,36 @@ export function themePark(ctx:Options){
     ui.race(park.best,race,result.score,earned)
    }
   }else if(mode==='coaster'){
-   const ride=world!.coaster.tick(rideTime,slot,ui.angle(),camera,eye,look)
-   ui.info.textContent=Math.round(ride.speed*3.6)+' km/h · '+riders.length+'인'
+   // Boarding is watched from the platform beside the rider's car, under
+   // the station roof; the chosen view takes over once the train leaves.
+   const ride=world!.coaster.tick(rideClock,slot,board.id==='go'?ui.angle():2,camera,eye,look)
+   if(board.id!=='go'){
+    actor.root.getWorldPosition(focus)
+    const gate=parkGoal(8),side=new T.Vector3(gate.x-focus.x,0,gate.z-focus.z).normalize()
+    look.copy(focus);look.y+=.75
+    // Step back along the platform so the canopy posts stay out of frame.
+    const along=new T.Vector3(-side.z,0,side.x)
+    eye.copy(look).addScaledVector(side,2.6).addScaledVector(along,2.2);eye.y+=1.1
+    camera.fov=55;camera.up.copy(up)
+   }
+   for(const r of riders)r.ridePose(rideClock,identity,board.sit)
+   walkIn(board,parkGoal(8))
+   belts.forEach(b=>b.close(board.bar))
+   const prep=boardingHud('coaster',board,rideTime)
+   ui.info.textContent=prep||Math.round(ride.speed*3.6)+' km/h · '+riders.length+'인'
    if(ride.done){stand(8);message('한 바퀴 완주!')}
   }else if(mode==='ride'){
    const fixed=world!.frontier.get(target),site=fixed??sites[target]!.ride()!
    const spin=playing==='carousel'
    for(const r of riders){
-    r.root.visible=r!==actor||ui.angle()===0
-    r.ridePose(rideTime,identity)
+    r.root.visible=r!==actor||ui.angle()===0||board.id!=='go'
+    r.ridePose(rideClock,identity,board.sit)
    }
+   walkIn(board,parkGoal(target))
+   belts.forEach(b=>b.close(board.bar))
+   const prep=boardingHud(playing,board,rideTime)
+   if(prep)ui.info.textContent=prep
+   else if(ui.info.textContent.includes('탑승 준비'))ui.info.textContent=rideNames[playing as RideKind]+' · '+riders.length+'인'
    actor.root.getWorldPosition(focus)
    site.root.getWorldPosition(look)
    const dx=focus.x-look.x,dz=focus.z-look.z
@@ -671,7 +733,7 @@ export function themePark(ctx:Options){
     eye.set(dx,tower?.48+focus.y*.046:1.97,dz).normalize().multiplyScalar(dist).add(look)
    }else if(spin)eye.copy(look).add(new T.Vector3(dx,.62,dz).normalize().multiplyScalar(5.6))
    else eye.copy(look).add(new T.Vector3(1.96,1.8,Math.max(9.7,6.4/aspect)))
-   if(ui.angle()){
+   if(ui.angle()&&board.id==='go'){
     rideEyes(playing as 'wheel'|'carousel'|'ship'|'tower'|'cups'|'swing',site.seats[slot]!,actor.root.position.x,camera,eye,look)
    }
   }else if(mode==='build'){
@@ -707,7 +769,7 @@ export function themePark(ctx:Options){
   socialTime+=document.hidden?0:Math.min(delta,.25)
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined
   fair.tick(time,gate,walking,socialTime,talking,talkMood,socialTime-talkStart)
-  world!.attendants(socialTime,walking,entryActive)
+  world!.attendants(socialTime,walking,entryActive,(mode==='ride'||mode==='coaster')&&board.check>0?{site:mode==='coaster'?8:target,k:board.check}:undefined)
   world!.tickets(socialTime,walking)
   world!.zoo(socialTime)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
