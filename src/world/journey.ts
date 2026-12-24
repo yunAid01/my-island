@@ -1,4 +1,5 @@
 import {spanFor} from './scale.ts'
+import {harborTerrace} from './harbor-terrace.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
 import {exhibit} from './waters.ts'
@@ -39,6 +40,8 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(onPier(dock,wx,wz))return dock.y
  if(id==='home'){
   const z=wz-dock.start,x=Math.abs(wx)
+  const terrace=harborTerrace(wx-dock.x,z)
+  if(terrace!==undefined)return terrace===null?null:dock.y+terrace
   if(x<1.53&&z>=-8&&z<0)return dock.y
   if(z>7.65&&z<16.35&&x<6.8){
    if(x>1.6&&Math.abs(z-12)<2.38)return null
