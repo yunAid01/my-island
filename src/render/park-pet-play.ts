@@ -3,6 +3,7 @@ import {batch,group} from './toys.ts'
 import {paint} from './park-island.ts'
 import {petGarden,playMat,slide,seesawBase,seesawDeck,hoop,ballTrack,playBall} from './park-pet-garden.ts'
 import {petModel} from './pet-model.ts'
+import {parkPeople} from './park-scale.ts'
 import {contactShade} from './daylight.ts'
 import {petParkSite,petParkLane,petParkPose,petParkSlot,seesawTilt,type PetVisitor} from '../world/park-pet-play.ts'
 import type {PetLook} from '../world/pet-looks.ts'
@@ -36,7 +37,7 @@ export function parkPetPlay(scene:T.Scene){
   if(!a){
    const model=petModel(scene,v.id)
    model.root.name='park-pet-'+v.role+'-'+v.id
-   root.add(model.root);model.root.scale.setScalar(.54)
+   root.add(model.root);model.root.scale.setScalar(.54*parkPeople)
    if('mode' in model)model.mode('walk')
    model.dress(v.look)
    const feet=group(root),shade=contactShade(feet,.61)

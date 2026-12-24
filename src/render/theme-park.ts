@@ -21,6 +21,7 @@ import {constructionSeconds,parkRide} from './park-rides.ts'
 import {parkPanel} from './park-panel.ts'
 import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
+import {parkPeople,shrinkParkPeople} from './park-scale.ts'
 import {bumper} from './bumper.ts'
 import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
 import {fairground} from './park-festival.ts'
@@ -106,7 +107,9 @@ function parkScene(){
   return actor
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- return {scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene)}
+ const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene)}
+ shrinkParkPeople(scene)
+ return env
 }
 
 export function themePark(ctx:Options){
@@ -151,7 +154,7 @@ export function themePark(ctx:Options){
   actor.root.visible=true
   actor.root.position.set(0,0,0)
   actor.root.rotation.set(0,0,0)
-  actor.root.scale.setScalar(1)
+  actor.root.scale.setScalar(parkPeople)
   ui.hud.hidden=false
   document.body.classList.add('park-playing')
   ui.routes(park,go)
@@ -194,7 +197,7 @@ export function themePark(ctx:Options){
   scene.add(actor.root)
   actor.root.position.set(pos.x,.04,pos.z)
   actor.root.rotation.set(0,index===undefined?Math.PI:0,0)
-  actor.root.scale.setScalar(1)
+  actor.root.scale.setScalar(parkPeople)
   actor.animate(time,0,false)
   target=index??-1
   state('walk')
@@ -434,7 +437,7 @@ export function themePark(ctx:Options){
  function walk(dt:number){
   const {x,z}=ui.input(),n=Math.hypot(x,z),p=actor.root.position
   if(time>=hintUntil)ui.hint.textContent=''
-  const distance=dt*7.5/Math.max(1,n),a=p.x,b=p.z
+  const distance=dt*6.4/Math.max(1,n),a=p.x,b=p.z
   if(n>.1){
    watchPets=false
    destination=-1;path=[]
@@ -576,7 +579,7 @@ export function themePark(ctx:Options){
    other.root.visible=true
    other.root.position.set(pose.x,.045,pose.z)
    other.root.rotation.set(0,pose.yaw,0)
-   other.root.scale.setScalar(1)
+   other.root.scale.setScalar(parkPeople)
    applyAvatar(other.root,p.avatar)
    dressPlayer(other.root,p.wearing,p.hat)
    other.animate(peerClock,pose.step>.001?1:0,p.wave,pose.step)
@@ -657,9 +660,10 @@ export function themePark(ctx:Options){
   }else{
    if(mode==='chop')chop(Date.now())
    else if(mode==='walk'&&!ui.card.open&&!shopping&&!atTable())walk(dt)
-   const distance=Math.max(19,10.4/aspect)
+   // Closer and lower than the island camera so the rides tower over people.
+   const distance=Math.max(13.5,7.6/aspect)
    parkWorkMix=T.MathUtils.damp(parkWorkMix,mode==='chop'?1:0,5,delta)
-   view(p.x,1,p.z-3.25*(1-parkWorkMix),distance,.64,1.02)
+   view(p.x,.7,p.z-3.25*(1-parkWorkMix),distance,.6,1.02)
    if(parkWorkMix>.001){
     const yaw=angleDelta(frontWorkView(actor.root.rotation.y,0),0)*parkWorkMix
     eye.x=look.x+distance*1.02*Math.sin(yaw);eye.z=look.z+distance*1.02*Math.cos(yaw)
