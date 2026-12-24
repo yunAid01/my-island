@@ -20,6 +20,14 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  const length=end-start,count=Math.ceil(length/.46),step=length/count
  for(let i=0;i<count;i++){
   box(port,i%3?wood:grain,0,-.117,(i+.5)*step,3.62,.23,step-.014)
+  // Two nail heads where each plank crosses a stringer.
+  for(const s of [-1,1])for(const n of [-.11,.11])
+   box(port,beam,s*1.37,-.0,(i+.5)*step+n*step*1.6,.05,.012,.05)
+ }
+ // Edge boards hide the plank ends; a rubbing strake takes boat contact.
+ for(const s of [-1,1]){
+  box(port,grain,s*1.84,-.12,length/2,.07,.27,length)
+  box(port,beam,s*1.89,-.2,length/2,.05,.06,length)
  }
  for(const s of [-1,1]){
   box(port,beam,s*1.37,-.31,length/2,.24,.32,length)
@@ -28,6 +36,19 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    const low=id==='sky'?-.62:id==='deep'?-11-y:-3.4-y
    box(port,beam,s*1.68,(low+.78)/2,z,.27,.78-low,.27)
    box(port,color,s*1.68,.78,z,.36,.2,.36)
+   // Iron hoops near the deck and at the waterline, plus a mooring cleat.
+   for(const y of [-.42,-.95])box(port,color,s*1.68,y,z,.31,.05,.31)
+   box(port,beam,s*1.9,.03,z+.42,.08,.07,.36)
+   for(const e of [-1,1])box(port,beam,s*1.9,-.02,z+.42+e*.12,.07,.08,.07)
+   // Diagonal cross bracing to the next pile keeps the bent from racking.
+   if(i<4&&id!=='sky'){
+    const next=.29+(length-.58)*(i+1)/4,gap=next-z,top=-.42,bottom=Math.max(low+.4,-1.9)
+    const run=Math.hypot(gap,top-bottom),pitch=Math.atan2(top-bottom,gap)
+    for(const dir of [-1,1]){
+     const brace=box(port,beam,s*1.68+s*.15,(top+bottom)/2,(z+next)/2,.07,.12,run)
+     brace.rotation.x=dir*pitch
+    }
+   }
    if(i===4)oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)
    if(i%2===0)detail(port,id,s,z,beam)
    if(id==='sky')oval(port,0xf5fbff,s*1.41,-.56,z,.87,.53,1.35)
