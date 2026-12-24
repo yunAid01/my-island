@@ -1,3 +1,4 @@
+import {starRunPost} from './star-run.ts'
 import * as T from 'three'
 type Block={x:number,y:number,z:number,r:number}
 // Use the real batched support matrices instead of guesswork or expensive
@@ -9,7 +10,7 @@ export function coasterSight(scene:T.Scene){
  track?.traverse(o=>{
   if(!(o instanceof T.InstancedMesh)||o.geometry.type!=='CylinderGeometry')return
   const material=o.material as T.MeshStandardMaterial
-  if(material.color?.getHex()!==0x157b87)return
+  if(material.color?.getHex()!==starRunPost)return
   const m=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),scale=new T.Vector3()
   for(let i=0;i<o.count;i++){
    o.getMatrixAt(i,m);m.premultiply(o.matrixWorld)
