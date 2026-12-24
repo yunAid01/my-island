@@ -4,6 +4,7 @@ import {validDaily} from '../world/daily.ts'
 import {hourlyQuest,migrateQuests,questProgress,validQuests,type Quests} from '../world/hourly-quests.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {questPages} from './quest-pages.ts'
+import {readLifeEvaluation} from './life-evaluation.ts'
 
 type Local={quests:Quests,raw:string|null,temporary?:boolean}
 const key=(owner:number)=>'kkuik.quests.v1.'+owner
@@ -61,7 +62,7 @@ export function questBook(profile:Profile|null,active:()=>number,home:Settlement
   const owner=active()
   read(owner,true)
   pages??=questPages()
-  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined)
+  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined,readLifeEvaluation(profile,home,owner))
  }
  return Object.assign(offer,{show,open:()=>pages?.open()??false})
 }
