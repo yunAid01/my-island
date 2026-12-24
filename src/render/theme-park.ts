@@ -22,6 +22,8 @@ import {parkPanel} from './park-panel.ts'
 import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
 import {parkPeople,shrinkParkPeople} from './park-scale.ts'
+import {parkTickets} from './park-tickets.ts'
+import {nearTicketGuide,ticketGreeting} from '../world/park-tickets.ts'
 import {bumper} from './bumper.ts'
 import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
 import {fairground} from './park-festival.ts'
@@ -107,7 +109,7 @@ function parkScene(){
   return actor
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene)}
+ const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene)}
  shrinkParkPeople(scene)
  return env
 }
@@ -116,7 +118,7 @@ export function themePark(ctx:Options){
  const ui=parkPanel(ctx.openBait,ctx.online)
  let world:ReturnType<typeof parkScene>|undefined
  let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'wait'|'coaster'|'walk'|'ferry'|'depart'|'snack'|'race'|'ride'|'build'|'chop'|'haunt'|'rail'='walk'
- let haunt:ReturnType<typeof hauntedInterior>|undefined
+ let haunt:ReturnType<typeof hauntedInterior>|undefined,ticketVisits=0
  let party=rideParty(0),slot=0,inviteKey='',lastFrame=0
  const walkers=Array.from({length:4},parkWalker)
  let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
@@ -427,6 +429,7 @@ export function themePark(ctx:Options){
   if(destination>=0){destination=-1;path=[];return}
   const host=nearHost(),staff=nearStaff()
   if(host>=0){talkHost(host);return}
+  if(nearTicketGuide(actor.root.position)){ui.dialog('꾸버랜드 매표소','매표소 안내원: '+ticketGreeting(park.tickets,ticketVisits++));ui.dismiss();return}
   if(staff){interact(staff.site);return}
   const woodlot=nearTree(actor.root.position)
   if(woodlot>=0){approach(woodlot,true);return}
@@ -469,7 +472,7 @@ export function themePark(ctx:Options){
   }
   const i=nearTree(p),fixed=landmark(target)
   const host=nearHost(),staff=nearStaff()
-  ui.action.textContent=watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
+  ui.action.textContent=watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearTicketGuide(p)?'매표소 안내원 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
    fixed?rideNames[fixed.kind]+' 타기':
    target===petParkSite.site?'어린이동산 구경하기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
@@ -679,6 +682,7 @@ export function themePark(ctx:Options){
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined
   fair.tick(time,gate,walking,socialTime,talking,talkMood,socialTime-talkStart)
   world!.attendants(socialTime,walking,entryActive)
+  world!.tickets(socialTime,walking)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
   camera.updateProjectionMatrix()
   if(mode==='walk'&&!watchPets)world!.sight.adjust(eye,look,p,delta)
