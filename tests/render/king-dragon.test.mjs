@@ -67,6 +67,12 @@ test('King Yongyong is sculpted from swept forms, not stretched balls',()=>{
  assert.equal(root.getObjectsByProperty('name','king-frill').length,2)
  assert.equal(root.getObjectsByProperty('name','king-shin').length,4)
  assert.ok(root.getObjectByName('king-neck'))
+ // The throat bridges the chest to the chin with cream folds along its front.
+ const throat=new Box3().setFromObject(root.getObjectByName('king-throat'),true)
+ let face;root.getObjectByName('king-head').traverse(o=>{if(o.isMesh&&o.geometry.name==='cheeks')face=o})
+ const headBox=new Box3().setFromObject(face,true)
+ assert.ok(throat.max.z>headBox.min.z+.5&&throat.min.z<headBox.min.z,'throat overlaps both chest and head')
+ assert.ok(root.getObjectByName('king-throat-folds').children.length>=1)
  let tris=0
  root.traverse(o=>{if(o.isMesh){const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}})
  assert.ok(tris<32000,String(tris))

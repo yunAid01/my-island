@@ -86,6 +86,25 @@ const toeForm=sweep(v3([[0,.07,-.07],[0,.08,.02],[0,.068,.1],[0,.058,.13]]),u=>.
 const wristForm=sweep(v3([[-.1,0,.06],[0,.02,0],[.1,.05,-.06],[.17,.1,-.04]]),u=>.12*(1-u)**.7+.006,12,10,.85)
 // A soft ridge over each eye gives the king a steadier look.
 const browForm=sweep(v3([[-.085,-.018,-.01],[-.03,.008,.012],[.03,.012,.012],[.085,-.008,-.012]]),u=>.026*Math.sin(PI*u)**.6+.002,14,8,.7)
+// The throat fills the underside from the chest bib to the chin, so the
+// head grows out of the body instead of resting on it.
+const throatPath=new T.CatmullRomCurve3(v3([[0,0,1.0],[0,-.04,1.5],[0,.05,1.95],[0,.2,2.35],[0,.36,2.62]]))
+const throatRadius=(u:number)=>(.5-.24*u**1.4)*Math.min(1,(1-u)*6+.3)
+const throatForm=sweep(throatPath.points,throatRadius,26,22,1)
+// Cream folds wrap the front of the throat like the belly plates, closer
+// together under the chin where the skin bunches when the head lifts.
+const throatFolds=(()=>{
+ const parts:T.BufferGeometry[]=[]
+ for(let i=0;i<5;i++){
+  const u=.34+.5*(i/4)**.85,c=throatPath.getPointAt(u),t=throatPath.getTangentAt(u)
+  const side=new T.Vector3(1,0,0),down=new T.Vector3().crossVectors(side,t).normalize()
+  if(down.y>0)down.negate()
+  const r=throatRadius(u)*1.0+.012,pts:T.Vector3[]=[]
+  for(let k=0;k<=12;k++){const a=-.85+1.7*k/12;pts.push(c.clone().addScaledVector(down,r*cos(a)).addScaledVector(side,r*sin(a)))}
+  parts.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.022-.002*i,6))
+ }
+ return parts
+})()
 // A thick neck rises from the chest into the jaw instead of a ball.
 const neckForm=sweep(v3([[0,.05,.72],[0,.28,1.18],[0,.56,1.6],[0,.8,1.86]]),u=>.74-.2*u+.06*sin(PI*u),20,22,.92)
 const sail=sails()
@@ -257,6 +276,13 @@ export function kingDragon(){
  const throat=shape(body,neckForm,mint,0,0,0)
  throat.name='king-neck'
  finishMesh(throat,'glaze')
+ const dewlap=shape(body,throatForm,mint,0,0,0)
+ dewlap.name='king-throat'
+ finishMesh(dewlap,'glaze')
+ const folds=group(body)
+ folds.name='king-throat-folds'
+ for(const fold of throatFolds)shape(folds,fold,ivory,0,0,0)
+ batch(folds)
  const feather=group(tail,0,.018,-.823)
  for(const s of sides){
   const plume=carve('leaf',feather,teal,.061*s,.013,-.062,.07,.15,.023)
