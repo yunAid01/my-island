@@ -149,6 +149,11 @@ export function cityTour(ctx:Options){
   // The trip has its own staged scene: platform, island fields, sea viaduct, city.
   if(travelNow){
    talkBox.hidden=true;talkButton.hidden=true
+   // The player rides the observation car, dressed as they are, waving.
+   const rider=person(ctx.role())
+   actors.forEach(a=>{a.root.visible=a===rider})
+   journey.ride(rider.root)
+   applyAvatar(rider.root,ctx.avatar());dressPlayer(rider.root,ctx.wearing(),ctx.hat());rider.animate(clock,0,true,0)
    const caption=journey.frame((elapsed-started)/journeySeconds,mode==='inbound',clock,innerWidth/innerHeight)
    title.innerHTML=(mode==='outbound'?'미래도시행 열차':'꾸익역행 열차')+'<small>'+caption+'</small>'
    renderer.render(journey.scene,journey.camera);return
@@ -157,6 +162,7 @@ export function cityTour(ctx:Options){
   rail.position.x=railAt(clock)
   cars.forEach((c,i)=>{const q=trafficAt(clock,i);c.position.set(q.x,.05,q.z);c.rotation.y=q.yaw})
   const role=ctx.role(),me=person(role)
+  if(me.root.parent!==scene){journey.ride();scene.add(me.root);me.root.scale.setScalar(1)}
   actors.forEach(a=>{a.root.visible=false})
   const pressed=(k:string,a:string)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a))
   if(document.querySelector('dialog[open]'))reset()
