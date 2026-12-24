@@ -28,7 +28,7 @@ try{
   await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
   await page.click('#use')
-  await page.waitForSelector('#futureCity output:has-text("열차 출발")')
+  await page.waitForSelector('#futureCity output:has-text("미래도시행 열차")')
   await page.screenshot({path:'.local-only/train-'+width+'.png'})
   await page.waitForSelector('#futureCity output:has-text("미래도시 · 중앙역")',{timeout:90000})
   await page.screenshot({path:'.local-only/city-'+width+'.png'})
