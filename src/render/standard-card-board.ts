@@ -7,20 +7,8 @@ const modes=[
  ['poker','포커 · 5장 드로우','두 명이 카드 5장을 받고 각자 최대 3장 한 번 교환. 모든 카드를 공개해 족보 비교. 베팅 없음.'],
  ['blackjack','블랙잭 · 딜러 대전','딜러와 두 손이 각각 대결. 21을 넘지 않고 딜러보다 높으면 승리. A는 1/11, 그림 카드는 10, 딜러는 17 이상 멈춤.']
 ] as const
-const colors:Record<Suit,string>={S:'#406d79',H:'#dc747d',D:'#da9a54',C:'#58937d',J:'#9176b8'}
-// Original Boksul mascot artwork only; every card, including backs and
-// numbered cards, keeps this face and changes accessory/expressions.
-export function boksulCardArt(card?:Card){
- const rank=card?.rank??0,c=card?(card.suit==='J'?(card.rank===14?'#bc78b3':'#526574'):colors[card.suit]):'#569b8c',face=rank%4
- const eyes=face===1?'<path d="M27 42q5-7 10 0m12 0q5-7 10 0" fill="none" stroke="#654d46" stroke-width="3" stroke-linecap="round"/>':
-  face===2?'<path d="M27 43l9-2m14 1q5-5 10 0" fill="none" stroke="#654d46" stroke-width="3" stroke-linecap="round"/>':
-  '<ellipse cx="32" cy="42" rx="3.3" ry="4" fill="#654d46"/><ellipse cx="54" cy="42" rx="3.3" ry="4" fill="#654d46"/>'
- const mouth=face===3?'<path d="M36 55q7 12 14 0" fill="#db8a8c" stroke="#654d46" stroke-width="2"/>':'<path d="M43 51v3m0 0q-5 7-10 0m10 0q5 7 10 0" fill="none" stroke="#654d46" stroke-linecap="round" stroke-width="2"/>'
- const cap=card?.suit==='J'?'<path d="M24 25l-9-17 19 9L43 2l9 15 19-9-9 17z" fill="'+c+'" stroke="#715d70" stroke-width="2"/><circle cx="15" cy="8" r="3" fill="#fbd881"/><circle cx="71" cy="8" r="3" fill="#fbd881"/>':
-  rank>=11&&rank<=13?'<path d="M26 24l-4-15 13 8 8-13 8 13 13-8-4 15z" fill="#f5c95e" stroke="#b3803e" stroke-width="2"/><circle cx="43" cy="15" r="3" fill="'+c+'"/>':
-  '<path d="M43 26l-13-8v13zm0 0l13-8v13z" fill="'+c+'" stroke="#fff4dc" stroke-width="1.5"/><circle cx="43" cy="26" r="4" fill="#f5d58c"/>'
- return '<svg aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg"><ellipse cx="19" cy="40" rx="11" ry="23" fill="#cda982" transform="rotate(17 19 40)"/><ellipse cx="67" cy="40" rx="11" ry="23" fill="#cda982" transform="rotate(-17 67 40)"/><path d="M15 42Q12 33 21 28Q21 19 33 20Q43 12 54 20Q67 19 67 30Q76 34 72 45Q77 59 63 64Q55 73 43 68Q30 73 22 64Q9 60 15 42" fill="#fff2d5" stroke="#ccac86" stroke-width="2"/>'+cap+'<ellipse cx="24" cy="51" rx="6" ry="3" fill="#efacaa"/><ellipse cx="62" cy="51" rx="6" ry="3" fill="#efacaa"/>'+eyes+'<ellipse cx="43" cy="50" rx="5" ry="3.7" fill="#654d46"/>'+mouth+'</svg>'
-}
+import {boksulCardArt,colors} from './boksul-card-art.ts'
+export {boksulCardArt} from './boksul-card-art.ts'
 function cardButton(c:Card,index:number,selected:boolean,click?:()=>void){
  const node=document.createElement(click?'button':'span')
  if(node instanceof HTMLButtonElement){node.type='button';node.onclick=()=>click?.();node.setAttribute('aria-pressed',String(selected))}
@@ -164,7 +152,7 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom .bc-hand>.bc-card.selected+.bc-card.selected{margin-left:-2px}
 #standardCardRoom .bc-hand>.bc-card[data-order]::after{content:attr(data-order);position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#ffd45e;color:#6a4a16;font:900 12px/22px system-ui;text-align:center;box-shadow:0 2px #c99c5c;transform:none}
 @media(prefers-reduced-motion:reduce){#standardCardRoom .bc-hand>.bc-card{transition:none;animation:none!important}#standardCardRoom .bc-seat.active em{animation:none}}`
-export function standardCardRoom(){
+export function standardCardRoom(openOnline?:()=>void){
  const dialog=document.createElement('dialog')
  dialog.id='standardCardRoom'
  dialog.setAttribute('aria-labelledby','bc-title')
@@ -210,6 +198,7 @@ export function standardCardRoom(){
   if(!round){
    main.append(guide('안녕! 한 기기로 두 사람이 번갈아 플레이하는 게임이에요. 종목을 고르면 규칙을 알려줄게요. 실제 돈·마일리지 내기 없이 승패만 즐겨요.'))
    const grid=document.createElement('div');grid.className='bc-grid'
+   if(openOnline)button(grid,'온라인 친구와 · 서로 다른 기기',()=>{dialog.close();openOnline()},'online')
    for(const [mode,name] of modes)button(grid,name,()=>begin(mode),mode)
    button(grid,'복슬이 타로 · 오늘의 카드',()=>{dialog.close();(tarot??=boksulTarotRoom()).open()},'tarot')
    main.append(grid,block('복슬이 카드',cards([{rank:2,suit:'H'},{rank:11,suit:'C'},{rank:12,suit:'D'},{rank:13,suit:'S'},{rank:0,suit:'J'}])))

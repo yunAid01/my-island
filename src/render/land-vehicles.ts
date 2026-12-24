@@ -2,6 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {shape,group} from './toys.ts'
 import {cut,type Outline} from './transport.ts'
+import {sweep} from './sweep.ts'
 
 type Kind='bike'|'motorbike'|'car'|'tank'
 type Point=[number,number,number]
@@ -17,6 +18,17 @@ const bead=new T.SphereGeometry(1,12,8)
 function box(p:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number){
  return shape(p,Math.min(w,h,d)<.06?flat:corner,c,x,y,z,w,h,d)
 }
+// A fender is a thin shell bent over the tyre, open underneath, instead of
+// a squashed ball sitting on top of the wheel.
+export const fenderForm=sweep(Array.from({length:9},(_,i)=>{
+ const a=-1.15+1.55*i/8
+ return new T.Vector3(0,.41*Math.cos(a),.41*Math.sin(a))
+}),u=>.025*Math.min(1,u*9,(1-u)*9)+.002,24,12,3.4)
+// Full at the front and narrowing behind, like a fuel tank or a saddle.
+export const teardropForm=new T.LatheGeometry([
+ [0,-1],[.4,-.93],[.62,-.75],[.8,-.4],[.95,0],[1,.25],[.93,.55],[.7,.82],[.36,.97],[0,1]
+].map(([r,y])=>new T.Vector2(r!,y!)),18).rotateX(pi/2)
+const saddleForm=teardropForm.clone().rotateY(pi)
 function oval(p:T.Group,c:number,x:number,y:number,z:number,w:number,h=w,d=w){
  return shape(p,bead,c,x,y,z,w,h,d)
 }
@@ -113,7 +125,7 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
    strut(p,steel,[x,0,0],[x,.607,-.206],.029)
    strut(p,c,[x,.045,-.015],[x,.315,-.107],bike?.038:.055)
   }
-  if(!bike)oval(p,berry,0,.379,0,.148,.074,.287)
+  if(!bike)shape(p,fenderForm,berry,0,0,0)
  })
  solid(root,kind+'-frame',p=>{
   const neck:Point=[0,seat+.163,.578],crank:Point=[0,seat-.354,.215]
@@ -139,7 +151,8 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
    oval(p,forest,-.063,1.324,.973,.099,.044,.038).rotation.z=.39
   }else{
    profile(p,berry,[[-.86,.79],[-.42,.95],[.29,.84],[.545,1.075],[.693,.979],[.429,.379],[-.21,.351],[-.301,.688]],.399)
-   oval(p,berry,0,.957,.341,.246,.183,.289)
+   // Knee-hugging tank: full behind the headstock, tapering into the seat.
+   shape(p,teardropForm,berry,0,.95,.35,.215,.17,.3)
    for(const s of [-1,1]){
     disk(p,steel,s*.238,.595,.035,.168,.085)
     disk(p,tyre,s*.27,.595,.035,.124,.065)
@@ -152,9 +165,10 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
     box(p,tyre,.283*s,seat-.327,.327,.376,.076,.098)
    }
    lamp(p,0,1.089,.79,.176)
-   oval(p,berry,0,.759,-.785,.168,.105,.318)
+   shape(p,fenderForm,berry,0,r,rear)
   }
-  oval(p,leather,0,seat-.132,bike?0:-.219,bike?.234:.247,.088,bike?.221:.499)
+  // The saddle is wide where the rider sits and narrows towards the tank.
+  shape(p,saddleForm,leather,0,seat-.132,bike?0:-.219,bike?.22:.235,.08,bike?.21:.47)
   oval(p,berry,0,bike?.781:.863,bike?-.482:-.933,.1,.068,.06)
   if(bike)strut(p,steel,[0,.78,-.482],[0,.916,0],.02)
  })
@@ -307,11 +321,11 @@ function crawler(root:T.Group,seat:number,updates:Update[]){
   shape(p,axle,forest,0,1.43,.012,.488,.054,.483)
   shape(p,axle,tyre,0,1.463,.012,.411,.034,.412)
   // Blunt, capped toy cannon with a sunflower painted on its muzzle.
-  oval(p,forest,0,1.243,.624,.262,.179,.191)
+  box(p,forest,0,1.243,.62,.5,.33,.36)
   for(const [a,b,c,r] of [[.65,1.172,sage,.149],[1.15,1.84,forest,.107],[1.8,1.987,brass,.144]] as const)
    strut(p,c,[0,1.227+.078*a,a],[0,1.227+.078*b,b],r)
-  for(let j=0;j<5;j++)oval(p,cream,.081*Math.sin(j*1.257),1.385+.081*Math.cos(j*1.257),1.995,.039)
-  oval(p,0xc56a31,0,1.385,2.002,.049)
+  for(let j=0;j<5;j++)oval(p,cream,.075*Math.sin(j*1.257),1.385+.075*Math.cos(j*1.257),1.996,.028,.05,.01).rotation.z=-j*1.257
+  oval(p,0xc56a31,0,1.385,2.002,.045,.045,.014)
  })
  const flag=group(root,-.604,.936,-.88)
  solid(flag,'crawler-pennant',p=>{

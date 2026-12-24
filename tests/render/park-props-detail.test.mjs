@@ -19,7 +19,9 @@ test('sculpted Blender fountain and photo booth have detailed bounded indexed me
  assert.ok(parkClear(30.8,-9.8))
  assert.ok(parkClear(27.8,-12.5))
  const mist=scene.getObjectByName('park-mist')
- tick(0);const initial=mist.instanceMatrix.array.slice()
- tick(.61);assert.notDeepEqual(initial,mist.instanceMatrix.array)
- tick(0);assert.deepEqual(initial,mist.instanceMatrix.array)
+ // Water drops are placed on the GPU from the park clock, so the clock alone
+ // decides where every drop is, forward or back.
+ tick(.61);assert.equal(mist.material.uniforms.time.value,.61)
+ tick(0);assert.equal(mist.material.uniforms.time.value,0)
+ assert.ok(mist.isPoints&&mist.material.uniforms.gravity.value>9)
 })

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,oval,batch} from './toys.ts'
+import {group,box,oval,batch,shape} from './toys.ts'
 import {type Play} from '../world/play.ts'
 import {danceStep,isDance,type DanceStep} from '../world/dance.ts'
 
@@ -10,6 +10,7 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  const props=group(root)
  const mat=group(props),chair=group(props),swing=group(props),sled=group(props),bounce=group(props)
  const mallet=group(props),wand=group(props),stars=group(props)
+ mallet.name='toy-hammer-mallet';stars.name='toy-hammer-dizzy-stars'
  const pivot=group(swing,0,2.9,0)
  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
   box(mat,i%2&&j%2?berry:i%2||j%2?0xffaaa0:cream,i*.26,.035,j*.26,.263,.05,.263)
@@ -55,14 +56,23 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   oval(bubble,0xffffff,.057,.081,.101,.033)
   return bubble
  })
+ // Thick five-point stars remain legible at the island camera distance.
+ const starShape=new T.Shape()
+ for(let i=0;i<10;i++){
+  const a=Math.PI/2+i*Math.PI/5,r=i%2?.072:.17
+  if(i===0)starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r)
+  else starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r)
+ }
+ starShape.closePath()
+ const starGeo=new T.ExtrudeGeometry(starShape,{depth:.035,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1,steps:1})
  for(let i=0;i<6;i++){
-  const a=i*Math.PI/3,g=group(stars,.61*Math.sin(a),0,.61*Math.cos(a))
-  for(const r of [0,Math.PI/2])oval(g,i%2?cream:gold,0,0,0,.055,.169,.052).rotation.z=r
+  const a=i*Math.PI/3
+  shape(stars,starGeo,i%2?cream:gold,.68*Math.sin(a),i%2?.07:0,.68*Math.cos(a)).rotation.y=a
  }
  batch(stars)
  props.visible=false
  const models:Partial<Record<Play,T.Group>>={picnic:mat,chair,swing,sled,bounce,hammer:mallet,bubbles:wand}
- return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0)=>{
+ return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0,away?:number)=>{
   props.visible=!!game||hit>0
   if(!props.visible)return
   for(const g of props.children)g.visible=false
@@ -99,20 +109,36 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   }
   if(hit>0){
    stars.visible=true
-   stars.position.set(0,2.22+body.position.y+hit*.43,body.position.z)
-   stars.rotation.y=t*9
-   stars.scale.setScalar(Math.sqrt(hit))
-   body.position.y+=hit*.43
-   body.rotation.z+=.16*hit*Math.sin(24*t)
+   // The victim topples sideways and scrambles back up, without moving their world position.
+   const tumble=hit**.65,direction=away===undefined?(seat?Math.PI/2:-Math.PI/2):away-root.rotation.y
+   body.position.y+=.42*tumble*tumble
+   body.rotation.z-=Math.sin(direction)*1.34*tumble
+   body.rotation.x+=Math.cos(direction)*1.34*tumble
+   arms.forEach((arm,i)=>arm.rotation.set(-.72*tumble,0,(i?1:-1)*(.15+1.18*tumble)))
+   legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*.58*tumble)
+   body.updateMatrix()
+   stars.position.set(0,1.48,0).applyMatrix4(body.matrix)
+   stars.position.y+=.78
+   stars.rotation.y=t*8
+   stars.scale.setScalar(.55+.45*Math.sqrt(hit))
   }
   if(game==='hammer'||game==='bubbles'){
-   const strike=Math.sin(Math.PI*Math.min(1,age/.82))**4
+   // Wind up, snap down at contact and follow through; animate from action age, not local login time.
+   const wind=T.MathUtils.smoothstep(age,0,.30)
+   const down=T.MathUtils.smoothstep(age,.30,.55)
+   const recover=T.MathUtils.smoothstep(age,.60,1)
+   const strike=down*(1-recover)
+   if(game==='hammer'){
+    body.rotation.x+=.20*strike-.12*wind*(1-down)
+    body.rotation.y+=.28*wind*(1-down)-.18*strike
+    arms[0]!.rotation.z=-.35-.50*wind*(1-recover)
+   }
    const arm=arms[1]!
-   arm.rotation.set(game==='hammer'?-2.62+strike*.96:-1.62,0,.18)
+   arm.rotation.set(game==='hammer'?-1.40-1.50*wind*(1-down)+.42*strike:-1.62,0,.18)
    arm.updateMatrix();body.updateMatrix()
    const tool=game==='hammer'?mallet:wand
    tool.position.set(0,-.291,0).applyMatrix4(arm.matrix).applyMatrix4(body.matrix)
-   tool.rotation.set(game==='hammer'?-.51+strike*1.53:0,0,game==='hammer'?.43*strike:.1)
+   tool.rotation.set(game==='hammer'?-.90*wind*(1-down)+1.77*strike:0,0,game==='hammer'?.43*strike:.1)
    if(game==='bubbles')bubbles.forEach((b,i)=>{
     const u=(t*.39+i/9)%1
     b.visible=true

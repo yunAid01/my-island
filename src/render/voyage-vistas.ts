@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {group} from './toys.ts'
+import {spray,ribbon,lavaFlow,waterSheet} from './vfx.ts'
 
 type Route=Exclude<Region,'home'>
 type XY=[number,number]
@@ -93,7 +94,9 @@ function assembly(){
 type Part=ReturnType<typeof assembly>
 type Motion=(part:T.Mesh,t:number)=>void
 type Pivot=(name:string,x:number,y:number,z:number,motion:Motion)=>Part
-type Builder=(p:Part,move:Pivot)=>void
+// Extra effects that are not vertex-coloured solids: shader liquids and particles.
+type Effect=(o:T.Object3D,update?:(t:number)=>void)=>void
+type Builder=(p:Part,move:Pivot,fx:Effect)=>void
 type Stop=[name:string,build:Builder]
 
 function platform(p:Part,wall:number,cap:number,top:number){
@@ -134,6 +137,27 @@ function palm(p:Part,x:number,z:number,h:number,s:number){
  for(let i=-1;i<=1;i++)p.orb(i?0xb7582b:honey,u+i*.32,h-.04,.32+z,.27,.37,.27)
 }
 
+// Liquid strips get a white colour attribute so every mesh in the route
+// shares the same vertex layout as the solid assemblies.
+function liquid(g:T.BufferGeometry,m:T.ShaderMaterial,name:string){
+ g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count*3).fill(1),3))
+ m.vertexColors=true
+ const mesh=new T.Mesh(g,m);mesh.name=name
+ return mesh
+}
+function merged(parts:T.BufferGeometry[]){
+ const g=new T.BufferGeometry(),pos:number[]=[],uv:number[]=[],ix:number[]=[]
+ for(const part of parts){
+  const base=pos.length/3
+  pos.push(...part.getAttribute('position').array);uv.push(...part.getAttribute('uv').array)
+  for(const i of part.index!.array)ix.push(base+i)
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(ix);g.computeVertexNormals()
+ return g
+}
+
 function lavaRock(p:Part){
  platform(p,0x321f36,0x713341,0x523040)
  for(const s of signs)for(let i=0;i<4;i++){
@@ -158,39 +182,62 @@ const quarry:Builder=(p,move)=>{
  p.box(honey,2.55,6,.1,3.25,.24,.4,.22)
  wheel(p,2.43,4.54,1.15,1.44,move)
 }
-const furnace:Builder=(p,move)=>{
+const furnace:Builder=(p,move,fx)=>{
  lavaRock(p)
  p.lathe(0x703747,0,0,0,[[2.75,0],[2.35,3.44],[1.56,4.66],[1.48,6.07],[1.97,6.31],[1.84,6.85],[1.15,6.85],[1.15,6.24]])
  for(const [y,r] of [[.82,2.62],[3.53,2.4],[6.18,1.83]] as const)p.ring(0x38283f,0,y,0,r,PI/2)
  arch(p,umber,0,.47,2.04,1.48,3.14,.79)
- arch(p,0xff620d,0,.49,2.51,1.13,2.66,.31)
+ // The fire mouth breathes with the draught.
+ const mouth=move('furnace mouth',0,.49,2.51,(o,t)=>o.scale.set(1,1+.03*sin(3.1*t)+.02*sin(7.3*t),1))
+ arch(mouth,0xff620d,0,0,0,1.13,2.66,.31)
  for(const s of signs){
   p.pipe(0x443249,.38,[[s*1.61,4.24,0],[s*3.04,4.21,0],[s*3.44,3.47,0],[s*3.18,.45,0]])
   p.ring(honey,s*3.42,3.09,0,.41,PI/2)
  }
  for(let i=-2;i<=2;i++)p.box(umber,i*.43,1.43,2.76,.13,2.1,.17)
- const flame=move('furnace flame',0,6.49,0,(o,t)=>o.scale.y=1+.15*sin(6*t)+.08*sin(10*t))
- flame.plate(0xff5920,0,0,0,1.12,[[-1.15,0],[-1.16,1.54],[-.54,1.09],[.21,3.5],[.47,1.29],[1.05,2.05],[1.18,0]])
- flame.plate(lemon,0,0,.61,.33,[[-.69,0],[-.37,1.16],[0,.78],[.33,2],[.71,0]])
+ // Fire out of the stack: hot gas accelerates upward (buoyancy) and cools
+ // from yellow to red as it rises, with sparks thrown up and falling back.
+ const at=(o:T.Object3D)=>{o.position.set(0,6.7,0);return o}
+ const flame=spray({count:90,life:.85,velocity:[0,1.1,0],spread:.32,gravity:-3.2,radius:.95,size:[.8,.2],color:[0xffc65a,0xff3d12],opacity:.45,additive:true,seed:2})
+ const sparks=spray({count:40,life:1.6,velocity:[0,4.4,0],spread:1.4,gravity:7,radius:.7,size:[.14,.08],color:[0xfff2b0,0xff6a1a],additive:true,seed:5})
+ const smoke=spray({count:40,life:6,velocity:[.5,1.4,0],spread:.35,gravity:-.25,radius:.8,size:[1,3.2],color:[0x6d5458,0x3a3040],opacity:.42,seed:8})
+ for(const e of [smoke,flame,sparks])fx(at(e.points),t=>e.time.value=t)
 }
-const caldera:Builder=(p,move)=>{
+const caldera:Builder=(p,move,fx)=>{
  lavaRock(p)
- p.lathe(0x4d3042,0,0,0,[[5.3,-.13],[4.12,2.3],[2.83,4.13],[1.84,7.5],[1.34,7.51],[1.28,6.74]],9)
- p.ring(0xff6226,0,7.42,0,1.67,PI/2)
- for(let i=-2;i<=2;i++){
-  const a=i*.74
-  const flow:XYZ[]=[[1.63*sin(a),7.35,1.63*cos(a)],[1.94*sin(a),7.47,1.94*cos(a)],[2.73*sin(a+.12),5.08,2.73*cos(a+.12)],[3.28*sin(a-.08),3.53,3.28*cos(a-.08)],[4.13*sin(a+.19),2.02,4.13*cos(a+.19)],[4.88*sin(a),.65,4.88*cos(a)*.92]]
-  p.pipe(0xf44918,.29,flow)
-  p.pipe(0xffb324,.125,flow.map(([x,y,z])=>[1.048*x,y+.06,1.048*z]))
+ const cone:XY[]=[[5.3,-.13],[4.12,2.3],[2.83,4.13],[1.84,7.5],[1.34,7.51],[1.28,6.74]]
+ p.lathe(0x4d3042,0,0,0,cone,28)
+ p.ring(0x2c1d2e,0,7.47,0,1.6,PI/2)
+ // Radius of the outer slope at a height, for laying flows onto it.
+ const radius=(y:number)=>{
+  for(let i=0;i<3;i++){const [r0,y0]=cone[i]!,[r1,y1]=cone[i+1]!;if(y<=y1)return r0+(r1-r0)*(y-y0)/(y1-y0)}
+  return 1.84
  }
- for(const s of signs){
-  const burst=move('lava spray '+s,0,7.03,0,(o,t)=>{
-   const u=(.77*t+(s+1)*.25)%1
-   o.position.set(s*u*3.2,7.03+13*u*(1-u)-1.8*u,.59*u)
-   o.scale.setScalar(.11+.89*sin(PI*u))
+ const slope=(y:number)=>(radius(y+.05)-radius(y-.05))/.1
+ // Five tongues of lava from rim notches, each wandering a little as it runs
+ // down, widening and slowing where the slope eases near the foot.
+ const heights=[7.42,6.6,5.6,4.6,3.6,2.6,1.6,.7,.15]
+ const flows=[-2,-1,0,1,2].map(i=>{
+  const a0=i*.74
+  const pts=heights.map((y,j)=>{
+   const a=a0+.09*sin(j*1.7+i*2.3)*(j/8),r=radius(y)+(j?0:-.05)
+   return new T.Vector3(r*sin(a),y,r*cos(a))
   })
-  for(let i=0;i<5;i++)burst.rock(i%2?red:lemon,s*i*.26,-i*.38,.23*(i%3),.31,.53,.31,-s*.41)
- }
+  return ribbon(pts,u=>.26+.5*u**1.5,p=>{const y=p.y,a=Math.atan2(p.x,p.z);return new T.Vector3(sin(a),-slope(y),cos(a))},40,.05)
+ })
+ const lava=lavaFlow(.05)
+ fx(liquid(merged(flows),lava.material,'lava flows'),t=>lava.time.value=t)
+ // The lake inside the crater heaves before each burst.
+ const lakeHeat=lavaFlow(.02)
+ const lake=liquid(new T.CircleGeometry(1.42,24).rotateX(-PI/2),lakeHeat.material,'lava lake')
+ fx(lake,t=>{lakeHeat.time.value=t;lake.position.set(0,7.05+.12*Math.max(0,sin(t*1.9)),0)})
+ // Eruption: molten fragments on true ballistic arcs (g = 9.8), a column of
+ // hot gas rising and an ash plume drifting downwind.
+ const at=(o:T.Object3D)=>{o.position.set(0,7.3,0);return o}
+ const bombs=spray({count:110,life:1.9,velocity:[0,8.6,0],spread:2.1,gravity:9.8,radius:.9,size:[.3,.18],color:[0xffd070,0xc82a14],opacity:.85,additive:true,seed:11})
+ const glow=spray({count:50,life:1.1,velocity:[0,2.2,0],spread:.5,gravity:-2.5,radius:1.1,size:[1,.4],color:[0xffb04a,0xff3a14],opacity:.35,additive:true,seed:13})
+ const ash=spray({count:60,life:8,velocity:[.9,1.9,.2],spread:.45,gravity:-.15,radius:.9,size:[1.2,4.4],color:[0x7a6064,0x3d3442],opacity:.5,seed:17})
+ for(const e of [ash,glow,bombs])fx(at(e.points),t=>e.time.value=t)
 }
 
 function cloud(p:Part){
@@ -336,7 +383,7 @@ const canopy:Builder=(p,move)=>{
  p.pipe(wood,.086,[[-4.12,5.07,0],[-1.1,3.33,1.8],[0,3.04,1.89],[2.94,3.45,1.66],[4.15,6.1,0]])
  lantern(move('river lantern',.12,3.14,1.93,(o,t)=>o.rotation.z=.47*sin(2*t)))
 }
-const cascade:Builder=(p,move)=>{
+const cascade:Builder=(p,move,fx)=>{
  bank(p)
  const moss=0x408361,stone=0x496459
  for(let i=0;i<5;i++){
@@ -348,12 +395,18 @@ const cascade:Builder=(p,move)=>{
   palm(p,s*4.14,-.21,4.96,s)
  }
  arch(p,umber,0,3.47,1.81,.92,1.01,.64)
- for(let i=-2;i<=2;i++){
-  const x=i*.31
-  p.pipe(i%2?mint:sky,.26,[[x,3.81,2.13],[x,3.45,2.68],[x,2.23,2.94],[x,.67,3.35],[x,.29,3.79]])
+ // One sheet of water pouring from the shrine mouth down the stair face,
+ // streaks racing down it and foam where it lands.
+ const fall=[[0,3.81,2.13],[0,3.5,2.62],[0,2.23,2.96],[0,.67,3.37],[0,.3,3.82]].map(v=>new T.Vector3(...v as XYZ))
+ const water=waterSheet(1.4)
+ fx(liquid(ribbon(fall,u=>1.25+.5*u,()=>new T.Vector3(0,.35,1),32,.03),water.material,'falling water'),t=>water.time.value=t)
+ const mist=spray({count:70,life:1.5,velocity:[0,1.5,.5],spread:.75,gravity:2.6,radius:.75,size:[.3,1],color:[0xffffff,0xd6f6f4],opacity:.6,seed:21})
+ mist.points.position.set(0,.35,3.75);fx(mist.points,t=>mist.time.value=t)
+ // Rings spreading across the plunge pool.
+ for(let k=0;k<2;k++){
+  const ring=move('plunge ripple '+k,0,.32,3.95,(o,t)=>{const u=(t*.55+k*.5)%1;o.scale.set(.5+1.6*u,1,.5+1.6*u)})
+  ring.ring(snow,0,0,0,.9,PI/2)
  }
- const spray=move('foaming plunge',0,.31,3.51,(o,t)=>o.scale.y=1+.22*sin(6*t))
- for(let i=-3;i<=3;i++)spray.orb(i%2?snow:mint,i*.45,.2+.16*cos(i*2),0,.52,.57,.44)
 }
 
 function reef(p:Part){
@@ -602,7 +655,7 @@ export function voyageVistas(parent:T.Object3D,id:Region){
    moving.push({part,name,at:[x,y,z],apply})
    return part
   }
-  build(solid,hinge)
+  build(solid,hinge,(o,u)=>{set.add(o);if(u)motions.push(u)})
   solid.finish(set,name+' base',material)
   for(const {part,name,at,apply} of moving){
    const item=part.finish(set,name,material)

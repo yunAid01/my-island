@@ -11,13 +11,13 @@ test('country station reserves the depot while its boarding approach is dry',()=
  assert.ok(!stationBlocked(stationDoor.x,stationDoor.z))
  assert.ok(nearStation(stationDoor.x,stationDoor.z))
 })
-test('city arrival can walk, cannot clip through buildings or leave bounds',()=>{
+test('city arrival can walk, cannot clip through buildings or leave the district',()=>{
  assert.ok(cityClear(cityEntry.x,cityEntry.z))
  assert.ok(cityBuildings.every(p=>!cityClear(p.x,p.z)))
- assert.ok(!cityClear(24,0));assert.ok(!cityClear(0,-25))
+ assert.ok(!cityClear(62,0));assert.ok(!cityClear(0,-40));assert.ok(!cityClear(0,52))
  const p=cityStep(cityEntry,1,0,.05)
  assert.ok(p.x>cityEntry.x)
- const old={x:3.4,z:-10}
+ const old={x:4.4,z:-6}
  assert.ok(cityClear(old.x,old.z))
  assert.deepEqual(cityStep(old,1,0,.05),old)
 })

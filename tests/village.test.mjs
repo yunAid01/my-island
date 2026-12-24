@@ -117,3 +117,35 @@ test('guest farm is shared with the other guest only and concurrent harvest pays
  assert.equal((await call(0,{op:'load'})).data.revision,0)
  assert.equal((await call(2,{op:'load'})).data.revision,0)
 })
+
+import cardApi from '../api/cards.js'
+test('four authenticated roles can share private card tables without changing save revisions',async t=>{
+ const {call,rows}=await setup(t)
+ const card=(i,b)=>call(i,b,cardApi)
+ const profileData=state(0)
+ assert.equal((await call(0,save(0,0,profileData))).code,200)
+ const room=(await card(0,{op:'create',mode:'one'})).data.room,id=room.id
+ assert.equal((await card(2,{op:'read'})).data.offers[0].id,id)
+ assert.ok((await card(2,{op:'join',id})).data.changed)
+ const a=(await card(0,{op:'read'})).data.room
+ assert.equal((await card(2,{op:'start',id,rev:a.rev})).data.changed,false)
+ assert.ok((await card(0,{op:'start',id,rev:a.rev})).data.changed)
+ const p=(await card(0,{op:'read'})).data.room,q=(await card(2,{op:'read'})).data.room
+ assert.equal(p.game.hand.length,7);assert.equal(q.game.hand.length,7)
+ assert.equal(p.game.hands,undefined);assert.equal(q.game.stock,undefined)
+ assert.equal((await card(1,{op:'read'})).data.room,null)
+ const c={op:'move',id,rev:p.rev,command:'draw',selection:[],suit:'S'}
+ assert.equal((await card(2,c)).data.changed,false)
+ const [first,second,saveResult]=await Promise.all([card(0,c),card(0,c),call(0,save(0,1,profileData))])
+ assert.equal([first,second].filter(x=>x.data.changed).length,1);assert.equal(saveResult.code,200)
+ const next=(await card(2,{op:'read'})).data.room
+ assert.equal(next.game.turn,1);assert.equal(next.game.handCounts[0],8)
+ assert.deepEqual((await call(0,{op:'load'})).data,{state:profileData,revision:2})
+ const guestProfile=state(2);assert.equal((await call(2,save(2,0,guestProfile))).code,200)
+ assert.equal((await card(2,{op:'read'})).data.room.rev,next.rev)
+ assert.equal((await card(2,{op:'leave',id})).data.changed,true)
+ assert.deepEqual((await call(2,{op:'load'})).data,{revision:1,state:guestProfile})
+ assert.equal((await card(0,{op:'read'})).data.room,null)
+ assert.ok(rows.get(0).state.archiveV1)
+ const res=response();await cardApi({method:'POST',body:{op:'read'},headers:{'content-type':'application/json'}},res);assert.equal(res.code,401)
+})

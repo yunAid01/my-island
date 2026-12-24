@@ -34,7 +34,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    last=undefined
    ride(undefined,0,0)
   }
-  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number){
+  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number,away?:number){
    if(!p||!samePlace(p,zone,seed)){hide();return}
    if(!root.visible||last?.zone!==zone){
     if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
@@ -54,12 +54,12 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic)
-   const move=zone==='home'&&(isWeapon(p.action)||p.action==='hammer')?'':p.action
+   const move=zone==='home'&&isWeapon(p.action)?'':p.action
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
    if(isWeapon(move))actor.strike(move,age)
-   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,hit)
+   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,hit,undefined,away)
    ride(p.vehicle,t,step)
    if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
    const lift=peerLift(p,since)
@@ -71,8 +71,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
  return {
   ordered,
   hide(){for(const a of actors)a.hide()},
-  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[]){
-   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0)
+  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[],away:readonly (number|undefined)[]=[]){
+   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0,away[a.slot])
   }
  }
 }

@@ -6,7 +6,7 @@ test('gem purchases require actual stones, return cost to bank, and permanently 
  const g=gemStart()
  assert.equal(gemPlay(g,0,4),undefined)
  assert.equal(gemPlay(g,0,1),0);assert.equal(gemPlay(g,0,2),0)
- assert.equal(gemPlay(g,0,4),1);assert.equal(g.workshops[0][0],1)
+ assert.equal(gemPlay(g,0,4),1);assert.equal(g.workshops[0][0],1);assert.deepEqual(g.owned,[[0],[],[],[]])
  assert.equal(g.bank[1],8);assert.equal(g.market[0],5);assert.equal(gemCost(g,0,3)[0],gemCard(3).cost[0]-1)
  for(let i=0;i<5;i++)gemPlay(g,0,3)
  gemPlay(g,0,0)
@@ -24,7 +24,7 @@ test('gem game online replay and both peers exchange turns through presence',()=
  assert.ok(!b.play(1));assert.ok(a.play(2));time+=1200;tick();tick()
  assert.ok(b.play(9+2));tick();time+=1200;tick();tick()
  assert.ok(a.play(4));assert.equal(a.view().board.scores[0],1)
- time+=1200;tick();tick();assert.deepEqual(a.view().board.gem,b.view().board.gem)
+ time+=1200;tick();tick();assert.deepEqual(a.view().board.gem,b.view().board.gem);assert.deepEqual(b.view().board.gem.owned,[[0],[],[],[]])
 })
 test('joker game hides its local deck from presence, removes pairs, wins when other holds the joker',()=>{
  let state=1234567;const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/2**32}

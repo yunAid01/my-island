@@ -34,13 +34,34 @@ export function surface(id:Region,mask?:T.DataTexture){
    landSlope=1.-normal.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
-  shader.fragmentShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  const noise=id==='home'?`
+   float lawnHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
+   float lawnNoise(vec2 x){
+    vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
+    return mix(mix(lawnHash(i),lawnHash(i+vec2(1,0)),u.x),mix(lawnHash(i+vec2(0,1)),lawnHash(i+vec2(1,1)),u.x),u.y);
+   }
+  `:''
+  shader.fragmentShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+noise+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 p=landUV;
    vec3 q=fract(vec3(floor(p*19.),p.x>0.?1.:0.)*.1031);
    q+=dot(q,q.yzx+33.33);
    float grain=fract((q.x+q.y)*q.z)-.5;
    float fade=1.-smoothstep(.08,.38,length(fwidth(p)));
+   ${id==='home'?`
+    // Lawn, not tiles: broad meadow patches shift the hue, clumps darken,
+    // and fine blade streaks run with the prevailing wind. Grass only, so
+    // the beach and the cliff strata below keep their own shading.
+    float lawn=smoothstep(-.12,.12,landHeight)*(1.-smoothstep(.1,.3,landSlope));
+    float meadow=lawnNoise(p*.31)*.65+lawnNoise(p*.77+7.3)*.35;
+    float clump=lawnNoise(p*1.9+3.1);
+    vec2 w=mat2(.87,.5,-.5,.87)*p;
+    float blades=lawnNoise(vec2(w.x*11.,w.y*2.4))-.5;
+    float sheen=fade*fade;
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.9,.97,1.),vec3(1.07,1.04,.86),meadow),lawn);
+    diffuseColor.rgb*=1.+lawn*(-.11*smoothstep(.55,.85,clump)+.07*blades*sheen)+(1.-lawn)*fade*(${pattern[id]});
+    diffuseColor.rgb*=1.+.036*fade*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+.03*lawn*grain*sheen;
+   `:`
    vec2 cell=p*2.6;
    vec2 tile=floor(cell);
    vec2 local=fract(cell)-.5;
@@ -49,6 +70,7 @@ export function surface(id:Region,mask?:T.DataTexture){
    local.y+=.25*cos(67.*seed);
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
    diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
+   `}
    ${id==='deep'?'':`
     // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
     // a pale cap where the bed weathers out and a darker seam beneath it.

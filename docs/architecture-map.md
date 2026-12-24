@@ -41,6 +41,7 @@
 | 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
 | 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
 | 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
+| 온라인 카드방 (8종) | src/world/online-cards.ts, api/cards.js, server/village-rows.js | src/render/online-card-room.ts | tests/online-cards.test.mjs, tests/village.test.mjs, tools/online-card-check.mjs |
 | 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
 | 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |

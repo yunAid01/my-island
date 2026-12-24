@@ -1,3 +1,4 @@
+import {chronicleProgress} from '../world/island-chronicle.ts'
 import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../world/island-tale.ts'
 import {connections} from '../world/island-stories.ts'
 import {friends,bond,friendLine,progress,stages} from '../world/lanterns.ts'
@@ -128,7 +129,8 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
    for(const el of tabs.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.island===page))
    if(page==='talk'&&clue){
     article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
-    button(actions,'모아 보기',()=>view(clue.id))
+    const story=chronicleProgress(clue.id,notesHere.heard)
+    button(actions,'섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장',()=>view(clue.id))
     if(offer)button(actions,offer.text,()=>{panel.close();offer.run()},true)
    }else{
     const j=notes.journey(),step=j.step
@@ -186,6 +188,17 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
      intro.className='intro'
      intro.textContent=chapter.intro
      pages.append(intro)
+     const story=chronicleProgress(chapter.id,notesHere.heard)
+     const heading=document.createElement('h3')
+     heading.textContent='섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장'
+     heading.style.cssText='color:#326759;margin:15px 3px 8px;font-size:16px'
+     pages.append(heading)
+     for(const [i,act] of story.acts.entries()){
+      if(act.part)article(act.part.title,act.part.text)
+      else article('제'+(i+1)+'장 · 주민 '+act.required+'명 만나기',undefined)
+     }
+     if(story.coda)article(story.coda.title,story.coda.text)
+     else article('후일담 · 두 섬의 기억 (이 섬 주민 4명, '+find(story.partner).name+' 주민 2명)',undefined)
      for(const entry of chapter.clues)article(speaker(entry),heard(entry)?entry.line:undefined,entry.reply)
     }
     if(clue)button(actions,'대화로 돌아가기',()=>view('talk'))

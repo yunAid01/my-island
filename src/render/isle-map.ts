@@ -31,7 +31,7 @@ import type {Walk} from './autowalk.ts'
 type Point={x:number,z:number}
 type Actor={position:Point,visible:boolean}
 type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
- peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk}
+ peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
 const title=(id:Region)=>names[ids.indexOf(id)]!
 const namesOf=mainHomes.map(h=>h.name)
 const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
@@ -445,12 +445,13 @@ export function isleMap(ctx:Options){
  #isleMap section{display:flex;flex-direction:column;justify-content:center;padding:0;gap:8px;text-align:center}
  #isleMap h2{font-size:16px}
  }
+ #isleMap #isleCalendar{grid-column:1/-1;background:#e3d5ed;color:#573f74;min-height:35px;font-size:13px;border-radius:12px;padding:5px 12px}
  #isleMap #isleScale{position:absolute;top:10px;right:54px;padding:8px 12px;background:#d3ebcb;color:#194f48;font-size:13px;border-radius:20px}
  @media(max-height:555px) and (min-aspect-ratio:6/5){#isleMap #isleScale{right:auto;left:20px;top:19px}}
  </style><button id="isleScale"></button><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
  <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
  <nav aria-label="걸어갈 곳 선택"></nav>
- <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output></section>`
+ <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output><button id="isleCalendar" hidden>생활 달력 · 별빛 소원</button></section>`
  document.body.append(panel)
  const canvas=panel.querySelector('canvas')!,c=canvas.getContext('2d')!
  const scaleButton=panel.querySelector<HTMLButtonElement>('#isleScale')!
@@ -466,6 +467,9 @@ export function isleMap(ctx:Options){
  let lastCrew=''
  const tag=(role:number,where:string)=>'<span style="color:'+inks[role]+'">● '+namesOf[role]+where+'</span>'
  const close=()=>panel.close()
+ const calendarButton=panel.querySelector<HTMLButtonElement>('#isleCalendar')!
+ calendarButton.hidden=!ctx.calendar
+ calendarButton.onclick=()=>{close();ctx.calendar?.()}
  panel.querySelector<HTMLButtonElement>('#isleClose')!.onclick=close
  const routes=panel.querySelector('nav')!
  let timer=0,focus=false,key='',map:ReturnType<typeof paper>

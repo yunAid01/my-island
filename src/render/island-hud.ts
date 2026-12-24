@@ -23,6 +23,13 @@ const paper=`
 #game{--edge:clamp(12px,2.35vw,46px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,36px));--cocoa:#634331;--cream:#fff6db;--shade:0 3px #d5a66d,0 6px 9px #38241638;--sz:67px;--art:40px}
 #game button,#game header,#note{font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;font-weight:850}
 #game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);background:var(--stamp) center/contain no-repeat;filter:drop-shadow(0 1px 0 #fff6ca);margin:0 auto;padding:0}
+/* Stuck on by hand: each sticker sits at its own small angle, and every
+   few buttons press a little deeper, so a row never reads as one stamp. */
+#game .stamp:nth-of-type(3n+1):before{rotate:-5deg}
+#game .stamp:nth-of-type(3n+2):before{rotate:3deg}
+#game .stamp:nth-of-type(4n+3):before{rotate:-2deg;translate:1px 0}
+#game .stamp:nth-of-type(5n):before{rotate:6deg}
+#game .stamp:nth-of-type(2n):hover:before,#game .stamp:hover:before{rotate:0deg;scale:1.08;transition:rotate .15s,scale .15s}
 #game>header{left:var(--edge);top:var(--top);border:3px solid #fffef0;box-shadow:var(--shade);background:var(--cream);padding:5px 13px 6px 9px;border-radius:26px 20px 24px 18px;gap:9px;max-width:50%}
 #game header .stamp{display:flex;align-items:center;gap:4px;color:#755034;white-space:nowrap;letter-spacing:-.055em}
 #game header #place{font-size:17px;color:#116652}

@@ -46,6 +46,6 @@ export function aquariumDesk(s:Settlement,offer:CatchRow[],exhibits:number,near:
    button.onclick=()=>build(level)
    project.append(button)
   }else project.insertAdjacentHTML('beforeend','<small>수족관 입구에서 증축할 수 있어요.</small>')
- }else desk.insertAdjacentHTML('beforeend','<b>최종 증축 완료 · 옥상 고래상어와 바다 터널의 물고기 떼를 만나 보세요!</b>')
+ }else desk.insertAdjacentHTML('beforeend','<b>증축 끝! 옥상 고래상어랑 바다 터널 물고기 떼 보러 가요.</b>')
  return desk
 }

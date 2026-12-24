@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {skyFor} from './daylight.ts'
-import {group,shape,batch} from './toys.ts'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {group} from './toys.ts'
 import {basins,fryAt,rim,type Basin} from '../world/basins.ts'
 import {suspension} from './ropeway.ts'
 import {span,rise} from '../world/harbor.ts'
@@ -15,16 +16,9 @@ function lake(parent:T.Object3D,site:Basin){
  const {x,z,r}=site
  const root=group(parent,x/span,site.y/rise,z/span)
  root.scale.set(1/span,1/rise,1/span)
- const shore=group(root),stone=new T.DodecahedronGeometry(1,0)
- const count=Math.ceil(2*Math.PI*r/.65)
- const base=site.stone
  const depth=site.shallow?.12:site.id==='sky'?1.16:.29
- for(let i=0;i<count;i++){
-  const a=2*Math.PI*i/count,d=rim(site,a)+.07*Math.sin(17*a)
-  if(site.shallow&&i%5!==0)continue
-  shape(shore,stone,i%3?base:0xf6edd5,site.stretch*d*Math.sin(a),-.42*depth,d*Math.cos(a),.48,.74*depth+.07,.56).rotation.y=a
- }
- batch(shore)
+ root.add(rimRocks(site,depth))
+ if(lush.has(site.id))root.add(lilies(site))
  const disk=new T.CircleGeometry(r,104)
  const pos=disk.getAttribute('position')
  for(let i=1;i<pos.count;i++){
@@ -37,8 +31,12 @@ function lake(parent:T.Object3D,site:Basin){
   vertexShader:'varying vec2 p; void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 p;uniform float time;uniform vec3 tint,skyTint;
   void main(){
-   float d=length(p),wave=sin(p.y*70.+sin(p.x*30.+time)+time*2.);
-   float glints=smoothstep(.91,1.,wave)*smoothstep(.4,.9,sin(p.x*27.-time*.7));
+   float d=length(p);
+   // Ripples come and go in drifting patches instead of an even grid of dashes.
+   vec2 q=p*3.1+vec2(time*.11,-time*.07);
+   float swell=.5+.5*sin(q.x*1.7+sin(q.y*2.3))*cos(q.y*1.3-sin(q.x*1.1+time*.2));
+   float wave=sin(p.y*(58.+9.*sin(p.x*2.1))+sin(p.x*23.+time)*1.6+time*2.);
+   float glints=smoothstep(.93,1.,wave)*smoothstep(.55,.95,swell)*smoothstep(.3,.9,sin(p.x*19.-p.y*7.-time*.7));
    vec3 c=mix(tint*.43,tint,smoothstep(.0,.95,d));
    c+=.32*glints+.3*smoothstep(.92,.98,d+.012*wave);
    gl_FragColor=vec4(c*skyTint,${site.shallow?'0.60':'1.'});
@@ -84,3 +82,86 @@ function lake(parent:T.Object3D,site:Basin){
 }
 const fryShape=new T.SphereGeometry(1,8,5)
 const shadow=new T.MeshBasicMaterial({color:0x16454f})
+
+// Rim stones: a few rounded boulders reused at different sizes and turns, each
+// anchor with smaller pebbles beside it. Every rock is sunk into the bank, dark
+// and wet at the waterline, paler where it dries, mossy on top where it is lush.
+const lush=new Set<Region>(['home','amazon','squirrel'])
+const boulders=[0,1,2,3].map(seed=>{
+ const g=new T.IcosahedronGeometry(1,1),p=g.getAttribute('position'),v=new T.Vector3()
+ for(let i=0;i<p.count;i++){
+  v.fromBufferAttribute(p,i)
+  const n=Math.sin(v.x*3.1+seed*1.7)*Math.cos(v.z*2.7-seed)+.6*Math.sin(v.y*4.3+v.x*1.9+seed*2.3)
+  v.multiplyScalar(1+.13*n)
+  v.y=v.y<-.2?-.2-(v.y+.2)*.15:v.y
+  p.setXYZ(i,v.x*(1+.18*(seed%2)),v.y,v.z*(1-.12*(seed%3)))
+ }
+ const flat=g.toNonIndexed();flat.computeVertexNormals();return flat
+})
+function rimRocks(site:Basin,depth:number){
+ let seed=Math.round(site.x*31+site.z*17)>>>0
+ const rnd=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const base=new T.Color(site.stone),wet=base.clone().multiplyScalar(.52),dry=base.clone().lerp(new T.Color(0xfff6e2),.32)
+ const moss=new T.Color(0x6f9f45),tint=new T.Color(),parts:T.BufferGeometry[]=[],rocks:{angle:number,size:number,anchor:boolean}[]=[]
+ const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
+ function rock(a:number,out:number,size:number,anchor:boolean){
+  const g=boulders[Math.floor(rnd()*4)]!.clone(),d=rim(site,a)+out
+  const h=size*(site.shallow?.55:.75)*(.8+.4*rnd()),y=-.25*h-.04*depth
+  q.setFromEuler(e.set(.2*(rnd()-.5),rnd()*6.3,.2*(rnd()-.5)))
+  m.compose(new T.Vector3(site.stretch*d*Math.sin(a),y,d*Math.cos(a)),q,new T.Vector3(size,h,size*(.75+.4*rnd())))
+  g.applyMatrix4(m)
+  const p=g.getAttribute('position'),n=g.getAttribute('normal'),rgb=new Float32Array(p.count*3),grain=.92+.16*rnd()
+  for(let i=0;i<p.count;i++){
+   const t=T.MathUtils.smoothstep(p.getY(i),-.02,y+h*.9)
+   tint.copy(wet).lerp(dry,t).multiplyScalar(grain*(.94+.08*Math.sin(p.getX(i)*23+p.getZ(i)*19)))
+   if(lush.has(site.id)&&n.getY(i)>.55&&t>.6)tint.lerp(moss,.55*T.MathUtils.smoothstep(n.getY(i),.55,.95))
+   tint.toArray(rgb,3*i)
+  }
+  g.setAttribute('color',new T.BufferAttribute(rgb,3))
+  parts.push(g);rocks.push({angle:a,size,anchor})
+ }
+ for(let a=rnd()*.4;a<2*Math.PI-.15;a+=site.shallow?.38+.32*rnd():.3+.28*rnd()){
+  const size=((site.shallow?.24:.3)+.22*rnd())*(1+site.r/14)
+  rock(a,.05*rnd(),size,true)
+  for(let k=0;k<(rnd()<.7?2:1);k++)rock(a+(rnd()-.5)*.28,(rnd()<.5?-.12:.18)+.06*rnd(),size*(.32+.25*rnd()),false)
+ }
+ const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.78,flatShading:true}))
+ for(const g of parts)g.dispose()
+ mesh.name='pond-rim-rocks'
+ mesh.castShadow=mesh.receiveShadow=true
+ mesh.userData.rocks=rocks
+ return mesh
+}
+// Notched lily pads float in the calmer shallows, a few carrying a bloom.
+function lilies(site:Basin){
+ let seed=Math.round(site.x*7+site.z*13+5)>>>0
+ const rnd=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const parts:T.BufferGeometry[]=[],green=[0x4f9a45,0x66ad4c,0x3f8a43],tint=new T.Color()
+ const paint=(g:T.BufferGeometry,c:number,rim=0)=>{
+  const p=g.getAttribute('position'),rgb=new Float32Array(p.count*3)
+  for(let i=0;i<p.count;i++){tint.setHex(c).multiplyScalar(1-rim*Math.min(1,Math.hypot(p.getX(i),p.getZ(i))));tint.toArray(rgb,3*i)}
+  g.setAttribute('color',new T.BufferAttribute(rgb,3))
+  return g
+ }
+ const count=site.shallow?7:4
+ for(let i=0;i<count;i++){
+  const a=i*2.4+rnd(),d=rim(site,a)*(.55+.3*rnd()),size=.17+.1*rnd()
+  const x=site.stretch*d*Math.sin(a),z=d*Math.cos(a)
+  const pad=new T.CircleGeometry(size,14,.35,2*Math.PI-.7).rotateX(-Math.PI/2).rotateY(rnd()*6.3)
+  pad.translate(x,.012+.002*i,z)
+  parts.push(paint(pad.toNonIndexed(),green[i%3]!,-.25))
+  if(i%3===0){
+   for(let k=0;k<5;k++){
+    const petal=new T.ConeGeometry(.035,.09,4).rotateZ(.75).rotateY(k*1.257).translate(x,.05,z)
+    parts.push(paint(petal.toNonIndexed(),k%2?0xffd1e0:0xfff2f6))
+   }
+   parts.push(paint(new T.SphereGeometry(.022,6,4).translate(x,.075,z).toNonIndexed(),0xffd34f))
+  }
+ }
+ for(const g of parts)if(!g.getAttribute('normal'))g.computeVertexNormals()
+ for(const g of parts){g.deleteAttribute('uv')}
+ const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide}))
+ mesh.name='pond-lilies'
+ mesh.receiveShadow=true
+ return mesh
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {parkSea} from './park-sea.ts'
 import {group,shape} from './toys.ts'
 import {atelierMesh} from './atelier.ts'
 import {cut} from './transport.ts'
@@ -59,23 +60,8 @@ export function paint(g:T.Group,name:string,lit=false){
 
 // A low, scalloped shelf at the tideline. All of the promenades are level.
 function shore(root:T.Group){
- const seaFloor=new T.PlaneGeometry(325,325,54,54)
- seaFloor.rotateX(-pi/2).translate(0,-.62,0)
- const water=seaFloor.getAttribute('position'),colors:number[]=[]
- const lagoon=new T.Color(0x51d6cf),ocean=new T.Color(0x248ec3),tint=new T.Color()
- for(let i=0;i<water.count;i++){
-  const x=water.getX(i),z=water.getZ(i)+28
-  const d=((x/68)**8+(z/47.5)**8)**.125
-  tint.copy(lagoon).lerp(ocean,T.MathUtils.smoothstep(d,1,1.9))
-  // A quiet moving-water palette reads as depth, not a flat blue plate.
-  tint.lerp(lagoon,.035*(1+Math.sin(x*.37+z*.22)))
-  tint.multiplyScalar(.974+.025*Math.sin(z*.64-x*.17))
-  colors.push(tint.r,tint.g,tint.b)
- }
- seaFloor.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- const sea=new T.Mesh(seaFloor,new T.MeshBasicMaterial({vertexColors:true}))
- sea.name='park-sea'
- root.add(sea)
+ const water=parkSea()
+ root.add(water.sea)
  const sand=new T.Group()
  const ring=(w:number,d:number,c:number,y:number,noise:number)=>{
   const outline=Array.from({length:160},(_,i):[number,number]=>{
@@ -87,7 +73,6 @@ function shore(root:T.Group){
   })
   cut(sand,c,outline,.23,0,0,y-.115).rotation.x=-pi/2
  }
- ring(72.7,50.8,0x55d5d1,-.587,1.5)
  ring(70.12,48.15,foam,-.533,1.1)
  ring(69.4,47.86,0xf7d58c,-.477,1)
  ring(68.88,47.44,0xffe3a3,-.396,.97)
@@ -106,7 +91,7 @@ function shore(root:T.Group){
   flashes.setMatrixAt(i,stamp.matrix)
  }
  root.add(flashes)
- return flashes
+ return {flashes,water}
 }
 
  // The grass uses one deterministic low-poly surface and one flat pathway
@@ -525,17 +510,18 @@ function strands(root:T.Group){
   shape(posts,gem,honey,x,y+.395,z,.122,.122,.122)
  }
  for(const [i,x] of run.entries()){
-  block(posts,teal,x,1.993,z,.144,4.36,.144)
-  light(x,4.454,z)
+  // Poles about two people tall; the strings sag well above their heads.
+  block(posts,teal,x,1.18,z,.144,2.74,.144)
+  light(x,2.55,z)
   if(i===0)continue
   const prev=run[i-1]!,width=x-prev
-  const hang=(u:number)=>4.05-(width>10?.38:.91)*Math.sin(pi*u)
+  const hang=(u:number)=>2.38-(width>10?.22:.35)*Math.sin(pi*u)
   rope(posts,navy,.032,[0,.25,.5,.75,1].map(u=>[prev+width*u,hang(u),z]))
   const bulbs=width>10?16:8
   for(let j=0;j<bulbs;j++){
    const u=(j+.5)/bulbs,a=prev+u*width,b=hang(u)
-   cut(banners,flagColors[(i*3+j)%4]!,[[-.316,0],[.315,0],[0,-.752]],.036,.006,a,b,z)
-    .rotation.z=Math.atan(-.91*pi*Math.cos(pi*u)/width)
+   cut(banners,flagColors[(i*3+j)%4]!,[[-.2,0],[.2,0],[0,-.46]],.036,.006,a,b,z)
+    .rotation.z=Math.atan(-(width>10?.22:.35)*pi*Math.cos(pi*u)/width)
    shape(lamps,gem,cream,a,b+.031,z+.072,.088,.088,.088)
   }
  }
@@ -571,7 +557,8 @@ export function parkIsland(scene:T.Scene){
  forestBelt(scene)
  return {timber:parkGrove(scene),tick(t:number){
   flags(t)
-  waves.position.x=.32*Math.sin(.73*t)
-  waves.position.z=.235*Math.cos(.574*t)
+  waves.flashes.position.x=.32*Math.sin(.73*t)
+  waves.flashes.position.z=.235*Math.cos(.574*t)
+  waves.water.tick(t)
  }}
 }

@@ -1,4 +1,4 @@
-import {hammerHits,nearestFriend,type HammerActor} from '../world/toy-hammer.ts'
+import {hammerReactions,nearestFriend,type HammerActor} from '../world/toy-hammer.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
 import type {Region} from '../world/terrain.ts'
 import type {Vehicle} from '../world/garage.ts'
@@ -44,6 +44,7 @@ type Controls={
 }
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
+ let away:Array<number|undefined>=[]
  const samples:({pose:Pose,t:number}|undefined)[]=[]
  const owner=()=>seatRole(ctx.active())
  function nearby(){
@@ -79,6 +80,7 @@ export function hammerControls(ctx:Controls){
    if(!e.repeat){e.preventDefault();press()}
    return true
   },
+  directions:()=>away,
   packet:()=>enabled(owner())?{}:{hammerOff:true as const},
   tick(){
    const people=nearby(),target=nearestFriend(people,owner())
@@ -87,7 +89,7 @@ export function hammerControls(ctx:Controls){
     const label='H · '+names[target.role]+' 뿅망치'
     if(button.textContent!==label)button.textContent=label
    }
-   return hammerHits(people)
+   const reaction=hammerReactions(people);away=reaction.away;return reaction.hits
   }
  }
 }

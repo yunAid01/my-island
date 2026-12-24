@@ -138,7 +138,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   },
   tick(t:number){
    if(!available()){clear();return}
-   games.forEach((g,i)=>{if(g==='hammer'&&(atHome()||t-start[i]!>=1))stop(i)})
+   games.forEach((g,i)=>{if(g==='hammer'&&t-start[i]!>=1)stop(i)})
    label()
   },
   packet(t:number,i=active()){
@@ -157,10 +157,10 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    if(g&&g!=='bubbles'&&Math.hypot(x,z)>.05)stop(i)
    return {x,z}
   },
-  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[]){
+  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[],away:readonly (number|undefined)[]=[]){
    const remote=1-active()
    if(online){
-    const game=peer&&isPlay(peer.action)&&!(atHome()&&peer.action==='hammer')?peer.action:''
+    const game=peer&&isPlay(peer.action)?peer.action:''
     if(game==='hammer'&&peer&&peer!==previous)start[remote]=t-peer.age
     previous=peer
     games[remote]=game
@@ -168,7 +168,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    players.forEach((actor,i)=>{
     const age=t-start[i]!,hit=hits[seatRole(i)]??0
     const game=games[i]!
-    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit)
+    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit,undefined,away[seatRole(i)])
    })
   }
  }

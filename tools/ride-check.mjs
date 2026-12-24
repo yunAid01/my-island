@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {lap} from '../src/world/star-run.ts'
+import {boardingPrep} from '../src/world/ride-boarding.ts'
+
+const prep=boardingPrep*1000
 
 // Four independent themePark instances use the main scene and input paths.
 // Only rasterise requested snapshots. All other frames inspect the live scene.
@@ -104,25 +107,27 @@ export async function checkRides(browser,capture=false,output='.'){
   for(const [i,v] of initial.entries()){
    assert.equal(v.mode,'coaster')
    assert.equal(v.slot,i)
-   assert.equal(v.visible,false)
-   assert.equal(v.actors,3)
+   // While boarding, every rider sees themselves climb in from the platform.
+   assert.equal(v.visible,true)
+   assert.equal(v.actors,4)
    assert.equal(v.onBoard,4)
-   assert.match(v.info,/4인/)
+   assert.match(v.info,/초 뒤 출발/)
   }
   await Promise.all(pages.map((p,i)=>p.click('[data-lens="'+i+'"]')))
-  await frame(3500)
+  await frame(prep+3500)
   const moving=await inspect()
   assert.notDeepEqual(moving[0].car,initial[0].car)
   for(const [i,v] of moving.entries()){
    assert.deepEqual(v.car,moving[0].car)
+   assert.match(v.info,/4인/)
    assert.equal(v.visible,i!==0)
    if(i)assert.equal(v.fov,[0,60,53,52][i])
   }
   if(capture){
    const start=peers[0].fair.start
-   await frame(start+12500-now)
+   await frame(start+prep+12500-now)
    await photo(3,'sky',390,844)
-   await frame(start+14000-now)
+   await frame(start+prep+14000-now)
    await photo(0,'front',1280,720)
    await photo(0,'front-mobile',390,844)
   }

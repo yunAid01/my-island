@@ -124,3 +124,16 @@ test('failed or malformed reads never become empty profiles, errors do not expos
   assert.deepEqual(await request(token),{status:503,data:null})
  }
 })
+
+test('optional starlight keepsakes preserve the old profile wire format and reject malformed claims',()=>{
+ assert.equal(validProfile(state,0),true)
+ assert.equal(validProfile({...state,home:{...state.home,starlight:{lastWish:20800,pending:false,shards:3}}},0),true)
+ for(const starlight of [{lastWish:-1,pending:true,shards:0},{lastWish:20800,pending:'yes',shards:0},{lastWish:20800,pending:false,shards:1.5}]){
+  assert.equal(validProfile({...state,home:{...state.home,starlight}},0),false)
+ }
+})
+test('optional cumulative attendance validates earned gifts and leaves legacy saves valid',()=>{
+ assert.equal(validProfile(state,0),true)
+ assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:7,claims:1}}},0),true)
+ assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:1,claims:7}}},0),false)
+})
