@@ -53,6 +53,8 @@ export function dice(n:number){
  pips[n-1]!.map(k=>dot(29+k%3*21,25+Math.floor(k/3)*20,n===1?11:7,n===1?rose:ink)).join(''))
 }
 export const cover={
+ gems:'<span>'+svg(path('#8acbb1','M10 35L28 12H72L90 35L50 92Z')+path(gold,'M28 12L40 35 50 92 60 35 72 12M10 35H90'))+'</span>',
+ joker:'<span>'+svg(path(cream,'M23 6H77Q85 6 85 14V86Q85 94 77 94H23Q15 94 15 86V14Q15 6 23 6Z')+path('#f4d4b1','M30 48Q19 25 35 26L46 38H54L65 26Q81 25 70 48L74 63Q66 83 50 83Q34 83 26 63Z')+dot(42,55,3,ink)+dot(58,55,3,ink)+dot(50,63,4,ink)+path(rose,'M33 40L28 24 42 29 50 18 58 29 72 24 67 40Z'))+'</span>',
  memory:'<span class="fa-pair">'+portrait(1)+portrait(0)+'</span>',
  race:'<span class="fa-rally">'+portrait(6)+dice(5)+'</span>',
  four:'<span class="fa-line">'+svg(path('#9875c9','M7 24Q7 14 17 14H83Q93 14 93 24V80H7Z')+

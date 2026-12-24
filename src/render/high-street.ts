@@ -196,10 +196,11 @@ export function highStreet(home:T.Scene,ctx:Service){
    body.append(tip)
   }
   const help=document.createElement('p')
-  help.textContent=(inside?'집 꾸미기에서 방마다 하나씩 꺼내 놓을 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
+  help.textContent=(inside?'구매한 수량만큼 배치하고 회수하면 다시 보관할 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
   body.append(help)
   const actions=row()
-  const owned=inside&&s.furniture?.includes(i)
+  const owned=inside&&i===20&&s.furniture?.includes(i)
+  if(inside)help.textContent+=' · 소유 '+(s.furniture?.filter(n=>n===i).length??0)+'개'
   if(locked&&!owned)help.textContent=locked
   const buy=button(actions,owned?'보유 중':!item.price?'선물 받기':item.price+'마일 구매',()=>{
    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}

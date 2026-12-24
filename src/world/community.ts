@@ -83,8 +83,10 @@ export function settle(id:Region,seed:number){
   for(const [x,z] of homeLots){
    residents.push({name:names[residents.length]!,x,z:z+1.45})
   }
+  // The main island is peaceful; only expedition islands generate encounters.
+  return {residents,wild}
  }
- if(id!=='home')for(const [cx,cz] of sites[id]){
+ for(const [cx,cz] of sites[id]){
   for(let j=0;j<1600;j++){
    const a=j*2.4+seed,r=1.12*Math.sqrt(j)
    const u=cx*span+r*Math.cos(a),v=cz*span+r*Math.sin(a)
@@ -95,7 +97,7 @@ export function settle(id:Region,seed:number){
   }
  }
  for(let j=0;j<1100&&wild.length<14;j++){
-  const a=j*2.4+seed,r=span*(id==='home'?17:10)*(.43+.49*((j*29%101)/101))
+  const a=j*2.4+seed,r=span*10*(.43+.49*((j*29%101)/101))
   const u=r*Math.cos(a),v=r*Math.sin(a)
   // Keep these original anchors: trees, villas and other saved island layouts borrow them.
   if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue

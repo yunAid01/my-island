@@ -1,3 +1,4 @@
+import {standardCardRoom} from './standard-card-board.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
 import {fairBoard,games,rules,seats} from './fair-board.ts'
@@ -8,7 +9,7 @@ const eye='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="curre
 const gameIds=Object.keys(games) as TableGame[]
 
 export function fairTable(role:number|null){
- const session=tableSession(role)
+ const session=tableSession(role),standard=standardCardRoom()
  const modal=document.createElement('dialog')
  modal.id='fairTable';modal.setAttribute('aria-labelledby','faTitle')
  modal.innerHTML='<style>'+fairStyle+'</style><div class="fa-head"><h2 id="faTitle"></h2>'+
@@ -24,7 +25,7 @@ export function fairTable(role:number|null){
   content.innerHTML='<div class="fa-lobby">'+
    '<div class="fa-games" role="group" aria-label="게임 고르기">'+
    gameIds.map(name=>'<button data-game="'+name+'">'+cover[name]+games[name]+'</button>').join('')+'</div>'+
-   '<div class="fa-detail" aria-live="polite"></div>'+
+   '<div class="fa-detail" aria-live="polite"></div><button data-standard class="fa-primary">복슬이 트럼프 카드룸</button>'+
    '<div class="fa-cut">한 기기에서</div><div class="fa-count" role="group" aria-label="참가 인원">'+
    [1,2,3,4].map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
    '<button data-local class="fa-primary"></button>'+
@@ -32,8 +33,10 @@ export function fairTable(role:number|null){
  }
  function options(v:TableView){
   for(const id of gameIds)get('[data-game="'+id+'"]').setAttribute('aria-pressed',String(game===id))
-  for(let n=1;n<=4;n++)get('[data-count="'+n+'"]').setAttribute('aria-pressed',String(n===count))
-  get('.fa-detail').textContent=rules[game]
+  if(game==='joker'&&count>2)count=2
+  for(let n=1;n<=4;n++){const b=get<HTMLButtonElement>('[data-count="'+n+'"]');b.hidden=game==='joker'&&n>2;b.setAttribute('aria-pressed',String(n===count))}
+  if(role!==null){get('[data-host]').hidden=game==='joker';get('.fa-offers').hidden=game==='joker'}
+  get('.fa-detail').textContent='규칙 안내원 조다현 · '+rules[game]
   get('[data-local]').textContent=count===1?'복슬봇과 시작하기':count+'명 번갈아 하기'
   if(role!==null)offers(v)
  }
@@ -72,7 +75,7 @@ export function fairTable(role:number|null){
    modal.classList.toggle('fa-playing',!!b)
    get('[data-close]').hidden=!idle
    get('[data-leave]').hidden=idle
-   viewpoint.hidden=!b
+   viewpoint.hidden=!b||v.game==='gems'||v.game==='joker'
    get('#faTitle').innerHTML='<small>꾸버랜드</small>'+(idle?'보드게임 살롱':games[v.game])
    content.className='fa-content'
    if(idle)lobby()
@@ -141,6 +144,7 @@ export function fairTable(role:number|null){
   if('cancel'in d)return cancel()
   if('confirm'in d)return leave()
   if(!question.hidden)return
+  if('standard'in d){if(session.view().mode==='idle'){close();standard.open()}return}
   if('close'in d||'leave'in d)return requestExit()
   if('viewpoint'in d){first=!first;return seatView()}
   if(d.game||d.count){
@@ -159,6 +163,7 @@ export function fairTable(role:number|null){
   }
   else if(d.flip!==undefined)session.play(Number(d.flip))
   else if(d.drop!==undefined)session.play(Number(d.drop))
+  else if(d.cardMove!==undefined)session.play(Number(d.cardMove))
   else if('roll'in d)session.play()
   render()
  }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {group,box,oval} from './toys.ts'
-import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta,conversationBeat,marketWalk,hostOpening} from '../world/botta-village.ts'
+import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta,conversationBeat,bottaLife,hostOpening} from '../world/botta-village.ts'
 import type {Friendship} from '../world/conversation.ts'
 import {bottaVillage} from './botta-village.ts'
 
@@ -209,13 +209,13 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
 // Keep each portrait and costume identical to the village originals. On the
 // promenade the legs pivot independently; no shop or dialog is instantiated.
 export function walkingHosts(scene:T.Scene){
- const faces=portraits()
+ const faces=portraits(),smile=portraits(true)
  return cast.map(({name},i)=>{
   const root=group(scene),body=group(root),legs:T.Group[]=[],props=new T.Group()
   root.name='stroll-'+name
-  cook(body,props,i,faces,legs)
+  const portrait=cook(body,props,i,faces,legs)
   bake(body,props)
-  return {root,body,legs}
+  return {root,body,legs,emote:(on:boolean)=>{portrait.material=on?smile:faces}}
  })
 }
 
@@ -314,7 +314,7 @@ export function botta(scene:T.Scene,friendship?:Friendship){
      bones[2]!.rotation.x=-kick
     }
    }
-   return {actor,bones,portrait,face,smile,visits:0,dance}
+   return {actor,bones,portrait,face,smile,visits:0,dance,hammer:undefined as T.Group|undefined}
   })
  }
  function band(){
@@ -339,14 +339,14 @@ export function botta(scene:T.Scene,friendship?:Friendship){
   label:i?'보따 · '+person.name+' 인사하기':'유튜버 보따 · 인사하기',run:person.meet
  }))
  function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000){
-  const dt=T.MathUtils.clamp(t-time,0,.35)
+  const elapsedTime=Math.max(0,t-time),dt=T.MathUtils.clamp(elapsedTime,0,.35)
   time=t
+  if(!open())travel+=elapsedTime
   const d=Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)
   buildings.visible=visible&&d<65
   set.visible=visible&&d<35
   if(!set.visible){if(open())card!.close();return}
   actors??=populate()
-  if(!open())travel+=dt
   let near=nearBotta(p.x,p.z),range=2.34
   const from=bottaHomes[current]!,elapsed=Math.max(0,time-reaction)
   const beat=paired()?conversationBeat(from.id,choice!,elapsed):undefined
@@ -360,9 +360,10 @@ export function botta(scene:T.Scene,friendship?:Friendship){
    point.copy(focus)
    if(beat)point.lerp(other,.5)
   }
-  for(const [i,{actor,portrait,face,smile,bones}] of actors.entries()){
+  for(const [i,host] of actors.entries()){
+   const {actor,portrait,face,smile,bones}=host
    const h=bottaHomes[i]!
-   const path=marketWalk(i,travel)
+   const path=bottaLife(i,travel)
    actor.position.set(path.x,0,path.z)
    const dist=Math.hypot(p.x-path.x,p.z-path.z)
    if(dist<range){range=dist;near=h}
@@ -370,7 +371,8 @@ export function botta(scene:T.Scene,friendship?:Friendship){
    const speaking=open()&&(beat?h.id===beat.id:i===current)
    const pulse=Math.sin(time*(2.06+.157*i)+i*1.76)
    const age=elapsed-(responded&&beat?2.55:0)
-   const accent=speaking?Math.max(0,Math.sin(Math.PI*Math.min(1,age/2.4))):0
+   const playful=!open()&&(path.kind==='bonk'||path.kind==='laugh')
+   const accent=speaking?Math.max(0,Math.sin(Math.PI*Math.min(1,age/2.4))):playful?.72:0
    const walking=path.moving&&!open()
    const gaze=pair?(i%2?-.63:.63):speaking||dist<1.87?Math.atan2(p.x-path.x,p.z-path.z):path.yaw+.103*pulse
    const turn=gaze-actor.rotation.y
@@ -380,6 +382,18 @@ export function botta(scene:T.Scene,friendship?:Friendship){
    actor.position.y=.009*pulse+(walking?.052*Math.abs(Math.cos(time*8.6)):0)+accent*(i===3?.165:.043)
    portrait.material=accent>.2?smile:face
    perform(bones,h.id,time,walking,accent)
+   if(playful&&path.kind==='bonk'){
+    if(!host.hammer){
+     const hammer=group(actor,.53,1.13,.38)
+     box(hammer,0x8f6b43,0,.17,0,.095,.48,.095)
+     box(hammer,0xffb636,0,.43,0,.43,.21,.26)
+     for(const x of [-.22,.22])oval(hammer,0xed6c76,x,.43,0,.11,.13,.14)
+     host.hammer=hammer
+    }
+    host.hammer.visible=true;host.hammer.rotation.z=-.8+.65*Math.sin(time*5)
+    bones[4]!.rotation.x=-.7+.5*Math.sin(time*5)
+   }else if(host.hammer)host.hammer.visible=false
+   if(playful&&path.kind==='laugh')actor.rotation.z+=.1*Math.sin(time*6)
   }
   if(!near||open())return
   const side=p.x<near.x?-1:1

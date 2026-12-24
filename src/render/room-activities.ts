@@ -54,7 +54,7 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
   const origin=actor.position.clone(),yaw=actor.rotation.y
   const bed=piece??layout.plan.bed,heading=piece?piece.turn*Math.PI/2:0
   const shift=piece?.index===8?.14:.04
-  return {kind,heading,customBed:piece?.index===8,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,
+  return {kind,heading,bedKey:undefined as number|undefined,customBed:piece?.index===8,actor,layout,origin,yaw,body,head,arms,shade,shaded:shade?.visible??false,
    pillow:new T.Vector3(bed.x+shift*Math.sin(heading),1.263,bed.z+shift*Math.cos(heading)),time:0,reclined:0,rising:false}
  }
  let current:ReturnType<typeof begin>|undefined
@@ -124,11 +124,12 @@ export function roomActivities(scene:T.Scene,hud?:HTMLElement){
    layout.cup.visible=false
   }
  }
- return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece){
-  finish();current=begin(kind,actor,layout,piece)
+ return {start(kind:RoomActivity,actor:T.Group,layout:ReturnType<typeof roomLayout>,piece?:RoomPiece,key?:number){
+  finish();current=begin(kind,actor,layout,piece);current.bedKey=key
   if(kind==='tea'&&dialogue)showTea(teaOpening)
  },update,stop,finish,pose,nextTea,teaLabel:()=>label,kind:()=>current?.kind,busy:()=>!!current,
  sip:()=>current?.kind==='tea'&&current.layout.cup?.visible===false&&current.time<snackDuration?{kind:'tea' as const,age:current.time}:undefined,
  customBed:()=>!!current?.customBed&&current.reclined>.55,
+ customBedKey:()=>current?.customBed&&current.reclined>.55?current.bedKey:undefined,
  sleeping:()=>current?.kind==='bed'&&current.reclined>.84}
 }

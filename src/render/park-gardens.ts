@@ -3,6 +3,7 @@ import {group,shape} from './toys.ts'
 import {cut,cream,gold,sides} from './transport.ts'
 import {red,rose,teal,navy,blue,mint,wood,sun,bar,gem,hoop,lathe,star,spire} from './park-craft.ts'
 import {paint} from './park-island.ts'
+import {atelierMesh} from './atelier.ts'
 
 const {PI,sin,cos}=Math
 const stone=0xffdfaa,deep=0x244279
@@ -75,26 +76,9 @@ function palace(scene:T.Scene){
  return {castle,arm}
 }
 function fountain(scene:T.Scene){
- const g=new T.Group(),pool=group(g,26,0,-23)
- lathe(pool,stone,[[3.94,-.12],[3.94,.344],[4.05,.456],[4.05,.62],[3.56,.62],[3.56,.42]],32)
- hoop(pool,teal,0,.303,0,3.971,.097).rotation.x=PI/2
- shape(pool,new T.CircleGeometry(3.58,48),0x47d1e0,0,.517,0).rotation.x=-PI/2
- lathe(pool,teal,[[.986,.458],[.71,.911],[.321,1.606],[1.46,2.001],[1.512,2.259],[.33,2.259],[.233,2.74],[.078,2.829],[0,2.829]],16)
- hoop(pool,gold,0,2.158,0,1.49,.095).rotation.x=PI/2
- for(let i=0;i<12;i++){
-  const a=i*PI/6,x=sin(a),z=cos(a)
-  const p=group(pool)
-  p.rotation.y=a
-  const stream=new T.CatmullRomCurve3([new T.Vector3(0,2.213,1.39),new T.Vector3(0,2.094,1.632),new T.Vector3(0,1.486,1.917),new T.Vector3(0,.52,2.182)])
-  shape(p,new T.TubeGeometry(stream,8,.059,5),0x95f6ee,0,0,0)
-  gem(pool,cream,x*3.811,.71,z*3.811,.149)
-  star(p,0,.339,3.967,.205)
- }
- const statue=group(pool,0,3.561)
- star(statue,0,0,0,.841,gold)
- for(const s of sides)gem(statue,navy,s*.184,0,.073,.065)
- cut(statue,rose,[[-.077,-.113],[.077,-.113],[0,-.217]],.041,.012,0,0,.085)
- const basin=paint(g,'park-fountain')
+ const basin=atelierMesh('fountain')
+ basin.name='park-fountain'
+ basin.position.set(26,0,-23)
  const drops=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xcdfaef}),128)
  drops.name='park-mist'
  drops.position.set(26,0,-23)
@@ -223,6 +207,10 @@ function drifts(scene:T.Scene){
 }
 export function parkGardens(scene:T.Scene){
  const {castle,arm}=palace(scene),mist=fountain(scene)
+ const photoBooth=atelierMesh('photoBooth')
+ photoBooth.name='park-photo-booth'
+ photoBooth.position.set(30.8,0,-12.5)
+ scene.add(photoBooth)
  avenues(scene)
  fence(scene)
  drifts(scene)

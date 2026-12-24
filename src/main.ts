@@ -45,7 +45,8 @@ import {barbecueMenu} from './render/barbecue-menu.ts'
 import {barbecueCenter,barbecueSpot,barbecueBlocked,nearBarbecue} from './world/barbecue.ts'
 import {retreatBlocked,retreatSites} from './world/retreat-sites.ts'
 import {crew} from './render/crew.ts'
-import {islandStorage,selectGuestStorage} from './render/island-storage.ts'
+import {islandStorage,selectGuestStorage,seatRole} from './render/island-storage.ts'
+import {parkPetVisitors} from './world/park-pet-play.ts'
 import {onlineVisitors} from './render/online-visitors.ts'
 import {postOffice} from './render/post-office.ts'
 import {postStore} from './render/post-store.ts'
@@ -338,7 +339,7 @@ const animateHome=life(home,'home',0,()=>studio.state().forage)
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
-const room=interior(scene,reset,()=>active,()=>studio.state())
+const room=interior(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked())
 const company=roommates(),indoorHud=el('game')
 let action:{label:string,run:()=>void}|undefined
 el('use').onclick=()=>{if(room.inside())room.use();else action?.run()}
@@ -459,7 +460,7 @@ let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
 const tables=fairTable(live?role:null)
-const fair=themePark({online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
+const fair=themePark({petVisitors:()=>parkPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)}),online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
 const city=cityTour({role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
@@ -588,7 +589,7 @@ function frame(){
   if(live){
    const a=fair.point(),pos=a.position
    live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,
-    ...(fair.walking()?{park:true,table:tables.packet(),fair:fair.packet(),snack:fair.snack()}:{}),x:pos.x,y:pos.y,z:pos.z,yaw:a.rotation.y,action:'',age:0,wave:false,...school.packet(active)})
+    ...(fair.walking()?{park:true,table:tables.packet(),fair:fair.packet(),snack:fair.snack()}:{}),x:pos.x,y:pos.y,z:pos.z,yaw:a.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
   }
   return
  }
@@ -657,9 +658,9 @@ function frame(){
  light.update(tour.lightRegion(),studio.yard.open()?studio.yard.focus:studio.decor.open()?studio.decor.focus:me.position,
   sailing||tour.visible()||zoom!==1&&!studio.yard.open()&&!studio.decor.open(),elapsed,wallTime)
  footprints.forEach(shade=>shade(0,!sailing&&!tour.visible()))
- const attack=jobs.attack(t),equipped=tools[active]!
- const strike=attack>=0&&isWeapon(equipped)?equipped:undefined
  const id=tour.trip.where()
+ const attack=id==='home'?-1:jobs.attack(t),equipped=tools[active]!
+ const strike=attack>=0&&isWeapon(equipped)?equipped:undefined
  const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
  if(!sailing&&!tour.visible())angler.tick(t)
  if(sailing||tour.visible()||walks.busy()){
@@ -830,7 +831,7 @@ function frame(){
  players[active].cast(angler.packet())
  partner.cast(nearbyPeer?.fishing,sampleAge)
  if(strike)players[active].strike(strike,attack)
- if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
+ if(id!=='home'&&nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
  if(id==='moon')players.forEach((actor,i)=>{
   const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
   const body=actor.root.getObjectByName('portrait-body')!

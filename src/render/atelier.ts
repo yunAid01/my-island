@@ -5,7 +5,8 @@ import {enamel as originals} from './atelier-data.ts'
 import {holiday} from './festive-data.ts'
 import {meadow} from './meadow-data.ts'
 import {teatime} from './teatime-data.ts'
-const enamel={...originals,...holiday,...meadow,...solstice,...teatime}
+import {parkProps} from './park-props-data.ts'
+const enamel={...originals,...holiday,...meadow,...solstice,...teatime,...parkProps}
 
 export type Part=keyof typeof enamel
 const cache=new Map<Part,T.BufferGeometry>()

@@ -166,8 +166,8 @@ export function workshop(ctx:Host){
   village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
   host.querySelector('h3')!.after(entry,village)
  }
- function spend(type:'cast'|'loot'|'letter',i=0){
-  if(!perform(s,{type,i},Date.now()))return false
+ function spend(type:'cast'|'loot'|'letter',i=0,miles?:number){
+  if(!perform(s,{type,i,miles},Date.now()))return false
   save();return true
  }
  function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}

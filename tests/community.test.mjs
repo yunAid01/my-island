@@ -9,11 +9,13 @@ test('island communities have four travelling neighbors or five home neighbors, 
   for(let seed=0;seed<100;seed++){
    const {residents,wild}=settle(id,seed)
    assert.equal(new Set(residents.map(p=>p.name)).size,id==='home'?5:4,id+' '+seed)
-   assert.ok(new Set(wild.map(p=>p.name)).size>=2)
+   if(id==='home')assert.equal(wild.length,0)
+   else assert.ok(new Set(wild.map(p=>p.name)).size>=2)
    if(wild.some(p=>p.rare))rare++
    for(const p of [...residents,...wild])assert.notEqual(ground(id,seed,p.x,p.z),null)
   }
-  assert.ok(rare>=5&&rare<=20)
+  if(id==='home')assert.equal(rare,0)
+  else assert.ok(rare>=5&&rare<=20)
  }
 })
 test('sand pushes, lava warns before knockdown, calm time is safe',()=>{

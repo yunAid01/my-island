@@ -9,7 +9,8 @@ import {validGarage,type Vehicle} from './garage.ts'
 import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validDecor,type Decor} from './village-decor.ts'
-import {validFurniture} from './furniture.ts'
+import {validFurniture,type RoomPiece} from './furniture.ts'
+import {validFurnitureRooms} from './furniture-stock.js'
 import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
 
 export const crops=['당근','토마토','호박','벼'] as const
@@ -19,12 +20,12 @@ export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50,60]}
 export const regrowth=treeHour
 export const duration=[45000,75000,120000,150000]
 type Plot={crop:number,watered:number,dug:boolean}
-export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number}
+export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number,miles?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- furniture?:number[],aquarium?:number,cupboard?:number[],dishes?:number[]
+ furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects
 }
@@ -51,6 +52,7 @@ export function settlement(data:string|null):Settlement{
   if(!validMeadow(v.meadow))delete v.meadow
   if(!validDecor(v.decor))delete v.decor
   if(!validFurniture(v.furniture))delete v.furniture
+  if(!validFurnitureRooms(v.furnitureRooms,v.furniture??[]))delete v.furnitureRooms
   if(v.aquarium!==undefined&&(!natural(v.aquarium)||v.aquarium>2))delete v.aquarium
   for(const key of ['cupboard','dishes'] as const){
    const list=v[key]
@@ -101,7 +103,7 @@ export function upgradeCost(level:number){
  if(level===1)return {miles:980,wood:21}
  return {miles:4200,wood:60}
 }
-export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
+export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
  if(!natural(i)||!natural(now))return false
  const p=s.plots[i]
  switch(type){
@@ -115,11 +117,13 @@ export function perform(s:Settlement,{type,i,crop=0}:Action,now:number){
    if(s.letter<0)s.letter=i
    else {s.letter=-1;s.rest=now+30000;s.miles+=30}
    break
-  case 'loot':
-   if(i>3)return false
-   s.miles+=20+(s.gear[2]?5:0)
+  case 'loot':{
+   const reward=miles??20,bonus=s.gear[2]?5:0
+   if(i>3||!natural(reward)||reward<1||reward>100||!natural(s.miles+reward+bonus))return false
+   s.miles+=reward+bonus
    if(i<3)s.gear[i]!++
    break
+  }
   case 'catch':
    s.miles+=i;s.caught++;break
   case 'axe':case 'can':

@@ -74,3 +74,13 @@ test('the bunting and water move without accumulating drift or adding meshes',()
   assert.ok(find(key))
  for(const m of root.children)assert.ok(m.geometry.getAttribute('position').array.every(Number.isFinite))
 })
+
+test('the grass has a deterministic painted surface and the outer walkways are inset',()=>{
+ const grass=find('meadow-surface'),walk=find('garden-walkways')
+ assert.ok(grass&&walk)
+ const colors=grass.geometry.getAttribute('color')
+ assert.ok(new Set(colors.array).size>12)
+ assert.ok(new Box3().setFromObject(grass).max.y<0)
+ assert.ok(new Box3().setFromObject(walk).max.y<=0)
+ assert.equal(grass.castShadow,false)
+})

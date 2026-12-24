@@ -1,11 +1,12 @@
+import {gemStart,gemPlay,gemLegal,gemBot,gemGoal,jokerStart,jokerLegal,jokerPlay,jokerWinner,type GemState,type JokerState} from './fair-cards.ts'
 import type {Pose} from './pair.ts'
 
-export type TableGame='memory'|'race'|'four'
+export type TableGame='memory'|'race'|'four'|'gems'|'joker'
 export const finish=24
 export const jumps:Record<number,number>={3:4,7:3,10:-3,14:4,17:-4,21:2,23:-3}
 export type TableBoard={
  game:TableGame,turn:number,by:number,last:number,seq:number,wins:number[],scores:number[],
- cells:number[],line:number[],cards:number[],pair:number[],die:number,effect:number
+ cells:number[],line:number[],cards:number[],pair:number[],die:number,effect:number,gem?:GemState,joker?:JokerState
 }
 type Offer={host:number,game:TableGame,players:number[]}
 // Only the host rolls and deals. The public log contains a column, a die,
@@ -20,11 +21,11 @@ export type TableView=Offer&{
 const limit=1024
 const between=(v:number,a:number,b:number)=>Number.isInteger(v)&&v>=a&&v<=b
 const seat=(n:number)=>between(n,0,3)
-const kind=(s:string)=>s==='memory'||s==='race'||s==='four'
+const kind=(s:string)=>s==='memory'||s==='race'||s==='four'||s==='gems'||s==='joker'
 const blank=(n:number):number[]=>Array(n).fill(-1)
 function board(game:TableGame,players:number[]):TableBoard{
  return {game,turn:players[0]!,by:-1,last:-1,seq:0,wins:[],scores:[0,0,0,0],
-  cards:blank(16),pair:[],cells:blank(42),line:[],die:0,effect:0}
+  cards:blank(16),pair:[],cells:blank(42),line:[],die:0,effect:0,...(game==='gems'?{gem:gemStart()}:{})}
 }
 
 function run(cells:number[],last:number,role:number){
@@ -60,7 +61,13 @@ function high(b:TableBoard,players:number[]){
 function apply(b:TableBoard,players:number[],move:number,face:number){
  const role=b.turn,next=players[(players.indexOf(role)+1)%players.length]!
  if(b.wins.length)return false
- if(b.game==='race'){
+ if(b.game==='gems'){
+  const points=gemPlay(b.gem!,role,move)
+  if(points===undefined)return false
+  b.last=move;b.scores[role]!+=points
+  if(b.scores[role]!>=gemGoal||b.gem!.market.every(i=>i<0))b.wins=high(b,players)
+  else b.turn=next
+ }else if(b.game==='race'){
   if(!between(move,1,6))return false
   const cell=Math.min(finish,b.scores[role]!+move)
   b.die=move;b.effect=jumps[cell]??0
@@ -94,7 +101,7 @@ const hex='0123456789abcdef'
 function replay(p:Deal){
  const {game,players,log,busy}=p
  const memory=game==='memory'
- if(log===null||players.length<2||typeof log!=='string'||log.length>limit*(memory?2:1))return null
+ if(game==='joker'||log===null||players.length<2||typeof log!=='string'||log.length>limit*(memory?2:1))return null
  const b=board(game,players),seen=blank(16),frequency=Array<number>(8).fill(0)
  for(let i=0;i<log.length;i++){
   const move=hex.indexOf(log[i]!)
@@ -123,7 +130,7 @@ export function validTable(value:unknown,p:Pose):value is TablePacket{
  if(!seat(a.host)||!Number.isSafeInteger(a.id)||a.id<=0)return false
  if('game' in a){
   const roles=a.players
-  return exact(a,['host','id','players','game','log','busy'])&&a.host===p.role&&kind(a.game)&&
+  return exact(a,['host','id','players','game','log','busy'])&&a.host===p.role&&kind(a.game)&&a.game!=='joker'&&
    Array.isArray(roles)&&roles.length>0&&roles.length<=4&&roles[0]===a.host&&roles.length===Object.keys(roles).length&&
    Object.keys(roles).every((k,i)=>String(i)===k)&&roles.every(seat)&&new Set(roles).size===roles.length&&typeof a.busy==='boolean'&&
    (a.log===null?!a.busy:!!replay(a))
@@ -132,11 +139,15 @@ export function validTable(value:unknown,p:Pose):value is TablePacket{
 }
 
 function legal(b:TableBoard,move:number){
+ if(b.game==='gems')return gemLegal(b.gem!,b.turn,move)
+ if(b.game==='joker')return jokerLegal(b.joker!,b.turn,move)
  if(b.game==='race')return move===-1
  if(b.game==='four')return landing(b.cells,move)>=0
  return between(move,0,15)&&b.cards[move]===-1
 }
 function botMove(b:TableBoard,known:number[],rand:()=>number){
+ if(b.game==='gems')return gemBot(b.gem!,b.turn)
+ if(b.game==='joker')return Math.floor(rand()*b.joker!.hands[1-b.turn]!.length)
  if(b.game==='race')return -1
  if(b.game==='memory'){
   const hidden=known.map((_,i)=>i).filter(i=>b.cards[i]===-1)
@@ -168,7 +179,7 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
   table={host:players[0]!,players,id:serial,game,log:null,busy:false}
  }
  function host(game:TableGame){
-  if(role===null||!seat(role)||mode!=='idle'||!kind(game))return false
+  if(role===null||!seat(role)||mode!=='idle'||!kind(game)||game==='joker')return false
   mode='host';create(game,[role]);return true
  }
  function join(owner:number){
@@ -182,6 +193,10 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
   if(!table||(mode!=='host'&&mode!=='local')||b||table.players.length<2)return false
   table.log=''
   b=board(table.game,table.players)
+  if(b.game==='joker'){
+   b.joker=jokerStart(rand);const won=jokerWinner(b.joker)
+   b.scores=[...b.joker.pairs,0,0];if(won>=0)b.wins=[won]
+  }
   if(b.game==='memory'){
    deck=Array.from({length:16},(_,i)=>i%8)
    for(let i=15;i>0;i--){
@@ -192,7 +207,7 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
   return true
  }
  function local(game:TableGame,count:number){
-  if(mode!=='idle'||!kind(game)||!between(count,1,4))return false
+  if(mode!=='idle'||!kind(game)||!between(count,1,4)||game==='joker'&&count>2)return false
   mode='local';bot=count===1?1:null
   create(game,[0,1,2,3].slice(0,Math.max(2,count)))
   return start()
@@ -202,6 +217,13 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
  }
  function commit(move:number){
   if(!b||!table||table.busy||!legal(b,move))return false
+  if(b.game==='joker'){
+   if(mode!=='local'||!jokerPlay(b.joker!,b.turn,move,rand))return false
+   b.by=b.turn;b.last=move;b.seq++;b.scores=[...b.joker!.pairs,0,0]
+   const winner=jokerWinner(b.joker!);if(winner>=0)b.wins=[winner];else b.turn=1-b.turn
+   table.busy=true;ready=now()+650;thinking=ready+640
+   return true
+  }
   const card=b.game==='memory',value=b.game==='race'?1+Math.floor(rand()*6):move
   if(!apply(b,table.players,value,deck[move]??-1))return false
   table.log+=hex[value]!

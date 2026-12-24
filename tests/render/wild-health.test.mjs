@@ -7,7 +7,7 @@ import {span,rise} from '../../src/world/journey.ts'
 import {settle} from '../../src/world/community.ts'
 import {healthOf} from '../../src/render/wild-health.ts'
 
-function field(id='home'){
+function field(id='ice'){
  const root=new Group(),actor=new Group()
  root.scale.set(span,rise,span)
  const visit=community(root,id,0)
@@ -22,12 +22,12 @@ function field(id='home'){
  }
  return {actor,root,near,visit,beasts}
 }
-function jobs(gear,forged){
+function jobs(gear,forged,spend=()=>true,where=()=> 'ice'){
  const old=globalThis.document
  const mount={append(){}}
  globalThis.document={createElement:()=>({setAttribute(){},querySelector(){return {}}}),body:mount,head:mount}
  try{
-  return errands(new Scene(),{state:()=>({gear:[0,gear,0],forged}),spend(){}},()=>{},()=>0,()=>{})
+  return errands(new Scene(),{state:()=>({gear:[0,gear,0],forged}),spend},()=>{},()=>0,()=>{},null,where)
  }finally{
   if(old===undefined)delete globalThis.document
   else globalThis.document=old
@@ -36,7 +36,7 @@ function jobs(gear,forged){
 const meter=m=>m.getObjectByName('wild-health')
 
 test('only nearby field monsters wear billboards, including the flying variant',()=>{
- for(const id of ['home','ice']){
+ for(const id of ['ice']){
   const {root,visit,beasts,near}=field(id)
   const wildlife=settle(id,0).wild
   assert.equal(beasts.length,wildlife.filter(p=>!p.rare).length)
@@ -70,7 +70,7 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  function hit(t){
   near(m,t)
   assert.equal(local.model,m)
-  const action=play.tick('home',0,t,actor,'sword')
+  const action=play.tick('ice',0,t,actor,'sword')
   action.run()
   return action.label
  }
@@ -88,7 +88,7 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  assert.ok(red!==amber&&red!==full)
  assert.match(hit(7),/♥ 1/)
  assert.equal(bar.visible,false)
- const tick=t=>play.tick('home',0,t,actor,'sword')
+ const tick=t=>play.tick('ice',0,t,actor,'sword')
  assert.equal(tick(7.1),undefined)
  tick(7.6);assert.equal(m.visible,false)
  near(m,56.9);tick(56.9);assert.equal(m.visible,false)
@@ -101,17 +101,18 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
 
 test('matching forged weapons and pet hammers take off an extra segment each',()=>{
  const {actor,near,beasts}=field()
+ const light=beasts.filter(m=>healthOf(m).maxHp===3)
  const results=[]
  for(const [i,[gear,forged]] of [[0,['spear']],[1,[]],[0,['sword']],[1,['sword']]].entries()){
-  const play=jobs(gear,forged),m=beasts[i]
+  const play=jobs(gear,forged),m=light[i]
   near(m)
-  const tick=t=>play.tick('home',0,t,actor,'sword')
+  const tick=t=>play.tick('ice',0,t,actor,'sword')
   tick(0).run()
   results.push(tick(.2)?.label.slice(-1))
   assert.equal(meter(m).visible,i!==3)
  }
  assert.deepEqual(results,['2','1','1',undefined])
- assert.equal(meter(beasts[1]).material,meter(beasts[2]).material)
+ assert.equal(meter(light[1]).material,meter(light[2]).material)
 })
 
 test('large expedition enemies have distinct sizes and a max-health meter that resets correctly',()=>{
@@ -121,7 +122,7 @@ test('large expedition enemies have distinct sizes and a max-health meter that r
  const bar=meter(heavy),health=healthOf(heavy),full=bar.material
  near(heavy)
  assert.ok(bar.visible)
- const play=jobs(0,[])
+ const play=jobs(0,[],()=>true,()=> 'lava')
  near(heavy,0,2.8)
  const hit=play.tick('lava',0,0,actor,'sword')
  assert.ok(hit.label.includes("♥ 10/10"))
@@ -134,4 +135,29 @@ test('large expedition enemies have distinct sizes and a max-health meter that r
  health.restore()
  assert.equal(health.hp,10)
  assert.equal(bar.material,full)
+})
+
+test('peaceful main island never creates or targets a wild monster',()=>{
+ const {root,visit,beasts}=field('home')
+ assert.equal(beasts.length,0)
+ visit(20001,new Vector3(0,0,0))
+ assert.equal(local,undefined)
+ assert.ok(root.children.every(model=>!meter(model)))
+})
+test('defeat creates a single loot pickup with a fixed random roll, even when reusing the stale strike',()=>{
+ const {actor,near,beasts}=field('ice'),m=beasts[0],awards=[]
+ const play=jobs(0,[],(...args)=>{awards.push(args);return true})
+ for(const t of [0,1,2]){
+  near(m,t)
+  const action=play.tick('ice',0,t,actor,'sword')
+  action.run()
+  if(t===2)action.run()
+ }
+ assert.equal(healthOf(m).hp,0)
+ assert.equal(awards.length,0)
+ play.tick('ice',0,3,actor,'sword')
+ play.tick('ice',0,3.1,actor,'sword')
+ assert.equal(awards.length,1)
+ assert.equal(awards[0][0],'loot')
+ assert.ok(awards[0][2]>=12&&awards[0][2]<=26)
 })

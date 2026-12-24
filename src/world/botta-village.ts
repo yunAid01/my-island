@@ -54,12 +54,37 @@ export function marketWalk(index:number,seconds:number){
  const yaw=u<2?side*Math.PI/2:u<4?0:-side*Math.PI/2
  return {x:h.x+x,z:h.counter+z,moving,yaw:moving?yaw+(phase>7?Math.PI:0):0}
 }
+// Each pair shares a little performance loop beyond the counter. They're
+// harmless theatrical gestures, never damage, combat, or player rewards.
+export function bottaLife(index:number,seconds:number){
+ const h=bottaHomes[index]!,t=((seconds%100)+100)%100
+ type Act='stall'|'walk'|'chase'|'bonk'|'laugh'
+ const make=(x:number,z:number,yaw:number,moving:boolean,kind:Act)=>({x,z,yaw,moving,kind})
+ if(t<40||t>=94)return {...marketWalk(index,t<40?t:40),kind:'stall' as Act}
+ const side=index%2?-1:1,mid=bottaHomes[index-index%2]!.x+2.25
+ const start={x:h.x,z:h.counter},corner={x:h.x+side*1.98,z:h.counter},
+ gate={x:corner.x,z:h.counter+3.35}
+ const q={x:mid-side*1.36,z:h.counter+3.35}
+ const transit=(u:number,reverse=false)=>{
+  const path=[start,corner,gate,q],leg=Math.min(2,Math.floor(u*3)),f=Math.max(0,Math.min(1,u*3-leg))
+  const a=path[leg]!,b=path[leg+1]!
+  return make(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f,Math.atan2(b.x-a.x,b.z-a.z)+(reverse?Math.PI:0),true,'walk')
+ }
+ if(t<52){const startTime=index%2?43:40;return transit(Math.max(0,(t-startTime)/(52-startTime)))}
+ if(t>=82){const startTime=index%2?82:85;return transit(1-Math.max(0,(t-startTime)/(94-startTime)),true)}
+ const a=(t-52)/20*2*Math.PI+Math.PI+(index%2)*Math.PI
+ if(t<72){
+  const x=mid+1.36*Math.cos(a),z=h.counter+3.35+.7*Math.sin(a)
+  return make(x,z,Math.atan2(-1.36*Math.sin(a),.7*Math.cos(a)),true,'chase')
+ }
+ return make(q.x,q.z,side*Math.PI/2,false,t<77?(index%2?'laugh':'bonk'):'laugh')
+}
 export function bottaReserved(x:number,z:number,margin=0){
  return Math.abs(x-bottaCenter.x)<=9.5+margin&&Math.abs(z-bottaCenter.z)<=5.5+margin
 }
 export function bottaBlocked(x:number,z:number){
  if(!bottaReserved(x,z))return false
- return bottaHomes.some(h=>Math.abs(x-h.x)<2.08&&Math.abs(z-h.z)<1.99||
+ return Math.abs(x-bottaCenter.x)<8.82&&Math.abs(z-(bottaCenter.z-2.9))<1.99||bottaHomes.some(h=>
   Math.abs(x-h.x)<1.69&&z>h.counter-.83&&z<h.counter+1.49)
 }
 export function nearBotta(x:number,z:number){

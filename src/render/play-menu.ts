@@ -138,7 +138,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   },
   tick(t:number){
    if(!available()){clear();return}
-   games.forEach((g,i)=>{if(g==='hammer'&&t-start[i]!>=1)stop(i)})
+   games.forEach((g,i)=>{if(g==='hammer'&&(atHome()||t-start[i]!>=1))stop(i)})
    label()
   },
   packet(t:number,i=active()){
@@ -160,7 +160,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[]){
    const remote=1-active()
    if(online){
-    const game=peer&&isPlay(peer.action)?peer.action:''
+    const game=peer&&isPlay(peer.action)&&!(atHome()&&peer.action==='hammer')?peer.action:''
     if(game==='hammer'&&peer&&peer!==previous)start[remote]=t-peer.age
     previous=peer
     games[remote]=game

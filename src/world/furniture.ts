@@ -3,8 +3,7 @@ import type {Settlement} from './settlement.ts'
 import {extraFurniture} from './appliances.ts'
 import {roomTarget} from './room-activities.ts'
 
-// Append only. Purchased designs are account unlocks, and each room retains
-// its own arrangement just like its floor and wallpaper.
+// Append only. Each entry in furniture is one purchased unit.
 export const furnishings=[
  {name:'복숭아 소파',price:230,w:2.6,d:1.44,color:0xed8696},
  {name:'새싹 화분',price:65,w:1.36,d:1.12,color:0x96c956},
@@ -17,10 +16,11 @@ export const furnishings=[
  ...extraFurniture
 ] as const
 export type RoomPiece={index:number,x:number,z:number,turn:number}
+export const pieceKey=(pieces:RoomPiece[],piece:RoomPiece)=>piece.index+furnishings.length*pieces.slice(0,pieces.indexOf(piece)).filter(p=>p.index===piece.index).length
 type Point={x:number,z:number}
 const item=(i:number)=>Number.isInteger(i)&&i>=0&&i<furnishings.length
 export function validFurniture(v:unknown):v is number[]{
- return Array.isArray(v)&&v.length<=furnishings.length&&new Set(v).size===v.length&&v.every(item)
+ return Array.isArray(v)&&v.length<=420&&Object.keys(v).length===v.length&&v.every(item)
 }
 export function furnitureAvailable(index:number,epochMs:number,chapters:number):string{
  if(!item(index))return '가구를 골라 줘.'
@@ -32,7 +32,8 @@ export function furnitureAvailable(index:number,epochMs:number,chapters:number):
  return ''
 }
 export function buyFurniture(home:Settlement,index:number,epochMs=Date.now(),chapters=0){
- if(home.furniture?.includes(index))return '이미 가진 가구야. 집 꾸미기에서 꺼낼 수 있어.'
+ if((home.furniture?.length??0)>=420)return '가구 보관함이 가득 찼어요.'
+ if(index===20&&home.furniture?.includes(index))return '축제 선물은 한 번만 받을 수 있어.'
  const unavailable=furnitureAvailable(index,epochMs,chapters)
  if(unavailable)return unavailable
  const cost=furnishings[index]!.price
@@ -105,11 +106,11 @@ export function canPlace(plan:HousePlan,pieces:RoomPiece[],p:RoomPiece,player?:P
   if(fixed&&touches(p,fixed.x,fixed.z,fixed.w/2+.08,fixed.d/2+.08))return false
  }
  if(!plan.room&&touches(p,plan.dresser.x,plan.dresser.z+1.39,1.55,.66))return false
- if(pieces.some(other=>other.index===p.index||p.index!==13&&other.index!==13&&touches(other,p.x,p.z,dx+.06,dz+.06)))return false
+ if(pieces.some(other=>(other.x===p.x&&other.z===p.z&&other.index===p.index)||p.index!==13&&other.index!==13&&touches(other,p.x,p.z,dx+.06,dz+.06)))return false
  return connected(plan,[...pieces,p],player)
 }
 export function firstSpace(plan:HousePlan,pieces:RoomPiece[],index:number,player?:Point){
- if(!item(index)||pieces.some(p=>p.index===index))return
+ if(!item(index)||pieces.length>=70)return
  // Preferred spots leave walkways between early purchases.
  const [u,v]=([[0,0],[-.4,.29],[.188,-.073],[-.15,.19],[.233,-.29],[.356,.306],[-.325,.05],[-.146,-.253],[-.325,-.304],[.19,.21],[0,.186],[.38,-.14],[.426,.149],[.04,.18],[-.152,-.41],[-.436,.16],[.18,-.208],[.348,-.239],[-.101,-.291],[-.303,.32],[.26,.347]] as const)[index]??[0,0]
  const compact=plan.width===13&&index===2
@@ -122,8 +123,8 @@ export function firstSpace(plan:HousePlan,pieces:RoomPiece[],index:number,player
 }
 export function roomPieces(raw:unknown,plan:HousePlan,owned:number[]){
  const pieces:RoomPiece[]=[]
- if(Array.isArray(raw))for(const p of raw.slice(0,furnishings.length)){
-  if(!p||!owned.includes(p.index)||!canPlace(plan,pieces,p))continue
+ if(Array.isArray(raw))for(const p of raw.slice(0,70)){
+  if(!p||pieces.filter(q=>q.index===p.index).length>=owned.filter(i=>i===p.index).length||!canPlace(plan,pieces,p))continue
   const {index,x,z,turn}=p
   pieces.push({index,x,z,turn})
  }

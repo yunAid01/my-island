@@ -174,7 +174,38 @@ function stall(root:T.Group,h:Home){
 export function bottaVillage(scene:T.Scene){
  const root=group(scene)
  root.name='botta-village'
- for(const h of bottaHomes){house(root,h);stall(root,h)}
+ // One broad two-storey share house with four recognizable shop bays.
+ const shared=group(root,bottaCenter.x,0,bottaCenter.z-2.9)
+ shared.name='botta-shared-house'
+ const hall=new T.Group()
+ box(hall,wood,0,.18,0,17.45,.35,3.02)
+ box(hall,cream,0,2.6,0,17.24,4.85,2.68)
+ box(hall,wood,0,2.65,0,17.42,.17,2.83)
+ box(hall,wood,0,4.94,0,17.55,.24,2.94)
+ for(const s of sides){
+  const r=box(hall,red,0,5.36,s*.77,17.8,.22,1.77);r.rotation.x=s*.36
+ }
+ box(hall,wood,0,5.69,0,17.95,.15,.28)
+ for(const x of [-4.5,0,4.5])beam(hall,wood,x,2.61,1.39,.14,4.89,.13)
+ for(const x of [-8.53,8.53])beam(hall,wood,x,2.61,1.39,.18,4.89,.13)
+ bake(shared,hall)
+ for(const h of bottaHomes){
+  const bay=group(root,h.x,0,h.z),trim=new T.Group()
+  bay.name='botta-house-'+h.id // stable named bay, not an independent house
+  box(trim,wood,0,1.12,1.405,1.05,2.05,.13)
+  box(trim,h.roof,0,1.12,1.48,.88,1.91,.07)
+  dot(trim,honey,.3,1.03,1.54,.065)
+  for(const y of [1.48,3.7])for(const x of (y<2?[-1.45,1.45]:[-.78,.78])){
+   box(trim,wood,x,y,1.39,1.13,1.12,.14)
+   box(trim,sky,x,y,1.48,.96,.96,.055)
+   box(trim,cream,x,y,1.52,.08,.96,.038)
+   box(trim,cream,x,y,1.52,.96,.08,.038)
+  }
+  box(trim,h.roof,0,2.49,1.49,3.15,.15,.37)
+  icon(group(trim,0,2.95,1.56),h.id)
+  bake(bay,trim)
+  stall(root,h)
+ }
  const road=new T.Group()
  const {x,z}=bottaCenter
  box(road,0xb88c68,x,.015,z+3.7,18.504,.032,2.899)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {furnishings,type RoomPiece} from '../world/furniture.ts'
+import {furnishings,pieceKey,type RoomPiece} from '../world/furniture.ts'
 import {applianceModel} from './appliances.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -183,13 +183,14 @@ export function indoorPieces(parent:T.Object3D){
  parent.add(ring)
  const slides=new Map<T.Group,{start:T.Vector3,end:T.Vector3,angle:number,spin:number,age:number}>()
  function draw(pieces:RoomPiece[],selected=-1,desk=1){
-  const kept=new Set(pieces.map(p=>p.index))
+  const kept=new Set(pieces.map(p=>pieceKey(pieces,p)))
   for(const [id,model] of models)if(!kept.has(id)){model.visible=false;slides.delete(model)}
   ring.visible=false
-  for(const {index,x,z,turn} of pieces){
-   let model=models.get(index)
-   const moving=!!model?.visible&&index===selected
-   if(!model){model=furnitureModel(parent,index);models.set(index,model)}
+  for(const piece of pieces){
+   const {index,x,z,turn}=piece,key=pieceKey(pieces,piece)
+   let model=models.get(key)
+   const moving=!!model?.visible&&key===selected
+   if(!model){model=furnitureModel(parent,index);models.set(key,model)}
    model.visible=true
    const y=index===13?.052:0,angle=turn*Math.PI/2
    if(moving&&(x!==model.position.x||z!==model.position.z||angle!==model.rotation.y)){
@@ -201,7 +202,7 @@ export function indoorPieces(parent:T.Object3D){
     model.rotation.y=angle
    }
    desks.get(model)?.forEach((g,i)=>g.visible=desk===i)
-   if(index===selected){
+   if(key===selected){
     const {w,d}=furnishings[index]!
     ring.scale.set(w*.61,1,d*.64)
     ring.position.set(x,.106,z)

@@ -54,7 +54,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic)
-   const move=p.action
+   const move=zone==='home'&&(isWeapon(p.action)||p.action==='hammer')?'':p.action
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
