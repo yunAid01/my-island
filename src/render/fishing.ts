@@ -11,7 +11,7 @@ import {ground} from '../world/journey.ts'
 import * as T from 'three'
 import {rodWindow} from '../world/fishing-rods.ts'
 import {Cast,choose,fish,record} from '../world/fishing.ts'
-import {selectedBait} from '../world/bait.ts'
+import {selectedBait,baitCount,baitKinds} from '../world/bait.ts'
 import {FishingChallenge} from '../world/fishing-challenge.ts'
 import {challengeOverlay} from './fishing-challenge.ts'
 import type {FishingPose} from '../world/pair.ts'
@@ -156,14 +156,16 @@ export function fishing(scene:T.Scene,ctx:Context){
    const r=challenge.hit(now)
    if(r==='won'){finish(true,candidate);return}
    if(r==='lost'){finish(false);return}
-   if(r==='hit'||r==='miss')overlay.result(r==='hit'?'좋아! 한 번 더!':'앗, 타이밍을 놓쳤어!',now)
+   if(r==='gold')overlay.result('황금 타이밍! 체력 -2',now,'gold')
+   else if(r==='hit'||r==='miss')overlay.result(r==='hit'?'정확해! 체력 -1':'앗, 타이밍을 놓쳤어! 기회 -1',now,r==='hit'?'good':'bad')
+   overlay.update(challenge,now)
    return
   }
   if(cast){
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date().getUTCHours()+9)%24
    candidate=choose(ctx.region(),hour,Math.random(),castBait)!
-   challenge=new FishingChallenge(now,candidate.period==='rare');overlay.show()
+   challenge=new FishingChallenge(now,candidate.period==='rare',Math.random(),rodWindow(ctx.inventory()));overlay.show();overlay.update(challenge,now)
    return
   }
   const id=ctx.region(),port=harbor(id,ctx.seed())
@@ -193,7 +195,8 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!spot)return
   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
   const quality=selectedBait(ctx.inventory())
-  if(!ctx.bait()){ctx.restock();return}
+  if(!baitCount(ctx.inventory(),quality)){ctx.notice(baitKinds[quality]!.name+'이 부족해. 미끼를 준비해 줘.');ctx.restock();return}
+  if(!ctx.bait()){ctx.notice('미끼 사용을 저장하지 못했어. 다시 시도해 줘.');return}
   castBait=quality
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random(),rodWindow(ctx.inventory()))
