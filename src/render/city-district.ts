@@ -79,7 +79,83 @@ function ellipseRing(ax:number,az:number,bx:number,bz:number,h:number){
  const g=new T.ExtrudeGeometry(outer,{depth:h,bevelEnabled:false,curveSegments:56});g.rotateX(-PI/2)
  return g
 }
-function ground(k:Kit){
+// Soft contact shade on the ground: [x, z, half-width, half-depth, darkness, turn, squareness].
+// Shadow maps are off on low-spec phones, so this is what keeps props seated.
+type Blob=[number,number,number,number,number,number?,number?]
+const hash=(i:number,j:number)=>{const v=sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)}
+function contactShade(blobs:Blob[],y=.135){
+ const pos:number[]=[],rgba:number[]=[],ix:number[]=[],n=20
+ for(const [x,z,rx,rz,a,turn=0,square=2] of blobs){
+  const base=pos.length/3,c=cos(turn),s=sin(turn)
+  pos.push(x,y,z);rgba.push(1,1,1,a)
+  for(const [scale,alpha] of [[.6,a*.85],[1,0]] as const)for(let i=0;i<n;i++){
+   const t=i/n*PI*2,ct=cos(t),st=sin(t)
+   // Superellipse: 2 is an ellipse, larger values square off for benches and walls.
+   const ex=Math.sign(ct)*Math.abs(ct)**(2/square)*rx*scale,ez=Math.sign(st)*Math.abs(st)**(2/square)*rz*scale
+   pos.push(x+ex*c+ez*s,y,z-ex*s+ez*c);rgba.push(1,1,1,alpha)
+  }
+  for(let i=0;i<n;i++){
+   const j=(i+1)%n,a1=base+1+i,b1=base+1+j,a2=base+1+n+i,b2=base+1+n+j
+   ix.push(base,b1,a1, a1,b1,b2, a1,b2,a2)
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(rgba,4))
+ g.setIndex(ix)
+ const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x3b3127,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+ m.name='city-plaza-contact';m.renderOrder=1
+ return m
+}
+
+// Station plaza paving: a granite kerb frame, running-bond slabs in three
+// weathered tones, two courses of fan setts around the fountain, a tactile
+// guide strip from the station door and a slot drain along the hall.
+function plazaPaving(k:Kit){
+ const {x:px,z:pz,w,d}=cityPlaza,{x:fx,z:fz,r:fr}=cityPlazaFountain
+ const x0=px-w/2,x1=px+w/2,z0=pz-d/2,z1=pz+d/2
+ const tones=[0xe6ddcc,0xdcd1be,0xd2c6b1,0xe9e1d2]
+ const grout=0xb3a895,kerb=0xa59c8d,ring=fr+1.95
+ k.box(grout,px,.104,pz,w,.008,d)
+ for(const [x,z,ww,dd] of [[px,z0+.18,w,.36],[px,z1-.18,w,.36],[x0+.18,pz,.36,d],[x1-.18,pz,.36,d]] as const)k.box(kerb,x,.112,z,ww,.016,dd)
+ const row=.9,len=1.8
+ for(let j=0;z0+.4+(j+1)*row<=z1-.39;j++){
+  const z=z0+.4+row/2+j*row
+  // Running bond: every other row starts half a slab over; cut to the kerb.
+  const left=x0+.4,right=x1-.4,shift=j%2?len/2:0
+  for(let i=0;left-shift+i*len<right;i++){
+   const a=Math.max(left,left-shift+i*len),b=Math.min(right,left-shift+(i+1)*len)
+   if(b-a<.2)continue
+   const cx=(a+b)/2
+   // Slabs wholly inside the sett ring are left out; cut edges hide under it.
+   const far=Math.hypot(Math.max(Math.abs(a-fx),Math.abs(b-fx)),Math.max(Math.abs(z-row/2-fz),Math.abs(z+row/2-fz)))
+   if(far<ring-.1)continue
+   k.box(tones[(hash(i,j)*4)|0]!,cx,.11,z,b-a-.05,.012,row-.05)
+  }
+ }
+ // Fan setts: two courses, each stone a short arc, tone shifting by course.
+ for(let c=0;c<2;c++){
+  const r=fr+.35+c*.8+.4,count=Math.round(PI*2*r/.75)
+  for(let i=0;i<count;i++){
+   const a=i/count*PI*2+c*.2,h=hash(i,c+9)
+   k.box(h<.5?(c?0xcfc2ab:0xd9ccb5):(c?0xc7b9a1:0xd2c4ac),fx+sin(a)*r,.115,fz+cos(a)*r,PI*2*r/count-.06,.012,.74,a)
+  }
+ }
+ // A grout bed inside the setts, then a ring of granite kerb stones.
+ k.cyl(grout,fx,.112,fz,fr+.4,.01,40)
+ const kerbs=Math.round(PI*2*ring/.6)
+ for(let i=0;i<kerbs;i++){const a=i/kerbs*PI*2;k.box(kerb,fx+sin(a)*(ring+.02),.118,fz+cos(a)*(ring+.02),PI*2*ring/kerbs-.03,.016,.34,a)}
+ // Tactile guide strip, station door to the fountain kerb.
+ for(let z=z0+.45;z<fz-ring-.1;z+=.6){
+  k.box(0xe2b548,px,.119,z+.3,.4,.012,.56)
+  for(const q of [-.12,0,.12])k.box(0xc99a32,px+q,.127,z+.3,.05,.006,.5)
+ }
+ // Slot drain along the hall front.
+ k.box(0x5f6a72,px,.112,z0+.6,w-1.2,.012,.16)
+ for(let x=x0+.8;x<x1-.6;x+=.3)k.box(0x8d979e,x,.12,z0+.6,.05,.008,.16)
+}
+
+function ground(k:Kit,shade:Blob[]){
  const {minX,maxX,minZ,maxZ}=cityBounds,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2
  // Paved base and lawn panels; the city slab ends at a seawall to the south.
  k.box(paving,cx,-.5,cz-12,(maxX-minX)+70,1,(maxZ-minZ)+40)
@@ -94,15 +170,19 @@ function ground(k:Kit){
  for(const s of [-1,1]){crossing(k,s*6,cityRoads.avenue,true);crossing(k,0,cityRoads.avenue+s*5.2,false)}
  for(const s of [-1,1])crossing(k,s*5.5,cityRoads.street,true,4)
  crossing(k,-14,cityRoads.avenue,true);crossing(k,24,cityRoads.street,true,4)
- // Station plaza: two-tone paving squares around a tiered fountain.
- for(let i=0;i<13;i++)for(let j=0;j<6;j++)
-  k.box((i+j)%2?0xe8e0d0:0xd4c9b4,cityPlaza.x-cityPlaza.w/2+1+i*2,.105,cityPlaza.z-cityPlaza.d/2+1+j*2,1.96,.01,1.96)
+ // Station plaza paving around a tiered fountain.
+ plazaPaving(k)
  const {x:fx,z:fz,r:fr}=cityPlazaFountain
+ shade.push([fx,fz,fr+.45,fr+.45,.34])
  k.cyl(stone,fx,.3,fz,fr,.5,28);k.cyl(water,fx,.52,fz,fr-.25,.05,28)
  k.cyl(stone,fx,.9,fz,.55,1,14);k.cyl(stone,fx,1.45,fz,1.2,.16,20,.6);k.cyl(water,fx,1.52,fz,1,.04,20)
  k.cyl(stone,fx,1.9,fz,.25,.7,10);k.ball(0xd6b46a,fx,2.35,fz,.22)
- for(let a=0;a<6;a++)bench(k,fx+sin(a/6*PI*2+.5)*6.6,fz+cos(a/6*PI*2+.5)*4.6,a/6*PI*2+.5)
- for(const s of [-1,1]){planter(k,s*10.5,-25.6,0xf27e8a);planter(k,s*10.5,-35.6,0xffd56a)}
+ for(let a=0;a<6;a++){
+  const ry=a/6*PI*2+.5,bx=fx+sin(ry)*6.6,bz=fz+cos(ry)*4.6
+  bench(k,bx,bz,ry);shade.push([bx,bz,1.05,.42,.38,ry,5])
+ }
+ for(const s of [-1,1])for(const [z,c] of [[-25.6,0xf27e8a],[-35.6,0xffd56a]] as const){planter(k,s*10.5,z,c);shade.push([s*10.5,z,.9,.55,.32,0,6])}
+ for(const s of [-1,1])shade.push([s*14,-24.5,.42,.42,.3])
  // Market lane: warm brick, paver joints and festoon lines between the rows.
  k.box(0xd9a57a,-36,.104,-3,44,.01,6)
  for(let x=-57.5;x<-14;x+=1.5)k.box(0xc68f66,x,.116,-3,.06,.006,6)
@@ -142,7 +222,7 @@ function ground(k:Kit){
  for(const x of [-52,-30,-8,18,54])tree(k,'palm',x,48.2,1)
 }
 
-function station(k:Kit,root:T.Object3D){
+function station(k:Kit,root:T.Object3D,shade:Blob[]){
  const {x,z,w,d}=cityStation,front=z+d/2
  // Concourse hall with a glazed front, under a barrel vault that continues
  // over the platform on the viaduct behind it.
@@ -155,8 +235,37 @@ function station(k:Kit,root:T.Object3D){
  k.geo(vault,0x6f9fc0,x,5.4,z-2.6,1,.42,1)
  for(let i=0;i<=8;i++){const arc=new T.TorusGeometry(7,.09,4,24,PI);arc.rotateY(PI/2);k.geo(arc,trim,x-(w+2)/2+i*(w+2)/8,5.4,z-2.6,1,.42,1)}
  k.box(trim,x,6.15,front+.2,w+1.4,.4,.8)
- k.box(trim,x,3.8,front+1.1,10,.18,2.2)
- for(const s of [-1,1])k.cyl(ink,x+s*4.6,1.9,front+2,.12,3.8,8)
+ // Entrance canopy: a thin roof plate on a steel frame (wall ledger, ribs,
+ // fascia), held by two columns whose forked struts pick up the fascia, and
+ // tie rods back to the facade. Columns stand where they always did.
+ const steel=0x35566b,rib=0x4d6c80,cz=front+1.15
+ k.box(trim,x,3.88,cz,10,.08,2.3)
+ k.box(steel,x,3.78,front+2.26,10.12,.2,.1)
+ for(const s of [-1,1])k.box(steel,x+s*5.03,3.78,cz,.1,.2,2.32)
+ k.box(steel,x,3.76,front+.1,10,.16,.14)
+ for(let i=0;i<7;i++)k.box(rib,x-4.5+i*1.5,3.77,cz,.07,.11,2.2)
+ k.box(0xfff3cf,x,3.71,cz,8.6,.02,.16)
+ for(const s of [-1,1]){
+  const px=x+s*4.6,pz=front+2
+  k.box(0xb7ad9c,px,.2,pz,.46,.2,.46);k.box(steel,px,.32,pz,.3,.05,.3)
+  k.cyl(ink,px,1.95,pz,.12,3.3,12,.8)
+  k.box(steel,px,3.62,pz,.3,.07,.3)
+  // Forked struts: the long arm reaches in under the plate, the short one
+  // stops at the end fascia instead of poking past the roof.
+  for(const q of [-1,1]){
+   const reach=q===s?.38:1.25,ax=px,ay=3.2,bx=px+q*reach,by=3.7,len=Math.hypot(bx-ax,by-ay)
+   k.box(ink,(ax+bx)/2,(ay+by)/2,pz,len,.07,.07,0,0,Math.atan2(by-ay,bx-ax))
+   k.box(steel,bx,by,pz+.03,.16,.12,.05)
+  }
+  k.box(steel,px,3.2,pz,.18,.18,.18)
+  const az=front+2.15,ay=3.9,bz=front+.14,by=4.85,rod=Math.hypot(az-bz,by-ay)
+  k.box(0x7f93a1,px,(ay+by)/2,(az+bz)/2,.035,rod,.035,0,Math.atan2(bz-az,by-ay))
+  k.box(steel,px,by,bz+.02,.14,.14,.06)
+  shade.push([px,pz,.42,.42,.42])
+ }
+ // Hall foot: a darker plinth line and soft shade where the wall meets the paving.
+ k.box(0xa79f90,x,.16,front+.52,w+.9,.1,.06)
+ shade.push([x,front+.65,w/2+.4,.42,.26,0,8])
  for(let s=-1;s<=1;s+=2)for(let i=0;i<3;i++)k.box(0xd9d2c2,x+s*3.6,.17+i*.1,front+.6+i*.0,2.4,.12,1.2)
  // Station clock: a dial, ticks and two hands set to departure time.
  k.cyl(trim,x,7.3,front+.25,1.05,.12,28,1,0,PI/2)
@@ -244,8 +353,10 @@ function streetLife(k:Kit){
 export function cityDistrict(scene:T.Scene){
  const root=new T.Group();root.name='city-district';scene.add(root)
  const k=kit()
- ground(k);station(k,root);streetLife(k);skyline(k)
+ const shade:Blob[]=[]
+ ground(k,shade);station(k,root,shade);streetLife(k);skyline(k)
  root.add(k.mesh('city-ground',cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))))
+ root.add(contactShade(shade))
  cityBuildings(root,cityBlocks)
  sea(root)
  // Moving parts: fountain jets, lighthouse beam and the lake sparkle.

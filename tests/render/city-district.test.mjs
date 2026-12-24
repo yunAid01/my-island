@@ -66,3 +66,20 @@ test('each story resident has its own build and turns toward a nearby player',as
  for(let i=0;i<120;i++)r.tick(i/30,{x:st.x,z:st.z+3},()=>true)
  assert.ok(Math.abs(Math.atan2(Math.sin(root.rotation.y),Math.cos(root.rotation.y)))<.1,'faces the player to the south')
 })
+
+test('the station plaza grounds its posts, benches and fountain with soft contact shade',async t=>{
+ stubCanvas(t)
+ const {cityDistrict}=await import('../../src/render/city-district.ts')
+ const {cityStation,cityPlazaFountain:f}=await import('../../src/world/city-district.ts')
+ const d=cityDistrict(new Scene()),shade=d.root.getObjectByName('city-plaza-contact')
+ assert.ok(shade&&shade.material.transparent&&!shade.material.depthWrite,'a single blended decal mesh')
+ const p=shade.geometry.getAttribute('position'),c=shade.geometry.getAttribute('color')
+ assert.equal(c.itemSize,4)
+ let darkest=0
+ for(let i=0;i<p.count;i++){darkest=Math.max(darkest,c.getW(i));assert.ok(p.getY(i)>.1&&p.getY(i)<.16,'lies on the paving')}
+ assert.ok(darkest>.2&&darkest<=.5,'soft, never a black hole')
+ const shaded=(x,z)=>{for(let i=0;i<p.count;i++)if(c.getW(i)>.15&&Math.hypot(p.getX(i)-x,p.getZ(i)-z)<.35)return true;return false}
+ const front=cityStation.z+cityStation.d/2
+ for(const s of [-1,1])assert.ok(shaded(cityStation.x+s*4.6,front+2),'canopy post '+s)
+ for(let a=0;a<6;a++){const r=a/6*Math.PI*2+.5;assert.ok(shaded(f.x+Math.sin(r)*6.6,f.z+Math.cos(r)*4.6),'bench '+a)}
+})
