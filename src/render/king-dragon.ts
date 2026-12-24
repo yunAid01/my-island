@@ -5,6 +5,7 @@ import {finishMesh} from './finishes.ts'
 import {tailored} from './tailoring.ts'
 import {cut} from './transport.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
+import {sweep,v3} from './sweep.ts'
 
 const mint=0x66daac,teal=0x1698a5,ivory=0xfff4a1,brass=0xffbb3e
 const saddleBrown=0x673533,leather=0xa64832,red=0xd53c43
@@ -55,29 +56,6 @@ function sails(){
  return {cloth,fabric,fingers,arm,wrist}
 }
 
-// A swept tube whose radius follows r(u); aspect < 1 squashes the section
-// along the curve normal. The radius should reach ~0 at the ends to close it.
-function sweep(points:T.Vector3[],r:(u:number)=>number,segments=24,sides=10,aspect=1,tint?:(u:number)=>T.Color){
- const curve=new T.CatmullRomCurve3(points)
- const frames=curve.computeFrenetFrames(segments,false)
- const pos:number[]=[],col:number[]=[],ix:number[]=[]
- for(let i=0;i<=segments;i++){
-  const u=i/segments,c=curve.getPointAt(u),rad=r(u)
-  const n=frames.normals[i]!,b=frames.binormals[i]!
-  for(let j=0;j<sides;j++){
-   const a=2*PI*j/sides,p=cos(a)*aspect,q=sin(a)
-   pos.push(c.x+rad*(p*n.x+q*b.x),c.y+rad*(p*n.y+q*b.y),c.z+rad*(p*n.z+q*b.z))
-   if(tint)col.push(...tint(u).toArray())
-   if(i)ix.push((i-1)*sides+j,(i-1)*sides+(j+1)%sides,i*sides+j,i*sides+j,(i-1)*sides+(j+1)%sides,i*sides+(j+1)%sides)
-  }
- }
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
- if(tint)g.setAttribute('color',new T.Float32BufferAttribute(col,3))
- g.setIndex(ix);g.computeVertexNormals()
- return g
-}
-const v3=(list:number[][])=>list.map(([x,y,z])=>new T.Vector3(x,y,z))
 const hornPaint=new T.MeshStandardMaterial({vertexColors:true,roughness:.45})
 
 // Ringed ivory horns leave the skull just behind the ears, rise a little,
@@ -111,6 +89,7 @@ const browForm=sweep(v3([[-.085,-.018,-.01],[-.03,.008,.012],[.03,.012,.012],[.0
 // A thick neck rises from the chest into the jaw instead of a ball.
 const neckForm=sweep(v3([[0,.05,.72],[0,.28,1.18],[0,.56,1.6],[0,.8,1.86]]),u=>.74-.2*u+.06*sin(PI*u),20,22,.92)
 const sail=sails()
+const shoulderForm=sweep(v3([[-.5,-.2,.02],[-.34,-.08,.05],[-.16,.0,.07],[.02,.05,.12]]),u=>.24-.13*u,14,14,.8)
 function wing(parent:T.Group,side:number){
  const pivot=group(parent,side*.68,.358,.618)
  pivot.name='king-wing-'+side
@@ -119,6 +98,10 @@ function wing(parent:T.Group,side:number){
  fabric.castShadow=fabric.receiveShadow=true
  pivot.add(fabric)
  shape(pivot,sail.arm,mint,0,0,0)
+ // The wing grows out of a sloped shoulder instead of plugging into the flank.
+ const shoulder=shape(pivot,shoulderForm,mint,0,0,0)
+ shoulder.name='king-shoulder'
+ finishMesh(shoulder,'glaze')
  for(const [i,finger] of sail.fingers.entries())shape(pivot,finger,i===0?mint:teal,0,0,0)
  const {x,y,z}=sail.wrist
  shape(pivot,wristForm,teal,x,y,z)
