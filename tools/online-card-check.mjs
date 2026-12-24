@@ -74,6 +74,7 @@ try{
  await action(host,'draw').click();await waitText(guest,'내 차례');assert.equal(await oc(guest,'.oc-seat').first().innerText(),'윤꾸익 · 8장')
  await action(guest,'draw').tap();await waitText(host,'내 차례');assert.match(await oc(host,'.oc-seat').last().innerText(),/박꾸익 · 8장/)
  await leave()
+ if(!process.argv.includes('--layout-only')){
  await begin('hula');await action(host,'draw').click();await oc(host,'.oc-card[aria-pressed]').first().click();await action(host,'discard').click();await waitText(guest,'내 차례');await leave()
  await begin('doubt');await oc(host,'.oc-card[aria-pressed]').first().click();await action(host,'play').click();await waitText(guest,'내 차례');await action(guest,'challenge').click();await leave()
  await begin('poker');await action(host,'swap').click();await waitText(guest,'내 차례');await action(guest,'swap').click();await oc(host,'.oc-message').filter({hasText:/승리|무승부/}).first().waitFor({timeout:25000});await leave()
@@ -92,7 +93,8 @@ try{
  assert.equal(await oc(guest,'button.gs-card').count(),0);assert.equal(await oc(third,'button.gs-card').count(),0)
  await third.screenshot({path:'.local-only/online-gostop-three.png'})
  await oc(host,'button.gs-card').first().click();await leave();await action(third,'one').waitFor({timeout:25000})
+ }
  assert.deepEqual(errors,[])
  for(const page of pages)assert.ok(await dialog(page).evaluate(e=>e.scrollWidth<=e.clientWidth+1))
- console.log('PASS actual two-device admission → park → online rooms: one, hula, doubt, poker, blackjack, joker, matgo, three-seat gostop; shared turn and private own hand; local authenticated API + mocked storage only')
+ console.log(process.argv.includes('--layout-only')?'PASS final actual PC/mobile entry, visible hands/actions, two-device turn exchange':'PASS actual two-device admission → park → online rooms: one, hula, doubt, poker, blackjack, joker, matgo, three-seat gostop; shared turn and private own hand; local authenticated API + mocked storage only')
 }finally{await browser.close();server.close();globalThis.fetch=originalFetch}

@@ -72,7 +72,7 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  batch(stars)
  props.visible=false
  const models:Partial<Record<Play,T.Group>>={picnic:mat,chair,swing,sled,bounce,hammer:mallet,bubbles:wand}
- return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0)=>{
+ return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0,away?:number)=>{
   props.visible=!!game||hit>0
   if(!props.visible)return
   for(const g of props.children)g.visible=false
@@ -110,10 +110,10 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   if(hit>0){
    stars.visible=true
    // The victim topples sideways and scrambles back up, without moving their world position.
-   const tumble=hit**.65,side=seat?1:-1
-   body.position.y+=.11*tumble
-   body.rotation.z+=side*1.34*tumble
-   body.rotation.x-=.19*tumble
+   const tumble=hit**.65,direction=away===undefined?(seat?Math.PI/2:-Math.PI/2):away-root.rotation.y
+   body.position.y+=.42*tumble*tumble
+   body.rotation.z-=Math.sin(direction)*1.34*tumble
+   body.rotation.x+=Math.cos(direction)*1.34*tumble
    arms.forEach((arm,i)=>arm.rotation.set(-.72*tumble,0,(i?1:-1)*(.15+1.18*tumble)))
    legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*.58*tumble)
    body.updateMatrix()

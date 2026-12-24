@@ -681,7 +681,7 @@ function frame(){
  const hits=hammer.tick()
  if(live){
   if(tour.visible()||sailing)visitors?.hide()
-  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits)
+  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions())
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
@@ -834,7 +834,7 @@ function frame(){
  players[active].cheer(t,joy.lift,joy.pose)
  const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
- fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits)
+ fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions())
  players[active].snack(residents.snack()??bite)
  if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))
