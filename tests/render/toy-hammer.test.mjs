@@ -73,13 +73,14 @@ test('offline distance and visibility guard keyboard and button, including a sta
  assert.equal(fun.packet(10).action,'')
 })
 
-test('peaceful main island blocks local and incoming player hammer strikes',t=>{
- const {toy,fun,actors,button,step,poses}=harness(t,0,true,'home')
+test('peaceful main island allows harmless consensual hammer animation without monster combat',t=>{
+ const {toy,fun,button,step,poses}=harness(t,0,true,'home')
  poses.set(1,pose(1,.7,{zone:'home',action:'hammer',hammerTarget:0,age:.625}))
- assert.deepEqual(step(),[0,0,0,0])
- assert.equal(button.hidden,true)
- button.onclick();toy.key({code:'KeyH',preventDefault(){}})
- assert.equal(fun.packet(10).action,'')
- assert.equal(actors[1].game,'')
- assert.equal(toy.packet().hammerOff,true)
+ assert.ok(step()[0]>.99)
+ assert.equal(toy.packet().hammerOff,undefined)
+ poses.set(1,pose(1,.7,{zone:'home'}))
+ step(11);assert.equal(button.hidden,false)
+ button.onclick()
+ assert.equal(fun.packet(11).action,'hammer')
+ assert.equal(fun.packet(11).hammerTarget,1)
 })
