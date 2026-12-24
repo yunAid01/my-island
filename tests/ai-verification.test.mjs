@@ -8,8 +8,8 @@ import {spawnSync} from 'node:child_process'
 test('search exclusions stay explicit, synchronized and limited to generated asset payloads',()=>{
  const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
  const files=read('.rgignore').split(/\r?\n/).filter(line=>line.startsWith('/'))
- assert.equal(files.length,14)
- assert.equal(new Set(files).size,14)
+ assert.equal(files.length,15)
+ assert.equal(new Set(files).size,15)
  assert.equal(read('.rgignore'),read('.geminiignore'))
  assert.equal(read('.rgignore'),read('.cursorindexingignore'))
  for(const path of files){
