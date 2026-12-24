@@ -11,7 +11,7 @@ const hook=`
   ready(){
    const s=studio.state();s.seeds=[1,0,0,0];s.can=true
    for(let z=-39;z<=45;z+=3)for(let x=-42;x<=42;x+=3){
-    const y=ground('home',0,x-1.34,z)
+    const y=walkingGround('home',0,x-1.34,z)
     if(y===null||scenery(x-1.34,z)||!canTill(s,'home',0,{x,z},scenery))continue
     const a=players[active].root;a.position.set(x-1.34,y,z);a.rotation.y=Math.PI/2
     target.copy(a.position);reset();hold('shovel');return {x,z}

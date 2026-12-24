@@ -6,7 +6,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {harbor} from '../src/world/harbor.ts'
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const hook=`window.harborQA={place(x,z){const a=players[active].root,y=ground('home',0,x,z);if(y===null)throw Error('fixture ground invalid');a.position.set(x,y,z);a.rotation.y=-Math.PI/2;target.copy(a.position);reset()},pose(){const p=players[active].root.position;return {x:p.x,y:p.y,z:p.z}},input(){return movement.axes()}}; renderer.setAnimationLoop(frame)`
+const hook=`window.harborQA={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('fixture ground invalid');a.position.set(x,y,z);a.rotation.y=-Math.PI/2;target.copy(a.position);reset()},pose(){const p=players[active].root.position;return {x:p.x,y:p.y,z:p.z}},input(){return movement.axes()}}; renderer.setAnimationLoop(frame)`
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){

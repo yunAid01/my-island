@@ -9,7 +9,7 @@ import {tailorSpot} from '../src/world/tailor-shop.ts'
 import {garageSpot} from '../src/world/village-garage.ts'
 import {harbor} from '../src/world/harbor.ts'
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const hook=`window.review={place(x,z,yaw){const a=players[active].root,y=ground('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()}}; renderer.setAnimationLoop(frame)`
+const hook=`window.review={place(x,z,yaw){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()}}; renderer.setAnimationLoop(frame)`
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){

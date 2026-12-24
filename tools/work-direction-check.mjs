@@ -15,7 +15,7 @@ assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
 const hook=`
  window.review={
   place(x,z,yaw){
-   const a=players[active].root,y=ground('home',0,x,z)
+   const a=players[active].root,y=walkingGround('home',0,x,z)
    if(y===null)throw Error('invalid fixture ground')
    a.position.set(x,y,z);a.rotation.y=yaw
    target.copy(a.position);reset()
