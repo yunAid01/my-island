@@ -62,3 +62,12 @@ test('5-card draw and dealer blackjack reach explicit conclusions',()=>{
  const b=newRound('blackjack',()=>.4);b.hands=[[c(1),c(13)],[c(11),c(9)]];b.dealer=[c(11),c(7)]
  assert.ok(act(b,'stand'));assert.ok(act(b,'stand'));assert.ok(b.finished);assert.deepEqual(b.results,['승리 · 블랙잭','승리'])
 })
+test('one-card plays several cards of the same rank together and stacks their attacks',()=>{
+ const s=newRound('one',()=>.51);s.hands=[[c(9,'H'),c(9,'C'),c(9,'D'),c(4,'S')],[c(4,'H'),c(5,'H')]];s.discard=[c(9,'S')];s.suit='S'
+ assert.equal(act(s,'play',[0,3]),false,'different ranks cannot go together')
+ assert.equal(act(s,'play',[0,1,2]),true)
+ assert.equal(s.hands[0].length,1);assert.equal(s.discard.length,4);assert.equal(s.suit,'D');assert.equal(s.turn,1)
+ const a=newRound('one',()=>.51);a.hands=[[c(2,'H'),c(2,'C'),c(8,'S')],[c(4,'H'),c(5,'D')]];a.discard=[c(6,'H')];a.suit='H'
+ assert.equal(act(a,'play',[1,0]),false,'the first card must match the table')
+ assert.equal(act(a,'play',[0,1]),true);assert.equal(a.penalty,4);assert.equal(a.suit,'C')
+})

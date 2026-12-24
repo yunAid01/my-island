@@ -131,11 +131,16 @@ export function act(s:Round,command:Command,selection:number[]=[],chosenSuit:Sui
    if(!cards.length)return end(s,shorter(s),'덱 소진 · 남은 카드 수로 결정')
    return next(s,cards.length+'장 뽑았어요.')
   }
-  if(command!=='play'||chosen.length!==1||!canPlay(s,chosen[0]!))return false
-  const c=take(s,selection)[0]!;s.discard.push(c)
+  // Several cards of one rank may go down together; the first must match the
+  // table, attacks stack, and the last card sets the suit and its effect.
+  const same=chosen.every(k=>k.suit!=='J'&&k.rank===chosen[0]!.rank)
+  if(command!=='play'||!chosen.length||chosen.length>1&&!same||!canPlay(s,chosen[0]!))return false
+  const played=take(s,selection),c=played.at(-1)!;s.discard.push(...played)
+  for(const k of played.slice(0,-1))if(k.rank===2||k.rank===1)s.penalty+=k.rank===1?(k.suit==='S'?5:3):2
   s.suit=c.suit==='J'||c.rank===7?(suits.includes(chosenSuit as typeof suits[number])?chosenSuit:'S'):c.suit
   if(!hand.length)return end(s,s.turn,'모든 카드를 냈어요!')
-  const forgotten=hand.length===1&&!s.declared
+  // Dropping to one card with a multi-card play leaves no chance to declare.
+  const forgotten=hand.length===1&&!s.declared&&played.length===1
   if(forgotten)hand.push(...draw(s,1))
   s.declared=false
   const notice=forgotten?'원카드 선언을 놓쳐 1장 추가. ':''
