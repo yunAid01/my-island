@@ -1,6 +1,6 @@
 import {districtLanes} from '../world/harbor-district.ts'
 import {constructionSite} from '../world/construction-site.ts'
-import {station,stationDoor} from '../world/city.ts'
+import {station,stationDoor,canBoardCity} from '../world/city.ts'
 import {spanFor,expeditionScale} from '../world/scale.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import type {IslandId} from '../world/islands.ts'
@@ -59,7 +59,7 @@ function projection(id:Region,town=false){
  return {x,z,scale}
 }
 const places={
- station:{label:'꾸익역',ink:'#367f82'},
+ station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  villa:{label:'별채',ink:'#9c5933'},
  myHome:{label:'우리 집',ink:'#8c5630'},

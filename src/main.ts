@@ -15,7 +15,7 @@ import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
 import {fairTable} from './render/fair-table.ts'
 import {cityTour,countryStation} from './render/city.ts'
-import {stationBlocked,nearStation,stationDoor} from './world/city.ts'
+import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
@@ -465,6 +465,7 @@ document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
 const city=cityTour({role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('꾸익역에 도착했어!')})
 function rideCity(){
+ if(!canBoardCity()){notice(stationClosedMessage);return}
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||fair.open()||city.open()||walks.busy()||studio.working()||angler.busy()||room.inside())return
  rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear()
  captureSpot() // store the valid home platform before a transient journey
@@ -472,7 +473,9 @@ function rideCity(){
 }
 const stationTrip=document.createElement('button')
 stationTrip.id='cityTrain'
-stationTrip.textContent='꾸익역 · 미래도시 열차'
+stationTrip.textContent=canBoardCity()?'꾸익역 · 미래도시 열차':'🚧 꾸익역 · 공사 중'
+stationTrip.disabled=!canBoardCity()
+stationTrip.title=canBoardCity()?'미래도시행 열차':stationClosedMessage
 stationTrip.onclick=()=>{el('fold').click();if(tour.visible())el('back').click()
  if(tour.trip.where()==='home'&&!walks.busy()&&!tour.trip.busy())walk(stationDoor.x,stationDoor.z,rideCity)}
 el('chart').querySelector('.legend > div')!.append(stationTrip)
@@ -775,7 +778,7 @@ function frame(){
   if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())rides.show()
   else walk(garageSpot.x,garageSpot.z,rides.show)
  }}:undefined
- const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:'미래도시행 열차 타기',run:rideCity}:undefined
+ const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
  action=unavailable?undefined:
