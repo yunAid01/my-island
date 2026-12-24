@@ -1,3 +1,4 @@
+import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
@@ -53,6 +54,10 @@ function plot(p){
 function settlement(s){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
+ if(Object.hasOwn(s,'attendance')){
+  if(!validAttendance(s.attendance))return false
+  keys.push('attendance')
+ }
  if(Object.hasOwn(s,'starlight')){
   if(!validStarlight(s.starlight))return false
   keys.push('starlight')

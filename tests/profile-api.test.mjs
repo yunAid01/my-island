@@ -132,3 +132,8 @@ test('optional starlight keepsakes preserve the old profile wire format and reje
   assert.equal(validProfile({...state,home:{...state.home,starlight}},0),false)
  }
 })
+test('optional cumulative attendance validates earned gifts and leaves legacy saves valid',()=>{
+ assert.equal(validProfile(state,0),true)
+ assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:7,claims:1}}},0),true)
+ assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:1,claims:7}}},0),false)
+})

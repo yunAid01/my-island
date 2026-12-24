@@ -41,18 +41,35 @@ try{
   assert.equal(await panel.locator('.wish').isDisabled(),true)
   assert.match(await panel.locator('.status').innerText(),/소원을 빌었어요/)
   await page.screenshot({path:dir+'/'+width+'-wish.png'})
+  await panel.locator('.attendance-stamp').click()
+  assert.equal(await panel.locator('.attendance-stamp').isDisabled(),true)
+  assert.match(await panel.locator('.attendance-count').textContent(),/1일/)
   await page.clock.setFixedTime(when+10*3600000)
   await page.waitForFunction(()=>document.querySelector('#lifeCalendar .wish').textContent==='별빛 조각 받기')
   await panel.locator('.wish').click()
   assert.match(await panel.locator('.stash').innerText(),/1개/)
   assert.equal(await panel.locator('.wish').isDisabled(),true)
   await page.screenshot({path:dir+'/'+width+'-claim.png'})
+  await panel.locator('.attendance-stamp').click()
+  assert.match(await panel.locator('.attendance-count').textContent(),/2일/)
+  if(width===1280){
+   for(let i=2;i<7;i++){
+    await page.clock.setFixedTime(when+i*3*86400000)
+    await page.waitForFunction(()=>!document.querySelector('#lifeCalendar .attendance-stamp').disabled)
+    await panel.locator('.attendance-stamp').click()
+   }
+   const gift=panel.locator('.attendance-gift').first()
+   await gift.getByRole('button',{name:'받기'}).click()
+   assert.equal(await gift.getByRole('button',{name:'간직했어요'}).isDisabled(),true)
+   await gift.scrollIntoViewIfNeeded()
+   await page.screenshot({path:dir+'/'+width+'-attendance.png'})
+  }
   const rect=await panel.boundingBox()
   assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width&&rect.y+rect.height<=height)
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'))
-  assert.equal(saved.starlight.shards,1)
+  assert.equal(saved.starlight.shards,1);assert.equal(saved.attendance.count,width===1280?7:2);assert.equal(saved.attendance.claims,width===1280?1:0)
   assert.deepEqual(errors,[])
   await page.close()
  }
- console.log('PASS: actual game admission, map → calendar, wish, next-day reward, guest save, PC/mobile')
+ console.log('PASS: actual game admission, map → calendar, wish, next-day reward, attendance and keepsakes, guest save, PC/mobile')
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
