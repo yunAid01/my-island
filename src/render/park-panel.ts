@@ -1,5 +1,6 @@
 import {gardenSite} from '../world/park-garden-district.ts'
 import {rideNames,price,landmarks,landmark,type Landmark,type Park,type RideKind} from '../world/theme-park.ts'
+import {guideSay} from '../world/park-voices.ts'
 
 const colors=['#218574','#be534a','#68568f','#ad572a']
 const wheel=`<svg viewBox="0 0 44 44" fill="none" stroke="#884435" stroke-width="2.8" aria-hidden="true">
@@ -172,14 +173,17 @@ export function parkPanel(openBait:()=>void,online:boolean){
    lens.append(b)
   })
  }
+ // Each guide greets in their own voice; repeat visits rotate their lines.
+ const visits=new Map<number,number>()
+ function voice(site:number){const n=visits.get(site)??0;visits.set(site,n+1);return guideSay(site,n)}
  function coaster(run:()=>void){
-  dialog('별빛 롤러코스터','안전요원: 안전벨트를 확인하고 탑승하시겠어요? 성 위로 올라갔다가 바다를 가로질러요! 탑승 중 시점을 바꿀 수 있어요.')
+  dialog('별빛 롤러코스터',voice(8)+' 성 위로 올라갔다가 바다를 가로질러요! 탑승 중 시점을 바꿀 수 있어요.')
   seats()
   button('출발하기',run).dataset.coaster=''
   dismiss()
  }
  function featured(r:Landmark,run:()=>void){
-  dialog(rideNames[r.kind],'안전요원: 안전장치를 확인하고 탑승하시겠어요? '+r.blurb+' · 무료 탑승')
+  dialog(rideNames[r.kind],voice(r.site)+' '+r.blurb+' · 무료 탑승')
   seats()
   button('지금 타기',run).dataset.board=r.kind
   dismiss()
@@ -187,7 +191,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  function build(park:Park,i:number,board:()=>void,install:(kind:RideKind|null)=>void){
   const current=park.sites[i],balance=park.tickets+(current?price[current]:0)
   dialog((i+1)+'번 자리 · '+(current?rideNames[current]:'놀이기구 짓기'),current?
-   '안전요원: 탑승하시겠어요? 교체하거나 철거하면 기존 티켓 '+price[current]+'장을 전부 돌려받아요.':'범퍼카를 완주하면 점수에 따라 티켓을 받아요. 내 공원은 이 기기에 저장돼요.')
+   voice(i)+' 교체하거나 철거하면 기존 티켓 '+price[current]+'장을 전부 돌려받아요.':voice(i)+' 범퍼카를 완주하면 점수에 따라 티켓을 받아요. 내 공원은 이 기기에 저장돼요.')
   if(current){seats();button('지금 타기',board).dataset.board=current}
   for(const kind of ['wheel','carousel','ship'] as const){
    if(kind===current)continue
@@ -200,7 +204,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  }
  function race(best:number,run:()=>void,score?:number,earned=0){
   dialog(score===undefined?'범퍼카 경기장':score+'점 · 티켓 '+earned+'장 획득',
-   '안전요원: 안전벨트를 매고 출발하시겠어요? 최고 기록 '+best+'점 · 45초 동안 노란 화살표가 내 차예요. 방향키나 조이스틱으로 달려 상대 차를 들이받으면 1점! 달리면서 스페이스바나 부스트를 눌러 보세요.')
+   voice(4)+' 최고 기록 '+best+'점 · 45초 동안 노란 화살표가 내 차예요. 방향키나 조이스틱으로 달려 상대 차를 들이받으면 1점! 달리면서 스페이스바나 부스트를 눌러 보세요.')
   seats()
   button(score===undefined?'경기 시작':'한 번 더!',run).dataset.race=''
   dismiss()
@@ -235,5 +239,5 @@ export function parkPanel(openBait:()=>void,online:boolean){
   extra.append(grove,supplies);quick.append(extra)
   sync()
  }
- return {coaster,featured,views,invite,count:()=>count,angle:()=>angle,hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
+ return {voice,coaster,featured,views,invite,count:()=>count,angle:()=>angle,hud,info,action,back,hint,quick,stick,card,clear,input,routes,build,race,dialog,button,dismiss}
 }

@@ -30,6 +30,7 @@ import {parkTickets} from './park-tickets.ts'
 import {parkZoo} from './park-zoo.ts'
 import {restraint} from './ride-restraint.ts'
 import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../world/ride-boarding.ts'
+import {guideCheck,guideVoice} from '../world/park-voices.ts'
 import {parkFlowers} from './park-flowers.ts'
 import {nearTicketGuide,ticketGreeting} from '../world/park-tickets.ts'
 import {bumper} from './bumper.ts'
@@ -283,10 +284,10 @@ export function themePark(ctx:Options){
   boardShown=''
  }
  function unbuckle(){belts.forEach(b=>b.remove());belts=[];seatHomes=[]}
- function boardingHud(kind:Attraction,b:ReturnType<typeof boardingStage>,seconds:number){
+ function boardingHud(kind:Attraction,b:ReturnType<typeof boardingStage>,seconds:number,site:number){
   const name=kind==='coaster'?'롤러코스터':kind==='bumper'?'범퍼카':rideNames[kind]
   const steps=boardingSteps.map((s,i)=>(i<b.index?'✔ ':i===b.index?'▶ ':'')+(s.id==='bar'?restraintFor(kind).label:s.label)).join('  ·  ')
-  const line=b.id==='go'?name:b.id==='check'?'안전요원: '+restraintFor(kind).check:steps
+  const line=b.id==='go'?name:b.id==='check'?guideCheck(site):steps
   if(boardShown!==line){ui.hint.textContent=line;boardShown=line}
   return b.id==='go'?'':name+' 탑승 준비 · '+Math.max(1,Math.ceil(boardingPrep-seconds))+'초 뒤 출발'
  }
@@ -396,11 +397,11 @@ export function themePark(ctx:Options){
    ui.button('바다 전망 감상하기',()=>{watchGarden=true}).dataset.gardenWatch=''
    ui.dismiss()
   }else if(i===15){
-   ui.dialog('별빛 미니열차','안전요원: 귀여운 열차를 타고 22초간 공원을 구경할까요? 언제든 내리고 시점을 바꿀 수 있어요.')
+   ui.dialog('별빛 미니열차',ui.voice(15)+' 귀여운 열차를 타고 22초간 공원을 구경해요. 언제든 내리고 시점을 바꿀 수 있어요.')
    ui.button('탑승하기',()=>{world!.railway.start();world!.railway.seat.add(actor.root);actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.scale.setScalar(.65);state('rail')}).dataset.rail=''
    ui.dismiss()
   }else if(i===13){
-   ui.dialog('달빛 귀신의 집','안전요원: 18초 동안 귀여운 유령을 만나는 1인칭 산책이에요. 원하면 언제든 나올 수 있어요. 입장할까요?')
+   ui.dialog('달빛 귀신의 집',ui.voice(13)+' 18초 동안 귀여운 유령을 만나는 1인칭 산책이에요. 원하면 언제든 나올 수 있어요.')
    ui.button('입장하기',()=>{haunt??=hauntedInterior();actor.root.visible=false;state('haunt')}).dataset.haunt=''
    ui.dismiss()
   }else if(fixed)ui.featured(fixed,()=>requestRide(i,fixed.kind))
@@ -412,10 +413,10 @@ export function themePark(ctx:Options){
    ui.dismiss()
   }
   else if(i===16){
-   ui.dialog('꾸버 동물원','사육사: 기린, 코끼리, 얼룩말이 사는 초원이에요. 울타리 너머로 천천히 걸어 다니는 모습을 구경해 보세요. 먹이는 사육사만 줄 수 있어요!')
+   ui.dialog('꾸버 동물원',ui.voice(16)+' 기린, 코끼리, 얼룩말이 사는 초원이에요. 먹이는 사육사만 줄 수 있어요!')
    ui.dismiss()
   }else if(i===17){
-   ui.dialog('꽃 축제','축제 안내원: 튤립이 색색으로 줄지어 피었어요! 가운데 커다란 튤립 앞에서 사진도 찍고, 화단 사이 길을 따라 산책해 보세요.')
+   ui.dialog('꽃 축제',ui.voice(17)+' 화단 사이 길을 따라 산책해 보세요.')
    ui.dismiss()
   }
   else if(i===6)refreshment()
@@ -534,7 +535,7 @@ export function themePark(ctx:Options){
   }
   const i=nearTree(p),fixed=landmark(target)
   const host=nearHost(),staff=nearStaff()
-  ui.action.textContent=watchGarden?'전망 감상 마치기':watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearTicketGuide(p)?'매표소 안내원 대화':staff?'안전요원에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
+  ui.action.textContent=watchGarden?'전망 감상 마치기':watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearTicketGuide(p)?'매표소 안내원 대화':staff?guideVoice(staff.site).name+'에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
    fixed?rideNames[fixed.kind]+' 타기':
    target===gardenSite.site?'바람꽃 정원 감상':target===petParkSite.site?'어린이동산 구경하기':target===16?'동물원 구경하기':target===17?'꽃 축제 둘러보기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
@@ -708,7 +709,7 @@ export function themePark(ctx:Options){
    for(const r of riders)r.ridePose(rideClock,identity,board.sit)
    walkIn(board,parkGoal(8))
    belts.forEach(b=>b.close(board.bar))
-   const prep=boardingHud('coaster',board,rideTime)
+   const prep=boardingHud('coaster',board,rideTime,8)
    ui.info.textContent=prep||Math.round(ride.speed*3.6)+' km/h · '+riders.length+'인'
    if(ride.done){stand(8);message('한 바퀴 완주!')}
   }else if(mode==='ride'){
@@ -720,7 +721,7 @@ export function themePark(ctx:Options){
    }
    walkIn(board,parkGoal(target))
    belts.forEach(b=>b.close(board.bar))
-   const prep=boardingHud(playing,board,rideTime)
+   const prep=boardingHud(playing,board,rideTime,target)
    if(prep)ui.info.textContent=prep
    else if(ui.info.textContent.includes('탑승 준비'))ui.info.textContent=rideNames[playing as RideKind]+' · '+riders.length+'인'
    actor.root.getWorldPosition(focus)
