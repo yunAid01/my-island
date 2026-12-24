@@ -1,3 +1,4 @@
+import {validRods,type RodRack} from './fishing-rods.ts'
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
 import {validBait,consumeBait,type BaitStock} from './bait.ts'
@@ -29,7 +30,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[]
+ rodRack?:RodRack,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[]
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -45,6 +46,7 @@ export function settlement(data:string|null):Settlement{
   // The single-device save includes both gardens. They never enter an online home.
   const {localYards,localFires,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
+  if(!validRods(v.rodRack))delete v.rodRack
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit

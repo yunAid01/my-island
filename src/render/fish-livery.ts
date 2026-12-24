@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {extraFish} from '../world/fish-expansion.js'
 import type {fishForms} from './fish-forms.ts'
 
 export type Kind=keyof typeof fishForms
@@ -28,7 +29,8 @@ const motifs=[
  /연어|송사리|피라미|농어|숭어|대구|정어리|번개/
 ]
 export function livery(name:string,color:number){
- const kind=families.find(([pattern])=>pattern.test(name))?.[1]??'trout'
+ const extra=extraFish.find(f=>f.name===name)
+ const kind=(extra?.kind as Kind|undefined)??families.find(([pattern])=>pattern.test(name))?.[1]??'trout'
  const palette=palettes.find(([pattern])=>pattern.test(name))
  let code=17
  for(const ch of name)code=(Math.imul(code,131)+ch.charCodeAt(0))>>>0

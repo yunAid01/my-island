@@ -6,7 +6,7 @@ import {fishGuide} from '../src/world/fish-guide.ts'
 
 test('a silhouette hints at actual hours, island and lengths without disclosing its name',()=>{
  const entries=catalog({},[{}],'guide')
- assert.equal(entries.length,108)
+ assert.equal(entries.length,144)
  for(const row of entries){
   const card=fishGuide(row,false)
   assert.equal(card.known,false)

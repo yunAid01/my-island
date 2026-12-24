@@ -1,3 +1,4 @@
+import {rods,buyRod,equipRod,ownsRod} from '../world/fishing-rods.ts'
 import {fruits,type FruitKind} from '../world/snack.ts'
 import {visitShop} from './shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
@@ -101,6 +102,14 @@ export function provisions(ctx:Shop){
   explanation.textContent='희귀 확률은 물고기를 실제로 낚았을 때 기준이야. 던질 때 선택한 미끼 하나가 소모돼.'
   explanation.style.cssText='font-size:12px;line-height:1.5;color:#83552d'
   menu.append(explanation)
+  for(const rod of rods){
+   const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
+   const item=row('',rod.name,(rod.window?'입질 여유 +'+rod.window.toFixed(2)+'초':'기본 장비')+(owned?' · 보유':' · '+rod.cost+'마일'))
+   button(item,active?'사용 중':owned?'장착':'구매 · 장착','rod',rod.id,()=>{
+    if(ctx.locked()||!(owned?equipRod(home,rod.id):buyRod(home,rod.id)))return paint('잔액과 저장 상태를 확인해 줘.')
+    ctx.save();paint(rod.name+'을 장착했어!')
+   },locked||active||(!owned&&home.miles<rod.cost))
+  }
   for(const [i,f] of fruitTrees.entries()){
    const stock=home.fruit?.[i]??0
    const item=row(art[i]!,f.name+' × '+stock,'한 개 '+f.sale+'마일')
@@ -122,7 +131,7 @@ export function provisions(ctx:Shop){
  function attach(host:HTMLElement){
   const entry=document.createElement('button')
   entry.id='suppliesBtn'
-  entry.innerHTML=svg(worm)+'지렁이 사기 · 과일과 차'+svg(art[0]!)
+  entry.innerHTML=svg(worm)+'미끼 · 낚싯대 · 과일과 차'+svg(art[0]!)
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.prepend(entry)
  }

@@ -1,6 +1,7 @@
 import {ids,type Region} from './terrain.ts'
 import {islands} from './islands.ts'
 import {rareChance} from './bait.ts'
+import {extraFish} from './fish-expansion.js'
 const stock={
  home:['귤빛돔','달점농어','버들붕어','모래망둑','청보리송사리','달무리메기','조약돌복','수국금붕어','노을숭어','소라볼락','진주고래치','별사탕비단잉어'],
  lava:['불씨복','잿빛장어','홍옥놀래기','숯점돔','화산송사리','잿불아귀','용암지느러미','홍련쏠배감펭','불새비늘치'],
@@ -13,11 +14,12 @@ const stock={
  deep:['심연초롱어','푸른리본장어','검은점해마','진주복','유령가오리','눈먼동굴치','홍산호돔','심해왕실러캔스','수정투명아귀']
 } as const
 const colors=[0xf48245,0x5075b7,0xfab355,0xcb6686,0x319cb9,0x8472b4,0x90b441,0x476aa1,0xdf6244,0x468572,0xffbd32,0xb877dd]
-export const fish=ids.flatMap((region,i)=>{
+const legacyFish=ids.flatMap((region,i)=>{
  const list=region==='home'?stock.home:[...islands[region].fish,...stock[region]]
  return list.map((name,j)=>({region,name,period:j>=10?'rare':j%2?'night':'day',
   color:colors[(j+i*5)%12]!,size:14+(7*i+13*j)%47+(j>=10?32:0)}))
 })
+export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)}))]
 export function choose(id:Region,hour:number,roll:number,bait=0){
  const chance=rareChance(bait)
  const period=roll<chance?'rare':hour>=6&&hour<18?'day':'night'
@@ -34,14 +36,16 @@ export class Cast{
  readonly start:number
  readonly bite:number
  private finished=false
- constructor(start:number,roll:number){
+ private readonly bonusSeconds:number
+ constructor(start:number,roll:number,bonusSeconds=0){
+  this.bonusSeconds=bonusSeconds
   this.start=start
   this.bite=start+2.1+roll*2.8
  }
  phase(now:number){
   if(now<this.start+.7)return 'cast'
   if(now<this.bite)return 'wait'
-  return now<this.bite+1.4?'bite':'miss'
+  return now<this.bite+1.4+Math.max(0,Math.min(.54,this.bonusSeconds))?'bite':'miss'
  }
  strike(now:number){
   if(this.finished)return 'idle'

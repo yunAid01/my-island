@@ -9,6 +9,7 @@ import {nearAquarium} from '../world/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
+import {rodWindow} from '../world/fishing-rods.ts'
 import {Cast,choose,fish,record} from '../world/fishing.ts'
 import {selectedBait} from '../world/bait.ts'
 import {FishingChallenge} from '../world/fishing-challenge.ts'
@@ -195,7 +196,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!ctx.bait()){ctx.restock();return}
   castBait=quality
   actor.rotation.y=spot.yaw
-  cast=new Cast(now,Math.random())
+  cast=new Cast(now,Math.random(),rodWindow(ctx.inventory()))
   hud.classList.add('fishing')
   el('hookHint').hidden=false
  }

@@ -6,12 +6,12 @@ import {ids} from '../src/world/terrain.ts'
 import {donate} from '../src/world/fishing.ts'
 import {waterTarget,exhibit,pond,nearPond} from '../src/world/waters.ts'
 import {ground,span} from '../src/world/journey.ts'
-test('all islands offer twelve reachable species with distinct day, night and rare draws',()=>{
- assert.equal(new Set(fish.map(f=>f.name)).size,108)
+test('all islands offer sixteen reachable species with distinct day, night and rare draws',()=>{
+ assert.equal(new Set(fish.map(f=>f.name)).size,144)
  for(const id of ids){
   const seen=new Set()
   for(const hour of [5,6,18])for(let i=0;i<1000;i++)seen.add(choose(id,hour,i/1000).name)
-  assert.equal(seen.size,12,id)
+  assert.equal(seen.size,16,id)
   assert.equal(choose(id,6,.5).period,'day')
   assert.equal(choose(id,18,.5).period,'night')
   assert.equal(choose(id,21,.06).period,'rare')
