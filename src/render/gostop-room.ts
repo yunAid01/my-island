@@ -39,7 +39,7 @@ function cardArt(c:Hwatu){
   boksulCardArt({suit:['H','D','C','S'][Math.floor((c.month-1)/3)]! as 'H'|'D'|'C'|'S',rank:c.id%13+1})+
   '<small>'+ (c.double?'쌍피':c.bird?'고도리':c.ribbon==='red'?'홍단':c.ribbon==='grass'?'초단':c.ribbon==='blue'?'청단':kinds[c.kind])+'</small>'
 }
-function cardNode(id:number,action?:()=>void){
+export function cardNode(id:number,action?:()=>void){
  const c=hwatu[id]!,node=document.createElement(action?'button':'span')
  node.className='gs-card';node.style.setProperty('--tone',tones[c.month-1]!)
  node.setAttribute('aria-label',c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind]));node.title=node.getAttribute('aria-label')!
@@ -48,7 +48,7 @@ function cardNode(id:number,action?:()=>void){
  if(action&&node instanceof HTMLButtonElement){node.type='button';node.onclick=action}
  return node
 }
-export function gostopRoom(){
+export function gostopRoom(openOnline?:()=>void){
  const dialog=document.createElement('dialog');dialog.id='gostopRoom';dialog.setAttribute('aria-labelledby','gsTitle')
  dialog.innerHTML='<style>'+style+'</style><header><h2 id="gsTitle"><small>꾸버랜드 · 복슬이 카드방</small>복슬이 화투</h2><button data-exit aria-label="닫기">닫기 ×</button></header><main></main>'+rules
  document.body.append(dialog)
@@ -61,6 +61,7 @@ export function gostopRoom(){
   clearTimeout(timer);g=null;visible=-1
   content.innerHTML='<p>복슬이와 사계절을 담은 화투 한 판! 같은 기기에서 손패를 가리며 교대하거나 복슬봇과 즐겨요.</p><div class="gs-menu"></div>'
   const grid=content.querySelector('.gs-menu')!
+  if(openOnline)grid.append(button('온라인 친구와 · 서로 다른 기기',()=>{close();openOnline()}))
   for(const n of [2,3] as const)for(const h of [1,n])grid.append(button((n===2?'맞고 · 2인':'고스톱 · 3인')+(h===1?' · 복슬봇과':' · 번갈아 하기'),()=>{
    humans=h;visible=h===1?0:-1;g=startGostop(n);render()
   }))

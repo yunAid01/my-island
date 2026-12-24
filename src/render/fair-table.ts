@@ -1,4 +1,5 @@
 import {gostopRoom} from './gostop-room.ts'
+import {onlineCardRoom} from './online-card-room.ts'
 import {standardCardRoom} from './standard-card-board.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
@@ -9,8 +10,9 @@ import {cover,portrait} from './fair-toys.ts'
 const eye='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/></svg>'
 const gameIds=Object.keys(games) as TableGame[]
 
-export function fairTable(role:number|null){
- const session=tableSession(role),standard=standardCardRoom(),gostop=gostopRoom()
+export function fairTable(role:number|null,token=''){
+ const online=role!==null&&token?onlineCardRoom(token,role):null
+ const session=tableSession(role),standard=standardCardRoom(online?()=>online.open():undefined),gostop=gostopRoom(online?()=>online.open():undefined)
  const modal=document.createElement('dialog')
  modal.id='fairTable';modal.setAttribute('aria-labelledby','faTitle')
  modal.innerHTML='<style>'+fairStyle+'</style><div class="fa-head"><h2 id="faTitle"></h2>'+
@@ -27,6 +29,7 @@ export function fairTable(role:number|null){
    '<div class="fa-games" role="group" aria-label="게임 고르기">'+
    gameIds.map(name=>'<button data-game="'+name+'">'+cover[name]+games[name]+'</button>').join('')+'</div>'+
    '<div class="fa-detail" aria-live="polite"></div><button data-standard class="fa-primary">복슬이 트럼프 카드룸</button><button data-gostop class="fa-primary">복슬이 화투 · 고스톱/맞고</button>'+
+   (online?'<button data-onlinecards class="fa-primary">온라인 카드방 · 서로 다른 기기</button>':'')+
    '<div class="fa-cut">한 기기에서</div><div class="fa-count" role="group" aria-label="참가 인원">'+
    [1,2,3,4].map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
    '<button data-local class="fa-primary"></button>'+
@@ -145,6 +148,7 @@ export function fairTable(role:number|null){
   if('cancel'in d)return cancel()
   if('confirm'in d)return leave()
   if(!question.hidden)return
+  if('onlinecards'in d){if(session.view().mode==='idle'){close();online?.open()}return}
   if('gostop'in d){if(session.view().mode==='idle'){close();gostop.open()}return}
   if('standard'in d){if(session.view().mode==='idle'){close();standard.open()}return}
   if('close'in d||'leave'in d)return requestExit()

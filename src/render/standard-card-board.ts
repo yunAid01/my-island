@@ -161,7 +161,7 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom .bc-hand>.bc-card.selected+.bc-card.selected{margin-left:-2px}
 #standardCardRoom .bc-hand>.bc-card[data-order]::after{content:attr(data-order);position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#ffd45e;color:#6a4a16;font:900 12px/22px system-ui;text-align:center;box-shadow:0 2px #c99c5c;transform:none}
 @media(prefers-reduced-motion:reduce){#standardCardRoom .bc-hand>.bc-card{transition:none;animation:none!important}#standardCardRoom .bc-seat.active em{animation:none}}`
-export function standardCardRoom(){
+export function standardCardRoom(openOnline?:()=>void){
  const dialog=document.createElement('dialog')
  dialog.id='standardCardRoom'
  dialog.setAttribute('aria-labelledby','bc-title')
@@ -207,6 +207,7 @@ export function standardCardRoom(){
   if(!round){
    main.append(guide('안녕! 한 기기로 두 사람이 번갈아 플레이하는 게임이에요. 종목을 고르면 규칙을 알려줄게요. 실제 돈·마일리지 내기 없이 승패만 즐겨요.'))
    const grid=document.createElement('div');grid.className='bc-grid'
+   if(openOnline)button(grid,'온라인 친구와 · 서로 다른 기기',()=>{dialog.close();openOnline()},'online')
    for(const [mode,name] of modes)button(grid,name,()=>begin(mode),mode)
    button(grid,'복슬이 타로 · 오늘의 카드',()=>{dialog.close();(tarot??=boksulTarotRoom()).open()},'tarot')
    main.append(grid,block('복슬이 카드',cards([{rank:2,suit:'H'},{rank:11,suit:'C'},{rank:12,suit:'D'},{rank:13,suit:'S'},{rank:0,suit:'J'}])))
