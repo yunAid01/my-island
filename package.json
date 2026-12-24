@@ -9,7 +9,12 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:render": "node --experimental-strip-types --test tests/render/*.test.mjs",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "verify": "npm run typecheck && npm test && npm run test:render && npm run build",
+    "verify:browser": "npm run verify && node tools/check.mjs",
+    "verify:visual": "npm run build && node tools/visual-review.mjs",
+    "verify:work": "npm run build && node tools/work-direction-check.mjs",
+    "verify:park": "node tools/park-social-check.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

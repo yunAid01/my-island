@@ -371,7 +371,7 @@ export function botta(scene:T.Scene,friendship?:Friendship){
    const speaking=open()&&(beat?h.id===beat.id:i===current)
    const pulse=Math.sin(time*(2.06+.157*i)+i*1.76)
    const age=elapsed-(responded&&beat?2.55:0)
-   const playful=!open()&&(path.kind==='bonk'||path.kind==='laugh')
+   const playful=!open()&&(['bonk','laugh','surprised','chat','listen'].includes(path.kind))
    const accent=speaking?Math.max(0,Math.sin(Math.PI*Math.min(1,age/2.4))):playful?.72:0
    const walking=path.moving&&!open()
    const gaze=pair?(i%2?-.63:.63):speaking||dist<1.87?Math.atan2(p.x-path.x,p.z-path.z):path.yaw+.103*pulse
@@ -394,6 +394,10 @@ export function botta(scene:T.Scene,friendship?:Friendship){
     bones[4]!.rotation.x=-.7+.5*Math.sin(time*5)
    }else if(host.hammer)host.hammer.visible=false
    if(playful&&path.kind==='laugh')actor.rotation.z+=.1*Math.sin(time*6)
+   if(playful&&path.kind==='surprised'){
+    actor.position.y+=.2*Math.abs(Math.sin(time*7));actor.rotation.x-=.21;portrait.material=face
+    bones[3]!.rotation.x=-.5;bones[4]!.rotation.x=-.5
+   }else if(playful&&path.kind==='listen')actor.rotation.x+=.08*Math.sin(time*3)
   }
   if(!near||open())return
   const side=p.x<near.x?-1:1

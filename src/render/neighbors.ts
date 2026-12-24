@@ -306,7 +306,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    const social=!facing&&!partnerHere?together.kind:undefined
    const seated=!!social&&['tea','chat','listen','laugh'].includes(social)
-   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing),!snack&&(facing&&now<talkingUntil||social==='chat'||social==='laugh'),cue)
+   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing||social==='wave'),!snack&&(facing&&now<talkingUntil||social==='chat'||social==='laugh'),cue)
    if(seated){
     rig.sit()
     rig.head.rotation.x+=social==='listen'?.13*Math.sin(t*3):social==='laugh'?.15*Math.sin(t*7):0

@@ -1,4 +1,5 @@
 import {axeReach} from '../world/island-trees.ts'
+import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
 import type {islandForest} from './island-forest.ts'
@@ -98,9 +99,9 @@ export function workshop(ctx:Host){
  function tendVilla(type:'plant'|'water'|'harvest'|'chop',spot:{x:number,z:number},apply:()=>string|undefined){
   if(working()||ctx.onHome())return
   const region=ctx.region(),seed=ctx.variant(),seat=ctx.active(),reach=type==='chop'?axeReach:1.34
-  move(spot.x,spot.z,reach,()=>{
+  approachWork(spot.x,spot.z,reach,()=>{
    if(working()||region!==ctx.region()||seed!==ctx.variant()||seat!==ctx.active())return
-   if(distance(spot.x,spot.z+reach)>.12){ctx.notice(type==='chop'?'나무 앞을 비워 줘.':'밭 앞을 비워 줘.');return}
+   if(!atWorkReach(ctx.player().position,spot,reach)){ctx.notice(type==='chop'?'나무 앞을 비워 줘.':'밭 앞을 비워 줘.');return}
    const note=apply()
    if(!note)return
    villaNote=note;harvested=undefined;pending=undefined
@@ -175,6 +176,19 @@ export function workshop(ctx:Host){
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
  }
+ function approachWork(x:number,z:number,reach:number,arrive:()=>void){
+  const actor=ctx.player(),target={x,z}
+  const stance=workStance(actor.position,target,reach)
+  const ready=()=>{
+   if(actor!==ctx.player()||!atWorkReach(actor.position,target,reach)){
+    ctx.notice('작업할 자리가 막혔어. 조금 옮겨서 다시 해 봐.');return
+   }
+   actor.rotation.y=Math.atan2(x-actor.position.x,z-actor.position.z)
+   arrive()
+  }
+  if(stance.inPlace){ctx.reset();ready()}
+  else ctx.walk(stance.x,stance.z,ready)
+ }
  const riceBlocked=(i:number)=>!!ctx.garden&&i<bedsPerField&&seed===rice
  function pond(){patch=1;show(0)}
  function act(a:Action){
@@ -194,9 +208,8 @@ export function workshop(ctx:Host){
    if(farm){
     patch=Math.floor(i/bedsPerField)
     const pos=ctx.player().position,[x,z]=plotCenters[i]!
-    if(Math.hypot(pos.x-x,pos.z-z-1.34)>.12){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
+    if(!atWorkReach(pos,{x,z},1.34)){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
     if(ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
-    pos.x=x;pos.z=z+1.34
    }
    pending=farm?{i,old:{...s.plots[i]!}}:undefined
    if(farm&&ctx.garden&&i<bedsPerField){
@@ -220,12 +233,12 @@ export function workshop(ctx:Host){
   }
   if(type==='chop'){
    const [x,z]=trees[i]!
-   move(x*span,z*span,2.04,begin)
+   approachWork(x*span,z*span,2.04,begin)
   }else if(type==='upgrade')approachHouse(i,begin)
   else if(type==='build')move(site.x,site.z,4.71,begin)
   else{
    const [x,z]=plotCenters[i]!
-   move(x,z,1.34,begin)
+   approachWork(x,z,1.34,begin)
   }
  }
  function expandEast(){
@@ -244,9 +257,9 @@ export function workshop(ctx:Host){
  function care(type:Task){
   const i=cell,{x,z}=bedSites[i]!
   panel.close()
-  move(x,z,1.34,()=>{
+  approachWork(x,z,1.34,()=>{
    const p=ctx.player().position
-   if(Math.hypot(p.x-x,p.z-z-1.34)>.12){ctx.notice('밭 앞을 비워 줘.');return}
+   if(!atWorkReach(p,{x,z},1.34)){ctx.notice('밭 앞을 비워 줘.');return}
    if(ctx.profile?.locked()||(ctx.garden&&!ctx.profile?.ready())){ctx.notice('저장 상태를 확인해 줘.');return}
    previousMeadow=structuredClone(s.meadow)
    if(!tend(s,type,i,seed,farmTime()+(type==='water'?farmContact*1000:0))){
@@ -298,9 +311,9 @@ export function workshop(ctx:Host){
   if(page!==grovePage||!orchardSites[i]||(type!=='plant'&&type!=='pick'&&type!=='store'&&type!=='chop'))return
   const [x,z]=orchardSites[i],d=type==='chop'?2.04:1.34
   panel.close()
-  move(x,z,d,()=>{
+  approachWork(x,z,d,()=>{
    if(!ctx.onHome()||ctx.profile?.locked()||working())return
-   if(distance(x,z+d)>.12||type==='plant'&&ctx.people().some(p=>Math.hypot(p.x-x,p.z-z)<.8)){
+   if(!atWorkReach(ctx.player().position,{x,z},d)||type==='plant'&&ctx.people().some(p=>Math.hypot(p.x-x,p.z-z)<.8)){
     ctx.notice('나무 앞을 비워 줘.');return
    }
    const error=orchardAction(s,type,i,treeKind,Date.now())

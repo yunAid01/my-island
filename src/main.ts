@@ -86,6 +86,7 @@ import {fishingPool} from './render/pond.ts'
 import {fishing} from './render/fishing.ts'
 import {walkCamera} from './render/walk-camera.ts'
 import {viewYaw,walkingAxes} from './world/view.ts'
+import {angleDelta,frontWorkView} from './world/work-stance.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {petTeams} from './render/pet-teams.ts'
@@ -566,7 +567,7 @@ const farView=new T.Vector3(0,18,20)
 const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
 const residentsBtn=el('residents'),leapBtn=el('leap'),tipsEl=el('tips'),gameEl=el('game'),noteEl=el('note')
 const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
-let slowDraw=false
+let slowDraw=false,workViewMix=0,workViewAngle=0
 function frame(){
  const dialogOpen=!!document.querySelector('dialog[open]')
  quality.frame(performance.now(),!document.hidden&&!dialogOpen&&!localMap.opened()&&!tour.trip.busy())
@@ -887,17 +888,23 @@ function frame(){
  target.lerp(focus,1-Math.exp(-(walks.busy()?elapsed:dt)*5))
  lens.position.copy(target)
  const offset=orbit.angles()
- closeView.set(Math.sin(viewYaw+offset.yaw),Math.tan(Math.PI/6+offset.pitch),Math.cos(viewYaw+offset.yaw)).normalize()
- farView.set(Math.sin(offset.yaw),Math.tan(Math.atan2(18,20)+offset.pitch),Math.cos(offset.yaw)).setLength(Math.hypot(18,20))
+ const workingView=!!task.action&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion||angler.casting()
+ const baseYaw=(close?viewYaw:0)+offset.yaw
+ if(workingView){
+  const goal=frontWorkView(p.rotation.y,baseYaw)
+  if(workViewMix<.001)workViewAngle=goal
+  else workViewAngle+=angleDelta(goal,workViewAngle)*(1-Math.exp(-7*elapsed))
+ }
+ workViewMix=T.MathUtils.damp(workViewMix,workingView?1:0,5,elapsed)
+ const workTurn=angleDelta(workViewAngle,baseYaw)*workViewMix
+ const closeYaw=viewYaw+offset.yaw+workTurn,farYaw=offset.yaw+workTurn
+ closeView.set(Math.sin(closeYaw),Math.tan(Math.PI/6+offset.pitch),Math.cos(closeYaw)).normalize()
+ farView.set(Math.sin(farYaw),Math.tan(Math.atan2(18,20)+offset.pitch),Math.cos(farYaw)).setLength(Math.hypot(18,20))
  if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect)*(vehicle==='dragon'?1.26:1))
  else lens.position.add(farView)
  let aim=target
  if(task.construction!==undefined)aim=frameConstruction(lens,target,task.construction,walkLens.aspect)
- else if(task.action&&!farmAction(task.action)){
-  const ease=T.MathUtils.smoothstep(task.dt,0,.35)*(1-T.MathUtils.smoothstep(task.dt,1.28,1.65))
-  scratchA.set(-.87,.48,.43).multiplyScalar(Math.max(10,8/walkLens.aspect)).add(target)
-  lens.position.lerp(scratchA,ease)
- }
+
  if(shot){
   const {point,view}=shot
   // Arc around the speaker as the second visitor arrives, keeping a steady focal distance.
@@ -925,7 +932,8 @@ function frame(){
   const eye=scratchA.set(p.position.x,p.position.y+1.24+joy.lift*.42,p.position.z)
   const focusAim=scratchB.copy(target).lerp(eye,joy.focus)
   const distance=Math.max(5.4,4.3/walkLens.aspect)
-  const from=scratchC.set(eye.x+.46*distance,eye.y+.23*distance,eye.z+.86*distance)
+  const facing=frontWorkView(p.rotation.y,viewYaw+offset.yaw)
+  const from=scratchC.set(eye.x+Math.sin(facing)*distance,eye.y+.23*distance,eye.z+Math.cos(facing)*distance)
   lens.position.lerp(from,joy.focus)
   lens.lookAt(focusAim)
  }else if(trick&&!task.action&&!angler.busy()){

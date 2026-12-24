@@ -63,3 +63,9 @@ test('the legacy settlement anchor coordinates and rare slots are unchanged',()=
   assert.deepEqual(settle(id,seed).wild.map(({x,z,rare})=>({x,z,rare})),legacy)
  }
 })
+
+
+test('the world spawn API itself returns no creatures on the peaceful main island',()=>{
+ for(const seed of [0,1,4,9,23,50,99,255])assert.deepEqual(fieldSpawns('home',seed),[])
+ for(const id of ids.slice(1))assert.equal(fieldSpawns(id,0).length,14,id)
+})

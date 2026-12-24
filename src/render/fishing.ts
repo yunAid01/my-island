@@ -1,4 +1,5 @@
-import {catchSize,catchBonus} from "../world/fish-guide.ts"
+import {catchSize,catchBonus,catchMileageRange} from "../world/fish-guide.ts"
+import {bonusMileage} from '../world/mileage.ts'
 import {castShortcut} from '../world/cast-quick.ts'
 import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
@@ -78,7 +79,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   record(log.book(),f.name,cm)
   harvested('fish')
   const saved=log.save()
-  el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · +'+miles+'마일'+(saved?'':' · 저장 실패')
+  el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · '+(bonusMileage(catchMileageRange(f.period,first),miles)?'대박! ':'')+'+'+miles+'마일'+(saved?'':' · 저장 실패')
  }
  function atDesk(){
   const p=player().position
@@ -215,10 +216,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
    const level=kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
    catchAge=phase==='caught'?t-start:-1
-   if(catchAge>=0){
-    const delta=Math.atan2(Math.sin(.49-yaw),Math.cos(.49-yaw))
-    actor.rotation.y=yaw+delta*T.MathUtils.smoothstep(catchAge,.22,.86)
-   }
+
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
    rod(actor,phase,packet.seconds,level,color,distance,species,net,insect)
    if(cast){

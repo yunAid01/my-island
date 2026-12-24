@@ -1,4 +1,4 @@
-import type {IslandId} from './islands.ts'
+import type {Region} from './terrain.ts'
 import {fieldMonster,fieldFooting} from './field-monsters.ts'
 import {ground} from './journey.ts'
 import {harbor} from './harbor.ts'
@@ -11,7 +11,8 @@ import {forgeReserved,forgeSite} from './forge-site.ts'
 type Wild=ReturnType<typeof settle>['wild'][number]
 export type FieldSpawn=Wild&{patrol:number}
 const cache=new Map<string,FieldSpawn[]>()
-export function fieldSpawns(id:IslandId,seed:number):readonly FieldSpawn[]{
+export function fieldSpawns(id:Region,seed:number):readonly FieldSpawn[]{
+ if(id==='home')return []
  const key=id+'/'+seed,hit=cache.get(key)
  if(hit)return hit
  const {residents,wild}=settle(id,seed),trees=islandTrees(id,seed),port=harbor(id,seed)
