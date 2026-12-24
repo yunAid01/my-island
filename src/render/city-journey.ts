@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {kit,signBoard,type Kit} from './city-kit.ts'
 import {cityTrain,panTop} from './city-train.ts'
+import {islandGround,islandHeight,mountainRange,movingSea,ricePaddies,type Flat} from './journey-scenery.ts'
 
 // The rail trip between 꾸익역 and 미래도시 중앙역, staged like a voyage:
 // a country platform, island fields, a long viaduct over the sea and the
@@ -38,17 +39,21 @@ function fence(k:Kit,x0:number,x1:number,z:number){
  for(let x=x0;x<=x1;x+=2.2)k.box(wood,x,.45,z,.1,.9,.1)
  for(const y of [.35,.75])k.box(0xb68a62,(x0+x1)/2,y,z,x1-x0,.07,.05)
 }
-function tree(k:Kit,x:number,z:number,s:number,kind:number){
- k.cyl(0x8a6542,x,.85*s,z,.17*s,1.7*s,7,.75)
- if(kind%3===2){for(let i=0;i<3;i++)k.cyl(0x3f8a5e,x,(1.6+i*1.1)*s,z,(1.4-i*.38)*s,1.5*s,8,.05);return}
+function tree(k:Kit,x:number,z:number,s:number,kind:number,y=0){
+ k.cyl(0x8a6542,x,y+.85*s,z,.17*s,1.7*s,7,.75)
+ if(kind%3===2){for(let i=0;i<3;i++)k.cyl(0x3f8a5e,x,y+(1.6+i*1.1)*s,z,(1.4-i*.38)*s,1.5*s,8,.05);return}
  const c=kind%3===1?[0xf4a6bd,0xf8c3d2]:[leaf,0x5fae6c]
- k.ball(c[0]!,x,2.6*s,z,1.3*s,1.1*s,1.3*s,9);k.ball(c[1]!,x+.6*s,2.3*s,z+.4*s,.85*s,.75*s,.85*s,8);k.ball(c[0]!,x-.2*s,3.3*s,z-.2*s,.75*s,.65*s,.75*s,8)
+ k.ball(c[0]!,x,y+2.6*s,z,1.3*s,1.1*s,1.3*s,9);k.ball(c[1]!,x+.6*s,y+2.3*s,z+.4*s,.85*s,.75*s,.85*s,8);k.ball(c[0]!,x-.2*s,y+3.3*s,z-.2*s,.75*s,.65*s,.75*s,8)
 }
+// Ground that must stay level: the line, crop fields, paddies, the crossing lane and the station yard.
+const flats:readonly Flat[]=[{x0:-95,x1:coastA,z0:-6,z1:6},{x0:5,x1:87,z0:-37,z1:-7},{x0:6,x1:64,z0:9,z1:38},{x0:71,x1:77,z0:-24,z1:24},{x0:-6,x1:16,z0:-2,z1:11}]
+const ground=(x:number,z:number)=>islandHeight(x,z,coastA,flats)
 const rand=(i:number)=>((sin(i*12.9898+4.1)*43758.5453)%1+1)%1
 
 function island(k:Kit,root:T.Object3D){
  // Island ground ends at a cliff and a pale beach before the sea viaduct.
- k.box(grass,(coastA-60)/2,-.5,0,coastA+60,1,160)
+ root.add(islandGround(-95,coastA-1,-110,110,coastA,flats))
+ root.add(ricePaddies(10,13,5,3,7.6))
  k.box(0xe9d7a8,coastA-2,-.6,0,6,1.2,160)
  k.box(0xb59a7a,coastA+1.4,-2,0,2.4,3.2,160)
  // Fields north of the line: alternating crop strips with furrows.
@@ -81,12 +86,12 @@ function island(k:Kit,root:T.Object3D){
  for(let i=0;i<46;i++){
   const x=-30+rand(i)*118,z=i%2?15+rand(i+9)*30:-38-rand(i+3)*34
   if(Math.abs(x-lx)<5||Math.abs(x-fx)<6&&Math.abs(z-fz)<6)continue
-  tree(k,x,z,.8+rand(i+5)*.6,i)
+  if(x>5&&x<65&&z>8&&z<40)continue
+  tree(k,x,z,.8+rand(i+5)*.6,i,ground(x,z)-.1)
  }
- for(let i=0;i<60;i++)k.ball([0xf27e8a,0xffd56a,0xfff4e2,0xb38ae8][i%4]!,-20+rand(i+40)*100,.15,8+rand(i+70)*14,.18,.12,.18,6)
+ for(let i=0;i<60;i++){const x=-30+rand(i+40)*34,z=8+rand(i+70)*16;k.ball([0xf27e8a,0xffd56a,0xfff4e2,0xb38ae8][i%4]!,x,ground(x,z)+.15,z,.18,.12,.18,6)}
  // Hills and snow-capped peaks give the island a horizon.
- for(let i=0;i<6;i++)k.ball(0x86b87a,-20+i*24,-4,-70-rand(i)*10,18,10+rand(i+2)*6,12,12)
- for(let i=0;i<4;i++){const x=-10+i*30;k.cyl(0x9fb0b8,x,9,-130,18,18,10,.04);k.cyl(0xf4f8fb,x,15.5,-130,5,5,10,.04)}
+ root.add(mountainRange(-90,260,-118,56,30))
  // 꾸익역: low platform, canopy on posts, bench, flower tubs and the sign.
  const px=country
  k.box(stone,px,.45,2.9,16,.9,2.6)
@@ -119,8 +124,10 @@ function island(k:Kit,root:T.Object3D){
 }
 
 function seaCrossing(k:Kit,root:T.Object3D){
- const sea=new T.Mesh(new T.PlaneGeometry(700,500),new T.MeshStandardMaterial({color:0x4fb2c7,roughness:.18,metalness:.05}))
- sea.rotation.x=-PI/2;sea.position.set(journeyLength/2,-3.2,0);sea.name='journey-sea';root.add(sea)
+ const piers:[number,number][]=[];for(let x=coastA+6;x<coastB;x+=9)piers.push([x,0])
+ piers.push([130,-34])
+ const water=movingSea(700,500,journeyLength/2,-3.2,[coastA+1,coastB],piers)
+ root.add(water.sea)
  // Viaduct deck with parapets, piers and arches rising out of the water.
  const len=coastB-coastA,cx=(coastA+coastB)/2
  k.box(0xd9d2c2,cx,-.4,0,len+2,.8,4.6)
@@ -141,6 +148,7 @@ function seaCrossing(k:Kit,root:T.Object3D){
   k.box(0xfffdf6,x+.7,0,z,1.4,4,.03,0,0,.0);k.box(0xfffdf6,x-.5,-.5,z,.9,3,.03)
  }
  for(let i=0;i<6;i++)k.cyl(i%2?0xe8585a:0xffd36a,coastA+10+i*12,-2.9,i%2?9:-9,.3,.7,8,.4)
+ return water.time
 }
 
 function city(k:Kit,root:T.Object3D){
@@ -174,7 +182,7 @@ export function cityJourney(){
  const sky=new T.HemisphereLight(0xfff7e7,0xa8c6d8,2.1),sun=new T.DirectionalLight(0xffead5,2.3)
  sun.position.set(-20,40,30);scene.add(sky,sun)
  const k=kit()
- const mill=island(k,scene);seaCrossing(k,scene);city(k,scene)
+ const mill=island(k,scene),seaTime=seaCrossing(k,scene);city(k,scene)
  track(k,-30,journeyLength+20);catenary(k,-28,journeyLength+14)
  scene.add(k.mesh('journey-world'))
  // Windmill: a tapered tower with a cap, and blades on their own hub.
@@ -202,6 +210,7 @@ export function cityJourney(){
    const x=inbound?country+cityStop-at(u):at(u)
    train.position.x=x;train.rotation.y=inbound?PI:0
    hub.rotation.z=t*1.2
+   seaTime.value=t
    gulls.forEach((g,i)=>{const a=t*.4+i*1.05;g.position.set(134+cos(a)*(10+i*2),5+i*.6+sin(t*1.3+i)*.4,sin(a)*(8+i));g.rotation.y=-a;g.rotation.z=sin(t*3+i)*.25})
    // Four shots chosen by where the train is: platform, fields, sea viaduct, station.
    const stage=x<country+30?0:x<coastA?1:x<coastB?2:3
