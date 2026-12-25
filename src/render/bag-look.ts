@@ -59,6 +59,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #questPages#questPages .nextStop{background:none;border:0;color:#8a7359;text-align:center}
 #avatarPicker#avatarPicker{padding:18px 24px}
 #avatarPicker#avatarPicker .title{padding:0 8px}
+#avatarPicker#avatarPicker .title>svg{width:46px;height:46px;flex:none}
 #avatarPicker#avatarPicker .title button{background:${stone};color:${ink}}
 #avatarPicker#avatarPicker .mirror{border-radius:44% 44% 38% 38%/30% 30% 24% 24%}
 #avatarPicker#avatarPicker .roster button{border-radius:14px}

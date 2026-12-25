@@ -8,6 +8,7 @@ import {angling,fightReach,type Fight} from '../angling/angling.ts'
 import {laneFor} from '../angling/fishing-view.ts'
 import {farSetting,nearSetting} from './setting.ts'
 import {themes} from './themes.ts'
+import {arenaWeather} from './weather.ts'
 import {arenaBed,arenaSky,arenaWater} from './water.ts'
 
 export type Angler={root:T.Group,animate:(t:number,walk:number,wave:boolean)=>void,cast:(packet?:FishingPose)=>void}
@@ -27,11 +28,15 @@ function stage(region:Region){
  let rod:ReturnType<typeof angling>|undefined
  // One piece a frame, so walking up to the water never stutters.
  const steps=[()=>void scene.add(nearSetting(theme)),()=>void scene.add(farSetting(theme)),...pick.map(school),()=>{rod=angling(scene)}]
- return {scene,steps,rod:(...args:Parameters<ReturnType<typeof angling>>)=>rod!(...args),light(night:number){
-  sun.intensity=2.5-1.7*night;fill.intensity=1.7-.75*night;sun.color.setHex(0xfff3da).lerp(new T.Color(0x9db9ff),night)
-  water.dim.value.setRGB(1-.72*night,1-.6*night,1-.36*night);sky.dim.value.copy(water.dim.value);scene.fog!.color.setHex(theme.haze).multiply(water.dim.value)
- },tick(t:number){clock.value=t;shoals.forEach(s=>s(t))}}
+ const shade=new T.Color(),falling=arenaWeather(scene,region)
+ return {scene,steps,rod:(...args:Parameters<ReturnType<typeof angling>>)=>rod!(...args),light(night:number,rain:number){
+  // Night darkens towards blue; a shower takes the sun and greys everything.
+  sun.intensity=(2.5-1.95*night)*(1-.7*rain);fill.intensity=(1.7-.95*night)*(1-.25*rain);sun.color.setHex(0xfff3da).lerp(new T.Color(0x9db9ff),night)
+  water.dim.value.setRGB(1-.86*night,1-.77*night,1-.56*night).multiply(shade.setRGB(1-.42*rain,1-.36*rain,1-.3*rain));sky.dim.value.copy(water.dim.value);scene.fog!.color.setHex(theme.haze).multiply(water.dim.value)
+ },tick(t:number,strength:number){clock.value=t;falling(t,strength);shoals.forEach(s=>s(t))}}
 }
+// The island's own hour and shower, both 0..1.
+export type ArenaSky={night:number,rain:number}
 export type FishingArena=ReturnType<typeof fishingArena>
 export function fishingArena(){
  const stages=new Map<Region,ReturnType<typeof stage>>(),lens=new T.PerspectiveCamera(42,1,.1,140),steady=lens.clone()
@@ -49,7 +54,7 @@ export function fishingArena(){
    void renderer.compileAsync(place.scene,lens).then(()=>ready.add(region),()=>ready.add(region))
    if(home)home.add(root);else root.removeFromParent()
   }}
- },draw(renderer:T.WebGLRenderer,actor:Angler,region:Region,t:number,seconds:number,gear:Gear,fight:Fight,night:number){
+ },draw(renderer:T.WebGLRenderer,actor:Angler,region:Region,t:number,seconds:number,gear:Gear,fight:Fight,sky:ArenaSky){
   const place=stages.get(region)!,canvas=renderer.domElement,aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight),tall=aspect<1
   // Low enough to see the far shore, high enough that the fish's lane runs
   // clear above the angler's head from one side to the other.
@@ -62,7 +67,7 @@ export function fishingArena(){
   lens.position.copy(eye);lens.position.x+=.05*kick*Math.sin(t*70)+.02*rush*Math.sin(t*43);lens.position.y+=1.6*arrive+.05*kick*Math.cos(t*61);lens.lookAt(look)
   const {root}=actor,home=root.parent,seen=root.visible
   at.copy(root.position);turn.copy(root.rotation)
-  place.light(night);place.tick(t)
+  place.light(sky.night,sky.rain);place.tick(t,region==='amazon'?sky.rain:1)
   place.scene.add(root);root.visible=true;root.position.set(0,deck,0);root.rotation.set(0,Math.PI,0)
   actor.animate(t,0,false);actor.cast({phase:'bite',seconds,level:0,distance:reach,net:false})
   place.rod(root,'bite',seconds,0,0,reach,'',false,undefined,gear,{...fight,size:tall?.92:1.4})

@@ -19,8 +19,7 @@ type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 export type Fight={lateral:number,heading:number,speed:number,submerged:boolean,burst:boolean,strike:number,size?:number}
 // The hooked fish runs a little further out than the float landed.
 export const fightReach=1.3
-const gravity=9.8,leap=.55
-const gold=0xffbf48
+const gravity=9.8,leap=.55,gold=0xffbf48
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
 
 export function angling(scene:T.Scene){

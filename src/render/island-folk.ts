@@ -1,37 +1,19 @@
 import * as T from 'three'
 import {group} from './toys.ts'
-import {sculpture} from './neighbor-model.ts'
+import {sculpture} from './residents/visual/neighbor-model.ts'
 import {drawFolkFace,type FolkFace} from './island-folk-faces.ts'
-import {villagerMotion} from '../world/villager-motion.ts'
+import {sandForestHead} from './residents/visual/sand-forest-folk.ts'
+import {sandForestProp} from './residents/visual/sand-forest-props.ts'
+import {folkAct,type Act} from './residents/life/folk-acts.ts'
+import {villagerMotion} from '../world/residents/life/villager-motion.ts'
 import type {Region} from '../world/terrain.ts'
+import {folkFor,type Spec} from './residents/visual/folk-cast.ts'
+import {cloth,limb,skin,tint} from './residents/visual/folk-limb.ts'
 
-// The lava and ice villagers from the owner's sketch sheet
-// (references/characters/lava-ice-residents-sketch.webp). They share the island
-// human proportions: head centre at 1.45 m, hips at 0.42 m, soles at 0.
-type Style='tee'|'dress'|'gown'|'robe'|'coat'|'sweater'
-type Spec={name:string,face:FolkFace,top:number,bottom:number,shoe:number,style:Style,
- legs:'pants'|'shorts'|'hidden'|'socks',pose:'free'|'hook'|'akimbo',girth:number}
-const skin=0xffe6c7,cream=0xfff6df
-const folk:Partial<Record<Region,readonly Spec[]>>={
- lava:[
-  {name:'재리',face:'grit',top:0x56505c,bottom:0x34303a,shoe:0x2a2428,style:'tee',legs:'pants',pose:'free',girth:1},
-  {name:'홍옥',face:'siren',top:0xb3263b,bottom:0x7e1a2a,shoe:0x3a2026,style:'dress',legs:'socks',pose:'hook',girth:.95},
-  {name:'불티',face:'grin',top:0xf2ede4,bottom:0x5d5662,shoe:0xc9432f,style:'tee',legs:'shorts',pose:'akimbo',girth:1},
-  {name:'탄이',face:'worry',top:0x8f8a84,bottom:0x5d5855,shoe:0x3c3533,style:'sweater',legs:'pants',pose:'free',girth:1.22}
- ],
- ice:[
-  {name:'서리',face:'serene',top:0x6d8fd2,bottom:0x5878bd,shoe:0x3f5b93,style:'gown',legs:'hidden',pose:'free',girth:1},
-  {name:'눈비',face:'cheer',top:0xf4f5f9,bottom:0x587ccf,shoe:0x34508f,style:'tee',legs:'pants',pose:'free',girth:1},
-  {name:'겨울',face:'growl',top:0x6e503a,bottom:0xe6e0d6,shoe:0x4a3628,style:'coat',legs:'pants',pose:'free',girth:1.15},
-  {name:'빙수',face:'sage',top:0x9fd6e4,bottom:0x86c3d6,shoe:0x5d8fa3,style:'robe',legs:'hidden',pose:'free',girth:1}
- ]
-}
-export function folkFor(id:Region,index:number):Spec|undefined{return folk[id]?.[index]}
-
-const cloth=new T.MeshStandardMaterial({name:'Folk wool',vertexColors:true,roughness:.9})
+export {folkFor} from './residents/visual/folk-cast.ts'
+const cream=0xfff6df
 const hairFinish=new T.MeshStandardMaterial({name:'Folk hair',vertexColors:true,roughness:.6})
 const trim=new T.MeshStandardMaterial({name:'Folk trim',vertexColors:true,roughness:.5,metalness:.05})
-const tint=(c:number,l:number)=>new T.Color(c).lerp(new T.Color(l<0?0:0xffffff),Math.abs(l)).getHex()
 
 const faces=new Map<string,T.MeshStandardMaterial>()
 function faceMaterial(face:FolkFace,blink:boolean,talk:boolean){
@@ -61,7 +43,19 @@ function garment(body:T.Group,s:Spec){
  const g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
  g.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  const chest:[number,number,number][]=[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]]
- if(s.style==='gown'||s.style==='robe'){
+ if(s.style==='toga'||s.style==='drape'){
+  // Bare on one shoulder: the cloth climbs in a slant to the other.
+  const long=s.style==='drape'
+  g.rings(skin,[[.6,.235,.18],[.8,.25,.183],[.87,.2,.146],[.91,.12,.118]],16,.88)
+  g.rings(top,long?[[.02,.46,.39],[.08,.44,.37],[.36,.33,.27],[.56,.255,.205],[.72,.262,.205],[.76,.25,.195]]:
+   [[.16,.31,.25],[.22,.305,.245],[.46,.27,.215],[.6,.25,.2],[.72,.262,.205],[.76,.25,.195]],22,.88)
+  if(long)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g.bead(tint(top,i%2?.08:-.06),Math.sin(a)*.44,.045,Math.cos(a)*.37,.105,.045,.09)}
+  else g.rings(dark,[[.15,.314,.254],[.19,.312,.252]],22,.88)
+  g.rings(tint(top,.05),[[.7,.25,.2,.02,0],[.78,.2,.196,.06,0],[.86,.13,.175,.13,0],[.915,.05,.12,.17,0]],16,.86)
+ }else if(s.style==='cloak'){
+  g.rings(top,[[.1,.56,.47],[.16,.55,.46],[.4,.5,.4],[.66,.43,.33],[.84,.38,.29],[.97,.3,.25]],28,.9)
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2;g.bead(i%2?top:dark,Math.sin(a)*.54,.125,Math.cos(a)*.45,.12,.05,.1)}
+ }else if(s.style==='gown'||s.style==='robe'){
   const robe=s.style==='robe'
   g.rings(top,[[.02,robe?.36:.42,robe?.33:.36],[.08,robe?.35:.41,robe?.32:.35],[.4,robe?.29:.31,robe?.25:.26],
    [.62,.24,.19],[.8,.25,.185],[.88,.2,.15],[.92,.12,.118]],22,.88)
@@ -69,6 +63,8 @@ function garment(body:T.Group,s:Spec){
   if(!robe)g.rings(cream,[[.6,.246,.196],[.64,.243,.193]],18,.88)
  }else{
   g.rings(top,chest.map(([y,w,d])=>[y,w*k,d*k]),16,.86)
+  // A muscle vest leaves the collarbones out.
+  if(s.pose==='squat')g.rings(skin,[[.845,.17*k,.17*k,0,.02],[.9,.15*k,.15*k],[.95,.13*k,.12*k]],14,.88)
   if(s.style==='dress'){
    g.rings(top,[[.3,.34,.27],[.34,.335,.265],[.58,.24,.194]],20,.86)
    g.rings(dark,[[.29,.345,.275],[.32,.343,.273]],20,.86)
@@ -85,31 +81,6 @@ function garment(body:T.Group,s:Spec){
  g.mesh(body,'folk-outfit')
 }
 
-function limb(root:T.Group,body:T.Group,s:Spec,side:number){
- const k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
- const a=sculpture(cloth),sleeve=s.top
- a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
- a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- a.bead(skin,.13*side,-.066,.085,.088,.092,.094)
- a.bead(skin,.097*side,-.013,.154,.044,.045,.045)
- a.mesh(arm,'folk-sleeve')
- let leg:T.Group|undefined
- if(s.legs!=='hidden'){
-  leg=group(root,side*.116,.421,0)
-  const l=sculpture(cloth),pants=s.legs==='pants'
-  const shin=s.legs==='socks'?0xf4ece4:pants?s.bottom:skin
-  l.rings(shin,[[-.308,.075*k,.086*k],[-.207,.083*k,.087*k],[-.052,.092*k,.101*k],[0,.094*k,.107*k]])
-  if(pants||s.legs==='shorts')l.rings(s.bottom,[[s.legs==='shorts'?-.146:-.265,.1*k,.105*k],[.012,.106*k,.133*k]],12,.84)
-  l.mesh(leg,'folk-leg')
- }
- const f=sculpture(cloth)
- f.rings(s.shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
- f.rings(tint(s.shoe,.5),[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
- const sole=f.mesh(root,side>0?'sole-l':'sole-r')
- sole.position.x=.116*side
- return {arm,hand,leg,sole,side}
-}
-
 // Hair, hats and signature pieces in head space (skull radius ≈ 0.68 × 0.56).
 function headwear(head:T.Group,body:T.Group,s:Spec){
  const h=sculpture(hairFinish),extra=sculpture(trim)
@@ -117,7 +88,7 @@ function headwear(head:T.Group,body:T.Group,s:Spec){
   h.rings(tint(c,-.25),[[-.38,.64,.35,0,-.24],[low,.719,.454,0,-.163],[.36,.615,.437,0,-.114],[.51,.45,.312,0,-.088]],26,.83)
   h.rings(c,[[.284,.643,.52,0,-.02],[.367,.616,.503],[.506,.498,.416],[.584,.343,.324],[.62,.163,.155],[.632,.03,.026]],28,.87)
  }
- const ears=()=>{for(const x of [-1,1]){h.bead(skin,x*.664,-.066,0,.094,.121,.093);h.bead(0xf7b687,x*.693,-.065,.062,.052,.077,.033)}}
+ const ears=(k=1)=>{for(const x of [-1,1]){h.bead(skin,x*(.664+.09*(k-1)),-.066,0,.094*k,.121*k,.093);h.bead(0xf7b687,x*(.693+.1*(k-1)),-.065,.062,.052*k,.077*k,.033)}}
  let mark=''
  switch(s.face){
   case 'grit':{
@@ -220,6 +191,7 @@ function headwear(head:T.Group,body:T.Group,s:Spec){
    scarf.mesh(body,'folk-scarf')
    break
   }
+  default:mark=sandForestHead(s.face,{head,body,h,extra,cloth:()=>sculpture(cloth),strands:()=>sculpture(hairFinish),cap,ears});break
   case 'sage':{
    ears()
    // Headphones: a band over the crown and padded cups over the ears.
@@ -267,7 +239,8 @@ export function islandFolk(model:T.Group,id:Region,index:number){
  if(!s)return undefined
  model.name='folk-'+id+'-'+index
  model.userData.folk=s.name
- const root=group(model),body=group(root),head=group(body,0,1.45,0)
+ const root=group(model),body=group(root),[wide,high]=s.head??[1,1],headY=1.45-.5*(1-high),head=group(body,0,headY,0)
+ head.scale.set(wide,high,Math.sqrt(wide))
  const open=faceMaterial(s.face,false,false),shut=faceMaterial(s.face,true,false),talk=faceMaterial(s.face,false,true)
  const skull=sculpture(open)
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],[-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],
@@ -277,28 +250,35 @@ export function islandFolk(model:T.Group,id:Region,index:number){
  garment(body,s)
  if(s.pose==='hook')fireHook(body)
  const pair=[limb(root,body,s,-1),limb(root,body,s,1)]
+ const prop=sandForestProp(s.face,body,pair[0]!.hand)
  const tall=s.style==='robe'?1.08:s.girth>1.1?.96:1
  root.scale.setScalar(tall)
  const seed=(index+1)*(id==='lava'?1.37:2.11)
  const motion=villagerMotion(.116,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
- const glide=s.legs==='hidden'
- return (t:number,x:number,z:number,yaw:number,speed:number,near:boolean,look=0,floor?:(x:number,z:number)=>number|null,y=0)=>{
+ const glide=s.legs==='hidden',acts=folkAct(seed)
+ let low=0,crouch=0,last=-1
+ return (t:number,x:number,z:number,yaw:number,speed:number,near:boolean,look=0,floor?:(x:number,z:number)=>number|null,y=0,act?:Act)=>{
+  const dt=last<0?1:Math.max(0,t-last),ease=1-Math.exp(-dt*6),seated=act==='sit'||act==='nap'||act==='gaze'
+  last=t;low+=(Number(seated)-low)*ease;crouch+=(Number(s.pose==='squat'&&speed<.05&&!seated)-crouch)*ease
   const pose=motion(t,x,z,yaw,speed,near,near&&Math.sin(t*2.5+seed)>.12)
-  const {idle,weight,stride,shift,drop,wave,nod,glance,voice,aware}=pose
-  face.material=pose.blink>.43?shut:voice>.43?talk:open
+  const {idle,weight,stride,shift,wave,nod,glance,voice,aware}=pose
+  const drop=pose.drop+(glide?.5:.25)*low+.13*crouch
+  const chatty=act==='talk'&&Math.sin(t*13+seed)>-.1
+  face.material=pose.blink>.43||act==='nap'?shut:voice>.43||chatty?talk:open
   body.position.set(shift,-drop*(glide?.4:1),0)
   body.rotation.set(.026*nod,-.102*stride*(glide?.4:1),.042*weight-.025*nod)
-  head.position.y=1.45+.008*idle
+  head.position.y=headY+.008*idle
   head.rotation.set(-.15+.023*idle+.11*nod+.034*voice,.16*glance+.069*stride+look*aware,-.045*weight+.066*aware)
   const sin=Math.sin(yaw),cos=Math.cos(yaw)
   for(let i=0;i<pair.length;i++){
    const {arm,hand,leg,sole,side}=pair[i]!,foot=pose.feet[i]!
+   foot.x+=side*.1*crouch;foot.z+=.34*low
    // Each sole follows its own bit of slope.
    const under=floor?.(x+tall*(cos*foot.x+sin*foot.z),z+tall*(cos*foot.z-sin*foot.x))??y
-   const lift=foot.lift+T.MathUtils.clamp((under-y)/tall,-.105,.105)
+   const lift=foot.lift+T.MathUtils.clamp((under-y)/tall,-.105,.105)+.1*low
    sole.position.set(foot.x,lift,foot.z)
-   sole.rotation.y=foot.turn
+   sole.rotation.y=foot.turn;sole.rotation.x=-.9*low
    if(leg){
     leg.position.set(.116*side+shift,.421-drop,.012*side*stride)
     shin.set(foot.x-leg.position.x,lift+.113-leg.position.y,foot.z-leg.position.z)
@@ -307,6 +287,10 @@ export function islandFolk(model:T.Group,id:Region,index:number){
    }
    const swing=-.55*stride*side+.04*idle
    if(s.pose==='hook'){arm.rotation.set(-.62+.02*idle,0,-side*.35)}
+   else if(s.pose==='read'){arm.rotation.set(-.95+.02*idle,-side*.55,0)}
+   else if(s.pose==='carry'&&side<0){arm.rotation.set(-.28+.25*swing,0,-.12+.02*idle)}
+   else if(s.pose==='spread'&&!near&&speed<.05){arm.rotation.set(.03*idle,0,side*(.95+.05*idle));hand.rotation.z=0}
+   else if(s.pose==='squat'){arm.rotation.set(-.35*crouch+swing*(1-crouch),0,-side*.18*crouch+(side<0?-1.79*wave:0))}
    else if(s.pose==='akimbo'&&!near){arm.rotation.set(.05*idle,0,side*.95);hand.rotation.z=-side*1.6}
    else{
     arm.rotation.x=side<0?swing*(1-wave):swing
@@ -314,5 +298,7 @@ export function islandFolk(model:T.Group,id:Region,index:number){
     hand.rotation.z=0
    }
   }
+  // Whatever this person is busy with goes on top of the everyday pose.
+  acts(act,t,{body,head,right:pair[0]!.arm,left:pair[1]!.arm,carrying:!!prop&&s.pose==='carry'})
  }
 }

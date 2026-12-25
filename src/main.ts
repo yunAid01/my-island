@@ -7,32 +7,29 @@ import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
 import {furnitureExtras} from './render/furniture-extras.ts'
 import {highStreet} from './render/high-street.ts'
-import {shops,streetBlocked} from './world/high-street.ts'
+import {shops} from './world/high-street.ts'
 import {clearForge} from './world/forge-site.ts'
 import {chosenRare,selectRare} from './world/rare-weapons.ts'
-import type {EquipRare} from './render/equip-menu.ts'
+import {type EquipRare,equipMenu} from './render/equip-menu.ts'
 import {provisions} from './render/island-provisions.ts'
 import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
 import {laterRoom} from './app/later-room.ts'
-import {townBlocked} from './world/new-town.ts'
 import {cityTour} from './render/city.ts'
 import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
 import {travelMenu} from './render/travel-menu.ts'
-import {fishMarketBlocked} from './world/fish-market.ts'
-import {fishingStoreBlocked} from './world/fishing-store.ts'
 import {walkInShops,type WalkInShops} from './render/walk-in-shops.ts'
 import {waterparkReserved,waterparkSwimming,waterparkRide} from './world/waterpark.ts'
 import {watercraftRide} from './render/watercraft-ride.ts'
 import {watercraftMooring} from './render/watercraft-mooring.ts'
 import {nearWatercraft} from './world/watercraft-site.ts'
-import {stationBlocked,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
+import {stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
 import {fareWindow} from './render/fare-window.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
 import {applyAvatar,avatarChoices} from './render/player-avatar.ts'
-import {garageBlocked} from './world/village-garage.ts'
+import {giftHunt,giftNews} from './app/frame/gift-hunt.ts'
 import {petSkills} from './render/pet-skills.ts'
 import {advanceSnack,type Snack} from './world/snack.ts'
 import {tastingFocus} from './render/snack-motion.ts'
@@ -40,7 +37,6 @@ import {workDuration} from './world/farm-motion.ts'
 import {yardVisitors} from './render/yard-visitors.ts'
 import {mailWalk} from './render/mail-walk.ts'
 import {houseMailboxes} from './render/house-mailboxes.ts'
-import {mailboxBlocked} from './world/mailbox.ts'
 import {createRenderContext} from './app/render-context.ts'
 import {homeScene} from './app/scenes/home-scene.ts'
 import {travelFrame} from './app/frame/travel-frame.ts'
@@ -50,13 +46,11 @@ import {playerMotion} from './app/motion/player-motion.ts'
 import {peerObservation,workingLabels} from './app/network/peer-observation.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
 import {dressPlayer} from './render/player-clothes.ts'
-import {tailorBlocked} from './world/tailor-shop.ts'
-import {nurseryBlocked} from './world/boksul-yard.ts'
 import {handTools} from './render/hand-tools.ts'
 import {islandHud} from './render/island-hud.ts'
 import {workJournal} from './render/work-journal.ts'
 import {barbecueMenu} from './render/barbecue-menu.ts'
-import {barbecueSpot,barbecueBlocked,nearBarbecue} from './world/barbecue.ts'
+import {barbecueSpot,nearBarbecue} from './world/barbecue.ts'
 import {retreatBlocked,retreatSites} from './world/retreat-sites.ts'
 import {crew} from './render/crew.ts'
 import {islandStorage,seatRole,worldNames} from './render/island-storage.ts'
@@ -71,7 +65,6 @@ import {harborGuide} from './render/harbor-guide.ts'
 import {movePetTeams} from './render/pet-trails.ts'
 import {wrapHeading} from './world/stride.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
-import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
 import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
@@ -117,6 +110,7 @@ import {walkingGround,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import * as T from 'three'
 import {places} from './world/walk.ts'
+import {builtSites} from './world/built-sites.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 const {role,worldId,worldPilot,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
@@ -253,8 +247,7 @@ const garden=profile&&token?sharedGarden(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
-const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
-const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
+const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z,!!live)
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
  if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
@@ -604,7 +597,7 @@ function frame(){
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
  away.update(sailing||tour.visible()?'home':id,tour.trip.seed(),t,farmAction(task.action)?task.dt:Infinity)
- if(angler.screen(renderer,t,players[active],duskLevel.value)||away.draw(renderer,t))return
+ if(angler.screen(renderer,t,players[active],{night:duskLevel.value,rain:rainStrength(tour.trip.where(),worldTime)})||away.draw(renderer,t))return
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()
   return
@@ -672,13 +665,7 @@ function frame(){
  newTown.ready()?.trails(dt,teams.map((team,i)=>({trail:companions.trail(i as 0|1),pets:team.pets.map(pet=>pet.root)})))
  school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
- if(id==='home')gifts.forEach((g,i)=>{
-  g.position.y=.46+.09*Math.sin(3*t+i)
-  g.rotation.y=t*.75
-  if(!g.visible||Math.hypot(g.position.x*span-p.position.x,g.position.z*span-p.position.z)>.97)return
-  g.visible=false;bag.add(i);saveGifts();score();greet()
-  notice(bag.size===places.length?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+bag.size+' / 5')
- })
+ if(id==='home')giftHunt(gifts,t,p.position,i=>{bag.add(i);saveGifts();score();greet();notice(giftNews(bag.size,places.length))})
  if(flakes.visible)tickSnowfall(t,p.position.x,p.position.z)
  tickRainfall(t,p.position.x,p.position.z,sailing||tour.visible()?0:rainStrength(id,worldTime))
  const trick=tricks.view(t)
