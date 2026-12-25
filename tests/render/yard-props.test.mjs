@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Vector3} from 'three'
 import {yardProp,turnYardProp} from '../../src/render/yard-props.ts'
-import {yardIcon} from '../../src/render/yard-icons.ts'
+import {propPhoto} from '../../src/render/prop-photo.ts'
 
 test('every yard piece rests on the ground and fits its own tile, including the turning blades',()=>{
  for(const [kind,height] of Object.entries({bench:1.15,bloom:.95,post:1.45,mill:2.1,table:1,light:2.1,fir:2.83,snowman:2.12,gifts:1.01,cane:1.83,wreath:1.81,brazier:.61})){
@@ -53,7 +53,7 @@ test('mills share their assets but a preview never rotates the placed mill',()=>
 })
 
 test('the yard inventory has one standalone, text-free icon per model',()=>{
- const icons=['bench','bloom','post','mill','table','light'].map(yardIcon)
+ const icons=['bench','bloom','post','mill','table','light'].map(propPhoto)
  assert.equal(new Set(icons).size,6)
  for(const icon of icons){
   assert.match(icon,/^<svg .*viewBox="0 0 48 48".*<\/svg>$/s)

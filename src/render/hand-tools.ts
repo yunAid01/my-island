@@ -2,6 +2,7 @@ import {inventoryPaper} from './inventory-paper.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
 import {toolPhoto} from './tool-photo.ts'
+import {menuPhoto} from './menu-photo.ts'
 import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
 const styleText=`
@@ -56,8 +57,8 @@ const styleText=`
 #toolBelt .shelfTitle button[aria-pressed=true]{background:#ffd86f}
 #toolBelt .purchase span{display:none}
 #toolBelt .purchase button{right:max(16px,env(safe-area-inset-right));background:#1f7d69;color:#fffdf0}
-#toolBelt .relicShelf{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));max-width:min(300px,60vw);max-height:46dvh;overflow:auto;background:#fffbea;border-radius:22px;padding:6px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 11px #3b261c33;z-index:4}
-#toolBelt .relicShelf h4{padding:7px 2px}
+#toolBelt .relicShelf{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));max-width:min(300px,60vw);max-height:34dvh;overflow:auto;background:#fffbea;border-radius:22px;padding:6px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 11px #3b261c33;z-index:4}
+#toolBelt .relicShelf h4{margin:0;padding:7px 2px;font-size:13px}
 #toolBelt button:focus-visible,#game #handTools:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
 #toolBelt .toolSlots button:focus-visible{outline:none}
 @media(max-width:560px){
@@ -110,8 +111,8 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   const key=id+'/'+stock.relics?.sword+'/'+stock.relics?.spear+'/'+stock.forged?.length
   if(key===last)return
   last=key
-  const {svg,name,label,desc}=toolGuide(id,stock)
-  trigger.innerHTML=(id?'':svg)+'<span>'+name+'</span>'
+  const {name,label,desc}=toolGuide(id,stock)
+  trigger.innerHTML=(id?'':menuPhoto('wave'))+'<span>'+name+'</span>'
   if(id)trigger.prepend(toolPhoto(id))
   trigger.setAttribute('aria-label','도구 바꾸기 · 현재 '+label)
   trigger.title='도구 바꾸기 (G) · '+desc
@@ -128,7 +129,6 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
    b.style.setProperty('--y',(-Math.cos(a)).toFixed(4))
    b.style.setProperty('--i',String(i))
    b.removeAttribute('title')
-   b.querySelector('svg')?.replaceWith(toolPhoto(b.dataset.tool as Tool))
   })
   purchase.hidden=stock.axe&&stock.can
   panel.showModal()

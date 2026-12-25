@@ -150,7 +150,6 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
      harvested(kind,count)
      temporary=!saveInventory()
      show('bag')
-     if(kind==='craft')modal.querySelector<HTMLDetailsElement>('.wildBasket details')!.open=true
      modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
      receipt(note)
     }
@@ -206,7 +205,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   if(guide||tank)host.prepend(bugLink(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
   if(guide){
    const link=document.createElement('button');link.id='whaleGuide';link.type='button'
-   link.style.cssText='display:block;width:100%;padding:12px 7px;background:#cfe5e8;color:#285c59;margin:6px 0 12px;font-weight:800'
+   link.className='bookDoor'
    link.textContent='고래 관찰 수첩 ('+(inventory().whaleSightings?.length??0)+'/'+whaleCatalog.length+')  ›'
    link.onclick=()=>{modal.close();showWhaleCollection(inventory())};host.prepend(link)
   }

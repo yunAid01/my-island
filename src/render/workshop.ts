@@ -10,8 +10,8 @@ import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/farming/field-shortcut.ts'
-import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
 import {regionPlots} from '../world/farming/free-farm.ts'
+import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
 import {freeFarmView} from './farming/free-farm-view.ts'
 import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
 import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/farming/meadow.ts'
@@ -26,7 +26,7 @@ import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
 import {villageDecor} from './village-decor.ts'
-import {yardIcon} from './yard-icons.ts'
+import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
 import {market,shop} from './market.ts'
@@ -152,11 +152,11 @@ export function workshop(ctx:Host){
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
-  entry.innerHTML=yardIcon('bloom')+'마당 꾸미기'
+  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
   entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
   const village=document.createElement('button')
   village.id='openDecor'
-  village.innerHTML=yardIcon('fir')+'마을 꾸미기'
+  village.innerHTML=propPhoto('fir')+'마을 꾸미기'
   village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
   host.querySelector('h3')!.after(entry,village)
  }

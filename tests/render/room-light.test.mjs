@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Box3} from 'three'
+import {Box3,Group,PointLight} from 'three'
 import {housePlan} from '../../src/world/house-plan.ts'
 import {roomDefaults} from '../../src/world/room-decor.ts'
 import {roomLayout} from '../../src/render/room-layout.ts'
-import {paneOnFloor,roomBackdrop,roomPhase} from '../../src/render/room-light.ts'
+import {lampLimit,lampPools,paneOnFloor,roomBackdrop,roomPhase} from '../../src/render/room-light.ts'
 
 test('window light lands inside every room and falls the same way from both windows',()=>{
  for(let level=0;level<=3;level++)for(let room=0;room<=level;room++){
@@ -40,4 +40,22 @@ test('the backdrop is a warm vignette and the room follows the player clock',()=
  const middle=at(64,86),edge=at(0,0)
  assert.ok(middle[0]>edge[0]*1.8&&middle[0]>middle[2])
  assert.deepEqual([5,7,12,17,19].map(roomPhase),['night','dusk','day','dusk','night'])
+})
+
+test('a room full of lamps keeps four real lights and gives the rest a halo',()=>{
+ const root=new Group(),lamps=Array.from({length:7},(_,i)=>{
+  const holder=new Group(),light=new PointLight(0xffa450,i===1?0:4)
+  holder.add(light);root.add(holder)
+  return light
+ })
+ const pools=lampPools(root),real=()=>lamps.map(l=>l.layers.isEnabled(0))
+ pools();pools()
+ assert.deepEqual(real(),[true,false,true,true,true,false,false])
+ const halos=lamps.map(l=>l.parent.children.filter(o=>o.name==='lamp-halo'))
+ assert.ok(halos.every(list=>list.length===1))
+ assert.deepEqual(halos.map(([h])=>h.visible),[true,false,true,true,true,true,true])
+ lamps[0].visible=false;pools()
+ assert.equal(halos[0][0].visible,false)
+ assert.deepEqual(real().slice(1),[false,true,true,true,true,false])
+ assert.equal(lampLimit,4)
 })

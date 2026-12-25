@@ -1,9 +1,9 @@
 import type {islandForest} from '../island-forest.ts'
 import {type Region} from '../../world/terrain.ts'
+import type {Point} from '../../world/farming/free-farm.ts'
 import type * as T from 'three'
 import {type sharedGarden} from '../farming/garden-sync.ts'
 import type {Walk} from '../autowalk.ts'
-import type {Point} from '../../world/farming/free-farm.ts'
 import type {settlement} from '../../world/settlement.ts'
 export type Host={
  forest:ReturnType<typeof islandForest>,

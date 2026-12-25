@@ -1,12 +1,12 @@
 import * as T from 'three'
 import {clothes,validOutfit,type Outfit} from '../../world/player-clothes.ts'
 import {syncOutfit} from '../outfit.ts'
+import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
+import type {SeasonOutfit} from '../../world/season-clothes.ts'
 import {yarn} from './geometry.ts'
 import {cap,coat,boot} from './classic.ts'
 import {cut} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
-import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
-import type {SeasonOutfit} from '../../world/season-clothes.ts'
 
 const patterns=new Map<number,T.BufferGeometry[]>()
 function prepare(root:T.Object3D){
