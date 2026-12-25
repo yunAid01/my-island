@@ -80,6 +80,7 @@ async function checkMenu(p,where,tag){
   await menu(p,where).click()
   await p.locator('#travelMenus[open] [data-travel-action='+action+']').click()
   await p.locator(dialog+'[open]').waitFor()
+  if(action==='bag'){await p.waitForTimeout(1200)}
   if(action==='bag')await p.screenshot({path:'.local-only/travel-bag-'+tag+'.png'})
   await p.keyboard.press('Escape')
   await p.locator(dialog).waitFor({state:'hidden',timeout:10000})

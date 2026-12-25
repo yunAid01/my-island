@@ -60,7 +60,7 @@ async function enterIsland(page,role){
  await page.selectOption('#mode',role)
  await page.click('#login button[type=submit]')
 }
-const browser=pinMenu(await chromium.launch({args:['--enable-unsafe-swiftshader']}))
+const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 try{
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
@@ -240,7 +240,7 @@ try{
   await host.keyboard.press('Escape')
   await host.click('#mapBtn')
   await host.click('#chart [data-id=ice]')
-  await host.click('#board')
+  await host.click('#board');await payFare(host)
   await guest.waitForSelector('#together[open]')
   assert.match(await guest.innerText('#together'),/얼음섬/)
   await guest.click('#together button:first-of-type')
@@ -610,12 +610,12 @@ try{
   const store=page.locator('#highStreet[open]')
   await store.waitFor({timeout:90000})
   const shelf=store.getByRole('combobox')
-  assert.equal(await shelf.locator('option').count(),21)
-  for(const index of [0,8,11,15,18,20]){
+  assert.equal(await shelf.locator('option').count(),37)
+  for(const index of [0,8,11,15,18,20,21,28,31,36]){
    await shelf.selectOption(String(index))
    assert.equal(await shelf.inputValue(),String(index))
    await store.getByRole('button',{name:'돌려 보기'}).click()
-   if(index===8||index===15||index===20)
+   if(index===8||index===15||index===20||index===28)
     await page.screenshot({path:'screen-furniture-'+index+'-'+width+'.jpg'})
   }
   await store.getByRole('button',{name:'마을 소품'}).click()

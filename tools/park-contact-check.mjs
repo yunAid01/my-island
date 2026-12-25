@@ -57,6 +57,8 @@ try{
    const arrival=await page.evaluate(()=>window.goUntilDialog(0))
    assert.ok(Math.hypot(arrival.p[0]+12,arrival.p[2]+.5)<.03)
    await page.locator('#parkCard [data-park-close]').click()
+   // The closing card drops held keys on its own event; start after it.
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done))))
    // Walk into empty plot using the actual keyboard/joystick input with
    // long 250ms frames; stop against the actual round planter, not its plot.
    let stopped
