@@ -6,6 +6,7 @@ import {friend} from '../../render/friends.ts'
 import {plazaFir} from '../../render/plaza-fir.ts'
 import {breeze} from '../../render/breeze.ts'
 import {concertStage} from '../../render/concert-stage.ts'
+import {petShopExterior} from '../../render/pet-shop-exterior.ts'
 import {tailorShop} from '../../render/tailor-shop.ts'
 import {villageGarage} from '../../render/village-garage.ts'
 import {nursery} from '../../render/nursery.ts'
@@ -28,7 +29,7 @@ export function homeScene(scene:T.Scene){
  const fir=plazaFir(home)
  const gust=breeze(home)
  const stage=concertStage(home)
- tailorShop(home)
+ tailorShop(home);petShopExterior(home)
  const showroom=villageGarage(home)
  const daycare=nursery(home)
  countryStation(home)

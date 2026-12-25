@@ -1,3 +1,4 @@
+import {petShopBlocked} from './pet-shop-site.ts'
 export const shops=[
  {id:'cafe',name:'별콩 커피',x:-19,z:31,door:{x:-19,z:33.8}},
  {id:'furniture',name:'나뭇결 가구점',x:-27,z:31,door:{x:-27,z:34.15}}
@@ -21,7 +22,7 @@ export function storeBlocked(x:number,z:number,margin=0){
  return streetLamps.some(p=>Math.hypot(x-p.x,z-p.z)<.6+margin)||shops.some(s=>Math.abs(x-s.x)<(s.id==='cafe'?2.28:3.1)+margin&&Math.abs(z-s.z)<1.83+margin)
 }
 // Walking also goes round the signpost; seeded plants keep reading storeBlocked.
-export const streetBlocked=(x:number,z:number)=>storeBlocked(x,z)||Math.hypot(x-laneSign.x,z-laneSign.z)<.38
+export const streetBlocked=(x:number,z:number)=>petShopBlocked(x,z)||storeBlocked(x,z)||Math.hypot(x-laneSign.x,z-laneSign.z)<.38
 export function atStore(x:number,z:number){
  return shops.find(s=>Math.abs(s.x-x)<2.35&&z-s.z>=1.83&&z-s.z<=4.2)
 }

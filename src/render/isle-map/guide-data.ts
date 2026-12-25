@@ -23,7 +23,7 @@ import {annexStops,expansionEntrance} from '../../world/island-rail/expansion.ts
 import {town,townDoor,townKeys} from '../../world/new-town.ts'
 const places={
  railway:{label:'순환 기찻길',ink:'#8a503d'},
- exchange:{label:town.exchange.name,ink:'#1f7560'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
+ pets:{label:town.pets.name,ink:'#6b9280'},exchange:{label:town.exchange.name,ink:'#1f7560'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  villa:{label:'별채',ink:'#9c5933'},

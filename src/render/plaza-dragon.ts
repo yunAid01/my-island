@@ -174,5 +174,5 @@ export function plazaDragon(scene:T.Scene){
  }
  function idle(t:number){move(t,0,1/60)}
  idle(0)
- return {root,idle,dress,move,mode,react:care.react,socialReady:()=>preference!=='fly'&&lift<.01&&!care.busy()}
+ return {root,idle,dress,move,mode,rig:{head:face,body,arms},react:care.react,socialReady:()=>preference!=='fly'&&lift<.01&&!care.busy()}
 }

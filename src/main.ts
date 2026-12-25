@@ -340,10 +340,10 @@ const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
-const newTown=townRoom({state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text)})
+const newTown=townRoom({active:()=>active,petTeam:companions,state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text)})
 if(document.body.dataset.gifts==='1'&&profile&&token&&!worldPilot){void import('./render/gifts/gift-room.ts').then(m=>{giftBarrels=m.giftRoom({scene:home,token,profile,seat:mailRole,names:worldNames,home:studio.state,book:angler.book,locked:()=>profile.locked(),reset,notice,mine:studio.decor.mine,share:studio.decor.share,prepare:captureSpot})})}
 gearShop=walkInShops(scene,reset,{
- exchange:item=>newTown.ready()?.desk.exchange(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),
+ pets:item=>newTown.ready()?.desk.pets(item),exchange:item=>newTown.ready()?.desk.exchange(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),
  fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
  furniture:item=>street.open(1,Number(item)||0),

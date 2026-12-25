@@ -9,7 +9,10 @@ export const thread={cream:0xfff4dc,ink:0x33303f,gold:0xf0bd45,leaf:0x5a9b50,bar
 const once=<G extends T.BufferGeometry>(make:()=>G)=>{let g:G|undefined;return ()=>g??=make()}
 export const ball=once(()=>new T.SphereGeometry(1,8,6))
 // Tiny repeated prints use a lighter cut of the same petal.
-let tiny=false
+let tiny=false,small=false,scale=1
+// Pets are half our size and come in fives, so their prints are cut lighter.
+export function petSized<R>(sew:()=>R){small=true;try{return sew()}finally{small=false}}
+const seed=once(()=>new T.SphereGeometry(1,6,5))
 function bent(edit:(p:T.Vector3)=>void,w=8,h=6){
  const g=new T.SphereGeometry(1,w,h),p=g.attributes.position as T.BufferAttribute,v=new T.Vector3()
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);edit(v);p.setXYZ(i,v.x,v.y,v.z)}
@@ -24,9 +27,9 @@ const fold=(v:T.Vector3)=>{const k=sqrt(max(0,1-v.y*v.y));v.x*=.35+.65*k;v.z=v.z
 const leafFull=once(()=>bent(fold)),leafTiny=once(()=>bent(fold,4,4))
 export const leafBlade=()=>tiny?leafTiny():leafFull()
 const drop=once(()=>bent(v=>{const t=(1-v.y)/2,k=.12+.95*t;v.x*=k;v.z*=k}))
-function cut(points:readonly (readonly [number,number])[],depth=.22,bevel=.1){
+function cut(points:readonly (readonly [number,number])[],round=2,depth=.22,bevel=.1){
  const s=new T.Shape(points.map(([x,y])=>new T.Vector2(x*(1-bevel),y*(1-bevel))))
- return new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel*.8,bevelSegments:2})
+ return new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel*.8,bevelSegments:round})
 }
 const ringOf=(n:number,r:(a:number,i:number)=>number,from=0)=>Array.from({length:n},(_,i):[number,number]=>{const a=from+i/n*tau,k=r(a,i);return [k*sin(a),k*cos(a)]})
 const mirrored=(half:readonly (readonly [number,number])[]):[number,number][]=>[...half.map(([x,y]):[number,number]=>[x,y]),...half.slice().reverse().filter(([x])=>x>.001).map(([x,y]):[number,number]=>[-x,y])]
@@ -50,17 +53,21 @@ const outlines={
  wave:()=>[[-1,-.6],[-.9,.1],[-.5,.66],[.12,.7],[.46,.3],[.3,-.02],[.02,.1],[.1,-.3],[.5,-.46],[1,-.6]] as [number,number][],
 }
 export type Outline=keyof typeof outlines
-const stamps=new Map<Outline,T.BufferGeometry>()
+const stamps=new Map<string,T.BufferGeometry>()
+export function stampForm(name:Outline){
+ const key=small?name+' small':name;let g=stamps.get(key)
+ if(!g)stamps.set(key,g=cut(outlines[name](),small?1:2))
+ return g
+}
+export const petalForm=()=>petalFull()
 export function stamp(p:T.Object3D,name:Outline,c:number,x:number,y:number,z:number,s:number,h=s,d=s){
- let g=stamps.get(name)
- if(!g)stamps.set(name,g=cut(outlines[name]()))
- return shape(p,g,c,x,y,z,s,h,d)
+ return shape(p,stampForm(name),c,x,y,z,s,h,d)
 }
 const tint=new T.Color(),other=new T.Color()
 export const mix=(a:number,b:number,k:number)=>tint.set(a).lerp(other.set(b),k).getHex()
 export const paler=(c:number,k=.35)=>mix(c,0xffffff,k)
 export const deeper=(c:number,k=.28)=>mix(c,0x3a2030,k)
-export function bead(p:T.Object3D,c:number,x:number,y:number,z:number,r:number,h=r,d=r){return shape(p,ball(),c,x,y,z,r,h,d)}
+export function bead(p:T.Object3D,c:number,x:number,y:number,z:number,r:number,h=r,d=r){return shape(p,small&&r*scale<.08?seed():ball(),c,x,y,z,r,h,d)}
 export function cord(p:T.Object3D,c:number,r:number,path:readonly (readonly [number,number,number])[],sides=5){
  const line=new T.CatmullRomCurve3(path.map(u=>new T.Vector3(...u)))
  return shape(p,new T.TubeGeometry(line,path.length*3,r,sides),c,0,0,0)
@@ -133,8 +140,8 @@ export const motifs=Object.keys(draw)
 export function motif(parent:T.Object3D,kind:string,c:number,size:number){
  const g=group(parent)
  g.scale.setScalar(size)
- tiny=size<.1
+ scale=size;tiny=size<(small?.2:.1)
  draw[kind]!(g,c)
- tiny=false
+ tiny=false;scale=1
  return g
 }

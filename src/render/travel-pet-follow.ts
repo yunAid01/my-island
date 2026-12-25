@@ -1,14 +1,15 @@
 import type * as T from 'three'
+import {showPetCharm} from './pet-charm.ts'
 import {petModel} from './pet-model.ts'
 import {contactShade} from './daylight.ts'
 import {travelPetSlot,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
 import {siruModel} from './residents/visual/siru.ts'
-import type {PetLook} from '../world/pet-looks.ts'
+import type {WornLook} from '../world/pet-looks.ts'
 import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[]}
-type CompanionModel={root:T.Group,dress:(look:PetLook)=>void,move:(t:number,distance:number,dt:number)=>void}
-type Actor={model:CompanionModel,look:PetLook,pose?:Position}
+type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number)=>void,trail?:(n:number)=>void}
+type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
  const dog=siruModel(scene)
@@ -26,6 +27,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    actor={model,look:v.look};model.dress(v.look);actors.set(slot,actor)
   }
   if(actor.look!==v.look){actor.model.dress(v.look);actor.look=v.look}
+  if(v.id!=='siru'){showPetCharm(actor.model.root,v.jewel);actor.model.trail?.(v.trail??-1)}
   return actor
  }
  function hide(active:Set<number>){

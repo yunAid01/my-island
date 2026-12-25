@@ -1,14 +1,15 @@
-import {outfitFor,rosters,type PetId,type PetLook,type PetState} from './pet-looks.ts'
+import type {CharmId} from './pet-shop.ts'
+import {wornLook,rosters,type PetId,type WornLook,type PetState} from './pet-looks.ts'
 
 export const petParkSite={site:14,x:40,z:-49,halfWidth:6.65,halfDepth:3.65,goal:{x:40,z:-43.75}} as const
 export function petParkBlocked(x:number,z:number){
  return Math.abs(x-petParkSite.x)<=petParkSite.halfWidth+.12&&Math.abs(z-petParkSite.z)<=petParkSite.halfDepth+.12
 }
-export type PetVisitor={role:0|1|2|3,id:PetId,look:PetLook}
+export type PetVisitor={role:0|1|2|3,id:PetId,look:WornLook,jewel?:CharmId,trail?:number}
 export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetVisitor[]{
  if(state.role!==0&&state.role!==1&&state.role!==2&&state.role!==3)return []
  const role=state.role
- return rosters[role%2]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id)}))
+ return rosters[role%2]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:wornLook(state,id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
 }
 const teams=[rosters[0].filter(id=>id!=='plaza'),rosters[1]] as readonly (readonly PetId[])[]
 export function petParkSlot(role:number,id:PetId){

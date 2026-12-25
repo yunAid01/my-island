@@ -5,6 +5,7 @@ import {furnishings} from './furniture.ts'
 import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
 import {price} from './high-street.ts'
+import {charms} from './pet-shop.ts'
 import type {TownKey} from './new-town.ts'
 
 // Every shop is a room you walk into. x runs along the back wall, z towards
@@ -32,6 +33,10 @@ const veins:readonly (readonly [number,number])[]=[
  [-7.9,-3.6],[-5.2,-5.3],[-2,-5.4],[1.3,-5.3],[4.9,-5.3],[7.9,-3.5],[8,-.2],[-8.1,-.2],[-4.4,-1.9],[5.3,-1.8],[-7.8,3.3],[7.8,3.2]
 ]
 export const interiors={
+ pets:{name:'몽실 펫샵',keeper:'몽실',x:5,z:4,stands:[
+  bar('keeper','몽실에게 말 걸기',0,-1.9,-4,1.2),
+  ...([46,47,48] as const).map((id,i)=>stand(String(id),charms[id].name+' 살펴보기',(i-1)*2.7,.35,.6,.6,charms[id].price)),
+  stand('sample',undefined,-3.6,-2.9,.56,.55)]},
  fishing:{name:'파도 낚시용품점',keeper:'모래',x:4.5,z:3.7,stands:[
   bar('keeper','모래에게 말 걸기',0,-1.53,-3.7,1.55),
   stand('rod','낚싯대 고르기',-2.75,-2.9,1.02,.3),stand('net','뜰채 고르기',2.75,-2.9,1.02,.3),
