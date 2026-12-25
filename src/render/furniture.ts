@@ -3,6 +3,7 @@ import {furnishings,pieceKey,type RoomPiece} from '../world/furniture.ts'
 import {applianceModel} from './appliances.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
+import {contactShade} from './room-light.ts'
 
 const walnut=0x76432e,birch=0xd6975f,cream=0xffefcd,gold=0xffbf47,sea=0x358e86,night=0x303752
 const cylinder=new T.CylinderGeometry(1,1,1,28)
@@ -190,7 +191,15 @@ export function indoorPieces(parent:T.Object3D){
    const {index,x,z,turn}=piece,key=pieceKey(pieces,piece)
    let model=models.get(key)
    const moving=!!model?.visible&&key===selected
-   if(!model){model=furnitureModel(parent,index);models.set(key,model)}
+   if(!model){
+    model=furnitureModel(parent,index);models.set(key,model)
+    // Flat rugs need no contact. Everything else settles on the floor or the rug.
+    if(index!==13){
+     const {w,d}=furnishings[index]!,mat=contactShade(w+.7,d+.7)
+     mat.position.y=.051
+     model.add(mat)
+    }
+   }
    model.visible=true
    const y=index===13?.052:0,angle=turn*Math.PI/2
    if(moving&&(x!==model.position.x||z!==model.position.z||angle!==model.rotation.y)){

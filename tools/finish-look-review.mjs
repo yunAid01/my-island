@@ -88,10 +88,10 @@ const scenes={
   document.querySelector('#room-host')?.remove()
   const host=document.createElement('div');host.id='room-host'
   host.innerHTML='<div id="game" style="display:none"><button id="use"></button></div>';document.body.append(host)
-  localStorage.setItem('kkuik.room.v1.home.0.0',JSON.stringify({wall:0,floor:0,quilt:0,rug:0,bedside:1,cabinet:1,desk:1,pieces:[{index:0,x:-1.2,z:3.4,turn:0},{index:2,x:3.8,z:2.4,turn:0},{index:1,x:-5.5,z:2.8,turn:0}]}))
+  localStorage.setItem('kkuik.room.v1.home.0.0',JSON.stringify({wall:0,floor:0,quilt:0,rug:0,bedside:1,cabinet:1,desk:1,pieces:[{index:0,x:-5.5,z:.5,turn:1},{index:2,x:1.5,z:-4,turn:0},{index:1,x:-1.5,z:-4.5,turn:0}]}))
   const outer=new T.Scene(),actor=friend(outer,false),house=interior(outer,()=>{},()=>0,()=>({...settlement(null),furniture:[0,1,2]}))
-  house.enter(actor.root,0,2)
-  actor.root.position.set(.3,0,.6);actor.root.rotation.y=.2
+  house.enter(actor.root,0,portrait?0:2)
+  actor.root.position.set(portrait?-2.6:.3,0,portrait?-.5:.6);actor.root.rotation.y=.2
   for(let i=0;i<40;i++){house.update(0,0,.05);actor.animate(i*.05,0,false)}
   return shot(house.room,house.camera)
  },
