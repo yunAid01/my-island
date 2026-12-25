@@ -33,12 +33,11 @@ import {tastingFocus} from './snack-motion.ts'
 import type {Pose} from '../world/pair.ts'
 import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {petParkSite} from '../world/park-pet-play.ts'
-import {travelPetVisitors,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
 import {parkScene} from './theme-park/scene.ts'
 import {rideGroup} from './theme-park/party.ts'
 import {rideBoarding} from './theme-park/boarding.ts'
 import {ferryFrame} from './theme-park/ferry.ts'
-import {remoteVisitors,petVisitorsFrame} from './theme-park/visitors.ts'
+import {remoteVisitors,petVisitorsFrame,travelPetVisitors,type TravelPetVisitor} from './theme-park/visitors.ts'
 
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
  petVisitors?:()=>readonly TravelPetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
