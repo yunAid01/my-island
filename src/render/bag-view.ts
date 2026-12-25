@@ -39,7 +39,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   button.type='button'
   button.dataset.group=key
   button.textContent=labels[key]
-  button.style.cssText='flex:1;justify-content:center;min-height:36px'
+  button.style.cssText='flex:1;justify-content:center;min-height:44px'
   button.onclick=()=>{group=key;redraw()}
   groups.append(button)
  }

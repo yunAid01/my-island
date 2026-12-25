@@ -145,7 +145,7 @@ export const pocketStyle=`
 #fishBook .pocketBar .shelfTitle{margin:0;gap:5px;flex:0 1 auto}
 #fishBook .pocketBar h3{color:#8a6f55;font-size:14px;margin-right:4px}
 #fishBook .pocketBar h3::before{display:none}
-#fishBook .pocketBar button[aria-pressed]{background:#f3ead0;color:#7a5f49;border:0;border-radius:12px;box-shadow:0 2px 0 #dcc69a!important;min-height:40px!important;padding:4px 12px;flex:none!important}
+#fishBook .pocketBar button[aria-pressed]{background:#f3ead0;color:#7a5f49;border:0;border-radius:12px;box-shadow:0 2px 0 #dcc69a!important;min-height:44px!important;padding:4px 12px;flex:none!important}
 #fishBook .pocketBar button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445!important}
 #fishBook .pocketLinks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px 7px;margin:10px 0 6px;align-items:stretch}
 #fishBook .pocketLinks button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:auto!important;height:100%;margin:0!important;padding:6px 3px 7px!important;min-height:84px;border:1px solid #dcc69a!important;border-radius:13px!important;background:linear-gradient(155deg,#fffaea,#f6e8c8)!important;color:#5f4636!important;box-shadow:0 2px 0 #dcc69a!important;font-size:12px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;white-space:normal}
@@ -157,7 +157,7 @@ export const pocketStyle=`
 #fishBook .warehouse{border:0;margin:0;padding:0}
 #fishBook .warehouse>.animalKit{border:0;background:#f7eed6;border-radius:20px;padding:9px 16px}
 #fishBook .harborBook{margin-top:9px}
-#fishBook summary{background:#f7eed6;border-radius:13px}
+#fishBook summary{background:#f7eed6;border-radius:13px;min-height:44px;align-content:center}
 @media(max-width:720px){
  #fishBook{border-radius:42px}
  #fishBook .bagTop{padding:14px 20px 6px}
