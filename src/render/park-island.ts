@@ -8,6 +8,7 @@ import {woodlandGeometry} from './woodland.ts'
 import {treeFall} from './settlement-view.ts'
 import {gardenConnectorArea} from '../world/park-garden-district.ts'
 import {promenadePlanters,buntingPosts} from '../world/park-footprints.ts'
+import {parkPaving} from './park-paths.ts'
 import {parkTrees} from '../world/park-timber.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -113,12 +114,6 @@ function shore(root:T.Group){
    if([a,b,c].every(j=>radius(p.getX(j),p.getZ(j))<.995))index.push(a,b,c)
   }
   surface.setIndex(index);surface.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
-  const trails=[
-   [[-19,-11],[-25,-13],[-37,-13],[-47,-10]],
-   [[19,-11],[26,-13],[37,-13],[47,-9],[57,0],[60.5,0]],
-   [[-18,-14],[-20,-22],[-18,-38],[-11,-47],[-3,-47]],
-   [[18,-14],[20,-22],[18,-38],[11,-47],[3,-47]]
-  ] as const
   const lawn=new T.MeshStandardMaterial({vertexColors:true,roughness:.97})
   // Groundskeeper finish in world space: gently curving mown stripes, fine
   // blade grain and darker clover drifts. The walking plane stays flat.
@@ -152,11 +147,7 @@ function shore(root:T.Group){
   clump.setAttribute('position',new T.Float32BufferAttribute(blade,3))
   clump.setAttribute('color',new T.Float32BufferAttribute(shadeTip,3))
   clump.computeVertexNormals()
-  const near=(x:number,z:number)=>trails.some(trail=>trail.some(([ax,az],j)=>{
-   const next=trail[j+1];if(!next)return false
-   const [bx,bz]=next,dx=bx-ax,dz=bz-az,t=T.MathUtils.clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1)
-   return Math.hypot(x-ax-t*dx,z-az-t*dz)<2.1
-  }))
+  const near=(x:number,z:number)=>parkPaving(x,z)<.4
   const spots:T.Matrix4[]=[],m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
   for(let i=0;i<6000&&spots.length<3200;i++){
    const x=Math.sin(i*3.1731)*24634.6345,z=Math.sin(i*5.9123)*12345.6789
@@ -173,7 +164,7 @@ function shore(root:T.Group){
   for(let i=0;i<4200;i++){
    const x=Math.sin(i*12.9898)*43758.5453,z=Math.sin(i*78.233)*9631.5347
    const px=(x-Math.floor(x)-.5)*134,pz=(z-Math.floor(z)-.5)*90-28
-   if(radius(px,pz)>.97||Math.abs(px)<22&&pz> -17||gardenConnectorArea(px,pz,.2))continue
+   if(radius(px,pz)>.97||near(px,pz)||gardenConnectorArea(px,pz,.2))continue
    const color=shades[i%4]!,a=i*2.39996,k=.09+(i%7)*.022
    for(let b=-1;b<=1;b++){
     const angle=a+b*.7,dx=Math.cos(angle)*k,dz=Math.sin(angle)*k
@@ -194,115 +185,24 @@ function shore(root:T.Group){
   specks.computeVertexNormals()
   const marks=new T.Mesh(specks,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
   marks.name='park-meadow-marks';root.add(marks)
-  const paths=new T.Group()
-  // Stone flagstone trails link the promenade to the three landmark rides.
-  // Tiles are flat below the avatar and keep the existing route/obstructions.
-  const stones=[0xe9d0a8,0xdec299,0xf1dfbd,0xe6cda5]
-  for(const trail of trails)for(let j=0;j<trail.length-1;j++){
-   const [ax,az]=trail[j]!,[bx,bz]=trail[j+1]!,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)
-   const n=Math.ceil(len/.76),yaw=Math.atan2(dx,dz)
-   for(let i=0;i<n;i++){
-    const u=(i+.5)/n,x=ax+u*dx,z=az+u*dz
-    block(paths,0x9e8d76,x,-.082,z,2.9,.035,len/n+.02).rotation.y=yaw
-    for(const s of [-1,0,1]){
-     const offset=s*.91
-     block(paths,stones[(i+j+5+s)%4]!,x+Math.cos(yaw)*offset,-.055,z-Math.sin(yaw)*offset,.882,.017,len/n-.033).rotation.y=yaw
-    }
-   }
-  }
-  // Rounded inset stone medallions bridge every change of direction.
-  for(const trail of trails)for(const [x,z] of trail.slice(1,-1)){
-   shape(paths,new T.CircleGeometry(1.46,18),0x9e8d76,x,-.047,z).rotation.x=-pi/2
-   shape(paths,new T.CircleGeometry(1.4,18),0xe9d0a8,x,-.043,z).rotation.x=-pi/2
-   for(let i=0;i<6;i++){
-    const a=i*pi/3
-    block(paths,0xd5bc94,x+Math.cos(a)*.93,-.041,z+Math.sin(a)*.93,.28,.005,.28).rotation.y=a
-   }
-  }
-  const walk=paint(paths,'park-garden-walkways')
-  walk.castShadow=false;root.add(walk)
  }
  function paving(){
+ // The square itself is part of the park's street plan. Only its compass,
+ // the same one as on the home plaza, is laid here, flush with the stones.
  const g=new T.Group()
- block(g,0xa99073,0,-.119,0,38.32,.17,29.56)
- // Staggered brick rows and a checkerboard edge around the walking area.
- for(let j=-18;j<18;j++){
-  const side=j%2!==0
-  for(let i=-18;i<=(side?18:17);i++){
-   const width=side&&Math.abs(i)===18?.52:1.04
-   const x=side?Math.sign(i)*Math.min(Math.abs(i)*1.04,18.46):(i+.5)*1.04
-   const c=[0xf1dcb8,0xdcc29b,0xeed6ac,0xe8cda7,0xf4e3c8,0xdcc5a6][Math.abs(i*13+j*3)%6]!
-   block(g,c,x,-.032,(j+.5)*.8,width-.018,.043,.782)
-  }
- }
- for(const s of sides){
-  // Brick ribbons between the northern ride pads and the seaward flower beds.
-  block(g,0xa99073,s*20,-.124,-6.53,2.08,.176,16.06)
-  for(let i=0;i<20;i++){
-   const z=-14.1+i*.8
-   for(let j=0;j<2;j++)block(g,(i+j)%2?0xe8d5b1:0xf3e4c7,s*(19.49+j*.98),-.032,z,.961,.043,.782)
-   for(const offset of [-.208,.208])block(g,offset<0?teal:cream,s*20.964,-.021,z+offset,.149,.04,.379)
-  }
-  for(let j=0;j<72;j++)block(g,j%2?cream:berry,(j-35.5)*.52,-.021,s*14.531,.513,.04,.227)
-  for(let j=0;j<55;j++)block(g,j%2?cream:teal,s*18.86,-.021,(j-27)*.52,.227,.04,.514)
- }
- const lane=group(g,0,-.0095,7)
- block(lane,0x559b93,0,0,1.012,4.676,.002,13.496)
- block(lane,0x77b2a5,0,.0014,0,17.41,.002,3.673)
- for(const s of sides){
-  for(let j=0;j<18;j++){
-   const tone=j%2?cream:honey
-   if(Math.abs(j-7.5)>2)block(lane,tone,s*2.36,.003,(j-7.5)*.725,.184,.002,.655)
-   for(const side of sides)block(lane,tone,s*(2.42+j*.369),.003,side*1.836,.332,.002,.167)
-  }
-  for(const j of [0,1,2]){
-   const arrow=group(lane,s*(4.31+j*1.37),.004)
-   for(const k of sides)block(arrow,cream,0,0,k*.272,.232,.002,.783).rotation.y=-k*s*.645
-  }
- }
- for(const [r,c,y] of [[3,teal,-.0043],[2.87,cream,-.0032],[2.7,0x209990,-.0021]] as const)
+ for(const [r,c,y] of [[3,0xd18d5e,-.0068],[2.87,0xffe6b8,-.005],[2.66,0xe9a767,-.0032]] as const)
   shape(g,new T.CircleGeometry(r,64),c,0,y,7).rotation.x=-pi/2
- const compass=group(g,0,0,7)
+ const compass=group(g,0,-.0008,7)
  for(let i=0;i<8;i++){
   const ray=group(compass)
   ray.rotation.y=i*pi/4
   const l=i%2?1.64:2.33
   for(const s of sides){
    const path=new T.Shape([new T.Vector2(0,0),new T.Vector2(s*.65,.61),new T.Vector2(0,l)])
-   shape(ray,new T.ShapeGeometry(path),s<0?cream:honey,0,i%2?-.001:0,0).rotation.x=-pi/2
+   shape(ray,new T.ShapeGeometry(path),s<0?0xfff5dc:0xffe6a9,0,i%2?-.001:0,0).rotation.x=-pi/2
   }
   const star=group(ray,.93,0,2.198)
   block(star,cream,0,-.0005,0,.182,.001,.182).rotation.y=pi/4
- }
- // An inlaid ceramic-and-brass frame breaks the broad plaza into a central
- // boulevard and side courtyards. It is flush, so no new collision or mount.
- for(const s of sides){
-  for(const x of [9.7,17.8]){
-   block(g,0x9c8a79,s*x,-.0085,0,.14,.002,26.9)
-   block(g,0xeee2c8,s*(x-.19),-.0082,0,.115,.002,26.9)
-   for(let i=0;i<25;i++){
-    const z=-12+(i+.5)*.98
-    block(g,i%2?0x648f84:0xc88b75,s*(x-.41),-.0077,z,.23,.002,.23).rotation.y=pi/4
-   }
-  }
-  for(const z of [-13.83,13.83]){
-   block(g,0xae967b,0,-.0084,z,35.45,.002,.115)
-   for(let i=-16;i<=16;i++){
-    block(g,i%2?0xc88b75:0x689e93,i*1.035,-.0076,z-s*.33,.28,.002,.28).rotation.y=pi/4
-   }
-  }
- }
- // Double ceramic edging and repeating quatrefoil inlays meet the pier.
- for(let i=0;i<8;i++){
-  const z=10.7+i*.48
-  for(const s of sides){
-   const rose=group(g,s*1.79,-.003,z)
-   for(const a of [0,pi/2,pi,3*pi/2]){
-    const petal=group(rose);petal.rotation.y=a
-    shape(petal,new T.CircleGeometry(.09,12),0xffedca,0,0,.092).rotateX(-pi/2)
-   }
-   shape(rose,new T.CircleGeometry(.06,12),0xd9a961,0,.002,0).rotateX(-pi/2)
-  }
  }
  const floor=paint(g,'park-promenade')
  floor.castShadow=false

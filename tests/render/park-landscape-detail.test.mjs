@@ -4,32 +4,42 @@ import assert from 'node:assert/strict'
 import {Scene,Box3,Matrix4,Vector3} from 'three'
 import {parkGardens} from '../../src/render/park-gardens.ts'
 import {parkClear,parkGoal} from '../../src/world/theme-park.ts'
-import {hauntedGoal} from '../../src/world/park-haunt.ts'
+import {parkPaving} from '../../src/render/park-paths.ts'
 import {parkAttendants} from '../../src/world/park-social.ts'
 import {route} from '../../src/world/footpath.ts'
 
 const scene=new Scene()
 parkGardens(scene)
 const get=n=>scene.getObjectByName('park-'+n)
-test('stone avenues are one finite flush mesh with a repeat-free chamfered tile grid',()=>{
- const mesh=get('avenue-stones'),a=mesh.geometry.getAttribute('position'),c=mesh.geometry.getAttribute('color')
- assert.ok(mesh.isMesh&&a.count>10000&&a.count<240000)
- assert.ok(a.array.every(Number.isFinite)&&c.array.every(Number.isFinite))
- assert.ok(new Set(c.array).size>18)
+test('the park is paved once, in the stone of the home island, up to every attraction',()=>{
+ const mesh=get('avenue-stones'),a=mesh.geometry.getAttribute('position'),ix=mesh.geometry.index
+ assert.ok(mesh.isMesh&&a.count>4000&&ix.count<120000)
+ assert.ok(a.array.every(Number.isFinite))
  const b=new Box3().setFromObject(mesh)
  assert.ok(b.max.y<0&&b.min.y>-.08)
  assert.ok(mesh.receiveShadow&&!mesh.castShadow)
- // Each tile has eight stone triangles and two grout triangles. No duplicate
- // centers exist even in a crossing (and the haunted approach is paved).
- assert.equal(a.count%30,0)
- const centers=new Set()
- let close=false
- for(let i=0;i<a.count;i+=30){
-  const x=a.getX(i),z=a.getZ(i),key=x+','+z
-  assert.ok(!centers.has(key));centers.add(key)
-  if(Math.hypot(x-hauntedGoal.x,z-hauntedGoal.z)<.65)close=true
+ assert.equal(mesh.material.customProgramCacheKey(),'stone-path-v1')
+ // The stones cover the plan exactly: nothing doubled, nothing left out.
+ let laid=0,planned=0
+ for(let i=0;i<ix.count;i+=3){
+  const [p,q,r]=[0,1,2].map(k=>ix.getX(i+k))
+  const up=(a.getZ(q)-a.getZ(p))*(a.getX(r)-a.getX(p))-(a.getX(q)-a.getX(p))*(a.getZ(r)-a.getZ(p))
+  assert.ok(up>-1e-4);laid+=up/2
  }
- assert.ok(close)
+ for(let x=-62.75;x<113;x+=.5)for(let z=-67.75;z<16;z+=.5)if(parkPaving(x,z)<0)planned+=.25
+ assert.ok(Math.abs(laid/planned-1)<.01,laid+' / '+planned)
+ for(let i=0;i<19;i++){
+  // The tulip festival has a floor of its own.
+  if(i===17)continue
+  const p=parkGoal(i)
+  assert.ok(parkPaving(p.x,p.z)<.8,'no street reaches '+i)
+ }
+ const kerb=get('kerbs'),m=new Matrix4(),p=new Vector3()
+ assert.ok(kerb.isInstancedMesh&&kerb.count>500)
+ for(let i=0;i<kerb.count;i++){
+  kerb.getMatrixAt(i,m);p.setFromMatrixPosition(m)
+  assert.ok(Math.abs(parkPaving(p.x,p.z))<.2&&parkClear(p.x,p.z))
+ }
 })
 test('floral carpets stay ankle-scale, away from staff, and never obstruct existing pathways or pet park',()=>{
  const matrix=new Matrix4(),q=new Vector3()

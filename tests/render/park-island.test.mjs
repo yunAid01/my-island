@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3,Matrix4} from 'three'
 import {parkIsland} from '../../src/render/park-island.ts'
 
+import {parkPaving} from '../../src/render/park-paths.ts'
 const scene=new Scene()
 const park=parkIsland(scene)
 const find=name=>scene.getObjectByName('park-'+name)
@@ -35,10 +36,7 @@ test('five shared tree silhouettes keep crowns clear, pivot at saw height, drop 
 })
 
 test('the entrance faces the pier and no scenery obstructs the walkable plaza or ride pads',()=>{
- const plaza=new Box3().setFromObject(find('promenade'))
- for(const x of [-18,18])for(const z of [-14,14]){
-  assert.ok(plaza.containsPoint(new Vector3(x,-.02,z)))
- }
+ for(const x of [-18,18])for(const z of [-14,14])assert.ok(parkPaving(x,z)<0,'the square is paved to its corners')
  const dock=new Box3().setFromObject(find('pier'))
  assert.ok(dock.containsPoint(new Vector3(0,0,16)))
  assert.ok(dock.min.z>14&&dock.max.z>20)
@@ -75,8 +73,8 @@ test('the bunting and water move without accumulating drift or adding meshes',()
  for(const m of root.children)assert.ok(m.geometry.getAttribute('position').array.every(Number.isFinite))
 })
 
-test('the grass has a deterministic painted surface and the outer walkways are inset',()=>{
- const grass=find('meadow-surface'),walk=find('garden-walkways')
+test('the grass has a deterministic painted surface and the square keeps a flush compass',()=>{
+ const grass=find('meadow-surface'),walk=find('promenade')
  assert.ok(grass&&walk)
  const colors=grass.geometry.getAttribute('color')
  assert.ok(new Set(colors.array).size>12)

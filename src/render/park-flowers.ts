@@ -30,7 +30,6 @@ export function parkFlowers(scene:T.Scene){
  const root=group(scene,x,0,z);root.name='park-flower-festival'
  const g=group(root)
  box(g,0xeadcc0,0,-.02,0,hx*2,.04,hz*2)
- for(let i=-4;i<=4;i++)box(g,0xd9c6a2,i*1.25,.005,0,.04,.02,hz*2)
  for(const b of flowerBeds){
   const bx=b.x-x,bz=b.z-z
   box(g,0xb7a38a,bx,.16,bz,b.hx*2,.32,b.hz*2)

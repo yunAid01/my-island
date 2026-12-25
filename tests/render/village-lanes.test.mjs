@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene,Box3,Vector3,Matrix4,Raycaster} from 'three'
+import {Scene,Vector3,Matrix4,Raycaster} from 'three'
 import {village} from '../../src/render/village.ts'
 import {rise,span} from '../../src/world/harbor.ts'
 import {gardenLane,gardenSpur,homeLots} from '../../src/world/community.ts'
 import {allMailPosts} from '../../src/world/mailbox.ts'
+import {homeHeight} from '../../src/world/home.ts'
 import {plazaTree} from '../../src/world/walk.ts'
 
 test('paving meets each porch, both yards and the tree without floating over their thresholds',()=>{
@@ -21,8 +22,13 @@ test('paving meets each porch, both yards and the tree without floating over the
  }
  const stone=home.getObjectByName('garden-coping')
  assert.ok(stone?.isInstancedMesh&&stone.count>48)
- const bounds=new Box3().setFromObject(stone,true)
- assert.ok(bounds.max.y<.21)
+ // Ankle height above the ground they stand on, graded harbour plots included.
+ const at=new Matrix4(),foot=new Vector3()
+ for(let i=0;i<stone.count;i++){
+  stone.getMatrixAt(i,at);foot.setFromMatrixPosition(at.premultiply(stone.matrixWorld))
+  const lift=foot.y-homeHeight(foot.x/span,foot.z/span)*rise
+  assert.ok(lift>-.03&&lift<.12,`kerb leaves the ground at ${foot.x},${foot.z}: ${lift}`)
+ }
  const blossoms=home.getObjectByName('porch-blooms')
  assert.ok(blossoms?.isInstancedMesh)
  const m=new Matrix4(),p=new Vector3(),porches=new Set()
@@ -41,7 +47,6 @@ test('paving meets each porch, both yards and the tree without floating over the
 
 test('harbor garage road stays above the actual terrain triangles through the graded approach',async()=>{
  const {PlaneGeometry,Mesh,MeshBasicMaterial}=await import('three')
- const {homeHeight}=await import('../../src/world/home.ts')
  const home=new Scene(),terrain=new PlaneGeometry(52,52,284,284).rotateX(-Math.PI/2)
  const pos=terrain.attributes.position
  for(let i=0;i<pos.count;i++)pos.setY(i,homeHeight(pos.getX(i),pos.getZ(i)))

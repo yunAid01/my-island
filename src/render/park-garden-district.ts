@@ -35,11 +35,6 @@ export function gardenDistrict(scene:T.Scene){
   block(trail,cream,(left+right)/2,.57,bridgeZ+s*(half-.17),right-left,.13,.18)
   block(trail,cedar,(left+right)/2,.24,bridgeZ+s*(half-.17),right-left,.09,.13)
  }
- // Wide pale ribbon, with inset pavers, separates walking from the planted terraces.
- block(trail,stone,91,-.045,0,13,.05,4.9)
- block(trail,stone,103,-.045,-2.5,12,.05,5.2)
- for(let u=84;u<97.5;u+=.9)for(let k=-2;k<=2;k++)block(trail,cream,u,-.013,k*.9,.86,.025,.86)
- for(let u=97;u<=108.5;u+=.9)for(let k=-4;k<=0;k++)block(trail,cream,u,-.013,k*.9,.86,.025,.86)
  // Leaf-pattern planters: elevated planted beds are solid, never walking surfaces.
  const leaf=new T.IcosahedronGeometry(1,0),bloom=new T.IcosahedronGeometry(1,0)
  for(const [i,b] of gardenBeds.entries()){

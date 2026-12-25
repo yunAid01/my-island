@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {sceneryBatch} from './scenery-pass.ts'
-import {districtLanes} from '../world/harbor-district.ts'
+import {concertSite,districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
 import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
+import {marketLane,shops} from '../world/high-street.ts'
+import {tailorCenter} from '../world/tailor-shop.ts'
 import {plazaTree} from '../world/walk.ts'
-import {rise,span} from '../world/harbor.ts'
+import {harbor,rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
 import {group} from './toys.ts'
 import {tuft} from './wild-grass.ts'
-import {flagstoneTexture} from './flagstone.ts'
+import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
 
 const tau=Math.PI*2
@@ -26,42 +28,37 @@ function pavedHeight(x:number,z:number){
  return Math.max(homeHeight(x/span,z/span),h)*rise
 }
 
-// Three rings of clipped corners, with a sloped shoulder catching the light.
-// The same dressed stone lines the lanes, the beds and both roundabouts.
-function stone(){
- const xyz:number[]=[],index:number[]=[]
- for(const [h,w] of [[0,.96],[.72,1],[1,.82]] as const){
-  for(const [x,z] of [[-1,-.64],[-1,.64],[-.84,1],[.84,1],[1,.64],[1,-.64],[.84,-1],[-.84,-1]] as const){
-   xyz.push(x*w*.5,h,z*w*.5)
-  }
+// Where the plazas sit in the network: the oval court and the fir roundabout.
+const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4
+const fir=(x:number,z:number)=>Math.hypot(x,z-plazaTree.z)-2.94
+// One spine from the fir to the pier. Every other lane leaves it at a rounded
+// fork, at the same width and in the same stone.
+function network(){
+ const taper=(lo:number,hi:number,a:number,b:number)=>(v:number)=>a+(b-a)*T.MathUtils.smoothstep(v,lo,hi)
+ const spineWidth=taper(44,58,1.62,1.2),yardWidth=taper(9.8,12.3,1.08,.79)
+ const [harbour,...rest]=districtLanes
+ // Legs that continue one another are a single lane with rounded turns.
+ const branches:Spot[][]=[]
+ for(const line of rest){
+  const last=branches[branches.length-1],end=last?.[last.length-1]
+  if(end&&end[0]===line[0][0]&&end[1]===line[0][1])last.push(...line.slice(1))
+  else branches.push([...line])
  }
- for(let i=0;i<16;i++){
-  const j=i%8===7?i-7:i+1
-  index.push(i,j,j+8,i,j+8,i+8)
- }
- for(let i=17;i<23;i++)index.push(16,i,i+1)
- const shape=new T.BufferGeometry()
- shape.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
- shape.setIndex(index)
- shape.computeVertexNormals()
- return shape
-}
-
-// Preserve the straight stretches at the porches and through the yard grid.
-// A short quadratic fillet softens only the turns around the cottages.
-function street(side:number){
- const pts=gardenLane(side).map(([x,z])=>point(x,z))
- const result=[pts[0]!]
- for(let i=1;i<pts.length-1;i++){
-  const a=pts[i-1]!,b=pts[i]!,c=pts[i+1]!
-  const edge=(p:T.Vector2)=>b.clone().lerp(p,Math.min(.42,1.18/p.distanceTo(b)))
-  result.push(...new T.QuadraticBezierCurve(edge(a),b,edge(c)).getPoints(5))
- }
- result.push(pts.at(-1)!)
- // Centripetal interpolation keeps long straight sections from doubling back
- // at the much shorter arcs on either end.
- return new T.CatmullRomCurve3(result.map(p=>new T.Vector3(p.x,0,p.y)))
-  .getSpacedPoints(140).map(p=>point(p.x,p.z))
+ const south=Array.from({length:81},(_,i):Spot=>{
+  const v=.33+8.24*i/80
+  return [.55*span*sin(v/1.5),span*v]
+ })
+ const pier=harbor('home',0)
+ const spine=[...south.slice(0,77),...soften([south[77]!,...harbour.slice(1,-1),[pier.x,pier.start+.2]],1.6)]
+ const walks:Walk[]=[
+  {line:spine,half:(_,z)=>spineWidth(z)},
+  {line:[[0,.3],[0,plazaTree.z]],half:1.49},
+  ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z)})),
+  {line:gardenSpur,half:.88},
+  ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
+  {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
+ ]
+ return {field:pathField(walks,[court,fir]),spine}
 }
 
 type Piece={matrix:T.Matrix4,color:number}
@@ -91,11 +88,10 @@ export function gardenWalk(scene:T.Scene){
   obj.updateMatrix()
   list.push({matrix:obj.matrix.clone(),color:c})
  }
- const cream=0xffe6b8,clay=0xd18d5e,terra=0xb56747,sand=0xf3c587
- const limestone=[0xf1c691,0xf5d7ab,0xeab483,0xffdfa9,0xf0c997]
- const curb=(p:T.Vector2,yaw:number,w:number,d=.188,h=.083)=>{
+ const cream=0xffe6b8,clay=0xd18d5e,terra=0xb56747
+ const curb=(p:T.Vector2,yaw:number,w:number,d=.188,h=.083,y=0)=>{
   const c=limestone[stones.length%limestone.length]!
-  place(stones,c,p,yaw,w,h,d,-.008)
+  place(stones,c,p,yaw,w,h,d,y-.008)
  }
  function blossom(p:T.Vector2,i:number,scale:number,soil=0){
   const tint=[0xffecc7,0xffcbc5,0xfffff4,0xffefcb][i%4]!
@@ -105,77 +101,34 @@ export function gardenWalk(scene:T.Scene){
 
  // All horizontal inlays are batched into one mesh. Distinct elevations
  // keep the paths, plazas and flush mosaics stable under the walking camera.
- const coords:number[]=[],colors:number[]=[],indices:number[]=[],plazaFloor:number[]=[]
+ const coords:number[]=[],colors:number[]=[],indices:number[]=[],plazaFloor:number[]=[],rim:number[]=[]
  const tint=new T.Color()
  function vertex(v:T.Vector2,y:number,c:number,floor=0){
-  coords.push(v.x,y,v.y);plazaFloor.push(floor)
+  coords.push(v.x,y,v.y);plazaFloor.push(floor);rim.push(1)
   tint.setHex(c).toArray(colors,colors.length)
   return colors.length/3-1
  }
  function strip(a:number,b:number){
   indices.push(a,a+1,b,b,a+1,b+1)
  }
- function lane(points:T.Vector2[],width:(p:T.Vector2)=>number,h:number,border:boolean,follow=false){
-  const last=points.length-1
-  let previous=-1
-  const edge=[[],[]] as [T.Vector2[],T.Vector2[]]
-  points.forEach((p,i)=>{
-   const a=points[Math.max(0,i-1)]!,b=points[Math.min(last,i+1)]!
-   const across=point(b.y-a.y,a.x-b.x).normalize()
-   const w=width(p)
-   const at=(x:number)=>p.clone().addScaledVector(across,x)
-   const lay=(offset:number,c:number)=>{const q=at(offset);return vertex(q,h+(follow?pavedHeight(q.x,q.y):0),c)}
-   const first=lay(-w,clay)
-   lay(-w+.11,sand)
-   lay(-w+.25,0xf3c281)
-   if(follow){lay(-w*.45,0xf3c281);lay(0,0xf3c281);lay(w*.45,0xf3c281)}
-   lay(w-.25,0xf3c281)
-   lay(w-.11,sand)
-   lay(w,clay)
-   if(previous>=0)for(let k=0;k<(follow?8:5);k++)strip(previous+k,first+k)
-   previous=first
-   edge[0].push(at(-w));edge[1].push(at(w))
-  })
-  if(!border)return
-  for(const side of edge){
-   const path=new T.SplineCurve(side)
-   const count=Math.ceil(path.getLength()/.59)
-   const line=path.getSpacedPoints(count)
-   for(let i=0;i<count;i++){
-    const a=line[i]!,b=line[i+1]!,p=a.clone().lerp(b,.5)
-    if(Math.hypot(p.x,(p.y-2.2)*1.16)<5.86||p.distanceTo(point(0,plazaTree.z))<2.9)continue
-    if(homeLots.some(([x,z])=>Math.abs(p.x-x)<.89&&p.y<z+4.1))continue
-    if(Math.abs(p.x-gardenSpur[0][0])<1.02&&p.y<gardenSpur[0][1])continue
-    curb(p,Math.atan2(b.y-a.y,b.x-a.x),a.distanceTo(b)*.965)
-   }
-  }
+ const {field}=network()
+ // Flat ground keeps its flush paving. Graded plots lift the stones just clear
+ // of the terrain triangles that they cross.
+ const level=(x:number,z:number)=>{
+  let slope=0
+  for(const [u,v] of [[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]] as const)slope=Math.max(slope,Math.abs(pavedHeight(x+u,z+v)))
+  return pavedHeight(x,z)+.013+.052*Math.min(1,slope/.05)
  }
- for(const side of [-1,1]){
-  lane(street(side),p=>1.046-.27*T.MathUtils.smoothstep(-p.y,9.8,12.3),.011,true)
- }
- lane(gardenSpur.map(([x,z])=>point(x,z)),()=>.85,.009,false)
- lane([point(0,.3),point(0,plazaTree.z)],()=>1.49,.013,true)
- // The promenade to the south follows the original grass exclusion strip.
- const south=Array.from({length:81},(_,i)=>{
-  const v=.33+8.24*i/80
-  return point(.55*span*sin(v/1.5),span*v)
- })
- lane(south,p=>1.96-.64*T.MathUtils.smoothstep(p.y,47,54),.013,false)
- for(const line of districtLanes){
-  const pts:T.Vector2[]=[]
-  for(let i=1;i<line.length;i++){
-   const a=point(line[i-1]![0],line[i-1]![1]),b=point(line[i]![0],line[i]![1]),n=Math.ceil(a.distanceTo(b)/.25)
-   for(let j=0;j<n;j++)pts.push(a.clone().lerp(b,j/n))
-  }
-  pts.push(point(line[line.length-1]![0],line[line.length-1]![1]))
-  lane(pts,()=>1.15,.065,false,true)
- }
- for(let i=14;i<south.length-2;i+=3){
-  const p=south[i]!,side=i%2?-1:1
-  if(p.y>46)break
-  const a=Math.sin(i*3.3)
-  curb(point(p.x+1.4*side,p.y),a,.28,.19,.049)
-  curb(point(p.x+1.18*side,p.y+.13),a*.61,.117,.079,.04)
+ // The lane stops at the footlights of the concert stage.
+ const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
+ const paved=layPath(field,{x0:-34,x1:29,z0:-24,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
+ for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
+ for(const n of paved.index)indices.push(n)
+ const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
+  [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||z>harbor('home',0).start-.2||z<-20.6
+ for(const k of kerbs(paved.loops,.59)){
+  if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
+  curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,level(k.x,k.z)-.013)
  }
 
  const laneIndexCount=indices.length
@@ -211,17 +164,8 @@ export function gardenWalk(scene:T.Scene){
  for(let i=0;i<60;i++){
   const a=tau*i/60,x=5.96*cos(a),z=2.2+5.08*sin(a)
   if(nearGardenLane(x,z,1.34)||Math.abs(x)<1.86&&z<0||z>3.7&&Math.abs(x-.55*span*sin(z/span/1.5))<2.38)continue
-  const tangent=Math.atan2(5.08*cos(a),-5.96*sin(a))
-  const w=Math.hypot(5.96*sin(a),5.08*cos(a))*tau/60
-  curb(point(x,z),tangent,w*.96,.27,.119)
   if(i%2===0&&!nearGardenLane(x,z,1.8))blossom(point(6.43*cos(a),2.2+5.56*sin(a)),i,.85+.13*cos(i))
  }
- for(let i=0;i<36;i++){
-  const a=tau*i/36
-  if(sin(a)>0&&Math.abs(cos(a))<.55)continue
-  curb(point(2.94*cos(a),plazaTree.z+2.94*sin(a)),a+Math.PI/2,.49,.226)
- }
-
  // Low parterres frame the doorstep instead of running across the approach.
  for(const [i,[x,z]] of homeLots.entries())for(const side of [-1,1]){
   const center=x+1.68*side,front=z+2.94
@@ -250,18 +194,16 @@ export function gardenWalk(scene:T.Scene){
  }
  geo.setIndex(indices)
  geo.computeVertexNormals()
- const uv:number[]=[]
- for(let i=0;i<coords.length;i+=3)uv.push(coords[i]!/4.5,coords[i+2]!/4.5)
- geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setAttribute('rim',new T.Float32BufferAttribute(rim,1))
  geo.addGroup(0,laneIndexCount,0);geo.addGroup(laneIndexCount,indices.length-laneIndexCount,1)
  const paving=new T.Mesh(geo,[
-  new T.MeshStandardMaterial({map:flagstoneTexture(),roughness:.98}),
+  pathMaterial(),
   plazaMaterial()
  ])
  paving.name='garden-walk'
  paving.receiveShadow=true
  root.add(paving)
- instances(root,'garden-coping',stone(),stones)
+ instances(root,'garden-coping',kerbGeometry(),stones)
  instances(root,'plaza-rosettes',tuft('plantain'),greens,true)
  instances(root,'porch-blooms',atelierGeometry('posy'),posies,true)
 }
