@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
+import {cottageFloorMaterial} from './cottage-floor.ts'
 import {cottageSize} from '../world/cottage-plan.ts'
 
 const palettes={
@@ -98,20 +99,33 @@ cut.lineTo(-1.4,4.48);cut.lineTo(-4,4.48);cut.closePath()
 const sideWall=new T.ExtrudeGeometry(cut,{depth:.16,bevelEnabled:false})
 sideWall.translate(0,0,-.08)
 
-function structure(scene:T.Scene,p:Palette){
+const glowMap=(()=>{
+ const size=64,data=new Uint8Array(size*size*4)
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const x=(i+.5)*2/size-1,y=(j+.5)*2/size-1
+  const strength=Math.max(0,Math.exp(-3.8*(x*x+y*y))-.025)
+  data.set([255,220,160,Math.round(strength*255)],(j*size+i)*4)
+ }
+ const map=new T.DataTexture(data,size,size);map.colorSpace=T.SRGBColorSpace;map.magFilter=map.minFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+})()
+const glows=[.17,.55].map(opacity=>new T.MeshBasicMaterial({name:'cottage-lamp-bounce',map:glowMap,transparent:true,opacity,depthWrite:false}))
+const bulbs=[.12,.58].map(emissiveIntensity=>new T.MeshStandardMaterial({name:'cottage-lamp-bulb',color:0xffd490,emissive:0xffaf49,emissiveIntensity,roughness:.56}))
+export function cottageLighting(now=Date.now()){
+ const hour=(new Date(now).getUTCHours()+9)%24,night=hour<6||hour>=19
+ return {night,key:night?1.4:1.72,fill:night?.95:1.28,window:night?1.55:2.6}
+}
+function structure(scene:T.Scene,p:Palette,night:boolean){
  const shell=group(scene)
  shell.name='cottage-structure'
  shell.scale.set(cottageSize.width/10,1,cottageSize.depth/8)
  box(shell,0x6b4034,0,-.221,0,10.28,.292,8.2)
  box(shell,oak,0,-.143,4.09,10.24,.067,.064)
- for(let j=0;j<16;j++){
-  const seam=(j*2.37)%6-3
-  for(const side of halves){
-   const end=5*side
-   box(shell,[0xdf9f65,0xe8ad72,0xe3a66a][(j+side+2)%3]!,
-    (end+seam)/2,-.045,(j-7.5)*.5,Math.abs(end-seam)-.009,.09,.493)
-  }
- }
+ // Keep the same level and footprint while replacing the repeated plank meshes.
+ box(shell,oak,0,-.048,0,10,.088,8)
+ const floor=new T.Mesh(plane,cottageFloorMaterial(night))
+ floor.rotation.x=-Math.PI/2;floor.scale.set(10,8,1);floor.receiveShadow=true
+ shell.add(floor)
  box(shell,p.wall,0,2.24,-4,10,4.48,.18)
  box(shell,wood,0,4.51,-4,10.24,.16,.26)
  for(let i=-9;i<=9;i++)box(shell,oak,i*.522,.462,-3.888,.51,.914,.09)
@@ -126,13 +140,17 @@ function structure(scene:T.Scene,p:Palette){
   for(let i=0;i<16;i++)box(shell,oak,4.889*side,.462,.5*(i-7.5),.096,.914,.487)
   for(const h of [.09,.944])box(shell,wood,4.841*side,h,0,.128,.119,8)
   box(shell,wood,4.888*side,2.236,-3.872,.167,4.471,.186)
+  // Baked diffuse light on the wall (no extra per-pixel lights or shadows).
+  const glow=new T.Mesh(plane,glows[night?1:0]!)
+  glow.position.set(side*2,3.05,-3.823);glow.scale.set(2.26,2.07,1);glow.renderOrder=1
+  shell.add(glow)
   // Brass wall brackets with pleated shades, framed by painted battens.
   for(const i of [1.45,2.54,3.64])box(shell,cream,i*side,2.68,-3.902,.029,3.44,.024)
   box(shell,cream,side*3.01,4.16,-3.882,3.91,.056,.039)
   box(shell,wood,side*2,2.85,-3.855,.152,.648,.102)
   box(shell,gold,side*2,2.712,-3.67,.066,.074,.43)
   box(shell,gold,side*2,2.931,-3.49,.057,.47,.063)
-  oval(shell,0xffcc70,side*2,3.08,-3.49,.113,.149,.15)
+  oval(shell,0xffcc70,side*2,3.08,-3.49,.113,.149,.15).material=bulbs[night?1:0]!
   for(let j=0;j<10;j++){
    const a=j*Math.PI/5
    const fold=group(shell,side*2,3.2,-3.49)
@@ -149,15 +167,16 @@ function structure(scene:T.Scene,p:Palette){
   box(shell,cream,s*.106,.019,3.64,.297,.007,.044).rotation.y=.611*s
  }
  batch(shell)
+ shell.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&o.material.name==='cottage-lamp-bounce'){o.castShadow=false;o.receiveShadow=false;o.renderOrder=1}})
 }
 
-function windowView(scene:T.Scene,p:Palette){
+function windowView(scene:T.Scene,p:Palette,night:boolean){
  const frame=group(scene,0,0,-cottageSize.depth/2+.18)
  frame.name='cottage-window'
  box(frame,wood,0,2.606,0,2.701,2.735,.151)
- box(frame,p.sky,0,2.6,.084,2.464,2.48,.042)
- oval(frame,cream,.552,3.383,.119,.272,.272,.018)
- for(let j=0;j<14;j++){
+ box(frame,night?p.sky:new T.Color(p.sky).lerp(new T.Color(0x9ed9e9),.68).getHex(),0,2.6,.084,2.464,2.48,.042)
+ oval(frame,night?cream:0xffe0a1,.552,3.383,.119,.272,.272,.018)
+ if(night)for(let j=0;j<14;j++){
   const x=-.924+(j*.691)%1.852,y=2.48+(j*.313)%1.19
   if(Math.hypot(x-.552,y-3.383)>.37)oval(frame,cream,x,y,.132,.031,.031,.012)
  }
@@ -189,10 +208,10 @@ function windowView(scene:T.Scene,p:Palette){
 }
 
 export function cottageShell(scene:T.Scene,id:string):void{
- const p=palettes[id as keyof typeof palettes]??palettes.kang
- scene.background=new T.Color(p.edge).multiplyScalar(.35)
- structure(scene,p)
- windowView(scene,p)
+ const p=palettes[id as keyof typeof palettes]??palettes.kang,lighting=cottageLighting()
+ scene.background=new T.Color(p.edge).multiplyScalar(lighting.night?.24:.35)
+ structure(scene,p,lighting.night)
+ windowView(scene,p,lighting.night)
  const shade=new T.Mesh(plane,baseShade)
  shade.rotation.x=-Math.PI/2
  shade.scale.set(cottageSize.width,cottageSize.depth,1)
@@ -204,11 +223,11 @@ export function cottageShell(scene:T.Scene,id:string):void{
  rug.scale.set(7.38,5.17,1)
  rug.position.set(0,.011,.333)
  rug.receiveShadow=true
- const sun=new T.DirectionalLight(0xffedd5,1.985)
+ const sun=new T.DirectionalLight(0xffe8c8,lighting.key)
  sun.name='cottage-key'
  sun.position.set(3.6,8.1,5.3)
- const fill=new T.HemisphereLight(0xfff8eb,0xffd2ad,1.478)
- const winter=new T.PointLight(0xb4ddff,3.85,6.81)
+ const fill=new T.HemisphereLight(lighting.night?0xdde9ff:0xfff8eb,0xe6ae7d,lighting.fill)
+ const winter=new T.PointLight(0xb4ddff,lighting.window,6.81)
  winter.position.set(0,2.962,-3.97)
  scene.add(rug,shade,sun,fill,winter)
 }
