@@ -15,14 +15,14 @@ import {tailorBlocked} from './tailor-shop.ts'
 import {garageBlocked} from './village-garage.ts'
 import {nurseryBlocked} from './boksul-yard.ts'
 import {mailboxBlocked} from './mailbox.ts'
-import {cycles,cycleSeconds,meetings,outing,runPace,stroll,walkPace,type Outing,type Spot} from './resident-outings.ts'
+import {cycles,cycleSeconds,meetings,outing,runPace,stroll,trips,walkPace,type Outing,type Place,type Spot} from './resident-outings.ts'
 
 export const teaTable={x:-8,z:5.7}
 export const teaSeats=[{x:-9.55,z:5.7},{x:-8,z:7.25},{x:-6.45,z:5.7}] as const
 type Point={x:number,z:number}
 export type Hobby='photo'|'journal'|'inspect'|'pet-talk'
 export const isHobby=(kind:string|undefined):kind is Hobby=>kind==='photo'||kind==='journal'||kind==='inspect'||kind==='pet-talk'
-type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|'talk'|'hear'|'rest'|'nap'|'run'|Hobby
+type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|'talk'|'hear'|'rest'|'nap'|'run'|'fish'|'swim'|Hobby
 // Two interests for each resident, selected by the same excursion choice.
 // Never move to a new collision footprint just to play a hobby animation.
 const hobbies:readonly (readonly [Hobby,Hobby])[]=[
@@ -67,7 +67,7 @@ const excursions=[
  [{x:18.8,z:2.7},{x:18.38,z:1.95}],
  [{x:-24.8,z:2.3},{x:-25.5,z:-3.8}]
 ] as const
-function excursionPass(x:number,z:number){
+export function excursionPass(x:number,z:number){
  return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
  !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!streetBlocked(x,z)&&!barbecueBlocked(x,z)&&
  !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
@@ -126,13 +126,30 @@ export function meetingWindow(cycle:number,pair:readonly [number,number]){
  const trips=pair.map(i=>journeyOf(i,cycle,outing(i,cycle) as Extract<Outing,{at:Spot}>))
  return {from:Math.max(...trips.map(t=>t.arrive))+1.2,to:Math.min(...trips.map(t=>t.leave))-13}
 }
+// A shared outing runs on its own clock across all of its cycles.
+type Trip=Extract<Outing,{kind:'trip'}>
+function tripOf(i:number,cycle:number,plan:Trip){
+ const path=pathThrough(i,'trip/'+plan.place+'/'+i,[...plan.via,plan.at]),travel=path.total/walkPace,go=setOff(i)
+ return {path,travel,go,arrive:go+travel,leave:cycleSeconds*plan.legs-2-i*.7-travel}
+}
+function tripWindow(cycle:number,pair:readonly [number,number]){
+ const both=pair.map(i=>tripOf(i,cycle,outing(i,cycle) as Trip))
+ return {from:Math.max(...both.map(b=>b.arrive))+1,to:Math.min(...both.map(b=>b.leave))-4}
+}
 // Who is standing together talking right now, for anyone passing by.
-export function gathering(seconds:number){
+export type Gathering={members:readonly number[],x:number,z:number,cycle:number,place?:Place}
+export function gathering(seconds:number):Gathering[]{
  const cycle=Math.floor(seconds/cycleSeconds),t=seconds-cycle*cycleSeconds
- const talks=meetings[((cycle%cycles)+cycles)%cycles]!.flatMap(({pair,at})=>{
+ const talks:Gathering[]=meetings[((cycle%cycles)+cycles)%cycles]!.flatMap(({pair,at})=>{
   const {from,to}=meetingWindow(cycle,pair)
   return t>=from&&t<to?[{members:pair as readonly number[],x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle}]:[]
  })
+ for(const {pair,start,legs,at,place} of trips){
+  const k=((cycle%cycles)+cycles)%cycles,leg=k-start
+  if(leg<0||leg>=legs)continue
+  const {from,to}=tripWindow(cycle,pair),age=leg*cycleSeconds+t
+  if(age>=from&&age<to)talks.push({members:pair,x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle,place})
+ }
  const seated=[0,1,2].filter(i=>['tea','chat','listen','laugh'].includes(residentLife(i,seconds).kind))
  return seated.length>1?[...talks,{members:seated,x:teaTable.x,z:teaTable.z,cycle}]:talks
 }
@@ -151,6 +168,18 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
    const {at:u,pace}=stroll((t-start)/lap,.09);return at(path,u,false,'run',pace)
   }
   return porch(t<8?'stretch':t<62&&t>=8+lap&&t<14+lap?'laugh':t>=62+lap&&t<69+lap?'wave':t>54&&t<62?'stretch':'idle')
+ }
+ if(plan.kind==='trip'){
+  const {path,travel,go,arrive,leave}=tripOf(i,cycle,plan),age=plan.leg*cycleSeconds+t
+  if(age<go||age>=leave+travel)return porch('idle')
+  if(age<arrive){const {at:u,pace}=stroll((age-go)/travel);return at(path,u,false,'walk',pace)}
+  if(age>=leave){const {at:u,pace}=stroll((age-leave)/travel);return at(path,1-u,true,'walk',pace)}
+  const {from,to}=tripWindow(cycle,trips.find(p=>p.place===plan.place)!.pair),here={x:plan.at.x,z:plan.at.z,y:ground('home',0,plan.at.x,plan.at.z)??home.y,speed:0,yaw:Math.atan2(plan.look.x-plan.at.x,plan.look.z-plan.at.z)}
+  if(age<from||age>=to)return {...here,kind:'wave' as const}
+  if(plan.place==='pond')return {...here,kind:'fish' as const}
+  // Swim a while, then float side by side and chat.
+  const beat=Math.floor((age-from)/21)%3
+  return {...here,kind:beat?'swim' as const:Math.floor((age-from)/talkBeat)%2===Number(i>plan.friend)?'talk' as const:'hear' as const}
  }
  const {path,travel,go,arrive,leave}=journeyOf(i,cycle,plan)
  if(t<go)return porch('idle')

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {neighbors} from './resident-meshes.ts'
 import {carve} from './carvings.ts'
 import {group,box,batch} from './toys.ts'
+import {folkAct,type Act} from './folk-acts.ts'
 import {villagerMotion} from '../world/villager-motion.ts'
 import type {Region} from '../world/terrain.ts'
 
@@ -126,20 +127,23 @@ export function resident(model:T.Group,id:Region,index:number){
  batch(cheeks);batch(nose);batch(glints);batch(uniform)
  const seed=(order+1)*.717
  const motion=villagerMotion(width*.47,.165+.055*width,seed)
+ const acts=folkAct(seed);let low=0,last=-1
  const flop=['collie','tapir','camel','marmot','crater-bunny'].includes(species)
  const stiff=['reindeer','ibex'].includes(species)
  const feather=palette[2]==='ffb634'
- return (t:number,x:number,z:number,yaw:number,speed:number,near:boolean,look=0,floor?:Floor,y=0)=>{
+ return (t:number,x:number,z:number,yaw:number,speed:number,near:boolean,look=0,floor?:Floor,y=0,act?:Act)=>{
+  const seated=act==='sit'||act==='nap'||act==='gaze',dt=last<0?1:Math.max(0,t-last)
+  last=t;low+=(Number(seated)-low)*(1-Math.exp(-dt*6))
   const pose=motion(t,x,z,yaw,speed,near,near&&Math.sin(t*2.5+seed)>.12)
   const {stride,weight,shift,drop,blink,glance,nod,wave,lag,aware,voice,idle}=pose
-  body.position.set(shift,-drop,0)
+  body.position.set(shift,-drop-.2*low,0)
   body.rotation.y=-.099*stride+.027*idle
   body.rotation.z=.041*weight
   neck.pivot.rotation.set(.02*idle+(feather?.19:.12)*nod,.22*glance+.07*stride+look*aware,
    -.054*weight+.065*aware*Math.sin(seed))
-  eyes.pivot.scale.y=1-.91*blink
+  eyes.pivot.scale.y=1-.91*(act==='nap'?1:blink)
   eyes.pivot.position.x=.012*glance
-  muzzle.position.y=-voice*(feather?.039:.023)
+  muzzle.position.y=-Math.max(voice,act==='talk'?.5+.5*Math.sin(t*13+seed):0)*(feather?.039:.023)
   muzzle.position.z=.009*idle
   if(brush)brush.pivot.rotation.set(-.14*weight,.21*Math.sin(t*3+seed)+.28*lag+.31*wave,0)
   const s=Math.sin(yaw),c=Math.cos(yaw)
@@ -148,13 +152,14 @@ export function resident(model:T.Group,id:Region,index:number){
    const sole=floor?.(x+c*foot.x+s*foot.z,z-s*foot.x+c*foot.z)??y
    const h0=T.MathUtils.clamp(sole-y,-.105,.105)
    const center=side*width*.47
-   shoe.position.set(foot.x-center*Math.cos(foot.turn),foot.lift+h0,foot.z+center*Math.sin(foot.turn))
-   shoe.rotation.y=foot.turn
+   shoe.position.set(foot.x-center*Math.cos(foot.turn),foot.lift+h0+.06*low,foot.z+center*Math.sin(foot.turn)+.24*low)
+   shoe.rotation.y=foot.turn;shoe.rotation.x=-.6*low
    sleeve.rotation.x=-side*.32*stride+.045*idle
    sleeve.rotation.z=side<0?-1.54*wave:.056*weight+.08*aware
    const flick=Math.max(0,Math.sin(3.9*t+side+seed))**14
    ear.rotation.x=stiff?0:lag*(flop?.28:.094)
    ear.rotation.z=stiff?0:side*(.115*flick-.082*nod)+lag*(flop?.16:.067)
   }
+  acts(act,t,{body,head:neck.pivot,right:sides[0]!.sleeve,left:sides[1]!.sleeve})
  }
 }

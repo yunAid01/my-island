@@ -25,6 +25,8 @@ export function harborGuide(scene:T.Scene,host:Host){
  dialog.addEventListener('keydown',e=>e.stopPropagation())
  dialog.addEventListener('cancel',host.reset)
  let id:Region='home',seed=-1,clock=0,where='',chatter=0,leading=false
+ // Everything said since the visitor walked up, so any of it can be reread.
+ let said:string[]=[],page=0
  let stops:ReturnType<typeof tourStops>=[],index=-1
  let player:T.Group|undefined
  root.visible=false
@@ -40,13 +42,16 @@ export function harborGuide(scene:T.Scene,host:Host){
   b.style.cssText='flex:auto;padding:12px 14px;min-height:44px;background:'+(primary?'#167463;color:white':'#ffdf93')
   b.onclick=run
   buttons.append(b)
+  return b
  }
  function talk(line?:string){
   if(!player||!root.visible||host.busy())return
   host.reset()
   const i=ids.indexOf(id),{name}=guides[id],spot=stops[index],next=stops[index+1]
   title.textContent='안내원 '+name+' · '+(spot?spot.name:names[i]!)
-  speakLine(text,line??(spot?spot.line:'어서 와요! 저는 항구 안내원 '+josa(name,'이에요','예요')+'. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.'))
+  if(!dialog.open)said=[]
+  said.push(line??(spot?spot.line:'어서 와요! 저는 항구 안내원 '+josa(name,'이에요','예요')+'. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.'))
+  page=said.length-1;speakLine(text,said[page]!)
   buttons.replaceChildren()
   if(next)button(index<0?'섬 산책 시작':'다음 · '+next.name,()=>{
    close()
@@ -68,7 +73,11 @@ export function harborGuide(scene:T.Scene,host:Host){
    })
    if(!host.busy())leading=false
   },true)
-  button('이야기 나누기',()=>{
+  const turn=(step:number)=>{page+=step;speakLine(text,said[page]!);text.classList.add('spoken');back.disabled=!page}
+  const back=button('이전',()=>{if(page)turn(-1)})
+  back.className='back';back.disabled=!page
+  button('다음 이야기',()=>{
+   if(page<said.length-1){turn(1);return}
    const lines=[
     '앞발이 짧아서 경례를 해도 모자에 닿지 않아요. 그래서 손님이 오면 이렇게 살랑살랑 흔들어요!',
     '처음 이 섬에 왔을 때는 '+stops[1]!.name+'에서 도시락을 먹었어요. 김밥 끝 조각은 항상 제 몫이었지요.',
