@@ -40,7 +40,7 @@ import type {Pose} from '../world/pair.ts'
 import type {Host,OrchardMotion} from './workshop/contracts.ts'
 import {button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel} from './workshop/panel-content.ts'
 import {freePlotControls} from './workshop/free-plot-controls.ts'
-import {orchardControls} from './workshop/orchard-controls.ts'
+import {orchardControls} from './workshop/orchard-controls.ts'; import {commonFarmPanel} from './workshop/common-farm-panel.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -73,7 +73,7 @@ export function workshop(ctx:Host){
  let cell=0,previousMeadow:Meadow|undefined
  const panel=document.createElement('dialog')
  panel.id='studio'
- document.body.append(panel)
+ document.body.append(panel);const common=commonFarmPanel(ctx,s,panel)
  const farmTime=()=>ctx.garden?.now()??Date.now()
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
@@ -322,7 +322,7 @@ export function workshop(ctx:Host){
    (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(menu)panel.append(hammerSetting(ctx.active()))
+  if(menu)panel.append(hammerSetting(ctx.active()),common.entry())
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0
@@ -456,7 +456,7 @@ export function workshop(ctx:Host){
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
-  drawFree(ctx.region(),ctx.variant(),(freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],farmTime(),t,ctx.freeVisible())
+  drawFree(ctx.region(),ctx.variant(),(common.active()?common.view()?.plots:freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'

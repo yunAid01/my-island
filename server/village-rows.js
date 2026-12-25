@@ -28,7 +28,7 @@ function validate(data,slot,member=null){
 // The existing atomic RPC provides two physical rows. Never expose the container
 // over HTTP. Each logical save keeps its own compare-and-swap revision, so a
 // delivery or a housemate's save cannot invalidate an unrelated player's session.
-function unpack(slot,row,member=null){
+export function unpack(slot,row,member=null){
  if(!revision(row.revision))throw Error('Invalid revision')
  if(row.state?.archiveV1!==undefined){
   if(!row.revision||row.state.version!==1||row.state.role!==slot||typeof row.state.archiveV1!=='string')throw Error('Invalid archive')
@@ -37,7 +37,7 @@ function unpack(slot,row,member=null){
  }
  return validate({owner:{revision:row.revision,state:row.state},visitor:{revision:0,state:null},letters:[],farm:null},slot,member)
 }
-function pack(slot,data,next,member=null){
+export function pack(slot,data,next,member=null){
  validate(data,slot,member)
  if(!data.cardRooms?.length&&!data.farm&&!data.letters.length&&!data.visitor.revision&&data.owner.revision===next)return data.owner.state
  const bytes=Buffer.from(JSON.stringify(data))
