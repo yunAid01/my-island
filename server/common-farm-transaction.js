@@ -1,6 +1,7 @@
 import {pack,unpack} from './village-rows.js'
 import {validProfile} from './profile-state.js'
 import {emptySharedFreeField,proposeFreeField,validSharedFreeField} from '../src/world/farming/shared-free-field.ts'
+import {commonFarmObstacle} from '../src/world/farming/common-farm-obstacle.ts'
 import {reconcileFreeLedger} from '../src/world/farming/shared-free-ledger.ts'
 
 // A verified identity is supplied by gameIdentity only; coordinates and balances
@@ -25,7 +26,8 @@ export async function commonFarm(identity,command,storage,now=Date.now()){
  if(command.op==='read')return {changed:false,...view}
  if(!record.state||command.profileRevision!==record.revision||command.revision!==field.revision)return {changed:false,...view}
  const account={home:record.state.home,ack:field.ledgers[seat]}
- const next=proposeFreeField(field,seat,command,account,now)
+ const homes=[village.owner.state?.home,village.visitor.state?.home].filter(Boolean)
+ const next=proposeFreeField(field,seat,command,account,now,commonFarmObstacle(homes,command.region,command.seed))
  if(!next)return {changed:false,...view}
  if(!reconcileFreeLedger(record.state.home,account.ack,next.ledgers[seat]))throw Error('Invalid receipt')
  record.revision++
