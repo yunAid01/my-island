@@ -259,7 +259,8 @@ export function fishing(scene:T.Scene,ctx:Context){
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
    const level=kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
    catchAge=phase==='caught'?t-start:-1
-   if(challenge)watchFight({x:p.x,y:p.y,z:p.z,yaw,water:level,distance:distance+fightReach})
+   // Step behind the angler while the float is out, so the view has settled by the bite.
+   if(challenge||cast&&phase!=='cast')watchFight({x:p.x,y:p.y,z:p.z,yaw,water:level,distance:distance+fightReach})
 
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
    rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,challenge?fightState(challenge,t):undefined)

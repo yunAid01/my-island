@@ -48,7 +48,7 @@ const css=`
 .rhythm-target.ready{background:radial-gradient(#fff 0 34%,#c9fff0d9 36%);border-color:#fff;box-shadow:0 0 0 7px #bfffe866,0 0 20px #d9fff2}
 .rhythm-target.gold.ready{background:radial-gradient(#fff 0 34%,#ffe36bf2 36%);box-shadow:0 0 0 7px #ffe98a80,0 0 20px #fff0a0}
 .rhythm-track.under .rhythm-target{opacity:.32;filter:saturate(.3)}
-.rhythm-fish{position:absolute;top:0;width:0;height:0}
+.rhythm-fish{position:absolute;top:0;width:2px;height:2px;margin:-1px}
 .rhythm-exclamation{display:none;position:absolute;left:-13px;bottom:74px;font-weight:900;font-size:46px;line-height:1;color:#ffd34d;-webkit-text-stroke:7px #7a4316;paint-order:stroke fill;animation:rhythmPop .25s cubic-bezier(.3,2,.5,1)}
 .rhythm-fish[data-phase=warning] .rhythm-exclamation{display:block}
 @keyframes rhythmPop{from{scale:.2}}

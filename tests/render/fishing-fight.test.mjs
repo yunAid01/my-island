@@ -64,11 +64,14 @@ test('the fight camera stands behind the angler and keeps the lane clear of the 
  const {frameFight,watchFight,fightLane}=await import('../../src/render/fishing-view.ts')
  for(const aspect of [16/9,390/844])for(const yaw of [0,2.1]){
   const lens=new PerspectiveCamera(43,aspect,.1,360),shot={x:3,y:1,z:-2,yaw,water:.6,distance:4.75}
-  watchFight(shot)
+  lens.position.set(9,9,9);watchFight(shot);frameFight(lens,.016)
+  const first=fightLane()
   for(let i=0;i<80;i++)frameFight(lens,.05)
   const behind=(lens.position.x-3)*Math.sin(yaw)+(lens.position.z+2)*Math.cos(yaw)
   assert.ok(behind<-5)
-  const lane=fightLane(),head=new V(3,2.9,-2).project(lens)
+  const lane=fightLane();lens.updateMatrixWorld()
+  const head=new V(3,2.9,-2).project(lens)
+  assert.ok(Math.abs(first.left-lane.left)+Math.abs(first.y-lane.y)<.001,'spots hold still while the camera travels')
   assert.ok(lane.left>.01&&lane.right<.99&&lane.right-lane.left>.45,JSON.stringify(lane))
   assert.ok((1-head.y)/2>lane.y,'head stays below the lane')
   watchFight()

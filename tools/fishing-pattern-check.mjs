@@ -80,7 +80,7 @@ try{
   const before=Number((await stock()).worms),beforeCaught=await caught()
   await cast();assert.equal((await stock()).worms,before-1);await bite()
   const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width);assert.ok(rect.y+rect.height<=height)
-  const rows=await Promise.all(['.rhythm-top','.rhythm-target','.rhythm-hit'].map(s=>page.locator(s).boundingBox()))
+  const rows=await Promise.all(['.rhythm-top','.rhythm-target','.rhythm-hit'].map(s=>page.locator(s).first().boundingBox()))
   for(let i=0;i<rows.length;i++){
    const r=rows[i];assert.ok(r.x>=rect.x&&r.x+r.width<=rect.x+rect.width)
    assert.ok(r.y>=rect.y&&r.y+r.height<=rect.y+rect.height)
