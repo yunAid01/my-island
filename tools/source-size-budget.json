@@ -116,7 +116,7 @@
     "src/render/retreat-view.ts": 249,
     "src/render/room-editor.ts": 330,
     "src/render/room-layout.ts": 205,
-    "src/render/room.ts": 329,
+    "src/render/room.ts": 288,
     "src/render/route-banks.ts": 176,
     "src/render/scenery-pass.ts": 152,
     "src/render/settlement-view.ts": 195,
