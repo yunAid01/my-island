@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {cityFleet,vehicleAt,type VehicleKind} from '../world/city-traffic.ts'
+import {cityFleet,vehicleAt,type VehicleKind,type VehicleState} from '../world/city-traffic.ts'
 
 // 미래도시 street traffic, modelled at real size (metres) after current
 // Korean-built shapes, without badges: a pixel-lamp electric crossover, a
@@ -274,14 +274,14 @@ export function cityFleetView(scene:T.Object3D){
  // Suspension: the body pitches against acceleration and leans out of bends.
  const pitch=new Float32Array(cityFleet.length),roll=new Float32Array(cityFleet.length)
  let last=0
- function tick(t:number){
+ function tick(t:number,live?:readonly VehicleState[]){
   const dt=Math.min(.1,Math.max(0,t-last));last=t
   const ease=1-Math.exp(-dt*6)
   // Only vehicles out of the tunnels are drawn: they are packed to the
   // front of each instanced mesh and the draw count trimmed to match.
   const used=new Map([...models.keys()].map(k=>[k,0])),slot={wheel:0,shade:0}
   cityFleet.forEach((spec,i)=>{
-   const s=vehicleAt(t,i),model=models.get(spec.kind)!
+   const s=live?.[i]??vehicleAt(t,i),model=models.get(spec.kind)!
    if(!s.visible)return
    const n=used.get(spec.kind)!;used.set(spec.kind,n+1)
    model.mesh.setColorAt(n,model.colors[model.ids.indexOf(i)]!)

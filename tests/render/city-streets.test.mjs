@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Box3,Scene,Mesh,InstancedMesh,Fog} from 'three'
+import {Box3,Scene,Mesh,InstancedMesh,Fog,Group} from 'three'
 
 function stubCanvas(t){
  const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true}})
@@ -74,4 +74,24 @@ test('streets: signals follow the controller, signs share one face sheet, sidewa
  assert.ok(s.getObjectByName('city-sky'))
  assert.ok(s.fog instanceof Fog)
  assert.ok(d.root.getObjectByName('city-sea')&&d.root.getObjectByName('city-skyline'))
+})
+
+test('passers-by are one instanced mesh at adult height and the train is real size with sliding doors',async()=>{
+ const {cityWalkersView,walkerGeometry}=await import('../../src/render/city-walkers.ts')
+ const {cityWalkers}=await import('../../src/world/city-walkers.ts')
+ const {cityMetro,metro,metroLength}=await import('../../src/render/city-metro.ts')
+ const g=walkerGeometry();g.computeBoundingBox()
+ assert.ok(Math.abs(g.boundingBox.max.y-1.75)<.03&&g.boundingBox.min.y>=-.01,'1.75 m before per-walker scale')
+ const root=new Group(),view=cityWalkersView(root)
+ assert.equal(view.mesh.count,cityWalkers.length)
+ assert.equal(root.children.filter(c=>c.isMesh).length,2,'walkers and their contact shadows')
+ assert.ok(metro.carLength>=19&&metro.width>3&&metroLength>78)
+ const train=cityMetro(),doors=train.root.getObjectByName('city-metro-doors')
+ const before=Float32Array.from(doors.geometry.getAttribute('position').array)
+ for(let i=0;i<40;i++)train.tick(.1,true)
+ const after=doors.geometry.getAttribute('position').array
+ let moved=0;for(let i=0;i<after.length;i+=3)moved=Math.max(moved,Math.abs(after[i]-before[i]))
+ assert.ok(moved>.55&&moved<.7,'door leaves slide about their own width')
+ for(let i=0;i<40;i++)train.tick(.1,false)
+ assert.ok(Math.abs(doors.geometry.getAttribute('position').array[0]-before[0])<1e-5,'and close again')
 })

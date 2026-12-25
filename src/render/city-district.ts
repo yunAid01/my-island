@@ -201,8 +201,8 @@ function station(k:Kit,root:T.Object3D,shade:Blob[]){
  for(let i=0;i<=12;i++)k.box(trim,x-(w-1.6)/2+i*(w-1.6)/12,3.2,front+.09,.1,4,.08)
  k.box(trim,x,1.95,front+.1,w-1.6,.1,.08)
  const vault=new T.CylinderGeometry(7,7,w+2,24,1,true,-PI/2,PI);vault.rotateZ(PI/2)
- k.geo(vault,0x6f9fc0,x,5.4,z-2.6,1,.42,1)
- for(let i=0;i<=8;i++){const arc=new T.TorusGeometry(7,.09,4,24,PI);arc.rotateY(PI/2);k.geo(arc,trim,x-(w+2)/2+i*(w+2)/8,5.4,z-2.6,1,.42,1)}
+ k.geo(vault,0x6f9fc0,x,5.4,z-2.6,1,.7,1);k.geo(vault,0xdfe8ec,x,5.38,z-2.6,1,.7,-1)
+ for(let i=0;i<=8;i++){const arc=new T.TorusGeometry(7,.09,4,24,PI);arc.rotateY(PI/2);k.geo(arc,trim,x-(w+2)/2+i*(w+2)/8,5.4,z-2.6,1,.7,1)}
  k.box(trim,x,6.15,front+.2,w+1.4,.4,.8)
  // Entrance canopy: a thin roof plate on a steel frame (wall ledger, ribs,
  // fascia), held by two columns whose forked struts pick up the fascia, and
@@ -242,22 +242,29 @@ function station(k:Kit,root:T.Object3D,shade:Blob[]){
  for(let i=0;i<12;i++)k.box(ink,x+sin(i/12*PI*2)*.85,7.3+cos(i/12*PI*2)*.85,front+.33,.06,.18,.02,0,0,-i/12*PI*2)
  k.box(ink,x+.18,7.48,front+.34,.06,.5,.02,0,0,-.8);k.box(ink,x,7.6,front+.35,.05,.66,.02)
  signBoard(root,'미래도시 중앙역',x,5.3,front+.62,7.2,0,'#20405a','#fff4d7')
- // Viaduct: piers, deck, parapets, two rails on sleepers and catenary masts.
- const vz=cityRail.z,top=3.2
- k.box(0xc9c3b6,0,top-.35,vz,200,.7,5.2)
- for(const s of [-1,1])k.box(0xd9d2c2,0,top+.25,vz+s*2.5,200,.5,.25)
- for(let px=-96;px<=96;px+=8){k.box(0xb9b2a4,px,(top-.7)/2,vz,1.2,top-.7,2.4);k.box(0xb9b2a4,px,top-.85,vz,1.6,.3,3.2)}
- for(let px=-99;px<100;px+=.9)k.box(0x7a5f52,px,top+.06,vz,.26,.12,2.1)
- for(const s of [-.72,.72])k.box(0xa1aeb8,0,top+.17,vz+s,200,.1,.08)
- for(let px=-96;px<=96;px+=12){
-  k.box(0x8a98a4,px,top+2.2,vz-2.2,.18,4.4,.18)
-  k.box(0x8a98a4,px,top+4.1,vz-1.2,.1,.1,2.2)
-  k.box(0x8a98a4,px,top+3.7,vz-.2,.05,.8,.05)
+ // Viaduct at real size: it runs out past the haze so the train arrives
+ // and leaves out of sight. Piers every 25 m, standard gauge on sleepers
+ // near town and slab track beyond, catenary masts every 50 m with the
+ // contact wire 5.1 m over the rail, an 86 m platform with a canopy.
+ const vz=cityRail.z,top=3.2,run=620,rail=top+.22
+ k.box(0xc9c3b6,0,top-.35,vz,run,.7,6.4)
+ for(const s of [-1,1])k.box(0xd9d2c2,0,top+.3,vz+s*3.1,run,.6,.22)
+ for(let px=-300;px<=300;px+=25){k.box(0xb9b2a4,px,(top-.7)/2,vz,1.6,top-.7,3);k.box(0xb9b2a4,px,top-.85,vz,2.2,.3,5)}
+ k.box(0x8f8a82,0,top+.03,vz,run,.06,2.6)
+ for(let px=-118;px<120;px+=.6)k.box(0x7a6f66,px,top+.08,vz,.24,.1,2.4)
+ for(const s of [-.72,.72])k.box(0xa1aeb8,0,top+.17,vz+s,run,.1,.07)
+ for(let px=-300;px<=300;px+=50){
+  k.box(0x8a98a4,px,top+3.1,vz-2.7,.24,6.2,.24)
+  k.box(0x8a98a4,px,rail+5.55,vz-1.4,.12,.12,2.8)
+  k.box(0x8a98a4,px,rail+5.3,vz-.1,.05,.5,.05)
  }
- k.box(0x4b5964,0,top+3.3,vz,200,.03,.03)
- // Platform canopy and edge line behind the hall.
- k.box(0xd9d2c2,0,top+.45,vz+3.6,30,.3,2.2)
- k.box(0xffd36a,0,top+.61,vz+2.7,30,.01,.15)
+ k.box(0x4b5964,0,rail+5.1,vz,run,.03,.03)
+ k.box(0x4b5964,0,rail+5.9,vz,run,.02,.02)
+ const plat=86,floor=rail+1.13
+ k.box(0xd9d2c2,0,(top+floor)/2,vz+2.75,plat,floor-top,2.2)
+ k.box(0xffd36a,0,floor+.005,vz+1.95,plat,.01,.3)
+ for(let px=-40;px<=40;px+=10){k.box(0x8a98a4,px,floor+1.6,vz+3.5,.14,3.2,.14)}
+ k.box(0xe9ece9,0,floor+3.25,vz+2.6,plat,.12,3.2)
 }
 
 function streetLife(k:Kit){
