@@ -26,31 +26,7 @@ export function soften(line:readonly Spot[],radius:number):Spot[]{
  return out
 }
 
-// Metres to the edge of the paving: negative on the stones, positive outside.
-// Separate lanes blend over `join` metres, which rounds every inner corner.
-export function pathField(walks:readonly Walk[],areas:readonly Field[]=[],join=1.2):Field{
- const lanes=walks.map(({line,half})=>line.slice(1).map(([u,v],i)=>{
-  const [x,z]=line[i]!,dx=u-x,dz=v-z
-  return {x,z,dx,dz,size:dx*dx+dz*dz||1,half}
- }))
- return (x,z)=>{
-  let edge=1e3
-  const blend=(d:number)=>{
-   const h=Math.max(0,1-Math.abs(edge-d)/join)
-   edge=Math.min(edge,d)-h*h*join/4
-  }
-  for(const lane of lanes){
-   let near=1e3
-   for(const s of lane){
-    const t=Math.max(0,Math.min(1,((x-s.x)*s.dx+(z-s.z)*s.dz)/s.size)),u=s.x+t*s.dx,v=s.z+t*s.dz
-    near=Math.min(near,Math.hypot(x-u,z-v)-(typeof s.half==='number'?s.half:s.half(u,v)))
-   }
-   blend(near)
-  }
-  for(const area of areas)blend(area(x,z))
-  return edge
- }
-}
+export {pathField} from './path-field.ts'
 export const slab=(x:number,z:number,hx:number,hz:number,round=.8):Field=>(px,pz)=>{
  const u=Math.abs(px-x)-hx+round,v=Math.abs(pz-z)-hz+round
  return Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(Math.max(u,v),0)-round

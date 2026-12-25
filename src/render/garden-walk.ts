@@ -16,17 +16,7 @@ import {plazaMaterial} from './plaza-material.ts'
 const tau=Math.PI*2
 const {sin,cos}=Math
 const point=(x:number,z:number)=>new T.Vector2(x,z)
-// The landscape is a 52-unit plane sampled at 284 segments. Its triangles
-// can sit above the analytic height between samples at a graded plot edge.
-// Sample that same surface so a road never disappears into the hillside.
-function pavedHeight(x:number,z:number){
- const step=52/284,u=(x/span+26)/step,v=(z/span+26)/step
- const ix=Math.floor(u),iz=Math.floor(v),a=u-ix,b=v-iz
- const sample=(dx:number,dz:number)=>homeHeight(-26+(ix+dx)*step,-26+(iz+dz)*step)
- const h=a+b<=1?sample(0,0)*(1-a-b)+sample(1,0)*a+sample(0,1)*b:
-  sample(1,1)*(a+b-1)+sample(1,0)*(1-b)+sample(0,1)*(1-a)
- return Math.max(homeHeight(x/span,z/span),h)*rise
-}
+import {terrainMesh} from './garden-terrain-sample.ts'
 
 // Where the plazas sit in the network: the oval court and the fir roundabout.
 const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4
@@ -133,7 +123,7 @@ export function gardenWalk(scene:T.Scene){
  function strip(a:number,b:number){
   indices.push(a,a+1,b,b,a+1,b+1)
  }
- const {field}=network()
+ const {field}=network(),pavedHeight=terrainMesh()
  // Flat ground keeps its flush paving. Graded plots lift the stones just clear
  // of the terrain triangles that they cross.
  const level=(x:number,z:number)=>{

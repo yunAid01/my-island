@@ -1,7 +1,7 @@
 import {slideHeight,stepRise} from '../world/nursery-course.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {bakePaint} from './bake-paint.ts'
 import {nursery,nurseryLayout,yardCenter} from '../world/boksul-yard.ts'
 import {rise,span} from '../world/harbor.ts'
 import {group,shape} from './toys.ts'
@@ -23,20 +23,10 @@ function line(p:T.Group,c:number,r:number,points:number[][]){
 
 // Bake static parts together, leaving the world-space parent clear for moving pets.
 export function build(root:T.Group,name:string,draw:(p:T.Group)=>void){
- const parts:T.BufferGeometry[]=[],p=new T.Group()
+ const p=new T.Group()
  draw(p)
  p.updateMatrixWorld()
- p.traverse(m=>{
-  if(!(m instanceof T.Mesh))return
-  const g:T.BufferGeometry=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
-  g.applyMatrix4(m.matrixWorld)
-  const colors=new Float32Array(g.getAttribute('position').count*3)
-  for(let i=0;i<colors.length;i+=3)m.material.color.toArray(colors,i)
-  g.setAttribute('color',new T.BufferAttribute(colors,3))
-  g.deleteAttribute('uv')
-  parts.push(g)
- })
- const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.79}))
+ const mesh=new T.Mesh(bakePaint(p),new T.MeshStandardMaterial({vertexColors:true,roughness:.79}))
  mesh.name='nursery-'+name
  mesh.castShadow=mesh.receiveShadow=true
  root.add(mesh)
