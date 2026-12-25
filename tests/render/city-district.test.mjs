@@ -18,7 +18,7 @@ test('the district is a few merged meshes with every facade style and sign',asyn
  const s=new Scene(),d=cityDistrict(s)
  const all=meshes(d.root),solid=all.filter(m=>m.name!=='city-sign')
  // Merged scenery plus the seven animated fountain jets that share one geometry.
- assert.ok(solid.length<=20,'merged draw meshes: '+solid.length)
+ assert.ok(solid.length<=23,'merged draw meshes (shop fronts add frame, sign sheet and glass): '+solid.length)
  for(const style of ['grid','glass','ribbon','shutter'])assert.ok(d.root.getObjectByName('city-facade-'+style),style)
  assert.equal(all.filter(m=>m.name==='city-sign').length,cityBlocks.length+1,'one name board per building and the station')
  d.tick(3)

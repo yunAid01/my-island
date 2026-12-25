@@ -95,3 +95,18 @@ test('passers-by are one instanced mesh at adult height and the train is real si
  for(let i=0;i<40;i++)train.tick(.1,false)
  assert.ok(Math.abs(doors.geometry.getAttribute('position').array[0]-before[0])<1e-5,'and close again')
 })
+
+test('every low-rise face on the avenue and the street opens as a shop with a lit sign',async t=>{
+ stubCanvas(t)
+ const {cityFrontage}=await import('../../src/render/city-frontage.ts')
+ const {cityBlocks}=await import('../../src/world/city-district.ts')
+ const root=new Group(),f=cityFrontage(root,cityBlocks)
+ assert.deepEqual(root.children.map(c=>c.name).sort(),['city-shop-glass','city-shop-signs','city-shopfronts'])
+ const rows=cityBlocks.filter(b=>b.kind==='shop'||b.kind==='cafe')
+ const box=new Box3().setFromObject(f.signs===f.signs?root.getObjectByName('city-shop-signs'):root)
+ assert.ok(box.max.y<6.2&&box.min.y>2.4,'signs sit between the shop front and the first floor sills')
+ // Each block's street face has glass on it.
+ const glass=root.getObjectByName('city-shop-glass').geometry;glass.computeBoundingBox()
+ for(const b of rows){const z=b.z-(b.face??1)*b.d/2;assert.ok(glass.boundingBox.min.z<=z+.1||glass.boundingBox.max.z>=z-.1)}
+ assert.ok(f.signs.emissiveMap,'signs can glow at night')
+})

@@ -179,7 +179,8 @@ function storefront(k:Kit,b:Block,f:number,r:()=>number,i:number){
 }
 function shop(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
  const f=b.face??1
- k.box(soften(b.color,.85),b.x,1.6,b.z,b.w,3.2,b.d)
+ // The ground floor stops 1 m short at the back for the street-side shop (city-frontage).
+ k.box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
  walls(w,'shutter',soften(b.color,.9),b.x,3.2,b.z,b.w,b.h-3.2,b.d)
  cornice(k,b.x,3.2,b.z,b.w,b.d,trim,.16,.08)
  storefront(k,b,f,r,i)
@@ -192,7 +193,8 @@ function shop(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
 }
 function cafe(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
  const f=b.face??1
- k.box(soften(b.color,.85),b.x,1.6,b.z,b.w,3.2,b.d)
+ // The ground floor stops 1 m short at the back for the street-side shop (city-frontage).
+ k.box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
  walls(w,'shutter',soften(b.color,.95),b.x,3.2,b.z,b.w,b.h-3.2,b.d)
  cornice(k,b.x,b.h,b.z,b.w,b.d,trim,.2,.1)
  storefront(k,b,f,r,i+1)

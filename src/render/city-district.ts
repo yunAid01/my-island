@@ -2,6 +2,7 @@ import * as T from 'three'
 import {spray,waterSheet} from './vfx.ts'
 import {cityBlocks,cityBounds,cityStation,cityPlaza,cityPlazaFountain,cityLake,cityBridge,cityLookout,cityRoads,cityRail} from '../world/city-district.ts'
 import {cityBuildings} from './city-buildings.ts'
+import {cityFrontage} from './city-frontage.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
 import {cityStreets} from './city-streets.ts'
 import {busStopX} from '../world/city-traffic.ts'
@@ -320,6 +321,7 @@ export function cityDistrict(scene:T.Scene){
  root.add(k.mesh('city-ground',grain(cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78})))))
  root.add(contactShade(shade))
  cityBuildings(root,cityBlocks)
+ const frontage=cityFrontage(root,cityBlocks)
  const sky=citySky(scene),water=citySea(root),beyond=cityBackdrop(root)
  // Moving parts: fountain jets, lighthouse beam and the lake sparkle.
  const jets=new T.Group();jets.name='city-fountain-jets';root.add(jets)
