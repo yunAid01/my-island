@@ -1,6 +1,7 @@
 import {trailExtent} from '../world/scale.ts'
 import * as T from 'three'
 import {islandPaths} from '../world/island-paths.ts'
+import {plazaRadius,trailField,trailSize} from '../world/island-verge.ts'
 import {ground} from '../world/journey.ts'
 import {span,rise} from '../world/harbor.ts'
 import type {IslandId} from '../world/islands.ts'
@@ -14,25 +15,10 @@ import {lavaBridges} from './lava-bridge.ts'
 // A single distance mask for all branches and plazas. Painting in the land
 // shader keeps the stones flush with slopes, without floating ribbon meshes.
 export function trailTexture(id:IslandId,seed:number){
- const {lines,stops,lots}=islandPaths(id,seed)
- const n=1024,scale=n/trailExtent,bytes=new Uint8Array(n*n)
- function dab(x:number,z:number,r:number){
-  const u=n/2+x*scale-.5,v=n/2+z*scale-.5,w=scale*r
-  for(let j=Math.max(0,Math.ceil(v-w));j<=Math.min(n-1,v+w);j++){
-   for(let i=Math.max(0,Math.ceil(u-w));i<=Math.min(n-1,u+w);i++){
-    const weight=Math.round(255*(1-Math.sqrt((i-u)**2+(j-v)**2)/w))
-    const index=j*n+i
-    if(weight>bytes[index]!)bytes[index]=weight
-   }
-  }
- }
- for(const line of lines)for(let k=1;k<line.length;k++){
-  const a=line[k-1]!,b=line[k]!,count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4))
-  for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,1.88)
- }
- for(const {goal,key} of stops)dab(goal.x,goal.z,key==='landmark'?3.9:key.startsWith('resident')?2.36:2.85)
+ const {lots}=islandPaths(id,seed),n=trailSize,scale=n/trailExtent,bytes=trailField(id,seed)
  // The volcano needs a second layer: rock that has cooled around buildings.
- let pixels=bytes
+ // Copied, because the texture and the kerb stones outlive one another.
+ let pixels=bytes.slice()
  if(id==='lava'){
   pixels=new Uint8Array(n*n*2)
   for(let i=0;i<bytes.length;i++)pixels[i*2]=bytes[i]!
@@ -63,9 +49,10 @@ export function waymarks(parent:T.Object3D,id:IslandId,seed:number){
   if(!index)continue
   const a=line[0]!,b=line[1]!,angle=Math.atan2(b.x-a.x,b.z-a.z)
   if(used.some(p=>Math.hypot(p.x-a.x,p.z-a.z)<6))continue
-  for(const offset of [-1.36,1.36,-2.35,2.35,3.14]){
-   const x=a.x+2.25*Math.sin(angle+offset),z=a.z+2.25*Math.cos(angle+offset)
-   if(roads.near(x,z,1.67)||roads.stops.some(s=>Math.hypot(s.marker.x-x,s.marker.z-z)<3.45))continue
+  for(const [offset,away] of [2.25,3.1,3.9].flatMap(r=>[-1.36,1.36,-2.35,2.35,3.14].map(o=>[o,r] as const))){
+   const x=a.x+away*Math.sin(angle+offset),z=a.z+away*Math.cos(angle+offset)
+   if(roads.near(x,z,1.67)||roads.stops.some(s=>Math.hypot(s.marker.x-x,s.marker.z-z)<3.45||
+    s.key!=='port'&&Math.hypot(s.goal.x-x,s.goal.z-z)<plazaRadius(s.key)*.82+.3))continue
    const y=ground(id,seed,x,z)
    if(y===null||Math.abs(y-(ground(id,seed,a.x,a.z)??0))>.62||!roads.clear(x,z))continue
    const lamp=group(lanterns,x,y,z)
