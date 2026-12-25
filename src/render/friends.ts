@@ -182,6 +182,15 @@ export function friend(scene:T.Scene,park:boolean){
   prepareRide(t)
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   seated.pose(inverse,sit)
+ },holdCards(t:number,turn=0,nod=0,reach=0){
+  // Both mittens meet in front of the chest; one leaves the fan to play a card.
+  this.animate(t,0,false)
+  head.rotation.x+=nod;head.rotation.y+=turn
+  arms.forEach((arm,i)=>{
+   const s=i?1:-1,out=i?reach:0
+   arm.position.set(s*(.36-.05*out),.80+.05*out,.1+.12*out)
+   arm.rotation.set(-1.28-.22*out,0,-s*(.52-.4*out))
+  })
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId){
   tasting?.hide()
   casting=false

@@ -222,7 +222,7 @@ export function themePark(ctx:Options){
   target=index??-1
   state('walk')
  }
- const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#boksulTarotRoom[open]')
+ const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#gostopRoom[open],#onlineCardRoom[open],#boksulTarotRoom[open]')
  function leave(){
   if(mode==='haunt'){stand(13);return}
   if(mode==='rail'){stand(15);return}
@@ -811,7 +811,8 @@ export function themePark(ctx:Options){
   if(mode==='coaster'&&ui.angle()===3)scene.fog=null
   const wasVisible=actor.root.visible
   if(watchPets&&mode==='walk')actor.root.visible=false
-  try{renderer.render(scene,camera)}finally{actor.root.visible=wasVisible;scene.fog=fog}
+  // A full-screen card table hides the park: leave the whole GPU to it.
+  try{if(!document.querySelector('dialog.at-table[open]'))renderer.render(scene,camera)}finally{actor.root.visible=wasVisible;scene.fog=fog}
  }
  return {chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,open,enter,frame,packet,snack:()=>mode==='snack'?{kind:order,age:elapsed}:undefined,walking:()=>mode==='walk'||mode==='snack'||!!party.packet(),point:()=>actor.root}
 }

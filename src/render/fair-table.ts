@@ -4,6 +4,8 @@ import {standardCardRoom} from './standard-card-board.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
 import {fairBoard,games,rules,seats} from './fair-board.ts'
+import {cardTable} from './fair-card-board.ts'
+import {tableRoomCss} from './card-room-style.ts'
 import {fairStyle} from './fair-style.ts'
 import {cover,portrait} from './fair-toys.ts'
 
@@ -15,7 +17,7 @@ export function fairTable(role:number|null,token=''){
  const session=tableSession(role),standard=standardCardRoom(online?()=>online.open():undefined),gostop=gostopRoom(online?()=>online.open():undefined)
  const modal=document.createElement('dialog')
  modal.id='fairTable';modal.setAttribute('aria-labelledby','faTitle')
- modal.innerHTML='<style>'+fairStyle+'</style><div class="fa-head"><h2 id="faTitle"></h2>'+
+ modal.innerHTML='<style>'+fairStyle+tableRoomCss('fairTable')+'#fairTable.at-table>:is(.fa-head,.fa-content,.fa-notice){display:none}</style><div class="fa-head"><h2 id="faTitle"></h2>'+
   '<button data-viewpoint hidden></button><button data-leave hidden>나가기</button><button data-close aria-label="닫기">×</button></div>'+
   '<div class="fa-content"></div><div class="fa-notice" role="status"></div>'+
   '<div class="fa-question" hidden><div><p></p><button data-cancel>계속할래요</button><button data-confirm>나갈래요</button></div></div>'
@@ -23,7 +25,8 @@ export function fairTable(role:number|null,token=''){
  const get=<E extends HTMLElement=HTMLElement>(selector:string)=>modal.querySelector<E>(selector)!
  const content=get('.fa-content'),question=get('.fa-question'),viewpoint=get('[data-viewpoint]')
  let game:TableGame='memory',count=2,first=false,previous='',lastPage=''
- let board:ReturnType<typeof fairBoard>|undefined
+ let board:(ReturnType<typeof fairBoard>&{close?:()=>void})|undefined
+ const clearBoard=()=>{board?.close?.();board=undefined}
  function lobby(){
   content.innerHTML='<div class="fa-lobby">'+
    '<div class="fa-games" role="group" aria-label="게임 고르기">'+
@@ -75,7 +78,7 @@ export function fairTable(role:number|null,token=''){
   previous=stamp
   if(page!==lastPage){
    if(!question.hidden)cancel()
-   lastPage=page;board=undefined
+   lastPage=page;clearBoard()
    modal.classList.toggle('fa-playing',!!b)
    get('[data-close]').hidden=!idle
    get('[data-leave]').hidden=idle
@@ -85,7 +88,7 @@ export function fairTable(role:number|null,token=''){
    if(idle)lobby()
    else if(b){
     content.classList.add('fa-play')
-    board=fairBoard(content,v.game,role)
+    board=v.game==='gems'||v.game==='joker'?cardTable(modal,v.game,role,{rules:()=>[games[v.game],rules[v.game]],exit:requestExit,play:move=>{session.play(move);render()},again}):fairBoard(content,v.game,role)
     seatView()
    }
    modal.scrollTop=0
@@ -107,11 +110,17 @@ export function fairTable(role:number|null,token=''){
   if(!question.hidden)cancel()
   session.leave();render()
  }
+ function again(){
+  const local=session.view().mode==='local'
+  leave()
+  if(local)session.local(game,count)
+  render()
+ }
  function close(){
   session.leave()
   if(!question.hidden)cancel()
   previous=lastPage=''
-  board=undefined
+  clearBoard()
   content.replaceChildren()
   modal.close()
  }
@@ -143,6 +152,8 @@ export function fairTable(role:number|null,token=''){
  }
  modal.onclick=e=>{
   const button=(e.target as Element).closest('button')
+  // The 3D card table answers its own buttons.
+  if(button?.closest('.tr-room'))return
   if(!button||button.disabled)return
   const d=button.dataset
   if('cancel'in d)return cancel()
@@ -162,14 +173,9 @@ export function fairTable(role:number|null,token=''){
   else if('host'in d)session.host(game)
   else if(d.join!==undefined)session.join(Number(d.join))
   else if('start'in d)session.start()
-  else if('again'in d){
-   const local=session.view().mode==='local'
-   leave()
-   if(local)session.local(game,count)
-  }
+  else if('again'in d)return again()
   else if(d.flip!==undefined)session.play(Number(d.flip))
   else if(d.drop!==undefined)session.play(Number(d.drop))
-  else if(d.cardMove!==undefined)session.play(Number(d.cardMove))
   else if('roll'in d)session.play()
   render()
  }
@@ -180,9 +186,10 @@ export function fairTable(role:number|null,token=''){
   get('[data-game="'+game+'"]').focus({preventScroll:true})
  }
  function tick(peers:Parameters<typeof session.tick>[0]){
+  online?.tick(peers)
   if(!modal.open)return
   session.tick(peers)
   render()
  }
- return {open,tick,packet:session.packet}
+ return {open,tick,packet:()=>online?.packet()??session.packet()}
 }

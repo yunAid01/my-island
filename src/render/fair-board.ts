@@ -1,4 +1,3 @@
-import {cardTable} from './fair-card-board.ts'
 import {finish,jumps,type TableBoard,type TableGame,type TableView} from '../world/fair-table.ts'
 import {mailNames} from '../world/mailbox.ts'
 import {cardBack,dice,portrait,stickers} from './fair-toys.ts'
@@ -153,7 +152,6 @@ function updateTrack(el:HTMLElement,v:TableView,b:TableBoard,prev:number[],anima
 }
 
 export function fairBoard(host:HTMLElement,game:TableGame,role:number|null){
- if(game==='gems'||game==='joker')return cardTable(host,game,role)
  host.innerHTML='<div class="fa-score"></div><div class="fa-viewport"><div class="fa-peers" aria-hidden="true"></div><div class="fa-board fa-'+game+'">'+cells(game)+'</div>'+
   '<div class="fa-hands" aria-hidden="true">'+glove+glove+'</div><div class="fa-draw" style="opacity:0"></div></div>'+
   '<div class="fa-foot"><output aria-live="polite"></output>'+(game==='race'?'<button class="fa-primary" data-roll></button>':'')+

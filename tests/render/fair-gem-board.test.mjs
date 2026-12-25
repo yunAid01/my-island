@@ -1,50 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gemBoard,gemJewel} from '../../src/render/fair-gem-board.ts'
+import {gemScene,gemShort} from '../../src/render/fair-gem-board.ts'
 import {boksulCardArt} from '../../src/render/boksul-card-art.ts'
-import {gemStart,gemPlay,gemLegal} from '../../src/world/fair-cards.ts'
+import {roomFor} from '../../src/render/card-layout.ts'
+import {gemStart,gemPlay,gemLegal,gemCard} from '../../src/world/fair-cards.ts'
 const view=(g=gemStart(),mine=true,wins=[])=>({mode:'local',players:[0,1],mine,bot:null,board:{turn:0,by:-1,last:-1,seq:0,wins,scores:[0,0,0,0],gem:g}})
-const draw=v=>gemBoard(v,i=>'Player '+i)
-const moves=html=>[...html.matchAll(/<button[^>]*data-card-move="(\d+)"[^>]*>/g)].map(([tag,n])=>[+n,!tag.includes('disabled')])
-test('all original moves and rule-based disabled states are retained without hiding unaffordable cards',()=>{
- const g=gemStart()
+const draw=(v,play=()=>{},tell)=>gemScene(v,0,[1],roomFor(16/9),v.mine&&!v.board.wins.length?play:undefined,tell)
+const all=s=>[...s.cards,...s.gems].filter(c=>c.mark?.cardMove!==undefined)
+test('every legal move can be made on the table and sends exactly its number; nothing works off turn',()=>{
+ const g=gemStart();gemPlay(g,0,1);gemPlay(g,0,2)
  for(const state of [view(g),view(g,false),view(g,true,[0])]){
-  const html=draw(state)
-  assert.equal(moves(html).length,13)
-  assert.deepEqual(moves(html).map(([n,enabled])=>enabled),Array.from({length:13},(_,i)=>state.mine&&!state.board.wins.length&&gemLegal(g,0,i)))
+  const sent=[],scene=draw(state,m=>sent.push(m));for(const c of all(scene))c.pick?.()
+  const live=state.mine&&!state.board.wins.length
+  assert.deepEqual(sent.sort((a,b)=>a-b),Array.from({length:13},(_,i)=>i).filter(i=>live&&gemLegal(g,0,i)))
  }
- gemPlay(g,0,1);gemPlay(g,0,2)
- assert.equal(moves(draw(view(g))).find(([n])=>n===4)[1],true)
- assert.match(draw(view(g)),/data-affordable="true"/)
+ assert.ok(draw(view(g)).cards.find(c=>c.mark?.cardMove==='4').glow)
 })
-test('jewel shapes distinguish each resource independently of color and need no external asset',()=>{
- const art=Array.from({length:4},(_,i)=>gemJewel(i))
- assert.equal(new Set(art).size,4)
- for(const icon of art){assert.match(icon,/<svg/);assert.match(icon,/<path/);assert.doesNotMatch(icon,/href=|<image|id=/)}
+test('an unaffordable stall stays visible and tells which jewels are missing',()=>{
+ const g=gemStart(),said=[],sent=[],scene=draw(view(g),m=>sent.push(m),t=>said.push(t)),stall=scene.cards.find(c=>c.mark.cardMove==='4')
+ assert.equal(stall.glow,false);stall.pick();assert.deepEqual(sent,[]);assert.match(said[0],/더 모으면/)
+ assert.deepEqual(gemShort(view(g),0,0),gemCard(0).cost);assert.match(stall.label,/부족/)
 })
-test('board exposes wallet capacity, goal progress, discount and available cost in readable labels',()=>{
- const g=gemStart();g.workshops[0][1]=1;g.wallets[0][1]=9
- const html=draw(view(g))
- assert.match(html,/9\/10/)
- assert.match(html,/0\/10/)
- assert.match(html,/data-gem-discount/)
- assert.match(html,/data-gem-cost/)
- assert.match(html,/data-missing="true"/)
- assert.match(html,/data-card-move="1"/)
+test('as many jewels lie on the table as the rules count, with readable totals',()=>{
+ const g=gemStart();g.wallets[0][1]=9;g.wallets[1][2]=3
+ const scene=draw(view(g)),count=k=>scene.gems.filter(x=>x.key.startsWith(k)).length
+ for(const i of [0,1,2,3])assert.equal(count('bank'+i),8)
+ assert.equal(count('me1'),9);assert.equal(count('seat1-2'),3);assert.equal(scene.gems.find(x=>x.key==='me1-0').badge,'9')
+ assert.equal(new Set(scene.gems.map(x=>x.key)).size,scene.gems.length)
 })
-
-test('purchased Boksul cards retain their actual identity and appear only in the owner collection',()=>{
- const g=gemStart()
- const before=draw(view(g))
- assert.match(before,/data-gem-owned-count="0"/)
- gemPlay(g,0,1);gemPlay(g,0,2);gemPlay(g,0,4)
- const html=draw(view(g))
- assert.match(html,/data-gem-collector="0"[\s\S]*?data-gem-owned="0"/)
- assert.match(html,/data-gem-collector="1"[\s\S]*?data-gem-owned-count="0"/)
- assert.doesNotMatch(html,/data-gem-market-card="0"/)
- assert.match(html,/data-gem-market-card="5"/)
- assert.match(html,/복슬이/)
- assert.equal(moves(html).length,13)
+test('a bought card keeps its identity and moves from the market to its owner only',()=>{
+ const g=gemStart();gemPlay(g,0,1);gemPlay(g,0,2);gemPlay(g,0,4)
+ const scene=draw(view(g)),mine=scene.cards.filter(c=>c.key==='gem0')
+ assert.equal(mine.length,1);assert.equal(mine[0].face,'0');assert.ok(mine[0].at.z>1);assert.equal(mine[0].pick,undefined)
+ assert.ok(scene.cards.some(c=>c.key==='gem5'&&c.mark.cardMove==='4'))
 })
 test('Boksul card artwork uses the same white droopy-eared pout mascot on sunny, ocean, garden and starlight cards',()=>{
  const faces=['D','S','C','H'].map(suit=>boksulCardArt({suit,rank:1}))
@@ -59,7 +47,4 @@ test('Boksul card artwork uses the same white droopy-eared pout mascot on sunny,
  const shaded=boksulCardArt({suit:'D',rank:11},'gem-card-10')
  assert.match(shaded,/id="gem-card-10-white"/)
  assert.match(shaded,/url\(#gem-card-10-white\)/)
- const html=draw(view())
- assert.match(html,/data-boksul-mascot="white-pout"/)
- assert.match(html,/id="gem-card-0-white"/)
 })
