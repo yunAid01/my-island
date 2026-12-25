@@ -39,9 +39,12 @@ test('shadow target is disposed once on downshift and allocated lazily on restor
  let disposed=0,ratio=1.7
  const renderer={getPixelRatio:()=>ratio,setPixelRatio:r=>ratio=r,shadowMap:{enabled:true}}
  const shadow={map:{dispose:()=>disposed++},mapSize:{x:2048,set(x){this.x=x}},needsUpdate:false}
- applyQuality(renderer,{shadow},{ratio:.75,shadowSize:0})
+ const sun={shadow,castShadow:true}
+ applyQuality(renderer,sun,{ratio:.75,shadowSize:0})
+ assert.equal(sun.castShadow,false,'materials must stop reading the discarded map')
  assert.equal(disposed,1);assert.equal(shadow.map,null);assert.equal(renderer.shadowMap.enabled,false)
- applyQuality(renderer,{shadow},{ratio:1.15,shadowSize:1024})
+ applyQuality(renderer,sun,{ratio:1.15,shadowSize:1024})
+ assert.equal(sun.castShadow,true)
  assert.equal(shadow.mapSize.x,1024);assert.equal(shadow.needsUpdate,true)
  assert.equal(renderer.shadowMap.enabled,true);assert.equal(ratio,1.15)
  assert.equal(disposed,1)
