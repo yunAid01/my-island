@@ -1,3 +1,4 @@
+import {shopRow,cropPhotos} from '../workshop/shop-row.ts'
 import type {Scene} from 'three'
 import {bed} from './crops.ts'
 import {dugRows,joinedField,plotSize} from './joined-field.ts'
@@ -59,8 +60,8 @@ export function meadowView(home:Scene){
 
 type Button=(id:string,label:string,disabled?:boolean)=>string
 export const seedShop=(s:Settlement,button:Button)=>'<p><b>들판용 씨앗</b> · 직접 일군 밭에 심어요.</p>'+
- crops.map((name,i)=>'<div>'+name+' 씨앗 × '+(s.seeds?.[i]??0)+
- button('seedbuy'+i,seedPrices[i]+'마일 구매',s.miles<seedPrices[i]!)+'</div>').join('')
+ crops.map((name,i)=>shopRow(cropPhotos[i]!,name+' 씨앗 × '+(s.seeds?.[i]??0),
+ button('seedbuy'+i,seedPrices[i]+'마일 구매',s.miles<seedPrices[i]!))).join('')
 export function meadowPanel(s:Settlement,cell:number,seed:number,now:number,button:Button){
  const index=Math.floor(cell/12),m=s.meadow
  const nav='<nav>'+meadows.map(({name},i)=>button('area'+i,i&&!eastOpen(s)?name+' 확장':name,i===index)).join('')+'</nav>'
