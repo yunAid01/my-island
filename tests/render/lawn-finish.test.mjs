@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Matrix4,Scene,Vector3} from 'three'
 import {lawnClumps} from '../../src/render/wild-grass.ts'
 import {gardenDistrict} from '../../src/render/park-garden-district.ts'
+import {parkPaving} from '../../src/render/park-paths.ts'
 import {gardenWalk} from '../../src/render/garden-walk.ts'
 import {habitatPlacement} from '../../src/world/placement.ts'
 import {gardenLandRadius,gardenSite,gardenWalkable} from '../../src/world/park-garden-district.ts'
@@ -30,15 +31,28 @@ test('the shop street ends at a planted stop with one solid signpost',()=>{
  assert.ok(Math.hypot(laneSign.x-laneStop.x,laneSign.z-laneStop.z)>laneStop.radius+.3)
  assert.equal(freeGround(Math.round(laneSign.x),Math.round(laneSign.z)),false)
 })
-test('pavilion shrubs and stones stay beyond the walk limit, with only flat planting inside',()=>{
+test('pavilion foliage fills selected empty pockets while shrubs and stones stay outside the walk limit',()=>{
  const scene=new Scene();gardenDistrict(scene)
- const at=new Matrix4(),p=new Vector3()
+ const at=new Matrix4(),p=new Vector3(),all=[]
  const each=(name,check)=>{
   const mesh=scene.getObjectByName(name)
-  assert.ok(mesh.count>12,name)
+  assert.ok(mesh.isInstancedMesh&&mesh.count>12,name)
   for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,at);check(p.setFromMatrixPosition(at))}
+  return mesh
  }
  for(const name of ['pavilion-hedges','pavilion-stones'])each(name,p=>assert.ok(!gardenWalkable(p.x,p.z)&&gardenLandRadius(p.x,p.z)<1))
- for(const name of ['pavilion-blooms-0','pavilion-blooms-1','pavilion-grass'])
-  each(name,p=>assert.ok(gardenLandRadius(p.x,p.z)<.95&&Math.max(Math.abs(p.x-gardenSite.x),Math.abs(p.z-gardenSite.z))>3.6))
+ let triangles=0
+ for(const name of ['pavilion-blooms-0','pavilion-blooms-1','pavilion-grass']){
+  const mesh=each(name,p=>{
+   assert.ok(gardenLandRadius(p.x,p.z)<.95&&Math.max(Math.abs(p.x-gardenSite.x),Math.abs(p.z-gardenSite.z))>3.6)
+   assert.ok(parkPaving(p.x,p.z)>.4)
+   all.push(p.clone())
+  })
+  assert.ok(!mesh.castShadow)
+  triangles+=mesh.count*mesh.geometry.index.count/3
+ }
+ // Several deliberate pockets of colour, not an everywhere-dense blanket.
+ for(const [x,z] of [[88,-4.3],[94,-6],[104,-16],[114,-2],[107,2.1],[103,1.5],[93,3.9],[112,10.2]])
+  assert.ok(all.filter(p=>Math.hypot(p.x-x,p.z-z)<1.35).length>=5,x+','+z)
+ assert.ok(triangles<=42000,triangles)
 })
