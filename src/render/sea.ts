@@ -84,17 +84,24 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
     float ripple=sin(q.y*8.+chop*1.1-time*2.6+sin(q.x*1.9));
     float facet=sin(q.y*14.+3.*chop-time*1.8+sin(4.*q.x));
     float pulse=.5+.5*cos(q.x*1.55+time*1.25+sin(q.y));
-    float sparkle=pow(max(0.,ripple*.62+facet*.38),9.)*pulse;
+    // Broken, short glints instead of long white bands across open water.
+    // Use existing waves to offset their interference and keep the deep sea quiet.
+    float breaker=.5+.5*sin(q.x*.83+q.y*.62+time*.43+.9*chop);
+    float sparkle=pow(max(0.,ripple*.62+facet*.38),10.)*pulse*smoothstep(.35,.84,breaker);
     float shadow=smoothstep(.0,3.15,depth+.075*chop);
     vec3 c=mix(shallow,deep,shadow);
     float caustic=pow(1.-abs(sin(q.x*3.1+chop)*.5+.5*facet),8.);
-    c+=vec3(.14,.22,.18)*caustic*(1.-shadow)*.74;
-    c+=.029*chop+.016*ripple+.77*sparkle;
+    c+=vec3(.14,.22,.18)*caustic*(1.-shadow)*.54;
+    c+=.024*chop+.012*ripple+.39*sparkle;
     float edge=depth+.021*chop+.016*facet;
     float swash=1.-smoothstep(.015,.095,edge);
     float crest=depth*8.7+time*1.32+.45*chop+.22*facet;
     float lace=pow(max(0.,cos(crest)),5.)*smoothstep(-.45,.6,chop+.63*ripple);
-    float foam=clamp(swash+.79*lace*(1.-smoothstep(.1,.94,depth)),0.,1.);
+    // A fainter second advancing crest and a little irregular broken lace.
+    // Both are driven by the same depth and wave time as the existing swell.
+    float retreat=1.-smoothstep(.026,.102,abs(depth-(.27+.064*sin(time*1.32+.85*chop))));
+    float flecks=smoothstep(-.44,.56,facet+.35*chop);
+    float foam=clamp(swash+.62*lace*(1.-smoothstep(.1,.94,depth))+.30*retreat*flecks*(1.-swash),0.,1.);
     vec3 result=mix(c,vec3(.90,1.,.96),foam);
     #ifdef CHANNEL
      if(flow.z>0.){

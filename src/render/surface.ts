@@ -20,7 +20,7 @@ export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
  if(mask)mat.addEventListener('dispose',()=>mask.dispose())
- mat.customProgramCacheKey=()=>id+(mask?'_paved':'')
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v2'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
   if(mask){
@@ -61,6 +61,18 @@ export function surface(id:Region,mask?:T.DataTexture){
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.9,.97,1.),vec3(1.07,1.04,.86),meadow),lawn);
     diffuseColor.rgb*=1.+lawn*(-.11*smoothstep(.55,.85,clump)+.07*blades*sheen)+(1.-lawn)*fade*(${pattern[id]});
     diffuseColor.rgb*=1.+.036*fade*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+.03*lawn*grain*sheen;
+    // A few irregular two-leaf paint strokes, not a tiled dot field or
+    // vegetation geometry. Keep the finest marks from shimmering at a distance.
+    vec2 tuftGrid=p*8.7;
+    vec2 tuftCell=floor(tuftGrid);
+    float tuftSeed=lawnHash(tuftCell);
+    vec2 tuft=fract(tuftGrid)-vec2(.28+.4*tuftSeed,.26+.46*fract(tuftSeed*13.7));
+    float hand=step(.5,tuftSeed)*2.-1.;
+    float leaf1=abs(tuft.x+hand*.52*tuft.y)+abs(tuft.y)*.61;
+    float leaf2=abs(tuft.x-hand*.76*tuft.y-.085*hand)+abs(tuft.y-.035)*.72;
+    float brushAA=clamp(length(fwidth(tuftGrid))*.65,.014,.11);
+    float painted=(1.-smoothstep(.055,.123+brushAA,min(leaf1,leaf2)))*step(.50,tuftSeed);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.75,.86,.71),vec3(1.17,1.17,.82),step(.78,tuftSeed)),painted*smoothstep(-.12,.025,landHeight)*(1.-smoothstep(.1,.3,landSlope))*sheen*.76);
    `:`
    vec2 cell=p*2.6;
    vec2 tile=floor(cell);
@@ -71,6 +83,19 @@ export function surface(id:Region,mask?:T.DataTexture){
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
    diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
    `}
+   ${['home','amazon','desert','ice','squirrel'].includes(id)?`
+    // Darker saturated wet sand follows the original waterline, with
+    // an irregular drying band above it. Slope gating avoids false seams
+    // on vertical rock faces; all heights and water boundaries are untouched.
+    float wetMask=smoothstep(-.80,-.68,landHeight)*(1.-smoothstep(-.61,-.37,landHeight));
+    float sandMask=smoothstep(-.70,-.63,landHeight)*(1.-smoothstep(-.27,-.11,landHeight))*(1.-smoothstep(.09,.29,landSlope));
+    float damp=smoothstep(-.69,-.62,landHeight)*(1.-smoothstep(-.52,-.32,landHeight+.033*sin(p.x*3.2+sin(p.y*2.3))));
+    vec3 sandTint=${id==='ice'?'vec3(.84,.91,.97)':id==='amazon'?'vec3(.79,.84,.70)':'vec3(.85,.82,.72)'};
+    diffuseColor.rgb*=mix(vec3(1.),sandTint,max(.32*wetMask,damp*sandMask*.68));
+    float sandTrace=sin(p.x*9.4+p.y*5.8+1.2*sin(p.y*4.))*.023;
+    diffuseColor.rgb*=1.+fade*sandMask*(sandTrace+.052*grain);
+   `:''
+   }
    ${id==='deep'?'':`
     // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
     // a pale cap where the bed weathers out and a darker seam beneath it.
