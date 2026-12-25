@@ -1,14 +1,23 @@
 import {islandStorage} from '../../island-storage.ts'
 import {residentEventState} from '../../../world/residents/dialogue/resident-events.ts'
 import type {Hobby} from '../../../world/residents/life/resident-life.ts'
-const storage='kkuik.resident-events.v1'
-function load(){
- try{return JSON.parse(islandStorage.getItem(storage)??'{}')}catch{return {}}
+import {groupTeaEvent} from '../../../world/residents/dialogue/group-tea-event.ts'
+import {performanceEvent} from '../../../world/residents/dialogue/performance-event.ts'
+const storage='kkuik.resident-events.v1',stageStorage='kkuik.resident-performance.v1',groupTeaStorage='kkuik.resident-group-tea.v1'
+function load(key=storage){
+ try{return JSON.parse(islandStorage.getItem(key)??'{}')}catch{return {}}
 }
 export function residentEventControls(){
- const state=residentEventState(load())
+ const state=residentEventState(load()),performance=performanceEvent(load(stageStorage)),groupTea=groupTeaEvent(load(groupTeaStorage))
  function save(){
   try{islandStorage.setItem(storage,JSON.stringify(state.snapshot()))}catch{/* Local session still works. */}
+ }
+ function savePerformance(){try{islandStorage.setItem(stageStorage,JSON.stringify(performance.snapshot()))}catch{/* Local session only. */}}
+ function performanceControl(actions:HTMLElement,key:string){
+  const b=document.createElement('button');b.type='button';b.style.cssText='flex:1 0 100%'
+  function draw(){b.textContent=performance.completed(key)?'오늘은 내가 관객 · 완료':performance.armed(key)?'공연장에서 8초 이상 춤춰 줘!':'오늘은 내가 관객 · 공연 준비하기';b.disabled=performance.armed(key)||performance.completed(key)}
+  b.onclick=()=>{if(performance.arm(key)){savePerformance();draw()}}
+  actions.append(b);draw()
  }
  let refresh:(()=>void)|undefined
  return {
@@ -24,7 +33,7 @@ export function residentEventControls(){
    box.append(summary,message,choices);actions.append(box)
    function draw(){
     const offer=state.offer(key,id,hobby,Date.now())
-    if(!offer){summary.textContent='다음 만남 기다리기';message.textContent='고마워. 다음 날 또 만나!';choices.replaceChildren();return}
+    if(!offer){summary.textContent='다음 만남 기다리기';message.textContent='일단 물어봐바. 괜찮아, 내일 또 얘기하자!';choices.replaceChildren();return}
     box.hidden=false
     summary.textContent=offer.title+(offer.completed?' · 완료':'')
     message.textContent=offer.line;choices.replaceChildren()
@@ -34,7 +43,18 @@ export function residentEventControls(){
      choices.append(button)
     }
    }
-   refresh=draw;draw()
+   refresh=draw;draw();if(id==='kang'&&initial.completed)performanceControl(actions,key)
+  },
+  inviteTea(actor:number|undefined,members:readonly number[]){
+   const key=String(actor);return groupTea.available(key,members)?()=>groupTea.begin(key,members):undefined
+  },
+  groupTea(actor:number|undefined,members:readonly number[]|undefined,dt:number){
+   const next=groupTea.tick(String(actor),members,dt)
+   if(next.changed)try{islandStorage.setItem(groupTeaStorage,JSON.stringify(groupTea.snapshot()))}catch{/* Session-only. */}
+   return next.snack
+  },
+  stage(actor:number|undefined,dt:number,localDance:boolean){
+   const next=performance.tick(String(actor),dt,localDance);if(next.changed)savePerformance();return next.watching
   },
   tea(actor:number|undefined,id:string){
    if(actor!==undefined&&state.sharedTea(String(actor),id,Date.now())){save();refresh?.()}

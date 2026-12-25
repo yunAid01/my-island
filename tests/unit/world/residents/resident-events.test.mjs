@@ -23,14 +23,15 @@ test('study event is valid only while actually doing a journal hobby and require
 })
 test('actual reservation worry needs an explicit response before a later dated callback',()=>{
  const e=residentEventState()
- assert.equal(e.choose('0','H01','checkin',now),false)
- assert.equal(e.choose('0','H01','support',now),true)
+ assert.equal(e.choose('0','H01','success',now),false)
+ assert.equal(e.choose('0','H01','worry',now),true)
  assert.equal(e.offer('0','hyoseon',undefined,now),undefined)
  assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.event,'H01')
  assert.equal(e.offer('1','hyoseon',undefined,now+864e5)?.step,0)
- assert.equal(e.choose('0','H01','checkin',now+864e5),true)
+ assert.equal(e.choose('0','H01','success',now+864e5),true)
  assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.completed,true)
- assert.equal(e.choose('0','H01','checkin',now+864e5),false)
+ assert.match(e.offer('0','hyoseon',undefined,now+864e5)?.line,/잘했네/)
+ assert.equal(e.choose('0','H01','success',now+864e5),false)
 })
 test('tea event completes only after a real shared tea motion, never through dialogue choice',()=>{
  const e=residentEventState()
@@ -41,4 +42,12 @@ test('tea event completes only after a real shared tea motion, never through dia
  assert.equal(e.sharedTea('0','min',now),false)
  assert.equal(e.sharedTea('0','kang',now),true)
  assert.equal(e.sharedTea('0','kang',now),false)
+})
+
+test('reservation follow-up recalls only a real selected worry and branches on a player-reported result',()=>{
+ const e=residentEventState()
+ assert.equal(e.choose('1','H01','worry',now),true)
+ assert.equal(e.choose('1','H01','soldout',now+864e5),true)
+ assert.match(e.offer('1','hyoseon',undefined,now+864e5)?.line,/옆에/)
+ assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.step,0)
 })

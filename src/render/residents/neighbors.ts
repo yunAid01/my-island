@@ -107,8 +107,8 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  const panel=document.createElement('dialog')
  const party=stageNeighbors(visitors,people.slice(0,3).map(person=>person.model))
  let atStage=false
- function performanceFrame(t:number,dt:number,dancing:boolean){
-  if(!animals)party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
+ function performanceFrame(t:number,dt:number,dancing:boolean,localDancing=false){
+  if(!animals){const near=atStage&&!panel.open&&!visitors.open();party(t,dt,dancing,near,events?.stage(actor?.()??profile?.state.role,dt,near&&localDancing))}
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
@@ -264,7 +264,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   const side=(p.x-group.x)*nx+(p.z-group.z)*nz<0?-1:1,along=((p.x-group.x)*nz-(p.z-group.z)*nx)*side>0?-1:1
   const turn=.12*along,x=side*nx,z=side*nz
   sceneView={x:x*Math.cos(turn)+z*Math.sin(turn),z:z*Math.cos(turn)-x*Math.sin(turn)}
-  ear.start(group.members,connections?.listen(group.members,group.cycle)??overheard(group.members,group.cycle))
+  ear.start(group.members,connections?.listen(group.members,group.cycle)??overheard(group.members,group.cycle),events?.inviteTea(actor?.()??profile?.state.role,group.members))
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
@@ -283,14 +283,14 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   last=t
   if(previousPeer!==peer){previousPeer=peer;peerStamp=t}
   const peerSnack=advanceSnack(peer?.snack,t-peerStamp)
-  bite=panel.open&&visible?serving?.(t):undefined
-  if(serving&&!bite)clearTable()
   if(ear.open()&&!visible)ear.close()
   const voice=visible?ear.now():undefined,hearers:T.Vector3[]=[],talks=visible?gathering(animationTime).filter(g=>g.members.every(available)):[]
+  const groupSnack=events?.groupTea(actor?.()??profile?.state.role,voice?.members,dt);bite=(panel.open&&visible?serving?.(t):undefined)??groupSnack
+  if(serving&&!bite)clearTable()
   connections?.observe(talks.filter(g=>g.members.every(i=>!held.has(i)&&!returning.has(i)&&speaker!==people[i]&&peer?.visiting!==i)))
   for(const [rig,pose] of dining){
    if(!visible||!people.some((person,i)=>person.model()===rig&&
-     (speaker===person&&bite||peer?.visiting===i&&peerSnack))){
+     (speaker===person&&bite||voice?.members.includes(i)&&groupSnack||peer?.visiting===i&&peerSnack))){
     pose.dispose();dining.delete(rig)
    }
   }
@@ -340,7 +340,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
    const now=facing?performance.now():0
-   const snack=(facing?bite:undefined)??(partnerHere?peerSnack:undefined)
+   const snack=(facing?bite:undefined)??(overheardNow?groupSnack:undefined)??(partnerHere?peerSnack:undefined)
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    const aloud=overheardNow?voice!.who===i&&voice!.speaking:undefined
    const social=!facing&&!partnerHere?together.kind:undefined
