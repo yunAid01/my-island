@@ -100,3 +100,23 @@ test('actual forage controls start the visible action only; no personal reward b
  assert.equal(await sync.claim('home',0,started.kind,started.slot,position(flower)),true)
  assert.equal(home.forage.flower,before.forage.flower+1)
 })
+
+test('farm and resource use one profile lock, preserving one receipt through pending cross-feature actions',async()=>{
+ const {profiles,clients,rows}=await fixture(),profile=profiles[0],sync=clients[0]
+ await sync.refresh()
+ let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r)
+ const farm=profile.externalFarm(async revision=>{
+  entered();await gate
+  assert.equal(rows[0].revision,revision)
+  rows[0].state.home.wood+=1;rows[0].revision++
+  return {changed:true,profileRevision:rows[0].revision,home:structuredClone(rows[0].state.home)}
+ })
+ await started
+ assert.equal(profile.locked(),true)
+ assert.equal(await sync.claim('home',0,'tree',tree.slot,position(tree)),false)
+ assert.equal(rows[0].state.home.wood,0)
+ release();await farm
+ assert.equal(profile.locked(),false);assert.equal(profile.state.home.wood,1)
+ assert.equal(await sync.claim('home',0,'tree',tree.slot,position(tree)),true)
+ assert.equal(profile.state.home.wood,4);assert.equal(rows[0].state.home.wood,4)
+})
