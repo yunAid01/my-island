@@ -1,6 +1,6 @@
 type Point={x:number,z:number}
 import {stationSite} from './harbor-district.ts'
-import {cityBlocks,districtClear,districtRail} from './city-district.ts'
+import {cityBlocks,districtClear,districtRail,districtRailMotion} from './city-district.ts'
 import {vehicleAt} from './city-traffic.ts'
 export const station=stationSite
 export const stationDoor={x:station.x,z:station.z+3.6}
@@ -26,3 +26,4 @@ export function cityStep(p:Point,dx:number,dz:number,dt:number):Point{
 }
 export const trafficAt=vehicleAt
 export const railAt=districtRail
+export const railMotion=districtRailMotion

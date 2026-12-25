@@ -10,35 +10,9 @@ import {cityRoads} from './city-district.ts'
 
 const {sin,cos,abs,hypot,sqrt,min,max,PI}=Math
 export type VehicleKind='hatch'|'sedan'|'taxi'|'van'|'bus'
-export type Junction='avenue'|'street'
-export type SignalGroup='main'|'side'
-export type Signal='green'|'yellow'|'red'
-
-// One cycle: main road green, yellow, all-red, side road green, yellow, all-red.
-export const signalCycle=30
-const phase={mainGreen:15,yellow:3,clear:1,sideGreen:7}
-export const junctions:Record<Junction,{x:number,z:number,offset:number}>={
- avenue:{x:cityRoads.spine,z:cityRoads.avenue,offset:0},
- street:{x:cityRoads.spine,z:cityRoads.street,offset:9}
-}
-export function signalAt(t:number,j:Junction,g:SignalGroup):Signal{
- const c=((t-junctions[j].offset)%signalCycle+signalCycle)%signalCycle
- const {mainGreen,yellow,clear,sideGreen}=phase
- const side0=mainGreen+yellow+clear
- const u=g==='main'?c:c-side0,green=g==='main'?mainGreen:sideGreen
- if(u>=0&&u<green)return 'green'
- if(u>=green&&u<green+yellow)return 'yellow'
- return 'red'
-}
-// Pedestrians cross a road while its traffic is held; the walk light
-// flashes for the last four seconds of that time.
-export function walkAt(t:number,j:Junction,across:SignalGroup):'walk'|'flash'|'stop'{
- const other:SignalGroup=across==='main'?'side':'main'
- if(signalAt(t,j,other)!=='green')return 'stop'
- const c=((t-junctions[j].offset)%signalCycle+signalCycle)%signalCycle
- const end=other==='main'?phase.mainGreen:signalCycle-phase.yellow-phase.clear
- return end-c<=4?'flash':'walk'
-}
+export {signalAt,walkAt,signalCycle,junctions,crosswalks,type Junction,type SignalGroup,type Signal} from './city-signals.ts'
+import {signalAt,signalCycle,crosswalks,onCrosswalk,type Junction,type SignalGroup} from './city-signals.ts'
+import {walkerAt,cityWalkers} from './city-walkers.ts'
 
 // Lane centres: 1.5 m either side of each centre line; the south street is
 // a single eastbound lane.
@@ -128,9 +102,11 @@ const fleetSpecs:Spec[]=[
  car('van','north',85,5.25,1.99,10)
 ]
 export const cityFleet=fleetSpecs.map(({kind,length,width})=>({kind,length,width}))
-// Three signal cycles: long enough for the slowest trip, red lights included.
-export const trafficLap=signalCycle*3
+// Six signal cycles, the same as the walkers' lap, so drivers can wait for them.
+export const trafficLap=signalCycle*6
+const spawnEvery=signalCycle*3
 
+export type VehicleState=State
 type State={x:number,z:number,yaw:number,speed:number,accel:number,curve:number,s:number,active:boolean,visible:boolean}
 const dt=.05,maxBrake=6,minGap=2.4
 let table:{route:Route&{s:number[]},rows:Float32Array}[]|undefined
@@ -159,8 +135,12 @@ function simulate(){
  const spawned=fleetSpecs.map(()=>-1)
  for(let n=0;n<steps;n++){
   const t=n*dt,lap=Math.floor(t/trafficLap),inLap=t-lap*trafficLap
-  fleetSpecs.forEach((v,i)=>{if(!live[i]&&spawned[i]!<lap&&inLap>=v.enter){live[i]={spec:i,s:0,v:v.cruise*.8,a:0,stopGo:new Map(),served:new Set(),wait:0};spawned[i]=lap}})
+  // Each vehicle sets off every three signal cycles, twice a lap.
+  const round=Math.floor(t/spawnEvery),inRound=t-round*spawnEvery
+  fleetSpecs.forEach((v,i)=>{if(!live[i]&&spawned[i]!<round&&inRound>=v.enter){live[i]={spec:i,s:0,v:v.cruise*.8,a:0,stopGo:new Map(),served:new Set(),wait:0};spawned[i]=round}})
   const at=live.map((c,i)=>c?locate(R[fleetSpecs[i]!.route],c.s):undefined)
+  // Crossings someone is on now or will step onto within 3 s.
+  const busy=crosswalks.filter(cw=>cityWalkers.some((_,w)=>[0,1,2,3].some(ahead=>{const p=walkerAt(t+ahead,w);return p.crossing&&onCrosswalk(cw,p.x,p.z,.4)})))
   const next=live.map((c,i)=>{
    if(!c)return undefined
    const v=fleetSpecs[i]!,r=R[v.route],here=at[i]!,front=c.s+v.length/2
@@ -179,9 +159,34 @@ function simulate(){
     const light=signalAt(t,st.junction,st.group)
     if(light==='green'){c.stopGo.delete(k);return}
     // On yellow, stop if it can be done comfortably; otherwise carry on through.
+    // A car held at the line (say for people crossing) decides afresh.
+    if(c.v<.5&&d>-.3)c.stopGo.delete(k)
     if(!c.stopGo.has(k))c.stopGo.set(k,light==='red'||d>c.v*c.v/(2*v.brake)-.5)
     if(c.stopGo.get(k))hold(d-.3)
    })
+   // Stop short of a zebra crossing while anyone is on it.
+   // Walk the road ahead (turns included) and stop before the first busy
+   // crossing, but never with the body left standing on another crossing.
+   crosswalks.forEach((cw,k)=>{if(!busy.includes(cw))c.stopGo.delete(1000+k)})
+   if(busy.length){
+    const spans:[number,number][]=[];let open=-1,stopAt=Infinity,key=-1
+    for(let ds=0;ds<44;ds+=.5){
+     const p=locate(r,front+ds),on=crosswalks.filter(cw=>onCrosswalk(cw,p.x,p.z,v.width/2+.3))
+     if(on.length&&open<0)open=ds
+     if(!on.length&&open>=0){spans.push([open,ds]);open=-1}
+     const hit=on.find(cw=>busy.includes(cw))
+     if(stopAt===Infinity&&hit){stopAt=ds-1.5;key=1000+crosswalks.indexOf(hit)}
+    }
+    if(stopAt<Infinity){
+     const reach=c.v*c.v/(2*v.brake)-.5,first=stopAt
+     for(let moved=true;moved;){moved=false;for(const [a,b] of spans)if(a>0&&a-1.5<stopAt&&b>stopAt-v.length){stopAt=a-1.5;moved=true}}
+     // Too close to stop comfortably even for the busy crossing: clear it
+     // before people step out. Decided once per crossing, like a yellow light.
+     if(stopAt<=reach)stopAt=first
+     if(!c.stopGo.has(key))c.stopGo.set(key,first>reach||c.v<1)
+     if(c.stopGo.get(key))hold(stopAt)
+    }
+   }
    // Keep a gap to whoever is ahead in the same direction.
    live.forEach((o,j)=>{
     if(!o||j===i)return
@@ -228,3 +233,41 @@ export function stopLines(i:number){
  return table[i]!.route.stops.filter(s=>s.kind==='signal') as {s:number,junction:Junction,group:SignalGroup}[]
 }
 export const stopLineAt=stopAt
+
+// Live traffic over the timetable: each car plays its recorded run on its own
+// clock, which slows (braking within the tyres) when someone stands in its
+// lane, a held car is ahead, or (while it runs late) the light ahead is not
+// green. A late car rejoins the timetable once it is out of sight.
+export type Obstacle={x:number,z:number}
+export class CityTrafficFlow{
+ private lag=new Float64Array(fleetSpecs.length)
+ private rate=new Float64Array(fleetSpecs.length).fill(1)
+ private last:State[]=[]
+ step(t:number,dt:number,people:readonly Obstacle[]):State[]{
+  const step=Math.max(1e-3,Math.min(.2,dt)),prev=this.last
+  const out=fleetSpecs.map((v,i)=>{
+   let rec=vehicleAt(t-this.lag[i]!,i)
+   if(!rec.visible&&this.lag[i]!>0){this.lag[i]=0;this.rate[i]=1;rec=vehicleAt(t,i)}
+   if(!rec.active)return rec
+   let gap=Infinity
+   const ahead=(x:number,z:number,w:number)=>{const dx=x-rec.x,dz=z-rec.z,f=dx*sin(rec.yaw)+dz*cos(rec.yaw),l=dx*cos(rec.yaw)-dz*sin(rec.yaw);return abs(l)<v.width/2+w&&f>0?f:Infinity}
+   for(const p of people){const f=ahead(p.x,p.z,.5);if(f<60)gap=min(gap,f-v.length/2-.45-1.2)}
+   prev.forEach((o,j)=>{
+    if(j===i||!o.active||cos(o.yaw-rec.yaw)<.3||this.lag[j]!<=this.lag[i]!)return
+    const f=ahead(o.x,o.z,fleetSpecs[j]!.width/2-.3);if(f<60)gap=min(gap,f-(v.length+fleetSpecs[j]!.length)/2-1.2)
+   })
+   if(this.lag[i]!>.05)for(const st of stopLines(i)){
+    const d=st.s-(rec.s+v.length/2)
+    if(d<-.5||d>60)continue
+    const light=signalAt(t,st.junction,st.group)
+    if(light==='red'||light==='yellow'&&d>rec.speed*rec.speed/(2*v.brake)-.5)gap=min(gap,d-.3)
+   }
+   const allowed=gap<=0?0:sqrt(2*v.brake*gap),want=rec.speed>.1?min(1,allowed/rec.speed):allowed>.5?1:this.rate[i]!
+   const r0=this.rate[i]!,span=max(rec.speed,1),r=want<r0?max(want,r0-maxBrake/span*step):min(want,r0+v.accel/span*step)
+   this.rate[i]=r;this.lag[i]=this.lag[i]!+(1-r)*step
+   return {...rec,speed:rec.speed*r,accel:rec.accel*r+rec.speed*(r-r0)/step}
+  })
+  this.last=out
+  return out
+ }
+}
