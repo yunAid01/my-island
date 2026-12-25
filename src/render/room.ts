@@ -12,7 +12,7 @@ import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
 import {pages,roomTarget,type RoomActivity} from '../world/room-activities.ts'
 import {roomActivities} from './room-activities.ts'
-import {roomBackdrop,roomPhase} from './room-light.ts'
+import {lampPools,roomBackdrop,roomPhase} from './room-light.ts'
 import {showroomWindow} from './showroom-art.ts'
 
 const css=`
@@ -115,7 +115,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   layout.furniture(pieces,selected,desk)
  },()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked)
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
- const act=roomActivities(room,hud)
+ const act=roomActivities(room,hud),pools=lampPools(room)
  const style=document.createElement('style')
  style.textContent=css
  document.head.append(style)
@@ -303,6 +303,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   ambient.color.copy(dark?nightSky:daySky)
   room.backgroundIntensity=dark?.5:1
   layout.paint.dark(dark)
+  pools()
   if(litHour!==hour()){
    litHour=hour()
    for(const view of views!)view.update(outlookTime())

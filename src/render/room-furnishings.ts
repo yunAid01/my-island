@@ -38,6 +38,8 @@ function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
   sail.rotation.z=.21*side
  }
  for(const toy of slot.children)batch(toy as T.Group)
+ // Lean the light into the room, or it burns a white spot on the near wall.
+ glow.light.position.x=-.62*Math.sign(x)
  lamp.add(glow.light)
  return {pick:(choice:number)=>slot.children.forEach((toy,i)=>toy.visible=i+1===choice),dark:glow.dark}
 }
