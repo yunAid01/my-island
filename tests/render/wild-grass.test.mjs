@@ -24,7 +24,15 @@ test('four Blender silhouettes reuse exactly the existing groves, separate from 
  const woods=scene.getObjectByName('woodland')
  assert.ok(woods)
  assert.deepEqual(woods.children.map(mesh=>mesh.name).sort(),['birch','maple','pine','willow'])
- assert.equal(new Set(woods.children.map(m=>m.material)).size,1)
+ // The newly sculpted maple has a foliage-only smooth finish. The three
+ // original families still share their one material and all four are one
+ // instanced draw each, rather than a separate draw per tree.
+ const other=woods.children.filter(m=>m.name!=='maple')
+ const maple=woods.getObjectByName('maple')
+ assert.equal(new Set(other.map(m=>m.material)).size,1)
+ assert.notEqual(maple.material,other[0].material)
+ assert.equal(maple.material.flatShading,false)
+ assert.ok(other.every(m=>m.material.flatShading))
  for(const mesh of woods.children){
   assert.ok(mesh.isInstancedMesh&&mesh.count>=2)
   assert.ok(mesh.geometry.index.count/3<5000)
