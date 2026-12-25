@@ -41,7 +41,7 @@ import {mailboxBlocked} from './world/mailbox.ts'
 import {createRenderContext} from './app/render-context.ts'
 import {homeScene} from './app/scenes/home-scene.ts'
 import {travelFrame} from './app/frame/travel-frame.ts'
-import {interiorFrame} from './app/frame/interior-frame.ts'
+import {interiorFrame} from './app/frame/interior-frame.ts';import {townRoom} from './app/town-room.ts'
 import {nearbyActions} from './app/interaction/nearby-actions.ts'
 import {playerMotion} from './app/motion/player-motion.ts'
 import {peerObservation,workingLabels} from './app/network/peer-observation.ts'
@@ -113,7 +113,6 @@ import {walkingGround,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import * as T from 'three'
 import {places} from './world/walk.ts'
-
 const el=(id:string)=>document.getElementById(id)!
 const {role,worldId,worldPilot,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
@@ -176,7 +175,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
  guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
@@ -256,7 +255,6 @@ function scenery(x:number,z:number){
  if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
  return (home?homeBlocked(x,z):away.blocked(x,z)||tour.forest.blocked(x,z))||homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))
 }
-// Assembled below, once the menus it opens exist.
 let gearShop:WalkInShops
 function enterShop(key:Parameters<WalkInShops['enter']>[0]){reset();rides.dismount();fun.clear();gearShop.enter(key,players[active].root)}
 const rides=garage({leave:()=>gearShop.exit(),state:studio.state,save:studio.save,active:()=>active,locked:()=>!!profile?.locked(),notice,reset,
@@ -345,13 +343,15 @@ const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
+const newTown=townRoom({state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text)})
 gearShop=walkInShops(scene,reset,{
+ exchange:item=>newTown.ready()?.desk.exchange(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),
  fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
  furniture:item=>street.open(1,Number(item)||0),
  tailor:item=>tailor.show(false,Number(item)||undefined),
  garage:item=>rides.show(isVehicle(item)?item:undefined)
-},{fish:angler.heldFish})
+},{fish:angler.heldFish},newTown.scene)
 const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>players[active].root.position,notice,
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
 el('openPost').onclick=mailbox.show
@@ -488,8 +488,8 @@ const residentsBtn=el('residents'),leapBtn=el('leap'),tipsEl=el('tips'),gameEl=e
 const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,choices,tailor,companions,school,roster,convoy,tables,angler,chat,movement})
-const drawInteriorFrame=interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement})
-const resolveActions=nearbyActions({studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
+const drawInteriorFrame=interiorFrame({newTown,renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement})
+const resolveActions=nearbyActions({newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live})
 const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge})
 function frame(){
@@ -529,7 +529,7 @@ function frame(){
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
   pathLamp(wallTime,me.position)
-  crewShops.tick(t,me.position)
+  crewShops.tick(t,me.position);newTown.ready()?.leave(players[active])
   street.tick(t,Math.hypot(me.position.x-shops[0].x,me.position.z-shops[0].z)<16)
   showroom.tick(t,me.position,studio.state(),rides.current(),rides.preview())
  }

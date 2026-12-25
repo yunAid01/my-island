@@ -34,7 +34,7 @@ for(const key of interiorKeys)test(interiors[key].name+': everything on sale can
   assert.ok(Math.abs(s.x)+s.w<=room.x+1e-9&&Math.abs(s.z)+s.d<=room.z+1e-9,s.id+' stands inside the walls')
  }
  room.stands.forEach((a,i)=>room.stands.slice(i+1).forEach(b=>assert.ok(Math.abs(a.x-b.x)>=a.w+b.w-.011||Math.abs(a.z-b.z)>=a.d+b.d-.011,a.id+' overlaps '+b.id)))
- assert.ok(room.stands.some(s=>s.id==='keeper'))
+ assert.equal(room.stands.some(s=>s.id==='keeper'),!!room.keeper)
  assert.ok(validRoomKey(shopRoom(key)));assert.equal(shopName(shopRoom(key)),room.name)
 })
 test('the rails and bays carry the whole range',()=>{
