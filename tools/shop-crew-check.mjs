@@ -30,9 +30,9 @@ const server=createServer((req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port,p=harbor('home',0)
 const visits=[
- ['cafe',shops[0].door,'#highStreet','짱구'],['furniture',shops[1].door,'#highStreet','철수'],['tailor',tailorSpot,'#tailorMenu','유리'],
- ['supplies',{x:p.x,z:p.start+13.3},'#baitShop','맹구'],['fishing',fishingStoreDoor,'#baitShop','모래'],['market',fishMarketDoor,'#fishBook',''],
- ['boats',watercraftSite,'#watercraftShop',''],['garage',garageSpot,'#garage','훈이']
+ ['cafe',shops[0].door,'#highStreet','모카'],['furniture',shops[1].door,'#highStreet','또각'],['tailor',tailorSpot,'#tailorMenu','바늘이'],
+ ['supplies',{x:p.x,z:p.start+13.3},'#baitShop','도토'],['fishing',fishingStoreDoor,'#baitShop','모래'],['market',fishMarketDoor,'#fishBook',''],
+ ['boats',watercraftSite,'#watercraftShop',''],['garage',garageSpot,'#garage','고글']
 ]
 let browser
 await mkdir('.local-only',{recursive:true})

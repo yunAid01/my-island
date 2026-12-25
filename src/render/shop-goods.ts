@@ -13,7 +13,8 @@ import {watercraftModel} from './watercraft-model.ts'
 import {grillFishModel} from './fish-grill.ts'
 import {walkingHosts} from './botta.ts'
 import {keeperFigure} from './shop-crew.ts'
-import {fishingGoods,gullClerk,rodSample} from './fishing-store.ts'
+import {animalFigure} from './animal-crew.ts'
+import {fishingGoods,rodSample} from './fishing-store.ts'
 import {shopRoom,priceCards,wallSign,type Kit,type RoomLook} from './shop-room.ts'
 import {joiner} from './house-kit.ts'
 
@@ -73,9 +74,10 @@ function breathe(f:Figure,t:number){
 function person(root:T.Object3D,key:Parameters<typeof keeperFigure>[1],x:number,z:number){
  const f=keeperFigure(root,key);f.model.position.set(x,.24,z);f.model.scale.setScalar(.98);return f
 }
+// The gull family keeps the harbour shops; each wears its own colour.
 function gull(root:T.Object3D,color:number,x:number,z:number){
- const g=gullClerk(root,color);g.position.set(x,.2,z)
- return (t:number)=>{g.rotation.z=.025*Math.sin(t*1.7);g.scale.y=1+.012*Math.sin(t*3.1)}
+ const f=animalFigure(root,'gull',color);f.model.position.set(x,.24,z)
+ return (t:number)=>breathe(f,t)
 }
 
 function fishing():ShopScene{

@@ -604,7 +604,7 @@ try{
   await page.click('#visitFurniture')
   await page.waitForSelector('#game.shop-open',{timeout:90000})
   await page.keyboard.down('ArrowUp')
-  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowUp')}
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowUp')}
   await page.click('#use')
   const store=page.locator('#highStreet[open]')
   await store.waitFor({timeout:90000})

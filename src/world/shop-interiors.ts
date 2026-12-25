@@ -29,25 +29,25 @@ export const interiors={
   bar('keeper','모래에게 말 걸기',0,-1.53,-3.7,1.55),
   stand('rod','낚싯대 고르기',-2.75,-2.9,1.02,.3),stand('net','뜰채 고르기',2.75,-2.9,1.02,.3),
   stand('float','찌와 미끼 고르기',-3.8,.46,.3,1.28),stand('reel','릴과 줄 고르기',3.8,.46,.3,1.28)]},
- cafe:{name:'별콩 커피',keeper:'짱구',x:5,z:4.1,stands:[
-  bar('tea','별콩 라테 사기',-1.55,-1.58,-4.1,.72,price.tea),bar('keeper','짱구에게 말 걸기',0,-1.58,-4.1,.8),bar('cookie','별 쿠키 사기',1.55,-1.58,-4.1,.72,price.cookie),
+ cafe:{name:'별콩 커피',keeper:'모카',x:5,z:4.1,stands:[
+  bar('tea','별콩 라테 사기',-1.55,-1.58,-4.1,.72,price.tea),bar('keeper','모카에게 말 걸기',0,-1.58,-4.1,.8),bar('cookie','별 쿠키 사기',1.55,-1.58,-4.1,.72,price.cookie),
   stand('table',undefined,-3.3,.7,.95,.5),stand('table',undefined,3.3,.7,.95,.5),stand('beans',undefined,-4.15,-2.75,.6,.9),stand('plant',undefined,4.2,-3.1,.42,.42)]},
- furniture:{name:'나뭇결 가구점',keeper:'철수',x:8,z:5.1,stands:[
-  bar('keeper','철수에게 말 걸기',0,-3.33,-5.1,1),
+ furniture:{name:'나뭇결 가구점',keeper:'또각',x:8,z:5.1,stands:[
+  bar('keeper','또각에게 말 걸기',0,-3.33,-5.1,1),
   ...pieces.map(([i,x,z])=>stand(String(i),furnishings[i]!.name+' 보기',x,z,furnishings[i]!.w/2,furnishings[i]!.d/2,furnishings[i]!.price))]},
- tailor:{name:'바늘꽃 옷집',keeper:'유리',x:6,z:4,stands:[
-  bar('keeper','유리에게 말 걸기',0,-2.2,-4,.95),
+ tailor:{name:'바늘꽃 옷집',keeper:'바늘이',x:6,z:4,stands:[
+  bar('keeper','바늘이에게 말 걸기',0,-2.2,-4,.95),
   ...rail.map(([x,z],i)=>stand(String(i+1),clothes[i+1]!.name+' 보기',x,z,.36,.36,clothes[i+1]!.miles||undefined))]},
- supplies:{name:'섬 매점',keeper:'맹구',x:5,z:3.9,stands:[
-  bar('keeper','맹구에게 말 걸기',0,-1.58,-3.9,1.15),
+ supplies:{name:'섬 매점',keeper:'도토',x:5,z:3.9,stands:[
+  bar('keeper','도토에게 말 걸기',0,-1.58,-3.9,1.15),
   stand('apple','사과 고르기',-3.9,-1.5,.52,.5),stand('orange','오렌지 고르기',-3.9,-.3,.52,.5),stand('peach','복숭아 고르기',-3.9,.9,.52,.5),
   stand('worm','지렁이 고르기',3.95,-1.5,.5,.5),stand('bait','특별 미끼 고르기',3.95,-.2,.5,.6),stand('tea','따뜻한 차 마시기',3.95,1.2,.5,.55),
   stand('rod','낚시 장비 고르기',2.75,-2.95,.9,.32),stand('shelf',undefined,-2.75,-3.05,1.02,.32)]},
- garage:{name:'탈것 차고',keeper:'훈이',x:8.4,z:5.4,stands:[
+ garage:{name:'탈것 차고',keeper:'고글',x:8.4,z:5.4,stands:[
   stand('bike',vehicles.bike.name+' 보기',-6.9,-2.3,.6,1.25,vehicles.bike.price),stand('motorbike',vehicles.motorbike.name+' 보기',-4.7,-2.3,.7,1.3,vehicles.motorbike.price),
   stand('car',vehicles.car.name+' 보기',-1.9,-2.3,1.05,1.5,vehicles.car.price),stand('tank',vehicles.tank.name+' 보기',1.4,-2.3,1.1,1.75,vehicles.tank.price),
   stand('dragon',vehicles.dragon.name+' 보기',5.4,-1.9,1.5,2.2,vehicles.dragon.price),
-  stand('keeper','훈이에게 말 걸기',-6.6,1.5,.95,.85)]},
+  stand('keeper','고글에게 말 걸기',-6.6,1.5,.95,.85)]},
  boats:{name:'파도 보트 클럽',keeper:'물결',x:7.6,z:4.8,stands:[
   stand('raft',watercraft.raft.name+' 보기',-5.7,-1.9,1,1.05,watercraft.raft.price),stand('banana',watercraft.banana.name+' 보기',-2.5,-1.7,.6,1.95,watercraft.banana.price),
   stand('motorboat',watercraft.motorboat.name+' 보기',.9,-1.8,.8,1.55,watercraft.motorboat.price),stand('yacht',watercraft.yacht.name+' 보기',4.9,-1.7,1,1.95,watercraft.yacht.price),

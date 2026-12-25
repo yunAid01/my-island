@@ -65,20 +65,6 @@ export function fishingStoreExterior(home:T.Object3D){
  batch(g);wallSign(root,'파도 낚시용품점',2.5,.5,0,3.02,1.66)
  return root
 }
-// The gull family keeps the harbour shops; each wears its own colour.
-export function gullClerk(parent:T.Object3D,coat=teal){
- const clerk=group(parent)
- oval(clerk,0xfaf4df,0,.72,0,.49,.66,.42);oval(clerk,0xfaf4df,0,1.5,0,.52,.52,.47)
- oval(clerk,brass,0,1.34,.47,.27,.16,.25)
- for(const s of [-1,1]){
-  oval(clerk,ink,s*.22,1.58,.42,.075,.10,.045)
-  oval(clerk,0xf3ba90,s*.35,1.39,.39,.12,.055,.05)
-  oval(clerk,coat,s*.46,.81,.01,.15,.38,.17).rotation.z=s*.21
- }
- box(clerk,coat,0,.74,.381,.63,.62,.12);box(clerk,cream,0,.44,.39,.54,.10,.12)
- oval(clerk,coat,0,1.86,0,.56,.13,.49);box(clerk,cream,0,1.82,.42,.45,.12,.24)
- batch(clerk);return clerk
-}
 export function fishingGoods(parent:T.Object3D){
  const root=group(parent)
  // Every size and price on show is the piece you would carry out: floats over
