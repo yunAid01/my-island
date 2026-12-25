@@ -16,6 +16,8 @@ import {marketStyle,wildBasket,fishCounter} from './market-basket.ts'
 import {harvested} from './harvest-events.ts'
 import {bugBook,bugLink} from './insect-book.ts'
 import {donateBug,insects} from '../world/insects.ts'
+import {showWhaleCollection} from './whale-collection.ts'
+import {whaleCatalog} from '../world/whale-sightings.js'
 
 type Page=BookPage|'pets'|'bugs'|'bugHall'
 export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean){
@@ -200,6 +202,12 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     '<section class="fishGrid"></section><p class="noCatch" hidden></p>'
   const go=host.querySelector<HTMLButtonElement>('#visitTank')
   if(guide||tank)host.prepend(bugLink(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
+  if(guide){
+   const link=document.createElement('button');link.id='whaleGuide';link.type='button'
+   link.style.cssText='display:block;width:100%;padding:12px 7px;background:#cfe5e8;color:#285c59;margin:6px 0 12px;font-weight:800'
+   link.textContent='고래 관찰 수첩 ('+(inventory().whaleSightings?.length??0)+'/'+whaleCatalog.length+')  ›'
+   link.onclick=()=>{modal.close();showWhaleCollection(inventory())};host.prepend(link)
+  }
   if(go){
    go.hidden=atDesk()
    go.onclick=()=>{modal.close();visit()}

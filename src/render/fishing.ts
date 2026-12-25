@@ -24,6 +24,9 @@ import {journal} from './fish-journal.ts'
 import {harvested} from './harvest-events.ts'
 import {insects,bugAway,nearBug,catchBug} from '../world/insects.ts'
 import {bugGarden} from './insect-model.ts'
+import {chooseWhale,recordWhale} from '../world/whale-sightings.js'
+import {whaleSightingSite} from '../world/whale-site.ts'
+import {whaleEncounterView} from './whale-view.ts'
 
 type Context={
  saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
@@ -37,7 +40,22 @@ export function fishing(scene:T.Scene,ctx:Context){
  const building=new T.Scene()
  scene.add(building)
  const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
- const bugs=bugGarden(building)
+ const bugs=bugGarden(building),whales=whaleEncounterView(scene)
+ let whaleRegion:Region|undefined
+ let pendingWhale:ReturnType<typeof chooseWhale>
+ function observe(spec:NonNullable<typeof pendingWhale>,t:number){
+  if(ctx.region()!==spec.region||whales.busy()||ctx.profile?.locked())return
+  const actor=player(),p=actor.position
+  const site=whaleSightingSite(spec,ctx.seed(),p.x,p.z,actor.rotation.y)
+  if(!site||!whales.start(spec,site,t))return
+  whaleRegion=spec.region
+  const home=ctx.inventory(),before=home.whaleSightings
+  if(recordWhale(home,spec.key)){
+   const saved=ctx.saveInventory()
+   if(!saved){if(before)home.whaleSightings=before;else delete home.whaleSightings}
+   ctx.notice(spec.name+' 관찰! '+(saved?'수첩에 기록했어.':'저장에 실패했어.'))
+  }else ctx.notice(spec.name+'! 조용히 지나가는 모습을 봐 봐.')
+ }
  let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
@@ -68,6 +86,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const overlay=challengeOverlay(hud,press,cancel)
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
+  pendingWhale=undefined
   challenge=null;candidate=undefined;struck=-1;overlay.hide()
   net=false;cast=null;end=0;catchAge=-1;packet=undefined;insect=undefined
   ctx.reset()
@@ -89,6 +108,11 @@ export function fishing(scene:T.Scene,ctx:Context){
   record(log.book(),f.name,cm)
   harvested('fish')
   const saved=log.save()
+  if(!net&&!whales.busy()&&saved){
+   const id=ctx.region()
+   const water=id==='sky'?'sky':id==='moon'?'starlight':spot?.kind??''
+   pendingWhale=chooseWhale(id,water,Math.random())
+  }
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · 보관했어! 판매가 '+fishPrice(f)+'마일'+(saved?'':' · 저장 실패')
  }
  function atDesk(){
@@ -232,7 +256,9 @@ export function fishing(scene:T.Scene,ctx:Context){
   return false
  }
  function tick(t:number){
-  if(end&&t>=end)cancel()
+  if(whaleRegion&&whaleRegion!==ctx.region()){whales.clear();whaleRegion=undefined}
+  if(whales.busy())whales.frame(t)
+  if(end&&t>=end){const spec=pendingWhale;cancel();if(spec)observe(spec,t)}
   if(challenge){if(challenge.snapshot(t).status==='lost')finish(false);else overlay.update(challenge,t)}
   else if(cast?.phase(t)==='miss')finish(false)
   const actor=player(),p=actor.position

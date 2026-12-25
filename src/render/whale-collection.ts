@@ -18,5 +18,6 @@ export function showWhaleCollection(home:{whaleSightings?:WhaleKey[]}){
  }
  const close=document.createElement('button');close.textContent='수첩 덮기';close.type='button';close.style.cssText='display:block;margin:16px auto 0;min-height:44px;padding:8px 24px;border:0;border-radius:22px;background:#287c75;color:#fff;font-weight:bold;cursor:pointer;'
  close.addEventListener('click',()=>panel.close());panel.addEventListener('close',()=>panel.remove(),{once:true})
+ panel.addEventListener('keydown',event=>event.stopPropagation())
  panel.append(rows,close);document.body.append(panel);panel.showModal();title.focus({preventScroll:true});panel.scrollTop=0;return true
 }
