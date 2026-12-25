@@ -22,7 +22,7 @@ type Actions={fish:number,openFish:()=>void}
 export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  const find=<E extends HTMLElement>(q:string)=>body.querySelector<E>(q)
  // On a trip the bag has no tool shelf or foraging basket, only what is carried.
- const tools=find('.toolSlots')??document.createElement('div'),items=find('.itemSlots')!
+ const tools=find('.toolSlots')??Object.assign(document.createElement('div'),{className:'toolSlots'}),items=find('.itemSlots')!
  const gear=find('.equip'),store=find('.warehouse')!,basket=find('.wildBasket')
  const sheet=document.createElement('section')
  sheet.className='pocket'
