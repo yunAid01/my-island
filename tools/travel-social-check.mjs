@@ -117,7 +117,7 @@ try{
  const [host,guest]=pages
  await host.waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
  await host.click('#openIsleMap');await host.click('#isleMap [data-walk=station]')
- await host.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:180000});await host.click('#use')
+ await host.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:180000});await host.keyboard.press('Space')
  await host.waitForSelector('[data-city-skip]:visible',{timeout:30000});await host.click('[data-city-skip]')
  await host.waitForSelector('#futureCity output:has-text("미래도시 ·")',{timeout:60000})
  await follow(guest,'미래도시')
