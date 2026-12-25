@@ -40,7 +40,8 @@ test('preview proof binds all four seats, preserves old letters, rejects forged 
  assert.equal((await call(2,old)).code,200)
  process.env.ISLAND_PRIVATE_MAIL_PILOT='1'
  for(let i=0;i<4;i++){
-  assert.equal((await call(i,{op:'villageRead'})).code,403)
+  const locked=await call(i,{op:'villageRead'});assert.equal(locked.code,403)
+  assert.deepEqual(locked.data,{code:'mail-proof-required'})
   for(let j=0;j<4;j++)if(j!==i)assert.equal((await call(i,{op:'villageRead'},codes[j])).code,403)
   assert.equal((await call(i,{op:'villageRead',role:2},codes[i])).code,400)
   assert.equal((await call(i,{op:'villageRead'},codes[i],tokens[i].replace(/^./,String((i+1)%4)))).code,401)

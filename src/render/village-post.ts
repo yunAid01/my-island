@@ -1,16 +1,19 @@
 import {mailStyle,type MailStyle} from '../world/mail-style.js'
+import {mailSession,promptMailProof} from './mail-unlock.ts'
 type Letter={id:string,role:number,to:number,text:string,time:number,style?:MailStyle}
 const offline='마을 우체국에 연결하지 못했어. 잠시 뒤에 다시 시도해 줘.'
 export function villagePost(token:string){
  let pending:{op:string,text:string,to:number,id:string,style?:MailStyle}|undefined
- async function call(body:object){
-  if(!token)throw Error('서버 저장이 연결된 섬에서 편지를 보낼 수 있어.')
-  let res:Response
+ const request=mailSession(async(body,proof)=>{
+  if(!token)throw Error('마을 우편함은 친구나 가족으로 입장한 후 이용할 수 있어.')
   try{
-   res=await fetch('/api/profile',{method:'POST',cache:'no-store',redirect:'error',
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+   return await fetch('/api/profile',{method:'POST',cache:'no-store',redirect:'error',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(proof?{'X-Island-Mail-Proof':proof}:{})},
     body:JSON.stringify(body),signal:AbortSignal.timeout(11000)})
   }catch{throw Error(offline)}
+ },promptMailProof)
+ async function call(body:object){
+  const res=await request(body)
   if(res.status===401)throw Error('입장 시간이 만료됐어. 섬에 다시 들어와 줘.')
   if(res.status===422)throw Error('보낸 편지가 20통이야. 내 우체통에서 오래된 편지를 지워 줘.')
   if(res.status===400)throw Error('받는 사람과 편지 내용을 확인해 줘.')

@@ -35,7 +35,7 @@ export default async function profile(req,res){
  try{
   if(!saving&&!post&&body?.op!=='load'){
    const proof=mailProofStatus(identity,req.headers?.['x-island-mail-proof'])
-   if(proof!==200)return res.status(proof).end()
+   if(proof!==200)return res.status(proof).end(proof===403?JSON.stringify({code:'mail-proof-required'}):undefined)
    const {code,data}=await villageMail(key,player,body,member)
    return res.status(code).end(JSON.stringify(data))
   }
