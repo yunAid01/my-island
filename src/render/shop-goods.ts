@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {interior,type CoreShop,type Stand} from '../world/shop-interiors.ts'
+import {interior,type CoreShop,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
 import {duty,price} from '../world/high-street.ts'
 import type {heldFish} from '../world/fish-market.ts'
 import {group,batch} from './toys.ts'
