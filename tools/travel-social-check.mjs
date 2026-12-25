@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {buyParkPass,payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -118,10 +119,10 @@ try{
  const [host,guest]=pages
  await host.waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
  await host.click('#openIsleMap');await host.click('#isleMap [data-walk=station]')
- await host.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:180000});await host.keyboard.press('Space')
+ await host.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:180000});await host.keyboard.press('Space');await payFare(host)
  await host.waitForSelector('[data-city-skip]:visible',{timeout:30000});await host.click('[data-city-skip]')
  await host.waitForSelector('#futureCity output:has-text("미래도시 ·")',{timeout:60000})
- await follow(guest,'미래도시')
+ await follow(guest,'미래도시');await guest.click('#fareTalk [data-fare-pay]',{timeout:180000})
  await guest.waitForSelector('[data-city-skip]:visible',{timeout:180000});await guest.click('[data-city-skip]')
  await guest.waitForSelector('#futureCity output:has-text("미래도시 ·")',{timeout:60000})
  await awaitArrivals('city')
@@ -129,7 +130,7 @@ try{
  await checkMenu(guest,'#futureCity','city-mobile')
  await chat(host,guest,'같이 미래도시 산책하자!','[data-city-chat]')
  await Promise.all(pages.map(p=>p.screenshot({path:'.local-only/travel-city-'+(p===host?'desktop':'mobile')+'.png'})))
- await Promise.all(pages.map(async p=>{await p.click('[data-city-return]');await p.waitForSelector('[data-city-skip]:visible');await p.click('[data-city-skip]');await p.waitForSelector('#futureCity',{state:'hidden',timeout:60000})}))
+ await Promise.all(pages.map(async p=>{await p.click('[data-city-return]');await payFare(p);await p.waitForSelector('[data-city-skip]:visible');await p.click('[data-city-skip]');await p.waitForSelector('#futureCity',{state:'hidden',timeout:60000})}))
  await host.click('#play');await host.click('#visitPark')
  await host.waitForSelector('#funfair[data-mode=ferry]',{timeout:30000});await host.click('#funfair .act')
  await host.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
@@ -137,6 +138,7 @@ try{
  await guest.waitForSelector('#funfair[data-mode=ferry]',{timeout:30000});await guest.click('#funfair .act')
  await guest.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
  await awaitArrivals('park')
+ await Promise.all(pages.map(buyParkPass))
  await checkMenu(host,'#funfair','park-desktop')
  await checkMenu(guest,'#funfair','park-mobile')
  await chat(guest,host,'복슬이도 같이 왔어!','#parkChat',true)

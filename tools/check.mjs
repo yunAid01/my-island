@@ -10,6 +10,7 @@ import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {perform,settlement} from '../src/world/settlement.ts'
 import assert from 'node:assert/strict'
+import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
@@ -557,7 +558,7 @@ try{
   assert.equal(await page.isVisible('#shuffle'),false)
   await page.press('#magnify','Enter')
   if(width===390){
-   await page.click('#solo')
+   await page.click('#solo');await payFare(page)
    await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:110000})
    await page.screenshot({path:'screen-sky-passage.jpg'})
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
@@ -566,7 +567,7 @@ try{
    await page.keyboard.press('KeyQ')
    assert.match(await page.innerText('#switch'),/박꾸익/)
    await page.screenshot({path:'screen-sky-arrival.jpg'})
-   await page.press('#openAtlas','Enter')
+   await page.press('#openAtlas','Enter');await payFare(page)
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='섬 둘러보기',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'꾸익 섬')
    assert.equal(await page.isVisible('#switch'),true)

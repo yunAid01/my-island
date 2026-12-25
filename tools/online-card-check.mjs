@@ -1,5 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
+import {buyParkPass} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -53,7 +54,7 @@ try{
  }
  await Promise.all(pages.map(async(page,i)=>{
   await page.goto(base);await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode',String(i));await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
-  await page.click('#play');await page.click('#visitPark');await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
+  await page.click('#play');await page.click('#visitPark');await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000});await buyParkPass(page)
   await page.click('[data-park-go="7"]');await page.waitForSelector('#fairTable:visible',{timeout:180000});await page.click('#fairTable [data-onlinecards]');await dialog(page).waitFor({timeout:30000})
  }))
  const [host,guest]=pages
@@ -97,7 +98,7 @@ try{
  await third.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort())
  await third.routeWebSocket('**',ws=>{ws.onMessage(()=>{})})
  await third.goto(base);await third.fill('#pass',guestPassword());await third.click('#login button[type=submit]');await third.selectOption('#mode','2');await third.click('#login button[type=submit]');await third.waitForSelector('#game:visible',{timeout:120000})
- await third.click('#play');await third.click('#visitPark');await third.waitForSelector('#funfair[data-mode=walk]',{timeout:120000});await third.click('[data-park-go="7"]');await third.waitForSelector('#fairTable:visible',{timeout:180000});await third.click('#fairTable [data-onlinecards]')
+ await third.click('#play');await third.click('#visitPark');await third.waitForSelector('#funfair[data-mode=walk]',{timeout:120000});await buyParkPass(third);await third.click('[data-park-go="7"]');await third.waitForSelector('#fairTable:visible',{timeout:180000});await third.click('#fairTable [data-onlinecards]')
  await action(host,'gostop').click();await action(guest,'join-0').click({timeout:25000});await action(third,'join-0').click({timeout:25000});await action(host,'start').click({timeout:25000});await waitText(host,'내 차례');await waitText(guest,'윤꾸익 차례');await waitText(third,'윤꾸익 차례')
  for(const p of pages){assert.equal(await oc(p,'.oc-seat').count(),3);assert.equal(await oc(p,'.oc-seat.current').count(),1)}
  assert.equal(await oc(guest,'.ct-keys [data-play]:not([aria-disabled=true])').count(),0);assert.equal(await oc(third,'.ct-keys [data-play]:not([aria-disabled=true])').count(),0)

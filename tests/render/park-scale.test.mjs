@@ -2,15 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
 import {parkIsland} from '../../src/render/park-island.ts'
-import {parkTickets} from '../../src/render/park-tickets.ts'
 import {fitParkProps,parkPeople} from '../../src/render/park-scale.ts'
 
 const measure=o=>{const b=new Box3().setFromObject(o);return {b,c:b.getCenter(new Vector3()),h:b.max.y-b.min.y}}
 test('carts and booths are sized for park people, standing on the same spot',()=>{
- const s=new Scene();parkIsland(s);parkTickets(s)
+ const s=new Scene();parkIsland(s)
  const before=new Map()
  s.traverse(o=>{if(/^park-(popcorn-cart|ticket-booth)$/.test(o.name))before.set(o,measure(o))})
- assert.ok(before.size>=3)
+ assert.ok(before.size>=2)
  fitParkProps(s)
  const person=1.86*parkPeople
  for(const [o,a] of before){

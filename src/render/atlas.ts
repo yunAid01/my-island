@@ -4,6 +4,7 @@ import {islandForest} from './island-forest.ts'
 import type {Passenger} from './together.ts'
 import {fishingPool} from './pond.ts'
 import {harbor} from '../world/harbor.ts'
+import type {Fares} from './fare-window.ts'
 import {community} from './community.ts'
 import {life} from './life.ts'
 import {installChart} from './chart.ts'
@@ -23,7 +24,7 @@ import {skylineSites} from '../world/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  let visit:(t:number,p?:T.Vector3)=>string=()=>''
@@ -62,12 +63,14 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  const trip=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
- function depart(alone:boolean){
+ // The guide sells the ticket first; miles are taken when the ride leaves.
+ function depart(alone:boolean){fares.offer('home',ids[index]!,()=>board(alone))}
+ function board(alone:boolean){
   if(!alone&&invite){invite(index,seed);return}
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
   el('game').classList.remove('tour')
   environment(false);restore()
-  toDock(()=>trip.fly(ids[index]!,seed,alone?active():-1),alone)
+  toDock(()=>{fares.collect('home',ids[index]!);trip.fly(ids[index]!,seed,alone?active():-1)},alone)
  }
  function select(i:number){
   clear()
@@ -119,7 +122,10 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('mapBtn').onclick=()=>chart.show('home')
  el('atlasMap').onclick=()=>chart.show(ids[index]!)
  el('openAtlas').onclick=()=>{
-  if(trip.where()!=='home'){toDock(()=>trip.fly(trip.where(),trip.seed(),invite?active():-1),!!invite||trip.solo()>=0);return}
+  if(trip.where()!=='home'){
+   fares.offer(trip.where(),'home',()=>toDock(()=>{fares.collect(trip.where(),'home');trip.fly(trip.where(),trip.seed(),invite?active():-1)},!!invite||trip.solo()>=0))
+   return
+  }
   panel.hidden=false
   el('game').classList.add('tour')
   yaw=0;pitch=.68;scale=1
@@ -181,6 +187,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  function pairSail(passengers:Passenger[]){
   const me=active()+(guestRow?2:0)
   const withPartner=passengers.some(p=>p.role===(me^1))
+  fares.collect('home',ids[index]!)
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
  return {forest,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){

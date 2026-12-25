@@ -8,8 +8,8 @@ const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-ta
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
 // Whoever speaks does it from the same pebble: a name tag leaning on the rim,
 // large quiet words, and answers as pills.
-const talk=':is(#neighborPanel#neighborPanel.talking:not(.cottage),#guideTalk#guideTalk,#bottaVisit#bottaVisit,#teaTalk#teaTalk,#cottageActivity#cottageActivity .caPaper,#futureCity#futureCity .citytalk)'
-const tag=':is(#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2,#guideTalk#guideTalk #guideName,#bottaVisit#bottaVisit h2,#teaTalk#teaTalk strong,#cottageActivity#cottageActivity .caName strong,#futureCity#futureCity .citytalk b)'
+const talk=':is(#neighborPanel#neighborPanel.talking:not(.cottage),#guideTalk#guideTalk,#fareTalk#fareTalk,#treeTalk#treeTalk,#bottaVisit#bottaVisit,#teaTalk#teaTalk,#cottageActivity#cottageActivity .caPaper,#futureCity#futureCity .citytalk)'
+const tag=':is(#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2,#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName,#bottaVisit#bottaVisit h2,#teaTalk#teaTalk strong,#cottageActivity#cottageActivity .caName strong,#futureCity#futureCity .citytalk b)'
 const talkLook=`
 ${talk}{background:${cream}!important;color:${ink}!important;border:0!important;border-radius:62px 58px 66px 56px/52px 58px 50px 60px!important;box-shadow:0 5px 0 #d8c096,0 18px 44px #12302e4d!important}
 ${tag}{background:${leaf};color:#fffbe8;border-radius:22px;box-shadow:none;text-shadow:none;font-weight:850;transform:rotate(-3deg)}
@@ -22,12 +22,12 @@ ${tag}{background:${leaf};color:#fffbe8;border-radius:22px;box-shadow:none;text-
 #neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions button:nth-child(n){background:${stone}!important;color:${ink};border-radius:22px;padding:9px 16px}
 #neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions .letter:nth-child(n){background:${sun}!important}
 #neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions .next:nth-child(n){background:${leaf}!important;color:#fffbe8}
-#neighborPanel#neighborPanel::backdrop,#guideTalk#guideTalk::backdrop{background:linear-gradient(transparent 50%,#2a1d1638);backdrop-filter:none}
-#guideTalk#guideTalk{width:min(560px,94vw)!important;padding:18px 34px 24px!important;overflow:visible!important}
-#guideTalk#guideTalk>div:first-of-type{margin-top:-36px}
-#guideTalk#guideTalk #guideName{display:inline-block;padding:9px 20px;font-size:17px}
+#neighborPanel#neighborPanel::backdrop,#guideTalk#guideTalk::backdrop,#fareTalk#fareTalk::backdrop{background:linear-gradient(transparent 50%,#2a1d1638);backdrop-filter:none}
+#guideTalk#guideTalk,#fareTalk#fareTalk{width:min(560px,94vw)!important;padding:18px 34px 24px!important;overflow:visible!important}
+#guideTalk#guideTalk>div:first-of-type,#fareTalk#fareTalk>div:first-of-type{margin-top:-36px}
+#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName{display:inline-block;padding:9px 20px;font-size:17px}
 #guideTalk#guideTalk>div:first-of-type button{margin-top:36px}
-#guideTalk#guideTalk p{font-size:clamp(16px,2.6vw,19px);font-weight:700}
+#guideTalk#guideTalk p,#fareTalk#fareTalk p{font-size:clamp(16px,2.6vw,19px);font-weight:700}
 #guideTalk#guideTalk button{border:0;border-radius:22px;box-shadow:none}
 #guideTalk#guideTalk>div:last-of-type button:not(:first-child){background:${stone}!important;color:${ink}}
 #bottaVisit#bottaVisit{width:min(560px,94vw);padding:18px 34px 22px;overflow:visible}

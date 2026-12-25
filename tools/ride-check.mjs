@@ -14,17 +14,19 @@ export async function checkRides(browser,capture=false,output='.'){
   import {WebGLRenderer} from 'three'
   import {themePark} from './src/render/theme-park.ts'
   import {selectGuestStorage} from './src/render/island-storage.ts'
+  import {passInPage} from './tools/travel-pass.mjs'
   import {publicPose,readPose} from './src/world/pair.ts'
   window.visit=role=>{
    selectGuestStorage(role)
    let clock=1e8,scene,camera,frameFog
-   const none=()=>{}
-   const park=themePark({online:true,seat:()=>role%2,now:()=>clock,wearing:()=>0,avatar:none,inventory:()=>({axe:true}),
+   const none=()=>{},purse={axe:true,miles:500}
+   const park=themePark({online:true,seat:()=>role%2,now:()=>clock,wearing:()=>0,avatar:none,inventory:()=>purse,
     reset:none,begin:none,leave:none,save:none,locked:()=>false,openBait:none,openBoard:none})
    const renderer={render(s,c){scene=s;camera=c;frameFog=s.fog}}
    const root=document.querySelector('#funfair')
    park.enter()
    root.querySelector('.act').click()
+   passInPage(()=>park.frame(renderer,.1,[]))
    window.advance=({peers=[],now,dt=.1})=>{
     clock=now
     park.frame(renderer,dt,peers.map(p=>readPose(p,role)).filter(Boolean))

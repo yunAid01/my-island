@@ -6,6 +6,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkClear,readPark} from './src/world/theme-park.ts'
  selectGuestStorage(0)
@@ -16,7 +17,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const renderer={render(s,c){scene=s;camera=c}},root=document.querySelector('#funfair')
  park.enter();root.querySelector('.act').click()
  function step(){clock+=50;park.frame(renderer,.05,[])}
- step()
+ step();passInPage(step)
  const gl=new WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  gl.setSize(innerWidth,innerHeight)
  const district=scene.children.filter(o=>['park-garden-land','park-garden-lawn','park-garden-trail','park-garden-pavilion','park-garden-terraces','park-garden-roof-native'].includes(o.name))

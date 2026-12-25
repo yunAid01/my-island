@@ -6,6 +6,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkClear,parkGoal,readPark} from './src/world/theme-park.ts'
  selectGuestStorage(0)
@@ -18,7 +19,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  gl.setSize(innerWidth,innerHeight)
  function step(dt=.05){clock+=dt*1000;park.frame(renderer,dt,[])}
- step()
+ step();passInPage(step)
  window.advance=(n,dt)=>{for(let i=0;i<n;i++)step(dt);return park.point().position.toArray()}
  window.pos=()=>park.point().position.toArray()
  window.goUntilDialog=(id)=>{
