@@ -28,9 +28,10 @@ export function surface(id:Region,mask?:T.DataTexture){
    shader.uniforms.stone={value:new T.Color(paving[id])}
    shader.fragmentShader='uniform sampler2D trails;\nuniform vec3 stone;\n'+shader.fragmentShader
   }
-  shader.vertexShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.vertexShader='varying vec2 landLocal; varying vec2 landUV; varying float landHeight; varying float landSlope;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    landHeight=position.y;
+   landLocal=position.xz;
    landSlope=1.-normal.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
@@ -40,8 +41,15 @@ export function surface(id:Region,mask?:T.DataTexture){
     vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
     return mix(mix(lawnHash(i),lawnHash(i+vec2(1,0)),u.x),mix(lawnHash(i+vec2(0,1)),lawnHash(i+vec2(1,1)),u.x),u.y);
    }
+  `:id==='lava'?`
+   vec3 ember;
+   float lavaHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
+   float lavaNoise(vec2 x){
+    vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
+    return mix(mix(lavaHash(i),lavaHash(i+vec2(1,0)),u.x),mix(lavaHash(i+vec2(0,1)),lavaHash(i+vec2(1,1)),u.x),u.y);
+   }
   `:''
-  shader.fragmentShader='varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+noise+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='varying vec2 landLocal; varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+noise+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 p=landUV;
    vec3 q=fract(vec3(floor(p*19.),p.x>0.?1.:0.)*.1031);
@@ -61,6 +69,18 @@ export function surface(id:Region,mask?:T.DataTexture){
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.9,.97,1.),vec3(1.07,1.04,.86),meadow),lawn);
     diffuseColor.rgb*=1.+lawn*(-.11*smoothstep(.55,.85,clump)+.07*blades*sheen)+(1.-lawn)*fade*(${pattern[id]});
     diffuseColor.rgb*=1.+.036*fade*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+.03*lawn*grain*sheen;
+    // A quiet printed lawn: pairs of small leaves, each turned its own way.
+    // They thin out in drifts and melt into the green before they can shimmer.
+    vec2 lc=p*6.6;lc.x+=.5*mod(floor(lc.y),2.);
+    vec2 li=floor(lc);
+    float ls=lawnHash(li),la=6.283*lawnHash(li+17.);
+    vec2 lp=fract(lc)-.5-.2*(vec2(lawnHash(li+5.),lawnHash(li+9.))-.5);
+    lp=mat2(cos(la),sin(la),-sin(la),cos(la))*lp;
+    lp.x=abs(lp.x)-.13;lp.y-=.75*lp.x;
+    float leaf=1.-smoothstep(.0,.035,length(lp*vec2(1.,1.75))-.15*(.75+.5*ls));
+    float near=1.-smoothstep(.012,.06,length(fwidth(p)));
+    float drift=smoothstep(.2,.55,lawnNoise(p*.9+21.));
+    diffuseColor.rgb*=1.+lawn*near*leaf*drift*mix(-.2,.2,step(.42,ls))*vec3(.8,1.,.55);
    `:`
    vec2 cell=p*2.6;
    vec2 tile=floor(cell);
@@ -94,8 +114,29 @@ export function surface(id:Region,mask?:T.DataTexture){
     float glow=pow(max(0.,1.-abs(sin(u.x)+cos(u.y+tide*.32))),6.);
     diffuseColor.rgb+=vec3(.11,.35,.29)*glow;
    `:''}
+   ${id==='lava'?`
+    // Molten channels: same course as the terrain, but smooth at any distance.
+    // A dark crust frames them and paler plates drift slowly on top.
+    vec2 lv=landLocal+vec2(0.,2.);
+    float wob=.05*sin(p.x*1.9+sin(p.y*1.3))+.03*sin(p.y*4.1+p.x);
+    float vent=1.56-length(lv)+wob;
+    float seam=abs(sin(atan(lv.y,lv.x)*3.+.37*sin(landHeight*1.7)+wob*.5));
+    float channel=min((.123-seam)*length(lv)*.34,(landHeight-.37)*.6);
+    ${mask?`channel-=.7*texture2D(trails,p/${trailExtent.toFixed(6)}+.5).g;`:''}
+    float flow=max(vent,channel);
+    float heat=smoothstep(-.012,.03,flow);
+    float bank=smoothstep(-.13,-.02,flow)*(1.-heat);
+    float plates=lavaNoise(p*.62+vec2(0.,tide*.05))*.65+lavaNoise(p*1.5-tide*.04)*.35;
+    float skin=smoothstep(.5,.62,plates)*smoothstep(.04,.2,flow);
+    vec3 molten=mix(vec3(1.,.13,.012),vec3(1.,.5,.07),smoothstep(.0,.16,flow)*(1.-plates*.55));
+    molten=mix(molten,vec3(.42,.035,.012),skin*.72);
+    diffuseColor.rgb*=1.-.5*bank;
+    diffuseColor.rgb=mix(diffuseColor.rgb,molten*.35,heat);
+    ember=molten*heat*.8+vec3(.55,.08,.01)*bank*.3;
+   `:''}
    ${mask?`
-    float lane=texture2D(trails,p/${trailExtent.toFixed(6)}+.5).r+grain*.049;
+    // The edge wanders gently by hand instead of dissolving into noise.
+    float lane=texture2D(trails,p/${trailExtent.toFixed(6)}+.5).r+.022*sin(p.x*9.+2.*sin(p.y*5.))*sin(p.y*8.+sin(p.x*6.))+grain*.008;
     // Rounded, staggered paving stones edged in darker sand.
     vec2 block=mat2(.94,.342,-.342,.94)*p*vec2(1.31,1.91);
     block.x+=.5*mod(floor(block.y),2.);
@@ -104,12 +145,19 @@ export function surface(id:Region,mask?:T.DataTexture){
     float grout=smoothstep(.046,.105,edge)*fade;
     float variation=fract(sin(dot(floor(block),vec2(79.1,37.3)))*5427.17);
     vec3 bricks=stone*(.92+.15*variation+.075*grain-.31*grout);
-    vec3 pathInk=mix(stone*.62,bricks,smoothstep(.26,.39,lane));
-    float coverage=smoothstep(.115,.26,lane);
+    // A plump kerb: lit on its shoulder, dark where it meets the paving.
+    float aa=max(fwidth(lane),.008);
+    float kerb=(1.-smoothstep(.27-aa,.27+aa,lane));
+    vec3 lip=stone*mix(.8,1.13,smoothstep(.15,.22,lane))*(1.-.2*smoothstep(.235,.27,lane));
+    vec3 pathInk=mix(bricks*(1.-.24*(1.-smoothstep(.27,.34,lane))),lip,kerb);
+    float coverage=smoothstep(.15-aa,.15+aa,lane);
+    diffuseColor.rgb*=1.-.3*smoothstep(.05,.15,lane);
     ${id==='sky'?'coverage*=smoothstep(-.18,.0,landHeight);':''}
     diffuseColor.rgb=mix(diffuseColor.rgb,pathInk,coverage);
+    ${id==='lava'?'ember*=1.-coverage;':''}
    `:''}
   `)
+  if(id==='lava')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n   totalEmissiveRadiance+=ember;')
  }
  return {mat,time}
 }

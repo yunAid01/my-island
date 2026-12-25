@@ -7,6 +7,7 @@ import {harbor} from './harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
 import {ground} from './journey.ts'
+import {craterDistance,craterReach,lavaFlow} from './lava-flow.ts'
 import {counter} from './port-shops.ts'
 import {retreatSites} from './retreat-sites.ts'
 import {peaks,rim as shelf} from './sky.ts'
@@ -69,6 +70,33 @@ function plan(id:IslandId,seed:number){
   cells.set(key,clear)
   return clear
  }
+ // People tread where walking is easy: around craters and ledges rather than
+ // over them, on dry sand rather than in the wash, and across a lava channel
+ // only by the shortest way.
+ const efforts=new Map<number,number>(),levels=new Map<number,number|null>()
+ function level(i:number,j:number){
+  const key=i*4096+j
+  let y=levels.get(key)
+  if(y===undefined){y=ground(id,seed,i*.75,j*.75);levels.set(key,y)}
+  return y
+ }
+ function effort(u:number,v:number){
+  const i=Math.round(u/.75),j=Math.round(v/.75),key=i*4096+j
+  const stored=efforts.get(key)
+  if(stored!==undefined)return stored
+  const x=i*.75,z=j*.75,y=level(i,j)??0
+  // Neighbouring samples are shared, so a slope costs one new height, not four.
+  const h=(a:number,b:number)=>Math.abs((level(i+a,j+b)??y)-y)
+  const slope=Math.max(h(1,0),h(-1,0),h(0,1),h(0,-1))/.75
+  let cost=1+9*Math.max(0,slope-.3)
+  if(id!=='deep'&&y<-.2)cost+=1.6
+  if(id==='lava'){
+   if(lavaFlow(seed,x,z,lots)>-.05)cost+=5
+   cost+=10*Math.max(0,1-craterDistance(x,z)/craterReach)**.5
+  }
+  efforts.set(key,cost)
+  return cost
+ }
  const stops:Stop[]=[]
  for(const [key,label] of [['house','별장'],['plot','텃밭'],['arena','던전 포털']] as const){
   const marker=sites[key]
@@ -109,11 +137,13 @@ function plan(id:IslandId,seed:number){
   }
   const {key,goal}=pending.splice(index,1)[0]!
   const via=crossing&&key==='angler'?crossing:undefined
-  let path=route(from,via??goal,pass)
+  let path=route(from,via??goal,pass,.2,effort)
   if(via&&path.length){
-   const west=route(via,goal,pass)
+   const west=route(via,goal,pass,.2,effort)
    path=west.length?path.concat(west):[]
   }
+  // A gap too tight for the wide stride still has a plain way through.
+  if(!path.length&&!via)path=route(from,goal,pass)
   // Some cliff-side plots leave only a narrow gap behind the cottage.
   if(!path.length)path=route(from,goal,(x,z)=>
    !lots.some(h=>Math.abs(x-h.x)<h.w+.14&&Math.abs(z-h.z)<h.d+.14)&&
@@ -161,6 +191,6 @@ function plan(id:IslandId,seed:number){
   }
   return path
  }
- cells.clear()
- return {lines,stops,near,clear:pass,follow}
+ cells.clear();efforts.clear();levels.clear()
+ return {lines,stops,lots,near,clear:pass,follow}
 }

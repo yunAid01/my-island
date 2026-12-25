@@ -6,21 +6,35 @@ function clear(a:Point,b:Point,ok:Pass,spacing=.2){
  for(let i=1;i<=n;i++)if(!ok(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
  return true
 }
+// Metres of effort along a straight leg: rough ground counts for more.
+type Effort=(x:number,z:number)=>number
+function toil(a:Point,b:Point,effort:Effort){
+ const d=gap(a,b),n=Math.max(1,Math.ceil(d/.75))
+ let sum=0
+ for(let i=0;i<n;i++)sum+=effort(a.x+(b.x-a.x)*(i+.5)/n,a.z+(b.z-a.z)*(i+.5)/n)
+ return d*sum/n
+}
 type Step=Point & {i:number,j:number,cost:number,score:number,parent?:Step}
-export function route(a:Point,b:Point,ok:Pass,spacing=.2):Point[]{
+// With an effort map the route bends around hard ground instead of only
+// avoiding walls. Without one it is the plain shortest walk.
+export function route(a:Point,b:Point,ok:Pass,spacing=.2,effort?:Effort):Point[]{
  if(!ok(b.x,b.z))return []
- if(clear(a,b,ok,spacing))return [b]
+ if(clear(a,b,ok,spacing)&&(!effort||toil(a,b,effort)<gap(a,b)*1.04))return [b]
  const open:Step[]=[{x:a.x,z:a.z,i:0,j:0,cost:0,score:0}]
+ // Reading the lie of the land takes longer, so that search strides wider.
+ const step=effort?1.3:.8
  const seen=new Set<number>()
  while(open.length&&seen.size<14000){
   const p=open.pop()!,key=p.i*4096+p.j
   if(seen.has(key))continue
   seen.add(key)
-  if(gap(p,b)<1.2&&clear(p,b,ok,spacing)){
+  if(gap(p,b)<step*1.5&&clear(p,b,ok,spacing)){
    const path=[b]
    let node:Step|undefined=p
    while(node?.parent){
-    if(!clear(node.parent,path[0]!,ok,spacing))path.unshift({x:node.x,z:node.z})
+    const chord=path[0]!
+    if(!clear(node.parent,chord,ok,spacing)||
+     effort&&toil(node.parent,chord,effort)>(toil(node.parent,node,effort)+toil(node,chord,effort))*1.01)path.unshift({x:node.x,z:node.z})
     node=node.parent
    }
    return path
@@ -28,9 +42,9 @@ export function route(a:Point,b:Point,ok:Pass,spacing=.2):Point[]{
   for(let m=-1;m<=1;m++)for(let n=-1;n<=1;n++){
    const i=p.i+m,j=p.j+n
    if(seen.has(i*4096+j))continue
-   const q={x:a.x+i*.8,z:a.z+j*.8}
+   const q={x:a.x+i*step,z:a.z+j*step}
    if(!clear(p,q,ok,spacing))continue
-   const cost=p.cost+gap(p,q),score=cost+gap(q,b)*1.25
+   const cost=p.cost+(effort?toil(p,q,effort):gap(p,q)),score=cost+gap(q,b)*(effort?1.7:1.25)
    let lo=0,hi=open.length
    while(lo<hi){
     const mid=(lo+hi)>>1

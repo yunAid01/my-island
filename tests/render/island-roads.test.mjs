@@ -9,10 +9,10 @@ import * as T from 'three'
 test('paving follows actual access routes and is freed when returning to the home island',()=>{
  for(const id of ['sky','lava','ice']){
   const mask=trailTexture(id,0),root=new T.Group()
-  const {data,width}=mask.image
+  const {data,width,height}=mask.image,step=data.length/(width*height)
   for(const {goal} of islandPaths(id,0).stops){
    const i=Math.floor(width*(goal.x/trailExtent+.5)),j=Math.floor(width*(goal.z/trailExtent+.5))
-   assert.ok(data[i+j*width]>170)
+   assert.ok(data[(i+j*width)*step]>170)
   }
   assert.equal(data[0],0)
   waymarks(root,id,0)

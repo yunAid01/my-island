@@ -6,6 +6,7 @@ import {resident} from './residents.ts'
 import {islandFolk} from './island-folk.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
+import {windowSpill} from './window-glow.ts'
 import {neighborCottage} from './neighbor-cottage.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
@@ -20,7 +21,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
 
- const houses=group(parent)
+ const houses=group(parent),spills=new T.Group()
+ spills.name='window-spills'
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
@@ -33,6 +35,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     const lot=group(houses,x/span,y/rise,z/span)
     lot.scale.set(1/span,1.41/rise,1/span)
     neighborCottage(lot,i)
+    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
    }else if(id!=='home'){
     const {high,low}=foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)
@@ -61,6 +64,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   return {model,p,rare,move,perform,health,rank}
  })
  batch(houses)
+ // After batching, so the light on the lawn never becomes a shadow caster.
+ houses.add(spills)
  let last=-1
  return (t:number,player?:T.Vector3)=>{
   const dt=t-last
