@@ -16,6 +16,7 @@ import {span} from '../world/harbor.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
 import {houses,trees,places} from '../world/walk.ts'
+import {addFacadeHardware} from './facade-hardware.ts'
 import {gardenWalk} from './garden-walk.ts'
 import {litGlass} from './window-glow.ts'
 
@@ -96,6 +97,7 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
   const bulb=finish.lights[i%finish.lights.length]!
   litGlass(oval(g,bulb,u,1.81,1.318,.071),bulb,.04,.8)
  }
+ addFacadeHardware(g,'home',wood)
  return g
 }
 export function village(scene:T.Scene,orchard:T.Group[]=[]){

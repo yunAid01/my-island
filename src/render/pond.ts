@@ -19,6 +19,7 @@ function lake(parent:T.Object3D,site:Basin){
  const depth=site.shallow?.12:site.id==='sky'?1.16:.29
  root.add(rimRocks(site,depth))
  if(lush.has(site.id))root.add(lilies(site))
+ root.add(bankDetail(site))
  const disk=new T.CircleGeometry(r,104)
  const pos=disk.getAttribute('position')
  for(let i=1;i<pos.count;i++){
@@ -32,13 +33,18 @@ function lake(parent:T.Object3D,site:Basin){
   fragmentShader:`varying vec2 p;uniform float time;uniform vec3 tint,skyTint;
   void main(){
    float d=length(p);
+   float bank=smoothstep(.77,1.,d);
    // Ripples come and go in drifting patches instead of an even grid of dashes.
    vec2 q=p*3.1+vec2(time*.11,-time*.07);
    float swell=.5+.5*sin(q.x*1.7+sin(q.y*2.3))*cos(q.y*1.3-sin(q.x*1.1+time*.2));
    float wave=sin(p.y*(58.+9.*sin(p.x*2.1))+sin(p.x*23.+time)*1.6+time*2.);
    float glints=smoothstep(.93,1.,wave)*smoothstep(.55,.95,swell)*smoothstep(.3,.9,sin(p.x*19.-p.y*7.-time*.7));
-   vec3 c=mix(tint*.43,tint,smoothstep(.0,.95,d));
-   c+=.32*glints+.3*smoothstep(.92,.98,d+.012*wave);
+   float streak=sin(p.y*36.+sin(p.x*14.+time*.31)*1.8+time*.65);
+   float crossing=sin(p.x*22.-p.y*13.+sin(p.y*9.)+time*.39);
+   float caustic=pow(max(0.,.5+.5*streak*crossing),5.)*smoothstep(.52,.9,d);
+   vec3 c=mix(tint*.39,tint,smoothstep(.15,.92,d));
+   c=mix(c,tint*.84+vec3(.12,.16,.17),bank*.38);
+   c+=(.14+.12*bank)*glints+.12*caustic+.18*smoothstep(.965,.99,d+.008*wave);
    gl_FragColor=vec4(c*skyTint,${site.shallow?'0.60':'1.'});
    #include <colorspace_fragment>
   }`
@@ -162,6 +168,51 @@ function lilies(site:Basin){
  for(const g of parts){g.deleteAttribute('uv')}
  const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide}))
  mesh.name='pond-lilies'
+ mesh.receiveShadow=true
+ return mesh
+}
+
+// Small groups of region-specific bank flora / mineral fins stay inside
+// the existing basin edge. No extra playable land or collision is introduced.
+const shoreline:Record<Region,readonly [number,number,number]>={
+ home:[0x698445,0x94b965,0x845a37],amazon:[0x3d7653,0x75a34f,0xc89949],
+ squirrel:[0x7d8740,0xc7ac52,0x8c6844],desert:[0x7c9553,0xbec982,0xa47d46],
+ ice:[0x8cc9e2,0xe1f7ff,0xa9d7ed],sky:[0x9fddeb,0xe5f9f6,0x95c6e0],
+ lava:[0x69505c,0xcd8770,0x9b6f6f],moon:[0x6e67a9,0xb4a4e9,0x9582c5],
+ deep:[0x8773ae,0xdba3cf,0x9470b7]
+}
+function bankDetail(site:Basin){
+ const [dark,bright,stem]=shoreline[site.id],organic=lush.has(site.id)||site.id==='desert'
+ const points:number[]=[],colors:number[]=[],color=new T.Color()
+ function tri(a:T.Vector3,b:T.Vector3,c:T.Vector3,tint:number){
+  for(const p of [a,b,c]){points.push(p.x,p.y,p.z);color.setHex(tint).multiplyScalar(.84+Math.min(.22,p.y*.34));colors.push(color.r,color.g,color.b)}
+ }
+ // These surface ribbons sit at the inner edge of the existing rock ring.
+ // Folded blades and crystal fins have thickness in silhouette, unlike billboards.
+ const groups=site.shallow?5:4
+ for(let i=0;i<groups;i++){
+  const a=i*Math.PI*2/groups+.27+.13*Math.sin(site.x+i*2.7)
+  for(let j=0;j<3;j++){
+   const yaw=a+(j-1)*.045,d=rim(site,yaw)*(.865+.012*j)
+   const x=site.stretch*d*Math.sin(yaw),z=d*Math.cos(yaw)
+   const height=(organic?.3:.29)+.16*(1+Math.sin(i*2.4+j*1.9))*.5
+   const w=organic?.045:.09
+   const lean=organic?.13:.06
+   const o=new T.Vector3(x,.008,z),m=o.clone().add(new T.Vector3(Math.sin(a)*lean*.25,height*.45,Math.cos(a)*lean*.25))
+   const tip=o.clone().add(new T.Vector3(Math.sin(a)*lean,height,Math.cos(a)*lean))
+   const side=new T.Vector3(Math.cos(a)*w,0,-Math.sin(a)*w)
+   const front=m.clone().add(new T.Vector3(Math.sin(a)*w*.62,0,Math.cos(a)*w*.62))
+   const left=m.clone().add(side),right=m.clone().sub(side)
+   tri(o,left,front,dark);tri(o,front,right,stem)
+   tri(left,tip,front,bright);tri(front,tip,right,dark)
+   tri(o,right,left,dark);tri(left,right,tip,bright)
+  }
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals()
+ const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:organic?.84:.56,side:T.DoubleSide}))
+ mesh.name='pond-bank-detail'
  mesh.receiveShadow=true
  return mesh
 }

@@ -1,3 +1,4 @@
+import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
@@ -7,6 +8,8 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
+import {validWatercraft} from '../src/world/watercraft.js'
+import {validFishingKit} from '../src/world/fishing-kit.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -118,10 +121,22 @@ function settlement(s){
   keys.push('orchard')
  }
  if(Object.hasOwn(s,'rodRack')){
-  const r=s.rodRack,ids=['river','ocean','star']
-  if(!fields(r,['owned','equipped'])||!unique(r.owned,3,id=>ids.includes(id))||
+  const r=s.rodRack,ids=['river','ocean','star','willow','coral','comet']
+  if(!fields(r,['owned','equipped'])||!unique(r.owned,ids.length,id=>ids.includes(id))||
    (r.equipped!=='basic'&&!r.owned.includes(r.equipped)))return false
   keys.push('rodRack')
+ }
+ if(Object.hasOwn(s,'fishingKit')){
+  if(!validFishingKit(s.fishingKit))return false
+  keys.push('fishingKit')
+ }
+ if(Object.hasOwn(s,'whaleSightings')){
+  if(!validWhaleSightings(s.whaleSightings))return false
+  keys.push('whaleSightings')
+ }
+ if(Object.hasOwn(s,'watercraft')){
+  if(!validWatercraft(s.watercraft))return false
+  keys.push('watercraft')
  }
  if(Object.hasOwn(s,'garage')){
   if(!unique(s.garage,4,id=>['motorbike','car','tank','dragon'].includes(id)))return false

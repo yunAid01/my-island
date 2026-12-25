@@ -7,6 +7,10 @@ import {bugModel} from './insect-model.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
+import {tackle} from '../world/fishing-kit.js'
+import {fish as speciesCatalog,fishRequirement} from '../world/fishing.ts'
+const bigScale=new Map(speciesCatalog.filter(f=>fishRequirement(f.name)).map(f=>[f.name,Math.min(1.9,1.18+f.size*.0011)]))
+const fishScale=(name:string)=>bigScale.get(name)??1
 
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 // The local tug-of-war: how far the hooked fish is across the water (m), which
@@ -27,11 +31,15 @@ export function angling(scene:T.Scene){
  const scoop=scoopNet(root),sample=castAction()
  const float=group(root)
  float.name='cast-float'
- oval(float,cream,0,0,0,.119,.154,.119)
- oval(float,red,0,.071,0,.122,.105,.122)
- shape(float,tube,navy,0,.2,0,.021,.203,.021)
- oval(float,gold,0,.31,0,.048)
- batch(float)
+ const floats=new Map(tackle.float.map(item=>{
+  const model=group(float),wide=item.id==='leaf'?1.23:item.id==='lantern'?.85:1
+  oval(model,cream,0,0,0,.119*wide,.154,.119*wide)
+  oval(model,item.color,0,.071,0,.122*wide,.105,.122*wide)
+  shape(model,tube,navy,0,.2,0,.021,.203,.021)
+  oval(model,gold,0,.31,0,.048)
+  model.visible=item.id==='basic';batch(model);return [item.id,model]
+ }))
+ const rodColors:Record<string,number>={basic:gold,river:0x84b5a4,ocean:0x4085bb,star:0xb99be6,willow:0x94b963,coral:0xd88678,comet:0x647cbf}
  const fish=group(root),display=trophy(fish)
  fish.name='cast-catch'
  const unknown=mysteryFish()
@@ -86,10 +94,13 @@ export function angling(scene:T.Scene){
   end.copy(point)
  }
  const wetPoint=new T.Vector3()
- let last:Phase='idle',strikeYaw=0,lastT=0,turn=0
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,fight?:Fight)=>{
+ let last:Phase='idle',strikeYaw=0,lastRod='basic',lastFloat='basic',lastNet=0xffffff,lastT=0,turn=0
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,rodId='basic',floatId='basic',netColor=0xffffff,fight?:Fight)=>{
   root.visible=phase!=='idle'&&actor.visible
-  if(phase==='idle'||!actor.visible){last='idle';shadow.visible=false;for(const w of wake)w.visible=false;return}
+  if(phase==='idle'||!actor.visible){last='idle';lastT=0;turn=0;shadow.visible=false;for(const w of wake)w.visible=false;for(const p of trail)p.set(0,0,0);return}
+  if(lastRod!==rodId){for(let i=0;i<count;i++)rig.setColorAt(i,new T.Color(i%3===1?red:rodColors[rodId]??gold));rig.instanceColor!.needsUpdate=true;lastRod=rodId}
+  if(lastFloat!==floatId){for(const [id,model] of floats)model.visible=id===(floats.has(floatId)?floatId:'basic');lastFloat=floatId}
+  if(net&&lastNet!==netColor){scoop.tint(netColor);lastNet=netColor}
   root.position.copy(actor.position)
   root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
@@ -224,8 +235,9 @@ export function angling(scene:T.Scene){
     fish.position.y+=-.091-.115*frame.pull+.37*Math.sin(Math.PI*take)
     fish.scale.setScalar(.68+.32*take)
    }else{
-    fish.scale.setScalar(1)
-    fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
+    const scale=fishScale(name)
+    fish.scale.setScalar(scale)
+    fish.position.copy(hook).sub(mouth.multiplyScalar(scale).applyQuaternion(fish.quaternion))
    }
    fish.position.lerp(frame.palms,take)
   }

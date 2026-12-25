@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {length,rail,run} from '../world/star-run.ts'
+import {length,rail,run,liftFrom,liftTo,brakeFrom,brakeTo,coasterStation,coasterFoot,coasterTieCount,coasterSupportStep} from '../world/star-run.ts'
 import {batch,box,group,shape} from './toys.ts'
 import {cut} from './transport.ts'
 import {carve} from './carvings.ts'
@@ -31,7 +31,6 @@ function strut(root:T.Group,c:number,a:T.Vector3,b:T.Vector3,r:number){
 // What a real lift-hill coaster needs to read true: a chain with dogs up the
 // lift, anti-rollback ratchet teeth, a stepped maintenance catwalk with a
 // handrail beside it, and brake fins before the station.
-const liftFrom=5,liftTo=48.5,brakeFrom=226,brakeTo=242
 function liftAndBrakes(root:T.Group){
  const chain=0x3d3a38,ratchet=0x7d8589,brake=0xc9783c,walk=0x9a7650
  for(let d=liftFrom;d<liftTo;d+=.34){
@@ -63,12 +62,12 @@ type Bent={foot:T.Vector3,height:number,line:string}
 // neighbours on the same footing line: posts, ledgers every 1.5 m and X braces.
 // Each tower stands on the pier's own concrete footing.
 function trestle(root:T.Group,bents:Bent[]){
- const w=.72,step=1.5
+ const w=.72,step=2.6
  const post=(a:T.Vector3,b:T.Vector3,c=timber,r=.075)=>strut(root,c,a,b,r)
  const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
  for(const {foot,height} of bents){
   const corners=[[-w,-w],[w,-w],[w,w],[-w,w]] as const
-  for(const [cx,cz] of corners)post(v(foot.x+cx,0,foot.z+cz),v(foot.x+cx,height,foot.z+cz),timber,.085)
+  for(const [cx,cz] of corners)post(v(foot.x+cx,foot.y,foot.z+cz),v(foot.x+cx,height,foot.z+cz),timber,.085)
   for(let y=step;y<height;y+=step){
    for(let k=0;k<4;k++){
     const [ax,az]=corners[k]!,[bx,bz]=corners[(k+1)%4]!
@@ -81,7 +80,7 @@ function trestle(root:T.Group,bents:Bent[]){
  // Braced walls along each footing line make the long timber lattice.
  for(let i=0;i<bents.length;i++){
   const a=bents[i]!,b=bents[(i+1)%bents.length]!
-  if(a.line!==b.line||a.foot.distanceTo(b.foot)>11)continue
+  if(a.line!==b.line||a.foot.distanceTo(b.foot)>15)continue
   // Walls begin above head height so walkways under the coaster stay open.
   const top=Math.min(a.height,b.height),clear=3
   for(let y=clear+step;y<=top;y+=step){
@@ -96,7 +95,7 @@ function course(parent:T.Scene){
  const root=group(parent)
  root.name='star-run-track'
  const rails=[-.56,.56,0],spine=rails.map(()=>[] as T.Vector3[])
- const n=Math.ceil(length/.86),bents:Bent[]=[]
+ const n=coasterTieCount,bents:Bent[]=[]
  for(let i=0;i<n;i++){
   const {center,local,q}=frame(i*length/n)
   const p=local(0,-.117)
@@ -105,18 +104,13 @@ function course(parent:T.Scene){
   if(i%2===0)for(const s of sides)strut(root,timber,local(0,-.33),local(s*.59,-.04),.057)
   // Walkway handrail posts along the outside of the track, as on a timber coaster.
   if(i%3===0)for(const s of sides){const a=local(s*.86,-.1),b=local(s*.86,.62);strut(root,ledger,a,b,.03)}
-  if(i%8!==0||Math.abs(center.x)<10&&center.z>13)continue
-  const {x,y,z}=local(0,-.4)
-  // Piers sit outside the promenade and leave the middle of the harbour open.
-  const foot=new T.Vector3(x,0,z)
-  if(z< -29)foot.z=-37.1
-  else if(z>12){foot.z=17.4;foot.x=Math.sign(x)*Math.max(12,Math.abs(x))}
-  else foot.x=Math.sign(x)*38.1
-  const top=new T.Vector3(x,y,z)
+  if(i%coasterSupportStep!==0)continue
+  const f=coasterFoot(i*length/n);if(!f)continue
+  const {x,y,z}=local(0,-.4),foot=new T.Vector3(f.x,f.y,f.z),top=new T.Vector3(x,y,z)
   strut(root,starRunPost,foot,top,.2)
-  shape(root,beam,0xd8d0c0,foot.x,-.12,foot.z,1.9,.5,1.9)
+  shape(root,beam,0xd8d0c0,foot.x,foot.y-.12,foot.z,1.9,.5,1.9)
   for(const side of sides)strut(root,timber,top.clone().lerp(foot,.29),local(0,-.36,side*1.65),.09)
-  bents.push({foot,height:Math.max(1.2,Math.min(y,top.y-.3)),line:z< -29?'n':z>12?'s':x<0?'w':'e'})
+  bents.push({foot,height:Math.max(1.2,top.y-.3),line:f.line})
  }
  trestle(root,bents)
  liftAndBrakes(root)
@@ -125,7 +119,7 @@ function course(parent:T.Scene){
   const g=new T.TubeGeometry(new T.CatmullRomCurve3(line,true),n*2,i===2?.143:.085,8,true)
   shape(root,g,i===2?ledger:steel,0,0,0)
  }
- const station=group(parent,-33,0,-13)
+ const station=group(parent,coasterStation.x,0,coasterStation.z)
  station.name='star-run-station'
  shape(station,beam,sea,1.97,1.49,0,2.14,3,14)
  for(let i=0;i<28;i++)shape(station,beam,i%2?0xe29b5b:0xf6bb74,1.97,3,i*.5-6.75,2.13,.13,.48)
@@ -225,8 +219,13 @@ export function starRun(scene:T.Scene){
    look.copy(here.local(0,1.08))
    camera.fov=53
   }else{
-   eye.set(24*Math.sin(seconds*.19),45+19*width,46+18*width)
-   look.copy(frame(p.distance).center).multiplyScalar(.57)
+   // Keep the full coastal route in frame. In portrait, turn the overview
+   // ninety degrees so the long east-west island fits the phone naturally.
+   const portrait=camera.aspect<1,extent=portrait?Math.max(225,112/camera.aspect):Math.max(112,218/camera.aspect)
+   camera.far=420
+   camera.up.set(portrait?1:0,0,portrait?0:-1)
+   eye.set(30,extent/(2*Math.tan(26*Math.PI/180)),-25)
+   look.set(30,0,-25)
    camera.fov=52
   }
   return p

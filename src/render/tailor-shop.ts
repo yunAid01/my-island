@@ -5,6 +5,7 @@ import {ground,span,rise} from '../world/journey.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
 import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
+import {priceTag} from './retail-display.ts'
 
 const wood=0x82483a,ink=0x552f33,oak=0xca7640,cream=0xffedcc,honey=0xffb941
 const teal=0x177a73,spruce=0x164e50,rose=0xc84358,pink=0xff928b,snow=0xf6fffe
@@ -193,6 +194,12 @@ export function tailorShop(home:T.Scene){
   const display=outfit(side>0)
   display.position.set(1.551*side,1.197,1.51)
   root.add(display)
+  const shelf=new T.Group();shelf.position.set(1.551*side,.48,1.42)
+  block(shelf,oak,0,0,0,.96,.095,.35)
+  for(let i=0;i<3;i++)block(shelf,i%2?teal:rose,0,.09+i*.065,-.04,.54-i*.045,.062,.23)
+  priceTag(shelf,.31,.02,.19)
+  root.add(finish(shelf,'tailor-folded-fabrics'))
+  shelf.removeFromParent()
  }
  return root
 }

@@ -1,17 +1,17 @@
 import {spanFor} from '../src/world/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {fish,choose,Cast,restore,record,release} from '../src/world/fishing.ts'
+import {fish,choose,canCatch,fishRequirement,Cast,restore,record,release} from '../src/world/fishing.ts'
 import {ids} from '../src/world/terrain.ts'
 import {donate} from '../src/world/fishing.ts'
 import {waterTarget,exhibit,pond,nearPond} from '../src/world/waters.ts'
 import {ground,span} from '../src/world/journey.ts'
-test('all islands offer sixteen reachable species with distinct day, night and rare draws',()=>{
- assert.equal(new Set(fish.map(f=>f.name)).size,144)
+test('all islands offer eighteen reachable species with distinct day, night and rare draws',()=>{
+ assert.equal(new Set(fish.map(f=>f.name)).size,162)
  for(const id of ids){
   const seen=new Set()
-  for(const hour of [5,6,18])for(let i=0;i<1000;i++)seen.add(choose(id,hour,i/1000).name)
-  assert.equal(seen.size,16,id)
+  for(const hour of [5,6,18])for(let i=0;i<1000;i++)seen.add(choose(id,hour,i/1000,0,'comet').name)
+  assert.equal(seen.size,18,id)
   assert.equal(choose(id,6,.5).period,'day')
   assert.equal(choose(id,18,.5).period,'night')
   assert.equal(choose(id,21,.06).period,'rare')
@@ -68,4 +68,28 @@ test('all holiday gifts remain on walkable ground beyond the lake bank',()=>{
   assert.ok(!nearPond(x,z,2.3))
   assert.notEqual(ground('home',0,x*span,z*span),null)
  }
+})
+
+test('large specimens require equipped advanced rods and their intended water; nets cannot bypass them',()=>{
+ const giants=fish.slice(144)
+ assert.equal(giants.length,18)
+ for(const f of giants){
+  const req=fishRequirement(f.name),water=req.habitat==='fresh'?'lake':req.habitat
+  assert.ok(req)
+  for(const rod of ['basic','river','willow','ocean','coral'])assert.equal(canCatch(f.name,rod,water),false)
+  assert.equal(canCatch(f.name,'comet','net'),false)
+  assert.equal(canCatch(f.name,'comet',water),true)
+  assert.equal(canCatch(f.name,'star',water),req.rod==='star')
+  const wrong=water==='sea'?'lake':'sea'
+  assert.equal(canCatch(f.name,'comet',wrong),false)
+  for(const rod of ['basic','comet']){
+   const seen=new Set(Array.from({length:1000},(_,i)=>choose(f.region,12,i/1000,3,rod,water).name))
+   assert.equal(seen.has(f.name),rod==='comet')
+  }
+ }
+ const arapaima=fish.find(f=>f.name==='\uD53C\uB77C\uB8E8\uCFE0')
+ assert.ok(arapaima)
+ assert.equal(canCatch(arapaima.name,'basic','lake'),false)
+ assert.equal(canCatch(arapaima.name,'star','lake'),true)
+ assert.equal(canCatch(arapaima.name,'comet','sea'),false)
 })

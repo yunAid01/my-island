@@ -19,7 +19,7 @@ test('moon manor has fitted ornament in one painted assembly and stays inside it
  assert.ok(b.max.y>5.7)
  assert.ok(mesh.geometry.index.count/3<62000)
  assert.ok(b.max.z<-48)
- for(let d=0;d<length;d+=.3)assert.ok(rail(d).z>b.max.z+3)
+ for(let d=0;d<length;d+=.3){const p=rail(d);assert.ok(p.x<b.min.x-2||p.x>b.max.x+2||p.z<b.min.z-2||p.z>b.max.z+2||p.y>b.max.y+2,'coaster clears the actual manor volume')}
  const goal=parkGoal(13),a=parkAttendants.find(a=>a.site===13)
  assert.ok(goal.z>b.max.z&&parkClear(a.x,a.z))
  assert.ok(route({x:0,z:13},goal,parkClear).length)

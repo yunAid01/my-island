@@ -8,6 +8,7 @@ import {tailorCenter,tailorSpot} from '../../src/world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../../src/world/boksul-yard.ts'
 import {retreatSites,nearRetreat} from '../../src/world/retreat-sites.ts'
 import {ids} from '../../src/world/terrain.ts'
+import {fishingStoreSite,fishingStoreDoor,nearFishingStore} from '../../src/world/fishing-store.ts'
 
 test('the barbecue pin marks the grill but walking stops at the counter',()=>{
  const guides=mapGuides('home',0)
@@ -21,7 +22,9 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,11)
+ assert.equal(guides.length,14)
+ const tackle=guides.find(g=>g.key==='fishingStore')
+ assert.deepEqual(tackle.marker,fishingStoreSite);assert.deepEqual(tackle.goal,fishingStoreDoor);assert.ok(nearFishingStore(tackle.goal.x,tackle.goal.z))
  const rail=guides.find(g=>g.key==='station')
  assert.equal(rail.label,'꾸익역')
  assert.deepEqual(rail.marker,station)
@@ -37,7 +40,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,11)
+ assert.equal(labels.length,14)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }

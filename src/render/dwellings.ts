@@ -2,6 +2,7 @@ import * as T from 'three'
 import {box,group,oval,shape} from './toys.ts'
 import {carve,type Cut} from './carvings.ts'
 import {forms} from './forms.ts'
+import {addFacadeHardware} from './facade-hardware.ts'
 import type {Region} from '../world/terrain.ts'
 import {litGlass} from './window-glow.ts'
 
@@ -212,4 +213,5 @@ const builders={lava:smithy,sky:windmill,ice:chalet,amazon:lodge,desert:courtyar
 export function dwelling(house:Lot,id:Region,index:number){
  if(id==='home')throw new Error('Use the plaza cottage on the home island')
  builders[id](house,index,index%2?-1:1)
+ addFacadeHardware(house,id)
 }

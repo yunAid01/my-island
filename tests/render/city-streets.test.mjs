@@ -55,6 +55,14 @@ test('streets: signals follow the controller, signs share one face sheet, sidewa
  assert.ok(lenses&&lenses.geometry.getAttribute('sig')&&lenses.geometry.getAttribute('slot'))
  const meshes=[];d.root.traverse(m=>{if(m instanceof Mesh)meshes.push(m)})
  assert.equal(meshes.filter(m=>m.name==='city-sign-faces').length,1)
+ // Tiny street fixtures stay opaque even near the camera's cutaway path.
+ const solid=d.root.getObjectByName('city-street-solid'),ground=d.root.getObjectByName('city-ground')
+ const shader=()=>({uniforms:{},vertexShader:'#include <common>\n#include <project_vertex>',fragmentShader:'#include <common>\nvoid main() {\n#include <color_fragment>\n}'})
+ const plain=shader(),cut=shader()
+ solid.material.onBeforeCompile(plain);ground.material.onBeforeCompile(cut)
+ assert.ok(plain.fragmentShader.includes('grainH')&&!plain.fragmentShader.includes('discard'))
+ assert.ok(cut.fragmentShader.includes('discard')&&cut.fragmentShader.includes('cutRadius*.94'))
+ assert.notEqual(solid.material.customProgramCacheKey(),ground.material.customProgramCacheKey())
  let state
  lenses.material.onBeforeCompile({uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>'})
  const probe={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>'}

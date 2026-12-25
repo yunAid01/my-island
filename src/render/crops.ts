@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group,box,shape,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
+import {furrow} from './farm-surfaces.ts'
 
 const leaf=0x48813b,tip=0x9cc849,stem=0x4e7631,amber=0xffb13c
 const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39]
@@ -83,6 +84,7 @@ function rice(row:Group,seedling:boolean){
   }
  }
 }
+const seed=fruit('seed',[[-.029,.003],[-.024,.035],[0,.046],[.024,.028],[.035,.004]],3,.045).scale(.75,1,1.42)
 const produce=[
  fruit('carrot',[[-.22,.015,-.059],[-.07,.098,-.017],[.063,.151],[.076,.135],[.092,.157],
   [.163,.173],[.18,.16],[.193,.174],[.242,.138],[.268,.071],[.248,.025]],4,.036),
@@ -181,8 +183,11 @@ function plants(plot:Group,stage:number,crop:number){
   else if(stage<=1){
    for(let j=-1;j<=1;j++){
     const plant=group(row,0,0,j*.504)
-    if(stage===0)carve('pin',plant,0xffda93,0,.019,0,.054,.057,.04).rotation.z=.55*j
-    else foliage(plant,0,3,.46,.285,.54)
+    if(stage===0)shape(plant,seed,0xce9a58,0,.009,0).rotation.z=.23*j
+    else {
+     shape(plant,straw,stem,0,.082,0,1,.164,1)
+     foliage(plant,.13,3,.36,.21,.83)
+    }
    }
   }else if(crop===0)carrots(row)
   else if(crop===1)tomatoes(row)
@@ -241,23 +246,21 @@ function plants(plot:Group,stage:number,crop:number){
  return {g,update}
 }
 
-export function bed(root:Group,frame:Group,x:number,z:number,index:number){
+export function bed(root:Group,frame:Group,x:number,z:number,index:number,raised=true){
+ if(raised){
  const fence=group(frame,x,0,z)
  box(fence,0x73422e,0,.049,0,2.136,.136,1.937)
  for(const s of sides){
   box(fence,0xa05c38,s*1.064,.108,0,.106,.242,2.051)
   box(fence,0xc58145,0,.108,s*.989,2.12,.243,.104)
-  box(fence,0x8d5132,s*.414,.122,0,.653,.118,1.742)
+  furrow(fence,0x995c39,s*.414,.122,0,.77,.118,1.742)
   for(const q of sides){
    box(fence,0xe6af67,s*1.043,.139,q*.964,.159,.307,.171)
    box(fence,0x735045,s*1.044,.293,q*.964,.061,.022,.055)
   }
  }
- for(let i=0;i<22;i++){
-  const u=.868*Math.sin(i*2.14+index),v=.825*Math.cos(i*7.742)
-  box(fence,i%3?0xae6841:0x673924,u,.178,v,.072,.019,.049).rotation.y=i*2
- }
  for(let j=0;j<=index;j++)box(fence,0xffda8f,(j-index*.5)*.117,.126,1.047,.055,.093,.024)
+ }
  const soil=group(root,x,.177,z)
  soil.name='plot-'+index
  const glint=carve('spark',soil,0xffe574,-.746,1.089,.389,.104,.163,.043)

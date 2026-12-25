@@ -470,7 +470,10 @@ function parkGrove(scene:T.Scene){
 // walkable area, clear of the arrival pier and every choppable tree.
 function forestBelt(scene:T.Scene){
  const kinds=['pine','maple','birch','willow'] as const
- const sources=kinds.map(kind=>woodlandGeometry(kind).toNonIndexed())
+ // The distant forest belt uses one shared flat material. The maple's
+ // close-range foliage mask is not sampled here; remove it from this clone
+ // so all four families share the same merge attribute layout.
+ const sources=kinds.map(kind=>{const src=woodlandGeometry(kind);src.deleteAttribute('mapleFoliage');const geo=src.toNonIndexed();src.dispose();return geo})
  const radius=(x:number,z:number)=>((x/67.5)**14+((z+28)/45.5)**14)**(1/14)
  const parts:T.BufferGeometry[]=[],m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0)
  for(let i=0;i<2400&&parts.length<150;i++){

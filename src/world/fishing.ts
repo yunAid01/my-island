@@ -2,6 +2,7 @@ import {ids,type Region} from './terrain.ts'
 import {islands} from './islands.ts'
 import {rareChance} from './bait.ts'
 import {extraFish} from './fish-expansion.js'
+import {rods,type Rod} from './fishing-rods.ts'
 const stock={
  home:['귤빛돔','달점농어','버들붕어','모래망둑','청보리송사리','달무리메기','조약돌복','수국금붕어','노을숭어','소라볼락','진주고래치','별사탕비단잉어'],
  lava:['불씨복','잿빛장어','홍옥놀래기','숯점돔','화산송사리','잿불아귀','용암지느러미','홍련쏠배감펭','불새비늘치'],
@@ -20,10 +21,26 @@ const legacyFish=ids.flatMap((region,i)=>{
   color:colors[(j+i*5)%12]!,size:14+(7*i+13*j)%47+(j>=10?32:0)}))
 })
 export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)}))]
-export function choose(id:Region,hour:number,roll:number,bait=0){
+export type FishingWater='sea'|'lake'|'pool'|'deep'|'net'|'any'
+const rodCost=(id:Rod)=>rods.find(r=>r.id===id)?.cost??0
+export function fishRequirement(name:string){
+ const entry=extraFish.find(f=>f.name===name)
+ if(entry?.rod)return {rod:entry.rod,habitat:entry.habitat}
+ if(entry&&entry.size>=100&&entry.period==='rare')
+  return {rod:'star' as const,habitat:entry.region==='amazon'?'fresh' as const:undefined}
+ return undefined
+}
+export function canCatch(name:string,rod:Rod,water:FishingWater){
+ const requirement=fishRequirement(name)
+ if(!requirement)return true
+ if(water==='net'||rodCost(rod)<rodCost(requirement.rod))return false
+ const habitat=requirement.habitat
+ return water==='any'||!habitat||habitat===water||habitat==='fresh'&&(water==='lake'||water==='pool')
+}
+export function choose(id:Region,hour:number,roll:number,bait=0,rod:Rod='basic',water:FishingWater='any'){
  const chance=rareChance(bait)
  const period=roll<chance?'rare':hour>=6&&hour<18?'day':'night'
- const pool=fish.filter(f=>f.region===id&&f.period===period)
+ const pool=fish.filter(f=>f.region===id&&f.period===period&&canCatch(f.name,rod,water))
  const u=period==='rare'?roll/chance:(roll-chance)/(1-chance)
  return pool[Math.min(pool.length-1,Math.floor(u*pool.length))]!
 }
@@ -45,7 +62,7 @@ export class Cast{
  phase(now:number){
   if(now<this.start+.7)return 'cast'
   if(now<this.bite)return 'wait'
-  return now<this.bite+1.4+Math.max(0,Math.min(.54,this.bonusSeconds))?'bite':'miss'
+  return now<this.bite+1.4+Math.max(0,Math.min(1.17,Number.isFinite(this.bonusSeconds)?this.bonusSeconds:0))?'bite':'miss'
  }
  strike(now:number){
   if(this.finished)return 'idle'

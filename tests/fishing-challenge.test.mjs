@@ -72,7 +72,7 @@ test('timeout loses even after one hit, cannot award late',()=>{
 
 test('every deterministic schedule is beatable with accurate timing before timeout',()=>{
  for(const wild of [0,1])for(const rare of [false,true])for(let seed=0;seed<1;seed+=.02){
-  const c=new FishingChallenge(0,rare,seed,0,wild)
+  const c=new FishingChallenge(0,rare,seed,0,0,wild)
   for(let t=0;t<18&&c.snapshot(t).status==='playing';t+=.016){
    if(c.snapshot(t).ready)c.hit(t)
   }
@@ -99,7 +99,7 @@ test('the heart spot gives back one lost chance and never more than three',()=>{
 test('rarer and bigger fish are quicker, and rare timing differs from fish to fish',()=>{
  assert.ok(wildness(true,20)>wildness(false,80));assert.ok(wildness(true,150)>wildness(true,20))
  assert.equal(wildness(false,NaN),0);assert.equal(wildness(true,9999),1)
- assert.ok(new FishingChallenge(0,true,0,0,1).speed>new FishingChallenge(0,true,0,0,0).speed)
+ assert.ok(new FishingChallenge(0,true,0,0,0,1).speed>new FishingChallenge(0,true,0,0,0,0).speed)
  const starts=seed=>scan(new FishingChallenge(0,true,seed),0,17.9).filter(([,s],i,all)=>s.phase==='warning'&&all[i-1]?.[1].phase!=='warning').map(([t])=>t)
  const plans=[.1,.3,.5,.7,.9].map(starts)
  assert.equal(new Set(plans.map(String)).size,5)

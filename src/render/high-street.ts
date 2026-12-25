@@ -15,6 +15,8 @@ import {span,rise} from '../world/harbor.ts'
 import {snackModel} from './snack-model.ts'
 import {marketPromenade} from './market-promenade.ts'
 import {previewStage} from './preview-stage.ts'
+import {retailMerchandise,retailPriceSign} from './retail-merchandise.ts'
+import {retailShelf,priceTag} from './retail-display.ts'
 
 const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
 function storefront(home:T.Scene,i:0|1){
@@ -26,25 +28,28 @@ function storefront(home:T.Scene,i:0|1){
  box(building,wood,0,.12,0,w*2,.24,3.2)
  box(building,ink,0,1.52,-1.32,w*2,3,.32)
  for(const s of [-1,1]){
-  box(building,wood,w*s,1.55,0,.23,3.11,2.94)
+  box(building,wood,w*s,1.55,-.85,.23,3.11,1.33)
+  box(building,wood,w*s,.71,.35,.23,1.37,2.1)
+  box(building,wood,w*s,1.93,.79,.22,2.46,.22)
   box(building,brass,w*s,1.34,1.5,.24,.087,.11)
   const x=(w-.43)*s
-  box(building,wood,x,2.31,1.64,.045,.56,.045)
-  oval(building,0xffcb55,x,1.97,1.64,.132,.184,.131)
-  box(building,brass,x,2.138,1.64,.22,.091,.22)
+  box(building,wood,x,2.53,.94,.045,.55,.045)
+  oval(building,0xffcb55,x,2.19,.94,.132,.184,.131)
+  box(building,brass,x,2.358,.94,.22,.091,.22)
  }
  for(let j=0;j<13;j++){
   const a=j-6,x=(2*w+.68)*a/13,dx=(2*w+.68)/13
   const color=i?(j%2?0x2c6659:0x478574):j%2?0xf29660:cream
-  box(building,color,x,3.18,0,dx+.015,.2,3.98).rotation.x=.19
-  box(building,color,x,2.7,1.91,dx,.24,.102)
-  oval(building,color,x,2.586,1.91,dx*.495,.14,.058)
+  box(building,color,x,3.18,-.56,dx+.015,.2,2.75).rotation.x=.19
+  box(building,color,x,2.928,.842,dx,.17,.102)
+  oval(building,color,x,2.846,.842,dx*.495,.098,.058)
  }
- for(let j=0;j<3;j++)box(building,brass,0,.56+j*.82,-1.063,w*1.92,.105,.51)
+ const shelf=retailShelf(building,w*1.92,[.56,1.38,2.20],.51);shelf.position.z=-1.063
+ for(const level of [.56,1.38,2.20])for(const x of [-w*.58,0,w*.58])priceTag(shelf,x,level-.025,.32)
  if(i){
   for(let j=0;j<7;j++){
    box(building,j%2?0xd49055:0xca7a49,(j-3)*.77,.255,0,.756,.067,3.02)
-   for(let k=0;k<2;k++)box(building,[0xfcdb98,0x94c8b3,0xfeae89][(k+j)%3]!, (j-3)*.634,1.62+k*.78,-1,.44,.34,.26)
+   box(building,0xbc733e,(j-3)*.77,.289,1.39,.714,.043,.07)
   }
   for(const [j,index] of [0,1,2].entries()){
    const model=furnitureModel(root,index)
@@ -56,11 +61,8 @@ function storefront(home:T.Scene,i:0|1){
   box(building,wood,0,.553,1.1,3.86,.95,.53)
   box(building,cream,0,1.084,1.1,4.18,.105,.718)
   for(let j=-4;j<=4;j++)box(building,0xba6a3e,j*.401,.63,1.387,.365,.763,.05)
-  for(let j=0;j<6;j++){
-   const x=j*.523-1.33
-   oval(building,0xb46d36,x,1.68,-.943,.166,.218,.162)
-   box(building,cream,x,1.67,-.782,.19,.1,.031)
-  }
+  box(building,wood,0,.19,1.412,3.92,.183,.11)
+  box(building,brass,0,.91,1.422,3.84,.042,.03)
   for(const s of [-1,1]){
    const item=snackModel(s>0?'tea':'cookie')
    item.root.scale.setScalar(1.5)
@@ -70,7 +72,14 @@ function storefront(home:T.Scene,i:0|1){
    root.add(item.root)
   }
  }
+ if(i)for(const side of [-1,1])box(building,wood,.18+side*.98,3.18,1.11,.085,.09,.54)
  batch(building)
+ const kind=i?'furniture':'cafe'
+ root.add(retailMerchandise(kind,w))
+ const tag=retailPriceSign(kind)
+ if(i)tag.position.set(0,.18,1.65)
+ else{tag.position.set(0,1.22,1.484);tag.rotation.x=-.35}
+ root.add(tag)
  const canvas=document.createElement('canvas')
  canvas.width=600;canvas.height=144
  const c=canvas.getContext('2d')!
@@ -79,7 +88,7 @@ function storefront(home:T.Scene,i:0|1){
  c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
- sign.position.set(0,3.186,1.97);root.add(sign)
+ sign.position.set(i?.18:0,3.18,i?1.36:.93);root.add(sign)
  return root
 }
 

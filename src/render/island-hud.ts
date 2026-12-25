@@ -14,6 +14,22 @@ export function islandHud(){
  const style=document.createElement('style')
  style.textContent=paper
  document.head.append(style)
+ const game=document.getElementById('game'),left=document.getElementById('leftHUD')
+ if(game&&left&&!document.getElementById('scenicHud')){
+  const toggle=document.createElement('button')
+  toggle.type='button'
+  toggle.id='scenicHud'
+  toggle.textContent='산책 시야'
+  toggle.setAttribute('aria-pressed','false')
+  toggle.setAttribute('aria-label','산책 시야로 전환 · 메뉴 버튼 접기')
+  toggle.onclick=()=>{
+   const compact=game.classList.toggle('scenicHud')
+   toggle.setAttribute('aria-pressed',String(compact))
+   toggle.setAttribute('aria-label',compact?'전체 메뉴 펼치기':'산책 시야로 전환 · 메뉴 버튼 접기')
+   toggle.textContent=compact?'메뉴 펼치기':'산책 시야'
+  }
+  left.append(toggle)
+ }
  for(const [id,svg] of Object.entries(hudArt)){
   const el=document.getElementById(id)
   if(!el)continue
@@ -151,4 +167,12 @@ dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islan
 #playMenu section button{border-radius:16px;border:1px solid #bb844d29;box-shadow:0 3px #a87a4642}
 #playMenu #visitBarbecue{grid-column:span 6;background:#ac452b;color:#fff7d7}
 #playMenu>button,#chatPanel>div button{box-shadow:none;background:#efdfbd;color:#5d4028;padding:8px 19px}
+/* Explicit view mode: walking controls, contextual actions and status are
+   never removed. The drawer shrinks to the button that opens it again. */
+#game #hudTray #scenicHud{grid-column:1/-1;min-height:44px;border-radius:18px;background:#e0f1c9;color:#355b3a;box-shadow:none;padding:8px 11px;white-space:nowrap;font-size:13px}
+#game #hudTray #scenicHud:focus-visible{outline:3px solid #d96f42;outline-offset:2px}
+#game.scenicHud:not(.walking,.indoors,.working) #hudTray{display:block;padding:0;background:none;box-shadow:none}
+#game.scenicHud #hudTray>:not(#scenicHud){display:none!important}
+#game.scenicHud #hudTray #scenicHud{background:#fff5d9;color:#5d4938;box-shadow:var(--shade)}
+#game.scenicHud>aside,#game.scenicHud #hudMore{display:none!important}
 `

@@ -11,7 +11,8 @@ const moreIcon='<svg viewBox="0 0 48 48" aria-hidden="true">'+[[15,15,'#ed7258']
  .map(([x,y,fill])=>`<rect x="${+x!-7}" y="${+y!-7}" width="14" height="14" rx="5" fill="${fill}" stroke="#593f32" stroke-width="2.3"/>`).join('')+'</svg>'
 
 export function hudTray(){
- const game=document.getElementById('game')!,dock=game.querySelector('.islandDock')!
+ const game=document.getElementById('game')!,dock=game.querySelector('.islandDock')
+ if(!dock)return
  const tray=document.createElement('div')
  tray.id='hudTray'
  tray.setAttribute('role','group')
@@ -38,6 +39,8 @@ export function hudTray(){
   const button=document.getElementById(id)
   if(button)tray.append(button)
  }
+ const scenic=document.getElementById('scenicHud')
+ if(scenic)tray.append(scenic)
  dock.before(tray)
  dock.append(more)
  let pinned=pinnedMenu(()=>localStorage.getItem(key))

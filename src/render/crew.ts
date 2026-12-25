@@ -1,4 +1,5 @@
 import type {Pose} from '../world/pair.ts'
+import {travelDestination} from '../world/travel-companion.ts'
 import {ids,names} from '../world/terrain.ts'
 import type {connect} from './live.ts'
 
@@ -71,12 +72,12 @@ function label(node:HTMLElement,value:string){
  if(node.textContent!==value)node.textContent=value
 }
 function destination(p:Pose){
- if(p.zone==='travel')return '이동 중'
+ if(p.zone==='travel')return travelDestination(p)==='city'?'미래도시':travelDestination(p)==='park'?'꾸버랜드':'이동 중'
  if(p.zone==='room')return '집 안'
  return p.zone==='home'?names[0]:names[ids.indexOf(p.zone)]+' · '+(p.seed+1)+'번'
 }
 
-export function crew(live:ReturnType<typeof connect>,role:number,hostToken:string,reset:()=>void,follow:(peer:Pose)=>void){
+export function crew(live:ReturnType<typeof connect>,role:number,hostToken:string,reset:()=>void,follow:(peer:Pose)=>void,canFollow:(peer:Pose)=>boolean=(p)=>p.zone!=='room'&&p.zone!=='travel'){
  const toggle=document.getElementById('crew')!
  toggle.hidden=false
  toggle.setAttribute('aria-haspopup','dialog')
@@ -100,7 +101,7 @@ export function crew(live:ReturnType<typeof connect>,role:number,hostToken:strin
   visit.onclick=()=>{
    // Re-read the position in case the player sailed or disconnected since the last frame.
    const peer=live.get(i)
-   if(!live.ready()||!peer||peer.zone==='room'||peer.zone==='travel'){tick();return}
+   if(!live.ready()||!peer||!canFollow(peer)){tick();return}
    close()
    follow(peer)
   }
@@ -171,7 +172,7 @@ export function crew(live:ReturnType<typeof connect>,role:number,hostToken:strin
    const online=mine?ready:!!peer
    if(row.classList.contains('online')!==online)row.classList.toggle('online',online)
    label(state,mine?(ready?'접속 중':'연결 중'):peer?destination(peer):ready?'미접속':'확인 중')
-   const hidden=!peer||peer.zone==='room'||peer.zone==='travel'
+   const hidden=!peer||!canFollow(peer)
    if(visit.hidden!==hidden)visit.hidden=hidden
   }
   label(toggle,'친구 '+count+'/4')

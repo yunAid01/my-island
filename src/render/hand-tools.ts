@@ -1,3 +1,4 @@
+import {inventoryPaper} from './inventory-paper.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
 import {toolPhoto} from './tool-photo.ts'
@@ -78,7 +79,7 @@ const styleText=`
 export const beltAngle=(i:number,count:number)=>i/count*Math.PI*2
 export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare){
  const style=document.createElement('style')
- style.textContent=styleText
+ style.textContent=styleText+inventoryPaper
  document.head.append(style)
  const trigger=document.createElement('button')
  trigger.type='button'

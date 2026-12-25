@@ -1,3 +1,4 @@
+import {coasterStation,coasterStationBlocked} from './star-run.ts'
 import {activePlotBlocked,emptyPlotBlocked,promenadeBlocked} from './park-footprints.ts'
 import {gardenSite,gardenWalkable,gardenBridgeBlocked} from './park-garden-district.ts'
 import {parkTreeBlocked} from './park-timber.ts'
@@ -31,7 +32,7 @@ export function parkGoal(i:number){
  const ride=landmark(i)
  if(ride)return {x:ride.x,z:ride.z+ride.radius+1.3}
  if(i===6)return {x:22.5,z:2.91}
- if(i===8)return {x:-29,z:-13}
+ if(i===8)return {...coasterStation.goal}
  if(i===7)return {x:boardHouse.x,z:boardHouse.z+2.5}
  const pad=parkPads[i]
  return pad?{x:pad.x-Math.sign(pad.x)*2,z:pad.z+5.5}:{x:0,z:2.55}
@@ -44,7 +45,7 @@ export function parkClear(x:number,z:number,sites?:readonly (RideKind|null)[]){
  if(gardenBridgeBlocked(x,z))return false
  if(ax>63||z< -70||z>14||hauntedBlocked(x,z)||railBlocked(x,z)||petParkBlocked(x,z)||zooBlocked(x,z)||flowerBlocked(x,z))return false
  if(landmarks.some(r=>(x-r.x)**2+(z-r.z)**2<=r.radius*r.radius))return false
- if(x> -35&&x< -30&&z> -21&&z< -5)return false
+ if(coasterStationBlocked(x,z))return false
  if(ax<7.24&&Math.abs(z+25)<4.7||Math.hypot(x-26,z+23)<4.38)return false
  if(Math.abs(x-30.8)<1.45&&Math.abs(z+12.5)<1.35)return false
  if(Math.hypot(x-boardHouse.x,z-boardHouse.z)<=2.08)return false

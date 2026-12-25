@@ -20,7 +20,7 @@ export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
  if(mask)mat.addEventListener('dispose',()=>mask.dispose())
- mat.customProgramCacheKey=()=>id+(mask?'_paved':'')
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v2'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
   if(mask){
@@ -91,6 +91,19 @@ export function surface(id:Region,mask?:T.DataTexture){
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
    diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
    `}
+   ${['home','amazon','desert','ice','squirrel'].includes(id)?`
+    // Darker saturated wet sand follows the original waterline, with
+    // an irregular drying band above it. Slope gating avoids false seams
+    // on vertical rock faces; all heights and water boundaries are untouched.
+    float wetMask=smoothstep(-.80,-.68,landHeight)*(1.-smoothstep(-.61,-.37,landHeight));
+    float sandMask=smoothstep(-.70,-.63,landHeight)*(1.-smoothstep(-.27,-.11,landHeight))*(1.-smoothstep(.09,.29,landSlope));
+    float damp=smoothstep(-.69,-.62,landHeight)*(1.-smoothstep(-.52,-.32,landHeight+.033*sin(p.x*3.2+sin(p.y*2.3))));
+    vec3 sandTint=${id==='ice'?'vec3(.84,.91,.97)':id==='amazon'?'vec3(.79,.84,.70)':'vec3(.85,.82,.72)'};
+    diffuseColor.rgb*=mix(vec3(1.),sandTint,max(.32*wetMask,damp*sandMask*.68));
+    float sandTrace=sin(p.x*9.4+p.y*5.8+1.2*sin(p.y*4.))*.023;
+    diffuseColor.rgb*=1.+fade*sandMask*(sandTrace+.052*grain);
+   `:''
+   }
    ${id==='deep'?'':`
     // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
     // a pale cap where the bed weathers out and a darker seam beneath it.

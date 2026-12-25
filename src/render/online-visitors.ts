@@ -7,6 +7,7 @@ import type {Region} from '../world/terrain.ts'
 import {isPlay} from '../world/play.ts'
 import {isWeapon} from '../world/equipment.ts'
 import {friend} from './friends.ts'
+import {inSlidePose,inSwimPose,waterparkPools} from '../world/waterpark.ts'
 import {mount} from './mount.ts'
 import {guestStyle} from './guest-style.ts'
 import {outfit} from './outfit.ts'
@@ -62,6 +63,10 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,hit,undefined,away)
    ride(p.vehicle,t,step)
    if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
+   if(zone==='home'&&!p.vehicle){
+    if(inSwimPose(root.position.x,root.position.y,root.position.z))actor.swim(t,step>.001,root.position.x>waterparkPools[1].left)
+    else if(inSlidePose(root.position.x,root.position.y,root.position.z))actor.slide(t)
+   }
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
    shadow(lift)
