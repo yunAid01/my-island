@@ -5,6 +5,7 @@ import {depthAt,fryAt} from '../../../world/basins.ts'
 import type {Walk} from '../../autowalk.ts'
 import {catchSeconds,celebrate} from '../../../world/celebrate.ts'
 import {aquarium} from '../aquarium/aquarium.ts'
+import {townDoor} from '../../../world/new-town.ts'
 import {nearAquarium} from '../../../world/fishing/aquarium/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../../../world/waters.ts'
 import {ground} from '../../../world/journey.ts'
@@ -35,7 +36,7 @@ type Context={
  mirror:(host:HTMLElement)=>void,
  profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
- reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,recordCatch:()=>void,inventory:()=>import('../../../world/settlement.ts').Settlement
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,aquarium?:{inside:()=>boolean,enter:()=>void},recordCatch:()=>void,inventory:()=>import('../../../world/settlement.ts').Settlement
 }
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){
@@ -61,7 +62,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
-  ctx.walk(exhibit.x,exhibit.z+4.6,()=>{player().rotation.y=Math.PI;museum()?.run()})
+  const door=townDoor('aquarium');ctx.walk(door.x,door.z,()=>{player().rotation.y=Math.PI;ctx.aquarium?.enter()})
  },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk)
  let spot:ReturnType<typeof waterTarget>=null
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
@@ -121,6 +122,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · 보관했어! 판매가 '+fishPrice(f)+'마일'+(saved?'':' · 저장 실패')
  }
  function atDesk(){
+  if(ctx.aquarium?.inside())return true
   const p=player().position
   return nearAquarium(ctx.region(),p.x,p.z)
  }
@@ -307,5 +309,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end||!!challenge
   if(button.textContent!==label)button.textContent=label
  }
- return {museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour},museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

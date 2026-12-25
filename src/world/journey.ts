@@ -1,10 +1,11 @@
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
+import {quayGround} from './harbor-town/quay.ts'
 import {waterparkGround,waterparkSwimming} from './waterpark.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
 import {exhibit} from './waters.ts'
-import {occupied} from './marina.ts'
+import {occupied,onBoardwalk} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
@@ -42,6 +43,8 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(id==='home'){
   const park=waterparkGround(wx,wz)
   if(!naturalHome&&park!==undefined)return park
+  const quay=naturalHome?undefined:quayGround(wx,wz)
+  if(quay!==undefined)return quay
   const z=wz-dock.start,x=Math.abs(wx)
   const terrace=harborTerrace(wx-dock.x,z)
   if(terrace!==undefined)return terrace===null?null:dock.y+terrace
@@ -51,6 +54,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
    return dock.y
   }
  }
+ if(id==='home'&&onBoardwalk(wx,wz))return dock.y
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null

@@ -336,5 +336,5 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   prints.draw(args[0])
   return false
  }
- return {gallery,book,show,travelBag,held:()=>heldFish(book()),consume:(name:string)=>{if(profile?.locked())return false;if(!profile)refresh(active());return consumeCaughtFish(book(),name,save)},stock:()=>stock,save,open:()=>modal.open,close:()=>modal.close()}
+ return {gallery,book,show,travelBag,held:()=>heldFish(book()),consume:(name:string)=>{if(profile?.locked())return false;if(!profile)refresh(active());return consumeCaughtFish(book(),name,save)},stock:()=>stock,tour(){show('tank');prints.reset();ocean.display(active(),catalog(book(),books,'tank'))},save,open:()=>modal.open,close:()=>modal.close()}
 }

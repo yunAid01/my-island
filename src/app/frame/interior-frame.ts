@@ -26,11 +26,11 @@ type InteriorContext={
  studio:ReturnType<typeof workshop>,company:ReturnType<typeof roommates>,indoorHud:HTMLElement,
  residents:ReturnType<typeof neighbors>,gearShop:WalkInShops,room:ReturnType<typeof interior>,
  street:ReturnType<typeof highStreet>,tools:Tool[],chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>,
- newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>
+ newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>,gallery:(renderer:T.WebGLRenderer,t:number)=>boolean
 }
 
 // Interior scenes share an authenticated pose publication and roommate view.
-export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown}:InteriorContext){
+export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery}:InteriorContext){
  return function frame(active:0|1,t:number,dt:number,elapsed:number){
   function syncRoom(view:IndoorView){
    if(!live)return
@@ -47,6 +47,7 @@ export function interiorFrame({renderer,role,players,live,choices,tailor,compani
    if(live)syncRoom(gearShop.view())
    players[active].snack(gearShop.snack())
    newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
+   if(gallery(renderer,t))return true
    gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return true
   }
   if(room.inside()){

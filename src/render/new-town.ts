@@ -18,17 +18,20 @@ import {petPictures} from './pet-pictures.ts'
 import {sewPetSuit} from './pet-sewing.ts'
 import {petSparkles} from './pet-sparkle.ts'
 import {openSewingRoom} from './pet-model.ts'
+import {aquariumRoom,type AquariumLink} from './harbor-town/aquarium-room.ts'
+import {harborTown} from './harbor-town/index.ts'
 import {petClothes} from '../world/pet-clothes.ts'
 import type {ShopScene} from './shop-goods.ts'
 
 // Everything about the exchange, the pet shop, the mine and its shop. The file
 // is fetched after the island is up; the game walks on without it until then.
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
-type Context={home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,family:PetFamily}
+type Context={home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,family:PetFamily,tank:AquariumLink,place:()=>T.Vector3}
 const keepers:readonly {key:TownKey,animal:LateAnimal,dx:number,dz:number,y:number,hello:readonly string[]}[]=[
  {key:'exchange',animal:'owl',dx:2.05,dz:2.45,y:.05,hello:['어서 와! 숫자는 내가 두 번씩 세 뒀어.','꾸익전자가 오르면 내 깃털도 서더라.','쌀 때 사서 비쌀 때 파는 거야. 말은 쉽지!']},
  {key:'pets',animal:'rabbit',dx:-1.35,dz:2.15,y:.05,hello:['어서 와! 오늘은 누구 옷을 고를까?','털이 눌리지 않게 넉넉히 재단했어.','꼬리 구멍은 꼭 두 번씩 확인해!']},
- {key:'mineshop',animal:'badger',dx:1.55,dz:2.25,y:.05,hello:['왔구나! 헬멧은 챙겼어?','땅속은 겨울에도 따뜻해.','좋은 곡괭이는 소리부터 달라.']}
+ {key:'mineshop',animal:'badger',dx:1.55,dz:2.25,y:.05,hello:['왔구나! 헬멧은 챙겼어?','땅속은 겨울에도 따뜻해.','좋은 곡괭이는 소리부터 달라.']},
+ {key:'aquarium',animal:'otter',dx:3.9,dz:5.95,y:.02,hello:['어서 와! 오늘은 누굴 데려왔어?','물고기 이름은 내가 다 외웠어. 아마도!','고래상어는 밥때를 나보다 잘 알아.']}
 ]
 export function newTown(ctx:Context){
  joinLateAnimals()
@@ -36,13 +39,14 @@ export function newTown(ctx:Context){
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}))
+ const harbor=harborTown(ctx.home)
  let digging:ReturnType<typeof mining>|undefined
  const figures=keepers.map(k=>{const s=town[k.key],x=s.x+k.dx,z=s.z+k.dz,at=group(ctx.home,x/span,(ground('home',0,x,z)??0)/rise+k.y/rise,z/span);at.scale.set(1/span,1/rise,1/span);at.name='shop-keeper-'+k.key;return {...k,x,z,at,figure:undefined as ReturnType<typeof animalFigure>|undefined}})
  const hello=(key:TownKey)=>{const k=keepers.find(k=>k.key===key)!,n=visits.get(key)??0;visits.set(key,n+1);return k.hello[n%k.hello.length]!}
  function scene(key:TownKey){
   let s=scenes.get(key)
   if(!s){
-   s=key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():petShopRoom(ctx.now())
+   s=key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
@@ -54,11 +58,14 @@ export function newTown(ctx:Context){
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},
    mine:(item:string)=>digging?.begin(Number(item.slice(4))),
    pets:(item:string)=>{rack.show(item==='gem'?40:item==='keeper'?undefined:windowSets(ctx.now())[Number(item.slice(4))],item==='keeper'?hello('pets'):undefined)}
+   ,aquarium:(item:string)=>{if(item==='touch')return '말랑말랑! 불가사리가 손가락을 꼭 잡았어.';if(item==='main')ctx.tank.tour();else ctx.tank.open()}
   } satisfies Record<TownKey,(item:string)=>string|void>,
   // One building a frame as it loads, then only the keepers move.
   tick(t:number,p:{x:number,z:number},actor:Actor){
    digging?.leave(actor)
    const next=waiting.shift();if(next){townFront(ctx.home,next);return}
+   if(harbor.build())return
+   harbor.tick(t,p)
    let sculpting=false
    figures.forEach((k,i)=>{
     const d=Math.hypot(p.x-k.x,p.z-k.z);k.at.visible=d<27;if(d>=27)return

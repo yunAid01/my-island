@@ -3,6 +3,7 @@ import {nearGardenLane} from './community.ts'
 import {deck} from './deck.ts'
 import {districtLane} from './harbor-district.ts'
 import {harbor,onPier,rise} from './harbor.ts'
+import {onQuay} from './harbor-town/quay.ts'
 import {marketReserved} from './high-street.ts'
 import {ground} from './journey.ts'
 import {span,spanFor} from './scale.ts'
@@ -34,7 +35,7 @@ export function drySoil(id:Region,seed:number,x:number,z:number,radius=.22){
 // A small allowance includes the stone edging; margin is the prop radius.
 export function homePath(x:number,z:number,margin=0){
  const a=Math.abs(x)
- return districtLane(x,z,1.25+margin)||marketReserved(x,z,.1+margin)||nearGardenLane(x,z,1.2+margin)||
+ return onQuay(x,z)||districtLane(x,z,1.25+margin)||marketReserved(x,z,.1+margin)||nearGardenLane(x,z,1.2+margin)||
   (z>=plazaTree.z-margin&&z<=.3+margin&&a<1.49+margin)||
   (z>=.33*span-margin&&z<=8.57*span+margin&&Math.abs(x-.55*span*Math.sin(z/span/1.5))<1.96-.64*smooth(47,54,z)+margin)||
   Math.hypot(x/(5.96+margin),(z-2.2)/(5.08+margin))<1||Math.hypot(x,z-plazaTree.z)<2.94+margin

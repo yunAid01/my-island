@@ -8,6 +8,7 @@ import {peerLift,type Pose} from '../../world/pair.ts'
 import {jumpHeight} from '../../world/moon.ts'
 import {chosenRare} from '../../world/rare-weapons.ts'
 import {advanceSnack,type Snack} from '../../world/snack.ts'
+import {riverFlow} from '../../world/waterpark-west.ts'
 import {inSwimPose,inSlidePose,waterparkPools,type waterparkRide} from '../../world/waterpark.ts'
 import {waterparkFrame} from '../../render/waterpark.ts'
 import type {Region} from '../../world/terrain.ts'
@@ -47,7 +48,8 @@ type Frame={
 export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live}:Context){
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const beforeX=p.position.x,beforeZ=p.position.z
-  const vx=rooted?0:x+effect.x,vz=rooted?0:z+effect.z
+  const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
+  const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
   const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,scenery):
    advance(id,seed,beforeX,beforeZ,vx,vz,dt,scenery)
   for(const actor of players){

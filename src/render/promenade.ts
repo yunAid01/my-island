@@ -27,12 +27,14 @@ export function promenade(p:T.Group,length:number){
    lamp(p,s*6.94,z)
    lamp(p,s*2.17,z)
   }
-  box(p,shell,s*7.18,.18,s<0?10.8:12,.28,.38,s<0?7.16:9.46)
-  for(const z of s<0?[8.6,12]:[8.6,12,15.4]){
+  // The east side opens onto the aquarium lane, the west onto the lookout.
+  const [mid,run]=s<0?[10.8,7.16]:[13.2,7.06]
+  box(p,shell,s*7.18,.18,mid,.28,.38,run)
+  for(const z of s<0?[8.6,12]:[9.8,12.6,15.4]){
    box(p,shell,s*7.18,.53,z,.4,1.08,.4)
    box(p,brass,s*7.18,1.09,z,.5,.12,.5)
   }
-  box(p,sea,s*7.18,.87,s<0?10.8:12,.1,.12,s<0?7.05:9.35)
+  box(p,sea,s*7.18,.87,mid,.1,.12,run-.11)
   const ring=group(p,s*4.55,.38,s<0?7.04:16.986)
   shape(ring,belt,coral,0,0,0)
   for(let j=0;j<4;j++){

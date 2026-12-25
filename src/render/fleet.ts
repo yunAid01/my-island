@@ -30,7 +30,7 @@ export function fleet(home:Scene,scene:Scene){
  function park(id:Region){
   const b=berths.find(b=>b.id===id)!
   const mount=get(id),root=mount.root
-  root.rotation.set(0,b.x<0?0:Math.PI,0)
+  root.rotation.set(0,Math.PI,0)
   root.position.set(0,0,0)
   // Hold the feathers folded above the gunwale.
   const rate=id==='lava'?4.96:id==='ice'?6.15:id==='squirrel'?2.13:3.4

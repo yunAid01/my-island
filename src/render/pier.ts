@@ -4,6 +4,7 @@ import {approachHeight} from '../world/rail-profile.ts'
 import {islandBanner} from './island-banner.ts'
 import {promenade} from './promenade.ts'
 import {berths} from '../world/marina.ts'
+import {berthRow} from './berth-row.ts'
 import {carve} from './carvings.ts'
 import {rails} from './lunar-train.ts'
 import * as T from 'three'
@@ -57,36 +58,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  }
  if(id==='home'){
   promenade(port,length)
-  for(const b of berths){
-   const deck=group(port,b.x,0,b.z-start)
-   const far=Math.sign(b.x)*3.86
-   if(b.id==='moon'){
-    for(let k=-3;k<=3;k++)box(deck,k%2?wood:grain,0,-.13,k*.42,8.59,.25,.413)
-   }
-   // A narrow finger pier and two piles leave the berth open to the sea.
-   for(let j=-8;j<=8;j++)box(deck,j%2?wood:grain,j*.50,-.54,-3.72,.489,.19,1.02)
-   box(deck,beam,0,-.72,-3.72,8.54,.25,.77)
-   for(const post of [-3.94,0,3.94]){
-    box(deck,beam,post,-3.93,-3.72,.24,8.31,.24)
-    box(deck,trim[b.id],post,.23,-3.72,.36,.16,.36)
-    box(deck,0xffdc83,post,.39,-3.72,.22,.19,.22)
-   }
-   box(deck,beam,far,-3.8,2.65,.239,8.34,.239)
-   box(deck,trim[b.id],far,.28,2.65,.34,.24,.34)
-   carve('spark',deck,0xffea9b,far,.65,2.65,.18,.23,.18)
-   if(b.id!=='moon'){
-    for(const sign of [-1,1]){
-     const line=group(deck,sign*1.44,-.44,-3.72)
-     for(let part=0;part<5;part++){
-      const v=(part+.5)/5
-      const slope=-.69-.47*Math.cos(Math.PI*v)
-      const cord=box(line,0xeac990,0,-1.67*v-.367*Math.sin(Math.PI*v),v*2.99,.06,.06,.627*Math.hypot(1,slope*.81))
-      cord.rotation.x=-Math.atan(slope*.81)
-     }
-    }
-   }
-
-  }
+  berthRow(port,start,trim)
  }
  portStall(port,id,seed)
  batch(g)

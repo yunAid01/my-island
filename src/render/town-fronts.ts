@@ -7,6 +7,7 @@ import {litGlass} from './window-glow.ts'
 import {wallSign,type Kit} from './shop-room.ts'
 import {block,carveOut,melt,sculpt,type Field} from './soft-form.ts'
 import {mix} from './animal-crew.ts'
+import {aquariumFront} from './harbor-town/aquarium-front.ts'
 
 // The outsides of the exchange, the pet shop, the mine and its shop. Each is
 // baked into one mesh, plus its lit glass and one painted sign.
@@ -190,7 +191,7 @@ export function oreCart(seed:number){
  gem(k,0xe2506c,.12,1.12,.16,.2,{ry:.4},.5)
  const m=k.bake('ore-cart');return m
 }
-const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine}
+const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront}
 export function townFront(home:T.Object3D,key:TownKey){
  const s=town[key],root=group(home,s.x/span,(ground('home',0,s.x,s.z+s.d+.4)??0)/rise,s.z/span)
  root.scale.set(1/span,1/rise,1/span);root.name='town-'+key

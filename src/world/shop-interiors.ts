@@ -74,6 +74,9 @@ export const interiors={
   bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
+ aquarium:{name:'꾸익 아쿠아리움',keeper:'해달이',x:8.6,z:9.6,stands:[
+  stand('keeper','해달이에게 물고기 기증하기',-5.3,5.2,1.75,1.05),stand('touch','불가사리 만져 보기',5.3,5.5,1.65,1.1),
+  stand('sea',undefined,-5.25,-.3,3.55,3.5),stand('sea',undefined,5.25,-.3,3.55,3.5),stand('main','메인 수조 크게 보기',0,-9,8.6,1.6)]},
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>

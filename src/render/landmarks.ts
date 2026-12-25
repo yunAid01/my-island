@@ -5,6 +5,7 @@ import {islandTrees} from '../world/island-trees.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {settle} from '../world/community.ts'
 import {coast} from '../world/home.ts'
+import {quayReserved} from '../world/harbor-town/quay.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
@@ -66,7 +67,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
    const w=.16+rnd()*.64
-   if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14)continue
+   if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14||quayReserved(r*Math.cos(a)*span,r*Math.sin(a)*span,w*3.4))continue
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
  }

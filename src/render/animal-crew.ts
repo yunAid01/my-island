@@ -6,7 +6,7 @@ import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece
 // turns about (0, 1.26, 0) and each arm swings from the shoulder.
 export type Animal='raccoon'|'beaver'|'hedgehog'|'squirrel'|'mole'|'gull'|'redpanda'|'penguin'
 // Their neighbours arrive with the later part of the game and join by name.
-export type LateAnimal='owl'|'rabbit'|'badger'
+export type LateAnimal='owl'|'rabbit'|'badger'|'otter'
 export type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
  eye:{x:number,y:number,z:number,r:number},quills?:boolean}
 const fur=new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93})
