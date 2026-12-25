@@ -5,47 +5,16 @@ import {connections} from '../world/island-stories.ts'
 import {friends,bond,friendLine,progress,stages} from '../world/lanterns.ts'
 import {taleStore,type Festival} from './tale-store.ts'
 
-const css=`
-#islandTale{width:min(510px,94vw);max-width:none;max-height:88dvh;inset:auto 0 max(4vh,env(safe-area-inset-bottom));margin:auto;padding:20px;border:0;border-radius:29px;background:#fffae9;color:#493928;box-shadow:0 7px #c9ad78,0 19px 55px #1839344a;letter-spacing:-.03em;word-break:keep-all;overscroll-behavior:contain}
-#islandTale::backdrop{background:linear-gradient(#113a3610,#113a3655)}
-#islandTale .heading,#islandTale .choices{display:flex;align-items:center;gap:9px}
-#islandTale .heading div{flex:1}
-#islandTale h2{font-size:20px;margin:0;color:#226553;line-height:1.3}
-#islandTale .totals{font-size:13px;color:#806746;margin-top:2px}
-#islandTale button{min-height:42px;background:#e4efdb;color:#285b4a;padding:9px 14px;box-shadow:none;font-size:14px;font-weight:750}
-#islandTale button.primary,#islandTale button[aria-pressed=true]{background:#1b7360;color:#fffcea}
-#islandTale .choices{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-#islandTale .choices:empty{display:none}
-#islandTale .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-#islandTale nav{display:contents}
-#islandTale .tabs button{border-radius:14px;font-size:13px;padding:6px 2px}
-#islandTale .links[aria-pressed=false]{color:#814822;background:#f5e2b7}
-#islandTale nav span{display:block;font-size:11px;margin-top:1px}
-#islandTale .intro{font-size:14px;color:#635235;margin:13px 3px}
-#islandTale .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:3px 9px;padding:9px 12px;border-radius:18px;margin:7px 0;background:var(--paper);color:var(--ink);font-size:13px}
-#islandTale .pair:first-child{margin-top:14px}
-#islandTale .pair b{grid-column:1/-1}
-#islandTale .pair button{min-height:40px;color:inherit;background:#ffffffa6;padding:5px;font-size:14px;border-radius:13px}
-#islandTale .pair button:only-of-type{grid-column:1/-1}
-#islandTale article{border-radius:19px;margin:13px 0 10px;padding:14px 17px;background:#f5ead1}
-#islandTale p{margin:5px 0 0;font-size:16px;line-height:1.55}
-#islandTale article+article{margin-top:6px}
-#islandTale .unheard{padding:10px 16px;color:#776747;font-size:14px}
-#islandTale .hint,#islandTale .device{font-size:13px;color:#6e5b40;line-height:1.5}
-#islandTale .device{margin-top:4px;color:#8b4529}
-@media(max-width:440px),(max-height:480px){
- #islandTale{padding:15px}
- #islandTale h2{font-size:18px}
- #islandTale button{padding:9px 11px;font-size:13px}
- #islandTale p{font-size:15px}
- #islandTale .choices{gap:6px}
-}`
+import {taleBookCss} from './tale-book-style.ts'
+import {landmarkJournal} from './landmark-journal.ts'
+import {landmarkEpisodes,type LandmarkEpisode} from '../world/landmark-episodes.ts'
+import {landmarkLayers,landmarkMystery} from '../world/landmark-layers.ts'
 
 type Offer={text:string,run:()=>void}
 export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
- const notes=taleStore(active,undefined,ctx)
+ const notes=taleStore(active,undefined,ctx),landmarks=landmarkJournal(active)
  const style=document.createElement('style')
- style.textContent=css
+ style.textContent=taleBookCss
  const panel=document.createElement('dialog')
  panel.id='islandTale'
  panel.setAttribute('aria-labelledby','taleTitle')
@@ -61,7 +30,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   </svg>
   <div><h2 id="taleTitle">꾸익섬 등불 축제</h2><div class="totals"></div></div>
   <button type="button">닫기</button>
- </div><div class="tabs"><button type="button" data-island="home" style="grid-column:span 2">본섬 · 등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">지난 이야기</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
+ </div><div class="tabs"><button type="button" data-island="home" style="grid-column:span 2">본섬 · 등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">지난 이야기</button><button type="button" data-island="landmarks">명소 기록</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
  <div class="pages" aria-live="polite"></div>
  <div class="hint"></div><div class="device"></div><div class="choices"></div>`
  document.head.append(style)
@@ -95,7 +64,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   }
   pages.append(item)
  }
- function show(clue?:Clue,offer?:Offer){
+ function show(clue?:Clue,offer?:Offer,episode?:LandmarkEpisode){
   reset()
   const notesHere=notes.read()
   const {islands,total,ending,epilogue:bonus}=summary(notesHere)
@@ -128,7 +97,29 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
    actions.replaceChildren()
    tabs.hidden=page==='talk'
    for(const el of tabs.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.island===page))
-   if(page==='talk'&&clue){
+   if(page==='landmarks'){
+    article('발견한 명소 '+landmarks.read().length+'/9','현장에서 이야기를 읽으면 이 기기의 명소 기록에 남아요. 주민 퀘스트와는 별개예요.')
+    for(const entry of Object.values(landmarkEpisodes)){
+     if(landmarks.read().includes(entry.id))button(pages,entry.name+' · '+entry.title,()=>view('landmark:'+entry.id))
+     else article(entry.name,undefined)
+    }
+   }else if(page.startsWith('landmark:')){
+    const entry=Object.values(landmarkEpisodes).find(e=>page==='landmark:'+e.id)
+    if(entry&&landmarks.read().includes(entry.id)){
+     article(entry.name+' · '+entry.title,entry.inscription,entry.story)
+     for(const beat of landmarkLayers(entry.id,notesHere.heard))article(beat.title,beat.text??beat.hint)
+     if(entry.id==='home'){
+      const mystery=landmarkMystery(notesHere.heard)
+      if(mystery.final&&landmarks.finalSeen())article(mystery.final.title,mystery.final.text,mystery.final.reply)
+      else if(mystery.complete)article('연결된 기억 4/4','꾸익섬 광장 나무에 돌아가 마지막 이야기를 읽어 보세요.')
+      else article('연결된 기억 '+mystery.connections+'/4','여덟 섬의 주민 이야기를 듣고 연결된 후일담을 마치면 마지막 장이 열려요.')
+     }
+     article('잠시 생각해 보기',entry.reflection)
+    }
+    else article('아직 방문하지 않은 명소예요.',undefined)
+    get('.device').textContent=landmarks.temporary()?'저장하지 못해 이번 접속 동안만 기록됩니다.':'이 기기에만 저장되는 명소 기록입니다.'
+    button(actions,'명소 기록으로',()=>view('landmarks'))
+   }else if(page==='talk'&&clue){
     article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
     const after=islandAfterword(clue,notesHere.heard)
     if(after)article('다시 만난 뒤 · '+speaker(clue),after)
@@ -224,13 +215,17 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
    number.textContent=c.clues.filter(heard).length+'/4'
    tab.append(number)
   }
-  for(const id of ['home','friends','album'])get('[data-island='+id+']').onclick=()=>view(id)
-  view(clue?'talk':'home')
+  for(const id of ['home','friends','album','landmarks'])get('[data-island='+id+']').onclick=()=>view(id)
+  view(episode?'landmark:'+episode.id:clue?'talk':'home')
   panel.showModal()
  }
  function talk(clue:Clue,offer?:Offer){
   notes.listen(clue)
   show(clue,offer)
  }
- return {talk,heard:(clue:Clue)=>notes.read().heard.includes(clue.key),step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
+ return {talk,landmark:(episode:LandmarkEpisode)=>{
+  landmarks.discover(episode)
+  if(episode.id==='home'&&ctx.where()==='home'&&landmarkMystery(notes.read().heard).complete)landmarks.revealFinal()
+  show(undefined,undefined,episode)
+ },landmarkFinalReady:()=>!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
 }
