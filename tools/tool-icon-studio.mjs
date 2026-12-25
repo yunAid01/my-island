@@ -10,6 +10,9 @@ const code=`
 import * as T from 'three'
 import {carriedTools} from './src/render/carried-tools.ts'
 import {order} from './src/world/bag.ts'
+import {gearPhotos} from './src/render/tool-photo.ts'
+import {gearCode} from './src/world/fishing-gear.ts'
+import {baitModel,floatModel,reelModel,spoolModel} from './src/render/fishing-gear-look.ts'
 import {yardProp} from './src/render/yard-props.ts'
 import {propKinds} from './src/render/prop-photo.ts'
 import {furnitureModel} from './src/render/furniture.ts'
@@ -44,9 +47,9 @@ const {strip,ink}=sheet(order.length)
 // Long thin tools are thickened a little; at 50 px the true rod is a hair.
 const stout={rod:1.9,net:1.35,spear:1.75,shovel:1.3,hammer:1.2,axe:1.2,sword:1.25,can:1}
 const roll={rod:1.2,net:.5,spear:.3,shovel:1.57,hammer:1.35,axe:1.45,sword:.25,can:0}
-order.forEach((tool,i)=>{
+function heldTool(tool,ink,i,gear){
  const scene=new T.Scene(),arm=new T.Group(),kit=carriedTools(arm)
- kit.update(tool,0,0)
+ kit.update(tool,0,0,undefined,gear)
  const grip=kit.grip;grip.removeFromParent();grip.position.set(0,0,0);grip.quaternion.identity()
  const spin=new T.Group(),lean=new T.Group();spin.add(grip);lean.add(spin);scene.add(lean)
  if(tool==='can')lean.rotation.set(.35,-.95,0)
@@ -57,7 +60,8 @@ order.forEach((tool,i)=>{
   lean.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(.68,.7,.22).normalize())
  }
  photograph(scene,lean,ink,i)
-})
+}
+order.forEach((tool,i)=>heldTool(tool,ink,i))
 // Everything that stands on the ground: a three-quarter view from above.
 const props=sheet(propKinds.length+furnishings.length)
 ;[...propKinds.map(k=>()=>yardProp(k)),...furnishings.map((_,i)=>()=>furnitureModel(new T.Group(),i))].forEach((make,i)=>{
@@ -66,7 +70,15 @@ const props=sheet(propKinds.length+furnishings.length)
  stand.add(model);scene.add(stand)
  photograph(scene,stand,props.ink,i)
 })
-window.done=[strip,props.strip].map(c=>[c.toDataURL('image/webp',.72),c.toDataURL('image/png')])
+const gear=sheet(Object.values(gearPhotos).reduce((a,b)=>a+b,0)),plain={rod:0,reel:0,line:0,float:0,bait:0,net:0}
+let cell=0
+for(const [kind,count] of Object.entries(gearPhotos))for(let i=0;i<count;i++,cell++){
+ if(kind==='rod'||kind==='net'){heldTool(kind,gear.ink,cell,gearCode({...plain,[kind]:i}));continue}
+ const scene=new T.Scene(),stand=new T.Group(),model={reel:reelModel,line:spoolModel,float:floatModel,bait:baitModel}[kind](i)
+ stand.rotation.set(kind==='line'?.5:.25,0,0);model.rotation.y={reel:-.75,line:-.4,float:.35,bait:.35}[kind]
+ stand.add(model);scene.add(stand);photograph(scene,stand,gear.ink,cell)
+}
+window.done=[strip,props.strip,gear.strip].map(c=>[c.toDataURL('image/webp',.72),c.toDataURL('image/png')])
 `
 const {outputFiles}=await build({stdin:{contents:code,resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',write:false,logLevel:'error'})
 const browser=await chromium.launch({channel:process.env.CI?undefined:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -76,9 +88,10 @@ try{
  await page.setContent('<!doctype html><body>')
  await page.addScriptTag({type:'module',content:outputFiles[0].text})
  await page.waitForFunction('window.done',null,{timeout:60000})
- const [tools,props]=await page.evaluate('window.done')
+ const [tools,props,gear]=await page.evaluate('window.done')
  for(const [name,[webp,png],about] of [
   ['tool',tools,'the held tools in world/bag.ts order'],
+  ['gear',gear,'fishing tackle in tool-photo.ts gearPhotos order'],
   ['prop',props,'yard props in propKinds order, then furnishings']
  ]){
   if(process.argv[2])await writeFile(process.argv[2]+'/'+name+'s.png',Buffer.from(png.split(',')[1],'base64'))

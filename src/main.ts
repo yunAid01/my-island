@@ -728,7 +728,7 @@ function frame(){
   else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions())
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:task.crop,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&tools[active]!=='rod'&&tools[active]!=='net'?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fishing,
    carpool:convoy.packet(),...hammer.packet(),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})
@@ -863,7 +863,7 @@ function frame(){
  players.forEach((actor,i)=>{
   const distance=walked[i]!+(i===active?moved:0)
   const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
-  actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool))
+  actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool),live&&i!==active?nearbyPeer?.gear:angler.gear())
  })
  const joy=angler.joy()
  players.forEach((actor,i)=>actor.work(i===active?task.action:'',task.action?task.dt:attack,id==='home'?task.crop:id))
@@ -881,7 +881,7 @@ function frame(){
   footprints[i]!(lift)
  })
  players[active].cheer(t,joy.lift,joy.pose)
- const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge)
+ const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge,nearbyPeer?.gear)
  if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
  fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions())
  players[active].snack(residents.snack()??bite)

@@ -23,25 +23,6 @@ def _grip():
         lathe('Cork seam',grain,[(z-.004,r-.002),(z,r+.0012),(z+.004,r-.002)],sides=16,rot=ax,caps=False)
     lathe('End cap',oak,[(-.284,.018),(-.281,.034),(-.268,.047),(-.25,.053)],sides=16,rot=ax)
 
-def reel():
-    _grip()
-    lathe('Winding check',brass,[(.196,.044),(.202,.052),(.216,.052),(.232,.042),(.24,.036)],sides=16,rot=ax)
-    lathe('Fore wrap',red,[(.236,.041),(.243,.0465),(.276,.0455),(.283,.04)],sides=14,rot=ax)
-    # The reel hangs under the seat on a curved foot, the crank to the right.
-    tube('Reel foot',ink,[(0,-.044,.09),(0,-.062,.062),(0,-.086,.035),(0,-.1,.0),(0,-.086,-.035),(0,-.058,-.06)],
-         [.014,.02,.026,.028,.024,.014],8)
-    for z in (-.055,.085):
-        lathe('Seat band',brass,[(z-.017,.052),(z-.012,.0605),(z+.012,.0605),(z+.017,.052)],sides=16,rot=ax)
-    with move((0,-.168,-.002),(0,0,pi/2)):
-        for s in (-1,1):
-            lathe('Side plate',red,[(.05*s,.03),(.05*s,.09),(.056*s,.101),(.068*s,.104),(.079*s,.098),(.088*s,.074),(.092*s,.03)],sides=20)
-            lathe('Plate rim',brass,[(.0465*s,.094),(.052*s,.1055),(.06*s,.1065),(.065*s,.1)],sides=20,caps=False)
-        lathe('Line',cream,[(-.05,.07),(-.032,.077),(0,.079),(.032,.077),(.05,.07)],sides=16)
-        lathe('Hub',brass,[(-.09,.036),(-.1,.034),(-.106,.024),(-.107,.008)],sides=12)
-        tube('Crank',brass,[(0,-.098,0),(0,-.12,.004),(.02,-.128,.018),(.062,-.128,.05)],[.015,.015,.014,.013],8)
-        with move((.062,0,.05)):
-            lathe('Crank knob',oak,[(-.122,.012),(-.132,.022),(-.152,.029),(-.172,.026),(-.182,.012)],sides=12)
-
 def handle():
     _grip()
     # Bamboo swells a little at every node.

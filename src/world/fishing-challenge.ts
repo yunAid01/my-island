@@ -58,13 +58,14 @@ export class FishingChallenge{
  private seed:number
  private sweeps=new Map<number,{lit:readonly number[],gold:number}>()
  private legs:Leg[]
- constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0){
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0){
   this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
   this.start=start
   const spirit=clamp(Number.isFinite(wild)?wild:0,0,1)
-  this.speed=rare?.42+.08*spirit:.26+.06*spirit
+  const pace=rare?.42+.08*spirit:.26+.06*spirit
+  this.speed=pace*(1-clamp(Number.isFinite(lineBonus)?lineBonus:0,0,.12))
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
-  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*this.speed/7)
+  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7)
   this.stamina=this.maxStamina=rare?9:6
   this.seed=seed
   this.legs=course(this.speed,rare,seed,this.duration,spirit)

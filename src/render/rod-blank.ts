@@ -1,10 +1,15 @@
 import * as T from 'three'
 
-// The bending part of a fishing rod: a jointed bamboo blank with thread wraps,
+// The bending part of a fishing rod: a bamboo or polished blank with thread wraps,
 // line guides hanging below it and the line running from the reel to the tip.
 // One tube is reshaped along the solved curve, so joints never open up.
 const sides=9,wraps=[.2,.42,.62,.79,.91] as const,nodes=[.31,.52,.71] as const
 const brass=0xf0b04a,red=0xe4503f,cream=0xfff3d6,tipColor=0xfff7dc
+// `band` is painted between the thread wraps; `girth` scales the shaft.
+export type RodLook={blank:number,tip:number,wrap:number,guide:number,band?:number,bamboo:boolean,girth:number,rough:number,metal:number}
+export type LineLook={colors:readonly number[],width:number}
+const plainRod=(blank:number):RodLook=>({blank,tip:blank,wrap:red,guide:brass,bamboo:true,girth:1,rough:.56,metal:0})
+const cotton:LineLook={colors:[cream],width:1}
 type Ring={u:number,r:number,paint:'blank'|'node'|'wrap'|'tip'}
 const radius=(u:number)=>.0365*(1-u)**1.15+.0095
 function profile(){
@@ -21,7 +26,8 @@ export const rodGuides=wraps
 const guide=new T.TorusGeometry(1,.2,6,14)
 const lineSides=4,stops=wraps.length+2
 
-export function rodBlank(parent:T.Object3D,color:number,reel=new T.Vector3(0,-.2,.07)){
+export function rodBlank(parent:T.Object3D,first:RodLook|number,outlet=new T.Vector3(0,-.2,.07),firstLine=cotton){
+ let look=typeof first==='number'?plainRod(first):first,line=firstLine,reel=outlet
  const rows=rodRings.length,count=rows*sides+1+stops*lineSides
  const position=new Float32Array(count*3),normal=new Float32Array(count*3),paint=new Float32Array(count*3),index:number[]=[]
  for(let i=0;i<rows-1;i++)for(let k=0;k<sides;k++){
@@ -37,20 +43,32 @@ export function rodBlank(parent:T.Object3D,color:number,reel=new T.Vector3(0,-.2
  const geometry=new T.BufferGeometry()
  const place=new T.BufferAttribute(position,3).setUsage(T.DynamicDrawUsage),face=new T.BufferAttribute(normal,3).setUsage(T.DynamicDrawUsage),tint=new T.BufferAttribute(paint,3)
  geometry.setAttribute('position',place);geometry.setAttribute('normal',face);geometry.setAttribute('color',tint);geometry.setIndex(index)
- const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.56}))
+ const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true}))
  mesh.name='rod-blank';mesh.castShadow=true;mesh.frustumCulled=false
- const eyes=new T.InstancedMesh(guide,new T.MeshStandardMaterial({color:brass,roughness:.34,metalness:.25}),wraps.length)
+ const eyes=new T.InstancedMesh(guide,new T.MeshStandardMaterial({roughness:.34,metalness:.25}),wraps.length)
  eyes.name='rod-guides';eyes.frustumCulled=false
  parent.add(mesh,eyes)
- const shade=new T.Color()
- function recolor(next:number){
-  const put=(i:number,c:number,dim=1)=>{shade.setHex(c).multiplyScalar(dim);shade.toArray(paint,i*3)}
-  rodRings.forEach((ring,i)=>{for(let k=0;k<sides;k++)put(i*sides+k,ring.paint==='wrap'?red:ring.paint==='tip'?tipColor:next,ring.paint==='node'?.55:1)})
-  put(cap,tipColor)
-  for(let i=cap+1;i<count;i++)put(i,cream)
+ const shade=new T.Color(),far=new T.Color()
+ // Paint only; the shaft takes its new girth on the next bend.
+ function restyle(next:RodLook,thread=line,from=reel){
+  look=next;line=thread;reel=from
+  mesh.material.roughness=look.rough;mesh.material.metalness=look.metal;eyes.material.color.setHex(look.guide)
+  const put=(i:number)=>shade.toArray(paint,i*3)
+  rodRings.forEach((ring,i)=>{
+   const banded=look.band!==undefined&&ring.paint==='blank'&&Math.floor(ring.u*22)%4===1
+   if(ring.paint==='wrap')shade.setHex(look.wrap)
+   else if(ring.paint==='tip')shade.setHex(tipColor)
+   else{
+    shade.setHex(banded?look.band!:look.blank).lerp(far.setHex(look.tip),ring.u**1.8)
+    if(ring.paint==='node'&&look.bamboo)shade.multiplyScalar(.55)
+   }
+   for(let k=0;k<sides;k++)put(i*sides+k)
+  })
+  shade.setHex(tipColor);put(cap)
+  for(let i=0;i<stops;i++){shade.setHex(line.colors[i%line.colors.length]!);for(let k=0;k<lineSides;k++)put(cap+1+i*lineSides+k)}
   tint.needsUpdate=true
  }
- recolor(color)
+ restyle(look)
  const at=new T.Vector3(),along=new T.Vector3(),up=new T.Vector3(),side=new T.Vector3(),n=new T.Vector3(),slot=new T.Object3D(),basis=new T.Matrix4()
  const thread=Array.from({length:stops},()=>new T.Vector3())
  // Catmull-Rom through the solved joints, with its slope.
@@ -70,10 +88,12 @@ export function rodBlank(parent:T.Object3D,color:number,reel=new T.Vector3(0,-.2
   const frame=(u:number)=>{sample(points,u);up.crossVectors(along,right).normalize();side.crossVectors(up,along).normalize()}
   rodRings.forEach((ring,i)=>{
    frame(ring.u)
+   // Only bamboo swells at its nodes.
+   const r=(ring.paint!=='wrap'&&!look.bamboo?Math.min(ring.r,radius(ring.u)):ring.r)*look.girth
    for(let k=0;k<sides;k++){
     const a=k/sides*Math.PI*2,j=(i*sides+k)*3
     n.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(up,Math.sin(a)).toArray(normal,j)
-    for(let q=0;q<3;q++)position[j+q]=at.getComponent(q)+n.getComponent(q)*ring.r
+    for(let q=0;q<3;q++)position[j+q]=at.getComponent(q)+n.getComponent(q)*r
    }
   })
   at.addScaledVector(along,.006).toArray(position,cap*3);along.toArray(normal,cap*3)
@@ -81,7 +101,7 @@ export function rodBlank(parent:T.Object3D,color:number,reel=new T.Vector3(0,-.2
   thread[0]!.copy(at).addScaledVector(side,reel.x).addScaledVector(up,reel.y).addScaledVector(along,reel.z)
   wraps.forEach((u,i)=>{
    frame(u)
-   const size=.034-.021*u,drop=radius(u)*1.15+size
+   const size=.034-.021*u,drop=radius(u)*1.15*look.girth+size
    slot.position.copy(at).addScaledVector(up,-drop)
    slot.quaternion.setFromRotationMatrix(basis.makeBasis(side,up,along));slot.scale.setScalar(size);slot.updateMatrix()
    eyes.setMatrixAt(i,slot.matrix);thread[i+1]!.copy(slot.position)
@@ -94,12 +114,12 @@ export function rodBlank(parent:T.Object3D,color:number,reel=new T.Vector3(0,-.2
    for(let k=0;k<lineSides;k++){
     const a=k/lineSides*Math.PI*2,j=(cap+1+i*lineSides+k)*3
     n.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(up,Math.sin(a)).toArray(normal,j)
-    for(let q=0;q<3;q++)position[j+q]=p.getComponent(q)+n.getComponent(q)*.0042
+    for(let q=0;q<3;q++)position[j+q]=p.getComponent(q)+n.getComponent(q)*.0042*line.width
    }
   })
   place.needsUpdate=face.needsUpdate=true
  }
- return {mesh,eyes,bend,recolor}
+ return {mesh,eyes,bend,restyle}
 }
 
 // A rod at rest droops a little under its own weight, most of it near the tip.

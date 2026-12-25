@@ -14,9 +14,9 @@ const fight=(o={})=>({lateral:0,heading:1,speed:.3,submerged:false,burst:false,s
 
 test('a fight follows the fish across the water while the bite alone stays put',()=>{
  const {actor,rod,at,obj}=rig()
- rod(actor,'bite',1,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({lateral:-1.05}))
+ rod(actor,'bite',1,0,0,4,'',false,undefined,undefined,fight({lateral:-1.05}))
  const left=at('cast-float')
- rod(actor,'bite',1.1,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({lateral:1.05}))
+ rod(actor,'bite',1.1,0,0,4,'',false,undefined,undefined,fight({lateral:1.05}))
  const right=at('cast-float')
  assert.ok(right.x-left.x>1.6,'fish pulls the float across '+(right.x-left.x))
  assert.ok(Math.abs(right.y)<.3,'the line meets the fish at the surface '+right.y)
@@ -32,9 +32,9 @@ test('a fight follows the fish across the water while the bite alone stays put',
 test('the rod bends further and towards the side the fish runs to',()=>{
  const {actor,rod,obj}=rig()
  const tip=()=>{const m=obj('rod-line'),q=new Vector3(),p=new Vector3();const M=new (m.matrixWorld.constructor)();m.getMatrixAt(7,M);p.setFromMatrixPosition(M);return p}
- rod(actor,'bite',2,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({lateral:0,speed:.1}))
+ rod(actor,'bite',2,0,0,4,'',false,undefined,undefined,fight({lateral:0,speed:.1}))
  const calm=tip()
- rod(actor,'bite',2,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({lateral:1,speed:.9,burst:true}))
+ rod(actor,'bite',2,0,0,4,'',false,undefined,undefined,fight({lateral:1,speed:.9,burst:true}))
  const run=tip()
  assert.ok(run.y<calm.y-.05,'a running fish loads the rod '+calm.y+' '+run.y)
  assert.ok(run.x>calm.x+.03,'the tip leans towards the fish '+calm.x+' '+run.x)
@@ -44,7 +44,7 @@ test('a good strike makes the fish leap clear of the water on a ballistic arc',(
  const {actor,rod,at,obj}=rig()
  const ys=[]
  for(const s of [0,.1,.275,.45,.55,.7]){
-  rod(actor,'bite',3+s,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({strike:s}))
+  rod(actor,'bite',3+s,0,0,4,'',false,undefined,undefined,fight({strike:s}))
   ys.push(at('mystery-fish').y)
  }
  assert.ok(ys[2]>ys[1]&&ys[2]>ys[3],'rises then falls '+ys)
@@ -54,7 +54,7 @@ test('a good strike makes the fish leap clear of the water on a ballistic arc',(
 
 test('a diving fish leaves only its shadow and drags the line under',()=>{
  const {actor,rod,at,obj}=rig()
- rod(actor,'bite',1,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({submerged:true}))
+ rod(actor,'bite',1,0,0,4,'',false,undefined,undefined,fight({submerged:true}))
  assert.equal(obj('mystery-fish').visible,false)
  assert.equal(obj('fight-shadow').visible,true)
  assert.ok(at('cast-float').y<-.3)
@@ -88,7 +88,7 @@ test('the fight camera stands behind the angler and keeps the lane clear of the 
 test('nothing about the hooked fish hints at its species until it is landed',()=>{
  const {actor,rod,obj}=rig(),looks=[]
  for(const [name,color] of [['귤빛돔',0xf48245],['달비늘 고래',0x3355ff]]){
-  rod(actor,'bite',1,0,color,4,name,false,undefined,'basic','basic',0xffffff,fight())
+  rod(actor,'bite',1,0,color,4,name,false,undefined,undefined,fight())
   assert.equal(obj('cast-catch').visible,false)
   const m=obj('mystery-fish')
   looks.push([m.children.map(c=>c.geometry.uuid+c.material.color.getHex()).join(),m.scale.toArray().join()])
@@ -123,7 +123,7 @@ test('the pale fish swims right through the timing spots on screen',async()=>{
   watchFight({x,y,z,yaw:actor.rotation.y,water:0,distance:4+1.3});for(let i=0;i<90;i++)frameFight(lens,.05)
   lens.updateMatrixWorld();const lane=fightLane()
   for(const place of [0,.25,.5,.75,1]){
-   rod(actor,'bite',1,0,0,4,'',false,undefined,'basic','basic',0xffffff,fight({lateral:-(2*place-1)*lane.half}))
+   rod(actor,'bite',1,0,0,4,'',false,undefined,undefined,fight({lateral:-(2*place-1)*lane.half}))
    const p=at('mystery-fish').project(lens)
    assert.ok(Math.abs((p.x+1)/2-(lane.left+(lane.right-lane.left)*place))<.012,aspect+' across '+place)
    assert.ok(Math.abs((1-p.y)/2-lane.y)<.02,aspect+' height '+((1-p.y)/2-lane.y))

@@ -28,7 +28,7 @@ export const interiors={
  fishing:{name:'파도 낚시용품점',keeper:'모래',x:4.5,z:3.7,stands:[
   bar('keeper','모래에게 말 걸기',0,-1.53,-3.7,1.55),
   stand('rod','낚싯대 고르기',-2.75,-2.9,1.02,.3),stand('net','뜰채 고르기',2.75,-2.9,1.02,.3),
-  stand('float','찌와 미끼 고르기',-3.8,.46,.3,1.28),stand('reel','릴 고르기',3.8,.46,.3,1.28)]},
+  stand('float','찌와 미끼 고르기',-3.8,.46,.3,1.28),stand('reel','릴과 줄 고르기',3.8,.46,.3,1.28)]},
  cafe:{name:'별콩 커피',keeper:'짱구',x:5,z:4.1,stands:[
   bar('tea','별콩 라테 사기',-1.55,-1.58,-4.1,.72,price.tea),bar('keeper','짱구에게 말 걸기',0,-1.58,-4.1,.8),bar('cookie','별 쿠키 사기',1.55,-1.58,-4.1,.72,price.cookie),
   stand('table',undefined,-3.3,.7,.95,.5),stand('table',undefined,3.3,.7,.95,.5),stand('beans',undefined,-4.15,-2.75,.6,.9),stand('plant',undefined,4.2,-3.1,.42,.42)]},

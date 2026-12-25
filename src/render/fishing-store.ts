@@ -6,23 +6,22 @@ import {atelierMesh} from './atelier.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
 import {fishingStoreSite} from '../world/fishing-store.ts'
 import {span,rise} from '../world/harbor.ts'
-import {restingRod,rodBlank} from './rod-blank.ts'
+import {restingRod} from './rod-blank.ts'
+import {baitModel,floatModel,fullRod,netRim,reelModel,spoolModel} from './fishing-gear-look.ts'
 import {rods} from '../world/fishing-rods.ts'
-import {tackle} from '../world/fishing-kit.js'
 import {wallSign} from './shop-room.ts'
 const teal=0x307b78,cream=0xffedc9,oak=0xa16a43,ink=0x30545a,brass=0xe5b867
 const cylinder=new T.CylinderGeometry(1,1,1,14),ring=new T.TorusGeometry(1,.14,7,20)
-export function rodSample(parent:T.Group,color:number,x:number,y:number,z:number){
+export function rodSample(parent:T.Group,index:number,x:number,y:number,z:number,reel=0){
  const g=group(parent,x,y,z)
  // The same rod you carry, stood on its butt with the reel to the front.
  const rod=group(g,0,.27,0);rod.rotation.set(-Math.PI/2,0,Math.PI);rod.scale.setScalar(.94)
- rod.add(atelierMesh('reel'));rodBlank(rod,color).bend(restingRod(1.76,-.04),new T.Vector3(1,0,0))
+ fullRod(rod,{rod:index,reel,line:0},restingRod(1.76,-.04))
  g.rotation.z=-.095
 }
-function netSample(parent:T.Group,color:number,x:number,y:number,z:number){
+function netSample(parent:T.Group,index:number,x:number,y:number,z:number){
  const g=group(parent,x,y,z);g.rotation.x=-Math.PI/2;g.scale.setScalar(.72)
- const handle=atelierMesh('handle'),rim=atelierMesh('rim'),lace=atelierMesh('lace')
- rim.material=rim.material.clone();rim.material.color.setHex(color)
+ const handle=atelierMesh('handle'),rim=netRim(index),lace=atelierMesh('lace')
  rim.position.z=lace.position.z=1.58;g.add(handle,rim,lace)
 }
 export function fishingStoreExterior(home:T.Object3D){
@@ -82,25 +81,39 @@ export function gullClerk(parent:T.Object3D,coat=teal){
 }
 export function fishingGoods(parent:T.Object3D){
  const root=group(parent)
+ // Every size and price on show is the piece you would carry out: floats over
+ // baits on the left wall, reels over spools of line on the right.
  for(const s of [-1,1]){
   const shelf=retailShelf(root,2.5,[.32,1.03,1.74],.54);shelf.position.set(s*3.76,0,.46);shelf.rotation.y=-s*Math.PI/2
-  for(let i=0;i<3;i++)for(let k=0;k<2;k++){
-   const item=group(shelf,-.78+i*.78,.37+k*.71,0)
-   shape(item,cylinder,[0xc98c50,0xe5b66e,0x77b5b0][i]! ,0,.20,0,.20,.40,.20)
-   shape(item,cylinder,cream,0,.42,0,.21,.075,.21)
-   box(item,cream,0,.21,.20,.28,.18,.025);box(item,teal,0,.22,.217,.18,.04,.014);priceTag(shelf,item.position.x,.28+k*.71,.34)
+  const across=(i:number)=>-.87+i*.58
+  for(let i=0;i<4;i++){
+   const x=across(i)
+   if(s<0){
+    shape(shelf,cylinder,oak,x,1.83,.05,.17,.07,.17);const float=floatModel(i);float.position.set(x,2.05,.05);float.scale.setScalar(1.15);shelf.add(float)
+    shape(shelf,cylinder,cream,x,1.11,.06,.2,.05,.2);shape(shelf,cylinder,teal,x,1.135,.06,.17,.02,.17)
+    const bait=baitModel(i);bait.position.set(x,1.35,.08);bait.scale.setScalar(1.9);shelf.add(bait)
+   }else{
+    for(const e of [-1,1])box(shelf,oak,x+e*.075,1.96,.0,.035,.36,.09)
+    const reel=reelModel(i);reel.position.set(x,2.2,.02);reel.rotation.y=.5;reel.scale.setScalar(1.12);shelf.add(reel)
+    const line=spoolModel(i);line.position.set(x,1.085,.05);line.scale.setScalar(1.35);line.rotation.y=.3;shelf.add(line)
+   }
+   priceTag(shelf,x,1.69,.34);priceTag(shelf,x,.98,.34)
   }
   for(let i=0;i<3;i++){
-   const reel=atelierMesh('reel');reel.position.set(-.78+i*.78,1.86,.12);reel.scale.setScalar(.9);shelf.add(reel)
-   priceTag(shelf,-.78+i*.78,1.69,.34)
+   const item=group(shelf,-.78+i*.78,.37,0)
+   shape(item,cylinder,[0xc98c50,0xe5b66e,0x77b5b0][i]!,0,.20,0,.20,.40,.20)
+   shape(item,cylinder,cream,0,.42,0,.21,.075,.21)
+   box(item,cream,0,.21,.20,.28,.18,.025);box(item,teal,0,.22,.217,.18,.04,.014);priceTag(shelf,item.position.x,.28,.34)
   }
  }
  const right=group(root,2.75,0,-2.95);right.rotation.y=0
  box(right,oak,0,.15,0,2.03,.26,.5);box(right,oak,0,1.58,-.19,2.03,.10,.17)
- for(let i=0;i<3;i++)netSample(right,tackle.net[i+1]!.color,-.65+i*.65,.28,.1)
+ for(let i=0;i<3;i++)netSample(right,i+1,-.65+i*.65,.28,.1)
  const left=group(root,-2.75,0,-2.95)
  box(left,oak,0,.14,0,2.03,.26,.44);box(left,oak,0,1.58,-.16,2.03,.12,.19)
- for(let i=0;i<7;i++)rodSample(left,[0xab873e,0x6fb69b,0x5089b6,0xc0a6e2,0x8eb464,0xed9a80,0x7f90c1][i]!, -.84+i*.28,.25,.1)
+ // Dearer towards the counter, each with a reel of its own class.
+ const byPrice=[...rods.keys()].sort((a,b)=>rods[a]!.cost-rods[b]!.cost)
+ byPrice.forEach((rod,i)=>rodSample(left,rod,-.84+i*.28,.25,.1,Math.min(3,i>>1)))
  const counter=group(root,0,0,-1.95)
  box(counter,teal,0,.57,0,2.91,1.15,.68);box(counter,oak,0,1.17,0,3.05,.14,.83)
  for(let i=-3;i<=3;i++)box(counter,0x45958b,i*.39,.55,.354,.365,.91,.044)

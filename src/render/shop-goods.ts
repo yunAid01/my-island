@@ -194,7 +194,7 @@ function supplies():ShopScene{
  for(const y of [.5,1.12,1.74]){k.box(oak,-2.75,y,-3.4,2,.07,.5);for(let i=0;i<6;i++){const c=[0xe08b6a,0x7fb4a2,0xe9c274,0x9fb0d6][(i+Math.round(y*2))%4]!;lathe(k,c,-3.55+i*.32,y+.035,-3.36,.85,jar);k.box(cream,-3.55+i*.32,y+.17,-3.225,.15,.11,.012)}}
  for(const e of [-1,1])k.box(dark,-2.75+e*1,1.05,-3.4,.09,2.1,.52)
  root.add(k.bake('supplies-fittings'))
- const rods=group(root);for(let i=0;i<5;i++)rodSample(rods,[0xab873e,0x6fb69b,0x5089b6,0xed9a80,0x8eb464][i]!,2.1+i*.32,.25,-2.88);batch(rods)
+ const rods=group(root);for(let i=0;i<5;i++)rodSample(rods,[0,1,2,5,4][i]!,2.1+i*.32,.25,-2.88);batch(rods)
  wallSign(root,'섬 매점',1.7,.44,0,2.72,-z+.06);wallSign(root,'오늘의 과일',1.5,.34,-2.75,2.62,-z+.06);wallSign(root,'낚시 장비',1.5,.34,2.75,2.62,-z+.06)
  const keeper=person(root,'supplies',0,-2.85)
  return {scene,light,tick:t=>breathe(keeper,t)}

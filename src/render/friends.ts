@@ -191,7 +191,7 @@ export function friend(scene:T.Scene,park:boolean){
    arm.position.set(s*(.36-.05*out),.80+.05*out,.1+.12*out)
    arm.rotation.set(-1.28-.22*out,0,-s*(.52-.4*out))
   })
- },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId){
+ },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string){
   tasting?.hide()
   casting=false
   seated.rig.visible=false;head.rotation.y=0
@@ -219,6 +219,6 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic)
+  held.update(tool,t,swing,relic,gear)
  }}
 }
