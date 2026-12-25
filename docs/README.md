@@ -53,3 +53,5 @@
 - [PC 게임 화면](reviews/assets/play-1100.jpg) · [모바일 게임 화면](reviews/assets/play-390.jpg)
 
 파일럿·기획·검수 문서는 운영 배포 완료를 뜻하지 않습니다. 정확한 검수 및 배포 기준은 공통 작업 규칙과 운영 절차를 따릅니다.
+
+- [4인 동기화 검수 계약](ops/four-player-verification.md)
