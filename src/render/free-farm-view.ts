@@ -1,5 +1,6 @@
 import {Group,InstancedMesh,type Object3D} from 'three'
 import {bed} from './crops.ts'
+import {furrow} from './farm-surfaces.ts'
 import {group,box,batch} from './toys.ts'
 import {ground} from '../world/journey.ts'
 import {stage} from '../world/settlement.ts'
@@ -31,9 +32,7 @@ function fieldSurface(root:Group,region:Region,seed:number,plots:readonly FreePl
   const {p,y}=a,{x,z}=p
   box(root,earth,x,y+.071,z,width,.142,width)
   for(const side of [-1,1]){
-   box(root,ridge,x+side*.414,y+.124,z,.63,.115,2.24)
-   // Light furrow flecks remain subtle when many plots are joined.
-   for(let i=0;i<5;i++)box(root,0x986040,x+side*.414+.19*Math.sin(i*2.4+x),y+.182,z-.86+i*.43,.055,.014,.045)
+   furrow(root,ridge,x+side*.414,y+.124,z,.77,.115,2.24)
   }
   for(const [dx,dz] of axes){
    const b=neighbor(a,dx,dz)
@@ -49,8 +48,8 @@ function fieldSurface(root:Group,region:Region,seed:number,plots:readonly FreePl
    if(dx)strip.rotation.z=Math.atan(slope)
    else strip.rotation.x=-Math.atan(slope)
    if(dz)for(const side of [-1,1]){
-    const furrow=box(root,ridge,midX+side*.414,midY+.124,midZ,.63,.115,len+.015)
-    furrow.rotation.x=-Math.atan(slope)
+    const bank=furrow(root,ridge,midX+side*.414,midY+.124,midZ,.77,.115,len+.015,false)
+    bank.rotation.x=-Math.atan(slope)
    }
    // Edge trim continues along the outside of a joined row. A rail is
    // omitted on interior branches; no artificial divider between crops.
