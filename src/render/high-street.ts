@@ -306,11 +306,11 @@ export function highStreet(home:T.Scene,ctx:Service){
   buy.className='buy';buy.disabled=!!owned||!!locked
   if(!inside)button(actions,'마을 꾸미기',()=>{panel.close();ctx.decorate()})
  }
- function open(i:0|1){
+ function open(i:0|1,selection=0){
   if(panel.open)return
   ctx.reset();panel.classList.toggle('coffee',i===0)
   heading.textContent=shops[i].name;panel.querySelector('.keeper')!.textContent=visitShop(i?'furniture':'cafe');status.textContent='';body.replaceChildren()
-  if(i)catalog(true,0)
+  if(i)catalog(true,Number.isInteger(selection)&&selection>=0&&selection<furnishings.length?selection:0)
   else{
    const index=today<0?duty(Date.now()):today
    const host=bottaHomes[index]!
@@ -329,8 +329,8 @@ export function highStreet(home:T.Scene,ctx:Service){
   }
   panel.showModal()
  }
- return {opened:()=>panel.open,open,tick,nearby(x:number,z:number){
+ return {opened:()=>panel.open,open,tick,nearby(x:number,z:number,enterFurniture?:()=>void){
   const shop=atStore(x,z)
-  if(shop)return {label:shop.name+' 들르기',run:()=>open(shop.id==='cafe'?0:1)}
+  if(shop)return {label:shop.name+(shop.id==='furniture'&&enterFurniture?' 들어가기':' 들르기'),run:()=>shop.id==='furniture'&&enterFurniture?enterFurniture():open(shop.id==='cafe'?0:1)}
  }}
 }

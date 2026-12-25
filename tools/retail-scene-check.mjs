@@ -43,6 +43,12 @@ try{
    await page.screenshot({path:'.local-only/retail-'+phase+'-'+i+'-'+width+'.png'})
    console.log(JSON.stringify({phase,width,shop:shop.id,calls:m.calls,triangles:m.triangles}))
    await page.click('#use')
+   if(i){
+    await page.waitForSelector('#game[data-retail="furniture-store"]')
+    await page.keyboard.down('ArrowUp')
+    try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+    await page.click('#use')
+   }
    const dialog=page.locator('#highStreet[open]')
    await dialog.waitFor()
    await page.screenshot({path:'.local-only/retail-dialog-'+phase+'-'+i+'-'+width+'.png'})
@@ -62,6 +68,7 @@ try{
     const result=await page.evaluate(()=>window.review.stock())
     assert.equal(result.miles,prev.miles-65);assert.equal(result.furniture.filter(n=>n===1).length,(prev.furniture??[]).filter(n=>n===1).length+1)
     await page.evaluate(()=>document.querySelector('#highStreet').close())
+    await page.click('#fishingStoreExit')
     await page.reload()
     await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
     assert.deepEqual(await page.evaluate(()=>window.review.stock()),result)

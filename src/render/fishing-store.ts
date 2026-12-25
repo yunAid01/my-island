@@ -9,6 +9,9 @@ import {span,rise} from '../world/harbor.ts'
 import {rods} from '../world/fishing-rods.ts'
 import {tackle} from '../world/fishing-kit.js'
 import type {IndoorView} from './roommates.ts'
+import {furnitureShowroom} from './furniture-showroom.ts'
+import {showroomBounds,showroomClear,showroomEntry,showroomTarget} from '../world/furniture-showroom.ts'
+import {furnishings} from '../world/furniture.ts'
 const teal=0x307b78,cream=0xffedc9,oak=0xa16a43,ink=0x30545a,brass=0xe5b867
 const cylinder=new T.CylinderGeometry(1,1,1,14),ring=new T.TorusGeometry(1,.14,7,20)
 function sign(parent:T.Group,text:string,w:number,h:number,x:number,y:number,z:number){
@@ -145,8 +148,9 @@ function interiorScene(){
  return scene
 }
 const sceneGroup=(scene:T.Scene)=>group(scene)
-export function fishingStore(outsideScene:T.Scene,reset:()=>void,shop:()=>void){
- let scene:T.Scene|undefined,actor:T.Group|undefined
+export function fishingStore(outsideScene:T.Scene,reset:()=>void,shop:()=>void,openFurniture?:(index?:number)=>void){
+ let scene:T.Scene|undefined,actor:T.Group|undefined,fishingScene:T.Scene|undefined,showroom:ReturnType<typeof furnitureShowroom>|undefined
+ let kind:'fishing-store'|'furniture-store'='fishing-store'
  const camera=new T.PerspectiveCamera(42,1,.1,65),outside=new T.Vector3();let yaw=0
  const hud=document.getElementById('game')!,useButton=document.getElementById('use')!
  const style=document.createElement('style');style.textContent='#game.fishing-store-open .roomPlay{display:none}@media(max-width:550px){#game.fishing-store-open #fishingStoreHint{top:66px!important;max-width:86vw!important;width:max-content!important}}';document.head.append(style)
@@ -154,34 +158,63 @@ export function fishingStore(outsideScene:T.Scene,reset:()=>void,shop:()=>void){
  const hint=document.createElement('output');hint.id='fishingStoreHint';hint.hidden=true;hint.style.cssText='position:absolute;top:14px;left:50%;transform:translateX(-50%);max-width:48vw;text-align:center;background:#fff4d8;color:#30545a;padding:10px;border-radius:15px;font-weight:700;z-index:11;pointer-events:none';hud.append(hint)
  function prompts(){
   if(!actor)return
+  if(kind==='furniture-store'&&showroom){
+   showroom.refresh()
+   const selected=showroomTarget(actor.position.x,actor.position.z,showroom.display())
+   showroom.select(selected?.kind==='display'?selected.slot:-1)
+   useButton.hidden=!selected
+   const label=selected?.kind==='display'?furnishings[selected.index]!.name+' 살펴보기':'철수에게 말 걸기'
+   if(useButton.textContent!==label)useButton.textContent=label
+   const text=selected?.kind==='display'?furnishings[selected.index]!.price+'마일 · 진열 가구':selected?'철수 · 원하는 가구를 골라 봐!':'나뭇결 가구점 · 진열 가구 가까이 걸어가 봐'
+   if(hint.textContent!==text)hint.textContent=text
+   return
+  }
   const near=nearShopClerk(actor.position.x,actor.position.z)
   useButton.hidden=!near;if(useButton.textContent!=='모래에게 말 걸기')useButton.textContent='모래에게 말 걸기'
   const text=near?'어서 와! 장비가 필요하니?':'파도 낚시용품점 · 계산대로 걸어가 봐';if(hint.textContent!==text)hint.textContent=text
  }
- function enter(root:T.Group){
+ function enter(root:T.Group,store:'fishing-store'|'furniture-store'='fishing-store'){
   if(actor)return
-  scene??=interiorScene();reset();actor=root;outside.copy(root.position);yaw=root.rotation.y
-  scene.add(root);root.position.set(0,0,2.5);root.rotation.y=Math.PI;hud.classList.add('indoors','fishing-store-open');exitButton.hidden=hint.hidden=false;prompts()
+  if(store==='furniture-store'&&!openFurniture)return
+  kind=store
+  if(kind==='furniture-store'){showroom??=furnitureShowroom();showroom.refresh();scene=showroom.scene}
+  else{fishingScene??=interiorScene();scene=fishingScene}
+  reset();actor=root;outside.copy(root.position);yaw=root.rotation.y
+  scene.add(root);root.position.set(0,0,kind==='furniture-store'?showroomEntry.z:2.5);root.rotation.y=Math.PI
+  hud.classList.add('indoors','fishing-store-open');hud.dataset.retail=kind;exitButton.hidden=hint.hidden=false;camera.userData.aspect=undefined;prompts()
  }
  function exit(){
   if(!actor||document.querySelector('dialog[open]'))return
   outsideScene.add(actor);actor.position.copy(outside);actor.rotation.y=yaw;actor=undefined
-  hud.classList.remove('indoors','fishing-store-open');exitButton.hidden=hint.hidden=true;useButton.hidden=true;reset()
+  hud.classList.remove('indoors','fishing-store-open');delete hud.dataset.retail;exitButton.hidden=hint.hidden=true;useButton.hidden=true;reset()
  }
  exitButton.onclick=exit
- function use(){if(actor&&nearShopClerk(actor.position.x,actor.position.z)&&!document.querySelector('dialog[open]')){reset();shop()}}
+ function use(){
+  if(!actor||document.querySelector('dialog[open]'))return
+  if(kind==='furniture-store'&&showroom){
+   showroom.refresh()
+   const target=showroomTarget(actor.position.x,actor.position.z,showroom.display())
+   if(target){reset();openFurniture?.(target.kind==='display'?target.index:undefined)}
+  }else if(nearShopClerk(actor.position.x,actor.position.z)){reset();shop()}
+ }
  function update(x:number,z:number,dt:number){
   if(!actor||document.querySelector('dialog[open]'))return 0
   const p=actor.position,len=Math.max(1,Math.hypot(x,z)),speed=3.5*Math.min(dt,.05)/len
-  const nx=T.MathUtils.clamp(p.x+x*speed,-2.85,2.85),nz=T.MathUtils.clamp(p.z+z*speed,-1.05,2.85)
+  const bounds=kind==='furniture-store'?showroomBounds:{x:2.85,minZ:-1.05,maxZ:2.85}
+  const nx=T.MathUtils.clamp(p.x+x*speed,-bounds.x,bounds.x),nz=T.MathUtils.clamp(p.z+z*speed,bounds.minZ,bounds.maxZ)
   const moved=Math.hypot(nx-p.x,nz-p.z);p.set(nx,0,nz);if(moved>.001)actor.rotation.y=Math.atan2(x,z)
   prompts();return moved
  }
  function draw(renderer:T.WebGLRenderer){
   const canvas=renderer.domElement,aspect=Math.max(.45,canvas.clientWidth/Math.max(1,canvas.clientHeight))
-  if(camera.userData.aspect!==aspect){camera.userData.aspect=aspect;camera.aspect=aspect;camera.position.set(aspect<.85?1.2:2.1,aspect<.85?19.1:10.7,aspect<.85?21.4:12.1);camera.lookAt(0,.65,-.1);camera.updateProjectionMatrix()}
+  if(camera.userData.aspect!==aspect){
+   camera.userData.aspect=aspect;camera.aspect=aspect
+   const furniture=kind==='furniture-store'
+   camera.position.set(aspect<.85?1.2:2.1,aspect<.85?(furniture?21.4:19.1):(furniture?12.5:10.7),aspect<.85?(furniture?23.2:21.4):(furniture?14.1:12.1))
+   camera.lookAt(0,.65,-.1);camera.updateProjectionMatrix()
+  }
   renderer.render(scene!,camera)
  }
- function view():IndoorView{return {key:'fishing-store',scene:scene!,camera,actor:actor!,clear:shopClear,focus:!!document.querySelector('dialog[open]')}}
+ function view():IndoorView{return {key:kind,scene:scene!,camera,actor:actor!,clear:kind==='furniture-store'?showroomClear:shopClear,focus:!!document.querySelector('dialog[open]')}}
  return {enter,exit,use,update,draw,view,inside:()=>!!actor}
 }

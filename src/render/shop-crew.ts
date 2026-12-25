@@ -10,10 +10,7 @@ export function visitShop(key:ShopCrewKey){
  visits.set(key,n+1)
  return shopGreeting(key,n)
 }
-export function shopCrewView(home:T.Scene){
- const actors=Object.entries(shopCrew).map(([id,d],i)=>{
-  const anchor=group(home,d.x/span,d.y/rise,d.z/span)
-  anchor.scale.set(1/span,1/rise,1/span);anchor.name='shop-keeper-'+id
+function keeper(anchor:T.Group,d:(typeof shopCrew)[ShopCrewKey],i:number){
   const model=group(anchor);model.scale.setScalar(.72)
   const body=group(model),skin=i===4?0xffd7a8:0xffe0b7
   const head=group(body,0,1.26,0),face=group(head)
@@ -51,6 +48,19 @@ export function shopCrewView(home:T.Scene){
    batch(arm);arm.rotation.z=s*.13;return arm
   })
   return {anchor,model,head,eyes,arms,d,i}
+}
+export function indoorShopKeeper(parent:T.Object3D,key:ShopCrewKey){
+ const anchor=group(parent)
+ anchor.name='indoor-shop-keeper-'+key
+ const actor=keeper(anchor,shopCrew[key],Object.keys(shopCrew).indexOf(key))
+ actor.model.scale.setScalar(1)
+ return anchor
+}
+export function shopCrewView(home:T.Scene){
+ const actors=Object.entries(shopCrew).map(([id,d],i)=>{
+  const anchor=group(home,d.x/span,d.y/rise,d.z/span)
+  anchor.scale.set(1/span,1/rise,1/span);anchor.name='shop-keeper-'+id
+  return keeper(anchor,d,i)
  })
  function tick(t:number,p:{x:number,z:number}){
   for(const {anchor,model,head,eyes,arms,d,i} of actors){

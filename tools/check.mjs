@@ -602,6 +602,10 @@ try{
   await checkNewActivities(page,width)
   await page.click('#play')
   await page.click('#visitFurniture')
+  await page.waitForSelector('#game[data-retail="furniture-store"]',{timeout:90000})
+  await page.keyboard.down('ArrowUp')
+  try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+  await page.click('#use')
   const store=page.locator('#highStreet[open]')
   await store.waitFor({timeout:90000})
   const shelf=store.getByRole('combobox')
@@ -616,6 +620,7 @@ try{
   await store.getByRole('button',{name:'마을 소품'}).click()
   assert.ok(await shelf.locator('option').count()>0)
   await store.getByRole('button',{name:'닫기'}).click()
+  await page.click('#fishingStoreExit')
   assert.deepEqual(errors,[])
   await page.close()
  }
