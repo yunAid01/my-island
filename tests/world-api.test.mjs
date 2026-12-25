@@ -80,6 +80,7 @@ test('nine synthetic seats, independent world access, saves, garden, mail and ca
   assert.equal(r.data.state.home.miles,100+i)
  }
  assert.equal(rows.size,6)
+ for(const tok of [a0,a1,a2,a3,b0,b1,b2])assert.equal((await call(tok,{op:'post'})).code,403)
  const beds=Array.from({length:4},()=>({dug:false,crop:-1,watered:-1}))
  assert.equal((await call(a0,{op:'seed',plots:beds},garden)).code,200)
  assert.equal((await call(b0,{op:'read'},garden)).data.revision,0)
@@ -111,4 +112,16 @@ test('production cannot enter or accept pilot token even with pilot env flag',as
   assert.equal((await enter(gang,0)).code,503)
   assert.equal((await call(token(r),{op:'load'})).code,401)
  }finally{process.env.VERCEL_ENV=old;delete process.env.ISLAND_SAVE_KEY}
+})
+test('non-couple legacy experimental post is hidden and survives unrelated profile save',async t=>{
+ const {enter,call,token,rows}=setup(t)
+ const a0=token(await enter(gang,0))
+ const oldPost={letters:[{id:'0-'+randomUUID(),text:'old hidden synthetic post',time:100}]}
+ rows.set(gang+':0',{revision:1,state:{...state(0,102),post:oldPost}})
+ assert.equal((await call(a0,{op:'post'})).code,403)
+ assert.equal((await call(a0,{op:'load'})).data.state.post,undefined)
+ assert.equal((await call(a0,{op:'save',revision:1,state:{...state(0,102),post:oldPost}})).code,400)
+ assert.equal((await call(a0,{op:'save',revision:1,state:state(0,102)})).code,200)
+ assert.equal((await call(a0,{op:'load'})).data.state.post,undefined)
+ assert.deepEqual(rows.get(gang+':0').state.post,oldPost)
 })

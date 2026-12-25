@@ -3,6 +3,7 @@ import {validWorldSeat} from './world-membership.js'
 
 const success={code:200,data:{ok:true}},invalid={code:400}
 export async function villageMail(key,player,body,member=null){
+ if(!Number.isInteger(player)||player<0||player>3||member&&(member.role!==player||!validWorldSeat(member.world,player)))return {code:403}
  const {op,id}=body
  const size=Object.keys(body).length
  if(op==='villageRead'){
