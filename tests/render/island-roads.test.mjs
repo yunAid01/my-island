@@ -48,3 +48,17 @@ test('decorative pearl domes leave the deep village walking lanes and doorsteps 
   assert.ok(!roads.near(dome.position.x*span,dome.position.z*span,dome.scale.x*span+1.65))
  }
 })
+
+test('road paint fades before reaching wet or steep ground, while deep village keeps its elevation rule',()=>{
+ for(const id of ['home','lava','sky','deep']){
+  const mask=new T.DataTexture(new Uint8Array(4),1,1)
+  const {mat}=surface(id,mask)
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>\n#include <emissivemap_fragment>'}
+  mat.onBeforeCompile(shader)
+  assert.match(shader.fragmentShader,/roadSlope=1\.-smoothstep\(\.32,\.72,landSlope\)/)
+  assert.match(shader.fragmentShader,/coverage\*=roadGround/)
+  if(id==='deep')assert.match(shader.fragmentShader,/float roadDry=1\./)
+  else assert.match(shader.fragmentShader,/float roadDry=smoothstep/)
+  mat.dispose()
+ }
+})

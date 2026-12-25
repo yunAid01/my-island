@@ -87,8 +87,8 @@ export function fishing(scene:T.Scene,ctx:Context){
  const overlay=challengeOverlay(hud,press,cancel)
  const busy=()=>!!cast||end>ctx.now()
  function cancel(){
-  watchFight()
   pendingWhale=undefined
+  watchFight()
   challenge=null;candidate=undefined;struck=-1;overlay.hide()
   net=false;cast=null;end=0;catchAge=-1;packet=undefined;insect=undefined
   ctx.reset()
@@ -292,7 +292,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    if(challenge||cast&&phase!=='cast')watchFight({x:p.x,y:p.y,z:p.z,yaw,water:level,distance:distance+fightReach})
 
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
-   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,castGear.rodId,castGear.floatId,net?equippedTackle(ctx.inventory(),'net').color:0xffffff,challenge?fightState(challenge,t):undefined)
+   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,castGear.rodId,castGear.floatId,net?equippedTackle(ctx.inventory(),'net').color:0xffffff,challenge&&candidate?fightState(challenge,t):undefined)
    if(cast&&!challenge){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint

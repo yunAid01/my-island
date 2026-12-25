@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Raycaster,Scene,Vector3} from 'three'
-import {cottageShell} from '../../src/render/cottage-shell.ts'
+import {cottageShell,cottageLighting} from '../../src/render/cottage-shell.ts'
+
+import {cottageFloorMaterial} from '../../src/render/cottage-floor.ts'
 
 const ids=['kang','park-pup','min','hyoseon','hyerin']
 function room(id){
@@ -55,4 +57,17 @@ test('distinct woven motifs share assets between repeated visits and stay within
   assert.ok(first.getObjectByName('cottage-key').intensity>0)
  }
  assert.equal(patterns.size,ids.length)
+})
+
+test('oiled wood atlas is cached, both day and night are readable and night warms the rear boards',()=>{
+ const day=cottageFloorMaterial(false),night=cottageFloorMaterial(true)
+ assert.equal(cottageFloorMaterial(false),day);assert.equal(cottageFloorMaterial(true),night)
+ assert.notEqual(day,night);assert.equal(day.map.image.width,512);assert.equal(day.map.image.height,512)
+ assert.notDeepEqual(day.map.image.data,night.map.image.data)
+ assert.ok(day.map.generateMipmaps&&night.map.generateMipmaps)
+ const noon=cottageLighting(Date.UTC(2026,11,25,3)),dawn=cottageLighting(Date.UTC(2026,11,24,20))
+ assert.equal(noon.night,false);assert.equal(dawn.night,true)
+ assert.ok(dawn.key<noon.key&&dawn.key>=1&&dawn.fill>=.8)
+ const color=night.map.image.data
+ assert.ok(color.every(Number.isFinite));assert.ok(color.some((v,i)=>i%4===3&&v===255))
 })

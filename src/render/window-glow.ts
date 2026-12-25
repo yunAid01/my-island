@@ -21,6 +21,7 @@ export function litGlass(mesh:T.Mesh,color:number,day=0,night=.92){
 }
 export function windowGlow(night:number){
  level.value=night
+ beam.visible=night>.001
  for(const {material,day,night:lit} of panes.values())material.emissiveIntensity=day+(lit-day)*night
 }
 
@@ -28,13 +29,14 @@ export function windowGlow(night:number){
 // receives a shadow, and costs nothing by day because it is not drawn.
 const spill=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
 const beam=new T.ShaderMaterial({
- uniforms:{level},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ uniforms:{level},visible:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
  vertexShader:'varying vec2 p;void main(){p=vec2(uv.x*2.-1.,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float level;varying vec2 p;
  void main(){
   float away=p.y;
-  float two=exp(-pow((abs(p.x)-.36*(1.+.25*away))/(.2+.16*away),2.));
+  float offset=(abs(p.x)-.36*(1.+.25*away))/(.2+.16*away);
+  float two=exp(-offset*offset);
   float glow=level*.42*two*smoothstep(0.,.1,away)*pow(1.-away,1.5);
   gl_FragColor=vec4(1.,.63,.26,glow);
   #include <colorspace_fragment>

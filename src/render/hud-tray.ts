@@ -74,4 +74,10 @@ export function hudTray(){
   open(false);more.focus()
  },true)
  mark();open(pinned)
+ let wasOpen=false
+ return {scenic(on:boolean){
+  // A temporary scenic view must never undo the user's persisted pin.
+  if(on){wasOpen=shown();open(false)}
+  else open(wasOpen)
+ }}
 }

@@ -44,7 +44,7 @@ try{
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
   await page.setContent('<body style="margin:0"></body>')
   await page.addScriptTag({content:outputFiles[0].text})
-  for(const [id,kind] of [['home','coast'],['home','grass'],['amazon','coast'],['desert','coast'],['ice','coast']]){
+  for(const [id,kind] of [['home','coast'],['home','grass'],['amazon','coast'],['desert','coast'],['ice','coast'],['lava','coast']]){
    const {image,...stats}=await page.evaluate(([id,kind])=>window.capture(id,kind),[id,kind])
    await writeFile(out+'/'+id+'-'+kind+'-'+width+'.png',Buffer.from(image,'base64'))
    metrics.push({id,kind,width,height,...stats})

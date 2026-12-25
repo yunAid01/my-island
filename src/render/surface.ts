@@ -163,9 +163,13 @@ export function surface(id:Region,mask?:T.DataTexture){
     float kerb=(1.-smoothstep(.27-aa,.27+aa,lane));
     vec3 lip=stone*mix(.8,1.13,smoothstep(.15,.22,lane))*(1.-.2*smoothstep(.235,.27,lane));
     vec3 pathInk=mix(bricks*(1.-.24*(1.-smoothstep(.27,.34,lane))),lip,kerb);
+    // Mask width must not bleed over steep ledges or into the wet coast.
     float coverage=smoothstep(.15-aa,.15+aa,lane);
-    diffuseColor.rgb*=1.-.3*smoothstep(.05,.15,lane);
-    ${id==='sky'?'coverage*=smoothstep(-.18,.0,landHeight);':''}
+    float roadSlope=1.-smoothstep(.32,.72,landSlope);
+    float roadDry=${id==='deep'?'1.':id==='sky'?'smoothstep(-.18,.0,landHeight)':'smoothstep(-.58,-.29,landHeight)'};
+    float roadGround=roadSlope*roadDry;
+    coverage*=roadGround;
+    diffuseColor.rgb*=1.-.3*smoothstep(.05,.15,lane)*roadGround;
     diffuseColor.rgb=mix(diffuseColor.rgb,pathInk,coverage);
     ${id==='lava'?'ember*=1.-coverage;':''}
    `:''}

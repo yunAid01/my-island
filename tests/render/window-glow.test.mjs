@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Mesh,BoxGeometry,Scene,Vector3} from 'three'
-import {litGlass} from '../../src/render/window-glow.ts'
+import {litGlass,windowGlow} from '../../src/render/window-glow.ts'
 import {daylight} from '../../src/render/daylight.ts'
 import {clouds} from '../../src/render/clouds.ts'
 import {community} from '../../src/render/community.ts'
@@ -25,6 +25,10 @@ test('light on the lawn never casts a shadow',()=>{
  const spills=root.getObjectByName('window-spills')
  assert.ok(spills.children.length>=5)
  for(const m of spills.children)assert.ok(!m.castShadow&&m.material.transparent&&!m.material.depthWrite)
+ windowGlow(0);assert.ok(spills.children.every(m=>!m.material.visible))
+ windowGlow(1);assert.ok(spills.children.every(m=>m.material.visible))
+ assert.match(spills.children[0].material.fragmentShader,/exp\(-offset\*offset\)/)
+ windowGlow(0)
 })
 test('each lava crossing gets a bridge that rests on the ground',()=>{
  for(const seed of [0,1]){

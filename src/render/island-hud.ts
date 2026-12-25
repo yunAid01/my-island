@@ -15,6 +15,7 @@ export function islandHud(){
  style.textContent=paper
  document.head.append(style)
  const game=document.getElementById('game'),left=document.getElementById('leftHUD')
+ let tray:ReturnType<typeof hudTray>|undefined
  if(game&&left&&!document.getElementById('scenicHud')){
   const toggle=document.createElement('button')
   toggle.type='button'
@@ -24,6 +25,7 @@ export function islandHud(){
   toggle.setAttribute('aria-label','산책 시야로 전환 · 메뉴 버튼 접기')
   toggle.onclick=()=>{
    const compact=game.classList.toggle('scenicHud')
+   tray?.scenic(compact)
    toggle.setAttribute('aria-pressed',String(compact))
    toggle.setAttribute('aria-label',compact?'전체 메뉴 펼치기':'산책 시야로 전환 · 메뉴 버튼 접기')
    toggle.textContent=compact?'메뉴 펼치기':'산책 시야'
@@ -36,7 +38,7 @@ export function islandHud(){
   el.style.setProperty('--stamp','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
   el.classList.add('stamp')
  }
- hudTray()
+ if(game?.querySelector?.('.islandDock')&&!document.getElementById('hudTray'))tray=hudTray()
 }
 const paper=`
 #game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 2px 0 #cfb58e80,0 5px 14px #3a2a1833;--sz:64px;--art:38px}
