@@ -2,6 +2,7 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
+import {sceneImports} from './look-review/scene-imports.mjs'
 // Same camera, seed, clock and quality before and after a finish pass:
 //   node tools/finish-look-review.mjs before
 //   node tools/finish-look-review.mjs after
@@ -9,41 +10,7 @@ import {createServer} from 'node:http'
 const label=process.argv[2]??'after',only=process.argv[3],hour=process.argv[4]
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid review label')
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
-import * as T from 'three'
-import {landscape} from './src/render/land.ts'
-import {islandForest} from './src/render/island-forest.ts'
-import {islandTrees} from './src/world/island-trees.ts'
-import {expeditionScale} from './src/world/scale.ts'
-import {daylight} from './src/render/daylight.ts'
-import {village} from './src/render/village.ts'
-import {breeze} from './src/render/breeze.ts'
-import {plazaFir} from './src/render/plaza-fir.ts'
-import {highStreet} from './src/render/high-street.ts'
-import {interior} from './src/render/room.ts'
-import {friend} from './src/render/friends.ts'
-import {themePark} from './src/render/theme-park.ts'
-import {selectGuestStorage} from './src/render/island-storage.ts'
-import {settlement} from './src/world/settlement.ts'
-import {settlementView} from './src/render/settlement-view.ts'
-import {meadowView} from './src/render/meadow.ts'
-import {bedSites} from './src/world/meadow.ts'
-import {rise,span} from './src/world/harbor.ts'
-import {community} from './src/render/community.ts'
-import {waymarks} from './src/render/island-roads.ts'
-import {landmarks} from './src/render/landmarks.ts'
-import {skyline} from './src/render/skyline.ts'
-import {skyGarden} from './src/render/sky.ts'
-import {islandPaths} from './src/world/island-paths.ts'
-import {ground} from './src/world/journey.ts'
-import {homeHeight,groves} from './src/world/home.ts'
-import {grovePlanting} from './src/world/tree-footprint.ts'
-import {marketLane} from './src/world/high-street.ts'
-import {fishingPool} from './src/render/pond.ts'
-import {pier} from './src/render/pier.ts'
-import {islandVerge3d} from './src/render/island-verge.ts'
-import {life} from './src/render/life.ts'
-import {harbor} from './src/world/harbor.ts'
-let now=Date.parse('2026-12-24T03:00Z')
+${sceneImports}let now=Date.parse('2026-12-24T03:00Z')
 Date.now=()=>now
 selectGuestStorage(0)
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})

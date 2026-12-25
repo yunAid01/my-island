@@ -10,8 +10,7 @@ import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/farming/field-shortcut.ts'
-import {regionPlots} from '../world/farming/free-farm.ts'
-import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
+import {regionPlots,type FieldDirection,type Point} from '../world/farming/free-farm.ts'
 import {freeFarmView} from './farming/free-farm-view.ts'
 import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
 import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/farming/meadow.ts'
@@ -26,7 +25,7 @@ import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
 import {villageDecor} from './village-decor.ts'
-import {propPhoto} from './prop-photo.ts'
+import {decorEntries} from './workshop/decor-entries.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
 import {market,shop} from './market.ts'
@@ -150,15 +149,7 @@ export function workshop(ctx:Host){
   }})
  function yardButton(host:HTMLElement){
   if(!ctx.onHome())return
-  const entry=document.createElement('button')
-  entry.id='openYard'
-  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
-  entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
-  const village=document.createElement('button')
-  village.id='openDecor'
-  village.innerHTML=propPhoto('fir')+'마을 꾸미기'
-  village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
-  host.querySelector('h3')!.after(entry,village)
+  decorEntries(host,()=>yard.show(),()=>decor.show())
  }
  function spend(type:'cast'|'loot'|'letter',i=0,miles?:number){
   if(type==='cast'&&ctx.profile?.locked())return false
