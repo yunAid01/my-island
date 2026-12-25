@@ -1,6 +1,7 @@
 import {spanFor} from '../world/scale.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
+import {skyBank} from '../world/island-verge.ts'
 import {trailTexture} from './island-roads.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
 import {waterfall} from './waterfall.ts'
@@ -10,6 +11,7 @@ import {peaks,rim} from '../world/sky.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {mesa} from './mesa.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
+import {boulderGeometry} from './island-monuments.ts'
 
 export function skyGarden(parent:T.Object3D,seed:number){
  const span=spanFor('sky')
@@ -17,9 +19,10 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const forge=forgeSite('sky',seed)
  const roads=islandPaths('sky',seed),mask=trailTexture('sky',seed)
  const props=group(parent)
+ const dryBank=skyBank(seed)
  const retreat=retreatSites('sky',seed),landmark=skylineSite('sky',seed)
  const trunk=new T.CylinderGeometry(.72,1,1,9)
- const stone=new T.DodecahedronGeometry(1,0)
+ const stone=boulderGeometry()
  const hoop=new T.TorusGeometry(1,.085,8,48)
  let n=seed+123
  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
@@ -42,14 +45,8 @@ export function skyGarden(parent:T.Object3D,seed:number){
     for(let k=0;k<len;k++)
      oval(edge,k%2?0x297b5a:0x539f43,.15*Math.sin(k),-.21*k,.1*Math.cos(k),.115,.195,.14)
    }
-   const b=rand()*.72+.13
-   if((b<.54&&x!==-1&&h<4)||(b<.43&&x===-1))continue
-   const fx=b*d*Math.cos(a),fz=b*d*Math.sin(a)
-   if(falls&&Math.abs(fx)<r*.155+.12&&fz>0||reserved(fx,fz))continue
-   const dy=.12*Math.sin(1.6*fx+phase+Math.cos(2*fz))*Math.sin(2.3*fz)+.045*Math.cos(fx*5+fz)
-   const flower=group(g,fx,.14-.13*b**4+dy*b,fz)
-   for(let k=0;k<3;k++)
-    oval(flower,j%3?0xffdf66:0xff817c,.12*Math.cos(k*2.1),.02,.12*Math.sin(k*2.1),.084)
+   // The lawn flowers moved to the island verges; their draw keeps the stream.
+   rand()
   }
   // Harvestable trees now live in islandForest. Preserve the seeded streams,
   // bridge colours and flower positions after retiring the five old props.
@@ -86,7 +83,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
     const a=Math.PI/2+.044*i
     end=Math.max(end,r*rim(a,phase)*Math.sin(a))
    }
-   const river=waterfall(width,end+.06,h,time,!temple,skyFor(parent).tint)
+   const river=waterfall(width,end+.06,h,time,!temple,skyFor(parent).tint,(u,v)=>dryBank((x+u)*span,(z+v)*span))
    river.position.set(x,h,z)
    parent.add(river)
    for(let k=0;k<15;k++){
@@ -96,7 +93,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
     const v=t*r*rim(Math.atan2(t*r,u),phase)
     const size=.09+rand()*.11
     const dy=.12*Math.sin(1.6*u+phase+Math.cos(2*v))*Math.sin(2.3*v)+.045*Math.cos(u*5+v)
-    shape(g,stone,0x82a58b,u,.106-.13*t**4+dy*t,v,size,size*.86,size*1.46).rotation.y=k
+    shape(g,stone,k%3?0xa9bdb4:0xc9d2cb,u,.106-.13*t**4+dy*t,v,size*.8,size*1.9,size*1.05).rotation.y=k
    }
   }
   if(x!==-1){
@@ -112,6 +109,6 @@ export function skyGarden(parent:T.Object3D,seed:number){
  }
  batch(props)
  for(const obj of props.children)if(obj instanceof T.InstancedMesh)
-  obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk||obj.geometry===stone
+  obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk
  return (t:number)=>{time.value=t}
 }
