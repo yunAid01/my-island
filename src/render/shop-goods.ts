@@ -6,6 +6,7 @@ import {group,batch} from './toys.ts'
 import {tailored} from './tailoring.ts'
 import {furnitureModel} from './furniture.ts'
 import {outfitOnStand} from './player-clothes.ts'
+import {clothes} from '../world/player-clothes.ts'
 import {landVehicle} from './land-vehicles.ts'
 import {kingDragon} from './king-dragon.ts'
 import {watercraftModel} from './watercraft-model.ts'
@@ -14,22 +15,13 @@ import {walkingHosts} from './botta.ts'
 import {keeperFigure} from './shop-crew.ts'
 import {animalFigure} from './animal-crew.ts'
 import {fishingGoods,rodSample} from './fishing-store.ts'
-import {shopRoom,priceCards,wallSign,type Kit,type RoomLook} from './shop-room.ts'
+import {shopRoom,priceCards,wallSign,type Kit} from './shop-room.ts'
+import {looks} from './shop-looks.ts'
 import {joiner} from './house-kit.ts'
 
 export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number)=>void,refresh?:()=>void}
 export type ShopStock={fish:()=>ReturnType<typeof heldFish>}
 const cream=0xfff1d2,ink=0x5f4636,brass=0xe0b05a,steel=0xc3ccd0,oak=0xb77f4c,dark=0x7d5238,linen=0xf3e2c4
-const looks:Record<InteriorKey,RoomLook>={
- fishing:{floor:'board',floorColors:[0xdcb27c,0xe4bd89,0xd3a670],wall:0xf4e6c8,panel:0x3f8a84,trim:0x9a663f,rug:[0xf5e9c8,0x7fb5ab,0xa9d2c6],back:0x3f5c62},
- cafe:{floor:'tile',floorColors:[0xf3e2c4,0xc98d62],wall:0xf7e8cd,stripe:0xf0d9b4,panel:0x9b6242,trim:0x71452f,back:0x5b4339,windows:[-3.35,3.35]},
- furniture:{floor:'board',floorColors:[0xc99562,0xd3a270,0xbf8a58],wall:0xe9ecd2,panel:0xb98450,trim:0x7f5433,rug:[0xfff0cf,0x7fa06a,0xa9c48c],back:0x4d5a49,windows:[-1.9,1.9]},
- tailor:{floor:'board',floorColors:[0xe2bb95,0xe9c6a2,0xd9b08a],wall:0xfbe3dd,stripe:0xf6d2cd,panel:0xfff2e4,trim:0xb06a5c,rug:[0xfff4e2,0xdc8792,0xf2b8b6],back:0x6b4a52},
- supplies:{floor:'board',floorColors:[0xd0a673,0xdab17f,0xc79b68],wall:0xf6ecc9,panel:0x86ab72,trim:0x80583a,rug:[0xfff2d0,0xd98b5a,0xf0b97c],back:0x4d5d4c},
- garage:{floor:'slab',floorColors:[0xb9bcb8,0xc3c5c0,0xb0b4b1],wall:0xe6e3d6,panel:0x5b8d9c,trim:0x4a5a63,back:0x3e4a50,windows:[-6.2,6.4]},
- boats:{floor:'board',floorColors:[0xc6a27a,0xd0ad86,0xbb966e],wall:0xeef3ea,panel:0x4f9db0,trim:0xf7f1de,back:0x39606e},
- market:{floor:'tile',floorColors:[0xdfeaea,0xa9cbd4],wall:0xf4f2e4,panel:0x3f7ea3,trim:0x2f5f80,back:0x33505f,windows:[-3.6,3.6]}
-}
 function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){
  const z=front-.4
  k.box(dark,x,.07,z,w*2-.12,.14,.62);k.box(face,x,.55,z,w*2,.86,.68)
@@ -58,7 +50,7 @@ const cost=(s:Stand)=>s.cost===undefined?'직접 만들기':s.cost?s.cost.toLoca
 function cards(root:T.Object3D,key:InteriorKey,skip:readonly string[]=['keeper'],y=.05){
  priceCards(root,interior(key).stands.filter(s=>s.label&&!skip.includes(s.id)).map(s=>{
   const side=Math.abs(s.x)>interior(key).x-1.5&&key==='tailor'?-Math.sign(s.x):0
-  return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
+  return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s)+(key==='tailor'&&s.cost&&clothes[Number(s.id)]?.wood?'+재료':''),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
  }))
 }
 function setting(key:InteriorKey){
@@ -145,14 +137,15 @@ function tailor():ShopScene{
  for(let i=0;i<3;i++)k.box([0xf2b8b6,0xfff2e4,0x8fbfb0][i]!,.62,top+.04+i*.065,-2.72,.42,.06,.3)
  for(const y of [1.55,2.15]){shelfOn(k,0,y,-z,2.5,0xc98d62);for(let i=0;i<9;i++)k.pole([0xe58f8f,0xf4cf86,0x86b9ae,0x9aa5d8,0xf7e5cf][(i+(y>2?2:0))%5]!,-1.05+i*.26,y+.15,-z+.2,.115,.3,{rx:Math.PI/2})}
  const post=new T.LatheGeometry([[0,0],[.27,0],[.25,.05],[.07,.09],[.035,.14],[.035,.4],[0,.4]].map(([r,h])=>new T.Vector2(r!,h!)),16)
- for(const s of interior('tailor').stands)if(s.id!=='keeper'){
-  const lift=s.id==='17'?.26:0
+ const {stands}=interior('tailor')
+ for(const s of stands)if(s.id!=='keeper'){
+  const lift=s===stands.at(-1)?.26:0
   if(lift){const plinth=new T.CylinderGeometry(.62,.68,.26,28);k.put(plinth,0xfff2e4,s.x,.13,s.z,undefined,.01);plinth.dispose()}
   k.put(post,oak,s.x,lift,s.z,undefined,.03)
   const form=group(root,s.x,lift+.24,s.z);form.scale.setScalar(lift?.72:.6)
   if(Math.abs(s.x)>5)form.rotation.y=-Math.sign(s.x)*.75
   else if(s.x)form.rotation.y=-Math.sign(s.x)*.16
-  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
+  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);tailored(form,'cap',linen,0,1.93,-.04,1.6,.5,1.44);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
  }
  post.dispose()
  root.add(k.bake('tailor-fittings'));cards(root,'tailor');wallSign(root,'바늘꽃 옷집',2,.42,0,2.85,-z+.12,['#fff5ea','#d98d92','#8c4c50'])

@@ -72,14 +72,13 @@ test('the tailor rechecks the latest funds, profile owner and lock before sewing
  assert.equal(saves,1)
 })
 
-test('each clothing rack has six individually illustrated options',async()=>{
- const {swatch}=await import('../../src/render/tailor-menu.ts')
- assert.equal(clothes.length,18)
- const icons=clothes.map((item,i)=>{
-  const art=swatch(i)
-  assert.match(art,/^<svg /)
-  assert.doesNotMatch(art,/undefined|NaN|<g fill="#[a-z0-9]+"><\/g>/i)
-  return art.replaceAll(/#[a-f0-9]{6}/gi,'#000000')
- })
- assert.equal(new Set(icons).size,clothes.length)
+test('every set hangs on exactly one rail, plain sets first',async()=>{
+ const {rackItems,rackNames,rackOf,gradeOf}=await import('../../src/render/tailor-menu.ts')
+ const all=rackNames.flatMap((_,r)=>rackItems(r))
+ assert.deepEqual(all.slice().sort((a,b)=>a-b),[...clothes.keys()])
+ assert.deepEqual(rackNames.map((_,r)=>rackItems(r).length),[6,28,28,28,28])
+ for(const [r] of rackNames.entries()){
+  const list=rackItems(r)
+  assert.ok(list.every((i,n)=>rackOf(i)===r&&(n===0||gradeOf(i)>=gradeOf(list[n-1]))))
+ }
 })

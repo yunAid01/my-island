@@ -3,6 +3,8 @@ import {clothes,validOutfit,type Outfit} from '../../world/player-clothes.ts'
 import {syncOutfit} from '../outfit.ts'
 import {yarn} from './geometry.ts'
 import {cap,coat,boot} from './classic.ts'
+import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
+import type {SeasonOutfit} from '../../world/season-clothes.ts'
 
 // Combine a cut into one vertex-coloured draw, reused by each player and the mirror.
 function cut(build:(p:T.Group,o:Outfit)=>void,o:Outfit){
@@ -55,14 +57,29 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  return show?clothes[actor.index]!.color:undefined
 }
 
+const tailorSet=(o:Outfit)=>{
+ if(!Object.hasOwn(o,'season'))return [cut(cap,o),cut(coat,o),cut(boot,o)]
+ const s=o as SeasonOutfit
+ return [cut(p=>seasonHat(p,s),o),cut(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
+}
+// Keep only a full rail of reusable cuts. Evict GPU buffers; a live mount
+// retains its CPU geometry and Three may re-upload it on the next frame.
+const spare=30
 function pattern(index:number){
  let parts=patterns.get(index)
- if(!parts){
-  const o=clothes[index]!
-  parts=[cut(cap,o),cut(coat,o),cut(boot,o)]
-  patterns.set(index,parts)
+ if(!parts)parts=tailorSet(clothes[index]!)
+ patterns.delete(index);patterns.set(index,parts)
+ if(patterns.size>spare){
+  const old=patterns.keys().next().value!
+  for(const g of patterns.get(old)!)g.dispose()
+  patterns.delete(old)
  }
  return parts
+}
+// A sample for one picture: the caller throws the cloth away again.
+export function outfitSample(index:number){
+ const parts=tailorSet(clothes[index]!)
+ return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;return m}),dispose:()=>{for(const g of parts)g.dispose()}}
 }
 // The very hat and coat you would wear, for a stand in the shop.
 export function outfitOnStand(index:number){

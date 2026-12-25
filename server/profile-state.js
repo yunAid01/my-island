@@ -220,7 +220,7 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,18,n=>natural(n)&&n<18)||
+  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,118,n=>natural(n)&&n<118)||
    (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')
