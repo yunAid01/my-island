@@ -159,9 +159,9 @@ export function friend(scene:T.Scene,park:boolean){
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
   releaseStride()
   const stroke=t*(moving?5.5:2.6),bob=.045*Math.sin(stroke*2)
-  body.rotation.set(shallow?.38:1.17,.08*Math.sin(stroke),.06*Math.sin(stroke))
-  body.position.set(0,shallow?.20+bob:.57+bob,0)
-  head.position.y=1.39;head.rotation.set(shallow?-.32:-1.12,0,.05*Math.sin(stroke))
+  body.rotation.set(shallow?.38:1.01,.08*Math.sin(stroke),.06*Math.sin(stroke))
+  body.position.set(0,shallow?.20+bob:.78+bob,0)
+  head.position.y=1.39;head.rotation.set(shallow?-.32:-.96,0,.05*Math.sin(stroke))
   dress(t,false)
   arms.forEach((arm,i)=>{
    const phase=stroke+i*Math.PI,side=i?1:-1

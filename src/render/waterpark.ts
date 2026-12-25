@@ -6,6 +6,33 @@ const cream=0xf4e5c4,wood=0xa86e48,teal=0x348d8a,navy=0x315966,coral=0xe77968,aq
 const round=new T.CylinderGeometry(1,1,1,14)
 const torus=new T.TorusGeometry(.53,.105,8,28)
 let swimmers:{root:T.Group,rings:T.Mesh[],drops:T.Mesh[]}[]=[]
+const poolClock={value:0}
+function waterMaterial(){
+ const mat=new T.MeshStandardMaterial({color:0x42c9d9,transparent:true,opacity:.42,roughness:.23,metalness:.03,depthWrite:false,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.parkTime=poolClock
+  shader.vertexShader='varying vec2 poolUV;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\npoolUV=uv;')
+  shader.fragmentShader='uniform float parkTime; varying vec2 poolUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 uv=poolUV*vec2(34.,26.);
+   float a=sin(uv.x+.7*sin(uv.y*.48+parkTime*.9)+parkTime*1.7);
+   float b=sin(uv.y*.84+.74*sin(uv.x*.53-parkTime*.7)-parkTime*.98);
+   float caustic=pow(max(0.,1.-abs(a+b)),12.);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.98,.94),caustic*.24);
+   diffuseColor.rgb*=.93+.07*sin(uv.x*.31+uv.y*.19+parkTime*.45);`)
+ }
+ mat.customProgramCacheKey=()=> 'seaside-pool-v2'
+ return mat
+}
+function gateSign(root:T.Group){
+ if(typeof document==='undefined')return
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
+ const c=canvas.getContext('2d');if(!c)return
+ c.fillStyle='#fff3d8';c.fillRect(0,0,512,128);c.strokeStyle='#287f7d';c.lineWidth=12;c.strokeRect(5,5,502,118)
+ c.fillStyle='#275f63';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('파도 워터파크',256,66)
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
+ const m=new T.Mesh(new T.PlaneGeometry(2.36,.59),new T.MeshBasicMaterial({map:tex}))
+ m.position.set(-10.43,deck.y+2.68,(gate.back+gate.front)/2);m.rotation.y=Math.PI/2;root.add(m)
+}
 function slab(parent:T.Group,l:number,r:number,b:number,f:number){
  const cols=Math.max(1,Math.ceil((r-l)/.64)),rows=Math.max(1,Math.ceil((f-b)/1.0))
  const w=(r-l)/cols,d=(f-b)/rows
@@ -130,7 +157,7 @@ export function waterparkView(parent:T.Object3D){
  // Open gate header and lifeguard rack.
  for(const zz of [gate.back+.08,gate.front-.08])box(dry,navy,-10.63,deck.y+1.34,zz,.18,2.68,.18)
  box(dry,teal,-10.63,deck.y+2.64,(gate.back+gate.front)/2,.28,.30,gate.front-gate.back+.24)
- batch(dry)
+ batch(dry);gateSign(root)
  // Ocean glass and nonplanar pool floors remain individual, lightweight meshes.
  const glass=new T.MeshPhysicalMaterial({color:0xaee8eb,transparent:true,opacity:.24,roughness:.2,metalness:0,depthWrite:false,side:T.DoubleSide})
  const panel=new T.Mesh(new T.BoxGeometry(.05,.89,pools[0].front-pools[0].back),glass)
@@ -146,7 +173,7 @@ export function waterparkView(parent:T.Object3D){
   }
   mesh.setAttribute('color',new T.BufferAttribute(colors,3));mesh.computeVertexNormals()
   root.add(new T.Mesh(mesh,new T.MeshStandardMaterial({vertexColors:true,roughness:.85})))
-  const water=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({color:0x2cbed5,transparent:true,opacity:.49,roughness:.23,metalness:.03,depthWrite:false,side:T.DoubleSide}))
+  const water=new T.Mesh(new T.PlaneGeometry(w,d),waterMaterial())
   water.rotation.x=-Math.PI/2;water.position.set(x,deck.y-.085,z);water.renderOrder=2;root.add(water)
  }
  const overflow=new T.Mesh(new T.PlaneGeometry(pools[0].front-pools[0].back,2.15),new T.MeshStandardMaterial({color:0x8bdcdf,transparent:true,opacity:.58,side:T.DoubleSide,depthWrite:false}))
@@ -159,6 +186,7 @@ export function waterparkView(parent:T.Object3D){
  })
 }
 export function waterparkFrame(t:number,people:readonly {x:number,y:number,z:number,visible?:boolean}[]){
+ poolClock.value=t
  swimmers.forEach((fx,i)=>{
   const p=people[i]
   fx.root.visible=!!p&&p.visible!==false&&waterparkSwimming(p.x,p.z)&&p.y<deck.y+.16
