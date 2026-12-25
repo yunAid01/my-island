@@ -1,3 +1,4 @@
+import {worldNames} from "./island-storage.ts"
 import {hammerReactions,nearestFriend,type HammerActor} from '../world/toy-hammer.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
 import type {Region} from '../world/terrain.ts'
@@ -6,7 +7,7 @@ import {islandStorage,seatRole} from './island-storage.ts'
 import type {playMenu} from './play-menu.ts'
 import type {friend} from './friends.ts'
 
-const names=['윤꾸익','박꾸익','효선','혜린']
+const names=worldNames
 const preferences=new Map<number,boolean>()
 const key=(role:number)=>'kkuik.toy-hammer.'+role
 function enabled(role:number){

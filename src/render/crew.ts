@@ -1,9 +1,10 @@
+import {worldNames} from "./island-storage.ts"
 import type {Pose} from '../world/pair.ts'
 import {travelDestination} from '../world/travel-companion.ts'
 import {ids,names} from '../world/terrain.ts'
 import type {connect} from './live.ts'
 
-const players=['윤꾸익','박꾸익','효선','혜린']
+const players=worldNames
 const css=`
 #crewPanel::backdrop{background:#162e3a85}
 #crewPanel{color:#413731;background:#fff8e7;border:none;border-radius:26px;padding:20px;width:min(500px,95vw);max-width:none;max-height:min(94dvh,760px);overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 44px #0c25314a}

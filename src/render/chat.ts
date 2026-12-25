@@ -1,3 +1,4 @@
+import {worldNames} from "./island-storage.ts"
 import * as T from 'three'
 import {chatShortcut,chatText,historyLimit,type Chat} from '../world/chat.ts'
 import type {connect} from './live.ts'
@@ -7,7 +8,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  const toggle=document.querySelector<HTMLButtonElement>('#chatToggle')!
  const input=panel.querySelector('input')!,log=panel.querySelector('ol')!
  const hint=panel.querySelector('output')!
- const names=['윤꾸익','박꾸익','효선','혜린']
+ const names=worldNames
  const pending=new Map<string,HTMLElement>()
  const seen=new Set<string>()
  let unread=0,composing=false,unsent=false

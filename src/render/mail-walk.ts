@@ -1,5 +1,6 @@
+import {worldNames as mailNames} from './island-storage.ts'
 import type {Walk} from './autowalk.ts'
-import {allMailPosts,mailNames,mailStop,mailboxAt} from '../world/mailbox.ts'
+import {allMailPosts,mailStop,mailboxAt} from '../world/mailbox.ts'
 import {envelope,privateSeal} from './stationery.ts'
 
 type Context={

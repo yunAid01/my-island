@@ -1,8 +1,8 @@
 import {randomUUID,randomInt} from 'node:crypto'
 import {cardRooms,cardRequest,validCardRequest} from '../server/online-cards-runtime.js'
 import {withRow} from '../server/village-rows.js'
-import {saveKey,verifyProfile} from '../server/profile-token.js'
-import {verifyVisitor} from '../server/guest-ticket.js'
+import {saveKey} from '../server/profile-token.js'
+import {gameIdentity} from '../server/world-access.js'
 const limit=2048
 export default async function cards(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -11,8 +11,9 @@ export default async function cards(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey()
  if(!key)return res.status(503).end()
- const role=verifyProfile(req.headers?.authorization,key)??verifyVisitor(req.headers?.authorization,key)
- if(role===null)return res.status(401).end()
+ const identity=gameIdentity(req.headers?.authorization,key)
+ if(!identity)return res.status(401).end()
+ const {player:role,member}=identity
  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
  let command
@@ -31,7 +32,7 @@ export default async function cards(req,res){
    const result=cardRequest(rooms,role,command,Date.now(),randomUUID,()=>randomInt(0,2**32)/2**32)
    if(result.changed)data.cardRooms=rooms
    return {write:result.changed,result}
-  })
+  },member)
   return res.status(200).end(JSON.stringify(result))
  }catch{return res.status(503).end()}
 }

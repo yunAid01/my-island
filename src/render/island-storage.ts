@@ -1,18 +1,24 @@
-// Never read another pair's cached profiles or device-local keepsakes.
-let prefix=''
-export function selectGuestStorage(role:number){
- prefix=role===2||role===3?'kkuik.visitor.'+role+'.':''
+// Legacy and new-world caches must never share profile or room keys.
+export const worldNames:string[]=['윤꾸익','박꾸익','효선','혜린']
+let prefix='',guest=false
+let world='kkuik'
+export function selectGuestStorage(role:number,id='kkuik'){
+ guest=role===2||role===3
+ world=id==='gang-park-park-min'||id==='hyoseon-hyerin'?id:'kkuik'
+ const names=world==='gang-park-park-min'?['강','박 1','박 2','민']:world==='hyoseon-hyerin'?['효선','혜린','박']:['윤꾸익','박꾸익','효선','혜린']
+ worldNames.splice(0,worldNames.length,...names)
+ prefix=world!=='kkuik'?'kkuik.world.'+world+'.seat.'+role+'.':guest?'kkuik.visitor.'+role+'.':''
 }
 export const storageKey=(key:string)=>prefix+key
+export const guestStorage=()=>guest
+export const selectedWorld=()=>world
 export const islandStorage={
  getItem(key:string){return localStorage.getItem(prefix+key)},
  setItem(key:string,value:string){localStorage.setItem(prefix+key,value)}
 }
-
-// Two seat indices drive vehicles, inventories and interiors for either pair.
-export function seatNames(){
- return prefix?['효선','혜린'] as const:['윤꾸익','박꾸익'] as const
+export function seatNames():readonly [string,string]{
+ return [worldNames[guest?2:0]??'친구',worldNames[guest?3:1]??'친구']
 }
 export function seatRole(seat:number){
- return (prefix?2:0)+seat
+ return (guest?2:0)+seat
 }

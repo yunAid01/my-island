@@ -1,8 +1,9 @@
+import {worldNames} from "./island-storage.ts"
 import {matches,type Trip,type Pose} from '../world/pair.ts'
 import {ids,names} from '../world/terrain.ts'
 
 export type Passenger=Pick<Pose,'role'|'avatar'>
-const players=['윤꾸익','박꾸익','효선','혜린']
+const players=worldNames
 
 // An invitation covers one immutable itinerary and roster. A later arrival
 // cannot join a vote, and a departure never silently drops a missing voter.

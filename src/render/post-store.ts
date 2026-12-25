@@ -1,3 +1,4 @@
+import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
 import {validPost,type Post} from '../world/post.js'
 
@@ -13,7 +14,7 @@ export function postStore(profile:Profile|null,active:()=>number,token:string){
  const role=()=>online?profile!.state.role:active()
  function local(owner:number):Post{
   try{
-   const p=JSON.parse(localStorage.getItem(cacheKey(owner))??'null')
+   const p=JSON.parse(islandStorage.getItem(cacheKey(owner))??'null')
    if(validPost(p,owner))return p
   }catch{ /* no local record */ }
   return empty()
@@ -42,7 +43,7 @@ export function postStore(profile:Profile|null,active:()=>number,token:string){
  async function write(owner:number,p:Post){
   if(!validPost(p,owner))return '입력한 내용과 길이를 확인해 줘.'
   if(!online){
-   try{localStorage.setItem(cacheKey(owner),JSON.stringify(p));return ''}
+   try{islandStorage.setItem(cacheKey(owner),JSON.stringify(p));return ''}
    catch{return '기기에 저장하지 못했어. 저장 공간을 확인해 줘.'}
   }
   if(!profile||profile.locked()||!profile.ready())return locked

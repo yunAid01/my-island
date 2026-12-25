@@ -3,17 +3,18 @@ import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
 type Revision=()=>number|null
+type WorldConnection={token:string,realtimeToken:string}
 type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
 type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,string>}
 const roles=[0,1,2,3]
 const timeout=8500
 
-export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string){
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection){
  if(!isRole(role))throw Error('Unknown player role')
  // Save-dependent scenery stays inside each distinct two-seat group.
- const pairChannel=role<2?privateChannel:neighbors
+ const pairChannel=world?undefined:role<2?privateChannel:neighbors
  const pair=pairChannel&&pairChannel!==channel?room(role,pairChannel,revision,true):null
- const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false)
+ const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false,world)
  const get=(i:number)=>pair&&i===(role^1)?pair.get(i):lobby.get(i)
  return {
   get,partner:()=>get(role^1),
@@ -28,14 +29,15 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  }
 }
 
-function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
+function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection){
  let receive:((msg:Chat)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
  const peers=new Map<number,Peer>()
  const retired=new Map<string,number>()
- const topic='realtime:walk-'+channel
+ const topic=world?'realtime:'+channel:'realtime:walk-'+channel
+ let auth=world?.realtimeToken??'',renewing=false
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
  let latest:Pose|null=null,last='',sent=0,pong=0
@@ -60,7 +62,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   session=crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')
   const ws=socket=new WebSocket(url)
   pong=Date.now()
-  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:false}},'1')
+  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:!!world},...(world?{access_token:auth}:{})},'1')
   ws.onmessage=e=>{
    if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>4096)return
    try{
@@ -127,6 +129,20 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   }
  }
  open()
+ async function renew(){
+  if(!world||closed||renewing)return
+  renewing=true
+  try{
+   const response=await fetch('/api/world',{method:'POST',headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'renew'}),signal:AbortSignal.timeout(6000)})
+   if(!response.ok)throw Error('lease expired')
+   const next=await response.json()
+   if(next.topic!==channel||typeof next.token!=='string')throw Error('invalid world ticket')
+   auth=next.token
+   if(ready)send('access_token',{access_token:auth})
+  }catch{closed=true;ready=false;socket.close();peers.clear();retries.clear()}
+  finally{renewing=false}
+ }
+ const leaseTimer=world?setInterval(()=>void renew(),12000):undefined
  const heartbeat=setInterval(()=>{
   if(Date.now()-pong>45000)socket.close()
   else if(ready)send('heartbeat',{})
@@ -135,7 +151,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
   const value=JSON.stringify(latest)+':'+version
-  if(!starting&&last&&now-sent<(last===value||!roles.some(current)?1800:120))return
+  if(last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
   last=value;sent=now
   send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
  }
@@ -179,6 +195,6 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean){
   },
   get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
-  stop:()=>{closed=true;ready=false;peers.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close()}
+  stop:()=>{closed=true;ready=false;peers.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);clearInterval(leaseTimer);socket.close();if(world)void fetch('/api/world',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'release'})}).catch(()=>{})}
  }
 }

@@ -2,7 +2,7 @@ import {boksulCardArt} from './boksul-card-art.ts'
 import type {TableView} from '../world/fair-table.ts'
 import {gemBoard} from './fair-gem-board.ts'
 import {cardLabel} from '../world/fair-cards.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 const names=(v:TableView,i:number)=>v.mode!=='local'?mailNames[i]:v.bot!==null?(i===v.bot?'복슬봇':'나'):(i+1)+'번 친구'
 const puppy=boksulCardArt()
 const face=(n:number)=>boksulCardArt(n===52?{suit:'J',rank:14}:{suit:(['S','H','C','D'] as const)[Math.floor(n/13)]!,rank:n%13+1})

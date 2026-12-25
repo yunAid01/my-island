@@ -2,7 +2,7 @@ import {onlineModes,onlineNames,onlineSeats,type OnlineView,type OnlineCommand,t
 import {blackjackValue,cardText,cardRank,pokerLabel,suitText,validMeld,type Card,type Suit} from '../world/standard-cards.ts'
 import {cardLabel} from '../world/fair-cards.ts'
 import {scoreGostop} from '../world/gostop.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 import {boksulCardArt} from './standard-card-board.ts'
 import {cardNode} from './gostop-room.ts'
 
