@@ -19,6 +19,7 @@ export function plant(){
  }
  // A leaf folded along its midrib that arches out of the crown and may droop.
  function leaf([a,b]:Paint,angle:number,reach:number,rise:number,width:number,droop=0,{x=0,z=0,y=0,belly=.45,light=0,steps=4}={}){
+  steps=Math.max(2,Math.ceil(steps*.65))
   low.setHex(a);high.setHex(b)
   const dx=cos(angle),dz=sin(angle),start=position.length/3
   for(let k=0;k<=steps;k++){
@@ -43,7 +44,7 @@ export function plant(){
   if(geo.index)for(let i=0;i<geo.index.count;i++)index.push(start+geo.index.getX(i))
   else for(let i=0;i<at.count;i++)index.push(start+i)
  }
- const ball=new T.SphereGeometry(1,8,5),bud=new T.SphereGeometry(1,6,4),stalk=new T.CylinderGeometry(.8,1,2,5,1,true)
+ const ball=new T.SphereGeometry(1,6,3),bud=new T.SphereGeometry(1,5,3),stalk=new T.CylinderGeometry(.8,1,2,3,1,true)
  const stem=(c:number,x:number,z:number,h:number,r=.013)=>solid(stalk,[c,c],x,h/2,z,r,h/2,r)
  // Petals dish upwards around a button heart.
  function bloom(petal:Paint,heart:number,x:number,y:number,z:number,size:number,count=5,{cup=.25,light=0,tip=.62,lean=0}={}){
@@ -61,7 +62,7 @@ export function plant(){
   solid(dome,cap,x,size*.7,z,size*.62,size*.5,size*.62,[.1*sin(x*30),0,.12*cos(z*30)],{light,from:0})
   solid(dome,[foot,foot],x,size*.72,z,size*.56,-size*.1,size*.56,[0,0,0],{from:0})
  }
- const dome=new T.SphereGeometry(1,10,4,0,tau,0,PI/2)
+ const dome=new T.SphereGeometry(1,6,2,0,tau,0,PI/2)
  // Clipped crystals keep crisp faces; everything that grows stays soft.
  const gem=new T.CylinderGeometry(.62,1,2,6,1).toNonIndexed(),point=new T.ConeGeometry(.62,.8,6,1).toNonIndexed()
  gem.computeVertexNormals();point.computeVertexNormals()
