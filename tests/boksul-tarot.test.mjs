@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {majorArcana,shuffleTarot,pickTarot} from '../src/world/boksul-tarot.ts'
+import {majorArcana,shuffleTarot,pickTarot} from '../src/world/cards/rules/boksul-tarot.ts'
 test('the complete major arcana have unique numbers, names, symbols and supportive prompts',()=>{
  assert.equal(majorArcana.length,22)
  assert.deepEqual(majorArcana.map(x=>x.id),Array.from({length:22},(_,i)=>i))

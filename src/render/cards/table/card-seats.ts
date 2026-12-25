@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {friend} from './friends.ts'
-import {guestStyle} from './guest-style.ts'
-import {applyAvatar} from './player-avatar.ts'
-import {dressPlayer} from './player-clothes.ts'
-import {petModel} from './pet-model.ts'
-import {walkingHosts} from './botta.ts'
-import {group,shape,box} from './toys.ts'
+import {friend} from '../../friends.ts'
+import {guestStyle} from '../../guest-style.ts'
+import {applyAvatar} from '../../player-avatar.ts'
+import {dressPlayer} from '../../player-clothes.ts'
+import {petModel} from '../../pet-model.ts'
+import {walkingHosts} from '../../botta.ts'
+import {group,shape,box} from '../../toys.ts'
 
 export type Sitter={kind:'player',role:number}|{kind:'boksul'}|{kind:'host'}
 export type Clothes={avatar?:string,wearing?:number,hat?:number}

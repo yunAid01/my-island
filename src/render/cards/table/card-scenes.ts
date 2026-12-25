@@ -1,8 +1,8 @@
-import type {Card,CardMode} from '../world/standard-cards.ts'
-import {hwatu} from '../world/gostop.ts'
-import {jokerCard} from '../world/fair-cards.ts'
-import {seenOrder} from '../world/card-gesture.ts'
-import {faceId} from './card-atlas.ts'
+import type {Card,CardMode} from '../../../world/cards/rules/standard-cards.ts'
+import {hwatu} from '../../../world/cards/rules/gostop.ts'
+import {jokerCard} from '../../../world/cards/rules/fair-cards.ts'
+import {seenOrder} from '../../../world/cards/deck/card-gesture.ts'
+import {faceId} from '../art/card-atlas.ts'
 import {loose,rows,spread,type Room,type Spot} from './card-layout.ts'
 import type {TableCard,TableModel,TableStack} from './card-table.ts'
 

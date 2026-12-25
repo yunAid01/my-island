@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,shape,oval,batch} from './toys.ts'
+import {group,box,shape,oval,batch} from '../../toys.ts'
 
 // The room around the table: a rounded wooden table with an inlaid cloth, a
 // panelled wall with a night window and one warm lamp over the cards.

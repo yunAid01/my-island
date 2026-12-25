@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {deck,shuffle,newRound,act,blackjackValue,pokerValue,comparePoker,validMeld,cardText} from '../src/world/standard-cards.ts'
+import {deck,shuffle,newRound,act,blackjackValue,pokerValue,comparePoker,validMeld,cardText} from '../src/world/cards/rules/standard-cards.ts'
 const c=(rank,suit='S')=>({rank,suit})
 test('standard deck has 52 unique cards, optional Jokers and shuffle preserves them',()=>{
  const full=deck(true);assert.equal(full.length,54);assert.equal(new Set(full.map(cardText)).size,54)

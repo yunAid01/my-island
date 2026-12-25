@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {boksulCardArt,colors} from './boksul-card-art.ts'
-import {cardRank,suitText,type Card,type Suit} from '../world/standard-cards.ts'
-import {hwatu} from '../world/gostop.ts'
-import {gemCard} from '../world/fair-cards.ts'
+import {cardRank,suitText,type Card,type Suit} from '../../../world/cards/rules/standard-cards.ts'
+import {hwatu} from '../../../world/cards/rules/gostop.ts'
+import {gemCard} from '../../../world/cards/rules/fair-cards.ts'
 
 // Every face of a deck is painted into one texture, so a whole table of cards
 // shares a material and each card costs a single draw.

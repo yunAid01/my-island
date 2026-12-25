@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {arrange,mixed,moved,seenOrder,validGesture} from '../src/world/card-gesture.ts'
+import {arrange,mixed,moved,seenOrder,validGesture} from '../src/world/cards/deck/card-gesture.ts'
 const good={cards:'0123456789abcdef-room',rev:3,lift:[1],mix:2,order:[]}
 test('a gesture carries places only, never a face or an unknown field',()=>{
  assert.ok(validGesture(good));assert.ok(validGesture({...good,order:[2,0,1]}))

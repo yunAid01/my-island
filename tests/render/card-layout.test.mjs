@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {cardSize,heldFan,loose,roomFor,rows,spread} from '../../src/render/card-layout.ts'
-import {standardScene} from '../../src/render/card-scenes.ts'
-import {cellBounds,faceCell} from '../../src/render/card-atlas.ts'
+import {cardSize,heldFan,loose,roomFor,rows,spread} from '../../src/render/cards/table/card-layout.ts'
+import {standardScene} from '../../src/render/cards/table/card-scenes.ts'
+import {cellBounds,faceCell} from '../../src/render/cards/art/card-atlas.ts'
 test('open cards stay on the cloth without covering each other on wide and phone tables',()=>{
  for(const aspect of [16/9,390/844])for(const n of [1,5,8,16,24]){
   const room=roomFor(aspect),size=.62,spots=rows(n,room,{size})

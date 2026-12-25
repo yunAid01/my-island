@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {previewRenderer} from './preview-stage.ts'
-import {cardAtlas,cellBounds,faceCell,cell,gemTones,type Deck} from './card-atlas.ts'
+import {previewRenderer} from '../../preview-stage.ts'
+import {cardAtlas,cellBounds,faceCell,cell,gemTones,type Deck} from '../art/card-atlas.ts'
 import {cardSize,heldFan,loose,roomFor,type Room,type Spot} from './card-layout.ts'
 import {cardParlor} from './card-parlor.ts'
 import {sitter,sitterKey,type Clothes,type SeatedModel,type Sitter} from './card-seats.ts'
-import {arrange,mixed,moved} from '../world/card-gesture.ts'
+import {arrange,mixed,moved} from '../../../world/cards/deck/card-gesture.ts'
 
 // One first-person table for every card game. A game describes where things
 // are; this module owns the scene, the motion and the touchable buttons that

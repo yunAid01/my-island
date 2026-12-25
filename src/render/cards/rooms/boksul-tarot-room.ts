@@ -1,4 +1,4 @@
-import {shuffleTarot,pickTarot,type TarotCard,type TarotCount} from '../world/boksul-tarot.ts'
+import {shuffleTarot,pickTarot,type TarotCard,type TarotCount} from '../../../world/cards/rules/boksul-tarot.ts'
 
 const style=`
 #boksulTarotRoom{border:0;background:#fff9e8;color:#464266;border-radius:24px;width:min(760px,calc(100% - 20px));max-height:calc(100% - 22px);overflow:auto;padding:clamp(12px,3vw,24px);box-sizing:border-box;box-shadow:0 14px 60px #332e6260;font-family:system-ui,sans-serif}

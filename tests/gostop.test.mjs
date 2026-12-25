@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {hwatu,startGostop,scoreGostop,playGostop,gostopView,gostopLegal} from '../src/world/gostop.ts'
+import {hwatu,startGostop,scoreGostop,playGostop,gostopView,gostopLegal} from '../src/world/cards/rules/gostop.ts'
 const rand=()=>0.35
 test('original 48 unique cards in twelve months, score kinds and bonuses',()=>{
  assert.equal(hwatu.length,48)

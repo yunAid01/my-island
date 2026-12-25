@@ -1,7 +1,7 @@
-import type {TableView} from '../world/fair-table.ts'
-import {gemNames,gemCard,gemCost,gemLegal} from '../world/fair-cards.ts'
-import {loose,type Room} from './card-layout.ts'
-import type {TableCard,TableGem,TableModel} from './card-table.ts'
+import type {TableView} from '../../../world/fair-table.ts'
+import {gemNames,gemCard,gemCost,gemLegal} from '../../../world/cards/rules/fair-cards.ts'
+import {loose,type Room} from '../table/card-layout.ts'
+import type {TableCard,TableGem,TableModel} from '../table/card-table.ts'
 
 const crafts=['금세공','조개세공','정원세공','별빛세공'] as const
 const jobs=['수습','장인','명장'] as const
