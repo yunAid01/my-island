@@ -1,22 +1,19 @@
 import type {Settlement} from '../world/settlement.ts'
 import {findArt} from './market-basket.ts'
 import {toolPhoto} from './tool-photo.ts'
+import {collectiblePhoto,type MenuPhoto} from './collectible-photo.ts'
 import type {Tool} from '../world/equipment.ts'
-
 // The first page of the bag: one pocket of roomy slots. Tools, supplies and
 // foraged things sit side by side, and free slots stay visible as faint dots.
 export const pocketSpaces=40
 const line=(body:string)=>'<svg viewBox="0 0 40 40" stroke="#6e4934" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+body+'</svg>'
 const fishIcon=line('<path d="M4 21Q10 9 22 10Q30 12 37 7Q35 15 35 20Q36 27 38 33Q30 29 23 31Q10 33 4 21Z" fill="#78cfe0"/><path d="M8 24Q17 30 27 27" stroke="#fff6d8" fill="none"/><circle cx="12" cy="18" r="2" fill="#4a352c" stroke="none"/><path d="M19 15Q23 20 19 26" fill="none"/>')
-
 const bugIcon=line('<path d="M20 13Q8 2 4 12Q3 22 18 22Q6 25 9 32Q14 38 20 25" fill="#ffc559"/><path d="M20 13Q32 2 36 12Q37 22 22 22Q34 25 31 32Q26 38 20 25" fill="#ffa86b"/><path d="M20 11V29M20 11Q18 5 14 4M20 11Q22 5 26 4" stroke-width="2.6" fill="none"/>')
-
 // Depth of a slot below the middle of its row.
 export function arc(i:number,columns:number){
  const u=(i%columns)/(columns-1)*2-1
  return Math.round((columns>6?26:15)*u*u)
 }
-
 let lastOpen=-Infinity
 type Actions={fish:number,openFish:()=>void}
 export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
@@ -43,9 +40,9 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  extra.className='itemSlots'
  for(const kind of ['flower','mushroom'] as const){
   const n=s.forage?.[kind]??0
-  if(n)extra.append(slot(kind,line(findArt[kind]),kind==='flower'?'들꽃':'버섯',n,()=>basket?.scrollIntoView({block:'nearest'})))
+  if(n)extra.append(slot(kind,collectiblePhoto(kind,line(findArt[kind])),kind==='flower'?'들꽃':'버섯',n,()=>basket?.scrollIntoView({block:'nearest'})))
  }
- if(actions.fish)extra.append(slot('fish',fishIcon,'물고기',actions.fish,actions.openFish))
+ if(actions.fish)extra.append(slot('fish',collectiblePhoto('fish',fishIcon),'물고기',actions.fish,actions.openFish))
  const free=document.createElement('div')
  free.className='freeSlots'
  free.setAttribute('aria-hidden','true')
@@ -84,7 +81,8 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
   const b=find('#'+id)
   if(b)links.append(b)
  }
- links.querySelector('#bugGuide')?.insertAdjacentHTML('afterbegin',bugIcon)
+ const linkPhotos:Record<string,MenuPhoto>={suppliesBtn:'worm',openAvatars:'face',openGarage:'car',openYard:'build',openDecor:'furniture',openTales:'help',bugGuide:'bug0'}
+ for(const b of Array.from(links.children)){const pic=linkPhotos[b.id],old=b.querySelector('svg');if(pic){const html=collectiblePhoto(pic,old?.outerHTML??(b.id==='bugGuide'?bugIcon:''));if(old)old.outerHTML=html;else b.insertAdjacentHTML('afterbegin',html)}}
  if(gear)gear.replaceWith(sheet)
  else body.prepend(sheet)
  if(performance.now()-lastOpen>900)sheet.classList.add('opening')
@@ -93,7 +91,6 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  sheet.after(bar,links)
  return sheet
 }
-
 export const pocketStyle=`
 #fishBook{background:#fffaea;border:0;border-radius:64px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66;width:min(760px,96vw)}
 #fishBook .bagTop{background:none;border:0;padding:14px 38px 4px;box-shadow:none}

@@ -1,5 +1,6 @@
 import {insects,bugAway} from '../world/insects.ts'
 import type {Settlement} from '../world/settlement.ts'
+import {collectiblePhoto} from './collectible-photo.ts'
 
 function icon(i:number,known:boolean){
  const hue=known?'#'+insects[i]!.color.toString(16).padStart(6,'0'):'#abbbb2'
@@ -36,7 +37,8 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   const total=s.insects?.total[i]??0,held=s.insects?.counts[i]??0,donated=s.insects?.donated.includes(i)
   const card=document.createElement('article')
   const known=hall?!!donated:!!total
-  card.innerHTML='<small>No. 0'+(i+1)+' · '+bug.place+'</small>'+icon(i,known)+
+  card.className='bugCard'+(known?' known':'')
+  card.innerHTML='<small>No. 0'+(i+1)+' · '+bug.place+'</small>'+collectiblePhoto(i,icon(i,known))+
    '<strong>'+(known?bug.name:hall?'전시 준비 중':'미발견')+'</strong>'+
    '<small>'+(known?bug.note:'꽃 주위를 살펴보세요.')+'</small>'+
    '<small>누적 '+total+'마리 · 보유 '+held+'마리</small>'
