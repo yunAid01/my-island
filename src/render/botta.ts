@@ -338,13 +338,13 @@ export function botta(scene:T.Scene,friendship?:Friendship){
  const actions=residents.map((person,i)=>({
   label:i?'보따 · '+person.name+' 인사하기':'유튜버 보따 · 인사하기',run:person.meet
  }))
- function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000){
+ function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000,suppressResidents=false){
   const elapsedTime=Math.max(0,t-time),dt=T.MathUtils.clamp(elapsedTime,0,.35)
   time=t
   if(!open())travel+=elapsedTime
   const d=Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)
   buildings.visible=visible&&d<65
-  set.visible=visible&&d<35
+  set.visible=visible&&!suppressResidents&&d<35
   if(!set.visible){if(open())card!.close();return}
   actors??=populate()
   let near=nearBotta(p.x,p.z),range=2.34

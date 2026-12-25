@@ -1,5 +1,6 @@
 import {createActivity,type ActivityKind} from '../world/cottage-activities.ts'
 import {tasteLine,type Treat} from '../world/conversation.ts'
+import type {AnimalResident} from '../world/animal-residents.ts'
 
 const palettes:Record<string,[string,string]>={
  kang:['#216550','#d6f2da'],'park-pup':['#8e500c','#ffe6a7'],min:['#a32856','#ffdaea'],
@@ -217,6 +218,49 @@ export function cottageActivity(id:string,kind:ActivityKind,done:()=>void):HTMLE
   else if(!activity.choose(Number(button.dataset.choice)))return
   draw()
  }
+ draw()
+ return overlay
+}
+
+// The shared cottage furniture and camera remain, but no human resident
+// stories, names or old pet anecdotes are borrowed by an animal resident.
+export function animalCottageActivity(resident:AnimalResident,kind:ActivityKind,done:()=>void):HTMLElement{
+ const overlay=document.createElement('div')
+ overlay.id='cottageActivity';overlay.dataset.kind=kind
+ overlay.style.setProperty('--caInk','#495e4e')
+ overlay.style.setProperty('--caSoft','#dcebd0')
+ overlay.innerHTML='<style>'+css+'</style><div class="caPaper" role="group" aria-label="동물 주민 이야기">'+
+  '<div class="caName"><strong></strong><small></small><button type="button" data-done aria-label="활동 닫기">×</button></div>'+
+  '<div class="caImage"><svg viewBox="0 0 200 96" aria-hidden="true"><g fill="#8ca276"><ellipse cx="100" cy="66" rx="28" ry="20"/><ellipse cx="67" cy="41" rx="11" ry="14"/><ellipse cx="88" cy="25" rx="11" ry="14"/><ellipse cx="112" cy="25" rx="11" ry="14"/><ellipse cx="133" cy="41" rx="11" ry="14"/></g></svg></div>'+
+  '<div class="caText" aria-live="polite"><h3></h3><p></p></div><div class="caChoices"></div></div>'
+ const find=(selector:string)=>overlay.querySelector<HTMLElement>(selector)!
+ find('strong').textContent=resident.name
+ find('small').textContent=labels[kind]
+ find('h3').textContent=resident.bio
+ const line=resident.stories[kind==='shelf'?1:kind==='hobby'?2:0]!
+ let step=0
+ function button(text:string,action:()=>void,attr='data-choice'){
+  const b=document.createElement('button');b.type='button';b.setAttribute(attr,'');b.textContent=text;b.onclick=action
+  find('.caChoices').append(b)
+ }
+ function draw(){
+  delete overlay.dataset.tasting
+  overlay.dataset.step=String(step)
+  find('p').textContent=line[step%line.length]!
+  find('.caChoices').replaceChildren()
+  if(step<line.length-1)button('다음 이야기',()=>{step++;draw()})
+  else {
+   button('다시 이야기하기',()=>{step=0;draw()})
+   if(kind==='tea'||kind==='host')for(const [i,treat] of (['cookie','tea'] as const).entries()){
+    button(i?'차 마시기':'쿠키 먹기',()=>{
+     overlay.dataset.tasting=treat
+     find('p').textContent=resident.treats[i]!
+    })
+   }
+  }
+  button('방으로 돌아가기',done,'data-finish')
+ }
+ find('[data-done]').onclick=done
  draw()
  return overlay
 }
