@@ -42,3 +42,19 @@ test('the actual market hosts and neighbors join, dance around the player and le
  assert.equal(group.visible,Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)<35)
  assert.equal(group.children.length,4)
 })
+
+test('armed performance leaves Kyungmin in a separate audience mark while others keep moving',()=>{
+ const scene=new Scene(),market=botta(scene)
+ const locals=residents.slice(0,3).map(([spec])=>neighborModel(scene,spec))
+ const p=new Vector3(stageCenter.x,0,stageCenter.z),party=stageNeighbors(market,locals.map(person=>()=>person))
+ for(let i=0;i<70;i++){
+  market.tick(p,true,i*.05);party(i*.05,.05,true,true,true)
+ }
+ const mark=locals[0].root.position
+ assert.ok(Math.abs(mark.x-stageCenter.x-1.65)<.1)
+ assert.ok(Math.abs(mark.z-stageCenter.z-3.6)<.1)
+ assert.equal(stageBlocked(mark.x,mark.z),false)
+ for(const other of locals.slice(1))assert.ok(mark.distanceTo(other.root.position)>1.15)
+ const before=mark.clone();party(3.55,.05,false,true,false)
+ assert.ok(mark.distanceTo(before)<.4,'audience does not jump to the stage when local dance ends')
+})

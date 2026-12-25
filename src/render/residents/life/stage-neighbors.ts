@@ -12,10 +12,11 @@ const marks=[
  [-3.01,2.81,.42,'disco'],[3.09,2.81,.56,'dance'],[-4.86,2.86,.86,'dance']
 ] as const
 export function stageNeighbors(market:ReturnType<typeof botta>,neighbors:(()=>ReturnType<typeof neighborModel>)[]){
- let time=0
- return (t:number,dt:number,playing:boolean,near=true)=>{
+ let time=0,watcher=false
+ return (t:number,dt:number,playing:boolean,near=true,audience=false)=>{
   time=near?MathUtils.clamp(time+dt*(playing?1:-1.36),0,2.35):0
-  if(!time)return
+  if(!time){watcher=false;return}
+  if(audience)watcher=true
   const band=market.band()
   for(const [i,[x,z,delay,style]] of marks.entries()){
    const artist=band[i],guest=artist?undefined:neighbors[i-band.length]!()
@@ -25,6 +26,12 @@ export function stageNeighbors(market:ReturnType<typeof botta>,neighbors:(()=>Re
    const sway=Math.sin(6*t+i*.42),weight=MathUtils.smoothstep(u,.76,1)
    const yaw=(playing?-1:1)*side*1.57
    const turn=artist?pose.turn-side*.186+pose.spin:-side*1.51+pose.turn
+   if(watcher&&i===band.length&&guest){
+    actor.position.set(stageCenter.x+1.65-4*(1-u),.036,stageCenter.z+3.6+(1-u))
+    actor.rotation.set(0,Math.PI,0)
+    guest.animate(t,1-weight,weight>.5,weight>.9&&sway>.39)
+    continue
+   }
    actor.position.set(stageCenter.x+x+side*6.1*(1-u)+weight*pose.shift,
     .036+pose.hop*weight+(1-weight)*.06*Math.abs(Math.sin(t*9)),
     stageCenter.z+z+.16*(1-u))

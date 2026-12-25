@@ -107,8 +107,8 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  const panel=document.createElement('dialog')
  const party=stageNeighbors(visitors,people.slice(0,3).map(person=>person.model))
  let atStage=false
- function performanceFrame(t:number,dt:number,dancing:boolean){
-  if(!animals)party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
+ function performanceFrame(t:number,dt:number,dancing:boolean,localDancing=false){
+  if(!animals){const near=atStage&&!panel.open&&!visitors.open();party(t,dt,dancing,near,events?.stage(actor?.()??profile?.state.role,dt,near&&localDancing))}
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
