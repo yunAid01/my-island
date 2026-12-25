@@ -40,6 +40,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
+| 옷가게·계절 옷 | src/world/{player-clothes,season-clothes}.ts | src/render/{season-motifs,season-cuts,player-clothes,tailor-menu,shop-goods}.ts | tests/{season-clothes,player-clothes}.test.mjs, tests/render/{player-clothes,tailor-menu}.test.mjs, tools/shop-crew-check.mjs |
 | 여행 공통 메뉴·대화 | src/world/chat.ts | src/render/{travel-menu,chat,fish-journal,quest-pages}.ts | tools/travel-social-check.mjs, tests/chat-delivery.test.mjs |
 | 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |
 | 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js, whale-sightings.js, whale-site.ts, fishing-kit.js, fishing-store.ts, waterpark.ts | src/render/{fishing,fishing-challenge,fishing-view,mystery-fish,angling,whale-view,whale-collection,fish-journal,island-provisions,fishing-store,retail-display,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,fishing-kit,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |

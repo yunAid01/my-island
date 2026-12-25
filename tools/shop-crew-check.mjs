@@ -12,7 +12,8 @@ import {watercraftSite} from '../src/world/watercraft-site.ts'
 import {fishingStoreDoor} from '../src/world/fishing-store.ts'
 import {fishMarketDoor} from '../src/world/fish-market.ts'
 import {harbor} from '../src/world/harbor.ts'
-import {interiors} from '../src/world/shop-interiors.ts'
+import {clothes} from '../src/world/player-clothes.ts'
+import {interior,interiors} from '../src/world/shop-interiors.ts'
 // Walks into every shop, stands in front of goods and the keeper, and buys.
 // `node tools/shop-crew-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
@@ -46,7 +47,7 @@ async function visit(width,height){
  await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:120000})
  const use=label=>page.waitForFunction(label=>{const u=document.querySelector('#use');return !u.hidden&&u.textContent.includes(label)},label,{timeout:30000})
- const front=async(key,id,label)=>{const s=interiors[key].stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.6]);await use(label??s.label)}
+ const front=async(key,id,label)=>{const s=interior(key).stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.6]);await use(label??s.label)}
  const miles=()=>page.evaluate(()=>window.review.home().miles)
  for(const [key,door,selector,name] of visits){
   await page.evaluate(({x,z})=>window.review.place(x,z),door)
@@ -57,7 +58,7 @@ async function visit(width,height){
   const before=await miles(),dialog=page.locator(selector+'[open]')
   if(key==='cafe'){await front(key,'tea');await page.click('#use');assert.equal(await miles(),before-5);await page.waitForTimeout(600);await page.screenshot({path:'.local-only/inside-cafe-sip-'+width+'.png'});await page.waitForFunction(()=>!document.querySelector('#use').hidden,undefined,{timeout:30000})}
   if(key==='furniture'){await front(key,'0');await page.click('#use');await dialog.waitFor();assert.equal(await dialog.locator('select').inputValue(),'0');await dialog.locator('.buy').click();assert.equal(await miles(),before-230);await page.evaluate(()=>document.querySelector('#highStreet').close())}
-  if(key==='tailor'){await front(key,'1');await page.click('#use');await dialog.waitFor();await page.click('#tailorWear');await page.click('#tailorWear');assert.equal(await page.evaluate(()=>window.review.wearing()),1);assert.equal(await miles(),before-90);await page.evaluate(()=>document.querySelector('#tailorMenu').close())}
+  if(key==='tailor'){const look=interior(key).stands.find(s=>s.cost&&s.z<-3&&!clothes[Number(s.id)].wood);await front(key,look.id);await page.click('#use');await dialog.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('#tailorMenu [data-look]:not([hidden]) i')].every(i=>i.firstChild));await page.screenshot({path:'.local-only/tailor-menu-'+width+'.png'});await page.click('#tailorWear');await page.click('#tailorWear');assert.equal(await page.evaluate(()=>window.review.wearing()),Number(look.id));assert.equal(await miles(),before-look.cost);await page.evaluate(()=>document.querySelector('#tailorMenu').close())}
   if(key==='supplies'){await front(key,'peach');await page.click('#use');await dialog.waitFor();const b=page.locator('#baitShop [data-buy=peach]');assert.ok(await b.isVisible());await b.click();assert.ok(await miles()<before);await page.click('#baitShop [data-close]')}
   await front(key,'keeper');await page.click('#use');await dialog.waitFor({timeout:30000})
   if(name)assert.ok((await dialog.innerText()).includes(name))

@@ -3,6 +3,8 @@ import {clothes,validOutfit,type Outfit} from '../world/player-clothes.ts'
 import {carve} from './carvings.ts'
 import {group,shape} from './toys.ts'
 import {syncOutfit} from './outfit.ts'
+import {seasonBoot,seasonCoat,seasonHat} from './season-cuts.ts'
+import type {SeasonOutfit} from '../world/season-clothes.ts'
 import {tailored} from './tailoring.ts'
 
 const {sin,cos,PI}=Math
@@ -499,14 +501,24 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  return show?clothes[actor.index]!.color:undefined
 }
 
+const tailorSet=(o:Outfit)=>{
+ if(!Object.hasOwn(o,'season'))return [cut(cap,o),cut(coat,o),cut(boot,o)]
+ const s=o as SeasonOutfit
+ return [cut(p=>seasonHat(p,s),o),cut(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
+}
+// Every piece in play stays; beyond a full rail the longest unused are let go.
+const spare=30
 function pattern(index:number){
  let parts=patterns.get(index)
- if(!parts){
-  const o=clothes[index]!
-  parts=[cut(cap,o),cut(coat,o),cut(boot,o)]
-  patterns.set(index,parts)
- }
+ if(!parts)parts=tailorSet(clothes[index]!)
+ patterns.delete(index);patterns.set(index,parts)
+ if(patterns.size>spare)patterns.delete(patterns.keys().next().value!)
  return parts
+}
+// A sample for one picture: the caller throws the cloth away again.
+export function outfitSample(index:number){
+ const parts=tailorSet(clothes[index]!)
+ return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;return m}),dispose:()=>{for(const g of parts)g.dispose()}}
 }
 // The very hat and coat you would wear, for a stand in the shop.
 export function outfitOnStand(index:number){

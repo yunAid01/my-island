@@ -6,6 +6,7 @@ import {group,batch} from './toys.ts'
 import {tailored} from './tailoring.ts'
 import {furnitureModel} from './furniture.ts'
 import {outfitOnStand} from './player-clothes.ts'
+import {clothes} from '../world/player-clothes.ts'
 import {landVehicle} from './land-vehicles.ts'
 import {kingDragon} from './king-dragon.ts'
 import {watercraftModel} from './watercraft-model.ts'
@@ -58,7 +59,7 @@ const cost=(s:Stand)=>s.cost===undefined?'직접 만들기':s.cost?s.cost.toLoca
 function cards(root:T.Object3D,key:InteriorKey,skip:readonly string[]=['keeper'],y=.05){
  priceCards(root,interior(key).stands.filter(s=>s.label&&!skip.includes(s.id)).map(s=>{
   const side=Math.abs(s.x)>interior(key).x-1.5&&key==='tailor'?-Math.sign(s.x):0
-  return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
+  return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s)+(key==='tailor'&&s.cost&&clothes[Number(s.id)]?.wood?'+재료':''),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
  }))
 }
 function setting(key:InteriorKey){
@@ -145,14 +146,15 @@ function tailor():ShopScene{
  for(let i=0;i<3;i++)k.box([0xf2b8b6,0xfff2e4,0x8fbfb0][i]!,.62,top+.04+i*.065,-2.72,.42,.06,.3)
  for(const y of [1.55,2.15]){shelfOn(k,0,y,-z,2.5,0xc98d62);for(let i=0;i<9;i++)k.pole([0xe58f8f,0xf4cf86,0x86b9ae,0x9aa5d8,0xf7e5cf][(i+(y>2?2:0))%5]!,-1.05+i*.26,y+.15,-z+.2,.115,.3,{rx:Math.PI/2})}
  const post=new T.LatheGeometry([[0,0],[.27,0],[.25,.05],[.07,.09],[.035,.14],[.035,.4],[0,.4]].map(([r,h])=>new T.Vector2(r!,h!)),16)
- for(const s of interior('tailor').stands)if(s.id!=='keeper'){
-  const lift=s.id==='17'?.26:0
+ const {stands}=interior('tailor')
+ for(const s of stands)if(s.id!=='keeper'){
+  const lift=s===stands.at(-1)?.26:0
   if(lift){const plinth=new T.CylinderGeometry(.62,.68,.26,28);k.put(plinth,0xfff2e4,s.x,.13,s.z,undefined,.01);plinth.dispose()}
   k.put(post,oak,s.x,lift,s.z,undefined,.03)
   const form=group(root,s.x,lift+.24,s.z);form.scale.setScalar(lift?.72:.6)
   if(Math.abs(s.x)>5)form.rotation.y=-Math.sign(s.x)*.75
   else if(s.x)form.rotation.y=-Math.sign(s.x)*.16
-  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
+  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);tailored(form,'cap',linen,0,1.93,-.04,1.6,.5,1.44);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
  }
  post.dispose()
  root.add(k.bake('tailor-fittings'));cards(root,'tailor');wallSign(root,'바늘꽃 옷집',2,.42,0,2.85,-z+.12,['#fff5ea','#d98d92','#8c4c50'])

@@ -1,4 +1,5 @@
 import type {Settlement} from './settlement.ts'
+import {seasonClothes} from './season-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
@@ -25,7 +26,8 @@ export const clothes:readonly Outfit[]=[
  {id:'detective',name:'단풍 탐정복',note:'낙엽 사이 발자국을 따라가 보자. 단서는 수첩에 쏙!',color:0xc28b53,trim:0x713723,miles:420,wood:0,stock:[0,0,0,0]},
  {id:'ski',name:'빙하 스키복',note:'도톰한 누빔 패딩과 노을빛 고글로 설원에 나설 준비 끝!',color:0x6086cd,trim:0xbdeef9,miles:510,wood:0,stock:[0,0,0,0]},
  {id:'santa',name:'산타 코트',note:'보송보송 흰 털이 달린 코트야. 오늘은 내가 산타!',color:0xce303f,trim:0xfff1df,miles:360,wood:0,stock:[0,0,0,0]},
- {id:'deer',name:'루돌프 니트',note:'나뭇가지 뿔과 방울 목도리를 두르면 딸랑딸랑!',color:0x935331,trim:0xd42d37,miles:0,wood:4,stock:[3,3,1,1]}
+ {id:'deer',name:'루돌프 니트',note:'나뭇가지 뿔과 방울 목도리를 두르면 딸랑딸랑!',color:0x935331,trim:0xd42d37,miles:0,wood:4,stock:[3,3,1,1]},
+ ...seasonClothes
 ]
 
 export function validOutfit(index:unknown):index is number{

@@ -5,7 +5,7 @@ import {friend} from '../../src/render/friends.ts'
 import {guestStyle} from '../../src/render/guest-style.ts'
 import {outfit} from '../../src/render/outfit.ts'
 import {clothes} from '../../src/world/player-clothes.ts'
-import {dressPlayer} from '../../src/render/player-clothes.ts'
+import {dressPlayer,outfitSample} from '../../src/render/player-clothes.ts'
 
 function model(role){
  const actor=friend(new Scene(),role===1)
@@ -19,6 +19,8 @@ function model(role){
  actor.animate(2,0,false)
  return {actor,obj,sleeve}
 }
+
+const cutOf=g=>{const p=g.getAttribute('position').array;let h=p.length;for(let i=0;i<p.length;i+=7)h=(h*31+Math.round(p[i]*2000))|0;return h}
 
 test('every outfit has its own physical hat and tailored coat, without replacing the portrait',()=>{
  const {actor,obj}=model(1)
@@ -34,9 +36,10 @@ test('every outfit has its own physical hat and tailored coat, without replacing
   assert.equal(obj('boutique-boot').parent.name,'stride-boot')
   const hat=obj('boutique-hat').geometry,coat=obj('boutique-coat').geometry
   hat.computeBoundingBox()
-  assert.ok(hat.boundingBox.max.y>.72&&hat.boundingBox.max.y<1.65)
-  hatCuts.add(hat.getAttribute('position').count)
-  coatCuts.add(coat.getAttribute('position').count)
+  assert.ok(hat.boundingBox.max.y>(i<18?.72:.48)&&hat.boundingBox.max.y<1.65)
+  // Compare the cut itself, never the colour.
+  hatCuts.add(cutOf(hat))
+  coatCuts.add(cutOf(coat))
  }
  assert.equal(hatCuts.size,clothes.length-1)
  assert.equal(coatCuts.size,clothes.length-1)
@@ -79,7 +82,7 @@ test('seasonal cuts have complete meshes, different silhouettes and stay within 
  const {actor,obj}=model(0)
  assert.ok(clothes.length>=18)
  const silhouettes=new Set()
- for(let i=6;i<clothes.length;i++){
+ for(let i=6;i<18;i++){
   dressPlayer(actor.root,i)
   actor.animate(1,0,false)
   for(const piece of ['boutique-hat','boutique-coat','boutique-boot']){
@@ -95,7 +98,7 @@ test('seasonal cuts have complete meshes, different silhouettes and stay within 
    }
   }
  }
- assert.equal(silhouettes.size,clothes.length-6)
+ assert.equal(silhouettes.size,12)
 })
 
 test('the wardrobe can switch a hat independently of clothing',()=>{
@@ -111,4 +114,24 @@ test('the wardrobe can switch a hat independently of clothing',()=>{
  assert.equal(obj('boutique-coat').visible,true)
  dressPlayer(actor.root,1)
  assert.equal(obj('boutique-hat').geometry,original)
+})
+
+test('all hundred season sets are complete, fit the mirror and stay light enough for four players',()=>{
+ let total=0
+ for(let i=18;i<clothes.length;i++){
+  const {pieces,dispose}=outfitSample(i),[hat,coat]=pieces.map(m=>m.geometry)
+  let triangles=0
+  for(const g of [hat,coat]){
+   g.computeBoundingBox()
+   for(const a of ['normal','position','color'])assert.ok(g.getAttribute(a).array.every(Number.isFinite),clothes[i].id+' '+a)
+   triangles+=g.index.count/3
+  }
+  assert.ok(triangles<55000,clothes[i].id+' '+triangles)
+  total+=triangles
+  const {max,min}=hat.boundingBox
+  assert.ok(max.y<1.3&&max.x<1.3&&min.x>-1.3,clothes[i].id+' '+[max.x,min.x,max.y])
+  assert.ok(coat.boundingBox.min.y>.0&&coat.boundingBox.max.y<1.3,clothes[i].id+' '+coat.boundingBox.max.y+' '+coat.boundingBox.min.y)
+  dispose()
+ }
+ assert.ok(total/100<28000,'average '+total/100)
 })

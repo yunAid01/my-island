@@ -4,10 +4,14 @@ import * as T from 'three'
 import type {Profile} from './profile.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
 import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../world/player-clothes.ts'
+import {gradeNames,seasonOf,seasons,type SeasonOutfit} from '../world/season-clothes.ts'
+import {islandCalendar} from '../world/life-calendar.js'
 import {produceName,type Settlement} from '../world/settlement.ts'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
-import {dressPlayer} from './player-clothes.ts'
+import {dressPlayer,outfitSample} from './player-clothes.ts'
+import {tailored} from './tailoring.ts'
+import {coin,logs} from './tool-menu.ts'
 import {daylight,contactShade} from './daylight.ts'
 import {previewStage} from './preview-stage.ts'
 
@@ -81,81 +85,110 @@ function mirror(host:HTMLElement){
  return {show,rotate:()=>turn(player.root.rotation.y+Math.PI/2)}
 }
 
-export function swatch(index:number){
- const item=clothes[index]!
- const dye=(v:number)=>'#'+v.toString(16).padStart(6,'0')
- const details=[
-  '<path d="M8 10L29 32" stroke="#ae6737" stroke-width="4"/><path d="M19 22L33 19 36 31 22 34Z" fill="#fbba59"/>',
-  '<path fill="#fff3de" d="M12 8L17 6 22 11 27 6 32 8 22 24Z"/><path fill="#f95d44" d="M21 19L16 17 17 24 22 21 28 24 28 17Z"/>',
-  '<path d="M14 10C7 -2 37 -2 30 10L22 14Z"/><path d="M12 13L22 17 32 13M18 16V21M26 16V21" fill="none" stroke="#ffeac2"/><path d="M17 26Q22 20 27 26L23 32H21Z"/>',
-  '<path fill="#fffbde" d="M13 6L17 7 18 14H26L27 7 31 6 29 16 33 34H11L15 16Z"/><path d="M22 29Q12 26 17 20Q21 20 22 24Q24 19 29 21Q28 26 22 26Z" fill="#5ba675"/>',
-  '<path d="M12 10Q22 19 32 10L40 31Q21 39 4 31Z"/><path d="M22 17V31M15 21L29 28M29 21L15 28" stroke="#fff6dc"/>',
-  '<path d="M22 10L25 19 35 19 27 24 30 33 22 27 14 33 17 24 9 19 19 19Z" fill="#ffe482"/>',
-  '<path d="M14 20H30L37 34Q32 39 27 35Q21 39 16 35Q10 39 7 34Z"/><path fill="#db3355" d="M22 13Q14 7 15 16Q15 22 22 18Q29 22 29 16Q30 7 22 13Z"/>',
-  '<path d="M12 14H32V19H12ZM11 25H33V30H11Z"/><path d="M15 6L19 16M29 6L25 16" stroke-width="3"/>',
-  '<path fill="#75c96f" d="M10 11Q9 4 15 3T21 9H23Q23 2 29 3T34 11L29 14 15 14Z"/><path d="M16 8H17M27 8H28M22 16V34M12 23H19V29H12ZM25 23H32V29H25Z"/>',
-  '<path fill="none" stroke="#acf8eb" stroke-width="3" d="M12 20Q17 24 22 20T32 20M12 27Q17 31 22 27T32 27"/>',
-  '<path d="M15 7L18 20M29 7L26 20" stroke-width="3"/><path d="M13 20H31Q30 31 22 31Q14 31 13 20Z"/><path fill="#ffcac5" d="M16 20H28Q22 34 16 20Z"/>',
-  '<path d="M13 7L28 21M31 7L16 21" stroke="#ffe0b5" stroke-width="3"/><path d="M11 19H33V27H11Z"/><circle cx="27" cy="23" r="4" fill="#dc3758"/>',
-  '<path d="M13 7L22 18 31 7L29 25 22 34 15 25Z"/><path d="M22 18V33M12 27L16 24M28 24L32 27"/><circle cx="20" cy="21" r="1"/>',
-  '<path d="M10 32L13 17H31L36 33Z" fill="#472457"/><path d="M14 22Q14 16 22 19Q30 16 30 22Q30 31 22 28Q14 31 14 22ZM22 19L24 15"/><path d="M18 22H19M25 22H26"/>',
-  '<path fill="none" stroke-width="1.5" d="M16 10V34M28 10V34M11 16H33M11 29H33"/><path d="M11 20H33V25H11Z"/><path fill="#ffbf52" d="M18 19H26V26H18Z"/>',
-  '<path d="M12 13H32V20H12Z"/><path fill="none" d="M11 26H33M22 9V34M15 26L12 30M29 26L32 30"/>',
-  '<path d="M19 9H25V34H19ZM11 29H33V34H11Z"/><path fill="#53261f" d="M12 19H32V24H12Z"/><path fill="#ffc443" d="M18 18H26V25H18Z"/>',
-  '<path d="M11 9Q22 14 33 9V15Q28 19 18 18L15 27 10 24 13 16Z"/><circle cx="23" cy="19" r="3" fill="#ffca48"/><path d="M19 29L23 25 27 29 23 33Z" fill="#fff3d6"/>'
- ]
- return `<svg viewBox="0 0 44 39" aria-hidden="true" stroke="#613e32" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path fill="${dye(item.color)}" d="M15 5Q22 13 29 5L37 9 42 19 34 23 32 19 33 34Q22 37 11 34L12 19 10 23 2 19 7 9Z"/><g fill="${dye(item.trim)}">${details[index]??''}</g></svg>`
+// Six everyday sets, then the older seasonal sets beside the new collections.
+export function rackOf(i:number){
+ if(i<6)return 0
+ if(i<18)return 1+Math.floor((i-6)/3)
+ return 1+(clothes[i] as SeasonOutfit).season
+}
+export const gradeOf=(i:number)=>i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
+export const rackNames=['기본',...seasons] as const
+const racks=rackNames.map((_,r)=>clothes.map((_,i)=>i).filter(i=>rackOf(i)===r).sort((a,b)=>gradeOf(a)-gradeOf(b)||a-b))
+export const rackItems=(rack:number)=>racks[rack]!
+
+// Small pictures of the real garments, sewn one or two a frame as they are needed.
+function samples(){
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1.34,1.34,1.42,-1.26,.05,16),form=new T.Group()
+ daylight(scene,256)
+ camera.position.set(0,2.3,6);camera.lookAt(0,1.2,0)
+ scene.add(form);form.rotation.y=-.38
+ tailored(form,'cheeks',0xf4e3c8,0,1.39,0,.97,.97,.97)
+ tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
+ const stage=previewStage(192,192),done=new Map<number,HTMLCanvasElement>()
+ let queue:[number,HTMLElement][]=[],frame=0
+ function sew(){
+  frame=0
+  const from=performance.now()
+  while(queue.length&&performance.now()-from<9){
+   const [i,host]=queue.shift()!
+   let picture=done.get(i)
+   if(!picture){
+    const sample=outfitSample(i)
+    form.add(...sample.pieces);stage.render(scene,camera);form.remove(...sample.pieces);sample.dispose()
+    done.set(i,picture=stage.snapshot(144))
+   }
+   host.replaceChildren(picture)
+  }
+  if(queue.length)frame=requestAnimationFrame(sew)
+ }
+ return (list:[number,HTMLElement][])=>{queue=list.filter(([,host])=>!host.firstChild);if(!frame&&queue.length)frame=requestAnimationFrame(sew)}
 }
 
 const style=`
-#tailorMenu{width:min(690px,96vw);max-width:97vw;max-height:95dvh;overflow:auto;padding:0 16px 18px;color:#593b31;background:#fff4da;border:4px solid #fffaf0;border-radius:34px 38px 32px 42px;box-shadow:0 5px #ce855d,0 18px 48px #411d293d;text-align:center;word-break:keep-all}
-#tailorMenu::backdrop{background:#51323477}
-#tailorMenu button{font-size:14px;line-height:1.3;padding:6px;font-weight:800;color:inherit;background:#fffdf1;box-shadow:0 3px #e5c191}
+#tailorMenu#tailorMenu{width:min(94vw,860px);max-width:94vw;height:min(92dvh,640px);max-height:92dvh;box-sizing:border-box;padding:16px 18px 16px;border:0;border-radius:22px;background:#fffaea;color:#5d4233;overflow:hidden;word-break:keep-all}
+#tailorMenu[open]{display:flex;flex-direction:column;gap:11px}
+#tailorMenu::backdrop{background:#51323466}
+#tailorMenu button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer}
 #tailorMenu button:focus-visible{outline:3px solid #23786b;outline-offset:1px}
-#tailorMenu h2{font-size:20px;letter-spacing:-.05em;margin:0;display:flex;align-items:center;gap:6px}
-#tailorMenu .front{display:flex;align-items:center;gap:10px;margin:0 -16px 13px;padding:11px 14px 9px;background:repeating-linear-gradient(90deg,#ffdcb7 0 22px,#ffc399 22px 44px);border-bottom:2px dashed #fffcde}
-#tailorMenu .front span{margin-left:auto;padding:6px 10px;background:#fff5d7;border-radius:17px;font-size:13px;white-space:nowrap}
-#tailorMenu .front button{width:38px;height:38px;font-size:20px}
-#tailorMenu .boutique{display:grid;grid-template-columns:41% 1fr;gap:15px}
-#tailorMenu .mirror{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(#fffceb9c 1.5px,transparent 1.7px) 0 0/18px 18px,linear-gradient(#ffeaac,#ffcdab);border:3px solid #ebad72;border-radius:130px 130px 32px 32px;box-shadow:inset 0 0 0 4px #fff6db}
-#tailorMenu .glass{width:100%;aspect-ratio:1}
-#tailorMenu canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-#tailorMenu .turn{padding:7px 13px;color:#713e2c}
-#tailorMenu .racks{display:flex;gap:6px;margin:0 0 10px}
-#tailorMenu .racks button{flex:1;min-height:36px;font-size:13px;letter-spacing:-.03em;white-space:nowrap;padding:6px 2px}
-#tailorMenu .racks [aria-pressed=true]{color:white;background:#267968;box-shadow:0 3px #205546}
-#tailorMenu .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
-#tailorMenu [data-look]{border:2px solid transparent;border-radius:13px 15px 21px 16px;padding:6px 1px;font-size:13px;letter-spacing:-.03em;white-space:nowrap}
-#tailorMenu [data-look][aria-pressed=true]{border-color:#237266;background:#dbf1de;box-shadow:0 3px #237266}
-#tailorMenu [data-look] svg{display:block;margin:0 auto 3px;width:44px;transform:rotate(-5deg)}
-#tailorMenu [data-look] small{display:block;color:#954e35;font-size:11px;margin-top:3px}
-#tailorMenu .about{font-size:14px;min-height:38px;margin:13px 0 0;line-height:1.4}
-#tailorMenu .price{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:5px 0 10px}
-#tailorMenu .price span{font-size:12px;background:#f8e2ba;padding:4px 8px;border-radius:16px}
-#tailorMenu .price .short{background:#ffe3da;color:#982621}
-#tailorMenu .order{display:flex;justify-content:center;gap:6px}
-#tailorMenu .order button{min-height:43px;padding:6px 12px}
-#tailorMenu #tailorWear{background:#227267;color:#fffbe8;box-shadow:0 4px #195047;flex:1}
-#tailorMenu #tailorWear:disabled{background:#967154;color:white;box-shadow:0 3px #75472e;cursor:default}
-@media(max-width:590px){
- #tailorMenu{padding:0 11px 15px}
- #tailorMenu .front{margin:0 -11px 9px;padding:8px 10px;gap:5px}
- #tailorMenu h2{font-size:17px}
- #tailorMenu .boutique{grid-template-columns:1fr;gap:9px}
- #tailorMenu .mirror{border-radius:45px 45px 23px 25px}
- #tailorMenu .glass{width:min(66vw,28dvh,215px)}
- #tailorMenu .turn{position:absolute;bottom:10px;right:8px;font-size:12px;padding:8px 9px}
- #tailorMenu [data-look]{font-size:clamp(11px,3.3vw,14px)}
- #tailorMenu [data-look] svg{width:clamp(25px,5dvh,40px)}
- #tailorMenu .rail{gap:7px}
- #tailorMenu .about{font-size:13px;min-height:20px}
+#tailorMenu .front{display:flex;align-items:center;gap:8px;flex:none}
+#tailorMenu h2{flex:1;min-width:0;margin:0;padding-left:4px;color:#1c6a58;font-size:19px;letter-spacing:-.05em}
+#tailorMenu .purse{display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 5px;border-radius:11px;background:#fff0c4;color:#6d5138;font-weight:800;font-size:14px;white-space:nowrap}
+#tailorMenu .purse::before,#tailorMenu .price [data-kind]::before{content:"";width:22px;height:22px;background:center/contain no-repeat}
+#tailorMenu .purse::before,#tailorMenu .price [data-kind=miles]::before{background-image:${coin}}
+#tailorMenu .price [data-kind=wood]::before{background-image:${logs}}
+#tailorMenu .front button,#tailorMenu .turn,#tailorMenu .order button{min-height:40px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px}
+#tailorMenu .boutique{flex:1;min-height:0;display:grid;grid-template-columns:minmax(210px,38%) 1fr;gap:16px}
+#tailorMenu .fitting{display:flex;flex-direction:column;min-height:0;gap:8px}
+#tailorMenu .mirror{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:18px;background:radial-gradient(ellipse 60% 16% at 50% 90%,#e6c793 0,#e6c79300 100%),linear-gradient(#fdf0cd,#f7dcae);box-shadow:inset 0 0 0 2px #efd9a8;overflow:hidden}
+#tailorMenu .glass{height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#tailorMenu .glass canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+#tailorMenu .turn{position:absolute;right:9px;bottom:9px;min-height:36px;font-size:13px}
+#tailorMenu .grade{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:10px;background:#fffdf4e8;color:#a06a1d;font-size:12px;font-weight:800}
+#tailorMenu .about{margin:0;min-height:38px;font-size:14px;line-height:1.38;text-align:center}
+#tailorMenu .about b{display:block;font-size:16px;letter-spacing:-.04em}
+#tailorMenu .price{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#tailorMenu .price span{display:flex;align-items:center;gap:3px;height:28px;font-size:12.5px;font-weight:700;background:#fbeecb;padding:0 9px;border-radius:10px}
+#tailorMenu .price span[data-kind]{padding-left:4px}
+#tailorMenu .price .short{background:#ffe1d6;color:#a2301f}
+#tailorMenu .order{display:flex;gap:7px}
+#tailorMenu .order button{min-height:46px}
+#tailorMenu #tailorWear{flex:1;background:#1f7d69;color:#fffbe8;box-shadow:0 3px 0 #125445;font-size:15px}
+#tailorMenu #tailorWear:disabled{background:#cdbd9b;color:#5f4c37;box-shadow:0 2px 0 #b6a27b;cursor:default}
+#tailorMenu .stock{display:flex;flex-direction:column;min-height:0;min-width:0;gap:8px}
+#tailorMenu nav{display:flex;gap:6px;flex:none}
+#tailorMenu nav button{flex:1;min-height:40px;padding:6px 2px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-size:14px;white-space:nowrap}
+#tailorMenu nav button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
+#tailorMenu .rail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:3px 5px 8px 3px;scrollbar-width:thin;scrollbar-color:#dcc48f transparent}
+#tailorMenu [data-look]{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:20px 4px 9px;border-radius:14px;background:#fffdf4;box-shadow:inset 0 0 0 2px #f0e1bd,0 3px 0 #dfcba0;font-size:13.5px;line-height:1.25;letter-spacing:-.045em}
+#tailorMenu [data-look][hidden]{display:none}
+#tailorMenu [data-look] i{display:block;width:min(100%,92px);aspect-ratio:1;border-radius:11px;background:var(--dye,#f6e7c4)}
+#tailorMenu [data-look] i:has(canvas){background:none}
+#tailorMenu [data-look] canvas{display:block;width:100%;height:100%}
+#tailorMenu [data-look] small{font-size:12px;font-weight:700;color:#8a6f55}
+#tailorMenu [data-look] em{position:absolute;right:7px;top:6px;font-style:normal;font-size:10px;letter-spacing:-.08em;color:#dfa02f}
+#tailorMenu [data-look]:is(:hover,:focus-visible){background:#fff4d6}
+#tailorMenu [data-look][aria-pressed=true]{background:#ffecc0;box-shadow:inset 0 0 0 3px #1f7d69,0 3px 0 #125445}
+#tailorMenu .empty{grid-column:1/-1;padding:34px 10px;text-align:center;font-weight:700;color:#8a6f55}
+#tailorMenu .shopkeeper{margin:0;font-size:13px;font-weight:700;color:#267767}
+#tailorMenu .shopkeeper:empty{display:none}
+@media(max-width:620px){
+ #tailorMenu#tailorMenu{height:94dvh;max-height:94dvh;padding:12px 11px;gap:8px}
+ #tailorMenu .boutique{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:9px}
+ #tailorMenu .mirror{flex:none;height:min(27dvh,230px)}
+ #tailorMenu .fitting{gap:6px}
+ #tailorMenu .about{min-height:0;font-size:13px}
+ #tailorMenu .rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #tailorMenu [data-look]{font-size:12.5px}
+ #tailorMenu [data-look] i{width:min(100%,78px)}
+ #tailorMenu nav button{font-size:13.5px}
+ #tailorMenu .shopkeeper{font-size:12px;margin-top:-4px}
 }
-@media(max-height:445px) and (min-width:591px){
- #tailorMenu .front{padding:2px 12px;margin-bottom:5px}
- #tailorMenu .glass{width:57dvh}
- #tailorMenu [data-look] svg{display:inline-block;vertical-align:middle;width:25px}
- #tailorMenu [data-look]{padding:2px 0;font-size:12px}
- #tailorMenu .about{min-height:18px;font-size:12px;margin-top:7px}
+@media(max-height:460px) and (min-width:621px){
+ #tailorMenu#tailorMenu{padding:9px 13px;gap:6px}
+ #tailorMenu .about b{display:inline;font-size:13px}
+ #tailorMenu .about{min-height:0;font-size:12px}
+ #tailorMenu .order button{min-height:40px}
+ #tailorMenu .shopkeeper{display:none}
 }
 `
 
@@ -164,54 +197,66 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const panel=document.createElement('dialog')
  panel.id='tailorMenu'
  panel.setAttribute('aria-labelledby','tailorTitle')
+ const stars=(i:number)=>i<18?'':'★'.repeat(gradeOf(i)+1)
  panel.innerHTML=`<style>${style}</style>
- <div class="front"><h2 id="tailorTitle"><svg width="28" height="30" viewBox="0 0 30 31" aria-hidden="true" stroke="#81442e" stroke-width="2"><path fill="#e8615b" d="M15 6Q20 -3 25 4Q29 9 22 12Q33 16 26 23Q20 28 16 20Q12 32 5 25Q2 19 7 16Q-3 14 3 7Q8 1 15 6Z"/><circle cx="14" cy="14" r="5" fill="#ffe698"/></svg>바늘꽃 옷집</h2><span></span><button aria-label="닫기">×</button></div>
- <p class="shopkeeper" style="font-size:13px;color:#267767;font-weight:700;margin:4px 0"></p><div class="boutique">
- <div class="mirror"><div class="glass"></div><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button></div>
- <div><nav class="racks" aria-label="옷걸이"><button data-rack="0">기본 옷장</button><button data-rack="1">봄 · 여름</button><button data-rack="2">가을 · 겨울</button></nav>
- <div class="rail">${clothes.map((item,i)=>`<button data-look="${i}">${swatch(i)}${item.name}<small></small></button>`).join('')}</div>
- <div class="about" role="status"></div><div class="price"></div>
- <div class="order"><button hidden>취소</button><button hidden id="closetSwitch">모자·장식</button><button id="tailorWear"></button></div></div></div>`
+ <div class="front"><h2 id="tailorTitle">바늘꽃 옷집</h2><span class="purse"></span><button data-close aria-label="닫기">닫기</button></div>
+ <p class="shopkeeper"></p>
+ <div class="boutique"><div class="fitting">
+ <div class="mirror"><div class="glass"></div><span class="grade"></span><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button></div>
+ <p class="about" role="status"></p><div class="price"></div>
+ <div class="order"><button data-cancel hidden>취소</button><button hidden id="closetSwitch">모자·장식</button><button id="tailorWear"></button></div></div>
+ <div class="stock"><nav class="racks" aria-label="계절">${rackNames.map((name,i)=>`<button data-rack="${i}">${name}</button>`).join('')}</nav>
+ <div class="rail">${racks.flat().map(i=>`<button data-look="${i}" style="--dye:#${clothes[i]!.color.toString(16).padStart(6,'0')}"><i></i>${stars(i)?`<em aria-label="${gradeNames[gradeOf(i)]}">${stars(i)}</em>`:''}${clothes[i]!.name}<small></small></button>`).join('')}<p class="empty" hidden>여기엔 아직 옷이 없어.</p></div></div></div>`
  document.body.append(panel)
  const get=(s:string)=>panel.querySelector<HTMLElement>(s)!
  const wear=panel.querySelector<HTMLButtonElement>('#tailorWear')!
- const cancel=get('.order button'),about=get('.about')
- let model:ReturnType<typeof mirror>|undefined
- const accessory=get('#closetSwitch')
- let owner=0,index=0,confirm=false,closet=false,hats=false
+ const cancel=get('[data-cancel]'),about=get('.about'),rail=get('.rail'),accessory=get('#closetSwitch')
+ const cards=new Map(clothes.map((_,i)=>[i,get('[data-look="'+i+'"]')] as const))
+ let model:ReturnType<typeof mirror>|undefined,picture:ReturnType<typeof samples>|undefined
+ let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false
+ function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>!closet||owned.includes(i))}
  function paint(message=''){
-  const rack=book.read(owner),item=clothes[index]!,owned=rack.owned.includes(index)
-  const worn=hats?rack.hat??rack.wearing:rack.wearing,current=worn===index
+  const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
+  const worn=hats?closetState.hat??closetState.wearing:closetState.wearing,current=worn===index
   accessory.hidden=!closet
   accessory.textContent=hats?'옷 고르기':'모자·장식'
-  get('#tailorTitle').lastChild!.textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
-  const needs:[string,number,number][]=[]
+  get('#tailorTitle').textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
+  const needs:[string,number,number,string][]=[]
   if(!owned){
-   if(item.miles)needs.push(['마일',home.miles,item.miles])
-   if(item.wood)needs.push(['목재',home.wood,item.wood])
-   item.stock.forEach((n,i)=>{if(n)needs.push([produceName(i),home.stock[i]??0,n])})
+   if(item.miles)needs.push(['마일',home.miles,item.miles,'miles'])
+   if(item.wood)needs.push(['목재',home.wood,item.wood,'wood'])
+   item.stock.forEach((n,i)=>{if(n)needs.push([produceName(i),home.stock[i]??0,n,''])})
   }
-  const short=needs.some(([,have,need])=>have<need)
-  get('.front span').textContent=home.miles.toLocaleString('ko-KR')+' 마일'
-  const rackIndex=Math.floor(index/6)
+  const short=needs.filter(([,have,need])=>have<need)
+  get('.purse').textContent=home.miles.toLocaleString('ko-KR')
   for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
-   tab.hidden=closet&&!rack.owned.some(i=>Math.floor(i/6)===Number(tab.dataset.rack))
-   tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rackIndex))
+   tab.hidden=closet&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i))
+   tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rack))
   }
-  clothes.forEach((look,i)=>{
-   const btn=get('[data-look="'+i+'"]')
-   btn.hidden=Math.floor(i/6)!==rackIndex||closet&&!rack.owned.includes(i)
-   btn.setAttribute('aria-pressed',String(i===index))
-   btn.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):rack.owned.includes(i)?'내 옷':look.miles?look.miles+' 마일':'직접 만들기'
-  })
-  const verb=item.miles?'구매':'제작'
-  about.textContent=message||(hats?(index?item.name+' 세트의 모자나 머리 장식만 바꿔 봐.':'모자와 머리 장식을 벗어.'):confirm?item.name+' · '+verb+'할까?':item.note)
-  get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장</span>':
-   needs.map(([name,have,need])=>`<span class="${have<need?'short':''}">${name} ${have} / ${need}</span>`).join('')
+  const list=new Set(listed())
+  for(const [i,card] of cards){
+   const look=clothes[i]!
+   card.hidden=!list.has(i)
+   card.setAttribute('aria-pressed',String(i===index))
+   card.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):closetState.owned.includes(i)?'내 옷':
+    look.miles?look.miles.toLocaleString('ko-KR')+' 마일'+(look.wood?'+재료':''):'재료로 만들기'
+  }
+  get('.empty').hidden=list.size>0
+  const both=!!item.miles&&!!item.wood,verb=item.miles&&!both?'구매':'제작'
+  get('.grade').textContent=index<18?rackNames[rackOf(index)]!:gradeNames[gradeOf(index)]+' '+stars(index)
+  const words=message||(hats?(index?'모자나 머리 장식만 바꿔 볼까?':'모자와 머리 장식을 벗어.'):confirm?verb+'할까?':item.note),name=document.createElement('b')
+  name.textContent=item.name;about.replaceChildren(name,words)
+  get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장에 있어</span>':
+   needs.map(([label,have,need,kind])=>`<span ${kind?'data-kind="'+kind+'"':''} class="${have<need?'short':''}">${label} ${have.toLocaleString('ko-KR')} / ${need.toLocaleString('ko-KR')}</span>`).join('')
   const locked=!!profile?.locked()
-  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short?item.miles?'마일이 부족해':'재료가 부족해':owned?'갈아입기':confirm?verb+' 확정':verb+'해서 입기'
-  wear.disabled=current||short||locked
+  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short.length?(short.length===1&&short[0]![0]==='마일'?'마일이 부족해':'재료가 부족해'):owned?'갈아입기':confirm?verb+' 확정':verb+'하기'
+  wear.disabled=current||short.length>0||locked
   cancel.hidden=!confirm
+ }
+ function show(){
+  rail.scrollTop=0
+  try{picture??=samples();picture(listed().map(i=>[i,cards.get(i)!.querySelector('i')!]))}
+  catch{/* The dyed card stays when this device cannot draw the picture. */}
  }
  function select(i:number){
   index=i
@@ -219,25 +264,22 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   paint()
   try{
    model??=mirror(get('.glass'))
-   const rack=book.read(owner)
-   model.show(owner,hats?rack.wearing:index,avatar?.(owner),hats?index:rack.wearing===index?rack.hat:undefined)
+   const closetState=book.read(owner)
+   model.show(owner,hats?closetState.wearing:index,avatar?.(owner),hats?index:closetState.wearing===index?closetState.hat:undefined)
   }catch{
    get('.glass').textContent='거울을 켜지 못했어.'
    get('.turn').hidden=true
   }
  }
- for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
-  tab.onclick=()=>{
-   const page=Number(tab.dataset.rack)
-   if(Math.floor(index/6)===page)return
-   const rack=book.read(owner),current=hats?rack.hat??rack.wearing:rack.wearing
-   const first=closet?rack.owned.find(i=>Math.floor(i/6)===page):page*6
-   if(first!==undefined)select(Math.floor(current/6)===page?current:first)
-  }
+ function browse(){
+  const list=listed()
+  if(list.length&&!list.includes(index))select(list[0]!);else paint()
+  show()
  }
- clothes.forEach((_,i)=>get('[data-look="'+i+'"]').onclick=()=>select(i))
+ for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]'))tab.onclick=()=>{rack=Number(tab.dataset.rack);browse()}
+ for(const [i,card] of cards)card.onclick=()=>select(i)
  get('.turn').onclick=()=>model?.rotate()
- get('.front button').onclick=()=>panel.close()
+ get('[data-close]').onclick=()=>panel.close()
  panel.onkeydown=e=>{
   e.stopPropagation()
   if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
@@ -246,30 +288,35 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  accessory.onclick=()=>{
   if(!closet)return
   hats=!hats
-  const rack=book.read(owner)
-  select(hats?rack.hat??rack.wearing:rack.wearing)
+  const closetState=book.read(owner),next=hats?closetState.hat??closetState.wearing:closetState.wearing
+  rack=rackOf(next)
+  select(next);show()
  }
  wear.onclick=()=>{
   if(owner!==active()||!panel.open)return
   if(!book.read(owner).owned.includes(index)&&!confirm){confirm=true;paint();return}
   confirm=false
   const result=book.apply(owner,index,hats)
-  const message={saved:hats?(index?'모자와 장식을 바꿨어.':'모자를 벗었어.'):clothes[index]!.name+' 잘 어울려!',storage:'기기에 저장할 공간을 확인해 줘.',
+  const message={saved:hats?(index?'모자와 장식을 바꿨어.':'모자를 벗었어.'):'잘 어울려!',storage:'기기에 저장할 공간을 확인해 줘.',
    same:'벌써 입고 있어!',locked:'저장 상태를 확인해 줘.',short:'재료나 마일이 부족해.'}[result]
   paint(message)
-  if(result==='saved')notice(message)
-  get('[data-look="'+index+'"]').focus()
+  if(result==='saved')notice(hats?message:clothes[index]!.name+', '+message)
+  cards.get(index)!.focus()
  }
  return {
   show(ownedOnly=false,look?:number){
    if(panel.open)return
    closet=ownedOnly;hats=false
-   get('.shopkeeper').hidden=ownedOnly;get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
+   get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
    owner=active()
    panel.showModal()
-   const worn=book.read(owner,true).wearing
-   select(look??worn)
-   get('[data-look="'+index+'"]').focus()
+   const worn=book.read(owner,true).wearing,season=seasonOf(islandCalendar(Date.now())?.month??1)
+   // Without a particular set in mind the shop opens on this season's rail.
+   rack=look!==undefined||ownedOnly?rackOf(look??worn):1+season
+   select(look??(ownedOnly?worn:rackItems(rack)[0]!))
+   show()
+   const card=cards.get(index)!
+   card.focus();card.scrollIntoView({block:'nearest'})
   },
   open:()=>panel.open,
   hat:(i:number)=>book.read(i).hat,
