@@ -129,7 +129,7 @@ export function questPages(){
  function show(read:(now:number)=>Entries|undefined,evaluation?:LifeEvaluation){
   if(panel.open)return
   const residents=document.getElementById('residents')
-  visit.hidden=!residents||!residents.getClientRects().length
+  visit.hidden=!residents||!residents.getClientRects().length||getComputedStyle(residents).visibility!=='visible'
   let last='',ordered:Entries=[]
   function paint(){
    const now=Date.now(),list=read(now)

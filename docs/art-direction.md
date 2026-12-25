@@ -2,6 +2,8 @@
 
 목표는 독자적인 꾸익섬의 따뜻하고 입체적인 생활 게임이다. 컨셉 이미지나 다른 게임은 분위기·가독성 참고용이며, 실제 플레이 화면과 원화의 정체성을 기준으로 판단한다.
 
+최종 그래픽 목표와 장면별 비교는 [그래픽 목표](graphics-goal.md)에 있다.
+
 ## 조형: 세 번의 작은 검수
 1. **실루엣·비례**: 무채색, 기준 꾸익씨와 정면·측면·45도·실제 카메라 비교. 실제 문·난간·보행 높이와 기존 충돌 좌표를 보존한다.
 2. **구조**: 주춧돌·이음새·지지대·경첩·손잡이가 실제 연결되고 접지되는지 확인한다. `tools/atelier/shapes.py`의 공용 skin/lathe/tube/rail/mesh를 먼저 재사용한다. 원시 형상은 필요한 경우만; 같은 덩어리에 색만 바꿔 다른 종으로 보이게 하지 않는다.
@@ -63,3 +65,14 @@
 - UX·대화: 기존 DOM/CSS와 상황형 Three.js 상호작용 유지, 기능별 UI·통일된 색/아이콘·접근성. 월드·서버: TypeScript/API 순수 규칙, 저장 호환·중복 방지·격리 두 세션.
 - 검수·통합: `verify:ai`와 실제 화면/입력 검수. 디자인과 코드 품질이 시니어의 검수에 견딜 만큼 의도 있고 일관되도록 한다. 도구를 모두 사용할 필요는 없고 작업에 맞는 가장 작은 무료 조합을 선택한다.
 - 공유 지침: https://github.com/yunAid01/my-island/issues/37 (원격 코드 반영 전 협업용).
+
+
+### Reference: small, coherent, playable 3D scenes
+- [Skai Generated — The Last Delivery tutorial](https://www.youtube.com/watch?v=Blu9ZDyThY4) (creator's video description, not a frame-by-frame review): use visual references to establish a cohesive scene first, then validate every milestone through a playable local build and real controls. Do not copy its assets or depend on paid generation services.
+- Apply this to Kkuik Island as one short route or viewpoint at a time. `node tools/park-night-review.mjs` checks the existing entrance-to-teacups route with the real park controller, captures matched night before/after frames at desktop and mobile viewport sizes, verifies the destination and unchanged daytime rendering, and measures draw calls and triangles. A viewport simulation does not establish handset FPS. For real device A/B, record graphics tier/mode and frame intervals on the same warmed route.
+
+
+### 최종 그래픽 지향점 (지원의 2026-12-25 레퍼런스)
+- [모동숲 ASMR: 주민 대표 집 주변 꾸미기, 36:07](https://www.youtube.com/watch?v=LSntRj8UTSs&t=2167s). 영상 링크는 최종 분위기 참고용이며 원본 에셋·음악·화면을 복제하지 않는다. 공식 20초 간격 정지 스토리보드 486장(320×180)을 검토했다. 원본 영상 연속 동작·음향·고해상도 질감은 미검증이다. 관찰 타임스탬프와 적용 순서는 [reference-review-2026-12-25.md](reference-review-2026-12-25.md)를 참고한다.
+- 그래픽 성공 기준은 입체적인 지형과 나무·건물의 정교한 실루엣, 자연스러운 정원 배치와 생활 소품, 시간대별 부드러운 빛·그림자, 통일된 스타일과 실제 플레이 카메라에서의 깊이감. 이 레퍼런스는 기능 또는 스토리 추가 지시가 아니다. 먼저 본섬의 기존 주택과 골목 한 구역을 실제 카메라로 검수하며 장식 밀도·높이 차·재질·접지·이동 동선을 통일한다. 이동 가능한 길과 접근성을 유지하고 소품을 무리하게 늘리지 않는다.
+- 낮·노을·밤 동일 위치의 PC/모바일 크기에서 비교하고, 장식과 HUD가 캐릭터 및 주요 경로를 가리는지 따로 확인한다. 성능이나 저장 호환을 희생하는 전면 재설계보다 기존 구역을 작은 단위로 완성한다.

@@ -19,7 +19,10 @@ test('the five main island homes have no second animal resident or hidden intera
  }
  const kinds=habitat('home',0).filter(p=>p.index===0)
  assert.ok(kinds.length>0&&kinds.every(p=>p.kind==='분홍 열매'))
- const visiting=new Group()
- community(visiting,'ice',0)
- assert.equal(visiting.children.filter(c=>c.getObjectByName('skull')).length,4)
+ // Travel islands keep four residents: sketched people on ice, studio animals in the sky.
+ for(const [id,part] of [['ice','folk-face'],['sky','skull']]){
+  const visiting=new Group()
+  community(visiting,id,0)
+  assert.equal(visiting.children.filter(c=>c.getObjectByName(part)).length,4,id)
+ }
 })

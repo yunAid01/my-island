@@ -100,7 +100,7 @@ export function neighborCottage(lot:T.Group,i:number){
  const {id,name}=residents[i]![0]!,x=homeLots[i]![0]
  const role=mainRole(id),rose=role===2,lime=role===3
  const roof=role?mainHomes[role]!.roof:roofById.get(id)
- const cabin=cottage(lot,0,0,roof,rose?roseFinish:lime?limeFinish:undefined)
+ const cabin=cottage(lot,0,0,roof,rose?roseFinish:lime?limeFinish:undefined,i)
  cabin.rotation.y=x<0?.15:-.15
  doorSign(cabin,name,role)
  if(rose)rosePorch(cabin)

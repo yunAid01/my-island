@@ -68,12 +68,76 @@ export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Block
  if(!legal(id,seed,p)||(s.freePlots?.length??0)>=freeLimit)return false
  const plots=regionPlots(s,id,seed)
  if(plots.length>=regionLimit||plots.some(q=>close(p,q)))return false
+ return cachedSoil(id,seed,p)&&square.every(dx=>square.every(dz=>!blocked(p.x+dx,p.z+dz)))
+}
+function cachedSoil(id:Region,seed:number,p:Point){
  const key=freeKey(id,seed,p)
  if(!cache.has(key)){
   if(cache.size>=1024)cache.clear()
   cache.set(key,soil(id,seed,p))
  }
- return !!cache.get(key)&&square.every(dx=>square.every(dz=>!blocked(p.x+dx,p.z+dz)))
+ return !!cache.get(key)
+}
+
+// A joined bed is more than two legal centres: verify the intervening earth,
+// including terrain grade and each obstacle footprint, before drawing/building
+// a continuous strip between them. The previous individual-plot save is unchanged.
+export const fieldDirections={
+ north:{x:0,z:-1,label:'북쪽'},
+ east:{x:1,z:0,label:'동쪽'},
+ south:{x:0,z:1,label:'남쪽'},
+ west:{x:-1,z:0,label:'서쪽'}
+} as const
+export type FieldDirection=keyof typeof fieldDirections
+export const fieldExpansionCost=15
+export const fieldAdjacent=(p:Point,q:Point)=>Math.abs(p.x-q.x)+Math.abs(p.z-q.z)===freeGrid
+export function freeJoin(id:Region,seed:number,p:Point,q:Point,blocked:Blocked=()=>false){
+ if(!legal(id,seed,p)||!legal(id,seed,q)||!fieldAdjacent(p,q))return false
+ const a=ground(id,seed,p.x,p.z),b=ground(id,seed,q.x,q.z)
+ if(a===null||b===null||Math.abs(a-b)>.16)return false
+ const dx=(q.x-p.x)/freeGrid,dz=(q.z-p.z)/freeGrid
+ for(const i of [1,2]){
+  const x=p.x+dx*i,z=p.z+dz*i
+  if(!cachedSoil(id,seed,{x,z})||square.some(d=>blocked(x-dz*d,z+dx*d)))return false
+ }
+ return true
+}
+export function connectedField(s:Settlement,id:Region,seed:number,anchor:Point){
+ const plots=regionPlots(s,id,seed),start=plots.find(p=>p.x===anchor.x&&p.z===anchor.z)
+ if(!start)return []
+ const seen=new Set<FreePlot>([start]),queue=[start]
+ for(let i=0;i<queue.length;i++)for(const p of plots){
+  if(!seen.has(p)&&freeJoin(id,seed,queue[i]!,p)){seen.add(p);queue.push(p)}
+ }
+ return queue
+}
+export function freeExpansionPlan(s:Settlement,id:Region,seed:number,anchor:Point,dir:FieldDirection,blocked:Blocked=()=>false){
+ if(!Object.hasOwn(fieldDirections,dir)||!legal(id,seed,anchor))return
+ const d=fieldDirections[dir]
+ const field=connectedField(s,id,seed,anchor)
+ if(!field.length)return
+ const axis=(p:Point)=>p.x*d.x+p.z*d.z,edge=Math.max(...field.map(axis))
+ const side=field.filter(p=>axis(p)===edge).sort((a,b)=>a.x-b.x||a.z-b.z)
+ const cells=side.map(p=>({x:p.x+d.x*freeGrid,z:p.z+d.z*freeGrid}))
+ const cost=cells.length*fieldExpansionCost
+ if(!Number.isSafeInteger(s.miles)||s.miles<cost||(s.freePlots?.length??0)+cells.length>freeLimit||regionPlots(s,id,seed).length+cells.length>regionLimit)return
+ // Validate every candidate and the continuity between the old and new plots.
+ // Never debit or mutate the original before the whole strip has passed.
+ const draft={...s,freePlots:[...s.freePlots??[]]}
+ for(const [i,p] of cells.entries()){
+  if(!canTill(draft,id,seed,p,blocked)||!freeJoin(id,seed,side[i]!,p,blocked))return
+  draft.freePlots.push({region:id,seed,...p,crop:-1,watered:-1,dug:true})
+ }
+ // Where the old edge was connected, the new edge must also join cleanly.
+ if(cells.some((p,i)=>cells.slice(i+1).some(q=>fieldAdjacent(p,q)&&!freeJoin(id,seed,p,q,blocked))))return
+ return {cells,cost}
+}
+export function expandFree(s:Settlement,id:Region,seed:number,anchor:Point,dir:FieldDirection,blocked?:Blocked,expected?:{cells:Point[],cost:number}){
+ const plan=freeExpansionPlan(s,id,seed,anchor,dir,blocked)
+ if(!plan||expected&&(expected.cost!==plan.cost||expected.cells.length!==plan.cells.length||expected.cells.some((p,i)=>p.x!==plan.cells[i]!.x||p.z!==plan.cells[i]!.z)))return false
+ const next=plan.cells.map(p=>({region:id,seed,...p,crop:-1,watered:-1,dug:true as const}))
+ ;(s.freePlots??=[]).push(...next);s.miles-=plan.cost
+ return true
 }
 export function tendFree(s:Settlement,id:Region,seed:number,p:Point,task:Task,crop:number,now:number,blocked?:Blocked){
  if(!legal(id,seed,p)||!Number.isSafeInteger(now)||now<0)return false

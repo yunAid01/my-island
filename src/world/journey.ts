@@ -1,5 +1,6 @@
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
+import {waterparkGround,waterparkSwimming} from './waterpark.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
 import {exhibit} from './waters.ts'
@@ -39,6 +40,8 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  const dock=harbor(id,seed)
  if(onPier(dock,wx,wz))return dock.y
  if(id==='home'){
+  const park=waterparkGround(wx,wz)
+  if(!naturalHome&&park!==undefined)return park
   const z=wz-dock.start,x=Math.abs(wx)
   const terrace=harborTerrace(wx-dock.x,z)
   if(terrace!==undefined)return terrace===null?null:dock.y+terrace
@@ -71,7 +74,7 @@ export function landing(id:Region,seed:number,guestRow=false){
 // Actual walking alone uses the measured trunk footprint.
 export function walkingGround(id:Region,seed:number,x:number,z:number){return ground(id,seed,x,z,false,true)}
 export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false){
- const speed=5.6*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
+ const speed=(id==='home'&&waterparkSwimming(x,z)?2.6:5.6)*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
  const nx=x+dx*speed,nz=z+dz*speed
  if(nx!==x&&walkingGround(id,seed,nx,z)!==null&&(!blocked(nx,z)||blocked(x,z)))x=nx
  if(nz!==z&&walkingGround(id,seed,x,nz)!==null&&(!blocked(x,nz)||blocked(x,z)))z=nz

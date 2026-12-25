@@ -9,7 +9,8 @@ import {paint} from './park-island.ts'
 import {atelierMesh} from './atelier.ts'
 import {parkClear} from '../world/theme-park.ts'
 import {parkAttendants} from '../world/park-social.ts'
-import {hauntedGoal,hauntedSite} from '../world/park-haunt.ts'
+import {parkPaths,parkPaving} from './park-paths.ts'
+import {hauntedSite} from '../world/park-haunt.ts'
 
 const {PI,sin,cos}=Math
 const stone=0xffdfaa,deep=0x244279
@@ -116,95 +117,41 @@ function fountain(scene:T.Scene){
  const basin=atelierMesh('fountain')
  basin.name='park-fountain'
  basin.position.set(26,0,-23)
- // Eight jets from the rim arc inward and meet over the centre: launch
- // 7.2 up and 2.5 inward under g = 10, the same arc the basin was cut for.
+ // Eight jets from the rim arc inward over the star and drop into the upper
+ // bowl: launch 7.2 up and 2.5 inward under g = 10.
  const jets=spray({count:320,life:1.12,velocity:[0,7.21,0],spread:.07,gravity:10,radius:3.39,ring:-2.46,jets:8,size:[.16,.22],color:[0xffffff,0xbdeef0],opacity:.85,seed:7})
  const splash=spray({count:120,life:.5,velocity:[0,1.6,0],spread:.6,gravity:10,radius:.7,size:[.14,.08],color:[0xffffff,0xd4f6f2],opacity:.7,seed:9})
+ // Twelve carved lips on the upper bowl (h 2.2, r 1.62) pour over the edge:
+ // water leaves sideways at about 1.1 and falls 1.6 into the basin, landing
+ // near r 2.25 after sqrt(2*1.6/9.8) = .57 s, where it splashes.
+ const pour=spray({count:600,life:.57,velocity:[0,-.1,0],spread:.05,gravity:9.8,radius:1.62,ring:1.1,jets:12,size:[.14,.18],color:[0xf4feff,0xa9e6ea],opacity:.8,seed:11})
+ const land=spray({count:96,life:.32,velocity:[0,.8,0],spread:.32,gravity:9.8,radius:2.25,jets:12,size:[.1,.06],color:[0xffffff,0xd4f6f2],opacity:.7,seed:13})
  const drops=jets.points
- drops.name='park-mist'
- drops.position.set(26,.54,-23);splash.points.position.set(26,.62,-23)
- scene.add(basin,drops,splash.points)
- return (t:number)=>{jets.time.value=t;splash.time.value=t}
+ drops.name='park-mist';pour.points.name='park-overflow'
+ drops.position.set(26,.54,-23);splash.points.position.set(26,2.24,-23)
+ pour.points.position.set(26,2.15,-23);land.points.position.set(26,.56,-23)
+ scene.add(basin,drops,splash.points,pour.points,land.points)
+ return (t:number)=>{for(const e of [jets,splash,pour,land])e.time.value=t}
 }
 
-// The park has a single avenue plan shared by the tiled surface and the
-// planted plots. Intersections are drawn only once, not stacked rectangles.
-type Avenue={x:number,z:number,hx:number,hz:number}
-const avenuesPlan:Avenue[]=[]
-function avenue(x:number,z:number,length:number,width:number,north:boolean){
- avenuesPlan.push({x,z,hx:(north?width:length)/2,hz:(north?length:width)/2})
-}
-for(const side of sides){
- avenue(side*26.72,-9.06,44.75,4.175,true)
- avenue(side*27.54,.676,16.83,3.997,false)
- avenue(side*29.23,11.87,17.73,2.466,false)
- avenue(side*15.67,-25.09,13.09,2.73,true)
- avenue(side*44,.676,20,3.997,false)
- avenue(side*50,-5.78,16,4,true)
- avenue(side*39.5,-21.6,44.5,3.3,true)
- avenue(side*15.67,-37.6,12.7,3.3,true)
- avenue(side*46,-31.85,27.4,3.87,false)
- avenue(side*54.3,-43.5,22,3.3,true)
- avenue(side*30.7,-54.5,47.7,3.3,false)
- avenue(side*31.7,-59.4,10,3.3,true)
-}
-avenue(0,-18.704,55.655,3.125,false)
-avenue(0,-31.848,69.458,3.87,false)
-avenue(0,-64,65.7,3.3,false)
-avenue(0,-43.75,81.6,3.94,false)
-avenue(0,-46,5.2,4,true)
-avenue(hauntedGoal.x,(hauntedGoal.z-43.75)/2,Math.abs(hauntedGoal.z+43.75)+.7,3.2,true)
-const avenueContains=(x:number,z:number,pad=0)=>avenuesPlan.some(r=>Math.abs(x-r.x)<=r.hx+pad&&Math.abs(z-r.z)<=r.hz+pad)
+const avenueContains=(x:number,z:number,pad=0)=>parkPaving(x,z)<=pad
 function avenues(scene:T.Scene){
- const g=new T.Group(),step=.72
- const p:number[]=[],colors:number[]=[]
- const tint=new T.Color(),grout=new T.Color(0xa88f73)
- const stones=[0xe9d8b7,0xe0cba6,0xf1e2c5,0xdac2a3,0xe8d1b0]
- // Grout and separate chamfered sandstone faces, with a subtle bevel shade,
- // are one static vertex-coloured mesh. The tiled surface is below y=0.
- const tri=(a:readonly number[],b:readonly number[],c:readonly number[],color:T.Color,y=-.054)=>{
-  for(const t of [a,b,c]){p.push(t[0]!,y,t[1]!);colors.push(color.r,color.g,color.b)}
- }
- for(let j=-99;j<=20;j++)for(let i=-88;i<=88;i++){
-  const x=i*step,z=j*step
-  if(!avenueContains(x,z))continue
-  const edge=!avenueContains(x-step,z)||!avenueContains(x+step,z)||!avenueContains(x,z-step)||!avenueContains(x,z+step)
-  const r=step/2,ri=r-.019,c=.074
-  const outer=[[x-r,z-r],[x-r,z+r],[x+r,z+r],[x+r,z-r]]
-  // Eight bevel corners and a shallow recessed grout strip avoid z-fighting.
-  const inner=[[x-ri,z-ri+c],[x-ri,z+ri-c],[x-ri+c,z+ri],[x+ri-c,z+ri],[x+ri,z+ri-c],[x+ri,z-ri+c],[x+ri-c,z-ri],[x-ri+c,z-ri]]
-  const border=edge?([0x8da7a0,0xd3a891][Math.abs(i+j)%2]!):stones[Math.abs(i*11+j*17)%stones.length]!
-  tint.setHex(border)
-  for(let k=0;k<8;k++){
-   const a=inner[k]!,b=inner[(k+1)%8]!
-   tri([x,z],a,b,tint)
-  }
-  // One recessed grout quad per tile; all intersections share the grid.
-  tri(outer[0]!,outer[1]!,outer[2]!,grout,-.059)
-  tri(outer[0]!,outer[2]!,outer[3]!,grout,-.059)
- }
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(p,3))
- geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- geometry.computeVertexNormals()
- const tiles=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide}))
- tiles.name='park-avenue-stones';tiles.receiveShadow=true;scene.add(tiles)
- // Turquoise compass medallions at the gate to each garden district.
+ parkPaths(scene)
+ const g=new T.Group()
+ // The compass of the home plaza marks the gate to each garden district.
  for(const side of sides){
   for(const z of [-31.872,-18.76,.689,11.91]){
-   const base=group(g,side*26.73,-.043,z)
-   for(const [r,c,y] of [[3.004,0x557d79,0],[2.875,0xdeb189,.003],[2.70,cream,.006],[2.565,0x7ab3a5,.009]] as const)
+   // The fountain basin already closes this corner.
+   if(side>0&&z===-18.76)continue
+   const base=group(g,side*26.73,-.039,z)
+   for(const [r,c,y] of [[1.76,0xd18d5e,0],[1.67,0xffe6b8,.003],[1.52,0xe9a767,.006]] as const)
     shape(base,new T.CircleGeometry(r,40),c,0,y,0).rotation.x=-PI/2
-   const ray=star(base,0,.018,0,1.851,0xf1d59d)
-   ray.rotation.x=-PI/2;ray.scale.z=.023
-   for(let k=0;k<12;k++){
-    const a=k*PI/6
-    shape(base,new T.CircleGeometry(k%3?.11:.16,12),cream,sin(a)*2.29,.016,cos(a)*2.29).rotation.x=-PI/2
-   }
+   const ray=star(base,0,.012,0,1.3,0xfff5dc)
+   ray.rotation.x=-PI/2;ray.scale.z=.018
   }
  }
- const plinth=group(g,25.966,-.049,-23.352)
- for(const [r,c,y] of [[5.34,0xbda38a,0],[5.19,0xf1e2c5,.003],[5.01,0x86ada2,.006],[4.67,0xdce1cc,.009]] as const)
+ const plinth=group(g,26,-.04,-23)
+ for(const [r,c,y] of [[4.95,0xd18d5e,0],[4.86,0xffe6b8,.003],[4.7,0xe9a767,.006]] as const)
   shape(plinth,new T.CircleGeometry(r,48),c,0,y,0).rotation.x=-PI/2
  const floor=paint(g,'park-gardens');floor.castShadow=false;scene.add(floor)
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {harbor} from '../src/world/harbor.ts'
 import {ground,advance} from '../src/world/journey.ts'
 test('real west harbor terrace is reached by a continuous graded path and has blocked sea edges',()=>{
- const dock=harbor('home',0),z=dock.start+17.6
+ const dock=harbor('home',0),z=dock.start+15.4
  assert.equal(ground('home',0,0,z),dock.y)
  assert.ok(Math.abs(ground('home',0,-7.6,z)-(dock.y+.84))<.001)
  let p={x:0,z,y:dock.y},maxJump=0

@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
@@ -17,7 +18,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+server.address().port
 let browser
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width===390}),errors=[]
   await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort())
@@ -28,16 +29,16 @@ try{
   await page.locator('#mode').selectOption('-1')
   await page.locator('#login button[type=submit]').click()
   await page.waitForSelector('#game:visible',{timeout:120000})
-  // Catalogue UI must show the 144 canonical species and the 16/3 home filter counts.
+  // Catalogue UI must show the 162 canonical species and the 18/5 home filter counts.
   await page.click('#satchel');await page.getByRole('button',{name:/도감 ·/}).click()
-  assert.equal(await page.locator('#fishBook article').count(),144)
+  assert.equal(await page.locator('#fishBook article').count(),162)
   await page.fill('#fishSearch','102')
   assert.equal(await page.locator('#fishBook article:not([hidden])').count(),1)
   await page.fill('#fishSearch','')
   await page.selectOption('#fishFilter','home')
-  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),16)
+  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),18)
   await page.selectOption('#fishPeriod','rare')
-  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),3)
+  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),5)
   await page.keyboard.press('Escape')
   const stock=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'))
   const caught=async()=>Number((await stock()).caught??0)
@@ -78,25 +79,24 @@ try{
   }else await page.click('#baitShop [data-close]')
   const before=Number((await stock()).worms),beforeCaught=await caught()
   await cast();assert.equal((await stock()).worms,before-1);await bite()
-  const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width);assert.ok(rect.y+rect.height<height)
-  const rows=await Promise.all(['.rhythm-head','.rhythm-stats','.rhythm-phase','.rhythm-play','.rhythm-help'].map(s=>page.locator(s).boundingBox()))
+  const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width);assert.ok(rect.y+rect.height<=height)
+  const rows=await Promise.all(['.rhythm-top','.rhythm-target','.rhythm-hit'].map(s=>page.locator(s).first().boundingBox()))
   for(let i=0;i<rows.length;i++){
    const r=rows[i];assert.ok(r.x>=rect.x&&r.x+r.width<=rect.x+rect.width)
    assert.ok(r.y>=rect.y&&r.y+r.height<=rect.y+rect.height)
-   if(i)assert.ok(rows[i-1].y+rows[i-1].height<=r.y+1,'fishing rows must not overlap')
+   if(i)assert.ok(rows[i-1].y+rows[i-1].height<=r.y+1,'gauge, timing lane and button must not overlap')
   }
   await page.screenshot({path:`${out}/course-${width}.png`})
   await page.waitForSelector('.rhythm-fish[data-phase="warning"]',{timeout:6000})
   await page.screenshot({path:`${out}/warning-${width}.png`})
   // One genuine Playwright user input before the frame-timed repetition below.
   // The remaining hits use the DOM's same button to avoid test-driver IPC latency.
+  // The button never moves, so find it first: the round trip would eat the hit window.
+  const hitRect=await page.locator('.rhythm-hit').boundingBox()
   await page.waitForSelector('.rhythm-target.ready',{timeout:7000})
   const hpBefore=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])
   if(width===1280)await page.keyboard.press('Space')
-  else{
-   const hitRect=await page.locator('.rhythm-hit').boundingBox()
-   await page.touchscreen.tap(hitRect.x+hitRect.width/2,hitRect.y+hitRect.height/2)
-  }
+  else await page.touchscreen.tap(hitRect.x+hitRect.width/2,hitRect.y+hitRect.height/2)
   const hpAfter=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])
   assert.ok(hpAfter<hpBefore,'one real keyboard/touch input must hit')
   const result=await page.evaluate(async()=>{

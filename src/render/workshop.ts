@@ -9,7 +9,7 @@ import {hammerSetting} from './toy-hammer.ts'
 import {questBook} from './quest-book.ts'
 import {availability,craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
-import {canTill,findFree,freeSpot,regionPlots,tendFree,type Point} from '../world/free-farm.ts'
+import {canTill,findFree,freeSpot,regionPlots,tendFree,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../world/free-farm.ts'
 import {freeFarmView} from './free-farm-view.ts'
 import {bedsPerField,fields,plotCenters} from '../world/fields.ts'
 import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/meadow.ts'
@@ -185,7 +185,7 @@ export function workshop(ctx:Host){
   }
   return true
  }
- function award(miles:number){perform(s,{type:'catch',i:miles},Date.now());save()}
+ function recordCatch(){perform(s,{type:'catch',i:0},Date.now());save()}
  function inventory(){return s}
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
@@ -292,9 +292,34 @@ export function workshop(ctx:Host){
   const action=p.crop<0?button('freeplant',produceName(seed)+' 심기',!s.seeds?.[seed])+button('freerestore','빈 밭을 잔디로 되돌리기'):
    phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확 +20마일'):
     '<p>자라는 중 · '+Math.max(0,Math.ceil((p.watered+duration[p.crop]!-farmTime())/1000))+'초</p>'
-  return '<p><b>내가 만든 밭</b> · '+names[ids.indexOf(p.region)]+'<br>개인 농지 12칸, 전체 48칸까지 만들 수 있어요.</p>'+
+  const connected=connectedField(s,p.region,p.seed,p).length
+  const expansions=(Object.keys(fieldDirections) as FieldDirection[]).map(dir=>{
+   const plan=freeExpansionPlan(s,p.region,p.seed,p,dir,freeObstacle)
+   return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' · +'+plan.cells.length+'칸 · '+plan.cost+'마일':' · 확장 불가'),!plan)
+  }).join('')
+  return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · 이 섬 '+regionPlots(s,p.region,p.seed).length+'/12 · 전체 '+(s.freePlots?.length??0)+'/48</p>'+
    '<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
+   '<section><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
    '<small>씨앗과 물조리개는 본섬 상점에서 준비하세요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
+ }
+ function careFreeExpansion(dir:FieldDirection,spot:Point){
+  if(working()||!ctx.freeVisible()||freeLocked())return
+  const region=ctx.region(),variant=ctx.variant(),seat=ctx.active()
+  const expected=freeExpansionPlan(s,region,variant,spot,dir,freeObstacle)
+  if(!expected){ctx.notice('확장할 자리와 마일을 확인해 줘.');show(freePage);return}
+  panel.close()
+  approachWork(spot.x,spot.z,1.34,()=>{
+   if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
+   freeBefore=structuredClone(s.freePlots)
+   if(!expandFree(s,region,variant,spot,dir,freeObstacle,expected)){
+    ctx.notice('밭의 상태가 바뀌었어. 다시 확인해 줘.');return
+   }
+   save()
+   harvested=undefined;pending=undefined;start=undefined;index=-1
+   freeJob=true;job='dig'
+   villaNote=fieldDirections[dir].label+' 텃밭 '+expected.cells.length+'칸 확장 완료! · '+expected.cost+'마일 사용'
+   el('game').classList.add('working')
+  })
  }
  function careFree(type:Task,spot:Point){
   if(working()||!ctx.freeVisible()||freeLocked())return
@@ -454,7 +479,7 @@ export function workshop(ctx:Host){
      (j||done?button('visit'+j,'집 보기'):'')+
      (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
    }).join('')
-  return '<p>낚시 +10 · 첫 발견 +25 · 희귀 +45마일<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
+  return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
    (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
    crops.map((_,i)=>'<div>'+produceName(i)+' × '+(s.stock[i]??0)+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
@@ -505,6 +530,7 @@ export function workshop(ctx:Host){
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
    if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
+   if(/^freeexpand-(north|east|south|west)$/.test(code)){careFreeExpansion(code.slice(11) as FieldDirection,freeCell);return}
    const action=({freeplant:'plant',freewater:'water',freeharvest:'harvest',freerestore:'restore'} as const)[code as 'freeplant']
    if(action)careFree(action,freeCell)
    return
@@ -725,5 +751,5 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return s.axe?{label:'나무 베기',run:()=>act({type:'chop',i:tree.i})}:{label:'도끼 사러 가기',run:()=>show(3)}
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
- return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,gather,findPlant,show,tick,inventory,award,working,blocked,open:()=>panel.open}
+ return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open}
 }

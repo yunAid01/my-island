@@ -13,7 +13,7 @@ export function scoopNet(root:T.Group){
  const bag=atelierMesh('lace')
  bag.name='net-lace'
  bag.matrixAutoUpdate=false
- hoop.add(atelierMesh('rim'),bag)
+ const rim=atelierMesh('rim');rim.material=rim.material.clone();hoop.add(rim,bag)
  const origin=new T.Vector3(),level=new T.Quaternion(),angles=new T.Euler()
  function swing(a:Sample,t:number,water:number,distance:number){
   const {dip,sweep,pull,hand}=a
@@ -38,5 +38,5 @@ export function scoopNet(root:T.Group){
   bag.matrixWorldNeedsUpdate=true
   return origin.copy(hoop.position).applyQuaternion(handle.quaternion).add(hand)
  }
- return {handle,swing}
+ return {handle,swing,tint(color:number){rim.material.color.setHex(color)}}
 }

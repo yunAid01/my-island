@@ -48,6 +48,8 @@ export function clouds(parent:T.Object3D,seed:number){
  }
  puff.setAttribute('color',new T.BufferAttribute(colors,3))
  const cloud=new T.InstancedMesh(puff,new T.MeshBasicMaterial({vertexColors:true}),26*12)
+ // Unlit puffs borrow the hour's tint, or they would blaze white at midnight.
+ cloud.material.color=tint
  cloud.userData.owned=true
  const m=new T.Object3D()
  for(let i=0;i<26;i++){

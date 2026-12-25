@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {hudArt} from '../../src/render/island-hud.ts'
+import {hudArt,islandHud} from '../../src/render/island-hud.ts'
 
 test('the pocket controls have a distinct illustrated stamp even after labels change',()=>{
  const ids='tools satchel fish play wave leave zoom switch mapBtn openAtlas openIsleMap portGuide chatToggle residents quests openPost'.split(' ')
@@ -15,4 +15,30 @@ test('winter landing keeps accessible labels and one submit across both steps',a
  for(const id of ['pass','mode'])assert.match(html,new RegExp('<label for="'+id+'"'))
  assert.equal(html.slice(0,html.indexOf('</main>')).match(/type="submit"/g).length,1)
  assert.match(await readFile('web/arrival.css','utf8'),/prefers-reduced-motion/)
+})
+
+test('scenic view is explicit, reversible and leaves menu nodes in place',()=>{
+ const attributes=new Map(),classes=new Set(),buttons=[]
+ const game={classList:{toggle(name){if(classes.has(name)){classes.delete(name);return false}classes.add(name);return true}},querySelector:()=>null}
+ const left={append(node){buttons.push(node)}}
+ const previous=globalThis.document
+ globalThis.document={
+  head:{append(){}},
+  getElementById:id=>id==='game'?game:id==='leftHUD'?left:buttons.find(b=>b.id===id)??null,
+  createElement(tag){return tag==='button'?{setAttribute(k,v){attributes.set(k,v)}}:{}}
+ }
+ try{
+  islandHud()
+  assert.equal(buttons.length,1)
+  assert.equal(attributes.get('aria-pressed'),'false')
+  assert.equal(classes.size,0)
+  buttons[0].onclick()
+  assert.equal(classes.has('scenicHud'),true)
+  assert.equal(attributes.get('aria-pressed'),'true')
+  buttons[0].onclick()
+  assert.equal(classes.size,0)
+  assert.equal(attributes.get('aria-pressed'),'false')
+  islandHud()
+  assert.equal(buttons.length,1)
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous}
 })

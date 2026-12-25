@@ -49,6 +49,9 @@ export function applyQuality(renderer:WebGLRenderer,sun:DirectionalLight,setting
  if(renderer.getPixelRatio()!==settings.ratio)renderer.setPixelRatio(settings.ratio)
  const enabled=settings.shadowSize>0
  renderer.shadowMap.enabled=enabled
+ // Also drops the shadow from the light set, so materials recompile without it.
+ // Otherwise they keep reading the discarded map and the ground turns dark.
+ sun.castShadow=enabled
  const shadow=sun.shadow
  if(!enabled&&shadow.map){shadow.map.dispose();shadow.map=null}
  if(enabled&&shadow.mapSize.x!==settings.shadowSize){

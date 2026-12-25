@@ -9,6 +9,7 @@ import {stageBlocked} from './concert.ts'
 import {storeBlocked} from './high-street.ts'
 import {barbecueBlocked} from './barbecue.ts'
 import {fishMarketBlocked} from './fish-market.ts'
+import {fishingStoreBlocked} from './fishing-store.ts'
 import {stationBlocked} from './city.ts'
 import {tailorBlocked} from './tailor-shop.ts'
 import {garageBlocked} from './village-garage.ts'
@@ -60,7 +61,7 @@ const excursions=[
 function excursionPass(x:number,z:number){
  return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
  !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!storeBlocked(x,z)&&!barbecueBlocked(x,z)&&
- !fishMarketBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
+ !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
  !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)
 }
 const soloPaths=excursions.map((destinations,i)=>{

@@ -16,6 +16,8 @@ export type Spray={
  color:[number,number],
  opacity?:number,additive?:boolean,seed?:number
 }
+const buffer=new T.Vector2()
+export const pointScale=(height:number,fov:number)=>height/(2*Math.tan(fov*Math.PI/360))
 const rand=(i:number,k:number)=>{const s=Math.sin(i*91.7+k*47.3+.5)*43758.5453;return s-Math.floor(s)}
 export function spray(o:Spray){
  const seeds=new Float32Array(o.count*4),pos=new Float32Array(o.count*3)
@@ -27,11 +29,12 @@ export function spray(o:Spray){
  g.boundingSphere=new T.Sphere(new T.Vector3(),40)
  const time={value:0}
  const mat=new T.ShaderMaterial({
-  uniforms:{time,life:{value:o.life},vel:{value:new T.Vector3(...o.velocity)},spread:{value:o.spread},gravity:{value:o.gravity},
+  fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),time,life:{value:o.life},vel:{value:new T.Vector3(...o.velocity)},spread:{value:o.spread},gravity:{value:o.gravity},
    radius:{value:o.radius??0},ring:{value:o.ring??0},jets:{value:o.jets??0},size:{value:new T.Vector2(...o.size)},scale:{value:900},
    c0:{value:new T.Color(o.color[0])},c1:{value:new T.Color(o.color[1])},opacity:{value:o.opacity??1}},
   vertexShader:`attribute vec4 seed;uniform float time,life,spread,gravity,radius,ring,jets,scale;uniform vec3 vel;uniform vec2 size;
    varying float age;
+   #include <fog_pars_vertex>
    void main(){
     age=fract(time/life+seed.w);
     float t=age*life,a=(jets>0.?floor(seed.x*jets)/jets:seed.x)*6.2831853;
@@ -39,22 +42,32 @@ export function spray(o:Spray){
     vec3 start=out_*radius*(ring!=0.||jets>0.?1.:sqrt(seed.y));
     vec3 v=vel+spread*(vec3(fract(seed.x*jets+seed.z*7.),seed.y,seed.z)*2.-1.)+out_*ring;
     vec3 p=start+v*t+vec3(0.,-.5*gravity*t*t,0.);
-    vec4 mv=modelViewMatrix*vec4(p,1.);
-    gl_Position=projectionMatrix*mv;
-    gl_PointSize=mix(size.x,size.y,age)*scale/max(.1,-mv.z);
+    vec4 mvPosition=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*mvPosition;
+    gl_PointSize=mix(size.x,size.y,age)*scale/max(.1,-mvPosition.z);
+    #include <fog_vertex>
    }`,
   fragmentShader:`uniform vec3 c0,c1;uniform float opacity;varying float age;
+   #include <fog_pars_fragment>
    void main(){
     vec2 d=gl_PointCoord-.5;float r=length(d);
     if(r>.5)discard;
     float soft=1.-smoothstep(.18,.5,r);
     float fade=smoothstep(0.,.08,age)*(1.-smoothstep(.65,1.,age));
     gl_FragColor=vec4(mix(c0,c1,age),soft*fade*opacity);
+    #include <fog_fragment>
    }`,
   transparent:true,depthWrite:false,blending:o.additive?T.AdditiveBlending:T.NormalBlending
  })
  const points=new T.Points(g,mat)
  points.frustumCulled=false
+ // gl_PointSize is in drawing-buffer pixels: scale by the real buffer height
+ // and lens so a drop keeps its world size at any pixel ratio (low-spec mode
+ // renders at .4) and on any screen.
+ points.onBeforeRender=(renderer,_scene,camera)=>{
+  const fov=(camera as T.PerspectiveCamera).isPerspectiveCamera?(camera as T.PerspectiveCamera).fov:50
+  mat.uniforms.scale!.value=pointScale(renderer.getDrawingBufferSize(buffer).y,fov)
+ }
  return {points,time}
 }
 
@@ -80,6 +93,11 @@ export function ribbon(path:T.Vector3[],width:(u:number)=>number,normal:(p:T.Vec
  return g
 }
 
+const surfaceVertex=`varying vec2 vUv;
+ #include <fog_pars_vertex>
+ void main(){vUv=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+ #include <fog_vertex>
+ }`
 const noise=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}`
@@ -87,9 +105,11 @@ const noise=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54
 // brighter where the crust cracks and at the centre line.
 export function lavaFlow(speed=.35){
  const time={value:0}
- const material=new T.ShaderMaterial({uniforms:{time,speed:{value:speed}},side:T.DoubleSide,
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float time,speed;varying vec2 vUv;${noise}
+ const material=new T.ShaderMaterial({fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),time,speed:{value:speed}},side:T.DoubleSide,
+  vertexShader:surfaceVertex,
+  fragmentShader:`uniform float time,speed;varying vec2 vUv;
+   #include <fog_pars_fragment>
+   ${noise}
    void main(){
     vec2 p=vec2(vUv.y*3.,vUv.x*14.-time*speed*14.);
     float crust=smoothstep(.45,.7,n(p*1.3)+.35*n(p*3.1));
@@ -99,6 +119,7 @@ export function lavaFlow(speed=.35){
     vec3 c=mix(hot,cool,crust*(.55+.45*(1.-core)));
     c*=1.+.25*sin(time*3.+vUv.x*20.);
     gl_FragColor=vec4(c,1.);
+    #include <fog_fragment>
    }`})
  return {material,time}
 }
@@ -106,9 +127,11 @@ export function lavaFlow(speed=.35){
 // foam thickening toward the bottom.
 export function waterSheet(speed=1.6,opacity=1){
  const time={value:0}
- const material=new T.ShaderMaterial({uniforms:{time,speed:{value:speed},opacity:{value:opacity}},transparent:true,depthWrite:false,side:T.DoubleSide,
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float time,speed,opacity;varying vec2 vUv;${noise}
+ const material=new T.ShaderMaterial({fog:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),time,speed:{value:speed},opacity:{value:opacity}},transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:surfaceVertex,
+  fragmentShader:`uniform float time,speed,opacity;varying vec2 vUv;
+   #include <fog_pars_fragment>
+   ${noise}
    void main(){
     vec2 p=vec2(vUv.y*9.,vUv.x*6.-time*speed*3.);
     float streak=smoothstep(.55,.9,n(vec2(p.x,p.y*.35))+.3*n(p*2.));
@@ -116,6 +139,7 @@ export function waterSheet(speed=1.6,opacity=1){
     float edge=smoothstep(0.,.18,vUv.y)*smoothstep(1.,.82,vUv.y);
     vec3 c=mix(vec3(.36,.75,.84),vec3(.95,.99,1.),max(streak*.8,foam));
     gl_FragColor=vec4(c,(.55+.4*max(streak,foam))*edge*opacity);
+    #include <fog_fragment>
    }`})
  return {material,time}
 }

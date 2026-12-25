@@ -44,6 +44,12 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  }
  function describe(item:ReturnType<typeof supplies>[number]|undefined,empty=false){
   hint.textContent=item?item.hint:empty?'이 분류에 보유한 물건이 없어요.':'물건을 누르면 쓰임새와 판매가를 알 수 있어요.'
+  if(item){
+   const selectedLabel=document.createElement('b')
+   selectedLabel.className='selectedStock'
+   selectedLabel.textContent=item.label+' · '+item.count.toLocaleString('ko')+'개'
+   hint.prepend(selectedLabel)
+  }
   if(item?.detail){
    const detail=document.createElement('strong')
    detail.textContent=item.detail
@@ -66,7 +72,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    button.dataset.count=String(item.count)
    button.setAttribute('aria-pressed',String(item.id===selected))
    const icon=item.id==='rice'?'<i class="bagSprite" style="background:none">'+riceIcon+'</i>':tile(item.tile)
-   button.innerHTML=icon+'<strong>'+item.label+'</strong><b>× '+item.count.toLocaleString('ko')+'</b>'
+   button.innerHTML=icon+'<strong>'+item.label+'</strong><b>'+item.count.toLocaleString('ko')+'</b>'
+   button.setAttribute('aria-label',item.label+' '+item.count+'개')
    button.onclick=()=>{
     selected=item.id
     for(const el of slots.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===button))
@@ -75,7 +82,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    slots.append(button)
   }
  }
- draw(false)
+ // The pocket opens on what you really carry. "보유 중만" off shows the rest.
+ draw(true)
  sort.onclick=()=>{
   byQuantity=!byQuantity
   redraw()

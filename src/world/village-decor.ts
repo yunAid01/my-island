@@ -8,6 +8,8 @@ import {garageReserved} from './village-garage.ts'
 import {nurseryReserved} from './boksul-yard.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {fishMarketReserved} from './fish-market.ts'
+import {fishingStoreReserved} from './fishing-store.ts'
+import {waterparkReserved} from './waterpark.ts'
 import {barbecueReserved} from './barbecue.ts'
 import {recipes,nearYard,type YardKind,type Placement} from './yard.ts'
 import {fields} from './fields.ts'
@@ -63,7 +65,7 @@ export function buyDecor(s:Stock,i:number){
 const points=[...places,...trees].map(([x,z])=>[x*span,z*span] as const)
 function reserved(x:number,z:number){
  const a=Math.abs(x)
- return districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
+ return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
   bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
   (Math.abs(a-4*span)<5&&Math.abs(z+4*span)<6.5)||
   constructionReserved(x,z)||

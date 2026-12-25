@@ -4,7 +4,7 @@ import {recipes,canChange,checkPosition,type Placement} from '../world/yard.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {YardBook} from './yard-book.ts'
 import {frameYard,yardView,type Draft} from './yard-view.ts'
-import {yardIcon} from './yard-icons.ts'
+import {propPhoto} from './prop-photo.ts'
 import {brazierSlot,burning,changeFire} from '../world/hearth.ts'
 
 type Options={
@@ -40,7 +40,7 @@ export function yardEditor(ctx:Options){
  const controls=recipes.map(({name,kind},i)=>{
   const b=document.createElement('button')
   b.dataset.slot=String(i)
-  b.innerHTML=yardIcon(kind)+'<span>'+name+'</span><small></small>'
+  b.innerHTML=propPhoto(kind)+'<span>'+name+'</span><small></small>'
   b.onclick=()=>select(i)
   tray.append(b)
   return b

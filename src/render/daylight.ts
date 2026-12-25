@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
-import {sunlight,type SunTone} from '../world/sunlight.ts'
+import {nightfall,sunlight,type SunTone} from '../world/sunlight.ts'
+import {windowGlow} from './window-glow.ts'
 
 // Sun / ambient / light bounced from the ground / edge light.
 const sky:Record<Region,[number,number,number,number]>={
@@ -22,12 +23,13 @@ const tones:Record<SunTone,number[]>={
  day:    [0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x000000,0x96e3ec],
  sunset: [0xffa05e,0xefafcb,0xff8a77,0xffad60,0xff9775,0xff7232,0xff8f6c],
  dusk:   [0xa17cc9,0xbc98df,0xb47ec3,0xff9561,0x836fae,0xbb558c,0x8e6dbe],
- night:  [0x7490e3,0x829bd1,0x796b9b,0x9aafff,0x354779,0x000000,0x101b38]
+ // Blue-violet rather than grey, so stone keeps a hue and warm lamps stand out.
+ night:  [0x7d90ee,0x8f9ae6,0x8872bd,0xa3b0ff,0x3d4a86,0x000000,0x141b42]
 }
 
 // Dusk and night use lower intensity as well as cooler colors.
 const strength:Record<SunTone,readonly [number,number,number]>={
- morning:[1,1,1],day:[1,1,1],sunset:[.94,.95,.96],dusk:[.77,.87,.87],night:[.55,.68,.73]
+ morning:[1,1,1],day:[1,1,1],sunset:[.94,.95,.96],dusk:[.77,.87,.87],night:[.56,.77,.78]
 }
 
 // Shader materials and nested scenes share live colors only within this game.
@@ -80,6 +82,8 @@ export function daylight(scene:T.Scene,shadowSize:number){
     const angle=(hour-12)*Math.PI/12,altitude=Math.cos(angle)
     aim.set(-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
    }else aim.set(99,155,85)
+   // Previews run without a clock and must not switch the village lights.
+   if(epochMs!==undefined)windowGlow(local?nightfall(epochMs).night:.85)
    region=id
    second=sample
   }

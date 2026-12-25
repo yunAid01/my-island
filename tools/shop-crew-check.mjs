@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
+import {pinMenu} from './pinned-menu.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -30,7 +31,7 @@ const visits=[
 let browser
 await mkdir('.local-only',{recursive:true})
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
   const page=await browser.newPage({viewport:{width,height}}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))

@@ -39,7 +39,8 @@ export function westHarborTerrace(port:T.Group){
    bar.rotation.y=-Math.atan2(bz-az,bx-ax);bar.rotation.z=Math.atan2(y1-y0,len)
   }
  }
- rail(-8.66,p.back+.15,-8.66,p.front-.12)
+ rail(-8.66,p.back+.15,-8.66,15.86)
+ rail(-8.66,18.43,-8.66,p.front-.12)
  rail(-8.66,p.back+.15,-2.15,p.back+.15)
  rail(-8.66,p.front-.12,-2.15,p.front-.12)
  // A low stone overlook marker, planters on the nonwalking railing strip.

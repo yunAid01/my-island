@@ -29,3 +29,15 @@ test('the light mix is smooth across every minute, including midnight',()=>{
   prev=next
  }
 })
+
+test('nightfall darkens smoothly from sunset to night and lifts at dawn, on Korean time',async()=>{
+ const {nightfall}=await import('../src/world/sunlight.ts')
+ const at=h=>Date.UTC(2026,11,25,h-9,(h%1)*60)
+ assert.equal(nightfall(at(13)).night,0)
+ assert.equal(nightfall(at(23)).night,1)
+ assert.equal(nightfall(at(3)).night,1)
+ let prev=-1
+ for(let h=16;h<=20;h+=.25){const n=nightfall(at(h)).night;assert.ok(n>=prev-1e-9,'darker each quarter hour after 4 pm');prev=n}
+ assert.ok(nightfall(at(19.5)).night>.5&&nightfall(at(18)).night<.5,'lamps are half up around dusk')
+ assert.ok(nightfall(at(7)).night<.3&&nightfall(at(7)).night>0,'dawn is still a little dim')
+})

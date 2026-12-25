@@ -1,4 +1,5 @@
 import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
+import {parkNight} from './park-night.ts'
 import {starRun} from './star-run.ts'
 import {mailNames} from '../world/mailbox.ts'
 import * as T from 'three'
@@ -51,6 +52,8 @@ import {tastingFocus} from './snack-motion.ts'
 import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
 import {parkPetPlay} from './park-pet-play.ts'
+import {travelPetFollowers} from './travel-pet-follow.ts'
+import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {petParkSite,parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
 
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
@@ -121,9 +124,11 @@ function parkScene(){
   return actor
  }
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
+ const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),followers:travelPetFollowers(scene,.83*parkPeople),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
  shrinkParkPeople(scene);fitParkProps(scene)
- return env
+ // Day and night on the island's Korean clock (park-night.ts).
+ const night=parkNight(scene,sky,sun)
+ return {...env,night}
 }
 
 export function themePark(ctx:Options){
@@ -208,7 +213,7 @@ export function themePark(ctx:Options){
   }
   riders=[];slot=0;party.end();lastFrame=0;unbuckle()
   actor.root.visible=true
-  const pos=index===undefined?{x:0,z:13}:parkGoal(index)
+  const pos=index===undefined?travelArrivalPoint({x:0,z:13},seatRole(ctx.seat()),walkClear):parkGoal(index)
   scene.add(actor.root)
   actor.root.position.set(pos.x,.04,pos.z)
   actor.root.rotation.set(0,index===undefined?Math.PI:0,0)
@@ -610,18 +615,22 @@ export function themePark(ctx:Options){
   if(elapsed>=crossingSeconds){if(leaving)leave();else stand()}
   return shore
  }
+ let clockTick=2
  function frame(renderer:T.WebGLRenderer,delta:number,peers:readonly Pose[]){
   const {camera,scene,ferry,fair,sites,island,rink,actors,player}=world!
-  const shopping=document.getElementById('baitShop')?.hasAttribute('open')
+  const modal=!!document.querySelector('dialog[open]')
+  if(modal)ui.clear()
   const now=ctx.now()
+  if((clockTick+=delta)>1){clockTick=0;world!.night.setTime(now)}
   boarding(peers,now)
   const shared=party.packet()
-  const dt=document.hidden||(!shared&&(ui.card.open||shopping))?0:Math.min(delta,.25)
+  const dt=document.hidden||(!shared&&modal)?0:Math.min(delta,.25)
   const rideTime=shared?.start?Math.max(0,(now-shared.start)/1000):elapsed+dt
   const board=boardingStage(rideTime),rideClock=board.ride
-  camera.fov=44;camera.up.copy(up)
+  camera.fov=44;camera.far=185;camera.up.copy(up)
   time+=dt;elapsed+=dt
   if(mode==='haunt'){
+   world!.followers.clear()
    ui.info.textContent='달빛 귀신의 집 · '+Math.max(0,Math.ceil(hauntDuration-elapsed))+'초'
    ui.hint.textContent='1인칭 산책 · 언제든 나가기'
    if(haunt!.tick(elapsed,renderer)){stand(13);message('귀신의 집 완주! 유령 친구들이 인사했어.')}
@@ -748,7 +757,7 @@ export function themePark(ctx:Options){
    if(k>=1){state('walk');interact(target)}
   }else{
    if(mode==='chop')chop(Date.now())
-   else if(mode==='walk'&&!ui.card.open&&!shopping&&!atTable())walk(dt)
+   else if(mode==='walk'&&!modal&&!atTable())walk(dt)
    // Closer and lower than the island camera so the rides tower over people.
    const distance=Math.max(13.5,7.6/aspect)
    parkWorkMix=T.MathUtils.damp(parkWorkMix,mode==='chop'?1:0,5,delta)
@@ -765,9 +774,26 @@ export function themePark(ctx:Options){
   }
   if(watchPets&&mode==='walk')view(petParkSite.x,.9,petParkSite.z-.75,Math.max(17,17/aspect),.67,.79)
   const petVisitors=ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())})
-  const others=peers.filter(q=>q.role!==seatRole(ctx.seat())&&q.park&&q.zone==='travel').flatMap(parkPetVisitors)
+  // A pet is rendered once: accompanying its visible owner or playing in
+  // the pet pen when that owner is at the viewing area. During the ferry
+  // ride the local party boards the deck with its owner.
+  const playingPets:PetVisitor[]=[],owners:{root:T.Object3D,pets:readonly PetVisitor[]}[]=[]
+  const nearPen=(root:T.Object3D)=>Math.hypot(root.position.x-petParkSite.goal.x,root.position.z-petParkSite.goal.z)<5
+  const addOwner=(root:T.Object3D,pets:readonly PetVisitor[],watch=false)=>{
+   if(watch||nearPen(root))playingPets.push(...pets)
+   else owners.push({root,pets})
+  }
+  if(actor.root.parent===ferry.deck)world!.followers.aboard(ferry.deck,petVisitors,time)
+  else{
+   if(actor.root.parent===scene&&walkClear(p.x,p.z)&&['walk','snack','wait','chop','build','depart','ferry'].includes(mode))addOwner(actor.root,petVisitors,watchPets)
+   for(const peer of peers)if(present&(1<<peer.role)){
+    const other=actors.get(peer.role)
+    if(other?.root.visible&&other.root.parent===scene)addOwner(other.root,parkPetVisitors(peer))
+   }
+   world!.followers.walk(owners,dt,time,walkClear)
+  }
   const petsNear=(watchPets||actor.root.parent===scene&&Math.hypot(p.x-petParkSite.x,p.z-petParkSite.z)<34)
-  world!.petPlay.tick(now/1000,dt,petsNear&&mode!=='ferry'&&mode!=='depart',[...petVisitors,...others])
+  world!.petPlay.tick(now/1000,dt,petsNear&&mode!=='ferry'&&mode!=='depart',playingPets)
   if(!ui.card.open)talking=-1
   socialTime+=document.hidden?0:Math.min(delta,.25)
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined

@@ -11,6 +11,13 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  const pending=new Map<string,HTMLElement>()
  const seen=new Set<string>()
  let unread=0,composing=false,unsent=false
+ function sceneToggle(){
+  return document.body.classList.contains('city-playing')?document.querySelector<HTMLButtonElement>('#futureCity [data-city-chat]'):document.body.classList.contains('park-playing')?parkToggle:toggle
+ }
+ function visibleToggle(){
+  const button=sceneToggle()
+  return !!button&&!button.disabled&&!button.hidden&&!!button.getClientRects().length&&getComputedStyle(button).visibility==='visible'
+ }
  const balloons=players.map(({root},i)=>{
   const node=document.createElement('div')
   node.className='speech role'+i;node.hidden=true
@@ -42,7 +49,8 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   if(hint.textContent!==message)hint.textContent=message
  }
  function open(){
-  reset();unread=0;toggle.textContent='대화'
+  if(panel.open||document.querySelector('dialog[open]')||!visibleToggle())return
+  reset();unread=0;syncLabels()
   updateHint()
   panel.showModal();layout();input.focus({preventScroll:true})
  }
@@ -54,20 +62,26 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  parkToggle.setAttribute('aria-haspopup','dialog')
  parkToggle.textContent='대화 · C'
  parkToggle.onclick=open
- new MutationObserver(()=>{parkToggle.textContent=unread?toggle.textContent:'대화 · C'}).observe(toggle,{childList:true})
+ function syncLabels(){
+  toggle.textContent=unread?'대화 '+unread:'대화'
+  const caption=unread?'대화 '+unread:'대화 · C'
+  parkToggle.textContent=caption
+  const city=document.querySelector<HTMLButtonElement>('#futureCity [data-city-chat]')
+  if(city){city.textContent=caption;city.title=toggle.title;city.setAttribute('aria-haspopup','dialog');city.setAttribute('aria-keyshortcuts','C / Enter')}
+ }
  // Register before the amusement controls so a chat shortcut never starts a ride.
  function shortcut(e:KeyboardEvent){
   if(panel.open)return true
   if(!chatShortcut(e)||document.querySelector('dialog[open]')||
     e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable=true]')||
     e.code.endsWith('Enter')&&e.target instanceof HTMLButtonElement||
-    !(document.body.classList.contains('park-playing')?parkToggle:toggle).offsetWidth)return false
+    !visibleToggle())return false
   e.preventDefault();e.stopImmediatePropagation()
   open();return true
  }
  window.addEventListener('keydown',shortcut,true)
  panel.querySelector('button')!.onclick=()=>panel.close()
- panel.onclose=()=>{composing=false;reset();toggle.blur()}
+ panel.onclose=()=>{composing=false;reset();sceneToggle()?.blur()}
  panel.onpointerdown=e=>{
   if(e.target!==panel)return
   const r=panel.getBoundingClientRect()
@@ -103,7 +117,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    first.remove()
   }
   log.scrollTop=log.scrollHeight
-  if(!panel.open&&!local)toggle.textContent='대화 '+Math.min(++unread,historyLimit)
+  if(!panel.open&&!local){unread=Math.min(unread+1,historyLimit);syncLabels()}
   const b=balloons[m.role]
   if(!b)return
   b.line.textContent=m.text
@@ -132,7 +146,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  }
  const point=new T.Vector3()
  return {
-  parkToggle,
+  parkToggle,open,
   key:(_e:KeyboardEvent)=>panel.open,
   draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
    if(panel.open)updateHint()

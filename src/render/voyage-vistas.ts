@@ -198,7 +198,7 @@ const furnace:Builder=(p,move,fx)=>{
  // Fire out of the stack: hot gas accelerates upward (buoyancy) and cools
  // from yellow to red as it rises, with sparks thrown up and falling back.
  const at=(o:T.Object3D)=>{o.position.set(0,6.7,0);return o}
- const flame=spray({count:90,life:.85,velocity:[0,1.1,0],spread:.32,gravity:-3.2,radius:.95,size:[.8,.2],color:[0xffc65a,0xff3d12],opacity:.45,additive:true,seed:2})
+ const flame=spray({count:90,life:.85,velocity:[0,1.1,0],spread:.32,gravity:-3.2,radius:.95,size:[.8,.2],color:[0xff9a3c,0xe83410],opacity:.45,additive:true,seed:2})
  const sparks=spray({count:40,life:1.6,velocity:[0,4.4,0],spread:1.4,gravity:7,radius:.7,size:[.14,.08],color:[0xfff2b0,0xff6a1a],additive:true,seed:5})
  const smoke=spray({count:40,life:6,velocity:[.5,1.4,0],spread:.35,gravity:-.25,radius:.8,size:[1,3.2],color:[0x6d5458,0x3a3040],opacity:.42,seed:8})
  for(const e of [smoke,flame,sparks])fx(at(e.points),t=>e.time.value=t)
@@ -216,14 +216,14 @@ const caldera:Builder=(p,move,fx)=>{
  const slope=(y:number)=>(radius(y+.05)-radius(y-.05))/.1
  // Five tongues of lava from rim notches, each wandering a little as it runs
  // down, widening and slowing where the slope eases near the foot.
- const heights=[7.42,6.6,5.6,4.6,3.6,2.6,1.6,.7,.15]
+ const heights=[7.42,6.6,5.6,4.6,3.6,2.6,1.75,1.05,.62]
  const flows=[-2,-1,0,1,2].map(i=>{
   const a0=i*.74
   const pts=heights.map((y,j)=>{
    const a=a0+.09*sin(j*1.7+i*2.3)*(j/8),r=radius(y)+(j?0:-.05)
    return new T.Vector3(r*sin(a),y,r*cos(a))
   })
-  return ribbon(pts,u=>.26+.5*u**1.5,p=>{const y=p.y,a=Math.atan2(p.x,p.z);return new T.Vector3(sin(a),-slope(y),cos(a))},40,.05)
+  return ribbon(pts,u=>(.26+.45*u**1.5)*Math.min(1,(1-u)*7+.3),p=>{const y=p.y,a=Math.atan2(p.x,p.z);return new T.Vector3(sin(a),-slope(y),cos(a))},40,.05)
  })
  const lava=lavaFlow(.05)
  fx(liquid(merged(flows),lava.material,'lava flows'),t=>lava.time.value=t)
@@ -234,8 +234,8 @@ const caldera:Builder=(p,move,fx)=>{
  // Eruption: molten fragments on true ballistic arcs (g = 9.8), a column of
  // hot gas rising and an ash plume drifting downwind.
  const at=(o:T.Object3D)=>{o.position.set(0,7.3,0);return o}
- const bombs=spray({count:110,life:1.9,velocity:[0,8.6,0],spread:2.1,gravity:9.8,radius:.9,size:[.3,.18],color:[0xffd070,0xc82a14],opacity:.85,additive:true,seed:11})
- const glow=spray({count:50,life:1.1,velocity:[0,2.2,0],spread:.5,gravity:-2.5,radius:1.1,size:[1,.4],color:[0xffb04a,0xff3a14],opacity:.35,additive:true,seed:13})
+ const bombs=spray({count:110,life:1.9,velocity:[0,8.6,0],spread:2.1,gravity:9.8,radius:.9,size:[.3,.18],color:[0xffa448,0xc0260f],opacity:.85,additive:true,seed:11})
+ const glow=spray({count:50,life:1.1,velocity:[0,2.2,0],spread:.5,gravity:-2.5,radius:1.1,size:[1,.4],color:[0xff8a34,0xe8300f],opacity:.35,additive:true,seed:13})
  const ash=spray({count:60,life:8,velocity:[.9,1.9,.2],spread:.45,gravity:-.15,radius:.9,size:[1.2,4.4],color:[0x7a6064,0x3d3442],opacity:.5,seed:17})
  for(const e of [ash,glow,bombs])fx(at(e.points),t=>e.time.value=t)
 }
@@ -400,12 +400,12 @@ const cascade:Builder=(p,move,fx)=>{
  const fall=[[0,3.81,2.13],[0,3.5,2.62],[0,2.23,2.96],[0,.67,3.37],[0,.3,3.82]].map(v=>new T.Vector3(...v as XYZ))
  const water=waterSheet(1.4)
  fx(liquid(ribbon(fall,u=>1.25+.5*u,()=>new T.Vector3(0,.35,1),32,.03),water.material,'falling water'),t=>water.time.value=t)
- const mist=spray({count:70,life:1.5,velocity:[0,1.5,.5],spread:.75,gravity:2.6,radius:.75,size:[.3,1],color:[0xffffff,0xd6f6f4],opacity:.6,seed:21})
+ const mist=spray({count:60,life:1.3,velocity:[0,1.2,.45],spread:.6,gravity:2.6,radius:.6,size:[.25,.8],color:[0xe6f7f6,0xbfe4e6],opacity:.32,seed:21})
  mist.points.position.set(0,.35,3.75);fx(mist.points,t=>mist.time.value=t)
  // Rings spreading across the plunge pool.
  for(let k=0;k<2;k++){
   const ring=move('plunge ripple '+k,0,.32,3.95,(o,t)=>{const u=(t*.55+k*.5)%1;o.scale.set(.5+1.6*u,1,.5+1.6*u)})
-  ring.ring(snow,0,0,0,.9,PI/2)
+  ring.ring(0x9fd8dc,0,0,0,.9,PI/2)
  }
 }
 

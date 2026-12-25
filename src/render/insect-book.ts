@@ -21,13 +21,13 @@ export function bugLink(s:Settlement,hall:boolean,open:()=>void){
  return link
 }
 type Actions={find:(i:number)=>void,donate:(i:number)=>void,back:()=>void}
-export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions){
+export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions,readOnly=false){
  const now=Date.now()
  const back=bugLink(s,hall,actions.back)
  back.textContent=hall?'‹ 수족관 전시 보기':'‹ 물고기 도감 보기'
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
- note.textContent=hall?'기증한 곤충은 동쪽 박물관 지붕 위에서도 만날 수 있어요.':
+ note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 동쪽 박물관 지붕 위에서도 만날 수 있어요.':
   '찾기를 누르면 뜰채를 들고 서식지로 걸어가요. 가까이에서 F 또는 곤충 잡기를 눌러 보세요. 3분 뒤 다시 나타나요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'
@@ -49,7 +49,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   give.disabled=!!donated||!held
   give.dataset.donateBug=String(i)
   give.onclick=()=>actions.donate(i)
-  card.append(find,give)
+  if(!readOnly)card.append(find,give)
   grid.append(card)
  })
 }

@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import {checkNewActivities} from './island-fun-check.mjs'
 import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
@@ -58,7 +59,7 @@ async function enterIsland(page,role){
  await page.selectOption('#mode',role)
  await page.click('#login button[type=submit]')
 }
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=pinMenu(await chromium.launch({args:['--enable-unsafe-swiftshader']}))
 try{
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
@@ -407,6 +408,8 @@ try{
   await page.click('[data-pet=boksul]')
   assert.equal(await page.getAttribute('[data-outfit=sheep]','aria-pressed'),'true')
   await page.click('[data-view=bag]')
+  // The bag opens on what you own; show the empty slots before picking one.
+  await page.click('#ownedOnly')
   await page.click('#fishBook [data-item=pumpkin]')
   assert.ok(await page.isVisible('#fishBook [data-item=rice]'))
   assert.match(await page.innerText('.stockHint'),/68마일/)
@@ -512,7 +515,7 @@ try{
   console.log('bag',width)
   await page.click('#satchel')
   await page.getByRole('button',{name:/도감 ·/}).click()
-  assert.equal(await page.locator('#fishBook article').count(),144)
+  assert.equal(await page.locator('#fishBook article').count(),162)
   await page.screenshot({path:'screen-fish-book-'+width+'.jpg'})
   await page.fill('#fishSearch','102')
   assert.equal(await page.locator('#fishBook article:not([hidden])').count(),1)
@@ -523,11 +526,11 @@ try{
   await page.keyboard.press('Escape')
   assert.equal(await page.inputValue('#fishSearch'),'102')
   await page.press('#fishSearch','Escape')
-  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),144)
+  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),162)
   await page.selectOption('#fishFilter','home')
-  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),16)
+  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),18)
   await page.selectOption('#fishPeriod','rare')
-  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),3)
+  assert.equal(await page.locator('#fishBook article:not([hidden])').count(),5)
   await page.keyboard.press('Escape')
   await page.click('#fish')
   await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#fish').textContent==='낚싯대 던지기')

@@ -23,6 +23,9 @@ import {exhibit} from '../world/waters.ts'
 import {skylineSite} from '../world/skyline.ts'
 import {barbecueCenter,barbecueSpot} from '../world/barbecue.ts'
 import {shops} from '../world/high-street.ts'
+import {fishingStoreSite,fishingStoreDoor} from '../world/fishing-store.ts'
+import {waterparkGoal} from '../world/waterpark.ts'
+import {watercraftSite} from '../world/watercraft-site.ts'
 import {tailorCenter,tailorSpot} from '../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../world/boksul-yard.ts'
 import {retreatSites} from '../world/retreat-sites.ts'
@@ -39,7 +42,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
  const p=peer()
  if(!p)return {status:'접속을 기다리는 중'}
- if(p.zone==='room')return {status:'집 안에 있어요'}
+ if(p.zone==='room')return {status:p.room==='fishing-store'?'낚시용품점에 있어요':'집 안에 있어요'}
  if(p.zone==='travel')return {status:p.city?'미래도시에 있어요':p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
  const place=title(p.zone)+(p.zone===id?' · 이전 항로':'')
@@ -65,6 +68,9 @@ const places={
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
+ waterpark:{label:'바다 워터파크',ink:'#267a8d'},
+ boatclub:{label:'파도 보트 클럽',ink:'#245f81'},
+ fishingStore:{label:'파도 낚시용품점',ink:'#306f77'},
  cafe:{label:shops[0].name,ink:'#874326'},
  furniture:{label:shops[1].name,ink:'#346751'},
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
@@ -84,6 +90,9 @@ export function mainHomeGuide(role:number):Guide{
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'station',...places.station,marker:station,goal:stationDoor},
+  {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
+  {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
+  {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
   {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},

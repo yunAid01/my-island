@@ -1,0 +1,29 @@
+import * as T from 'three'
+import {sceneryPass} from '../render/scenery-pass.ts'
+import {daylight} from '../render/daylight.ts'
+
+// Renderer, primary camera, lighting and shadow-aware scenery are composed here only.
+// The caller still owns frame timing, input, gameplay and quality transitions.
+export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:number){
+ const renderer=new T.WebGLRenderer({antialias:true,canvas})
+ renderer.setPixelRatio(Math.min(pixelRatio,1.7))
+ const gl=renderer.getContext()
+ const ext=gl.getExtension('WEBGL_debug_renderer_info')
+ const software=ext&&/SwiftShader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+ renderer.shadowMap.enabled=!software
+ if(software)renderer.setPixelRatio(.52)
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
+ scene.background=new T.Color(0x96e3ec)
+ const packScenery=sceneryPass(scene,software?undefined:()=>{
+  if(!renderer.shadowMap.enabled)return
+  // Preserve all off-screen instances that can still cast a visible shadow.
+  light.sun.updateWorldMatrix(true,false)
+  light.sun.target.updateWorldMatrix(true,false)
+  light.sun.shadow.updateMatrices(light.sun)
+  return light.sun.shadow.getFrustum()
+ })
+ function drawWorld(view:T.Camera){packScenery(view,()=>renderer.render(scene,view))}
+ const light=daylight(scene,width<700?1024:2048)
+ return {renderer,software,scene,camera,light,drawWorld}
+}

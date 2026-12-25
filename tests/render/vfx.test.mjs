@@ -20,3 +20,13 @@ test('a liquid ribbon lies on its surface along the whole path',()=>{
  for(let i=0;i<p.count;i++)assert.ok(Number.isFinite(p.getX(i))&&Math.abs(p.getX(i))<=.26,'width stays at .5')
  assert.equal(uv.getX(0),0);assert.equal(uv.getX(p.count-1),1)
 })
+
+test('drops keep their world size whatever the pixel ratio',async()=>{
+ const {pointScale}=await import('../../src/render/vfx.ts')
+ // Same screen, low-spec .4 ratio: buffer is smaller, so pixel scale drops in step.
+ assert.ok(Math.abs(pointScale(800*.4,45)/pointScale(800,45)-.4)<1e-9)
+ const e=spray({count:4,life:1,velocity:[0,1,0],spread:0,gravity:9.8,size:[.1,.1],color:[0,0]})
+ const cam=new T.PerspectiveCamera(45,1,.1,100)
+ e.points.onBeforeRender({getDrawingBufferSize:v=>v.set(512,320)},null,cam)
+ assert.ok(Math.abs(e.points.material.uniforms.scale.value-pointScale(320,45))<1e-9)
+})

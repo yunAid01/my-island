@@ -1,2 +1,2 @@
 import type {Region} from './terrain.ts'
-export const extraFish:ReadonlyArray<{region:Region,name:string,period:'day'|'night'|'rare',color:number,size:number,kind:'bream'|'trout'|'puffer'|'catfish'|'gar'|'eel'|'ray'|'flat'|'carp'|'guppy'|'horse'|'angler'}>
+export const extraFish:ReadonlyArray<{region:Region,name:string,period:'day'|'night'|'rare',color:number,size:number,kind:'bream'|'trout'|'puffer'|'catfish'|'gar'|'eel'|'ray'|'flat'|'carp'|'guppy'|'horse'|'angler',rod?:'star'|'comet',habitat?:'sea'|'fresh'|'pool'|'deep'}>

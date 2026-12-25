@@ -107,7 +107,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  stick.onlostpointercapture=clear
  window.addEventListener('blur',clear)
  function key(e:KeyboardEvent){
-  if(hud.hidden||card.open||document.querySelector('#baitShop[open],#fairTable[open],#standardCardRoom[open],#boksulTarotRoom[open],#chatPanel[open]'))return
+  if(hud.hidden||document.querySelector('dialog[open]'))return
   e.stopPropagation()
   if(e.code==='Escape'||e.code==='Space'){
    e.preventDefault()
@@ -119,7 +119,7 @@ export function parkPanel(openBait:()=>void,online:boolean){
  card.onkeydown=e=>e.stopPropagation()
  card.onclose=clear
  function input(){
-  if(document.querySelector('#chatPanel[open],#fairTable[open],#standardCardRoom[open],#boksulTarotRoom[open]')){clear();return {x:0,z:0}}
+  if(document.querySelector('dialog[open]')){clear();return {x:0,z:0}}
   const pressed=(k:string,arrow:string)=>Number(keys.has('Key'+k)||keys.has('Arrow'+arrow))
   return {x:dx+pressed('D','Right')-pressed('A','Left'),z:dz+pressed('S','Down')-pressed('W','Up')}
  }

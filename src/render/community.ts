@@ -1,10 +1,12 @@
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
-import {dwelling} from './dwellings.ts'
+import {dwelling,landing} from './dwellings.ts'
 import {resident} from './residents.ts'
+import {islandFolk} from './island-folk.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
+import {windowSpill} from './window-glow.ts'
 import {neighborCottage} from './neighbor-cottage.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
@@ -19,7 +21,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
 
- const houses=group(parent)
+ const houses=group(parent),spills=new T.Group()
+ spills.name='window-spills'
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
@@ -32,22 +35,23 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     const lot=group(houses,x/span,y/rise,z/span)
     lot.scale.set(1/span,1.41/rise,1/span)
     neighborCottage(lot,i)
+    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
    }else if(id!=='home'){
     const {high,low}=foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)
     dwelling(house,id,i)
-    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x696e9c:0x805340
+    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
     const depth=high-low+.27
-    box(house,stone,0,-depth/2,0,3.02,depth,2.46)
+    landing(house,id,depth,i)
     for(let j=0;j<4;j++){
      const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
-     box(house,j%2?stone:0xdbaf87,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
+     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
     }
    }
    // Home residents use the interactive human rigs in neighbors.ts.
    if(id==='home')return null
-   perform=resident(model,id,i)
+   perform=islandFolk(model,id,i)??resident(model,id,i)
   }else if(rare){
    rareAnimal(model,id)
   }
@@ -60,6 +64,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   return {model,p,rare,move,perform,health,rank}
  })
  batch(houses)
+ // After batching, so the light on the lawn never becomes a shadow caster.
+ houses.add(spills)
  let last=-1
  return (t:number,player?:T.Vector3)=>{
   const dt=t-last

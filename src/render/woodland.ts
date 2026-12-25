@@ -16,12 +16,15 @@ export function woodlandGeometry(kind:Tree){
  const view=byteView(bytes)
  const n=view.getUint16(0,true)
  const position=new Float32Array(n*3),color=new Uint8Array(n*3),paint=new T.Color()
+ const foliage=kind==='maple'?new Uint8Array(n):undefined
  // Three fixed-point coordinates and three bytes of sRGB per vertex,
  // followed by the triangle indices emitted by Blender's tessellator.
  let at=2
  for(let i=0;i<n;i++,at+=9){
   for(let j=0;j<3;j++)position[3*i+j]=view.getInt16(at+2*j,true)/1024
-  paint.setHex(bytes[at+6]!*65536+bytes[at+7]!*256+bytes[at+8]!)
+  const pigment=bytes[at+6]!*65536+bytes[at+7]!*256+bytes[at+8]!
+  paint.setHex(pigment)
+  if(foliage)foliage[i]=pigment===0x794532?0:255
   const light=.77+.23*T.MathUtils.smoothstep(position[3*i+1]!,1.6,7.6)
   color[3*i]=Math.round(255*light*paint.r)
   color[3*i+1]=Math.round(255*light*paint.g)
@@ -31,6 +34,7 @@ export function woodlandGeometry(kind:Tree){
  const mesh=new T.BufferGeometry()
  mesh.setAttribute('position',new T.BufferAttribute(position,3))
  mesh.setAttribute('color',new T.BufferAttribute(color,3,true))
+ if(foliage)mesh.setAttribute('mapleFoliage',new T.BufferAttribute(foliage,1,true))
  mesh.setIndex(new T.BufferAttribute(index,1))
  mesh.computeVertexNormals()
  mesh.computeBoundingBox()
@@ -57,9 +61,36 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
   }
  }
  const pose=new T.Object3D()
+ // The maple's redesigned canopy uses shared vertex normals; the other
+ // tree families intentionally keep their existing sculpted facet style.
+ const mapleMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:false,side:T.FrontSide})
+ mapleMaterial.customProgramCacheKey=()=>material.customProgramCacheKey()+':maple-leaf-finish'
+ mapleMaterial.onBeforeCompile=(shader,renderer)=>{
+  if(time&&gust)material.onBeforeCompile(shader,renderer)
+  // Very soft scattered paint spots give each leaf mass texture without
+  // repeating a flat image or spending a draw call. Smoothly remove tiny
+  // marks with distance, masking the original bark pigment out entirely.
+  shader.vertexShader='attribute float mapleFoliage; varying float leafInk; varying vec3 leafPoint;\n'+
+   shader.vertexShader.replace('#include <project_vertex>',`
+    leafInk=mapleFoliage;leafPoint=position;
+    #include <project_vertex>
+   `)
+  shader.fragmentShader='varying float leafInk; varying vec3 leafPoint;\n'+
+   shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec3 leafCell=leafPoint*5.5;
+    vec3 hash=fract(floor(leafCell)*.1031);
+    hash+=dot(hash,hash.yzx+33.33);
+    float seed=fract((hash.x+hash.y)*hash.z);
+    vec3 fleck=fract(leafCell)-vec3(.24+.46*seed,.5,.25+.5*fract(seed*13.7));
+    float mark=1.-smoothstep(.10,.38,length(fleck));
+    float calm=1.-smoothstep(.08,.35,length(fwidth(leafPoint)));
+    diffuseColor.rgb*=1.+leafInk*calm*mark*(seed-.40)*.27;
+   `)
+ }
  for(const kind of Object.keys(woodlandData) as Tree[]){
   const anchors=groves.filter((_,i)=>grovePlanting[i]===kind)
-  const mesh=new T.InstancedMesh(woodlandGeometry(kind),material,anchors.length)
+  const mesh=new T.InstancedMesh(woodlandGeometry(kind),kind==='maple'?mapleMaterial:material,anchors.length)
   mesh.name=kind
   mesh.castShadow=mesh.receiveShadow=true
   anchors.forEach(([x,z],i)=>{

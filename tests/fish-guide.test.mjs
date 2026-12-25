@@ -3,14 +3,16 @@ import assert from 'node:assert/strict'
 import {catalog} from '../src/world/bag.ts'
 import {record,donate} from '../src/world/fishing.ts'
 import {fishGuide} from '../src/world/fish-guide.ts'
+import {fishPrice} from '../src/world/fish-sale.ts'
 
 test('a silhouette hints at actual hours, island and lengths without disclosing its name',()=>{
  const entries=catalog({},[{}],'guide')
- assert.equal(entries.length,144)
+ assert.equal(entries.length,162)
  for(const row of entries){
   const card=fishGuide(row,false)
   assert.equal(card.known,false)
   assert.ok(card.island)
+  assert.equal(card.sale,fishPrice(row.f))
   assert.ok(!JSON.stringify(card).includes(row.f.name))
   assert.equal(card.range,Math.round(row.f.size*.65)+'–'+Math.round(row.f.size*1.45)+' cm')
   assert.equal(card.hours,{day:'06–18시',night:'18–06시',rare:'종일'}[row.f.period])

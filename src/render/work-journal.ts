@@ -1,3 +1,4 @@
+import {inventoryPaper} from './inventory-paper.ts'
 // Inked patches on the tool dial. Use backgrounds so keyboard focus, labels
 // and event handlers stay on the game's own buttons when pages are rebuilt.
 function patch(paths:string){
@@ -140,5 +141,6 @@ ${Object.entries(patches).map(([job,art])=>'#studio .wheel button[data-job="'+jo
  #fishBook nav button{padding-block:6px}
 }
 `
+ style.textContent+=inventoryPaper
  document.head.append(style)
 }
