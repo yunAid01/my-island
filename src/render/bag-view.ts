@@ -66,7 +66,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    button.dataset.count=String(item.count)
    button.setAttribute('aria-pressed',String(item.id===selected))
    const icon=item.id==='rice'?'<i class="bagSprite" style="background:none">'+riceIcon+'</i>':tile(item.tile)
-   button.innerHTML=icon+'<strong>'+item.label+'</strong><b>× '+item.count.toLocaleString('ko')+'</b>'
+   button.innerHTML=icon+'<strong>'+item.label+'</strong><b>'+item.count.toLocaleString('ko')+'</b>'
+   button.setAttribute('aria-label',item.label+' '+item.count+'개')
    button.onclick=()=>{
     selected=item.id
     for(const el of slots.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===button))
@@ -75,7 +76,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    slots.append(button)
   }
  }
- draw(false)
+ // The pocket opens on what you really carry. "보유 중만" off shows the rest.
+ draw(true)
  sort.onclick=()=>{
   byQuantity=!byQuantity
   redraw()

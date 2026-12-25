@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
@@ -33,7 +34,7 @@ const server=createServer(async(req,res)=>{
 })
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 const errors=[],pages=[],responses=[[],[]]
 await mkdir('.local-only',{recursive:true})
 const oc=(p,s)=>p.locator('#onlineCardRoom '+s)

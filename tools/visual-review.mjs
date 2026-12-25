@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -24,7 +25,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+server.address().port
 let browser
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  const entries=[]
  for(const [width,height] of [[1280,720],[390,844]])for(const [time,epoch] of [['day','2026-12-24T03:00:00Z'],['night','2026-12-24T13:00:00Z']]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1}),errors=[]

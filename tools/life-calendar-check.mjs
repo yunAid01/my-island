@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -20,7 +21,7 @@ const first=Date.parse('2026-12-25T19:00:00+09:00')
 const when=[0,1,2].map(i=>first+i*86400000).find(t=>islandCalendar(t).meteor)
 let browser
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width===390})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))

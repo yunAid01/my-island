@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {neighbour,menuSoundOn} from '../../src/render/ui-feel.ts'
+import {beltAngle} from '../../src/render/hand-tools.ts'
+import {trayOrder,pinnedMenu} from '../../src/render/hud-tray.ts'
+import {arc,pocketSpaces} from '../../src/render/pocket.ts'
+import {propKinds,propPhoto,furniturePhoto} from '../../src/render/prop-photo.ts'
+import {recipes} from '../../src/world/yard.ts'
+import {furnishings} from '../../src/world/furniture.ts'
+import {order} from '../../src/world/bag.ts'
+
+test('arrow keys move to the item in that direction and stop at the edge',()=>{
+ const boxes=[0,1,2,3,4,5].map(i=>({left:i%3*70,top:Math.floor(i/3)*70,width:60,height:60}))
+ assert.equal(neighbour(boxes[0],boxes,1,0),1)
+ assert.equal(neighbour(boxes[1],boxes,0,1),4)
+ assert.equal(neighbour(boxes[5],boxes,-1,0),4)
+ assert.equal(neighbour(boxes[2],boxes,1,0),-1)
+})
+test('the tool ring starts at the top and keeps its circles apart',()=>{
+ const spots=order.map((_,i)=>[1.88*Math.sin(beltAngle(i,order.length)),-1.88*Math.cos(beltAngle(i,order.length))])
+ assert.ok(Math.abs(spots[0][0])<1e-9&&spots[0][1]<0)
+ assert.ok(spots[1][0]>0,'clockwise')
+ for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>1.25)
+})
+test('bag rows hang evenly on both layouts and the free dots fill them',()=>{
+ for(const columns of [8,5]){
+  const row=Array.from({length:columns},(_,i)=>arc(i,columns))
+  assert.deepEqual(row,row.toReversed())
+  assert.ok(row[0]>row[columns>>1])
+  assert.ok(pocketSpaces>=columns*4)
+ }
+})
+test('every menu button in the drawer still exists in the page, once',()=>{
+ const sources=['web/index.html','src/main.ts',...['graphics-quality','port-guide','isle-map','island-hud','life'].map(n=>'src/render/'+n+'.ts')]
+  .map(f=>{try{return readFileSync(f,'utf8')}catch{return ''}}).join('\n')
+ assert.equal(new Set(trayOrder).size,trayOrder.length)
+ for(const id of ['residents','quests','fish','zoom','switch','leave'])assert.ok(trayOrder.includes(id)&&sources.includes(id),id)
+})
+test('blocked storage falls back to a folded menu with sound',()=>{
+ const blocked=()=>{throw Error('denied')}
+ assert.equal(pinnedMenu(blocked),false)
+ assert.equal(pinnedMenu(()=>'1'),true)
+ assert.equal(menuSoundOn(blocked),true)
+ assert.equal(menuSoundOn(()=>'0'),false)
+})
+test('each prop and piece of furniture has its own photograph',()=>{
+ for(const {kind} of recipes)assert.ok(propKinds.includes(kind),kind)
+ const icons=[...propKinds.map(propPhoto),...furnishings.map((_,i)=>furniturePhoto(i))]
+ assert.equal(new Set(icons).size,propKinds.length+furnishings.length)
+ for(const file of ['tool','prop'])assert.match(readFileSync(`src/render/${file}-atlas.ts`,'utf8'),/data:image\/webp;base64,.{9000}/)
+})

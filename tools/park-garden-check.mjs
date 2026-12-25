@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
@@ -12,7 +13,7 @@ const server=createServer((req,res)=>{
 })
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 await mkdir('.local-only',{recursive:true})
 try{
  for(const [width,height] of [[1280,720],[390,844]]){

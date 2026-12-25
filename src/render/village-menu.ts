@@ -1,5 +1,5 @@
 import type {YardKind} from '../world/yard.ts'
-import {yardIcon} from './yard-icons.ts'
+import {propPhoto} from './prop-photo.ts'
 
 export type MenuState={
  miles:number,items:{kind:YardKind,name:string,location:string}[],selected:number,
@@ -32,7 +32,7 @@ body:has(#villageEditor[open]) #game>:not(canvas){visibility:hidden}
 #villageEditor .vStrip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;padding-bottom:2px}
 #villageEditor .vStrip::-webkit-scrollbar{display:none}
 #villageEditor .vStrip button{display:grid;justify-items:center;gap:2px;flex:0 0 90px;scroll-snap-align:start;padding:5px 2px;background:#f3ead4;font-size:13px;line-height:1.15}
-#villageEditor .vStrip svg{width:41px;height:41px;filter:drop-shadow(0 2px 0 #975a2921)}
+#villageEditor .vStrip svg{width:50px;height:50px;filter:drop-shadow(0 2px 0 #975a2921)}
 #villageEditor .vStrip small{color:#815022;font-size:11px;letter-spacing:0}
 #villageEditor .vStrip button[aria-pressed=true]{background:#ffdfa0;box-shadow:inset 0 0 0 2px #c77927}
 #villageEditor .vPad{display:grid;grid-template-columns:repeat(3,var(--key));grid-template-rows:repeat(3,var(--key));grid-template-areas:". up ." "left rotate right" ". down .";gap:3px}
@@ -149,7 +149,7 @@ export function villageMenu(run:(action:string,value?:number)=>void){
    }
    if(b.dataset.kind!==item.kind){
     b.dataset.kind=item.kind
-    b.innerHTML=yardIcon(item.kind)+'<span></span><small></small>'
+    b.innerHTML=propPhoto(item.kind)+'<span></span><small></small>'
     b.querySelector('span')!.textContent=item.name
    }
    const info=b.querySelector('small')!

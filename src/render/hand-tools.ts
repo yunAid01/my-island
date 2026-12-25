@@ -1,5 +1,6 @@
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
+import {toolPhoto} from './tool-photo.ts'
 import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
 const styleText=`
@@ -8,9 +9,9 @@ const styleText=`
 #toolBelt .relicShelf button,.equip .relicShelf button{width:100%;padding:8px 10px;font-size:13px;background:#fff9e5;color:#58376b;margin:4px 0;border-radius:12px}
 .equip .relicShelf button[aria-pressed=true]{background:#e0f1d8;color:#205e4c}
 
-#game #handTools{position:absolute;left:calc(var(--edge,5vw) + 57px);bottom:calc(max(33px,6vh) + 132px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 7px;min-height:44px;border:2px solid #fffded;background:#fff2cc;color:#593f32;box-shadow:0 3px #d5a66d,0 5px 8px #35201438;border-radius:21px 17px 21px 16px;white-space:nowrap;font-size:13px;line-height:1.17}
+#game #handTools{position:absolute;left:calc(var(--edge,5vw) + 57px);bottom:calc(max(33px,6vh) + 132px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 13px 4px 8px;min-height:44px;background:var(--cream,#fffbea);color:#593f32;box-shadow:var(--shade);border-radius:24px;white-space:nowrap;font-size:13px;line-height:1.17}
 #game #handTools svg{width:27px;transform:rotate(-9deg)}
-#game #handTools small{display:block;font-size:10px;color:#206455}
+#game #handTools .toolSprite{width:33px;height:33px}
 #game:is(.tour,.working,.walking,.fishing,.indoors) #handTools,.tour #game #handTools{display:none}
 @media(pointer:coarse),(max-width:720px){
  #game #handTools{left:calc(var(--edge,5vw) + 49.5px);bottom:calc(max(33px,6vh) + 115px)}
@@ -21,42 +22,60 @@ const styleText=`
 }
 @media(max-height:530px){#game #handTools{left:calc(var(--edge) + 38.5px);bottom:103px}}
 @media(max-height:390px){#game #handTools{display:none}}
-#toolBelt{width:min(94vw,628px);max-width:none;max-height:90dvh;overflow:hidden;background:radial-gradient(#b5844b29 .9px,transparent 1px) 0 0/14px 14px,#fff9e8;border:4px solid #fffdef;border-radius:27px 24px 31px 19px;color:#593f32;box-shadow:0 3px #ebc180,0 7px #ae6648,0 18px 45px #38251864;padding:0;word-break:keep-all;letter-spacing:-.03em}
-#toolBelt[open]{display:flex;flex-direction:column}
-#toolBelt .beltHead,#toolBelt .shelfTitle,#toolBelt .purchase{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#toolBelt .beltHead{background:repeating-linear-gradient(45deg,#ffffff10 0 4px,transparent 4px 10px),#26796a;border-bottom:2px dashed #ffffff9a;color:white;padding:10px 15px}
-#toolBelt h2,#toolBelt h3{margin:0;font-size:19px}
-#toolBelt h3{font-size:15px;color:#246052}
-#toolBelt .beltHead span{font-size:13px;display:block}
-#toolBelt button{background:#ffd384;color:#593f32;border-radius:14px 10px 15px 11px;font-size:14px;padding:8px 12px;line-height:1.4;box-shadow:0 2px #bf8356;flex:none;cursor:pointer}
+/* The belt opens as a ring of tools around whoever is holding it. */
+#toolBelt{--b:clamp(56px,14vmin,98px);width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:#593f32}
+#toolBelt[open]{display:block}
+#toolBelt::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:radial-gradient(circle at 50% 44%,transparent 0 calc(14.5vmin*1.2),#2a1d1652 75%)}
+#toolBelt button{color:#593f32;box-shadow:none;border:0;cursor:pointer}
+#toolBelt .beltHead h2,#toolBelt .beltHead span,#toolBelt .shelfTitle h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#toolBelt .toolSlots{position:absolute;left:50%;top:44%;width:0;height:0}
+#toolBelt .toolSlots button{position:absolute;left:calc(var(--x)*var(--b)*1.88 - var(--b)/2);top:calc(var(--y)*var(--b)*1.88 - var(--b)/2);width:var(--b);height:var(--b);min-height:0;padding:0;border-radius:50%;background:#fffbea;box-shadow:0 0 0 4px #fffbea80,0 6px 14px #3b261c4d;display:grid;place-items:center;overflow:visible;animation:beltOpen .26s cubic-bezier(.2,1.5,.45,1) backwards;animation-delay:calc(var(--i)*16ms)}
+@keyframes beltOpen{from{translate:calc(var(--x)*var(--b)*-1.6) calc(var(--y)*var(--b)*-1.6);opacity:0}}
+#toolBelt .toolSlots .toolSprite{width:72%;height:72%;filter:drop-shadow(0 2px 1px #6b45303d);pointer-events:none}
+#toolBelt .toolSlots small{display:none}
+#toolBelt .toolSlots kbd{position:absolute;left:-2px;top:-2px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#f1e2bd;color:#7b5c40;font:800 12px/1 inherit;box-shadow:0 0 0 2px #fffbea}
+#toolBelt .toolSlots strong{position:absolute;left:50%;bottom:calc(100% + 3px);translate:-50% 5px;white-space:nowrap;padding:7px 17px;border-radius:21px;background:#1f7d69;color:#fffdf0;font-size:16px;line-height:1.2;opacity:0;pointer-events:none;transition:opacity .1s,translate .14s;z-index:3}
+#toolBelt .toolSlots button:is(:hover,:focus-visible) strong{opacity:1;translate:-50% 0}
+#toolBelt .toolSlots:has(button:hover) button:focus-visible:not(:hover) strong{opacity:0}
+#toolBelt .toolSlots button:is(:hover,:focus-visible){background:#ffeeb6;outline:none}
+#toolBelt .toolSlots button[aria-pressed=true]{background:#ffd86f;box-shadow:0 0 0 5px #fffbea,0 6px 14px #3b261c4d}
+#toolBelt .toolSlots button[aria-pressed=true] kbd{background:#1f7d69;color:transparent}
+#toolBelt .toolSlots button[aria-pressed=true] kbd::before{content:'✓';color:#fffdf0;grid-area:1/1;font-size:14px}
+#toolBelt .toolSlots button:disabled{background:#efe8d7e0}
+#toolBelt .toolSlots button:disabled .toolSprite{opacity:.36;filter:grayscale(1)}
+#toolBelt .toolSlots button:disabled strong{opacity:1;top:calc(100% - 17px);bottom:auto;translate:-50% 0;background:#8b7863;font-size:0;padding:4px 9px}
+#toolBelt .toolSlots button:disabled strong::after{content:'미보유';font-size:11px}
+/* What the pointed tool does, with the bare hand and the way out beside it. */
+#toolBelt .toolHint{position:absolute;left:50%;translate:-50% 0;bottom:max(74px,calc(env(safe-area-inset-bottom) + 70px));width:max-content;max-width:min(92vw,560px);padding:10px 22px;border-radius:26px;background:#fffbea;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all;box-shadow:0 5px 13px #3b261c33}
+#toolBelt .beltHead button,#toolBelt .shelfTitle button,#toolBelt .purchase button{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 19px;border-radius:22px;background:#fffbea;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 4px 11px #3b261c33}
+#toolBelt .shelfTitle button{right:calc(50% + 5px)}
+#toolBelt .beltHead button{left:calc(50% + 5px)}
+#toolBelt .shelfTitle button svg{width:23px}
+#toolBelt .shelfTitle button kbd{display:none}
+#toolBelt .shelfTitle button[aria-pressed=true]{background:#ffd86f}
+#toolBelt .purchase span{display:none}
+#toolBelt .purchase button{right:max(16px,env(safe-area-inset-right));background:#1f7d69;color:#fffdf0}
+#toolBelt .relicShelf{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));max-width:min(300px,60vw);max-height:46dvh;overflow:auto;background:#fffbea;border-radius:22px;padding:6px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 11px #3b261c33;z-index:4}
+#toolBelt .relicShelf summary{padding:7px 2px;cursor:pointer}
 #toolBelt button:focus-visible,#game #handTools:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
-#toolBelt .gear{padding:10px 16px 15px;overflow:auto;min-height:0;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
-#toolBelt .shelfTitle button{display:flex;align-items:center;gap:5px;padding:4px 9px;background:#f3e3c3}
-#toolBelt .shelfTitle svg{width:24px}
-#toolBelt .toolSlots{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-#toolBelt .toolSlots button{display:grid;grid-template-columns:40px 1fr auto;gap:1px 7px;align-content:start;align-items:center;text-align:left;padding:9px;background:#f6ebce;box-shadow:0 2px #d7b77e}
-#toolBelt .toolSlots svg{grid-row:1/3;width:100%;align-self:start;padding:3px;border-radius:42% 53% 46% 50%;background:#fffbeb}
-#toolBelt .toolSlots strong{color:#206455}
-#toolBelt .toolSlots small{grid-column:2/-1;font-size:12px;font-weight:600}
-#toolBelt kbd{font:inherit;font-size:11px;background:#fffdf2;padding:1px 5px;border-radius:5px;box-shadow:0 1px #9c8369}
-#toolBelt .toolSlots button:disabled{background:#eee5d8;color:#694031;cursor:default}
-#toolBelt .toolSlots button:disabled strong::after{content:' · 미보유';font-size:11px;color:#99502b}
-#toolBelt button[aria-pressed=true]{background:#d6efd0;box-shadow:0 2px #77a488,inset 0 0 0 2px #26796a}
-#toolBelt button[aria-pressed=true] strong::before{content:'✓ '}
-#toolBelt .purchase{font-size:13px;padding:9px 15px;background:#fff0c9;border-top:2px dashed #e1bd7f}
-#toolBelt .purchase button{background:#26796a;color:white;box-shadow:0 2px #115949}
-#toolBelt .toolHint{display:none}
-@media(max-width:490px){
- #toolBelt .toolSlots{grid-template-columns:1fr}
- #toolBelt .gear{padding:8px 10px 12px}
- #toolBelt .beltHead,#toolBelt .purchase{padding:8px 10px}
+#toolBelt .toolSlots button:focus-visible{outline:none}
+@media(max-width:560px){
+ #toolBelt{--b:min(17.5vmin,84px)}
+ #toolBelt .toolSlots{top:41%}
+ #toolBelt .relicShelf,#toolBelt .purchase button{bottom:max(150px,calc(env(safe-area-inset-bottom) + 146px))}
+ #toolBelt .toolHint{font-size:13px;width:92vw}
 }
-@media(max-height:450px){
- #toolBelt .beltHead,#toolBelt .purchase{padding:4px 10px}
- #toolBelt h2,#toolBelt .beltHead span{display:inline;margin-right:7px}
+@media(max-height:520px){
+ #toolBelt{--b:clamp(46px,14vmin,70px)}
+ #toolBelt .toolSlots{top:43%}
+ #toolBelt .toolHint{bottom:52px;font-size:12px;padding:4px 14px}
+ #toolBelt .beltHead button,#toolBelt .shelfTitle button,#toolBelt .purchase button{bottom:7px;height:38px}
 }
+@media(prefers-reduced-motion:reduce){#toolBelt .toolSlots button{animation:none}#toolBelt .toolSlots strong{transition:none}}
 `
 
+// Clockwise from the top, so the number keys read like a clock face.
+export const beltAngle=(i:number,count:number)=>i/count*Math.PI*2
 export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare){
  const style=document.createElement('style')
  style.textContent=styleText
@@ -81,9 +100,8 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
  purchase.querySelector('button')!.onclick=()=>{close();shop()}
  panel.onclose=()=>{if(!panel.open)gear.replaceChildren()}
  panel.onpointerdown=e=>{
-  if(e.target!==panel)return
-  const r=panel.getBoundingClientRect()
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+  // Anywhere off the ring puts the belt away.
+  if(!(e.target instanceof Element&&e.target.closest('button,.relicShelf,.toolHint')))close()
  }
  let last=''
  function refresh(){
@@ -92,7 +110,8 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   if(key===last)return
   last=key
   const {svg,name,label,desc}=toolGuide(id,stock)
-  trigger.innerHTML=svg+'<span>'+name+'<small>도구 바꾸기</small></span>'
+  trigger.innerHTML=(id?'':svg)+'<span>'+name+'</span>'
+  if(id)trigger.prepend(toolPhoto(id))
   trigger.setAttribute('aria-label','도구 바꾸기 · 현재 '+label)
   trigger.title='도구 바꾸기 (G) · '+desc
  }
@@ -101,9 +120,18 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   reset()
   gear.replaceChildren()
   equipMenu(gear,stock,equipped(),tool=>{choose(tool);refresh()},true,select)
+  const ring=Array.from(gear.querySelectorAll<HTMLButtonElement>('.toolSlots button'))
+  ring.forEach((b,i)=>{
+   const a=beltAngle(i,ring.length)
+   b.style.setProperty('--x',Math.sin(a).toFixed(4))
+   b.style.setProperty('--y',(-Math.cos(a)).toFixed(4))
+   b.style.setProperty('--i',String(i))
+   b.removeAttribute('title')
+   b.querySelector('svg')?.replaceWith(toolPhoto(b.dataset.tool as Tool))
+  })
   purchase.hidden=stock.axe&&stock.can
   panel.showModal()
-  gear.scrollTop=0
+  gear.querySelector<HTMLButtonElement>('button[aria-pressed=true]')?.focus()
  }
  trigger.onclick=show
  refresh()
