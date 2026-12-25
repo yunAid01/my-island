@@ -6,7 +6,7 @@ import {places,trees,plazaTree} from './walk.ts'
 import {route} from './footpath.ts'
 import {bottaBlocked} from './botta-village.ts'
 import {stageBlocked} from './concert.ts'
-import {storeBlocked} from './high-street.ts'
+import {streetBlocked} from './high-street.ts'
 import {barbecueBlocked} from './barbecue.ts'
 import {fishMarketBlocked} from './fish-market.ts'
 import {fishingStoreBlocked} from './fishing-store.ts'
@@ -68,7 +68,7 @@ const excursions=[
 ] as const
 function excursionPass(x:number,z:number){
  return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
- !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!storeBlocked(x,z)&&!barbecueBlocked(x,z)&&
+ !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!streetBlocked(x,z)&&!barbecueBlocked(x,z)&&
  !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
  !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)
 }

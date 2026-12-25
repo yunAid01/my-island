@@ -18,7 +18,8 @@ export function privateGrassMask(scene:Object3D){
    mesh.instanceMatrix.needsUpdate=true
   }
   hidden.clear();lastRoot=root;last=stamp
-  for(const child of root.children){
+  // Stones and posies of the outer lawn clumps make way for a private plot too.
+  for(const child of [...root.children,...['lawn-stones','lawn-blooms'].map(name=>scene.getObjectByName(name))]){
    if(!(child instanceof InstancedMesh)||!local.length)continue
    const items=new Map<number,Matrix4>()
    const matrix=new Matrix4()

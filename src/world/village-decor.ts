@@ -2,7 +2,7 @@ import type {FreePlot} from './free-farm-save.js'
 import {districtLane} from './harbor-district.ts'
 import {constructionReserved} from './construction-site.ts'
 import {stationReserved} from './city.ts'
-import {storeBlocked,marketReserved} from './high-street.ts'
+import {storeBlocked,marketReserved,laneSign} from './high-street.ts'
 import {bottaReserved} from './botta-village.ts'
 import {garageReserved} from './village-garage.ts'
 import {nurseryReserved} from './boksul-yard.ts'
@@ -62,7 +62,7 @@ export function buyDecor(s:Stock,i:number){
 }
 
 // Preserve the routes to both homes, the dock and all interactive sites.
-const points=[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as const)
+const points=[...[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as const),[laneSign.x,laneSign.z] as const]
 function reserved(x:number,z:number){
  const a=Math.abs(x)
  return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||

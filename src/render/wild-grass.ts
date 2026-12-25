@@ -1,4 +1,5 @@
 import {homeReserved} from '../world/forage.ts'
+import {laneStop} from '../world/high-street.ts'
 import {bottaReserved} from '../world/botta-village.ts'
 import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
@@ -12,7 +13,7 @@ import {tailorReserved} from '../world/tailor-shop.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
 import {fields} from '../world/fields.ts'
 import {span,rise} from '../world/harbor.ts'
-import {bridge} from '../world/home.ts'
+import {bridge,coastGap} from '../world/home.ts'
 import {nearMeadow} from '../world/meadow.ts'
 import {nearOrchard} from '../world/orchard.ts'
 import {height} from '../world/terrain.ts'
@@ -119,6 +120,29 @@ function free(u:number,v:number){
  return true
 }
 
+// Taller clumps for the outer lawns, where a walk used to cross bare green.
+// They have their own sequence, so no existing plant or forage slot moves.
+export type LawnClump={x:number,y:number,z:number,turn:number,kind:number}
+let clumps:LawnClump[]|undefined
+export function lawnClumps(){
+ if(clumps)return clumps
+ clumps=[]
+ let state=4177
+ const next=()=>{state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
+ for(let k=0;k<9000&&clumps.length<150;k++){
+  const u=next()*36-18,v=next()*36-18,turn=next()*6.283,kind=Math.floor(next()*3),edge=next(),x=u*span,z=v*span
+  // Dense along the shore and thinning towards the village.
+  if(Math.hypot(x,z)<27||coastGap(u,v)>3.6+7*edge*edge)continue
+  const y=height('home',u,v,0)
+  if(y<-.04||y>2||!free(u,v)||reservedNow(x,z)||clumps.some(c=>Math.hypot(c.x-x,c.z-z)<2.7+3*edge))continue
+  if([-.2,.2].some(d=>Math.abs(height('home',u+d,v,0)-y)>.05||Math.abs(height('home',u,v+d,0)-y)>.05))continue
+  clumps.push({x,y:y*rise,z,turn,kind})
+ }
+ return clumps
+}
+const reservedNow=(x:number,z:number)=>nurseryReserved(x,z,1)||Math.hypot(x-laneStop.x,z-laneStop.z)<4.2||[-1,1].some(dx=>[-1,1].some(dz=>
+ tailorReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz)))
+
 export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
  const root=group(scene)
  root.name='wild-grass'
@@ -171,9 +195,17 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
   const color=new T.Color(0xc2efca).lerp(warm,random()).multiplyScalar(.87+.22*random())
   // Filter after sampling so changing a lot never reseeds the surrounding field.
   const {x,z}=plant.position
-  if(nurseryReserved(x,z,1)||[-1,1].some(dx=>[-1,1].some(dz=>
-   tailorReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz))))continue
+  if(reservedNow(x,z))continue
   clusters[kind].push({matrix:plant.matrix.clone(),color})
+ }
+ for(const c of lawnClumps())for(let i=0;i<9;i++){
+  const a=c.turn+i*2.4,r=.11+.29*Math.sqrt(i),kind:Habit=i<5?'sedge':i<7?'plantain':c.kind===1?'plume':'foxtail'
+  const scale=1.5-.085*i+.12*Math.sin(a*3)
+  const x=c.x+r*Math.cos(a),z=c.z+r*Math.sin(a)
+  if(!free(x/span,z/span)||reservedNow(x,z))continue
+  plant.position.set(x,height('home',x/span,z/span,0)*rise-.034,z)
+  plant.rotation.y=a*1.7;plant.scale.set(scale,scale*(kind==='plume'?.8:1),scale);plant.updateMatrix()
+  clusters[kind].push({matrix:plant.matrix.clone(),color:new T.Color(0xc2efca).lerp(warm,.25+.5*(i%3)/2).multiplyScalar(.9+.03*(i%4))})
  }
  for(const kind of ['sedge','plantain','foxtail','runner','plume'] as const){
   const patches=clusters[kind],mesh=new T.InstancedMesh(tuft(kind),material,patches.length)
