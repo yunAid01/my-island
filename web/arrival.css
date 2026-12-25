@@ -56,3 +56,17 @@
 @keyframes bob{0%,100%{transform:rotate(2deg)}50%{transform:translateY(-6px) rotate(-3deg)}}
 @keyframes lapping{to{transform:translateX(-15px)}}
 @keyframes lit{0%,80%,100%{opacity:.38}40%{transform:translateY(-6px);opacity:1}}
+
+/* Pocket ferry tickets: compact on phones, no opaque dashboard cards. */
+#worldPicker{padding:0 0 8px;margin:0 0 12px;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#worldPicker legend{font-weight:900;font-size:14px;margin:0 auto 9px;color:#795840}
+#arrival #worldPicker label{position:relative;display:block;cursor:pointer;font-size:12px}
+#arrival #worldPicker label:before,#arrival #worldPicker label:after{display:none}
+#worldPicker input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+#worldPicker .world-card{display:flex;min-height:60px;flex-direction:column;justify-content:center;padding:6px 3px;border:2px solid #e1c79f;border-radius:14px;background:#fffaf0;box-shadow:0 3px #d9b98b;color:#795840}
+#worldPicker b{font-size:clamp(10px,2.6vw,12px);color:inherit;white-space:nowrap}
+#worldPicker small{font-size:10px;font-weight:600;line-height:1.2;margin-top:4px}
+#worldPicker input:checked+.world-card{background:#e1f0d4;border-color:#278568;color:#25694b;box-shadow:0 3px #80aa79}
+#worldPicker input:focus-visible+.world-card{outline:3px solid #eba34b;outline-offset:2px}
+#worldPicker input:disabled+.world-card{opacity:.65;box-shadow:none;cursor:not-allowed}
+#arrival:has(#worldPicker:not([hidden])) .postcard{max-width:max(245px,calc(119svh - 510px))}

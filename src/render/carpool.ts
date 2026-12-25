@@ -1,3 +1,4 @@
+import {worldNames} from "./island-storage.ts"
 import * as T from 'three'
 import {capacity,carpoolSession,accepted,manifest} from '../world/carpool.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
@@ -14,7 +15,7 @@ type Context={
  vehicle:(role:number)=>Vehicle|undefined,reset:()=>void,notice:(message:string)=>void,
  blocked:(x:number,z:number)=>boolean
 }
-const names=['윤꾸익','박꾸익','효선','혜린']
+const names=worldNames
 const seatHeight={bike:1.098,motorbike:1.176,car:1.284,tank:1.409,dragon:2.467}
 const trim={bike:0xdd7946,motorbike:0xb94941,car:0x237694,tank:0x477752,dragon:0x87539e}
 const steel=0xa4c6cf,cream=0xffedca,gold=0xffb530,leather=0x7d4034

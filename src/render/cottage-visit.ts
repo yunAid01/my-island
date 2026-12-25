@@ -15,17 +15,18 @@ import {moveVisitor,nearby} from '../world/cottage-plan.ts'
 import {walkingAxes} from '../world/view.ts'
 import {cottageShell} from './cottage-shell.ts'
 import {residentHome} from './resident-home.ts'
-import {cottageActivity} from './cottage-activities.ts'
+import {cottageActivity,animalCottageActivity} from './cottage-activities.ts'
+import type {AnimalResident} from '../world/animal-residents.ts'
 import {contactShade} from './daylight.ts'
 import {dressPlayer} from './player-clothes.ts'
 
 type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
-export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:Friendship){
+export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:Friendship,animal?:AnimalResident){
  const {plan,root,welcome,setSipping}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
- const siru=id==='hyerin'?siruModel(scene):undefined
+ const siru=!animal&&id==='hyerin'?siruModel(scene):undefined
  const kennel=plan.items[0]
  if(siru)siru.root.position.set(kennel.x-.22,.018,kennel.z+1.303)
  const stay=welcome(owner),actor=player.root,sip=hostSip(owner)
@@ -174,7 +175,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
  }
  panel.addEventListener('cancel',e=>{if(layer){e.preventDefault();if(card)finish();else leave()}})
  panel.addEventListener('close',()=>{if(!panel.open)leave()})
- function enter(owner:Resident,name:string,id:string){
+ function enter(owner:Resident,name:string,id:string,animal?:AnimalResident){
   if(layer)return
   reset()
   const view=document.createElement('section')
@@ -206,7 +207,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    if(card)return
    reset()
    activity=spot.kind
-   card=cottageActivity(id,spot.kind,finish)
+   card=animal?animalCottageActivity(animal,spot.kind,finish):cottageActivity(id,spot.kind,finish)
    panel.append(card);view.inert=true;view.style.visibility='hidden'
    card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
@@ -249,14 +250,15 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
     }
     applyAvatar(actor.root,avatar?.(seat))
     dressPlayer(actor.root,wearing?.(seat))
-    room=visitScene(owner,actor,id,friendship)
+    room=visitScene(owner,actor,id,animal?undefined:friendship,animal)
     start=time
-    view.querySelector('strong')!.textContent=room.plan.theme
+    view.querySelector('strong')!.textContent=animal?.bio??room.plan.theme
     for(const item of room.plan.obstacles){
      if(!('label' in item))continue
      const b=document.createElement('button')
-     b.className='spot';b.dataset.spot=item.kind;b.title=item.label
-     b.setAttribute('aria-label',item.label)
+     const label=animal&&item.kind==='hobby'?'취미 이야기 나누기':item.label
+     b.className='spot';b.dataset.spot=item.kind;b.title=label
+     b.setAttribute('aria-label',label)
      b.innerHTML='<span><b>✦</b></span>'
      b.onclick=()=>interact(item)
      const h={host:2.85,tea:1.43,hobby:2.23,shelf:2.45}[item.kind]
@@ -270,7 +272,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot
-    use.textContent=spot?'Space · '+spot.label:''
+    use.textContent=spot?'Space · '+(animal&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):''
    }
    if(!card){
     const placed:{x:number,y:number}[]=[]

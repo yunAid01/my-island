@@ -1,8 +1,9 @@
+import {worldNames as mailNames} from './island-storage.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {rise,span} from '../world/harbor.ts'
-import {allMailPosts,mailNames,mailPosts} from '../world/mailbox.ts'
+import {allMailPosts,mailPosts} from '../world/mailbox.ts'
 import {carve} from './carvings.ts'
 import {group,shape} from './toys.ts'
 
@@ -176,10 +177,11 @@ export function houseMailboxes(home:T.Scene,full=false){
  const boxes=(full?allMailPosts:mailPosts).map(({owner,x,z})=>{
   const {side,edge,color}=finishes[owner]
   const pivot=group(root,x,0,z)
+  pivot.visible=owner<mailNames.length
   pivot.name='mailbox-'+owner
   pivot.rotation.y=side*.16
   const door=doorPanel(finishes[owner]),letter=message.clone(),flag=signal.clone()
-  door.add(plaque(mailNames[owner]))
+  door.add(plaque(mailNames[owner]??''))
   door.position.set(0,1.212,.621)
   letter.position.set(0,1.59,0)
   flag.scale.x=side

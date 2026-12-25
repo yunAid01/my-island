@@ -1,6 +1,6 @@
 import type {TableView} from '../world/fair-table.ts'
 import {cardLabel,gemGoal,gemNames} from '../world/fair-cards.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 import {gemScene,sum} from './fair-gem-board.ts'
 import {roomFor} from './card-layout.ts'
 import {jokerScene,suitRank} from './card-scenes.ts'

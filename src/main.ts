@@ -63,7 +63,7 @@ import {barbecueMenu} from './render/barbecue-menu.ts'
 import {barbecueCenter,barbecueSpot,barbecueBlocked,nearBarbecue} from './world/barbecue.ts'
 import {retreatBlocked,retreatSites} from './world/retreat-sites.ts'
 import {crew} from './render/crew.ts'
-import {islandStorage,selectGuestStorage,seatRole} from './render/island-storage.ts'
+import {islandStorage,selectGuestStorage,seatRole,worldNames} from './render/island-storage.ts'
 import {parkPetVisitors} from './world/park-pet-play.ts'
 import {onlineVisitors} from './render/online-visitors.ts'
 import {postOffice} from './render/post-office.ts'
@@ -130,10 +130,14 @@ import {places} from './world/walk.ts'
 
 const el=(id:string)=>document.getElementById(id)!
 const role=Number(document.body.dataset.role)
+const worldId=document.body.dataset.world??'kkuik'
+const worldPilot=worldId!=='kkuik'
+const realtimeToken=document.body.dataset.realtime??''
+delete document.body.dataset.realtime
 const guest=role===2||role===3
-selectGuestStorage(role)
+selectGuestStorage(role,worldId)
 const token=(guest?document.body.dataset.village:document.body.dataset.profile)??''
-const hostToken=guest?'':document.body.dataset.host||token
+const hostToken=guest||worldPilot?'':document.body.dataset.host||token
 const privateChannel=document.body.dataset.privateChannel
 const guestChannel=document.body.dataset.neighbors
 delete document.body.dataset.neighbors
@@ -141,6 +145,7 @@ delete document.body.dataset.village
 delete document.body.dataset.host
 delete document.body.dataset.privateChannel
 delete document.body.dataset.profile
+if(worldPilot&&(!token||!realtimeToken||!document.body.dataset.channel))throw Error('World session is incomplete')
 const profile=role===0||role===1||guest&&!!token?await startProfile(role%2,token,el('saveState') as HTMLButtonElement):null
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
@@ -188,7 +193,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel):null
+const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -331,7 +336,7 @@ const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
  arrive()
-}), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),choices.get,(id,event)=>jobs.meet(id,event))
+}), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),choices.get,(id,event)=>jobs.meet(id,event),worldId)
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0,()=>studio.state().forage)
 const pool=fishingPool(home,'home')!
@@ -444,7 +449,7 @@ const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:
 const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
-const post=postOffice(guest?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
+const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
 gearShop=walkInShops(scene,reset,{
  fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
@@ -758,7 +763,7 @@ function frame(){
   }
   const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.city?'미래도시':peer.park?'놀이공원':'항해 중':
    shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
-  const line=(guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
+  const line=(worldPilot?worldNames[role]:guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
   if(sampled||!badge.dataset.presence)badge.dataset.presence=peer?'online':'offline'
   if(badge.textContent!==line)badge.textContent=line
  }

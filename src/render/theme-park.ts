@@ -1,7 +1,7 @@
 import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
 import {parkNight} from './park-night.ts'
 import {starRun} from './star-run.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 import * as T from 'three'
 import {parkFootstep} from '../world/park-contact.ts'
 import {activePlotBlocked,emptySign} from '../world/park-footprints.ts'

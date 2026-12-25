@@ -27,6 +27,8 @@ import {speakLine} from './talk-text.ts'
 import {eavesdrop} from './eavesdrop.ts'
 import {murmurs} from './murmur.ts'
 import {residentHobby} from './resident-hobby.ts'
+import {animalDialogue,animalResidents} from '../world/animal-residents.ts'
+import {animalResidentModel} from './animal-resident-model.ts'
 
 function savedOutfit(key:string,count:number){
  try{
@@ -46,8 +48,9 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
- const visitors=botta(scene,friendship)
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string){
+ const animals=animalResidents(worldId)
+ const visitors=botta(scene,animals?undefined:friendship)
  const teaGarden=socialTable(scene)
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
  const recentHobbies=new Map<number,Hobby>()
@@ -59,7 +62,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  const outfits=profile?wardrobe(profile.state.role,profile.state.looks):null
  const people=residents.map((variants,i)=>{
   const lane=lanes[i]!,walk=neighborWalk(lane)
-  const {id,name,slot,bio}=variants[0]!
+  const {id,slot}=variants[0]!
+  const animal=animals?.[i]
+  const name=animal?.name??variants[0]!.name,bio=animal?.bio??variants[0]!.bio
+  const animalTalk=animal?animalDialogue(animal):undefined
   const talk=conversation(id)
   const key='kkuik.neighbor.v1.'+id
   const cache=new Map<number,ReturnType<typeof neighborModel>>()
@@ -67,8 +73,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const cached=cache.get(index)
    if(cached)return cached
    const spec=variants[index]!
-   const rig=neighborModel(scene,spec)
-   neighborProps(rig,spec.prop)
+   const rig=animal?animalResidentModel(scene,animal,index):neighborModel(scene,spec)
+   if(!animal)neighborProps(rig,spec.prop)
    contactShade(rig.root,1.37)()
    rig.root.visible=false
    cache.set(index,rig)
@@ -93,14 +99,14 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {id,name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!,recentHobbies.get(i)),
+  return {id,name,bio,animal,lane,walk,change,dress,mail:()=>animal?undefined:letter(i,name),model:()=>rig,lines:()=>animalTalk?.()??talk(variants[index]!,recentHobbies.get(i)),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
  const party=stageNeighbors(visitors,people.slice(0,3).map(person=>person.model))
  let atStage=false
  function performanceFrame(t:number,dt:number,dancing:boolean){
-  party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
+  if(!animals)party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
@@ -130,19 +136,19 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  function enter(person:typeof people[number]){
   clearTable()
   reset();speaker=undefined;refreshLine=undefined;view=undefined
-  cottage.enter(person.model(),person.name,person.id)
+  cottage.enter(person.model(),person.name,person.id,person.animal)
  }
  function show(){
   if(panel.open)return
   panel.classList.remove('talking')
-  heading.textContent='꾸익섬 · 주인공과 이웃'
+  heading.textContent=animals?'우리 섬의 동물 이웃들':'꾸익섬 · 주인공과 이웃'
   const list=document.createElement('ul')
   list.className='neighborList'
-  for(const person of [...people.slice(3),people[1]!,people[0]!,people[2]!]){
+  for(const person of animals?people:[...people.slice(3),people[1]!,people[0]!,people[2]!]){
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
    row.dataset.neighbor=person.id
-   place.textContent=(mainRole(person.id)?'주인공 · ':'')+person.lane.place
+   place.textContent=(!animals&&mainRole(person.id)?'주인공 · ':'')+person.lane.place
    function go(arrive:()=>void){
     panel.close()
     const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
@@ -175,7 +181,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    visit.style.cssText='flex:1;min-width:62px;font-size:14px;background:#ffedc8;color:#64382f;padding:9px 4px'
    street.append(visit)
   }
-  panel.replaceChildren(title,list,help,meet,street)
+  if(animals){help.textContent='산책하며 동물 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,meet,street)
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -189,7 +195,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   line.setAttribute('aria-live','polite')
   actions.className='neighborActions'
   let index=0,lines=person.lines()
-  const bonus=friendship?.(person.id,'talk')
+  const bonus=person.animal?undefined:friendship?.(person.id,'talk')
   if(bonus)lines=[...lines,bonus]
   const next=button('next','다음 이야기',()=>{
    if(index+1===lines.length){panel.close();return}
@@ -223,8 +229,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     const age=t-start
     if(!shared&&age>=1.6){
      shared=true
-     const extra=friendship?.(person.id,kind)
-     line.textContent=tasteLine(person.id,kind)+(extra?' '+extra:'')
+     const extra=person.animal?undefined:friendship?.(person.id,kind)
+     line.textContent=(person.animal?.treats[kind==='cookie'?0:1]??tasteLine(person.id,kind))+(extra?' '+extra:'')
     }
     return advanceSnack({kind,age:0},age)
    }
@@ -263,7 +269,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
   atStage=visible&&nearStage(p.x,p.z)
-  const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
+  const visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!animals)
   siru.root.visible=false
   teaGarden.visible=visible
   if(!visible)recentHobbies.clear()
@@ -393,7 +399,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     meal.pose(snack.age,snack.kind)
    }
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
-   if(person.id==='hyerin'&&d<36){
+   if(!animals&&person.id==='hyerin'&&d<36){
     // One companion survives both wardrobe changes and camera cuts.
     const dog=siru.root,near=facing||pose.greet||social==='pet-talk'
     const x=pose.x+1.192,z=pose.z+.528
@@ -417,10 +423,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({lane})=>Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
-   if(doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
+   if(!animals&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }
-  const near=visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&overheard(g.members,g.cycle).length&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined
+  const near=!animals&&visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&overheard(g.members,g.cycle).length&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined
   if(near)return {label:near.members.slice(0,2).map(i=>people[i]!.name).join(' · ')+' 대화 살짝 엿듣기',run:()=>listen(near,p)}
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
