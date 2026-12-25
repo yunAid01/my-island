@@ -1,6 +1,6 @@
 import {stickerArt} from './island-stickers.ts'
 import {hudTray} from './hud-tray.ts'
-
+import {decorateStamp,photoBackground} from './collectible-photo.ts'
 const stamp=(paths:string)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke="#5d4233" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">'+paths+'</svg>'
 export const hudArt:Record<string,string>={
  ...stickerArt,
@@ -36,7 +36,7 @@ export function islandHud(){
   const el=document.getElementById(id)
   if(!el)continue
   el.style.setProperty('--stamp','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
-  el.classList.add('stamp')
+  decorateStamp(el,id);el.classList.add('stamp')
  }
  if(game?.querySelector?.('.islandDock')&&!document.getElementById('hudTray'))tray=hudTray()
 }
@@ -44,7 +44,7 @@ const paper=`
 #game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 3px 0 #cfb58ee0,0 6px 13px #3a2a182e;--sz:64px;--art:38px}
 #game button,#game header,#note{font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;font-weight:800}
 #game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);background:var(--stamp) center/contain no-repeat;margin:0 auto;padding:0}
-#game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:14px;gap:9px;max-width:50%}
+#game .stamp.photoStamp:before{background:${photoBackground}}#game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:14px;gap:9px;max-width:50%}
 #game header .stamp{display:flex;align-items:center;gap:4px;color:#7a5b43;white-space:nowrap;letter-spacing:-.05em}
 #game header #place{font-size:16px;color:#1c6a58}
 #game header #score{border-left:2px dotted #dabc90;font-size:13px;padding-left:7px}

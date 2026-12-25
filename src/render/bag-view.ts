@@ -1,3 +1,4 @@
+import {collectiblePhoto} from './collectible-photo.ts'
 import {ids,names} from '../world/terrain.ts'
 import {stores} from '../world/port-shops.ts'
 import {supplies,type SupplyGroup} from '../world/bag.ts'
@@ -21,7 +22,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="quantitySort" aria-pressed="false">수량순</button><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
   '<div class="shelfTitle supplyGroups" role="group" aria-label="창고 물건 분류"></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
-  '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
+  '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+collectiblePhoto((['magnet','mallet','pouch'] as const)[i]!,charms[i]!)+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
   '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
  host.append(sheet)
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!

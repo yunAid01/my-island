@@ -84,7 +84,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null
  // Previous clients can finish their session in a retired costume. Preserve
  // their position and activity, displaying the native seat's face instead.
- const retired=p.avatar!==undefined&&['subin','kyungmin','seoyoung'].includes(p.avatar)
+ const retired=p.avatar!==undefined&&['subin','seoyoung'].includes(p.avatar)
  if(p.avatar!==undefined&&!retired&&!validAvatar(p.avatar))return null
  if(p.fair!==undefined&&!validRide(p.fair,p))return null
  if(p.table!==undefined&&!validTable(p.table,p))return null

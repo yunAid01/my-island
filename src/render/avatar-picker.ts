@@ -5,17 +5,8 @@ import {applyAvatar} from './player-avatar.ts'
 import {seatNames,seatRole} from './island-storage.ts'
 import {daylight,contactShade} from './daylight.ts'
 import {previewStage,type PreviewMount} from './preview-stage.ts'
-import {avatars} from '../world/avatar.ts'
-import {mainLook,mainRole} from '../world/neighbors.ts'
-
-export function avatarRoster(role:number){
- const choices=avatars.map(id=>({
-  id,key:mainRole(id)===role?'default':id,name:mainLook(id).name,
-  hint:id==='hyoseon'?'크림색 드레스':'브라운 재킷',
-  tint:id==='hyoseon'?'#ffdbea':'#e2f6bc'
- }))
- return role>=2?choices:[{id:'default',key:'default',name:'기본',hint:'기본 캐릭터',tint:'#cfefe8'},...choices]
-}
+import {avatarRoster} from './avatar-roster.ts'
+export {avatarRoster} from './avatar-roster.ts'
 type Seat=0|1
 const icon=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="#ffdfa9" stroke="#553b34" stroke-width="1.8" stroke-linejoin="round">
  <path fill="#fff9dc" d="M9 5Q17 2 32 5Q37 6 37 13L35 30Q34 36 28 36H10Q4 36 4 30V13Q4 7 9 5Z"/>
@@ -41,7 +32,7 @@ const css=`<style>
 #avatarPicker [data-turn]{position:absolute;right:8px;top:8px;width:42px;display:grid;place-items:center;background:#fffdf1e6}
 #avatarPicker .caption{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;background:#fffdf0f5;font-size:13px}
 #avatarPicker strong{color:#116456;font-size:16px}
-#avatarPicker .roster{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:9px}
+#avatarPicker .roster{display:grid;grid-template-columns:repeat(var(--wide),1fr);gap:9px}
 #avatarPicker [data-avatar]{min-width:0;background:var(--card);border-radius:19px;font-size:15px;padding:6px 2px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #avatarPicker [data-avatar] canvas{width:min(100%,88px);aspect-ratio:1}
 #avatarPicker [aria-pressed=true]{box-shadow:inset 0 0 0 3px #116958;background:#f6ffee}
@@ -53,12 +44,13 @@ const css=`<style>
  #avatarPicker{padding:12px;width:min(395px,96vw);border-radius:24px}
  #avatarPicker .body{grid-template-columns:1fr;gap:9px;margin:9px 0}
  #avatarPicker .mirror canvas{width:clamp(120px,30dvh,214px)}
- #avatarPicker .roster{gap:6px}
+ #avatarPicker .roster{gap:6px;grid-template-columns:repeat(var(--count),1fr)}
  #avatarPicker [data-avatar] canvas{width:clamp(44px,10dvh,78px)}
  #avatarPicker .bar{padding-top:10px}
  #avatarPicker [data-choose-avatar]{padding:8px 14px;font-size:15px}
 }
 @media(max-height:480px) and (orientation:landscape){
+ #avatarPicker .roster{grid-template-columns:repeat(var(--count),1fr)}
  #avatarPicker{padding:8px 12px;border-radius:21px}
  #avatarPicker h2{font-size:18px}
  #avatarPicker .body{margin:5px 0;gap:9px;grid-template-columns:40% 1fr}
@@ -140,7 +132,9 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let view:ReturnType<typeof mirror>|undefined
  let selected=0,owner:Seat=0
  let choices=avatarRoster(seatRole(seat()))
- roster.style.setProperty('--count',String(choices.length))
+ // Four faces make two rows beside the mirror and one row under it.
+ const columns=()=>{const n=choices.length;roster.style.setProperty('--count',String(n));roster.style.setProperty('--wide',String(n>3?2:n))}
+ columns()
  const index=()=>{const key=get();return Math.max(0,choices.findIndex(choice=>choice.key===key))}
  const label=(i:number)=>choices[i]!.id==='default'?seatNames()[seat()]:choices[i]!.name
  function select(i:number){
@@ -155,7 +149,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let cards:HTMLButtonElement[]=[]
  function rosterFor(role:number){
   choices=avatarRoster(role)
-  roster.style.setProperty('--count',String(choices.length))
+  columns()
   roster.replaceChildren()
   cards=choices.map(({id,name,tint},i)=>{
   const card=document.createElement('button')

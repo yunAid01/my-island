@@ -21,15 +21,17 @@ test('saving up for new rooms survives a reload and an unaffordable upgrade char
  }
 })
 
-test('only Hyoseon and Hyerin can be selected as friends and each has one stable face and role',()=>{
- assert.deepEqual(avatars,['hyoseon','hyerin'])
- for(const [i,id] of avatars.entries()){
+test('Hyoseon, Hyerin and Kyungmin can be selected as friends; only the first two own a seat',()=>{
+ assert.deepEqual(avatars,['hyoseon','hyerin','kyungmin'])
+ assert.equal(cast.mainLook('kyungmin').name,'경민')
+ assert.equal(cast.mainRole('kyungmin'),undefined)
+ for(const [i,id] of ['hyoseon','hyerin'].entries()){
   const looks=cast.residents.find(([first])=>first.id===id)
   assert.ok(looks.every(look=>look.name===['효선','혜린'][i]&&cast.mainRole(look.id)===2+i))
   assert.equal(cast.mainLook(id).id,id)
   assert.equal(cast.mainLook(id).top,[0xfff3d6,0x684637][i])
  }
- for(const id of ['subin','seoyoung','kyungmin','kang','park-pup','min']){
+ for(const id of ['subin','seoyoung','kang','park-pup','min']){
   assert.equal(validAvatar(id),false)
   assert.equal(cast.mainRole(id),undefined)
  }
