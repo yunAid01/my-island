@@ -5,6 +5,7 @@ import type {Settlement} from '../world/settlement.ts'
 import type {Placement} from '../world/yard.ts'
 import {villageMenu} from './village-menu.ts'
 import {villageView,type Draft} from './village-view.ts'
+export {villageView} from './village-view.ts'
 
 type Options={
  home:T.Scene,stock:()=>Settlement,player:()=>{x:number,z:number},people:()=>readonly {x:number,z:number}[],
