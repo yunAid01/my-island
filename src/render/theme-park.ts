@@ -244,6 +244,8 @@ export function themePark(ctx:Options){
   if(ui.card.open)return
   destination=-1;path=[];asked=true
   ui.dialog('안내원 '+ticketStaff.guide,admitted?farewell(ticketVisits++):'오늘은 그냥 돌아가시나요? 배는 언제든 무료로 태워 드려요.')
+  // Friends land right beside the guide, so the way in is offered here too.
+  if(!admitted)ui.button('입장권 사러 가기',toWindow).dataset.gateWalk=''
   ui.button('섬으로 돌아가기',sail).dataset.parkLeave=''
   ui.button(admitted?'더 놀기':'조금 더 둘러보기',()=>{}).dataset.parkClose=''
  }

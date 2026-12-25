@@ -21,8 +21,9 @@ let lastOpen=-Infinity
 type Actions={fish:number,openFish:()=>void}
 export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  const find=<E extends HTMLElement>(q:string)=>body.querySelector<E>(q)
- const tools=find('.toolSlots')!,items=find('.itemSlots')!
- const gear=find('.equip')!,store=find('.warehouse')!,basket=find('.wildBasket')!
+ // On a trip the bag has no tool shelf or foraging basket, only what is carried.
+ const tools=find('.toolSlots')??document.createElement('div'),items=find('.itemSlots')!
+ const gear=find('.equip'),store=find('.warehouse')!,basket=find('.wildBasket')
  const sheet=document.createElement('section')
  sheet.className='pocket'
  const grid=document.createElement('div')
@@ -42,7 +43,7 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  extra.className='itemSlots'
  for(const kind of ['flower','mushroom'] as const){
   const n=s.forage?.[kind]??0
-  if(n)extra.append(slot(kind,line(findArt[kind]),kind==='flower'?'들꽃':'버섯',n,()=>basket.scrollIntoView({block:'nearest'})))
+  if(n)extra.append(slot(kind,line(findArt[kind]),kind==='flower'?'들꽃':'버섯',n,()=>basket?.scrollIntoView({block:'nearest'})))
  }
  if(actions.fish)extra.append(slot('fish',fishIcon,'물고기',actions.fish,actions.openFish))
  const free=document.createElement('div')
@@ -68,12 +69,13 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  bar.append(...store.querySelectorAll(':scope>.shelfTitle'))
  const hints=document.createElement('div')
  hints.className='pocketHint'
- hints.append(gear.querySelector('.toolHint')!,store.querySelector('.stockHint')!)
- const bare=gear.querySelector<HTMLElement>('[data-tool=""]')!
- bare.classList.add('emptyHand')
- hints.prepend(bare)
+ const toolHint=gear?.querySelector('.toolHint')
+ if(toolHint)hints.append(toolHint)
+ hints.append(store.querySelector('.stockHint')!)
+ const bare=gear?.querySelector<HTMLElement>('[data-tool=""]')
+ if(bare){bare.classList.add('emptyHand');hints.prepend(bare)}
  sheet.append(grid,hints)
- const relics=gear.querySelector('.relicShelf')
+ const relics=gear?.querySelector('.relicShelf')
  if(relics)sheet.append(relics)
  // Doors to other rooms of the game: small cards instead of full-width rows.
  const links=document.createElement('div')
@@ -83,7 +85,8 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
   if(b)links.append(b)
  }
  links.querySelector('#bugGuide')?.insertAdjacentHTML('afterbegin',bugIcon)
- gear.replaceWith(sheet)
+ if(gear)gear.replaceWith(sheet)
+ else body.prepend(sheet)
  if(performance.now()-lastOpen>900)sheet.classList.add('opening')
  lastOpen=performance.now()
  setTimeout(()=>sheet.classList.remove('opening'),900)
