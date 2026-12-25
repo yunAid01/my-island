@@ -2,7 +2,7 @@ import type * as T from 'three'
 import {petShopSite} from '../world/pet-shop-site.ts'
 import {ground,span,rise} from '../world/journey.ts'
 import {joiner,slope} from './house-kit.ts'
-import {group,box,oval,batch} from './toys.ts'
+import {group,oval,batch} from './toys.ts'
 import {wallSign} from './shop-room.ts'
 export function petShopExterior(home:T.Object3D){
  const {x,z}=petShopSite,root=group(home,x/span,(ground('home',0,x,z)??0)/rise,z/span)
