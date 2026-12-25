@@ -627,7 +627,7 @@ export function themePark(ctx:Options){
   const dt=document.hidden||(!shared&&modal)?0:Math.min(delta,.25)
   const rideTime=shared?.start?Math.max(0,(now-shared.start)/1000):elapsed+dt
   const board=boardingStage(rideTime),rideClock=board.ride
-  camera.fov=44;camera.up.copy(up)
+  camera.fov=44;camera.far=185;camera.up.copy(up)
   time+=dt;elapsed+=dt
   if(mode==='haunt'){
    world!.followers.clear()
