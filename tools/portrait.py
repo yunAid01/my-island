@@ -1,9 +1,13 @@
 """Run with Blender in background. Y-up ring data for the runtime and an editable study."""
 from pathlib import Path
+import sys
 from math import sin, cos, tau, exp, pi
 import bpy, bmesh, json, struct, base64
 
 base = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(base/'tools/atelier'))
+sys.dont_write_bytecode=True
+from rings import write_groups
 scene = bpy.data.scenes.new("Portrait studies")
 bpy.context.window.scene = scene
 patterns = {}
@@ -84,5 +88,5 @@ loft('ear',[(-.5,.24,.25,0),(-.34,.432,.47,.015),(.063,.5,.5,0),(.347,.462,.42,-
 loft('sleeve',[(-.5,.318,.351,.018),(-.43,.442,.452,.018),(-.29,.45,.453,.019),(.19,.5,.5,0),(.38,.47,.459,0),(.5,.33,.336,-.027)],.68)
 loft('visor',[(-.5,.244,.271,.014),(-.406,.416,.449,.021),(-.163,.49,.5,.01),(.16,.5,.493,0),(.368,.449,.448,-.014),(.487,.26,.26,-.025),(.5,.127,.142,-.025)],.7,32)
 out=base/'src/render/patterns.ts'
-out.write_text('// Generated from tools/portrait.py. Signed 16-bit XYZ rings.\nexport const patterns = '+json.dumps(patterns,indent=1)+' as const\n')
+write_groups(out,patterns,'patterns','ring')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'portrait-studio.blend'),copy=True)
