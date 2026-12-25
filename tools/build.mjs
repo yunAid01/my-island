@@ -26,7 +26,7 @@ if(process.env.VERCEL_ENV==='production'){
  }
  console.log('Profile storage verified for both characters (read only).')
 }
-await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,outfile:'private/game.txt'})
+await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,charset:'utf8',outfile:'private/game.txt'})
 const privateBundle=await readFile('private/game.txt')
 enforceBundleBudget(bundleSizes(privateBundle))
 await mkdir('dist',{recursive:true})
