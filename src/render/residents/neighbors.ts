@@ -24,6 +24,7 @@ import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {overheard} from '../../world/residents/dialogue/resident-chatter.ts'
 import {residentConnections} from './dialogue/resident-connections.ts'
+import {residentEventControls} from './dialogue/resident-event-controls.ts'
 import {speakLine} from '../talk-text.ts'
 import {eavesdrop} from './dialogue/eavesdrop.ts'
 import {murmurs} from './dialogue/murmur.ts'
@@ -38,7 +39,6 @@ function savedOutfit(key:string,count:number){
  }catch{ /* Storage can be disabled in private windows. */ }
  return 0
 }
-
 function button(style:string,text:string,click:()=>void){
  const element=document.createElement('button')
  element.className=style
@@ -49,8 +49,8 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string){
- const animals=animalResidents(worldId),connections=animals?undefined:residentConnections();let occupied=new Set<number>()
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string,actor?:()=>number){
+ const animals=animalResidents(worldId),connections=animals?undefined:residentConnections(),events=animals?undefined:residentEventControls();const occupied=new Set<number>()
  const available=(i:number)=>!occupied.has(i)
  const visitors=botta(scene,animals?undefined:friendship)
  const teaGarden=socialTable(scene)
@@ -196,9 +196,9 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   line.className='neighborLine'
   line.setAttribute('aria-live','polite')
   actions.className='neighborActions'
-  let index=0,lines=person.lines()
+  const eventActor=actor?.()??profile?.state.role;let index=0,lines=person.lines()
   const bonus=person.animal?undefined:friendship?.(person.id,'talk')
-  const memory=!person.animal?connections?.greet(profile?.state.role,person.id):undefined
+  const memory=!person.animal?connections?.greet(eventActor,person.id):undefined
   if(bonus||memory)lines=[...lines,...(memory?[memory]:[]),...(bonus?[bonus]:[])]
   const next=button('next','다음 이야기',()=>{
    if(index+1===lines.length){panel.close();return}
@@ -231,7 +231,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
     start??=t
     const age=t-start
     if(!shared&&age>=1.6){
-     shared=true
+     shared=true;if(kind==='tea')events?.tea(eventActor,person.id)
      const extra=person.animal?undefined:friendship?.(person.id,kind)
      line.textContent=(person.animal?.treats[kind==='cookie'?0:1]??tasteLine(person.id,kind))+(extra?' '+extra:'')
     }
@@ -243,7 +243,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
   const visit=button('houseVisit','집 들어가기',()=>enter(person))
   visit.style.background='#ffc9cd'
-  actions.append(visit,next)
+  actions.append(visit,next);events?.mount(actions,eventActor,person.id,recentHobbies.get(people.indexOf(person)))
   const bio=document.createElement('small')
   bio.className='neighborBio';bio.textContent=person.bio
   panel.replaceChildren(title,bio,line,actions)
