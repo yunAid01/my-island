@@ -123,3 +123,4 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 - 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art/art-direction.md` 단일 원본을 따른다.
 
 - Seasonal boutique: append-only outfit indices in `src/world/player-clothes.ts`, seasonal entries/costs in `src/world/season-clothes*.ts`, geometry in `src/render/season-*.ts`, and fitting UI in `src/render/tailor-*.ts`. Keep profile wardrobe bounds in sync with catalog tests.
+- 거래소·광산: `src/world/{stock-market,mine,new-town-save}.` 규칙·저장 검증, `src/render/{exchange-room,exchange-menu,mine-room,mine-menu}.ts` 실내 씬, `src/app/town-room.ts` 지연 초기화. 공개 광장 기존 길 위 출입 안내만 제공하며, 기존 밭·장식·작물 데이터를 변환하거나 제거하지 않는다. `tools/new-town-check.mjs` 로컬 합성 계정으로 거래·곡괭이·채광·판매 검수.

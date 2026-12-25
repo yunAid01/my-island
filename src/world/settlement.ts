@@ -1,3 +1,4 @@
+import {stripInvalidTownFields,type Shares,type MineBag,type PetRack} from './new-town-save.js'
 import {validWhaleSightings,type WhaleKey} from './whale-sightings.js'
 import {validAttendance,type Attendance} from './attendance.js'
 import {validStarlight,type Starlight} from './life-calendar.js'
@@ -21,7 +22,6 @@ import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
 import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
-
 export const crops=['당근','토마토','호박','벼'] as const
 export const rice=3
 export const produceName=(i:number)=>i===rice?'쌀':crops[i]!
@@ -36,7 +36,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,attendance?:Attendance
+ whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -54,7 +54,7 @@ export function settlement(data:string|null):Settlement{
   const v={...fresh(),...home} as Settlement
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight
-  if(!validRods(v.rodRack))delete v.rodRack
+  if(!validRods(v.rodRack))delete v.rodRack;stripInvalidTownFields(v)
   if(!validWhaleSightings(v.whaleSightings))delete v.whaleSightings
   if(!validWatercraft(v.watercraft))delete v.watercraft
   if(!validFishingKit(v.fishingKit))delete v.fishingKit

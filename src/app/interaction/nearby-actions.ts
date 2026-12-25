@@ -1,3 +1,4 @@
+import {nearTown,town} from '../../world/new-town.ts'
 import type * as T from 'three'
 import {nearGarage,garageSpot} from '../../world/village-garage.ts'
 import {nearStation,canBoardCity} from '../../world/city.ts'
@@ -26,6 +27,7 @@ import type {highStreet} from '../../render/high-street.ts'
 import type {InteractionAction} from '../input/island-keyboard.ts'
 
 type Context={
+ newTown:{use:(run:()=>void)=>void},
  studio:ReturnType<typeof workshop>,angler:ReturnType<typeof fishing>,away:ReturnType<typeof retreatPanel>,
  school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
  daycare:ReturnType<typeof nursery>,fun:ReturnType<typeof playMenu>,flume:ReturnType<typeof waterparkRide>,
@@ -41,7 +43,7 @@ type Frame={
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
-export function nearbyActions({studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use}:Context){
+export function nearbyActions({newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use}:Context){
  return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
   const shortcut=unavailable||onWaterpark?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
@@ -61,11 +63,13 @@ export function nearbyActions({studio,angler,away,school,walks,rides,daycare,fun
   }}:undefined
   const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
   const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
+  const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
+  const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined
   const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
   const boatAction=id==='home'&&nearWatercraft(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
   const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:'워터슬라이드 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
   let action=unavailable?undefined:onWaterpark?waterparkAction:
-   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
   const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

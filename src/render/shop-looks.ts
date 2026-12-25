@@ -1,6 +1,6 @@
-import type {InteriorKey} from '../world/shop-interiors.ts'
+import type {CoreShop} from '../world/shop-interiors.ts'
 import type {RoomLook} from './shop-room.ts'
-export const looks:Record<InteriorKey,RoomLook>={
+export const looks:Record<CoreShop,RoomLook>={
  fishing:{floor:'board',floorColors:[0xdcb27c,0xe4bd89,0xd3a670],wall:0xf4e6c8,panel:0x3f8a84,trim:0x9a663f,rug:[0xf5e9c8,0x7fb5ab,0xa9d2c6],back:0x3f5c62},
  cafe:{floor:'tile',floorColors:[0xf3e2c4,0xc98d62],wall:0xf7e8cd,stripe:0xf0d9b4,panel:0x9b6242,trim:0x71452f,back:0x5b4339,windows:[-3.35,3.35]},
  furniture:{floor:'board',floorColors:[0xc99562,0xd3a270,0xbf8a58],wall:0xe9ecd2,panel:0xb98450,trim:0x7f5433,rug:[0xfff0cf,0x7fa06a,0xa9c48c],back:0x4d5a49,windows:[-1.9,1.9]},

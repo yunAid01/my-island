@@ -5,6 +5,7 @@ import {furnishings} from './furniture.ts'
 import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
 import {price} from './high-street.ts'
+import type {TownKey} from './new-town.ts'
 
 // Every shop is a room you walk into. x runs along the back wall, z towards
 // the open front where you come in. A stand is something solid; one with a
@@ -25,6 +26,10 @@ const rail:readonly (readonly [number,number])[]=[
  [-2.1,-3.2],[-3.25,-3.2],[-4.4,-3.2],[-5.25,-1.5],[-5.25,-.4],[-5.25,.7],
  [2.1,-3.2],[3.25,-3.2],[4.4,-3.2],[5.25,-1.5],[5.25,-.4],[5.25,.7],
  [-2.4,-.2],[2.4,-.2],[-5.25,1.8],[5.25,1.8],[0,.1]
+]
+// Ore grows along the cave walls and on two islands of rock in the middle.
+const veins:readonly (readonly [number,number])[]=[
+ [-7.9,-3.6],[-5.2,-5.3],[-2,-5.4],[1.3,-5.3],[4.9,-5.3],[7.9,-3.5],[8,-.2],[-8.1,-.2],[-4.4,-1.9],[5.3,-1.8],[-7.8,3.3],[7.8,3.2]
 ]
 export const interiors={
  fishing:{name:'파도 낚시용품점',keeper:'모래',x:4.5,z:3.7,stands:[
@@ -55,9 +60,22 @@ export const interiors={
   stand('motorboat',watercraft.motorboat.name+' 보기',.9,-1.8,.8,1.55,watercraft.motorboat.price),stand('yacht',watercraft.yacht.name+' 보기',4.9,-1.7,1,1.95,watercraft.yacht.price),
   stand('keeper','물결에게 말 걸기',-5.7,1.5,.95,.85)]},
  market:{name:'수산시장',keeper:'파도',x:5,z:3.9,stands:[
-  bar('keeper','생선 팔기',0,-1,-3.9,2.55),stand('tank',undefined,-4.1,-.2,.5,1.2),stand('crates',undefined,4.1,-.2,.5,1.1)]}
+  bar('keeper','생선 팔기',0,-1,-3.9,2.55),stand('tank',undefined,-4.1,-.2,.5,1.2),stand('crates',undefined,4.1,-.2,.5,1.1)]},
+ exchange:{name:'꾸익 거래소',keeper:'셈이',x:6,z:4.4,stands:[
+  bar('keeper','셈이에게 주식 물어보기',0,-1.9,-4.4,2.1),
+  stand('news','섬 신문 읽기',-4.5,.55,.62,.5),stand('desk','시세 보기',4.4,.45,.75,.62),
+  stand('rope',undefined,-2.55,.2,.18,.72),stand('rope',undefined,2.55,.2,.18,.72),
+  stand('acorn',undefined,-4.7,-2.6,.75,.75),stand('plant',undefined,4.9,-3.1,.45,.45)]},
+ mineshop:{name:'곡괭이 상회',keeper:'우직이',x:5,z:3.9,stands:[
+  bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
+  ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
+  stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
+ mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
+  stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
+// These four arrive with the later part of the game (src/render/new-town.ts).
+export type CoreShop=Exclude<InteriorKey,TownKey>
 export const interiorKeys=Object.keys(interiors) as InteriorKey[]
 // The boutique changes its mannequins with the season, finest set on the
 // plinth in the middle. Everything else hangs in the catalogue at the counter.

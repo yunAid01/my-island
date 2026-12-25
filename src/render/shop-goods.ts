@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {interior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
+import {interior,type CoreShop,type Stand} from '../world/shop-interiors.ts'
 import {duty,price} from '../world/high-street.ts'
 import type {heldFish} from '../world/fish-market.ts'
 import {group,batch} from './toys.ts'
@@ -22,7 +22,7 @@ import {joiner} from './house-kit.ts'
 export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number)=>void,refresh?:()=>void}
 export type ShopStock={fish:()=>ReturnType<typeof heldFish>}
 const cream=0xfff1d2,ink=0x5f4636,brass=0xe0b05a,steel=0xc3ccd0,oak=0xb77f4c,dark=0x7d5238,linen=0xf3e2c4
-function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){
+export function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){
  const z=front-.4
  k.box(dark,x,.07,z,w*2-.12,.14,.62);k.box(face,x,.55,z,w*2,.86,.68)
  const n=Math.round(w*2/.4)
@@ -30,20 +30,20 @@ function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){
  k.box(top,x,1.03,z,w*2+.16,.11,.86);k.box(dark,x,.96,z,w*2+.06,.04,.78)
  return 1.085
 }
-function till(k:Kit,x:number,y:number,z:number,c=0xc9665a){
+export function till(k:Kit,x:number,y:number,z:number,c=0xc9665a){
  k.box(c,x,y+.11,z,.46,.2,.36);k.box(cream,x,y+.25,z-.03,.42,.13,.27,{rx:.5});k.box(0x3d5a58,x,y+.41,z-.12,.3,.16,.05)
  for(let i=0;i<6;i++)k.box(i%2?0xf2c65f:0xffffff,x-.12+i%3*.12,y+.29+(i<3?.045:-.03),z+(i<3?-.03:.07),.07,.035,.06,{rx:.5})
  k.box(brass,x,y+.09,z+.185,.12,.03,.02)
 }
-function shelfOn(k:Kit,x:number,y:number,z:number,w:number,c=oak){
+export function shelfOn(k:Kit,x:number,y:number,z:number,w:number,c=oak){
  k.box(c,x,y,z+.17,w,.07,.36);for(const e of [-1,1])k.box(dark,x+e*(w/2-.16),y-.12,z+.12,.06,.2,.22)
 }
-const lathe=(k:Kit,c:number,x:number,y:number,z:number,s:number,rows:readonly (readonly [number,number])[],vary=.02)=>{
+export const lathe=(k:Kit,c:number,x:number,y:number,z:number,s:number,rows:readonly (readonly [number,number])[],vary=.02)=>{
  const g=new T.LatheGeometry(rows.map(([r,h])=>new T.Vector2(r*s,h*s)),18);k.put(g,c,x,y,z,undefined,vary);g.dispose()
 }
-const cup=[[0,0],[.07,0],[.1,.04],[.115,.16],[.1,.16],[.09,.05],[0,.05]] as const
-const jar=[[0,0],[.13,0],[.15,.03],[.15,.26],[.12,.3],[.12,.33],[.14,.34],[.14,.38],[0,.4]] as const
-const sack=(k:Kit,c:number,x:number,y:number,z:number,s=1)=>{
+export const cup=[[0,0],[.07,0],[.1,.04],[.115,.16],[.1,.16],[.09,.05],[0,.05]] as const
+export const jar=[[0,0],[.13,0],[.15,.03],[.15,.26],[.12,.3],[.12,.33],[.14,.34],[.14,.38],[0,.4]] as const
+export const sack=(k:Kit,c:number,x:number,y:number,z:number,s=1)=>{
  lathe(k,c,x,y,z,s,[[0,0],[.25,0],[.31,.1],[.3,.32],[.24,.46],[.27,.54],[.22,.52],[.18,.45],[0,.44]],.05)
 }
 const cost=(s:Stand)=>s.cost===undefined?'직접 만들기':s.cost?s.cost.toLocaleString('ko')+'마일':'무료'
@@ -53,12 +53,12 @@ function cards(root:T.Object3D,key:InteriorKey,skip:readonly string[]=['keeper']
   return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s)+(key==='tailor'&&s.cost&&clothes[Number(s.id)]?.wood?'+재료':''),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
  }))
 }
-function setting(key:InteriorKey){
+function setting(key:CoreShop){
  const {x,z}=interior(key),{scene,light}=shopRoom(key.length*31+7,looks[key],x,z)
  return {scene,light,root:group(scene),k:joiner(key.length*17+3),x,z}
 }
 type Figure=ReturnType<typeof keeperFigure>
-function breathe(f:Figure,t:number){
+export function breathe(f:Figure,t:number){
  f.head.rotation.x=.04*Math.sin(t*1.6);f.head.rotation.z=.035*Math.sin(t);f.eyes.scale.y=t%4.6<.13?.1:1
  f.arms[0]!.rotation.x=-.5-.32*Math.max(0,Math.sin(t*2.1))
 }
@@ -273,6 +273,6 @@ function market(stock:ShopStock):ShopScene{
  const clerk=gull(root,0x2f6f99,0,-2.2)
  return {scene,light,refresh,tick(t){clerk(t);swim.forEach((g,i)=>{const a=t*(.5+.12*i)+i*2.1;g.position.z=-.2+.72*Math.sin(a);g.position.y=.95+i*.16+.03*Math.sin(t*2+i);g.rotation.y=Math.cos(a)>0?Math.PI/2:-Math.PI/2})}}
 }
-export function shopScene(key:InteriorKey,stock:ShopStock):ShopScene{
+export function shopScene(key:CoreShop,stock:ShopStock):ShopScene{
  return {fishing,cafe,furniture,tailor,supplies,garage,boats,market:()=>market(stock)}[key]()
 }
