@@ -26,6 +26,7 @@ import {CityPlay,cityToyCars} from '../world/city-play.ts'
 import {cityPlayView} from './city-play.ts'
 import {CityFlight,cityHelipad} from '../world/city-flight.ts'
 import {cityFlightView} from './city-flight.ts'
+import {cityPeerVisitors} from './social/city-peer-visitors.ts'
 
 const cream=0xffeed6,wood=0xa76a48,roof=0xb85b43,teal=0x367f82,ink=0x35495c,trim=0xe9f1f2
 function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
@@ -104,7 +105,7 @@ function cityScene(){
   district.night(grade);glow(grade.night)
  }
  setTime(Date.now())
- return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView}
+ return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView,visitors:cityPeerVisitors(person)}
 }
 type Options={sellReturn?:(go:()=>void)=>void,role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
@@ -203,7 +204,7 @@ export function cityTour(ctx:Options){
  function frame(renderer:T.WebGLRenderer,dt:number,clock:number,peers:readonly Pose[]){
   if(!world||!open())return
   elapsed+=Math.min(.2,dt)
-  const {setTime,scene,camera,rail,metro,walkers,flow,cars,actors,person,district,residents,journey,followers,play,playView,flight,flightView}=world
+  const {setTime,scene,camera,rail,metro,walkers,flow,cars,actors,person,district,residents,journey,followers,play,playView,flight,flightView,visitors}=world
   if(mode!=='city'&&elapsed-started>=journeySeconds){
    if(mode==='inbound'){finish();return}
    mode='city'
@@ -251,13 +252,7 @@ export function cityTour(ctx:Options){
   applyAvatar(me.root,ctx.avatar());dressPlayer(me.root,ctx.wearing(),ctx.hat())
   if(flight.active||play.riding)me.ridePose(clock,upright);else me.animate(clock,d>.001?1:0,false,d)
   const owners=flight.active?[]:[{root:me.root,pets:ctx.petVisitors?.()??parkPetVisitors({role})}]
-  for(const p of peers){
-   if(p.zone!=='travel'||!p.city||!cityClear(p.x,p.z)||p.role===role)continue
-   const other=person(p.role),d=Math.hypot(p.x-other.root.position.x,p.z-other.root.position.z)
-   other.root.visible=true;other.root.position.set(p.x,.12,p.z);other.root.rotation.y=p.yaw
-   applyAvatar(other.root,p.avatar);dressPlayer(other.root,p.wearing,p.hat);other.animate(clock,d>.03?1:0,false,Math.min(d,.25))
-   owners.push({root:other.root,pets:parkPetVisitors(p)})
-  }
+  owners.push(...visitors(peers,role,clock))
   followers.walk(owners,dt,clock,cityClear)
   // Ease toward a view whose eye is clear of buildings (see cameraView).
   const view=cameraView(point.x,point.z),ease=1-Math.exp(-dt*5)

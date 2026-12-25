@@ -7,6 +7,7 @@ import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
+import {peerMotion} from '../world/social/peer-motion.ts'
 
 export type IndoorView={
  key:RoomKey,scene:T.Scene,camera:T.PerspectiveCamera,actor:T.Group,host?:T.Group,
@@ -46,6 +47,7 @@ function setZoom(camera:T.PerspectiveCamera,value:number){
 export function roommates(){
  const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
+ const motion=Array.from({length:4},()=>peerMotion(.5,5))
  const point=new T.Vector3()
  let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
  function clear(){
@@ -74,14 +76,11 @@ export function roommates(){
    const {root}=actor
    const goal=floorPoint(view,p,taken)
    taken.push(goal)
-   const distance=root.position.distanceTo(goal)
-   const snap=!root.parent||distance>5
+   const frame=motion[p.role]!(p,t,!root.parent,goal)
    if(!root.parent)view.scene.add(root)
-   const u=snap?1:1-Math.exp(-dt*14)
-   root.position.lerp(goal,u)
-   const delta=p.yaw-root.rotation.y
-   root.rotation.y=snap?p.yaw:root.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta))*u
-   const moved=snap?0:distance*u
+   root.position.set(frame.x,frame.y,frame.z)
+   root.rotation.y=frame.yaw
+   const moved=frame.step
    applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing,p.hat)
    actor.animate(t,moved>.001?1:0,false,moved)

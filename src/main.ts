@@ -67,6 +67,7 @@ import {isleMap} from './render/isle-map.ts'
 import {harborGuide} from './render/harbor-guide.ts'
 import {movePetTeams} from './render/pet-trails.ts'
 import {wrapHeading} from './world/stride.ts'
+import {peerMotion} from './world/social/peer-motion.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
@@ -491,7 +492,7 @@ const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,ch
 const drawInteriorFrame=interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement})
 const resolveActions=nearbyActions({studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live})
-const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge})
+const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge}),partnerMotion=peerMotion()
 function frame(){
  const dialogOpen=!!document.querySelector('dialog[open]')
  quality.frame(performance.now(),!document.hidden&&!dialogOpen&&!localMap.opened()&&!tour.trip.busy())
@@ -577,12 +578,10 @@ function frame(){
    const was=partner.visible
    partner.visible=!!shared
    if(peer&&shared){
-    const d=Math.hypot(peer.x-partner.position.x,peer.z-partner.position.z)
-    const u=was&&d<6&&!farmAction(peerAction)?1-Math.exp(-elapsed*13):1
-    partner.position.lerp(scratchA.set(peer.x,peer.y,peer.z),u)
-    const turn=peer.yaw-partner.rotation.y
-    partner.rotation.y+=wrapHeading(turn)*(peerAction||!was?1:1-Math.exp(-elapsed*24))
-    walked[1-active]=was&&d<6&&!farmAction(peerAction)?d*u:0
+    const motion=partnerMotion(peer,t,!was||farmAction(peerAction))
+    partner.position.set(motion.x,motion.y,motion.z)
+    partner.rotation.y=peerAction?peer.yaw:motion.yaw
+    walked[1-active]=motion.step
    }
   }
   const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.city?'미래도시':peer.park?'놀이공원':'항해 중':
