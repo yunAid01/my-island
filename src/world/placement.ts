@@ -42,7 +42,7 @@ export function homePath(x:number,z:number,margin=0){
 function smooth(lo:number,hi:number,x:number){const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t)}
 
 export function habitatPlacement(id:Region,seed:number,x:number,z:number){
- return drySoil(id,seed,x,z)&&!(id==='home'&&homePath(x,z,.22))
+ return !(id==='home'&&homePath(x,z,.22))&&drySoil(id,seed,x,z)
 }
 
 // Correct one legacy flower's visible footprint, without mutating the seeded

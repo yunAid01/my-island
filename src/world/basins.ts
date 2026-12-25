@@ -24,7 +24,8 @@ export function ratio(b:Basin,x:number,z:number){
  return Math.hypot(u,v)/rim(b,Math.atan2(u,v))
 }
 export function depthAt(id:Region,x:number,z:number){
- return basins.find(b=>b.id===id&&ratio(b,x,z)<1)
+ // The rim never reaches past 1.15 of the radius, so most ground is ruled out at once.
+ return basins.find(b=>b.id===id&&Math.abs(z-b.z)<b.r*1.15&&Math.abs(x-b.x)<b.r*b.stretch*1.15&&ratio(b,x,z)<1)
 }
 export function bank(id:Region,x:number,z:number,h:number){
  const unit=spanFor(id)

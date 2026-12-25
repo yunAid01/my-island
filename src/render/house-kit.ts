@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {paintPart} from './bake-paint.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Small-scale building work: boards, stones, shingles and thatch laid piece by
@@ -48,23 +49,11 @@ export function joiner(seed:number){
  let n=(seed*7919+17)%2147483647
  const roll=()=>(n=n*16807%2147483647)/2147483647
  const parts:T.BufferGeometry[]=[],frames=[new T.Matrix4()]
- const paint=new T.Color(),mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
+ const mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  const matrix=(x:number,y:number,z:number,r:Turn={},w=1,h=1,d=1)=>
   local.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(r.rx??0,r.ry??0,r.rz??0)),new T.Vector3(w,h,d))
  function put(source:T.BufferGeometry,color:number,m:T.Matrix4,vary=.05,shade?:(p:T.Vector3,normal:T.Vector3)=>number){
-  const g=source.index?source.toNonIndexed():source.clone()
-  const p=g.getAttribute('position'),face=g.getAttribute('normal'),v=new T.Vector3(),w=new T.Vector3(),rgb=new Float32Array(p.count*3)
-  const tone=1+(roll()-.5)*2*vary
-  const own=shade?Array.from({length:p.count},(_,i)=>shade(v.fromBufferAttribute(p,i),w.fromBufferAttribute(face,i))):undefined
-  g.applyMatrix4(m.clone().premultiply(frames[frames.length-1]!))
-  for(let i=0;i<p.count;i++){
-   // Contact shade: everything is a little deeper in tone near the ground.
-   const k=tone*(own?.[i]??1)*(.8+.2*T.MathUtils.smoothstep(p.getY(i),-.1,.6))
-   paint.setHex(color).multiplyScalar(k).toArray(rgb,i*3)
-  }
-  for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name)
-  g.setAttribute('color',new T.BufferAttribute(rgb,3))
-  parts.push(g)
+  parts.push(paintPart(source,m.clone().premultiply(frames[frames.length-1]!),color,1+(roll()-.5)*2*vary,shade))
  }
  const kit={
   roll,

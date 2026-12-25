@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {bakePaint} from '../../src/render/bake-paint.ts'
+import {bakePaint,paintPart} from '../../src/render/bake-paint.ts'
 
 function legacy(root){
  const parts=[]
@@ -31,5 +31,22 @@ test('direct static paint preserves transformed corners, normals and colors with
   const a=before.getAttribute(key).array,b=after.getAttribute(key).array
   assert.equal(a.length,b.length)
   for(let i=0;i<a.length;i++)assert.ok(Math.abs(a[i]-b[i])<=1e-6,`${key} ${i}: ${a[i]} vs ${b[i]}`)
+ }
+})
+
+test('house part keeps patterned local shade and final height shade through nested rotations',()=>{
+ const source=new T.CylinderGeometry(.3,.6,2.2,9),color=0x81a5ff,tone=.93
+ const matrix=new T.Matrix4().compose(new T.Vector3(2,.15,5),new T.Quaternion().setFromEuler(new T.Euler(.3,1,-.2)),new T.Vector3(1,2,.4))
+ const legacy=source.toNonIndexed(),p=legacy.getAttribute('position'),n=legacy.getAttribute('normal')
+ const shade=(v,w)=>.91+.09*Math.cos(v.x*3)+.17*w.y,own=Array.from({length:p.count},(_,i)=>shade(new T.Vector3().fromBufferAttribute(p,i),new T.Vector3().fromBufferAttribute(n,i)))
+ legacy.applyMatrix4(matrix)
+ const rgb=new Float32Array(p.count*3)
+ for(let i=0;i<p.count;i++)new T.Color(color).multiplyScalar(tone*own[i]*(.8+.2*T.MathUtils.smoothstep(p.getY(i),-.1,.6))).toArray(rgb,i*3)
+ legacy.setAttribute('color',new T.BufferAttribute(rgb,3))
+ const direct=paintPart(source,matrix,color,tone,shade)
+ for(const key of ['position','normal','color']){
+  const a=legacy.getAttribute(key).array,b=direct.getAttribute(key).array
+  assert.equal(a.length,b.length)
+  for(let i=0;i<a.length;i++)assert.ok(Math.abs(a[i]-b[i])<=1e-6,`${key} ${i}`)
  }
 })

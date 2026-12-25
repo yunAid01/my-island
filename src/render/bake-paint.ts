@@ -33,3 +33,19 @@ export function bakePaint(root:T.Object3D){
  return new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at,3))
   .setAttribute('normal',new T.BufferAttribute(normal,3)).setAttribute('color',new T.BufferAttribute(paint,3))
 }
+
+// House pieces carry contact shade, plus an optional local-space paint pattern.
+export function paintPart(source:T.BufferGeometry,m:T.Matrix4,color:number,tone:number,shade?:(p:T.Vector3,normal:T.Vector3)=>number){
+ const count=corners(source),at=new Float32Array(count*3),normal=new Float32Array(count*3),rgb=new Float32Array(count*3)
+ const point=new T.Vector3(),face=new T.Vector3(),p=source.getAttribute('position'),n=source.getAttribute('normal')
+ layPart(source,m,at,normal,0)
+ const {r,g,b}=new T.Color(color)
+ for(let i=0;i<count;i++){
+  const from=source.index?source.index.getX(i):i
+  const own=shade?shade(point.fromBufferAttribute(p,from),face.fromBufferAttribute(n,from)):1
+  const k=tone*own*(.8+.2*T.MathUtils.smoothstep(at[i*3+1]!,-.1,.6))
+  rgb[i*3]=r*k;rgb[i*3+1]=g*k;rgb[i*3+2]=b*k
+ }
+ return new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at,3))
+  .setAttribute('normal',new T.BufferAttribute(normal,3)).setAttribute('color',new T.BufferAttribute(rgb,3))
+}
