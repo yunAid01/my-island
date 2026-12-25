@@ -146,7 +146,7 @@ function displayCase(){
  return {select,mount:(host:HTMLElement)=>stage.mount(host),turn:()=>{if(item)item.rotation.y+=Math.PI/2;stage.render(scene,lens)}}
 }
 const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기']
-type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void}
+type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void,enter:(shop:'cafe'|'furniture')=>void}
 export function highStreet(home:T.Scene,ctx:Service){
  const cafe=storefront(home,0)
  storefront(home,1)
@@ -259,11 +259,18 @@ export function highStreet(home:T.Scene,ctx:Service){
   buy.className='buy';buy.disabled=!!owned||!!locked
   if(!inside)button(actions,'마을 꾸미기',()=>{panel.close();ctx.decorate()})
  }
- function open(i:0|1){
+ // Take the money and hand it over; the answer says why it could not be done.
+ function serve(kind:'tea'|'cookie'){
+  if(ctx.locked())return '저장 상태를 먼저 확인해 줘.'
+  if(!order(ctx.stock(),kind))return '마일이 부족해.'
+  ctx.meet(bottaHomes[today<0?duty(Date.now()):today]!.id,kind);ctx.save()
+  panel.close();ctx.snack(kind)
+ }
+ function open(i:0|1,item=0){
   if(panel.open)return
   ctx.reset();panel.classList.toggle('coffee',i===0)
   heading.textContent=shops[i].name;panel.querySelector('.keeper')!.textContent=visitShop(i?'furniture':'cafe');status.textContent='';body.replaceChildren()
-  if(i)catalog(true,0)
+  if(i)catalog(true,item)
   else{
    const index=today<0?duty(Date.now()):today
    const host=bottaHomes[index]!
@@ -272,18 +279,13 @@ export function highStreet(home:T.Scene,ctx:Service){
    line.textContent='오늘의 바리스타 · '+host.name+' — '+(ctx.meet(host.id,'talk')??hello[index])
    body.append(line)
    const buttons=row()
-   for(const kind of ['tea','cookie'] as const)button(buttons,(kind==='tea'?'별콩 라테':'별 쿠키')+' · '+price[kind]+'마일',()=>{
-    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
-    if(!order(ctx.stock(),kind)){status.textContent='마일이 부족해.';return}
-    ctx.meet(host.id,kind);ctx.save()
-    panel.close();ctx.snack(kind)
-   })
+   for(const kind of ['tea','cookie'] as const)button(buttons,(kind==='tea'?'별콩 라테':'별 쿠키')+' · '+price[kind]+'마일',()=>{status.textContent=serve(kind)??''})
    status.textContent='보유 '+ctx.stock().miles+'마일'
   }
   panel.showModal()
  }
- return {opened:()=>panel.open,open,tick,nearby(x:number,z:number){
+ return {opened:()=>panel.open,open,serve,tick,nearby(x:number,z:number){
   const shop=atStore(x,z)
-  if(shop)return {label:shop.name+' 들르기',run:()=>open(shop.id==='cafe'?0:1)}
+  if(shop)return {label:shop.name+' 들어가기',run:()=>ctx.enter(shop.id)}
  }}
 }

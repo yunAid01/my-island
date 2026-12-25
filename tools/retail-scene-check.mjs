@@ -42,21 +42,13 @@ try{
    await page.screenshot({path:'.local-only/retail-'+phase+'-'+i+'-'+width+'.png'})
    console.log(JSON.stringify({phase,width,shop:shop.id,calls:m.calls,triangles:m.triangles}))
    await page.click('#use')
-   const dialog=page.locator('#highStreet[open]')
-   await dialog.waitFor()
-   await page.screenshot({path:'.local-only/retail-dialog-'+phase+'-'+i+'-'+width+'.png'})
-   const prev=await page.evaluate(()=>window.review.stock())
-   if(!i){await dialog.locator('.shelves button').first().click();await dialog.waitFor({state:'hidden'});assert.equal((await page.evaluate(()=>window.review.stock())).miles,prev.miles-5);await page.waitForTimeout(3500)}
-   else{
-    await dialog.locator('select').selectOption('1')
-    await dialog.locator('.buy').click()
-    const result=await page.evaluate(()=>window.review.stock())
-    assert.equal(result.miles,prev.miles-65);assert.equal(result.furniture.filter(n=>n===1).length,(prev.furniture??[]).filter(n=>n===1).length+1)
-    await page.evaluate(()=>document.querySelector('#highStreet').close())
-   }
+   // Buying inside is covered by shop-crew-check.
+   await page.waitForSelector('#game.shop-open[data-shop='+shop.id+']')
+   await page.screenshot({path:'.local-only/retail-inside-'+phase+'-'+i+'-'+width+'.png'})
+   await page.click('#shopExit')
   }
   assert.deepEqual(errors,[])
-  console.log('PASS '+width+' cafe purchase and furniture selection/purchase')
+  console.log('PASS '+width+' cafe and furniture shopfronts and their doors')
   await page.close()
  }
 }finally{await browser?.close();server.close()}

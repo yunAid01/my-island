@@ -508,6 +508,13 @@ function pattern(index:number){
  }
  return parts
 }
+// The very hat and coat you would wear, for a stand in the shop.
+export function outfitOnStand(index:number){
+ return pattern(index).slice(0,2).map((g,i)=>{
+  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39
+  return m
+ })
+}
 export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
  const index=validOutfit(wearing)?wearing:0,hat=validOutfit(accessory)?accessory:index
  let actor=actors.get(root)

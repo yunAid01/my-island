@@ -28,6 +28,9 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#use')?.textContent.includes('파도 보트 클럽'),undefined,{timeout:90000})
   const spot=()=>page.evaluate(()=>window.review.spot()),before=await spot()
   assert.ok(Math.hypot(before.x-watercraftSite.x,before.z-watercraftSite.z)<.6)
+  await page.click('#use');await page.waitForSelector('#game.shop-open')
+  await page.keyboard.down('ArrowLeft');await page.keyboard.down('ArrowUp')
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('물결'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowLeft');await page.keyboard.up('ArrowUp')}
   await page.click('#use');await page.waitForSelector('#watercraftShop[open]')
   for(const type of ['banana','motorboat','yacht'])await page.click('[data-craft="'+type+'"]')
   const home=await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'));assert.equal(home.miles,570);assert.equal(home.watercraft.equipped,'yacht')

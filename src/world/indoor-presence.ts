@@ -1,9 +1,10 @@
 import {residents} from './neighbors.ts'
 import type {Pose} from './pair.ts'
+import {shopRooms,type ShopRoom} from './shop-interiors.ts'
 
 const houses=['house:0','house:1','house:2','house:3'] as const
-export type RoomKey=typeof houses[number]|`${typeof houses[number]}:${1|2|3}`|'annex'|'fishing-store'|`cottage:${string}`
-const keys=new Set<string>([...houses,...houses.flatMap(key=>[1,2,3].map(n=>key+':'+n)),'annex','fishing-store',...residents.map(([first])=>'cottage:'+first!.id)])
+export type RoomKey=typeof houses[number]|`${typeof houses[number]}:${1|2|3}`|'annex'|ShopRoom|`cottage:${string}`
+const keys=new Set<string>([...houses,...houses.flatMap(key=>[1,2,3].map(n=>key+':'+n)),'annex',...shopRooms,...residents.map(([first])=>'cottage:'+first!.id)])
 
 export function validRoomKey(value:unknown):value is RoomKey{
  return typeof value==='string'&&keys.has(value)

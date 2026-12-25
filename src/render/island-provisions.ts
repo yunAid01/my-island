@@ -51,11 +51,14 @@ export function provisions(ctx:Shop){
  panel.onkeydown=e=>{e.stopPropagation();if(e.repeat)e.preventDefault()}
  panel.onclose=ctx.reset
  let welcome='',specialty=false
- function show(fishingOnly=false){
+ // `at` scrolls to the goods you were standing in front of.
+ function show(fishingOnly=false,at=''){
   if(panel.open)return
   ctx.reset();specialty=fishingOnly;welcome=specialty?'갈매기 점원 모래 · 어서 와! 오늘은 어떤 낚시를 떠날까?':visitShop('supplies')
   paint()
   panel.showModal();panel.scrollTop=0
+  const row={worm:'[data-bait]',bait:'[data-special-bait]',tea:'[data-eat=tea]',rod:'[data-rod]',float:'[data-tackle^=float]',reel:'[data-tackle^=reel]',net:'[data-tackle^=net]'}[at]??(at&&at!=='keeper'?'[data-buy='+at+']':'')
+  if(row)panel.querySelector(row)?.closest('section')?.scrollIntoView({block:'center'})
  }
  function paint(msg=''){
   const home=ctx.home(),locked=ctx.locked(),eat=ctx.canEat()&&!locked
@@ -157,5 +160,5 @@ export function provisions(ctx:Shop){
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.prepend(entry)
  }
- return {attach,show:()=>show(),showFishing:()=>show(true),open:()=>panel.open}
+ return {attach,show:(at?:string)=>show(false,at),showFishing:(at?:string)=>show(true,at),open:()=>panel.open}
 }
