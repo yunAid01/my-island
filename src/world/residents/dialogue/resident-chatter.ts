@@ -1,49 +1,51 @@
 import {cycles} from '../life/resident-outings.ts'
-// What neighbours say to each other when they think nobody is listening.
-// 0 경민 · 1 수빈 · 2 서영 · 3 효선 · 4 혜린. Two short lines at most each time.
+import {initialStage} from './resident-relations.ts'
 export type Remark={who:number,text:string,mood?:'laugh'|'shy'|'gloom'|'shine'}
 const say=(who:number,text:string,mood?:Remark['mood']):Remark=>mood?{who,text,mood}:{who,text}
+const script=(a:number,b:number,lines:readonly string[])=>lines.map((text,i)=>say(i%2===0?a:b,text,i===lines.length-1?'shine':undefined))
 export const chatter:Record<string,readonly (readonly Remark[])[]>={
  '0-1':[
-  [say(0,'어제 낮잠 자다가 사과에 맞았어.'),say(1,'어디를? 많이 아팠어?'),say(0,'이마. 근데 맛있더라.','shine'),say(1,'그걸 또 먹었구나…'),say(0,'날 맞힌 사과인데 그냥 보낼 수 없지.'),say(1,'다음엔 나도 불러. 나는 귤나무로 할래.','laugh')],
-  [say(1,'나 이번 주에 진짜 일찍 자려고 했거든.'),say(0,'그래서 몇 시에 잤는데?'),say(1,'일찍… 새벽 두 시?','shy'),say(0,'새벽도 이르긴 하지.'),say(1,'그치? 역시 네가 말이 통해.','laugh')],
-  [say(0,'파도 소리 녹음한 거 들어 볼래?'),say(1,'좋아! …이거 네 콧노래 아니야?'),say(0,'파도가 먼저 불렀어. 나는 따라 부른 거고.','shy'),say(1,'파도가 음치였구나.','laugh'),say(0,'그건 좀 상처다.','gloom')]
+  script(0,1,['오늘의 휴식을 선포합니다!','ㅋㅋㅋ 커피부터요?','예. 찻잔도 휴식이 필요합니다.','그럼 우리도 좀 쉬자.']),
+  script(1,0,['글 첫 문장 정하는 게 어렵더라.','한 문장만 써도 성공입니다!','그럼 오늘 목표는 한 줄.','완벽하다!'])
  ],
  '0-2':[
-  [say(2,'나 오늘 왕관 안 썼는데 알아챘어?'),say(0,'아까부터 뭔가 허전하다 했어.'),say(2,'사실 빨래 바구니에 넣어 버렸어.','shy'),say(0,'왕관이 그 어느 때보다 깨끗하겠네.','laugh')],
-  [say(0,'사진 한 장만 찍어 줄래?'),say(2,'여왕님 촬영은 간식이 필요해.'),say(0,'쿠키 두 개.'),say(2,'세 개면 눈 감은 건 지워 줄게.','laugh')],
-  [say(2,'우리 언제 또 다 같이 놀아?'),say(0,'지금 놀고 있잖아.'),say(2,'이건 다음에 놀 거 정하는 모임이지!','shine')]
- ],
- '0-4':[
-  [say(4,'시루가 네 신발 냄새를 좋아행.'),say(0,'칭찬이야, 걱정이야?'),say(4,'둘 다양.','laugh'),say(0,'그래서 아까 한 짝이 없었구나.','gloom'),say(4,'화분 뒤에 있을걸? 항상 거기 둬.')],
-  [say(0,'별똥별 봤을 때 뭐 빌었어?'),say(4,'산책 한 번 더!'),say(0,'시루 소원 말고 네 소원.'),say(4,'그게 내 소원인뎅?','shine'),say(0,'둘이 진짜 닮았다.','laugh')],
-  [say(4,'구름이 고구마처럼 생겼엉.'),say(0,'나는 비둘기 같은데. 구구.'),say(4,'배고프면 고구마고 심심하면 비둘기양.'),say(0,'그럼 넌 지금 배고픈 거네.','laugh')]
+  script(2,0,['우리 언제 놀아?','일정 조율 회의를 시작합니다!','근데 회의 말고 그냥 놀자 ㅋㅋㅋ.','찬성!']),
+  script(0,2,['사진 찍기 좋은 장소 골라 볼까?','노을 때 가면 되겠다!','좋습니다. 모델님 준비해 주세요.','ㅋㅋㅋ 표정부터 연습할게.'])
  ],
  '1-2':[
-  [say(2,'너 요즘 왜 이렇게 바빠?'),say(1,'나도 나한테 물어보고 싶어.','gloom'),say(2,'여왕님이 명한다. 오늘은 쉬어!','shine'),say(1,'명을 받들겠습니다… 하암.'),say(2,'벌써 자는 거야?','laugh')],
-  [say(1,'주머니에 단추가 왜 이렇게 많아?'),say(2,'섬에서 주웠어. 주인 찾는 중이야.'),say(1,'이거 내 단추인데.'),say(2,'그럼 지금까지 잘 맡아 준 거네!','shine'),say(1,'고맙긴 한데 좀 억울하다.','laugh')],
-  [say(2,'산책길에 간식 지도 붙여 놨어.'),say(1,'화살표가 전부 너희 집이던데?'),say(2,'제일 맛있는 집이니까.','shy'),say(1,'인정. 길은 정확하네.','laugh')]
- ],
- '2-3':[
-  [say(3,'나 오늘 수영 가기 전에 준비했당.'),say(2,'튜브? 물안경?'),say(3,'주먹밥 두 개.','shine'),say(2,'그건 소풍 준비잖아.'),say(3,'바다가 옆에 있으면 수영이양.','laugh')],
-  [say(2,'이 분홍 조개 어디서 났어?'),say(3,'파란 조개 옆에 있었당. 둘이 친해 보여서 같이 데려왔엉.'),say(2,'우리 같네.'),say(3,'그럼 내가 분홍이당.','shy'),say(2,'여왕님은 당연히 분홍인데?','laugh')],
-  [say(3,'선글라스 봤엉? 한참 찾았는데…','gloom'),say(2,'네 머리 위.'),say(3,'앗, 어쩐지 머리가 시원하더랑.','shy'),say(2,'왕관처럼 잘 어울리긴 해.')]
+  script(2,1,['나 옷 구경하고 싶은데 같이 갈래?','어어 좋아. 천천히 보자.','간식도 먹고!','그럼 커피도 꼭.']),
+  script(1,2,['나 오늘은 책 좀 보고 싶어.','그래? 같이 조용히 있어 줄게.','진짜? 재밌는 거 있으면 알려 줄게.','오케이!'])
  ],
  '3-4':[
-  [say(4,'언덕에서 굴러 봤어? 진짜 재밌엉!'),say(3,'나는 구르기 전에 배고파졌당.'),say(4,'구르면 더 배고파져.'),say(3,'그럼 밥 먹고 구르고 또 먹장.','shine'),say(4,'우리 계획 완벽하당!','laugh')],
-  [say(3,'시루는 무슨 꿈 꿀까?'),say(4,'달리는 꿈. 발이 막 움직였엉.'),say(3,'나도 자면서 먹는 꿈 꾼당.'),say(4,'혹시 입도 움직여?'),say(3,'…응.','shy')],
-  [say(4,'조약돌 가족 보러 갈래?'),say(3,'아빠 돌, 엄마 돌, 아기 돌?'),say(4,'오늘은 삼촌 돌도 왔더랑.','laugh'),say(3,'명절이었나 봐!','shine')]
+  script(4,3,['헉!! 이 색깔 너무 귀엽지??','응 그걸로 인형 만들면 좋겠당.','그럼 눈은 무슨 색으로 하지?','같이 골라 보자!']),
+  script(3,4,['디저트 구경하러 갈래?','완전 좋지!!','천천히 골라 보쟝.','앗 다 귀여우면 어떡해!'])
  ],
+ '0-3':[script(0,3,['노을 볼 때가 제일 좋아.','응 바다 색 너무 예쁘당.','사진으로 남겨 보고 싶어.','그럼 같이 자리 골라 보자!'])],
+ '0-4':[script(4,0,['인형 사진은 어떻게 찍으면 예쁠까?','창가 빛을 이용해 보세요!','헐 고마워!!','모델료는 간식으로 받겠습니다.'])],
+ '1-3':[script(3,1,['조용한 카페 고르는 거 좋아해?','응, 커피 한 잔 마시면 좋지.','그럼 다음에 같이 갈래?','좋아. 자리 있으면 앉자.'])],
+ '1-4':[script(1,4,['뜨개질 어려워?','처음엔 천천히 하면 돼!','나 한 코만 배워 볼래.','헉 좋아!! 같이 해 보자.'])],
+ '2-3':[script(2,3,['분홍이랑 크림 중에 뭐가 좋아?','둘 다 같이 두면 귀여워!','아 역시 둘 다 사는 건가 ㅋㅋㅋ.','그게 제일 어려운 선택이지!'])],
+ '2-4':[script(4,2,['인형 구경할 사람!!','나나! 어디서 볼까?','가게에 뭐 있나 같이 보자!','좋아, 출발~'])],
  '0-1-2':[
-  [say(2,'티 파티 규칙! 마지막 쿠키는 여왕님 거야.'),say(0,'방금 정한 거지?'),say(1,'난 이미 먹었는데.','shy'),say(2,'…규칙 하나 더. 비밀은 먼저 말하기!'),say(0,'나도 하나 먹었어.','laugh')],
-  [say(1,'차 마시니까 졸리다.'),say(0,'차 안 마셔도 졸렸잖아.'),say(1,'맞아. 그래서 더 졸려.'),say(2,'잠들면 얼굴에 별 그린다?','laugh'),say(1,'예쁘게 부탁해…')],
-  [say(0,'셋이 같이 앉으니까 사진 같다.'),say(2,'그럼 치즈!'),say(1,'앗, 나 하품했어.','gloom'),say(0,'그게 제일 잘 나왔을걸.','laugh')]
+  [say(2,'우리 언제 놀까?'),say(1,'어어, 조용한 카페는 어때?'),say(0,'모임 장소 후보로 접수합니다!'),say(2,'ㅋㅋㅋ 그럼 내가 날짜 볼게.')],
+  [say(0,'여러분 오늘의 휴식을 선포합니다.'),say(1,'도비는 자유야~~'),say(2,'잠만 나도 껴 줘!'),say(0,'전원 승인입니다.','laugh')]
  ]
 }
-// Someone notices the friend behind the flowers when the talk is over.
-const caught=['어? 언제부터 듣고 있었어!','들었으면 너도 한마디 해야지!','같이 얘기하자. 여기 자리 있어!'] as const
-export function overheard(members:readonly number[],cycle:number):readonly Remark[]{
- const key=[...members].sort((a,b)=>a-b).join('-'),pool=chatter[key]
+// Until the two cliques have actually met on three different days, avoid
+// talking as if they had already been friends for years.
+const formal:Record<string,readonly (readonly Remark[])[]>={
+ '0-3':[script(0,3,['바다 보러 오셨어요?','네, 여기 풍경이 좋더라구요.','저도 노을 보는 걸 좋아해요.','다음에 또 봬요!'])],
+ '0-4':[script(4,0,['사진 찍는 거 좋아하세요?','네, 풍경 찍는 걸 좋아해요.','저 인형 사진도 찍고 싶어요.','창가에서 찍어 보셔도 좋아요.'])],
+ '1-3':[script(3,1,['카페 조용한 곳 좋아하세요?','네, 커피도 좋아해요.','저도 디저트 구경 좋아하거든요.','다음에 거기서 뵐 수도 있겠네요.'])],
+ '1-4':[script(1,4,['저기… 뜨개질 좋아하세요?','네! 실 색깔 고르는 게 좋아요.','저도 한번 배워 보고 싶어요.','처음엔 천천히 하면 돼요!'])],
+ '2-3':[script(2,3,['귀여운 소품 좋아하세요?','네, 집 꾸미는 것도 좋아해요.','저도 가게 구경 좋아해요.','다음에 또 뵈어요!'])],
+ '2-4':[script(4,2,['인형 좋아하세요?','네! 구경하는 것도 좋아해요.','저는 만드는 게 재밌어요.','오, 멋있네요!'])]
+}
+const caught=['어, 여기 계셨네요!','같이 구경하실래요?','안녕하세요, 반가워요!'] as const
+export function overheard(members:readonly number[],cycle:number,stage?:number):readonly Remark[]{
+ const key=[...members].sort((a,b)=>a-b).join('-')
+ const relation=stage??(members.length===2?initialStage(members[0]!,members[1]!):3)
+ const pool=relation<3?formal[key]??chatter[key]:chatter[key]
  if(!pool)return []
  const round=Math.floor(cycle/cycles)+members[0]!,lines=pool[((round%pool.length)+pool.length)%pool.length]!
  const last=lines.at(-1)!.who,other=members.find(i=>i!==last)!
