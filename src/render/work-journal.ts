@@ -49,7 +49,7 @@ export function workJournal():void{
  border:4px solid #fffdf0;border-radius:30px 23px 34px 21px;box-shadow:0 3px #eac993,0 7px #bb815e,0 10px #604632,0 22px 50px #35241657;
  scrollbar-color:#bfa483 transparent;scrollbar-width:thin;
 }
-#studio::backdrop,#fishBook::backdrop{background:#28312777;backdrop-filter:blur(3px)}
+#studio::backdrop,#fishBook::backdrop{background:#4a2f1f7a}
 #studio button,#fishBook button{font-family:inherit;cursor:pointer}
 #studio button:disabled,#fishBook button:disabled{cursor:default}
 #studio button:focus-visible,#fishBook button:focus-visible{outline:3px solid #e96844;outline-offset:2px}

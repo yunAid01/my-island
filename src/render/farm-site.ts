@@ -2,6 +2,7 @@ import * as T from 'three'
 import {meadows} from '../world/meadow.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 import {tuft} from './wild-grass.ts'
+import {softNormals} from './woodland.ts'
 
 export const expansionSeconds=6
 const site=meadows[1],cream=0xfff0c5,amber=0xffb927,iron=0x34454b,coral=0xe65532
@@ -89,7 +90,7 @@ export function farmSite(parent:T.Group){
  }
  batch(pins)
  // Stones tumble at odd angles. The weeds grow upright from the soil.
- const stones=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true,color:0x8e9187}),12)
+ const stones=new T.InstancedMesh(softNormals(new T.DodecahedronGeometry(1,1)),new T.MeshStandardMaterial({color:0x9c9b8a,roughness:.9}),12)
  const weeds=new T.InstancedMesh(tuft('plantain'),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),60)
  weeds.name='east-weeds'
  const matrix=new T.Object3D()

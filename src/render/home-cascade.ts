@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {softNormals} from './woodland.ts'
 import {rise,span} from '../world/harbor.ts'
 import {homeHeight,smooth} from '../world/home.ts'
 
@@ -295,9 +296,9 @@ function ravine(parent:T.Object3D){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- geo.setIndex(faces);geo.computeVertexNormals()
+ geo.setIndex(faces);softNormals(geo)
  const m=new T.Mesh(geo,new T.MeshStandardMaterial({
-  vertexColors:true,roughness:.9,side:T.DoubleSide,shadowSide:T.BackSide,flatShading:true
+  vertexColors:true,roughness:.9,side:T.DoubleSide,shadowSide:T.BackSide
  }))
  m.name='falls-banks';m.castShadow=m.receiveShadow=true
  parent.add(m)

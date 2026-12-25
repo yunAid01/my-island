@@ -160,7 +160,7 @@ const paper=`
  #game #pinTray{grid-column:3/6}
 }
 /* Scene overlays must leave the player, room and preview furniture visible. */
-dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islandTale))::backdrop{background:#142e33a1;backdrop-filter:blur(3px)}
+dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islandTale))::backdrop{background:#4a2f1f7a}
 #chatPanel,#playMenu{background:#fff6df;color:#653f2c;border:3px solid #fffcf1;box-shadow:0 6px #d3aa75,0 12px 32px #2815064d}
 #chatPanel ol{background:repeating-linear-gradient(#f8edce 0 24px,#ebdbb9 24px 25px);border-radius:17px;padding:12px}
 #chatPanel b,#playMenu b{color:#895433;font-size:19px}

@@ -28,6 +28,13 @@ import {settlementView} from './src/render/settlement-view.ts'
 import {meadowView} from './src/render/meadow.ts'
 import {bedSites} from './src/world/meadow.ts'
 import {rise,span} from './src/world/harbor.ts'
+import {community} from './src/render/community.ts'
+import {waymarks} from './src/render/island-roads.ts'
+import {landmarks} from './src/render/landmarks.ts'
+import {skyline} from './src/render/skyline.ts'
+import {skyGarden} from './src/render/sky.ts'
+import {islandPaths} from './src/world/island-paths.ts'
+import {ground} from './src/world/journey.ts'
 import {homeHeight,groves} from './src/world/home.ts'
 import {grovePlanting} from './src/world/tree-footprint.ts'
 import {marketLane} from './src/world/high-street.ts'
@@ -47,7 +54,9 @@ function shot(scene,camera){
 function look(scene,at,offset,id,fov=43){
  const lens=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.1,400)
  lens.position.copy(at).add(offset);lens.lookAt(at)
- daylight(scene,1024).update(id,at,false,1,now)
+ // One set of lights a scene, however many views are taken of it.
+ const light=scene.userData.light??=daylight(scene,1024)
+ light.update(id,at,false,1,now)
  return shot(scene,lens)
 }
 let home,farm
@@ -97,6 +106,35 @@ const scenes={
   const at=kind==='south'?new T.Vector3(-11,.4,42.65):new T.Vector3(-16,.4,13)
   return look(world(),at,(kind==='south'?new T.Vector3(1.5,9.5,11.5):new T.Vector3(1,6.6,8.6)).multiplyScalar(portrait?1.5:1),'home')
  },
+ // Every voyage island as it is assembled in play: a wide view and a street view.
+ isle(id){
+  now=Date.parse('2026-12-24T03:00Z')
+  const scene=new T.Scene(),remote=new T.Group(),terrain=new T.Group()
+  scene.background=new T.Color(id==='deep'?0x116488:id==='moon'?0x100e2d:0x96e3ec)
+  if(id==='deep')scene.fog=new T.FogExp2(0x116488,.018)
+  let at,off
+  if(id==='home'){scene.add(mainIsland());at=new T.Vector3(0,0,10);off=new T.Vector3(0,62,88)}
+  else{
+   scene.add(remote);remote.add(terrain);terrain.scale.set(expeditionScale,1,expeditionScale)
+   landscape(terrain,id,0)(2.4)
+   if(id==='sky')skyGarden(terrain,0)(2.4);else landmarks(terrain,id,0)
+   skyline(remote,id,0)(2.4);community(remote,id,0)(2.4)
+   islandForest(remote,()=>0).show(id,0);waymarks(remote,id,0)
+   remote.scale.set(span,rise,span)
+   at=new T.Vector3(0,0,0);off=id==='deep'?new T.Vector3(0,26,38):new T.Vector3(0,78,112)
+  }
+  const wide=look(scene,at,off.multiplyScalar(portrait?1.6:1),id)
+  const lots=id==='home'?[{x:0,z:8}]:islandPaths(id,0).lots,trees=id==='home'?[]:islandTrees(id,0)
+  const eye=new T.Vector3(5,8,17).multiplyScalar(portrait?1.4:1)
+  // The neighbour's house with the least standing between it and the camera.
+  const mark=id==='home'?undefined:islandPaths(id,0).stops.find(s=>s.key==='landmark')?.goal
+  const hidden=q=>[.35,.6,.85,1.1].reduce((n,k)=>n+trees.filter(t=>Math.hypot(t.x-q.x-eye.x*k,t.z-q.z-eye.z*k)<4.5).length+(mark&&Math.hypot(mark.x-q.x-eye.x*k,mark.z-q.z-eye.z*k)<13?4:0),0)
+  const p=lots.reduce((a,b)=>hidden(b)<hidden(a)?b:a)
+  const y=id==='home'?0:ground(id,0,p.x,p.z)??0
+  const near=look(scene,new T.Vector3(p.x,y+1.5,p.z),eye,id)
+  gl.renderLists.dispose()
+  return {wide,near}
+ },
  room(hour){
   now=Date.parse('2026-12-24T'+hour+':00Z')
   document.querySelector('#room-host')?.remove()
@@ -144,7 +182,7 @@ try{
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
   await page.goto(url)
   await page.addScriptTag({content:outputFiles[0].text})
-  for(const [file,name,arg] of [['forest','forest'],['pine','grove','pine'],['birch','grove','birch'],['willow','grove','willow'],['fir','fir'],['west','west'],['farm-town','farm','town'],['farm-south','farm','south'],['room-day','room','03'],['room-night','room','13'],['park','park']]){
+  for(const [file,name,arg] of [['forest','forest'],['pine','grove','pine'],['birch','grove','birch'],['willow','grove','willow'],['fir','fir'],['west','west'],['farm-town','farm','town'],['farm-south','farm','south'],...['home','lava','sky','ice','amazon','deep','desert','moon','squirrel'].map(id=>['isle-'+id,'isle',id]),['room-day','room','03'],['room-night','room','13'],['park','park']]){
    if(only&&!only.split(',').includes(name))continue
    const result=await page.evaluate(([name,arg])=>window.capture(name,arg),[name,arg])
    for(const [suffix,{image,...stats}] of result.image?[['',result]]:Object.entries(result).map(([k,v])=>['-'+k,v])){

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {softNormals} from './woodland.ts'
 import {gardenBeds,gardenBridge,gardenConnectorArea,gardenLand,gardenLandRadius,gardenPosts,gardenSite} from '../world/park-garden-district.ts'
 import {shape} from './toys.ts'
 import {parkNativeRoof} from './park-roof-native.ts'
@@ -64,11 +65,11 @@ export function gardenDistrict(scene:T.Scene){
  const terrain=new T.Group(),trail=new T.Group(),landmark=new T.Group(),plantings=new T.Group()
  const {x,z,rx,rz}=gardenLand
  disc(terrain,0xffe0a3,x,-.43,z,rx+.65,.25,rz+.65)
- disc(terrain,0xa6c877,x,-.22,z,rx,.28,rz)
+ disc(terrain,0x9aca66,x,-.22,z,rx,.28,rz)
  // Soft, deterministic grass colour over the flat walking plane. Only one
  // indexed mesh, with fine curved lawn bands instead of a monotone slab.
  const lawn=new T.BufferGeometry(),pos:number[]=[],colors:number[]=[],indices:number[]=[]
- const shade=new T.Color(),deep=new T.Color(0x789a69),light=new T.Color(0xb9d99a),rings=22,segments=64
+ const shade=new T.Color(),deep=new T.Color(0x6aa556),light=new T.Color(0xaeda7f),rings=22,segments=64
  for(let r=0;r<=rings;r++)for(let s=0;s<=segments;s++){
   const a=s/segments*pi*2,k=r/rings*.999,px=x+Math.cos(a)*rx*k,pz=z+Math.sin(a)*rz*k
   pos.push(px,-.071,pz)
@@ -89,7 +90,7 @@ export function gardenDistrict(scene:T.Scene){
   block(trail,cedar,(left+right)/2,.24,bridgeZ+s*(half-.17),right-left,.09,.13)
  }
  // Leaf-pattern planters: elevated planted beds are solid, never walking surfaces.
- const leaf=new T.IcosahedronGeometry(1,0),bloom=new T.IcosahedronGeometry(1,0)
+ const leaf=softNormals(new T.IcosahedronGeometry(1,1)),bloom=leaf
  for(const [i,b] of gardenBeds.entries()){
   block(plantings,stone,b.x,.16,b.z,b.w,.45,b.d)
   block(plantings,0x806442,b.x,.43,b.z,b.w-.38,.12,b.d-.38)

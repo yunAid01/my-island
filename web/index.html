@@ -28,7 +28,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 @media(max-width:510px){#atlas div{gap:4px}#atlas div button{font-size:12px;padding:12px 8px;white-space:nowrap}}
 #atlasMap{position:absolute;right:3%;top:5vh}
 #chart{padding:0;border:6px solid #fff6db;border-radius:32px;width:min(900px,96vw);max-width:96vw;height:min(800px,95dvh);max-height:96dvh;background:#fffae9;color:#644924;box-shadow:0 16px 65px #163d5066}
-#chart::backdrop{background:#10374788;backdrop-filter:blur(5px)}
+#chart::backdrop{background:#4a2f1f7a}
 #chart[open]{display:grid;grid-template-rows:minmax(285px,1fr) auto}
 .ocean{position:relative;background:radial-gradient(ellipse at 50% 48%,#8de3ce,#49bcbc 68%,#2399ad);overflow:hidden}
 .ocean:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,transparent 8px,#fff3 9px 10px,transparent 11px) 0 0/62px 39px;opacity:.65}
@@ -62,7 +62,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fish{background:#116956;color:#fffbea}
 #fishBook{width:min(638px,96vw);max-width:96vw;max-height:92dvh;border:4px solid #fffdf3;border-radius:31px;padding:0;background:#fff9e9;color:#234c49;box-shadow:0 6px #d4bd89,0 24px 64px #0a354555;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 #fishBook[open]{display:flex;flex-direction:column}
-#fishBook::backdrop{background:#123a4491;backdrop-filter:blur(3px)}
+#fishBook::backdrop{background:#4a2f1f7a}
 #fishBook button{box-shadow:0 2px 0 #78513733;padding:0;color:inherit;font-size:14px;background:none}
 #fishBook button:focus-visible,#fishBook select:focus-visible,#fishBook summary:focus-visible{outline:3px solid #c65c30;outline-offset:1px}
 #fishBook .bagTop{display:flex;gap:10px;padding:15px 20px 14px;align-items:center;background:radial-gradient(ellipse at 50% 0,transparent 45%,#fff4 46% 51%,transparent 52%) 0 0/42px 24px,linear-gradient(168deg,#a7ead5,#7dd6c9);border-bottom:2px dashed #56af9a;flex:none}

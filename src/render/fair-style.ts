@@ -1,6 +1,6 @@
 export const fairStyle=`
 #fairTable{--ink:#4c2c42;--jam:#b53454;--plum:#633c87;--paper:#fff7df;--tea:#14786d;--pad:clamp(11px,3vw,24px);--side:min(500px,85vw,max(220px,calc(100dvh - 276px)));padding:0;width:min(562px,96vw);max-width:96vw;max-height:95dvh;margin:auto;color:var(--ink);border:3px solid #fffaed;border-radius:29px;box-shadow:0 6px #ce855b,0 9px #572c46,0 19px 52px #341b5280;background:radial-gradient(#fbe4b677 1px,transparent 1.6px) 0 0/13px 13px,var(--paper);font:650 15px/1.4 ui-rounded,system-ui,"Malgun Gothic",sans-serif;text-align:center;letter-spacing:-.035em;word-break:keep-all;user-select:none;overscroll-behavior:contain;scrollbar-width:thin}
-#fairTable::backdrop{background:linear-gradient(130deg,#271442a1,#44244d80);backdrop-filter:blur(4px)}
+#fairTable::backdrop{background:#4a2f1f7a}
 #fairTable[open]{animation:faArrive .26s ease-out}
 #fairTable *{box-sizing:border-box}
 #fairTable svg{display:block}

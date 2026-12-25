@@ -61,7 +61,7 @@ ${scope}{
  box-shadow:0 5px #ddbc8d,0 12px 32px #331f1b50,inset 0 0 0 1px #dfb9786e;
  scrollbar-width:thin;overscroll-behavior:contain;letter-spacing:-.04em;line-height:1.35
 }
-${scope}::backdrop{background:#18372f5e;backdrop-filter:blur(2px)}
+${scope}::backdrop{background:#4a2f1f7a}
 ${scope} .neighborTitle h2{display:flex;align-items:center;justify-content:center;color:#fff9df;background:${sign} center / contain no-repeat;font-size:20px;font-weight:900;text-shadow:0 2px #673f2dc7;transform:rotate(-1.5deg);height:49px;width:200px;padding-bottom:3px}
 ${scope} button{border:none;border-radius:13px 21px 18px 20px;background:#f5e6c4;color:#65412f;min-height:40px;font-weight:800;letter-spacing:-.04em;padding:8px 15px;box-shadow:inset 0 -3px #6b3b1b18;white-space:normal}
 ${scope} .close{font-size:13px;min-height:34px;padding:6px 12px;background:#efe0c1}

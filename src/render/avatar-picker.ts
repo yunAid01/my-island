@@ -28,7 +28,7 @@ const css=`<style>
 #fishBook #openAvatars{display:flex;align-items:center;gap:9px;margin-top:10px;width:100%;padding:7px 14px;background:#f8e7cb;border:1px solid #ead4ae;border-radius:13px;color:#68452f;font-weight:800}
 #openAvatars span{margin-left:auto;font-size:13px}
 #avatarPicker{padding:18px;width:min(628px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border:4px solid #fffef4;border-radius:32px;background:#fff8e5;color:#234e48;box-shadow:0 6px #d8c69a,0 23px 66px #12373470;letter-spacing:-.035em;word-break:keep-all}
-#avatarPicker::backdrop{background:#10393896;backdrop-filter:blur(3px)}
+#avatarPicker::backdrop{background:#4a2f1f7a}
 #avatarPicker button{box-shadow:none;padding:0;min-height:42px;font-weight:800}
 #avatarPicker button:focus-visible{outline:3px solid #bf5527;outline-offset:2px}
 #avatarPicker .title,#avatarPicker .bar{display:flex;gap:10px;align-items:center;justify-content:space-between}

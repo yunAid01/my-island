@@ -404,7 +404,7 @@ export function isleMap(ctx:Options){
  panel.setAttribute('aria-labelledby','isleTitle')
  panel.innerHTML=`<style>
  #isleMap{width:min(500px,95vw,max(290px,calc(94dvh - 204px)));max-width:96vw;max-height:95dvh;border:0;padding:12px;background:#fff8df;color:#23564f;border-radius:26px;box-shadow:0 6px #ddc99a,0 18px 74px #06384266}
- #isleMap::backdrop{background:#103d4799;backdrop-filter:blur(4px)}
+ #isleMap::backdrop{background:#4a2f1f7a}
  #isleMap h2{font-size:20px;letter-spacing:-.045em;margin:5px 40px 13px 6px;color:#155e53}
  #isleMap canvas{width:100%;height:auto;border-radius:18px;box-shadow:0 2px 0 #ddc99a}
  #isleMap button{box-shadow:none}

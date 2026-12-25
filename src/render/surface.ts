@@ -12,9 +12,9 @@ const pattern={
  squirrel:'0.13*grain+.14*sin(p.x*4.+p.y*.76+3.*sin(p.y*.91))',
  amazon:'0.22*grain+.08*sin(6.*p.x+2.*sin(3.*p.y))*cos(p.y*7.)'
 }
-const paving={
- home:0,sky:0xf7d99c,ice:0xa18375,lava:0xd89d71,desert:0xaa6045,
- deep:0xc6ffdc,moon:0xc5b2f4,squirrel:0xe6ae6a,amazon:0xe4c483
+export const paving={
+ home:0,sky:0xf7d99c,ice:0x9aabc4,lava:0xd89d71,desert:0xe2b39b,
+ deep:0xc6ffdc,moon:0xc5b2f4,squirrel:0xf3d2a2,amazon:0xe4c483
 }
 export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
