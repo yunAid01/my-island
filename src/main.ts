@@ -1,6 +1,7 @@
 import {lifeCalendar} from './render/life-calendar.ts'
 import {snowfall,rainfall} from './render/snowfall.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
+import {warmShaders} from './render/warm-shaders.ts'
 import {clearWorkView} from './render/work-view.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
@@ -16,7 +17,7 @@ import {provisions} from './render/island-provisions.ts'
 import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
-import {fairTable} from './render/fair-table.ts'
+import {laterRoom} from './app/later-room.ts'
 import {cityTour,countryStation} from './render/city.ts'
 import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
 import {travelMenu} from './render/travel-menu.ts'
@@ -143,7 +144,7 @@ delete document.body.dataset.privateChannel
 delete document.body.dataset.profile
 const profile=role===0||role===1||guest&&!!token?await startProfile(role%2,token,el('saveState') as HTMLButtonElement):null
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
-const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
+const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera))
 const milkyWay=galaxy(scene)
 const home=new T.Scene()
 scene.add(home)
@@ -475,7 +476,8 @@ el('quests').onclick=()=>{
 let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
-const tables=fairTable(live?role:null,token)
+const cardRoom=laterRoom(()=>import('./render/fair-table.ts').then(m=>m.fairTable(live?role:null,token)),notice)
+const tables={open:()=>cardRoom.use(t=>t.open()),tick:(peers:Parameters<NonNullable<ReturnType<typeof cardRoom.ready>>['tick']>[0])=>cardRoom.ready()?.tick(peers),packet:()=>cardRoom.ready()?.packet()}
 const fair=themePark({petVisitors:()=>parkPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)}),online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
@@ -1019,6 +1021,7 @@ islandHud()
 workJournal()
 score()
 notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
+await warmShaders(renderer,scene,camera)
 el('game').hidden=false
 el('login').hidden=true
 renderer.setAnimationLoop(frame)

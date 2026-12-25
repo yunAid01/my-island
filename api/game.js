@@ -40,8 +40,14 @@ export default async function game(req,res){
  const owner=role==='0'||role==='1',guest=role==='2'||role==='3'
  const solo=role===undefined||role==='-1'
  if(!(owners&&(owner||solo)||guests&&guest))return res.status(401).end()
- const code=await readFile(process.cwd()+'/private/game.txt')
+ let code
+ if(/\bbr\b/.test(req.headers?.['accept-encoding']??'')){
+  code=await readFile(process.cwd()+'/private/game.br').catch(()=>undefined)
+  if(code)res.setHeader('Content-Encoding','br')
+ }
+ code??=await readFile(process.cwd()+'/private/game.txt')
  res.setHeader('Content-Type','text/plain; charset=utf-8')
+ res.setHeader('Vary','Accept-Encoding')
  const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
  res.setHeader('X-Island-Room',channel('outing-v2'))
  if(guest){

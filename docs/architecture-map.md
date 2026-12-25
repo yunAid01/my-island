@@ -26,7 +26,8 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 - Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 린트 → 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
 - `npm run verify:ai`: 같은 다섯 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
-- `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 20% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
+- `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 비공개 ESM 번들 중 섬이 뜨기 전에 필요한 본체의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 20% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
+- 비공개 게임은 인증된 응답 하나에 본체와 나중에 여는 방(`import()`로 부르는 모듈)이 이어서 온다. 섬에 들어가는 데 필요 없는 새 방은 `laterRoom`으로 열고, 정적 import로 본체에 섞지 않는다. 셰이더는 화면을 보여 주기 전에 `warmShaders`로 한꺼번에 준비한다.
 - `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
 - `npm run verify:visual -- baseline` 후 변경본에서 `npm run verify:visual -- candidate baseline`: PC 1280×720/모바일 390×844, 낮/밤 광장과 도감 화면의 실제 게임 픽셀 차이와 결함 후보 이미지 비교. 기준 시간, 난수, 애니메이션 프레임, 화질을 고정한다. 기준과 후보는 같은 컴퓨터·브라우저로 찍고 변경을 직접 검토한다. 결과는 .local-only/visual-review이며 저장소나 운영 서버에 보내지 않는다. 차이 >0.5%는 리뷰 표시, 의도된 변경도 있을 수 있으므로 자동으로 기준 업데이트하지 않는다.
 - `npm run verify:work`: 실제 게임의 테스트 전용 격리 진입점으로 가까운 작업 위치·낚시 방향·가구 수량 UI를 검사한다. 테스트 번들은 운영에 쓰지 않는다.
@@ -40,6 +41,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
+| 첫 접속·프레임 | src/app/later-room.ts | src/render/{shadow-beat,warm-shaders,bake-paint,graphics-quality}.ts, web/index.html, tools/{island-pack,build}.mjs, api/game.js | tests/island-pack.test.mjs, tests/render/{frame-pacing,graphics-quality}.test.mjs |
 | 옷가게·계절 옷 | src/world/{player-clothes,season-clothes}.ts | src/render/{season-motifs,season-cuts,player-clothes,tailor-menu,shop-goods}.ts | tests/{season-clothes,player-clothes}.test.mjs, tests/render/{player-clothes,tailor-menu}.test.mjs, tools/shop-crew-check.mjs |
 | 여행 공통 메뉴·대화 | src/world/chat.ts | src/render/{travel-menu,chat,fish-journal,quest-pages}.ts | tools/travel-social-check.mjs, tests/chat-delivery.test.mjs |
 | 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |

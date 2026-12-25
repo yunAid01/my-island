@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {bakePaint} from './bake-paint.ts'
 import {rise,span} from '../world/harbor.ts'
 import {allMailPosts,mailNames,mailPosts} from '../world/mailbox.ts'
 import {carve} from './carvings.ts'
@@ -20,18 +20,7 @@ function plank(p:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d
 // redrawing every nail, letter stroke and panel as a separate object.
 function rigid(p:T.Group,name:string){
  p.updateMatrixWorld()
- const pieces:T.BufferGeometry[]=[]
- p.traverse(m=>{
-  if(!(m instanceof T.Mesh))return
-  const g:T.BufferGeometry=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
-  g.applyMatrix4(m.matrixWorld)
-  const colors=new Float32Array(g.getAttribute('position').count*3)
-  for(let i=0;i<colors.length;i+=3)m.material.color.toArray(colors,i)
-  g.setAttribute('color',new T.BufferAttribute(colors,3))
-  g.deleteAttribute('uv')
-  pieces.push(g)
- })
- const obj=new T.Mesh(mergeGeometries(pieces),paint)
+ const obj=new T.Mesh(bakePaint(p),paint)
  obj.name=name
  obj.castShadow=obj.receiveShadow=true
  return obj

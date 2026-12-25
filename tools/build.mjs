@@ -7,7 +7,8 @@ if(process.env.VERCEL_ENV==='preview'){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }
-import {build} from 'esbuild'
+import {brotliCompressSync,constants} from 'node:zlib'
+import {buildIsland,packIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
@@ -26,9 +27,15 @@ if(process.env.VERCEL_ENV==='production'){
  }
  console.log('Profile storage verified for both characters (read only).')
 }
-await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,charset:'utf8',outfile:'private/game.txt'})
-const privateBundle=await readFile('private/game.txt')
-enforceBundleBudget(bundleSizes(privateBundle))
+const files=await buildIsland(),later=files.filter(f=>f.part==='later')
+const privateBundle=Buffer.from(packIsland(files))
+await mkdir('private',{recursive:true})
+await writeFile('private/game.txt',privateBundle)
+// The budget guards what a player waits for before the island appears.
+enforceBundleBudget(bundleSizes(Buffer.from(packIsland(files.filter(f=>f.part==='core')))))
+if(later.length)console.log('Follows after the start: '+later.map(f=>f.name+' '+Buffer.byteLength(f.text)+' B').join(', '))
+// The host sends this copy as it is. It is about a seventh smaller than gzip.
+if(process.env.VERCEL)await writeFile('private/game.br',brotliCompressSync(privateBundle,{params:{[constants.BROTLI_PARAM_QUALITY]:11,[constants.BROTLI_PARAM_LGWIN]:24,[constants.BROTLI_PARAM_SIZE_HINT]:privateBundle.length}}))
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')

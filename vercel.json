@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/game.js": {
-      "includeFiles": "private/game.txt"
+      "includeFiles": "private/game.*"
     }
   },
   "git": {

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {corners,layPart} from './bake-paint.ts'
 
 // Small-scale building work: boards, stones, shingles and thatch laid piece by
 // piece, then baked into one painted mesh, so a detailed house stays one draw.
@@ -11,7 +12,18 @@ finish.name='house-paint'
 const round=new T.CylinderGeometry(1,1,1,9),ball=new T.SphereGeometry(1,9,6),cone=new T.ConeGeometry(1,1,6)
 
 // A sawn block with every edge taken off, at a quarter of a rounded box's cost.
+// Every block has the same corners and flat sides, so shape one and stretch it.
+let block:{sign:number[],inset:boolean[],normal:Float32Array}|undefined
 function chamfer(w:number,h:number,d:number,b:number){
+ if(!block){
+  const g=cutBlock(2,2,2,.5),p=[...g.getAttribute('position').array]
+  block={sign:p.map(Math.sign),inset:p.map(v=>Math.abs(v)<1),normal:g.getAttribute('normal').array as Float32Array}
+ }
+ const {sign,inset,normal}=block,size=[w/2,h/2,d/2],at=new Float32Array(sign.length)
+ for(let i=0;i<at.length;i++)at[i]=sign[i]!*(size[i%3]!-(inset[i]?b:0))
+ return new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at,3)).setAttribute('normal',new T.BufferAttribute(normal,3))
+}
+function cutBlock(w:number,h:number,d:number,b:number){
  const size=[w/2,h/2,d/2],points:number[]=[]
  const corner=(s:readonly number[],axis:number)=>s.map((v,i)=>v*(size[i]!-(i===axis?0:b)))
  const face=(...c:number[][])=>{
@@ -48,23 +60,22 @@ export function joiner(seed:number){
  let n=(seed*7919+17)%2147483647
  const roll=()=>(n=n*16807%2147483647)/2147483647
  const parts:T.BufferGeometry[]=[],frames=[new T.Matrix4()]
- const paint=new T.Color(),mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
+ const paint=new T.Color(),mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),spot=new T.Vector3(),out=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler()
  const matrix=(x:number,y:number,z:number,r:Turn={},w=1,h=1,d=1)=>
   local.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(r.rx??0,r.ry??0,r.rz??0)),new T.Vector3(w,h,d))
  function put(source:T.BufferGeometry,color:number,m:T.Matrix4,vary=.05,shade?:(p:T.Vector3,normal:T.Vector3)=>number){
-  const g=source.index?source.toNonIndexed():source.clone()
-  const p=g.getAttribute('position'),face=g.getAttribute('normal'),v=new T.Vector3(),w=new T.Vector3(),rgb=new Float32Array(p.count*3)
-  const tone=1+(roll()-.5)*2*vary
-  const own=shade?Array.from({length:p.count},(_,i)=>shade(v.fromBufferAttribute(p,i),w.fromBufferAttribute(face,i))):undefined
-  g.applyMatrix4(m.clone().premultiply(frames[frames.length-1]!))
-  for(let i=0;i<p.count;i++){
+  const count=corners(source),at=new Float32Array(count*3),normal=new Float32Array(count*3),rgb=new Float32Array(count*3)
+  const tone=1+(roll()-.5)*2*vary,p=source.getAttribute('position'),face=source.getAttribute('normal')
+  layPart(source,m.clone().premultiply(frames[frames.length-1]!),at,normal,0)
+  const {r,g,b}=paint.setHex(color)
+  for(let i=0;i<count;i++){
+   const from=source.index?source.index.getX(i):i
    // Contact shade: everything is a little deeper in tone near the ground.
-   const k=tone*(own?.[i]??1)*(.8+.2*T.MathUtils.smoothstep(p.getY(i),-.1,.6))
-   paint.setHex(color).multiplyScalar(k).toArray(rgb,i*3)
+   const k=tone*(shade?shade(spot.fromBufferAttribute(p,from),out.fromBufferAttribute(face,from)):1)*(.8+.2*T.MathUtils.smoothstep(at[i*3+1]!,-.1,.6))
+   rgb[i*3]=r*k;rgb[i*3+1]=g*k;rgb[i*3+2]=b*k
   }
-  for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name)
-  g.setAttribute('color',new T.BufferAttribute(rgb,3))
-  parts.push(g)
+  parts.push(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at,3))
+   .setAttribute('normal',new T.BufferAttribute(normal,3)).setAttribute('color',new T.BufferAttribute(rgb,3)))
  }
  const kit={
   roll,

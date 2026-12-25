@@ -31,6 +31,7 @@ export function districtLane(x:number,z:number,width=1.25){
 export function districtGrade(x:number,z:number){
  let influence=0
  for(const {p,w,d0,d1} of districtPlots){
+  if(Math.abs(x-p.x)>=w+1.5||z<=p.z+d0-1.5||z>=p.z+d1+1.5)continue
   const edge=Math.hypot(Math.max(0,Math.abs(x-p.x)-w),Math.max(0,p.z+d0-z,z-p.z-d1))
   const t=Math.max(0,Math.min(1,1-edge/1.5))
   influence=Math.max(influence,t*t*(3-2*t))
