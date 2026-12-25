@@ -36,7 +36,7 @@
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
 | 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |
-| 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js | src/render/{fishing,fishing-challenge,angling,fish-journal,island-provisions,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
+| 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js | src/render/{fishing,fishing-challenge,fishing-view,mystery-fish,angling,fish-journal,island-provisions,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
 | 수산시장·요리 | src/world/{fish-market,fish-sale}.ts | src/render/fish-market.ts | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
 | 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
 | 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
@@ -49,6 +49,8 @@
 | 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
 | 미래도시·교통 | src/world/{city,city-district,city-traffic,city-signals,city-walkers}.ts | src/render/{city,city-district,city-streets,city-vehicles,city-walkers,city-metro,city-frontage,city-sky,city-buildings,city-train,city-journey}.ts | tests/{city,city-traffic}.test.mjs, tests/render/{city-district,city-streets}.test.mjs |
 | 밤낮(여행 장면) | src/world/sunlight.ts (nightfall) | src/render/{nightfall,park-night}.ts, city.ts·theme-park.ts에서 호출 | tests/sunlight.test.mjs, tests/render/{city-streets,park-night}.test.mjs |
+| 메뉴 서랍·가방·도구 고리 | src/world/bag.ts | src/render/{hud-tray,island-hud,pocket,hand-tools,equip-menu,ui-feel,tool-photo,prop-photo}.ts, 생성 {tool,prop}-atlas.ts | tests/render/menu-feel.test.mjs, tools/tool-icon-studio.mjs (사진 다시 찍기), tools/pinned-menu.mjs |
+| 섬 길·용암 다리·창문 빛 | src/world/{island-paths,footpath,lava-flow}.ts | src/render/{island-roads,lava-bridge,window-glow}.ts | tests/lava-roads.test.mjs, tests/render/window-glow.test.mjs |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |

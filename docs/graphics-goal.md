@@ -34,6 +34,44 @@
 
 ![고양이 안내원](review/graphics-goal/guide-cats.jpg)
 
+## 1차 반영 (2026-12-25)
+
+본섬과 여행 섬을 먼저 손봤다. 미래도시는 잠시 멈춰 두었다.
+
+- **화면 정보**: 걸을 때는 생활 메뉴·가방·더보기만 남기고 나머지 열다섯 개는 서랍으로 옮겼다. "늘 펼치기"와 "소리 켬/끔"은 기기에 저장된다.
+- **도구**: 손에 드는 3D 모델을 그대로 찍은 사진이 캐릭터를 둘러싼 고리로 뜬다. 번호 키와 화살표로도 고른다.
+- **가방**: 둥근 조약돌 모양 안에서 물건이 완만한 호로 걸린다. 가리킨 물건은 10% 커지고 이름표와 손가락이 따라간다.
+- **밤 빛**: 집 창문·전구·등불이 해가 지면 켜지고 창 앞 잔디가 데워진다.
+- **길**: 용암섬 길은 분화구를 돌아가고, 좁은 용암 줄기를 건널 때만 현무암 다리를 놓는다. 얼음섬 길은 바닷물에 잠기지 않는다.
+
+| 낮 | 밤 |
+|---|---|
+| ![낮](review/graphics-goal/step1-home-day.jpg) | ![밤](review/graphics-goal/step1-home-night.jpg) |
+| ![도구 고리](review/graphics-goal/step1-tool-ring.jpg) | ![가방](review/graphics-goal/step1-bag.jpg) |
+
+| 도구 고리 · 모바일 | 가방 · 모바일 | 섬 길 |
+|---|---|---|
+| ![도구 고리](review/graphics-goal/step1-tool-ring-mobile.jpg) | ![가방](review/graphics-goal/step1-bag-mobile.jpg) | ![용암·얼음·아마존](review/graphics-goal/step1-roads-day.jpg) |
+
+### 낚시 힘겨루기
+
+캐릭터 뒤에서 물 위를 내려다보는 시점으로 바꿨다. 위에는 줄 게이지·하트·남은 시간, 물 위에는 타이밍 동그라미가 뜬다. 한가운데를 맞히면 크리티컬, 하트 동그라미는 잃은 기회를 돌려준다. 희귀할수록 빠르고 박자가 불규칙하다. 걸린 물고기는 종류와 상관없이 똑같은 흰 실루엣이라 잡기 전에는 알 수 없다.
+
+| PC | 모바일 |
+|---|---|
+| ![낚시](review/graphics-goal/step1-fishing.jpg) | ![낚시](review/graphics-goal/step1-fishing-mobile.jpg) |
+
+## 참고 영상 2: 집·상점·마당
+
+[12시간 플레이 영상](https://www.youtube.com/watch?v=prBDBa7h0Bg)에서 약 30개 시점을 골라 봤다. 처음 영상과 같이 만듦새만 참고하고 모양은 우리 것으로 만든다.
+
+| 시점 | 배울 점 | 우리 작업에 쓸 곳 |
+|---|---|---|
+| [4:08:20](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=14900s) | 판자 이음새가 보이는 벽, 골이 진 지붕과 굴뚝, 집 옆에 붙은 작은 차양, 마당의 장작·화분·표지판 | 섬 주민 집 |
+| [38:20](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=2300s) | 어두운 나무 벽과 낮게 걸린 등불만으로 만든 아늑함, 선반을 채운 작은 물건 | 상점 실내·카페 |
+| [5:41:40](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=20500s) | 가구 하나하나의 부품과 주인 성격이 드러나는 배치 | 주민 집 실내 |
+| [4:43:20](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=17000s), [8:20:00](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=30000s) | 큰 잎이 겹쳐 만드는 나무와 덤불의 외곽 | 나무·덤불 |
+
 ## 진행 순서
 
 1. **빛과 그림자**: 모든 화면에 한 번에 효과가 나고 용량이 거의 늘지 않는다.
