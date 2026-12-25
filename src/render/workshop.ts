@@ -6,6 +6,7 @@ import type {islandForest} from './island-forest.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
+import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {availability,craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
@@ -491,7 +492,6 @@ export function workshop(ctx:Host){
  function portPage(){
   const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
   const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
-  panel.classList.remove('radial')
   panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
    '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
    '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
@@ -502,6 +502,18 @@ export function workshop(ctx:Host){
    (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
   panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')
   drawCrest(panel.querySelector('canvas')!.getContext('2d')!,id)
+ }
+ // One short line under each tool: what it can do for you right now.
+ function toolNotes():ToolNotes{
+  const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length
+  return {
+   fish:s.worms?'지렁이 '+s.worms+'마리':'미끼 없이도 가능',
+   tab1:!s.axe?prices.axe+'마일에 구입':home&&!nearest()?'나무가 자라는 중':'나무 베기',
+   tab2:!home?'꾸익 섬에서':s.built?'집 넓히고 꾸미기':'집 짓고 꾸미기',
+   tab0:!home?'꾸익 섬에서':ripe?ripe+'칸 수확 가능':stages.length?stages.length+'칸 자라는 중':'씨앗 심기',
+   tab3:atPort()?'항구 상점':atShop()?'사고팔기':'걸어서 가기',
+   satchel:'가진 물건 보기'
+  }
  }
  function show(tab=-1,focusTrees=false){
   const changingPage=!panel.open||tab!==page
@@ -515,13 +527,12 @@ export function workshop(ctx:Host){
    panel.close();move(shop.x,shop.z,0,()=>show(3,focusTrees));return
   }
   ctx.reset();page=tab;lastSecond=Math.floor(Date.now()/1000)
-  const wheel=page<0
-  panel.classList.toggle('radial',wheel)
-  panel.innerHTML='<section><b>'+owners[ctx.active()]+' · '+s.miles+'마일 · 목재 '+s.wood+'</b>'+button('close','닫기')+'</section>'+
-   (wheel?'<div class="wheel">'+['🎣 낚시','🪓 도끼','🔨 건축','🎒 가방','🪙 상점','🌱 텃밭'].map((l,i)=>button(['fish','tab1','tab2','satchel','tab3','tab0'][i]!,l)).join('')+'<strong>도구</strong></div>':
+  const menu=page<0
+  panel.innerHTML=toolHeader(owners[ctx.active()]!,s.miles,s.wood,!menu)+
+   (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(wheel)panel.append(hammerSetting(ctx.active()))
+  if(menu)panel.append(hammerSetting(ctx.active()))
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0
@@ -530,6 +541,7 @@ export function workshop(ctx:Host){
   const code=(e.target as HTMLElement).closest('button')?.dataset.job
   if(!code)return
   if(code==='close'){panel.close();return}
+  if(code==='tools'){show();return}
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
    if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
