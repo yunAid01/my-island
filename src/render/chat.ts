@@ -101,7 +101,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   }
   if(expiredUnread){unread=Math.max(0,unread-expiredUnread);syncLabels()}
  }
- setInterval(()=>prune(Date.now()),60000)
+ let nextPrune=0
  function add(m:Chat,local=false){
   prune(Date.now())
   // Retries are duplicates only within the same sender's history.
@@ -166,6 +166,8 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   parkToggle,open,
   key:(_e:KeyboardEvent)=>panel.open,
   draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
+   const wallTime=Date.now()
+   if(wallTime>=nextPrune){nextPrune=wallTime+60000;prune(wallTime)}
    if(panel.open)updateHint()
    let occupied:DOMRect[]|undefined
    const now=performance.now()
