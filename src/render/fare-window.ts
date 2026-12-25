@@ -1,5 +1,6 @@
 import {guides} from '../world/island-guide.ts'
 import {board,quote,type Stop} from '../world/travel-fares.ts'
+import {speakLine} from './talk-text.ts'
 import {names,ids} from '../world/terrain.ts'
 
 type Host={state:()=>{miles:number},save:()=>void,locked:()=>boolean,reset:()=>void,notice:(text:string)=>void}
@@ -7,7 +8,7 @@ export type Fares={offer:(from:Stop,to:Stop,go:()=>void)=>void,collect:(from:Sto
 const place=(s:Stop)=>s==='city'?'미래도시':names[ids.indexOf(s)]!
 const inks:Record<Stop,string>={home:'#1f7f77',lava:'#a8482f',sky:'#4379ad',ice:'#397fb2',amazon:'#2f7f58',deep:'#6d5299',desert:'#b2622f',squirrel:'#9a5230',moon:'#4d4483',city:'#3a5fa8'}
 const css=`
-#fareTalk .fare-ticket{--ink:#1f7f77;display:grid;grid-template-columns:1fr 96px;margin:14px auto 16px;max-width:430px;color:#4c352b;filter:drop-shadow(0 4px 5px #4a2f1f40);transform:rotate(-1.2deg)}
+#fareTalk .fare-ticket{--ink:#1f7f77;display:grid;grid-template-columns:1fr 96px;margin:2px auto 14px;max-width:430px;color:#4c352b;filter:drop-shadow(0 4px 5px #4a2f1f40);transform:rotate(-1.2deg)}
 #fareTalk .fare-ticket>div{background:#fff7e0;padding:13px 16px;min-width:0}
 #fareTalk .fare-body{border-radius:14px 0 0 14px;border-left:12px solid var(--ink);-webkit-mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 #fareTalk .fare-stub{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0 14px 14px 0;border-left:3px dashed #d8bf93;-webkit-mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
@@ -25,7 +26,7 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean}{
  const dialog=document.createElement('dialog')
  dialog.id='fareTalk';dialog.setAttribute('aria-labelledby','fareName')
  dialog.style.cssText='margin:auto auto max(4dvh,env(safe-area-inset-bottom));max-width:95vw;max-height:92dvh'
- dialog.innerHTML='<style>'+css+'</style><div><b id="fareName"></b></div><p style="margin:14px 0 0;line-height:1.6"></p>'+
+ dialog.innerHTML='<style>'+css+'</style><div><b id="fareName"></b></div><p></p>'+
   '<div class="fare-ticket"><div class="fare-body"><small></small><div class="fare-route"><span></span><svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="에서"><path d="M2 8h20M16 2l6 6-6 6"/></svg><span></span></div><span class="fare-purse"></span></div>'+
   '<div class="fare-stub"><small>요금</small><b></b><small>마일</small></div></div><div class="fare-buttons"><button data-fare-pay></button><button data-fare-close>다음에 갈게요</button></div>'
  document.body.append(dialog)
@@ -44,10 +45,11 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean}{
    host.reset();go=run
    const {price,due,short,free}=quote(from,to,host.state(),host.locked()),rail=from==='city'||to==='city'
    q('#fareName').textContent=from==='city'?'미래도시역 역무원':rail?'꾸익역 매표원':'안내원 '+guides[from as keyof typeof guides].name
-   q('p').textContent=free==='locked'?'지금은 저장이 잠겨 있어서 표 값을 받지 않을게요. 조심히 다녀와요!':
+   const line=free==='locked'?'지금은 저장이 잠겨 있어서 표 값을 받지 않을게요. 조심히 다녀와요!':
     free==='kind'?'마일이 모자라도 괜찮아요. 집에 가는 길은 그냥 태워 드릴게요.':
     short?short+'마일이 모자라요. 나무를 하거나 물고기를 팔고 다시 들러 주세요.':
     to==='home'?'이제 돌아갈 시간이군요. '+(rail?'열차':'배')+'표 한 장 끊어 드릴까요?':place(to)+' 가는 표를 끊어 드릴까요? 값은 탈 때 받아요.'
+   speakLine(q('p'),line)
    q('.fare-ticket').style.setProperty('--ink',inks[to==='home'?from:to])
    q('.fare-body small').textContent=rail?'꾸익철도 승차권':'꾸익 항해 승선권'
    start!.textContent=place(from);end!.textContent=place(to)

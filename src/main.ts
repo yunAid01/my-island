@@ -1,6 +1,7 @@
 import {lifeCalendar} from './render/life-calendar.ts'
 import {snowfall,rainfall} from './render/snowfall.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
+import {clearWorkView} from './render/work-view.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
 import {furnitureExtras} from './render/furniture-extras.ts'
@@ -593,7 +594,7 @@ const farView=new T.Vector3(0,18,20)
 const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
 const residentsBtn=el('residents'),leapBtn=el('leap'),tipsEl=el('tips'),gameEl=el('game'),noteEl=el('note')
 const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
-let slowDraw=false,workViewMix=0,workViewAngle=0
+let slowDraw=false,workViewMix=0,workViewAngle=0,workOpen:number|undefined
 function frame(){
  const dialogOpen=!!document.querySelector('dialog[open]')
  quality.frame(performance.now(),!document.hidden&&!dialogOpen&&!localMap.opened()&&!tour.trip.busy())
@@ -933,11 +934,13 @@ function frame(){
  const workingView=!!task.action&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion||angler.casting()
  const baseYaw=(close?viewYaw:0)+offset.yaw
  if(workingView){
-  const goal=frontWorkView(p.rotation.y,baseYaw)
+  workOpen??=clearWorkView(scene,p,baseYaw,close?{distance:Math.max(15.6,12.6/walkLens.aspect),rise:Math.tan(Math.PI/6)}:{distance:27,rise:.9})
+  const goal=frontWorkView(p.rotation.y,baseYaw)+workOpen
   if(workViewMix<.001)workViewAngle=goal
   else workViewAngle+=angleDelta(goal,workViewAngle)*(1-Math.exp(-7*elapsed))
  }
  workViewMix=T.MathUtils.damp(workViewMix,workingView?1:0,5,elapsed)
+ if(!workingView)workOpen=undefined
  const workTurn=angleDelta(workViewAngle,baseYaw)*workViewMix
  const closeYaw=viewYaw+offset.yaw+workTurn,farYaw=offset.yaw+workTurn
  closeView.set(Math.sin(closeYaw),Math.tan(Math.PI/6+offset.pitch),Math.cos(closeYaw)).normalize()
@@ -948,12 +951,12 @@ function frame(){
  if(task.construction!==undefined)aim=frameConstruction(lens,target,task.construction,walkLens.aspect)
 
  if(shot){
-  const {point,view}=shot
+  const {point,view}=shot,wide='wide' in shot
   // Arc around the speaker as the second visitor arrives, keeping a steady focal distance.
   const side=1-groupFraming
   const azimuth=Math.atan2(view.x,view.z)*side
-  const radius=side*Math.max(6.65,6.25/walkLens.aspect)+groupFraming*Math.max(7.4,7.55/walkLens.aspect)
-  visitAim.copy(point).lerp(p.position,.46*side)
+  const radius=side*Math.max(6.65,6.25/walkLens.aspect)*(wide?1.12:1)+groupFraming*Math.max(7.4,7.55/walkLens.aspect)
+  visitAim.copy(point).lerp(p.position,(wide?.14:.46)*side)
   visitAim.z+=.62*groupFraming
   visitAim.y+=.76
   visitEye.set(Math.sin(azimuth),.36,Math.cos(azimuth)).multiplyScalar(radius).add(visitAim)

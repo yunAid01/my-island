@@ -303,7 +303,7 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
   for(let i=0;i<pair.length;i++){
    const {arm,leg,hand,side,sole}=pair[i]!,foot=pose.feet[i]!
    sole.position.set(foot.x,foot.lift,foot.z)
-   sole.rotation.y=foot.turn
+   sole.rotation.set(0,foot.turn,0)
    // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
    leg.position.set(.116*side+shift,.421-drop-act.dip,.012*side*stride)
    shin.set(foot.x-leg.position.x,foot.lift+.113-leg.position.y,foot.z-leg.position.z)
@@ -328,5 +328,21 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
   }
  }
- return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate,sit}
+ // Down on the grass: hips on the ground, legs out in front, toes up.
+ function lounge(asleep:boolean,t:number){
+  const breath=Math.sin(t*(asleep?1.3:2.1)+seed)
+  body.position.y=-.33+.008*breath
+  body.rotation.x=-.13
+  for(const {leg,sole,side} of pair){
+   sole.position.set(side*.2,.13,.44);sole.rotation.x=-1.15
+   leg.position.set(side*.12,.1,.02)
+   shin.set(sole.position.x-leg.position.x,.02,sole.position.z-leg.position.z)
+   leg.scale.y=shin.length()/.308
+   leg.quaternion.setFromUnitVectors(down,shin.normalize())
+  }
+  if(!asleep)return
+  face.material=blink
+  head.rotation.x=.2+.035*breath;head.rotation.z=.17
+ }
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate,sit,lounge}
 }

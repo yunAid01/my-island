@@ -1,3 +1,4 @@
+import {talkLook} from './talk-look.ts'
 // Every ordinary menu wears the look of the bag: one soft cream pebble without
 // ruled frames, round doors out, pill buttons in three colours and rows that
 // sit on it like stones. Rooms that fill the screen keep their own stage.
@@ -6,57 +7,6 @@ export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsP
  'whaleCollection','bottaVisit','standardCardRoom','gostopRoom','onlineCardRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
-// Whoever speaks does it from the same pebble: a name tag leaning on the rim,
-// large quiet words, and answers as pills.
-const talk=':is(#neighborPanel#neighborPanel.talking:not(.cottage),#guideTalk#guideTalk,#fareTalk#fareTalk,#treeTalk#treeTalk,#bottaVisit#bottaVisit,#teaTalk#teaTalk,#cottageActivity#cottageActivity .caPaper,#futureCity#futureCity .citytalk)'
-const tag=':is(#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2,#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName,#bottaVisit#bottaVisit h2,#teaTalk#teaTalk strong,#cottageActivity#cottageActivity .caName strong,#futureCity#futureCity .citytalk b)'
-const talkLook=`
-${talk}{background:${cream}!important;color:${ink}!important;border:0!important;border-radius:62px 58px 66px 56px/52px 58px 50px 60px!important;box-shadow:0 5px 0 #d8c096,0 18px 44px #12302e4d!important}
-${tag}{background:${leaf};color:#fffbe8;border-radius:22px;box-shadow:none;text-shadow:none;font-weight:850;transform:rotate(-3deg)}
-#neighborPanel#neighborPanel.talking:not(.cottage){width:min(600px,94vw);padding:16px 38px 24px;overflow:visible}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle{padding:0;margin-top:-38px}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2{background:var(--roof);height:46px;font-size:19px;padding-right:22px}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle .close{margin-top:34px}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborBio{margin-top:2px;color:#8a7359}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions{border:0;padding-top:2px}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions button:nth-child(n){background:${stone}!important;color:${ink};border-radius:22px;padding:9px 16px}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions .letter:nth-child(n){background:${sun}!important}
-#neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions .next:nth-child(n){background:${leaf}!important;color:#fffbe8}
-#neighborPanel#neighborPanel::backdrop,#guideTalk#guideTalk::backdrop,#fareTalk#fareTalk::backdrop{background:linear-gradient(transparent 50%,#2a1d1638);backdrop-filter:none}
-#guideTalk#guideTalk,#fareTalk#fareTalk{width:min(560px,94vw)!important;padding:18px 34px 24px!important;overflow:visible!important}
-#guideTalk#guideTalk>div:first-of-type,#fareTalk#fareTalk>div:first-of-type{margin-top:-36px}
-#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName{display:inline-block;padding:9px 20px;font-size:17px}
-#guideTalk#guideTalk>div:first-of-type button{margin-top:36px}
-#guideTalk#guideTalk p,#fareTalk#fareTalk p{font-size:clamp(16px,2.6vw,19px);font-weight:700}
-#guideTalk#guideTalk button{border:0;border-radius:22px;box-shadow:none}
-#guideTalk#guideTalk>div:last-of-type button:not(:first-child){background:${stone}!important;color:${ink}}
-#bottaVisit#bottaVisit{width:min(560px,94vw);padding:18px 34px 22px;overflow:visible}
-#bottaVisit#bottaVisit .clapper{margin-top:-36px}
-#bottaVisit#bottaVisit h2{padding:9px 20px;font-size:17px}
-#bottaVisit#bottaVisit .clapper button{margin-top:36px;background:${stone}}
-#bottaVisit#bottaVisit p{font-size:17px;font-weight:700}
-#bottaVisit#bottaVisit .picks button[aria-pressed=true]{background:${sun};color:${ink}}
-#teaTalk#teaTalk button{border-radius:22px;box-shadow:none}
-#teaTalk#teaTalk div button:not(:first-child){background:${stone};color:${ink}}
-#cottageActivity#cottageActivity button{border-radius:22px;box-shadow:none}
-#cottageActivity#cottageActivity .caName strong{background:var(--caInk)}
-#futureCity#futureCity .citytalk{padding:20px 34px;font-size:17px;font-weight:700}
-#futureCity#futureCity .citytalk b{position:absolute;top:-17px;left:30px;margin:0;padding:6px 18px;font-size:15px}
-/* A few words over someone's head: the same cream, a small pebble with a soft tail. */
-#game .speech{background:${cream};color:${ink};border-radius:30px 28px 32px 27px/27px 30px 26px 31px;padding:11px 20px 12px;font-weight:650;filter:drop-shadow(0 3px 0 #d8c096) drop-shadow(0 7px 9px #12302e30)}
-#game .speech strong{display:inline-block;background:var(--ink);color:#fffbe8;border-radius:14px;padding:2px 11px;margin:-20px 0 3px -8px;position:relative;top:-7px;transform:rotate(-3deg)}
-#game .speech:after{bottom:-10px;border:0;width:20px;height:14px;background:${cream};clip-path:path('M0 0H20Q12 4 11 13Q10 15 8 13Q7 5 0 0Z')}
-/* The conversation log: letters on the same paper. */
-#chatPanel#chatPanel{background:${cream};color:${ink};border:0;border-radius:46px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66;padding:18px 20px 16px}
-#chatPanel#chatPanel::backdrop{background:#2a1d1638;backdrop-filter:none}
-#chatPanel#chatPanel ol{background:#fffdf4;border-radius:32px;box-shadow:inset 0 0 0 3px #f3e6c5;padding:14px}
-#chatPanel#chatPanel li{border-radius:8px 24px 24px}
-#chatPanel#chatPanel li.mine{border-radius:24px 8px 24px 24px}
-#chatPanel#chatPanel input{border:0;border-radius:24px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
-#chatPanel#chatPanel button{box-shadow:none;border-radius:22px}
-@media(max-width:560px){#neighborPanel#neighborPanel.talking:not(.cottage){padding:14px 22px 20px}#guideTalk#guideTalk{padding:16px 22px 20px!important}#futureCity#futureCity .citytalk{padding:18px 24px;font-size:16px}}
-@media(max-height:490px){#neighborPanel#neighborPanel.talking:not(.cottage){padding-block:10px 12px}}
-`
 export const bagLook=talkLook+`
 ${shell}{background:${cream};color:${ink};border:0;border-radius:44px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66}
 ${shell}::backdrop{background:#2a1d1638;backdrop-filter:none;-webkit-backdrop-filter:none}
