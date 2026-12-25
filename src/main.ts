@@ -420,7 +420,7 @@ const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsed
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const pair=live?together(live.partner,
  ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0):null
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0,fares.party):null
 const canFollowPeer=(peer:Pose)=>!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(!canFollowPeer(peer))return
