@@ -25,7 +25,7 @@ import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
 import {villageDecor} from './village-decor.ts'
-import {yardIcon} from './yard-icons.ts'
+import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
 import {market,shop} from './market.ts'
@@ -149,11 +149,11 @@ export function workshop(ctx:Host){
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
-  entry.innerHTML=yardIcon('bloom')+'마당 꾸미기'
+  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
   entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
   const village=document.createElement('button')
   village.id='openDecor'
-  village.innerHTML=yardIcon('fir')+'마을 꾸미기'
+  village.innerHTML=propPhoto('fir')+'마을 꾸미기'
   village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
   host.querySelector('h3')!.after(entry,village)
  }

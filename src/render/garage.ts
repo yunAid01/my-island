@@ -1,5 +1,5 @@
+import {menuPhoto} from './menu-photo.ts'
 import {capacity} from '../world/carpool.ts'
-import {collectiblePhoto} from './collectible-photo.ts'
 import {visitShop} from './shop-crew.ts'
 import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/garage.ts'
 
@@ -8,16 +8,7 @@ type Host={
  notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean,leave?:()=>void
 }
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
-const wheels='<g fill="#fffbe5" stroke-width="3"><circle cx="13" cy="29" r="9"/><circle cx="51" cy="29" r="9"/></g>'
-const art={
- bike:wheels+'<path d="M13 29L24 13L32 29H13M32 29L45 14H24M21 9L24 13M51 29L44 9H50" stroke="#168572" stroke-width="3.2"/><path d="M17 9H26M32 29L34 34H38" stroke-width="3"/>',
- motorbike:wheels+'<path d="M13 29L33 26L40 13L51 29M41 14L37 7H32" stroke-width="4"/><path fill="#ffb745" d="M5 15L26 16Q34 5 43 15L34 30H25L20 21H10Z"/><path d="M43 7L49 4L54 15L45 16Z" fill="#ffdf8c"/><path d="M13 16H24M25 23H33M26 27H30" stroke-width="3"/>',
- car:'<path fill="#ea7569" d="M4 23Q3 14 12 16L33 18L39 8L44 18Q61 18 61 29L56 33H7Z"/><path d="M11 16L9 10L15 10L18 16M24 21H30M59 25H53"/><g fill="#fff5da" stroke-width="4"><circle cx="16" cy="31" r="6"/><circle cx="49" cy="31" r="6"/></g>',
- tank:'<rect x="5" y="21" width="48" height="16" rx="8" fill="#768783"/><path d="M4 24L11 16H45L54 24ZM16 16V8H36L40 16Z" fill="#a5c682"/><path d="M39 11L61 7" stroke-width="5"/><g fill="#e2e2b1"><circle cx="15" cy="30" r="4"/><circle cx="29" cy="30" r="4"/><circle cx="43" cy="30" r="4"/></g>',
- dragon:'<path d="M14 18Q9 11 15 7L22 14M31 11Q35 1 40 3L39 15" fill="#ffe079"/><path d="M24 12L13 13L21 21Q20 42 43 37Q62 34 56 21L50 17L56 10L43 13Q33 8 24 12Z" fill="#69d9b2"/><path d="M14 23L3 17Q7 37 24 34M21 23L9 24" fill="#58b2b6"/><path d="M34 31Q41 33 48 30" stroke-width="2"/><path d="M30 20V22M46 20V22" stroke-width="4"/>'
-}
-const svg=(id:Vehicle)=>'<svg viewBox="0 0 64 44" fill="none" stroke="#30494a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art[id]+'</svg>'
-const icon=(id:Vehicle)=>collectiblePhoto(id,svg(id))
+const icon=(id:Vehicle)=>menuPhoto(id)
 const css=`<style>
  #fishBook #openGarage{background:#daeee8;color:#185950;border:1px solid #bbded4;padding:7px 14px;margin-top:10px;display:flex;align-items:center;gap:8px;width:100%;font-weight:800;border-radius:13px}
  #openGarage svg{width:33px}#openGarage span{margin-left:auto;font-size:12px}
@@ -121,7 +112,7 @@ export function garage(ctx:Host){
  function button(host:HTMLElement){
   const entry=document.createElement('button'),id=current()
   entry.id='openGarage'
-  entry.innerHTML=svg(id??'bike')+'탈것 차고<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
+  entry.innerHTML=icon(id??'bike')+'탈것 차고<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }

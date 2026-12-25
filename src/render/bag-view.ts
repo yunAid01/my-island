@@ -1,4 +1,4 @@
-import {collectiblePhoto} from './collectible-photo.ts'
+import {menuPhoto} from './menu-photo.ts'
 import {ids,names} from '../world/terrain.ts'
 import {stores} from '../world/port-shops.ts'
 import {supplies,type SupplyGroup} from '../world/bag.ts'
@@ -6,41 +6,34 @@ import type {Settlement} from '../world/settlement.ts'
 import {drawCrest} from './island-crest.ts'
 
 // All artwork uses local constants and validated numeric inventory counts.
-const svg=(path:string)=>'<svg viewBox="0 0 40 40" fill="none" stroke="#6e4934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>'
-export const satchelIcon=svg('<path d="M13 12V9C13 1 27 1 27 9V12" stroke-width="4"/><path d="M6 14Q5 9 11 9H29Q35 9 34 14L36 30Q37 36 30 36H10Q3 36 4 30Z" fill="#e89546"/><path d="M5 14Q20 18 35 14L34 22Q29 26 20 26T6 22Z" fill="#c66b37"/><rect x="5" y="10" width="30" height="11" rx="4" fill="#ffce6f"/><path d="M9 14H29" stroke="#fff1bd"/><rect x="16" y="17" width="8" height="11" rx="2" fill="#854e33"/><circle cx="20" cy="23" r="2" fill="#ffdf8e" stroke="none"/><path d="M7 31H31" stroke="#ffdb9f" stroke-dasharray="2 3"/>')
-const charms=[
- svg('<g transform="rotate(-27 20 20)"><path d="M5 6H15V21A5 5 0 0 0 25 21V6H35V21A15 15 0 0 1 5 21Z" fill="#ed6c5b"/><path d="M5 6H15V13H5ZM25 6H35V13H25Z" fill="#dcf6fa"/><path d="M9 17V23Q10 27 14 29" stroke="#ffbba2"/></g>'),
- svg('<path d="M8 35L26 10" stroke-width="8"/><path d="M8 35L26 10" stroke-width="4" stroke="#fab451"/><g transform="rotate(34 25 13)"><rect x="10" y="7" width="29" height="13" rx="4" fill="#6aa6c1"/><path d="M15 8V19M33 8V19" stroke="#c8edf9"/></g>'),
- svg('<path d="M15 15L10 7Q14 4 20 8Q26 3 30 7L25 15C39 28 34 36 20 36S0 28 15 15Z" fill="#f48b6c"/><path d="M13 14H27" stroke-width="5"/><path d="M13 14H27" stroke="#ffcd57"/><path fill="#ffe796" d="M20 18L23 23L28 25L23 27L20 32L17 27L12 25L17 23Z" stroke-width="1.3"/>')
-]
-const riceIcon=svg('<path d="M5 17Q6 10 12 10Q14 4 21 7Q26 5 29 11Q35 11 35 18Z" fill="#fffdf0"/><path d="M15 13L17 11M20 15L22 13M26 11L28 14M10 16L12 14" stroke="#d6af6a"/><path d="M13 29H27V34Q20 36 13 34Z" fill="#4e9f96"/><path d="M3 18H37Q34 32 20 32T3 18Z" fill="#83d1c1"/><path d="M8 22Q20 25 32 22" stroke="#fff6cc"/>')
+export const satchelIcon=menuPhoto('satchel')
+const charms=(['magnet','mallet','pouch'] as const).map(menuPhoto),riceIcon=menuPhoto('rice')
 export const tile=(i:number)=>'<i class="bagSprite" aria-hidden="true" style="background-position:'+i*20+'% center"></i>'
 
 export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const sheet=document.createElement('div')
  sheet.className='warehouse'
- sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="quantitySort" aria-pressed="false">수량순</button><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
+ sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3></div>'+
   '<div class="shelfTitle supplyGroups" role="group" aria-label="창고 물건 분류"></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
-  '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+collectiblePhoto((['magnet','mallet','pouch'] as const)[i]!,charms[i]!)+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
-  '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
+  '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
+  '<section class="harborBook"><h3>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></h3><div class="stampPage"></div></section>'
  host.append(sheet)
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!
  slots.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,72px),1fr))'
  const hint=sheet.querySelector<HTMLElement>('.stockHint')!
- const owned=sheet.querySelector<HTMLButtonElement>('#ownedOnly')!
- const sort=sheet.querySelector<HTMLButtonElement>('#quantitySort')!
  const groups=sheet.querySelector<HTMLElement>('.supplyGroups')!
- const labels:Record<SupplyGroup,string>={all:'전체',materials:'재료',crops:'농작물'}
- let byQuantity=false,selected='',group:SupplyGroup='all'
- const redraw=()=>draw(owned.getAttribute('aria-pressed')==='true')
- for(const key of Object.keys(labels) as SupplyGroup[]){
+ // One row of shelves to look through, never a switch to turn on and off.
+ const shelves:Record<string,[string,boolean,boolean,SupplyGroup]>={
+  owned:['가진 것',true,false,'all'],most:['많은 순',true,true,'all'],
+  materials:['재료',false,false,'materials'],crops:['농작물',false,false,'crops'],all:['모두 보기',false,false,'all']}
+ let selected='',group='owned'
+ for(const [key,[label]] of Object.entries(shelves)){
   const button=document.createElement('button')
   button.type='button'
   button.dataset.group=key
-  button.textContent=labels[key]
-  button.style.cssText='flex:1;justify-content:center;min-height:44px'
-  button.onclick=()=>{group=key;redraw()}
+  button.textContent=label
+  button.onclick=()=>{group=key;draw()}
   groups.append(button)
  }
  function describe(item:ReturnType<typeof supplies>[number]|undefined,empty=false){
@@ -58,13 +51,11 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    hint.append(detail)
   }
  }
- function draw(only:boolean){
-  const rows=supplies(s,only,byQuantity,group)
+ function draw(){
+  const [,only,byQuantity,kind]=shelves[group]!,rows=supplies(s,only,byQuantity,kind)
   const current=rows.find(row=>row.id===selected)
   if(!current)selected=''
   for(const button of groups.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.group===group))
-  sort.setAttribute('aria-pressed',String(byQuantity))
-  owned.setAttribute('aria-pressed',String(only))
   slots.replaceChildren()
   describe(current,!rows.length)
   for(const item of rows){
@@ -83,18 +74,10 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    slots.append(button)
   }
  }
- // The pocket opens on what you really carry. "보유 중만" off shows the rest.
- draw(true)
- sort.onclick=()=>{
-  byQuantity=!byQuantity
-  redraw()
- }
- owned.onclick=()=>draw(owned.getAttribute('aria-pressed')!=='true')
- const album=sheet.querySelector('details')!
+ // The pocket opens on what you really carry.
+ draw()
  const page=sheet.querySelector<HTMLElement>('.stampPage')!
- album.ontoggle=()=>{
-  if(!album.open||page.childElementCount)return
-  ids.forEach((id,i)=>{
+ ids.forEach((id,i)=>{
    const owned=s.badges.includes(id),entry=stores[id]
    const stamp=document.createElement('div')
    stamp.className=owned?'stamp earned':'stamp'
@@ -103,6 +86,4 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    if(ctx){ctx.scale(.2,.2);drawCrest(ctx,id)}
    page.append(stamp)
   })
-  album.scrollIntoView({block:'nearest'})
- }
 }

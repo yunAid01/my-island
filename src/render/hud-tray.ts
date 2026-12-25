@@ -1,5 +1,6 @@
 // Everything that is not needed on a walk lives in one drawer. The buttons are
 // the original elements, moved here, so their handlers and shortcuts still work.
+import {menuPhoto} from './menu-photo.ts'
 import {menuSound,setMenuSound,uiFeel} from './ui-feel.ts'
 
 export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','crew','play','wave','fish','zoom','switch','graphicsQuality','leave'] as const
@@ -7,8 +8,6 @@ const key='kkuik.menu.pinned'
 export function pinnedMenu(read:()=>string|null){
  try{return read()==='1'}catch{return false}
 }
-const moreIcon='<svg viewBox="0 0 48 48" aria-hidden="true">'+[[15,15,'#ed7258'],[33,15,'#ffc559'],[15,33,'#319e89'],[33,33,'#419ec2']]
- .map(([x,y,fill])=>`<rect x="${+x!-7}" y="${+y!-7}" width="14" height="14" rx="5" fill="${fill}" stroke="#593f32" stroke-width="2.3"/>`).join('')+'</svg>'
 
 export function hudTray(){
  const game=document.getElementById('game')!,dock=game.querySelector('.islandDock')
@@ -22,7 +21,7 @@ export function hudTray(){
  const more=document.createElement('button')
  more.id='hudMore';more.type='button'
  more.setAttribute('aria-controls','hudTray')
- more.innerHTML=moreIcon+'<span>더보기</span>'
+ more.innerHTML=menuPhoto('hudMore')+'<span>더보기</span>'
  const title=document.createElement('b')
  title.textContent='섬 메뉴'
  const sound=document.createElement('button')

@@ -24,7 +24,7 @@ test('the everyday buttons named in the finish review are raised cards',()=>{
   const rule=rules.find(r=>r.selector.endsWith(name))
   assert.ok(rule&&rule.radius>=10&&rule.radius<=14,name)
  }
- const css=readFileSync('src/render/pocket.ts','utf8')
+ const css=readFileSync('src/render/pocket/style.ts','utf8')
  for(const name of ['.pocketHint .emptyHand{','.pocketLinks button{'])
   assert.match(css.slice(css.indexOf(name)).split('}')[0],/box-shadow:0 2px 0/)
 })

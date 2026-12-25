@@ -1,18 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {toolGuide} from '../../src/render/equip-menu.ts'
+import {toolPhoto} from '../../src/render/tool-photo.ts'
 import {order} from '../../src/world/bag.ts'
 import {settlement} from '../../src/world/settlement.ts'
 
-test('tool hints point at the actual action button even when a weapon has been upgraded',()=>{
+test('tool hints point at the actual action button even when a weapon has been upgraded',t=>{
  const stock=settlement(null)
  stock.axe=stock.can=true
  stock.forged=['sword','spear']
+ const real=globalThis.document,photos=new Set()
+ globalThis.document={createElement:()=>({style:{}}),head:{append(){}}}
+ t.after(()=>{globalThis.document=real})
  for(const [i,id] of order.entries()){
   const guide=toolGuide(id,stock)
   assert.equal(guide.key,String(i+1))
   assert.equal(guide.disabled,false)
-  assert.match(guide.svg,/<svg .*<path /)
+  const photo=toolPhoto(id)
+  assert.equal(photo.className,'toolSprite')
+  photos.add(photo.style.backgroundPosition)
   if(i<6)assert.match(guide.desc,/F/)
   else{
    assert.match(guide.label,/\+1/)
@@ -20,6 +26,7 @@ test('tool hints point at the actual action button even when a weapon has been u
    assert.match(guide.desc,/공격/)
   }
  }
+ assert.equal(photos.size,order.length)
  assert.equal(toolGuide('',stock).key,'0')
 })
 

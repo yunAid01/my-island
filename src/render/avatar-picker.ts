@@ -1,3 +1,4 @@
+import {menuPhoto} from './menu-photo.ts'
 import * as T from 'three'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
@@ -8,12 +9,7 @@ import {previewStage,type PreviewMount} from './preview-stage.ts'
 import {avatarRoster} from './avatar-roster.ts'
 export {avatarRoster} from './avatar-roster.ts'
 type Seat=0|1
-const icon=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="#ffdfa9" stroke="#553b34" stroke-width="1.8" stroke-linejoin="round">
- <path fill="#fff9dc" d="M9 5Q17 2 32 5Q37 6 37 13L35 30Q34 36 28 36H10Q4 36 4 30V13Q4 7 9 5Z"/>
- <path fill="#54bbab" d="M12 36Q12 28 21 28T30 36Z"/><path d="M10 18C6 16 6 24 11 23Q12 29 21 29T31 22C36 22 35 16 31 17Q31 9 21 9T10 18Z"/>
- <path fill="#945334" d="M10 18Q6 11 15 9Q25 4 31 13L32 18Q25 18 22 13L19 17L17 14Q15 17 10 18Z"/>
- <path d="M15 20V22M26 20V22M19 24Q21 26 23 24" stroke-linecap="round" fill="none"/>
- <path fill="#ffce42" d="M6 2L8 6L13 8L8 10L6 15L4 10L0 8L4 6Z"/></svg>`
+const icon=menuPhoto('face')
 
 const css=`<style>
 #fishBook #openAvatars{display:flex;align-items:center;gap:9px;margin-top:10px;width:100%;padding:7px 14px;background:#f8e7cb;border:1px solid #ead4ae;border-radius:13px;color:#68452f;font-weight:800}

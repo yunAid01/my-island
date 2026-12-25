@@ -1,10 +1,11 @@
+import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {isPlay,playNames,slide,type Play} from '../world/play.ts'
 import {seatRole} from './island-storage.ts'
 import type {HammerActor} from '../world/toy-hammer.ts'
 import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
 import type {friend} from './friends.ts'
-import {collectiblePhoto,type MenuPhoto} from './collectible-photo.ts'
+
 const pictures:Record<Exclude<Play,'hammer'>,MenuPhoto>={picnic:'basket',chair:'chair',swing:'swing',sled:'sled',bounce:'bounce',bubbles:'bubbles',dance:'dance',twirl:'twirl',disco:'disco'}
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
@@ -45,11 +46,6 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  button.onclick=toggle
  menu.innerHTML=`<style>
-  #playMenu section{grid-template-columns:repeat(6,minmax(0,1fr))}
-  #playMenu section button{grid-column:span 3}
-  #playMenu #visitPark{grid-column:span 6}
-  #playMenu #visitStage{grid-column:span 6;background:#196857;color:#fffae4;font-weight:800}
-  #playMenu section button.duet{grid-column:span 2;background:#ffdfdf;color:#84334a;padding:10px 1px;font-size:clamp(11px,3.45vw,14px);line-height:1.45}
   #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
   @media(max-height:530px){#playMenu section{margin:10px 0;gap:5px}#playMenu section button{padding-block:7px}}
  </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
@@ -57,10 +53,10 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
-  choice.innerHTML=collectiblePhoto(pictures[g])+title
+  choice.innerHTML=menuPhoto(pictures[g])+title
   if(isDance(g)){
    choice.className='duet'
-   choice.innerHTML=collectiblePhoto(pictures[g])+title+'<small>'+dances[g]+'</small>'
+   choice.innerHTML=menuPhoto(pictures[g])+'<span>'+title+'<small>'+dances[g]+'</small></span>'
   }
   choice.dataset.game=g
   choice.onclick=()=>{
@@ -81,8 +77,8 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  const stage=document.createElement('button')
  stage.id='visitStage'
- stage.textContent='별빛 공연장으로 가기'
- stage.insertAdjacentHTML('afterbegin',collectiblePhoto('stage'));stage.onclick=()=>{
+ stage.innerHTML=menuPhoto('stage')+'별빛 공연장'
+ stage.onclick=()=>{
   if(!available()||!visitStage||!atHome())return
   menu.close()
   visitStage(()=>{
@@ -96,22 +92,22 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  const picnic=document.createElement('button')
  picnic.id='visitBarbecue'
- picnic.textContent='바비큐장으로 가기'
- picnic.insertAdjacentHTML('afterbegin',collectiblePhoto('barbecue'));picnic.onclick=()=>{
+ picnic.innerHTML=menuPhoto('barbecue')+'바비큐장'
+ picnic.onclick=()=>{
   if(!atHome()||!visitBarbecue)return
   menu.close()
   visitBarbecue()
  }
  const park=document.createElement('button')
  park.id='visitPark'
- park.textContent='꾸버랜드 · 배 타기'
- park.insertAdjacentHTML('afterbegin',collectiblePhoto('park'));park.onclick=()=>{
+ park.innerHTML=menuPhoto('park')+'꾸버랜드'
+ park.onclick=()=>{
   if(!atHome()||!visitPark)return
   menu.close();visitPark()
  }
  const shops=['별콩 커피','나뭇결 가구점'].map((name,i)=>{
   const b=document.createElement('button')
-  b.id=i?'visitFurniture':'visitCafe';b.innerHTML=collectiblePhoto(i?'furniture':'coffee')+name
+  b.id=i?'visitFurniture':'visitCafe';b.innerHTML=menuPhoto(i?'furniture':'coffee')+name
   b.onclick=()=>{if(atHome()&&available()){menu.close();visitShop?.(i?1:0)}}
   return b
  })
