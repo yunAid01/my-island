@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homeCaught,homeClosers,homeMoments,homeReplies,homeScenes,homeStories} from '../src/world/home-talk.ts'
+import {homeCaught,homeClosers,homeGossip,homeMoments,homeReplies,homeScenes,homeStories} from '../src/world/home-talk.ts'
 import {isleTalk} from '../src/world/isle-talk.ts'
 import {choose,overhearing,readScene,telling} from '../src/world/talk-weave.ts'
 import {settle} from '../src/world/community.ts'
@@ -25,10 +25,10 @@ test('every pair on every island has its own scenes, in short lines by those pre
  assert.equal(new Set(all).size,all.length)
 })
 test('stories, small talk and partings exist for every voice',()=>{
- const texts=[...homeCaught,...homeClosers.flat(),...homeReplies.flat(),...Object.values(homeMoments).flatMap(v=>{assert.equal(v.length,5);return v.flat()}),...homeStories.flat()]
+ const texts=[...homeCaught.flat(),...Object.values(homeGossip).flat(),...homeClosers.flat(),...homeReplies.flat(),...Object.values(homeMoments).flatMap(v=>{assert.equal(v.length,5);return v.flat()}),...homeStories.flat()]
  homeStories.forEach(s=>assert.ok(s.length>=16));assert.equal(new Set(homeStories.flat()).size,homeStories.flat().length)
  for(const id of islands){
-  const {stories,replies,moments}=isleTalk[id]
+  const {stories,replies,moments,caught,gossip}=isleTalk[id];texts.push(...caught,...gossip);assert.equal(caught.length+gossip.length,8)
   assert.equal(settle(id,0).residents.length,4)
   stories.forEach(s=>assert.equal(s.length,5));Object.values(moments).forEach(m=>assert.equal(m.length,4))
   texts.push(...stories.flat(),...replies.flat(),...Object.values(moments).flat())
@@ -61,6 +61,12 @@ test('talk follows the weather, the place and what the player just did',()=>{
  assert.ok(storm.filter(t=>t===isleTalk.desert.moments.weather[0]).length>12)
  const news=Array.from({length:60},(_,i)=>telling('home',0,{...noon,news:{kind:'travel',island:'얼음섬'}},{heard:[]},dice(i+2))[0])
  assert.ok(news.some(t=>t.includes('얼음섬')));assert.ok(!news.some(t=>t.includes('{')))
+ // Friends talking among themselves never greet or question the player.
+ const greetings=new Set(['again','travel','fish','harvest','monster'].flatMap(k=>homeMoments[k].flat()).concat(islands.flatMap(id=>[...isleTalk[id].moments.again,...isleTalk[id].moments.news])))
+ for(const id of ['home',...islands])for(let i=0;i<60;i++){
+  const lines=overhearing(id,[i%4,(i+1)%4],{...noon,again:true,news:{kind:'monster'}},{heard:[]},dice(i+2))
+  assert.ok(!lines.some(l=>greetings.has(l.text)),id)
+ }
  const pool=homeScenes['3-4-pool'].map(s=>readScene(s)[0].text)
  const wet=Array.from({length:30},(_,i)=>overhearing('home',[4,3],noon,{heard:[]},dice(i+2),'pool').some(l=>pool.includes(l.text)))
  assert.ok(wet.filter(Boolean).length>15)

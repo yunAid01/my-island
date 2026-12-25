@@ -1,6 +1,6 @@
 import type {Remark} from './resident-chatter.ts'
-import {homeCaught,homeClosers,homeMoments,homeReplies,homeScenes,homeStories} from './home-talk.ts'
-import {isleTalk} from './isle-talk.ts'
+import {homeCaught,homeClosers,homeGossip,homeMoments,homeReplies,homeScenes,homeStories} from './home-talk.ts'
+import {isleTalk,toElder} from './isle-talk.ts'
 import type {Region} from './terrain.ts'
 
 // Puts a conversation together from the moment (hour, season, weather, what
@@ -31,22 +31,25 @@ export function choose<Item>(pool:readonly Item[],key:(item:Item,index:number)=>
  return pool[i]
 }
 const seasons={봄:'spring',여름:'summer',가을:'autumn',겨울:'winter'} as const
-// Which small talk fits right now, the rarer occasions first.
-function occasion(now:Moment,home:boolean,random:()=>number){
+// Which small talk fits right now, the rarer occasions first. Friends among
+// themselves never greet the player or ask about their day.
+function occasion(now:Moment,home:boolean,random:()=>number,among:boolean){
  if(now.storm&&!home&&random()<.75)return 'weather'
- if(now.news&&random()<.5)return home?now.news.kind:'news'
- if(now.again&&random()<.45)return 'again'
+ if(!among&&now.news&&random()<.5)return home?now.news.kind:'news'
+ if(!among&&now.again&&random()<.45)return 'again'
  if(home&&random()<.4)return now.weekend&&random()<.4?'weekend':seasons[now.season]
  return now.hour
 }
 const pick=(lines:readonly string[]|string,id:string,memory:Memory,random:()=>number)=>typeof lines==='string'?lines:choose(lines,(_,i)=>id+i,memory,random)!
-function small(id:Region,who:number,now:Moment,memory:Memory,random:()=>number){
- const kind=occasion(now,id==='home',random)
+function small(id:Region,who:number,now:Moment,memory:Memory,random:()=>number,among=false){
+ const place=now.news?.island??'먼 섬'
+ if(among&&now.news&&random()<.4)return id==='home'?homeGossip[now.news.kind][who]!.replace('{섬}',place):isleTalk[id].gossip[who]!
+ const kind=occasion(now,id==='home',random,among)
  const lines=id==='home'?homeMoments[kind]![who]!:isleTalk[id].moments[kind as keyof typeof isleTalk.lava.moments][who]!
- return pick(lines,id+'.m.'+kind+who+'.',memory,random).replace('{섬}',now.news?.island??'먼 섬')
+ return pick(lines,id+'.m.'+kind+who+'.',memory,random).replace('{섬}',place)
 }
-const reply=(id:Region,who:number,memory:Memory,random:()=>number)=>pick(id==='home'?homeReplies[who]!:isleTalk[id].replies[who]!,id+'.r.'+who+'.',memory,random)
-const caught=['어? 언제부터 듣고 있었어?','같이 얘기하자! 이리 와!','다 들었지? 비밀이야!','거기 있지 말고 이리 와!']
+const reply=(id:Region,who:number,to:number,memory:Memory,random:()=>number)=>toElder[id]?.elder===to&&toElder[id]!.lines[who]||pick(id==='home'?homeReplies[who]!:isleTalk[id].replies[who]!,id+'.r.'+who+'.',memory,random)
+const noticed=(id:Region,who:number,memory:Memory,random:()=>number)=>pick(id==='home'?homeCaught[who]!:isleTalk[id].caught[who]!,id+'.x.'+who+'.',memory,random)
 
 // Friends overheard together. `place` picks scenes that only fit one spot.
 export function overhearing(id:Region,members:readonly number[],now:Moment,memory:Memory,random=Math.random,place=''):readonly Remark[]{
@@ -59,13 +62,13 @@ export function overhearing(id:Region,members:readonly number[],now:Moment,memor
  // Now and then they are already in the middle of it.
  if(random()<.72){
   const starter=pair.find(i=>i!==first)!
-  lines.push({who:starter,text:small(id,starter,now,memory,random)},{who:first,text:reply(id,first,memory,random)})
+  lines.push({who:starter,text:small(id,starter,now,memory,random,true)},{who:first,text:reply(id,first,starter,memory,random)})
  }
  lines.push(...talk)
  const last=talk.at(-1)!.who,other=pair.find(i=>i!==last)!
  if(id==='home'&&random()<.45){
-  lines.push({who:other,text:pick(homeClosers[other]!,'home.c.'+other+'.',memory,random)},{who:last,text:pick(homeCaught,'home.x.',memory,random)})
- }else lines.push({who:other,text:pick(id==='home'?homeCaught:caught,'x.',memory,random)})
+  lines.push({who:other,text:pick(homeClosers[other]!,'home.c.'+other+'.',memory,random)},{who:last,text:noticed(id,last,memory,random)})
+ }else lines.push({who:other,text:noticed(id,other,memory,random)})
  return lines
 }
 // One neighbour telling the player something: a word about now, then a story.
