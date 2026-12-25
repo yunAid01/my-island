@@ -22,6 +22,7 @@ test('a locked save travels free and stays untouched',()=>{
  assert.equal(quote('home','city',purse,true).free,'locked');assert.equal(board('home','city',purse,true),0);assert.equal(purse.miles,90)
 })
 
-test('the sky island has an affordable crossing while return travel stays unchanged',()=>{
- const wallet={miles:10};assert.equal(quote('home','sky',wallet).price,10);assert.equal(board('home','sky',wallet),10);assert.equal(wallet.miles,0);assert.equal(quote('sky','home',wallet).free,'kind')
+test('all destinations use the fixed 20 or 30 mile fare, homeward 10 with safe return',()=>{
+ for(const id of [...ids.filter(i=>i!=='home'),'city'])assert.equal(outbound[id],id==='sky'||id==='moon'?30:20)
+ assert.equal(homeward,10);const wallet={miles:30};assert.equal(board('home','sky',wallet),30);assert.equal(wallet.miles,0);assert.equal(quote('sky','home',wallet).free,'kind')
 })

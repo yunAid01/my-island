@@ -10,10 +10,10 @@ test('each participant pays their own ticket exactly once, even on retry',()=>{
   assert.equal(fare.pay('shared-trip','ice'),true)
   assert.equal(fare.pay('shared-trip','moon'),false)
  }
- assert.deepEqual(wallets.map(w=>w.miles),[35,30,15,5])
+ assert.deepEqual(wallets.map(w=>w.miles),[30,25,10,0])
  assert.equal(fares[3].canPay('ice'),false)
  assert.equal(fares[3].pay('new-trip','ice'),false)
- assert.equal(wallets[3].miles,5)
+ assert.equal(wallets[3].miles,0)
 })
 test('insufficient or locked participants cannot charge or issue a free group ticket',()=>{
  const wallet={miles:1};let locked=false
@@ -27,5 +27,5 @@ test('insufficient or locked participants cannot charge or issue a free group ti
  assert.equal(wallet.miles,60)
  locked=false
  assert.equal(fare.pay('trip','ice'),true)
- assert.equal(wallet.miles,45)
+ assert.equal(wallet.miles,40)
 })

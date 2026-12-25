@@ -9,7 +9,7 @@ test('four consenting passengers each pay precisely once only when all reach the
  for(const c of clients.slice(0,-1)){c.arrive();tick()}
  assert.ok(clients.every(c=>c.miles===50&&c.sailed===0))
  clients.at(-1).arrive();tick(12)
- assert.ok(clients.every(c=>c.miles===35&&c.sailed===1))
+ assert.ok(clients.every(c=>c.miles===30&&c.sailed===1))
 })
 test('an insufficient or locked passenger cancels the roster with no debits',()=>{
  for(const condition of ['initial','after-accept','pier','locked']){
