@@ -21,6 +21,8 @@ export function chapterIndex(nav:HTMLElement,sheets:HTMLElement){
 export const chapterStyle=`#questPages .questIndex{display:flex;gap:7px;padding:6px 18px 4px;overflow-x:auto;scrollbar-width:thin;flex:none}
 #questPages .questIndex[hidden]{display:none}
 #questPages#questPages .questIndex button{min-height:44px;padding:6px 14px;border-radius:13px;background:#f3ead0;color:#6d5138;box-shadow:0 2px 0 #dcc69a;white-space:nowrap}
-#questPages#questPages :is(.cover button,.nextStop button,.life-evaluation summary){min-height:44px}
+#questPages#questPages :is(.cover button,.nextStop button){min-height:44px}
 #questPages .sheets>section>h3{scroll-margin-top:8px}
+#questPages .sheets>.life-evaluation>h3{display:block;transform:none;clip-path:none;color:#5d4532;background:#f3ead0;border-radius:26px;padding:12px 16px}
+#questPages .first svg{width:64px}
 `
