@@ -16,33 +16,53 @@ import {snackModel} from './snack-model.ts'
 import {marketPromenade} from './market-promenade.ts'
 import {previewStage} from './preview-stage.ts'
 import {retailMerchandise,retailPriceSign} from './retail-merchandise.ts'
+import {joiner,slope} from './house-kit.ts'
+import {litGlass} from './window-glow.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
 
 const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
-function storefront(home:T.Scene,i:0|1){
+const lampGlass=new T.CylinderGeometry(1,1,1,16)
+export function storefront(home:T.Scene,i:0|1){
  const site=shops[i],w=i?2.75:1.95,ink=i?0x326c60:0x904035
  const root=group(home,site.x/span,0,site.z/span)
  root.scale.set(1/span,1/rise,1/span)
  root.name=site.id
- const building=group(root)
- box(building,wood,0,.12,0,w*2,.24,3.2)
- box(building,ink,0,1.52,-1.32,w*2,3,.32)
+ const building=group(root),k=joiner(41+i)
+ const roof=i?[0x3f7a68,0x376d5d,0x4d8b77]:[0xd9734c,0xc8643f,0xe5875e],stone=i?0xa9a18f:0xc48a68,plaster=i?0xe9dfc2:0xffe9c4
+ k.stones(stone,0,0,-.05,w*2+.18,.26,3.06,2,.42,0x5d4a42)
+ // Back wall of dark boards, half-height sides and a proper post frame.
+ k.within(0,0,-1.32,{},()=>k.boards(ink,.24,2.72,w,.13,.3,0x3c2a26))
  for(const s of [-1,1]){
-  box(building,wood,w*s,1.55,-.85,.23,3.11,1.33)
-  box(building,wood,w*s,.71,.35,.23,1.37,2.1)
-  box(building,wood,w*s,1.93,.79,.22,2.46,.22)
-  box(building,brass,w*s,1.34,1.5,.24,.087,.11)
+  k.within(w*s,0,-.42,{},()=>{k.box(plaster,0,1.55,-.35,.17,2.6,1.1);k.box(wood,0,1.33,.25,.26,.1,2.35);for(let j=0;j<6;j++)k.box(i?0x7d5b43:0xa45a3a,s*.02,.78,-.72+j*.38,.2,1.02,.35,undefined,.08)})
+  for(const z of [-1.3,.8])k.box(wood,w*s,1.6,z,.2,2.82,.2)
+  // Curved-looking knee braces, two short sticks each.
+  k.box(wood,(w-.2)*s,2.62,.8,.1,.5,.1,{rz:s*.62});k.box(wood,w*s,2.64,.52,.1,.5,.1,{rx:.62})
+  // Iron arm and glass lantern.
   const x=(w-.43)*s
-  box(building,wood,x,2.53,.94,.045,.55,.045)
-  oval(building,0xffcb55,x,2.19,.94,.132,.184,.131)
-  box(building,brass,x,2.358,.94,.22,.091,.22)
+  k.box(0x4a3b36,x,2.72,.96,.035,.035,.32);k.box(0x4a3b36,x,2.58,1.08,.02,.26,.02)
+  k.cone(0x4a3b36,x,2.42,1.08,.13,.13);k.pole(0x4a3b36,x,2.13,1.08,.085,.04)
+  litGlass(shape(building,lampGlass,0xffcb55,x,2.25,1.08,.085,.2,.085),0xffcb55,.12,1.3)
  }
- for(let j=0;j<13;j++){
-  const a=j-6,x=(2*w+.68)*a/13,dx=(2*w+.68)/13
-  const color=i?(j%2?0x2c6659:0x478574):j%2?0xf29660:cream
-  box(building,color,x,3.18,-.56,dx+.015,.2,2.75).rotation.x=.19
-  box(building,color,x,2.928,.842,dx,.17,.102)
-  oval(building,color,x,2.846,.842,dx*.495,.098,.058)
+ k.box(wood,0,2.86,.8,w*2+.5,.17,.2);k.box(wood,0,2.86,-1.3,w*2+.5,.17,.2)
+ k.within(0,0,-.36,{},()=>k.gable({line:slope(1.42,i?1.05:1.3,5,.3),y:2.93,half:w+.42,fill:plaster,wall:w+.04,trim:wood,colors:roof,tile:i?'square':'round',step:.34,turn:true}))
+ k.valance(i?[0x2f6d60,0xf5e6c3]:[0xf29660,cream],0,2.8,.93,w*2+.3,i?15:11,.24)
+ if(i){
+  // Workshop loft: a small gabled hoist window, and planks seasoning outside.
+  k.within(-w*.68,3.2,.1,{},()=>{k.gable({line:slope(.62,.5,3,.2),y:.62,half:.62,fill:plaster,wall:.5,trim:wood,colors:roof,tile:'square',step:.26});k.box(plaster,0,.3,0,1,.68,1);k.box(wood,0,.36,.52,.56,.6,.06);k.box(wood,0,.98,.72,.09,.09,.6);k.box(0xcbb184,0,.78,.95,.02,.34,.02);k.box(0xd49a5e,0,.55,.95,.2,.14,.16)})
+  litGlass(box(building,0xffd98a,-w*.68,3.56,.66,.42,.46,.03),0xffd98a)
+  for(let j=0;j<5;j++)k.box([0xd9a566,0xc58d50,0xe3b87c][j%3]!,w+.2+.045*j,1.05+.06*(j%2),-.95+.28*j,.05,2.1-.12*j,.22,{rz:.1})
+ }else{
+  // The stack is a stout coffee cup; its steam is real chimney smoke height.
+  k.stones(0xb9694b,w*.55,3.5,-.75,.5,.72,.5,4,.24,0x5d3a30)
+  const cup=new T.LatheGeometry([[0,0],[.2,0],[.33,.16],[.37,.46],[.33,.46],[.3,.2],[0,.36]].map(([r,h])=>new T.Vector2(r!,h!)),16)
+  k.put(cup,cream,w*.55,4.22,-.75);cup.dispose()
+  const ear=new T.TorusGeometry(.13,.04,6,14);k.put(ear,cream,w*.55+.4,4.47,-.75);ear.dispose()
+  k.pole(0x6d3f2b,w*.55,4.6,-.75,.31,.03);k.pole(0xc8643f,w*.55,4.38,-.75,.345,.07)
+  // Round attic window and the morning's delivery.
+  k.within(-w*.42,3.5,.16,{},()=>{k.gable({line:slope(.52,.42,3,.2),y:.5,half:.46,fill:plaster,wall:.36,trim:wood,colors:roof,tile:'round',step:.22});k.box(plaster,0,.24,-.1,.84,.56,.92);const r=new T.TorusGeometry(.2,.045,6,18);k.put(r,wood,0,.32,.37);r.dispose()})
+  litGlass(shape(building,lampGlass,0xffd98a,-w*.42,3.82,.52,.19,.03,.19),0xffd98a).rotation.x=Math.PI/2
+  k.barrel(0xb5794a,0x6b5a50,-w-.12,1.32,.56);k.pot(0xf0e0c0,0x4d9450,0xff9a7a,w+.14,1.3,1.1)
+  k.ball(0xd9bd8c,-w-.1,.66,1.32,.17,.14,.15)
  }
  const shelf=retailShelf(building,w*1.92,[.56,1.38,2.20],.51);shelf.position.z=-1.063
  for(const level of [.56,1.38,2.20])for(const x of [-w*.58,0,w*.58])priceTag(shelf,x,level-.025,.32)
@@ -72,7 +92,8 @@ function storefront(home:T.Scene,i:0|1){
    root.add(item.root)
   }
  }
- if(i)for(const side of [-1,1])box(building,wood,.18+side*.98,3.18,1.11,.085,.09,.54)
+ for(const side of [-1,1]){k.box(wood,(i?.55:0)+side*1.2,3.17,1.2,.07,.68,.06);k.box(wood,(i?.55:0)+side*1.2,2.9,1.05,.07,.07,.36)}
+ building.add(k.bake('shop-paint-'+i))
  batch(building)
  const kind=i?'furniture':'cafe'
  root.add(retailMerchandise(kind,w))
@@ -88,7 +109,7 @@ function storefront(home:T.Scene,i:0|1){
  c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
- sign.position.set(i?.18:0,3.18,i?1.36:.93);root.add(sign)
+ sign.position.set(i?.55:0,3.17,1.27);root.add(sign)
  return root
 }
 

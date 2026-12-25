@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {box,oval,group,shape,batch} from './toys.ts'
+import {joiner,slope} from './house-kit.ts'
+import {litGlass} from './window-glow.ts'
 import {atelierMesh} from './atelier.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
 import {fishingStoreSite,shopClear,nearShopClerk} from '../world/fishing-store.ts'
@@ -32,37 +34,43 @@ function netSample(parent:T.Group,color:number,x:number,y:number,z:number){
 }
 export function fishingStoreExterior(home:T.Object3D){
  const root=group(home,fishingStoreSite.x/span,.02/rise,fishingStoreSite.z/span);root.scale.set(1/span,1/rise,1/span);root.rotation.y=Math.PI/2;root.name='fishing-store'
- const g=group(root)
- box(g,0xc9bb9b,0,-.18,0,4.02,.61,2.48)
- box(g,cream,0,1.35,-.99,3.94,2.7,.18)
+ const g=group(root),k=joiner(63),rope=0xd9c08c,post=0x7d5238
+ // Raised on harbour piles, with weatherboards and a deep shingled roof.
+ k.stones(0xa9b3b0,0,-.42,0,4.02,.5,2.5,2,.46,0x55605f)
+ k.clapboard(0xf3e3c0,.06,2.6,1.94,1.05,10,0xa89570)
+ for(const s of [-1,1])for(const z of [-1.04,1.04])k.box(post,s*1.92,1.36,z,.17,2.72,.17)
+ k.box(post,0,2.7,0,4.16,.15,2.36)
+ k.within(0,0,0,{},()=>k.gable({line:slope(1.5,1.12,6,.35),y:2.74,half:2.26,fill:0xe6d3ab,wall:1.92,trim:cream,colors:[0x33777a,0x2b686c,0x428a8b],tile:'round',step:.33,turn:true}))
  for(const s of [-1,1]){
-  box(g,0xe4cfab,s*1.86,1.35,0,.18,2.7,2.12)
-  box(g,oak,s*1.81,1.35,1.03,.16,2.7,.14)
-  box(g,ink,s*1.27,1.43,1.04,1.05,1.16,.12)
-  for(const j of [-1,1])box(g,0xa6d7d6,s*1.27+j*.235,1.43,1.116,.43,1.04,.052)
-  box(g,oak,s*1.27,.78,1.2,1.18,.105,.32)
+  for(const e of [-1,1])k.box(post,s*1.27+e*.5,1.43,1.1,.1,1.16,.14)
+  k.box(post,s*1.27,2.0,1.11,1.2,.1,.2);k.box(post,s*1.27,.8,1.2,1.24,.09,.3)
+  k.box(cream,s*1.27,1.43,1.16,.045,1.08,.04);k.box(cream,s*1.27,1.52,1.16,.92,.045,.04)
+  litGlass(box(g,0xa6d7d6,s*1.27,1.42,1.09,.94,1.1,.05),0xffe3a1,.1,.9)
+  // Lure cards and floats stand in the window.
+  for(let j=0;j<3;j++){k.ball([0xe35c48,0xf0b949,0x4a92b8][j]!,s*1.27+(j-1)*.28,.95,1.17,.075);k.pole(cream,s*1.27+(j-1)*.28,1.06,1.17,.012,.16)}
  }
- box(g,oak,0,2.72,0,4.14,.18,2.4)
- for(const side of [-1,1]){
-  const roof=group(g,0,3.03,side*.61);roof.rotation.x=side*.39
-  for(let i=-5;i<=5;i++)box(roof,i%2?0x367c7b:0x2c6869,i*.385,0,0,.38,.15,1.43)
-  box(roof,cream,0,-.10,side*.68,4.32,.14,.13)
- }
- box(g,ink,0,3.32,0,4.31,.16,.19)
- for(const side of [-1,1]){
-  for(let i=0;i<7;i++)box(g,i%2?0xe5cda2:0xf3dfb8,side*1.963,.41+i*.31,-.05,.04,.28,1.83)
-  for(const j of [-1,1])box(g,cream,side*1.27+j*.5,1.43,1.177,.064,1.16,.08)
-  box(g,cream,side*1.27,1.43,1.177,1.05,.063,.08)
-  box(g,oak,side*1.27,.74,1.19,1.14,.10,.19)
-  oval(g,brass,side*1.72,2.24,1.08,.052,.083,.052)
- }
- box(g,oak,0,.10,1.17,1.44,.17,.22)
- for(let i=-5;i<=5;i++)box(g,i%2?cream:teal,i*.37,2.55,1.25,.37,.14,.72).rotation.x=.16
- box(g,ink,0,1.22,1.019,1.31,2.27,.13)
- box(g,0x82babb,0,1.62,1.10,.95,1.05,.11)
- box(g,oak,0,.7,1.11,.96,.63,.12)
- oval(g,brass,.46,1.06,1.2,.075)
- batch(g);sign(root,'파도 낚시용품점',3.0,.51,0,2.98,1.41)
+ k.valance([teal,cream],0,2.6,1.3,4.1,13,.27);k.box(post,0,2.62,1.31,4.16,.07,.07)
+ for(const e of [-1,1])k.box(ink,e*.58,1.14,1.09,.14,2.18,.16)
+ k.box(ink,0,2.26,1.09,1.3,.14,.18)
+ for(let j=0;j<6;j++)k.box(0x3f7f80,(j-2.5)*.172,1.1,1.11,.166,2.1,.08,undefined,.05)
+ k.pole(cream,0,1.62,1.16,.31,.03,{rx:Math.PI/2});litGlass(shape(g,cylinder,0x82babb,0,1.62,1.185,.25,.02,.25),0xffe3a1,.1,.9).rotation.x=Math.PI/2
+ for(const e of [-1,1])k.box(post,e*1.1,2.98,1.58,.07,.62,.1);
+ k.ball(brass,.4,1.02,1.19,.065);k.box(oak,0,.08,1.24,1.44,.15,.34)
+ // A carved fish swims over the ridge; the trade shows from the pier.
+ k.within(0,4.2,.05,{rz:.06},()=>{
+  for(const e of [-1,1])k.pole(post,e*.42,-.32,0,.035,.5)
+  const body=new T.SphereGeometry(1,16,9);body.scale(.86,.34,.2);k.put(body,0xe98a52,0,0,0,undefined,0,p=>p.y<-.06?1.25:.92+.1*Math.sin(p.x*16));body.dispose()
+  for(const e of [-1,1])k.ball(0xd06b3c,-1.02,e*.17,0,.27,.1,.07,{rz:-e*.75})
+  k.ball(0xd06b3c,.05,.36,0,.3,.13,.05,{rz:-.2});k.ball(0xfff6e0,.55,.07,.17,.085,.085,.05);k.ball(0x2c2a35,.57,.07,.215,.04,.045,.02)
+ })
+ // Nets dry on one end wall; oars, rings and a bait barrel fill the other.
+ k.within(1.99,0,0,{ry:Math.PI/2},()=>{for(let j=-3;j<=3;j++){k.box(rope,j*.24,1.5,.03,.022,1.1,.022,{rz:.42});k.box(rope,j*.24,1.5,.05,.022,1.1,.022,{rz:-.42})}for(let j=0;j<5;j++)k.ball(j%2?0xe35c48:0xf5e6c3,-.8+j*.4,.94,.07,.08)})
+ for(const e of [0,1])k.within(-2.06,1.25,-.5+e*.3,{rx:.06*(e?1:-1)},()=>{k.pole(oak,0,0,0,.03,2.1);k.box(e?0xe35c48:teal,0,-.86,0,.05,.55,.17)})
+ const ring_=new T.TorusGeometry(.27,.075,7,20);k.put(ring_,0xfff3dc,-2.03,1.75,.55,{ry:Math.PI/2},0,p=>Math.floor(Math.atan2(p.y,p.x)/Math.PI*4+8)%2?.62:1.1);ring_.dispose()
+ k.barrel(0xa9744a,0x5a666a,1.72,1.42,.52);k.crate(0xc08a55,-1.7,0,1.42,.36,.2)
+ for(let j=0;j<5;j++)k.ball(0x9fc3cf,-1.7+(j%3-1)*.09,.37,1.42+(j%2-.5)*.13,.13,.05,.05,{ry:j})
+ g.add(k.bake('fishing-store-paint'))
+ batch(g);sign(root,'파도 낚시용품점',2.5,.5,0,3.02,1.66)
  return root
 }
 function interiorScene(){

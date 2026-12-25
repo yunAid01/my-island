@@ -19,6 +19,7 @@ import {houses,trees,places} from '../world/walk.ts'
 import {addFacadeHardware} from './facade-hardware.ts'
 import {gardenWalk} from './garden-walk.ts'
 import {litGlass} from './window-glow.ts'
+import {joiner,slope} from './house-kit.ts'
 
 // Curtains gathered to each side of the pane, tied a little below the middle.
 function drape(side:number){
@@ -35,68 +36,70 @@ const honey:CottageFinish={
  wall:0xffdfa0,wood:0x955033,trim:0xe99d5c,frost:0xfff8ef,planter:0xc77843,
  flowers:[0xffce48,0xfc6153],lights:[0xf95448,0xffe779,0xfdf8ed],berry:0xe34841,step:0xcb8850
 }
-export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageFinish=honey){
+export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageFinish=honey,yard=-1){
  const g=group(root,x,0,z)
  g.rotation.y=x<0?.16:-.16
- const roof=paint??(x<0?0xe35b44:0x269a90),{wood}=finish
- const tile=new T.Color(roof).multiplyScalar(.74).getHex()
- box(g,finish.wall,0,1,0,3.18,2,2.34)
- box(g,wood,0,.155,0,3.29,.31,2.41)
- box(g,finish.trim,0,2.06,0,3.4,.24,2.64)
- for(let i=0;i<8;i++){
-  box(g,finish.wall,0,2.13+i*.15,0,3.32-i*.374,.24,2.34)
- }
- if(paint===0xf34d90)g.add(atelierMesh('gable'))
- else for(let i=0;i<10;i++){
-  const z=-1.385+i*.308
-  shape(g,forms.roof,i%2?roof:tile,0,2.12,z,1.99,1.94,.165)
-  if(i===0||i===9)continue
-  shape(g,forms.roof,finish.frost,0,2.212,z,1.988,1.942,.156)
- }
+ const roof=paint??(x<0?0xe35b44:0x269a90),{wood}=finish,rose=paint===0xf34d90
+ const shade=(c:number,by:number)=>new T.Color(c).multiplyScalar(by).getHex()
+ const k=joiner(yard+7+(roof%89))
+ g.userData.paint={roof,wall:finish.wall}
+ // Plaster over a timber frame, on a course of field stones.
+ k.stones(shade(finish.step,.94),0,0,0,3.3,.32,2.44,2,.4,shade(wood,.7))
+ k.clapboard(finish.wall,.3,1.72,1.59,1.17,7,shade(finish.wall,.72))
+ for(const s of [-1,1])for(const e of [-1,1])k.box(wood,1.56*s,1.13,1.15*e,.15,1.78,.15)
+ k.box(finish.trim,0,2.04,0,3.42,.2,2.6)
+ for(let j=-4;j<=4;j++)k.box(wood,j*.4,1.93,1.27,.1,.1,.14)
+ const line=slope(1.98,1.42,7,.22),tile=yard%2?'square' as const:'round' as const
+ if(rose){for(let i=0;i<8;i++)k.box(finish.wall,0,2.13+i*.15,0,3.32-i*.374,.24,2.34);g.add(atelierMesh('gable'))}
+ else k.gable({line,y:2.12,half:1.54,fill:finish.wall,wall:1.15,trim:finish.trim,colors:[roof,shade(roof,.82),shade(roof,1.14)],tile,step:.3})
  for(const s of [-1,1]){
-  box(g,wood,1.49*s,1.15,1.18,.119,1.89,.11)
-  box(g,wood,1.04*s,.736,1.433,.89,.151,.23)
-  box(g,finish.trim,1.04*s,.79,1.531,.933,.062,.096)
-  if(paint===0xf34d90)continue
-  for(let j=0;j<4;j++){
-   const u=s*(.76+j*.17)
-   shape(g,forms.leaf,0x3c8950,u,.8,1.43,.23,.25,.21)
-   oval(g,finish.flowers[j%finish.flowers.length]!,u,.931+.05*(j%2),1.472,.072)
+  k.box(wood,1.04*s,.736,1.42,.89,.13,.2);k.box(finish.trim,1.04*s,.8,1.531,.933,.06,.07)
+  for(const e of [-1,1])k.box(wood,(1.04+e*.32)*s,.6,1.33,.07,.2,.24,{rx:.35})
+  if(rose)continue
+  for(let j=0;j<5;j++){
+   const u=s*(.74+j*.15)
+   k.ball(j%2?0x3c8950:0x55a04f,u,.86,1.42,.1,.11,.09)
+   k.ball(finish.flowers[j%finish.flowers.length]!,u,.96+.05*(j%2),1.46,.062)
   }
  }
- oval(g,wood,0,2.52,1.18,.342,.41,.08)
- litGlass(oval(g,0xffda77,0,2.52,1.24,.277,.335,.06),0xffda77)
- box(g,wood,0,2.52,1.295,.55,.043,.042)
- box(g,wood,0,2.52,1.295,.042,.68,.042)
- for(let j=0;j<5;j++){
-  oval(g,0x34784a,.18*Math.cos(j*1.257),1.17+.2*Math.sin(j*1.257),1.386,.109,.119,.043)
- }
- oval(g,finish.berry,0,.961,1.443,.076)
- box(g,wood,1,3,-.43,.48,1.05,.49)
- box(g,0xffc98c,1,3.54,-.43,.6,.15,.62)
- box(g,wood,0,.79,1.207,.98,1.6,.16)
- box(g,roof,0,.78,1.313,.79,1.44,.074)
- oval(g,0xffd652,.26,.69,1.39,.073)
- box(g,finish.step,0,.1,1.49,1.28,.2,.5)
- box(g,roof,0,.206,1.546,.843,.024,.282)
- // Wall sconce mounted to the door frame.
- box(g,wood,-.544,1.56,1.298,.182,.072,.316)
+ // Attic light with a turned surround.
+ const ring=new T.TorusGeometry(.31,.05,6,22);ring.scale(1,1.2,1)
+ k.put(ring,wood,0,2.52,1.25);ring.dispose()
+ litGlass(oval(g,0xffda77,0,2.52,1.2,.29,.35,.06),0xffda77)
+ k.box(wood,0,2.52,1.275,.56,.04,.04);k.box(wood,0,2.52,1.275,.04,.68,.04)
+ // Door of upright boards, with a leaf wreath and a small lantern shelf.
+ for(const s of [-1,1])k.box(wood,s*.455,.8,1.23,.12,1.62,.18)
+ k.box(wood,0,1.6,1.23,1.04,.13,.2)
+ for(let j=0;j<5;j++)k.box(roof,(j-2)*.158,.8,1.3,.152,1.42,.07,undefined,.05)
+ for(const y of [.36,1.36])k.box(shade(roof,.78),0,y,1.34,.72,.07,.02)
+ k.ball(0xffd652,.27,.69,1.37,.06)
+ for(let j=0;j<11;j++){const a=j*.571;k.ball(j%2?0x34784a:0x4b935a,.19*Math.cos(a),1.13+.2*Math.sin(a),1.37,.085,.05,.035,{rz:a+.8})}
+ for(const [u,v] of [[0,.93],[.12,.98],[-.12,.98]] as const)k.ball(finish.berry,u,v,1.4,.045)
+ // A brick stack with a soot-dark lip.
+ k.stones(shade(finish.trim,.86),1,2.45,-.43,.5,1.02,.5,6,.24,shade(wood,.75))
+ k.box(shade(finish.trim,1.08),1,3.51,-.43,.64,.13,.64);k.pole(shade(wood,.6),1,3.62,-.43,.14,.14)
+ k.box(finish.step,0,.1,1.49,1.28,.2,.5);k.box(roof,0,.206,1.546,.843,.024,.282)
+ k.box(wood,-.544,1.56,1.33,.13,.06,.26)
  litGlass(box(g,0xffdf87,-.544,1.436,1.419,.154,.218,.15),0xffdf87,.06,1.25)
- for(const h of [1.328,1.55])box(g,0x634234,-.544,h,1.419,.195,.04,.19)
+ for(const h of [1.328,1.55])k.box(0x634234,-.544,h,1.419,.195,.04,.19)
  for(const s of [-1,1]){
-  box(g,wood,s*1.04,1.15,1.2,.77,.88,.12)
-  litGlass(box(g,0xffef98,s*1.04,1.15,1.29,.61,.72,.08),0xffef98)
-  for(const [j,e] of [-1,1].entries())litGlass(shape(g,drapes[j]!,0xfff1df,s*1.04+e*.3,1.15,1.331),0xfff1df,.05,.34)
-  box(g,wood,s*1.04,1.15,1.35,.05,.72,.055)
-  box(g,wood,s*1.04,1.15,1.35,.65,.05,.055)
-  box(g,finish.planter,s*1.04,.7,1.37,.85,.13,.27)
+  for(const e of [-1,1])k.box(wood,s*1.04+e*.345,1.15,1.24,.09,.88,.16)
+  k.box(wood,s*1.04,1.56,1.25,.86,.1,.2)
+  litGlass(box(g,0xffef98,s*1.04,1.15,1.23,.62,.74,.06),0xffef98)
+  for(const [j,e] of [-1,1].entries())litGlass(shape(g,drapes[j]!,0xfff1df,s*1.04+e*.3,1.15,1.27),0xfff1df,.05,.34)
+  k.box(wood,s*1.04,1.15,1.3,.045,.74,.045);k.box(wood,s*1.04,1.15,1.3,.62,.045,.045)
  }
  for(let i=0;i<10;i++){
   const u=i*.35-1.575
-  box(g,wood,u,1.93,1.313,.017,.26,.032)
+  k.box(wood,u,1.9,1.35,.014,.13,.014)
   const bulb=finish.lights[i%finish.lights.length]!
-  litGlass(oval(g,bulb,u,1.81,1.318,.071),bulb,.04,.8)
+  litGlass(oval(g,bulb,u,1.81,1.35,.06),bulb,.04,.8)
  }
+ // What the owner keeps under the eaves.
+ if(yard%3===0){k.woodpile(0x9b6240,0xe9bd84,-1.86,.35,Math.PI/2);k.barrel(0xb5794a,0x6b5a50,1.84,.55,.5)}
+ if(yard%3===1){k.pot(0xc9784e,0x4d9450,finish.flowers[0]!,-1.84,.75,1.15);k.pot(0x5b94a5,0x4d9450,finish.flowers[1]!,-1.86,.3,.9);k.crate(0xc08a55,1.86,0,.35,.36,.15)}
+ if(yard%3===2){k.crate(0xc08a55,-1.86,0,.3,.38,.2);k.crate(0xb57c4c,-1.84,.38,.32,.28,-.2);k.pot(0xd4956a,0x5a9c4e,finish.flowers[0]!,1.86,.6,1.2)}
+ g.add(k.bake('cottage-paint'))
  addFacadeHardware(g,'home',wood)
  return g
 }

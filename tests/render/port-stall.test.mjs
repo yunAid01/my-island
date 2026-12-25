@@ -9,7 +9,7 @@ test('one distinct stall per island, leaving both walking lanes open',()=>{
   const g=new Group()
   portStall(g,id,0)
   assert.equal(g.children.length,1)
-  const box=new Box3().setFromObject(g)
+  const box=new Box3().setFromObject(g,true)
   assert.ok(box.min.x>1.53,id)
   const parts=[]
   g.traverse(o=>{if(o.isMesh)parts.push([...o.position.toArray(),...o.scale.toArray()])})

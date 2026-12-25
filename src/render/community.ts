@@ -1,7 +1,7 @@
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
-import {dwelling} from './dwellings.ts'
+import {dwelling,landing} from './dwellings.ts'
 import {resident} from './residents.ts'
 import {islandFolk} from './island-folk.ts'
 import {monster} from './monster.ts'
@@ -41,12 +41,12 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     const house=group(houses,x/span,(high+.05)/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)
     dwelling(house,id,i)
-    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x696e9c:0x805340
+    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
     const depth=high-low+.27
-    box(house,stone,0,-depth/2,0,3.02,depth,2.46)
+    landing(house,id,depth,i)
     for(let j=0;j<4;j++){
      const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
-     box(house,j%2?stone:0xdbaf87,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
+     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
     }
    }
    // Home residents use the interactive human rigs in neighbors.ts.
