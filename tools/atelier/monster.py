@@ -1,14 +1,14 @@
 """blender -b -t 4 -noaudio -P tools/atelier/monster.py -- [editable .blend path]"""
-import base64
-import json
 import math
 import struct
 import sys
-import zlib
 from pathlib import Path
 
 import bpy
 import bmesh
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode=True
+from grouped import write_monsters
 
 # Stations in game space. Height, half-width, rear and breast or chin,
 # then optional lateral offset. The left and right cheek planes are broad
@@ -58,7 +58,7 @@ def form(name, rings, power=1, sides=10, smooth=True):
         data.extend(round(254*(f-lo)/(hi-lo)) for f,(lo,hi) in zip(point,bounds))
     for tri in result.loop_triangles:
         data.extend(struct.pack('<3H',*tri.vertices))
-    library[name] = base64.b64encode(zlib.compress(data,9)).decode('ascii')
+    library[name] = data
     evaluated.to_mesh_clear()
     index = len(library)-1
     obj.location = ((index%5)*3, (index//5)*3, 0)
@@ -103,6 +103,6 @@ form('claw',[(-1,.81,-.86,.85),(-.85,1,-1,.99),(-.48,1,-.94,1),
 form('shield',[(-1,.12,.1,.6),(-.72,.59,-.45,.77),(.04,.91,-.96,1),
                (.43,1,-1,.81),(.87,.82,-.83,.29),(1,.32,-.36,.2)],.69)
 out=Path(__file__).resolve().parents[2]/'src/render/monster-data.ts'
-out.write_text('// Blender · tools/atelier/monster.py\nexport const moulds='+json.dumps(library,indent=1)+' as const\n',encoding='utf8')
+write_monsters(out,library)
 if '--' in sys.argv and len(sys.argv)>sys.argv.index('--')+1:
     bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1])

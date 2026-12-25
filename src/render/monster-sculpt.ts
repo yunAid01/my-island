@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {byteView,decodeZlib,readUint16Array,unpackSignedBytes} from './binary-mesh.ts'
+import {byteView,readUint16Array,unpackSignedBytes} from './binary-mesh.ts'
+import {decodeMonster} from './monster-binary.ts'
 import {moulds} from './monster-data.ts'
 
 type Mould=keyof typeof moulds
@@ -8,7 +9,7 @@ const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export function form(id:Mould){
  const ready=sources.get(id)
  if(ready)return ready
- const packed=decodeZlib(moulds[id])
+ const packed=decodeMonster(moulds[id])
  const bytes=byteView(packed)
  const n=bytes.getUint16(0,true)*3
  const points=unpackSignedBytes(packed,2,n)

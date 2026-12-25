@@ -3,6 +3,7 @@ import * as T from 'three'
 import {relaxNormals} from './grove-normals.ts'
 import {byteView,decodeMesh,readUint16Array} from './binary-mesh.ts'
 import {enamel as originals} from './atelier-data.ts'
+import {decodeAtelierGroup} from './atelier-groups.ts'
 import {holiday} from './festive-data.ts'
 import {meadow} from './meadow-data.ts'
 import {teatime} from './teatime-data.ts'
@@ -18,7 +19,7 @@ const metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalnes
 export function atelierGeometry(name:Part){
  const ready=cache.get(name)
  if(ready)return ready
- const data=decodeMesh(enamel[name])
+ const payload=enamel[name],data=typeof payload==='string'?decodeMesh(payload):decodeAtelierGroup(payload)
  const v=byteView(data)
  const count=v.getUint16(0,true),size=v.getUint32(2,true),swatches=v.getUint8(6)
  let at=7

@@ -7,6 +7,7 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes, festive
 from pack import pack
+from grouped import read_grouped, write_grouped
 winter='--festive' in sys.argv
 garden='--meadow' in sys.argv
 plaza='--plaza' in sys.argv
@@ -100,10 +101,9 @@ elif winter:
 else:
     if only:
         # Replace just the named parts; every other mesh keeps its committed bytes.
-        text=file.read_text(encoding='utf8')
-        kept=json.loads(text[text.index('{'):text.rindex('}')+1])
+        kept=read_grouped(file)
         assets={name:(kept[name] if name in kept and name not in only else assets[name]) for name in sections if name in kept or name in only}
-    file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
+    write_grouped(file,assets)
 if not plaza and not garden and '--' in sys.argv and not sys.argv[sys.argv.index('--')+1].startswith('--'):
     # Place editable parts around a curved path, still grouped by function.
     placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
