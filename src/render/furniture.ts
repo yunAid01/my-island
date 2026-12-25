@@ -174,11 +174,18 @@ export function furnitureModel(parent:T.Object3D,index:number){
  return node
 }
 
-const border=new T.RingGeometry(.912,1,48).rotateX(-Math.PI/2)
-const highlight=new T.MeshBasicMaterial({color:0xffdd64})
+// A rounded square under the chosen piece, its corners the same at any size.
+function markerShape(w:number,d:number){
+ const outline=(p:T.Shape|T.Path,x:number,z:number,r:number)=>{p.moveTo(-x+r,-z);p.lineTo(x-r,-z);p.quadraticCurveTo(x,-z,x,-z+r);p.lineTo(x,z-r);p.quadraticCurveTo(x,z,x-r,z);p.lineTo(-x+r,z);p.quadraticCurveTo(-x,z,-x,z-r);p.lineTo(-x,-z+r);p.quadraticCurveTo(-x,-z,-x+r,-z);return p}
+ const shape=outline(new T.Shape(),w/2+.17,d/2+.17,.36) as T.Shape
+ shape.holes.push(outline(new T.Path(),w/2+.06,d/2+.06,.27))
+ return new T.ShapeGeometry(shape,8).rotateX(-Math.PI/2)
+}
+const markers=new Map<string,T.BufferGeometry>()
+const highlight=new T.MeshBasicMaterial({color:0xfff6d8,side:T.DoubleSide})
 export function indoorPieces(parent:T.Object3D){
  const models=new Map<number,T.Group>()
- const ring=new T.Mesh(border,highlight)
+ const ring=new T.Mesh<T.BufferGeometry,T.Material>(new T.BufferGeometry(),highlight)
  ring.visible=false
  parent.add(ring)
  const slides=new Map<T.Group,{start:T.Vector3,end:T.Vector3,angle:number,spin:number,age:number}>()
@@ -204,7 +211,9 @@ export function indoorPieces(parent:T.Object3D){
    desks.get(model)?.forEach((g,i)=>g.visible=desk===i)
    if(key===selected){
     const {w,d}=furnishings[index]!
-    ring.scale.set(w*.61,1,d*.64)
+    const size=w+'x'+d
+    if(!markers.has(size))markers.set(size,markerShape(w,d))
+    ring.geometry=markers.get(size)!
     ring.position.set(x,.106,z)
     ring.rotation.y=angle
     ring.visible=true

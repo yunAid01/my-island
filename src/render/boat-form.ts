@@ -28,7 +28,7 @@ export function yard(){
  }
  return {
   put,
-  slab:(paint:Paint,at:V,size:V,round=.05,turn?:Turn)=>put(new RoundedBoxGeometry(size[0],size[1],size[2],2,Math.min(round,...size.map(s=>s*.48))),paint,at,turn),
+  slab:(paint:Paint,at:V,size:V,round=.05,turn?:Turn)=>put(slabGeometry(size,round),paint,at,turn),
   tube:(paint:Paint,points:readonly V[],r:number,sides=8,closed=false)=>{
    if(points.length===2)points=[points[0]!,[(points[0]![0]+points[1]![0])/2,(points[0]![1]+points[1]![1])/2,(points[0]![2]+points[1]![2])/2],points[1]!]
    put(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(vec),closed,'centripetal'),Math.max(4,points.length*4),r,sides,closed),paint)
@@ -43,6 +43,24 @@ export function yard(){
    return mesh
   }
  }
+}
+// Turn a skin the right way out: shadows are nudged along its normals, so an
+// inside-out panel would shade itself.
+export function outward(g:T.BufferGeometry,way:(x:number,y:number,z:number)=>V){
+ const p=g.getAttribute('position'),n=g.getAttribute('normal');let sum=0
+ for(let i=0;i<p.count;i++){const d=way(p.getX(i),p.getY(i),p.getZ(i));sum+=n.getX(i)*d[0]+n.getY(i)*d[1]+n.getZ(i)*d[2]}
+ if(sum<0){
+  const at=g.index!;for(let i=0;i<at.count;i+=3){const a=at.getX(i);at.setX(i,at.getX(i+1));at.setX(i+1,a)}
+  for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i))
+ }
+ return g
+}
+const slabs=new Map<string,T.BufferGeometry>()
+function slabGeometry(size:V,round:number){
+ const r=Math.min(round,...size.map(s=>s*.48)),key=[...size,r].map(v=>v.toFixed(4)).join()
+ let g=slabs.get(key)
+ if(!g){g=new RoundedBoxGeometry(size[0],size[1],size[2],2,r);if(slabs.size>400)slabs.clear();slabs.set(key,g)}
+ return g
 }
 // A skin stretched over any u,v rule.
 export function sheet(rows:number,cols:number,point:(u:number,v:number)=>V){
@@ -81,12 +99,12 @@ export function buildHull(y:ReturnType<typeof yard>,lines:Lines,bands:readonly B
  // Every colour is its own strip of planking, so a stripe has a true edge.
  bands.forEach(([paint,upTo],i)=>{
   const low=(u:number)=>i?bands[i-1]![1](u):keel(u)
-  for(const s of [-1,1])y.put(sheet(30,upTo(.5)-low(.5)<.12?2:9,(u,v)=>{const up=low(u)+(upTo(u)-low(u))*v**(i?1:1.5);return [s*wide(u,up),up,z(u,height(u,up))]}),paint)
+  for(const s of [-1,1])y.put(outward(sheet(30,upTo(.5)-low(.5)<.12?2:9,(u,v)=>{const up=low(u)+(upTo(u)-low(u))*v**(i?1:1.5);return [s*wide(u,up),up,z(u,height(u,up))]}),()=>[s,0,0]),paint)
  })
  const paint=(_x:number,h:number)=>bands.find(([,upTo])=>h<upTo(0))?.[0]??bands.at(-1)![0]
  const inner=(u:number,h:number)=>Math.max(.004,wide(u,h)-.075)
  for(const s of [-1,1])y.put(sheet(24,2,(a,v)=>{const u=.015+a*.945,up=rim(u)+(deck-rim(u))*v;return [s*inner(u,up),up,z(u,height(u,up))]}),inside)
- y.put(sheet(24,8,(a,v)=>{const u=.015+a*.945;return [(v*2-1)*inner(u,deck),deck,z(u,height(u,deck))]}),deckPaint)
+ y.put(outward(sheet(24,8,(a,v)=>{const u=.015+a*.945;return [(v*2-1)*inner(u,deck),deck,z(u,height(u,deck))]}),()=>[0,1,0]),deckPaint)
  if(seam!==undefined)seams(y,seam,.19,u=>inner(u,deck),(u,x)=>[x,deck,z(u,height(u,deck))],.02,.95)
  for(const [u,color] of [[0,paint],[.016,inside]] as const)y.put(sheet(8,8,(a,v)=>{const low=color===inside?deck:keel(0),up=low+(rim(0)-low)*a;return [(v*2-1)*wide(0,up),up,z(u,1)]}),color)
  const side=(s:number)=>Array.from({length:12},(_,i):V=>{const u=i/11*.995;return [s*Math.max(0,wide(u,rim(u))-.03),rim(u)+.012,z(u,1)]})

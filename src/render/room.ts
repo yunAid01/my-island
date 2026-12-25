@@ -16,10 +16,10 @@ import {roomActivities} from './room-activities.ts'
 const css=`
 #game:not(.indoors) .roomPlay,#game.decorating .roomPlay{display:none}
 #roomLeave{position:absolute;top:max(4vh,env(safe-area-inset-top));left:4vw;background:#16695e;color:#fff9ec}
-#roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#37231de6;color:#fff4cd;text-align:center;padding:10px 18px;border-radius:21px;line-height:1.5;word-break:keep-all;pointer-events:none}
+#roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#fffaea;color:#5f4636;box-shadow:0 3px 0 #d8c096;font-weight:700;text-align:center;padding:10px 18px;border-radius:16px;line-height:1.5;word-break:keep-all;pointer-events:none}
 #roomExtra{position:absolute;right:4vw;bottom:calc(6vh + 57px);background:#ffe19b;color:#684022}
 #roomControls{position:absolute;right:4vw;top:max(calc(4vh + 120px),calc(env(safe-area-inset-top) + 120px));display:flex;align-items:center;gap:6px}
-#roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:18px;color:#674529}
+#roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:12px;color:#674529}
 #game.indoors .fieldActions{display:flex}
 @media(max-width:720px){
  #roomControls{top:max(calc(4vh + 168px),calc(env(safe-area-inset-top) + 168px))}
@@ -34,6 +34,17 @@ const css=`
  #roomExtra{bottom:calc(6vh + 45px)}
 }
 `
+// A lit stage in the dark: warm behind the room, falling off to the edges.
+function backdrop(){
+ const n=64,data=new Uint8Array(n*n*4),near=new T.Color(0x8a6350),far=new T.Color(0x2f2230),mix=new T.Color()
+ for(let i=0;i<n*n;i++){
+  const d=Math.hypot(i%n/(n-1)-.5,(Math.floor(i/n)/(n-1)-.52)*.9)*1.75
+  mix.copy(near).lerp(far,T.MathUtils.smoothstep(d,.1,1)).convertLinearToSRGB()
+  data.set([mix.r*255,mix.g*255,mix.b*255,255],i*4)
+ }
+ const map=new T.DataTexture(data,n,n);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
 // The editor sees the full cutaway. Walking and activity shots use the same
 // perspective lens so changing focus moves the viewer through real space.
 export function roomCamera(camera:T.PerspectiveCamera){
@@ -83,7 +94,7 @@ export function roomCamera(camera:T.PerspectiveCamera){
 
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
- room.background=new T.Color(0x453333)
+ room.background=backdrop()
  const view=roomCamera(camera)
  const sun=new T.DirectionalLight(0xffe1b8,2.3)
  sun.position.set(-7,13,6)
@@ -104,7 +115,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let pieces:RoomPiece[]=[],desk=1,level=0,offset=0,starry=false
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
- const play=indoorPlay(notice)
+ const play=indoorPlay(notice,undefined,()=>night())
  const editor=roomEditor(hud,reset,(d,selected)=>{
   pieces=d.pieces??[]
   desk=d.desk??1
@@ -288,7 +299,11 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const dark=!editing&&(night()||starry)
   sun.intensity=T.MathUtils.damp(sun.intensity,dark?.42:2.3,5,dt)
   windowLight.intensity=dark?.38:.79
-  ambient.intensity=dark?.63:1.27
+  const patches=layout.root.getObjectByName('window-sun')
+  if(patches)patches.visible=!dark&&!night()
+  ambient.intensity=dark?.86:1.27
+  // Evening light is dusk blue above and lamp-warm below, not grey.
+  ambient.color.setHex(dark?0xb9b6e6:0xfff7ec);ambient.groundColor.setHex(dark?0xd98a5c:0xffc295)
   if(editing||document.querySelector('dialog[open]'))return 0
   const p=actor!.position
   if(tray.opened())return 0

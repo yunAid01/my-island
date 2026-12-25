@@ -4,6 +4,7 @@ import {visitShop} from './shop-crew.ts'
 import {bottaHomes} from '../world/botta-village.ts'
 import {atStore,duty,order,price,shops} from '../world/high-street.ts'
 import {buyDecor,decorShop} from '../world/village-decor.ts'
+import {furnitureThemes} from '../world/theme-furniture.ts'
 import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Friendship} from '../world/conversation.ts'
@@ -145,7 +146,7 @@ function displayCase(){
  }
  return {select,mount:(host:HTMLElement)=>stage.mount(host),turn:()=>{if(item)item.rotation.y+=Math.PI/2;stage.render(scene,lens)}}
 }
-const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기']
+const uses=['앉아 기대기','화분에 물 주기','조명 켜기','걸터앉기','물고기 밥 주기','음악 듣기','컴퓨터 사용하기','피아노 연주하기','누워서 자기','앉아 쉬기','직접 만든 간식 먹기','수확물 맡기기','옷 갈아입기','러그 뒤집기','커튼 여닫기','과일 꺼내 먹기','작물로 간식 만들기','물 틀기','방송 보기','눈 내리기','오르골 감기','앉아서 운동하기','달리기','덤벨 구경하기','통통 튕기기','책 구경하기','기대어 앉기','불 켜기','몸 담그기','물 틀기','수건 고르기','문 여닫기','빵 굽기','간식 구경하기','빙글 앉기','마주 앉기','불 쬐기']
 type Service={chapters:()=>number,stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,meet:Friendship,snack:(kind:'tea'|'cookie')=>void,reset:()=>void,decorate:()=>void,enter:(shop:'cafe'|'furniture')=>void}
 export function highStreet(home:T.Scene,ctx:Service){
  const cafe=storefront(home,0)
@@ -166,6 +167,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet .photoShelf svg{width:100%;height:100%;display:block}
  #highStreet .photoShelf button:hover{background:#fff0c4}
  #highStreet .photoShelf button[aria-pressed=true]{background:#ffd66b}
+ #highStreet .kinds{gap:4px;margin:4px 0 0}#highStreet .kinds button{font-size:13px;padding:7px 10px;min-height:36px;border-radius:12px}#highStreet .kinds button[aria-pressed=true]{background:#f0a23a}
  #highStreet .row{display:flex;gap:6px;align-items:center;justify-content:center;margin:7px 0;flex-wrap:wrap}
  #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
@@ -211,17 +213,23 @@ export function highStreet(home:T.Scene,ctx:Service){
    tab.setAttribute('aria-pressed',String(!j===inside))
   }
   button(tabs,'돌려 보기',()=>preview!.turn())
+  const theme=inside?furnitureThemes.find(t=>i>=t.from&&i<t.to)!:undefined
+  if(theme){
+   const kinds=row();kinds.className='row kinds'
+   for(const t of furnitureThemes)button(kinds,t.name,()=>{status.textContent='';catalog(true,t.from)}).setAttribute('aria-pressed',String(t===theme))
+  }
   // The whole shelf at a glance, as photographs of the very models on sale.
   const shelf=document.createElement('div')
   shelf.className='photoShelf';shelf.setAttribute('role','group');shelf.setAttribute('aria-label','사진으로 고르기')
   list.forEach((v,j)=>{
+   if(theme&&(j<theme.from||j>=theme.to))return
    const b=button(shelf,'',()=>{status.textContent='';catalog(inside,j)})
    b.innerHTML=inside?furniturePhoto(j):propPhoto(decorShop[j]!.kind)
    b.title=v.name
    b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(j===i))
   })
   body.append(shelf)
-  const picked=shelf.children[i] as HTMLElement
+  const picked=shelf.children[i-(theme?.from??0)] as HTMLElement
   shelf.scrollLeft=picked.offsetLeft-(shelf.clientWidth-picked.offsetWidth)/2
   preview.mount(body)
   preview.select(inside,i)

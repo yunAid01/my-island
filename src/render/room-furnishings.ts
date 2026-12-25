@@ -54,6 +54,41 @@ function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
  return (choice:number)=>slot.children.forEach((toy,i)=>toy.visible=i+1===choice)
 }
 
+// Light falls through the two windows and lies on the boards; corners and the
+// foot of every wall keep a soft shade.
+const patchMaterial=(()=>{
+ const data=new Uint8Array(64*64*4)
+ for(let i=0;i<4096;i++){
+  const u=(i%64+.5)/64,v=(Math.floor(i/64)+.5)/64,soft=(a:number)=>T.MathUtils.smoothstep(Math.min(a,1-a),.02,.13)
+  const bar=T.MathUtils.smoothstep(Math.abs(u-.5),.02,.055)*T.MathUtils.smoothstep(Math.abs(v-.5),.02,.055)
+  data.set([255,255,255,Math.round(255*soft(u)*soft(v)*bar)],i*4)
+ }
+ const map=new T.DataTexture(data,64,64);map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return new T.MeshBasicMaterial({map,color:0xffdf9c,transparent:true,opacity:.34,blending:T.AdditiveBlending,depthWrite:false})
+})()
+const cornerMaterial=(()=>{
+ const data=new Uint8Array(4*32*4)
+ for(let i=0;i<128;i++)data.set([255,255,255,Math.round(150*(1-Math.floor(i/4)/31)**2.2)],i*4)
+ const map=new T.DataTexture(data,4,32);map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return new T.MeshBasicMaterial({map,color:0x4a2422,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide})
+})()
+function roomShade(room:T.Object3D,width:number,depth:number){
+ const g=group(room);g.name='room-shade'
+ const plane=(w:number,h:number,x:number,y:number,z:number,rx:number,ry:number,rz:number)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),cornerMaterial);m.position.set(x,y,z);m.rotation.set(rx,ry,rz,'YXZ');g.add(m)}
+ const w=width/2-.1,d=depth/2
+ // Floor along the walls, then the upright corners.
+ plane(width-.3,1.1,0,.012,-d+.65,-Math.PI/2,Math.PI,0)
+ for(const s of [-1,1]){plane(depth-.2,.95,s*(w-.48),.0125,0,-Math.PI/2,s*Math.PI/2,0);plane(3.9,1.05,s*(w-.53),2,-d+.105,0,0,s*Math.PI/2)}
+}
+function sunPatches(room:T.Object3D,width:number,depth:number){
+ const g=group(room);g.name='window-sun'
+ for(const s of [-1,1]){
+  const m=new T.Mesh(new T.PlaneGeometry(2.1,2.9),patchMaterial);m.name='sun-patch'
+  const p=m.geometry.getAttribute('position');for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)-p.getY(i)*.34)
+  m.rotation.x=-Math.PI/2;m.position.set(s*(width/2-2.4)+.7,.054,-depth/2+3.6);m.renderOrder=2;g.add(m)
+ }
+ return g
+}
 export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  const shell=group(room)
  const {width,depth,bed,dresser}=plan
@@ -113,6 +148,8 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  if(!plan.room)box(shell,0xb47545,bed.x-1.44,1.42,bed.z+.58,.93,.12,1.23)
  if(!plan.room)for(const s of [-1,1])box(shell,0x975633,bed.x-1.66,1.251,bed.z+.58+s*.4,.46,.09,.084).rotation.z=.53
  batch(shell)
+ roomShade(room,width,depth)
+ sunPatches(room,width,depth)
  const bedside=plan.room?undefined:shelf(room,'bedside',bed.x-1.44,1.48,bed.z+.58)
  const cabinet=plan.room?undefined:shelf(room,'cabinet',dresser.x+.81,1.2,dresser.z+.11)
  return (d:RoomDecor)=>{

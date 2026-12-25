@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {extraFurniture} from '../world/appliances.ts'
 import {batch,box,group,shape} from './toys.ts'
+import {themeFurniture,themeStart} from '../world/theme-furniture.ts'
+import {themeBuilds} from './theme-furniture.ts'
 import {carve} from './carvings.ts'
 
 type Motion=(amount:number,t:number,dt:number)=>void
@@ -362,8 +364,9 @@ const builds=[bed,chair,dining,dresser,wardrobe,rug,curtains,fridge,counter,sink
 export function applianceModel(parent:T.Object3D,index:number){
  const node=group(parent),base=group(node)
  node.name='furniture-'+index
- const pose=builds[index-8]!(node,base,extraFurniture[index-8]!.color)
- batch(base)
+ const themed=index-themeStart
+ const pose=themed>=0?themeBuilds[themed]!(node,themeFurniture[themed]!.color):builds[index-8]!(node,base,extraFurniture[index-8]!.color)
+ if(themed<0)batch(base)
  motion.set(node,{pose,phase:0})
  pose(0,0,0)
  return node
