@@ -1,3 +1,4 @@
+import {releaseRemote} from './atlas-resources.ts'
 import {expeditionScale,spanFor} from '../world/scale.ts'
 import {waymarks} from './island-roads.ts'
 import {islandForest} from './island-forest.ts'
@@ -45,16 +46,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  const panel=el('atlas'),canvas=el('view')
  const visible=()=>!panel.hidden
  function clear(){
-  remote.traverse(o=>{
-   if(o instanceof T.Mesh){
-    if(o instanceof T.InstancedMesh){
-     o.dispose()
-     if(o.userData.ownGeometry||o.userData.owned)o.geometry.dispose()
-     if(o.userData.owned||o.userData.ownMaterial)o.material.dispose()
-    }
-    else {o.geometry.dispose();o.material.dispose()}
-   }
-  })
+  releaseRemote(remote)
   visit=()=>'';verge=undefined
   forest.clear()
   remote.clear()

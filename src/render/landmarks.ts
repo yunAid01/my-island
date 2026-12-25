@@ -8,7 +8,8 @@ import {coast} from '../world/home.ts'
 import * as T from 'three'
 import {height,type Region} from '../world/terrain.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
-import {batch,box,group,oval,shape} from './toys.ts'
+import {batch,group,oval,shape} from './toys.ts'
+import {ancientTrunk,basalt,boulderGeometry,lunarHalt,pyramid,trunkStair} from './island-monuments.ts'
 
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const span=spanFor(id)
@@ -24,7 +25,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  const cone=new T.ConeGeometry(1,1,6)
  const pillar=new T.CylinderGeometry(.78,1,1,7)
- const boulder=new T.DodecahedronGeometry(1,0)
+ const boulder=id==='moon'?boulderGeometry():new T.DodecahedronGeometry(1,0)
  const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
   // Consume the same random draws even when a prop is outside the visible set.
@@ -44,9 +45,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    if(i%5===0)for(let j=-1;j<=1;j++)shape(g,pillar,j?0x93dcf7:0xdcbbff,j*.097,.34,0,.11,.94-.32*Math.abs(j),.1).rotation.z=-j*.42
   }
   const station=at(-5.9,-4,true)
-  shape(station,pillar,0x52445f,0,1.31,0,.57,2.72,.57)
-  for(let j=-3;j<=3;j++)box(station,j%2?0xcfcae6:0x806fc2,j*.35,2.61+j*j*.09,0,.37,.163,1.68).rotation.z=j*.4
-  box(station,0xffc462,0,3.1,0,.062,1.2,.068)
+  lunarHalt(station)
   batch(root);return
  }
  const pine=(x:number,z:number,size:number)=>{
@@ -76,22 +75,20 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const a=i*2.4,r=6+rnd()*4,x=r*Math.cos(a),z=r*Math.sin(a)
    if(nearHome(x,z)||height(id,x,z,seed)<-.2)continue
    const g=at(x,z)
-   for(let j=-1;j<=1;j++)shape(g,pillar,j===0?0x352737:0x533647,j*.42,height(id,x+j*.42,z,seed)-g.position.y+.16,0,.37,1.1+rnd()*1.74,.4)
+   for(let j=-1;j<=1;j++)basalt(g,j*.42,height(id,x+j*.42,z,seed)-g.position.y,.1*(j%2),.4,.62+rnd()*.98,i*3+j)
   }
   oval(root,0xffb326,0,4.91,-2,1.4,1.16,1.4)
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
    const g=at(x,z,true)
-   for(let j=0;j<10;j++){
-    const s=w*(1-j*.09)
-    box(g,j===9?0xffd540:0xdf9347,0,j===0?-1.56:j*w*.098-.24,0,s,j===0?3.12+w*.2:w*.2,s)
-   }
+   pyramid(g,w)
   }
  }
  if(id==='squirrel'){
   const g=at(0,-1,true)
-  shape(g,pillar,0x84452a,0,2,0,1.55,5.6,1.55)
+  const trunk=ancientTrunk(root,1.5,-1.2,5)
+  trunk.position.copy(g.position)
   for(let i=0;i<11;i++){
    const a=i*2.4,r=2.65-i*.18
    const branch=group(g)
@@ -106,11 +103,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
     oval(branch,tone[low?0:top?2:1]!,r+out*Math.cos(turn),y+(low?-.2:top?1.05:.38)+.16*Math.sin(j*3+i),out*Math.sin(turn),w,w*1.85,w)
    }
   }
-  for(let i=0;i<35;i++){
-   const step=group(g,0,.13*i-1.4,0)
-   step.rotation.y=i*.29
-   box(step,0xf7bb70,1.63,0,0,1.15,.18,.66)
-  }
+  trunkStair(g,0)
  }
  for(let i=0;i<155;i++){
   const x=rnd()*22-11,z=rnd()*22-11
@@ -134,5 +127,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    shape(g,pillar,0x633827,0,1,0,.075,.22,.075)
   }
  }
+ // The trunk is one welded skin with painted bark, so it stays out of the batch.
+ const skin=root.children.filter(o=>o.userData.skin)
  batch(root)
+ for(const o of skin)root.add(o)
 }
