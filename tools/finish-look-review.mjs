@@ -6,7 +6,7 @@ import {createServer} from 'node:http'
 //   node tools/finish-look-review.mjs before
 //   node tools/finish-look-review.mjs after
 // Scenes are rendered from the real modules, without an account or network.
-const label=process.argv[2]??'after',only=process.argv[3]
+const label=process.argv[2]??'after',only=process.argv[3],hour=process.argv[4]
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid review label')
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
@@ -38,6 +38,11 @@ import {ground} from './src/world/journey.ts'
 import {homeHeight,groves} from './src/world/home.ts'
 import {grovePlanting} from './src/world/tree-footprint.ts'
 import {marketLane} from './src/world/high-street.ts'
+import {fishingPool} from './src/render/pond.ts'
+import {pier} from './src/render/pier.ts'
+import {islandVerge3d} from './src/render/island-verge.ts'
+import {life} from './src/render/life.ts'
+import {harbor} from './src/world/harbor.ts'
 let now=Date.parse('2026-12-24T03:00Z')
 Date.now=()=>now
 selectGuestStorage(0)
@@ -56,7 +61,9 @@ function look(scene,at,offset,id,fov=43){
  lens.position.copy(at).add(offset);lens.lookAt(at)
  // One set of lights a scene, however many views are taken of it.
  const light=scene.userData.light??=daylight(scene,1024)
+ const back=scene.background
  light.update(id,at,false,1,now)
+ if(scene.userData.backdrop)scene.background=back
  return shot(scene,lens)
 }
 let home,farm
@@ -106,10 +113,13 @@ const scenes={
   const at=kind==='south'?new T.Vector3(-11,.4,42.65):new T.Vector3(-16,.4,13)
   return look(world(),at,(kind==='south'?new T.Vector3(1.5,9.5,11.5):new T.Vector3(1,6.6,8.6)).multiplyScalar(portrait?1.5:1),'home')
  },
- // Every voyage island as it is assembled in play: a wide view and a street view.
- isle(id){
-  now=Date.parse('2026-12-24T03:00Z')
+ // Every voyage island as it is assembled in play: a wide view, a street view,
+ // the first steps off the pier and the lane to the landmark.
+ isle(arg){
+  const [id,hour='03']=arg.split('@')
+  now=Date.parse('2026-12-24T'+hour+':00Z')
   const scene=new T.Scene(),remote=new T.Group(),terrain=new T.Group()
+  scene.userData.backdrop=id==='deep'||id==='moon'
   scene.background=new T.Color(id==='deep'?0x116488:id==='moon'?0x100e2d:0x96e3ec)
   if(id==='deep')scene.fog=new T.FogExp2(0x116488,.018)
   let at,off
@@ -119,7 +129,9 @@ const scenes={
    landscape(terrain,id,0)(2.4)
    if(id==='sky')skyGarden(terrain,0)(2.4);else landmarks(terrain,id,0)
    skyline(remote,id,0)(2.4);community(remote,id,0)(2.4)
-   islandForest(remote,()=>0).show(id,0);waymarks(remote,id,0)
+   fishingPool(remote,id,0)?.(2.4);pier(remote,id,0)(2.4)
+   islandForest(remote,()=>0).show(id,0);waymarks(remote,id,0);islandVerge3d(remote,id,0).frame(2.4)
+   life(remote,id,0)(2.4)
    remote.scale.set(span,rise,span)
    at=new T.Vector3(0,0,0);off=id==='deep'?new T.Vector3(0,26,38):new T.Vector3(0,78,112)
   }
@@ -132,8 +144,22 @@ const scenes={
   const p=lots.reduce((a,b)=>hidden(b)<hidden(a)?b:a)
   const y=id==='home'?0:ground(id,0,p.x,p.z)??0
   const near=look(scene,new T.Vector3(p.x,y+1.5,p.z),eye,id)
+  const views={wide,near}
+  if(id!=='home'){
+   const start=harbor(id,0),lane=islandPaths(id,0).stops.find(s=>s.key==='landmark').goal
+   for(const [name,q] of [['shore',{x:start.x,z:start.start-3}],['lane',lane]]){
+    const floor=ground(id,0,q.x,q.z)??0
+    views[name]=look(scene,new T.Vector3(q.x,floor+1.2,q.z),new T.Vector3(0,8.5,15).multiplyScalar(portrait?1.4:1),id)
+   }
+  }
+  // The old monument of the island, from a walker's side.
+  const old={lava:[-4.6,4.5,20],sky:[-1,2.6,26],desert:[-5,-1.4,30],moon:[-5.9,-3.4,24],squirrel:[0,1.2,30]}[id]
+  if(old){
+   const unit=expeditionScale*span,[u,v,far]=old
+   views.old=look(scene,new T.Vector3(u*unit,(ground(id,0,u*unit,v*unit)??0)+3,v*unit),new T.Vector3(.12,.42,.9).multiplyScalar(far*(portrait?1.4:1)),id)
+  }
   gl.renderLists.dispose()
-  return {wide,near}
+  return views
  },
  room(hour){
   now=Date.parse('2026-12-24T'+hour+':00Z')
@@ -184,7 +210,7 @@ try{
   await page.addScriptTag({content:outputFiles[0].text})
   for(const [file,name,arg] of [['forest','forest'],['pine','grove','pine'],['birch','grove','birch'],['willow','grove','willow'],['fir','fir'],['west','west'],['farm-town','farm','town'],['farm-south','farm','south'],...['home','lava','sky','ice','amazon','deep','desert','moon','squirrel'].map(id=>['isle-'+id,'isle',id]),['room-day','room','03'],['room-night','room','13'],['park','park']]){
    if(only&&!only.split(',').includes(name))continue
-   const result=await page.evaluate(([name,arg])=>window.capture(name,arg),[name,arg])
+   const result=await page.evaluate(([name,arg])=>window.capture(name,arg),[name,name==='isle'&&hour?arg+'@'+hour:arg])
    for(const [suffix,{image,...stats}] of result.image?[['',result]]:Object.entries(result).map(([k,v])=>['-'+k,v])){
     await writeFile(out+'/'+file+suffix+'-'+width+'.png',Buffer.from(image,'base64'))
     report[file+suffix+'-'+width]=stats
