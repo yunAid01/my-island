@@ -13,6 +13,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const lens=new T.PerspectiveCamera(24,innerWidth/innerHeight,.1,100)
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(innerWidth,innerHeight);document.body.append(gl.domElement)
  let cast=[]
+ window.close=(n,side)=>{const c=cast[n],p=c.model.position;lens.position.set(p.x+side*.9,1.05,p.z+1.9);lens.lookAt(p.x+side*.2,.74,p.z);lens.fov=24;gl.render(scene,lens)}
  window.stage=(ids,acts,yaw=0,speed=0)=>{
   for(const c of cast)scene.remove(c.model)
   cast=ids.flatMap((id,row)=>[0,1,2,3].map(i=>{const model=new T.Group(),perform=islandFolk(model,id,i);scene.add(model);return {model,perform,i,row}}))
@@ -34,5 +35,6 @@ try{
   ['acts-a',['desert','amazon'],['sit','talk','dance','read','swing','pick','drill','gaze']],['acts-b',['lava','ice'],['fish','nap','stretch','look','talk','hear','dance','sit']],
   ['walk',['desert','amazon'],undefined,.7,.9]]
  for(const [name,...args] of shots){await page.evaluate(a=>window.stage(...a),args);await page.screenshot({path:'.local-only/folk-'+name+'.png'})}
+ await page.evaluate(()=>window.stage(['desert']));for(const [n,side] of [[0,1],[1,-1]]){await page.evaluate(a=>window.close(...a),[n,side]);await page.screenshot({path:'.local-only/folk-hand-'+n+'.png'})}
  assert.deepEqual(errors,[]);console.log('PASS '+shots.length+' line-ups of the sketched residents')
 }finally{await browser.close()}
