@@ -83,11 +83,12 @@ async function checkMenu(p,where,tag){
   await p.locator(dialog).waitFor({state:'hidden',timeout:10000})
  }
 }
-async function chat(p,other,s,where){
- await p.keyboard.press('KeyC')
+async function chat(p,other,s,where,mobile=false){
+ if(mobile){await p.locator('#funfair [data-travel-menu]').tap();await p.locator('#travelMenus[open] [data-travel-action=chat]').tap()}else await p.keyboard.press('KeyC')
  await p.locator('#chatPanel[open]').waitFor()
  await p.locator('#chatPanel input').fill(s)
  await p.locator('#chatPanel button[type=submit]').click()
+ await other.locator('.speech').filter({hasText:s}).waitFor({state:'visible',timeout:20000})
  await other.locator(where).click()
  await other.locator('#chatPanel li span').filter({hasText:s}).waitFor({timeout:20000})
  await p.locator('#chatPanel em').filter({hasText:'전달됨'}).waitFor({timeout:15000})
@@ -137,7 +138,7 @@ try{
  await awaitArrivals('park')
  await checkMenu(host,'#funfair','park-desktop')
  await checkMenu(guest,'#funfair','park-mobile')
- await chat(guest,host,'복슬이도 같이 왔어!','#parkChat')
+ await chat(guest,host,'복슬이도 같이 왔어!','#parkChat',true)
  await Promise.all(pages.map(p=>p.screenshot({path:'.local-only/travel-park-'+(p===host?'desktop':'mobile')+'.png'})))
  assert.deepEqual(errors,[])
  for(const {state} of saves.values())assert.notEqual(state?.spot?.zone,'travel')
