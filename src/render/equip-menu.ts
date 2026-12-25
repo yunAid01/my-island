@@ -73,9 +73,9 @@ export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool
   ;(id?grid:title).append(button)
  }
  if(select&&stock.relics?.owned.length){
-  const shelf=document.createElement('details')
+  const shelf=document.createElement('section')
   shelf.className='relicShelf'
-  const legend=document.createElement('summary')
+  const legend=document.createElement('h4')
   legend.textContent='희귀 무기 바꿔 들기 · '+stock.relics.owned.length+'/8'
   shelf.append(legend)
   function add(tool:Weapon,id:IslandId|null){

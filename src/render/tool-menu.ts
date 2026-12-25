@@ -47,7 +47,7 @@ export const toolMenuStyle=`
 #studio#studio#studio{width:min(94vw,470px);padding:18px 20px 20px;background:#fffaea;border:0}
 #studio#studio section{display:flex;align-items:center;gap:8px;padding:0 0 12px;background:none;border:0;box-shadow:none;border-radius:0}
 #studio#studio section b{flex:1;min-width:0;padding-left:6px;color:#1c6a58;font-size:19px;letter-spacing:-.05em;word-break:keep-all}
-#studio#studio section button{flex:none;min-width:44px;min-height:40px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px;font-weight:800}
+#studio#studio section button{flex:none;min-width:44px;min-height:44px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px;font-weight:800}
 #studio#studio section [data-job=tools]{padding:0 0 4px;font-size:25px;line-height:1}
 #studio .purse{display:flex;gap:6px;flex:none}
 #studio .purse i{display:flex;align-items:center;gap:3px;height:32px;padding:0 9px 0 5px;border-radius:11px;background:#fff0c4;color:#6d5138;font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}
@@ -55,39 +55,41 @@ export const toolMenuStyle=`
 #studio .purse .coin::before{background-image:${coin}}
 #studio .purse .logs::before{background-image:${logs}}
 #studio .purse em{font-style:normal;font-size:11px;color:#94795c;margin-left:1px}
-#studio .toolTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;padding:2px 0 5px}
-#studio#studio .toolTiles button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:128px;padding:10px 4px 11px;border-radius:14px;background:#fffdf4;color:#5d4233;box-shadow:inset 0 0 0 2px #f0e1bd,0 3px 0 #dfcba0;transition:background .14s,translate .1s}
-#studio .toolTiles button::before{content:"";width:64px;height:64px;background:var(--art) center/contain no-repeat;transition:transform .16s}
+/* The six tools lie in one soft pebble, each on a round slot like the bag's. */
+#studio .toolTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px;padding:18px 12px 14px;background:#fffdf4;border-radius:40px;box-shadow:inset 0 0 0 3px #f3e6c5,inset 0 7px 18px #b793531c}
+#studio#studio .toolTiles button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:128px;padding:4px 2px 6px;border-radius:14px;background:none;color:#5d4233;box-shadow:none;transition:translate .1s}
+#studio .toolTiles button::before{content:"";width:80px;height:80px;margin-bottom:5px;border-radius:50%;background:var(--art) center/58px no-repeat,#f7ecd0;transition:transform .16s,background-color .14s}
 #studio#studio .toolTiles b{color:#5d4233;font-size:16px;line-height:1.3;letter-spacing:-.04em}
 #studio#studio .toolTiles small{font-size:12px;line-height:1.3;color:#8a6f55;letter-spacing:-.04em}
-#studio#studio .toolTiles button:is(:hover,:focus-visible){background:#ffecc0;box-shadow:inset 0 0 0 2px #f3cf80,0 3px 0 #dfb768}
+#studio#studio .toolTiles button:is(:hover,:focus-visible)::before{background-color:#ffd66b}
 #studio .toolTiles button:is(:hover,:focus-visible)::before{transform:translateY(-3px) scale(1.07)}
-#studio#studio .toolTiles button:active{translate:0 2px;box-shadow:inset 0 0 0 2px #f3cf80,0 1px 0 #dfb768}
+#studio#studio .toolTiles button:active{translate:0 2px}
 ${Object.entries(art).map(([job,picture])=>'#studio .toolTiles button[data-job="'+job+'"]{--art:'+picture+'}').join('\n')}
 #studio#studio>nav{gap:6px;margin:0 0 4px;padding:0;border:0}
-#studio#studio>nav button{flex:1;min-height:42px;padding:8px 3px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-weight:800}
+#studio#studio>nav button{flex:1;min-height:44px;padding:8px 3px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-weight:800}
 #studio#studio>nav button:disabled{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445;opacity:1}
-#studio#studio article{padding:0 4px 4px}
-#studio#studio article button{border-radius:13px}
-#studio#studio #hammerSetting{display:flex;align-items:center;justify-content:space-between;width:100%;margin:12px 0 0;padding:9px 14px;min-height:46px;border-radius:14px;background:#f3ead0;color:#6d5138;font-size:14px;font-weight:700;box-shadow:none}
-#studio #hammerSetting::after{content:"";flex:none;width:48px;height:28px;border-radius:14px;background:radial-gradient(circle at 34px 14px,#fffdf4 10px,transparent 10.8px),#1f7d69}
-#studio #hammerSetting[aria-pressed=false]::after{background:radial-gradient(circle at 14px 14px,#fffdf4 10px,transparent 10.8px),#c9b48c}
+#studio#studio article{padding:6px 0 4px}
+#studio#studio article button{border-radius:13px;min-height:44px;box-shadow:0 2px 0 #125445}
+#studio#studio article button:disabled{box-shadow:0 2px 0 #5f463640}
+#studio#studio article>div:not(.seeds,.farmGrid){border:0;margin:0 0 8px;padding:9px 11px 9px 18px;border-radius:26px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
+#studio#studio article>p{padding:0 8px;color:#6d5c49}
+#studio#studio #hammerSetting{width:100%;margin:12px 0 0;padding:9px 14px;min-height:46px;border-radius:13px;background:#f3ead0;color:#6d5138;font-size:14px;font-weight:700;box-shadow:0 2px 0 #dcc69a}
 @media(max-width:480px){
  #studio#studio#studio{padding:14px 13px 15px}
  #studio#studio section{flex-wrap:wrap;gap:6px 8px}
  #studio#studio section b{font-size:18px}
  #studio .purse{order:3;width:100%}
  #studio .purse i{flex:1;justify-content:center}
- #studio .toolTiles{gap:8px}
+ #studio .toolTiles{gap:6px 0;padding:14px 6px 10px}
  #studio#studio .toolTiles button{min-height:118px}
- #studio .toolTiles button::before{width:58px;height:58px}
+ #studio .toolTiles button::before{width:74px;height:74px;background-size:54px}
 }
 @media(max-height:460px){
  #studio#studio#studio{width:min(94vw,560px);padding:10px 14px}
  #studio#studio section{flex-wrap:nowrap;padding-bottom:7px}
  #studio .purse{order:0;width:auto}
  #studio#studio .toolTiles button{display:grid;grid-template-columns:44px 1fr;align-content:center;justify-items:start;column-gap:6px;min-height:62px;padding:6px 9px}
- #studio .toolTiles button::before{grid-row:1/3;width:44px;height:44px}
+ #studio .toolTiles button::before{grid-row:1/3;width:44px;height:44px;margin:0;background-size:32px}
  #studio .toolTiles small{text-align:left}
  #studio#studio #hammerSetting{margin-top:7px;min-height:40px;padding-block:4px}
 }

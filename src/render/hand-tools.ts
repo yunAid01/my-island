@@ -6,7 +6,7 @@ import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
 const styleText=`
 .equip .relicShelf{margin:10px 0;padding:9px 12px;background:#f7e5b2;border-radius:16px;text-align:left;grid-column:1/-1}
-.equip .relicShelf summary{cursor:pointer;color:#70452b;font-size:14px;padding:4px;font-weight:800}
+.equip .relicShelf h4{margin:0;color:#70452b;font-size:14px;padding:4px;font-weight:800}
 #toolBelt .relicShelf button,.equip .relicShelf button{width:100%;padding:8px 10px;font-size:13px;background:#fff9e5;color:#58376b;margin:4px 0;border-radius:12px}
 .equip .relicShelf button[aria-pressed=true]{background:#e0f1d8;color:#205e4c}
 
@@ -56,8 +56,8 @@ const styleText=`
 #toolBelt .shelfTitle button[aria-pressed=true]{background:#ffd86f}
 #toolBelt .purchase span{display:none}
 #toolBelt .purchase button{right:max(16px,env(safe-area-inset-right));background:#1f7d69;color:#fffdf0}
-#toolBelt .relicShelf{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));max-width:min(300px,60vw);max-height:46dvh;overflow:auto;background:#fffbea;border-radius:22px;padding:6px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 11px #3b261c33;z-index:4}
-#toolBelt .relicShelf summary{padding:7px 2px;cursor:pointer}
+#toolBelt .relicShelf{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));max-width:min(300px,60vw);max-height:34dvh;overflow:auto;background:#fffbea;border-radius:22px;padding:6px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 11px #3b261c33;z-index:4}
+#toolBelt .relicShelf h4{margin:0;padding:7px 2px;font-size:13px}
 #toolBelt button:focus-visible,#game #handTools:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
 #toolBelt .toolSlots button:focus-visible{outline:none}
 @media(max-width:560px){

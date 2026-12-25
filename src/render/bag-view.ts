@@ -18,28 +18,27 @@ export const tile=(i:number)=>'<i class="bagSprite" aria-hidden="true" style="ba
 export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  const sheet=document.createElement('div')
  sheet.className='warehouse'
- sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3><button id="quantitySort" aria-pressed="false">수량순</button><button id="ownedOnly" aria-pressed="false">보유 중만</button></div>'+
+ sheet.innerHTML='<div class="shelfTitle"><h3>'+(personal?'내 창고':'공동 창고')+'</h3></div>'+
   '<div class="shelfTitle supplyGroups" role="group" aria-label="창고 물건 분류"></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
   '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
-  '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
+  '<section class="harborBook"><h3>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></h3><div class="stampPage"></div></section>'
  host.append(sheet)
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!
  slots.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,72px),1fr))'
  const hint=sheet.querySelector<HTMLElement>('.stockHint')!
- const owned=sheet.querySelector<HTMLButtonElement>('#ownedOnly')!
- const sort=sheet.querySelector<HTMLButtonElement>('#quantitySort')!
  const groups=sheet.querySelector<HTMLElement>('.supplyGroups')!
- const labels:Record<SupplyGroup,string>={all:'전체',materials:'재료',crops:'농작물'}
- let byQuantity=false,selected='',group:SupplyGroup='all'
- const redraw=()=>draw(owned.getAttribute('aria-pressed')==='true')
- for(const key of Object.keys(labels) as SupplyGroup[]){
+ // One row of shelves to look through, never a switch to turn on and off.
+ const shelves:Record<string,[string,boolean,boolean,SupplyGroup]>={
+  owned:['가진 것',true,false,'all'],most:['많은 순',true,true,'all'],
+  materials:['재료',false,false,'materials'],crops:['농작물',false,false,'crops'],all:['모두 보기',false,false,'all']}
+ let selected='',group='owned'
+ for(const [key,[label]] of Object.entries(shelves)){
   const button=document.createElement('button')
   button.type='button'
   button.dataset.group=key
-  button.textContent=labels[key]
-  button.style.cssText='flex:1;justify-content:center;min-height:36px'
-  button.onclick=()=>{group=key;redraw()}
+  button.textContent=label
+  button.onclick=()=>{group=key;draw()}
   groups.append(button)
  }
  function describe(item:ReturnType<typeof supplies>[number]|undefined,empty=false){
@@ -57,13 +56,11 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    hint.append(detail)
   }
  }
- function draw(only:boolean){
-  const rows=supplies(s,only,byQuantity,group)
+ function draw(){
+  const [,only,byQuantity,kind]=shelves[group]!,rows=supplies(s,only,byQuantity,kind)
   const current=rows.find(row=>row.id===selected)
   if(!current)selected=''
   for(const button of groups.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.group===group))
-  sort.setAttribute('aria-pressed',String(byQuantity))
-  owned.setAttribute('aria-pressed',String(only))
   slots.replaceChildren()
   describe(current,!rows.length)
   for(const item of rows){
@@ -82,18 +79,10 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    slots.append(button)
   }
  }
- // The pocket opens on what you really carry. "보유 중만" off shows the rest.
- draw(true)
- sort.onclick=()=>{
-  byQuantity=!byQuantity
-  redraw()
- }
- owned.onclick=()=>draw(owned.getAttribute('aria-pressed')!=='true')
- const album=sheet.querySelector('details')!
+ // The pocket opens on what you really carry.
+ draw()
  const page=sheet.querySelector<HTMLElement>('.stampPage')!
- album.ontoggle=()=>{
-  if(!album.open||page.childElementCount)return
-  ids.forEach((id,i)=>{
+ ids.forEach((id,i)=>{
    const owned=s.badges.includes(id),entry=stores[id]
    const stamp=document.createElement('div')
    stamp.className=owned?'stamp earned':'stamp'
@@ -102,6 +91,4 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    if(ctx){ctx.scale(.2,.2);drawCrest(ctx,id)}
    page.append(stamp)
   })
-  album.scrollIntoView({block:'nearest'})
- }
 }

@@ -25,6 +25,11 @@ const paper=`
 #questPages .active h3{background:#b54c3a}
 #questPages .done h3{color:#604125;background:#ffcf77}
 #questPages section+section{margin-top:18px}
+#questPages .questIndex{display:flex;gap:7px;padding:6px 18px 4px;overflow-x:auto;scrollbar-width:none;flex:none}
+#questPages#questPages .questIndex button{min-height:44px;padding:6px 14px;border-radius:13px;background:#f3ead0;color:#6d5138;box-shadow:0 2px 0 #dcc69a;white-space:nowrap}
+#questPages .questIndex b{margin-left:3px;color:#c2543c}
+#questPages .sheets>section>h3{position:sticky;top:0;z-index:2}
+#questPages .sheets>.life-evaluation>h3{background:#f3ead0;border-radius:26px}
 #questPages article{display:grid;grid-template-columns:53px 1fr;align-items:start;gap:11px;padding:15px 0 11px}
 #questPages article+article{border-top:2px dashed #dabf98}
 #questPages .stampArt{display:block;background:#fbe7b3;border:2px solid #fffaef;outline:1.5px dashed #bc8858;border-radius:5px;transform:rotate(-5deg);margin:5px 2px}
@@ -107,12 +112,20 @@ export function questPages(){
  panel.id='questPages'
  panel.setAttribute('aria-labelledby','questHeading')
  panel.innerHTML=`<div class="cover">${stamps[0]}<div><h2 id="questHeading">부탁 수첩</h2><p></p></div><button type="button">닫기</button></div>
+ <nav class="questIndex" aria-label="수첩 차례"></nav>
  <div class="sheets" tabindex="0" role="region" aria-label="주민별 부탁 내역"></div>
  <div class="nextStop"><span>주민마다 한 시간에 한 번씩 받을 수 있어. 받은 부탁은 사라지지 않아. 시간은 한국 기준이야.</span><button type="button">주민 만나기</button></div>`
  document.head.append(style)
  document.body.append(panel)
  const summary=panel.querySelector('p')!
  const sheets=panel.querySelector<HTMLElement>('.sheets')!
+ // Titles first: every chapter of the notebook is named here, and a tap glides
+ // down to it. Nothing is folded away.
+ const index=panel.querySelector<HTMLElement>('.questIndex')!
+ index.onclick=e=>{
+  const at=(e.target as HTMLElement).closest('button')?.dataset.part
+  if(at)sheets.querySelector('.'+at)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ }
  const visit=panel.querySelector<HTMLButtonElement>('.nextStop button')!
  panel.querySelector('button')!.onclick=()=>panel.close()
  visit.onclick=()=>{
@@ -153,13 +166,11 @@ export function questPages(){
    const first=active.length||ready.length?'':`<div class="first">${welcome}
     <b>${done.length?'부탁을 모두 마쳤어!':'누구의 부탁을 들어줄까?'}</b>
     꾸익 섬의 주민 메뉴에서 친구에게 인사하고 ‘부탁 받기’를 눌러 봐. 다른 섬에서도 마을 주민과 이야기하면 부탁을 받을 수 있어.</div>`
-   const wasOpen=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')?.open??false
-   const journeyOpen=sheets.querySelector<HTMLDetailsElement>('.life-journey')?.open??false
-   sheets.innerHTML=(evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')+first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)
-   const rating=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')
-   if(rating)rating.open=wasOpen
-   const journey=sheets.querySelector<HTMLDetailsElement>('.life-journey')
-   if(journey)journey.open=journeyOpen
+   sheets.innerHTML=first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)+
+    (evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')
+   const parts:[string,string,number|undefined][]=[['ready','보상',ready.length],['active','지금 할 일',active.length],['done','다시 만날 시간',done.length],
+    ['life-evaluation','섬과 집 평가',evaluation?undefined:0],['life-journey','생활기록',evaluation?undefined:0]]
+   index.innerHTML=parts.filter(p=>p[2]!==0).map(([part,title,n])=>'<button type="button" data-part="'+part+'">'+title+(n?' <b>'+n+'</b>':'')+'</button>').join('')
   }
   paint()
   panel.showModal()

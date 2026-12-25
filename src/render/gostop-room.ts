@@ -29,17 +29,17 @@ const style=`
 #gostopRoom .gs-status{font-weight:bold;padding:12px 0 4px}
 #gostopRoom .gs-pass{padding:25px;text-align:center;background:#f1e2bd;border-radius:13px}
 #gostopRoom .gs-actions{display:flex;flex-wrap:wrap;gap:8px}
-#gostopRoom details{background:#f5e6c7;border-radius:12px;padding:10px;margin:10px 0;font-size:13px;line-height:1.55}
-#gostopRoom summary{cursor:pointer;font-weight:700}
+#gostopRoom .gs-rules{background:#f5e6c7;border-radius:12px;padding:10px;margin:10px 0;font-size:13px;line-height:1.55}
+#gostopRoom .gs-rules h3{margin:0;font-size:14px}
 #gostopRoom .gs-card[data-bright]{border-color:#b78632;color:#ad6c24;background:linear-gradient(165deg,#fffdf1,#f7df93)}
 @media(max-width:450px){#gostopRoom .gs-scores{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px}#gostopRoom .gs-seat{padding:5px}#gostopRoom .gs-hand{gap:5px}#gostopRoom .gs-felt{padding:7px;border-width:4px}}
 `
-const rules='<details><summary>규칙 안내원 조다현 · 우리 섬 고스톱 규칙</summary><p>복슬이 화투 48장(12개월마다 4장). 맞고는 2인 7점, 고스톱은 3인 3점부터 고/스톱을 선택해요. 손패 한 장을 내고 산패 한 장을 뒤집어요. 같은 달이 한 장이면 가져오고, 두 장이면 선택, 세 장이면 모두 가져와요. 없으면 바닥에 남겨요.</p><p>광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점. 열끗·띠는 각각 5장부터 1점씩, 고도리 5점, 홍단·초단·청단 각각 3점. 피는 10장부터 1점씩, 쌍피는 2장으로 계산해요. 고는 점수가 다시 오를 때 다음 선택을 하고 스톱 시 고 1회당 1점을 더해요.</p><p>간편판: 총통, 폭탄, 흔들기, 뻑, 보너스피, 피박·광박 및 배수 규칙은 생략돼요. 끝까지 스톱하지 않으면 나가리. 점수 기록만 있고 돈·마일리지·베팅·교환 보상은 없어요.</p></details>'
+const rules='<section class="gs-rules"><h3>규칙 안내원 조다현 · 우리 섬 고스톱 규칙</h3><p>복슬이 화투 48장(12개월마다 4장). 맞고는 2인 7점, 고스톱은 3인 3점부터 고/스톱을 선택해요. 손패 한 장을 내고 산패 한 장을 뒤집어요. 같은 달이 한 장이면 가져오고, 두 장이면 선택, 세 장이면 모두 가져와요. 없으면 바닥에 남겨요.</p><p>광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점. 열끗·띠는 각각 5장부터 1점씩, 고도리 5점, 홍단·초단·청단 각각 3점. 피는 10장부터 1점씩, 쌍피는 2장으로 계산해요. 고는 점수가 다시 오를 때 다음 선택을 하고 스톱 시 고 1회당 1점을 더해요.</p><p>간편판: 총통, 폭탄, 흔들기, 뻑, 보너스피, 피박·광박 및 배수 규칙은 생략돼요. 끝까지 스톱하지 않으면 나가리. 점수 기록만 있고 돈·마일리지·베팅·교환 보상은 없어요.</p></section>'
 export const flowerName=(id:number)=>{const c=hwatu[id]!;return c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind])}
-const help=rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,' ').trim()
+const help=rules.replace(/<h3>.*?<\/h3>/,'').replace(/<[^>]+>/g,' ').trim()
 export function gostopRoom(openOnline?:()=>void){
  const dialog=document.createElement('dialog');dialog.id='gostopRoom';dialog.setAttribute('aria-labelledby','gsTitle')
- dialog.innerHTML='<style>'+style+tableRoomCss('gostopRoom')+'#gostopRoom.at-table>:is(header,main,details){display:none}</style><header><h2 id="gsTitle"><small>꾸버랜드 · 복슬이 카드방</small>복슬이 화투</h2><button data-exit aria-label="닫기">닫기 ×</button></header><main></main>'+rules
+ dialog.innerHTML='<style>'+style+tableRoomCss('gostopRoom')+'#gostopRoom.at-table>:is(header,main,.gs-rules){display:none}</style><header><h2 id="gsTitle"><small>꾸버랜드 · 복슬이 카드방</small>복슬이 화투</h2><button data-exit aria-label="닫기">닫기 ×</button></header><main></main>'+rules
  document.body.append(dialog)
  const content=dialog.querySelector('main')!
  let g:GostopState|null=null,humans=1,visible=-1,timer=0,viewer=0,counts:number[]=[],frame:RoomFrame|undefined,table:CardTable3d|undefined

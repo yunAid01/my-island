@@ -74,7 +74,7 @@ const paper=`
 #game #hudTray>b{grid-column:1/2;white-space:nowrap;align-self:center;padding-left:7px;color:#1c6a58;font-size:16px;letter-spacing:-.05em}
 #game #menuSound{grid-column:2/3}
 #game #pinTray{grid-column:3/5}
-#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:32px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
+#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:44px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
 #game :is(#pinTray,#menuSound)[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
 #game>footer>#hudTray button.stamp{width:72px;height:66px;background:none;box-shadow:none;border-radius:13px;--art:36px}
 #game>footer>#hudTray button.stamp:is(:hover,:focus-visible){background:#ffecc0}
@@ -94,6 +94,7 @@ const paper=`
 #game.trayOpen #tips{animation:none}
 @keyframes tipsRest{to{opacity:0;visibility:hidden}}
 #game .fieldActions .stamp:before,#game.fishing #fish.stamp:before{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px}
+#game :is(.fieldActions button,#toyHammer){min-height:44px}
 #game .fieldActions button{padding:10px 16px;box-shadow:var(--shade);line-height:1.28;border-radius:13px}
 #game:not(.indoors) #use{background:#ffdb81;color:#583a21}
 /* With a keyboard the stick is a spare: quiet until the pointer needs it. */
@@ -153,7 +154,7 @@ const paper=`
  #game #hudTray>b{grid-column:1/4;font-size:13px}
  #game #menuSound{grid-column:4/6}
  #game #pinTray{grid-column:6/9}
- #game :is(#pinTray,#menuSound){min-height:26px;padding:3px 10px}
+ #game :is(#pinTray,#menuSound){padding:3px 10px}
 }
 @media(max-height:530px) and (max-width:548px){
  #game #hudTray{grid-template-columns:repeat(5,57px)}

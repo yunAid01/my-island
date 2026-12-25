@@ -7,8 +7,8 @@ const style=`
 #fishBook .aquaDesk .aquaTitle,#fishBook .aquaDesk .project{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #fishBook .aquaDesk .aquaTitle{font-size:17px;font-weight:850}
 #fishBook .aquaDesk small{font-size:12px;font-weight:650}
-#fishBook .aquaDesk details{margin:10px auto;padding:0 12px;border-radius:13px;background:#fffdf1}
-#fishBook .aquaDesk summary{padding:10px 0;cursor:pointer;font-weight:800;color:#175b62}
+#fishBook .aquaDesk .offer{margin:10px auto;padding:0 14px 12px;border-radius:22px;background:#fffdf4}
+#fishBook .aquaDesk h4{margin:0;padding:10px 0 6px;font-size:14px;font-weight:800;color:#175b62}
 #fishBook .aquaDesk .choices{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding-bottom:10px}
 #fishBook .aquaDesk button{padding:9px 12px;background:#116878;color:#fffceb;font-size:13px;line-height:1.35;min-height:40px}
 #fishBook .aquaDesk .choices button{background:#f4e5bc;color:#664630}
@@ -23,9 +23,8 @@ export function aquariumDesk(s:Settlement,offer:CatchRow[],exhibits:number,near:
  desk.className='aquaDesk'
  const level=s.aquarium??0,plan=aquariumPlans[level]
  desk.innerHTML='<style>'+style+'</style><div class="aquaTitle">'+aquariumName(level)+'<small>물고기 '+exhibits+'종 기증</small></div>'+
-  '<details><summary>물고기 넣기 · '+offer.length+'종 기증 가능</summary><div class="choices"></div></details>'
+  '<section class="offer"><h4>물고기 넣기 · '+offer.length+'종 기증 가능</h4><div class="choices"></div></section>'
  const options=desk.querySelector<HTMLElement>('.choices')!
- desk.querySelector('details')!.open=near
  if(!offer.length)options.textContent='가방에 아직 기증하지 않은 물고기가 없어요. 다른 종류를 잡아 봐요!'
  for(const {f,entry} of offer){
   const button=document.createElement('button')
