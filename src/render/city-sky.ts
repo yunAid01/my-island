@@ -2,6 +2,7 @@ import * as T from 'three'
 import {kit} from './city-kit.ts'
 import {cityBounds,cityRoads} from '../world/city-district.ts'
 import {tunnelX} from '../world/city-traffic.ts'
+import {keyLight,lightsUp,type NightGrade} from './nightfall.ts'
 
 // 미래도시 sky, sea and everything beyond the walkable streets.
 // Sky: a gradient dome with the sun, its glow and slow cumulus.
@@ -24,20 +25,25 @@ export function citySky(scene:T.Scene){
  const time={value:0}
  const m=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{time,sun:{value:citySun},haze:{value:new T.Color(cityHaze)},zenith:{value:new T.Color(0x4c95d6)}},
+  uniforms:{time,sun:{value:citySun.clone()},moon:{value:new T.Vector3(0,.8,.6).normalize()},night:{value:0},haze:{value:new T.Color(cityHaze)},zenith:{value:new T.Color(0x4c95d6)},cloud:{value:new T.Color(0xfffdf8)},sunTint:{value:new T.Color(0xffead5)}},
   vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_Position.z=gl_Position.w*.99999;}',
-  fragmentShader:`uniform float time;uniform vec3 sun,haze,zenith;varying vec3 vDir;${noise}
+  fragmentShader:`uniform float time,night;uniform vec3 sun,moon,haze,zenith,cloud,sunTint;varying vec3 vDir;${noise}
   void main(){
    vec3 d=normalize(vDir);float up=max(d.y,0.);
    vec3 c=mix(haze,zenith,pow(up,.42));
    c=mix(c,haze*.96,smoothstep(.02,-.08,d.y));
-   float s=max(dot(d,sun),0.);
-   c+=vec3(1.,.86,.62)*(pow(s,9.)*.18+pow(s,90.)*.35)+vec3(1.,.97,.9)*smoothstep(.9993,.9996,s)*1.5;
+   float s=max(dot(d,sun),0.),up_=smoothstep(-.08,.06,sun.y);
+   c+=sunTint*vec3(1.,.86,.62)*(pow(s,9.)*.22+pow(s,90.)*.35)*up_+vec3(1.,.97,.9)*smoothstep(.9993,.9996,s)*1.5*up_;
+   // Night: stars above the haze, twinkling, and the moon with its halo.
+   vec2 sp=d.xz/(d.y+.3)*70.;float hs=h21(floor(sp));
+   float star=step(.993,hs)*smoothstep(.08,.35,d.y)*(.6+.4*sin(time*2.+hs*60.))*smoothstep(.35,.42,length(fract(sp)-.5)*-1.+.8);
+   float mo=max(dot(d,moon),0.);
+   c+=night*(vec3(.9,.93,1.)*star+vec3(.98,.97,.92)*smoothstep(.9996,.99975,mo)*1.4+vec3(.45,.55,.85)*pow(mo,40.)*.18);
    // Cumulus: a noise field over a flat cloud deck, shaded toward the sun.
    vec2 q=d.xz/(d.y+.12)*1.4+vec2(time*.004,time*.0015);
    float n=fbm(q),dens=smoothstep(.47,.72,n)*smoothstep(.02,.22,d.y);
    float lit=.82+.18*clamp((fbm(q+sun.xz*.06)-n)*-6.+.5,0.,1.);
-   c=mix(c,vec3(1.,.99,.97)*lit,dens*.85);
+   c=mix(c,cloud*lit,dens*mix(.85,.6,night));
    gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -47,20 +53,25 @@ export function citySky(scene:T.Scene){
  dome.onBeforeRender=(_r,_s,cam)=>{dome.position.copy(cam.position)}
  scene.add(dome);scene.background=null
  scene.fog=new T.Fog(cityHaze,85,200)
- return {tick(t:number){time.value=t}}
+ const u=m.uniforms
+ return {tick(t:number){time.value=t},set(g:NightGrade){
+  u.zenith!.value.copy(g.zenith);u.haze!.value.copy(g.haze);u.cloud!.value.copy(g.cloud);u.sunTint!.value.copy(g.sun)
+  u.sun!.value.copy(g.sunDir);u.moon!.value.copy(g.moonDir);u.night!.value=g.night
+  ;(scene.fog as T.Fog).color.copy(g.haze)
+ }}
 }
 
 export function citySea(root:T.Object3D){
  const time={value:0},wall=cityBounds.maxZ+1.2
  const m=new T.ShaderMaterial({
   fog:true,
-  uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{time:{value:0},sun:{value:citySun},sky:{value:new T.Color(0x9fcbe6)},haze:{value:new T.Color(cityHaze)},deep:{value:new T.Color(0x1d6a86)},shallow:{value:new T.Color(0x3ea6b4)},wall:{value:wall}}]),
+  uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{time:{value:0},sun:{value:citySun.clone()},glint:{value:new T.Color(0xfff2d6)},sky:{value:new T.Color(0x9fcbe6)},haze:{value:new T.Color(cityHaze)},deep:{value:new T.Color(0x1d6a86)},shallow:{value:new T.Color(0x3ea6b4)},wall:{value:wall}}]),
   vertexShader:`varying vec3 vWorld;
   #include <fog_pars_vertex>
   void main(){vec4 w=modelMatrix*vec4(position,1.);vWorld=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
   }`,
-  fragmentShader:`uniform float time,wall;uniform vec3 sun,sky,haze,deep,shallow;varying vec3 vWorld;${noise}
+  fragmentShader:`uniform float time,wall;uniform vec3 sun,glint,sky,haze,deep,shallow;varying vec3 vWorld;${noise}
   #include <fog_pars_fragment>
   void main(){
    vec2 p=vWorld.xz;
@@ -78,11 +89,11 @@ export function citySea(root:T.Object3D){
    vec3 r=reflect(-v,n);vec3 refl=mix(haze,sky,smoothstep(0.,.5,r.y));
    vec3 col=mix(water,refl,fres*.85);
    float spec=pow(max(dot(r,sun),0.),220.)*2.6+pow(max(dot(r,sun),0.),30.)*.12;
-   col+=vec3(1.,.95,.84)*spec;
+   col+=glint*spec;
    // Foam where swell slaps the seawall, breathing with the waves.
    float d=vWorld.z-wall,surge=.5+.5*sin(time*1.3+p.x*.35);
    float foam=smoothstep(1.4+surge,0.,d)*smoothstep(.35,.7,fbm(p*1.7+vec2(time*.3,0.)));
-   col=mix(col,vec3(.96,.99,1.),foam*.85);
+   col=mix(col,mix(vec3(.96,.99,1.),haze,.35),foam*.85);
    gl_FragColor=vec4(col,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -92,25 +103,34 @@ export function citySea(root:T.Object3D){
  m.uniforms.time=time
  const plane=new T.Mesh(new T.PlaneGeometry(520,240,1,1),m)
  plane.rotation.x=-PI/2;plane.position.set(0,-.55,wall+120);plane.name='city-sea';root.add(plane)
- return {tick(t:number){time.value=t}}
+ const u=m.uniforms,dayDeep=new T.Color(0x1d6a86),dayShallow=new T.Color(0x3ea6b4),key=new T.Vector3()
+ return {tick(t:number){time.value=t},set(g:NightGrade){
+  u.sky!.value.copy(g.zenith).lerp(g.haze,.35).multiplyScalar(1-.35*g.night);u.haze!.value.copy(g.haze)
+  u.deep!.value.copy(dayDeep).lerp(g.zenith,.25).multiplyScalar(1-.82*g.night)
+  u.shallow!.value.copy(dayShallow).lerp(g.haze,.2).multiplyScalar(1-.85*g.night)
+  u.sun!.value.copy(keyLight(g,key));u.glint!.value.copy(g.sun).multiplyScalar(g.sunDir.y>.05?1:.55)
+ }}
 }
 
 // Background towers: vertex-coloured boxes whose window grid (3.3 m floors,
 // 1.6 m bays) is drawn per pixel, so the whole skyline is one draw call.
 function towerMaterial(){
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.1})
+ const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.1}),night={value:0}
+ lightsUp(m,{uniform:night})
  m.onBeforeCompile=s=>{
+  s.uniforms.night=night
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vTw;varying vec3 vTn;').replace('#include <project_vertex>','#include <project_vertex>\nvTw=(modelMatrix*vec4(transformed,1.)).xyz;vTn=normalize(mat3(modelMatrix)*objectNormal);')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTw;varying vec3 vTn;float twH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTw;varying vec3 vTn;float twH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}uniform float night;float twLit=0.;')
    .replace('#include <color_fragment>',`#include <color_fragment>
    if(abs(vTn.y)<.5&&vTw.y>1.5){
     float u=abs(vTn.x)>.5?vTw.z:vTw.x;vec2 cell=vec2(u/1.6,vTw.y/3.3),f=fract(cell);
     float glass=step(.12,f.x)*step(f.x,.88)*step(.25,f.y)*step(f.y,.85);
-    float lit=step(.86,twH(floor(cell)+floor(vTw.xz*.05)));
+    float lit=step(mix(.86,.55,night),twH(floor(cell)+floor(vTw.xz*.05)));
     vec3 win=mix(vec3(.36,.5,.6),vec3(1.,.9,.7),lit*.35)+vec3(.12)*(1.-f.y);
     float fade=clamp(1.-length(fwidth(cell))*2.,0.,1.);
-    diffuseColor.rgb=mix(diffuseColor.rgb,win,glass*fade*.8);
+    diffuseColor.rgb=mix(diffuseColor.rgb,win,glass*fade*.8);twLit=lit*glass*fade*night;
    }`)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.82,.55)*twLit*.9;')
  }
  m.customProgramCacheKey=()=>'city-towers'
  return m

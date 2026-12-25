@@ -14,6 +14,7 @@ import {cityDistrict} from './city-district.ts'
 import {cityJourney,journeySeconds} from './city-journey.ts'
 import {cityMetro} from './city-metro.ts'
 import {cityWalkersView} from './city-walkers.ts'
+import {nightGrade,nightGlow,keyLight} from './nightfall.ts'
 import {CityTrafficFlow} from '../world/city-traffic.ts'
 import {cityFleetView} from './city-vehicles.ts'
 import {cityResidents} from './city-residents.ts'
@@ -85,7 +86,16 @@ function cityScene(){
  }
  const residents=cityResidents(scene)
  const journey=cityJourney()
- return {scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey}
+ // Day and night on the island's Korean clock: sky, sea, light, lamps, signs.
+ const glow=nightGlow(scene),grade=nightGrade(Date.now()),key=new T.Vector3()
+ function setTime(epochMs:number){
+  nightGrade(epochMs,grade)
+  sky.color.copy(grade.sky);sky.groundColor.copy(grade.ground);sky.intensity=2.05*grade.skyI
+  sun.color.copy(grade.sun);sun.intensity=2.2*grade.sunI;sun.position.copy(keyLight(grade,key)).multiplyScalar(40)
+  district.night(grade);glow(grade.night)
+ }
+ setTime(Date.now())
+ return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey}
 }
 type Options={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
@@ -137,10 +147,11 @@ export function cityTour(ctx:Options){
   mode='outbound';hud.hidden=false;document.body.classList.add('city-playing');ctx.reset();reset()
  }
  function finish(){mode='idle';hud.hidden=true;document.body.classList.remove('city-playing');ctx.reset();reset();ctx.leave()}
+ let clockTick=0
  function frame(renderer:T.WebGLRenderer,dt:number,clock:number,peers:readonly Pose[]){
   if(!world||!open())return
   elapsed+=Math.min(.2,dt)
-  const {scene,camera,rail,metro,walkers,flow,cars,actors,person,district,residents,journey}=world
+  const {setTime,scene,camera,rail,metro,walkers,flow,cars,actors,person,district,residents,journey}=world
   if(mode!=='city'&&elapsed-started>=journeySeconds){
    if(mode==='inbound'){finish();return}
    mode='city'
@@ -162,6 +173,7 @@ export function cityTour(ctx:Options){
    renderer.render(journey.scene,journey.camera);return
   }
   district.tick(clock)
+  if((clockTick+=dt)>1){clockTick=0;setTime(Date.now())}
   const train=railMotion(clock);rail.position.x=train.x;metro.tick(dt,train.doorsOpen)
   // Drivers stop for the player and anyone else visiting the city on foot.
   const people=[point,...peers.filter(p=>p.zone==='travel'&&p.city).map(p=>({x:p.x,z:p.z}))]

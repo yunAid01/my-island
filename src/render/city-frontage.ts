@@ -2,6 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Block} from '../world/city-district.ts'
 import {kit,cutaway} from './city-kit.ts'
+import {lightsUp} from './nightfall.ts'
 
 // Street frontage for the low-rise rows: the backs of the shop and cafe
 // rows face 미래대로 and 중앙로, so they get a second ground-floor shop
@@ -106,11 +107,12 @@ export function cityFrontage(root:T.Object3D,blocks:readonly Block[]){
    k.box(0xd8d4cc,sx-(i%2?.12:-.12),(y+b.h-.3)/2,zz+.36,.06,b.h-.3-y,.06)
   }
  })
- const signs=new T.MeshStandardMaterial({map:sheet(),roughness:.55,emissive:0xffffff,emissiveIntensity:.08,transparent:true,alphaTest:.05})
+ const signs=lightsUp(new T.MeshStandardMaterial({map:sheet(),roughness:.55,emissive:0xffffff,emissiveIntensity:.08,transparent:true,alphaTest:.05}),{emissive:[.08,1.15]})
  signs.emissiveMap=signs.map
  const signMesh=new T.Mesh(mergeGeometries(cards,false)!,cutaway(signs));signMesh.name='city-shop-signs';root.add(signMesh)
  const front=k.mesh('city-shopfronts',cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.7})));root.add(front)
- const pane=glass.mesh('city-shop-glass',new T.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:.2,transparent:true,opacity:.32,depthWrite:false}))
+ // After dark the panes glow with the lit shop behind them.
+ const pane=glass.mesh('city-shop-glass',lightsUp(new T.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:.2,transparent:true,opacity:.32,depthWrite:false,emissive:0xffd9a0,emissiveIntensity:0}),{emissive:[0,1],opacity:[.32,.7]}))
  pane.renderOrder=2;root.add(pane)
  return {signs,front,pane}
 }

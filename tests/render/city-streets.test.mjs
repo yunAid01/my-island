@@ -31,7 +31,7 @@ test('only vehicles out of the tunnels are drawn, braking ones light their tail 
  const {cityFleetView}=await import('../../src/render/city-vehicles.ts')
  const {cityFleet,vehicleAt,trafficLap}=await import('../../src/world/city-traffic.ts')
  const s=new Scene(),f=cityFleetView(s)
- const bodies=[];f.root.traverse(m=>{if(m instanceof InstancedMesh&&m.name.startsWith('city-fleet-')&&!/wheels|shade/.test(m.name))bodies.push(m)})
+ const bodies=[];f.root.traverse(m=>{if(m instanceof InstancedMesh&&m.name.startsWith('city-fleet-')&&!/wheels|shade|beams/.test(m.name))bodies.push(m)})
  const wheels=f.root.getObjectByName('city-fleet-wheels')
  let sawBrake=false
  for(let t=0;t<trafficLap;t+=3.7){
@@ -109,4 +109,22 @@ test('every low-rise face on the avenue and the street opens as a shop with a li
  const glass=root.getObjectByName('city-shop-glass').geometry;glass.computeBoundingBox()
  for(const b of rows){const z=b.z-(b.face??1)*b.d/2;assert.ok(glass.boundingBox.min.z<=z+.1||glass.boundingBox.max.z>=z-.1)}
  assert.ok(f.signs.emissiveMap,'signs can glow at night')
+})
+
+test('after dark the lamps, windows, signs and headlights come on and the sky turns to night',async t=>{
+ stubCanvas(t)
+ const {cityDistrict}=await import('../../src/render/city-district.ts')
+ const {cityFleetView}=await import('../../src/render/city-vehicles.ts')
+ const {nightGrade,nightGlow}=await import('../../src/render/nightfall.ts')
+ const s=new Scene(),d=cityDistrict(s);cityFleetView(s)
+ const glow=nightGlow(s),at=h=>Date.UTC(2026,11,25,h-9)
+ const pools=s.getObjectByName('city-lamp-pools'),beams=s.getObjectByName('city-fleet-beams'),signs=s.getObjectByName('city-shop-signs').material
+ const facade=s.getObjectByName('city-facade-grid').material
+ const noon=nightGrade(at(13));d.night(noon);glow(noon.night)
+ assert.ok(!pools.visible&&!beams.visible,'no light pools by day')
+ const day={sign:signs.emissiveIntensity,window:facade.emissiveIntensity,fog:s.fog.color.getHSL({}).l}
+ const late=nightGrade(at(22));d.night(late);glow(late.night)
+ assert.ok(pools.visible&&beams.visible)
+ assert.ok(signs.emissiveIntensity>day.sign*5&&facade.emissiveIntensity>day.window+.5)
+ assert.ok(s.fog.color.getHSL({}).l<day.fog*.5,'the haze darkens with the sky')
 })

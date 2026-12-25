@@ -1,8 +1,10 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {spray,waterSheet} from './vfx.ts'
 import {cityBlocks,cityBounds,cityStation,cityPlaza,cityPlazaFountain,cityLake,cityBridge,cityLookout,cityRoads,cityRail} from '../world/city-district.ts'
 import {cityBuildings} from './city-buildings.ts'
 import {cityFrontage} from './city-frontage.ts'
+import {lightsUp,poolMaterial,type NightGrade} from './nightfall.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
 import {cityStreets} from './city-streets.ts'
 import {busStopX} from '../world/city-traffic.ts'
@@ -14,11 +16,23 @@ const {sin,cos,PI}=Math
 const ink=0x2f4a5c,trim=0xeef3f1,stone=0xc9c3b6,paving=0xdcd6cb
 const lawn=0x9cc98a,deepLawn=0x86bb78,wood=0x9a6a48,leaf=0x4f9b62,water=0x6cc6d6
 
+// Globes go in their own mesh so they can glow after dark (globeLights).
+const globes:[number,number][]=[]
+function globeLights(root:T.Object3D){
+ const k=kit(),pools:T.BufferGeometry[]=[]
+ for(const [x,z] of globes){
+  for(const s of [-1,1])k.ball(0xfff1c2,x+s*.7,3.02,z,.22,.22,.22,8)
+  k.ball(0xfff1c2,x,3.25,z,.26,.26,.26,8)
+  const g=new T.PlaneGeometry(8,8);g.rotateX(-PI/2);g.translate(x,.2,z);pools.push(g)
+ }
+ globes.length=0
+ root.add(k.mesh('city-globe-lamps',lightsUp(new T.MeshStandardMaterial({vertexColors:true,emissive:0xffe0a0,emissiveIntensity:.05}),{emissive:[.05,1.8]})))
+ const pool=new T.Mesh(mergeGeometries(pools,false)!,poolMaterial(0xffc978,.4));pool.name='city-globe-pools';pool.visible=false;pool.renderOrder=3;root.add(pool)
+}
 function globeLamp(k:Kit,x:number,z:number){
  k.cyl(ink,x,.25,z,.2,.5,8);k.cyl(ink,x,1.7,z,.07,2.6,8)
  for(const s of [-1,1])k.box(ink,x+s*.35,3,z,.7,.06,.06)
- for(const s of [-1,1])k.ball(0xfff1c2,x+s*.7,3.02,z,.22,.22,.22,8)
- k.ball(0xfff1c2,x,3.25,z,.26,.26,.26,8)
+ globes.push([x,z])
 }
 function bench(k:Kit,x:number,z:number,ry:number){
  const dx=cos(ry),dz=-sin(ry)
@@ -322,6 +336,7 @@ export function cityDistrict(scene:T.Scene){
  root.add(contactShade(shade))
  cityBuildings(root,cityBlocks)
  const frontage=cityFrontage(root,cityBlocks)
+ globeLights(root)
  const sky=citySky(scene),water=citySea(root),beyond=cityBackdrop(root)
  // Moving parts: fountain jets, lighthouse beam and the lake sparkle.
  const jets=new T.Group();jets.name='city-fountain-jets';root.add(jets)
@@ -342,7 +357,7 @@ export function cityDistrict(scene:T.Scene){
  const beam=new T.Mesh(new T.ConeGeometry(1.6,14,16,1,true),new T.MeshBasicMaterial({color:0xfff6c8,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide}))
  beam.geometry.translate(0,-7,0);beam.geometry.rotateZ(PI/2)
  const pivot=new T.Group();pivot.position.set(cityLookout.x,9.55,cityLookout.z);pivot.add(beam);root.add(pivot)
- return {root,tick(t:number){
+ return {root,night(g:NightGrade){sky.set(g);water.set(g)},tick(t:number){
   for(const e of effects)e.time.value=t
   streets.tick(t);sky.tick(t);water.tick(t);beyond.tick(t)
   sheet.time.value=t;pivot.rotation.y=t*.6

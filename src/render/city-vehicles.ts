@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {lightsUp,poolMaterial} from './nightfall.ts'
 import {cityFleet,vehicleAt,type VehicleKind,type VehicleState} from '../world/city-traffic.ts'
 
 // 미래도시 street traffic, modelled at real size (metres) after current
@@ -223,11 +224,14 @@ function wheelGeometry(){
 
 // Paint comes from the instance colour where the vertex is marked as paint;
 // lamps glow (daytime running lights, tail lights, brighter when braking).
+// After dark the head and tail lamps burn brighter (uNight, set by nightGlow).
+const fleetNight={value:0}
 function fleetMaterial(){
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.18})
+ const m=lightsUp(new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.18}),{uniform:fleetNight})
  m.onBeforeCompile=s=>{
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float paint;attribute float glow;attribute float brake;varying float vGlow;')
-   .replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nvColor*=mix(vec3(1.),instanceColor,paint);\n#endif\nvGlow=glow<.5?0.:glow<1.5?.9:.35+brake*1.6;')
+  s.uniforms.uNight=fleetNight
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float paint;attribute float glow;attribute float brake;varying float vGlow;uniform float uNight;')
+   .replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nvColor*=mix(vec3(1.),instanceColor,paint);\n#endif\nvGlow=glow<.5?0.:glow<1.5?.9*(1.+1.6*uNight):(.35+brake*1.6)*(1.+1.1*uNight);')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlow;')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vGlow;')
  }
@@ -270,6 +274,10 @@ export function cityFleetView(scene:T.Object3D){
  shadeGeo.setAttribute('color',new T.BufferAttribute(alpha,4))
  const shade=new T.InstancedMesh(shadeGeo,new T.MeshBasicMaterial({color:0x2c2620,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),cityFleet.length)
  shade.name='city-fleet-shade';shade.renderOrder=1;shade.frustumCulled=false;root.add(shade)
+ // Headlight throw on the road ahead, only after dark.
+ const beamGeo=new T.PlaneGeometry(1,1);beamGeo.rotateX(-PI/2)
+ const beams=new T.InstancedMesh(beamGeo,poolMaterial(0xfff0cc,.34),cityFleet.length)
+ beams.name='city-fleet-beams';beams.visible=false;beams.renderOrder=2;beams.frustumCulled=false;root.add(beams)
  const body=new T.Matrix4(),part=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),v=new T.Vector3(),one=new T.Vector3(1,1,1),at=new T.Vector3()
  // Suspension: the body pitches against acceleration and leans out of bends.
  const pitch=new Float32Array(cityFleet.length),roll=new Float32Array(cityFleet.length)
@@ -279,7 +287,7 @@ export function cityFleetView(scene:T.Object3D){
   const ease=1-Math.exp(-dt*6)
   // Only vehicles out of the tunnels are drawn: they are packed to the
   // front of each instanced mesh and the draw count trimmed to match.
-  const used=new Map([...models.keys()].map(k=>[k,0])),slot={wheel:0,shade:0}
+  const used=new Map([...models.keys()].map(k=>[k,0])),slot={wheel:0,shade:0,beam:0}
   cityFleet.forEach((spec,i)=>{
    const s=live?.[i]??vehicleAt(t,i),model=models.get(spec.kind)!
    if(!s.visible)return
@@ -302,12 +310,14 @@ export function cityFleetView(scene:T.Object3D){
    }})
    e.set(0,s.yaw,0);q.setFromEuler(e)
    shade.setMatrixAt(slot.shade++,part.compose(v.set(s.x,.065,s.z),q,new T.Vector3(spec.width+.5,1,spec.length+.6)))
+   const ahead=spec.length/2+4.6
+   beams.setMatrixAt(slot.beam++,part.compose(v.set(s.x+Math.sin(s.yaw)*ahead,.05,s.z+Math.cos(s.yaw)*ahead),q,new T.Vector3(spec.width+1.6,1,9.5)))
   })
   for(const [k,m] of models){
    m.mesh.count=used.get(k)!;m.mesh.instanceMatrix.needsUpdate=true;m.mesh.instanceColor!.needsUpdate=true
    ;(m.mesh.geometry.getAttribute('brake') as T.InstancedBufferAttribute).needsUpdate=true
   }
-  wheels.count=slot.wheel;shade.count=slot.shade
+  wheels.count=slot.wheel;shade.count=slot.shade;beams.count=slot.beam;beams.instanceMatrix.needsUpdate=true
   wheels.instanceMatrix.needsUpdate=true;shade.instanceMatrix.needsUpdate=true
  }
  tick(0)

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type {Kit} from './city-kit.ts'
+import {kit,type Kit} from './city-kit.ts'
+import {lightsUp,poolMaterial} from './nightfall.ts'
 import {cityRoads,cityPlaza} from '../world/city-district.ts'
 import {signalAt,walkAt,stopLineAt,laneOf,busStopX,type Junction,type SignalGroup} from '../world/city-traffic.ts'
 
@@ -168,14 +169,27 @@ function walkPost(k:Kit,L:Lenses,x:number,z:number,faceYaw:number,sig:number){
  k.box(0xf0c23a,x+sin(faceYaw)*.08,1.1,z+cos(faceYaw)*.08,.14,.22,.1,faceYaw)
 }
 // 8 m LED streetlight with a short rising arm over the carriageway.
+const lampHeads:[number,number,number][]=[]
 function streetlight(k:Kit,x:number,z:number,yaw:number){
  const ax=sin(yaw),az=cos(yaw)
+ lampHeads.push([x+ax*1.85,z+az*1.85,yaw])
  k.box(0xb9b3a7,x,.2,z,.42,.16,.42)
  k.cyl(0x8a949d,x,.6,z,.13,.8,10)
  k.cyl(0x8a949d,x,4.6,z,.11,7.4,10,.6)
  k.box(0x8a949d,x+ax*.9,8.18,z+az*.9,.08,.08,1.9,yaw,-.12)
  k.box(0x6d767e,x+ax*1.85,8.27,z+az*1.85,.32,.09,.72,yaw)
- k.box(0xfff5d8,x+ax*1.85,8.215,z+az*1.85,.26,.02,.6,yaw)
+}
+// Lamp lenses (one mesh that glows after dark) and the pools of light they
+// throw on the road and pavement (one additive mesh, hidden by day).
+function lamps(root:T.Object3D){
+ const faces=kit(),pools:T.BufferGeometry[]=[]
+ for(const [x,z,yaw] of lampHeads){
+  faces.box(0xfff5d8,x,8.215,z,.26,.02,.6,yaw)
+  const g=new T.PlaneGeometry(11,11);g.rotateX(-PI/2);g.translate(x,.16,z);pools.push(g)
+ }
+ lampHeads.length=0
+ root.add(faces.mesh('city-lamp-lenses',lightsUp(new T.MeshStandardMaterial({vertexColors:true,emissive:0xffe2a8,emissiveIntensity:.05}),{emissive:[.05,2.4]})))
+ const pool=new T.Mesh(mergeGeometries(pools,false)!,poolMaterial(0xffc978,.55));pool.name='city-lamp-pools';pool.visible=false;pool.renderOrder=3;root.add(pool)
 }
 
 // Every painted sign face shares one canvas: guide signs, name plates,
@@ -357,6 +371,7 @@ export function cityStreets(k:Kit,root:T.Object3D){
  for(const z of [-6,27])streetlight(k,spine-half-.75,z,PI/2)
  for(const z of [-2,31])streetlight(k,spine+half+.75,z,-PI/2)
  root.add(S.mesh())
+ lamps(root)
  const state={value:groups.map(()=>0)}
  root.add(L.mesh(state))
  return {tick(t:number){

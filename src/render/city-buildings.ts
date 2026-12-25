@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {lightsUp} from './nightfall.ts'
 import type {Block} from '../world/city-district.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
 
@@ -12,13 +13,17 @@ type Style='grid'|'glass'|'ribbon'|'shutter'
 const ink=0x2f4a5c,trim=0xeef3f1,stone=0xb7bfc2,dark=0x385768,steel=0x93a6b1,glassTint=0x8fd0e6
 
 function rng(seed:number){return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+// The same sheet twice: the facade, and the lit windows alone for night.
 function windows(style:Style){
  const px=64,c=document.createElement('canvas');c.width=c.height=px*cells
  const g=c.getContext('2d')!,r=rng(style.length*977+13)
+ const n=document.createElement('canvas');n.width=n.height=px*cells
+ const lights=n.getContext('2d')!;lights.fillStyle='#000';lights.fillRect(0,0,n.width,n.height)
+ const glow=(x:number,y:number,w:number,h:number)=>{lights.fillStyle='#ffd99a';lights.fillRect(x,y,w,h)}
  for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
   const x=i*px,y=j*px,lit=r()<.22
   if(style==='glass'){
-   g.fillStyle=lit?'#ffe7b0':(r()<.5?'#7fb2cf':'#93c3dc');g.fillRect(x,y,px,px)
+   g.fillStyle=lit?'#ffe7b0':(r()<.5?'#7fb2cf':'#93c3dc');g.fillRect(x,y,px,px);if(lit)glow(x,y,px,px-7)
    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+4,y+6,10,px-18)
    g.fillStyle='#e3edf1';g.fillRect(x,y+px-7,px,7);g.fillRect(x+px-3,y,3,px)
    continue
@@ -26,20 +31,20 @@ function windows(style:Style){
   g.fillStyle='#f6f2ea';g.fillRect(x,y,px,px)
   g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x,y+px-5,px,5)
   if(style==='ribbon'){
-   g.fillStyle=lit?'#ffe3a4':'#5f86a0';g.fillRect(x,y+12,px,32)
+   g.fillStyle=lit?'#ffe3a4':'#5f86a0';g.fillRect(x,y+12,px,32);if(lit)glow(x,y+12,px,30)
    g.fillStyle='#e9f0f1';g.fillRect(x+px-4,y+12,4,32);g.fillRect(x,y+42,px,4)
    continue
   }
   const wx=x+14,wy=y+10,ww=36,wh=38
   g.fillStyle='#dfe7ea';g.fillRect(wx-4,wy-4,ww+8,wh+8)
-  g.fillStyle=lit?'#ffe3a4':'#58809a';g.fillRect(wx,wy,ww,wh)
+  g.fillStyle=lit?'#ffe3a4':'#58809a';g.fillRect(wx,wy,ww,wh);if(lit)glow(wx,wy,ww,wh)
   g.fillStyle='rgba(255,255,255,.3)';g.fillRect(wx+3,wy+3,7,wh-10)
   g.fillStyle='#dfe7ea';g.fillRect(wx+ww/2-2,wy,4,wh)
   if(style==='shutter')for(const s of [-1,1]){g.fillStyle=r()<.5?'#5aa09a':'#d98a6a';g.fillRect(s<0?wx-14:wx+ww+4,wy,10,wh)}
   g.fillStyle='#cfd8dc';g.fillRect(wx-6,wy+wh+3,ww+12,5)
  }
- const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
- return t
+ const tex=(cv:HTMLCanvasElement)=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+ return {map:tex(c),lit:tex(n)}
 }
 
 // Four wall planes of a section, uv in bays so windows line up with floors.
@@ -282,7 +287,9 @@ export function cityBuildings(root:T.Object3D,blocks:readonly Block[]){
  })
  root.add(k.mesh('city-building-detail',cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))))
  for(const [style,list] of w){
-  const m=new T.Mesh(mergeGeometries(list,false)!,cutaway(new T.MeshStandardMaterial({map:windows(style),vertexColors:true,roughness:style==='glass'?.25:.7,metalness:style==='glass'?.15:0})))
+  const sheet=windows(style)
+  const mat=lightsUp(new T.MeshStandardMaterial({map:sheet.map,emissiveMap:sheet.lit,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:style==='glass'?.25:.7,metalness:style==='glass'?.15:0}),{emissive:[0,1]})
+  const m=new T.Mesh(mergeGeometries(list,false)!,cutaway(mat))
   m.name='city-facade-'+style;m.castShadow=m.receiveShadow=true;root.add(m)
  }
 }
