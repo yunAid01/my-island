@@ -131,7 +131,7 @@ export function cityPlayView(scene:T.Scene,game:CityPlay){
   police.rotation.z=game.stun>0?.22*sin(t*13):0
   dizziness.visible=game.stun>0;dizziness.position.set(game.police.x,2.3,game.police.z)
   dizziness.children.forEach((m,i)=>{const a=t*4+i*PI*2/3;m.position.set(cos(a)*.49,.08*sin(a*2),sin(a)*.49);m.rotation.y=t*3})
-  game.boxes.forEach((b,i)=>{boxes[i]!.visible=!b.broken;const g=scraps[i]!;g.visible=b.broken>0&&b.broken>9
+  game.boxes.forEach((b,i)=>{boxes[i]!.visible=!b.broken;const g=scraps[i]!;g.visible=b.broken>9
    if(g.visible){const age=12-b.broken;g.children.forEach((m,j)=>{const a=j*PI*2/5;m.position.set(cos(a)*age*.55,.45*age*(3-age),sin(a)*age*.55);m.rotation.set(age*2,a,age*3)})}
   })
   hammer.visible=game.bonk>0&&!game.riding

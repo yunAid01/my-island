@@ -331,7 +331,7 @@ function gardens(root:T.Group){
 }
 
 function parkGrove(scene:T.Scene){
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide})
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:false,side:T.DoubleSide})
  const geometry=new Map<string,T.BufferGeometry>()
  // Rotate each row so trees fall toward the sea and logs fly toward the player.
  const rows=[0,pi/2,pi,-pi/2].map(yaw=>{
@@ -370,7 +370,7 @@ function parkGrove(scene:T.Scene){
 // walkable area, clear of the arrival pier and every choppable tree.
 function forestBelt(scene:T.Scene){
  const kinds=['pine','maple','birch','willow'] as const
- // The distant forest belt uses one shared flat material. The maple's
+ // The distant forest belt uses one shared material. The maple's
  // close-range foliage mask is not sampled here; remove it from this clone
  // so all four families share the same merge attribute layout.
  const sources=kinds.map(kind=>{const src=woodlandGeometry(kind);src.deleteAttribute('mapleFoliage');const geo=src.toNonIndexed();src.dispose();return geo})
@@ -397,7 +397,7 @@ function forestBelt(scene:T.Scene){
  const merged=parts.length?mergeGeometries(parts,false):null
  parts.forEach(p=>p.dispose());sources.forEach(s=>s.dispose())
  if(!merged)return
- const belt=new T.Mesh(merged,new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide}))
+ const belt=new T.Mesh(merged,new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:false,side:T.DoubleSide}))
  belt.name='park-forest-belt';belt.castShadow=true;belt.receiveShadow=true
  scene.add(belt)
 }

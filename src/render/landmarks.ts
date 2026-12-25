@@ -97,7 +97,14 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const branch=group(g)
    branch.rotation.y=a
    shape(branch,pillar,0x9c542e,1.33,3,0,.42,3,.46).rotation.z=-.96
-   oval(branch,[0xe5792c,0xffbb38,0xc6472b][i%3]!,r,4+i*.31,0,1.96,1.47,1.84)
+   // Each bough carries a cloud of leaf pads, sunlit on top and deeper below.
+   // The land is stretched sideways, so the pads are tall here to look round.
+   const y=4+i*.31,tone=[[0xcf6a35,0xe58a42,0xf0a352],[0xdb9a3c,0xefb551,0xf6cb70],[0xb5492f,0xcc5f3b,0xdd7a4b]][i%3]!
+   for(let j=0;j<8;j++){
+    const turn=j*2.4+i,low=j<3,top=j>5,out=top?.38:low?.92:1.12
+    const w=(low?.68:top?.8:.74)+.07*Math.sin(j*5+i)
+    oval(branch,tone[low?0:top?2:1]!,r+out*Math.cos(turn),y+(low?-.2:top?1.05:.38)+.16*Math.sin(j*3+i),out*Math.sin(turn),w,w*1.85,w)
+   }
   }
   for(let i=0;i<35;i++){
    const step=group(g,0,.13*i-1.4,0)

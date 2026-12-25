@@ -9,14 +9,14 @@ type Entry=Entries[number]
 const paper=`
 #questPages{width:min(94vw,520px);max-width:none;max-height:88dvh;padding:0;border:4px solid #fffae8;border-radius:29px 24px 31px 19px;box-shadow:0 4px #edc081,0 9px #ad6343,0 17px 50px #402c2359;background:#fff9e8;color:#593f32;overflow:hidden;word-break:keep-all;letter-spacing:-.025em}
 #questPages[open]{display:flex;flex-direction:column}
-#questPages::backdrop{background:#28312777;backdrop-filter:blur(3px)}
+#questPages::backdrop{background:#4a2f1f7a}
 #questPages .cover,#questPages .nextStop,#questPages .headline{display:flex;gap:10px;align-items:center}
 #questPages .cover{background:repeating-linear-gradient(45deg,#ffffff10 0 4px,transparent 4px 10px),#26796a;color:#fffbea;border-bottom:2px dashed #fcf4caa6;box-shadow:0 4px #26796a;padding:12px 17px}
 #questPages h2,#questPages h3,#questPages p{margin:0}
 #questPages h2{font-size:22px;line-height:1.4;color:inherit}
 #questPages .cover p{font-size:13px}
 #questPages .cover svg{width:54px;flex:none;transform:rotate(-9deg)}
-#questPages button{padding:10px 15px;flex:none;border:0;border-radius:15px 12px 17px 14px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.45;color:white;background:#26796a;box-shadow:0 3px #16554e}
+#questPages button{padding:10px 15px;flex:none;border:0;border-radius:13px 12px 17px 14px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.45;color:white;background:#26796a;box-shadow:0 3px #16554e}
 #questPages .cover button{margin-left:auto;color:#633a20;background:#ffce7a;box-shadow:0 3px #bd7043}
 #questPages button:focus-visible{outline:3px solid #ed7258;outline-offset:3px}
 #questPages button:hover{filter:brightness(1.07)}

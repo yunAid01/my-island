@@ -129,6 +129,21 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
   if(!current(v))return
   mail.replaceChildren()
   status.textContent=''
+  // A read-only record of the currently retained private letters. No new
+  // profile fields, dates or mail contents are exposed to ordinary mailboxes.
+  if(v.kind==='pair'&&owner(v.me)&&v.box===v.me){
+   const privateLetters=snapshot.filter(l=>owner(l.role)&&owner(l.to)&&l.role!==l.to&&(l.role===v.me||l.to===v.me))
+   const received=privateLetters.filter(l=>l.to===v.me).length
+   const written=privateLetters.filter(l=>l.role===v.me).length
+   const latest=privateLetters.reduce((best,l)=>Number.isFinite(l.time)&&Math.abs(l.time)<=8.64e15?Math.max(best,l.time):best,-Infinity)
+   const memory=add(mail,'section','pairMemory')
+   add(memory,'h3','','우리의 편지 기록')
+   const counts=add(memory,'div','pairMemoryCounts')
+   add(counts,'span','pairMemoryReceived','받은 편지 '+received+'통')
+   add(counts,'span','pairMemorySent','보낸 편지 '+written+'통')
+   add(memory,'p','pairMemoryLatest',Number.isFinite(latest)?'최근 편지 · '+stamp.format(latest):'아직 빈 비밀 편지함이에요.')
+   add(memory,'small','','현재 남아 있는 비밀 편지만 세었어요.')
+  }
   const tabs=add(mail,'div','row')
   for(const side of [false,true])button(tabs,side?'보낸 편지':'받은 편지',()=>list(v,snapshot,side)).setAttribute('aria-pressed',String(side===sent))
   button(tabs,'새로고침',()=>refresh(v,sent))

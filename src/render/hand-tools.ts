@@ -10,7 +10,7 @@ const styleText=`
 #toolBelt .relicShelf button,.equip .relicShelf button{width:100%;padding:8px 10px;font-size:13px;background:#fff9e5;color:#58376b;margin:4px 0;border-radius:12px}
 .equip .relicShelf button[aria-pressed=true]{background:#e0f1d8;color:#205e4c}
 
-#game #handTools{position:absolute;left:calc(var(--edge,5vw) + 57px);bottom:calc(max(33px,6vh) + 132px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 13px 4px 8px;min-height:44px;background:var(--cream,#fffbea);color:#593f32;box-shadow:var(--shade);border-radius:24px;white-space:nowrap;font-size:13px;line-height:1.17}
+#game #handTools{position:absolute;left:calc(var(--edge,5vw) + 57px);bottom:calc(max(33px,6vh) + 132px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 13px 4px 8px;min-height:44px;background:var(--cream,#fffbea);color:#593f32;box-shadow:var(--shade);border-radius:13px;white-space:nowrap;font-size:13px;line-height:1.17}
 #game #handTools svg{width:27px;transform:rotate(-9deg)}
 #game #handTools .toolSprite{width:33px;height:33px}
 #game:is(.tour,.working,.walking,.fishing,.indoors) #handTools,.tour #game #handTools{display:none}
@@ -48,7 +48,7 @@ const styleText=`
 #toolBelt .toolSlots button:disabled strong::after{content:'미보유';font-size:11px}
 /* What the pointed tool does, with the bare hand and the way out beside it. */
 #toolBelt .toolHint{position:absolute;left:50%;translate:-50% 0;bottom:max(74px,calc(env(safe-area-inset-bottom) + 70px));width:max-content;max-width:min(92vw,560px);padding:10px 22px;border-radius:26px;background:#fffbea;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all;box-shadow:0 5px 13px #3b261c33}
-#toolBelt .beltHead button,#toolBelt .shelfTitle button,#toolBelt .purchase button{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 19px;border-radius:22px;background:#fffbea;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 4px 11px #3b261c33}
+#toolBelt .beltHead button,#toolBelt .shelfTitle button,#toolBelt .purchase button{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 19px;border-radius:13px;background:#fffbea;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 3px 0 #cfb58e,0 6px 12px #3b261c2e}
 #toolBelt .shelfTitle button{right:calc(50% + 5px)}
 #toolBelt .beltHead button{left:calc(50% + 5px)}
 #toolBelt .shelfTitle button svg{width:23px}

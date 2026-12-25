@@ -15,7 +15,7 @@ const css=`
 @media(prefers-reduced-motion:reduce){#teaTalk .steam{animation:none}}
 #teaTalk div{display:flex;justify-content:center;gap:7px}
 #teaTalk button{font:inherit;line-height:1.2;font-size:14px;font-weight:800;white-space:nowrap;
- background:#f4deae;color:#604128;padding:10px 12px;border:0;border-radius:20px;box-shadow:0 3px #d2ab74;margin:0;min-height:38px;flex:1}
+ background:#f4deae;color:#604128;padding:10px 12px;border:0;border-radius:13px;box-shadow:0 3px #d2ab74;margin:0;min-height:38px;flex:1}
 #teaTalk div button:first-child{background:#367769;color:#fffde6;box-shadow:0 3px #235145}
 #teaTalk div button:is(:hover,:focus-visible){background:#ffc754;color:#573315;box-shadow:0 3px #d78347}
 #teaTalk button[data-close]{position:absolute;right:6px;top:6px;box-shadow:none;background:transparent;font-size:23px;padding:2px;width:36px}

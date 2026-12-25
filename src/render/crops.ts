@@ -3,7 +3,6 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group,box,shape,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
-import {furrow} from './farm-surfaces.ts'
 
 const leaf=0x48813b,tip=0x9cc849,stem=0x4e7631,amber=0xffb13c
 const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39]
@@ -246,21 +245,8 @@ function plants(plot:Group,stage:number,crop:number){
  return {g,update}
 }
 
-export function bed(root:Group,frame:Group,x:number,z:number,index:number,raised=true){
- if(raised){
- const fence=group(frame,x,0,z)
- box(fence,0x73422e,0,.049,0,2.136,.136,1.937)
- for(const s of sides){
-  box(fence,0xa05c38,s*1.064,.108,0,.106,.242,2.051)
-  box(fence,0xc58145,0,.108,s*.989,2.12,.243,.104)
-  furrow(fence,0x995c39,s*.414,.122,0,.77,.118,1.742)
-  for(const q of sides){
-   box(fence,0xe6af67,s*1.043,.139,q*.964,.159,.307,.171)
-   box(fence,0x735045,s*1.044,.293,q*.964,.061,.022,.055)
-  }
- }
- for(let j=0;j<=index;j++)box(fence,0xffda8f,(j-index*.5)*.117,.126,1.047,.055,.093,.024)
- }
+// Crops only. Every field draws its own soil with joinedField.
+export function bed(root:Group,x:number,z:number,index:number){
  const soil=group(root,x,.177,z)
  soil.name='plot-'+index
  const glint=carve('spark',soil,0xffe574,-.746,1.089,.389,.104,.163,.043)

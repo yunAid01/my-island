@@ -13,7 +13,7 @@ body.park-playing #game .speech{z-index:16}
 #funfair .bar #parkChat{background:#fff2d6;color:#68382e;min-height:38px;padding:7px 10px;white-space:nowrap}
 @media(max-width:385px){#funfair .bar #parkChat{font-size:11px;padding:6px}#funfair .pass output{max-width:107px}}
 #funfair{position:fixed;inset:0;pointer-events:none;z-index:15;color:#57332e;font-family:ui-rounded,system-ui,sans-serif;letter-spacing:-.035em;--safe:max(14px,env(safe-area-inset-bottom));--top:max(14px,env(safe-area-inset-top))}
-#funfair button,#parkCard button,#playMenu #visitPark,#chart #ferryPark{pointer-events:auto;touch-action:manipulation;box-shadow:0 3px #1847424d;padding:11px 15px;font-weight:800;color:#fffaf0;background:#11665d;font-size:14px;line-height:1.35;border:2px solid #fff6e2;border-radius:25px;min-height:43px}
+#funfair button,#parkCard button,#playMenu #visitPark,#chart #ferryPark{pointer-events:auto;touch-action:manipulation;box-shadow:0 3px #1847424d;padding:11px 15px;font-weight:800;color:#fffaf0;background:#11665d;font-size:14px;line-height:1.35;border:2px solid #fff6e2;border-radius:13px;min-height:43px}
 #playMenu #visitPark{grid-column:1/-1;background:#704687;color:white}
 #chart #ferryPark{display:block;background:#6c4584;font-size:13px;margin:6px 0 0;padding:5px 12px;min-height:35px}
 #funfair .bar{position:absolute;top:var(--top);left:12px;right:12px;display:flex;align-items:start;justify-content:space-between;gap:5px}

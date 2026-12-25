@@ -26,8 +26,8 @@ test('planted furrows have recessed seed sites, invariant seam profiles and a bo
  }
 })
 test('seed and early crop poses stay rooted at the original six planting positions',()=>{
- const root=new Group(),frame=new Group()
- const tick=bed(root,frame,0,0,0)
+ const root=new Group()
+ const tick=bed(root,0,0,0)
  tick(0,0,0)
  const shoots=root.getObjectByName('shoots')
  const seed=shoots.children.find(m=>m.geometry.name==='fruit-seed')

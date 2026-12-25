@@ -3,13 +3,13 @@ import {sceneryBatch} from './scenery-pass.ts'
 import {concertSite,districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
 import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
-import {marketLane,shops} from '../world/high-street.ts'
+import {laneSign,laneStop,marketLane,shops} from '../world/high-street.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
 import {plazaTree} from '../world/walk.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
-import {group} from './toys.ts'
-import {tuft} from './wild-grass.ts'
+import {batch,box,group,shape} from './toys.ts'
+import {lawnClumps,tuft} from './wild-grass.ts'
 import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
 
@@ -31,6 +31,7 @@ function pavedHeight(x:number,z:number){
 // Where the plazas sit in the network: the oval court and the fir roundabout.
 const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4
 const fir=(x:number,z:number)=>Math.hypot(x,z-plazaTree.z)-2.94
+const stop=(x:number,z:number)=>Math.hypot(x-laneStop.x,z-laneStop.z)-laneStop.radius
 // One spine from the fir to the pier. Every other lane leaves it at a rounded
 // fork, at the same width and in the same stone.
 function network(){
@@ -58,7 +59,28 @@ function network(){
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
  ]
- return {field:pathField(walks,[court,fir]),spine}
+ return {field:pathField(walks,[court,fir,stop]),spine}
+}
+
+// Where the shop street ends: an oak post, two arrow boards and a stone foot.
+function signpost(parent:T.Group){
+ const root=group(parent,laneSign.x,0,laneSign.z)
+ root.name='lane-signpost'
+ const oak=0x8f5a35,board=0xe9b671,edge=0xb57a45
+ box(root,0xd9b98c,0,.07,0,.52,.16,.5)
+ box(root,oak,0,.86,0,.15,1.62,.15)
+ box(root,edge,0,1.7,0,.23,.1,.23)
+ const outline=new T.Shape()
+ outline.moveTo(-.5,-.15);outline.lineTo(.36,-.15);outline.lineTo(.56,0);outline.lineTo(.36,.15);outline.lineTo(-.5,.15);outline.closePath()
+ const arrow=new T.ExtrudeGeometry(outline,{depth:.055,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:1})
+ for(const [y,yaw,tilt] of [[1.42,-.2,.03],[1.04,.36,-.025]] as const){
+  const sign=group(root,0,y,.09)
+  sign.rotation.set(0,yaw,tilt)
+  shape(sign,arrow,board,.16,0,0)
+  for(const v of [-.055,.055])box(sign,edge,.08,v,.082,.62,.02,.012)
+  for(const x of [-.05,.05])box(sign,0x5d4437,x,0,.084,.035,.035,.02)
+ }
+ batch(root)
 }
 
 type Piece={matrix:T.Matrix4,color:number}
@@ -79,7 +101,7 @@ export function gardenWalk(scene:T.Scene){
  const root=group(scene)
  root.name='village-gardens'
  root.scale.set(1/span,1/rise,1/span)
- const stones:Piece[]=[],posies:Piece[]=[],greens:Piece[]=[]
+ const stones:Piece[]=[],rocks:Piece[]=[],wild:Piece[]=[],posies:Piece[]=[],greens:Piece[]=[]
  const obj=new T.Object3D()
  const place=(list:Piece[],c:number,p:T.Vector2,angle:number,w:number,h:number,d:number,y=0)=>{
   obj.position.set(p.x,y,p.y)
@@ -181,6 +203,38 @@ export function gardenWalk(scene:T.Scene){
    blossom(point(center+.463*j,front-.46+.09*cos(j*3)),3*i+j+1,size,.093)
   }
  }
+ // A crescent bed closes the end of the shop street around its signpost.
+ {
+  const at=(r:number,a:number)=>point(laneStop.x+r*cos(a),laneStop.z+r*sin(a)),from=1.62,to=4.05
+  for(let i=0;i<=9;i++){const a=from+(to-from)*i/9;curb(at(2.95,a),a+Math.PI/2,.86,.16,.15)}
+  for(const a of [from-.1,to+.1])for(const r of [2.2,2.62])curb(at(r,a),a,.42,.15,.15)
+  let last=-1
+  for(let i=0;i<=16;i++){
+   const a=from-.08+(to-from+.16)*i/16,next=vertex(at(2.9,a),.075,0x914f30)
+   vertex(at(1.98,a),.075,0x914f30)
+   if(last>=0)strip(last,next)
+   last=next
+  }
+  for(let i=0;i<11;i++){
+   const p=at(2.42+.17*cos(i*2.4),from+.06+(to-from-.12)*i/10)
+   if(p.distanceTo(point(laneSign.x,laneSign.z))>.5)blossom(p,i*3+1,.88+.14*sin(i*1.9),.07)
+  }
+  signpost(root)
+ }
+ // Field stones and wild posies sit in the taller clumps of the outer lawn.
+ for(const c of lawnClumps()){
+  const sit=(p:T.Vector2)=>homeHeight(p.x/span,p.y/span)*rise-.03
+  const rock=(i:number,r:number,w:number)=>{
+   const a=c.turn+i*2.1,p=point(c.x+r*cos(a),c.z+r*sin(a))
+   place(rocks,[0xc9c4ae,0xb9b9a6,0xd8ccb0][(i+c.kind)%3]!,p,a*1.7,w,w*.46,w*.78,sit(p))
+  }
+  if(c.kind!==1)rock(0,.42,.4+.09*sin(c.turn*3))
+  if(c.kind===0)rock(1,.68,.24)
+  if(c.kind!==0)for(let i=0;i<2;i++){
+   const a=c.turn+2.4*i+1,p=point(c.x+.5*cos(a),c.z+.5*sin(a))
+   place(wild,[0xffecc7,0xffcbc5,0xfffff4][(i+c.kind)%3]!,p,i*2+c.turn,.8,.8,.8,sit(p))
+  }
+ }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
@@ -204,6 +258,8 @@ export function gardenWalk(scene:T.Scene){
  paving.receiveShadow=true
  root.add(paving)
  instances(root,'garden-coping',kerbGeometry(),stones)
+ instances(root,'lawn-stones',kerbGeometry(),rocks)
+ instances(root,'lawn-blooms',atelierGeometry('posy'),wild,true)
  instances(root,'plaza-rosettes',tuft('plantain'),greens,true)
  instances(root,'porch-blooms',atelierGeometry('posy'),posies,true)
 }

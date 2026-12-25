@@ -44,11 +44,19 @@ try{
    await page.evaluate(({x,z})=>window.review.place(x,z,Math.PI),spot)
    await page.waitForFunction(label=>document.querySelector('#use')?.textContent.includes(label)&&!document.querySelector('#use').hidden,label,{timeout:30000})
    await page.screenshot({path:'.local-only/keeper-'+i+'-'+width+'.png'})
-   await page.click('#use');const dialog=page.locator(selector+'[open]')
+   await page.click('#use')
+   if(i===1){
+    await page.waitForSelector('#game[data-retail="furniture-store"]')
+    await page.keyboard.down('ArrowUp')
+    try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+    await page.click('#use')
+   }
+   const dialog=page.locator(selector+'[open]')
    await dialog.waitFor({timeout:30000})
    assert.ok((await dialog.innerText()).includes(name+' 점장'))
    await page.screenshot({path:'.local-only/dialog-'+i+'-'+width+'.png'})
    await page.evaluate(sel=>document.querySelector(sel).close(),selector)
+   if(i===1)await page.click('#fishingStoreExit')
    await page.waitForTimeout(200)
   }
   assert.deepEqual(errors,[])

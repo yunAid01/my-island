@@ -146,3 +146,37 @@ test('solo mail directions keep both original choices, with no third or fourth m
  }
  assert.deepEqual(walks,[0,1])
 })
+
+test('private owners see an aggregate of retained pair mail only; normal, solo and guest mail never show it',async t=>{
+ const d=ui(t)
+ const {store,village}=stores()
+ store.read=async()=>({letters:[
+  {id:'a',role:0,time:100,text:'a private note'},
+  {id:'b',role:1,time:200,text:'another private note'},
+  {id:'c',role:2,time:300,text:'not owner pair'}
+ ]})
+ let me=0
+ const office=postOffice(store,()=>me,()=>{},undefined,village)
+ office.show(0,true);await flush()
+ assert.ok(d.find('pairMemory'))
+ assert.equal(d.find('pairMemoryReceived').textContent,'받은 편지 1통')
+ assert.equal(d.find('pairMemorySent').textContent,'보낸 편지 1통')
+ assert.match(d.find('pairMemoryLatest').textContent,/최근 편지/)
+ office.close()
+ office.show(0);await flush()
+ assert.ok(!d.find('pairMemory'))
+ office.close();me=2
+ office.show(2,true);assert.equal(office.open(),false)
+ office.show(2);await flush();assert.ok(!d.find('pairMemory'));office.close()
+ me=1
+ office.show(1,true);await flush()
+ assert.equal(d.find('pairMemoryReceived').textContent,'받은 편지 1통')
+ assert.equal(d.find('pairMemorySent').textContent,'보낸 편지 1통')
+ office.close()
+ store.read=async()=>({letters:[]})
+ office.show(1,true);await flush()
+ assert.equal(d.find('pairMemoryLatest').textContent,'아직 빈 비밀 편지함이에요.')
+ office.close()
+ const solo=postOffice({...store,online:false},()=>1,()=>{})
+ solo.show(1);await flush();assert.ok(!d.find('pairMemory'));solo.close()
+})

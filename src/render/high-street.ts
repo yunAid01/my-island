@@ -5,6 +5,7 @@ import {bottaHomes} from '../world/botta-village.ts'
 import {atStore,duty,order,price,shops} from '../world/high-street.ts'
 import {buyDecor,decorShop} from '../world/village-decor.ts'
 import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts'
+import {furnitureRecommendations,furnitureShopDay} from '../world/furniture-recommendations.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Friendship} from '../world/conversation.ts'
 import {furnitureModel} from './furniture.ts'
@@ -159,7 +160,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet .tip{font-size:14px;text-align:center;margin:4px;color:#22705a;font-weight:bold}
  #highStreet strong{font-size:20px}
  #highStreet p{font-size:15px;line-height:1.55;margin:8px 0}
- #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:15px}
+ #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:13px}
  #highStreet button[aria-pressed=true],#highStreet .buy{color:white;background:#216c59}
  #highStreet .photoShelf{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:9px 8px;margin:4px 0;scrollbar-width:thin;background:#fffdf4;border-radius:44px;position:relative}
  #highStreet .photoShelf button{flex:0 0 66px;width:66px;height:66px;min-height:0;padding:5px;border-radius:50%;background:none;box-shadow:none}
@@ -167,7 +168,17 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet .photoShelf button:hover{background:#fff0c4}
  #highStreet .photoShelf button[aria-pressed=true]{background:#ffd66b}
  #highStreet .row{display:flex;gap:6px;align-items:center;justify-content:center;margin:7px 0;flex-wrap:wrap}
+ #highStreet .todayShelf{background:#f3e8cc;border:1px solid #d5bb87;border-radius:14px;padding:8px;margin:7px 0}
+ #highStreet .todayShelf h3{font-size:14px;margin:0 0 5px;color:#5e3828}
+ #highStreet .todayShelf p{font-size:12px;margin:4px 0;color:#6b553c}
+ #highStreet .todayItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #highStreet .todayItems button{min-height:44px;padding:5px 4px;font-size:12px;background:#fff9ed;line-height:1.3;overflow-wrap:anywhere}
+ #highStreet .todayItems button small{display:block;font-size:11px}
  #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
+ @media(min-width:551px) and (max-height:780px){
+  #highStreet .todayItems{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(100px,1fr);overflow-x:auto;scrollbar-width:thin}
+  #highStreet canvas{height:min(20vh,144px)}
+ }
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
  #highStreet.coffee{margin:auto auto max(5vh,16px)}
  </style><header><strong></strong><button type="button">닫기</button></header><p class="keeper" style="color:#267767;font-weight:700"></p><div class="shelves"></div><output aria-live="polite"></output>`
@@ -176,8 +187,14 @@ export function highStreet(home:T.Scene,ctx:Service){
  panel.querySelector('button')!.onclick=()=>panel.close()
  panel.onclose=ctx.reset
  let hosts:ReturnType<typeof walkingHosts>|undefined,preview:ReturnType<typeof displayCase>|undefined
- let today=-1
+ let today=-1,recommendationDay=NaN,selectedFurniture=0
+ let lastPurchase:{inside:boolean,index:number,at:number}|undefined
  function tick(t:number,near:boolean){
+  if(panel.open&&recommendationDay!==furnitureShopDay(Date.now())){
+   const display=body.querySelector<HTMLElement>('.todayItems')
+   if(display)fillRecommendations(display,selectedFurniture)
+   else recommendationDay=furnitureShopDay(Date.now())
+  }
   if(!near){if(hosts)for(const h of hosts)h.root.visible=false;return}
   if(!hosts){
    const parent=new T.Scene();cafe.add(parent)
@@ -200,6 +217,20 @@ export function highStreet(home:T.Scene,ctx:Service){
   const b=document.createElement('button')
   b.type='button';b.textContent=text;b.onclick=run;parent.append(b);return b
  }
+ function fillRecommendations(display:HTMLElement,selected:number){
+  const now=Date.now()
+  recommendationDay=furnitureShopDay(now)
+  display.replaceChildren()
+  for(const index of furnitureRecommendations(now)){
+   const item=furnishings[index]!
+   const pick=button(display,item.name,()=>{status.textContent='';catalog(true,index)})
+   pick.dataset.recommended=String(index)
+   const tag=document.createElement('small')
+   tag.textContent=item.price+'마일'
+   pick.append(tag)
+   pick.setAttribute('aria-pressed',String(index===selected))
+  }
+ }
  function catalog(inside:boolean,i:number){
   preview??=displayCase()
   const list=inside?furnishings:decorShop
@@ -211,6 +242,19 @@ export function highStreet(home:T.Scene,ctx:Service){
    tab.setAttribute('aria-pressed',String(!j===inside))
   }
   button(tabs,'돌려 보기',()=>preview!.turn())
+  if(inside){
+   selectedFurniture=i
+   const section=document.createElement('section')
+   section.className='todayShelf'
+   const label=document.createElement('h3')
+   label.textContent='오늘의 추천 가구'
+   const display=document.createElement('div')
+   display.className='todayItems';display.setAttribute('role','group');display.setAttribute('aria-label','오늘의 추천 가구')
+   const hint=document.createElement('p')
+   hint.textContent='매일 오전 6시 교체 · 추천 외 가구도 구매할 수 있어요.'
+   section.append(label,display,hint);body.append(section)
+   fillRecommendations(display,i)
+  }
   // The whole shelf at a glance, as photographs of the very models on sale.
   const shelf=document.createElement('div')
   shelf.className='photoShelf';shelf.setAttribute('role','group');shelf.setAttribute('aria-label','사진으로 고르기')
@@ -250,20 +294,23 @@ export function highStreet(home:T.Scene,ctx:Service){
   if(inside)help.textContent+=' · 소유 '+(s.furniture?.filter(n=>n===i).length??0)+'개'
   if(locked&&!owned)help.textContent=locked
   const buy=button(actions,owned?'보유 중':!item.price?'선물 받기':item.price+'마일 구매',()=>{
+   if(!buy.isConnected||buy.disabled)return
+   if(inside&&lastPurchase?.inside&&lastPurchase.index===i&&performance.now()-lastPurchase.at<350)return
    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
    const error=inside?buyFurniture(s,i,Date.now(),ctx.chapters()):buyDecor(s,i)
    if(error){status.textContent=error;return}
+   buy.disabled=true;lastPurchase={inside,index:i,at:performance.now()}
    status.textContent=ctx.save()?item.name+' 구입 완료!':'이번 접속 동안만 보관해.'
    catalog(inside,i)
   })
   buy.className='buy';buy.disabled=!!owned||!!locked
   if(!inside)button(actions,'마을 꾸미기',()=>{panel.close();ctx.decorate()})
  }
- function open(i:0|1){
+ function open(i:0|1,selection=0){
   if(panel.open)return
   ctx.reset();panel.classList.toggle('coffee',i===0)
   heading.textContent=shops[i].name;panel.querySelector('.keeper')!.textContent=visitShop(i?'furniture':'cafe');status.textContent='';body.replaceChildren()
-  if(i)catalog(true,0)
+  if(i)catalog(true,Number.isInteger(selection)&&selection>=0&&selection<furnishings.length?selection:0)
   else{
    const index=today<0?duty(Date.now()):today
    const host=bottaHomes[index]!
@@ -282,8 +329,8 @@ export function highStreet(home:T.Scene,ctx:Service){
   }
   panel.showModal()
  }
- return {opened:()=>panel.open,open,tick,nearby(x:number,z:number){
+ return {opened:()=>panel.open,open,tick,nearby(x:number,z:number,enterFurniture?:()=>void){
   const shop=atStore(x,z)
-  if(shop)return {label:shop.name+' 들르기',run:()=>open(shop.id==='cafe'?0:1)}
+  if(shop)return {label:shop.name+(shop.id==='furniture'&&enterFurniture?' 들어가기':' 들르기'),run:()=>shop.id==='furniture'&&enterFurniture?enterFurniture():open(shop.id==='cafe'?0:1)}
  }}
 }

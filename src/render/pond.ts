@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {softNormals} from './woodland.ts'
 import {skyFor} from './daylight.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group} from './toys.ts'
@@ -102,7 +103,7 @@ const boulders=[0,1,2,3].map(seed=>{
   v.y=v.y<-.2?-.2-(v.y+.2)*.15:v.y
   p.setXYZ(i,v.x*(1+.18*(seed%2)),v.y,v.z*(1-.12*(seed%3)))
  }
- const flat=g.toNonIndexed();flat.computeVertexNormals();return flat
+ return softNormals(g.index?g.toNonIndexed():g)
 })
 function rimRocks(site:Basin,depth:number){
  let seed=Math.round(site.x*31+site.z*17)>>>0
@@ -131,7 +132,7 @@ function rimRocks(site:Basin,depth:number){
   rock(a,.05*rnd(),size,true)
   for(let k=0;k<(rnd()<.7?2:1);k++)rock(a+(rnd()-.5)*.28,(rnd()<.5?-.12:.18)+.06*rnd(),size*(.32+.25*rnd()),false)
  }
- const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.78,flatShading:true}))
+ const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))
  for(const g of parts)g.dispose()
  mesh.name='pond-rim-rocks'
  mesh.castShadow=mesh.receiveShadow=true

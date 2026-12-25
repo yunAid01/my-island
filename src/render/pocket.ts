@@ -96,11 +96,11 @@ export const pocketStyle=`
 #fishBook .bagTop{background:none;border:0;padding:14px 38px 4px;box-shadow:none}
 #fishBook .bagTop::before,#fishBook .bagTop::after{display:none}
 #fishBook .bagTop h2{color:#5f4636;font-size:21px}
-#fishBook .miles{background:#ffeebb;box-shadow:none;border-radius:22px}
+#fishBook .miles{background:#ffeebb;box-shadow:none;border-radius:12px}
 #fishBook #closeBag{background:#efe3c6;color:#5f4636;box-shadow:none;border:0;border-radius:50%}
 #fishBook nav{background:none;border:0;padding:4px 32px 10px;gap:5px}
-#fishBook nav button,#fishBook nav button:nth-child(n){background:#f3ead0;color:#7a5f49;box-shadow:none;border:0;border-radius:20px;padding:10px 0;transform:none;margin:0}
-#fishBook nav button[aria-pressed=true]{background:#1f7d69;color:#fffbe8}
+#fishBook nav button,#fishBook nav button:nth-child(n){background:#f3ead0;color:#7a5f49;box-shadow:none;border:0;border-bottom:3px solid #dfcda3;border-radius:12px 12px 5px 5px;padding:10px 0 8px;transform:none;margin:0}
+#fishBook nav button[aria-pressed=true]{background:#1f7d69;border-color:#125445;color:#fffbe8}
 #fishBook nav button[aria-pressed=true]::before{display:none}
 #fishBook .bagBody{padding:4px 20px 18px}
 #fishBook .bagFoot{background:none;border:0;color:#8a7359;padding:4px 8px 12px}
@@ -137,30 +137,29 @@ export const pocketStyle=`
 /* One hint at a time: the stock hint wins once something is picked. */
 #fishBook .pocket:not(:has(.itemSlots [data-item][aria-pressed=true])) .stockHint,
 #fishBook .pocket:has(.itemSlots [data-item][aria-pressed=true]) .toolHint{display:none}
-#fishBook .pocketHint .emptyHand{display:flex;align-items:center;gap:5px;background:#f3ead0;border-radius:18px;padding:5px 12px;font-size:13px;box-shadow:none}
+#fishBook .pocketHint .emptyHand{display:flex;align-items:center;gap:5px;min-height:44px;background:#f3ead0;border-radius:13px;padding:5px 12px;font-size:13px;border:1px solid #dcc69a;box-shadow:0 2px 0 #dcc69a}
 #fishBook .pocketHint .emptyHand svg{width:20px}
 #fishBook .pocketHint .emptyHand kbd{display:none}
-#fishBook .pocketHint .emptyHand[aria-pressed=true]{background:#ffd66b}
+#fishBook .pocketHint .emptyHand[aria-pressed=true]{background:#ffd66b;border-color:#d9a43f;box-shadow:0 2px 0 #d9a43f}
 #fishBook .pocketBar{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;border-top:2px dotted #eadcb9;padding-top:10px}
 #fishBook .pocketBar .shelfTitle{margin:0;gap:5px;flex:0 1 auto}
 #fishBook .pocketBar h3{color:#8a6f55;font-size:14px;margin-right:4px}
 #fishBook .pocketBar h3::before{display:none}
-#fishBook .pocketBar button[aria-pressed]{background:#f3ead0;color:#7a5f49;box-shadow:none;border:0;border-radius:16px;box-shadow:none!important;min-height:34px!important;padding:4px 12px;flex:none!important}
-#fishBook .pocketBar button[aria-pressed=true]{background:#1f7d69;color:#fffbe8}
-#fishBook .pocketLinks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:8px 0 4px;align-items:start}
-#fishBook .pocketLinks button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:auto!important;margin:0!important;padding:6px 3px!important;min-height:84px;border:0!important;border-radius:26px!important;background:none!important;color:#5f4636!important;box-shadow:none!important;font-size:12px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;white-space:normal}
-#fishBook .pocketLinks button svg{margin:0!important;box-sizing:border-box;width:56px!important;height:56px!important;padding:11px!important;border-radius:50%;background:#f7eed6;flex:none;box-shadow:inset 0 -3px 0 #ead9b2}
+#fishBook .pocketBar button[aria-pressed]{background:#f3ead0;color:#7a5f49;border:0;border-radius:12px;box-shadow:0 2px 0 #dcc69a!important;min-height:40px!important;padding:4px 12px;flex:none!important}
+#fishBook .pocketBar button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445!important}
+#fishBook .pocketLinks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px 7px;margin:10px 0 6px;align-items:stretch}
+#fishBook .pocketLinks button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:auto!important;height:100%;margin:0!important;padding:6px 3px 7px!important;min-height:84px;border:1px solid #dcc69a!important;border-radius:13px!important;background:linear-gradient(155deg,#fffaea,#f6e8c8)!important;color:#5f4636!important;box-shadow:0 2px 0 #dcc69a!important;font-size:12px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;white-space:normal}
+#fishBook .pocketLinks button svg{margin:0!important;box-sizing:border-box;width:44px!important;height:44px!important;padding:4px!important;background:none;flex:none}
 #fishBook .pocketLinks button svg~svg{display:none}
 #fishBook .pocketLinks button span{margin:0;font-size:11px;font-weight:600;color:#8a6f55}
-#fishBook .pocketLinks button:is(:hover,:focus-visible) svg{background:#ffe5a0}
+#fishBook .pocketLinks button:is(:hover,:focus-visible){background:#ffeab0!important}
 #fishBook .wildBasket{background:#f6f3dd;border:0;border-radius:24px}
 #fishBook .warehouse{border:0;margin:0;padding:0}
 #fishBook .warehouse>.animalKit{border:0;background:#f7eed6;border-radius:20px;padding:9px 16px}
 #fishBook .harborBook{margin-top:9px}
-#fishBook summary{background:#f7eed6;border-radius:20px}
+#fishBook summary{background:#f7eed6;border-radius:13px}
 @media(max-width:720px){
  #fishBook{border-radius:42px}
- #fishBook .pocketLinks button svg{width:54px!important;height:54px!important;padding:10px!important}
  #fishBook .bagTop{padding:14px 20px 6px}
  #fishBook nav{padding:4px 14px 8px}
  #fishBook .bagBody{padding:4px 11px 12px}
@@ -168,7 +167,7 @@ export const pocketStyle=`
  #fishBook .pocketGrid :is(button,.freeSlots i){transform:translateY(var(--slim))}
  #fishBook .freeSlots i{opacity:var(--slimShown)}
  #fishBook .pocketGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,79px)}
- #fishBook .pocketGrid button{width:66px;height:76px;border-radius:24px;align-content:start;padding-top:3px}
+ #fishBook .pocketGrid button{width:66px;height:76px;border-radius:13px;align-content:start;padding-top:3px}
  #fishBook .pocketGrid button>:is(svg,.bagSprite,.toolSprite){width:44px;height:44px}
  #fishBook .pocketGrid button>b{top:33px;bottom:auto;right:3px}
  /* No hover on a phone, so each slot keeps a small caption. */

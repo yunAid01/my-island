@@ -4,6 +4,7 @@ import {group,box,oval,batch,shape} from './toys.ts'
 import {roomFurnishings} from './room-furnishings.ts'
 import {carve,carving} from './carvings.ts'
 import {indoorPieces} from './furniture.ts'
+import {roomLight} from './room-light.ts'
 
 const wood=0x9a5331,cream=0xffefc8,honey=0xd4834f,teal=0x348475,red=0xc94d46,brass=0xefad3a
 const cylinder=new T.CylinderGeometry(1,1,1,32)
@@ -194,5 +195,5 @@ export function roomLayout(plan:HousePlan){
   drawer.position.z=T.MathUtils.damp(drawer.position.z,dresser.z+.8+(opened?.67:0),13,dt)
   hearth?.(t,lit)
  }
- return {root,furniture,paint:roomFurnishings(root,plan),animate,plan,drawer,cup}
+ return {root,furniture,light:roomLight(root,plan),paint:roomFurnishings(root,plan),animate,plan,drawer,cup}
 }

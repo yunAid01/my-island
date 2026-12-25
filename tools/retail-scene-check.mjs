@@ -22,6 +22,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port,phase=process.argv[2]??'after'
 await mkdir('.local-only',{recursive:true})
 let browser
+let sharedRecommendations
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
@@ -42,17 +43,35 @@ try{
    await page.screenshot({path:'.local-only/retail-'+phase+'-'+i+'-'+width+'.png'})
    console.log(JSON.stringify({phase,width,shop:shop.id,calls:m.calls,triangles:m.triangles}))
    await page.click('#use')
+   if(i){
+    await page.waitForSelector('#game[data-retail="furniture-store"]')
+    await page.keyboard.down('ArrowUp')
+    try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+    await page.click('#use')
+   }
    const dialog=page.locator('#highStreet[open]')
    await dialog.waitFor()
    await page.screenshot({path:'.local-only/retail-dialog-'+phase+'-'+i+'-'+width+'.png'})
    const prev=await page.evaluate(()=>window.review.stock())
    if(!i){await dialog.locator('.shelves button').first().click();await dialog.waitFor({state:'hidden'});assert.equal((await page.evaluate(()=>window.review.stock())).miles,prev.miles-5);await page.waitForTimeout(3500)}
    else{
+    const recommended=dialog.locator('[data-recommended]')
+    const picks=await recommended.evaluateAll(list=>list.map(el=>({id:el.dataset.recommended,label:el.textContent})))
+    assert.equal(picks.length,6)
+    if(sharedRecommendations)assert.deepEqual(picks,sharedRecommendations)
+    else sharedRecommendations=picks
+    await recommended.first().click()
+    assert.equal(await dialog.locator('select').inputValue(),picks[0].id)
+    assert.deepEqual(await page.evaluate(()=>window.review.stock()),prev)
     await dialog.locator('select').selectOption('1')
-    await dialog.locator('.buy').click()
+    await dialog.locator('.buy').evaluate(button=>{button.click();button.click();document.querySelector('#highStreet .buy').click()})
     const result=await page.evaluate(()=>window.review.stock())
     assert.equal(result.miles,prev.miles-65);assert.equal(result.furniture.filter(n=>n===1).length,(prev.furniture??[]).filter(n=>n===1).length+1)
     await page.evaluate(()=>document.querySelector('#highStreet').close())
+    await page.click('#fishingStoreExit')
+    await page.reload()
+    await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
+    assert.deepEqual(await page.evaluate(()=>window.review.stock()),result)
    }
   }
   assert.deepEqual(errors,[])

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residentLife,teaTable,teaSeats} from '../src/world/resident-life.ts'
+import {residentLife,teaTable,teaSeats,isHobby} from '../src/world/resident-life.ts'
 import {bottaLife,bottaBlocked,bottaCenter} from '../src/world/botta-village.ts'
 import {ground,walkingGround} from '../src/world/journey.ts'
 import {depthAt} from '../src/world/basins.ts'
@@ -95,4 +95,23 @@ test('independent residents explore beyond their porch, pause to look and return
   previous=poses
  }
  for(const i of [3,4])assert.ok(distances[i]>3.5&&modes[i].has('observe')&&modes[i].has('wave')&&modes[i].has('stretch'))
+})
+
+test('all five residents perform two personal hobbies at stable dry excursion stops',()=>{
+ const seen=Array.from({length:5},()=>new Set())
+ for(let t=0;t<720;t+=.5){
+  for(let i=0;i<5;i++){
+   const pose=residentLife(i,t)
+   if(!isHobby(pose.kind))continue
+   seen[i].add(pose.kind)
+   assert.deepEqual(residentLife(i,t),pose)
+   assert.equal(pose.speed,0)
+   assert.equal(depthAt('home',pose.x,pose.z),undefined)
+   for(let j=0;j<5;j++)if(j!==i){
+    const other=residentLife(j,t)
+    assert.ok(Math.hypot(pose.x-other.x,pose.z-other.z)>1.15)
+   }
+  }
+ }
+ assert.ok(seen.every(kinds=>kinds.size===2),seen.map(s=>[...s].join(',')).join(' | '))
 })

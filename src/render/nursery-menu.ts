@@ -26,7 +26,7 @@ export function nurserySheet(role:0|1,enrolled:readonly PetId[]){
 const style=`
 #nurseryMenu{background:#fff8e5;color:#62432f;border:4px solid #fff;border-radius:30px;max-height:88dvh;width:min(424px,92vw);box-sizing:border-box;padding:16px 18px;box-shadow:0 12px 0 #9b5e3730,0 10px 42px #43332750;overscroll-behavior:contain}
 #nurseryMenu::backdrop{background:#3d33275e}
-#nurseryMenu button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;background:#ffebbe;color:#62432f;border:0;border-radius:15px;font:inherit;font-weight:800;min-height:40px;padding:6px 9px;box-shadow:0 3px 0 #8a592827}
+#nurseryMenu button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;background:#ffebbe;color:#62432f;border:0;border-radius:13px;font:inherit;font-weight:800;min-height:40px;padding:6px 9px;box-shadow:0 3px 0 #8a592827}
 #nurseryMenu button:is(:hover,:focus-visible){outline:3px solid #e69736;outline-offset:1px}
 #nurseryMenu .classroomTitle{display:flex;align-items:center;gap:8px}
 #nurseryMenu h2{margin:0;font-size:22px}

@@ -10,6 +10,7 @@ import {treeHour} from './orchard.ts'
 import {retreatReserved,retreatSites} from './retreat-sites.ts'
 import {peaks} from './sky.ts'
 import {skylineReserved,skylineSite} from './skyline.ts'
+import {height} from './terrain.ts'
 import type {Settlement} from './settlement.ts'
 
 export const woodKinds={
@@ -22,6 +23,31 @@ export type IslandTree={x:number,y:number,z:number,kind:WoodKind,angle:number,wi
 export const axeReach=2.04
 export function treeBlocked(trees:readonly IslandTree[],x:number,z:number,radii?:readonly number[]){
  return trees.some((p,i)=>(x-p.x)**2+(z-p.z)**2<(radii?.[i]??treeRadius(p.kind,p.width))**2)
+}
+// Metres to the nearest open water, up to a little beyond the salt margin.
+const saltMargin=5.5
+export function seaGap(id:IslandId,seed:number,x:number,z:number){
+ const unit=spanFor(id)
+ for(let r=.5;r<=saltMargin;r+=.5)for(let k=0;k<16;k++){
+  const a=k*Math.PI/8
+  if(height(id,(x+r*Math.cos(a))/unit,(z+r*Math.sin(a))/unit,seed)<-.53)return r
+ }
+ return Infinity
+}
+// Woodland trees do not root beside the surf; palms and willows may. Each tree
+// keeps its number, species and size, so saved stumps still match.
+function stepInland(id:IslandId,seed:number,grove:IslandTree[],fits:(x:number,z:number,self:IslandTree)=>number|null){
+ for(const tree of grove){
+  if(tree.kind==='palm'||tree.kind==='willow'||seaGap(id,seed,tree.x,tree.z)===Infinity)continue
+  search:for(let r=1;r<=12;r++)for(let k=0;k<16;k++){
+   const a=k*Math.PI/8,x=tree.x+r*Math.cos(a),z=tree.z+r*Math.sin(a)
+   if(seaGap(id,seed,x,z)<Infinity)continue
+   const y=fits(x,z,tree)
+   if(y===null)continue
+   Object.assign(tree,{x,y,z})
+   break search
+  }
+ }
 }
 const cache=new Map<string,IslandTree[]>()
 export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
@@ -40,36 +66,43 @@ export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
   const h=ground(id,seed,x,z)
   return h===null||h<(id==='deep'?-2.2:-.45)?null:h
  }
- // Start near the landing so there is a wood source on the village side of a river.
- for(let i=0;i<2100&&grove.length<count;i++){
-  const near=i<160&&grove.length<3
-  const x=near?port.x+36*(rnd()-.5):132*expeditionScale*(rnd()-.5)
-  const z=near?port.start-4-rnd()*20:132*expeditionScale*(rnd()-.5)
-  if(Math.abs(x-port.x)<5&&z>port.start-13)continue
-  if(retreatReserved(retreat,x,z)||skylineReserved(monument,x,z,2))continue
-  if(residents.some(p=>Math.hypot(x-p.x,z-p.z)<7)||wild.some(p=>Math.hypot(x-p.x,z-p.z)<3.4))continue
-  if(grove.some(p=>(x-p.x)**2+(z-p.z)**2<7.4**2))continue
+ // Terrain height under a tree here, or null when the spot is taken or unsafe.
+ function fits(x:number,z:number,self?:IslandTree){
+  if(Math.abs(x-port.x)<5&&z>port.start-13)return null
+  if(retreatReserved(retreat,x,z)||skylineReserved(monument,x,z,2))return null
+  if(residents.some(p=>Math.hypot(x-p.x,z-p.z)<7)||wild.some(p=>Math.hypot(x-p.x,z-p.z)<3.4))return null
+  if(grove.some(p=>p!==self&&(x-p.x)**2+(z-p.z)**2<7.4**2))return null
   if(id==='sky'){
    if(!peaks.some(([u,v,r,h])=>{
     const d=Math.hypot(x-u*span,z-v*span)
     if((u===-1||h>4||u===-8)&&Math.abs(x-u*span)<r*span*.155+1.7&&z>v*span)return false
     return d<r*span-3.6&&d>(u===-1||h>4?12:u===7?5:r*span*.56)
-   }))continue
+   }))return null
    // Keep all four narrow suspension bridges and shore approaches clear.
-   if(peaks.some(([u,v])=>u!==-1&&Math.abs((x+span)*(v+1)-(z+span)*(u+1))<4*Math.hypot(u+1,v+1)))continue
+   if(peaks.some(([u,v])=>u!==-1&&Math.abs((x+span)*(v+1)-(z+span)*(u+1))<4*Math.hypot(u+1,v+1)))return null
   }
   if(id==='squirrel'&&Math.hypot(x,z+span)<24||id==='lava'&&Math.hypot(x,z+2*span)<27||
-   id==='moon'&&Math.hypot(x+5.9*span,z+4*span)<11||id==='amazon'&&Math.abs(z)<5&&Math.abs(x)<22)continue
+   id==='moon'&&Math.hypot(x+5.9*span,z+4*span)<11||id==='amazon'&&Math.abs(z)<5&&Math.abs(x)<22)return null
   const y=dry(x,z)
-  if(y===null)continue
+  if(y===null)return null
   // Both the roots and the entire walk up to the chopping stance need dry, level ground.
   if([[-1,0],[1,0],[0,-1],[0,1],[-1,axeReach],[1,axeReach],[0,axeReach]].some(([dx,dz])=>{
    const h=dry(x+dx!,z+dz!)
    return h===null||Math.abs(h-y)>(dz===axeReach?.39:.31)
-  }))continue
+  }))return null
+  return y
+ }
+ // Start near the landing so there is a wood source on the village side of a river.
+ for(let i=0;i<2100&&grove.length<count;i++){
+  const near=i<160&&grove.length<3
+  const x=near?port.x+36*(rnd()-.5):132*expeditionScale*(rnd()-.5)
+  const z=near?port.start-4-rnd()*20:132*expeditionScale*(rnd()-.5)
+  const y=fits(x,z)
+  if(y===null)continue
   const kind=kinds[grove.length%kinds.length]!,width=.68+.35*rnd()
   grove.push({x,y,z,kind,angle:rnd()*Math.PI*2,width,height:width*(.87+.28*rnd())})
  }
+ if(id!=='sky'&&id!=='deep')stepInland(id,seed,grove,fits)
  cache.set(key,grove)
  return grove
 }

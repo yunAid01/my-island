@@ -28,6 +28,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/production-smoke.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
       - run: npm test
       - run: npm run typecheck
       - run: npm run test:render

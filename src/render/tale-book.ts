@@ -1,4 +1,5 @@
 import {chronicleProgress} from '../world/island-chronicle.ts'
+import {islandAfterword} from '../world/island-afterword.ts'
 import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../world/island-tale.ts'
 import {connections} from '../world/island-stories.ts'
 import {friends,bond,friendLine,progress,stages} from '../world/lanterns.ts'
@@ -129,6 +130,8 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
    for(const el of tabs.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.island===page))
    if(page==='talk'&&clue){
     article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
+    const after=islandAfterword(clue,notesHere.heard)
+    if(after)article('다시 만난 뒤 · '+speaker(clue),after)
     const story=chronicleProgress(clue.id,notesHere.heard)
     button(actions,'섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장',()=>view(clue.id))
     if(offer)button(actions,offer.text,()=>{panel.close();offer.run()},true)
@@ -200,6 +203,11 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
      if(story.coda)article(story.coda.title,story.coda.text)
      else article('후일담 · 두 섬의 기억 (이 섬 주민 4명, '+find(story.partner).name+' 주민 2명)',undefined)
      for(const entry of chapter.clues)article(speaker(entry),heard(entry)?entry.line:undefined,entry.reply)
+     if(story.coda){
+      const heading=document.createElement('h3');heading.textContent='다시 만난 주민들의 이야기'
+      heading.style.cssText='color:#326759;margin:20px 3px 8px;font-size:16px';pages.append(heading)
+      for(const entry of chapter.clues){const line=islandAfterword(entry,notesHere.heard);if(line)article(speaker(entry),line)}
+     }
     }
     if(clue)button(actions,'대화로 돌아가기',()=>view('talk'))
    }

@@ -41,10 +41,10 @@ export function islandHud(){
  if(game?.querySelector?.('.islandDock')&&!document.getElementById('hudTray'))tray=hudTray()
 }
 const paper=`
-#game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 2px 0 #cfb58e80,0 5px 14px #3a2a1833;--sz:64px;--art:38px}
+#game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 3px 0 #cfb58ee0,0 6px 13px #3a2a182e;--sz:64px;--art:38px}
 #game button,#game header,#note{font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;font-weight:800}
 #game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);background:var(--stamp) center/contain no-repeat;margin:0 auto;padding:0}
-#game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:24px;gap:9px;max-width:50%}
+#game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:14px;gap:9px;max-width:50%}
 #game header .stamp{display:flex;align-items:center;gap:4px;color:#7a5b43;white-space:nowrap;letter-spacing:-.05em}
 #game header #place{font-size:16px;color:#1c6a58}
 #game header #score{border-left:2px dotted #dabc90;font-size:13px;padding-left:7px}
@@ -58,7 +58,7 @@ const paper=`
 #game #leftHUD #chatToggle,#game #hudTray button.stamp,#game .islandDock button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
  width:var(--sz);min-width:0;height:calc(var(--art) + 28px);padding:4px 0 5px;font-size:12px;line-height:1.15;color:var(--cocoa);
- background:var(--cream);box-shadow:var(--shade);border-radius:24px;white-space:nowrap;letter-spacing:-.055em
+ background:var(--cream);box-shadow:var(--shade);border-radius:13px;white-space:nowrap;letter-spacing:-.055em
 }
 #game #leftHUD #chatToggle{--sz:56px;--art:30px;font-size:11px}
 #game #hudMore svg{width:var(--art);height:var(--art);display:block}
@@ -69,14 +69,14 @@ const paper=`
 #game:is(.walking,.indoors) .islandDock{display:none}
 /* Some buttons bow out: no swapping when someone else plays the partner. */
 #game #hudTray :is(button[hidden],#switch.stamp:is(.solo *,.online *)){display:none}
-#game #hudTray{display:none;grid-template-columns:repeat(4,72px);gap:4px;padding:12px 13px 13px;border-radius:30px;background:#fff8e3f7;box-shadow:0 3px 0 #d8c096,0 12px 34px #2b20123d}
+#game #hudTray{display:none;grid-template-columns:repeat(4,72px);gap:4px;padding:12px 13px 13px;border-radius:20px;background:#fff8e3f7;box-shadow:0 3px 0 #d8c096,0 12px 34px #2b20123d}
 #game.trayOpen:not(.walking,.indoors,.working,.fishing) #hudTray{display:grid}
 #game #hudTray>b{grid-column:1/2;white-space:nowrap;align-self:center;padding-left:7px;color:#1c6a58;font-size:16px;letter-spacing:-.05em}
 #game #menuSound{grid-column:2/3}
 #game #pinTray{grid-column:3/5}
-#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:16px;white-space:nowrap;padding:6px 13px;min-height:32px;font-size:12px;background:#f1e5c8;box-shadow:none;color:#6d5138}
-#game :is(#pinTray,#menuSound)[aria-pressed=true]{background:#1f7d69;color:#fffbe8}
-#game>footer>#hudTray button.stamp{width:72px;height:66px;background:none;box-shadow:none;border-radius:20px;--art:36px}
+#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:32px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
+#game :is(#pinTray,#menuSound)[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
+#game>footer>#hudTray button.stamp{width:72px;height:66px;background:none;box-shadow:none;border-radius:13px;--art:36px}
 #game>footer>#hudTray button.stamp:is(:hover,:focus-visible){background:#ffecc0}
 #game #hudTray #crew.stamp{white-space:normal;font-size:11px;overflow:hidden}
 /* While fishing the drawer is only the reel button. */
@@ -89,12 +89,12 @@ const paper=`
 #pad:before,#pad:after{content:"";position:absolute;width:6px;height:6px;border-radius:5px;background:#fffae3;box-shadow:0 41px #fff6d2,0 -41px #fff6d2}
 #pad:after{transform:rotate(90deg)}
 #game #knob{z-index:1;background:radial-gradient(circle at 47% 38%,#fffdf0 40%,#ffeec6 82%);box-shadow:0 2px #c9a273,0 5px 10px #3a2a1840}
-#game #note{background:#fffbeaf5;text-align:center;color:#5f402d;box-shadow:var(--shade);padding:11px 20px;border-radius:24px;bottom:24%;word-break:keep-all;line-height:1.55;pointer-events:none}
+#game #note{background:#fffbeaf5;text-align:center;color:#5f402d;box-shadow:var(--shade);padding:11px 20px;border-radius:16px;bottom:24%;word-break:keep-all;line-height:1.55;pointer-events:none}
 #game #tips{bottom:8px;letter-spacing:.005em;font-size:12px;text-shadow:0 1px 4px #382907,0 0 3px #382907;animation:tipsRest 1.2s 16s both}
 #game.trayOpen #tips{animation:none}
 @keyframes tipsRest{to{opacity:0;visibility:hidden}}
 #game .fieldActions .stamp:before,#game.fishing #fish.stamp:before{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px}
-#game .fieldActions button{padding:10px 16px;box-shadow:var(--shade);line-height:1.28;border-radius:24px}
+#game .fieldActions button{padding:10px 16px;box-shadow:var(--shade);line-height:1.28;border-radius:13px}
 #game:not(.indoors) #use{background:#ffdb81;color:#583a21}
 /* With a keyboard the stick is a spare: quiet until the pointer needs it. */
 @media(hover:hover) and (pointer:fine){
@@ -160,18 +160,18 @@ const paper=`
  #game #pinTray{grid-column:3/6}
 }
 /* Scene overlays must leave the player, room and preview furniture visible. */
-dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islandTale))::backdrop{background:#142e33a1;backdrop-filter:blur(3px)}
+dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islandTale))::backdrop{background:#4a2f1f7a}
 #chatPanel,#playMenu{background:#fff6df;color:#653f2c;border:3px solid #fffcf1;box-shadow:0 6px #d3aa75,0 12px 32px #2815064d}
 #chatPanel ol{background:repeating-linear-gradient(#f8edce 0 24px,#ebdbb9 24px 25px);border-radius:17px;padding:12px}
 #chatPanel b,#playMenu b{color:#895433;font-size:19px}
 #playMenu{border-radius:31px 26px 32px 29px;width:min(398px,94vw);padding:18px 16px;overscroll-behavior:contain}
 #playMenu section{gap:7px}
-#playMenu section button{border-radius:16px;border:1px solid #bb844d29;box-shadow:0 3px #a87a4642}
+#playMenu section button{border-radius:13px;border:1px solid #bb844d29;box-shadow:0 3px #a87a4642}
 #playMenu #visitBarbecue{grid-column:span 6;background:#ac452b;color:#fff7d7}
 #playMenu>button,#chatPanel>div button{box-shadow:none;background:#efdfbd;color:#5d4028;padding:8px 19px}
 /* Explicit view mode: walking controls, contextual actions and status are
    never removed. The drawer shrinks to the button that opens it again. */
-#game #hudTray #scenicHud{grid-column:1/-1;min-height:44px;border-radius:18px;background:#e0f1c9;color:#355b3a;box-shadow:none;padding:8px 11px;white-space:nowrap;font-size:13px}
+#game #hudTray #scenicHud{grid-column:1/-1;min-height:44px;border-radius:13px;background:#e0f1c9;color:#355b3a;box-shadow:none;padding:8px 11px;white-space:nowrap;font-size:13px}
 #game #hudTray #scenicHud:focus-visible{outline:3px solid #d96f42;outline-offset:2px}
 #game.scenicHud:not(.walking,.indoors,.working) #hudTray{display:block;padding:0;background:none;box-shadow:none}
 #game.scenicHud #hudTray>:not(#scenicHud){display:none!important}
