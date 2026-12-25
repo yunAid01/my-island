@@ -4,14 +4,15 @@ import {garage} from '../../src/render/garage.ts'
 
 function setup(t){
  const panel={open:false,setAttribute(){},querySelector(){return {focus(){}}},close(){this.open=false},showModal(){this.open=true}}
+ const off={hidden:true,setAttribute(){}}
  const original=globalThis.document
- globalThis.document={createElement:()=>panel,body:{append(){}}}
+ globalThis.document={createElement:tag=>tag==='dialog'?panel:off,body:{append(){}},querySelector:()=>({append(){}})}
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document})
  const home={miles:9000},ctx={seat:0,saves:0,blocked:false,locked:false}
  const rides=garage({active:()=>ctx.seat,state:()=>home,save:()=>ctx.saves++,reset(){},notice(){},
   locked:()=>ctx.locked,canMount:()=>!ctx.blocked})
  function click(dataset){panel.onclick({target:{closest:()=>({dataset})}})}
- return {panel,rides,home,ctx,click}
+ return {panel,rides,home,ctx,click,off}
 }
 
 test('purchase requires an explicit confirmation and rechecks the wallet and lock',t=>{
@@ -69,4 +70,17 @@ test('two local riders swap or dismount independently and cannot mount in a bloc
  assert.equal(rides.current(0),undefined)
  assert.equal(rides.current(1),'bike')
  assert.equal(ctx.saves,0)
+})
+
+test('mounted HUD button dismounts the active player on touch or click without affecting the other seat',t=>{
+ const {ctx,rides,off}=setup(t)
+ assert.ok(off.hidden)
+ rides.toggle();assert.equal(off.hidden,false)
+ ctx.seat=1;assert.equal(rides.current(),undefined);assert.ok(off.hidden)
+ rides.toggle();assert.equal(off.hidden,false)
+ off.onclick();assert.ok(off.hidden)
+ assert.equal(rides.current(0),'bike')
+ ctx.seat=0;assert.equal(rides.current(),'bike');assert.equal(off.hidden,false)
+ off.onclick();assert.ok(off.hidden)
+ assert.equal(rides.current(),undefined);assert.equal(ctx.saves,0)
 })
