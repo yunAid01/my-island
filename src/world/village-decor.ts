@@ -19,7 +19,7 @@ import {nearStage} from './concert.ts'
 import {homeLots,nearGardenLane} from './community.ts'
 import {ground,span} from './journey.ts'
 import {depthAt} from './basins.ts'
-import {bridge} from './home.ts'
+import {bridge,groves} from './home.ts'
 import {places,trees,plazaTree} from './walk.ts'
 
 // Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
@@ -62,7 +62,7 @@ export function buyDecor(s:Stock,i:number){
 }
 
 // Preserve the routes to both homes, the dock and all interactive sites.
-const points=[...places,...trees].map(([x,z])=>[x*span,z*span] as const)
+const points=[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as const)
 function reserved(x:number,z:number){
  const a=Math.abs(x)
  return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||

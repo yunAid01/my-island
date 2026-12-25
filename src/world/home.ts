@@ -25,4 +25,10 @@ export function homeHeight(x:number,z:number){
 }
 export const bridge=(x:number,z:number)=>Math.abs(x+11.5)<3.5&&Math.abs(z)<.22
 export const footY=(x:number,z:number,natural=false)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):natural?naturalHomeHeight(x,z):homeHeight(x,z)
-export const groves=[[11,-7],[13,-4],[10,1],[13,4],[9,8],[6,11],[-7,11],[-9,7],[-14,5],[-15,-3],[-6,-8],[7,-8]] as const
+// Roots need soil: every grove stands on the lawn, clear of the sand, the wash
+// and the stream bed. Indices still pick the species in grovePlanting.
+export const groves=[[10.83,-3.08],[11.62,-2.29],[10,1],[12.81,3],[9.57,5.3],[6,11],[-6.17,8.7],[-9,7],[-10.28,3.95],[-8.7,-.79],[-6,-8],[7,-8]] as const
+// The habitat seed once sampled around these first positions, and saved forage
+// slots still count in that order. Only seeding may read them; nothing grows here.
+export const seededGroves=[[11,-7],[13,-4],[10,1],[13,4],[9,8],[6,11],[-7,11],[-9,7],[-14,5],[-15,-3],[-6,-8],[7,-8]] as const
+export const coastGap=(x:number,z:number)=>coast(Math.atan2(z,x))-Math.hypot(x,z)
