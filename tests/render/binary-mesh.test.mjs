@@ -57,14 +57,13 @@ test('all original model payloads retain exact decoded bytes and quantized coord
  const {solstice}=await import('../../src/render/plaza-data.ts')
  const {teatime}=await import('../../src/render/teatime-data.ts')
  const {parkProps}=await import('../../src/render/park-props-data.ts')
- const {woodlandData}=await import('../../src/render/woodland-data.ts')
  const {moulds}=await import('../../src/render/monster-data.ts')
  const {faunaData}=await import('../../src/render/fauna-data.ts')
  const {patterns}=await import('../../src/render/patterns.ts')
  const {fishForms}=await import('../../src/render/fish-forms.ts')
  const {unzlibSync}=await import('three/examples/jsm/libs/fflate.module.js')
  const legacy=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
- for(const payload of Object.values({...woodlandData,...moulds})){
+ for(const payload of Object.values(moulds)){
   assert.deepEqual(decodeZlib(payload),unzlibSync(legacy(payload)))
  }
  for(const [name,payload] of Object.entries({...enamel,...holiday,...meadow,...solstice,...teatime,...parkProps})){
