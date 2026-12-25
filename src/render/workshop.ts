@@ -40,7 +40,7 @@ import type {Pose} from '../world/pair.ts'
 import type {Host,OrchardMotion} from './workshop/contracts.ts'
 import {button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel} from './workshop/panel-content.ts'
 import {freePlotControls} from './workshop/free-plot-controls.ts'
-import {orchardControls} from './workshop/orchard-controls.ts'; import {commonFarmPanel} from './workshop/common-farm-panel.ts'
+import {orchardControls} from './workshop/orchard-controls.ts'; import {commonFarmPanel} from './workshop/common-farm-panel.ts'; import {fixedFarmPanel} from './workshop/fixed-farm-panel.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -73,7 +73,7 @@ export function workshop(ctx:Host){
  let cell=0,previousMeadow:Meadow|undefined
  const panel=document.createElement('dialog')
  panel.id='studio'
- document.body.append(panel);const common=commonFarmPanel(ctx,s,panel,()=>working(),(action,crop)=>{pending=undefined;start=undefined;index=-1;harvested=crop;job=action;freeJob=false;el('game').classList.add('working')})
+ document.body.append(panel);const beginShared=(action:string,crop:number|undefined)=>{pending=undefined;start=undefined;index=-1;harvested=crop;job=action;freeJob=false;el('game').classList.add('working')};const common=commonFarmPanel(ctx,s,panel,()=>working(),beginShared),fixed=fixedFarmPanel(ctx,s,panel,()=>working(),beginShared,approachWork,()=>{patch=0;show(0)})
  const farmTime=()=>ctx.garden?.now()??Date.now()
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
@@ -191,7 +191,7 @@ export function workshop(ctx:Host){
  const riceBlocked=(i:number)=>!!ctx.garden&&i<bedsPerField&&seed===rice
  function pond(){patch=1;show(0)}
  function act(a:Action){
-  const {type,i}=a
+  const {type,i}=a;if(i<bedsPerField&&ctx.profile?.commonFarm?.fixed.status()?.draining&&(type==='dig'||type==='plant')){ctx.notice('기존 밭은 정산 전용이에요.');return}
   if(type==='plant'&&riceBlocked(i))return pond()
   if(type==='bait'||type==='sell'||type==='axe'||type==='can'){
    if(!atShop()){ctx.notice('가게 앞에서만 거래할 수 있어.');return}
@@ -322,7 +322,7 @@ export function workshop(ctx:Host){
    (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(menu)panel.append(hammerSetting(ctx.active()),common.entry())
+  if(menu)panel.append(hammerSetting(ctx.active()),common.entry(),fixed.entry())
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0
@@ -451,8 +451,8 @@ export function workshop(ctx:Host){
     if(old&&!old.isEqualNode(row))old.replaceWith(row.cloneNode(true))
    })
   }
-  const visual=plots===s.plots?s:{...s,plots}
-  draw(visual,t,job,index,dt,farmTime(),Date.now(),job==='harvest'?applePick:-1)
+  const fixedVisual=fixed.display(plots,dt),visual=fixedVisual===s.plots?s:{...s,plots:fixedVisual}
+  draw(visual,t,job,index,dt,fixed.active()?fixed.now():farmTime(),Date.now(),job==='harvest'?applePick:-1)
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)

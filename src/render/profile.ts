@@ -198,7 +198,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   if(locked||!request)return
   await flush(!dirty)
  }
- async function externalFarm(send:(revision:number)=>Promise<import('./farming/common-farm-client.ts').CommonReply>){
+ async function externalFarm<R extends {changed:boolean,profileRevision:number,home?:Settlement}>(send:(revision:number)=>Promise<R>){
   if(externalBusy||locked||!request)throw Error('profile unavailable')
   await flush()
   if(dirty||!known||locked||externalBusy)throw Error('profile pending')

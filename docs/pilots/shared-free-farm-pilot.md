@@ -92,3 +92,12 @@
 - `ISLAND_FIXED_GARDEN_DRAIN=1`은 두 검수 플래그가 활성화된 preview에서만 기존 두 쌍 RPC의 새 seed/dig/plant를 차단하며 read/water/harvest는 원래 프로토콜 그대로 허용한다. 이 플래그는 **사용하지 말 것**: 현재 canonical 고정 농토의 실제 게임 UI, legacy recovery UI, old save/receipt preflight가 미완성이다. 구버전에서도 기존 데이터를 정리할 수 있도록 필요한 게이트를 완료하기 전에는 기존 API가 현재와 동일하게 작동해야 한다.
 - 실 SQL WASM fixture에 001/002만 설치 후 nonzero owner/guest legacy crops/receipts와 합성 production sentinel을 만든 뒤 006만 적용 검증 통과. 신규 빈 table, 4인 동일 canonical field, 동시 stale CAS/중복 수확 차단, 원래 개인 밭·기존 풍차 작물·영수증 및 synthetic production 보존, DB 재개방 후 재요청을 확인했다. 실제 호스팅에는 적용하지 않았다.
 - 실제 운영 rollout은 005 별도 검수 성공 후, 006 UI/legacy를 붙이고 원래 저장의 모든 4좌석 legacy receipt/작물 및 로컬에서만 저장된 기존 밭을 먼저 정산·복구 가능한 상태로 확인한다. 신규 canonical UX를 먼저 제공하고 legacy drain은 명시 승인 뒤에만 켠다. 마지막 작물 수확과 모든 receipt 반영을 확인한 후에도 기존 두 데이터셋은 복구용으로 보존한다.
+
+## 11단계: canonical 고정 농토 UI와 legacy 정산 사전검사 (#48 후보)
+
+- 검수 URL `?commonFarm=1&fixedFarm=1`에서만 네 명 공동 풍차밭 메뉴를 표시한다. canonical의 신규 빈 네 칸은 기존 풍차 농토와 별도 저장하며, 동일 예약 풍차 지오메트리의 별도 화면 모드로 표시한다. 기존 소유자/손님 밭의 작물·수확 receipt를 옮기거나 복사하지 않는다. canonical 상태가 화면에 보이는 동안에도 기존 개인 save의 풍차 배열은 그대로이며, 서버 승인 후에만 기존 작업 모션을 재사용한다.
+- 새 UI에서 각 칸을 갈기/심기/물주기/수확하며, 기존 '기존 풍차밭 물주기·수확하기' 버튼으로 원래 두 쌍의 밭에 진입할 수 있다. drain이 실제 검수 서버에 명시적으로 켜져 있을 때만 기존 밭 새 갈기/심기 버튼 및 가까운 상호작용을 제한한다. drain이 꺼져 있으면 기존 사용 방법을 계속 유지한다. 적법한 기존 물주기/수확/receipt 반영은 원래 저장 경로에서 수행한다.
+- `legacy-status`는 양쪽 소유자 RPC의 revision 동일성, 손님 원본 archived farm, 4개 기존 profile의 저장·미반영 수확 receipt 및 미초기화 로컬 밭 가능성을 읽기 전용 확인한다. 응답은 좌석별 저장 여부, 미초기화 여부, 미반영 개수, 불일치와 두 그룹 남은 작물 수만 반환한다. 기존 작물 원문/재고/메시지/프로필은 응답하지 않는다. 모두 안전하게 정산됐는지를 표시하되 이 검사만으로 실제 drain 활성화하지 않는다.
+- 새 canonical UI 저장·receipt 충돌은 기존 external profile CAS로 처리한다. 기존 harvest와 canonical harvest는 다른 저장 레코드이고, 각각 정확히 한 번 반영된다.
+- 집중 테스트: legacy preflight 불일치/미저장/미초기화/receipt 불일치 차단, 기존 두 그룹 작물 및 원본 불변, actual preview API에서 소유자/손님 drain seed/dig/plant 거절, 손님 기존 물주기/수확·동일 요청 재현 시 receipt 1회, TypeScript 없는 HTTP runtime 및 해당 규칙 테스트 통과. 타입 검사 및 소스 예산도 통과.
+- 합성 4좌석 순차 브라우저 검수용 `tools/pilots/shared-free-farm/fixed-game-check.mjs`를 마련했다. #47 전체 검사 동안 메모리/브라우저 자원을 양보하기 위해 실행은 보류한다. 브라우저 검사 결과는 별도로 기록한다. 4인 실물 기기 검수, 실제 호스팅 검수 및 실제 legacy 데이터의 승인된 백업/사전검사 완료 전에는 canonical/drain flag를 켜지 않는다. 개인 고정 8칸·확장 meadow의 읽기 전용 동기화는 다음 작업이다.

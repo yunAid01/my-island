@@ -6,7 +6,7 @@ const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 const limit=4096
 function valid(cmd){
  if(!cmd||typeof cmd!=='object'||Array.isArray(cmd))return false
- if(cmd.op==='read'||cmd.op==='personal'||cmd.op==='fixed-read')return Object.keys(cmd).length===1
+ if(cmd.op==='read'||cmd.op==='personal'||cmd.op==='fixed-read'||cmd.op==='legacy-status')return Object.keys(cmd).length===1
  if(['fixed-dig','fixed-plant','fixed-water','fixed-harvest'].includes(cmd.op))return Object.keys(cmd).every(k=>['op','revision','profileRevision','index','crop'].includes(k))&&
   [cmd.revision,cmd.profileRevision,cmd.index].every(n=>Number.isSafeInteger(n)&&n>=0)&&cmd.index<4
  return ['dig','plant','water','harvest','restore','expand'].includes(cmd.op)&&
@@ -31,8 +31,8 @@ export default async function handler(req,res){
   cmd=typeof req.body==='string'?JSON.parse(req.body):req.body
  }catch{return res.status(400).end()}
  if(!valid(cmd))return res.status(400).end()
- const fixed=cmd.op.startsWith('fixed-')
- if(fixed&&process.env.ISLAND_FIXED_FARM_PILOT!=='1')return res.status(404).end()
+ const legacyStatus=cmd.op==='legacy-status',fixed=cmd.op.startsWith('fixed-')
+ if((fixed||legacyStatus)&&process.env.ISLAND_FIXED_FARM_PILOT!=='1')return res.status(404).end()
  if(fixed)cmd={...cmd,op:cmd.op.slice(6)}
  const request=async (write={})=>{
   const reply=await fetch(fixed?fixedEndpoint:endpoint,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},
@@ -42,6 +42,19 @@ export default async function handler(req,res){
   return reply.json()
  }
  try{
+  if(legacyStatus){
+   const {legacyFixedStatus}=await import('../server/legacy-fixed-status.js')
+   const {withRow}=await import('../server/village-rows.js')
+   const readOwner=async player=>{
+    const reply=await fetch('https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_garden_v1',{
+     method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},
+     body:JSON.stringify({access_key:key,player,command:{op:'read'}})})
+    if(!reply.ok)throw Error('Legacy garden unavailable')
+    return reply.json()
+   }
+   const result=await legacyFixedStatus(readOwner,slot=>withRow(key,slot,row=>({result:row})),process.env.ISLAND_FIXED_GARDEN_DRAIN==='1')
+   return res.status(200).end(JSON.stringify(result))
+  }
   if(cmd.op==='personal'){
    const {personalFarmView}=await import('../server/personal-farm-view.js')
    const {withRow}=await import('../server/village-rows.js')
