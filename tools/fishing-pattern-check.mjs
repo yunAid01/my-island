@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
@@ -17,7 +18,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+server.address().port
 let browser
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width===390}),errors=[]
   await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort())
@@ -78,12 +79,12 @@ try{
   }else await page.click('#baitShop [data-close]')
   const before=Number((await stock()).worms),beforeCaught=await caught()
   await cast();assert.equal((await stock()).worms,before-1);await bite()
-  const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width);assert.ok(rect.y+rect.height<height)
-  const rows=await Promise.all(['.rhythm-head','.rhythm-stats','.rhythm-phase','.rhythm-play','.rhythm-help'].map(s=>page.locator(s).boundingBox()))
+  const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width);assert.ok(rect.y+rect.height<=height)
+  const rows=await Promise.all(['.rhythm-top','.rhythm-target','.rhythm-hit'].map(s=>page.locator(s).first().boundingBox()))
   for(let i=0;i<rows.length;i++){
    const r=rows[i];assert.ok(r.x>=rect.x&&r.x+r.width<=rect.x+rect.width)
    assert.ok(r.y>=rect.y&&r.y+r.height<=rect.y+rect.height)
-   if(i)assert.ok(rows[i-1].y+rows[i-1].height<=r.y+1,'fishing rows must not overlap')
+   if(i)assert.ok(rows[i-1].y+rows[i-1].height<=r.y+1,'gauge, timing lane and button must not overlap')
   }
   await page.screenshot({path:`${out}/course-${width}.png`})
   await page.waitForSelector('.rhythm-fish[data-phase="warning"]',{timeout:6000})

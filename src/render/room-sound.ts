@@ -5,7 +5,7 @@ export function muteRoom(){
  return muted
 }
 
-export function roomSound(notes:readonly number[]=[520,784],interval=.078){
+export function roomSound(notes:readonly number[]=[520,784],interval=.078,loud=.042){
  if(muted||typeof AudioContext==='undefined')return
  try{
   const ctx=context??=new AudioContext()
@@ -15,7 +15,7 @@ export function roomSound(notes:readonly number[]=[520,784],interval=.078){
    note.type='triangle'
    note.frequency.value=f
    envelope.gain.setValueAtTime(.0001,at)
-   envelope.gain.exponentialRampToValueAtTime(.042,at+.011)
+   envelope.gain.exponentialRampToValueAtTime(loud,at+.011)
    envelope.gain.exponentialRampToValueAtTime(.0001,at+.245)
    note.connect(envelope).connect(ctx.destination)
    note.start(at)

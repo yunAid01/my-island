@@ -7,11 +7,14 @@ import type {IslandId} from '../world/islands.ts'
 import {retreats} from '../world/retreat.ts'
 import {batch,box,group} from './toys.ts'
 import {carve} from './carvings.ts'
+import {litGlass} from './window-glow.ts'
+import {cooled} from '../world/lava-flow.ts'
+import {lavaBridges} from './lava-bridge.ts'
 
 // A single distance mask for all branches and plazas. Painting in the land
 // shader keeps the stones flush with slopes, without floating ribbon meshes.
 export function trailTexture(id:IslandId,seed:number){
- const {lines,stops}=islandPaths(id,seed)
+ const {lines,stops,lots}=islandPaths(id,seed)
  const n=1024,scale=n/trailExtent,bytes=new Uint8Array(n*n)
  function dab(x:number,z:number,r:number){
   const u=n/2+x*scale-.5,v=n/2+z*scale-.5,w=scale*r
@@ -28,7 +31,21 @@ export function trailTexture(id:IslandId,seed:number){
   for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,1.88)
  }
  for(const {goal,key} of stops)dab(goal.x,goal.z,key==='landmark'?3.9:key.startsWith('resident')?2.36:2.85)
- const texture=new T.DataTexture(bytes,n,n,T.RedFormat)
+ // The volcano needs a second layer: rock that has cooled around buildings.
+ let pixels=bytes
+ if(id==='lava'){
+  pixels=new Uint8Array(n*n*2)
+  for(let i=0;i<bytes.length;i++)pixels[i*2]=bytes[i]!
+  for(const p of lots){
+   const reach=[Math.ceil((p.w+4.5)*scale),Math.ceil((p.d+4.5)*scale)] as const
+   const cx=Math.round(n/2+p.x*scale-.5),cz=Math.round(n/2+p.z*scale-.5)
+   for(let j=Math.max(0,cz-reach[1]);j<=Math.min(n-1,cz+reach[1]);j++)for(let i=Math.max(0,cx-reach[0]);i<=Math.min(n-1,cx+reach[0]);i++){
+    const at=(j*n+i)*2+1
+    pixels[at]=Math.max(pixels[at]!,Math.round(255*Math.max(0,cooled([p],(i+.5-n/2)/scale,(j+.5-n/2)/scale))))
+   }
+  }
+ }
+ const texture=new T.DataTexture(pixels,n,n,id==='lava'?T.RGFormat:T.RedFormat)
  texture.magFilter=texture.minFilter=T.LinearFilter
  texture.needsUpdate=true
  return texture
@@ -57,7 +74,7 @@ export function waymarks(parent:T.Object3D,id:IslandId,seed:number){
    box(lamp,paint,0,.099,0,.34,.411,.34)
    box(lamp,honey,0,.318,0,.256,.077,.256)
    box(lamp,timber,0,1.054,0,.49,.102,.49)
-   box(lamp,glass,0,1.318,0,.335,.444,.335)
+   litGlass(box(lamp,glass,0,1.318,0,.335,.444,.335),glass,.12,1.3)
    for(const i of [-1,1])for(const j of [-1,1])box(lamp,timber,.169*i,1.318,.169*j,.038,.445,.038)
    box(lamp,paint,0,1.578,0,.547,.097,.547)
    box(lamp,paint,0,1.673,0,.351,.111,.351)
@@ -68,5 +85,6 @@ export function waymarks(parent:T.Object3D,id:IslandId,seed:number){
    break
   }
  }
+ if(id==='lava')lavaBridges(lanterns,seed)
  batch(lanterns)
 }

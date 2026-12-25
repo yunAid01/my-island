@@ -4,6 +4,7 @@ import {carve,type Cut} from './carvings.ts'
 import {forms} from './forms.ts'
 import {addFacadeHardware} from './facade-hardware.ts'
 import type {Region} from '../world/terrain.ts'
+import {litGlass} from './window-glow.ts'
 
 const ink=0x332835,wood=0x87472f,oak=0xc9763c,cream=0xffedc4,brass=0xffbf4b
 const frost=0xefffff,sky=0x67e2e3,rose=0xff7768
@@ -38,15 +39,7 @@ const acorn=loft([0,1.73,1.44],[.27,1.77,1.48],[.64,1.51,1.24],[1.01,.71,.66],[1
 const gable=loft([0,1.63,1.2],[.3,1.23,1.2],[.86,.62,1.2],[1.44,.021,1.2])
 const pipe=new T.CylinderGeometry(1,1,1,14)
 const rim=new T.TorusGeometry(1,.13,6,24)
-const emissive=new Map<number,T.MeshStandardMaterial>()
-function light(m:T.Mesh,c:number){
- let mat=emissive.get(c)
- if(!mat){
-  mat=new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.46,roughness:.36})
-  emissive.set(c,mat)
- }
- m.material=mat
-}
+const light=(m:T.Mesh,c:number)=>litGlass(m,c,.34,1)
 function facade(g:Lot,c:number,glass:number,symbol:Cut,index:number,port=false){
  const trim=index%2?ink:wood
  box(g,trim,0,.875,1.13,1.07,1.75,.124)

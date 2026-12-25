@@ -8,6 +8,7 @@ import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts
 import type {Settlement} from '../world/settlement.ts'
 import type {Friendship} from '../world/conversation.ts'
 import {furnitureModel} from './furniture.ts'
+import {furniturePhoto,propPhoto} from './prop-photo.ts'
 import {yardProp} from './yard-props.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
@@ -141,6 +142,11 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet p{font-size:15px;line-height:1.55;margin:8px 0}
  #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:15px}
  #highStreet button[aria-pressed=true],#highStreet .buy{color:white;background:#216c59}
+ #highStreet .photoShelf{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:9px 8px;margin:4px 0;scrollbar-width:thin;background:#fffdf4;border-radius:44px;position:relative}
+ #highStreet .photoShelf button{flex:0 0 66px;width:66px;height:66px;min-height:0;padding:5px;border-radius:50%;background:none;box-shadow:none}
+ #highStreet .photoShelf svg{width:100%;height:100%;display:block}
+ #highStreet .photoShelf button:hover{background:#fff0c4}
+ #highStreet .photoShelf button[aria-pressed=true]{background:#ffd66b}
  #highStreet .row{display:flex;gap:6px;align-items:center;justify-content:center;margin:7px 0;flex-wrap:wrap}
  #highStreet canvas{width:100%;height:min(24vh,180px);object-fit:contain;display:block;background:radial-gradient(#fff8cf,#efdbbb);border-radius:18px}
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
@@ -186,6 +192,18 @@ export function highStreet(home:T.Scene,ctx:Service){
    tab.setAttribute('aria-pressed',String(!j===inside))
   }
   button(tabs,'돌려 보기',()=>preview!.turn())
+  // The whole shelf at a glance, as photographs of the very models on sale.
+  const shelf=document.createElement('div')
+  shelf.className='photoShelf';shelf.setAttribute('role','group');shelf.setAttribute('aria-label','사진으로 고르기')
+  list.forEach((v,j)=>{
+   const b=button(shelf,'',()=>{status.textContent='';catalog(inside,j)})
+   b.innerHTML=inside?furniturePhoto(j):propPhoto(decorShop[j]!.kind)
+   b.title=v.name
+   b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(j===i))
+  })
+  body.append(shelf)
+  const picked=shelf.children[i] as HTMLElement
+  shelf.scrollLeft=picked.offsetLeft-(shelf.clientWidth-picked.offsetWidth)/2
   preview.mount(body)
   preview.select(inside,i)
   const line=row()

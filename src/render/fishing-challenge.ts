@@ -1,43 +1,146 @@
 import {fishingTargets,type FishReaction,type FishingChallenge} from '../world/fishing-challenge.ts'
+import {fightLane} from './fishing-view.ts'
 const reactions:Record<FishReaction,{name:string,warning:string,active:string}>={
- burst:{name:'질주',warning:'빠르게 달려갈 것 같아!',active:'질주 중 · 타이밍 주의'},
- reverse:{name:'방향 전환',warning:'몸을 돌릴 준비를 하고 있어!',active:'방향이 바뀌었어'},
- stop:{name:'급정지',warning:'갑자기 멈출 것 같아!',active:'급정지 · 기다려 보자'},
- dive:{name:'잠수',warning:'물 밑으로 숨으려 해!',active:'잠수 중 · HIT 금지'}
+ burst:{name:'질주',warning:'빠르게 달려갈 것 같아!',active:'질주! 타이밍이 빨라져'},
+ reverse:{name:'방향 전환',warning:'몸을 돌리려고 해!',active:'방향을 바꿨어!'},
+ stop:{name:'급정지',warning:'갑자기 멈출 것 같아!',active:'멈췄다! 기다려 보자'},
+ dive:{name:'잠수',warning:'물 밑으로 숨으려 해!',active:'잠수! 지금은 당기면 안 돼'}
 }
-// Original vector fish, not a reproduced sprite or screenshot. Layered silhouette,
-// fins, scale accents and a reflected wake are separate from gameplay geometry.
-const fishArt=`<svg viewBox="0 0 108 66" aria-hidden="true" class="rhythm-fish-art"><defs><linearGradient id="rhythm-fish-body" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#6bdfcf"/><stop offset=".48" stop-color="#27a9a5"/><stop offset="1" stop-color="#167886"/></linearGradient></defs><path d="M27 33 5 15Q2 34 5 52L28 39Z" fill="#cfb86d" stroke="#2b6a74" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 16Q47 0 63 6L70 19M46 47Q57 62 69 49" fill="#81c4bb" stroke="#277a80" stroke-width="2"/><path d="M23 34C29 12 54 9 74 15Q99 19 104 31Q106 36 101 41C88 55 49 56 31 44Z" fill="url(#rhythm-fish-body)" stroke="#236a74" stroke-width="2.6"/><path d="M30 40Q56 53 87 45Q64 60 39 48Z" fill="#caf1df" opacity=".7"/><path d="M65 32Q48 29 47 44Q60 42 69 35Z" fill="#a8e4c7" stroke="#3a8d8c" stroke-width="1.7"/><path d="M77 20Q70 30 79 42" fill="none" stroke="#217782" stroke-width="2" stroke-linecap="round"/><path d="M40 23q6 6 0 12m11-15q6 6 0 12m11-13q6 6 0 12" fill="none" stroke="#d1f6eb" stroke-width="1.5" opacity=".65" stroke-linecap="round"/><circle cx="91" cy="28" r="5.4" fill="#f9ffe9" stroke="#245865" stroke-width="1.7"/><circle cx="92" cy="28" r="2.8" fill="#163f52"/><path d="M96 38q4 2 7-1" fill="none" stroke="#245865" stroke-width="1.8" stroke-linecap="round"/></svg>`
+const heart='<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 27C8 21 2.6 16 2.6 9.8 2.6 5.4 5.9 2.6 9.5 2.6c2.8 0 5 1.5 6.5 4 1.500-2.500 3.700-4 6.500-4 3.600 0 6.900 2.800 6.900 7.200C29.400 16 24 21 16 27Z" fill="var(--heart,#f0595c)" stroke="#fffbea" stroke-width="2.600" stroke-linejoin="round"/><path d="M7.600 9.800q.2-2.700 2.700-3.300" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".85"/></svg>'
+// Our own round-bellied fish with a leaf tail, used on the badge and button.
+const fishArt='<svg viewBox="0 0 64 46" aria-hidden="true"><path d="M20 23Q9 21 4 9q13-1 18 8M20 23Q9 26 5 38q12 0 17-9" fill="#ffd873" stroke="#1d5f63" stroke-width="2.600" stroke-linejoin="round"/><path d="M17 23C22 9 38 5 49 11q10 5 11 12-2 8-12 13C36 40 22 36 17 23Z" fill="#7fdccb" stroke="#1d5f63" stroke-width="2.600"/><path d="M23 29q15 9 31-1-7 10-18 9-8-1-13-8Z" fill="#f3ffe9"/><path d="M34 22q-7 0-9 6 8 1 11-3" fill="#ffd873" stroke="#1d5f63" stroke-width="2"/><circle cx="50" cy="19" r="2.900" fill="#1d4a50"/><path d="M53 26q3 1 4-1" fill="none" stroke="#1d5f63" stroke-width="2" stroke-linecap="round"/></svg>'
+const css=`
+/* The tug-of-war has the screen to itself. */
+#game.fighting>:not(.fishing-rhythm,#view,canvas,style){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+#game.fighting>:not(.fishing-rhythm) *{pointer-events:none!important}
+.fishing-rhythm[hidden]{display:none!important}
+.fishing-rhythm{--ink:#214f52;--cream:#fffbea;position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none;color:var(--ink);font-size:14px;user-select:none;-webkit-user-select:none}
+.fishing-rhythm button{pointer-events:auto;touch-action:manipulation;border:0;cursor:pointer}
+.rhythm-top{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(720px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px;align-items:center}
+.rhythm-stats{display:grid;gap:7px;min-width:0}
+/* The gauge is a glass tube; the fish rides at the end of what is left. */
+.rhythm-meter{position:relative;height:26px;margin-right:26px;border-radius:16px;background:#1c4c55a6;border:4px solid var(--cream);box-shadow:0 3px 0 #1c4c5559,inset 0 3px 5px #0b2f3a66}
+.rhythm-meter>i{display:block;height:100%;min-width:12px;border-radius:12px;background:linear-gradient(180deg,#ffffff8c 0 26%,transparent 44%),linear-gradient(90deg,#46c08e,#a5e06a);transition:width .22s cubic-bezier(.3,1.300,.6,1)}
+.rhythm-meter[data-low="1"]>i{background:linear-gradient(180deg,#ffffff8c 0 26%,transparent 44%),linear-gradient(90deg,#f5a83a,#ffd95e)}
+.rhythm-meter[data-low="2"]>i{background:linear-gradient(180deg,#ffffff8c 0 26%,transparent 44%),linear-gradient(90deg,#ea5b4c,#ff9c62)}
+.rhythm-badge{position:absolute;top:50%;left:var(--hp,100%);translate:-50% -50%;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff,#d6f6ef 58%,#9fe0d8);border:4px solid var(--cream);box-sizing:border-box;box-shadow:0 4px 0 #1c4c554d;display:grid;place-items:center;transition:left .22s cubic-bezier(.3,1.300,.6,1)}
+.rhythm-badge svg{width:42px;margin-top:-13px}
+.rhythm-count{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-weight:900;font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
+.rhythm-hearts{display:flex;gap:5px;padding-left:6px;height:30px}
+.rhythm-hearts span{width:31px;height:30px;filter:drop-shadow(0 2px 0 #1c4c5540)}
+.rhythm-hearts span.lost{--heart:#1c4c5580;opacity:.75;scale:.86}
+.rhythm-hearts span{transition:scale .2s,opacity .2s}
+.rhythm-clock{--left:100%;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 26%,#fff 0 9%,transparent 25%),radial-gradient(circle,#3aa7b8 0 58%,transparent 59%),conic-gradient(var(--cream) var(--left),#1c4c5599 0);box-shadow:0 4px 0 #1c4c554d;align-self:start}
+.rhythm-time{color:#fff;font-weight:900;font-size:25px;line-height:1;text-shadow:0 2px 0 #1c4c5599;font-variant-numeric:tabular-nums}
+.rhythm-clock.urgent{background:radial-gradient(circle at 36% 26%,#fff 0 9%,transparent 25%),radial-gradient(circle,#e8674f 0 58%,transparent 59%),conic-gradient(var(--cream) var(--left),#1c4c5599 0);animation:rhythmBeat 1s infinite}
+@keyframes rhythmBeat{12%{scale:1.090}}
+.rhythm-phase{grid-column:1/-1;justify-self:center;padding:6px 18px;border-radius:18px;background:var(--cream);font-weight:800;box-shadow:0 3px 0 #1c4c5533;transition:opacity .15s}
+.rhythm-phase.cruise{opacity:0}
+.rhythm-phase.warning{background:#ffe081;color:#7a4a12}
+.rhythm-phase.dive{background:#255f7c;color:#f2ffff}
+/* Timing spots float on the lane the camera reports. */
+.rhythm-track{position:absolute;height:0}
+.rhythm-target{position:absolute;top:0;translate:-50% -50%;width:var(--rhythm-window,14%);min-width:34px;aspect-ratio:2.700;border-radius:50%;box-sizing:border-box;background:radial-gradient(#ffffff8c 0 34%,#ffffff4d 36% 62%,#ffffff26);border:3px solid #ffffffd9;box-shadow:0 0 0 5px #ffffff2e,0 5px 7px #0d3f5240}
+.rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 0;width:33px;animation:rhythmBob 1.100s ease-in-out infinite}
+@keyframes rhythmBob{50%{transform:translateY(-6px)}}
+.rhythm-target.gold{background:radial-gradient(#fff3a6e6 0 34%,#ffd74fb0 36% 62%,#ffcf4866);border-color:#fff0a0;box-shadow:0 0 0 5px #ffe06a52,0 5px 7px #0d3f5240}
+.rhythm-target.gold span{display:block}
+.rhythm-target.ready{background:radial-gradient(#fff 0 34%,#c9fff0d9 36%);border-color:#fff;box-shadow:0 0 0 7px #bfffe866,0 0 20px #d9fff2}
+.rhythm-target.gold.ready{background:radial-gradient(#fff 0 34%,#ffe36bf2 36%);box-shadow:0 0 0 7px #ffe98a80,0 0 20px #fff0a0}
+.rhythm-track.under .rhythm-target{opacity:.32;filter:saturate(.3)}
+.rhythm-fish{position:absolute;top:0;width:2px;height:2px;margin:-1px}
+.rhythm-exclamation{display:none;position:absolute;left:-13px;bottom:74px;font-weight:900;font-size:46px;line-height:1;color:#ffd34d;-webkit-text-stroke:7px #7a4316;paint-order:stroke fill;animation:rhythmPop .25s cubic-bezier(.3,2,.5,1)}
+.rhythm-fish[data-phase=warning] .rhythm-exclamation{display:block}
+@keyframes rhythmPop{from{scale:.2}}
+.rhythm-pop{position:absolute;bottom:62px;translate:-50% 0;white-space:nowrap;text-align:center;font-weight:900;font-size:25px;line-height:1.050;color:#fff;-webkit-text-stroke:6px #1f7d69;paint-order:stroke fill;pointer-events:none;animation:rhythmRise .85s ease-out both}
+.rhythm-pop.critical{font-size:36px;-webkit-text-stroke-color:#d8482f;color:#fff0b0}
+.rhythm-pop.gold{font-size:32px;-webkit-text-stroke-color:#b4700f;color:#fff4b8}
+.rhythm-pop.bad{-webkit-text-stroke-color:#57606b}
+@keyframes rhythmRise{0%{transform:translateY(16px) scale(.5);opacity:0}18%{transform:translateY(0) scale(1.150);opacity:1}30%{transform:scale(1)}75%{opacity:1}to{transform:translateY(-22px);opacity:0}}
+/* Streaks at the rim for a perfect pull or a bolting fish. */
+.rhythm-rush{position:absolute;inset:-12%;opacity:0;background:repeating-conic-gradient(#fff 0 .9deg,transparent 1.600deg 7deg,#fff 7.500deg 8deg,transparent 9deg 13deg);-webkit-mask:radial-gradient(ellipse,transparent 52%,#000 80%);mask:radial-gradient(ellipse,transparent 52%,#000 80%);transition:opacity .18s}
+.rhythm-rush.on{opacity:.62}
+.rhythm-actions{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));display:grid;justify-items:center;gap:12px}
+.rhythm-hit{position:relative;width:146px;height:146px;border-radius:50%;color:#fff;display:grid;place-items:center;align-content:center;background:radial-gradient(circle at 34% 24%,#fff 0 6%,#ffffff80 8%,transparent 24%),radial-gradient(circle at 50% 42%,#5cc8cf,#21899c 72%);box-shadow:0 0 0 6px var(--cream),0 0 0 11px #ffffff3d,0 12px 20px #0d3f5259,inset 0 -9px 14px #0f5d7466}
+.rhythm-hit svg{width:70px;margin-bottom:-6px}
+.rhythm-hit strong{font-size:33px;line-height:1;font-weight:900;font-style:italic;-webkit-text-stroke:6px #17606e;paint-order:stroke fill}
+.rhythm-hit small{font-size:11px;font-weight:800;opacity:.9;margin-top:3px}
+.rhythm-hit.ready{background:radial-gradient(circle at 34% 24%,#fff 0 6%,#ffffff99 8%,transparent 24%),radial-gradient(circle at 50% 42%,#ffd45a,#ee8c35 74%)}
+.rhythm-hit.ready strong{-webkit-text-stroke-color:#a34a16}
+.rhythm-hit:focus-visible,.rhythm-cancel:focus-visible{outline:4px solid #ffd34d;outline-offset:8px}
+.rhythm-cancel{padding:0 16px;min-height:44px;border-radius:22px;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;box-shadow:0 3px 0 #1c4c5540}
+.rhythm-help{position:absolute;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 20px));padding:9px 20px;border-radius:22px;background:#17414be0;color:#f6ffee;font-weight:800;white-space:nowrap}
+@media(max-width:700px){
+ .rhythm-top{column-gap:10px}
+ .rhythm-clock{width:56px;height:56px}.rhythm-time{font-size:21px}
+ .rhythm-badge{width:52px;height:52px}.rhythm-badge svg{width:36px}.rhythm-count{font-size:12px;bottom:3px}
+ .rhythm-hit{width:128px;height:128px}.rhythm-hit small{display:none}
+ .rhythm-help{left:18px;translate:0;max-width:calc(100% - 200px);white-space:normal;word-break:keep-all;font-size:13px;bottom:max(44px,calc(env(safe-area-inset-bottom) + 34px))}
+}
+@media(max-height:500px){
+ .rhythm-top{top:8px}.rhythm-hit{width:108px;height:108px}.rhythm-hit svg{width:52px}.rhythm-hit strong{font-size:26px}
+ .rhythm-actions{bottom:12px;gap:9px}.rhythm-help{bottom:10px;padding:5px 14px;font-size:12px}.rhythm-hearts{height:23px}.rhythm-hearts span{width:24px;height:23px}
+}
+@media(prefers-reduced-motion:reduce){.fishing-rhythm *{animation-duration:.01s!important;animation-iteration-count:1!important}.rhythm-pop{animation:none!important}.rhythm-rush{display:none}}
+`
+export type ResultTone='good'|'critical'|'gold'|'bad'
 export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
  const panel=document.createElement('section')
- panel.hidden=true;panel.className='fishing-rhythm';panel.setAttribute('aria-label','꾸익 낚시 · 힘겨루기')
- panel.innerHTML=`<div class="rhythm-head"><span class="rhythm-title"><b>낚시 · 힘겨루기</b><small>KUUIK ANGLING</small></span><span class="rhythm-timebox"><span class="rhythm-time"></span><span class="rhythm-clock"><i></i></span></span></div><div class="rhythm-stats"><span class="rhythm-hearts" aria-label="남은 기회"></span><span class="rhythm-meter" role="progressbar" aria-label="물고기 체력" aria-valuemin="0" aria-valuemax="100"><i></i></span><span class="rhythm-count"></span></div><div class="rhythm-phase" aria-live="polite"></div><div class="rhythm-play"><div class="rhythm-water"><span class="rhythm-line"></span><div class="rhythm-track">${fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>✦</span></span>`).join('')}<span class="rhythm-fish" aria-hidden="true"><span class="rhythm-exclamation">!</span><span class="rhythm-shadow"></span><span class="rhythm-wake"></span>${fishArt}</span></div><span class="rhythm-lane-label">수면 타이밍 · 노란 그림자 +2</span></div><div class="rhythm-actions"><button class="rhythm-hit" type="button"><strong>HIT!</strong><small>Space</small></button><button class="rhythm-cancel" type="button">놓아주기 · Esc</button></div></div><div class="rhythm-help" aria-live="polite">그림자 위에 물고기가 올라오면 눌러 줘!</div>`
+ panel.hidden=true;panel.className='fishing-rhythm';panel.setAttribute('aria-label','낚시 힘겨루기')
+ panel.innerHTML='<div class="rhythm-rush" aria-hidden="true"></div>'+
+  '<div class="rhythm-track">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span></span>`).join('')+
+  '<span class="rhythm-fish" aria-hidden="true"><span class="rhythm-exclamation">!</span></span></div>'+
+  '<div class="rhythm-top"><div class="rhythm-stats"><div class="rhythm-meter" role="progressbar" aria-label="물고기 체력" aria-valuemin="0" aria-valuemax="100"><i></i><span class="rhythm-badge">'+fishArt+'<span class="rhythm-count"></span></span></div>'+
+  '<div class="rhythm-hearts" role="img">'+('<span>'+heart+'</span>').repeat(3)+'</div></div>'+
+  '<div class="rhythm-clock" role="timer" aria-label="남은 시간"><span class="rhythm-time"></span></div><div class="rhythm-phase cruise" aria-live="polite"></div></div>'+
+  '<div class="rhythm-help">물고기가 동그라미 한가운데 올 때 눌러!</div>'+
+  '<div class="rhythm-actions"><button class="rhythm-cancel" type="button">놓아주기</button><button class="rhythm-hit" type="button">'+fishArt+'<strong>HIT!</strong><small>Space</small></button></div>'
  const style=document.createElement('style')
- style.textContent=`
-.fishing-rhythm[hidden]{display:none!important}.fishing-rhythm{position:absolute;z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(710px,calc(100% - 22px));box-sizing:border-box;background:linear-gradient(145deg,#fffae8,#f3f4db);color:#245a58;border:3px solid #9abf9c;border-radius:26px;box-shadow:0 5px 0 #4b766d66,0 9px 30px #15373455;padding:15px 18px;display:grid;gap:8px;font-size:14px;pointer-events:auto}.rhythm-head,.rhythm-stats{display:flex;align-items:center;gap:12px}.rhythm-head{justify-content:space-between}.rhythm-title{display:flex;gap:8px;align-items:baseline}.rhythm-title b{font-size:20px;line-height:1.2}.rhythm-title small{font-weight:800;letter-spacing:.1em;color:#72938a;font-size:9px}.rhythm-timebox{display:grid;grid-template-columns:1fr;gap:3px;text-align:right;min-width:74px;font-weight:800}.rhythm-time{font-size:16px}.rhythm-clock{display:block;height:4px;background:#d9decd;border-radius:9px;overflow:hidden}.rhythm-clock i{display:block;height:100%;background:#699f92;border-radius:9px}.rhythm-timebox.urgent{color:#c9564f}.rhythm-timebox.urgent i{background:#dc7869}.rhythm-stats{font-variant-numeric:tabular-nums}.rhythm-hearts{color:#e5676c;white-space:nowrap;letter-spacing:2px;font-size:21px;line-height:1;text-shadow:0 1px #fff}.rhythm-meter{flex:1;height:17px;border-radius:14px;background:#d4dfc4;overflow:hidden;box-shadow:inset 0 2px 3px #183b3b2c;border:1px solid #fff}.rhythm-meter i{display:block;height:100%;background:linear-gradient(#8fcd75,#51a66f);border-radius:14px;box-shadow:inset 0 2px #d2eea6}.rhythm-count{font-weight:800;min-width:32px;text-align:right}.rhythm-phase{height:24px;line-height:24px;padding:0 9px;background:#e6edda;border-radius:9px;color:#41675e;font-weight:750;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rhythm-phase.warning{background:#fff0ac;color:#8e6321}.rhythm-phase.react{background:#d7e9e8;color:#225d60}.rhythm-phase.dive{background:#cce2e9;color:#31536f}.rhythm-play{display:grid;grid-template-columns:minmax(0,1fr) 122px;gap:12px;align-items:stretch}.rhythm-water{position:relative;isolation:isolate;min-width:0;height:110px;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at 28% 3%,#caeee6 0,transparent 48%),linear-gradient(160deg,#89d0cc,#419fb0 75%,#31879a);box-shadow:inset 0 2px 4px #245f7155;border:2px solid #e0f4df}.rhythm-water:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(155deg,transparent 0 25px,#e8ffff20 26px 27px,transparent 28px 59px);opacity:.7}.rhythm-track{position:absolute;left:30px;right:30px;top:5px;bottom:15px}.rhythm-line{position:absolute;left:5%;right:5%;top:calc(61% - 7px);height:2px;background:repeating-linear-gradient(90deg,#e2ffffa0 0 6px,transparent 6px 13px)}.rhythm-target{position:absolute;top:61%;transform:translate(-50%,-50%);box-sizing:border-box;width:var(--rhythm-window,14%);height:25px;border:2px solid #d8fbf2;background:#eafff277;border-radius:50%;box-shadow:0 0 0 2px #24687844,inset 0 0 8px #ffffff55;display:grid;place-items:center;transition:background .1s,border-color .1s}.rhythm-target span{display:none;color:#805612;line-height:1;text-shadow:0 1px #fff}.rhythm-target.gold{background:#ffdf7eaa;border-color:#fff1b6;box-shadow:0 0 0 2px #bb984b88,0 0 9px #ffdd9a88}.rhythm-target.gold span{display:block}.rhythm-target.ready{background:#e7fff0e8;border-color:white;box-shadow:0 0 0 3px #e6ffeaa0,0 0 12px #c6ffe8}.rhythm-target.gold.ready{background:#ffe08a;box-shadow:0 0 0 3px #fff2b5,0 0 13px #ffe68c}.rhythm-fish{position:absolute;top:61%;width:72px;height:55px;transform:translate(-50%,-65%);pointer-events:none;z-index:2}.rhythm-fish-art{position:absolute;bottom:4px;left:0;width:100%;height:auto;filter:drop-shadow(0 3px 2px #205a674d);transform:scaleX(var(--swim-dir,1));transform-origin:center;transition:opacity .15s}.rhythm-shadow,.rhythm-wake{position:absolute;bottom:0;left:10%;width:80%;height:14px;background:#1b526977;border-radius:50%;filter:blur(2px)}.rhythm-wake{bottom:2px;height:21px;left:3%;width:94%;border:2px solid #e1ffff99;background:transparent;filter:none;opacity:.8}.rhythm-exclamation{display:none;position:absolute;top:-7px;right:3px;z-index:3;color:#944d20;background:#fff0a1;border:2px solid #fff7d8;border-radius:50%;height:22px;width:22px;text-align:center;font-size:17px;font-weight:900;box-shadow:0 2px 2px #66562a40}.rhythm-fish[data-phase=warning] .rhythm-exclamation{display:block}.rhythm-fish[data-pattern=burst][data-phase=react] .rhythm-wake{transform:scaleX(1.4);border-style:dashed}.rhythm-fish[data-submerged=true] .rhythm-fish-art{opacity:.14;bottom:-2px}.rhythm-fish[data-submerged=true] .rhythm-wake{height:28px;border:3px double #e1ffffb0}.rhythm-lane-label{position:absolute;left:11px;bottom:5px;font-size:10px;font-weight:850;color:#eaffee;text-shadow:0 1px 2px #205a72}.rhythm-actions{display:grid;grid-template-rows:1fr auto;gap:6px}.rhythm-actions button{border:0;border-radius:15px;font-weight:800;cursor:pointer;color:#325d53;font-size:12px;touch-action:manipulation}.rhythm-hit{display:grid;align-content:center;justify-items:center;gap:2px;min-height:64px;background:linear-gradient(#65aa8f,#348575);color:white!important;box-shadow:0 3px 0 #287363,inset 0 2px 0 #a1d0ab}.rhythm-hit strong{font-size:23px;line-height:1.1;color:#fff9d5;text-shadow:0 2px #225d52}.rhythm-hit small{font-size:11px;font-weight:700;letter-spacing:.08em}.rhythm-hit:active{transform:translateY(2px);box-shadow:0 1px 0 #287363}.rhythm-hit.ready{background:linear-gradient(#e8af54,#c68b36);box-shadow:0 3px 0 #a67131,inset 0 2px #ffe6ad}.rhythm-cancel{background:#e1e8d4;min-height:36px;padding:7px 4px}.rhythm-help{min-height:20px;text-align:center;font-weight:800;font-size:13px}.rhythm-help.good{color:#31805e}.rhythm-help.gold{color:#a77927}.rhythm-help.bad{color:#c25653}@media(max-width:540px){.fishing-rhythm{padding:12px;gap:6px;border-radius:22px}.rhythm-title b{font-size:17px}.rhythm-title small{display:none}.rhythm-play{grid-template-columns:1fr;gap:7px}.rhythm-actions{grid-template-columns:minmax(0,1fr) 116px;grid-template-rows:auto}.rhythm-water{height:94px}.rhythm-track{left:23px;right:23px}.rhythm-fish{width:61px;height:47px}.rhythm-hit{min-height:48px;grid-auto-flow:column;align-items:center;justify-content:center;gap:8px}.rhythm-hit strong{font-size:20px}.rhythm-target{height:21px}.rhythm-help{font-size:12px}.rhythm-actions button{min-height:44px}}@media(max-height:500px){.fishing-rhythm{padding:8px 12px;gap:4px}.rhythm-water{height:86px}.rhythm-phase{height:20px;line-height:20px}.rhythm-title b{font-size:16px}.rhythm-help{min-height:16px}}
-`
+ style.textContent=css
  host.append(style,panel)
- const get=<T extends HTMLElement>(s:string)=>panel.querySelector<T>(s)!
- const fish=get('.rhythm-fish'),meter=get('.rhythm-meter'),bar=get('.rhythm-meter i'),hearts=get('.rhythm-hearts'),count=get('.rhythm-count'),time=get('.rhythm-time'),clock=get('.rhythm-clock i'),timebox=get('.rhythm-timebox'),help=get('.rhythm-help'),phase=get('.rhythm-phase'),track=get('.rhythm-track'),targets=[...panel.querySelectorAll('.rhythm-target')],button=get<HTMLButtonElement>('.rhythm-hit')
- button.onclick=hit
+ const get=<E extends HTMLElement>(s:string)=>panel.querySelector<E>(s)!
+ const fish=get('.rhythm-fish'),meter=get('.rhythm-meter'),bar=get('.rhythm-meter>i'),hearts=get('.rhythm-hearts'),count=get('.rhythm-count')
+ const time=get('.rhythm-time'),clock=get('.rhythm-clock'),phase=get('.rhythm-phase'),track=get('.rhythm-track'),rush=get('.rhythm-rush'),help=get('.rhythm-help')
+ const targets=[...panel.querySelectorAll('.rhythm-target')],button=get<HTMLButtonElement>('.rhythm-hit')
+ // Act on the press itself: waiting for a click to finish costs the timing.
+ let pressed=-Infinity
+ button.onpointerdown=e=>{if(e.button)return;pressed=performance.now();hit()}
+ button.onclick=()=>{if(performance.now()-pressed>700)hit();pressed=-Infinity}
  get<HTMLButtonElement>('.rhythm-cancel').onclick=cancel
- let feedback='',kind='',until=0
+ let rushUntil=0,place=.5
  const setText=(node:HTMLElement,text:string)=>{if(node.textContent!==text)node.textContent=text}
+ const clear=()=>{for(const pop of panel.querySelectorAll('.rhythm-pop'))pop.remove()}
  return {
-  show(){feedback='';kind='';until=0;panel.hidden=false},
-  hide(){panel.hidden=true},
-  result(text:string,t:number,tone='good'){feedback=text;until=t+.85;kind=tone},
+  show(){clear();rushUntil=0;help.hidden=false;panel.hidden=false;host.classList.add('fighting')},
+  hide(){clear();panel.hidden=true;host.classList.remove('fighting')},
+  result(text:string,t:number,tone:ResultTone='good'){
+   clear()
+   const pop=document.createElement('b')
+   pop.className='rhythm-pop '+tone;pop.setAttribute('role','status');pop.textContent=text
+   pop.style.left=place*100+'%'
+   track.append(pop)
+   setTimeout(()=>pop.remove(),900)
+   if(tone==='critical'||tone==='gold')rushUntil=t+.45
+   help.hidden=true
+  },
   update(c:FishingChallenge,t:number){
-   const s=c.snapshot(t);fish.style.left=(s.position*100)+'%';fish.style.setProperty('--swim-dir',String(s.direction));fish.dataset.phase=s.phase;fish.dataset.pattern=s.pattern??'';fish.dataset.submerged=String(s.submerged)
+   const s=c.snapshot(t),lane=fightLane()
+   place=s.position
+   track.style.left=lane.left*100+'%';track.style.width=(lane.right-lane.left)*100+'%';track.style.top=lane.y*100+'%'
    track.style.setProperty('--rhythm-window',(s.tolerance*200)+'%')
+   track.classList.toggle('under',s.submerged)
+   fish.style.left=(s.position*100)+'%';fish.dataset.phase=s.phase;fish.dataset.pattern=s.pattern??'';fish.dataset.submerged=String(s.submerged)
    for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTarget===i)}
    button.classList.toggle('ready',s.ready)
-   const hp=Math.round(s.stamina/s.maxStamina*100);bar.style.width=hp+'%';meter.setAttribute('aria-valuenow',String(hp))
-   setText(hearts,'♥'.repeat(s.hearts)+'♡'.repeat(3-s.hearts));setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,Math.ceil(s.remaining)+'초');clock.style.width=(100*s.remaining/c.duration)+'%';timebox.classList.toggle('urgent',s.remaining<5)
-   const reaction=s.pattern?reactions[s.pattern]:undefined
-   phase.className='rhythm-phase '+s.phase+(s.submerged?' dive':'')
-   setText(phase,reaction?(s.phase==='warning'?'! '+reaction.warning:s.phase==='react'?reaction.active:'휴식 · 다시 타이밍을 잡아 봐'):'차분히 헤엄치는 중 · 하얀 그림자 +1')
-   setText(help,t<until?feedback:'그림자 위에 물고기가 올라오면 눌러 줘!');help.className='rhythm-help '+(t<until?kind:'')
+   rush.classList.toggle('on',t<rushUntil||s.pattern==='burst'&&s.phase==='react')
+   const share=s.stamina/s.maxStamina,hp=Math.round(share*100)
+   bar.style.width=hp+'%';meter.style.setProperty('--hp',hp+'%');meter.dataset.low=share>.5?'0':share>.25?'1':'2';meter.setAttribute('aria-valuenow',String(hp))
+   ;[...hearts.children].forEach((h,i)=>h.classList.toggle('lost',i>=s.hearts))
+   hearts.setAttribute('aria-label','남은 기회 '+s.hearts+'번')
+   setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,String(Math.ceil(s.remaining)));clock.style.setProperty('--left',(100*s.remaining/c.duration)+'%');clock.classList.toggle('urgent',s.remaining<5)
+   const reaction=s.pattern&&s.phase!=='recovery'?reactions[s.pattern]:undefined
+   phase.className='rhythm-phase '+(reaction?s.phase:'cruise')+(s.submerged?' dive':'')
+   if(reaction)setText(phase,s.phase==='warning'?reaction.warning:reaction.active)
   }
  }
 }

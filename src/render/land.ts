@@ -9,7 +9,7 @@ import * as T from 'three'
 import {height,ease,type Region} from '../world/terrain.ts'
 
 const palettes:Record<Region,number[]> = {
- home:[0xffd997,0xd48453,0x90cc50,0x64ab53,0x177399,0x49ddd0],
+ home:[0xffdba0,0xd48a5c,0x92c65a,0x6cb05a,0x177399,0x49ddd0],
  lava:[0x634353,0x422f41,0x724443,0x35283a,0x362644,0xb84236],
  sky:[0xe5d5fe,0x806da1,0x7dd6a5,0xc6ed8b,0x679ade,0xfbf3ff],
  ice:[0x98dcfa,0x468cc2,0xd4f6ff,0xffffff,0x155693,0x59cef1],
@@ -36,7 +36,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.computeVertexNormals()
  const wet=new T.Color(0xb58856)
- const shade=new T.Color(),fire=new T.Color(0xff5a12)
+ const shade=new T.Color()
  const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
  const row=segments+1,step=size/segments
  for(let i=0;i<pos.count;i++){
@@ -57,7 +57,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   }
   if(id==='lava'){
    const vein=Math.abs(Math.sin(Math.atan2(z+2,x)*3+.37*Math.sin(y*1.7)+fleck))
-   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37){shade.copy(fire);molten=true}
+   // The glowing channels themselves are drawn per pixel in surface.ts; the
+   // vertices only leave scorched rock there, so no jagged triangles show.
+   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37){shade.copy(rock).multiplyScalar(.7);molten=true}
   }
   shade.multiplyScalar(1+fleck+.039*Math.sin(y*15))
   if(id!=='lava'&&id!=='moon'&&y>-.12){

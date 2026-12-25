@@ -18,7 +18,15 @@ import {group,shape,box,oval,batch} from './toys.ts'
 import {houses,trees,places} from '../world/walk.ts'
 import {addFacadeHardware} from './facade-hardware.ts'
 import {gardenWalk} from './garden-walk.ts'
+import {litGlass} from './window-glow.ts'
 
+// Curtains gathered to each side of the pane, tied a little below the middle.
+function drape(side:number){
+ const edge=[[0,.33],[-.2,.33],[-.17,.14],[-.075,-.07],[-.12,-.2],[-.13,-.33],[0,-.33]] as const
+ const cut=new T.Shape((side<0?[...edge].reverse().map(([x,y])=>[-x,y] as const):edge).map(([x,y])=>new T.Vector2(x,y)))
+ return new T.ExtrudeGeometry(cut,{depth:.012,bevelEnabled:false})
+}
+const drapes=[drape(-1),drape(1)]
 type CottageFinish={
  wall:number,wood:number,trim:number,frost:number,planter:number,
  flowers:readonly number[],lights:readonly number[],berry:number,step:number
@@ -57,7 +65,7 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
   }
  }
  oval(g,wood,0,2.52,1.18,.342,.41,.08)
- oval(g,0xffda77,0,2.52,1.24,.277,.335,.06)
+ litGlass(oval(g,0xffda77,0,2.52,1.24,.277,.335,.06),0xffda77)
  box(g,wood,0,2.52,1.295,.55,.043,.042)
  box(g,wood,0,2.52,1.295,.042,.68,.042)
  for(let j=0;j<5;j++){
@@ -73,11 +81,12 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
  box(g,roof,0,.206,1.546,.843,.024,.282)
  // Wall sconce mounted to the door frame.
  box(g,wood,-.544,1.56,1.298,.182,.072,.316)
- box(g,0xffdf87,-.544,1.436,1.419,.154,.218,.15)
+ litGlass(box(g,0xffdf87,-.544,1.436,1.419,.154,.218,.15),0xffdf87,.06,1.25)
  for(const h of [1.328,1.55])box(g,0x634234,-.544,h,1.419,.195,.04,.19)
  for(const s of [-1,1]){
   box(g,wood,s*1.04,1.15,1.2,.77,.88,.12)
-  box(g,0xffef98,s*1.04,1.15,1.29,.61,.72,.08)
+  litGlass(box(g,0xffef98,s*1.04,1.15,1.29,.61,.72,.08),0xffef98)
+  for(const [j,e] of [-1,1].entries())litGlass(shape(g,drapes[j]!,0xfff1df,s*1.04+e*.3,1.15,1.331),0xfff1df,.05,.34)
   box(g,wood,s*1.04,1.15,1.35,.05,.72,.055)
   box(g,wood,s*1.04,1.15,1.35,.65,.05,.055)
   box(g,finish.planter,s*1.04,.7,1.37,.85,.13,.27)
@@ -85,7 +94,8 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
  for(let i=0;i<10;i++){
   const u=i*.35-1.575
   box(g,wood,u,1.93,1.313,.017,.26,.032)
-  oval(g,finish.lights[i%finish.lights.length]!,u,1.81,1.318,.071)
+  const bulb=finish.lights[i%finish.lights.length]!
+  litGlass(oval(g,bulb,u,1.81,1.318,.071),bulb,.04,.8)
  }
  addFacadeHardware(g,'home',wood)
  return g

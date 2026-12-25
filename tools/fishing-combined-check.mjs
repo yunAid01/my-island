@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
@@ -16,7 +17,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+server.address().port
 let browser
 try{
- browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']})
+ browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1}),errors=[]
   await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort())

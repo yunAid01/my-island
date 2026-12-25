@@ -13,6 +13,7 @@ import {ids,names} from '../world/terrain.ts'
 import {heldFish,consumeCaughtFish} from '../world/fish-market.ts'
 import {sellFish} from '../world/fish-sale.ts'
 import {marketStyle,wildBasket,fishCounter} from './market-basket.ts'
+import {pocket,pocketStyle} from './pocket.ts'
 import {harvested} from './harvest-events.ts'
 import {bugBook,bugLink} from './insect-book.ts'
 import {donateBug,insects} from '../world/insects.ts'
@@ -122,7 +123,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const legend=travelling?'여행 중에는 소지품과 도감을 확인할 수 있어요. 도구 착용·제작·기증은 본섬에서 이용해 주세요.':page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
    bugs?'곤충관 · '+(stock.insects?.donated.length??0)+' / '+insects.length+'종 기증':
    page==='bag'?profile?'캐릭터별 보관 · 도구를 누르면 바로 착용해요.':'이 기기에 보관 · 창고 물건은 둘이 함께 써요.':'한국 시간 기준 · 낮 06–18시 · 밤 18–06시'
-  modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+user+'의 섬 가방</h2>'+
+  modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+user+'의 가방</h2>'+
    '<div class="miles">'+tile(5)+stock.miles.toLocaleString('ko')+'마일</div><button id="closeBag" aria-label="가방 닫기">×</button></div>'+
    '<nav aria-label="가방 분류">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(current===id)+'">'+label+'</button>').join('')+'</nav>'+
    '<div class="bagBody"></div><div class="bagFoot">'+legend+'</div>'
@@ -136,7 +137,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   }
   const body=modal.querySelector<HTMLElement>('.bagBody')!
   const sheet=document.createElement('style')
-  sheet.textContent=marketStyle+printStyle
+  sheet.textContent=marketStyle+printStyle+pocketStyle
   modal.append(sheet)
   if(page==='bag'){
    if(!travelling)equip(body)
@@ -155,6 +156,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     }
    })
    storage(body,stock,!!profile)
+   pocket(body,stock,{fish:owned,openFish:()=>show('catch')})
   }
   else if(page==='pets')mirror(body)
   else if(page==='bugs'||page==='bugHall'){

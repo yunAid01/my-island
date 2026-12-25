@@ -1,3 +1,4 @@
+import {pinMenu} from './pinned-menu.mjs'
 import {checkNewActivities} from './island-fun-check.mjs'
 import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
@@ -58,7 +59,7 @@ async function enterIsland(page,role){
  await page.selectOption('#mode',role)
  await page.click('#login button[type=submit]')
 }
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=pinMenu(await chromium.launch({args:['--enable-unsafe-swiftshader']}))
 try{
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
@@ -407,6 +408,8 @@ try{
   await page.click('[data-pet=boksul]')
   assert.equal(await page.getAttribute('[data-outfit=sheep]','aria-pressed'),'true')
   await page.click('[data-view=bag]')
+  // The bag opens on what you own; show the empty slots before picking one.
+  await page.click('#ownedOnly')
   await page.click('#fishBook [data-item=pumpkin]')
   assert.ok(await page.isVisible('#fishBook [data-item=rice]'))
   assert.match(await page.innerText('.stockHint'),/68마일/)
