@@ -1,13 +1,14 @@
 import {islandStorage} from '../../island-storage.ts'
 import {residentEventState} from '../../../world/residents/dialogue/resident-events.ts'
 import type {Hobby} from '../../../world/residents/life/resident-life.ts'
+import {groupTeaEvent} from '../../../world/residents/dialogue/group-tea-event.ts'
 import {performanceEvent} from '../../../world/residents/dialogue/performance-event.ts'
-const storage='kkuik.resident-events.v1',stageStorage='kkuik.resident-performance.v1'
+const storage='kkuik.resident-events.v1',stageStorage='kkuik.resident-performance.v1',groupTeaStorage='kkuik.resident-group-tea.v1'
 function load(key=storage){
  try{return JSON.parse(islandStorage.getItem(key)??'{}')}catch{return {}}
 }
 export function residentEventControls(){
- const state=residentEventState(load()),performance=performanceEvent(load(stageStorage))
+ const state=residentEventState(load()),performance=performanceEvent(load(stageStorage)),groupTea=groupTeaEvent(load(groupTeaStorage))
  function save(){
   try{islandStorage.setItem(storage,JSON.stringify(state.snapshot()))}catch{/* Local session still works. */}
  }
@@ -43,6 +44,14 @@ export function residentEventControls(){
     }
    }
    refresh=draw;draw();if(id==='kang'&&initial.completed)performanceControl(actions,key)
+  },
+  inviteTea(actor:number|undefined,members:readonly number[]){
+   const key=String(actor);return groupTea.available(key,members)?()=>groupTea.begin(key,members):undefined
+  },
+  groupTea(actor:number|undefined,members:readonly number[]|undefined,dt:number){
+   const next=groupTea.tick(String(actor),members,dt)
+   if(next.changed)try{islandStorage.setItem(groupTeaStorage,JSON.stringify(groupTea.snapshot()))}catch{/* Session-only. */}
+   return next.snack
   },
   stage(actor:number|undefined,dt:number,localDance:boolean){
    const next=performance.tick(String(actor),dt,localDance);if(next.changed)savePerformance();return next.watching
