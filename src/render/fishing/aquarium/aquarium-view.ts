@@ -1,9 +1,9 @@
-import {islandStorage,seatNames} from './island-storage.ts'
+import {islandStorage,seatNames} from '../../island-storage.ts'
 import type {WebGLRenderer} from 'three'
-import type {CatchRow} from '../world/bag.ts'
-import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../world/aquarium-design.ts'
+import type {CatchRow} from '../../../world/bag.ts'
+import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../../../world/fishing/aquarium/aquarium-design.ts'
 import {oceanGallery} from './aquarium-gallery.ts'
-import {aquariumName} from '../world/aquarium-project.ts'
+import {aquariumName} from '../../../world/fishing/aquarium/aquarium-project.ts'
 
 const skin=`
 body:has(#fishBook.oceanView[open]) :is(#game>:not(#view),.speech){visibility:hidden!important}

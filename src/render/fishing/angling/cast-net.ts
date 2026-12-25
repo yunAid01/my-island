@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {group} from './toys.ts'
-import {atelierMesh} from './atelier.ts'
-import {rimGeometry} from './fishing-gear-look.ts'
+import {group} from '../../toys.ts'
+import {atelierMesh} from '../../atelier.ts'
+import {rimGeometry} from '../gear/fishing-gear-look.ts'
 import type {castAction} from './cast-action.ts'
 
 type Sample=ReturnType<ReturnType<typeof castAction>>

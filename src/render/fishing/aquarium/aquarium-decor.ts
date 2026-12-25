@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group} from './toys.ts'
+import {group} from '../../toys.ts'
 
 type Point=[number,number,number]
 const {sin,cos,PI}=Math

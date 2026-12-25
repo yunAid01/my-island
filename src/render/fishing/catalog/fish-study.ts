@@ -1,9 +1,9 @@
 import * as T from 'three'
-import type {CatchRow} from '../world/bag.ts'
-import {fishGuide} from '../world/fish-guide.ts'
+import type {CatchRow} from '../../../world/bag.ts'
+import {fishGuide} from '../../../world/fishing/catalog/fish-guide.ts'
 import {fishStage,sideView} from './fish-stage.ts'
 import {livery,type Kind} from './fish-livery.ts'
-import {seatNames} from './island-storage.ts'
+import {seatNames} from '../../island-storage.ts'
 
 const notes:Record<Kind,string>={
  eel:'리본처럼 긴 몸을 꼬리까지 찰랑찰랑 흔들어요.',trout:'날렵한 등선과 물살을 가르는 꼬리를 관찰해 봐요.',

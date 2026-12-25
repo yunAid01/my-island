@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {CatchRow} from '../world/bag.ts'
+import type {CatchRow} from '../../../world/bag.ts'
 import {fishStage,sideView} from './fish-stage.ts'
 
 export const printStyle=`

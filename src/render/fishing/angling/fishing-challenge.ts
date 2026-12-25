@@ -1,4 +1,4 @@
-import {fishingTargets,type FishReaction,type FishingChallenge} from '../world/fishing-challenge.ts'
+import {fishingTargets,type FishReaction,type FishingChallenge} from '../../../world/fishing/encounter/fishing-challenge.ts'
 import {fightLane} from './fishing-view.ts'
 const reactions:Record<FishReaction,{name:string,warning:string,active:string}>={
  burst:{name:'질주',warning:'빠르게 달려갈 것 같아!',active:'질주! 타이밍이 빨라져'},
