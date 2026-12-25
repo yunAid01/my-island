@@ -1,3 +1,4 @@
+import {poseFingerprint,poseActionKey,poseInterval} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
@@ -9,12 +10,12 @@ type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,strin
 const roles=[0,1,2,3]
 const timeout=8500
 
-export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection){
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false){
  if(!isRole(role))throw Error('Unknown player role')
  // Save-dependent scenery stays inside each distinct two-seat group.
  const pairChannel=world?undefined:role<2?privateChannel:neighbors
- const pair=pairChannel&&pairChannel!==channel?room(role,pairChannel,revision,true):null
- const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false,world)
+ const pair=pairChannel&&pairChannel!==channel?room(role,pairChannel,revision,true,undefined,budget,false):null
+ const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false,world,budget,!!pair)
  const get=(i:number)=>pair&&i===(role^1)?pair.get(i):lobby.get(i)
  return {
   get,partner:()=>get(role^1),
@@ -29,7 +30,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  }
 }
 
-function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection){
+function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false){
  let receive:((msg:Chat)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
@@ -40,7 +41,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let auth=world?.realtimeToken??'',renewing=false
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
- let latest:Pose|null=null,last='',sent=0,pong=0
+ let latest:Pose|null=null,last='',lastAction='',sent=0,pong=0
 
  function current(i:number){
   const slot=peers.get(i)
@@ -150,9 +151,14 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  function broadcastPose(now:number,starting=false){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const value=JSON.stringify(latest)+':'+version
-  if(last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
-  last=value;sent=now
+  const value=budget?poseFingerprint(latest,version):JSON.stringify(latest)+':'+version
+  const action=budget?poseActionKey(latest):''
+  if(budget&&last){
+   const critical=action!==lastAction||starting
+   if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world)))return
+  }
+  if(!budget&&last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
+  last=value;lastAction=action;sent=now
   send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{

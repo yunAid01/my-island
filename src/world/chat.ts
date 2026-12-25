@@ -1,5 +1,7 @@
 import {isRole} from './pair.ts'
 export const historyLimit=50
+export const chatRetentionMs=60*60*1000
+export const chatExpired=(received:number,now:number)=>Number.isFinite(received)&&Number.isFinite(now)&&now-received>=chatRetentionMs
 export type Chat={role:number,id:string,text:string}
 export function chatText(raw:unknown){
  if(typeof raw!=='string'||raw.length>120)return ''
