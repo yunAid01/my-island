@@ -68,6 +68,7 @@ export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0){
    else bar.visible=false
    return state.hp
   },
+  sync(hp:number){if(hp===state.hp||!Number.isInteger(hp)||hp<0||hp>maxHp)return;state.hp=hp;recent=time+3;if(hp)bar.material=skin(hp,maxHp);else bar.visible=false},
   restore(){
    state.hp=maxHp
    recent=-Infinity

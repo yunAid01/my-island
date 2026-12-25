@@ -4,7 +4,8 @@ const safe=n=>Number.isSafeInteger(n)&&n>=0
 const fields=(v,...keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const catalog=new Map(frozen.map(m=>[m.region+'/'+m.slot,m]))
 export const huntCatalog=frozen
-export const huntPreviewEnabled=()=>process.env.VERCEL_ENV==='preview'&&process.env.ISLAND_HUNT_PREVIEW==='1'
+import {huntPreviewEnabled} from './hunt-flags.js'
+export {huntPreviewEnabled}
 const route='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_hunt_preview_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 export function huntCommand(b){

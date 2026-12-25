@@ -12,6 +12,9 @@ import type {Profile} from './profile.ts'
 import {festivalLights} from './festival-lights.ts'
 import {taleBook} from './tale-book.ts'
 import {group,shape,box,batch} from './toys.ts'
+import type {SharedHunt} from './hunt-sync.ts'
+import {huntOverlay} from './hunt-overlay.ts'
+import {huntContact} from './hunt-contact.ts'
 import {ground} from '../world/journey.ts'
 import {ids,type Region} from '../world/terrain.ts'
 import {landmarkOffer} from './landmark-interaction.ts'
@@ -19,12 +22,12 @@ import {supportingOffer} from './supporting-offer.ts'
 import type {workshop} from './workshop.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
-export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void,profile:Profile|null,where:()=>Region){
+export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void,profile:Profile|null,where:()=>Region,hunt?:SharedHunt){
  const lights=festivalLights(scene)
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  // Everyday talk on the travel islands shares the round drop with home.
  const chat=travelDialogue(),overheardAt=new Map<string,number>()
- company.voice=chat.now
+ company.voice=chat.now;company.hunt=hunt? huntOverlay(hunt):undefined;const contact=hunt&&huntContact(hunt,notice)
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
@@ -35,7 +38,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  function tick(id:Region,seed:number,t:number,actor:T.Group,tool:Tool){
   const current=id+'/'+seed
   if(key!==current){
-   key=current;swing=-10
+   key=current;swing=-10;contact?.cancel()
    if(chat.open())chat.close()
    overheardAt.clear()
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
@@ -47,6 +50,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
    else if(t>=until-50+.52)model.visible=false
   }
+  contact?.tick(id,seed,actor,tool,t);hunt?.tick(id,!document.hidden&&!contact?.waiting(),local?.fieldSlot!==undefined)
   const s=shop.state(),p=actor.position
   for(const d of drops.slice()){
    const q=d.model.position,age=t+45-d.expires
@@ -66,7 +70,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   if(other)return other
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
-  if(npc.index<4){
+  if(npc.fieldSlot===undefined){
    const who=ids.indexOf(id)*10+npc.index
    const clue=clueFor(id,npc.index)
    if(!clue)return letter(who,npc.name)
@@ -92,11 +96,13 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   const health=healthOf(npc.model)
   if(!health||!health.hp)return
   if(!canStrike(tool,Math.max(0,Math.hypot(npc.x-p.x,npc.z-p.z)-health.reach)))return {label:'한 발 더 가까이',run:()=>notice('조금만 더 다가가서 공격해 줘!')}
+  if(hunt&&(npc.fieldSlot===undefined||!hunt.can(id,seed,npc.fieldSlot,health.maxHp)))return {label:'공동 사냥 연결 확인',run:()=>{void hunt.refresh()}}
   const meter=health.hp+(health.maxHp>3?'/'+health.maxHp:'')
   return {label:npc.name+' 공격 · ♥ '+meter,run:()=>{
    if(where?.()==='home'||key!==current||t-swing<.78||hidden.has(npc.model))return
-   braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
+   if(contact){contact.schedule(id,seed,actor,npc,tool,t);return}
+   braceMonster(npc.model)
    if(health.hit(fieldPower(s,tool))>0)return
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.

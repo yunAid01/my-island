@@ -72,7 +72,7 @@ import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
 import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
-import {sharedResources} from './render/resource-sync.ts'
+import {sharedResources,sharedHunt} from './app/session/shared-features.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startIslandSession} from './app/session/admission.ts'
 import {islandChat} from './render/chat.ts'
@@ -119,7 +119,7 @@ import {resumeCapture} from './app/session/resume-capture.ts'
 import type {giftRoom} from './render/gifts/gift-room.ts'
 let giftBarrels:ReturnType<typeof giftRoom>|undefined
 const el=(id:string)=>document.getElementById(id)!
-const {role,worldId,worldPilot,sharedResources:resourcePreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
+const {role,worldId,worldPilot,sharedResources:resourcePreview,sharedHunt:huntPreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
 const milkyWay=galaxy(scene)
@@ -270,7 +270,7 @@ const rides=garage({leave:()=>gearShop.exit(),state:studio.state,save:studio.sav
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest,scenery)
-const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where)
+const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where,huntPreview?sharedHunt(profile,token,notice):undefined)
 onHarvest(jobs.harvest)
 const pathLamp=streetLamp(home)
 const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:studio.save,meet:jobs.meet,locked:()=>!!profile?.locked(),
