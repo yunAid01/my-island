@@ -37,7 +37,6 @@ export async function checkVoyage(browser,out='.'){
   }finally{await page.close()}
  }
 }
-
 export async function checkPortal(browser,out='.'){
  const {build}=await import('esbuild')
  const layout=(await readFile('web/index.html','utf8')).split('<script>')[0]+'</body></html>'
@@ -49,6 +48,8 @@ export async function checkPortal(browser,out='.'){
  import {forgeSite} from './src/world/forge-site.ts'
  import {settlement} from './src/world/settlement.ts'
  import {retreatState} from './src/world/retreat.ts'
+ import {forgeRecipe} from './src/world/rare-weapons.ts'
+ import {logBook} from './src/world/forage.ts'
  import {ground,rise,span} from './src/world/journey.ts'
  import {landscape} from './src/render/land.ts'
  import {friend} from './src/render/friends.ts'
@@ -65,8 +66,17 @@ export async function checkPortal(browser,out='.'){
   scene.add(land,sun,new T.HemisphereLight(0xfffbed,0xd3fdff,1.8))
   landscape(land,id,seed)(1)
   const home=settlement(null),walk=friend(scene,false),arena=retreatSites(id,seed).arena
-  const stats=retreatState()
-  home.wood=6;stats.wins=1
+  const stats=retreatState(),recipe=forgeRecipe(id)
+  home.wood=recipe.wood-1;home.miles=recipe.miles-1
+  home.forage={flower:0,mushroom:0,picked:{},timber:logBook.map(()=>0)}
+  stats.wins=recipe.wins-1;home.forage.timber[recipe.materialIndex]=recipe.timber-1
+  // Simulate legitimate saved progress, one prerequisite at a time.
+  window.qualify=key=>{
+   if(key==='wins')stats.wins++
+   if(key==='timber')home.forage.timber[recipe.materialIndex]++
+   if(key==='wood')home.wood=recipe.wood+4
+   if(key==='miles')home.miles=recipe.miles+50
+  }
   const store=retreatStore({state:{retreats:{[id]:stats}},locked:()=>false},()=>0,{state:()=>home,save(){}})
   let tool='sword',t=0
   const shell=retreatPanel(store,()=>0,()=>tool,{hold:type=>{tool=type},scene,player:()=>walk.root,reset(){},notice(){}})
@@ -77,7 +87,7 @@ export async function checkPortal(browser,out='.'){
     shell.update(id,seed,t,Infinity)
     shell.draw(i===n-1?renderer:{getSize:v=>v.set(innerWidth,innerHeight),render(){}},t)
    }
-   return {wood:home.wood,miles:home.miles,weapon:home.relics?.[tool],visible:!!scene.getObjectByName('hollow-mark')?.visible}
+   return {wood:home.wood,miles:home.miles,timber:home.forage.timber[recipe.materialIndex],weapon:home.relics?.[tool],visible:!!scene.getObjectByName('hollow-mark')?.visible}
   }
   window.step=step
   window.visit=key=>{
@@ -101,20 +111,28 @@ export async function checkPortal(browser,out='.'){
    const shot=key=>page.screenshot({path:join(out,'screen-'+key+'-'+width+'.jpg'),quality:86})
    const step=dt=>page.evaluate(dt=>window.step(dt),dt)
    await page.evaluate(()=>window.visit('forge'))
+   const make=page.locator('#retreat .make'),tier=id==='moon'?{wood:8,miles:260,timber:3}:{wood:5,miles:150,timber:2}
+   for(const prerequisite of ['wins','timber','wood','miles']){
+    assert.ok(await make.isDisabled(),prerequisite+' must gate the forge')
+    await page.keyboard.press('Escape')
+    await page.evaluate(key=>{window.qualify(key);window.visit('forge')},prerequisite)
+   }
+   assert.ok(await make.isEnabled())
    await page.click('#retreat .make')
    await step(.78)
    await page.keyboard.press('Escape')
-   assert.equal((await step(.1)).wood,6)
+   assert.deepEqual((({wood,miles,timber})=>({wood,miles,timber}))(await step(.1)),{wood:tier.wood+4,miles:tier.miles+50,timber:tier.timber})
    await page.evaluate(()=>window.visit('forge'))
+   assert.ok(await make.isEnabled())
    await page.click('#retreat .make')
    await step(1.73)
    await shot('forge')
    const made=await step(1.55)
-   assert.equal(made.wood,3)
+   assert.equal(made.wood,4)
    assert.equal(made.weapon,id)
-   assert.equal(made.miles,50)
+   assert.equal(made.miles,50);assert.equal(made.timber,0)
    await page.click('#retreat .make')
-   assert.equal((await step(.1)).wood,3)
+   assert.equal((await step(.1)).wood,4)
    await page.evaluate(()=>window.visit('gate'))
    await shot('arch')
    assert.equal(await page.locator('#retreat [data-level]').count(),3)
