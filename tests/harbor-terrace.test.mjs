@@ -14,7 +14,7 @@ test('real west harbor terrace is reached by a continuous graded path and has bl
  assert.ok(p.x<-7&&p.x>-8.72);assert.ok(maxJump<.1)
  assert.equal(ground('home',0,-8.72,z),null)
  assert.equal(ground('home',0,-5.45,dock.start+19.67),null)
- assert.notEqual(ground('home',0,-7.6,dock.start+19.67),null)
+ assert.equal(ground('home',0,-7.6,dock.start+19.67),null)
  for(let i=0;i<36;i++)p=advance('home',0,p.x,p.z,1,0,.05)
  assert.ok(Math.abs(p.x)<2)
  assert.equal(p.y,dock.y)

@@ -72,7 +72,8 @@ try{
   console.log('PASS visible ramp approach',width,elbow)
   const berths=mobile?['yacht']:['raft','motorboat','yacht','banana']
   for(const id of berths){
-   const p=await move('ArrowLeft','x',clubBerths[id].x+.65,-1)
+   const direction=clubBerths[id].x>(await spot()).x?1:-1
+   const p=await move(direction>0?'ArrowRight':'ArrowLeft','x',clubBerths[id].x-direction*.40,direction)
    assert.ok(Math.abs(p.x-clubBerths[id].x)<1.65,JSON.stringify(p))
    await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('\ubcf4\ud2b8 \ud0c0\uae30'))
    console.log('PASS berth access',width,id,p)

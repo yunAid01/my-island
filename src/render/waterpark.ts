@@ -2,7 +2,7 @@ import * as T from 'three'
 import {box,oval,shape,group,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
 import {swimWake} from './swim-wake.ts'
-import {waterparkDeck as deck,waterparkGate as gate,waterparkPools as pools,waterparkProps,waterparkPoolFloor,waterparkSlidePoint,waterparkSlideDuration} from '../world/waterpark.ts'
+import {waterparkDeck as deck,waterparkGate as gate,waterparkClubGate,waterparkPools as pools,waterparkProps,waterparkPoolFloor,waterparkSlidePoint,waterparkSlideDuration} from '../world/waterpark.ts'
 const cream=0xf4e5c4,wood=0xa86e48,teal=0x348d8a,navy=0x315966,coral=0xe77968,aqua=0x88dbd1
 const round=new T.CylinderGeometry(1,1,1,14)
 const torus=new T.TorusGeometry(.53,.105,8,28)
@@ -137,7 +137,8 @@ export function waterparkView(parent:T.Object3D){
  rail(dry,deck.right-.04,deck.back,deck.right-.04,gate.back)
  rail(dry,deck.right-.04,gate.front,deck.right-.04,deck.front)
  rail(dry,deck.left,deck.back,deck.right,deck.back)
- rail(dry,deck.left,deck.front,deck.right,deck.front)
+ rail(dry,deck.left,deck.front,waterparkClubGate.left,deck.front)
+ rail(dry,waterparkClubGate.right,deck.front,deck.right,deck.front)
  rail(dry,deck.left,deck.back,deck.left,pools[0].back)
  rail(dry,deck.left,pools[0].front,deck.left,deck.front)
  rail(dry,deck.left,pools[0].back,deck.left,pools[0].front,true)

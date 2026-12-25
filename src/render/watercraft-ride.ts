@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,waterBounds,watercraftSwell,watercraftStart,steerWatercraft,type Watercraft,type WatercraftKit} from '../world/watercraft.js'
 import {clubGangway} from '../world/watercraft-site.ts'
-import {harbor,span,rise} from '../world/harbor.ts'
+import {span,rise} from '../world/harbor.ts'
 import type {Avatar} from '../world/avatar.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {watercraftModel} from './watercraft-model.ts'
@@ -23,7 +23,7 @@ const cylinder=new T.CylinderGeometry(1,1,1,12)
 // A small, original boat-club sign mounted on the lookout railing strip.
 // No new obstruction or shore walk tile is introduced.
 export function watercraftSign(home:T.Object3D){
- const port=harbor('home',0),root=group(home,(clubGangway.right+.27)/span,(port.y+.84)/rise,(port.start+19.65)/span)
+ const root=group(home,(clubGangway.right+.27)/span,clubGangway.top/rise,(clubGangway.back-.11)/span)
  root.scale.set(1/span,1/rise,1/span);root.rotation.y=Math.PI
  root.name='watercraft-club'
  box(root,0x314b59,0,.56,0,.12,1.12,.13)
