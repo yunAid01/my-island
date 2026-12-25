@@ -5,6 +5,7 @@ import {harbor} from '../world/harbor.ts'
 import {ids,names,type Region} from '../world/terrain.ts'
 import {stride} from '../world/footpath.ts'
 import type {Walk} from './autowalk.ts'
+import {speakLine} from './talk-text.ts'
 import {guideCat} from './guide-cat.ts'
 import {guides,guideTips,josa} from '../world/island-guide.ts'
 
@@ -45,7 +46,7 @@ export function harborGuide(scene:T.Scene,host:Host){
   host.reset()
   const i=ids.indexOf(id),{name}=guides[id],spot=stops[index],next=stops[index+1]
   title.textContent='안내원 '+name+' · '+(spot?spot.name:names[i]!)
-  text.textContent=line??(spot?spot.line:'어서 와요! 저는 항구 안내원 '+josa(name,'이에요','예요')+'. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.')
+  speakLine(text,line??(spot?spot.line:'어서 와요! 저는 항구 안내원 '+josa(name,'이에요','예요')+'. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.'))
   buttons.replaceChildren()
   if(next)button(index<0?'섬 산책 시작':'다음 · '+next.name,()=>{
    close()

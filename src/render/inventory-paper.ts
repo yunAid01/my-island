@@ -20,7 +20,6 @@ export const inventoryPaper=`
 :is(#fishBook,#toolBelt) .toolSlots button[aria-pressed=true]{background:#e0f3d3;border:2px solid #25785e;box-shadow:0 2px #80aa85}
 :is(#fishBook,#toolBelt) .toolSlots button:focus-visible,#fishBook .itemSlots button:focus-visible{outline:3px solid #df743e;outline-offset:2px}
 #toolBelt .toolHint{display:block;color:#315e47;background:#fffdf1;border-left:4px solid #29755f;border-radius:10px;padding:9px 10px;font-size:13px;line-height:1.5;margin-top:10px}
-#studio .wheel button:focus-visible{outline:3px solid #df743e;outline-offset:3px}
 @media(max-width:490px){
  #fishBook .itemSlots button[data-count]{min-height:82px;padding:5px 2px}
  #fishBook .stockHint{padding:8px 9px}

@@ -10,6 +10,8 @@ basis = Matrix.Rotation(math.pi/2, 4, 'X')
 _stack = [Matrix.Identity(4)]
 _materials = {}
 collection = None
+# When set, every face is smooth and only edges sharper than this stay crisp.
+crease = None
 
 def frame(offset, rot):
     return Matrix.Translation(Vector(offset)) @ Euler(rot, 'XYZ').to_matrix().to_4x4()
@@ -45,7 +47,9 @@ def mesh(name,color,verts,faces,center=(0,0,0),rot=(0,0,0),smooth=False,bevel=0.
     bm.to_mesh(data)
     bm.free()
     for p in data.polygons:
-        p.use_smooth = smooth
+        p.use_smooth = smooth or crease is not None
+    if crease is not None:
+        data.set_sharp_from_angle(angle=crease)
     data.materials.append(paint(color))
     obj = bpy.data.objects.new(name,data)
     (collection or bpy.context.collection).objects.link(obj)

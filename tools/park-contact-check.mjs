@@ -6,6 +6,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkClear,parkGoal,readPark} from './src/world/theme-park.ts'
  selectGuestStorage(0)
@@ -18,7 +19,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  gl.setSize(innerWidth,innerHeight)
  function step(dt=.05){clock+=dt*1000;park.frame(renderer,dt,[])}
- step()
+ step();passInPage(step)
  window.advance=(n,dt)=>{for(let i=0;i<n;i++)step(dt);return park.point().position.toArray()}
  window.pos=()=>park.point().position.toArray()
  window.goUntilDialog=(id)=>{
@@ -56,6 +57,8 @@ try{
    const arrival=await page.evaluate(()=>window.goUntilDialog(0))
    assert.ok(Math.hypot(arrival.p[0]+12,arrival.p[2]+.5)<.03)
    await page.locator('#parkCard [data-park-close]').click()
+   // The closing card drops held keys on its own event; start after it.
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done))))
    // Walk into empty plot using the actual keyboard/joystick input with
    // long 250ms frames; stop against the actual round planter, not its plot.
    let stopped

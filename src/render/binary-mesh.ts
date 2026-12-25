@@ -31,3 +31,30 @@ export function unpackSignedBytes(bytes:Uint8Array,start:number,length:number){
  for(let i=0;i<length;i++)out[i]=bytes[start+i]!/127-1
  return out
 }
+
+/** Decode an indexed mesh. '~' marks the column-difference form of tools/atelier/pack.py. */
+export function decodeMesh(encoded:string){
+ if(encoded[0]!=='~')return decodeZlib(encoded)
+ const packed=decodeZlib(encoded.slice(1)),view=byteView(packed)
+ const count=view.getUint16(0,true),size=view.getUint32(2,true),at=7+3*view.getUint8(6)
+ const bytes=new Uint8Array(at+10*count+2*size),out=byteView(bytes)
+ bytes.set(packed.subarray(0,at))
+ let from=at
+ for(let c=0;c<3;c++,from+=2*count)for(let i=0,last=0;i<count;i++){
+  const w=packed[from+i]!|packed[from+count+i]!<<8
+  last+=w>>>1^-(w&1)
+  out.setInt16(at+10*i+2*c,last,true)
+ }
+ for(let c=6;c<9;c++,from+=count)for(let i=0,last=0;i<count;i++){
+  last+=packed[from+i]!
+  bytes[at+10*i+c]=last
+ }
+ for(let i=0;i<count;i++)bytes[at+10*i+9]=packed[from+i]!
+ from+=count
+ for(let i=0,fresh=0;i<size;i++){
+  const x=fresh-(packed[from+i]!|packed[from+size+i]!<<8)&0xffff
+  if(x===fresh)fresh++
+  out.setUint16(at+10*count+2*i,x,true)
+ }
+ return bytes
+}

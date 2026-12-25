@@ -10,6 +10,7 @@ import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {perform,settlement} from '../src/world/settlement.ts'
 import assert from 'node:assert/strict'
+import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
@@ -59,7 +60,7 @@ async function enterIsland(page,role){
  await page.selectOption('#mode',role)
  await page.click('#login button[type=submit]')
 }
-const browser=pinMenu(await chromium.launch({args:['--enable-unsafe-swiftshader']}))
+const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 try{
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
@@ -239,7 +240,7 @@ try{
   await host.keyboard.press('Escape')
   await host.click('#mapBtn')
   await host.click('#chart [data-id=ice]')
-  await host.click('#board')
+  await host.click('#board');await payFare(host)
   await guest.waitForSelector('#together[open]')
   assert.match(await guest.innerText('#together'),/얼음섬/)
   await guest.click('#together button:first-of-type')
@@ -557,7 +558,7 @@ try{
   assert.equal(await page.isVisible('#shuffle'),false)
   await page.press('#magnify','Enter')
   if(width===390){
-   await page.click('#solo')
+   await page.click('#solo');await payFare(page)
    await page.waitForFunction(()=>document.querySelector('#route').textContent.includes('구름 사이로'),{},{timeout:110000})
    await page.screenshot({path:'screen-sky-passage.jpg'})
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='본섬 복귀',{},{timeout:60000})
@@ -566,7 +567,7 @@ try{
    await page.keyboard.press('KeyQ')
    assert.match(await page.innerText('#switch'),/박꾸익/)
    await page.screenshot({path:'screen-sky-arrival.jpg'})
-   await page.press('#openAtlas','Enter')
+   await page.press('#openAtlas','Enter');await payFare(page)
    await page.waitForFunction(()=>document.querySelector('#openAtlas').textContent==='섬 둘러보기',{},{timeout:60000})
    assert.equal(await page.innerText('#place'),'꾸익 섬')
    assert.equal(await page.isVisible('#switch'),true)
@@ -602,25 +603,25 @@ try{
   await checkNewActivities(page,width)
   await page.click('#play')
   await page.click('#visitFurniture')
-  await page.waitForSelector('#game[data-retail="furniture-store"]',{timeout:90000})
+  await page.waitForSelector('#game.shop-open',{timeout:90000})
   await page.keyboard.down('ArrowUp')
-  try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowUp')}
   await page.click('#use')
   const store=page.locator('#highStreet[open]')
   await store.waitFor({timeout:90000})
   const shelf=store.getByRole('combobox')
-  assert.equal(await shelf.locator('option').count(),21)
-  for(const index of [0,8,11,15,18,20]){
+  assert.equal(await shelf.locator('option').count(),37)
+  for(const index of [0,8,11,15,18,20,21,28,31,36]){
    await shelf.selectOption(String(index))
    assert.equal(await shelf.inputValue(),String(index))
    await store.getByRole('button',{name:'돌려 보기'}).click()
-   if(index===8||index===15||index===20)
+   if(index===8||index===15||index===20||index===28)
     await page.screenshot({path:'screen-furniture-'+index+'-'+width+'.jpg'})
   }
   await store.getByRole('button',{name:'마을 소품'}).click()
   assert.ok(await shelf.locator('option').count()>0)
   await store.getByRole('button',{name:'닫기'}).click()
-  await page.click('#fishingStoreExit')
+  await page.click('#shopExit')
   assert.deepEqual(errors,[])
   await page.close()
  }

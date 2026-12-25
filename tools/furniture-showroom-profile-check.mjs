@@ -10,7 +10,6 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import {furnishings} from '../src/world/furniture.ts'
 import {settlement} from '../src/world/settlement.ts'
-import {showroomDisplay} from '../src/world/furniture-showroom.ts'
 
 process.env.VERCEL_ENV='preview'
 process.env.ISLAND_PASS=randomUUID()
@@ -39,7 +38,6 @@ const server=createServer(async(req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port
 const fixed=Date.UTC(2026,11,29,5),sku=3,price=furnishings[sku].price
-assert.equal(showroomDisplay(fixed)[2],sku,'fixed test date displays the usable stool on entry side')
 await mkdir('.local-only',{recursive:true})
 const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 async function admit(role,width,height,seed=false){
@@ -65,10 +63,12 @@ async function walk(page,key,name){
  await page.click('#use')
 }
 async function choose(page){
- await walk(page,'furniture','나뭇결 가구점');await page.waitForSelector('#game[data-retail="furniture-store"]')
- await page.keyboard.down('ArrowUp');await page.keyboard.down('ArrowLeft')
- try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('살펴보기'),undefined,{timeout:30000})}
- finally{await page.keyboard.up('ArrowUp');await page.keyboard.up('ArrowLeft')}
+ await walk(page,'furniture','나뭇결 가구점');await page.waitForSelector('#game[data-shop=furniture]')
+ await page.keyboard.down('ArrowUp')
+ try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+ await page.keyboard.down('ArrowRight')
+ try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('딸기 스툴'),undefined,{timeout:30000})}
+ finally{await page.keyboard.up('ArrowRight')}
  assert.match(await page.locator('#use').textContent(),/딸기 스툴/)
  await page.click('#use');const dialog=page.locator('#highStreet[open]');await dialog.waitFor()
  assert.equal(await dialog.locator('select').inputValue(),String(sku))
@@ -87,9 +87,9 @@ try{
  await buy(dialog);await saved(a.page)
  assert.equal(saves.get(0).state.home.miles,10000-price)
  assert.deepEqual(saves.get(0).state.home.furniture,[sku])
- await a.page.click('#fishingStoreExit');await walk(a.page,'myHome')
+ await a.page.click('#shopExit');await walk(a.page,'myHome')
  await a.page.waitForSelector('#openRoomDecor:visible')
- await a.page.click('#openRoomDecor');await a.page.getByRole('button',{name:'가구 배치하기'}).click()
+ await a.page.click('#openRoomDecor');await a.page.locator('#roomDecor [data-part=furniture]').click()
  await a.page.locator('#roomDecor [data-piece="'+sku+'"]').click()
  await a.page.waitForSelector('#roomDecor [data-placed]')
  await a.page.locator('#roomDecor [data-move="rotate"]').click()
@@ -101,7 +101,7 @@ try{
  const restored=await admit(0,390,844)
  await saved(restored.page)
  await walk(restored.page,'myHome');await restored.page.waitForSelector('#openRoomDecor:visible')
- await restored.page.click('#openRoomDecor');await restored.page.getByRole('button',{name:'가구 배치하기'}).click()
+ await restored.page.click('#openRoomDecor');await restored.page.locator('#roomDecor [data-part=furniture]').click()
  assert.equal(await restored.page.locator('#roomDecor [data-placed]').count(),1)
  assert.equal(await restored.page.locator('#roomDecor [data-piece="'+sku+'"]').count(),0)
  assert.deepEqual(saves.get(0).state.home.furnitureRooms,home.furnitureRooms)

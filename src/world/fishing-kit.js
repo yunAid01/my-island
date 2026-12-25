@@ -12,6 +12,13 @@ export const tackle={
   {id:'silver',name:'은빛 베어링 릴',cost:600,bonus:4,color:0xc4dce2},
   {id:'master',name:'명인 정밀 릴',cost:1500,bonus:6,color:0x709ed5}
  ],
+ // Tougher line tires a running fish: bonus is the share of its speed it loses.
+ line:[
+  {id:'basic',name:'기본 무명 줄',cost:0,bonus:0,color:0xfff3d6},
+  {id:'clear',name:'이슬 투명 줄',cost:150,bonus:.04,color:0xbfe8f2},
+  {id:'braid',name:'물결 꼬임 줄',cost:450,bonus:.08,color:0x4fae8c},
+  {id:'stardust',name:'별가루 명주 줄',cost:1200,bonus:.12,color:0xffe08a}
+ ],
  net:[
   {id:'basic',name:'기본 나무 뜰채',cost:0,bonus:0,color:0xffffff},
   {id:'mint',name:'민트 산책 뜰채',cost:90,bonus:0,color:0x80e6ba},
@@ -20,13 +27,15 @@ export const tackle={
  ]
 }
 const keys=(v,k)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x))
-const slots=['float','reel','net']
+const slots=['float','reel','net','line']
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const fresh=()=>({owned:[],equipped:'basic'})
 function validSlot(value,slot){
  return keys(value,['owned','equipped'])&&Array.isArray(value.owned)&&value.owned.length<=tackle[slot].length-1&&Object.keys(value.owned).length===value.owned.length&&new Set(value.owned).size===value.owned.length&&value.owned.every(id=>id!=='basic'&&tackle[slot].some(item=>item.id===id))&&(value.equipped==='basic'||value.owned.includes(value.equipped))
 }
 export function validFishingKit(value){
- return (keys(value,slots)&&slots.every(slot=>validSlot(value[slot],slot)))||(keys(value,['float','reel'])&&validSlot(value.float,'float')&&validSlot(value.reel,'reel'))
+ // Nets and lines came later, so older saves may lack either.
+ return plain(value)&&Object.hasOwn(value,'float')&&Object.hasOwn(value,'reel')&&Object.keys(value).every(slot=>slots.includes(slot)&&validSlot(value[slot],slot))
 }
 export function equippedTackle(home,slot){
  const rack=(validFishingKit(home.fishingKit)?home.fishingKit[slot]:undefined)??fresh()

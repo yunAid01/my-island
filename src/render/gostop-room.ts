@@ -1,9 +1,10 @@
-import {hwatu,startGostop,scoreGostop,playGostop,gostopView,gostopLegal,gostopBot,type GostopState,type GostopAction,type Hwatu} from '../world/gostop.ts'
-import {boksulCardArt} from './standard-card-board.ts'
+import {hwatu,startGostop,scoreGostop,playGostop,gostopView,gostopLegal,gostopBot,type GostopState,type GostopAction} from '../world/gostop.ts'
+import {roomFor} from './card-layout.ts'
+import {cardTable3d,type CardTable3d,type TableSeat} from './card-table.ts'
+import {flowerScene} from './card-scenes.ts'
+import {tableFrame,tableRoomCss,type RoomFrame} from './card-room-style.ts'
 const names=['소나무','매화','벚꽃','등나무','창포','모란','싸리','달','국화','단풍','오동','비']
-const tones=['#397764','#a74464','#cb6482','#8865a6','#447ba8','#af5269','#81764e','#394f87','#aa8137','#b85f38','#64794e','#62788c']
 const kinds={bright:'광',animal:'열끗',ribbon:'띠',plain:'피'}
-const accents=['✿','✦','❀','◆','❋','❁','✿','☾','✺','❦','◇','☂']
 const style=`
 #gostopRoom{width:min(920px,calc(100vw - 20px));max-height:90dvh;overflow:auto;border:4px solid #b18255;border-radius:26px;background:#fff3da;color:#284c43;padding:clamp(10px,2vw,22px);font:inherit;box-shadow:0 18px 70px #203c3766}
 #gostopRoom::backdrop{background:#17382eaa}
@@ -34,36 +35,29 @@ const style=`
 @media(max-width:450px){#gostopRoom .gs-scores{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px}#gostopRoom .gs-seat{padding:5px}#gostopRoom .gs-hand{gap:5px}#gostopRoom .gs-felt{padding:7px;border-width:4px}}
 `
 const rules='<details><summary>규칙 안내원 조다현 · 우리 섬 고스톱 규칙</summary><p>복슬이 화투 48장(12개월마다 4장). 맞고는 2인 7점, 고스톱은 3인 3점부터 고/스톱을 선택해요. 손패 한 장을 내고 산패 한 장을 뒤집어요. 같은 달이 한 장이면 가져오고, 두 장이면 선택, 세 장이면 모두 가져와요. 없으면 바닥에 남겨요.</p><p>광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점. 열끗·띠는 각각 5장부터 1점씩, 고도리 5점, 홍단·초단·청단 각각 3점. 피는 10장부터 1점씩, 쌍피는 2장으로 계산해요. 고는 점수가 다시 오를 때 다음 선택을 하고 스톱 시 고 1회당 1점을 더해요.</p><p>간편판: 총통, 폭탄, 흔들기, 뻑, 보너스피, 피박·광박 및 배수 규칙은 생략돼요. 끝까지 스톱하지 않으면 나가리. 점수 기록만 있고 돈·마일리지·베팅·교환 보상은 없어요.</p></details>'
-function cardArt(c:Hwatu){
- return '<b>'+c.month+'월</b><i aria-hidden="true">'+accents[c.month-1]+'</i>'+
-  boksulCardArt({suit:['H','D','C','S'][Math.floor((c.month-1)/3)]! as 'H'|'D'|'C'|'S',rank:c.id%13+1})+
-  '<small>'+ (c.double?'쌍피':c.bird?'고도리':c.ribbon==='red'?'홍단':c.ribbon==='grass'?'초단':c.ribbon==='blue'?'청단':kinds[c.kind])+'</small>'
-}
-export function cardNode(id:number,action?:()=>void){
- const c=hwatu[id]!,node=document.createElement(action?'button':'span')
- node.className='gs-card';node.style.setProperty('--tone',tones[c.month-1]!)
- node.setAttribute('aria-label',c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind]));node.title=node.getAttribute('aria-label')!
- if(c.kind==='bright')node.setAttribute('data-bright','')
- node.innerHTML=cardArt(c)
- if(action&&node instanceof HTMLButtonElement){node.type='button';node.onclick=action}
- return node
-}
+export const flowerName=(id:number)=>{const c=hwatu[id]!;return c.month+'월 '+names[c.month-1]+' '+(c.double?'쌍피':kinds[c.kind])}
+const help=rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,' ').trim()
 export function gostopRoom(openOnline?:()=>void){
  const dialog=document.createElement('dialog');dialog.id='gostopRoom';dialog.setAttribute('aria-labelledby','gsTitle')
- dialog.innerHTML='<style>'+style+'</style><header><h2 id="gsTitle"><small>꾸버랜드 · 복슬이 카드방</small>복슬이 화투</h2><button data-exit aria-label="닫기">닫기 ×</button></header><main></main>'+rules
+ dialog.innerHTML='<style>'+style+tableRoomCss('gostopRoom')+'#gostopRoom.at-table>:is(header,main,details){display:none}</style><header><h2 id="gsTitle"><small>꾸버랜드 · 복슬이 카드방</small>복슬이 화투</h2><button data-exit aria-label="닫기">닫기 ×</button></header><main></main>'+rules
  document.body.append(dialog)
  const content=dialog.querySelector('main')!
- let g:GostopState|null=null,humans=1,visible=-1,timer=0
- const name=(i:number)=>i<humans?('참가자 '+(i+1)):('복슬봇 '+(i-humans+1))
+ let g:GostopState|null=null,humans=1,visible=-1,timer=0,viewer=0,counts:number[]=[],frame:RoomFrame|undefined,table:CardTable3d|undefined
+ const name=(i:number)=>i<humans?(humans===1?'나':(i+1)+'번 친구'):('복슬봇'+(g&&g.hands.length-humans>1?' '+(i-humans+1):''))
  function button(label:string,action:()=>void){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b}
- function close(){clearTimeout(timer);g=null;visible=-1;dialog.close()}
+ function clearTable(){table?.stop();frame?.remove();table=undefined;frame=undefined;counts=[]}
+ function leave(){
+  if(!g||g.phase==='ended')return menu()
+  frame!.ask('판을 그만할까요?','지금 판은 저장되지 않아요.',[['그만하기',menu,'tr-leave'],['계속하기',()=>{}]])
+ }
+ function close(){clearTimeout(timer);clearTable();g=null;visible=-1;dialog.close()}
  function menu(){
-  clearTimeout(timer);g=null;visible=-1
+  clearTimeout(timer);clearTable();g=null;visible=-1
   content.innerHTML='<p>복슬이와 사계절을 담은 화투 한 판! 같은 기기에서 손패를 가리며 교대하거나 복슬봇과 즐겨요.</p><div class="gs-menu"></div>'
   const grid=content.querySelector('.gs-menu')!
   if(openOnline)grid.append(button('온라인 친구와 · 서로 다른 기기',()=>{close();openOnline()}))
   for(const n of [2,3] as const)for(const h of [1,n])grid.append(button((n===2?'맞고 · 2인':'고스톱 · 3인')+(h===1?' · 복슬봇과':' · 번갈아 하기'),()=>{
-   humans=h;visible=h===1?0:-1;g=startGostop(n);render()
+   humans=h;visible=h===1?0:-1;viewer=0;counts=[];g=startGostop(n);render()
   }))
  }
  function dispatch(a:GostopAction){
@@ -74,42 +68,37 @@ export function gostopRoom(openOnline?:()=>void){
   if(humans>1&&old!==g.turn)visible=-1
   render()
  }
- function row(title:string,cards:number[],action?: (id:number)=>void,legal:number[]=[]){
-  const section=document.createElement('section'),heading=document.createElement('h3'),hand=document.createElement('div')
-  heading.textContent=title;hand.className='gs-hand'
-  for(const id of cards)hand.append(cardNode(id,action&&legal.includes(id)?()=>action(id):undefined))
-  if(!cards.length)hand.append('없어요.')
-  section.append(heading,hand);return section
- }
  function render(){
   if(!dialog.open||!g)return
   clearTimeout(timer)
-  const v=gostopView(g,visible===g.turn?visible:-1),active=v.turn<humans,ended=v.phase==='ended'
-  const score=document.createElement('div');score.className='gs-scores'
-  v.captured.forEach((cards,i)=>{
-   const s=scoreGostop(cards),seat=document.createElement('div')
-   seat.className='gs-seat'+(!ended&&v.turn===i?' active':'')
-   seat.innerHTML='<strong>'+name(i)+'</strong><b>'+s.total+'점</b><small>손패 '+v.handCounts[i]+'장 · 고 '+v.go[i]+'회</small><small>광 '+s.brightCount+' · 열끗 '+s.animalCount+' · 띠 '+s.ribbonCount+' · 피 '+s.plainCount+'</small><small>광 '+s.bright+'점 · 열끗 '+s.animal+'점 · 띠 '+s.ribbon+'점 · 피 '+s.plain+'점</small>'
-   score.append(seat)
-  })
-  const info=document.createElement('p');info.className='gs-status';info.setAttribute('role','status')
-  info.textContent=ended?(v.winner===null?'나가리 · 무승부':name(v.winner)+' 승리 · 최종 '+v.points+'점'):name(v.turn)+' 차례 · '+v.message
-  const felt=document.createElement('div');felt.className='gs-felt'
-  const actions=gostopLegal(g,v.turn),canAct=active&&visible===v.turn&&!ended
-  const legal=actions.filter(a=>a.type==='match').map(a=>'card'in a?a.card:-1)
-  felt.append(row('바닥패 · 산패 '+v.stockCount+'장',v.table,canAct?id=>dispatch({type:'match',card:id}):undefined,legal))
-  if(v.pending)felt.append(row('맞출 카드', [v.pending.card]))
-  content.replaceChildren(score,info,felt)
-  if(ended){content.append(button('새 판 고르기',menu));return}
-  if(!active){
-   timer=window.setTimeout(()=>{if(g&&dialog.open)dispatch(gostopBot(g))},600);return
+  if(!frame){
+   content.replaceChildren()
+   frame=tableFrame(dialog,{rules:()=>['우리 섬 고스톱 규칙',help],exit:leave,mix:()=>table?.shuffle(),sort:()=>table?.sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)))})
+   table=cardTable3d(frame.stage)
   }
-  if(!canAct){const pass=document.createElement('section');pass.className='gs-pass';pass.append(name(v.turn)+'에게 기기를 전달해 주세요. ',button('내 손패 보기',()=>{visible=v.turn;render()}));content.append(pass);return}
-  if(v.phase==='play')content.append(row('내 손패',v.hand.slice().sort((a,b)=>a-b),id=>dispatch({type:'play',card:id}),v.hand))
-  else if(v.phase==='decision'){const choices=document.createElement('div');choices.className='gs-actions';choices.append(button('고! 계속하기',()=>dispatch({type:'go'})),button('스톱! 판 끝내기',()=>dispatch({type:'stop'})));content.append(choices)}
+  const ended=g.phase==='ended',me=humans===1?0:ended?viewer:g.turn,turned=me!==viewer,shown=humans===1||ended||visible===me
+  const v=gostopView(g,me),active=g.turn<humans&&!ended,mine=active&&shown&&g.turn===me,bar=frame.actions
+  viewer=me;bar.replaceChildren()
+  const add=(label:string,run:()=>void,quiet=false)=>{const b=button(label,run);if(quiet)b.className='tr-quiet';bar.append(b)}
+  const others=v.handCounts.map((_,i)=>i).filter(i=>i!==me).sort((a,b)=>(a-me+v.handCounts.length)%v.handCounts.length-(b-me+v.handCounts.length)%v.handCounts.length)
+  const legal=mine?gostopLegal(g,me).flatMap(a=>a.type==='match'?[a.card]:[]):[]
+  if(ended)add('새 판 고르기',menu)
+  else if(active&&!shown)add('내 손패 보기',()=>{visible=me;render()})
+  else if(mine&&v.phase==='decision'){add('고!',()=>dispatch({type:'go'}));add('스톱!',()=>dispatch({type:'stop'}),true)}
+  const scene=flowerScene({...v,hidden:!shown},me,others,roomFor(innerWidth/innerHeight),{label:flowerName,legal,
+   ...(mine&&v.phase==='play'?{play:(id:number)=>dispatch({type:'play',card:id})}:{}),...(mine&&v.phase==='match'?{match:(id:number)=>dispatch({type:'match',card:id})}:{})})
+  const score=(i:number)=>scoreGostop(v.captured[i]!).total+'점'+(v.go[i]?' · 고 '+v.go[i]:'')
+  frame.say(ended?v.winner===null?'나가리 · 무승부':name(v.winner)+(humans===1&&v.winner===0?'의':'')+' 승리! '+v.points+'점':active&&!shown?name(me)+'에게 기기를 넘겨주세요':mine?humans===1?'내 차례예요!':name(me)+' 차례예요!':name(v.turn)+' 차례예요',
+   (active&&!shown?'다른 사람은 잠깐 돌아서 주세요.':v.message+' · 내 '+score(me)),mine)
+  const seats:TableSeat[]=others.map(i=>({who:i<humans?{kind:'player',role:i}:{kind:'boksul'},name:name(i),note:v.handCounts[i]+'장 · '+score(i),active:!ended&&v.turn===i}))
+  const gave=turned?-1:others.findIndex(i=>(counts[i]??0)>v.handCounts[i]!)
+  counts=v.handCounts.slice()
+  table!.show({game:'hwatu'+v.handCounts.length,seats,...scene,...(turned?{snap:true}:gave>=0?{from:{seat:gave}}:{})},frame.insets())
+  // The bot waits for the last card to land before it moves.
+  if(!active&&!ended)timer=window.setTimeout(()=>{if(g&&dialog.open)dispatch(gostopBot(g))},1050)
  }
  dialog.querySelector('[data-exit]')!.addEventListener('click',close)
- dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+ dialog.addEventListener('cancel',e=>{e.preventDefault();if(g)leave();else close()})
  dialog.addEventListener('keydown',e=>e.stopPropagation())
  return {open(){if(!dialog.open){dialog.showModal();menu()}}}
 }

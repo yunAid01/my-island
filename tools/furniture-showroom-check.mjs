@@ -4,7 +4,6 @@ import {pinMenu} from './pinned-menu.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {furnishings} from '../src/world/furniture.ts'
-import {showroomDisplay} from '../src/world/furniture-showroom.ts'
 
 const html=await readFile('dist/index.html','utf8'),bundle=await readFile('private/game.txt','utf8')
 await mkdir('.local-only',{recursive:true})
@@ -32,30 +31,32 @@ try{
   await page.goto(url);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:10000})));await login(page)
   await page.keyboard.press('KeyM');await page.locator('[data-walk="furniture"]').click()
   await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('나뭇결 가구점')&&!document.querySelector('#game').classList.contains('walking'),undefined,{timeout:120000})
-  await page.click('#use');await page.waitForSelector('#game[data-retail="furniture-store"]')
+  await page.click('#use');await page.waitForSelector('#game[data-shop=furniture]')
   assert.equal(await page.locator('#highStreet[open]').count(),0)
   await page.screenshot({path:'.local-only/showroom-'+width+'.png'})
-  await page.keyboard.down('ArrowLeft');await page.keyboard.down('ArrowUp')
-  try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('살펴보기'),undefined,{timeout:30000})}
-  finally{await page.keyboard.up('ArrowLeft');await page.keyboard.up('ArrowUp')}
+  await page.keyboard.down('ArrowUp')
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
+  await page.keyboard.down('ArrowRight')
+  try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('딸기 스툴'),undefined,{timeout:30000})}
+  finally{await page.keyboard.up('ArrowRight')}
   const prompt=await page.locator('#use').textContent()
   await page.screenshot({path:'.local-only/showroom-selected-'+width+'.png'})
   if(width===390)await page.locator('#use').tap();else await page.click('#use')
   const dialog=page.locator('#highStreet[open]');await dialog.waitFor()
   const index=Number(await dialog.locator('select').inputValue()),item=furnishings[index]
-  assert.ok(showroomDisplay(Date.now()).includes(index))
+  assert.equal(await dialog.locator('[data-recommended]').count(),6)
   assert.ok(prompt.includes(item.name))
   assert.equal((await stock(page)).miles,10000)
   await dialog.locator('.buy').evaluate(btn=>{btn.click();btn.click();document.querySelector('#highStreet .buy').click()})
   assert.equal((await stock(page)).miles,10000-item.price)
   assert.deepEqual((await stock(page)).furniture,[index])
   await dialog.getByRole('button',{name:'닫기'}).click()
-  await page.click('#fishingStoreExit');assert.equal(await page.locator('#game[data-retail]').count(),0)
+  await page.click('#shopExit');assert.equal(await page.locator('#game[data-shop]').count(),0)
   // The existing personal home and ledger must accept the same SKU bought in the showroom.
   await page.keyboard.press('KeyM');await page.locator('[data-walk="myHome"]').click()
   await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&!document.querySelector('#use').hidden,undefined,{timeout:120000})
   await page.click('#use');await page.waitForSelector('#openRoomDecor:visible',{timeout:30000})
-  await page.click('#openRoomDecor');await page.getByRole('button',{name:'가구 배치하기'}).click()
+  await page.click('#openRoomDecor');await page.locator('#roomDecor [data-part=furniture]').click()
   await page.locator('#roomDecor [data-piece="'+index+'"]').click()
   await page.waitForSelector('#roomDecor [data-placed]')
   await page.click('#saveRoomDecor')
@@ -64,7 +65,7 @@ try{
   await page.reload();await login(page)
   const restored=await stock(page);assert.deepEqual(restored.furniture,after.furniture);assert.deepEqual(restored.furnitureRooms,after.furnitureRooms);assert.equal(restored.miles,after.miles)
   assert.deepEqual(errors,[])
-  console.log('PASS real map walk, physical showroom SKU, one debit, home placement and reload',width,height,item.name)
+  console.log('PASS real map walk, walk-in shop SKU, one debit, home placement and reload',width,height,item.name)
   await page.close()
  }
 }finally{await browser.close();server.close()}

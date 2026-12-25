@@ -18,7 +18,7 @@ import {showroomWindow} from './showroom-art.ts'
 const css=`
 #game:not(.indoors) .roomPlay,#game.decorating .roomPlay{display:none}
 #roomLeave{position:absolute;top:max(4vh,env(safe-area-inset-top));left:4vw;background:#16695e;color:#fff9ec}
-#roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#37231de6;color:#fff4cd;text-align:center;padding:10px 18px;border-radius:21px;line-height:1.5;word-break:keep-all;pointer-events:none}
+#roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#fffaea;color:#5f4636;box-shadow:0 3px 0 #d8c096;font-weight:700;text-align:center;padding:10px 18px;border-radius:16px;line-height:1.5;word-break:keep-all;pointer-events:none}
 #roomExtra{position:absolute;right:4vw;bottom:calc(6vh + 57px);background:#ffe19b;color:#684022}
 #roomControls{position:absolute;right:4vw;top:max(calc(4vh + 120px),calc(env(safe-area-inset-top) + 120px));display:flex;align-items:center;gap:6px}
 #roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:13px;color:#674529}
@@ -107,7 +107,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let pieces:RoomPiece[]=[],desk=1,level=0,offset=0,starry=false
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
- const play=indoorPlay(notice)
+ const play=indoorPlay(notice,undefined,()=>night())
  const editor=roomEditor(hud,reset,(d,selected)=>{
   pieces=d.pieces??[]
   desk=d.desk??1
@@ -299,7 +299,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const dark=!editing&&(night()||starry)
   sun.intensity=T.MathUtils.damp(sun.intensity,dark?.42:2.3,5,dt)
   windowLight.intensity=dark?.55:.79
-  ambient.intensity=dark?.7:1.27
+  ambient.intensity=dark?.86:1.27
   ambient.color.copy(dark?nightSky:daySky)
   room.backgroundIntensity=dark?.5:1
   layout.paint.dark(dark)

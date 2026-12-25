@@ -10,10 +10,11 @@ const {outputFiles}=await build({stdin:{contents:`
  import {parkPetVisitors} from './src/world/park-pet-play.ts'
  import {settlement} from './src/world/settlement.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  selectGuestStorage(0)
- const none=()=>{},pets=()=>parkPetVisitors({role:0,daycare:['curl']})
+ const none=()=>{},purse=settlement(null),pets=()=>parkPetVisitors({role:0,daycare:['curl']})
  const city=cityTour({role:()=>0,avatar:none,wearing:()=>0,hat:none,online:true,petVisitors:pets,reset:none,leave:none,openChat:none})
- const park=themePark({online:true,seat:()=>0,now:()=>1e8,wearing:()=>0,avatar:none,petVisitors:pets,inventory:()=>settlement(null),
+ const park=themePark({online:true,seat:()=>0,now:()=>1e8,wearing:()=>0,avatar:none,petVisitors:pets,inventory:()=>purse,
   reset:none,begin:none,leave:none,save:none,locked:()=>false,openBait:none,openBoard:none})
  let scene,camera,time=0,where='city'
  const renderer={render(s,c){scene=s;camera=c}}
@@ -21,8 +22,9 @@ const {outputFiles}=await build({stdin:{contents:`
  const advance=(n,remote=true)=>{for(let i=0;i<n;i++){time+=.1;where==='city'?city.frame(renderer,.1,time,remote?[peer(true)]:[]):park.frame(renderer,.1,remote?[peer(false)]:[])}}
  window.cityBoard=()=>{where='city';city.enter();advance(2,false)}
  window.cityArrive=()=>{document.querySelector('[data-city-skip]').click();advance(3)}
- window.parkBoard=()=>{where='park';park.enter();advance(2,false)}
+ window.parkBoard=()=>{document.querySelector('#futureCity')?.setAttribute('hidden','');where='park';park.enter();advance(2,false)}
  window.parkArrive=()=>{document.querySelector('#funfair .act').click();advance(3)}
+ window.parkPass=()=>passInPage(()=>advance(1,false))
  window.advance=advance
  window.parkPoint=()=>park.point().position.toArray()
  window.pet=(role,id)=>{const o=scene.getObjectByName('travel-pet-'+role+'-'+id);return o?{visible:o.visible,parent:o.parent.name,position:o.position.toArray()}:null}
@@ -58,6 +60,7 @@ try{
   await page.evaluate(()=>window.advance(2,false));assert.equal((await pet(1,'park')).visible,false)
   const park=await page.evaluate(size=>window.photo(size),[width,height])
   await writeFile('.local-only/travel-pets-park-'+width+'.png',Buffer.from(park,'base64'))
+  await page.evaluate(()=>window.parkPass())
   await page.locator('#funfair [data-park-go="7"]').click()
   const paused=await page.evaluate(()=>{const d=document.body.appendChild(document.createElement('dialog'));d.id='travel-pause-test';d.showModal();return window.parkPoint()})
   await page.evaluate(()=>window.advance(12,false))

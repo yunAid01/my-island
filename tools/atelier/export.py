@@ -6,6 +6,7 @@ from mathutils import Matrix, Vector
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes, festive
+from pack import pack
 winter='--festive' in sys.argv
 garden='--meadow' in sys.argv
 plaza='--plaza' in sys.argv
@@ -14,13 +15,15 @@ if plaza:
 elif garden:
     import meadow
 elif not winter:
-    import apple, tea, wind, flora, orchard, roof, tackle, implements, arms
+    import apple, tea, wind, flora, orchard, roof, tackle, gear, implements, arms
 
+gear_names=' '.join(['grip_'+r for r in 'basic river willow ocean coral star comet'.split()]+['reel_'+r for r in 'basic bronze silver master'.split()]+
+    ['spool_'+r for r in 'basic clear braid stardust'.split()]+['float_'+r for r in 'basic leaf lantern pearl'.split()]+['bait_'+r for r in 'worm dough shrimp pearl'.split()])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 specs=[(solstice,'spray trunk finial ribbon bauble')] if plaza else [(meadow,'marigold starcup toadstool bellcap')] if garden else [(festive,'fir snowman gifts cane wreath brazier')] if winter else [
     (tea,'bench table'),(wind,'mill rotor light pendant'),(flora,'bloom post posy'),
-    (apple,'apple'),(orchard,'cherry'),(roof,'gable'),(tackle,'reel handle rim lace'),
+    (apple,'apple'),(orchard,'cherry'),(roof,'gable'),(tackle,'handle rim lace'),(gear,gear_names),
     (implements,'axe hammer shovel can packet basket'),(arms,'sword spear')
 ]
 sections={}
@@ -31,6 +34,7 @@ for module,names in specs:
         c=bpy.data.collections.new(name)
         scene.collection.children.link(c)
         sections[name]=shapes.collection=c
+        shapes.crease=.8 if not (winter or garden or plaza) and module in (tackle,gear,implements) else None
         getattr(module,name)()
         assert len(c.objects)>0,name
 
@@ -81,7 +85,7 @@ def encode(label,collection):
     raw+=b''.join(c.to_bytes(3,'big') for c in palette)
     raw+=b''.join(struct.pack('<hhhbbbB',*row) for row in verts)
     raw+=struct.pack('<%dH'%len(indices),*indices)
-    packed=base64.b64encode(zlib.compress(raw,9)).decode()
+    packed=pack(raw)
     print(label,len(collection.objects),'parts',len(indices)//3,'triangles',len(packed),'bytes')
     return packed
 
@@ -98,15 +102,16 @@ else:
         # Replace just the named parts; every other mesh keeps its committed bytes.
         text=file.read_text(encoding='utf8')
         kept=json.loads(text[text.index('{'):text.rindex('}')+1])
-        assets={name:(assets[name] if name in only else kept[name]) for name in kept}
+        assets={name:(kept[name] if name in kept and name not in only else assets[name]) for name in sections if name in kept or name in only}
     file.write_text('// Blender 4.3 · tools/atelier/export.py. One compressed indexed mesh per moving part.\nexport const enamel='+json.dumps(assets,indent=1)+' as const\n')
 if not plaza and not garden and '--' in sys.argv and not sys.argv[sys.argv.index('--')+1].startswith('--'):
     # Place editable parts around a curved path, still grouped by function.
     placements={'apple':(4,0,-2.8),'bench':(-1.3,0,2.7),'table':(.45,0,2.5),'cherry':(-3.1,0,-2.3),
        'bloom':(-.9,0,.8),'post':(-2.35,0,.4),'posy':(-2.56,0,1.52),
        'gable':(.6,0,-2.9),'mill':(2.64,0,.06),'rotor':(2.64,1.42,.643),
-       'light':(1.81,0,2.28),'pendant':(2.181,1.861,2.28),'reel':(-3.15,.3,4.52),
+       'light':(1.81,0,2.28),'pendant':(2.181,1.861,2.28),
        'handle':(-4.03,.7,3.9),'rim':(-4.03,.7,5.48),'lace':(-4.03,.7,5.48)}
+    for k,name in enumerate(gear_names.split()):placements[name]=(-4+k*.36,.3,6.2)
     for k,name in enumerate(['shovel','axe','hammer','can','sword','spear','basket','packet']):
         placements[name]=(-2.3+k*.89,.62,4.35)
     if winter:placements={name:((i%3-1)*2.48,0,i//3*2.72) for i,name in enumerate(['fir','snowman','cane','gifts','brazier','wreath'])}

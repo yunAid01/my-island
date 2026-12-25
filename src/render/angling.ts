@@ -1,13 +1,14 @@
-import {atelierMesh} from './atelier.ts'
+import {baitModel,floatModel,gripModel,lineLooks,lineOutlet,reelModel,rodLooks} from './fishing-gear-look.ts'
+import {starterGear,type Gear} from '../world/fishing-gear.ts'
+import {rodBlank} from './rod-blank.ts'
 import {trophy} from './trophy.ts'
 import {mysteryFish} from './mystery-fish.ts'
 import {castAction} from './cast-action.ts'
 import {scoopNet} from './cast-net.ts'
 import {bugModel} from './insect-model.ts'
 import * as T from 'three'
-import {group,oval,shape,batch} from './toys.ts'
+import {group,oval} from './toys.ts'
 import {carve} from './carvings.ts'
-import {tackle} from '../world/fishing-kit.js'
 import {fish as speciesCatalog,fishRequirement} from '../world/fishing.ts'
 const bigScale=new Map(speciesCatalog.filter(f=>fishRequirement(f.name)).map(f=>[f.name,Math.min(1.9,1.18+f.size*.0011)]))
 const fishScale=(name:string)=>bigScale.get(name)??1
@@ -19,7 +20,7 @@ export type Fight={lateral:number,heading:number,speed:number,submerged:boolean,
 // The hooked fish runs a little further out than the float landed.
 export const fightReach=1.3
 const gravity=9.8,leap=.55
-const red=0xef493d,gold=0xffbf48,navy=0x24404f,cream=0xfff7dc
+const gold=0xffbf48
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
 
 export function angling(scene:T.Scene){
@@ -27,19 +28,21 @@ export function angling(scene:T.Scene){
  grip.name='rod-handle'
  root.visible=false
  const tube=new T.CylinderGeometry(1,1,1,10)
- grip.add(atelierMesh('reel'))
+ // One model per part worn so far; changing gear only swaps which one shows.
+ const wear=(parent:T.Object3D,make:(i:number)=>T.Object3D)=>{
+  const made=new Map<number,T.Object3D>()
+  return (i:number)=>{
+   if(!made.has(i)){const model=make(i);made.set(i,model);parent.add(model)}
+   made.forEach((model,k)=>model.visible=k===i)
+  }
+ }
+ const wearGrip=wear(grip,gripModel),wearReel=wear(grip,reelModel)
  const scoop=scoopNet(root),sample=castAction()
  const float=group(root)
  float.name='cast-float'
- const floats=new Map(tackle.float.map(item=>{
-  const model=group(float),wide=item.id==='leaf'?1.23:item.id==='lantern'?.85:1
-  oval(model,cream,0,0,0,.119*wide,.154,.119*wide)
-  oval(model,item.color,0,.071,0,.122*wide,.105,.122*wide)
-  shape(model,tube,navy,0,.2,0,.021,.203,.021)
-  oval(model,gold,0,.31,0,.048)
-  model.visible=item.id==='basic';batch(model);return [item.id,model]
- }))
- const rodColors:Record<string,number>={basic:gold,river:0x84b5a4,ocean:0x4085bb,star:0xb99be6,willow:0x94b963,coral:0xd88678,comet:0x647cbf}
+ const lure=group(float,0,-.34,0)
+ lure.name='cast-bait'
+ const wearFloat=wear(float,floatModel),wearBait=wear(lure,baitModel)
  const fish=group(root),display=trophy(fish)
  fish.name='cast-catch'
  const unknown=mysteryFish()
@@ -74,14 +77,16 @@ export function angling(scene:T.Scene){
  for(const w of wake){w.name='fight-wake';root.add(w)}
  const spray=Array.from({length:7},()=>oval(pool,0xd8faff,0,0,0,.039,.089,.039))
 
- // Tapered bamboo and line share a dynamic instance buffer. Solve each
+ // The rod is solved as eight joints; the bamboo itself is one skin over them
+ // and the joints stay hidden inside it. The free line shares their buffer. Solve each
  // segment in local space so the grip, tip and hook remain coincident.
  const count=8,cord=10
  const rig=new T.InstancedMesh(tube,new T.MeshStandardMaterial(),count+cord)
  rig.name='rod-line'
  rig.frustumCulled=false
- for(let i=0;i<rig.count;i++)rig.setColorAt(i,new T.Color(i>=count?cream:i%3===1?red:gold))
+ for(let i=0;i<rig.count;i++)rig.setColorAt(i,new T.Color(gold))
  root.add(rig)
+ const blank=rodBlank(root,rodLooks[0]!),joints=Array.from({length:count+1},()=>new T.Vector3()),right=new T.Vector3()
  const segment=new T.Object3D(),axis=new T.Vector3(0,1,0),delta=new T.Vector3()
  const end=new T.Vector3(),tip=new T.Vector3(),point=new T.Vector3()
  function link(i:number,r:number){
@@ -94,13 +99,22 @@ export function angling(scene:T.Scene){
   end.copy(point)
  }
  const wetPoint=new T.Vector3()
- let last:Phase='idle',strikeYaw=0,lastRod='basic',lastFloat='basic',lastNet=0xffffff,lastT=0,turn=0
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,rodId='basic',floatId='basic',netColor=0xffffff,fight?:Fight)=>{
+ let last:Phase='idle',strikeYaw=0,worn:Gear|undefined,lineWidth=1,lastT=0,turn=0
+ const thread=new T.Color()
+ function equip(gear:Gear){
+  wearGrip(gear.rod);wearReel(gear.reel);wearFloat(gear.float);wearBait(gear.bait)
+  scoop.tint(gear.net)
+  const line=lineLooks[gear.line]!
+  blank.restyle(rodLooks[gear.rod]!,line,lineOutlet(gear.reel));lineWidth=line.width
+  for(let i=0;i<cord;i++)rig.setColorAt(count+i,thread.setHex(line.colors[i%line.colors.length]!))
+  rig.instanceColor!.needsUpdate=true
+  worn={...gear}
+ }
+ const same=(a:Gear,b:Gear)=>a.rod===b.rod&&a.reel===b.reel&&a.line===b.line&&a.float===b.float&&a.bait===b.bait&&a.net===b.net
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,gear:Gear=starterGear,fight?:Fight)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(phase==='idle'||!actor.visible){last='idle';lastT=0;turn=0;shadow.visible=false;for(const w of wake)w.visible=false;for(const p of trail)p.set(0,0,0);return}
-  if(lastRod!==rodId){for(let i=0;i<count;i++)rig.setColorAt(i,new T.Color(i%3===1?red:rodColors[rodId]??gold));rig.instanceColor!.needsUpdate=true;lastRod=rodId}
-  if(lastFloat!==floatId){for(const [id,model] of floats)model.visible=id===(floats.has(floatId)?floatId:'basic');lastFloat=floatId}
-  if(net&&lastNet!==netColor){scoop.tint(netColor);lastNet=netColor}
+  if(!worn||!same(worn,gear))equip(gear)
   root.position.copy(actor.position)
   root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
@@ -114,8 +128,10 @@ export function angling(scene:T.Scene){
   const bearing=landed?strikeYaw-actor.rotation.y:0
   const reach=net?T.MathUtils.clamp(distance,1.49,1.85):distance
   wetPoint.set(Math.sin(bearing)*reach,water+.042,Math.cos(bearing)*reach)
-  grip.visible=rig.visible=!net&&(!landed||t<.8)
+  grip.visible=rig.visible=blank.mesh.visible=blank.eyes.visible=!net&&(!landed||t<.8)
   float.visible=!net&&!landed
+  // The bait hangs under the float until something takes it.
+  lure.visible=phase==='cast'||phase==='wait'
   scoop.handle.visible=net&&t<.815
   const hoop=net?scoop.swing(frame,t,water,distance):undefined
   const hook=float.position
@@ -145,7 +161,7 @@ export function angling(scene:T.Scene){
   if(grip.visible){
    grip.position.copy(hand)
    grip.rotation.set(-pitch,yaw,0,'YXZ')
-   end.copy(hand)
+   end.copy(hand);joints[0]!.copy(hand)
    const rebound=.309*spring+.161*pull*Math.sin(25*t)
    for(let i=0;i<count;i++){
     const u=(i+1)/count
@@ -153,8 +169,9 @@ export function angling(scene:T.Scene){
     const trail=yaw-.37*u*spring+(fighting?.55*u*u*Math.atan2(hook.x,reach):0)
     point.set(Math.sin(trail)*Math.cos(bend),Math.sin(bend),Math.cos(trail)*Math.cos(bend))
     point.multiplyScalar(1.99/count).add(end)
-    link(i,.037-.021*u)
+    link(i,.004);joints[i+1]!.copy(end)
    }
+   blank.bend(joints,right.set(Math.cos(yaw),0,-Math.sin(yaw)))
    tip.copy(end)
    if(phase==='cast'){
     hook.lerp(point.copy(tip).add(delta.set(-.084,-.649,.121)),1-flight)
@@ -170,7 +187,7 @@ export function angling(scene:T.Scene){
      point.x-=.31*Math.sin(float.rotation.z)*u
      point.y+=.31*Math.cos(float.rotation.z)*u-(.088+.129*(1-flight))*(1-bite)*4*u*(1-u)
     }
-    link(count+j-1,.009)
+    link(count+j-1,.009*lineWidth)
    }
    rig.instanceMatrix.needsUpdate=true
   }

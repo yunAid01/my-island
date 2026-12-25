@@ -40,26 +40,35 @@ try{
    await page.click('#use');await page.locator(selector+'[open]').waitFor({timeout:30000})
   }
   await place(fishMarketDoor);await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('수산시장'))
+  // Walk in, up to the counter, and ask the keeper.
+  const market=async()=>{
+   await page.locator('#use:visible').waitFor();await page.click('#use');await page.waitForSelector('#game[data-shop=market]')
+   await page.keyboard.down('ArrowUp')
+   try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('생선 팔기'))}finally{await page.keyboard.up('ArrowUp')}
+   await use('#fishBook')
+  }
   await page.screenshot({path:'.local-only/fish-market-'+width+'.png'})
-  await use('#fishBook');assert.ok(await page.locator('#sellFish').isVisible())
+  await market();assert.ok(await page.locator('#sellFish').isVisible())
   await page.screenshot({path:'.local-only/fish-market-cart-'+width+'.png'})
   await page.evaluate(()=>document.querySelector('#fishBook').close())
-  await place(barbecueSpot);await use('#barbecueMenu')
+  await page.click('#shopExit');await place(barbecueSpot);await use('#barbecueMenu')
   assert.equal(await page.locator('#grillFishSelect').inputValue(),name)
   await page.screenshot({path:'.local-only/fish-grill-choice-'+width+'.png'})
   await page.click('#grillFish')
   await page.click('#barbecueMenu .close')
   assert.equal((await read()).count,2)
   await use('#barbecueMenu');await page.click('#grillFish')
-  await page.waitForFunction(()=>document.querySelector('#grillAction')?.getAttribute('aria-disabled')==='false')
-  await page.click('#grillAction')
-  await page.waitForFunction(()=>document.querySelector('#grillAction')?.getAttribute('aria-disabled')==='false'&&document.querySelector('#grillAction')?.textContent.includes('먹기'))
-  await page.screenshot({path:'.local-only/fish-grill-'+width+'.png'})
-  await page.click('#grillAction')
+  await page.waitForTimeout(400);await page.screenshot({path:'.local-only/fish-grill-'+width+'.png'})
+  // The fish is only just right for a moment, so act in the page the instant it is.
+  for(const label of ['뒤집기','먹기'])await page.waitForFunction(label=>{
+   const b=document.querySelector('#grillAction')
+   if(b?.getAttribute('aria-disabled')!=='false'||!b.textContent.includes(label))return false
+   b.click();return true
+  },label)
   await page.waitForFunction(()=>!document.querySelector('#barbecueMenu').open)
   assert.deepEqual(await read(),{count:1,total:7,best:38,donated:true})
   await page.waitForTimeout(3500)
-  await place(fishMarketDoor);await use('#fishBook')
+  await place(fishMarketDoor);await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('수산시장'));await market()
   await page.locator('.sellBar button').first().click()
   await page.click('#sellFish')
   assert.deepEqual(await read(),{count:0,total:7,best:38,donated:true})

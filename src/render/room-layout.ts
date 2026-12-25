@@ -3,6 +3,7 @@ import type {HousePlan} from '../world/house-plan.ts'
 import {group,box,oval,batch,shape} from './toys.ts'
 import {roomFurnishings} from './room-furnishings.ts'
 import {carve,carving} from './carvings.ts'
+import {outward,sheet} from './boat-form.ts'
 import {indoorPieces} from './furniture.ts'
 import {roomLight} from './room-light.ts'
 
@@ -92,6 +93,14 @@ function fireplace(p:T.Group){
  }
 }
 
+// One length of cloth: pleats run from the rail, gather at the tie, and open again.
+const drapes:T.BufferGeometry[]=[]
+const drape=(side:number)=>outward(sheet(26,60,(u,v)=>{
+ const tie=.68,k=u<tie?u/tie:(u-tie)/(1-tie),wide=u<tie?.86-.6*T.MathUtils.smoothstep(k,0,1):.26+.3*Math.sin(k*Math.PI/2)
+ const outer=1.44+.05*Math.sin(u*3),x=outer-(1-v)*wide,fold=.035+.03*wide
+ return [side*x,1.29-u*2.36,.47+fold*Math.sin(v*Math.PI*12)+.05*Math.sin(k*Math.PI)]
+}),()=>[0,0,1])
+
 function windowBay(wall:T.Group,x:number,z:number){
  const bay=group(wall,x,2.25,z)
  box(bay,wood,0,0,.2,2.4,2.35,.13)
@@ -102,12 +111,9 @@ function windowBay(wall:T.Group,x:number,z:number){
   }
   box(bay,cream,side*.506,-.239,.369,.926,.049,.034)
   // Each panel is drawn back into a tied waist, then fans out below the sash.
-  for(let i=0;i<3;i++){
-   const a=side*(1.046+i*.112)
-   box(bay,i===1?0x387e78:teal,a,.476,.446+.032*i,.222,1.636,.157).rotation.z=side*.152
-   box(bay,i===1?0x387e78:teal,a,-.728,.446+.032*i,.224,.823,.153).rotation.z=-side*.209
-  }
-  box(bay,brass,side*1.24,-.327,.502,.478,.126,.232)
+  if(!drapes[side<0?0:1])drapes[side<0?0:1]=drape(side)
+  shape(bay,drapes[side<0?0:1]!,teal,0,0,0)
+  box(bay,brass,side*1.32,-.32,.5,.34,.1,.2)
   oval(bay,brass,side*1.594,1.309,.408,.12)
  }
  box(bay,honey,0,-1.157,.35,2.84,.129,.489)

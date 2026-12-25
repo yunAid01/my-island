@@ -11,6 +11,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkClear} from './src/world/theme-park.ts'
  import {decodeBase64} from './src/render/binary-mesh.ts'
@@ -22,7 +23,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const renderer={render(s,c){scene=s;camera=c}},root=document.querySelector('#funfair')
  park.enter();root.querySelector('.act').click()
  function step(){clock+=50;park.frame(renderer,.05,[])}
- step()
+ step();passInPage(step)
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  gl.setSize(innerWidth,innerHeight)
  const native=scene.getObjectByName('park-garden-roof-native')

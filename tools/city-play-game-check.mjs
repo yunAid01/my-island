@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
+import {payFare} from './travel-pass.mjs'
+import {outbound} from '../src/world/travel-fares.ts'
 import {pinMenu} from './pinned-menu.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
@@ -25,7 +27,7 @@ try{
   await page.keyboard.press('KeyM');await page.locator('[data-walk="station"]').click()
   await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:150000})
   const stock=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}')),before=(await stock()).miles
-  await page.click('#use');await page.locator('[data-city-skip]').click();await page.waitForSelector('.city-play-tools:visible',{timeout:30000})
+  await page.click('#use');await payFare(page);await page.locator('[data-city-skip]').click();await page.waitForSelector('.city-play-tools:visible',{timeout:30000})
   // A software-browser sample is a performance proxy, not real-phone FPS.
   const samples=await page.evaluate(async()=>{const start=performance.now(),ms=[];let last=start
    await new Promise(resolve=>{function frame(now){ms.push(now-last);last=now;if(now-start>=2000)resolve();else requestAnimationFrame(frame)}requestAnimationFrame(frame)})
@@ -48,7 +50,7 @@ try{
   await page.screenshot({path:`.local-only/city-play-game-${width}.png`})
   await page.waitForFunction(()=>document.querySelector('#futureCity output')?.textContent.includes('장난 추방'),null,{timeout:45000})
   await page.click('[data-city-skip]');await page.waitForSelector('#futureCity',{state:'hidden',timeout:30000})
-  assert.equal((await stock()).miles,before);assert.deepEqual(errors,[]);console.log('PASS actual game station, police car +2 stars, driving, safe forced home return, no mileage loss',width,height)
+  assert.equal((await stock()).miles,before-outbound.city);assert.deepEqual(errors,[]);console.log('PASS actual game station, police car +2 stars, driving, safe forced home return, only the fare spent',width,height)
   await page.close()
  }
 }finally{await browser?.close();server.close()}

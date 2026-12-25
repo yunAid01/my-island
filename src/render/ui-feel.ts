@@ -1,4 +1,5 @@
 import {roomSound} from './room-sound.ts'
+import {bagLook} from './bag-look.ts'
 
 // How the menus feel under the hand: the pointer is a little mitten, whatever
 // it rests on swells and chirps, and arrow keys walk from one item to the next.
@@ -51,7 +52,7 @@ button:not(:disabled):active{scale:.94}
 export function uiFeel(){
  on=menuSoundOn(()=>localStorage.getItem(key))
  const style=document.createElement('style')
- style.textContent=css
+ style.textContent=bagLook+css
  document.head.append(style)
  const finger=document.createElement('div')
  finger.id='fingerTip';finger.hidden=true

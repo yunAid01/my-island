@@ -2,7 +2,7 @@
 
 현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
 
-생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 실제 쇼룸은 `src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`·공통 실내 매장 컨트롤러 `src/render/fishing-store.ts`, 검수는 `tests/furniture-showroom.test.mjs`·`tools/furniture-showroom-check.mjs`를 참고한다.
+생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 가구점 매장은 다른 상점과 같은 `src/world/shop-interiors.ts`·`src/render/walk-in-shops.ts`·`src/render/shop-goods.ts`이다. 이전 여섯 진열대 쇼룸(`src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`)은 게임에 연결하지 않고 남겨 두었으며, 창밖 풍경(`src/render/showroom-art.ts`)은 집 안 창에 쓴다. 구매 검수는 `tools/furniture-showroom-check.mjs`·`tools/furniture-showroom-profile-check.mjs`·`tools/shop-crew-check.mjs`를 참고한다.
 
 ## 탐색 범위 (AI 공통)
 
@@ -48,6 +48,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
 | 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
 | 온라인 카드방 (8종) | src/world/online-cards.ts, api/cards.js, server/village-rows.js, server/online-cards-runtime.js (생성), tools/card-runtime.mjs | src/render/online-card-room.ts | tests/{online-cards,village,server-runtime}.test.mjs, tools/online-card-check.mjs |
+| 공용 1인칭 3D 카드 테이블 (모든 카드게임) | src/world/card-gesture.ts (공개되는 손동작) | src/render/card-table.ts (장면·움직임·투명 버튼), card-scenes.ts (게임별 배치), card-{layout,atlas,seats,parlor,room-style}.ts, fair-gem-board.ts | tests/card-gesture.test.mjs, tests/render/{card-layout,fair-gem-board}.test.mjs, tools/online-card-check.mjs |
 | 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
 | 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
@@ -57,8 +58,15 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 밤낮(여행 장면) | src/world/sunlight.ts (nightfall) | src/render/{nightfall,park-night}.ts, city.ts·theme-park.ts에서 호출 | tests/sunlight.test.mjs, tests/render/{city-streets,park-night}.test.mjs |
 | 메뉴 서랍·가방·도구 고리 | src/world/bag.ts | src/render/{hud-tray,island-hud,pocket,hand-tools,equip-menu,ui-feel,tool-photo,prop-photo}.ts, 생성 {tool,prop}-atlas.ts | tests/render/menu-feel.test.mjs, tools/tool-icon-studio.mjs (사진 다시 찍기), tools/pinned-menu.mjs |
 | 꾸익섬·꾸버랜드 돌길 | src/world/{community,harbor-district,high-street}.ts | src/render/{stone-path,garden-walk,park-paths,plaza-material}.ts | tests/render/{stone-path,village-lanes,town-arrangement,park-landscape-detail}.test.mjs |
-| 섬 주민 집·상점·노점 | src/world/{community,high-street}.ts | src/render/{house-kit,dwellings,village,high-street,fishing-store,port-stall}.ts | tests/render/{dwellings,neighbor-cottage,port-stall}.test.mjs, tools/{shop-crew,retail-scene,fishing-store}-check.mjs |
+| 섬 주민 집·상점·노점 | src/world/{community,high-street,shop-interiors}.ts | src/render/{house-kit,dwellings,village,high-street,fishing-store,port-stall,walk-in-shops,shop-room,shop-goods}.ts | tests/shop-interiors.test.mjs, tests/render/{dwellings,neighbor-cottage,port-stall}.test.mjs, tools/{shop-crew,retail-scene,fishing-store}-check.mjs |
 | 섬 길·용암 다리·창문 빛 | src/world/{island-paths,footpath,lava-flow}.ts | src/render/{island-roads,lava-bridge,window-glow}.ts | tests/lava-roads.test.mjs, tests/render/window-glow.test.mjs |
+| 낚시 장비 모델 | src/world/fishing-gear.ts | src/render/{fishing-gear-look,rod-blank,tool-photo,gear-atlas}.ts | tests/fishing-gear.test.mjs, tests/render/rod-blank.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
+| 매장 동물 직원 | src/world/shop-interiors.ts | src/render/{soft-form,animal-crew,walk-in-shops}.ts | tests/render/soft-form.test.mjs, tools/shop-crew-check.mjs |
+| 승차권·매표소 | src/world/travel-fares.ts | src/render/fare-window.ts | tests/travel-fares.test.mjs, tests/render/park-tickets.test.mjs, tools/station-check.mjs |
+| 열매 따기·나무 베기 | src/world/fruit-picking.ts | src/render/{tree-choice,work-view}.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
+| 대화창·주민 대화 엿듣기 | src/world/{resident-outings,resident-chatter,resident-life}.ts | src/render/{talk-look,talk-text,eavesdrop,murmur}.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
+| 뗏목·보트·요트 | src/world/watercraft-site.ts, watercraft.js | src/render/{boat-form,watercraft-model,watercraft-mooring,watercraft-photo,watercraft-ride}.ts | tests/watercraft-site.test.mjs, tools/watercraft-check.mjs, tools/watercraft-game-check.mjs |
+| 테마 가구 (번호 21부터 뒤에만 추가) | src/world/theme-furniture.ts, furniture-stock.js의 furnitureKinds | src/render/theme-furniture.ts | tests/render/theme-furniture.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |

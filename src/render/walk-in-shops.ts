@@ -1,0 +1,102 @@
+import * as T from 'three'
+import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
+import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
+import type {IndoorView} from './roommates.ts'
+import {shopScene,type ShopScene,type ShopStock} from './shop-goods.ts'
+
+// One doorway for every shop. The shop decides what a stand sells; this module
+// owns coming in, walking about, what is within reach, and going out again.
+export type ShopDesk=Record<InteriorKey,(item:string)=>string|void>
+export type WalkInShops=ReturnType<typeof walkInShops>
+const css=`#game.shop-open .roomPlay{display:none}
+#shopExit{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:12;background:#1f7d69;color:#fffaea;border-radius:22px}
+#shopHint{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:48vw;text-align:center;word-break:keep-all;background:#fffaea;color:#5f4636;padding:10px 16px;border-radius:20px;font-weight:700;z-index:11;pointer-events:none;box-shadow:0 4px 0 #0002}
+#shopExit[hidden],#shopHint[hidden]{display:none}
+@media(max-width:550px){#shopHint{bottom:auto;top:66px;max-width:86vw;width:max-content}}`
+const talking=()=>!!document.querySelector('dialog[open]')
+export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,stock:ShopStock){
+ const scenes=new Map<InteriorKey,ShopScene>(),camera=new T.PerspectiveCamera(38,1,.1,80)
+ const outside=new T.Vector3(),aim=new T.Vector3()
+ let yaw=0,key:InteriorKey|undefined,actor:T.Group|undefined,snack:Snack|undefined,near:Stand|undefined,leaving=false,said='',saidUntil=0,clock=0,lit=-1
+ const hud=document.getElementById('game')!,useButton=document.getElementById('use')!
+ const style=document.createElement('style');style.textContent=css;document.head.append(style)
+ const exitButton=document.createElement('button');exitButton.id='shopExit';exitButton.textContent='매장 나가기';exitButton.hidden=true
+ const hint=document.createElement('output');hint.id='shopHint';hint.hidden=true
+ hud.append(exitButton,hint)
+ function prompts(){
+  if(!actor||!key)return
+  const room=interior(key),p=actor.position
+  near=nearestStand(key,p.x,p.z)
+  leaving=!near&&atDoor(key,p.x,p.z)
+  useButton.hidden=!near&&!leaving||!!snack
+  const label='Space · '+(near?.label??'밖으로 나가기')
+  if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
+  const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
+   near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
+  if(hint.textContent!==text)hint.textContent=text
+ }
+ function say(text:string){said=text;saidUntil=clock+3.2;prompts()}
+ function enter(next:InteriorKey,root:T.Group){
+  if(actor)return
+  let place=scenes.get(next)
+  if(!place){place=shopScene(next,stock);scenes.set(next,place)}
+  place.refresh?.()
+  reset();key=next;actor=root;outside.copy(root.position);yaw=root.rotation.y;snack=undefined;saidUntil=0;lit=-1
+  const door=entrance(next)
+  place.scene.add(root);root.position.set(door.x,0,door.z);root.rotation.y=Math.PI
+  camera.userData.aspect=0
+  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;prompts()
+ }
+ function exit(){
+  if(!actor||talking())return
+  outsideScene.add(actor);actor.position.copy(outside);actor.rotation.y=yaw;actor=key=near=snack=undefined
+  hud.classList.remove('indoors','shop-open');delete hud.dataset.shop;exitButton.hidden=hint.hidden=true;useButton.hidden=true;reset()
+ }
+ exitButton.onclick=exit
+ function use(){
+  if(!actor||!key||snack||talking())return
+  if(leaving){exit();return}
+  if(!near)return
+  // Turn to what you are asking about before the shop answers.
+  const p=actor.position,s=near
+  actor.rotation.y=Math.atan2(s.x-p.x,T.MathUtils.clamp(p.z,s.z-s.d,s.z+s.d)-p.z||(s.z-p.z)*.01)
+  reset();const answer=desk[key](s.id)
+  if(answer)say(answer)
+ }
+ function update(x:number,z:number,dt:number){
+  clock+=dt
+  if(!actor||!key)return 0
+  if(snack){snack=advanceSnack(snack,dt);if(Math.hypot(x,z)>.1)snack=undefined}
+  if(talking())return 0
+  const p=actor.position,step=3.5*Math.min(dt,.05)/Math.max(1,Math.hypot(x,z))
+  const next=stepInterior(key,p.x,p.z,x*step,z*step),moved=Math.hypot(next.x-p.x,next.z-p.z)
+  p.set(next.x,0,next.z)
+  if(Math.hypot(x,z)>.05)actor.rotation.y=Math.atan2(x,z)
+  prompts();return moved
+ }
+ function frameCamera(aspect:number){
+  const room=interior(key!),p=actor!.position,snap=camera.userData.aspect!==aspect
+  if(snap){camera.userData.aspect=aspect;camera.aspect=aspect;camera.updateProjectionMatrix()}
+  // Show about ten metres across on a wide screen and five and a half on a phone.
+  const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),far=Math.max(11.2,3/(half*aspect)),reach=half*aspect*far
+  const side=Math.max(0,room.x+.25-reach)
+  const tx=T.MathUtils.clamp(p.x,-side,side),tz=T.MathUtils.clamp(p.z-1.6,-room.z+2.4,room.z-3.4)
+  if(snap)aim.set(tx,1.15,tz)
+  else aim.lerp(new T.Vector3(tx,1.15,tz),.14)
+  camera.position.set(aim.x,aim.y+far*.56,aim.z+far*.83);camera.lookAt(aim)
+ }
+ function draw(renderer:T.WebGLRenderer){
+  if(!key)return
+  const place=scenes.get(key)!,canvas=renderer.domElement,now=Date.now()
+  if(Math.floor(now/5000)!==lit){lit=Math.floor(now/5000);place.light(now)}
+  place.tick?.(clock)
+  frameCamera(Math.max(.42,canvas.clientWidth/Math.max(1,canvas.clientHeight)))
+  renderer.render(place.scene,camera)
+ }
+ function view():IndoorView{
+  const room=key!
+  return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z),focus:talking(),...(snack?{snack}:{})}
+ }
+ return {enter,exit,use,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
+  eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}
+}

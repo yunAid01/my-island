@@ -117,6 +117,8 @@ const paper=`
 @media(max-width:675px){
  #game.trayOpen :is(#note,#handTools){visibility:hidden}
  #game #hudTray{grid-template-columns:repeat(4,67px);padding:10px}
+ /* A pinned menu must never sit on the stick. */
+ #game.trayOpen #pad{z-index:3}
  #game>footer>#hudTray button.stamp{width:67px;height:62px;--art:33px;font-size:11px}
  #game #leftHUD{top:calc(var(--top) + 45px)}
  #game>header{gap:4px;max-width:58vw;padding:4px 11px 5px 8px}

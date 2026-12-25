@@ -18,7 +18,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 await mkdir('.local-only',{recursive:true});let browser
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
- for(const [width,height] of [[1280,720],[390,844]]){
+ for(const [width,height] of [[1280,720],[390,844]].filter(([w])=>!process.argv[2]||w===+process.argv[2])){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width===390}),errors=[]
   await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());page.on('pageerror',e=>errors.push(e.message))
   await page.goto(url);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:3000})))
@@ -28,13 +28,19 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#use')?.textContent.includes('파도 보트 클럽'),undefined,{timeout:90000})
   const spot=()=>page.evaluate(()=>window.review.spot()),before=await spot()
   assert.ok(Math.hypot(before.x-watercraftSite.x,before.z-watercraftSite.z)<.6)
-  await page.click('#use');await page.waitForSelector('#watercraftShop[open]')
+  await page.waitForTimeout(1500);await page.screenshot({path:`.local-only/watercraft-entry-${width}.png`})
+  await page.evaluate(([x,z])=>window.review.place(x,z),[-16,port.start+23.6]);await page.waitForTimeout(2500);await page.screenshot({path:`.local-only/watercraft-dock-${width}.png`})
+  await page.evaluate(p=>window.review.place(p.x,p.z),before);await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('파도 보트 클럽'))
+  const shore=await spot();await page.click('#use');await page.waitForSelector('#game.shop-open')
+  await page.keyboard.down('ArrowLeft');await page.keyboard.down('ArrowUp')
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('물결'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowLeft');await page.keyboard.up('ArrowUp')}
+  await page.click('#use');await page.waitForSelector('#watercraftShop[open]');await page.waitForFunction(()=>[...document.querySelectorAll('#watercraftShop img')].every(i=>i.naturalWidth>0));await page.screenshot({path:`.local-only/watercraft-shop-game-${width}.png`})
   for(const type of ['banana','motorboat','yacht'])await page.click('[data-craft="'+type+'"]')
   const home=await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'));assert.equal(home.miles,570);assert.equal(home.watercraft.equipped,'yacht')
   await page.click('#watercraftShop [data-launch]');await page.waitForSelector('#watercraftHud:visible')
   await page.keyboard.down('KeyW');try{await page.waitForFunction(()=>/m\/s/.test(document.querySelector('#watercraftHud b').textContent)&&parseFloat(document.querySelector('#watercraftHud b').textContent.match(/([\d.]+) m\/s/)[1])>2,{},{timeout:15000})}finally{await page.keyboard.up('KeyW')}
   await page.screenshot({path:`.local-only/watercraft-game-${width}.png`})
-  await page.click('#watercraftHud button');assert.deepEqual(await spot(),before);assert.deepEqual(errors,[])
+  await page.click('#watercraftHud button');assert.deepEqual(await spot(),shore);assert.deepEqual(errors,[])
   console.log('PASS actual harbor map, purchase, yacht steering and exact shore return',width,height)
   await page.close()
  }

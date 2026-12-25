@@ -261,13 +261,14 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   get('[data-look="'+index+'"]').focus()
  }
  return {
-  show(ownedOnly=false){
+  show(ownedOnly=false,look?:number){
    if(panel.open)return
    closet=ownedOnly;hats=false
    get('.shopkeeper').hidden=ownedOnly;get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
    owner=active()
    panel.showModal()
-   select(book.read(owner,true).wearing)
+   const worn=book.read(owner,true).wearing
+   select(look??worn)
    get('[data-look="'+index+'"]').focus()
   },
   open:()=>panel.open,

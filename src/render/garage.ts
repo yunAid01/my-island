@@ -4,7 +4,7 @@ import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/g
 
 type Host={
  state:()=>{miles:number,garage?:Vehicle[]},save:()=>void,active:()=>number,locked:()=>boolean,
- notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean
+ notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean,leave?:()=>void
 }
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
 const wheels='<g fill="#fffbe5" stroke-width="3"><circle cx="13" cy="29" r="9"/><circle cx="51" cy="29" r="9"/></g>'
@@ -54,6 +54,7 @@ export function garage(ctx:Host){
  const current=(i=ctx.active())=>seats.get(i)
  const dismount=(i=ctx.active())=>seats.delete(i)
  function mount(id:Vehicle,bought=false){
+  ctx.leave?.()
   const i=ctx.active(),name=vehicles[id].name
   if(!ownsVehicle(ctx.state(),id))return
   if(current()===id){dismount();ctx.notice('다시 걸어가자!');return}
@@ -85,8 +86,9 @@ export function garage(ctx:Host){
   panel.scrollTop=0
   if(id)panel.querySelector<HTMLButtonElement>('[data-cancel]')?.focus()
  }
- function show(){
-  ctx.reset();welcome=visitShop('garage');draw()
+ function show(id?:Vehicle){
+  ctx.reset();welcome=visitShop('garage')
+  draw(id&&!ownsVehicle(ctx.state(),id)&&ctx.state().miles>=vehicles[id].price?id:undefined)
   if(!panel.open)panel.showModal()
  }
  function cancel(){

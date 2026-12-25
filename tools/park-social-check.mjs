@@ -7,6 +7,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkTrees} from './src/world/park-timber.ts'
  import {parkClear} from './src/world/theme-park.ts'
@@ -18,6 +19,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const renderer={render(s,c){scene=s;camera=c}},root=document.querySelector('#funfair')
  park.enter();root.querySelector('.act').click()
  function step(n=1){for(let i=0;i<n;i++){clock+=100;park.frame(renderer,.1,[])}}
+ step();passInPage(step)
  window.step=step
  window.parkChop=()=>{
   const tree=parkTrees[12],yaw=tree.yaw+Math.PI/2,x=tree.x+2.04*Math.sin(yaw),z=tree.z+2.04*Math.cos(yaw)

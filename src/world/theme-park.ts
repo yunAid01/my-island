@@ -6,6 +6,7 @@ import {petParkSite,petParkBlocked} from './park-pet-play.ts'
 import {hauntedGoal,hauntedBlocked} from './park-haunt.ts'
 import {railGoal,railBlocked} from './park-rail.ts'
 import {zooGoal,flowerGoal,zooBlocked,flowerBlocked} from './park-zones.ts'
+import {ticketHallBlocked,validPass} from './park-tickets.ts'
 import type {SnackKind} from './snack.ts'
 
 export const price={wheel:30,carousel:20,ship:25} as const
@@ -19,7 +20,7 @@ export type Landmark=typeof landmarks[number]
 export const landmark=(site:number)=>landmarks.find(v=>v.site===site)
 export const rideNames={wheel:'관람차',carousel:'회전목마',ship:'바이킹',tower:'별똥 타워',cups:'달빛 찻잔',swing:'구름 그네'}
 export const isRide=(kind:unknown):kind is RideKind=>typeof kind==='string'&&Object.hasOwn(price,kind)
-export type Park={sites:(RideKind|null)[],tickets:number,best:number}
+export type Park={sites:(RideKind|null)[],tickets:number,best:number,pass?:string}
 export const parkPads=[{x:-14,z:-6},{x:14,z:-6},{x:-14,z:7},{x:14,z:7}]
 export const boardHouse={x:6,z:3.6}
 export function parkGoal(i:number){
@@ -50,7 +51,7 @@ export function parkClear(x:number,z:number,sites?:readonly (RideKind|null)[]){
  if(Math.abs(x-30.8)<1.45&&Math.abs(z+12.5)<1.35)return false
  if(Math.hypot(x-boardHouse.x,z-boardHouse.z)<=2.08)return false
  if(Math.abs(ax-20.24)<1.54&&Math.abs(z-2.91)<1.64)return false
- if(promenadeBlocked(x,z))return false
+ if(promenadeBlocked(x,z)||ticketHallBlocked(x,z))return false
 
  if(parkTreeBlocked(x,z))return false
  // Static callers (NPC and scenery placement) reserve all possible ride pads.
@@ -77,7 +78,7 @@ export function readPark(raw:string|null):Park{
  try{
   const p=JSON.parse(raw??'null')
   if(p&&count(p.best)&&count(p.tickets)&&Array.isArray(p.sites)&&p.sites.length===parkPads.length&&p.sites.every((v:unknown)=>v===null||isRide(v)))
-   return {sites:p.sites,tickets:p.tickets,best:p.best}
+   return {sites:p.sites,tickets:p.tickets,best:p.best,...(validPass(p.pass)?{pass:p.pass}:{})}
  }catch{}
  return {sites:[null,null,null,null],tickets:50,best:0}
 }

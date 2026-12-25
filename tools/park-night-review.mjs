@@ -8,6 +8,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {passInPage} from './tools/travel-pass.mjs'
  import {settlement} from './src/world/settlement.ts'
  import {parkClear,parkGoal,readPark} from './src/world/theme-park.ts'
  import {buntingPosts} from './src/world/park-footprints.ts'
@@ -16,7 +17,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const none=()=>{},stock=settlement(null),park=themePark({online:false,seat:()=>0,now:()=>clock,wearing:()=>0,avatar:none,inventory:()=>stock,reset:none,begin:none,leave:none,save:none,locked:()=>false,openBait:none,openBoard:none})
  const reader={render(s,c){scene=s;camera=c}},root=document.querySelector('#funfair')
  function step(n=1){for(let i=0;i<n;i++){clock+=50;park.frame(reader,.05,[])}}
- park.enter();root.querySelector('.act').click();step(25)
+ park.enter();root.querySelector('.act').click();step(25);passInPage(step)
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setPixelRatio(1);gl.setSize(innerWidth,innerHeight)
  const pools=scene.getObjectByName('park-lamp-pools'),after=pools.geometry,old=[]
  function disk(x,z,r){const g=new T.PlaneGeometry(r,r);g.rotateX(-Math.PI/2);g.translate(x,.08,z);old.push(g)}

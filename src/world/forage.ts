@@ -16,7 +16,7 @@ import type {Settlement} from './settlement.ts'
 import type {IslandId} from './islands.ts'
 import {habitatLimit,type Forage} from './forage-save.js'
 
-export const finds={flower:{name:'들꽃',price:12},mushroom:{name:'숲버섯',price:18}}
+export const finds={flower:{name:'들꽃',price:12},mushroom:{name:'숲버섯',price:4}}
 type Find=keyof typeof finds
 type Point={x:number,z:number}
 type Site=Point&{slot:number,kind:Find}
