@@ -51,6 +51,23 @@ export function atelierGeometry(name:Part){
  cache.set(name,geo)
  return geo
 }
+// The authored apple tree with its red fruit left out, on the same vertices.
+let picked:T.BufferGeometry|undefined
+export function bareAppleTree(){
+ if(picked)return picked
+ const full=atelierGeometry('apple'),tint=full.getAttribute('color'),pos=full.getAttribute('position'),index=full.index!.array
+ const fruit=(i:number)=>{
+  const r=tint.getX(i),g=tint.getY(i)
+  return pos.getY(i)>1&&r>.6&&g<.72*r
+ }
+ const kept:number[]=[]
+ for(let i=0;i<index.length;i+=3)if(!(fruit(index[i]!)&&fruit(index[i+1]!)&&fruit(index[i+2]!)))kept.push(index[i]!,index[i+1]!,index[i+2]!)
+ picked=new T.BufferGeometry();picked.name='atelier-apple-picked'
+ for(const [key,value] of Object.entries(full.attributes))picked.setAttribute(key,value)
+ picked.setIndex(kept)
+ picked.boundingBox=full.boundingBox;picked.boundingSphere=full.boundingSphere
+ return picked
+}
 export function atelierMesh(name:Part){
  const mesh=new T.Mesh(atelierGeometry(name),name==='sword'||name==='spear'?metal:enamelPaint)
  mesh.name='atelier-'+name

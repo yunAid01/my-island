@@ -4,7 +4,7 @@ import type {WoodKind} from '../world/island-trees.ts'
 import {woodlandGeometry} from './woodland.ts'
 
 // Segmented leaning trunk, a folded midrib with individual split leaflets and fruit.
-function palm(){
+function palm(nuts:boolean){
  const vertices:number[]=[],colors:number[]=[],paint=new T.Color()
  function face(a:T.Vector3,b:T.Vector3,c:T.Vector3,hex:number){
   paint.setHex(hex)
@@ -46,7 +46,7 @@ function palm(){
     face(c,b,d,k%3?hue:0x78bc3c)
    }
   }
-  if(j<5){
+  if(nuts&&j<5){
    const center=point(.14,0,-.52)
    let last=ring(center.clone().add(new T.Vector3(0,-.34,0)),.08)
    for(const y of [-.2,.08,.24,.35]){
@@ -73,8 +73,8 @@ const foliage:Record<IslandId,Partial<Record<WoodKind,[number,number]>>>={
  squirrel:{},
  moon:{birch:[0x7963bd,0xffecfd],pine:[0x373984,0x9dcbff],willow:[0x584591,0xe7c7ff]}
 }
-export function islandWood(id:IslandId,kind:WoodKind){
- if(kind==='palm')return palm()
+export function islandWood(id:IslandId,kind:WoodKind,bare=false){
+ if(kind==='palm')return palm(!bare)
  const g=woodlandGeometry(kind),palette=foliage[id][kind]
  if(!palette)return g
  const tint=new T.Color(),low=new T.Color(palette[0]),high=new T.Color(palette[1])

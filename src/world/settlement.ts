@@ -6,6 +6,7 @@ import {validWatercraft,type WatercraftKit} from './watercraft.js'
 import {validFishingKit,type FishingKit} from './fishing-kit.js'
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
+import {validPicked} from './fruit-picking.ts'
 import {validBait,consumeBait,type BaitStock} from './bait.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
@@ -34,7 +35,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
- fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
+ fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
@@ -60,6 +61,7 @@ export function settlement(data:string|null):Settlement{
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
+  if(!validPicked(v.picked,trees.length))delete v.picked
   if(!validBait(v.bait))delete v.bait
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil

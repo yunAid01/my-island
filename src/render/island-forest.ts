@@ -9,6 +9,7 @@ import {islandStorage} from './island-storage.ts'
 import {islandWood} from './island-wood.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import {treeFall} from './settlement-view.ts'
+import {coconut,pickCoconuts} from '../world/fruit-picking.ts'
 import {logBook} from '../world/forage.ts'
 
 function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
@@ -34,22 +35,24 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
  const batches=woodKinds[id].map(kind=>{
   const models=poses.filter((_,i)=>trees[i]!.kind===kind)
   const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.89,side:T.DoubleSide})
-  const mesh=new T.InstancedMesh(islandWood(id,kind),material,models.length)
+  return (kind==='palm'?[false,true]:[false]).map(bare=>{
+  const mesh=new T.InstancedMesh(islandWood(id,kind,bare),material,models.length)
   mesh.castShadow=mesh.receiveShadow=true
-  mesh.name='forest-'+kind
+  mesh.name='forest-'+kind+(bare?'-picked':'')
   mesh.userData.owned=mesh.userData.awayTree=true
   sceneryBatch(mesh)
   root.add(mesh)
-  return {models,mesh}
- })
+  return {models,mesh,bare}
+  })
+ }).flat()
  const matrix=new T.Matrix4()
- return (cuts:number[],index:number,age:number,now:number)=>{
+ return (cuts:number[],index:number,age:number,now:number,picked:(i:number)=>boolean)=>{
   fall(cuts,Number.isFinite(age)?'chop':'',index,age,now)
   // Bake only the changing trunk hinges into the batches, before the atlas scale.
-  for(const {models,mesh} of batches){
+  for(const {models,mesh,bare} of batches){
    mesh.count=0
    for(const pose of models){
-    if(!pose.visible)continue
+    if(!pose.visible||picked(poses.indexOf(pose))!==bare)continue
     matrix.identity()
     for(let p:T.Object3D|null=pose;p&&p!==root;p=p.parent){
      p.updateMatrix()
@@ -57,6 +60,7 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
     }
     mesh.setMatrixAt(mesh.count++,matrix)
    }
+   mesh.visible=mesh.count>0
    mesh.boundingSphere=null
    mesh.instanceMatrix.needsUpdate=true
   }
@@ -64,19 +68,24 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
 }
 
 export function islandForest(parent:T.Group,active:()=>number){
- let zone='',key='',index=-1,nextGrowth=Infinity,animating=false
+ let zone='',key='',index=-1,nextGrowth=Infinity,animating=false,rests:number[]=[],hold=0
  let island:IslandId|undefined
  let trees:readonly IslandTree[]=[],cuts:number[]=[],radii:number[]=[]
  let draw:ReturnType<typeof plant>|undefined
  const temporary=new Map<string,string>()
  function clear(){
   island=undefined
+  rests=[];hold=0
   zone=key='';index=-1;trees=[];cuts=[];radii=[];draw=undefined;animating=false
  }
+ const fruitKey=()=>key+'.fruit'
  function load(now:number){
   let raw=temporary.get(key)
   if(!raw)try{raw=islandStorage.getItem(key)??undefined}catch{}
   cuts=restoreCuts(raw??null,trees.length,now)
+  let fruit=temporary.get(fruitKey())
+  if(!fruit)try{fruit=islandStorage.getItem(fruitKey())??undefined}catch{}
+  rests=restoreCuts(fruit??null,trees.length,now)
  }
  function tick(age:number){
   if(!draw)return
@@ -85,7 +94,7 @@ export function islandForest(parent:T.Group,active:()=>number){
    key=current;index=-1;load(now)
   }else if(!animating&&!Number.isFinite(age)&&now<nextGrowth)return
   animating=Number.isFinite(age)&&index>=0
-  draw(cuts,index,age,now)
+  draw(cuts,index,age,now,i=>rests[i]!>now&&now>=hold)
   // Compute from the same saved cut and animation phase as the rendered batch.
   const phase=(age-farmContact)/(farmDuration-farmContact)
   radii=trees.map((p,i)=>{
@@ -93,7 +102,7 @@ export function islandForest(parent:T.Group,active:()=>number){
    return Math.max(u<.69?treeRadius(p.kind,p.width):0,u>.18?stumpRadius:0)
   })
   nextGrowth=Infinity
-  for(const t of cuts)if(t>now)nextGrowth=Math.min(nextGrowth,t)
+  for(const t of [...cuts,...rests,hold])if(t>now)nextGrowth=Math.min(nextGrowth,t)
  }
  function show(id:IslandId,seed:number){
   clear()
@@ -112,6 +121,22 @@ export function islandForest(parent:T.Group,active:()=>number){
   })
   return target
  }
+ // Palms carry coconuts; every other wild tree is timber only.
+ function fruit(tree:IslandTree){
+  const i=trees.indexOf(tree)
+  return tree.kind!=='palm'||i<0?undefined:Math.max(0,rests[i]!-Date.now())
+ }
+ function pick(tree:IslandTree,home:Settlement){
+  const i=trees.indexOf(tree),now=Date.now()
+  if(!island||tree.kind!=='palm'||i<0||key!==zone+'.'+active())return
+  load(now)
+  if(cuts[i]!>now||!pickCoconuts(home,rests,i,now)){nextGrowth=0;return}
+  hold=now+farmContact*1000;nextGrowth=0
+  const value=JSON.stringify(rests)
+  try{islandStorage.setItem(fruitKey(),value);temporary.delete(fruitKey())}
+  catch{temporary.set(fruitKey(),value)}
+  return '코코넛 '+coconut.count+'개를 따서 팔았어 · +'+coconut.miles+'마일'
+ }
  function chop(tree:IslandTree,home:Settlement){
   const i=trees.indexOf(tree),now=Date.now()
   if(!island||i<0||key!==zone+'.'+active())return
@@ -124,5 +149,5 @@ export function islandForest(parent:T.Group,active:()=>number){
   catch{temporary.set(key,value);return reward+' · 그루터기는 이번 접속 동안만 남아.'}
   return reward+' · 1시간 뒤에 다시 자라.'
  }
- return {show,clear,tick,nearest,chop,blocked:(x:number,z:number)=>treeBlocked(trees,x,z,radii)}
+ return {show,clear,tick,nearest,chop,fruit,pick,blocked:(x:number,z:number)=>treeBlocked(trees,x,z,radii)}
 }

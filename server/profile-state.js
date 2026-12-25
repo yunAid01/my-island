@@ -113,6 +113,10 @@ function settlement(s){
   if(!fixed(s.fruit,3))return false
   keys.push('fruit')
  }
+ if(Object.hasOwn(s,'picked')){
+  if(!fixed(s.picked,10))return false
+  keys.push('picked')
+ }
  if(Object.hasOwn(s,'orchard')){
   const o=s.orchard
   if(!fields(o,['seeds','trees'])||!fixed(o.seeds,3)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||

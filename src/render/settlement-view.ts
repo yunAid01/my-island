@@ -3,6 +3,7 @@ import {span,rise} from '../world/harbor.ts'
 import {stage,type Settlement} from '../world/settlement.ts'
 import {homestead,plotCenters} from './homestead.ts'
 import {box,group,batch} from './toys.ts'
+import {atelierGeometry,bareAppleTree} from './atelier.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {cottage} from './village.ts'
@@ -26,6 +27,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   box(lot,0xc77e44,0,.35,side*2.6,6.61,.85,.15)
  }
  batch(lot)
+ const crowns=trees.map(t=>t.getObjectByName('atelier-apple') as T.Mesh|undefined)
  const orchard=treeFall(root,trees)
  let siteView:ReturnType<typeof buildingSite>|undefined
  const furrows=plotCenters.map(([x,z])=>{
@@ -34,7 +36,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   batch(bed)
   return bed
  })
- return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now(),treeNow=now)=>{
+ return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now(),treeNow=now,picking=-1)=>{
   const adding=action==='upgrade',building=action==='build'
   if(adding||building){
    siteView??=buildingSite(root)
@@ -48,6 +50,11 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   if(house.visible)assemble(house,building?progress:1)
   lot.visible=!s.built||(building&&progress===0)
   furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug)
+  crowns.forEach((mesh,i)=>{
+   // The apple stays on the branch until the reaching hand gets to it.
+   const waiting=picking===i&&elapsed<farmContact
+   if(mesh)mesh.geometry=waiting||(s.picked?.[i]??0)<=treeNow?atelierGeometry('apple'):bareAppleTree()
+  })
   orchard(s.cut,action,index,elapsed,treeNow)
  }
 }
