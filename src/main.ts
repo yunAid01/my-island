@@ -72,6 +72,7 @@ import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
 import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
+import {sharedResources} from './render/resource-sync.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startIslandSession} from './app/session/admission.ts'
 import {islandChat} from './render/chat.ts'
@@ -115,7 +116,7 @@ import {atlas} from './render/atlas.ts'
 import * as T from 'three'
 import {places} from './world/walk.ts'
 const el=(id:string)=>document.getElementById(id)!
-const {role,worldId,worldPilot,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
+const {role,worldId,worldPilot,sharedResources:resourcePreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset())
 const milkyWay=galaxy(scene)
@@ -233,7 +234,7 @@ const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  arrive()
 }), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),choices.get,(id,event)=>jobs.meet(id,event),worldId,()=>live?role:seatRole(active))
 el('residents').onclick=()=>{reset();residents.show()}
-const animateHome=life(home,'home',0,()=>studio.state().forage)
+const animateHome=life(home,'home',0,()=>studio.visibleForage())
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
@@ -245,8 +246,8 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice})
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
-const garden=profile&&token?sharedGarden(profile,token):null
-const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
+const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
+const studio=workshop({forest:tour.forest,profile,garden,resources,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)

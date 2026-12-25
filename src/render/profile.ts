@@ -16,6 +16,9 @@ import {validTankFor} from '../world/home-tank.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
+import {sameSave} from './profile-home.ts'
+import {externalHome} from './profile-external.ts'
+import {visitorHome} from './profile-visitor-home.ts'
 type State={version:1,role:number,homeTank?:string[],journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
@@ -26,13 +29,6 @@ export const labels:Record<Status,string>={
  temporary:'저장 안 됨',conflict:'저장 충돌 · 확인',expired:'저장 만료 · 재입장',newer:'새 기록 · 이어하기',ready:'계정 저장 준비됨'
 }
 function spawn(role:number):Spot{return {zone:'home',seed:0,x:role?.86:-.86,z:1.6,yaw:0}}
-// Postgres jsonb can reorder object keys. Arrays, including the crop counters, are ordered.
-function sameSave(a:State,b:State){
- const canonical=(s:State)=>JSON.stringify(s,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
-  ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
- return canonical(a)===canonical(b)
-}
-import {visitorHome} from './profile-visitor-home.ts'
 function clean(role:number,s:State,guest:boolean):State{
  if(s?.version!==1||s.role!==role||!s.home||!s.fish||!Array.isArray(s.gifts))throw Error('invalid save')
  const home=(guest?visitorHome:settlement)(JSON.stringify(s.home)),fish=restore(JSON.stringify(s.fish))
@@ -101,7 +97,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // Prefer any server or cached visitor profile over the older standalone keys.
  let {state,dirty}=deviceProgress(role,guest?()=>null:get,false)
  let unconfirmed:State|undefined
- let revision=0,known=false,locked=false,editing=0
+ let revision=0,known=false,locked=false,editing=0,external=false
  let needsImport=guest&&!pilot
  const cached=get(key)
  if(cached)try{
@@ -160,7 +156,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // revision zero before upload, otherwise the newer server profile wins.
  if(request){try{await load(true)}catch(e){stageVisitor();error(e)}}
  else{stageVisitor();report(cache()?'local':'temporary')}
- let running:Promise<void>|undefined,externalBusy=false
+ let running:Promise<void>|undefined
  async function upload(checkFirst=false){
   if(!request||locked)return
   try{
@@ -183,8 +179,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   }catch(e){error(e)}
  }
  function flush(checkFirst=false){
-  if(externalBusy)return Promise.resolve()
-  if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
+  if(external)return Promise.resolve()  if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
   return running
  }
  function change(){
@@ -195,27 +190,11 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   return ok
  }
  async function check(){
-  if(locked||!request)return
+  if(locked||external||!request)return
   await flush(!dirty)
  }
- async function externalFarm<R extends {changed:boolean,profileRevision:number,home?:Settlement}>(send:(revision:number)=>Promise<R>){
-  if(externalBusy||locked||!request)throw Error('profile unavailable')
-  await flush()
-  if(dirty||!known||locked||externalBusy)throw Error('profile pending')
-  const prior=revision,version=editing
-  externalBusy=true
-  try{
-   const reply=await send(prior)
-   if(reply.changed){
-    if(!reply.home||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
-    refreshSettlement(state.home,settlement(JSON.stringify(reply.home)))
-    revision=reply.profileRevision;cache();report('saved')
-   }else if(reply.profileRevision!==prior){conflict();throw Error('profile changed')}
-   return reply
-  }catch(e){known=false;throw e}
-  finally{externalBusy=false}
- }
- return {state,flush,change,check,externalFarm,revision:()=>revision,ready:()=>known&&!locked,locked:()=>locked,pending:()=>dirty&&!!request}
+
+ return {state,flush,change,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
 export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
 export {startProfile} from './profile-online.ts'

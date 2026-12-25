@@ -8,7 +8,8 @@ const sites=catalog(frozen.sites)
 const fingerprint=createHash('sha256').update(JSON.stringify([...sites.values()])).digest('hex')
 if(fingerprint!==frozen.fingerprint)throw Error('Resource catalogue fingerprint mismatch')
 export const previewCatalogue={fingerprint,sites}
-export const previewResourcesEnabled=()=>process.env.VERCEL_ENV==='preview'&&process.env.ISLAND_RESOURCE_PREVIEW==='1'
+import {previewResourcesEnabled} from './resource-flags.js'
+export {previewResourcesEnabled} from './resource-flags.js'
 const fields=(v,...keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 export function resourceCommand(v){
  return fields(v,'op')&&v.op==='read'||fields(v,'op','id','generation')&&v.op==='take'&&typeof v.id==='string'&&v.id.length<=80&&safe(v.generation)
