@@ -56,6 +56,13 @@
 | 꾸익섬·꾸버랜드 돌길 | src/world/{community,harbor-district,high-street}.ts | src/render/{stone-path,garden-walk,park-paths,plaza-material}.ts | tests/render/{stone-path,village-lanes,town-arrangement,park-landscape-detail}.test.mjs |
 | 섬 주민 집·상점·노점 | src/world/{community,high-street,shop-interiors}.ts | src/render/{house-kit,dwellings,village,high-street,fishing-store,port-stall,walk-in-shops,shop-room,shop-goods}.ts | tests/shop-interiors.test.mjs, tests/render/{dwellings,neighbor-cottage,port-stall}.test.mjs, tools/{shop-crew,retail-scene,fishing-store}-check.mjs |
 | 섬 길·용암 다리·창문 빛 | src/world/{island-paths,footpath,lava-flow}.ts | src/render/{island-roads,lava-bridge,window-glow}.ts | tests/lava-roads.test.mjs, tests/render/window-glow.test.mjs |
+| 낚시 장비 모델 | src/world/fishing-gear.ts | src/render/{fishing-gear-look,rod-blank,tool-photo,gear-atlas}.ts | tests/fishing-gear.test.mjs, tests/render/rod-blank.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
+| 매장 동물 직원 | src/world/shop-interiors.ts | src/render/{soft-form,animal-crew,walk-in-shops}.ts | tests/render/soft-form.test.mjs, tools/shop-crew-check.mjs |
+| 승차권·매표소 | src/world/travel-fares.ts | src/render/fare-window.ts | tests/travel-fares.test.mjs, tests/render/park-tickets.test.mjs, tools/station-check.mjs |
+| 열매 따기·나무 베기 | src/world/fruit-picking.ts | src/render/{tree-choice,work-view}.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
+| 대화창·주민 대화 엿듣기 | src/world/{resident-outings,resident-chatter,resident-life}.ts | src/render/{talk-look,talk-text,eavesdrop,murmur}.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
+| 뗏목·보트·요트 | src/world/watercraft-site.ts, watercraft.js | src/render/{boat-form,watercraft-model,watercraft-mooring,watercraft-photo,watercraft-ride}.ts | tests/watercraft-site.test.mjs, tools/watercraft-check.mjs, tools/watercraft-game-check.mjs |
+| 테마 가구 (번호 21부터 뒤에만 추가) | src/world/theme-furniture.ts, furniture-stock.js의 furnitureKinds | src/render/theme-furniture.ts | tests/render/theme-furniture.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |

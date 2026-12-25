@@ -22,7 +22,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const advance=(n,remote=true)=>{for(let i=0;i<n;i++){time+=.1;where==='city'?city.frame(renderer,.1,time,remote?[peer(true)]:[]):park.frame(renderer,.1,remote?[peer(false)]:[])}}
  window.cityBoard=()=>{where='city';city.enter();advance(2,false)}
  window.cityArrive=()=>{document.querySelector('[data-city-skip]').click();advance(3)}
- window.parkBoard=()=>{where='park';park.enter();advance(2,false)}
+ window.parkBoard=()=>{document.querySelector('#futureCity')?.setAttribute('hidden','');where='park';park.enter();advance(2,false)}
  window.parkArrive=()=>{document.querySelector('#funfair .act').click();advance(3)}
  window.parkPass=()=>passInPage(()=>advance(1,false))
  window.advance=advance

@@ -13,7 +13,7 @@ const css=`
 #fareTalk .fare-body{border-radius:14px 0 0 14px;border-left:12px solid var(--ink);-webkit-mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 #fareTalk .fare-stub{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0 14px 14px 0;border-left:3px dashed #d8bf93;-webkit-mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 #fareTalk .fare-ticket small{display:block;font-size:12px;font-weight:800;color:var(--ink)}
-#fareTalk .fare-route{display:flex;align-items:center;gap:8px;font-size:clamp(17px,4.6vw,22px);font-weight:900;margin:5px 0 3px;white-space:nowrap}
+#fareTalk .fare-route{display:flex;align-items:center;gap:8px;font-size:clamp(15px,4.1vw,22px);font-weight:900;margin:5px 0 3px;white-space:nowrap}
 #fareTalk .fare-route svg{flex:none;width:26px;height:16px;color:var(--ink)}
 #fareTalk .fare-stub b{font-size:25px;line-height:1.1;color:var(--ink)}
 #fareTalk .fare-purse{font-size:12.5px;font-weight:700;color:#7d6250}
