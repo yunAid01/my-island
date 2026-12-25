@@ -4,7 +4,8 @@ import type {CatchRow} from '../world/bag.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {recipes} from '../world/yard.ts'
 import {ids,names} from '../world/terrain.ts'
-import {yardIcon} from './yard-icons.ts'
+import {menuPhoto} from './menu-photo.ts'
+import {propPhoto} from './prop-photo.ts'
 
 export const marketStyle=`
 #fishBook .wildBasket{margin:14px 0;background:#edf4db;padding:12px;border-radius:17px 13px 20px 14px;border:1px solid #c5daac;font-size:13px}
@@ -26,10 +27,6 @@ export const marketStyle=`
 #fishBook .tradeThanks{background:#d4efd6;color:#1c5841;text-align:center;font-size:13px;font-weight:750;padding:7px}
 @media(max-width:415px){#fishBook .sellBar{padding:7px 5px 9px;gap:4px}#fishBook .sellBar button,#fishBook .wildBasket button{font-size:12px;padding:6px}}
 `
-export const findArt={
- flower:'<path d="M19 20L17 37Q5 34 5 25Q12 25 17 32Q21 25 31 25Q29 35 17 37" fill="#8ccd66"/><path d="M19 9C22 -2 34 4 28 13C39 13 39 27 26 22C30 33 15 34 15 23C4 32 -1 18 10 15C-1 9 12 -1 19 9" fill="#fff4e7"/><circle cx="19" cy="16" r="6" fill="#ffbd38"/>',
- mushroom:'<path d="M15 18L11 33C10 39 30 39 28 33L24 17" fill="#fff7d9"/><path d="M3 21Q5 4 20 4Q34 4 37 21C37 28 3 28 3 21Z" fill="#e66748"/><g stroke="none" fill="#fff4d7"><circle cx="13" cy="16" r="4"/><circle cx="23" cy="10" r="3"/><circle cx="28" cy="19" r="3"/></g>'
-}
 type Find=keyof typeof finds
 type PouchActions={
  find:(kind:Find)=>void
@@ -55,7 +52,7 @@ export function wildBasket(host:HTMLElement,s:Settlement,ctx:PouchActions){
   const row=document.createElement('div')
   row.className='pouchLine'
   row.dataset.find=kind
-  row.innerHTML='<svg viewBox="0 0 40 40" stroke="#714831" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">'+findArt[kind]+'</svg>'+
+  row.innerHTML=menuPhoto(kind)+
    '<strong>'+name+' × '+count+'<small>개당 '+price+'마일</small></strong>'
   button(row,'찾기',()=>ctx.find(kind)).setAttribute('aria-label',name+' 찾기')
   const sell=(n:number)=>{
@@ -76,7 +73,7 @@ export function wildBasket(host:HTMLElement,s:Settlement,ctx:PouchActions){
   const row=document.createElement('div')
   row.className='pouchLine'
   const item=recipes.find(r=>r.kind===log.kind)!.name
-  row.innerHTML=yardIcon(log.kind)+'<strong>'+log.name+' × '+(stock[i]??0)+'<small>'+names[ids.indexOf(log.id)]+' · '+item+'</small></strong>'
+  row.innerHTML=propPhoto(log.kind)+'<strong>'+log.name+' × '+(stock[i]??0)+'<small>'+names[ids.indexOf(log.id)]+' · '+item+'</small></strong>'
   const make=button(row,'만들기',()=>{
    if(ctx.locked()){status.textContent='저장 상태를 확인해 주세요.';return}
    const message=buildKeepsake(s,i)

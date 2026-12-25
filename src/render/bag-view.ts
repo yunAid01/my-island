@@ -1,3 +1,4 @@
+import {menuPhoto} from './menu-photo.ts'
 import {ids,names} from '../world/terrain.ts'
 import {stores} from '../world/port-shops.ts'
 import {supplies,type SupplyGroup} from '../world/bag.ts'
@@ -5,14 +6,8 @@ import type {Settlement} from '../world/settlement.ts'
 import {drawCrest} from './island-crest.ts'
 
 // All artwork uses local constants and validated numeric inventory counts.
-const svg=(path:string)=>'<svg viewBox="0 0 40 40" fill="none" stroke="#6e4934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>'
-export const satchelIcon=svg('<path d="M13 12V9C13 1 27 1 27 9V12" stroke-width="4"/><path d="M6 14Q5 9 11 9H29Q35 9 34 14L36 30Q37 36 30 36H10Q3 36 4 30Z" fill="#e89546"/><path d="M5 14Q20 18 35 14L34 22Q29 26 20 26T6 22Z" fill="#c66b37"/><rect x="5" y="10" width="30" height="11" rx="4" fill="#ffce6f"/><path d="M9 14H29" stroke="#fff1bd"/><rect x="16" y="17" width="8" height="11" rx="2" fill="#854e33"/><circle cx="20" cy="23" r="2" fill="#ffdf8e" stroke="none"/><path d="M7 31H31" stroke="#ffdb9f" stroke-dasharray="2 3"/>')
-const charms=[
- svg('<g transform="rotate(-27 20 20)"><path d="M5 6H15V21A5 5 0 0 0 25 21V6H35V21A15 15 0 0 1 5 21Z" fill="#ed6c5b"/><path d="M5 6H15V13H5ZM25 6H35V13H25Z" fill="#dcf6fa"/><path d="M9 17V23Q10 27 14 29" stroke="#ffbba2"/></g>'),
- svg('<path d="M8 35L26 10" stroke-width="8"/><path d="M8 35L26 10" stroke-width="4" stroke="#fab451"/><g transform="rotate(34 25 13)"><rect x="10" y="7" width="29" height="13" rx="4" fill="#6aa6c1"/><path d="M15 8V19M33 8V19" stroke="#c8edf9"/></g>'),
- svg('<path d="M15 15L10 7Q14 4 20 8Q26 3 30 7L25 15C39 28 34 36 20 36S0 28 15 15Z" fill="#f48b6c"/><path d="M13 14H27" stroke-width="5"/><path d="M13 14H27" stroke="#ffcd57"/><path fill="#ffe796" d="M20 18L23 23L28 25L23 27L20 32L17 27L12 25L17 23Z" stroke-width="1.3"/>')
-]
-const riceIcon=svg('<path d="M5 17Q6 10 12 10Q14 4 21 7Q26 5 29 11Q35 11 35 18Z" fill="#fffdf0"/><path d="M15 13L17 11M20 15L22 13M26 11L28 14M10 16L12 14" stroke="#d6af6a"/><path d="M13 29H27V34Q20 36 13 34Z" fill="#4e9f96"/><path d="M3 18H37Q34 32 20 32T3 18Z" fill="#83d1c1"/><path d="M8 22Q20 25 32 22" stroke="#fff6cc"/>')
+export const satchelIcon=menuPhoto('satchel')
+const charms=(['magnet','mallet','pouch'] as const).map(menuPhoto),riceIcon=menuPhoto('rice')
 export const tile=(i:number)=>'<i class="bagSprite" aria-hidden="true" style="background-position:'+i*20+'% center"></i>'
 
 export function storage(host:HTMLElement,s:Settlement,personal:boolean){

@@ -1,15 +1,11 @@
 import type {Settlement} from '../world/settlement.ts'
-import {findArt} from './market-basket.ts'
+import {menuPhoto} from './menu-photo.ts'
 import {toolPhoto} from './tool-photo.ts'
 import type {Tool} from '../world/equipment.ts'
 
 // The first page of the bag: one pocket of roomy slots. Tools, supplies and
 // foraged things sit side by side, and free slots stay visible as faint dots.
 export const pocketSpaces=40
-const line=(body:string)=>'<svg viewBox="0 0 40 40" stroke="#6e4934" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+body+'</svg>'
-const fishIcon=line('<path d="M4 21Q10 9 22 10Q30 12 37 7Q35 15 35 20Q36 27 38 33Q30 29 23 31Q10 33 4 21Z" fill="#78cfe0"/><path d="M8 24Q17 30 27 27" stroke="#fff6d8" fill="none"/><circle cx="12" cy="18" r="2" fill="#4a352c" stroke="none"/><path d="M19 15Q23 20 19 26" fill="none"/>')
-
-const bugIcon=line('<path d="M20 13Q8 2 4 12Q3 22 18 22Q6 25 9 32Q14 38 20 25" fill="#ffc559"/><path d="M20 13Q32 2 36 12Q37 22 22 22Q34 25 31 32Q26 38 20 25" fill="#ffa86b"/><path d="M20 11V29M20 11Q18 5 14 4M20 11Q22 5 26 4" stroke-width="2.6" fill="none"/>')
 
 // Depth of a slot below the middle of its row.
 export function arc(i:number,columns:number){
@@ -36,16 +32,13 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
   b.onclick=run
   return b
  }
- for(const b of tools.querySelectorAll<HTMLButtonElement>('[data-tool]')){
-  b.querySelector('svg')?.replaceWith(toolPhoto(b.dataset.tool as Tool))
- }
  const extra=document.createElement('div')
  extra.className='itemSlots'
  for(const kind of ['flower','mushroom'] as const){
   const n=s.forage?.[kind]??0
-  if(n)extra.append(slot(kind,line(findArt[kind]),kind==='flower'?'들꽃':'버섯',n,()=>basket?.scrollIntoView({block:'nearest'})))
+  if(n)extra.append(slot(kind,menuPhoto(kind),kind==='flower'?'들꽃':'버섯',n,()=>basket?.scrollIntoView({block:'nearest'})))
  }
- if(actions.fish)extra.append(slot('fish',fishIcon,'물고기',actions.fish,actions.openFish))
+ if(actions.fish)extra.append(slot('fish',menuPhoto('fish'),'물고기',actions.fish,actions.openFish))
  const free=document.createElement('div')
  free.className='freeSlots'
  free.setAttribute('aria-hidden','true')
@@ -84,7 +77,7 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
   const b=find('#'+id)
   if(b)links.append(b)
  }
- links.querySelector('#bugGuide')?.insertAdjacentHTML('afterbegin',bugIcon)
+ for(const [id,name] of [['bugGuide','bug0'],['openTales','help']] as const)links.querySelector('#'+id)?.insertAdjacentHTML('afterbegin',menuPhoto(name))
  if(gear)gear.replaceWith(sheet)
  else body.prepend(sheet)
  if(performance.now()-lastOpen>900)sheet.classList.add('opening')
@@ -148,6 +141,10 @@ export const pocketStyle=`
 #fishBook#fishBook .catchFilters{background:#fffaea}
 #fishBook#fishBook :is(select,#fishSearch){min-height:44px;border:0;background:#fffdf4;color:#5f4636;box-shadow:inset 0 0 0 2px #ecdcb6;border-radius:14px}
 #fishBook#fishBook .fishGrid article{background:#fffdf4;border:0;border-radius:28px;padding:14px 10px;box-shadow:inset 0 0 0 3px #f3e6c5,inset 0 7px 18px #b793531c}
+#fishBook#fishBook .bugPhoto{display:grid;place-items:center;width:112px;height:112px;margin:2px auto 4px;border-radius:50%;background:#e6f1d3}
+#fishBook#fishBook .bugPhoto svg{width:96px;height:96px;margin:0}
+#fishBook#fishBook .bugPhoto.unmet{background:#f3ead0}
+#fishBook#fishBook .bugPhoto.unmet svg{filter:brightness(0);opacity:.16}
 #fishBook#fishBook .fishGrid article.inCart{background:#eaf6dc;box-shadow:inset 0 0 0 3px #1f7d69}
 #fishBook#fishBook .fishGrid article>button{min-height:44px;width:92%;border-radius:13px;background:#f3ead0;color:#6d5138;box-shadow:0 2px 0 #dcc69a}
 #fishBook#fishBook .fishGrid article>button:first-of-type,#fishBook#fishBook #visitTank{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}

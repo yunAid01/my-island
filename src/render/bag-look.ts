@@ -40,7 +40,9 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #garage#garage .top{padding:0 8px}
 #garage#garage section button{padding-inline:9px;letter-spacing:-.05em}
 #garage#garage :is(section button,small),#baitShop#baitShop button{white-space:nowrap}
-#garage#garage section{border:0;border-radius:32px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5;padding-inline:18px 12px}
+#garage#garage section{border:0;border-radius:32px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5;padding:4px 14px 4px 16px}
+#garage#garage section.riding{background:#e3f4df;box-shadow:inset 0 0 0 3px #a9d3ae}
+#garage#garage section svg{width:92px;height:92px}#garage#garage .confirm svg{width:150px;height:150px}
 /* Request notebook: the green cover becomes a heading on the same paper. */
 #questPages#questPages{padding:8px 8px 10px}
 #questPages#questPages .cover{background:none;border:0;box-shadow:none;color:${ink};padding:16px 24px 8px}
@@ -67,15 +69,29 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #islandTale#islandTale article{background:#fffdf4;border-radius:36px;box-shadow:inset 0 0 0 3px #f3e6c5;padding:18px 24px}
 /* The stall: goods on their own stones, prices as raised cards. */
 #baitShop#baitShop{padding:14px 18px 18px}
-#baitShop#baitShop section:not(.title){border:0;margin:0 0 8px;padding:9px 12px 9px 14px;border-radius:30px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
+#baitShop#baitShop{width:min(600px,95vw)}
+#baitShop#baitShop>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;align-items:stretch}
+#baitShop#baitShop>div>:is(.title,p,nav,h3){grid-column:1/-1;margin:0}
+#baitShop#baitShop h3{scroll-margin-top:136px;padding:12px 10px 0;font-size:17px;color:#1c6a58}
+#baitShop#baitShop nav{position:sticky;top:62px;z-index:2;display:flex;gap:7px;padding:4px 4px 9px;overflow-x:auto;scrollbar-width:none;background:${cream}}
+#baitShop#baitShop nav button{flex:none;background:${stone};color:${ink};box-shadow:0 2px 0 #dcc69a}
+#baitShop#baitShop section:not(.title){justify-content:center;align-content:space-between;border:0;margin:0;padding:12px 10px 14px;border-radius:32px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
+#baitShop#baitShop section:not(.title)>:is(svg,.gearSprite){width:88px;height:88px;border:9px solid #f7ecd0;border-radius:50%;background-color:#f7ecd0;background-origin:padding-box;background-clip:padding-box;box-sizing:content-box;box-shadow:0 0 0 1px #f7ecd0}
+#baitShop#baitShop section:not(.title) strong{flex:1 0 100%;text-align:center;line-height:1.35}
+#baitShop#baitShop section:not(.title) small{color:#8a6f55;line-height:1.45;word-break:keep-all}
+#baitShop#baitShop section:not(.title) button{flex:1 0 auto;padding-inline:8px}
 #baitShop#baitShop .title{border:0;background:${cream};padding:8px 10px}
 #baitShop#baitShop .title button{background:${stone};color:${ink}}
 #graphicsPanel#graphicsPanel{padding:26px 30px!important;border:0!important;border-radius:44px!important;background:${cream}!important}
 #graphicsPanel#graphicsPanel button{background:${leaf};color:#fffbe8}
 /* Things to do: raised tiles, two by two. */
-#playMenu#playMenu{padding:24px 22px 20px;width:min(430px,94vw)}
+#playMenu#playMenu{padding:24px 22px 20px;width:min(560px,94vw)}
+#playMenu#playMenu section{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+#playMenu#playMenu section button:nth-child(n){grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 10px;font-size:14px;line-height:1.3;word-break:keep-all}
+#playMenu#playMenu section button[hidden]{display:none}
+#playMenu#playMenu section svg{width:72px;height:72px}
 #playMenu#playMenu section button:nth-child(n){border-radius:14px;box-shadow:0 3px 0 #dcc69a;border:0;background:${stone};color:${ink};min-height:58px}
-#playMenu#playMenu section :is(#visitStage,#visitPark,#visitBarbecue):nth-child(n){background:${leaf};color:#fffbe8;box-shadow:0 3px 0 #125445}
+#playMenu#playMenu section [id^=visit]:nth-child(n){background:#dcefdc;color:#1c5e4e;box-shadow:0 3px 0 #a9cdb0}
 #playMenu#playMenu section .duet:nth-child(n){background:#ffe3c9;color:${ink};box-shadow:0 3px 0 #e5b58d}
 #playMenu#playMenu>button{background:${stone};color:${ink}}
 ${shell} button:focus-visible{outline:3px solid #e96c46;outline-offset:2px}

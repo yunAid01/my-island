@@ -2,6 +2,7 @@ import {inventoryPaper} from './inventory-paper.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
 import {toolPhoto} from './tool-photo.ts'
+import {menuPhoto} from './menu-photo.ts'
 import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
 const styleText=`
@@ -110,8 +111,8 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   const key=id+'/'+stock.relics?.sword+'/'+stock.relics?.spear+'/'+stock.forged?.length
   if(key===last)return
   last=key
-  const {svg,name,label,desc}=toolGuide(id,stock)
-  trigger.innerHTML=(id?'':svg)+'<span>'+name+'</span>'
+  const {name,label,desc}=toolGuide(id,stock)
+  trigger.innerHTML=(id?'':menuPhoto('wave'))+'<span>'+name+'</span>'
   if(id)trigger.prepend(toolPhoto(id))
   trigger.setAttribute('aria-label','도구 바꾸기 · 현재 '+label)
   trigger.title='도구 바꾸기 (G) · '+desc
@@ -128,7 +129,6 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
    b.style.setProperty('--y',(-Math.cos(a)).toFixed(4))
    b.style.setProperty('--i',String(i))
    b.removeAttribute('title')
-   b.querySelector('svg')?.replaceWith(toolPhoto(b.dataset.tool as Tool))
   })
   purchase.hidden=stock.axe&&stock.can
   panel.showModal()
