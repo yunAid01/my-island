@@ -27,9 +27,15 @@ function stars(scene:T.Scene){
 }
 function pools(scene:T.Scene){
  const list:T.BufferGeometry[]=[]
- const at=(x:number,z:number,r:number)=>{const g=new T.PlaneGeometry(r,r);g.rotateX(-Math.PI/2);g.translate(x,.08,z);list.push(g)}
- for(const p of buntingPosts)at(p.x,p.z,6.5)
- for(const s of [-1,1])for(const x of [2.865,12.931])at(x*s,15.675,5.5)
+ // Cast the warm wash inward onto the paving, not into the planters/sea.
+ // The wider fairy-light wash bridges each existing string between posts.
+ const at=(x:number,z:number,w:number,d:number)=>{const g=new T.PlaneGeometry(w,d);g.rotateX(-Math.PI/2);g.translate(x,.08,z);list.push(g)}
+ for(const p of buntingPosts)at(p.x,p.z+1.3,7.8,5.8)
+ for(let i=1;i<buntingPosts.length;i++){
+  const a=buntingPosts[i-1]!,b=buntingPosts[i]!
+  at((a.x+b.x)/2,a.z+1.6,Math.min(6.5,(b.x-a.x)*.72),3.3)
+ }
+ for(const s of [-1,1])for(const x of [2.865,12.931])at(x*s,13.65,6.3,5.5)
  const merged=mergeGeometries(list,false)!
  const m=new T.Mesh(merged,poolMaterial(0xffc978,.5));m.name='park-lamp-pools';m.renderOrder=3;m.visible=false;scene.add(m)
 }
@@ -39,6 +45,10 @@ export function parkNight(scene:T.Scene,sky:T.HemisphereLight,sun:T.DirectionalL
  const glow=nightGlow(scene),grade=nightGrade(Date.now()),key=new T.Vector3(),tint=new T.Color(),haze=new T.Color()
  const dome=scene.getObjectByName('park-sky') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
  const clouds=scene.getObjectByName('park-clouds') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
+ // Meadow detail uses an unlit vertex-colour material for mobile. Grade it
+ // explicitly so the grass does not read as fluorescent at midnight.
+ const meadow=scene.getObjectByName('park-meadow-marks') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
+ const meadowBase=meadow?.material.color.clone()
  const fog=scene.fog as T.Fog|null,fogBase=fog?.color.clone(),bgBase=scene.background instanceof T.Color?scene.background.clone():undefined
  const sea:{u:Record<string,{value:T.Color}>,base:Record<string,T.Color>}[]=[]
  scene.traverse(o=>{
@@ -52,6 +62,7 @@ export function parkNight(scene:T.Scene,sky:T.HemisphereLight,sun:T.DirectionalL
   tint.copy(ratio(g.zenith,noon.zenith,tint)).add(haze).multiplyScalar(.5)
   dome?.material.color.copy(tint)
   clouds?.material.color.copy(ratio(g.cloud,noon.cloud,new T.Color()))
+  if(meadow&&meadowBase)meadow.material.color.copy(meadowBase).multiplyScalar(1-.74*g.night)
   if(fog&&fogBase)fog.color.copy(fogBase).multiply(haze)
   if(bgBase&&scene.background instanceof T.Color)scene.background.copy(bgBase).multiply(haze)
   for(const s of sea){
