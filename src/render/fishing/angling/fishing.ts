@@ -5,7 +5,8 @@ import {depthAt,fryAt} from '../../../world/basins.ts'
 import type {Walk} from '../../autowalk.ts'
 import {catchSeconds,celebrate} from '../../../world/celebrate.ts'
 import {aquarium} from '../aquarium/aquarium.ts'
-import {nearAquarium} from '../../../world/fishing/aquarium/aquarium-project.ts'
+import {nearAquarium,aquariumAnnex,nearAquariumAnnex} from '../../../world/fishing/aquarium/aquarium-project.ts'
+import {aquariumAnnexGate} from '../aquarium/aquarium-annex.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../../../world/waters.ts'
 import {ground} from '../../../world/journey.ts'
 import * as T from 'three'
@@ -29,7 +30,6 @@ import {bugGarden} from '../../insect-model.ts'
 import {chooseWhale,recordWhale} from '../../../world/whale-sightings.js'
 import {whaleSightingSite} from '../../../world/whale-site.ts'
 import {whaleEncounterView} from '../../whale-view.ts'
-
 type Context={
  saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
  mirror:(host:HTMLElement)=>void,
@@ -40,7 +40,7 @@ type Context={
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){
  const building=new T.Scene()
- scene.add(building)
+ scene.add(building);aquariumAnnexGate(building)
  const exhibitFrame=aquarium(building,exhibit.x,0,exhibit.z)
  const bugs=bugGarden(building),whales=whaleEncounterView(scene)
  let whaleRegion:Region|undefined
@@ -61,7 +61,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  let lastExhibit=-Infinity
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
-  ctx.walk(exhibit.x,exhibit.z+4.6,()=>{player().rotation.y=Math.PI;museum()?.run()})
+  ctx.walk(aquariumAnnex.x,aquariumAnnex.goalZ,()=>{player().rotation.y=Math.PI;museum()?.run()})
  },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk)
  let spot:ReturnType<typeof waterTarget>=null
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
@@ -126,7 +126,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  }
  function museum(){
   if(busy()||log.open()||!atDesk())return
-  return {label:'물고기 넣기 · '+((ctx.inventory().aquarium??0)<2?'증축':'관람'),run:()=>{if(atDesk())log.show('tank')}}
+  return {label:nearAquariumAnnex(ctx.region(),player().position.x,player().position.z)?'항구 수족관 입구':'물고기 넣기 · '+((ctx.inventory().aquarium??0)<2?'증축':'관람'),run:()=>{if(atDesk())log.show('tank')}}
  }
  function findBug(i:number){
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아와서 곤충을 찾아보자.');return}

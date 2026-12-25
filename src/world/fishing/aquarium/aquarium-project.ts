@@ -1,6 +1,8 @@
 import type {Settlement} from '../../settlement.ts'
 import type {Region} from '../../terrain.ts'
 import {exhibit} from '../../waters.ts'
+import {nearAquariumAnnex} from './aquarium-annex.ts'
+export {aquariumAnnex,nearAquariumAnnex} from './aquarium-annex.ts'
 
 export const aquariumPlans=[
  {name:'산호 전시관',species:2,miles:300,wood:6,feature:'2층 산호 수조와 바다 터널의 기증 물고기 3마리 추가'},
@@ -8,7 +10,7 @@ export const aquariumPlans=[
 ] as const
 export const aquariumName=(level:number)=>aquariumPlans[level-1]?.name??'꾸익 수족관'
 export function nearAquarium(id:Region,x:number,z:number){
- return id==='home'&&Math.abs(x-exhibit.x)<3.1&&z-exhibit.z>=2.48&&z-exhibit.z<5.9
+ return nearAquariumAnnex(id,x,z)||id==='home'&&Math.abs(x-exhibit.x)<3.1&&z-exhibit.z>=2.48&&z-exhibit.z<5.9
 }
 export function canExpand(s:Settlement,level:number,donated:number){
  const plan=aquariumPlans[level]
