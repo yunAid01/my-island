@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,readdirSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
+import {projectFiles,generatedFiles} from '../../tools/repo-map.mjs'
 import {neighbour,menuSoundOn} from '../../src/render/ui-feel.ts'
 import {beltAngle} from '../../src/render/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud-tray.ts'
@@ -52,7 +53,8 @@ test('each prop and piece of furniture has its own photograph',()=>{
  for(const file of ['tool','prop'])assert.match(readFileSync(`src/render/${file}-atlas.ts`,'utf8'),/data:image\/webp;base64,.{9000}/)
 })
 test('every menu dressed like the bag exists, and card tables keep their own stage',()=>{
- const page=['web/index.html',...readdirSync('src/render').filter(f=>f!=='bag-look.ts').map(f=>'src/render/'+f)].map(f=>readFileSync(f,'utf8')).join('\n')
+ const generated=generatedFiles()
+ const page=['web/index.html',...projectFiles().filter(f=>(f.startsWith('src/render/')||f.startsWith('src/app/'))&&f.endsWith('.ts')&&f!=='src/render/bag-look.ts'&&!generated.has(f))].map(f=>readFileSync(f,'utf8')).join('\n')
  assert.equal(new Set(bagMenus).size,bagMenus.length)
  for(const id of bagMenus)assert.match(page,new RegExp(`id\\s*=\\s*['"]${id}['"]`),id)
  for(const id of ['neighborPanel','guideTalk','bottaVisit','teaTalk','cottageActivity','futureCity','chatPanel'])assert.ok(bagLook.includes('#'+id),id)

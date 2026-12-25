@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,readdirSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
+import {projectFiles} from '../../tools/repo-map.mjs'
 import {Color} from 'three'
 import {palettes} from '../../src/render/land.ts'
 import {paving} from '../../src/render/surface.ts'
@@ -26,9 +27,9 @@ test('every path is a pale, quiet stone that still stands out from its ground',(
  }
 })
 test('rocks and crowns are never faceted and dialogs rest on warm shade, not blurred glass',()=>{
- for(const name of readdirSync('src/render')){
+ for(const name of projectFiles().filter(f=>f.startsWith('src/render/'))){
   if(!name.endsWith('.ts'))continue
-  const code=readFileSync('src/render/'+name,'utf8')
+  const code=readFileSync(name,'utf8')
   assert.ok(!/flatShading:true/.test(code),name)
   assert.ok(!/backdrop-filter:\s*blur/.test(code),name)
  }
