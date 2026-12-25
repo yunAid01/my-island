@@ -14,7 +14,7 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css'])
  html=html.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
 const main=await readFile('src/main.ts','utf8')
-const hook="window.commonReview={move:()=>{players[active].root.position.set(-30,0,-40.25);players[active].root.rotation.y=0}};renderer.setAnimationLoop(frame)"
+const hook="window.commonReview={move:()=>{players[active].root.position.set(-30,0,-40.5);players[active].root.rotation.y=0}};renderer.setAnimationLoop(frame)"
 const bundle=(await build({stdin:{contents:main.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})).outputFiles[0].text
 function fresh(role){
  const home=settlement(null);home.can=true;home.seeds=[3,3,3,3]

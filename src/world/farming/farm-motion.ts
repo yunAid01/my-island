@@ -44,10 +44,3 @@ export function farmMotion(){
  }
  return {observe,age,display}
 }
-
-// Only an accepted server command can publish a visible common farming action.
-// No plot index or private field data is included in the public pose.
-export function commonFarmMotion(op:string,changed:boolean,crop?:number){
- if(!changed||!['dig','plant','water','harvest','restore','expand'].includes(op))return
- return {action:op==='restore'||op==='expand'?'dig':op,crop:op==='harvest'&&validHarvestCrop(crop)?crop:undefined}
-}

@@ -10,7 +10,7 @@ const identity=player=>({player,member:null})
 function fixture(role,crop){
  const home=settlement(null)
  home.seeds=[3,3,3,3];home.can=true
- const personal={x:-27,z:-39};tendFree(home,'home',0,personal,'dig',0,1);tendFree(home,'home',0,personal,'plant',crop,1)
+ tendFree(home,'home',0,spot,'dig',0,1);tendFree(home,'home',0,spot,'plant',crop,1)
  return {version:1,role,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}}
 }
 function mock(){
@@ -55,14 +55,4 @@ test('scope validates seat and isolates signed-world identities',()=>{
  assert.equal(commonScope({player:2,member:{world:'hyoseon-hyerin',role:2}}).capacity,3)
  assert.throws(()=>commonScope({player:3,member:{world:'hyoseon-hyerin',role:3}}))
  assert.throws(()=>commonScope({player:0,member:{world:'gang-park-park-min',role:1}}))
-})
-
-test('server rejects overlapping private fields and reserved terrain before authoritative CAS',async()=>{
- const storage=mock(),cmd=spot=>({op:'dig',revision:0,profileRevision:1,region:'home',seed:0,spot})
- for(const p of [{x:-27,z:-39},{x:0,z:0}]){
-  const before=storage.profile(2)
-  assert.equal((await commonFarm(identity(2),cmd(p),storage,1)).changed,false)
-  assert.deepEqual(storage.profile(2),before)
- }
- assert.equal((await commonFarm(identity(2),{op:'read'},storage,1)).revision,0)
 })

@@ -73,7 +73,7 @@ export function workshop(ctx:Host){
  let cell=0,previousMeadow:Meadow|undefined
  const panel=document.createElement('dialog')
  panel.id='studio'
- document.body.append(panel);const common=commonFarmPanel(ctx,s,panel,()=>working(),(action,crop)=>{pending=undefined;start=undefined;index=-1;harvested=crop;job=action;freeJob=false;el('game').classList.add('working')})
+ document.body.append(panel);const common=commonFarmPanel(ctx,s,panel)
  const farmTime=()=>ctx.garden?.now()??Date.now()
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
@@ -456,7 +456,7 @@ export function workshop(ctx:Host){
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
-  drawFree(ctx.region(),ctx.variant(),(common.active()?common.plots(dt):freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
+  drawFree(ctx.region(),ctx.variant(),(common.active()?common.view()?.plots:freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'

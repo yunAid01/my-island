@@ -26,7 +26,7 @@ const store={read:wire,write:wire}
 const spot={x:-30,z:-39},bed={dug:true,crop:1,watered:100},beds=Array.from({length:4},()=>structuredClone(bed))
 function fixture(slot,crop){
  const home=settlement(null);home.seeds=[3,3,3,3];home.can=true
- const personal={x:-27,z:-39};tendFree(home,'home',0,personal,'dig',0,1);tendFree(home,'home',0,personal,'plant',crop,1)
+ tendFree(home,'home',0,spot,'dig',0,1);tendFree(home,'home',0,spot,'plant',crop,1)
  return {version:1,role:slot,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}}
 }
 const profile=async seat=>{const slot=seat%2,v=unpack(slot,await rawProfile(slot));return seat<2?v.owner:v.visitor}
