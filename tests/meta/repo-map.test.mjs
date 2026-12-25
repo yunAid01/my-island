@@ -4,7 +4,7 @@ import {projectFiles,nameViolation,selectFiles,inspectFile,generatedFiles,folder
 test('source folder and file names follow lower-case kebab-case',()=>{
  assert.deepEqual(projectFiles().filter(nameViolation),[])
  for(const path of ['src/Render/Bad.ts','tools/bad_name.mjs','tests/bad file.test.mjs'])assert.equal(nameViolation(path),true)
- for(const path of ['src/world/fish-guide.ts','src/world/quest-save.d.ts','tests/fish-guide.test.mjs','tools/atelier/park-props.py'])assert.equal(nameViolation(path),false)
+ for(const path of ['src/world/fish-guide.ts','src/world/quest-save.d.ts','tests/unit/world/fishing/fish-guide.test.mjs','tools/atelier/park-props.py'])assert.equal(nameViolation(path),false)
 })
 test('domain map resolves real rule, render, API and test paths and skips generated content',()=>{
  const paths=selectFiles('카드')
