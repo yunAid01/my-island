@@ -4,8 +4,8 @@ import {mkdirSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,dirname} from 'node:path'
 import {spawnSync} from 'node:child_process'
-import {discoverTests} from '../tools/test-plan/discovery.mjs'
-import {changedPaths,plan} from '../tools/test-plan/selection.mjs'
+import {discoverTests,releaseSuites} from '../../tools/test-plan/discovery.mjs'
+import {changedPaths,plan} from '../../tools/test-plan/selection.mjs'
 
 function fixture(t){
  const root=mkdtempSync(join(tmpdir(),'island-test-plan-'))
@@ -30,6 +30,10 @@ test('recursive portable discovery and partition; reverse transitively follows r
  assert.deepEqual(fast,['tests/nested/world.test.mjs','tests/other.test.mjs'])
  assert.deepEqual(render,['tests/render/nested/view.test.mjs'])
  assert.deepEqual([...fast,...render,...meta].sort(),all)
+ const release=releaseSuites(root);assert.deepEqual([...release.world,...release.render].sort(),all)
+ assert.equal(new Set([...release.world,...release.render]).size,all.length)
+ assert.deepEqual(plan(root,'world').files,release.world)
+ assert.deepEqual(plan(root,'changed',{paths:['docs/README.md']}).files,meta)
  const changed=plan(root,'changed',{paths:['src\\world\\rule.ts']})
  assert.deepEqual(changed.files,all.filter(x=>!x.endsWith('other.test.mjs')))
  assert.deepEqual(changed.reasons,[])

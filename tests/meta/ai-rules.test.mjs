@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 
-const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8').replace(/\r\n/g,'\n')
+const read=file=>readFileSync(new URL('../../'+file,import.meta.url),'utf8').replace(/\r\n/g,'\n')
 
 test('one deployment status line in AGENTS.md is the only place that says whether shipping is allowed',()=>{
  const lines=read('AGENTS.md').split('\n').filter(line=>line.startsWith('**배포 상태:'))
@@ -17,7 +17,7 @@ test('every AI entry file imports the shared rules and adds none of its own',()=
  assert.equal(read('CLAUDE.md'),read('GEMINI.md'))
  // Other tools look for these names; a second rule book would drift from AGENTS.md.
  for(const file of ['.cursorrules','.cursor/rules','.github/copilot-instructions.md','.windsurfrules'])
-  assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file)
+  assert.equal(existsSync(new URL('../../'+file,import.meta.url)),false,file)
 })
 
 test('local, AI, preview and CI gates run the same checks',()=>{

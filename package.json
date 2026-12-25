@@ -6,10 +6,13 @@
     "node": ">=22.20.0"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node tools/test-plan.mjs world",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --max-warnings=42 src api server tools tests",
-    "test:render": "node --experimental-strip-types --test tests/render/*.test.mjs",
+    "test:render": "node tools/test-plan.mjs render",
+    "test:fast": "node tools/test-plan.mjs fast",
+    "test:meta": "node tools/test-plan.mjs meta",
+    "test:changed": "node tools/test-plan.mjs changed",
     "build": "node tools/build.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:render && npm run build",
     "verify:ai": "node tools/verify-ai.mjs",

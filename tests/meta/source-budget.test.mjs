@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sourceSizes,budgetViolations,readBudget} from '../tools/source-budget.mjs'
+import {sourceSizes,budgetViolations,readBudget} from '../../tools/source-budget.mjs'
 
 test('new handwritten files target 150 lines and legacy files must not grow',()=>{
  const budget={target:150,legacyCaps:{'src/main.ts':210}}

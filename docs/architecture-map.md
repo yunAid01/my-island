@@ -52,6 +52,13 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 - 실제 두 기기 운영 계정, 네트워크나 장기 FPS 확인은 격리 검수와 구별한다.
 - 무료 한도를 넘는 CI, 서버, 배포 및 모델 API는 사용하지 않는다. 로컬 검수 뒤 한 번에 검수판을 올리고 비용이 발생할 수 있으면 중단한다.
 
+### 빠른 반복 vs 전체 릴리스 검사
+
+- `npm run test:changed -- --list`: 현재 로컬 origin/main에 대한 커밋·작업 트리·미추적 변경과 실제 테스트 import/re-export 의존성을 찾아 목록만 출력. 필요 시 `--base HEAD`로 미커밋 수정만 선택한다. 자동 네트워크 fetch는 하지 않는다.
+- `npm run test:changed -- --concurrency 2`: 연결된 검사와 필수 구조 검사 실행. 변경 경로 추적 불가·공유 설정·생성 코드·정적 분석 불확실 시 전체로 돌아간다. 문서만 바뀌면 구조·문서 검사만 한다. 실제 브라우저 검수나 전체 gate의 대체가 아니다.
+- `npm run test:fast`는 순수 로직 위주, `npm run test:meta`는 구조·문서·규칙 중심. `npm test`는 tests/render/ 밖의 모든 하위 테스트, `npm run test:render`는 tests/render/ 모든 하위 테스트를 재귀 탐색한다. 두 집합은 빠짐·중복 없이 전체 테스트를 구성하며 CI와 `verify:ai`도 동일한 탐색 경로를 사용한다.
+- `node tools/source-budget.mjs --check`: 150줄 기본 목표, 현재 초과 파일의 상한을 저장한 `tools/source-size-budget.json`으로 재성장을 차단한다. 새 일반 파일은 150줄 이하, 오래된 파일은 실제로 분리할 때 예외를 낮추거나 제거한다. 자동 생성 페이로드는 기존 명시 목록만 제외한다.
+- 래퍼/폴더 이동만으로 테스트가 저절로 빨라지는 것은 아니다. 탑승 규칙 단일 파일 변경 실측(Windows): 450개 중 18개 선택, 탐색 2.66초/실행 4.98초, 56 검사 통과. 이는 전체 릴리스 검사와 동일 범위의 속도 비교가 아니다.
 ## 기능별 경로
 
 | 기능 | 규칙 | 렌더·UI | 검수 |
@@ -103,11 +110,11 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 - `node tools/repo-map.mjs --summary`는 현재 파일 수와 큰 비생성 파일을 읽지 않고 표시한다. `node tools/repo-map.mjs fishing` (또는 `낚시`, `cards`, `주민`, `saves`, `graphics`, `operations`)은 현재 파일 이름으로 레이어별 실제 경로를 조회한다. `--file src/world/online-cards.ts`는 해당 파일의 export/import와 역할을 출력한다. 생성 파일은 내용을 펼치지 않고 생성 표시만 한다. 이름 기반 매칭은 탐색 보조이며 모든 종속 테스트를 자동 보장하지 않는다.
 - `node tools/repo-map.mjs cards --check`는 해당 이름의 집중 테스트만 실행하고 전체 상세 로그를 `.local-only/domain-check-*`에 보존한다. 빨리 반복할 때 사용하지만 통합 전 `verify:ai` 및 해당 실제 브라우저 검사 필수. 다른 기능의 교차 회귀 검사 생략 금지.
-- 신규 코드 폴더/파일은 영문 소문자 kebab-case, 기능명 중심. 접미어 `-save`는 저장 구조, `-view`/`-menu`는 UI, `-data`/`-runtime`는 생성 페이로드, `-check.mjs`는 실제 검수 도구, `.test.mjs`는 자동 테스트로 쓴다. 기존 파일명은 역할이 명확할 때 보존하며 대규모 일괄 이동·이름 변경 금지. `tests/repo-map.test.mjs`가 코드 경로를 자동 확인한다. 루트 AGENTS/CLAUDE/GEMINI, CI·도구 관례명, Blender 내부 MAT_/COL_/SOCK_/ANIM_ 이름은 별도 계약이므로 예외다.
+- 신규 코드 폴더/파일은 영문 소문자 kebab-case, 기능명 중심. 접미어 `-save`는 저장 구조, `-view`/`-menu`는 UI, `-data`/`-runtime`는 생성 페이로드, `-check.mjs`는 실제 검수 도구, `.test.mjs`는 자동 테스트로 쓴다. 기존 파일명은 역할이 명확할 때 보존하며 대규모 일괄 이동·이름 변경 금지. `tests/meta/repo-map.test.mjs`가 코드 경로를 자동 확인한다. 루트 AGENTS/CLAUDE/GEMINI, CI·도구 관례명, Blender 내부 MAT_/COL_/SOCK_/ANIM_ 이름은 별도 계약이므로 예외다.
 - 레이어 의존: `src/world` 순수 도메인 → `src/render` 시각/상호작용 → `src/app` 기능 조립 → `src/main.ts` 얇은 시작점. `api`는 인증·요청 검증→`server` 저장/동시성→공유 순수 규칙; 런타임 JS가 추적되지 않는 raw TS를 직접 import하면 실패. `server/online-cards-runtime.js`는 도구로만 재생성, 생성 일치 검사로 두 구현의 분기를 막는다. 원본 생성 스크립트, 참조하는 소비 코드, 테스트는 검색 제외하지 않는다.
 
 ## 운영 안정성 및 확장 순서
 
 - PR: 린트·타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않고 [배포·되돌리기 절차](ops/release-runbook.md)를 따른다. 새 유료 러너/API/별도 서버 없음.
-- 실측 #39 기준: src 524개 약 4.14MB, src/main.ts 961줄(렌더러 조립 추출 전), tools/check.mjs 619줄. 우선순위는 main.ts에서 부트스트랩·HUD·입력·씬 전환·프레임을 안전한 단위로 추출, 기존 E2E를 도메인별로 독립화, 반복 에셋 공유와 지연 초기화/메모리·번들 실측이다. 기존 전체 게임의 경로·저장 ID·입장 인증·그림자·저사양 티어를 변경 없이 보존한다. 안전한 조립 분리와 새로운 기능은 같은 커밋에서 섞지 않는다.
+- 과거 실측 #39 기준: src 524개 약 4.14MB, src/main.ts 961줄(렌더러 조립 추출 전), tools/check.mjs 619줄. 우선순위는 main.ts에서 부트스트랩·HUD·입력·씬 전환·프레임을 안전한 단위로 추출, 기존 E2E를 도메인별로 독립화, 반복 에셋 공유와 지연 초기화/메모리·번들 실측이다. 기존 전체 게임의 경로·저장 ID·입장 인증·그림자·저사양 티어를 변경 없이 보존한다. 안전한 조립 분리와 새로운 기능은 같은 커밋에서 섞지 않는다.
 - 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art/art-direction.md` 단일 원본을 따른다.

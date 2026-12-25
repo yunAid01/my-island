@@ -7,11 +7,11 @@ import {plan} from './test-plan/selection.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const argv=process.argv.slice(2)
-const usage='Usage: node tools/test-plan.mjs <meta|fast|render|all|changed> [--base <ref>] [--list|--dry-run] [--concurrency <1..16>]'
+const usage='Usage: node tools/test-plan.mjs <meta|fast|world|render|all|changed> [--base <ref>] [--list|--dry-run] [--concurrency <1..16>]'
 const mode=argv.shift()??'changed'
 let base='origin/main',list=false,concurrency
 function bad(){console.error(usage);process.exit(2)}
-if(!['meta','fast','render','all','changed'].includes(mode))bad()
+if(!['meta','fast','world','render','all','changed'].includes(mode))bad()
 while(argv.length){
  const arg=argv.shift()
  if(arg==='--list'||arg==='--dry-run')list=true
@@ -25,12 +25,12 @@ if(mode==='changed'){
  console.log('Compared against',base,'('+result.changed.length+' changed paths)')
  for(const reason of result.reasons)console.log('Full-suite fallback:',reason)
 }
-if(mode!=='all')console.log('Development subset only; NOT a replacement for npm run verify.')
+if(['meta','fast','changed'].includes(mode))console.log('Development subset only; NOT a replacement for npm run verify.')
 if(list){for(const file of result.files)console.log(file)}
 else if(result.files.length){
  const local=join(root,'.local-only');mkdirSync(local,{recursive:true})
  const logs=mkdtempSync(join(local,'test-plan-')),spec=join(logs,'spec.log')
- const args=['--experimental-strip-types','--test','--test-reporter=dot','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+spec]
+ const args=['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+spec]
  if(concurrency)args.push('--test-concurrency='+concurrency)
  const runStart=performance.now()
  const r=spawnSync(process.execPath,[...args,...result.files],{cwd:root,stdio:'inherit'})

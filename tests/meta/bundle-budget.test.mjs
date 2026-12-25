@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gzipSync} from 'node:zlib'
-import {bundleBaseline,bundleSizes,bundleStatus,enforceBundleBudget} from '../tools/bundle-budget.mjs'
+import {bundleBaseline,bundleSizes,bundleStatus,enforceBundleBudget} from '../../tools/bundle-budget.mjs'
 
 test('bundle measurement reports raw and gzip level 9 byte counts',()=>{
  const bytes=Buffer.from('abc'.repeat(1000))

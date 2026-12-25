@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {projectFiles,nameViolation,selectFiles,inspectFile,generatedFiles,folderTree,canonicalPaths} from '../tools/repo-map.mjs'
+import {projectFiles,nameViolation,selectFiles,inspectFile,generatedFiles,folderTree,canonicalPaths} from '../../tools/repo-map.mjs'
 test('source folder and file names follow lower-case kebab-case',()=>{
  assert.deepEqual(projectFiles().filter(nameViolation),[])
  for(const path of ['src/Render/Bad.ts','tools/bad_name.mjs','tests/bad file.test.mjs'])assert.equal(nameViolation(path),true)

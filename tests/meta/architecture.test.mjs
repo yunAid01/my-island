@@ -5,7 +5,7 @@ import {dirname,isAbsolute,relative,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import ts from 'typescript'
 
-const root=fileURLToPath(new URL('../src/world/',import.meta.url))
+const root=fileURLToPath(new URL('../../src/world/',import.meta.url))
 const globals=new Set(['document','window','localStorage','sessionStorage','navigator','XMLHttpRequest','fetch','HTMLElement','HTMLCanvasElement','WebGLRenderingContext','globalThis'])
 function* sources(path){
  for(const entry of readdirSync(path,{withFileTypes:true})){
@@ -77,7 +77,7 @@ test('world game rules do not import render, server, third-party or browser depe
 })
 
 test('refactored domain modules stay readable and original coordinators cannot regrow',()=>{
- const project=fileURLToPath(new URL('../',import.meta.url))
+ const project=fileURLToPath(new URL('../../',import.meta.url))
  const budgets={'src/main.ts':710,'src/render/theme-park.ts':620,'src/render/workshop.ts':610,
   'src/render/isle-map.ts':12,'src/render/voyage-vistas.ts':12,'src/render/player-clothes.ts':12}
  const size=file=>readFileSync(file,'utf8').trimEnd().split(/\r?\n/).length

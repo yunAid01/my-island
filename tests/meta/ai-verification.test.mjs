@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 
 test('search exclusions stay explicit, synchronized and limited to generated asset and server runtime payloads',()=>{
- const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
+ const read=file=>readFileSync(new URL('../../'+file,import.meta.url),'utf8')
  const files=read('.rgignore').split(/\r?\n/).filter(line=>line.startsWith('/'))
  assert.equal(files.length,16)
  assert.equal(new Set(files).size,16)
@@ -25,7 +25,7 @@ test('Node reporter emits real counts and full spec failure details without hidi
  try{
   const fixture=join(dir,'case.mjs'),log=join(dir,'full.log')
   writeFileSync(fixture,`import test from 'node:test'; import assert from 'node:assert/strict'; test('success line',()=>{});test('skip line',{skip:true},()=>{});test('intentional failure',()=>assert.equal(1,2,'expected detail'));`)
-  const reporter=new URL('../tools/ai-test-reporter.mjs',import.meta.url).href
+  const reporter=new URL('../../tools/ai-test-reporter.mjs',import.meta.url).href
   const args=['--test',`--test-reporter=${reporter}`,'--test-reporter=spec','--test-reporter-destination=stdout',`--test-reporter-destination=${log}`,fixture]
   const env={...process.env};delete env.NODE_TEST_CONTEXT
   const result=spawnSync(process.execPath,args,{encoding:'utf8',env})

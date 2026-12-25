@@ -13,3 +13,8 @@ export function discoverTests(root){
  visit(join(root,'tests'))
  return files.sort()
 }
+
+export function releaseSuites(root){
+ const files=discoverTests(root)
+ return {world:files.filter(f=>!f.startsWith('tests/render/')),render:files.filter(f=>f.startsWith('tests/render/'))}
+}

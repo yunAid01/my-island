@@ -4,7 +4,7 @@ import {graphFor} from './graph.mjs'
 const metaName=/^(?:architecture|ai-.+|bundle-budget|test-plan)\.test\.mjs$/
 export function classify(entry){
  const name=entry.file.split('/').at(-1)
- if(metaName.test(name)||entry.fs)return 'meta'
+ if(entry.file.startsWith('tests/meta/')||metaName.test(name)||entry.fs)return 'meta'
  if(entry.file.startsWith('tests/render/')||[...entry.deps].some(p=>p.startsWith('src/render/')))return 'render'
  return 'fast'
 }
@@ -23,12 +23,14 @@ const supported=p=>/^(?:src\/(?:world|render|app)\/|api\/|server\/|tests\/).+\.(
 export function plan(root,mode,{base='origin/main',paths,error}={}){
  const all=discoverTests(root)
  if(mode==='all')return {files:all,total:all.length,reasons:[]}
+ if(mode==='world'||mode==='render')return {files:all.filter(f=>f.startsWith('tests/render/')===(mode==='render')),total:all.length,reasons:[]}
  const entries=graphFor(root,all).map(e=>({...e,category:classify(e)}))
  if(mode!=='changed')return {files:entries.filter(e=>e.category===mode).map(e=>e.file),total:all.length,reasons:[]}
  const changed=paths===undefined?changedPaths(root,base):{paths,error}
  const reasons=[]
  if(changed.error)reasons.push('Cannot establish git changes: '+changed.error)
  const keys=new Set(changed.paths.map(slash))
+ if(!changed.error&&keys.size&&[...keys].every(p=>p.startsWith('docs/')||['README.md','AGENTS.md','CLAUDE.md','GEMINI.md'].includes(p)))return {files:entries.filter(e=>e.category==='meta').map(e=>e.file),total:all.length,reasons:[],changed:changed.paths}
  for(const p of keys){
   if(!supported(p))reasons.push('Shared/config/generated/unknown path: '+p)
   else if(!entries.some(e=>e.deps.has(p)))reasons.push('No known test dependency: '+p)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync,readdirSync,readFileSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-const root=fileURLToPath(new URL('../',import.meta.url))
+const root=fileURLToPath(new URL('../../',import.meta.url))
 function docs(dir){
  return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?docs(resolve(dir,e.name)):e.name.endsWith('.md')?[resolve(dir,e.name)]:[])
 }

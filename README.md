@@ -41,7 +41,10 @@ my-island/
 ├─ web/                       공개 입장 화면
 ├─ supabase/migrations/       DB 스키마 이력
 ├─ tests/                     규칙/API/렌더 및 구조 회귀 검사
+│  ├─ meta/                   구조·공통규칙·문서·크기 검사
+│  └─ render/                 렌더 회귀 검사 (하위 폴더 자동 탐색)
 ├─ tools/                     빌드·검수·작업 도구
+│  ├─ test-plan/              재귀 탐색·의존성 그래프·검사 선택
 │  └─ atelier/                Blender 에셋 제작·내보내기
 └─ docs/
    ├─ README.md               문서 목차
@@ -60,7 +63,11 @@ my-island/
 - `node tools/repo-map.mjs fishing` (또는 farming/cards/residents/maps/app) — 기능별 실제 구현·검수 경로
 - `node tools/repo-map.mjs <기능> --check` — 해당 기능의 집중 테스트만 실행
 - `node tools/repo-map.mjs --file <정확한 경로>` — 파일 역할, export·import와 호환용 진입점 여부
-- `npm run verify:ai` — 간결한 출력과 전체 로그를 남기는 최종 로컬 검수
+- `npm run test:changed -- --list` — 변경된 파일의 관련 검사 목록, 불명확하면 전체로 안전 복귀
+- `npm run test:changed -- --concurrency 2` — 반복 수정용 집중 검사
+- `npm run test:fast` / `npm run test:meta` — 순수 로직 / 구조 검사
+- `node tools/source-budget.mjs --check` — 150줄 목표와 기존 예외 상한 확인
+- `npm run verify:ai` — 배포 전 누락·중복 없는 전체 재귀 테스트, 린트·타입·빌드
 
 일반 로직 파일은 가능한 150줄 안에서 한 책임을 맡습니다. 새 기능은 world/규칙, render/표현, app/연결, 해당 테스트를 분리합니다. 기존 긴 파일의 분리와 실제 동작 검증은 단계적으로 진행하며, 생성 데이터는 편집 대상과 구별합니다.
 
