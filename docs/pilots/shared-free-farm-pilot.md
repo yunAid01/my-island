@@ -83,3 +83,12 @@
 - 호스팅 검수 적용 전 승인된 백업 경로에 현재 두 legacy 물리 profile row와 풍차 row의 revision/원본을 보존하고, 기존 복구·읽기 검사를 먼저 실행한다. 비밀키/원문을 채팅이나 로그에 쓰지 않는다. 기존 schema 및 005 미적용 여부를 읽기 전용 확인한다.
 - **005 파일 하나만 검토/적용**한다. 아직 비활성인 003/004까지 포함하는 전체 migration push 명령은 사용하지 않는다. 기존 migration 관리 기록과의 차이는 담당자가 별도 확인하고 미실행 파일을 실행된 것으로 표시하지 않는다. 005는 CREATE/revoke/grant/notify만 수행하며 설치 시 기존 row에 INSERT/UPDATE/DELETE를 하지 않는다. 실행 후 신규 table 빈 상태, preview scope만 입장, 생산 데이터 접근 차단, 기존 profile/풍차의 revision·복구를 다시 검사한다.
 - 005 적용 후 서버 preview flag는 별도 승인된 검수판에서만 활성화해 합성/허용 검수 데이터를 사용한다. 문제 발생 시 flag 해제 및 이전 빌드로 되돌리고 새 table과 기존 row는 보존한다. 기존 legacy 풍차의 두 데이터셋 canonical 전환은 별도의 설계·승인·검수 이후 진행한다. 운영 허용은 별도 후속 migration과 기능 flag 변경이 필요하며 현재 005는 운영 키를 거절한다.
+
+## 10단계: 기존 풍차 보존용 canonical 고정 농토 (독립 draft)
+
+- `006_canonical_fixed_garden_preview.sql`은 기존 001 profile schema만 필요한 신규 4좌석 고정 농토 table/RPC다. 005 또는 다른 월드 schema에 의존하지 않으며 설치 때 기존 row나 작물을 변경하지 않는다. 최초 canonical 4칸은 모두 빈 상태로 시작한다. 이전 두 쌍의 작물을 복사하지 않는다.
+- 서버 JS runtime은 공용 고정 농토와 공용 자유 농토의 순수 규칙을 동일 deterministic generator로 생성한다. canonical 고정 밭의 revision CAS, 4인 각자의 씨앗/수확/마일 증감과 profile archive CAS는 한 SQL subtransaction으로 저장한다. 기존 `home.plots`, legacy farm, legacy receipts를 canonical 작물로 덮지 않는다.
+- 검수 API `fixed-read`, `fixed-dig`, `fixed-plant`, `fixed-water`, `fixed-harvest`는 기존 common farm preview flag와 **별도의 ISLAND_FIXED_FARM_PILOT=1**가 모두 필요하다. 운영에서는 기존 404 및 SQL preview scope 차단 유지.
+- `ISLAND_FIXED_GARDEN_DRAIN=1`은 두 검수 플래그가 활성화된 preview에서만 기존 두 쌍 RPC의 새 seed/dig/plant를 차단하며 read/water/harvest는 원래 프로토콜 그대로 허용한다. 이 플래그는 **사용하지 말 것**: 현재 canonical 고정 농토의 실제 게임 UI, legacy recovery UI, old save/receipt preflight가 미완성이다. 구버전에서도 기존 데이터를 정리할 수 있도록 필요한 게이트를 완료하기 전에는 기존 API가 현재와 동일하게 작동해야 한다.
+- 실 SQL WASM fixture에 001/002만 설치 후 nonzero owner/guest legacy crops/receipts와 합성 production sentinel을 만든 뒤 006만 적용 검증 통과. 신규 빈 table, 4인 동일 canonical field, 동시 stale CAS/중복 수확 차단, 원래 개인 밭·기존 풍차 작물·영수증 및 synthetic production 보존, DB 재개방 후 재요청을 확인했다. 실제 호스팅에는 적용하지 않았다.
+- 실제 운영 rollout은 005 별도 검수 성공 후, 006 UI/legacy를 붙이고 원래 저장의 모든 4좌석 legacy receipt/작물 및 로컬에서만 저장된 기존 밭을 먼저 정산·복구 가능한 상태로 확인한다. 신규 canonical UX를 먼저 제공하고 legacy drain은 명시 승인 뒤에만 켠다. 마지막 작물 수확과 모든 receipt 반영을 확인한 후에도 기존 두 데이터셋은 복구용으로 보존한다.

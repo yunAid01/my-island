@@ -1,11 +1,14 @@
 import {gameIdentity} from '../server/world-access.js'
 import {saveKey} from '../server/profile-token.js'
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_common_free_farm_v1'
+const fixedEndpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_common_fixed_farm_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 const limit=4096
 function valid(cmd){
  if(!cmd||typeof cmd!=='object'||Array.isArray(cmd))return false
- if(cmd.op==='read'||cmd.op==='personal')return Object.keys(cmd).length===1
+ if(cmd.op==='read'||cmd.op==='personal'||cmd.op==='fixed-read')return Object.keys(cmd).length===1
+ if(['fixed-dig','fixed-plant','fixed-water','fixed-harvest'].includes(cmd.op))return Object.keys(cmd).every(k=>['op','revision','profileRevision','index','crop'].includes(k))&&
+  [cmd.revision,cmd.profileRevision,cmd.index].every(n=>Number.isSafeInteger(n)&&n>=0)&&cmd.index<4
  return ['dig','plant','water','harvest','restore','expand'].includes(cmd.op)&&
   Object.keys(cmd).every(k=>['op','revision','profileRevision','region','seed','spot','crop','dir'].includes(k))&&
   [cmd.revision,cmd.profileRevision].every(n=>Number.isSafeInteger(n)&&n>=0)&&
@@ -28,8 +31,11 @@ export default async function handler(req,res){
   cmd=typeof req.body==='string'?JSON.parse(req.body):req.body
  }catch{return res.status(400).end()}
  if(!valid(cmd))return res.status(400).end()
+ const fixed=cmd.op.startsWith('fixed-')
+ if(fixed&&process.env.ISLAND_FIXED_FARM_PILOT!=='1')return res.status(404).end()
+ if(fixed)cmd={...cmd,op:cmd.op.slice(6)}
  const request=async (write={})=>{
-  const reply=await fetch(endpoint,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},
+  const reply=await fetch(fixed?fixedEndpoint:endpoint,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},
    body:JSON.stringify({access_key:key,world_id:identity.member?.world??'kkuik',player:identity.player,session_id:identity.member?.session??null,
     expected_field:write.expectedField??null,new_field:write.newField??null,expected_profile:write.expectedProfile??null,new_profile:write.newProfile??null})})
   if(!reply.ok)throw Error('Storage unavailable')
@@ -43,7 +49,7 @@ export default async function handler(req,res){
    return res.status(200).end(JSON.stringify(result))
   }
   const {commonFarm}=await import('../server/common-farm-transaction.js')
-  const result=await commonFarm(identity,cmd,{read:()=>request(),write:(_,write)=>request(write)})
+  const result=await commonFarm(identity,cmd,{read:()=>request(),write:(_,write)=>request(write)},Date.now(),fixed?'fixed':'free')
   return res.status(200).end(JSON.stringify(result))
  }catch{return res.status(503).end()}
 }

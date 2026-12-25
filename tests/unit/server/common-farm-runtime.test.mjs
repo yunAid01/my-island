@@ -26,7 +26,7 @@ test('preview HTTP handler executes in Node with TS stripping disabled and verif
   requests++
   const cmd=JSON.parse(options.body)
   assert.equal(cmd.access_key,'a'.repeat(64))
-  if(url.endsWith('/island_common_free_farm_v1')){
+  if(url.endsWith('/island_common_free_farm_v1')||url.endsWith('/island_common_fixed_farm_v1')){
    assert.equal(cmd.expected_field,null);assert.equal(cmd.expected_profile,null)
    return Response.json({field:{revision:0,state:null},profile:{revision:0,state:null}})
   }
@@ -49,6 +49,12 @@ test('preview HTTP handler executes in Node with TS stripping disabled and verif
  const denied={setHeader(){},status(code){this.code=code;return this},end(){}}
  await handler({method:'POST',headers:{authorization:'Bearer '+other,'content-type':'application/json'},body:{op:'personal'}},denied)
  assert.equal(denied.code,403);assert.equal(requests,3)
+ const fixed={setHeader(){},status(code){this.code=code;return this},end(){}}
+ await handler({method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:{op:'fixed-read'}},fixed)
+ assert.equal(fixed.code,404);assert.equal(requests,3)
+ process.env.ISLAND_FIXED_FARM_PILOT='1'
+ const canonical=await call('fixed-read')
+ assert.equal(canonical.plots.length,4);assert(canonical.plots.every(p=>p.crop===-1&&!p.dug));assert.equal(requests,4)
  `
  const result=spawnSync(process.execPath,['--no-experimental-strip-types','--input-type=module','-e',program],{
   cwd:fileURLToPath(new URL('../../../',import.meta.url)),encoding:'utf8',env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot}
