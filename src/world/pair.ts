@@ -1,3 +1,4 @@
+import {validMineMotion} from './mine-motion.ts'
 import {cityClear} from './city.ts'
 import {validGear} from './fishing-gear.ts'
 import {fits} from './rare-weapons.ts'
@@ -81,7 +82,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
  if(p.gear!==undefined&&(p.tool!=='rod'&&p.tool!=='net'||!validGear(p.gear)))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
- if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room)))return null
+ if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room))||p.action==='mine'&&!validMineMotion(p.zone,p.room,p.age))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null
  // Previous clients can finish their session in a retired costume. Preserve
@@ -112,7 +113,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
-  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
+  (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish','mine'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
  return retired?{...p,avatar:undefined}:p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
