@@ -8,6 +8,7 @@ import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,shape} from './toys.ts'
 import {bed} from './crops.ts'
+import {joinedField,plotSize} from './joined-field.ts'
 import {assemble} from './construction.ts'
 
 export {plotCenters}
@@ -157,7 +158,10 @@ export function homestead(home:Scene){
  root.name='kitchen-garden'
  root.scale.set(1/span,1/rise,1/span)
  const frame=group(root)
- const plots=plotCenters.map(([x,z],i)=>bed(root,frame,x,z,i))
+ const soil=group(root)
+ soil.name='village-field-soil'
+ joinedField(soil,plotCenters.map(([x,z],i)=>({x,z,y:0,tag:i})),{pitchX:3,pitchZ:2.8,width:plotSize,depth:plotSize})
+ const plots=plotCenters.map(([x,z],i)=>bed(root,x,z,i))
  const rotor=gardenWindmill(root,frame)
  for(const field of fields.slice(1))gardenFence(frame,field)
  batch(frame)

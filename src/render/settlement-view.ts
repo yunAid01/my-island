@@ -2,6 +2,7 @@ import * as T from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {stage,type Settlement} from '../world/settlement.ts'
 import {homestead,plotCenters} from './homestead.ts'
+import {dugRows} from './joined-field.ts'
 import {box,group,batch} from './toys.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
@@ -29,8 +30,8 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
  const orchard=treeFall(root,trees)
  let siteView:ReturnType<typeof buildingSite>|undefined
  const furrows=plotCenters.map(([x,z])=>{
-  const bed=group(root,x,.194,z)
-  for(const s of [-1,1])box(bed,0x603327,.4*s,0,0,.28,.064,1.6)
+  const bed=group(root,x,0,z)
+  dugRows(bed)
   batch(bed)
   return bed
  })

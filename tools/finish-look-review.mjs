@@ -24,6 +24,9 @@ import {friend} from './src/render/friends.ts'
 import {themePark} from './src/render/theme-park.ts'
 import {selectGuestStorage} from './src/render/island-storage.ts'
 import {settlement} from './src/world/settlement.ts'
+import {settlementView} from './src/render/settlement-view.ts'
+import {meadowView} from './src/render/meadow.ts'
+import {bedSites} from './src/world/meadow.ts'
 import {rise,span} from './src/world/harbor.ts'
 import {homeHeight,groves} from './src/world/home.ts'
 import {grovePlanting} from './src/world/tree-footprint.ts'
@@ -47,7 +50,7 @@ function look(scene,at,offset,id,fov=43){
  daylight(scene,1024).update(id,at,false,1,now)
  return shot(scene,lens)
 }
-let home
+let home,farm
 function mainIsland(){
  if(home)return home
  home=new T.Scene();home.scale.set(span,rise,span);home.background=new T.Color(0xc7e4ea)
@@ -82,6 +85,17 @@ const scenes={
  },
  west(){
   return look(world(),new T.Vector3(marketLane.left+2,0,marketLane.z),new T.Vector3(-3,13,15).multiplyScalar(portrait?1.3:1),'home')
+ },
+ farm(kind){
+  if(!farm){
+   farm={town:settlementView(mainIsland(),[]),south:meadowView(mainIsland())}
+   const s=settlement(null)
+   s.plots=s.plots.map((_,i)=>({crop:i%4===3?-1:i%3,dug:i%4!==2||i>3,watered:i%4===3?-1:0}))
+   farm.town(s,2,'',0,0,120000)
+   farm.south({beds:bedSites.map((_,i)=>i%12>9||i>16?null:{crop:i%5===4?-1:i%4,watered:i%5===4?-1:0,dug:true}),rails:[0,1,2,7,8]},120000,2,true)
+  }
+  const at=kind==='south'?new T.Vector3(-11,.4,42.65):new T.Vector3(-16,.4,13)
+  return look(world(),at,(kind==='south'?new T.Vector3(1.5,9.5,11.5):new T.Vector3(1,6.6,8.6)).multiplyScalar(portrait?1.5:1),'home')
  },
  room(hour){
   now=Date.parse('2026-12-24T'+hour+':00Z')
@@ -130,7 +144,7 @@ try{
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
   await page.goto(url)
   await page.addScriptTag({content:outputFiles[0].text})
-  for(const [file,name,arg] of [['forest','forest'],['pine','grove','pine'],['birch','grove','birch'],['willow','grove','willow'],['fir','fir'],['west','west'],['room-day','room','03'],['room-night','room','13'],['park','park']]){
+  for(const [file,name,arg] of [['forest','forest'],['pine','grove','pine'],['birch','grove','birch'],['willow','grove','willow'],['fir','fir'],['west','west'],['farm-town','farm','town'],['farm-south','farm','south'],['room-day','room','03'],['room-night','room','13'],['park','park']]){
    if(only&&!only.split(',').includes(name))continue
    const result=await page.evaluate(([name,arg])=>window.capture(name,arg),[name,arg])
    for(const [suffix,{image,...stats}] of result.image?[['',result]]:Object.entries(result).map(([k,v])=>['-'+k,v])){
