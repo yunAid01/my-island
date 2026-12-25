@@ -13,7 +13,7 @@ import {guestStyle} from './guest-style.ts'
 type Wallet={miles:number,watercraft?:WatercraftKit}
 type Host={
  state:()=>Wallet,save:()=>boolean,locked:()=>boolean,reset:()=>void,notice:(text:string)=>void,
- canLaunch:()=>boolean,role:()=>number,avatar:()=>Avatar|undefined,wearing:()=>number,hat:()=>number
+ canLaunch:()=>boolean,role:()=>number,avatar:()=>Avatar|undefined,wearing:()=>number,hat:()=>number|undefined
 }
 const icons:Record<Watercraft,string>={
  raft:'<path d="M6 31L58 31L55 38H9Z" fill="#a47745"/><path d="M12 29L12 38M22 29V38M32 29V38M42 29V38M52 29V38" stroke="#f2c38d"/><path d="M12 9L51 29M16 5L13 16" stroke="#8b6541" stroke-width="4"/><path d="M25 30V21H38V30" fill="#e4bb73"/>',

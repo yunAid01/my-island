@@ -26,6 +26,8 @@ import {fishingStoreBlocked,nearFishingStore} from './world/fishing-store.ts'
 import {fishingStore,fishingStoreExterior} from './render/fishing-store.ts'
 import {waterparkReserved,waterparkSwimming,nearWaterparkSlide,waterparkRide,inSwimPose,inSlidePose,waterparkPools} from './world/waterpark.ts'
 import {waterparkFrame} from './render/waterpark.ts'
+import {watercraftRide,watercraftSign} from './render/watercraft-ride.ts'
+import {nearWatercraft} from './world/watercraft-site.ts'
 import {nearSupplies} from './world/shop-crew.ts'
 import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
@@ -160,6 +162,7 @@ const daycare=nursery(home)
 countryStation(home)
 const fishMarket=fishMarketView(home)
 fishingStoreExterior(home)
+watercraftSign(home)
 let fishMarketNext=0
 const crewShops=shopCrewView(home)
 let yardFocus=0
@@ -212,12 +215,17 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(quality.open())return
  if(firPortrait){
   setFir(false)
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
+ }
+ if(boats.inside()){
+  if(chat.key(e))return
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)boats.exit()}else movement.press(e.code)
+  return
  }
  if(gearShop.inside()){
   if(kiosk.open()||chat.key(e))return
@@ -392,6 +400,9 @@ const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:st
  }
 })
 const gearShop=fishingStore(scene,reset,kiosk.showFishing)
+const boats=watercraftRide({state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),reset,notice,
+ canLaunch:()=>tour.trip.where()==='home'&&!flume.busy()&&!gearShop.inside()&&!room.inside()&&!fair.open()&&!city.open()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!angler.busy()&&!studio.working()&&nearWatercraft(players[active].root.position.x,players[active].root.position.z),
+ role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active)})
 function vehicleBusy(){return !!rides.current()||convoy.riding()}
 function equip(host:HTMLElement){
  kiosk.attach(host)
@@ -406,7 +417,7 @@ function equip(host:HTMLElement){
  host.append(story)
 }
 function captureSpot(){
- if(!profile||profile.locked()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
+ if(!profile||profile.locked()||boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
@@ -574,8 +585,13 @@ function frame(){
  const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
- localMap.tick(city.open()||fair.open()||gearShop.inside()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
+ localMap.tick(city.open()||fair.open()||boats.inside()||gearShop.inside()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
  portable.tick()
+ if(boats.inside()){
+  const input=movement.axes(),p=players[active].root
+  if(live)live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
+  boats.frame(renderer,input.x,input.z,dt,t);chat.draw();return
+ }
  if(city.open()){
   roster?.tick()
   city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])
@@ -798,9 +814,10 @@ function frame(){
  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
+ const boatAction=id==='home'&&nearWatercraft(p.position.x,p.position.z)?{label:'파도 보트 클럽',run:()=>{reset();rides.dismount();fun.clear();boats.show()}}:undefined
  const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:'워터슬라이드 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
  action=unavailable?undefined:onWaterpark?waterparkAction:
-  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>{reset();rides.dismount();fun.clear();gearShop.enter(players[active].root)}}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>{reset();rides.dismount();fun.clear();gearShop.enter(players[active].root)}}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??boatAction??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
  if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

@@ -25,6 +25,7 @@ import {barbecueCenter,barbecueSpot} from '../world/barbecue.ts'
 import {shops} from '../world/high-street.ts'
 import {fishingStoreSite,fishingStoreDoor} from '../world/fishing-store.ts'
 import {waterparkGoal} from '../world/waterpark.ts'
+import {watercraftSite} from '../world/watercraft-site.ts'
 import {tailorCenter,tailorSpot} from '../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../world/boksul-yard.ts'
 import {retreatSites} from '../world/retreat-sites.ts'
@@ -68,6 +69,7 @@ const places={
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
  waterpark:{label:'바다 워터파크',ink:'#267a8d'},
+ boatclub:{label:'파도 보트 클럽',ink:'#245f81'},
  fishingStore:{label:'파도 낚시용품점',ink:'#306f77'},
  cafe:{label:shops[0].name,ink:'#874326'},
  furniture:{label:shops[1].name,ink:'#346751'},
@@ -90,6 +92,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'station',...places.station,marker:station,goal:stationDoor},
   {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
+  {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
   {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
