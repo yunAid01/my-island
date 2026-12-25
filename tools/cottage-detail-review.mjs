@@ -6,10 +6,10 @@ const label=process.argv[2]||'candidate'
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid review label')
 const compiled=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {residents} from './src/world/neighbors.ts'
-import {neighborModel} from './src/render/neighbor-model.ts'
+import {residents} from './src/world/residents/roster/neighbors.ts'
+import {neighborModel} from './src/render/residents/visual/neighbor-model.ts'
 import {friend} from './src/render/friends.ts'
-import {visitScene} from './src/render/cottage-visit.ts'
+import {visitScene} from './src/render/residents/home/cottage-visit.ts'
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.append(gl.domElement)
 window.capture=(id,width,height,hour)=>{

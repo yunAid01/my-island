@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gemScene,gemShort} from '../../src/render/fair-gem-board.ts'
-import {boksulCardArt} from '../../src/render/boksul-card-art.ts'
-import {roomFor} from '../../src/render/card-layout.ts'
-import {gemStart,gemPlay,gemLegal,gemCard} from '../../src/world/fair-cards.ts'
+import {gemScene,gemShort} from '../../src/render/cards/rooms/fair-gem-board.ts'
+import {boksulCardArt} from '../../src/render/cards/art/boksul-card-art.ts'
+import {roomFor} from '../../src/render/cards/table/card-layout.ts'
+import {gemStart,gemPlay,gemLegal,gemCard} from '../../src/world/cards/rules/fair-cards.ts'
 const view=(g=gemStart(),mine=true,wins=[])=>({mode:'local',players:[0,1],mine,bot:null,board:{turn:0,by:-1,last:-1,seq:0,wins,scores:[0,0,0,0],gem:g}})
 const draw=(v,play=()=>{},tell)=>gemScene(v,0,[1],roomFor(16/9),v.mine&&!v.board.wins.length?play:undefined,tell)
 const all=s=>[...s.cards,...s.gems].filter(c=>c.mark?.cardMove!==undefined)

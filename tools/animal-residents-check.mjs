@@ -5,9 +5,9 @@ import {mkdir} from 'node:fs/promises'
 // Isolated local renderer and real neighbor menu; no online requests or real saves.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {neighbors} from './src/render/neighbors.ts'
- import {animalResidents} from './src/world/animal-residents.ts'
- import {animalResidentModel} from './src/render/animal-resident-model.ts'
+ import {neighbors} from './src/render/residents/neighbors.ts'
+ import {animalResidents} from './src/world/residents/roster/animal-residents.ts'
+ import {animalResidentModel} from './src/render/residents/visual/animal-resident-model.ts'
  window.setup=(world)=>{
   const scene=new T.Scene()
   scene.background=new T.Color(0xf5efd8)

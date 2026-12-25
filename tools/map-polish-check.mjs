@@ -10,6 +10,7 @@ const baseline=process.argv.includes('--before')
 const root=baseline?'../dot-five-branch-rules/':''
 const [html,bundle]=await Promise.all([readFile(root+'dist/index.html','utf8'),readFile(root+'private/game.txt','utf8')])
 const server=createServer((req,res)=>{
+ if(req.url==='/api/world'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({pilot:false}))}
  if(req.url==='/api/game'){
   const choose=req.headers['x-island-role']==='choose'
   res.setHeader('Content-Type',choose?'application/json':'text/plain')
@@ -23,7 +24,7 @@ await mkdir('.local-only',{recursive:true})
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
-  const page=await browser.newPage({viewport:{width,height}}),errors=[]
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<500}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort())
   await page.routeWebSocket('**',ws=>ws.onMessage(()=>{}))
@@ -39,8 +40,42 @@ try{
   if(!baseline){
    assert.equal(await map.locator('.mapGroup').count(),3)
    const canvas=map.locator('canvas'),dims=await canvas.boundingBox()
-   const marker=compactMapMarkers('home',[...mapGuides('home',0),mainHomeGuide(0)]).find(m=>m.guide.key==='station')
-   await canvas.click({position:{x:marker.u/360*dims.width,y:marker.v/360*dims.height}})
+   const markers=compactMapMarkers('home',[...mapGuides('home',0),mainHomeGuide(0)])
+   if(width>500){
+    const first=markers.find(m=>m.number===1),second=markers.find(m=>m.number===2)
+    const row=map.locator('[data-walk="'+first.guide.key+'"]')
+    const sample=async m=>canvas.evaluate((el,p)=>Array.from(el.getContext('2d').getImageData(Math.round(p.u*2),Math.round((p.v-6)*2),1,1).data),{u:m.u,v:m.v})
+    const before=await sample(first),unrelated=await sample(second)
+    const phase=()=>map.evaluate(el=>el.style.getPropertyValue('--map-glow'))
+    await row.hover()
+    assert.equal(await canvas.getAttribute('data-highlight'),first.guide.key)
+    assert.equal(await row.getAttribute('data-map-highlight'),'true')
+    assert.equal(await sample(second).then(v=>JSON.stringify(v)),JSON.stringify(unrelated))
+    assert.notDeepEqual(await sample(first),before)
+    const start=await phase()
+    await page.waitForFunction(s=>document.querySelector('#isleMap').style.getPropertyValue('--map-glow')!==s,start)
+    await map.screenshot({path:'.local-only/home-map-hover-'+width+'.png'})
+    await page.locator('#isleTitle').hover()
+    assert.equal(await row.getAttribute('data-map-highlight'),'false')
+    assert.equal(await canvas.getAttribute('data-highlight'),'')
+    await row.focus();await page.keyboard.press('Tab')
+    const next=map.locator('[data-walk="'+second.guide.key+'"]')
+    assert.equal(await next.getAttribute('data-map-highlight'),'true')
+    assert.equal(await canvas.getAttribute('data-highlight'),second.guide.key)
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>document.querySelector('#isleMap').style.getPropertyValue('--map-glow')==='0.600')
+    await page.waitForTimeout(240)
+    assert.equal(await phase(),'0.600')
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.locator('#isleClose').focus()
+   }
+   const marker=markers.find(m=>m.guide.key==='station')
+   const position={x:marker.u/360*dims.width,y:marker.v/360*dims.height}
+   if(width<500)await canvas.tap({position})
+   else await canvas.click({position})
+   assert.equal(await canvas.getAttribute('data-highlight'),'station')
+   assert.equal(await map.locator('[data-walk=station]').getAttribute('data-map-highlight'),'true')
+   if(width<500)await map.screenshot({path:'.local-only/home-map-touch-'+width+'.png'})
    assert.equal(await map.locator('#islePicked span').textContent(),'꾸익역')
    assert.equal(await map.locator('#islePicked button').isEnabled(),true)
    await page.click('#isleScale')
