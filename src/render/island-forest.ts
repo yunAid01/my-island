@@ -33,7 +33,7 @@ function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
  })
  const batches=woodKinds[id].map(kind=>{
   const models=poses.filter((_,i)=>trees[i]!.kind===kind)
-  const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.89,side:T.DoubleSide})
+  const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.89,side:T.DoubleSide})
   const mesh=new T.InstancedMesh(islandWood(id,kind),material,models.length)
   mesh.castShadow=mesh.receiveShadow=true
   mesh.name='forest-'+kind

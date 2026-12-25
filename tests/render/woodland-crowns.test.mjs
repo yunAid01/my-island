@@ -62,3 +62,28 @@ test('apple and cherry canopies shade from a dark underside to a warm top',async
   assert.ok((up/nu)/(down/nd)>1.3,kind+' '+((up/nu)/(down/nd)).toFixed(2))
  }
 })
+
+test('every tree family rounds its crown with shared normals instead of flat facets',async()=>{
+ const {Scene}=await import('three')
+ const {woodland}=await import('../../src/render/woodland.ts')
+ const {islandWood}=await import('../../src/render/island-wood.ts')
+ const scene=new Scene()
+ woodland(scene)
+ scene.traverse(o=>{if(o.isMesh)assert.equal(o.material.flatShading,false,o.name)})
+ for(const kind of ['pine','birch','willow','palm']){
+  const g=islandWood('amazon',kind),p=g.getAttribute('position'),n=g.getAttribute('normal'),spots=new Map()
+  for(let i=0;i<p.count;i++){
+   assert.ok(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<.01||kind==='palm',kind)
+   const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*512)).join()
+   spots.set(key,[...spots.get(key)??[],i])
+  }
+  // Coincident vertices on the same side of a leaf light as one surface.
+  let split=0,shared=0
+  for(const spot of spots.values())for(const i of spot)for(const j of spot){
+   if(i>=j)continue
+   const dot=n.getX(i)*n.getX(j)+n.getY(i)*n.getY(j)+n.getZ(i)*n.getZ(j)
+   if(dot>.34){shared++;if(dot<.9)split++}
+  }
+  assert.ok(split<=shared*.12,kind+' visible seams '+split+'/'+shared)
+ }
+})
