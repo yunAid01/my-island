@@ -6,7 +6,8 @@ import type {Region} from '../../../world/terrain.ts'
 import {shoal} from '../../harbor-town/aquarium-fish.ts'
 import {angling,fightReach,type Fight} from '../angling/angling.ts'
 import {laneFor} from '../angling/fishing-view.ts'
-import {farSetting,nearSetting} from './setting.ts'
+import {backdrop} from './backdrop.ts'
+import {banks,farShore,landing} from './setting.ts'
 import {themes} from './themes.ts'
 import {arenaWeather} from './weather.ts'
 import {arenaBed,arenaSky,arenaWater} from './water.ts'
@@ -27,7 +28,7 @@ function stage(region:Region){
  const shoals:ReturnType<typeof shoal>[]=[],school=(spec:typeof fish[number],i:number)=>()=>void shoals.push(shoal(scene,spec,.62,t=>{const a=t*(.17+.05*i)+i*3;return {x:(6.4+2*i)*Math.sin(a),y:-1.1-.3*i,z:-13-4*i+(2.6+i)*Math.cos(a)}},i*4))
  let rod:ReturnType<typeof angling>|undefined
  // One piece a frame, so walking up to the water never stutters.
- const steps=[()=>void scene.add(nearSetting(theme)),()=>void scene.add(farSetting(theme)),...pick.map(school),()=>{rod=angling(scene)}]
+ const steps=[()=>void scene.add(landing(theme)),()=>void scene.add(banks(theme,region)),()=>void scene.add(farShore(theme,region,innerWidth<768)),()=>void scene.add(backdrop(theme)),...pick.map(school),()=>{rod=angling(scene)}]
  const shade=new T.Color(),falling=arenaWeather(scene,region)
  return {scene,steps,rod:(...args:Parameters<ReturnType<typeof angling>>)=>rod!(...args),light(night:number,rain:number){
   // Night darkens towards blue; a shower takes the sun and greys everything.
@@ -58,7 +59,7 @@ export function fishingArena(){
   const place=stages.get(region)!,canvas=renderer.domElement,aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight),tall=aspect<1
   // Low enough to see the far shore, high enough that the fish's lane runs
   // clear above the angler's head from one side to the other.
-  eye.set(tall?.35:1,tall?6.4:5.4,tall?6.6:5.8);look.set(eye.x,tall?-.2:.3,-7.4)
+  eye.set(tall?.35:1,tall?6.4:5.4,tall?6.6:5.8);look.set(eye.x,tall?.3:1.05,-7.4)
   const wide=tall?56:48;steady.fov=wide;steady.aspect=aspect;steady.position.copy(eye);steady.lookAt(look);steady.updateProjectionMatrix();steady.updateMatrixWorld()
   laneFor({x:0,y:deck,z:0,yaw:Math.PI,water:0,distance:reach+fightReach},steady,8)
   // The camera swoops in at the start and kicks a little with every good pull.
