@@ -48,7 +48,10 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #questPages#questPages #questTales{background:${leaf}!important;color:#fffbe8;border-radius:24px;box-shadow:none}
 #questPages#questPages .sheets{background:#fffdf4;border-radius:38px;margin:8px 12px;box-shadow:inset 0 0 0 3px #f3e6c5}
 #questPages#questPages .sheets::before,#questPages#questPages .sheets::after{display:none}
-#questPages#questPages .life-evaluation{border:0;box-shadow:none;border-radius:26px;background:${stone}}
+#questPages#questPages .sheets h3{color:#fffbe8}
+#questPages#questPages .sheets .done h3{color:#604125}
+#questPages#questPages .parts button{border-radius:13px;background:${stone};color:#7a5f49;box-shadow:none}
+#questPages#questPages .parts button[aria-current=true]{background:${leaf};color:#fffbe8}
 #questPages#questPages .nextStop{background:none;border:0;color:#8a7359;text-align:center}
 #avatarPicker#avatarPicker{padding:18px 24px}
 #avatarPicker#avatarPicker .title{padding:0 8px}

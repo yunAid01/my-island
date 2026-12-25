@@ -28,7 +28,7 @@ function rows(items:Criterion[]){
 }
 export function lifeEvaluationSheet(value:LifeEvaluation){
  const {island,room,shared}=value
- return '<details class="life-evaluation"><summary>섬과 집 평가 <span>'+island.stars+'별 · '+room.grade+'</span></summary><div class="life-sheet"><p class="life-caption">나의 생활 기록으로 살펴보는 작은 성장 일지. 보상·차감·입장 제한은 없어요. '+(shared?'이 기기의 공유 섬 기록과 선택한 캐릭터의 수집 기록':'내 계정의 섬 활동 기록')+' 기준이에요. 다른 기기의 친구 기록은 합산하지 않아요.</p><div class="life-heading"><h4>꾸익 섬 기여도</h4><span>'+island.stars+' / 5별</span></div><div class="life-stars" aria-label="'+island.stars+'개 별, 최대 5개">'+Array.from({length:5},(_,i)=>'<span data-lit="'+(i<island.stars)+'">'+star+'</span>').join('')+'</div><ul>'+rows(island.criteria)+'</ul><div class="life-heading"><h4>우리 집 안방</h4><span>'+room.grade+'</span></div><p class="life-caption">기기에 저장된 안방 테마·소품과 실제 가구 배치 기준이에요. 취향은 자유롭게!</p><ul>'+rows(room.criteria)+'</ul></div></details>'
+ return '<section class="life-evaluation" data-part="rating"><h3>섬과 집 평가</h3><span class="life-score">'+island.stars+'별 · '+room.grade+'</span><div class="life-sheet"><p class="life-caption">나의 생활 기록으로 살펴보는 작은 성장 일지. 보상·차감·입장 제한은 없어요. '+(shared?'이 기기의 공유 섬 기록과 선택한 캐릭터의 수집 기록':'내 계정의 섬 활동 기록')+' 기준이에요. 다른 기기의 친구 기록은 합산하지 않아요.</p><div class="life-heading"><h4>꾸익 섬 기여도</h4><span>'+island.stars+' / 5별</span></div><div class="life-stars" aria-label="'+island.stars+'개 별, 최대 5개">'+Array.from({length:5},(_,i)=>'<span data-lit="'+(i<island.stars)+'">'+star+'</span>').join('')+'</div><ul>'+rows(island.criteria)+'</ul><div class="life-heading"><h4>우리 집 안방</h4><span>'+room.grade+'</span></div><p class="life-caption">기기에 저장된 안방 테마·소품과 실제 가구 배치 기준이에요. 취향은 자유롭게!</p><ul>'+rows(room.criteria)+'</ul></div></section>'
 }
 export function lifeMilestoneSheet(value:LifeEvaluation){
  const {earned,total,tracks}=value.milestones
@@ -37,17 +37,11 @@ export function lifeMilestoneSheet(value:LifeEvaluation){
   const progress=t.next?Math.min(100,t.value/t.next.target*100):100
   return '<section class="life-track-entry"><div class="life-heading"><h4>'+t.name+'</h4><span>현재 '+t.value+t.unit+'</span></div><div class="life-track"><i style="width:'+progress+'%"></i></div><ol>'+t.steps.map(s=>'<li data-earned="'+s.earned+'">'+mark+'<strong>'+s.title+'</strong><small>'+s.target+t.unit+' · '+(s.earned?'달성':'미달성')+'</small></li>').join('')+'</ol><p class="life-caption">'+(t.next?'다음 목표: '+t.next.title+' · '+(t.next.target-t.value)+t.unit+' 남음. '+t.tip:'이 수첩의 모든 도장을 모았어요. 천천히 더 즐겨도 좋아.')+'</p></section>'
  })
- return '<details class="life-evaluation life-journey"><summary>오래오래 생활기록 <span>'+earned+' / '+total+' 도장</span></summary><div class="life-sheet"><p class="life-caption">쉬었다 돌아와도 괜찮아. 매일 접속하거나 정해진 시간에 할 필요 없이, 저장된 기록만으로 도장이 표시돼요. 별도 보상은 없어요.</p>'+lines.join('')+'</div></details>'
+ return '<section class="life-evaluation life-journey" data-part="journey"><h3>오래오래 생활기록</h3><span class="life-score">'+earned+' / '+total+' 도장</span><div class="life-sheet"><p class="life-caption">쉬었다 돌아와도 괜찮아. 매일 접속하거나 정해진 시간에 할 필요 없이, 저장된 기록만으로 도장이 표시돼요. 별도 보상은 없어요.</p>'+lines.join('')+'</div></section>'
 }
 export const lifeEvaluationStyle=`
-#questPages .life-evaluation{margin-bottom:14px;border:2px solid #bb9360;border-radius:14px;background:#fff4d6;box-shadow:0 3px #d9bf8a}
-#questPages .life-evaluation summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:9px 11px;font-weight:800;cursor:pointer;color:#285f4b;list-style:none}
-#questPages .life-evaluation summary::-webkit-details-marker{display:none}
-#questPages .life-evaluation summary:after{content:"+";color:#9d673e;font-size:19px}
-#questPages .life-evaluation[open] summary:after{content:"−"}
-#questPages .life-evaluation summary:focus-visible{outline:3px solid #ed7258;outline-offset:2px}
-#questPages .life-evaluation summary span{margin-left:auto;color:#846240;font-size:12px}
-#questPages .life-sheet{padding:10px;border-top:2px dashed #dbaf77;color:#593f32}
+#questPages .life-score{float:right;margin-top:-27px;color:#846240;font-size:13px;font-weight:800}
+#questPages .life-sheet{padding:12px 0 0;color:#593f32}
 #questPages .life-caption{font-size:12px;line-height:1.55;color:#725b40;margin:0 0 8px}
 #questPages .life-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:10px 0 6px;border-bottom:2px solid #d2bd8e}
 #questPages .life-heading h4{font-size:16px;color:#246956;margin:0 0 3px;font-weight:900}
@@ -74,5 +68,5 @@ export const lifeEvaluationStyle=`
 #questPages .life-journey ol li[data-earned=true] svg{opacity:1;filter:drop-shadow(0 2px #bfa179)}
 #questPages .life-journey ol li strong{font-size:11px;color:#685339;white-space:normal;line-height:1.25}
 #questPages .life-journey ol li small{font-size:10px;line-height:1.2;margin:0}
-@media(max-width:410px){#questPages .life-sheet{padding:7px}#questPages .life-evaluation summary{padding:8px;font-size:13px}#questPages .life-heading h4{font-size:14px}}
+@media(max-width:410px){#questPages .life-heading h4{font-size:14px}}
 `

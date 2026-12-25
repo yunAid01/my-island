@@ -419,7 +419,6 @@ try{
   assert.equal(await page.getAttribute('[data-item=pumpkin]','aria-pressed'),'true')
   await page.click('#ownedOnly')
   assert.equal(await page.locator('#fishBook [data-count="0"]').count(),0)
-  await page.click('.harborBook summary')
   await page.waitForSelector('.stampPage .stamp')
   assert.equal(await page.locator('.stampPage .stamp').count(),9)
   await page.click('[data-tool="rod"]')

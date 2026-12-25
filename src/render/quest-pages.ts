@@ -1,6 +1,7 @@
 import type {questProgress} from '../world/hourly-quests.ts'
 import {residentName} from '../world/community.ts'
 import {ids,names} from '../world/terrain.ts'
+import {riseOnScroll} from './scroll-reveal.ts'
 import {lifeEvaluationSheet,lifeMilestoneSheet,lifeEvaluationStyle,type LifeEvaluation} from './life-evaluation.ts'
 
 type Entries=ReturnType<typeof questProgress>
@@ -24,7 +25,10 @@ const paper=`
 #questPages h3{display:table;position:relative;color:#fff9ee;background:#26796a;font-size:15px;font-weight:800;padding:4px 15px;transform:rotate(-1deg);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,1% 100%,4% 53%)}
 #questPages .active h3{background:#b54c3a}
 #questPages .done h3{color:#604125;background:#ffcf77}
-#questPages section+section{margin-top:18px}
+#questPages .parts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 14px 2px;flex:none}
+#questPages .parts button{min-height:40px;padding:6px 13px;font-size:13.5px;white-space:nowrap}
+#questPages .sheets>section{scroll-margin-top:6px}
+#questPages section+section{margin-top:22px}
 #questPages article{display:grid;grid-template-columns:53px 1fr;align-items:start;gap:11px;padding:15px 0 11px}
 #questPages article+article{border-top:2px dashed #dabf98}
 #questPages .stampArt{display:block;background:#fbe7b3;border:2px solid #fffaef;outline:1.5px dashed #bc8858;border-radius:5px;transform:rotate(-5deg);margin:5px 2px}
@@ -107,12 +111,14 @@ export function questPages(){
  panel.id='questPages'
  panel.setAttribute('aria-labelledby','questHeading')
  panel.innerHTML=`<div class="cover">${stamps[0]}<div><h2 id="questHeading">부탁 수첩</h2><p></p></div><button type="button">닫기</button></div>
- <div class="sheets" tabindex="0" role="region" aria-label="주민별 부탁 내역"></div>
+ <nav class="parts" aria-label="분류별로 보기"></nav>
+ <div class="sheets" tabindex="0" role="region" aria-label="부탁과 생활 기록"></div>
  <div class="nextStop"><span>주민마다 한 시간에 한 번씩 받을 수 있어. 받은 부탁은 사라지지 않아. 시간은 한국 기준이야.</span><button type="button">주민 만나기</button></div>`
  document.head.append(style)
  document.body.append(panel)
  const summary=panel.querySelector('p')!
  const sheets=panel.querySelector<HTMLElement>('.sheets')!
+ const parts=panel.querySelector<HTMLElement>('.parts')!
  const visit=panel.querySelector<HTMLButtonElement>('.nextStop button')!
  panel.querySelector('button')!.onclick=()=>panel.close()
  visit.onclick=()=>{
@@ -124,13 +130,28 @@ export function questPages(){
   const r=panel.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
  }
- let timer:number|undefined
- panel.onclose=()=>{if(!panel.open)window.clearInterval(timer)}
+ let timer:number|undefined,stopRise=()=>{},jump=0
+ // The tabs only point: everything stays on one page to scroll through.
+ const sections=()=>Array.from(sheets.querySelectorAll<HTMLElement>('[data-part]'))
+ const mark=(part?:string)=>{for(const b of parts.querySelectorAll('button')){const on=b.dataset.to===part;if(on&&b.getAttribute('aria-current')!=='true'&&parts.scrollWidth>parts.clientWidth)parts.scrollTo({left:b.offsetLeft-parts.offsetLeft-60});b.setAttribute('aria-current',String(on))}}
+ function follow(){
+  if(Date.now()<jump)return
+  const all=sections(),top=sheets.getBoundingClientRect().top+70,end=sheets.scrollTop+sheets.clientHeight>=sheets.scrollHeight-4
+  mark((end&&sheets.scrollTop>4?all.at(-1):all.filter(e=>e.getBoundingClientRect().top<=top).at(-1)??all[0])?.dataset.part)
+ }
+ sheets.onscroll=follow
+ parts.onclick=e=>{
+  const to=(e.target as HTMLElement).closest('button')?.dataset.to,goal=sections().find(s=>s.dataset.part===to)
+  if(!goal)return
+  jump=Date.now()+650;mark(to)
+  sheets.scrollTo({top:goal.getBoundingClientRect().top-sheets.getBoundingClientRect().top+sheets.scrollTop-10,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ }
+ panel.onclose=()=>{if(!panel.open){window.clearInterval(timer);stopRise()}}
  function show(read:(now:number)=>Entries|undefined,evaluation?:LifeEvaluation){
   if(panel.open)return
   const residents=document.getElementById('residents')
   visit.hidden=!residents||!residents.getClientRects().length||getComputedStyle(residents).visibility!=='visible'
-  let last='',ordered:Entries=[]
+  let last='',ordered:Entries=[],fresh=true
   function paint(){
    const now=Date.now(),list=read(now)
    if(!list){panel.close();return}
@@ -147,23 +168,23 @@ export function questPages(){
    summary.textContent='진행 중 '+active.length+'건 · 보상 대기 '+ready.length+'건'
    function group(css:string,title:string,rows:Entries){
     if(!rows.length)return ''
-    return '<section class="'+css+'"><h3>'+title+' · '+rows.length+'</h3>'+
+    return '<section class="'+css+'" data-part="'+css+'"><h3>'+title+' · '+rows.length+'</h3>'+
      rows.map(q=>entry(q,now,pendingLetters.some(p=>p.from!==q.from&&(p.recipient===undefined||p.recipient===q.from)))).join('')+'</section>'
    }
    const first=active.length||ready.length?'':`<div class="first">${welcome}
     <b>${done.length?'부탁을 모두 마쳤어!':'누구의 부탁을 들어줄까?'}</b>
     꾸익 섬의 주민 메뉴에서 친구에게 인사하고 ‘부탁 받기’를 눌러 봐. 다른 섬에서도 마을 주민과 이야기하면 부탁을 받을 수 있어.</div>`
-   const wasOpen=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')?.open??false
-   const journeyOpen=sheets.querySelector<HTMLDetailsElement>('.life-journey')?.open??false
-   sheets.innerHTML=(evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')+first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)
-   const rating=sheets.querySelector<HTMLDetailsElement>('.life-evaluation')
-   if(rating)rating.open=wasOpen
-   const journey=sheets.querySelector<HTMLDetailsElement>('.life-journey')
-   if(journey)journey.open=journeyOpen
+   const kept=sheets.scrollTop
+   sheets.innerHTML=first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)+(evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')
+   const names:Record<string,string>={ready:'보상 '+ready.length,active:'할 일 '+active.length,done:'기다리기 '+done.length,rating:'섬·집 평가',journey:'생활 도장'}
+   parts.innerHTML=sections().map(s=>'<button type="button" data-to="'+s.dataset.part+'">'+names[s.dataset.part!]+'</button>').join('')
+   stopRise()
+   if(fresh)stopRise=riseOnScroll(sheets,sheets.querySelectorAll('article,.life-sheet>ul>li,.life-track-entry,.life-stars'))
+   fresh=false;sheets.scrollTop=kept;follow()
   }
   paint()
   panel.showModal()
-  sheets.scrollTop=0
+  sheets.scrollTop=0;follow()
   window.clearInterval(timer)
   timer=window.setInterval(paint,1000)
  }

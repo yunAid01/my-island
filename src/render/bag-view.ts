@@ -22,7 +22,7 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   '<div class="shelfTitle supplyGroups" role="group" aria-label="창고 물건 분류"></div>'+
   '<div class="itemSlots"></div><div class="stockHint" aria-live="polite"></div>'+
   '<div class="animalKit"><h3>펫 장비</h3>'+['자석','망치','복주머니'].map((name,i)=>'<span>'+charms[i]+name+' <b>'+s.gear[i]+'</b></span>').join('')+'</div>'+
-  '<details class="harborBook"><summary>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></summary><div class="stampPage"></div></details>'
+  '<section class="harborBook"><h4>항구 배지 <b>'+s.badges.length+' / '+ids.length+'</b></h4><div class="stampPage"></div></section>'
  host.append(sheet)
  const slots=sheet.querySelector<HTMLElement>('.itemSlots')!
  slots.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,72px),1fr))'
@@ -89,11 +89,8 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
   redraw()
  }
  owned.onclick=()=>draw(owned.getAttribute('aria-pressed')!=='true')
- const album=sheet.querySelector('details')!
  const page=sheet.querySelector<HTMLElement>('.stampPage')!
- album.ontoggle=()=>{
-  if(!album.open||page.childElementCount)return
-  ids.forEach((id,i)=>{
+ ids.forEach((id,i)=>{
    const owned=s.badges.includes(id),entry=stores[id]
    const stamp=document.createElement('div')
    stamp.className=owned?'stamp earned':'stamp'
@@ -102,6 +99,4 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
    if(ctx){ctx.scale(.2,.2);drawCrest(ctx,id)}
    page.append(stamp)
   })
-  album.scrollIntoView({block:'nearest'})
- }
 }

@@ -160,7 +160,12 @@ export const pocketStyle=`
 #fishBook .warehouse{border:0;margin:0;padding:0}
 #fishBook .warehouse>.animalKit{border:0;background:#f7eed6;border-radius:20px;padding:9px 16px}
 #fishBook .harborBook{margin-top:9px}
-#fishBook summary{background:#f7eed6;border-radius:13px}
+#fishBook :is(.harborBook,.relicShelf) h4{margin:0 0 8px;padding:10px 14px;background:#f7eed6;border-radius:13px;font-size:14px}
+#fishBook .harborBook h4 b{float:right}
+#fishBook .relicShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-top:10px}
+#fishBook .relicShelf h4{grid-column:1/-1;margin:0}
+#fishBook#fishBook .relicShelf button{min-height:44px;padding:9px 13px;border-radius:13px;background:#fffdf4;color:#5d4233;box-shadow:inset 0 0 0 2px #f0e1bd,0 2px 0 #dfcba0;font-size:13.5px;font-weight:800;text-align:left;text-decoration:none}
+#fishBook#fishBook .relicShelf button[aria-pressed=true]{background:#e0f1d8;color:#205e4c;box-shadow:inset 0 0 0 2px #1f7d69,0 2px 0 #125445}
 @media(max-width:720px){
  #fishBook{border-radius:42px}
  #fishBook .bagTop{padding:14px 20px 6px}
