@@ -264,11 +264,12 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   const side=(p.x-group.x)*nx+(p.z-group.z)*nz<0?-1:1,along=((p.x-group.x)*nz-(p.z-group.z)*nx)*side>0?-1:1
   const turn=.12*along,x=side*nx,z=side*nz
   sceneView={x:x*Math.cos(turn)+z*Math.sin(turn),z:z*Math.cos(turn)-x*Math.sin(turn)}
-  ear.start(group.members,overheard(group.members,group.cycle,connections?.stage(group.members)))
+  ear.start(group.members,connections?.listen(group.members,group.cycle)??overheard(group.members,group.cycle))
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles:readonly number[]=[]){
-  occupied=animals?new Set():new Set([...occupiedRoles,profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])].flatMap(role=>role===2?[3]:role===3?[4]:[]))
+  occupied.clear();if(!animals)for(const role of [...occupiedRoles,profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])])if(role===2||role===3)occupied.add(role+1)
+  if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!animals)
   siru.root.visible=false

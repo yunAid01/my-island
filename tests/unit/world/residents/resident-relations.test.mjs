@@ -25,3 +25,29 @@ test('a greeting is actor-bound and expires at seven days, no fabricated yesterd
  assert.equal(priorGreeting(logs,'a','kang',start+7*864e5+1),undefined)
  assert.equal(priorGreeting(logs,'a','kang',start),undefined)
 })
+
+test('all ten pairs have more than one appropriate script at each relevant stage',async()=>{
+ const {overheard}=await import('../../../../src/world/residents/dialogue/resident-chatter.ts')
+ for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){
+  for(const stage of [initialStage(a,b),3]){
+   const first=overheard([a,b],7,stage),second=overheard([a,b],7,stage,1)
+   assert.notDeepEqual(first.slice(0,-1),second.slice(0,-1))
+   if(stage===0)assert.notDeepEqual(first,overheard([a,b],7,3))
+  }
+ }
+})
+test('world-scoped browser records survive controller replacement and avoid repeat eavesdropping',async()=>{
+ const {residentConnections}=await import('../../../../src/render/residents/dialogue/resident-connections.ts')
+ const {selectGuestStorage}=await import('../../../../src/render/island-storage.ts')
+ const old=globalThis.localStorage,cache=new Map()
+ globalThis.localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
+ try{
+  selectGuestStorage(0,'kkuik')
+  const c=residentConnections(),group=[{members:[0,3]}]
+  assert.notDeepEqual(c.listen(group[0].members,7),c.listen(group[0].members,7))
+  c.observe(group,1700000000000);c.observe(group,1700000001000)
+  assert.equal(residentConnections().stage(group[0].members),1)
+  selectGuestStorage(0,'gang-park-park-min')
+  assert.equal(residentConnections().stage(group[0].members),0)
+ }finally{globalThis.localStorage=old;selectGuestStorage(0,'kkuik')}
+})
