@@ -154,6 +154,27 @@ export function friend(scene:T.Scene,park:boolean){
    arms[i]!.rotation.x=-1.77*pose
    arms[i]!.rotation.z=(i?1:-1)*(.25+pose*.29)
   })
+ },swim(t:number,moving:boolean,shallow=false){
+  held.hide();tasting?.hide();seated.rig.visible=false
+  arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
+  releaseStride()
+  const stroke=t*(moving?5.5:2.6),bob=.045*Math.sin(stroke*2)
+  body.rotation.set(shallow?.38:1.17,.08*Math.sin(stroke),.06*Math.sin(stroke))
+  body.position.set(0,shallow?.20+bob:.57+bob,0)
+  head.position.y=1.39;head.rotation.set(shallow?-.32:-1.12,0,.05*Math.sin(stroke))
+  dress(t,false)
+  arms.forEach((arm,i)=>{
+   const phase=stroke+i*Math.PI,side=i?1:-1
+   arm.position.set(side*.377,.81,0)
+   arm.rotation.set(-1.3+1.02*Math.sin(phase),.22*Math.cos(phase),side*(.5+.48*Math.cos(phase)))
+  })
+  limbs.forEach((limb,i)=>{limb.neutral();legs[i]!.rotation.x=.32*Math.sin(stroke*1.7+i*Math.PI)})
+ },slide(t:number){
+  held.hide();releaseStride();dress(t,false)
+  body.rotation.x=-.36;body.position.y=.22
+  head.rotation.x=.08
+  arms.forEach((arm,i)=>{arm.rotation.set(-1.55,0,(i?1:-1)*.38)})
+  legs.forEach(leg=>leg.rotation.x=-1.10)
  },landPose(...args:Parameters<typeof land>){
   prepareRide(args[2])
   land(...args)

@@ -1,4 +1,5 @@
 import {portStall} from './port-stall.ts'
+import {waterparkView} from './waterpark.ts'
 import {approachHeight} from '../world/rail-profile.ts'
 import {islandBanner} from './island-banner.ts'
 import {promenade} from './promenade.ts'
@@ -89,6 +90,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  }
  portStall(port,id,seed)
  batch(g)
+ if(id==='home')waterparkView(parent)
  if(id==='moon'||id==='home'){
   const base=group(parent,x/span,y/rise,start/span)
   base.scale.set(1/span,1/rise,1/span)

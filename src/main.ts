@@ -24,6 +24,8 @@ import {fishMarketView} from './render/fish-market.ts'
 import {fishMarketBlocked,nearFishMarket} from './world/fish-market.ts'
 import {fishingStoreBlocked,nearFishingStore} from './world/fishing-store.ts'
 import {fishingStore,fishingStoreExterior} from './render/fishing-store.ts'
+import {waterparkReserved,waterparkSwimming,nearWaterparkSlide,waterparkRide,inSwimPose,inSlidePose,waterparkPools} from './world/waterpark.ts'
+import {waterparkFrame} from './render/waterpark.ts'
 import {nearSupplies} from './world/shop-crew.ts'
 import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
@@ -199,7 +201,7 @@ const picker=avatarPicker(()=>choices.get(active)??'default',key=>{
  notice(saved?'새 모습으로 산책하자!':'이번 산책에만 적용했어.')
 },reset,()=>active)
 const school=yardVisitors(companions,!!live,active,reset)
-const clock=new T.Clock()
+const clock=new T.Clock(),flume=waterparkRide()
 const movement=movementInput(el('pad'),el('knob'),window)
 function reset(){movement.reset()}
 const jumps=[-Infinity,-Infinity]
@@ -210,7 +212,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(quality.open())return
  if(firPortrait){
@@ -343,7 +345,7 @@ function scenery(x:number,z:number){
 const rides=garage({state:studio.state,save:studio.save,active:()=>active,locked:()=>!!profile?.locked(),notice,reset,
  canMount:kind=>{
   const {x,z}=players[active].root.position
-  return clearance(tour.trip.where(),tour.trip.seed(),x,z,kind,scenery)&&!walks.busy()&&!studio.working()&&!angler.busy()
+  return !(tour.trip.where()==='home'&&waterparkReserved(x,z))&&clearance(tour.trip.where(),tour.trip.seed(),x,z,kind,scenery)&&!walks.busy()&&!studio.working()&&!angler.busy()
  }})
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
@@ -404,7 +406,7 @@ function equip(host:HTMLElement){
  host.append(story)
 }
 function captureSpot(){
- if(!profile||profile.locked()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
+ if(!profile||profile.locked()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
@@ -679,7 +681,7 @@ function frame(){
  if(sailing||tour.visible()||walks.busy()){
   for(const i of [0,1]){rides.dismount(i);mounts[i]!(undefined,t,0)}
  }
- if(task.action||playing.action||strike||angler.busy()||effect.fall||t-jumps[active]!<airtime)rides.dismount()
+ if(task.action||playing.action||strike||angler.busy()||effect.fall||t-jumps[active]!<airtime||id==='home'&&waterparkReserved(me.position.x,me.position.z))rides.dismount()
  if(!live&&fun.dance(active,sharedSeconds))rides.dismount(1-active)
  const vehicle=rides.current()
  convoy.tick(t,id,tour.trip.seed(),!sailing&&!tour.visible()&&!walks.busy()&&!task.action&&!playing.action&&!strike&&!angler.busy()&&!effect.fall&&t-jumps[active]!>=airtime&&!skewer)
@@ -777,7 +779,8 @@ function frame(){
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
  const unavailable=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
- shortcut=unavailable?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
+ const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
+ shortcut=unavailable||onWaterpark?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
  quick.hidden=!shortcut
  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
  const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tour.visible())
@@ -795,7 +798,8 @@ function frame(){
  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
- action=unavailable?undefined:
+ const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:'워터슬라이드 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
+ action=unavailable?undefined:onWaterpark?waterparkAction:
   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>{reset();rides.dismount();fun.clear();gearShop.enter(players[active].root)}}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
@@ -818,9 +822,11 @@ function frame(){
  // The walking step already uses the shared scenery predicate on both axes.
  const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
  if(!walks.busy()&&!blocked&&(live||convoy.driving()||tour.trip.solo()>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
+ const slidePoint=id==='home'?flume.step(t,active):undefined
+ if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
  const speed=rooted?0:Math.min(1,Math.hypot(x,z))
  const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
- if(speed>.04&&moved>.0001){
+ if(!slidePoint&&speed>.04&&moved>.0001){
   const turn=Math.atan2(x,z)-p.rotation.y
   p.rotation.y+=wrapHeading(turn)*(1-Math.exp(-elapsed*26))
  }
@@ -852,12 +858,16 @@ function frame(){
  if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))
  convoy.draw(t)
+ if(id==='home'){
+  players.forEach((actor,i)=>{const q=actor.root.position;if(i===active&&slidePoint&&!slidePoint.climb)actor.slide(t);else if(inSwimPose(q.x,q.y,q.z))actor.swim(t,i===active?moved>.001:walked[i]!>.001,q.x>waterparkPools[1].left);else if(inSlidePose(q.x,q.y,q.z))actor.slide(t)})
+  waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})))
+ }
  const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
  const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
  residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot)
  const port=harbor(id,tour.trip.seed())
- const floor=(x:number,z:number)=>scenery(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
+ const floor=(x:number,z:number)=>scenery(x,z)||id==='home'&&waterparkSwimming(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
  movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
  school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
