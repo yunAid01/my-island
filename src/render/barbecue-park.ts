@@ -8,7 +8,7 @@ import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 
 type Point=[number,number,number]
-const oak=0x8b4b32,cider=0xc57339,honey=0xe9a656,gold=0xffbd3f,cream=0xfff0cf
+const oak=0x8b4b32,cider=0xc57339,honey=0xe9a656,gold=0xffbd3f,brass=0xd6a05a,cream=0xfff0cf
 const red=0xda373c,berry=0x9c2437,ink=0x27343b,iron=0x4a555e,steel=0xbac7ca,teal=0x128373
 const soft=new RoundedBoxGeometry(1,1,1,1,.09),flat=new T.BoxGeometry()
 const bulb=new T.DodecahedronGeometry(1),bolt=new T.CylinderGeometry(1,1,1,10)
@@ -162,6 +162,19 @@ function hearth(frame:T.Group,coals:T.Group){
   shape(heat,bulb,c,x,.977,z,.129,.094,.116)
  }
  for(let i=-7;i<=7;i++)block(p,steel,i*.097,1.108,0,.034,.044,1.011)
+ // The front ledge mounts to the hearth rather than floating over the grating.
+ const ledge=group(p,.03,0,.895)
+ for(const side of [-1,1]){
+  block(ledge,iron,side*.29,.862,-.137,.069,.132,.38)
+  block(ledge,steel,side*.29,.937,-.02,.053,.09,.25)
+ }
+ block(ledge,oak,0,.988,0,.77,.065,.292)
+ block(ledge,cream,0,1.021,0,.729,.028,.248)
+ for(const side of [-1,1])block(ledge,brass,side*.362,1.047,0,.035,.052,.265)
+ // Small sauce brush remains on the near edge, in reach of the cook.
+ block(ledge,honey,.18,1.056,.075,.24,.035,.045)
+ block(ledge,iron,.054,1.056,.075,.052,.033,.06)
+ for(let i=-2;i<=2;i++)block(ledge,0xcd9c55,-.002,1.056,.075+i*.011,.089,.022,.009)
 }
 
 // Build each recipe around the bamboo axis. Three servings share one draw.
@@ -211,6 +224,24 @@ function servings(id:Skewer['id']){
  return mesh
 }
 
+
+// The tip is the origin. Two steel arms taper towards a riveted spring grip.
+// Bake the whole utensil once; its transform follows the existing flip cue.
+function cookingTongs(){
+ const model=new T.Group()
+ for(const sign of [-1,1]){
+  const arm=block(model,steel,sign*.05,0,.3,.024,.024,.41)
+  arm.rotation.y=-sign*.10
+  block(model,0x95a7ae,sign*.073,.002,.072,.042,.029,.14).rotation.y=-sign*.18
+  for(let i=0;i<3;i++)block(model,iron,sign*.05,.002,.026+i*.038,.027,.019,.021)
+  block(model,honey,sign*.028,.004,.438,.042,.041,.19)
+ }
+ const hinge=shape(model,bolt,brass,0,.006,.53,.044,.024,.044)
+ hinge.rotation.x=.08
+ const tool=bake(model,'tongs')
+ if(tool.material instanceof T.MeshStandardMaterial){tool.material.roughness=.53;tool.material.metalness=.13}
+ return tool
+}
 export function barbecuePark(home:T.Object3D,x:number,z:number){
  const root=group(home,x/span,0,z/span)
  root.scale.set(1/span,1/rise,1/span)
@@ -222,7 +253,9 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
  const food={fish:servings('fish'),meat:servings('meat'),shrimp:servings('shrimp'),mushroom:servings('mushroom')}
  const trays=Object.values(food)
  const heat=bake(coals,'coals',true),bulbs=bake(light,'lamps',true)
- root.add(bake(frame,'deck'),bulbs,heat,...trays)
+ const tongs=cookingTongs()
+ const toolRest=new T.Vector3(pitX-.29,1.062,pitZ+.879)
+ root.add(bake(frame,'deck'),bulbs,heat,...trays,tongs)
  const trail=new T.CatmullRomCurve3([
   new T.Vector3(0,0,0),new T.Vector3(-.083,.21,.051),new T.Vector3(.06,.47,0),
   new T.Vector3(.19,.675,-.037),new T.Vector3(.116,.89,0)
@@ -265,8 +298,14 @@ export function barbecuePark(home:T.Object3D,x:number,z:number){
   sparks.visible=phase==='grilling'||phase==='ready'
   if(!grill?.flipped||phase==='idle')flipAt=undefined
   else flipAt??=t
-  if(phase==='idle')return
   const turn=flipAt===undefined?0:still?1:Math.min(1,Math.max(0,(t-flipAt)/.36))
+  // Only the visible flip cue moves the tool; no timer, save, or consumption rule.
+  const reach=phase==='grilling'&&turn>0&&turn<1?Math.sin(pi*turn)**.72:0
+  tongs.position.set(toolRest.x+(pitX-toolRest.x)*reach,
+   toolRest.y+(1.31+.113*Math.sin(pi*turn)-toolRest.y)*reach,
+   toolRest.z+(pitZ+.18-toolRest.z)*reach)
+  tongs.rotation.set(-.15*reach,pi/2*(1-reach),-.09*reach)
+  if(phase==='idle')return
   for(let i=0;i<skewers.count;i++){
    const offset=skewers.count===1?0:i-1
    pose.position.set(offset*.401,.113*Math.sin(pi*turn),0)
