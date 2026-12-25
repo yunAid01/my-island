@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {box,group,oval} from './toys.ts'
 import {terrace,terraceElevation} from '../world/harbor-terrace.ts'
+import {clubGangway} from '../world/watercraft-site.ts'
 const ivory=0xf8eed8,limestone=0xe8d8bd,shaded=0xcbb99d,blue=0x3678b6,blueDark=0x285b93
 const tint=[0xf6ecd9,0xfff5e5,0xe9dfc9,0xf0e4cf]
 const p=terrace
@@ -42,7 +43,8 @@ export function westHarborTerrace(port:T.Group){
  rail(-8.66,p.back+.15,-8.66,15.86)
  rail(-8.66,18.43,-8.66,p.front-.12)
  rail(-8.66,p.back+.15,-2.15,p.back+.15)
- rail(-8.66,p.front-.12,-2.15,p.front-.12)
+ rail(-8.66,p.front-.12,clubGangway.left,p.front-.12)
+ rail(clubGangway.right,p.front-.12,-2.15,p.front-.12)
  // A low stone overlook marker, planters on the nonwalking railing strip.
  for(const z of [15.05,19.23]){
   const x=-8.63,h=terraceElevation(x)

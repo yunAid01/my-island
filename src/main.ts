@@ -490,7 +490,7 @@ const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,choices,tailor,companions,school,roster,convoy,tables,angler,chat,movement})
 const drawInteriorFrame=interiorFrame({newTown,renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement})
-const resolveActions=nearbyActions({newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
+const resolveActions=nearbyActions({newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat:boats.show,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live})
 const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge}),partnerMotion=peerMotion()
 function frame(){

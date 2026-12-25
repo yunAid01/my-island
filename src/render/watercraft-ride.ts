@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,waterBounds,watercraftSwell,watercraftStart,steerWatercraft,type Watercraft,type WatercraftKit} from '../world/watercraft.js'
-import {watercraftSite} from '../world/watercraft-site.ts'
+import {clubGangway} from '../world/watercraft-site.ts'
 import {harbor,span,rise} from '../world/harbor.ts'
 import type {Avatar} from '../world/avatar.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
@@ -23,7 +23,7 @@ const cylinder=new T.CylinderGeometry(1,1,1,12)
 // A small, original boat-club sign mounted on the lookout railing strip.
 // No new obstruction or shore walk tile is introduced.
 export function watercraftSign(home:T.Object3D){
- const port=harbor('home',0),root=group(home,watercraftSite.x/span,(port.y+.84)/rise,(port.start+19.65)/span)
+ const port=harbor('home',0),root=group(home,(clubGangway.right+.27)/span,(port.y+.84)/rise,(port.start+19.65)/span)
  root.scale.set(1/span,1/rise,1/span);root.rotation.y=Math.PI
  root.name='watercraft-club'
  box(root,0x314b59,0,.56,0,.12,1.12,.13)
@@ -143,7 +143,7 @@ export function watercraftRide(host:Host){
  document.body.append(panel)
  const list=panel.querySelector<HTMLElement>('.watercraft-list')!,wallet=panel.querySelector('output')!,launch=panel.querySelector<HTMLButtonElement>('[data-launch]')!
  const hud=document.createElement('div');hud.id='watercraftHud';hud.hidden=true
- hud.innerHTML='<div class="water-banner"><div><b></b><small>방향키 또는 조이스틱 · 부표 안에서만 이동</small></div><button>항구로 돌아가기</button></div>'
+ hud.innerHTML='<div class="water-banner"><div><b></b><small>방향키 또는 조이스틱 · 부표 안에서만 이동</small></div><button>내리기 · 항구</button></div>'
  game.append(hud)
  const label=hud.querySelector('b')!,leave=hud.querySelector('button')!
  let stage:ReturnType<typeof seaStage>|undefined,camera=new T.PerspectiveCamera(42,1,.15,150),active=false
