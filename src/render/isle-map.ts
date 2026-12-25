@@ -152,21 +152,52 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
  }
  return labels
 }
-function drawGuides(c:CanvasRenderingContext2D,labels:ReturnType<typeof guideLabels>){
- const paper='#fff5d8'
- c.save()
- c.lineCap='round'
- for(const {u,v,pin,guide} of labels){
-  c.beginPath();c.moveTo(pin.u,pin.v);c.lineTo(u,v)
-  c.strokeStyle=paper;c.lineWidth=4;c.stroke()
-  c.strokeStyle=guide.ink;c.lineWidth=1.6;c.stroke()
-  dot(c,pin.u,pin.v,5,paper);dot(c,pin.u,pin.v,3.5,guide.ink)
- }
- c.textAlign='center';c.textBaseline='middle';c.font='800 12px system-ui,sans-serif'
- for(const {u,v,w,h,guide} of labels){
-  c.beginPath();c.roundRect(u-w,v-h,2*w,2*h,9)
-  c.fillStyle=paper;c.fill();c.strokeStyle=guide.ink;c.lineWidth=1.4;c.stroke()
-  c.fillStyle=guide.ink;c.fillText(guide.label,u,v+.5)
+const guideGroups=[
+ {name:'생활 · 상점',ink:'#426d50',keys:['myHome','villa','cafe','furniture','tailor','nursery','house','plot']},
+ {name:'놀이 · 명소',ink:'#996449',keys:['waterpark','stage','barbecue','botta','fir','landmark','arena','forge']},
+ {name:'이동 · 해변',ink:'#326d85',keys:['station','fishingStore','boatclub','garage','angler','port']},
+ {name:'주민 · 방문',ink:'#786691',keys:[]}
+]
+export function groupGuides(guides:Guide[]){
+ const group=(g:Guide)=>guideGroups.findIndex(cat=>cat.keys.includes(g.key))
+ const rank=(g:Guide)=>group(g)===-1?3:group(g)
+ const ordered=guideGroups.map((cat,i)=>({...cat,guides:guides.filter(g=>rank(g)===i)})).filter(g=>g.guides.length)
+ let number=0
+ return ordered.map(g=>({...g,guides:g.guides.map(guide=>({guide,number:++number,ink:g.ink}))}))
+}
+export function compactMapMarkers(id:Region,guides:Guide[],town=false){
+ const {x,z}=projection(id,town)
+ const used:{u:number,v:number}[]=[]
+ return groupGuides(guides).flatMap(g=>g.guides).map(entry=>{
+  const pin={u:x(entry.guide.marker.x),v:z(entry.guide.marker.z)}
+  const clamp=(n:number)=>Math.max(11,Math.min(349,n))
+  let u=clamp(pin.u),v=clamp(pin.v)
+  const candidates=[{u,v}]
+  for(let radius=11;radius<=77;radius+=11)for(let k=0;k<16;k++){
+   const a=k*Math.PI/8
+   candidates.push({u:clamp(pin.u+Math.cos(a)*radius),v:clamp(pin.v+Math.sin(a)*radius)})
+  }
+  const free=candidates.find(p=>used.every(q=>Math.hypot(p.u-q.u,p.v-q.v)>=20))
+  if(free){u=free.u;v=free.v}
+  used.push({u,v})
+  return {...entry,u,v,pin}
+ })
+}
+function drawCompactGuides(c:CanvasRenderingContext2D,markers:ReturnType<typeof compactMapMarkers>,selected?:Guide){
+ c.save();c.lineCap='round'
+ for(const m of markers){
+  const active=m.guide.key===selected?.key
+  if(active){
+   c.beginPath();c.moveTo(m.pin.u,m.pin.v);c.lineTo(m.u,m.v)
+   c.strokeStyle='#fff9e6';c.lineWidth=4;c.stroke()
+   c.strokeStyle=m.ink;c.lineWidth=1.7;c.stroke()
+   dot(c,m.pin.u,m.pin.v,3.5,m.ink)
+   dot(c,m.u,m.v,12.3,'#fbd379')
+  }
+  dot(c,m.u,m.v,9.6,'#fff9e6')
+  dot(c,m.u,m.v,7.9,m.ink)
+  c.fillStyle='#fff9e6';c.font='800 9.5px system-ui,sans-serif'
+  c.textAlign='center';c.textBaseline='middle';c.fillText(String(m.number),m.u,m.v+.4)
  }
  c.restore()
 }
@@ -409,34 +440,29 @@ export function isleMap(ctx:Options){
  #isleMap h2{font-size:20px;letter-spacing:-.045em;margin:5px 40px 13px 6px;color:#155e53}
  #isleMap canvas{width:100%;height:auto;border-radius:18px;box-shadow:0 2px 0 #ddc99a}
  #isleMap button{box-shadow:none}
- #isleMap nav{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:9px 0 0}
+ #isleMap nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:7px;margin:8px 0 0}
  #isleMap nav:empty{display:none}
- #isleMap nav.trails:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- #isleMap nav.trails button{font-size:clamp(12px,3.6vw,14px);gap:4px;min-width:0;min-height:36px;letter-spacing:-.055em}
- #isleMap nav.trails button:after{display:none}
- #isleMap nav.trails button:is([data-walk=landmark],[data-walk=forge]):before{display:none}
- #isleMap nav.trails:has([data-walk=forge]){grid-template-columns:repeat(12,minmax(0,1fr))}
- #isleMap nav.trails:has([data-walk=forge]) button{grid-column:span 3}
- #isleMap nav.trails:has([data-walk=forge]) button:nth-child(n+5){grid-column:span 4}
- #isleMap nav.trails button[data-walk=forge]{padding-inline:2px}
- @media(max-width:374px),(max-height:614px){#isleMap nav.trails button{font-size:12px;padding:6px 3px}}
- @media(max-height:555px) and (min-aspect-ratio:6/5){
- #isleMap nav.trails:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))}
- #isleMap nav.trails:has([data-walk=forge]) button:nth-child(n){grid-column:auto;min-height:32px}
- #isleMap nav.trails:has([data-walk=forge]) button[data-walk=port]{grid-column:span 2}
- }
+ #isleMap nav .mapGroup{border:1px solid #e1d8b6;border-radius:12px;padding:5px;background:#fffdf2;min-width:0}
+ #isleMap nav .mapGroup h3{font-size:11px;color:var(--ink);font-weight:900;margin:2px 3px 4px}
+ #isleMap nav .mapGroup:last-child:nth-child(odd){grid-column:1/-1}
+ #isleMap nav .mapGroup:last-child:nth-child(odd) .mapPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #isleMap .mapPlaces{display:grid;gap:2px}
+ #isleMap .mapPlaces button{display:flex;align-items:center;gap:6px;justify-content:flex-start;min-width:0;min-height:27px;width:100%;padding:3px 4px;border-radius:7px;text-align:left;background:transparent;color:#31594a;font-size:11.5px;font-weight:750;line-height:1.25;letter-spacing:-.025em;word-break:keep-all}
+ #isleMap .mapPlaces button span:first-child,#isleMap #islePicked strong{display:grid;place-items:center;flex:0 0 17px;height:17px;border-radius:50%;color:white;background:var(--ink);font-size:10px;font-weight:900}
+ #isleMap .mapPlaces button:hover,#isleMap .mapPlaces button:focus-visible,#isleMap .mapPlaces button[aria-current=true]{background:#f2e8d0;outline-offset:1px}
  #isleMap canvas[role=img]{touch-action:manipulation}
- #isleMap nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1 auto;padding:7px 9px;border-radius:13px 20px 16px 21px;font-size:14px;font-weight:800;color:#fff9e6;background:var(--ink);box-shadow:inset 0 -3px #492a322b;white-space:nowrap}
- #isleMap nav button:before{content:'';width:8px;height:8px;border-radius:50%;background:#ffc559;box-shadow:0 0 0 2px #fff5d8}
- #isleMap nav button:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0}
- #isleMap nav button:hover,#isleMap nav button:focus-visible{outline:2px solid #e4a34c;outline-offset:1px}
- @media(max-width:405px),(max-height:615px){
- #isleMap nav{gap:4px}
- #isleMap nav button{font-size:13px;padding:8px 6px}
- #isleMap nav button:before{display:none}
- }
- @media(max-width:335px),(max-height:555px) and (min-aspect-ratio:6/5){
- #isleMap nav button:after{display:none}
+ #isleMap #islePicked{background:#f1ead2;border-radius:12px;display:flex;gap:7px;align-items:center;padding:7px 9px;margin-top:6px;min-height:38px;font-size:12px}
+ #isleMap #islePicked span{flex:1;min-width:0;word-break:keep-all}
+ #isleMap #islePicked button{background:#26705a;color:white;font-size:12px;font-weight:900;padding:6px 10px;white-space:nowrap;border-radius:9px}
+ #isleMap #islePicked button:disabled{display:none}
+ @media(max-width:405px){#isleMap nav{gap:5px}#isleMap .mapPlaces button{font-size:11px;min-height:28px}#isleMap nav .mapGroup{padding:3px}}
+ @media(max-height:615px){#isleMap nav{max-height:145px;overflow:auto;overscroll-behavior:contain}}
+ @media(max-width:600px) and (min-height:650px){
+ #isleMap canvas{display:block;margin:auto;max-width:min(100%,max(250px,calc(94dvh - 500px)),78vw)}
+ #isleMap nav .mapPlaces button{min-height:26px}
+ #isleMap #islePicked{min-height:34px;padding:5px 8px}
+ #isleMap section{gap:4px;padding-top:7px}
+ #isleMap #isleFind{padding:9px 10px}
  }
  #isleClose{position:absolute;top:9px;right:10px;width:37px;height:37px;font-size:24px;background:#eddfbf;padding:0}
  #isleMap section{padding:12px 2px 0;display:grid;gap:8px;grid-template-columns:1fr auto;align-items:center}
@@ -449,18 +475,27 @@ export function isleMap(ctx:Options){
  #isleFind:disabled{color:#594e3c;background:#eedeaf;cursor:default}
  #isleFind[aria-pressed=true]{background:#9c4a5b}
  @media(max-height:555px) and (min-aspect-ratio:6/5){
- #isleMap[open]{display:grid;grid-template-columns:auto min(39vw,228px);grid-template-rows:auto auto 1fr;width:fit-content;gap:8px}
- #isleMap canvas{grid-area:1/1/4/2;width:min(50vw,calc(93dvh - 24px))}
+ #isleMap[open]{display:grid;grid-template-columns:auto min(39vw,228px);grid-template-rows:auto auto auto 1fr;width:fit-content;gap:8px}
+ #isleMap canvas{grid-area:1/1/5/2;width:min(50vw,calc(93dvh - 24px))}
  #isleMap nav{margin:0}
  #isleMap section{display:flex;flex-direction:column;justify-content:center;padding:0;gap:8px;text-align:center}
  #isleMap h2{font-size:16px}
  }
  #isleMap #isleCalendar{grid-column:1/-1;background:#e3d5ed;color:#573f74;min-height:35px;font-size:13px;border-radius:12px;padding:5px 12px}
+ @media(min-width:720px) and (min-aspect-ratio:6/5){
+ #isleMap[open]{display:grid;width:min(900px,94vw,calc(135dvh - 25px));grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px}
+ #isleMap h2{grid-column:1/-1;font-size:20px;min-height:28px;margin:2px 180px 2px 5px}
+ #isleMap canvas{grid-area:2/1/5/2;width:100%;height:auto;align-self:center}
+ #isleMap #islePicked{grid-area:2/2;margin:0}
+ #isleMap nav{grid-area:3/2;margin:0;max-height:none;align-self:start}
+ #isleMap section{grid-area:4/2;padding:3px 2px 0}
+ #isleMap .mapPlaces button{font-size:12px;min-height:30px}
+ }
  #isleMap #isleScale{position:absolute;top:10px;right:54px;padding:8px 12px;background:#d3ebcb;color:#194f48;font-size:13px;border-radius:20px}
  @media(max-height:555px) and (min-aspect-ratio:6/5){#isleMap #isleScale{right:auto;left:20px;top:19px}}
  </style><button id="isleScale"></button><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
  <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
- <nav aria-label="걸어갈 곳 선택"></nav>
+ <div id="islePicked" aria-live="polite"><strong hidden></strong><span>지도 번호를 누르면 장소를 확인할 수 있어요.</span><button disabled>걸어가기</button></div><nav aria-label="걸어갈 곳 선택"></nav>
  <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output><button id="isleCalendar" hidden>생활 달력 · 별빛 소원</button></section>`
  document.body.append(panel)
  const canvas=panel.querySelector('canvas')!,c=canvas.getContext('2d')!
@@ -483,17 +518,30 @@ export function isleMap(ctx:Options){
  panel.querySelector<HTMLButtonElement>('#isleClose')!.onclick=close
  const routes=panel.querySelector('nav')!
  let timer=0,focus=false,key='',map:ReturnType<typeof paper>
- let badges:ReturnType<typeof guideLabels>=[]
+ let badges:ReturnType<typeof compactMapMarkers>=[]
+ let selected:Guide|undefined
  let hover:Guide|undefined
+ const picked=panel.querySelector<HTMLElement>('#islePicked')!
+ const pickedIcon=picked.querySelector('strong')!,pickedText=picked.querySelector('span')!,pickedWalk=picked.querySelector('button')!
  function badgeAt(e:MouseEvent){
   const r=canvas.getBoundingClientRect(),u=360*(e.clientX-r.left)/r.width,v=360*(e.clientY-r.top)/r.height
-  return badges.find(b=>Math.abs(u-b.u)<=b.w+1&&Math.abs(v-b.v)<=b.h+1)??
-   badges.find(b=>Math.hypot(u-b.pin.u,v-b.pin.v)<6)
+  return badges.map(b=>({b,d:Math.hypot(u-b.u,v-b.v)})).filter(v=>v.d<=12).sort((a,b)=>a.d-b.d)[0]?.b
  }
+ function selectGuide(guide?:Guide){
+  selected=guide
+  const marker=badges.find(b=>b.guide.key===guide?.key)
+  pickedIcon.hidden=!marker
+  pickedWalk.disabled=!guide
+  pickedText.textContent=guide?.label??'지도 번호를 누르면 장소를 확인할 수 있어요.'
+  if(marker){pickedIcon.textContent=String(marker.number);picked.style.setProperty('--ink',marker.ink)}
+  for(const button of routes.querySelectorAll<HTMLButtonElement>('[data-walk]'))button.setAttribute('aria-current',String(button.dataset.walk===guide?.key))
+ }
+ pickedWalk.onclick=()=>{if(selected)routes.querySelector<HTMLButtonElement>('[data-walk="'+selected.key+'"]')?.click()}
  canvas.onclick=e=>{
   if(!ctx.walk)return
   const badge=badgeAt(e)
-  if(badge)routes.querySelector<HTMLButtonElement>('[data-walk="'+badge.guide.key+'"]')?.click()
+  selectGuide(badge?.guide)
+  paint()
  }
  canvas.onpointermove=e=>{
   hover=ctx.walk?badgeAt(e)?.guide:undefined
@@ -520,21 +568,32 @@ export function isleMap(ctx:Options){
    key=next
    panel.querySelector('h2')!.textContent=town?'마을 지도':title(id)+' 지도'
    routes.replaceChildren()
-   if(ctx.walk)for(const guide of map.guides){
-    const {label,key,ink,goal}=guide
-    const button=document.createElement('button')
-    button.type='button';button.textContent=label;button.dataset.walk=key
-    button.style.setProperty('--ink',ink)
-    button.title=label+'까지 걸어가기'
-    button.onfocus=button.onpointerenter=()=>{hover=guide}
-    button.onblur=button.onpointerleave=()=>{hover=undefined}
-    button.onclick=()=>{
-     if(!panel.open||id!==ctx.region()||seed!==ctx.seed())return
-     close()
-     ctx.walk?.(goal.x,goal.z,()=>{if(key==='fir')ctx.viewFir?.()})
+   badges=compactMapMarkers(id,map.guides,town)
+   const previous=selected?.key
+   if(ctx.walk)for(const group of groupGuides(map.guides)){
+    const groupNode=document.createElement('div')
+    groupNode.className='mapGroup';groupNode.style.setProperty('--ink',group.ink)
+    const heading=document.createElement('h3');heading.textContent=group.name
+    const list=document.createElement('div');list.className='mapPlaces'
+    for(const {guide,number} of group.guides){
+     const {label,key,goal}=guide
+     const button=document.createElement('button')
+     const badge=document.createElement('span'),text=document.createElement('span')
+     badge.textContent=String(number);text.textContent=label
+     button.type='button';button.append(badge,text);button.dataset.walk=key
+     button.title=label+' 걸어가기'
+     button.onfocus=button.onpointerenter=()=>{hover=guide}
+     button.onblur=button.onpointerleave=()=>{hover=undefined}
+     button.onclick=()=>{
+      if(!panel.open||id!==ctx.region()||seed!==ctx.seed())return
+      close()
+      ctx.walk?.(goal.x,goal.z,()=>{if(key==='fir')ctx.viewFir?.()})
+     }
+     list.append(button)
     }
-    routes.append(button)
+    groupNode.append(heading,list);routes.append(groupNode)
    }
+   selectGuide(map.guides.find(g=>g.key===previous))
   }
   const me=ctx.players[slot]!.root.position
   const buddy=locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
@@ -568,8 +627,9 @@ export function isleMap(ctx:Options){
    }
   }
   // Preview the same paved branch that the automatic walk will follow.
-  if(hover&&id!=='home'){
-   const path=islandPaths(id,seed).follow(me,hover.goal,(x,z)=>ground(id,seed,x,z)!==null)
+  const preview=hover??selected
+  if(preview&&id!=='home'){
+   const path=islandPaths(id,seed).follow(me,preview.goal,(x,z)=>ground(id,seed,x,z)!==null)
    if(path.length){
     c.save();c.beginPath();c.moveTo(a,b)
     let meters=0,previous=me
@@ -579,34 +639,11 @@ export function isleMap(ctx:Options){
     }
     c.lineJoin='round';c.lineCap='round'
     c.lineWidth=5;c.strokeStyle='#fff9e6';c.stroke()
-    c.strokeStyle=hover.ink;c.lineWidth=3;c.stroke()
+    c.strokeStyle=preview.ink;c.lineWidth=3;c.stroke()
     c.setLineDash([1,6]);c.strokeStyle='#ffefbe';c.lineWidth=1.6;c.stroke()
     c.restore()
-    message=hover.label+'까지 산책길로 약 '+Math.round(meters)+' m'
+    message=preview.label+'까지 산책길로 약 '+Math.round(meters)+' m'
    }
-  }
-  // Leader lines retain exact positions when everyone stands at the same pier.
-  badges=guideLabels(id,map.guides,[...map.occupied,...pins.map(pin=>({...pin,w:13,h:13}))],town)
-  drawGuides(c,badges)
-  const labels:{role:number,u:number,v:number,tx:number,ty:number}[]=[]
-  for(const pin of pins){
-   if(!extras.length&&(!focus||pin.role!==other))continue
-   for(let k=0;k<16;k++){
-    const angle=(pin.role+k)%4*Math.PI/2-Math.PI/2
-    const dx=37+Math.floor(k/4)*26,dy=24+Math.floor(k/4)*22
-    const tx=Math.max(23,Math.min(337,pin.u+dx*Math.cos(angle)))
-    const ty=Math.max(11,Math.min(349,pin.v+dy*Math.sin(angle)))
-    if(labels.some(l=>Math.abs(l.tx-tx)<47&&Math.abs(l.ty-ty)<20))continue
-    if(pins.some(m=>Math.abs(m.u-tx)<29&&Math.abs(m.v-ty)<18))continue
-    if(badges.some(box=>overlaps(box,{u:tx,v:ty,w:22,h:9})))continue
-    labels.push({...pin,tx,ty})
-    break
-   }
-  }
-  for(const l of labels){
-   c.beginPath();c.moveTo(l.u,l.v);c.lineTo(l.tx,l.ty)
-   c.strokeStyle='#fffbe7';c.lineWidth=3;c.stroke()
-   c.strokeStyle=inks[l.role]!;c.lineWidth=1.35;c.stroke()
   }
   for(let i=pins.length-1;i>=0;i--){
    const pin=pins[i]!
@@ -615,12 +652,7 @@ export function isleMap(ctx:Options){
    dot(c,pin.u,pin.v,r+1.6,'#fffbe7')
    dot(c,pin.u,pin.v,r,inks[pin.role]!)
   }
-  c.font='bold 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
-  for(const l of labels){
-   const value=namesOf[l.role]!
-   c.fillStyle=inks[l.role]!;c.strokeStyle='#fffbe7';c.lineWidth=4
-   c.strokeText(value,l.tx,l.ty);c.fillText(value,l.tx,l.ty)
-  }
+  drawCompactGuides(c,badges,selected??hover)
   find.disabled=!p
   const text=focus?'전체 보기':name+' 찾기'
   if(find.textContent!==text)find.textContent=text
@@ -633,7 +665,7 @@ export function isleMap(ctx:Options){
   if(panel.open)return
   clearInterval(timer)
   ctx.reset()
-  focus=false;homes=false;hover=undefined
+  focus=false;homes=false;hover=undefined;selectGuide()
   const here=ctx.players[ctx.active()]!.root.position
   town=ctx.region()==='home'&&Math.max(Math.abs(here.x),Math.abs(here.z))<41
   const role=ctx.role??ctx.active()
