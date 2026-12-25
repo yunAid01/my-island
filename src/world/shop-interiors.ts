@@ -1,4 +1,6 @@
 import {clothes} from './player-clothes.ts'
+import {gradeSizes,seasonClothes,seasonOf} from './season-clothes.ts'
+import {islandCalendar} from './life-calendar.js'
 import {furnishings} from './furniture.ts'
 import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
@@ -57,7 +59,28 @@ export const interiors={
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
 export const interiorKeys=Object.keys(interiors) as InteriorKey[]
-export const interior=(key:InteriorKey):Interior=>interiors[key]
+// The boutique changes its mannequins with the season, finest set on the
+// plinth in the middle. Everything else hangs in the catalogue at the counter.
+export function tailorRail(season:number){
+ const first=clothes.length-seasonClothes.length+season*25,[plain,out]=gradeSizes
+ const fine=Array.from({length:25-plain-out},(_,i)=>first+24-i),everyday=[0,2,4,5].map(i=>first+plain+i)
+ const order=[...fine,...everyday]
+ return [...order.slice(1,rail.length),order[0]!]
+}
+const seasonal=new Map<number,Interior>()
+export function boutique(now=Date.now()):Interior{
+ const season=seasonOf(islandCalendar(now)?.month??1)
+ let room=seasonal.get(season)
+ if(!room){
+  const {stands,...shop}=interiors.tailor
+  seasonal.set(season,room={...shop,stands:[stands[0]!,...tailorRail(season).map((i,n)=>{
+   const [x,z]=rail[n]!,look=clothes[i]!
+   return stand(String(i),look.name+' 보기',x,z,.36,.36,look.miles||undefined)
+  })]})
+ }
+ return room
+}
+export const interior=(key:InteriorKey):Interior=>key==='tailor'?boutique():interiors[key]
 export const entrance=(key:InteriorKey)=>({x:0,z:interiors[key].z-1.05})
 
 export const atDoor=(key:InteriorKey,x:number,z:number)=>Math.hypot(x,z-entrance(key).z)<1.1

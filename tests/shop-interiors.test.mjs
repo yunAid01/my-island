@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {atDoor,interiors,interiorKeys,entrance,interiorClear,nearestStand,stepInterior,shopRoom,shopName} from '../src/world/shop-interiors.ts'
+import {interior,boutique,tailorRail,atDoor,interiors,interiorKeys,entrance,interiorClear,nearestStand,stepInterior,shopRoom,shopName} from '../src/world/shop-interiors.ts'
 import {validRoomKey} from '../src/world/indoor-presence.ts'
 import {clothes} from '../src/world/player-clothes.ts'
 import {vehicles} from '../src/world/garage.ts'
@@ -22,7 +22,7 @@ function visited(key){
  return [...seen.values()]
 }
 for(const key of interiorKeys)test(interiors[key].name+': everything on sale can be walked up to and used',()=>{
- const start=entrance(key),room=interiors[key]
+ const start=entrance(key),room=interior(key)
  assert.ok(interiorClear(key,start.x,start.z))
  assert.equal(nearestStand(key,start.x,start.z),undefined,'nothing on sale is triggered at the door')
  assert.ok(atDoor(key,start.x,start.z),'the key that lets you in lets you out')
@@ -39,7 +39,17 @@ for(const key of interiorKeys)test(interiors[key].name+': everything on sale can
 })
 test('the rails and bays carry the whole range',()=>{
  const ids=key=>interiors[key].stands.map(s=>s.id)
- for(let i=1;i<clothes.length;i++)assert.ok(ids('tailor').includes(String(i)))
+ // The boutique dresses its mannequins for the season; the catalogue has the rest.
+ const shown=['04','07','10','12'].map((month,season)=>{
+  const room=boutique(Date.parse('2026-'+month+'-15T03:00Z')),dressed=room.stands.slice(1).map(s=>Number(s.id))
+  assert.deepEqual(dressed,tailorRail(season))
+  assert.equal(new Set(dressed).size,17)
+  assert.ok(dressed.every(i=>clothes[i].season===season))
+  assert.equal(clothes[dressed.at(-1)].grade,4)
+  assert.deepEqual(room.stands.map(({x,z})=>[x,z]),interiors.tailor.stands.map(({x,z})=>[x,z]))
+  return dressed
+ })
+ assert.equal(new Set(shown.flat()).size,68)
  for(const id of Object.keys(vehicles))assert.ok(ids('garage').includes(id))
  for(const id of craftOrder)assert.ok(ids('boats').includes(id))
 })

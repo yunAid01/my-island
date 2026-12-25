@@ -29,8 +29,8 @@ const art={
   '<path fill="#cd8555" d="M6 52Q8 43 19 44Q24 32 37 39Q48 36 50 45Q58 45 59 52Q30 58 6 52Z"/><path d="M16 49H19M25 44H27M40 48H44"/>')
 }
 
-const coin=patch('<circle cx="32" cy="32" r="22" fill="#ffc559"/><circle cx="32" cy="32" r="14.5" fill="#ffe08f"/><path fill="#d78453" stroke="none" d="M32 41q-9-2-7-8 2-4 7-5 5 1 7 5 2 6-7 8Z"/><path fill="none" stroke="#d78453" stroke-width="5" d="M23 27v.1M29 22v.1M36 22v.1M41 27v.1"/>')
-const logs=patch('<path fill="#cd8555" d="M20 33H55V52H20Z"/><circle cx="18" cy="42.5" r="9.5" fill="#f8d9a0"/><path fill="#e29d64" d="M28 13H58V31H28Z"/><circle cx="27" cy="22" r="9" fill="#ffe6b4"/><path fill="none" d="M27 19a3 3 0 1 1-3 3M18 39a3.5 3.5 0 1 1-3 4M42 19h9M36 43h11"/>')
+export const coin=patch('<circle cx="32" cy="32" r="22" fill="#ffc559"/><circle cx="32" cy="32" r="14.5" fill="#ffe08f"/><path fill="#d78453" stroke="none" d="M32 41q-9-2-7-8 2-4 7-5 5 1 7 5 2 6-7 8Z"/><path fill="none" stroke="#d78453" stroke-width="5" d="M23 27v.1M29 22v.1M36 22v.1M41 27v.1"/>')
+export const logs=patch('<path fill="#cd8555" d="M20 33H55V52H20Z"/><circle cx="18" cy="42.5" r="9.5" fill="#f8d9a0"/><path fill="#e29d64" d="M28 13H58V31H28Z"/><circle cx="27" cy="22" r="9" fill="#ffe6b4"/><path fill="none" d="M27 19a3 3 0 1 1-3 3M18 39a3.5 3.5 0 1 1-3 4M42 19h9M36 43h11"/>')
 type Job=keyof typeof art
 export type ToolNotes=Record<Job,string>
 const names:readonly (readonly [Job,string])[]=[['fish','낚시'],['tab1','도끼'],['tab2','건축'],['tab0','텃밭'],['tab3','상점'],['satchel','가방']]
