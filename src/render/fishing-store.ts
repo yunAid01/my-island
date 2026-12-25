@@ -6,6 +6,7 @@ import {atelierMesh} from './atelier.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
 import {fishingStoreSite,shopClear,nearShopClerk} from '../world/fishing-store.ts'
 import {span,rise} from '../world/harbor.ts'
+import {restingRod,rodBlank} from './rod-blank.ts'
 import {rods} from '../world/fishing-rods.ts'
 import {tackle} from '../world/fishing-kit.js'
 import type {IndoorView} from './roommates.ts'
@@ -20,10 +21,9 @@ function sign(parent:T.Group,text:string,w:number,h:number,x:number,y:number,z:n
 }
 function rodSample(parent:T.Group,color:number,x:number,y:number,z:number){
  const g=group(parent,x,y,z)
- shape(g,cylinder,oak,0,.31,0,.04,.62,.04)
- shape(g,new T.CylinderGeometry(.012,.032,1.34,10),color,0,1.13,0)
- for(const h of [.65,1.05,1.47])shape(g,ring,brass,.055,h,0,.062,.062,.062).rotation.y=Math.PI/2
- const reel=atelierMesh('reel');reel.position.y=.38;reel.rotation.x=-Math.PI/2;reel.scale.setScalar(.58);g.add(reel)
+ // The same rod you carry, stood on its butt with the reel to the front.
+ const rod=group(g,0,.27,0);rod.rotation.set(-Math.PI/2,0,Math.PI);rod.scale.setScalar(.94)
+ rod.add(atelierMesh('reel'));rodBlank(rod,color).bend(restingRod(1.76,-.04),new T.Vector3(1,0,0))
  g.rotation.z=-.095
 }
 function netSample(parent:T.Group,color:number,x:number,y:number,z:number){

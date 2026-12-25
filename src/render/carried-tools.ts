@@ -2,6 +2,7 @@ import type {IslandId} from '../world/islands.ts'
 import {rareModel} from './rare-model.ts'
 import {fits} from '../world/rare-weapons.ts'
 import {atelierMesh} from './atelier.ts'
+import {restingRod,rodBlank} from './rod-blank.ts'
 import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {handTools} from './labor.ts'
@@ -9,18 +10,12 @@ import type {Tool} from '../world/equipment.ts'
 
 const gold=0xffbf48,cream=0xfff7dc,red=0xef493d
 const pipe=new T.CylinderGeometry(1,1,1,10)
-const shaft=new T.CylinderGeometry(.014,.036,1.52,10)
 function fishingRod(grip:T.Group){
- const rod=group(grip)
- const handle=group(rod)
- shape(handle,shaft,gold,0,0,1).rotation.x=Math.PI/2
- for(const z of [.36,.89,1.47,1.74]){
-  const r=.049-z*.016
-  shape(handle,pipe,red,0,0,z,r,.056,r).rotation.x=Math.PI/2
- }
+ const rod=group(grip),rest=restingRod(1.76)
  rod.add(atelierMesh('reel'))
- batch(handle)
- const line=group(rod,0,0,1.76)
+ rodBlank(rod,gold).bend(rest,new T.Vector3(1,0,0))
+ const line=group(rod)
+ line.position.copy(rest[8]!)
  shape(line,pipe,cream,0,-.285,0,.008,.57,.008)
  oval(line,cream,0,-.61,0,.057,.074,.057)
  oval(line,red,0,-.568,0,.059,.049,.059)

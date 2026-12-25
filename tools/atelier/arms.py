@@ -1,5 +1,6 @@
 """Island duelling gear. The hand is centred on the origin, point along +Z."""
 from math import pi
+import shapes
 from shapes import lathe, move, plaque, skin, tube
 
 NAVY, SEA, JADE = 0x22375A, 0x115C72, 0x18ACA4
@@ -9,8 +10,11 @@ SKY, FOAM, ICE = 0x63ACD9, 0xBEF9FF, 0xF7FFFF
 SCARLET, CORAL = 0xCB3051, 0xFF634C
 
 
-def _axial(name, metal, sections, facets=8):
+def _axial(name, metal, sections, facets=14):
+    # Turned parts are round; only the blade keeps its cut facets.
+    shapes.crease = .8
     lathe(name, metal, sections, sides=facets, rot=(pi/2,0,0))
+    shapes.crease = None
 
 
 def _edge(name, courses):
