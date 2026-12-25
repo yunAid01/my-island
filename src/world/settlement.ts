@@ -1,6 +1,7 @@
 import {validAttendance,type Attendance} from './attendance.js'
 import {validStarlight,type Starlight} from './life-calendar.js'
 import {validRods,type RodRack} from './fishing-rods.ts'
+import {validFishingKit,type FishingKit} from './fishing-kit.js'
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
 import {validBait,consumeBait,type BaitStock} from './bait.ts'
@@ -32,7 +33,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- rodRack?:RodRack,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,attendance?:Attendance
+ rodRack?:RodRack,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -51,6 +52,7 @@ export function settlement(data:string|null):Settlement{
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight
   if(!validRods(v.rodRack))delete v.rodRack
+  if(!validFishingKit(v.fishingKit))delete v.fishingKit
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
@@ -134,7 +136,8 @@ export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
    break
   }
   case 'catch':
-   s.miles+=i;s.caught++;break
+   if(i!==0||!natural(s.caught+1))return false
+   s.caught++;break
   case 'axe':case 'can':
    if(s[type]||s.miles<prices[type])return false
    s[type]=true;s.miles-=prices[type];break

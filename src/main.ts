@@ -408,7 +408,7 @@ let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
 const mirror=petMirror(companions,()=>active,tricks.button)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
- seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:kiosk.show,bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:()=>hold('net'),award:studio.award})
+ seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:kiosk.show,bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:()=>hold('net'),recordCatch:studio.recordCatch})
 const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active

@@ -45,7 +45,7 @@ export class Cast{
  phase(now:number){
   if(now<this.start+.7)return 'cast'
   if(now<this.bite)return 'wait'
-  return now<this.bite+1.4+Math.max(0,Math.min(.54,this.bonusSeconds))?'bite':'miss'
+  return now<this.bite+1.4+Math.max(0,Math.min(1.17,Number.isFinite(this.bonusSeconds)?this.bonusSeconds:0))?'bite':'miss'
  }
  strike(now:number){
   if(this.finished)return 'idle'

@@ -30,7 +30,7 @@ test('rod advantage is bounded and extends only the hook strike',()=>{
  const base=new Cast(10,0),expert=new Cast(10,0,.54),bad=new Cast(10,0,100)
  assert.equal(base.strike(13.9),'miss')
  assert.equal(expert.strike(13.9),'caught')
- assert.equal(bad.strike(14.1),'miss')
+ assert.equal(bad.strike(14.8),'miss')
 })
 test('expanded specimens retain old numeric IDs and have valid journal records',()=>{
  assert.equal(fish[0].name,'귤빛돔')

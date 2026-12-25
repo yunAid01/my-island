@@ -25,7 +25,7 @@ function course(speed:number,rare:boolean,seed:number,duration:number):Leg[]{
  add(duration,1,'cruise');return legs
 }
 export class FishingChallenge{
- readonly duration=18
+ readonly duration:number
  readonly speed:number
  readonly tolerance:number
  readonly maxStamina:number
@@ -37,11 +37,12 @@ export class FishingChallenge{
  private goldSpent=false
  private goldIndex:number
  private legs:Leg[]
- constructor(start:number,rare:boolean,roll=0,rodBonus=0){
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0){
+  this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
   this.start=start
   this.speed=rare?.42:.26
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
-  this.tolerance=Math.min(.092,(rare?.045:.068)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.54)*this.speed/5)
+  this.tolerance=Math.min(.092,(rare?.045:.068)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*this.speed/5)
   this.stamina=this.maxStamina=rare?8:5
   this.goldIndex=Math.floor(seed*fishingTargets.length)
   this.legs=course(this.speed,rare,seed,this.duration)

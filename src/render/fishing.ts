@@ -1,5 +1,5 @@
-import {catchSize,catchBonus,catchMileageRange} from "../world/fish-guide.ts"
-import {bonusMileage} from '../world/mileage.ts'
+import {catchSize} from "../world/fish-guide.ts"
+import {fishPrice} from '../world/fish-sale.ts'
 import {castShortcut} from '../world/cast-quick.ts'
 import {depthAt,fryAt} from '../world/basins.ts'
 import type {Walk} from './autowalk.ts'
@@ -9,7 +9,8 @@ import {nearAquarium} from '../world/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
-import {rodWindow} from '../world/fishing-rods.ts'
+import {equippedRod} from '../world/fishing-rods.ts'
+import {equippedTackle} from '../world/fishing-kit.js'
 import {Cast,choose,fish,record} from '../world/fishing.ts'
 import {selectedBait,baitCount,baitKinds} from '../world/bait.ts'
 import {FishingChallenge} from '../world/fishing-challenge.ts'
@@ -29,7 +30,7 @@ type Context={
  mirror:(host:HTMLElement)=>void,
  profile:import('./profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
- reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,award:(miles:number)=>void,inventory:()=>import('../world/settlement.ts').Settlement
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,recordCatch:()=>void,inventory:()=>import('../world/settlement.ts').Settlement
 }
 const el=(id:string)=>document.getElementById(id)!
 export function fishing(scene:T.Scene,ctx:Context){
@@ -61,6 +62,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
  let castBait=0
+ let castGear={rod:0,float:0,reel:0,rodId:'basic',floatId:'basic'}
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  let challenge:FishingChallenge|null=null,candidate:typeof fish[number]|undefined
  const overlay=challengeOverlay(hud,press,cancel)
@@ -83,12 +85,11 @@ export function fishing(scene:T.Scene,ctx:Context){
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
-  const miles=catchBonus(f.period,first)
-  ctx.award(miles)
+  ctx.recordCatch()
   record(log.book(),f.name,cm)
   harvested('fish')
   const saved=log.save()
-  el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · '+(bonusMileage(catchMileageRange(f.period,first),miles)?'대박! ':'')+'+'+miles+'마일'+(saved?'':' · 저장 실패')
+  el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · 보관했어! 판매가 '+fishPrice(f)+'마일'+(saved?'':' · 저장 실패')
  }
  function atDesk(){
   const p=player().position
@@ -165,7 +166,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date().getUTCHours()+9)%24
    candidate=choose(ctx.region(),hour,Math.random(),castBait)!
-   challenge=new FishingChallenge(now,candidate.period==='rare',Math.random(),rodWindow(ctx.inventory()));overlay.show();overlay.update(challenge,now)
+   challenge=new FishingChallenge(now,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel);overlay.show();overlay.update(challenge,now)
    return
   }
   const id=ctx.region(),port=harbor(id,ctx.seed())
@@ -198,8 +199,10 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!baitCount(ctx.inventory(),quality)){ctx.notice(baitKinds[quality]!.name+'이 부족해. 미끼를 준비해 줘.');ctx.restock();return}
   if(!ctx.bait()){ctx.notice('미끼 사용을 저장하지 못했어. 다시 시도해 줘.');return}
   castBait=quality
+  const equipped=equippedRod(ctx.inventory()),float=equippedTackle(ctx.inventory(),'float'),reel=equippedTackle(ctx.inventory(),'reel')
+  castGear={rod:equipped.window,float:float.bonus,reel:reel.bonus,rodId:equipped.id,floatId:float.id}
   actor.rotation.y=spot.yaw
-  cast=new Cast(now,Math.random(),rodWindow(ctx.inventory()))
+  cast=new Cast(now,Math.random(),castGear.rod+castGear.float)
   hud.classList.add('fishing')
   el('hookHint').hidden=false
  }
@@ -247,7 +250,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    catchAge=phase==='caught'?t-start:-1
 
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
-   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect)
+   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,castGear.rodId,castGear.floatId)
    if(cast&&!challenge){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint
