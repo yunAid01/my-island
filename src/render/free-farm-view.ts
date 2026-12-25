@@ -1,6 +1,7 @@
 import {Group,InstancedMesh,type Object3D} from 'three'
 import {bed} from './crops.ts'
 import {furrow} from './farm-surfaces.ts'
+import {privateGrassMask} from './private-grass-mask.ts'
 import {group,box,batch} from './toys.ts'
 import {ground} from '../world/journey.ts'
 import {stage} from '../world/settlement.ts'
@@ -82,10 +83,12 @@ export function freeFarmView(scene:Object3D){
  const root=new Group();root.name='private-free-farms';scene.add(root)
  const surfaces=new Group();surfaces.name='private-free-farm-surfaces';scene.add(surfaces)
  const slots:{g:Group,draw:ReturnType<typeof bed>}[]=[]
+ const maskGrass=privateGrassMask(scene)
  let last=''
  return (region:Region,seed:number,plots:readonly FreePlot[],now:number,t:number,visible:boolean)=>{
   root.visible=surfaces.visible=visible
   if(!visible)return
+  maskGrass(plots)
   const local=plots.filter(p=>p.region===region&&p.seed===seed).slice(0,regionLimit)
   const stamp=region+'/'+seed+'/'+local.map(p=>p.x+','+p.z).join(';')
   if(stamp!==last){fieldSurface(surfaces,region,seed,local);last=stamp}
