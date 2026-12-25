@@ -9,7 +9,7 @@ import {interior} from '../src/world/shop-interiors.ts'
 // The exchange, the mine and its shop, the pet shop: walk in, use the real buttons, look.
 // `node tools/new-town-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
+const hook=`window.review={tailor,seat:()=>active,place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
 stand(x,z){players[active].root.position.set(x,0,z)},home:()=>studio.state(),town:()=>!!newTown.ready(),pet:id=>companions.closets[active].current(id),packet:()=>companions.packet(active),worn:()=>{let n=0;scene.traverse(o=>{if(o.name==='pet-coat')n++});return n},trail:()=>{const m=scene.getObjectByName('pet-trail-0');return m?.count??0}}; renderer.setAnimationLoop(frame)`
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
@@ -62,6 +62,11 @@ async function visit(browser,width,height){
  const kind=had.mine.ores.findIndex((n,i)=>n&&i<5);if(kind>=0){await page.click('#mineMenu [data-all="'+kind+'"]');assert.ok((await home()).miles>had.miles)}
  await page.click('#mineMenu [data-close]');await leave()
 
+ // The ruby rail at the boutique: rubies buy the moving dress.
+ await page.evaluate(()=>{window.review.home().mine.ores[5]=14;window.review.tailor.show(false,118)});await page.waitForSelector('#tailorMenu[open]');await page.waitForTimeout(400)
+ assert.match(await page.textContent('#tailorMenu .price'),/루비 14 \/ 10/);await page.click('#tailorWear');await page.click('#tailorWear')
+ assert.equal(await page.evaluate(()=>window.review.tailor.wearing(window.review.seat())),118);assert.equal((await home()).mine.ores[5],4);await page.waitForTimeout(400);await shot('ruby-menu')
+ await page.click('#tailorMenu [data-close]');await page.waitForTimeout(500);await shot('ruby-walk')
  // The pet shop: a set for miles, a ruby trail, both seen on the real pets.
  await enter('pets');await front('pets','keeper');await page.waitForSelector('#petMenu[open]')
  await page.click('#petMenu [data-tab="0"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="0"]')

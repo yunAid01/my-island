@@ -1,10 +1,10 @@
 import type {Settlement} from './settlement.ts'
-import {seasonClothes} from './season-clothes.ts'
+import {rubyClothes,seasonClothes} from './season-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
  id:string,name:string,note:string,color:number,trim:number,
- miles:number,wood:number,stock:number[]
+ miles:number,wood:number,stock:number[],ruby?:number
 }
 // Index order is shared by profiles and visitors' poses. Only append new styles.
 // Stock follows the settlement crop order (carrot, tomato, pumpkin, rice).
@@ -27,9 +27,12 @@ export const clothes:readonly Outfit[]=[
  {id:'ski',name:'빙하 스키복',note:'도톰한 누빔 패딩과 노을빛 고글로 설원에 나설 준비 끝!',color:0x6086cd,trim:0xbdeef9,miles:510,wood:0,stock:[0,0,0,0]},
  {id:'santa',name:'산타 코트',note:'보송보송 흰 털이 달린 코트야. 오늘은 내가 산타!',color:0xce303f,trim:0xfff1df,miles:360,wood:0,stock:[0,0,0,0]},
  {id:'deer',name:'루돌프 니트',note:'나뭇가지 뿔과 방울 목도리를 두르면 딸랑딸랑!',color:0x935331,trim:0xd42d37,miles:0,wood:4,stock:[3,3,1,1]},
- ...seasonClothes
+ ...seasonClothes,
+ ...rubyClothes
 ]
 
+// Rubies come only from the mine; the sixth pocket of the ore bag holds them.
+export const rubiesOf=(home:Pick<Settlement,'mine'>)=>home.mine?.ores[5]??0
 export function validOutfit(index:unknown):index is number{
  return typeof index==='number'&&Number.isInteger(index)&&index>=0&&index<clothes.length
 }
@@ -53,10 +56,11 @@ export function chooseHat(closet:Wardrobe,index:number){
 export function changeClothes(home:Settlement,closet:Wardrobe,index:number):boolean{
  if(!validOutfit(index)||!validWardrobe(closet)||index===closet.wearing)return false
  if(!closet.owned.includes(index)){
-  const {miles,wood,stock}=clothes[index]!
-  if(home.miles<miles||home.wood<wood||stock.some((n,i)=>(home.stock[i]??0)<n))return false
+  const {miles,wood,stock,ruby=0}=clothes[index]!
+  if(rubiesOf(home)<ruby||home.miles<miles||home.wood<wood||stock.some((n,i)=>(home.stock[i]??0)<n))return false
   home.miles-=miles
   home.wood-=wood
+  if(ruby)home.mine={...home.mine!,ores:home.mine!.ores.map((n,i)=>i===5?n-ruby:n)}
   stock.forEach((n,i)=>{if(n)home.stock[i]!-=n})
   closet.owned.push(index)
  }

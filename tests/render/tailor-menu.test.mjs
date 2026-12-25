@@ -76,7 +76,7 @@ test('every set hangs on exactly one rail, plain sets first',async()=>{
  const {rackItems,rackNames,rackOf,gradeOf}=await import('../../src/render/tailor-menu.ts')
  const all=rackNames.flatMap((_,r)=>rackItems(r))
  assert.deepEqual(all.slice().sort((a,b)=>a-b),[...clothes.keys()])
- assert.deepEqual(rackNames.map((_,r)=>rackItems(r).length),[6,28,28,28,28])
+ assert.deepEqual(rackNames.map((_,r)=>rackItems(r).length),[6,28,28,28,28,1])
  for(const [r] of rackNames.entries()){
   const list=rackItems(r)
   assert.ok(list.every((i,n)=>rackOf(i)===r&&(n===0||gradeOf(i)>=gradeOf(list[n-1]))))

@@ -147,6 +147,10 @@ export const seasonClothes:readonly SeasonOutfit[]=lines.flatMap((list,season)=>
   return {id:id!,name:name!,note:note!,color,trim,accent,second,hat:hat!,coat:coat!,season,grade,...cost(season,n,grade,n-start)}
  })
 })
+// Paid for in rubies alone. Season 4 is the ruby rail beside the four seasons.
+export const rubyClothes:readonly SeasonOutfit[]=[
+ {id:'rubyrose',name:'루비 장미 드레스',note:'걸을 때마다 장미 치마가 살랑, 루비가 빙글빙글 따라와.',color:0xd62a4c,trim:0xffe3e6,accent:0x9c1535,second:0xf0bd45,hat:'tiara gems:a pearls:t side.rose:c',coat:'gown lace:t hem.rose:c gems:b backbow:a',season:4,grade:4,miles:0,wood:0,stock:[0,0,0,0],ruby:10}
+]
 export const seasonOf=(month:number)=>Math.floor(((month+9)%12)/3)
 export function cutting(o:SeasonOutfit):Cutting{
  const thread={c:o.color,t:o.trim,a:o.accent,b:o.second}

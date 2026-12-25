@@ -135,3 +135,12 @@ test('all hundred season sets are complete, fit the mirror and stay light enough
  }
  assert.ok(total/100<28000,'average '+total/100)
 })
+test('the ruby dress turns by itself on whoever wears it and leaves nothing behind',()=>{
+ const {actor,obj}=model(1),ruby=clothes.findIndex(o=>o.ruby),charms=()=>actor.root.getObjectsByProperty('name','boutique-charm')
+ dressPlayer(actor.root,ruby);assert.equal(charms().length,4);actor.root.updateMatrixWorld(true)
+ const real=performance.now,at=ms=>{performance.now=()=>ms;try{return charms().map(m=>{m.onBeforeRender();return m.matrixWorld.elements.map(n=>n.toFixed(4)).join()})}finally{performance.now=real}}
+ const a=at(1000),b=at(1600);for(let i=0;i<4;i++)assert.notEqual(a[i],b[i])
+ // The charms go with the coat on a voyage, and with the dress when it is changed.
+ assert.equal(charms()[0].parent.name,'boutique-coat');dressPlayer(actor.root,20);assert.equal(charms().length,0);dressPlayer(actor.root,0);assert.ok(obj('home-outfit').visible)
+ const sample=outfitSample(ruby);assert.equal(sample.pieces[1].children.length,4);sample.dispose()
+})

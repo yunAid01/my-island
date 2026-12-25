@@ -3,7 +3,7 @@ import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import type {Profile} from './profile.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
-import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../world/player-clothes.ts'
+import {clothes,wardrobe,changeClothes,chooseHat,rubiesOf,type Wardrobe} from '../world/player-clothes.ts'
 import {gradeNames,seasonOf,seasons,type SeasonOutfit} from '../world/season-clothes.ts'
 import {islandCalendar} from '../world/life-calendar.js'
 import {produceName,type Settlement} from '../world/settlement.ts'
@@ -43,6 +43,7 @@ export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
   }
   home.miles=stock.miles
   home.wood=stock.wood
+  if(stock.mine)home.mine=stock.mine
   home.stock=stock.stock
   save()
   return 'saved'
@@ -58,7 +59,7 @@ function mirror(host:HTMLElement){
  camera.position.set(0,2.05,6)
  camera.lookAt(0,1.17,0)
  const models=new Map<number,ReturnType<typeof friend>>()
- let player:ReturnType<typeof friend>
+ let player:ReturnType<typeof friend>,running=0
  const stage=previewStage(520,520,{get:()=>player.root.rotation.y,set:turn})
  function turn(yaw:number){
   player.root.rotation.y=yaw
@@ -81,6 +82,10 @@ function mirror(host:HTMLElement){
   dressPlayer(player.root,index,hat)
   player.animate(.45,0,false)
   turn(-.14)
+  // A dress that moves by itself keeps the mirror running while it is shown.
+  cancelAnimationFrame(running)
+  const live=()=>{if(!host.checkVisibility())return;stage.render(scene,camera);running=requestAnimationFrame(live)}
+  if(clothes[index]?.ruby)running=requestAnimationFrame(live)
  }
  return {show,rotate:()=>turn(player.root.rotation.y+Math.PI/2)}
 }
@@ -92,7 +97,7 @@ export function rackOf(i:number){
  return 1+(clothes[i] as SeasonOutfit).season
 }
 export const gradeOf=(i:number)=>i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
-export const rackNames=['기본',...seasons] as const
+export const rackNames=['기본',...seasons,'루비'] as const
 const racks=rackNames.map((_,r)=>clothes.map((_,i)=>i).filter(i=>rackOf(i)===r).sort((a,b)=>gradeOf(a)-gradeOf(b)||a-b))
 export const rackItems=(rack:number)=>racks[rack]!
 
@@ -103,7 +108,7 @@ function samples(){
  camera.position.set(0,2.3,6);camera.lookAt(0,1.2,0)
  scene.add(form);form.rotation.y=-.38
  tailored(form,'cheeks',0xf4e3c8,0,1.39,0,.97,.97,.97)
- tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
+ const crown=tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
  const stage=previewStage(192,192),done=new Map<number,HTMLCanvasElement>()
  let queue:[number,HTMLElement][]=[],frame=0
  function sew(){
@@ -113,7 +118,8 @@ function samples(){
    const [i,host]=queue.shift()!
    let picture=done.get(i)
    if(!picture){
-    const sample=outfitSample(i)
+    const sample=outfitSample(i),band=(clothes[i] as SeasonOutfit).hat?.startsWith('tiara')
+    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44)
     form.add(...sample.pieces);stage.render(scene,camera);form.remove(...sample.pieces);sample.dispose()
     done.set(i,picture=stage.snapshot(144))
    }
@@ -223,6 +229,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   get('#tailorTitle').textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
   const needs:[string,number,number,string][]=[]
   if(!owned){
+   if(item.ruby)needs.push(['루비',rubiesOf(home),item.ruby,''])
    if(item.miles)needs.push(['마일',home.miles,item.miles,'miles'])
    if(item.wood)needs.push(['목재',home.wood,item.wood,'wood'])
    item.stock.forEach((n,i)=>{if(n)needs.push([produceName(i),home.stock[i]??0,n,''])})
@@ -239,17 +246,17 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    card.hidden=!list.has(i)
    card.setAttribute('aria-pressed',String(i===index))
    card.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):closetState.owned.includes(i)?'내 옷':
-    look.miles?look.miles.toLocaleString('ko-KR')+' 마일'+(look.wood?'+재료':''):'재료로 만들기'
+    look.ruby?'루비 '+look.ruby+'개':look.miles?look.miles.toLocaleString('ko-KR')+' 마일'+(look.wood?'+재료':''):'재료로 만들기'
   }
   get('.empty').hidden=list.size>0
-  const both=!!item.miles&&!!item.wood,verb=item.miles&&!both?'구매':'제작'
+  const both=!!item.miles&&!!item.wood,verb=item.ruby||item.miles&&!both?'구매':'제작'
   get('.grade').textContent=index<18?rackNames[rackOf(index)]!:gradeNames[gradeOf(index)]+' '+stars(index)
   const words=message||(hats?(index?'모자나 머리 장식만 바꿔 볼까?':'모자와 머리 장식을 벗어.'):confirm?verb+'할까?':item.note),name=document.createElement('b')
   name.textContent=item.name;about.replaceChildren(name,words)
   get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장에 있어</span>':
    needs.map(([label,have,need,kind])=>`<span ${kind?'data-kind="'+kind+'"':''} class="${have<need?'short':''}">${label} ${have.toLocaleString('ko-KR')} / ${need.toLocaleString('ko-KR')}</span>`).join('')
   const locked=!!profile?.locked()
-  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short.length?(short.length===1&&short[0]![0]==='마일'?'마일이 부족해':'재료가 부족해'):owned?'갈아입기':confirm?verb+' 확정':verb+'하기'
+  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short.length?(short[0]![0]==='루비'?'루비가 부족해':short.length===1&&short[0]![0]==='마일'?'마일이 부족해':'재료가 부족해'):owned?'갈아입기':confirm?verb+' 확정':verb+'하기'
   wear.disabled=current||short.length>0||locked
   cancel.hidden=!confirm
  }

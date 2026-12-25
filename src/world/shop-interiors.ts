@@ -84,7 +84,7 @@ export const interiorKeys=Object.keys(interiors) as InteriorKey[]
 // The boutique changes its mannequins with the season, finest set on the
 // plinth in the middle. Everything else hangs in the catalogue at the counter.
 export function tailorRail(season:number){
- const first=clothes.length-seasonClothes.length+season*25,[plain,out]=gradeSizes
+ const first=clothes.findIndex(o=>o.id===seasonClothes[0]!.id)+season*25,[plain,out]=gradeSizes
  const fine=Array.from({length:25-plain-out},(_,i)=>first+24-i),everyday=[0,2,4,5].map(i=>first+plain+i)
  const order=[...fine,...everyday]
  return [...order.slice(1,rail.length),order[0]!]
