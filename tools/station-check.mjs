@@ -1,5 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
+import {payFare} from './travel-pass.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -28,13 +29,13 @@ try{
   await page.click('#openIsleMap');await page.click('#isleMap [data-walk=station]')
   await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
-  await page.click('#use')
+  await page.click('#use');await page.screenshot({path:'.local-only/fare-'+width+'.png'});await payFare(page)
   await page.waitForSelector('#futureCity output:has-text("미래도시행 열차")')
   await page.screenshot({path:'.local-only/train-'+width+'.png'})
   await page.waitForSelector('#futureCity output:has-text("미래도시 · 중앙역")',{timeout:90000})
   await page.screenshot({path:'.local-only/city-'+width+'.png'})
   await page.keyboard.down('ArrowUp');await page.waitForTimeout(600);await page.keyboard.up('ArrowUp')
-  await page.click('[data-city-return]')
+  await page.click('[data-city-return]');await payFare(page)
   await page.waitForSelector('#futureCity',{state:'hidden',timeout:90000})
   await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:30000})
   assert.deepEqual(errors,[])

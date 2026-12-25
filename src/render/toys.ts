@@ -35,8 +35,13 @@ export function batch(root:T.Group){
  root.clear()
  for(const list of batches.values()){
   const m=list[0]!
-  const b=new T.InstancedMesh(m.geometry,m.material,list.length)
-  list.forEach((a,i)=>b.setMatrixAt(i,a.matrixWorld.clone().premultiply(local)))
+  // Parts that arrive already instanced keep every one of their copies.
+  const places=list.flatMap(a=>{
+   const world=a.matrixWorld.clone().premultiply(local)
+   return a instanceof T.InstancedMesh?Array.from({length:a.count},(_,i)=>{const one=new T.Matrix4();a.getMatrixAt(i,one);return one.premultiply(world)}):[world]
+  })
+  const b=new T.InstancedMesh(m.geometry,m.material,places.length)
+  places.forEach((place,i)=>b.setMatrixAt(i,place))
   b.castShadow=b.receiveShadow=true
   root.add(b)
  }

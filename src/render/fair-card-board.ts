@@ -1,57 +1,48 @@
-import {boksulCardArt} from './boksul-card-art.ts'
 import type {TableView} from '../world/fair-table.ts'
-import {gemBoard} from './fair-gem-board.ts'
-import {cardLabel} from '../world/fair-cards.ts'
+import {cardLabel,gemGoal,gemNames} from '../world/fair-cards.ts'
 import {worldNames as mailNames} from './island-storage.ts'
-const names=(v:TableView,i:number)=>v.mode!=='local'?mailNames[i]:v.bot!==null?(i===v.bot?'복슬봇':'나'):(i+1)+'번 친구'
-const puppy=boksulCardArt()
-const face=(n:number)=>boksulCardArt(n===52?{suit:'J',rank:14}:{suit:(['S','H','C','D'] as const)[Math.floor(n/13)]!,rank:n%13+1})
-const card=(n:number)=>'<span class="card-face" data-red="'+(n>=13&&n<26||n>=39&&n<52)+'"><b>'+cardLabel(n)+'</b>'+face(n)+'</span>'
-const css=`#fairTable .card-room{text-align:left;padding:6px var(--pad) 20px}
-#fairTable .card-room h3{font-size:13px;margin:12px 0 6px;color:#795038}
-#fairTable .card-room p{margin:5px 0;font-size:13px}
-#fairTable .card-room button:disabled{opacity:.47;cursor:default}
-#fairTable .card-room .card-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-#fairTable .card-room .card-gem{display:inline-block;padding:4px 7px;background:var(--gem);border:1px solid #a18773;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap}
-#fairTable .card-room .card-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:5px}
-#fairTable .card-room .card-seat{background:#fffdf1;padding:7px;border:2px solid #e8cf9c;border-radius:14px}
-#fairTable .card-room .card-seat.active{border-color:#158171;background:#dff6e7}
-#fairTable .card-room .card-market{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
-#fairTable .card-room .card-market button{display:grid;justify-items:center;gap:5px;padding:10px 5px;background:#ffedc3;border-radius:14px;min-height:100px}
-#fairTable .card-room button.card-take{padding:6px;flex:1;min-width:62px;background:var(--gem)}
-#fairTable .card-room .card-face,#fairTable .card-room .card-back{display:inline-flex;align-items:center;justify-content:center;width:54px;height:72px;border:2px solid #a47b60;background:#fff9e7;border-radius:9px;font-size:19px;font-weight:900;color:#39414a}
-#fairTable .card-room .card-face{flex-direction:column;gap:1px}#fairTable .card-room .card-face svg,#fairTable .card-room .card-back svg{width:30px;height:30px}#fairTable .card-room .card-face[data-red=true]{color:#bc3649}#fairTable .card-room .card-back{background:repeating-linear-gradient(135deg,#5eaa9d 0 8px,#8bc9b7 8px 16px);color:#fff}
-#fairTable .card-room .card-result{margin-top:12px;padding:10px 12px;border-radius:12px;background:#deefe0;color:#185c52;text-align:center}
-#fairTable .card-room .card-result button{width:100%;margin-top:8px}
-#fairTable .card-room .card-face,#fairTable .card-room .card-back{position:relative;width:60px;height:84px;border:1px solid #c9ae86;border-radius:10px;box-shadow:0 1px #fff inset,0 3px 0 #d8c09a,0 6px 10px #3b2a1a33}
-#fairTable .card-room .card-face{background:linear-gradient(160deg,#fffef8,#fff8e6 55%,#f6ead0);justify-content:space-between;padding:5px 0 6px}
-#fairTable .card-room .card-face::before,#fairTable .card-room .card-back::before{content:"";position:absolute;inset:4px;border:1.5px solid #d9bf96;border-radius:7px;pointer-events:none}
-#fairTable .card-room .card-face[data-red=true]::before{border-color:#e7a3ad}
-#fairTable .card-room .card-face b{position:relative;align-self:flex-start;margin-left:7px;font-size:15px;line-height:1}
-#fairTable .card-room .card-back{background:radial-gradient(circle at 50% 50%,#fff3d6 0 17px,transparent 18px),repeating-linear-gradient(45deg,#2f8574 0 5px,#3d9a87 5px 10px);border-color:#1f5a4f;transition:transform .14s ease,box-shadow .14s ease}
-#fairTable .card-room .card-back::before{border:2px solid #f2cf8c;box-shadow:inset 0 0 0 2px #2f8574}
-#fairTable .card-room button.card-back:not(:disabled):hover,#fairTable .card-room button.card-back:focus-visible{transform:translateY(-6px) rotate(-2deg);box-shadow:0 10px 14px #0b2c2655,0 0 0 2px #ffe08a}
-#fairTable .card-room .card-row:has(.card-face,.card-back){gap:0;padding:12px 10px 10px;border-radius:16px;background:radial-gradient(120% 140% at 50% 0,#3f9b84,#24705f 62%,#1b5a4d);border:4px solid #b9824f;box-shadow:inset 0 0 0 2px #e6b77c,inset 0 8px 18px #0e3b3355}
-#fairTable .card-room .card-row:has(.card-face,.card-back)>*{margin-right:-8px}
-#fairTable .card-room .card-market button{background:linear-gradient(160deg,#fff6dc,#ffe6ae);border:1px solid #d9b57a;box-shadow:0 3px #c99c5c,inset 0 1px #fff}
-#fairTable .card-room .card-gem{box-shadow:inset 0 -2px #0000001f,inset 0 1px #ffffff80}`
-export function cardTable(host:HTMLElement,game:'gems'|'joker',role:number|null){
- let revealed=false,seq=-1
+import {gemScene,sum} from './fair-gem-board.ts'
+import {roomFor} from './card-layout.ts'
+import {jokerScene,suitRank} from './card-scenes.ts'
+import {cardTable3d,type TableModel,type TableSeat} from './card-table.ts'
+import {tableFrame} from './card-room-style.ts'
+const names=(v:TableView,i:number)=>v.mode!=='local'?mailNames[i]!:v.bot!==null?(i===v.bot?'복슬봇':'나'):(i+1)+'번 친구'
+
+// The two card games of the parlour on the shared 3D table. The rules and the
+// session stay in world/; this only shows a view and passes the chosen move.
+export function cardTable(dialog:HTMLElement,game:'gems'|'joker',role:number|null,o:{rules:()=>[string,string],exit:()=>void,play:(move:number)=>void,again:()=>void}){
+ const frame=tableFrame(dialog,{rules:o.rules,exit:o.exit,mix:()=>table.shuffle(),sort:()=>table.sort((a,b)=>suitRank(a)-suitRank(b))}),table=cardTable3d(frame.stage)
+ let revealed=false,seq=-1,viewer=-1,last:TableView|undefined,hint='',counts:number[]=[]
+ const raised=new Set<number>()
+ if(game==='gems')dialog.querySelector<HTMLElement>('.tr-hold')!.hidden=true
+ const button=(text:string,run:()=>void,mark:string)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset[mark]='';b.onclick=run;frame.actions.append(b)}
  function draw(v:TableView){
-  if(game==='gems'){host.innerHTML=gemBoard(v,i=>names(v,i)??String(i+1));return}
+  last=v
   const b=v.board!,done=!!b.wins.length
-  if(seq!==b.seq){revealed=false;seq=b.seq}
-  const heading=done?'<strong>'+b.wins.map(i=>names(v,i)).join(' · ')+' 승리!</strong>':'<strong>'+names(v,b.turn)+' 차례</strong>'
-  const score='<div class="card-score">'+v.players.map(i=>'<div class="card-seat '+(i===b.turn?'active':'')+'"><b>'+names(v,i)+'</b> · '+b.scores[i]+'쌍 · 카드 '+b.joker!.hands[i]!.length+'장</div>').join('')+'</div>'
-  let html=''
-  {
-   const j=b.joker!,own=v.bot!==null?0:b.turn,other=1-own,maySee=v.bot!==null||revealed||done
-   html='<p>같은 숫자 2장씩 자동 제거 · 상대에게서 카드를 뽑으세요.</p>'+(j.last>=0?'<p>방금 뽑은 카드: '+cardLabel(j.last)+'</p>':'')
-   if(!maySee)html+='<div class="card-result">화면을 '+names(v,b.turn)+'에게 넘겨주세요.<p>내 차례를 시작할 때만 내 카드가 보여요.</p><button data-card-reveal>내 카드 보기</button></div>'
-   else html+='<h3>내 카드</h3><div class="card-row">'+j.hands[own]!.map(card).join('')+'</div><h3>상대 뒷면 카드 · 한 장 뽑기</h3><div class="card-row">'+j.hands[other]!.map((_,i)=>'<button class="card-back" data-card-move="'+i+'" aria-label="'+(i+1)+'번 카드 뽑기" '+(!v.mine||done?'disabled':'')+'>'+puppy+'</button>').join('')+'</div>'
+  if(seq!==b.seq){revealed=false;seq=b.seq;hint='';raised.clear()}
+  const me=v.mode==='local'?v.bot!==null?0:b.turn:role!,n=v.players.length,at=v.players.indexOf(me)
+  const others=v.players.filter(i=>i!==me).sort((x,y)=>(v.players.indexOf(x)-at+n)%n-(v.players.indexOf(y)-at+n)%n)
+  const mine=v.mine&&!done,snap=viewer>=0&&viewer!==me,room=roomFor(innerWidth/innerHeight);viewer=me
+  frame.actions.replaceChildren()
+  if(done)button(v.mode==='local'?'한 판 더':'게임 고르기',o.again,'again')
+  const title=done?b.wins.map(i=>names(v,i)).join(' · ')+(b.wins.length===1&&names(v,b.wins[0]!)==='나'?'의':'')+' 승리!':mine?v.mode==='local'&&v.bot===null?names(v,me)+' 차례예요!':'내 차례예요!':names(v,b.turn)+' 차례예요'
+  let scene:Pick<TableModel,'cards'|'gems'|'stacks'|'from'>,note=''
+  const seat=(i:number,text:string,empty=false):TableSeat=>({who:v.bot===i?{kind:'boksul'}:{kind:'player',role:i},name:names(v,i),note:text,active:!done&&b.turn===i,empty,offer:game==='joker'&&mine})
+  if(game==='gems'){
+   const g=b.gem!,off=g.workshops[me]!
+   scene=gemScene(v,me,others,room,mine?o.play:undefined,text=>{hint=text;draw(last!)})
+   note=hint||'내 점수 '+b.scores[me]+'/'+gemGoal+' · 보석 '+sum(g.wallets[me]!)+'/10'+(sum(off)?' · 할인 '+off.map((k,i)=>k?gemNames[i]+' '+k:'').filter(Boolean).join(' '):'')
+  }else{
+   const j=b.joker!,open=v.bot!==null||revealed||done
+   if(!open)button('내 카드 보기',()=>{revealed=true;draw(last!)},'cardReveal')
+   scene=jokerScene({hand:j.hands[me]!,hidden:!open,handCounts:j.hands.map(h=>h.length),pairs:j.pairs},me,others,room,{label:cardLabel,picked:raised,
+    tease:i=>{if(!raised.delete(i))raised.add(i);draw(last!)},...(mine&&open?{take:o.play}:{})})
+   note=!open?'다른 사람은 잠깐 돌아서 주세요.':(j.last>=0?'방금 뽑힌 카드 '+cardLabel(j.last)+' · ':'')+'내 짝 '+j.pairs[me]+'개'+(mine?' · 상대 카드를 한 장 골라요':'')
   }
-  host.innerHTML='<style>'+css+'</style><div class="card-room">'+score+'<div class="card-result" aria-live="polite">'+heading+'</div>'+html+(done?'<div class="card-result"><button data-again>한 판 더</button></div>':'')+'</div>'
-  host.querySelector<HTMLButtonElement>('[data-card-reveal]')?.addEventListener('click',()=>{revealed=true;draw(v)})
+  const held=v.players.map(i=>game==='joker'?b.joker!.hands[i]!.length:0),gave=snap?-1:others.findIndex(i=>(counts[i]??0)>held[i]!);counts=held
+  const seats=others.map(i=>game==='joker'?seat(i,b.joker!.hands[i]!.length+'장 · 짝 '+b.joker!.pairs[i]+'개'):seat(i,b.scores[i]+'/'+gemGoal+'점 · 보석 '+sum(b.gem!.wallets[i]!),true))
+  frame.say(title,note,mine)
+  table.show({game,over:game==='gems',seats,...scene,...(snap?{snap}:gave>=0?{from:{seat:gave}}:{})},frame.insets())
  }
- return draw
+ return Object.assign(draw,{close(){table.stop();frame.remove()}})
 }

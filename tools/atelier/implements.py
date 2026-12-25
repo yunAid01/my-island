@@ -10,78 +10,99 @@ along = (pi/2, 0, 0)
 across = (0, 0, pi/2)
 
 def shaft(z):
-    # A bent, flared ash haft, tapered narrower between binding and socket.
-    tube('Hand-cut ash', oak, [(0,y,u) for u,y in
-         [(-.193,-.024),(-.16,-.014),(0,0),(.176,.006),(.38,.014),(z-.2,-.006),(z,0)]],
-         [.052,.068,.05,.047,.041,.05,.058],10)
-    for i in range(5):
-        lathe('Leather wrap', bark if i%2 else hide, [(-.029,.057),(.025,.059)],
-              (0,0,.053*i-.107),10,(1.46,0,0))
-    for u in [-.155,.145,z-.12]:
-        lathe('Ferrule',gold,[(-.017,.059),(-.01,.065),(.01,.065),(.017,.059)],(0,0,u),10,along)
-    tube('Grain',honey,[(.018,.049,.171),(.022,.051,.318),(.012,.042,z-.157)],.005,4)
+    # One bent ash haft: rounded pommel, a waist for the palm, a slow taper and
+    # a swell that disappears into the socket. The hide wrap follows its bend.
+    path=[(-.236,-.03,.02),(-.226,-.03,.046),(-.2,-.027,.064),(-.165,-.018,.062),(-.12,-.008,.05),(0,0,.047),
+          (.15,.006,.045),(.34,.013,.041),(z-.24,.004,.043),(z-.1,-.004,.05),(z,0,.054)]
+    tube('Ash haft', oak, [(0,y,u) for u,y,_ in path],[r for *_,r in path],14)
+    wrap=[]
+    for i in range(6):
+        u=-.118+.044*i
+        wrap+=[(u,.0535),(u+.011,.0595),(u+.022,.061),(u+.033,.0595)]
+    wrap.append((.146,.0535))
+    wrap=[(-.124,.044)]+wrap+[(.152,.043)]
+    tube('Hide wrap',hide,[(0,-.001+.004*(u+.12)/.27,u) for u,_ in wrap],[r for _,r in wrap],14)
+    tube('Grain',bark,[(.02,.038,.2),(.022,.043,.32),(.013,.04,z-.2)],[.002,.0042,.002],5)
+
+def _slab(w,h,n=4,p=.62):
+    # A rounded rectangle, n points on each corner.
+    out=[]
+    for sx,sy,a0 in [(1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,3*pi/2)]:
+        for j in range(n):
+            a=a0+pi/2*j/(n-1)
+            out.append((sx*w*p+w*(1-p)*cos(a),sy*h*p+h*(1-p)*sin(a)))
+    return out
 
 def axe():
     shaft(.905)
-    box('Poll',iron,(0,.046,.89),(.182,.227,.233),.028)
-    box('End grain',oak,(0,.047,1.012),(.085,.115,.022),.014)
-    # The blade widens below the cheek. Its bevel meets the bark at (0,-.33,.91).
-    def section(y,r,w,f):
-        return [(x,y,.91+z+f) for x,z in [(-w,-r),(w,-r),(w,r),(-w,r)]]
-    skin('Forged cheek',steel,[section(y,r,w,f) for y,r,w,f in
-         [(.015,.113,.078,-.02),(-.095,.1,.072,-.018),(-.19,.15,.058,-.008),(-.268,.202,.045,0)]],bevel=.009)
-    skin('Honed edge',edge,[section(-.263,.2,.046,0),
-          [(-.006,-.299,.692),(.006,-.299,.692),(.006,-.299,1.128),(-.006,-.299,1.128)]])
-    plaque('Curved bit',edge,[(-.218,-.299),(-.114,-.322),(0,-.33),(.114,-.322),(.218,-.299),(.19,-.291),(-.19,-.291)],
-           .013,(0,0,.91),rot=(0,pi/2,0))
+    # Head: a single forging from the soft poll to the flared bit (0,-.33,.91).
+    rows=[]
+    for y,w,r,f in [(.178,.045,.07,0),(.17,.066,.092,0),(.14,.08,.104,0),(.06,.085,.108,0),(-.02,.08,.108,0),
+                    (-.08,.064,.112,-.004),(-.14,.05,.13,-.01),(-.2,.037,.166,-.012),(-.25,.026,.199,-.008)]:
+        rows.append([(x,y,.91+u+f) for x,u in reversed(_slab(w,r))])
+    skin('Forged head',steel,rows)
+    bit=[]
+    for y,w,r,bow in [(-.249,.0262,.2,0),(-.285,.016,.218,.006),(-.318,.004,.222,.034)]:
+        ring=_slab(w,r,5,.7)
+        bit.append([(x,y+bow*(u/r)**2-(.012 if bow>.02 else 0),.902+u) for x,u in reversed(ring)])
+    skin('Honed bit',edge,bit)
+    lathe('End grain',honey,[(.99,.05),(1.012,.047),(1.022,.03)],(0,.0,0),14,along)
     for s in (-1,1):
-        lathe('Through rivet',gold,[(-.012,.035),(0,.042),(.012,.035)],(s*.092,.055,.886),8,across)
+        lathe('Rivet',gold,[(s*.078,.034),(s*.09,.032),(s*.097,.02),(s*.099,.006)],(0,.05,.905),12,across)
 
 def hammer():
     shaft(.65)
-    box('Blue hammer head',iron,(0,0,.622),(.219,.29,.238),.027)
+    # A turned mallet head, barrel shaped, between two hooped faces.
+    lathe('Mallet head',iron,[(-.168,.118),(-.16,.126),(-.07,.134),(.07,.134),(.16,.126),(.168,.118)],(0,0,.622),20)
     for s in (-1,1):
-        box('Brass band',gold,(0,s*.163,.622),(.241,.061,.248),.012)
-        box('Striking face',steel,(0,s*.211,.622),(.226,.054,.235),.01)
-        plaque('Maker mark',[gold,cream][s>0],[(0,.083),(.017,.026),(.072,0),(.019,-.025),
-               (0,-.083),(-.022,-.024),(-.072,0),(-.018,.023)],.011,(s*.11,0,.622),rot=(0,pi/2,0))
+        lathe('Brass hoop',gold,[(s*.128,.126),(s*.133,.139),(s*.142,.143),(s*.17,.141),(s*.18,.137),(s*.184,.126)],(0,0,.622),20)
+        lathe('Striking face',steel,[(s*.18,.126),(s*.192,.133),(s*.216,.131),(s*.23,.121),(s*.237,.1),(s*.238,.03)],(0,0,.622),20)
+        plaque('Maker mark',cream,[(0,.062),(.014,.018),(.056,0),(.014,-.018),(0,-.062),(-.014,-.018),(-.056,0),(-.014,.018)],
+               .012,(s*.133,0,.622),rot=(0,pi/2,0))
+    lathe('End grain',honey,[(.742,.05),(.764,.047),(.774,.03)],(0,0,0),14,along)
 
 def shovel():
-    shaft(.934)
-    # Folded blade sections curl at the sides and meet at the nose.
+    shaft(.84)
+    # The blade is one dished sheet: shoulders roll over, the nose comes to a
+    # soft point, and the hollow deepens towards the socket.
     rows=[]
-    for z,w,h in [(.813,.207,.043),(.944,.219,.063),(1.065,.188,.053),(1.163,.105,.036),(1.221,.012,.015)]:
-        lip=[(-w,h),(-w*.59,.009),(0,-.006),(w*.59,.009),(w,h)]
-        rows.append([(x,y,z) for x,y in lip]+[(x,y-.031,z) for x,y in reversed(lip)])
-    skin('Cupped spade',steel,rows)
-    for s in (-1,1):
-        box('Boot ledge',iron,(s*.134,.048,.826),(.158,.062,.058),.009)
-        tube('Edge',edge,[(s*.217,.051,.948),(s*.187,.04,1.065),(s*.104,.023,1.163),
-             (s*.009,.006,1.221)],.014,5)
-    tube('Backbone',edge,[(0,.008,.864),(0,.014,.982),(0,.001,1.141)],[.039,.024,.008])
-    lathe('Socket',iron,[(.737,.063),(.871,.068),(.958,.031)],sides=10,rot=along)
+    for z,w,h in [(.8,.15,.02),(.808,.19,.036),(.83,.208,.05),(.9,.216,.06),(.98,.213,.06),(1.05,.194,.054),(1.11,.158,.044),
+                  (1.16,.11,.031),(1.2,.056,.018),(1.221,.012,.012)]:
+        top=[]
+        for j in range(9):
+            t=j/4-1
+            top.append((w*sin(t*pi/2),h*abs(t)**2.4-.012*(1-t*t)))
+        rows.append([(x,y,z) for x,y in top]+[(x*.985,y-.022,z) for x,y in reversed(top)])
+    skin('Dished blade',steel,rows)
+    tube('Bright edge',edge,[(s*x,y,z) for s,x,y,z in [(-1,.214,.052,.95),(-1,.196,.045,1.05),(-1,.16,.034,1.11),(-1,.111,.021,1.162),(-1,.056,.008,1.204),
+         (1,0,-.002,1.224),(1,.056,.008,1.204),(1,.111,.021,1.162),(1,.16,.034,1.11),(1,.196,.045,1.05),(1,.214,.052,.95)]],
+         [.006,.012,.014,.015,.015,.015,.015,.015,.014,.012,.006],8)
+    tube('Spine',steel,[(0,.0,.8),(0,.006,.9),(0,.004,1.0),(0,-.006,1.09)],[.05,.043,.028,.008],10)
+    lathe('Socket',iron,[(.7,.05),(.708,.06),(.73,.063),(.8,.061),(.86,.056),(.9,.044),(.925,.02)],sides=16,rot=along)
+    lathe('Socket ring',gold,[(.722,.06),(.727,.068),(.745,.068),(.75,.06)],sides=16,rot=along,caps=False)
 
 def can():
     # Rolled rim and bail. The animation emits each drop at the face of the rose.
-    tube('Swinging bail',gold,[(0,.183*cos(a)-.183,.203*sin(a)) for a in [i*pi/10 for i in range(-5,6)]],.023)
-    lathe('Palm grip',oak,[(-.117,.04),(-.09,.043),(.09,.043),(.117,.04)],(0,-.011,0),10,along)
-    lathe('Enamel reservoir',enamel,[(-.52,.206),(-.487,.246),(-.29,.241),(-.208,.183),(-.184,.174),(-.181,.154),(-.259,.137)],sides=16)
-    lathe('Wetted mouth',dark,[(-.26,.137),(-.235,.145)],sides=16)
-    lathe('Water',0x77D9EE,[(-.238,.134),(-.23,.134)],sides=16)
-    for y,r in [(-.193,.187),(-.48,.249)]:
-        lathe('Rolled lip',gold,[(y-.019,r-.006),(y-.01,r),(y+.009,r),(y+.019,r-.006)],sides=16)
-    tube('Rear loop',dark,[(0,-.258,-.189),(0,-.205,-.32),(0,-.249,-.399),
-         (0,-.378,-.422),(0,-.436,-.369),(0,-.426,-.217)],.033,8)
+    tube('Bail',gold,[(0,.183*cos(a)-.183,.196*sin(a)) for a in [i*pi/14 for i in range(-7,8)]],.018,10)
+    lathe('Palm grip',oak,[(-.112,.02),(-.108,.032),(-.09,.04),(0,.044),(.09,.04),(.108,.032),(.112,.02)],(0,-.008,0),14,along)
+    lathe('Reservoir',enamel,[(-.522,.17),(-.519,.205),(-.505,.232),(-.47,.249),(-.4,.253),(-.32,.243),(-.25,.216),(-.205,.186),
+                              (-.186,.172),(-.186,.156),(-.21,.15),(-.262,.15)],sides=24)
+    lathe('Water',0x77D9EE,[(-.24,.151),(-.232,.151),(-.231,.05)],sides=20)
+    lathe('Rolled lip',gold,[(-.2,.17),(-.198,.184),(-.187,.19),(-.177,.183),(-.176,.168),(-.186,.158)],sides=24,caps=False)
+    lathe('Foot ring',gold,[(-.531,.2),(-.529,.222),(-.517,.236),(-.502,.236),(-.497,.228)],sides=24)
+    tube('Rear loop',dark,[(0,-.232,-.2),(0,-.212,-.262),(0,-.215,-.325),(0,-.246,-.376),(0,-.3,-.402),
+         (0,-.358,-.396),(0,-.408,-.362),(0,-.436,-.306),(0,-.444,-.236)],[.03,.028,.027,.027,.027,.027,.027,.028,.031],10)
     for s in (-1,1):
-        plaque('Dewdrop',cream,[(0,.097),(.055,.016),(.061,-.036),(.043,-.071),(0,-.082),
-               (-.043,-.071),(-.061,-.036),(-.055,.016)],.015,(.242*s,-.353,0),rot=(0,pi/2,0))
-    tube('Swaged spout',enamel,[(0,-.377,.179),(0,-.309,.328),(0,-.141,.624),(0,-.078,.72)],
-         [.087,.069,.044,.107],12)
+        plaque('Dewdrop',cream,[(0,.092),(.028,.045),(.052,.008),(.058,-.03),(.04,-.062),(0,-.076),
+               (-.04,-.062),(-.058,-.03),(-.052,.008),(-.028,.045)],.018,(.247*s,-.375,0),rot=(0,pi/2,-.05*s))
+    tube('Spout',enamel,[(0,-.42,.19),(0,-.392,.262),(0,-.33,.36),(0,-.24,.49),(0,-.15,.614),(0,-.092,.7)],
+         [.1,.078,.058,.046,.043,.06],14)
     with move((0,-.067,.743),(pi/3,0,0)):
-        lathe('Brass rose',gold,[(-.05,.11),(-.017,.13),(.032,.129),(.041,.119)],sides=16)
-        for i in range(8):
-            a=i*pi/4
-            lathe('Spray port',dark,[(.04,.015),(.043,.014)],(.077*sin(a),0,.077*cos(a)),6)
+        lathe('Rose',gold,[(-.07,.05),(-.05,.086),(-.02,.118),(.008,.13),(.028,.13),(.038,.122),(.044,.1),(.05,.03)],sides=20)
+        for i in range(7):
+            a=(i-1)*pi/3
+            r=0 if i==0 else .072
+            lathe('Spray port',dark,[(.04,.0135),(.0505 if i==0 else .0475,.0125)],(r*sin(a),0,r*cos(a)),7)
 
 def packet():
     box('Seed envelope',cream,(0,0,0),(.231,.291,.062),.013)

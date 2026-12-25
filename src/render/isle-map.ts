@@ -1,3 +1,4 @@
+import {shopName} from '../world/shop-interiors.ts'
 import {districtLanes} from '../world/harbor-district.ts'
 import {constructionSite} from '../world/construction-site.ts'
 import {station,stationDoor,canBoardCity} from '../world/city.ts'
@@ -42,7 +43,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
  const p=peer()
  if(!p)return {status:'접속을 기다리는 중'}
- if(p.zone==='room')return {status:p.room==='fishing-store'?'낚시용품점에 있어요':'집 안에 있어요'}
+ if(p.zone==='room')return {status:(shopName(p.room)??'집 안')+'에 있어요'}
  if(p.zone==='travel')return {status:p.city?'미래도시에 있어요':p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
  const place=title(p.zone)+(p.zone===id?' · 이전 항로':'')

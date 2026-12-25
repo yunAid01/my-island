@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {atDoor,interiors,interiorKeys,entrance,interiorClear,nearestStand,stepInterior,shopRoom,shopName} from '../src/world/shop-interiors.ts'
+import {validRoomKey} from '../src/world/indoor-presence.ts'
+import {clothes} from '../src/world/player-clothes.ts'
+import {vehicles} from '../src/world/garage.ts'
+import {craftOrder} from '../src/world/watercraft.js'
+
+// Walk the floor in small steps from the door, as a player would.
+function visited(key){
+ const start=entrance(key),step=.2,seen=new Map(),queue=[start]
+ const id=p=>Math.round(p.x/step)+','+Math.round(p.z/step)
+ seen.set(id(start),start)
+ while(queue.length){
+  const p=queue.pop()
+  for(const [dx,dz] of [[step,0],[-step,0],[0,step],[0,-step]]){
+   const q={x:p.x+dx,z:p.z+dz}
+   if(seen.has(id(q))||!interiorClear(key,q.x,q.z))continue
+   seen.set(id(q),q);queue.push(q)
+  }
+ }
+ return [...seen.values()]
+}
+for(const key of interiorKeys)test(interiors[key].name+': everything on sale can be walked up to and used',()=>{
+ const start=entrance(key),room=interiors[key]
+ assert.ok(interiorClear(key,start.x,start.z))
+ assert.equal(nearestStand(key,start.x,start.z),undefined,'nothing on sale is triggered at the door')
+ assert.ok(atDoor(key,start.x,start.z),'the key that lets you in lets you out')
+ const reached=new Set(visited(key).map(p=>nearestStand(key,p.x,p.z)?.id))
+ for(const s of room.stands){
+  if(s.label)assert.ok(reached.has(s.id),s.id+' can be used')
+  // Standing square in front always means that very item.
+  if(s.label&&interiorClear(key,s.x,s.z+s.d+.6))assert.equal(nearestStand(key,s.x,s.z+s.d+.6)?.id,s.id)
+  assert.ok(Math.abs(s.x)+s.w<=room.x+1e-9&&Math.abs(s.z)+s.d<=room.z+1e-9,s.id+' stands inside the walls')
+ }
+ room.stands.forEach((a,i)=>room.stands.slice(i+1).forEach(b=>assert.ok(Math.abs(a.x-b.x)>=a.w+b.w-.011||Math.abs(a.z-b.z)>=a.d+b.d-.011,a.id+' overlaps '+b.id)))
+ assert.ok(room.stands.some(s=>s.id==='keeper'))
+ assert.ok(validRoomKey(shopRoom(key)));assert.equal(shopName(shopRoom(key)),room.name)
+})
+test('the rails and bays carry the whole range',()=>{
+ const ids=key=>interiors[key].stands.map(s=>s.id)
+ for(let i=1;i<clothes.length;i++)assert.ok(ids('tailor').includes(String(i)))
+ for(const id of Object.keys(vehicles))assert.ok(ids('garage').includes(id))
+ for(const id of craftOrder)assert.ok(ids('boats').includes(id))
+})
+test('walking slides along a counter and never enters it',()=>{
+ const s=interiors.cafe.stands.find(s=>s.id==='keeper')
+ let p={x:0,z:0}
+ for(let i=0;i<60;i++)p=stepInterior('cafe',p.x,p.z,.03,-.05)
+ assert.ok(interiorClear('cafe',p.x,p.z));assert.ok(p.x>1);assert.ok(p.z>s.z+s.d)
+ assert.equal(validRoomKey('shop:fishing'),false);assert.equal(validRoomKey('shop:bank'),false)
+})

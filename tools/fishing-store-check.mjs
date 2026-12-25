@@ -27,7 +27,7 @@ try{
   await page.keyboard.press('KeyM');await page.locator('[data-walk="fishingStore"]').click()
   await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('파도 낚시용품점')&&!document.querySelector('#game').classList.contains('walking'),undefined,{timeout:120000})
   await page.screenshot({path:`.local-only/fishing-store-exterior-${width}.png`})
-  await page.click('#use');await page.waitForSelector('#game.fishing-store-open');assert.equal(await page.locator('#baitShop[open]').count(),0)
+  await page.click('#use');await page.waitForSelector('#game.shop-open');assert.equal(await page.locator('#baitShop[open]').count(),0)
   assert.equal(await page.locator('#roomLeave').isVisible(),false)
   await page.screenshot({path:`.local-only/fishing-store-interior-${width}.png`})
   await page.keyboard.down('ArrowUp')
@@ -36,7 +36,7 @@ try{
   await page.click('#baitShop [data-tackle="net-mint"]');assert.ok(await page.locator('#baitShop [data-tackle="net-mint"]').isDisabled())
   const stock=await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'))
   assert.equal(stock.miles,410);assert.equal(stock.fishingKit.net.equipped,'mint')
-  await page.click('#baitShop [data-close]');await page.click('#fishingStoreExit');assert.equal(await page.locator('#game.fishing-store-open').count(),0)
+  await page.click('#baitShop [data-close]');await page.click('#shopExit');assert.equal(await page.locator('#game.shop-open').count(),0)
   assert.deepEqual(errors,[]);console.log('PASS actual harbour store route, room, clerk, net purchase and exit',width,height)
   await page.close()
  }

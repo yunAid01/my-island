@@ -8,9 +8,17 @@ import {resolve} from 'node:path'
 import {shops} from '../src/world/high-street.ts'
 import {tailorSpot} from '../src/world/tailor-shop.ts'
 import {garageSpot} from '../src/world/village-garage.ts'
+import {watercraftSite} from '../src/world/watercraft-site.ts'
+import {fishingStoreDoor} from '../src/world/fishing-store.ts'
+import {fishMarketDoor} from '../src/world/fish-market.ts'
 import {harbor} from '../src/world/harbor.ts'
+import {interiors} from '../src/world/shop-interiors.ts'
+// Walks into every shop, stands in front of goods and the keeper, and buys.
+// `node tools/shop-crew-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const hook=`window.review={place(x,z,yaw){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()}}; renderer.setAnimationLoop(frame)`
+const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},
+stand(x,z){players[active].root.position.set(x,0,z)},spot(){const p=players[active].root.position;return [p.x,p.z]},home:()=>studio.state(),wearing:()=>tailor.wearing(active),riding:()=>rides.current(),calls:()=>renderer.info.render.calls}; renderer.setAnimationLoop(frame)`
+assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
@@ -22,45 +30,55 @@ const server=createServer((req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port,p=harbor('home',0)
 const visits=[
- [shops[0].door,'#highStreet','짱구','별콩 커피'],
- [shops[1].door,'#highStreet','철수','나뭇결 가구점'],
- [tailorSpot,'#tailorMenu','유리','바늘꽃 옷집'],
- [{x:p.x,z:p.start+13.3},'#baitShop','맹구','섬 매점'],
- [garageSpot,'#garage','훈이','차고']
+ ['cafe',shops[0].door,'#highStreet','모카'],['furniture',shops[1].door,'#highStreet','또각'],['tailor',tailorSpot,'#tailorMenu','바늘이'],
+ ['supplies',{x:p.x,z:p.start+13.3},'#baitShop','도토'],['fishing',fishingStoreDoor,'#baitShop','모래'],['market',fishMarketDoor,'#fishBook',''],
+ ['boats',watercraftSite,'#watercraftShop',''],['garage',garageSpot,'#garage','고글']
 ]
 let browser
 await mkdir('.local-only',{recursive:true})
+async function visit(width,height){
+ const page=await browser.newPage({viewport:{width,height}}),errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
+ await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
+ await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:5000})))
+ await page.fill('#pass','qa-only')
+ await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
+ await page.waitForSelector('#game:visible',{timeout:120000})
+ const use=label=>page.waitForFunction(label=>{const u=document.querySelector('#use');return !u.hidden&&u.textContent.includes(label)},label,{timeout:30000})
+ const front=async(key,id,label)=>{const s=interiors[key].stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.6]);await use(label??s.label)}
+ const miles=()=>page.evaluate(()=>window.review.home().miles)
+ for(const [key,door,selector,name] of visits){
+  await page.evaluate(({x,z})=>window.review.place(x,z),door)
+  await use(interiors[key].name);await page.keyboard.press('Space');await page.waitForSelector('#game.shop-open[data-shop='+key+']')
+  await page.waitForTimeout(500)
+  await page.screenshot({path:'.local-only/inside-'+key+'-'+width+'.png'})
+  assert.equal(await page.locator('dialog[open]').count(),0,'you look round before any menu opens')
+  const before=await miles(),dialog=page.locator(selector+'[open]')
+  if(key==='cafe'){await front(key,'tea');await page.click('#use');assert.equal(await miles(),before-5);await page.waitForTimeout(600);await page.screenshot({path:'.local-only/inside-cafe-sip-'+width+'.png'});await page.waitForFunction(()=>!document.querySelector('#use').hidden,undefined,{timeout:30000})}
+  if(key==='furniture'){await front(key,'0');await page.click('#use');await dialog.waitFor();assert.equal(await dialog.locator('select').inputValue(),'0');await dialog.locator('.buy').click();assert.equal(await miles(),before-230);await page.evaluate(()=>document.querySelector('#highStreet').close())}
+  if(key==='tailor'){await front(key,'1');await page.click('#use');await dialog.waitFor();await page.click('#tailorWear');await page.click('#tailorWear');assert.equal(await page.evaluate(()=>window.review.wearing()),1);assert.equal(await miles(),before-90);await page.evaluate(()=>document.querySelector('#tailorMenu').close())}
+  if(key==='supplies'){await front(key,'peach');await page.click('#use');await dialog.waitFor();const b=page.locator('#baitShop [data-buy=peach]');assert.ok(await b.isVisible());await b.click();assert.ok(await miles()<before);await page.click('#baitShop [data-close]')}
+  await front(key,'keeper');await page.click('#use');await dialog.waitFor({timeout:30000})
+  if(name)assert.ok((await dialog.innerText()).includes(name))
+  await page.screenshot({path:'.local-only/dialog-'+key+'-'+width+'.png'})
+  await page.evaluate(sel=>document.querySelector(sel).close(),selector)
+  if(key==='garage'){
+   await front(key,'motorbike');await page.click('#use');await page.click('#garage [data-confirm=motorbike]')
+   assert.equal(await page.evaluate(()=>window.review.riding()),'motorbike');assert.equal(await miles(),before-600)
+  }else if(key==='market')await page.click('#shopExit')
+  else{
+   // Space at the mat goes out again, just as it came in.
+   const room=interiors[key];await page.evaluate(z=>window.review.stand(0,z),room.z-1.05);await use('밖으로 나가기');await page.keyboard.press('Space')
+  }
+  assert.equal(await page.locator('#game.shop-open').count(),0)
+  const back=await page.evaluate(()=>window.review.spot());assert.ok(Math.hypot(back[0]-door.x,back[1]-door.z)<.6,'you come out where you went in')
+ }
+ assert.deepEqual(errors,[])
+ console.log('PASS '+width+' walked into all eight shops, bought from the shelves, met each keeper and left')
+ await page.close()
+}
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
- for(const [width,height] of [[1280,720],[390,844]]){
-  const page=await browser.newPage({viewport:{width,height}}),errors=[]
-  page.on('pageerror',e=>errors.push(e.message))
-  page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
-  await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
-  await page.goto(base);await page.fill('#pass','qa-only')
-  await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
-  await page.waitForSelector('#game:visible',{timeout:120000})
-  for(const [i,[spot,selector,name,label]] of visits.entries()){
-   await page.evaluate(({x,z})=>window.review.place(x,z,Math.PI),spot)
-   await page.waitForFunction(label=>document.querySelector('#use')?.textContent.includes(label)&&!document.querySelector('#use').hidden,label,{timeout:30000})
-   await page.screenshot({path:'.local-only/keeper-'+i+'-'+width+'.png'})
-   await page.click('#use')
-   if(i===1){
-    await page.waitForSelector('#game[data-retail="furniture-store"]')
-    await page.keyboard.down('ArrowUp')
-    try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('철수'),undefined,{timeout:30000})}finally{await page.keyboard.up('ArrowUp')}
-    await page.click('#use')
-   }
-   const dialog=page.locator(selector+'[open]')
-   await dialog.waitFor({timeout:30000})
-   assert.ok((await dialog.innerText()).includes(name+' 점장'))
-   await page.screenshot({path:'.local-only/dialog-'+i+'-'+width+'.png'})
-   await page.evaluate(sel=>document.querySelector(sel).close(),selector)
-   if(i===1)await page.click('#fishingStoreExit')
-   await page.waitForTimeout(200)
-  }
-  assert.deepEqual(errors,[])
-  console.log('PASS '+width+' all five shops and unique keeper greetings')
-  await page.close()
- }
+ for(const [w,h] of [[1280,720],[390,844]])if(!process.argv[2]||Number(process.argv[2])===w)await visit(w,h)
 }finally{await browser?.close();server.close()}

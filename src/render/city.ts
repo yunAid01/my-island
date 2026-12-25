@@ -106,7 +106,7 @@ function cityScene(){
  setTime(Date.now())
  return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView}
 }
-type Options={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
+type Options={sellReturn?:(go:()=>void)=>void,role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
  let world:ReturnType<typeof cityScene>|undefined
  let mode:'idle'|'outbound'|'city'|'inbound'='idle',elapsed=0,started=0
@@ -172,7 +172,8 @@ export function cityTour(ctx:Options){
  const open=()=>mode!=='idle',walking=()=>mode==='city'
  function reset(){keys.clear();px=pz=0;pointer=-1;knob.style.transform='none'}
  function depart(){if(mode!=='city')return;mode='inbound';world?.flight.reset();started=elapsed;reset()}
- back.onclick=depart
+ const goHome=()=>{if(mode!=='city')return;reset();if(ctx.sellReturn)ctx.sellReturn(depart);else depart()}
+ back.onclick=goHome
  chat.hidden=false;chat.onclick=()=>{reset();ctx.openChat()}
  function drag(e:PointerEvent){
   if(e.pointerId!==pointer)return
@@ -184,7 +185,7 @@ export function cityTour(ctx:Options){
  window.addEventListener('blur',reset)
  window.addEventListener('keydown',e=>{
   if(!open()||document.querySelector('dialog[open]'))return
-  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();depart()}
+  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();goHome()}
   else if(e.code==='KeyF'||e.code==='KeyH'||e.code==='KeyL'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(e.code==='KeyF')carAction();else if(e.code==='KeyH')bonkAction();else heliAction()}}
   else if(e.code==='KeyE'||e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(mode==='city')talk();else skip.click()}
   else if(/^(Key[WASD]$|Arrow)/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();keys.add(e.code)}

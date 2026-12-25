@@ -1,7 +1,8 @@
-const validIndex=i=>Number.isSafeInteger(i)&&i>=0&&i<21
+export const furnitureKinds=37
+const validIndex=i=>Number.isSafeInteger(i)&&i>=0&&i<furnitureKinds
 export function validFurnitureRooms(value,owned){
  if(value===null||typeof value!=='object'||Array.isArray(value)||Object.getPrototypeOf(value)!==Object.prototype)return false
- const used=Array(21).fill(0)
+ const used=Array(furnitureKinds).fill(0)
  for(const [key,pieces] of Object.entries(value)){
   if(!/^(?:[01]\.[0-3]|2\.0)$/.test(key)||!Array.isArray(pieces)||pieces.length>70||Object.keys(pieces).length!==pieces.length)return false
   for(const p of pieces){

@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {neighbour,menuSoundOn} from '../../src/render/ui-feel.ts'
 import {beltAngle} from '../../src/render/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud-tray.ts'
 import {arc,pocketSpaces} from '../../src/render/pocket.ts'
 import {propKinds,propPhoto,furniturePhoto} from '../../src/render/prop-photo.ts'
+import {bagLook,bagMenus} from '../../src/render/bag-look.ts'
 import {recipes} from '../../src/world/yard.ts'
 import {furnishings} from '../../src/world/furniture.ts'
 import {order} from '../../src/world/bag.ts'
@@ -49,4 +50,11 @@ test('each prop and piece of furniture has its own photograph',()=>{
  const icons=[...propKinds.map(propPhoto),...furnishings.map((_,i)=>furniturePhoto(i))]
  assert.equal(new Set(icons).size,propKinds.length+furnishings.length)
  for(const file of ['tool','prop'])assert.match(readFileSync(`src/render/${file}-atlas.ts`,'utf8'),/data:image\/webp;base64,.{9000}/)
+})
+test('every menu dressed like the bag exists, and card tables keep their own stage',()=>{
+ const page=['web/index.html',...readdirSync('src/render').filter(f=>f!=='bag-look.ts').map(f=>'src/render/'+f)].map(f=>readFileSync(f,'utf8')).join('\n')
+ assert.equal(new Set(bagMenus).size,bagMenus.length)
+ for(const id of bagMenus)assert.match(page,new RegExp(`id\\s*=\\s*['"]${id}['"]`),id)
+ for(const id of ['neighborPanel','guideTalk','bottaVisit','teaTalk','cottageActivity','futureCity','chatPanel'])assert.ok(bagLook.includes('#'+id),id)
+ assert.ok(bagLook.includes(':not(.at-table)')&&bagLook.includes('#game .speech'))
 })

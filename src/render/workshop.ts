@@ -6,6 +6,7 @@ import type {islandForest} from './island-forest.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
+import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {availability,craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/field-shortcut.ts'
@@ -16,6 +17,8 @@ import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type T
 import {meadowPanel,meadowView,seedShop,expansionSeconds} from './meadow.ts'
 import {meadows,eastOpen,expandFarm} from '../world/meadow.ts'
 import {fruitTrees,orchardSites,orchardAction,nearOrchard,treeBlocks} from '../world/orchard.ts'
+import {appleRest,applesPerTree,coconut,fruitReady,pickApples,wait} from '../world/fruit-picking.ts'
+import {treeChoice} from './tree-choice.ts'
 import {orchardPage,remaining,treeSale} from './orchard-page.ts'
 import {orchardView,orchardDuration} from './orchard-view.ts'
 import {constructionDuration,constructionMeter} from './construction.ts'
@@ -99,17 +102,18 @@ export function workshop(ctx:Host){
   ctx.garden?.tick(p?.garden??0)
  }
  let job='',start:number|undefined,index=0,temporary=false
- let harvested:number|undefined
+ let harvested:number|'coconut'|undefined,applePick=-1
+ const choice=treeChoice(ctx.reset)
  let villaNote:string|undefined
- function tendVilla(type:'plant'|'water'|'harvest'|'chop',spot:{x:number,z:number},apply:()=>string|undefined){
+ function tendVilla(type:'plant'|'water'|'harvest'|'chop',spot:{x:number,z:number},apply:()=>string|undefined,nut=false){
   if(working()||ctx.onHome())return
-  const region=ctx.region(),seed=ctx.variant(),seat=ctx.active(),reach=type==='chop'?axeReach:1.34
+  const region=ctx.region(),seed=ctx.variant(),seat=ctx.active(),reach=type==='chop'||nut?axeReach:1.34
   approachWork(spot.x,spot.z,reach,()=>{
    if(working()||region!==ctx.region()||seed!==ctx.variant()||seat!==ctx.active())return
-   if(!atWorkReach(ctx.player().position,spot,reach)){ctx.notice(type==='chop'?'나무 앞을 비워 줘.':'밭 앞을 비워 줘.');return}
+   if(!atWorkReach(ctx.player().position,spot,reach)){ctx.notice(type==='chop'||nut?'나무 앞을 비워 줘.':'밭 앞을 비워 줘.');return}
    const note=apply()
    if(!note)return
-   villaNote=note;harvested=undefined;pending=undefined
+   villaNote=note;harvested=nut?'coconut':undefined;pending=undefined
    start=undefined;index=-1;job=type
    el('game').classList.add('working')
   })
@@ -488,7 +492,6 @@ export function workshop(ctx:Host){
  function portPage(){
   const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
   const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
-  panel.classList.remove('radial')
   panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
    '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
    '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
@@ -499,6 +502,18 @@ export function workshop(ctx:Host){
    (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
   panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')
   drawCrest(panel.querySelector('canvas')!.getContext('2d')!,id)
+ }
+ // One short line under each tool: what it can do for you right now.
+ function toolNotes():ToolNotes{
+  const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length
+  return {
+   fish:s.worms?'지렁이 '+s.worms+'마리':'미끼 없이도 가능',
+   tab1:!s.axe?prices.axe+'마일에 구입':home&&!nearest()?'나무가 자라는 중':'나무 베기',
+   tab2:!home?'꾸익 섬에서':s.built?'집 넓히고 꾸미기':'집 짓고 꾸미기',
+   tab0:!home?'꾸익 섬에서':ripe?ripe+'칸 수확 가능':stages.length?stages.length+'칸 자라는 중':'씨앗 심기',
+   tab3:atPort()?'항구 상점':atShop()?'사고팔기':'걸어서 가기',
+   satchel:'가진 물건 보기'
+  }
  }
  function show(tab=-1,focusTrees=false){
   const changingPage=!panel.open||tab!==page
@@ -512,13 +527,12 @@ export function workshop(ctx:Host){
    panel.close();move(shop.x,shop.z,0,()=>show(3,focusTrees));return
   }
   ctx.reset();page=tab;lastSecond=Math.floor(Date.now()/1000)
-  const wheel=page<0
-  panel.classList.toggle('radial',wheel)
-  panel.innerHTML='<section><b>'+owners[ctx.active()]+' · '+s.miles+'마일 · 목재 '+s.wood+'</b>'+button('close','닫기')+'</section>'+
-   (wheel?'<div class="wheel">'+['🎣 낚시','🪓 도끼','🔨 건축','🎒 가방','🪙 상점','🌱 텃밭'].map((l,i)=>button(['fish','tab1','tab2','satchel','tab3','tab0'][i]!,l)).join('')+'<strong>도구</strong></div>':
+  const menu=page<0
+  panel.innerHTML=toolHeader(owners[ctx.active()]!,s.miles,s.wood,!menu)+
+   (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(wheel)panel.append(hammerSetting(ctx.active()))
+  if(menu)panel.append(hammerSetting(ctx.active()))
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0
@@ -527,6 +541,7 @@ export function workshop(ctx:Host){
   const code=(e.target as HTMLElement).closest('button')?.dataset.job
   if(!code)return
   if(code==='close'){panel.close();return}
+  if(code==='tools'){show();return}
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
    if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
@@ -631,7 +646,7 @@ export function workshop(ctx:Host){
    ctx.notice(villaNote??orchardJob?.message??(job==='east'?'동쪽 들판 12칸 개간 완료! 도구에서 들판을 가꿔 봐.':
     job==='build'?'별채 완공!':job==='upgrade'?'집 확장 완료! 새로 넓어진 방을 둘러보자.':
     job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.'))
-   job='';orchardJob=undefined;villaNote=undefined;freeJob=false
+   job='';applePick=-1;orchardJob=undefined;villaNote=undefined;freeJob=false
   }
   ctx.forest.tick(job==='chop'&&index===-1?dt:Infinity)
   const plots=visiblePlots(t)
@@ -647,7 +662,7 @@ export function workshop(ctx:Host){
    })
   }
   const visual=plots===s.plots?s:{...s,plots}
-  draw(visual,t,job,index,dt,farmTime(),Date.now())
+  draw(visual,t,job,index,dt,farmTime(),Date.now(),job==='harvest'?applePick:-1)
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
@@ -658,8 +673,44 @@ export function workshop(ctx:Host){
   return {action:hammer?'build':job,crop:job==='harvest'?harvested:undefined,plot:farmAction(job)&&index>=0&&index<bedsPerField?index:undefined,dt:hammer?dt%farmDuration:dt,
    expanding:job==='east',construction:construction?dt:undefined,orchardExpansion:job==='orchard',siteTime:dt}
  }
+ // Pick only the fruit or fell the tree: the same question for every fruit tree.
+ function pickApple(i:number){
+  if(working()||panel.open||!ctx.onHome())return
+  const [a,b]=trees[i]!
+  approachWork(a*span,b*span,2.04,()=>{
+   if(working()||!ctx.onHome())return
+   if(ctx.profile?.locked()){ctx.notice('저장 상태를 확인한 뒤 사과를 따 줘.');return}
+   const got=pickApples(s,i,Date.now())
+   if(!got){ctx.notice('아직 사과가 익지 않았어.');return}
+   save()
+   pending=undefined;start=undefined;index=plotCenters.length+bedSites.length+orchardSites.length+i
+   applePick=i;harvested=crops.length;job='harvest'
+   orchardJob={slot:-1,message:'사과 '+got+'개를 가방에 담았어! 나무는 그대로 있고 '+wait(appleRest)+' 뒤에 또 열려.'}
+   el('game').classList.add('working')
+  })
+ }
+ const fell=(run:()=>void)=>({key:'fell',text:'나무 베기',note:s.axe?'목재 3개 · +30마일':'도끼가 필요해',run:s.axe?run:undefined})
+ function appleTree(i:number){
+  const left=fruitReady(s,i)-Date.now(),ripe=left<=0
+  choice.show('사과나무',ripe?'사과가 빨갛게 익었어. 어떻게 할까?':'사과는 '+wait(left)+' 뒤에 다시 열려. 어떻게 할까?',[
+   {key:'pick',text:'사과만 따기',note:ripe?'사과 '+applesPerTree+'개 · 나무는 그대로':wait(left)+' 뒤에',main:ripe,run:ripe?()=>pickApple(i):undefined},
+   fell(()=>act({type:'chop',i}))])
+ }
+ function groveTree(i:number){
+  const tree=s.orchard!.trees[i]!,fruit=fruitTrees[tree.kind]!,left=tree.ready-Date.now(),ripe=left<=0
+  const job=(code:string)=>()=>{page=grovePage;workOrchard('orchard-'+code+i)}
+  choice.show(fruit.name+'나무',ripe?fruit.name+'가 먹음직스럽게 익었어. 어떻게 할까?'.replace(/^귤가/,'귤이'):fruit.name+' 열매는 '+wait(left)+' 뒤에 익어. 어떻게 할까?',[
+   {key:'pick',text:fruit.name+'만 따기',note:ripe?'가방에 담기':wait(left)+' 뒤에',main:ripe,run:ripe?job('store'):undefined},
+   {key:'sell',text:'따서 바로 팔기',note:'+'+fruit.sale+'마일',run:ripe?job('pick'):undefined},
+   fell(job('chop')),
+   {key:'grove',text:'과수원 살펴보기',note:'',run:()=>show(grovePage)}])
+ }
  function nearGrove(){
-  const {x,z}=ctx.player().position
+  const {x,z}=ctx.player().position,now=Date.now()
+  if(s.orchard&&nearOrchard(x,z)){
+   const close=s.orchard.trees.map((tree,i)=>{const [a,b]=orchardSites[i]!;return {i,tree,d:distance(a,b)}}).filter(({tree,d})=>tree&&tree.grown<=now&&d<2.6).sort((a,b)=>a.d-b.d)[0]
+   if(close)return {label:fruitTrees[close.tree!.kind]!.name+'나무 살펴보기',run:()=>groveTree(close.i)}
+  }
   if(nearOrchard(x,z))return {label:s.orchard?'내 과수원':'과수원 만들기',run:()=>show(grovePage)}
  }
  function nearGrass(){
@@ -668,9 +719,18 @@ export function workshop(ctx:Host){
   const i=bedSites.reduce((best,p,j)=>distance(p.x,p.z)<distance(bedSites[best]!.x,bedSites[best]!.z)?j:best,0)
   return {label:'들판 가꾸기',run:()=>{cell=i;show(meadowPage)}}
  }
- function awayTree(range:number){
+ function awayTree(range:number,asked=false):{label:string,run:()=>void}|undefined{
   const {x,z}=ctx.player().position,tree=ctx.forest.nearest(x,z,range)
   if(!tree)return
+  const rest=ctx.forest.fruit(tree)
+  if(rest!==undefined&&!asked)return {label:'야자나무 살펴보기',run:()=>choice.show('야자나무',rest?'코코넛은 '+wait(rest)+' 뒤에 다시 열려. 어떻게 할까?':'코코넛이 주렁주렁 열렸어. 어떻게 할까?',[
+   {key:'pick',text:'코코넛만 따기',note:rest?wait(rest)+' 뒤에':'+'+coconut.miles+'마일 · 나무는 그대로',main:!rest,run:rest?undefined:()=>tendVilla('harvest',tree,()=>{
+    if(ctx.profile?.locked()){ctx.notice('저장 상태를 확인한 뒤 코코넛을 따 줘.');return}
+    const note=ctx.forest.pick(tree,s)
+    if(!note){ctx.notice('아직 코코넛이 익지 않았어.');return}
+    save();return note
+   },true)},
+   fell(()=>awayTree(range,true)?.run())])}
   if(!s.axe)return {label:'도끼 구입',run:()=>show(1)}
   const log=logBook.find(p=>p.id===ctx.region())
   return {label:log?log.name+' 베기':'나무 베기',run:()=>{
@@ -709,6 +769,10 @@ export function workshop(ctx:Host){
   }
   const suggestion=fieldShortcut(tool,s,ctx.player().position,plotCenters,seed,farmTime(),Date.now())
   if(!suggestion)return
+  if('action' in suggestion&&suggestion.action.type==='chop'){
+   const i=suggestion.action.i
+   if(fruitReady(s,i)<=Date.now())return {label:'사과나무 살펴보기',run:()=>{if(enabled())appleTree(i)}}
+  }
   if('action' in suggestion&&suggestion.action.type==='plant'&&riceBlocked(suggestion.action.i))
    return {label:'벼 · 내 연못밭으로',run:()=>{if(enabled())pond()}}
   return {label:suggestion.label,run:()=>{
@@ -748,8 +812,8 @@ export function workshop(ctx:Host){
   const {x,z}=yardCell(ctx.active(),4,1.5)
   if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'마당 꾸미기',run:yard.show}
   const tree=nearest()
-  if(tree&&tree.d<3.55)return s.axe?{label:'나무 베기',run:()=>act({type:'chop',i:tree.i})}:{label:'도끼 사러 가기',run:()=>show(3)}
+  if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
- return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open}
+ return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()}
 }

@@ -6,7 +6,9 @@ import {insects} from './insects.ts'
 import {questRecipient,questSender as sender,questTimestamp as timestamp,type Quest,type Quests} from './quest-save.js'
 export {validQuests,type Quests} from './quest-save.js'
 
-const hour=3600000,reward=30
+const hour=3600000
+// Mushrooms grow everywhere, so that errand pays only a little.
+export const questReward=(kind:number)=>kind===6?8:30
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Old saves keep their exact original kind/topic/base semantics.
 export function migrateQuests(home:Settlement,daily:Daily|undefined,now:number):Quests{
@@ -87,7 +89,7 @@ function detail(home:Settlement,q:Quest){
  const {from,kind,topic,accepted,done}=q,goal=objective(kind,topic,from)
  const current=done?goal.goal:kind===0?0:kind===3?Number(count(home,kind,topic)>q.base):Math.max(0,Math.min(goal.goal,count(home,kind,topic)-q.base))
  const ready=!done&&kind!==0&&current===goal.goal
- return {...goal,from,accepted,done,ready,next:accepted+hour,reward,current}
+ return {...goal,from,accepted,done,ready,next:accepted+hour,reward:questReward(kind),current}
 }
 export function questProgress(home:Settlement,quests:Quests,now:number){
  return quests.filter(q=>!q.done||q.accepted+hour>now).map(q=>detail(home,q))
@@ -123,6 +125,7 @@ export function hourlyQuest(home:Settlement,quests:Quests,who:number,now:number)
   }
   const current=detail(home,active)
   if(!letter&&!current.ready)return {message:current.description}
+  const reward=questReward(active.kind)
   if(!natural(home.miles+reward))return {message:'마일을 더 받을 수 없어.'}
   used=true
   home.miles+=reward

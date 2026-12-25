@@ -1,5 +1,6 @@
 import {gemStart,gemPlay,gemLegal,gemBot,gemGoal,jokerStart,jokerLegal,jokerPlay,jokerWinner,type GemState,type JokerState} from './fair-cards.ts'
 import type {Pose} from './pair.ts'
+import {validGesture,type CardGesture} from './card-gesture.ts'
 
 export type TableGame='memory'|'race'|'four'|'gems'|'joker'
 export const finish=24
@@ -13,7 +14,7 @@ type Offer={host:number,game:TableGame,players:number[]}
 // or the position and face of a card that has actually been turned over.
 type Deal=Offer&{id:number,log:string|null,busy:boolean}
 type Request={host:number,id:number,seq:number,move:number}
-export type TablePacket=Deal|Request
+export type TablePacket=Deal|Request|CardGesture
 export type TableView=Offer&{
  mode:'idle'|'local'|'host'|'guest',offers:Offer[],board:TableBoard|null,
  mine:boolean,error:string,bot:number|null
@@ -126,7 +127,9 @@ function exact(v:object,keys:string[]){
 }
 export function validTable(value:unknown,p:Pose):value is TablePacket{
  if(!value||typeof value!=='object'||p.zone!=='travel'||p.park!==true||!seat(p.role))return false
- const a=value as TablePacket
+ // In a private card room only the look of my hand is public.
+ if('cards'in value)return validGesture(value)
+ const a=value as Deal|Request
  if(!seat(a.host)||!Number.isSafeInteger(a.id)||a.id<=0)return false
  if('game' in a){
   const roles=a.players
@@ -250,11 +253,11 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
  const closed='친구가 자리를 떠나서 게임이 끝났어.'
  function tick(peers:Pose[]){
   if(mode!=='local'){
-   const seats=new Map<number,TablePacket>()
+   const seats=new Map<number,Deal|Request>()
    hosts=[]
    for(const peer of peers){
     const q=peer.table
-    if(peer.role===role||seats.has(peer.role)||!validTable(q,peer))continue
+    if(peer.role===role||seats.has(peer.role)||!validTable(q,peer)||'cards'in q)continue
     seats.set(peer.role,q)
     if('game' in q&&q.log===null)hosts.push(q)
    }

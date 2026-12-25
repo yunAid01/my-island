@@ -1,4 +1,5 @@
-export const fishingTargets=[.18,.39,.61,.82] as const
+// Twelve places a timing spot can surface; a few of them do on every sweep.
+export const fishingTargets:readonly number[]=Array.from({length:12},(_,i)=>.07+i*.86/11)
 export type ChallengeStatus='playing'|'won'|'lost'
 export type FishReaction='burst'|'reverse'|'stop'|'dive'
 export type ReactionPhase='cruise'|'warning'|'react'|'recovery'
@@ -54,18 +55,32 @@ export class FishingChallenge{
  private status:ChallengeStatus='playing'
  private consumed:{key:number,time:number,center:number}|undefined
  private goldSpent=false
- private goldIndex:number
+ private seed:number
+ private sweeps=new Map<number,{lit:readonly number[],gold:number}>()
  private legs:Leg[]
- constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0){
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0){
   this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
   this.start=start
   const spirit=clamp(Number.isFinite(wild)?wild:0,0,1)
-  this.speed=rare?.42+.08*spirit:.26+.06*spirit
+  const pace=rare?.42+.08*spirit:.26+.06*spirit
+  this.speed=pace*(1-clamp(Number.isFinite(lineBonus)?lineBonus:0,0,.12))
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
-  this.tolerance=Math.min(.092,(rare?.045:.068)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*this.speed/5)
+  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7)
   this.stamina=this.maxStamina=rare?9:6
-  this.goldIndex=Math.floor(seed*fishingTargets.length)
+  this.seed=seed
   this.legs=course(this.speed,rare,seed,this.duration,spirit)
+ }
+ // Which spots float up while the fish crosses once. Neighbours never surface
+ // together, and none appears right under the fish as it turns round.
+ sweep(section:number){
+  const old=this.sweeps.get(section);if(old)return old
+  const n=fishingTargets.length,from=Math.abs(section%2)?0:1,roll=(k:number)=>chance(this.seed,60+section*31+k)
+  const count=roll(0)<.2?4:roll(0)<.8?5:6
+  // Choosing from the gaps keeps every pick at least one empty place apart.
+  const places=Array.from({length:n-count},(_,i)=>i)
+  while(places.length>count)places.splice(Math.floor(roll(places.length)*places.length),1)
+  const lit=places.map((k,i)=>from+k+i),made={lit,gold:lit[Math.floor(roll(20)*count)]!}
+  this.sweeps.set(section,made);return made
  }
  private motion(elapsed:number){
   const t=clamp(elapsed,0,this.duration),leg=this.legs.find(s=>t<s.end)??this.legs[this.legs.length-1]!
@@ -85,14 +100,14 @@ export class FishingChallenge{
   if(elapsed>=this.duration&&this.status==='playing')this.status='lost'
   const direction=(Math.abs(section%2)?-1:1)*(leg.velocity<0?-1:1)
   const submerged=leg.pattern==='dive'&&leg.phase==='react'
-  const i=fishingTargets.findIndex(target=>Math.abs(position-target)<=this.tolerance)
+  const {lit,gold}=this.sweep(section),i=lit.find(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)??-1
   const key=i<0?undefined:section*fishingTargets.length+i
   const center=i<0?0:section+(Math.abs(section%2)?1-fishingTargets[i]!:fishingTargets[i]!)
   const ready=this.status==='playing'&&!submerged&&key!==undefined&&(key!==this.consumed?.key||this.exited(elapsed,progress))
-  const goldTarget=this.goldSpent?-1:this.goldIndex,special=ready&&i===goldTarget
+  const goldTarget=this.goldSpent?-1:gold,special=ready&&i===goldTarget
   // The middle third of a spot lands a critical pull.
   const perfect=ready&&Math.abs(position-fishingTargets[i]!)<=this.tolerance*.34
-  return {status:this.status,position,target:i,ready,key,center,tolerance:this.tolerance,direction,
+  return {status:this.status,position,target:i,lit,ready,key,center,tolerance:this.tolerance,direction,
    phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTarget,
    stamina:this.stamina,maxStamina:this.maxStamina,hearts:this.hearts,remaining:Math.max(0,this.duration-elapsed)}
  }

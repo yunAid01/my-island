@@ -9,7 +9,7 @@ import {cottageVisit} from './cottage-visit.ts'
 import {conversation,tasteLine,type Friendship,type Treat} from '../world/conversation.ts'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import {hostSip} from './host-sip.ts'
-import type * as T from 'three'
+import * as T from 'three'
 import type {Pose} from '../world/pair.ts'
 import {wardrobe} from '../world/wardrobe.ts'
 import type {Walk} from './autowalk.ts'
@@ -19,9 +19,13 @@ import {mainRole,residents} from '../world/neighbors.ts'
 import {lanes,neighborWalk,greetingView,visitorMark} from '../world/neighbor-walk.ts'
 import {neighborModel} from './neighbor-model.ts'
 import {neighborProps} from './neighbor-props.ts'
-import {residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../world/resident-life.ts'
+import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../world/resident-life.ts'
 import {stride} from '../world/footpath.ts'
 import {socialTable} from './resident-life.ts'
+import {overheard} from '../world/resident-chatter.ts'
+import {speakLine} from './talk-text.ts'
+import {eavesdrop} from './eavesdrop.ts'
+import {murmurs} from './murmur.ts'
 import {residentHobby} from './resident-hobby.ts'
 import {animalDialogue,animalResidents} from '../world/animal-residents.ts'
 import {animalResidentModel} from './animal-resident-model.ts'
@@ -207,7 +211,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   refreshLine=()=>refresh(true)
   function update(){
    const text=lines[index]!
-   line.textContent=text
+   speakLine(line,text)
    speaker=person
    lineStart=performance.now()
    lineIndex=index
@@ -246,6 +250,22 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   return panel.open&&speaker?people.indexOf(speaker):undefined
  }
  let last=0,groupShot=false
+ // Passing by a chatting pair: listen in without joining, from the side the
+ // player is already standing on.
+ const ear=eavesdrop(people.map(p=>p.name),reset),whisper=murmurs(scene)
+ let scenePoint:{x:number,y:number,z:number}|undefined,sceneView:{x:number,z:number}|undefined
+ function listen(group:{members:readonly number[],x:number,z:number,cycle:number},p:T.Vector3){
+  const [a,b]=group.members.map(i=>people[i]!.model().root.position)
+  if(!a||!b)return
+  const y=(a.y+b.y)/2
+  scenePoint={x:group.x,y,z:group.z}
+  // Seated friends look inward, a standing pair is filmed across the talk.
+  const length=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/length,nz=(b.x-a.x)/length
+  const side=(p.x-group.x)*nx+(p.z-group.z)*nz<0?-1:1,along=((p.x-group.x)*nz-(p.z-group.z)*nx)*side>0?-1:1
+  const turn=.12*along,x=side*nx,z=side*nz
+  sceneView={x:x*Math.cos(turn)+z*Math.sin(turn),z:z*Math.cos(turn)-x*Math.sin(turn)}
+  ear.start(group.members,overheard(group.members,group.cycle))
+ }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
   atStage=visible&&nearStage(p.x,p.z)
@@ -263,6 +283,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   const peerSnack=advanceSnack(peer?.snack,t-peerStamp)
   bite=panel.open&&visible?serving?.(t):undefined
   if(serving&&!bite)clearTable()
+  if(ear.open()&&!visible)ear.close()
+  const voice=visible?ear.now():undefined,hearers:T.Vector3[]=[],talks=visible?gathering(animationTime):[]
   for(const [rig,pose] of dining){
    if(!visible||!people.some((person,i)=>person.model()===rig&&
      (speaker===person&&bite||peer?.visiting===i&&peerSnack))){
@@ -276,15 +298,15 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const turning=visible&&root.visible
    root.visible=visible
    if(!visible)continue
-   const facing=panel.open&&speaker===person
+   const facing=panel.open&&speaker===person,overheardNow=!!voice?.members.includes(i)
    const partnerHere=peer?.visiting===i
    const life=residentLife(i,animationTime)
-   if((facing||partnerHere)&&!held.has(i)){
+   if((facing||partnerHere||overheardNow)&&!held.has(i)){
     returning.delete(i)
     held.set(i,{...life,x:root.position.x,y:root.position.y,z:root.position.z,yaw:root.rotation.y,speed:0})
    }
    let together=held.get(i)??life
-   if(!facing&&!partnerHere){
+   if(!facing&&!partnerHere&&!overheardNow){
     const previous=held.get(i)
     if(previous){
      held.delete(i)
@@ -309,12 +331,15 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     groupShot=partnerHere&&Math.hypot(peer.x-p.x,peer.z-p.z)<4.6
    }
    let aim=pose.yaw
+   // Stage manners: friends open up a little toward whoever is watching.
+   if(overheardNow&&sceneView&&['talk','hear','wave'].includes(together.kind)){const open=Math.atan2(sceneView.x,sceneView.z)-pose.yaw;aim+=.62*Math.sign(Math.sin(open))}
    if(facing&&view)aim=groupShot?0:Math.atan2(p.x-pose.x+view.x*1.85,p.z-pose.z+view.z*1.85)
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
    const now=facing?performance.now():0
    const snack=(facing?bite:undefined)??(partnerHere?peerSnack:undefined)
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
+   const aloud=overheardNow?voice!.who===i&&voice!.speaking:undefined
    const social=!facing&&!partnerHere?together.kind:undefined
    if(!facing&&!partnerHere){
     if(isHobby(social)&&!atStage)recentHobbies.set(i,social)
@@ -322,8 +347,10 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    }
    const hobbyAction=isHobby(social)&&!atStage?social:undefined
    if(!hobbyAction)dailyHobbies.get(rig)?.clear()
-   const seated=!!social&&['tea','chat','listen','laugh'].includes(social)
-   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing||social==='wave'),!snack&&(facing&&now<talkingUntil||social==='chat'||social==='laugh'),cue)
+   const resting=social==='rest'||social==='nap'
+   const seated=!!social&&!resting&&['tea','chat','listen','laugh'].includes(social)&&Math.hypot(pose.x-person.lane.x,pose.z-person.lane.z)>2.6
+   const talking=aloud??(social==='chat'||social==='laugh'||social==='talk')
+   rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing||social==='wave'&&!overheardNow),!snack&&(facing&&now<talkingUntil||talking),overheardNow&&voice!.who===i?{line:voice!.line,seconds:voice!.seconds}:cue)
    if(hobbyAction){
     let hobby=dailyHobbies.get(rig)
     if(!hobby){hobby=residentHobby(rig);dailyHobbies.set(rig,hobby)}
@@ -337,6 +364,25 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     rig.head.rotation.z-=.10*sway
     rig.head.rotation.x-=.12
    }
+   if(resting)rig.lounge(social==='nap',animationTime)
+   else if(social==='run'){
+    // Arms loose, chest up, a hop in every step.
+    rig.body.position.y+=.075*Math.abs(Math.sin(animationTime*9+i));rig.body.rotation.x+=.1
+    rig.head.rotation.z+=.07*Math.sin(animationTime*9+i)
+   }else if(social==='talk'||social==='hear'){
+    // Nod along; every now and then the listener giggles.
+    const giggle=social==='hear'&&Math.sin(animationTime*.37+i)>.72
+    rig.head.rotation.x+=giggle?.1*Math.sin(animationTime*11):social==='hear'?.08*Math.max(0,Math.sin(animationTime*2.6)):0
+    rig.body.rotation.z+=social==='talk'?.03*Math.sin(animationTime*3.1):0
+   }
+   if(overheardNow&&voice!.who===i){
+    const beat=voice!.seconds
+    if(voice!.mood==='laugh'){rig.body.position.y+=.05*Math.abs(Math.sin(beat*9))*Math.max(0,1-beat/2.4);rig.head.rotation.x-=.08}
+    else if(voice!.mood==='gloom'){rig.head.rotation.x+=.24;rig.body.rotation.x+=.05}
+    else if(voice!.mood==='shy'){rig.head.rotation.z+=.14*Math.sin(beat*2.2);rig.head.rotation.y+=.22}
+    else if(voice!.mood==='shine')rig.body.position.y+=.13*Math.max(0,Math.sin(Math.min(beat,.9)*Math.PI/.9))
+   }
+   if(overheardNow?voice!.who!==i:social==='hear')hearers.push(new T.Vector3(pose.x,pose.y+2.1,pose.z))
    if(seated){
     rig.sit()
     rig.head.rotation.x+=social==='listen'?.13*Math.sin(t*3):social==='laugh'?.15*Math.sin(t*7):0
@@ -372,18 +418,23 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    }
    if(d<range){range=d;closest=person}
   }
+  whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
+  if(ear.open())return
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({lane})=>Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
    if(!animals&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }
+  const near=visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&overheard(g.members,g.cycle).length&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined
+  if(near)return {label:near.members.slice(0,2).map(i=>people[i]!.name).join(' · ')+' 대화 살짝 엿듣기',run:()=>listen(near,p)}
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
   if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
+  if(ear.open()&&scenePoint&&sceneView)return {point:scenePoint,view:sceneView,groupShot:false,wide:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
+ return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
 }

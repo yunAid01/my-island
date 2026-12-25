@@ -1,5 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
+import {buyParkPass} from './travel-pass.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -27,6 +28,7 @@ try{
    await page.waitForSelector('#game:visible',{timeout:120000})
    await page.click('#play');await page.click('#visitPark')
    await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
+   await buyParkPass(page)
    await page.click('[data-park-go="18"]')
    await page.waitForSelector('#funfair .act:has-text("걷기 중지")',{timeout:15000})
    await page.waitForSelector('#parkCard [data-garden-watch]',{timeout:180000})

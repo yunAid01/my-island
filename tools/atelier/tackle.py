@@ -1,6 +1,6 @@
 """Pond tackle, sized to a common grip and a gimballed landing-net head."""
 from math import sin, cos, pi, tau
-from shapes import box, lathe, tube, plaque, move
+from shapes import lathe, tube, move
 
 ink=0x15374c
 sea=0x16858a
@@ -10,60 +10,48 @@ oak=0x995335
 maple=0xf2b769
 red=0xeb5346
 cream=0xffefc8
+cork=0xe0a873
+grain=0xb9793f
 ax=(pi/2,0,0)
 
 def _grip():
-    lathe('Cork grip',oak,[(-.194,.024),(-.178,.06),(-.145,.057),(-.067,.05),
-                           (.105,.054),(.153,.063),(.184,.051)],rot=ax,smooth=True)
-    for j in range(6):
-        lathe('Spiral wrap',sea if j%2 else ink,[(-.019,.058),(.019,.058)],
-              (0,0,j*.039-.104),10,(pi/2-.14,0,0))
-    for z in [-.156,.149]:
-        lathe('Ferrule',brass,[(-.018,.057),(-.012,.066),(.012,.066),(.019,.055)],
-              (0,0,z),10,ax)
-
-def reel():
-    _grip()
-    lathe('Butt',ink,[(-.284,.044),(-.272,.063),(-.23,.064),(-.17,.048)],rot=ax)
-    lathe('Fore grip',sea,[(.132,.052),(.219,.044),(.267,.029)],rot=ax)
-    # Offset the reel to keep its folding crank clear of the thumb.
-    box('Reel foot',ink,(-.05,-.058,-.132),(.039,.123,.066),.01)
-    with move((-.071,-.136,-.14),(0,0,pi/2)):
-        lathe('Spool',red,[(-.059,.084),(-.039,.111),(-.021,.11),(-.014,.079),
-                            (.043,.081),(.052,.107),(.074,.101),(.087,.078)],sides=16)
-        lathe('Winding',cream,[(-.014,.087),(.048,.087)],sides=16)
-        lathe('Axle',ink,[(.082,.065),(.099,.049),(.106,.023)])
-        for i in range(5):
-            a=tau*i/5
-            lathe('Rivet',brass,[(.084,.011),(.091,.012)],(.068*sin(a),0,.068*cos(a)),6)
-        tube('Winder',brass,[(0,.099,0),(0,.12,0),(.058,.123,-.044),(.058,.147,-.044)],.012)
-        lathe('Thumb wheel',oak,[(.139,.02),(.171,.022),(.184,.018)],(.058,0,-.044),8)
+    # One turned cork handle: a fat end knob, a waist for the palm and a swell
+    # in front of the thumb, so no two parts meet in a step.
+    lathe('Cork grip',cork,[(-.262,.03),(-.255,.052),(-.232,.066),(-.2,.064),(-.165,.05),(-.1,.047),
+                           (-.03,.052),(.05,.054),(.115,.049),(.17,.052),(.2,.047),(.215,.036)],sides=16,rot=ax)
+    for z,r in [(-.165,.0515),(-.07,.0505),(.03,.0545),(.115,.0502)]:
+        lathe('Cork seam',grain,[(z-.004,r-.002),(z,r+.0012),(z+.004,r-.002)],sides=16,rot=ax,caps=False)
+    lathe('End cap',oak,[(-.284,.018),(-.281,.034),(-.268,.047),(-.25,.053)],sides=16,rot=ax)
 
 def handle():
     _grip()
-    lathe('Tapered bamboo',maple,[(.15,.05),(.21,.04),(.676,.033),(.973,.031),(1.12,.047)],rot=ax)
-    for z in [.209,.647,.96]:
-        lathe('Binding',ink,[(-.022,.041),(.024,.041)],(0,0,z),9,ax)
-        lathe('Thread',brass,[(-.007,.043),(.007,.043)],(0,0,z),9,ax)
-    lathe('Yoke',sea,[(.988,.044),(1.067,.065),(1.145,.062),(1.18,.039)],rot=ax)
+    # Bamboo swells a little at every node.
+    rows=[(.19,.038)]
+    for z in (.41,.64,.86):
+        rows+=[(z-.05,.0335),(z-.012,.0365),(z,.039),(z+.012,.0365),(z+.05,.033)]
+    rows+=[(1.0,.034),(1.11,.04)]
+    lathe('Bamboo pole',maple,rows,sides=14,rot=ax)
+    for z in (.41,.64,.86):
+        lathe('Node',grain,[(z-.004,.038),(z,.0402),(z+.004,.038)],sides=14,rot=ax,caps=False)
+    lathe('Yoke',sea,[(.985,.034),(1.0,.046),(1.05,.055),(1.11,.054),(1.15,.044),(1.17,.02)],sides=14,rot=ax)
+    lathe('Yoke band',brass,[(1.0,.046),(1.008,.054),(1.028,.057),(1.036,.052)],sides=14,rot=ax,caps=False)
     for side in [-1,1]:
-        tube('Fork',brass,[(0,0,1.081),(.064*side,0,1.142),(.153*side,0,1.182)],
-             [.034,.031,.022],8)
-    # A small hanging cord tied into the end cap.
-    tube('Wrist loop',red,[(0,0,-.179),(.057,-.052,-.243),(.027,-.13,-.287),
-                            (-.027,-.13,-.287),(-.057,-.052,-.243),(0,0,-.179)],.013)
+        tube('Fork',sea,[(0,0,1.09),(.05*side,0,1.128),(.1*side,0,1.156),(.158*side,0,1.18)],
+             [.04,.035,.031,.026],10)
+    tube('Wrist loop',red,[(0,0,-.262),(.034,-.03,-.292),(.05,-.08,-.33),(.034,-.125,-.352),(0,-.14,-.356),
+                            (-.034,-.125,-.352),(-.05,-.08,-.33),(-.034,-.03,-.292),(0,0,-.262)],.011,7)
 
 def _ring(a,r=1):
     # The far edge is broad, with a tighter curve at the yoke.
     return .464*sin(a)*r*(1+.13*cos(a)), .438*cos(a)*r
 
 def rim():
-    for y,c,r,rad in [(0,sea,1,.037),(.023,brass,1,.017),(-.022,ink,.996,.019)]:
-        tube('Laminated rim',c,[(x,y,z) for x,z in [_ring(tau*i/32,r) for i in range(33)]],rad)
+    # A steamed wooden hoop, bound to the netting with cord.
+    tube('Bent hoop',sea,[(x,0,z) for x,z in [_ring(tau*i/40) for i in range(41)]],.036,10)
     for j in range(16):
         x,z=_ring(tau*j/16)
         with move((x,0,z),(0,tau*j/16,0)):
-            tube('Knot',cream,[(0,.036,.018),(0,.005,.047),(0,-.043,.028),(0,-.052,-.012),(0,0,-.04),(0,.039,-.014),(0,.036,.018)],.009,4)
+            tube('Binding',cream,[(0,.041*cos(a),.041*sin(a)) for a in [tau*k/10 for k in range(11)]],.0085,6)
 
 def lace():
     # Two opposed sets of threads tied into a cupped diamond lattice.
@@ -73,5 +61,5 @@ def lace():
             for i,(r,h) in enumerate([(1,0),(.98,-.118),(.9,-.248),(.742,-.352),(.527,-.421),(.288,-.462),(.07,-.475)]):
                 x,z=_ring(tau*(j+.5*direction*i)/16,r)
                 path.append((x,h,z))
-            tube('Knotted linen',0xfff7d8 if direction==1 else 0xbef5e9,path,.0095,4)
-    lathe('Closure',mint,[(-.49,.021),(-.482,.045),(-.467,.046)],sides=9)
+            tube('Knotted linen',0xfff7d8 if direction==1 else 0xbef5e9,path,.0095,5)
+    lathe('Closure',mint,[(-.49,.021),(-.482,.04),(-.467,.046),(-.455,.03)],sides=12)

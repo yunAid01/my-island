@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {chromium} from 'playwright'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+// Drives the five neighbours through their shared schedule and listens in on them.
+const {outputFiles}=await build({stdin:{contents:`
+ import * as T from 'three'
+ import {landscape} from './src/render/land.ts'
+ import {landmarks} from './src/render/landmarks.ts'
+ import {span,rise} from './src/world/harbor.ts'
+ import {village} from './src/render/village.ts'
+ import {neighbors} from './src/render/neighbors.ts'
+ import {uiFeel} from './src/render/ui-feel.ts'
+ import {residentLife,gathering} from './src/world/resident-life.ts'
+ const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
+ const world=new T.Scene();scene.add(world);landscape(world,'home',0);landmarks(world,'home',0);world.scale.set(span,rise,span)
+ scene.add(new T.HemisphereLight(0xfffbf0,0x8fae78,2.1));const sun=new T.DirectionalLight(0xffeccc,2.6);sun.position.set(-14,24,16);sun.castShadow=true
+ sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});scene.add(sun,sun.target)
+ village(world);uiFeel?.()
+ const cast=neighbors(scene,null,()=>{},()=>undefined,()=>{})
+ const lens=new T.PerspectiveCamera(42,innerWidth/innerHeight,.1,220),player=new T.Vector3(0,0,9)
+ const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(innerWidth,innerHeight);gl.shadowMap.enabled=true;gl.domElement.style.cssText='position:fixed;inset:0'
+ document.body.append(gl.domElement)
+ let t=0,action
+ window.at=(seconds,x,z)=>{player.set(x,0,z);t=seconds-1.6;for(let i=0;i<40;i++){t+=.04;action=cast.tick(t,player,true)};return action?.label??''}
+ window.step=n=>{for(let i=0;i<n;i++){t+=.04;action=cast.tick(t,player,true)}}
+ window.act=()=>action.run()
+ window.where=(i,s)=>residentLife(i,s);window.groups=s=>gathering(s)
+ window.shoot=(from,to)=>{const s=cast.shot()
+  if(s&&!from){const a=Math.atan2(s.view.x,s.view.z),r=Math.max(6.65,6.25/lens.aspect)*1.12;lens.position.set(s.point.x+Math.sin(a)*r,s.point.y+.76+.36*r,s.point.z+Math.cos(a)*r);lens.lookAt(s.point.x,s.point.y+.76,s.point.z)}
+  else{lens.position.set(...from);lens.lookAt(...to)}
+  sun.target.position.set(player.x,0,player.z);sun.position.set(player.x-14,24,player.z+16);sun.target.updateMatrixWorld()
+  gl.render(scene,lens)}
+`,loader:'ts',resolveDir:process.cwd()},bundle:true,format:'iife',write:false})
+const css=(await readFile('web/index.html','utf8')).match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1]??''
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+await mkdir('.local-only',{recursive:true})
+try{
+ await Promise.all([[1280,800],[390,844]].map(async([width,height])=>{
+  const page=await browser.newPage({viewport:{width,height}}),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.setContent('<style>'+css+'</style><body><div id="game"></div></body>');await page.addScriptTag({content:outputFiles[0].text})
+  const shot=name=>page.screenshot({path:'.local-only/resident-'+name+'-'+width+'.png'})
+  // Two friends met on the lawn (third cycle).
+  const [pair]=await page.evaluate(()=>window.groups(2*120+50))
+  assert.deepEqual([...pair.members].sort(),[0,1])
+  const label=await page.evaluate(([x,z])=>window.at(290,x+1.6,z+3.4),[pair.x,pair.z])
+  assert.match(label,/경민 · 수빈 대화 살짝 엿듣기/)
+  await page.evaluate(([x,z])=>window.shoot([x+3,7.5,z+13],[x,1,z]),[pair.x,pair.z]);await shot('meet')
+  await page.evaluate(()=>{window.act();window.step(12);window.shoot()});await page.waitForTimeout(1900)
+  await page.evaluate(()=>{window.step(6);window.shoot()});await shot('listen')
+  assert.ok(await page.locator('#earTalk[open]').count())
+  const first=await page.innerText('#earName');let turns=0,names=new Set([first])
+  while(await page.locator('#earTalk[open]').count()&&turns++<40){names.add(await page.innerText('#earName'));await page.locator('#earTalk p').click({timeout:2000}).catch(()=>{})}
+  assert.equal(names.size,2);assert.ok(turns>8&&turns<40)
+  await page.evaluate(()=>window.step(4))
+  // Shade, nap, lap and an ordinary greeting.
+  await page.evaluate(()=>{const p=window.where(4,120+70);window.at(190,p.x+2.4,p.z+2.6);window.shoot([p.x+2.6,2.6,p.z+4.6],[p.x,.7,p.z])});await shot('nap')
+  await page.evaluate(()=>{const s=4*120+15,p=window.where(1,s);window.at(s,p.x+9,p.z+9);const q=window.where(1,s);window.shoot([q.x+5,3.4,q.z+6],[q.x,.9,q.z])});await shot('run')
+  const greet=await page.evaluate(()=>{const p=window.where(4,190);return window.at(190,p.x+1.2,p.z+1.6)})
+  assert.match(greet,/혜린/)
+  await page.evaluate(()=>{window.act();window.step(12);window.shoot()});await page.waitForTimeout(1500);await shot('greet')
+  assert.deepEqual(errors,[]);console.log('PASS '+width+' friends meet, are overheard in turns, nap, run and still greet');await page.close()
+ }))
+}finally{await browser.close()}

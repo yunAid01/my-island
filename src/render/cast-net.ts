@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {group} from './toys.ts'
 import {atelierMesh} from './atelier.ts'
+import {rimGeometry} from './fishing-gear-look.ts'
 import type {castAction} from './cast-action.ts'
 
 type Sample=ReturnType<ReturnType<typeof castAction>>
@@ -13,7 +14,7 @@ export function scoopNet(root:T.Group){
  const bag=atelierMesh('lace')
  bag.name='net-lace'
  bag.matrixAutoUpdate=false
- const rim=atelierMesh('rim');rim.material=rim.material.clone();hoop.add(rim,bag)
+ const rim=atelierMesh('rim');hoop.add(rim,bag)
  const origin=new T.Vector3(),level=new T.Quaternion(),angles=new T.Euler()
  function swing(a:Sample,t:number,water:number,distance:number){
   const {dip,sweep,pull,hand}=a
@@ -38,5 +39,5 @@ export function scoopNet(root:T.Group){
   bag.matrixWorldNeedsUpdate=true
   return origin.copy(hoop.position).applyQuaternion(handle.quaternion).add(hand)
  }
- return {handle,swing,tint(color:number){rim.material.color.setHex(color)}}
+ return {handle,swing,tint(index:number){rim.geometry=rimGeometry(index)}}
 }

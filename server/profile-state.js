@@ -2,7 +2,7 @@ import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
-import {validFurnitureRooms} from '../src/world/furniture-stock.js'
+import {furnitureKinds,validFurnitureRooms} from '../src/world/furniture-stock.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
@@ -80,7 +80,7 @@ function settlement(s){
   keys.push(k)
  }
  if(Object.hasOwn(s,'furniture')){
-  if(!Array.isArray(s.furniture)||s.furniture.length>420||!fixed(s.furniture,s.furniture.length,i=>natural(i)&&i<21))return false
+  if(!Array.isArray(s.furniture)||s.furniture.length>420||!fixed(s.furniture,s.furniture.length,i=>natural(i)&&i<furnitureKinds))return false
   keys.push('furniture')
  }
  if(Object.hasOwn(s,'furnitureRooms')){
@@ -112,6 +112,10 @@ function settlement(s){
  if(Object.hasOwn(s,'fruit')){
   if(!fixed(s.fruit,3))return false
   keys.push('fruit')
+ }
+ if(Object.hasOwn(s,'picked')){
+  if(!fixed(s.picked,10))return false
+  keys.push('picked')
  }
  if(Object.hasOwn(s,'orchard')){
   const o=s.orchard

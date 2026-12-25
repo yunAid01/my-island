@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {buyParkPass,leavePark} from './travel-pass.mjs'
 
 export async function checkNewActivities(page,width){
   // Watching ends by itself after 14 seconds. On a slow software GPU the
@@ -44,17 +45,24 @@ export async function checkNewActivities(page,width){
   await page.screenshot({path:'screen-village-'+width+'.jpg'})
   await page.click('#isleScale')
   await page.click('#isleMap [data-walk=garage]')
-  await page.waitForSelector('#use:has-text("차고 열기")',{timeout:90000})
+  await page.waitForSelector('#use:has-text("탈것 차고 들어가기")',{timeout:90000})
   await page.waitForTimeout(1650)
   await page.screenshot({path:'screen-garage-'+width+'.jpg'})
   await page.click('#use')
+  await page.waitForSelector('#game.shop-open')
+  await page.keyboard.down('ArrowLeft');await page.keyboard.down('ArrowUp')
+  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('자전거 보기'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowLeft');await page.keyboard.up('ArrowUp')}
+  await page.screenshot({path:'screen-garage-inside-'+width+'.jpg'})
+  await page.click('#use')
   await page.click('#garage [data-vehicle=bike]')
+  assert.equal(await page.locator('#game.shop-open').count(),0,'riding off leaves the garage')
   await page.waitForSelector('#garage',{state:'hidden'})
   console.log('park')
   await page.click('#play')
   await page.click('#visitPark')
   await page.waitForSelector('#funfair:visible')
   await page.waitForSelector('#funfair[data-mode=walk]',{timeout:70000})
+  await buyParkPass(page)
   await page.screenshot({path:'screen-park-'+width+'.jpg'})
   await page.click('[data-park-go="0"]')
   await page.waitForSelector('#parkCard[open]',{timeout:90000})
@@ -77,7 +85,7 @@ export async function checkNewActivities(page,width){
   await page.screenshot({path:'screen-bumper-'+width+'.jpg'})
   await page.click('#funfair .return')
   await page.getByRole('button',{name:'그만두기',exact:true}).click()
-  await page.click('#funfair .return')
+  await leavePark(page)
   await page.waitForSelector('#funfair',{state:'hidden',timeout:85000})
   assert.equal(await page.innerText('#place'),'꾸익 섬')
   await page.click('#openIsleMap')

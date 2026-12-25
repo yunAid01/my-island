@@ -1,6 +1,7 @@
 import type {HousePlan} from './house-plan.ts'
 import type {Settlement} from './settlement.ts'
 import {extraFurniture} from './appliances.ts'
+import {themeFurniture} from './theme-furniture.ts'
 import {roomTarget} from './room-activities.ts'
 
 // Append only. Each entry in furniture is one purchased unit.
@@ -13,7 +14,7 @@ export const furnishings=[
  {name:'단풍 축음기',price:430,w:1.56,d:1.62,color:0xc78044},
  {name:'편지 책상',price:245,w:2.18,d:2.75,color:0x4eab98},
  {name:'밤하늘 피아노',price:770,w:2.55,d:2.75,color:0x535c95},
- ...extraFurniture
+ ...extraFurniture,...themeFurniture
 ] as const
 export type RoomPiece={index:number,x:number,z:number,turn:number}
 export const pieceKey=(pieces:RoomPiece[],piece:RoomPiece)=>piece.index+furnishings.length*pieces.slice(0,pieces.indexOf(piece)).filter(p=>p.index===piece.index).length

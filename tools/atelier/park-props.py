@@ -7,6 +7,7 @@ import bpy
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes
+from pack import pack
 from shapes import lathe, box, plaque, tube, move, rail
 from math import sin, cos, pi, tau
 cream,stone,gold,teal,navy,rose,water=0xffe5b8,0xe6c99f,0xf3b54c,0x1b9695,0x2c4262,0xe97079,0x59c8d8
@@ -120,7 +121,7 @@ def encode(label,collection):
     raw+=b''.join(c.to_bytes(3,'big') for c in palette)
     raw+=b''.join(struct.pack('<hhhbbbB',*row) for row in verts)
     raw+=struct.pack('<%dH'%len(indices),*indices)
-    packed=base64.b64encode(zlib.compress(raw,9)).decode()
+    packed=pack(raw)
     print(label,len(collection.objects),'parts',len(indices)//3,'triangles',len(packed),'bytes')
     return packed
 

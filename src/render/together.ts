@@ -1,6 +1,7 @@
 import {worldNames} from "./island-storage.ts"
 import {matches,type Trip,type Pose} from '../world/pair.ts'
 import {ids,names} from '../world/terrain.ts'
+import {outbound,type Stop} from '../world/travel-fares.ts'
 
 export type Passenger=Pick<Pose,'role'|'avatar'>
 const players=worldNames
@@ -136,7 +137,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     seen.add(plan.id)
     if(seen.size>32)seen.delete(seen.values().next().value!)
     incoming=copy(plan)
-    show((players[host]??'친구')+'의 초대야. '+(plan.members?plan.members.map(r=>players[r]).join(' · ')+' 모두 수락하면 출발해. ':'')+'같이 떠날까?',true)
+    show((players[host]??'친구')+'의 초대야. '+(plan.members?plan.members.map(r=>players[r]).join(' · ')+' 모두 수락하면 출발해. ':'')+'표는 '+outbound[ids[plan.index] as Exclude<Stop,'home'>]+'마일이고 모자라면 그냥 태워 줘. 같이 떠날까?',true)
     break
    }
    return
