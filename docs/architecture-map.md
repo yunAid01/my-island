@@ -2,6 +2,8 @@
 
 현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
 
+생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 검수는 `tests/furniture-recommendations.test.mjs` 및 `tools/retail-scene-check.mjs`를 참고한다.
+
 ## 탐색 범위 (AI 공통)
 
 - 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 및 서버 런타임 16개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.

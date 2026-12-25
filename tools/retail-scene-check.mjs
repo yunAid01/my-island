@@ -22,6 +22,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port,phase=process.argv[2]??'after'
 await mkdir('.local-only',{recursive:true})
 let browser
+let sharedRecommendations
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
  for(const [width,height] of [[1280,720],[390,844]]){
@@ -48,11 +49,22 @@ try{
    const prev=await page.evaluate(()=>window.review.stock())
    if(!i){await dialog.locator('.shelves button').first().click();await dialog.waitFor({state:'hidden'});assert.equal((await page.evaluate(()=>window.review.stock())).miles,prev.miles-5);await page.waitForTimeout(3500)}
    else{
+    const recommended=dialog.locator('[data-recommended]')
+    const picks=await recommended.evaluateAll(list=>list.map(el=>({id:el.dataset.recommended,label:el.textContent})))
+    assert.equal(picks.length,6)
+    if(sharedRecommendations)assert.deepEqual(picks,sharedRecommendations)
+    else sharedRecommendations=picks
+    await recommended.first().click()
+    assert.equal(await dialog.locator('select').inputValue(),picks[0].id)
+    assert.deepEqual(await page.evaluate(()=>window.review.stock()),prev)
     await dialog.locator('select').selectOption('1')
-    await dialog.locator('.buy').click()
+    await dialog.locator('.buy').evaluate(button=>{button.click();button.click();document.querySelector('#highStreet .buy').click()})
     const result=await page.evaluate(()=>window.review.stock())
     assert.equal(result.miles,prev.miles-65);assert.equal(result.furniture.filter(n=>n===1).length,(prev.furniture??[]).filter(n=>n===1).length+1)
     await page.evaluate(()=>document.querySelector('#highStreet').close())
+    await page.reload()
+    await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
+    assert.deepEqual(await page.evaluate(()=>window.review.stock()),result)
    }
   }
   assert.deepEqual(errors,[])
