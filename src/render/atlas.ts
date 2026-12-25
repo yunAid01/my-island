@@ -1,3 +1,4 @@
+import {releaseRemote} from './atlas-resources.ts'
 import {expeditionScale,spanFor} from '../world/scale.ts'
 import {waymarks} from './island-roads.ts'
 import {islandForest} from './island-forest.ts'
@@ -21,7 +22,6 @@ import {ids,names} from '../world/terrain.ts'
 import {landscape} from './land.ts'
 import {landmarks} from './landmarks.ts'
 import {skyline} from './skyline.ts'
-import {releaseMeshes} from './release-meshes.ts'
 import {skylineSites} from '../world/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
@@ -46,7 +46,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  const panel=el('atlas'),canvas=el('view')
  const visible=()=>!panel.hidden
  function clear(){
-  releaseMeshes(remote)
+  releaseRemote(remote)
   visit=()=>'';verge=undefined
   forest.clear()
   remote.clear()

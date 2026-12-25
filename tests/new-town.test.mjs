@@ -26,3 +26,28 @@ test('ornaments and beds under the new buildings go back to their owner once',()
  const m=town.mine,s={decor:[[1,m.x,m.z,0],[2,0,-20,0],[3,30,-20,0],[4]],freePlots:[{region:'home',x:town.pets.x,z:town.pets.z,crop:1},{region:'home',x:30,z:-20,crop:0},{region:'sky',x:m.x,z:m.z,crop:0}],seeds:[1,1,1]}
  assert.equal(clearTownGround(s),3);assert.deepEqual(s.decor,[[1],[2],[3,30,-20,0],[4]]);assert.equal(s.freePlots.length,2);assert.deepEqual(s.seeds,[1,2,1]);assert.equal(clearTownGround(s),0)
 })
+
+import {settlement,refreshSettlement} from '../src/world/settlement.ts'
+import {noShares,trade} from '../src/world/stock-market.ts'
+import {emptyBag,breakVein} from '../src/world/mine.ts'
+test('old saves and their land remain unchanged, valid new balances round-trip and invalid data stays outside save schema',()=>{
+ const old=settlement(null),copy=structuredClone(old)
+ assert.deepEqual(settlement(JSON.stringify(old)),copy)
+ old.shares=noShares();old.mine=emptyBag();assert.ok(trade({...old,miles:9000},0,1,Date.UTC(2026,11,26))==='')
+ assert.deepEqual(settlement(JSON.stringify(old)).shares,old.shares);assert.deepEqual(settlement(JSON.stringify(old)).mine,old.mine)
+ const fresh=settlement(null);refreshSettlement(fresh,old);assert.deepEqual(fresh.shares,old.shares);assert.deepEqual(fresh.mine,old.mine)
+ fresh.mine.ores[0]=-1;assert.equal(settlement(JSON.stringify(fresh)).mine,undefined)
+})
+test('failed or overflow transactions leave both balances and inventories unchanged',()=>{
+ const old={miles:0,shares:{held:[1],spent:[25]}},before=structuredClone(old)
+ assert.equal(trade(old,1,4,Date.UTC(2026,11,26)),'miles');assert.deepEqual(old,before)
+ const large={miles:0,mine:emptyBag()};large.mine.ores.fill(Number.MAX_SAFE_INTEGER);const copy=structuredClone(large);assert.equal(breakVein(large,0,Date.UTC(2026,11,26),()=>.01),undefined);assert.deepEqual(large,copy)
+})
+
+import {validProfile} from '../server/profile-state.js'
+test('server accepts old and new profile shapes but rejects forged or out-of-range town fields',()=>{
+ const profile={version:1,role:0,home:settlement(null),fish:{},gifts:[1,3],tool:'rod',spot:{zone:'home',seed:0,x:-.86,z:1.6,yaw:0}}
+ assert.ok(validProfile(profile,0));profile.home.shares=noShares();profile.home.mine=emptyBag();assert.ok(validProfile(profile,0))
+ profile.home.shares.held[0]=100;assert.equal(validProfile(profile,0),false);profile.home.shares.held[0]=0
+ profile.home.mine.ores[0]=-1;assert.equal(validProfile(profile,0),false)
+})

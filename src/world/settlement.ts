@@ -1,4 +1,4 @@
-import {validShares,validMine,validPetRack,type Shares,type MineBag,type PetRack} from './new-town-save.js'
+import {stripInvalidTownFields,type Shares,type MineBag,type PetRack} from './new-town-save.js'
 import {validWhaleSightings,type WhaleKey} from './whale-sightings.js'
 import {validAttendance,type Attendance} from './attendance.js'
 import {validStarlight,type Starlight} from './life-calendar.js'
@@ -15,15 +15,19 @@ import {bedsPerField,plotCenters} from './fields.ts'
 import type {Weapon} from './equipment.ts'
 import {validForged} from './workbench.ts'
 import {validGarage,type Vehicle} from './garage.ts'
-import {validOrchard,type Orchard} from './orchard.ts'
+import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
 import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
-import {crops,rice,duration,prices,regrowth} from './settlement/crops.ts'
-export {crops,rice,produceName,prices,regrowth,duration} from './settlement/crops.ts'
+export const crops=['당근','토마토','호박','벼'] as const
+export const rice=3
+export const produceName=(i:number)=>i===rice?'쌀':crops[i]!
+export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50,60]}
+export const regrowth=treeHour
+export const duration=[45000,75000,120000,150000]
 type Plot={crop:number,watered:number,dug:boolean}
 export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number,miles?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
@@ -50,10 +54,7 @@ export function settlement(data:string|null):Settlement{
   const v={...fresh(),...home} as Settlement
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight
-  if(!validRods(v.rodRack))delete v.rodRack
-  if(!validShares(v.shares))delete v.shares
-  if(!validMine(v.mine))delete v.mine
-  if(!validPetRack(v.petRack))delete v.petRack
+  if(!validRods(v.rodRack))delete v.rodRack;stripInvalidTownFields(v)
   if(!validWhaleSightings(v.whaleSightings))delete v.whaleSightings
   if(!validWatercraft(v.watercraft))delete v.watercraft
   if(!validFishingKit(v.fishingKit))delete v.fishingKit

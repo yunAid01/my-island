@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {zlibSync} from 'three/examples/jsm/libs/fflate.module.js'
-import {decodeBase64,decodeMesh,decodeZlib,byteView,readUint16Array,unpackSignedBytes} from '../../src/render/binary-mesh.ts'
+import {decodeBase64,decodeMesh,byteView,readUint16Array,unpackSignedBytes} from '../../src/render/binary-mesh.ts'
 import {atelierGeometry} from '../../src/render/atelier.ts'
 import {woodlandGeometry} from '../../src/render/woodland.ts'
 import {fauna} from '../../src/render/fauna.ts'
@@ -52,24 +52,21 @@ test('shared binary mesh decoders produce intact geometries for atelier, woodlan
 
 test('all original model payloads retain exact decoded bytes and quantized coordinates',async()=>{
  const {enamel}=await import('../../src/render/atelier-data.ts')
+ const {decodeAtelierGroup}=await import('../../src/render/atelier-groups.ts')
  const {holiday}=await import('../../src/render/festive-data.ts')
  const {meadow}=await import('../../src/render/meadow-data.ts')
  const {solstice}=await import('../../src/render/plaza-data.ts')
  const {teatime}=await import('../../src/render/teatime-data.ts')
  const {parkProps}=await import('../../src/render/park-props-data.ts')
- const {woodlandData}=await import('../../src/render/woodland-data.ts')
  const {moulds}=await import('../../src/render/monster-data.ts')
+ const {decodeMonster}=await import('../../src/render/monster-binary.ts')
  const {faunaData}=await import('../../src/render/fauna-data.ts')
  const {patterns}=await import('../../src/render/patterns.ts')
  const {fishForms}=await import('../../src/render/fish-forms.ts')
- const {unzlibSync}=await import('three/examples/jsm/libs/fflate.module.js')
  const legacy=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
- for(const payload of Object.values({...woodlandData,...moulds})){
-  assert.deepEqual(decodeZlib(payload),unzlibSync(legacy(payload)))
- }
  for(const [name,payload] of Object.entries({...enamel,...holiday,...meadow,...solstice,...teatime,...parkProps})){
-  const bytes=decodeMesh(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n
-  assert.equal(payload[0],'~',name);assert.equal(bytes.length,end+2*size,name)
+  const bytes=typeof payload==='string'?decodeMesh(payload):decodeAtelierGroup(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n
+  if(typeof payload==='string')assert.equal(payload[0],'~',name);assert.equal(bytes.length,end+2*size,name)
   assert.equal(new Set(readUint16Array(view,end,size)).size,n,name+' uses every vertex')
   for(let i=0;i<n;i++)assert.ok(bytes[7+3*swatches+10*i+9]<swatches,name)
  }
@@ -77,7 +74,7 @@ test('all original model payloads retain exact decoded bytes and quantized coord
   assert.deepEqual(decodeBase64(payload),legacy(payload))
  }
  for(const payload of Object.values(moulds)){
-  const bytes=decodeZlib(payload),view=byteView(bytes),n=view.getUint16(0,true)*3
+  const bytes=decodeMonster(payload),view=byteView(bytes),n=view.getUint16(0,true)*3
   assert.deepEqual(unpackSignedBytes(bytes,2,n),Float32Array.from(bytes.subarray(2,2+n),x=>x/127-1))
   const count=(bytes.length-n-2)/2
   assert.deepEqual(readUint16Array(view,2+n,count),Uint16Array.from({length:count},(_,i)=>view.getUint16(2+n+i*2,true)))

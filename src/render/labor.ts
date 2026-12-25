@@ -1,20 +1,18 @@
 import * as T from 'three'
-import {farmContact as contact,workBeats} from '../world/farm-motion.ts'
+import {farmContact as contact,workBeats,workDuration} from '../world/farm-motion.ts'
 import {harvestAnimation,type Harvest} from './harvest.ts'
 import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 import {handTools,sowingPacket,harvestBasket} from './labor-tools.ts'
-import {pose} from './labor/pose.ts'
-import {beats,mitten,smooth,soilY,bedZ} from './labor/parts.ts'
-export {bedZ,soilY,beats,smooth,mitten} from './labor/parts.ts'
 
 export {handTools}
+const bedZ=1.34,soilY=.18,beats=[.53,.92,1.31]
 const seed=new T.OctahedronGeometry(1),dirt=new T.DodecahedronGeometry(1)
 const chip=new T.TetrahedronGeometry(1)
 const bead=new T.LatheGeometry([[0,-1],[.71,-.75],[.93,-.29],[.86,.1],[0,1.3]]
  .map(([r,y])=>new T.Vector2(r,y)),7)
-
-// Freeze each launch point in actor space, independent of subsequent wrist movement.
+const smooth=T.MathUtils.smoothstep
+import {mitten,pose} from './labor-pose.ts'
 function launches(){
  const body=new T.Group(),right=new T.Group(),left=new T.Group(),anchor=new T.Group()
  right.position.set(-.377,.81,0)

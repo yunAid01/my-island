@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꾸익섬 공동 농장 · 로컬 실험</title>
+<style>
+body{font:16px system-ui;background:#fff8e5;color:#3e5038;margin:1rem auto;max-width:40rem;padding:0 1rem}
+main{background:white;border:2px solid #b8cc93;border-radius:20px;padding:1rem;box-shadow:0 5px #b8cc93}
+button,input,select{font:inherit;padding:.5rem;border:1px solid #889d75;border-radius:8px;margin:3px}
+button{background:#e4ecce;color:#30452b}button:disabled{opacity:.5}
+li{padding:.4rem} [hidden]{display:none!important}.note{font-size:.9rem}
+</style>
+<h1>공동 농장</h1><p class="note">로컬 실험 · 실제 계정이나 저장 데이터와 연결되지 않습니다.</p>
+<main>
+<nav><button id="shared">공동 밭</button><button id="private">내 개인 밭</button></nav>
+<p id="status" role="status">연결 중...</p><p id="balance"></p>
+<section id="sharedView">
+<h2>함께 가꾸는 밭</h2>
+<label>X<input id="x" type="number" step="3" value="-30"></label><label>Z<input id="z" type="number" step="3" value="-39"></label>
+<label>작물<select id="crop"><option value="0">감자</option><option value="1">토마토</option><option value="2">호박</option><option value="3">쌀</option></select></label>
+<div id="actions"><button data-op="dig">갈기</button><button data-op="plant">심기</button><button data-op="water">물주기</button><button data-op="harvest">수확</button><button data-op="restore">되돌리기</button><button data-op="expand">동쪽 확장</button></div>
+<ul id="plots"></ul>
+</section>
+<section id="privateView" hidden><h2>기존 개인 밭</h2><p>개인 밭은 공유하지 않으며 기존 게임에서 계속 가꿀 수 있어요.</p><ul id="privatePlots"></ul></section>
+</main><script type="module" src="/pilot-ui.js"></script></html>

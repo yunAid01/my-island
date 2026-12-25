@@ -1,16 +1,16 @@
-import {clearTownGround} from '../world/new-town.ts'
 import {axeReach} from '../world/island-trees.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
-import {islandStorage,seatNames,seatRole} from './island-storage.ts'
+import {islandStorage,seatNames,seatRole,guestStorage} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/farming/field-shortcut.ts'
-import {regionPlots,type FieldDirection,type Point} from '../world/farming/free-farm.ts'
+import {fixedFieldScope} from '../world/farming/field-access.ts';import {clearTownGround} from '../world/new-town.ts'
+import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
 import {freeFarmView} from './farming/free-farm-view.ts'
 import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
 import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/farming/meadow.ts'
@@ -25,7 +25,7 @@ import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
 import {villageDecor} from './village-decor.ts'
-import {decorEntries} from './workshop/decor-entries.ts'
+import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
 import {market,shop} from './market.ts'
@@ -33,7 +33,6 @@ import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
 import {settlementView,site} from './settlement-view.ts'
-
 import {farmAction} from './farming/garden-sync.ts'
 import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farming/farm-motion.ts'
 import type {Pose} from '../world/pair.ts'
@@ -58,8 +57,7 @@ export function workshop(ctx:Host){
   book.restore(raw)
   return settlement(raw)
  }
- const s=ctx.profile?.state.home??load()
- clearTownGround(s)
+ const s=ctx.profile?.state.home??load();clearTownGround(s)
  const patches=forageSites()
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
@@ -68,7 +66,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
@@ -149,7 +147,15 @@ export function workshop(ctx:Host){
   }})
  function yardButton(host:HTMLElement){
   if(!ctx.onHome())return
-  decorEntries(host,()=>yard.show(),()=>decor.show())
+  const entry=document.createElement('button')
+  entry.id='openYard'
+  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
+  entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
+  const village=document.createElement('button')
+  village.id='openDecor'
+  village.innerHTML=propPhoto('fir')+'마을 꾸미기'
+  village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
+  host.querySelector('h3')!.after(entry,village)
  }
  function spend(type:'cast'|'loot'|'letter',i=0,miles?:number){
   if(type==='cast'&&ctx.profile?.locked())return false
@@ -202,7 +208,7 @@ export function workshop(ctx:Host){
     patch=Math.floor(i/bedsPerField)
     const pos=ctx.player().position,[x,z]=plotCenters[i]!
     if(!atWorkReach(pos,{x,z},1.34)){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
-    if(ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
+    if(fixedFieldScope(i,!!ctx.profile||guestStorage(),!!ctx.garden)==='unavailable'||ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('공동 텃밭 연결과 저장 상태를 확인하고 다시 돌봐 줘.');return}
    }
    pending=farm?{i,old:{...s.plots[i]!}}:undefined
    if(farm&&ctx.garden&&i<bedsPerField){
@@ -451,7 +457,6 @@ export function workshop(ctx:Host){
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
   drawFree(ctx.region(),ctx.variant(),(freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],farmTime(),t,ctx.freeVisible())
-  ctx.tilled(regionPlots(s,ctx.region(),ctx.variant()))
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'

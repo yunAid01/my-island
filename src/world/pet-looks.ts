@@ -12,7 +12,7 @@ export type PetOutfits=Partial<Record<PetId,PetLook>>
 // old choice is still there when a set comes off.
 export type WornLook=PetLook|`shop-${number}`
 export type PetWear=Partial<Record<PetId,number>>
-export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,petWear?:PetWear,petTrail?:number}
+export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,companionLooks?:PetOutfits,petWear?:PetWear,petTrail?:number}
 export const petNames:Record<PetId,string>={
  boksul:'복슬이',tiger:'아기 호랑이',curl:'곱슬이',plaza:'광장 복슬이',
  park:'복슬이',wawa:'와와',dragon:'용용이'
@@ -44,5 +44,5 @@ export function outfitFor(state:PetState,id:PetId):WornLook{
  return n===undefined?classicLook(state,id):`shop-${n}`
 }
 export function classicLook(state:PetState,id:PetId):PetLook{
- return state.petOutfits?.[id]??(id==='boksul'&&state.boksul!=='pajamas'?'sheep':'base')
+ return (state.petOutfits??state.companionLooks)?.[id]??(id==='boksul'&&state.boksul!=='pajamas'?'sheep':'base')
 }

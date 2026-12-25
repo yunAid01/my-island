@@ -14,13 +14,14 @@ import {shops} from '../../world/high-street.ts'
 import {fishingStoreSite,fishingStoreDoor} from '../../world/fishing-store.ts'
 import {waterparkGoal} from '../../world/waterpark.ts'
 import {watercraftSite} from '../../world/watercraft-site.ts'
-import {town as newTown,townDoor} from '../../world/new-town.ts'
 import {tailorCenter,tailorSpot} from '../../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../../world/boksul-yard.ts'
 import {retreatSites} from '../../world/retreat-sites.ts'
 import {inks,type Point} from './shared.ts'
 
+import {town,townDoor} from '../../world/new-town.ts'
 const places={
+ exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  villa:{label:'별채',ink:'#9c5933'},
@@ -33,11 +34,6 @@ const places={
  cafe:{label:shops[0].name,ink:'#874326'},
  furniture:{label:shops[1].name,ink:'#346751'},
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
- exchange:{label:newTown.exchange.name,ink:'#1f7560'},
- pets:{label:newTown.pets.name,ink:'#b4527c'},
- mineshop:{label:newTown.mineshop.name,ink:'#7a5a3a'},
- aquarium:{label:newTown.aquarium.name,ink:'#23508a'},
- mine:{label:newTown.mine.name,ink:'#5d4f8a'},
  botta:{label:'보따 마을',ink:'#a74838'},
  landmark:{label:'명소',ink:'#625195'},
  garage:{label:'차고',ink:'#186681'},
@@ -63,7 +59,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
-  ...(['pets','exchange','mine','mineshop','aquarium'] as const).map(key=>({key,...places[key],marker:newTown[key],goal:townDoor(key)})),
+  ...(['pets','exchange','mine','mineshop','aquarium'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
   {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},

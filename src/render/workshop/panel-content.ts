@@ -2,6 +2,8 @@ import {logBook} from '../../world/forage.ts'
 import {availability,recipes} from '../../world/workbench.ts'
 import {findFree,regionPlots,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {bedsPerField,fields} from '../../world/farming/fields.ts'
+import {fixedFieldScope} from '../../world/farming/field-access.ts'
+import {guestStorage,selectedWorld} from '../island-storage.ts'
 import {meadowPanel,seedShop} from '../farming/meadow.ts'
 import {eastOpen} from '../../world/farming/meadow.ts'
 import {orchardPage,remaining,treeSale} from '../farming/orchard-page.ts'
@@ -19,7 +21,7 @@ export const meadowPage=6
 export const grovePage=7
 export const freePage=8
 type PanelInput={
-  ctx:Pick<Host,'onHome'|'region'|'variant'|'garden'>,
+  ctx:Pick<Host,'onHome'|'region'|'variant'|'garden'|'profile'>,
   panel:HTMLDialogElement,s:WorkshopState,owners:readonly string[],
   page:number,patch:number,seed:number,cell:number,treeKind:number,temporary:boolean,
   freeCell:Point|undefined,plots:WorkshopState['plots'],farmTime:()=>number,
@@ -28,6 +30,10 @@ type PanelInput={
 }
 export function renderWorkshopPanel(input:PanelInput){
  const {ctx,panel,s,owners,page,patch,seed,cell,treeKind,temporary,freeCell,plots,farmTime,freeObstacle,riceBlocked,nearest,awayTree}=input
+ const online=!!ctx.profile||guestStorage()
+ const sharedTeam=selectedWorld()!=='kkuik'?'world':guestStorage()?'guests':'owners'
+ const sharedLink=ctx.onHome()&&ctx.garden?button('patch0','공동 풍차밭 보기'):''
+ const personalHint=online?'<p><b>개인 저장 농지</b> · 같은 좌표에 있어도 각자 저장되며 친구와 상태를 공유하지 않아요. 함께 돌보려면 공동 풍차밭을 이용해 주세요. '+sharedLink+'</p>':''
  function freeContent(){
   const p=freeCell&&findFree(s,ctx.region(),ctx.variant(),freeCell)
   if(!p)return '<p>이 자리에는 밭이 없어요. 삽을 들고 빈 땅 앞에서 F를 누르면 밭을 만들 수 있어요!</p>'
@@ -42,21 +48,22 @@ export function renderWorkshopPanel(input:PanelInput){
    return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' · +'+plan.cells.length+'칸 · '+plan.cost+'마일':' · 확장 불가'),!plan)
   }).join('')
   return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · 이 섬 '+regionPlots(s,p.region,p.seed).length+'/12 · 전체 '+(s.freePlots?.length??0)+'/48</p>'+
-   '<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
+   personalHint+'<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
    '<section><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
    '<small>씨앗과 물조리개는 본섬 상점에서 준비하세요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
  }
  function field(){
   const now=farmTime()
   const first=patch*bedsPerField
+  const scope=fixedFieldScope(first,online,!!ctx.garden)
   const tabs=fields.map(({name},j)=>{
    const ripe=plots.slice(j*bedsPerField,(j+1)*bedsPerField).some(p=>stage(p,now)===3)
-   const owner=ctx.garden?(j?'내 ':'공동 '):''
+   const owner=online?(j?'개인 ':'공동 '):''
    return button('patch'+j,owner+name+(ripe?' ✓':''),patch===j)
   }).join('')
-  const hint=ctx.garden&&!patch?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
+  const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
    seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
-  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
+  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+(scope==='unavailable'?'공동 풍차밭 서버 연결이 필요합니다. 연결되기 전에는 이곳을 따로 심거나 수확할 수 없어요. ':scope==='shared'?(sharedTeam==='world'?'같은 월드의 친구와 동기화되는 공동 밭이에요. ':sharedTeam==='guests'?'손님끼리 동기화되는 공동 밭이에요. ':'주인끼리 동기화되는 공동 밭이에요. '):online?'개인 저장 밭이며 친구와 동기화되지 않아요. ':'')+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
    plots.slice(first,first+bedsPerField).map((p,j)=>{
     const i=first+j
     const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
@@ -64,13 +71,13 @@ export function renderWorkshopPanel(input:PanelInput){
     const sow=riceBlocked(i)?button('patch1','내 연못밭으로'):button('plant'+i,crops[seed]+' 심기')
     const option=n<0?p.dug?sow:button('dig'+i,'삽질'):
      n===0?s.can?button('water'+i,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+i,p.crop===rice?'쌀 수확 +20':'수확 +20'): '자라는 중'
-    return '<div><span>'+(i+1)+'번 · '+state+'</span>'+option+'</div>'
+    return '<div><span>'+(i+1)+'번 · '+state+'</span>'+(scope==='unavailable'?'<small>연결 필요</small>':option)+'</div>'
    }).join('')
  }
  function content(){
   if(page===freePage)return freeContent()
   if(page===grovePage)return orchardPage(s,treeKind,Date.now())
-  if(page===meadowPage)return meadowPanel(s,cell,seed,farmTime(),button)
+  if(page===meadowPage)return personalHint+meadowPanel(s,cell,seed,farmTime(),button)
   if(page===bench)return '<p><b>제작대</b> · 목재와 마일로 도구를 만들어요.<br>강화한 검과 창은 야외 공격력 +1, 던전에서는 기본 공격력이에요.</p>'+
    recipes.map(plan=>{
     const reason=availability(s,plan)

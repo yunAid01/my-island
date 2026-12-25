@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {residentEventState} from '../../../../src/world/residents/dialogue/resident-events.ts'
+const now=Date.parse('2026-12-24T04:00:00Z')
+test('picnic planning has actual choices and completion without a fake picnic',()=>{
+ const e=residentEventState()
+ assert.equal(e.offer('0','min',undefined,now)?.event,'S01')
+ assert.equal(e.choose('0','S01','plaza',now),true)
+ assert.equal(e.choose('0','S01','tomorrow',now),true)
+ assert.equal(e.offer('0','min',undefined,now)?.completed,true)
+ assert.equal(e.choose('0','S01','tomorrow',now),false)
+ assert.equal(e.offer('1','min',undefined,now)?.completed,false)
+})
+test('study event is valid only while actually doing a journal hobby and requires a completed activity',()=>{
+ const e=residentEventState()
+ assert.equal(e.offer('0','park-pup',undefined,now),undefined)
+ assert.equal(e.choose('0','B01','outline',now),false)
+ assert.equal(e.choose('0','B01','outline',now,'journal'),true)
+ assert.equal(e.choose('0','B01','review',now),false)
+ assert.equal(e.choose('0','B01','review',now,'journal'),true)
+ const restore=residentEventState(e.snapshot())
+ assert.equal(restore.offer('0','park-pup','journal',now)?.completed,true)
+})
+test('actual reservation worry needs an explicit response before a later dated callback',()=>{
+ const e=residentEventState()
+ assert.equal(e.choose('0','H01','success',now),false)
+ assert.equal(e.choose('0','H01','worry',now),true)
+ assert.equal(e.offer('0','hyoseon',undefined,now),undefined)
+ assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.event,'H01')
+ assert.equal(e.offer('1','hyoseon',undefined,now+864e5)?.step,0)
+ assert.equal(e.choose('0','H01','success',now+864e5),true)
+ assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.completed,true)
+ assert.match(e.offer('0','hyoseon',undefined,now+864e5)?.line,/잘했네/)
+ assert.equal(e.choose('0','H01','success',now+864e5),false)
+})
+test('tea event completes only after a real shared tea motion, never through dialogue choice',()=>{
+ const e=residentEventState()
+ assert.equal(e.offer('0','kang',undefined,now)?.event,'K01')
+ assert.equal(e.choose('0','K01','tea',now),false)
+ assert.equal(e.sharedTea('0','kang',now),false)
+ e.choose('0','K01','relax',now)
+ assert.equal(e.sharedTea('0','min',now),false)
+ assert.equal(e.sharedTea('0','kang',now),true)
+ assert.equal(e.sharedTea('0','kang',now),false)
+})
+
+test('reservation follow-up recalls only a real selected worry and branches on a player-reported result',()=>{
+ const e=residentEventState()
+ assert.equal(e.choose('1','H01','worry',now),true)
+ assert.equal(e.choose('1','H01','soldout',now+864e5),true)
+ assert.match(e.offer('1','hyoseon',undefined,now+864e5)?.line,/옆에/)
+ assert.equal(e.offer('0','hyoseon',undefined,now+864e5)?.step,0)
+})

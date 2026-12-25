@@ -26,3 +26,9 @@ export function validPetRack(v){
   plain(v.wearing)&&Object.entries(v.wearing).every(([id,n])=>dressedPets.includes(id)&&v.owned.includes(n))&&
   (v.trail===-1||v.trails.includes(v.trail))
 }
+
+export function validTownFields(s,keys){
+ for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
+ return true
+}
+export function stripInvalidTownFields(s){if(!validShares(s.shares))delete s.shares;if(!validMine(s.mine))delete s.mine;if(!validPetRack(s.petRack))delete s.petRack}

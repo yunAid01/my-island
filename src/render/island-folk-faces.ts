@@ -1,11 +1,10 @@
-import {drawSandForestFace} from './residents/visual/sand-forest-faces.ts'
+import {drawSandForestFace} from './sand-forest-faces.ts'
 // Faces of the sketched island residents, drawn from the owner's sheets
 // (references/characters/{lava-ice,desert-amazon}-residents-sketch.webp). Face UV space:
 // the origin is the middle of the face, eyes sit near (±96, 15).
 export type FolkFace='grit'|'siren'|'grin'|'worry'|'serene'|'cheer'|'growl'|'sage'
  |'drowsy'|'hooray'|'sparkle'|'reader'|'wistful'|'whistle'|'warden'|'brawn'
 
-export type Pen={stroke:(d:string,w:number,c?:string)=>void,fill:(d:string,c?:string)=>void,dot:(x:number,y:number,w:number,h:number,c:string,r?:number)=>void,sides:(draw:(side:number)=>void)=>void,speech:(w?:number)=>void}
 export function drawFolkFace(p:CanvasRenderingContext2D,face:FolkFace,blink:boolean,speaking:boolean){
  const ink='#22181d',light='#fffdf8',teeth='#fffaf0'
  const stroke=(d:string,w:number,c=ink)=>{p.strokeStyle=c;p.lineWidth=w;p.stroke(new Path2D(d))}
@@ -124,6 +123,6 @@ export function drawFolkFace(p:CanvasRenderingContext2D,face:FolkFace,blink:bool
    if(speaking)dot(0,70,12,10,ink)
    break
   }
-  default:drawSandForestFace(face,{stroke,fill,dot,sides,speech},blink,speaking)
+  default:drawSandForestFace(face,blink,speaking,{ink,light,teeth,stroke,fill,dot,sides,speech});break
  }
 }

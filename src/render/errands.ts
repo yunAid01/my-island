@@ -4,8 +4,8 @@ import {monsterMileage,monsterMileageRange,bonusMileage} from '../world/mileage.
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
 import {company,local} from './community.ts'
-import {eavesdrop} from './residents/dialogue/eavesdrop.ts'
-import {groupTalk,personalTalk} from './residents/dialogue/talk-now.ts'
+import {travelDialogue} from './travel-dialogue.ts'
+import {groupTalk,personalTalk} from './travel-talk-now.ts'
 import {tellNews} from '../world/residents/dialogue/island-news.ts'
 import {names} from '../world/terrain.ts'
 import {healthOf} from './wild-health.ts'
@@ -23,7 +23,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  const lights=festivalLights(scene)
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  // Everyday talk on the travel islands shares the round drop with home.
- const chat=eavesdrop(),overheardAt=new Map<string,number>()
+ const chat=travelDialogue(),overheardAt=new Map<string,number>()
  company.voice=chat.now
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number}[]=[]

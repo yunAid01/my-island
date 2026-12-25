@@ -4,7 +4,7 @@ import type {Settlement} from '../world/settlement.ts'
 import {joiner} from './house-kit.ts'
 import {lampHelmet,orePiece,pickaxe} from './mine-gear.ts'
 import {previewStage} from './preview-stage.ts'
-import {coin} from './tool-menu.ts'
+import {coin} from './town-coin.ts'
 
 const num=(n:number)=>n.toLocaleString('ko-KR')
 const style=`

@@ -17,8 +17,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  document.querySelector('#wave')!.before(button)
  document.body.append(menu)
  const games:[Play|'',Play|'']=['','']
- const start=[0,0]
- const targets:number[]=[]
+ const start=[0,0],targets:number[]=[]
  let previous:Pose|null=null
  let velocity={x:0,z:0}
  function label(){

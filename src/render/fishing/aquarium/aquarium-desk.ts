@@ -1,5 +1,6 @@
 import {aquariumName,aquariumPlans,canExpand} from '../../../world/fishing/aquarium/aquarium-project.ts'
 import type {Settlement} from '../../../world/settlement.ts'
+import {actionPage} from '../../bounded-actions.ts'
 import type {CatchRow} from '../../../world/bag.ts'
 
 const style=`
@@ -9,8 +10,10 @@ const style=`
 #fishBook .aquaDesk small{font-size:12px;font-weight:650}
 #fishBook .aquaDesk .offer{margin:10px auto;padding:0 14px 12px;border-radius:22px;background:#fffdf4}
 #fishBook .aquaDesk h4{margin:0;padding:10px 0 6px;font-size:14px;font-weight:800;color:#175b62}
+#fishBook .aquaDesk nav[hidden]{display:none}
+#fishBook .aquaDesk nav{display:flex;justify-content:space-between;align-items:center;padding-top:8px;gap:4px}
 #fishBook .aquaDesk .choices{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding-bottom:10px}
-#fishBook .aquaDesk button{padding:9px 12px;background:#116878;color:#fffceb;font-size:13px;line-height:1.35;min-height:40px}
+#fishBook .aquaDesk button{padding:9px 12px;background:#116878;color:#fffceb;font-size:13px;line-height:1.35;min-height:44px}
 #fishBook .aquaDesk .choices button{background:#f4e5bc;color:#664630}
 #fishBook .aquaDesk button:disabled{background:#c1d7cc;color:#496764;box-shadow:none}
 #fishBook .aquaDesk .project div{flex:1 1 230px}
@@ -23,15 +26,22 @@ export function aquariumDesk(s:Settlement,offer:CatchRow[],exhibits:number,near:
  desk.className='aquaDesk'
  const level=s.aquarium??0,plan=aquariumPlans[level]
  desk.innerHTML='<style>'+style+'</style><div class="aquaTitle">'+aquariumName(level)+'<small>물고기 '+exhibits+'종 기증</small></div>'+
-  '<section class="offer"><h4>물고기 넣기 · '+offer.length+'종 기증 가능</h4><div class="choices"></div></section>'
+  '<section class="offer"><h4>물고기 넣기 · '+offer.length+'종 기증 가능</h4><div class="choices"></div><nav aria-label="기증 목록 페이지"></nav></section>'
  const options=desk.querySelector<HTMLElement>('.choices')!
- if(!offer.length)options.textContent='가방에 아직 기증하지 않은 물고기가 없어요. 다른 종류를 잡아 봐요!'
- for(const {f,entry} of offer){
-  const button=document.createElement('button')
-  button.innerHTML='<b>'+f.name+'</b> × '+entry!.count+'<br>1마리 기증'
-  button.onclick=()=>donate(f.name)
-  options.append(button)
+ const nav=desk.querySelector<HTMLElement>('nav')!
+ function paint(index:number){
+  const {page,pages,start,end}=actionPage(offer.length,index);options.replaceChildren();nav.replaceChildren();nav.hidden=pages===1
+  if(!offer.length)options.textContent='가방에 기증할 수 있는 물고기가 없어요.'
+  for(const {f,entry} of offer.slice(start,end)){
+   const button=document.createElement('button');button.type='button';button.innerHTML='<b>'+f.name+'</b> · '+entry!.count+'<br>1마리 기증';button.onclick=()=>donate(f.name);options.append(button)
+  }
+  if(pages>1){
+   const go=(label:string,next:number,disabled:boolean)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=()=>{paint(next);nav.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()};return b}
+   const count=document.createElement('output');count.setAttribute('aria-live','polite');count.textContent=(page+1)+' / '+pages
+   nav.append(go('이전',page-1,page===0),count,go('다음',page+1,page===pages-1))
+  }
  }
+ paint(0)
  if(plan){
   const bill=(label:string,have:number,need:number)=>'<span class="'+(have<need?'short':'')+'">'+label+' '+have.toLocaleString('ko')+'/'+need.toLocaleString('ko')+'</span>'
   desk.insertAdjacentHTML('beforeend','<div class="project"><div><strong>다음 증축 · '+plan.name+'</strong><small>'+plan.feature+'</small>'+

@@ -31,7 +31,7 @@ export function weights(bag:MineBag){
  return picks[bag.pick]!.odds.map((w,i)=>i===ruby?w*(bag.lamp?1.3:1)*luck:i>2&&bag.lamp?w*1.25:w)
 }
 export function breakVein(s:Purse,i:number,now:number,random:()=>number=Math.random):number[]|undefined{
- if(!Number.isInteger(i)||i<0||i>=veinCount||!Number.isSafeInteger(now)||!veinReady(s,i,now))return undefined
+ if(!Number.isInteger(i)||i<0||i>=veinCount||!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(now+veinRest)||!veinReady(s,i,now))return undefined
  const bag=bagOf(s),odds=weights(bag),total=odds.reduce((a,b)=>a+b,0),found:number[]=[]
  const pieces=1+Number(random()<.45)+Number(bag.pick>1&&random()<.4)
  for(let n=0;n<pieces;n++){
@@ -40,6 +40,7 @@ export function breakVein(s:Purse,i:number,now:number,random:()=>number=Math.ran
   // One ruby at most in a single vein.
   found.push(k===ruby&&found.includes(ruby)?2:k)
  }
+ if(found.some(k=>!Number.isSafeInteger(bag.ores[k]!+found.filter(n=>n===k).length))||!found.includes(ruby)&&!Number.isSafeInteger(bag.swings+1))return undefined
  for(const k of found)bag.ores[k]!++
  while(bag.veins.length<=i)bag.veins.push(0)
  bag.veins[i]=now+veinRest

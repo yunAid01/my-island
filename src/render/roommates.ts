@@ -1,3 +1,5 @@
+import {advanceMineSwing,validMineMotion} from '../world/mine-motion.ts'
+import {inHand} from './mine-gear.ts'
 import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
@@ -7,6 +9,10 @@ import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
+import {peerMotion} from '../world/social/peer-motion.ts'
+import {selectedWorld} from './island-storage.ts'
+import {siruOwner} from '../world/travel-pet-visitors.ts'
+import {travelPetFollowers} from './travel-pet-follow.ts'
 
 export type IndoorView={
  key:RoomKey,scene:T.Scene,camera:T.PerspectiveCamera,actor:T.Group,host?:T.Group,
@@ -46,14 +52,17 @@ function setZoom(camera:T.PerspectiveCamera,value:number){
 export function roommates(){
  const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
+ const motion=Array.from({length:4},()=>peerMotion(.5,5))
  const point=new T.Vector3()
  let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
+ const followerScenes=new WeakMap<T.Scene,ReturnType<typeof travelPetFollowers>>()
  function clear(){
   for(const {root} of actors.values())root.removeFromParent()
+  if(scene)followerScenes.get(scene)?.detach()
   if(camera)setZoom(camera,1)
   scene=camera=undefined
  }
- function draw(view:IndoorView,poses:readonly Pose[],t:number,dt:number){
+ function draw(view:IndoorView,poses:readonly Pose[],t:number,dt:number,localRole?:number){
   if(scene!==view.scene){clear();scene=view.scene;camera=view.camera}
   const peers=poses.filter(p=>sameRoom(p,view.key))
   for(const [role,{root}] of actors)if(!peers.some(p=>p.role===role))root.removeFromParent()
@@ -74,17 +83,18 @@ export function roommates(){
    const {root}=actor
    const goal=floorPoint(view,p,taken)
    taken.push(goal)
-   const distance=root.position.distanceTo(goal)
-   const snap=!root.parent||distance>5
+   const frame=motion[p.role]!(p,t,!root.parent,goal)
    if(!root.parent)view.scene.add(root)
-   const u=snap?1:1-Math.exp(-dt*14)
-   root.position.lerp(goal,u)
-   const delta=p.yaw-root.rotation.y
-   root.rotation.y=snap?p.yaw:root.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta))*u
-   const moved=snap?0:distance*u
+   root.position.set(frame.x,frame.y,frame.z)
+   root.rotation.y=frame.yaw
+   const moved=frame.step
    applyAvatar(root,p.avatar)
    dressPlayer(root,p.wearing,p.hat)
    actor.animate(t,moved>.001?1:0,false,moved)
+   if(p.action==='mine'&&validMineMotion(p.zone,p.room,p.age)){
+    if(!received.has(p))received.set(p,t)
+    root.userData.pick??=inHand(0);actor.work('mine',advanceMineSwing(p.age,t-received.get(p)!))
+   }else actor.work('',0)
    if(p.snack){
     if(!received.has(p))received.set(p,t)
     actor.snack(advanceSnack(p.snack,t-received.get(p)!))
@@ -98,6 +108,15 @@ export function roommates(){
     zoom=Math.min(zoom,lens.zoom*.92/Math.abs(point.x),lens.zoom*.84/Math.abs(point.y))
    }
   }
+  const world=selectedWorld(),designated=localRole!==undefined&&siruOwner(world,localRole)
+  const activeHyerin=designated||poses.some(p=>siruOwner(world,p.role))
+  const residentDog=view.scene.getObjectByName('siru-companion')
+  if(residentDog)residentDog.visible=!activeHyerin
+  let followers=followerScenes.get(view.scene)
+  if(!followers){followers=travelPetFollowers(view.scene,.65);followerScenes.set(view.scene,followers)}
+  const owners=peers.filter(p=>siruOwner(world,p.role)).map(p=>({root:actors.get(p.role)!.root,pets:[{role:p.role,id:'siru' as const,look:'base' as const}]}))
+  if(designated)owners.push({root:view.actor,pets:[{role:localRole!,id:'siru',look:'base'}]})
+  followers.walk(owners,dt,t,view.clear)
   setZoom(lens,view.focus||!peers.length?1:Math.max(.1,Math.min(zoom,lens.zoom+dt*.65)))
   return peers.map(p=>p.role).join(',')
  }

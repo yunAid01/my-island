@@ -1,8 +1,12 @@
 import {islandCalendar} from './life-calendar.js'
 import {shareKinds,shareLimit,type Shares} from './new-town-save.js'
-import {type Season,listings} from './stock-market/companies.ts'
-import {stories} from './stock-market/stories.ts'
-export {type Listing,listings} from './stock-market/companies.ts'
+
+// 꾸익 거래소. Prices are a pure function of the shared clock, so both players
+// see the same board and nothing is sent or stored except the shares they hold.
+// Miles only: there is no real money anywhere near it.
+import {listings,stories,type Season} from './stock-market-data.ts'
+export {listings} from './stock-market-data.ts'
+export type {Listing} from './stock-market-data.ts'
 export const minute=60000
 const hour=60*minute,slot=hour
 function roll(n:number,salt:number){
@@ -84,12 +88,13 @@ export function mostAffordable(s:Purse,i:number,now:number){
 }
 export function trade(s:Purse,i:number,n:number,now:number):''|'limit'|'miles'|'shares'|'bad'{
  if(!listings[i]||!Number.isSafeInteger(n)||n===0||!Number.isSafeInteger(now))return 'bad'
- const book=s.shares??noShares()
+ const book=s.shares?{held:[...s.shares.held],spent:[...s.shares.spent]}:noShares()
  while(book.held.length<shareKinds){book.held.push(0);book.spent.push(0)}
  const held=book.held[i]!,q=quote(s,i,Math.abs(n),now)
  if(n>0){
   if(held+n>shareLimit)return 'limit'
   if(s.miles<q.cost)return 'miles'
+  if(!Number.isSafeInteger(book.spent[i]!+q.cost))return 'bad'
   s.miles-=q.cost;book.held[i]=held+n;book.spent[i]!+=q.cost
  }else{
   if(held<-n)return 'shares'

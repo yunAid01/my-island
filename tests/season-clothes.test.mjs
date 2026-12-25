@@ -10,7 +10,7 @@ import {openProfile} from '../src/render/profile.ts'
 const worth=o=>o.miles+o.wood*30+o.stock.reduce((sum,n,i)=>sum+n*prices.sale[i],0)
 test('twenty-five sets a season are added after the sets people already own',()=>{
  assert.equal(clothes.length,119)
- assert.equal(clothes[17].id,'deer')
+ assert.deepEqual(clothes.slice(0,18).map(o=>o.id),['default','sailor','berry','apron','snow','star','blossom','honey','rain','surf','melon','lantern','acorn','witch','detective','ski','santa','deer'])
  assert.deepEqual(clothes.slice(18,118),[...seasonClothes])
  for(const s of seasons.keys())for(const [g,n] of gradeSizes.entries())assert.equal(seasonClothes.filter(o=>o.season===s&&o.grade===g).length,n)
  assert.equal(new Set(clothes.map(o=>o.name)).size,119)
@@ -45,5 +45,10 @@ test('the server accepts the full wardrobe and nothing beyond it',async()=>{
  const p=await openProfile(0,null,{getItem:()=>null,setItem(){}},()=>{})
  const owned=[...clothes.keys()]
  assert.ok(validProfile({...p.state,wardrobe:{owned,wearing:118,hat:40}},0))
+ assert.ok(validProfile({...p.state,wardrobe:{owned:[0,3,17],wearing:17}},0))
+ assert.ok(validProfile({...p.state,wardrobe:{owned:[0,3,17],wearing:17,hat:3}},0))
+ assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3,3],wearing:3}},0),false)
+ assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3],wearing:117}},0),false)
+ assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3],wearing:3,hat:117}},0),false)
  assert.equal(validProfile({...p.state,wardrobe:{owned:[0,119],wearing:0}},0),false)
 })

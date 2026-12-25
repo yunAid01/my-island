@@ -1,7 +1,6 @@
 import * as T from 'three'
+import {paintPart} from './bake-paint.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {corners,layPart} from './bake-paint.ts'
-import {chamfer,tiles} from './house-kit/blocks.ts'
 
 // Small-scale building work: boards, stones, shingles and thatch laid piece by
 // piece, then baked into one painted mesh, so a detailed house stays one draw.
@@ -11,6 +10,37 @@ export type Tile='round'|'square'|'straw'
 const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.86})
 finish.name='house-paint'
 const round=new T.CylinderGeometry(1,1,1,9),ball=new T.SphereGeometry(1,9,6),cone=new T.ConeGeometry(1,1,6)
+
+// A sawn block with every edge taken off, at a quarter of a rounded box's cost.
+function chamfer(w:number,h:number,d:number,b:number){
+ const size=[w/2,h/2,d/2],points:number[]=[]
+ const corner=(s:readonly number[],axis:number)=>s.map((v,i)=>v*(size[i]!-(i===axis?0:b)))
+ const face=(...c:number[][])=>{
+  const [p,q,r]=c as [number[],number[],number[]]
+  const u=q.map((v,i)=>v-p[i]!),v=r.map((x,i)=>x-p[i]!)
+  const out=(u[1]!*v[2]!-u[2]!*v[1]!)*p[0]!+(u[2]!*v[0]!-u[0]!*v[2]!)*p[1]!+(u[0]!*v[1]!-u[1]!*v[0]!)*p[2]!
+  const loop=out>0?c:[...c].reverse()
+  for(let i=2;i<loop.length;i++)points.push(...loop[0]!,...loop[i-1]!,...loop[i]!)
+ }
+ const at=(axis:number,a:number,m:number,n:number)=>{const s=[0,0,0];s[axis]=a;s[(axis+1)%3]=m;s[(axis+2)%3]=n;return s}
+ for(let axis=0;axis<3;axis++)for(const a of [-1,1]){
+  face(corner(at(axis,a,-1,-1),axis),corner(at(axis,a,1,-1),axis),corner(at(axis,a,1,1),axis),corner(at(axis,a,-1,1),axis))
+  const next=(axis+1)%3
+  for(const e of [-1,1]){const p=at(axis,a,e,-1),q=at(axis,a,e,1);face(corner(p,axis),corner(q,axis),corner(q,next),corner(p,next))}
+ }
+ for(let i=0;i<8;i++){const s=[i&1?1:-1,i&2?1:-1,i&4?1:-1];face(corner(s,0),corner(s,1),corner(s,2))}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals()
+ return g
+}
+function cutTile(points:number[][]){
+ const s=new T.Shape(points.map(([x,y])=>new T.Vector2(x!,y!)))
+ return new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false})
+}
+const tiles:Record<Tile,T.BufferGeometry>={
+ round:cutTile([[-.5,0],[-.5,-.66],[-.34,-.91],[0,-1],[.34,-.91],[.5,-.66],[.5,0]]),
+ square:cutTile([[-.5,0],[-.5,-.95],[-.43,-1],[.43,-1],[.5,-.95],[.5,0]]),
+ straw:cutTile([[-.5,0],[-.5,-.86],[-.31,-1],[-.16,-.84],[.05,-.98],[.22,-.82],[.41,-.95],[.5,-.8],[.5,0]])
+}
 // A roof line that is steep at the ridge and kicks out softly at the eaves.
 export function slope(reach:number,rise:number,rows:number,flare=.35):Slope{
  return Array.from({length:rows+1},(_,i)=>{const t=i/rows;return [reach*t,rise*(1-t)**(1+flare)] as const})
@@ -19,22 +49,11 @@ export function joiner(seed:number){
  let n=(seed*7919+17)%2147483647
  const roll=()=>(n=n*16807%2147483647)/2147483647
  const parts:T.BufferGeometry[]=[],frames=[new T.Matrix4()]
- const paint=new T.Color(),mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),spot=new T.Vector3(),out=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler()
+ const mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  const matrix=(x:number,y:number,z:number,r:Turn={},w=1,h=1,d=1)=>
   local.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(r.rx??0,r.ry??0,r.rz??0)),new T.Vector3(w,h,d))
  function put(source:T.BufferGeometry,color:number,m:T.Matrix4,vary=.05,shade?:(p:T.Vector3,normal:T.Vector3)=>number){
-  const count=corners(source),at=new Float32Array(count*3),normal=new Float32Array(count*3),rgb=new Float32Array(count*3)
-  const tone=1+(roll()-.5)*2*vary,p=source.getAttribute('position'),face=source.getAttribute('normal')
-  layPart(source,m.clone().premultiply(frames[frames.length-1]!),at,normal,0)
-  const {r,g,b}=paint.setHex(color)
-  for(let i=0;i<count;i++){
-   const from=source.index?source.index.getX(i):i
-   // Contact shade: everything is a little deeper in tone near the ground.
-   const k=tone*(shade?shade(spot.fromBufferAttribute(p,from),out.fromBufferAttribute(face,from)):1)*(.8+.2*T.MathUtils.smoothstep(at[i*3+1]!,-.1,.6))
-   rgb[i*3]=r*k;rgb[i*3+1]=g*k;rgb[i*3+2]=b*k
-  }
-  parts.push(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at,3))
-   .setAttribute('normal',new T.BufferAttribute(normal,3)).setAttribute('color',new T.BufferAttribute(rgb,3)))
+  parts.push(paintPart(source,m.clone().premultiply(frames[frames.length-1]!),color,1+(roll()-.5)*2*vary,shade))
  }
  const kit={
   roll,

@@ -1,11 +1,11 @@
 // Photographs the real models (held tools, yard props, room furniture) into icon
 // strips, so an icon and the thing itself never drift apart. Run after changing
 // one of those models:
-//   node tools/tool-icon-studio.mjs [preview-folder] [strip,strip]
+//   node tools/tool-icon-studio.mjs [preview-folder]
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {writeFile} from 'node:fs/promises'
-const cell=96,fine=112,wanted=process.argv[3]?.split(',')
+const cell=96
 const code=`
 import * as T from 'three'
 import {carriedTools} from './src/render/carried-tools.ts'
@@ -17,22 +17,17 @@ import {yardProp} from './src/render/yard-props.ts'
 import {propKinds} from './src/render/prop-photo.ts'
 import {furnitureModel} from './src/render/furniture.ts'
 import {furnishings} from './src/world/furniture.ts'
-import {menuPhotos} from './src/render/menu-photo.ts'
-import {figures} from './tools/menu-models.ts'
-import {bugModel} from './src/render/insect-model.ts'
-import {landVehicle} from './src/render/land-vehicles.ts'
-import {kingDragon} from './src/render/king-dragon.ts'
 const S=1024
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 renderer.setSize(S,S,false);renderer.setClearColor(0,0)
 renderer.toneMapping=T.NoToneMapping
-function sheet(n,size=${cell}){
- const strip=document.createElement('canvas');strip.width=size*n;strip.height=size
+function sheet(n){
+ const strip=document.createElement('canvas');strip.width=${cell}*n;strip.height=${cell}
  const ink=strip.getContext('2d');ink.imageSmoothingQuality='high'
  return {strip,ink}
 }
 // Frame, light and develop one model, then crop to what is really painted.
-function photograph(scene,model,ink,i,size=${cell}){
+function photograph(scene,model,ink,i){
  scene.add(new T.HemisphereLight(0xfffaf0,0xc9b6a4,2.5))
  const key=new T.DirectionalLight(0xfff0d8,2.3);key.position.set(-3,6,7);scene.add(key)
  scene.updateMatrixWorld(true)
@@ -46,13 +41,13 @@ function photograph(scene,model,ink,i,size=${cell}){
  let x0=S,y0=S,x1=0,y1=0
  for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(data[(y*S+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  const side=Math.max(x1-x0,y1-y0)*1.06
- ink.drawImage(shot,(x0+x1-side)/2,(y0+y1-side)/2,side,side,i*size,0,size,size)
+ ink.drawImage(shot,(x0+x1-side)/2,(y0+y1-side)/2,side,side,i*${cell},0,${cell},${cell})
 }
 const {strip,ink}=sheet(order.length)
 // Long thin tools are thickened a little; at 50 px the true rod is a hair.
 const stout={rod:1.9,net:1.35,spear:1.75,shovel:1.3,hammer:1.2,axe:1.2,sword:1.25,can:1}
 const roll={rod:1.2,net:.5,spear:.3,shovel:1.57,hammer:1.35,axe:1.45,sword:.25,can:0}
-function heldTool(tool,ink,i,gear,size=${cell}){
+function heldTool(tool,ink,i,gear){
  const scene=new T.Scene(),arm=new T.Group(),kit=carriedTools(arm)
  kit.update(tool,0,0,undefined,gear)
  const grip=kit.grip;grip.removeFromParent();grip.position.set(0,0,0);grip.quaternion.identity()
@@ -64,7 +59,7 @@ function heldTool(tool,ink,i,gear,size=${cell}){
   // The shaft points up and to the right, tipped slightly towards the viewer.
   lean.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(.68,.7,.22).normalize())
  }
- photograph(scene,lean,ink,i,size)
+ photograph(scene,lean,ink,i)
 }
 order.forEach((tool,i)=>heldTool(tool,ink,i))
 // Everything that stands on the ground: a three-quarter view from above.
@@ -75,29 +70,15 @@ const props=sheet(propKinds.length+furnishings.length)
  stand.add(model);scene.add(stand)
  photograph(scene,stand,props.ink,i)
 })
-const gear=sheet(Object.values(gearPhotos).reduce((a,b)=>a+b,0),${fine}),plain={rod:0,reel:0,line:0,float:0,bait:0,net:0}
+const gear=sheet(Object.values(gearPhotos).reduce((a,b)=>a+b,0)),plain={rod:0,reel:0,line:0,float:0,bait:0,net:0}
 let cell=0
 for(const [kind,count] of Object.entries(gearPhotos))for(let i=0;i<count;i++,cell++){
- if(kind==='rod'||kind==='net'){heldTool(kind,gear.ink,cell,gearCode({...plain,[kind]:i}),${fine});continue}
+ if(kind==='rod'||kind==='net'){heldTool(kind,gear.ink,cell,gearCode({...plain,[kind]:i}));continue}
  const scene=new T.Scene(),stand=new T.Group(),model={reel:reelModel,line:spoolModel,float:floatModel,bait:baitModel}[kind](i)
  stand.rotation.set(kind==='line'?.5:.25,0,0);model.rotation.y={reel:-.75,line:-.4,float:.35,bait:.35}[kind]
- stand.add(model);scene.add(stand);photograph(scene,stand,gear.ink,cell,${fine})
+ stand.add(model);scene.add(stand);photograph(scene,stand,gear.ink,cell)
 }
-// The menus' own pictures: real models where the island has them, clay otherwise.
-const menu=sheet(menuPhotos.length,${fine})
-menuPhotos.forEach((name,i)=>{
- if(name==='rod'||name==='axe'){heldTool(name,menu.ink,i,undefined,${fine});return}
- const scene=new T.Scene(),stand=new T.Group()
- if(name.startsWith('bug')){
-  const bug=bugModel(+name[3]);bug.flap(name==='bug0'||name==='bug4'?.05:0);bug.root.rotation.y=2.75;stand.rotation.x=.95;stand.add(bug.root)
- }else if(name==='dragon'){const d=kingDragon();d.root.rotation.y=-.75;stand.rotation.x=.12;stand.add(d.root)}
- else if(['bike','motorbike','car','tank'].includes(name)){const v=landVehicle(name);v.root.rotation.y=name==='car'||name==='tank'?-.85:-1.15;stand.rotation.x=.3;stand.add(v.root)}
- else stand.add(figures[name]())
- scene.add(stand);photograph(scene,stand,menu.ink,i,${fine})
-})
-// Money and timber also stand alone, for the price tags of every shop.
-const single=name=>{const c=document.createElement('canvas');c.width=c.height=72;const pen=c.getContext('2d');pen.imageSmoothingQuality='high';pen.drawImage(menu.strip,menuPhotos.indexOf(name)*${fine},0,${fine},${fine},0,0,72,72);return c.toDataURL('image/webp',.8)}
-window.done=[...[strip,props.strip,gear.strip,menu.strip].map(c=>[c.toDataURL('image/webp',.72),c.toDataURL('image/png')]),['coin','logs'].map(single)]
+window.done=[strip,props.strip,gear.strip].map(c=>[c.toDataURL('image/webp',.72),c.toDataURL('image/png')])
 `
 const {outputFiles}=await build({stdin:{contents:code,resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',write:false,logLevel:'error'})
 const browser=await chromium.launch({channel:process.env.CI?undefined:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -107,16 +88,14 @@ try{
  await page.setContent('<!doctype html><body>')
  await page.addScriptTag({type:'module',content:outputFiles[0].text})
  await page.waitForFunction('window.done',null,{timeout:60000})
- const [tools,props,gear,menu,[coin,logs]]=await page.evaluate('window.done')
+ const [tools,props,gear]=await page.evaluate('window.done')
  for(const [name,[webp,png],about] of [
   ['tool',tools,'the held tools in world/bag.ts order'],
   ['gear',gear,'fishing tackle in tool-photo.ts gearPhotos order'],
-  ['prop',props,'yard props in propKinds order, then furnishings'],
-  ['menu',menu,'menu pictures in menu-photo.ts order']
+  ['prop',props,'yard props in propKinds order, then furnishings']
  ]){
-  if(wanted&&!wanted.includes(name))continue
   if(process.argv[2])await writeFile(process.argv[2]+'/'+name+'s.png',Buffer.from(png.split(',')[1],'base64'))
-  await writeFile(`src/render/${name}-atlas.ts`,`// Generated by tools/tool-icon-studio.mjs: ${about}.\nexport const ${name}Atlas='${webp}'\n`+(name==='menu'?`export const coinPhoto='${coin}'\nexport const logsPhoto='${logs}'\n`:''))
+  await writeFile(`src/render/${name}-atlas.ts`,`// Generated by tools/tool-icon-studio.mjs: ${about}.\nexport const ${name}Atlas='${webp}'\n`)
   console.log(name,'strip',webp.length,'characters')
  }
 }finally{await browser.close()}

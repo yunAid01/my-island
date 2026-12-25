@@ -81,6 +81,8 @@ export function newTown(ctx:Context){
   trails(dt:number,teams:readonly {trail:number,pets:readonly T.Object3D[]}[]){for(const v of teams)sparkles.leave(v.trail,v.pets,dt);sparkles.tick(dt)},
   // Inside the cave the pickaxe takes over the arms until you walk off.
   inside(key:string|undefined,actor:Actor,dt:number,moving:boolean){if(key==='mine')digging?.step(actor,dt,moving)},
-  busy:()=>!!digging?.busy()
+  busy:()=>!!digging?.busy(),
+  // What friends in the same cave see of your swing.
+  packet:(key:string|undefined)=>key==='mine'?digging?.packet():undefined
  }
 }

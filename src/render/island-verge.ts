@@ -16,6 +16,13 @@ const stones:Record<IslandId,readonly number[]>={
  moon:[0xa39bd2,0xbdb6e6,0x8f88c4],squirrel:[0xd9a56c,0xc98f58,0xeac08c]
 }
 type Plot={x:number,z:number}
+// Per-kind triangle cap, even at the widest camera: preserve the first path-edge accents, sample the remaining drifts.
+const plantBudget=[16000,12000,17000,8000,5000] as const
+function withinBudget<T>(list:T[],limit:number){
+ if(list.length<=limit)return list
+ const priority=Math.max(1,Math.floor(limit*.62)),rest=limit-priority
+ return [...list.slice(0,priority),...Array.from({length:rest},(_,i)=>list[priority+Math.floor((i+.5)*(list.length-priority)/rest)]!)]
+}
 export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
  const root=group(parent),time={value:0},floor=footing(id,seed)
  root.name='island-verge'
@@ -27,7 +34,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
  }
  const plants=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
  plants.name='verge plants'
- plants.customProgramCacheKey=()=>'island-verge-v1'
+ plants.customProgramCacheKey=()=>'island-verge-v1-'+id
  plants.onBeforeCompile=shader=>{
   shader.uniforms.windTime=time
   shader.vertexShader='uniform float windTime;attribute float flex,glow;varying float vGlow;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -51,9 +58,10 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
  }
  const sprigs=islandVerge(id,seed),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
-  const list=sprigs.filter(p=>p.kind===kind)
-  if(!list.length)continue
-  const mesh=instances('verge-'+kind,vergePlant(id,kind),plants,list.length),home:T.Matrix4[]=[]
+  const geo=vergePlant(id,kind),triangles=geo.index!.count/3
+  const list=withinBudget(sprigs.filter(p=>p.kind===kind),Math.max(1,Math.floor(plantBudget[kind]!/triangles)))
+  if(!list.length){geo.dispose();continue}
+  const mesh=instances('verge-'+kind,geo,plants,list.length),home:T.Matrix4[]=[]
   list.forEach((p,i)=>{
    obj.position.set(p.x,floor(p.x,p.z)-.015,p.z);stand(p.x,p.z,p.turn,kind===4?1:.45);obj.scale.setScalar(p.size*1.18);obj.updateMatrix()
    home.push(obj.matrix.clone());mesh.setMatrixAt(i,obj.matrix)
@@ -64,7 +72,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
  // Kerb stones follow the painted edge of the same lane mask as the ground.
  const lane=laneAt(id,seed),half=trailExtent*.47,port=harbor(id,seed)
  const rim=layPath((x,z)=>(.2-lane(x,z))*1.88,{x0:-half,x1:half,z0:-half,z1:half},.5,()=>false).loops
- const edge=kerbs(rim,.62).filter(k=>{
+ const edge=kerbs(rim,1.1).filter(k=>{
   const y=floor(k.x,k.z)
   if(!Number.isFinite(y)||id!=='deep'&&y<-.27*rise||Math.abs(k.x-port.x)<1.5&&k.z>port.start-.8)return false
   // Steep banks, bridges and lava crossings keep the painted edge alone.

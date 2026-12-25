@@ -1,5 +1,7 @@
 import type {IslandId} from '../world/islands.ts'
-import {cos,sin,type Kit,type Paint,PI,tau,plant} from './verge-plants/kit.ts'
+import {plant,type Paint} from './verge-kit.ts'
+const {sin,cos,PI}=Math,tau=PI*2
+type Kit=ReturnType<typeof plant>
 const spots=(count:number,r:number)=>Array.from({length:count},(_,i)=>[r*Math.sqrt((i+.2)/count)*cos(i*2.4),r*Math.sqrt((i+.2)/count)*sin(i*2.4),i] as const)
 // A little bunch of stems, each with its own height, over a few basal leaves.
 function posy(k:Kit,leafy:Paint,petals:readonly Paint[],heart:number,{count=5,height=.42,size=.13,petal=5,cup=.25,light=0,wide=.2}={}){

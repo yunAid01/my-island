@@ -5,7 +5,7 @@ import {petGarden,playMat,slide,seesawBase,seesawDeck,hoop,ballTrack,playBall} f
 import {petModel} from './pet-model.ts'
 import {parkPeople} from './park-scale.ts'
 import {contactShade} from './daylight.ts'
-import {petParkSite,petParkLane,petParkPose,petParkSlot,seesawTilt,type PetVisitor} from '../world/park-pet-play.ts'
+import {allocateParkPets,petParkSite,petParkLane,petParkPose,petParkSlot,seesawTilt,type PetVisitor} from '../world/park-pet-play.ts'
 import type {WornLook} from '../world/pet-looks.ts'
 
 export function parkPetPlay(scene:T.Scene){
@@ -43,13 +43,14 @@ export function parkPetPlay(scene:T.Scene){
    const feet=group(root),shade=contactShade(feet,.61)
    a={model,look:v.look,shade,feet};actors.set(slot,a)
   }
+  a.model.root.name='park-pet-'+v.role+'-'+v.id
   if(a.look!==v.look){a.model.dress(v.look);a.look=v.look}
   return a
  }
  let last=-1
  function tick(t:number,dt:number,near:boolean,visitors:readonly PetVisitor[]){
   const active=new Set<number>()
-  if(near)for(const v of visitors){
+  if(near)for(const v of allocateParkPets(visitors,t).playing){
    const slot=petParkSlot(v.role,v.id)
    if(slot<0||slot>=8||active.has(slot))continue
    active.add(slot)

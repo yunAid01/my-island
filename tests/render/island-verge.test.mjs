@@ -27,6 +27,8 @@ test('plants and kerbs rest on the drawn ground, and a tilled bed clears only it
  for(const id of ['amazon','sky','desert']){
   const root=new T.Group(),verge=islandVerge3d(root,id,0),floor=footing(id,0),node=root.getObjectByName('island-verge')
   const at=new T.Matrix4(),grass=node.children.find(m=>m.name==='verge-0')
+  const triangles=node.children.reduce((n,m)=>n+m.count*m.geometry.index.count/3,0)
+  assert.ok(triangles<90000,id+' aggregate verge triangles '+triangles)
   for(const mesh of node.children){
    assert.ok(mesh.userData.owned&&mesh.count>0)
    for(let i=0;i<mesh.count;i+=17){

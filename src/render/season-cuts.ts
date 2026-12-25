@@ -3,11 +3,11 @@ import {cutting,type SeasonOutfit} from '../world/season-clothes.ts'
 import {group} from './toys.ts'
 import {tailored} from './tailoring.ts'
 import {bead,deeper,motif,paler,thread} from './season-motifs.ts'
-import {around,sew,sin,cos} from './season-cuts/sewing.ts'
-import {bases,cut,hatWork} from './season-cuts/hats.ts'
-import {hatStitch} from './season-cuts/hat-stitches.ts'
-import {bodies,cloth,bodyWork} from './season-cuts/coats.ts'
-import {coatStitch} from './season-cuts/coat-stitches.ts'
+import {sin,cos,sew,around} from './season-profile.ts'
+import {bases,cut,hatWork} from './season-hat-base.ts'
+import {hatStitch} from './season-hat-stitch.ts'
+import {bodies,cloth,bodyWork} from './season-body-base.ts'
+import {coatStitch} from './season-body-stitch.ts'
 const hatOps=Object.keys(hatStitch),coatOps=Object.keys(coatStitch)
 export const kit={hats:Object.keys(bases),bodies:Object.keys(bodies),hatOps,coatOps}
 

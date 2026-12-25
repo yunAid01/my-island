@@ -1,12 +1,37 @@
-import {bottaCenter,bottaHomes} from './botta-stalls.ts'
-export {bottaCenter,bottaHomes,bottaSpot,marketWalk} from './botta-stalls.ts'
-export {bottaLife,bottaMeetings} from './botta-day.ts'
-
-type HostId=typeof bottaHomes[number]['id']
+// Stable prop IDs keep the same cottage, wardrobe and promenade models.
+export const bottaCenter={x:39,z:17}
+const hosts=[
+ {id:'chicken',partner:'toast',name:'조현덕',role:'보따 편집자',place:'바삭바삭 치킨집',roof:0xd95837,accent:0xffbd39,
+  welcome:'다이어트 첫날 브이로그 편집 중이야. 운동 장면이 3초고 닭다리 장면이 30분인데…',
+  choices:[['운동부터!','하나, 둘! 이 닭다리, 생각보다 훌륭한 아령인데?','현덕아, 그 아령 자꾸 가벼워지는 것 같아.'],
+   ['짧게 편집해','30분을 3초로 줄였어. 나 꽤 소식하는 것 같지?','먹는 소리도 빨라져서 다람쥐 한 마리 같아!'],
+   ['같이 걷자','한 바퀴 돌고 올게! 호빈아, 내 닭다리 좀 지켜 줘.','응, 외롭지 않게 내 식빵이랑 옆에 앉혀 둘게.']]},
+ {id:'toast',partner:'chicken',name:'김호빈',role:'보따 편집자',place:'노릇노릇 빵집',roof:0xb16a39,accent:0xffcb68,
+  welcome:'먼 길 걸어왔구나. 가장 포근한 식빵 쪽은 너 줄게. 나머지는 베개로 쓸까 해.',
+  choices:[['한 장만 줘','따뜻할 때 먹어. 손 시릴까 봐 양쪽에 빵을 대 봤어.','우리 편집실에도 그 토스트 장갑 두 켤레만!'],
+   ['편집 도와줄까?','고마워. 파도 소리를 조금만 왼쪽으로 옮겨 줄래? 바다가 오른쪽 귀에만 들어와.','잠깐, 나도 볼륨 줄여 줘. 내 배꼽시계 울린다!'],
+   ['좀 쉬어 갈래','여기 기대. 구름이 지나가는 부분만 느리게 재생해 놨어.','야, 진짜 느려졌잖아. 저 구름 빵 모양이야!']]},
+ {id:'spoon',partner:'peace',name:'김원식',role:'보따 · 게임 마니아',place:'한술 더 식당',roof:0xe86a28,accent:0xffb44b,
+  welcome:'캡사이신을 너무 먹어서 미각이 잠들었어. 잠깐만, 이 판만 깨고… 아까도 그 말 했나?',
+  choices:[['매운맛 도전','다현아, 이거 맹물이지? 아무렇지도 않은데. 한 판 더!','실험 결과 발표! 고추는 졌고, 원식이 키보드만 빨개졌습니다.'],
+   ['보스가 떴어!','어디? 어디?! 아, 다현이가 또 내 화면에 고추 그림 붙였네.','메롱! 이번 보스는 공격하면 매운맛이 두 배야.'],
+   ['잠깐 쉬자','알았어. 저장부터… 다현아, 내 저장 버튼 어디 갔어?','히히, 딱 5초만 숨겼어. 이따 둘이 협동 모드 할까?']]},
+ {id:'peace',partner:'spoon',name:'조다현',role:'보따 · 유튜버 겸 과학자',place:'찰칵 실험실',roof:0x496db8,accent:0xfe9acc,
+  welcome:'쉿, 카메라 켰어! 오늘의 실험은 원식이가 게임에서 눈 떼는 데 몇 초 걸리나 보기. 메롱!',
+  choices:[['고추 흔들기','원식아, 화면 좀 봐! 전설의 불고추 아이템이야!','그거 내 숟가락에 올려 봐. 맵기 능력치가 0인데?'],
+   ['효과음 내기','띠링! 레벨 업! …봐 봐, 숟가락 들고 바로 돌아보잖아.','다현아, 그 소리 녹음했어? 내 알람으로 쓰게!'],
+   ['실험 종료?','오늘 실험은 실패! 원식이가 눈치채기 전에 도망가야지. 메롱!','실패 아니야. 내가 네 영상에 좋아요 누르러 나왔잖아.']]}
+] as const
+type HostId=typeof hosts[number]['id']
 export function conversationBeat(id:HostId,choice:number|readonly [string,string,string],seconds:number){
- const host=bottaHomes.find(h=>h.id===id)!,lines=typeof choice==='number'?host.choices[choice]!:choice
+ const host=hosts.find(h=>h.id===id)!,lines=typeof choice==='number'?host.choices[choice]!:choice
  return seconds<2.55?{id,line:lines[1]}:{id:host.partner,line:lines[2]}
 }
+export const bottaHomes=hosts.map((host,i)=>{
+ const x=bottaCenter.x+(i-1.5)*4.5,z=bottaCenter.z-2.9
+ return {...host,x,z,counter:z+3.5,spot:{x,z:z+6.5}}
+})
+export const bottaSpot=bottaHomes[0]!.spot
 const secondGreetings=[
  '오늘은 계단 오르는 장면만 모아 봤어. 편집하다가 나까지 숨차네!',
  '방금 나온 따뜻한 빵이야. 네가 오는 길에 식지 말라고 내가 먼저 담요를 덮어 줬어.',
@@ -17,6 +42,20 @@ export function hostOpening(index:number,visit:number){
  return visit%2?secondGreetings[index]!:bottaHomes[index]!.welcome
 }
 
+// Only one neighbor in each pair uses their shared gap at a time. Walk
+// around the edge of the stall, then pause by the road to greet visitors.
+export function marketWalk(index:number,seconds:number){
+ const h=bottaHomes[index]!,side=index%2?-1:1
+ const phase=seconds%40-(index%2?23:4)-(index>=2?1:0)
+ const u=Math.max(0,Math.min(5,phase,14-phase))
+ const x=side*(Math.min(2.25,u*1.125)-Math.max(0,u-4)*1.05)
+ const z=Math.min(2.84,Math.max(0,u-2)*1.42)
+ const moving=u>0&&u<5
+ const yaw=u<2?side*Math.PI/2:u<4?0:-side*Math.PI/2
+ return {x:h.x+x,z:h.counter+z,moving,yaw:moving?yaw+(phase>7?Math.PI:0):0}
+}
+// What a host can be busy with. Everything is play: no damage, no rewards.
+export {bottaLife,bottaMeetings,type BottaAct} from './botta-day.ts'
 export function bottaReserved(x:number,z:number,margin=0){
  return Math.abs(x-bottaCenter.x)<=9.5+margin&&Math.abs(z-bottaCenter.z)<=5.5+margin
 }

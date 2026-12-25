@@ -38,13 +38,18 @@ const tailorSet=(o:Outfit)=>{
  // A tiara is a narrow band that rests in the hair, not around it.
  return [cut(p=>{if(s.hat.startsWith('tiara')){p.scale.set(.87,1,.87);p.position.set(0,.015,.01)}seasonHat(p,s)},o),cut(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
 }
-// Every piece in play stays; beyond a full rail the longest unused are let go.
+// Keep only a full rail of reusable cuts. Evict GPU buffers; a live mount
+// retains its CPU geometry and Three may re-upload it on the next frame.
 const spare=30
 function pattern(index:number){
  let parts=patterns.get(index)
  if(!parts)parts=tailorSet(clothes[index]!)
  patterns.delete(index);patterns.set(index,parts)
- if(patterns.size>spare)patterns.delete(patterns.keys().next().value!)
+ if(patterns.size>spare){
+  const old=patterns.keys().next().value!
+  for(const g of patterns.get(old)!)g.dispose()
+  patterns.delete(old)
+ }
  return parts
 }
 // A sample for one picture: the caller throws the cloth away again.

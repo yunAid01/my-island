@@ -13,6 +13,7 @@ import {guestStyle} from './guest-style.ts'
 import {outfit} from './outfit.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
+import {peerMotion} from '../world/social/peer-motion.ts'
 
 // The existing vehicle and pet rigs have two local seats. Chat and position packets
 // always use the global seat number, including when a visitor is the local player.
@@ -30,6 +31,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
   const wardrobe=new Map<Region,T.Group>()
   root.visible=false
   let last:Pose|undefined,stamp=0
+  const motion=peerMotion(1)
   function hide(){
    root.visible=false
    last=undefined
@@ -43,17 +45,14 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    }
    if(p!==last){last=p;stamp=t}
    const since=t-stamp,age=p.age+since
-   const distance=Math.hypot(p.x-root.position.x,p.z-root.position.z)
-   const smooth=root.visible&&distance<6
-   const u=smooth?1-Math.exp(-dt*13):1
+   const frame=motion(p,t,!root.visible)
    root.visible=true
-   root.position.lerp(new T.Vector3(p.x,p.y,p.z),u)
-   const turn=p.yaw-root.rotation.y
-   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(p.action==='hammer'?1:u)
+   root.position.set(frame.x,frame.y,frame.z)
+   root.rotation.y=p.action==='hammer'?p.yaw:frame.yaw
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
-   const step=smooth?distance*u:0
+   const step=frame.step
    applyAvatar(root,p.avatar)
-   dressPlayer(root,p.wearing)
+   dressPlayer(root,p.wearing,p.hat)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic,p.gear)
    const move=zone==='home'&&isWeapon(p.action)?'':p.action
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''

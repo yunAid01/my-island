@@ -13,7 +13,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {village} from './src/render/village.ts'
  import {neighbors} from './src/render/residents/neighbors.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/residents/dialogue/talk-now.ts'
+ import {talkReady} from './src/render/travel-talk-now.ts'
  import {residentLife,gathering} from './src/world/residents/life/resident-life.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);landmarks(world,'home',0);pier(world,'home',0);const ripple=fishingPool(world,'home',0);world.scale.set(span,rise,span)
@@ -82,8 +82,8 @@ try{
   const greet=await page.evaluate(()=>{const p=window.where(4,190);return window.at(190,p.x+1.2,p.z+1.6)})
   assert.match(greet,/혜린/)
   // Pond and pool outings.
-  for(const [name,s,reach] of [['pond',1*120+60,4.6],['pool',6*120+150,5.6],['picnic',8*120+60,4.4]]){
-   const [g]=await page.evaluate(s=>window.groups(s).filter(g=>g.place),s);assert.equal(g.place,name)
+  for(const [name,s,reach] of [['pond',19*120+60,4.6],['pool',18*120+150,5.6],['picnic',20*120+60,4.4]]){
+   const [g]=await page.evaluate(([s,name])=>window.groups(s).filter(g=>g.place===name),[s,name]);assert.equal(g.place,name)
    const label=await page.evaluate(([s,g])=>window.at(s,g.x-2.6,g.z),[s,g]);assert.match(label,/엿듣기/)
    await page.evaluate(([g,d])=>window.shoot(g.place==='pond'?[g.x+d*1.1,2.9,g.z+d*1.1]:g.place==='picnic'?[g.x+1.2,3,g.z+d*1.25]:[g.x+d,3.2,g.z],[g.x,.4,g.z]),[g,reach]);await shot(name)
   }

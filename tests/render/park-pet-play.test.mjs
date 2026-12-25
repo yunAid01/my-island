@@ -51,3 +51,16 @@ test('pet park scenery is two batched meshes, with bounded paths and readable lo
  assert.ok(triangles<115000, 'static scenery triangle budget: '+triangles)
  assert.equal(park.root.children.filter(o=>o.name.startsWith('pet-park-')&&o.isMesh).length,2)
 })
+
+test('the four-role rotation reuses the original lane models and never shows both pets of a lane',()=>{
+ const scene=new Scene(),park=parkPetPlay(scene)
+ const visitors=[0,1,2,3].flatMap(role=>parkPetVisitors({role,petOutfits:role%2?{park:'bunny'}:{tiger:'star'}}))
+ park.tick(0,1/60,true,visitors)
+ const rigs=park.root.children.filter(o=>/^park-pet-\d-/.test(o.name))
+ assert.equal(rigs.length,7)
+ const first=rigs.map(o=>o.name)
+ park.tick(18,1/60,true,visitors)
+ assert.deepEqual(park.root.children.filter(o=>/^park-pet-\d-/.test(o.name)),rigs)
+ assert.ok(rigs.every((o,i)=>o.visible&&o.name!==first[i]))
+ assert.equal(new Set([...first,...rigs.map(o=>o.name)]).size,visitors.length)
+})

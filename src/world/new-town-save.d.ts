@@ -12,3 +12,6 @@ export type PetRack={owned:number[],trails:number[],wearing:Record<string,number
 export function validShares(value:unknown):value is Shares
 export function validMine(value:unknown):value is MineBag
 export function validPetRack(value:unknown):value is PetRack
+
+export function validTownFields(s:Record<string,unknown>,keys:string[]):boolean
+export function stripInvalidTownFields(s:{shares?:unknown,mine?:unknown,petRack?:unknown}):void

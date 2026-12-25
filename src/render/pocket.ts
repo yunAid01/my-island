@@ -11,7 +11,6 @@ export function arc(i:number,columns:number){
  const u=(i%columns)/(columns-1)*2-1
  return Math.round((columns>6?26:15)*u*u)
 }
-
 let lastOpen=-Infinity
 type Actions={fish:number,openFish:()=>void}
 export function pocket(body:HTMLElement,s:Settlement,actions:Actions){

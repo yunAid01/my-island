@@ -7,7 +7,6 @@ import {visitShop} from './shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
 import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../world/bait.ts'
 import type {Settlement} from '../world/settlement.ts'
-
 type Shop={
  home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void

@@ -1,10 +1,18 @@
 import {chart,change,headlines,listings,minute,mostAffordable,portfolio,price,quote,trade} from '../world/stock-market.ts'
 import {shareLimit} from '../world/new-town-save.js'
 import type {Settlement} from '../world/settlement.ts'
-import {hour,num,clock,ago,rate,tone,signed} from './exchange-menu/format.ts'
-import {style} from './exchange-menu/style.ts'
+import {style} from './exchange-style.ts'
+
+const hour=60*minute
 const spans=[['하루',24*hour],['일주일',7*24*hour],['한 달',30*24*hour]] as const
 const sorts=['전체','오른 순','내린 순','내 주식'] as const
+const num=(n:number)=>n.toLocaleString('ko-KR')
+const signed=(n:number)=>(n>0?'▲ ':n<0?'▼ ':'')+num(Math.abs(n))
+const rate=(d:number)=>(d>.0005?'▲ ':d<-.0005?'▼ ':'')+(Math.abs(d)>.0005?Math.abs(d*100).toFixed(1)+'%':'그대로')
+const tone=(d:number)=>d>.0005?'up':d<-.0005?'down':'flat'
+const clock=(t:number,long:boolean)=>{const d=new Date(t+9*hour),h=d.getUTCHours();return (long?(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 ':'')+(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(long?'':' '+String(d.getUTCMinutes()).padStart(2,'0')+'분')}
+const ago=(ms:number)=>ms<hour?Math.max(1,Math.floor(ms/minute))+'분 전':Math.floor(ms/hour)+'시간 전'
+
 type Context={state:()=>Settlement,save:()=>unknown,locked:()=>boolean,notice:(s:string)=>void,now:()=>number}
 export function exchangeMenu(ctx:Context){
  const panel=document.createElement('dialog')
@@ -76,7 +84,7 @@ export function exchangeMenu(ctx:Context){
   buy.textContent='사기 · '+num(q.cost);sell.textContent='팔기 · '+num(q.back)
   const locked=ctx.locked()
   buy.disabled=locked||count>most;sell.disabled=locked||count>held
-  status.textContent=message??(locked?'저장 상태를 확인해 줘.':count>most&&count>held?(held>=shareLimit?'한 종목은 '+shareLimit+'주까지 가질 수 있어.':'마일이 조금 부족해.'):'사고팔 때 수수료 1%가 붙어.')
+  status.textContent=message??(locked?'저장 상태를 확인해 줘.':count>most&&count>held?(held>=shareLimit?'한 종목은 '+shareLimit+'주까지 가질 수 있어.':'마일이 조금 부족해.'):'게임 속 마일 전용 · 실제 현금 거래 없음. 수수료 1%.')
   draw()
  }
  const deal=(n:number)=>{

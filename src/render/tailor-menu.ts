@@ -5,14 +5,10 @@ import {clothes,rubiesOf} from '../world/player-clothes.ts'
 import {gradeNames,seasonOf} from '../world/season-clothes.ts'
 import {islandCalendar} from '../world/life-calendar.js'
 import {produceName,type Settlement} from '../world/settlement.ts'
-import {tailorBook} from './tailor-menu/book.ts'
-import {mirror} from './tailor-menu/mirror.ts'
-import {gradeOf,rackNames,racks,rackItems,rackOf} from './tailor-menu/racks.ts'
-import {samples} from './tailor-menu/samples.ts'
-import {style} from './tailor-menu/style.ts'
-export {rackOf,gradeOf,rackNames,rackItems} from './tailor-menu/racks.ts'
-export {tailorBook} from './tailor-menu/book.ts'
 
+import {tailorBook,mirror,rackOf,gradeOf,rackNames,rackItems,racks,samples} from './tailor-parts.ts'
+import {style} from './tailor-style.ts'
+export {tailorBook,rackOf,gradeOf,rackItems,rackNames} from './tailor-parts.ts'
 export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlement,save:()=>void,notice:(s:string)=>void,avatar?:(owner:number)=>string|undefined){
  const book=tailorBook(profile,home,save)
  const panel=document.createElement('dialog')

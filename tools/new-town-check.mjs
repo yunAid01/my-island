@@ -27,7 +27,7 @@ async function visit(browser,width,height){
  await page.route('**/*',r=>/^blob:/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
  await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000,mine:{ores:[0,0,0,0,0,4],picks:[0],pick:0,lamp:false,veins:[],swings:0}})))
  await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
- await page.waitForSelector('#game:visible',{timeout:120000});await page.waitForFunction(()=>window.review?.town())
+ await page.waitForSelector('#game:visible',{timeout:120000});await page.waitForFunction(()=>!!window.review)
  const home=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.review.home())))
  const shot=name=>page.screenshot({path:'.local-only/town-'+name+'-'+width+'.png'})
  const use=label=>page.waitForFunction(label=>{const u=document.querySelector('#use');return !u.hidden&&u.textContent.includes(label)},label)
@@ -81,7 +81,7 @@ async function visit(browser,width,height){
  await page.keyboard.down('ArrowDown');await page.waitForFunction(()=>window.review.trail()>5);await page.waitForTimeout(500);await shot('pet-walk');await page.keyboard.up('ArrowDown')
  assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height+' ok')
 }
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--use-angle=d3d11','--enable-gpu']})
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
 try{
  const only=process.argv[2]
  await Promise.all([[1280,720],[390,844]].filter(([w])=>!only||String(w)===only).map(v=>visit(browser,...v)))

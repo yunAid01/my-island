@@ -11,8 +11,8 @@ const {outputFiles}=await build({stdin:{contents:`
  import {expeditionScale} from './src/world/scale.ts'
  import {community,local} from './src/render/community.ts'
  import {errands} from './src/render/errands.ts'
- import {talkReady} from './src/render/residents/dialogue/talk-now.ts'
- import {islandLife} from './src/world/residents/life/island-life.ts'
+ import {talkReady} from './src/render/travel-talk-now.ts'
+ import {islandLife} from './src/world/island-life.ts'
  import {span,rise,ground} from './src/world/journey.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
  uiFeel?.()

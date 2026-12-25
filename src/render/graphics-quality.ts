@@ -69,7 +69,7 @@ export function applyQuality(renderer:WebGLRenderer,sun:DirectionalLight,setting
 }
 
 const names:Record<Quality,string>={auto:'자동',low:'저사양',standard:'표준',high:'고화질'}
-export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,software:boolean,resetInput:()=>void,warm?:()=>Promise<void>){
+export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,software:boolean,resetInput:()=>void){
  let initial:Quality='auto'
  try{initial=storedQuality(localStorage.getItem(key))}catch{}
  const control=qualityController(initial)
@@ -82,7 +82,7 @@ export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,soft
  '</select><p id="qualityStatus" style="min-height:2.5em;font-size:13px;line-height:1.5"></p><small>자동은 느린 화면이 지속되면 그림자와 해상도를 조절해요. 게임 속도·저장·멀티플레이는 바뀌지 않아요.</small><div style="margin-top:13px;text-align:right"><button type="button">닫기</button></div>'
  document.body.append(dialog)
  const select=dialog.querySelector<HTMLSelectElement>('select')!,status=dialog.querySelector<HTMLElement>('#qualityStatus')!
- let last='',warming=false
+ let last=''
  function apply(){
   const tier=control.tier(),mode=control.mode()
   const settings=qualitySettings(tier,devicePixelRatio,innerWidth,software)
@@ -103,15 +103,6 @@ export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,soft
  return {open:()=>dialog.open,resize:apply,frame(now:number,active:boolean){
   const before=control.tier()
   control.sample(now,active)
-  if(before===control.tier()||warming)return
-  // Losing or gaining shadows changes every material. Prepare those programs
-  // while the old picture keeps moving, then switch in a single frame.
-  const lit=sun.castShadow,next=qualitySettings(control.tier(),devicePixelRatio,innerWidth,software).shadowSize>0
-  if(!warm||next===lit){apply();return}
-  warming=true
-  sun.castShadow=next
-  const ready=warm()
-  sun.castShadow=lit
-  void ready.finally(()=>{warming=false;apply()})
+  if(before!==control.tier())apply()
  }}
 }

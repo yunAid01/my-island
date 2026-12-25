@@ -1,5 +1,5 @@
 import type {neighborModel} from '../visual/neighbor-model.ts'
-import type {Voice} from '../dialogue/eavesdrop.ts'
+import type {Voice} from '../../travel-dialogue.ts'
 type Rig=ReturnType<typeof neighborModel>
 type Spot={x:number,z:number}
 // Gestures on top of a neighbour's walk and stance.

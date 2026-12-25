@@ -29,6 +29,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   const total=s.insects?.total[i]??0,held=s.insects?.counts[i]??0,donated=s.insects?.donated.includes(i)
   const card=document.createElement('article')
   const known=hall?!!donated:!!total
+  card.className='bugCard'+(known?' known':'')
   card.innerHTML='<small>No. 0'+(i+1)+' · '+bug.place+'</small>'+icon(i,known)+
    '<strong>'+(known?bug.name:hall?'전시 준비 중':'미발견')+'</strong>'+
    '<small>'+(known?bug.note:'꽃 주위를 살펴보세요.')+'</small>'+

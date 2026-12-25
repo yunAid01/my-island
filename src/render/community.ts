@@ -1,47 +1,65 @@
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
-import {resident} from './residents/visual/residents.ts'
+import {dwelling,landing} from './dwellings.ts'
+import {resident} from './residents.ts'
 import {islandFolk} from './island-folk.ts'
-import type {Act} from './residents/life/folk-acts.ts'
-import {angler} from './residents/life/folk-rod.ts'
+import type {Act} from './folk-acts.ts'
+import {angler} from './folk-rod.ts'
 import {murmurs} from './residents/dialogue/murmur.ts'
-import {islandLife,type Moment} from '../world/residents/life/island-life.ts'
-import {doing,steps} from './residents/life/island-steps.ts'
+import {islandLife,type Moment} from '../world/island-life.ts'
+import {travelWalk} from './travel-walk.ts'
 import {islandCalendar} from '../world/life-calendar.js'
-import type {Voice} from './residents/dialogue/eavesdrop.ts'
+import type {Voice} from './travel-dialogue.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
-import {villageHome} from './residents/home/village-home.ts'
+import {windowSpill} from './window-glow.ts'
+import {neighborCottage} from './neighbor-cottage.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
-import {group,batch} from './toys.ts'
+import {group,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
-import {settle} from '../world/community.ts'
+import {settle,foundation} from '../world/community.ts'
 import {pond} from '../world/waters.ts'
 import {type Region} from '../world/terrain.ts'
-
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
 export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind']}
 export let local:Local|undefined
-// Whoever is in a dialogue stands still for it and moves with the words.
 export const company:{voice?:()=>Voice|undefined}={}
+import {doing} from './travel-doing.ts'
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
  const water=pond(id)
  const daily=id==='home'?undefined:islandLife(id,seed)
-
  const houses=group(parent),spills=new T.Group()
  spills.name='window-spills'
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
  const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
-  let perform:ReturnType<typeof resident>|undefined,rod:ReturnType<typeof angler>|undefined
+  let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
-   villageHome(houses,spills,id,seed,p,i)
-   // Home residents use the interactive human rigs in neighbors.ts.
+   const x=p.x,z=p.z-1.45
+   const y=ground(id,seed,x,z)
+   if(y!==null&&id==='home'){
+    const lot=group(houses,x/span,y/rise,z/span)
+    lot.scale.set(1/span,1.41/rise,1/span)
+    neighborCottage(lot,i)
+    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
+   }else if(id!=='home'){
+    const {high,low}=foundation(id,seed,x,z)!
+    const house=group(houses,x/span,(high+.05)/rise,z/span)
+    house.scale.set(1/span,1/rise,1/span)
+    dwelling(house,id,i)
+    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
+    const depth=high-low+.27
+    landing(house,id,depth,i)
+    for(let j=0;j<4;j++){
+     const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
+     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
+    }
+   }
    if(id==='home')return null
    perform=islandFolk(model,id,i)??resident(model,id,i)
    rod=angler(model,id==='ice')
@@ -57,29 +75,28 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   return {model,p,rare,move,perform,health,rank,rod}
  })
  batch(houses)
- // After batching, so the light on the lawn never becomes a shadow caster.
  houses.add(spills)
- // The clouds over a listener are drawn in the island's own stretched units.
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
  const whisper=air&&murmurs(air)
- const live=daily&&steps(daily,residents.length)
+ const walkers=residents.map(()=>({x:0,z:0,path:[] as {x:number,z:number}[],off:false,patience:0}))
  let last=-1
  return (t:number,player?:T.Vector3)=>{
-  const dt=t-last,last0=last
+  const dt=t-last
   last=t
   if(player)local=undefined
   let range=3.15
   let indicator='',nearest=6
   const voice=daily&&player?company.voice?.():undefined,hearers:T.Vector3[]=[]
   const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(Date.now())?.night
+  const live=daily&&travelWalk(walkers,daily,t,last,dt,night,voice||undefined,player)
   actors.forEach((actor,i)=>{
    if(!actor)return
    const {model,p,rare,move,perform,rank}=actor
    const neighbor=i<residents.length
    const a=t*.55*(rank?.tempo??1)+i*2.4
    const patrol='patrol' in p&&typeof p.patrol==='number'?p.patrol:1
-   const now=neighbor&&live?live(i,t,dt,last0<0,night,player,voice):undefined
+   const now=neighbor&&live?live(i):undefined
    const x=now?now.x:p.x+1.74*patrol*Math.cos(a)
    const z=now?now.z:p.z+1.41*patrol*Math.sin(a)
    const floor=fieldFooting(floorAt,x,z,rank?.radius??0)
@@ -96,7 +113,6 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     const moving=dt>0&&dt<=.3&&d<.65
     const speed=moving?Math.min(1,d/dt):0
     const speaking=voice?.members.includes(i),pairTalk=now.friend!==undefined&&now.kind!=='walk'
-    // Friends keep their eyes on each other; a loner looks up at a visitor.
     const greet=!pairTalk&&dist<2.9&&now.kind!=='nap'&&!(speaking&&voice!.members.length>1)
     const alone=speaking&&voice!.members.length===1
     const direction=alone?face:speed>.12?Math.atan2(dx,dz):greet&&now.kind!=='fish'?face:now.yaw

@@ -1,5 +1,4 @@
-import {bottaCenter,bottaHomes,marketWalk} from './botta-stalls.ts'
-// What a host can be busy with. Everything is play: no damage, no rewards.
+import {bottaCenter,bottaHomes,marketWalk} from './botta-village.ts'
 export type BottaAct='stall'|'walk'|'chase'|'bonk'|'laugh'|'surprised'|'chat'|'listen'|
  'film'|'pose'|'selfie'|'cheers'|'squat'|'dance'|'taste'|'nap'|'game'|'call'|'stretch'|'lab'
 // Between customers each one has habits of their own.

@@ -32,10 +32,10 @@ type InteriorContext={
 // Interior scenes share an authenticated pose publication and roommate view.
 export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery}:InteriorContext){
  return function frame(active:0|1,t:number,dt:number,elapsed:number){
-  function syncRoom(view:IndoorView){
+  function syncRoom(view:IndoorView,work?:{action:string,age:number}){
    if(!live)return
-   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view)})
-   const seats=company.draw(view,live.others(),t,dt)
+   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view),...work})
+   const seats=company.draw(view,live.others(),t,dt,role)
    if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
    if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
   }
@@ -44,9 +44,8 @@ export function interiorFrame({renderer,role,players,live,choices,tailor,compani
    street.tick(t,false)
    const {x,z}=movement.axes(),moved=gearShop.update(x,z,dt)
    players[active].animate(t,moved>.001?1:0,false,moved,'')
-   if(live)syncRoom(gearShop.view())
-   players[active].snack(gearShop.snack())
-   newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
+   if(live)syncRoom(gearShop.view(),newTown.ready()?.packet(gearShop.shop()))
+   players[active].snack(gearShop.snack());newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
    if(gallery(renderer,t))return true
    gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return true
   }

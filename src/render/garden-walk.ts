@@ -12,11 +12,11 @@ import {batch,box,group,shape} from './toys.ts'
 import {lawnClumps,tuft} from './wild-grass.ts'
 import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
-import {terrainMesh} from './garden-walk/ground.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
 const point=(x:number,z:number)=>new T.Vector2(x,z)
+import {terrainMesh} from './garden-terrain-sample.ts'
 
 // Where the plazas sit in the network: the oval court and the fir roundabout.
 const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4

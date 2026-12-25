@@ -1,10 +1,13 @@
 import type {Outfit} from './player-clothes.ts'
-import {spring,summer,autumn,winter} from './season-clothes/collections.ts'
 
 export const seasons=['봄','여름','가을','겨울'] as const
 // Twenty-five sets a season, from everyday wear to the finest needlework.
 export const gradeSizes=[6,6,6,4,3] as const
 export const gradeNames=['편한 옷','나들이옷','멋낸 옷','특별한 옷','작품'] as const
+
+// id | name | note | cloth,trim,accent,second | hat | clothes
+// A pattern is a base cut followed by what is sewn on: `where.motif:thread`.
+import {spring,summer,autumn,winter} from './season-clothes-data.ts'
 
 const letters=['c','t','a','b'] as const
 export type Threads=Record<(typeof letters)[number],number>

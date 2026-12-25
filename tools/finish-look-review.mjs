@@ -1,50 +1,15 @@
+import {prefix} from './finish-look-prefix.mjs'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
-import {sceneImports} from './look-review/scene-imports.mjs'
 // Same camera, seed, clock and quality before and after a finish pass:
 //   node tools/finish-look-review.mjs before
 //   node tools/finish-look-review.mjs after
 // Scenes are rendered from the real modules, without an account or network.
 const label=process.argv[2]??'after',only=process.argv[3],hour=process.argv[4]
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid review label')
-const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
-${sceneImports}let now=Date.parse('2026-12-24T03:00Z')
-Date.now=()=>now
-selectGuestStorage(0)
-const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
-gl.setPixelRatio(1);gl.setSize(innerWidth,innerHeight)
-gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap
-document.body.prepend(gl.domElement)
-gl.domElement.style.cssText='position:fixed;inset:0'
-const portrait=innerWidth<innerHeight
-function shot(scene,camera){
- gl.info.reset();gl.render(scene,camera)
- return {calls:gl.info.render.calls,triangles:gl.info.render.triangles,programs:gl.info.programs.length,image:gl.domElement.toDataURL().split(',')[1]}
-}
-function look(scene,at,offset,id,fov=43){
- const lens=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.1,400)
- lens.position.copy(at).add(offset);lens.lookAt(at)
- // One set of lights a scene, however many views are taken of it.
- const light=scene.userData.light??=daylight(scene,1024)
- const back=scene.background
- light.update(id,at,false,1,now)
- if(scene.userData.backdrop)scene.background=back
- return shot(scene,lens)
-}
-let home,farm
-function mainIsland(){
- if(home)return home
- home=new T.Scene();home.scale.set(span,rise,span);home.background=new T.Color(0xc7e4ea)
- landscape(home,'home',0)(2.4);village(home);breeze(home)(2.4)
- plazaFir(home).frame(new T.PerspectiveCamera(),undefined,1,now)
- return home
-}
-function world(){
- const scene=new T.Scene(),h=mainIsland()
- scene.background=h.background;scene.add(h);return scene
-}
+const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:prefix+`
 const scenes={
  forest(){
   const scene=new T.Scene(),remote=new T.Group(),terrain=new T.Group()

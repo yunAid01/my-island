@@ -18,17 +18,19 @@ import {contactShade} from '../daylight.ts'
 import {mainRole,residents} from '../../world/residents/roster/neighbors.ts'
 import {lanes,neighborWalk,greetingView,visitorMark} from '../../world/residents/life/neighbor-walk.ts'
 import {neighborModel} from './visual/neighbor-model.ts'
-import {savedOutfit} from './visual/saved-outfit.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
+import {savedOutfit} from './visual/saved-outfit.ts'
 import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../../world/residents/life/resident-life.ts'
 import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
-import {groupTalk,personalTalk} from './dialogue/talk-now.ts'
+import {personalTalk} from '../travel-talk-now.ts'
+import {residentConnections} from './dialogue/resident-connections.ts'
+import {residentEventControls} from './dialogue/resident-event-controls.ts'
 import {speakLine} from '../talk-text.ts'
-import {eavesdrop} from './dialogue/eavesdrop.ts'
+import {travelDialogue} from '../travel-dialogue.ts'
 import {murmurs} from './dialogue/murmur.ts'
 import {residentHobby} from './life/resident-hobby.ts'
-import {angler} from './life/folk-rod.ts'
+import {angler} from '../folk-rod.ts'
 import {picnic} from './life/picnic.ts'
 import {acrossTalk,everydayAct,spokenMood} from './life/everyday-act.ts'
 import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
@@ -47,8 +49,9 @@ function button(style:string,text:string,click:()=>void){
 }
 
 export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|null,
- walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string){
- const animals=animalResidents(worldId)
+ walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string,actor?:()=>number){
+ const animals=animalResidents(worldId),connections=animals?undefined:residentConnections(),events=animals?undefined:residentEventControls();const occupied=new Set<number>()
+ const available=(i:number)=>!occupied.has(i)
  const visitors=botta(scene,animals?undefined:friendship)
  const teaGarden=socialTable(scene)
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
@@ -103,9 +106,9 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   return {id,name,bio,animal,lane,walk,change,dress,mail:()=>animal?undefined:letter(i,name),model:()=>rig,lines:()=>{
     const own=animalTalk?.()
     if(own)return own
-    // A new outfit introduces itself and a hobby in progress comes first;
-    // after that every visit brings something new.
-    if(!met.has(index)||recentHobbies.has(i)&&Math.random()<.35){met.add(index);return talk(variants[index]!,recentHobbies.get(i))}
+    // A new outfit introduces itself and a hobby in progress often comes
+    // first; after that the big book and the short stories take turns.
+    if(!met.has(index)||Math.random()<(recentHobbies.has(i)?.45:.2)){met.add(index);return talk(variants[index]!,recentHobbies.get(i))}
     return personalTalk('home',i,last)??talk(variants[index]!,recentHobbies.get(i))
    },
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
@@ -113,12 +116,12 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  const panel=document.createElement('dialog')
  const party=stageNeighbors(visitors,people.slice(0,3).map(person=>person.model))
  let atStage=false
- function performanceFrame(t:number,dt:number,dancing:boolean){
-  if(!animals)party(t,dt,dancing,atStage&&!panel.open&&!visitors.open())
+ function performanceFrame(t:number,dt:number,dancing:boolean,localDancing=false){
+  if(!animals){const near=atStage&&!panel.open&&!visitors.open();party(t,dt,dancing,near,events?.stage(actor?.()??profile?.state.role,dt,near&&localDancing))}
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
- const cottage=cottageVisit(panel,wearing,avatar,friendship)
+ const cottage=cottageVisit(panel,wearing,avatar,friendship,()=>actor?.()??profile?.state.role)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'
@@ -152,7 +155,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   heading.textContent=animals?'우리 섬의 동물 이웃들':'꾸익섬 · 주인공과 이웃'
   const list=document.createElement('ul')
   list.className='neighborList'
-  for(const person of animals?people:[...people.slice(3),people[1]!,people[0]!,people[2]!]){
+  for(const person of (animals?people:[...people.slice(3),people[1]!,people[0]!,people[2]!]).filter(p=>available(people.indexOf(p)))){
    const row=document.createElement('li'),name=document.createElement('strong'),place=document.createElement('span')
    name.textContent=person.name
    row.dataset.neighbor=person.id
@@ -193,7 +196,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   panel.showModal()
  }
  function greet(person:typeof people[number]){
-  if(panel.open)return
+  if(panel.open||!available(people.indexOf(person)))return
   view=undefined
   panel.classList.add('talking')
   heading.textContent=person.name
@@ -202,9 +205,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   line.className='neighborLine'
   line.setAttribute('aria-live','polite')
   actions.className='neighborActions'
-  let index=0,lines=person.lines()
+  const eventActor=actor?.()??profile?.state.role;let index=0,lines=person.lines()
   const bonus=person.animal?undefined:friendship?.(person.id,'talk')
-  if(bonus)lines=[...lines,bonus]
+  const memory=!person.animal?connections?.greet(eventActor,person.id):undefined
+  if(bonus||memory)lines=[...lines,...(memory?[memory]:[]),...(bonus?[bonus]:[])]
   const back=button('back','이전',()=>{if(index){index--;update();line.classList.add('spoken');talkingUntil=0}})
   const next=button('next','다음 이야기',()=>{
    if(index+1===lines.length){panel.close();return}
@@ -238,7 +242,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
     start??=t
     const age=t-start
     if(!shared&&age>=1.6){
-     shared=true
+     shared=true;if(kind==='tea')events?.tea(eventActor,person.id)
      const extra=person.animal?undefined:friendship?.(person.id,kind)
      line.textContent=(person.animal?.treats[kind==='cookie'?0:1]??tasteLine(person.id,kind))+(extra?' '+extra:'')
     }
@@ -250,7 +254,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
   const visit=button('houseVisit','집 들어가기',()=>enter(person))
   visit.style.background='#ffc9cd'
-  actions.append(visit,back,next)
+  actions.append(visit,back,next);events?.mount(actions,eventActor,person.id,recentHobbies.get(people.indexOf(person)))
   const bio=document.createElement('small')
   bio.className='neighborBio';bio.textContent=person.bio
   panel.replaceChildren(title,bio,line,actions)
@@ -260,9 +264,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   return panel.open&&speaker?people.indexOf(speaker):undefined
  }
  let groupShot=false
- // Passing by a chatting pair: listen in without joining, from the side the
- // player is already standing on.
- const ear=eavesdrop(),overheardAt=new Map<string,number>(),whisper=murmurs(scene),cloth=picnic(scene,picnicSpot.x,ground('home',0,picnicSpot.x,picnicSpot.z)??0,picnicSpot.z)
+ const ear=travelDialogue(),whisper=murmurs(scene),cloth=picnic(scene,picnicSpot.x,ground('home',0,picnicSpot.x,picnicSpot.z)??0,picnicSpot.z)
  let scenePoint:{x:number,y:number,z:number}|undefined,sceneView:{x:number,z:number}|undefined
  function listen(group:{members:readonly number[],x:number,z:number,cycle:number,place?:string},p:T.Vector3){
   const [a,b]=group.members.map(i=>people[i]!.model().root.position)
@@ -270,11 +272,14 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   const y=(a.y+b.y)/2
   scenePoint={x:group.x,y,z:group.z}
   sceneView=acrossTalk(a,b,group,p)
-  overheardAt.set(group.members.join(),group.cycle)
-  ear.start({names:people.map(q=>q.name),members:group.members,lines:groupTalk('home',group.members,group.cycle,last,group.place),reset})
+  const tea=events?.inviteTea(actor?.()??profile?.state.role,group.members)
+  ear.start({names:people.map(q=>q.name),members:group.members,lines:connections!.listen(group.members,group.cycle,last,group.place),reset,
+   actions:tea&&[{text:'효선 · 혜린과 차 마시기',stays:true,run:()=>tea()?'함께 한 모금!':undefined}]})
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
- function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null){
+ function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
+  occupied.clear();if(!animals)for(const role of (occupiedRoles??[profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])]))if(role===2||role===3)occupied.add(role+1)
+  if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!animals)
   siru.root.visible=false
@@ -288,24 +293,24 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   last=t
   if(previousPeer!==peer){previousPeer=peer;peerStamp=t}
   const peerSnack=advanceSnack(peer?.snack,t-peerStamp)
-  bite=panel.open&&visible?serving?.(t):undefined
-  if(serving&&!bite)clearTable()
   if(ear.open()&&!visible)ear.close()
-  let lunching=false
-  const voice=visible?ear.now():undefined,hearers:T.Vector3[]=[],talks=visible?gathering(animationTime):[]
+  const voice=visible?ear.now():undefined,hearers:T.Vector3[]=[],talks=visible?gathering(animationTime).filter(g=>g.members.every(available)):[]
+  const groupSnack=events?.groupTea(actor?.()??profile?.state.role,voice?.members,dt);bite=(panel.open&&visible?serving?.(t):undefined)??groupSnack
+  if(serving&&!bite)clearTable()
+  connections?.observe(talks.filter(g=>g.members.every(i=>!held.has(i)&&!returning.has(i)&&speaker!==people[i]&&peer?.visiting!==i)))
   for(const [rig,pose] of dining){
    if(!visible||!people.some((person,i)=>person.model()===rig&&
-     (speaker===person&&bite||peer?.visiting===i&&peerSnack))){
+     (speaker===person&&bite||voice?.members.includes(i)&&groupSnack||peer?.visiting===i&&peerSnack))){
     pose.dispose();dining.delete(rig)
    }
   }
-  let closest:typeof people[number]|undefined,range=2.85
+  let closest:typeof people[number]|undefined,range=2.85,lunching=false
   for(const [i,person] of people.entries()){
    if(looks&&person.dress(looks[i]!)&&speaker===person)refreshLine?.()
    const rig=person.model(),root=rig.root
    const turning=visible&&root.visible
-   root.visible=visible
-   if(!visible)continue
+   root.visible=visible&&available(i)
+   if(!root.visible){held.delete(i);returning.delete(i);recentHobbies.delete(i);continue}
    const facing=panel.open&&speaker===person,overheardNow=!!voice?.members.includes(i)
    const partnerHere=peer?.visiting===i
    const life=residentLife(i,animationTime)
@@ -345,7 +350,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    const angle=aim-root.rotation.y
    root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(turning?1-Math.exp(-dt*10):1)
    const now=facing?performance.now():0
-   const snack=(facing?bite:undefined)??(partnerHere?peerSnack:undefined)
+   const snack=(facing?bite:undefined)??(overheardNow?groupSnack:undefined)??(partnerHere?peerSnack:undefined)
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    const aloud=overheardNow?voice!.who===i&&voice!.speaking:undefined
    const social=!facing&&!partnerHere?together.kind:undefined
@@ -393,13 +398,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    }
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(!animals&&person.id==='hyerin'&&d<36){
-    // One companion survives both wardrobe changes and camera cuts.
     const dog=siru.root,near=facing||pose.greet||social==='pet-talk'
     const x=pose.x+1.192,z=pose.z+.528
     dog.visible=true
     dog.position.set(x,ground('home',0,x,z)??pose.y,z)
-    // During an autonomous pet conversation Siru looks at the owner,
-    // not at a passing player who has not interacted.
     const look=social==='pet-talk'?Math.atan2(pose.x-x,pose.z-z):near?Math.atan2(p.x-x,p.z-z):pose.yaw
     if(social==='pet-talk'){
      const dogAim=Math.atan2(x-pose.x,z-pose.z)-root.rotation.y
@@ -416,7 +418,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(ear.open())return
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
-   const doorstep=people.find(({lane})=>Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
+   const doorstep=people.find(({lane},i)=>available(i)&&Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
    if(!animals&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }

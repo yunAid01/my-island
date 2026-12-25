@@ -1,8 +1,6 @@
 import * as T from 'three'
 import {group} from './toys.ts'
 import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece,curl,trim,type Field,type Paint,type Piece,type Skin} from './soft-form.ts'
-import {quills} from './animal-crew/quills.ts'
-
 // The animals who run the shops and the park gate. Feet stand at y 0, the head
 // turns about (0, 1.26, 0) and each arm swings from the shoulder.
 export type Animal='raccoon'|'beaver'|'hedgehog'|'squirrel'|'mole'|'gull'|'redpanda'|'penguin'
@@ -43,7 +41,6 @@ export function apron(on:Field,c:number,edge:number,low=.27):Piece[]{
   {form:both(melt(.02,ball(.075,.52,-.36,.075,.05,.035,.35),limb([[.02,.5,-.36],[.07,.38,-.37]],[.018,.022]))),paint:edge,cell:.03}]
 }
 export const pocket=(on:Field,x:number,y:number,w:number,h:number,c:number):Piece=>cloth(on,block(x,y,.3,w,h,.3,.03),c,.05,.034)
-
 const plans:Record<Animal,(coat?:number)=>Plan>&Partial<Record<LateAnimal,(coat?:number)=>Plan>>={
  raccoon(){
   const grey=0x8d8790,dark=0x3d3640,pale=0xf4ece2
@@ -213,7 +210,6 @@ const plans:Record<Animal,(coat?:number)=>Plan>&Partial<Record<LateAnimal,(coat?
   arm(s){const wing=limb([[0,.02,0],[s*.1,-.2,.0],[s*.13,-.4,.02]],[.085,.095,.035]);return [{form:wing,paint:slate,cell:.042},cloth(wing,block(s*.02,-.02,0,.4,.14,.4,.03),coat,.026)]},eye:{x:.185,y:.05,z:.4,r:.062}}
  }
 }
-
 type Kit={head:T.BufferGeometry,body:T.BufferGeometry,arms:T.BufferGeometry[],shine?:T.BufferGeometry,headShine?:T.BufferGeometry,armShine:(T.BufferGeometry|undefined)[],plan:Plan}
 type Job={plan:Plan,lists:Piece[][],done:Skin[][],kit?:Kit}
 const jobs=new Map<string,Job>()
@@ -236,7 +232,25 @@ export function sculptAhead(animal:Animal|LateAnimal,coat?:number){
 }
 function kit(animal:Animal|LateAnimal,coat?:number){while(!sculptAhead(animal,coat));return jobs.get(named(animal,coat))!.kit!}
 const mesh=(parent:T.Object3D,g:T.BufferGeometry|undefined,m:T.Material)=>{if(!g)return;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
-let pupil:T.BufferGeometry|undefined
+let pupil:T.BufferGeometry|undefined,quillGeometry:T.BufferGeometry|undefined
+const quillPaint=new T.MeshStandardMaterial({name:'Crew quills',vertexColors:true,roughness:.8})
+function quill(){
+ const g=new T.ConeGeometry(.05,.19,6,1).translate(0,.065,0),p=g.getAttribute('position'),c=new Float32Array(p.count*3),shade=new T.Color()
+ for(let i=0;i<p.count;i++)shade.setHex(p.getY(i)>.1?0xf3dcb8:0x6b4c40).toArray(c,i*3)
+ g.setAttribute('color',new T.BufferAttribute(c,3));return g
+}
+function quills(parent:T.Object3D,x:number,y:number,z:number,r:readonly [number,number,number],count:number,keep:(x:number,y:number,z:number)=>boolean){
+ const slot=new T.Object3D(),up=new T.Vector3(0,1,0),n=new T.Vector3(),spots:T.Matrix4[]=[]
+ for(let i=0;i<count;i++){
+  const v=1-2*(i+.5)/count,q=Math.sqrt(1-v*v),a=i*2.39996
+  n.set(q*Math.cos(a),v,q*Math.sin(a));if(!keep(n.x,n.y,n.z))continue
+  slot.position.set(x+n.x*r[0],y+n.y*r[1],z+n.z*r[2])
+  // They lie back and down a little, as when calm.
+  slot.quaternion.setFromUnitVectors(up,n.add(new T.Vector3(0,-.25,-.45)).normalize());slot.updateMatrix();spots.push(slot.matrix.clone())
+ }
+ const many=new T.InstancedMesh(quillGeometry??=quill(),quillPaint,spots.length)
+ spots.forEach((m,i)=>many.setMatrixAt(i,m));many.castShadow=true;parent.add(many)
+}
 export type CrewFigure=ReturnType<typeof animalFigure>
 export function animalFigure(parent:T.Object3D,animal:Animal|LateAnimal,coat?:number){
  const k=kit(animal,coat),model=group(parent),body=group(model),head=group(body,0,1.26,0),eyes=group(head)

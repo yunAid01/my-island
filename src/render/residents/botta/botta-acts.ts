@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import type {BottaAct} from '../../../world/residents/botta/botta-day.ts'
+import type {BottaAct} from '../../../world/residents/botta/botta-village.ts'
 // Gestures for the four of 보따, laid over their usual stance. Only the
 // forearms bend at the elbow, so each act leads with the whole round body.
 type Body={actor:T.Object3D,bones:readonly T.Object3D[]}
@@ -53,28 +53,5 @@ export function bottaAct(who:number){
     case 'lab':arm(4,-.45+.35*s(k*10));arm(3,-.3);actor.rotation.x+=g*.05;actor.rotation.z+=g*.04*s(k*10);break
    }
   }
- }
-}
-// The usual stance of each host, walking or talking, under any gesture.
-export function perform(bones:readonly T.Object3D[],id:string,time:number,walking:boolean,accent:number){
- const step=walking?.46*Math.sin(time*8.6):0
- bones[1]!.rotation.x=step;bones[2]!.rotation.x=-step
- const left=bones[3]!.rotation,right=bones[4]!.rotation
- const sway=.5+.5*Math.sin(time*3.3)
- left.set(.14*step,0,0);right.set(-.14*step,0,0)
- if(id==='chicken'){
-  // Lift the drumstick like a dumbbell, then switch to the empty hand.
-  right.x=-.52*(.25+accent*.75)*sway
-  left.x=-.64*accent*(1-sway)
- }else if(id==='toast'){
-  left.x=.48*accent
-  right.z=-.42*accent
-  right.x=-.26*sway
- }else if(id==='spoon'){
-  left.y=(.41+.084*sway)*accent
-  right.z=(.057+.16*accent)*Math.sin(time*14)
- }else{
-  right.z=-(.09+.31*accent)*Math.sin(time*8)
-  left.z=.18+.37*accent
  }
 }

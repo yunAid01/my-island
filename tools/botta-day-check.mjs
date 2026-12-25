@@ -9,7 +9,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {span,rise} from './src/world/harbor.ts'
  import {neighbors} from './src/render/residents/neighbors.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/residents/dialogue/talk-now.ts'
+ import {talkReady} from './src/render/travel-talk-now.ts'
  import {bottaLife,bottaMeetings} from './src/world/residents/botta/botta-day.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);world.scale.set(span,rise,span)
