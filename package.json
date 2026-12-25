@@ -8,9 +8,10 @@
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint --max-warnings=42 src api server tools tests",
     "test:render": "node --experimental-strip-types --test tests/render/*.test.mjs",
     "build": "node tools/build.mjs",
-    "verify": "npm run typecheck && npm test && npm run test:render && npm run build",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run test:render && npm run build",
     "verify:ai": "node tools/verify-ai.mjs",
     "verify:browser": "npm run verify && node tools/check.mjs",
     "verify:visual": "npm run build && node tools/visual-review.mjs",
@@ -25,6 +26,7 @@
     "typescript": "5.9.3",
     "@webgpu/types": "0.1.64",
     "esbuild": "0.25.12",
+    "oxlint": "1.98.0",
     "playwright": "1.56.1"
   }
 }

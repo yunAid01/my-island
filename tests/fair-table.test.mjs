@@ -161,6 +161,7 @@ test('public packets reject malformed state, wrong senders, extraneous data and 
  const value=s.packet()
  assert.ok(readPose(pose(3,value),2))
  assert.ok(JSON.stringify(pose(3,value)).length<4096)
+ // oxlint-disable-next-line no-sparse-arrays -- the hole is the case under test
  const slots=[3,,1];slots.extra='not a role'
  for(const p of [null,{},[1],{...value,players:slots},{...value,host:1},{...value,id:0},{...value,players:[3,3]},
   {...value,players:[3,1,0,2,2]},{...value,game:'x'},{...value,leak:{}},
