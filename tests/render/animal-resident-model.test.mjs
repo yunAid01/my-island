@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {animalResidents} from '../../src/world/animal-residents.ts'
-import {animalResidentModel} from '../../src/render/animal-resident-model.ts'
+import {animalResidents} from '../../src/world/residents/roster/animal-residents.ts'
+import {animalResidentModel} from '../../src/render/residents/visual/animal-resident-model.ts'
 
 test('distinct lightweight joined animal rigs have valid bounds, named parts and natural motion',()=>{
  const scene=new T.Scene()

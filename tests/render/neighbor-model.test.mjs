@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
 
 const cuts=['long','curl','bun','pony','braid','bob','bangs','short']
 const clothes=['dress','skirt','pants','shorts','swim','check']

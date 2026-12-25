@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residentLife,teaTable,teaSeats,isHobby} from '../src/world/resident-life.ts'
-import {bottaLife,bottaBlocked,bottaCenter} from '../src/world/botta-village.ts'
+import {residentLife,teaTable,teaSeats,isHobby} from '../src/world/residents/life/resident-life.ts'
+import {bottaLife,bottaBlocked,bottaCenter} from '../src/world/residents/botta/botta-village.ts'
 import {ground,walkingGround} from '../src/world/journey.ts'
 import {depthAt} from '../src/world/basins.ts'
 test('three friends gather, face the table and use varying social cues, then return',()=>{

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {teaTable,teaSeats} from '../world/resident-life.ts'
-import {ground} from '../world/journey.ts'
-import {group,box,shape,batch} from './toys.ts'
+import {teaTable,teaSeats} from '../../../world/residents/life/resident-life.ts'
+import {ground} from '../../../world/journey.ts'
+import {group,box,shape,batch} from '../../toys.ts'
 export function socialTable(scene:T.Scene){
  const root=group(scene)
  root.name='residents-tea-garden'

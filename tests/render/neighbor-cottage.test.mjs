@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Color,Group} from 'three'
-import {residents} from '../../src/world/neighbors.ts'
-import {lanes} from '../../src/world/neighbor-walk.ts'
-import {neighborCottage} from '../../src/render/neighbor-cottage.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {lanes} from '../../src/world/residents/life/neighbor-walk.ts'
+import {neighborCottage} from '../../src/render/residents/home/neighbor-cottage.ts'
 
 test('the five porch addresses match their roofs and only Hyoseon has the rose cottage',()=>{
  const expected={

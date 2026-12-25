@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {cottagePlan} from '../world/cottage-plan.ts'
-import type {neighborModel} from './neighbor-model.ts'
+import {cottagePlan} from '../../../world/residents/home/cottage-plan.ts'
+import type {neighborModel} from '../visual/neighbor-model.ts'
 import {cottageHobby} from './cottage-hobbies.ts'
 import {cottageFurniture} from './cottage-furniture.ts'
-import {group,box,oval,shape,batch} from './toys.ts'
-import {carve} from './carvings.ts'
+import {group,box,oval,shape,batch} from '../../toys.ts'
+import {carve} from '../../carvings.ts'
 const cream=0xfff1cc,wood=0x83482f,ink=0x332840,gold=0xffbc3a,pink=0xf78987
 const lens=new T.CylinderGeometry(1,1,1,20)
 const hoop=new T.TorusGeometry(1,.23,10,36)

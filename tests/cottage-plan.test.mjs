@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residents} from '../src/world/neighbors.ts'
-import {cottagePlan,moveVisitor,nearby} from '../src/world/cottage-plan.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
+import {cottagePlan,moveVisitor,nearby} from '../src/world/residents/home/cottage-plan.ts'
 
 test('a visitor can walk from the mat to each activity in every furnished cottage',()=>{
  const titles=new Set()

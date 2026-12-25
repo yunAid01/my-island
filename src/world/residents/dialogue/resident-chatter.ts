@@ -1,4 +1,4 @@
-import {cycles} from './resident-outings.ts'
+import {cycles} from '../life/resident-outings.ts'
 // What neighbours say to each other when they think nobody is listening.
 // 0 경민 · 1 수빈 · 2 서영 · 3 효선 · 4 혜린. Two short lines at most each time.
 export type Remark={who:number,text:string,mood?:'laugh'|'shy'|'gloom'|'shine'}

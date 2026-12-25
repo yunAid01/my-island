@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3,Vector3} from 'three'
 import {batch} from '../../src/render/toys.ts'
-import {cottageFurniture} from '../../src/render/cottage-furniture.ts'
+import {cottageFurniture} from '../../src/render/residents/home/cottage-furniture.ts'
 
 const pieces={bed:[2.35,3.1],sofa:[2.85,1.3],tea:[1.6,1.1],plant:[1.05,1.05],shelf:[1.65,.85]}
 const tags={kang:'road-trip','park-pup':'study',min:'vanity',hyoseon:'ocean',hyerin:'siru'}

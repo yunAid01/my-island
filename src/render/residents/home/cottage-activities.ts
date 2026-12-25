@@ -1,6 +1,6 @@
-import {createActivity,type ActivityKind} from '../world/cottage-activities.ts'
-import {tasteLine,type Treat} from '../world/conversation.ts'
-import type {AnimalResident} from '../world/animal-residents.ts'
+import {createActivity,type ActivityKind} from '../../../world/residents/home/cottage-activities.ts'
+import {tasteLine,type Treat} from '../../../world/residents/dialogue/conversation.ts'
+import type {AnimalResident} from '../../../world/residents/roster/animal-residents.ts'
 
 const palettes:Record<string,[string,string]>={
  kang:['#216550','#d6f2da'],'park-pup':['#8e500c','#ffe6a7'],min:['#a32856','#ffdaea'],

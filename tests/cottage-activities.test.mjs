@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residents} from '../src/world/neighbors.ts'
-import {createActivity} from '../src/world/cottage-activities.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
+import {createActivity} from '../src/world/residents/home/cottage-activities.ts'
 
 test('each cottage has three personal conversations, a photo to turn and a distinct hobby',()=>{
  const books=new Set(),hobbies=new Set()

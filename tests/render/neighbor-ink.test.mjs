@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residents} from '../../src/world/neighbors.ts'
-import {drawPortrait} from '../../src/render/neighbor-ink.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {drawPortrait} from '../../src/render/residents/visual/neighbor-ink.ts'
 
 test('each home resident keeps a different eye contour even during speech and after blinking',()=>{
  const old=globalThis.Path2D

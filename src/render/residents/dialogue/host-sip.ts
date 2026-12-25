@@ -1,5 +1,5 @@
-import type {neighborModel} from './neighbor-model.ts'
-import {snackMotion} from './snack-motion.ts'
+import type {neighborModel} from '../visual/neighbor-model.ts'
+import {snackMotion} from '../../snack-motion.ts'
 
 export function hostSip({head,body,leftHand,rightHand,sleeve}:ReturnType<typeof neighborModel>){
  const arms=[leftHand.parent!,rightHand.parent!]

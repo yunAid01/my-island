@@ -2,9 +2,9 @@
 // including the lean, hand reach and turn of the cup at the lips.
 import {Matrix4,Scene,Vector3} from 'three'
 import {friend} from '../src/render/friends.ts'
-import {neighborModel} from '../src/render/neighbor-model.ts'
-import {hostSip} from '../src/render/host-sip.ts'
-import {residents} from '../src/world/neighbors.ts'
+import {neighborModel} from '../src/render/residents/visual/neighbor-model.ts'
+import {hostSip} from '../src/render/residents/dialogue/host-sip.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
 import {snackDuration} from '../src/world/snack.ts'
 
 const fps=24

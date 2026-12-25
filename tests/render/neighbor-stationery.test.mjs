@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborStationery} from '../../src/render/neighbor-stationery.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborStationery} from '../../src/render/residents/dialogue/neighbor-stationery.ts'
 
 test('the village address book installs once and keeps a different illustration for each home',()=>{
  const styles=[]

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3} from 'three'
-import {residents} from '../../src/world/neighbors.ts'
-import {conversation} from '../../src/world/conversation.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {neighborProps} from '../../src/render/neighbor-props.ts'
-import {residentHobby} from '../../src/render/resident-hobby.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {conversation} from '../../src/world/residents/dialogue/conversation.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {neighborProps} from '../../src/render/residents/visual/neighbor-props.ts'
+import {residentHobby} from '../../src/render/residents/life/resident-hobby.ts'
 
 test('personal hobby props stay attached, use one visible mesh, and restore the original costume accessory',()=>{
  const scene=new Scene(),spec=residents[0][0],rig=neighborModel(scene,spec)

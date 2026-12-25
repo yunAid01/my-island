@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {resident} from '../../src/render/residents.ts'
+import {resident} from '../../src/render/residents/visual/residents.ts'
 import {ids} from '../../src/world/terrain.ts'
 test('neighbors have individual Blender skulls and planted soles',()=>{
  const skulls=new Set(),species=new Set()

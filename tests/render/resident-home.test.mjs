@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {residentHome} from '../../src/render/resident-home.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {residentHome} from '../../src/render/residents/home/resident-home.ts'
 
 test('each resident has a furnished home, a passable entrance and a separate host position',()=>{
  const island=new Scene(),styles=new Set()

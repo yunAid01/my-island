@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Box3} from 'three'
-import {neighborProps} from '../../src/render/neighbor-props.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {neighborProps} from '../../src/render/residents/visual/neighbor-props.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 
 function model(){
  const root=new Group(),body=new Group(),head=new Group(),leftHand=new Group(),rightHand=new Group()

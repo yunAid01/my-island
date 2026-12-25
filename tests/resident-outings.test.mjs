@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cycles,meetings,outing,stroll} from '../src/world/resident-outings.ts'
-import {gathering,meetingWindow,residentLife} from '../src/world/resident-life.ts'
-import {chatter,overheard} from '../src/world/resident-chatter.ts'
+import {cycles,meetings,outing,stroll} from '../src/world/residents/life/resident-outings.ts'
+import {gathering,meetingWindow,residentLife} from '../src/world/residents/life/resident-life.ts'
+import {chatter,overheard} from '../src/world/residents/dialogue/resident-chatter.ts'
 import {walkingGround} from '../src/world/journey.ts'
 
 test('a full rota keeps everyone on dry ground, apart, and moving without jumps',()=>{

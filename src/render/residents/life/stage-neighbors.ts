@@ -1,8 +1,8 @@
 import {MathUtils} from 'three'
-import {stageCenter} from '../world/concert.ts'
-import {danceStep} from '../world/dance.ts'
-import type {botta} from './botta.ts'
-import type {neighborModel} from './neighbor-model.ts'
+import {stageCenter} from '../../../world/concert.ts'
+import {danceStep} from '../../../world/dance.ts'
+import type {botta} from '../botta/botta.ts'
+import type {neighborModel} from '../visual/neighbor-model.ts'
 
 // The four artists enter in pairs, followed by the neighbors in their current
 // outfits. Use the same bodies as the street and porch, including handheld props.

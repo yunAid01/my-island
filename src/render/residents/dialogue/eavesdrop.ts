@@ -1,5 +1,5 @@
-import type {Remark} from '../world/resident-chatter.ts'
-import {finishLine,speakLine} from './talk-text.ts'
+import type {Remark} from '../../../world/residents/dialogue/resident-chatter.ts'
+import {finishLine,speakLine} from '../../talk-text.ts'
 const colours=['#2f7f58','#b04a3c','#8a5a1f','#b9506f','#2b6f86'] as const
 // The round talk drop, passed back and forth between the neighbours themselves.
 export function eavesdrop(names:readonly string[],reset:()=>void){

@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {group} from './toys.ts'
+import {group} from '../../toys.ts'
 import {sculpture,type neighborModel} from './neighbor-model.ts'
-import {villagerMotion} from '../world/villager-motion.ts'
-import type {AnimalResident} from '../world/animal-residents.ts'
-import type {LineCue} from '../world/porch.ts'
+import {villagerMotion} from '../../../world/residents/life/villager-motion.ts'
+import type {AnimalResident} from '../../../world/residents/roster/animal-residents.ts'
+import type {LineCue} from '../../../world/residents/life/porch.ts'
 
 const ink=0x332c31
 const blush=0xe7a1a1

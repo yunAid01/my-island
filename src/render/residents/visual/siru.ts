@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {contactShade} from './daylight.ts'
-import {group} from './toys.ts'
+import {contactShade} from '../../daylight.ts'
+import {group} from '../../toys.ts'
 
 const {sin,cos,PI}=Math,tau=2*PI
 const honey=0xde8438,curl=0xffdfad,toast=0x9c4e24,milk=0xfff0d3,ink=0x352231

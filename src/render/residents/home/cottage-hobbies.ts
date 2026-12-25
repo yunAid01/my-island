@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {box,group,oval,shape} from './toys.ts'
-import {carve} from './carvings.ts'
+import {box,group,oval,shape} from '../../toys.ts'
+import {carve} from '../../carvings.ts'
 
 const ivory=0xfff2ce,gold=0xffbf43,oak=0x925034,dark=0x3a2a32,honey=0xe69b4b
 const red=0xeb5648,green=0x23825c,mint=0x9ae6bd,sky=0x9ee6ef,navy=0x194660

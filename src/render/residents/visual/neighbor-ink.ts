@@ -1,4 +1,4 @@
-import type {Neighbor} from '../world/neighbors.ts'
+import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
 
 // Draw in face UV space. Mirror the silhouette, but keep the glint on the lit side.
 export function drawPortrait(p:CanvasRenderingContext2D,s:Neighbor,blink:boolean,speaking:boolean){

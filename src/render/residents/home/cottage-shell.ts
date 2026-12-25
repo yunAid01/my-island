@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {group,box,oval,shape,batch} from './toys.ts'
-import {carve} from './carvings.ts'
+import {group,box,oval,shape,batch} from '../../toys.ts'
+import {carve} from '../../carvings.ts'
 import {cottageFloorMaterial} from './cottage-floor.ts'
-import {cottageSize} from '../world/cottage-plan.ts'
+import {cottageSize} from '../../../world/residents/home/cottage-plan.ts'
 
 const palettes={
  kang:      {wall:0xdce9c9,cloth:0x237263,edge:0x174947,yarn:0x9ad2aa,sky:0x425988},

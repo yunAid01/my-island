@@ -1,4 +1,4 @@
-import {residents} from './neighbors.ts'
+import {residents} from '../roster/neighbors.ts'
 
 export type ActivityKind='host'|'shelf'|'hobby'|'tea'
 type Conversation=[topic:string,reply:string]

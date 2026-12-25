@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
 import {friend} from '../../src/render/friends.ts'
-import {visitScene,cottageVisit} from '../../src/render/cottage-visit.ts'
+import {visitScene,cottageVisit} from '../../src/render/residents/home/cottage-visit.ts'
 
 test('Escape is consumed before native dialog cancellation and a held key cannot skip a visit',t=>{
  const element=()=>({style:{},querySelector:element,append(){},before(){},focus(){},remove(){},dataset:{}})

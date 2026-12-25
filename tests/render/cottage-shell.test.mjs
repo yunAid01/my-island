@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Raycaster,Scene,Vector3} from 'three'
-import {cottageShell,cottageLighting} from '../../src/render/cottage-shell.ts'
+import {cottageShell,cottageLighting} from '../../src/render/residents/home/cottage-shell.ts'
 
-import {cottageFloorMaterial} from '../../src/render/cottage-floor.ts'
+import {cottageFloorMaterial} from '../../src/render/residents/home/cottage-floor.ts'
 
 const ids=['kang','park-pup','min','hyoseon','hyerin']
 function room(id){

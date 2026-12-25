@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {animalResidents,animalDialogue,animalWorld} from '../src/world/animal-residents.ts'
-import {lanes} from '../src/world/neighbor-walk.ts'
-import {residents} from '../src/world/neighbors.ts'
+import {animalResidents,animalDialogue,animalWorld} from '../src/world/residents/roster/animal-residents.ts'
+import {lanes} from '../src/world/residents/life/neighbor-walk.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
 
 test('each friend world owns its distinct five animal identities, never legacy couple occupants',()=>{
  const worlds=['gang-park-park-min','hyoseon-hyerin']

@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {bottaCenter,bottaHomes} from '../world/botta-village.ts'
-import {group,box,shape} from './toys.ts'
-import {carve} from './carvings.ts'
-import {cut} from './transport.ts'
+import {bottaCenter,bottaHomes} from '../../../world/residents/botta/botta-village.ts'
+import {group,box,shape} from '../../toys.ts'
+import {carve} from '../../carvings.ts'
+import {cut} from '../../transport.ts'
 
 const ink=0x39283b,cream=0xfff0d1,honey=0xffbc34,wood=0x8e5037,oak=0xc47645,red=0xe24f3d
 const mint=0x498f72,blue=0x4782bc,pink=0xf798c3,sky=0xa6e3dd

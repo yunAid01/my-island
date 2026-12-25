@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {activityArt} from '../../src/render/cottage-activities.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {activityArt} from '../../src/render/residents/home/cottage-activities.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 
 test('each album has an illustrated postcard and each tea has three preparation stages',()=>{
  const albums=new Set()

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Color,Group} from 'three'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 
 test('all resident dyes share one woven fabric, with smoother shoes, hair and swimwear',()=>{
  const weaves=new Set(),haircuts=new Set(),shoes=new Set()

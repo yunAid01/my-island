@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {bottaHomes,conversationBeat,marketWalk} from '../src/world/botta-village.ts'
+import {bottaHomes,conversationBeat,marketWalk} from '../src/world/residents/botta/botta-village.ts'
 
 test('food alley stories preserve the four faces and answer in pairs',()=>{
  const pairs={spoon:'peace',peace:'spoon',toast:'chicken',chicken:'toast'}

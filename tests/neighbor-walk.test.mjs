@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {residents} from '../src/world/neighbors.ts'
-import {lanes,walkAt,neighborWalk} from '../src/world/neighbor-walk.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
+import {lanes,walkAt,neighborWalk} from '../src/world/residents/life/neighbor-walk.ts'
 import {ground,span} from '../src/world/journey.ts'
 import {depthAt} from '../src/world/basins.ts'
 import {settle} from '../src/world/community.ts'
@@ -91,7 +91,7 @@ test('online neighbors have the same position across different join times, visit
 
 test('plants stay off the five paths and conversation frames keep foreground heads apart',async()=>{
  const {habitat}=await import('../src/world/biome.ts')
- const {greetingView}=await import('../src/world/neighbor-walk.ts')
+ const {greetingView}=await import('../src/world/residents/life/neighbor-walk.ts')
  const points=habitat('home',0)
  for(const lane of lanes){
   const guest={x:lane.x,z:lane.z+1.95}
@@ -106,7 +106,7 @@ test('plants stay off the five paths and conversation frames keep foreground hea
 })
 
 test('two visitors leave a clear view of the host through a long conversation and a return to walking',async()=>{
- const {visitorMark}=await import('../src/world/neighbor-walk.ts')
+ const {visitorMark}=await import('../src/world/residents/life/neighbor-walk.ts')
  for(const lane of lanes){
   const visitors=[0,1].map(role=>visitorMark(lane,role))
   for(const p of visitors){

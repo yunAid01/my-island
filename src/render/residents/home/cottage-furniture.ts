@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {group,box,oval,shape} from './toys.ts'
-import {carve} from './carvings.ts'
+import {group,box,oval,shape} from '../../toys.ts'
+import {carve} from '../../carvings.ts'
 
 const oak=0x975334,maple=0xd99b61,cream=0xfff0cd,gold=0xffc64f,ink=0x32374b,leaf=0x46875e
 const palette=new Map<string,[number,number]>([
