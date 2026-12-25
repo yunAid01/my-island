@@ -5,9 +5,11 @@ import {islandFolk,folkFor} from '../../src/render/island-folk.ts'
 
 const marks={
  lava:[['재리','folk-horn'],['홍옥','folk-hook'],['불티','folk-spikes'],['탄이','folk-scarf']],
- ice:[['서리','folk-braid'],['눈비','folk-earmuff'],['겨울','folk-fur'],['빙수','folk-beard']]
+ ice:[['서리','folk-braid'],['눈비','folk-earmuff'],['겨울','folk-fur'],['빙수','folk-beard']],
+ desert:[['해솔','folk-turban'],['오아','folk-disc'],['여울','folk-veil-tail'],['노을비','folk-book']],
+ amazon:[['나비','folk-net'],['초록','folk-wreath-leaves'],['두리','folk-spike-tuft'],['라임','folk-staff']]
 }
-test('lava and ice residents are the sketched people, each with their signature piece',()=>{
+test('lava, ice, desert and Amazon residents are the sketched people, each with their signature piece',()=>{
  const faces=new Set()
  for(const [id,list] of Object.entries(marks))list.forEach(([name,mark],i)=>{
   assert.equal(folkFor(id,i)?.name,name)
@@ -24,10 +26,24 @@ test('lava and ice residents are the sketched people, each with their signature 
   assert.ok(Math.abs(box.min.y)<.03,name+' stands on the ground '+box.min.y)
   assert.ok(box.max.y>1.6&&box.max.y<2.9,name+' height '+box.max.y)
  })
- assert.equal(faces.size,8,'every resident has an own face')
+ assert.equal(faces.size,16,'every resident has an own face')
 })
 test('other islands keep their studio residents',()=>{
  assert.equal(folkFor('sky',0),undefined)
  assert.equal(islandFolk(new Group(),'sky',0),undefined)
  assert.equal(islandFolk(new Group(),'lava',4),undefined)
+})
+test('every activity keeps a resident on the ground and settles back afterwards',()=>{
+ for(const id of ['lava','ice','desert','amazon'])for(let i=0;i<4;i++){
+  const model=new Group(),perform=islandFolk(model,id,i)
+  let t=1
+  const run=(act,seconds)=>{for(let end=t+seconds;t<end;t+=.05)perform(t,0,0,0,0,false,0,()=>0,0,act)}
+  for(const act of ['talk','hear','sit','nap','gaze','look','stretch','dance','fish','swing','read','drill','pick','brace']){
+   run(act,1.5);model.updateMatrixWorld(true)
+   const box=new Box3().setFromObject(model)
+   assert.ok(box.min.y>-.75&&box.max.y<3.4&&Number.isFinite(box.max.y),id+i+' '+act+' '+box.min.y+' '+box.max.y)
+  }
+  run(undefined,2);model.updateMatrixWorld(true)
+  assert.ok(Math.abs(new Box3().setFromObject(model).min.y)<.04,id+i+' stands again')
+ }
 })
