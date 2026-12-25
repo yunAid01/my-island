@@ -8,6 +8,10 @@ import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
 
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
+// The local tug-of-war: where the hooked fish is across the water (-1..1), which
+// way it swims, how hard it pulls, and seconds since a good strike (-1 if none).
+export type Fight={lateral:number,heading:number,speed:number,submerged:boolean,burst:boolean,strike:number,name:string,color:number}
+const gravity=9.8,leap=.55
 const red=0xef493d,gold=0xffbf48,navy=0x24404f,cream=0xfff7dc
 const ease=(t:number)=>T.MathUtils.smoothstep(t,0,1)
 
@@ -30,6 +34,18 @@ export function angling(scene:T.Scene){
  const specimen=group(root)
  specimen.name='net-insect'
  const specimens=new Map<number,ReturnType<typeof bugModel>>()
+ // A dark fish outline just under the surface shows where the line is going.
+ const outline=new T.Shape()
+ outline.moveTo(.26,0);outline.quadraticCurveTo(.2,.085,0,.09);outline.quadraticCurveTo(-.17,.075,-.25,.02)
+ outline.lineTo(-.37,.08);outline.lineTo(-.33,0);outline.lineTo(-.37,-.08);outline.lineTo(-.25,-.02)
+ outline.quadraticCurveTo(-.17,-.075,0,-.09);outline.quadraticCurveTo(.2,-.085,.26,0)
+ const silhouette=new T.ShapeGeometry(outline,6)
+ silhouette.rotateX(-Math.PI/2)
+ const shadow=new T.Mesh(silhouette,new T.MeshBasicMaterial({color:0x0d3a44,transparent:true,opacity:.42,depthWrite:false}))
+ shadow.name='fight-shadow'
+ shadow.renderOrder=2
+ root.add(shadow)
+ const trail=Array.from({length:6},()=>new T.Vector3())
  const stars=Array.from({length:7},()=>carve('spark',root,gold,0,0,0,.12,.15,.075))
  const pool=group(root,0,0,3.45)
  pool.name='cast-ripples'
@@ -39,6 +55,10 @@ export function angling(scene:T.Scene){
   color:0xf2ffff,transparent:true,depthWrite:false,side:T.DoubleSide
  })))
  pool.add(...ripples)
+ const wake=Array.from({length:4},()=>new T.Mesh(ring,new T.MeshBasicMaterial({
+  color:0xf2ffff,transparent:true,depthWrite:false,side:T.DoubleSide
+ })))
+ for(const w of wake){w.name='fight-wake';root.add(w)}
  const spray=Array.from({length:7},()=>oval(pool,0xd8faff,0,0,0,.039,.089,.039))
 
  // Tapered bamboo and line share a dynamic instance buffer. Solve each
@@ -61,10 +81,10 @@ export function angling(scene:T.Scene){
   end.copy(point)
  }
  const wetPoint=new T.Vector3()
- let last:Phase='idle',strikeYaw=0
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number)=>{
+ let last:Phase='idle',strikeYaw=0,lastT=0,turn=0
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,fight?:Fight)=>{
   root.visible=phase!=='idle'&&actor.visible
-  if(phase==='idle'||!actor.visible){last='idle';return}
+  if(phase==='idle'||!actor.visible){last='idle';shadow.visible=false;for(const w of wake)w.visible=false;return}
   root.position.copy(actor.position)
   root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
@@ -86,6 +106,17 @@ export function angling(scene:T.Scene){
   const bobTime=phase==='cast'?t-.7:t
   hook.copy(wetPoint)
   hook.y+=.042*Math.sin(bobTime*5)-.297*(bite+tug)
+  const fighting=!!fight&&phase==='bite'&&!net
+  const step=T.MathUtils.clamp(t-lastT,0,.1)
+  lastT=t
+  // Line tension: a fish swimming fast or bolting loads the rod hardest.
+  let tension=0,leapAge=-1
+  if(fight&&fighting){
+   tension=.35+.55*fight.speed+(fight.burst?.35:0)
+   hook.set(1.05*fight.lateral,water-(fight.submerged?.55:.22),reach+(fight.burst?.35:0)-.25*Math.abs(fight.lateral))
+   leapAge=fight.strike>=0&&fight.strike<leap+.2?fight.strike:-1
+   turn+=(fight.heading-turn)*(1-Math.exp(-6*step))
+  }
   // The line can disappear one frame before the hands support the fish.
   // Keep solving the catch arc on late packets during that hand-off.
   if(!net&&(landed||miss)){
@@ -101,8 +132,8 @@ export function angling(scene:T.Scene){
    const rebound=.309*spring+.161*pull*Math.sin(25*t)
    for(let i=0;i<count;i++){
     const u=(i+1)/count
-    const bend=pitch-u*u*(.19+.661*bite+.733*tug+rebound+.469*pull)
-    const trail=yaw-.37*u*spring
+    const bend=pitch-u*u*(.19+.661*bite*(fighting?.4:1)+.733*tug+rebound+.469*pull+.9*tension)
+    const trail=yaw-.37*u*spring+(fighting?.55*u*u*Math.atan2(hook.x,reach):0)
     point.set(Math.sin(trail)*Math.cos(bend),Math.sin(bend),Math.cos(trail)*Math.cos(bend))
     point.multiplyScalar(1.99/count).add(end)
     link(i,.037-.021*u)
@@ -117,6 +148,7 @@ export function angling(scene:T.Scene){
     const u=j/cord
     point.lerpVectors(tip,hook,u)
     if(landed)point.y-=.025*u*(1-u)
+    else if(fighting)point.y+=.006*tension*Math.sin(40*t+9*u)*Math.sin(Math.PI*u)
     else{
      point.x-=.31*Math.sin(float.rotation.z)*u
      point.y+=.31*Math.cos(float.rotation.z)*u-(.088+.129*(1-flight))*(1-bite)*4*u*(1-u)
@@ -125,7 +157,31 @@ export function angling(scene:T.Scene){
    }
    rig.instanceMatrix.needsUpdate=true
   }
-  fish.visible=insect===undefined&&landed&&(!net||t>=.236)
+  const leaping=leapAge>=0&&leapAge<=leap
+  fish.visible=insect===undefined&&(landed&&(!net||t>=.236)||leaping)
+  shadow.visible=fighting&&!leaping
+  if(fight&&fighting){
+   shadow.position.set(hook.x-.18*turn,water+.012,hook.z)
+   shadow.rotation.y=turn>=0?0:Math.PI
+   shadow.scale.set(1,1,.75+.25*Math.abs(turn))
+   // Wake rings fall behind the fish as it crosses the water.
+   if(!fight.submerged&&step>0){trail.pop();trail.unshift(hook.clone())}
+   wake.forEach((w,i)=>{
+    const p=trail[i+1]!
+    w.visible=!fight.submerged&&p.lengthSq()>0
+    w.position.set(p.x,water+.03,p.z)
+    w.scale.setScalar(.12+.09*i+.12*fight.speed)
+    ;(w.material as T.MeshBasicMaterial).opacity=.5*(1-i/wake.length)
+   })
+  }else{for(const w of wake)w.visible=false;for(const p of trail)p.set(0,0,0)}
+  if(fight&&leaping){
+   // Ballistic jump: up at g·T/2, back to the surface after the hang time.
+   const v0=gravity*leap/2,vy=v0-gravity*leapAge
+   display(fight.name,fight.color,t)
+   fish.scale.setScalar(1)
+   fish.position.set(hook.x+fight.heading*.9*(leapAge-leap/2),water+v0*leapAge-gravity*leapAge*leapAge/2,hook.z)
+   fish.rotation.set(0,fight.heading>0?0:Math.PI,Math.atan2(vy,.9)+.25*Math.sin(30*leapAge))
+  }
   specimen.visible=insect!==undefined
   if(insect!==undefined&&hoop){
    let bug=specimens.get(insect)
@@ -142,7 +198,7 @@ export function angling(scene:T.Scene){
    specimen.scale.setScalar(1+.56*raise)
    bug.flap(t)
   }
-  if(fish.visible){
+  if(fish.visible&&!leaping){
    const mouth=display(name,color,t+.46*reel)
    const take=net?ease((t-.54)/.353):ease((t-.8)/.23)
    const impulse=Math.exp(-3.7*Math.max(0,t-.46))
@@ -168,7 +224,8 @@ export function angling(scene:T.Scene){
    star.rotation.z=t*3+i
    star.scale.setScalar(.17*Math.sin(Math.PI*u))
   })
-  pool.position.copy(wetPoint)
+  pool.position.copy(fighting?hook:wetPoint)
+  if(fighting)pool.position.y=wetPoint.y
   const impact=net?t-.181:phase==='cast'?t-.69:phase==='wait'?t+.01:t
   const fade=landed||miss?1-ease(impact/.689):1
   pool.visible=insect===undefined&&impact>=0&&fade>0
@@ -178,7 +235,7 @@ export function angling(scene:T.Scene){
    r.scale.setScalar(.16+age*(.65+.45*bite))
    r.material.opacity=.84*(1-age)*fade
   })
-  const burst=phase==='bite'?(t*2.4)%1:impact/(net?.45:.41)
+  const burst=leapAge>=0?(leapAge<leap?leapAge:leapAge-leap)/.41:fighting?((t*(fight!.burst?3.2:1.4))%1)*(fight!.submerged?0:1):phase==='bite'?(t*2.4)%1:impact/(net?.45:.41)
   spray.forEach((drop,i)=>{
    drop.visible=burst>0&&burst<1
    if(!drop.visible)return
