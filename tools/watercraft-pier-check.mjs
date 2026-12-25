@@ -51,6 +51,20 @@ try{
   if(cdp)await page.evaluate(()=>document.getElementById('pad').addEventListener('pointerdown',e=>window.pierQA.pointerType=e.pointerType))
   const move=async(key,axis,goal,sign)=>{
    const [dx,dz]=key==='ArrowDown'?[0,1]:key==='ArrowLeft'?[-1,0]:key==='ArrowRight'?[1,0]:[0,-1]
+   if(cdp&&axis==='x'){
+    const b=await page.locator('#pad').boundingBox(),point={x:b.x+b.width*(.5+dx*.41),y:b.y+b.height*.5,id:0}
+    for(let i=0;i<24;i++){
+     const p=await spot()
+     if(p.x*sign>=goal*sign)break
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
+     await new Promise(r=>setTimeout(r,180))
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    }
+    const p=await spot()
+    assert.ok(p.x*sign>=goal*sign&&walkingGround('home',0,p.x,p.z)!==null,JSON.stringify(p))
+    assert.equal(await page.evaluate(()=>window.pierQA.pointerType),'touch')
+    return p
+   }
    if(cdp){
     const b=await page.locator('#pad').boundingBox()
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width*(.5+dx*.41),y:b.y+b.height*(.5+dz*.41),id:0}]})
