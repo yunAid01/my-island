@@ -30,8 +30,15 @@
 
 - 꾸익 월드 소유자/손님 4명 모두 **같은 공동 자유 농토**를 사용한다. 앞선 2단계의 두 쌍 분리 실험은 폐기했다. 기존 풍차 4칸, 개인 농토, 과거 수확 기록은 자동 병합하지 않는다. 다른 월드끼리는 독립 상태다.
 - `server/common-farm-transaction.js`: 현재 실제 프로필 압축 archive를 풀고 해당 좌석만 수정한 뒤 다시 보존한다. 4인 공유 좌표, 수확·씨앗·확장 영수증은 서버의 원자적 field/profile CAS 응답으로 커밋된다. 같은 물리 row의 다른 플레이어 저장을 덮지 않는다.
-- `supabase/migrations/202612260005_common_free_farm_preview.sql`: preview scope만 허용하는 검토용 SQL. 필드 CAS/기존 profile CAS 중 하나라도 실패하면 서브트랜잭션 전체를 롤백한다. 별도 월드의 서명 세션 임대 검증도 유지한다. **Postgres에서 실행·검증하지 않았으며 운영/검수 DB에도 적용하지 않았다.** 승인 없이 실행하지 말 것.
+- `supabase/migrations/202612260005_common_free_farm_preview.sql`: preview scope만 허용하는 검토용 SQL. 필드 CAS/기존 profile CAS 중 하나라도 실패하면 서브트랜잭션 전체를 롤백한다. 별도 월드의 서명 세션 임대 검증도 유지한다. **로컬 PostgreSQL WASM에서 실행 검증 통과. 운영/검수 DB에는 적용하지 않았다.** 승인 없이 실행하지 말 것.
 - `api/common-farm.js`: Vercel preview 및 `ISLAND_COMMON_FARM_PILOT=1` 조건이 모두 있을 때만 작동한다. production은 인증 또는 저장소 요청 전 404로 반환한다.
 - 게임 워크숍: `?commonFarm=1`로 들어간 검수 게임에만 공동 밭 버튼이 나타난다. 실제 3D 자유 농토 렌더러는 공동 밭의 서버 상태를 표시하고, 공동 밭 대화창을 닫으면 원래 개인 밭 상태로 돌아간다. 인접 칸을 선택해 서버에 작업을 요청한다. 현재 파일럿에서는 작업 모션은 별도로 연결하지 않았다.
 - 클라이언트 프로필 외부 트랜잭션은 기존 저장을 먼저 flush하고 정확한 새 revision만 수용한다. 응답 유실/동시 로컬 변경에서는 재확인 또는 저장 충돌 잠금으로 오래된 자원 덮어쓰기를 방지한다. 기존 개인 작물은 손대지 않는다.
-- 실제 게임 합성 데이터 브라우저 검수용 `tools/pilots/shared-free-farm/game-check.mjs`를 마련했으나 당시 PC 메모리 압박 탓에 실행하지 않았다. 별도 순차 검수 예정. 동적 장애물의 서버 권위 검증, 신규 저장 초기화·모션 타이밍, 네 기기 실물 검수, SQL 실제 검수 및 운영용 허용 범위 변경은 앞으로 필요한 게이트다. 운영 기능 완료가 아니다.
+- 실제 게임 합성 데이터 브라우저 검수용 `tools/pilots/shared-free-farm/game-check.mjs`를 마련했으나 당시 PC 메모리 압박 탓에 실행하지 않았다. 별도 순차 검수 예정. 동적 장애물의 서버 권위 검증, 신규 저장 초기화·모션 타이밍, 네 기기 실물 검수, 호스팅 검수 DB에서의 SQL 검증 및 운영용 허용 범위 변경은 앞으로 필요한 게이트다. 운영 기능 완료가 아니다.
+
+## 4단계: 로컬 PostgreSQL 실행 검수
+
+- `node --experimental-strip-types tools/common-farm-sql-check.mjs <기존 pglite/dist/index.js 경로>`로 이미 설치된 PostgreSQL WASM을 재사용했다. 새 패키지나 호스팅 사용 없음.
+- 신규 임시 PostgreSQL DB에 기존 마이그레이션 4개 및 공동 농토 SQL을 순서대로 직접 실행했다. 합성 owner/guest 4인 프로필 압축 archive를 실제 SQL RPC로 읽고 수정한 뒤 갈기·심기·물주기·동시 수확 요청을 검증했다.
+- 실측 검증: 공유 농토 revision 충돌 뒤 먼저 실행된 profile CAS까지 롤백, 반대 profile CAS 충돌도 농토 불변. 네 좌석 동일 농토, 씨앗 한 번 차감/수확 한 번 지급, 기존 개인 crop 및 기존 풍차 소유자·손님 수확 영수증 보존, 다른 월드/잘못된 세션/키/운영 scope 차단, 익명 직접 table 접근 차단, DB 닫고 다시 열어 저장 및 재요청 정상.
+- 단일 WASM DB 연결에서 동시 Promise 및 강제 충돌을 검증했다. 별도 네트워크 연결/호스팅 Postgres의 동시 처리량, 실제 게임 화면 검수 및 운영 승인과는 구별한다.
