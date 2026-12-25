@@ -24,3 +24,17 @@ test('every expedition home meets its landing, fits the lot and has a distinct r
  }
  assert.equal(profiles.size,4*(ids.length-1))
 })
+
+test('facade hardware is a single vertex painted batch shared by each thematic house',()=>{
+ for(const id of ids.slice(1)){
+  const lots=[new Group(),new Group()];lots.forEach((lot,i)=>dwelling(lot,id,i))
+  const [a,b]=lots.map(lot=>lot.getObjectByName('facade-hardware'))
+  assert.ok(a&&b)
+  assert.equal(a.geometry,b.geometry)
+  const geo=a.geometry,p=geo.getAttribute('position')
+  assert.ok(geo.getAttribute('color'))
+  assert.ok(p.count/3<1100,'small fixed triangle budget')
+  const bounds=new Box3().setFromObject(a,true)
+  assert.ok(bounds.min.y>.2&&bounds.max.y<2&&bounds.max.z<1.7&&bounds.max.x<1.94&&bounds.min.x>-1.94,id)
+ }
+})

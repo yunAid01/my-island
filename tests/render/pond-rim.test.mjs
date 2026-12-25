@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Mesh} from 'three'
 import {fishingPool} from '../../src/render/pond.ts'
-import {basins} from '../../src/world/basins.ts'
+import {basins,rim} from '../../src/world/basins.ts'
 
 const named=(scene,name)=>{const out=[];scene.traverse(o=>{if(o.name===name)out.push(o)});return out}
 test('pond rims are one merged ring of varied, half-sunk rocks with no wide gaps',()=>{
@@ -40,4 +40,23 @@ test('pond water shader avoids GLSL reserved words and breaks ripples into patch
  scene.traverse(o=>{if(o.material?.fragmentShader)source+=o.material.fragmentShader})
  assert.match(source,/swell/)
  for(const word of ['patch','sample','filter','input','output','common','partition','active'])assert.doesNotMatch(source,new RegExp('\\bfloat '+word+'\\b'),word)
+})
+
+test('region bank details remain in the pond footprint with one small mesh per basin',()=>{
+ const palettes=new Set()
+ for(const site of basins){
+  const scene=new Scene();fishingPool(scene,site.id)
+  const sites=basins.filter(b=>b.id===site.id),details=named(scene,'pond-bank-detail')
+  assert.equal(details.length,sites.length)
+  const g=details[sites.indexOf(site)].geometry
+  const p=g.getAttribute('position'),c=g.getAttribute('color')
+  assert.ok(p.count/3<=90)
+  for(let i=0;i<p.count;i++){
+   const u=p.getX(i)/site.stretch,v=p.getZ(i)
+   assert.ok(Math.hypot(u,v)<rim(site,Math.atan2(u,v)),site.id)
+   assert.ok(p.getY(i)>=0&&p.getY(i)<.5)
+  }
+  palettes.add(Array.from(c.array.slice(0,9)).map(v=>v.toFixed(2)).join(','))
+ }
+ assert.equal(palettes.size,9)
 })
