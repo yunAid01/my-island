@@ -5,7 +5,7 @@ import {emptyFreeLedger,reconcileFreeLedger} from '../../../src/world/farming/sh
 import {tendFree} from '../../../src/world/farming/free-farm.ts'
 
 // Synthetic local DB only. No import into production APIs or the game bundle.
-export const groups=Object.freeze({kkuik:4,'gang-park-park-min':4,'hyoseon-hyerin':3})
+export const groups=Object.freeze({owners:2,guests:2,'gang-park-park-min':4,'hyoseon-hyerin':3})
 const spot={x:-30,z:-39}
 function fixture(group){
  const field=emptySharedFreeField(groups[group])

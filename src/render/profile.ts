@@ -11,16 +11,16 @@ import {validYard,type Yard} from '../world/yard.ts'
 import {validOutfits,type PetOutfits} from '../world/pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from '../world/boksul.ts'
 import {lookCounts,residents} from '../world/neighbors.ts'
-import {refreshSettlement,settlement,type Settlement} from '../world/settlement.ts'
+import {settlement,type Settlement} from '../world/settlement.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
 type State={version:1,role:number,journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
-export type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
-export type Status='saved'|'saving'|'offline'|'local'|'temporary'|'conflict'|'expired'|'newer'|'ready'
-export const labels:Record<Status,string>={
+type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
+type Status='saved'|'saving'|'offline'|'local'|'temporary'|'conflict'|'expired'|'newer'|'ready'
+const labels:Record<Status,string>={
  saved:'서버 저장 완료',saving:'저장 중…',offline:'서버 재연결 중',local:'이 기기에 저장',
  temporary:'저장 안 됨',conflict:'저장 충돌 · 확인',expired:'저장 만료 · 재입장',newer:'새 기록 · 이어하기',ready:'계정 저장 준비됨'
 }
@@ -166,7 +166,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // revision zero before upload, otherwise the newer server profile wins.
  if(request){try{await load(true)}catch(e){stageVisitor();error(e)}}
  else{stageVisitor();report(cache()?'local':'temporary')}
- let running:Promise<void>|undefined,externalBusy=false
+ let running:Promise<void>|undefined
  async function upload(checkFirst=false){
   if(!request||locked)return
   try{
@@ -189,7 +189,6 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   }catch(e){error(e)}
  }
  function flush(checkFirst=false){
-  if(externalBusy)return Promise.resolve()
   if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
   return running
  }
@@ -204,24 +203,34 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   if(locked||!request)return
   await flush(!dirty)
  }
- async function externalFarm(send:(revision:number)=>Promise<import('./farming/common-farm-client.ts').CommonReply>){
-  if(externalBusy||locked||!request)throw Error('profile unavailable')
-  await flush()
-  if(dirty||!known||locked||externalBusy)throw Error('profile pending')
-  const prior=revision,version=editing
-  externalBusy=true
-  try{
-   const reply=await send(prior)
-   if(reply.changed){
-    if(!reply.home||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
-    refreshSettlement(state.home,settlement(JSON.stringify(reply.home)))
-    revision=reply.profileRevision;cache();report('saved')
-   }else if(reply.profileRevision!==prior){conflict();throw Error('profile changed')}
-   return reply
-  }catch(e){known=false;throw e}
-  finally{externalBusy=false}
- }
- return {state,flush,change,check,externalFarm,revision:()=>revision,ready:()=>known&&!locked,locked:()=>locked,pending:()=>dirty&&!!request}
+ return {state,flush,change,check,revision:()=>revision,ready:()=>known&&!locked,locked:()=>locked,pending:()=>dirty&&!!request}
 }
-export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
-export {startProfile} from './profile-online.ts'
+export type Profile=Awaited<ReturnType<typeof openProfile>>
+export async function startProfile(role:number,token:string,status:HTMLButtonElement){
+ const transport:Transport=async body=>{
+  const res=await fetch('/api/profile',{method:'POST',cache:'no-store',keepalive:true,
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify(body),signal:AbortSignal.timeout(8500)})
+  if(res.status===409)return {revision:0,conflict:true}
+  if(!res.ok)throw Error(res.status===401?'expired':'offline')
+  return res.json()
+ }
+ let current:Status='ready'
+ const p=await openProfile(role,token?transport:null,islandStorage,s=>{
+  current=s;status.dataset.status=s;status.textContent=labels[s];status.hidden=false
+ })
+ status.onclick=()=>{
+  if(p.locked()){
+   const reason=current==='expired'?'저장 시간이 만료됐어.':current==='newer'?'다른 기기에 새 기록이 있어.':'다른 기기에서 먼저 저장했어. 이 화면의 변경은 서버에 반영되지 않았어.'
+   if(confirm(reason+' 다시 입장해서 최신 기록을 불러올까?'))location.reload()
+  }else void p.check()
+ }
+ const sync=()=>{if(p.pending()&&!p.locked())void p.flush()}
+ setInterval(sync,1800)
+ addEventListener('online',()=>void p.check())
+ addEventListener('pagehide',sync)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})
+ addEventListener('storage',e=>{if(e.key===storageKey('kkuik.profile.v1.'+role)&&!document.hidden)void p.check()})
+ sync()
+ return p
+}

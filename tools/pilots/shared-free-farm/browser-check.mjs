@@ -43,7 +43,7 @@ try{
  await Promise.all([a,b].map(page=>page.click('#private')))
  await expectText(a,'#privatePlots','감자');await expectText(b,'#privatePlots','토마토')
  const stranger=await fetch(server.url+'/field',{method:'POST',headers:{Authorization:'Bearer '+guest,'Content-Type':'application/json'},body:JSON.stringify({op:'read'})})
- assert.equal(stranger.status,200);assert.equal((await stranger.json()).plots[0].crop,-1)
+ assert.equal(stranger.status,200);assert.deepEqual((await stranger.json()).plots,[])
  assert.deepEqual(errors,[])
- console.log('PASS: desktop/mobile two independent browser sessions, shared growth and one harvest, reload and legacy crops, guest common field membership.')
+ console.log('PASS: desktop/mobile two independent browser sessions, shared growth and one harvest, reload and legacy crops, guest isolation.')
 }finally{await browser.close();await server.close();store.close()}
