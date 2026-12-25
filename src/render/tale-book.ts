@@ -227,5 +227,5 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   landmarks.discover(episode)
   if(episode.id==='home'&&ctx.where()==='home'&&landmarkMystery(notes.read().heard).complete)landmarks.revealFinal()
   show(undefined,undefined,episode)
- },landmarkFinalReady:()=>!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
+ },landmarkFinalReady:()=>!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),heardKeys:()=>notes.read().heard,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
 }

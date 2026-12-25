@@ -27,11 +27,13 @@ export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat
 export let local:Local|undefined
 export const company:{voice?:()=>Voice|undefined}={}
 import {doing} from './travel-doing.ts'
+import {supportingCommunity} from './supporting-community.ts'
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
  const water=pond(id)
  const daily=id==='home'?undefined:islandLife(id,seed)
+ const supporters=id==='home'?undefined:supportingCommunity(parent,id,seed)
  const houses=group(parent),spills=new T.Group()
  spills.name='window-spills'
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)

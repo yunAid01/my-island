@@ -15,6 +15,7 @@ import {group,shape,box,batch} from './toys.ts'
 import {ground} from '../world/journey.ts'
 import {ids,type Region} from '../world/terrain.ts'
 import {landmarkOffer} from './landmark-interaction.ts'
+import {supportingOffer} from './supporting-offer.ts'
 import type {workshop} from './workshop.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
@@ -61,6 +62,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   const discovery=landmarkOffer(id,seed,()=>actor.position,()=>key===current&&where()===id,book)
   if(discovery)return discovery
+  const other=supportingOffer(id,seed,p,local,book.heardKeys,chat,reset,()=>key===current&&where()===id)
+  if(other)return other
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
   if(npc.index<4){
