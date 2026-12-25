@@ -1,3 +1,4 @@
+import {collectiblePhoto} from './collectible-photo.ts'
 import {gearPhoto} from './tool-photo.ts'
 import {rods,buyRod,equipRod,ownsRod} from '../world/fishing-rods.ts'
 import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../world/fishing-kit.js'
@@ -6,7 +7,6 @@ import {visitShop} from './shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
 import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../world/bait.ts'
 import type {Settlement} from '../world/settlement.ts'
-
 type Shop={
  home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
@@ -61,7 +61,7 @@ export function provisions(ctx:Shop){
   const home=ctx.home(),locked=ctx.locked(),eat=ctx.canEat()&&!locked
   const row=(icon:string|HTMLElement,name:string,info:string)=>{
    const item=document.createElement('section')
-   item.innerHTML=(typeof icon==='string'&&icon?svg(icon):'')+'<strong>'+name+'<small>'+info+'</small></strong>'
+   item.innerHTML=(typeof icon==='string'&&icon?(icon===worm?collectiblePhoto('worm',svg(icon)):art.includes(icon)?collectiblePhoto((['apple','tangerine','peach','coffee'] as const)[art.indexOf(icon)]!,svg(icon)):svg(icon)):'')+'<strong>'+name+'<small>'+info+'</small></strong>'
    if(typeof icon!=='string')item.prepend(icon)
    menu.append(item)
    return item

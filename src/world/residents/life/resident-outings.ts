@@ -1,12 +1,12 @@
 // What the five neighbours do when they are not having tea: meet a friend for
-// a chat, sit down in the shade, or run a happy lap. Six two-minute cycles on
+// a chat, sit down in the shade, or run a happy lap. Eighteen two-minute cycles on
 // the shared clock, so both players always find the same people in one place.
 export type Spot={x:number,z:number}
 export type Outing=
  |{kind:'meet',friend:number,at:Spot}
  |{kind:'rest',at:Spot,yaw:number,nap:boolean}
  |{kind:'run',lap:readonly Spot[]}
-export const cycles=6,cycleSeconds=120
+export const cycles=18,cycleSeconds=120
 type Meeting={pair:readonly [number,number],at:readonly [Spot,Spot]}
 // Friends stand 1.7 apart and look at each other.
 const beside=(x:number,z:number,turn=0):readonly [Spot,Spot]=>[{x:x-.85*Math.cos(turn),z:z+.85*Math.sin(turn)},{x:x+.85*Math.cos(turn),z:z-.85*Math.sin(turn)}]
@@ -16,6 +16,18 @@ export const meetings:readonly (readonly Meeting[])[]=[
  [{pair:[0,1],at:beside(-13.2,2.2)}],
  [{pair:[4,3],at:beside(1.9,6.6)}],
  [{pair:[4,0],at:beside(-15.4,2.4)},{pair:[2,3],at:beside(12.4,3.2,.5)}],
+ [{pair:[1,2],at:beside(-1.9,6.9)}],
+ [],
+ [{pair:[0,3],at:beside(-1.9,6.9)}],
+ [{pair:[0,1],at:beside(-13.2,2.2)}],
+ [{pair:[4,3],at:beside(1.9,6.6)}],
+ [{pair:[4,1],at:beside(-15.4,2.4)},{pair:[2,3],at:beside(12.4,3.2,.5)}],
+ [{pair:[1,2],at:beside(-1.9,6.9)}],
+ [],
+ [{pair:[2,3],at:beside(11.6,1.6)}],
+ [{pair:[1,3],at:beside(1.9,6.6)},{pair:[0,2],at:beside(-1.9,6.9)}],
+ [{pair:[4,3],at:beside(1.9,6.6)}],
+ [{pair:[4,2],at:beside(-15.4,2.4)},{pair:[0,3],at:beside(12.4,3.2,.5)}],
  [{pair:[1,2],at:beside(-1.9,6.9)}]
 ]
 const rests:Record<string,Outing>={
@@ -34,7 +46,7 @@ export function outing(i:number,cycle:number):Outing|undefined{
   const side=pair.indexOf(i)
   if(side>=0)return {kind:'meet',friend:pair[1-side]!,at:at[side]!}
  }
- return rests[k+'/'+i]
+ return rests[k%6+'/'+i]
 }
 // Leave gently, keep one pace, arrive gently.
 export function stroll(u:number,ramp=.12){

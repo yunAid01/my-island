@@ -8,6 +8,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
+import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
 import {validFishingKit} from '../src/world/fishing-kit.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
@@ -30,7 +31,6 @@ const fields=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.ever
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 const fixed=(v,n,check=natural)=>Array.isArray(v)&&v.length===n&&Object.keys(v).length===n&&v.every(check)
 const unique=(v,n,check)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&fixed(v,v.length,check)
-
 // Keep the wire format in sync with src/world/yard.ts. The center lane stays clear.
 function yard(slots){
  const occupied=new Set()
@@ -137,7 +137,7 @@ function settlement(s){
  if(Object.hasOwn(s,'whaleSightings')){
   if(!validWhaleSightings(s.whaleSightings))return false
   keys.push('whaleSightings')
- }
+ };if(!validTownFields(s,keys))return false
  if(Object.hasOwn(s,'watercraft')){
   if(!validWatercraft(s.watercraft))return false
   keys.push('watercraft')
@@ -220,7 +220,7 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,18,n=>natural(n)&&n<18)||
+  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,118,n=>natural(n)&&n<118)||
    (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')

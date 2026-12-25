@@ -34,6 +34,7 @@
 - [전망대 지붕 경량 메시 파일럿](pilots/garden-roof-native-pilot.md)
 - [목재 재질 실험](pilots/wood-material-pilot.md)
 - [개인 월드 분리 파일럿(미배포)](pilots/world-isolation-pilot.md)
+- [공동 자유 농지 동기화 파일럿(미배포)](pilots/shared-free-farm-pilot.md)
 
 ## 검토 · 화면 검수
 
@@ -44,6 +45,7 @@
 - [꾸버랜드 그래픽 개선 검수](reviews/park-polish.md)
 - [전체 영상 레퍼런스 검토](reviews/reference-review-2026-12-25.md)
 - [겨울 영상 레퍼런스 검토](reviews/reference-winter-2026-12-25.md)
+- [Claude handoff / #46 integration review](reviews/claude-handoff-2026-12-26.md)
 
 ## 검수 이미지
 
@@ -51,3 +53,5 @@
 - [PC 게임 화면](reviews/assets/play-1100.jpg) · [모바일 게임 화면](reviews/assets/play-390.jpg)
 
 파일럿·기획·검수 문서는 운영 배포 완료를 뜻하지 않습니다. 정확한 검수 및 배포 기준은 공통 작업 규칙과 운영 절차를 따릅니다.
+
+- [4인 동기화 검수 계약](ops/four-player-verification.md)

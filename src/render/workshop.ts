@@ -2,13 +2,14 @@ import {axeReach} from '../world/island-trees.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
-import {islandStorage,seatNames,seatRole} from './island-storage.ts'
+import {islandStorage,seatNames,seatRole,guestStorage} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
 import {fieldShortcut} from '../world/farming/field-shortcut.ts'
+import {fixedFieldScope} from '../world/farming/field-access.ts'
 import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
 import {freeFarmView} from './farming/free-farm-view.ts'
 import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
@@ -32,7 +33,6 @@ import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
 import {settlementView,site} from './settlement-view.ts'
-
 import {farmAction} from './farming/garden-sync.ts'
 import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farming/farm-motion.ts'
 import type {Pose} from '../world/pair.ts'
@@ -66,7 +66,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
@@ -208,7 +208,7 @@ export function workshop(ctx:Host){
     patch=Math.floor(i/bedsPerField)
     const pos=ctx.player().position,[x,z]=plotCenters[i]!
     if(!atWorkReach(pos,{x,z},1.34)){ctx.notice('밭 앞이 막혔어. 자리가 나면 다시 시도해 줘.');return}
-    if(ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('새 기록을 불러온 뒤 텃밭을 돌봐 줘.');return}
+    if(fixedFieldScope(i,!!ctx.profile||guestStorage(),!!ctx.garden)==='unavailable'||ctx.profile?.locked()||(ctx.garden&&ctx.profile&&!ctx.profile.ready())){ctx.notice('공동 텃밭 연결과 저장 상태를 확인하고 다시 돌봐 줘.');return}
    }
    pending=farm?{i,old:{...s.plots[i]!}}:undefined
    if(farm&&ctx.garden&&i<bedsPerField){

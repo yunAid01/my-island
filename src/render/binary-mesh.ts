@@ -35,7 +35,10 @@ export function unpackSignedBytes(bytes:Uint8Array,start:number,length:number){
 /** Decode an indexed mesh. '~' marks the column-difference form of tools/atelier/pack.py. */
 export function decodeMesh(encoded:string){
  if(encoded[0]!=='~')return decodeZlib(encoded)
- const packed=decodeZlib(encoded.slice(1)),view=byteView(packed)
+ return decodeMeshColumns(decodeZlib(encoded.slice(1)))
+}
+export function decodeMeshColumns(packed:Uint8Array){
+ const view=byteView(packed)
  const count=view.getUint16(0,true),size=view.getUint32(2,true),at=7+3*view.getUint8(6)
  const bytes=new Uint8Array(at+10*count+2*size),out=byteView(bytes)
  bytes.set(packed.subarray(0,at))

@@ -48,3 +48,12 @@ test('overheard lines are short, only from those present, and end with being not
  }
  for(const pairs of meetings)for(const {pair} of pairs)assert.ok(overheard(pair,1).length,pair.join())
 })
+
+test('all ten dyads can actually meet during a complete repeating rota',()=>{
+ const pairs=new Set(meetings.flat().map(({pair})=>[...pair].sort().join('-')))
+ assert.equal(pairs.size,10)
+ for(let i=0;i<5;i++){
+  const a=residentLife(i,cycles*120-.25),b=residentLife(i,cycles*120)
+  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.9)
+ }
+})

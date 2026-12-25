@@ -1,3 +1,4 @@
+export {lampPools,lampLimit} from './room-lamp-pools.ts'
 import * as T from 'three'
 import type {HousePlan} from '../world/house-plan.ts'
 

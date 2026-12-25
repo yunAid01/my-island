@@ -20,7 +20,7 @@ function fieldSurface(root:Group,region:Region,seed:number,plots:readonly FreePl
 }
 
 // Bounded reusable crop slots over one static, batched field surface.
-export function freeFarmView(scene:Object3D){
+export function freeFarmView(scene:Object3D,tilled?:(plots:readonly FreePlot[])=>void){
  const root=new Group();root.name='private-free-farms';scene.add(root)
  const surfaces=new Group();surfaces.name='private-free-farm-surfaces';scene.add(surfaces)
  const slots:{g:Group,draw:ReturnType<typeof bed>}[]=[]
@@ -31,6 +31,7 @@ export function freeFarmView(scene:Object3D){
   if(!visible)return
   maskGrass(plots)
   const local=plots.filter(p=>p.region===region&&p.seed===seed).slice(0,regionLimit)
+  tilled?.(local)
   const stamp=region+'/'+seed+'/'+local.map(p=>p.x+','+p.z).join(';')
   if(stamp!==last){fieldSurface(surfaces,region,seed,local);last=stamp}
   local.forEach((p,i)=>{

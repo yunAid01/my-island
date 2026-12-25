@@ -9,6 +9,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {perform,settlement} from '../src/world/settlement.ts'
+import {expectResidentLine,changeNeighborOutfit} from './check-resident-dialogue.mjs'
 import assert from 'node:assert/strict'
 import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
@@ -106,12 +107,8 @@ try{
    await p.waitForSelector('#neighborPanel .outfit:has-text("1/3")',{timeout:60000})
    assert.equal(await p.innerText('#neighborName'),'수빈')
   }))
-  await host.click('#neighborPanel .outfit')
-  await guest.waitForSelector('#neighborPanel .outfit:has-text("2/3")')
-  assert.match(await guest.innerText('.neighborLine'),/꿈에서/)
-  await guest.click('#neighborPanel .outfit')
-  await host.waitForSelector('#neighborPanel .outfit:has-text("3/3")')
-  assert.match(await host.innerText('.neighborLine'),/눈사람/)
+  await changeNeighborOutfit(host,guest,'park-pup',1)
+  await changeNeighborOutfit(guest,host,'park-pup',2)
   await Promise.all(clients.map(p=>p.waitForSelector('#saveState[data-status=saved]',{state:'attached'})))
   assert.equal(saves.get(0)?.state.looks[2],1)
   assert.equal(saves.get(1)?.state.looks[2],2)
@@ -317,9 +314,9 @@ try{
   await page.waitForTimeout(900)
   await page.screenshot({path:'screen-cake-'+width+'.jpg'})
   await page.click('#neighborPanel .next')
-  assert.match(await page.innerText('.neighborLine'),/오늘도 고생 많았다!!/)
+  await expectResidentLine(page,'kang',0,1)
   await page.click('#neighborPanel .outfit')
-  assert.match(await page.innerText('.neighborLine'),/파도/)
+  await expectResidentLine(page,'kang',1,0)
   assert.equal(await page.innerText('#neighborPanel .next'),'다음 이야기')
   await page.waitForTimeout(750)
   await page.screenshot({path:'screen-neighbor-'+width+'.jpg'})

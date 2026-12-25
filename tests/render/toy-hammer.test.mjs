@@ -13,7 +13,7 @@ function harness(t,role,online,zone='ice'){
  const menu={open:false,close(){this.open=false},showModal(){this.open=true},
   querySelector(name){return name==='section'?section:{}}}
  globalThis.document={body:{append(){}},querySelector(){return {before(){}}},
-  createElement(name){return name==='dialog'?menu:{dataset:{},style:{}}}}
+  createElement(name){return name==='dialog'?menu:{dataset:{},style:{},insertAdjacentHTML(_,html){this.innerHTML=html+(this.innerHTML??'')}}}}
  const values=new Map()
  globalThis.localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}
  let time=10,blocked=false

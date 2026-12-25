@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {mkdir,readFile} from 'node:fs/promises'
 // Drives the five neighbours through their shared schedule and listens in on them.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'

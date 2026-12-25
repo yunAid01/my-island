@@ -167,7 +167,7 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
  const pair=meetings[((cycle%cycles)+cycles)%cycles]!.find(m=>m.pair.includes(i))!.pair,mate=(outing(plan.friend,cycle) as Extract<Outing,{at:Spot}>).at
  const {from,to}=meetingWindow(cycle,pair),yaw=Math.atan2(mate.x-spot.x,mate.z-spot.z)
  // After the talk each shows the friend a hobby, then they wave goodbye.
- const late=((cycle%cycles)+cycles)%cycles>3
+ const late=((cycle%6)+6)%6>3
  const kind:Kind=t<from||t>=leave-3?'wave':t>=to?hobbies[i]![Number(late)]!:Math.floor((t-from)/talkBeat)%2===pair.indexOf(i)?'talk':'hear'
  return {...spot,yaw,kind}
 }

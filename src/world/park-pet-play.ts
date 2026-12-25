@@ -4,14 +4,39 @@ export const petParkSite={site:14,x:40,z:-49,halfWidth:6.65,halfDepth:3.65,goal:
 export function petParkBlocked(x:number,z:number){
  return Math.abs(x-petParkSite.x)<=petParkSite.halfWidth+.12&&Math.abs(z-petParkSite.z)<=petParkSite.halfDepth+.12
 }
-export type PetVisitor={role:0|1,id:PetId,look:PetLook}
+export type PetVisitor={role:0|1|2|3,id:PetId,look:PetLook}
 export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetVisitor[]{
- if(state.role!==0&&state.role!==1)return []
+ if(state.role!==0&&state.role!==1&&state.role!==2&&state.role!==3)return []
  const role=state.role
- return rosters[role].filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id)}))
+ return rosters[role%2]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id)}))
 }
 const teams=[rosters[0].filter(id=>id!=='plaza'),rosters[1]] as readonly (readonly PetId[])[]
-export function petParkSlot(role:0|1,id:PetId){return role*4+teams[role]!.indexOf(id)}
+export function petParkSlot(role:number,id:PetId){
+ if(!Number.isInteger(role)||role<0||role>3)return -1
+ const seat=role%2,index=teams[seat]!.indexOf(id)
+ return index<0?-1:seat*4+index
+}
+export const petParkIdentity=(v:{role:number,id:string})=>v.role+':'+v.id
+// The same model/furniture lane is shared between two distinct pets. Offset
+// lane turns so every present owner has playtime; no extra pen rigs are built.
+export function allocateParkPets(visitors:readonly PetVisitor[],t:number){
+ const playing:PetVisitor[]=[],waiting:PetVisitor[]=[]
+ const groups=new Map<number,PetVisitor[]>(),seen=new Set<string>()
+ for(const visitor of visitors){
+  const slot=petParkSlot(visitor.role,visitor.id),key=petParkIdentity(visitor)
+  if(slot<0||seen.has(key))continue
+  seen.add(key)
+  const group=groups.get(slot)??[]
+  group.push(visitor);groups.set(slot,group)
+ }
+ const turn=Math.floor(Math.max(0,Number.isFinite(t)?t:0)/18)
+ for(const [slot,group] of [...groups].sort(([a],[b])=>a-b)){
+  group.sort((a,b)=>a.role-b.role)
+  const selected=(turn+slot)%group.length
+  for(let i=0;i<group.length;i++)(i===selected?playing:waiting).push(group[i]!)
+ }
+ return {playing,waiting}
+}
 export const parkPetActions=['slide','seesaw','ring','ball'] as const
 type Activity=typeof parkPetActions[number]|'rest'
 export function petParkLane(slot:number){return {x:-4.8+3.2*(slot%4),z:slot<4?-1.8:1.8,kind:parkPetActions[slot%4]!}}

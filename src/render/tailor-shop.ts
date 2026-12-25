@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {bakePaint} from './bake-paint.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {ground,span,rise} from '../world/journey.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
@@ -28,20 +28,9 @@ function cut(g:T.Group,color:number,z:number,depth:number,points:number[]){
 // Bake stationary details by surface finish. No texture downloads or per-frame text.
 function finish(g:T.Group,name:string,lit=false){
  g.updateMatrixWorld()
- const pieces:T.BufferGeometry[]=[]
- g.traverse(m=>{
-  if(!(m instanceof T.Mesh))return
-  const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
-  geo.applyMatrix4(m.matrixWorld)
-  geo.deleteAttribute('uv')
-  const colors=new Float32Array(geo.getAttribute('position').count*3)
-  for(let i=0;i<colors.length;i+=3)m.material.color.toArray(colors,i)
-  geo.setAttribute('color',new T.BufferAttribute(colors,3))
-  pieces.push(geo)
- })
  const mat=lit?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
   new T.MeshStandardMaterial({vertexColors:true,roughness:.77})
- const m=new T.Mesh(mergeGeometries(pieces),mat)
+ const m=new T.Mesh(bakePaint(g),mat)
  m.name=name
  m.castShadow=m.receiveShadow=!lit
  return m

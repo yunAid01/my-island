@@ -4,7 +4,8 @@ import type {HammerActor} from '../world/toy-hammer.ts'
 import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
 import type {friend} from './friends.ts'
-
+import {collectiblePhoto,type MenuPhoto} from './collectible-photo.ts'
+const pictures:Record<Exclude<Play,'hammer'>,MenuPhoto>={picnic:'basket',chair:'chair',swing:'swing',sled:'sled',bounce:'bounce',bubbles:'bubbles',dance:'dance',twirl:'twirl',disco:'disco'}
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
  atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void,visitPark?:()=>void,visitShop?:(id:0|1)=>void){
@@ -15,8 +16,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  document.querySelector('#wave')!.before(button)
  document.body.append(menu)
  const games:[Play|'',Play|'']=['','']
- const start=[0,0]
- const targets:number[]=[]
+ const start=[0,0],targets:number[]=[]
  let previous:Pose|null=null
  let velocity={x:0,z:0}
  function label(){
@@ -57,10 +57,10 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
-  choice.textContent=title
+  choice.innerHTML=collectiblePhoto(pictures[g])+title
   if(isDance(g)){
    choice.className='duet'
-   choice.innerHTML=title+'<small>'+dances[g]+'</small>'
+   choice.innerHTML=collectiblePhoto(pictures[g])+title+'<small>'+dances[g]+'</small>'
   }
   choice.dataset.game=g
   choice.onclick=()=>{
@@ -82,7 +82,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  const stage=document.createElement('button')
  stage.id='visitStage'
  stage.textContent='별빛 공연장으로 가기'
- stage.onclick=()=>{
+ stage.insertAdjacentHTML('afterbegin',collectiblePhoto('stage'));stage.onclick=()=>{
   if(!available()||!visitStage||!atHome())return
   menu.close()
   visitStage(()=>{
@@ -97,7 +97,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  const picnic=document.createElement('button')
  picnic.id='visitBarbecue'
  picnic.textContent='바비큐장으로 가기'
- picnic.onclick=()=>{
+ picnic.insertAdjacentHTML('afterbegin',collectiblePhoto('barbecue'));picnic.onclick=()=>{
   if(!atHome()||!visitBarbecue)return
   menu.close()
   visitBarbecue()
@@ -105,13 +105,13 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  const park=document.createElement('button')
  park.id='visitPark'
  park.textContent='꾸버랜드 · 배 타기'
- park.onclick=()=>{
+ park.insertAdjacentHTML('afterbegin',collectiblePhoto('park'));park.onclick=()=>{
   if(!atHome()||!visitPark)return
   menu.close();visitPark()
  }
  const shops=['별콩 커피','나뭇결 가구점'].map((name,i)=>{
   const b=document.createElement('button')
-  b.id=i?'visitFurniture':'visitCafe';b.textContent=name
+  b.id=i?'visitFurniture':'visitCafe';b.innerHTML=collectiblePhoto(i?'furniture':'coffee')+name
   b.onclick=()=>{if(atHome()&&available()){menu.close();visitShop?.(i?1:0)}}
   return b
  })

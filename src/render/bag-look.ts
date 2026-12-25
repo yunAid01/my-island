@@ -1,4 +1,5 @@
 import {talkLook} from './talk-look.ts'
+import {collectibleLook} from './collectible-photo.ts'
 // Every ordinary menu wears the look of the bag: one soft cream pebble without
 // ruled frames, round doors out, pill buttons in three colours and rows that
 // sit on it like stones. Rooms that fill the screen keep their own stage.
@@ -7,7 +8,7 @@ export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsP
  'whaleCollection','bottaVisit','standardCardRoom','gostopRoom','onlineCardRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
-export const bagLook=talkLook+`
+export const bagLook=talkLook+collectibleLook+`
 ${shell}{background:${cream};color:${ink};border:0;border-radius:44px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66}
 ${shell}::backdrop{background:#2a1d1638;backdrop-filter:none;-webkit-backdrop-filter:none}
 ${shell}[open]{animation:bagOpen .26s cubic-bezier(.25,1.45,.5,1)}
@@ -38,7 +39,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #neighborPanel#neighborPanel :is(.close,.visitBotta,.bottaNeighbor){background:${stone};color:${ink}}
 #garage#garage{padding:20px 22px}
 #garage#garage .top{padding:0 8px}
-#garage#garage :is(section button,small),#baitShop#baitShop button{white-space:nowrap}
+#garage#garage section small,#baitShop#baitShop button{white-space:nowrap}
 #garage#garage section{border:0;border-radius:32px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5;padding-inline:18px 12px}
 /* Request notebook: the green cover becomes a heading on the same paper. */
 #questPages#questPages{padding:8px 8px 10px}

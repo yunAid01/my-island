@@ -38,7 +38,7 @@ function controls(online,seat){
  const menu={open:false,close(){this.open=false},showModal(){this.open=true},
   querySelector(name){return name==='section'?section:{}}}
  globalThis.document={body:{append(){}},querySelector(){return {before(){}}},
-  createElement(name){return name==='dialog'?menu:{dataset:{},style:{}}}}
+  createElement(name){return name==='dialog'?menu:{dataset:{},style:{},insertAdjacentHTML(_,html){this.innerHTML=html+(this.innerHTML??'')}}}}
  const players=[0,1].map(()=>({root:{visible:true,rotation:{},position:{}},play(game){this.action=game}}))
  const fun=playMenu(players,()=>seat,()=>1,()=>true,()=>{},()=>{},online)
  return {fun,players,choose(game){fun.toggle();choices[game].onclick()}}

@@ -16,6 +16,7 @@ import {walkingAxes} from '../../../world/view.ts'
 import {cottageShell} from './cottage-shell.ts'
 import {residentHome} from './resident-home.ts'
 import {cottageActivity,animalCottageActivity} from './cottage-activities.ts'
+import {addCakeMysteryTrigger} from './cake-mystery-card.ts'
 import type {AnimalResident} from '../../../world/residents/roster/animal-residents.ts'
 import {contactShade} from '../../daylight.ts'
 import {dressPlayer} from '../../player-clothes.ts'
@@ -152,7 +153,7 @@ const style=`
  .cottageView strong{font-size:11px}
 }
 `
-export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
+export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,eventActor?:()=>number|undefined){
  const players=new Map<number,Visitor>()
  const keys=new Set<string>()
  let room:ReturnType<typeof visitScene>|undefined,layer:HTMLElement|undefined,card:HTMLElement|undefined
@@ -208,14 +209,13 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    reset()
    activity=spot.kind
    card=animal?animalCottageActivity(animal,spot.kind,finish):cottageActivity(id,spot.kind,finish)
+   const role=eventActor?.();if(!animal&&id==='min'&&spot.kind==='host'&&role!==undefined){addCakeMysteryTrigger(card,role,next=>{card?.remove();card=next;panel.append(next);next.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()},finish)}
    panel.append(card);view.inert=true;view.style.visibility='hidden'
    card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
   use.onclick=()=>{if(current)interact(current)}
   panel.onkeydown=e=>{
    e.stopPropagation()
-   // Repeated native dialog cancel events may be non-cancelable. Consume
-   // the key here so leaving an activity cannot also leave the house.
    if(e.code==='Escape'){
     e.preventDefault()
     if(!e.repeat){if(card)finish();else leave()}

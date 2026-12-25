@@ -14,13 +14,13 @@ export const marketStyle=`
 #fishBook .wildBasket svg{width:34px;flex-shrink:0}
 #fishBook .wildBasket strong{flex:1;min-width:72px;overflow-wrap:anywhere}
 #fishBook .wildBasket small{display:block;color:#466750;font-size:12px;font-weight:500}
-#fishBook .wildBasket summary{margin-top:9px;font-weight:800;cursor:pointer;padding:5px 0}
-#fishBook .wildBasket button,#fishBook .sellBar button,#fishBook .fishCount button{padding:7px 9px;min-height:34px;min-width:0;font-size:13px;font-weight:700;background:#fff9e5;border-radius:12px;box-shadow:0 2px #d7c193;color:#694326}
+#fishBook .wildBasket .craftPlans h4{margin:12px 0 0;font-size:14px;padding:5px 0;color:#315c43}
+#fishBook .wildBasket button,#fishBook .sellBar button,#fishBook .fishCount button{padding:7px 9px;min-height:44px;min-width:0;font-size:13px;font-weight:700;background:#fff9e5;border-radius:12px;box-shadow:0 2px #d7c193;color:#694326}
 #fishBook .wildBasket button.buy,#fishBook .sellBar button.buy{background:#147565;color:#fffbee;box-shadow:0 2px #105546}
 #fishBook .wildBasket button:disabled,#fishBook .sellBar button:disabled,#fishBook .fishCount button:disabled{opacity:.5;box-shadow:none}
 #fishBook .sellBar{padding:9px 12px 11px;background:#f4e8c6;justify-content:center}
 #fishBook .fishCount{display:flex;width:100%;justify-content:center;align-items:center;gap:4px}
-#fishBook .fishCount button{padding:2px 6px;min-width:28px}
+#fishBook .fishCount button{padding:2px 6px;min-width:44px}
 #fishBook .fishCount output{overflow-wrap:anywhere;min-width:14px;font-size:13px;color:#185e4e;font-weight:800}
 #fishBook article.inCart{box-shadow:inset 0 0 0 2px #1e8675;background:#d9f2de}
 #fishBook .tradeThanks{background:#d4efd6;color:#1c5841;text-align:center;font-size:13px;font-weight:750;padding:7px}
@@ -68,9 +68,9 @@ export function wildBasket(host:HTMLElement,s:Settlement,ctx:PouchActions){
   if(count>1)button(row,'모두 +'+price*count,()=>sell(count))
   basket.append(row)
  }
- const plans=document.createElement('details')
+ const plans=document.createElement('section');plans.className='craftPlans'
  const stock=s.forage?.timber??[]
- plans.innerHTML='<summary>섬 원목 × '+stock.reduce((n,m)=>n+m,0)+' · 소품 만들기</summary>'+
+ plans.innerHTML='<h4>섬 원목 × '+stock.reduce((n,m)=>n+m,0)+' · 소품 만들기</h4>'+
   '<small>원정섬에서 벤 원목 1개와 들꽃 1개로 소품 하나를 만들어요. 완성한 소품은 꾸익 섬 가방의 마을 꾸미기에서 꺼내세요.</small>'
  for(const [i,log] of logBook.entries()){
   const row=document.createElement('div')

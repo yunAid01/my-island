@@ -7,7 +7,8 @@ export function eavesdrop(names:readonly string[],reset:()=>void){
  dialog.id='earTalk';dialog.setAttribute('aria-labelledby','earName')
  dialog.innerHTML='<div><b id="earName"></b></div><p aria-live="polite"></p><button class="away" type="button">살금살금 물러나기</button>'
  document.body.append(dialog)
- const title=dialog.querySelector('b')!,text=dialog.querySelector('p')!
+ const title=dialog.querySelector('b')!,text=dialog.querySelector('p')!,teaButton=document.createElement('button')
+ teaButton.type='button';teaButton.textContent='효선 · 혜린과 차 마시기';teaButton.hidden=true;dialog.append(teaButton)
  let lines:readonly Remark[]=[],index=0,started=0,length=0,members:readonly number[]=[]
  function show(){
   const {who,text:words}=lines[index]!
@@ -28,9 +29,10 @@ export function eavesdrop(names:readonly string[],reset:()=>void){
  })
  return {
   open:()=>dialog.open,close,
-  start(group:readonly number[],script:readonly Remark[]){
+  start(group:readonly number[],script:readonly Remark[],tea?:()=>boolean){
    if(dialog.open||!script.length)return
    reset();members=group;lines=script;index=0
+   teaButton.hidden=!tea;teaButton.disabled=false;teaButton.onclick=e=>{e.stopPropagation();if(tea?.()){teaButton.disabled=true;teaButton.textContent='함께 한 모금!'}};teaButton.textContent='효선 · 혜린과 차 마시기'
    dialog.showModal();dialog.tabIndex=-1;dialog.focus();show()
   },
   // Who is talking and how it sounds, for the two bodies in the scene.

@@ -19,7 +19,9 @@ import {yardCenter,yardSpot} from '../../world/boksul-yard.ts'
 import {retreatSites} from '../../world/retreat-sites.ts'
 import {inks,type Point} from './shared.ts'
 
+import {town,townDoor,townKeys} from '../../world/new-town.ts'
 const places={
+ exchange:{label:town.exchange.name,ink:'#1f7560'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  villa:{label:'별채',ink:'#9c5933'},
@@ -47,6 +49,7 @@ export function mainHomeGuide(role:number):Guide{
 }
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
+  ...townKeys.map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
   {key:'station',...places.station,marker:station,goal:stationDoor},
   {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},

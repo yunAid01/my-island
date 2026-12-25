@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {bakePaint} from './bake-paint.ts'
 import {garageCenter} from '../world/village-garage.ts'
 import type {Vehicle} from '../world/garage.ts'
 import {span,rise} from '../world/journey.ts'
@@ -24,21 +24,10 @@ function wire(g:T.Group,c:number,r:number,path:number[][]){
 }
 // Bake stationary painted parts by finish, keeping the shutters and vehicle rig independent.
 function painted(g:T.Group,name:string,lit=false){
- const parts:T.BufferGeometry[]=[]
  g.updateMatrixWorld()
- g.traverse(obj=>{
-  if(!(obj instanceof T.Mesh))return
-  const geo=obj.geometry.index?obj.geometry.toNonIndexed():obj.geometry.clone()
-  geo.applyMatrix4(obj.matrixWorld)
-  geo.deleteAttribute('uv')
-  const rgb=new Float32Array(geo.getAttribute('position').count*3)
-  for(let i=0;i<rgb.length;i+=3)obj.material.color.toArray(rgb,i)
-  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
-  parts.push(geo)
- })
  const mat=lit?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
   new T.MeshStandardMaterial({vertexColors:true,roughness:.68})
- const mesh=new T.Mesh(mergeGeometries(parts),mat)
+ const mesh=new T.Mesh(bakePaint(g),mat)
  mesh.name=name
  mesh.castShadow=mesh.receiveShadow=!lit
  return mesh

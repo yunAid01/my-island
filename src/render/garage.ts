@@ -1,4 +1,5 @@
 import {capacity} from '../world/carpool.ts'
+import {collectiblePhoto} from './collectible-photo.ts'
 import {visitShop} from './shop-crew.ts'
 import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/garage.ts'
 
@@ -15,7 +16,8 @@ const art={
  tank:'<rect x="5" y="21" width="48" height="16" rx="8" fill="#768783"/><path d="M4 24L11 16H45L54 24ZM16 16V8H36L40 16Z" fill="#a5c682"/><path d="M39 11L61 7" stroke-width="5"/><g fill="#e2e2b1"><circle cx="15" cy="30" r="4"/><circle cx="29" cy="30" r="4"/><circle cx="43" cy="30" r="4"/></g>',
  dragon:'<path d="M14 18Q9 11 15 7L22 14M31 11Q35 1 40 3L39 15" fill="#ffe079"/><path d="M24 12L13 13L21 21Q20 42 43 37Q62 34 56 21L50 17L56 10L43 13Q33 8 24 12Z" fill="#69d9b2"/><path d="M14 23L3 17Q7 37 24 34M21 23L9 24" fill="#58b2b6"/><path d="M34 31Q41 33 48 30" stroke-width="2"/><path d="M30 20V22M46 20V22" stroke-width="4"/>'
 }
-const icon=(id:Vehicle)=>'<svg viewBox="0 0 64 44" fill="none" stroke="#30494a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art[id]+'</svg>'
+const svg=(id:Vehicle)=>'<svg viewBox="0 0 64 44" fill="none" stroke="#30494a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art[id]+'</svg>'
+const icon=(id:Vehicle)=>collectiblePhoto(id,svg(id))
 const css=`<style>
  #fishBook #openGarage{background:#daeee8;color:#185950;border:1px solid #bbded4;padding:7px 14px;margin-top:10px;display:flex;align-items:center;gap:8px;width:100%;font-weight:800;border-radius:13px}
  #openGarage svg{width:33px}#openGarage span{margin-left:auto;font-size:12px}
@@ -119,7 +121,7 @@ export function garage(ctx:Host){
  function button(host:HTMLElement){
   const entry=document.createElement('button'),id=current()
   entry.id='openGarage'
-  entry.innerHTML=icon(id??'bike')+'탈것 차고<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
+  entry.innerHTML=svg(id??'bike')+'탈것 차고<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }

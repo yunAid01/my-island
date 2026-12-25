@@ -232,5 +232,5 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   notes.listen(clue)
   show(clue,offer)
  }
- return {talk,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
+ return {talk,heard:(clue:Clue)=>notes.read().heard.includes(clue.key),step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
 }

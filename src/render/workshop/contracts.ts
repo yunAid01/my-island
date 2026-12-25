@@ -11,7 +11,7 @@ export type Host={
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
  onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
- now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean
+ now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly {x:number,z:number}[])=>void
 }
 export type WorkshopState=ReturnType<typeof settlement>
 export type CloseUp={label:string,run:()=>void}

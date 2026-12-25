@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {chromium} from 'playwright'
+import {createServer} from 'node:http'
+import {readFile,mkdir} from 'node:fs/promises'
+import {resolve} from 'node:path'
+import {town,townDoor} from '../src/world/new-town.ts'
+import {interior} from '../src/world/shop-interiors.ts'
+// The exchange, the mine and its shop: walk in, use the real buttons, look.
+// `node tools/new-town-check.mjs 1280` or `390` runs one screen size.
+const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
+const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
+stand(x,z){players[active].root.position.set(x,0,z)},home:()=>studio.state(),town:()=>!!newTown.ready()}; renderer.setAnimationLoop(frame)`
+assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
+const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+const server=createServer((req,res)=>{
+ if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)}
+ else{res.setHeader('Content-Type','text/html');res.end(html)}
+})
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+const base='http://127.0.0.1:'+server.address().port
+await mkdir('.local-only',{recursive:true})
+async function visit(browser,width,height){
+ const page=await browser.newPage({viewport:{width,height}}),errors=[]
+ page.setDefaultTimeout(30000)
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
+ await page.route('**/*',r=>/^blob:/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
+ await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000})))
+ await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
+ await page.waitForSelector('#game:visible',{timeout:120000});await page.waitForFunction(()=>!!window.review)
+ const home=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.review.home())))
+ const shot=name=>page.screenshot({path:'.local-only/town-'+name+'-'+width+'.png'})
+ const use=label=>page.waitForFunction(label=>{const u=document.querySelector('#use');return !u.hidden&&u.textContent.includes(label)},label)
+ const enter=async key=>{
+  const door=townDoor(key);await page.evaluate(({x,z})=>window.review.place(x,z,Math.PI),door);await use(town[key].enter)
+  await page.waitForTimeout(700);await shot('out-'+key)
+  await page.click('#use');await page.waitForSelector('#game.shop-open[data-shop='+key+']');await page.waitForTimeout(500);await shot('in-'+key)
+ }
+ const front=async(key,id)=>{const s=interior(key).stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.55]);await use(s.label);await page.click('#use')}
+ const leave=async()=>{await page.click('#shopExit');assert.equal(await page.locator('#game.shop-open').count(),0)}
+
+ await enter('exchange');await front('exchange','keeper');await page.waitForSelector('#exchangeMenu[open]')
+ for(let i=0;i<4;i++)await page.click('#exchangeMenu [data-step="1"]')
+ await page.click('#exchangeMenu [data-buy]')
+ let s=await home();assert.equal(s.shares.held[0],5);assert.ok(s.miles<9000)
+ await page.click('#exchangeMenu [data-span="1"]');await page.hover('#exchangeMenu canvas');await shot('exchange-menu')
+ await page.click('#exchangeMenu [data-sell]');s=await home();assert.equal(s.shares.held[0],0);assert.ok(s.miles<9000,'a quick round trip costs the fee')
+ await page.click('#exchangeMenu [data-close]');await leave()
+
+ await enter('mineshop');await front('mineshop','pick1');await page.waitForSelector('#mineMenu[open]')
+ await page.click('#mineMenu [data-pick="1"]');await page.click('#mineMenu [data-lamp]');s=await home();assert.deepEqual([s.mine.pick,s.mine.lamp],[1,true])
+ await shot('mine-menu');await page.click('#mineMenu [data-close]');await leave()
+
+ await enter('mine');await front('mine','vein8');await page.waitForTimeout(750);await shot('mining');await page.waitForTimeout(330);await shot('mining2')
+ await page.waitForFunction(()=>window.review.home().mine.veins[8]>0);await page.waitForTimeout(350);await shot('found')
+ s=await home();assert.ok(s.mine.ores.reduce((a,b)=>a+b)>=1)
+ await page.waitForTimeout(400);await page.click('#use');await page.waitForFunction(()=>document.querySelector('#shopHint').textContent.includes('다시 반짝'))
+ await leave();assert.ok(await page.locator('#mineBag').isHidden())
+
+ // Ore turns into miles at the counter.
+ const had=await home();await enter('mineshop');await front('mineshop','keeper');await page.waitForSelector('#mineMenu[open]')
+ const kind=had.mine.ores.findIndex((n,i)=>n&&i<5);if(kind>=0){await page.click('#mineMenu [data-all="'+kind+'"]');assert.ok((await home()).miles>had.miles)}
+ await page.click('#mineMenu [data-close]');await leave()
+ assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height+' ok')
+}
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+try{
+ const only=process.argv[2]
+ await Promise.all([[1280,720],[390,844]].filter(([w])=>!only||String(w)===only).map(v=>visit(browser,...v)))
+}finally{await browser.close();server.close()}
