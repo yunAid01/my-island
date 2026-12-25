@@ -179,7 +179,8 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   }catch(e){error(e)}
  }
  function flush(checkFirst=false){
-  if(external)return Promise.resolve()  if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
+  if(external)return Promise.resolve()
+  if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
   return running
  }
  function change(){
@@ -194,6 +195,29 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   await flush(!dirty)
  }
 
+ async function externalFarm<R extends {changed:boolean,profileRevision:number,home?:Settlement}>(send:(revision:number)=>Promise<R>){
+  if(external||locked||!request)throw Error('profile unavailable')
+  await flush()
+  if(dirty||!known||locked||external)throw Error('profile pending')
+  const prior=revision,version=editing
+  external=true
+  try{
+   const reply=await send(prior)
+   if(reply.changed){
+    if(locked||dirty||!reply.home||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
+    refreshSettlement(state.home,settlement(JSON.stringify(reply.home)))
+    revision=reply.profileRevision;cache();report('saved')
+   }else if(reply.profileRevision!==prior){conflict();throw Error('profile changed')}
+   return reply
+  }catch(e){known=false;conflict();throw e}
+  finally{external=false}
+ }
+ const transactHome=externalHome({
+  prepare:async spot=>{if(!request||locked||external)return false;state.spot=spot;change();await flush();return known&&!dirty&&!locked&&!external},
+  start:()=>{external=true;return {revision,editing}},
+  commit:(before,reply)=>{if(locked||dirty||editing!==before.editing||reply.profileRevision!==revision+1||revision!==before.revision)return false;refreshSettlement(state.home,settlement(JSON.stringify(reply.home)));revision=reply.profileRevision;cache();report('saved');return true},
+  conflict,finish:()=>{external=false}
+ })
  return {state,flush,change,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
 export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
