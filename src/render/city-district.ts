@@ -310,10 +310,14 @@ function streetLife(k:Kit){
 
 // Surface grain on everything at ground level: fine aggregate in the asphalt
 // and paving, broad weathering blotches, fading out where pixels get coarse.
-function grain<M extends T.Material>(m:M){
+function grain<M extends T.Material>(m:M,cutawayEnabled:boolean){
  const cut=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{
   cut.call(m,s,r)
+  if(!cutawayEnabled){
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCutWorld;').replace('#include <project_vertex>','#include <project_vertex>\nvCutWorld=(modelMatrix*vec4(transformed,1.)).xyz;')
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCutWorld;')
+  }
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nfloat grainH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat grainN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(grainH(i),grainH(i+vec2(1,0)),f.x),mix(grainH(i+vec2(0,1)),grainH(i+vec2(1,1)),f.x),f.y);}')
    .replace('#include <color_fragment>',`#include <color_fragment>
    if(vCutWorld.y<.2){
@@ -322,7 +326,7 @@ function grain<M extends T.Material>(m:M){
     diffuseColor.rgb*=1.+g;
    }`)
  }
- m.customProgramCacheKey=()=>'city-cutaway-grain'
+ m.customProgramCacheKey=()=>cutawayEnabled?'city-cutaway-grain-edge':'city-street-grain'
  return m
 }
 
@@ -331,8 +335,11 @@ export function cityDistrict(scene:T.Scene){
  const k=kit()
  const shade:Blob[]=[]
  ground(k,shade);station(k,root,shade);streetLife(k)
- const streets=cityStreets(k,root)
- root.add(k.mesh('city-ground',grain(cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78})))))
+ // Road markings, small signal heads and street fixtures must stay solid.
+ // Only tall scenery uses an occlusion window, so signs do not dissolve into speckles.
+ const streetKit=kit(),streets=cityStreets(streetKit,root)
+ root.add(streetKit.mesh('city-street-solid',grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}),false)))
+ root.add(k.mesh('city-ground',grain(cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78})),true)))
  root.add(contactShade(shade))
  cityBuildings(root,cityBlocks)
  const frontage=cityFrontage(root,cityBlocks)

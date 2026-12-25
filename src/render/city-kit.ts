@@ -73,8 +73,8 @@ export function cutaway<M extends T.Material>(m:M){
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCutWorld;')
    .replace('#include <project_vertex>','#include <project_vertex>\nvCutWorld=(modelMatrix*vec4(transformed,1.)).xyz;')
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCutWorld;uniform vec3 cutPlayer;uniform vec3 cutEye;uniform float cutRadius;')
-   .replace('void main() {','void main() {\n{vec3 a=cutEye,b=cutPlayer+vec3(0.,1.,0.),ab=b-a;float t=clamp(dot(vCutWorld-a,ab)/dot(ab,ab),0.,1.);\nfloat d=length(vCutWorld-(a+ab*t));float keep=smoothstep(cutRadius*.7,cutRadius,d);\nfloat n=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);\nif(t<.93&&vCutWorld.y>.35&&n>keep)discard;}')
+   .replace('void main() {','void main() {\n{vec3 a=cutEye,b=cutPlayer+vec3(0.,1.,0.),ab=b-a;float t=clamp(dot(vCutWorld-a,ab)/dot(ab,ab),0.,1.);\nfloat d=length(vCutWorld-(a+ab*t));float keep=smoothstep(cutRadius*.94,cutRadius,d);\nvec2 px=mod(floor(gl_FragCoord.xy),2.);float n=(2.*px.x+3.*px.y-4.*px.x*px.y+.5)/4.;\nif(t<.93&&vCutWorld.y>.35&&n>keep)discard;}')
  }
- m.customProgramCacheKey=()=>'city-cutaway'
+ m.customProgramCacheKey=()=>'city-cutaway-edge'
  return m
 }
