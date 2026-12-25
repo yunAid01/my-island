@@ -1,7 +1,7 @@
 import type {islandForest} from '../island-forest.ts'
 import {type Region} from '../../world/terrain.ts'
 import type * as T from 'three'
-import {type sharedGarden} from '../garden-sync.ts'
+import {type sharedGarden} from '../farming/garden-sync.ts'
 import type {Walk} from '../autowalk.ts'
 import type {settlement} from '../../world/settlement.ts'
 export type Host={

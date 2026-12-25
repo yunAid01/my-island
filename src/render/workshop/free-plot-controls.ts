@@ -1,6 +1,6 @@
-import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/free-farm.ts'
-import type {Task} from '../../world/meadow.ts'
-import {farmContact} from '../../world/farm-motion.ts'
+import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
+import type {Task} from '../../world/farming/meadow.ts'
+import {farmContact} from '../../world/farming/farm-motion.ts'
 import type {Host,WorkshopState} from './contracts.ts'
 import {freePage} from './panel-content.ts'
 
