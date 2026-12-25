@@ -655,7 +655,7 @@ function frame(){
  const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
  const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
- residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot)
+ residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot,!!onStage&&!shot)
  const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>scenery(x,z)||id==='home'&&waterparkSwimming(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
  movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
