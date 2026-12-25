@@ -16,14 +16,14 @@
 2. 각 작업자는 `git worktree add --detach <개별 경로> <기준 SHA>`로 작업 공간을 분리한다. 다른 작업자의 파일과 브랜치를 수정하지 않는다.
 3. 자기 변경에 맞는 테스트를 먼저 수행하고 `npm run verify:ai` 전체 통과 후 작은 로컬 커밋 SHA, 변경 범위·검수 증거·미검증 사항을 전달한다.
 4. 통합 담당자만 기준과 최신 로컬 변경을 확인하고 `git cherry-pick <검수된 커밋 SHA>`로 통합한다. 충돌을 임의로 덮지 않고 영향을 확인한 뒤 통합본에서 `npm run verify:ai`를 다시 실행한다.
-5. 배포 보류 중에는 검수가 끝나도 원격 push·PR·프리뷰·운영 배포를 하지 않는다. 사용자 재개 승인과 기존 검수/배포 조건이 모두 충족된 경우에만 통합 담당자가 일반 push를 한다(force-push 금지).
+5. push·PR·배포 가능 여부는 AGENTS.md 맨 위의 배포 상태를 따른다. `허용`이고 기존 검수/배포 조건이 모두 충족된 경우에만 통합 담당자가 일반 push를 한다(force-push 금지).
 
 공통 작업 규칙은 AGENTS.md 하나다. 루트 CLAUDE.md와 GEMINI.md는 이를 자동으로 불러오고, 이 구조도와 다른 문서는 필요한 항목만 연다. 공식 지원 문법: [Claude Code imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), [Gemini CLI imports](https://geminicli.com/docs/cli/gemini-md/#modularize-context-with-imports).
 
 ## 검수 루프 (무료 로컬)
 
-- Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
-- `npm run verify:ai`: 같은 네 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
+- Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 린트 → 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
+- `npm run verify:ai`: 같은 다섯 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
 - `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 20% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
 - `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
 - `npm run verify:visual -- baseline` 후 변경본에서 `npm run verify:visual -- candidate baseline`: PC 1280×720/모바일 390×844, 낮/밤 광장과 도감 화면의 실제 게임 픽셀 차이와 결함 후보 이미지 비교. 기준 시간, 난수, 애니메이션 프레임, 화질을 고정한다. 기준과 후보는 같은 컴퓨터·브라우저로 찍고 변경을 직접 검토한다. 결과는 .local-only/visual-review이며 저장소나 운영 서버에 보내지 않는다. 차이 >0.5%는 리뷰 표시, 의도된 변경도 있을 수 있으므로 자동으로 기준 업데이트하지 않는다.
@@ -61,7 +61,7 @@
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
 | 장기 스토리·출석 | src/world/{island-chronicle,hourly-quests}.ts, attendance.js, life-calendar.js, quest-save.js | src/render/{tale-book,life-calendar,quest-book}.ts | tests/{island-chronicle,quest-variety}.test.mjs, tools/{chronicle-check,life-calendar-check}.mjs |
-| 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | tests/{production-smoke,server-runtime}.test.mjs, 배포 전후 API 상태 확인 |
+| 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | docs/release-runbook.md, tests/{production-smoke,server-runtime,ai-rules}.test.mjs, 배포 전후 API 상태 확인 |
 
 공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
 
@@ -69,7 +69,7 @@
 
 도메인별 E2E를 기존 전체 검사와 분리된 선택 검증으로 먼저 만든다. 전체 검사 자체는 유지한다. GPU 비교는 고정 시간·화면 크기·카메라에서 실제 A/B를 실행한 뒤 조명/후처리별 성능 수치를 결정한다. 작은 반복 메시 인라인 포맷 유지, 큰 랜드마크 한 개로 GLB 지연 로딩을 실험하며 비공개 게임 로딩/저장 호환성 확인. 유료 멀티모달 API·유료 러너·컨테이너 서비스는 도입하지 않는다.
 
-- 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 	ools/atelier/park-roof-glb.py, 압축 	ools/atelier/pack-native-park-roof.mjs, 검사 	ests/render/park-roof-native.test.mjs. 상세 수치는 docs/garden-roof-native-pilot.md 참고.
+- 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 tools/atelier/park-roof-glb.py, 압축 tools/atelier/pack-native-park-roof.mjs, 검사 tests/render/park-roof-native.test.mjs. 상세 수치는 docs/garden-roof-native-pilot.md 참고.
 
 ## 기능 추가 전 3분 점검 — 실제 파일 지도와 이름 규칙
 
@@ -80,6 +80,6 @@
 
 ## 운영 안정성 및 확장 순서
 
-- PR: 타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않는다. 새 유료 러너/API/별도 서버 없음.
+- PR: 린트·타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않고 [배포·되돌리기 절차](release-runbook.md)를 따른다. 새 유료 러너/API/별도 서버 없음.
 - 실측 #39 기준: src 524개 약 4.14MB, src/main.ts 961줄(렌더러 조립 추출 전), tools/check.mjs 619줄. 우선순위는 main.ts에서 부트스트랩·HUD·입력·씬 전환·프레임을 안전한 단위로 추출, 기존 E2E를 도메인별로 독립화, 반복 에셋 공유와 지연 초기화/메모리·번들 실측이다. 기존 전체 게임의 경로·저장 ID·입장 인증·그림자·저사양 티어를 변경 없이 보존한다. 안전한 조립 분리와 새로운 기능은 같은 커밋에서 섞지 않는다.
 - 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art-direction.md` 단일 원본을 따른다.
