@@ -115,13 +115,28 @@ function garment(body:T.Group,s:Spec){
  g.mesh(body,'folk-outfit')
 }
 
+// A soft relaxed hand. Fingers are round-ended and grow out of a small palm,
+// curling a little forward, and the thumb rests just apart from them.
+function palm(a:ReturnType<typeof sculpture>,side:number){
+ const x=.13*side,y=-.066,z=.085
+ const finger=(u:number,top:number,tip:number,r:number,from:number,to:number,lean=0)=>a.rings(skin,[0,.045,.14,.34,.75,.95,1].map((k,i)=>{
+  const v=tip+(top-tip)*k,w=r*[.42,.76,.96,1.04,1,.9,.5][i]!
+  return [v,w,w*1.08,u+lean*(1-k),from+(to-from)*(1-k)**1.5]
+ }),12)
+ a.rings(skin,[[y-.052,.05,.036,x,z+.006],[y-.04,.071,.05,x,z+.004],[y-.005,.079,.058,x,z],[y+.035,.075,.06,x-.006*side,z-.01],[y+.068,.055,.05,x-.016*side,z-.03],[y+.085,.02,.02,x-.02*side,z-.035]],18,.92)
+ for(let i=0;i<4;i++){
+  const off=(i-1.5)*.0365*side,long=[.86,1,.96,.76][i]!
+  finger(x+off,y-.012,y-.05-.06*long,.0235,z+.006,z+.034,off*.12)
+ }
+ finger(x-.066*side,y+.03,y-.052,.0235,z+.012,z+.056,-.014*side)
+}
+
 function limb(root:T.Group,body:T.Group,s:Spec,side:number){
  const k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(cloth),sleeve=s.sleeve??s.top
  a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
  a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- a.bead(skin,.13*side,-.066,.085,.088,.092,.094)
- a.bead(skin,.097*side,-.013,.154,.044,.045,.045)
+ palm(a,side)
  // Puffed sleeves stand up from the shoulder; a strong arm bulges twice.
  if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
  if(s.pose==='squat'){a.bead(skin,.05*side,-.02,.012,.13,.135,.125);a.bead(skin,.105*side,-.07,.05,.1,.095,.1)}

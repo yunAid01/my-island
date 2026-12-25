@@ -148,7 +148,7 @@ export function sandForestProp(face:FolkFace,body:T.Group,hand:T.Group){
  }else if(face==='warden'){
   prop.name='folk-staff'
   add(new T.CylinderGeometry(.024,.03,2.1,9),wood,0,.35,0)
-  const green=new T.MeshStandardMaterial({color:0x57b566,roughness:.55,flatShading:true})
+  const green=new T.MeshStandardMaterial({color:0x57b566,roughness:.55})
   add(new T.OctahedronGeometry(.13),green,0,1.55,0).scale.set(.9,1.55,.55)
   for(const s of [-1,1]){const l=add(new T.SphereGeometry(.09,10,8),green,s*.09,1.33,0);l.scale.set(1,.45,.3);l.rotation.z=s*.6}
   prop.position.set(-.05,0,.07);hand.add(prop)
