@@ -29,21 +29,21 @@ function view(event:EventId,entry:Entry|undefined,hobby:Hobby|undefined,now:numb
   return step===0?offer('쉬어 가는 날','오늘은 휴식의 날! 잠깐 쉬었다 가실래요?',[choice('relax','좋아, 쉬자')]):
    offer('쉬어 가는 날','그럼 같이 차 한 잔 마시자. 아래 차 마시기를 눌러 줘.',[])
  }
- if(step===2)return finish(event,step,'작은 걱정','내 얘기 기억해 줘서 고마워. 마음이 편해졌어.')
+ if(step===2)return finish(event,step,'작은 걱정',entry?.choice==='soldout'?'옆에 거도 맛있던데. 그거 먹어바.':'구래구래 잘했네.')
  if(step===1&&entry){
   if(!fresh(entry.at,now))step=0
   else if(relationshipDay(now)<=relationshipDay(entry.at))return
-  else return offer('작은 걱정',(relationshipDay(now)-relationshipDay(entry.at)===1?'어제':'저번에')+' 케이크 예약 고민 얘기했었지? 기억나?',[choice('checkin','마음이 좀 편해졌어?')])
+  else return offer('작은 걱정',(relationshipDay(now)-relationshipDay(entry.at)===1?'어제':'저번에')+' 케이크 그거 머래? 남아 있대?',[choice('success','예약했어!'),choice('soldout','품절이었어')])
  }
- return offer('작은 걱정','예약할 케이크를 고르는데 자꾸 고민되네. 괜히 부담스러워서…',[choice('support','천천히 골라도 괜찮아')])
+ return offer('작은 걱정','머야, 고민 있으면 말해 봐. 그냥 같이 생각하자.',[choice('worry','한정 케이크 예약할까 고민돼')])
 }
 export function residentEventState(raw:unknown={}){
  const records:State={}
  // Fixed four actors and four known event keys: no names, chat or arbitrary payload.
  if(raw&&typeof raw==='object')for(const actor of ['0','1','2','3'])for(const event of Object.values(ids)){
   const key=actor+'/'+event,v=(raw as State)[key]
-  if(v&&Number.isInteger(v.step)&&v.step>=1&&v.step<=2&&validTime(v.at))
-   records[key]={step:v.step,at:v.at,...(event==='S01'&&['plaza','shore'].includes(v.choice??'')?{choice:v.choice,...(['tomorrow','weekend'].includes(v.when??'')?{when:v.when}:{})}:{})}
+  if(v&&Number.isInteger(v.step)&&v.step>=1&&v.step<=2&&validTime(v.at)&&(event!=='H01'||(v.step===1?v.choice==='worry':['success','soldout'].includes(v.choice??''))))
+   records[key]={step:v.step,at:v.at,...(event==='S01'&&['plaza','shore'].includes(v.choice??'')?{choice:v.choice,...(['tomorrow','weekend'].includes(v.when??'')?{when:v.when}:{})}:event==='H01'?{choice:v.choice}:{})}
  }
  const key=(actor:string,event:EventId)=>actor+'/'+event
  const offer=(actor:string,resident:string,hobby:Hobby|undefined,now:number)=>{
@@ -55,7 +55,7 @@ export function residentEventState(raw:unknown={}){
    if(!actorValid(actor)||!validTime(now)||!Object.values(ids).includes(event))return false
    const k=key(actor,event),current=view(event,records[k],hobby,now)
    if(!current||!current.choices.some(c=>c.id===pick))return false
-   records[k]={step:current.step+1,at:now,...(event==='S01'?{choice:current.step===0?pick:records[k]?.choice,...(current.step===1?{when:pick}:{})}:{})}
+   records[k]={step:current.step+1,at:now,...(event==='S01'?{choice:current.step===0?pick:records[k]?.choice,...(current.step===1?{when:pick}:{})}:event==='H01'?{choice:pick}:{})}
    return true
   },
   sharedTea(actor:string,resident:string,now:number){

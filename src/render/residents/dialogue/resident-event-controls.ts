@@ -24,7 +24,7 @@ export function residentEventControls(){
    box.append(summary,message,choices);actions.append(box)
    function draw(){
     const offer=state.offer(key,id,hobby,Date.now())
-    if(!offer){summary.textContent='다음 만남 기다리기';message.textContent='고마워. 다음 날 또 만나!';choices.replaceChildren();return}
+    if(!offer){summary.textContent='다음 만남 기다리기';message.textContent='일단 물어봐바. 괜찮아, 내일 또 얘기하자!';choices.replaceChildren();return}
     box.hidden=false
     summary.textContent=offer.title+(offer.completed?' · 완료':'')
     message.textContent=offer.line;choices.replaceChildren()
