@@ -457,6 +457,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
  }
  function shot(){
+  if(visitors.listening())return {point:visitors.point,view:visitors.view,groupShot:visitors.wide(),wide:true}
   if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
   if(ear.open()&&scenePoint&&sceneView)return {point:scenePoint,view:sceneView,groupShot:false,wide:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}

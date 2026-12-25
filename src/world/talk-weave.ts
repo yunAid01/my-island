@@ -1,6 +1,7 @@
 import type {Remark} from './resident-chatter.ts'
 import {homeCaught,homeClosers,homeGossip,homeMoments,homeReplies,homeScenes,homeStories} from './home-talk.ts'
-import {isleTalk,toElder} from './isle-talk.ts'
+import {isleTalk,toElder,type IsleBook} from './isle-talk.ts'
+import {bottaTalk,type BottaBook,type Topic} from './botta-talk.ts'
 import type {Region} from './terrain.ts'
 
 // Puts a conversation together from the moment (hour, season, weather, what
@@ -8,6 +9,8 @@ import type {Region} from './terrain.ts'
 // and a parting line. Whatever was heard lately is left out, so the same talk
 // only returns after everything else has had its turn.
 export type Moment={hour:'morning'|'day'|'sunset'|'night',season:'봄'|'여름'|'가을'|'겨울',weekend:boolean,storm?:boolean,again?:boolean,news?:{kind:'travel'|'fish'|'harvest'|'monster',island?:string}}
+// 보따 live on the main island but keep a book of their own.
+export type Circle=Region|'botta'
 export type Memory={heard:string[]}
 const moods={'*':'laugh','~':'shy','_':'gloom','^':'shine'} as const
 export function readScene(scene:string):Remark[]{
@@ -41,20 +44,22 @@ function occasion(now:Moment,home:boolean,random:()=>number,among:boolean){
  return now.hour
 }
 const pick=(lines:readonly string[]|string,id:string,memory:Memory,random:()=>number)=>typeof lines==='string'?lines:choose(lines,(_,i)=>id+i,memory,random)!
-function small(id:Region,who:number,now:Moment,memory:Memory,random:()=>number,among=false){
+function small(id:Circle,who:number,now:Moment,memory:Memory,random:()=>number,among=false){
  const place=now.news?.island??'먼 섬'
- if(among&&now.news&&random()<.4)return id==='home'?homeGossip[now.news.kind][who]!.replace('{섬}',place):isleTalk[id].gossip[who]!
+ if(among&&now.news&&random()<.4)return id==='home'?homeGossip[now.news.kind][who]!.replace('{섬}',place):pick(bookOf(id).gossip[who]!,id+'.g.'+who+'.',memory,random)
  const kind=occasion(now,id==='home',random,among)
- const lines=id==='home'?homeMoments[kind]![who]!:isleTalk[id].moments[kind as keyof typeof isleTalk.lava.moments][who]!
+ const lines=id==='home'?homeMoments[kind]![who]!:bookOf(id).moments[kind as keyof typeof isleTalk.lava.moments][who]!
  return pick(lines,id+'.m.'+kind+who+'.',memory,random).replace('{섬}',place)
 }
-const reply=(id:Region,who:number,to:number,memory:Memory,random:()=>number)=>toElder[id]?.elder===to&&toElder[id]!.lines[who]||pick(id==='home'?homeReplies[who]!:isleTalk[id].replies[who]!,id+'.r.'+who+'.',memory,random)
-const noticed=(id:Region,who:number,memory:Memory,random:()=>number)=>pick(id==='home'?homeCaught[who]!:isleTalk[id].caught[who]!,id+'.x.'+who+'.',memory,random)
+const bookOf=(id:Exclude<Circle,'home'>):BottaBook|IsleBook=>id==='botta'?bottaTalk:isleTalk[id]
+const elderOf=(id:Circle)=>id==='botta'?undefined:toElder[id]
+const reply=(id:Circle,who:number,to:number,memory:Memory,random:()=>number)=>elderOf(id)?.elder===to&&elderOf(id)!.lines[who]||pick(id==='home'?homeReplies[who]!:bookOf(id).replies[who]!,id+'.r.'+who+'.',memory,random)
+const noticed=(id:Circle,who:number,memory:Memory,random:()=>number)=>pick(id==='home'?homeCaught[who]!:bookOf(id).caught[who]!,id+'.x.'+who+'.',memory,random)
 
 // Friends overheard together. `place` picks scenes that only fit one spot.
-export function overhearing(id:Region,members:readonly number[],now:Moment,memory:Memory,random=Math.random,place=''):readonly Remark[]{
+export function overhearing(id:Circle,members:readonly number[],now:Moment,memory:Memory,random=Math.random,place=''):readonly Remark[]{
  const pair=[...members].sort((a,b)=>a-b),key=pair.join('-')
- const book:Record<string,readonly string[]>=id==='home'?homeScenes:isleTalk[id].scenes
+ const book:Record<string,readonly string[]>=id==='home'?homeScenes:bookOf(id).scenes
  const pool=[...(place?book[key+'-'+place]??[]:[]),...(book[key]??[])]
  const scene=choose(place&&random()<.7?pool.slice(0,book[key+'-'+place]?.length||pool.length):pool,text=>id+'.s.'+text.slice(0,18),memory,random)
  if(!scene)return []
@@ -72,8 +77,20 @@ export function overhearing(id:Region,members:readonly number[],now:Moment,memor
  return lines
 }
 // One neighbour telling the player something: a word about now, then a story.
-export function telling(id:Region,who:number,now:Moment,memory:Memory,random=Math.random):readonly string[]{
- const pool=id==='home'?homeStories[who]!:isleTalk[id].stories[who]!
+export function telling(id:Circle,who:number,now:Moment,memory:Memory,random=Math.random):readonly string[]{
+ const pool=id==='home'?homeStories[who]!:bookOf(id).stories[who]!
  const story=choose(pool,text=>id+'.t.'+text.slice(0,18),memory,random)!.split('|')
  return random()<.7||now.storm?[small(id,who,now,memory,random),...story]:story
+}
+// Three things to ask one of 보따, different ones on every visit.
+export function topics(who:number,own:readonly Topic[],memory:Memory,random=Math.random):readonly Topic[]{
+ const code=(t:Topic)=>'botta.q.'+who+t[0]
+ // A first visit opens with the three questions everyone knows them by.
+ if(own.every(t=>!memory.heard.includes(code(t)))){memory.heard.push(...own.map(code));return own}
+ const left=[...own,...bottaTalk.topics[who]!],chosen:Topic[]=[]
+ while(chosen.length<3){
+  const next=choose(left,code,memory,random)!
+  chosen.push(next);left.splice(left.indexOf(next),1)
+ }
+ return chosen
 }
