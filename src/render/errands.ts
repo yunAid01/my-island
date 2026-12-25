@@ -6,6 +6,8 @@ import {braceMonster} from './monster.ts'
 import {company,local} from './community.ts'
 import {travelDialogue} from './travel-dialogue.ts'
 import {groupTalk,personalTalk} from './travel-talk-now.ts'
+import {tellNews} from '../world/residents/dialogue/island-news.ts'
+import {names} from '../world/terrain.ts'
 import {healthOf} from './wild-health.ts'
 import {clueFor} from '../world/island-tale.ts'
 import type {Profile} from './profile.ts'
@@ -36,6 +38,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    key=current;swing=-10
    if(chat.open())chat.close()
    overheardAt.clear()
+   if(id!=='home')tellNews({kind:'travel',island:names[ids.indexOf(id)]!})
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
    for(const d of drops)scene.remove(d.model)
@@ -66,7 +69,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(!clue)return letter(who,npc.name)
    const story=()=>book.talk(clue,letter(who,npc.name)),pair=npc.chat
    if(pair&&overheardAt.get(pair.members.join())!==pair.cycle)return {label:pair.members.map(i=>pair.names[i]).join(' · ')+' 대화 살짝 엿듣기',run:()=>{
-    const lines=groupTalk(id as Exclude<Region,'home'>,pair.members,pair.cycle,t)
+    const lines=groupTalk(id,pair.members,pair.cycle,t)
     if(!lines.length)return story()
     overheardAt.set(pair.members.join(),pair.cycle)
     chat.start({names:pair.names,members:pair.members,lines,reset})
@@ -74,7 +77,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    // The island's own story comes first; from then on it is one button away.
    if(!book.heard(clue))return {label:npc.name+' · 이야기 듣기',run:story}
    return {label:npc.name+' · 이야기 나누기',run:()=>{
-    const said=personalTalk(id as Exclude<Region,'home'>,npc.index,t)
+    const said=personalTalk(id,npc.index,t)
     if(!said)return story()
     const asked=letter(who,npc.name)
     chat.start({names:Array.from({length:4},()=>npc.name),members:[npc.index],lines:said.map(text=>({who:npc.index,text})),reset,leave:'그만 듣기',last:'또 만나!',
@@ -92,6 +95,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    braceMonster(npc.model)
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
    if(health.hit(fieldPower(s,tool))>0)return
+   tellNews({kind:'monster'})
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.
    hidden.set(npc.model,t+50)
@@ -110,5 +114,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'});else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'});book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }

@@ -43,7 +43,12 @@ ${talk} button:focus-visible{outline:3px solid #f0a23a;outline-offset:2px}
 /* Overheard friends: the whole drop is the button, and the speaker's own colour is on the tag. */
 #earTalk#earTalk{cursor:pointer;outline:none!important}
 #earTalk#earTalk #earName{background:var(--voice)}
-#earTalk#earTalk .away{display:block;margin:0 auto;background:${cream}!important;color:${ink};min-height:40px;padding:8px 18px;font-size:14px}
+#earTalk#earTalk .turn{align-self:flex-end;padding:3px 11px;border-radius:12px;background:${stone};color:#8a7359;font-size:12px;font-weight:750}
+#earTalk#earTalk .pages{display:flex;flex-wrap:wrap;gap:8px;padding:0 6px}
+#earTalk#earTalk .pages button{flex:1 1 auto;background:${cream}!important;color:${ink};min-height:42px;padding:8px 15px;font-size:14px}
+#earTalk#earTalk .pages .on{background:${leaf}!important;color:#fffbe8}
+#earTalk#earTalk .pages .more{background:${sun}!important}
+.pages .back:disabled,.neighborActions .back:disabled,#guideTalk .back:disabled{opacity:.45}
 ${cards}{background:${cream}!important;color:${ink}!important;border:0!important;border-radius:62px 58px 66px 56px/52px 58px 50px 60px!important;box-shadow:0 5px 0 #d8c096,0 18px 44px #12302e4d!important}
 #bottaVisit#bottaVisit{width:min(560px,94vw);padding:18px 34px 22px;overflow:visible}
 #bottaVisit#bottaVisit .clapper{margin-top:-36px}

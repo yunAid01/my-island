@@ -1,5 +1,6 @@
 import {islandStorage} from '../../island-storage.ts'
 import {relationshipLedger,relationshipDay,recordGreeting,priorGreeting,type Greetings} from '../../../world/residents/dialogue/resident-relations.ts'
+import {groupTalk} from '../../travel-talk-now.ts'
 import {overheard} from '../../../world/residents/dialogue/resident-chatter.ts'
 const relationKey='kkuik.resident-pairs.v1',greetingKey='kkuik.resident-greetings.v1'
 function read(key:string):unknown{
@@ -17,7 +18,13 @@ export function residentConnections(){
  const stage=(group:readonly number[])=>group.length===2?ledger.stage(group[0]!,group[1]!):3
  return {
   stage,
-  listen(group:readonly number[],cycle:number){
+  // Pairs who hardly know each other keep to polite words. Once they are
+  // friends the big book opens, with these short scripts still among it.
+  listen(group:readonly number[],cycle:number,seconds=0,place?:string){
+   if(stage(group)>=3&&(place||Math.random()>.16)){
+    const talk=groupTalk('home',group,cycle,seconds,place)
+    if(talk.length)return talk
+   }
    const key=[...group].sort().join('-');let lines=overheard(group,cycle,stage(group))
    const signature=()=>lines.slice(0,-1).map(line=>line.text).join('|')
    if(lastTalk.get(key)===signature())lines=overheard(group,cycle,stage(group),1)

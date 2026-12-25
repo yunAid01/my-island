@@ -51,3 +51,23 @@ test('world-scoped browser records survive controller replacement and avoid repe
   assert.equal(residentConnections().stage(group[0].members),0)
  }finally{globalThis.localStorage=old;selectGuestStorage(0,'kkuik')}
 })
+test('strangers stay polite, and the big book opens once a pair are friends',async()=>{
+ const {residentConnections}=await import('../../../../src/render/residents/dialogue/resident-connections.ts')
+ const {talkReady}=await import('../../../../src/render/travel-talk-now.ts')
+ const {overheard}=await import('../../../../src/world/residents/dialogue/resident-chatter.ts')
+ const {homeScenes}=await import('../../../../src/world/residents/dialogue/home-scenes.ts')
+ const {readScene}=await import('../../../../src/world/travel-talk.ts')
+ await talkReady()
+ const old=globalThis.localStorage,cache=new Map()
+ globalThis.localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
+ try{
+  const c=residentConnections(),book=new Set(homeScenes['0-3'].map(s=>readScene(s)[0].text)),day=864e5
+  const polite=new Set([0,1].flatMap(n=>overheard([0,3],7,0,n)).map(l=>l.text))
+  for(let i=0;i<20;i++)assert.ok(c.listen([0,3],7).every(l=>polite.has(l.text)))
+  for(let i=0;i<3;i++)c.observe([{members:[0,3]}],1700000000000+i*day)
+  assert.equal(c.stage([0,3]),3)
+  const heard=Array.from({length:60},()=>c.listen([0,3],7))
+  assert.ok(heard.filter(lines=>lines.some(l=>book.has(l.text))).length>30)
+  assert.ok(heard.every(lines=>lines.length&&lines.every(l=>[0,3].includes(l.who))))
+ }finally{globalThis.localStorage=old}
+})
