@@ -39,5 +39,5 @@ export function dragonCare(){
   const crouch=play?pulse(age,.1,.1)+pulse(age,.69,.13)+.7*pulse(age,1.2,.14):0
   return {age,nuzzle,heart,star,approach,chew,hop,crouch}
  }
- return {react,advance}
+ return {react,advance,busy:()=>action!==undefined}
 }

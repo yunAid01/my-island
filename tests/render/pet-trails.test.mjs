@@ -55,3 +55,40 @@ test('casting pauses only the angler’s pets, even if the other player arrives 
   teams[active].pets.forEach((p,i)=>assert.ok(p.steps>atCast[i]+1,'the angler can walk away after fishing'))
  }
 })
+
+test('idle companions greet and reply without changing trail, then movement and explicit activities take priority',()=>{
+ const roots=[new Group(),new Group()],seen=[[],[]],petModels=roots.map((root,i)=>({root,move(_t,distance,_dt,pose){seen[i].push({distance,pose})}}))
+ roots[1].name='dragon';let ready=true;petModels[1].socialReady=()=>ready
+ let distance=0,offset=0
+ const teams=[{pets:petModels,follow:()=>[{x:offset+1.1,y:0,z:0,yaw:0,distance},{x:offset+2.5,y:0,z:0,yaw:0,distance}]}]
+ const owner=new Group(),players=[{root:owner}],frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}
+ const step=(n=1)=>{for(let j=0;j<n;j++){frame.t+=frame.dt;movePetTeams(teams,players,frame)}}
+ step(315)
+ assert.ok(seen[0].some(c=>c.pose),'first pet asks to play')
+ assert.ok(Math.abs(roots[0].rotation.y-Math.PI/2)<.1,'first pet faces companion')
+ assert.ok(Math.abs(roots[1].rotation.y+Math.PI/2)<.1,'companion turns to answer')
+ step(55);assert.ok(seen[1].some(c=>c.pose),'dragon answers after partner')
+ assert.deepEqual(roots.map(r=>r.position.toArray()),[[1.1,.008,0],[2.5,.008,0]])
+ owner.position.x+=.08;offset=.08;distance=.08;step();assert.equal(seen[0].at(-1).pose,undefined);assert.equal(seen[1].at(-1).pose,undefined)
+ distance=0;frame.casting=true;step(400);assert.equal(seen[0].at(-1).pose,undefined)
+ frame.casting=false;ready=false;step(350);assert.equal(seen[1].at(-1).pose,undefined,'explicit care or fly mode suppresses dragon social cue')
+ frame.staying=r=>r===roots[0];const calls=seen[0].length;step(360);assert.equal(seen[0].length,calls,'nursery pet is not animated by following team')
+ frame.staying=undefined;frame.dance=()=>({explicit:true});step();assert.deepEqual(seen[0].at(-1).pose,{explicit:true});assert.deepEqual(seen[1].at(-1).pose,{explicit:true})
+})
+
+test('the actual Boksul and YongYong rigs give staggered paw gestures while staying on their original spots',async()=>{
+ const {Scene}=await import('three'),{petModel}=await import('../../src/render/pet-model.ts')
+ const scene=new Scene(),boksul=petModel(scene,'boksul'),dragon=petModel(scene,'dragon'),owner=new Group()
+ const teams=[{pets:[boksul,dragon],follow:()=>[{x:1.1,y:0,z:0,yaw:0,distance:0},{x:2.5,y:0,z:0,yaw:0,distance:0}]}]
+ const frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}
+ let boksulWave=0,dragonWave=0
+ const arm=boksul.root.getObjectByName('left-arm'),wing=dragon.root.getObjectByName('wing-right')
+ for(let i=0;i<390;i++){
+  frame.t+=frame.dt;movePetTeams(teams,[{root:owner}],frame)
+  if(frame.t>4.65&&frame.t<5.35)boksulWave=Math.max(boksulWave,Math.abs(arm.rotation.x))
+  if(frame.t>5.45&&frame.t<6.35)dragonWave=Math.max(dragonWave,Math.abs(wing.rotation.x))
+ }
+ assert.ok(boksulWave>.75,'the actual existing paw moves');assert.ok(dragonWave>.45,'the actual dragon shoulder replies')
+ assert.deepEqual(boksul.root.position.toArray(),[1.1,.008,0]);assert.deepEqual(dragon.root.position.toArray(),[2.5,.008,0])
+ dragon.mode('fly');assert.equal(dragon.socialReady(),false);dragon.mode('walk');dragon.react('pet');assert.equal(dragon.socialReady(),false)
+})
