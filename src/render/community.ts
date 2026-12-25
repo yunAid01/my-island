@@ -3,6 +3,7 @@ import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
 import {dwelling} from './dwellings.ts'
 import {resident} from './residents.ts'
+import {islandFolk} from './island-folk.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
 import {neighborCottage} from './neighbor-cottage.ts'
@@ -47,7 +48,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    }
    // Home residents use the interactive human rigs in neighbors.ts.
    if(id==='home')return null
-   perform=resident(model,id,i)
+   perform=islandFolk(model,id,i)??resident(model,id,i)
   }else if(rare){
    rareAnimal(model,id)
   }

@@ -1,0 +1,45 @@
+# 그래픽 최종 목표 · 장면별 기준표
+
+소유자가 정한 최종 지향점은 모여봐요 동물의 숲 플레이 영상(https://www.youtube.com/watch?v=LSntRj8UTSs)의 완성도와 분위기다. 2시간 41분 중 32개 시점을 골라 보고 정리했다.
+**가져오는 것은 만듦새의 기준뿐이다.** 캐릭터·아이템·아이콘·메뉴 모양·음악·지형을 따라 만들지 않으며, 영상 캡처는 원저작물이라 저장소에 넣지 않고 시점 링크로 대신한다. 조형과 모바일 예산은 [아트 방향](art-direction.md)을 따른다.
+
+| 항목 | 영상 시점 | 거기서 배울 점 | 지금 우리 게임 | 우리 방식의 목표 |
+|---|---|---|---|---|
+| 낮 빛 | [141:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=8500s), [148:20](https://www.youtube.com/watch?v=LSntRj8UTSs&t=8900s) | 따뜻한 햇빛, 부드럽고 옅은 그림자, 탁하지 않은 초록 | 전체가 밝고 고르지만 초록 채도가 높고 빛의 온기가 약함 | 그림자에 하늘색을 섞고 해의 색을 따뜻하게 |
+| 밤 빛 | [5:00](https://www.youtube.com/watch?v=LSntRj8UTSs&t=300s), [67:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=4060s) | 푸른 보라 바탕 위에 노란 창과 등불만 따뜻함. 어두워도 물건이 다 보임 | 등불과 전구는 켜지지만 집 창문이 꺼져 있고 광장이 회색으로 가라앉음 | 집 창문을 켜고, 바탕은 푸른 보라, 창·등불 주변만 데움 |
+| 땅 | [30:30](https://www.youtube.com/watch?v=LSntRj8UTSs&t=1830s), [148:20](https://www.youtube.com/watch?v=LSntRj8UTSs&t=8900s) | 잔디에 작은 무늬가 고르게 있고, 흙길 가장자리가 둥글고 도톰함 | 본섬 잔디는 거의 단색. 돌 테두리는 또렷하지만 용암섬 길은 경계가 번져 보임 | 우리 섬 무늬(잎·조약돌)로 잔디 결, 도톰한 길 가장자리 |
+| 나무·덤불 | [106:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=6400s), [148:20](https://www.youtube.com/watch?v=LSntRj8UTSs&t=8900s) | 큰 잎이 겹쳐 덩어리를 이루고 잎 끝이 외곽선을 만듦 | 매끈하거나 각진 덩어리로 읽히고 잎 모양이 잘 안 보임 | 큰 잎 카드를 겹친 수관, 잎맥과 끝의 밝은 색 |
+| 나무·금속 질감 | [11:46](https://www.youtube.com/watch?v=LSntRj8UTSs&t=706s), [67:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=4060s) | 나뭇결, 판자 이음새, 녹과 닳은 모서리가 가까이서 읽힘 | 단색 면이 많음 | 공용 질감 5종(잔디·흙·목재·돌·기와) |
+| 소품 배치 | [5:00](https://www.youtube.com/watch?v=LSntRj8UTSs&t=300s), [67:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=4060s) | 통·의자·풀·작업대가 생활 장면처럼 모여 있고 사이에 빈 땅이 있음 | 소품이 고르게 흩어짐 | 집·항구·밭마다 이야기가 있는 묶음 3~5개 |
+| 물 | [1:00](https://www.youtube.com/watch?v=LSntRj8UTSs&t=60s), [36:07](https://www.youtube.com/watch?v=LSntRj8UTSs&t=2167s) | 넓고 완만한 물결, 해안선의 밝은 거품, 몸 주변의 잔물결 | 굵은 흰 곡선이 눈에 띔 | 곡선을 줄이고 완만한 결과 해안 거품으로 |
+| 화면 정보 | 거의 모든 장면 | 걸을 때 버튼이 거의 없고 필요할 때만 나타남 | 본섬 PC 화면에 버튼이 19개쯤 항상 떠 있음 | 걸을 때 3~4개, 나머지는 서랍으로 |
+| 인벤토리 | [11:46](https://www.youtube.com/watch?v=LSntRj8UTSs&t=706s), [25:00](https://www.youtube.com/watch?v=LSntRj8UTSs&t=1500s), [76:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=4600s) | 큰 칸과 여백, 외곽선이 또렷한 아이콘, 개수는 작게, 고른 물건 이름만 말풍선 | 도구 칸은 이미 아이콘형. 캐릭터 선택·탈것·축제·도감까지 한 화면에 섞여 있음 | 지금의 초록 천 가방 모양은 살리고 물건 칸만 첫 화면에, 나머지는 탭으로 |
+| 도구 | [11:46](https://www.youtube.com/watch?v=LSntRj8UTSs&t=706s), [136:40](https://www.youtube.com/watch?v=LSntRj8UTSs&t=8200s) | 종류마다 실루엣이 전혀 다르고, 손에 들었을 때도 크게 읽힘 | 아이콘 실루엣은 구분됨. 손에 든 3D 모델과 같은 모양인지는 미확인 | 3D 모델을 그대로 찍어 아이콘으로 써서 일치시킴 |
+| 실내 | [20:00](https://www.youtube.com/watch?v=LSntRj8UTSs&t=1200s) | 한 면이 열린 인형의 집 시점, 따뜻한 등불, 결이 보이는 마루 | 방 꾸미기가 있음. 이번에는 같은 조건으로 찍어 비교하지 못함 | 등불 중심의 빛과 바닥 결 |
+| 카메라 | 모든 야외 장면 | 캐릭터가 화면 높이의 1/6~1/5, 지평선이 살짝 말림 | 본섬 PC 기준 약 1/6로 비슷함 | 유지. 말림은 시안만 만들어 보고 결정 |
+
+## 우리 게임의 출발점 (2026-12-25)
+
+이후 단계의 전후 비교는 이 화면을 기준으로 한다. 모두 이 게임을 직접 찍은 것이다.
+
+| 본섬 낮 · PC | 본섬 밤 · PC |
+|---|---|
+| ![본섬 낮](review/graphics-goal/home-day.jpg) | ![본섬 밤](review/graphics-goal/home-night.jpg) |
+
+| 용암섬 주민 탄이 · PC | 얼음섬 안내원 눈송 · 모바일 | 가방 · 모바일 |
+|---|---|---|
+| ![용암섬 마을](review/graphics-goal/lava-village.jpg) | ![얼음섬 항구](review/graphics-goal/ice-harbor-mobile.jpg) | ![가방](review/graphics-goal/bag-mobile.jpg) |
+
+섬마다 다른 고양이 안내원 아홉 마리:
+
+![고양이 안내원](review/graphics-goal/guide-cats.jpg)
+
+## 진행 순서
+
+1. **빛과 그림자**: 모든 화면에 한 번에 효과가 나고 용량이 거의 늘지 않는다.
+2. **땅과 잎**: 화면에서 가장 넓은 면이다.
+3. **화면 버튼과 인벤토리**: `web/index.html`은 통합 담당자와 범위를 먼저 합의한다.
+4. **소품 묶음과 공용 질감**
+5. **물, 도구 아이콘, 실내**
+
+단계마다 같은 자리·같은 시각의 전후 화면을 PC와 모바일에서 찍고 드로우콜, 삼각형, 번들 용량을 적는다. 번들 원본 크기는 기준 대비 +20%에서 빌드가 실패하므로 질감은 되도록 코드로 그린다.

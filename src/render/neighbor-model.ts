@@ -40,7 +40,7 @@ const tint=(color:number,light:number)=>new T.Color(color).lerp(new T.Color(ligh
 
 // Bake the differently colored pieces of each rigid part into one indexed mesh.
 // Rings run from the bottom to the crown. The seam is behind the character.
-function sculpture(material=paint){
+export function sculpture(material=paint){
  const positions:number[]=[],colors:number[]=[],indices:number[]=[],uv:number[]=[],clothUV:number[]=[]
  function rings(c:number,rows:Ring[],sides=12,power=1){
   const value=new T.Color(c),first=positions.length/3
