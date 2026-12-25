@@ -44,6 +44,12 @@ export function storage(host:HTMLElement,s:Settlement,personal:boolean){
  }
  function describe(item:ReturnType<typeof supplies>[number]|undefined,empty=false){
   hint.textContent=item?item.hint:empty?'이 분류에 보유한 물건이 없어요.':'물건을 누르면 쓰임새와 판매가를 알 수 있어요.'
+  if(item){
+   const selectedLabel=document.createElement('b')
+   selectedLabel.className='selectedStock'
+   selectedLabel.textContent=item.label+' · '+item.count.toLocaleString('ko')+'개'
+   hint.prepend(selectedLabel)
+  }
   if(item?.detail){
    const detail=document.createElement('strong')
    detail.textContent=item.detail

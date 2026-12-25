@@ -1,3 +1,4 @@
+import {inventoryPaper} from './inventory-paper.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Tool} from '../world/equipment.ts'
 import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
@@ -59,7 +60,7 @@ const styleText=`
 
 export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare){
  const style=document.createElement('style')
- style.textContent=styleText
+ style.textContent=styleText+inventoryPaper
  document.head.append(style)
  const trigger=document.createElement('button')
  trigger.type='button'
