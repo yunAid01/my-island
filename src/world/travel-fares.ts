@@ -2,7 +2,7 @@ import type {Region} from './terrain.ts'
 // Every crossing needs a ticket. Farther islands cost more, the way home is
 // cheap, and nobody is ever stranded: short of miles, the ride home is free.
 export type Stop=Region|'city'
-export const outbound={amazon:10,squirrel:10,lava:15,ice:15,desert:15,sky:20,deep:20,city:25,moon:30} as const satisfies Record<Exclude<Stop,'home'>,number>
+export const outbound={amazon:10,squirrel:10,lava:15,ice:15,desert:15,sky:10,deep:20,city:25,moon:30} as const satisfies Record<Exclude<Stop,'home'>,number>
 export const homeward=5
 export type Quote={price:number,due:number,short:number,free:''|'kind'|'locked'}
 type Wallet={miles:number}
