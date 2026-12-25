@@ -2,7 +2,7 @@
 
 현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
 
-생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 실제 쇼룸은 `src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`·공통 실내 매장 컨트롤러 `src/render/fishing-store.ts`, 검수는 `tests/furniture-showroom.test.mjs`·`tools/furniture-showroom-check.mjs`를 참고한다.
+생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 가구점 매장은 다른 상점과 같은 `src/world/shop-interiors.ts`·`src/render/walk-in-shops.ts`·`src/render/shop-goods.ts`이다. 이전 여섯 진열대 쇼룸(`src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`)은 게임에 연결하지 않고 남겨 두었으며, 창밖 풍경(`src/render/showroom-art.ts`)은 집 안 창에 쓴다. 구매 검수는 `tools/furniture-showroom-check.mjs`·`tools/furniture-showroom-profile-check.mjs`·`tools/shop-crew-check.mjs`를 참고한다.
 
 ## 탐색 범위 (AI 공통)
 
