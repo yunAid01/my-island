@@ -32,7 +32,8 @@ import {railDuration} from '../world/park-rail.ts'
 import {tastingFocus} from './snack-motion.ts'
 import type {Pose} from '../world/pair.ts'
 import {travelArrivalPoint} from '../world/travel-companion.ts'
-import {petParkSite,parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
+import {petParkSite} from '../world/park-pet-play.ts'
+import {travelPetVisitors,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
 import {parkScene} from './theme-park/scene.ts'
 import {rideGroup} from './theme-park/party.ts'
 import {rideBoarding} from './theme-park/boarding.ts'
@@ -40,7 +41,7 @@ import {ferryFrame} from './theme-park/ferry.ts'
 import {remoteVisitors,petVisitorsFrame} from './theme-park/visitors.ts'
 
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
- petVisitors?:()=>readonly PetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
+ petVisitors?:()=>readonly TravelPetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
 const toCounter=99
@@ -584,7 +585,7 @@ export function themePark(ctx:Options){
    eye.x+=distance*.58
   }
   if(watchPets&&mode==='walk')view(petParkSite.x,.9,petParkSite.z-.75,Math.max(17,17/aspect),.67,.79)
-  petVisitorsFrame({world:world!,actor,peers,present,petVisitors:ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())}),mode,watchPets,dt,time,now,walkClear})
+  petVisitorsFrame({world:world!,actor,peers,present,petVisitors:ctx.petVisitors?.()??travelPetVisitors({role:seatRole(ctx.seat())}),mode,watchPets,dt,time,now,walkClear})
   if(!ui.card.open)talking=-1
   socialTime+=document.hidden?0:Math.min(delta,.25)
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined

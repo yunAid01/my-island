@@ -32,7 +32,7 @@ export function interiorFrame({renderer,role,players,live,choices,tailor,compani
   function syncRoom(view:IndoorView){
    if(!live)return
    live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view)})
-   const seats=company.draw(view,live.others(),t,dt)
+   const seats=company.draw(view,live.others(),t,dt,role)
    if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
    if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
   }

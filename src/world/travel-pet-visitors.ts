@@ -1,0 +1,18 @@
+import {outfitFor,rosters,type PetId,type PetLook,type PetState,type PetOutfits} from './pet-looks.ts'
+export type TravelPetVisitor={role:number,id:PetId|'siru',look:PetLook}
+type State=PetState&{daycare?:readonly PetId[],companionLooks?:PetOutfits}
+// Ownership follows the admitted character, never the local two-seat rig or cosmetic skin.
+export function siruOwner(world:string,role:number){return world==='kkuik'?role===3:world==='hyoseon-hyerin'&&role===1}
+export function travelPetVisitors(state:State,world='kkuik'):TravelPetVisitor[]{
+ const role=state.role
+ if(!Number.isInteger(role)||role<0||role>3)return []
+ const seat=role%2
+ const visible:TravelPetVisitor[]=rosters[seat]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor({...state,petOutfits:state.petOutfits??state.companionLooks},id)}))
+ if(siruOwner(world,role))visible.push({role,id:'siru',look:'base'})
+ return visible
+}
+export function travelPetSlot(role:number,id:TravelPetVisitor['id']){
+ if(!Number.isInteger(role)||role<0||role>3)return -1
+ const index=id==='siru'?4:rosters[role%2]!.filter(p=>p!=='plaza').findIndex(p=>p===id)
+ return index<0?-1:role*5+index
+}
