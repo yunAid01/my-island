@@ -40,7 +40,7 @@ import type {Pose} from '../world/pair.ts'
 import type {Host,OrchardMotion} from './workshop/contracts.ts'
 import {button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel} from './workshop/panel-content.ts'
 import {freePlotControls} from './workshop/free-plot-controls.ts'
-import {orchardControls} from './workshop/orchard-controls.ts'
+import {orchardControls} from './workshop/orchard-controls.ts'; import {commonFarmPanel} from './workshop/common-farm-panel.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -66,21 +66,21 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?48:undefined)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
  let cell=0,previousMeadow:Meadow|undefined
  const panel=document.createElement('dialog')
  panel.id='studio'
- document.body.append(panel)
+ document.body.append(panel);const common=commonFarmPanel(ctx,s,panel,()=>working(),(action,crop)=>{pending=undefined;start=undefined;index=-1;harvested=crop;job=action;freeJob=false;el('game').classList.add('working')})
  const farmTime=()=>ctx.garden?.now()??Date.now()
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
  const peerAge=(p:Pose)=>farmAction(p.action)?motion.age(ctx.now()):p.age
  function observe(p:Pose|null){
   motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
-  ctx.garden?.tick(p?.garden??0)
+  ctx.garden?.tick(p?.garden??0);common.personalTick(!!p&&farmAction(p.action))
  }
  let job='',start:number|undefined,index=0,temporary=false
  let harvested:number|'coconut'|undefined,applePick=-1
@@ -253,7 +253,7 @@ export function workshop(ctx:Host){
    ctx.notice('동쪽 들판 공사 중 · 돌과 잡초를 치우고 있어.')
   })
  }
- const free=freePlotControls({ctx,s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
+ const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)},s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
@@ -322,7 +322,7 @@ export function workshop(ctx:Host){
    (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(menu)panel.append(hammerSetting(ctx.active()))
+  if(menu)panel.append(hammerSetting(ctx.active()),common.entry())
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0
@@ -456,7 +456,7 @@ export function workshop(ctx:Host){
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
-  drawFree(ctx.region(),ctx.variant(),(freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],farmTime(),t,ctx.freeVisible())
+  drawFree(ctx.region(),ctx.variant(),(common.active()?common.plots(dt):common.personalPlots((freeJob&&dt<farmContact?freeBefore:s.freePlots)??[]))??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'
