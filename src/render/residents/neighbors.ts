@@ -267,8 +267,8 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   ear.start(group.members,connections?.listen(group.members,group.cycle)??overheard(group.members,group.cycle))
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
- function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles:readonly number[]=[]){
-  occupied.clear();if(!animals)for(const role of [...occupiedRoles,profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])])if(role===2||role===3)occupied.add(role+1)
+ function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
+  occupied.clear();if(!animals)for(const role of (occupiedRoles??[profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])]))if(role===2||role===3)occupied.add(role+1)
   if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!animals)
