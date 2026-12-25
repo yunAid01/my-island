@@ -35,7 +35,8 @@
 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
-| 여행 동행 | src/world/travel-companion.ts | src/render/crew.ts, src/main.ts | tests/travel-companion.test.mjs |
+| 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
+| 여행 공통 메뉴·대화 | src/world/chat.ts | src/render/{travel-menu,chat,fish-journal,quest-pages}.ts | tools/travel-social-check.mjs, tests/chat-delivery.test.mjs |
 | 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |
 | 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js | src/render/{fishing,fishing-challenge,angling,fish-journal,island-provisions,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
 | 수산시장·요리 | src/world/{fish-market,fish-sale}.ts | src/render/fish-market.ts | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |

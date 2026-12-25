@@ -18,6 +18,7 @@ import {landmarkView} from './render/landmark-view.ts'
 import {fairTable} from './render/fair-table.ts'
 import {cityTour,countryStation} from './render/city.ts'
 import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
+import {travelMenu} from './render/travel-menu.ts'
 import {shopCrewView} from './render/shop-crew.ts'
 import {fishMarketView} from './render/fish-market.ts'
 import {fishMarketBlocked,nearFishMarket} from './world/fish-market.ts'
@@ -416,7 +417,7 @@ const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>playe
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
 el('openPost').onclick=mailbox.show
 const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>choices.get(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
-const calendar=lifeCalendar({home:studio.state,now:()=>garden?.now()??Date.now(),canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy(),locked:()=>!!profile?.locked(),save:studio.save,notice})
+const calendar=lifeCalendar({home:studio.state,now:()=>garden?.now()??Date.now(),canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
 const localMap=isleMap({calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
@@ -439,7 +440,7 @@ const tables=fairTable(live?role:null,token)
 const fair=themePark({petVisitors:()=>parkPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)}),online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:kiosk.show,seat:()=>active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
-const city=cityTour({role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
+const city=cityTour({petVisitors:()=>parkPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)}),role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('꾸익역에 도착했어!')})
 function rideCity(){
  if(!canBoardCity()){notice(stationClosedMessage);return}
@@ -493,6 +494,7 @@ const roster=live?crew(live,role,hostToken,reset,peer=>{
  }else if(tour.trip.where()==='home')tour.join(ids.indexOf(peer.zone),peer.seed)
  else el('openAtlas').click()
 },canFollowPeer):null
+const portable=travelMenu({walking:()=>city.walking()||fair.open()&&document.getElementById('funfair')?.dataset.mode==='walk',chat:chat.open,bag:angler.travelBag,quests:()=>studio.quest.show(),calendar:calendar.open,friends:roster?.show,quality:()=>el('graphicsQuality').click()})
 if(profile){
  setInterval(captureSpot,1200)
  const finish=()=>{captureSpot();return profile.flush()}
@@ -562,12 +564,14 @@ function frame(){
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
  localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
+ portable.tick()
  if(city.open()){
   roster?.tick()
   city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])
+  angler.gallery(renderer,t)
   chat.draw(city.walking()?city.chatView():undefined,city.speaker,true)
   if(live&&city.open())live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,
-   ...(city.walking()?{city:true}:{}),...city.point(),action:'',age:0,wave:false})
+   ...(city.walking()?{city:true}:{}),...city.point(),action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
   return
  }
  if(fair.open()){
@@ -576,6 +580,7 @@ function frame(){
   const nearby=live?.others()??[]
   tables.tick(nearby)
   fair.frame(renderer,elapsed,nearby)
+  angler.gallery(renderer,t)
   chat.draw(fair.chatView(),fair.speaker,true)
   if(live){
    const a=fair.point(),pos=a.position

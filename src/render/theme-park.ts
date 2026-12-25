@@ -52,6 +52,7 @@ import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
 import {parkPetPlay} from './park-pet-play.ts'
 import {travelPetFollowers} from './travel-pet-follow.ts'
+import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {petParkSite,parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
 
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
@@ -209,7 +210,7 @@ export function themePark(ctx:Options){
   }
   riders=[];slot=0;party.end();lastFrame=0;unbuckle()
   actor.root.visible=true
-  const pos=index===undefined?{x:0,z:13}:parkGoal(index)
+  const pos=index===undefined?travelArrivalPoint({x:0,z:13},seatRole(ctx.seat()),walkClear):parkGoal(index)
   scene.add(actor.root)
   actor.root.position.set(pos.x,.04,pos.z)
   actor.root.rotation.set(0,index===undefined?Math.PI:0,0)

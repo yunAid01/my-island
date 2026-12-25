@@ -16,6 +16,7 @@ import {cityTrain,cityCar} from './city-train.ts'
 import {cityResidents} from './city-residents.ts'
 import {cutawayView} from './city-kit.ts'
 import {travelPetFollowers} from './travel-pet-follow.ts'
+import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
 
 const cream=0xffeed6,wood=0xa76a48,roof=0xb85b43,teal=0x367f82,ink=0x35495c,trim=0xe9f1f2
@@ -133,7 +134,7 @@ export function cityTour(ctx:Options){
  window.addEventListener('keyup',e=>keys.delete(e.code),true)
  function enter(){
   if(!canBoardCity()||open())return
-  world??=cityScene();point={...cityEntry};yaw=Math.PI;elapsed=started=0
+  world??=cityScene();point=travelArrivalPoint(cityEntry,ctx.role(),cityClear);yaw=Math.PI;elapsed=started=0
   mode='outbound';hud.hidden=false;document.body.classList.add('city-playing');ctx.reset();reset()
  }
  function finish(){mode='idle';hud.hidden=true;document.body.classList.remove('city-playing');ctx.reset();reset();ctx.leave()}
