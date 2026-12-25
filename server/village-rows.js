@@ -1,6 +1,7 @@
 import {deflateRawSync,inflateRawSync} from 'node:zlib'
 import {validProfile} from './profile-state.js'
 import {validPost} from '../src/world/post.js'
+import {validMailStyle} from '../src/world/mail-style.js'
 import {worldRow} from './world-storage.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1'
@@ -13,6 +14,18 @@ export function validLetter({role,to,id,text,time}){
  return seat(role)&&seat(to)&&role!==to&&typeof id==='string'&&id.startsWith(role+'-')&&
   validPost({letters:[{id:'0'+id.slice(1),text,time}]},0)
 }
+// Style metadata is a sidecar: old server versions can still parse exactly
+// five fields per letter. If an old version removed a letter, discard only
+// its now-orphaned style on the next read/write, never the letter itself.
+function validateStyles(data){
+ const styles=data.letterStyles
+ if(styles===undefined)return
+ if(!styles||Object.getPrototypeOf(styles)!==Object.prototype||Object.keys(styles).length>40||
+  Object.entries(styles).some(([id,style])=>!/^\d-[a-f0-9-]{36}$/.test(id)||!validMailStyle(style)))throw Error('Invalid mail styles')
+ const ids=new Set(data.letters.map(l=>l.id))
+ for(const id of Object.keys(styles))if(!ids.has(id))delete styles[id]
+ if(!Object.keys(styles).length)delete data.letterStyles
+}
 function validate(data,slot,member=null){
  const {owner,visitor,letters,farm}=data
  if((data.cardRooms!==undefined&&(slot!==0||!Array.isArray(data.cardRooms)||data.cardRooms.length>4))||!validSave(owner,slot)||!validSave(visitor,slot)||visitor.state?.post!==undefined||
@@ -22,6 +35,7 @@ function validate(data,slot,member=null){
    !Array.isArray(farm.plots)||farm.plots.length!==4||
    !Array.isArray(farm.receipts)||farm.receipts.length!==(member?4:2)||
    farm.receipts.some(a=>!Array.isArray(a)||a.length!==3||!a.every(revision)))))throw Error('Invalid village row')
+ validateStyles(data)
  return data
 }
 

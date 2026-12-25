@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {inflateRawSync} from 'node:zlib'
 import profile from '../api/profile.js'
 import {issueProfile} from '../server/profile-token.js'
 import {issueVisitor} from '../server/guest-ticket.js'
@@ -30,7 +31,7 @@ function setup(t){
   assert.equal(res.headers['Cache-Control'],'private, no-store')
   return res
  }
- return {call,token,tokens}
+ return {call,token,tokens,rows}
 }
 test('preview proof binds all four seats, preserves old letters, rejects forged reads and reconnects safely',async t=>{
  const {call,token,tokens}=setup(t)
@@ -66,4 +67,28 @@ test('misconfigured proof fails closed in preview; production flag cannot change
  assert.equal(mailProofStatus({player:1,member:null},codes[1]),503)
  process.env.VERCEL_ENV='production'
  assert.equal(mailProofStatus({player:1,member:null}),200)
+})
+
+test('stationery metadata is bounded, persisted, idempotent, private and old letters keep exact shape',async t=>{
+ const {call,token,rows}=setup(t)
+ process.env.ISLAND_PRIVATE_MAIL_PILOT='0'
+ const plain={op:'villageSend',id:randomUUID(),to:2,text:'synthetic classic'}
+ assert.equal((await call(0,plain)).code,200)
+ const styled={op:'villageSend',id:randomUUID(),to:2,text:'synthetic blue',style:'ocean'}
+ assert.equal((await call(0,styled)).code,200)
+ assert.equal((await call(0,styled)).code,200)
+ assert.equal((await call(0,{...styled,style:'winter'})).code,409)
+ const archive=JSON.parse(inflateRawSync(Buffer.from(rows.get(0).state.archiveV1,'base64')).toString('utf8'))
+ assert.ok(archive.letters.every(l=>Object.keys(l).length===5))
+ assert.equal(archive.letterStyles['0-'+styled.id],'ocean')
+ for(const style of ['<svg>',{},'a'.repeat(500),null,42])assert.equal((await call(0,{...styled,id:randomUUID(),style})).code,400)
+ for(let role=0;role<4;role++){
+  const {data}=await call(role,{op:'villageRead'},undefined,token(role))
+  if(role===0||role===2){
+   assert.equal(data.letters.length,2)
+   const old=data.letters.find(l=>l.text===plain.text),newLetter=data.letters.find(l=>l.text===styled.text)
+   assert.deepEqual(Object.keys(old).sort(),['id','role','text','time','to'])
+   assert.equal(newLetter.style,'ocean')
+  }else assert.equal(data.letters.length,0)
+ }
 })
