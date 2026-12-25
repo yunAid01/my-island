@@ -241,7 +241,8 @@ function plants(plot:Group,stage:number,crop:number){
  return {g,update}
 }
 
-export function bed(root:Group,frame:Group,x:number,z:number,index:number){
+export function bed(root:Group,frame:Group,x:number,z:number,index:number,raised=true){
+ if(raised){
  const fence=group(frame,x,0,z)
  box(fence,0x73422e,0,.049,0,2.136,.136,1.937)
  for(const s of sides){
@@ -258,6 +259,7 @@ export function bed(root:Group,frame:Group,x:number,z:number,index:number){
   box(fence,i%3?0xae6841:0x673924,u,.178,v,.072,.019,.049).rotation.y=i*2
  }
  for(let j=0;j<=index;j++)box(fence,0xffda8f,(j-index*.5)*.117,.126,1.047,.055,.093,.024)
+ }
  const soil=group(root,x,.177,z)
  soil.name='plot-'+index
  const glint=carve('spark',soil,0xffe574,-.746,1.089,.389,.104,.163,.043)
