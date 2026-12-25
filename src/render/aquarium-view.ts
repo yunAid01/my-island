@@ -17,7 +17,7 @@ body:has(#fishBook.oceanView[open]) :is(#game>:not(#view),.speech){visibility:hi
 #fishBook .oceanSpace:active{cursor:grabbing}
 #fishBook .oceanDock{align-self:center;width:min(96%,590px);padding-bottom:max(12px,env(safe-area-inset-bottom));text-align:center}
 #fishBook .oceanOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:22px;padding:5px;background:#072b46da;box-shadow:0 0 0 1px #e2ffff45}
-#fishBook .oceanOptions button{background:#0c4974;color:#fffcec;min-height:60px;padding:6px 2px;border-radius:17px;box-shadow:none;font-size:15px;line-height:1.15}
+#fishBook .oceanOptions button{background:#0c4974;color:#fffcec;min-height:60px;padding:6px 2px;border-radius:13px;box-shadow:none;font-size:15px;line-height:1.15}
 #fishBook .oceanOptions button:hover{background:#18648e}
 #fishBook .oceanOptions button:active{background:#187b97}
 #fishBook .oceanOptions small{display:block;color:#8debe6;font-size:12px;margin-bottom:5px}

@@ -60,7 +60,7 @@ const tableCss=`#standardCardRoom{background:linear-gradient(#fff7e4,#f6e3bf);bo
 #standardCardRoom .bc-guide-face span{font-size:10px;font-weight:800;color:#5c7a5f;line-height:1.2;word-break:keep-all}
 #standardCardRoom .bc-bubble{position:relative;flex:1;background:#fffdf4;border-radius:14px;padding:10px 12px 8px;box-shadow:0 2px #d8cfa9}
 #standardCardRoom .bc-bubble::before{content:"";position:absolute;left:-9px;top:18px;border:9px solid transparent;border-left:0;border-right-color:#fffdf4}
-#standardCardRoom .bc-bubble strong{display:inline-block;background:#2f7d6d;color:#fff6dc;border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:6px;box-shadow:0 2px #1f5a4f}
+#standardCardRoom .bc-bubble strong{display:inline-block;background:#2f7d6d;color:#fff6dc;border-radius:8px;padding:3px 12px;font-size:13px;margin-bottom:6px;box-shadow:0 2px #1f5a4f}
 #standardCardRoom .bc-bubble ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 #standardCardRoom .bc-bubble li{position:relative;padding-left:18px;font-size:12.5px;line-height:1.45;word-break:keep-all}
 #standardCardRoom .bc-bubble li::before{content:"♣";position:absolute;left:0;top:0;color:#58937d;font-size:12px}

@@ -17,7 +17,7 @@ const art={
 }
 const icon=(id:Vehicle)=>'<svg viewBox="0 0 64 44" fill="none" stroke="#30494a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art[id]+'</svg>'
 const css=`<style>
- #fishBook #openGarage{background:#daeee8;color:#185950;border:1px solid #bbded4;padding:7px 14px;margin-top:10px;display:flex;align-items:center;gap:8px;width:100%;font-weight:800;border-radius:16px}
+ #fishBook #openGarage{background:#daeee8;color:#185950;border:1px solid #bbded4;padding:7px 14px;margin-top:10px;display:flex;align-items:center;gap:8px;width:100%;font-weight:800;border-radius:13px}
  #openGarage svg{width:33px}#openGarage span{margin-left:auto;font-size:12px}
  #garage{padding:16px;width:min(440px,95vw);max-width:95vw;max-height:93dvh;border:none;border-radius:25px;background:#fff8e5;color:#28443e;box-shadow:0 16px 60px #15322a40;overscroll-behavior:contain}
  #garage::backdrop{background:#1739358c}

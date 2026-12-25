@@ -27,7 +27,7 @@ const style=`
 #gostopRoom .gs-card i{position:absolute;font-style:normal;font-size:40px;opacity:.17;color:var(--tone)}
 #gostopRoom .gs-card:not(:disabled):is(button):hover{transform:translateY(-3px);box-shadow:0 0 0 3px #f3d36a,0 5px 9px #0d372c55}
 #gostopRoom .gs-status{font-weight:bold;padding:12px 0 4px}
-#gostopRoom .gs-pass{padding:25px;text-align:center;background:#f1e2bd;border-radius:16px}
+#gostopRoom .gs-pass{padding:25px;text-align:center;background:#f1e2bd;border-radius:13px}
 #gostopRoom .gs-actions{display:flex;flex-wrap:wrap;gap:8px}
 #gostopRoom details{background:#f5e6c7;border-radius:12px;padding:10px;margin:10px 0;font-size:13px;line-height:1.55}
 #gostopRoom summary{cursor:pointer;font-weight:700}

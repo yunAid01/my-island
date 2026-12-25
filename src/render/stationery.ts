@@ -17,7 +17,7 @@ export const stationery=`
 :is(#postOffice,#mailDirections) h2{font-size:21px;color:#205c55;letter-spacing:-.055em;margin:0}
 #mailDirections h2{margin-top:20px}
 #mailDirections p{font-size:14px;margin:7px 0 15px}
-:is(#postOffice,#mailDirections) button{font-size:14px;border-radius:20px;box-shadow:none;min-height:40px;padding:8px 14px;color:#67472e;background:#f1dfb9}
+:is(#postOffice,#mailDirections) button{font-size:14px;border-radius:13px;box-shadow:none;min-height:40px;padding:8px 14px;color:#67472e;background:#f1dfb9}
 #mailDirections button{margin:7px auto}
 #mailDirections [data-to],#postOffice .envelope{display:flex;justify-content:center;align-items:center;gap:10px;width:89%;background:#ffdcab;min-height:59px}
 #mailDirections [data-to=mine]{background:#bae5ce}
@@ -49,7 +49,7 @@ export const stationery=`
 }
 :is(#mailDirections,#postOffice) button:focus-visible{outline:3px solid #216f66;outline-offset:2px}
 #mailDirections .addresses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 15px}
-#mailDirections .addresses button{margin:0;padding:10px 4px 9px;background:#ffe3b2;border-radius:17px;line-height:1.4}
+#mailDirections .addresses button{margin:0;padding:10px 4px 9px;background:#ffe3b2;border-radius:13px;line-height:1.4}
 #mailDirections .addresses button.mine{background:#bee6d3;color:#20554d}
 #mailDirections .addresses svg{width:34px}
 #mailDirections .addresses button>*{display:block;margin:auto}
@@ -65,6 +65,12 @@ export const stationery=`
 #postOffice.privatePaper .save,#postOffice.privatePaper [aria-pressed=true]{background:#91485c}
 #postOffice.privatePaper .receipt{background:#fbe1d9;color:#813e49}
 #postOffice.privatePaper .words{background:repeating-linear-gradient(transparent 0 31px,#eed2ca 31px 32px)}
+#postOffice.privatePaper .pairMemory{padding:11px 12px;margin:8px 0;background:#fff9e8;border:1px dashed #cb8f96;border-radius:14px;color:#70434a;line-height:1.45}
+#postOffice.privatePaper .pairMemory h3{margin:0 0 7px;color:#823d4c;font-size:16px}
+#postOffice.privatePaper .pairMemoryCounts{display:flex;flex-wrap:wrap;gap:6px}
+#postOffice.privatePaper .pairMemoryCounts span{padding:4px 9px;background:#f5e0da;border-radius:10px;font-size:13px;font-weight:800}
+#postOffice.privatePaper .pairMemoryLatest{margin:7px 0 2px;font-size:13px}
+#postOffice.privatePaper .pairMemory small{font-size:11px;color:#795b5b}
 @media(max-width:350px){#postOffice .row{gap:4px}#postOffice button{padding-inline:7px;font-size:12px}}
 @media(max-height:535px) and (min-width:545px){
  #mailDirections:has(.addresses){width:min(570px,94vw);padding-bottom:4px}

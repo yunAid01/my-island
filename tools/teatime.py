@@ -16,7 +16,7 @@ import struct
 import sys
 import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'atelier'))
-from pack import pack
+from pack import pack, unpack
 
 tau = math.tau
 sin, cos = math.sin, math.cos
@@ -208,7 +208,7 @@ def export(pieces, check):
         raw = piece.pack()
         if check:
             match = re.search(key + r":'([^']+)'", previous)
-            if not match or not same_buffers(zlib.decompress(base64.b64decode(match[1])),raw):
+            if not match or not same_buffers(unpack(match[1]),raw):
                 raise ValueError('Regenerate '+key+' using python3 tools/teatime.py')
         encoded = pack(raw)
         source += f" {key}:'{encoded}',\n"

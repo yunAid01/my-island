@@ -9,7 +9,7 @@
 2. **구조**: 주춧돌·이음새·지지대·경첩·손잡이가 실제 연결되고 접지되는지 확인한다. `tools/atelier/shapes.py`의 공용 skin/lathe/tube/rail/mesh를 먼저 재사용한다. 원시 형상은 필요한 경우만; 같은 덩어리에 색만 바꿔 다른 종으로 보이게 하지 않는다.
 3. **표면**: 작은 베벨·재질별 거칠기·명도와 채도의 미세한 변화·정적 접촉 음영. 기본 수치는 각 물체의 실제 크기에 비례하며 예외를 허용한다. 작은 소품부터 실험하고 전체 색이나 파이프라인을 일괄 교체하지 않는다.
 
-비교 대상: 정적 생활 소품은 기존 차/벤치(`tools/atelier/tea.py`), 자연물은 `tools/atelier/woodland.py`, 항구 조형은 실제 인게임 기존 전망대. 원화는 `references/characters/kkuik-sheet.webp`, 섬별 물성은 `references/terrain.md`를 따른다. 기준 에셋의 파일·버전·렌더를 기록하고 새 기준은 직접 검수 후 확정한다.
+비교 대상: 정적 생활 소품은 기존 차/벤치(`tools/atelier/tea.py`), 자연물은 `tools/atelier/woodland.py`, 항구 조형은 실제 인게임 기존 전망대. 원화는 `references/characters/kkuik-sheet.webp`, 섬별 물성은 `references/terrain.md`를 따른다. 박꾸익은 검은 눈 외곽선과 눈동자 없는 흰 안쪽을 유지한다. 생물은 골격·등선·복부·관절·접지점, 장비는 손잡이·지지대·체결부를 실제 비례와 동작에서 확인한다. 기준 에셋의 파일·버전·렌더를 기록하고 새 기준은 직접 검수 후 확정한다.
 
 ## 테크니컬 아트 규격 (꾸익섬 적용판)
 

@@ -37,6 +37,8 @@ try{
   await page.click('#isleCalendar')
   const panel=page.locator('#lifeCalendar')
   assert.equal(await panel.isVisible(),true)
+  assert.match(await panel.locator('.monthly-note h3').textContent(),/12월/)
+  assert.ok(await panel.locator('.monthly-note p').textContent())
   assert.equal(await panel.locator('.wish').isEnabled(),true)
   await panel.locator('.wish').click()
   assert.equal(await panel.locator('.wish').isDisabled(),true)

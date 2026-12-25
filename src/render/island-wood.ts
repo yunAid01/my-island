@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
 import type {WoodKind} from '../world/island-trees.ts'
-import {woodlandGeometry} from './woodland.ts'
+import {softNormals,woodlandGeometry} from './woodland.ts'
 
 // Segmented leaning trunk, a folded midrib with individual split leaflets and fruit.
 function palm(nuts:boolean){
@@ -58,8 +58,7 @@ function palm(nuts:boolean){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- geo.computeVertexNormals()
- return geo
+ return softNormals(geo)
 }
 
 // Repaint the authored canopy while retaining the original bark, veins and light levels.

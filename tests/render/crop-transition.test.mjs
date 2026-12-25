@@ -5,8 +5,8 @@ import {bed} from '../../src/render/crops.ts'
 import {forms} from '../../src/render/forms.ts'
 
 function fixture(i=0){
- const root=new Group(),frame=new Group()
- const tick=bed(root,frame,0,0,i)
+ const root=new Group()
+ const tick=bed(root,0,0,i)
  const find=name=>root.getObjectByName(name)
  const pose=(crop,stage)=>find('crop-'+crop+'-stage-'+stage)
  return {root,tick,pose}

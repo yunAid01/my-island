@@ -1,5 +1,6 @@
 import type {Scene} from 'three'
 import {bed} from './crops.ts'
+import {dugRows,joinedField,plotSize} from './joined-field.ts'
 import {group,box,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
 import {crops,duration,rice,stage,type Settlement} from '../world/settlement.ts'
@@ -10,10 +11,9 @@ export {expansionSeconds,frameExpansion} from './farm-site.ts'
 function patch(parent:ReturnType<typeof group>,i:number){
  const {x,z}=bedSites[i]!,root=group(parent,x,0,z)
  root.name='meadow-'+i
- const edge=group(root)
- const render=bed(root,edge,0,0,i%12)
- for(const side of [-1,1])box(edge,0x603327,.4*side,.194,0,.28,.064,1.6)
- batch(edge)
+ const rows=group(root),render=bed(root,0,0,i%12)
+ dugRows(rows)
+ batch(rows)
  return (p:Meadow['beds'][number],now:number,t:number)=>{
   root.visible=!!p
   render(p?stage(p,now):-1,p?.crop??-1,t)
@@ -24,6 +24,9 @@ export function meadowView(home:Scene){
  root.scale.set(1/span,1/rise,1/span)
  const site=farmSite(root)
  const beds=new Map<number,ReturnType<typeof patch>>()
+ const soil=group(root)
+ soil.name='meadow-soil'
+ let surface=''
  const rails=railSites.map(({x,z,vertical},i)=>{
   const rail=group(root,x,0,z)
   rail.name='garden-rail-'+i
@@ -44,6 +47,12 @@ export function meadowView(home:Scene){
   site(expanded,building)
   for(const [i,rail] of rails.entries())rail.visible=!!record?.rails.includes(i)
   record?.beds.forEach((p,i)=>{if(p&&!beds.has(i))beds.set(i,patch(root,i))})
+  const dug=bedSites.flatMap((_,i)=>record?.beds[i]?[i]:[]),stamp=dug.join()
+  if(stamp!==surface){
+   surface=stamp
+   // Neighbours in a row grow together; the lanes between rows stay grass.
+   joinedField(soil,dug.map(i=>({...bedSites[i]!,y:0,tag:i%12})),{pitchX:3.2,pitchZ:4,width:plotSize,depth:plotSize,join:(a,b)=>a.z===b.z})
+  }
   for(const [i,draw] of beds)draw(record?.beds[i]??null,now,t)
  }
 }

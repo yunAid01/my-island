@@ -53,9 +53,11 @@ export function cardGeometry(deck:Deck,face?:string){
  g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index)
  shapes.set(key,g);return g
 }
-const jewel=[new T.ConeGeometry(1,1.35,3),new T.OctahedronGeometry(1),new T.CylinderGeometry(.72,1,.8,8),new T.OctahedronGeometry(1)]
+// Cut stones keep hard edges in the geometry itself, so the material stays smooth.
+const faceted=(g:T.BufferGeometry)=>{const cut=g.toNonIndexed();cut.computeVertexNormals();return cut}
+const jewel=[faceted(new T.ConeGeometry(1,1.35,3)),new T.OctahedronGeometry(1),faceted(new T.CylinderGeometry(.72,1,.8,8)),new T.OctahedronGeometry(1)]
 jewel[0]!.scale(1.05,.8,1.05);jewel[3]!.scale(.72,1.15,.72)
-const jewelInk=gemTones.map(([,mid],i)=>new T.MeshStandardMaterial({color:mid,emissive:gemTones[i]![2],emissiveIntensity:.35,roughness:.16,metalness:.12,flatShading:true}))
+const jewelInk=gemTones.map(([,mid],i)=>new T.MeshStandardMaterial({color:mid,emissive:gemTones[i]![2],emissiveIntensity:.35,roughness:.16,metalness:.12}))
 const halo=new T.MeshBasicMaterial({color:0xffe27d,transparent:true,opacity:.95})
 const haloShape=new T.ShapeGeometry((()=>{const s=rounded(cardSize.w+.075,cardSize.h+.075,.08);s.holes.push(new T.Path(rounded(cardSize.w-.02,cardSize.h-.02,.05).getPoints(5)));return s})())
 

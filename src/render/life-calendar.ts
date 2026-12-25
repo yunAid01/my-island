@@ -1,6 +1,7 @@
 import {attendanceStatus,stampAttendance,claimAttendance} from '../world/attendance.js'
 import {boksulCardArt} from './boksul-card-art.ts'
 import {islandCalendar,calendarDate,wishStatus,starlightAction} from '../world/life-calendar.js'
+import {monthlyGuide} from '../world/seasonal-guide.ts'
 import type {Settlement} from '../world/settlement.ts'
 type Options={home:()=>Settlement,now:()=>number,canWish:()=>boolean,locked:()=>boolean,save:()=>void,notice:(s:string)=>void}
 const style=`
@@ -20,6 +21,10 @@ const style=`
 #lifeCalendar .wish{display:block;width:100%;min-height:44px;border:0;border-radius:15px;background:#347c78;color:#fffce9;font-weight:800;font-size:16px;box-shadow:0 3px #285b61;padding:10px}
 #lifeCalendar .wish:disabled{background:#dfd3b8;color:#746959;box-shadow:none;cursor:default}
 #lifeCalendar small{display:block;color:#795f46;margin:8px 2px 0;font-size:12px}
+#lifeCalendar .monthly-note{margin-top:12px;padding:11px 13px;border:1px solid #d7bc8b;border-radius:14px;background:#f9edca;line-height:1.45}
+#lifeCalendar .monthly-note h3{font-size:15px;margin:0;color:#416651}
+#lifeCalendar .monthly-note b{display:block;margin:5px 0 2px;font-size:14px;color:#734b2d}
+#lifeCalendar .monthly-note p{font-size:13px;margin:4px 0;color:#65503d}
 #lifeCalendar .attendance{margin-top:15px;padding:12px;border:1px solid #dfcfa7;background:#fff8e8;border-radius:17px}
 #lifeCalendar .attendance h3{margin:0;color:#396c59;font-size:17px}
 #lifeCalendar .attendance .attendance-count{font-size:13px;margin:4px 0 8px;color:#755937}
@@ -38,13 +43,14 @@ const skyArt='<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M180 85Q151
 export function lifeCalendar(ctx:Options){
  const el=document.createElement('dialog')
  el.id='lifeCalendar';el.setAttribute('aria-labelledby','lifeCalTitle')
- el.innerHTML='<style>'+style+'</style><header><h2 id="lifeCalTitle">꾸익섬 생활 달력</h2><button aria-label="달력 닫기">×</button></header><div class="skycard">'+skyArt+'<strong></strong><span></span></div><div class="forecast"><b>별똥별 소식</b><span></span></div><div class="stash"><b>별빛 조각 보관함</b><span></span></div><p class="status" role="status"></p><button class="wish"></button><small>하루는 오전 5시에 바뀌어요. 소원을 놓쳐도 불이익은 없어요. 받은 조각은 이 달력에 보관됩니다.</small><section class="attendance"><h3>복슬이 출석 수첩</h3><p class="attendance-count"></p><button class="attendance-stamp">오늘 도장 찍기</button><div class="attendance-gifts"></div><small>연속 출석이 아니어도 괜찮아요. 도장과 기념품은 계속 간직해요.</small></section>'
+ el.innerHTML='<style>'+style+'</style><header><h2 id="lifeCalTitle">꾸익섬 생활 달력</h2><button aria-label="달력 닫기">×</button></header><div class="skycard">'+skyArt+'<strong></strong><span></span></div><div class="forecast"><b>별똥별 소식</b><span></span></div><div class="stash"><b>별빛 조각 보관함</b><span></span></div><p class="status" role="status"></p><button class="wish"></button><small>하루는 오전 5시에 바뀌어요. 소원을 놓쳐도 불이익은 없어요. 받은 조각은 이 달력에 보관됩니다.</small><section class="monthly-note" aria-labelledby="monthGuideTitle"><h3 id="monthGuideTitle"></h3><b></b><p></p><small>이달의 추천 활동이에요. 각 활동의 이용 조건은 그대로예요.</small></section><section class="attendance"><h3>복슬이 출석 수첩</h3><p class="attendance-count"></p><button class="attendance-stamp">오늘 도장 찍기</button><div class="attendance-gifts"></div><small>연속 출석이 아니어도 괜찮아요. 도장과 기념품은 계속 간직해요.</small></section>'
  document.body.append(el)
  const one=<E extends HTMLElement>(s:string)=>el.querySelector<E>(s)!
  const btn=one<HTMLButtonElement>('.wish')
  const status=one('.status')
  const stamp=one<HTMLButtonElement>('.attendance-stamp')
  const gifts=one('.attendance-gifts')
+ let guideStamp=''
  let giftStamp=''
  let timer:ReturnType<typeof setInterval>|undefined
  function render(){
@@ -54,6 +60,14 @@ export function lifeCalendar(ctx:Options){
   one('.skycard strong').textContent=v.month+'월 '+v.date+'일 · '+v.season
   one('.skycard span').textContent=(v.night?'별빛 밤':'포근한 낮')+' · '+String(Math.floor(v.hour)).padStart(2,'0')+':'+String(Math.floor(v.hour*60)%60).padStart(2,'0')+' (KST)'
   one('.forecast span').textContent=v.meteor?'오늘 밤 19시 ~ 새벽 5시':calendarDate(v.next)+' 밤'
+  const guide=monthlyGuide(now)
+  const signatureMonth=guide?guide.year+'/'+guide.month:''
+  if(guide&&guideStamp!==signatureMonth){
+   guideStamp=signatureMonth
+   one('.monthly-note h3').textContent=guide.month+'월 · '+guide.title
+   one('.monthly-note b').textContent=guide.place
+   one('.monthly-note p').textContent=guide.activity
+  }
   one('.stash span').textContent=(home.starlight?.shards??0)+'개'
   const prompts={wish:'별똥별이 떠오르는 밤이에요. 오늘의 소원을 남겨 봐요.',claim:'어젯밤 소원이 조각이 되어 도착했어요!',waiting:'소원을 빌었어요. 다음 섬의 하루가 되면 조각을 받을 수 있어요.',done:'오늘의 별빛 조각을 받았어요.',wait:'다음 별똥별 밤을 기다려요. 언제든 다시 열어 볼 수 있어요.',unavailable:'섬 시계를 확인해 주세요.'}
   const allowed=state==='wish'||state==='claim'

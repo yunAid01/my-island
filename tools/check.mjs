@@ -621,6 +621,7 @@ try{
   await store.getByRole('button',{name:'마을 소품'}).click()
   assert.ok(await shelf.locator('option').count()>0)
   await store.getByRole('button',{name:'닫기'}).click()
+  await page.click('#shopExit')
   assert.deepEqual(errors,[])
   await page.close()
  }

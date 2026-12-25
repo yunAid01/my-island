@@ -31,7 +31,7 @@ test('a fight follows the fish across the water while the bite alone stays put',
 
 test('the rod bends further and towards the side the fish runs to',()=>{
  const {actor,rod,obj}=rig()
- const tip=()=>{const m=obj('rod-line'),q=new Vector3(),p=new Vector3();const M=new (m.matrixWorld.constructor)();m.getMatrixAt(7,M);p.setFromMatrixPosition(M);return p}
+ const tip=()=>{const m=obj('rod-line'),p=new Vector3();const M=new (m.matrixWorld.constructor)();m.getMatrixAt(7,M);p.setFromMatrixPosition(M);return p}
  rod(actor,'bite',2,0,0,4,'',false,undefined,undefined,fight({lateral:0,speed:.1}))
  const calm=tip()
  rod(actor,'bite',2,0,0,4,'',false,undefined,undefined,fight({lateral:1,speed:.9,burst:true}))
@@ -41,7 +41,7 @@ test('the rod bends further and towards the side the fish runs to',()=>{
 })
 
 test('a good strike makes the fish leap clear of the water on a ballistic arc',()=>{
- const {actor,rod,at,obj}=rig()
+ const {actor,rod,at}=rig()
  const ys=[]
  for(const s of [0,.1,.275,.45,.55,.7]){
   rod(actor,'bite',3+s,0,0,4,'',false,undefined,undefined,fight({strike:s}))

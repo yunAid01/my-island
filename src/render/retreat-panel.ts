@@ -34,7 +34,7 @@ body:has(#retreat[open]) #game>:not(canvas){visibility:hidden}
 #retreat .hint{border-radius:18px;padding:7px 18px;font-size:14px;text-align:center;word-break:keep-all}
 #retreat .hint:empty{display:none}
 #retreat .commands{max-width:100%}
-#retreat .commands button{padding:11px 18px;border-radius:21px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left;min-width:145px}
+#retreat .commands button{padding:11px 18px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left;min-width:145px}
 #retreat .commands span{display:block;font-size:12px;font-weight:650;margin-top:2px}
 #retreat .commands svg{width:27px;height:27px;flex:none}
 #retreat .commands .dodge{background:#106a59;color:white}
@@ -52,7 +52,7 @@ body:has(#retreat[open]) #game>:not(canvas){visibility:hidden}
 #retreat .wave{color:var(--accent);font-size:15px;white-space:nowrap}
 @media(max-width:800px),(max-height:480px){
  #retreat .commands,#retreat .top,#retreat .meters{gap:7px}
- #retreat .commands button{min-width:0;padding:9px 12px;gap:6px;border-radius:16px}
+ #retreat .commands button{min-width:0;padding:9px 12px;gap:6px;border-radius:13px}
  #retreat button{font-size:14px;padding:9px 13px}
  #retreat .commands span{font-size:11px}
  #retreat .commands svg{width:22px;height:22px}

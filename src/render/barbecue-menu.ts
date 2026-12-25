@@ -36,7 +36,7 @@ body:has(#barbecueMenu[open]) #game>:not(canvas){visibility:hidden}
 #barbecueMenu .picnic{padding:0 16px 18px}
 #barbecueMenu .status{font-weight:800;margin:6px 0 12px;line-height:1.35;font-size:clamp(14px,4.2vw,16px);word-break:keep-all}
 #barbecueMenu .choices:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#barbecueMenu .choices button{border-radius:18px 15px 19px 17px;padding:9px 4px 12px;font-size:clamp(13px,4vw,15px);box-shadow:0 4px #edc484;background:#fffaf0}
+#barbecueMenu .choices button{border-radius:13px 15px 19px 17px;padding:9px 4px 12px;font-size:clamp(13px,4vw,15px);box-shadow:0 4px #edc484;background:#fffaf0}
 #barbecueMenu .choices svg{display:block;width:100%;transform:rotate(-11deg);margin:4px auto 10px}
 #barbecueMenu .fishChoice:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px;padding:8px;background:#fffae5;border-radius:16px} #barbecueMenu .fishChoice label{grid-column:1/-1;font-weight:800} #grillFishSelect{min-width:0;width:100%;color:inherit;background:#fff;border:1px solid #d7955e;border-radius:8px} #grillFish{background:#fff1c6;padding:9px} #barbecueMenu .choices button:hover{background:#ffe5a0}
 #barbecueMenu .meter{margin:16px auto 13px;width:90%;height:18px;background:linear-gradient(to right,#ffc15b var(--grill-start),#42a97f var(--grill-start));border-radius:12px;box-shadow:inset 0 2px #73381f29;position:relative}

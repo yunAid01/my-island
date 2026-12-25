@@ -125,7 +125,7 @@ const style=`
 #tailorMenu .racks button{flex:1;min-height:36px;font-size:13px;letter-spacing:-.03em;white-space:nowrap;padding:6px 2px}
 #tailorMenu .racks [aria-pressed=true]{color:white;background:#267968;box-shadow:0 3px #205546}
 #tailorMenu .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
-#tailorMenu [data-look]{border:2px solid transparent;border-radius:18px 15px 21px 16px;padding:6px 1px;font-size:13px;letter-spacing:-.03em;white-space:nowrap}
+#tailorMenu [data-look]{border:2px solid transparent;border-radius:13px 15px 21px 16px;padding:6px 1px;font-size:13px;letter-spacing:-.03em;white-space:nowrap}
 #tailorMenu [data-look][aria-pressed=true]{border-color:#237266;background:#dbf1de;box-shadow:0 3px #237266}
 #tailorMenu [data-look] svg{display:block;margin:0 auto 3px;width:44px;transform:rotate(-5deg)}
 #tailorMenu [data-look] small{display:block;color:#954e35;font-size:11px;margin-top:3px}

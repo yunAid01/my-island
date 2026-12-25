@@ -23,7 +23,7 @@ export const tableRoomCss=(id:string)=>`
 #${id} .tr-sheet h3{margin:0 0 8px;font-size:18px}
 #${id} .tr-sheet p{margin:0 0 12px}
 #${id} .tr-sheet .tr-row{display:flex;gap:9px;flex-wrap:wrap}
-#${id} .tr-sheet button{min-height:46px;border:0;border-radius:23px;padding:8px 20px;font:800 15px inherit;font-family:inherit;background:#2f8a78;color:#fffaf0;box-shadow:0 4px 0 #1f6155;cursor:pointer}
+#${id} .tr-sheet button{min-height:46px;border:0;border-radius:14px;padding:8px 20px;font:800 15px inherit;font-family:inherit;background:#2f8a78;color:#fffaf0;box-shadow:0 4px 0 #1f6155;cursor:pointer}
 #${id} .tr-sheet button.tr-leave{background:#f2744f;box-shadow:0 4px 0 #b84a2c}
 #${id} .tr-quietly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(min-aspect-ratio:95/100){#${id} .tr-bottom{justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));flex-wrap:nowrap}#${id} .tr-hold{flex-direction:column}#${id} .tr-acts{flex-direction:column;align-items:stretch;width:168px}#${id} .tr-bottom button:not(.tr-round),#${id} .tr-bottom select{padding-inline:10px}}

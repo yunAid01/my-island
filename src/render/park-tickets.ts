@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {batch,group,shape} from './toys.ts'
-import {bar,gem,lathe,star,red,rose,teal,navy,sun} from './park-craft.ts'
-import {cut,cream,gold} from './transport.ts'
+import {bar,gem,lathe,star,red,rose,teal,sun} from './park-craft.ts'
+import {cut,cream} from './transport.ts'
 import {animalFigure,sculptAhead,type Animal,type CrewFigure} from './animal-crew.ts'
 import {courtRopes,passGuide,ticketHall,turnstile} from '../world/park-tickets.ts'
 

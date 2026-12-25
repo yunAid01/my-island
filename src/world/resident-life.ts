@@ -6,7 +6,7 @@ import {places,trees,plazaTree} from './walk.ts'
 import {route} from './footpath.ts'
 import {bottaBlocked} from './botta-village.ts'
 import {stageBlocked} from './concert.ts'
-import {storeBlocked} from './high-street.ts'
+import {streetBlocked} from './high-street.ts'
 import {barbecueBlocked} from './barbecue.ts'
 import {fishMarketBlocked} from './fish-market.ts'
 import {fishingStoreBlocked} from './fishing-store.ts'
@@ -20,7 +20,15 @@ import {cycles,cycleSeconds,meetings,outing,runPace,stroll,walkPace,type Outing,
 export const teaTable={x:-8,z:5.7}
 export const teaSeats=[{x:-9.55,z:5.7},{x:-8,z:7.25},{x:-6.45,z:5.7}] as const
 type Point={x:number,z:number}
-type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|'talk'|'hear'|'rest'|'nap'|'run'
+export type Hobby='photo'|'journal'|'inspect'|'pet-talk'
+export const isHobby=(kind:string|undefined):kind is Hobby=>kind==='photo'||kind==='journal'||kind==='inspect'||kind==='pet-talk'
+type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|'talk'|'hear'|'rest'|'nap'|'run'|Hobby
+// Two interests for each resident, selected by the same excursion choice.
+// Never move to a new collision footprint just to play a hobby animation.
+const hobbies:readonly (readonly [Hobby,Hobby])[]=[
+ ['photo','journal'],['journal','inspect'],['journal','photo'],
+ ['inspect','journal'],['pet-talk','photo']
+]
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const teaBlocked=(x:number,z:number)=>Math.hypot(x-teaTable.x,z-teaTable.z)<1.05||teaSeats.some(p=>Math.hypot(x-p.x,z-p.z)<.37)
 function pass(x:number,z:number){
@@ -61,7 +69,7 @@ const excursions=[
 ] as const
 function excursionPass(x:number,z:number){
  return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
- !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!storeBlocked(x,z)&&!barbecueBlocked(x,z)&&
+ !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!streetBlocked(x,z)&&!barbecueBlocked(x,z)&&
  !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
  !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)
 }
@@ -90,7 +98,7 @@ function soloLife(i:number,t:number,cycle:number){
    const speed=Math.min(1,path.total*6*u*(1-u)/(back?15:16)/1.2)
    return at(back?1-smooth:smooth,back,'walk',speed)
   }
-  const kind:Kind=clock<23?'observe':clock<27?'wave':'observe'
+  const kind:Kind=clock<22?'observe':clock<27?hobbies[i]![choice]!:'wave'
   return at(1,false,kind)
  }
  const kind:Kind=clock>=46&&clock<51?'stretch':clock>=1&&clock<4?'wave':'idle'
@@ -116,7 +124,7 @@ function journeyOf(i:number,cycle:number,plan:Extract<Outing,{at:Spot}>){
 }
 export function meetingWindow(cycle:number,pair:readonly [number,number]){
  const trips=pair.map(i=>journeyOf(i,cycle,outing(i,cycle) as Extract<Outing,{at:Spot}>))
- return {from:Math.max(...trips.map(t=>t.arrive))+1.2,to:Math.min(...trips.map(t=>t.leave))-3}
+ return {from:Math.max(...trips.map(t=>t.arrive))+1.2,to:Math.min(...trips.map(t=>t.leave))-13}
 }
 // Who is standing together talking right now, for anyone passing by.
 export function gathering(seconds:number){
@@ -158,7 +166,9 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
  }
  const pair=meetings[((cycle%cycles)+cycles)%cycles]!.find(m=>m.pair.includes(i))!.pair,mate=(outing(plan.friend,cycle) as Extract<Outing,{at:Spot}>).at
  const {from,to}=meetingWindow(cycle,pair),yaw=Math.atan2(mate.x-spot.x,mate.z-spot.z)
- const kind:Kind=t<from?'wave':t>=to?'wave':Math.floor((t-from)/talkBeat)%2===pair.indexOf(i)?'talk':'hear'
+ // After the talk each shows the friend a hobby, then they wave goodbye.
+ const late=((cycle%cycles)+cycles)%cycles>3
+ const kind:Kind=t<from||t>=leave-3?'wave':t>=to?hobbies[i]![Number(late)]!:Math.floor((t-from)/talkBeat)%2===pair.indexOf(i)?'talk':'hear'
  return {...spot,yaw,kind}
 }
 // Fixed paths and clocks mean every client sees the same gathering without

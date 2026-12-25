@@ -16,6 +16,12 @@ export function keeperFigure(parent:T.Object3D,key:ShopCrewKey){
  figure.model.scale.setScalar(.72)
  return figure
 }
+export function indoorShopKeeper(parent:T.Object3D,key:ShopCrewKey){
+ const anchor=group(parent)
+ anchor.name='indoor-shop-keeper-'+key
+ keeperFigure(anchor,key).model.scale.setScalar(1)
+ return anchor
+}
 export function shopCrewView(home:T.Scene){
  const actors=Object.entries(shopCrew).map(([id,d],i)=>{
   const anchor=group(home,d.x/span,d.y/rise,d.z/span)

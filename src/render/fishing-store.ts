@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,oval,group,shape,batch} from './toys.ts'
+import {box,group,shape,batch} from './toys.ts'
 import {joiner,slope} from './house-kit.ts'
 import {litGlass} from './window-glow.ts'
 import {atelierMesh} from './atelier.ts'
@@ -11,7 +11,7 @@ import {baitModel,floatModel,fullRod,netRim,reelModel,spoolModel} from './fishin
 import {rods} from '../world/fishing-rods.ts'
 import {wallSign} from './shop-room.ts'
 const teal=0x307b78,cream=0xffedc9,oak=0xa16a43,ink=0x30545a,brass=0xe5b867
-const cylinder=new T.CylinderGeometry(1,1,1,14),ring=new T.TorusGeometry(1,.14,7,20)
+const cylinder=new T.CylinderGeometry(1,1,1,14)
 export function rodSample(parent:T.Group,index:number,x:number,y:number,z:number,reel=0){
  const g=group(parent,x,y,z)
  // The same rod you carry, stood on its butt with the reel to the front.

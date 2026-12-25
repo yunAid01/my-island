@@ -19,13 +19,14 @@ import {mainRole,residents} from '../world/neighbors.ts'
 import {lanes,neighborWalk,greetingView,visitorMark} from '../world/neighbor-walk.ts'
 import {neighborModel} from './neighbor-model.ts'
 import {neighborProps} from './neighbor-props.ts'
-import {gathering,residentLife,returnToLife,teaBlocked} from '../world/resident-life.ts'
+import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../world/resident-life.ts'
 import {stride} from '../world/footpath.ts'
 import {socialTable} from './resident-life.ts'
 import {overheard} from '../world/resident-chatter.ts'
 import {speakLine} from './talk-text.ts'
 import {eavesdrop} from './eavesdrop.ts'
 import {murmurs} from './murmur.ts'
+import {residentHobby} from './resident-hobby.ts'
 
 function savedOutfit(key:string,count:number){
  try{
@@ -48,6 +49,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship){
  const visitors=botta(scene,friendship)
  const teaGarden=socialTable(scene)
+ const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
+ const recentHobbies=new Map<number,Hobby>()
  const socialMeals=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof hostSip>>()
  const held=new Map<number,ReturnType<typeof residentLife>>()
  const returning=new Map<number,{x:number,z:number,path:{x:number,z:number}[]}>()
@@ -90,7 +93,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {id,name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!),
+  return {id,name,bio,lane,walk,change,dress,mail:()=>letter(i,name),model:()=>rig,lines:()=>talk(variants[index]!,recentHobbies.get(i)),
    outfit:()=>'옷 바꾸기 · '+(index+1)+'/'+variants.length}
  })
  const panel=document.createElement('dialog')
@@ -263,6 +266,8 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   const visitorAction=visitors.tick(p,visible,sharedSeconds??t)
   siru.root.visible=false
   teaGarden.visible=visible
+  if(!visible)recentHobbies.clear()
+  for(const [rig,hobby] of dailyHobbies)if(!visible||!people.some(person=>person.model()===rig)||atStage)hobby.clear()
   for(const [rig,meal] of socialMeals)if(!visible||!people.some(person=>person.model()===rig)){meal.dispose();socialMeals.delete(rig)}
   const looks=visible?outfits?.observe(peer?.looks):undefined
   const animationTime=sharedSeconds!==undefined&&Number.isFinite(sharedSeconds)?sharedSeconds:t
@@ -330,11 +335,21 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const cue=facing&&!snack?{line:lineIndex,seconds:(now-lineStart)/1000}:undefined
    const aloud=overheardNow?voice!.who===i&&voice!.speaking:undefined
    const social=!facing&&!partnerHere?together.kind:undefined
+   if(!facing&&!partnerHere){
+    if(isHobby(social)&&!atStage)recentHobbies.set(i,social)
+    else recentHobbies.delete(i)
+   }
+   const hobbyAction=isHobby(social)&&!atStage?social:undefined
+   if(!hobbyAction)dailyHobbies.get(rig)?.clear()
    const resting=social==='rest'||social==='nap'
    const seated=!!social&&!resting&&['tea','chat','listen','laugh'].includes(social)&&Math.hypot(pose.x-person.lane.x,pose.z-person.lane.z)>2.6
    const talking=aloud??(social==='chat'||social==='laugh'||social==='talk')
    rig.animate(animationTime+i*.73,pose.speed,!snack&&(pose.greet||facing||social==='wave'&&!overheardNow),!snack&&(facing&&now<talkingUntil||talking),overheardNow&&voice!.who===i?{line:voice!.line,seconds:voice!.seconds}:cue)
-   if(social==='observe'){
+   if(hobbyAction){
+    let hobby=dailyHobbies.get(rig)
+    if(!hobby){hobby=residentHobby(rig);dailyHobbies.set(rig,hobby)}
+    hobby.pose(hobbyAction,animationTime+i*.73)
+   }else if(social==='observe'){
     rig.head.rotation.y+=.48*Math.sin(animationTime*1.4+i)
     rig.head.rotation.x+=.20*Math.sin(animationTime*.9+i)
    }else if(social==='stretch'){
@@ -380,11 +395,17 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(person.id==='hyerin'&&d<36){
     // One companion survives both wardrobe changes and camera cuts.
-    const dog=siru.root,near=facing||pose.greet
+    const dog=siru.root,near=facing||pose.greet||social==='pet-talk'
     const x=pose.x+1.192,z=pose.z+.528
     dog.visible=true
     dog.position.set(x,ground('home',0,x,z)??pose.y,z)
-    const look=near?Math.atan2(p.x-x,p.z-z):pose.yaw
+    // During an autonomous pet conversation Siru looks at the owner,
+    // not at a passing player who has not interacted.
+    const look=social==='pet-talk'?Math.atan2(pose.x-x,pose.z-z):near?Math.atan2(p.x-x,p.z-z):pose.yaw
+    if(social==='pet-talk'){
+     const dogAim=Math.atan2(x-pose.x,z-pose.z)-root.rotation.y
+     rig.head.rotation.y=Math.max(-.6,Math.min(.6,Math.atan2(Math.sin(dogAim),Math.cos(dogAim))))
+    }
     const turn=look-dog.rotation.y
     dog.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7))
     siru.tick(animationTime,pose.speed,near)

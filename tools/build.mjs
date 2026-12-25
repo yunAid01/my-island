@@ -3,7 +3,7 @@
 if(process.env.VERCEL_ENV==='preview'){
  const {execFileSync}=await import('node:child_process')
  const env={PATH:process.env.PATH,HOME:process.env.HOME,CI:'true'}
- for(const suite of ['typecheck','test','test:render']){
+ for(const suite of ['lint','typecheck','test','test:render']){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }
@@ -26,7 +26,7 @@ if(process.env.VERCEL_ENV==='production'){
  }
  console.log('Profile storage verified for both characters (read only).')
 }
-await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,outfile:'private/game.txt'})
+await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',minify:true,charset:'utf8',outfile:'private/game.txt'})
 const privateBundle=await readFile('private/game.txt')
 enforceBundleBudget(bundleSizes(privateBundle))
 await mkdir('dist',{recursive:true})

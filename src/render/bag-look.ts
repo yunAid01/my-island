@@ -19,7 +19,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #isleMap#isleMap{padding:18px 20px 20px}
 #isleMap#isleMap #isleTitle{padding-left:14px}
 #isleMap#isleMap canvas{border-radius:36px}
-#isleMap#isleMap nav button{border-radius:20px!important}
+#isleMap#isleMap nav button{border-radius:14px!important}
 #isleMap#isleMap :is(#isleClose,#isleScale){background:${stone};color:${ink}}
 #chart#chart{border:0;overflow:hidden}
 #chart#chart#chart h2{color:#fff9df}
@@ -54,7 +54,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #avatarPicker#avatarPicker .title{padding:0 8px}
 #avatarPicker#avatarPicker .title button{background:${stone};color:${ink}}
 #avatarPicker#avatarPicker .mirror{border-radius:44% 44% 38% 38%/30% 30% 24% 24%}
-#avatarPicker#avatarPicker .roster button{border-radius:34px}
+#avatarPicker#avatarPicker .roster button{border-radius:14px}
 #avatarPicker#avatarPicker .roster button[aria-pressed=true]{box-shadow:inset 0 0 0 4px ${leaf}}
 #avatarPicker#avatarPicker .mirror>button{top:22px;right:26px}
 #avatarPicker#avatarPicker .bar{border-top:2px dotted #eadcb9}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>꾸익 섬 · 겨울 산책</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#bde7e4;color:#3e382c;font:600 15px system-ui,"Malgun Gothic",sans-serif;overflow:hidden}button,input{font:inherit;color:inherit;border:0;border-radius:30px;padding:13px 20px}button{background:#fffae9;cursor:pointer;box-shadow:0 4px 0 #78513738,0 6px 16px #50361122;touch-action:manipulation}button:active{translate:0 2px}button:focus-visible,input:focus{outline:3px solid #eba34b}
+*{box-sizing:border-box}body{margin:0;background:#bde7e4;color:#3e382c;font:600 15px system-ui,"Malgun Gothic",sans-serif;overflow:hidden}button,input{font:inherit;color:inherit;border:0;border-radius:13px;padding:13px 20px}button{background:#fffae9;cursor:pointer;box-shadow:0 3px 0 #78513740,0 5px 13px #50361122;touch-action:manipulation}button:active{translate:0 2px}button:focus-visible,input:focus{outline:3px solid #eba34b}
 form{border-radius:33px;background:#fff9e8;padding:24px;width:min(364px,90vw);box-shadow:0 7px #c5b99570,0 18px 50px #31646620}
 form>*{width:100%}input{background:#eee9d8;text-align:center;margin:16px 0 10px}form button,#wave{background:#147966;color:#fffbe7}#error{margin:12px 0 0;color:#a44230;font-size:13px}#error:empty{display:none}
 #game{touch-action:none;user-select:none;position:fixed;inset:0}
@@ -28,7 +28,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 @media(max-width:510px){#atlas div{gap:4px}#atlas div button{font-size:12px;padding:12px 8px;white-space:nowrap}}
 #atlasMap{position:absolute;right:3%;top:5vh}
 #chart{padding:0;border:6px solid #fff6db;border-radius:32px;width:min(900px,96vw);max-width:96vw;height:min(800px,95dvh);max-height:96dvh;background:#fffae9;color:#644924;box-shadow:0 16px 65px #163d5066}
-#chart::backdrop{background:#10374788;backdrop-filter:blur(5px)}
+#chart::backdrop{background:#4a2f1f7a}
 #chart[open]{display:grid;grid-template-rows:minmax(285px,1fr) auto}
 .ocean{position:relative;background:radial-gradient(ellipse at 50% 48%,#8de3ce,#49bcbc 68%,#2399ad);overflow:hidden}
 .ocean:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,transparent 8px,#fff3 9px 10px,transparent 11px) 0 0/62px 39px;opacity:.65}
@@ -62,8 +62,8 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fish{background:#116956;color:#fffbea}
 #fishBook{width:min(638px,96vw);max-width:96vw;max-height:92dvh;border:4px solid #fffdf3;border-radius:31px;padding:0;background:#fff9e9;color:#234c49;box-shadow:0 6px #d4bd89,0 24px 64px #0a354555;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 #fishBook[open]{display:flex;flex-direction:column}
-#fishBook::backdrop{background:#123a4491;backdrop-filter:blur(3px)}
-#fishBook button{box-shadow:none;padding:0;color:inherit;font-size:14px;background:none}
+#fishBook::backdrop{background:#4a2f1f7a}
+#fishBook button{box-shadow:0 2px 0 #78513733;padding:0;color:inherit;font-size:14px;background:none}
 #fishBook button:focus-visible,#fishBook select:focus-visible,#fishBook summary:focus-visible{outline:3px solid #c65c30;outline-offset:1px}
 #fishBook .bagTop{display:flex;gap:10px;padding:15px 20px 14px;align-items:center;background:radial-gradient(ellipse at 50% 0,transparent 45%,#fff4 46% 51%,transparent 52%) 0 0/42px 24px,linear-gradient(168deg,#a7ead5,#7dd6c9);border-bottom:2px dashed #56af9a;flex:none}
 #fishBook .bagTop>svg{width:44px;flex:none;transform:rotate(-9deg);filter:drop-shadow(0 3px 0 #12695b35)}
@@ -74,7 +74,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook #closeBag{width:39px;height:39px;flex:none;color:#f8fff1;background:#175f55;font-size:25px;line-height:1}
 #fishBook nav{display:grid;grid-template-columns:.85fr .84fr 1fr 1.14fr .95fr;background:#f4ecd5;padding:9px 17px;gap:4px;flex:none}
 #fishBook .petPicker{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-bottom:12px}
-#fishBook .petPicker button{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;letter-spacing:-.045em;background:#f3ebd6;border-radius:17px;min-height:54px}
+#fishBook .petPicker button{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;letter-spacing:-.045em;background:#f3ebd6;border-radius:13px;min-height:54px}
 #fishBook .petPicker canvas{width:43px}
 #fishBook .petPicker button[aria-pressed=true]{color:#115647;background:#d4f2df;box-shadow:inset 0 0 0 2px #167466}
 #fishBook .petRack{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:20px}
@@ -96,7 +96,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .coatOptions{display:grid;grid-template-columns:1fr;gap:10px}
 #fishBook .coatOptions h3{font-size:22px}
 #fishBook .coatOptions output{font-size:13px;color:#547059;text-align:left;margin:-5px 0 8px}
-#fishBook .coatOptions button{display:flex;align-items:center;gap:9px;border-radius:19px;padding:14px;background:#f4ead2;font-size:16px;font-weight:800;letter-spacing:-.04em}
+#fishBook .coatOptions button{display:flex;align-items:center;gap:9px;border-radius:13px;padding:14px;background:#f4ead2;font-size:16px;font-weight:800;letter-spacing:-.04em}
 #fishBook .coatOptions svg{width:32px;flex:none;filter:drop-shadow(0 2px 0 #6f410e22)}
 #fishBook .coatOptions button[data-outfit=base] path:first-child{fill:#fea9b7}
 #fishBook .coatOptions button[aria-pressed=true]{background:#d4f2df;box-shadow:inset 0 0 0 2px #137365;color:#12584d}
@@ -109,7 +109,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  #fishBook .coatOptions{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:9px 6px}
  #fishBook .coatOptions h3{font-size:16px;padding-left:4px;white-space:nowrap}
  #fishBook .coatOptions output{grid-column:2/-1;text-align:right;margin:0 4px 0 0}
- #fishBook .coatOptions button{position:relative;flex-direction:column;justify-content:center;font-size:clamp(12px,3.4vw,15px);padding:7px 0;gap:3px;border-radius:15px}
+ #fishBook .coatOptions button{position:relative;flex-direction:column;justify-content:center;font-size:clamp(12px,3.4vw,15px);padding:7px 0;gap:3px;border-radius:13px}
  #fishBook .coatOptions button[aria-pressed=true]:after{position:absolute;right:6px;top:6px;width:16px;line-height:16px;font-size:10px}
  #fishBook .coatOptions svg{width:27px}
  #fishBook .petStage canvas{height:clamp(126px,min(36dvh,92dvh - 359px),73vw)}
@@ -144,7 +144,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook #quantitySort{margin-left:auto}
 #fishBook .toolSlots,#fishBook .itemSlots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #fishBook .itemSlots{grid-template-columns:repeat(5,minmax(0,1fr))}
-#fishBook .toolSlots button,#fishBook .itemSlots button{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;background:#f8ebcd;border-radius:20px;min-width:0;padding:8px 2px;position:relative;box-shadow:inset 0 3px #aa87551e;line-height:1.3;letter-spacing:-.04em}
+#fishBook .toolSlots button,#fishBook .itemSlots button{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;background:#f8ebcd;border-radius:13px;min-width:0;padding:8px 2px;position:relative;box-shadow:inset 0 3px #aa87551e;line-height:1.3;letter-spacing:-.04em}
 #fishBook .toolSlots button{min-height:93px;justify-content:start;padding-top:13px;background:#e4f2e6}
 #fishBook .toolSlots svg{width:40px;filter:drop-shadow(0 2px 0 #286e5226);margin-bottom:3px}
 #fishBook .toolSlots button:disabled{cursor:default;background:#efe9d7;color:#76654b}
@@ -161,7 +161,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .animalKit span{min-width:0;display:flex;align-items:center;gap:4px;font-size:13px}
 #fishBook .animalKit svg{width:28px}
 #fishBook .animalKit b,#fishBook .harborBook b{font-size:14px;overflow-wrap:anywhere}
-#fishBook summary{padding:11px 14px;cursor:pointer;background:#ecebd1;border-radius:15px;font-size:14px}
+#fishBook summary{padding:11px 14px;cursor:pointer;background:#ecebd1;border-radius:13px;font-size:14px}
 #fishBook summary b{float:right}
 #fishBook .stampPage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px}
 #fishBook .stamp{display:grid;place-items:center;text-align:center;gap:2px;font-size:13px}
@@ -170,7 +170,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook small{font-size:12px;letter-spacing:-.03em;color:#536958;font-weight:600}
 #fishBook .bagFoot{padding:9px 8px;text-align:center;font-size:12px;flex:none;color:#577264;background:#f3eedb}
 #fishBook .catchFilters{display:grid;grid-template-columns:minmax(0,1fr) auto auto 48px;align-items:center;gap:7px;position:sticky;top:-14px;padding:10px 0;margin-top:-10px;z-index:1;background:#fff9e9}
-#fishBook select{font:inherit;font-size:14px;border:1px solid #c5d9bd;border-radius:16px;padding:7px 10px;background:#f1f5e2;color:#174f48;min-width:0}
+#fishBook select{font:inherit;font-size:14px;border:1px solid #c5d9bd;border-radius:13px;padding:7px 10px;background:#f1f5e2;color:#174f48;min-width:0}
 #fishBook #fishSearch{font-size:16px;width:100%;min-width:0;margin:0;border-radius:16px;padding:7px 12px;background:#fffefd;border:1px solid #dcd1b1;text-align:left;color:#174f48}
 #fishBook #fishSearch::placeholder{font-size:13px;color:#637873}
 #fishBook output{font-size:13px;text-align:right;white-space:nowrap}
@@ -205,7 +205,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  #fishBook select{width:100%}
  #fishBook .toolSlots,#fishBook .itemSlots{gap:6px}
  #fishBook .toolSlots{grid-template-columns:repeat(3,minmax(0,1fr))}
- #fishBook .toolSlots button{min-height:72px;padding:6px 4px;justify-content:center;gap:0;border-radius:16px}
+ #fishBook .toolSlots button{min-height:72px;padding:6px 4px;justify-content:center;gap:0;border-radius:13px}
  #fishBook .toolSlots svg{width:31px;margin:0}
  #fishBook .itemSlots button{border-radius:14px;font-size:13px;padding:7px 2px}
  #fishBook .itemSlots .bagSprite{width:46px}
@@ -265,11 +265,11 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #game.walking :is(aside,footer button:not(#stopWalk),#encounter,#tips),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#tips,#note),#game:not(.walking) #stopWalk{display:none}
 #game.firPortrait>:is(aside,header,#handTools,#leftHUD,footer,#tips,#encounter,#note){display:none!important}
 #game.firPortrait #pad{opacity:.48}
-#firBack{position:absolute;right:4vw;bottom:max(4vh,env(safe-area-inset-bottom));min-height:44px;background:#126550;color:#fffbe8;border:2px solid #ffefce;border-radius:30px;box-shadow:0 4px #1936344d}
+#firBack{position:absolute;right:4vw;bottom:max(4vh,env(safe-area-inset-bottom));min-height:44px;background:#126550;color:#fffbe8;border:2px solid #ffefce;border-radius:13px;box-shadow:0 4px #1936344d}
 #use,#stopWalk{background:#15796b;color:white}
 #atlas div{flex-wrap:wrap;justify-content:center}
 #game.solo #switch{display:none}
-#mode{border:2px solid #9cccbc;border-radius:18px;padding:10px;background:#fffdf4;color:#145349;font:inherit;margin-bottom:10px}
+#mode{border:2px solid #9cccbc;border-radius:13px;padding:10px;background:#fffdf4;color:#145349;font:inherit;margin-bottom:10px}
 body.online #switch{display:none}
 #together{width:min(360px,93vw);background:#fff8e8;border:0;border-radius:26px;padding:25px;text-align:center;color:#513c25}
 #together::backdrop{background:#15383166}
@@ -382,14 +382,14 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #fishBook :is(#openYard,#openDecor) svg{width:22px;height:22px}
 #yardEditor{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden;box-shadow:none;border-radius:0;color:#174d46;font:700 15px system-ui,sans-serif;letter-spacing:-.035em;user-select:none;touch-action:none}
 #yardEditor::backdrop{background:linear-gradient(#142f2536,transparent 22% 70%,#27402240)}
-#yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:32px;box-shadow:none;border:0;cursor:pointer;min-height:43px;background:#e4efda}
+#yardEditor button{font:inherit;letter-spacing:inherit;color:inherit;padding:0 15px;border-radius:13px;box-shadow:0 2px 0 #59381833;border:0;cursor:pointer;min-height:43px;background:#e4efda}
 #yardEditor button:disabled{background:#e8e4d6;color:#857f6e;cursor:default}
 #yardEditor button:focus-visible{outline:3px solid #f6a71d;outline-offset:1px;z-index:2}
 #yardEditor :is(.yardTop,.yardDock){position:absolute;left:50%;transform:translateX(-50%);z-index:1}
 #yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
 #yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
 #yardEditor .yardTop button{white-space:nowrap;flex:none}
-#yardEditor .yardTop>div{border-radius:24px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
+#yardEditor .yardTop>div{border-radius:16px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
 #yardName{font-size:20px;font-weight:900}
 #yardBudget{color:#88552c;font-size:14px}
 #yardEditor #yardClose{font-size:26px;width:44px;padding:0;background:#12564b;color:white}
@@ -406,7 +406,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor output.warn{color:#a34026}
 #yardEditor .yardTray{display:grid;gap:6px;grid-template-columns:repeat(10,minmax(0,1fr))}
 #yardEditor .yardTray button[hidden]{display:none}
-#yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:17px;line-height:1.14;font-size:13px;white-space:nowrap}
+#yardEditor .yardTray button{position:relative;background:#f2e8d1;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;min-width:0;border-radius:13px;line-height:1.14;font-size:13px;white-space:nowrap}
 #yardEditor .yardTray svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #975a2921)}
 #yardEditor .yardTray small{font-size:11px;letter-spacing:-.03em;color:#805b3e}
 #yardEditor .yardTray button[data-state="마당"]{background:#d8eed4}
@@ -493,7 +493,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #crew{background:#f5fff2;color:#12634c}
 :is(.walking,.working,.indoors,.fishing) #crew{display:none}
 @media(max-height:500px){#leftHUD{top:calc(5vh + 40px)}#leftHUD>div{max-width:48vw}#leftHUD #linkState{max-width:46vw}}
-#fishBook #openTales{display:flex;align-items:center;gap:9px;background:#f5ecd7;border:1px solid #e8d6ae;font-weight:800;border-radius:16px;padding:8px 14px;width:100%;margin:10px 0;color:#633d27}
+#fishBook #openTales{display:flex;align-items:center;gap:9px;background:#f5ecd7;border:1px solid #e8d6ae;font-weight:800;border-radius:13px;padding:8px 14px;width:100%;margin:10px 0;color:#633d27}
 #openTales svg{width:29px}
 #openTales span{margin-left:auto;color:#805f39;font-size:12px}
 #fishBook .petPreview{min-width:0}

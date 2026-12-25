@@ -12,6 +12,8 @@ import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
 import {pages,roomTarget,type RoomActivity} from '../world/room-activities.ts'
 import {roomActivities} from './room-activities.ts'
+import {roomBackdrop,roomPhase} from './room-light.ts'
+import {showroomWindow} from './showroom-art.ts'
 
 const css=`
 #game:not(.indoors) .roomPlay,#game.decorating .roomPlay{display:none}
@@ -19,7 +21,7 @@ const css=`
 #roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#fffaea;color:#5f4636;box-shadow:0 3px 0 #d8c096;font-weight:700;text-align:center;padding:10px 18px;border-radius:16px;line-height:1.5;word-break:keep-all;pointer-events:none}
 #roomExtra{position:absolute;right:4vw;bottom:calc(6vh + 57px);background:#ffe19b;color:#684022}
 #roomControls{position:absolute;right:4vw;top:max(calc(4vh + 120px),calc(env(safe-area-inset-top) + 120px));display:flex;align-items:center;gap:6px}
-#roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:12px;color:#674529}
+#roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:13px;color:#674529}
 #game.indoors .fieldActions{display:flex}
 @media(max-width:720px){
  #roomControls{top:max(calc(4vh + 168px),calc(env(safe-area-inset-top) + 168px))}
@@ -34,17 +36,6 @@ const css=`
  #roomExtra{bottom:calc(6vh + 45px)}
 }
 `
-// A lit stage in the dark: warm behind the room, falling off to the edges.
-function backdrop(){
- const n=64,data=new Uint8Array(n*n*4),near=new T.Color(0x8a6350),far=new T.Color(0x2f2230),mix=new T.Color()
- for(let i=0;i<n*n;i++){
-  const d=Math.hypot(i%n/(n-1)-.5,(Math.floor(i/n)/(n-1)-.52)*.9)*1.75
-  mix.copy(near).lerp(far,T.MathUtils.smoothstep(d,.1,1)).convertLinearToSRGB()
-  data.set([mix.r*255,mix.g*255,mix.b*255,255],i*4)
- }
- const map=new T.DataTexture(data,n,n);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.LinearFilter;map.needsUpdate=true
- return map
-}
 // The editor sees the full cutaway. Walking and activity shots use the same
 // perspective lens so changing focus moves the viewer through real space.
 export function roomCamera(camera:T.PerspectiveCamera){
@@ -94,7 +85,7 @@ export function roomCamera(camera:T.PerspectiveCamera){
 
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
- room.background=backdrop()
+ room.background=roomBackdrop()
  const view=roomCamera(camera)
  const sun=new T.DirectionalLight(0xffe1b8,2.3)
  sun.position.set(-7,13,6)
@@ -108,6 +99,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  windowLight.position.set(3,4,-7)
  const ambient=new T.HemisphereLight(0xfff7ec,0xffc295,1.27)
  room.add(sun,windowLight,ambient)
+ const daySky=new T.Color(0xfff7ec),nightSky=new T.Color(0xf0dccb)
  const layouts=new Map<number,ReturnType<typeof roomLayout>>()
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
@@ -145,7 +137,10 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let snack:Snack|undefined,previousYaw=0
  const tray=snackTray(hud,taste,reset)
  const hour=()=>new Date(Date.now()+offset).getHours()
- const night=()=>hour()<6||hour()>=19
+ const night=()=>roomPhase(hour())==='night'
+ // The showroom paints Korean time; shift it so the view matches this room's clock.
+ const outlookTime=()=>{const now=Date.now()+offset;return now-(new Date(now).getTimezoneOffset()+540)*60000}
+ let views:[ReturnType<typeof showroomWindow>,ReturnType<typeof showroomWindow>]|undefined,litHour=-1
  function taste(kind:SnackKind){
   if(!actor||editor.editing()||act.busy()||play.seated()||snack)return false
   previousYaw=actor.rotation.y
@@ -242,7 +237,12 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   layout?.root.removeFromParent()
   const key=index?4+index:level
   layout=layouts.get(key)??roomLayout(housePlan(level,index))
+  if(!layouts.has(key)){
+   views??=[showroomWindow(-1,outlookTime()),showroomWindow(1,outlookTime())]
+   layout.light.view([views[0].map,views[1].map])
+  }
   layouts.set(key,layout)
+  litHour=-1
   width=0;opened=false;starry=false;until=0
   room.add(layout.root,actor)
   actor.position.set(0,0,layout.plan.entry)
@@ -298,12 +298,16 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
   const dark=!editing&&(night()||starry)
   sun.intensity=T.MathUtils.damp(sun.intensity,dark?.42:2.3,5,dt)
-  windowLight.intensity=dark?.38:.79
-  const patches=layout.root.getObjectByName('window-sun')
-  if(patches)patches.visible=!dark&&!night()
+  windowLight.intensity=dark?.55:.79
   ambient.intensity=dark?.86:1.27
-  // Evening light is dusk blue above and lamp-warm below, not grey.
-  ambient.color.setHex(dark?0xb9b6e6:0xfff7ec);ambient.groundColor.setHex(dark?0xd98a5c:0xffc295)
+  ambient.color.copy(dark?nightSky:daySky)
+  room.backgroundIntensity=dark?.5:1
+  layout.paint.dark(dark)
+  if(litHour!==hour()){
+   litHour=hour()
+   for(const view of views!)view.update(outlookTime())
+   layout.light.phase(roomPhase(litHour))
+  }
   if(editing||document.querySelector('dialog[open]'))return 0
   const p=actor!.position
   if(tray.opened())return 0

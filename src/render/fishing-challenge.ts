@@ -69,8 +69,8 @@ const css=`
 .rhythm-hit.ready{background:radial-gradient(circle at 34% 24%,#fff 0 6%,#ffffff99 8%,transparent 24%),radial-gradient(circle at 50% 42%,#ffd45a,#ee8c35 74%)}
 .rhythm-hit.ready strong{-webkit-text-stroke-color:#a34a16}
 .rhythm-hit:focus-visible,.rhythm-cancel:focus-visible{outline:4px solid #ffd34d;outline-offset:8px}
-.rhythm-cancel{padding:0 16px;min-height:44px;border-radius:22px;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;box-shadow:0 3px 0 #1c4c5540}
-.rhythm-help{position:absolute;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 20px));padding:9px 20px;border-radius:22px;background:#17414be0;color:#f6ffee;font-weight:800;white-space:nowrap}
+.rhythm-cancel{padding:0 16px;min-height:44px;border-radius:13px;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;box-shadow:0 3px 0 #1c4c5540}
+.rhythm-help{position:absolute;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 20px));padding:9px 20px;border-radius:13px;background:#17414be0;color:#f6ffee;font-weight:800;white-space:nowrap}
 @media(max-width:700px){
  .rhythm-top{column-gap:10px}
  .rhythm-clock{width:56px;height:56px}.rhythm-time{font-size:21px}

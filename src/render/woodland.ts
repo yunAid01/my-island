@@ -9,6 +9,27 @@ import {woodlandData} from './woodland-data.ts'
 type Tree=keyof typeof woodlandData
 // Match existing grove anchors, keeping the willows near the west stream.
 const cache=new Map<Tree,T.BufferGeometry>()
+// Blender splits vertices where the paint changes. Share the light across those
+// splits so a crown turns softly, but keep real folds: leaf backs, bark ridges
+// and the tips of a branch meet at more than about seventy degrees.
+export function softNormals(geometry:T.BufferGeometry,crease=.34){
+ geometry.computeVertexNormals()
+ const position=geometry.getAttribute('position'),normal=geometry.getAttribute('normal')
+ const own=Float32Array.from(normal.array),spots=new Map<string,number[]>()
+ for(let i=0;i<position.count;i++){
+  const key=[position.getX(i),position.getY(i),position.getZ(i)].map(v=>Math.round(v*512)).join()
+  const spot=spots.get(key)
+  if(spot)spot.push(i)
+  else spots.set(key,[i])
+ }
+ const sum=new T.Vector3(),mine=new T.Vector3(),other=new T.Vector3()
+ for(const spot of spots.values())if(spot.length>1)for(const i of spot){
+  mine.fromArray(own,i*3);sum.set(0,0,0)
+  for(const j of spot)if(other.fromArray(own,j*3).dot(mine)>crease)sum.add(other)
+  if(sum.lengthSq()>1e-6){sum.normalize();normal.setXYZ(i,sum.x,sum.y,sum.z)}
+ }
+ return geometry
+}
 export function woodlandGeometry(kind:Tree){
  const cached=cache.get(kind)
  if(cached)return cached.clone()
@@ -36,7 +57,8 @@ export function woodlandGeometry(kind:Tree){
  mesh.setAttribute('color',new T.BufferAttribute(color,3,true))
  if(foliage)mesh.setAttribute('mapleFoliage',new T.BufferAttribute(foliage,1,true))
  mesh.setIndex(new T.BufferAttribute(index,1))
- mesh.computeVertexNormals()
+ if(kind==='maple')mesh.computeVertexNormals()
+ else softNormals(mesh)
  mesh.computeBoundingBox()
  mesh.computeBoundingSphere()
  cache.set(kind,mesh)
@@ -47,7 +69,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  const root=new T.Group()
  root.name='woodland'
  home.add(root)
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:T.DoubleSide})
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:false,side:T.DoubleSide})
  if(time&&gust){
   material.customProgramCacheKey=()=>'woodland-wind:'+gust
   material.onBeforeCompile=shader=>{
@@ -61,8 +83,8 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
   }
  }
  const pose=new T.Object3D()
- // The maple's redesigned canopy uses shared vertex normals; the other
- // tree families intentionally keep their existing sculpted facet style.
+ // Every family now shares soft vertex normals. The maple alone also carries
+ // painted leaf flecks, masked by its foliage attribute.
  const mapleMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:false,side:T.FrontSide})
  mapleMaterial.customProgramCacheKey=()=>material.customProgramCacheKey()+':maple-leaf-finish'
  mapleMaterial.onBeforeCompile=(shader,renderer)=>{

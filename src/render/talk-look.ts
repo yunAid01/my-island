@@ -67,7 +67,7 @@ ${cards}{background:${cream}!important;color:${ink}!important;border:0!important
 #chatPanel#chatPanel li{border-radius:8px 24px 24px}
 #chatPanel#chatPanel li.mine{border-radius:24px 8px 24px 24px}
 #chatPanel#chatPanel input{border:0;border-radius:24px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
-#chatPanel#chatPanel button{box-shadow:none;border-radius:22px}
+#chatPanel#chatPanel button{box-shadow:none;border-radius:14px}
 @media(max-width:560px){${line}{padding:34px 34px 36px!important;min-height:122px;font-size:18px!important}${talk}>div:first-of-type{left:20px;right:20px}#neighborPanel#neighborPanel.talking:not(.cottage) .neighborBio{left:34px;right:34px;top:30px;font-size:11px}#neighborPanel#neighborPanel.talking:not(.cottage) .neighborLine{padding-top:54px!important}#neighborPanel#neighborPanel.talking:not(.cottage) .neighborActions button:nth-child(n){flex:1 0 30%;font-size:13px;padding:8px 6px}#futureCity#futureCity .citytalk{padding:18px 24px;font-size:16px}}
 @media(max-height:490px){${line}{padding-block:26px 28px!important;min-height:92px;font-size:17px!important;margin-bottom:7px!important}#neighborPanel#neighborPanel.talking:not(.cottage) .neighborLine{padding-top:46px!important}}
 `

@@ -1,5 +1,5 @@
 import {grovePlanting,groveScale,treeRadius} from './tree-footprint.ts'
-import {coast,river,bridge,groves} from './home.ts'
+import {coast,river,bridge,groves,seededGroves} from './home.ts'
 import {span} from './harbor.ts'
 export {coast}
 export const places=[[3,2],[-6,4],[6,-2],[0,-7],[-2,8]] as const
@@ -13,7 +13,8 @@ export function valid(x:number,z:number,exactWalking=false){
  !(z< -9.12&&Math.abs(x)<10) &&
  !(Math.hypot(x*.64,z+9.15)<.87) &&
  (bridge(x,z)||Math.abs(x-river(z))>1.94) &&
- !groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<(exactWalking?treeRadius(grovePlanting[i]!,groveScale(a,b))/span:.51)) &&
+ !(exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
+  seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)) &&
  !houses.some(h=>{
   const angle=h<0?.16:-.16,c=Math.cos(angle),s=Math.sin(angle)
   return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58

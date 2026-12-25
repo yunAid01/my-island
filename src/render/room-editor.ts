@@ -34,7 +34,7 @@ const sheet=`
 #roomDecor nav button[aria-pressed=true]{background:#fffaea;color:#2f7f76;transform:translateY(-3px);box-shadow:0 3px 0 #2a6f67}
 #roomDecor .page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 16px 8px}
 #roomDecor .samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;padding:6px 0}
-#roomDecor .samples button{padding:7px 4px 8px;font-size:13px;background:#fffdf4;border-radius:16px;box-shadow:0 2px 0 #eadbb6}
+#roomDecor .samples button{padding:7px 4px 8px;font-size:13px;background:#fffdf4;border-radius:14px;box-shadow:0 2px 0 #eadbb6}
 #roomDecor .samples button[aria-pressed=true]{background:#ffd66b;box-shadow:0 3px 0 #dda93a}
 #roomDecor i{display:block;margin:0 auto 6px;width:88%;height:38px;border-radius:11px;box-shadow:inset 0 -5px 0 #583a2b1c}
 #roomDecor #saveRoomDecor{flex:2;background:#1f7d69;color:#fffbe8;box-shadow:0 3px 0 #155a4b}
@@ -51,7 +51,7 @@ const sheet=`
 #roomDecor .pieceShelf h3{font-size:12px;margin:4px 2px;color:#2f7f76}
 #roomDecor .pieceGroup{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px}
 #roomDecor .pieceGroup p{grid-column:1/-1;margin:2px 2px 6px}
-#roomDecor .pieceShelf button{position:relative;aspect-ratio:1;min-height:0;padding:5px;font-size:0;background:#fffdf4;border-radius:16px;box-shadow:0 2px 0 #eadbb6}
+#roomDecor .pieceShelf button{position:relative;aspect-ratio:1;min-height:0;padding:5px;font-size:0;background:#fffdf4;border-radius:14px;box-shadow:0 2px 0 #eadbb6}
 #roomDecor .pieceShelf svg{display:block;width:100%;height:100%}
 #roomDecor .pieceShelf em{position:absolute;right:3px;bottom:3px;min-width:20px;padding:2px 5px;border-radius:9px;background:#5f4636;color:#fffaea;font-size:11px;font-weight:800;line-height:1.3;font-style:normal;text-align:center}
 #roomDecor .pieceShelf button[aria-pressed=true]{background:#ffd66b;box-shadow:0 3px 0 #dda93a}

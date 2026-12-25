@@ -112,3 +112,32 @@ test('a player or pet cannot block the grill lens and the normal camera keeps or
  }),/dropped frame/)
  assert.ok(guest.visible&&!pet.visible)
 })
+
+test('the cooking tongs are grounded on a serving ledge and only reach the grill during a flip',()=>{
+ const {get,park,home}=picnic(),tool=get('tongs')
+ assert.ok(tool?.isMesh)
+ const mesh=tool.geometry.attributes.position
+ assert.ok(mesh.count/3<1200,'compact single draw utensil model')
+ const rest=tool.position.clone(),rotation=tool.rotation.clone()
+ const raw=startGrill(skewers[0],0),flipped=flipGrill(raw,2.4)
+ park.tick(2,'grilling',raw,2)
+ assert.ok(tool.position.distanceTo(rest)<1e-6)
+ park.tick(2.4,'grilling',flipped,2.4)
+ park.tick(2.58,'grilling',flipped,2.58)
+ assert.ok(tool.position.y>rest.y+.1)
+ assert.ok(tool.position.z<rest.z-.35)
+ assert.ok(Math.abs(tool.rotation.y)<.3)
+ home.updateMatrixWorld()
+ for(const [w,h,bottom] of [[390,844,120],[1280,800,125]]){
+  const lens=park.frame(w,h,bottom);lens.updateMatrixWorld()
+  const focal=tool.getWorldPosition(new Vector3()).project(lens)
+  assert.ok(Math.abs(focal.x)<.97&&focal.y<.99&&focal.y>2*bottom/h-1,'tongs over food in safe camera area')
+ }
+ park.tick(2.9,'grilling',flipped,2.9)
+ assert.ok(tool.position.distanceTo(rest)<1e-6&&Math.abs(tool.rotation.y-rotation.y)<1e-6)
+ park.tick(3,'burnt',flipped,9)
+ assert.ok(tool.position.distanceTo(rest)<1e-6)
+ park.tick(5,'idle')
+ assert.ok(tool.visible&&tool.position.distanceTo(rest)<1e-6)
+ assert.equal(get('tongs'),tool)
+})

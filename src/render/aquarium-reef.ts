@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // A broad sheet of rippling light and narrow fans of filtered sunlight.
 // Render this first, without a depth write, behind the entire water column.
@@ -37,10 +38,13 @@ export function waterColumn(scene:T.Scene){
    varying vec2 v;uniform float time;uniform vec3 high,deep;
    void main(){
     vec2 p=v+vec2(0.,-12.);
-    float wave=sin(p.x*3.+sin(2.*p.y+time*.63))+.86*cos(2.4*p.y+sin(p.x-time*.5));
-    float ribbon=1.-smoothstep(.0,.21,abs(wave));
-    float sand=.74+.13*sin(8.*p.y+1.6*cos(p.x))+.28*ribbon;
-    vec3 c=mix(high,vec3(.93,.85,.51),.35)*sand;
+    // Interleaved broken caustics over warm sand, no perfectly repetitive stripes.
+    float wave=sin(p.x*2.72+sin(1.8*p.y+time*.63))+.86*cos(2.12*p.y+sin(p.x-time*.5));
+    float cross=cos(p.x*3.13+.74*p.y-time*.35)+sin(2.37*p.y+.5*cos(p.x+time*.4));
+    float ribbon=(1.-smoothstep(.025,.26,abs(wave)))*(.65+.35*sin(p.y*.68+time*.22));
+    ribbon+=.48*(1.-smoothstep(.035,.22,abs(cross)));
+    float sand=.77+.062*sin(4.8*p.y+1.9*cos(p.x*.84))+.024*sin(12.3*p.x+3.1*p.y)*sin(p.y*11.4)+.18*ribbon;
+    vec3 c=mix(high,vec3(.88,.80,.60),.43)*sand;
     vec3 haze=mix(deep,high,.23);
     gl_FragColor=vec4(mix(c,haze,smoothstep(1.,24.,-p.y)),1.);
     #include <colorspace_fragment>
@@ -111,9 +115,78 @@ export function tunnel(scene:T.Scene){
  return structure
 }
 
+// Two small, smoothly shaded, irregular rock families with baked strata.
+// Every coastal stone is an instance, preserving a low draw budget.
+export function reefRockGeometry(seed:number){
+ const raw=new T.IcosahedronGeometry(1,1)
+ raw.deleteAttribute('normal');raw.deleteAttribute('uv')
+ const geo=mergeVertices(raw);raw.dispose()
+ const pos=geo.getAttribute('position'),colors=new Float32Array(pos.count*3),uv=new Float32Array(pos.count*2)
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+  const l=1+.115*Math.sin(x*5+z*3.6+seed)*Math.cos(y*4.1-z*2.7)+.045*Math.sin(z*8+y*5+seed)
+  pos.setXYZ(i,x*l+.045*Math.sin(y*4+z*2+seed),y*(1+.09*Math.cos(x*4.1+z*3+seed)),z*l)
+  const vein=.5+.5*Math.sin(y*15+.9*Math.sin(x*5+z*3+seed))
+  const shade=.80+.13*(y+1)/2+.07*vein
+  colors.set([shade,shade*.99,Math.min(1,shade*1.035)],i*3)
+  uv.set([(x+1.2)/2.4,(y+1.2)/2.4],i*2)
+ }
+ geo.computeVertexNormals();geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.computeBoundingSphere()
+ return geo
+}
+type Stone={x:number,y:number,z:number,w:number,h:number,d:number,yaw:number,tilt:number,color:number}
+// A shared tiny linear texture adds mineral grain without extra rock geometry.
+export function reefRockGrain(){
+ const size=128,pixels=new Uint8Array(size*size*4)
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const drift=2.2*Math.sin(x*.052)+1.3*Math.cos(x*.113)
+  const stratum=.5+.5*Math.sin((y+drift)*.55)
+  const hairline=Math.pow(stratum,12)
+  const mote=.5+.5*Math.sin(x*1.79+y*2.67)*Math.cos(x*.82-y*1.32)
+  const value=Math.round(255*(.91-.105*hairline+.045*mote))
+  pixels.set([value,value,Math.min(255,value+3),255],(y*size+x)*4)
+ }
+ const map=new T.DataTexture(pixels,size,size)
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
+ map.anisotropy=2;map.needsUpdate=true;return map
+}
+function reefStones(root:T.Group,items:Stone[]){
+ const mat=new T.MeshStandardMaterial({map:reefRockGrain(),vertexColors:true,roughness:.94})
+ const q=new T.Object3D(),tint=new T.Color()
+ for(const seed of [0,1]){
+  const content=items.filter((_,i)=>i%2===seed)
+  const mesh=new T.InstancedMesh(reefRockGeometry(seed*2.8),mat,content.length)
+  mesh.name='reef-strata-'+seed
+  content.forEach((r,i)=>{
+   q.position.set(r.x,r.y,r.z);q.rotation.set(0,r.yaw,r.tilt);q.scale.set(r.w,r.h,r.d);q.updateMatrix()
+   mesh.setMatrixAt(i,q.matrix);mesh.setColorAt(i,tint.setHex(r.color))
+  })
+  mesh.computeBoundingSphere();root.add(mesh)
+ }
+}
+// Quiet benthic accents that do not affect the fish collection or the terrain.
+function seaStars(scene:T.Scene){
+ const pos=[0,.12,0],colors=[1,1,.96],indices:number[]=[]
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI/5,r=i%2?.13:.36
+  pos.push(Math.sin(a)*r,.014,Math.cos(a)*r)
+  colors.push(.83+(i%2?.10:0),.72+(i%2?.15:0),.68)
+ }
+ for(let i=1;i<=10;i++)indices.push(0,i,i===10?1:i+1)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals()
+ const stars=new T.InstancedMesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.94}),5)
+ const q=new T.Object3D(),tint=new T.Color()
+ for(const [i,[x,z,s,a,col]] of [[0,[-.91,-2.74,.76,.3,0xd8836f]],[1,[1.21,-3.35,.78,1.4,0xe5a45f]],[2,[-1.8,-4.5,.52,2.3,0xa99ad2]],[3,[3.08,-6.4,.67,.4,0xe19086]],[4,[-2.9,-5.7,.43,1.1,0xd8aa70]]] as const){
+  q.position.set(x,.006,z);q.rotation.y=a;q.scale.setScalar(s);q.updateMatrix()
+  stars.setMatrixAt(i,q.matrix);stars.setColorAt(i,tint.setHex(col))
+ }
+ stars.name='reef-sea-stars';stars.computeBoundingSphere();scene.add(stars)
+}
 export function reefGarden(scene:T.Scene){
  const stones=group(scene),reef=group(scene)
- const rock=new T.DodecahedronGeometry(1)
+ const stoneList:Stone[]=[]
  const trunk=new T.CylinderGeometry(.055,.09,1,6)
  // Branching fans have alternating lateral branches, not stacks of beads.
  const up=new T.Vector3(0,1,0)
@@ -127,11 +200,11 @@ export function reefGarden(scene:T.Scene){
   const s=i%2?1:-1,k=Math.floor(i/2)
   const x=s*(k<14?2.15+k*.53:3.21+k%10*1.1)
   const z=k<14?-2.47-.87*Math.cos(i*1.39):-6-(k-14)*.52
-  const color=[0xe65b72,0xff8a58,0xa276ec][k%3]!
+  const color=[0xd76e7c,0xe39a73,0x9f83d2][k%3]!
   const height=.7+Math.abs(Math.sin(i*1.76))*(k<14?.88:2.85)
-  shape(stones,rock,[0x356480,0x4b8795,0x366d76][i%3]!,x,.095,z,.81,height*.34,.68).rotation.y=i*4
+  stoneList.push({x,y:.095,z,w:.81,h:height*.34,d:.68,yaw:i*4,tilt:.14*Math.sin(i),color:[0x487b89,0x628e90,0x426f79][i%3]!})
   if(k>13){
-   shape(stones,rock,0x184b65,x*1.4,.15,z-2.7,1.61,height*1.59,2.67).rotation.z=.27*Math.cos(i)
+   stoneList.push({x:x*1.4,y:.15,z:z-2.7,w:1.61,h:height*1.59,d:2.67,yaw:.57*i,tilt:.27*Math.cos(i),color:[0x23546e,0x2d6376,0x316b7b][i%3]!})
   }
   if(k%2===0){
    let a=new T.Vector3(x,.11,z+.4)
@@ -142,7 +215,7 @@ export function reefGarden(scene:T.Scene){
     const c=b.clone().add(new T.Vector3((j%2?1:-1)*.296,height*.12,-.06))
     stem(b,c,color,.86-.12*j)
     const tip=c.clone().add(new T.Vector3(shift*.45,height*.13,.024))
-    stem(c,tip,0xffb280,.56)
+    stem(c,tip,0xf6be9c,.56)
     a=b
    }
   }
@@ -151,13 +224,13 @@ export function reefGarden(scene:T.Scene){
    const base=verts.length/3
    const angle=j*2.16+i*.82,sway=Math.sin(angle)
    const h=height*(.83+.32*Math.sin(i+j*1.6))
-   const tint=new T.Color([0x23cb90,0x69deb1,0x13a78a,0xb5de53][j]!)
-   for(let n=0;n<=7;n++){
-    const u=n/7,r=.014+.126*Math.sin(Math.PI*u)
-    const dx=x+sway*(.15+u*.43)+.11*Math.sin(angle+u*6)
+   const tint=new T.Color([0x3bac83,0x83bf9f,0x2b9181,0x9fb65f][j]!)
+   for(let n=0;n<=8;n++){
+    const u=n/8,r=.014+.139*Math.sin(Math.PI*u)*(.88+.16*Math.sin(u*7+angle))
+    const dx=x+sway*(.15+u*u*.53)+.13*Math.sin(angle+u*6)
     for(let a=-1;a<=1;a++){
      verts.push(dx+a*r,.07+u*h,z+.41+.12*Math.cos(angle)+.19*Math.sin(u*4+angle)+(!a?.04:0))
-     const light=(a<0?.79:1)*(.36+.64*u)
+     const light=(a===0?1.08:a<0?.77:.95)*(.38+.62*u)
      shades.push(tint.r*light,tint.g*light,tint.b*light)
     }
     if(n)for(let a=0;a<2;a++){
@@ -167,7 +240,11 @@ export function reefGarden(scene:T.Scene){
    }
   }
  }
- batch(stones);batch(reef)
+ for(let i=0;i<12;i++){
+  const s=i%2?1:-1,x=s*(1.85+.4*Math.sin(i*3.4)),z=-1.72-Math.floor(i/2)*.79
+  stoneList.push({x,y:.015,z,w:.13+.05*(i%3),h:.065+.02*(i%2),d:.12,yaw:i*1.3,tilt:.22,color:[0x7c9a9b,0x668998,0x7b8c8c][i%3]!})
+ }
+ reefStones(stones,stoneList);batch(reef);seaStars(scene)
  const grass=new T.BufferGeometry()
  grass.setAttribute('position',new T.Float32BufferAttribute(verts,3))
  grass.setAttribute('color',new T.Float32BufferAttribute(shades,3))

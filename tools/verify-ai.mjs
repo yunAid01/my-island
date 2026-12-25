@@ -11,7 +11,7 @@ const npm=process.env.npm_execpath
 if(!npm)throw new Error('Run using npm run verify:ai')
 const tests=pattern=>['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs',
  '--test-reporter=spec','--test-reporter-destination=stdout',pattern]
-const steps=[['typecheck',[npm,'run','typecheck']],['world',tests('tests/*.test.mjs'),true],
+const steps=[['lint',[npm,'run','lint']],['typecheck',[npm,'run','typecheck']],['world',tests('tests/*.test.mjs'),true],
  ['render',tests('tests/render/*.test.mjs'),true],['build',[npm,'run','build']]]
 console.log('Full logs:',logs)
 for(const [name,args,test] of steps){

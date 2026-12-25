@@ -4,7 +4,7 @@ import * as T from 'three'
 import {spray} from './vfx.ts'
 import {group,shape} from './toys.ts'
 import {cut,cream,gold,sides} from './transport.ts'
-import {red,rose,teal,navy,blue,mint,wood,sun,bar,gem,hoop,lathe,star,spire} from './park-craft.ts'
+import {red,rose,teal,navy,blue,wood,sun,bar,gem,hoop,lathe,star,spire} from './park-craft.ts'
 import {paint} from './park-island.ts'
 import {atelierMesh} from './atelier.ts'
 import {parkClear} from '../world/theme-park.ts'
@@ -202,7 +202,7 @@ const allowedGround=(x:number,z:number)=>{
  if(parkAttendants.some(a=>Math.hypot(x-a.x,z-a.z)<2.8))return false
  return ![-1,1].some(side=>[-31.872,-18.76,.689,11.91].some(q=>Math.hypot(x-side*26.73,z-q)<3.35))
 }
-function groundBloom(pink:boolean){
+export function groundBloom(pink:boolean){
  const g=new T.Group(),leaf=new T.BufferGeometry()
  leaf.setAttribute('position',new T.Float32BufferAttribute([0,0,0,-.082,.027,.13,0,.087,.26,.082,.027,.13,0,.044,.113],3))
  leaf.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);leaf.computeVertexNormals()
@@ -223,6 +223,22 @@ function groundBloom(pink:boolean){
  }
  shape(g,new T.CircleGeometry(.059,8),pink?0xf1b154:0xe4a445,0,.295,0).rotation.x=-PI/2
  return paint(g,'park-bloom')
+}
+// One clipped shrub, shared by the outer hedges and the pavilion garden.
+export function hedgeGeometry(){
+ const outline=[[.76,0],[.89,.16],[.94,.44],[.9,.64],[.73,.83],[.38,.96],[0,1.02]] as const
+ const shrub=new T.LatheGeometry(outline.map(([r,y])=>new T.Vector2(r,y)),10)
+ const pos=shrub.getAttribute('position')
+ const colors:number[]=[],color=new T.Color()
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+  const wave=1+.075*sin(Math.atan2(x,z)*5+y*4)+.032*cos(Math.atan2(x,z)*9)
+  pos.setXYZ(i,x*wave,y,z*wave)
+  color.setHex(0x477b54).lerp(new T.Color(0x85b371),T.MathUtils.clamp(y+.13*cos(i*2.19),0,1))
+  colors.push(color.r,color.g,color.b)
+ }
+ shrub.computeVertexNormals();shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ return shrub
 }
 function drifts(scene:T.Scene){
  const points:{x:number,z:number,s:number,angle:number,kind:number}[]=[]
@@ -289,18 +305,7 @@ function drifts(scene:T.Scene){
  }
  // Sculpted hedges on the OUTSIDE of the existing walk limit. These give
  // the outer gardens volume without adding invisible collision obstacles.
- const outline=[[.76,0],[.89,.16],[.94,.44],[.9,.64],[.73,.83],[.38,.96],[0,1.02]] as const
- const shrub=new T.LatheGeometry(outline.map(([r,y])=>new T.Vector2(r,y)),10)
- const pos=shrub.getAttribute('position')
- const colors:number[]=[],color=new T.Color()
- for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
-  const wave=1+.075*sin(Math.atan2(x,z)*5+y*4)+.032*cos(Math.atan2(x,z)*9)
-  pos.setXYZ(i,x*wave,y,z*wave)
-  color.setHex(0x477b54).lerp(new T.Color(0x85b371),T.MathUtils.clamp(y+.13*cos(i*2.19),0,1))
-  colors.push(color.r,color.g,color.b)
- }
- shrub.computeVertexNormals();shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ const shrub=hedgeGeometry()
  const border:{x:number,z:number}[]=[]
  for(const side of sides)for(let z=-68;z<=12;z+=1.36){
   if(side>0&&Math.abs(z-gardenBridge.z)<gardenBridge.half+1.1)continue // leave the new bridge entry clear

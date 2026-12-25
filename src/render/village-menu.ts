@@ -10,13 +10,13 @@ const css=`
 body:has(#villageEditor[open]) #game>:not(canvas){visibility:hidden}
 #villageEditor{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:#1b5146;overflow:hidden;user-select:none;letter-spacing:-.035em;--paper:#fff9e8;--teal:#116d60;--key:42px}
 #villageEditor::backdrop{background:linear-gradient(#1739373b,transparent 25% 68%,#1935304a)}
-#villageEditor button{border-radius:17px;font-size:14px;letter-spacing:inherit;line-height:1.2;font-weight:800;color:inherit;min-width:0;white-space:nowrap;background:#e4efdb;padding:0 8px;box-shadow:none}
+#villageEditor button{border-radius:13px;font-size:14px;letter-spacing:inherit;line-height:1.2;font-weight:800;color:inherit;min-width:0;white-space:nowrap;background:#e4efdb;padding:0 8px;box-shadow:0 2px 0 #59381833}
 #villageEditor button:disabled{opacity:.58;cursor:default}
 #villageEditor button:focus-visible{outline:3px solid #e88423;outline-offset:-3px}
 #villageEditor button:is([data-action=close],[data-action=place],[data-tab][aria-pressed=true]){background:var(--teal);color:#fffde9}
 #villageEditor .vTop,#villageEditor .vDock{position:absolute;width:min(96%,940px);left:50%;transform:translateX(-50%)}
 #villageEditor .vTop{top:max(12px,env(safe-area-inset-top));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px}
-#villageEditor .vTop>*,#villageEditor .vDock{background:var(--paper);border-radius:26px;box-shadow:0 4px #66462530,0 9px 23px #24473130}
+#villageEditor .vTop>*,#villageEditor .vDock{background:var(--paper);border-radius:16px;box-shadow:0 4px #66462530,0 9px 23px #24473130}
 #villageEditor .vTitle{display:flex;gap:14px;align-items:center;padding:11px 19px;white-space:nowrap}
 #villageEditor .vTitle strong{font-size:18px}
 #villageEditor .vBudget{color:#865421;font-size:14px;font-weight:800}

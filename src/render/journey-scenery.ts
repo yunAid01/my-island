@@ -60,7 +60,7 @@ export function mountainRange(x0:number,x1:number,z:number,depth:number,peak:num
   const n=fbm(x*.07,w*.07,2)
   c.copy(forest).lerp(rock,smooth(peak*.32,peak*.52,y+4*n))
   return c.lerp(snow,smooth(peak*.62,peak*.74,y+3*n))
- }),new T.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true}))
+ }),new T.MeshStandardMaterial({vertexColors:true,roughness:.9}))
  range.name='journey-mountains'
  return range
 }

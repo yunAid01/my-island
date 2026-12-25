@@ -3,26 +3,12 @@ import {roomOptions,type RoomDecor} from '../world/room-decor.ts'
 import {housePlan} from '../world/house-plan.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
 import {carve} from './carvings.ts'
+import {contactShade,lampGlow} from './room-light.ts'
 
 const shade=new T.CylinderGeometry(.23,.39,.44,16)
 const pot=new T.CylinderGeometry(.28,.205,.39,16)
 const weave=new T.CylinderGeometry(1,1,1,56)
 const brass=0xc38037,ivory=0xfff0cf
-// Soft contact under furniture also survives the low-power renderer without shadow maps.
-const shadePlane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
-function makeShade(){
- const data=new Uint8Array(64*64*4)
- for(let i=0;i<4096;i++){
-  const x=(i%64-31.5)/32,z=(Math.floor(i/64)-31.5)/32
-  const d=Math.pow(x**4+z**4,.25)
-  data.set([255,255,255,Math.round(119*(1-T.MathUtils.smoothstep(d,.42,1)))],4*i)
- }
- const map=new T.DataTexture(data,64,64)
- map.magFilter=T.LinearFilter
- map.needsUpdate=true
- return new T.MeshBasicMaterial({map,color:0x431c21,transparent:true,depthWrite:false})
-}
-const shadeMaterial=makeShade()
 const board=new T.BoxGeometry()
 function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
  const slot=group(room,x,y,z)
@@ -30,7 +16,8 @@ function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
  const lamp=group(slot),flowers=group(slot),boat=group(slot)
  oval(lamp,brass,0,.064,0,.29,.064,.29)
  box(lamp,brass,0,.305,0,.072,.57,.072)
- shape(lamp,shade,0xffb951,0,.683,0)
+ const glow=lampGlow()
+ shape(lamp,shade,0xffb951,0,.683,0).material=glow.shade
  oval(lamp,ivory,0,.467,0,.387,.027,.387)
  oval(lamp,brass,0,.92,0,.065)
  carve('spark',lamp,ivory,0,.685,.317,.083,.127,.035).rotation.x=-.34
@@ -51,57 +38,22 @@ function shelf(room:T.Object3D,name:string,x:number,y:number,z:number){
   sail.rotation.z=.21*side
  }
  for(const toy of slot.children)batch(toy as T.Group)
- return (choice:number)=>slot.children.forEach((toy,i)=>toy.visible=i+1===choice)
+ lamp.add(glow.light)
+ return {pick:(choice:number)=>slot.children.forEach((toy,i)=>toy.visible=i+1===choice),dark:glow.dark}
 }
 
-// Light falls through the two windows and lies on the boards; corners and the
-// foot of every wall keep a soft shade.
-const patchMaterial=(()=>{
- const data=new Uint8Array(64*64*4)
- for(let i=0;i<4096;i++){
-  const u=(i%64+.5)/64,v=(Math.floor(i/64)+.5)/64,soft=(a:number)=>T.MathUtils.smoothstep(Math.min(a,1-a),.02,.13)
-  const bar=T.MathUtils.smoothstep(Math.abs(u-.5),.02,.055)*T.MathUtils.smoothstep(Math.abs(v-.5),.02,.055)
-  data.set([255,255,255,Math.round(255*soft(u)*soft(v)*bar)],i*4)
- }
- const map=new T.DataTexture(data,64,64);map.magFilter=T.LinearFilter;map.needsUpdate=true
- return new T.MeshBasicMaterial({map,color:0xffdf9c,transparent:true,opacity:.34,blending:T.AdditiveBlending,depthWrite:false})
-})()
-const cornerMaterial=(()=>{
- const data=new Uint8Array(4*32*4)
- for(let i=0;i<128;i++)data.set([255,255,255,Math.round(150*(1-Math.floor(i/4)/31)**2.2)],i*4)
- const map=new T.DataTexture(data,4,32);map.magFilter=T.LinearFilter;map.needsUpdate=true
- return new T.MeshBasicMaterial({map,color:0x4a2422,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide})
-})()
-function roomShade(room:T.Object3D,width:number,depth:number){
- const g=group(room);g.name='room-shade'
- const plane=(w:number,h:number,x:number,y:number,z:number,rx:number,ry:number,rz:number)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),cornerMaterial);m.position.set(x,y,z);m.rotation.set(rx,ry,rz,'YXZ');g.add(m)}
- const w=width/2-.1,d=depth/2
- // Floor along the walls, then the upright corners.
- plane(width-.3,1.1,0,.012,-d+.65,-Math.PI/2,Math.PI,0)
- for(const s of [-1,1]){plane(depth-.2,.95,s*(w-.48),.0125,0,-Math.PI/2,s*Math.PI/2,0);plane(3.9,1.05,s*(w-.53),2,-d+.105,0,0,s*Math.PI/2)}
-}
-function sunPatches(room:T.Object3D,width:number,depth:number){
- const g=group(room);g.name='window-sun'
- for(const s of [-1,1]){
-  const m=new T.Mesh(new T.PlaneGeometry(2.1,2.9),patchMaterial);m.name='sun-patch'
-  const p=m.geometry.getAttribute('position');for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)-p.getY(i)*.34)
-  m.rotation.x=-Math.PI/2;m.position.set(s*(width/2-2.4)+.7,.054,-depth/2+3.6);m.renderOrder=2;g.add(m)
- }
- return g
-}
 export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  const shell=group(room)
  const {width,depth,bed,dresser}=plan
  // Own only the mutable finishes. Other rooms and outdoor props share toy materials.
- const paint=()=>new T.MeshStandardMaterial({roughness:.88})
- const wall=paint(),floorA=paint(),floorB=paint(),quilt=paint(),rug=paint()
+ const finish=()=>new T.MeshStandardMaterial({roughness:.88})
+ const wall=finish(),floorA=finish(),floorB=finish(),quilt=finish(),rug=finish()
  const shadows=group(room)
  shadows.name='furniture-shadows'
  for(const part of plan.pieces){
   if(!part)continue
-  const mat=new T.Mesh(shadePlane,shadeMaterial)
+  const mat=contactShade(part.w+1.28,part.d+1.17)
   mat.position.set(part.x+.1,.013,part.z+.11)
-  mat.scale.set(part.w+1.28,1,part.d+1.17)
   shadows.add(mat)
  }
  box(shell,0x6d4136,0,-.131,0,width,.2,depth)
@@ -148,16 +100,15 @@ export function roomFurnishings(room:T.Object3D,plan=housePlan(0)){
  if(!plan.room)box(shell,0xb47545,bed.x-1.44,1.42,bed.z+.58,.93,.12,1.23)
  if(!plan.room)for(const s of [-1,1])box(shell,0x975633,bed.x-1.66,1.251,bed.z+.58+s*.4,.46,.09,.084).rotation.z=.53
  batch(shell)
- roomShade(room,width,depth)
- sunPatches(room,width,depth)
  const bedside=plan.room?undefined:shelf(room,'bedside',bed.x-1.44,1.48,bed.z+.58)
  const cabinet=plan.room?undefined:shelf(room,'cabinet',dresser.x+.81,1.2,dresser.z+.11)
- return (d:RoomDecor)=>{
+ function paint(d:RoomDecor){
   wall.color.setHex(roomOptions.wall[d.wall]![1])
   const plank=roomOptions.floor[d.floor]!
   floorA.color.setHex(plank[1]);floorB.color.setHex(plank[2])
   quilt.color.setHex(roomOptions.quilt[d.quilt]![1])
   rug.color.setHex(roomOptions.rug[d.rug]![1])
-  bedside?.(d.bedside);cabinet?.(d.cabinet)
+  bedside?.pick(d.bedside);cabinet?.pick(d.cabinet)
  }
+ return Object.assign(paint,{dark(on:boolean){bedside?.dark(on);cabinet?.dark(on)}})
 }

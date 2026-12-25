@@ -1,4 +1,5 @@
 import type {Neighbor} from './neighbors.ts'
+import type {Hobby} from './resident-life.ts'
 
 export type Treat='cookie'|'tea'
 export type Friendship=(id:string,event:'talk'|Treat)=>string|undefined
@@ -51,13 +52,48 @@ const stories:Record<string,string[][]>={
   ['어제 시루랑 별똥별을 봤어.','내 소원은 산책 한 번 더! 시루도 아마 같았을걸?']
  ]
 }
+// These are short, personal stories, not quest hints or item rewards.
+// They only appear while the resident has actually reached a hobby stop.
+const hobbies:Record<string,Partial<Record<Hobby,readonly string[][]>>>={
+ kang:{
+  photo:[['이쪽 빛이 참 예쁘더라. 나무 그림자까지 같이 찍고 싶었어.'],['사진을 찍다 보면 그냥 지나쳤던 꽃도 새삼 예뻐 보여.']],
+  journal:[['산책하면서 떠오른 문장이 있어서 잠깐 적는 중이야.'],['오늘의 작은 행복! 네가 지나가다 인사해 준 것도 적어 둬야지.']]
+ },
+ 'park-pup':{
+  journal:[['이번 주 할 일을 정리하는 중이었어. 쉬는 시간도 꼭 적어야지!'],['오늘은 빈 페이지가 많아서 마음이 조금 편하다.']],
+  inspect:[['잎을 보니까 강아지 발바닥처럼 동그랗더라.'],['한참 봤더니 머릿속 복잡한 생각이 잠깐 멈췄어.']]
+ },
+ min:{
+  journal:[['여왕님의 비밀 수첩이야! 오늘은 같이 놀 곳을 고르는 중이지.'],['다음 티 파티의 메뉴를 고르는데 간식만 세 페이지야!']],
+  photo:[['이 풍경은 여왕님이 직접 담아야겠어. 바람아, 잠깐 멈춰 봐!'],['사진 아래에 우리 다음 모임 날짜를 써 놓을 거야.']]
+ },
+ hyoseon:{
+  inspect:[['예쁜 잎이당. 작은 하트 같지 않아?'],['바람 때문에 잎이 손에서 휙 날아갈 뻔했엉.']],
+  journal:[['오늘 예뻤던 색을 하나씩 적어 놔야징. 분홍색이 제일 많다!'],['산책하고 나서 먹을 간식도 수첩에 그렸어. 배고프당…']]
+ },
+ hyerin:{
+  'pet-talk':[['시루한테 오늘 어땠냐고 물어봤는데 꼬리부터 흔들더라!'],['시루야, 비밀 이야기 중인데 지나가는 친구한테는 말하면 안 돼!']],
+  photo:[['시루랑 찍은 사진을 모으는 중이야. 이번에는 코 말고 얼굴!'],['헐, 사진 찍으려는데 시루가 나보다 먼저 포즈 잡았어!']]
+ }
+}
 // New outfits get their introduction first. Shuffle whole exchanges, never individual lines.
 export function conversation(id:string,random=Math.random){
  const seen=new Set<Neighbor>()
  const pool=stories[id]!
  let deck:string[][]=[],last:string[]|undefined
- return (spec:Neighbor)=>{
+ const usedHobby=new Map<Hobby,number>()
+ let lastHobby:Hobby|undefined
+ return (spec:Neighbor,activity?:Hobby)=>{
   if(!seen.has(spec)){seen.add(spec);return spec.lines}
+  const moments=activity&&hobbies[id]?.[activity]
+  if(activity&&moments?.length&&lastHobby!==activity){
+   const index=usedHobby.get(activity)??0
+   usedHobby.set(activity,index+1);lastHobby=activity
+   return moments[index%moments.length]!
+  }
+  // A repeated greeting at the same hobby moves into the regular shuffled
+  // deck instead of repeating the same contextual line every time.
+  lastHobby=activity
   if(!deck.length){
    deck=pool.slice()
    for(let i=deck.length-1;i>0;i--){
