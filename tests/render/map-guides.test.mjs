@@ -2,7 +2,7 @@ import {station,stationDoor,nearStation} from '../../src/world/city.ts'
 import {skylineSite} from '../../src/world/skyline.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {mapGuides,guideLabels,compactMapMarkers,groupGuides,mainHomeGuide} from '../../src/render/isle-map.ts'
+import {mapGuides,guideLabels,compactMapMarkers,groupGuides,mainHomeGuide,guideGlow} from '../../src/render/isle-map.ts'
 import {barbecueCenter,barbecueSpot,nearBarbecue} from '../../src/world/barbecue.ts'
 import {tailorCenter,tailorSpot} from '../../src/world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../../src/world/boksul-yard.ts'
@@ -93,5 +93,14 @@ test('compact markers retain every facility and use stable grouped numbering acr
    assert.ok(m.u>=11&&m.u<=349&&m.v>=11&&m.v<=349)
    for(const n of markers.slice(i+1))assert.ok(Math.hypot(m.u-n.u,m.v-n.v)>=19.99)
   }
+ }
+})
+test('map and list glow pulse ranges gently and reduced-motion is steady',()=>{
+ assert.equal(guideGlow(0,true),1)
+ assert.ok(guideGlow(425,true)<.01)
+ assert.equal(guideGlow(850,true),1)
+ for(const ms of [0,200,500,2000]){
+  assert.ok(guideGlow(ms,true)>=0&&guideGlow(ms,true)<=1)
+  assert.equal(guideGlow(ms,false),.6)
  }
 })
