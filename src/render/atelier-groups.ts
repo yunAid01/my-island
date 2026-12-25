@@ -1,6 +1,10 @@
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
 import {byteView,decodeMeshColumns} from './binary-mesh.ts'
 import {enamelGroups} from './atelier-data.ts'
+import {holidayGroups} from './festive-data.ts'
+import {meadowGroups} from './meadow-data.ts'
+import {solsticeGroups} from './plaza-data.ts'
+import {parkPropsGroups} from './park-props-data.ts'
 
 const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~'
 export function decodeBase85(text:string){
@@ -40,4 +44,7 @@ export function createGroupDecoder(groups:readonly string[]){
   return decodeMeshColumns(packed)
  }
 }
-export const decodeAtelierGroup=createGroupDecoder(enamelGroups)
+const datasets=[enamelGroups,holidayGroups,meadowGroups,solsticeGroups,parkPropsGroups]
+const offsets=datasets.map((_,i)=>datasets.slice(0,i).reduce((total,group)=>total+group.length,0))
+const decode=createGroupDecoder(datasets.flat())
+export const decodeAtelierGroup=([group,index,dataset=0]:readonly [number,number,number?])=>decode([offsets[dataset]!+group,index])
