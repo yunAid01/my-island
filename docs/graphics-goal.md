@@ -72,6 +72,21 @@
 | [5:41:40](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=20500s) | 가구 하나하나의 부품과 주인 성격이 드러나는 배치 | 주민 집 실내 |
 | [4:43:20](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=17000s), [8:20:00](https://www.youtube.com/watch?v=prBDBa7h0Bg&t=30000s) | 큰 잎이 겹쳐 만드는 나무와 덤불의 외곽 | 나무·덤불 |
 
+## 집·상점과 길 (2026-12-25)
+
+섬 여덟 곳의 주민 집, 꾸익섬 다섯 집, 카페·가구점·낚시점, 항구 노점 아홉 곳을 판자·돌·지붕널을 한 장씩 짜 맞추는 방식으로 다시 만들었다. 옷집, 차고, 보따 마을은 그대로 뒀다.
+
+| 용암·얼음·아마존·다람쥐 | 사막·심해·달·하늘 (밤) |
+|---|---|
+| ![낮](review/graphics-goal/houses-day.jpg) | ![밤](review/graphics-goal/houses-night.jpg) |
+
+꾸익섬과 꾸버랜드의 길은 재질, 폭, 테두리가 제각각이었다. 이제 섬마다 길 전체의 윤곽을 하나로 합친 다음 같은 사암을 깔고 같은 테두리석을 두른다. 새 길은 `stone-path.ts`에 선만 추가하면 갈림길과 끝이 저절로 둥글게 이어진다.
+
+| | 전 | 후 |
+|---|---|---|
+| 꾸익섬 | ![전](review/graphics-goal/roads-home-before.jpg) | ![후](review/graphics-goal/roads-home-after.jpg) |
+| 꾸버랜드 | ![전](review/graphics-goal/roads-park-before.jpg) | ![후](review/graphics-goal/roads-park-after.jpg) |
+
 ## 진행 순서
 
 1. **빛과 그림자**: 모든 화면에 한 번에 효과가 나고 용량이 거의 늘지 않는다.

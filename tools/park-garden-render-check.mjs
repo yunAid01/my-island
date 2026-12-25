@@ -7,7 +7,7 @@ const {outputFiles}=await build({stdin:{contents:`
  import {themePark} from './src/render/theme-park.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
  import {settlement} from './src/world/settlement.ts'
- import {parkClear} from './src/world/theme-park.ts'
+ import {parkClear,readPark} from './src/world/theme-park.ts'
  selectGuestStorage(0)
  let clock=1e8,scene,camera
  const none=()=>{},inventory=settlement(null)
@@ -31,7 +31,7 @@ const {outputFiles}=await build({stdin:{contents:`
   while(!document.querySelector('#parkCard[open]')&&frames++<800){
    const a=park.point().position.clone();step();const p=park.point().position
    maxStep=Math.max(maxStep,p.distanceTo(a))
-   if(!parkClear(p.x,p.z))throw Error('blocked step '+p.toArray())
+   if(!parkClear(p.x,p.z,readPark(null).sites))throw Error('blocked step '+p.toArray())
   }
   if(frames>=800)throw Error('garden unreachable')
   document.querySelector('[data-garden-watch]').click();step()
