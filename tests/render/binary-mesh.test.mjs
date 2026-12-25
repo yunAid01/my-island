@@ -52,6 +52,7 @@ test('shared binary mesh decoders produce intact geometries for atelier, woodlan
 
 test('all original model payloads retain exact decoded bytes and quantized coordinates',async()=>{
  const {enamel}=await import('../../src/render/atelier-data.ts')
+ const {decodeAtelierGroup}=await import('../../src/render/atelier-groups.ts')
  const {holiday}=await import('../../src/render/festive-data.ts')
  const {meadow}=await import('../../src/render/meadow-data.ts')
  const {solstice}=await import('../../src/render/plaza-data.ts')
@@ -67,8 +68,8 @@ test('all original model payloads retain exact decoded bytes and quantized coord
   assert.deepEqual(decodeZlib(payload),unzlibSync(legacy(payload)))
  }
  for(const [name,payload] of Object.entries({...enamel,...holiday,...meadow,...solstice,...teatime,...parkProps})){
-  const bytes=decodeMesh(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n
-  assert.equal(payload[0],'~',name);assert.equal(bytes.length,end+2*size,name)
+  const bytes=typeof payload==='string'?decodeMesh(payload):decodeAtelierGroup(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n
+  if(typeof payload==='string')assert.equal(payload[0],'~',name);assert.equal(bytes.length,end+2*size,name)
   assert.equal(new Set(readUint16Array(view,end,size)).size,n,name+' uses every vertex')
   for(let i=0;i<n;i++)assert.ok(bytes[7+3*swatches+10*i+9]<swatches,name)
  }
