@@ -1,3 +1,4 @@
+import {worldNames,selectedWorld,seatNames} from './island-storage.ts'
 import {shopName} from '../world/shop-interiors.ts'
 import {districtLanes} from '../world/harbor-district.ts'
 import {constructionSite} from '../world/construction-site.ts'
@@ -37,7 +38,7 @@ type Actor={position:Point,visible:boolean}
 type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
  peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
 const title=(id:Region)=>names[ids.indexOf(id)]!
-const namesOf=mainHomes.map(h=>h.name)
+const namesOf=worldNames
 const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
 export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['peer']):{point?:Point,status:string}{
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
@@ -265,7 +266,7 @@ function paper(id:Region,seed:number,town=false,mini=false){
     c.beginPath();c.moveTo(u-12,v-3);c.lineTo(u,v-13);c.lineTo(u+12,v-3);c.fill()
     c.fillRect(u-2.5,v+1,5,7)
     occupied.push({u,v,w:13,h:12})
-    label(side<0?'윤꾸익':'박꾸익',u,v-21)
+    label(selectedWorld()!=='kkuik'?seatNames()[side<0?0:1]:side<0?'윤꾸익':'박꾸익',u,v-21)
    }
    path([[0,-10],[0,44]],'#ffe1a5',12)
    dot(c,x(0),z(2),21,'#fff3bf');dot(c,x(0),z(2),19,'#ffd68a')
@@ -598,7 +599,7 @@ export function isleMap(ctx:Options){
   const me=ctx.players[slot]!.root.position
   const buddy=locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
   const p=buddy.point,{x,z}=projection(id,town)
-  const name=namesOf[other]!
+  const name=namesOf[other]??"친구"
   if(!p)focus=false
   c.drawImage(map.sheet,0,0,360,360)
   const a=x(me.x),b=z(me.z)

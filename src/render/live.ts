@@ -153,7 +153,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
   const value=budget?poseFingerprint(latest,version):JSON.stringify(latest)+':'+version
   const action=budget?poseActionKey(latest):''
-  if(budget&&last){
+  if(budget&&last&&!starting){
    const critical=action!==lastAction||starting
    if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world)))return
   }

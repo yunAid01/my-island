@@ -32,6 +32,9 @@ test('distinct lightweight joined animal rigs have valid bounds, named parts and
   }
   model.sit()
   assert.ok(model.body.position.y<0)
+  model.lounge(true,3)
+  assert.ok(model.body.position.y<-.2)
+  model.root.traverse(o=>assert.ok(o.position.toArray().every(Number.isFinite)))
  }
  assert.equal(scene.children.length,10)
 })

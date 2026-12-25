@@ -139,5 +139,12 @@ export function animalResidentModel(parent:T.Object3D,spec:AnimalResident,varian
   body.position.y=-.15
   for(let i=0;i<limbs.length;i++)plant(i,limbs[i]!.side*.17,0,.25,0,.19)
  }
- return {root,body,head,leftHand:limbs[1]!.hand,rightHand:limbs[0]!.hand,sleeve:garment,animate,sit}
+ function lounge(asleep:boolean,t:number){
+  const breath=Math.sin(t*(asleep?1.3:2.1)+seed)
+  body.position.y=-.27+.008*breath
+  body.rotation.x=-.13
+  for(let i=0;i<limbs.length;i++)plant(i,limbs[i]!.side*.19,.06,.38,0,.13)
+  if(asleep){eyes.scale.y=.07;head.rotation.x=.18+.03*breath;head.rotation.z=.16}
+ }
+ return {root,body,head,leftHand:limbs[1]!.hand,rightHand:limbs[0]!.hand,sleeve:garment,animate,sit,lounge}
 }

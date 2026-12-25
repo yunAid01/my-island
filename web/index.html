@@ -562,7 +562,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
   <!--arrival-art.svg-->
  </div>
 <form>
-  <fieldset id="worldPicker" aria-label="월드 선택">
+  <fieldset id="worldPicker" hidden aria-label="월드 선택">
    <legend>어느 섬으로 떠날까요?</legend>
    <label><input type="radio" name="world" value="kkuik" checked><span class="world-card"><b>꾸익 월드</b><small>우리 둘의 섬</small></span></label>
    <label><input type="radio" name="world" value="gang-park-park-min" disabled><span class="world-card"><b>강박박민 월드</b><small>친구 4명 · 준비 중</small></span></label>
@@ -601,14 +601,15 @@ const pass=document.getElementById('pass'),mode=document.getElementById('mode')
 const back=document.getElementById('backLogin'),hint=document.getElementById('entryHint')
 const enter=form.querySelector('button[type=submit]')
 const worldPicker=document.getElementById('worldPicker')
+let pilotReady=false
 const world=()=>form.querySelector('input[name=world]:checked')?.value||'kkuik'
 const names={'gang-park-park-min':['강','박 1','박 2','민'],'hyoseon-hyerin':['효선','혜린','박']}
-fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.pilot===true)for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}).catch(()=>{})
+fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
 worldPicker.addEventListener('change',()=>{pass.value='';msg.textContent='';pass.focus()})
 function choose(group,seat){
  const picking=!!group
  form.classList.toggle("choosing",picking)
- worldPicker.hidden=picking
+ worldPicker.hidden=picking||!pilotReady
  pass.hidden=pass.labels[0].hidden=picking
  mode.hidden=mode.labels[0].hidden=back.hidden=hint.hidden=!picking
  enter.textContent=picking?'섬에 들어가기':'캐릭터 고르기'

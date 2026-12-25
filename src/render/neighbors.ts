@@ -426,7 +426,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    if(!animals&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }
-  const near=visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&overheard(g.members,g.cycle).length&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined
+  const near=!animals&&visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&overheard(g.members,g.cycle).length&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined
   if(near)return {label:near.members.slice(0,2).map(i=>people[i]!.name).join(' · ')+' 대화 살짝 엿듣기',run:()=>listen(near,p)}
   const person=closest
   if(person&&!panel.open)return {label:person.name+' · 인사하기',run:()=>greet(person)}
