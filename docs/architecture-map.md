@@ -2,8 +2,25 @@
 
 현재 운영 저장소는 yunAid01/my-island만 사용한다. 기존 ISLAND·kkuik-island는 별개의 프로젝트다.
 
-생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 가구점 매장은 다른 상점과 같은 `src/world/shop-interiors.ts`·`src/render/walk-in-shops.ts`·`src/render/shop-goods.ts`이다. 이전 여섯 진열대 쇼룸(`src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`)은 게임에 연결하지 않고 남겨 두었으며, 창밖 풍경(`src/render/showroom-art.ts`)은 집 안 창에 쓴다. 구매 검수는 `tools/furniture-showroom-check.mjs`·`tools/furniture-showroom-profile-check.mjs`·`tools/shop-crew-check.mjs`를 참고한다.
+생활 기능 확대는 [2026-12-25 생활 기획 통합 검토](reviews/life-design-review-2026-12-25.md)를 따른다. 기존 꾸익섬 규칙을 우선하며, 가구 추천은 `src/world/furniture-recommendations.ts`, 가구점 매장은 다른 상점과 같은 `src/world/shop-interiors.ts`·`src/render/walk-in-shops.ts`·`src/render/shop-goods.ts`이다. 이전 여섯 진열대 쇼룸(`src/world/furniture-showroom.ts`·`src/render/furniture-showroom.ts`)은 게임에 연결하지 않고 남겨 두었으며, 창밖 풍경(`src/render/showroom-art.ts`)은 집 안 창에 쓴다. 구매 검수는 `tools/furniture-showroom-check.mjs`·`tools/furniture-showroom-profile-check.mjs`·`tools/shop-crew-check.mjs`를 참고한다.
 
+## 실제 구현 폴더 (우선 탐색)
+
+[README 폴더 트리](../README.md)와 [문서 목차](README.md). `node tools/repo-map.mjs --tree`로 현재 전체 폴더를 확인한다. 도메인 검색은 같은 구현을 가리키는 호환 re-export를 기본 숨긴다(`--all-paths`으로 포함). `--file`은 export/re-export와 import만 출력한다.
+
+| 기능 | canonical 구현 | 세부 책임 |
+|---|---|---|
+| 앱 조립 | `src/app/` | session/scenes/input/camera/frame/interaction/motion/network; main은 조립·전체 순서 |
+| 낚시·수산시장·수족관 | `src/world/fishing/`, `src/render/fishing/` | catalog/gear/encounter/market/aquarium, angling/gear/catalog/market/aquarium |
+| 농사·과수원 | `src/world/farming/`, `src/render/farming/`, `src/render/workshop/` | 순수 밭, 모션·저장 규칙 / 작물 표현 / 패널·밭·과수원 조작 |
+| 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
+| 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
+| 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
+| 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |
+| 항해·의상 | `src/render/voyage-vistas/`, `src/render/player-clothes/` | 섬별 조형·공용 geometry / 계절 의복·착용 |
+| 운영·데이터 | `api/`, `server/`, `web/`, `supabase/migrations/` | 공개 입장과 비공개 번들, API/인증·저장 경계는 변경 금지 |
+
+기존 공개 import는 필요한 경우에만 얇은 facade로 호환한다. 같은 도메인 안에서는 실제 구현을 직접 import한다. 기존 평면 파일은 단계적으로 이동하며 아직 이동하지 않은 코드를 아래 상세 경로표에서 찾는다. 일반 로직 150줄 목표를 지키며 타입·상수, 순수 규칙, 재사용 파츠·머티리얼, 장면/화면, 상태 연결을 책임별로 나눈다. 공용 모듈 승격은 실제 중복 사용이 있을 때만 한다. 새로운 기능과 리팩터링은 작은 목적별 커밋으로 관리한다.
 ## 탐색 범위 (AI 공통)
 
 - 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 및 서버 런타임 16개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
@@ -40,39 +57,39 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
-| 여행 공통 메뉴·대화 | src/world/chat.ts | src/render/{travel-menu,chat,fish-journal,quest-pages}.ts | tools/travel-social-check.mjs, tests/chat-delivery.test.mjs |
-| 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/main.ts (메뉴 우선순위 유지) | tests/movement-input.test.mjs, tools/harbor-terrace-check.mjs |
-| 낚시·미끼·장비 | src/world/{fishing,fishing-challenge,fishing-rods,bait,fish-guide,waters,cast-quick,mileage}.ts, fish-expansion.js, whale-sightings.js, whale-site.ts, fishing-kit.js, fishing-store.ts, waterpark.ts | src/render/{fishing,fishing-challenge,fishing-view,mystery-fish,angling,whale-view,whale-collection,fish-journal,island-provisions,fishing-store,retail-display,aquarium-view}.ts | tests/{fishing,fishing-challenge,fishing-rods,fishing-kit,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
-| 수산시장·요리 | src/world/{fish-market,fish-sale}.ts | src/render/fish-market.ts | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
-| 섬별 자유 농사 | src/world/free-farm.ts, free-farm-save.js | src/render/free-farm-view.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
+| 여행 공통 메뉴·대화 | src/world/chat.ts | src/render/{travel-menu,chat,quest-pages}.ts, src/render/fishing/catalog/fish-journal.ts | tools/travel-social-check.mjs, tests/chat-delivery.test.mjs |
+| 이동 입력 | src/world/view.ts, src/app/movement-input.ts | src/app/input/island-keyboard.ts, src/app/motion/player-motion.ts | tests/movement-input.test.mjs, tests/app-module-wiring.test.mjs, tools/harbor-terrace-check.mjs |
+| 낚시·미끼·장비 | src/world/fishing/{catalog,gear,encounter}/; waters.ts, whale-sightings.js, whale-site.ts | src/render/fishing/{angling,gear,catalog,aquarium}/; whale-view.ts, whale-collection.ts, island-provisions.ts, retail-display.ts | tests/{fishing,fishing-challenge,fishing-rods,fishing-kit,bait,fish-guide,mileage-rewards}.test.mjs, tools/fishing-combined-check.mjs |
+| 수산시장·요리 | src/world/fishing/market/ | src/render/fishing/market/ | tests/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
+| 섬별 자유 농사 | src/world/farming/{free-farm.ts,free-farm-save.js} | src/render/farming/free-farm-view.ts, src/render/workshop/free-plot-controls.ts | tests/free-farm.test.mjs, tools/free-farm-check.mjs |
 | 항구·날씨 | src/world/{harbor,harbor-terrace,island-weather}.ts | src/render/{harbor-terrace,route-weather,weather}.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
-| 고스톱 | src/world/gostop.ts | src/render/gostop-room.ts | tests/gostop.test.mjs |
-| 온라인 카드방 (8종) | src/world/online-cards.ts, api/cards.js, server/village-rows.js, server/online-cards-runtime.js (생성), tools/card-runtime.mjs | src/render/online-card-room.ts | tests/{online-cards,village,server-runtime}.test.mjs, tools/online-card-check.mjs |
-| 공용 1인칭 3D 카드 테이블 (모든 카드게임) | src/world/card-gesture.ts (공개되는 손동작) | src/render/card-table.ts (장면·움직임·투명 버튼), card-scenes.ts (게임별 배치), card-{layout,atlas,seats,parlor,room-style}.ts, fair-gem-board.ts | tests/card-gesture.test.mjs, tests/render/{card-layout,fair-gem-board}.test.mjs, tools/online-card-check.mjs |
-| 농사·벌목·제작 | src/world/{fields,settlement,farm-motion,work-stance,workbench,orchard,meadow}.ts | src/render/{workshop,settlement-view,garden-sync,orchard-view}.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
+| 고스톱 | src/world/cards/rules/gostop.ts | src/render/cards/rooms/gostop-room.ts | tests/gostop.test.mjs |
+| 온라인 카드방 (8종) | src/world/cards/rooms/online-cards.ts, api/cards.js, server/village-rows.js, server/online-cards-runtime.js (생성), tools/card-runtime.mjs | src/render/cards/rooms/online-card-room.ts | tests/{online-cards,village,server-runtime}.test.mjs, tools/online-card-check.mjs |
+| 공용 1인칭 3D 카드 테이블 (모든 카드게임) | src/world/cards/deck/card-gesture.ts | src/render/cards/{table,art,rooms}/ | tests/card-gesture.test.mjs, tests/render/{card-layout,fair-gem-board}.test.mjs, tools/online-card-check.mjs |
+| 농사·벌목·제작 | src/world/farming/; src/world/{settlement,work-stance,workbench}.ts | src/render/workshop.ts, src/render/workshop/, src/render/farming/, settlement-view.ts | tests/{farm-plots,farm-motion,work-stance}.test.mjs, tests/render/farm-action.test.mjs |
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
-| 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
+| 주민·보따 | src/world/residents/; src/world/park-social.ts | src/render/residents/; park-parade.ts, park-festival.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
 | 용암·얼음 주민, 고양이 안내원 | src/world/{island-guide,harbor-tour}.ts | src/render/{island-folk,island-folk-faces,guide-cat,harbor-guide,community}.ts | tests/island-guide.test.mjs, tests/render/{island-folk,guide-cat,home-residents}.test.mjs |
-| 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
+| 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/theme-park/, src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
 | 미래도시·교통 | src/world/{city,city-district,city-traffic,city-signals,city-walkers}.ts | src/render/{city,city-district,city-streets,city-vehicles,city-walkers,city-metro,city-frontage,city-sky,city-buildings,city-train,city-journey}.ts | tests/{city,city-traffic}.test.mjs, tests/render/{city-district,city-streets}.test.mjs |
 | 밤낮(여행 장면) | src/world/sunlight.ts (nightfall) | src/render/{nightfall,park-night}.ts, city.ts·theme-park.ts에서 호출 | tests/sunlight.test.mjs, tests/render/{city-streets,park-night}.test.mjs |
 | 메뉴 서랍·가방·도구 고리 | src/world/bag.ts | src/render/{hud-tray,island-hud,pocket,hand-tools,equip-menu,ui-feel,tool-photo,prop-photo}.ts, 생성 {tool,prop}-atlas.ts | tests/render/menu-feel.test.mjs, tools/tool-icon-studio.mjs (사진 다시 찍기), tools/pinned-menu.mjs |
 | 꾸익섬·꾸버랜드 돌길 | src/world/{community,harbor-district,high-street}.ts | src/render/{stone-path,garden-walk,park-paths,plaza-material}.ts | tests/render/{stone-path,village-lanes,town-arrangement,park-landscape-detail}.test.mjs |
-| 섬 주민 집·상점·노점 | src/world/{community,high-street,shop-interiors}.ts | src/render/{house-kit,dwellings,village,high-street,fishing-store,port-stall,walk-in-shops,shop-room,shop-goods}.ts | tests/shop-interiors.test.mjs, tests/render/{dwellings,neighbor-cottage,port-stall}.test.mjs, tools/{shop-crew,retail-scene,fishing-store}-check.mjs |
+| 섬 주민 집·상점·노점 | src/world/{community,high-street,shop-interiors}.ts | src/render/{house-kit,dwellings,village,high-street,port-stall,walk-in-shops,shop-room,shop-goods}.ts, src/render/fishing/market/fishing-store.ts | tests/shop-interiors.test.mjs, tests/render/{dwellings,neighbor-cottage,port-stall}.test.mjs, tools/{shop-crew,retail-scene,fishing-store}-check.mjs |
 | 섬 길·용암 다리·창문 빛 | src/world/{island-paths,footpath,lava-flow}.ts | src/render/{island-roads,lava-bridge,window-glow}.ts | tests/lava-roads.test.mjs, tests/render/window-glow.test.mjs |
-| 낚시 장비 모델 | src/world/fishing-gear.ts | src/render/{fishing-gear-look,rod-blank,tool-photo,gear-atlas}.ts | tests/fishing-gear.test.mjs, tests/render/rod-blank.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
+| 낚시 장비 모델 | src/world/fishing/gear/fishing-gear.ts | src/render/fishing/gear/; tool-photo.ts, gear-atlas.ts | tests/fishing-gear.test.mjs, tests/render/rod-blank.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
 | 매장 동물 직원 | src/world/shop-interiors.ts | src/render/{soft-form,animal-crew,walk-in-shops}.ts | tests/render/soft-form.test.mjs, tools/shop-crew-check.mjs |
 | 승차권·매표소 | src/world/travel-fares.ts | src/render/fare-window.ts | tests/travel-fares.test.mjs, tests/render/park-tickets.test.mjs, tools/station-check.mjs |
-| 열매 따기·나무 베기 | src/world/fruit-picking.ts | src/render/{tree-choice,work-view}.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
-| 대화창·주민 대화 엿듣기 | src/world/{resident-outings,resident-chatter,resident-life}.ts | src/render/{talk-look,talk-text,eavesdrop,murmur}.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
+| 열매 따기·나무 베기 | src/world/farming/fruit-picking.ts | src/render/workshop/orchard-controls.ts, tree-choice.ts, work-view.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
+| 대화창·주민 대화 엿듣기 | src/world/residents/{dialogue,life}/ | src/render/residents/dialogue/; talk-look.ts, talk-text.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
 | 뗏목·보트·요트 | src/world/watercraft-site.ts, watercraft.js | src/render/{boat-form,watercraft-model,watercraft-mooring,watercraft-photo,watercraft-ride}.ts | tests/watercraft-site.test.mjs, tools/watercraft-check.mjs, tools/watercraft-game-check.mjs |
 | 테마 가구 (번호 21부터 뒤에만 추가) | src/world/theme-furniture.ts, furniture-stock.js의 furnitureKinds | src/render/theme-furniture.ts | tests/render/theme-furniture.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
-| 독립 월드 검수 | server/world-{membership,storage,access,realtime,entry}.js, api/world.js, supabase/migrations/20261225000{3,4}_*.sql (미적용) | web/index.html, src/render/{island-storage,live}.ts, src/world/pose-budget.ts | tests/world-*.test.mjs, tests/pose-budget.test.mjs, tools/{world-pilot,world-sql}-check.mjs; [파일럿 계약](world-isolation-pilot.md) |
-| 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
+| 독립 월드 검수 | server/world-{membership,storage,access,realtime,entry}.js, api/world.js, supabase/migrations/20261225000{3,4}_*.sql (미적용) | web/index.html, src/render/{island-storage,live}.ts, src/world/pose-budget.ts | tests/world-*.test.mjs, tests/pose-budget.test.mjs, tools/{world-pilot,world-sql}-check.mjs; [파일럿 계약](pilots/world-isolation-pilot.md) |
+| 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/profile.ts, src/render/farming/garden-sync.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
 | 장기 스토리·출석 | src/world/{island-chronicle,hourly-quests}.ts, attendance.js, life-calendar.js, quest-save.js | src/render/{tale-book,life-calendar,quest-book}.ts | tests/{island-chronicle,quest-variety}.test.mjs, tools/{chronicle-check,life-calendar-check}.mjs |
-| 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | docs/release-runbook.md, tests/{production-smoke,server-runtime,ai-rules}.test.mjs, 배포 전후 API 상태 확인 |
+| 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | docs/ops/release-runbook.md, tests/{production-smoke,server-runtime,ai-rules}.test.mjs, 배포 전후 API 상태 확인 |
 
 공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
 
@@ -80,7 +97,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 도메인별 E2E를 기존 전체 검사와 분리된 선택 검증으로 먼저 만든다. 전체 검사 자체는 유지한다. GPU 비교는 고정 시간·화면 크기·카메라에서 실제 A/B를 실행한 뒤 조명/후처리별 성능 수치를 결정한다. 작은 반복 메시 인라인 포맷 유지, 큰 랜드마크 한 개로 GLB 지연 로딩을 실험하며 비공개 게임 로딩/저장 호환성 확인. 유료 멀티모달 API·유료 러너·컨테이너 서비스는 도입하지 않는다.
 
-- 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 tools/atelier/park-roof-glb.py, 압축 tools/atelier/pack-native-park-roof.mjs, 검사 tests/render/park-roof-native.test.mjs. 상세 수치는 docs/garden-roof-native-pilot.md 참고.
+- 전망대 지붕 native 모델: src/render/park-roof-native.ts, 생성 park-roof-native-data.ts, 소스 tools/atelier/park-roof-glb.py, 압축 tools/atelier/pack-native-park-roof.mjs, 검사 tests/render/park-roof-native.test.mjs. 상세 수치는 docs/pilots/garden-roof-native-pilot.md 참고.
 
 ## 기능 추가 전 3분 점검 — 실제 파일 지도와 이름 규칙
 
@@ -91,6 +108,6 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 ## 운영 안정성 및 확장 순서
 
-- PR: 린트·타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않고 [배포·되돌리기 절차](release-runbook.md)를 따른다. 새 유료 러너/API/별도 서버 없음.
+- PR: 린트·타입·월드·렌더·빌드·Blender·격리 E2E + 실제 Vercel 검수판 입장 및 API 시작/인증 확인. 운영 main: 기존 CI 작업의 `production-smoke`가 정확한 main SHA에 대한 Vercel 성공을 최대 2분 기다리고 실제 운영 저장·농사·카드 API에 인증 없는 읽기만 보낸다(401 정상, 5xx/잘못된 인증 상태 실패). main이 바뀌면 다른 배포를 검사하지 않는다. 운영 빌드의 실저장 읽기 전용 검증과 새 기기 복구 회귀를 유지하고 실제 사용자 계정 저장 여부와 구별한다. 검사 실패 시 운영 완료라고 보고하지 않고 [배포·되돌리기 절차](ops/release-runbook.md)를 따른다. 새 유료 러너/API/별도 서버 없음.
 - 실측 #39 기준: src 524개 약 4.14MB, src/main.ts 961줄(렌더러 조립 추출 전), tools/check.mjs 619줄. 우선순위는 main.ts에서 부트스트랩·HUD·입력·씬 전환·프레임을 안전한 단위로 추출, 기존 E2E를 도메인별로 독립화, 반복 에셋 공유와 지연 초기화/메모리·번들 실측이다. 기존 전체 게임의 경로·저장 ID·입장 인증·그림자·저사양 티어를 변경 없이 보존한다. 안전한 조립 분리와 새로운 기능은 같은 커밋에서 섞지 않는다.
-- 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art-direction.md` 단일 원본을 따른다.
+- 그래픽 작업 도구: Blender와 Material Maker는 원본/재질 제작, Three.js는 실행 렌더, glTF Transform은 GLB 검사·필요한 압축 선택, 기존 native/인라인 포맷과 실측 비교. 새 그림자/후처리/텍스처는 성능과 화면 증거를 먼저 확보한다. 자세한 에셋 기준은 `docs/art/art-direction.md` 단일 원본을 따른다.
