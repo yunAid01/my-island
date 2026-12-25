@@ -21,7 +21,7 @@ export function parkSea(){
  const material=new T.ShaderMaterial({
   fog:true,
   uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{
-   time:{value:0},lagoon:{value:lagoon},reef:{value:reef},ocean:{value:ocean},abyss:{value:abyss}
+   time:{value:0},lagoon:{value:lagoon},reef:{value:reef},ocean:{value:ocean},abyss:{value:abyss},foamTint:{value:new T.Color(0xedfff7)},glintTint:{value:new T.Color(0xfffae6)}
   }]),
   vertexShader:`
   #include <fog_pars_vertex>
@@ -45,7 +45,7 @@ export function parkSea(){
   #include <common>
   #include <fog_pars_fragment>
   uniform float time;
-  uniform vec3 lagoon,reef,ocean,abyss;
+  uniform vec3 lagoon,reef,ocean,abyss,foamTint,glintTint;
   varying float depthV;
   varying vec2 point;
   void main(){
@@ -63,13 +63,13 @@ export function parkSea(){
    c*=.96+.05*chop;
    // Sun glints: sharp, sparse and moving with the chop.
    float glint=pow(max(0.,.6*ripple+.4*facet),14.)*(.5+.5*sin(q.x*.4+time*.7));
-   c+=vec3(1.,.98,.9)*glint*.7*smoothstep(.2,1.,depth);
+   c+=glintTint*glint*.7*smoothstep(.2,1.,depth);
    // Swash at the sand and two or three foam lines rolling shoreward.
    float swash=1.-smoothstep(.0,.16,depth+.04*chop+.03*facet);
    float crest=pow(max(0.,cos(depth*5.5+time*1.4+.35*chop)),6.);
    float lace=crest*smoothstep(-.3,.7,chop+.6*ripple)*(1.-smoothstep(.3,1.15,depth));
    float foam=clamp(swash+.6*lace,0.,1.);
-   c=mix(c,vec3(.93,1.,.97),foam*step(-.2,depth));
+   c=mix(c,foamTint,foam*step(-.2,depth));
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
    #include <fog_fragment>
