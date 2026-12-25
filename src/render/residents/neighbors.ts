@@ -112,7 +112,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
- const cottage=cottageVisit(panel,wearing,avatar,friendship)
+ const cottage=cottageVisit(panel,wearing,avatar,friendship,()=>actor?.()??profile?.state.role)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'

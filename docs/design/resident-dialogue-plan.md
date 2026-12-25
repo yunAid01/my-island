@@ -6,7 +6,7 @@ Implemented first slice: preserve wardrobe IDs, character models, existing cotta
 
 The plan is more than dialogue lines. Do not mark an event complete unless its required action/state is implemented and tested.
 
-- S01 **implemented planning**: select location and intended day; permanent finite choice receipt. No claim that a picnic has already happened. S02 unsupported: cake clue investigation and reveal; S03 unsupported: weather-aware indoor board games/cooking.
+- S01 **implemented planning**: select location and intended day; permanent finite choice receipt. No claim that a picnic has already happened. S02 **implemented house investigation**: three illustrated evidence items, ordered inspection, reveal and local completion receipt; no accusation or penalty. Physical 3D clue placement and shared-party reactions are future visual upgrades; S03 unsupported: weather-aware indoor board games/cooking.
 - B01 **pilot**: at an actual reached journal hobby, two guided study choices and saved completion. Café/bookstore-specific staging still needed. B02 unsupported: actual wishlist item trade (exclude seafood and boiled eggs).
 - K01 **pilot**: choose a rest break, then finish an actual shared tea animation in outdoor dialogue. Café-specific staging still needed. K02 unsupported: photo captured to a real album; K03 unsupported: performance audience and actual photos.
 - H01 **implemented interaction**: explicit reassurance about choosing a cake, then another interaction on a later Korean calendar day (up to seven days). No claims of actual booking. H02 unsupported: joint tea and actual photo; H03 unsupported: rain escort with an umbrella and arrival.
