@@ -51,5 +51,7 @@ export function mainRole(id:string){
  return id==='hyoseon'?2 as const:id==='hyerin'?3 as const:undefined
 }
 export function mainLook(id:Avatar){
- return residents.find(([first])=>first!.id===id)![0]!
+ // Kyungmin lives on the island under an older internal name.
+ const home=id==='kyungmin'?'kang':id
+ return residents.find(([first])=>first!.id===home)![0]!
 }

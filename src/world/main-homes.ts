@@ -1,4 +1,3 @@
-import {avatars} from './avatar.ts'
 import {homeLots} from './community.ts'
 import {span} from './harbor.ts'
 import {mainLook,mainRole,residents} from './neighbors.ts'
@@ -14,7 +13,7 @@ function home(role:number,name:string,x:number,z:number,roof:number){
 export const mainHomes=[
  home(0,'윤꾸익',houses[0]!*span,-4*span,0xe35b44),
  home(1,'박꾸익',houses[1]!*span,-4*span,0x269a90),
- ...avatars.map(id=>{
+ ...(['hyoseon','hyerin'] as const).map(id=>{
   const [x,z]=homeLots[residents.findIndex(([first])=>first!.id===id)]!
   return home(mainRole(id)!,mainLook(id).name,x,z,id==='hyoseon'?0xf34d90:0x9bd746)
  })
