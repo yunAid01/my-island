@@ -4,6 +4,7 @@ import {harbor} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
 import {group,box,oval,shape} from './toys.ts'
 import {carve} from './carvings.ts'
+import {priceTag} from './retail-display.ts'
 
 const pearl=0xfff6da,gold=0xffbd40,wood=0x8f4a35,red=0xef5336
 const ring=new T.TorusGeometry(1,.23,8,24)
@@ -35,6 +36,9 @@ export function portStall(port:T.Group,id:Region,seed:number){
  const roof=group(g,0,2.38,0)
  const emblem=group(g,0,.61,.94)
  const stock=group(g,0,1.2,.46)
+ box(g,wood,0,1.17,.46,2.43,.08,.66)
+ for(const side of [-1,1])box(g,accent,side*1.19,1.23,.46,.10,.12,.66)
+ for(const x of [-.85,0,.85])priceTag(g,x,1.17,.86)
  const stripe=(a:number,b:number)=>{
   for(let i=-3;i<=3;i++){
    const c=i%2?a:b

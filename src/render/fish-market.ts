@@ -3,6 +3,7 @@ import {rise,span} from '../world/harbor.ts'
 import {fishMarketSite,heldFish} from '../world/fish-market.ts'
 import {batch,box,group,shape} from './toys.ts'
 import {grillFishModel} from './fish-grill.ts'
+import {priceTag} from './retail-display.ts'
 const ivory=0xefe1c5,stone=0xcbb696,blue=0x28749e,aqua=0x9bced6
 function label(p:T.Group){
  const c=document.createElement('canvas');c.width=512;c.height=128
@@ -39,6 +40,8 @@ export function fishMarketView(home:T.Object3D){
  for(let i=-1;i<=1;i++){
   box(p,blue,i*1.23,1.2,.35,1.06,.17,.89)
   box(p,aqua,i*1.23,1.31,.35,.94,.06,.76)
+  for(const s of [-1,1])box(p,ivory,i*1.23+s*.48,1.39,.35,.04,.14,.79)
+  priceTag(p,i*1.23,1.24,.82)
  }
  const bucket=new T.CylinderGeometry(.3,.23,.43,16)
  for(const s of [-1,1]){

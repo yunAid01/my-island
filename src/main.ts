@@ -22,6 +22,8 @@ import {travelMenu} from './render/travel-menu.ts'
 import {shopCrewView} from './render/shop-crew.ts'
 import {fishMarketView} from './render/fish-market.ts'
 import {fishMarketBlocked,nearFishMarket} from './world/fish-market.ts'
+import {fishingStoreBlocked,nearFishingStore} from './world/fishing-store.ts'
+import {fishingStore,fishingStoreExterior} from './render/fishing-store.ts'
 import {nearSupplies} from './world/shop-crew.ts'
 import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
@@ -155,6 +157,7 @@ const showroom=villageGarage(home)
 const daycare=nursery(home)
 countryStation(home)
 const fishMarket=fishMarketView(home)
+fishingStoreExterior(home)
 let fishMarketNext=0
 const crewShops=shopCrewView(home)
 let yardFocus=0
@@ -207,12 +210,17 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
+function specialMenu(){return gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()}
 window.onkeydown=e=>{
  if(quality.open())return
  if(firPortrait){
   setFir(false)
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
+ }
+ if(gearShop.inside()){
+  if(kiosk.open()||chat.key(e))return
+  if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')gearShop.exit();else gearShop.use()}}else movement.press(e.code)
+  return
  }
  if(room.editing()||jobs.reading()||specialMenu()||residents.cottage.inside())return
  if(roster?.open()||post?.open()||away.open()||localMap.opened()||calendar.isOpen()||guide.open()||studio.yard.open()||studio.decor.open()||rides.open()||chat.key(e)||residents.open())return
@@ -317,7 +325,7 @@ home.scale.set(span,rise,span)
 const room=interior(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked())
 const company=roommates(),indoorHud=el('game')
 let action:{label:string,run:()=>void}|undefined
-el('use').onclick=()=>{if(room.inside())room.use();else action?.run()}
+el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
@@ -325,7 +333,7 @@ const garden=profile&&token?sharedGarden(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
-const builtSites=(x:number,z:number)=>fishMarketBlocked(x,z)||stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
+const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||storeBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
 const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
@@ -381,6 +389,7 @@ const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:st
   skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}
  }
 })
+const gearShop=fishingStore(scene,reset,kiosk.showFishing)
 function vehicleBusy(){return !!rides.current()||convoy.riding()}
 function equip(host:HTMLElement){
  kiosk.attach(host)
@@ -395,7 +404,7 @@ function equip(host:HTMLElement){
  host.append(story)
 }
 function captureSpot(){
- if(!profile||profile.locked()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
+ if(!profile||profile.locked()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting())return
  const a=players[active].root,{x,z}=a.position
  const round=(v:number)=>Math.round(v*1000)/1000
  const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
@@ -563,7 +572,7 @@ function frame(){
  const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
- localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
+ localMap.tick(city.open()||fair.open()||gearShop.inside()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
  portable.tick()
  if(city.open()){
   roster?.tick()
@@ -615,7 +624,7 @@ function frame(){
  pair?.tick()
  fun.tick(t)
  const playing=fun.packet(t)
- const indoors=room.inside()||residents.cottage.inside()
+ const indoors=gearShop.inside()||room.inside()||residents.cottage.inside()
  if(indoors||tour.visible()||tour.trip.busy())guide.hide()
  if(indoors){convoy.stop();skewer=undefined;rides.dismount();mounts.forEach(draw=>draw(undefined,t,0))}
  if(!indoors&&indoorHud.dataset.roomKey){
@@ -629,6 +638,12 @@ function frame(){
   if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
  }
  if(residents.cottage.draw(renderer,t,dt,active,syncRoom)){chat.draw();return}
+ if(gearShop.inside()){
+  const {x,z}=movement.axes(),moved=gearShop.update(x,z,dt)
+  players[active].animate(t,moved>.001?1:0,false,moved,'')
+  if(live)syncRoom(gearShop.view())
+  gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return
+ }
  if(room.inside()){
   const {x,z}=movement.axes()
   const moved=room.update(x,z,dt,elapsed)
@@ -781,7 +796,7 @@ function frame(){
  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>{reset();rides.dismount();tailor.show()}}:undefined
  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
  action=unavailable?undefined:
-  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>{reset();rides.dismount();fun.clear();gearShop.enter(players[active].root)}}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 • 생선 판매',run:angler.openMarket}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들르기',run:kiosk.show}:undefined)??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12))setFir(false)
  if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

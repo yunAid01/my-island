@@ -14,6 +14,7 @@ import {span,rise} from '../world/harbor.ts'
 import {snackModel} from './snack-model.ts'
 import {marketPromenade} from './market-promenade.ts'
 import {previewStage} from './preview-stage.ts'
+import {retailShelf,priceTag} from './retail-display.ts'
 
 const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
 function storefront(home:T.Scene,i:0|1){
@@ -39,7 +40,8 @@ function storefront(home:T.Scene,i:0|1){
   box(building,color,x,2.7,1.91,dx,.24,.102)
   oval(building,color,x,2.586,1.91,dx*.495,.14,.058)
  }
- for(let j=0;j<3;j++)box(building,brass,0,.56+j*.82,-1.063,w*1.92,.105,.51)
+ const shelf=retailShelf(building,w*1.92,[.56,1.38,2.20],.51);shelf.position.z=-1.063
+ for(const level of [.56,1.38,2.20])for(const x of [-w*.58,0,w*.58])priceTag(shelf,x,level-.025,.32)
  if(i){
   for(let j=0;j<7;j++){
    box(building,j%2?0xd49055:0xca7a49,(j-3)*.77,.255,0,.756,.067,3.02)

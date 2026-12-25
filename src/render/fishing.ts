@@ -250,7 +250,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    catchAge=phase==='caught'?t-start:-1
 
    packet={phase,seconds:Math.max(0,t-start),level,distance,net,species:phase==='caught'&&insect===undefined?fish.findIndex(f=>f.name===species):undefined,insect}
-   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,castGear.rodId,castGear.floatId)
+   rod(actor,phase,packet.seconds,level,color,distance,species,net,insect,castGear.rodId,castGear.floatId,net?equippedTackle(ctx.inventory(),'net').color:0xffffff)
    if(cast&&!challenge){
     const hint=phase==='bite'?'지금! 당겨 줘!':'찌가 잠기면 당겨 줘'
     if(el('hookHint').textContent!==hint)el('hookHint').textContent=hint

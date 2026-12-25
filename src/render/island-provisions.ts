@@ -19,6 +19,7 @@ const upgrades=[
 const leaf='<path d="M22 14l3-9m-1 6Q13 13 11 3Q22 1 24 11" fill="#7bae4b"/>'
 const rodIcon='<path d="M8 40L34 5" stroke="#98764a" stroke-width="4"/><path d="M13 32l4 2m6-16 4 2m3-10 3 2" stroke="#c88c44"/><circle cx="13" cy="31" r="5" fill="#c7b08b"/><path d="M34 5Q40 13 37 26" stroke="#d4b78a"/><ellipse cx="37" cy="29" rx="3" ry="5" fill="#e76b57"/>'
 const floatIcon=(color:number)=>'<path d="M22 3v7m0 24v7"/><path d="M22 10C30 10 33 17 31 23L22 34 13 23C11 17 14 10 22 10Z" fill="#fff8dc"/><path d="M13 22Q12 10 22 10T31 22Z" fill="#'+color.toString(16).padStart(6,'0')+'"/>'
+const netIcon=(color:number)=>'<path d="M7 39L24 22" stroke="#997452" stroke-width="4"/><ellipse cx="28" cy="15" rx="12" ry="9" transform="rotate(-35 28 15)" stroke="#'+color.toString(16).padStart(6,'0')+'" stroke-width="4"/><path d="M18 16L24 28 36 22 39 10M20 10l14 13m-10-17 13 12m-20 1 17-9" stroke="#acc6bb"/>'
 const reelIcon=(color:number)=>'<circle cx="22" cy="22" r="15" fill="#'+color.toString(16).padStart(6,'0')+'"/><circle cx="22" cy="22" r="10" fill="#e5d3a8"/><circle cx="22" cy="22" r="5" fill="#fff7df"/><path d="M26 22h12v10h-6" stroke-width="3"/>'
 const art=[leaf+'<path d="M22 14C7 6 2 26 13 37Q17 41 22 38Q30 43 35 34C43 18 34 8 22 14Z" fill="#ee6055"/><path stroke="#fffbd3" d="M13 19q-3 2-2 7"/>',
  '<ellipse cx="22" cy="25" rx="17" ry="14" fill="#ffac2c"/>'+leaf+'<path stroke="#fff1b9" d="M15 18q-4 1-5 6"/>',
@@ -49,10 +50,10 @@ export function provisions(ctx:Shop){
  const menu=panel.querySelector('div')!,note=panel.querySelector('output')!
  panel.onkeydown=e=>{e.stopPropagation();if(e.repeat)e.preventDefault()}
  panel.onclose=ctx.reset
- let welcome=''
- function show(){
+ let welcome='',specialty=false
+ function show(fishingOnly=false){
   if(panel.open)return
-  ctx.reset();welcome=visitShop('supplies')
+  ctx.reset();specialty=fishingOnly;welcome=specialty?'갈매기 점원 모래 · 어서 와! 오늘은 어떤 낚시를 떠날까?':visitShop('supplies')
   paint()
   panel.showModal();panel.scrollTop=0
  }
@@ -73,7 +74,7 @@ export function provisions(ctx:Shop){
    root.append(b)
   }
   menu.replaceChildren()
-  const top=row('','섬 매점',home.miles.toLocaleString('ko')+'마일')
+  const top=row('',specialty?'파도 낚시용품점':'섬 매점',home.miles.toLocaleString('ko')+'마일')
   top.className='title'
   const greeting=document.createElement('p');greeting.textContent=welcome;greeting.style.cssText='font-size:13px;color:#267767;font-weight:700';menu.append(greeting)
   button(top,'닫기','close','',()=>panel.close())
@@ -116,18 +117,19 @@ export function provisions(ctx:Shop){
     ctx.save();paint(rod.name+'을 장착했어!')
    },locked||active||(!owned&&home.miles<rod.cost))
   }
-  for(const slot of ['float','reel'] as const satisfies readonly TackleSlot[]){
-   heading(slot==='float'?'찌 · 입질을 놓치지 않기':'릴 · 물고기와 겨루는 시간')
+  for(const slot of ['float','reel','net'] as const satisfies readonly TackleSlot[]){
+   heading(slot==='float'?'찌 · 입질을 놓치지 않기':slot==='reel'?'릴 · 물고기와 겨루는 시간':'뜰채 · 쉬운 채집 그대로')
    for(const gear of tackle[slot]){
     const active=equippedTackle(home,slot).id===gear.id,owned=ownsTackle(home,slot,gear.id)
-    const info=gear.bonus?(slot==='float'?'입질 판정 +'+gear.bonus.toFixed(2)+'초':'제한시간 +'+gear.bonus+'초'):'기본 장비'
-    const item=row(slot==='float'?floatIcon(gear.color):reelIcon(gear.color),gear.name,info+(owned?' · 보유':' · '+gear.cost+'마일'))
+    const info=slot==='net'?'외형 선택 · 채집 방식 동일':gear.bonus?(slot==='float'?'입질 판정 +'+gear.bonus.toFixed(2)+'초':'제한시간 +'+gear.bonus+'초'):'기본 장비'
+    const item=row(slot==='float'?floatIcon(gear.color):slot==='net'?netIcon(gear.color===0xffffff?0x997452:gear.color):reelIcon(gear.color),gear.name,info+(owned?' · 보유':' · '+gear.cost+'마일'))
     button(item,active?'사용 중':owned?'장착':'구매 · 장착','tackle',slot+'-'+gear.id,()=>{
      if(ctx.locked()||!changeTackle(home,slot,gear.id,!owned))return paint('잔액과 저장 상태를 확인해 줘.')
      ctx.save();paint(gear.name+'을 장착했어!')
     },locked||active||!owned&&home.miles<gear.cost)
    }
   }
+  if(!specialty){
   heading('과일과 차')
   for(const [i,f] of fruitTrees.entries()){
    const stock=home.fruit?.[i]??0
@@ -145,7 +147,8 @@ export function provisions(ctx:Shop){
    if(!ctx.canEat())return paint()
    panel.close();ctx.eat('tea')
   },!eat)
-  note.textContent=msg||(locked?'저장 상태를 먼저 확인해 줘.':eat?'과수원에서 따서 담은 열매도 여기서 먹을 수 있어.':'섬에서 걸어 다닐 때 간식을 먹을 수 있어.')
+  }
+  note.textContent=msg||(specialty?'필요한 장비를 골라 봐. 미끼만 사용할 때 소모돼.':'')||(locked?'저장 상태를 먼저 확인해 줘.':eat?'과수원에서 따서 담은 열매도 여기서 먹을 수 있어.':'섬에서 걸어 다닐 때 간식을 먹을 수 있어.')
  }
  function attach(host:HTMLElement){
   const entry=document.createElement('button')
@@ -154,5 +157,5 @@ export function provisions(ctx:Shop){
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.prepend(entry)
  }
- return {attach,show,open:()=>panel.open}
+ return {attach,show:()=>show(),showFishing:()=>show(true),open:()=>panel.open}
 }

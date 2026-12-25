@@ -6,6 +6,7 @@ import {stationReserved} from './city.ts'
 import {habitat} from './biome.ts'
 import {nurseryReserved} from './boksul-yard.ts'
 import {fishMarketReserved} from './fish-market.ts'
+import {fishingStoreReserved} from './fishing-store.ts'
 import {barbecueReserved} from './barbecue.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {garageReserved} from './village-garage.ts'
@@ -24,7 +25,7 @@ const reach=1.85
 
 // Keep planted scenery and interactive targets on the same footprint.
 export function homeReserved(x:number,z:number){
- return districtLane(x,z)||nearStage(x,z)||constructionReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
+ return districtLane(x,z)||nearStage(x,z)||constructionReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
 }
 export function forageSites(){
  const sites:Site[]=[]

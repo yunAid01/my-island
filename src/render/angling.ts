@@ -66,12 +66,13 @@ export function angling(scene:T.Scene){
   end.copy(point)
  }
  const wetPoint=new T.Vector3()
- let last:Phase='idle',strikeYaw=0,lastRod='basic',lastFloat='basic'
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,rodId='basic',floatId='basic')=>{
+ let last:Phase='idle',strikeYaw=0,lastRod='basic',lastFloat='basic',lastNet=0xffffff
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,rodId='basic',floatId='basic',netColor=0xffffff)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(phase==='idle'||!actor.visible){last='idle';return}
   if(lastRod!==rodId){for(let i=0;i<count;i++)rig.setColorAt(i,new T.Color(i%3===1?red:rodColors[rodId]??gold));rig.instanceColor!.needsUpdate=true;lastRod=rodId}
   if(lastFloat!==floatId){for(const [id,model] of floats)model.visible=id===(floats.has(floatId)?floatId:'basic');lastFloat=floatId}
+  if(net&&lastNet!==netColor){scoop.tint(netColor);lastNet=netColor}
   root.position.copy(actor.position)
   root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
