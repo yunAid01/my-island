@@ -47,7 +47,7 @@
 
 ## 검수 이미지
 
-- [실제 게임 화면 검수 원본 (review/)](review/) — 기존 문서와 도구가 참조하는 이미지 경로는 유지합니다. reviews/는 문서, review/는 이미지입니다.
-- [PC 게임 화면](play-1100.jpg) · [모바일 게임 화면](play-390.jpg)
+- [실제 게임 화면 검수 원본 (reviews/assets/)](reviews/assets/) — 검수 문서는 reviews/, 실제 화면 이미지 원본은 reviews/assets/에서 찾습니다.
+- [PC 게임 화면](reviews/assets/play-1100.jpg) · [모바일 게임 화면](reviews/assets/play-390.jpg)
 
 파일럿·기획·검수 문서는 운영 배포 완료를 뜻하지 않습니다. 정확한 검수 및 배포 기준은 공통 작업 규칙과 운영 절차를 따릅니다.
