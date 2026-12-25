@@ -173,6 +173,9 @@ const style=`
 #tailorMenu [data-look] small{font-size:12px;font-weight:700;color:#8a6f55}
 #tailorMenu [data-look] em{position:absolute;right:7px;top:6px;font-style:normal;font-size:10px;letter-spacing:-.08em;color:#dfa02f}
 #tailorMenu [data-look]:is(:hover,:focus-visible){background:#fff4d6}
+/* What is already in the wardrobe steps back, so new clothes stand out. */
+#tailorMenu [data-look][data-own]:not([aria-pressed=true]){background:#e9e7e0}
+#tailorMenu [data-look][data-own]:not([aria-pressed=true])>*{filter:grayscale(.75);opacity:.72}
 #tailorMenu [data-look][aria-pressed=true]{background:#ffecc0;box-shadow:inset 0 0 0 3px #1f7d69,0 3px 0 #125445}
 #tailorMenu .empty{grid-column:1/-1;padding:34px 10px;text-align:center;font-weight:700;color:#8a6f55}
 #tailorMenu .shopkeeper{margin:0;font-size:13px;font-weight:700;color:#267767}
@@ -245,6 +248,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    const look=clothes[i]!
    card.hidden=!list.has(i)
    card.setAttribute('aria-pressed',String(i===index))
+   card.toggleAttribute('data-own',!closet&&closetState.owned.includes(i))
    card.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):closetState.owned.includes(i)?'내 옷':
     look.ruby?'루비 '+look.ruby+'개':look.miles?look.miles.toLocaleString('ko-KR')+' 마일'+(look.wood?'+재료':''):'재료로 만들기'
   }

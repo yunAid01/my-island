@@ -36,6 +36,9 @@ const style=`
 #petMenu nav button{flex:1;min-width:0;min-height:40px;padding:3px;border-radius:12px;background:#f8e6da;color:#7a5447;box-shadow:0 2px 0 #e3c8b6;font-size:14px;white-space:nowrap}
 #petMenu .shelf{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:9px;align-content:start;padding:3px 5px 6px 3px;scrollbar-width:thin;scrollbar-color:#e3b9b9 transparent}
 #petMenu .shelf button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 8px;border-radius:14px;background:#fffdf8;box-shadow:inset 0 0 0 2px #f4ddcf,0 3px 0 #e6cbbb;font-size:13.5px;letter-spacing:-.05em;line-height:1.2}
+/* Sets already bought step back, so new ones stand out. */
+#petMenu .shelf button[data-own]:not([aria-pressed=true]){background:#ebe7e4}
+#petMenu .shelf button[data-own]:not([aria-pressed=true])>*{filter:grayscale(.75);opacity:.72}
 #petMenu .shelf button[aria-pressed=true]{background:#ffe9ee;box-shadow:inset 0 0 0 3px #c04a72,0 3px 0 #87294a}
 #petMenu .shelf canvas{width:100%;max-width:104px;aspect-ratio:1;display:block}
 #petMenu .shelf i{display:block;width:100%;max-width:104px;aspect-ratio:1}
@@ -137,7 +140,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   }
   for(const b of shelf.querySelectorAll<HTMLElement>('button')){
    const p={kind:b.dataset.kind,n:Number(b.dataset.n)} as Pick,own=(p.kind==='set'?rack.owned:rack.trails).includes(p.n),small=b.querySelector('small')!
-   b.setAttribute('aria-pressed',String(pick?.kind===p.kind&&pick.n===p.n));small.toggleAttribute('data-own',own)
+   b.setAttribute('aria-pressed',String(pick?.kind===p.kind&&pick.n===p.n));small.toggleAttribute('data-own',own);b.toggleAttribute('data-own',own)
    small.textContent=!own?priceOf(p):p.kind==='trail'?rack.trail===p.n?'쓰는 중':'가지고 있어':rack.wearing[pet]===p.n?'입고 있어':'가지고 있어'
   }
   const title=get('.deal b'),note=get('.deal p'),cost=get('.cost')
