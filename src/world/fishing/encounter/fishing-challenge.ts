@@ -17,30 +17,29 @@ function shuffled(seed:number){
  return order
 }
 // Piecewise-linear course: no frame-rate dependence or per-frame randomness.
-// Common fish keep an even beat. Rare fish shuffle their tricks, vary how long
-// they telegraph them, and change pace in between to steal the timing.
-function course(speed:number,rare:boolean,seed:number,duration:number,wild:number):Leg[]{
- const legs:Leg[]=[];let time=0,origin=0,direction=1
- const add=(end:number,multiplier:number,phase:ReactionPhase,pattern?:FishReaction)=>{
+// Common fish keep an even beat. The rarer the fish, the less any of it can be
+// learnt: order, telegraph, strength, length and the pace in between all vary.
+function course(speed:number,rarity:number,rare:boolean,seed:number,duration:number,wild:number):Leg[]{
+ const legs:Leg[]=[];let time=0,origin=0,direction=1,draw=100
+ const luck=()=>chance(seed,draw++),vary=(middle:number,spread:number)=>middle*(1+spread*rarity*(2*luck()-1))
+ const add=(length:number,multiplier:number,phase:ReactionPhase,pattern?:FishReaction)=>{
+  const end=Math.min(duration,time+length)
   if(end<=time)return
   const velocity=speed*direction*multiplier
   legs.push({start:time,end,origin,velocity,phase,pattern});origin+=(end-time)*velocity;time=end
  }
  const offset=Math.floor(seed*patterns.length),tricks=rare?shuffled(seed):patterns
- for(let i=0;i<(rare?5:4);i++){
-  const pattern=tricks[rare?i%4:(offset+i)%4]!
-  const begin=(rare?1.12:1.35)+i*(rare?2.9:3.65)+(rare?.5*chance(seed,i):0)
-  const warning=rare?.56+.28*chance(seed,10+i):.65
-  if(rare&&i&&begin-time>.3){
-   const slow=chance(seed,20+i)<.5
-   add((time+begin)/2,slow?.5:1.45+.25*wild,'cruise');add(begin,slow?1.45+.25*wild:.5,'cruise')
-  }
-  add(begin,1,'cruise');add(begin+warning,.82,'warning',pattern)
+ for(let i=0;time<duration-2.6;i++){
+  // All four tricks come once; after that a rare fish does whatever it likes.
+  const pattern=i<4?tricks[rare?i:(offset+i)%4]!:patterns[Math.floor(luck()*4)]!
+  const gap=vary(i?rare?.7:1.5:1.25,.6),parts=rare?2+Math.floor(luck()*2):1
+  for(let k=0;k<parts;k++)add(gap/parts,rare?.45+(1.1+.5*wild)*luck():1,'cruise')
+  add(rare?.55+.3*luck():.65,.82,'warning',pattern)
   if(pattern==='reverse')direction=-direction
   const effect=pattern==='burst'?1.65+.45*wild:pattern==='stop'?0:pattern==='dive'?.58:1.1
-  add(begin+warning+.93,effect,'react',pattern);add(begin+warning+1.48,.65,'recovery',pattern)
+  add(vary(.93,.35),vary(effect,.25),'react',pattern);add(vary(.55,.4),vary(.65,.5),'recovery',pattern)
  }
- add(duration,1,'cruise');return legs
+ add(duration-time,1,'cruise');return legs
 }
 // How much fight a fish has, 0..1. Rare fish start high and big ones pull harder.
 export const wildness=(rare:boolean,size:number)=>clamp((rare?.45:0)+(Number.isFinite(size)?size:0)/(rare?220:320),0,1)
@@ -54,9 +53,10 @@ export class FishingChallenge{
  private hearts=3
  private status:ChallengeStatus='playing'
  private consumed:{key:number,time:number,center:number}|undefined
- private goldSpent=false
+ private heartsTaken=new Set<number>()
  private seed:number
- private sweeps=new Map<number,{lit:readonly number[],gold:number}>()
+ private sweeps=new Map<number,{lit:readonly number[],golds:readonly number[]}>()
+ private readonly rarity:number
  private legs:Leg[]
  constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0){
   this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
@@ -68,18 +68,21 @@ export class FishingChallenge{
   this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7)
   this.stamina=this.maxStamina=rare?9:6
   this.seed=seed
-  this.legs=course(this.speed,rare,seed,this.duration,spirit)
+  // 0 is an everyday fish, 1 the rarest and biggest.
+  this.rarity=rare?.5+.5*spirit:.25*spirit
+  this.legs=course(this.speed,this.rarity,rare,seed,this.duration,spirit)
  }
  // Which spots float up while the fish crosses once. Neighbours never surface
  // together, and none appears right under the fish as it turns round.
  sweep(section:number){
   const old=this.sweeps.get(section);if(old)return old
   const n=fishingTargets.length,from=Math.abs(section%2)?0:1,roll=(k:number)=>chance(this.seed,60+section*31+k)
-  const count=roll(0)<.2?4:roll(0)<.8?5:6
+  // Rarer fish leave fewer spots, and fewer of them carry a heart.
+  const count=(this.rarity<.5?4:3)+Math.floor(roll(0)*3)
   // Choosing from the gaps keeps every pick at least one empty place apart.
   const places=Array.from({length:n-count},(_,i)=>i)
   while(places.length>count)places.splice(Math.floor(roll(places.length)*places.length),1)
-  const lit=places.map((k,i)=>from+k+i),made={lit,gold:lit[Math.floor(roll(20)*count)]!}
+  const lit=places.map((k,i)=>from+k+i),golds=lit.filter((_,i)=>roll(20+i)<.3-.23*this.rarity),made={lit,golds}
   this.sweeps.set(section,made);return made
  }
  private motion(elapsed:number){
@@ -100,15 +103,15 @@ export class FishingChallenge{
   if(elapsed>=this.duration&&this.status==='playing')this.status='lost'
   const direction=(Math.abs(section%2)?-1:1)*(leg.velocity<0?-1:1)
   const submerged=leg.pattern==='dive'&&leg.phase==='react'
-  const {lit,gold}=this.sweep(section),i=lit.find(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)??-1
+  const {lit,golds}=this.sweep(section),i=lit.find(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)??-1
   const key=i<0?undefined:section*fishingTargets.length+i
   const center=i<0?0:section+(Math.abs(section%2)?1-fishingTargets[i]!:fishingTargets[i]!)
   const ready=this.status==='playing'&&!submerged&&key!==undefined&&(key!==this.consumed?.key||this.exited(elapsed,progress))
-  const goldTarget=this.goldSpent?-1:gold,special=ready&&i===goldTarget
+  const goldTargets=golds.filter(k=>!this.heartsTaken.has(section*fishingTargets.length+k)),special=ready&&goldTargets.includes(i)
   // The middle third of a spot lands a critical pull.
   const perfect=ready&&Math.abs(position-fishingTargets[i]!)<=this.tolerance*.34
   return {status:this.status,position,target:i,lit,ready,key,center,tolerance:this.tolerance,direction,
-   phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTarget,
+   phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTargets,
    stamina:this.stamina,maxStamina:this.maxStamina,hearts:this.hearts,remaining:Math.max(0,this.duration-elapsed)}
  }
  hit(now:number){
@@ -117,8 +120,8 @@ export class FishingChallenge{
   if(s.ready&&s.key!==undefined){
    this.consumed={key:s.key,time:Math.max(0,now-this.start),center:s.center}
    const damage=1+Number(s.special)+Number(s.perfect)
-   // The heart spot also gives a lost chance back.
-   if(s.special){this.goldSpent=true;this.hearts=Math.min(3,this.hearts+1)}
+   // Hearts turn up at random, and each adds a chance without limit.
+   if(s.special){this.heartsTaken.add(s.key);this.hearts++}
    this.stamina=Math.max(0,this.stamina-damage)
    if(this.stamina===0){this.status='won';return 'won'}
    return s.special?'gold':s.perfect?'critical':'hit'

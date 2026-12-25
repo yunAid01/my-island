@@ -11,7 +11,7 @@ const heart='<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 27C8 21 2.
 const fishArt='<svg viewBox="0 0 64 46" aria-hidden="true"><path d="M20 23Q9 21 4 9q13-1 18 8M20 23Q9 26 5 38q12 0 17-9" fill="#ffd873" stroke="#1d5f63" stroke-width="2.600" stroke-linejoin="round"/><path d="M17 23C22 9 38 5 49 11q10 5 11 12-2 8-12 13C36 40 22 36 17 23Z" fill="#7fdccb" stroke="#1d5f63" stroke-width="2.600"/><path d="M23 29q15 9 31-1-7 10-18 9-8-1-13-8Z" fill="#f3ffe9"/><path d="M34 22q-7 0-9 6 8 1 11-3" fill="#ffd873" stroke="#1d5f63" stroke-width="2"/><circle cx="50" cy="19" r="2.900" fill="#1d4a50"/><path d="M53 26q3 1 4-1" fill="none" stroke="#1d5f63" stroke-width="2" stroke-linecap="round"/></svg>'
 const css=`
 /* The tug-of-war has the screen to itself. */
-#game.fighting>:not(.fishing-rhythm,#view,canvas,style){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+#game.fighting>:not(.fishing-rhythm,.fish-curtain,#view,canvas,style){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 #game.fighting>:not(.fishing-rhythm) *{pointer-events:none!important}
 .fishing-rhythm[hidden]{display:none!important}
 .fishing-rhythm{--ink:#214f52;--cream:#fffbea;position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none;color:var(--ink);font-size:14px;user-select:none;-webkit-user-select:none}
@@ -26,7 +26,8 @@ const css=`
 .rhythm-badge{position:absolute;top:50%;left:var(--hp,100%);translate:-50% -50%;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff,#d6f6ef 58%,#9fe0d8);border:4px solid var(--cream);box-sizing:border-box;box-shadow:0 4px 0 #1c4c554d;display:grid;place-items:center;transition:left .22s cubic-bezier(.3,1.300,.6,1)}
 .rhythm-badge svg{width:42px;margin-top:-13px}
 .rhythm-count{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-weight:900;font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
-.rhythm-hearts{display:flex;gap:5px;padding-left:6px;height:30px}
+.rhythm-hearts{display:flex;flex-wrap:wrap;gap:5px;padding-left:6px;min-height:30px}
+.rhythm-hearts [hidden]{display:none}
 .rhythm-hearts span{width:31px;height:30px;filter:drop-shadow(0 2px 0 #1c4c5540)}
 .rhythm-hearts span.lost{--heart:#1c4c5580;opacity:.75;scale:.86}
 .rhythm-hearts span{transition:scale .2s,opacity .2s}
@@ -114,6 +115,13 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
  return {
   show(){clear();rushUntil=0;help.hidden=false;panel.hidden=false;host.classList.add('fighting')},
   hide(){clear();panel.hidden=true;host.classList.remove('fighting')},
+  // What a press did, said at the fish.
+  pulled(r:string,pull:number,t:number){
+   if(r==='gold')this.result('하트! -'+pull,t,'gold')
+   else if(r==='critical')this.result('크리티컬! -'+pull,t,'critical')
+   else if(r==='hit')this.result('좋아! -'+pull,t)
+   else if(r==='miss')this.result('앗, 빗나갔어',t,'bad')
+  },
   result(text:string,t:number,tone:ResultTone='good'){
    clear()
    const pop=document.createElement('b')
@@ -131,12 +139,13 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    track.style.setProperty('--rhythm-window',(s.tolerance*200)+'%')
    track.classList.toggle('under',s.submerged)
    fish.style.left=(s.position*100)+'%';fish.dataset.phase=s.phase;fish.dataset.pattern=s.pattern??'';fish.dataset.submerged=String(s.submerged)
-   for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('lit',s.lit.includes(i));targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTarget===i)}
+   for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('lit',s.lit.includes(i));targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTargets.includes(i))}
    button.classList.toggle('ready',s.ready)
    rush.classList.toggle('on',t<rushUntil||s.pattern==='burst'&&s.phase==='react')
    const share=s.stamina/s.maxStamina,hp=Math.round(share*100)
    bar.style.width=hp+'%';meter.style.setProperty('--hp',hp+'%');meter.dataset.low=share>.5?'0':share>.25?'1':'2';meter.setAttribute('aria-valuenow',String(hp))
-   ;[...hearts.children].forEach((h,i)=>h.classList.toggle('lost',i>=s.hearts))
+   while(hearts.children.length<s.hearts)hearts.insertAdjacentHTML('beforeend','<span>'+heart+'</span>')
+   ;[...hearts.children].forEach((h,i)=>{h.classList.toggle('lost',i>=s.hearts);h.toggleAttribute('hidden',i>2&&i>=s.hearts)})
    hearts.setAttribute('aria-label','남은 기회 '+s.hearts+'번')
    setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,String(Math.ceil(s.remaining)));clock.style.setProperty('--left',(100*s.remaining/c.duration)+'%');clock.classList.toggle('urgent',s.remaining<5)
    const reaction=s.pattern&&s.phase!=='recovery'?reactions[s.pattern]:undefined

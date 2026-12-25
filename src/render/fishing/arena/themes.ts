@@ -1,0 +1,16 @@
+import type {Region} from '../../../world/terrain.ts'
+
+// The colours and far shore of each island's fishing arena.
+export type Shore='isles'|'volcano'|'cloud'|'ice'|'jungle'|'coral'|'dune'|'autumn'|'moon'
+export type ArenaTheme={sky:number,haze:number,shallow:number,deep:number,bed:number,rock:number,wood:number,trim:number,shore:Shore,tints:readonly number[]}
+export const themes:Record<Region,ArenaTheme>={
+ home:{sky:0x5dbdf0,haze:0xd9f4f4,shallow:0x5fdcd6,deep:0x1583b4,bed:0xf0dcaa,rock:0x9a9c94,wood:0xd8aa6c,trim:0x3a7fc4,shore:'isles',tints:[0x7cbf5a,0x5da657,0xf0dcaa]},
+ lava:{sky:0x5a2a45,haze:0xf79a5b,shallow:0xffa04a,deep:0xb8322c,bed:0x6a3a3c,rock:0x4a3640,wood:0x8a5a4a,trim:0xffbf48,shore:'volcano',tints:[0x4a3340,0x5c3b42,0xff7a35]},
+ sky:{sky:0x6cb6f5,haze:0xfdf1e2,shallow:0xa6e6f5,deep:0x4f9fdc,bed:0xf5efe2,rock:0xdfe6ee,wood:0xf0d9ae,trim:0xffcf6a,shore:'cloud',tints:[0xffffff,0xeaf4fc,0xffe6ec]},
+ ice:{sky:0x8fc6ea,haze:0xf0fafd,shallow:0x8fe3ec,deep:0x2f7fb0,bed:0xdceef2,rock:0xb9d8e4,wood:0xb98f6d,trim:0x67a6dd,shore:'ice',tints:[0xeaf8fc,0xbfe6f2,0x93cfe6]},
+ amazon:{sky:0x8fd3b8,haze:0xeaf5c8,shallow:0x74cda0,deep:0x1f7566,bed:0xc9ad78,rock:0x7d8a6c,wood:0xa9774a,trim:0x8fc24f,shore:'jungle',tints:[0x3f9a55,0x2d7f50,0x86b946]},
+ deep:{sky:0x1a2466,haze:0x3f78b8,shallow:0x47b6cf,deep:0x20317e,bed:0x7d86b8,rock:0x55609c,wood:0x7e78a8,trim:0x79e6e0,shore:'coral',tints:[0xe887a8,0x9b7fdc,0x4fc3bd]},
+ desert:{sky:0x5cb9dc,haze:0xffe7b5,shallow:0x5fd2c4,deep:0x1f8c98,bed:0xf0cd8c,rock:0xc58f5e,wood:0xc08a55,trim:0xe0693f,shore:'dune',tints:[0xf0bd6c,0xdf9f55,0x5da657]},
+ squirrel:{sky:0x86bfdc,haze:0xffeccb,shallow:0x79cdb6,deep:0x2c7a80,bed:0xcfa877,rock:0x98826e,wood:0xb27a4b,trim:0xb1502d,shore:'autumn',tints:[0xe8873c,0xcf5a34,0xf2b84a]},
+ moon:{sky:0x1d1850,haze:0x8a6fc8,shallow:0x9b8bea,deep:0x40359a,bed:0xc9c3e2,rock:0x8f88b8,wood:0x8d82b4,trim:0xffd37a,shore:'moon',tints:[0xb9b1dc,0x9a90c8,0xffe39a]}
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {blocked,nearbyTriangles} from './sightline.ts'
 
 // Over-the-shoulder shot for the wait and the tug-of-war. fishing.ts says where the angler
 // and the fish are; the last step of the island camera eases into this view and
@@ -25,19 +26,10 @@ export function fightCamera(s:FishingShot,aspect:number,at:T.Vector3,aim:T.Vecto
 }
 // Which shoulder has the clearer view? Rays through the picture count what
 // hides the water; anything nearer the camera than the angler is not drawn. Asked once as each shot begins.
-const clipBefore=2.1,stances=[1,1.8,-1] as const,ray=new T.Raycaster(),ndc=new T.Vector2(),sphere=new T.Sphere()
+const clipBefore=2.1,stances=[1,1.8,-1] as const,ray=new T.Raycaster(),ndc=new T.Vector2()
 export function clearestStance(s:FishingShot,lens:T.PerspectiveCamera){
  if(!s.scene)return 1
- const parts:T.Mesh[]=[],eyeAt=new T.Vector3(),aimAt=new T.Vector3(),centre=new T.Vector3(s.x,s.y+4,s.z)
- s.scene.traverseVisible(o=>{
-  if(!(o instanceof T.Mesh)||(o.material as T.Material).transparent)return
-  if(!(o instanceof T.InstancedMesh)){
-   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
-   sphere.copy(o.geometry.boundingSphere!).applyMatrix4(o.matrixWorld)
-   if(sphere.center.distanceTo(centre)>sphere.radius+11)return
-  }
-  parts.push(o)
- })
+ const eyeAt=new T.Vector3(),aimAt=new T.Vector3(),centre=new T.Vector3(s.x,s.y+4,s.z),parts=nearbyTriangles(s.scene,centre,13)
  const probe=lens.clone();let best=1,least=Infinity
  for(const side of stances){
   fightCamera(s,lens.aspect,eyeAt,aimAt,side)
@@ -46,13 +38,24 @@ export function clearestStance(s:FishingShot,lens:T.PerspectiveCamera){
   let hits=side<0?3:0
   const clip=eyeAt.distanceTo(centre.set(s.x,s.y+1.2,s.z))-clipBefore
   for(const x of [-.75,-.4,0,.4,.75])for(const y of [-.35,.05,.45]){
-   ray.setFromCamera(ndc.set(x,y),probe);ray.near=clip;ray.far=eyeAt.distanceTo(aimAt)*.8
-   if(ray.intersectObjects(parts,false).length)hits++
+   ray.setFromCamera(ndc.set(x,y),probe)
+   if(blocked(parts,ray.ray.origin,ray.ray.direction,clip,eyeAt.distanceTo(aimAt)*.8))hits++
   }
   if(hits<least){least=hits;best=side}
   if(!hits)break
  }
  return best
+}
+// Where the fish's lane falls on screen for a camera at rest.
+export function laneFor(s:FishingShot,from:T.Camera,widest=5.6){
+ const fx=Math.sin(s.yaw),fz=Math.cos(s.yaw)
+ const project=(side:number)=>spot.set(s.x+fx*s.distance-fz*side,s.water+.14,s.z+fz*s.distance+fx*side).project(from)
+ const middle=project(0).x,unit=Math.abs(project(1).x-middle)
+ const aspect=from.projectionMatrix.elements[5]!/from.projectionMatrix.elements[0]!
+ // Leave room for the fish itself at either end.
+ const half=T.MathUtils.clamp(((aspect<1?.92:.88)-Math.abs(middle))/Math.max(.05,unit),1,widest)
+ const a=project(-half).x,b=project(half)
+ lane={left:(a+1)/2,right:(b.x+1)/2,y:(1-b.y)/2,half}
 }
 export function frameFight(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:number){
  const goal=shot?1:0
@@ -80,11 +83,5 @@ export function frameFight(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:numb
  settled.lookAt(look)
  settled.updateMatrixWorld()
  settled.projectionMatrix.copy(lens.projectionMatrix)
- const fx=Math.sin(held.yaw),fz=Math.cos(held.yaw)
- const project=(side:number)=>spot.set(held!.x+fx*held!.distance-fz*side,held!.water+.14,held!.z+fz*held!.distance+fx*side).project(settled)
- const middle=project(0).x,unit=Math.abs(project(1).x-middle)
- // Leave room for the fish itself at either end.
- const half=T.MathUtils.clamp(((aspect<1?.92:.88)-Math.abs(middle))/Math.max(.05,unit),1,5.6)
- const a=project(-half).x,b=project(half)
- lane={left:(a+1)/2,right:(b.x+1)/2,y:(1-b.y)/2,half}
+ laneFor(held,settled)
 }

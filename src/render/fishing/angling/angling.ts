@@ -16,7 +16,7 @@ const fishScale=(name:string)=>bigScale.get(name)??1
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 // The local tug-of-war: how far the hooked fish is across the water (m), which
 // way it swims, how hard it pulls, and seconds since a good strike (-1 if none).
-export type Fight={lateral:number,heading:number,speed:number,submerged:boolean,burst:boolean,strike:number}
+export type Fight={lateral:number,heading:number,speed:number,submerged:boolean,burst:boolean,strike:number,size?:number}
 // The hooked fish runs a little further out than the float landed.
 export const fightReach=1.3
 const gravity=9.8,leap=.55
@@ -139,7 +139,8 @@ export function angling(scene:T.Scene){
   hook.copy(wetPoint)
   hook.y+=.042*Math.sin(bobTime*5)-.297*(bite+tug)
   const fighting=!!fight&&phase==='bite'&&!net
-  const step=T.MathUtils.clamp(t-lastT,0,.1)
+  const step=T.MathUtils.clamp(t-lastT,0,.1),big=fight?.size??1
+  unknown.scale.setScalar(big)
   lastT=t
   // Line tension: a fish swimming fast or bolting loads the rod hardest.
   let tension=0,leapAge=-1
@@ -147,7 +148,7 @@ export function angling(scene:T.Scene){
    tension=.35+.55*fight.speed+(fight.burst?.35:0)
    turn+=(fight.heading-turn)*(1-Math.exp(-6*step))
    // The line runs to the mouth; the body is centred on the timing lane.
-   hook.set(fight.lateral+.6*turn,water+(fight.submerged?-.55:.2),reach+fightReach)
+   hook.set(fight.lateral+.6*turn*big,water+(fight.submerged?-.55:.2),reach+fightReach)
    leapAge=fight.strike>=0&&fight.strike<leap+.2?fight.strike:-1
   }
   // The line can disappear one frame before the hands support the fish.
@@ -199,14 +200,14 @@ export function angling(scene:T.Scene){
   if(fight&&fighting){
    shadow.position.set(fight.lateral,water+.012,hook.z)
    shadow.rotation.y=turn>=0?0:Math.PI
-   shadow.scale.set(2.1,1,1.6+.5*Math.abs(turn))
+   shadow.scale.set(2.1*big,1,(1.6+.5*Math.abs(turn))*big)
    // Wake rings fall behind the fish as it crosses the water.
    if(!fight.submerged&&step>0){trail.pop();trail.unshift(new T.Vector3(fight.lateral,0,hook.z))}
    wake.forEach((w,i)=>{
     const p=trail[i+1]!
     w.visible=!fight.submerged&&p.lengthSq()>0
     w.position.set(p.x,water+.03,p.z)
-    w.scale.setScalar(.2+.13*i+.2*fight.speed)
+    w.scale.setScalar((.2+.13*i+.2*fight.speed)*big)
     ;(w.material as T.MeshBasicMaterial).opacity=.5*(1-i/wake.length)
    })
   }else{for(const w of wake)w.visible=false;for(const p of trail)p.set(0,0,0)}
@@ -214,7 +215,7 @@ export function angling(scene:T.Scene){
    float.visible=false
    // Ballistic jump: up at g·T/2, back to the surface after the hang time.
    const v0=gravity*leap/2,vy=v0-gravity*leapAge
-   unknown.position.set(fight.lateral+fight.heading*.9*(leapAge-leap/2),water+v0*leapAge-gravity*leapAge*leapAge/2,hook.z)
+   unknown.position.set(fight.lateral,water+v0*leapAge-gravity*leapAge*leapAge/2,hook.z)
    unknown.rotation.set(0,fight.heading>0?0:Math.PI,Math.atan2(vy,.9)+.25*Math.sin(30*leapAge))
   }
   if(fight&&swimming){

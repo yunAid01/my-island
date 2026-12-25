@@ -1,3 +1,4 @@
+import {duskLevel} from './render/window-glow.ts'
 import {lifeCalendar} from './render/life-calendar.ts'
 import {snowfall,rainfall} from './render/snowfall.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
@@ -603,7 +604,7 @@ function frame(){
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
  away.update(sailing||tour.visible()?'home':id,tour.trip.seed(),t,farmAction(task.action)?task.dt:Infinity)
- if(angler.gallery(renderer,t)||away.draw(renderer,t))return
+ if(angler.screen(renderer,t,players[active],duskLevel.value)||away.draw(renderer,t))return
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()
   return

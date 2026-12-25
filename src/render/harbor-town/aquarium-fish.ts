@@ -23,7 +23,7 @@ export const inMain=(lane:number)=>(t:number):Place=>{
  return {x:(6.7-.4*(lane%4))*Math.sin(a),y:1.1+.62*(lane%5)+.24*Math.sin(a*2+lane),z:-10+(1.85-.16*(lane%3))*Math.cos(a)}
 }
 // Twelve small fish share one moving body, so a shoal costs one fish.
-function shoal(scene:T.Object3D,spec:Specimen,size:number,path:(t:number)=>Place,seed:number){
+export function shoal(scene:T.Object3D,spec:Specimen,size:number,path:(t:number)=>Place,seed:number){
  const lead=new T.Group(),swim=trophy(lead),count=12,sets:{source:T.Mesh,mesh:T.InstancedMesh}[]=[]
  swim(spec.name,spec.color,4)
  lead.traverseVisible(o=>{

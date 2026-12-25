@@ -1,0 +1,12 @@
+import type * as T from 'three'
+import type {Walk} from '../../autowalk.ts'
+import type {Region} from '../../../world/terrain.ts'
+
+// What the island lends to fishing.
+export type Context={
+ saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
+ mirror:(host:HTMLElement)=>void,
+ profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
+ active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
+ reset:()=>void,notice:(s:string)=>void,now:()=>number,worldTime:()=>number,walk:Walk,restock:()=>void,bait:()=>boolean,aquarium?:{inside:()=>boolean,enter:()=>void},recordCatch:()=>void,inventory:()=>import('../../../world/settlement.ts').Settlement
+}
