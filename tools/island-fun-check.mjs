@@ -18,7 +18,7 @@ export async function checkNewActivities(page,width){
   console.log('avatar')
   await page.click('#satchel')
   await page.click('#openAvatars')
-  assert.deepEqual(await page.locator('#avatarPicker [data-avatar]').allTextContents(),['기본','효선','혜린'])
+  assert.deepEqual(await page.locator('#avatarPicker [data-avatar]').allTextContents(),['기본','효선','혜린','경민'])
   await page.click('#avatarPicker [data-avatar=hyerin]')
   await page.screenshot({path:'screen-avatars-'+width+'.jpg'})
   await page.click('#avatarPicker [data-choose-avatar]')
