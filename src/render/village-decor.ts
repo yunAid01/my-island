@@ -1,105 +1,28 @@
 import * as T from 'three'
-import {ground,rise,span} from '../world/journey.ts'
-import {blocksDecor,buyDecor,canDecorate,changeDecor,decorShop,freeGround,validDecor,type Decor} from '../world/village-decor.ts'
+import {ground} from '../world/journey.ts'
+import {blocksDecor,buyDecor,canDecorate,changeDecor,decorShop,freeGround,isBarrel,validDecor,type Decor} from '../world/village-decor.ts'
 import type {Settlement} from '../world/settlement.ts'
-import type {Placement,YardKind} from '../world/yard.ts'
+import type {Placement} from '../world/yard.ts'
 import {villageMenu} from './village-menu.ts'
-import {turnYardProp,yardProp} from './yard-props.ts'
-import {contactShade} from './daylight.ts'
-import {group} from './toys.ts'
+import {villageView,type Draft} from './village-view.ts'
 
-type Draft={i:number,at:Placement,valid:boolean}
 type Options={
  home:T.Scene,stock:()=>Settlement,player:()=>{x:number,z:number},people:()=>readonly {x:number,z:number}[],
  reset:()=>void,save:()=>boolean,locked:()=>boolean
 }
 const empty:Decor=[]
-// A single batch per shared Blender part, including the moving joints.
-// Only rebuild static transforms when a layout changes, never per packet.
-export function villageView(home:T.Scene){
- const root=group(home)
- root.scale.set(1/span,1/rise,1/span)
- const target=new T.Mesh(new T.PlaneGeometry(1.95,1.95),new T.MeshBasicMaterial({
-  color:0x64ffad,transparent:true,opacity:.53,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3
- }))
- target.name='village-target'
- target.rotation.x=-Math.PI/2
- target.visible=false
- root.add(target)
- function batch(kind:YardKind){
-  const model=yardProp(kind),parts:{src:T.Mesh,mesh:T.InstancedMesh}[]=[]
-  // Keep animated joints last in the yard model.
-  const source=new T.Group()
-  source.add(model)
-  contactShade(source,1.98)()
-  source.traverse((node:T.Object3D)=>{
-   if(!(node instanceof T.Mesh))return
-   const mesh=new T.InstancedMesh(node.geometry,node.material,120)
-   mesh.name='village-'+(parts.length?node.parent!.name||'shade':kind)
-   mesh.receiveShadow=node.receiveShadow
-   mesh.castShadow=node.castShadow
-   mesh.renderOrder=node.renderOrder
-   root.add(mesh)
-   parts.push({src:node,mesh})
-  })
-  return {model,source,parts,matrices:[] as T.Matrix4[]}
- }
- const batches=new Map<YardKind,ReturnType<typeof batch>>()
- const temp=new T.Matrix4()
- let oldMine:Decor|undefined,oldPeer:Decor|undefined,oldDraft:Draft|undefined
- function draw(t:number,mine:Decor,peer:Decor,draft?:Draft){
-  const dirty=mine!==oldMine||peer!==oldPeer||draft!==oldDraft
-  if(dirty){
-   oldMine=mine;oldPeer=peer;oldDraft=draft
-   target.visible=false
-   for(const b of batches.values())b.matrices.length=0
-   const add=(kind:YardKind,x:number,z:number,turn:number,editing=false)=>{
-    let b=batches.get(kind)
-    if(!b){b=batch(kind);batches.set(kind,b)}
-    const y=ground('home',0,x,z)??0
-    b.matrices.push(new T.Matrix4().makeRotationY(-turn*Math.PI/2).setPosition(x,y+(editing?.12:.012),z))
-    if(editing){
-     target.position.set(x,y+.065,z)
-     target.material.color.setHex(draft!.valid?0x64ffad:0xff665b)
-     target.visible=true
-    }
-   }
-   mine.forEach((item,i)=>{
-    if(i===draft?.i)add(item[0],...draft.at,true)
-    else if(item.length===4)add(...item)
-   })
-   for(const item of peer)if(item.length===4)add(...item)
-  }
-  for(const [kind,b] of batches){
-   const animated=kind==='mill'||kind==='light'
-   if(!dirty&&(!animated||!b.matrices.length))continue
-   if(animated)turnYardProp(b.model,t)
-   b.source.updateMatrixWorld(true)
-   for(const {src,mesh} of b.parts){
-    if(!dirty&&src.parent===b.model)continue
-    mesh.count=b.matrices.length
-    mesh.visible=mesh.count>0
-    if(!mesh.visible)continue
-    b.matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,temp.multiplyMatrices(matrix,src.matrixWorld)))
-    mesh.instanceMatrix.needsUpdate=true
-    mesh.boundingSphere=null
-   }
-  }
- }
- return {draw}
-}
-
 export function villageDecor(ctx:Options){
  const menu=villageMenu(run),view=villageView(ctx.home)
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),focus=new T.Vector3()
  const mine=()=>ctx.stock().decor??empty
- let peer:Decor=empty,observed:Decor|undefined,cached:Decor|undefined,visible:Decor=empty
+ let peer:Decor=empty,live:Decor=empty,barrels:Decor=empty,observed:Decor|undefined,cached:Decor|undefined,visible:Decor=empty
  let selected=-1,x=0,z=0,turn=0,draft:Draft|undefined
  function packet(){
   const items=mine()
   if(items!==cached){
    cached=items
-   visible=items.filter(item=>item.length===4)
+   // Barrels stand where the shared gift record says, also while away.
+   visible=items.filter(item=>item.length===4&&!isBarrel(item[0]))
   }
   return visible
  }
@@ -109,9 +32,11 @@ export function villageDecor(ctx:Options){
   observed=next
   if(previous&&next.length===previous.length&&next.every((item,i)=>item.every((v,k)=>previous[i]?.[k]===v)))return
   // Ignore out-of-bounds positions, even from friends on older builds.
-  peer=next.filter(item=>item.length===4&&freeGround(item[1],item[2]))
-  if(menu.open())update()
+  live=next.filter(item=>item.length===4&&!isBarrel(item[0])&&freeGround(item[1],item[2]))
+  join()
  }
+ function join(){peer=[...live,...barrels];if(menu.open())update()}
+ function share(others:Decor){barrels=others.filter(item=>item.length===4&&freeGround(item[1],item[2]));join()}
  function near(){
   const p=ctx.player(),a=Math.round(p.x),b=Math.round(p.z)
   x=a;z=b
@@ -137,13 +62,14 @@ export function villageDecor(ctx:Options){
   const error=selected<0?'':canDecorate(ctx.stock(),selected,at,peer,ctx.people())
   draft=selected<0?undefined:{i:selected,at,valid:!error}
   focus.set(x,ground('home',0,x,z)??0,z)
-  menu.update({selected,x,z,turn,error,message,miles:ctx.stock().miles,shop:decorShop,
+  menu.update({selected,x,z,turn,error,message,miles:ctx.stock().miles,shop:document.body.dataset.gifts==='1'?decorShop:decorShop.filter(r=>!isBarrel(r.kind)),
    items:mine().map(slot=>({kind:slot[0],name:decorShop.find(r=>r.kind===slot[0])!.name,
     location:slot.length===1?'가방':slot[1]+', '+slot[2]}))})
  }
  function run(action:string,i=-1){
   if(action==='close'){menu.hide();ctx.reset();return}
   if(action==='buy'||action==='place'||action==='return'){
+   if(action==='buy'&&decorShop[i]&&isBarrel(decorShop[i]!.kind)&&document.body.dataset.gifts!=='1')return
    if(ctx.locked())return update('저장 상태를 먼저 확인해 줘.')
    const error=action==='buy'?buyDecor(ctx.stock(),i):
     changeDecor(ctx.stock(),selected,action==='return'?'bag':[x,z,turn],peer,ctx.people())
@@ -179,7 +105,7 @@ export function villageDecor(ctx:Options){
   camera.updateMatrixWorld()
   return camera
  }
- return {show,draw,focus,open:menu.open,observe,packet,
+ return {show,draw,focus,open:menu.open,observe,packet,share,mine,
   refresh:()=>{if(menu.open()){choose(selected);update()}},
   blocked:(u:number,v:number)=>blocksDecor(mine(),u,v)||blocksDecor(peer,u,v)}
 }

@@ -307,5 +307,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   button.hidden=!!end||!!challenge
   if(button.textContent!==label)button.textContent=label
  }
- return {museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
+ return {book:log.book,saveBook:log.save,museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>celebrate(catchAge),busy:()=>busy()||log.open()}
 }

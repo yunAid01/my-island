@@ -1,4 +1,5 @@
 import {readFile} from 'node:fs/promises'
+import {giftsEnabled} from '../server/gift-flags.js'
 import {enterWorld} from '../server/world-entry.js'
 import {previewResourcesEnabled} from '../server/resource-flags.js'
 import {isPilotWorld} from '../server/world-membership.js'
@@ -52,13 +53,13 @@ export default async function game(req,res){
  if(previewResourcesEnabled()&&(guest||owner))res.setHeader('X-Island-Resources','1')
  if(guest){
   const token=issueVisitor(role)
-  if(token)res.setHeader('X-Island-Village',token)
+  if(token){res.setHeader('X-Island-Village',token);if(giftsEnabled(process.env))res.setHeader('X-Island-Gifts','1')}
   res.setHeader('X-Island-Neighbors',channel('neighbors-v1/'+visitor))
  }
  if(owner){
   res.setHeader('X-Island-Private',channel('pair-v1'))
   const token=issueProfile(role)
-  if(token)res.setHeader('X-Island-Profile',token)
+  if(token){res.setHeader('X-Island-Profile',token);if(giftsEnabled(process.env))res.setHeader('X-Island-Gifts','1')}
   else{
    const host=issueHost(role)
    if(host)res.setHeader('X-Island-Host',host)

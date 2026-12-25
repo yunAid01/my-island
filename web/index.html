@@ -670,6 +670,7 @@ form.onsubmit=async e=>{
  document.body.dataset.village=r.headers.get('X-Island-Village')||''
  document.body.dataset.neighbors=r.headers.get('X-Island-Neighbors')||''
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||'';document.body.dataset.resources=r.headers.get('X-Island-Resources')||''
+ document.body.dataset.gifts=r.headers.get('X-Island-Gifts')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
  form.reset();choose('')
  const source=await r.text()

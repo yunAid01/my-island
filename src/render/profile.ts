@@ -194,20 +194,20 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   if(locked||external||!request)return
   await flush(!dirty)
  }
-
- async function externalFarm<R extends {changed:boolean,profileRevision:number,home?:Settlement}>(send:(revision:number)=>Promise<R>){
+ type External={changed:boolean,profileRevision:number,home?:Settlement,fish?:Journal,replay?:boolean,refused?:string}
+ async function applyExternal<T extends External>(send:(revision:number)=>Promise<T>,gift=false){
   if(external||locked||!request)throw Error('profile unavailable')
   await flush()
   if(dirty||!known||locked||external)throw Error('profile pending')
-  const prior=revision,version=editing
-  external=true
+  const prior=revision,version=editing;external=true
   try{
    const reply=await send(prior)
    if(reply.changed){
-    if(locked||dirty||!reply.home||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
+    if(locked||dirty||!reply.home||gift&&!reply.fish||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
     refreshSettlement(state.home,settlement(JSON.stringify(reply.home)))
+    if(gift&&reply.fish){const fish=restore(JSON.stringify(reply.fish));for(const key of Object.keys(state.fish))delete state.fish[key];Object.assign(state.fish,fish)}
     revision=reply.profileRevision;cache();report('saved')
-   }else if(reply.profileRevision!==prior){conflict();throw Error('profile changed')}
+   }else if(reply.profileRevision!==prior||gift&&(reply.replay||reply.refused==='conflict')){conflict();throw Error('profile changed')}
    return reply
   }catch(e){known=false;conflict();throw e}
   finally{external=false}
@@ -218,7 +218,9 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   commit:(before,reply)=>{if(locked||dirty||editing!==before.editing||reply.profileRevision!==revision+1||revision!==before.revision)return false;refreshSettlement(state.home,settlement(JSON.stringify(reply.home)));revision=reply.profileRevision;cache();report('saved');return true},
   conflict,finish:()=>{external=false}
  })
- return {state,flush,change,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
+ const externalFarm=<R extends External>(send:(revision:number)=>Promise<R>)=>applyExternal(send)
+ const externalGift=(send:(revision:number)=>Promise<import('../app/gift-post.ts').GiftPreviewReply>)=>applyExternal(send,true)
+ return {state,flush,change,check,externalFarm,externalGift,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
 export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
 export {startProfile} from './profile-online.ts'
