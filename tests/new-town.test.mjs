@@ -1,13 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {nearTown,town,townDoor,townKeys} from '../src/world/new-town.ts'
-import {ground} from '../src/world/journey.ts'
+import {ground,walkingGround} from '../src/world/journey.ts'
+import {marketReserved} from '../src/world/high-street.ts'
 import {homePath} from '../src/world/placement.ts'
 import {districtLane} from '../src/world/harbor-district.ts'
 import {readFileSync} from 'node:fs'
 test('isolated room entrances are on existing paved public roads, with no blocked land or old-save edits',()=>{
- for(const k of townKeys){const d=townDoor(k);assert.equal(nearTown(d.x,d.z),k);assert.notEqual(ground('home',0,d.x,d.z),null);assert.ok(homePath(d.x,d.z)&&districtLane(d.x,d.z))}
- assert.deepEqual(townKeys,['exchange','mineshop','mine']);assert.equal(nearTown(town.exchange.x,town.exchange.z+3),undefined)
+ for(const k of townKeys){const d=townDoor(k);assert.equal(nearTown(d.x,d.z),k);assert.notEqual(ground('home',0,d.x,d.z),null);assert.ok(homePath(d.x,d.z)&&(k==='pets'?marketReserved(d.x,d.z):districtLane(d.x,d.z)));assert.notEqual(walkingGround('home',0,d.x,d.z),null)}
+ assert.deepEqual(townKeys,['pets','exchange','mineshop','mine']);assert.equal(nearTown(town.exchange.x,town.exchange.z+3),undefined)
  for(const name of ['src/world/new-town.ts','src/render/workshop.ts'])assert.doesNotMatch(readFileSync(name,'utf8'),/clearTownGround/)
 })
 
