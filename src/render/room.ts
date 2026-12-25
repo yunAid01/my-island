@@ -6,6 +6,8 @@ import {furnishings,furnitureBlocks,targetPiece,pieceKey,type RoomPiece} from '.
 import {advanceSnack,type SnackKind,type Snack} from '../world/snack.ts'
 import {tastingFocus} from './snack-motion.ts'
 import {snackTray} from './snack-tray.ts'
+import {seatRole} from './island-storage.ts'
+import type {personalAquariums} from './home-aquarium.ts'
 import {houseKey} from '../world/indoor-presence.ts'
 import {housePlan,roomNames,type HousePlan} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
@@ -62,7 +64,7 @@ export function roomCamera(camera:T.PerspectiveCamera){
  return {overview,follow}
 }
 
-export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean){
+export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=roomBackdrop()
  const view=roomCamera(camera)
@@ -109,7 +111,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  controls.onkeydown=e=>e.stopPropagation()
  audio.textContent='소리 끄기'
  audio.onclick=()=>{audio.textContent=muteRoom()?'소리 켜기':'소리 끄기';roomSound()}
- controls.append(rooms,audio)
+ controls.append(rooms,audio);if(aquariums)controls.append(aquariums.button)
  hud.append(leave,hint,extra,controls)
  const unlit=new Set<number>()
  let home=0,opened=false,page=0
@@ -213,7 +215,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  function switchRoom(index:number){
   if(!actor||editor.editing()||index<0||index>level)return
   reset();stopSnack();act.finish();play.clear()
-  layout?.root.removeFromParent()
+  layout?.root.removeFromParent();aquariums?.detach()
   const key=index?4+index:level
   layout=layouts.get(key)??roomLayout(housePlan(level,index))
   if(!layouts.has(key)){
@@ -224,6 +226,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   litHour=-1
   width=0;opened=false;starry=false;until=0
   room.add(layout.root,actor)
+  if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,seatRole(home))
   actor.position.set(0,0,layout.plan.entry)
   actor.rotation.y=Math.PI
   editor.enter(active(),home)
@@ -240,6 +243,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function exit(){
   if(!actor)return
+  aquariums?.detach()
   stopSnack();act.finish();play.clear()
   layout.animate(clock,1,false,true)
   button.hidden=true
@@ -272,7 +276,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function update(x:number,z:number,dt:number,elapsed=dt){
   frame()
-  clock+=dt
+  clock+=dt;aquariums?.tick(clock)
   layout.animate(clock,dt,opened,!unlit.has(home),starry&&!editing)
   play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
   const dark=!editing&&(night()||starry)

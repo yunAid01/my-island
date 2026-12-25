@@ -7,6 +7,7 @@ import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
+import {validTankJournal} from '../src/world/home-tank-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
@@ -198,10 +199,8 @@ function journal(book){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
- if(Object.hasOwn(value,'journey')){
-  if(!validJourney(value.journey))return false
-  keys.push('journey')
- }
+ if(Object.hasOwn(value,'homeTank')){if(!validTankJournal(value.homeTank,value.fish,name=>species.has(name)))return false;keys.push('homeTank')}
+ if(Object.hasOwn(value,'journey')){if(!validJourney(value.journey))return false;keys.push('journey')}
  if(Object.hasOwn(value,'post')){
   if(!validPost(value.post,role))return false
   keys.push('post')

@@ -12,10 +12,11 @@ import {validOutfits,type PetOutfits} from '../world/pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from '../world/boksul.ts'
 import {lookCounts,residents} from '../world/neighbors.ts'
 import {refreshSettlement,settlement,type Settlement} from '../world/settlement.ts'
+import {validTankFor} from '../world/home-tank.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+type State={version:1,role:number,homeTank?:string[],journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 export type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -31,22 +32,15 @@ function sameSave(a:State,b:State){
   ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
  return canonical(a)===canonical(b)
 }
-// Standalone games used one local homestead envelope for the two seat layouts.
-// Only move fields understood by the online home. Mail has its own storage.
-function visitorHome(data:string|null){
- const home=settlement(data)
- const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','watercraft','whaleSightings','orchard','meadow','freePlots','bait','rodRack','fishingKit','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','furnitureRooms','aquarium','cupboard','dishes','shares','mine','petRack'])
- for(const k of Object.keys(home))if(!allowed.has(k))Reflect.deleteProperty(home,k)
- home.plots=home.plots.map(({dug,crop,watered})=>({dug,crop,watered}))
- return home
-}
+import {visitorHome} from './profile-visitor-home.ts'
 function clean(role:number,s:State,guest:boolean):State{
  if(s?.version!==1||s.role!==role||!s.home||!s.fish||!Array.isArray(s.gifts))throw Error('invalid save')
- const home=(guest?visitorHome:settlement)(JSON.stringify(s.home))
+ const home=(guest?visitorHome:settlement)(JSON.stringify(s.home)),fish=restore(JSON.stringify(s.fish))
+ if(s.homeTank!==undefined&&!validTankFor(s.homeTank,fish))throw Error('invalid personal aquarium')
  const looks=lookCounts.map((count,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&n>=0&&n<count?n:0})
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
- return {version:1,role,home,looks,
+ return {version:1,role,home,looks,...(s.homeTank!==undefined?{homeTank:[...s.homeTank]}:{}),
   ...(validJourney(s.journey)?{journey:structuredClone(s.journey)}:{}),
   ...(!guest&&validPost(s.post,role)?{post:structuredClone(s.post)}:{}),
   ...(validDaily(s.daily)?{daily:{...s.daily}}:{}),
@@ -55,7 +49,7 @@ function clean(role:number,s:State,guest:boolean):State{
   ...(validRetreats(s.retreats)?{retreats:structuredClone(s.retreats)}:{}),
   ...(validYard(s.yard)?{yard:structuredClone(s.yard)}:{}),
   ...(validOutfits(s.petOutfits,role)?{petOutfits:{...s.petOutfits}}:{}),
-  ...(role===0&&isBoksulLook(s.boksul)?{boksul:s.boksul}:{}),receipts:[...receipts],fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
+  ...(role===0&&isBoksulLook(s.boksul)?{boksul:s.boksul}:{}),receipts:[...receipts],fish,tool:availableTool(s.tool,home),
   gifts:[...new Set(s.gifts.filter(i=>Number.isInteger(i)&&i>=0&&i<5))],spot:readSpot(s.spot)??spawn(role)}
 }
 function deviceProgress(role:number,get:(key:string)=>string|null,guest:boolean){

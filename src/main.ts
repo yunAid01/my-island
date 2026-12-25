@@ -84,7 +84,7 @@ import {samePlace,islandClock,type Pose} from './world/pair.ts'
 import {ids,names} from './world/terrain.ts'
 import {autoWalk} from './render/autowalk.ts'
 import {roommates} from './render/roommates.ts'
-import {interior} from './render/room.ts'
+import {houseAquariums} from './app/house-aquariums.ts'
 import {errands} from './render/errands.ts'
 import {stageBlocked} from './world/concert.ts'
 import {mount} from './render/mount.ts'
@@ -144,7 +144,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true):null
+const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -237,7 +237,7 @@ const animateHome=life(home,'home',0,()=>studio.state().forage)
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
-const room=interior(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked())
+const {room,aquariums}=houseAquariums(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked(),profile,()=>live?role:seatRole(active),live?.get)
 const company=roommates(),indoorHud=el('game')
 let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
@@ -490,7 +490,7 @@ const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,choices,tailor,companions,school,roster,convoy,tables,angler,chat,movement})
 const drawInteriorFrame=interiorFrame({newTown,renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement})
-const resolveActions=nearbyActions({newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat:boats.show,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
+const resolveActions=nearbyActions({aquariums,newTown,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat:boats.show,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use')})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live})
 const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge}),partnerMotion=peerMotion()
 function frame(){
