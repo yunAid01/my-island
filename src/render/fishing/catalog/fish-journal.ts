@@ -150,7 +150,6 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
      harvested(kind,count)
      temporary=!saveInventory()
      show('bag')
-     if(kind==='craft')modal.querySelector<HTMLDetailsElement>('.wildBasket details')!.open=true
      modal.querySelector<HTMLElement>('.bagBody')!.scrollTop=top
      receipt(note)
     }
