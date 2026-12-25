@@ -7,6 +7,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
+import {validWatercraft} from '../src/world/watercraft.js'
 import {validFishingKit} from '../src/world/fishing-kit.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
@@ -127,6 +128,10 @@ function settlement(s){
  if(Object.hasOwn(s,'fishingKit')){
   if(!validFishingKit(s.fishingKit))return false
   keys.push('fishingKit')
+ }
+ if(Object.hasOwn(s,'watercraft')){
+  if(!validWatercraft(s.watercraft))return false
+  keys.push('watercraft')
  }
  if(Object.hasOwn(s,'garage')){
   if(!unique(s.garage,4,id=>['motorbike','car','tank','dragon'].includes(id)))return false
