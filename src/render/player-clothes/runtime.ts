@@ -1,0 +1,82 @@
+import * as T from 'three'
+import {clothes,validOutfit,type Outfit} from '../../world/player-clothes.ts'
+import {syncOutfit} from '../outfit.ts'
+import {yarn} from './geometry.ts'
+import {cap,coat,boot} from './classic.ts'
+import {cut} from './sewing.ts'
+import {charmsFor} from './ruby-charms.ts'
+import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
+import type {SeasonOutfit} from '../../world/season-clothes.ts'
+
+const patterns=new Map<number,T.BufferGeometry[]>()
+function prepare(root:T.Object3D){
+ const head=root.getObjectByName('portrait-head')!,body=root.getObjectByName('portrait-body')!
+ const original=root.getObjectByName('home-outfit')!
+ const mounts=[head,body,...root.getObjectsByProperty('name','stride-boot')]
+ const pieces=mounts.map((node,i)=>{
+  const m=new T.Mesh(undefined,yarn)
+  m.name=i===0?'boutique-hat':i===1?'boutique-coat':'boutique-boot'
+  m.castShadow=m.receiveShadow=true
+  node.add(m)
+  return m
+ })
+ return {head,original,pieces,index:0,hat:0}
+}
+const actors=new WeakMap<T.Object3D,ReturnType<typeof prepare>>()
+
+export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
+ const actor=actors.get(root)
+ if(!actor)return undefined
+ const show=actor.index>0&&!travelling
+ for(const piece of actor.pieces)piece.visible=piece===actor.pieces[0]?actor.hat>0&&!travelling:show
+ return show?clothes[actor.index]!.color:undefined
+}
+
+const tailorSet=(o:Outfit)=>{
+ if(!Object.hasOwn(o,'season'))return [cut(cap,o),cut(coat,o),cut(boot,o)]
+ const s=o as SeasonOutfit
+ // A tiara is a narrow band that rests in the hair, not around it.
+ return [cut(p=>{if(s.hat.startsWith('tiara')){p.scale.set(.87,1,.87);p.position.set(0,.015,.01)}seasonHat(p,s)},o),cut(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
+}
+// Every piece in play stays; beyond a full rail the longest unused are let go.
+const spare=30
+function pattern(index:number){
+ let parts=patterns.get(index)
+ if(!parts)parts=tailorSet(clothes[index]!)
+ patterns.delete(index);patterns.set(index,parts)
+ if(patterns.size>spare)patterns.delete(patterns.keys().next().value!)
+ return parts
+}
+// A sample for one picture: the caller throws the cloth away again.
+export function outfitSample(index:number){
+ const parts=tailorSet(clothes[index]!)
+ return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i)m.add(...charmsFor(clothes[index]!));return m}),dispose:()=>{for(const g of parts)g.dispose()}}
+}
+// The very hat and coat you would wear, for a stand in the shop.
+export function outfitOnStand(index:number){
+ return pattern(index).slice(0,2).map((g,i)=>{
+  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39
+  return m
+ })
+}
+export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
+ const index=validOutfit(wearing)?wearing:0,hat=validOutfit(accessory)?accessory:index
+ let actor=actors.get(root)
+ if(!actor){
+  if(!index&&!hat)return
+  actor=prepare(root)
+  actors.set(root,actor)
+ }
+ if(index===actor.index&&hat===actor.hat)return
+ actor.index=index
+ actor.hat=hat
+ if(hat)actor.pieces[0]!.geometry=pattern(hat)[0]!
+ if(index){
+  const parts=pattern(index)
+  for(let i=1;i<actor.pieces.length;i++)actor.pieces[i]!.geometry=parts[Math.min(i,2)]!
+ }
+ actor.pieces[1]!.clear();for(const m of index?charmsFor(clothes[index]!):[])actor.pieces[1]!.add(m)
+ const travelling=syncOutfit(actor.head)
+ syncPlayerClothes(root,travelling)
+ actor.original.visible=!travelling&&!index
+}

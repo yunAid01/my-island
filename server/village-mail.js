@@ -1,14 +1,15 @@
 import {validLetter,withRow} from './village-rows.js'
+import {validWorldSeat} from './world-membership.js'
 
 const success={code:200,data:{ok:true}},invalid={code:400}
-export async function villageMail(key,player,body){
+export async function villageMail(key,player,body,member=null){
  const {op,id}=body
  const size=Object.keys(body).length
  if(op==='villageRead'){
   if(size!==1)return invalid
   const read=slot=>withRow(key,slot,({letters})=>({result:letters
    .filter(l=>l.role===player||l.to===player)
-   .map(({id,role,to,time,text})=>({id,role,to,time,text}))}))
+   .map(({id,role,to,time,text})=>({id,role,to,time,text}))}),member)
   const letters=(await Promise.all([read(0),read(1)])).flat().sort((a,b)=>b.time-a.time)
   return {code:200,data:{letters}}
  }
@@ -18,11 +19,11 @@ export async function villageMail(key,player,body){
    const index=data.letters.findIndex(l=>l.role===player&&l.id===id)
    if(index!==-1)data.letters.splice(index,1)
    return {write:index!==-1,result:success}
-  })
+  },member)
  }
  if(op!=='villageSend'||size!==4||typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||typeof body.text!=='string')return invalid
  const letter={role:player,to:body.to,id:player+'-'+id,text:body.text.trim(),time:Date.now()}
- if(!validLetter(letter))return invalid
+ if(!validLetter(letter)||member&&!validWorldSeat(member.world,letter.to))return invalid
  return withRow(key,player%2,({letters})=>{
   const own=letters.filter(l=>l.role===player)
   const existing=own.find(l=>l.id===letter.id)
@@ -30,5 +31,5 @@ export async function villageMail(key,player,body){
   if(own.length>=20)return {result:{code:422}}
   letters.push(letter)
   return {write:true,result:success}
- })
+ },member)
 }

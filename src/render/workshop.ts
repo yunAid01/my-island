@@ -3,27 +3,25 @@ import {axeReach} from '../world/island-trees.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
-import type {islandForest} from './island-forest.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {hammerSetting} from './toy-hammer.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
-import {availability,craft,recipes} from '../world/workbench.ts'
-import {fieldShortcut} from '../world/field-shortcut.ts'
-import {canTill,findFree,freeSpot,regionPlots,tendFree,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../world/free-farm.ts'
-import {freeFarmView} from './free-farm-view.ts'
-import {bedsPerField,fields,plotCenters} from '../world/fields.ts'
-import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/meadow.ts'
-import {meadowPanel,meadowView,seedShop,expansionSeconds} from './meadow.ts'
-import {meadows,eastOpen,expandFarm} from '../world/meadow.ts'
-import {fruitTrees,orchardSites,orchardAction,nearOrchard,treeBlocks} from '../world/orchard.ts'
-import {appleRest,applesPerTree,coconut,fruitReady,pickApples,wait} from '../world/fruit-picking.ts'
+import {craft,recipes} from '../world/workbench.ts'
+import {fieldShortcut} from '../world/farming/field-shortcut.ts'
+import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
+import {regionPlots} from '../world/farming/free-farm.ts'
+import {freeFarmView} from './farming/free-farm-view.ts'
+import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
+import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/farming/meadow.ts'
+import {meadowView,expansionSeconds} from './farming/meadow.ts'
+import {meadows,eastOpen,expandFarm} from '../world/farming/meadow.ts'
+import {appleRest,applesPerTree,coconut,fruitReady,pickApples,wait} from '../world/farming/fruit-picking.ts'
+import {orchardSites,treeBlocks} from '../world/farming/orchard.ts'
 import {treeChoice} from './tree-choice.ts'
-import {orchardPage,remaining,treeSale} from './orchard-page.ts'
-import {orchardView,orchardDuration} from './orchard-view.ts'
+import {orchardView,orchardDuration} from './farming/orchard-view.ts'
 import {constructionDuration,constructionMeter} from './construction.ts'
-import {houseSizes} from '../world/house-plan.ts'
 import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
 import {yardEditor} from './yard-editor.ts'
@@ -31,38 +29,22 @@ import {villageDecor} from './village-decor.ts'
 import {yardIcon} from './yard-icons.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
-import {ids,names,type Region} from '../world/terrain.ts'
-import {colors} from './port-stall.ts'
-import {drawCrest} from './island-crest.ts'
-import type {Walk} from './autowalk.ts'
 import {market,shop} from './market.ts'
-import * as T from 'three'
-import {crops,duration,perform,prices,produceName,rice,refreshSettlement,settlement,stage,upgradeCost,type Action} from '../world/settlement.ts'
+import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage,type Action} from '../world/settlement.ts'
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
 import {settlementView,site} from './settlement-view.ts'
 
-import {farmAction,type sharedGarden} from './garden-sync.ts'
-import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farm-motion.ts'
+import {farmAction} from './farming/garden-sync.ts'
+import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farming/farm-motion.ts'
 import type {Pose} from '../world/pair.ts'
 
-type Host={
- forest:ReturnType<typeof islandForest>,
- garden:ReturnType<typeof sharedGarden>|null,
- profile:import('./profile.ts').Profile|null,
- region:()=>Region,variant:()=>number,
- people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
- onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
- now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly Point[])=>void
-}
+import type {Host,OrchardMotion} from './workshop/contracts.ts'
+import {button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel} from './workshop/panel-content.ts'
+import {freePlotControls} from './workshop/free-plot-controls.ts'
+import {orchardControls} from './workshop/orchard-controls.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
-const button=(id:string,label:string,disabled=false)=>`<button data-job="${id}" ${disabled?'disabled':''}>${label}</button>`
-const tabs=['텃밭','벌목','건축','마일 상점']
-const bench=5
-const meadowPage=6
-const grovePage=7
-const freePage=8
 export function workshop(ctx:Host){
  const owners=seatNames()
  const houses=owners.map((_,i)=>mainHomes[seatRole(i)]!)
@@ -90,7 +72,7 @@ export function workshop(ctx:Host){
  const drawFree=freeFarmView(ctx.home.parent??ctx.home)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
- let treeKind=0,orchardJob:{slot:number,message:string}|undefined
+ let orchardJob:OrchardMotion|undefined
  let cell=0,previousMeadow:Meadow|undefined
  const panel=document.createElement('dialog')
  panel.id='studio'
@@ -274,79 +256,14 @@ export function workshop(ctx:Host){
    ctx.notice('동쪽 들판 공사 중 · 돌과 잡초를 치우고 있어.')
   })
  }
- function freeLocked(){return !!ctx.profile?.locked()||!!(ctx.garden&&!ctx.profile?.ready())}
- function freeObstacle(x:number,z:number){
-  return ctx.freeBlocked(x,z)||ctx.people().some(p=>p!==ctx.player().position&&Math.hypot(x-p.x,z-p.z)<.8)
- }
- function closeFree(){
-  const p=ctx.player().position
-  return regionPlots(s,ctx.region(),ctx.variant()).filter(q=>Math.hypot(q.x-p.x,q.z-p.z)<2.65)
-   .sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z))[0]
- }
- function digCandidate(){
-  const p=ctx.player(),yaw=p.rotation.y
-  const spot=freeSpot(p.position.x+1.5*Math.sin(yaw),p.position.z+1.5*Math.cos(yaw))
-  if(distance(spot.x,spot.z)>3.5||!canTill(s,ctx.region(),ctx.variant(),spot,freeObstacle))return
-  return spot
- }
- function openFree(spot:Point){freeCell={x:spot.x,z:spot.z};show(freePage)}
- function freeContent(){
-  const p=freeCell&&findFree(s,ctx.region(),ctx.variant(),freeCell)
-  if(!p)return '<p>이 자리에는 밭이 없어요. 삽을 들고 빈 땅 앞에서 F를 누르면 밭을 만들 수 있어요!</p>'
-  const phase=stage(p,farmTime())
-  const choices=crops.map((name,i)=>button('freeseed'+i,(seed===i?'✓ ':'')+name+' 씨앗 '+(s.seeds?.[i]??0))).join('')
-  const action=p.crop<0?button('freeplant',produceName(seed)+' 심기',!s.seeds?.[seed])+button('freerestore','빈 밭을 잔디로 되돌리기'):
-   phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확 +20마일'):
-    '<p>자라는 중 · '+Math.max(0,Math.ceil((p.watered+duration[p.crop]!-farmTime())/1000))+'초</p>'
-  const connected=connectedField(s,p.region,p.seed,p).length
-  const expansions=(Object.keys(fieldDirections) as FieldDirection[]).map(dir=>{
-   const plan=freeExpansionPlan(s,p.region,p.seed,p,dir,freeObstacle)
-   return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' · +'+plan.cells.length+'칸 · '+plan.cost+'마일':' · 확장 불가'),!plan)
-  }).join('')
-  return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · 이 섬 '+regionPlots(s,p.region,p.seed).length+'/12 · 전체 '+(s.freePlots?.length??0)+'/48</p>'+
-   '<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
-   '<section><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
-   '<small>씨앗과 물조리개는 본섬 상점에서 준비하세요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
- }
- function careFreeExpansion(dir:FieldDirection,spot:Point){
-  if(working()||!ctx.freeVisible()||freeLocked())return
-  const region=ctx.region(),variant=ctx.variant(),seat=ctx.active()
-  const expected=freeExpansionPlan(s,region,variant,spot,dir,freeObstacle)
-  if(!expected){ctx.notice('확장할 자리와 마일을 확인해 줘.');show(freePage);return}
-  panel.close()
-  approachWork(spot.x,spot.z,1.34,()=>{
-   if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
-   freeBefore=structuredClone(s.freePlots)
-   if(!expandFree(s,region,variant,spot,dir,freeObstacle,expected)){
-    ctx.notice('밭의 상태가 바뀌었어. 다시 확인해 줘.');return
-   }
-   save()
-   harvested=undefined;pending=undefined;start=undefined;index=-1
-   freeJob=true;job='dig'
-   villaNote=fieldDirections[dir].label+' 텃밭 '+expected.cells.length+'칸 확장 완료! · '+expected.cost+'마일 사용'
+ const free=freePlotControls({ctx,s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
+  begin(previous,type,crop,notice){
+   freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
+   freeJob=true;job=type;villaNote=notice
    el('game').classList.add('working')
-  })
- }
- function careFree(type:Task,spot:Point){
-  if(working()||!ctx.freeVisible()||freeLocked())return
-  const region=ctx.region(),variant=ctx.variant(),seat=ctx.active(),crop=seed
-  const before=findFree(s,region,variant,spot)
-  if(type==='dig'&&!canTill(s,region,variant,spot,freeObstacle))return
-  panel.close()
-  approachWork(spot.x,spot.z,1.34,()=>{
-   if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
-   freeBefore=structuredClone(s.freePlots)
-   const oldCrop=before?.crop
-   if(!tendFree(s,region,variant,spot,type,crop,farmTime()+(type==='water'?farmContact*1000:0),freeObstacle)){
-    ctx.notice('밭의 상태를 확인하고 다시 해 주세요.');return
-   }
-   save()
-   harvested=type==='harvest'?oldCrop:undefined;pending=undefined;start=undefined;index=-1
-   freeJob=true;job=type==='restore'?'dig':type
-   villaNote=type==='restore'?'잔디 복원 완료!':type==='dig'?'밭 한 뙈기 새로 일궜어요! 가까이 가면 씨 뿌리고 물 줄 수 있어요.':undefined
-   el('game').classList.add('working')
-  })
- }
+  }
+ })
+ const {freeObstacle,closeFree,digCandidate,openFree,careFreeExpansion,careFree}=free
  function care(type:Task){
   const i=cell,{x,z}=bedSites[i]!
   panel.close()
@@ -364,147 +281,21 @@ export function workshop(ctx:Host){
    el('game').classList.add('working')
   })
  }
- function workOrchard(code:string){
-  if(working())return
-  if(code==='orchard-open'){show(grovePage);return}
-  if(code==='orchard-shop'){show(3,true);return}
-  if(code==='orchard-create'||code==='orchard-visit'||code==='orchard-expand'){
-   const expanding=code==='orchard-expand'
-   panel.close()
-   // Stand in the gap between rows so a grown tree never hides the worker.
-   move(-29,expanding?0:6,0,()=>{
-    if(!ctx.onHome()||ctx.profile?.locked()||working())return
-    if(code==='orchard-visit'){ctx.notice('과수원에 도착했어. 가까이서 나무를 살펴봐!');return}
-    const error=orchardAction(s,expanding?'expand':'create',0,0,Date.now())
-    if(error){ctx.notice(error);return}
-    save()
-    if(!expanding){show(grovePage);return}
-    pending=undefined;start=undefined;index=-1;job='orchard'
-    orchardJob={slot:-1,message:'북쪽 과수원 6칸 완성! 이제 열두 그루까지 심을 수 있어.'}
-    el('game').classList.add('working')
-   })
-   return
-  }
-  const match=/^orchard-(buy|seed|plant|pick|store|chop)(\d+)$/.exec(code)
-  if(!match)return
-  const i=Number(match[2]),type=match[1]
-  if(type==='buy'||type==='seed'){
-   if(!fruitTrees[i])return
-   if(type==='buy'){
-    if(page!==3||!atShop()||ctx.profile?.locked())return
-    const error=orchardAction(s,'buy',0,i,Date.now())
-    if(error){ctx.notice(error);return}
-    save()
-   }
-   const scroll=panel.scrollTop
-   treeKind=i;show(page)
-   panel.scrollTop=scroll
-   return
-  }
-  if(page!==grovePage||!orchardSites[i]||(type!=='plant'&&type!=='pick'&&type!=='store'&&type!=='chop'))return
-  const [x,z]=orchardSites[i],d=type==='chop'?2.04:1.34
-  panel.close()
-  approachWork(x,z,d,()=>{
-   if(!ctx.onHome()||ctx.profile?.locked()||working())return
-   if(!atWorkReach(ctx.player().position,{x,z},d)||type==='plant'&&ctx.people().some(p=>Math.hypot(p.x-x,p.z-z)<.8)){
-    ctx.notice('나무 앞을 비워 줘.');return
-   }
-   const error=orchardAction(s,type,i,treeKind,Date.now())
-   if(error){ctx.notice(error);return}
-   const fruit=fruitTrees[s.orchard!.trees[i]!.kind]!
-   if(type==='chop')harvestEvent('wood',3)
-   save()
-   pending=undefined;start=undefined;index=plotCenters.length+bedSites.length+i
-   harvested=type==='pick'||type==='store'?crops.length+s.orchard!.trees[i]!.kind:undefined
-   job=type==='pick'||type==='store'?'harvest':type
-   orchardJob={slot:i,message:type==='plant'?fruit.name+'나무를 심었어! '+fruit.minutes+'분 뒤에 열매가 열려.':
-    type==='store'?fruit.name+' 한 개를 담았어! 가방에서 먹어 봐.':type==='pick'?fruit.name+' 판매 · +'+fruit.sale+'마일':'목재 3개 · +30마일 · 1시간 뒤에 다시 자라.'}
+ const orchard=orchardControls({ctx,s,panel,page:()=>page,setPage:value=>{page=value},working,show,atShop,save,distance,choice,move,approachWork,
+  begin(i,type,crop,motion){
+   pending=undefined;start=undefined;index=i;harvested=crop;job=type;orchardJob=motion
    el('game').classList.add('working')
-  })
- }
- function field(){
-  const now=farmTime(),plots=visiblePlots(ctx.now())
-  const first=patch*bedsPerField
-  fieldKey=JSON.stringify(plots)
-  const tabs=fields.map(({name},j)=>{
-   const ripe=plots.slice(j*bedsPerField,(j+1)*bedsPerField).some(p=>stage(p,now)===3)
-   const owner=ctx.garden?(j?'내 ':'공동 '):''
-   return button('patch'+j,owner+name+(ripe?' ✓':''),patch===j)
-  }).join('')
-  const hint=ctx.garden&&!patch?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
-   seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
-  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
-   plots.slice(first,first+bedsPerField).map((p,j)=>{
-    const i=first+j
-    const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
-    const state=n<0?p.dug?'고른 흙':'빈 밭':crops[p.crop]+(n===0?' 씨앗':n===3?' 익었어':' · '+left+'초')
-    const sow=riceBlocked(i)?button('patch1','내 연못밭으로'):button('plant'+i,crops[seed]+' 심기')
-    const option=n<0?p.dug?sow:button('dig'+i,'삽질'):
-     n===0?s.can?button('water'+i,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+i,p.crop===rice?'쌀 수확 +20':'수확 +20'): '자라는 중'
-    return '<div><span>'+(i+1)+'번 · '+state+'</span>'+option+'</div>'
-   }).join('')
- }
- function content(){
-  if(page===freePage)return freeContent()
-  if(page===grovePage)return orchardPage(s,treeKind,Date.now())
-  if(page===meadowPage)return meadowPanel(s,cell,seed,farmTime(),button)
-  if(page===bench)return '<p><b>제작대</b> · 목재와 마일로 도구를 만들어요.<br>강화한 검과 창은 야외 공격력 +1, 던전에서는 기본 공격력이에요.</p>'+
-   recipes.map(plan=>{
-    const reason=availability(s,plan)
-    return '<div><span>'+plan.name+'<br><small>목재 '+plan.wood+'개 · '+plan.miles+'마일</small></span>'+
-     button('craft-'+plan.id,reason||'만들기',!!reason)+'</div>'
-   }).join('')+
-   '<small role="status">첫 목재는 꾸익 섬 항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
-  if(page===0)return field()
-  if(page===1){
-   if(!ctx.onHome()){
-    const log=logBook.find(p=>p.id===ctx.region())!
-    const tree=awayTree(Infinity)
-    return '<p><b>'+names[ids.indexOf(ctx.region())]+' 숲 · '+log.name+'</b></p>'+
-     '<p>한 그루에서 목재 3개, '+log.name+' 1개와 30마일을 얻어. 한 시간 뒤에 다시 자라.</p>'+
-     '<p>가방의 채집 바구니에서 본섬 들꽃과 원목을 조합해 소품을 만들어 봐.</p>'+
-     (!s.axe?button('away-axe',prices.axe+'마일로 도끼 구입',s.miles<prices.axe):
-      tree?button('away-chop','가까운 나무로 걸어가서 베기'):'숲의 나무들이 다시 자라고 있어.')
-   }
-   const target=nearest()
-   const left=remaining(Math.min(...s.cut)-Date.now())
-   return '<div><span>서쪽 들판<br><small>사과 · 귤 · 복숭아</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
-    '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라. 다른 섬에서도 도끼를 누르면 그 섬의 원목을 얻을 수 있어!</p>'+
-    (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')
   }
-  if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
-   ['공동 별채',...owners].map((owner,j)=>{
-    const level=j?s.levels[j-1]!:Number(s.built)
-    const cost=j?upgradeCost(level):prices.build
-    const done=j?level===3:s.built
-    const current=houseSizes[level]!,next=houseSizes[level+1]
-    const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)
-    const size=j?current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장'):'남서쪽에 함께 쓰는 집'
-    const budget=done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
-    return '<div class="buildCard"><span><b>'+owner+(j?' · '+level+'단계':'')+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
-     (j||done?button('visit'+j,'집 보기'):'')+
-     (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
-   }).join('')
-  return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
-   '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
-   (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
-   crops.map((_,i)=>'<div>'+produceName(i)+' × '+(s.stock[i]??0)+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
-   seedShop(s,button)+button('meadow','들판 가꾸기')+treeSale(s)
+ })
+ const {workOrchard,nearGrove}=orchard
+ function renderPanel(){
+  const plots=page===0?visiblePlots(ctx.now()):s.plots
+  if(page===0)fieldKey=JSON.stringify(plots)
+  return renderWorkshopPanel({ctx,panel,s,owners,page,patch,seed,cell,treeKind:orchard.treeKind(),temporary,freeCell,plots,
+   farmTime,freeObstacle,riceBlocked,nearest,awayTree})
  }
- function portPage(){
-  const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
-  const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
-  panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
-   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
-   '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
-   '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+
-   '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+
-   '<div><span>'+crops[item.crop]+' 매입<br><small>보유 '+s.stock[item.crop]+'개 · 한 개씩 판매</small></span>'+button('sell','+'+item.offer+'마일 판매',!s.stock[item.crop])+'</div></article>'+
-   '<small>항구 배지 '+s.badges.length+' / '+ids.length+' · 목재 '+s.wood+'개 · 지렁이 '+s.worms+'마리</small>'+
-   (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
-  panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')
-  drawCrest(panel.querySelector('canvas')!.getContext('2d')!,id)
- }
+ const content=()=>renderPanel().content()
+ const portPage=()=>renderPanel().portPage()
  // One short line under each tool: what it can do for you right now.
  function toolNotes():ToolNotes{
   const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length
@@ -698,23 +489,6 @@ export function workshop(ctx:Host){
   choice.show('사과나무',ripe?'사과가 빨갛게 익었어. 어떻게 할까?':'사과는 '+wait(left)+' 뒤에 다시 열려. 어떻게 할까?',[
    {key:'pick',text:'사과만 따기',note:ripe?'사과 '+applesPerTree+'개 · 나무는 그대로':wait(left)+' 뒤에',main:ripe,run:ripe?()=>pickApple(i):undefined},
    fell(()=>act({type:'chop',i}))])
- }
- function groveTree(i:number){
-  const tree=s.orchard!.trees[i]!,fruit=fruitTrees[tree.kind]!,left=tree.ready-Date.now(),ripe=left<=0
-  const job=(code:string)=>()=>{page=grovePage;workOrchard('orchard-'+code+i)}
-  choice.show(fruit.name+'나무',ripe?fruit.name+'가 먹음직스럽게 익었어. 어떻게 할까?'.replace(/^귤가/,'귤이'):fruit.name+' 열매는 '+wait(left)+' 뒤에 익어. 어떻게 할까?',[
-   {key:'pick',text:fruit.name+'만 따기',note:ripe?'가방에 담기':wait(left)+' 뒤에',main:ripe,run:ripe?job('store'):undefined},
-   {key:'sell',text:'따서 바로 팔기',note:'+'+fruit.sale+'마일',run:ripe?job('pick'):undefined},
-   fell(job('chop')),
-   {key:'grove',text:'과수원 살펴보기',note:'',run:()=>show(grovePage)}])
- }
- function nearGrove(){
-  const {x,z}=ctx.player().position,now=Date.now()
-  if(s.orchard&&nearOrchard(x,z)){
-   const close=s.orchard.trees.map((tree,i)=>{const [a,b]=orchardSites[i]!;return {i,tree,d:distance(a,b)}}).filter(({tree,d})=>tree&&tree.grown<=now&&d<2.6).sort((a,b)=>a.d-b.d)[0]
-   if(close)return {label:fruitTrees[close.tree!.kind]!.name+'나무 살펴보기',run:()=>groveTree(close.i)}
-  }
-  if(nearOrchard(x,z))return {label:s.orchard?'내 과수원':'과수원 만들기',run:()=>show(grovePage)}
  }
  function nearGrass(){
   const {x,z}=ctx.player().position

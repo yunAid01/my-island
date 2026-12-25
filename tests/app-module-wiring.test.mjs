@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {islandKeyboard} from '../src/app/input/island-keyboard.ts'
+import {peerObservation} from '../src/app/network/peer-observation.ts'
+import {startIslandSession} from '../src/app/session/admission.ts'
+import {selectGuestStorage,storageKey} from '../src/render/island-storage.ts'
+
+function keystroke(code,repeat=false){
+ return {code,repeat,prevented:false,preventDefault(){this.prevented=true}}
+}
+test('island keyboard respects quality modal, boat chat, exit and held keys',()=>{
+ let quality=true,chat=false,exits=0;const presses=[]
+ const key=islandKeyboard(()=>({quality:{open:()=>quality},firPortrait:false,boats:{inside:()=>true,exit:()=>exits++},
+  chat:{key:()=>chat},movement:{press:code=>presses.push(code)}}))
+ key(keystroke('ArrowLeft'));assert.deepEqual(presses,[])
+ quality=false;chat=true;key(keystroke('Escape'));assert.equal(exits,0)
+ chat=false;const held=keystroke('Escape',true);key(held);assert.equal(held.prevented,true);assert.equal(exits,0)
+ const escape=keystroke('Escape');key(escape);assert.equal(escape.prevented,true);assert.equal(exits,1)
+ key(keystroke('ArrowLeft'));assert.deepEqual(presses,['ArrowLeft'])
+})
+
+test('remote observer ages a sample without replaying metadata and clears expired action',()=>{
+ const events=[],badge={dataset:{}}
+ const observe=peerObservation({guest:true,live:true,badge,school:{observe:p=>events.push(['school',p])},
+  companions:{observe:p=>events.push(['pet',p])},studio:{observe:p=>events.push(['frame',p]),peerAge:p=>p.age,
+   book:{observe:p=>events.push(['book',p])},decor:{observe:p=>events.push(['decor',p])}}})
+ const peer={role:3,zone:'ice',seed:0,x:2,y:0,z:3,action:'dig',age:.2,plot:1}
+ const first=observe(peer,10);assert.equal(first.sampled,true);assert.equal(first.peerAction,'dig');assert.equal(badge.dataset.plot,'1')
+ assert.equal(events.find(([kind])=>kind==='pet')[1].role,1)
+ const next=observe(peer,14);assert.equal(next.sampled,false);assert.equal(next.peerAction,'');assert.equal(badge.dataset.action,'')
+ assert.equal(events.filter(([kind])=>kind==='pet').length,1)
+ observe(null,15);assert.equal(badge.dataset.zone,'')
+})
+test('admission rejects incomplete new world session and consumes transient credentials',async()=>{
+ try{
+  const dataset={role:'2',world:'gang-park-park-min',village:'synthetic-test',host:'ignored',neighbors:'n',privateChannel:'private',realtime:'',channel:'test'}
+  await assert.rejects(startIslandSession({dataset},{}),/World session is incomplete/)
+  assert.equal(dataset.village,undefined);assert.equal(dataset.host,undefined);assert.equal(dataset.privateChannel,undefined)
+  assert.match(storageKey('test'),/^kkuik\.world\.gang-park-park-min\.seat\.2\./)
+  const guest={role:'3'};const result=await startIslandSession({dataset:guest},{})
+  assert.equal(result.guest,true);assert.equal(result.profile,null);assert.equal(result.worldId,'kkuik')
+ }finally{selectGuestStorage(0)}
+})

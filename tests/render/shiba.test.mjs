@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {siruModel} from '../../src/render/siru.ts'
+import {siruModel} from '../../src/render/residents/visual/siru.ts'
 
 test('Siru has two tapered upright ears, a projecting muzzle, and a curled plume',()=>{
  const {root,tick}=siruModel(new Scene())

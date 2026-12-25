@@ -1,5 +1,5 @@
 import {finish,jumps,type TableBoard,type TableGame,type TableView} from '../world/fair-table.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 import {cardBack,dice,portrait,stickers} from './fair-toys.ts'
 import {raceSpot,raceSteps} from './fair-track.ts'
 

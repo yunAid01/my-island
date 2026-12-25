@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {bottaCenter} from '../../src/world/botta-village.ts'
+import {bottaCenter} from '../../src/world/residents/botta/botta-village.ts'
 import {stageCenter,stageBlocked} from '../../src/world/concert.ts'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {botta} from '../../src/render/botta.ts'
-import {stageNeighbors} from '../../src/render/stage-neighbors.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {botta} from '../../src/render/residents/botta/botta.ts'
+import {stageNeighbors} from '../../src/render/residents/life/stage-neighbors.ts'
 
 test('the actual market hosts and neighbors join, dance around the player and leave',()=>{
  const scene=new Scene(),market=botta(scene)

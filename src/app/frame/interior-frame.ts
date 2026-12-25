@@ -1,0 +1,63 @@
+import type * as T from 'three'
+import {indoorPose,type IndoorView} from '../../render/roommates.ts'
+import {chosenRare} from '../../world/rare-weapons.ts'
+import type {Tool} from '../../world/equipment.ts'
+import type {connect} from '../../render/live.ts'
+import type {avatarChoices} from '../../render/player-avatar.ts'
+import type {tailorMenu} from '../../render/tailor-menu.ts'
+import type {petTeams} from '../../render/pet-teams.ts'
+import type {yardVisitors} from '../../render/yard-visitors.ts'
+import type {islandChat} from '../../render/chat.ts'
+import type {movementInput} from '../movement-input.ts'
+import type {Profile} from '../../render/profile.ts'
+import type {workshop} from '../../render/workshop.ts'
+import type {roommates} from '../../render/roommates.ts'
+import type {neighbors} from '../../render/neighbors.ts'
+import type {WalkInShops} from '../../render/walk-in-shops.ts'
+import type {friend} from '../../render/friends.ts'
+import type {interior} from '../../render/room.ts'
+import type {highStreet} from '../../render/high-street.ts'
+import type {newTown} from '../../render/new-town.ts'
+import type {laterRoom} from '../later-room.ts'
+type InteriorContext={
+ renderer:T.WebGLRenderer,role:number,players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],
+ live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,tailor:ReturnType<typeof tailorMenu>,
+ companions:ReturnType<typeof petTeams>,school:ReturnType<typeof yardVisitors>,profile:Profile|null,
+ studio:ReturnType<typeof workshop>,company:ReturnType<typeof roommates>,indoorHud:HTMLElement,
+ residents:ReturnType<typeof neighbors>,gearShop:WalkInShops,room:ReturnType<typeof interior>,
+ street:ReturnType<typeof highStreet>,tools:Tool[],chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>,
+ newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>
+}
+
+// Interior scenes share an authenticated pose publication and roommate view.
+export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown}:InteriorContext){
+ return function frame(active:0|1,t:number,dt:number,elapsed:number){
+  function syncRoom(view:IndoorView){
+   if(!live)return
+   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view)})
+   const seats=company.draw(view,live.others(),t,dt)
+   if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
+   if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats
+  }
+  if(residents.cottage.draw(renderer,t,dt,active,syncRoom)){chat.draw();return true}
+  if(gearShop.inside()){
+   street.tick(t,false)
+   const {x,z}=movement.axes(),moved=gearShop.update(x,z,dt)
+   players[active].animate(t,moved>.001?1:0,false,moved,'')
+   if(live)syncRoom(gearShop.view())
+   players[active].snack(gearShop.snack())
+   newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
+   gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return true
+  }
+  if(room.inside()){
+   const {x,z}=movement.axes()
+   const moved=room.update(x,z,dt,elapsed)
+   players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active],chosenRare(studio.state(),tools[active]))
+   room.pose()
+   players[active].snack(room.snack())
+   if(live)syncRoom(room.viewFor(role))
+   renderer.render(room.room,room.camera);chat.draw(room.camera,company.root);return true
+  }
+  return false
+ }
+}

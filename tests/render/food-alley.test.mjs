@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {botta} from '../../src/render/botta.ts'
+import {botta} from '../../src/render/residents/botta/botta.ts'
 
 test('four hosts leave the stalls, bend rigid arms, and can be met on the path',()=>{
  const scene=new Scene(),market=botta(scene),visitor=new Vector3(39,0,27)

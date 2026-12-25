@@ -1,0 +1,81 @@
+import type * as T from 'three'
+import {nearGarage,garageSpot} from '../../world/village-garage.ts'
+import {nearStation,canBoardCity} from '../../world/city.ts'
+import {nearTailor} from '../../world/tailor-shop.ts'
+import {nearNursery} from '../../world/boksul-yard.ts'
+import {nearBarbecue} from '../../world/barbecue.ts'
+import {waterparkReserved,nearWaterparkSlide,type waterparkRide} from '../../world/waterpark.ts'
+import {nearWatercraft} from '../../world/watercraft-site.ts'
+import {nearFishingStore} from '../../world/fishing-store.ts'
+import {nearFishMarket} from '../../world/fish-market.ts'
+import {nearSupplies} from '../../world/shop-crew.ts'
+import {plazaTree} from '../../world/walk.ts'
+import type {Tool} from '../../world/equipment.ts'
+import type {Region} from '../../world/terrain.ts'
+import type {workshop} from '../../render/workshop.ts'
+import type {fishing} from '../../render/fishing.ts'
+import type {retreatPanel} from '../../render/retreat-panel.ts'
+import type {yardVisitors} from '../../render/yard-visitors.ts'
+import type {autoWalk} from '../../render/autowalk.ts'
+import type {garage} from '../../render/garage.ts'
+import type {nursery} from '../../render/nursery.ts'
+import type {playMenu} from '../../render/play-menu.ts'
+import type {WalkInShops} from '../../render/walk-in-shops.ts'
+import type {mailWalk} from '../../render/mail-walk.ts'
+import type {highStreet} from '../../render/high-street.ts'
+import {nearTown,town} from '../../world/new-town.ts'
+import type {newTown} from '../../render/new-town.ts'
+import type {laterRoom} from '../later-room.ts'
+import type {InteractionAction} from '../input/island-keyboard.ts'
+
+type Context={
+ studio:ReturnType<typeof workshop>,angler:ReturnType<typeof fishing>,away:ReturnType<typeof retreatPanel>,
+ school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
+ daycare:ReturnType<typeof nursery>,fun:ReturnType<typeof playMenu>,flume:ReturnType<typeof waterparkRide>,
+ mailbox:ReturnType<typeof mailWalk>,street:ReturnType<typeof highStreet>,
+ reset:()=>void,walk:(x:number,z:number,arrive:()=>void)=>void,enterShop:(key:Parameters<WalkInShops['enter']>[0])=>void,
+ rideCity:()=>void,picnic:()=>void,greet:()=>void,now:()=>number,vehicleBusy:()=>boolean,setFir:(show:boolean)=>void,
+ quick:HTMLElement,use:HTMLElement,newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>
+}
+type Frame={
+ id:Region,p:T.Object3D,active:0|1,t:number,x:number,z:number,equipped:Tool,unavailable:boolean,sailing:boolean,
+ tourVisible:boolean,firPortrait:boolean,portAction:InteractionAction|undefined,residentAction:InteractionAction|undefined,nearby:InteractionAction|undefined
+}
+
+// One ordered interaction resolver for every island. Waterpark and modal exclusions
+// are evaluated before offering facilities, residents, tools or ordinary gathering.
+export function nearbyActions({studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown}:Context){
+ return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
+  const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
+  const shortcut=unavailable||onWaterpark?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
+  quick.hidden=!shortcut
+  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
+  const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
+  const inYard=id==='home'&&nearNursery(p.position.x,p.position.z)
+  const watching=school.focus(t,inYard&&!walks.busy()&&Math.hypot(x,z)<.1)
+  const pups=inYard?{label:watching?'구경 마치기':'복슬이 유치원',run:()=>{
+   reset();rides.dismount()
+   school.open(active,now,()=>{greet();daycare.call(now())})
+  }}:undefined
+  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 차고 들어가기',run:()=>{
+   reset()
+   if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
+   else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))
+  }}:undefined
+  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
+  const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
+  const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
+  const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined
+  const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
+  const boatAction=id==='home'&&nearWatercraft(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
+  const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:'워터슬라이드 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
+  let action=unavailable?undefined:onWaterpark?waterparkAction:
+   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
+  if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
+  if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
+  use.hidden=!action
+  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
+  return {shortcut,action,inYard,watching}
+ }
+}
