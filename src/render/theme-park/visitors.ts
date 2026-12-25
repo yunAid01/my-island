@@ -6,10 +6,12 @@ import {parkPeople} from '../park-scale.ts'
 import {applyAvatar} from '../player-avatar.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {advanceSnack} from '../../world/snack.ts'
-import {petParkSite,type PetVisitor} from '../../world/park-pet-play.ts'
+import {allocateParkPets,petParkIdentity,petParkSite,type PetVisitor} from '../../world/park-pet-play.ts'
 import {travelPetVisitors,type TravelPetVisitor} from '../../world/travel-pet-visitors.ts'
 import {selectedWorld} from '../island-storage.ts'
 import type {ParkScene} from './scene.ts'
+
+export {travelPetVisitors,type TravelPetVisitor}
 
 type Actor=ReturnType<typeof friend>
 type VisitorsFrame={world:ParkScene,actor:Actor,riders:readonly Actor[],peers:readonly Pose[],now:number,mode:string,walkers:ReturnType<typeof parkWalker>[],peerClock:number}
@@ -40,14 +42,15 @@ export function petVisitorsFrame({world,actor,peers,present,petVisitors,mode,wat
   // A pet is rendered once: accompanying its visible owner or playing in
   // the pet pen when that owner is at the viewing area. During the ferry
   // ride the local party boards the deck with its owner.
-  const playingPets:PetVisitor[]=[],owners:{root:T.Object3D,pets:readonly TravelPetVisitor[]}[]=[]
+  const candidates:PetVisitor[]=[],owners:{root:T.Object3D,pets:readonly TravelPetVisitor[]}[]=[]
   const nearPen=(root:T.Object3D)=>Math.hypot(root.position.x-petParkSite.goal.x,root.position.z-petParkSite.goal.z)<5
   const addOwner=(root:T.Object3D,pets:readonly TravelPetVisitor[],watch=false)=>{
    const atPen=watch||nearPen(root)
-   const play=(v:TravelPetVisitor):v is PetVisitor=>atPen&&(v.role===0||v.role===1)&&v.id!=='siru'
-   playingPets.push(...pets.filter(play))
-   owners.push({root,pets:pets.filter(v=>!play(v))})
+   const play=(v:TravelPetVisitor):v is PetVisitor=>atPen&&(v.role===0||v.role===1||v.role===2||v.role===3)&&v.id!=='siru'
+   candidates.push(...pets.filter(play))
+   owners.push({root,pets})
   }
+  let playingPets:PetVisitor[]=[]
   if(actor.root.parent===ferry.deck)world.followers.aboard(ferry.deck,petVisitors,time)
   else{
    if(actor.root.parent===scene&&walkClear(p.x,p.z)&&['walk','snack','wait','chop','build','depart','ferry'].includes(mode))addOwner(actor.root,petVisitors,watchPets)
@@ -55,7 +58,9 @@ export function petVisitorsFrame({world,actor,peers,present,petVisitors,mode,wat
     const other=actors.get(peer.role)
     if(other?.root.visible&&other.root.parent===scene)addOwner(other.root,travelPetVisitors(peer,selectedWorld()))
    }
-   world.followers.walk(owners,dt,time,walkClear)
+   playingPets=allocateParkPets(candidates,now/1000).playing
+   const playing=new Set(playingPets.map(petParkIdentity))
+   world.followers.walk(owners.map(({root,pets})=>({root,pets:pets.filter(v=>!playing.has(petParkIdentity(v)))})),dt,time,walkClear)
   }
   const petsNear=(watchPets||actor.root.parent===scene&&Math.hypot(p.x-petParkSite.x,p.z-petParkSite.z)<34)
   world.petPlay.tick(now/1000,dt,petsNear&&mode!=='ferry'&&mode!=='depart',playingPets)
