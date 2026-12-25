@@ -17,6 +17,7 @@ import {villagePost} from './render/village-post.ts'
 import {landmarkView} from './render/landmark-view.ts'
 import {fairTable} from './render/fair-table.ts'
 import {cityTour,countryStation} from './render/city.ts'
+import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
 import {shopCrewView} from './render/shop-crew.ts'
 import {fishMarketView} from './render/fish-market.ts'
 import {fishMarketBlocked,nearFishMarket} from './world/fish-market.ts'
@@ -456,6 +457,7 @@ stationTrip.onclick=()=>{el('fold').click();if(tour.visible())el('back').click()
  if(tour.trip.where()==='home'&&!walks.busy()&&!tour.trip.busy())walk(stationDoor.x,stationDoor.z,rideCity)}
 el('chart').querySelector('.legend > div')!.append(stationTrip)
 function sailToPark(){
+ if(fair.open()||city.open())return
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||walks.busy()||studio.working()||angler.busy()||room.inside()){
   notice('본섬에서 산책할 때 배를 타러 가자.');return
  }
@@ -474,15 +476,23 @@ const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsed
 const pair=live?together(live.partner,
  ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
  tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0):null
+const canFollowPeer=(peer:Pose)=>!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
 const roster=live?crew(live,role,hostToken,reset,peer=>{
- if(walks.busy()||tour.trip.busy()||tour.visible()||room.inside()||angler.busy()||studio.working())return
+ if(!canFollowPeer(peer))return
+ const destination=travelDestination(peer)
+ if(destination==='city'){
+  if(!canBoardCity()){notice(stationClosedMessage);return}
+  walk(stationDoor.x,stationDoor.z,rideCity)
+  return
+ }
+ if(destination==='park'){sailToPark();return}
  if(peer.zone==='room'||peer.zone==='travel')return
  if(samePlace(peer,tour.trip.where(),tour.trip.seed())){
   if(players[active].root.position.distanceTo(new T.Vector3(peer.x,peer.y,peer.z))<2.6){greet();return}
   walk(peer.x+(role%2?1.32:-1.32),peer.z,greet)
  }else if(tour.trip.where()==='home')tour.join(ids.indexOf(peer.zone),peer.seed)
  else el('openAtlas').click()
-}):null
+},canFollowPeer):null
 if(profile){
  setInterval(captureSpot,1200)
  const finish=()=>{captureSpot();return profile.flush()}
@@ -553,6 +563,7 @@ function frame(){
  worldTime=sharedSeconds%weatherClock
  localMap.tick(city.open()||fair.open()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
  if(city.open()){
+  roster?.tick()
   city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])
   chat.draw(city.walking()?city.chatView():undefined,city.speaker,true)
   if(live&&city.open())live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,
@@ -560,6 +571,7 @@ function frame(){
   return
  }
  if(fair.open()){
+  roster?.tick()
   convoy.stop()
   const nearby=live?.others()??[]
   tables.tick(nearby)
