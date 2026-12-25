@@ -119,10 +119,10 @@ export function plazaFir(parent:T.Object3D){
  const wire=new T.Mesh(mergeGeometries(lines),gold)
  lines.forEach(g=>g.dispose())
  root.add(wire)
- // One subdivision reads as a round glass bulb at arm's length.
- const bead=new T.IcosahedronGeometry(1,1)
- const lamps=copies('fir-bulbs',bead,filament,lights)
- const halos=copies('fir-aureoles',bead,glow,lights.map(p=>({...p,w:p.w*2.3,h:p.h*2.3,d:p.d*2.3})))
+ // Unlit glass shows only its outline, so the bulbs need a rounder one than
+ // their faint evening halos.
+ const lamps=copies('fir-bulbs',new T.IcosahedronGeometry(1,2),filament,lights)
+ const halos=copies('fir-aureoles',new T.IcosahedronGeometry(1,1),glow,lights.map(p=>({...p,w:p.w*2.3,h:p.h*2.3,d:p.d*2.3})))
  const hues=lights.map(p=>new T.Color(p.tint!)),colour=new T.Color()
  let last=-1
  return {

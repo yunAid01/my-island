@@ -87,3 +87,31 @@ test('every tree family rounds its crown with shared normals instead of flat fac
   assert.ok(split<=shared*.12,kind+' visible seams '+split+'/'+shared)
  }
 })
+
+
+test('crowns turn like rounded volumes without adding a triangle or touching the bark',async()=>{
+ const {BufferAttribute}=await import('three')
+ const {relaxNormals,softNormals}=await import('../../src/render/woodland.ts')
+ const turn=g=>{
+  // Mean bend between the two ends of every crown edge that lies on one surface.
+  const n=g.getAttribute('normal'),p=g.getAttribute('position'),index=g.index.array
+  let sum=0,count=0
+  for(let t=0;t<index.length;t+=3)for(let e=0;e<3;e++){
+   const i=index[t+e],j=index[t+(e+1)%3]
+   if(p.getY(i)<2||p.getY(j)<2)continue
+   const dot=n.getX(i)*n.getX(j)+n.getY(i)*n.getY(j)+n.getZ(i)*n.getZ(j)
+   if(dot>.2){sum+=1-dot;count++}
+  }
+  return sum/count
+ }
+ for(const kind of ['pine','birch']){
+  const smooth=woodlandGeometry(kind),raw=softNormals(smooth.clone())
+  assert.equal(raw.index.count,smooth.index.count)
+  assert.ok(turn(smooth)<turn(raw)*.85,kind+' '+(turn(smooth)/turn(raw)).toFixed(2))
+  const bark=raw.clone()
+  bark.setAttribute('normal',new BufferAttribute(Float32Array.from(raw.getAttribute('normal').array),3))
+  relaxNormals(bark,3,1.9)
+  for(let i=0;i<bark.getAttribute('position').count;i++)if(bark.getAttribute('position').getY(i)<1.8)
+   assert.ok(Math.abs(bark.getAttribute('normal').getX(i)-raw.getAttribute('normal').getX(i))<1e-3)
+ }
+})
