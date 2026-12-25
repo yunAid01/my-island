@@ -12,7 +12,7 @@ export const talkReady=()=>ready
 const memory:Memory={heard:[]}
 function recall(){return memory}
 function moment(id:Circle,seconds:number):Moment{
- const now=Date.now(),day=islandCalendar(now),hour=day?.hour??12,age=weatherAge(id==='botta'?'home':id,seconds),weekday=new Date(now+9*3600000).getUTCDay()
+ const now=Date.now(),day=islandCalendar(now),hour=day?.hour??12,age=weatherAge(id==='botta'?'home':id.replace(/\+$/,'') as Exclude<import('../world/terrain.ts').Region,'home'>,seconds),weekday=new Date(now+9*3600000).getUTCDay()
  return {hour:hour<5||hour>=20?'night':hour<10?'morning':hour<17?'day':'sunset',season:day?.season??'봄',weekend:weekday===0||weekday===6,
   storm:id!=='botta'&&age>-2&&age<22}
 }

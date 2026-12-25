@@ -62,7 +62,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   const discovery=landmarkOffer(id,seed,()=>actor.position,()=>key===current&&where()===id,book)
   if(discovery)return discovery
-  const other=supportingOffer(id,seed,p,local,book.heardKeys,chat,reset,()=>key===current&&where()===id)
+  const other=supportingOffer(id,seed,p,local,book.heardKeys,chat,reset,()=>key===current&&where()===id,t)
   if(other)return other
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return

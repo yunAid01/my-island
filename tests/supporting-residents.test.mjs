@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {supportingRoster,supportingLines} from '../src/world/supporting-residents.ts'
-import {supportingSites,visibleSupporters,supportVisibleLimit} from '../src/world/supporting-sites.ts'
+import {newcomersDay,crewPairs} from '../src/world/residents/newcomers/day.ts'
+import {newTalk} from '../src/world/residents/newcomers/talk/index.ts'
 import {ids} from '../src/world/terrain.ts'
 import {settle,residentName} from '../src/world/community.ts'
 import {chronicleProgress} from '../src/world/island-chronicle.ts'
@@ -29,16 +30,19 @@ test('six real supporting personalities per expedition, preserving the four save
  assert.equal(allNames.size,48)
  assert.equal(summary(readTale(null)).total,0)
 })
-test('support residents get six separated reachable roadside places on both tested seeds',()=>{
+test('Claude newcomer schedules reuse the real walkable island on two seeds and pair books match six actual identities',()=>{
  for(const id of expeditions)for(const seed of [0,1]){
-  const places=supportingSites(id,seed)
-  assert.equal(places.length,6,id+' '+seed)
-  for(const [i,p] of places.entries()){
+  const d=newcomersDay(id,seed)
+  assert.equal(d.spots.length,9,id+' '+seed)
+  const states=new Set()
+  for(let t=0;t<240;t+=2)for(let i=0;i<6;i++){
+   const p=d.life(i,t)
+   assert.ok(d.clear(p.x,p.z),id+' '+seed+' '+i+' '+t)
    assert.notEqual(walkingGround(id,seed,p.x,p.z),null)
-   assert.ok(places.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=4.4))
-   const visible=visibleSupporters(places,p)
-   assert.equal(visible[0].index,i)
-   assert.ok(visible.length<=supportVisibleLimit)
+   states.add(p.kind)
   }
+  assert.ok(states.has('walk')&&states.has('talk'))
+  assert.equal(newTalk[id].stories.length,6)
+  for(const match of crewPairs)for(const pair of match)assert.ok(newTalk[id].scenes[pair.join('-')].length>0)
  }
 })
