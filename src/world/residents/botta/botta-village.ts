@@ -23,8 +23,8 @@ const hosts=[
    ['실험 종료?','오늘 실험은 실패! 원식이가 눈치채기 전에 도망가야지. 메롱!','실패 아니야. 내가 네 영상에 좋아요 누르러 나왔잖아.']]}
 ] as const
 type HostId=typeof hosts[number]['id']
-export function conversationBeat(id:HostId,choice:number,seconds:number){
- const host=hosts.find(h=>h.id===id)!,lines=host.choices[choice]!
+export function conversationBeat(id:HostId,choice:number|readonly [string,string,string],seconds:number){
+ const host=hosts.find(h=>h.id===id)!,lines=typeof choice==='number'?host.choices[choice]!:choice
  return seconds<2.55?{id,line:lines[1]}:{id:host.partner,line:lines[2]}
 }
 export const bottaHomes=hosts.map((host,i)=>{
@@ -54,34 +54,8 @@ export function marketWalk(index:number,seconds:number){
  const yaw=u<2?side*Math.PI/2:u<4?0:-side*Math.PI/2
  return {x:h.x+x,z:h.counter+z,moving,yaw:moving?yaw+(phase>7?Math.PI:0):0}
 }
-// Each pair shares a little performance loop beyond the counter. They're
-// harmless theatrical gestures, never damage, combat, or player rewards.
-export function bottaLife(index:number,seconds:number){
- const h=bottaHomes[index]!,t=((seconds%100)+100)%100,cycle=Math.floor(seconds/100)
- const pattern=((cycle%3)+3)%3,bonker=index%2===((cycle%2)+2)%2
- type Act='stall'|'walk'|'chase'|'bonk'|'laugh'|'surprised'|'chat'|'listen'
- const make=(x:number,z:number,yaw:number,moving:boolean,kind:Act)=>({x,z,yaw,moving,kind})
- if(t<40||t>=94)return {...marketWalk(index,t<40?t:40),kind:'stall' as Act}
- const side=index%2?-1:1,mid=bottaHomes[index-index%2]!.x+2.25
- const start={x:h.x,z:h.counter},corner={x:h.x+side*1.98,z:h.counter},
- gate={x:corner.x,z:h.counter+3.35}
- const q={x:mid-side*1.36,z:h.counter+3.35}
- const transit=(u:number,reverse=false)=>{
-  const path=[start,corner,gate,q],leg=Math.min(2,Math.floor(u*3)),f=Math.max(0,Math.min(1,u*3-leg))
-  const a=path[leg]!,b=path[leg+1]!
-  return make(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f,Math.atan2(b.x-a.x,b.z-a.z)+(reverse?Math.PI:0),true,'walk')
- }
- if(t<52){const startTime=index%2?43:40;return transit(Math.max(0,(t-startTime)/(52-startTime)))}
- if(t>=82){const startTime=index%2?82:85;return transit(1-Math.max(0,(t-startTime)/(94-startTime)),true)}
- const chaseStart=pattern===2?62:52
- if(t<72&&(pattern===1||t<chaseStart))return make(q.x,q.z,side*Math.PI/2,false,(Math.floor(t/3)+index)%2?'chat':'listen')
- const a=(t-chaseStart)/(72-chaseStart)*2*Math.PI+Math.PI+(index%2)*Math.PI
- if(t<72){
-  const x=mid+1.36*Math.cos(a),z=h.counter+3.35+.7*Math.sin(a)
-  return make(x,z,Math.atan2(-1.36*Math.sin(a),.7*Math.cos(a)),true,'chase')
- }
- return make(q.x,q.z,side*Math.PI/2,false,t<77?(bonker?'bonk':'surprised'):'laugh')
-}
+// What a host can be busy with. Everything is play: no damage, no rewards.
+export {bottaLife,bottaMeetings,type BottaAct} from './botta-day.ts'
 export function bottaReserved(x:number,z:number,margin=0){
  return Math.abs(x-bottaCenter.x)<=9.5+margin&&Math.abs(z-bottaCenter.z)<=5.5+margin
 }

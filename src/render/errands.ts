@@ -3,7 +3,9 @@ import {fieldPower} from '../world/workbench.ts'
 import {monsterMileage,monsterMileageRange,bonusMileage} from '../world/mileage.ts'
 import * as T from 'three'
 import {braceMonster} from './monster.ts'
-import {local} from './community.ts'
+import {company,local} from './community.ts'
+import {travelDialogue} from './travel-dialogue.ts'
+import {groupTalk,personalTalk} from './travel-talk-now.ts'
 import {healthOf} from './wild-health.ts'
 import {clueFor} from '../world/island-tale.ts'
 import type {Profile} from './profile.ts'
@@ -18,6 +20,9 @@ const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복�
 export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void,profile:Profile|null,where:()=>Region){
  const lights=festivalLights(scene)
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
+ // Everyday talk on the travel islands shares the round drop with home.
+ const chat=travelDialogue(),overheardAt=new Map<string,number>()
+ company.voice=chat.now
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
@@ -29,6 +34,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   const current=id+'/'+seed
   if(key!==current){
    key=current;swing=-10
+   if(chat.open())chat.close()
+   overheardAt.clear()
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
    for(const d of drops)scene.remove(d.model)
@@ -57,7 +64,22 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    const who=ids.indexOf(id)*10+npc.index
    const clue=clueFor(id,npc.index)
    if(!clue)return letter(who,npc.name)
-   return {label:npc.name+' · 이야기 듣기',run:()=>book.talk(clue,letter(who,npc.name))}
+   const story=()=>book.talk(clue,letter(who,npc.name)),pair=npc.chat
+   if(pair&&overheardAt.get(pair.members.join())!==pair.cycle)return {label:pair.members.map(i=>pair.names[i]).join(' · ')+' 대화 살짝 엿듣기',run:()=>{
+    const lines=groupTalk(id as Exclude<Region,'home'>,pair.members,pair.cycle,t)
+    if(!lines.length)return story()
+    overheardAt.set(pair.members.join(),pair.cycle)
+    chat.start({names:pair.names,members:pair.members,lines,reset})
+   }}
+   // The island's own story comes first; from then on it is one button away.
+   if(!book.heard(clue))return {label:npc.name+' · 이야기 듣기',run:story}
+   return {label:npc.name+' · 이야기 나누기',run:()=>{
+    const said=personalTalk(id as Exclude<Region,'home'>,npc.index,t)
+    if(!said)return story()
+    const asked=letter(who,npc.name)
+    chat.start({names:Array.from({length:4},()=>npc.name),members:[npc.index],lines:said.map(text=>({who:npc.index,text})),reset,leave:'그만 듣기',last:'또 만나!',
+     actions:[{text:'섬 이야기',run:story},...(asked?[{text:asked.text,run:asked.run}]:[])]})
+   }}
   }
   if(id==='home')return
   if(!isWeapon(tool))return {label:'검이나 창 장착하기',run:()=>document.getElementById('satchel')?.click()}
@@ -88,5 +110,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice('가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:book.harvest,reading:book.open,openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }
