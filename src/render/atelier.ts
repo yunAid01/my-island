@@ -1,5 +1,6 @@
 import {solstice} from './plaza-data.ts'
 import * as T from 'three'
+import {relaxNormals} from './grove-normals.ts'
 import {byteView,decodeMesh,readUint16Array} from './binary-mesh.ts'
 import {enamel as originals} from './atelier-data.ts'
 import {holiday} from './festive-data.ts'
@@ -46,6 +47,9 @@ export function atelierGeometry(name:Part){
  geo.setAttribute('normal',new T.BufferAttribute(normal,3,true))
  geo.setAttribute('color',new T.BufferAttribute(tint,3,true))
  geo.setIndex(new T.BufferAttribute(index,1))
+ // The orchard crowns and the plaza fir's snowy skirts turn softly.
+ if(name==='apple'||name==='cherry')relaxNormals(geo,3,1.2,.3)
+ else if(name==='spray')relaxNormals(geo,2)
  geo.computeBoundingBox()
  geo.computeBoundingSphere()
  cache.set(name,geo)
