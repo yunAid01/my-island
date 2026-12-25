@@ -14,7 +14,7 @@ function view(event:EventId,entry:Entry|undefined,hobby:Hobby|undefined,now:numb
  let step=entry?.step??0
  const offer=(title:string,line:string,choices:Offer['choices']):Offer=>({event,step,title,line,choices,completed:false})
  if(event==='S01'){
-  if(step===2)return finish(event,step,'소풍 계획',(entry?.choice==='shore'?'바닷가':'광장')+'에서 '+(entry?.when==='weekend'?'주말':'내일')+'을 생각해 보기로 했어. 아직 소풍을 떠난 건 아니야!')
+  if(step===2)return finish(event,step,'소풍 계획',(entry?.choice==='shore'?'바닷가':'광장')+'에서 '+(entry?.when==='weekend'?'주말':'내일')+'을 생각해 보기로 했어. 날짜 맞으면 같이 나가자!')
   return step===0?offer('소풍 계획','우리 만나자~ 어디서 소풍 계획을 세울까?',[choice('plaza','광장'),choice('shore','바닷가')]):
    offer('소풍 계획','좋아! 그럼 언제가 좋을까?',[choice('tomorrow','내일 생각해 보기'),choice('weekend','주말 생각해 보기')])
  }
