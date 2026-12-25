@@ -15,7 +15,7 @@ export function bugLink(s:Settlement,hall:boolean,open:()=>void){
  const link=document.createElement('button')
  const n=hall?s.insects?.donated.length:s.insects?.total.filter(Boolean).length
  link.id='bugGuide'
- link.style.cssText='display:block;width:100%;padding:12px 7px;background:#dce9bd;color:#274c3b;margin:6px 0 12px;font-weight:800'
+ link.style.cssText='display:block;width:100%;padding:12px 7px;background:#dce9bd;color:#274c3b;margin:6px 0 12px;font-weight:800;box-shadow:0 2px 0 #b3c78c'
  link.textContent=(hall?'곤충관 전시':'곤충 도감')+' ('+(n??0)+'/'+insects.length+')  ›'
  link.onclick=open
  return link

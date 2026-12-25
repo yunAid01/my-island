@@ -160,7 +160,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  #highStreet .tip{font-size:14px;text-align:center;margin:4px;color:#22705a;font-weight:bold}
  #highStreet strong{font-size:20px}
  #highStreet p{font-size:15px;line-height:1.55;margin:8px 0}
- #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:15px}
+ #highStreet button{background:#e7d9b4;color:#5e3828;font-size:14px;padding:10px;box-shadow:none;border-radius:13px}
  #highStreet button[aria-pressed=true],#highStreet .buy{color:white;background:#216c59}
  #highStreet .photoShelf{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:9px 8px;margin:4px 0;scrollbar-width:thin;background:#fffdf4;border-radius:44px;position:relative}
  #highStreet .photoShelf button{flex:0 0 66px;width:66px;height:66px;min-height:0;padding:5px;border-radius:50%;background:none;box-shadow:none}

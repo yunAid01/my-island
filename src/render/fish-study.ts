@@ -18,14 +18,14 @@ const css=`
 body:has(#fishBook.fishStudy[open]) :is(#game>:not(#view),.speech){visibility:hidden!important}
 #fishBook.fishStudy{inset:0;margin:0;padding:max(14px,env(safe-area-inset-top)) 4vw max(18px,env(safe-area-inset-bottom));width:100%;height:100dvh;max-height:none;max-width:none;border:0;border-radius:0;box-shadow:none;background:none;animation:none;color:#fffbe5;overflow:auto;display:grid;grid-template-rows:auto 1fr;gap:12px;user-select:none;box-sizing:border-box}
 #fishBook.fishStudy::backdrop{background:transparent;backdrop-filter:none}
-#fishBook.fishStudy button{color:#0c565e;background:#fff9e4;border-radius:30px;min-height:43px;padding:0 17px;font-size:15px;font-weight:bold;box-shadow:0 4px #0a385b33}
+#fishBook.fishStudy button{color:#0c565e;background:#fff9e4;border-radius:13px;min-height:44px;padding:0 17px;font-size:15px;font-weight:bold;box-shadow:0 4px #0a385b33}
 #fishBook .studyHead{display:flex;justify-content:space-between;align-items:center;gap:5px;text-shadow:0 1px 5px #014655;font-weight:800}
 #fishBook .studyMain{display:grid;grid-template-rows:minmax(190px,1fr) auto;gap:14px;align-items:center}
 #fishBook .studyGlass{display:flex;position:relative;align-items:center;justify-content:space-between;height:100%;min-width:0;cursor:grab;touch-action:none}
 #fishBook .studyGlass:active{cursor:grabbing}
 #fishBook .studyGlass>button{width:42px;height:42px;font:800 30px/1 system-ui;padding:0;background:#f7ffedd9}
 #fishBook .studyGlass>span{position:absolute;left:50%;transform:translateX(-50%);top:0;white-space:nowrap;font:600 13px system-ui;padding:5px 14px;border-radius:22px;background:#02536f80}
-#fishBook .studyAngles{position:absolute;left:50%;transform:translateX(-50%);bottom:0;display:flex;align-items:center;gap:4px;background:#06466599;padding:4px;border-radius:26px;white-space:nowrap}
+#fishBook .studyAngles{position:absolute;left:50%;transform:translateX(-50%);bottom:0;display:flex;align-items:center;gap:4px;background:#06466599;padding:4px;border-radius:16px;white-space:nowrap}
 #fishBook .studyAngles button{background:transparent;color:white;font-size:14px;padding:0 14px;box-shadow:none;min-height:37px}
 #fishBook .studyAngles button[aria-pressed=true]{background:#ffedbf;color:#194951}
 #fishBook .studyAngles button:last-child{background:#99f1df;color:#144952}

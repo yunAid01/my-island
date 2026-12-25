@@ -38,7 +38,7 @@ export function provisions(ctx:Shop){
  #baitShop section{flex-wrap:wrap}#baitShop strong{min-width:100px}
  #baitShop [data-select-bait][aria-pressed=true]{background:#ffdc87;color:#704529}
  #baitShop .title{position:sticky;top:0;z-index:2;background:#fff7de;box-shadow:0 5px 7px #fff7de;border-bottom:1px solid #d8bf91;font-size:19px;color:#246550}
- #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:18px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
+ #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:13px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
  #baitShop [data-eat],#baitShop [data-close]{color:#704529;background:#ffdc87}
  #baitShop button:disabled{background:#eadeca;color:#896c57;box-shadow:none}
  #baitShop svg,#fishBook #suppliesBtn svg{width:37px;vertical-align:middle}

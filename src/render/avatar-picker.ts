@@ -25,7 +25,7 @@ const icon=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" f
  <path fill="#ffce42" d="M6 2L8 6L13 8L8 10L6 15L4 10L0 8L4 6Z"/></svg>`
 
 const css=`<style>
-#fishBook #openAvatars{display:flex;align-items:center;gap:9px;margin-top:10px;width:100%;padding:7px 14px;background:#f8e7cb;border:1px solid #ead4ae;border-radius:16px;color:#68452f;font-weight:800}
+#fishBook #openAvatars{display:flex;align-items:center;gap:9px;margin-top:10px;width:100%;padding:7px 14px;background:#f8e7cb;border:1px solid #ead4ae;border-radius:13px;color:#68452f;font-weight:800}
 #openAvatars span{margin-left:auto;font-size:13px}
 #avatarPicker{padding:18px;width:min(628px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border:4px solid #fffef4;border-radius:32px;background:#fff8e5;color:#234e48;box-shadow:0 6px #d8c69a,0 23px 66px #12373470;letter-spacing:-.035em;word-break:keep-all}
 #avatarPicker::backdrop{background:#10393896;backdrop-filter:blur(3px)}
@@ -48,7 +48,7 @@ const css=`<style>
 #avatarPicker [aria-pressed=true]::after{content:'✓';position:absolute;right:5px;top:5px;background:#116958;color:white;border-radius:50%;width:21px;line-height:21px;font-size:13px}
 #avatarPicker .bar{border-top:2px dashed #d8caa9;padding:14px 2px 0}
 #avatarPicker p{font-size:13px;line-height:1.55;margin:0;color:#586257}
-#avatarPicker [data-choose-avatar]{flex:none;min-height:48px;padding:9px 21px;border-radius:25px;color:white;background:#106858;box-shadow:0 3px #0c4d45;font-size:16px}
+#avatarPicker [data-choose-avatar]{flex:none;min-height:48px;padding:9px 21px;border-radius:13px;color:white;background:#106858;box-shadow:0 3px #0c4d45;font-size:16px}
 @media(max-width:540px) and (orientation:portrait){
  #avatarPicker{padding:12px;width:min(395px,96vw);border-radius:24px}
  #avatarPicker .body{grid-template-columns:1fr;gap:9px;margin:9px 0}

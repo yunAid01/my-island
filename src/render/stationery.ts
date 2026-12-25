@@ -17,7 +17,7 @@ export const stationery=`
 :is(#postOffice,#mailDirections) h2{font-size:21px;color:#205c55;letter-spacing:-.055em;margin:0}
 #mailDirections h2{margin-top:20px}
 #mailDirections p{font-size:14px;margin:7px 0 15px}
-:is(#postOffice,#mailDirections) button{font-size:14px;border-radius:20px;box-shadow:none;min-height:40px;padding:8px 14px;color:#67472e;background:#f1dfb9}
+:is(#postOffice,#mailDirections) button{font-size:14px;border-radius:13px;box-shadow:none;min-height:40px;padding:8px 14px;color:#67472e;background:#f1dfb9}
 #mailDirections button{margin:7px auto}
 #mailDirections [data-to],#postOffice .envelope{display:flex;justify-content:center;align-items:center;gap:10px;width:89%;background:#ffdcab;min-height:59px}
 #mailDirections [data-to=mine]{background:#bae5ce}
@@ -49,7 +49,7 @@ export const stationery=`
 }
 :is(#mailDirections,#postOffice) button:focus-visible{outline:3px solid #216f66;outline-offset:2px}
 #mailDirections .addresses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 15px}
-#mailDirections .addresses button{margin:0;padding:10px 4px 9px;background:#ffe3b2;border-radius:17px;line-height:1.4}
+#mailDirections .addresses button{margin:0;padding:10px 4px 9px;background:#ffe3b2;border-radius:13px;line-height:1.4}
 #mailDirections .addresses button.mine{background:#bee6d3;color:#20554d}
 #mailDirections .addresses svg{width:34px}
 #mailDirections .addresses button>*{display:block;margin:auto}

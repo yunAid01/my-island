@@ -4,7 +4,7 @@ export const fairStyle=`
 #fairTable[open]{animation:faArrive .26s ease-out}
 #fairTable *{box-sizing:border-box}
 #fairTable svg{display:block}
-#fairTable button{font:inherit;letter-spacing:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation;padding:9px 14px;background:#f6dfb4;color:inherit;box-shadow:0 3px #d1a074;min-height:41px;position:relative;line-height:1.27;border-radius:16px}
+#fairTable button{font:inherit;letter-spacing:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation;padding:9px 14px;background:#f6dfb4;color:inherit;box-shadow:0 3px #d1a074;min-height:41px;position:relative;line-height:1.27;border-radius:13px}
 #fairTable button:disabled{cursor:default}
 #fairTable button:focus-visible{outline:3px solid #00718b;outline-offset:2px;z-index:3}
 #fairTable button:enabled:active{translate:0 2px}
@@ -22,7 +22,7 @@ export const fairStyle=`
 #fairTable [data-viewpoint] svg{width:18px}
 #fairTable .fa-lobby,#fairTable .fa-wait{padding:7px var(--pad) 23px}
 #fairTable .fa-games{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,2vw,12px)}
-#fairTable .fa-games button{min-width:0;border:2px solid #dab482;padding:7px 0 11px;border-radius:17px;background:#ffe4ba;box-shadow:0 4px #d9a973;font-size:clamp(12px,3.6vw,16px);transition:transform .15s}
+#fairTable .fa-games button{min-width:0;border:2px solid #dab482;padding:7px 0 11px;border-radius:13px;background:#ffe4ba;box-shadow:0 4px #d9a973;font-size:clamp(12px,3.6vw,16px);transition:transform .15s}
 #fairTable .fa-games button:nth-child(2){background:#d9f0df;border-color:#98c9af;box-shadow:0 4px #8ebaa4}
 #fairTable .fa-games button:last-child{background:#e9deff;border-color:#baa7df;box-shadow:0 4px #b0a1d0}
 #fairTable .fa-games button[aria-pressed=true]{border-color:var(--jam);box-shadow:0 4px var(--jam),inset 0 0 0 3px #fffdf3;transform:translateY(-3px)}
@@ -40,7 +40,7 @@ export const fairStyle=`
 #fairTable .fa-count button{flex:1;white-space:nowrap;padding:5px 2px;font-size:14px}
 #fairTable .fa-count button[aria-pressed=true]{background:#ffd164;color:#482a39;box-shadow:inset 0 0 0 2px #8a4d20,0 3px #8a4d20}
 #fairTable .fa-count button:first-child{flex:1.4}
-#fairTable :is(.fa-lobby,.fa-wait) :is(.fa-primary,.fa-online){width:100%;border-radius:19px;min-height:45px}
+#fairTable :is(.fa-lobby,.fa-wait) :is(.fa-primary,.fa-online){width:100%;border-radius:13px;min-height:45px}
 #fairTable .fa-offers button{background:#f5dfef;box-shadow:0 3px #b688b7;width:100%;margin-top:10px;font-size:14px}
 #fairTable .fa-offers strong{color:#652870}
 #fairTable .fa-wait>svg{margin:6px auto 0;width:104px;animation:faBop 1.7s ease-in-out infinite}

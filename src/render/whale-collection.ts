@@ -16,7 +16,7 @@ export function showWhaleCollection(home:{whaleSightings?:WhaleKey[]}){
   desc.style.cssText='margin:5px 0 0;font-size:13px;line-height:1.45;';desc.textContent=known?`${s.kind} · ${s.description}`:'기록 없음 · '+(s.water==='sky'||s.water==='starlight'?'상상의 하늘바다에서':'물에서 조용히 관찰')
   row.append(head,desc);rows.append(row)
  }
- const close=document.createElement('button');close.textContent='수첩 덮기';close.type='button';close.style.cssText='display:block;margin:16px auto 0;min-height:44px;padding:8px 24px;border:0;border-radius:22px;background:#287c75;color:#fff;font-weight:bold;cursor:pointer;'
+ const close=document.createElement('button');close.textContent='수첩 덮기';close.type='button';close.style.cssText='display:block;margin:16px auto 0;min-height:44px;padding:8px 24px;border:0;border-radius:13px;box-shadow:0 3px 0 #1b5a55;background:#287c75;color:#fff;font-weight:bold;cursor:pointer;'
  close.addEventListener('click',()=>panel.close());panel.addEventListener('close',()=>panel.remove(),{once:true})
  panel.addEventListener('keydown',event=>event.stopPropagation())
  panel.append(rows,close);document.body.append(panel);panel.showModal();title.focus({preventScroll:true});panel.scrollTop=0;return true

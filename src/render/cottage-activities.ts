@@ -15,7 +15,7 @@ const css=`
 #cottageActivity[data-kind=shelf] .caImage{border:5px solid white;border-bottom-width:12px;border-radius:5px;box-shadow:0 3px 9px #69311826}
 #cottageActivity .caName{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--caInk);grid-column:2;grid-row:1}
 #cottageActivity .caName strong{flex:none;white-space:nowrap;background:var(--caInk);color:#fffdf2;border-radius:16px 23px 15px 22px;padding:5px 15px;transform:rotate(-3deg);font-size:17px;box-shadow:inset 0 -3px #351e251c}
-#cottageActivity button{position:static;margin:0;border:0;box-shadow:inset 0 -3px #351e2514;border-radius:26px 23px 29px 25px;line-height:1.3;background:var(--caSoft);font-family:inherit;font-size:14px;font-weight:800;color:var(--caInk);padding:9px 14px;min-height:40px;min-width:0;touch-action:manipulation;white-space:normal;cursor:pointer;letter-spacing:inherit}
+#cottageActivity button{position:static;margin:0;border:0;box-shadow:inset 0 -3px #351e2514;border-radius:13px 23px 29px 25px;line-height:1.3;background:var(--caSoft);font-family:inherit;font-size:14px;font-weight:800;color:var(--caInk);padding:9px 14px;min-height:40px;min-width:0;touch-action:manipulation;white-space:normal;cursor:pointer;letter-spacing:inherit}
 #cottageActivity button[data-done]{margin-left:auto;padding:0;border-radius:50%;color:#67564b;font-size:23px;min-height:33px;width:33px;background:#f1e4c7;flex:none}
 #cottageActivity button[data-skip]{padding:3px 6px;flex:none;min-height:30px;box-shadow:none;background:transparent;color:#84613c;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 #cottageActivity button[data-finish],#cottageActivity [data-choice]:only-child{background:var(--caInk);color:white}

@@ -16,7 +16,7 @@ const paper=`
 #questPages h2{font-size:22px;line-height:1.4;color:inherit}
 #questPages .cover p{font-size:13px}
 #questPages .cover svg{width:54px;flex:none;transform:rotate(-9deg)}
-#questPages button{padding:10px 15px;flex:none;border:0;border-radius:15px 12px 17px 14px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.45;color:white;background:#26796a;box-shadow:0 3px #16554e}
+#questPages button{padding:10px 15px;flex:none;border:0;border-radius:13px 12px 17px 14px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.45;color:white;background:#26796a;box-shadow:0 3px #16554e}
 #questPages .cover button{margin-left:auto;color:#633a20;background:#ffce7a;box-shadow:0 3px #bd7043}
 #questPages button:focus-visible{outline:3px solid #ed7258;outline-offset:3px}
 #questPages button:hover{filter:brightness(1.07)}

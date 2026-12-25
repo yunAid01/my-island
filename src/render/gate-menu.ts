@@ -7,7 +7,7 @@ const css=`
 #retreat .forge .ingredients{display:flex;gap:5px;flex-wrap:wrap}
 #retreat .forge .ingredients span{border-radius:12px;color:#ffe1c7;background:#853f46;padding:6px 9px;font-size:12px}
 #retreat .forge .ingredients span[data-ready=true]{background:#215950;color:#ccffe0}
-#retreat .forge .make{width:100%;border-radius:17px;background:#ffdc83;color:#472d24}
+#retreat .forge .make{width:100%;border-radius:13px;background:#ffdc83;color:#472d24}
 #retreat .forge .make:disabled{background:#d3ccdb;color:#4a4355;cursor:default}
 #retreat .forge progress{margin:3px auto 13px}
 #retreat .forge p[role=status]{margin:12px auto}
@@ -21,7 +21,7 @@ const css=`
 #retreat .difficulty h2{margin:6px 0;font-size:23px;line-height:1.25}
 #retreat .difficulty p{margin:6px 0 15px;line-height:1.45;color:#ede8ff;font-size:14px;word-break:keep-all}
 #retreat .levels{display:grid;gap:8px}
-#retreat .levels button{padding:9px 12px 9px 9px;border-radius:19px;display:flex;gap:10px;align-items:center;color:#352d45;box-shadow:0 3px #130e295e}
+#retreat .levels button{padding:9px 12px 9px 9px;border-radius:13px;display:flex;gap:10px;align-items:center;color:#352d45;box-shadow:0 3px #130e295e}
 #retreat .levels button:hover,#retreat .levels button:focus-visible{background:#ffedb7}
 #retreat .levels b{font-size:18px;border-radius:14px;background:#196756;color:white;width:40px;line-height:40px}
 #retreat .levels button:nth-child(2) b{background:#604b9c}

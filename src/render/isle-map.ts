@@ -329,7 +329,7 @@ function pocketMap(ctx:Options,show:()=>void){
  #game #pocketMap canvas{width:100%;height:auto;aspect-ratio:1;border-radius:21px}
  #game #pocketMap [data-open]{width:100%;border-radius:24px;overflow:hidden}
  #game #pocketMap [data-fold]{position:absolute;bottom:-7px;left:-6px;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1}
- #game #pocketMap [aria-expanded=false]{position:static;margin-left:auto;width:auto;font-size:12px;border-radius:20px;padding:6px 10px}
+ #game #pocketMap [aria-expanded=false]{position:static;margin-left:auto;width:auto;font-size:12px;border-radius:13px;padding:6px 10px}
  #game:is(.indoors,.tour,.working,.fishing,.firPortrait) #pocketMap{display:none}
  @media(max-width:675px){#game #pocketMap{--size:clamp(84px,26vw,112px)}}
  @media(max-height:530px){#game #pocketMap{--size:clamp(72px,22vh,94px)}}
@@ -425,7 +425,7 @@ export function isleMap(ctx:Options){
  #isleMap nav.trails:has([data-walk=forge]) button[data-walk=port]{grid-column:span 2}
  }
  #isleMap canvas[role=img]{touch-action:manipulation}
- #isleMap nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1 auto;padding:7px 9px;border-radius:17px 20px 16px 21px;font-size:14px;font-weight:800;color:#fff9e6;background:var(--ink);box-shadow:inset 0 -3px #492a322b;white-space:nowrap}
+ #isleMap nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1 auto;padding:7px 9px;border-radius:13px 20px 16px 21px;font-size:14px;font-weight:800;color:#fff9e6;background:var(--ink);box-shadow:inset 0 -3px #492a322b;white-space:nowrap}
  #isleMap nav button:before{content:'';width:8px;height:8px;border-radius:50%;background:#ffc559;box-shadow:0 0 0 2px #fff5d8}
  #isleMap nav button:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0}
  #isleMap nav button:hover,#isleMap nav button:focus-visible{outline:2px solid #e4a34c;outline-offset:1px}

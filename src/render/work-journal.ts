@@ -62,7 +62,7 @@ export function workJournal():void{
 #studio section button,#fishBook #closeBag{
  flex:none;background:#ed7258;color:white;box-shadow:0 3px #9d452f,inset 0 0 0 2px #ffcc94;border-radius:42% 54% 48% 46%;font-weight:800
 }
-#studio section button{border-radius:15px 12px 17px 14px;padding:8px 13px}
+#studio section button{border-radius:13px 12px 17px 14px;padding:8px 13px}
 #studio{padding:6px}
 #studio article,#studio>small{display:block;padding:0 12px 10px}
 #studio>nav,#fishBook nav{gap:4px;padding:0 10px;border-bottom:2px solid #d4b779}
@@ -115,7 +115,7 @@ ${Object.entries(patches).map(([job,art])=>'#studio .wheel button[data-job="'+jo
 #fishBook .itemSlots b{display:inline-block;padding:0 7px;background:#fffae8;border-radius:6px}
 #fishBook .bagFoot{background:#f6e4bb;border-top:2px dashed #d0ad71;color:var(--ink)}
 #fishBook #openTales{border:2px dashed #c1a078;background:#ffedc1;border-radius:8px 14px 9px 12px}
-#fishBook .petPicker button,#fishBook .fishGrid article,#fishBook .coatOptions button{border-radius:16px 11px 19px 14px}
+#fishBook .petPicker button,#fishBook .fishGrid article,#fishBook .coatOptions button{border-radius:13px 11px 19px 14px}
 @media(max-width:490px){
  #fishBook .shelfTitle:has(#openYard,#openDecor){flex-wrap:wrap;gap:5px}
  #fishBook .shelfTitle:has(#openYard,#openDecor) h3{flex-basis:100%}
