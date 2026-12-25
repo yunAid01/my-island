@@ -42,7 +42,8 @@ my-island/
 ├─ supabase/migrations/       DB 스키마 이력
 ├─ tests/                     규칙/API/렌더 및 구조 회귀 검사
 │  ├─ meta/                   구조·공통규칙·문서·크기 검사
-│  └─ render/                 렌더 회귀 검사 (하위 폴더 자동 탐색)
+│  ├─ unit/world/             fishing, farming, cards, residents
+│  └─ render/                 fishing, farming, cards, residents 등
 ├─ tools/                     빌드·검수·작업 도구
 │  ├─ test-plan/              재귀 탐색·의존성 그래프·검사 선택
 │  └─ atelier/                Blender 에셋 제작·내보내기
