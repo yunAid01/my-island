@@ -5,6 +5,7 @@ import {harbor,span,rise} from '../world/harbor.ts'
 import type {Avatar} from '../world/avatar.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {watercraftModel} from './watercraft-model.ts'
+import {boatPhoto,developBoatPhotos} from './watercraft-photo.ts'
 import {friend} from './friends.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {dressPlayer} from './player-clothes.ts'
@@ -15,13 +16,6 @@ type Host={
  state:()=>Wallet,save:()=>boolean,locked:()=>boolean,reset:()=>void,notice:(text:string)=>void,
  canLaunch:()=>boolean,role:()=>number,avatar:()=>Avatar|undefined,wearing:()=>number,hat:()=>number|undefined,leave?:()=>void
 }
-const icons:Record<Watercraft,string>={
- raft:'<path d="M6 31L58 31L55 38H9Z" fill="#a47745"/><path d="M12 29L12 38M22 29V38M32 29V38M42 29V38M52 29V38" stroke="#f2c38d"/><path d="M12 9L51 29M16 5L13 16" stroke="#8b6541" stroke-width="4"/><path d="M25 30V21H38V30" fill="#e4bb73"/>',
- banana:'<path d="M8 17Q5 32 21 34H45Q60 29 57 12L47 18Q42 24 22 24L16 13Z" fill="#ffcf42"/><path d="M22 26V32M33 26V32M44 26V32" stroke="#22818a" stroke-width="3"/>',
- motorboat:'<path d="M5 26H57L62 20L55 35H11Z" fill="#399eaa"/><path d="M15 25H43V19H31L27 13H20Z" fill="#fff1d6"/><path d="M35 21L38 13H45L48 24" fill="#a7d9e5"/><path d="M6 25V34H2" stroke="#254b59" stroke-width="4"/>',
- yacht:'<path d="M4 29H61L54 38H11Z" fill="#4e99b7"/><path d="M16 28V14H40L48 28Z" fill="#fff3dd"/><path d="M20 17H37L42 23H20Z" fill="#98d2e0"/><path d="M29 13V4H43V8H29" fill="#efb344"/><path d="M47 27V21H55V27" stroke="#496c77"/>'
-}
-const icon=(id:Watercraft)=>'<svg viewBox="0 0 64 44" fill="none" stroke="#31515a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[id]+'</svg>'
 const desc={raft:'노를 저어 천천히 바다를 한 바퀴',banana:'견인선에 이어진 통통 튀는 물놀이 보트',motorboat:'빠른 가속과 기민한 조종',yacht:'넓은 선실과 갑판, 가장 빠른 바다 산책'}
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
 const cylinder=new T.CylinderGeometry(1,1,1,12)
@@ -118,28 +112,34 @@ export function watercraftRide(host:Host){
  const panel=document.createElement('dialog')
  panel.id='watercraftShop';panel.setAttribute('aria-label','파도 보트 클럽')
  panel.innerHTML=`<style>
- #watercraftShop{width:min(445px,92vw);max-height:90dvh;overflow:auto;padding:16px;border:3px solid #fff7df;border-radius:24px;background:#fff7e2;color:#31555a;box-shadow:0 12px 45px #123f5244}
- #watercraftShop::backdrop{background:#173c4c8c}
- #watercraftShop .top{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff7e2;padding:5px 0;z-index:1}
- #watercraftShop h2{font-size:20px;margin:0}
- #watercraftShop output{font-size:13px;font-weight:700;color:#32665d}
- #watercraftShop section{display:flex;gap:8px;align-items:center;border:1px solid #e4d6b4;background:#fffdf5;border-radius:15px;padding:9px;margin-top:8px}
- #watercraftShop section.selected{border-color:#73bfb2;background:#ddf1e9}
- #watercraftShop svg{width:55px;flex:none}#watercraftShop section div{flex:1;min-width:0}#watercraftShop small{display:block;line-height:1.45;font-size:12px}
- #watercraftShop button{min-height:42px;font-size:13px;padding:9px 12px;background:#1c756e;color:white;border-radius:12px}
- #watercraftShop button:disabled{background:#e7dec9;color:#786e5f;font-size:12px}
- #watercraftShop [data-close]{background:#e9dbc0;color:#415057}
- #watercraftShop [data-launch]{width:100%;margin-top:10px;font-size:15px}
- #watercraftShop p{font-size:13px;line-height:1.55;margin:8px 0}
+ #watercraftShop{width:min(720px,94vw);max-height:92dvh;overflow:auto;padding:22px 26px 24px}
+ #watercraftShop .top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+ #watercraftShop h2{font-size:23px;margin:0;flex:1}
+ #watercraftShop output{font-size:15px;font-weight:800;background:#ffd66b;padding:8px 15px;border-radius:14px}
+ #watercraftShop .watercraft-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+ #watercraftShop section{position:relative;display:flex;flex-direction:column;background:#fffdf4;border-radius:20px;padding:10px;box-shadow:0 3px 0 #e8d9b4}
+ #watercraftShop section.selected{box-shadow:0 0 0 4px #ffd66b,0 7px 0 #e0b23f}
+ #watercraftShop figure{margin:0;aspect-ratio:5/4;border-radius:14px;overflow:hidden;background:linear-gradient(#cdeff0 54%,#5fbfc4 54%,#3fa7b1)}
+ #watercraftShop img{display:block;width:100%;height:100%;object-fit:contain}
+ #watercraftShop section.later img{filter:saturate(.75);opacity:.88}
+ #watercraftShop strong{margin:9px 4px 2px;font-size:16px}
+ #watercraftShop small{flex:1;margin:0 4px 9px;line-height:1.45;font-size:12.5px;color:#7d6751;word-break:keep-all}
+ #watercraftShop .pace{display:flex;gap:3px;margin:0 4px 8px}#watercraftShop .pace i{flex:1;height:7px;border-radius:4px;background:#eee2c4}#watercraftShop .pace i.on{background:#35a08f}
+ #watercraftShop button{min-height:44px;font-size:14px;font-weight:800;padding:9px 12px;background:#1f7d69;color:#fffbe8;border-radius:14px;box-shadow:0 3px 0 #2a1d162e;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
+ #watercraftShop button:active{transform:translateY(2px) scale(.98)}
+ #watercraftShop button:disabled{background:#eee4cb;color:#8a7763;box-shadow:none}
+ #watercraftShop [data-close]{background:#f3ead0;color:#5f4636}
+ #watercraftShop [data-launch]{display:block;width:min(340px,100%);margin:4px auto 0;font-size:17px;min-height:50px}
+ #watercraftShop p{font-size:14px;line-height:1.55;margin:0;color:#7d6751}
  #game.watercraft-open.indoors .roomPlay{display:none}
  #game.watercraft-open #use,#game.watercraft-open #crew,#game.watercraft-open #pocketMap{display:none}
  #watercraftHud{position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));width:min(430px,92vw);z-index:15;pointer-events:none}
- #watercraftHud .water-banner{background:#fff7e3e8;color:#34545a;padding:9px 12px;border:2px solid #e8cb8c;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 5px 15px #28445544}
+ #watercraftHud .water-banner{background:#fffaea;color:#5f4636;padding:10px 12px 10px 18px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 0 #d8c096,0 10px 20px #28445533}
  #watercraftHud b{font-size:15px}#watercraftHud small{display:block;font-size:12px}
- #watercraftHud button{pointer-events:auto;padding:8px 12px;background:#176d70;color:#fff;min-height:42px;font-size:13px;white-space:nowrap}
+ #watercraftHud button{pointer-events:auto;padding:8px 14px;background:#1f7d69;color:#fffbe8;border-radius:13px;box-shadow:0 3px 0 #2a1d162e;min-height:42px;font-size:13px;white-space:nowrap}
  #watercraftHud[hidden]{display:none}
- @media(max-width:420px){#watercraftShop section svg{width:38px}#watercraftShop section button{padding:7px 8px}}
- </style><div class="top"><h2>파도 보트 클럽</h2><output></output><button data-close>닫기</button></div><p>뗏목은 언제나 무료! 순서대로 구입하면 내 보트가 되고, 언제든 다시 타요.</p><div class="watercraft-list"></div><button data-launch>바다 산책 시작</button><p>부표 안에서 자유롭게 조종하고 언제든 항구로 돌아와요.</p>`
+ @media(max-width:620px){#watercraftShop{padding:16px 14px 18px}#watercraftShop h2{font-size:19px}#watercraftShop output{font-size:13px;padding:7px 11px}#watercraftShop .watercraft-list{grid-template-columns:1fr 1fr;gap:9px}#watercraftShop section{padding:7px}#watercraftShop small{font-size:12px}#watercraftShop strong{font-size:15px}}
+ </style><div class="top"><h2>파도 보트 클럽</h2><output></output><button data-close>닫기</button></div><p>뗏목부터 차례로 키워 가요. 장만한 배는 항구에 매여 있고 언제든 다시 타요.</p><div class="watercraft-list"></div><button data-launch>바다 산책 시작</button>`
  document.body.append(panel)
  const list=panel.querySelector<HTMLElement>('.watercraft-list')!,wallet=panel.querySelector('output')!,launch=panel.querySelector<HTMLButtonElement>('[data-launch]')!
  const hud=document.createElement('div');hud.id='watercraftHud';hud.hidden=true
@@ -167,8 +167,9 @@ export function watercraftRide(host:Host){
   list.replaceChildren()
   for(const kind of craftOrder){
    const spec=watercraft[kind],owned=ownsWatercraft(state,kind),allowed=canBuyWatercraft(state,kind)
-   const row=document.createElement('section');row.classList.toggle('selected',kind===equipped)
-   row.innerHTML=icon(kind)+'<div><strong>'+spec.name+'</strong><small>'+desc[kind]+' · 최대 '+spec.speed+' m/s</small></div>'
+   const row=document.createElement('section');row.classList.toggle('selected',kind===equipped);row.classList.toggle('later',!owned&&!allowed)
+   row.innerHTML='<figure><img alt="" data-photo="'+kind+'"></figure><strong>'+spec.name+'</strong><small>'+desc[kind]+'</small><div class="pace" role="img" aria-label="최고 속도 초속 '+spec.speed+'미터">'+[2,5,8,11,12.5].map(n=>'<i'+(spec.speed>n?' class="on"':'')+'></i>').join('')+'</div>'
+   const print=boatPhoto(kind);if(print)row.querySelector('img')!.src=print
    const b=document.createElement('button')
    b.dataset.craft=kind
    b.textContent=kind===equipped?'선택 중':owned?'선택':allowed?miles(spec.price)+' 구매':miles(spec.price)
@@ -183,6 +184,7 @@ export function watercraftRide(host:Host){
  function show(){
   if(active||panel.open||!host.canLaunch())return
   host.reset();refresh();panel.showModal()
+  developBoatPhotos((kind,url)=>panel.querySelector<HTMLImageElement>('[data-photo='+kind+']')?.setAttribute('src',url))
  }
  function close(){if(panel.open)panel.close();host.reset()}
  panel.querySelector<HTMLButtonElement>('[data-close]')!.onclick=close
@@ -237,12 +239,12 @@ export function watercraftRide(host:Host){
    if(w.mesh.visible){w.mesh.position.y=watercraftSwell(w.mesh.position.x,w.mesh.position.z,t)+.055;w.mesh.scale.setScalar(.7+age*.83);w.mesh.material.opacity=.55*(1-age/1.8)}
   }
   const aspect=Math.max(.35,renderer.domElement.clientWidth/Math.max(1,renderer.domElement.clientHeight))
-  const dist=aspect<.85?1.25:1
+  const tall=id==='yacht'?1.24:1,dist=(aspect<.85?1.25:1)*tall
   camera.aspect=aspect
   camera.position.x=T.MathUtils.damp(camera.position.x,px+7*dist,8,dt)
   camera.position.y=T.MathUtils.damp(camera.position.y,10*dist,8,dt)
   camera.position.z=T.MathUtils.damp(camera.position.z,pz+13*dist,8,dt)
-  camera.lookAt(px,0,pz);camera.updateProjectionMatrix()
+  camera.lookAt(px,id==='yacht'?1.7:0,pz);camera.updateProjectionMatrix()
   label.textContent=watercraft[id].name+' · '+speed.toFixed(1)+' m/s'
   renderer.render(stage.scene,camera)
   return true

@@ -8,6 +8,7 @@ import {createServer} from 'node:http'
 const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
  import {watercraftRide} from './src/render/watercraft-ride.ts'
+ import {uiFeel} from './src/render/ui-feel.ts'
  import {selectGuestStorage} from './src/render/island-storage.ts'
  selectGuestStorage(0)
  const home={miles:3000}
@@ -28,7 +29,7 @@ await mkdir('.local-only',{recursive:true})
 let browser
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
- for(const [width,height] of [[1280,720],[390,844]]){
+ for(const [width,height] of [[1280,720],[390,844]].filter(([w])=>!process.argv[2]||w===+process.argv[2])){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
@@ -48,6 +49,8 @@ try{
   }
   await open()
   assert.ok(await page.locator('[data-craft=yacht]').isDisabled())
+  await page.waitForFunction(()=>[...document.querySelectorAll('#watercraftShop img')].every(i=>i.naturalWidth>0),undefined,{timeout:20000})
+  await page.screenshot({path:'.local-only/watercraft-shop-'+width+'.png'})
   await ride('raft')
   for(const id of ['banana','motorboat','yacht']){
    await open();await page.locator('[data-craft='+id+']').click()

@@ -29,6 +29,7 @@ import {fishingStoreExterior} from './render/fishing-store.ts'
 import {waterparkReserved,waterparkSwimming,nearWaterparkSlide,waterparkRide,inSwimPose,inSlidePose,waterparkPools} from './world/waterpark.ts'
 import {waterparkFrame} from './render/waterpark.ts'
 import {watercraftRide,watercraftSign} from './render/watercraft-ride.ts'
+import {watercraftMooring} from './render/watercraft-mooring.ts'
 import {nearWatercraft} from './world/watercraft-site.ts'
 import {nearSupplies} from './world/shop-crew.ts'
 import {stationBlocked,nearStation,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
@@ -408,6 +409,7 @@ const kiosk=provisions({home:studio.state,locked:()=>!!profile?.locked(),save:st
   skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}
  }
 })
+const moor=watercraftMooring(home,studio.state)
 const boats=watercraftRide({leave:()=>gearShop.exit(),state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),reset,notice,
  canLaunch:()=>gearShop.shop()==='boats'||tour.trip.where()==='home'&&!flume.busy()&&!gearShop.inside()&&!room.inside()&&!fair.open()&&!city.open()&&!tour.trip.busy()&&!tour.visible()&&!walks.busy()&&!angler.busy()&&!studio.working()&&nearWatercraft(players[active].root.position.x,players[active].root.position.z),
  role:()=>live?role:active,avatar:()=>choices.get(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active)})
@@ -693,7 +695,7 @@ function frame(){
  }
  jobs.lights(home.visible&&!tour.visible()&&!tour.trip.busy(),t,me.position)
  const walked=walks.step(elapsed)
- if(home.visible){water(worldTime);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
+ if(home.visible){water(worldTime);moor(worldTime,me.position);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
   pathLamp(wallTime,me.position)
