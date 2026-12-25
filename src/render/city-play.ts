@@ -92,8 +92,24 @@ export function cityPlayView(scene:T.Scene,game:CityPlay){
   const star=new T.Mesh(new T.OctahedronGeometry(.15),new T.MeshBasicMaterial({color:gold}));dizziness.add(star)
  }
  const crateModel=kit();crateModel.geo(soft,0xe6bd83,0,.37,0,.74,.74,.74)
- crateModel.box(cream,0,.38,.38,.36,.68,.04);crateModel.box(cream,0,.75,0,.36,.03,.74)
- const crate=crateModel.mesh('city-cardboard-box',material)
+ // Folding paper playhouses, not actual city buildings. Retain the same footprint.
+ crateModel.box(coral,0,.70,0,.76,.13,.76)
+ crateModel.box(cream,0,.66,.38,.67,.075,.025)
+ crateModel.box(0x97674d,0,.17,.38,.19,.33,.035)
+ crateModel.box(gold,.055,.17,.404,.035,.035,.02)
+ for(const x of [-.21,.21]){
+  crateModel.box(cream,x,.45,.38,.21,.23,.03)
+  crateModel.box(blue,x,.45,.4,.155,.17,.015)
+  crateModel.box(cream,x,.45,.411,.025,.17,.014)
+  crateModel.box(cream,x,.45,.411,.155,.025,.014)
+ }
+ for(const side of [-1,1]){
+  crateModel.box(cream,side*.38,.45,0,.025,.27,.39)
+  crateModel.box(blue,side*.4,.45,0,.025,.21,.33)
+  crateModel.box(cream,side*.416,.45,0,.017,.21,.025)
+ }
+ crateModel.box(cream,0,.78,0,.18,.025,.72)
+ const crate=crateModel.mesh('city-cardboard-playhouse',material)
  const boxes=game.boxes.map(p=>{const m=crate.clone();m.position.set(p.x,.08,p.z);scene.add(m);return m})
  const scraps=game.boxes.map(p=>{
   const group=new T.Group();group.position.set(p.x,.16,p.z)

@@ -117,7 +117,7 @@ export class CityPlay{
   const next={x:car.x+dx*speed,z:car.z+dz*speed}
   if(can(next,yaw)){car.x=next.x;car.z=next.z;car.yaw=yaw}
   // Toy crates are bits of scenery, not buildings or people. They pop back.
-  if(car.id==='tank')for(const b of this.boxes)if(!b.broken&&gap(b,car)<2.1){b.broken=12;this.heat(1);this.message='퐁! 종이 상자가 색종이로 흩어졌어요. 장난 별 +1'}
+  if(car.id==='tank')for(const b of this.boxes)if(!b.broken&&gap(b,car)<2.1){b.broken=12;this.heat(1);this.message='퐁! 종이 모형 건물이 색종이로 흩어졌어요. 장난 별 +1'}
   return {x:car.x,z:car.z}
  }
  tick(p:Point,dt:number){
