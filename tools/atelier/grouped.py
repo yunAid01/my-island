@@ -3,7 +3,7 @@ import base64
 import json
 import struct
 import zlib
-from pack import compact_deflate
+from pack import compact_deflate, delta
 
 MAX_GROUP = 256000
 
@@ -63,3 +63,23 @@ def read_grouped(file):
         packed += raw[start:start+2*size]
         result[name] = '~'+base64.b64encode(compact_deflate(packed)).decode()
     return result
+
+def write_monsters(file, assets):
+    """Group similar moulds by coordinate columns and exact index deltas."""
+    rows = []
+    for raw in assets.values():
+        n = struct.unpack_from('<H',raw)[0]
+        end = 2+3*n
+        size = (len(raw)-end)//2
+        row = [struct.pack('<HI',n,size)]
+        for c in range(3):
+            col = raw[2+c:end:3]
+            row.append(bytes((v-(col[i-1] if i else 0))&255 for i,v in enumerate(col)))
+        row.append(delta(struct.unpack('<%dH'%size,raw[end:])))
+        rows.append(row)
+    code = base64.b64encode(compact_deflate(bytes([len(rows)])+
+            b''.join(b''.join(col) for col in zip(*rows)))).decode()
+    file.write_text('// Blender: tools/atelier/monster.py, grouped original moulds.\n'
+                    +'export const monsterPacked="'+code+'"\n'
+                    +'export const moulds='+json.dumps({k:i for i,k in enumerate(assets)},indent=1)
+                    +' as const\n',encoding='utf8')

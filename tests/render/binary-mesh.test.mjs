@@ -59,14 +59,11 @@ test('all original model payloads retain exact decoded bytes and quantized coord
  const {teatime}=await import('../../src/render/teatime-data.ts')
  const {parkProps}=await import('../../src/render/park-props-data.ts')
  const {moulds}=await import('../../src/render/monster-data.ts')
+ const {decodeMonster}=await import('../../src/render/monster-binary.ts')
  const {faunaData}=await import('../../src/render/fauna-data.ts')
  const {patterns}=await import('../../src/render/patterns.ts')
  const {fishForms}=await import('../../src/render/fish-forms.ts')
- const {unzlibSync}=await import('three/examples/jsm/libs/fflate.module.js')
  const legacy=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
- for(const payload of Object.values(moulds)){
-  assert.deepEqual(decodeZlib(payload),unzlibSync(legacy(payload)))
- }
  for(const [name,payload] of Object.entries({...enamel,...holiday,...meadow,...solstice,...teatime,...parkProps})){
   const bytes=typeof payload==='string'?decodeMesh(payload):decodeAtelierGroup(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n
   if(typeof payload==='string')assert.equal(payload[0],'~',name);assert.equal(bytes.length,end+2*size,name)
@@ -77,7 +74,7 @@ test('all original model payloads retain exact decoded bytes and quantized coord
   assert.deepEqual(decodeBase64(payload),legacy(payload))
  }
  for(const payload of Object.values(moulds)){
-  const bytes=decodeZlib(payload),view=byteView(bytes),n=view.getUint16(0,true)*3
+  const bytes=decodeMonster(payload),view=byteView(bytes),n=view.getUint16(0,true)*3
   assert.deepEqual(unpackSignedBytes(bytes,2,n),Float32Array.from(bytes.subarray(2,2+n),x=>x/127-1))
   const count=(bytes.length-n-2)/2
   assert.deepEqual(readUint16Array(view,2+n,count),Uint16Array.from({length:count},(_,i)=>view.getUint16(2+n+i*2,true)))
