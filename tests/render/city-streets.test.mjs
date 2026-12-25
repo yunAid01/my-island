@@ -1,0 +1,77 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Box3,Scene,Mesh,InstancedMesh,Fog} from 'three'
+
+function stubCanvas(t){
+ const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true}})
+ const original=globalThis.document
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})}
+ t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document})
+}
+
+test('street vehicles are modelled at the size the traffic rules drive them',async t=>{
+ stubCanvas(t)
+ const {vehicleModel}=await import('../../src/render/city-vehicles.ts')
+ const {cityFleet}=await import('../../src/world/city-traffic.ts')
+ for(const kind of new Set(cityFleet.map(v=>v.kind))){
+  const spec=cityFleet.find(v=>v.kind===kind),m=vehicleModel(kind)
+  m.geometry.computeBoundingBox();const b=m.geometry.boundingBox
+  const length=b.max.z-b.min.z,width=b.max.x-b.min.x
+  assert.ok(Math.abs(length-spec.length)<.25,kind+' length '+length.toFixed(2))
+  assert.ok(width<=spec.width+.45&&width>spec.width-.1,kind+' width with mirrors '+width.toFixed(2))
+  assert.ok(Math.abs(b.max.y-m.height)<.45,kind+' height '+b.max.y.toFixed(2))
+  // Wheels sit in the arches and the body clears the road.
+  assert.ok(b.min.y>.2,kind+' ground clearance')
+  assert.ok(m.axles.every(z=>Math.abs(z)<length/2-.5)&&m.wheel>.3)
+ }
+})
+
+test('only vehicles out of the tunnels are drawn, braking ones light their tail lamps',async t=>{
+ stubCanvas(t)
+ const {cityFleetView}=await import('../../src/render/city-vehicles.ts')
+ const {cityFleet,vehicleAt,trafficLap}=await import('../../src/world/city-traffic.ts')
+ const s=new Scene(),f=cityFleetView(s)
+ const bodies=[];f.root.traverse(m=>{if(m instanceof InstancedMesh&&m.name.startsWith('city-fleet-')&&!/wheels|shade/.test(m.name))bodies.push(m)})
+ const wheels=f.root.getObjectByName('city-fleet-wheels')
+ let sawBrake=false
+ for(let t=0;t<trafficLap;t+=3.7){
+  f.tick(t)
+  const visible=cityFleet.filter((_,i)=>vehicleAt(t,i).visible).length
+  assert.equal(bodies.reduce((a,m)=>a+m.count,0),visible)
+  assert.equal(wheels.count,visible*4)
+  for(const m of bodies){const b=m.geometry.getAttribute('brake');for(let i=0;i<m.count;i++)if(b.getX(i)===1)sawBrake=true}
+ }
+ assert.ok(sawBrake)
+ assert.ok(bodies.length<=5,'one draw per model')
+})
+
+test('streets: signals follow the controller, signs share one face sheet, sidewalks stay off buildings',async t=>{
+ stubCanvas(t)
+ const {cityDistrict}=await import('../../src/render/city-district.ts')
+ const {cityBlocks}=await import('../../src/world/city-district.ts')
+ const {signalAt}=await import('../../src/world/city-traffic.ts')
+ const s=new Scene(),d=cityDistrict(s)
+ const lenses=d.root.getObjectByName('city-signal-lenses')
+ assert.ok(lenses&&lenses.geometry.getAttribute('sig')&&lenses.geometry.getAttribute('slot'))
+ const meshes=[];d.root.traverse(m=>{if(m instanceof Mesh)meshes.push(m)})
+ assert.equal(meshes.filter(m=>m.name==='city-sign-faces').length,1)
+ let state
+ lenses.material.onBeforeCompile({uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>'})
+ const probe={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>'}
+ lenses.material.onBeforeCompile(probe);state=probe.uniforms.sigState.value
+ for(const time of [1,16,20,28]){
+  d.tick(time)
+  assert.equal(state[0],{red:0,yellow:1,green:2}[signalAt(time,'avenue','main')],'avenue main at '+time)
+  assert.equal(state[1],{red:0,yellow:1,green:2}[signalAt(time,'avenue','side')],'avenue side at '+time)
+ }
+ const walks=d.root.getObjectByName('city-sidewalk-blocks');walks.geometry.computeBoundingBox()
+ assert.ok(Math.abs(walks.geometry.boundingBox.max.y-.135)<.001)
+ const pos=walks.geometry.getAttribute('position')
+ for(let i=0;i<pos.count;i+=3){
+  const x=pos.getX(i),z=pos.getZ(i)
+  assert.ok(!cityBlocks.some(b=>Math.abs(x-b.x)<b.w/2-.05&&Math.abs(z-b.z)<b.d/2-.05),'sidewalk corner inside a building at '+x.toFixed(1)+','+z.toFixed(1))
+ }
+ assert.ok(s.getObjectByName('city-sky'))
+ assert.ok(s.fog instanceof Fog)
+ assert.ok(d.root.getObjectByName('city-sea')&&d.root.getObjectByName('city-skyline'))
+})

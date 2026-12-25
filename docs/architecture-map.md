@@ -46,6 +46,7 @@
 | 가구 | src/world/{furniture,room-decor,house-plan}.ts, furniture-stock.js | src/render/{room-editor,room-shelf,furniture-ledger,room-furnishings,indoor-play,appliances}.ts | tests/furniture.test.mjs, tests/render/{room-decor,room-shelf,room-activities}.test.mjs |
 | 주민·보따 | src/world/{resident-life,neighbor-walk,botta-village,park-social}.ts | src/render/{neighbors,botta,park-parade,park-festival}.ts | tests/{resident-life,botta-village,park-social}.test.mjs |
 | 꾸버랜드 | src/world/{theme-park,park-social,park-pet-play}.ts | src/render/{theme-park,park-festival,park-parade,park-panel}.ts | tools/fair-check.mjs, tools/ride-check.mjs |
+| 미래도시·교통 | src/world/{city,city-district,city-traffic}.ts | src/render/{city,city-district,city-streets,city-vehicles,city-sky,city-buildings,city-train,city-journey}.ts | tests/{city,city-traffic}.test.mjs, tests/render/{city-district,city-streets}.test.mjs |
 | 원정·몬스터 | src/world/{islands,terrain,journey,field-monsters,field-spawns}.ts | src/render/{atlas,land,monster,errands}.ts | tests/field-monsters.test.mjs, tools/portal-check.mjs |
 | 시간대·화질·모델 | src/world/sunlight.ts, src/app/render-context.ts | src/render/{daylight,graphics-quality,scenery-pass,binary-mesh,atelier}.ts | tests/render/, tools/atelier/export.py |
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/{profile,garden-sync}.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |

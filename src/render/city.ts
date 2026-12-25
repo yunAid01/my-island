@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,trafficAt,railAt} from '../world/city.ts'
+import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,railAt} from '../world/city.ts'
 import {stationWorksite} from './station-worksite.ts'
 import {commuterTerminal} from './station-terminal.ts'
 import {guestStyle} from './guest-style.ts'
@@ -12,7 +12,8 @@ import type {Pose} from '../world/pair.ts'
 import {cityRail,districtAt,cityStory,CityTour,stopNear,cameraView,type StopId} from '../world/city-district.ts'
 import {cityDistrict} from './city-district.ts'
 import {cityJourney,journeySeconds} from './city-journey.ts'
-import {cityTrain,cityCar} from './city-train.ts'
+import {cityTrain} from './city-train.ts'
+import {cityFleetView} from './city-vehicles.ts'
 import {cityResidents} from './city-residents.ts'
 import {cutawayView} from './city-kit.ts'
 
@@ -66,15 +67,14 @@ export function countryStation(home:T.Scene){
 
 function cityScene(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.1,260)
- scene.background=new T.Color(0xb6e5ef)
- scene.fog=new T.Fog(0xb6e5ef,80,190)
+ // Sky dome, haze and sea come with the district (city-sky.ts).
  const sky=new T.HemisphereLight(0xfff7e7,0xb6c9de,2.05),sun=new T.DirectionalLight(0xffead5,2.2)
  sun.position.set(-15,30,18);scene.add(sky,sun)
  // The district (streets, buildings, garden, promenade and station viaduct)
  // is built in city-district.ts from the same footprints the rules use.
  const district=cityDistrict(scene)
  const rail=cityTrain(4);rail.position.set(0,3.42,cityRail.z);scene.add(rail)
- const cars=[0xef966a,0x5cb2af,0xfbd17c,0x7394c0,0xea8996,0xefe9d8].map((c,i)=>{const m=cityCar(c,i===2);scene.add(m);return m})
+ const cars=cityFleetView(scene)
  const actors=new Map<number,ReturnType<typeof friend>>()
  const person=(role:number)=>{
   if(!actors.has(role)){const actor=friend(scene,role%2===1);if(role===2||role===3)guestStyle(actor.root,role);actors.set(role,actor)}
@@ -160,7 +160,7 @@ export function cityTour(ctx:Options){
   }
   district.tick(clock)
   rail.position.x=railAt(clock)
-  cars.forEach((c,i)=>{const q=trafficAt(clock,i);c.position.set(q.x,.05,q.z);c.rotation.y=q.yaw})
+  cars.tick(clock)
   const role=ctx.role(),me=person(role)
   if(me.root.parent!==scene){journey.ride();scene.add(me.root);me.root.scale.setScalar(1)}
   actors.forEach(a=>{a.root.visible=false})

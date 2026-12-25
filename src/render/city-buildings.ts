@@ -4,9 +4,10 @@ import type {Block} from '../world/city-district.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
 
 // Each building kind has its own massing, roofline and street front; the
-// windows are a shared facade texture laid out in real bays (1.5 m wide,
-// 1.43 m floors) so a 28 m tower costs the same draw calls as a shop.
-const bay=1.5,floor=1.43,cells=4
+// windows are a shared facade texture laid out in real bays (1.9 m wide,
+// 3.1 m floor to floor, as in Korean offices and flats) so a 28 m tower
+// costs the same draw calls as a shop.
+const bay=1.9,floor=3.1,cells=4
 type Style='grid'|'glass'|'ribbon'|'shutter'
 const ink=0x2f4a5c,trim=0xeef3f1,stone=0xb7bfc2,dark=0x385768,steel=0x93a6b1,glassTint=0x8fd0e6
 
@@ -119,8 +120,8 @@ function office(k:Kit,w:Walls,b:Block,r:()=>number){
  const f=b.face??1,base=1.2
  k.box(stone,b.x,base/2,b.z,b.w+.4,base,b.d+.4)
  walls(w,'ribbon',soften(b.color,.7),b.x,base,b.z,b.w,b.h-base,b.d)
- // Slab edges every two floors and vertical sun fins on the front.
- for(let y=base+floor*2;y<b.h-.5;y+=floor*2)cornice(k,b.x,y,b.z,b.w,b.d,trim,.1,.08)
+ // Slab edges at every floor and vertical sun fins on the front.
+ for(let y=base+floor;y<b.h-.5;y+=floor)cornice(k,b.x,y,b.z,b.w,b.d,trim,.1,.08)
  for(let i=1;i<Math.round(b.w/bay);i+=2)k.box(trim,b.x-b.w/2+i*bay,(b.h+base)/2,b.z+f*(b.d/2+.18),.12,b.h-base,.36)
  cornice(k,b.x,b.h,b.z,b.w,b.d,dark,.34,.16)
  k.box(0x7fb4cc,b.x,1.6,b.z+f*(b.d/2+.05),b.w*.6,2.2,.06)
@@ -140,12 +141,13 @@ function apartment(k:Kit,w:Walls,b:Block,r:()=>number){
  cornice(k,b.x,lobby,b.z,b.w,b.d,trim,.18,.1)
  // Balconies: slab, glass rail with a top rail, and a planter on alternate bays.
  const bays=Math.floor(b.w/(bay*2))
- for(let y=lobby+floor;y<b.h-.6;y+=floor)for(let i=0;i<bays;i++){
-  const x=b.x-b.w/2+bay+i*bay*2,z=b.z+f*(b.d/2+.45)
-  k.box(trim,x,y-.62,z,bay*1.6,.12,.9)
-  k.box(0xbfe3ee,x,y-.3,z+f*.42,bay*1.6,.5,.04)
-  k.box(steel,x,y-.04,z+f*.43,bay*1.62,.05,.06)
-  if((i+Math.round(y))%2===0)k.box(0x5f9e5a,x+.5,y-.45,z+f*.25,.6,.22,.22)
+ // Each slab at its floor line, a 1.1 m guard rail on top of it.
+ for(let y=lobby+floor;y<b.h-1.2;y+=floor)for(let i=0;i<bays;i++){
+  const x=b.x-b.w/2+bay+i*bay*2,z=b.z+f*(b.d/2+.6)
+  k.box(trim,x,y+.06,z,bay*1.7,.14,1.2)
+  k.box(0xbfe3ee,x,y+.6,z+f*.56,bay*1.7,.95,.04)
+  k.box(steel,x,y+1.1,z+f*.57,bay*1.72,.06,.07)
+  if((i+Math.round(y))%2===0)k.box(0x5f9e5a,x+.5,y+.28,z+f*.35,.7,.3,.26)
  }
  cornice(k,b.x,b.h,b.z,b.w,b.d,dark,.3,.14)
  k.box(0x7fb4cc,b.x,1.3,b.z+f*(b.d/2+.05),3.2,2,.06)

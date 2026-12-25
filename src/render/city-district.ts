@@ -3,39 +3,16 @@ import {spray,waterSheet} from './vfx.ts'
 import {cityBlocks,cityBounds,cityStation,cityPlaza,cityPlazaFountain,cityLake,cityBridge,cityLookout,cityRoads,cityRail} from '../world/city-district.ts'
 import {cityBuildings} from './city-buildings.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
+import {cityStreets} from './city-streets.ts'
+import {busStopX} from '../world/city-traffic.ts'
+import {citySky,citySea,cityBackdrop} from './city-sky.ts'
 
 // The walkable 미래도시: streets, plaza, market lane, sky garden, seaside
 // promenade, the station hall on its viaduct and a skyline beyond the edges.
 const {sin,cos,PI}=Math
-const ink=0x2f4a5c,trim=0xeef3f1,stone=0xc9c3b6,paving=0xdcd6cb,asphalt=0x5b6876,curb=0xe8e4dc
+const ink=0x2f4a5c,trim=0xeef3f1,stone=0xc9c3b6,paving=0xdcd6cb
 const lawn=0x9cc98a,deepLawn=0x86bb78,wood=0x9a6a48,leaf=0x4f9b62,water=0x6cc6d6
 
-function road(k:Kit,x:number,z:number,w:number,d:number,alongX:boolean){
- k.box(asphalt,x,.025,z,w,.05,d)
- for(const s of [-1,1]){
-  if(alongX)k.box(curb,x,.08,z+s*(d/2+.15),w,.16,.3);else k.box(curb,x+s*(w/2+.15),.08,z,.3,.16,d)
-  if(alongX)k.box(0xf4f1ea,x,.052,z+s*(d/2-.35),w,.006,.12);else k.box(0xf4f1ea,x+s*(w/2-.35),.052,z,.12,.006,d)
- }
- const len=alongX?w:d
- for(let u=-len/2+1;u<len/2;u+=3){
-  if(alongX)k.box(0xffd36a,x+u,.053,z,1.4,.006,.12);else k.box(0xffd36a,x,.053,z+u,.12,.006,1.4)
- }
-}
-function crossing(k:Kit,x:number,z:number,alongX:boolean,width=6){
- for(let i=0;i<7;i++){
-  const o=(i-3)*.8
-  if(alongX)k.box(0xfaf7ef,x+o,.056,z,.45,.008,width-.8);else k.box(0xfaf7ef,x,.056,z+o,width-.8,.008,.45)
- }
-}
-function lamp(k:Kit,x:number,z:number,reach:number,ry=0){
- k.box(stone,x,.2,z,.42,.2,.42)
- k.cyl(ink,x,.55,z,.16,.5,8)
- k.cyl(ink,x,2.1,z,.08,3.1,8,.7)
- const ax=sin(ry)*reach,az=cos(ry)*reach
- k.box(ink,x+ax*.5,3.55,z+az*.5,Math.abs(ax)+.07,.07,Math.abs(az)+.07)
- k.box(ink,x+ax,3.5,z+az,.44,.08,.44)
- k.box(0xffe7a6,x+ax,3.38,z+az,.34,.16,.34)
-}
 function globeLamp(k:Kit,x:number,z:number){
  k.cyl(ink,x,.25,z,.2,.5,8);k.cyl(ink,x,1.7,z,.07,2.6,8)
  for(const s of [-1,1])k.box(ink,x+s*.35,3,z,.7,.06,.06)
@@ -161,15 +138,7 @@ function ground(k:Kit,shade:Blob[]){
  k.box(paving,cx,-.5,cz-12,(maxX-minX)+70,1,(maxZ-minZ)+40)
  k.box(0xb9b2a4,cx,-.7,maxZ+.9,(maxX-minX)+70,1.6,.6)
  k.box(deepLawn,cx,-.52,minZ-40,(maxX-minX)+70,1,50)
- // Roads: the avenue, the south street and the north-south spine.
- road(k,0,cityRoads.avenue,(maxX-minX)+70,cityRoads.half*2,true)
- road(k,0,cityRoads.street,(maxX-minX)+70,4,true)
- const north=cityRoads.avenue+cityRoads.half+.3,south=cityRoads.street-2.3
- road(k,0,(north+south)/2,cityRoads.half*2,south-north,false)
- road(k,0,(cityRoads.street+2.3+38)/2,cityRoads.half*2,38-cityRoads.street-2.3,false)
- for(const s of [-1,1]){crossing(k,s*6,cityRoads.avenue,true);crossing(k,0,cityRoads.avenue+s*5.2,false)}
- for(const s of [-1,1])crossing(k,s*5.5,cityRoads.street,true,4)
- crossing(k,-14,cityRoads.avenue,true);crossing(k,24,cityRoads.street,true,4)
+ // Roads, sidewalks, signals and signs are laid out in city-streets.ts.
  // Station plaza paving around a tiered fountain.
  plazaPaving(k)
  const {x:fx,z:fz,r:fr}=cityPlazaFountain
@@ -291,46 +260,13 @@ function station(k:Kit,root:T.Object3D,shade:Blob[]){
  k.box(0xffd36a,0,top+.61,vz+2.7,30,.01,.15)
 }
 
-function skyline(k:Kit){
- // Background blocks west and east beyond the walkable edge, and hills.
- const r=(i:number)=>((sin(i*12.9898)*43758.5453)%1+1)%1
- for(let i=0;i<26;i++){
-  const side=i%2?1:-1,x=side*(70+r(i)*30),z=-60+(i>>1)*9,h=8+r(i+3)*26,w=6+r(i+7)*6
-  k.box([0x9fb8cc,0xb8c9d6,0xa9c3c9,0xc2cbd8][i%4]!,x,h/2,z,w,h,w*.8)
-  k.box(0x8ea6b8,x,h+.3,z,w*.6,.6,w*.5)
-  for(let y=2;y<h-1;y+=2.4)k.box(0xe3edf1,x-side*(w/2+.02),y,z,.04,.12,w*.8)
- }
- for(let i=0;i<9;i++)k.ball(0x8fb79a,-110+i*28,-6,-92,20,14,10,10)
-}
-
-function sea(root:T.Object3D){
- const m=new T.MeshStandardMaterial({color:0x4fb2c7,roughness:.2,metalness:.05})
- const plane=new T.Mesh(new T.PlaneGeometry(420,200,1,1),m)
- plane.rotation.x=-PI/2;plane.position.set(0,-.55,cityBounds.maxZ+101);plane.name='city-sea';root.add(plane)
- // 꾸익섬 on the horizon, with a small hill and its own lighthouse.
- const k=kit()
- k.ball(0x7fb07a,-26,-.6,150,26,6,14,14);k.ball(0x9ccd8c,-34,2,148,10,6,8,10)
- k.cyl(0xfaf7ef,-14,3.5,146,.6,4,8);k.ball(0xffe7a6,-14,5.8,146,.6)
- k.ball(0x8fb79a,60,-.6,170,18,4,10,12)
- root.add(k.mesh('city-horizon'))
-}
-
 function streetLife(k:Kit){
  const {avenue,street,half}=cityRoads
- // Lamps and trees in grates on both avenue sidewalks; signals at the spine.
- for(let x=-56;x<=56;x+=12)for(const s of [-1,1]){
-  if(Math.abs(x)<8)continue
-  lamp(k,x,avenue+s*(half+1.1),.6,s>0?PI:0)
-  tree(k,'round',x+6,avenue+s*(half+1.4),.85,true)
- }
- for(let x=-54;x<=54;x+=12)for(const s of [-1,1])lamp(k,x,street+s*3.2,.5,s>0?PI:0)
- for(const [x,z] of [[-3.8,avenue-3.8],[3.8,avenue+3.8],[-3.8,street+2.9],[3.8,street-2.9]] as const){
-  k.cyl(ink,x,1.6,z,.08,3.2,8)
-  k.box(0x2b3a46,x,3.3,z,.36,1,.3)
-  for(let i=0;i<3;i++)k.ball([0xe8585a,0xffd36a,0x6ed38a][i]!,x,3.6-i*.3,z+.16*Math.sign(z),.1,.1,.06,6)
- }
+ // Street trees in grates on both avenue sidewalks, clear of crossings and lights.
+ for(const x of [-71,-49,-27,13,29,49,71])tree(k,'round',x,avenue+half+1.4,.85,true)
+ for(const x of [-82,-60,-40,-17,29,50,72])tree(k,'round',x,avenue-half-1.4,.85,true)
  // Bus shelter on the avenue's north side.
- const bx=-12,bz=avenue-half-1.6
+ const bx=busStopX,bz=avenue-half-1.6
  k.box(trim,bx,2.5,bz,4.4,.12,1.8)
  for(const s of [-1,1])k.box(ink,bx+s*2.1,1.25,bz-.8,.1,2.5,.1)
  k.box(0xbfe3ee,bx,1.3,bz-.85,4.2,2,.04)
@@ -350,15 +286,34 @@ function streetLife(k:Kit){
  for(let i=0;i<5;i++){const x=13+i*.6;k.box(0x93a6b1,x,.45,-36.2,.05,.7,.6);k.box(0x93a6b1,x,.8,-36.2,.05,.05,.6)}
 }
 
+// Surface grain on everything at ground level: fine aggregate in the asphalt
+// and paving, broad weathering blotches, fading out where pixels get coarse.
+function grain<M extends T.Material>(m:M){
+ const cut=m.onBeforeCompile
+ m.onBeforeCompile=(s,r)=>{
+  cut.call(m,s,r)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nfloat grainH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat grainN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(grainH(i),grainH(i+vec2(1,0)),f.x),mix(grainH(i+vec2(0,1)),grainH(i+vec2(1,1)),f.x),f.y);}')
+   .replace('#include <color_fragment>',`#include <color_fragment>
+   if(vCutWorld.y<.2){
+    vec2 p=vCutWorld.xz;float fine=clamp(1.-length(fwidth(p))*9.,0.,1.);
+    float g=(grainH(floor(p*9.))-.5)*.07*fine+(grainN(p*1.3)-.5)*.05+(grainN(p*.17+7.)-.5)*.09;
+    diffuseColor.rgb*=1.+g;
+   }`)
+ }
+ m.customProgramCacheKey=()=>'city-cutaway-grain'
+ return m
+}
+
 export function cityDistrict(scene:T.Scene){
  const root=new T.Group();root.name='city-district';scene.add(root)
  const k=kit()
  const shade:Blob[]=[]
- ground(k,shade);station(k,root,shade);streetLife(k);skyline(k)
- root.add(k.mesh('city-ground',cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))))
+ ground(k,shade);station(k,root,shade);streetLife(k)
+ const streets=cityStreets(k,root)
+ root.add(k.mesh('city-ground',grain(cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78})))))
  root.add(contactShade(shade))
  cityBuildings(root,cityBlocks)
- sea(root)
+ const sky=citySky(scene),water=citySea(root),beyond=cityBackdrop(root)
  // Moving parts: fountain jets, lighthouse beam and the lake sparkle.
  const jets=new T.Group();jets.name='city-fountain-jets';root.add(jets)
  // Water on real arcs (g = 9.8): a crown jet falling back into the upper
@@ -380,6 +335,7 @@ export function cityDistrict(scene:T.Scene){
  const pivot=new T.Group();pivot.position.set(cityLookout.x,9.55,cityLookout.z);pivot.add(beam);root.add(pivot)
  return {root,tick(t:number){
   for(const e of effects)e.time.value=t
+  streets.tick(t);sky.tick(t);water.tick(t);beyond.tick(t)
   sheet.time.value=t;pivot.rotation.y=t*.6
  }}
 }
