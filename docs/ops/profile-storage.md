@@ -4,7 +4,7 @@
 
 ## 운영자 설정
 
-1. 게임과 연결된 Supabase 프로젝트에서 [저장용 마이그레이션](../supabase/migrations/202612200001_island_profiles.sql)을 적용한 뒤 [공동 텃밭 마이그레이션](../supabase/migrations/202612200002_shared_garden.sql)을 적용합니다.
+1. 게임과 연결된 Supabase 프로젝트에서 [저장용 마이그레이션](../../supabase/migrations/202612200001_island_profiles.sql)을 적용한 뒤 [공동 텃밭 마이그레이션](../../supabase/migrations/202612200002_shared_garden.sql)을 적용합니다.
 2. 아래 쿼리를 Supabase SQL Editor에서 먼저 `preview`로 실행합니다. 결과의 `access_key`를 비공개 상태에서 Vercel 환경 변수에 복사합니다. 테이블에는 키의 지문만 남습니다. 같은 환경에 다시 실행하면 기존 키를 교체하지 않고 중복 오류로 중단됩니다.
 3. 프리뷰에서 두 기기의 이어하기를 검증한 뒤 쿼리의 `'preview'`를 `'production'`으로 바꿔 새 키를 발급합니다. 환경별로 키를 분리하고 각 환경에 변수를 설정한 뒤 다시 배포합니다.
 

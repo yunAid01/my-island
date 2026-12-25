@@ -1,0 +1,53 @@
+# 꾸익섬 문서 안내
+
+전체 규칙과 작업 경로의 단일 출발점입니다. 문서를 목적별로 찾되, 새 작업 전 공통 작업 규칙과 기능 구조도를 우선 확인합니다.
+
+- [공통 작업 규칙 (AGENTS.md)](../AGENTS.md)
+- [기능별 구조도 및 검수 명령 (architecture-map.md)](architecture-map.md)
+- [프로젝트 README](../README.md)
+
+## 운영 · 저장
+
+- [배포·운영·복구 절차](ops/release-runbook.md)
+- [기존 프로필·공동 텃밭 저장 설정](ops/profile-storage.md)
+
+## 아트 · 그래픽
+
+- [아트 방향 및 에셋·성능 계약](art/art-direction.md)
+- [그래픽 최종 목표와 실제 장면 비교](art/graphics-goal.md)
+- [화면·모션·마감 검수 체크리스트](art/nintendo-polish-manual.md)
+- [배경 렌더 준비 최적화 및 검수](art/scenery-optimization.md)
+
+## 게임 기획 · 규칙
+
+- [게임 전체 규칙과 생활 기능](design/game.md)
+- [생활·가구 이용 안내](design/island-living.md)
+- [힐링 우선 생활 메커니즘 로드맵](design/cozy-life-roadmap.md)
+- [생활·꾸버랜드 확장 기획](design/life-feedback.md)
+- [꾸익역·미래도시 기능](design/city-journey.md)
+- [복슬이 온라인 카드방 규칙](design/online-cards.md)
+- [꾸버랜드 충돌 및 지면 접촉 규칙](design/park-contact.md)
+- [겨울 생활 콘텐츠](design/winter.md)
+
+## 실험 · 파일럿
+
+- [전망대 지붕 경량 메시 파일럿](pilots/garden-roof-native-pilot.md)
+- [목재 재질 실험](pilots/wood-material-pilot.md)
+- [개인 월드 분리 파일럿(미배포)](pilots/world-isolation-pilot.md)
+
+## 검토 · 화면 검수
+
+- [마감 검수 기록](reviews/finish-look-review.md)
+- [수족관 화면 개선 검수](reviews/aquarium-look-review-2026-12-25.md)
+- [가구점 실내 조형 검수](reviews/showroom-look-review-2026-12-25.md)
+- [생활 기획 통합 검토 기록](reviews/life-design-review-2026-12-25.md)
+- [꾸버랜드 그래픽 개선 검수](reviews/park-polish.md)
+- [전체 영상 레퍼런스 검토](reviews/reference-review-2026-12-25.md)
+- [겨울 영상 레퍼런스 검토](reviews/reference-winter-2026-12-25.md)
+
+## 검수 이미지
+
+- [실제 게임 화면 검수 원본 (review/)](review/) — 기존 문서와 도구가 참조하는 이미지 경로는 유지합니다. reviews/는 문서, review/는 이미지입니다.
+- [PC 게임 화면](play-1100.jpg) · [모바일 게임 화면](play-390.jpg)
+
+파일럿·기획·검수 문서는 운영 배포 완료를 뜻하지 않습니다. 정확한 검수 및 배포 기준은 공통 작업 규칙과 운영 절차를 따릅니다.

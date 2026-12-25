@@ -24,15 +24,15 @@
 
 | 본섬 낮 · PC | 본섬 밤 · PC |
 |---|---|
-| ![본섬 낮](review/graphics-goal/home-day.jpg) | ![본섬 밤](review/graphics-goal/home-night.jpg) |
+| ![본섬 낮](../review/graphics-goal/home-day.jpg) | ![본섬 밤](../review/graphics-goal/home-night.jpg) |
 
 | 용암섬 주민 탄이 · PC | 얼음섬 안내원 눈송 · 모바일 | 가방 · 모바일 |
 |---|---|---|
-| ![용암섬 마을](review/graphics-goal/lava-village.jpg) | ![얼음섬 항구](review/graphics-goal/ice-harbor-mobile.jpg) | ![가방](review/graphics-goal/bag-mobile.jpg) |
+| ![용암섬 마을](../review/graphics-goal/lava-village.jpg) | ![얼음섬 항구](../review/graphics-goal/ice-harbor-mobile.jpg) | ![가방](../review/graphics-goal/bag-mobile.jpg) |
 
 섬마다 다른 고양이 안내원 아홉 마리:
 
-![고양이 안내원](review/graphics-goal/guide-cats.jpg)
+![고양이 안내원](../review/graphics-goal/guide-cats.jpg)
 
 ## 1차 반영 (2026-12-25)
 
@@ -46,12 +46,12 @@
 
 | 낮 | 밤 |
 |---|---|
-| ![낮](review/graphics-goal/step1-home-day.jpg) | ![밤](review/graphics-goal/step1-home-night.jpg) |
-| ![도구 고리](review/graphics-goal/step1-tool-ring.jpg) | ![가방](review/graphics-goal/step1-bag.jpg) |
+| ![낮](../review/graphics-goal/step1-home-day.jpg) | ![밤](../review/graphics-goal/step1-home-night.jpg) |
+| ![도구 고리](../review/graphics-goal/step1-tool-ring.jpg) | ![가방](../review/graphics-goal/step1-bag.jpg) |
 
 | 도구 고리 · 모바일 | 가방 · 모바일 | 섬 길 |
 |---|---|---|
-| ![도구 고리](review/graphics-goal/step1-tool-ring-mobile.jpg) | ![가방](review/graphics-goal/step1-bag-mobile.jpg) | ![용암·얼음·아마존](review/graphics-goal/step1-roads-day.jpg) |
+| ![도구 고리](../review/graphics-goal/step1-tool-ring-mobile.jpg) | ![가방](../review/graphics-goal/step1-bag-mobile.jpg) | ![용암·얼음·아마존](../review/graphics-goal/step1-roads-day.jpg) |
 
 ### 낚시 힘겨루기
 
@@ -59,7 +59,7 @@
 
 | PC | 모바일 |
 |---|---|
-| ![낚시](review/graphics-goal/step1-fishing.jpg) | ![낚시](review/graphics-goal/step1-fishing-mobile.jpg) |
+| ![낚시](../review/graphics-goal/step1-fishing.jpg) | ![낚시](../review/graphics-goal/step1-fishing-mobile.jpg) |
 
 ## 참고 영상 2: 집·상점·마당
 
@@ -78,14 +78,14 @@
 
 | 용암·얼음·아마존·다람쥐 | 사막·심해·달·하늘 (밤) |
 |---|---|
-| ![낮](review/graphics-goal/houses-day.jpg) | ![밤](review/graphics-goal/houses-night.jpg) |
+| ![낮](../review/graphics-goal/houses-day.jpg) | ![밤](../review/graphics-goal/houses-night.jpg) |
 
 꾸익섬과 꾸버랜드의 길은 재질, 폭, 테두리가 제각각이었다. 이제 섬마다 길 전체의 윤곽을 하나로 합친 다음 같은 사암을 깔고 같은 테두리석을 두른다. 새 길은 `stone-path.ts`에 선만 추가하면 갈림길과 끝이 저절로 둥글게 이어진다.
 
 | | 전 | 후 |
 |---|---|---|
-| 꾸익섬 | ![전](review/graphics-goal/roads-home-before.jpg) | ![후](review/graphics-goal/roads-home-after.jpg) |
-| 꾸버랜드 | ![전](review/graphics-goal/roads-park-before.jpg) | ![후](review/graphics-goal/roads-park-after.jpg) |
+| 꾸익섬 | ![전](../review/graphics-goal/roads-home-before.jpg) | ![후](../review/graphics-goal/roads-home-after.jpg) |
+| 꾸버랜드 | ![전](../review/graphics-goal/roads-park-before.jpg) | ![후](../review/graphics-goal/roads-park-after.jpg) |
 
 ## 진행 순서
 
