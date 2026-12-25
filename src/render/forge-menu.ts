@@ -1,4 +1,4 @@
-import {forgeCost,forgeReason,rarePlans} from '../world/rare-weapons.ts'
+import {forgeRecipe,forgeTimber,forgeReason,rarePlans} from '../world/rare-weapons.ts'
 import {retreats} from '../world/retreat.ts'
 import type {Tool} from '../world/equipment.ts'
 import type {IslandId} from '../world/islands.ts'
@@ -21,12 +21,13 @@ export function forgeMenu(panel:HTMLDialogElement,store:ReturnType<typeof retrea
  const owned=()=>store.home().relics?.owned.includes(id)
  function update(note=''){
   const home=store.home(),wins=store.state(id).wins
-  const {wood,miles}=forgeCost
+  const {wood,miles,timber,wins:required,material}=forgeRecipe(id)
+  const logs=forgeTimber(home,id)
   const reason=store.locked()?'저장 상태를 확인해 줘.':owned()?'':forgeReason(home,id,wins)
   recipe.replaceChildren()
   if(!owned()){
-   for(const [ok,text] of [[wins>0,retreats[id].dungeon+' 1승'],[home.wood>=wood,'목재 '+home.wood+'/'+wood],
-    [home.miles>=miles,home.miles+' / '+miles+'마일']] as const){
+   for(const [ok,text] of [[wins>=required,retreats[id].dungeon+' '+wins+'/'+required+'승'],[logs>=timber,material+' '+logs+'/'+timber],
+    [home.wood>=wood,'목재 '+home.wood+'/'+wood],[home.miles>=miles,home.miles+' / '+miles+'마일']] as const){
     const item=document.createElement('span')
     item.textContent=(ok?'✓ ':'')+text
     item.dataset.ready=String(ok)
@@ -42,7 +43,7 @@ export function forgeMenu(panel:HTMLDialogElement,store:ReturnType<typeof retrea
  function show(region:IslandId){
   id=region
   const plan=rarePlans[id]
-  card.querySelector('h2')!.textContent=plan.name
+  card.querySelector('h2')!.textContent=forgeRecipe(id).label+' · '+plan.name
   card.querySelector('p')!.textContent='야생·던전 공격력 +1  ·  던전에서 '+plan.perk
   panel.setAttribute('aria-label',plan.name+' 희귀 무기 제작소')
   panel.style.setProperty('--accent','#'+retreats[id].accent.toString(16).padStart(6,'0'))

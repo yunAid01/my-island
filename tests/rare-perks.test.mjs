@@ -2,19 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {inMark,tiers} from '../src/world/attack-marks.ts'
 import {fieldDuel} from '../src/world/field-duel.ts'
-import {chosenRare,forgeRare,rarePlans,selectRare} from '../src/world/rare-weapons.ts'
+import {chosenRare,forgeRecipe,forgeRare,rarePlans,selectRare} from '../src/world/rare-weapons.ts'
 import {settlement} from '../src/world/settlement.ts'
 import {fieldPower} from '../src/world/workbench.ts'
 import {publicPose,readPose} from '../src/world/pair.ts'
 import {openProfile} from '../src/render/profile.ts'
 import {validProfile} from '../server/profile-state.js'
-
+import {supplyForge} from './fixtures/forge-stock.mjs'
 // Retrieve each weapon from a round-tripped save, then use that loadout
 // in the same arena. No pose edits, forced hits or mocked game clocks.
 function equip(relic,level='중',arena='lava'){
  const tool=rarePlans[relic].type
- const stock={...settlement(null),wood:3,miles:80}
- assert.equal(forgeRare(stock,relic,1),'')
+ const recipe=forgeRecipe(relic),stock=supplyForge({...settlement(null),wood:recipe.wood,miles:recipe.miles},[relic])
+ assert.equal(forgeRare(stock,relic,recipe.wins),'')
  const saved=settlement(JSON.stringify(stock))
  return fieldDuel(arena,tool,level,chosenRare(saved,tool))
 }
@@ -144,11 +144,11 @@ test('acorn spear grants two real health points on each difficulty and never aff
 })
 
 test('all variants share only the equipped item, keep the other slot, and stack once with outdoor upgrades',()=>{
- const stock={...settlement(null),wood:30,miles:1000,gear:[0,1,0],forged:['sword','spear']}
+ const stock=supplyForge({...settlement(null),wood:100,miles:4000,gear:[0,1,0],forged:['sword','spear']})
  for(const [id,{type}] of Object.entries(rarePlans)){
   const other=type==='sword'?'spear':'sword'
   const before=chosenRare(stock,other)
-  assert.equal(forgeRare(stock,id,1),'')
+  assert.equal(forgeRare(stock,id,forgeRecipe(id).wins),'')
   assert.equal(chosenRare(stock,other),before)
   assert.equal(fieldPower(stock,type),4)
   const packet=publicPose({role:3,zone:'lava',seed:1,x:1,y:.5,z:2,yaw:0,wave:false,
@@ -174,8 +174,8 @@ test('a full rack, both equipped slots, and switching back to a standard blade s
   const reload=()=>openProfile(role,request,{getItem:()=>null,setItem(){}},()=>{})
   const profile=await reload()
   const home=profile.state.home
-  home.wood=30;home.miles=1000
-  for(const id of Object.keys(rarePlans))assert.equal(forgeRare(home,id,1),'')
+  home.wood=100;home.miles=4000;supplyForge(home)
+  for(const id of Object.keys(rarePlans))assert.equal(forgeRare(home,id,forgeRecipe(id).wins),'')
   profile.state.tool='sword'
   assert.ok(selectRare(home,'sword','moon'))
   assert.ok(selectRare(home,'spear','ice'))
