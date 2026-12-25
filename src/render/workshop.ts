@@ -52,7 +52,7 @@ type Host={
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
  onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
- now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean
+ now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly Point[])=>void
 }
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
@@ -667,6 +667,7 @@ export function workshop(ctx:Host){
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
   drawFree(ctx.region(),ctx.variant(),(freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],farmTime(),t,ctx.freeVisible())
+  ctx.tilled(regionPlots(s,ctx.region(),ctx.variant()))
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'
