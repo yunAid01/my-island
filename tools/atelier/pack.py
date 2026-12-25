@@ -100,6 +100,26 @@ def pack_woodland(raw):
     out += delta(struct.unpack('<%dH' % ((len(raw)-end)//2), raw[end:]))
     return '~' + base64.b64encode(compact_deflate(out)).decode()
 
+def pack_words(words):
+    """Lossless 16-bit deltas of integer coordinates or indices."""
+    return base64.b64encode(compact_deflate(delta(words))).decode()
+
+
+def pack_resident(raw):
+    """Preserve part headers, but difference point columns independently."""
+    cursor = 0
+    out = bytearray()
+    while cursor < len(raw):
+        n, rows, paint = raw[cursor:cursor+3]
+        end = cursor + 3 + n*rows*3
+        out += raw[cursor:cursor+3]
+        for c in range(3):
+            col = raw[cursor+3+c:end:3]
+            out += bytes((v-(col[i-1] if i else 0))&255 for i,v in enumerate(col))
+        cursor = end
+    return bytes(out)
+
+
 if __name__=='__main__':
     for path in sys.argv[1:]:
         text=open(path,encoding='utf8',newline='').read()
