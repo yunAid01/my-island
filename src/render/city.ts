@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,trafficAt,railAt} from '../world/city.ts'
+import {station,canBoardCity,cityBuildings,cityEntry,cityClear,cityStep,railMotion} from '../world/city.ts'
 import {stationWorksite} from './station-worksite.ts'
 import {commuterTerminal} from './station-terminal.ts'
 import {guestStyle} from './guest-style.ts'
@@ -12,7 +12,11 @@ import type {Pose} from '../world/pair.ts'
 import {cityRail,districtAt,cityStory,CityTour,stopNear,cameraView,type StopId} from '../world/city-district.ts'
 import {cityDistrict} from './city-district.ts'
 import {cityJourney,journeySeconds} from './city-journey.ts'
-import {cityTrain,cityCar} from './city-train.ts'
+import {cityMetro} from './city-metro.ts'
+import {cityWalkersView} from './city-walkers.ts'
+import {nightGrade,nightGlow,keyLight} from './nightfall.ts'
+import {CityTrafficFlow,cityFleet} from '../world/city-traffic.ts'
+import {cityFleetView} from './city-vehicles.ts'
 import {cityResidents} from './city-residents.ts'
 import {cutawayView} from './city-kit.ts'
 import {travelPetFollowers} from './travel-pet-follow.ts'
@@ -73,15 +77,15 @@ export function countryStation(home:T.Scene){
 
 function cityScene(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.1,260)
- scene.background=new T.Color(0xb6e5ef)
- scene.fog=new T.Fog(0xb6e5ef,80,190)
+ // Sky dome, haze and sea come with the district (city-sky.ts).
  const sky=new T.HemisphereLight(0xfff7e7,0xb6c9de,2.05),sun=new T.DirectionalLight(0xffead5,2.2)
  sun.position.set(-15,30,18);scene.add(sky,sun)
  // The district (streets, buildings, garden, promenade and station viaduct)
  // is built in city-district.ts from the same footprints the rules use.
  const district=cityDistrict(scene)
- const rail=cityTrain(4);rail.position.set(0,3.42,cityRail.z);scene.add(rail)
- const cars=[0xef966a,0x5cb2af,0xfbd17c,0x7394c0,0xea8996,0xefe9d8].map((c,i)=>{const m=cityCar(c,i===2);scene.add(m);return m})
+ const walkers=cityWalkersView(scene),flow=new CityTrafficFlow()
+ const metro=cityMetro(),rail=metro.root;rail.position.set(0,3.42,cityRail.z);scene.add(rail)
+ const cars=cityFleetView(scene)
  const actors=new Map<number,ReturnType<typeof friend>>()
  const person=(role:number)=>{
   if(!actors.has(role)){const actor=friend(scene,role%2===1);if(role===2||role===3)guestStyle(actor.root,role);actors.set(role,actor)}
@@ -91,7 +95,16 @@ function cityScene(){
  const journey=cityJourney()
  const followers=travelPetFollowers(scene,.85)
  const play=new CityPlay(),playView=cityPlayView(scene,play),flight=new CityFlight(),flightView=cityFlightView(scene,flight)
- return {scene,camera,rail,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView}
+ // Day and night on the island's Korean clock: sky, sea, light, lamps, signs.
+ const glow=nightGlow(scene),grade=nightGrade(Date.now()),key=new T.Vector3()
+ function setTime(epochMs:number){
+  nightGrade(epochMs,grade)
+  sky.color.copy(grade.sky);sky.groundColor.copy(grade.ground);sky.intensity=2.05*grade.skyI
+  sun.color.copy(grade.sun);sun.intensity=2.2*grade.sunI;sun.position.copy(keyLight(grade,key)).multiplyScalar(40)
+  district.night(grade);glow(grade.night)
+ }
+ setTime(Date.now())
+ return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView}
 }
 type Options={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
@@ -185,10 +198,11 @@ export function cityTour(ctx:Options){
  }
  function finish(){mode='idle';hud.hidden=true;gameHud.hidden=true;document.body.classList.remove('city-playing');ctx.reset();reset();ctx.leave()}
  const upright=new T.Quaternion()
+ let clockTick=0
  function frame(renderer:T.WebGLRenderer,dt:number,clock:number,peers:readonly Pose[]){
   if(!world||!open())return
   elapsed+=Math.min(.2,dt)
-  const {scene,camera,rail,cars,actors,person,district,residents,journey,followers,play,playView,flight,flightView}=world
+  const {setTime,scene,camera,rail,metro,walkers,flow,cars,actors,person,district,residents,journey,followers,play,playView,flight,flightView}=world
   if(mode!=='city'&&elapsed-started>=journeySeconds){
    if(mode==='inbound'){finish();return}
    mode='city'
@@ -212,8 +226,12 @@ export function cityTour(ctx:Options){
    renderer.render(journey.scene,journey.camera);return
   }
   district.tick(clock)
-  rail.position.x=railAt(clock)
-  const traffic=cars.map((c,i)=>{const q=trafficAt(clock,i),obstacle=play.car();if(!obstacle||Math.hypot(q.x-obstacle.x,q.z-obstacle.z)>2.15){c.position.set(q.x,.05,q.z);c.rotation.y=q.yaw}return {x:c.position.x,z:c.position.z}})
+  if((clockTick+=dt)>1){clockTick=0;setTime(Date.now())}
+  const train=railMotion(clock);rail.position.x=train.x;metro.tick(dt,train.doorsOpen)
+  // Drivers stop for the player and anyone else visiting the city on foot.
+  const people=[...(flight.active?[]:[point]),...play.cars,...peers.filter(p=>p.zone==='travel'&&p.city).map(p=>({x:p.x,z:p.z}))]
+  const live=flow.step(clock,dt,people);cars.tick(clock,live);walkers.tick(clock)
+  const traffic=live.flatMap((v,i)=>v.visible?[-1,0,1].map(side=>({x:v.x+Math.sin(v.yaw)*side*cityFleet[i]!.length*.34,z:v.z+Math.cos(v.yaw)*side*cityFleet[i]!.length*.34})):[])
   const role=ctx.role(),me=person(role)
   if(me.root.parent!==scene){journey.ride();scene.add(me.root);me.root.scale.setScalar(1)}
   actors.forEach(a=>{a.root.visible=false})

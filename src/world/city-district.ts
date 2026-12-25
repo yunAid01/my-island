@@ -63,17 +63,29 @@ export function districtAt(x:number,z:number){
  return '중심가'
 }
 
-// Cars drive the two avenues; lanes alternate direction.
-export function districtTraffic(t:number,lane:number){
- const dir=lane%2===0?1:-1,along=((t*4.2+lane*23)%124+124)%124-62
- if(lane<4){
-  const z=cityRoads.avenue+(lane<2?-1.4:1.4)*dir
-  return {x:dir*along,z,yaw:dir*Math.PI/2}
- }
- const run=((t*3.6+lane*17)%62+62)%62
- return {x:cityRoads.spine+1.4*dir,z:dir>0?-22+run:40-run,yaw:dir>0?0:Math.PI}
+// The commuter train runs out of the haze at 16 m/s, brakes at 1 m/s² to
+// stop centred on the platform, dwells 20 s with its doors open, pulls
+// away at 0.9 m/s² and runs on into the haze at the far end.
+const rail={speed:16,brake:1,accel:.9,dwell:20,reach:300}
+const railPhases=(()=>{
+ const {speed:V,brake:b,accel:a,dwell,reach:X}=rail,db=V*V/(2*b),da=V*V/(2*a)
+ const cruiseIn=(X-db)/V,braking=V/b,pulling=V/a,cruiseOut=(X-da)/V
+ return {db,da,cruiseIn,braking,pulling,cruiseOut,period:cruiseIn+braking+dwell+pulling+cruiseOut}
+})()
+export function districtRailMotion(t:number){
+ const {speed:V,brake:b,accel:a,dwell,reach:X}=rail,{db,da,cruiseIn,braking,pulling,period}=railPhases
+ let u=(t%period+period)%period
+ if(u<cruiseIn)return {x:-X+V*u,speed:V,doorsOpen:false}
+ u-=cruiseIn
+ if(u<braking)return {x:-db+V*u-b*u*u/2,speed:V-b*u,doorsOpen:false}
+ u-=braking
+ if(u<dwell)return {x:0,speed:0,doorsOpen:u>1.5&&u<dwell-2.5}
+ u-=dwell
+ if(u<pulling)return {x:a*u*u/2,speed:a*u,doorsOpen:false}
+ u-=pulling
+ return {x:da+V*u,speed:V,doorsOpen:false}
 }
-export const districtRail=(t:number)=>((t*6.5+80)%160+160)%160-80
+export const districtRail=(t:number)=>districtRailMotion(t).x
 
 // Story: the city studies the islands' split and keeps the old continent map.
 type Voice=readonly [role:string,line:string,reply:string]

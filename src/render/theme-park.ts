@@ -1,4 +1,5 @@
 import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
+import {parkNight} from './park-night.ts'
 import {starRun} from './star-run.ts'
 import {mailNames} from '../world/mailbox.ts'
 import * as T from 'three'
@@ -125,7 +126,9 @@ function parkScene(){
  const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
  const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),followers:travelPetFollowers(scene,.83*parkPeople),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
  shrinkParkPeople(scene);fitParkProps(scene)
- return env
+ // Day and night on the island's Korean clock (park-night.ts).
+ const night=parkNight(scene,sky,sun)
+ return {...env,night}
 }
 
 export function themePark(ctx:Options){
@@ -612,11 +615,13 @@ export function themePark(ctx:Options){
   if(elapsed>=crossingSeconds){if(leaving)leave();else stand()}
   return shore
  }
+ let clockTick=2
  function frame(renderer:T.WebGLRenderer,delta:number,peers:readonly Pose[]){
   const {camera,scene,ferry,fair,sites,island,rink,actors,player}=world!
   const modal=!!document.querySelector('dialog[open]')
   if(modal)ui.clear()
   const now=ctx.now()
+  if((clockTick+=delta)>1){clockTick=0;world!.night.setTime(now)}
   boarding(peers,now)
   const shared=party.packet()
   const dt=document.hidden||(!shared&&modal)?0:Math.min(delta,.25)

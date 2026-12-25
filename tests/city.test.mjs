@@ -22,8 +22,7 @@ test('city arrival can walk, cannot clip through buildings or leave the district
  assert.deepEqual(cityStep(old,1,0,.05),old)
 })
 test('moving trains and lane traffic repeat with distinct motion',()=>{
- const a=trafficAt(0,0),b=trafficAt(2,0)
- assert.notEqual(a.x,b.x)
+ assert.ok([0,1,2,3,4,5].some(i=>trafficAt(0,i).active&&trafficAt(0,i).x!==trafficAt(2,i).x))
  assert.notEqual(railAt(0),railAt(2))
 })
 

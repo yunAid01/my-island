@@ -163,21 +163,3 @@ export function cityTrain(cars=3,open=-1){
  return root
 }
 export const trainLength=(cars=3)=>cars*carLength+(cars-1)*carGap+2.3
-
-// Street cars: a body with hood and boot, a glazed cabin, wheels with hubs,
-// lights at both ends; the yellow one is a taxi with a roof sign.
-export function cityCar(color:number,taxi=false){
- const k=kit()
- k.box(color,0,.42,0,1.24,.46,2.3)
- k.box(color,0,.62,.78,1.18,.16,.7,0,-.12)
- k.box(color,0,.9,-.18,1.08,.44,1.2)
- k.box(glass,0,.92,-.18,1.1,.3,1.04)
- k.box(glass,0,.9,.44,1,.34,.06,0,-.5)
- k.box(glass,0,.92,-.8,1,.3,.06,0,.4)
- k.box(color,0,1.13,-.18,1.06,.04,1.18)
- for(const s of [-1,1])for(const z of [-.72,.72]){k.cyl(0x26323c,s*.6,.27,z,.26,.16,12,1,0,0,PI/2);k.cyl(0xc9d3d7,s*.69,.27,z,.12,.02,8,1,0,0,PI/2)}
- for(const s of [-1,1]){k.box(0xfff1c2,s*.4,.5,1.16,.26,.12,.04);k.box(0xe8585a,s*.42,.5,-1.16,.24,.1,.04)}
- for(const z of [-1.17,1.17])k.box(0xd6dcd8,0,.28,z,1.26,.14,.08)
- if(taxi){k.box(0xfff4e2,0,1.24,-.18,.5,.16,.26);k.box(0x26323c,0,1.24,-.04,.4,.06,.01)}
- return k.mesh('city-car',new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.1}))
-}
