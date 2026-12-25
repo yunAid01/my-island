@@ -2,7 +2,8 @@ import {softNormals,relaxNormals} from './grove-normals.ts'
 export {softNormals,relaxNormals} from './grove-normals.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
-import {byteView,decodeZlib,readUint16Array} from './binary-mesh.ts'
+import {byteView,readUint16Array} from './binary-mesh.ts'
+import {decodeWoodland} from './woodland-binary.ts'
 import {grovePlanting,groveScale} from '../world/tree-footprint.ts'
 import {groves,homeHeight} from '../world/home.ts'
 import {span,rise} from '../world/harbor.ts'
@@ -14,7 +15,7 @@ const cache=new Map<Tree,T.BufferGeometry>()
 export function woodlandGeometry(kind:Tree){
  const cached=cache.get(kind)
  if(cached)return cached.clone()
- const bytes=decodeZlib(woodlandData[kind])
+ const bytes=decodeWoodland(woodlandData[kind])
  const view=byteView(bytes)
  const n=view.getUint16(0,true)
  const position=new Float32Array(n*3),color=new Uint8Array(n*3),paint=new T.Color()

@@ -1,5 +1,5 @@
 """blender -b --factory-startup --python tools/atelier/woodland.py"""
-import base64, json, struct, sys, zlib
+import json, struct, sys
 from math import sin, cos, tau
 from pathlib import Path
 import bpy
@@ -9,7 +9,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 sys.dont_write_bytecode = True
 import shapes as art
-
+from pack import pack_woodland
 # Bands follow each woody axis. The taper and fluting continue through a fork.
 def limb(points, color, n=7):
     path = [Vector(p[:3]) for p in points]
@@ -187,7 +187,7 @@ def export(draw):
             indices.extend(offset+i for i in tri.vertices)
     raw=struct.pack('<H',len(vertices))+b''.join(vertices)+struct.pack('<%dH'%len(indices),*indices)
     print(draw.__name__,len(indices)//3,'triangles')
-    return base64.b64encode(zlib.compress(raw,9)).decode()
+    return pack_woodland(raw)
 
 file=here.parents[1]/'src/render/woodland-data.ts'
 draws=(maple,willow,pine,birch)

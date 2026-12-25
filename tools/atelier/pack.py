@@ -82,6 +82,24 @@ def unpack(text):
         if x==fresh:fresh+=1
     return data[:at]+bytes(rows)+bytes(out)
 
+def delta(words):
+    differences = [(v - (words[i - 1] if i else 0)) & 65535
+                   for i, v in enumerate(words)]
+    return bytes(v & 255 for v in differences) + bytes(v >> 8 for v in differences)
+
+
+def pack_woodland(raw):
+    n = struct.unpack_from('<H', raw)[0]
+    end = 2 + 9 * n
+    out = bytearray(raw[:2])
+    for c in range(3):
+        out += delta([struct.unpack_from('<h', raw, 2 + 9*i + 2*c)[0] for i in range(n)])
+    for c in range(6, 9):
+        col = raw[2+c:end:9]
+        out += bytes((v - (col[i-1] if i else 0)) & 255 for i, v in enumerate(col))
+    out += delta(struct.unpack('<%dH' % ((len(raw)-end)//2), raw[end:]))
+    return '~' + base64.b64encode(compact_deflate(out)).decode()
+
 if __name__=='__main__':
     for path in sys.argv[1:]:
         text=open(path,encoding='utf8',newline='').read()
