@@ -166,7 +166,7 @@ export function friend(scene:T.Scene,park:boolean){
   arms.forEach((arm,i)=>{
    const phase=stroke+i*Math.PI,side=i?1:-1
    arm.position.set(side*.377,.81,0)
-   arm.rotation.set(-1.3+1.02*Math.sin(phase),.22*Math.cos(phase),side*(.5+.48*Math.cos(phase)))
+   arm.rotation.set(-.88+.86*Math.sin(phase),.32*Math.cos(phase),side*(1.06+.44*Math.cos(phase)))
   })
   limbs.forEach((limb,i)=>{limb.neutral();legs[i]!.rotation.x=.32*Math.sin(stroke*1.7+i*Math.PI)})
  },slide(t:number){

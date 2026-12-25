@@ -1,11 +1,12 @@
 import * as T from 'three'
 import {box,oval,shape,group,batch} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {waterparkDeck as deck,waterparkGate as gate,waterparkPools as pools,waterparkProps,waterparkSwimming,waterparkPoolFloor,waterparkSlidePoint,waterparkSlideDuration} from '../world/waterpark.ts'
+import {swimWake} from './swim-wake.ts'
+import {waterparkDeck as deck,waterparkGate as gate,waterparkPools as pools,waterparkProps,waterparkPoolFloor,waterparkSlidePoint,waterparkSlideDuration} from '../world/waterpark.ts'
 const cream=0xf4e5c4,wood=0xa86e48,teal=0x348d8a,navy=0x315966,coral=0xe77968,aqua=0x88dbd1
 const round=new T.CylinderGeometry(1,1,1,14)
 const torus=new T.TorusGeometry(.53,.105,8,28)
-let swimmers:{root:T.Group,rings:T.Mesh[],drops:T.Mesh[]}[]=[]
+let swimmers:ReturnType<typeof swimWake>[]=[]
 const poolClock={value:0}
 function waterMaterial(){
  const mat=new T.MeshStandardMaterial({color:0x42c9d9,transparent:true,opacity:.42,roughness:.23,metalness:.03,depthWrite:false,side:T.DoubleSide})
@@ -178,21 +179,10 @@ export function waterparkView(parent:T.Object3D){
  }
  const overflow=new T.Mesh(new T.PlaneGeometry(pools[0].front-pools[0].back,2.15),new T.MeshStandardMaterial({color:0x8bdcdf,transparent:true,opacity:.58,side:T.DoubleSide,depthWrite:false}))
  overflow.rotation.y=Math.PI/2;overflow.position.set(deck.left-.075,-.91,(pools[0].back+pools[0].front)/2);root.add(overflow)
- swimmers=Array.from({length:4},()=>{
-  const fx=group(root);fx.visible=false
-  const rings=Array.from({length:3},()=>{const m=new T.Mesh(new T.RingGeometry(.77,.86,30),new T.MeshBasicMaterial({color:0xd9ffff,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=3;fx.add(m);return m})
-  const drops=Array.from({length:6},()=>{const m=new T.Mesh(new T.SphereGeometry(.045,6,4),new T.MeshBasicMaterial({color:0xb5f9ff}));fx.add(m);return m})
-  return {root:fx,rings,drops}
- })
+ swimmers=Array.from({length:4},()=>swimWake(root))
 }
+
 export function waterparkFrame(t:number,people:readonly {x:number,y:number,z:number,visible?:boolean}[]){
  poolClock.value=t
- swimmers.forEach((fx,i)=>{
-  const p=people[i]
-  fx.root.visible=!!p&&p.visible!==false&&waterparkSwimming(p.x,p.z)&&p.y<deck.y+.16
-  if(!fx.root.visible||!p)return
-  fx.root.position.set(p.x,deck.y-.063,p.z)
-  fx.rings.forEach((m,j)=>{const phase=(t*.9+j/3)%1;m.scale.setScalar(.45+phase*1.2);(m.material as T.MeshBasicMaterial).opacity=(1-phase)*.6})
-  fx.drops.forEach((m,j)=>{const a=j*2.4+t*2.7,phase=(t*2+j*.17)%1,d=.25+phase*.52;m.position.set(Math.cos(a)*d,.09+Math.sin(Math.PI*phase)*.27,Math.sin(a)*d)})
- })
+ swimmers.forEach((fx,i)=>fx.update(t,people[i]))
 }
