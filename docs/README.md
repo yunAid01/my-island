@@ -45,6 +45,7 @@
 - [꾸버랜드 그래픽 개선 검수](reviews/park-polish.md)
 - [전체 영상 레퍼런스 검토](reviews/reference-review-2026-12-25.md)
 - [겨울 영상 레퍼런스 검토](reviews/reference-winter-2026-12-25.md)
+- [Claude handoff / #46 integration review](reviews/claude-handoff-2026-12-26.md)
 
 ## 검수 이미지
 
