@@ -1,4 +1,6 @@
 import {readFile} from 'node:fs/promises'
+import {enterWorld} from '../server/world-entry.js'
+import {isPilotWorld} from '../server/world-membership.js'
 import {issueProfile} from '../server/profile-token.js'
 import {guestPassword,invite,issueHost,issueVisitor} from '../server/guest-ticket.js'
 import {timingSafeEqual,createHash,createHmac} from 'node:crypto'
@@ -8,6 +10,8 @@ export default async function game(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  if(req.method!=='POST')return res.status(405).end()
+ const world=req.headers?.['x-island-world']
+ if(world!==undefined&&world!=='kkuik')return isPilotWorld(world)?enterWorld(req,res,world):res.status(400).end()
  const expected=process.env.ISLAND_PASS
  if(!expected||expected.length<16)return res.status(503).end()
  const role=req.headers?.['x-island-role']

@@ -48,7 +48,7 @@ test('the public pose exposes only the worn outfit and accepts older packets',()
  }
 })
 
-function room(t,privateChannel,neighbors){
+function room(t,privateChannel,neighbors,budget=false){
  t.mock.timers.enable({apis:['Date','setInterval','setTimeout'],now:10000})
  const original=globalThis.WebSocket,sockets=[],wire=[],seen=[],receipts=[]
  let drop=()=>false
@@ -66,7 +66,7 @@ function room(t,privateChannel,neighbors){
   close(){this.readyState=3;this.onclose()}
  }
  const clients=[0,1,2,3].map(role=>{
-  const c=connect(role,'four',()=>role===1?33:0,privateChannel,neighbors)
+  const c=connect(role,'four',()=>role===1?33:0,privateChannel,neighbors,undefined,budget)
   c.listen(m=>seen.push([role,m.role,m.id]),id=>receipts.push([role,id]))
   c.update({...pose(role),garden:31,plot:1,privateStuff:'secret'})
   return c
@@ -198,4 +198,20 @@ test('each pair shares its own farm and pet updates over a separate channel',t=>
  const neighbors=wire.filter(m=>m.topic==='realtime:walk-neighbors')
  assert.deepEqual([...new Set(neighbors.map(p=>p.payload.role))].sort(),[2,3])
  assert.equal(wire.some(p=>p.topic==='realtime:walk-four'&&p.payload.garden),false)
+})
+
+test('budgeted production path preserves immediate brief farm and hammer action starts',t=>{
+ const {clients,wire,tick}=room(t,'field',undefined,true)
+ const plant={...pose(0),action:'plant',plot:0,garden:32,x:-17.5,z:12.94}
+ tick(1)
+ const start=wire.length
+ clients[0].update(plant)
+ assert.equal(clients[1].partner().action,'plant')
+ assert.equal(clients[1].partner().plot,0)
+ assert.deepEqual(wire.slice(start).map(m=>m.topic),['realtime:walk-field'])
+ clients[0].update(pose(0))
+ tick(150)
+ assert.equal(clients[1].partner().action,'')
+ clients[0].update({...pose(0),action:'hammer',hammerTarget:3})
+ for(const role of [1,2,3])assert.equal(clients[role].get(0).hammerTarget,3)
 })

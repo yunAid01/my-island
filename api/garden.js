@@ -1,6 +1,6 @@
-import {verifyVisitor} from '../server/guest-ticket.js'
+import {gameIdentity} from '../server/world-access.js'
 import {withRow} from '../server/village-rows.js'
-import {saveKey,verifyProfile} from '../server/profile-token.js'
+import {saveKey} from '../server/profile-token.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_garden_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
@@ -27,8 +27,9 @@ export default async function garden(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey()
  if(!key)return res.status(503).end()
- const player=verifyProfile(req.headers?.authorization,key)??verifyVisitor(req.headers?.authorization,key)
- if(player===null)return res.status(401).end()
+ const identity=gameIdentity(req.headers?.authorization,key)
+ if(!identity)return res.status(401).end()
+ const {player,member}=identity
  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
  let command
@@ -39,8 +40,8 @@ export default async function garden(req,res){
  }catch{return res.status(400).end()}
  if(!valid(command))return res.status(400).end()
  try{
-  if(player>=2){
-   const row=await withRow(key,0,data=>visitorFarm(data,player-2,command))
+  if(member||player>=2){
+   const row=await withRow(key,0,data=>visitorFarm(data,member?player:player-2,command,member?4:2),member)
    return res.status(200).end(JSON.stringify(row))
   }
   const reply=await fetch(endpoint,{
@@ -60,11 +61,11 @@ export default async function garden(req,res){
 
 // Same four beds, ripening delays and durable harvest counters as island_garden_v1,
 // with a separate pair of receipts for the two additional residents.
-function visitorFarm(data,seat,{op,plots,index,crop,expected}){
+function visitorFarm(data,seat,{op,plots,index,crop,expected},capacity=2){
  let changed=false
  const now=Date.now()
  if(op==='seed'&&!data.farm){
-  data.farm={plots,receipts:[[0,0,0],[0,0,0]],revision:1}
+  data.farm={plots,receipts:Array.from({length:capacity},()=>[0,0,0]),revision:1}
   changed=true
  }
  const farm=data.farm

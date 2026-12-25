@@ -1,7 +1,5 @@
 import type {Settlement} from '../world/settlement.ts'
 import {menuPhoto} from './menu-photo.ts'
-import {toolPhoto} from './tool-photo.ts'
-import type {Tool} from '../world/equipment.ts'
 
 // The first page of the bag: one pocket of roomy slots. Tools, supplies and
 // foraged things sit side by side, and free slots stay visible as faint dots.
@@ -141,6 +139,7 @@ export const pocketStyle=`
 #fishBook#fishBook .catchFilters{background:#fffaea}
 #fishBook#fishBook :is(select,#fishSearch){min-height:44px;border:0;background:#fffdf4;color:#5f4636;box-shadow:inset 0 0 0 2px #ecdcb6;border-radius:14px}
 #fishBook#fishBook .fishGrid article{background:#fffdf4;border:0;border-radius:28px;padding:14px 10px;box-shadow:inset 0 0 0 3px #f3e6c5,inset 0 7px 18px #b793531c}
+#fishBook#fishBook .fishGrid article:has(.bugPhoto){display:flex;flex-direction:column;align-items:center;gap:4px}
 #fishBook#fishBook .bugPhoto{display:grid;place-items:center;width:112px;height:112px;margin:2px auto 4px;border-radius:50%;background:#e6f1d3}
 #fishBook#fishBook .bugPhoto svg{width:96px;height:96px;margin:0}
 #fishBook#fishBook .bugPhoto.unmet{background:#f3ead0}
@@ -160,7 +159,7 @@ export const pocketStyle=`
 #fishBook .pocketBar button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445!important}
 #fishBook .pocketLinks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px 7px;margin:10px 0 6px;align-items:stretch}
 #fishBook .pocketLinks button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:auto!important;height:100%;margin:0!important;padding:6px 3px 7px!important;min-height:84px;border:1px solid #dcc69a!important;border-radius:13px!important;background:linear-gradient(155deg,#fffaea,#f6e8c8)!important;color:#5f4636!important;box-shadow:0 2px 0 #dcc69a!important;font-size:12px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;white-space:normal}
-#fishBook .pocketLinks button svg{margin:0!important;box-sizing:border-box;width:44px!important;height:44px!important;padding:4px!important;background:none;flex:none}
+#fishBook .pocketLinks button svg{margin:0!important;box-sizing:border-box;width:44px!important;height:44px!important;padding:0!important;flex:none}
 #fishBook .pocketLinks button svg~svg{display:none}
 #fishBook .pocketLinks button span{margin:0;font-size:11px;font-weight:600;color:#8a6f55}
 #fishBook .pocketLinks button:is(:hover,:focus-visible){background:#ffeab0!important}

@@ -9,9 +9,9 @@ const {outputFiles}=await build({stdin:{contents:`
  import {landmarks} from './src/render/landmarks.ts'
  import {span,rise} from './src/world/harbor.ts'
  import {village} from './src/render/village.ts'
- import {neighbors} from './src/render/neighbors.ts'
+ import {neighbors} from './src/render/residents/neighbors.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
- import {residentLife,gathering} from './src/world/resident-life.ts'
+ import {residentLife,gathering} from './src/world/residents/life/resident-life.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);landmarks(world,'home',0);world.scale.set(span,rise,span)
  scene.add(new T.HemisphereLight(0xfffbf0,0x8fae78,2.1));const sun=new T.DirectionalLight(0xffeccc,2.6);sun.position.set(-14,24,16);sun.castShadow=true

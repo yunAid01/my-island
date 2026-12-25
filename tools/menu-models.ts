@@ -1,7 +1,7 @@
 // Little clay figures for the menus. They exist only to be photographed by
 // menu-icon-studio.mjs; the game itself carries the finished pictures.
 import * as T from 'three'
-import {ball,block,both,carveOut,curl,hoop,limb,melt,sculpt,shift,trim,type Field,type Paint,type Piece} from '../src/render/soft-form.ts'
+import {ball,block,both,carveOut,curl,hoop,limb,melt,sculpt,trim,type Field,type Paint,type Piece} from '../src/render/soft-form.ts'
 
 export const red=0xf0745a,cream=0xfff1d3,leaf=0x4fae84,deep=0x2f8069,sun=0xffc64f,sky=0x7fcbdf,sea=0x4a9fc4,wood=0xb97a4c,bark=0x8a5638,tan=0xf0bd84,ink=0x4d3a36,pink=0xf6a3a0,white=0xfffdf6
 const clay=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
@@ -40,7 +40,6 @@ const star=(x:number,y:number,r:number,inner=.52)=>Array.from({length:10},(_,i):
 // A soft blush from one colour into the next.
 const blush=(a:number,b:number,at:(x:number,y:number)=>number):Paint=>(x,y)=>{const t=Math.min(1,Math.max(0,at(x,y)));return new T.Color(a).lerp(new T.Color(b),t*t*(3-2*t)).getHex()}
 const stripes=(a:number,b:number,n:number):Paint=>x=>Math.floor((x+4)*n)%2?a:b
-const roof=(y:number,w:number,h:number,d:number)=>plate([[-w,y],[0,y+h],[w,y]],0,d,.09)
 
 const house=(tint=red):Piece[]=>[
  p(melt(.02,block(0,-.35,0,.78,.62,.66,.08),plate([[-.78,.2],[0,.92],[.78,.2]],0,.64,.05)),cream),

@@ -560,7 +560,13 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
   <!--arrival-art.svg-->
  </div>
 <form>
- <label for="pass">섬 입장 암호</label>
+  <fieldset id="worldPicker" hidden aria-label="월드 선택">
+   <legend>어느 섬으로 떠날까요?</legend>
+   <label><input type="radio" name="world" value="kkuik" checked><span class="world-card"><b>꾸익 월드</b><small>우리 둘의 섬</small></span></label>
+   <label><input type="radio" name="world" value="gang-park-park-min" disabled><span class="world-card"><b>강박박민 월드</b><small>친구 4명 · 준비 중</small></span></label>
+   <label><input type="radio" name="world" value="hyoseon-hyerin" disabled><span class="world-card"><b>효선혜린 월드</b><small>친구 3명 · 준비 중</small></span></label>
+  </fieldset>
+  <label for="pass">섬 입장 암호</label>
  <input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required>
  <label for="mode" hidden>누구로 놀러 갈까요?</label>
  <select id="mode" hidden></select>
@@ -592,16 +598,23 @@ const form=document.querySelector('form'),msg=document.getElementById('error')
 const pass=document.getElementById('pass'),mode=document.getElementById('mode')
 const back=document.getElementById('backLogin'),hint=document.getElementById('entryHint')
 const enter=form.querySelector('button[type=submit]')
-function choose(group){
+const worldPicker=document.getElementById('worldPicker')
+let pilotReady=false
+const world=()=>form.querySelector('input[name=world]:checked')?.value||'kkuik'
+const names={'gang-park-park-min':['강','박 1','박 2','민'],'hyoseon-hyerin':['효선','혜린','박']}
+fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
+worldPicker.addEventListener('change',()=>{pass.value='';msg.textContent='';pass.focus()})
+function choose(group,seat){
  const picking=!!group
  form.classList.toggle("choosing",picking)
+ worldPicker.hidden=picking||!pilotReady
  pass.hidden=pass.labels[0].hidden=picking
  mode.hidden=mode.labels[0].hidden=back.hidden=hint.hidden=!picking
  enter.textContent=picking?'섬에 들어가기':'캐릭터 고르기'
  mode.replaceChildren()
  if(!picking){pass.value='';pass.focus();return}
  const guests=group==='guests'
- const slots=guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
+ const slots=group==='world'?[[seat,names[world()]?.[seat]??'친구']]:guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
  for(const [id,name] of slots)mode.add(new Option(id<0?name:'온라인 · '+name,String(id)))
  hint.textContent=guests?'각자 고른 이름으로 이어서 놀아요. 대화는 네 명이 함께 봐요.':'친구 메뉴에서 두 손님에게 줄 암호를 확인해요. 대화는 모두에게 보여요.'
  mode.focus()
@@ -665,7 +678,7 @@ async function openIsland(reply,awake){
 }
 form.onsubmit=async e=>{
  e.preventDefault()
- const button=form.querySelector('button')
+ const button=enter
  if(button.disabled)return
  const voyage=document.getElementById('voyage'),arrival=document.getElementById('arrival')
  const title=voyage.querySelector('h2')
@@ -676,17 +689,20 @@ form.onsubmit=async e=>{
  const role=mode.hidden?'choose':mode.value
  if(role!=='choose')kkutendo()
  back.disabled=true
- const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
+ const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role,'X-Island-World':world()},body:document.getElementById('pass').value,cache:'no-store'})
  if(r.status===401)choose('')
+ if(r.status===409){msg.textContent='이 자리는 이미 접속 중이야. 잠시 후 다시 시도해 줘.';return}
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
  if(role==='choose'){
   const result=await r.json()
-  if(!['owners','guests'].includes(result.group))throw Error()
-  choose(result.group)
+  if(!['owners','guests','world'].includes(result.group))throw Error()
+  choose(result.group,result.seat)
   msg.textContent=''
   return
  }
  document.body.dataset.role=role
+ document.body.dataset.world=r.headers.get('X-Island-World')||'kkuik'
+ document.body.dataset.realtime=r.headers.get('X-Island-Realtime')||''
  document.body.dataset.host=r.headers.get('X-Island-Host')||''
  document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''
  document.body.dataset.village=r.headers.get('X-Island-Village')||''

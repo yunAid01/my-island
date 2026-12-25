@@ -1,7 +1,7 @@
 import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
-import {verifyVisitor} from '../server/guest-ticket.js'
-import {saveKey,verifyProfile} from '../server/profile-token.js'
+import {gameIdentity} from '../server/world-access.js'
+import {saveKey} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
 
 const limit=48*1024
@@ -12,8 +12,9 @@ export default async function profile(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey()
  if(!key)return res.status(503).end()
- const player=verifyProfile(req.headers?.authorization,key)??verifyVisitor(req.headers?.authorization,key)
- if(player===null)return res.status(401).end()
+ const identity=gameIdentity(req.headers?.authorization,key)
+ if(!identity)return res.status(401).end()
+ const {player,member}=identity
  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
  let body
@@ -32,7 +33,7 @@ export default async function profile(req,res){
  try{
   if(!saving&&!post&&body?.op!=='load'){
    if(!body||typeof body!=='object')return res.status(400).end()
-   const {code,data}=await villageMail(key,player,body)
+   const {code,data}=await villageMail(key,player,body,member)
    return res.status(code).end(JSON.stringify(data))
   }
   const result=await withRow(key,slot,data=>{
@@ -43,7 +44,7 @@ export default async function profile(req,res){
    record.state=body.state
    record.revision++
    return {write:true,result:{revision:record.revision}}
-  })
+  },member)
   if(result===null)return res.status(409).end()
   return res.status(200).end(JSON.stringify(result))
  }catch{return res.status(503).end()}

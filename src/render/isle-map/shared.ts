@@ -1,0 +1,23 @@
+import {worldNames} from '../island-storage.ts'
+import {ids,names,type Region} from '../../world/terrain.ts'
+import {expeditionScale} from '../../world/scale.ts'
+import type {Pose} from '../../world/pair.ts'
+import type {Walk} from '../autowalk.ts'
+
+export type Point={x:number,z:number}
+export type Actor={position:Point,visible:boolean}
+export type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
+ peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
+export const title=(id:Region)=>names[ids.indexOf(id)]!
+export const namesOf=worldNames
+export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
+
+export function projection(id:Region,town=false){
+ const scale=town?2.25:id==='home'?1.04:1.76/expeditionScale
+ const x=(v:number)=>180+v*scale,z=(v:number)=>(town?145:id==='home'?168:180)+v*scale
+ return {x,z,scale}
+}
+
+export function dot(c:CanvasRenderingContext2D,x:number,y:number,r:number,ink:string){
+ c.fillStyle=ink;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()
+}

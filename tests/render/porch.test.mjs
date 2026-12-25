@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {neighborProps} from '../../src/render/neighbor-props.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {neighborProps} from '../../src/render/residents/visual/neighbor-props.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 
 function guest(index,look=0){
  const spec=residents[index][look]

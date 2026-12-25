@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {resident} from '../../src/render/residents.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {neighborProps} from '../../src/render/neighbor-props.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {resident} from '../../src/render/residents/visual/residents.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {neighborProps} from '../../src/render/residents/visual/neighbor-props.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 import {ids} from '../../src/world/terrain.ts'
 
 test('every decoded resident has separate animated feet, face and left/right sleeves',()=>{

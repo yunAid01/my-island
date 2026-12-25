@@ -1,11 +1,13 @@
 import {readFileSync,readdirSync,statSync,existsSync,mkdirSync,mkdtempSync} from 'node:fs'
-import {resolve,relative,basename,sep} from 'node:path'
+import {resolve,relative,dirname,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import ts from 'typescript'
 export const root=fileURLToPath(new URL('../',import.meta.url))
 export const layers={ 'src/app':'application orchestration', 'src/world':'pure game rules and save contracts', 'src/render':'visuals, UI, runtime adapters',api:'HTTP handlers',server:'storage, authentication and server-only contracts',tools:'local QA, build and asset creation',tests:'automated verification'}
 const domains={
+ maps:['지도','isle-map','atlas','map-marker','map-chart'],
+ app:['앱','src/app/','src/main.ts'],
  fishing:['낚시','fish','bait','angling','aquarium','waters','cast','mileage'],
  farming:['농사','farm','field','crop','orchard','meadow','workbench','workshop','settlement','forage','harvest'],
  residents:['주민','resident','neighbor','botta','dialogue','greet','social','friend'],
@@ -53,19 +55,52 @@ export function inspectFile(path,base=root){
  if(path.endsWith('.py'))return {path,role:roleOf(path),bytes,lines,functions:[...text.matchAll(/^def ([a-zA-Z0-9_]+)/gm)].map(x=>x[1])}
  const source=ts.createSourceFile(path,text,ts.ScriptTarget.Latest,true),exports=[]
  for(const s of source.statements){
+  if(ts.isExportDeclaration(s)&&s.moduleSpecifier){
+   if(s.exportClause&&ts.isNamedExports(s.exportClause))for(const item of s.exportClause.elements)exports.push(item.name.text)
+   else if(s.exportClause&&ts.isNamespaceExport(s.exportClause))exports.push(s.exportClause.name.text)
+   else exports.push('* from '+s.moduleSpecifier.text)
+   continue
+  }
   if(!s.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword))continue
   if(s.name)exports.push(s.name.getText(source))
   if(ts.isVariableStatement(s))for(const v of s.declarationList.declarations)exports.push(v.name.getText(source))
   if(s.modifiers?.some(m=>m.kind===ts.SyntaxKind.DefaultKeyword))exports.push('default')
  }
- return {path,role:roleOf(path),bytes,lines,exports,imports:ts.preProcessFile(text,true,true).importedFiles.map(x=>x.fileName)}
+ const facade=source.statements.length>0&&source.statements.every(s=>ts.isExportDeclaration(s)&&!!s.moduleSpecifier)
+ return {path,role:roleOf(path),bytes,lines,exports,facade,imports:ts.preProcessFile(text,true,true).importedFiles.map(x=>x.fileName)}
+}
+/** Show the implementation once; keep aliases when their target is not in this search. */
+export function canonicalPaths(matches,base=root){
+ const set=new Set(matches),generated=generatedFiles(base)
+ return matches.filter(path=>{
+  const file=resolve(base,path)
+  if(generated.has(path)||!/\.(ts|js|mjs)$/.test(path)||statSync(file).size>4096)return true
+  const source=ts.createSourceFile(path,readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true)
+  if(!source.statements.length||!source.statements.every(s=>ts.isExportDeclaration(s)&&s.moduleSpecifier&&ts.isStringLiteral(s.moduleSpecifier)))return true
+  return !source.statements.every(s=>s.moduleSpecifier.text.startsWith('.')&&set.has(relative(base,resolve(dirname(file),s.moduleSpecifier.text)).split(sep).join('/')))
+ })
+}
+export function folderTree(files=projectFiles()){
+ const counts=new Map()
+ for(const file of files){
+  const parts=file.split('/');parts.pop()
+  for(let depth=1;depth<=parts.length;depth++){
+   const directory=parts.slice(0,depth).join('/')
+   counts.set(directory,(counts.get(directory)??0)+1)
+  }
+ }
+ return [...counts.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([path,count])=>({path,count}))
 }
 function main(){
  const [term,option]=process.argv.slice(2),files=projectFiles(),generated=generatedFiles()
+ if(term==='--tree'){
+  for(const {path,count} of folderTree(files))console.log('  '.repeat(path.split('/').length-1)+path.split('/').at(-1)+'/ ('+count+')')
+  return
+ }
  if(!term||term==='--summary'){
   for(const [p,role] of Object.entries(layers))console.log(`${p}: ${files.filter(f=>f.startsWith(p+'/')).length} source files — ${role}`)
   for(const [p,role] of Object.entries(entries))console.log(p+': '+role)
-  console.log('Domains: '+Object.keys(domains).join(', '));console.log('Use: node tools/repo-map.mjs <domain|keyword> [--check]; or --file <exact path>')
+  console.log('Domains: '+Object.keys(domains).join(', '));console.log('Use: node tools/repo-map.mjs <domain|keyword> [--check|--all-paths]; --tree; or --file <exact path>')
   const sizes=files.filter(x=>!generated.has(x)).map(path=>({path,bytes:statSync(resolve(root,path)).size})).sort((a,b)=>b.bytes-a.bytes).slice(0,8)
   console.log('Largest non-generated files (bytes):',sizes.map(x=>`${x.path} ${x.bytes}`).join('; '));return
  }
@@ -80,8 +115,10 @@ function main(){
   console.log('Full log: '+resolve(logs,'spec.log'))
   const r=spawnSync(process.execPath,['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+resolve(logs,'spec.log'),...tests],{cwd:root,stdio:'inherit'});process.exitCode=r.status??1;return
  }
+ const canonical=option==='--all-paths'?matches:canonicalPaths(matches)
+ if(canonical.length!==matches.length)console.log('Compatibility aliases hidden: '+(matches.length-canonical.length)+' (use --all-paths to include)')
  for(const p of Object.keys(layers)){
-  const group=matches.filter(f=>f.startsWith(p+'/'))
+  const group=canonical.filter(f=>f.startsWith(p+'/'))
   if(group.length)console.log(`\n${p} (${group.length}):\n`+group.map(f=>'  '+f+(generated.has(f)?' [generated; do not open by default]':'')).join('\n'))
  }
  for(const [p,role] of Object.entries(entries))if(matches.includes(p))console.log(p+' — '+role)

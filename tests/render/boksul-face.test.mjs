@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boksulCardArt} from '../../src/render/boksul-card-art.ts'
-import {boksulCardArt as standardArt} from '../../src/render/boksul-card-art.ts'
+import {boksulCardArt} from '../../src/render/cards/art/boksul-card-art.ts'
+import {boksulCardArt as standardArt} from '../../src/render/cards/art/boksul-card-art.ts'
 test('all playing cards, backs and standard room share one user-approved white Boksul silhouette',()=>{
  const arts=[boksulCardArt(),...['S','H','D','C'].flatMap(suit=>Array.from({length:13},(_,i)=>boksulCardArt({suit,rank:i+1})))]
  for(const svg of arts){

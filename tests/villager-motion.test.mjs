@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {villagerMotion} from '../src/world/villager-motion.ts'
+import {villagerMotion} from '../src/world/residents/life/villager-motion.ts'
 
 test('a sole stays planted through its support phase even on a turning path',()=>{
  const animate=villagerMotion(.116,.31,0)

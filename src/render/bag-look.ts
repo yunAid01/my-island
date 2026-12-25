@@ -43,6 +43,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #garage#garage section{border:0;border-radius:32px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5;padding:4px 14px 4px 16px}
 #garage#garage section.riding{background:#e3f4df;box-shadow:inset 0 0 0 3px #a9d3ae}
 #garage#garage section svg{width:92px;height:92px}#garage#garage .confirm svg{width:150px;height:150px}
+@media(max-width:480px){#garage#garage section{padding:4px 10px;gap:8px}#garage#garage section svg{width:70px;height:70px}#garage#garage section :is(button,small){white-space:normal;word-break:keep-all}#garage#garage section button:disabled{width:74px}}
 /* Request notebook: the green cover becomes a heading on the same paper. */
 #questPages#questPages{padding:8px 8px 10px}
 #questPages#questPages .cover{background:none;border:0;box-shadow:none;color:${ink};padding:16px 24px 8px}
@@ -86,7 +87,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #graphicsPanel#graphicsPanel button{background:${leaf};color:#fffbe8}
 /* Things to do: raised tiles, two by two. */
 #playMenu#playMenu{padding:24px 22px 20px;width:min(560px,94vw)}
-#playMenu#playMenu section{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+#playMenu#playMenu section{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
 #playMenu#playMenu section button:nth-child(n){grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 10px;font-size:14px;line-height:1.3;word-break:keep-all}
 #playMenu#playMenu section button[hidden]{display:none}
 #playMenu#playMenu section svg{width:72px;height:72px}
