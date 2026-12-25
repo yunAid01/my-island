@@ -1,14 +1,10 @@
-import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
-import {ores,picks,helmet,ruby,veinCount} from '../world/mine.ts'
+import {picks,helmet} from '../world/mine.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
 import {shopRoom,priceCards,type RoomLook} from './shop-room.ts'
 import {breathe,counter,shelfOn,sack,till,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
-import {gem,oreCart} from './town-fronts.ts'
-import {ball,block,carveOut,melt,sculpt,type Field} from './soft-form.ts'
-import {mix} from './animal-crew.ts'
 import {lampHelmet,orePiece,pickaxe} from './mine-gear.ts'
 
 const wood=0x7b4a33,oak=0xa9703f,steel=0x59616b

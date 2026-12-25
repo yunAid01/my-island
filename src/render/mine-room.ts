@@ -1,17 +1,14 @@
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
-import {ores,picks,helmet,ruby,veinCount} from '../world/mine.ts'
+import {ores,ruby,veinCount} from '../world/mine.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
-import {shopRoom,priceCards,type RoomLook} from './shop-room.ts'
-import {breathe,counter,shelfOn,sack,till,type ShopScene} from './shop-goods.ts'
-import {animalFigure} from './animal-crew.ts'
+import {type ShopScene} from './shop-goods.ts'
 import {gem,oreCart} from './town-fronts.ts'
 import {ball,block,carveOut,melt,sculpt,type Field} from './soft-form.ts'
 import {mix} from './animal-crew.ts'
-import {lampHelmet,orePiece,pickaxe} from './mine-gear.ts'
+import {orePiece} from './mine-gear.ts'
 
-const wood=0x7b4a33,oak=0xa9703f,steel=0x59616b
 export {mineShopRoom} from './mine-shop-room.ts'
 const rockSkin=new T.MeshStandardMaterial({name:'cave-rock',vertexColors:true,roughness:.95})
 // Rock breaks into rounded blocks with a dark seam between them.
