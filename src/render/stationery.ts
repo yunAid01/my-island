@@ -65,6 +65,12 @@ export const stationery=`
 #postOffice.privatePaper .save,#postOffice.privatePaper [aria-pressed=true]{background:#91485c}
 #postOffice.privatePaper .receipt{background:#fbe1d9;color:#813e49}
 #postOffice.privatePaper .words{background:repeating-linear-gradient(transparent 0 31px,#eed2ca 31px 32px)}
+#postOffice.privatePaper .pairMemory{padding:11px 12px;margin:8px 0;background:#fff9e8;border:1px dashed #cb8f96;border-radius:14px;color:#70434a;line-height:1.45}
+#postOffice.privatePaper .pairMemory h3{margin:0 0 7px;color:#823d4c;font-size:16px}
+#postOffice.privatePaper .pairMemoryCounts{display:flex;flex-wrap:wrap;gap:6px}
+#postOffice.privatePaper .pairMemoryCounts span{padding:4px 9px;background:#f5e0da;border-radius:10px;font-size:13px;font-weight:800}
+#postOffice.privatePaper .pairMemoryLatest{margin:7px 0 2px;font-size:13px}
+#postOffice.privatePaper .pairMemory small{font-size:11px;color:#795b5b}
 @media(max-width:350px){#postOffice .row{gap:4px}#postOffice button{padding-inline:7px;font-size:12px}}
 @media(max-height:535px) and (min-width:545px){
  #mailDirections:has(.addresses){width:min(570px,94vw);padding-bottom:4px}
