@@ -6,6 +6,7 @@ from mathutils import Matrix, Vector
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes, festive
+from pack import pack
 winter='--festive' in sys.argv
 garden='--meadow' in sys.argv
 plaza='--plaza' in sys.argv
@@ -31,6 +32,7 @@ for module,names in specs:
         c=bpy.data.collections.new(name)
         scene.collection.children.link(c)
         sections[name]=shapes.collection=c
+        shapes.crease=.8 if not (winter or garden or plaza) and module in (tackle,implements) else None
         getattr(module,name)()
         assert len(c.objects)>0,name
 
@@ -81,7 +83,7 @@ def encode(label,collection):
     raw+=b''.join(c.to_bytes(3,'big') for c in palette)
     raw+=b''.join(struct.pack('<hhhbbbB',*row) for row in verts)
     raw+=struct.pack('<%dH'%len(indices),*indices)
-    packed=base64.b64encode(zlib.compress(raw,9)).decode()
+    packed=pack(raw)
     print(label,len(collection.objects),'parts',len(indices)//3,'triangles',len(packed),'bytes')
     return packed
 
