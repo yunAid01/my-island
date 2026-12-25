@@ -1,3 +1,4 @@
+import {expansionGround} from './island-rail/expansion.ts'
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
 import {clubWalkGround} from './watercraft-site.ts'
@@ -75,7 +76,8 @@ export function landing(id:Region,seed:number,guestRow=false){
 }
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
 // Actual walking alone uses the measured trunk footprint.
-export function walkingGround(id:Region,seed:number,x:number,z:number){return ground(id,seed,x,z,false,true)}
+export function walkingGround(id:Region,seed:number,x:number,z:number){const added=id==='home'?expansionGround(x,z):undefined
+ return added===undefined?ground(id,seed,x,z,false,true):added}
 export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false){
  const speed=(id==='home'&&waterparkSwimming(x,z)?2.6:5.6)*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
  const nx=x+dx*speed,nz=z+dz*speed

@@ -42,7 +42,7 @@ import {createRenderContext} from './app/render-context.ts'
 import {homeScene} from './app/scenes/home-scene.ts'
 import {travelFrame} from './app/frame/travel-frame.ts'
 import {interiorFrame} from './app/frame/interior-frame.ts';import {townRoom} from './app/town-room.ts'
-import {nearbyActions} from './app/interaction/nearby-actions.ts'
+import {nearbyActions} from './app/interaction/nearby-actions.ts';import {islandRailway} from './app/island-railway.ts'
 import {playerMotion} from './app/motion/player-motion.ts'
 import {peerObservation,workingLabels} from './app/network/peer-observation.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
@@ -71,7 +71,7 @@ import {peerMotion} from './world/social/peer-motion.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
-import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
+import {resumeOnMap} from './world/resume.ts'
 import {sharedResources,sharedHunt} from './app/session/shared-features.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startIslandSession} from './app/session/admission.ts'
@@ -162,7 +162,7 @@ if(live){
  badge.hidden=false
  window.addEventListener('pagehide',e=>{if(!e.persisted)live.stop()})
 }
-const choices=avatarChoices()
+const railway=islandRailway(home,reset,notice,()=>live?role:active,()=>players[active],()=>rides.dismount(),()=>captureSpot()),choices=avatarChoices()
 const picker=avatarPicker(()=>choices.get(active)??'default',key=>{
  const saved=choices.choose(active,key)
  applyAvatar(players[active].root,key)
@@ -180,7 +180,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors)
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!giftBarrels?.open()}
+function specialMenu(){return railway.busy()||fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!giftBarrels?.open()}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
  guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
@@ -193,7 +193,7 @@ function notice(text:string){
 }
 function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
 function swap(){
- if(live||tour.trip.solo()>=0)return
+ if(railway.busy()||live||tour.trip.solo()>=0)return
  active=active===0?1:0
  el('switch').textContent=(active?'박꾸익':'윤꾸익')+'  ⇄'
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
@@ -254,7 +254,7 @@ const studio=workshop({forest:tour.forest,profile,garden,resources,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
-const homeBlocked=(x:number,z:number)=>studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
+const homeBlocked=(x:number,z:number)=>railway.blocked(x,z)||studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z)
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
  if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
@@ -329,7 +329,7 @@ function equip(host:HTMLElement){
  story.onclick=()=>{host.closest('dialog')?.close();jobs.openBook()}
  host.append(story)
 }
-const captureSpot=resumeCapture({profile,blocked:()=>boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting(),player:()=>players[active].root,zone:tour.trip.where,seed:tour.trip.seed})
+const captureSpot=resumeCapture({profile,blocked:()=>railway.busy()||boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting(),player:()=>players[active].root,zone:tour.trip.where,seed:tour.trip.seed})
 const islandSeconds=islandClock()
 let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
@@ -523,7 +523,7 @@ function frame(){
  if(drawInteriorFrame(active,t,dt,elapsed))return
  jobs.lights(home.visible&&!tour.visible()&&!tour.trip.busy(),t,me.position)
  const walked=walks.step(elapsed)
- if(home.visible){water(worldTime);moor(worldTime,me.position);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
+ if(home.visible){water(worldTime);moor(worldTime,me.position);railway.tick(sharedSeconds,t);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
   pathLamp(wallTime,me.position)
@@ -640,7 +640,7 @@ function frame(){
  const message=near||(onTerrace?site.name:effect.message)
  label.style.bottom=onTerrace&&!near?'78%':''
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
- const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
+ const nearby=(id==='home'?railway.nearby(p.position.x,p.position.z):undefined)??jobs.tick(id,tour.trip.seed(),t,p,equipped)
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
  const unavailable=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  const interactions=resolveActions({id,p,active,t,x,z,equipped,unavailable:!!unavailable,sailing,tourVisible:tour.visible(),firPortrait,portAction,residentAction,nearby})
@@ -649,7 +649,7 @@ function frame(){
  const rooted=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const {key,partner,joy}=movePlayers({p,active,id,seed:tour.trip.seed(),solo:tour.trip.solo(),dt,elapsed,t,x,z,rooted:!!rooted,effect,vehicle,
   peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits})
- const shot=residents.shot()
+ railway.place(t);const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
  const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
  residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot,!!onStage&&!shot)

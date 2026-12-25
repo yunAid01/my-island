@@ -1,3 +1,4 @@
+import {annexRailPoints,annexStops,annexSurface,expansionBridge,bridgeEnd,expansionMetric} from '../../world/island-rail/expansion.ts'
 import {spanFor} from '../../world/scale.ts'
 import {islandPaths} from '../../world/island-paths.ts'
 import {height,type Region} from '../../world/terrain.ts'
@@ -40,7 +41,7 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   const b=(j-z(0))/scale
   for(let i=0;i<360;i+=step){
    const a=(i-x(0))/scale
-   const high=id==='sky'?ground(id,seed,a,b):height(id,a/span,b/span,seed)
+   const high=id==='home'&&!town&&expansionMetric(a,b)<1.04?annexSurface(a,b)/rise:id==='sky'?ground(id,seed,a,b):height(id,a/span,b/span,seed)
    if(high===null||high<(space?-1.13:-.7)&&id!=='deep')continue
    if(id==='deep'&&Math.hypot(a,b)>11.6*span)continue
    const ink=depthAt(id,a,b)?'#4aaace':id==='sky'?tints[high>3.5*rise?0:high>2*rise?1:2]:
@@ -80,6 +81,11 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   const mid=id==='home'?-11.5*span:0,w=(id==='home'?3.5:2.84)*span
   const bridge=[[mid-w,0],[mid+w,0]] as const
   path(bridge,'#a66b47',6);path(bridge,'#ffda8e',3)
+ }
+ if(id==='home'&&!town){
+  const b=expansionBridge,rail=annexRailPoints.map(p=>[p.x,p.z] as const)
+  path([[b.from,b.z],[bridgeEnd,b.z]],'#aa764d',4);path([...rail,rail[0]!],'#8d7160',2)
+  for(const s of annexStops)dot(c,x(s.origin.x),z(s.origin.z),2.3,'#fcefad')
  }
  for(const p of settle(id,seed).residents){
   const u=x(p.x),v=z(p.z-1.45)
