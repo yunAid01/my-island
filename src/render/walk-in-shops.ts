@@ -1,12 +1,14 @@
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
 import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
+import {isTown,type TownKey} from '../world/new-town.ts'
 import type {IndoorView} from './roommates.ts'
 import {shopScene,type ShopScene,type ShopStock} from './shop-goods.ts'
 
 // One doorway for every shop. The shop decides what a stand sells; this module
 // owns coming in, walking about, what is within reach, and going out again.
 export type ShopDesk=Record<InteriorKey,(item:string)=>string|void>
+export type TownScenes=(key:TownKey)=>ShopScene|undefined
 export type WalkInShops=ReturnType<typeof walkInShops>
 const css=`#game.shop-open .roomPlay{display:none}
 #shopExit{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:12;background:#1f7d69;color:#fffaea;border-radius:22px}
@@ -14,7 +16,7 @@ const css=`#game.shop-open .roomPlay{display:none}
 #shopExit[hidden],#shopHint[hidden]{display:none}
 @media(max-width:550px){#shopHint{bottom:auto;top:66px;max-width:86vw;width:max-content}}`
 const talking=()=>!!document.querySelector('dialog[open]')
-export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,stock:ShopStock){
+export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,stock:ShopStock,later:TownScenes=()=>undefined){
  const scenes=new Map<InteriorKey,ShopScene>(),camera=new T.PerspectiveCamera(38,1,.1,80)
  const outside=new T.Vector3(),aim=new T.Vector3()
  let yaw=0,key:InteriorKey|undefined,actor:T.Group|undefined,snack:Snack|undefined,near:Stand|undefined,leaving=false,said='',saidUntil=0,clock=0,lit=-1
@@ -32,20 +34,24 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const label='Space · '+(near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
-   near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
+   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
   if(hint.textContent!==text)hint.textContent=text
  }
  function say(text:string){said=text;saidUntil=clock+3.2;prompts()}
  function enter(next:InteriorKey,root:T.Group){
   if(actor)return
   let place=scenes.get(next)
-  if(!place){place=shopScene(next,stock);scenes.set(next,place)}
+  if(!place){
+   place=isTown(next)?later(next):shopScene(next,stock)
+   if(!place)return
+   scenes.set(next,place)
+  }
   place.refresh?.()
   reset();key=next;actor=root;outside.copy(root.position);yaw=root.rotation.y;snack=undefined;saidUntil=0;lit=-1
   const door=entrance(next)
   place.scene.add(root);root.position.set(door.x,0,door.z);root.rotation.y=Math.PI
   camera.userData.aspect=0
-  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;prompts()
+  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;exitButton.textContent=next==='mine'?'광산 나가기':'매장 나가기';prompts()
  }
  function exit(){
   if(!actor||talking())return
@@ -97,6 +103,6 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const room=key!
   return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z),focus:talking(),...(snack?{snack}:{})}
  }
- return {enter,exit,use,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
+ return {enter,exit,use,say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
   eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}
 }

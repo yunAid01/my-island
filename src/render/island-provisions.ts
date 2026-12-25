@@ -1,3 +1,4 @@
+import {menuPhoto} from './menu-photo.ts'
 import {gearPhoto} from './tool-photo.ts'
 import {rods,buyRod,equipRod,ownsRod} from '../world/fishing-rods.ts'
 import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../world/fishing-kit.js'
@@ -11,18 +12,7 @@ type Shop={
  home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
 }
-const worm='<path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke-width="11"/><path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke="#ff957b" stroke-width="8"/><path d="m12 22-3 4m10-4 2 4m4-13 5 2"/><circle cx="36" cy="9" r=".95"/>'
-const upgrades=[
- '<circle cx="16" cy="23" r="10" fill="#e9c181"/><circle cx="29" cy="16" r="7" fill="#f5da98"/><path d="M10 23l5 2m13-10 4 1m-11 13 4-2" stroke="#ad7746"/>',
- '<path d="M8 29Q4 12 24 9T32 28L37 33 29 35 26 27Q17 36 8 29Z" fill="#f49a88"/><path d="M21 10l-6 15m13-13-8 17m10-12-5 12"/><circle cx="8" cy="20" r="1.5"/>',
- '<path d="M22 4L27 14 38 22 27 28 22 40 17 28 6 22 17 14Z" fill="#8bc5e9"/><circle cx="22" cy="22" r="8" fill="#fff7d9"/><path d="M2 7h7M5 3v8M34 37h7M38 34v7" stroke="#c78d39"/>'
-]
-const leaf='<path d="M22 14l3-9m-1 6Q13 13 11 3Q22 1 24 11" fill="#7bae4b"/>'
-const art=[leaf+'<path d="M22 14C7 6 2 26 13 37Q17 41 22 38Q30 43 35 34C43 18 34 8 22 14Z" fill="#ee6055"/><path stroke="#fffbd3" d="M13 19q-3 2-2 7"/>',
- '<ellipse cx="22" cy="25" rx="17" ry="14" fill="#ffac2c"/>'+leaf+'<path stroke="#fff1b9" d="M15 18q-4 1-5 6"/>',
- '<path d="M22 39C-5 30 6 6 21 13C39 4 47 32 22 39Z" fill="#ffa4a1"/><path d="M21 13q8 6 5 16"/>'+leaf,
- '<path d="M29 21Q44 17 39 29L29 33" fill="#ffffdc"/><path d="M6 19H33Q33 39 21 39H18Q6 39 6 19" fill="#79c6b2"/><ellipse fill="#bc722e" cx="19.5" cy="19" rx="13.5" ry="4"/><path d="M16 11q4-3 0-7M23 11q4-3 0-7"/>']
-const svg=(art:string)=>'<svg viewBox="0 0 44 44" fill="none" stroke="#784233" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true">'+art+'</svg>'
+const art=(['apple','tangerine','peach','coffee'] as const).map(menuPhoto)
 export function provisions(ctx:Shop){
  const panel=document.createElement('dialog')
  panel.id='baitShop'
@@ -61,7 +51,7 @@ export function provisions(ctx:Shop){
   const home=ctx.home(),locked=ctx.locked(),eat=ctx.canEat()&&!locked
   const row=(icon:string|HTMLElement,name:string,info:string)=>{
    const item=document.createElement('section')
-   item.innerHTML=(typeof icon==='string'&&icon?svg(icon):'')+'<strong>'+name+'<small>'+info+'</small></strong>'
+   item.innerHTML=(typeof icon==='string'?icon:'')+'<strong>'+name+'<small>'+info+'</small></strong>'
    if(typeof icon!=='string')item.prepend(icon)
    menu.append(item)
    return item
@@ -79,6 +69,12 @@ export function provisions(ctx:Shop){
   top.className='title'
   const greeting=document.createElement('p');greeting.textContent=welcome;greeting.style.cssText='font-size:13px;color:#267767;font-weight:700';menu.append(greeting)
   button(top,'닫기','close','',()=>panel.close())
+  const chapters=document.createElement('nav')
+  chapters.setAttribute('aria-label','매점 진열대');menu.append(chapters)
+  const heading=(label:string)=>{const h=document.createElement('h3'),jump=document.createElement('button');jump.type='button';jump.textContent=label.split(' · ')[0]!
+   jump.onclick=()=>h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+   chapters.append(jump);h.textContent=label;menu.append(h)}
+  heading('미끼 · 희귀한 물고기 부르기')
   const w=row(gearPhoto('bait',0),'지렁이 × '+home.worms,'한 마리 '+baitPrice+'마일')
   for(const n of [1,5])button(w,n+'마리 · '+baitPrice*n,'bait',String(n),()=>{
    if(ctx.locked()||!buyWorms(home,n))return paint('잔액과 저장 상태를 확인해 줘.')
@@ -108,7 +104,6 @@ export function provisions(ctx:Shop){
   explanation.textContent='희귀 확률은 물고기를 실제로 낚았을 때 기준이야. 던질 때 선택한 미끼 하나가 소모돼.'
   explanation.style.cssText='font-size:12px;line-height:1.5;color:#83552d'
   menu.append(explanation)
-  const heading=(label:string)=>{const h=document.createElement('h3');h.textContent=label;h.style.cssText='margin:15px 0 4px;font-size:15px;color:#246550';menu.append(h)}
   heading('낚싯대 · 입질과 타이밍')
   for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
    const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
@@ -154,7 +149,7 @@ export function provisions(ctx:Shop){
  function attach(host:HTMLElement){
   const entry=document.createElement('button')
   entry.id='suppliesBtn'
-  entry.innerHTML=svg(worm)+'미끼 · 낚시 장비 · 간식'+svg(art[0]!)
+  entry.innerHTML=menuPhoto('worm')+'미끼 · 낚시 장비 · 간식'
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.prepend(entry)
  }

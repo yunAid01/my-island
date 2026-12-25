@@ -1,3 +1,4 @@
+import {menuPhoto} from './menu-photo.ts'
 import * as T from 'three'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
@@ -8,21 +9,18 @@ import {previewStage,type PreviewMount} from './preview-stage.ts'
 import {avatars} from '../world/avatar.ts'
 import {mainLook,mainRole} from '../world/neighbors.ts'
 
+const looks={
+ hyoseon:{hint:'크림색 드레스',tint:'#ffdbea'},hyerin:{hint:'브라운 재킷',tint:'#e2f6bc'},kyungmin:{hint:'크림색 셔츠',tint:'#d9e4fb'}
+} as const
 export function avatarRoster(role:number){
  const choices=avatars.map(id=>({
   id,key:mainRole(id)===role?'default':id,name:mainLook(id).name,
-  hint:id==='hyoseon'?'크림색 드레스':'브라운 재킷',
-  tint:id==='hyoseon'?'#ffdbea':'#e2f6bc'
+  ...looks[id]
  }))
  return role>=2?choices:[{id:'default',key:'default',name:'기본',hint:'기본 캐릭터',tint:'#cfefe8'},...choices]
 }
 type Seat=0|1
-const icon=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="#ffdfa9" stroke="#553b34" stroke-width="1.8" stroke-linejoin="round">
- <path fill="#fff9dc" d="M9 5Q17 2 32 5Q37 6 37 13L35 30Q34 36 28 36H10Q4 36 4 30V13Q4 7 9 5Z"/>
- <path fill="#54bbab" d="M12 36Q12 28 21 28T30 36Z"/><path d="M10 18C6 16 6 24 11 23Q12 29 21 29T31 22C36 22 35 16 31 17Q31 9 21 9T10 18Z"/>
- <path fill="#945334" d="M10 18Q6 11 15 9Q25 4 31 13L32 18Q25 18 22 13L19 17L17 14Q15 17 10 18Z"/>
- <path d="M15 20V22M26 20V22M19 24Q21 26 23 24" stroke-linecap="round" fill="none"/>
- <path fill="#ffce42" d="M6 2L8 6L13 8L8 10L6 15L4 10L0 8L4 6Z"/></svg>`
+const icon=menuPhoto('face')
 
 const css=`<style>
 #fishBook #openAvatars{display:flex;align-items:center;gap:9px;margin-top:10px;width:100%;padding:7px 14px;background:#f8e7cb;border:1px solid #ead4ae;border-radius:13px;color:#68452f;font-weight:800}
@@ -41,7 +39,7 @@ const css=`<style>
 #avatarPicker [data-turn]{position:absolute;right:8px;top:8px;width:42px;display:grid;place-items:center;background:#fffdf1e6}
 #avatarPicker .caption{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;background:#fffdf0f5;font-size:13px}
 #avatarPicker strong{color:#116456;font-size:16px}
-#avatarPicker .roster{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:9px}
+#avatarPicker .roster{display:grid;grid-template-columns:repeat(var(--wide),1fr);gap:9px}
 #avatarPicker [data-avatar]{min-width:0;background:var(--card);border-radius:19px;font-size:15px;padding:6px 2px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #avatarPicker [data-avatar] canvas{width:min(100%,88px);aspect-ratio:1}
 #avatarPicker [aria-pressed=true]{box-shadow:inset 0 0 0 3px #116958;background:#f6ffee}
@@ -53,12 +51,13 @@ const css=`<style>
  #avatarPicker{padding:12px;width:min(395px,96vw);border-radius:24px}
  #avatarPicker .body{grid-template-columns:1fr;gap:9px;margin:9px 0}
  #avatarPicker .mirror canvas{width:clamp(120px,30dvh,214px)}
- #avatarPicker .roster{gap:6px}
+ #avatarPicker .roster{gap:6px;grid-template-columns:repeat(var(--count),1fr)}
  #avatarPicker [data-avatar] canvas{width:clamp(44px,10dvh,78px)}
  #avatarPicker .bar{padding-top:10px}
  #avatarPicker [data-choose-avatar]{padding:8px 14px;font-size:15px}
 }
 @media(max-height:480px) and (orientation:landscape){
+ #avatarPicker .roster{grid-template-columns:repeat(var(--count),1fr)}
  #avatarPicker{padding:8px 12px;border-radius:21px}
  #avatarPicker h2{font-size:18px}
  #avatarPicker .body{margin:5px 0;gap:9px;grid-template-columns:40% 1fr}
@@ -140,7 +139,9 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let view:ReturnType<typeof mirror>|undefined
  let selected=0,owner:Seat=0
  let choices=avatarRoster(seatRole(seat()))
- roster.style.setProperty('--count',String(choices.length))
+ // Four faces make two rows beside the mirror and one row under it.
+ const columns=()=>{const n=choices.length;roster.style.setProperty('--count',String(n));roster.style.setProperty('--wide',String(n>3?2:n))}
+ columns()
  const index=()=>{const key=get();return Math.max(0,choices.findIndex(choice=>choice.key===key))}
  const label=(i:number)=>choices[i]!.id==='default'?seatNames()[seat()]:choices[i]!.name
  function select(i:number){
@@ -155,7 +156,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let cards:HTMLButtonElement[]=[]
  function rosterFor(role:number){
   choices=avatarRoster(role)
-  roster.style.setProperty('--count',String(choices.length))
+  columns()
   roster.replaceChildren()
   cards=choices.map(({id,name,tint},i)=>{
   const card=document.createElement('button')

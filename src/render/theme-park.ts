@@ -1,10 +1,7 @@
-import {rideParty,type Attraction,type RidePack} from '../world/ride-party.ts'
-import {parkNight} from './park-night.ts'
-import {starRun} from './star-run.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {rideParty,type Attraction} from '../world/ride-party.ts'
 import * as T from 'three'
 import {parkFootstep} from '../world/park-contact.ts'
-import {activePlotBlocked,emptySign} from '../world/park-footprints.ts'
+import {activePlotBlocked} from '../world/park-footprints.ts'
 import {stride} from '../world/footpath.ts'
 import {workStance,atWorkReach,frontWorkView,angleDelta} from '../world/work-stance.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
@@ -13,48 +10,34 @@ import {harvested} from './harvest-events.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {readPark,concessions,buySnack,changeRide,parkPads,parkGoal,parkClear,rideNames,earnTickets,landmarks,landmark,isRide,type RideKind} from '../world/theme-park.ts'
 import {gardenSite,gardenRoute as route} from '../world/park-garden-district.ts'
-import {gardenDistrict} from './park-garden-district.ts'
-import {parkFrontier} from './park-frontier.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {dressPlayer} from './player-clothes.ts'
-import {guestStyle} from './guest-style.ts'
-import {parkIsland} from './park-island.ts'
-import {emptyRideGarden} from './park-empty-plot.ts'
-import {coasterSight,parkSightCamera} from './park-sight-camera.ts'
-import {constructionSeconds,parkRide} from './park-rides.ts'
+import {constructionSeconds} from './park-rides.ts'
 import {parkPanel} from './park-panel.ts'
-import {contactShade} from './daylight.ts'
 import {friend} from './friends.ts'
-import {parkPeople,shrinkParkPeople,fitParkProps} from './park-scale.ts'
-import {parkTickets} from './park-tickets.ts'
-import {parkZoo} from './park-zoo.ts'
-import {rinkScale,rinkTerrace} from './park-rink-terrace.ts'
-import {restraint} from './ride-restraint.ts'
-import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../world/ride-boarding.ts'
-import {guideCheck,guideVoice} from '../world/park-voices.ts'
-import {parkFlowers} from './park-flowers.ts'
+import {parkPeople} from './park-scale.ts'
+import {rinkScale} from './park-rink-terrace.ts'
+import {boardingStage} from '../world/ride-boarding.ts'
+import {guideVoice} from '../world/park-voices.ts'
 import {beforeTurnstile,buyPass,court,dayPass,farewell,hasPass,inCourt,nearPassGuide,nearTicketWindow,sellerLine,ticketGreeting,ticketStaff,ticketWindow} from '../world/park-tickets.ts'
-import {bumper} from './bumper.ts'
-import {parkFerry,crossingSeconds,seaTime} from './park-ferry.ts'
-import {fairground} from './park-festival.ts'
-import {advanceSnack,snackDuration,type SnackKind} from '../world/snack.ts'
+import {snackDuration,type SnackKind} from '../world/snack.ts'
 import {parkWalker} from '../world/park-walker.ts'
 import {nearParkHost,nearParkAttendant,parkHostNames,pickParkGreeting,parkQuestions,pickParkReply,type ParkMood} from '../world/park-social.ts'
-import {rideAttendants} from './park-attendants.ts'
 import {parkEntryClear} from '../world/park-entry.ts'
 import {rideEyes} from './ride-eyes.ts'
-import {hauntedExterior,hauntedInterior} from './park-haunted.ts'
+import {hauntedInterior} from './park-haunted.ts'
 import {hauntDuration} from '../world/park-haunt.ts'
-import {scenicRail} from './park-rail.ts'
 import {railDuration} from '../world/park-rail.ts'
 import {tastingFocus} from './snack-motion.ts'
-import {batch,box,group,shape} from './toys.ts'
 import type {Pose} from '../world/pair.ts'
-import {parkPetPlay} from './park-pet-play.ts'
-import {travelPetFollowers} from './travel-pet-follow.ts'
 import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {petParkSite,parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
+import {parkScene} from './theme-park/scene.ts'
+import {rideGroup} from './theme-park/party.ts'
+import {rideBoarding} from './theme-park/boarding.ts'
+import {ferryFrame} from './theme-park/ferry.ts'
+import {remoteVisitors,petVisitorsFrame} from './theme-park/visitors.ts'
 
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
  petVisitors?:()=>readonly PetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
@@ -62,87 +45,18 @@ const up=new T.Vector3(0,1,0)
 const identity=new T.Quaternion()
 const toCounter=99
 const entrances=[6,7,8,13,15,16,17,gardenSite.site,petParkSite.site,...landmarks.map(r=>r.site)]
-function site(parent:T.Scene,x:number,z:number){
- const ground=group(parent,x,.01,z)
- const rim=shape(ground,new T.RingGeometry(4.35,4.58,56),0xfff0c9,0,.025,0)
- rim.rotation.x=-Math.PI/2
- for(let i=0;i<28;i++){
-  const a=i*Math.PI/14
-  box(ground,i%2?0xc75244:0x107766,Math.sin(a)*4.46,.04,Math.cos(a)*4.46,.67,.05,.175).rotation.y=a
- }
- const sign=group(ground,0,0,0)
- for(const d of [-1,1]){
-  box(sign,0x794538,d*.64,.64,0,.142,1.32,.142)
-  box(sign,0xffd465,d*.64,1.53,0,.175,.21,.175)
- }
- box(sign,0x197768,emptySign.x,.98,emptySign.z,emptySign.w,1.04,emptySign.d)
- for(const d of [0,1])box(sign,0xfff5c6,0,1,.225,d?.15:.64,d?.64:.15,.076)
- batch(sign)
- emptyRideGarden(sign,x<0?0:2)
- const cache=new Map<RideKind,ReturnType<typeof parkRide>>()
- let current:ReturnType<typeof parkRide>|undefined
- function set(kind:RideKind|null){
-  if(current)current.root.visible=false
-  sign.visible=!kind
-  current=undefined
-  if(kind){
-   if(!cache.has(kind))cache.set(kind,parkRide(ground,kind))
-   current=cache.get(kind)!
-   current.root.visible=true
-  }
- }
- return {set,ride:()=>current,tick:(t:number,building?:number,aboard?:number)=>current?.tick(t,building,aboard)}
-}
-
-function parkScene(){
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.1,185)
- scene.background=new T.Color(0x9ee5ed)
- const sky=new T.HemisphereLight(0xfff8e8,0xffdaa3,1.74)
- const sun=new T.DirectionalLight(0xfff1d6,2.09)
- sun.position.set(-17,34,14)
- sun.castShadow=true
- sun.shadow.mapSize.set(1024,1024)
- Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:85})
- sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.normalBias=.026
- scene.add(sky,sun)
- const island=parkIsland(scene),ferry=parkFerry(scene),fair=fairground(scene)
- gardenDistrict(scene)
- hauntedExterior(scene)
- const railway=scenicRail(scene)
- const rinkRoot=group(scene,0,.05,-5);rinkRoot.scale.setScalar(rinkScale);rinkTerrace(scene)
- const rink=bumper(rinkRoot)
- const sites=parkPads.map(({x,z})=>site(scene,x,z))
- const actors=new Map<number,ReturnType<typeof friend>>()
- function player(role:number){
-  let actor=actors.get(role)
-  if(!actor){
-   actor=friend(scene,role%2===1)
-   if(role===2||role===3)guestStyle(actor.root,role)
-   contactShade(actor.root,1.62)()
-   actors.set(role,actor)
-  }
-  return actor
- }
- const coaster=starRun(scene),sight=parkSightCamera(coasterSight(scene))
- const env={scene,camera,railway,coaster,sight,frontier:parkFrontier(scene),island,ferry,fair,rink,sites,player,actors,attendants:rideAttendants(scene),petPlay:parkPetPlay(scene),followers:travelPetFollowers(scene,.83*parkPeople),tickets:parkTickets(scene),zoo:parkZoo(scene),flowers:parkFlowers(scene)}
- shrinkParkPeople(scene);fitParkProps(scene)
- // Day and night on the island's Korean clock (park-night.ts).
- const night=parkNight(scene,sky,sun)
- return {...env,night}
-}
 
 export function themePark(ctx:Options){
  const ui=parkPanel(ctx.openBait,ctx.online)
  let world:ReturnType<typeof parkScene>|undefined
  let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'wait'|'coaster'|'walk'|'ferry'|'depart'|'snack'|'race'|'ride'|'build'|'chop'|'haunt'|'rail'='walk'
  let haunt:ReturnType<typeof hauntedInterior>|undefined,ticketVisits=0,admitted=false,asked=true
- let party=rideParty(0),slot=0,inviteKey='',lastFrame=0
+ let party=rideParty(0),slot=0,lastFrame=0
  const walkers=Array.from({length:4},parkWalker)
  let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
  const lastLines=new Map<string,number>()
  let riders:ReturnType<typeof friend>[]=[]
- let belts:ReturnType<typeof restraint>[]=[],seatHomes:T.Vector3[]=[],boardShown=''
+ const {buckle,unbuckle,boardingHud,walkIn,close:closeBelts}=rideBoarding(ui)
  let playing:Attraction='coaster'
  let order:SnackKind='popcorn'
  let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
@@ -189,7 +103,7 @@ export function themePark(ctx:Options){
   mode=next;elapsed=0;boost=false;destination=-1;path=[];watchPets=false;watchGarden=false
   ui.clear()
   ui.hud.dataset.mode=next
-  ui.invite.replaceChildren();inviteKey=''
+  ui.invite.replaceChildren();resetInvitations()
   ui.views(next==='coaster'?['1인칭','뒤따라가기','옆에서','하늘에서']:next==='race'?['경기장','1인칭','추적']:next==='ride'||next==='rail'?['바깥에서','1인칭']:[])
   ui.quick.hidden=next!=='walk'||!admitted
   ui.stick.hidden=next!=='walk'&&next!=='race'
@@ -225,6 +139,7 @@ export function themePark(ctx:Options){
   state('walk')
  }
  const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#gostopRoom[open],#onlineCardRoom[open],#boksulTarotRoom[open]')
+ const {boarding,packet,resetInvitations}=rideGroup({ui,seat:ctx.seat,mode:()=>mode,elapsed:()=>elapsed,actor:()=>actor,world:()=>world!,party:()=>party,target:()=>target,setTarget:i=>{target=i},state,stand,atTable,message,launch})
  function leave(){
   if(mode==='haunt'){stand(13);return}
   if(mode==='rail'){stand(15);return}
@@ -320,98 +235,6 @@ export function themePark(ctx:Options){
    ui.hint.textContent=rideNames[kind]
   }
   if(kind!=='bumper')buckle(kind,people)
- }
- // Every seated rider gets the ride's restraint at their own seat; the
- // frame loop then plays the boarding steps before the ride clock runs.
- function buckle(kind:Attraction,people:typeof riders){
-  unbuckle()
-  for(const p of people){
-   const seat=p.root.parent
-   if(!seat)continue
-   const b=restraint(seat,restraintFor(kind).style,p.root.scale.x)
-   b.root.position.copy(p.root.position);b.close(0)
-   belts.push(b);seatHomes.push(p.root.position.clone())
-  }
-  boardShown=''
- }
- function unbuckle(){belts.forEach(b=>b.remove());belts=[];seatHomes=[]}
- function boardingHud(kind:Attraction,b:ReturnType<typeof boardingStage>,seconds:number,site:number){
-  const name=kind==='coaster'?'롤러코스터':kind==='bumper'?'범퍼카':rideNames[kind]
-  const steps=boardingSteps.map((s,i)=>(i<b.index?'✔ ':i===b.index?'▶ ':'')+(s.id==='bar'?restraintFor(kind).label:s.label)).join('  ·  ')
-  const line=b.id==='go'?name:b.id==='check'?guideCheck(site):steps
-  if(boardShown!==line){ui.hint.textContent=line;boardShown=line}
-  return b.id==='go'?'':name+' 탑승 준비 · '+Math.max(1,Math.ceil(boardingPrep-seconds))+'초 뒤 출발'
- }
- // Riders walk in from the entrance side of their seat while sitting down.
- function walkIn(b:ReturnType<typeof boardingStage>,from:{x:number,z:number}){
-  riders.forEach((r,i)=>{
-   const home=seatHomes[i],seat=r.root.parent
-   if(!home||!seat)return
-   r.root.position.copy(home)
-   if(b.walk>=1)return
-   seat.getWorldPosition(focus)
-   const out=new T.Vector3(from.x-focus.x,0,from.z-focus.z)
-   if(out.lengthSq()<1e-4)out.set(1,0,0)
-   out.normalize().multiplyScalar(1.5*(1-b.walk)).add(focus)
-   seat.worldToLocal(out)
-   r.root.position.add(out.sub(seat.worldToLocal(focus.clone())))
-   r.root.position.y+=.05*Math.abs(Math.sin(time*9))*(1-b.walk)
-  })
- }
- function canSwitch(){
-  const r=party.packet()
-  return mode==='walk'||mode==='wait'&&r&&!r.start&&r.members.length===1&&r.host===seatRole(ctx.seat())
- }
- function invitations(peers:readonly Pose[]){
-   const hosts=!canSwitch()||ui.card.open||atTable()?[]:peers.filter(p=>p.fair&&p.role===p.fair.host&&!p.fair.start&&p.fair.members.length<p.fair.count)
-   const key=hosts.map(p=>p.role+'-'+p.fair!.id).join()
-   if(inviteKey===key)return
-   inviteKey=key;ui.invite.replaceChildren()
-   for(const p of hosts){
-    const r=p.fair!,b=document.createElement('button')
-    const name=r.kind==='bumper'?'범퍼카':r.kind==='coaster'?'롤러코스터':rideNames[r.kind]
-    b.textContent=mailNames[p.role]+' · '+name+' '+r.count+'인 합류'
-    b.dataset.joinRide=String(p.role)
-    b.onclick=()=>{
-     if(!canSwitch()||ui.card.open||atTable())return
-     party.join(r);target=r.site;state('wait')
-    }
-    ui.invite.append(b)
-   }
- }
- function boarding(peers:readonly Pose[],now:number){
-  if(mode==='walk')return invitations(peers)
-  if(!party.packet())return
-  party.tick(peers,now)
-  const r=party.packet()
-  if(!r){
-   stand(target);message('모집이 끝났거나 방장이 먼저 내렸어요.');return
-  }
-  if(mode!=='wait')return
-  invitations(peers)
-  if(!r.start&&elapsed>60){
-   stand(target);message('1분 동안 인원이 모이지 않아 대기를 마쳤어요.');return
-  }
-  if(!r.start||r.start>now){
-   const hosts=peers.find(p=>p.role===r.host)?.fair
-   const waiting=r.start?Math.ceil((r.start-now)/1000)+'초 뒤 출발!':
-    mailNames[r.host]+' 팀 · '+(hosts??r).members.length+' / '+r.count+'명 · '+Math.ceil(60-elapsed)+'초 남음'
-   if(ui.hint.textContent!==waiting)ui.hint.textContent=waiting
-   return
-  }
-  const people=r.members.map(id=>{
-   if(id===seatRole(ctx.seat()))return actor
-   const other=world!.player(id),pose=peers.find(p=>p.role===id)
-   other.root.visible=true
-   applyAvatar(other.root,pose?.avatar)
-   dressPlayer(other.root,pose?.wearing,pose?.hat)
-   return other
-  })
-  launch(r.kind,people)
- }
- function packet():RidePack|undefined{
-  const active=party.packet()
-  return active&&mode==='race'?{...active,bumper:world!.rink.packet()}:active
  }
  function install(i:number,kind:RideKind|null){
   const pad=parkPads[i],p=actor.root.position
@@ -617,57 +440,9 @@ export function themePark(ctx:Options){
    message('목재 +3 · 30마일 획득! 한 시간 뒤에 다시 자라요.')
   }
  }
- function crossing(dt:number,aspect:number,leaving:boolean){
-  const {ferry,scene}=world!
-  const p=actor.root.position
-  // Returning guests retrace the promenade, then cross the boarding step.
-  if(leaving&&path.length){
-   const q=stride(p,path,dt*11.4),dx=q.x-p.x,dz=q.z-p.z
-   if(dx||dz)actor.root.rotation.y=Math.atan2(dx,dz)
-   p.set(q.x,.04,q.z)
-   actor.animate(time,1,false,Math.hypot(dx,dz))
-   elapsed=0
-  }
-  if(elapsed>1.15)ui.hint.textContent=''
-  const progress=leaving?Math.max(0,crossingSeconds-elapsed):Math.min(crossingSeconds,elapsed)
-  const shore=T.MathUtils.smoothstep(progress,seaTime,crossingSeconds)
-  const {yaw}=ferry.tick(time,leaving?1-Math.min(1,progress/seaTime):Math.min(1,progress/seaTime),leaving)
-  const turn=T.MathUtils.smoothstep(progress,seaTime-.44,seaTime+.26)
-  ferry.deck.getWorldPosition(focus)
-  if(progress<seaTime){
-   if(actor.root.parent!==ferry.deck)ferry.deck.add(actor.root)
-   p.set(0,0,0)
-   const face=leaving?1.11:1.11-.81*(1-T.MathUtils.smoothstep(progress,.38,1.97))
-   actor.root.rotation.y=T.MathUtils.lerp(face,leaving?0:Math.PI,turn)
-   actor.animate(time,0,!leaving&&elapsed<1.66||leaving&&progress<1.62)
-  }else if(!path.length){
-   if(actor.root.parent!==scene)scene.attach(actor.root)
-   const prev=p.z
-   p.set(focus.x*(1-shore),.04*shore+focus.y*(1-shore),T.MathUtils.lerp(focus.z,13,shore))
-   actor.root.rotation.set(0,(leaving?0:Math.PI)+(1-turn)*(1.11-(leaving?0:Math.PI)),0)
-   actor.animate(time,1,false,Math.abs(prev-p.z))
-  }
-  const walkView=Math.max(19,10.4/aspect)
-  if(leaving&&path.length){
-   look.set(p.x,1,p.z-3.25)
-   eye.copy(look).add(focus.set(0,walkView*.64,walkView*1.02))
-  }else{
-   if(progress>=seaTime)focus.copy(p)
-   const zoom=Math.max(1,.81/aspect)
-   const panor=T.MathUtils.smoothstep(progress,.48,seaTime)
-   const mobile=T.MathUtils.smoothstep(aspect,.45,.925)
-   look.set(focus.x*(1-(.09+.046*panor)*mobile),1.43,focus.z-(1.34+1.94*mobile)-1.45*panor)
-   eye.set(focus.x+(8.59-5.92*panor)*zoom*(.68+.32*mobile),5.57+3.05*panor,focus.z+(8.6+2.9*panor)*zoom)
-   if(leaving)eye.x-=yaw*1.3
-   look.lerp(new T.Vector3(focus.x,1,focus.z-2.76),shore)
-   eye.lerp(new T.Vector3(focus.x,1+walkView*.724,focus.z-2.76+walkView*.934),shore)
-  }
-  if(elapsed>=crossingSeconds){if(leaving)leave();else stand()}
-  return shore
- }
  let clockTick=2
  function frame(renderer:T.WebGLRenderer,delta:number,peers:readonly Pose[]){
-  const {camera,scene,ferry,fair,sites,island,rink,actors,player}=world!
+  const {camera,scene,ferry,fair,sites,island,rink}=world!
   const modal=!!document.querySelector('dialog[open]')
   if(modal)ui.clear()
   const now=ctx.now()
@@ -697,28 +472,14 @@ export function themePark(ctx:Options){
   sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined,mode==='ride'&&i===target?rideClock:undefined))
   if(mode!=='race')rink.idle(time)
   peerClock+=delta
-  let present=0
-  for(const p of peers)if(p.park&&(!p.fair?.start||p.fair.start>now)&&p.zone==='travel'&&(mode==='walk'||mode==='snack'||mode==='wait'||mode==='chop'||mode==='build')){
-   const other=player(p.role)
-   if(other===actor)continue
-   present|=1<<p.role
-   const pose=walkers[p.role]!(p,peerClock,!other.root.visible||other.root.parent!==scene)
-   if(other.root.parent!==scene)scene.add(other.root)
-   other.root.visible=true
-   other.root.position.set(pose.x,.045,pose.z)
-   other.root.rotation.set(0,pose.yaw,0)
-   other.root.scale.setScalar(parkPeople)
-   applyAvatar(other.root,p.avatar)
-   dressPlayer(other.root,p.wearing,p.hat)
-   other.animate(peerClock,pose.step>.001?1:0,p.wave,pose.step)
-   other.snack(advanceSnack(p.snack,pose.age))
-  }
-  for(const [role,other] of actors)if(other!==actor&&!riders.includes(other)&&!(present&(1<<role)))other.root.visible=false
+  const present=remoteVisitors({world:world!,actor,riders,peers,now,mode,walkers,peerClock})
   const p=actor.root.position
   world!.frontier.tick(time,mode==='ride'?target:-1,rideClock,actor.root.parent===scene?p:undefined)
   world!.railway.tick(mode==='rail'?elapsed:0)
   if(mode==='ferry'||mode==='depart'){
-   gate=crossing(dt,aspect,mode==='depart')
+   const leaving=mode==='depart',result=ferryFrame({world:world!,actor,path,elapsed,time,ui,focus,look,eye,dt,aspect,leaving})
+   gate=result.shore;elapsed=result.elapsed
+   if(result.finished){if(leaving)leave();else stand()}
   }else if(mode==='rail'){
    actor.root.visible=ui.angle()===0;actor.ridePose(elapsed,identity)
    camera.fov=ui.angle()===1?(aspect<.7?76:66):44
@@ -768,8 +529,8 @@ export function themePark(ctx:Options){
     camera.fov=55;camera.up.copy(up)
    }
    for(const r of riders)r.ridePose(rideClock,identity,board.sit)
-   walkIn(board,parkGoal(8))
-   belts.forEach(b=>b.close(board.bar))
+   walkIn(riders,board,parkGoal(8),time,focus)
+   closeBelts(board.bar)
    const prep=boardingHud('coaster',board,rideTime,8)
    ui.info.textContent=prep||Math.round(ride.speed*3.6)+' km/h · '+riders.length+'인'
    if(ride.done){stand(8);message('한 바퀴 완주!')}
@@ -780,8 +541,8 @@ export function themePark(ctx:Options){
     r.root.visible=r!==actor||ui.angle()===0||board.id!=='go'
     r.ridePose(rideClock,identity,board.sit)
    }
-   walkIn(board,parkGoal(target))
-   belts.forEach(b=>b.close(board.bar))
+   walkIn(riders,board,parkGoal(target),time,focus)
+   closeBelts(board.bar)
    const prep=boardingHud(playing,board,rideTime,target)
    if(prep)ui.info.textContent=prep
    else if(ui.info.textContent.includes('탑승 준비'))ui.info.textContent=rideNames[playing as RideKind]+' · '+riders.length+'인'
@@ -823,27 +584,7 @@ export function themePark(ctx:Options){
    eye.x+=distance*.58
   }
   if(watchPets&&mode==='walk')view(petParkSite.x,.9,petParkSite.z-.75,Math.max(17,17/aspect),.67,.79)
-  const petVisitors=ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())})
-  // A pet is rendered once: accompanying its visible owner or playing in
-  // the pet pen when that owner is at the viewing area. During the ferry
-  // ride the local party boards the deck with its owner.
-  const playingPets:PetVisitor[]=[],owners:{root:T.Object3D,pets:readonly PetVisitor[]}[]=[]
-  const nearPen=(root:T.Object3D)=>Math.hypot(root.position.x-petParkSite.goal.x,root.position.z-petParkSite.goal.z)<5
-  const addOwner=(root:T.Object3D,pets:readonly PetVisitor[],watch=false)=>{
-   if(watch||nearPen(root))playingPets.push(...pets)
-   else owners.push({root,pets})
-  }
-  if(actor.root.parent===ferry.deck)world!.followers.aboard(ferry.deck,petVisitors,time)
-  else{
-   if(actor.root.parent===scene&&walkClear(p.x,p.z)&&['walk','snack','wait','chop','build','depart','ferry'].includes(mode))addOwner(actor.root,petVisitors,watchPets)
-   for(const peer of peers)if(present&(1<<peer.role)){
-    const other=actors.get(peer.role)
-    if(other?.root.visible&&other.root.parent===scene)addOwner(other.root,parkPetVisitors(peer))
-   }
-   world!.followers.walk(owners,dt,time,walkClear)
-  }
-  const petsNear=(watchPets||actor.root.parent===scene&&Math.hypot(p.x-petParkSite.x,p.z-petParkSite.z)<34)
-  world!.petPlay.tick(now/1000,dt,petsNear&&mode!=='ferry'&&mode!=='depart',playingPets)
+  petVisitorsFrame({world:world!,actor,peers,present,petVisitors:ctx.petVisitors?.()??parkPetVisitors({role:seatRole(ctx.seat())}),mode,watchPets,dt,time,now,walkClear})
   if(!ui.card.open)talking=-1
   socialTime+=document.hidden?0:Math.min(delta,.25)
   const walking=mode==='walk'||mode==='chop'||mode==='wait'||mode==='depart'&&path.length?p:undefined

@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {hostSip} from '../../src/render/host-sip.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {hostSip} from '../../src/render/residents/dialogue/host-sip.ts'
 import {friend} from '../../src/render/friends.ts'
 import {applyAvatar} from '../../src/render/player-avatar.ts'
-import {visitScene} from '../../src/render/cottage-visit.ts'
+import {visitScene} from '../../src/render/residents/home/cottage-visit.ts'
 
 function check(rig,pose,head,mouth,kind){
  const find=name=>rig.getObjectByName(name)

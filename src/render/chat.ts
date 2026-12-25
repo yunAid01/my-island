@@ -1,5 +1,6 @@
+import {worldNames} from "./island-storage.ts"
 import * as T from 'three'
-import {chatShortcut,chatText,historyLimit,type Chat} from '../world/chat.ts'
+import {chatShortcut,chatText,historyLimit,chatExpired,type Chat} from '../world/chat.ts'
 import type {connect} from './live.ts'
 
 export function islandChat(players:readonly {root:T.Group}[],active:()=>number,live:ReturnType<typeof connect>|null,reset:()=>void){
@@ -7,7 +8,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  const toggle=document.querySelector<HTMLButtonElement>('#chatToggle')!
  const input=panel.querySelector('input')!,log=panel.querySelector('ol')!
  const hint=panel.querySelector('output')!
- const names=['윤꾸익','박꾸익','효선','혜린']
+ const names=worldNames
  const pending=new Map<string,HTMLElement>()
  const seen=new Set<string>()
  let unread=0,composing=false,unsent=false
@@ -49,8 +50,9 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   if(hint.textContent!==message)hint.textContent=message
  }
  function open(){
+  prune(Date.now())
   if(panel.open||document.querySelector('dialog[open]')||!visibleToggle())return
-  reset();unread=0;syncLabels()
+  reset();unread=0;for(const row of [...log.children])(row as HTMLElement).dataset.unread='0';syncLabels()
   updateHint()
   panel.showModal();layout();input.focus({preventScroll:true})
  }
@@ -87,12 +89,27 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   const r=panel.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
  }
+  function prune(now:number){
+  let expiredUnread=0
+  for(const entry of [...log.children]){
+   const row=entry as HTMLElement
+   if(!chatExpired(Number(row.dataset.received),now))continue
+   seen.delete(row.dataset.key!)
+   if(row.classList.contains('mine'))pending.delete(row.dataset.id!)
+   else if(row.dataset.unread==='1')expiredUnread++
+   row.remove()
+  }
+  if(expiredUnread){unread=Math.max(0,unread-expiredUnread);syncLabels()}
+ }
+ let nextPrune=0
  function add(m:Chat,local=false){
+  prune(Date.now())
   // Retries are duplicates only within the same sender's history.
   const key=m.role+':'+m.id
   if(seen.has(key))return
   const row=document.createElement('li'),author=document.createElement('strong'),body=document.createElement('span')
-  row.dataset.id=m.id;row.dataset.key=key
+  row.dataset.id=m.id;row.dataset.key=key;row.dataset.received=String(Date.now())
+  if(!panel.open&&!local)row.dataset.unread='1'
   row.className='role'+m.role+(local?' mine':'')
   author.textContent=names[m.role]!
   body.textContent=m.text
@@ -149,6 +166,8 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   parkToggle,open,
   key:(_e:KeyboardEvent)=>panel.open,
   draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
+   const wallTime=Date.now()
+   if(wallTime>=nextPrune){nextPrune=wallTime+60000;prune(wallTime)}
    if(panel.open)updateHint()
    let occupied:DOMRect[]|undefined
    const now=performance.now()

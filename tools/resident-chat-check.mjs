@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {mkdir,readFile} from 'node:fs/promises'
 // Drives the five neighbours through their shared schedule and listens in on them.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
@@ -11,10 +11,10 @@ const {outputFiles}=await build({stdin:{contents:`
  import {pier} from './src/render/pier.ts'
  import {fishingPool} from './src/render/pond.ts'
  import {village} from './src/render/village.ts'
- import {neighbors} from './src/render/neighbors.ts'
+ import {neighbors} from './src/render/residents/neighbors.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/talk-now.ts'
- import {residentLife,gathering} from './src/world/resident-life.ts'
+ import {talkReady} from './src/render/residents/dialogue/talk-now.ts'
+ import {residentLife,gathering} from './src/world/residents/life/resident-life.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);landmarks(world,'home',0);pier(world,'home',0);const ripple=fishingPool(world,'home',0);world.scale.set(span,rise,span)
  scene.add(new T.HemisphereLight(0xfffbf0,0x8fae78,2.1));const sun=new T.DirectionalLight(0xffeccc,2.6);sun.position.set(-14,24,16);sun.castShadow=true

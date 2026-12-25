@@ -8,6 +8,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
+import {validShares,validMine,validPetRack} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
 import {validFishingKit} from '../src/world/fishing-kit.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
@@ -137,6 +138,11 @@ function settlement(s){
  if(Object.hasOwn(s,'whaleSightings')){
   if(!validWhaleSightings(s.whaleSightings))return false
   keys.push('whaleSightings')
+ }
+ for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack]]){
+  if(!Object.hasOwn(s,k))continue
+  if(!valid(s[k]))return false
+  keys.push(k)
  }
  if(Object.hasOwn(s,'watercraft')){
   if(!validWatercraft(s.watercraft))return false

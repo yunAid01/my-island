@@ -1,6 +1,6 @@
 import type {Journey} from '../world/lanterns.ts'
 import {validJourney} from '../world/lantern-save.js'
-import {islandStorage,storageKey} from './island-storage.ts'
+import {islandStorage,storageKey,guestStorage,selectedWorld} from './island-storage.ts'
 import {validPost,type Post} from '../world/post.js'
 import {validDaily,type Daily} from '../world/daily.ts'
 import {validQuests,type Quests} from '../world/hourly-quests.ts'
@@ -35,7 +35,7 @@ function sameSave(a:State,b:State){
 // Only move fields understood by the online home. Mail has its own storage.
 function visitorHome(data:string|null){
  const home=settlement(data)
- const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','watercraft','whaleSightings','orchard','meadow','freePlots','bait','rodRack','fishingKit','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','furnitureRooms','aquarium','cupboard','dishes'])
+ const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','watercraft','whaleSightings','orchard','meadow','freePlots','bait','rodRack','fishingKit','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','furnitureRooms','aquarium','cupboard','dishes','shares','mine','petRack'])
  for(const k of Object.keys(home))if(!allowed.has(k))Reflect.deleteProperty(home,k)
  home.plots=home.plots.map(({dug,crop,watered})=>({dug,crop,watered}))
  return home
@@ -99,8 +99,8 @@ function deviceProgress(role:number,get:(key:string)=>string|null,guest:boolean)
 }
 export async function openProfile(role:number,request:Transport|null,store:Store,report:(s:Status)=>void){
  const key='kkuik.profile.v1.'+role
- const prefix=store===islandStorage?storageKey(''):'',guest=!!prefix
- if(guest&&prefix!=='kkuik.visitor.'+(role+2)+'.')throw Error('wrong visitor seat')
+ const prefix=store===islandStorage?storageKey(''):'',guest=store===islandStorage&&guestStorage(),pilot=store===islandStorage&&selectedWorld()!=='kkuik'
+ if(guest&&!pilot&&prefix!=='kkuik.visitor.'+(role+2)+'.')throw Error('wrong visitor seat')
  const current=()=>store!==islandStorage||storageKey('')===prefix
  function get(k:string){try{return current()?store.getItem(k):null}catch{return null}}
  const read=(s:State)=>clean(role,s,guest)
@@ -108,7 +108,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  let {state,dirty}=deviceProgress(role,guest?()=>null:get,false)
  let unconfirmed:State|undefined
  let revision=0,known=false,locked=false,editing=0
- let needsImport=guest
+ let needsImport=guest&&!pilot
  const cached=get(key)
  if(cached)try{
   const raw=JSON.parse(cached)

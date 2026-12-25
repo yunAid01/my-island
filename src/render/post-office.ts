@@ -1,5 +1,5 @@
 import {envelope,seal,stationery,privateSeal} from './stationery.ts'
-import {mailNames} from '../world/mailbox.ts'
+import {worldNames as mailNames} from './island-storage.ts'
 import type {postStore} from './post-store.ts'
 
 type Store=ReturnType<typeof postStore>

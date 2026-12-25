@@ -1,0 +1,14 @@
+export const shareKinds:8
+export const shareLimit:99
+export const oreKinds:6
+export const pickKinds:5
+export const petClothesKinds:40
+export const petGemKinds:6
+export const petTrailKinds:4
+export const dressedPets:readonly string[]
+export type Shares={held:number[],spent:number[]}
+export type MineBag={ores:number[],picks:number[],pick:number,lamp:boolean,veins:number[],swings:number}
+export type PetRack={owned:number[],trails:number[],wearing:Record<string,number>,trail:number}
+export function validShares(value:unknown):value is Shares
+export function validMine(value:unknown):value is MineBag
+export function validPetRack(value:unknown):value is PetRack

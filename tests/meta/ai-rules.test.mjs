@@ -1,0 +1,47 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+
+const read=file=>readFileSync(new URL('../../'+file,import.meta.url),'utf8').replace(/\r\n/g,'\n')
+
+test('one deployment status line in AGENTS.md is the only place that says whether shipping is allowed',()=>{
+ const lines=read('AGENTS.md').split('\n').filter(line=>line.startsWith('**배포 상태:'))
+ assert.equal(lines.length,1)
+ assert.match(lines[0],/^\*\*배포 상태: (보류|허용)\*\* \(\d{4}-\d{2}-\d{2}\)$/)
+ for(const file of ['CLAUDE.md','GEMINI.md','README.md','docs/architecture-map.md'])
+  assert.doesNotMatch(read(file),/배포 상태: ?(보류|허용)/,file+' must link to AGENTS.md instead of repeating the value')
+})
+
+test('every AI entry file imports the shared rules and adds none of its own',()=>{
+ assert.match(read('CLAUDE.md'),/^@AGENTS\.md\n/)
+ assert.equal(read('CLAUDE.md'),read('GEMINI.md'))
+ // Other tools look for these names; a second rule book would drift from AGENTS.md.
+ for(const file of ['.cursorrules','.cursor/rules','.github/copilot-instructions.md','.windsurfrules'])
+  assert.equal(existsSync(new URL('../../'+file,import.meta.url)),false,file)
+})
+
+test('local, AI, preview and CI gates run the same checks',()=>{
+ const scripts=JSON.parse(read('package.json')).scripts
+ const ci=read('.github/workflows/island.yml'),ai=read('tools/verify-ai.mjs'),preview=read('tools/build.mjs')
+ for(const name of ['lint','typecheck','test','test:render','build']){
+  const command=name==='test'?'npm test':'npm run '+name
+  assert.ok(scripts.verify.split(' && ').includes(command),'verify: '+name)
+  assert.ok(ci.split('\n').some(line=>line.trim()==='- run: '+command),'CI: '+name)
+  const step={test:'world','test:render':'render'}[name]??name
+  assert.ok(ai.includes(`['${step}',`),'verify:ai: '+name)
+  if(name!=='build')assert.match(preview,new RegExp(`for\\(const suite of \\[[^\\]]*'${name}'`),'preview: '+name)
+ }
+})
+
+test('AGENTS.md defines exactly the five shared remote branch roles',()=>{
+ const table=read('AGENTS.md').split('\n').filter(line=>/^\| (art\/|work\/|main |backup\/)/.test(line))
+ const names=table.map(line=>line.split('|')[1].trim())
+ assert.deepEqual(names,['art/blender-detail','work/gpt','work/motion-studio','main','backup/archive'])
+ assert.equal(read('CLAUDE.md').trim(),'@AGENTS.md')
+ assert.equal(read('GEMINI.md').trim(),'@AGENTS.md')
+})
+
+test('only integration and production branches opt in to automatic Git deployment',()=>{
+ const {git:{deploymentEnabled}}=JSON.parse(read('vercel.json'))
+ assert.deepEqual(deploymentEnabled,{'art/blender-detail':false,'work/gpt':false,'work/motion-studio':true,main:true,'backup/archive':false})
+})

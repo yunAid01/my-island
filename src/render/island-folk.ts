@@ -1,53 +1,19 @@
 import * as T from 'three'
 import {group} from './toys.ts'
-import {sculpture} from './neighbor-model.ts'
+import {sculpture} from './residents/visual/neighbor-model.ts'
 import {drawFolkFace,type FolkFace} from './island-folk-faces.ts'
-import {sandForestHead,sandForestProp} from './sand-forest-folk.ts'
-import {folkAct,type Act} from './folk-acts.ts'
-import {villagerMotion} from '../world/villager-motion.ts'
+import {sandForestHead} from './residents/visual/sand-forest-folk.ts'
+import {sandForestProp} from './residents/visual/sand-forest-props.ts'
+import {folkAct,type Act} from './residents/life/folk-acts.ts'
+import {villagerMotion} from '../world/residents/life/villager-motion.ts'
 import type {Region} from '../world/terrain.ts'
+import {folkFor,type Spec} from './residents/visual/folk-cast.ts'
+import {cloth,limb,skin,tint} from './residents/visual/folk-limb.ts'
 
-// The lava, ice, desert and Amazon villagers from the owner's sketch sheets
-// (references/characters/{lava-ice,desert-amazon}-residents-sketch.webp). They share the island
-// human proportions: head centre at 1.45 m, hips at 0.42 m, soles at 0.
-type Style='tee'|'dress'|'gown'|'robe'|'coat'|'sweater'|'toga'|'drape'|'cloak'
-type Spec={name:string,face:FolkFace,top:number,bottom:number,shoe:number,style:Style,
- legs:'pants'|'shorts'|'hidden'|'socks'|'bare'|'balloon',pose:'free'|'hook'|'akimbo'|'spread'|'carry'|'read'|'squat',girth:number,
- // Width and height of the head against the shared skull, sleeves and arm size.
- head?:readonly [number,number],sleeve?:number,arms?:number}
-const skin=0xffe6c7,cream=0xfff6df
-const folk:Partial<Record<Region,readonly Spec[]>>={
- lava:[
-  {name:'재리',face:'grit',top:0x56505c,bottom:0x34303a,shoe:0x2a2428,style:'tee',legs:'pants',pose:'free',girth:1},
-  {name:'홍옥',face:'siren',top:0xb3263b,bottom:0x7e1a2a,shoe:0x3a2026,style:'dress',legs:'socks',pose:'hook',girth:.95},
-  {name:'불티',face:'grin',top:0xf2ede4,bottom:0x5d5662,shoe:0xc9432f,style:'tee',legs:'shorts',pose:'akimbo',girth:1},
-  {name:'탄이',face:'worry',top:0x8f8a84,bottom:0x5d5855,shoe:0x3c3533,style:'sweater',legs:'pants',pose:'free',girth:1.22}
- ],
- ice:[
-  {name:'서리',face:'serene',top:0x6d8fd2,bottom:0x5878bd,shoe:0x3f5b93,style:'gown',legs:'hidden',pose:'free',girth:1},
-  {name:'눈비',face:'cheer',top:0xf4f5f9,bottom:0x587ccf,shoe:0x34508f,style:'tee',legs:'pants',pose:'free',girth:1},
-  {name:'겨울',face:'growl',top:0x6e503a,bottom:0xe6e0d6,shoe:0x4a3628,style:'coat',legs:'pants',pose:'free',girth:1.15},
-  {name:'빙수',face:'sage',top:0x9fd6e4,bottom:0x86c3d6,shoe:0x5d8fa3,style:'robe',legs:'hidden',pose:'free',girth:1}
- ],
- desert:[
-  {name:'해솔',face:'drowsy',top:0xf0a04c,bottom:0xd9843a,shoe:0x9a6238,style:'toga',legs:'bare',pose:'free',girth:1,head:[.88,1.05],sleeve:skin},
-  {name:'오아',face:'hooray',top:0xfffaf0,bottom:0xf0953f,shoe:0xb87443,style:'tee',legs:'balloon',pose:'spread',girth:1.02,head:[1.14,.84],sleeve:skin,arms:1.42},
-  {name:'여울',face:'sparkle',top:0xf09a46,bottom:0xe08636,shoe:0xb06a35,style:'drape',legs:'hidden',pose:'free',girth:1,head:[.93,1.02],sleeve:skin},
-  {name:'노을비',face:'reader',top:0xf2b632,bottom:0xe0a127,shoe:0xffe6c7,style:'cloak',legs:'hidden',pose:'read',girth:1,head:[1.14,.92]}
- ],
- amazon:[
-  {name:'나비',face:'wistful',top:0xf3efe2,bottom:0x8c7a5a,shoe:0x5b4634,style:'tee',legs:'shorts',pose:'carry',girth:.92,head:[1.04,1.03]},
-  {name:'초록',face:'whistle',top:0x34383c,bottom:0xd9cfae,shoe:0x6a5138,style:'tee',legs:'shorts',pose:'free',girth:.9,head:[1.12,.86],sleeve:skin},
-  {name:'두리',face:'brawn',top:0x2f7a4a,bottom:0x24623c,shoe:0x3f342b,style:'tee',legs:'pants',pose:'squat',girth:1.34,head:[.94,.96],sleeve:skin,arms:1.62},
-  {name:'라임',face:'warden',top:0xfaf7ec,bottom:0x55a865,shoe:0x3f6a48,style:'tee',legs:'pants',pose:'carry',girth:.95,head:[.9,1.02],arms:1.1}
- ]
-}
-export function folkFor(id:Region,index:number):Spec|undefined{return folk[id]?.[index]}
-
-const cloth=new T.MeshStandardMaterial({name:'Folk wool',vertexColors:true,roughness:.9})
+export {folkFor} from './residents/visual/folk-cast.ts'
+const cream=0xfff6df
 const hairFinish=new T.MeshStandardMaterial({name:'Folk hair',vertexColors:true,roughness:.6})
 const trim=new T.MeshStandardMaterial({name:'Folk trim',vertexColors:true,roughness:.5,metalness:.05})
-const tint=(c:number,l:number)=>new T.Color(c).lerp(new T.Color(l<0?0:0xffffff),Math.abs(l)).getHex()
 
 const faces=new Map<string,T.MeshStandardMaterial>()
 function faceMaterial(face:FolkFace,blink:boolean,talk:boolean){
@@ -113,52 +79,6 @@ function garment(body:T.Group,s:Spec){
  }
  if(s.face==='cheer')for(let i=0;i<2;i++)g.bead(0x3f63b8,0,.7-i*.13,.2,.034,.05,.025)
  g.mesh(body,'folk-outfit')
-}
-
-// A soft relaxed hand. Fingers are round-ended and grow out of a small palm,
-// curling a little forward, and the thumb rests just apart from them.
-function palm(a:ReturnType<typeof sculpture>,side:number){
- const x=.13*side,y=-.066,z=.085
- const finger=(u:number,top:number,tip:number,r:number,from:number,to:number,lean=0)=>a.rings(skin,[0,.045,.14,.34,.75,.95,1].map((k,i)=>{
-  const v=tip+(top-tip)*k,w=r*[.42,.76,.96,1.04,1,.9,.5][i]!
-  return [v,w,w*1.08,u+lean*(1-k),from+(to-from)*(1-k)**1.5]
- }),12)
- a.rings(skin,[[y-.052,.05,.036,x,z+.006],[y-.04,.071,.05,x,z+.004],[y-.005,.079,.058,x,z],[y+.035,.075,.06,x-.006*side,z-.01],[y+.068,.055,.05,x-.016*side,z-.03],[y+.085,.02,.02,x-.02*side,z-.035]],18,.92)
- for(let i=0;i<4;i++){
-  const off=(i-1.5)*.0365*side,long=[.86,1,.96,.76][i]!
-  finger(x+off,y-.012,y-.05-.06*long,.0235,z+.006,z+.034,off*.12)
- }
- finger(x-.066*side,y+.03,y-.052,.0235,z+.012,z+.056,-.014*side)
-}
-
-function limb(root:T.Group,body:T.Group,s:Spec,side:number){
- const k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
- const a=sculpture(cloth),sleeve=s.sleeve??s.top
- a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
- a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- palm(a,side)
- // Puffed sleeves stand up from the shoulder; a strong arm bulges twice.
- if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
- if(s.pose==='squat'){a.bead(skin,.05*side,-.02,.012,.13,.135,.125);a.bead(skin,.105*side,-.07,.05,.1,.095,.1)}
- if(s.arms)arm.scale.setScalar(s.arms)
- a.mesh(arm,'folk-sleeve')
- let leg:T.Group|undefined
- if(s.legs!=='hidden'){
-  leg=group(root,side*.116,.421,0)
-  const l=sculpture(cloth),pants=s.legs==='pants'
-  const shin=s.legs==='socks'?0xf4ece4:pants?s.bottom:skin
-  l.rings(shin,[[-.308,.075*k,.086*k],[-.207,.083*k,.087*k],[-.052,.092*k,.101*k],[0,.094*k,.107*k]])
-  if(pants||s.legs==='shorts')l.rings(s.bottom,[[s.legs==='shorts'?-.146:-.265,.1*k,.105*k],[.012,.106*k,.133*k]],12,.84)
-  // Balloon trousers swell at the calf and gather at the ankle.
-  if(s.legs==='balloon')l.rings(s.bottom,[[-.27,.085,.09],[-.235,.15,.155,side*.02],[-.13,.178,.18,side*.03],[-.03,.15,.165],[.02,.12,.14]],16,.92)
-  l.mesh(leg,'folk-leg')
- }
- const f=sculpture(cloth)
- f.rings(s.shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
- f.rings(tint(s.shoe,.5),[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
- const sole=f.mesh(root,side>0?'sole-l':'sole-r')
- sole.position.x=.116*side
- return {arm,hand,leg,sole,side}
 }
 
 // Hair, hats and signature pieces in head space (skull radius ≈ 0.68 × 0.56).

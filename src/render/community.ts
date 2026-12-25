@@ -1,25 +1,23 @@
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
-import {dwelling,landing} from './dwellings.ts'
-import {resident} from './residents.ts'
+import {resident} from './residents/visual/residents.ts'
 import {islandFolk} from './island-folk.ts'
-import type {Act} from './folk-acts.ts'
-import {angler} from './folk-rod.ts'
-import {murmurs} from './murmur.ts'
-import {islandLife,type Moment} from '../world/island-life.ts'
-import {stride} from '../world/footpath.ts'
+import type {Act} from './residents/life/folk-acts.ts'
+import {angler} from './residents/life/folk-rod.ts'
+import {murmurs} from './residents/dialogue/murmur.ts'
+import {islandLife,type Moment} from '../world/residents/life/island-life.ts'
+import {doing,steps} from './residents/life/island-steps.ts'
 import {islandCalendar} from '../world/life-calendar.js'
-import type {Voice} from './eavesdrop.ts'
+import type {Voice} from './residents/dialogue/eavesdrop.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
-import {windowSpill} from './window-glow.ts'
-import {neighborCottage} from './neighbor-cottage.ts'
+import {villageHome} from './residents/home/village-home.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
-import {group,box,batch} from './toys.ts'
+import {group,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
-import {settle,foundation} from '../world/community.ts'
+import {settle} from '../world/community.ts'
 import {pond} from '../world/waters.ts'
 import {type Region} from '../world/terrain.ts'
 
@@ -28,12 +26,6 @@ export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat
 export let local:Local|undefined
 // Whoever is in a dialogue stands still for it and moves with the words.
 export const company:{voice?:()=>Voice|undefined}={}
-// What a passer-by can tell from a few steps away.
-const doing:Record<Moment['kind'],(friend:string)=>string>={
- walk:()=>'어딘가로 걸어가는 중',wave:f=>f?f+' 기다리는 중':'안녕!',talk:f=>f+' 만나서 수다 떠는 중',hear:f=>f+' 이야기 듣는 중',
- fish:()=>'찌만 바라보는 중',nap:()=>'쿨쿨 낮잠 중',read:()=>'책에 푹 빠진 중',dance:()=>'혼자 춤추는 중',drill:()=>'하나, 둘! 운동 중',
- pick:()=>'뭔가 줍는 중',swing:()=>'살금살금 나비 쫓는 중',look:()=>'주변을 둘러보는 중',gaze:()=>'밤하늘 구경 중',sit:()=>'앉아서 쉬는 중',stretch:()=>'쭉쭉 기지개 켜는 중'
-}
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
@@ -48,26 +40,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof resident>|undefined,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
-   const x=p.x,z=p.z-1.45
-   const y=ground(id,seed,x,z)
-   if(y!==null&&id==='home'){
-    const lot=group(houses,x/span,y/rise,z/span)
-    lot.scale.set(1/span,1.41/rise,1/span)
-    neighborCottage(lot,i)
-    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
-   }else if(id!=='home'){
-    const {high,low}=foundation(id,seed,x,z)!
-    const house=group(houses,x/span,(high+.05)/rise,z/span)
-    house.scale.set(1/span,1/rise,1/span)
-    dwelling(house,id,i)
-    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
-    const depth=high-low+.27
-    landing(house,id,depth,i)
-    for(let j=0;j<4;j++){
-     const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
-     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
-    }
-   }
+   villageHome(houses,spills,id,seed,p,i)
    // Home residents use the interactive human rigs in neighbors.ts.
    if(id==='home')return null
    perform=islandFolk(model,id,i)??resident(model,id,i)
@@ -90,40 +63,23 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
  const whisper=air&&murmurs(air)
- const walkers=residents.map(()=>({x:0,z:0,path:[] as {x:number,z:number}[],off:false,patience:0}))
+ const live=daily&&steps(daily,residents.length)
  let last=-1
  return (t:number,player?:T.Vector3)=>{
-  const dt=t-last
+  const dt=t-last,last0=last
   last=t
   if(player)local=undefined
   let range=3.15
   let indicator='',nearest=6
   const voice=daily&&player?company.voice?.():undefined,hearers:T.Vector3[]=[]
   const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(Date.now())?.night
-  // Where the shared day puts a neighbour, unless somebody is keeping them.
-  function live(i:number){
-   const w=walkers[i]!,want=daily!.life(i,t,night),fresh=last<0||dt<0||dt>.6
-   if(fresh){Object.assign(w,{x:want.x,z:want.z,path:[],off:false,patience:0});return want}
-   const talking=voice?.members.includes(i),distance=player?Math.hypot(w.x-player.x,w.z-player.z):99
-   // Step aside for a greeting on the road, but not for ever.
-   if(distance<2.3&&want.kind==='walk')w.patience+=dt
-   else if(distance>4)w.patience=0
-   if(talking||distance<2.3&&w.patience>0&&w.patience<9){w.off=true;w.path=[];return {...want,x:w.x,z:w.z,speed:0,kind:talking?want.kind:'wave' as const}}
-   if(!w.off){w.x=want.x;w.z=want.z;return want}
-   const d=Math.hypot(want.x-w.x,want.z-w.z)
-   if(d<.12||d>40){w.off=false;w.x=want.x;w.z=want.z;return want}
-   if(!w.path.length){w.path=daily!.back(w,want);if(!w.path.length)w.path=[{x:want.x,z:want.z}]}
-   const q=stride(w,w.path,Math.min(.1,dt)*3.1),yaw=Math.atan2(q.x-w.x,q.z-w.z)
-   w.x=q.x;w.z=q.z
-   return {...want,x:q.x,z:q.z,yaw,kind:'walk' as const,speed:1}
-  }
   actors.forEach((actor,i)=>{
    if(!actor)return
    const {model,p,rare,move,perform,rank}=actor
    const neighbor=i<residents.length
    const a=t*.55*(rank?.tempo??1)+i*2.4
    const patrol='patrol' in p&&typeof p.patrol==='number'?p.patrol:1
-   const now=neighbor&&daily?live(i):undefined
+   const now=neighbor&&live?live(i,t,dt,last0<0,night,player,voice):undefined
    const x=now?now.x:p.x+1.74*patrol*Math.cos(a)
    const z=now?now.z:p.z+1.41*patrol*Math.sin(a)
    const floor=fieldFooting(floorAt,x,z,rank?.radius??0)

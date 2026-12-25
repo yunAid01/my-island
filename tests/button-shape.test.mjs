@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readdirSync,readFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
+import {projectFiles} from '../tools/repo-map.mjs'
 
 // Text buttons share one shape: a 10-14px rounded card with a raised lower lip.
-const files=['web/index.html',...readdirSync('src/render').filter(f=>f.endsWith('.ts')&&!/-data|-mesh/.test(f)).map(f=>'src/render/'+f)]
+const files=['web/index.html',...projectFiles().filter(f=>f.startsWith('src/render/')&&f.endsWith('.ts')&&!/-data|-mesh/.test(f))]
 const rules=[]
 for(const file of files){
  const text=readFileSync(file,'utf8')

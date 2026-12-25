@@ -1,0 +1,43 @@
+import type {Settlement} from './settlement.ts'
+import {districtLane} from './harbor-district.ts'
+
+// Three buildings that arrived together: the exchange on the east side of the
+// high street, the pet shop beside the tailor and the mine in the cliff by the falls.
+// w and d are half sizes of the solid footprint; everyone enters from the south.
+export type TownKey='exchange'|'pets'|'mineshop'|'mine'
+export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
+export const town:Record<TownKey,Site>={
+ exchange:{x:14.6,z:30.1,w:3.05,d:2.05,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
+ pets:{x:-5.05,z:31.1,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
+ mineshop:{x:24.6,z:-46.2,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
+ mine:{x:11.8,z:-48.2,w:4.5,d:3.6,name:'반짝이 광산',enter:'광산 들어가기'}
+}
+export const townKeys=Object.keys(town) as TownKey[]
+export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
+export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
+export const townBlocked=(x:number,z:number)=>townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
+export function townReserved(x:number,z:number,margin=0){
+ return townKeys.some(k=>{const s=town[k],front=z-s.z;return Math.abs(x-s.x)<s.w+.5+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin})
+}
+export function nearTown(x:number,z:number){
+ return townKeys.find(k=>{const s=town[k],front=z-s.z-s.d;return Math.abs(x-s.x)<Math.min(2,s.w-.2)&&front>=0&&front<2.1})
+}
+// Anything a player had placed or planted here before goes back to its owner:
+// ornaments into the bag, a planted bed as the seed that went into it.
+// The lane to the falls is new as well.
+const newLane=(x:number,z:number)=>z<-12&&districtLane(x,z,1.5)
+export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
+ let moved=0
+ s.decor?.forEach((item,i)=>{
+  if(item.length===4&&(townReserved(item[1],item[2],.9)||newLane(item[1],item[2]))){s.decor![i]=[item[0]];moved++}
+ })
+ if(s.freePlots?.some(p=>p.region==='home'&&(townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)))){
+  s.freePlots=s.freePlots.filter(p=>{
+   if(p.region!=='home'||!townReserved(p.x,p.z,1.2)&&!newLane(p.x,p.z))return true
+   if(p.crop>=0){const seeds=s.seeds??[0,0,0];while(seeds.length<=p.crop)seeds.push(0);seeds[p.crop]!++;s.seeds=seeds}
+   moved++
+   return false
+  })
+ }
+ return moved
+}

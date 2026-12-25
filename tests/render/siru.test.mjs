@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {siruModel} from '../../src/render/siru.ts'
-import {visitScene} from '../../src/render/cottage-visit.ts'
+import {siruModel} from '../../src/render/residents/visual/siru.ts'
+import {visitScene} from '../../src/render/residents/home/cottage-visit.ts'
 import {friend} from '../../src/render/friends.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {residents} from '../../src/world/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
 
 test('Siru wears padded floral panels, piped seams and buttons on a fully articulated golden body',()=>{
  const scene=new Scene(),dog=siruModel(scene),other=siruModel(scene)

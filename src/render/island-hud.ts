@@ -1,14 +1,11 @@
-import {stickerArt} from './island-stickers.ts'
+import {developMenuPhotos,photoAt,photoFill,type MenuPhoto} from './menu-photo.ts'
 import {hudTray} from './hud-tray.ts'
 
-const stamp=(paths:string)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke="#5d4233" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">'+paths+'</svg>'
-export const hudArt:Record<string,string>={
- ...stickerArt,
- openPost:stamp('<g transform="rotate(-9 24 24)"><rect x="4" y="10" width="40" height="29" rx="5" fill="#ffda8f"/><path fill="#fff2cb" d="m6 37 17-15 19 15M6 12l18 16 18-16" /><path d="M24 34C7 23 20 17 24 22c6-5 16 2 0 12Z" fill="#f77466"/></g>'),
- openIsleMap:stamp('<path d="m3 39 8-21 10 3 12-3 12 21-13 3-13-3-15 3Z" fill="#a8e7d0"/><path d="m11 20-3 18 11-3 15 3 6-2" fill="none" stroke="#fff7c5"/><path d="M24 33C8 18 11 4 24 4s16 14 0 29Z" fill="#ef6857"/><circle cx="24" cy="15" r="5" fill="#fff8cb"/>'),
- portGuide:stamp('<circle cx="24" cy="9" r="6" fill="#ffc861"/><path d="M21 15v19q-8-1-10-7l4-1-10-5-1 11 3-2q6 11 17 14 11-3 17-14l3 2-1-11-10 5 4 1q-2 6-10 7V15Z" fill="#62bbcb"/><rect x="13" y="15" width="22" height="6" rx="3" fill="#ffb155"/>'),
- quests:stickerArt.help!,crew:stickerArt.friends!,
- graphicsQuality:stamp('<path d="M4 24Q24 2 44 24Q24 46 4 24Z" fill="#fff5d8"/><circle cx="24" cy="24" r="10" fill="#419ec2"/><circle cx="24" cy="24" r="4.5" fill="#34413f"/><circle cx="20.5" cy="20" r="3" fill="#fff" stroke="none"/><path d="M10 8l3 5M24 4v5M38 8l-3 5" fill="none" stroke="#ea913d"/>')
+// The photographed model on each button; labels may change, pictures stay.
+export const hudPhotos:Record<string,MenuPhoto>={
+ tools:'tools',satchel:'satchel',fish:'rod',wave:'wave',leave:'leave',play:'play',mapBtn:'mapBtn',zoom:'zoom',openAtlas:'openAtlas',
+ residents:'residents',chatToggle:'chatToggle',switch:'switch',score:'score',place:'openAtlas',quick:'quick',use:'use',toyHammer:'mallet',
+ openPost:'openPost',openIsleMap:'openIsleMap',portGuide:'portGuide',quests:'help',crew:'friends',graphicsQuality:'graphicsQuality'
 }
 export function islandHud(){
  const style=document.createElement('style')
@@ -32,10 +29,11 @@ export function islandHud(){
   }
   left.append(toggle)
  }
- for(const [id,svg] of Object.entries(hudArt)){
+ developMenuPhotos()
+ for(const [id,name] of Object.entries(hudPhotos)){
   const el=document.getElementById(id)
   if(!el)continue
-  el.style.setProperty('--stamp','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
+  el.style.setProperty('--at',photoAt(name))
   el.classList.add('stamp')
  }
  if(game?.querySelector?.('.islandDock')&&!document.getElementById('hudTray'))tray=hudTray()
@@ -43,7 +41,7 @@ export function islandHud(){
 const paper=`
 #game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 3px 0 #cfb58ee0,0 6px 13px #3a2a182e;--sz:64px;--art:38px}
 #game button,#game header,#note{font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;font-weight:800}
-#game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);background:var(--stamp) center/contain no-repeat;margin:0 auto;padding:0}
+#game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);${photoFill};margin:0 auto;padding:0}
 #game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:14px;gap:9px;max-width:50%}
 #game header .stamp{display:flex;align-items:center;gap:4px;color:#7a5b43;white-space:nowrap;letter-spacing:-.05em}
 #game header #place{font-size:16px;color:#1c6a58}
@@ -74,7 +72,7 @@ const paper=`
 #game #hudTray>b{grid-column:1/2;white-space:nowrap;align-self:center;padding-left:7px;color:#1c6a58;font-size:16px;letter-spacing:-.05em}
 #game #menuSound{grid-column:2/3}
 #game #pinTray{grid-column:3/5}
-#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:32px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
+#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:44px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
 #game :is(#pinTray,#menuSound)[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
 #game>footer>#hudTray button.stamp{width:72px;height:66px;background:none;box-shadow:none;border-radius:13px;--art:36px}
 #game>footer>#hudTray button.stamp:is(:hover,:focus-visible){background:#ffecc0}
@@ -94,6 +92,7 @@ const paper=`
 #game.trayOpen #tips{animation:none}
 @keyframes tipsRest{to{opacity:0;visibility:hidden}}
 #game .fieldActions .stamp:before,#game.fishing #fish.stamp:before{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px}
+#game :is(.fieldActions button,#toyHammer){min-height:44px}
 #game .fieldActions button{padding:10px 16px;box-shadow:var(--shade);line-height:1.28;border-radius:13px}
 #game:not(.indoors) #use{background:#ffdb81;color:#583a21}
 /* With a keyboard the stick is a spare: quiet until the pointer needs it. */
@@ -153,7 +152,7 @@ const paper=`
  #game #hudTray>b{grid-column:1/4;font-size:13px}
  #game #menuSound{grid-column:4/6}
  #game #pinTray{grid-column:6/9}
- #game :is(#pinTray,#menuSound){min-height:26px;padding:3px 10px}
+ #game :is(#pinTray,#menuSound){padding:3px 10px}
 }
 @media(max-height:530px) and (max-width:548px){
  #game #hudTray{grid-template-columns:repeat(5,57px)}

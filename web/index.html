@@ -64,7 +64,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook[open]{display:flex;flex-direction:column}
 #fishBook::backdrop{background:#4a2f1f7a}
 #fishBook button{box-shadow:0 2px 0 #78513733;padding:0;color:inherit;font-size:14px;background:none}
-#fishBook button:focus-visible,#fishBook select:focus-visible,#fishBook summary:focus-visible{outline:3px solid #c65c30;outline-offset:1px}
+#fishBook button:focus-visible,#fishBook select:focus-visible{outline:3px solid #c65c30;outline-offset:1px}
 #fishBook .bagTop{display:flex;gap:10px;padding:15px 20px 14px;align-items:center;background:radial-gradient(ellipse at 50% 0,transparent 45%,#fff4 46% 51%,transparent 52%) 0 0/42px 24px,linear-gradient(168deg,#a7ead5,#7dd6c9);border-bottom:2px dashed #56af9a;flex:none}
 #fishBook .bagTop>svg{width:44px;flex:none;transform:rotate(-9deg);filter:drop-shadow(0 3px 0 #12695b35)}
 #fishBook h2{font-size:23px;color:#144b48;line-height:1.2;margin:0;letter-spacing:-.065em;word-break:keep-all}
@@ -91,7 +91,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  radial-gradient(ellipse 92% 41% at 50% 99%,#bfe29e 70%,#a1d38e 99%,transparent)}
 #fishBook .petStage canvas{height:clamp(182px,39dvh,312px);max-width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;cursor:grab}
 #fishBook .petStage canvas:active{cursor:grabbing}
-#fishBook .petStage button{position:absolute;z-index:1;left:7px;top:58%;background:#ffffeff2;border-radius:50%;font:700 29px/1 system-ui;width:39px;height:39px;padding-bottom:5px;box-shadow:0 3px #3f855539}
+#fishBook .petStage button{position:absolute;z-index:1;left:7px;top:58%;background:#ffffeff2;border-radius:50%;font:700 29px/1 system-ui;width:44px;height:44px;padding-bottom:5px;box-shadow:0 3px #3f855539}
 #fishBook .petStage button:last-of-type{left:auto;right:7px}
 #fishBook .coatOptions{display:grid;grid-template-columns:1fr;gap:10px}
 #fishBook .coatOptions h3{font-size:22px}
@@ -135,13 +135,12 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
  #fishBook:has(.petRack) .bagBody{padding-block:6px}
 }
 #fishBook nav button{padding:10px 0;font-weight:800;letter-spacing:-.04em}
-#fishBook nav button[aria-pressed=true],#fishBook #ownedOnly[aria-pressed=true],#fishBook .shelfTitle button[aria-pressed=true]{background:#137365;color:#fff9e7;box-shadow:0 2px #0e584f}
+#fishBook nav button[aria-pressed=true],#fishBook .shelfTitle button[aria-pressed=true]{background:#137365;color:#fff9e7;box-shadow:0 2px #0e584f}
 #fishBook .bagBody{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#a1cdbd transparent;scrollbar-width:thin;padding:14px 21px 16px}
 #fishBook .shelfTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
 #fishBook h3{margin:0;font-weight:850;font-size:16px;letter-spacing:-.04em}
 #fishBook .shelfTitle button{background:#e6f1df;display:flex;align-items:center;gap:5px;font-size:13px;padding:6px 12px;min-height:32px}
 #fishBook .shelfTitle svg{width:20px}
-#fishBook #quantitySort{margin-left:auto}
 #fishBook .toolSlots,#fishBook .itemSlots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #fishBook .itemSlots{grid-template-columns:repeat(5,minmax(0,1fr))}
 #fishBook .toolSlots button,#fishBook .itemSlots button{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;background:#f8ebcd;border-radius:13px;min-width:0;padding:8px 2px;position:relative;box-shadow:inset 0 3px #aa87551e;line-height:1.3;letter-spacing:-.04em}
@@ -161,8 +160,6 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook .animalKit span{min-width:0;display:flex;align-items:center;gap:4px;font-size:13px}
 #fishBook .animalKit svg{width:28px}
 #fishBook .animalKit b,#fishBook .harborBook b{font-size:14px;overflow-wrap:anywhere}
-#fishBook summary{padding:11px 14px;cursor:pointer;background:#ecebd1;border-radius:13px;font-size:14px}
-#fishBook summary b{float:right}
 #fishBook .stampPage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px}
 #fishBook .stamp{display:grid;place-items:center;text-align:center;gap:2px;font-size:13px}
 #fishBook .stamp canvas{width:64px;background:#eae3cf;border:2px dashed #9b8a62;border-radius:50%;filter:grayscale(1);opacity:.55}
@@ -183,7 +180,7 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #fishBook article button{font-size:12px;background:#fff8e4;padding:8px 12px;min-width:80%}
 #fishBook article>button:first-of-type,#fishBook #visitTank{background:#157264;color:#fff8e4}
 #fishBook article button:disabled{opacity:.65;cursor:default}
-#fishBook #visitTank{display:block;margin:0 auto 14px;padding:11px 18px}
+#fishBook #visitTank{display:block;min-height:44px;margin:0 auto 14px;padding:11px 18px}
 #fishBook .releaseFish{font-size:12px;display:grid;gap:5px;width:92%}
 #fishBook .releaseFish button:last-child{background:#a34128;color:white}
 #fishBook .noCatch{text-align:center;font-size:14px;word-break:keep-all;color:#527065;padding:26px 0}
@@ -379,6 +376,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 #yardEditor .yardTop{top:max(env(safe-area-inset-top),16px);display:flex;align-items:center;gap:8px;width:min(900px,95%)}
 #yardEditor .yardTop>*{background:#fff9e9;box-shadow:0 4px #59381824,0 8px 20px #29412c25}
 #yardEditor .yardTop button{white-space:nowrap;flex:none}
+#yardEditor :is(.yardTop,.yardControls) button{min-height:44px;box-shadow:0 3px 0 #59381833}
 #yardEditor .yardTop>div{border-radius:16px;padding:10px 20px;margin-right:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
 #yardName{font-size:20px;font-weight:900}
 #yardBudget{color:#88552c;font-size:14px}
@@ -430,7 +428,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 @media(max-width:375px){
  #yardEditor .yardTop>div{padding:6px 8px}
  #yardEditor .yardTop button:not(#yardClose){font-size:12px;padding:0 6px}
- #yardEditor #yardClose{width:36px}
+ #yardEditor #yardClose{width:44px}
  #yardName{font-size:15px}
  #yardBudget{font-size:11px}
 }
@@ -562,7 +560,13 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
   <!--arrival-art.svg-->
  </div>
 <form>
- <label for="pass">섬 입장 암호</label>
+  <fieldset id="worldPicker" hidden aria-label="월드 선택">
+   <legend>어느 섬으로 떠날까요?</legend>
+   <label><input type="radio" name="world" value="kkuik" checked><span class="world-card"><b>꾸익 월드</b><small>우리 둘의 섬</small></span></label>
+   <label><input type="radio" name="world" value="gang-park-park-min" disabled><span class="world-card"><b>강박박민 월드</b><small>친구 4명 · 준비 중</small></span></label>
+   <label><input type="radio" name="world" value="hyoseon-hyerin" disabled><span class="world-card"><b>효선혜린 월드</b><small>친구 3명 · 준비 중</small></span></label>
+  </fieldset>
+  <label for="pass">섬 입장 암호</label>
  <input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required>
  <label for="mode" hidden>누구로 놀러 갈까요?</label>
  <select id="mode" hidden></select>
@@ -594,16 +598,23 @@ const form=document.querySelector('form'),msg=document.getElementById('error')
 const pass=document.getElementById('pass'),mode=document.getElementById('mode')
 const back=document.getElementById('backLogin'),hint=document.getElementById('entryHint')
 const enter=form.querySelector('button[type=submit]')
-function choose(group){
+const worldPicker=document.getElementById('worldPicker')
+let pilotReady=false
+const world=()=>form.querySelector('input[name=world]:checked')?.value||'kkuik'
+const names={'gang-park-park-min':['강','박 1','박 2','민'],'hyoseon-hyerin':['효선','혜린','박']}
+fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
+worldPicker.addEventListener('change',()=>{pass.value='';msg.textContent='';pass.focus()})
+function choose(group,seat){
  const picking=!!group
  form.classList.toggle("choosing",picking)
+ worldPicker.hidden=picking||!pilotReady
  pass.hidden=pass.labels[0].hidden=picking
  mode.hidden=mode.labels[0].hidden=back.hidden=hint.hidden=!picking
  enter.textContent=picking?'섬에 들어가기':'캐릭터 고르기'
  mode.replaceChildren()
  if(!picking){pass.value='';pass.focus();return}
  const guests=group==='guests'
- const slots=guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
+ const slots=group==='world'?[[seat,names[world()]?.[seat]??'친구']]:guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
  for(const [id,name] of slots)mode.add(new Option(id<0?name:'온라인 · '+name,String(id)))
  hint.textContent=guests?'각자 고른 이름으로 이어서 놀아요. 대화는 네 명이 함께 봐요.':'친구 메뉴에서 두 손님에게 줄 암호를 확인해요. 대화는 모두에게 보여요.'
  mode.focus()
@@ -667,7 +678,7 @@ async function openIsland(reply,awake){
 }
 form.onsubmit=async e=>{
  e.preventDefault()
- const button=form.querySelector('button')
+ const button=enter
  if(button.disabled)return
  const voyage=document.getElementById('voyage'),arrival=document.getElementById('arrival')
  const title=voyage.querySelector('h2')
@@ -678,17 +689,20 @@ form.onsubmit=async e=>{
  const role=mode.hidden?'choose':mode.value
  if(role!=='choose')kkutendo()
  back.disabled=true
- const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role},body:document.getElementById('pass').value,cache:'no-store'})
+ const r=await fetch('/api/game',{method:'POST',headers:{'X-Island-Role':role,'X-Island-World':world()},body:document.getElementById('pass').value,cache:'no-store'})
  if(r.status===401)choose('')
+ if(r.status===409){msg.textContent='이 자리는 이미 접속 중이야. 잠시 후 다시 시도해 줘.';return}
  if(!r.ok)throw Error(r.status===401?'암호를 다시 확인해 줘.':'입장을 준비하고 있어. 잠시 후 다시 시도해 줘.')
  if(role==='choose'){
   const result=await r.json()
-  if(!['owners','guests'].includes(result.group))throw Error()
-  choose(result.group)
+  if(!['owners','guests','world'].includes(result.group))throw Error()
+  choose(result.group,result.seat)
   msg.textContent=''
   return
  }
  document.body.dataset.role=role
+ document.body.dataset.world=r.headers.get('X-Island-World')||'kkuik'
+ document.body.dataset.realtime=r.headers.get('X-Island-Realtime')||''
  document.body.dataset.host=r.headers.get('X-Island-Host')||''
  document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''
  document.body.dataset.village=r.headers.get('X-Island-Village')||''

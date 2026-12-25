@@ -7,10 +7,10 @@ const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {landscape} from './src/render/land.ts'
  import {span,rise} from './src/world/harbor.ts'
- import {neighbors} from './src/render/neighbors.ts'
+ import {neighbors} from './src/render/residents/neighbors.ts'
  import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/talk-now.ts'
- import {bottaLife,bottaMeetings} from './src/world/botta-village.ts'
+ import {talkReady} from './src/render/residents/dialogue/talk-now.ts'
+ import {bottaLife,bottaMeetings} from './src/world/residents/botta/botta-day.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);world.scale.set(span,rise,span)
  scene.add(new T.HemisphereLight(0xfffbf0,0x8fae78,2.1));const sun=new T.DirectionalLight(0xffeccc,2.6);sun.castShadow=true

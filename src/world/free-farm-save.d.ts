@@ -1,4 +1,3 @@
-import type {Region} from './terrain.ts'
-export type FreePlot={region:Region,seed:number,x:number,z:number,crop:number,watered:number,dug:boolean}
-export const freeLimit:number,regionLimit:number,freeGrid:number
-export function validFreePlots(v:unknown):v is FreePlot[]
+// Compatibility entry: implementation lives in farming/.
+export {freeLimit,regionLimit,freeGrid,validFreePlots} from './farming/free-farm-save.js'
+export type {FreePlot} from './farming/free-farm-save.js'

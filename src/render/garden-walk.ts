@@ -151,7 +151,7 @@ export function gardenWalk(scene:T.Scene){
  }
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
- const paved=layPath(field,{x0:-34,x1:29,z0:-24,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
+ const paved=layPath(field,{x0:-34,x1:29,z0:-45.6,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||

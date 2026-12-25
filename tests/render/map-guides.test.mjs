@@ -2,7 +2,7 @@ import {station,stationDoor,nearStation} from '../../src/world/city.ts'
 import {skylineSite} from '../../src/world/skyline.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {mapGuides,guideLabels} from '../../src/render/isle-map.ts'
+import {mapGuides,guideLabels,compactMapMarkers,groupGuides,mainHomeGuide,guideGlow} from '../../src/render/isle-map.ts'
 import {barbecueCenter,barbecueSpot,nearBarbecue} from '../../src/world/barbecue.ts'
 import {tailorCenter,tailorSpot} from '../../src/world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../../src/world/boksul-yard.ts'
@@ -22,7 +22,7 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark both new buildings and stop outside their doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,14)
+ assert.equal(guides.length,18)
  const tackle=guides.find(g=>g.key==='fishingStore')
  assert.deepEqual(tackle.marker,fishingStoreSite);assert.deepEqual(tackle.goal,fishingStoreDoor);assert.ok(nearFishingStore(tackle.goal.x,tackle.goal.z))
  const rail=guides.find(g=>g.key==='station')
@@ -40,7 +40,7 @@ test('home routes mark both new buildings and stop outside their doors',()=>{
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,14)
+ assert.equal(labels.length,18)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }
@@ -77,5 +77,30 @@ test('village close-up spaces out the street and keeps guides inside the card',(
   assert.ok(a.u-a.w>=0&&a.u+a.w<=360)
   assert.equal(a.pin.u,180+a.guide.marker.x*2.25)
   assert.equal(a.pin.v,145+a.guide.marker.z*2.25)
+ }
+})
+
+test('compact markers retain every facility and use stable grouped numbering across zoom',()=>{
+ const guides=[...mapGuides('home',0),mainHomeGuide(0)]
+ const groups=groupGuides(guides)
+ assert.equal(groups.length,3)
+ for(const town of [false,true]){
+  const markers=compactMapMarkers('home',guides,town)
+  assert.equal(markers.length,guides.length)
+  assert.deepEqual(markers.map(m=>m.number),Array.from({length:guides.length},(_,i)=>i+1))
+  assert.equal(new Set(markers.map(m=>m.guide.key)).size,guides.length)
+  for(const [i,m] of markers.entries()){
+   assert.ok(m.u>=11&&m.u<=349&&m.v>=11&&m.v<=349)
+   for(const n of markers.slice(i+1))assert.ok(Math.hypot(m.u-n.u,m.v-n.v)>=19.99)
+  }
+ }
+})
+test('map and list glow pulse ranges gently and reduced-motion is steady',()=>{
+ assert.equal(guideGlow(0,true),1)
+ assert.ok(guideGlow(425,true)<.01)
+ assert.equal(guideGlow(850,true),1)
+ for(const ms of [0,200,500,2000]){
+  assert.ok(guideGlow(ms,true)>=0&&guideGlow(ms,true)<=1)
+  assert.equal(guideGlow(ms,false),.6)
  }
 })

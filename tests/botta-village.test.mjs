@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {bottaCenter,bottaHomes,bottaBlocked,bottaReserved,bottaSpot,nearBotta} from '../src/world/botta-village.ts'
+import {bottaCenter,bottaHomes,bottaBlocked,bottaReserved,bottaSpot,nearBotta} from '../src/world/residents/botta/botta-village.ts'
 import {garageReserved} from '../src/world/village-garage.ts'
 import {nurseryReserved} from '../src/world/boksul-yard.ts'
 import {tailorReserved} from '../src/world/tailor-shop.ts'
