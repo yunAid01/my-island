@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {bakePaint} from './bake-paint.ts'
 import {rise,span} from '../world/harbor.ts'
 import {grillStatus,type Grill,type GrillPhase,type Skewer} from '../world/barbecue.ts'
 import {grillFishModel} from './fish-grill.ts'
@@ -24,21 +24,9 @@ function curve(p:T.Group,c:number,r:number,points:Point[]){
 // Pack each rigid assembly once. The animated parts use independent paints.
 function bake(p:T.Group,name:string,glow=false){
  p.updateMatrixWorld()
- const parts:T.BufferGeometry[]=[]
- p.traverse(m=>{
-  if(!(m instanceof T.Mesh))return
-  const geo:T.BufferGeometry=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
-  geo.applyMatrix4(m.matrixWorld)
-  const paint=new T.Color(m.material.color)
-  const colors=new Float32Array(geo.getAttribute('position').count*3)
-  for(let i=0;i<colors.length;i+=3)paint.toArray(colors,i)
-  geo.setAttribute('color',new T.BufferAttribute(colors,3))
-  geo.deleteAttribute('uv')
-  parts.push(geo)
- })
  const material=glow?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
   new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
- const mesh=new T.Mesh(mergeGeometries(parts),material)
+ const mesh=new T.Mesh(bakePaint(p),material)
  mesh.name='barbecue-'+name
  mesh.castShadow=mesh.receiveShadow=!glow
  return mesh
