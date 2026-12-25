@@ -3,6 +3,7 @@ import {extraFish} from '../world/fish-expansion.js'
 import type {fishForms} from './fish-forms.ts'
 
 export type Kind=keyof typeof fishForms
+export const shark=(name:string)=>name.includes('상어')&&!name.includes('철갑상어')
 const families:[RegExp,Kind][]=[
  [/장어|곰치|미꾸리/,'eel'],[/넙치|가자미/,'flat'],[/가오리/,'ray'],
  [/복어|복$/,'puffer'],[/초롱어|아귀/,'angler'],[/해마/,'horse'],
@@ -31,19 +32,19 @@ const motifs=[
 export function livery(name:string,color:number){
  const extra=extraFish.find(f=>f.name===name)
  const kind=(extra?.kind as Kind|undefined)??families.find(([pattern])=>pattern.test(name))?.[1]??'trout'
- const palette=palettes.find(([pattern])=>pattern.test(name))
+ const palette=shark(name)?undefined:palettes.find(([pattern])=>pattern.test(name))
  let code=17
  for(const ch of name)code=(Math.imul(code,131)+ch.charCodeAt(0))>>>0
  const base=new T.Color(color)
  if(palette)base.lerp(new T.Color(palette[1]),.82)
- const fin=new T.Color(palette?.[2]??(code%2?0xff776c:0xffb138))
+ const fin=shark(name)?base.clone().multiplyScalar(.74):new T.Color(palette?.[2]??(code%2?0xff776c:0xffb138))
  const pearl=new T.Color(palette?.[3]??0xfff6c8)
  const motif=motifs.findIndex(pattern=>pattern.test(name))
  const variation=(code&65535)/65535
  const round=/디스커스|금붕어|잎|왕가오리|혹돔/.test(name)
  const slim=/송사리|빙어|정어리|칼|아로와나|미꾸리|가아|용어/.test(name)
- const depth=(round?1.17:slim?.76:1)*(.91+.18*variation)
- const length=(slim?1.05:round?.95:1)*(.958+.084*(code>>>16)/65535)
+ const depth=(shark(name)?.78:round?1.17:slim?.76:1)*(.91+.18*variation)
+ const length=(shark(name)?1.10:slim?1.05:round?.95:1)*(.958+.084*(code>>>16)/65535)
  return {kind,base,fin,pearl,code,variation,depth,length,name,motif:motif<0?code%6:motif}
 }
 export type Livery=ReturnType<typeof livery>
@@ -58,7 +59,7 @@ export function scales(p:Livery){
  const shade=p.base.clone().multiplyScalar(.23),belly=new T.Color(0xffedd0),light=new T.Color(0xfffbde)
  const stride=5+(p.code%4),phase=p.variation*2*PI
  const wing=p.kind==='ray'||p.kind==='flat'
- const plated=['bream','carp','trout','guppy','gar'].includes(p.kind)
+ const plated=!shark(p.name)&&['bream','carp','trout','guppy','gar'].includes(p.kind)
  const rows=p.kind==='carp'?7:9,columns=p.kind==='carp'?15:19
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const x=(i+.5)/w,y=(j+.5)/h
@@ -69,7 +70,12 @@ export function scales(p:Livery){
   const line=.51+.062*sin(phase+x*6)
   const mask=ramp(x,.23,.08)*(wing?1:ramp(y,.27,.18))
   const skew=sin(a*2+phase)*.42+cos(b*4)*.32
-  switch(p.motif){
+  if(shark(p.name)){
+   if(p.name.includes('고래상어')){
+    const dot=frac(x*20+.5*(floor(y*9)%2))**2+frac(y*9)**2
+    out.lerp(light,.77*mask*(1-ramp(dot,.045,.022)))
+   }
+  }else switch(p.motif){
    case 0:{
     const u=abs(frac(a+y+phase)),q=abs(frac(b+.28*sin(6*a+phase)))
     const star=(u+q)*.45+u*q*6
@@ -115,7 +121,7 @@ export function scales(p:Livery){
    out.lerp(light,.22*amount*(1-ramp(abs(edge+.056),.052,.081)))
   }
   const spark=frac(a*2.56+phase)**2*2+frac(b*2.52+a*.24)**2
-  if(spark<.022&&v>.46&&x>.245)out.lerp(light,.29)
+  if(!shark(p.name)&&spark<.022&&v>.46&&x>.245)out.lerp(light,.29)
   const n=(j*w+i)*4
   out.convertLinearToSRGB()
   data[n]=out.r*255;data[n+1]=out.g*255;data[n+2]=out.b*255;data[n+3]=255
@@ -132,8 +138,8 @@ export function scales(p:Livery){
 export function relief(p:Livery){
  const w=256,h=128,height=new Float32Array(w*h),data=new Uint8Array(w*h*4)
  const wing=p.kind==='ray'||p.kind==='flat'
- const plated=['bream','carp','trout','guppy','gar'].includes(p.kind)
- const smooth=p.kind==='eel'||p.kind==='catfish'||p.kind==='puffer'||p.kind==='angler'
+ const plated=!shark(p.name)&&['bream','carp','trout','guppy','gar'].includes(p.kind)
+ const smooth=shark(p.name)||p.kind==='eel'||p.kind==='catfish'||p.kind==='puffer'||p.kind==='angler'
  const rows=p.kind==='carp'?7:9,columns=p.kind==='carp'?15:19
  const phase=p.variation*2*PI
  const gill=p.kind==='horse'?.31:p.kind==='eel'?.16:.225

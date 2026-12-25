@@ -7,6 +7,9 @@ import * as T from 'three'
 import {group,oval,shape,batch} from './toys.ts'
 import {carve} from './carvings.ts'
 import {tackle} from '../world/fishing-kit.js'
+import {fish as speciesCatalog,fishRequirement} from '../world/fishing.ts'
+const bigScale=new Map(speciesCatalog.filter(f=>fishRequirement(f.name)).map(f=>[f.name,Math.min(1.9,1.18+f.size*.0011)]))
+const fishScale=(name:string)=>bigScale.get(name)??1
 
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 // The local tug-of-war: where the hooked fish is across the water (-1..1), which
@@ -171,7 +174,8 @@ export function angling(scene:T.Scene){
   if(fight&&fighting){
    shadow.position.set(hook.x-.18*turn,water+.012,hook.z)
    shadow.rotation.y=turn>=0?0:Math.PI
-   shadow.scale.set(1,1,.75+.25*Math.abs(turn))
+   const scale=fishScale(fight.name)
+   shadow.scale.set(scale,1,scale*(.75+.25*Math.abs(turn)))
    // Wake rings fall behind the fish as it crosses the water.
    if(!fight.submerged&&step>0){trail.pop();trail.unshift(hook.clone())}
    wake.forEach((w,i)=>{
@@ -186,7 +190,7 @@ export function angling(scene:T.Scene){
    // Ballistic jump: up at g·T/2, back to the surface after the hang time.
    const v0=gravity*leap/2,vy=v0-gravity*leapAge
    display(fight.name,fight.color,t)
-   fish.scale.setScalar(1)
+   fish.scale.setScalar(fishScale(fight.name))
    fish.position.set(hook.x+fight.heading*.9*(leapAge-leap/2),water+v0*leapAge-gravity*leapAge*leapAge/2,hook.z)
    fish.rotation.set(0,fight.heading>0?0:Math.PI,Math.atan2(vy,.9)+.25*Math.sin(30*leapAge))
   }
@@ -219,8 +223,9 @@ export function angling(scene:T.Scene){
     fish.position.y+=-.091-.115*frame.pull+.37*Math.sin(Math.PI*take)
     fish.scale.setScalar(.68+.32*take)
    }else{
-    fish.scale.setScalar(1)
-    fish.position.copy(hook).sub(mouth.applyQuaternion(fish.quaternion))
+    const scale=fishScale(name)
+    fish.scale.setScalar(scale)
+    fish.position.copy(hook).sub(mouth.multiplyScalar(scale).applyQuaternion(fish.quaternion))
    }
    fish.position.lerp(frame.palms,take)
   }

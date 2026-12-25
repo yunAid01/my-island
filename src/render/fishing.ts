@@ -9,9 +9,9 @@ import {nearAquarium} from '../world/aquarium-project.ts'
 import {pond,poolLevel,waterTarget,exhibit} from '../world/waters.ts'
 import {ground} from '../world/journey.ts'
 import * as T from 'three'
-import {equippedRod} from '../world/fishing-rods.ts'
+import {equippedRod,type Rod} from '../world/fishing-rods.ts'
 import {equippedTackle} from '../world/fishing-kit.js'
-import {Cast,choose,fish,record} from '../world/fishing.ts'
+import {Cast,choose,fish,record,type FishingWater} from '../world/fishing.ts'
 import {selectedBait,baitCount,baitKinds} from '../world/bait.ts'
 import {FishingChallenge} from '../world/fishing-challenge.ts'
 import {challengeOverlay} from './fishing-challenge.ts'
@@ -62,7 +62,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
  let castBait=0
- let castGear={rod:0,float:0,reel:0,rodId:'basic',floatId:'basic'}
+ let castGear={rod:0,float:0,reel:0,rodId:'basic' as Rod,floatId:'basic'}
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  let challenge:FishingChallenge|null=null,candidate:typeof fish[number]|undefined,struck=-1
  const overlay=challengeOverlay(hud,press,cancel)
@@ -81,7 +81,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   cast=null;result=hit?'caught':'miss';end=now+(hit?catchSeconds:1.1)
   if(!hit){el('hookHint').textContent='앗, 놓쳤어! 다시 도전해 봐.';return}
   const hour=(new Date().getUTCHours()+9)%24
-  const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait)!
+  const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait,net?'basic':castGear.rodId,net?'net':(spot?.kind as FishingWater??'any'))!
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
@@ -172,7 +172,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(cast){
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date().getUTCHours()+9)%24
-   candidate=choose(ctx.region(),hour,Math.random(),castBait)!
+   candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any')!
    challenge=new FishingChallenge(now,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel);overlay.show();overlay.update(challenge,now)
    return
   }

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {byteView,decodeBase64} from './binary-mesh.ts'
 import {fishForms} from './fish-forms.ts'
 import {group} from './toys.ts'
-import {livery,scales,relief,type Livery,type Kind} from './fish-livery.ts'
+import {livery,scales,relief,shark,type Livery,type Kind} from './fish-livery.ts'
 import {fishParts} from './fish-fins.ts'
 
 const rings=16
@@ -36,7 +36,9 @@ function bodyForm(p:Livery){
   const crown=hump&&d>0?.073*fore*d*d:0
   const back=wing?0:.023*(p.variation-.5)*fore
   const nose=bill?.104*Math.max(0,1-row/2):0
-  points.push(x*p.length-nose,y*p.depth+crown+back,z*(.92+.16*p.variation))
+  const hammer=shark(p.name)&&/\ub9dd\uce58|\uadc0\uc0c1\uc5b4/.test(p.name)
+  const head=hammer?1+1.75*Math.exp(-((row-1)**2)/2.2):shark(p.name)&&p.name.includes('\uace0\ub798')?1+.65*fore:1
+  points.push(x*p.length-nose,y*p.depth+crown+back,z*(.92+.16*p.variation)*head)
   uv.push(row/(2*n),.5+.5*d)
   const a=row*rings+k,b=row*rings+(k+1)%rings
   if(row<2*n)triangles.push(a,b,a+rings,b,b+rings,a+rings)

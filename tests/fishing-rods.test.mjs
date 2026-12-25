@@ -45,5 +45,5 @@ test('expanded specimens retain old numeric IDs and have valid journal records',
  home.rodRack.equipped='star';assert.equal(validProfile(profile,0),false)
  const row=catalog(book,[book],'guide')[143]
  assert.equal(fishGuide(row,false).no,'144')
- assert.ok(Array.from({length:100},(_,i)=>choose(f.region,12,i/1250)).some(x=>x.name===f.name))
+ assert.ok(Array.from({length:100},(_,i)=>choose(f.region,12,i/1250,0,'comet')).some(x=>x.name===f.name))
 })

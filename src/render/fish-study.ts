@@ -150,7 +150,7 @@ export function fishStudy(modal:HTMLDialogElement){
    const pair=(name:string,value:string)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>'
    sheet.innerHTML='<small>No. '+data.no+'　'+data.rarity+(data.known?' · '+patterns[skin.motif]:'')+'</small><h2 id="bagOwner">'+data.title+'</h2>'+
     '<p>'+(data.known?notes[skin.kind]:'그림자를 잘 기억해 둬요. '+data.island+'에서 직접 낚으면 이름과 색이 드러나요.')+'</p><dl>'+
-    pair('사는 곳',data.island)+pair('출현 시간 · 한국',data.hours)+pair('몸길이',data.range)+pair('내 최고 기록',data.best)+
+    pair('사는 곳',data.island)+(data.gear?pair('필요 장비',data.gear):'')+(data.habitat?pair('서식 수역',data.habitat):'')+pair('출현 시간 · 한국',data.hours)+pair('몸길이',data.range)+pair('내 최고 기록',data.best)+
     pair('누적 · 보유',data.total+'마리 · '+data.kept+'마리')+pair('한 마리 판매가',data.sale+'마일')+'</dl>'
    if(row.donor>=0&&data.known){
     const go=document.createElement('button')
