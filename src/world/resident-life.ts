@@ -19,7 +19,15 @@ import {mailboxBlocked} from './mailbox.ts'
 export const teaTable={x:-8,z:5.7}
 export const teaSeats=[{x:-9.55,z:5.7},{x:-8,z:7.25},{x:-6.45,z:5.7}] as const
 type Point={x:number,z:number}
-type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'
+export type Hobby='photo'|'journal'|'inspect'|'pet-talk'
+export const isHobby=(kind:string|undefined):kind is Hobby=>kind==='photo'||kind==='journal'||kind==='inspect'||kind==='pet-talk'
+type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|Hobby
+// Two interests for each resident, selected by the same excursion choice.
+// Never move to a new collision footprint just to play a hobby animation.
+const hobbies:readonly (readonly [Hobby,Hobby])[]=[
+ ['photo','journal'],['journal','inspect'],['journal','photo'],
+ ['inspect','journal'],['pet-talk','photo']
+]
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const teaBlocked=(x:number,z:number)=>Math.hypot(x-teaTable.x,z-teaTable.z)<1.05||teaSeats.some(p=>Math.hypot(x-p.x,z-p.z)<.37)
 function pass(x:number,z:number){
@@ -89,7 +97,7 @@ function soloLife(i:number,t:number,cycle:number){
    const speed=Math.min(1,path.total*6*u*(1-u)/(back?15:16)/1.2)
    return at(back?1-smooth:smooth,back,'walk',speed)
   }
-  const kind:Kind=clock<23?'observe':clock<27?'wave':'observe'
+  const kind:Kind=clock<22?'observe':clock<27?hobbies[i]![choice]!:'wave'
   return at(1,false,kind)
  }
  const kind:Kind=clock>=46&&clock<51?'stretch':clock>=1&&clock<4?'wave':'idle'
