@@ -23,7 +23,7 @@ const hook=`
   },
   pose(){
    const a=players[active].root,eye=walkLens.position
-   return {x:a.position.x,z:a.position.z,yaw:a.rotation.y,camera:Math.atan2(eye.x-a.position.x,eye.z-a.position.z),working:studio.working(),fishing:angler.casting(),mix:workViewMix}
+   return {x:a.position.x,z:a.position.z,yaw:a.rotation.y,camera:Math.atan2(eye.x-a.position.x,eye.z-a.position.z),working:studio.working(),fishing:angler.casting(),mix:frameCamera.workViewMix()}
   },
   axe(){studio.state().axe=true;studio.state().worms=5},
   room(){studio.state().furniture=[0,0];room.enter(players[active].root,0,0)}

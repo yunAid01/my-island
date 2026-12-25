@@ -3,7 +3,7 @@ import type {Outfit} from '../../world/player-clothes.ts'
 import {carve} from '../carvings.ts'
 import {group,shape} from '../toys.ts'
 import {tailored} from '../tailoring.ts'
-import {sin,cos,PI,cream,leaf,gold,rose,ink,sew,piping,button,bow,flower} from './geometry.ts'
+import {sin,cos,PI,cream,leaf,gold,rose,ink,sew,piping,button,bow} from './geometry.ts'
 import {seasonalHat} from './seasonal-hat.ts'
 import {seasonalCoat} from './seasonal-coat.ts'
 

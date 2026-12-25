@@ -40,7 +40,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
  let conversation=0,groupFraming=0,firBlend=0,yardFocus=0,workViewMix=0,workViewAngle=0,workOpen:number|undefined
  const visitEye=new T.Vector3(),visitAim=new T.Vector3(),closeView=new T.Vector3(),farView=new T.Vector3(0,18,20)
  const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
- return function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
+ function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
   conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
   groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
   firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
@@ -123,4 +123,5 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   if(homeVisible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
   return lens
  }
+ return Object.assign(frame,{workViewMix:()=>workViewMix})
 }
