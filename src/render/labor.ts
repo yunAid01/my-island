@@ -19,10 +19,10 @@ function mitten(v:T.Vector3,arm:T.Group,body:T.Group){
 
 // Evaluate any frame independently so a late partner packet gets the same contact
 // and recoil without having to run the previous frames. The hips stay over both boots.
-function pose(action:string,t:number,body:T.Group,right:T.Group,left:T.Group,anchor:T.Group){
+function pose(action:string,t:number,body:T.Group,right:T.Group,left:T.Group,anchor:T.Group,steady=false){
  const ramp=(a:number,b:number)=>smooth(t,a,b)
  const duration=workDuration(action)
- const ready=ramp(0,.25)*(1-ramp(duration-.29,duration))
+ const ready=steady?1:ramp(0,.25)*(1-ramp(duration-.29,duration))
  const hold=(a:number,b:number,c:number,d:number)=>ramp(a,b)*(1-ramp(c,d))
  const strike=(at:number)=>hold(at-.163,at,at+.024,at+.224)
  let lean=0,yaw=0,roll=0,sink=0,reach=0,shift=0
@@ -48,6 +48,20 @@ function pose(action:string,t:number,body:T.Group,right:T.Group,left:T.Group,anc
   pitch=-.36-.79*draw+.18*hit+.122*check-.11*settle
   aim=.1-.97*draw+.123*hit+.07*check
   twist=.18*draw
+ }else if(action==='mine'){
+  // Up beside the helmet, then down over the front foot into the rock.
+  const draw=hold(.18,.6,.7,contact),hit=hold(.73,contact,.98,1.4)
+  lean=-.17*draw+.31*hit
+  yaw=-.52*draw+.33*hit
+  roll=-.1*draw
+  sink=.05*draw+.11*hit
+  reach=.07*hit
+  lift=1.3+1.05*draw+.08*hit
+  flare=-.25-.82*draw+.3*hit
+  reachArm=.95+.62*draw+.2*hit
+  open=.2-.35*hit
+  pitch=.02-1.12*draw+.4*hit
+  aim=-.12-1.02*draw+.3*hit
  }else if(action==='build'){
   const hit=strike(beats[0]!)+strike(beats[1]!)+strike(beats[2]!)
   const coil=hold(.12,.31,.34,.53)+hold(.57,.71,.76,.92)+hold(.97,1.1,1.15,1.31)
@@ -181,7 +195,11 @@ export function labor(actor:T.Group,body:T.Group,head:T.Group,arms:T.Group[],leg
  return (action:string,t:number,crop?:Harvest)=>{
   set.visible=!!action
   if(!action)return
-  const ready=pose(action,t,body,right,left,anchor)
+   // A pickaxe goes on swinging until the vein breaks.
+  const mining=action==='mine',pick=actor.userData.pick as T.Object3D|undefined
+  if(mining&&pick&&pick.parent!==anchor)anchor.add(pick)
+  if(pick)pick.visible=mining
+  const ready=pose(action,t,body,right,left,anchor,mining)
   head.rotation.set(-.22+.35*ready-.42*body.rotation.x,-body.rotation.y*.78,-.56*body.rotation.z)
   inverse.copy(body.quaternion).invert()
   legs.forEach((leg,i)=>{
@@ -250,7 +268,7 @@ export function labor(actor:T.Group,body:T.Group,head:T.Group,arms:T.Group[],leg
   })
   chips.forEach((m,i)=>{
    const u=(t-contact)/(.443+.025*i)
-   m.visible=tools.chop.visible&&u>=0&&u<1
+   m.visible=(tools.chop.visible||mining)&&u>=0&&u<1
    if(!m.visible)return
    const size=1-u*u,start=origin.chips
    m.position.set(start.x+u*(i%2?-1:1)*(.54+.099*i),

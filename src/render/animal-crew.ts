@@ -5,43 +5,45 @@ import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece
 // The animals who run the shops and the park gate. Feet stand at y 0, the head
 // turns about (0, 1.26, 0) and each arm swings from the shoulder.
 export type Animal='raccoon'|'beaver'|'hedgehog'|'squirrel'|'mole'|'gull'|'redpanda'|'penguin'
-type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
+// Their neighbours arrive with the later part of the game and join by name.
+export type LateAnimal='owl'|'rabbit'|'badger'
+export type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
  eye:{x:number,y:number,z:number,r:number},quills?:boolean}
 const fur=new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93})
 const gloss=new T.MeshStandardMaterial({name:'Crew gloss',vertexColors:true,roughness:.24,metalness:.08})
 const ink=0x2b262c,cream=0xfff1d8,blush=0xf0a596,white=0xfffaf0
-const mix=(a:number,b:number,t:number)=>{const k=T.MathUtils.clamp(t,0,1),part=(s:number)=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k)<<s;return part(16)|part(8)|part(0)}
+export const mix=(a:number,b:number,t:number)=>{const k=T.MathUtils.clamp(t,0,1),part=(s:number)=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k)<<s;return part(16)|part(8)|part(0)}
 const shoulder=[.33,.8,.02] as const
 type Build={wide:number,tall:number,deep:number,leg:number,foot:readonly [number,number,number]}
 // Trunk, legs and feet melted together; a stub of neck runs up into the head.
-function trunk({wide,tall,deep,leg,foot}:Build):Field{
+export function trunk({wide,tall,deep,leg,foot}:Build):Field{
  return melt(.12,ball(0,.56,-.01,wide,tall,deep),ball(0,.86,0,wide*.62,.17,deep*.68),ball(0,1.0,0,.2,.16,.18),
   both(limb([[.17,.34,0],[.185,.1,.02]],[leg,leg*.86])),both(ball(.195,foot[1]*.8,.075,...foot)))
 }
 // A patch of another colour lies a hair above the skin it covers.
-const patch=(on:Field,where:Field,paint:Paint,lift=.012,cell=.045):Piece=>({form:grow(on,lift*.5),within:where,paint,cell})
-const cloth=(on:Field,where:Field,paint:Paint,thick=.032,cell=.045):Piece=>({form:grow(on,thick),within:where,lip:thick*1.2,paint,cell})
-const cheeks=(on:Field,x:number,y:number,z:number,c=blush)=>patch(on,both(ball(x,y,z,.1,.065,.16)),c,.009,.04)
-const nose=(x:number,y:number,z:number,w:number,h:number,c=ink):Piece=>({form:melt(.04,ball(x,y,z,w,h,h*.8),ball(x,y-h*.6,z-.01,w*.45,h*.6,h*.6)),paint:c,cell:.022})
+export const patch=(on:Field,where:Field,paint:Paint,lift=.012,cell=.045):Piece=>({form:grow(on,lift*.5),within:where,paint,cell})
+export const cloth=(on:Field,where:Field,paint:Paint,thick=.032,cell=.045):Piece=>({form:grow(on,thick),within:where,lip:thick*1.2,paint,cell})
+export const cheeks=(on:Field,x:number,y:number,z:number,c=blush)=>patch(on,both(ball(x,y,z,.1,.065,.16)),c,.009,.04)
+export const nose=(x:number,y:number,z:number,w:number,h:number,c=ink):Piece=>({form:melt(.04,ball(x,y,z,w,h,h*.8),ball(x,y-h*.6,z-.01,w*.45,h*.6,h*.6)),paint:c,cell:.022})
 // Two soft curves meeting under the nose.
-const smile=(y:number,z:number,w=.075,c=0x6b3f3a):Piece=>({form:both(limb([[0,y+.028,z],[w*.45,y,z+.002],[w,y+.004,z-.014],[w*1.35,y+.034,z-.04]],[.011,.013,.012,.008])),paint:c,cell:.018})
-const brow=(x:number,y:number,z:number,tilt:number,c:number,w=.075):Piece=>({form:both(limb([[x-w,y+tilt*w,z+.02],[x,y+.012,z+.012],[x+w,y-tilt*w,z-.03]],[.014,.021,.013])),paint:c,cell:.018})
-function sleeve(side:number,skin:number,cuff:number|undefined,hand:number,w=.105,reachDown=.33):{arm:Field,pieces:Piece[]}{
+export const smile=(y:number,z:number,w=.075,c=0x6b3f3a):Piece=>({form:both(limb([[0,y+.028,z],[w*.45,y,z+.002],[w,y+.004,z-.014],[w*1.35,y+.034,z-.04]],[.011,.013,.012,.008])),paint:c,cell:.018})
+export const brow=(x:number,y:number,z:number,tilt:number,c:number,w=.075):Piece=>({form:both(limb([[x-w,y+tilt*w,z+.02],[x,y+.012,z+.012],[x+w,y-tilt*w,z-.03]],[.014,.021,.013])),paint:c,cell:.018})
+export function sleeve(side:number,skin:number,cuff:number|undefined,hand:number,w=.105,reachDown=.33):{arm:Field,pieces:Piece[]}{
  const s=side,arm=melt(.05,limb([[0,.0,0],[s*.055,-.16,.03],[s*.075,-reachDown,.07]],[w*1.08,w,w*.8]),ball(s*.078,-reachDown-.035,.085,w*.98,w*.95,w),ball(s*.01,-reachDown-.005,.135,.042,.05,.05))
  const pieces:Piece[]=[{form:arm,paint:(_,y)=>mix(skin,hand,(-y-reachDown+.1)*12),cell:.045}]
  if(cuff!==undefined)pieces.push(cloth(arm,block(s*.03,-.02,0,.4,.17,.4,.03),cuff,.026))
  return {arm,pieces}
 }
 // Apron: a bib and skirt over the front, one strap round the neck, bow behind.
-function apron(on:Field,c:number,edge:number,low=.27):Piece[]{
+export function apron(on:Field,c:number,edge:number,low=.27):Piece[]{
  const skirt=melt(.05,block(0,.44,.2,.33,.44-low+.02,.3,.06),block(0,.74,.2,.2,.2,.3,.05))
  return [cloth(on,skirt,c,.03),cloth(on,melt(.02,block(0,.5,0,.6,.035,.6,.02)),edge,.036),
   cloth(on,(x,y)=>Math.max(Math.abs(Math.abs(x)-.15)-.03,.8-y),c,.03),
   {form:both(melt(.02,ball(.075,.52,-.36,.075,.05,.035,.35),limb([[.02,.5,-.36],[.07,.38,-.37]],[.018,.022]))),paint:edge,cell:.03}]
 }
-const pocket=(on:Field,x:number,y:number,w:number,h:number,c:number):Piece=>cloth(on,block(x,y,.3,w,h,.3,.03),c,.05,.034)
+export const pocket=(on:Field,x:number,y:number,w:number,h:number,c:number):Piece=>cloth(on,block(x,y,.3,w,h,.3,.03),c,.05,.034)
 
-const plans:Record<Animal,(coat?:number)=>Plan>={
+const plans:Record<Animal,(coat?:number)=>Plan>&Partial<Record<LateAnimal,(coat?:number)=>Plan>>={
  raccoon(){
   const grey=0x8d8790,dark=0x3d3640,pale=0xf4ece2
   const skull=melt(.14,ball(0,.02,0,.55,.47,.46),both(ball(.4,-.14,.03,.2,.16,.24)),ball(0,-.13,.36,.19,.14,.17))
@@ -214,13 +216,14 @@ const plans:Record<Animal,(coat?:number)=>Plan>={
 type Kit={head:T.BufferGeometry,body:T.BufferGeometry,arms:T.BufferGeometry[],shine?:T.BufferGeometry,headShine?:T.BufferGeometry,armShine:(T.BufferGeometry|undefined)[],plan:Plan}
 type Job={plan:Plan,lists:Piece[][],done:Skin[][],kit?:Kit}
 const jobs=new Map<string,Job>()
-const named=(animal:Animal,coat?:number)=>animal+(coat??'')
+const named=(animal:Animal|LateAnimal,coat?:number)=>animal+(coat??'')
 // Sculpted once and shared by every copy of that animal. `sculptAhead` does one
 // piece per call, so a keeper coming into view never holds up a frame.
-export function sculptAhead(animal:Animal,coat?:number){
+export const joinCrew=(more:Record<LateAnimal,(coat?:number)=>Plan>)=>{Object.assign(plans,more)}
+export function sculptAhead(animal:Animal|LateAnimal,coat?:number){
  let job=jobs.get(named(animal,coat))
  if(!job){
-  const plan=plans[animal](coat),lists=[plan.head,plan.body,plan.arm(-1),plan.arm(1),plan.shine??[],plan.headShine??[],plan.armShine?.(-1)??[],plan.armShine?.(1)??[]]
+  const plan=plans[animal]!(coat),lists=[plan.head,plan.body,plan.arm(-1),plan.arm(1),plan.shine??[],plan.headShine??[],plan.armShine?.(-1)??[],plan.armShine?.(1)??[]]
   jobs.set(named(animal,coat),job={plan,lists,done:lists.map(()=>[])});return false
  }
  if(job.kit)return true
@@ -230,7 +233,7 @@ export function sculptAhead(animal:Animal,coat?:number){
  job.kit={plan:job.plan,head:head!,body:body!,arms:[left!,right!],shine,headShine,armShine:[leftShine,rightShine]};job.done=[];job.lists=[]
  return true
 }
-function kit(animal:Animal,coat?:number){while(!sculptAhead(animal,coat));return jobs.get(named(animal,coat))!.kit!}
+function kit(animal:Animal|LateAnimal,coat?:number){while(!sculptAhead(animal,coat));return jobs.get(named(animal,coat))!.kit!}
 const mesh=(parent:T.Object3D,g:T.BufferGeometry|undefined,m:T.Material)=>{if(!g)return;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
 let pupil:T.BufferGeometry|undefined,quillGeometry:T.BufferGeometry|undefined
 const quillPaint=new T.MeshStandardMaterial({name:'Crew quills',vertexColors:true,roughness:.8})
@@ -252,7 +255,7 @@ function quills(parent:T.Object3D,x:number,y:number,z:number,r:readonly [number,
  spots.forEach((m,i)=>many.setMatrixAt(i,m));many.castShadow=true;parent.add(many)
 }
 export type CrewFigure=ReturnType<typeof animalFigure>
-export function animalFigure(parent:T.Object3D,animal:Animal,coat?:number){
+export function animalFigure(parent:T.Object3D,animal:Animal|LateAnimal,coat?:number){
  const k=kit(animal,coat),model=group(parent),body=group(model),head=group(body,0,1.26,0),eyes=group(head)
  model.name='animal-'+animal
  mesh(body,k.body,fur);mesh(body,k.shine,gloss);mesh(head,k.head,fur);mesh(head,k.headShine,gloss)

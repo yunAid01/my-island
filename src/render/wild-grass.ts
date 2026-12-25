@@ -10,6 +10,7 @@ import {nearGardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
 import {nurseryReserved} from '../world/boksul-yard.ts'
 import {tailorReserved} from '../world/tailor-shop.ts'
+import {townReserved} from '../world/new-town.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
 import {fields} from '../world/fields.ts'
 import {span,rise} from '../world/harbor.ts'
@@ -141,7 +142,7 @@ export function lawnClumps(){
  return clumps
 }
 const reservedNow=(x:number,z:number)=>nurseryReserved(x,z,1)||Math.hypot(x-laneStop.x,z-laneStop.z)<4.2||[-1,1].some(dx=>[-1,1].some(dz=>
- tailorReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz)))
+ tailorReserved(x+dx,z+dz)||townReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz)))
 
 export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
  const root=group(scene)

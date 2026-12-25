@@ -1,3 +1,4 @@
+import {clearTownGround} from '../world/new-town.ts'
 import {axeReach} from '../world/island-trees.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft,logBook} from '../world/forage.ts'
@@ -77,6 +78,7 @@ export function workshop(ctx:Host){
   return settlement(raw)
  }
  const s=ctx.profile?.state.home??load()
+ clearTownGround(s)
  const patches=forageSites()
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
