@@ -5,79 +5,13 @@ import {harbor} from '../world/harbor.ts'
 import {ids,names,type Region} from '../world/terrain.ts'
 import {stride} from '../world/footpath.ts'
 import type {Walk} from './autowalk.ts'
-import {group,box,batch} from './toys.ts'
-import {carve} from './carvings.ts'
-import {tailored} from './tailoring.ts'
-import {contactShade} from './daylight.ts'
+import {guideCat} from './guide-cat.ts'
+import {guides,guideTips,josa} from '../world/island-guide.ts'
 
 type Point={x:number,z:number}
 type Host={walk:Walk,busy:()=>boolean,path:()=>Point[],reset:()=>void,notice:(text:string)=>void,travel:()=>void}
-const plum=0x283954,cream=0xfff7dc,gold=0xffb729,teal=0x147978,red=0xfe5e4a
-const jackets=[0x127977,0xa53632,0x2776b3,0x3a4998,0x248249,0x66418f,0xb74e36,0x925035,0x544a94]
-
-// A little penguin in a double-breasted officer's coat. Keep the scarf,
-// peaked cap and the paddle-shaped sleeves readable from above the dock.
-function officer(scene:T.Scene){
- const root=group(scene),body=group(root,0,.47),head=group(body,0,.701,.034)
- const uniform=group(body),face=group(head),eyes=group(head),hat=group(head)
- root.name='harbor-guide'
- contactShade(root,1.46)()
- const jacket=tailored(body,'shirt',teal,0,.018,0,.87,.69,.731)
- jacket.material=jacket.material.clone()
- tailored(uniform,'brim',cream,0,-.218,0,.86,.084,.716)
- tailored(uniform,'brim',red,0,.281,0,.83,.116,.707)
- tailored(uniform,'pouch',red,0,.206,.361,.142,.159,.104)
- carve('leaf',uniform,red,.085,.113,.357,.077,.155,.055).rotation.z=.26
- const limbs=[-1,1].map(s=>{
-  const foot=tailored(root,'shoe',gold,s*.174,.099,.052,.313,.193,.454)
-  const arm=group(body,s*.361,.187,.006)
-  tailored(arm,'mitt',plum,0,-.18,0,.217,.459,.276)
-  tailored(arm,'brim',gold,0,-.196,0,.237,.066,.296)
-  tailored(arm,'brim',cream,0,-.125,0,.236,.042,.293)
-  for(let i=0;i<2;i++)carve('pin',uniform,gold,.183*s,.061-.141*i,.338,.036,.036,.019)
-  box(uniform,gold,s*.32,.246,.078,.141,.061,.395).rotation.z=-s*.31
-  // Two ivory face patches meet just above the beak.
-  tailored(face,'pouch',cream,s*.178,-.059,.33,.524,.589,.353).rotation.z=-s*.154
-  carve('eye',eyes,0x271e29,s*.215,.002,.506,.044,.065,.029)
-  carve('spark',eyes,cream,s*.215-.007,.026,.535,.014)
-  carve('streak',face,0xff8e74,s*.309,-.094,.482,.067,.033,.021).rotation.y=s*.39
-  return {s,foot,arm}
- })
- tailored(face,'cheeks',plum,0,0,0,.846,.89,.726)
- carve('beak',face,0xc96a2a,0,-.108,.532,.128,.066,.079)
- carve('beak',face,gold,0,-.073,.556,.144,.064,.104)
- hat.rotation.z=-.089
- tailored(hat,'cap',cream,0,.516,-.046,1.136,.416,1.062)
- tailored(hat,'brim',plum,0,.414,-.035,1.081,.147,.985)
- tailored(hat,'brim',plum,0,.354,.337,.912,.079,.516).rotation.x=.133
- tailored(hat,'brim',gold,0,.445,-.034,1.104,.043,1.008)
- carve('crest',hat,teal,0,.543,.446,.156,.162,.046)
- carve('spark',hat,gold,0,.537,.507,.103,.12,.032)
- for(const g of [hat,face,eyes,uniform])batch(g)
- let phase=0
- function animate(t:number,d:number,wave:boolean,id:Region){
-  jacket.material.color.setHex(jackets[ids.indexOf(id)]!)
-  phase+=d*3.59
-  const moving=Math.min(1,d*44)
-  body.position.y=.47+.009*Math.sin(t*2.31)+.036*Math.abs(Math.sin(phase))*moving
-  body.rotation.z=.078*Math.sin(phase)*moving
-  head.rotation.y=.084*Math.sin(t*1.7)
-  head.rotation.x=-.124+.041*Math.sin(t*3)
-  eyes.scale.y=1-.935*T.MathUtils.smoothstep(Math.cos(t*1.713),.978,1)
-  for(const {s,foot,arm} of limbs){
-   const step=s*Math.sin(phase)*moving
-   foot.position.z=.052+.174*step
-   foot.position.y=.099+.122*Math.max(0,s*Math.cos(phase)*moving)
-   foot.rotation.x=.246*step
-   arm.rotation.x=-.21+.656*step
-   arm.rotation.z=s*(s<0&&wave?2.02+.316*Math.sin(8*t):.309+.052*Math.sin(3*t))
-  }
- }
- return {root,animate}
-}
-
 export function harborGuide(scene:T.Scene,host:Host){
- const {root,animate}=officer(scene)
+ const {root,animate}=guideCat(scene)
  const dialog=document.createElement('dialog')
  dialog.id='guideTalk'
  dialog.setAttribute('aria-labelledby','guideName')
@@ -109,9 +43,9 @@ export function harborGuide(scene:T.Scene,host:Host){
  function talk(line?:string){
   if(!player||!root.visible||host.busy())return
   host.reset()
-  const i=ids.indexOf(id),spot=stops[index],next=stops[index+1]
-  title.textContent='안내원 보리 · '+(spot?spot.name:names[i]!)
-  text.textContent=line??(spot?spot.line:'어서 와요! 저는 항구 안내원 보리예요. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.')
+  const i=ids.indexOf(id),{name}=guides[id],spot=stops[index],next=stops[index+1]
+  title.textContent='안내원 '+name+' · '+(spot?spot.name:names[i]!)
+  text.textContent=line??(spot?spot.line:'어서 와요! 저는 항구 안내원 '+josa(name,'이에요','예요')+'. 오늘은 '+stops.map(s=>s.name).join(', ')+' 순서로 걸어 봐요.')
   buttons.replaceChildren()
   if(next)button(index<0?'섬 산책 시작':'다음 · '+next.name,()=>{
    close()
@@ -122,7 +56,7 @@ export function harborGuide(scene:T.Scene,host:Host){
     talk()
    })
    if(!host.busy())leading=false
-   else host.notice('보리를 따라 '+next.name+'까지 걸어요.')
+   else host.notice(josa(name,'을','를')+' 따라 '+next.name+'까지 걸어요.')
   },true)
   else button('항구로 같이 걷기',()=>{
    close()
@@ -135,9 +69,10 @@ export function harborGuide(scene:T.Scene,host:Host){
   },true)
   button('이야기 나누기',()=>{
    const lines=[
-    '날개가 짧아서 경례를 해도 모자에 닿지 않아요. 그래서 손님이 오면 이렇게 크게 흔들어요!',
+    '앞발이 짧아서 경례를 해도 모자에 닿지 않아요. 그래서 손님이 오면 이렇게 살랑살랑 흔들어요!',
     '처음 이 섬에 왔을 때는 '+stops[1]!.name+'에서 도시락을 먹었어요. 김밥 끝 조각은 항상 제 몫이었지요.',
-    '둘이 걸을 땐 먼저 도착한 친구가 뒤돌아서 손을 흔들어 줘요. 그게 제가 가장 좋아하는 풍경이에요.'
+    '둘이 걸을 땐 먼저 도착한 친구가 뒤돌아서 손을 흔들어 줘요. 그게 제가 가장 좋아하는 풍경이에요.',
+    ...guideTips(id)
    ]
    talk(lines[chatter++%lines.length])
   })
@@ -187,7 +122,7 @@ export function harborGuide(scene:T.Scene,host:Host){
   const angle=(distance>6&&!leading?.61:yaw)-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13))
   animate(t,d,!leading&&distance<5,id)
-  return !leading&&!dialog.open&&distance<=2.93?{label:'안내원 보리와 대화',run:()=>talk()}:undefined
+  return !leading&&!dialog.open&&distance<=2.93?{label:'안내원 '+josa(guides[id].name,'과','와')+' 대화',run:()=>talk()}:undefined
  }
  function hide(){
   root.visible=false
