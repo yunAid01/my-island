@@ -91,13 +91,12 @@ try{
   await page.screenshot({path:`${out}/warning-${width}.png`})
   // One genuine Playwright user input before the frame-timed repetition below.
   // The remaining hits use the DOM's same button to avoid test-driver IPC latency.
+  // The button never moves, so find it first: the round trip would eat the hit window.
+  const hitRect=await page.locator('.rhythm-hit').boundingBox()
   await page.waitForSelector('.rhythm-target.ready',{timeout:7000})
   const hpBefore=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])
   if(width===1280)await page.keyboard.press('Space')
-  else{
-   const hitRect=await page.locator('.rhythm-hit').boundingBox()
-   await page.touchscreen.tap(hitRect.x+hitRect.width/2,hitRect.y+hitRect.height/2)
-  }
+  else await page.touchscreen.tap(hitRect.x+hitRect.width/2,hitRect.y+hitRect.height/2)
   const hpAfter=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])
   assert.ok(hpAfter<hpBefore,'one real keyboard/touch input must hit')
   const result=await page.evaluate(async()=>{
