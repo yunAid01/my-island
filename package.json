@@ -13,6 +13,7 @@
     "test:fast": "node tools/test-plan.mjs fast",
     "test:meta": "node tools/test-plan.mjs meta",
     "test:changed": "node tools/test-plan.mjs changed",
+    "test:audit": "node tools/test-plan/duplicates.mjs",
     "build": "node tools/build.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:render && npm run build",
     "verify:ai": "node tools/verify-ai.mjs",

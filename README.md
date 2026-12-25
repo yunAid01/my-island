@@ -66,6 +66,7 @@ my-island/
 - `npm run test:changed -- --list` — 변경된 파일의 관련 검사 목록, 불명확하면 전체로 안전 복귀
 - `npm run test:changed -- --concurrency 2` — 반복 수정용 집중 검사
 - `npm run test:fast` / `npm run test:meta` — 순수 로직 / 구조 검사
+- `npm run test:audit` — 중복 콜백 후보만 보고, 다른 계약·환경·픽스처는 수동 판단
 - `node tools/source-budget.mjs --check` — 150줄 목표와 기존 예외 상한 확인
 - `npm run verify:ai` — 배포 전 누락·중복 없는 전체 재귀 테스트, 린트·타입·빌드
 
