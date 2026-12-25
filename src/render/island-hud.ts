@@ -82,6 +82,8 @@ const paper=`
 #game.fishing #hudTray>:not(#fish){display:none}
 #game.fishing>footer>#hudTray #fish.stamp{display:block;width:auto;height:auto;background:var(--cream);box-shadow:var(--shade);padding:10px 20px;font-size:14px}
 #game.fishing .islandDock{display:none}
+/* The rail trip temporarily covers the drawer, without changing its pin/open state. */
+#game.railRide :is(#hudTray,#hudMore){display:none!important}
 #game:is(.walking,.working,.indoors,.fishing) #quests{display:none}
 #game #pad{left:var(--edge);bottom:max(30px,5vh);background:#3a2a181f;box-shadow:inset 0 0 0 2px #fffbe2a6}
 #pad:before,#pad:after{content:"";position:absolute;width:6px;height:6px;border-radius:5px;background:#fffae3;box-shadow:0 41px #fff6d2,0 -41px #fff6d2}

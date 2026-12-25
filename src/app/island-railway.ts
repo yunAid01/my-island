@@ -3,7 +3,7 @@ import {annexNearStop,annexStops,crossingClosed,safeCrossingExit,expansionGround
 import {boardRail,railTime,railSeat,type RailTrip} from '../world/island-rail/service.ts'
 import {expansionRailView} from '../render/island-rail/expansion-view.ts'
 export function islandRailway(home:Object3D,reset:()=>void,notice:(s:string)=>void,identity:()=>number,actor:()=>{root:Object3D,ridePose:(t:number,inverse:Quaternion,sit?:number)=>void},dismount:()=>void,capture:()=>void){
- const view=expansionRailView(home),identityPose=new Quaternion()
+ const view=expansionRailView(home),identityPose=new Quaternion(),game=document.getElementById('game')
  let now=0,trip:RailTrip|undefined,seatActor:Object3D|undefined
  const busy=()=>!!trip
  function leave(){
@@ -11,7 +11,7 @@ export function islandRailway(home:Object3D,reset:()=>void,notice:(s:string)=>vo
   const stop=annexStops.find(s=>s.id===trip!.to)!
   const {x,z}=stop.goal
   seatActor?.position.set(x,expansionGround(x,z)!,z)
-  trip=undefined;seatActor=undefined;reset();capture();notice(stop.name+'에 도착했어요!')
+  trip=undefined;seatActor=undefined;game?.classList.remove('railRide');reset();capture();notice(stop.name+'에 도착했어요!')
  }
  function place(t:number){
   if(!trip||!seatActor)return
@@ -38,7 +38,7 @@ export function islandRailway(home:Object3D,reset:()=>void,notice:(s:string)=>vo
     if(!ready){notice('조다현 기관사가 기차를 몰고 오는 중이에요. 잠시만 기다려 주세요.');return}
     const next=boardRail(now,identity(),stop)
     if(!next)return
-    capture();reset();dismount();trip=next;seatActor=actor().root;place(now);notice('다음 역에서 내릴게요.')
+    capture();reset();dismount();trip=next;seatActor=actor().root;game?.classList.add('railRide');place(now);notice('다음 역에서 내릴게요.')
    }}
   }}
 }
