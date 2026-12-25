@@ -21,7 +21,8 @@ import {cityResidents} from './city-residents.ts'
 import {cutawayView} from './city-kit.ts'
 import {travelPetFollowers} from './travel-pet-follow.ts'
 import {travelArrivalPoint} from '../world/travel-companion.ts'
-import {parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
+import {travelPetVisitors,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
+import {selectedWorld} from './island-storage.ts'
 import {CityPlay,cityToyCars} from '../world/city-play.ts'
 import {cityPlayView} from './city-play.ts'
 import {CityFlight,cityHelipad} from '../world/city-flight.ts'
@@ -107,7 +108,7 @@ function cityScene(){
  setTime(Date.now())
  return {setTime,scene,camera,rail,metro,walkers,flow,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView,visitors:cityPeerVisitors(person)}
 }
-type Options={sellReturn?:(go:()=>void)=>void,role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
+type Options={sellReturn?:(go:()=>void)=>void,role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly TravelPetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
  let world:ReturnType<typeof cityScene>|undefined
  let mode:'idle'|'outbound'|'city'|'inbound'='idle',elapsed=0,started=0
@@ -221,7 +222,7 @@ export function cityTour(ctx:Options){
    const rider=person(ctx.role())
    actors.forEach(a=>{a.root.visible=a===rider})
    journey.ride(rider.root)
-   followers.aboard(rider.root.parent!,ctx.petVisitors?.()??parkPetVisitors({role:ctx.role()}),clock,true)
+   followers.aboard(rider.root.parent!,ctx.petVisitors?.()??travelPetVisitors({role:ctx.role()},selectedWorld()),clock,true)
    applyAvatar(rider.root,ctx.avatar());dressPlayer(rider.root,ctx.wearing(),ctx.hat());rider.animate(clock,0,true,0)
    const caption=journey.frame((elapsed-started)/journeySeconds,mode==='inbound',clock,innerWidth/innerHeight)
    title.innerHTML=(mode==='outbound'?'미래도시행 열차':play.captured?'장난 추방 · 꾸익역행 열차':'꾸익역행 열차')+'<small>'+caption+'</small>'
@@ -251,7 +252,7 @@ export function cityTour(ctx:Options){
   me.root.position.set(point.x,flight.active?flight.y+.7:play.riding?.48:.12,point.z);me.root.rotation.y=yaw;me.root.scale.setScalar((flight.active||play.riding)?.53:1);me.root.visible=true
   applyAvatar(me.root,ctx.avatar());dressPlayer(me.root,ctx.wearing(),ctx.hat())
   if(flight.active||play.riding)me.ridePose(clock,upright);else me.animate(clock,d>.001?1:0,false,d)
-  const owners=flight.active?[]:[{root:me.root,pets:ctx.petVisitors?.()??parkPetVisitors({role})}]
+  const owners=flight.active?[]:[{root:me.root,pets:ctx.petVisitors?.()??travelPetVisitors({role},selectedWorld())}]
   owners.push(...visitors(peers,role,clock))
   followers.walk(owners,dt,clock,cityClear)
   // Ease toward a view whose eye is clear of buildings (see cameraView).
