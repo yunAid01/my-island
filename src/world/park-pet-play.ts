@@ -1,10 +1,10 @@
-import {outfitFor,rosters,type PetId,type PetLook,type PetState} from './pet-looks.ts'
+import {outfitFor,rosters,type PetId,type PetState,type WornLook} from './pet-looks.ts'
 
 export const petParkSite={site:14,x:40,z:-49,halfWidth:6.65,halfDepth:3.65,goal:{x:40,z:-43.75}} as const
 export function petParkBlocked(x:number,z:number){
  return Math.abs(x-petParkSite.x)<=petParkSite.halfWidth+.12&&Math.abs(z-petParkSite.z)<=petParkSite.halfDepth+.12
 }
-export type PetVisitor={role:0|1,id:PetId,look:PetLook}
+export type PetVisitor={role:0|1,id:PetId,look:WornLook}
 export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetVisitor[]{
  if(state.role!==0&&state.role!==1)return []
  const role=state.role

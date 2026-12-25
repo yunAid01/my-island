@@ -13,7 +13,7 @@ import {isVehicle,type Vehicle} from './garage.ts'
 import {validOutfit} from './player-clothes.ts'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validYard,type Yard} from './yard.ts'
-import {validOutfits,type PetId,type PetOutfits} from './pet-looks.ts'
+import {validOutfits,validPetTrail,validPetWear,type PetId,type PetOutfits,type PetWear} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {residents} from './neighbors.ts'
 import {validRoomKey,type RoomKey} from './indoor-presence.ts'
@@ -26,7 +26,7 @@ import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
- room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,petWear?:PetWear,petTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
@@ -100,6 +100,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.decor!==undefined&&(!validDecor(p.decor)||p.decor.some(piece=>piece.length!==4)))||
   (p.yard!==undefined&&!validYard(p.yard))||
   (p.petOutfits!==undefined&&!validOutfits(p.petOutfits,p.role%2))||
+  (p.petWear!==undefined&&!validPetWear(p.petWear,p.role%2))||(p.petTrail!==undefined&&!validPetTrail(p.petTrail))||
   (p.boksul!==undefined&&(p.role%2!==0||!isBoksulLook(p.boksul)))||
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||

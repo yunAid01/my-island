@@ -3,7 +3,8 @@ import {daylight,contactShade} from './daylight.ts'
 import {previewStage} from './preview-stage.ts'
 import {petModel} from './pet-model.ts'
 import type {petTeams} from './pet-teams.ts'
-import {petLooks,petNames,rosters,type PetId,type PetLook} from '../world/pet-looks.ts'
+import {petLooks,petNames,rosters,shopLook,type PetId,type PetLook,type WornLook} from '../world/pet-looks.ts'
+import {shopSet} from './pet-model.ts'
 import type {DragonAction} from './plaza-dragon.ts'
 
 // One lazy preview context for the whole roster. The preview has its own
@@ -72,9 +73,9 @@ function fittingRoom(){
   }
   frame=requestAnimationFrame(idle)
  }
- function show(id:PetId,look:PetLook){
+ function show(id:PetId,look:WornLook){
   select(id)
-  const tall=look==='bunny'||look==='acorn'||look==='star'
+  const tall=shopLook(look)!==undefined||look==='bunny'||look==='acorn'||look==='star'
   if(id==='dragon')focus(tall?.94:.845,tall?1.15:1.08)
   else focus(tall?.8:.61,tall?1.02:.87)
   pet.dress(look)
@@ -151,6 +152,21 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    }
    options.append(button)
   }
+  // Sets from the pet shop hang behind the original looks.
+  const rail=document.createElement('div');rail.className='shopRail';rail.style.cssText='display:contents';options.append(rail)
+  let hung=''
+  function hang(){
+   const owned=team.rack()?.owned??[],key=owned.map(n=>shopSet(n)?.name??'').join()
+   if(key===hung)return;hung=key
+   rail.replaceChildren(...owned.flatMap(n=>{
+    const set=shopSet(n);if(!set)return []
+    const button=document.createElement('button');button.dataset.shopSet=String(n)
+    const picture=set.picture();picture.style.cssText='width:48px;height:48px'
+    const label=document.createElement('span');label.textContent=set.name;button.append(picture,label)
+    button.onclick=()=>{team.wear(role,id,shopLook(closet.current(id))===n?undefined:n);update()}
+    return [button]
+   }))
+  }
   const motion=document.createElement('select')
   motion.setAttribute('aria-label','용용이 이동 방식 (이 기기)')
   motion.style.gridColumn='1 / -1'
@@ -164,12 +180,14 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
   mirror.open(stage)
   stage.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>mirror.rotate(i?Math.PI/4:-Math.PI/4))
   function update(){
-   const look=closet.current(id)
+   const look=closet.current(id),set=shopLook(look)
+   hang()
    names.base=id==='plaza'||id==='boksul'||id==='park'?'분홍 잠옷':'기본 모습'
    heading.textContent=petNames[id]
    options.querySelector('[data-outfit=base] span')!.textContent=names.base
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
    for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look))
+   for(const b of rail.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.shopSet)===set))
    options.querySelector('[data-pet-skill]')?.remove()
    if(skillButton)options.append(skillButton(id))
    mirror.show(id,look)
@@ -177,7 +195,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    feedback.textContent='용용이에게 마음을 전해 보세요.'
    motion.hidden=id!=='dragon'
    const home=id==='plaza'?'광장':'산책'
-   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+names[look]
+   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+(set===undefined?names[look as PetLook]:shopSet(set)?.name??'몽실 펫 숍 옷')
   }
   update()
  }

@@ -112,6 +112,7 @@ import {angleDelta,frontWorkView} from './world/work-stance.ts'
 import {galaxy} from './render/galaxy.ts'
 import {airtime,jumpHeight} from './world/moon.ts'
 import {petTeams} from './render/pet-teams.ts'
+import {rosters,wearPetClothes} from './world/pet-looks.ts'
 import {petMirror} from './render/pet-mirror.ts'
 import {contactShade} from './render/daylight.ts'
 import {community} from './render/community.ts'
@@ -447,7 +448,8 @@ const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
-const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text)})),notice)
+const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,family:{pets:()=>rosters[active],wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.closets[active].current(id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text)})),notice)
+companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
  mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),
@@ -587,7 +589,7 @@ let previous=0,sampleTime=0
 let lastPeer:Pose|null|undefined
 const workingLabels:Record<string,string>={dig:'삽질 중',plant:'씨앗 심는 중',water:'물 주는 중',harvest:'수확 중',chop:'벌목 중',build:'망치질 중',sword:'검 휘두르는 중',spear:'창 쓰는 중'}
 function describePeer(p:Pose|null|undefined,action:string){
- const details={avatar:p?.avatar??'',wearing:String(p?.wearing??0),yard:String(p?.yard?.filter(Array.isArray).length??0),outfits:JSON.stringify(p?.petOutfits??{}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
+ const details={avatar:p?.avatar??'',wearing:String(p?.wearing??0),yard:String(p?.yard?.filter(Array.isArray).length??0),outfits:JSON.stringify({...p?.petOutfits,...p?.petWear}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
   x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
  for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
 }
@@ -918,6 +920,7 @@ function frame(){
  const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>scenery(x,z)||id==='home'&&waterparkSwimming(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
  movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
+ newTown.ready()?.trails(dt,teams.map((team,i)=>({trail:companions.trail(i as 0|1),pets:team.pets.map(pet=>pet.root)})))
  school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
  if(id==='home')gifts.forEach((g,i)=>{

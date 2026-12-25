@@ -6,7 +6,7 @@ import {petModel} from './pet-model.ts'
 import {parkPeople} from './park-scale.ts'
 import {contactShade} from './daylight.ts'
 import {petParkSite,petParkLane,petParkPose,petParkSlot,seesawTilt,type PetVisitor} from '../world/park-pet-play.ts'
-import type {PetLook} from '../world/pet-looks.ts'
+import type {WornLook} from '../world/pet-looks.ts'
 
 export function parkPetPlay(scene:T.Scene){
  const {x,z}=petParkSite
@@ -31,7 +31,7 @@ export function parkPetPlay(scene:T.Scene){
   }
  }
  root.add(paint(props,'pet-park-playground'))
- const actors=new Map<number,{model:ReturnType<typeof petModel>,look:PetLook,shade:(y?:number)=>void,feet:T.Group}>()
+ const actors=new Map<number,{model:ReturnType<typeof petModel>,look:WornLook,shade:(y?:number)=>void,feet:T.Group}>()
  function ensure(v:PetVisitor,slot:number){
   let a=actors.get(slot)
   if(!a){

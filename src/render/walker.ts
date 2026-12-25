@@ -172,5 +172,5 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   plume.rotation.set(.19*lag,.28*Math.sin(wag-.62),-.24*Math.sin(wag-.76))
  }
  move(0,0,0)
- return {root,move,dress}
+ return {root,move,dress,rig:{head,body,arms}}
 }

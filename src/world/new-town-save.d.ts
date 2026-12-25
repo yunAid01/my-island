@@ -1,4 +1,4 @@
-export const shareKinds:8
+export const shareKinds:30
 export const shareLimit:99
 export const oreKinds:6
 export const pickKinds:5

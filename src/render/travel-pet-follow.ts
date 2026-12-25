@@ -2,11 +2,11 @@ import type * as T from 'three'
 import {petModel} from './pet-model.ts'
 import {contactShade} from './daylight.ts'
 import {petParkSlot,type PetVisitor} from '../world/park-pet-play.ts'
-import type {PetLook} from '../world/pet-looks.ts'
+import type {WornLook} from '../world/pet-looks.ts'
 import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Owner={root:T.Object3D,pets:readonly PetVisitor[]}
-type Actor={model:ReturnType<typeof petModel>,look:PetLook,pose?:Position}
+type Actor={model:ReturnType<typeof petModel>,look:WornLook,pose?:Position}
 export function travelPetFollowers(scene:T.Scene,scale:number){
  const actors=new Map<number,Actor>()
  function ensure(v:PetVisitor){
