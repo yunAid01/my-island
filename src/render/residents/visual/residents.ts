@@ -1,21 +1,22 @@
 import * as T from 'three'
-import {neighbors} from '../../resident-meshes.ts'
+import {neighbors,residentPacked} from '../../resident-meshes.ts'
+import {createResidentDecoder} from '../../studio-mesh-binary.ts'
 import {carve} from '../../carvings.ts'
 import {group,box,batch} from '../../toys.ts'
 import {villagerMotion} from '../../../world/residents/life/villager-motion.ts'
 import type {Region} from '../../../world/terrain.ts'
-
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
 const cache=new Map<string,Map<string,T.BufferGeometry>>()
+const decodeBytes=createResidentDecoder(residentPacked)
 const yarn=new T.MeshStandardMaterial({roughness:.88,vertexColors:true})
 
 // Mirror the part order in tools/resident-studio.py. Reindeer have an
 // extra tine on each antler. Only certain species end with a brush tail.
-function decode(species:string,palette:readonly string[],blob:string){
+function decode(species:string,palette:readonly string[],range:readonly [number,number]){
  const previous=cache.get(species)
  if(previous)return previous
- const binary=atob(blob),paints=palette.map(c=>new T.Color('#'+c))
- const read=()=>binary.charCodeAt(cursor++)
+ const binary=decodeBytes(range),paints=palette.map(c=>new T.Color('#'+c))
+ const read=()=>binary[cursor++]!
  const names=['skull','costume']
  for(const side of ['r','l']){
   names.push('shoe-'+side,'sleeve-'+side,'ear-'+side)
@@ -50,7 +51,6 @@ function decode(species:string,palette:readonly string[],blob:string){
  cache.set(species,meshes)
  return meshes
 }
-
 function joint(parent:T.Group,x:number,y:number,z:number,name:string){
  const pivot=group(parent,x,y,z)
  pivot.name=name
