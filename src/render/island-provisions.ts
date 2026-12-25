@@ -1,6 +1,7 @@
 import {collectiblePhoto} from './collectible-photo.ts'
 import {gearPhoto} from './tool-photo.ts'
-import {rods,buyRod,equipRod,ownsRod} from '../world/fishing-rods.ts'
+import {rods,buyRod,equipRod,ownsRod,rodLandmarkTier} from '../world/fishing-rods.ts'
+import {catchRarity} from '../world/fishing.ts'
 import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../world/fishing-kit.js'
 import {fruits,type FruitKind} from '../world/snack.ts'
 import {visitShop} from './shop-crew.ts'
@@ -12,11 +13,6 @@ type Shop={
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
 }
 const worm='<path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke-width="11"/><path d="M8 15Q5 29 16 27T28 13Q32 5 38 11" fill="none" stroke="#ff957b" stroke-width="8"/><path d="m12 22-3 4m10-4 2 4m4-13 5 2"/><circle cx="36" cy="9" r=".95"/>'
-const upgrades=[
- '<circle cx="16" cy="23" r="10" fill="#e9c181"/><circle cx="29" cy="16" r="7" fill="#f5da98"/><path d="M10 23l5 2m13-10 4 1m-11 13 4-2" stroke="#ad7746"/>',
- '<path d="M8 29Q4 12 24 9T32 28L37 33 29 35 26 27Q17 36 8 29Z" fill="#f49a88"/><path d="M21 10l-6 15m13-13-8 17m10-12-5 12"/><circle cx="8" cy="20" r="1.5"/>',
- '<path d="M22 4L27 14 38 22 27 28 22 40 17 28 6 22 17 14Z" fill="#8bc5e9"/><circle cx="22" cy="22" r="8" fill="#fff7d9"/><path d="M2 7h7M5 3v8M34 37h7M38 34v7" stroke="#c78d39"/>'
-]
 const leaf='<path d="M22 14l3-9m-1 6Q13 13 11 3Q22 1 24 11" fill="#7bae4b"/>'
 const art=[leaf+'<path d="M22 14C7 6 2 26 13 37Q17 41 22 38Q30 43 35 34C43 18 34 8 22 14Z" fill="#ee6055"/><path stroke="#fffbd3" d="M13 19q-3 2-2 7"/>',
  '<ellipse cx="22" cy="25" rx="17" ry="14" fill="#ffac2c"/>'+leaf+'<path stroke="#fff1b9" d="M15 18q-4 1-5 6"/>',
@@ -112,7 +108,7 @@ export function provisions(ctx:Shop){
   heading('낚싯대 · 입질과 타이밍')
   for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
    const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
-   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 여유 +'+rod.window.toFixed(2)+'초':'기본 장비')+(owned?' · 보유':' · '+rod.cost+'마일'))
+   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 +'+rod.window.toFixed(2)+'초 · 희귀 +'+Math.round(rod.rare*1000)/10+'%p · 정밀 판정 최대 +'+Math.round(rod.precision*1000)/10+'%p':'기본 장비')+' · 현재 미끼 '+(Math.round(catchRarity(selectedBait(home),rod.id)*1000)/10)+'% · '+rodLandmarkTier(rod.id)+(owned?' · 보유':' · '+rod.cost+'마일'))
    button(item,active?'사용 중':owned?'장착':'구매 · 장착','rod',rod.id,()=>{
     if(ctx.locked()||!(owned?equipRod(home,rod.id):buyRod(home,rod.id)))return paint('잔액과 저장 상태를 확인해 줘.')
     ctx.save();paint(rod.name+'을 장착했어!')
