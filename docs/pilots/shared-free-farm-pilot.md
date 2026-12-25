@@ -75,3 +75,11 @@
 - 기존 #46 지형 잔디 마스킹 및 뜯어진 농토 표시 콜백을 유지하고, 개인 자유 농토 peer 렌더링에서만 표시 상한을 늘렸다.
 - 생산 scope 차단 및 preview flag off를 그대로 유지한다. 기존 풍차 복구 전용 legacy drain 및 canonical 네 자리 정산 설계는 아직 미구현이며, SQL 실제 적용/호스팅 검수도 수행하지 않았다.
 - 추가 검수: Node에서 TypeScript stripping을 명시적으로 비활성화한 별도 프로세스로 preview HTTP common/read 및 personal/read 요청을 합성 서명 사용자와 mocked RPC에 직접 실행했다. 3회의 읽기만 발생하고 4좌석 빈 농토 응답이 맞는 것을 확인했다. 생성 JS와 실제 API의 서버리스 호환에 대한 회귀 검사이다. #46 기반의 타입/소스 크기 검사 및 로컬 PostgreSQL WASM 전체 migration·원자적 CAS·기존 crop 보존 검수도 재통과했다.
+
+## 9단계: 실제 호스팅 검수 환경용 Kkuik 단독 migration
+
+- 기존 draft 005는 다른 월드의 임대/프로필 함수도 언급했다. 이번 버전은 적용 전 draft를 다시 작성하여 기존 001 profile/save_keys 및 기존 002 풍차 schema만으로 설치 가능한 **꾸익 단독 4좌석 preview RPC**로 한정했다. 다른 월드 테이블/임대 함수/Realtime 정책을 요구하거나 생성하지 않는다. API의 유효한 다른 월드 세션도 저장소 문의 전에 403으로 거절한다.
+- 실행 검수에서는 로컬 PostgreSQL WASM에 001, 002만 설치하고 합성 기존 소유자/손님 profile·풍차 수확 영수증, 합성 production sentinel을 먼저 만들었다. 이후 005만 실행하여 profile/풍차 원본·영수증 동일, 신규 공동 농토 row 0개, 다른 월드 테이블 부재를 확인했다. 네 좌석 공동 농토, 두 CAS 롤백, 다시 열기, 다른 월드·운영 scope·틀린 키 차단까지 통과했다. 실제 preview HTTP도 TS stripping 없이 통과했다.
+- 호스팅 검수 적용 전 승인된 백업 경로에 현재 두 legacy 물리 profile row와 풍차 row의 revision/원본을 보존하고, 기존 복구·읽기 검사를 먼저 실행한다. 비밀키/원문을 채팅이나 로그에 쓰지 않는다. 기존 schema 및 005 미적용 여부를 읽기 전용 확인한다.
+- **005 파일 하나만 검토/적용**한다. 아직 비활성인 003/004까지 포함하는 전체 migration push 명령은 사용하지 않는다. 기존 migration 관리 기록과의 차이는 담당자가 별도 확인하고 미실행 파일을 실행된 것으로 표시하지 않는다. 005는 CREATE/revoke/grant/notify만 수행하며 설치 시 기존 row에 INSERT/UPDATE/DELETE를 하지 않는다. 실행 후 신규 table 빈 상태, preview scope만 입장, 생산 데이터 접근 차단, 기존 profile/풍차의 revision·복구를 다시 검사한다.
+- 005 적용 후 서버 preview flag는 별도 승인된 검수판에서만 활성화해 합성/허용 검수 데이터를 사용한다. 문제 발생 시 flag 해제 및 이전 빌드로 되돌리고 새 table과 기존 row는 보존한다. 기존 legacy 풍차의 두 데이터셋 canonical 전환은 별도의 설계·승인·검수 이후 진행한다. 운영 허용은 별도 후속 migration과 기능 flag 변경이 필요하며 현재 005는 운영 키를 거절한다.

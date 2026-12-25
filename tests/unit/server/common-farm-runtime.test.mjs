@@ -14,6 +14,7 @@ test('preview HTTP handler executes in Node with TS stripping disabled and verif
  import assert from 'node:assert/strict'
  import handler from './api/common-farm.js'
  import {issueProfile} from './server/profile-token.js'
+ import {issueWorldSession} from './server/world-membership.js'
  process.env.VERCEL_ENV='preview'
  process.env.ISLAND_COMMON_FARM_PILOT='1'
  process.env.ISLAND_PASS='synthetic-preview-pass-only'
@@ -43,6 +44,11 @@ test('preview HTTP handler executes in Node with TS stripping disabled and verif
  const personal=await call('personal')
  assert.deepEqual(personal,{world:'kkuik',fields:[0,1,2,3].map(seat=>({seat,plots:[]}))})
  assert.equal(requests,3)
+ process.env.ISLAND_WORLD_PILOT='1'
+ const other=issueWorldSession('a'.repeat(64),'preview','gang-park-park-min',0)
+ const denied={setHeader(){},status(code){this.code=code;return this},end(){}}
+ await handler({method:'POST',headers:{authorization:'Bearer '+other,'content-type':'application/json'},body:{op:'personal'}},denied)
+ assert.equal(denied.code,403);assert.equal(requests,3)
  `
  const result=spawnSync(process.execPath,['--no-experimental-strip-types','--input-type=module','-e',program],{
   cwd:fileURLToPath(new URL('../../../',import.meta.url)),encoding:'utf8',env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot}

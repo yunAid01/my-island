@@ -34,16 +34,10 @@ let now=1
 const send=(seat,cmd,s=store)=>commonFarm(identity(seat),cmd,s,now)
 const action=async(seat,op,revision)=>send(seat,{op,revision,profileRevision:(await profile(seat)).revision,region:'home',seed:0,spot,crop:3})
 try{
- await db.exec(`create role anon; create role authenticated;
- create schema auth; create schema realtime;
- create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
- create function realtime.topic() returns text language sql stable as $$select current_setting('realtime.topic',true)$$;
- create table realtime.messages(extension text);
- alter table realtime.messages enable row level security;
- grant usage on schema realtime to authenticated;
- grant select,insert on realtime.messages to authenticated;`)
- for(const filename of ['202612200001_island_profiles.sql','202612200002_shared_garden.sql','202612250003_world_isolation.sql',
-  '202612250004_world_realtime.sql','202612260005_common_free_farm_preview.sql'])await db.exec(await readFile('supabase/migrations/'+filename,'utf8'))
+ await db.exec('create role anon; create role authenticated;')
+ for(const filename of ['202612200001_island_profiles.sql','202612200002_shared_garden.sql'])
+  await db.exec(await readFile('supabase/migrations/'+filename,'utf8'))
+ assert.equal(await one("select to_regclass('island_private.world_profiles')::text"),null)
  await db.query("insert into island_private.save_keys values ('preview',sha256(convert_to($1,'UTF8'))),('production',sha256(convert_to($2,'UTF8')))",[key,production])
  await db.exec('set role anon')
  for(const slot of [0,1]){
@@ -53,17 +47,30 @@ try{
  }
  await garden(0,{op:'seed',plots:beds})
  assert((await garden(0,{op:'harvest',index:0,crop:1,expected:bed})).changed)
- await assert.rejects(db.query('select * from island_private.common_free_fields'))
  const oldGarden=await garden(0,{op:'read'})
  const oldVisitorFarm=unpack(0,await rawProfile(0)).farm
  const oldPrivate=await Promise.all([0,1,2,3].map(async i=>(await profile(i)).state.home.freePlots))
+ const legacyRows=await Promise.all([0,1].map(slot=>rawProfile(slot)))
+ const prodRow=await one('select public.island_profile_v1($1,0,0,$2)',[production,{version:1,role:0,tag:'production-sentinel'}])
+ assert.equal(prodRow.revision,1)
+ await db.exec('reset role')
+ await db.exec(await readFile('supabase/migrations/202612260005_common_free_farm_preview.sql','utf8'))
+ assert.equal(await one('select count(*)::int from island_private.common_free_fields'),0)
+ assert.equal(await one("select to_regclass('island_private.world_profiles')::text"),null)
+ await db.exec('set role anon')
+ assert.deepEqual(await Promise.all([0,1].map(slot=>rawProfile(slot))),legacyRows)
+ assert.deepEqual((await garden(0,{op:'read'})).receipts,oldGarden.receipts)
+ assert.equal((await wire(identity(0))).field.revision,0)
+ await assert.rejects(db.query('select * from island_private.common_free_fields'))
  await assert.rejects(wire(identity(0),{},production))
  await assert.rejects(wire(identity(0),{},bad))
  await assert.rejects(wire(identity(4)))
  await assert.rejects(wire({player:0,member:{world:gang,session:sid}}))
- const lease=(world,seat)=>one('select public.island_world_lease_v1($1,$2,$3,$4,$5)',[key,world,seat,sid,'claim'])
- assert((await lease(gang,0)).ok);assert((await lease(hye,0)).ok)
- for(const world of [gang,hye])assert.equal((await wire({player:0,member:{world,session:sid}})).field.revision,0)
+ for(const world of [gang,hye]){
+  await assert.rejects(wire({player:0,member:{world,session:sid}}))
+  await assert.rejects(wire({player:0,member:{world,session:null}}))
+ }
+ await assert.rejects(wire({player:0,member:{world:'kkuik',session:sid}}))
  const dig=await Promise.all([action(0,'dig',0),action(2,'dig',0)])
  assert.equal(dig.filter(x=>x.changed).length,1)
  assert((await action(2,'plant',1)).changed)
@@ -91,12 +98,13 @@ try{
  assert.deepEqual(unpack(0,await rawProfile(0)).farm,oldVisitorFarm)
  const legacy=await garden(0,{op:'read'})
  assert.deepEqual(legacy.plots,oldGarden.plots);assert.deepEqual(legacy.receipts,oldGarden.receipts)
- for(const world of [gang,hye])assert.equal((await wire({player:0,member:{world,session:sid}})).field.revision,0)
+ for(const world of [gang,hye])await assert.rejects(wire({player:0,member:{world,session:sid}}))
  await db.exec('reset role')
  await db.close();db=await PGlite.create(directory)
  await db.exec('set role anon')
  assert.deepEqual(await Promise.all([0,1,2,3].map(profile)),states)
  assert.equal((await send(3,{op:'read'})).revision,4)
+ assert.deepEqual(await one('select public.island_profile_v1($1,0,null,null)',[production]),{revision:1,state:{version:1,role:0,tag:'production-sentinel'}})
  assert.equal((await action(3,'harvest',3)).changed,false)
- console.log('PASS real PostgreSQL WASM: four-role common CAS, both CAS rollback paths, owner/guest legacy crops and receipts, world/production/key/lease isolation, persistence across DB reopen.')
+ console.log('PASS real PostgreSQL WASM: four-role common CAS, both CAS rollback paths, owner/guest legacy crops and receipts, other-world/production/key/session isolation; legacy-only schema, persistence across DB reopen.')
 }finally{await db.close()}

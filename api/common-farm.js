@@ -20,6 +20,7 @@ export default async function handler(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey(),identity=key&&gameIdentity(req.headers?.authorization,key)
  if(!identity)return res.status(401).end()
+ if(identity.member)return res.status(403).end() // Other worlds are not in this migration.
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
  let cmd
  try{
