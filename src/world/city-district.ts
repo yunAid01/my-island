@@ -63,16 +63,6 @@ export function districtAt(x:number,z:number){
  return '중심가'
 }
 
-// Cars drive the two avenues; lanes alternate direction.
-export function districtTraffic(t:number,lane:number){
- const dir=lane%2===0?1:-1,along=((t*4.2+lane*23)%124+124)%124-62
- if(lane<4){
-  const z=cityRoads.avenue+(lane<2?-1.4:1.4)*dir
-  return {x:dir*along,z,yaw:dir*Math.PI/2}
- }
- const run=((t*3.6+lane*17)%62+62)%62
- return {x:cityRoads.spine+1.4*dir,z:dir>0?-22+run:40-run,yaw:dir>0?0:Math.PI}
-}
 export const districtRail=(t:number)=>((t*6.5+80)%160+160)%160-80
 
 // Story: the city studies the islands' split and keeps the old continent map.
