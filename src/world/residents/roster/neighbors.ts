@@ -51,5 +51,5 @@ export function mainRole(id:string){
  return id==='hyoseon'?2 as const:id==='hyerin'?3 as const:undefined
 }
 export function mainLook(id:Avatar){
- return residents.find(([first])=>first!.id===id)![0]!
+ return residents.find(([first])=>first!.id===(id==='kyungmin'?'kang':id))![0]!
 }
