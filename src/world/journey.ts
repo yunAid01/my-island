@@ -5,7 +5,7 @@ import {waterparkGround,waterparkSwimming} from './waterpark.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
 import {exhibit} from './waters.ts'
-import {occupied,onBoardwalk} from './marina.ts'
+import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
@@ -54,7 +54,6 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
    return dock.y
   }
  }
- if(id==='home'&&onBoardwalk(wx,wz))return dock.y
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null

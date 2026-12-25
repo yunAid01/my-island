@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {belvedere,domeHouses,eastSteps,quayProps,quays,quayReserved,quaySolid,westSteps} from '../src/world/harbor-town/quay.ts'
+import {belvedere,domeHouses,eastSteps,quayProps,quays,quayReserved,quaySolid,tallShip,westSteps} from '../src/world/harbor-town/quay.ts'
+import {causeway,lighthouse} from '../src/world/harbor-town/lighthouse.ts'
 import {advance,walkingGround} from '../src/world/journey.ts'
 import {bufferedRoute} from '../src/world/footpath.ts'
 import {townBlocked,townDoor,nearTown} from '../src/world/new-town.ts'
-import {berths,boardwalk} from '../src/world/marina.ts'
+import {berths} from '../src/world/marina.ts'
 import {harbor} from '../src/world/harbor.ts'
 import {waterTarget} from '../src/world/waters.ts'
-import {clubBerths,clubDock} from '../src/world/watercraft-site.ts'
+import {clubBerths} from '../src/world/watercraft-site.ts'
 import {waterparkDeck,waterparkGround,waterparkSlides,waterparkSwimming,waterparkRide} from '../src/world/waterpark.ts'
 import {bucketTilt,helterPoint,helterDuration,inRiver,riverFlow,riverLane,lazyRiver,splashIsland} from '../src/world/waterpark-west.ts'
 const port=harbor('home',0),ok=(x,z)=>walkingGround('home',0,x,z)!==null&&!townBlocked(x,z)
@@ -32,14 +33,15 @@ test('props, houses and the aquarium are solid and nothing can be planted on the
  // A line cast from the plaza lands in the sea, never on the paving.
  for(let yaw=0;yaw<6.28;yaw+=.4){const w=waterTarget('home',0,27,110.5,yaw);if(w)assert.ok(!quaySolid(27+w.distance*Math.sin(w.yaw),110.5+w.distance*Math.cos(w.yaw)))}
 })
-test('all eight boats lie in one line and can be reached along the boardwalk',()=>{
- assert.equal(new Set(berths.map(b=>b.z)).size,1);assert.equal(berths.length,8)
- const xs=berths.map(b=>b.x);assert.deepEqual(xs,[...xs].sort((a,b)=>a-b));assert.equal(berths.at(-1).id,'moon')
- for(let i=1;i<8;i++)assert.ok(xs[i]-xs[i-1]>8.9)
- const z=(boardwalk.back+boardwalk.front)/2
- for(let x=-38;x<=38;x+=.3)assert.equal(walkingGround('home',0,x,z),port.y)
- for(const b of berths){assert.equal(walkingGround('home',0,b.x,b.z),null);assert.ok(Math.abs(b.x)<boardwalk.half)}
- for(const c of Object.values(clubBerths))assert.ok(c.z+3.6<boardwalk.back);assert.ok(clubDock.z>waterparkDeck.front)
+test('all eight boats lie in one straight line along the quay in front of the tall ship',()=>{
+ assert.equal(new Set(berths.map(b=>b.z)).size,1);assert.equal(berths.length,8);assert.equal(berths.at(-1).id,'moon')
+ for(let i=1;i<8;i++)assert.ok(berths[i].x-berths[i-1].x>5.7)
+ // Every berth has the promenade right behind it, and the line reaches the ship.
+ for(const b of berths){
+  assert.equal(walkingGround('home',0,b.x,b.z),null);assert.ok(b.z-4.41>quays.mole.front)
+  assert.ok([-1.4,0,1.4].some(d=>walkingGround('home',0,b.x+d,111.3)===port.y),b.id)
+ }
+ assert.ok(berths[0].x>port.x+8&&berths.at(-1).x>tallShip.x&&berths.at(-1).x<quays.mole.right)
 })
 test('the waterpark is twice as wide, and its river carries swimmers right round',()=>{
  assert.ok((waterparkDeck.right-waterparkDeck.left)/15.6>2)
@@ -60,4 +62,12 @@ test('both slides start at a reachable stair, never jump, and end in deep water'
  }
  const ride=waterparkRide(),l=waterparkSlides[1].ladder;assert.ok(ride.begin(l.x,l.z,0,0));assert.ok(ride.step(3,0).climb);assert.ok(ride.step(5,0).y>2);ride.step(20,0);assert.equal(ride.busy(),false)
  assert.ok(helterPoint(3).y>5&&helterPoint(helterDuration).y<0)
+})
+test('the great lighthouse is a short walk from the pier end and leaves the sea lanes free',()=>{
+ const {x,z,island,hall}=lighthouse
+ for(const goal of [{x:x+3.9,z},{x,z:z+3.9},{x:x-3.9,z:z+.6}])assert.ok(bufferedRoute({x:0,z:port.end-3},goal,ok).length,JSON.stringify(goal))
+ for(const [a,b] of [[x,z],[x+hall,z],[x,z-3.9],[x,z+island+.2],[-4,causeway.front+.2]])assert.equal(walkingGround('home',0,a,b),null)
+ // Boats slide straight out from the pier; the moon train crosses 1.65 m beyond.
+ assert.ok(x+island+.5<-3);assert.ok(z+island+.4<port.end+1.65-1.2)
+ for(const c of Object.values(clubBerths))assert.ok(Math.hypot(c.x-x,c.z-z)>island+5.2)
 })

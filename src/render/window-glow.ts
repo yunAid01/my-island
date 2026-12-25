@@ -5,6 +5,7 @@ import * as T from 'three'
 type Pane={material:T.MeshStandardMaterial,day:number,night:number}
 const panes=new Map<string,Pane>()
 const level={value:0}
+export const duskLevel:{readonly value:number}=level
 const warm=new T.Color(0xffa63d)
 export function litGlass(mesh:T.Mesh,color:number,day=0,night=.92){
  const key=color+'/'+day+'/'+night

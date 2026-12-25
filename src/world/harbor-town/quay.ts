@@ -1,4 +1,5 @@
 import {span} from '../scale.ts'
+import {lighthouseGround,lighthouseSolid} from './lighthouse.ts'
 
 // The white harbour lies low and wide on both sides of the old pier. All
 // numbers are world metres; the paving is level with the pier deck.
@@ -46,11 +47,12 @@ export function quayGround(x:number,z:number):number|null|undefined{
  if(inside(eastSteps,x,z))return step(eastSteps.foot,(z-eastSteps.back)/(eastSteps.front-eastSteps.back))
  if(inside(westSteps,x,z))return step(westSteps.foot,(westSteps.right-x)/(westSteps.right-westSteps.left))
  if(onQuay(x,z))return quayProps.some(p=>Math.abs(x-p.x)<p.w&&Math.abs(z-p.z)<p.d)?null:deck
- return quaySolid(x,z)?null:undefined
+ const island=lighthouseGround(x,z)
+ return island!==undefined?island:quaySolid(x,z)?null:undefined
 }
 // Everything the masonry covers, walkable or not.
 export function quaySolid(x:number,z:number){
- return x>7.2&&x<36&&z>94.6&&z<112.1&&(x>11||z<107.6)||x>=36&&x<56.1&&z>108.1&&z<112.1||x>-45.7&&x<-9&&z>88.4&&z<97.1
+ return lighthouseSolid(x,z)||x>7.2&&x<36&&z>94.6&&z<112.1&&(x>11||z<107.6)||x>=36&&x<56.1&&z>108.1&&z<112.1||x>-45.7&&x<-9&&z>88.4&&z<97.1
 }
 export function quayReserved(x:number,z:number,margin=0){
  return [quaySolid,(a:number,b:number)=>inside(eastSteps,a,b)||inside(westSteps,a,b)].some(f=>

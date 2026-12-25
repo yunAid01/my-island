@@ -11,7 +11,7 @@ export function fleet(home:Scene,scene:Scene){
  yard.visible=false
  const mounts=new Map<Region,ReturnType<typeof ride>>()
  const floats=berths.map(b=>{
-  const raft=group(yard,b.x,tideLine,b.z)
+  const raft=group(yard,b.x,tideLine,b.z);raft.rotation.y=-Math.PI/2
   if(!draft(b.id)&&b.id!=='moon'){
    for(let i=-3;i<=3;i++)box(raft,i%2?0x99573b:0xc47c49,0,.129,i*.44,6.94,.222,.43)
    for(const s of [-1,1]){
@@ -30,7 +30,7 @@ export function fleet(home:Scene,scene:Scene){
  function park(id:Region){
   const b=berths.find(b=>b.id===id)!
   const mount=get(id),root=mount.root
-  root.rotation.set(0,Math.PI,0)
+  root.rotation.set(0,-Math.PI/2,0)
   root.position.set(0,0,0)
   // Hold the feathers folded above the gunwale.
   const rate=id==='lava'?4.96:id==='ice'?6.15:id==='squirrel'?2.13:3.4

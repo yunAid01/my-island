@@ -47,7 +47,7 @@ export function promenade(p:T.Group,length:number){
   }
   box(p,sea,s*1.43,-.003,length/2,.106,.016,length)
   box(p,brass,s*1.29,-.002,length/2,.044,.016,length)
-  for(const z of s<0?[-2,4]:[-2,4,18]){
+  for(const z of [-2,4]){
    box(p,shell,s*1.98,-.47,z,.48,1.65,.52)
    box(p,sea,s*1.98,1.45,z,.105,2.63,.105)
    box(p,brass,s*1.98,2.8,z,.18,.19,.18)

@@ -81,14 +81,14 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
   batch(supports)
   if(id==='home'){
    const b=berths.find(b=>b.id==='moon')!
-   const siding=group(base,b.x+7,0,b.z-start)
+   const siding=group(base,b.x,0,b.z-start+7);siding.rotation.y=-Math.PI/2
    rails(siding,21.45,x=>approachHeight(Math.max(0,x+7)))
    starGate(siding,10.725,approachHeight(17.725))
   }
  }
  const flagBase=group(parent,x/span,y/rise,start/span)
  flagBase.scale.set(1/span,1/rise,1/span)
- return islandBanner(flagBase,id,length,color)
+ return islandBanner(flagBase,id,length)
 }
 
 const trim={home:0x3678b6,lava:0xe24729,sky:0x60c7df,ice:0x478ad9,amazon:0x61a23e,deep:0x7057ae,desert:0xe99332,squirrel:0xb65733,moon:0x6f5ec5}

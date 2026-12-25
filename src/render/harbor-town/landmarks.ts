@@ -62,10 +62,11 @@ function beacon(k:Kit,glow:Lamps){
  })
  glow.add(new T.CylinderGeometry(.42,.42,.86,16),x,3.54,z)
 }
-// Four-legged blocks tumbled along the breakwater, each one sitting differently.
+// Four-legged blocks tumbled round the open end of the breakwater, clear of the
+// boats, each one sitting differently.
 function tetrapods(k:Kit){
- for(let i=0;i<44;i++){
-  const end=i>35,back=i%2,px=end?57+1.1*back+.3*k.roll():36.6+i*.57,pz=end?108.7+(i-36)*.5:113+1.05*back+.3*k.roll()
+ for(let i=0;i<14;i++){
+  const back=i%2,px=57.1+1.1*back+.3*k.roll(),pz=107.6+i*.36
   k.within(px,-1.35-.32*back,pz,{rx:k.roll()*6,ry:k.roll()*6,rz:k.roll()*6},()=>{
    for(const [a,b,c] of [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]] as const){
     const leg=new T.CylinderGeometry(.17,.29,.78,10);leg.translate(0,.36,0);leg.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(a,b,c).normalize()));k.put(leg,i%3?0xb9bdb8:0xa6ada9,0,0,0,undefined,.1);leg.dispose()
