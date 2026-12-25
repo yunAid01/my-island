@@ -10,15 +10,17 @@
 - 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
 - 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
 
-## 모델 간 로컬 협업 순서
+## 모델 간 협업 순서
 
-1. `git status --short`와 `git rev-parse HEAD`로 깨끗한 공통 기준의 **정확한 커밋 SHA** 및 담당 경로를 기록한다. 같은 경로는 한 작업자만 변경한다.
-2. 각 작업자는 `git worktree add --detach <개별 경로> <기준 SHA>`로 작업 공간을 분리한다. 다른 작업자의 파일과 브랜치를 수정하지 않는다.
-3. 자기 변경에 맞는 테스트를 먼저 수행하고 `npm run verify:ai` 전체 통과 후 작은 로컬 커밋 SHA, 변경 범위·검수 증거·미검증 사항을 전달한다.
-4. 통합 담당자만 기준과 최신 로컬 변경을 확인하고 `git cherry-pick <검수된 커밋 SHA>`로 통합한다. 충돌을 임의로 덮지 않고 영향을 확인한 뒤 통합본에서 `npm run verify:ai`를 다시 실행한다.
-5. push·PR·배포 가능 여부는 AGENTS.md 맨 위의 배포 상태를 따른다. `허용`이고 기존 검수/배포 조건이 모두 충족된 경우에만 통합 담당자가 일반 push를 한다(force-push 금지).
+브랜치 역할과 배포 상태는 [AGENTS.md](../AGENTS.md)만 따른다.
 
-공통 작업 규칙은 AGENTS.md 하나다. 루트 CLAUDE.md와 GEMINI.md는 이를 자동으로 불러오고, 이 구조도와 다른 문서는 필요한 항목만 연다. 공식 지원 문법: [Claude Code imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), [Gemini CLI imports](https://geminicli.com/docs/cli/gemini-md/#modularize-context-with-imports).
+1. 최신 통합 SHA와 담당 경로를 확인하고 각자의 작업 브랜치에서 시작한다. 공용 진입점은 통합 담당자만 변경한다.
+2. 기능별로 별도 로컬 git worktree를 사용한다. 상대 모델이 작업 중인 경로는 피한다.
+3. 집중 검사와 전체 검사를 통과한 작은 커밋, 수정 경로, 검수 증거, 미검증 항목을 전달한다. 작업 브랜치는 일반 push로만 갱신한다.
+4. 통합 담당자는 두 모델 작업 브랜치의 검수된 변경을 최신 통합 브랜치에 정상 병합하거나 cherry-pick하고 재검사한다. SHA·브랜치와 코드 경계부터 확인하고 충돌을 숨기지 않는다.
+5. 통합이 끝나면 다음 작업 시작 전 두 작업 브랜치를 최신 통합본으로 정상 병합해 기준을 맞춘다. 작업 중인 상대 브랜치를 강제로 갱신하지 않는다. 운영 PR·백업·복구는 배포 절차를 따른다.
+
+CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude Code imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), [Gemini CLI imports](https://geminicli.com/docs/cli/gemini-md/#modularize-context-with-imports).
 
 ## 검수 루프 (무료 로컬)
 

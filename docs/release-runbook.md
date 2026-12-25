@@ -1,13 +1,15 @@
 # 배포·되돌리기 절차
 
-배포 가능 여부는 [AGENTS.md](../AGENTS.md) 맨 위의 배포 상태를 따른다. 이 문서는 `허용`일 때의 순서와, 배포 후 문제가 생겼을 때 할 일을 정한다.
+배포 가능 여부와 브랜치 역할은 [AGENTS.md](../AGENTS.md)만 따른다. 이 문서는 허용 시 실행 순서 및 복구 절차를 정한다. 비용이 불명확하거나 무료 한도가 소진되었으면 추가 CI·배포를 개시하지 않는다.
+
+Vercel 자동 Git 배포는 vercel.json의 브랜치별 deploymentEnabled 설정으로 통합 프리뷰와 운영만 허용한다. 모델 작업·백업 브랜치에는 자동 프리뷰를 만들지 않는다. 새 결제 설정이나 서버는 추가하지 않는다.
 
 ## 배포
 
-1. `work/motion-studio`에서 `npm run verify:ai`와 해당 기능의 화면 검수를 통과시킨다.
-2. `main`으로 PR을 열고 CI의 `verify`·`tea-studio` 통과를 확인한다.
+1. 작업 브랜치 두 곳의 검수된 변경을 통합 브랜치에 모은 뒤 정확한 SHA에서 `npm run verify:ai` 및 해당 화면·저장·동시 접속 검수를 통과시킨다.
+2. 통합 브랜치에서 운영 브랜치로만 PR을 열고 해당 SHA의 CI `verify`·`tea-studio` 통과를 확인한다. 다른 모델 브랜치와 백업 브랜치를 운영에 직접 병합하지 않는다.
 3. 프리뷰 주소에서 `node tools/deployed-api-check.mjs <프리뷰 HTTPS 주소>`로 세 API가 401로 응답하는지 확인한다. 단위 테스트가 통과해도 배포된 함수는 시작하지 못할 수 있다(#38 배포 후 #39로 긴급 수정).
-4. `main`에 병합한다. Vercel 배포는 `main`의 CI와 별개로 진행되므로 CI가 실패해도 새 버전이 이미 공개됐을 수 있다.
+4. 운영 브랜치에 정확히 검수한 SHA만 병합한다. Vercel 배포는 `main`의 CI와 별개로 진행되므로 CI가 실패해도 새 버전이 이미 공개됐을 수 있다.
 5. `main` CI의 `Verify actual production API for this release` 단계까지 통과해야 배포 완료로 보고한다.
 
 ## 문제가 생겼을 때
@@ -26,7 +28,7 @@
 
 ## 소유자가 GitHub에서 켤 설정
 
-저장소 파일로는 강제할 수 없다. Settings → Rules → Rulesets에서 `main`을 대상으로 설정한다.
+저장소 파일로는 강제할 수 없다. [GitHub 공식 문서](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets) 기준 비공개 저장소 Rulesets는 유료 플랜에서 제공된다. 무료 플랜이라면 아래는 절차상 확인 목록이며 서버 강제 설정으로 주장하지 않는다. 유료 전환·공개 변경을 하지 않는다. 실제 이용 가능할 때만 Settings → Rules → Rulesets에서 운영 브랜치를 대상으로 설정한다.
 
 - [ ] Require a pull request before merging (혼자 병합하므로 필수 승인 수는 0)
 - [ ] Require status checks to pass: `verify`, `tea-studio`
