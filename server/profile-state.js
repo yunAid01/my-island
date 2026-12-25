@@ -1,3 +1,4 @@
+import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
@@ -128,6 +129,10 @@ function settlement(s){
  if(Object.hasOwn(s,'fishingKit')){
   if(!validFishingKit(s.fishingKit))return false
   keys.push('fishingKit')
+ }
+ if(Object.hasOwn(s,'whaleSightings')){
+  if(!validWhaleSightings(s.whaleSightings))return false
+  keys.push('whaleSightings')
  }
  if(Object.hasOwn(s,'watercraft')){
   if(!validWatercraft(s.watercraft))return false
