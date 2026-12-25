@@ -10,7 +10,7 @@ function authenticate(header,key){
  if(world)return {group:world.world,seat:world.role}
  const role=verifyProfile(header,key)??verifyVisitor(header,key)
  if(role===null)return
- return {group:role<2?'owners':'guests',seat:role%2}
+ return {group:'kkuik',seat:role}
 }
 const ops=['dig','plant','water','harvest','restore','expand']
 function valid(command){

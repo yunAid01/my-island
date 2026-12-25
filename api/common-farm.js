@@ -1,0 +1,42 @@
+import {gameIdentity} from '../server/world-access.js'
+import {saveKey} from '../server/profile-token.js'
+const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_common_free_farm_v1'
+const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
+const limit=4096
+function valid(cmd){
+ if(!cmd||typeof cmd!=='object'||Array.isArray(cmd))return false
+ if(cmd.op==='read')return Object.keys(cmd).length===1
+ return ['dig','plant','water','harvest','restore','expand'].includes(cmd.op)&&
+  Object.keys(cmd).every(k=>['op','revision','profileRevision','region','seed','spot','crop','dir'].includes(k))&&
+  [cmd.revision,cmd.profileRevision].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+  typeof cmd.region==='string'&&Number.isInteger(cmd.seed)&&cmd.spot&&Object.keys(cmd.spot).sort().join(',')==='x,z'&&
+  [cmd.spot.x,cmd.spot.z].every(Number.isInteger)
+}
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','private, no-store')
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Content-Type','application/json; charset=utf-8')
+ if(process.env.VERCEL_ENV!=='preview'||process.env.ISLAND_COMMON_FARM_PILOT!=='1')return res.status(404).end()
+ if(req.method!=='POST')return res.status(405).end()
+ const key=saveKey(),identity=key&&gameIdentity(req.headers?.authorization,key)
+ if(!identity)return res.status(401).end()
+ if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return res.status(415).end()
+ let cmd
+ try{
+  if(Buffer.byteLength(typeof req.body==='string'?req.body:JSON.stringify(req.body))>limit)return res.status(413).end()
+  cmd=typeof req.body==='string'?JSON.parse(req.body):req.body
+ }catch{return res.status(400).end()}
+ if(!valid(cmd))return res.status(400).end()
+ const request=async (write={})=>{
+  const reply=await fetch(endpoint,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},
+   body:JSON.stringify({access_key:key,world_id:identity.member?.world??'kkuik',player:identity.player,session_id:identity.member?.session??null,
+    expected_field:write.expectedField??null,new_field:write.newField??null,expected_profile:write.expectedProfile??null,new_profile:write.newProfile??null})})
+  if(!reply.ok)throw Error('Storage unavailable')
+  return reply.json()
+ }
+ try{
+  const {commonFarm}=await import('../server/common-farm-transaction.js')
+  const result=await commonFarm(identity,cmd,{read:()=>request(),write:(_,write)=>request(write)})
+  return res.status(200).end(JSON.stringify(result))
+ }catch{return res.status(503).end()}
+}
