@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cycles,meetings,outing,stroll} from '../src/world/resident-outings.ts'
+import {cycles,meetings,outing,stroll,trips} from '../src/world/resident-outings.ts'
 import {gathering,meetingWindow,residentLife} from '../src/world/resident-life.ts'
 import {chatter,overheard} from '../src/world/resident-chatter.ts'
 import {walkingGround} from '../src/world/journey.ts'
@@ -16,6 +16,15 @@ test('a full rota keeps everyone on dry ground, apart, and moving without jumps'
   })
   before=now
  }
+})
+test('friends share trips to the pond, the pool and a picnic, clear of the new shops',()=>{
+ const places=new Set(),blocks=[[14.6,30.1,3.05,2.05],[-5.05,31.1,2.05,1.8],[11.8,-48.2,4.5,3.6],[24.6,-46.2,2.25,1.8]]
+ for(let t=0;t<cycles*120;t+=.25){
+  for(const g of gathering(t))if(g.place){places.add(g.place);assert.equal(g.members.length,2)}
+  for(let i=0;i<5;i++){const p=residentLife(i,t);for(const [x,z,w,d] of blocks)assert.ok(Math.hypot(Math.max(0,Math.abs(p.x-x)-w),Math.max(0,Math.abs(p.z-z)-d))>.8,i+' near a shop at '+t)}
+ }
+ assert.deepEqual([...places].sort(),['picnic','pond','pool'])
+ for(const {pair,place} of trips)for(let i=0;i<5;i++)assert.equal(pair.includes(i),[...Array(cycles*24).keys()].some(k=>residentLife(i,k*5).kind!=='walk'&&gathering(k*5).some(g=>g.place===place&&g.members.includes(i))),place+i)
 })
 test('friends face each other, take turns, and stay long enough to be overheard',()=>{
  meetings.forEach((pairs,cycle)=>pairs.forEach(({pair})=>{

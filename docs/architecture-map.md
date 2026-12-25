@@ -68,7 +68,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 매장 동물 직원 | src/world/shop-interiors.ts | src/render/{soft-form,animal-crew,walk-in-shops}.ts | tests/render/soft-form.test.mjs, tools/shop-crew-check.mjs |
 | 승차권·매표소 | src/world/travel-fares.ts | src/render/fare-window.ts | tests/travel-fares.test.mjs, tests/render/park-tickets.test.mjs, tools/station-check.mjs |
 | 열매 따기·나무 베기 | src/world/fruit-picking.ts | src/render/{tree-choice,work-view}.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
-| 대화창·주민 대화 엿듣기 | src/world/{resident-outings,resident-chatter,resident-life}.ts | src/render/{talk-look,talk-text,eavesdrop,murmur}.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
+| 대화창·주민 대화 엿듣기 | src/world/{resident-outings,resident-chatter,resident-life}.ts | src/render/{talk-look,talk-text,eavesdrop,murmur,picnic}.ts | tests/resident-outings.test.mjs, tools/resident-chat-check.mjs |
 | 매번 달라지는 대화(대사집은 접속 뒤 이어받음) | src/world/{talk-weave,home-talk,isle-talk,island-news}.ts | src/render/{talk-now,eavesdrop,errands,neighbors}.ts | tests/talk-weave.test.mjs, tools/{island-talk,resident-chat}-check.mjs |
 | 여행 섬 주민의 하루(만남·낚시·낮잠) | src/world/island-life.ts | src/render/{community,folk-acts,folk-rod}.ts | tests/island-life.test.mjs, tools/island-talk-check.mjs |
 | 뗏목·보트·요트 | src/world/watercraft-site.ts, watercraft.js | src/render/{boat-form,watercraft-model,watercraft-mooring,watercraft-photo,watercraft-ride}.ts | tests/watercraft-site.test.mjs, tools/watercraft-check.mjs, tools/watercraft-game-check.mjs |

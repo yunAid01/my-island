@@ -177,9 +177,11 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
   const {from,to}=tripWindow(cycle,trips.find(p=>p.place===plan.place)!.pair),here={x:plan.at.x,z:plan.at.z,y:ground('home',0,plan.at.x,plan.at.z)??home.y,speed:0,yaw:Math.atan2(plan.look.x-plan.at.x,plan.look.z-plan.at.z)}
   if(age<from||age>=to)return {...here,kind:'wave' as const}
   if(plan.place==='pond')return {...here,kind:'fish' as const}
+  const turn=Math.floor((age-from)/talkBeat)%2===Number(i>plan.friend)?'talk' as const:'hear' as const
+  if(plan.place==='picnic')return {...here,kind:turn,picnic:true}
   // Swim a while, then float side by side and chat.
   const beat=Math.floor((age-from)/21)%3
-  return {...here,kind:beat?'swim' as const:Math.floor((age-from)/talkBeat)%2===Number(i>plan.friend)?'talk' as const:'hear' as const}
+  return {...here,kind:beat?'swim' as const:turn}
  }
  const {path,travel,go,arrive,leave}=journeyOf(i,cycle,plan)
  if(t<go)return porch('idle')

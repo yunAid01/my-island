@@ -39,12 +39,24 @@ const css=(await readFile('web/index.html','utf8')).match(/<style[^>]*>([\s\S]*?
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
 await mkdir('.local-only',{recursive:true})
 try{
- await Promise.all([[1280,800],[390,844]].map(async([width,height])=>{
+ await Promise.all([[1280,800],[390,844],[844,390]].map(async([width,height])=>{
   const page=await browser.newPage({viewport:{width,height}}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.setContent('<style>'+css+'</style><body><div id="game"></div></body>');await page.addScriptTag({content:outputFiles[0].text})
   await page.evaluate(()=>window.ready())
   const shot=name=>page.screenshot({path:'.local-only/resident-'+name+'-'+width+'.png'})
+  if(height<500){
+   // A phone on its side: the whole drop and every button stay on screen.
+   const p=await page.evaluate(()=>window.where(4,190));await page.evaluate(p=>{window.at(290,0,0)},p)
+   const [g]=await page.evaluate(()=>window.groups(290));await page.evaluate(g=>{window.at(290,g.x+1.6,g.z+3.4);window.act();window.step(12);window.shoot()},g);await page.waitForTimeout(1500)
+   await page.evaluate(()=>{window.step(6);window.shoot()});await shot('listen')
+   for(const part of ['#earName','#earTalk p','.back','.away','.on']){const b=await page.locator(part.startsWith('#')?part:'#earTalk '+part).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width&&b.y+b.height<=height,part)}
+   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');assert.match(await page.innerText('#earTalk .turn'),/^2 \//)
+   await page.keyboard.press('ArrowLeft');assert.match(await page.innerText('#earTalk .turn'),/^1 \//)
+   const q=await page.evaluate(()=>{document.getElementById('earTalk').close();window.step(4);const q=window.where(4,190);return window.at(190,q.x+1.2,q.z+1.6)});assert.match(q,/혜린/)
+   await page.evaluate(()=>{window.act();window.step(12);window.shoot()});await page.waitForTimeout(1200);await shot('greet')
+   assert.deepEqual(errors,[]);console.log('PASS '+width+'x'+height+' landscape talk fits and turns by keyboard');await page.close();return
+  }
   // Two friends met on the lawn (third cycle).
   const [pair]=await page.evaluate(()=>window.groups(2*120+50))
   assert.deepEqual([...pair.members].sort(),[0,1])
@@ -70,10 +82,10 @@ try{
   const greet=await page.evaluate(()=>{const p=window.where(4,190);return window.at(190,p.x+1.2,p.z+1.6)})
   assert.match(greet,/혜린/)
   // Pond and pool outings.
-  for(const [name,s,reach] of [['pond',1*120+60,4.6],['pool',6*120+150,5.6]]){
+  for(const [name,s,reach] of [['pond',1*120+60,4.6],['pool',6*120+150,5.6],['picnic',8*120+60,4.4]]){
    const [g]=await page.evaluate(s=>window.groups(s).filter(g=>g.place),s);assert.equal(g.place,name)
    const label=await page.evaluate(([s,g])=>window.at(s,g.x-2.6,g.z),[s,g]);assert.match(label,/엿듣기/)
-   await page.evaluate(([g,d])=>window.shoot(g.place==='pond'?[g.x+d*1.1,2.9,g.z+d*1.1]:[g.x+d,3.2,g.z],[g.x,.4,g.z]),[g,reach]);await shot(name)
+   await page.evaluate(([g,d])=>window.shoot(g.place==='pond'?[g.x+d*1.1,2.9,g.z+d*1.1]:g.place==='picnic'?[g.x+1.2,3,g.z+d*1.25]:[g.x+d,3.2,g.z],[g.x,.4,g.z]),[g,reach]);await shot(name)
   }
   await page.evaluate(()=>{const p=window.where(4,190);window.at(190,p.x+1.2,p.z+1.6)})
   await page.evaluate(()=>{window.act();window.step(12);window.shoot()});await page.waitForTimeout(1500);await shot('greet')

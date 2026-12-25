@@ -28,6 +28,8 @@ import {eavesdrop} from './eavesdrop.ts'
 import {murmurs} from './murmur.ts'
 import {residentHobby} from './resident-hobby.ts'
 import {angler} from './folk-rod.ts'
+import {picnic} from './picnic.ts'
+import {picnicSpot} from '../world/resident-outings.ts'
 import {basins} from '../world/basins.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
 
@@ -258,7 +260,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
  let groupShot=false
  // Passing by a chatting pair: listen in without joining, from the side the
  // player is already standing on.
- const ear=eavesdrop(),overheardAt=new Map<string,number>(),whisper=murmurs(scene)
+ const ear=eavesdrop(),overheardAt=new Map<string,number>(),whisper=murmurs(scene),cloth=picnic(scene,picnicSpot.x,ground('home',0,picnicSpot.x,picnicSpot.z)??0,picnicSpot.z)
  let scenePoint:{x:number,y:number,z:number}|undefined,sceneView:{x:number,z:number}|undefined
  function listen(group:{members:readonly number[],x:number,z:number,cycle:number,place?:string},p:T.Vector3){
   const [a,b]=group.members.map(i=>people[i]!.model().root.position)
@@ -291,6 +293,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
   bite=panel.open&&visible?serving?.(t):undefined
   if(serving&&!bite)clearTable()
   if(ear.open()&&!visible)ear.close()
+  let lunching=false
   const voice=visible?ear.now():undefined,hearers:T.Vector3[]=[],talks=visible?gathering(animationTime):[]
   for(const [rig,pose] of dining){
    if(!visible||!people.some((person,i)=>person.model()===rig&&
@@ -384,6 +387,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
     rig.rightHand.parent!.rotation.set(-.5+.45*scull,0,-1.15-.25*scull);rig.leftHand.parent!.rotation.set(-.5-.45*scull,0,1.15-.25*scull)
     if(social==='swim'){rig.body.rotation.x+=.16;rig.head.rotation.x-=.16;rig.body.rotation.y+=.12*scull}
    }
+   if((social==='talk'||social==='hear')&&'picnic' in together){rig.lounge(false,animationTime);lunching=true}
    if(resting)rig.lounge(social==='nap',animationTime)
    else if(social==='run'){
     // Arms loose, chest up, a hop in every step.
@@ -438,6 +442,7 @@ export function neighbors(scene:T.Scene,profile:import('./profile.ts').Profile|n
    }
    if(d<range){range=d;closest=person}
   }
+  cloth(lunching,dt)
   whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
   if(ear.open())return
   if(visitorAction&&!panel.open)return visitorAction

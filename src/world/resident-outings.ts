@@ -1,6 +1,6 @@
 // What the five neighbours do when they are not having tea: meet a friend for
-// a chat, sit down in the shade, run a happy lap, fish at the pond or spend
-// an afternoon in the pool. Twelve two-minute cycles on
+// a chat, sit down in the shade, run a happy lap, fish at the pond, have
+// a picnic or spend an afternoon in the pool. Twelve two-minute cycles on
 // the shared clock, so both players always find the same people in one place.
 export type Spot={x:number,z:number}
 export type Outing=
@@ -8,7 +8,7 @@ export type Outing=
  |{kind:'rest',at:Spot,yaw:number,nap:boolean}
  |{kind:'run',lap:readonly Spot[]}
  |{kind:'trip',friend:number,at:Spot,look:Spot,via:readonly Spot[],place:Place,leg:number,legs:number}
-export type Place='pond'|'pool'
+export type Place='pond'|'pool'|'picnic'
 export const cycles=12,cycleSeconds=120
 type Meeting={pair:readonly [number,number],at:readonly [Spot,Spot]}
 // Friends stand 1.7 apart and look at each other.
@@ -30,9 +30,11 @@ export const meetings:readonly (readonly Meeting[])[]=[
 // Outings to one place for both, some of them longer than a single cycle. The
 // far ones list the corners of the road so nobody has to search for the way.
 type Trip={pair:readonly [number,number],start:number,legs:number,place:Place,at:readonly [Spot,Spot],look:readonly [Spot,Spot],via:readonly [readonly Spot[],readonly Spot[]]}
+export const picnicSpot={x:-9,z:14}
 const pondHeart={x:14.55,z:21.5}
 export const trips:readonly Trip[]=[
  {pair:[0,1],start:1,legs:1,place:'pond',at:[{x:9.42,z:17.3},{x:8.09,z:19.31}],look:[pondHeart,pondHeart],via:[[],[]]},
+ {pair:[0,2],start:8,legs:1,place:'picnic',at:[{x:-10.02,z:14},{x:-7.98,z:14}],look:[{x:-7.98,z:14},{x:-10.02,z:14}],via:[[],[]]},
  {pair:[3,4],start:6,legs:3,place:'pool',at:[{x:-17.6,z:104.9},{x:-17.6,z:107.3}],look:[{x:-17.6,z:107.3},{x:-17.6,z:104.9}],via:[
   [{x:8.9,z:18.7},{x:9.7,z:28.3},{x:2.5,z:63.5},{x:-1.5,z:84.3},{x:-1.5,z:102.9},{x:-12.4,z:105.6}],
   [{x:-22.3,z:31.4},{x:-10.3,z:49.8},{x:-9.5,z:71.4},{x:-2.9,z:97.8},{x:-2.9,z:104.2},{x:-12.4,z:107.3}]]}
