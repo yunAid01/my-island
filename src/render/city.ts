@@ -20,6 +20,8 @@ import {travelArrivalPoint} from '../world/travel-companion.ts'
 import {parkPetVisitors,type PetVisitor} from '../world/park-pet-play.ts'
 import {CityPlay,cityToyCars} from '../world/city-play.ts'
 import {cityPlayView} from './city-play.ts'
+import {CityFlight,cityHelipad} from '../world/city-flight.ts'
+import {cityFlightView} from './city-flight.ts'
 
 const cream=0xffeed6,wood=0xa76a48,roof=0xb85b43,teal=0x367f82,ink=0x35495c,trim=0xe9f1f2
 function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
@@ -88,8 +90,8 @@ function cityScene(){
  const residents=cityResidents(scene)
  const journey=cityJourney()
  const followers=travelPetFollowers(scene,.85)
- const play=new CityPlay(),playView=cityPlayView(scene,play)
- return {scene,camera,rail,cars,person,actors,district,residents,journey,followers,play,playView}
+ const play=new CityPlay(),playView=cityPlayView(scene,play),flight=new CityFlight(),flightView=cityFlightView(scene,flight)
+ return {scene,camera,rail,cars,person,actors,district,residents,journey,followers,play,playView,flight,flightView}
 }
 type Options={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,online:boolean,petVisitors?:()=>readonly PetVisitor[],openChat:()=>void,reset:()=>void,leave:()=>void}
 export function cityTour(ctx:Options){
@@ -103,14 +105,22 @@ export function cityTour(ctx:Options){
  const gameHud=document.createElement('div');gameHud.className='city-play-tools';gameHud.hidden=true
  gameHud.innerHTML=`<style>#futureCity .city-play-tools{position:absolute;right:12px;top:104px;width:min(270px,80vw);padding:9px;border:2px solid #f5e3b7;border-radius:18px;background:#fff8e9f2;color:#405267;box-shadow:0 4px #b1a88e44;pointer-events:auto}#futureCity .city-play-tools strong{font-size:14px;color:#3b7780}#futureCity .city-stars{display:block;letter-spacing:3px;font-size:20px;color:#cb903d;line-height:1.3}#futureCity .city-play-note{display:block;min-height:2.6em;font-size:12px;line-height:1.3;margin:4px 0;word-break:keep-all}#futureCity .city-play-actions{display:flex;gap:5px}#futureCity .city-play-actions button{min-height:42px;flex:1;font-size:12px;padding:7px 4px;background:#578ea1;border-radius:12px}#futureCity .city-play-actions button:disabled{background:#b7bebf;color:#5c696f;opacity:.9}#futureCity [data-city-bonk]{background:#c47883}@media(max-width:600px){#futureCity .city-play-tools{top:148px;right:8px;width:178px;padding:6px}#futureCity .city-stars{font-size:17px}#futureCity .city-play-note{font-size:11px;min-height:2.6em}#futureCity .city-play-actions button{font-size:11px}}</style><strong>장난 순찰대 · 놀이터</strong><span class="city-stars" aria-live="polite"></span><span class="city-play-note"></span><div class="city-play-actions"><button type="button" data-city-car>차 타기 · F</button><button type="button" data-city-bonk>뿅망치 · H</button></div>`
  hud.append(gameHud)
+ const heliButton=document.createElement('button');heliButton.type='button';heliButton.dataset.cityHeli='';heliButton.style.cssText='width:100%;min-height:42px;margin-top:4px;font-size:12px;background:#548e83';heliButton.textContent='남쪽 헬기장 · L';gameHud.append(heliButton)
+ function heliAction(){
+  if(mode!=='city'||!world||document.querySelector('dialog[open]'))return
+  const f=world.flight
+  if(f.active)f.returnToPad()
+  else if(f.board(point,world.play.stars,!!world.play.riding)){point={...cityHelipad};reset()}
+ }
+ heliButton.onclick=heliAction
  const carButton=gameHud.querySelector<HTMLButtonElement>('[data-city-car]')!,bonkButton=gameHud.querySelector<HTMLButtonElement>('[data-city-bonk]')!,stars=gameHud.querySelector<HTMLSpanElement>('.city-stars')!,playNote=gameHud.querySelector<HTMLSpanElement>('.city-play-note')!
  function carAction(){
-  if(mode!=='city'||!world||document.querySelector('dialog[open]'))return
+  if(mode!=='city'||!world||world.flight.active||document.querySelector('dialog[open]'))return
   const c=world.play.riding?world.play.exit():world.play.enter(point)
   if(c){point=c;yaw=world.play.car()?.yaw??yaw;reset()}
  }
  function bonkAction(){
-  if(mode!=='city'||!world||document.querySelector('dialog[open]'))return
+  if(mode!=='city'||!world||world.flight.active||document.querySelector('dialog[open]'))return
   if(world.play.bonkPolice(point)){yaw=Math.atan2(world.play.police.x-point.x,world.play.police.z-point.z);reset()}
  }
  carButton.onclick=carAction;bonkButton.onclick=bonkAction
@@ -118,7 +128,12 @@ export function cityTour(ctx:Options){
   const near=play.nearCar(point),riding=play.riding
   const label=riding?'차 내리기 · F':near?cityToyCars.find(c=>c.id===near.id)!.name+' · F':'차 타기 · F'
   if(carButton.textContent!==label)carButton.textContent=label;carButton.disabled=!riding&&!near
-  bonkButton.disabled=!play.canBonk(point)
+  bonkButton.disabled=!play.canBonk(point)||!!world?.flight.active
+  carButton.disabled ||= !!world?.flight.active
+  const f=world!.flight
+  heliButton.textContent=f.active?(f.phase==='tour'?'헬기장 착륙 · L':f.phase==='lift'?'구름 위로…':'착륙장으로 돌아가는 중'):'남쪽 헬기장 · L'
+  heliButton.disabled=f.active?f.phase!=='tour':!f.canBoard(point,play.stars,!!riding)
+  gameHud.dataset.flight=f.phase
   const score='★'.repeat(play.stars)+'☆'.repeat(5-play.stars)
   if(stars.textContent!==score)stars.textContent=score
   stars.setAttribute('aria-label','장난 별 '+play.stars+'/5')
@@ -135,7 +150,7 @@ export function cityTour(ctx:Options){
  let greeted=false,said={x:0,z:0},sayUntil=0,nearby:StopId|undefined
  function say(who:string,line:string,hold=9){talkWho.textContent=who;talkLine.textContent=line;talkBox.hidden=false;said={...point};sayUntil=elapsed+hold}
  function talk(){
-  if(mode!=='city'||!nearby||world?.play.riding)return
+  if(mode!=='city'||!nearby||world?.play.riding||world?.flight.active)return
   const r=tour.talk(nearby);say(r.who,r.line,12)
  }
  talkButton.onclick=talk
@@ -143,7 +158,7 @@ export function cityTour(ctx:Options){
  const waiting=(id:StopId)=>id==='station'?!greeted||tour.pieces()===3&&!tour.complete():id==='archive'?tour.pieces()===3&&!tour.complete():!tour.has(id)
  const open=()=>mode!=='idle',walking=()=>mode==='city'
  function reset(){keys.clear();px=pz=0;pointer=-1;knob.style.transform='none'}
- function depart(){if(mode!=='city')return;mode='inbound';started=elapsed;reset()}
+ function depart(){if(mode!=='city')return;mode='inbound';world?.flight.reset();started=elapsed;reset()}
  back.onclick=depart
  chat.hidden=false;chat.onclick=()=>{reset();ctx.openChat()}
  function drag(e:PointerEvent){
@@ -157,7 +172,7 @@ export function cityTour(ctx:Options){
  window.addEventListener('keydown',e=>{
   if(!open()||document.querySelector('dialog[open]'))return
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();depart()}
-  else if(e.code==='KeyF'||e.code==='KeyH'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(e.code==='KeyF')carAction();else bonkAction()}}
+  else if(e.code==='KeyF'||e.code==='KeyH'||e.code==='KeyL'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(e.code==='KeyF')carAction();else if(e.code==='KeyH')bonkAction();else heliAction()}}
   else if(e.code==='KeyE'||e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(mode==='city')talk();else skip.click()}
   else if(/^(Key[WASD]$|Arrow)/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();keys.add(e.code)}
  },true)
@@ -165,7 +180,7 @@ export function cityTour(ctx:Options){
  function enter(){
   if(!canBoardCity()||open())return
   world??=cityScene();point=travelArrivalPoint(cityEntry,ctx.role(),cityClear);yaw=Math.PI;elapsed=started=0
-  world.play.reset();gameHud.hidden=true
+  world.play.reset();world.flight.reset();gameHud.hidden=true
   mode='outbound';hud.hidden=false;document.body.classList.add('city-playing');ctx.reset();reset()
  }
  function finish(){mode='idle';hud.hidden=true;gameHud.hidden=true;document.body.classList.remove('city-playing');ctx.reset();reset();ctx.leave()}
@@ -173,7 +188,7 @@ export function cityTour(ctx:Options){
  function frame(renderer:T.WebGLRenderer,dt:number,clock:number,peers:readonly Pose[]){
   if(!world||!open())return
   elapsed+=Math.min(.2,dt)
-  const {scene,camera,rail,cars,actors,person,district,residents,journey,followers,play,playView}=world
+  const {scene,camera,rail,cars,actors,person,district,residents,journey,followers,play,playView,flight,flightView}=world
   if(mode!=='city'&&elapsed-started>=journeySeconds){
    if(mode==='inbound'){finish();return}
    mode='city'
@@ -205,17 +220,18 @@ export function cityTour(ctx:Options){
   const pressed=(k:string,a:string)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a))
   if(document.querySelector('dialog[open]'))reset()
   const dx=px+pressed('D','Right')-pressed('A','Left'),dz=pz+pressed('S','Down')-pressed('W','Up')
-  const next=play.riding?play.drive(dx,dz,dt,traffic)??point:play.walk(point,dx,dz,dt),d=Math.hypot(next.x-point.x,next.z-point.z)
-  if(play.riding)yaw=play.car()!.yaw;else if(d>.001)yaw=Math.atan2(next.x-point.x,next.z-point.z)
+  const inFlight=flight.active
+  const next=inFlight?flight.tick(dx,dz,dt):play.riding?play.drive(dx,dz,dt,traffic)??point:play.walk(point,dx,dz,dt),d=Math.hypot(next.x-point.x,next.z-point.z)
+  if(inFlight)yaw=flight.yaw;else if(play.riding)yaw=play.car()!.yaw;else if(d>.001)yaw=Math.atan2(next.x-point.x,next.z-point.z)
   point=next
   // Native dialogs pause the local toy chase; the city never changes a save.
-  if(!document.querySelector('dialog[open]'))play.tick(point,dt)
+  if(!flight.active&&!document.querySelector('dialog[open]'))play.tick(point,dt)
   if(play.captured){depart();return}
-  playView.tick(clock,{...point,yaw});showPlay(play)
-  me.root.position.set(point.x,play.riding?.48:.12,point.z);me.root.rotation.y=yaw;me.root.scale.setScalar(play.riding?.53:1);me.root.visible=true
+  playView.tick(clock,{...point,yaw});flightView.tick(clock);showPlay(play)
+  me.root.position.set(point.x,flight.active?flight.y+.7:play.riding?.48:.12,point.z);me.root.rotation.y=yaw;me.root.scale.setScalar((flight.active||play.riding)?.53:1);me.root.visible=true
   applyAvatar(me.root,ctx.avatar());dressPlayer(me.root,ctx.wearing(),ctx.hat())
-  if(play.riding)me.ridePose(clock,upright);else me.animate(clock,d>.001?1:0,false,d)
-  const owners=[{root:me.root,pets:ctx.petVisitors?.()??parkPetVisitors({role})}]
+  if(flight.active||play.riding)me.ridePose(clock,upright);else me.animate(clock,d>.001?1:0,false,d)
+  const owners=flight.active?[]:[{root:me.root,pets:ctx.petVisitors?.()??parkPetVisitors({role})}]
   for(const p of peers){
    if(p.zone!=='travel'||!p.city||!cityClear(p.x,p.z)||p.role===role)continue
    const other=person(p.role),d=Math.hypot(p.x-other.root.position.x,p.z-other.root.position.z)
@@ -226,18 +242,18 @@ export function cityTour(ctx:Options){
   followers.walk(owners,dt,clock,cityClear)
   // Ease toward a view whose eye is clear of buildings (see cameraView).
   const view=cameraView(point.x,point.z),ease=1-Math.exp(-dt*5)
-  lens.x+=(view.dx-lens.x)*ease;lens.y+=(view.dy-lens.y)*ease;lens.z+=(view.dz-lens.z)*ease
-  camera.position.set(point.x+lens.x,lens.y,point.z+lens.z);camera.lookAt(point.x,1.2,point.z)
+  lens.x+=((flight.active?12:view.dx)-lens.x)*ease;lens.y+=((flight.active?flight.y+20:view.dy)-lens.y)*ease;lens.z+=((flight.active?20:view.dz)-lens.z)*ease
+  camera.position.set(point.x+lens.x,lens.y,point.z+lens.z);camera.lookAt(point.x,flight.active?flight.y-4:1.2,point.z)
   cutawayView.eye.value.copy(camera.position);cutawayView.player.value.set(point.x,.12,point.z)
   residents.tick(clock,point,waiting)
   const near=stopNear(point.x,point.z)
   nearby=near?.id
-  talkButton.hidden=!near||!!play.riding
+  talkButton.hidden=!near||!!play.riding||flight.active
   if(near){const name=near.who.split(' ').pop()!,end=(name.charCodeAt(name.length-1)-0xac00)%28;talkButton.textContent=name+(end?'과':'와')+' 이야기 · E'}
   if(!talkBox.hidden&&(elapsed>sayUntil||Math.hypot(point.x-said.x,point.z-said.z)>6))talkBox.hidden=true
-  title.innerHTML='미래도시 · '+districtAt(point.x,point.z)+'<small>'+tour.goal()+'</small>'
+  title.innerHTML=flight.active?'구름 관광 비행<small>방향키 / 조이스틱 · L 착륙</small>':'미래도시 · '+districtAt(point.x,point.z)+'<small>'+tour.goal()+'</small>'
   // Portrait phones get a wider lens so the street around the player stays in view.
   camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();renderer.render(scene,camera)
  }
- return {enter,open,walking,frame,chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,point:()=>({x:point.x,y:.12,z:point.z,yaw})}
+ return {enter,open,walking,frame,chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,point:()=>world?.flight.active?({x:cityHelipad.x,y:.12,z:cityHelipad.z,yaw}):({x:point.x,y:.12,z:point.z,yaw})}
 }
