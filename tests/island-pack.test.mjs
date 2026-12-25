@@ -7,11 +7,11 @@ import {brotliCompressSync,brotliDecompressSync} from 'node:zlib'
 import {packIsland} from '../tools/island-pack.mjs'
 import game from '../api/game.js'
 
-const page=(await readFile('web/index.html','utf8')).replace(/\r\n/g,'\n')
-const start=page.indexOf('async function openIsland('),end=page.indexOf('\nform.onsubmit=async')
+const page=(await readFile('web/island-loader.js','utf8')).replace(/\r\n/g,'\n')
+const start=page.indexOf('async function openIsland(')
 // The page links files through blob addresses; Node can import data addresses.
 const stubs="const Blob=class{constructor(p){this.text=p[0]}},URL={createObjectURL:b=>'data:text/javascript,'+encodeURIComponent(b.text)};\n"
-const {openIsland}=await import('data:text/javascript,'+encodeURIComponent(stubs+'export '+page.slice(start,end)))
+const {openIsland}=await import('data:text/javascript,'+encodeURIComponent(stubs+'export '+page.slice(start)))
 function reply(text,size,fail=false){
  const bytes=new TextEncoder().encode(text);let at=0
  return {body:new ReadableStream({pull(c){

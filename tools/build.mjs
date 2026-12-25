@@ -43,5 +43,7 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css'])
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
+const loader=await readFile('web/island-loader.js','utf8')
+page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
 await verifyPublicAdmission('dist',privateBundle)

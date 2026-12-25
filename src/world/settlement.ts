@@ -15,20 +15,15 @@ import {bedsPerField,plotCenters} from './fields.ts'
 import type {Weapon} from './equipment.ts'
 import {validForged} from './workbench.ts'
 import {validGarage,type Vehicle} from './garage.ts'
-import {validOrchard,treeHour,type Orchard} from './orchard.ts'
+import {validOrchard,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
 import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
-
-export const crops=['당근','토마토','호박','벼'] as const
-export const rice=3
-export const produceName=(i:number)=>i===rice?'쌀':crops[i]!
-export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50,60]}
-export const regrowth=treeHour
-export const duration=[45000,75000,120000,150000]
+import {crops,rice,duration,prices,regrowth} from './settlement/crops.ts'
+export {crops,rice,produceName,prices,regrowth,duration} from './settlement/crops.ts'
 type Plot={crop:number,watered:number,dug:boolean}
 export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number,miles?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
