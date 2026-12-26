@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {isBarrel,type DecorKind} from '../world/village-decor.ts'
+import {isFlower} from '../world/flower-decor.ts'
+import {flowerModel} from './flowers/flower-models.ts'
 import {barrelModel} from './gifts/barrel-models.ts'
 import {atelierMesh,type Part} from './atelier.ts'
 
@@ -12,6 +14,7 @@ function piece(name:Part){
 }
 export function yardProp(kind:DecorKind){
  if(isBarrel(kind))return barrelModel(kind)
+ if(isFlower(kind))return flowerModel(kind)
  const root=new T.Group()
  root.name='yard-'+kind
  root.add(piece(kind))

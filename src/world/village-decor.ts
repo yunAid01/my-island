@@ -12,6 +12,8 @@ import {fishMarketReserved} from './fish-market.ts'
 import {fishingStoreReserved} from './fishing-store.ts'
 import {waterparkReserved} from './waterpark.ts'
 import {barbecueReserved} from './barbecue.ts'
+import {flowerKinds} from './flower-kinds.js'
+import {flowerRadius,flowerShelf,isFlower,type FlowerKind} from './flower-decor.ts'
 import {barrelKinds,type BarrelKind} from './gifts/gift-store.js'
 import {recipes,nearYard,type YardKind,type Placement} from './yard.ts'
 import {fields} from './fields.ts'
@@ -27,7 +29,7 @@ import {bridge,groves} from './home.ts'
 import {places,trees,plazaTree} from './walk.ts'
 
 // Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
-export type DecorKind=YardKind|BarrelKind
+export type DecorKind=YardKind|BarrelKind|FlowerKind
 export type Placed=[DecorKind,number,number,number]
 export type Decor=([DecorKind]|Placed)[]
 type Stock={miles:number,decor?:Decor,freePlots?:FreePlot[]}
@@ -35,14 +37,14 @@ type People=readonly {x:number,z:number}[]
 const limit=60
 const props=new Set(recipes.map(r=>r.kind))
 props.delete('brazier')
-const kinds=new Set<DecorKind>([...props,...barrelKinds])
+const kinds=new Set<DecorKind>([...props,...barrelKinds,...flowerKinds])
 // Each barrel takes one sort of gift, and everybody owns at most one of a kind.
 export const isBarrel=(kind:DecorKind):kind is BarrelKind=>(barrelKinds as readonly string[]).includes(kind)
 const barrels=[['fishtub','물고기 통',180],['fruitcrate','과일 궤짝',120],['cropbarrel','농작물 통나무 통',150],['fieldbasket','들꽃 버섯 바구니',90]] as const
 export const decorShop:{kind:DecorKind,name:string,price:number}[]=[...Array.from(props,kind=>{
  const {name,miles,wood}=recipes.find(r=>r.kind===kind&&r.miles>0)!
  return {kind,name,price:miles+wood*5}
-}),...barrels.map(([kind,name,price])=>({kind,name,price}))]
+}),...barrels.map(([kind,name,price])=>({kind,name,price})),...flowerShelf]
 function legal(x:number,z:number,turn:number){
  return Number.isInteger(x)&&Math.abs(x)<=150&&Number.isInteger(z)&&Math.abs(z)<=150&&
   Number.isInteger(turn)&&turn>=0&&turn<4
@@ -120,6 +122,7 @@ export function blocksDecor(items:Decor|undefined,x:number,z:number){
  return !!items?.some(item=>{
   if(item.length!==4)return false
   const [kind,u,v,turn]=item,a=Math.abs(u-x),b=Math.abs(v-z)
+  if(isFlower(kind))return Math.hypot(a,b)<flowerRadius(kind)
   if(kind==='bench'||kind==='bloom')return turn%2?a<.75&&b<1.09:a<1.09&&b<.75
   return Math.hypot(a,b)<(kind==='table'||kind==='fir'?.94:.76)
  })

@@ -1,7 +1,10 @@
+import type * as T from 'three'
 import {furnishings} from '../world/furniture.ts'
 import type {YardKind} from '../world/yard.ts'
 import {isBarrel,type DecorKind} from '../world/village-decor.ts'
-import {barrelPhoto} from './gifts/barrel-photo.ts'
+import {isFlower,type FlowerKind} from '../world/flower-decor.ts'
+import {flowerModel} from './flowers/flower-models.ts'
+import {barrelPhoto,photograph} from './gifts/barrel-photo.ts'
 import {propAtlas} from './prop-atlas.ts'
 
 // Order of the photographed props. Furniture follows in catalogue order.
@@ -20,5 +23,13 @@ function frame(i:number){
  develop()
  return '<svg class="propPhoto" viewBox="0 0 48 48" aria-hidden="true" style="background-position:'+(i/(count-1)*100).toFixed(4)+'% 0"></svg>'
 }
-export const propPhoto=(kind:DecorKind)=>isBarrel(kind)?barrelPhoto(kind):frame(propKinds.indexOf(kind))
+// Newer pieces are photographed on the spot from their models, once each.
+const taken=new Map<string,string>()
+export function livePhoto(key:string,model:()=>T.Object3D){
+ let photo=taken.get(key)
+ if(!photo&&typeof document!=='undefined'){const m=model();m.rotation.y=-.3;taken.set(key,photo=photograph(m))}
+ return '<svg viewBox="0 0 48 48" aria-hidden="true" data-photo="'+key+'"'+(photo?' style="background:url('+photo+') center/contain no-repeat"':'')+'></svg>'
+}
+const flowerPhoto=(kind:FlowerKind)=>livePhoto(kind,()=>flowerModel(kind))
+export const propPhoto=(kind:DecorKind)=>isBarrel(kind)?barrelPhoto(kind):isFlower(kind)?flowerPhoto(kind):frame(propKinds.indexOf(kind))
 export const furniturePhoto=(index:number)=>frame(propKinds.length+index)

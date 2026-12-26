@@ -9,13 +9,16 @@ import {garment,limb} from './folk-body.ts'
 // The body every islander shares: one skeleton, one walk, one way of sitting
 // down. What makes them who they are comes in as a face and `dress`, which
 // adds hair, hats and belongings and says whether the right hand is taken.
+// Height, half width and half depth of the shared skull; hair is fitted to it.
+export const skullPower=.802
+export const skullRows:readonly [number,number,number][]=[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],[-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],
+ [.04,.679,.562],[.183,.67,.55],[.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]]
 export type Expressions={open:T.MeshStandardMaterial,shut:T.MeshStandardMaterial,talk:T.MeshStandardMaterial}
 export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expressions,dress:(head:T.Group,body:T.Group,hand:T.Group)=>unknown){
  const root=group(model),body=group(root),[wide,high]=s.head??[1,1],headY=1.45-.5*(1-high),head=group(body,0,headY,0)
  head.scale.set(wide,high,Math.sqrt(wide))
  const skull=sculpture(open)
- skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],[-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],
-  [.04,.679,.562],[.183,.67,.55],[.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
+ skull.rings(skin,[...skullRows],32,skullPower)
  const face=skull.mesh(head,'folk-face')
  garment(body,s)
  const pair=[limb(root,body,s,-1),limb(root,body,s,1)]

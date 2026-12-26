@@ -1,12 +1,12 @@
 import {fish,type Journal} from '../catalog/fishing.ts'
 
-export const fishMarketSite={x:6,z:74.8} as const
-export const fishMarketDoor={x:6,z:77} as const
+export const fishMarketSite={x:6.2,z:68.4} as const
+export const fishMarketDoor={x:6.2,z:71.4} as const
 export function fishMarketBlocked(x:number,z:number){
- return Math.abs(x-fishMarketSite.x)<2.55&&Math.abs(z-fishMarketSite.z)<1.45
+ return Math.abs(x-fishMarketSite.x)<3.6&&Math.abs(z-fishMarketSite.z)<2.05
 }
 export function fishMarketReserved(x:number,z:number){
- return Math.abs(x-fishMarketSite.x)<3.2&&Math.abs(z-fishMarketSite.z)<2.9
+ return Math.abs(x-fishMarketSite.x)<4.2&&z>fishMarketSite.z-2.7&&z<fishMarketSite.z+4
 }
 export function nearFishMarket(x:number,z:number){
  return Math.abs(x-fishMarketDoor.x)<2.2&&Math.abs(z-fishMarketDoor.z)<1.1&&!fishMarketBlocked(x,z)
