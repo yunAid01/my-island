@@ -11,3 +11,13 @@ export function retryChats(retries:Map<string,Pending>,now:number,canChat:()=>bo
   for(const [r,target] of entry.waiting)if(target&&session(r)===target)transmit(entry.message,target)
  }
 }
+
+// Acknowledge only the targeted session; legacy untargeted receipts still work.
+export function acknowledgeChat(retries:Map<string,Pending>,packet:{id:string,role:number,to?:string},session:string,receipt:(id:string)=>void){
+ const entry=retries.get(packet.id)
+ if(!entry){if(packet.to===undefined)receipt(packet.id);return}
+ const target=entry.waiting.get(packet.role)
+ if(target===undefined||target!==session)return
+ entry.waiting.delete(packet.role)
+ if(!entry.waiting.size){retries.delete(packet.id);receipt(packet.id)}
+}

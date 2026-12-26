@@ -9,6 +9,7 @@ import {readLook} from '../world/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
 import {tailored} from './tailoring.ts'
 import {releaseHatLayers,syncHatLayers} from './avatar/hat-layers.ts'
+import {taeFootwear} from './avatar/tae-footwear.ts'
 
 export function avatarChoices(){
  const keys:(Avatar|undefined)[]=[]
@@ -80,6 +81,7 @@ function wearAvatar(root:T.Group,next?:Avatar){
 }
 export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:number,covered:boolean){
  const current=active.get(root)
+ taeFootwear(root,current?.key==='taeyoung'&&!covered)
  if(!current){hatOff(head);return}
  const guest=head.children.find(part=>part.name==='guest-headwear')
  if(guest)guest.visible=false

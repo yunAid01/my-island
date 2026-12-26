@@ -255,7 +255,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   const actor=player(),p=actor.position
   building.visible=ctx.region()==='home'
   if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),Date.now())
-  const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t)
+  const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y)
   nearWater=!!target
   let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){

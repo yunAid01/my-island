@@ -1,6 +1,6 @@
 import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
-import {retryChats,type Pending} from './live-retry.ts'
+import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmHintLane} from './social/farm-hint-lane.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts';import {hairMail} from '../world/hair-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
@@ -10,17 +10,17 @@ type Peer={pose:Pose,session:string,revision:number,serial:number,received:numbe
 const roles=[0,1,2,3]
 const timeout=8500
 
-export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false,tank?:()=>string[]|undefined){
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false,tank?:()=>string[]|undefined,farm?:()=>number|undefined){
  if(!isRole(role))throw Error('Unknown player role')
  // Save-dependent scenery stays inside each distinct two-seat group.
  const pairChannel=world?undefined:role<2?privateChannel:neighbors
  const pair=pairChannel&&pairChannel!==channel?room(role,pairChannel,revision,true,undefined,budget,false):null
- const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false,world,budget,!!pair)
+ const lobby=room(role,channel,pair?()=>revision()===null?null:0:revision,false,world,budget,!!pair,farm)
  const get=(i:number)=>pair&&i===(role^1)?pair.get(i):lobby.get(i)
  return {
   get,partner:()=>get(role^1),
   others:()=>roles.map(get).filter((p):p is Pose=>!!p),
-  listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
+  farmHints:lobby.farmHints,listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
    const pose=tank?{...p,homeTank:tank()}:p
@@ -30,7 +30,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  }
 }
 
-function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false){
+function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false,farm?:()=>number|undefined){
  let receive:((msg:Chat)=>void)|undefined,caller:((from:number,mail:unknown)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
@@ -41,10 +41,11 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
  let latest:Pose|null=null,last='',lastAction='',sent=0,pong=0
+ const fieldHints=farmHintLane(role,farm)
  function current(i:number){
   const slot=peers.get(i)
   if(slot&&Date.now()-slot.received<=timeout)return slot
-  peers.delete(i)
+  peers.delete(i);fieldHints.forget(i)
  }
  function canChat(){
   return revision()!==null&&ready&&socket.readyState===1&&roles.some(current)
@@ -68,7 +69,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     const m=JSON.parse(e.data)
     if(m.event==='phx_reply'&&m.payload.status==='ok'){
      pong=Date.now()
-     if(m.ref==='1'){ready=true;attempt=0;last='';mail.greet()}
+     if(m.ref==='1'){ready=true;attempt=0;last='';fieldHints.announce();mail.greet()}
     }
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
@@ -93,12 +94,13 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
       if(retired.has(id)&&previous&&version<=previous.revision)return
       if(previous?.session)retired.set(previous.session,now+timeout)
       if(retired.size>historyLimit)retired.delete(retired.keys().next().value!)
-      last='';mail.greet()
+      last='';fieldHints.announce();fieldHints.forget(packet.role);mail.greet()
      }
      peers.set(next.role,{pose:mail.dress(privateRoom?next:publicPose(next),id),session:id??'',revision:version,serial:n,received:now})
      return
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
+    if(m.payload.event==='farm-visible'){fieldHints.receive(packet,previous?.session);return}
     if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)caller?.(packet.role,packet.mail)}
     else if(m.payload.event==='chat'){
      const msg=readChat(packet,role)
@@ -110,22 +112,12 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
       if(accepted.size>historyLimit*3)accepted.delete(accepted.values().next().value!)
      }
      send('broadcast',{type:'broadcast',event:'chat-received',payload:{role,id:msg.id,to:id,session}})
-    }else if(m.payload.event==='chat-received'&&typeof packet.id==='string'){
-     const entry=retries.get(packet.id)
-     if(!entry){
-      if(packet.to===undefined)receipt(packet.id)
-      return
-     }
-     const target=entry.waiting.get(packet.role)
-     if(target===undefined||target!==(id??previous?.session??''))return
-     entry.waiting.delete(packet.role)
-     if(!entry.waiting.size){retries.delete(packet.id);receipt(packet.id)}
-    }
+    }else if(m.payload.event==='chat-received'&&typeof packet.id==='string')acknowledgeChat(retries,packet,id??previous?.session??'',receipt)
    }catch{return}
   }
   ws.onclose=()=>{
    if(ws!==socket)return
-   ready=false;peers.clear();retired.clear();retries.clear()
+   ready=false;peers.clear();fieldHints.clear();retired.clear();retries.clear()
    if(!closed)setTimeout(open,Math.min(30000,1000*2**attempt++))
   }
  }
@@ -163,6 +155,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   const now=Date.now()
   retryChats(retries,now,canChat,i=>current(i)?.session,transmit)
   broadcastPose(now)
+  if(farm&&latest&&serial&&revision()!==null&&(typeof document==='undefined'||!document.hidden))fieldHints.send(session,payload=>send('broadcast',{type:'broadcast',event:'farm-visible',payload}))
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
@@ -193,8 +186,9 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
    latest=p
    if(start)broadcastPose(Date.now(),true)
   },
+  farmHints:()=>fieldHints.list(current),
   get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
-  stop:()=>{closed=true;ready=false;peers.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);clearInterval(leaseTimer);socket.close();if(world)void fetch('/api/world',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'release'})}).catch(()=>{})}
+  stop:()=>{closed=true;ready=false;peers.clear();fieldHints.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);clearInterval(leaseTimer);socket.close();if(world)void fetch('/api/world',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'release'})}).catch(()=>{})}
  }
 }

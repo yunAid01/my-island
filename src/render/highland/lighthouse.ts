@@ -7,15 +7,18 @@ import {joiner,type Joiner} from '../house-kit.ts'
 import {wallSign} from '../shop-room.ts'
 import {group} from '../toys.ts'
 import {seaBeam} from './beam.ts'
-import {glowing} from '../plaza-gardens/room-kit.ts'
+import {lighthouseLantern} from './lighthouse-lantern.ts'
+import {lighthouseShaft} from './lighthouse-masonry.ts'
 
 const white=0xfffaf0,coral=0xd8332f,stone=0xe6dcc8,oak=0xb9814f,brass=0xeab54c,navy=0x33475c,H=tower.height
 const ring=(a:number,r:number):[number,number]=>[r*Math.sin(a),r*Math.cos(a)]
-// A red light with cream belts, a scalloped collar and roses round its door.
+// A red masonry light with cream belts, dressed corbels and roses round its door.
 function body(k:Joiner,g:T.Group){
- lathe(k,coral,0,-.1,0,[[4.0,0],[3.98,3],[3.92,10]],56)
+ lighthouseShaft(k)
  for(const [y,h] of [[-.1,.62],[2.5,.2],[5.0,.2],[8.45,.2]] as const)lathe(k,white,0,y,0,[[3.98,0],[4.06,.04],[4.06,h-.04],[3.96,h]],56)
- for(let i=0;i<28;i++){const a=i/28*Math.PI*2,[x,z]=ring(a,3.96);k.ball(white,x,H-.72,z,.44,.5,.13,{ry:a});k.ball(brass,x,H-1.05,z,.07,.07,.07)}
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2,[x,z]=ring(a,3.95)
+  k.box(stone,x,H-.72,z,.55,.44,.16,{ry:a,rx:-.18});k.box(white,x,H-.46,z,.65,.18,.2,{ry:a})
+ }
  lathe(k,white,0,H-.8,0,[[3.92,0],[4.1,.1],[4.1,.45],[3.9,.5]],56)
  k.within(0,0,0,{ry:-.1},()=>{
   k.box(white,0,1.15,3.96,1.6,2.5,.2,undefined,.05);k.box(0x8a4f2e,0,1.08,4.02,1.2,2.2,.18);for(const x of [-.4,0,.4])k.box(0xa9683d,x,1.08,4.12,.34,2.1,.05)
@@ -42,13 +45,13 @@ function spiral(k:Joiner,posts:[number,number,number][]){
  k.tube(brass,.06,last(1),7);k.tube(white,.035,last(.55),5)
  for(const y of [.55,1])k.tube(y>.9?brass:white,y>.9?.06:.035,[[...ring(tower.gate,3.8),0],[...ring(tower.gate,5.86),0]].map(([x,z])=>[x!,H+y,z!]),6)
  const [u,v]=ring(tower.gate-.05,5.3);k.pole(white,u,H/2-.2,v,.2,H-.4);k.box(0xe3c793,u,H-.42,v,.6,.2,.6)
-}
-function lamp(k:Joiner){
- // The lantern: a glass room on slim legs, so nothing hides the horizon.
- k.pole(white,0,H+.28,0,.62,.6);k.pole(coral,0,H+.6,0,.7,.1)
- for(let i=0;i<8;i++){const [x,z]=ring(i*Math.PI/4+.39,.56);k.pole(navy,x,H+1.7,z,.03,2.1)}
- lathe(k,coral,0,H+2.72,0,[[1.02,0],[1.06,.08],[.86,.42],[.5,.78],[.16,.98],[0,1.0]],32);lathe(k,brass,0,H+3.68,0,[[0,0],[.12,0],[.05,.12],[.16,.28],[.04,.42],[.03,.9],[0,.92]],12)
- const g=k.bake('tower-lantern'),lens=new T.Mesh(new T.SphereGeometry(.42,20,14),glowing(0xfff0b0,1.6));lens.scale.y=1.5;lens.position.y=H+1.65;g.add(lens);return g
+ // The landing loads return to the tower through two stone knee braces.
+ // Keep them below the existing floor and between the same wall and post.
+ for(const a of [tower.end+.18,tower.gate-.10]){
+  const [x,z]=ring(a,3.98),[xx,zz]=ring(a,5.27)
+  k.tube(stone,.19,[[x,H-1.46,z],[xx,H-.47,zz]],8)
+  k.box(0xe3c793,x,H-1.48,z,.54,.24,.32,{ry:a})
+ }
 }
 const away=(s:{x:number,z:number}):[number,number,number]=>{const u=s.x-tower.x,v=s.z-tower.z,a=Math.atan2(u,v)-tower.face,[x,z]=ring(a,Math.hypot(u,v));return [x,H,z]}
 function deck(k:Joiner){
@@ -69,7 +72,7 @@ export function lighthouse(home:T.Object3D){
  const a=joiner(953),b=joiner(957),c=joiner(959)
  body(a,core);core.add(a.bake('tower-body'))
  lathe(b,0xd2c6b2,0,-.1,0,[[0,0],[6.5,0],[6.5,.2],[6.3,.27],[0,.27]],48)
- spiral(b,posts);deck(c);const lantern=lamp(joiner(961));g.add(lantern);g.add(b.bake('tower-steps'),c.bake('tower-deck'));lamps(g,0xffe6ae,posts,.14,.5,2.6)
+ spiral(b,posts);deck(c);const lantern=lighthouseLantern(joiner(961));g.add(lantern);g.add(b.bake('tower-steps'),c.bake('tower-deck'));lamps(g,0xffe6ae,posts,.14,.5,2.6)
  const plate=group(core);plate.rotation.y=1.4;wallSign(plate,'바다 편지 등대',3,.68,0,5.35,4.12,['#fff8ec','#eab54c','#33475c'])
  const beam=seaBeam();beam.root.position.y=H+1.65;g.add(beam.root)
  // Seen from the south, the tower turns to glass while somebody climbs behind it.

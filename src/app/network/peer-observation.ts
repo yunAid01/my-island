@@ -36,3 +36,5 @@ export function peerObservation({school,companions,studio,guest,live,badge}:Cont
   return {sampled,sampleAge,here,remoteAge,peerAction}
  }
 }
+
+export {personalFarmVisibility} from './farm-publication.ts'

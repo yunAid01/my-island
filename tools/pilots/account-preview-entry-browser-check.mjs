@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {randomBytes,randomUUID} from 'node:crypto'
+import {mkdir} from 'node:fs/promises'
+import {build} from 'esbuild'
+import {chromium} from 'playwright'
+import {syntheticRegistry,createAdmission} from './account-admission/admission.mjs'
+import {memoryRateLimit} from './account-admission/rate-limit.mjs'
+import {syntheticPresence} from './account-admission/presence.mjs'
+import {localWorldTransport} from './world-presence-transport.mjs'
+import {issueAccountPreview,verifyAccountPreview} from '../../server/account-preview-token.js'
+
+const {outputFiles}=await build({entryPoints:['tools/pilots/account-preview-entry-page.ts'],bundle:true,write:false,format:'esm',platform:'browser',logLevel:'warning'})
+const {records,passwords}=await syntheticRegistry()
+const admission=await createAdmission({records,limiter:memoryRateLimit({accountMax:30,clientMax:60})})
+const broker=localWorldTransport(syntheticPresence(admission),{limit:{rate:35,capacity:40,monthly:10000},identity:h=>admission.verify(h)?.accountId})
+const config={mode:'preview',origin:'https://synthetic-preview.invalid',signingKey:randomBytes(32).toString('hex')}
+const local=new Map()
+async function join(accountId){
+ const result=await admission.login({accountId,worldId:'dkrc',password:passwords.get(accountId)},randomUUID())
+ assert.equal(result.status,200)
+ const header='Bearer '+result.token,lease=broker.claim(header)
+ assert.ok(lease)
+ const member={accountId:randomUUID(),worldId:'dkrc',role:lease.role,generation:lease.generation,expires:Date.now()+900000,nonce:randomUUID()}
+ const token=issueAccountPreview(config,member)
+ local.set(member.nonce,{header,lease})
+ return {header,ticket:{token,worldId:'dkrc',role:member.role,generation:member.generation,expires:member.expires,gameReady:false}}
+}
+const watcher=await join('jiwon')
+const server=createServer(async(req,res)=>{
+ const send=(status,type,content)=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store'});res.end(content)}
+ if(req.method==='GET'&&req.url==='/')return send(200,'text/html','<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main></main><script type=module src=/entry.js></script>')
+ // This loopback test fixture serves code only after its synthetic server checks
+ // a trusted ticket from the test harness; production public loader is unchanged.
+ if(req.method==='GET'&&req.url==='/entry.js'){
+  const m=verifyAccountPreview(req.headers.authorization,config)
+  return m&&local.has(m.nonce)?send(200,'text/javascript',outputFiles[0].contents):send(401,'text/plain','Denied')
+ }
+ if(req.method!=='POST'||req.url!=='/pilot')return send(404,'text/plain','Not found')
+ const m=verifyAccountPreview(req.headers.authorization,config),entry=m&&local.get(m.nonce)
+ if(!entry||m.role!==entry.lease.role||m.generation!==entry.lease.generation)return send(401,'text/plain','Denied')
+ try{
+  const parts=[];let bytes=0
+  for await(const chunk of req){bytes+=chunk.length;if(bytes>4096)throw Error('Oversize');parts.push(chunk)}
+  const {op,value}=JSON.parse(Buffer.concat(parts)),h=entry.header
+  const result=({open:()=>({mode:'read-only-account-preview',budgetVerified:true,lease:broker.renew(h),profile:{worldId:m.worldId,revision:1,state:{}},avatar:'seoyeon'}),
+   snapshot:()=>broker.snapshot(h),publish:()=>broker.publish(h,value.packet,value.essential),renew:()=>broker.renew(h),release:()=>broker.release(h),
+   events:()=>broker.pending(h),ack:()=>broker.ack(h,value)})[op]?.()
+  if(result===undefined)return send(400,'text/plain','Denied')
+  send(200,'application/json',JSON.stringify(result))
+ }catch{return send(400,'text/plain','Denied')}
+})
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+const url='http://127.0.0.1:'+server.address().port,out='.local-only/account-preview-entry'
+await mkdir(out,{recursive:true})
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function until(check,timeout=12000){
+ const end=Date.now()+timeout
+ while(Date.now()<end){const v=check();if(v)return v;await wait(100)}
+ throw Error('Condition timed out')
+}
+let browser,watchSerial=1
+const watchTimer=setInterval(()=>{broker.renew(watcher.header);if(broker.publish(watcher.header,{serial:watchSerial,body:{zone:'home',seed:0,x:-3,y:0,z:1.6,yaw:0,wave:false,action:'',age:0}},false)==='accepted')watchSerial++},1000)
+try{
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+ assert.equal((await fetch(url+'/entry.js')).status,401)
+ for(const width of [1280,390]){
+  const {ticket}=await join('seoyeon')
+  const context=await browser.newContext({viewport:{width,height:width===390?844:720},hasTouch:width===390})
+  await context.route('**/*',route=>route.request().url().startsWith(url+'/')?route.continue({headers:{...route.request().headers(),...(route.request().url().endsWith('/entry.js')?{Authorization:'Bearer '+ticket.token}:{})}}):route.abort())
+  const page=await context.newPage(),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(url);await page.waitForFunction(()=>window.pilot)
+  assert.equal(await page.evaluate(ticket=>window.pilot.open(ticket),ticket),true)
+  const read=()=>broker.snapshot(watcher.header)?.peers.find(p=>p.role===4)
+  await until(()=>read())
+  await page.getByText('읽기 전용 검수 · 2 / 5명 표시').waitFor()
+  const before=read().body.x
+  if(width===1280){
+   await page.keyboard.down('ArrowLeft');await wait(650);await page.keyboard.up('ArrowLeft')
+  }else{
+   const pad=page.getByLabel('이동 조이스틱'),box=await pad.boundingBox()
+   const cdp=await context.newCDPSession(page)
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+10,y:box.y+box.height/2}]})
+   await wait(700)
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  }
+  const moved=await until(()=>read()?.body.x<before-.1&&read())
+  assert.equal(moved.role,4)
+  await page.getByRole('button',{name:'인사',exact:true}).click()
+  await until(()=>broker.pending(watcher.header).some(p=>p.role===4&&p.body.wave))
+  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0)
+  assert.ok(!(await page.locator('body').innerText()).includes(ticket.token))
+  await page.screenshot({path:out+'/'+width+'.png'})
+  await page.getByRole('button',{name:'나가기',exact:true}).click()
+  await until(()=>!read())
+  assert.equal(await page.locator('.account-preview-runtime').count(),0)
+  assert.deepEqual(errors,[])
+  await context.close()
+  // Keep observer lease alive and remove acknowledged synthetic wave events.
+  broker.renew(watcher.header)
+  for(const event of broker.pending(watcher.header))broker.ack(watcher.header,event)
+ }
+ console.log('PASS gated actual private preview entry, signed aw1 denied unauth code, keyboard and mobile pointer, wave delivered to peer, release, no private token persistence')
+}finally{clearInterval(watchTimer);await browser?.close();await new Promise(resolve=>server.close(resolve))}

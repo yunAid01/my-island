@@ -147,7 +147,7 @@ function tailor():ShopScene{
   const form=group(root,s.x,lift+.24,s.z);form.scale.setScalar(lift?.72:.6)
   if(Math.abs(s.x)>5)form.rotation.y=-Math.sign(s.x)*.75
   else if(s.x)form.rotation.y=-Math.sign(s.x)*.16
-  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);tailored(form,'cap',linen,0,1.93,-.04,1.6,.5,1.44);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
+  tailored(form,'cheeks',linen,0,1.39,0,.97,.97,.97);if(!clothes[Number(s.id)]?.id.startsWith('kd_'))tailored(form,'cap',linen,0,1.93,-.04,1.6,.5,1.44);tailored(form,'shirt',linen,0,.62,0,.7,.56,.52);form.add(...outfitOnStand(Number(s.id)))
  }
  post.dispose()
  root.add(k.bake('tailor-fittings'));cards(root,'tailor');wallSign(root,'바늘꽃 옷집',2,.42,0,2.85,-z+.12,['#fff5ea','#d98d92','#8c4c50'])

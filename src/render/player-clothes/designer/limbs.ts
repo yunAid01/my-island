@@ -1,0 +1,66 @@
+import * as T from 'three'
+import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
+import {tailored} from '../../tailoring.ts'
+const skin=0xffe4bd
+const lower=(o:DesignerOutfit)=>o.designer==='peach'||o.designer==='flower'?skin:o.lower
+const calf=(o:DesignerOutfit)=>o.designer==='runner'?skin:lower(o)
+type Part={mesh:T.Mesh,original:T.MeshStandardMaterial,copy:T.MeshStandardMaterial,x:number,z:number,visible:boolean,map:T.Texture|null,vertexColors:boolean,kind:'thigh'|'calf'|'cuff'|'sleeve'}
+type Fit={parts:Part[],last?:DesignerOutfit}
+const actors=new WeakMap<T.Object3D,Fit>()
+function prepare(root:T.Object3D):Fit{
+ const parts:Part[]=[]
+ const add=(mesh:T.Mesh,kind:Part['kind'])=>{
+  if(!(mesh.material instanceof T.MeshStandardMaterial))return
+  parts.push({mesh,original:mesh.material,copy:mesh.material.clone(),x:mesh.scale.x,z:mesh.scale.z,visible:mesh.visible,map:mesh.material.map,vertexColors:mesh.material.vertexColors,kind})
+ }
+ root.traverse(obj=>{
+  if(!(obj instanceof T.Mesh))return
+  if(['stride-thigh','riding-thigh'].includes(obj.name))add(obj,'thigh')
+  else if(['stride-shin','riding-shin'].includes(obj.name))add(obj,'calf')
+  else if(obj.material instanceof T.MeshStandardMaterial&&obj.material.userData.animatedSleeve){
+   // The standing sleeve already owns its animated material (used by friends).
+   // Only scale its silhouette, never replace it or the shared hand socket.
+   parts.push({mesh:obj,original:obj.material,copy:obj.material,x:obj.scale.x,z:obj.scale.z,visible:obj.visible,map:obj.material.map,vertexColors:obj.material.vertexColors,kind:'sleeve'})
+  }else if(obj instanceof T.InstancedMesh&&obj.parent?.parent?.name==='portrait-body'&&Math.abs(obj.parent.position.x)===.377&&!obj.geometry.name.startsWith('player-hand-'))add(obj,'cuff')
+ })
+ return {parts}
+}
+export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
+ let fit=actors.get(root)
+ if(!fit){if(!o)return;fit=prepare(root);actors.set(root,fit)}
+ if(fit.last===o)return
+ fit.last=o
+ for(const {mesh,copy,original,x,z,kind,visible,map,vertexColors} of fit.parts){
+  if(kind==='sleeve'){
+   // Bare upper arm uses the same animated colour/socket, without a knit
+   // stripe painted on skin. Restore the exact original material on change.
+   const bare=o?.designer==='flower'
+   const next=bare?null:map,colors=bare?false:vertexColors
+   if(original.map!==next||original.vertexColors!==colors){original.map=next;original.vertexColors=colors;original.needsUpdate=true}
+  }
+  if(!o){mesh.material=original;mesh.scale.x=x;mesh.scale.z=z;if(kind==='cuff')mesh.visible=visible;continue}
+  const widen=o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
+  mesh.scale.x=x*widen;mesh.scale.z=z*widen
+  if(kind==='sleeve')continue
+  if(kind==='cuff')mesh.visible=o.designer!=='flower'&&visible
+  mesh.material=copy
+  const color=kind==='thigh'?lower(o):kind==='calf'?calf(o):o.sleeve
+  copy.color.setHex(color)
+  const colors=color===skin?false:vertexColors
+  if(copy.vertexColors!==colors){copy.vertexColors=colors;copy.needsUpdate=true}
+ }
+}
+// Mannequin/catalog limbs built with identical palette and native sizes.
+const bareArm=new T.MeshStandardMaterial({color:skin,roughness:.84})
+export function designerStand(o:DesignerOutfit){
+ const p=new T.Group()
+ for(const s of [-1,1]){
+  const fit=o.designer==='flower'?.76:o.designer==='peach'||o.designer==='sky'?1.16:1
+  const sleeve=tailored(p,'shirt',o.sleeve,s*.377,.712,0,.269*fit,.32,.291*fit)
+  if(o.designer==='flower')sleeve.material=bareArm
+  if(o.designer!=='flower')tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
+  tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289)
+  tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265)
+ }
+ p.name='designer-display-limbs';return p
+}

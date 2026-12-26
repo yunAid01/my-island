@@ -58,3 +58,50 @@ test('new footprint detects placed decor and home crops without touching either 
  assert.deepEqual(s.decor,before.decor)
  assert.deepEqual(s.freePlots,before.freePlots)
 })
+
+test('sea express is a continuous quarter-turn rail, cabinet and planted corridor remain independent',async()=>{
+ const {expressRail:r,expressLine,expressWorld,expressCorridor,expressTree,expressApple}=await import('../src/world/homestead/west-express.ts')
+ const {hillHamletFootprint}=await import('../src/world/residents/club/hill-hamlet.ts')
+ const {trainLength,carLength}=await import('../src/render/city-train.ts')
+ assert.ok(Math.abs(r.gauge-.68*r.trainScale)<1e-9)
+ assert.ok(r.lead-(carLength/2+1.15)*r.trainScale < -8.5)
+ // The entire static train sits on the straight rail before the bend.
+ assert.ok(r.lead-(carLength/2+1.15)*r.trainScale>=-18)
+ assert.ok(r.lead+trainLength(3)*r.trainScale-(carLength/2+1.15)*r.trainScale<=8.5)
+ let ocean=0
+ for(let i=1;i<expressLine.length;i++){
+  const a=expressLine[i-1],b=expressLine[i]
+  assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<=.55)
+  const p=expressWorld(westStation,b)
+  assert.ok(westStationReserved(p.x,p.z)&&expressCorridor(...b))
+  if(walkingGround('home',0,p.x,p.z)===null)ocean++
+  assert.ok(!wideBlocked(p.x,p.z)||walkingGround('home',0,p.x,p.z)===null)
+  assert.ok(!hillHamletFootprint(p.x,p.z,2))
+  assert.ok((railNear(p.x,p.z)?.d??99)>5)
+  if(b[1]<-22)assert.equal(walkingGround('home',0,p.x,p.z),null)
+ }
+ assert.deepEqual(expressTree(...expressApple.from),expressApple.to)
+ assert.equal(walkingGround('home',0,...expressApple.to),6.9)
+ assert.ok(westStationReserved(...expressApple.to)&&westStationBlocked(...expressApple.to))
+ assert.ok(!expressCorridor(westStation.z-expressApple.to[1],expressApple.to[0]-westStation.x,1.9))
+ assert.ok(ocean>20)
+ assert.ok(expressWorld(westStation,expressLine.at(-1)).x<-90)
+ assert.ok(!westStationBlocked(westStationDoor.x,westStationDoor.z))
+})
+
+test('the sea gate is at the rail endpoint, over water and large enough for the electric express',async()=>{
+ const {expressGate:g,expressGatePoint:point,expressGateYaw:yaw,expressLine,expressWorld,expressRail:r}=await import('../src/world/homestead/west-express.ts')
+ const {panTop}=await import('../src/render/city-train.ts')
+ const p=expressWorld(westStation,point)
+ assert.equal(walkingGround('home',0,p.x,p.z),null)
+ assert.deepEqual(expressLine.at(-1),point)
+ const [a,b]=expressLine.slice(-2)
+ assert.ok(Math.abs(Math.atan2(b[0]-a[0],b[1]-a[1])-yaw)<1e-8)
+ const trainHalf=.82*r.trainScale
+ assert.ok(g.innerRadius-trainHalf>.5)
+ assert.ok(g.spring+Math.sqrt(g.innerRadius**2-trainHalf**2)>r.head+panTop*r.trainScale)
+ assert.ok(g.plinthHalf>g.outerRadius)
+ assert.ok(g.deck<r.head)
+ assert.ok(westStationReserved(p.x,p.z))
+ assert.ok(!nearStation(p.x,p.z))
+})

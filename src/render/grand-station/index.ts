@@ -9,9 +9,10 @@ import {wallSign} from '../shop-room.ts'
 import {aqua,cream,gold,lamps,lathe,navy,trim,warm} from './kit.ts'
 import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
+import {westExpress} from './west-express.ts'
 
 // 꾸익역: the grand terminal on the hill, for the express to the future city.
-export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number}=station){
+export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number,seaExpress?:boolean}=station){
  if(!canBoardCity())return {tick(){}}
  const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';g.rotation.y=site.yaw??0
  // Each part is baked by itself, so none of them is one heavy step.
@@ -27,7 +28,8 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
  part('station-hall',223,k=>hall(k,g))
  part('station-towers',227,k=>{for(const s of [-1,1])tower(k,g,s)})
  part('station-wings',229,k=>{for(const s of [-1,1])wing(k,g,s)})
- part('station-shed',233,k=>{shed(k,g);express(k,g)})
+ part('station-shed',233,k=>{shed(k,g,site.seaExpress);if(!site.seaExpress)express(k,g)})
+ const tickPortal=site.seaExpress?westExpress(g,site):undefined
  lamps(g,warm,[-1,1].flatMap(s=>[[s*3.75-.42,2.66,2.55],[s*3.75,2.62,2.55],[s*3.75+.42,2.66,2.55]] as const),.16)
  // Fairy lights along the gable, the cornice and both wings.
  const colors=[0xffc46b,0xff8f9e,0x8fe4d4]
@@ -46,6 +48,7 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
  return {
   tick(t:number,p:{x:number,z:number}){
    if(Math.hypot(p.x-site.x,p.z-site.z)>70)return
+   tickPortal?.(t)
    rings[0]!.rotation.set(Math.PI/2+.16*Math.sin(t*.35),.16*Math.cos(t*.35),0);pearls.rotation.copy(rings[0]!.rotation);pearls.rotateZ(t*.5)
    rings[1]!.rotation.set(Math.PI/2-.2*Math.cos(t*.28),.2*Math.sin(t*.28),0)
    const hour=(Date.now()/3600000+9)%12

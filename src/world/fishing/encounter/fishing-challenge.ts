@@ -57,7 +57,7 @@ export class FishingChallenge{
  private consumed:{key:number,time:number,center:number}|undefined
  private heartsTaken=new Set<number>()
  private seed:number
- private sweeps=new Map<number,{lit:readonly number[],golds:readonly number[]}>()
+ private sweeps=new Map<number,{lit:readonly number[],golds:readonly number[],fakes:readonly number[]}>()
  private readonly rarity:number
  private legs:Leg[]
  constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0,precision=0,legendary=false){
@@ -86,9 +86,13 @@ export class FishingChallenge{
   // Rarer fish leave fewer spots, and fewer of them carry a heart.
   const count=(this.tier==='legend'?4:this.tier==='rare'?5:6)+Math.floor(roll(0)*3)
   // Choosing from the gaps keeps every pick at least one empty place apart.
-  const places=Array.from({length:n-count},(_,i)=>i)
-  while(places.length>count)places.splice(Math.floor(roll(places.length)*places.length),1)
-  const lit=places.map((k,i)=>from+k+i),golds=lit.filter((_,i)=>roll(20+i)<(this.tier==='legend'?.035:.3-.23*this.rarity)),made={lit,golds}
+  const fakeCount=this.tier==='common'?1:2,total=count+fakeCount
+  const places=Array.from({length:n-total},(_,i)=>i)
+  while(places.length>total)places.splice(Math.floor(roll(places.length)*places.length),1)
+  const lit=places.map((k,i)=>from+k+i),fakes:number[]=[]
+  // Reserve separate, full-width red ovals; they never overlap an honest hit.
+  for(let i=0;i<fakeCount;i++)fakes.push(lit.splice(Math.floor(roll(32+i)*lit.length),1)[0]!)
+  const golds=lit.filter((_,i)=>roll(20+i)<(this.tier==='legend'?.035:.3-.23*this.rarity)),made={lit,golds,fakes}
   this.sweeps.set(section,made);return made
  }
  private motion(elapsed:number){
@@ -109,15 +113,16 @@ export class FishingChallenge{
   if(elapsed>=this.duration&&this.status==='playing')this.status='lost'
   const direction=(Math.abs(section%2)?-1:1)*(leg.velocity<0?-1:1)
   const submerged=leg.pattern==='dive'&&leg.phase==='react'
-  const {lit,golds}=this.sweep(section),i=lit.find(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)??-1
+  const {lit,golds,fakes}=this.sweep(section),i=lit.find(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)??-1
   const key=i<0?undefined:section*fishingTargets.length+i
   const center=i<0?0:section+(Math.abs(section%2)?1-fishingTargets[i]!:fishingTargets[i]!)
   const ready=this.status==='playing'&&!submerged&&key!==undefined&&(key!==this.consumed?.key||this.exited(elapsed,progress))
+  const fakeTargets=fakes,feint=this.status==='playing'&&!submerged&&fakes.some(k=>Math.abs(position-fishingTargets[k]!)<=this.tolerance)
   const goldTargets=golds.filter(k=>!this.heartsTaken.has(section*fishingTargets.length+k)),special=ready&&goldTargets.includes(i)
   // The middle third of a spot lands a critical pull.
   const perfect=ready&&Math.abs(position-fishingTargets[i]!)<=this.perfectTolerance
   return {status:this.status,position,target:i,lit,ready,key,center,tolerance:this.tolerance,perfectTolerance:this.perfectTolerance,direction,
-   phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTargets,
+   phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTargets,fakeTargets,feint,
    stamina:this.stamina,maxStamina:this.maxStamina,hearts:this.hearts,remaining:Math.max(0,this.duration-elapsed)}
  }
  hit(now:number){
@@ -133,6 +138,6 @@ export class FishingChallenge{
    return s.special?'gold':s.perfect?'critical':'hit'
   }
   if(--this.hearts===0){this.status='lost';return 'lost'}
-  return 'miss'
+  return s.feint?'fake':'miss'
  }
 }

@@ -2,6 +2,7 @@ import {worldNames} from "./island-storage.ts"
 import * as T from 'three'
 import {chatShortcut,chatText,historyLimit,chatExpired,type Chat} from '../world/chat.ts'
 import type {connect} from './live.ts'
+import {speechPlacement} from './speech-placement.ts';import {drawClubSpeech} from './residents/club/chatter-bubble.ts'
 
 export function islandChat(players:readonly {root:T.Group}[],active:()=>number,live:ReturnType<typeof connect>|null,reset:()=>void){
  const panel=document.querySelector<HTMLDialogElement>('#chatPanel')!
@@ -161,7 +162,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   if(e.isComposing||composing)return
   if(e.key==='Enter'){e.preventDefault();if(!e.repeat)submit()}
  }
- const point=new T.Vector3()
+ const place=speechPlacement()
  return {
   parkToggle,open,
   key:(_e:KeyboardEvent)=>panel.open,
@@ -176,25 +177,10 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
     const root=indoorRoot&&(park||active()!==i)?indoorRoot(i):b.root
     if(!camera||now>b.until||!root?.visible){if(!n.hidden)n.hidden=true;continue}
     const head=root===b.root?b.head:root.getObjectByName('portrait-head')??root
-    head.getWorldPosition(point)
-    point.y+=.99
-    point.project(camera)
-    if(Math.abs(point.x)>1||Math.abs(point.y)>1||Math.abs(point.z)>1){if(!n.hidden)n.hidden=true;continue}
     if(!occupied)occupied=panel.open?[panel.getBoundingClientRect()]:[]
-    if(n.hidden)n.hidden=false
-    const x=(point.x+1)*innerWidth/2,y=(1-point.y)*innerHeight/2
-    const w=n.offsetWidth,h=n.offsetHeight
-    const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2)),ideal=Math.max(8,y-h-12)
-    const slots=[ideal,...occupied.flatMap(r=>[r.top-h-16,r.bottom+16])]
-    const top=slots.sort((a,b)=>Math.abs(a-ideal)-Math.abs(b-ideal)).find(t=>
-     t>=8&&t+h<=innerHeight-8&&occupied!.every(r=>left>=r.right+6||left+w+6<=r.left||t>=r.bottom+16||t+h+16<=r.top))
-    if(top===undefined){if(!n.hidden)n.hidden=true;continue}
-    const tail=Math.min(w-18,Math.max(18,x-left))+'px'
-    if(b.tail!==tail){b.tail=tail;n.style.setProperty('--tail',tail)}
-    const transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
-    if(b.transform!==transform){b.transform=transform;n.style.transform=transform}
-    occupied.push(new DOMRect(left,top,w,h))
+    place(b,head,camera,occupied)
    }
+   drawClubSpeech(park||indoorRoot?undefined:camera,occupied)
   }
  }
 }

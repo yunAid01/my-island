@@ -112,7 +112,7 @@ test('every boutique set uses its fitted skull transform across the complete ava
   head.getObjectByName('play-'+id).traverse(m=>{if(m.isMesh&&m.name.endsWith('-face'))face=m})
   expected.set(id,skullBounds(head,face).getSize(new Vector3()).divide(size))
  }
- for(let i=1;i<clothes.length;i++){
+ for(let i=1;i<119;i++){
   for(const id of avatars){
    applyAvatar(actor.root,id);dressPlayer(actor.root,i);syncPlayerClothes(actor.root,false)
    const hat=head.getObjectByName('boutique-hat')

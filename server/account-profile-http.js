@@ -1,0 +1,33 @@
+import {accountProfileTransaction} from './account-profile-store.js'
+const limit=48*1024
+// A narrow adapter, never recognizes legacy w1 or local1 tokens. Dependency
+// injection lets tests exercise the real HTTP contract against a local DB.
+export function accountProfileHandler({config,verify,rpc,env=()=>process.env}){
+ return async (req,res)=>{
+  if(env().VERCEL_ENV!=='preview')return res.status(503).end()
+  if(req.method!=='POST')return res.status(405).end()
+  const settings=config(env());if(!settings)return res.status(503).end()
+  const member=verify(req.headers?.authorization,settings)
+  if(!member)return res.status(401).end()
+  if(Number(req.headers['content-length'])>limit)return res.status(413).end()
+  if(!/^application\/json(?:;|$)/i.test(req.headers?.['content-type']??''))return res.status(415).end()
+  let body
+  try{
+   const raw=req.body
+   if(Buffer.byteLength(typeof raw==='string'?raw:JSON.stringify(raw))>limit)return res.status(413).end()
+   body=typeof raw==='string'?JSON.parse(raw):raw
+  }catch{return res.status(400).end()}
+  try{
+   const {status,data}=await accountProfileTransaction(member,body,rpc(settings))
+   return res.status(status).end(data===undefined?undefined:JSON.stringify(status===200?{...data,worldId:member.worldId}:data))
+  }catch(error){return res.status(error?.kind==='denied'?401:503).end()}
+ }
+}
+export async function accountProfileHttp(req,res){
+ // Avoid importing any preview authentication or privileged adapter in the
+ // unchanged production path, even if a client spoofs the header prefix.
+ if(process.env.VERCEL_ENV!=='preview')return res.status(503).end()
+ const [{accountPreviewConfig,accountPreviewRpc},{verifyAccountPreview}]=await Promise.all([
+  import('./account-preview-rpc.js'),import('./account-preview-token.js')])
+ return accountProfileHandler({config:accountPreviewConfig,verify:verifyAccountPreview,rpc:accountPreviewRpc})(req,res)
+}

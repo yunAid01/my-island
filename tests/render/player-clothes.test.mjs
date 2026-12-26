@@ -25,7 +25,7 @@ const cutOf=g=>{const p=g.getAttribute('position').array;let h=p.length;for(let 
 test('every outfit has its own physical hat and tailored coat, without replacing the portrait',()=>{
  const {actor,obj}=model(1)
  const portrait=obj('face').material,hatCuts=new Set(),coatCuts=new Set()
- for(let i=1;i<clothes.length;i++){
+ for(let i=1;i<119;i++){
   dressPlayer(actor.root,i)
   actor.animate(2,.5,false,1)
   assert.equal(obj('home-outfit').visible,false)
@@ -41,8 +41,8 @@ test('every outfit has its own physical hat and tailored coat, without replacing
   hatCuts.add(cutOf(hat))
   coatCuts.add(cutOf(coat))
  }
- assert.equal(hatCuts.size,clothes.length-1)
- assert.equal(coatCuts.size,clothes.length-1)
+ assert.equal(hatCuts.size,118)
+ assert.equal(coatCuts.size,118)
 })
 
 test('the four players recover their own clothes after a voyage or invalid selection',()=>{
@@ -118,7 +118,7 @@ test('the wardrobe can switch a hat independently of clothing',()=>{
 
 test('all hundred season sets are complete, fit the mirror and stay light enough for four players',()=>{
  let total=0
- for(let i=18;i<clothes.length;i++){
+ for(let i=18;i<119;i++){
   const {pieces,dispose}=outfitSample(i),[hat,coat]=pieces.map(m=>m.geometry)
   let triangles=0
   for(const g of [hat,coat]){

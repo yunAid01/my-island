@@ -13,6 +13,11 @@ export default async function profile(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Type','application/json; charset=utf-8')
  if(req.method!=='POST')return res.status(405).end()
+ if(typeof req.headers?.authorization==='string'&&req.headers.authorization.startsWith('Bearer aw1.')){
+  // Canonical-account preview sessions must never fall back to legacy rows.
+  try{const {accountProfileHttp}=await import('../server/account-profile-http.js');return await accountProfileHttp(req,res)}
+  catch{return res.status(503).end()}
+ }
  const key=saveKey()
  if(!key)return res.status(503).end()
  const identity=gameIdentity(req.headers?.authorization,key)

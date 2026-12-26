@@ -21,8 +21,9 @@ import {joiner,slope} from './house-kit.ts'
 import {sofaRoof} from './furniture-roof.ts'
 import {litGlass} from './window-glow.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
+import {cafeEnclosure} from './cafe-enclosure.ts'
 
-const wood=0x84442e,brass=0xf1b957,cream=0xffedc7
+const wood=0x84442e,cream=0xffedc7
 const lampGlass=new T.CylinderGeometry(1,1,1,16)
 export function storefront(home:T.Scene,i:0|1){
  const site=shops[i],w=i?2.75:1.95,ink=i?0x326c60:0x904035
@@ -35,7 +36,7 @@ export function storefront(home:T.Scene,i:0|1){
  // Back wall of dark boards, half-height sides and a proper post frame.
  k.within(0,0,-1.32,{},()=>k.boards(ink,.24,2.72,w,.13,.3,0x3c2a26))
  for(const s of [-1,1]){
-  k.within(w*s,0,-.42,{},()=>{k.box(plaster,0,1.55,-.35,.17,2.6,1.1);k.box(wood,0,1.33,.25,.26,.1,2.35);for(let j=0;j<6;j++)k.box(i?0x7d5b43:0xa45a3a,s*.02,.78,-.72+j*.38,.2,1.02,.35,undefined,.08)})
+  if(i)k.within(w*s,0,-.42,{},()=>{k.box(plaster,0,1.55,-.35,.17,2.6,1.1);k.box(wood,0,1.33,.25,.26,.1,2.35);for(let j=0;j<6;j++)k.box(i?0x7d5b43:0xa45a3a,s*.02,.78,-.72+j*.38,.2,1.02,.35,undefined,.08)})
   for(const z of [-1.3,.8])k.box(wood,w*s,1.6,z,.2,2.82,.2)
   // Curved-looking knee braces, two short sticks each.
   k.box(wood,(w-.2)*s,2.62,.8,.1,.5,.1,{rz:s*.62});k.box(wood,w*s,2.64,.52,.1,.5,.1,{rx:.62})
@@ -45,6 +46,7 @@ export function storefront(home:T.Scene,i:0|1){
   k.cone(0x4a3b36,x,2.42,1.08,.13,.13);k.pole(0x4a3b36,x,2.13,1.08,.085,.04)
   litGlass(shape(building,lampGlass,0xffcb55,x,2.25,1.08,.085,.2,.085),0xffcb55,.12,1.3)
  }
+ if(!i)cafeEnclosure(k,root,w)
  k.box(wood,0,2.86,.8,w*2+.5,.17,.2);k.box(wood,0,2.86,-1.3,w*2+.5,.17,.2)
  if(i)sofaRoof(k,building,w)
  else k.within(0,0,-.36,{},()=>k.gable({line:slope(1.42,1.3,5,.3),y:2.93,half:w+.42,fill:plaster,wall:w+.04,trim:wood,colors:roof,tile:'round',step:.34,turn:true}))
@@ -79,18 +81,14 @@ export function storefront(home:T.Scene,i:0|1){
    model.rotation.y=(1-j)*.35
   }
  }else{
-  box(building,wood,0,.553,1.1,3.86,.95,.53)
-  box(building,cream,0,1.084,1.1,4.18,.105,.718)
-  for(let j=-4;j<=4;j++)box(building,0xba6a3e,j*.401,.63,1.387,.365,.763,.05)
-  box(building,wood,0,.19,1.412,3.92,.183,.11)
-  box(building,brass,0,.91,1.422,3.84,.042,.03)
-  for(const s of [-1,1]){
-   const item=snackModel(s>0?'tea':'cookie')
-   item.root.scale.setScalar(1.5)
-   item.root.position.set(s*1.09,1.312,1.12)
-   if(s<0)item.root.rotation.x=-Math.PI/2
-   item.update(.2)
-   root.add(item.root)
+  // Behind each pane is a display ledge, never a street-facing open counter.
+  for(const side of [-1,1]){
+   box(building,wood,side*1.22,.553,.40,1.12,.90,.38)
+   box(building,cream,side*1.22,1.04,.40,1.24,.105,.46)
+   const item=snackModel(side>0?'tea':'cookie')
+   item.root.scale.setScalar(1.24);item.root.position.set(side*1.22,1.24,.40)
+   if(side<0)item.root.rotation.x=-Math.PI/2
+   item.update(.2);root.add(item.root)
   }
  }
  if(!i)for(const side of [-1,1]){k.box(wood,side*1.2,3.17,1.2,.07,.68,.06);k.box(wood,side*1.2,2.9,1.05,.07,.07,.36)}
@@ -100,7 +98,7 @@ export function storefront(home:T.Scene,i:0|1){
  root.add(retailMerchandise(kind,w))
  const tag=retailPriceSign(kind)
  if(i)tag.position.set(0,.18,1.65)
- else{tag.position.set(0,1.22,1.484);tag.rotation.x=-.35}
+ else{tag.scale.setScalar(.55);tag.position.set(-1.22,.83,1.015)}
  root.add(tag)
  const canvas=document.createElement('canvas')
  canvas.width=600;canvas.height=144

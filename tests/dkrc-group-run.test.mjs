@@ -23,8 +23,8 @@ test('four-mode group run assembles sequentially, follows the same public rounde
    for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)min=Math.min(min,distance(all[i],all[j]))
    if(all[0].groupRun==='run'){
     assert.ok(all.every(p=>p.groupRun==='run'&&p.kind==='run'))
-    assert.ok(distance(all[0],all[1])>2.5&&distance(all[0],all[1])<=groupRunSpacing+.001)
-    assert.ok(distance(all[0],all[2])>4.7)
+    assert.ok(distance(all[0],all[1])>3.3&&distance(all[0],all[1])<=groupRunSpacing+.001)
+    assert.ok(distance(all[0],all[2])>5.8)
    }
   }
   assert.deepEqual([...phases].sort(),['gather','pause','return','run'])

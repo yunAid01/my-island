@@ -41,6 +41,6 @@ export function personalFarmClient(token:string,world:string,clock=Date.now,endp
   }
   return cached
  }
- return {tick,refresh,ready,fields:()=>fields,occupied,plots}
+ return {tick,refresh,invalidate:()=>{pendingHint=true},ready,fields:()=>fields,occupied,plots}
 }
 export type PersonalClient=ReturnType<typeof personalFarmClient>
