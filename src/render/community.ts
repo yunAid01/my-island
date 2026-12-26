@@ -2,7 +2,7 @@ import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
 import {dwelling,landing} from './dwellings.ts'
-import {resident} from './residents.ts'
+import {townsfolk} from './residents/townsfolk/townsfolk.ts'
 import {islandFolk} from './island-folk.ts'
 import type {Act} from './folk-acts.ts'
 import {angler} from './folk-rod.ts'
@@ -56,7 +56,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     }
    }
    if(id==='home')return null
-   perform=islandFolk(model,id,i)??resident(model,id,i)
+   perform=islandFolk(model,id,i)??townsfolk(model,id,i)
    rod=angler(model,id==='ice')
   }else if(rare){
    rareAnimal(model,id)

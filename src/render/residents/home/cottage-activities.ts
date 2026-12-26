@@ -1,6 +1,6 @@
 import {createActivity,type ActivityKind} from '../../../world/residents/home/cottage-activities.ts'
 import {tasteLine,type Treat} from '../../../world/residents/dialogue/conversation.ts'
-import type {AnimalResident} from '../../../world/residents/roster/animal-residents.ts'
+import type {FriendResident} from '../../../world/residents/roster/friend-residents.ts'
 
 const palettes:Record<string,[string,string]>={
  kang:['#216550','#d6f2da'],'park-pup':['#8e500c','#ffe6a7'],min:['#a32856','#ffdaea'],
@@ -222,16 +222,16 @@ export function cottageActivity(id:string,kind:ActivityKind,done:()=>void):HTMLE
  return overlay
 }
 
-// The shared cottage furniture and camera remain, but no human resident
-// stories, names or old pet anecdotes are borrowed by an animal resident.
-export function animalCottageActivity(resident:AnimalResident,kind:ActivityKind,done:()=>void):HTMLElement{
+// The shared cottage furniture and camera remain, but no 꾸익섬 resident
+// stories, names or old pet anecdotes are borrowed by a friend-world resident.
+export function friendCottageActivity(resident:FriendResident,kind:ActivityKind,done:()=>void):HTMLElement{
  const overlay=document.createElement('div')
  overlay.id='cottageActivity';overlay.dataset.kind=kind
  overlay.style.setProperty('--caInk','#495e4e')
  overlay.style.setProperty('--caSoft','#dcebd0')
- overlay.innerHTML='<style>'+css+'</style><div class="caPaper" role="group" aria-label="동물 주민 이야기">'+
+ overlay.innerHTML='<style>'+css+'</style><div class="caPaper" role="group" aria-label="섬 이웃 이야기">'+
   '<div class="caName"><strong></strong><small></small><button type="button" data-done aria-label="활동 닫기">×</button></div>'+
-  '<div class="caImage"><svg viewBox="0 0 200 96" aria-hidden="true"><g fill="#8ca276"><ellipse cx="100" cy="66" rx="28" ry="20"/><ellipse cx="67" cy="41" rx="11" ry="14"/><ellipse cx="88" cy="25" rx="11" ry="14"/><ellipse cx="112" cy="25" rx="11" ry="14"/><ellipse cx="133" cy="41" rx="11" ry="14"/></g></svg></div>'+
+  '<div class="caImage"><svg viewBox="0 0 200 96" aria-hidden="true"><path fill="#8ca276" d="M56 16h88a16 16 0 0 1 16 16v26a16 16 0 0 1-16 16h-32L92 90V74H56a16 16 0 0 1-16-16V32a16 16 0 0 1 16-16Z"/><g fill="#fffdf2"><circle cx="76" cy="45" r="6"/><circle cx="100" cy="45" r="6"/><circle cx="124" cy="45" r="6"/></g></svg></div>'+
   '<div class="caText" aria-live="polite"><h3></h3><p></p></div><div class="caChoices"></div></div>'
  const find=(selector:string)=>overlay.querySelector<HTMLElement>(selector)!
  find('strong').textContent=resident.name

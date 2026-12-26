@@ -15,19 +15,19 @@ import {moveVisitor,nearby} from '../../../world/residents/home/cottage-plan.ts'
 import {walkingAxes} from '../../../world/view.ts'
 import {cottageShell} from './cottage-shell.ts'
 import {residentHome} from './resident-home.ts'
-import {cottageActivity,animalCottageActivity} from './cottage-activities.ts'
+import {cottageActivity,friendCottageActivity} from './cottage-activities.ts'
 import {addCakeMysteryTrigger} from './cake-mystery-card.ts'
-import type {AnimalResident} from '../../../world/residents/roster/animal-residents.ts'
+import type {FriendResident} from '../../../world/residents/roster/friend-residents.ts'
 import {contactShade} from '../../daylight.ts'
 import {dressPlayer} from '../../player-clothes.ts'
 
 type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
-export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:Friendship,animal?:AnimalResident){
+export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:Friendship,villager?:FriendResident){
  const {plan,root,welcome,setSipping}=residentHome(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,85)
  cottageShell(scene,id)
- const siru=!animal&&id==='hyerin'?siruModel(scene):undefined
+ const siru=!villager&&id==='hyerin'?siruModel(scene):undefined
  const kennel=plan.items[0]
  if(siru)siru.root.position.set(kennel.x-.22,.018,kennel.z+1.303)
  const stay=welcome(owner),actor=player.root,sip=hostSip(owner)
@@ -176,7 +176,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
  }
  panel.addEventListener('cancel',e=>{if(layer){e.preventDefault();if(card)finish();else leave()}})
  panel.addEventListener('close',()=>{if(!panel.open)leave()})
- function enter(owner:Resident,name:string,id:string,animal?:AnimalResident){
+ function enter(owner:Resident,name:string,id:string,villager?:FriendResident){
   if(layer)return
   reset()
   const view=document.createElement('section')
@@ -208,8 +208,8 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    if(card)return
    reset()
    activity=spot.kind
-   card=animal?animalCottageActivity(animal,spot.kind,finish):cottageActivity(id,spot.kind,finish)
-   const role=eventActor?.();if(!animal&&id==='min'&&spot.kind==='host'&&role!==undefined){addCakeMysteryTrigger(card,role,next=>{card?.remove();card=next;panel.append(next);next.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()},finish)}
+   card=villager?friendCottageActivity(villager,spot.kind,finish):cottageActivity(id,spot.kind,finish)
+   const role=eventActor?.();if(!villager&&id==='min'&&spot.kind==='host'&&role!==undefined){addCakeMysteryTrigger(card,role,next=>{card?.remove();card=next;panel.append(next);next.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()},finish)}
    panel.append(card);view.inert=true;view.style.visibility='hidden'
    card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
@@ -250,13 +250,13 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
     }
     applyAvatar(actor.root,avatar?.(seat))
     dressPlayer(actor.root,wearing?.(seat))
-    room=visitScene(owner,actor,id,animal?undefined:friendship,animal)
+    room=visitScene(owner,actor,id,villager?undefined:friendship,villager)
     start=time
-    view.querySelector('strong')!.textContent=animal?.bio??room.plan.theme
+    view.querySelector('strong')!.textContent=villager?.bio??room.plan.theme
     for(const item of room.plan.obstacles){
      if(!('label' in item))continue
      const b=document.createElement('button')
-     const label=animal&&item.kind==='hobby'?'취미 이야기 나누기':item.label
+     const label=villager&&item.kind==='hobby'?'취미 이야기 나누기':item.label
      b.className='spot';b.dataset.spot=item.kind;b.title=label
      b.setAttribute('aria-label',label)
      b.innerHTML='<span><b>✦</b></span>'
@@ -272,7 +272,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;use.hidden=!spot;hint.hidden=!!spot
-    use.textContent=spot?'Space · '+(animal&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):''
+    use.textContent=spot?'Space · '+(villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):''
    }
    if(!card){
     const placed:{x:number,y:number}[]=[]

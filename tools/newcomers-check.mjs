@@ -7,7 +7,7 @@ import {mkdir} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {islandFolk} from './src/render/island-folk.ts'
- import {resident} from './src/render/residents.ts'
+ import {townsfolk} from './src/render/residents/townsfolk/townsfolk.ts'
  import {cast} from './src/render/residents/newcomers/cast.ts'
  import {newcomer} from './src/render/residents/newcomers/newcomer.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xf4efe2)
@@ -21,7 +21,7 @@ const {outputFiles}=await build({stdin:{contents:`
   for(const s of shown){scene.remove(s.model);s.release?.()}
   shown=[]
   const place=(model,perform,x,z,release,act)=>{scene.add(model);model.position.set(x,z?2.1:0,z);model.rotation.y=yaw;for(let k=0;k<50;k++)perform(4+k*.04,x,z,yaw,0,false,0,()=>0,0,act);shown.push({model,release})}
-  if(!acts)for(let i=0;i<4;i++){const m=new T.Group();place(m,islandFolk(m,id,i)??resident(m,id,i),(i-1.5)*2.5,-4.6)}
+  if(!acts)for(let i=0;i<4;i++){const m=new T.Group();place(m,islandFolk(m,id,i)??townsfolk(m,id,i),(i-1.5)*2.5,-4.6)}
   cast[id].forEach((p,i)=>{const m=new T.Group(),{perform,release}=newcomer(m,p,i+1);place(m,perform,(i-2.5)*2.15,0,release,acts?.[i])})
   lens.position.set(0,3.6,20);lens.lookAt(0,2.2,-1.2);gl.render(scene,lens)
   let meshes=0,faces=0;for(const s of shown.slice(-6))s.model.traverse(o=>{if(o.isMesh){meshes++;faces+=o.geometry.index.count/3}})
