@@ -21,8 +21,17 @@ export async function soloVoyage(page,width){
   await page.selectOption('#fishPeriod','rare')
   assert.equal(await page.locator('#fishBook article:not([hidden])').count(),5)
   await page.keyboard.press('Escape')
+  const fishingStart=Date.now()
   await page.click('#fish')
-  await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#fish').textContent==='낚싯대 던지기')
+  // The house-to-pond walk crosses the island and railway. Keep the exact
+  // arrival assertion, with a bounded deadline for slow software renderers.
+  try{
+   await page.waitForFunction(()=>!document.querySelector('#game').classList.contains('walking')&&document.querySelector('#fish').textContent==='낚싯대 던지기',{},{timeout:60000})
+  }catch(error){
+   console.error('fishing route failure',width,Date.now()-fishingStart,await page.evaluate(()=>({walking:document.querySelector('#game')?.classList.contains('walking'),label:document.querySelector('#fish')?.textContent,note:document.querySelector('#note')?.textContent})).catch(()=>null))
+   throw error
+  }
+  console.log('fishing route reached',width,Date.now()-fishingStart,'ms')
   await page.keyboard.press('KeyF')
   await page.waitForSelector('#hookHint')
   await page.keyboard.press('Escape')
