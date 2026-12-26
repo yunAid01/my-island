@@ -18,9 +18,9 @@ test('the district is a few merged meshes with every facade style and sign',asyn
  const s=new Scene(),d=cityDistrict(s)
  const all=meshes(d.root).filter(m=>m.visible),solid=all.filter(m=>m.name!=='city-sign')
  // Merged scenery plus the seven animated fountain jets that share one geometry.
- assert.ok(solid.length<=25,'merged draw meshes by day (shop fronts, lamp lenses and globes; light pools only at night): '+solid.length)
+ assert.ok(solid.length<=27,'merged draw meshes by day (shop fronts, lamp lenses and globes; light pools only at night): '+solid.length)
  for(const style of ['grid','glass','ribbon','shutter'])assert.ok(d.root.getObjectByName('city-facade-'+style),style)
- assert.equal(all.filter(m=>m.name==='city-sign').length,cityBlocks.length+1,'one name board per building and the station')
+ assert.equal(all.filter(m=>m.name==='city-sign').length,cityBlocks.length+3,'one name board per building, the station and both car lots')
  d.tick(3)
 })
 test('buildings rise from their footprints and reach the listed heights',async t=>{
@@ -70,7 +70,7 @@ test('each story resident has its own build and turns toward a nearby player',as
 test('the station plaza grounds its posts, benches and fountain with soft contact shade',async t=>{
  stubCanvas(t)
  const {cityDistrict}=await import('../../src/render/city-district.ts')
- const {cityStation,cityPlazaFountain:f}=await import('../../src/world/city-district.ts')
+ const {cityStation}=await import('../../src/world/city-district.ts'),{plazaBenches}=await import('../../src/world/city-props.ts')
  const d=cityDistrict(new Scene()),shade=d.root.getObjectByName('city-plaza-contact')
  assert.ok(shade&&shade.material.transparent&&!shade.material.depthWrite,'a single blended decal mesh')
  const p=shade.geometry.getAttribute('position'),c=shade.geometry.getAttribute('color')
@@ -81,5 +81,5 @@ test('the station plaza grounds its posts, benches and fountain with soft contac
  const shaded=(x,z)=>{for(let i=0;i<p.count;i++)if(c.getW(i)>.15&&Math.hypot(p.getX(i)-x,p.getZ(i)-z)<.35)return true;return false}
  const front=cityStation.z+cityStation.d/2
  for(const s of [-1,1])assert.ok(shaded(cityStation.x+s*4.6,front+2),'canopy post '+s)
- for(let a=0;a<6;a++){const r=a/6*Math.PI*2+.5;assert.ok(shaded(f.x+Math.sin(r)*6.6,f.z+Math.cos(r)*4.6),'bench '+a)}
+ for(const [x,z] of plazaBenches)assert.ok(shaded(x,z),'bench '+x)
 })

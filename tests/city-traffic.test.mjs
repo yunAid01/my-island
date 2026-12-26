@@ -7,12 +7,13 @@ const dt=.1
 const samples=(fn)=>{for(let t=0;t<trafficLap;t+=dt)fn(t)}
 const states=t=>cityFleet.map((_,i)=>vehicleAt(t,i))
 
-test('vehicles are built to real size: cars about 4.6-5.3 m, a 11 m city bus',()=>{
+test('vehicles keep honest sizes: small to large cars, a slim scooter, a 11 m city bus',()=>{
  for(const v of cityFleet){
   if(v.kind==='bus'){assert.ok(v.length>10&&v.length<12);assert.ok(v.width>2.3&&v.width<2.6)}
-  else{assert.ok(v.length>4.4&&v.length<5.4,v.kind);assert.ok(v.width>1.75&&v.width<2.05,v.kind)}
+  else if(v.kind==='courier')assert.ok(v.length<2.3&&v.width<1)
+  else{assert.ok(v.length>3.2&&v.length<4.5,v.kind);assert.ok(v.width>1.6&&v.width<2.05,v.kind)}
  }
- assert.ok(cityFleet.some(v=>v.kind==='bus')&&cityFleet.some(v=>v.kind==='taxi'))
+ assert.ok(cityFleet.some(v=>v.kind==='bus')&&cityFleet.some(v=>v.kind==='taxi')&&cityFleet.some(v=>v.kind==='courier')&&cityFleet.some(v=>v.kind==='police'))
 })
 
 test('traffic keeps to the right-hand lane of each road',()=>{
