@@ -1,7 +1,7 @@
 import {fishMarketSite,nearFishMarket} from '../../fishing/market/fish-market.ts'
 import {nearOrchardStall,nearProduce,orchardStall,produceSite} from '../../farming/produce-market.ts'
 
-// 예진's family keep the three markets by the harbour. They always mind their
+// Three clerks keep the markets by the harbour. They always mind their
 // own shop, so no save or message ever mentions them.
 export type ClerkId='produce'|'orchard'|'fish'
 export type Clerk={id:ClerkId,name:string,shop:string,x:number,z:number,yaw:number,ask:string,buy:string,near:(x:number,z:number)=>boolean}

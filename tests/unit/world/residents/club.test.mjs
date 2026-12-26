@@ -9,7 +9,7 @@ import {excursionPass} from '../../../../src/world/residents/life/resident-groun
 import {homeLots} from '../../../../src/world/community.ts'
 import {walkingGround} from '../../../../src/world/journey.ts'
 import {townBlocked} from '../../../../src/world/new-town.ts'
-for(const id of ['taeyoung','beomjin'])test(id+' keeps to open ground all day and never jumps',()=>{
+for(const id of ['taeyoung','beomjin','seoyeon'])test(id+' keeps to open ground all day and never jumps',()=>{
  for(const s of clubStops[id])assert.ok(excursionPass(s.x,s.z)&&excursionPass(s.x+1.4*Math.sin(s.yaw),s.z+1.4*Math.cos(s.yaw)),s.scene)
  let before=clubAt(id,0);const stayed=new Set()
  for(let t=.2;t<clubStay*clubStops[id].length*2;t+=.2){
@@ -24,7 +24,7 @@ for(const id of ['taeyoung','beomjin'])test(id+' keeps to open ground all day an
  const told=[],heard=[];for(let i=0;i<6;i++)heard.push(clubLines(id,'home',13,told,()=>(i*.37)%1).join('|'))
  assert.equal(new Set(heard).size,6)
 })
-test('the three new homes have a free doorstep and a room of their own',()=>{
+test('the four new homes have a free doorstep and a room of their own',()=>{
  for(const h of clubHomes){
   const d=clubDoor(h);assert.equal(nearClubHome(d.x,d.z)?.id,h.id);assert.notEqual(walkingGround('home',0,d.x,d.z),null)
   assert.ok(townBlocked(h.x,h.z)&&!townBlocked(d.x,d.z))

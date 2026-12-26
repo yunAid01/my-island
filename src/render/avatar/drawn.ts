@@ -24,7 +24,7 @@ function person(key:DrawnAvatar):Person{
   return {head:m.head,body:m.body,face:mesh(m.head.getObjectByName('sister-face')),hair:mesh(m.head.getObjectByName('sister-hair')),
    faces:{open:sisterFace('calm'),shut:sisterFace('blink'),talk:sisterFace('speech')},color:m.sleeve}
  }
- if(key==='taeyoung'||key==='beomjin'){
+ if(key==='taeyoung'||key==='beomjin'||key==='seoyeon'){
   const m=clubModel(stage,key)
   return {head:m.head,body:m.body,face:mesh(m.head.getObjectByName('club-face')),faces:clubFace(key),color:members[key].build.sleeve??members[key].build.top}
  }

@@ -21,11 +21,11 @@ test('each of the family stands on dry ground at an own shop, and can be walked 
  }
  assert.ok(nearFlowerShop(flowerDoor.x,flowerDoor.z)&&pass(flowerDoor.x,flowerDoor.z))
 })
-test('every one of them talks about 예진, and never tells the same story twice in a row',()=>{
+test('the clerks chat about their day, not about a family, and never tell the same story twice in a row',()=>{
  for(const {id} of clerks){
   const told=[],heard=Array.from({length:clerkTalk[id].length-2},()=>clerkLines(id,told).join('|'))
   assert.equal(new Set(heard).size,heard.length)
-  assert.ok(clerkTalk[id].some(l=>/예진|누나/.test(l)))
+  assert.ok(clerkTalk[id].every(l=>!/예진|누나|엄마|아빠|우리 딸/.test(l)))
   for(const page of clerkTalk[id].flatMap(l=>l.split('|')))assert.ok(page.length&&page.length<=60,page)
  }
 })

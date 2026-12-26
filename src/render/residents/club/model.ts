@@ -9,11 +9,12 @@ import {drawnFace} from '../family/ink.ts'
 import {kit,shade,type Kit} from '../newcomers/kit.ts'
 import {sculpture,type neighborModel} from '../visual/neighbor-model.ts'
 import {neighborStance} from '../visual/neighbor-stance.ts'
+import {seoyeonHair,zipper} from './seoyeon.ts'
 import {clubFaces,clubSheets} from './ink.ts'
 import {lettering,shades} from './wear.ts'
 
 type Shell=Parameters<typeof hairShell> extends [unknown,...infer R]?R:never
-type Member={build:Build,hair:number,shell:Shell,ear:readonly [number,number,number],wear:(k:Kit,head:T.Group)=>void}
+type Member={build:Build,hair:number,shell:Shell,ear:readonly [number,number,number],bare?:1,wear:(k:Kit,head:T.Group)=>void}
 const bare=0xffe7b8
 // Both have the wide, square jaw of the drawing under the shared skull.
 const jaw=[[-.566,.33,.2],[-.548,.5,.35],[-.5,.59,.44],[-.4,.65,.495],[-.265,.675,.54],[-.129,.682,.556],...skullRows.filter(([y])=>y>0)] as [number,number,number][]
@@ -29,7 +30,11 @@ export const members:Record<ClubId,Member>={
   wear(k,head){
    k.hair.sweep(0x272727,[[.6,-.1,-.2],[.68,-.3,-.18],[.76,-.4,-.16],[.86,-.41,-.15]],.1,.03)
    head.add(shades())
-  }}
+  }},
+ // Loose black hair, half of it tied up at the side; only that ear shows.
+ seoyeon:{hair:0x262627,ear:[.2,.23,-.1],bare:1,build:{top:0x2f63f6,bottom:0x0e0e11,shoe:0xff9b0a,style:'tee',legs:'shorts',pose:'free',girth:.92,sleeve:0x2f63f6},
+  shell:[[[437,800],[439,700],[443,610],[452,540],[472,480],[518,425],[565,400],[608,401],[638,421],[672,401],[725,391],[805,401],[870,425],[930,465],[975,512],[998,565]],[[100,.02],[112,-.16],[130,-.42],[155,-.5],[180,-.5],[-150,-.5],[-125,-.5],[-104,-.46]],.12,.1],
+  wear(k){seoyeonHair(k);zipper(k)}}
 }
 export const clubFace=(id:ClubId)=>drawnFace(clubSheets[id],clubFaces[id],'Club '+id)
 export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighborModel>{
@@ -41,7 +46,7 @@ export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighbo
  const face=skull.mesh(head,'club-face')
  garment(body,build)
  const right=limb(root,body,build,-1),left=limb(root,body,build,1),k=kit(head,body,right.hand)
- for(const s of [-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
+ for(const s of members[id].bare?[1]:[-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
  wear(k,head);k.finish()
  const print=lettering(id,build.girth);if(print)body.add(print)
  const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='club-hair';head.add(cap)

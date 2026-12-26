@@ -134,11 +134,12 @@ export function gardenWalk(scene:T.Scene){
  }
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
- const paved=layPath(field,{x0:-61,x1:56,z0:-45.8,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z))
+ const pierHead=harbor('home',0).start
+ const paved=layPath(field,{x0:-61,x1:68.6,z0:-45.8,z1:98},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z)&&(x>4||z<=pierHead+.25))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
-  [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||z>harbor('home',0).start-.2
+  [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||x<4&&z>pierHead-.2
  for(const k of kerbs(paved.loops,.59)){
   if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
   curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,level(k.x,k.z)-.013)

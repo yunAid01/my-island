@@ -3,7 +3,7 @@
 export const friendAvatars=['hyoseon','hyerin','kyungmin','seoyoung','subin'] as const
 export const drawnAvatars=['jinju','park','seo','jjun',
  'lava-0','lava-1','lava-2','lava-3','ice-0','ice-1','ice-2','ice-3',
- 'desert-0','desert-1','desert-2','desert-3','amazon-0','amazon-1','amazon-2','amazon-3','taeyoung','beomjin'] as const
+ 'desert-0','desert-1','desert-2','desert-3','amazon-0','amazon-1','amazon-2','amazon-3','taeyoung','beomjin','seoyeon'] as const
 export type FriendAvatar=typeof friendAvatars[number]
 export type DrawnAvatar=typeof drawnAvatars[number]
 export type Avatar=FriendAvatar|DrawnAvatar

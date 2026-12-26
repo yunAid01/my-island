@@ -1,11 +1,12 @@
 import type {ClubId} from '../../../world/residents/club/people.ts'
 import type {Mood,Pen,Sheet} from '../family/ink.ts'
 
-// 태영 and 범진 in the pixels of the drawing they share.
+// Each in the pixels of the drawing: 태영 and 범진 share one, 서연 has her own.
 const skin='#ffe7b8',tone=0xffe7b8
 export const clubSheets:Record<ClubId,Sheet>={
  taeyoung:{cx:592,cy:392,k:.97,turn:.11,head:[.96,1.12],skin,tone},
- beomjin:{cx:1375,cy:424,k:1.02,turn:.07,head:[.92,1.16],skin,tone}
+ beomjin:{cx:1375,cy:424,k:1.02,turn:.07,head:[.92,1.16],skin,tone},
+ seoyeon:{cx:676,cy:601,k:.76,turn:0,head:[.96,1.14],skin:'#ffdeb6',tone:0xffdeb6}
 }
 const white='#fffefa'
 export const clubFaces:Record<ClubId,(p:Pen,mood:Mood)=>void>={
@@ -32,5 +33,19 @@ export const clubFaces:Record<ClubId,(p:Pen,mood:Mood)=>void>={
   p.spot(1178,524,19,9,-.1,'#f7bde2');p.spot(1491,495,17,9,-.1,'#f7bde2')
   const d=mood==='talk'?'M1318 590Q1396 588 1446 520Q1462 640 1384 642Q1330 636 1318 590Z':'M1324 599Q1392 584 1443 524Q1448 600 1386 611Q1348 616 1324 599Z'
   p.fill(d,'#f9bdd8');p.stroke(d,10);p.stroke('M1298 600L1330 600',10)
+ },
+ // Hearts for a gleam, long lashes, and lips pushed out for a whistle.
+ seoyeon(p,mood){
+  p.stroke('M465 543Q500 536 566 536M763 530Q830 525 906 529',10)
+  p.stroke('M474 588Q520 579 571 581M455 584L458 596M478 588L480 598',7);p.stroke('M732 569Q780 560 838 562L837 578M858 558L856 576M877 556L874 576',7)
+  if(mood==='shut')p.stroke('M446 640Q520 664 584 634M708 636Q790 662 904 622',12)
+  else{
+   p.fill('M437 594L452 604Q500 602 540 594Q575 592 592 606Q580 612 560 608Q500 610 462 620Q446 616 437 594Z');p.fill('M702 601Q720 582 780 574Q850 582 913 573Q908 592 892 594Q830 596 790 592Q740 598 712 608Z')
+   p.spot(536,640,45,42,-.3,'#0b0a0c');p.spot(775,634,46,46,0,'#0b0a0c')
+   for(const [x,y] of [[553,628],[790,617]] as const)p.fill(`M${x} ${y+12}Q${x-17} ${y} ${x-14} ${y-7}Q${x-8} ${y-15} ${x-1} ${y-5}Q${x+8} ${y-16} ${x+15} ${y-9}Q${x+18} ${y} ${x} ${y+12}Z`,white)
+   p.stroke('M465 688L482 674Q510 680 540 680M491 680L492 688',7);p.stroke('M776 680Q820 674 858 656M836 668L846 678M858 658L869 674',7)
+  }
+  p.stroke('M634 690L615 712L635 722',8);p.spot(498,716,22,14,-.1,'#ff966f');p.spot(851,695,23,13,0,'#ff966f')
+  if(mood==='talk'){p.spot(636,797,17,24,0,'#c4505a',8)}else p.stroke('M643 774Q628 774 629 786Q630 796 644 796Q628 798 630 812Q632 824 650 822',7)
  }
 }

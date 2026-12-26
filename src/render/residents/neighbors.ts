@@ -21,7 +21,7 @@ import {neighborModel} from './visual/neighbor-model.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
 import {savedOutfit} from './visual/saved-outfit.ts'
 import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../../world/residents/life/resident-life.ts'
-import {porches} from '../../world/residents/life/resident-journeys.ts'
+import {understudies} from '../../world/residents/couple/presence.ts';import {porches} from '../../world/residents/life/resident-journeys.ts'
 import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {personalTalk} from '../travel-talk-now.ts'
@@ -52,8 +52,8 @@ function button(style:string,text:string,click:()=>void){
 
 export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string,actor?:()=>number){
- const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const occupied=new Set<number>()
- const available=(i:number)=>!occupied.has(i)
+ const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const away=understudies()
+ const available=(i:number)=>!!friendTown||i<3||away.home(i-1)
  const visitors=botta(scene,friendTown?undefined:friendship)
  const teaGarden=socialTable(scene),big=newcomersHere(scene,reset,!friendTown,(host,person)=>cottage.enter(host,person.name,person.id,person))
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
@@ -280,10 +280,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
-  occupied.clear();if(!friendTown)for(const role of (occupiedRoles??[profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])]))if(role===2||role===3)occupied.add(role+1)
+  away.tick(occupiedRoles??[profile?.state.role??0,profile?peer?.role:1,...(seatRole(0)===2?[2,3]:[])],t)
   if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
-  const met=big.tick(p,visible,sharedSeconds??t),visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)??met
+  const met=big.tick(p,visible,sharedSeconds??t,away),visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)??met
   siru.root.visible=false
   teaGarden.visible=visible
   if(!visible)recentHobbies.clear()
@@ -311,7 +311,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    if(looks&&person.dress(looks[i]!)&&speaker===person)refreshLine?.()
    const rig=person.model(),root=rig.root
    const turning=visible&&root.visible
-   root.visible=visible&&available(i)
+   const size=friendTown||i<3?1:away.size(i-1);root.visible=visible&&size>0;root.scale.setScalar(size||1)
    if(!root.visible){held.delete(i);returning.delete(i);recentHobbies.delete(i);continue}
    const facing=panel.open&&speaker===person,overheardNow=!!voice?.members.includes(i)
    const partnerHere=peer?.visiting===i

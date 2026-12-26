@@ -18,7 +18,7 @@ test('each guest appears once with the correct name, the native player keeps the
   assert.deepEqual(roster.filter(c=>c.id!=='default').map(c=>c.id).toSorted(),avatars.toSorted())
   assert.equal(new Set(roster.map(c=>c.name)).size,roster.length)
   assert.deepEqual(roster.filter(c=>c.group==='친구들'&&c.id!=='default').map(c=>[c.id,c.name]),[['hyoseon','효선'],['hyerin','혜린'],['kyungmin','경민'],['seoyoung','서영'],['subin','수빈']])
-  assert.deepEqual(roster.filter(c=>c.group==='꾸익섬 식구').map(c=>c.name),['진주','박사장','서여사','쭌사장','태영','범진'])
+  assert.deepEqual(roster.filter(c=>c.group==='꾸익섬 식구').map(c=>c.name),['진주','박사장','서여사','쭌사장','태영','범진','서연'])
   assert.equal(roster.find(c=>c.key==='default').id,role===2?'hyoseon':role===3?'hyerin':'default')
  }
 })

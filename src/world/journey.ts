@@ -12,6 +12,7 @@ import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
 import {footY,homeHeight} from './home.ts'
 import {capeGap,strait} from './homestead/capes.ts'
+import {greenGrade,onJetty} from './homestead/harbor-green.ts'
 import {homeSolid} from './homestead/sites.ts'
 import {roadDeck} from './homestead/roads.ts'
 import {railFloor} from './island-rail/footing.ts'
@@ -72,6 +73,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   const planks=roadDeck(wx,wz)
   if(planks!==undefined)return planks
   if(homeSolid(wx,wz))return null
+  // The lawn won from the sea lies outside the first shoreline.
+  if(onJetty(wx,wz))return 0
+  if(greenGrade(wx,wz)>.2){const y=homeHeight(x,z)*rise;return y>-1.45?y:null}
   if(valid(x,z,exactWalking)&&strait(wx,wz)<.05)return footY(x,z)*rise
   // The home islands are walkable down to the wash.
   if(capeGap(wx,wz)<-3&&!valid(x,z,exactWalking))return null

@@ -13,7 +13,7 @@ export const stops:readonly (Point&{yaw:number,scene:Scene,place:string})[]=[
  {x:-11.4,z:38.3,yaw:3.14,scene:'street',place:'큰길가 가게 앞'},
  {x:10.9,z:62.5,yaw:3.14,scene:'alley',place:'보따 마을 먹방 골목'},
  {x:12,z:80,yaw:.2,scene:'sea',place:'항구 바닷가'},
- {x:-11.9,z:46.6,yaw:.2,scene:'home',place:'새 집 앞'}
+ {x:60.4,z:83.4,yaw:.2,scene:'home',place:'새 집 앞'}
 ]
 export const staying=150,pace=1.7
 export type SisterPose=Point&{yaw:number,kind:'walk'|'observe'|'stretch'|'cheers',speed:number,stop:number}

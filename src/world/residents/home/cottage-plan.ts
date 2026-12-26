@@ -6,7 +6,8 @@ const themes:Record<string,[string,string,number]>={
  min:['장밋빛 드레스룸','화장대 보기',-1],
  hyoseon:['파도 소리 방','수족관 보기',1],
  hyerin:['시루의 놀이터','시루와 놀기',-1],
- jinju:['언니의 작전실','취미 이야기 나누기',1],taeyoung:['낮잠 반 달리기 반','취미 이야기 나누기',-1],beomjin:['DKRC 본부','취미 이야기 나누기',1]
+ jinju:['언니의 작전실','취미 이야기 나누기',1],taeyoung:['낮잠 반 달리기 반','취미 이야기 나누기',-1],beomjin:['DKRC 본부','취미 이야기 나누기',1],seoyeon:['하트 거울 방','취미 이야기 나누기',-1],
+ jiwon:['낚시꾼의 배 방','취미 이야기 나누기',1],yejin:['그림 작업실','취미 이야기 나누기',-1]
 }
 export function cottagePlan(id:string){
  const [theme,hobby,side]=themes[id]!

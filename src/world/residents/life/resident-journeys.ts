@@ -1,24 +1,24 @@
 import {gateShut} from '../../island-rail/timetable.ts'
 import {railCrossings} from '../../island-rail/route.ts'
 import {homeLots} from '../../community.ts'
-import {doorPaths,homeRoads} from '../../homestead/roads.ts'
+import {friendPorch} from '../club/homes.ts'
 import {span} from '../../scale.ts'
 import {stroll,walkPace,type Spot} from './resident-outings.ts'
 import type {Path} from './resident-ground.ts'
 
 // The way from the square to each front door, corner by corner, so that nobody
-// has to search for it. Three live by the harbour, two on islands of their own.
+// has to search for it. Three live by the harbour, two on the lawn beyond the station.
 const promenade=(side:number)=>[8,16,24,34,44,53,63].map(z=>({x:(z<52?.55*span*Math.sin(z/span/1.5):0)+side,z}))
 const spots=(line:readonly (readonly [number,number])[])=>line.map(([x,z])=>({x,z}))
 const hamlet=(side:number)=>[...promenade(side),...spots([[-18.6,64],[-21.7,66.3],[-25.3,70.2],[-26.9,72.6],[-25.8,77.5]])]
-const island=(i:2|3,line:readonly (readonly [number,number])[])=>[...spots(line),...spots(homeRoads[i]!.filter((_,k,all)=>k%4===0&&k<all.length-9)),...spots([doorPaths[i]![0]!])]
-export const porches:readonly Spot[]=homeLots.map(([x,z],i)=>i<3?{x,z:z+4.33}:{x:x-Math.sign(x)*.8,z:z+6.6})
+const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[9,90.2],[13,90.4],[19,88.9],[28,85.9],[34.4,83.8],[36.4,91],[38.4,96.3]])
+export const porches:readonly Spot[]=homeLots.map(([x,z],i)=>i<3?{x,z:z+4.33}:friendPorch(i===3?'hyoseon':'hyerin'))
 export const waysHome:readonly (readonly Spot[])[]=[
  [...hamlet(-1.1),...spots([[-25.8,85.4],[-22,88]])],
  [...hamlet(.1),...spots([[-26.2,85.2],[-30.2,83.6]])],
  [...hamlet(1.3),...spots([[-26.4,85.6],[-30.6,84.6],[-35,81.6],[-38.6,77.4]])],
- island(2,[[-14.6,-3.4],[-22.4,-1.5],[-24.1,-3.2],[-24.1,-9],[-24.5,-20.6],[-29.6,-23.6],[-31,-30],[-41,-36.6],[-47,-38.6]]),
- island(3,[[14.4,-4.2],[17.1,-2.6],[19.2,-4.5],[22.8,-9.8],[24.5,-12.6],[24.5,-20.6],[28.6,-31],[36,-34.6],[43.6,-34.4],[49.4,-36.9]])
+ [...promenade(.7),...harborGreen],
+ [...promenade(-2.5),...harborGreen,...spots([[62,96.3]])]
 ]
 // Set out along a path at a given second of the shared clock. Whoever comes to
 // a level crossing waits in front of it until the train has gone by.

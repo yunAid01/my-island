@@ -1,23 +1,25 @@
 import * as T from 'three'
-import {clubHomes} from '../../../world/residents/club/homes.ts'
-import type {NewcomerId} from '../../../world/residents/club/people.ts'
+import {allHomes,type HomeId} from '../../../world/residents/club/homes.ts'
 import {archWindow,lamps} from '../../grand-station/kit.ts'
 import {slope,type Joiner} from '../../house-kit.ts'
 import {placed} from '../../market-square/index.ts'
 import {wallSign} from '../../shop-room.ts'
 import {litGlass} from '../../window-glow.ts'
 
+import {friendHouses} from '../couple/houses.ts'
+import {seoyeonHouse} from './seoyeon-house.ts'
+
 const white=0xfff8ec,glow=0xffe6ae
-function glass(k:Joiner,g:T.Group,trim:number,x:number,y:number,z:number,w:number,h:number){
+export function glass(k:Joiner,g:T.Group,trim:number,x:number,y:number,z:number,w:number,h:number){
  const pane=new T.Mesh(new T.BoxGeometry(w,h,.06));pane.position.set(x,y,z);litGlass(pane,glow,.12,1);g.add(pane)
  for(const s of [-1,1]){k.box(trim,x+s*(w/2+.04),y,z+.03,.09,h+.18,.12);k.box(trim,x,y+s*(h/2+.04),z+.03,w+.18,.09,.12)}
  k.box(trim,x,y,z+.045,.045,h,.04);k.box(trim,x,y,z+.045,w,.045,.04)
 }
-function door(k:Joiner,c:number,x:number,z:number,trim:number,w=.92){
+export function door(k:Joiner,c:number,x:number,z:number,trim:number,w=.92){
  k.box(trim,x,1.12,z,w+.22,1.95,.12);k.box(c,x,1.08,z+.06,w,1.8,.09);k.ball(0xf0c04f,x+w*.33,1.02,z+.13,.05)
  k.box(0xe2d3b4,x,.1,z+.42,w+.5,.18,.72);for(let i=0;i<4;i++)k.box(i%2?0xe6d1ab:0xd2b48c,x+(i%2?.08:-.08),.02,z+1+i*.46,.8,.05,.36,{ry:(i%3-1)*.1},.05)
 }
-const houses:Record<NewcomerId,(k:Joiner,g:T.Group)=>void>={
+const houses:Record<HomeId,(k:Joiner,g:T.Group)=>void>={
  // A pink town house with a roof terrace always ready for a toast.
  jinju(k,g){
   const pink=0xffc4dd,teal=0x4a8a96
@@ -79,6 +81,7 @@ const houses:Record<NewcomerId,(k:Joiner,g:T.Group)=>void>={
   k.woodpile(0x9b6240,0xe9bd84,-2.3,.1,Math.PI/2);k.pot(0xc9784e,0x4d9450,0xffc55f,-1.9,1.8,1.3)
   lamps(g,0xffdf9a,[[-.86,1.95,1.55]],.1,.35,1.7)
   wallSign(g,'태영이네',1.35,.38,-.2,2.2,2.2,['#fff1d8','#8a5c2c','#4d3320'])
- }
+ },
+ seoyeon:seoyeonHouse,...friendHouses
 }
-export function clubHouses(home:T.Object3D){for(const h of clubHomes)placed(home,h,'club-home-'+h.id,311+h.id.length,houses[h.id])}
+export function clubHouses(home:T.Object3D){for(const h of allHomes)placed(home,h,'club-home-'+h.id,311+h.id.length,houses[h.id])}

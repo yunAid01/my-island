@@ -9,7 +9,7 @@ import {travelDialogue} from '../../travel-dialogue.ts'
 import {familyModel} from './people.ts'
 
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
-// 예진's family at their three counters. Each asks first: a talk, or shopping?
+// The clerks at their three counters. Each asks first: a talk, or shopping?
 export function familyClerks(home:T.Object3D){
  const chat=travelDialogue(),told:Record<ClerkId,string[]>={produce:[],orchard:[],fish:[]}
  let host:Clerk|undefined,last=-1

@@ -242,6 +242,6 @@ export function cottageHobby(root:T.Group,id:string):void{
   case 'park-pup':study(root);break
   case 'min':royal(root);break
   case 'hyoseon':seaside(root);break
-  case 'hyerin':paws(root);break;case 'jinju':case 'taeyoung':case 'beomjin':clubHobby(root,id)
+  case 'hyerin':paws(root);break;case 'jinju':case 'taeyoung':case 'beomjin':case 'seoyeon':case 'jiwon':case 'yejin':clubHobby(root,id)
  }
 }

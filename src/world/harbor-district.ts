@@ -1,3 +1,4 @@
+import {greenLanes} from './homestead/harbor-green.ts'
 // World metres. All civic sites keep their existing interaction/save identities.
 export const concertSite={x:26,z:37} as const
 export const nurserySite={x:-19,z:58} as const
@@ -37,7 +38,9 @@ export const districtLanes=[
  // Round the neighbours' terraces above the beach, and to the harbour station.
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[7.8,85.4]],
  // Doorsteps of the shops that line the high road, and Botta's market front.
- [[3.4,13.2],[-3.6,13.2]], [[3.4,16.4],[8.4,16.4]], [[3,20.2],[-4.4,20.2]], [[1.6,27],[-4.6,27]], [[-14.5,34.35],[-14.5,32.6]], [[-34.6,47.2],[-1.9,47.2]], [[1,61.2],[20,61.2]]
+ [[3.4,13.2],[-3.6,13.2]], [[3.4,16.4],[8.4,16.4]], [[3,20.2],[-4.4,20.2]], [[1.6,27],[-4.6,27]], [[-14.5,34.35],[-14.5,32.6]], [[1,61.2],[20,61.2]],
+ // Over the causeway to the friends' houses on the new lawn.
+ ...greenLanes
 ] as const
 export function districtLane(x:number,z:number,width=1.25){
  return districtLanes.some(line=>line.slice(1).some(([u,v],i)=>{

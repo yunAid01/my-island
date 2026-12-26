@@ -26,23 +26,23 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(Date.now())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
  }
  const open=()=>mine&&chat.open()
- function tick(p:T.Vector3,visible:boolean,t:number){
+ function tick(p:T.Vector3,visible:boolean,t:number,size=1){
   const dt=t-last,smooth=last>=0&&dt>0&&dt<=.3,talking=open()
   last=t
-  if(talking&&!visible)chat.close()
+  if(talking&&(!visible||size<1))chat.close()
   // While the talk lasts the walk waits, and afterwards it hurries a little.
   behind=talking&&smooth?behind+dt:smooth?Math.max(0,behind-dt*.35):talking?behind:0
   at=life.at(t-behind)
   const far=Math.hypot(p.x-at.x,p.z-at.z)
-  if(!visible||far>46){if(rig)rig.root.visible=false;return}
-  const r=model(),{root}=r,near=far<2.85,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
-  root.visible=true
+  if(!visible||far>46||!size){if(rig)rig.root.visible=false;return}
+  const r=model(),{root}=r,near=far<2.85||size<1,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
+  root.visible=true;root.scale.setScalar(size)
   root.position.set(at.x,ground('home',0,at.x,at.z)??root.position.y,at.z)
   root.rotation.y+=turnTo(root.rotation.y,talking||near?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
   r.animate(t,talking?0:at.speed,near&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
   if(!talking)everydayAct(r,at.kind,t,5,false)
   life.act(r,at,t,near,talking)
-  if(!near||talking)return
+  if(!near||talking||size<1)return
   return {far,label:life.name+' · 이야기 나누기',run:()=>greet(face)}
  }
  function finder(leave:()=>void,walkTo:Walk){
