@@ -18,6 +18,7 @@ import {snackModel} from './snack-model.ts'
 import {previewStage} from './preview-stage.ts'
 import {retailMerchandise,retailPriceSign} from './retail-merchandise.ts'
 import {joiner,slope} from './house-kit.ts'
+import {sofaRoof} from './furniture-roof.ts'
 import {litGlass} from './window-glow.ts'
 import {retailShelf,priceTag} from './retail-display.ts'
 
@@ -29,7 +30,7 @@ export function storefront(home:T.Scene,i:0|1){
  root.scale.set(1/span,1/rise,1/span)
  root.name=site.id
  const building=group(root),k=joiner(41+i)
- const roof=i?[0x3f7a68,0x376d5d,0x4d8b77]:[0xd9734c,0xc8643f,0xe5875e],stone=i?0xa9a18f:0xc48a68,plaster=i?0xe9dfc2:0xffe9c4
+ const roof=[0xd9734c,0xc8643f,0xe5875e],stone=i?0xa9a18f:0xc48a68,plaster=i?0xe9dfc2:0xffe9c4
  k.stones(stone,0,0,-.05,w*2+.18,.26,3.06,2,.42,0x5d4a42)
  // Back wall of dark boards, half-height sides and a proper post frame.
  k.within(0,0,-1.32,{},()=>k.boards(ink,.24,2.72,w,.13,.3,0x3c2a26))
@@ -45,12 +46,11 @@ export function storefront(home:T.Scene,i:0|1){
   litGlass(shape(building,lampGlass,0xffcb55,x,2.25,1.08,.085,.2,.085),0xffcb55,.12,1.3)
  }
  k.box(wood,0,2.86,.8,w*2+.5,.17,.2);k.box(wood,0,2.86,-1.3,w*2+.5,.17,.2)
- k.within(0,0,-.36,{},()=>k.gable({line:slope(1.42,i?1.05:1.3,5,.3),y:2.93,half:w+.42,fill:plaster,wall:w+.04,trim:wood,colors:roof,tile:i?'square':'round',step:.34,turn:true}))
+ if(i)sofaRoof(k,building,w)
+ else k.within(0,0,-.36,{},()=>k.gable({line:slope(1.42,1.3,5,.3),y:2.93,half:w+.42,fill:plaster,wall:w+.04,trim:wood,colors:roof,tile:'round',step:.34,turn:true}))
  k.valance(i?[0x2f6d60,0xf5e6c3]:[0xf29660,cream],0,2.8,.93,w*2+.3,i?15:11,.24)
  if(i){
-  // Workshop loft: a small gabled hoist window, and planks seasoning outside.
-  k.within(-w*.68,3.2,.1,{},()=>{k.gable({line:slope(.62,.5,3,.2),y:.62,half:.62,fill:plaster,wall:.5,trim:wood,colors:roof,tile:'square',step:.26});k.box(plaster,0,.3,0,1,.68,1);k.box(wood,0,.36,.52,.56,.6,.06);k.box(wood,0,.98,.72,.09,.09,.6);k.box(0xcbb184,0,.78,.95,.02,.34,.02);k.box(0xd49a5e,0,.55,.95,.2,.14,.16)})
-  litGlass(box(building,0xffd98a,-w*.68,3.56,.66,.42,.46,.03),0xffd98a)
+  // Planks seasoning outside.
   for(let j=0;j<5;j++)k.box([0xd9a566,0xc58d50,0xe3b87c][j%3]!,w+.2+.045*j,1.05+.06*(j%2),-.95+.28*j,.05,2.1-.12*j,.22,{rz:.1})
  }else{
   // The stack is a stout coffee cup; its steam is real chimney smoke height.
@@ -93,7 +93,7 @@ export function storefront(home:T.Scene,i:0|1){
    root.add(item.root)
   }
  }
- for(const side of [-1,1]){k.box(wood,(i?.55:0)+side*1.2,3.17,1.2,.07,.68,.06);k.box(wood,(i?.55:0)+side*1.2,2.9,1.05,.07,.07,.36)}
+ if(!i)for(const side of [-1,1]){k.box(wood,side*1.2,3.17,1.2,.07,.68,.06);k.box(wood,side*1.2,2.9,1.05,.07,.07,.36)}
  building.add(k.bake('shop-paint-'+i))
  batch(building,true)
  const kind=i?'furniture':'cafe'
@@ -110,7 +110,7 @@ export function storefront(home:T.Scene,i:0|1){
  c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
- sign.position.set(i?.55:0,3.17,1.27);root.add(sign)
+ sign.position.set(0,i?3.3:3.17,i?1.46:1.27);root.add(sign)
  return root
 }
 

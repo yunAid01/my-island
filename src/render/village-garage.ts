@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {carFront} from './garage/car-front.ts'
 import {bakePaint} from './bake-paint.ts'
 import {garageCenter} from '../world/village-garage.ts'
 import type {Vehicle} from '../world/garage.ts'
@@ -31,51 +32,6 @@ function painted(g:T.Group,name:string,lit=false){
  mesh.name=name
  mesh.castShadow=mesh.receiveShadow=!lit
  return mesh
-}
-
-// Rolled eaves with short lengths of snow clinging to the copper seams.
-function roof(g:T.Group,lights:T.Group){
- const y=(x:number)=>4.53-.086*x*x
- const cap=Array.from({length:25},(_,i):[number,number]=>[(i-12)*.3,y((i-12)*.3)])
- cut(g,teal,[[-3.6,2.77],...cap,[3.6,2.77]],3.77,.046,0,0,-.12)
- for(let i=0;i<24;i++){
-  const [a,u]=cap[i]!,[b,v]=cap[i+1]!
-  const tile=group(g,(a+b)/2,(u+v)/2,0)
-  tile.rotation.z=Math.atan2(v-u,b-a)
-  const w=Math.hypot(b-a,v-u)+.022
-  block(tile,i%2?teal:0x26898b,0,0,0,w,.169,4.34)
-  if(i%3===0)block(tile,brass,-w/2,.085,0,.062,.063,4.395)
-  block(tile,snow,0,.156,-.066,w+.029,.164+.029*Math.sin(i*2.6),4.08+.184*Math.cos(i))
-  block(tile,cream,0,-.022,2.183,w,.164,.087)
- }
- // Two courses of mismatched brickwork frame the deep service bay.
- for(const s of sides){
-  block(g,brick,3*s,1.52,0,1.12,3.027,3.94)
-  block(g,ink,2.425*s,1.51,1.674,.186,3,.4)
-  for(let i=0;i<11;i++){
-   const h=.37+i*.254
-   const joint=i%2?.33:.68
-   for(const [a,b] of [[0,joint],[joint,1]] as const)
-    block(g,(i+(a?1:0))%3?clay:0xc7623e,s*(2.526+(a+b)*.504),h,1.986,b-a-.021,.225,.059)
-   for(let k=0;k<5;k++)
-    block(g,(i+k)%3?clay:brick,3.562*s,h,-1.574+k*.79,.07,.226,.76)
-  }
-  const window=group(g,3.613*s,1.805,-.227)
-  window.rotation.y=s*pi/2
-  block(window,ink,0,0,0,2.28,1.47,.101)
-  for(const i of [-1,0,1])for(const j of sides)
-   block(window,i===0?0xffd998:0x98d8da,i*.66,j*.31,.064,.591,.555,.06)
-  block(window,cream,0,-.737,.081,2.38,.122,.172)
-  block(g,brass,s*2.932,2.594,2.134,.08,.357,.35)
-  block(lights,0xffe992,s*2.932,2.51,2.225,.249,.367,.218)
-  for(const j of sides)block(g,ink,2.932*s,2.51+j*.212,2.216,.373,.084,.328)
- }
- const cable=Array.from({length:19},(_,i)=>{
-  const x=(i-9)*.36
-  return [x,y(x)-.151,2.18]
- })
- wire(g,ink,.023,cable)
- cable.forEach(([x,y],i)=>shape(lights,gem,[0xffb982,0xaef9de,0xff777d][i%3]!,x!,y!-.067,2.23,.064,.086,.065))
 }
 
 function badge(g:T.Group){
@@ -119,16 +75,6 @@ function pump(g:T.Group,light:T.Group){
  for(const s of sides)block(g,cream,x+s*.239,.72,z+.223,.029,.607,.032)
  wire(g,ink,.039,[[x-.23,1.49,z],[x-.51,1.381,z],[x-.651,.42,z],[x-.493,.342,z],[x-.414,1.021,z]])
  block(g,iron,x-.402,1.082,z,.119,.33,.141).rotation.z=-.36
- // Side-mounted spare tyre with an inset hub and individually cut treads.
- const wheel=group(g,-x,.943,z-.138)
- for(let k=0;k<20;k++){
-  const a=k*pi/10
-  block(wheel,iron,.481*Math.cos(a),.481*Math.sin(a),0,.121,.13,.279).rotation.z=a
- }
- shape(wheel,hoop,ink,0,0,.016,.403,.403,1.155)
- shape(wheel,hoop,brass,0,0,.103,.274,.274,.49)
- for(let k=0;k<4;k++)block(wheel,cream,0,0,.114,.05,.459,.028).rotation.z=k*pi/4
- shape(wheel,gem,ink,0,0,.151,.13,.13,.093)
 }
 function bay(g:T.Group,light:T.Group){
  block(g,iron,0,.039,0,7.391,.231,4.269)
@@ -183,8 +129,9 @@ export function villageGarage(home:T.Scene){
  root.scale.set(1/span,1/rise,1/span)
  root.name='village-garage'
  const shell=new T.Group(),light=new T.Group(),sign=new T.Group()
- roof(shell,light);bay(shell,light);pump(shell,light);badge(sign)
- root.add(painted(shell,'garage-workshop'),painted(light,'garage-lights',true),painted(sign,'차고'))
+ bay(shell,light);pump(shell,light);badge(sign)
+ const face=carFront(light,'garage-car')
+ root.add(painted(shell,'garage-workshop'),face,painted(light,'garage-lights',true),painted(sign,'차고'))
  const roll=shutter(root)
  roll(0)
  const display=group(root,0,.172,0)

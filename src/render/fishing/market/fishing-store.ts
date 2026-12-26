@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {box,group,shape,batch} from '../../toys.ts'
-import {joiner,slope} from '../../house-kit.ts'
+import {joiner} from '../../house-kit.ts'
+import {bigCatch,boatRoof} from './boat-roof.ts'
 import {litGlass} from '../../window-glow.ts'
 import {atelierMesh} from '../../atelier.ts'
 import {retailShelf,priceTag} from '../../retail-display.ts'
@@ -32,7 +33,7 @@ export function fishingStoreExterior(home:T.Object3D){
  k.clapboard(0xf3e3c0,.06,2.6,1.94,1.05,10,0xa89570)
  for(const s of [-1,1])for(const z of [-1.04,1.04])k.box(post,s*1.92,1.36,z,.17,2.72,.17)
  k.box(post,0,2.7,0,4.16,.15,2.36)
- k.within(0,0,0,{},()=>k.gable({line:slope(1.5,1.12,6,.35),y:2.74,half:2.26,fill:0xe6d3ab,wall:1.92,trim:cream,colors:[0x33777a,0x2b686c,0x428a8b],tile:'round',step:.33,turn:true}))
+ boatRoof(k,2.76)
  for(const s of [-1,1]){
   for(const e of [-1,1])k.box(post,s*1.27+e*.5,1.43,1.1,.1,1.16,.14)
   k.box(post,s*1.27,2.0,1.11,1.2,.1,.2);k.box(post,s*1.27,.8,1.2,1.24,.09,.3)
@@ -48,13 +49,7 @@ export function fishingStoreExterior(home:T.Object3D){
  k.pole(cream,0,1.62,1.16,.31,.03,{rx:Math.PI/2});litGlass(shape(g,cylinder,0x82babb,0,1.62,1.185,.25,.02,.25),0xffe3a1,.1,.9).rotation.x=Math.PI/2
  for(const e of [-1,1])k.box(post,e*1.1,2.98,1.58,.07,.62,.1);
  k.ball(brass,.4,1.02,1.19,.065);k.box(oak,0,.08,1.24,1.44,.15,.34)
- // A carved fish swims over the ridge; the trade shows from the pier.
- k.within(0,4.2,.05,{rz:.06},()=>{
-  for(const e of [-1,1])k.pole(post,e*.42,-.32,0,.035,.5)
-  const body=new T.SphereGeometry(1,16,9);body.scale(.86,.34,.2);k.put(body,0xe98a52,0,0,0,undefined,0,p=>p.y<-.06?1.25:.92+.1*Math.sin(p.x*16));body.dispose()
-  for(const e of [-1,1])k.ball(0xd06b3c,-1.02,e*.17,0,.27,.1,.07,{rz:-e*.75})
-  k.ball(0xd06b3c,.05,.36,0,.3,.13,.05,{rz:-.2});k.ball(0xfff6e0,.55,.07,.17,.085,.085,.05);k.ball(0x2c2a35,.57,.07,.215,.04,.045,.02)
- })
+ bigCatch(k)
  // Nets dry on one end wall; oars, rings and a bait barrel fill the other.
  k.within(1.99,0,0,{ry:Math.PI/2},()=>{for(let j=-3;j<=3;j++){k.box(rope,j*.24,1.5,.03,.022,1.1,.022,{rz:.42});k.box(rope,j*.24,1.5,.05,.022,1.1,.022,{rz:-.42})}for(let j=0;j<5;j++)k.ball(j%2?0xe35c48:0xf5e6c3,-.8+j*.4,.94,.07,.08)})
  for(const e of [0,1])k.within(-2.06,1.25,-.5+e*.3,{rx:.06*(e?1:-1)},()=>{k.pole(oak,0,0,0,.03,2.1);k.box(e?0xe35c48:teal,0,-.86,0,.05,.55,.17)})
