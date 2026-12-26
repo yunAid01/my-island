@@ -63,6 +63,8 @@ export const interiors={
   stand('keeper','물결에게 말 걸기',-5.7,1.5,.95,.85)]},
  market:{name:'수산시장',keeper:'파도',x:5,z:3.9,stands:[
   bar('keeper','생선 팔기',0,-1,-3.9,2.55),stand('tank',undefined,-4.1,-.2,.5,1.2),stand('crates',undefined,4.1,-.2,.5,1.1)]},
+ flowers:{name:'송이송이 꽃집',keeper:'송이',x:5,z:3.9,stands:[
+  bar('keeper','송이에게 말 걸기',0,-1.55,-3.9,1.3),stand('display',undefined,-3.6,-.5,.58,1.55),stand('display',undefined,3.6,-.5,.58,1.55)]},
  exchange:{name:'꾸익 거래소',keeper:'셈이',x:9.2,z:7.2,stands:[
   bar('keeper','셈이에게 주식 물어보기',0,-4.7,-7.2,2.1),
   stand('news','섬 신문 읽기',-5.6,2.6,.62,.5),stand('desk','시세 보기',5.4,2.4,.75,.62),

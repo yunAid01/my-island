@@ -6,6 +6,7 @@ import {contactShade} from '../../daylight.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 import {everydayAct} from './everyday-act.ts'
+import {residentCanRest} from '../../../world/residents/life/resident-rail.ts'
 
 type Rig=ReturnType<typeof neighborModel>
 type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number}
@@ -38,11 +39,11 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   const r=model(),{root}=r,near=far<2.85||size<1,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
   root.visible=true;root.scale.setScalar(size)
   root.position.set(at.x,ground('home',0,at.x,at.z)??root.position.y,at.z)
-  root.rotation.y+=turnTo(root.rotation.y,talking||near?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
-  r.animate(t,talking?0:at.speed,near&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
+  root.rotation.y+=turnTo(root.rotation.y,talking||near&&at.speed<.05?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
+  r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
   if(!talking)everydayAct(r,at.kind,t,5,false)
   life.act(r,at,t,near,talking)
-  if(!near||talking||size<1)return
+  if(!near||talking||size<1||!residentCanRest(at.x,at.z))return
   return {far,label:life.name+' · 이야기 나누기',run:()=>greet(face)}
  }
  function finder(leave:()=>void,walkTo:Walk){

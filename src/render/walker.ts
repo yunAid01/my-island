@@ -36,7 +36,7 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  }
  for(const s of [-1,1]){
   const ear=group(head,s*(fox?.291:tiger?.326:.427),fox?.247:tiger?.262:.075,0)
-  ears.push(ear)
+  ear.name='pet-ear';ears.push(ear)
   if(fox){
    shape(ear,petForms.prick,fur,0,0,0)
    shape(ear,petForms.prick,0xffb087,0,.04,.068,.62,.66,.59)
@@ -72,18 +72,18 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
  const ordinary=[shirt,tail,...ears,...arms]
  type Suit=ReturnType<typeof fleece>
  const suits:Partial<Record<Suit['style'],Suit>>={}
- let worn:Suit|undefined,clock=0
+ let worn:Suit|undefined,clock=0,tucked=false
  // Only Boksul has a special wool expression. All other faces keep their
  // own markings, shading and blink textures whichever hood is on.
  const woolFace=()=>pink&&worn?.style==='sheep'
  function dress(look:'base'|'pajamas'|Suit['style']){
   if(!dressable)return
   const paw=pink?0xfffefa:toe
-  const next=look==='base'||look==='pajamas'?undefined:(suits[look]??=fleece(head,body,look,paw))
+  const next=look==='base'||look==='pajamas'?undefined:(suits[look]??=fleece(head,body,look,paw,kind))
   if(worn===next)return
   if(worn)for(const part of worn.pieces)part.visible=false
   worn=next
-  for(const part of ordinary)part.visible=!worn
+  for(const part of ordinary)part.visible=!worn;for(const ear of ears)ear.visible=!worn&&!tucked
   if(worn)for(const part of worn.pieces)part.visible=true
   head.position.y=worn?.464:.39
   blink(clock,woolFace())
@@ -172,5 +172,5 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   plume.rotation.set(.19*lag,.28*Math.sin(wag-.62),-.24*Math.sin(wag-.76))
  }
  move(0,0,0)
- return {root,move,dress,rig:{head,body,arms}}
+ return {root,move,dress,rig:{head,body,arms,coverEars:(covered:boolean)=>{tucked=covered&&(tiger||fox);for(const ear of ears)ear.visible=!worn&&!tucked}}}
 }

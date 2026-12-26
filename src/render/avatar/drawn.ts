@@ -9,6 +9,7 @@ import {clubFace,clubModel,members} from '../residents/club/model.ts'
 import {familyFace} from '../residents/family/ink.ts'
 import {sisterFace} from '../residents/sister/ink.ts'
 import {sisterModel} from '../residents/sister/model.ts'
+import {hairPart} from '../neighbor-model.ts'
 
 // Everyone 예진 drew, as a face and clothes the player can put on. The person is
 // modelled exactly as they stand in their village; then only the head and what
@@ -47,10 +48,16 @@ export function drawnLook(key:DrawnAvatar){
  // The clothes are everything pressed straight onto the body; arms, legs and
  // whatever the hands were holding are groups and stay behind.
  for(const part of [...body.children])if(part instanceof T.Mesh&&part.name!=='sister-twinkle')shirt.add(part)
- shirt.scale.set(1.42,1,1.36)
+ if(!['jinju','taeyoung','beomjin','seoyeon','park','seo','jjun'].includes(key))shirt.scale.set(1.42,1,1.36)
  skull.position.y-=1.45
  skull.rotation.set(0,0,0)
  head.add(skull);head.scale.setScalar(1.05)
+ // The snow resident has a removable fur hood. A short underlay with ears
+ // appears only under a purchased/travel hat; the authored hood is restored.
+ if(key==='ice-2'){
+  const underlay=new T.Group();underlay.name='avatar-hood-underlay';underlay.visible=false;skull.add(underlay)
+  hairPart(underlay,{hair:'short',hairColor:0x5d4937,prop:'avatar-ice-2',top:color})
+ }
  return {head,shirt,key,color,pose(t:number,wave:boolean,lag:number){
   face.material=wave?faces.talk:t%4.15<.124?faces.shut:faces.open
   if(hair?.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.11*Math.sin(2.6*t)

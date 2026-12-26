@@ -41,12 +41,13 @@ function gatesOn(path:Path){
  return found
 }
 const room=4.6
-export function journey(path:Path,start:number,back=false):Journey{
+export function journey(path:Path,start:number,back=false,pace=walkPace,limitPace=false):Journey{
  const stretches:Stretch[]=[]
  let from=0,clock=0
- const go=(to:number)=>{const time=(to-from)/walkPace;stretches.push({from,to,start:clock,time});clock+=time;from=to}
+ const travel=(d:number)=>{const base=d/pace;return base+(limitPace?Math.min(2,base*.25):0)}
+ const go=(to:number)=>{const time=travel(to-from);stretches.push({from,to,start:clock,time});clock+=time;from=to}
  for(const {gate,d} of gatesOn(path).map(g=>({gate:g.gate,d:back?path.total-g.d:g.d})).sort((a,b)=>a.d-b.d)){
-  const stop=d-room,arrive=clock+(stop-from)/walkPace,clear=(at:number)=>Array.from({length:14},(_,k)=>gateShut(gate,start+at+k*.5)).every(v=>v===0)
+  const stop=d-room,arrive=clock+travel(stop-from),clear=(at:number)=>Array.from({length:Math.ceil(Math.max(7,2*room/pace+2)*2)},(_,k)=>gateShut(gate,start+at+k*.5)).every(v=>v===0)
   if(stop<=from||clear(arrive))continue
   go(stop)
   for(let wait=0;wait<45&&!clear(clock);wait++)clock++

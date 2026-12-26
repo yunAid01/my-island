@@ -17,6 +17,7 @@ import {animalFigure} from './animal-crew.ts'
 import {fishingGoods,rodSample} from './fishing-store.ts'
 import {shopRoom,priceCards,wallSign,type Kit} from './shop-room.ts'
 import {looks} from './shop-looks.ts'
+import {floristScene} from './market-square/florist-room.ts'
 import {joiner} from './house-kit.ts'
 
 export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number)=>void,aim?:(z:number)=>number,refresh?:()=>void}
@@ -274,5 +275,5 @@ function market(stock:ShopStock):ShopScene{
  return {scene,light,refresh,tick(t){clerk(t);swim.forEach((g,i)=>{const a=t*(.5+.12*i)+i*2.1;g.position.z=-.2+.72*Math.sin(a);g.position.y=.95+i*.16+.03*Math.sin(t*2+i);g.rotation.y=Math.cos(a)>0?Math.PI/2:-Math.PI/2})}}
 }
 export function shopScene(key:CoreShop,stock:ShopStock):ShopScene{
- return {fishing,cafe,furniture,tailor,supplies,garage,boats,market:()=>market(stock)}[key]()
+ return {fishing,cafe,furniture,tailor,supplies,garage,boats,flowers:floristScene,market:()=>market(stock)}[key]()
 }

@@ -349,7 +349,7 @@ const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,na
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
  mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),garden:item=>newTown.ready()?.desk.garden(item),insectarium:item=>newTown.ready()?.desk.insectarium(item),
- fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,boats:boats.show,
+ fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,flowers:()=>studio.markets.show('flowers'),boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
  furniture:item=>street.open(1,Number(item)||0),
  tailor:item=>tailor.show(false,Number(item)||undefined),

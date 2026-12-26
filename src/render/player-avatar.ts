@@ -8,6 +8,7 @@ import {batch,box} from './toys.ts'
 import {readLook} from '../world/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
 import {tailored} from './tailoring.ts'
+import {releaseHatLayers,syncHatLayers} from './avatar/hat-layers.ts'
 
 export function avatarChoices(){
  const keys:(Avatar|undefined)[]=[]
@@ -48,8 +49,10 @@ const active=new WeakMap<T.Object3D,Look>()
 const originals=new Set(['portrait-knot','part','bangs','ear','face','guest-headwear'])
 const closet=new WeakMap<T.Object3D,Map<Avatar,Look>>()
 const waiting=new WeakMap<T.Object3D,string|undefined>()
+const previousLook=new WeakMap<T.Object3D,string|undefined>()
 // A look is a character, with or without a cut from the barber ('hyerin/bob-mint').
 export function applyAvatar(root:T.Group,look?:string){
+ if(previousLook.get(root)!==look){releaseHatLayers(root);previousLook.set(root,look)}
  const {avatar,hair}=readLook(look),key=validAvatar(avatar)?avatar:undefined
  if(key&&isDrawn(key)&&!drawnHere()){
   if(waiting.get(root)!==look){waiting.set(root,look);void drawnReady.then(()=>{if(drawnHere()&&waiting.get(root)===look)applyAvatar(root,look)})}
@@ -60,6 +63,7 @@ export function applyAvatar(root:T.Group,look?:string){
 function wearAvatar(root:T.Group,next?:Avatar){
  const old=active.get(root)
  if(old?.key===next)return
+ releaseHatLayers(root)
  old?.head.removeFromParent()
  old?.shirt.removeFromParent()
  active.delete(root)
@@ -79,6 +83,8 @@ export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:n
  if(!current){hatOff(head);return}
  const guest=head.children.find(part=>part.name==='guest-headwear')
  if(guest)guest.visible=false
+ const hats=head.children.filter(p=>(p.name==='boutique-hat'||p.name==='travel-hat')&&p.visible)
+ syncHatLayers(root,current.head,hats.length>0,hats.some(p=>p.userData.coversEars))
  current.shirt.visible=!covered
  current.pose(t,wave,lag)
  return current.color

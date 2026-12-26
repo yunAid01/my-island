@@ -15,11 +15,12 @@ import {tailorBlocked} from '../../tailor-shop.ts'
 import {garageBlocked} from '../../village-garage.ts'
 import {nurseryBlocked} from '../../boksul-yard.ts'
 import {mailboxBlocked} from '../../mailbox.ts'
-import {clubBlocked} from '../club/homes.ts'
-import {squareBlocked} from '../../farming/produce-market.ts'
-import {flowerShopBlocked} from '../../flower-shop.ts'
+import {townBlocked} from '../../new-town.ts'
 
 // Where neighbours may set foot, and how a walk along a checked route goes.
+const solid=(x:number,z:number)=>townBlocked(x,z)||bottaBlocked(x,z)||stageBlocked(x,z)||streetBlocked(x,z)||
+ barbecueBlocked(x,z)||fishMarketBlocked(x,z)||fishingStoreBlocked(x,z)||stationBlocked(x,z)||tailorBlocked(x,z)||
+ garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,true)
 export const teaTable={x:-8,z:5.7}
 export const teaSeats=[{x:-9.55,z:5.7},{x:-8,z:7.25},{x:-6.45,z:5.7}] as const
 export type Point={x:number,z:number}
@@ -29,14 +30,20 @@ export function pass(x:number,z:number){
  return ground('home',0,x,z)!==null&&!depthAt('home',x,z)&&
  homeLots.every(([a,b],i)=>i>2||Math.abs(x-a)>2.6||Math.abs(z-b)>2.6)&&!homeSolid(x,z,.6)&&
  [...places,...trees].every(([a,b])=>Math.hypot(x-a*span,z-b*span)>2.2)&&
- Math.hypot(x-plazaTree.x,z-plazaTree.z)>1.8&&Math.hypot(x-teaTable.x,z-teaTable.z)>1.05
+ Math.hypot(x-plazaTree.x,z-plazaTree.z)>1.8&&Math.hypot(x-teaTable.x,z-teaTable.z)>1.05&&
+ walkingGround('home',0,x,z)!==null&&!solid(x,z)
 }
 export const returnToLife=(start:Point,target:Point)=>route(start,target,pass)
 export function excursionPass(x:number,z:number){
- return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
- !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!streetBlocked(x,z)&&!barbecueBlocked(x,z)&&
- !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
- !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)&&!clubBlocked(x,z)&&!squareBlocked(x,z)&&!flowerShopBlocked(x,z)
+ return pass(x,z)&&!teaBlocked(x,z)
+}
+// The pathfinder samples chords; keep a modest buffer around solid corners,
+// without expanding the whole map or repeating terrain-height queries.
+export function wanderPass(x:number,z:number){
+ if(!excursionPass(x,z)||solid(x-.16,z)||solid(x+.16,z)||solid(x,z-.16)||solid(x,z+.16))return false
+ // The reclaimed harbor lawn has a narrow shore ribbon, so also stay
+ // away from the lip there (rather than expanding every ground query).
+ return x<16||z<75||[-.16,.16].every(d=>walkingGround('home',0,x+d,z)!==null&&walkingGround('home',0,x,z+d)!==null)
 }
 export type Path={points:Point[],lengths:number[],total:number}
 export function along(path:Path,u:number,reverse:boolean){

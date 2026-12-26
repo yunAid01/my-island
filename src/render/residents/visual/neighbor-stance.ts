@@ -2,15 +2,19 @@ import * as T from 'three'
 import {porchGesture,type LineCue} from '../../../world/residents/life/porch.ts'
 import {villagerMotion} from '../../../world/residents/life/villager-motion.ts'
 import {followProps} from './neighbor-props.ts'
+import {fitHomeBody} from './home-proportions.ts'
+import {homeFootWidth,homeAnkle,sturdyShoes} from './sturdy-shoes.ts'
 
 // How a neighbour walks, waves, sits down and naps, whoever drew them.
 type Limb={arm:T.Group,hand:T.Group,leg?:T.Group|undefined,sole:T.Object3D,side:number}
-type Parts={root:T.Group,body:T.Group,head:T.Group,pair:readonly Limb[],seed:number,prop:string,hair?:T.Mesh,face:T.Mesh,headY?:number,
+type Parts={root:T.Group,body:T.Group,head:T.Group,pair:readonly Limb[],seed:number,prop:string,hair?:T.Mesh,face:T.Mesh,headY?:number,sturdy?:boolean,
  open:T.Material,blink:T.Material,speech:T.Material}
-export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,blink,speech,headY=1.45}:Parts){
+export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,blink,speech,headY=1.45,sturdy=false}:Parts){
  // Nobody sinks through a long hem when they sit down.
  const low=pair.some(p=>p.leg)?1:.45
- const motion=villagerMotion(.116,.31,seed)
+ const width=sturdy?homeFootWidth:.116,ankle=sturdy?homeAnkle:.113
+ if(sturdy){sturdyShoes(pair);fitHomeBody(body)}
+ const motion=villagerMotion(width,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
  const carries=prop==='party'||prop==='camera'||prop==='phone'
  function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
@@ -32,8 +36,8 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
    sole.rotation.set(0,foot.turn,0)
    // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
    if(leg){
-   leg.position.set(.116*side+shift,.421-drop-act.dip,.012*side*stride)
-   shin.set(foot.x-leg.position.x,foot.lift+.113-leg.position.y,foot.z-leg.position.z)
+   leg.position.set(width*side+shift,.421-drop-act.dip,.012*side*stride)
+   shin.set(foot.x-leg.position.x,foot.lift+ankle-leg.position.y,foot.z-leg.position.z)
    leg.scale.y=shin.length()/.308
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
    }
@@ -49,10 +53,10 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
  function sit(){
   body.position.y=-.19*low
   for(const {leg,sole,side} of pair){
-   sole.position.set(side*.13,0,.25)
+   sole.position.set(side*(width+.014),0,.25)
    if(!leg)continue
-   leg.position.set(side*.116,.245,-.03)
-   shin.set(sole.position.x-leg.position.x,.113-leg.position.y,sole.position.z-leg.position.z)
+   leg.position.set(side*width,.245,-.03)
+   shin.set(sole.position.x-leg.position.x,ankle-leg.position.y,sole.position.z-leg.position.z)
    leg.scale.y=shin.length()/.308
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
   }
@@ -63,9 +67,9 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
   body.position.y=-.33*low+.008*breath
   body.rotation.x=-.13
   for(const {leg,sole,side} of pair){
-   sole.position.set(side*.2,.13,.44);sole.rotation.x=-1.15
+   sole.position.set(side*(width+.084),.13,.44);sole.rotation.x=-1.15
    if(!leg)continue
-   leg.position.set(side*.12,.1,.02)
+   leg.position.set(side*(width+.004),.1,.02)
    shin.set(sole.position.x-leg.position.x,.02,sole.position.z-leg.position.z)
    leg.scale.y=shin.length()/.308
    leg.quaternion.setFromUnitVectors(down,shin.normalize())

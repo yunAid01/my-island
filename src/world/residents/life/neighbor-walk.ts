@@ -2,7 +2,7 @@ import {ground} from '../../journey.ts'
 
 // Everyone spends the day round the big square, where the four players meet,
 // and goes home to the harbour or an island of their own.
-const corners=[[-9.6,-.6],[7.2,1.6],[7.8,-3.6],[-10.6,-7.8],[9.4,-9.4]] as const
+const corners=[[-9.6,.6],[7.2,1.6],[7.8,-3.6],[-10.6,-7.8],[9.4,-9.4]] as const
 const addresses=['부두 옆 초록 지붕','부두 옆 빨간 지붕','부두 옆 청록 지붕','북서쪽 분홍 지붕','북동쪽 연두 지붕']
 export const lanes=corners.map(([x,z],i)=>({
  place:addresses[i]!,x,z,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i

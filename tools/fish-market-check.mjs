@@ -40,18 +40,17 @@ try{
    await page.click('#use');await page.locator(selector+'[open]').waitFor({timeout:30000})
   }
   await place(fishMarketDoor);await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('수산시장'))
-  // Walk in, up to the counter, and ask the keeper.
+  // The seafood counter opens right outside, without a room transition.
   const market=async()=>{
-   await page.locator('#use:visible').waitFor();await page.click('#use');await page.waitForSelector('#game[data-shop=market]')
-   await page.keyboard.down('ArrowUp')
-   try{await page.waitForFunction(()=>!document.querySelector('#use').hidden&&document.querySelector('#use').textContent.includes('생선 팔기'))}finally{await page.keyboard.up('ArrowUp')}
    await use('#fishBook')
+   assert.equal(await page.locator('#game.shop-open').count(),0)
+   assert.equal(await page.locator('#fishBook nav button').count(),1)
   }
   await page.screenshot({path:'.local-only/fish-market-'+width+'.png'})
   await market();assert.ok(await page.locator('#sellFish').isVisible())
   await page.screenshot({path:'.local-only/fish-market-cart-'+width+'.png'})
   await page.evaluate(()=>document.querySelector('#fishBook').close())
-  await page.click('#shopExit');await place(barbecueSpot);await use('#barbecueMenu')
+  await place(barbecueSpot);await use('#barbecueMenu')
   assert.equal(await page.locator('#grillFishSelect').inputValue(),name)
   await page.screenshot({path:'.local-only/fish-grill-choice-'+width+'.png'})
   await page.click('#grillFish')

@@ -53,6 +53,9 @@ type KeyboardContext={
  active:0|1,notice:(text:string)=>void,action:InteractionAction|undefined,leap:()=>void,greet:()=>void,swap:()=>void
 }
 
+const indoorInput=(e:KeyboardEvent)=>e.defaultPrevented||e.isComposing||
+ !!(e.target as HTMLElement|null)?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),#shopExit,#roomLeave')||!!document.querySelector('dialog[open]')
+
 // Read current state only at the key event. Preserve modal priority and repeat handling.
 export function islandKeyboard(read:()=>KeyboardContext){
  return (e:KeyboardEvent)=>{
@@ -68,7 +71,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(gearShop.inside()){
-   if(document.querySelector('dialog[open]')||chat.key(e))return
+   if(indoorInput(e)||chat.key(e))return
    if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')gearShop.exit();else gearShop.use()}}else movement.press(e.code)
    return
   }
@@ -80,6 +83,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(room.inside()){
+   if(indoorInput(e))return
    if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')room.exit();else room.use()}}
    else movement.press(e.code)
    return

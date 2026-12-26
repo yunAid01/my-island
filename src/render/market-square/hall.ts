@@ -1,12 +1,12 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import {slope,type Joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
 import {arch,lamps} from '../grand-station/kit.ts'
 
-export type Look={wall:number,post:number,trim:number,roof:readonly [number,number],glass:number,floor:number,lamp:number}
-// Both markets are open halls of one size: a back wall, a vaulted striped
-// roof on six posts and a scalloped awning over the counters.
-export function marketHall(k:Joiner,g:T.Group,{wall,post,trim,roof,glass,floor,lamp}:Look){
+export type Look={wall:number,post:number,trim:number,roof:readonly [number,number],glass:number,floor:number,lamp:number,shape?:'gable'}
+// Each market has a supported roof on six posts and an open counter;
+// the seafood vault and agricultural gable have distinct silhouettes.
+export function marketHall(k:Joiner,g:T.Group,{wall,post,trim,roof,glass,floor,lamp,shape}:Look){
  k.stones(floor,0,0,0,7.1,.24,4,1,.7,0x7d766c)
  k.within(0,0,-1.8,{},()=>{k.box(wall,0,1.6,0,6.9,2.75,.18);for(let i=-5;i<=5;i++)k.box(trim,i*.62,1.6,.1,.05,2.7,.04)})
  for(const s of [-1,1]){
@@ -16,6 +16,7 @@ export function marketHall(k:Joiner,g:T.Group,{wall,post,trim,roof,glass,floor,l
  }
  k.box(post,0,3.12,1.8,7,.24,.24);k.box(post,0,3.12,-1.8,7,.24,.24)
  // The vault: staves of alternating colour bent over the hall.
+ if(shape==='gable')k.gable({line:slope(3.72,1.42,6,.3),y:3.2,half:2.25,fill:wall,wall:1.9,trim,colors:[roof[0],0x79ac61,0x4f8d4c],tile:'round',step:.34});else{
  const n=11,rx=3.72,ry=1.42
  for(let i=0;i<n;i++){
   const a=(i+.5)/n*Math.PI,slant=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a)),size=Math.hypot(rx*Math.sin(a),ry*Math.cos(a))*Math.PI/n
@@ -25,6 +26,7 @@ export function marketHall(k:Joiner,g:T.Group,{wall,post,trim,roof,glass,floor,l
   const cut=new T.Shape();cut.moveTo(-3.55,0);for(let i=0;i<=20;i++){const a=Math.PI-i/20*Math.PI;cut.lineTo(3.55*Math.cos(a),1.3*Math.sin(a))}
   const m=new T.Mesh(new T.ShapeGeometry(cut));m.position.set(0,3.2,z);if(z<0)m.rotation.y=Math.PI;litGlass(m,glass,.12,1);g.add(m)
   k.within(0,3.2,z,{},()=>{for(let i=1;i<12;i++){const a=i/12*Math.PI;k.box(trim,1.78*Math.cos(a),.65*Math.sin(a),.02,Math.hypot(3.5*Math.cos(a),1.28*Math.sin(a)),.05,.06,{rz:Math.atan2(1.28*Math.sin(a),3.5*Math.cos(a))})};arch(k,trim,0,0,.02,.62,.1,12)})
+ }
  }
  k.valance([roof[0],roof[1]],0,3.06,2.36,7.2,18,.42);k.box(trim,0,3.1,2.36,7.3,.1,.1)
  for(let j=0;j<18;j++)k.box(roof[j%2]!,-3.4+j*.4,3.2,2.1,.4,.05,.62,{rx:.18},.02)

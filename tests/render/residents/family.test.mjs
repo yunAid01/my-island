@@ -20,3 +20,26 @@ test('every flower piece fits its square and rests on the ground',()=>{
   assert.ok(size.x<2.3&&size.z<2.3&&size.y<2.8,kind+' '+size.toArray())
  }
 })
+
+test('family tailoring keeps merchandise unscaled and equips the same garments for selectable portraits',async()=>{
+ const {drawnLook}=await import('../../../src/render/avatar/drawn.ts')
+ for(const [id,key] of [['produce','park'],['orchard','seo'],['fish','jjun']]){
+  const live=familyModel(new T.Group(),id),clean=familyModel(new T.Group(),id,false)
+  const prop=live.model.getObjectByName('clerk-prop')
+  assert.ok(prop.geometry.attributes.position.count>0)
+  assert.deepEqual(prop.scale.toArray(),[1,1,1])
+  assert.equal(clean.model.getObjectByName('clerk-prop'),undefined)
+  const garment=live.model.getObjectByName('folk-outfit'),plain=clean.model.getObjectByName('folk-outfit')
+  assert.deepEqual(garment.scale.toArray(),[1.42,1,1.36])
+  assert.deepEqual(garment.scale.toArray(),plain.scale.toArray())
+  live.animate(0,0,0,0,0,false);live.model.updateMatrixWorld(true)
+  for(const name of ['sole-l','sole-r']){
+   const shoe=live.model.getObjectByName(name),box=new T.Box3().setFromObject(shoe)
+   assert.ok(box.getSize(new T.Vector3()).x>.24&&Math.abs(box.min.y)<.025)
+  }
+  const portrait=drawnLook(key)
+  assert.deepEqual(portrait.shirt.scale.toArray(),[1,1,1])
+  assert.ok(portrait.shirt.children.some(part=>part.name==='folk-outfit'&&part.scale.x===1.42))
+  assert.equal(portrait.shirt.getObjectByName('clerk-prop'),undefined)
+ }
+})

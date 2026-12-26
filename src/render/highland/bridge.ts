@@ -16,8 +16,8 @@ const glow=poolMaterial(0xffc46b,0)
 const y=(x:number)=>L+archY(x)
 function arches(k:Joiner){
  const side=new T.Shape(),wide=half+.42,bay=long/bays,r=bay/2-1.15,spring=.6,tall=4.7
- side.moveTo(0,feet);side.lineTo(0,L-.3)
- for(let i=1;i<=30;i++)side.lineTo(long*i/30,y(from+long*i/30)-.3)
+ side.moveTo(0,feet);side.lineTo(0,L-.18)
+ for(let i=1;i<=30;i++)side.lineTo(long*i/30,y(from+long*i/30)-.18)
  side.lineTo(long,feet)
  for(let i=bays-1;i>=0;i--){const c=(i+.5)*bay;side.lineTo(c+r,feet);side.lineTo(c+r,spring);side.absellipse(c,spring,r,tall,0,Math.PI,false,0);side.lineTo(c-r,feet)}
  side.closePath()

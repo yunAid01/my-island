@@ -1,4 +1,5 @@
 import {tailored} from './tailoring.ts'
+import {playerHand} from './player-hand.ts'
 import * as T from 'three'
 import {group,box,batch} from './toys.ts'
 import {seats,seatPlan} from '../world/riding.ts'
@@ -113,7 +114,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
   const sleeve=tailored(rig,'sleeve',park?0x79b965:0x399bca,0,0,0,0.23,0.2,0.23)
   sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
   const wrist=tailored(rig,'sleeve',skin,0,0,0,0.188,0.188,0.188)
-  const hand=tailored(rig,'mitt',skin,0,0,0,0.248,0.248,0.248)
+  const hand=playerHand(rig,s,skin,0,0,0,.248,.248,.248)
   const thigh=tailored(rig,'sleeve',0x435063,0,0,0,0.28,0.28,0.28)
   const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236)
   const boot=tailored(rig,'shoe',park?0xb93b36:0x684238,0,0,0,0.31,0.256,0.4)
@@ -125,6 +126,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
    h.lerp(new T.Vector3(s*.49,.49,.115),1-sit)
    const elbow=hinge(shoulder,h,new T.Vector3(s*.55,-1,0),.284)
    bone(sleeve,shoulder,elbow);bone(wrist,elbow,h);hand.position.copy(h)
+   hand.quaternion.setFromUnitVectors(up,elbow.clone().sub(h).normalize())
    const pelvis=new T.Vector3(s*.198,.4,0)
    foot.applyQuaternion(inv).add(hip)
    foot.lerp(new T.Vector3(s*.19,.128,.05),1-sit)

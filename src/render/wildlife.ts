@@ -23,7 +23,7 @@ function pivot(parent:T.Object3D,x=0,y=0,z=0){
 
 // The hierarchy is only a pose calculator. Its leaves are submitted as
 // instances by life(), so eyes, paws and wing tips share the island's draws.
-export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
+export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part):(t:number,reaction?:typeof resting,hop?:number)=>void{
  const body=pivot(root)
  function eyes(head:T.Object3D,y:number,z:number,dx=.15,rounded=false){
   const lids=pivot(head,0,y,z)
@@ -96,11 +96,11 @@ export function wildlife(root:T.Object3D,kind:string,tint:number,part:Part){
    part(body,'paw',cream,s*.141,frog?.19:.296,.311,.084,frog?.161:.192,.113,s*.25)
    part(head,frog?'streak':'muzzle',0xffaa91,s*(frog?.31:.271),-.056,frog?.36:.302,.066,.036,.029)
   }
-  return (t:number,{near,side}=resting)=>{
+  return (t:number,{near,side}=resting,hop)=>{
    const cycle=t%(frog?4.6:6.4),duration=moon?.886:frog?.45:.39
-   const u=T.MathUtils.clamp((cycle-2)/duration,0,1)
+   const u=T.MathUtils.clamp(hop===undefined?(cycle-2)/duration:(hop-.16)/.68,0,1)
    const lift=4*u*(1-u)*(frog?.46:moon?.54:.31)
-   const crouch=pulse(cycle,1.84,.16)+pulse(cycle,2.12+duration,.12)
+   const crouch=hop===undefined?pulse(cycle,1.84,.16)+pulse(cycle,2.12+duration,.12):pulse(hop,.11,.11)+pulse(hop,.93,.08)
    // Feet stay flat through compression. Only the ballistic arc lifts them.
    heel.position.y=.087+lift
    heel.rotation.x=lift*.65

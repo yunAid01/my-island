@@ -79,7 +79,7 @@ export function exchangeRoom():ShopScene{
  for(const s of [-1,1])for(const [i,pz] of [-3.15,-2.05].entries()){k.pole(gold,s*2.55,.05,pz,.17,.06);k.pole(gold,s*2.55,.48,pz,.028,.86);k.ball(gold,s*2.55,.94,pz,.055);if(i)k.tube(0xb4483f,.03,[[s*2.55,.84,-3.15],[s*2.55,.68,-2.6],[s*2.55,.84,-2.05]],7)}
  const shine=tradingFloor(scene,root,k)
  root.add(k.bake('exchange-fittings'))
- const bell=new T.Mesh(new T.CylinderGeometry(.3,.3,.42,24,1,true),new T.MeshStandardMaterial({color:0xe4fbff,transparent:true,opacity:.2,roughness:.1,depthWrite:false,side:T.DoubleSide}));bell.position.set(d.x-.2,1.15,d.z-.1);root.add(bell)
+ const bell=new T.Mesh(new T.LatheGeometry([[.3,0],[.3,.29],[.285,.36],[.22,.43],[.12,.47],[0,.49]].map(([r,h])=>new T.Vector2(r!,h!)),24),new T.MeshStandardMaterial({color:0xe4fbff,transparent:true,opacity:.2,roughness:.1,depthWrite:false,side:T.DoubleSide}));bell.position.set(d.x-.2,.94,d.z-.1);root.add(bell)
  wallSign(root,'섬 신문',.8,.34,n.x,.46,n.z+.462,['#fff5dc','#7b4a33','#5b3a2c'])
  const keeper=animalFigure(root,'owl');keeper.model.position.set(0,.24,-5.95)
  board(Date.now())

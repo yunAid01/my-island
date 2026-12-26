@@ -7,11 +7,12 @@ import {districtLane,districtLanes} from '../src/world/harbor-district.ts'
 import {storeBlocked} from '../src/world/high-street.ts'
 import {tailorBlocked} from '../src/world/tailor-shop.ts'
 import {stageBlocked} from '../src/world/concert.ts'
+import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 test('every new building has dry level ground, a paved door and room to pass',()=>{
  for(const k of townKeys){
   const s=town[k],d=townDoor(k)
   assert.equal(nearTown(d.x,d.z),k);assert.equal(townBlocked(d.x,d.z),false);assert.ok(townBlocked(s.x,s.z));assert.ok(townReserved(s.x,s.z))
-  assert.notEqual(ground('home',0,d.x,d.z),null,k+' door');assert.ok(homePath(d.x,d.z,.6),k+' is on a lane')
+  assert.notEqual(ground('home',0,d.x,d.z),null,k+' door');assert.ok(homePath(d.x,d.z,.6),k+' is on a lane');assertHomeRoute({x:0,z:2},d,k)
   for(const o of townKeys)if(o!==k)assert.ok(Math.abs(s.x-town[o].x)>s.w+town[o].w||Math.abs(s.z-town[o].z)>s.d+town[o].d)
   for(let x=s.x-s.w;x<=s.x+s.w;x+=.4)for(let z=s.z-s.d;z<=s.z+s.d;z+=.4)assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!districtLane(x,z,.9),k+' '+x+','+z)
  }

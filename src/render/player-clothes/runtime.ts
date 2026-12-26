@@ -7,6 +7,7 @@ import {yarn} from './geometry.ts'
 import {cap,coat,boot} from './classic.ts'
 import {cut} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
+import {fitHeadwear} from './fit.ts'
 
 const patterns=new Map<number,T.BufferGeometry[]>()
 function prepare(root:T.Object3D){
@@ -28,6 +29,7 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  const actor=actors.get(root)
  if(!actor)return undefined
  const show=actor.index>0&&!travelling
+ if(actor.hat&&!travelling)fitHeadwear(actor.head,actor.pieces[0]!)
  for(const piece of actor.pieces)piece.visible=piece===actor.pieces[0]?actor.hat>0&&!travelling:show
  return show?clothes[actor.index]!.color:undefined
 }
@@ -75,7 +77,7 @@ export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
  if(index===actor.index&&hat===actor.hat)return
  actor.index=index
  actor.hat=hat
- if(hat)actor.pieces[0]!.geometry=pattern(hat)[0]!
+ if(hat){const o=clothes[hat]!,piece=actor.pieces[0]!;piece.geometry=pattern(hat)[0]!;piece.userData.coversEars=o.id==='snow'||('season' in o&&(o as SeasonOutfit).hat.startsWith('ushanka'))}
  if(index){
   const parts=pattern(index)
   for(let i=1;i<actor.pieces.length;i++)actor.pieces[i]!.geometry=parts[Math.min(i,2)]!

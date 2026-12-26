@@ -11,6 +11,7 @@ import {meadow} from './meadow-data.ts'
 import {tintGeometry} from './finishes.ts'
 import {wildlife,wildlifeGeometry,type WildlifePart} from './wildlife.ts'
 import {approach,type Visitor} from './wildlife-reaction.ts'
+import {wildlifeMotion} from './wildlife-motion.ts'
 import * as T from 'three'
 import {habitat,visibleWildlife} from '../world/biome.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
@@ -40,7 +41,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  const obj=new T.Object3D(),base=new T.Object3D()
  base.scale.set(1/span,1/rise,1/span)
  const seen=[0,0,0,0,0,0]
- let wildlifeCount=0
+ let wildlifeCount=0;const moveAnimal=wildlifeMotion(id,seed)
  const dark=0x372739,cream=0xffecd0
  let pouch:Forage|undefined,now=0
  for(const [slot,{x:originalX,y:originalY,z:originalZ,yaw,index:i,kind}] of points.entries()){
@@ -106,10 +107,9 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
    piece('spark',0xffcc4b,0,1.93,.5,.126)
    if(id==='deep')piece('spark',0x7bfafa,0,2.33,0,.14)
   }else if(i<=2||id==='deep'&&i===5){
-   const rig=anchor(),sense=approach(x,z,yaw,4.5)
+   const rig=anchor()
    const pose=wildlife(rig,kind,tint,(joint,cut,c,x,y,z,w,h,d,roll)=>piece(cut,c,x,y,z,w,h,d,roll,joint))
-   const offset=(x*.671+z*.239+273)%17
-   animate.push((t,p)=>{pose(t+offset,sense(p));rig.updateMatrixWorld(true)})
+   animate.push(moveAnimal(rig,kind,x,y,z,yaw,ordinal,pose))
   }else if(i===3||i===4){
    // Hinge the entire plant below the flower so the petals stay attached.
    const rig=anchor(),stem=new T.Object3D(),sense=approach(x,z,yaw,1.72)
@@ -149,7 +149,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  parent.userData.wildlifeCount=wildlifeCount
  const mat=new T.MeshStandardMaterial({roughness:.77,vertexColors:true})
  const ink=new T.MeshStandardMaterial({roughness:.77})
- const result=new T.Matrix4()
+ const result=new T.Matrix4(),movingBatches:T.InstancedMesh[]=[]
  for(const [cut,parts] of buckets){
   const geometry=(isFlora(cut)?atelierGeometry(cut):wildlifeGeometry(cut)).clone()
   if(id==='home'&&cut==='rabbitCheeks')geometry.name='head'
@@ -163,7 +163,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
    mesh.setColorAt(i,new T.Color(p.c))
   })
   if(moving.length){
-   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);movingBatches.push(mesh)
    animate.push(()=>{
     for(const i of moving){
      const p=parts[i]!
@@ -179,7 +179,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  }
  // Evaluate from the supplied clock, including on return from a hidden island.
  const pose=(t:number,p?:Visitor)=>{for(const update of animate)update(t,p)}
- pose(0)
+ pose(0);for(const mesh of movingBatches){mesh.computeBoundingSphere();mesh.boundingSphere!.radius+=1.4}
  return (t:number,p?:Visitor)=>{
   if(!parent.visible)return
   if(readForage){pouch=readForage();now=Date.now()}

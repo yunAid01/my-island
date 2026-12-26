@@ -182,7 +182,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   const view=document.createElement('section')
   layer=view;view.tabIndex=-1;view.className='cottageView'
   view.innerHTML='<style>'+style+'</style><div><section><h2 id="cottageTitle"></h2><strong></strong></section><button class="leaveHouse">집 나가기</button></div>'+
-   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot" hidden></button></div>'
+   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot">Space · 집 나가기</button></div>'
   view.querySelector('h2')!.textContent=name+'의 집'
   const exit=view.querySelector('button')!,use=view.querySelector<HTMLButtonElement>('.useSpot')!
   const angle=document.createElement('button')
@@ -213,7 +213,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    panel.append(card);view.inert=true;view.style.visibility='hidden'
    card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
-  use.onclick=()=>{if(current)interact(current)}
+  use.onclick=()=>{if(current)interact(current);else leave()}
   panel.onkeydown=e=>{
    e.stopPropagation()
    if(e.code==='Escape'){
@@ -224,7 +224,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    if(card)return
    if(e.code==='Space'&&e.target!==angle&&e.target!==exit){
     e.preventDefault()
-    if(current&&!e.repeat)interact(current)
+    if(!e.repeat){if(current)interact(current);else leave()}
    }else if(/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)){
     keys.add(e.code);e.preventDefault()
    }
@@ -271,8 +271,8 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective,card?.dataset.tasting as Treat|undefined)
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
-    current=spot;use.hidden=!spot;hint.hidden=!!spot
-    use.textContent=spot?'Space · '+(villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):''
+    current=spot;hint.hidden=!!spot
+    use.textContent=spot?'Space · '+(villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):'Space · 집 나가기'
    }
    if(!card){
     const placed:{x:number,y:number}[]=[]

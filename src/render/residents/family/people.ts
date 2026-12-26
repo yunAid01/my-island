@@ -3,7 +3,8 @@ import type {ClerkId} from '../../../world/residents/family/clerks.ts'
 import {folkRig} from '../../folk-rig.ts'
 import type {Build} from '../../folk-spec.ts'
 import {kit,shade,type Kit} from '../newcomers/kit.ts'
-import type {Point} from '../newcomers/clay.ts'
+import {clay,type Point} from '../newcomers/clay.ts'
+import {cloth} from '../../folk-materials.ts'
 import {hairShell} from './hair.ts'
 import {familyFace,sheets} from './ink.ts'
 
@@ -65,10 +66,21 @@ export function familyModel(parent:T.Object3D,id:ClerkId,busy=true){
  const model=new T.Group(),{build,hair,shell,wear,bring}=people[id],sheet=sheets[id];parent.add(model);model.name='clerk-'+id
  const arms:T.Object3D[]=[]
  const perform=folkRig(model,{...build,head:sheet.head,tone:sheet.tone},id.length*1.9,familyFace(id),(head,body,hand)=>{
-  const k=kit(head,body,hand);wear(k);if(busy)bring(k);k.finish()
+  const k=kit(head,body,hand);wear(k);k.finish()
+  // Tailor the clothing, never stretch the rice, flower pot or fish with it.
+  for(const o of body.children)if(o instanceof T.Mesh){
+   o.scale.set(1.42,1,1.36)
+   if(o.name==='new-body'){o.scale.x*=1.06;o.scale.z*=1.07}
+  }
+  for(const o of body.children)if(o instanceof T.Group&&o!==head)o.position.x*=1.42
+  if(busy){
+   const prop=clay(cloth),at=new T.Group();at.name='clerk-prop-anchor';body.add(at)
+   bring({...k,body:prop});prop.finish(at,'clerk-prop')
+   at.position.set(.242*build.girth*.42,0,.04)
+  }
   const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='clerk-hair';head.add(cap)
-  arms.push(...body.children.filter(o=>o instanceof T.Group&&o!==head))
- })
+  arms.push(...body.children.filter(o=>o instanceof T.Group&&o!==head&&o.name!=='clerk-prop-anchor'))
+ },true)
  // The left arm always holds what they brought along.
  const animate=(...now:Parameters<typeof perform>)=>{perform(...now);arms[1]?.rotation.set(-1.05,0,.1)}
  return {model,animate}
