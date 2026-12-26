@@ -2,6 +2,7 @@ import * as T from 'three'
 import {sceneryPass} from '../render/scenery-pass.ts'
 import {daylight} from '../render/daylight.ts'
 import {shadowBeat} from '../render/shadow-beat.ts'
+import {drawSavings} from '../render/draw-savings.ts'
 
 // Renderer, primary camera, lighting and shadow-aware scenery are composed here only.
 // The caller still owns frame timing, input, gameplay and quality transitions.
@@ -16,7 +17,8 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90)
  scene.background=new T.Color(0x96e3ec)
- const packScenery=sceneryPass(scene,software?undefined:()=>{
+ const packScenery=sceneryPass(scene,software?undefined:seen=>{
+  aim(seen)
   // A frame that keeps the last shadow map must also keep its matrix.
   if(!renderer.shadowMap.enabled||!light.sun.shadow.needsUpdate)return
   // Preserve all off-screen instances that can still cast a visible shadow.
@@ -32,5 +34,6 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
  }
  const light=daylight(scene,width<700?1024:2048)
  light.sun.shadow.autoUpdate=false
+ const aim=drawSavings(renderer,light.sun.shadow,light.sun)
  return {renderer,software,scene,camera,light,drawWorld}
 }
