@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenLane,gardenSpur,settle} from '../src/world/community.ts'
+import {gardenLane,settle} from '../src/world/community.ts'
 import {advance,ground,span} from '../src/world/journey.ts'
 import {route,stride} from '../src/world/footpath.ts'
 import {freeGround} from '../src/world/village-decor.ts'
 import {readSpot} from '../src/world/resume.ts'
 import {clearance} from '../src/world/driving.ts'
+import {homeSites} from '../src/world/homestead/sites.ts'
 import {vehicles} from '../src/world/garage.ts'
 test('the entire courtyard and side lanes stay clear of cottage footprints',()=>{
  const people=settle('home',0).residents
@@ -14,18 +15,12 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
  for(let x=-6;x<=6;x+=.25)for(let z=-3;z<=7;z+=.25){
   if((x/6)**2+((z-2.2)/5.15)**2<=1)assert.ok(clear(x,z),'courtyard obstruction')
  }
- for(const p of people){
+ // Three neighbours keep level terraces above the beach by the harbour.
+ for(const p of people.slice(0,3)){
   assert.ok(Math.abs(p.x)>7.3,'door too close to plaza')
-  for(const dx of [-2,0,2])for(const dz of [-1.6,0,1.6]){
-   assert.equal(ground('home',0,p.x+dx,p.z-1.45+dz),0)
-  }
-  assert.ok(clear(p.x,p.z+.8))
- }
- assert.equal(new Set(people.map(p=>p.z)).size,3,'streets by the pond and orchard plus the garden spur')
- assert.equal(people[0].x,-people[2].x)
- assert.ok(Math.abs(gardenSpur[1][1]-people[1].z-2.88)<.001)
- for(let z=gardenSpur[1][1];z<=gardenSpur[0][1];z+=.1){
-  for(const dx of [-.85,0,.85])assert.ok(clear(gardenSpur[0][0]+dx,z))
+  const floor=ground('home',0,p.x,p.z)
+  for(const dx of [-2,0,2])for(const dz of [-1.6,0,1.6])assert.ok(Math.abs(ground('home',0,p.x+dx,p.z-1.45+dz)-floor)<.02)
+  assert.ok(Math.abs(floor+.28)<.05)
  }
  for(const side of [-1,1]){
   const route=gardenLane(side)
@@ -37,21 +32,15 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
   }
  }
 })
-test('plaza neighbors meet on the same side without crossing the pets',()=>{
+test('neighbours live apart from each other, two of them on capes of their own',()=>{
  const people=settle('home',0).residents
  assert.equal(people.length,5)
- people.forEach((p,i)=>{
-  const partner=people[i^1]??people[1]
-  assert.ok(Math.abs(p.x)>4 && p.x*partner.x>0)
-  assert.ok(Math.hypot(p.x-partner.x,p.z-partner.z)>5.25)
- })
+ people.forEach((p,i)=>people.slice(i+1).forEach(q=>assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>9)))
+ for(const p of people.slice(3))assert.ok(Math.abs(p.x)>110)
 })
-test('both original cottages have accessible porches and solid interiors',()=>{
- for(const x of [-4,4]){
-  for(const [dz,free] of [[.79,true],[.32,false],[0,false],[-.7,true]]){
-   assert.equal(ground('home',0,x*2*Math.sqrt(10),(-4+dz)*2*Math.sqrt(10))!==null,free)
-  }
- }
+test('all four homes have accessible porches and solid interiors, and the first plots are lawn',()=>{
+ for(const {x,z} of homeSites)for(const [dz,free] of [[5,true],[2,false],[0,false],[-4.5,true]])assert.equal(ground('home',0,x,z+dz)!==null,free,x+' '+dz)
+ for(const x of [-4,4])assert.equal(ground('home',0,x*span,-4*span),0)
 })
 
 const tree={x:0,z:-1.6*span}

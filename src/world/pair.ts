@@ -27,7 +27,7 @@ import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
- room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,petOutfits?:PetOutfits,petWear?:PetWear,petTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ rail?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,petOutfits?:PetOutfits,petWear?:PetWear,petTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
@@ -38,9 +38,7 @@ roomFields.add('hat')
 roomFields.add('table')
 roomFields.add('fair')
 roomFields.add('city')
-roomFields.add('hammerOff')
-roomFields.add('hammerTarget')
-roomFields.add('companionLooks')
+for(const key of ['hammerOff','hammerTarget','companionLooks','rail'])roomFields.add(key)
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -53,6 +51,7 @@ export function publicPose(p:Pose):Pose{
   ...((tool==='rod'||tool==='net')&&validGear(p.gear)?{gear:p.gear}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
+  ...(zone==='home'&&p.rail===true?{rail:true}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
   ...(zone==='travel'&&!p.park&&p.city===true&&cityClear(x,z)?{city:true}:{}),
   ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
@@ -83,6 +82,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.gear!==undefined&&(p.tool!=='rod'&&p.tool!=='net'||!validGear(p.gear)))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room))||p.action==='mine'&&!validMineMotion(p.zone,p.room,p.age))return null
+ if(p.rail!==undefined&&(p.zone!=='home'||p.rail!==true||p.vehicle!==undefined))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null
  // Previous clients can finish their session in a retired costume. Preserve

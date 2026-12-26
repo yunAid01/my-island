@@ -2,9 +2,11 @@ import * as T from 'three'
 import {openCoach} from './coach.ts'
 import {chimneyTop,steamEngine} from './engine.ts'
 import {steamPlume} from './steam.ts'
+import {truck} from '../../world/island-rail/seats.ts'
+import {coachOffsets} from '../../world/island-rail/timetable.ts'
 
 export type OnLine=(distance:number)=>{x:number,y:number,z:number}
-const truck=1.75,spacing=[0,-6.32,-12.42] as const
+const spacing=coachOffsets
 // The whole train. Every car is held by two points of the line, so each one
 // swings through a bend by itself.
 export function islandTrain(){

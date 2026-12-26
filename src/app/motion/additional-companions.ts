@@ -9,7 +9,7 @@ export {travelPetVisitors}
 export function additionalCompanions(scene:T.Scene,role:number,world:string,visitors:ReturnType<typeof onlineVisitors>|null){
  const followers=travelPetFollowers(scene,.85)
  function walk(local:T.Object3D,peers:readonly Pose[],zone:Region,seed:number,dt:number,time:number,floor:(x:number,z:number)=>number|null){
-  const owners:{root:T.Object3D,pets:ReturnType<typeof travelPetVisitors>}[]=peers.filter(peer=>samePlace(peer,zone,seed)).flatMap(peer=>{
+  const owners:{root:T.Object3D,pets:ReturnType<typeof travelPetVisitors>}[]=peers.filter(peer=>samePlace(peer,zone,seed)&&!peer.rail).flatMap(peer=>{
    const actor=visitors?.ordered[peer.role]
    if(!actor?.root.visible)return []
    const isPair=peer.role===(role^1)

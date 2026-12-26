@@ -12,7 +12,7 @@ test('island communities have four travelling neighbors or five home neighbors, 
    if(id==='home')assert.equal(wild.length,0)
    else assert.ok(new Set(wild.map(p=>p.name)).size>=2)
    if(wild.some(p=>p.rare))rare++
-   for(const p of [...residents,...wild])assert.notEqual(ground(id,seed,p.x,p.z),null)
+   for(const p of [...residents.slice(0,id==='home'?3:4),...wild])assert.notEqual(ground(id,seed,p.x,p.z),null)
   }
   if(id==='home')assert.equal(rare,0)
   else assert.ok(rare>=5&&rare<=20)

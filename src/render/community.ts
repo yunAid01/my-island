@@ -21,6 +21,8 @@ import {group,box,batch} from './toys.ts'
 import {span,rise,ground} from '../world/journey.ts'
 import {settle,foundation} from '../world/community.ts'
 import {pond} from '../world/waters.ts'
+import {homeHeight} from '../world/home.ts'
+import {homeSolid} from '../world/homestead/sites.ts'
 import {type Region} from '../world/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
 export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind']}
@@ -41,12 +43,14 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
    const x=p.x,z=p.z-1.45
-   const y=ground(id,seed,x,z)
+   // The two big homes on the capes stand on ground nobody can walk through.
+   const big=id==='home'&&homeSolid(x,z),y=big?homeHeight(x/span,z/span)*rise:ground(id,seed,x,z)
    if(y!==null&&id==='home'){
     const lot=group(houses,x/span,y/rise,z/span)
-    lot.scale.set(1/span,1.41/rise,1/span)
+    if(big)lot.scale.set(.38,.66,.38);else lot.scale.set(1/span,1.41/rise,1/span)
     neighborCottage(lot,i)
-    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
+    if(big)windowSpill(spills,x/span,(y+.05)/rise,(z+6.9)/span,9.6/span,6.4/span)
+    else windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
    }else if(id!=='home'){
     const {high,low}=foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)

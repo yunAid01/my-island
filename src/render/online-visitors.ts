@@ -10,6 +10,7 @@ import {friend} from './friends.ts'
 import {inSlidePose,inSwimPose,waterparkPools} from '../world/waterpark.ts'
 import {mount} from './mount.ts'
 import {guestStyle} from './guest-style.ts'
+import {seatPassenger} from './island-wide/passengers.ts'
 import {outfit} from './outfit.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
@@ -66,6 +67,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
     if(inSwimPose(root.position.x,root.position.y,root.position.z))actor.swim(t,step>.001,root.position.x>waterparkPools[1].left)
     else if(inSlidePose(root.position.x,root.position.y,root.position.z))actor.slide(t)
    }
+   if(p.rail)seatPassenger(actor,p.role,world,t+slot*.46)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
    shadow(lift)

@@ -76,7 +76,7 @@ const finishes=[
  {color:0xe35b44,edge:0x94392d,side:1,seal:'spark',wax:0xe68b22},
  {color:0x269a90,edge:0x165d60,side:-1,seal:'roseHeart',wax:berry},
  {color:0xf34d90,edge:0x983255,side:1,seal:'roseHeart',wax:0xe03d83},
- {color:0x9364c2,edge:0x5d398e,side:1,seal:'paw',wax:0x7442b1}
+ {color:0x9364c2,edge:0x5d398e,side:-1,seal:'paw',wax:0x7442b1}
 ] as const
 function doorPanel({color,seal,wax}:typeof finishes[number]){
  const p=new T.Group()

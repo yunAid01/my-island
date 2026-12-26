@@ -2,11 +2,11 @@ import {spanFor} from '../world/scale.ts'
 import * as T from 'three'
 import {batch,box,group} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
-import {deck} from '../world/deck.ts'
+import {deck,ropeBridge} from '../world/deck.ts'
 import type {Region} from '../world/terrain.ts'
 export function suspension(parent:T.Object3D,id:Region,seed:number){
  if(id!=='home'&&id!=='amazon')return
- const c=id==='home'?-11.5*span:0,w=(id==='home'?3.5:2.84)*spanFor(id)
+ const c=id==='home'?ropeBridge.x:0,w=id==='home'?ropeBridge.half:2.84*spanFor(id)
  const root=group(parent,c/span,0,0),n=Math.ceil(w*3.6)
  root.scale.set(1/span,1/rise,1/span)
  const level=(x:number)=>deck(id,seed,c+x,0)??0

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {railLoop,railStops,railCrossings} from '../../../../src/world/island-rail/route.ts'
 import {homeHeight} from '../../../../src/world/home.ts'
 import {span} from '../../../../src/world/harbor.ts'
+import {railNear} from '../../../../src/world/island-rail/line.ts'
+import {stops} from '../../../../src/world/island-rail/stops.ts'
 import {depthAt} from '../../../../src/world/basins.ts'
 
 const gap=([x,z])=>Math.min(...railLoop.map(([a,b])=>Math.hypot(a-x,b-z)))
@@ -17,10 +19,9 @@ test('the loop closes on itself with even steps and bends a coach can follow',()
  })
  assert.ok(length>460&&length<510)
 })
-test('both sides of the line stay on grass, apart from the bank still to be raised by the harbour',()=>{
+test('both sides of the line stay on grass',()=>{
  const n=railLoop.length
  railLoop.forEach(([x,z],i)=>{
-  if(z>60&&x>-36&&x<34)return
   const [a,b]=railLoop[(i+n-1)%n],[c,d]=railLoop[(i+1)%n],l=Math.hypot(c-a,d-b)
   for(const s of [-1.9,1.9]){
    const u=x-s*(d-b)/l,v=z+s*(c-a)/l
@@ -32,6 +33,8 @@ test('both sides of the line stay on grass, apart from the bank still to be rais
 test('five named stops and seven crossings sit on the line and never on each other',()=>{
  assert.deepEqual(railStops.map(s=>s.name),['노을멍역','아침먹고역','깜깜끝역','반짝돌역','다모여역'])
  assert.equal(railCrossings.length,7)
- for(const p of [...railStops.map(s=>s.at),...railCrossings])assert.ok(gap(p)<1.2,p+' is '+gap(p)+' off the line')
+ for(const p of railCrossings)assert.ok(gap(p)<.6,p+' is '+gap(p)+' off the line')
+ // The spots are where the platforms were drawn; the track runs straight past them.
+ for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-1.55)<.35,s.name+' leaves a gap to the train')
  for(const {name,at} of railStops)for(const c of railCrossings)assert.ok(Math.hypot(at[0]-c[0],at[1]-c[1])>7.4,name+' stands on a crossing')
 })

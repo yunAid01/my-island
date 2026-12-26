@@ -4,7 +4,8 @@ import {brass,darkOak,disc,hoop,iron,oak,panes,stone,stoneShade,turned,type Pane
 
 // Station space: x runs along the line, the platform edge is z 0 and the
 // middle of the track lies at z 1.55. y 0 is the top of the platform.
-export const trackAt=1.55,deckHeight=.62,deckDepth=5.1
+import {deckDepth,deckHeight,trackAt} from '../../../world/island-rail/stops.ts'
+export {deckDepth,deckHeight,trackAt}
 export type Station={root:T.Group,tick:(t:number)=>void}
 export type Look={deck:number,edge:number,post:number,cap:number,sign:readonly [string,string,string]}
 export type Site={k:Joiner,glow:Panes,root:T.Group,length:number}

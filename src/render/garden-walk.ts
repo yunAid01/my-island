@@ -2,9 +2,10 @@ import * as T from 'three'
 import {sceneryBatch} from './scenery-pass.ts'
 import {concertSite,districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
-import {gardenLane,gardenSpur,homeLots,nearGardenLane} from '../world/community.ts'
+import {gardenLane,homeLots,nearGardenLane} from '../world/community.ts'
 import {laneSign,laneStop,marketLane,shops} from '../world/high-street.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
+import {fireSite} from '../world/homestead/campfire.ts'
 import {plazaTree} from '../world/walk.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
@@ -21,6 +22,7 @@ import {terrainMesh} from './garden-terrain-sample.ts'
 // Where the plazas sit in the network: the oval court and the fir roundabout.
 const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4
 const fir=(x:number,z:number)=>Math.hypot(x,z-plazaTree.z)-2.94
+const fire=(x:number,z:number)=>Math.hypot(x-fireSite.x,z-fireSite.z)-fireSite.ring
 const stop=(x:number,z:number)=>Math.hypot(x-laneStop.x,z-laneStop.z)-laneStop.radius
 // One spine from the fir to the pier. Every other lane leaves it at a rounded
 // fork, at the same width and in the same stone.
@@ -45,11 +47,10 @@ function network(){
   {line:spine,half:(_,z)=>spineWidth(z)},
   {line:[[0,.3],[0,plazaTree.z]],half:1.49},
   ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z)})),
-  {line:gardenSpur,half:.88},
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
  ]
- return {field:pathField(walks,[court,fir,stop]),spine}
+ return {field:pathField(walks,[court,fir,stop,fire]),spine}
 }
 
 // Where the shop street ends: an oak post, two arrow boards and a stone foot.
@@ -133,11 +134,11 @@ export function gardenWalk(scene:T.Scene){
  }
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
- const paved=layPath(field,{x0:-34,x1:29,z0:-45.6,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
+ const paved=layPath(field,{x0:-61,x1:56,z0:-45.8,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
-  [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||z>harbor('home',0).start-.2||z<-20.6
+  [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||z>harbor('home',0).start-.2
  for(const k of kerbs(paved.loops,.59)){
   if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
   curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,level(k.x,k.z)-.013)
@@ -179,18 +180,18 @@ export function gardenWalk(scene:T.Scene){
   if(i%2===0&&!nearGardenLane(x,z,1.8))blossom(point(6.43*cos(a),2.2+5.56*sin(a)),i,.85+.13*cos(i))
  }
  // Low parterres frame the doorstep instead of running across the approach.
- for(const [i,[x,z]] of homeLots.entries())for(const side of [-1,1]){
-  const center=x+1.68*side,front=z+2.94
-  for(const dz of [0,-.93])for(let k=-1;k<=1;k++)curb(point(center+.53*k,front+dz),0,.52,.145,.15)
-  for(const dx of [-.785,.785])curb(point(center+dx,front-.465),Math.PI/2,.829,.13,.15)
-  const start=vertex(point(center-.73,front-.02),.095,0x914f30)
-  vertex(point(center+.73,front-.02),.095,0x914f30)
-  vertex(point(center-.73,front-.91),.095,0x914f30)
-  vertex(point(center+.73,front-.91),.095,0x914f30)
+ for(const [i,[x,z]] of homeLots.slice(0,3).entries())for(const side of [-1,1]){
+  const center=x+1.68*side,front=z+2.94,soil=homeHeight(center/span,front/span)*rise
+  for(const dz of [0,-.93])for(let k=-1;k<=1;k++)curb(point(center+.53*k,front+dz),0,.52,.145,.15,soil)
+  for(const dx of [-.785,.785])curb(point(center+dx,front-.465),Math.PI/2,.829,.13,.15,soil)
+  const start=vertex(point(center-.73,front-.02),.095+soil,0x914f30)
+  vertex(point(center+.73,front-.02),.095+soil,0x914f30)
+  vertex(point(center-.73,front-.91),.095+soil,0x914f30)
+  vertex(point(center+.73,front-.91),.095+soil,0x914f30)
   strip(start,start+2)
   for(let j=-1;j<=1;j++){
    const size=.81+.1*cos(i+j)
-   blossom(point(center+.463*j,front-.46+.09*cos(j*3)),3*i+j+1,size,.093)
+   blossom(point(center+.463*j,front-.46+.09*cos(j*3)),3*i+j+1,size,.093+soil)
   }
  }
  // A crescent bed closes the end of the shop street around its signpost.
