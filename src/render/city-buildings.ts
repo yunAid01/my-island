@@ -1,83 +1,19 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {finish,made} from './city-finish.ts'
+import {facade} from './city-facades.ts'
 import {lightsUp} from './nightfall.ts'
 import type {Block} from '../world/city-district.ts'
-import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
+import {kit,signBoard,cutaway,soft,type Kit} from './city-kit.ts'
+import {bay,floor,ink,trim,stone,dark,steel,walls,soften,cornice,door,type Walls} from './city-walls.ts'
+import {barberShop,hospital} from './city-landmarks.ts'
 
 // Each building kind has its own massing, roofline and street front; the
 // windows are a shared facade texture laid out in real bays (1.9 m wide,
 // 3.1 m floor to floor, as in Korean offices and flats) so a 28 m tower
 // costs the same draw calls as a shop.
-const bay=1.9,floor=3.1,cells=4
-type Style='grid'|'glass'|'ribbon'|'shutter'
-const ink=0x2f4a5c,trim=0xeef3f1,stone=0xb7bfc2,dark=0x385768,steel=0x93a6b1,glassTint=0x8fd0e6
 
 function rng(seed:number){return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
-// The same sheet twice: the facade, and the lit windows alone for night.
-function windows(style:Style){
- const px=64,c=document.createElement('canvas');c.width=c.height=px*cells
- const g=c.getContext('2d')!,r=rng(style.length*977+13)
- const n=document.createElement('canvas');n.width=n.height=px*cells
- const lights=n.getContext('2d')!;lights.fillStyle='#000';lights.fillRect(0,0,n.width,n.height)
- const glow=(x:number,y:number,w:number,h:number)=>{lights.fillStyle='#ffd99a';lights.fillRect(x,y,w,h)}
- for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
-  const x=i*px,y=j*px,lit=r()<.22
-  if(style==='glass'){
-   g.fillStyle=lit?'#ffe7b0':(r()<.5?'#7fb2cf':'#93c3dc');g.fillRect(x,y,px,px);if(lit)glow(x,y,px,px-7)
-   g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+4,y+6,10,px-18)
-   g.fillStyle='#e3edf1';g.fillRect(x,y+px-7,px,7);g.fillRect(x+px-3,y,3,px)
-   continue
-  }
-  g.fillStyle='#f6f2ea';g.fillRect(x,y,px,px)
-  g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x,y+px-5,px,5)
-  if(style==='ribbon'){
-   g.fillStyle=lit?'#ffe3a4':'#5f86a0';g.fillRect(x,y+12,px,32);if(lit)glow(x,y+12,px,30)
-   g.fillStyle='#e9f0f1';g.fillRect(x+px-4,y+12,4,32);g.fillRect(x,y+42,px,4)
-   continue
-  }
-  const wx=x+14,wy=y+10,ww=36,wh=38
-  g.fillStyle='#dfe7ea';g.fillRect(wx-4,wy-4,ww+8,wh+8)
-  g.fillStyle=lit?'#ffe3a4':'#58809a';g.fillRect(wx,wy,ww,wh);if(lit)glow(wx,wy,ww,wh)
-  g.fillStyle='rgba(255,255,255,.3)';g.fillRect(wx+3,wy+3,7,wh-10)
-  g.fillStyle='#dfe7ea';g.fillRect(wx+ww/2-2,wy,4,wh)
-  if(style==='shutter')for(const s of [-1,1]){g.fillStyle=r()<.5?'#5aa09a':'#d98a6a';g.fillRect(s<0?wx-14:wx+ww+4,wy,10,wh)}
-  g.fillStyle='#cfd8dc';g.fillRect(wx-6,wy+wh+3,ww+12,5)
- }
- const tex=(cv:HTMLCanvasElement)=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
- return {map:tex(c),lit:tex(n)}
-}
-
-// Four wall planes of a section, uv in bays so windows line up with floors.
-type Walls=Map<Style,T.BufferGeometry[]>
-const col=new T.Color()
-function walls(out:Walls,style:Style,color:number,x:number,y:number,z:number,w:number,h:number,d:number,skip=-1){
- const list=out.get(style)??[];out.set(style,list)
- const faces:[number,number,number,number][]=[[0,d/2,w,0],[Math.PI,-d/2,w,0],[Math.PI/2,w/2,d,1],[-Math.PI/2,-w/2,d,1]]
- col.setHex(color)
- for(const [i,[ry,off,span,side]] of faces.entries()){
-  if(i===skip)continue
-  const p=new T.PlaneGeometry(span,h),uv=p.getAttribute('uv')
-  for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*span/(bay*cells),uv.getY(k)*h/(floor*cells))
-  p.rotateY(ry)
-  p.translate(x+(side?off:0),y+h/2,z+(side?0:off))
-  const rgb=new Float32Array(p.getAttribute('position').count*3)
-  for(let k=0;k<rgb.length;k+=3){rgb[k]=col.r;rgb[k+1]=col.g;rgb[k+2]=col.b}
-  p.setAttribute('color',new T.BufferAttribute(rgb,3))
-  list.push(p)
- }
-}
-const soften=(c:number,k:number)=>new T.Color(0xffffff).lerp(new T.Color(c),k).getHex()
-
-function cornice(k:Kit,x:number,y:number,z:number,w:number,d:number,c=trim,t=.22,o=.18){
- k.box(c,x,y,z,w+o*2,t,d+o*2)
-}
-function door(k:Kit,x:number,z:number,f:number,w=1.5,h=2.3){
- k.box(dark,x,h/2+.1,z+f*.03,w+.24,h+.14,.1)
- k.box(0x6aa6c0,x-w/4,h/2+.1,z+f*.07,w/2-.08,h-.12,.04)
- k.box(0x6aa6c0,x+w/4,h/2+.1,z+f*.07,w/2-.08,h-.12,.04)
- k.box(0xd6b46a,x,h/2+.1,z+f*.1,.05,.36,.06)
- k.box(stone,x,.06,z+f*.6,w+1.2,.12,1.1)
-}
 function rooftop(k:Kit,b:Block,top:number,r:()=>number){
  // Parapet, a plant room with louvres, ducts and a mast with a beacon.
  for(const s of [-1,1]){
@@ -95,7 +31,7 @@ function rooftop(k:Kit,b:Block,top:number,r:()=>number){
 function tower(k:Kit,w:Walls,b:Block,r:()=>number){
  const podium=4.3,f=b.face??1
  // Stone podium with a glazed lobby and a deep entrance canopy.
- k.box(stone,b.x,podium/2,b.z,b.w+1.2,podium,b.d+1.2)
+ k.as(made.ashlar).box(stone,b.x,podium/2,b.z,b.w+1.2,podium,b.d+1.2)
  k.box(0x7fb4cc,b.x,1.5,b.z+f*(b.d/2+.62),b.w-1,2.6,.06)
  for(let i=-2;i<=2;i++)k.box(dark,b.x+i*(b.w-1)/4,1.5,b.z+f*(b.d/2+.66),.12,2.7,.1)
  cornice(k,b.x,podium,b.z,b.w+1.2,b.d+1.2,dark,.3,.1)
@@ -123,7 +59,7 @@ function tower(k:Kit,w:Walls,b:Block,r:()=>number){
 
 function office(k:Kit,w:Walls,b:Block,r:()=>number){
  const f=b.face??1,base=1.2
- k.box(stone,b.x,base/2,b.z,b.w+.4,base,b.d+.4)
+ k.as(made.ashlar).box(stone,b.x,base/2,b.z,b.w+.4,base,b.d+.4)
  walls(w,'ribbon',soften(b.color,.7),b.x,base,b.z,b.w,b.h-base,b.d)
  // Slab edges at every floor and vertical sun fins on the front.
  for(let y=base+floor;y<b.h-.5;y+=floor)cornice(k,b.x,y,b.z,b.w,b.d,trim,.1,.08)
@@ -135,13 +71,13 @@ function office(k:Kit,w:Walls,b:Block,r:()=>number){
  rooftop(k,b,b.h+.17,r)
  // Roof garden on half the deck: planter edge, turf and two small trees.
  k.box(0x8d6a4e,b.x+b.w*.2,b.h+.5,b.z+b.d*.22,b.w*.42,.5,b.d*.36)
- k.box(0x7fbf6a,b.x+b.w*.2,b.h+.77,b.z+b.d*.22,b.w*.38,.06,b.d*.32)
- for(const s of [-1,1]){k.cyl(0x7a5238,b.x+b.w*.2+s*b.w*.1,b.h+1.1,b.z+b.d*.22,.07,.7,6);k.ball(0x4f9b62,b.x+b.w*.2+s*b.w*.1,b.h+1.65,b.z+b.d*.22,.48,.55,.48,8)}
+ k.as(made.lawn).box(0x7fbf6a,b.x+b.w*.2,b.h+.77,b.z+b.d*.22,b.w*.38,.06,b.d*.32)
+ for(const s of [-1,1]){k.cyl(0x7a5238,b.x+b.w*.2+s*b.w*.1,b.h+1.1,b.z+b.d*.22,.07,.7,6);k.as(made.leaves).ball(0x4f9b62,b.x+b.w*.2+s*b.w*.1,b.h+1.65,b.z+b.d*.22,.48,.55,.48,8)}
 }
 
 function apartment(k:Kit,w:Walls,b:Block,r:()=>number){
  const f=b.face??1,lobby=3
- k.box(soften(b.color,.75),b.x,lobby/2,b.z,b.w,lobby,b.d)
+ k.as(made.ashlar).box(soften(b.color,.75),b.x,lobby/2,b.z,b.w,lobby,b.d)
  walls(w,'grid',soften(b.color,.9),b.x,lobby,b.z,b.w,b.h-lobby,b.d)
  cornice(k,b.x,lobby,b.z,b.w,b.d,trim,.18,.1)
  // Balconies: slab, glass rail with a top rail, and a planter on alternate bays.
@@ -152,7 +88,7 @@ function apartment(k:Kit,w:Walls,b:Block,r:()=>number){
   k.box(trim,x,y+.06,z,bay*1.7,.14,1.2)
   k.box(0xbfe3ee,x,y+.6,z+f*.56,bay*1.7,.95,.04)
   k.box(steel,x,y+1.1,z+f*.57,bay*1.72,.06,.07)
-  if((i+Math.round(y))%2===0)k.box(0x5f9e5a,x+.5,y+.28,z+f*.35,.7,.3,.26)
+  if((i+Math.round(y))%2===0)k.as(made.leaves).geo(soft,0x5f9e5a,x+.5,y+.28,z+f*.35,.7,.3,.26)
  }
  cornice(k,b.x,b.h,b.z,b.w,b.d,dark,.3,.14)
  k.box(0x7fb4cc,b.x,1.3,b.z+f*(b.d/2+.05),3.2,2,.06)
@@ -162,7 +98,7 @@ function apartment(k:Kit,w:Walls,b:Block,r:()=>number){
  // A water tank on legs gives the residential roofline its own silhouette.
  const tx=b.x+b.w*.25,tz=b.z-b.d*.25
  for(const sx of [-1,1])for(const sz of [-1,1])k.box(ink,tx+sx*.5,b.h+.85,tz+sz*.5,.08,1.4,.08)
- k.cyl(0xb98a62,tx,b.h+2.15,tz,.8,1.3,12)
+ k.as(made.timber).cyl(0xb98a62,tx,b.h+2.15,tz,.8,1.3,12)
  k.cyl(0x8a5f3f,tx,b.h+2.95,tz,.85,.35,12,.2)
 }
 
@@ -185,21 +121,21 @@ function storefront(k:Kit,b:Block,f:number,r:()=>number,i:number){
 function shop(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
  const f=b.face??1
  // The ground floor stops 1 m short at the back for the street-side shop (city-frontage).
- k.box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
+ k.as(made.brick).box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
  walls(w,'shutter',soften(b.color,.9),b.x,3.2,b.z,b.w,b.h-3.2,b.d)
  cornice(k,b.x,3.2,b.z,b.w,b.d,trim,.16,.08)
  storefront(k,b,f,r,i)
  // Stepped gable parapet facing the lane, then a pitched roof behind it.
  const z=b.z+f*(b.d/2-.1)
- for(let s=0;s<3;s++)k.box(soften(b.color,.95),b.x,b.h+.25+s*.4,z,b.w-s*2.4,.4,.3)
+ for(let s=0;s<3;s++)k.as(made.ashlar).box(soften(b.color,.95),b.x,b.h+.25+s*.4,z,b.w-s*2.4,.4,.3)
  k.box(trim,b.x,b.h+1.5,z+f*.02,1.1,.5,.32)
- k.box(0xb85b43,b.x,b.h+.55,b.z-f*.4,b.w-.2,.18,b.d-1.2,0,f*.18)
+ k.as(made.tiles).box(0xc4604a,b.x,b.h+.55,b.z-f*.4,b.w-.2,.18,b.d-1.2,0,f*.18)
  k.box(0xa9b8bf,b.x-b.w*.25,b.h+.55,b.z-f*b.d*.25,1.1,.7,.8)
 }
 function cafe(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
  const f=b.face??1
  // The ground floor stops 1 m short at the back for the street-side shop (city-frontage).
- k.box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
+ k.as(made.ashlar).box(soften(b.color,.85),b.x,1.6,b.z+f*.5,b.w,3.2,b.d-1)
  walls(w,'shutter',soften(b.color,.95),b.x,3.2,b.z,b.w,b.h-3.2,b.d)
  cornice(k,b.x,b.h,b.z,b.w,b.d,trim,.2,.1)
  storefront(k,b,f,r,i+1)
@@ -222,8 +158,8 @@ function cafe(k:Kit,w:Walls,b:Block,r:()=>number,i:number){
 function archive(k:Kit,w:Walls,b:Block,r:()=>number){
  const f=b.face??1,plinth=1
  // Three broad steps up to a colonnade, an entablature and a domed drum.
- for(let s=0;s<3;s++)k.box(0xd9d2c2,b.x,s*.33+.17,b.z+f*(b.d/2+1.6-s*.55),b.w+2-s*.6,.34,1.4+s*.1)
- k.box(0xd9d2c2,b.x,plinth/2,b.z,b.w+.6,plinth,b.d+.6)
+ for(let s=0;s<3;s++)k.as(made.stone).box(0xd9d2c2,b.x,s*.33+.17,b.z+f*(b.d/2+1.6-s*.55),b.w+2-s*.6,.34,1.4+s*.1)
+ k.as(made.ashlar).box(0xd9d2c2,b.x,plinth/2,b.z,b.w+.6,plinth,b.d+.6)
  walls(w,'grid',soften(b.color,.95),b.x,plinth,b.z,b.w,b.h-plinth-1.4,b.d)
  const top=b.h-1.4
  cornice(k,b.x,top+.25,b.z,b.w,b.d,0xd9d2c2,.5,.3)
@@ -232,12 +168,12 @@ function archive(k:Kit,w:Walls,b:Block,r:()=>number){
  for(let c=0;c<8;c++){
   const x=b.x-b.w/2+1+c*(b.w-2)/7,z=b.z+f*(b.d/2+.9)
   k.box(0xd9d2c2,x,plinth+.1,z,.75,.2,.75)
-  k.cyl(0xf4ecdc,x,plinth+(top-plinth)/2,z,.28,top-plinth-.2,12,.88)
+  k.as(made.stone).cyl(0xf4ecdc,x,plinth+(top-plinth)/2,z,.28,top-plinth-.2,12,.88)
   k.box(0xd9d2c2,x,top-.05,z,.7,.2,.7)
  }
  k.box(0xd9d2c2,b.x,top+.32,b.z+f*(b.d/2+.9),b.w+.6,.5,1.2)
  door(k,b.x,b.z+f*(b.d/2+.05),f,2.2,3.4)
- k.cyl(soften(b.color,.9),b.x,b.h+1.1,b.z,3.2,2.2,24)
+ k.as(made.ashlar).cyl(soften(b.color,.9),b.x,b.h+1.1,b.z,3.2,2.2,24)
  for(let a=0;a<12;a++)k.box(0x58809a,b.x+Math.sin(a/12*Math.PI*2)*3.22,b.h+1.1,b.z+Math.cos(a/12*Math.PI*2)*3.22,.5,1.2,.05,a/12*Math.PI*2)
  k.cyl(0xd9d2c2,b.x,b.h+2.3,b.z,3.4,.25,24)
  k.ball(0x6aa59a,b.x,b.h+2.4,b.z,3.1,2.4,3.1,20)
@@ -248,7 +184,7 @@ function archive(k:Kit,w:Walls,b:Block,r:()=>number){
 const glassDome=cutaway(new T.MeshStandardMaterial({color:0xcff3ee,roughness:.08,metalness:.1,transparent:true,opacity:.42,depthWrite:false}))
 function dome(k:Kit,root:T.Object3D,b:Block){
  const r=b.w/2,f=b.face??1
- k.cyl(0xd9d2c2,b.x,.3,b.z,r+.3,.6,28)
+ k.as(made.ashlar).cyl(0xd9d2c2,b.x,.3,b.z,r+.3,.6,28)
  // Steel meridians and two latitude rings frame the glass shell.
  for(let a=0;a<8;a++){
   const arc=new T.TorusGeometry(r,.05,4,24,Math.PI);arc.rotateY(a/8*Math.PI)
@@ -260,7 +196,7 @@ function dome(k:Kit,root:T.Object3D,b:Block){
  // Palms and flowering shrubs inside, and a glazed entrance vestibule.
  for(const [dx,dz,h] of [[-1.2,-.8,3.2],[1.4,.4,2.6],[-.2,1.4,2]] as const){
   k.cyl(0x8a6542,b.x+dx,.6+h/2,b.z+dz,.12,h,6,.7)
-  for(let l=0;l<6;l++)k.box(0x4f9b62,b.x+dx+Math.sin(l)*.6,.6+h,b.z+dz+Math.cos(l)*.6,.25,.06,1.2,l,.35)
+  for(let l=0;l<6;l++)k.as(made.leaves).box(0x4f9b62,b.x+dx+Math.sin(l)*.6,.6+h,b.z+dz+Math.cos(l)*.6,.25,.06,1.2,l,.35)
  }
  for(let q=0;q<9;q++)k.ball([0xf27e8a,0xffd56a,0x8fd17a][q%3]!,b.x+Math.sin(q*2.1)*2.6,.85,b.z+Math.cos(q*2.1)*2.6,.35,.3,.35,6)
  k.box(0xeef3f1,b.x,1.3,b.z+f*(r+.4),2,2.4,1.2)
@@ -277,18 +213,20 @@ export function cityBuildings(root:T.Object3D,blocks:readonly Block[]){
   else if(b.kind==='shop')shop(k,w,b,r,i)
   else if(b.kind==='cafe')cafe(k,w,b,r,i)
   else if(b.kind==='archive')archive(k,w,b,r)
+  else if(b.kind==='hospital')hospital(k,w,b)
+  else if(b.kind==='barber')barberShop(k,b)
   else dome(k,root,b)
   // A name board over every entrance (the dome's sits on its vestibule).
   const f=b.face??1
-  const y=b.kind==='tower'?4.9:b.kind==='archive'?b.h-.7:b.kind==='dome'?2.9:b.kind==='apartment'?3.35:3.55
-  const out=b.kind==='tower'?.66:b.kind==='archive'?2.18:b.kind==='dome'?b.w/2+1.04:b.kind==='office'||b.kind==='apartment'?.12:1.42
+  const y=b.kind==='tower'?4.9:b.kind==='archive'?b.h-.7:b.kind==='dome'?2.9:b.kind==='apartment'?3.35:b.kind==='hospital'?4.35:3.55
+  const out=b.kind==='tower'?.66:b.kind==='archive'?2.18:b.kind==='dome'?b.w/2+1.04:b.kind==='office'||b.kind==='apartment'?.12:b.kind==='hospital'?2.5:b.kind==='barber'?.3:1.42
   const sw=b.kind==='archive'?5:b.kind==='dome'?2.4:3.2
   signBoard(root,b.name,b.x,y,b.z+f*(b.d/2+out),sw,f>0?0:Math.PI,b.kind==='archive'?'#f4ecdc':'#fff4d7',b.kind==='archive'?'#5b4a32':'#334b55')
  })
- root.add(k.mesh('city-building-detail',cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))))
+ root.add(k.mesh('city-building-detail',finish(cutaway(new T.MeshStandardMaterial({vertexColors:true,roughness:.82})),true)))
  for(const [style,list] of w){
-  const sheet=windows(style)
-  const mat=lightsUp(new T.MeshStandardMaterial({map:sheet.map,emissiveMap:sheet.lit,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:style==='glass'?.25:.7,metalness:style==='glass'?.15:0}),{emissive:[0,1]})
+  const sheet=facade(style)
+  const mat=lightsUp(new T.MeshStandardMaterial({map:sheet.map,bumpMap:sheet.height,bumpScale:1.6,emissiveMap:sheet.lit,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:style==='glass'?.25:.7,metalness:style==='glass'?.15:0}),{emissive:[0,1]})
   const m=new T.Mesh(mergeGeometries(list,false)!,cutaway(mat))
   m.name='city-facade-'+style;m.castShadow=m.receiveShadow=true;root.add(m)
  }

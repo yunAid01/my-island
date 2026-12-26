@@ -2,7 +2,6 @@ import * as T from 'three'
 import {watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,waterBounds,watercraftSwell,watercraftStart,steerWatercraft,type Watercraft,type WatercraftKit} from '../world/watercraft.js'
 import {clubGangway} from '../world/watercraft-site.ts'
 import {span,rise} from '../world/harbor.ts'
-import type {Avatar} from '../world/avatar.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {watercraftModel} from './watercraft-model.ts'
 import {boatPhoto,developBoatPhotos} from './watercraft-photo.ts'
@@ -14,7 +13,7 @@ import {guestStyle} from './guest-style.ts'
 type Wallet={miles:number,watercraft?:WatercraftKit}
 type Host={
  state:()=>Wallet,save:()=>boolean,locked:()=>boolean,reset:()=>void,notice:(text:string)=>void,
- canLaunch:()=>boolean,role:()=>number,avatar:()=>Avatar|undefined,wearing:()=>number,hat:()=>number|undefined,leave?:()=>void
+ canLaunch:()=>boolean,role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,leave?:()=>void
 }
 const desc={raft:'노를 저어 천천히 바다를 한 바퀴',banana:'견인선에 이어진 통통 튀는 물놀이 보트',motorboat:'빠른 가속과 기민한 조종',yacht:'넓은 선실과 갑판, 가장 빠른 바다 산책'}
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'

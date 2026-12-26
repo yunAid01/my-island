@@ -7,7 +7,7 @@ import {avatarRoster} from './avatar-roster.ts'
 export {avatarRoster} from './avatar-roster.ts'
 const icon=menuPhoto('face')
 
-export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat){
+export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat,look:(seat:number,key:string)=>string|undefined){
  const panel=document.createElement('dialog')
  panel.id='avatarPicker'
  panel.setAttribute('aria-labelledby','avatarTitle')
@@ -19,7 +19,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   </div>
   <div class="roster" role="group" aria-label="플레이할 캐릭터"></div>
  </div>
- <div class="bar"><p>이 기기에 선택을 저장해요.<br>계정과 가방, 집은 그대로예요.</p><button data-choose-avatar>선택 적용</button></div>`
+ <div class="bar"><p>이 기기에 선택을 저장해요.<br>머리 모양은 미래도시 이발소에서 바꿔요.</p><button data-choose-avatar>선택 적용</button></div>`
  document.body.append(panel)
  const roster=panel.querySelector<HTMLElement>('.roster')!,stage=panel.querySelector<HTMLElement>('.mirror')!
  const title=stage.querySelector('strong')!,detail=stage.querySelector('span')!
@@ -35,7 +35,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   title.textContent=label(i)
   detail.textContent=hint
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
-  view?.show(owner,key)
+  view?.show(owner,look(owner,key))
  }
  let cards:HTMLButtonElement[]=[]
  function rosterFor(role:number){
@@ -72,8 +72,8 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   const next=()=>{
    const i=line.shift()
    if(i===undefined||!view||!panel.open||turn!==shoot)return
-   cards[i]!.prepend(view.portrait(owner,choices[i]!.key))
-   view.show(owner,choices[selected]!.key)
+   cards[i]!.prepend(view.portrait(owner,look(owner,choices[i]!.key)))
+   view.show(owner,look(owner,choices[selected]!.key))
    requestAnimationFrame(next)
   }
   next()

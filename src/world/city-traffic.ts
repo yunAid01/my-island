@@ -9,7 +9,11 @@
 import {cityRoads} from './city-district.ts'
 
 const {sin,cos,abs,hypot,sqrt,min,max,PI}=Math
-export type VehicleKind='hatch'|'sedan'|'taxi'|'van'|'bus'
+export type VehicleKind='compact'|'suv'|'sports'|'taxi'|'police'|'fire'|'ambulance'|'courier'|'moto'|'tank'|'bus'
+// Shared by the traffic, the player's rides and the models.
+export const vehicleSize:Record<VehicleKind,readonly [length:number,width:number]>={
+ compact:[3.3,1.66],suv:[4.3,1.94],sports:[4.3,1.9],taxi:[4.3,1.84],police:[4.3,1.84],fire:[6.3,2.3],ambulance:[4.8,2],courier:[2.05,.8],moto:[2.05,.8],tank:[2.7,1.6],bus:[10.95,2.49]
+}
 export {signalAt,walkAt,signalCycle,junctions,crosswalks,type Junction,type SignalGroup,type Signal} from './city-signals.ts'
 import {signalAt,signalCycle,crosswalks,onCrosswalk,type Junction,type SignalGroup} from './city-signals.ts'
 import {walkerAt,cityWalkers} from './city-walkers.ts'
@@ -82,24 +86,13 @@ function routes():Record<RouteId,Route&{s:number[]}>{
 }
 
 type Spec={kind:VehicleKind,route:RouteId,enter:number,length:number,width:number,cruise:number,accel:number,brake:number,grip:number}
-const car=(kind:VehicleKind,route:RouteId,enter:number,length:number,width:number,cruise=11):Spec=>({kind,route,enter,length,width,cruise,accel:2.3,brake:2.6,grip:2.4})
-const bus:Spec={kind:'bus',route:'west',enter:31,length:10.95,width:2.49,cruise:9.5,accel:1.2,brake:1.8,grip:1.5}
+const car=(kind:VehicleKind,route:RouteId,enter:number,cruise=11):Spec=>({kind,route,enter,length:vehicleSize[kind][0],width:vehicleSize[kind][1],cruise,accel:2.3,brake:2.6,grip:2.4})
+const bus:Spec={...car('bus','west',31,9.5),accel:1.2,brake:1.8,grip:1.5}
 // Entries on the same tunnel lane are at least six seconds apart.
 const fleetSpecs:Spec[]=[
- car('hatch','east',83,4.64,1.89),
- car('taxi','west',10,4.9,1.86,11.5),
- bus,
- car('hatch','south',22,4.64,1.89,10),
- car('van','east',47,5.25,1.99,10.5),
- car('sedan','north',40,4.9,1.86),
- car('hatch','west',63,4.5,1.83,10.5),
- car('sedan','south',68,4.9,1.86,10),
- car('taxi','east',5,4.9,1.86,11.5),
- car('sedan','east',30,4.9,1.86,10.5),
- car('van','west',48,5.25,1.99,10),
- car('taxi','west',78,4.9,1.86,11),
- car('hatch','north',15,4.64,1.89,10.5),
- car('van','north',85,5.25,1.99,10)
+ car('suv','east',83),car('taxi','west',10,11.5),bus,car('compact','south',22,10),car('courier','east',47,10.5),
+ car('compact','north',40),car('suv','west',63,10.5),car('courier','south',68,10),car('taxi','east',5,11.5),car('police','east',30,10.5),
+ car('compact','west',48,10),car('taxi','west',78),car('suv','north',15,10.5),car('compact','north',85,10)
 ]
 export const cityFleet=fleetSpecs.map(({kind,length,width})=>({kind,length,width}))
 // Six signal cycles, the same as the walkers' lap, so drivers can wait for them.

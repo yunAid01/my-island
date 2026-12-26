@@ -1,4 +1,4 @@
-import {poseFingerprint,poseActionKey,poseInterval,seesPeer} from '../world/pose-budget.ts'
+import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
@@ -151,14 +151,10 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  function broadcastPose(now:number,starting=false){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const value=budget?poseFingerprint(latest,version):JSON.stringify(latest)+':'+version
-  const action=budget?poseActionKey(latest):''
-  if(budget&&last&&!starting){
-   const critical=action!==lastAction||starting
-   if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world,seesPeer(latest,roles.flatMap(i=>current(i)?.pose??[])))))return
-  }
-  if(!budget&&last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
-  last=value;lastAction=action;sent=now
+  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,!!world,()=>roles.flatMap(i=>current(i)?.pose??[]))
+   :legacyPose(latest,version,last,now-sent,starting,!!world,()=>roles.some(current))
+  if(!next)return
+  last=next.value;lastAction=next.action;sent=now
   send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{
@@ -193,9 +189,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   },
   update:(p:Pose)=>{
    // A slow software frame can span a whole action between two timer ticks.
-   const start=(privateRoom&&p.plot!==undefined&&p.action!==''&&
-    (p.action!==latest?.action||p.plot!==latest.plot||p.garden!==latest.garden))||
-    (p.action==='hammer'&&(latest?.action!=='hammer'||p.age<latest.age))
+   const start=poseStartsAction(p,latest,privateRoom)
    latest=p
    if(start)broadcastPose(Date.now(),true)
   },

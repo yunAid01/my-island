@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {kit,type Kit} from './city-kit.ts'
+import {finish,made,type Made} from './city-finish.ts'
 import {lightsUp,poolMaterial} from './nightfall.ts'
 import {cityRoads,cityPlaza} from '../world/city-district.ts'
-import {signalAt,walkAt,stopLineAt,laneOf,busStopX,type Junction,type SignalGroup} from '../world/city-traffic.ts'
+import {masts,signPosts,streetlights,walkPosts} from '../world/city-props.ts'
+import {signalAt,walkAt,stopLineAt,laneOf,type Junction,type SignalGroup} from '../world/city-traffic.ts'
 
 // 미래도시 streets at real scale, laid out the way Korean roads are:
 // double yellow centre lines, white edge lines and stop lines, zebra
@@ -14,9 +16,10 @@ import {signalAt,walkAt,stopLineAt,laneOf,busStopX,type Junction,type SignalGrou
 // blue guide signs, road name plates and 8 m LED streetlights.
 // The signal lenses and every sign face are one draw call each.
 const {PI,sin,cos,floor}=Math
-const asphalt=0x515b66,white=0xf1efe8,yellow=0xf0c03a,kerb=0xc9c5bc,gutter=0x979ba0,pole=0x6b7580,darkPole=0x3d4651
+const asphalt=0x515b66,white=0xf1efe8,yellow=0xf0c03a,kerb=0xc9c5bc,gutter=0x979ba0,pole=0x6b7580
 const reach=95,lineY=.053
 
+const tar=new Set([asphalt,0x4a535d,0x5a646e,0x47515b])
 type Gap=readonly [number,number]
 function cut(a:number,b:number,gaps:readonly Gap[]){
  let parts:[number,number][]=[[a,b]]
@@ -25,6 +28,7 @@ function cut(a:number,b:number,gaps:readonly Gap[]){
 }
 // A strip running along a road: from a to b on the road axis, offset across it.
 function strip(k:Kit,alongX:boolean,c:number,centre:number,a:number,b:number,off:number,w:number,y:number,h=.006){
+ k.as(tar.has(c)?made.asphalt:c===kerb||c===gutter?made.stone:made.paint)
  if(alongX)k.box(c,(a+b)/2,y,centre+off,b-a,h,w);else k.box(c,centre+off,y,(a+b)/2,w,h,b-a)
 }
 type Road={alongX:boolean,centre:number,a:number,b:number,half:number,double:boolean,marks:readonly Gap[],openings:readonly [side:-1|1,gap:Gap][]}
@@ -79,26 +83,6 @@ function arrow(k:Kit,kind:'straight'|'right'|'left',x:number,z:number,yaw:number
  const s=new T.Shape(pts.map(([u,v])=>new T.Vector2(u,kind==='left'?-v:v)))
  const g=new T.ShapeGeometry(s);g.rotateX(-PI/2)
  k.geo(g,white,x,lineY+.002,z,1,1,1,yaw-PI/2)
-}
-
-// Raised block sidewalk, its joints drawn per pixel in world space.
-function blockPaving(){
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9})
- m.onBeforeCompile=s=>{
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWalk;').replace('#include <project_vertex>','#include <project_vertex>\nvWalk=(modelMatrix*vec4(transformed,1.)).xyz;')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWalk;\nfloat walkHash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}')
-   .replace('#include <color_fragment>',`#include <color_fragment>
-   {
-    // 30 x 20 cm blocks in running bond, each a touch lighter or darker.
-    vec2 p=vWalk.xz/vec2(.3,.2);p.x+=step(1.,mod(floor(p.y),2.))*.5;
-    vec2 cell=floor(p),f=fract(p),w=fwidth(p)*1.2;
-    float joint=1.-min(smoothstep(0.,w.x+.04,f.x)*smoothstep(0.,w.x+.04,1.-f.x),smoothstep(0.,w.y+.05,f.y)*smoothstep(0.,w.y+.05,1.-f.y));
-    float fade=clamp(1.-length(fwidth(vWalk.xz))*14.,0.,1.);
-    diffuseColor.rgb*=mix(1.,.93+.12*walkHash(cell),fade)*mix(1.,.78,joint*fade);
-   }`)
- }
- m.customProgramCacheKey=()=>'city-block-paving'
- return m
 }
 
 // Signal lenses: one mesh; each lens knows its signal group and colour slot.
@@ -318,34 +302,24 @@ export function cityStreets(k:Kit,root:T.Object3D){
  for(const [p,q] of cut(-reach,reach,[[spine-half-.25,spine+half+.25]])){pave(p,q,avenue+half+.25,avenue+half+2.4);pave(p,q,street-sh-2.1,street-sh-.25);pave(p,q,street+sh+.25,street+sh+2.1)}
  for(const s of [-1,1]){pave(...(s<0?[spine-half-2.1,spine-half-.25]:[spine+half+.25,spine+half+2.1]) as [number,number],avenue+half+2.4,street-sh-.25);pave(...(s<0?[spine-half-2.1,spine-half-.25]:[spine+half+.25,spine+half+2.1]) as [number,number],street+sh+.25,38.6)}
  const S=new SignFaces(),L=new Lenses()
- const walkMesh=new T.Group();walkMesh.name='city-sidewalks'
  {
-  const geos:T.BufferGeometry[]=[],tint=new T.Color()
-  const slab=(x0:number,x1:number,z0:number,z1:number,c:number,top=.125)=>{
-   const g=new T.BoxGeometry(x1-x0,top,z1-z0);g.translate((x0+x1)/2,top/2,(z0+z1)/2);g.deleteAttribute('uv')
-   tint.setHex(c);const n=g.getAttribute('position').count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)tint.toArray(rgb,i*3)
-   g.setAttribute('color',new T.BufferAttribute(rgb,3));geos.push(g.index?g.toNonIndexed():g)
-  }
-  for(const [x0,x1,z0,z1] of walk)slab(x0,x1,z0,z1,0xc9c3b7)
+  const pave=kit(),slab=(x0:number,x1:number,z0:number,z1:number,c:number,top=.125,kind:Made=made.pavers)=>pave.as(kind).box(c,(x0+x1)/2,top/2,(z0+z1)/2,x1-x0,top,z1-z0)
+  for(const [x0,x1,z0,z1] of walk)slab(x0,x1,z0,z1,0xd2c5b2)
   // Tactile strips: 60 cm of yellow dots at each crossing landing.
-  const tactile=(x:number,z:number,w:number,d:number)=>slab(x-w/2,x+w/2,z-d/2,z+d/2,0xe7bf3d,.135)
+  const tactile=(x:number,z:number,w:number,d:number)=>slab(x-w/2,x+w/2,z-d/2,z+d/2,0xe7bf3d,.135,made.tactile)
   for(const x of [-6,6,-14]){tactile(x,avenue-half-.6,3.2,.6);tactile(x,avenue+half+.6,3.2,.6)}
   for(const x of [-5.5,5.5,24]){tactile(x,street-sh-.6,3.2,.6);tactile(x,street+sh+.6,3.2,.6)}
   for(const z of [-13,9.5,18.6])for(const s of [-1,1])tactile(spine+s*(half+.6),z,.6,3.2)
-  const mesh=new T.Mesh(mergeGeometries(geos,false)!,blockPaving());mesh.name='city-sidewalk-blocks';mesh.receiveShadow=true;walkMesh.add(mesh)
+  const mesh=pave.mesh('city-sidewalk-blocks',finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.88}),false));mesh.castShadow=false;root.add(mesh)
  }
- root.add(walkMesh)
  // Signals: far-side mast arms over each approach, a walk light at both ends of every signalled crossing.
  // Arm lengths put each head over the middle of the lane it controls.
- mast(k,L,10.3,avenue+half+.9,PI,avenue+half+.9-laneOf('avenue',1)+.2,-PI/2,gid('avenue','main','car'))
- mast(k,L,-10.3,avenue-half-.9,0,laneOf('avenue',-1)-(avenue-half-.9)+.2,PI/2,gid('avenue','main','car'))
- mast(k,L,spine+half+1.2,avenue-half-1.1,-PI/2,spine+half+1.2-laneOf('spine',-1)+.2,0,gid('avenue','side','car'))
- mast(k,L,8.9,street+sh+.9,PI,sh+.9+.2,-PI/2,gid('street','main','car'))
- mast(k,L,spine-half-1.1,21.3,PI/2,laneOf('spine',1)-(spine-half-1.1)+.2,PI,gid('street','side','car'))
- for(const x of [-6,6]){walkPost(k,L,x+2.3,avenue-half-.5,0,gid('avenue','main','walk'));walkPost(k,L,x-2.3,avenue+half+.5,PI,gid('avenue','main','walk'))}
- for(const s of [-1,1])walkPost(k,L,spine+s*(half+.5),-13+s*2.3,s<0?PI/2:-PI/2,gid('avenue','side','walk'))
- for(const x of [-5.5,5.5]){walkPost(k,L,x+2.3,street-sh-.5,0,gid('street','main','walk'));walkPost(k,L,x-2.3,street+sh+.5,PI,gid('street','main','walk'))}
- for(const z of [9.5,18.6])for(const s of [-1,1])walkPost(k,L,spine+s*(half+.5),z+s*2.3,s<0?PI/2:-PI/2,gid('street','side','walk'))
+ mast(k,L,...masts.east,PI,avenue+half+.9-laneOf('avenue',1)+.2,-PI/2,gid('avenue','main','car'))
+ mast(k,L,...masts.west,0,laneOf('avenue',-1)-(avenue-half-.9)+.2,PI/2,gid('avenue','main','car'))
+ mast(k,L,...masts.north,-PI/2,spine+half+1.2-laneOf('spine',-1)+.2,0,gid('avenue','side','car'))
+ mast(k,L,...masts.street,PI,sh+.9+.2,-PI/2,gid('street','main','car'))
+ mast(k,L,...masts.south,PI/2,laneOf('spine',1)-(spine-half-1.1)+.2,PI,gid('street','side','car'))
+ for(const [x,z,yaw,junction,group] of walkPosts)walkPost(k,L,x,z,yaw,gid(junction,group,'walk'))
  // Mast-arm guide signs and plates.
  const gantry=(x:number,z:number,armYaw:number,arm:number,faceYaw:number,name:string)=>{
   k.cyl(pole,x,3.4,z,.17,6.8,12,.75);k.box(0xb9b3a7,x,.2,z,.7,.4,.7)
@@ -355,21 +329,10 @@ export function cityStreets(k:Kit,root:T.Object3D){
   k.box(0x9aa2a8,cx+sin(faceYaw)*.03,5.55,cz+cos(faceYaw)*.03,4.06,h+.06,.05,faceYaw)
   for(const q of [-1,1])k.box(pole,cx+cos(faceYaw)*q*1.2,6.0,cz-sin(faceYaw)*q*1.2,.06,.5,.06,faceYaw)
  }
- gantry(-34,avenue+half+.9,PI,half+.9-.3,-PI/2,'guideEast')
- gantry(spine+half+1.1,4,-PI/2,spine+half+1.1-laneOf('spine',-1)+1.6,0,'guideNorth')
- postSign(k,S,-11.6,avenue+half+.75,-PI/2,[['nameAvenue',.9],['limit50',.6]])
- postSign(k,S,spine+half+.75,-15.2,0,[['nameSpine',.9]])
- postSign(k,S,-11.2,street-sh-.6,-PI/2,[['oneWay',1],['nameStreet',.9],['limit30',.6]])
- for(const [x,z,yaw] of [[-8.6,avenue+half+.75,-PI/2],[8.6,avenue-half-.75,PI/2],[-8,street+sh+.75,-PI/2],[spine-half-.75,7,PI],[spine+half+.75,-10.4,0]] as const)postSign(k,S,x,z,yaw,[['crossing',.6]],2.6)
- // Bus stop plate where the front door of the stopped bus opens.
- postSign(k,S,busStopX-5.6,avenue-half-.6,PI/2,[['busStop',.5]],2.9)
- // Streetlights: staggered along each sidewalk, clear of crossings.
- for(const x of [-82,-60,-38,-20,18,38,60,82])streetlight(k,x,avenue+half+.75,PI)
- for(const x of [-71,-49,-27,20,39,61,83])streetlight(k,x,avenue-half-.75,0)
- for(const x of [-83,-57,-31,-14,14,37,57,83])streetlight(k,x,street-sh-.75,0)
- for(const x of [-70,-44,-20,17,44,70])streetlight(k,x,street+sh+.75,PI)
- for(const z of [-6,27])streetlight(k,spine-half-.75,z,PI/2)
- for(const z of [-2,31])streetlight(k,spine+half+.75,z,-PI/2)
+ gantry(...masts.guideEast,PI,half+.9-.3,-PI/2,'guideEast')
+ gantry(...masts.guideNorth,-PI/2,half+.6-1.5+1.6,0,'guideNorth')
+ for(const [x,z,yaw,stack,top] of signPosts)postSign(k,S,x,z,yaw,stack,top)
+ for(const [x,z,yaw] of streetlights)streetlight(k,x,z,yaw)
  root.add(S.mesh())
  lamps(root)
  const state={value:groups.map(()=>0)}

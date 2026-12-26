@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import {enterWorld} from '../server/world-entry.js'
+import {commonFarmPreviewMode} from '../server/common-farm-flags.js'
 import {huntPreviewEnabled} from '../server/hunt-flags.js'
 import {previewResourcesEnabled} from '../server/resource-flags.js'
 import {isPilotWorld} from '../server/world-membership.js'
@@ -57,6 +58,7 @@ export default async function game(req,res){
  const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
  res.setHeader('X-Island-Room',channel('outing-v2'))
  if(huntPreviewEnabled()&&(guest||owner))res.setHeader('X-Island-Hunt','1')
+ const farmMode=commonFarmPreviewMode();if(farmMode&&(guest||owner))res.setHeader('X-Island-Common-Farm',farmMode)
  if(previewResourcesEnabled()&&(guest||owner))res.setHeader('X-Island-Resources','1')
  if(guest){
   const token=issueVisitor(role)

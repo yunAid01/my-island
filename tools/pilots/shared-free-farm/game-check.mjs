@@ -38,6 +38,7 @@ const server=createServer(async(req,res)=>{
   const role=req.headers['x-island-role']
   if(role==='choose')return send({group:'owners'})
   res.setHeader('X-Island-Room','common-farm-test')
+  res.setHeader('X-Island-Common-Farm','free')
   res.setHeader('X-Island-Profile','synthetic-'+role)
   res.setHeader('Content-Type','text/plain');return res.end(bundle)
  }

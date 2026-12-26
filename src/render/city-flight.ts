@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kit} from './city-kit.ts'
+import {gravity} from '../world/city-physics.ts'
 import {cityHelipad,type CityFlight} from '../world/city-flight.ts'
 const soft=new RoundedBoxGeometry(1,1,1,2,.12)
 const cream=0xfff0d5,rose=0xee929b,teal=0x68bea9,ink=0x344c55
@@ -29,5 +30,13 @@ export function cityFlightView(scene:T.Scene,flight:CityFlight){
  rotor.geo(soft,cream,0,0,0,4.45,.11,.28)
  rotor.geo(soft,rose,0,.03,0,.45,.22,.45)
  root.add(body.mesh('city-sightseeing-body'));blades.add(rotor.mesh('city-sightseeing-blades'));blades.position.set(0,1.58,-.22);root.add(blades);scene.add(root)
- return {tick: (clock:number)=>{root.position.set(flight.x,flight.y+.08,flight.z);root.rotation.y=flight.yaw;blades.rotation.y=flight.active?clock*14:0}}
+ const {sin,cos,atan2}=Math;let last=0,spin=0
+ root.rotation.order='YXZ'
+ return {tick:(clock:number)=>{
+  const dt=Math.min(.1,Math.max(0,clock-last));last=clock
+  // Heavy blades take a moment to wind up and run down.
+  spin+=((flight.active?24:0)-spin)*(1-Math.exp(-dt*(flight.active?1.6:.7)));blades.rotation.y+=spin*dt
+  const {ax,az,yaw}=flight
+  root.position.set(flight.x,flight.y+.08,flight.z);root.rotation.set(atan2(ax*sin(yaw)+az*cos(yaw),gravity),yaw,-atan2(ax*cos(yaw)-az*sin(yaw),gravity))
+ }}
 }

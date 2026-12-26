@@ -1,6 +1,7 @@
 import {advanceMineSwing,validMineMotion} from '../world/mine-motion.ts'
 import {inHand} from './mine-gear.ts'
 import {applyAvatar} from './player-avatar.ts'
+import {lookOf} from '../world/hair.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack} from '../world/snack.ts'
 import type {Pose} from '../world/pair.ts'
@@ -88,7 +89,7 @@ export function roommates(){
    root.position.set(frame.x,frame.y,frame.z)
    root.rotation.y=frame.yaw
    const moved=frame.step
-   applyAvatar(root,p.avatar)
+   applyAvatar(root,lookOf(p))
    dressPlayer(root,p.wearing,p.hat)
    actor.animate(t,moved>.001?1:0,false,moved)
    if(p.action==='mine'&&validMineMotion(p.zone,p.room,p.age)){

@@ -5,6 +5,7 @@ import {travelPetVisitors} from '../../world/travel-pet-visitors.ts'
 import {selectedWorld} from '../island-storage.ts'
 import type {friend} from '../friends.ts'
 import {applyAvatar} from '../player-avatar.ts'
+import {lookOf} from '../../world/hair.ts'
 import {dressPlayer} from '../player-clothes.ts'
 
 export function cityPeerVisitors(person:(role:number)=>ReturnType<typeof friend>){
@@ -19,7 +20,7 @@ export function cityPeerVisitors(person:(role:number)=>ReturnType<typeof friend>
    next|=1<<p.role
    other.root.visible=true
    other.root.position.set(frame.x,.12,frame.z);other.root.rotation.y=frame.yaw
-   applyAvatar(other.root,p.avatar);dressPlayer(other.root,p.wearing,p.hat)
+   applyAvatar(other.root,lookOf(p));dressPlayer(other.root,p.wearing,p.hat)
    other.animate(t,frame.step>.001?1:0,p.wave,frame.step)
    owners.push({root:other.root,pets:travelPetVisitors(p,selectedWorld())})
   }

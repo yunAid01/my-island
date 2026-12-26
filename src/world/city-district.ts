@@ -2,7 +2,7 @@
 // North is the elevated rail line and the central station; south is the sea.
 // Pure layout and story rules; the scene draws exactly these footprints.
 
-export type BlockKind='tower'|'office'|'apartment'|'shop'|'cafe'|'archive'|'dome'
+export type BlockKind='tower'|'office'|'apartment'|'shop'|'cafe'|'archive'|'dome'|'hospital'|'barber'
 // face: which side the entrance looks at (+1 south, -1 north toward the lane).
 export type Block={name:string,kind:BlockKind,x:number,z:number,w:number,d:number,h:number,color:number,face?:1|-1}
 
@@ -13,6 +13,9 @@ export const cityPlazaFountain={x:0,z:-29,r:2.4} as const
 export const cityLake={x:38,z:-3,rx:11,rz:5.5} as const
 // A footbridge crosses the lake north to south; its deck is walkable.
 export const cityBridge={x:33,half:1.1} as const
+// Where the barber waits beside the shop door, and where a customer stands.
+export const barber={who:'이발사 싹둑',x:-6.5,z:-2.3,yaw:.2,door:{x:-8.8,z:-2.2}} as const
+export const nearBarber=(x:number,z:number)=>Math.hypot(x-barber.door.x,z-barber.door.z)<2.6
 export const cityLookout={x:42,z:46.5,r:2.6} as const
 export const cityRoads={avenue:-20,street:14,spine:0,half:3} as const
 export const cityRail={z:-49.5} as const
@@ -20,7 +23,8 @@ export const cityRail={z:-49.5} as const
 export const cityBlocks:readonly Block[]=[
  {name:'하늘빛 타워',kind:'tower',x:-46,z:-30,w:10,d:9,h:24,color:0x6f9fc0},
  {name:'꿈결 오피스',kind:'office',x:-28,z:-30,w:12,d:9,h:14,color:0x8fb3c7},
- {name:'반짝 연구소',kind:'office',x:28,z:-30,w:12,d:9,h:16,color:0x9cc3c0},
+ // Set back from the avenue, so the ambulance has its own forecourt.
+ {name:'꾸익 병원',kind:'hospital',x:28,z:-32,w:12,d:7.5,h:13,color:0xf3f0e8},
  {name:'구름 타워',kind:'tower',x:46,z:-30,w:10,d:9,h:28,color:0x7c94c4},
  {name:'로봇 베이커리',kind:'shop',x:-52,z:-10,w:9,d:8,h:7,color:0xf0c48e},
  {name:'별사탕 문구',kind:'shop',x:-41,z:-10,w:9,d:8,h:6,color:0xe9a3a8},
@@ -31,6 +35,7 @@ export const cityBlocks:readonly Block[]=[
  {name:'달빛 서점',kind:'shop',x:-30,z:4,w:9,d:8,h:7.5,color:0x8aa0c9,face:-1},
  {name:'파도 카페',kind:'cafe',x:-19,z:4,w:9,d:8,h:5.5,color:0x8fd2d6,face:-1},
  {name:'미래 시청',kind:'office',x:8.5,z:-6,w:7,d:9,h:12,color:0xd9cbb4},
+ {name:'꾸익 이발소',kind:'barber',x:-8.8,z:-7,w:7,d:7,h:4.6,color:0x8fd0c8},
  {name:'하늘 온실',kind:'dome',x:21,z:-10,w:8,d:8,h:7,color:0xbfe8df},
  {name:'중앙 기록관',kind:'archive',x:-28,z:27,w:16,d:12,h:11,color:0xe8d8bd},
  {name:'바람 아파트',kind:'apartment',x:-50,z:26,w:10,d:12,h:16,color:0xd7a89c},
@@ -40,7 +45,7 @@ export const cityBlocks:readonly Block[]=[
  {name:'바다 호텔',kind:'office',x:47,z:26,w:12,d:12,h:20,color:0x86c3c9}
 ]
 
-const inBlock=(b:Block,x:number,z:number,m=.4)=>Math.abs(x-b.x)<b.w/2+m&&Math.abs(z-b.z)<b.d/2+m
+export const inBlock=(b:Block,x:number,z:number,m=.4)=>Math.abs(x-b.x)<b.w/2+m&&Math.abs(z-b.z)<b.d/2+m
 export function inLake(x:number,z:number){
  return ((x-cityLake.x)/cityLake.rx)**2+((z-cityLake.z)/cityLake.rz)**2<1
 }
@@ -147,21 +152,4 @@ export class CityTour{
   const line=gained?pieceLine[id]+' ('+this.found.size+'/3)':'조각은 이미 챙겼지요? 기록관장 부엉이 기다리고 있어요.'
   return {who,line,gained,done:false}
  }
-}
-
-// Follow camera: the usual offset is (5,10,10) from the player. Shorten it
-// until the eye is clear of every building, so walls never fill the view.
-export function insideBlock(x:number,z:number,y:number,m=.6){
- return cityBlocks.some(b=>y<b.h+3&&inBlock(b,x,z,m))
-}
-export function cameraOffset(x:number,z:number){return cameraView(x,z).k}
-// Prefer the usual angle, pulled in a little; in tight lanes rise over the
-// rooftops rather than pressing against the player; steep views come last.
-export function cameraView(x:number,z:number){
- const clear=(dx:number,dy:number,dz:number)=>!insideBlock(x+dx,z+dz,dy,.6)
- for(const side of [1,-1])for(let k=1;k>=.7;k-=.05)if(clear(5*k*side,10*k,10*k))return {dx:5*k*side,dy:10*k,dz:10*k,k:+k.toFixed(2)}
- for(const [dx,dy,dz] of [[2,14,5],[-2,14,5],[0,15,3]] as const)if(clear(dx,dy,dz))return {dx,dy,dz,k:.5}
- for(const side of [1,-1])for(let k=.65;k>=.45;k-=.05)if(clear(5*k*side,10*k,10*k))return {dx:5*k*side,dy:10*k,dz:10*k,k:+k.toFixed(2)}
- for(const [dx,dz] of [[0,1.2],[0,-1.2],[1.2,0],[-1.2,0]] as const)if(clear(dx,14,dz))return {dx,dy:14,dz,k:.3}
- return {dx:0,dy:32,dz:.3,k:.3}
 }

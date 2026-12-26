@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cityStops,type StopId} from '../world/city-district.ts'
+import {barber,cityStops,type StopId} from '../world/city-district.ts'
 import {kit,type Kit} from './city-kit.ts'
 import {sweep,v3} from './sweep.ts'
 
@@ -7,7 +7,7 @@ import {sweep,v3} from './sweep.ts'
 // silhouette alone: a conductor robot, a vending-cart merchant, a gardener
 // on treads, a slim lighthouse keeper and an owl who keeps the archive.
 const {sin,cos,PI,atan2,hypot}=Math
-const ink=0x26323c,screen=0x1d2833,eye=0x7ff0ff,gold=0xf3c457,trim=0xeef3f1
+const ink=0x26323c,screen=0x1d2833,eye=0x7ff0ff,gold=0xf3c457
 
 function face(k:Kit,y:number,z:number,w:number,smile=true){
  k.box(screen,0,y,z,w,w*.62,.06)
@@ -103,12 +103,27 @@ function owl(body:Kit,head:Kit){
  head.box(gold,0,.22,.29,.05,.015,.015)
  head.cyl(0xd9a24a,0,.13,.28,.04,.08,6,.1,0,PI/2.3)
 }
-const builders:Record<StopId,[(b:Kit,h:Kit)=>void,number]>={station:[conductor,.95],market:[merchant,1.12],garden:[gardener,.85],seaside:[keeper,1.18],archive:[owl,.95]}
+// 싹둑 the barber is a crab: two claws that are already scissors, a white
+// apron, a comb in the pocket and a very fine moustache.
+function crab(body:Kit,head:Kit){
+ const shell=0xf0705a,steel=0xdfe8ec
+ for(const s of [-1,1])for(let i=0;i<3;i++)body.ball(0xd9583f,s*(.3+i*.05),.16,-.16+i*.16,.17,.16,.08,8)
+ body.ball(shell,0,.6,0,.56,.46,.42,16)
+ body.ball(0xfffaf0,0,.52,.13,.4,.37,.33,14);body.box(0x5fb9a2,.17,.5,.46,.15,.12,.03);body.box(gold,.17,.6,.47,.03,.16,.02)
+ for(const s of [-1,1]){
+  body.ball(shell,s*.6,.68,.1,.18,.13,.13,10);body.ball(shell,s*.74,.92,.18,.2,.2,.15,12)
+  for(const q of [-1,1])body.box(steel,s*.74+q*.08,1.18,.18,.07,.42,.05,0,0,-q*.2)
+ }
+ for(const s of [-1,1]){head.cyl(shell,s*.17,.1,.1,.05,.3,8);head.ball(0xffffff,s*.17,.31,.12,.13,.14,.12,12);head.ball(ink,s*.17,.31,.225,.065,.08,.03,8);head.ball(0x4b3428,s*.12,-.02,.42,.15,.055,.05,10);head.ball(0xffa08c,s*.32,.02,.34,.08,.05,.04,8)}
+ head.box(0xd9b27c,0,.1,-.05,.2,.03,.2)
+}
+type Who=StopId|'barber'
+const builders:Record<Who,[(b:Kit,h:Kit)=>void,number]>={station:[conductor,.95],market:[merchant,1.12],garden:[gardener,.85],seaside:[keeper,1.18],archive:[owl,.95],barber:[crab,.86]}
 
 export function cityResidents(scene:T.Object3D){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.05})
  const markerMat=new T.MeshBasicMaterial({color:0xffd36a,toneMapped:false})
- const people=cityStops.map(s=>{
+ const people=[...cityStops,{id:'barber' as const,...barber}].map(s=>{
   const root=new T.Group();root.name='city-resident-'+s.id;root.position.set(s.x,.12,s.z);root.rotation.y=s.yaw
   const [build,neck]=builders[s.id],b=kit(),h=kit()
   build(b,h)
@@ -126,7 +141,7 @@ export function cityResidents(scene:T.Object3D){
    p.root.rotation.y=p.yaw
    p.head.position.y=builders[p.stop.id][1]+.02*sin(t*2.2+i)
    p.head.rotation.z=.06*sin(t*1.3+i*2)
-   p.marker.visible=waiting(p.stop.id)
+   p.marker.visible=p.stop.id!=='barber'&&waiting(p.stop.id)
    p.marker.rotation.y=t*2;p.marker.position.y=builders[p.stop.id][1]+.95+.08*sin(t*3+i)
   }
  }}

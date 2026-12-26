@@ -1,7 +1,8 @@
 import {openProfile,labels,type Status,type Transport} from './profile.ts'
 import {islandStorage,storageKey} from './island-storage.ts'
+import {admittedFarmMode} from '../world/farming/common-farm-admission.ts'
 import {commonFarmClient} from './farming/common-farm-client.ts'
-export async function startProfile(role:number,token:string,status:HTMLButtonElement){
+export async function startProfile(role:number,token:string,status:HTMLButtonElement,farmAdmission?:string){
  const transport:Transport=async body=>{
   const res=await fetch('/api/profile',{method:'POST',cache:'no-store',keepalive:true,
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
@@ -27,5 +28,6 @@ export async function startProfile(role:number,token:string,status:HTMLButtonEle
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})
  addEventListener('storage',e=>{if(e.key===storageKey('kkuik.profile.v1.'+role)&&!document.hidden)void p.check()})
  sync()
- return Object.assign(p,new URLSearchParams(location.search).get('commonFarm')==='1'&&token?{commonFarm:commonFarmClient(p,token)}:{})
+ const farmMode=admittedFarmMode(farmAdmission,new URLSearchParams(location.search).get('commonFarm')==='1')
+ return Object.assign(p,farmMode&&token?{commonFarm:commonFarmClient(p,token,Date.now,farmMode==='fixed')}:{})
 }

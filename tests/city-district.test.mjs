@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cameraOffset,cameraView,insideBlock,cityBounds,cityBlocks,cityLake,cityStation,cityPlazaFountain,districtClear,cityStops,cityStory,CityTour,stopNear,districtAt} from '../src/world/city-district.ts'
+import {cameraOffset,cameraView,insideBlock} from '../src/world/city-camera.ts'
+import {cityBounds,cityBlocks,cityLake,cityStation,cityPlazaFountain,districtClear,cityStops,cityStory,CityTour,stopNear,districtAt} from '../src/world/city-district.ts'
 
 test('the future city is as wide as an expedition island, with sea and station edges',()=>{
  const w=cityBounds.maxX-cityBounds.minX,d=cityBounds.maxZ-cityBounds.minZ
