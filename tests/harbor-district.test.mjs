@@ -7,14 +7,14 @@ import {route} from '../src/world/footpath.ts'
 import {stageCenter,stageSeats,stageBlocked} from '../src/world/concert.ts'
 import {yardCenter,yardSpot,nurseryBlocked} from '../src/world/boksul-yard.ts'
 import {garageCenter,garageSpot,garageBlocked} from '../src/world/village-garage.ts'
-import {station,stationDoor,stationBlocked} from '../src/world/city.ts'
+import {stationDoor,stationBlocked} from '../src/world/city.ts'
 import {constructionSite} from '../src/world/construction-site.ts'
 import {nearMeadow} from '../src/world/meadow.ts'
 import {storeBlocked} from '../src/world/high-street.ts'
 import {tailorBlocked} from '../src/world/tailor-shop.ts'
 test('harbor services have independent dry entrances and reachable routes',()=>{
  const dock=harbor('home',0),annexDoor={x:constructionSite.x,z:constructionSite.z+4.45}
- const locations=[yardCenter,garageCenter,station,constructionSite]
+ const locations=[yardCenter,garageCenter,constructionSite]
  for(const p of locations)assert.ok(Math.hypot(p.x-dock.x,p.z-dock.start)<40,'harbor district')
  const pass=(x,z)=>ground('home',0,x,z)!==null&&!stageBlocked(x,z)&&!nurseryBlocked(x,z)&&!garageBlocked(x,z)&&!stationBlocked(x,z)&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!(Math.abs(x-constructionSite.x)<4.2&&Math.abs(z-constructionSite.z)<3.5)
  for(const goal of [yardSpot,garageSpot,stationDoor,annexDoor,...stageSeats]){

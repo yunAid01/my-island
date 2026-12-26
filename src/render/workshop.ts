@@ -1,4 +1,4 @@
-import {axeReach} from '../world/island-trees.ts'
+import {axeReach} from '../world/island-trees.ts';import {marketCounter} from '../world/residents/family/clerks.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
@@ -64,7 +64,7 @@ export function workshop(ctx:Host){
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
- const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
+ const atShop=()=>{const {x,z}=ctx.player().position;return ctx.onHome()&&(distance(shop.x,shop.z)<2.25||marketCounter(x,z))}
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)

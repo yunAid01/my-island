@@ -49,12 +49,12 @@ test('reject untrusted decor and failed purchases without resetting other progre
  assert.equal(s.miles,999)
  assert.ok(validDecor(s.decor))
 })
-test('profile saves all fifteen styles, friends see placements only, guests receive no inventory',async()=>{
+test('profile saves every style, friends see placements only, guests receive no inventory',async()=>{
  const cache=new Map(),store={getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v)}
  const p=await openProfile(1,null,store,()=>{})
  const s=p.state.home
- s.miles=2000
- assert.equal(decorShop.length,15)
+ s.miles=4000
+ assert.equal(decorShop.length,27)
  for(let i=0;i<decorShop.length;i++)assert.equal(buyDecor(s,i),'')
  changeDecor(s,0,[-12,24,0])
  assert.ok(validProfile(p.state,1))
