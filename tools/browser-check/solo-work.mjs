@@ -27,9 +27,9 @@ export async function soloWork(page,width){
   assert.match(await page.innerText('[data-job="plant0"]'),/벼 심기/)
   await page.click('[data-job=seed0]')
   if(width===1280){
-   const finish=async selector=>{
+   const finish=async(selector,options={})=>{
     await page.locator(selector).click()
-    await page.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'))
+    await page.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'),undefined,options)
     await page.keyboard.press('KeyT')
     await page.waitForSelector('#studio[open]')
    }
@@ -44,7 +44,11 @@ export async function soloWork(page,width){
     await finish('[data-job^="chop"]')
    }
    await page.click('[data-job="tab2"]')
-   await finish('[data-job="upgrade0"]')
+   // This route includes a 137m walk, railway crossing and 6.4s construction.
+   // Depending on train phase, it legitimately exceeds the default 30s.
+   const level=await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')).levels[0])
+   await finish('[data-job="upgrade0"]',{timeout:60000})
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')).levels[0]),level+1,'house upgrade completed and saved')
    await page.click('[data-job="tab2"]')
    await page.waitForSelector('[data-job="visit0"]')
    await page.click('[data-job="bench"]')
