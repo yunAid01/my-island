@@ -8,7 +8,7 @@ import {readSpot} from '../src/world/resume.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 import {stationDoor} from '../src/world/city.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
-import {coastDescent,descentY,fifthHillLot,parkLanes,parkBlocked,parkTables,parkBenches} from '../src/world/homestead/hill-park.ts'
+import {coastDescent,descentY,descentTreads,hillPier,hillFishingGoal,hillShelter,hillPierSolid,fifthHillLot,parkLanes,parkBlocked,parkTables,parkBenches} from '../src/world/homestead/hill-park.ts'
 test('public picnic access leaves the four existing homes intact and the fifth parcel unactivated',()=>{
  assert.deepEqual(homeSites,[{x:-119,z:54.6},{x:118,z:54.6},{x:-120,z:-46},{x:121,z:-46}])
  assert.equal(fifthHillLot.x,-24);assert.equal(walkingGround('home',0,fifthHillLot.x,fifthHillLot.z),6.9)
@@ -21,28 +21,38 @@ test('public picnic access leaves the four existing homes intact and the fifth p
  }
  for(const [x,z] of [...parkTables,...parkBenches])assert(parkBlocked(x,z)&&townBlocked(x,z))
 })
-test('players descend continuously, terrain and collision match, and real sea casts land beyond the shore',()=>{
+test('actual staircase treads and landing are walkable; the extended pier is dry and can cast beyond its edge',()=>{
  const {x,half,top,end}=coastDescent
- let current={x,z:top,y:6.9},last=current.y
- for(let i=0;i<61;i++){
+ let current={x,z:top,y:6.9},last=current.y,steps=0
+ while(current.z>end+.05&&steps++<120){
   current=advance('home',0,current.x,current.z,0,-1,.05,townBlocked)
-  assert(current.y<=last+1e-8&&last-current.y<.15);last=current.y
-  assert.ok(Math.abs(current.y-height('home',current.x/span,current.z/span,0)*rise)<1e-8)
+  assert(current.y<=last+1e-8&&last-current.y<.26);last=current.y
+  assert.ok(current.y+1e-8>=height('home',current.x/span,current.z/span,0)*rise)
  }
- assert.ok(current.z<end+.3&&current.z>=end)
+ assert.ok(current.z<=end+.05)
  assert.ok(readSpot({zone:'home',seed:0,x:current.x,z:current.z,yaw:Math.PI}))
- for(const z of [-139,-145,-153])for(const side of [-1,1]){
+ for(const t of descentTreads){
+  assert.equal(descentY((t.top+t.end)/2),t.y)
+  assert.equal(descentY(t.top-(t.top-t.end)*.2),descentY(t.top-(t.top-t.end)*.8))
+ }
+ assert.equal(descentY(-145.7),descentY(-147.1))
+ for(const z of [-139,-145,-153,-158])for(const side of [-1,1]){
   assert.equal(walkingGround('home',0,x+side*(half+.2),z),null)
   assert.equal(walkingGround('home',0,x,z),descentY(z))
  }
- assert.equal(walkingGround('home',0,x,end-.2),null)
- const cast=waterTarget('home',0,current.x,current.z,Math.PI)
+ assert.equal(walkingGround('home',0,x,end-.2),hillPier.y)
+ assert.equal(walkingGround('home',0,x,hillPier.front-.2),null)
+ assert.equal(walkingGround('home',0,hillPier.left+.05,hillFishingGoal.z),null)
+ assert.equal(walkingGround('home',0,hillShelter.x-hillShelter.w*.43,hillShelter.z-hillShelter.d*.42),null)
+ assert.equal(walkingGround('home',0,hillShelter.x-.5,hillShelter.z),hillPier.y)
+ const cast=waterTarget('home',0,hillFishingGoal.x,hillFishingGoal.z,Math.PI)
  assert.equal(cast?.kind,'sea');assert.equal(cast.yaw,Math.PI)
- const targetZ=current.z-cast.distance
- assert.ok(height('home',current.x/span,targetZ/span,0)<-.86)
+ const targetZ=hillFishingGoal.z-cast.distance
+ assert.ok(!hillPierSolid(hillFishingGoal.x,targetZ))
+ assert.ok(height('home',hillFishingGoal.x/span,targetZ/span,0)<-.86)
 })
-
 test('actual auto-path and manual stride reach the public lawn and fishing landing through the static world collision map',()=>{
  assertHomeRoute(stationDoor,{x:-24,z:-111},'public hill picnic')
- assertHomeRoute({x:16,z:-130},{x:16,z:-154.8},'coast fishing descent')
+ assertHomeRoute({x:16,z:-130},hillFishingGoal,'coast fishing descent and pier')
+ assertHomeRoute(hillFishingGoal,{x:16,z:-130},'return from fishing pier')
 })

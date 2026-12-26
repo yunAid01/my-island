@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from 'three'; import {roundPosterior,roundHair} from '../../posterior-head.ts'
 import type {ClubId} from '../../../world/residents/club/people.ts'
 import {garment,limb} from '../../folk-body.ts'
 import {skullPower,skullRows} from '../../folk-rig.ts'
@@ -43,11 +43,11 @@ export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighbo
  root.name='club-'+id;head.scale.set(wide,high,Math.sqrt(wide))
  const {open,shut,talk}=clubFace(id),skull=sculpture(open)
  skull.rings(sheet.tone,jaw,34,skullPower)
- const face=skull.mesh(head,'club-face')
+ const face=skull.mesh(head,'club-face');roundPosterior(face.geometry)
  garment(body,build)
  const right=limb(root,body,build,-1),left=limb(root,body,build,1),k=kit(head,body,right.hand)
  for(const s of members[id].tucked?[1]:[-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
- wear(k,head);k.finish()
+ wear(k,head);k.finish();roundHair(head)
  const print=lettering(id,build.girth);if(print)body.add(print)
  for(const piece of body.children)if(piece instanceof T.Mesh){piece.scale.x*=1.42;piece.scale.z*=1.36}
  for(const limb of [right,left])limb.arm.position.x*=1.42

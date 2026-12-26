@@ -4,7 +4,7 @@ import {seatRole} from './island-storage.ts'
 import type {HammerActor} from '../world/toy-hammer.ts'
 import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
-import type {friend} from './friends.ts'
+import type {friend} from './friends.ts'; import {localReactionMenu} from './reactions/local-menu.ts'
 
 const pictures:Record<Exclude<Play,'hammer'>,MenuPhoto>={picnic:'basket',chair:'chair',swing:'swing',sled:'sled',bounce:'bounce',bubbles:'bubbles',dance:'dance',twirl:'twirl',disco:'disco'}
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
@@ -35,21 +35,21 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  }
  function clear(){
   stop(0);stop(1)
-  players.forEach(a=>a.play('',0,0,0))
+  players.forEach(a=>a.play('',0,0,0));emotion?.close()
   menu.close()
  }
  function toggle(){
-  if(menu.open){menu.close();return}
+  if(emotion?.open()){emotion.close();return};if(menu.open){menu.close();return}
   if(!available()||games[active()]==='hammer')return
   if(games[active()])stop(active())
-  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();menu.showModal()}
+  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();menu.showModal()}
  }
  button.onclick=toggle
  menu.innerHTML=`<style>
   #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
   @media(max-height:530px){#playMenu section{margin:10px 0;gap:5px}#playMenu section button{padding-block:7px}}
  </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
- menu.querySelector('button')!.onclick=()=>menu.close()
+ menu.querySelector('button')!.onclick=()=>menu.close();const emotion=localReactionMenu(menu,players,active,notice)
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
@@ -113,8 +113,8 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  })
  menu.querySelector('section')!.append(stage,picnic,...shops,park)
  label()
- const canSwing=()=>!games[active()]&&!menu.open&&available()
- return {clear,toggle,open:()=>menu.open,canSwing,
+ const canSwing=()=>!games[active()]&&!menu.open&&!emotion?.open()&&available()
+ return {clear,toggle,open:()=>menu.open||!!emotion?.open(),canSwing,
   swing(target:HammerActor){
    if(!canSwing())return
    const i=active(),me=players[i]!.root
@@ -127,7 +127,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    return isDance(g)&&players[i]!.root.visible?danceStep(g,seconds,i):undefined
   },
   key(e:KeyboardEvent){
-   if(menu.open)return true
+   if(emotion?.open()){if(e.code==='Escape')emotion.close();return true};if(menu.open)return true
    if(e.code==='KeyP'){if(!e.repeat)toggle();return true}
    if(e.code==='Escape'&&games[active()]){stop(active());return true}
    return false

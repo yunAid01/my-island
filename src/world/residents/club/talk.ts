@@ -1,5 +1,6 @@
 import type {ClubScene} from './days.ts'
 import type {ClubId} from './people.ts'
+import {dkrcLifeTalk} from './dkrc-talk.ts'
 
 // One short talk per line, a bar between its pages.
 export type Told=Record<ClubScene|'any'|'night'|'move',readonly string[]>
@@ -33,6 +34,7 @@ export const clubTalk:Record<ClubId,Told>={
   move:['같이 뛸 사람! 손!|좋아, 너 지금 손 든 거다?','잠깐, 머리만 귀 뒤로 넘기고!'],
   night:['밤바람 좋다. 별도 하트로 보여.|나 지금 너무 행복한가 봐.']}
 }
+for(const id of ['beomjin','taeyoung','seoyeon'] as const)clubTalk[id].any=[...clubTalk[id].any,...dkrcLifeTalk[id]]
 // Prefers what was not told lately, and what fits the hour and the place.
 export const clubLines=(id:ClubId,...now:Parameters<typeof tell> extends [Told,...infer R]?R:never)=>tell(clubTalk[id],...now)
 export function tell(talk:Told,scene:ClubScene|'move',hour:number,told:string[],random=Math.random){

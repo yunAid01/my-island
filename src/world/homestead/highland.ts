@@ -1,4 +1,4 @@
-import {descentGround,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
+import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
 import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,towerWall} from './lighthouse.ts'
@@ -18,6 +18,47 @@ export function highlandOutside(x:number,z:number){
  const u=Math.abs(x-lawn.x)-lawn.w+lawn.corner,v=Math.abs(z-lawn.z)-lawn.d+lawn.corner
  return Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(0,Math.max(u,v))-lawn.corner+
   1.3*Math.sin(x*.13+z*.07)+.8*Math.sin(z*.21-x*.09)
+}
+// Canonical rim segments: renderer and narrow walking collision use the
+// same survey without extending legacy land reservations.
+export type CliffGuard={from:readonly [number,number],to:readonly [number,number],north:boolean}
+function cliffGuards():CliffGuard[]{
+ const edge=(a:number):readonly [number,number]=>{
+  const c=Math.cos(a),s=Math.sin(a);let near=20,far=92
+  for(let i=0;i<18;i++){const r=(near+far)/2;if(highlandOutside(c*r,-109+s*r)<-.55)near=r;else far=r}
+  return [c*near,-109+s*near]
+ }
+ let last=edge(.62);const segments:CliffGuard[]=[]
+ for(let i=1;i<=760;i++){
+  const p=edge(.62-i/760*(Math.PI*2-1.24))
+  if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
+  const from=last,[u,v]=from;last=p
+  if(descentRailGap(u,v)||descentRailGap(p[0],p[1])||Math.max(v,p[1])>-73&&Math.abs(u)<37||
+   u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
+  segments.push({from,to:p,north:Math.max(v,p[1])<=-132})
+ }
+ return segments
+}
+export const highlandCliffGuards=cliffGuards()
+// Join the cut-bank guard back to the two original cliff-rim posts. The
+// gently bending legs stay beside the cut within its existing reserve.
+export const northGuardConnectorPaths=[-1,1].map(side=>{
+ const x=coastDescent.x,top=coastDescent.top
+ const points=highlandCliffGuards.filter(g=>g.north).flatMap(g=>[g.from,g.to])
+ const endpoint=points.filter(p=>(p[0]-x)*side>0).sort((a,b)=>Math.abs(a[0]-x)-Math.abs(b[0]-x))[0]!
+ const offsets=[{dx:coastDescent.half+.24,z:top},{dx:3.20,z:top-.22},{dx:4.42,z:top-1.25},
+  {dx:5.10,z:top-2.7},{dx:5.32,z:top-5.0},{dx:5.55,z:top-7.6},{dx:5.48,z:top-9.7}]
+ return [...offsets.map(p=>[x+side*p.dx,p.z] as const),endpoint]
+})
+const northGuards=[...highlandCliffGuards.filter(g=>g.north),
+ ...northGuardConnectorPaths.flatMap(path=>path.slice(1).map((to,i)=>({from:path[i]!,to,north:true})))]
+export function northGuardBlocked(x:number,z:number,margin=0){
+ if(z> -132+margin+.32)return false
+ return northGuards.some(({from:[a,b],to:[u,v]})=>{
+  if(x<Math.min(a,u)-.32-margin||x>Math.max(a,u)+.32+margin||z<Math.min(b,v)-.32-margin||z>Math.max(b,v)+.32+margin)return false
+  const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
+  return Math.hypot(x-a-t*dx,z-b-t*dz)<.32+margin
+ })
 }
 // A cliff falls from the lawn to a strip of sand. Heights are in terrain units.
 export function highlandShape(x:number,z:number,h:number,level:number){
@@ -52,5 +93,5 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
 export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[33,-96],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-38,-136],[-8,-140],[22,-138],[50,-128],[47,-113],[6,-112],[-22,-108]] as const
 // Boulders and the stream above the falls.
 const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margin&&z<-60
-export const highlandBlocked=(x:number,z:number)=>z<-50&&(parkBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.95))
+export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.95))
 export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1.9+margin))

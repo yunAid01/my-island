@@ -1,3 +1,4 @@
+import {playMenuDocument} from './helpers/play-menu-dom.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {playNames} from '../src/world/play.ts'
@@ -34,12 +35,8 @@ test('three numbered dances keep the original wire action, each with its own mir
 
 function controls(online,seat){
  const choices={}
- const section={append(b){choices[b.dataset.game]=b}}
- const menu={open:false,close(){this.open=false},showModal(){this.open=true},
-  querySelector(name){return name==='section'?section:{}}}
- globalThis.document={body:{append(){}},querySelector(){return {before(){}}},
-  createElement(name){return name==='dialog'?menu:{dataset:{},style:{},insertAdjacentHTML(_,html){this.innerHTML=html+(this.innerHTML??'')}}}}
- const players=[0,1].map(()=>({root:{visible:true,rotation:{},position:{}},play(game){this.action=game}}))
+ globalThis.document=playMenuDocument(choices)
+ const players=[0,1].map(()=>({root:{visible:true,rotation:{},position:{},getObjectByName(){}},play(game){this.action=game}}))
  const fun=playMenu(players,()=>seat,()=>1,()=>true,()=>{},()=>{},online)
  return {fun,players,choose(game){fun.toggle();choices[game].onclick()}}
 }

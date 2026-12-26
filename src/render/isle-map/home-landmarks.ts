@@ -9,6 +9,7 @@ import {fields} from '../../world/fields.ts'
 import {meadows} from '../../world/meadow.ts'
 import {dot,projection} from './shared.ts'
 import type {Area} from './guides.ts'
+import {drawHillHamletMap} from './hill-hamlet-map.ts'
 
 export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnType<typeof projection>,span:number,town:boolean,occupied:Area[],label:(value:string,u:number,v:number)=>void,path:(points:readonly (readonly [number,number])[],ink:string,size:number)=>void){
   if(town){
@@ -52,6 +53,7 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
   for(const line of districtLanes)path(line,'#efd49d',town?5:3)
+  drawHillHamletMap(c,{x,z,scale},occupied,label,path)
   for(const field of fields){
    const a=x(field.x),b=z(field.z)
    c.fillStyle='#fff3d4';c.fillRect(a-5,b-4,10,8)

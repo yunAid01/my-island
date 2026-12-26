@@ -1,7 +1,7 @@
 import {finishMesh} from './finishes.ts'
 import * as T from 'three'
 import {byteView,decodeBase64} from './binary-mesh.ts'
-import {patterns} from './patterns.ts'
+import {patterns} from './patterns.ts'; import {roundPosterior} from './posterior-head.ts'
 
 type Pattern=keyof typeof patterns
 const library=new Map<Pattern,T.BufferGeometry>()
@@ -27,7 +27,7 @@ export function shell(name:Pattern){
  mesh.setAttribute('position',new T.Float32BufferAttribute(points,3))
  mesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  mesh.setIndex(indices)
- mesh.computeVertexNormals()
+ if(name==='cheeks'||name==='part'||name==='bangs')roundPosterior(mesh);else mesh.computeVertexNormals()
  library.set(name,mesh)
  return mesh
 }

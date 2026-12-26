@@ -15,9 +15,9 @@ import {labor} from './labor.ts'
 import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
 import {syncPlayerClothes} from './player-clothes.ts'
-import {face} from './expression.ts'
+import {face} from './expression.ts'; import {drawLocalReaction} from './reactions/local-reaction.ts'
 import {tailored} from './tailoring.ts'
-import {playerHand} from './player-hand.ts'
+import {playerHand} from './player-hand.ts'; import {relaxedArmFit} from './player-arm-fit.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
 import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
@@ -72,7 +72,7 @@ export function friend(scene:T.Scene,park:boolean){
   shirt.visible=!travelling&&selected===undefined&&avatarColor===undefined
   const dye=travelling?head.userData.sleeve:selected??avatarColor??head.userData.guestColor??cloth
   sleeves.forEach(m=>m.color.setHex(dye))
-  seated.tint(dye)
+  seated.tint(dye);drawLocalReaction(root,park)
   knot.rotation.x=.095*Math.sin(t*3.2)+.23*follow
   knot.rotation.z=-.07*follow
  }
@@ -86,7 +86,7 @@ export function friend(scene:T.Scene,park:boolean){
   head.scale.setScalar(1)
   for(const limb of limbs)limb.neutral()
  }
- const held=carriedTools(arms[0]!),sampleCast=castAction()
+ const held=carriedTools(arms[0]!),sampleCast=castAction(),fitArms=relaxedArmFit(arms)
  let tasting:ReturnType<typeof snackMotion>|undefined
  function prepareRide(t:number){
   tasting?.hide()
@@ -113,11 +113,11 @@ export function friend(scene:T.Scene,park:boolean){
   tasting??=snackMotion(body,head,sleeves)
   tasting.pose(snack)
  },play(...args:Parameters<typeof play>){
-  if(args[0]||args[3]>0)held.hide()
+  if(args[0]||args[3]>0){held.hide();fitArms(false)}
   if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()
   play(...args)
  },work(action:string,t:number,crop?:Harvest){
-  if(action){held.hide();releaseStride()}
+  if(action){held.hide();fitArms(false);releaseStride()}
   work(action,t,crop)
  },strike(tool:'sword'|'spear',age:number){
   if(age<0||age>=.78||!held.grip.visible||held.grip.userData.tool!==tool)return
@@ -126,7 +126,7 @@ export function friend(scene:T.Scene,park:boolean){
  },cast(packet?:FishingPose,elapsed=0){
   casting=!!packet
   if(!packet)return
-  held.hide()
+  held.hide();fitArms(false)
   const a=sampleCast(packet.phase,packet.seconds+elapsed,packet.net)
   body.position.copy(a.body.position)
   body.quaternion.copy(a.body.quaternion)
@@ -155,7 +155,7 @@ export function friend(scene:T.Scene,park:boolean){
    arms[i]!.rotation.z=(i?1:-1)*(.25+pose*.29)
   })
  },swim(t:number,moving:boolean,shallow=false){
-  held.hide();tasting?.hide();seated.rig.visible=false
+  held.hide();tasting?.hide();seated.rig.visible=false;fitArms(true)
   arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
   releaseStride()
   const stroke=t*(moving?5.5:2.6),bob=.045*Math.sin(stroke*2)
@@ -170,7 +170,7 @@ export function friend(scene:T.Scene,park:boolean){
   })
   limbs.forEach((limb,i)=>{limb.neutral();legs[i]!.rotation.x=.32*Math.sin(stroke*1.7+i*Math.PI)})
  },slide(t:number){
-  held.hide();releaseStride();dress(t,false)
+  held.hide();releaseStride();dress(t,false);fitArms(true)
   body.rotation.x=-.36;body.position.y=.22
   head.rotation.x=.08
   arms.forEach((arm,i)=>{arm.rotation.set(-1.55,0,(i?1:-1)*.38)})
@@ -184,7 +184,7 @@ export function friend(scene:T.Scene,park:boolean){
   seated.pose(inverse,sit)
  },holdCards(t:number,turn=0,nod=0,reach=0){
   // Both mittens meet in front of the chest; one leaves the fan to play a card.
-  this.animate(t,0,false)
+  this.animate(t,0,false);fitArms(false)
   head.rotation.x+=nod;head.rotation.y+=turn
   arms.forEach((arm,i)=>{
    const s=i?1:-1,out=i?reach:0
@@ -219,6 +219,6 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear)
+  held.update(tool,t,swing,relic,gear);fitArms(!tool)
  }}
 }

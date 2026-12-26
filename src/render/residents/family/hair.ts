@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from 'three'; import {roundPosterior} from '../../posterior-head.ts'
 import {skullPower,skullRows} from '../../folk-rig.ts'
 import {onHead,type Sheet} from './ink.ts'
 
@@ -24,6 +24,6 @@ export function hairShell(sheet:Sheet,fringe:readonly (readonly [number,number])
   spots.push(w*out*bend(Math.sin(a)),y+crown*k*k*k,d*out*bend(Math.cos(a)))
   if(j){const l=(j-1)*columns+i,r=(j-1)*columns+(i+1)%columns;index.push(l,r,l+columns,r,r+columns,l+columns)}
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(spots,3));g.setIndex(index);g.computeVertexNormals()
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(spots,3));g.setIndex(index);roundPosterior(g)
  return g
 }

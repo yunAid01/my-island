@@ -19,6 +19,13 @@ export function clubHobby(root:T.Group,id:NewcomerId){
   for(const [x,c] of [[.66,0xffd04f],[1.24,0xd29a62]] as const){k.box(0x3f7fd0,x,1.64,-.68,.07,.26,.02);k.pole(c,x,1.44,-.67,.1,.03,{rx:Math.PI/2})}
   k.ball(0xc8ced8,.95,1.67,-.67,.075,.1,.03);k.box(0xc8ced8,.95,1.42,-.67,.035,.44,.03)
   k.box(0xb98a5a,.95,.4,-.35,.7,.08,.6);for(const s of [-1,1])k.box(0x8a5c2c,.95+s*.28,.2,-.35,.07,.4,.5);k.pole(0xf6e7c9,.95,.56,-.35,.16,.22)
+  // Decorative whisky collection below the medals, no consumable or economy.
+  k.box(0xa16f3a,.95,.83,-.66,1.03,.09,.29);k.box(0x634c3a,.95,.63,-.76,1.02,.3,.07)
+  for(const [j,x] of [.64,.95,1.26].entries()){
+   const amber=[0xb97b32,0x95602b,0x76512c][j]!
+   k.box(amber,x,1.00,-.65,.17,.27,.15,undefined,.05);k.pole(amber,x,1.16,-.65,.045,.10)
+   k.pole(0xd7c7a2,x,1.22,-.65,.055,.07);k.box(0xffefcf,x,1.01,-.56,.115,.12,.02)
+  }
  }else if(id==='seoyeon'){
   // A dressing table with a heart mirror, and running shoes in a row.
   k.box(0xffffff,-.35,.68,.05,1.7,.1,.66);for(const s of [-1,1])k.box(0x2f63f0,-.35+s*.7,.34,.05,.2,.62,.56)
