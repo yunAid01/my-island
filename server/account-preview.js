@@ -2,6 +2,7 @@ import {createHmac,randomUUID} from 'node:crypto'
 import {isIP} from 'node:net'
 import {accountPreviewConfig,accountPreviewRpc,AccountRpcError,reportAccountPreview} from './account-preview-rpc.js'
 import {accountUuid,accountWorldCapacity,issueAccountPreview,verifyAccountPreview,validAccountSeat} from './account-preview-token.js'
+import {accountRealtimePreview} from './account-realtime-preview.js'
 import {accountPasswordMatches,validAccountPassword} from './account-preview-password.js'
 const publicWorlds=Object.freeze([
  {id:'dkrc',label:'DKRC 월드',theme:'five'},{id:'janghowon',label:'장호원 월드',theme:'garden'},
@@ -65,7 +66,7 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
 export function accountPreviewOperation(raw){
  let body
  try{body=typeof raw==='string'&&Buffer.byteLength(raw)<=1024?JSON.parse(raw):typeof raw==='object'&&raw!==null&&Buffer.byteLength(JSON.stringify(raw))<=1024?raw:null}catch{return null}
- return typeof body?.op==='string'&&['account-login','account-renew','account-release'].includes(body.op)?body:null
+ return typeof body?.op==='string'&&['account-login','account-renew','account-release','account-realtime'].includes(body.op)?body:null
 }
 export async function accountPreviewStatus(){
  const config=accountPreviewConfig(process.env,true)
@@ -74,6 +75,7 @@ export async function accountPreviewStatus(){
 export async function accountPreviewRequest(req,body){
  const config=accountPreviewConfig()
  if(!config)return unavailable()
+ if(body.op==='account-realtime')return accountRealtimePreview(config,accountPreviewRpc(config),body,req.headers?.authorization)
  const adapter=accountPreview(config)
  // Vercel's own forwarded IP only, never x-forwarded-for or a client field.
  // The preview environment must explicitly acknowledge this proxy boundary.

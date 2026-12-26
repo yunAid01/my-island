@@ -49,7 +49,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   if(queue.length>=24)return false
   queue.push(event);events.set(event.role,queue);return true
  }
- function drawPeer(peer:PublicPeer,t:number,mine=false){
+ function drawPeer(peer:PublicPeer,t:number,mine=false,authoritative=false){
   if(peer.body.zone!=='home'||peer.body.seed!==0)return
   let e=actors.get(peer.role)
   if(!e||e.generation!==peer.generation){
@@ -59,7 +59,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   }
   if(e.serial!==peer.serial||mine){e.serial=peer.serial;e.sample=peer.body;e.stamp=t}
   const p=e.sample,root=e.actor.root
-  const motion=e.motion(p,t,mine||!root.visible)
+  const motion=e.motion(p,t,mine&&!authoritative||!root.visible)
   root.visible=true;root.position.set(motion.x,motion.y,motion.z);root.rotation.y=motion.yaw
   applyAvatar(root,p.avatar);dressPlayer(root,p.wearing,p.hat)
   const q=events.get(peer.role)??[]
@@ -74,10 +74,10 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   if(isWeapon(a.action))e.actor.strike(a.action,age)
   root.userData.action=work
  }
- function draw(local:PublicBody,peers:PublicPeer[],t:number){
+ function draw(local:PublicBody,peers:PublicPeer[],t:number,authoritative=false){
   const visible=new Set([lease.role,...peers.filter(p=>p.body.zone==='home'&&p.body.seed===0).map(p=>p.role)])
   for(const [role,e] of actors)if(!visible.has(role)){e.actor.root.removeFromParent();actors.delete(role);events.delete(role);active.delete(role)}
-  drawPeer({role:lease.role,generation:lease.generation,serial:0,body:local},t,true)
+  drawPeer({role:lease.role,generation:lease.generation,serial:0,body:local},t,true,authoritative)
   for(const peer of peers)if(peer.role!==lease.role)drawPeer(peer,t)
  }
  return {base,draw,enqueue,actors}

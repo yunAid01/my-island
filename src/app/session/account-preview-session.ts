@@ -1,10 +1,12 @@
 import type {Lease,PublicPeer,PublicTransport} from '../network/world-presence-client.ts'
+import type {AccountMovementPort} from '../network/account-authoritative-movement.ts'
 import {validAvatar,type Avatar} from '../../world/avatar.ts'
 
 const capacities={dkrc:5,janghowon:4,healing:4,boksul:2} as const
 export type AccountEntryTicket={token:string,worldId:string,role:number,generation:number,expires:number,gameReady:false}
 export type AccountPreviewConnection={
- mode:'read-only-account-preview',budgetVerified:true,lease:Lease,
+ mode:'read-only-account-preview'|'authoritative-account-preview',budgetVerified:true,lease:Lease,
+ movement?:AccountMovementPort,
  profile:{worldId:string,revision:number,state:object},avatar?:Avatar,
  transport:PublicTransport,
  // Provider adapter supplies its authenticated cached snapshot; never poll a
@@ -25,12 +27,13 @@ export async function openAccountPreviewSession(ticket:AccountEntryTicket,adapte
  const result=await adapter.open(ticket)
  if(!result)throw Error('Account preview transport unavailable')
  const {lease,profile}=result
- const valid=result.mode==='read-only-account-preview'&&result.budgetVerified===true&&lease&&profile&&
+ const modeValid=result.mode==='read-only-account-preview'&&result.movement===undefined||result.mode==='authoritative-account-preview'&&typeof result.movement?.read==='function'&&typeof result.movement?.move==='function'
+ const valid=modeValid&&result.budgetVerified===true&&lease&&profile&&
   lease.worldId===ticket.worldId&&lease.role===ticket.role&&lease.generation===ticket.generation&&
   lease.capacity===capacities[ticket.worldId as keyof typeof capacities]&&isInteger(lease.until)&&lease.until>clock()&&lease.until<=ticket.expires&&
   profile.worldId===lease.worldId&&isInteger(profile.revision)&&profile.revision>=0&&profile.state&&typeof profile.state==='object'&&!Array.isArray(profile.state)&&
   (result.avatar===undefined||validAvatar(result.avatar))
  if(!valid){await result.transport?.release().catch(()=>{});throw Error('Invalid account preview connection')}
  // Do not retain or expose mutable profile data to the read-only scene.
- return {lease,avatar:result.avatar,transport:result.transport,snapshot:()=>result.snapshot()}
+ return {lease,avatar:result.avatar,transport:result.transport,snapshot:()=>result.snapshot(),...(result.mode==='authoritative-account-preview'?{movement:result.movement}:{})}
 }

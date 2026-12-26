@@ -10,7 +10,8 @@ import {syntheticPresence} from './account-admission/presence.mjs'
 import {localWorldTransport} from './world-presence-transport.mjs'
 import {issueAccountPreview,verifyAccountPreview} from '../../server/account-preview-token.js'
 
-const {outputFiles}=await build({entryPoints:['tools/pilots/account-preview-entry-page.ts'],bundle:true,write:false,format:'esm',platform:'browser',logLevel:'warning'})
+const authority=process.env.AUTHORITY_DB?await (await import('./account-authoritative-entry-db.mjs')).authorityFixture(process.env.AUTHORITY_DB):null
+const {outputFiles}=await build({entryPoints:[authority?'tools/pilots/account-authoritative-entry-page.ts':'tools/pilots/account-preview-entry-page.ts'],bundle:true,write:false,format:'esm',platform:'browser',logLevel:'warning'})
 const {records,passwords}=await syntheticRegistry()
 const admission=await createAdmission({records,limiter:memoryRateLimit({accountMax:30,clientMax:60})})
 const broker=localWorldTransport(syntheticPresence(admission),{limit:{rate:35,capacity:40,monthly:10000},identity:h=>admission.verify(h)?.accountId})
@@ -22,10 +23,14 @@ async function join(accountId){
  const header='Bearer '+result.token,lease=broker.claim(header)
  assert.ok(lease)
  const member={accountId:randomUUID(),worldId:'dkrc',role:lease.role,generation:lease.generation,expires:Date.now()+900000,nonce:randomUUID()}
- const token=issueAccountPreview(config,member)
- local.set(member.nonce,{header,lease})
- return {header,ticket:{token,worldId:'dkrc',role:member.role,generation:member.generation,expires:member.expires,gameReady:false}}
+ const real=authority?await authority.enter(accountId):null
+ const m=real?.member??member,token=real?.ticket.token??issueAccountPreview(config,member)
+ assert.equal(m.role,lease.role);assert.equal(m.generation,lease.generation)
+ const ticket=real?.ticket??{token,worldId:'dkrc',role:m.role,generation:m.generation,expires:m.expires,gameReady:false}
+ local.set(m.nonce,{header,lease,auth:'Bearer '+ticket.token})
+ return {header,ticket}
 }
+const verify=h=>authority?authority.verify(h):verifyAccountPreview(h,config)
 const watcher=await join('jiwon')
 const server=createServer(async(req,res)=>{
  const send=(status,type,content)=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store'});res.end(content)}
@@ -33,25 +38,35 @@ const server=createServer(async(req,res)=>{
  // This loopback test fixture serves code only after its synthetic server checks
  // a trusted ticket from the test harness; production public loader is unchanged.
  if(req.method==='GET'&&req.url==='/entry.js'){
-  const m=verifyAccountPreview(req.headers.authorization,config)
+  const m=verify(req.headers.authorization)
   return m&&local.has(m.nonce)?send(200,'text/javascript',outputFiles[0].contents):send(401,'text/plain','Denied')
  }
  if(req.method!=='POST'||req.url!=='/pilot')return send(404,'text/plain','Not found')
- const m=verifyAccountPreview(req.headers.authorization,config),entry=m&&local.get(m.nonce)
+ const m=verify(req.headers.authorization),entry=m&&local.get(m.nonce)
  if(!entry||m.role!==entry.lease.role||m.generation!==entry.lease.generation)return send(401,'text/plain','Denied')
  try{
   const parts=[];let bytes=0
   for await(const chunk of req){bytes+=chunk.length;if(bytes>4096)throw Error('Oversize');parts.push(chunk)}
   const {op,value}=JSON.parse(Buffer.concat(parts)),h=entry.header
-  const result=({open:()=>({mode:'read-only-account-preview',budgetVerified:true,lease:broker.renew(h),profile:{worldId:m.worldId,revision:1,state:{}},avatar:'seoyeon'}),
-   snapshot:()=>broker.snapshot(h),publish:()=>broker.publish(h,value.packet,value.essential),renew:()=>broker.renew(h),release:()=>broker.release(h),
+  const auth=entry.auth
+  const result=await ({open:async()=>({mode:authority?'authoritative-account-preview':'read-only-account-preview',budgetVerified:true,lease:broker.renew(h),profile:authority?await authority.profile(auth):{worldId:m.worldId,revision:1,state:{}},avatar:'seoyeon'}),
+   snapshot:()=>broker.snapshot(h),publish:async()=>{
+    if(!authority)return broker.publish(h,value.packet,value.essential)
+    const r=await authority.move(auth,{op:'read'})
+    if(r.status===409&&r.data?.error==='busy')return 'retry'
+    if(r.status!==200)return 'blocked'
+    const p=r.data,b=value.packet.body
+    // Only server-confirmed foot coordinates enter the public presence packet.
+    // The read-only home preview never trusts a client action as a mutation.
+    return broker.publish(h,{serial:value.packet.serial,body:{zone:p.region,seed:p.seed,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:b.wave===true,action:'',age:0,avatar:'seoyeon'}},value.essential)
+   },movement:()=>authority?.move(auth,value),renew:async()=>{if(authority&&!(await authority.renew(auth))?.ok)return null;return broker.renew(h)},release:async()=>{if(authority)await authority.release(auth);return broker.release(h)},
    events:()=>broker.pending(h),ack:()=>broker.ack(h,value)})[op]?.()
   if(result===undefined)return send(400,'text/plain','Denied')
   send(200,'application/json',JSON.stringify(result))
  }catch{return send(400,'text/plain','Denied')}
 })
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-const url='http://127.0.0.1:'+server.address().port,out='.local-only/account-preview-entry'
+const url='http://127.0.0.1:'+server.address().port,out='.local-only/'+(authority?'account-authoritative-entry':'account-preview-entry')
 await mkdir(out,{recursive:true})
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 async function until(check,timeout=12000){
@@ -60,7 +75,14 @@ async function until(check,timeout=12000){
  throw Error('Condition timed out')
 }
 let browser,watchSerial=1
-const watchTimer=setInterval(()=>{broker.renew(watcher.header);if(broker.publish(watcher.header,{serial:watchSerial,body:{zone:'home',seed:0,x:-3,y:0,z:1.6,yaw:0,wave:false,action:'',age:0}},false)==='accepted')watchSerial++},1000)
+let watching=false
+const watchTimer=setInterval(async()=>{if(watching)return;watching=true;try{
+ broker.renew(watcher.header)
+ if(authority)await authority.renew('Bearer '+watcher.ticket.token)
+ const r=authority?await authority.move('Bearer '+watcher.ticket.token,{op:'read'}):null
+ const p=r?.data??{x:-3,y:0,z:1.6,yaw:0}
+ if(broker.publish(watcher.header,{serial:watchSerial,body:{zone:'home',seed:0,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:false,action:'',age:0}},false)==='accepted')watchSerial++
+ }finally{watching=false}},1000)
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
  assert.equal((await fetch(url+'/entry.js')).status,401)
@@ -74,8 +96,8 @@ try{
   assert.equal(await page.evaluate(ticket=>window.pilot.open(ticket),ticket),true)
   const read=()=>broker.snapshot(watcher.header)?.peers.find(p=>p.role===4)
   await until(()=>read())
-  await page.getByText('읽기 전용 검수 · 2 / 5명 표시').waitFor()
-  const before=read().body.x
+  await page.getByText((authority?'서버 이동 검수':'읽기 전용 검수')+' · 2 / 5명 표시').waitFor()
+  const before=read().body.x,beforeWrites=authority?.stats().writes
   if(width===1280){
    await page.keyboard.down('ArrowLeft');await wait(650);await page.keyboard.up('ArrowLeft')
   }else{
@@ -87,6 +109,17 @@ try{
   }
   const moved=await until(()=>read()?.body.x<before-.1&&read())
   assert.equal(moved.role,4)
+  if(authority){
+   await wait(400)
+   const confirmed=await authority.move('Bearer '+ticket.token,{op:'read'})
+   assert.equal(confirmed.status,200)
+   // Movement samples are coalesced, so the peer's first changed sample may
+   // precede the last accepted step. Require final convergence, not simultaneity.
+   await until(()=>Math.abs((read()?.body.x??999)-confirmed.data.x)<.0001)
+   assert.equal(confirmed.data.region,'home')
+   assert.equal((await authority.move('Bearer '+ticket.token,{op:'move',sequence:confirmed.data.nextSequence,dx:1,dz:0,x:999})).status,400)
+   assert.equal(authority.stats().writes,beforeWrites,'walking must not write profile or world')
+  }
   await page.getByRole('button',{name:'인사',exact:true}).click()
   await until(()=>broker.pending(watcher.header).some(p=>p.role===4&&p.body.wave))
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0)
@@ -101,5 +134,6 @@ try{
   broker.renew(watcher.header)
   for(const event of broker.pending(watcher.header))broker.ack(watcher.header,event)
  }
+ if(authority)console.log('ACTUAL SERVER MOVEMENT',JSON.stringify(authority.stats()))
  console.log('PASS gated actual private preview entry, signed aw1 denied unauth code, keyboard and mobile pointer, wave delivered to peer, release, no private token persistence')
-}finally{clearInterval(watchTimer);await browser?.close();await new Promise(resolve=>server.close(resolve))}
+}finally{clearInterval(watchTimer);await browser?.close();await new Promise(resolve=>server.close(resolve));await authority?.close()}

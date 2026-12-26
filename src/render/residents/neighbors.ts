@@ -153,7 +153,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  function show(){
   if(panel.open)return
-  panel.classList.remove('talking')
+  panel.classList.remove('talking');delete panel.dataset.neighbor // Clear stale speaker identity before rebuilding the roster.
   heading.textContent=friendTown?'우리 섬의 이웃들':'꾸익섬 · 주인공과 이웃'
   const list=document.createElement('ul')
   list.className='neighborList'

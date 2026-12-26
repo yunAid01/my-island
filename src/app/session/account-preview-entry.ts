@@ -2,6 +2,7 @@
 // invoked by an authenticated preview host with an explicit read-only adapter.
 import {createRenderContext} from '../render-context.ts'
 import {accountWorldScene,accountWorldSpawn,accountWorldStep} from '../scenes/account-world-scene.ts'
+import {authoritativeMovement} from '../network/account-authoritative-movement.ts'
 import {previewPresence} from '../network/world-presence-client.ts'
 import {movementInput} from '../movement-input.ts'
 import {drawnReady} from '../../render/avatar/arrive.ts'
@@ -27,18 +28,18 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now}
  let render:ReturnType<typeof createRenderContext>|undefined
  const cleanup=async()=>{
   if(closed)return
-  closed=true;cancelAnimationFrame(frame);clearInterval(poll);clearInterval(renew)
+  closed=true;cancelAnimationFrame(frame);clearInterval(poll);clearInterval(renew);clearInterval(walk)
   document.removeEventListener('keydown',key);document.removeEventListener('keyup',up)
   window.removeEventListener('blur',blur);window.removeEventListener('resize',resize);window.removeEventListener('pagehide',hide)
   document.removeEventListener('visibilitychange',visibility)
   movement.reset();render?.renderer.dispose();panel.remove()
   await client.stop().catch(()=>{})
  }
- let poll:ReturnType<typeof setInterval>|undefined,renew:ReturnType<typeof setInterval>|undefined
+ let poll:ReturnType<typeof setInterval>|undefined,renew:ReturnType<typeof setInterval>|undefined,walk:ReturnType<typeof setInterval>|undefined
  const movement=movementInput(pad,knob,{onblur:null})
  let local={...accountWorldSpawn(lease.role),...(session.avatar?{avatar:session.avatar}:{})}
  function controls(on:boolean){wave.disabled=!on;pad.style.opacity=on?'1':'.4';if(!on)movement.reset()}
- const fail=()=>{network=false;clearInterval(poll);clearInterval(renew);controls(false);void client.stop().catch(()=>{});status.textContent='동기화가 중단되었어요. 검수판에서 나간 후 다시 접속해 주세요.'}
+ const fail=()=>{network=false;clearInterval(poll);clearInterval(renew);clearInterval(walk);controls(false);void client.stop().catch(()=>{});status.textContent='동기화가 중단되었어요. 검수판에서 나간 후 다시 접속해 주세요.'}
  const greet=()=>{if(network&&client.ready())waveUntil=performance.now()+900}
  const movable=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'])
  function key(e:KeyboardEvent){
@@ -58,6 +59,8 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now}
  }
  wave.onclick=greet;exit.onclick=()=>void cleanup()
  try{
+  const authority=session.movement?await authoritativeMovement(session.movement):null
+  if(authority)local={...authority.initial,...(session.avatar?{avatar:session.avatar}:{})}
   // Await real server authorization before allocating scene or mounting DOM.
   const initial=await session.snapshot()
   if(!initial||!client.ingest(initial))throw Error('Initial world snapshot denied')
@@ -68,6 +71,15 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now}
   parent.replaceChildren(panel);resize()
   if(!client.update(local))throw Error('Preview lease expired')
   controls(true);network=true
+  if(authority){
+   panel.setAttribute('aria-label','서버 이동 검수')
+   walk=setInterval(async()=>{
+    if(closed||!network||document.hidden)return
+    const {x,z}=movement.axes(),result=await authority.step(x,z)
+    if(result.kind==='blocked'){fail();return}
+    if(result.kind==='confirmed'&&network){local={...result.body,wave:local.wave,...(session.avatar?{avatar:session.avatar}:{})};if(!client.update(local))fail()}
+   },250)
+  }
   let polling=false
   poll=setInterval(async()=>{
    if(closed||!network||polling||document.hidden)return
@@ -76,7 +88,7 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now}
     await client.flush()
     const snapshot=await session.snapshot()
     if(!client.ready()||!snapshot||!client.ingest(snapshot)||!await client.receive(world.enqueue)){fail();return}
-    status.textContent='읽기 전용 검수 · '+(1+client.others().length)+' / '+lease.capacity+'명 표시'
+    status.textContent=(authority?'서버 이동 검수 · ':'읽기 전용 검수 · ')+(1+client.others().length)+' / '+lease.capacity+'명 표시'
    }catch{fail()}finally{polling=false}
   },600)
   renew=setInterval(async()=>{
@@ -94,11 +106,11 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now}
    const dt=Math.min(.05,Math.max(0,(t-lastFrame)/1000));lastFrame=lastDraw=t
    if(network&&client.ready()){
     const {x,z}=movement.axes()
-    local={...accountWorldStep(local,x,z,dt),wave:t<waveUntil}
+    local={...(authority?local:accountWorldStep(local,x,z,dt)),wave:t<waveUntil}
     if(!client.update(local))fail()
    }else if(network)fail()
    if(panel.clientWidth<600){render!.camera.position.set(local.x,11,local.z+20);render!.camera.lookAt(local.x,1,local.z)}
-   world.draw(local,client.others(),t/1000)
+   world.draw(local,client.others(),t/1000,!!authority)
    render!.drawWorld(render!.camera)
   }
   frame=requestAnimationFrame(draw)

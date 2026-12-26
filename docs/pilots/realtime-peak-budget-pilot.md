@@ -23,3 +23,7 @@ The legacy candidate ignores duplicate private pair movement demand in the publi
 - four players split into two distant pairs 30.6 -> 20.2, actions 40 -> 33.33.
 - all four together 30.6 moving / 40 action unchanged.
 These are local fanout counts, not provider throughput or real device FPS. All presence and immediate action checks pass. This modest patch does not solve the entire monthly quota by itself. Only a separately verified account transport with a real usage budget can safely adopt the adaptive simulator.
+
+## Position-intent prototype (not wired)
+`src/world/social/pose-intent.ts` is a bounded replaceable visual lane. It sends a fresh position and velocity on start/stop, turn, drift, place change or a keyframe; a receiver rejects stale sequence/clock and clamps extrapolation time, then expires. Only ordinary walking speeds up to 8m/s are supported. Authoritative actions and collision/reward logic are **not** based on predicted coordinates.
+Separate 12-seed x 180s trials, 9 players, 60–180ms synthetic one-way latency: regular movement 16.63 modeled fanout events/s, rapid turns 17.42/s (fixed 500ms theoretical fanout 66/s), worst per-run p95 .184m/.296m and worst max 1.499m. These are position-only model estimates; actual authoritative action messages, presence, reconnects, network accounting and rendering must be measured separately. Do not activate as a production transport without compatible clients and verified provider authorization.
