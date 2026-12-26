@@ -12,6 +12,7 @@ import {fishMarketReserved} from './fish-market.ts'
 import {fishingStoreReserved} from './fishing-store.ts'
 import {waterparkReserved} from './waterpark.ts'
 import {barbecueReserved} from './barbecue.ts'
+import {barrelKinds,type BarrelKind} from './gifts/gift-store.js'
 import {recipes,nearYard,type YardKind,type Placement} from './yard.ts'
 import {fields} from './fields.ts'
 import {nearOrchard} from './orchard.ts'
@@ -24,17 +25,22 @@ import {bridge,groves} from './home.ts'
 import {places,trees,plazaTree} from './walk.ts'
 
 // Bags stay in the profile. Only [kind,x,z,turn] travels to a friend.
-export type Placed=[YardKind,number,number,number]
-export type Decor=([YardKind]|Placed)[]
+export type DecorKind=YardKind|BarrelKind
+export type Placed=[DecorKind,number,number,number]
+export type Decor=([DecorKind]|Placed)[]
 type Stock={miles:number,decor?:Decor,freePlots?:FreePlot[]}
 type People=readonly {x:number,z:number}[]
 const limit=60
-const kinds=new Set(recipes.map(r=>r.kind))
-kinds.delete('brazier')
-export const decorShop=Array.from(kinds,kind=>{
+const props=new Set(recipes.map(r=>r.kind))
+props.delete('brazier')
+const kinds=new Set<DecorKind>([...props,...barrelKinds])
+// Each barrel takes one sort of gift, and everybody owns at most one of a kind.
+export const isBarrel=(kind:DecorKind):kind is BarrelKind=>(barrelKinds as readonly string[]).includes(kind)
+const barrels=[['fishtub','물고기 통',180],['fruitcrate','과일 궤짝',120],['cropbarrel','농작물 통나무 통',150],['fieldbasket','들꽃 버섯 바구니',90]] as const
+export const decorShop:{kind:DecorKind,name:string,price:number}[]=[...Array.from(props,kind=>{
  const {name,miles,wood}=recipes.find(r=>r.kind===kind&&r.miles>0)!
  return {kind,name,price:miles+wood*5}
-})
+}),...barrels.map(([kind,name,price])=>({kind,name,price}))]
 function legal(x:number,z:number,turn:number){
  return Number.isInteger(x)&&Math.abs(x)<=150&&Number.isInteger(z)&&Math.abs(z)<=150&&
   Number.isInteger(turn)&&turn>=0&&turn<4
@@ -56,6 +62,7 @@ export function buyDecor(s:Stock,i:number){
  const offer=decorShop[i]
  if(!Number.isInteger(i)||!offer)return '소품을 골라 줘.'
  if((s.decor?.length??0)>=limit)return '마을 소품은 60개까지 살 수 있어.'
+ if(isBarrel(offer.kind)&&s.decor?.some(([kind])=>kind===offer.kind))return '선물 보관함은 종류마다 하나씩 가질 수 있어.'
  if(s.miles<offer.price)return '마일이 조금 더 필요해.'
  s.miles-=offer.price
  s.decor=[...s.decor??[],[offer.kind]]

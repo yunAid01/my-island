@@ -1,3 +1,4 @@
+export type {GiftLog} from './gifts/gift-store.js'
 export const shareKinds:30
 export const shareLimit:99
 export const oreKinds:6
@@ -14,4 +15,4 @@ export function validMine(value:unknown):value is MineBag
 export function validPetRack(value:unknown):value is PetRack
 
 export function validTownFields(s:Record<string,unknown>,keys:string[]):boolean
-export function stripInvalidTownFields(s:{shares?:unknown,mine?:unknown,petRack?:unknown}):void
+export function stripInvalidTownFields(s:{shares?:unknown,mine?:unknown,petRack?:unknown,giftLog?:unknown}):void

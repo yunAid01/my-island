@@ -10,7 +10,7 @@ import {validFreePlots} from '../src/world/free-farm-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
-import {validFishingKit} from '../src/world/fishing-kit.js'
+import {validFishingKit} from '../src/world/fishing-kit.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -151,7 +151,7 @@ function settlement(s){
   keys.push('eastFarm')
  }
  if(Object.hasOwn(s,'decor')){
-  const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath']
+  const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath',...barrelKinds]
   const occupied=new Set()
   if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
    if(!Array.isArray(item)||!kinds.includes(item[0]))return false
