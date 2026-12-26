@@ -21,7 +21,7 @@ export const clothes:readonly Outfit[]=[
  {id:'surf',name:'파도 래시가드',note:'파도를 닮은 줄무늬에 물안경까지 챙겼어.',color:0x148da8,trim:0x96f4e0,miles:240,wood:0,stock:[0,0,0,0]},
  {id:'melon',name:'수박 피크닉',note:'시원한 수박 한 조각을 주머니에 수놓았어.',color:0xfb6965,trim:0x186741,miles:0,wood:3,stock:[0,4,0,1]},
  {id:'lantern',name:'여름밤 나들이',note:'뒤돌아보면 커다란 매듭이 보여. 불꽃놀이 보러 갈까?',color:0x454598,trim:0xff9b50,miles:0,wood:4,stock:[1,1,2,2]},
- {id:'acorn',name:'도토리 조끼',note:'도토리 모자에 다람쥐가 잎사귀를 꽂아 줬어.',color:0xa26339,trim:0xf1bd71,miles:0,wood:2,stock:[2,0,2,0]},
+ {id:'acorn',name:'도토리 조끼',note:'도토리 모자에 토리가 잎사귀를 꽂아 줬어.',color:0xa26339,trim:0xf1bd71,miles:0,wood:2,stock:[2,0,2,0]},
  {id:'witch',name:'호박 마법사',note:'휘어진 모자 끝에는 호박빛 별이 달려 있어.',color:0x5e3774,trim:0xff8d21,miles:0,wood:5,stock:[0,1,5,1]},
  {id:'detective',name:'단풍 탐정복',note:'낙엽 사이 발자국을 따라가 보자. 단서는 수첩에 쏙!',color:0xc28b53,trim:0x713723,miles:420,wood:0,stock:[0,0,0,0]},
  {id:'ski',name:'빙하 스키복',note:'도톰한 누빔 패딩과 노을빛 고글로 설원에 나설 준비 끝!',color:0x6086cd,trim:0xbdeef9,miles:510,wood:0,stock:[0,0,0,0]},

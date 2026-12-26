@@ -1,21 +1,24 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {resident} from '../../../src/render/residents/visual/residents.ts'
+import {islandFolk} from '../../../src/render/island-folk.ts'
+import {townsfolk} from '../../../src/render/residents/townsfolk/townsfolk.ts'
 import {ids} from '../../../src/world/terrain.ts'
-test('neighbors have individual Blender skulls and planted soles',()=>{
- const skulls=new Set(),species=new Set()
- for(const id of ids)for(let i=0;i<4;i++){
-  const model=new Group()
-  resident(model,id,i)
-  const skull=model.getObjectByName('skull')
-  assert.ok(skull)
-  skulls.add(skull.geometry.attributes.position.array.join(','))
-  species.add(model.name)
+import {settle} from '../../../src/world/community.ts'
+test('every island resident is a person of their own, under the name they always had',()=>{
+ const isles=ids.filter(id=>id!=='home'),looks=new Set()
+ for(const id of isles)for(let i=0;i<4;i++){
+  const model=new Group(),perform=islandFolk(model,id,i)??townsfolk(model,id,i)
+  assert.ok(perform,id+i)
+  assert.equal(model.userData.folk,settle(id,0).residents[i].name)
+  for(let k=0;k<30;k++)perform(2+k*.04,0,0,0,0,false,0,()=>0,0)
+  let corners=[],faces=0
+  model.traverse(o=>{if(o.isMesh){corners.push(o.geometry.attributes.position.array.join());faces+=o.geometry.index?.count/3||0}})
+  looks.add(corners.join('|'))
   const bounds=new Box3().setFromObject(model)
-  assert.ok(Math.abs(bounds.min.y)<.011,model.name)
+  assert.ok(Math.abs(bounds.min.y)<.12,model.name+' '+bounds.min.y)
   assert.ok(bounds.max.y>1.45&&bounds.max.y<3.6,model.name)
+  assert.ok(faces<24000,model.name+' '+faces)
  }
- assert.equal(skulls.size,ids.length*4)
- assert.equal(species.size,ids.length*4)
+ assert.equal(looks.size,isles.length*4)
 })

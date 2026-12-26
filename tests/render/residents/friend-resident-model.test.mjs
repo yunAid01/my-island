@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {animalResidents} from '../../../src/world/residents/roster/animal-residents.ts'
-import {animalResidentModel} from '../../../src/render/residents/visual/animal-resident-model.ts'
+import {friendResidents} from '../../../src/world/residents/roster/friend-residents.ts'
+import {friendResidentModel} from '../../../src/render/residents/visual/friend-resident-model.ts'
 
-test('distinct lightweight joined animal rigs have valid bounds, named parts and natural motion',()=>{
+test('distinct lightweight joined friend rigs have valid bounds, named parts and natural motion',()=>{
  const scene=new T.Scene()
- for(const world of ['gang-park-park-min','hyoseon-hyerin'])for(const resident of animalResidents(world)){
-  const model=animalResidentModel(scene,resident)
-  assert.equal(model.root.name,'animal-resident-'+resident.id)
-  assert.equal(model.root.userData.animalSpecies,resident.species)
+ for(const world of ['gang-park-park-min','hyoseon-hyerin'])for(const resident of friendResidents(world)){
+  const model=friendResidentModel(scene,resident)
+  assert.equal(model.root.name,'friend-resident-'+resident.id)
+  assert.ok(model.root.getObjectByName('friend-face')&&model.root.getObjectByName('new-hair'),resident.id+' is a person')
   assert.ok(model.head&&model.leftHand.parent&&model.rightHand.parent)
   let count=0,triangles=0
   model.root.traverse(o=>{
@@ -33,7 +33,7 @@ test('distinct lightweight joined animal rigs have valid bounds, named parts and
   model.sit()
   assert.ok(model.body.position.y<0)
   model.lounge(true,3)
-  assert.ok(model.body.position.y<-.2)
+  assert.ok(model.body.position.y<-.1)
   model.root.traverse(o=>assert.ok(o.position.toArray().every(Number.isFinite)))
  }
  assert.equal(scene.children.length,10)

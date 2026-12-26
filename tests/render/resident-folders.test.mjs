@@ -5,7 +5,6 @@ const paths=[
  ['neighbors','neighbors'],
  ['neighbor-model','visual/neighbor-model'],
  ['neighbor-props','visual/neighbor-props'],
- ['residents','visual/residents'],
  ['cottage-floor','home/cottage-floor'],
  ['cottage-visit','home/cottage-visit'],
  ['neighbor-cottage','home/neighbor-cottage'],

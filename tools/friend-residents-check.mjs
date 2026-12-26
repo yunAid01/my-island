@@ -6,8 +6,8 @@ import {mkdir} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {neighbors} from './src/render/residents/neighbors.ts'
- import {animalResidents} from './src/world/residents/roster/animal-residents.ts'
- import {animalResidentModel} from './src/render/residents/visual/animal-resident-model.ts'
+ import {friendResidents} from './src/world/residents/roster/friend-residents.ts'
+ import {friendResidentModel} from './src/render/residents/visual/friend-resident-model.ts'
  window.setup=(world)=>{
   const scene=new T.Scene()
   scene.background=new T.Color(0xf5efd8)
@@ -18,13 +18,13 @@ const {outputFiles}=await build({stdin:{contents:`
   document.body.append(renderer.domElement)
   const sun=new T.DirectionalLight(0xffedd6,3)
   sun.position.set(4,7,6);sun.castShadow=true;scene.add(sun,new T.HemisphereLight(0xfff9e5,0x8cb0ae,2.0))
-  const roster=animalResidents(world)
+  const roster=friendResidents(world)
   const controller=neighbors(new T.Scene(),null,(_x,_z,arrive)=>arrive(),()=>undefined,()=>{},undefined,undefined,undefined,world)
   controller.tick(1,new T.Vector3(0,0,0),true)
   const panorama=new T.Scene();panorama.background=scene.background;panorama.add(sun,new T.HemisphereLight(0xfff9e5,0x8cb0ae,2))
   const base=new T.Mesh(new T.PlaneGeometry(25,25),new T.MeshStandardMaterial({color:0xb9cc98,roughness:.95}));base.rotation.x=-Math.PI/2;base.receiveShadow=true;panorama.add(base)
   roster.forEach((resident,i)=>{
-   const model=animalResidentModel(panorama,resident)
+   const model=friendResidentModel(panorama,resident)
    model.root.position.set((i-(innerWidth<500?1:2))*2.0,0,innerWidth<500?(i<3?0:2.4):0)
    if(innerWidth<500&&i>=3)model.root.position.x=(i-3.5)*2.0
    model.root.rotation.y=-.16;model.animate(i*.4,0,false)
@@ -57,6 +57,6 @@ try{
   await page.screenshot({path:'.local-only/'+world+'-dialog-'+width+'.png'})
   assert.deepEqual(errors,[])
   await page.close()
-  console.log(world,width,height,'five animal residents / real neighbor controller dialogue and house action PASS')
+  console.log(world,width,height,'five friend residents / real neighbor controller dialogue and house action PASS')
  }
 }finally{await browser.close()}
