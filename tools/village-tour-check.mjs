@@ -6,7 +6,8 @@ export async function checkVillageTour(page,width){
  console.log('mailboxes',width)
  await page.click('#openPost')
  await page.click('#mailDirections [data-to=partner]')
- await page.waitForSelector('#postOffice textarea',{timeout:90000})
+ // Twenty seconds on foot, but a slow machine that also meets the train needs longer.
+ await page.waitForSelector('#postOffice textarea',{timeout:150000})
  await page.fill('#postOffice textarea','오늘은 유치원에서 같이 놀자!')
  await page.screenshot({path:'screen-stationery-'+width+'.jpg'})
  await page.click('#postOffice .save')

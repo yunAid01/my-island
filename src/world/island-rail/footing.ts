@@ -64,6 +64,22 @@ export function trainBlocks(x:number,z:number){
  }
  return near.d>2.15*k&&near.d<2.95*k&&gates.some((g,i)=>Math.abs(ahead(g,near.s))<2.3*k&&gateShut(i,clock!)>.55)
 }
+// Somebody being walked along looks before crossing: they wait while the train
+// is there, about to be, or the gates are down, but never stop on the sleepers.
+const onSleepers=(x:number,z:number)=>!inTunnel(z)&&(railNear(x,z)?.d??9)<1.6*k
+const trainSoon=(s:number)=>[0,.8,1.6,2.4].some(later=>{
+ const now=trainAt(clock!+later),d=ahead(now.distance,s)
+ return d<trainFront+now.speed*.25+.6&&d>trainBack-.6
+})
+export function waitsForTrain(p:{x:number,z:number},q:{x:number,z:number}){
+ if(clock===undefined||onSleepers(p.x,p.z))return false
+ const parts=Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)/.4))
+ for(let i=1;i<=parts;i++){
+  const x=p.x+(q.x-p.x)*i/parts,z=p.z+(q.z-p.z)*i/parts
+  if(trainBlocks(x,z)||onSleepers(x,z)&&trainSoon(railNear(x,z)!.s))return true
+ }
+ return false
+}
 // Anyone still on the sleepers is set down beside them as it gets there:
 // on the nearer side if there is room, else across the line or a little further
 // along, but never inside a wall or in the water.

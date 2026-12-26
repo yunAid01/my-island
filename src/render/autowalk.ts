@@ -6,7 +6,7 @@ import {skylineSite,skylineBlocked} from '../world/skyline.ts'
 import {route,stride,checkedStride,bufferedRoute} from '../world/footpath.ts'
 import {stageSeats} from '../world/concert.ts'
 import {walkingGround,landing} from '../world/journey.ts'
-import {trainBlocks} from '../world/island-rail/footing.ts'
+import {waitsForTrain} from '../world/island-rail/footing.ts'
 import {settle} from '../world/community.ts'
 import {retreatSites,retreatBlocked} from '../world/retreat-sites.ts'
 import type {Region} from '../world/terrain.ts'
@@ -79,10 +79,11 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    const a=actors[i]!,p=a.position
    const id=region(),variant=seed(),distance=Math.min(elapsed,1)*6.6
    // Recheck each actual route leg, not the diagonal joining its endpoints.
-   const q=sharedBlocked?checkedStride(p,path,distance,(x,z)=>!sharedBlocked(x,z)&&walkingGround(id,variant,x,z)!==null):stride(p,path,distance)
+   const rest=path.slice(),q=sharedBlocked?checkedStride(p,rest,distance,(x,z)=>!sharedBlocked(x,z)&&walkingGround(id,variant,x,z)!==null):stride(p,rest,distance)
    if(q===null){cancel();return}
    // Wait at a closed crossing and carry on once the train has gone.
-   if(id==='home'&&trainBlocks(q.x,q.z))return
+   if(id==='home'&&waitsForTrain(p,q))return
+   path.splice(0,path.length-rest.length)
    const y=walkingGround(id,variant,q.x,q.z)
    if(y===null){cancel();return}
    const dx=q.x-p.x,dz=q.z-p.z

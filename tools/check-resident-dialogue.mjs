@@ -17,6 +17,9 @@ export async function greetAgain(page,id,name){
    await page.click(`#use:has-text("${name} · 인사하기")`,{timeout:9000})
    await open.waitFor({timeout:6000});return
   }catch(e){if(i===3)throw e}
+  // The prompt may turn into a friends' chat under the finger; leave that first.
+  const chat=page.locator('#earTalk[open] .away')
+  if(await chat.count())await chat.click()
   await page.click('#residents')
   await page.locator(`[data-neighbor=${id}] .visit`).click()
   await open.waitFor({timeout:90000})
