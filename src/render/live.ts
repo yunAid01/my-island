@@ -1,12 +1,12 @@
 import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
+import {retryChats,type Pending} from './live-retry.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts';import {hairMail} from '../world/hair-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
 type Revision=()=>number|null
 type WorldConnection={token:string,realtimeToken:string}
 type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
-type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,string>}
 const roles=[0,1,2,3]
 const timeout=8500
 
@@ -20,7 +20,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  return {
   get,partner:()=>get(role^1),
   others:()=>roles.map(get).filter((p):p is Pose=>!!p),
-  listen:lobby.listen,chat:lobby.chat,ready:lobby.ready,
+  listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
    const pose=tank?{...p,homeTank:tank()}:p
@@ -31,7 +31,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
 }
 
 function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false){
- let receive:((msg:Chat)=>void)|undefined
+ let receive:((msg:Chat)=>void)|undefined,caller:((from:number,mail:unknown)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
@@ -99,7 +99,8 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
      return
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
-    if(m.payload.event==='chat'){
+    if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)caller?.(packet.role,packet.mail)}
+    else if(m.payload.event==='chat'){
      const msg=readChat(packet,role)
      if(!msg||!receive)return
      const key=msg.role+':'+msg.id
@@ -160,19 +161,18 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  const timer=setInterval(()=>{
   if(!ready)return
   const now=Date.now()
-  for(const [id,entry] of retries){
-   const age=now-entry.start
-   if(age>60000){retries.delete(id);continue}
-   if(age>=6000||entry.attempts>=3||age<900*2**entry.attempts||!canChat())continue
-   entry.attempts++
-   for(const [r,target] of entry.waiting){
-    if(target&&current(r)?.session===target)transmit(entry.message,target)
-   }
-  }
+  retryChats(retries,now,canChat,i=>current(i)?.session,transmit)
   broadcastPose(now)
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
+  visits:(hear:NonNullable<typeof caller>)=>{caller=hear},
+  // One phone to one phone; pages that do not know the event ignore it.
+  visit:(to:number,mail:object)=>{
+   const slot=current(to);if(!ready||!slot?.session||revision()===null)return false
+   send('broadcast',{type:'broadcast',event:'visit',payload:{role,session,to:slot.session,mail}})
+   return true
+  },
   chat:(message:Chat)=>{
    if(!canChat()||message.role!==role)return false
    const clean=readChat(message,role^1)

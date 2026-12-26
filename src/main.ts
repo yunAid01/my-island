@@ -243,7 +243,7 @@ const animateHome=life(home,'home',0,()=>studio.visibleForage())
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
-const {room,aquariums}=houseAquariums(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked(),profile,()=>live?role:seatRole(active),live?.get)
+const {room,aquariums}=houseAquariums(scene,{reset,active:()=>active,inventory:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),profile,role:()=>live?role:seatRole(active),live,actor:()=>players[active].root,notice,free:()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!tour.visible()&&!fair.open()&&!city.open()&&!gearShop.inside()&&!residents.cottage.inside()&&!walks.busy()&&!studio.working()&&!angler.busy()})
 const company=roommates(),indoorHud=el('game')
 let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}

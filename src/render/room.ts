@@ -17,25 +17,15 @@ import {roomActivities} from './room-activities.ts'
 import {lampPools,roomBackdrop,roomPhase} from './room-light.ts'
 import {showroomWindow} from './showroom-art.ts'
 import {css} from './room/style.ts'
+import {roomLights} from './room/lights.ts'
+import type {VisitDesign} from '../world/house-visit.ts'
 import {roomCamera} from './room/camera.ts'
 export {roomCamera} from './room/camera.ts'
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=roomBackdrop()
  const view=roomCamera(camera)
- const sun=new T.DirectionalLight(0xffe1b8,2.3)
- sun.position.set(-7,13,6)
- sun.castShadow=true
- sun.shadow.mapSize.set(1024,1024)
- sun.shadow.normalBias=.021
- sun.shadow.bias=-.00032
- Object.assign(sun.shadow.camera,{left:-14,right:14,top:13,bottom:-13,near:.5,far:36})
- sun.shadow.camera.updateProjectionMatrix()
- const windowLight=new T.DirectionalLight(0xbadfff,.79)
- windowLight.position.set(3,4,-7)
- const ambient=new T.HemisphereLight(0xfff7ec,0xffc295,1.27)
- room.add(sun,windowLight,ambient)
- const daySky=new T.Color(0xfff7ec),nightSky=new T.Color(0xf0dccb)
+ const lights=roomLights(room)
  const layouts=new Map<number,ReturnType<typeof roomLayout>>()
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
@@ -44,12 +34,15 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
  const play=indoorPlay(notice,undefined,()=>night())
- const editor=roomEditor(hud,reset,(d,selected)=>{
+ const dress=(d:Partial<VisitDesign>&Parameters<typeof layout.paint>[0],selected?:number)=>{
   pieces=d.pieces??[]
   desk=d.desk??1
   layout.paint(d)
   layout.furniture(pieces,selected,desk)
- },()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked)
+ }
+ // Set while calling on a friend: their rooms, to look at and sit in only.
+ let guest:{owner:number,rooms:VisitDesign[]}|undefined
+ const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked)
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
  const act=roomActivities(room,hud),pools=lampPools(room)
  const style=document.createElement('style')
@@ -90,11 +83,13 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   tray.close()
  }
  function target(){
-  return actor?roomTarget(layout.plan,actor.position.x,actor.position.z):undefined
+  const near=actor?roomTarget(layout.plan,actor.position.x,actor.position.z):undefined
+  return guest&&near!=='door'?undefined:near
  }
  function nearby(){
   if(!actor||act.busy()||play.seated()||opened)return
-  return targetPiece(layout.plan,pieces,actor.position.x,actor.position.z)
+  const piece=targetPiece(layout.plan,pieces,actor.position.x,actor.position.z)
+  return guest&&piece&&![0,3,9].includes(piece.index)?undefined:piece
  }
  function prompts(){
   const kind=act.kind(),near=target(),piece=nearby()
@@ -115,7 +110,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    near==='fire'?(unlit.has(home)?'장작이 식었어.':'장작이 타닥타닥 타고 있어.'):
    near==='bed'?'푹신한 침대가 비어 있어.':near==='dresser'?'서랍에 어떤 소품이 있을까?':
    near==='books'?'오늘 읽을 책은 「찻잔 속 별」이야.':near==='tea'?'차가 식기 전에 한 잔 할까?':
-   where+' · 가구 가까이 걸어가 봐.'
+   where+(guest?' · 천천히 구경해요.':' · 가구 가까이 걸어가 봐.')
   button.hidden=!action
   if(action&&button.textContent!=='Space · '+action)button.textContent='Space · '+action
   if(hint.textContent!==text)hint.textContent=text
@@ -181,14 +176,16 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   litHour=-1
   width=0;opened=false;starry=false;until=0
   room.add(layout.root,actor)
-  if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,seatRole(home))
+  if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,guest?.owner??seatRole(home))
   actor.position.set(0,0,layout.plan.entry)
   actor.rotation.y=Math.PI
-  editor.enter(active(),home)
+  if(guest){editor.exit();dress(guest.rooms[index]!)}else editor.enter(active(),home)
   rooms.value=String(index)
   hud.classList.add('indoors');prompts()
  }
- function enter(root:T.Group,id:number,upgrade:number){
+ const visit=(root:T.Group,owner:number,rooms:VisitDesign[])=>enter(root,owner%2,rooms.length-1,{owner,rooms})
+ function enter(root:T.Group,id:number,upgrade:number,call?:typeof guest){
+  guest=call
   actor=root;outside.copy(root.position)
   home=id;level=id===2?0:T.MathUtils.clamp(Math.floor(upgrade),0,roomNames.length-1)
   rooms.replaceChildren()
@@ -204,7 +201,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   button.hidden=true
   editor.exit()
   layout.root.removeFromParent()
-  scene.add(actor);actor.position.copy(outside);actor.rotation.y=0;actor=undefined
+  scene.add(actor);actor.position.copy(outside);actor.rotation.y=0;actor=guest=undefined
   hud.classList.remove('indoors');reset()
  }
  let width=0,height=0,editing=false,clock=0
@@ -235,11 +232,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   layout.animate(clock,dt,opened,!unlit.has(home),starry&&!editing)
   play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
   const dark=!editing&&(night()||starry)
-  sun.intensity=T.MathUtils.damp(sun.intensity,dark?.42:2.3,5,dt)
-  windowLight.intensity=dark?.55:.79
-  ambient.intensity=dark?.86:1.27
-  ambient.color.copy(dark?nightSky:daySky)
-  room.backgroundIntensity=dark?.5:1
+  lights(dark,dt)
   layout.paint.dark(dark);pools()
   if(litHour!==hour()){
    litHour=hour()
@@ -282,7 +275,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   prompts()
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
-  viewFor:(role:number)=>({key:houseKey(home,role,layout.plan.room),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
+ return {enter,visit,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
+  viewFor:(role:number)=>({key:houseKey(home,guest?.owner??role,layout.plan.room),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
   inside:()=>!!actor,editing:editor.editing}
 }
