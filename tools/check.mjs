@@ -351,6 +351,7 @@ async function alone(width,height){
   await page.click('#neighborPanel .letter')
   await page.waitForSelector('#use:has-text("경민 · 인사하기")')
   await page.click('#use')
+  await page.waitForSelector('#neighborPanel[open]')
   assert.equal(await page.innerText('#neighborName'),'경민')
   assert.equal(await page.innerText('#neighborPanel .letter'),'부탁 확인')
   assert.equal(await page.getByRole('button',{name:'부탁 받기',exact:true}).count(),0)
@@ -386,7 +387,7 @@ async function alone(width,height){
   }
   await page.click('#residents')
   assert.equal(await page.locator('.bottaNeighbor').count(),4)
-  await page.click('.visitBotta')
+  await page.click('.visitBotta:not(.visitSister)')
   await page.waitForSelector('#bottaVisit[open]',{timeout:90000})
   await page.click('#bottaVisit button:has-text("운동부터")')
   assert.match(await page.innerText('#bottaVisit p'),/아령/)

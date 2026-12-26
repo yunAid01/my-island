@@ -40,8 +40,8 @@ export async function checkVillageTour(page,width){
  const store=page.locator('#highStreet[open]')
  await store.waitFor({timeout:90000})
  const shelf=store.getByRole('combobox')
- assert.equal(await shelf.locator('option').count(),37)
- for(const index of [0,8,11,15,18,20,21,28,31,36]){
+ assert.equal(await shelf.locator('option').count(),81)
+ for(const index of [0,8,11,15,18,20,21,28,31,36,37,52,66,80]){
   await shelf.selectOption(String(index))
   assert.equal(await shelf.inputValue(),String(index))
   await store.getByRole('button',{name:'돌려 보기'}).click()

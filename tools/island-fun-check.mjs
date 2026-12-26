@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {buyParkPass,leavePark} from './travel-pass.mjs'
+import {avatarRoster} from '../src/render/avatar-roster.ts'
 
 export async function checkNewActivities(page,width){
   // Watching ends by itself after 14 seconds. On a slow software GPU the
@@ -18,7 +19,7 @@ export async function checkNewActivities(page,width){
   console.log('avatar')
   await page.click('#satchel')
   await page.click('#openAvatars')
-  assert.deepEqual(await page.locator('#avatarPicker [data-avatar]').allTextContents(),['기본','효선','혜린','경민'])
+  assert.deepEqual(await page.locator('#avatarPicker [data-avatar]').allTextContents(),avatarRoster(0).map(c=>c.name))
   await page.click('#avatarPicker [data-avatar=hyerin]')
   await page.screenshot({path:'screen-avatars-'+width+'.jpg'})
   await page.click('#avatarPicker [data-choose-avatar]')
