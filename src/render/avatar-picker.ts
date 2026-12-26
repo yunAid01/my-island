@@ -1,69 +1,12 @@
 import {css} from './avatar-picker/style.ts'
 import {menuPhoto} from './menu-photo.ts'
-import * as T from 'three'
-import {friend} from './friends.ts'
-import {guestStyle} from './guest-style.ts'
-import {applyAvatar} from './player-avatar.ts'
 import {seatNames,seatRole} from './island-storage.ts'
-import {daylight,contactShade} from './daylight.ts'
-import {previewStage,type PreviewMount} from './preview-stage.ts'
 import {avatarRoster} from './avatar-roster.ts'
+import {mirror,type Seat} from './avatar-picker/mirror.ts'
 export {avatarRoster} from './avatar-roster.ts'
-type Seat=0|1
 const icon=menuPhoto('face')
 
-
-
-// A single off-player scene supplies both the portraits and the turnable preview.
-function mirror(host:HTMLElement){
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,18)
- const actors=new Map<number,ReturnType<typeof friend>>()
- const portraits=new Map<string,HTMLCanvasElement>()
- let actor:ReturnType<typeof friend>
- // Mobile browsers may refuse another WebGL context. Keep selection usable.
- let stage:PreviewMount
- try{stage=previewStage(464,464,{get:()=>actor.root.rotation.y,set:turn})}
- catch{return}
- daylight(scene,256)
- function draw(owner:Seat,key:string,portrait:boolean){
-  const role=seatRole(owner)
-  if(actor)actor.root.visible=false
-  let next=actors.get(role)
-  if(!next){
-   next=friend(scene,owner===1)
-   if(role===2||role===3)guestStyle(next.root,role)
-   contactShade(next.root,1.43)()
-   actors.set(role,next)
-  }
-  actor=next
-  actor.root.visible=true
-  applyAvatar(actor.root,key)
-  actor.animate(.5,0,false)
-  const focus=portrait?1.31:1.115
-  camera.position.set(0,focus+1.1,6)
-  camera.lookAt(0,focus,0)
-  camera.zoom=1/(portrait?1.06:1.33)
-  camera.updateProjectionMatrix()
-  turn(portrait?0:-.16)
- }
- function turn(yaw:number){
-  actor.root.rotation.y=yaw
-  stage.render(scene,camera)
- }
- function portrait(owner:Seat,key:string){
-  const id=seatRole(owner)+'-'+key
-  let img=portraits.get(id)
-  if(!img){
-   draw(owner,key,true)
-   img=stage.snapshot(164)
-   portraits.set(id,img)
-  }
-  return img
- }
- return {portrait,show:(owner:Seat,key:string)=>{stage.mount(host,'prepend');draw(owner,key,false)},rotate:()=>turn(actor.root.rotation.y+Math.PI/2)}
-}
-
-export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat){
+export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat,look:(seat:number,key:string)=>string|undefined){
  const panel=document.createElement('dialog')
  panel.id='avatarPicker'
  panel.setAttribute('aria-labelledby','avatarTitle')
@@ -75,7 +18,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   </div>
   <div class="roster" role="group" aria-label="플레이할 캐릭터"></div>
  </div>
- <div class="bar"><p>이 기기에 선택을 저장해요.<br>계정과 가방, 집은 그대로예요.</p><button data-choose-avatar>선택 적용</button></div>`
+ <div class="bar"><p>이 기기에 선택을 저장해요.<br>머리 모양은 미래도시 이발소에서 바꿔요.</p><button data-choose-avatar>선택 적용</button></div>`
  document.body.append(panel)
  const roster=panel.querySelector<HTMLElement>('.roster')!,stage=panel.querySelector<HTMLElement>('.mirror')!
  const title=stage.querySelector('strong')!,detail=stage.querySelector('span')!
@@ -94,7 +37,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   title.textContent=label(i)
   detail.textContent=hint
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
-  view?.show(owner,key)
+  view?.show(owner,look(owner,key))
  }
  let cards:HTMLButtonElement[]=[]
  function rosterFor(role:number){
@@ -129,7 +72,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   cards.forEach((b,i)=>{
    if(!view)return
    b.querySelector('canvas')?.remove()
-   b.prepend(view.portrait(owner,choices[i]!.key))
+   b.prepend(view.portrait(owner,look(owner,choices[i]!.key)))
   })
   select(index())
   panel.showModal()

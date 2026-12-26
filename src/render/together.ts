@@ -4,7 +4,7 @@ import {same,copy,voting} from '../world/social/trip-vote.ts'
 import {ids,names} from '../world/terrain.ts'
 import {outbound,type Stop,type partyFare} from '../world/travel-fares.ts'
 
-export type Passenger=Pick<Pose,'role'|'avatar'>
+export type Passenger=Pick<Pose,'role'|'avatar'|'hair'>
 const players=worldNames
 
 export function together(peer:()=>Pose|null,canJoin:()=>boolean,
@@ -176,7 +176,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     deadline=Date.now()+12000
     dialog.close()
     // Snapshot the accepted roles before the invitation expires mid-crossing.
-    sail(roster.map(role=>({role,avatar:all.find(p=>p.role===role)!.avatar})))
+    sail(roster.map(role=>{const {avatar,hair}=all.find(p=>p.role===role)!;return {role,avatar,hair}}))
    }else message('부두에 모인 친구들 · '+(ready+1)+'/'+(roster.length+1))
   }
  }

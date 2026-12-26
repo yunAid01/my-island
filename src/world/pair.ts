@@ -7,7 +7,7 @@ import {concessions} from './theme-park.ts'
 import {validRide,type RidePack} from './ride-party.ts'
 import {validTable,type TablePacket} from './fair-table.ts'
 import {validCarpool,type CarpoolPacket} from './carpool.ts'
-import {validAvatar,type Avatar} from './avatar.ts'
+import {validAvatar,type Avatar} from './avatar.ts';import {validHair,type Hair} from './hair.ts'
 import {validEnrollment} from './enrollment.ts'
 import {isFruit,validSnack,type Snack} from './snack.ts'
 import {workDuration,validHarvestCrop} from './farm-motion.ts'
@@ -29,11 +29,11 @@ import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
- rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail'] )
+const roomFields=new Set(['carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -50,7 +50,7 @@ export function publicPose(p:Pose):Pose{
   ...(zone==='home'&&p.rail===true?{rail:true}:{}),...(zone==='home'&&p.tubes===true?{tubes:true}:{}),...(zone==='home'&&p.dizzy===true?{dizzy:true}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
   ...(zone==='travel'&&!p.park&&p.city===true&&cityClear(x,z)?{city:true}:{}),
-  ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),
+  ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),...(validHair(p.hair)?{hair:p.hair}:{}),
   ...(canSnack(p)&&validSnack(p.snack)?{snack:{kind:p.snack.kind,age:p.snack.age}}:{}),
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
   ...(validRide(p.fair,p)?{fair:structuredClone(p.fair)}:{}),
@@ -116,7 +116,8 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish','mine'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
- return retired?{...p,avatar:undefined}:p
+ // A cut this client has never heard of shows as the character's own hair.
+ return retired||p.hair!==undefined&&!validHair(p.hair)?{...p,...(retired?{avatar:undefined}:{}),hair:validHair(p.hair)?p.hair:undefined}:p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
 // Align online weather and moving scenery independently of each page's start time.

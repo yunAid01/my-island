@@ -7,6 +7,7 @@ import {ride} from './ride.ts'
 import {mountPose} from './rider.ts'
 import {friend} from './friends.ts'
 import {applyAvatar} from './player-avatar.ts'
+import {lookOf} from '../world/hair.ts'
 import {guestStyle} from './guest-style.ts'
 import {outfit} from './outfit.ts'
 import type {Passenger} from './together.ts'
@@ -23,7 +24,8 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
  const posture=Array.from({length:4},()=>({pitch:0,roll:0}))
  const first=guestRow?2:0
  let crew:Rider[]=[],second:Craft|undefined
- function visitor(id:Region,{role,avatar}:Passenger){
+ function visitor(id:Region,p:Passenger){
+  const {role}=p
   let model=visitors.get(role)
   if(!model){
    const actor=friend(scene,role%2===1)
@@ -32,7 +34,7 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
    visitors.set(role,model={actor,coats:new Map()})
   }
   const {actor,coats}=model
-  applyAvatar(actor.root,avatar)
+  applyAvatar(actor.root,lookOf(p))
   if(!coats.has(id))coats.set(id,outfit(actor.root,id,role%2))
   coats.forEach((coat,k)=>coat.visible=k===id)
   actor.root.visible=true
