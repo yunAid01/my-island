@@ -232,7 +232,7 @@ function ravine(parent:T.Object3D){
    for(const [i,[u,v]] of corners.entries()){
     const radial=r*(.982+.058*rnd())
     const id=vertex(x+w*(u*radial+tilt*f),base+(top-base)*f+.039*u+.026*rnd(),
-     z+d*v*radial,j===4&&moss?green:c,k*(.88+.19*rnd()))
+     z+d*v*radial,j===4&&moss?green:c,k*(.88+.19*rnd())*(.94+.09*Math.sin((base+(top-base)*f)*9+u*2+v)))
     if(j){
      const next=i===n-1?id-n+1:id+1
      faces.push(id-n,next-n,id,next-n,next,id)

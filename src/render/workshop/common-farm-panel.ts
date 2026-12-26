@@ -10,7 +10,7 @@ import {seatRole,worldNames} from '../island-storage.ts'
 import type {Host} from './contracts.ts'
 
 export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElement,working:()=>boolean,begin:(action:string,crop:number|undefined)=>void){
- const client=ctx.profile?.commonFarm
+ const client=ctx.profile?.commonFarm,personal=client?.personal??ctx.profile?.personalFarm
  let panel:HTMLDialogElement|undefined,timer=0,target:Point|undefined,crop=0,status='',busy=false
  let region=ctx.region(),seed=ctx.variant(),previous:FreePlot[]|undefined,commonMotion=false
  const active=()=>{if(commonMotion&&!working())commonMotion=false;return !!panel?.open||commonMotion}
@@ -20,7 +20,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
   const b=document.createElement('button');b.textContent=label;b.onclick=run;b.disabled=disabled;return b
  }
  function permitted(p:Point){return Math.hypot(p.x-ctx.player().position.x,p.z-ctx.player().position.z)<=3.5}
- const occupied=(x:number,z:number)=>client?.personal.occupied(seatRole(ctx.active()),ctx.region(),ctx.variant(),x,z)??false
+ const occupied=(x:number,z:number)=>!!client&&!client.fresh()||!!personal&&personal.occupied(seatRole(ctx.active()),ctx.region(),ctx.variant(),x,z)
  function obstacle(x:number,z:number){return occupied(x,z)||commonFarmObstacle([home],region,seed)(x,z)||ctx.freeBlocked(x,z)||ctx.people().some(p=>p!==ctx.player().position&&Math.hypot(x-p.x,z-p.z)<.8)}
  async function refresh(){
   if(!panel?.open||busy||document.hidden)return
@@ -75,18 +75,19 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
   studio.close();panel??=document.createElement('dialog')
   if(!panel.isConnected){panel.id='common-farm-pilot';document.body.append(panel)}
   panel.oncancel=e=>{if(busy)e.preventDefault()};panel.onclose=()=>{clearInterval(timer);target=undefined}
-  commonMotion=false;previous=undefined;status='공동 밭 불러오는 중…';panel.showModal();render();void refresh()
+  commonMotion=false;previous=undefined;status='공동 밭 불러오는 중…';panel.showModal();render();void refresh();void client.personal.refresh().then(()=>{if(panel?.open)render()})
   clearInterval(timer);timer=window.setInterval(()=>void refresh(),1800)
  }
  let personalDialog:HTMLDialogElement|undefined
  async function openPersonal(){
-  if(!client)return
+  if(!personal)return
   studio.close();personalDialog??=document.createElement('dialog')
   if(!personalDialog.isConnected)document.body.append(personalDialog)
   personalDialog.replaceChildren(button('닫기',()=>personalDialog?.close()),document.createTextNode('친구들의 개인 밭 · 읽기 전용'))
-  personalDialog.showModal();await client.personal.refresh()
+  personalDialog.showModal();const fresh=await personal.refresh()
   if(!personalDialog.open)return
-  for(const field of client.personal.fields()){
+  if(!fresh)personalDialog.append(document.createTextNode(' · 최근 확인한 기록만 표시합니다. 새 밭은 연결 후 만들 수 있어요.'))
+  for(const field of personal.fields()){
    const title=document.createElement('h3');title.textContent=worldNames[field.seat]??'친구 '+(field.seat+1)
    const list=document.createElement('ul')
    for(const p of field.plots.filter(p=>p.region===ctx.region()&&p.seed===ctx.variant())){
@@ -100,17 +101,17 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
  }
  function entry(){
   const fragment=document.createDocumentFragment()
-  if(client)fragment.append(button('공동 밭 (검수)',open),button('친구 개인 밭 보기 (검수)',()=>void openPersonal()))
+  if(client)fragment.append(button('공동 밭 (검수)',open));if(personal)fragment.append(button(client?'친구 개인 밭 보기 (검수)':'친구 개인 밭 보기',()=>void openPersonal()))
   return fragment
  }
  const sharedPlots=(dt:number)=>commonMotion&&working()&&dt<farmContact?previous:view()?.plots
  let lastPersonal:readonly FreePlot[]|undefined,lastShared:readonly FreePlot[]|undefined,combined:FreePlot[]=[]
  function display(own:readonly FreePlot[],dt:number){
-  if(!client)return own
-  const personal=client.personal.plots(own,seatRole(ctx.active())),shared=sharedPlots(dt)
-  if(!shared)return personal
-  if(lastPersonal!==personal||lastShared!==shared){
-   combined=visibleCommonPlots(personal,shared);lastPersonal=personal;lastShared=shared
+  if(!personal)return own
+  const visible=personal.plots(own,seatRole(ctx.active())),shared=sharedPlots(dt)
+  if(!shared)return visible
+  if(lastPersonal!==visible||lastShared!==shared){
+   combined=visibleCommonPlots(visible,shared);lastPersonal=visible;lastShared=shared
   }
   return combined
  }
@@ -118,6 +119,6 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
   return occupied(x,z)||!!view()?.plots.some(p=>p.region===ctx.region()&&p.seed===ctx.variant()&&Math.abs(p.x-x)<1.2&&Math.abs(p.z-z)<1.2)
  }
  return {active,display,occupied:privateOccupied,personalTick:(hint:boolean)=>{
-  if(ctx.freeVisible()&&!document.hidden){client?.personal.tick(hint);client?.tick(hint)}
+  if(ctx.freeVisible()&&!document.hidden){personal?.tick(hint);client?.tick(hint)}
  },now,entry}
 }

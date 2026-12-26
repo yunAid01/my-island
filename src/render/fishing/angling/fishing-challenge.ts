@@ -15,7 +15,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
  const panel=document.createElement('section')
  panel.hidden=true;panel.className='fishing-rhythm';panel.setAttribute('aria-label','낚시 힘겨루기')
  panel.innerHTML='<div class="rhythm-rush" aria-hidden="true"></div>'+
-  '<div class="rhythm-track">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span></span>`).join('')+
+  '<div class="rhythm-track" aria-hidden="true">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span></span>`).join('')+
   '<span class="rhythm-fish" aria-hidden="true"><span class="rhythm-exclamation">!</span></span></div>'+
   '<div class="rhythm-top"><div class="rhythm-stats"><div class="rhythm-meter" role="progressbar" aria-label="물고기 체력" aria-valuemin="0" aria-valuemax="100"><i></i><span class="rhythm-badge">'+fishArt+'<span class="rhythm-count"></span></span></div>'+
   '<div class="rhythm-hearts" role="img">'+('<span>'+heart+'</span>').repeat(3)+'</div></div>'+
@@ -72,6 +72,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    while(hearts.children.length<s.hearts)hearts.insertAdjacentHTML('beforeend','<span>'+heart+'</span>')
    ;[...hearts.children].forEach((h,i)=>{h.classList.toggle('lost',i>=s.hearts);h.toggleAttribute('hidden',i>2&&i>=s.hearts)})
    hearts.setAttribute('aria-label','남은 기회 '+s.hearts+'번')
+   const rank=c.tier==='legend'?'전설':c.tier==='rare'?'희귀':'일반';setText(help,rank+' · 동그라미 가운데에서 HIT!');meter.setAttribute('aria-label',rank+' 물고기 체력')
    setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,String(Math.ceil(s.remaining)));clock.style.setProperty('--left',(100*s.remaining/c.duration)+'%');clock.classList.toggle('urgent',s.remaining<5)
    const reaction=s.pattern&&s.phase!=='recovery'?reactions[s.pattern]:undefined
    phase.className='rhythm-phase '+(reaction?s.phase:'cruise')+(s.submerged?' dive':'')

@@ -21,6 +21,7 @@ import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
+import {validRoomFinishes,type RoomFinishes} from './room-finish-save.js'
 import {validForage,validInsects,type Insects,type Forage} from './forage-save.js'
 export const crops=['당근','토마토','호박','벼'] as const
 export const rice=3
@@ -34,7 +35,7 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,aquarium?:number,cupboard?:number[],dishes?:number[]
+ furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
 }
@@ -71,6 +72,7 @@ export function settlement(data:string|null):Settlement{
   if(!validDecor(v.decor))delete v.decor
   if(!validFurniture(v.furniture))delete v.furniture
   if(!validFurnitureRooms(v.furnitureRooms,v.furniture??[]))delete v.furnitureRooms
+  if(!validRoomFinishes(v.roomFinishes))delete v.roomFinishes
   if(v.aquarium!==undefined&&(!natural(v.aquarium)||v.aquarium>2))delete v.aquarium
   for(const key of ['cupboard','dishes'] as const){
    const list=v[key]

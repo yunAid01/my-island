@@ -95,7 +95,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   if(!key)return
   const place=scenes.get(key)!,canvas=renderer.domElement,now=Date.now()
   if(Math.floor(now/5000)!==lit){lit=Math.floor(now/5000);place.light(now)}
-  place.tick?.(clock)
+  place.tick?.(clock,actor?.position)
   frameCamera(Math.max(.42,canvas.clientWidth/Math.max(1,canvas.clientHeight)))
   renderer.render(place.scene,camera)
  }

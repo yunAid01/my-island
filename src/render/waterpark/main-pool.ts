@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,oval,group} from '../toys.ts'
-import {waterparkDeck as deck,waterparkGate as gate,waterparkSlidePoint,waterparkSlideDuration} from '../../world/waterpark.ts'
+import {waterparkDeck as deck,waterparkGate as gate,waterparkCabin,waterparkSlidePoint,waterparkSlideDuration} from '../../world/waterpark.ts'
 import {aqua,cream,coral,navy,teal,wood} from './parts.ts'
 export function gateSign(root:T.Group){
  if(typeof document==='undefined')return
@@ -13,7 +13,8 @@ export function gateSign(root:T.Group){
  m.position.set(-10.43,deck.y+2.68,(gate.back+gate.front)/2);m.rotation.y=Math.PI/2;root.add(m)
 }
 export function cabin(root:T.Group){
- const g=group(root,-24,deck.y,111.8)
+ const g=group(root,waterparkCabin.x,deck.y,waterparkCabin.z)
+ g.name='boat-club-cabin';g.rotation.y=Math.PI
  box(g,cream,0,1.05,0,2.51,2.08,2.11)
  box(g,teal,0,2.17,0,2.76,.22,2.35)
  for(let j=-3;j<=3;j++)box(g,j%2?teal:cream,j*.35,2.07,1.22,.35,.18,.46).rotation.x=.2

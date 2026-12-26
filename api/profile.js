@@ -4,6 +4,7 @@ import {giftOps,villageGifts} from '../server/village-gifts.js'
 import {gameIdentity} from '../server/world-access.js'
 import {saveKey} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
+import {roomVisitOperation} from '../server/room-visit-grants.js'
 import {canPairPost,projectProfile,preserveHiddenPost,mailProofStatus} from '../server/mail-access.js'
 
 const limit=48*1024
@@ -34,6 +35,10 @@ export default async function profile(req,res){
     body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,slot)||
     (!canPairPost(identity)&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
  try{
+  if(typeof body.op==='string'&&body.op.startsWith('room-')){
+   const reply=await roomVisitOperation(identity,req.headers.authorization,key,body,({slot,kind})=>withRow(key,slot,data=>({result:data[kind]}),member))
+   return res.status(reply.code).end(JSON.stringify(reply.data))
+  }
   if(!saving&&!post&&body?.op!=='load'){
    if(!body||typeof body!=='object')return res.status(400).end()
    if(giftOps.includes(body.op)){const {code,data}=await villageGifts(key,player,body,member);return res.status(code).end(JSON.stringify(data))}

@@ -1,9 +1,10 @@
+import {roomStaff} from './staff/work-motions.ts'
 import {interior} from '../world/shop-interiors.ts'
 import {picks,helmet} from '../world/mine.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
 import {shopRoom,priceCards,type RoomLook} from './shop-room.ts'
-import {breathe,counter,shelfOn,sack,till,type ShopScene} from './shop-goods.ts'
+import {counter,shelfOn,sack,till,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
 import {lampHelmet,orePiece,pickaxe} from './mine-gear.ts'
 
@@ -37,7 +38,7 @@ export function mineShopRoom():ShopScene{
  for(const s of [-1,1]){const p=pickaxe(2);p.position.set(s*.32,2.62,-z+.2);p.rotation.z=-s*-.85;p.scale.setScalar(.7);root.add(p)}
  priceCards(root,stands.filter(s=>s.id!=='keeper'&&s.id!=='ore').map(s=>{const p=s.id==='lamp'?helmet:picks[Number(s.id.slice(4))]!;return {text:p.name,cost:p.miles.toLocaleString('ko')+'마일'+('needs' in p&&p.needs.some(Boolean)?'+광물':''),x:s.x,y:.05,z:s.z+s.d+.12}}))
  const keeper=animalFigure(root,'badger');keeper.model.position.set(0,.24,-2.75)
- return {scene,light,tick(t){breathe(keeper,t)}}
+ return {scene,light,tick(t,visitor){roomStaff(keeper,'mineshop',t,visitor)}}
 }
 
 // ---- The cave -----------------------------------------------------------

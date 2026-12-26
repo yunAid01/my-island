@@ -31,20 +31,20 @@ export const css=`
 .rhythm-phase.dive{background:#255f7c;color:#f2ffff}
 /* Timing spots float on the lane the camera reports. */
 .rhythm-track{position:absolute;height:0}
-.rhythm-target{position:absolute;top:0;translate:-50% -50%;width:var(--rhythm-window,14%);min-width:22px;aspect-ratio:2.300;scale:0;opacity:0;transition:scale .22s cubic-bezier(.3,1.6,.5,1),opacity .16s;border-radius:50%;box-sizing:border-box;background:radial-gradient(#ffffff8c 0 var(--rhythm-perfect,34%),#ffffff4d calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffffff26);border:3px solid #ffffffd9;box-shadow:0 0 0 3px #ffffff2e,0 5px 7px #0d3f5240}
-.rhythm-target.lit{scale:1;opacity:1}
-.rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 0;width:33px;animation:rhythmBob 1.100s ease-in-out infinite}
+.rhythm-target{position:absolute;top:0;translate:-50% -50%;width:4px;aspect-ratio:1;opacity:.5;border-radius:50%;box-sizing:border-box;background:#dcf9eec0;border:1px solid #236a72b0}
+.rhythm-target.lit{width:var(--rhythm-window,8%);min-width:0;aspect-ratio:2.3;opacity:1;background:radial-gradient(#ffffff8c 0 var(--rhythm-perfect,34%),#ffffff4d calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffffff26);border:2px solid #ffffffd9;box-shadow:0 0 0 1px #ffffff2e,0 3px 5px #0d3f5240}
+.rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;width:22px;animation:rhythmBob 1.100s ease-in-out infinite}
 @keyframes rhythmBob{50%{transform:translateY(-6px)}}
-.rhythm-target.gold{background:radial-gradient(#fff3a6e6 0 var(--rhythm-perfect,34%),#ffd74fb0 calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffcf4866);border-color:#fff0a0;box-shadow:0 0 0 5px #ffe06a52,0 5px 7px #0d3f5240}
+.rhythm-target.gold{background:radial-gradient(#fff3a6e6 0 var(--rhythm-perfect,34%),#ffd74fb0 calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffcf4866);border-color:#fff0a0;box-shadow:0 0 0 2px #ffe06a52,0 3px 5px #0d3f5240}
 .rhythm-target.gold span{display:block}
-.rhythm-target.ready{background:radial-gradient(#fff 0 var(--rhythm-perfect,34%),#c9fff0d9 calc(var(--rhythm-perfect,34%) + 2%));border-color:#fff;box-shadow:0 0 0 7px #bfffe866,0 0 20px #d9fff2}
-.rhythm-target.gold.ready{background:radial-gradient(#fff 0 var(--rhythm-perfect,34%),#ffe36bf2 calc(var(--rhythm-perfect,34%) + 2%));box-shadow:0 0 0 7px #ffe98a80,0 0 20px #fff0a0}
+.rhythm-target.ready{background:radial-gradient(#fff 0 var(--rhythm-perfect,34%),#c9fff0d9 calc(var(--rhythm-perfect,34%) + 2%));border-color:#fff;box-shadow:0 0 0 3px #bfffe866,0 0 12px #d9fff2}
+.rhythm-target.gold.ready{background:radial-gradient(#fff 0 var(--rhythm-perfect,34%),#ffe36bf2 calc(var(--rhythm-perfect,34%) + 2%));box-shadow:0 0 0 3px #ffe98a80,0 0 12px #fff0a0}
 .rhythm-track.under .rhythm-target.lit{opacity:.32;filter:saturate(.3)}
 .rhythm-fish{position:absolute;top:0;width:2px;height:2px;margin:-1px}
-.rhythm-exclamation{display:none;position:absolute;left:-13px;bottom:74px;font-weight:900;font-size:46px;line-height:1;color:#ffd34d;-webkit-text-stroke:7px #7a4316;paint-order:stroke fill;animation:rhythmPop .25s cubic-bezier(.3,2,.5,1)}
+.rhythm-exclamation{display:none;position:absolute;left:-10px;bottom:52px;font-weight:900;font-size:36px;line-height:1;color:#ffd34d;-webkit-text-stroke:5px #7a4316;paint-order:stroke fill;animation:rhythmPop .25s cubic-bezier(.3,2,.5,1)}
 .rhythm-fish[data-phase=warning] .rhythm-exclamation{display:block}
 @keyframes rhythmPop{from{scale:.2}}
-.rhythm-pop{position:absolute;bottom:62px;translate:-50% 0;white-space:nowrap;text-align:center;font-weight:900;font-size:25px;line-height:1.050;color:#fff;-webkit-text-stroke:6px #1f7d69;paint-order:stroke fill;pointer-events:none;animation:rhythmRise .85s ease-out both}
+.rhythm-pop{position:absolute;bottom:48px;translate:-50% 0;white-space:nowrap;text-align:center;font-weight:900;font-size:25px;line-height:1.050;color:#fff;-webkit-text-stroke:6px #1f7d69;paint-order:stroke fill;pointer-events:none;animation:rhythmRise .85s ease-out both}
 .rhythm-pop.critical{font-size:36px;-webkit-text-stroke-color:#d8482f;color:#fff0b0}
 .rhythm-pop.gold{font-size:32px;-webkit-text-stroke-color:#b4700f;color:#fff4b8}
 .rhythm-pop.bad{-webkit-text-stroke-color:#57606b}

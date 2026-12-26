@@ -97,8 +97,8 @@ try{
   // a player has three hearts too: one of two honest presses has to land.
   let hpBefore=0,hpAfter=0,presses=0
   do{
-   await page.waitForSelector('.rhythm-target.ready',{timeout:7000})
    hpBefore=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])
+   await page.waitForSelector('.rhythm-target.ready',{timeout:7000})
    if(width===1280)await page.keyboard.press('Space')
    else await page.touchscreen.tap(hitRect.x+hitRect.width/2,hitRect.y+hitRect.height/2)
    hpAfter=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])

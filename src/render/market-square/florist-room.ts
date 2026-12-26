@@ -1,3 +1,4 @@
+import {roomStaff} from '../staff/work-motions.ts'
 import {interior} from '../../world/shop-interiors.ts'
 import {shopRoom,wallSign} from '../shop-room.ts'
 import {looks} from '../shop-looks.ts'
@@ -9,6 +10,11 @@ export function floristScene(){
  const {x,z}=interior('flowers'),room=shopRoom(372,looks.flowers,x,z),{scene}=room,k=joiner(373)
  const sage=0x75a88c,wood=0xb88355,cream=0xffeacb
  k.box(sage,0,.48,-1.95,2.6,.96,.75);k.box(cream,0,.99,-1.95,2.77,.12,.85)
+ // Staff's real floor platform and a small floral preparation vase stay inside
+ // the existing rear counter footprint; no customer-route changes.
+ k.box(wood,0,.12,-2.95,1.08,.24,.72)
+ k.pole(0xc98560,.58,1.15,-2.05,.15,.20);k.pole(0x665440,.58,1.245,-2.05,.12,.025)
+ for(const [i,c] of [0xffd35c,0xf78b9c,0xf7eee2].entries())tulip(k,c,.49+i*.09,1.42+.035*(i%2),-2.05,.8)
  for(const side of [-1,1]){
   const x=side*3.6
   k.box(wood,x,.81,-.5,1.14,.11,3.1)
@@ -25,6 +31,6 @@ export function floristScene(){
  }
  scene.add(k.bake('florist-merchandise'))
  wallSign(scene,'송이송이 꽃집',2.8,.58,0,2.45,-z+.07,['#fceadf','#70967c','#765643'])
- const keeper=animalFigure(scene,'gull',0xedd6bc);keeper.model.position.set(0,0,-2.95);keeper.model.name='florist-keeper'
- return {...room,tick(t:number){keeper.head.rotation.z=Math.sin(t*1.2)*.035}}
+ const keeper=animalFigure(scene,'gull',0xedd6bc);keeper.model.position.set(0,.24,-2.95);keeper.model.name='florist-keeper'
+ return {...room,tick(t:number,visitor?:{x:number,z:number}){roomStaff(keeper,'flowers',t,visitor)}}
 }

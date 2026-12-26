@@ -84,8 +84,8 @@ test('overlay follows server damage/death/reappearance and contact submits only 
  const x=fixture(),p=await x.open(0),model=new Group(),actor=new Group(),h=wildHealth(model,false,maximum)
  const point=position();actor.position.set(point.x,0,point.z);model.position.set(point.x,0,point.z)
  const overlay=huntOverlay(p.sync),queued=huntContact(p.sync,()=>{}),npc={name:'monster',fieldSlot:slot,index:7,x:point.x,z:point.z,model}
- assert.equal(overlay(region,seed,slot,model,h),false)
- await p.sync.refresh();assert.equal(overlay(region,seed,slot,model,h),true)
+ assert.equal(overlay(region,seed,slot,model,h),false);assert.equal(model.visible,false)
+ await p.sync.refresh();assert.equal(overlay(region,seed,slot,model,h),true);assert.equal(model.visible,true)
  queued.schedule(region,seed,actor,npc,'sword',1);queued.tick(region,seed,actor,'sword',1.1)
  assert.equal(x.calls.filter(([,op])=>op==='attack').length,0)
  queued.tick('home',0,actor,'sword',1.3);assert.equal(x.calls.filter(([,op])=>op==='attack').length,0)
@@ -126,4 +126,12 @@ test('distant observer reads bounded server result after a peer combat hint',asy
  x.advance(1);observer.sync.tick(region,true,false,true);await new Promise(resolve=>setImmediate(resolve))
  assert.equal(reads(),before+1);assert.equal(observer.sync.entry(region,seed,slot,maximum).hp,maximum-3)
  assert.equal(observer.profile.state.home.miles,130)
+})
+
+test('entering an expedition immediately refreshes instead of inheriting the 30-second home poll deadline',async()=>{
+ const x=fixture(),p=await x.open(0),reads=()=>x.calls.filter(([role,op])=>role===0&&op==='read').length
+ p.sync.tick('home',true,false);await new Promise(resolve=>setImmediate(resolve));assert.equal(reads(),1)
+ x.advance(1000);p.sync.tick(region,true,false);await new Promise(resolve=>setImmediate(resolve));assert.equal(reads(),2)
+ for(let i=0;i<30;i++)p.sync.tick(region,true,false)
+ assert.equal(reads(),2)
 })

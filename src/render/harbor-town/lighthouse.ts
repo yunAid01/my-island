@@ -4,6 +4,7 @@ import {joiner} from '../house-kit.ts'
 import type {Kit} from '../shop-room.ts'
 import {ball,both,limb,melt,sculpt} from '../soft-form.ts'
 import {duskLevel} from '../window-glow.ts'
+import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
 import {archShape,archTrim,blue,brass,dome,lampPost,railing,stone,turned,type Lamps} from './masonry.ts'
 
 const hallTop=3.3,shaft=9.2,gallery=hallTop+shaft,lampY=gallery+1.35
@@ -20,9 +21,12 @@ function island(k:Kit){
  round(32,a=>facing(k,a,R-.12,-.08,()=>k.box(stone.white,0,0,0,R*.194,.24,.56,undefined,.03)))
  for(const [r,n] of [[3.35,30],[3.95,36]] as const)round(n,(a,i)=>facing(k,a,r,-.045,()=>k.box(i%2?stone.warm:stone.white,0,0,0,r*Math.PI*2/n-.03,.1,.57,undefined,.05)))
  round(48,(a,i)=>facing(k,a,4.4+.07*Math.sin(a*12),.0,()=>k.box(i%6?blue.roof:brass,0,0,0,.42,.03,.15,{ry:.2*Math.cos(a*12)},.05)))
- const rock=new T.DodecahedronGeometry(1,0)
- for(let i=0;i<34;i++){const a=Math.PI*(.62+.76*i/33),out=R+.35+1.5*k.roll(),s=.45+.55*k.roll(),g=rock.clone();g.scale(s*1.2,s*.8,s);k.put(g,[0x8d938f,0x7b827f,0xa19f95][i%3]!,Math.sin(a)*out,-1.75+.35*k.roll()-.35*(out-R),Math.cos(a)*out,{rx:k.roll()*3,ry:k.roll()*6},.1);g.dispose()}
- rock.dispose()
+ // Retain the original seeded shoreline rock centres and size stream.
+ for(let i=0;i<34;i++){
+  const a=Math.PI*(.62+.76*i/33),out=R+.35+1.5*k.roll(),s=.45+.55*k.roll(),g=shoreRockGeometry(i+37,s*1.2,s*.8,s)
+  const y=-1.75+.35*k.roll()-.35*(out-R),rx=(k.roll()-.5)*.28,ry=k.roll()*6
+  k.put(g,[0x8d938f,0x7b827f,0xa19f95][i%3]!,Math.sin(a)*out,y,Math.cos(a)*out,{rx,ry},.1,p=>shoreRockShade(y,p,rx,ry));g.dispose()
+ }
  // Railing round the edge, open where the causeway arrives.
  const from=.31+Math.PI/2,to=Math.PI*2.5-.31,n=15,point=(i:number)=>{const a=from+(to-from)*i/n;return [Math.sin(a)*(R-.2),Math.cos(a)*(R-.2)] as const}
  for(let i=0;i<n;i++)railing(k,...point(i),...point(i+1))

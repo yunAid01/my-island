@@ -138,7 +138,7 @@ export function angling(scene:T.Scene){
   hook.copy(wetPoint)
   hook.y+=.042*Math.sin(bobTime*5)-.297*(bite+tug)
   const fighting=!!fight&&phase==='bite'&&!net
-  const step=T.MathUtils.clamp(t-lastT,0,.1),big=fight?.size??1
+  const step=T.MathUtils.clamp(t-lastT,0,.1),big=fight?.size??.7
   unknown.scale.setScalar(big)
   lastT=t
   // Line tension: a fish swimming fast or bolting loads the rod hardest.

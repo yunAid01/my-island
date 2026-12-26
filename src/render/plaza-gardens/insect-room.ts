@@ -1,10 +1,11 @@
+import {roomStaff} from '../staff/work-motions.ts'
 import * as T from 'three'
 import {insectHelpers,insectRoom as plan} from '../../world/plaza-gardens.ts'
 import {insects} from '../../world/insects.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {group} from '../toys.ts'
 import {wallSign} from '../shop-room.ts'
-import {breathe,type ShopScene} from '../shop-goods.ts'
+import {type ShopScene} from '../shop-goods.ts'
 import {animalFigure} from '../animal-crew.ts'
 import {bugModel} from '../insect-model.ts'
 import {daisy,rose,tulip} from '../flowers/flower-models.ts'
@@ -54,7 +55,7 @@ export function insectRoomScene(donated:()=>readonly number[]):ShopScene{
  const k=joiner(1613),root=group(scene);shell(k);desk(k);lawns(k,plan.stands.filter(s=>!/keeper|who|bloom/.test(s.id)),[0xa9d36a,0x94c862,0xb8da74],0xe0a03a);train(k);tower(k)
  const cases=insects.map((_,i)=>at('case'+i));cases.forEach((b,i)=>cabinet(k,b,stages[i]!));root.add(k.bake('insect-room'))
  for(const [i,[id,make]] of Object.entries({beetle:beetleRing,ants:antHill,hidden:hiding,wings:wingWall,cocoon:cocoons,web:dewWeb}).entries()){const j=joiner(1620+i);make(j,at(id));root.add(j.bake('corner-'+id))}
- const crew=helpers(root,insectHelpers),bout=wrestlers(root,at('beetle'))
+ const crew=helpers(root,insectHelpers,(f,h,t,visitor)=>roomStaff(f,'insectarium',t,visitor,Number(h.id.slice(3))*2.7)),bout=wrestlers(root,at('beetle'))
  for(const [id,text] of [['beetle','장수풍뎅이 씨름장'],['ants','개미집 속 구경'],['hidden','숨은 곤충 찾기'],['wings','나비 날개 사진'],['cocoon','번데기 방'],['web','이슬 거미줄']] as const){const b=at(id),q=wallSign(root,text,1.7,.38,b.x,.3,b.z+b.d+.07,['#fff8e6','#e0a03a','#6b4426']);q.rotation.x=-.18}
  for(const b of cases){const g=new T.Mesh(new T.BoxGeometry(b.w*2-.1,2.4,b.d*2-.1),pane);g.position.set(b.x,1.72,b.z);g.renderOrder=6;scene.add(g)}
  const bugs=insects.map((_,i)=>{const bug=bugModel(i);bug.root.name='museum-bug-'+i;bug.root.scale.setScalar(1.45);scene.add(bug.root);return bug})
@@ -68,8 +69,8 @@ export function insectRoomScene(donated:()=>readonly number[]):ShopScene{
  wallSign(root,'꾸익 곤충원',3,.6,0,3.55,-deep+.2,['#fff6df','#f2b63f','#7a2f2c'])
  const waiting=cases.map((b,i)=>{const card=wallSign(root,'준비 중\n'+insects[i]!.place,1.5,.6,b.x,1.35,b.z+b.d+.05,['#fffdf6','#c9a26a','#7a5a3a']);return card})
  const s=at('keeper'),keeper=animalFigure(root,'frog');keeper.model.position.set(s.x,.24,s.z-.35)
- return {scene,light,tick(t){
-  breathe(keeper,t);crew(t);bout(t);sparks(t);stars(t);const here=donated()
+ return {scene,light,tick(t,visitor){
+  roomStaff(keeper,'insectarium',t,visitor);crew(t,visitor);bout(t);sparks(t);stars(t);const here=donated()
   bugs.forEach((bug,i)=>{const home=here.includes(i),b=cases[i]!;bug.root.visible=home;waiting[i]!.visible=!home;if(!home)return
    const a=t*(i===2?.9:.55)+i*1.7,rx=b.w-.75,rz=b.d-.65;bug.root.position.set(b.x+rx*Math.sin(a),1.75+.35*Math.sin(a*2.3),b.z+rz*Math.cos(a*1.3)*.8);bug.root.rotation.set(.35+.15*Math.sin(t+i),Math.atan2(rx*Math.cos(a),-1.04*rz*Math.sin(a*1.3)),0);bug.flap(t)})
   guests.forEach(({bug,i})=>{const a=t*.42+i*1.257,rest=i%2;const r=rest?.95-.2*(i>2?1:0):1.95+.25*Math.sin(t*.5+i);bug.root.position.set(r*Math.cos(rest?i*2:a),rest?1.45+.4*(i>2?1:0):1.7+.4*Math.sin(a*2),at('bloom').z+r*Math.sin(rest?i*2:a));bug.root.rotation.set(rest?.5:.2,rest?i*2:-a,0);bug.flap(rest?t*.35:t)})

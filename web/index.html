@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>꾸익 섬 · 겨울 산책</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>어서와요 죽전의 숲</title><meta name="application-name" content="어서와요 죽전의 숲"><meta name="apple-mobile-web-app-title" content="어서와요 죽전의 숲"><meta property="og:title" content="어서와요 죽전의 숲">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#bde7e4;color:#3e382c;font:600 15px system-ui,"Malgun Gothic",sans-serif;overflow:hidden}button,input{font:inherit;color:inherit;border:0;border-radius:13px;padding:13px 20px}button{background:#fffae9;cursor:pointer;box-shadow:0 3px 0 #78513740,0 5px 13px #50361122;touch-action:manipulation}button:active{translate:0 2px}button:focus-visible,input:focus{outline:3px solid #eba34b}
 form{border-radius:33px;background:#fff9e8;padding:24px;width:min(364px,90vw);box-shadow:0 7px #c5b99570,0 18px 50px #31646620}
@@ -550,13 +550,13 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
    <path d="M66 217Q82 209 98 217T130 217T162 217T194 217T226 217" stroke="#bbf7f1" stroke-width="6"/>
   </g></g>
  </svg>
- <h2>꾸익 섬으로 가는 중</h2><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+ <h2>어서와요 죽전의 숲 · 준비 중</h2><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 <section id="login">
  <div id="bay" aria-hidden="true"><!--winter-bay.svg--></div>
  <main id="arrival">
  <div class="postcard">
-  <h1 aria-label="꾸익 섬"><!--sign.svg--></h1>
+  <h1 aria-label="어서와요 죽전의 숲"><!--sign.svg--></h1>
   <!--arrival-art.svg-->
  </div>
 <form>
@@ -646,7 +646,7 @@ form.onsubmit=async e=>{
  const voyage=document.getElementById('voyage'),arrival=document.getElementById('arrival')
  const title=voyage.querySelector('h2')
  button.disabled=true;msg.textContent=''
- title.textContent=mode.hidden?'초대장 확인 중':'꾸익 섬으로 가는 중'
+ title.textContent=mode.hidden?'초대장 확인 중':'어서와요 죽전의 숲 · 준비 중'
  arrival.hidden=true;voyage.hidden=false
  try{
  const role=mode.hidden?'choose':mode.value
@@ -671,7 +671,7 @@ form.onsubmit=async e=>{
  document.body.dataset.village=r.headers.get('X-Island-Village')||''
  document.body.dataset.neighbors=r.headers.get('X-Island-Neighbors')||''
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||'';document.body.dataset.resources=r.headers.get('X-Island-Resources')||''
- document.body.dataset.hunt=r.headers.get('X-Island-Hunt')||'';document.body.dataset.commonFarm=r.headers.get('X-Island-Common-Farm')||''
+ document.body.dataset.hunt=r.headers.get('X-Island-Hunt')||'';document.body.dataset.commonFarm=r.headers.get('X-Island-Common-Farm')||'';document.body.dataset.personalFarm=r.headers.get('X-Island-Personal-Farm')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
  form.reset();choose('')
  await openIsland(r,()=>{title.textContent='마을을 깨우는 중'})

@@ -1,8 +1,9 @@
+import {roomStaff} from '../staff/work-motions.ts'
 import * as T from 'three'
 import {interior} from '../../world/shop-interiors.ts'
 import {joiner} from '../house-kit.ts'
 import {animalFigure} from '../animal-crew.ts'
-import {breathe,type ShopScene} from '../shop-goods.ts'
+import {type ShopScene} from '../shop-goods.ts'
 import {wallSign,type Kit} from '../shop-room.ts'
 import {group} from '../toys.ts'
 import {aquariumFish,type Specimen} from './aquarium-fish.ts'
@@ -83,7 +84,7 @@ export function aquariumRoom(link:AquariumLink,position:()=>number):ShopScene{
  sun.position.set(-6,20,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;sun.shadow.bias=-.0004
  Object.assign(sun.shadow.camera,{left:-14,right:14,top:20,bottom:-18,near:1,far:50});glow.position.set(0,3.4,-9.4);warm.position.set(-8,3,16.5);scene.add(sun,fill,glow,warm)
  const desk=interior('aquarium').stands[0]!,keeper=animalFigure(root,'otter');keeper.model.position.set(desk.x,.24,desk.z-.35)
- const crew=helpers(root,aquariumHelpers),show=hall(scene,root)
+ const crew=helpers(root,aquariumHelpers,(f,h,t,visitor)=>roomStaff(f,'aquarium',t,visitor,Number(h.id.slice(3))*2.7)),show=hall(scene,root)
  let sign:T.Mesh|undefined,shown=''
  function refresh(){
   const n=link.stock().length,text=n?'우리가 기증한 물고기 '+n+'종':'첫 물고기를 기다리는 중'
@@ -93,8 +94,8 @@ export function aquariumRoom(link:AquariumLink,position:()=>number):ShopScene{
  }
  refresh()
  const second=wallSign(gates[0]!,'바다 터널',1.9,.44,0,3.32,front+.24,['#23508a','#e9b44a','#fff8e6']);second.name='tunnel-sign'
- return {scene,refresh,light(){refresh()},aim:z=>1.15+1.05*T.MathUtils.smoothstep(-z,3.6,5.8),tick(t){
+ return {scene,refresh,light(){refresh()},aim:z=>1.15+1.05*T.MathUtils.smoothstep(-z,3.6,5.8),tick(t,visitor){
   const z=position();gates[0]!.visible=z>front+.9;gates[1]!.visible=z>back+.5
-  waterClock.value=t;breathe(keeper,t);crew(t);show(t,z);swim(t,z);bubble(t)
+  waterClock.value=t;roomStaff(keeper,'aquarium',t,visitor);crew(t,visitor);show(t,z);swim(t,z);bubble(t)
  }}
 }

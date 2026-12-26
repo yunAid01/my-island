@@ -6,7 +6,10 @@ import {braceMonster} from './monster.ts'
 export function huntOverlay(hunt:SharedHunt){
  return (region:Region,seed:number,slot:number,model:Group,health:ReturnType<typeof wildHealth>)=>{
   const row=hunt.entry(region,seed,slot,health.maxHp)
-  if(row){if(row.hp<health.hp)braceMonster(model);health.sync(row.hp);model.visible=row.hp>0}
-  return !!row&&hunt.fresh()
+  // No local default-health monsters before the first authoritative roster.
+  // A stale known encounter remains last-known, with its health meter hidden.
+  if(!row){model.visible=false;return false}
+  if(row.hp<health.hp)braceMonster(model);health.sync(row.hp);model.visible=row.hp>0
+  return hunt.fresh()
  }
 }

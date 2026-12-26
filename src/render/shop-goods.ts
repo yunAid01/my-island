@@ -1,3 +1,4 @@
+import {roomStaff,type StaffJob} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior,type CoreShop,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
 import {duty,price} from '../world/high-street.ts'
@@ -20,7 +21,7 @@ import {looks} from './shop-looks.ts'
 import {floristScene} from './market-square/florist-room.ts'
 import {joiner} from './house-kit.ts'
 
-export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number)=>void,aim?:(z:number)=>number,refresh?:()=>void}
+export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number,visitor?:{x:number,z:number})=>void,aim?:(z:number)=>number,refresh?:()=>void}
 export type ShopStock={fish:()=>ReturnType<typeof heldFish>}
 const cream=0xfff1d2,ink=0x5f4636,brass=0xe0b05a,steel=0xc3ccd0,oak=0xb77f4c,dark=0x7d5238,linen=0xf3e2c4
 export function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){
@@ -67,14 +68,14 @@ function person(root:T.Object3D,key:Parameters<typeof keeperFigure>[1],x:number,
  const f=keeperFigure(root,key);f.model.position.set(x,.24,z);f.model.scale.setScalar(.98);return f
 }
 // The gull family keeps the harbour shops; each wears its own colour.
-function gull(root:T.Object3D,color:number,x:number,z:number){
+function gull(root:T.Object3D,color:number,x:number,z:number,job:StaffJob){
  const f=animalFigure(root,'gull',color);f.model.position.set(x,.24,z)
- return (t:number)=>breathe(f,t)
+ return (t:number,visitor?:{x:number,z:number})=>roomStaff(f,job,t,visitor)
 }
 
 function fishing():ShopScene{
  const {scene,light,root}=setting('fishing')
- fishingGoods(root);const tick=gull(root,0x307b78,0,-2.75)
+ fishingGoods(root);const tick=gull(root,0x307b78,0,-2.75,'fishing')
  wallSign(root,'파도 낚시용품점',2.5,.44,0,2.72,-3.6)
  return {scene,light,tick}
 }
@@ -113,7 +114,7 @@ function cafe():ShopScene{
  wallSign(root,'오늘의 메뉴\n라테 '+price.tea+' · 쿠키 '+price.cookie+'마일',2.1,.66,0,2.78,-z+.06,['#4a3a30','#c99a62','#fff1d2'])
  const keeper=person(root,'cafe',0,-2.75),hosts=walkingHosts(scene)
  for(const h of hosts){h.root.position.set(-1.55,0,-2.85);h.root.scale.setScalar(.95)}
- return {scene,light,tick(t){breathe(keeper,t);const now=duty(Date.now());hosts.forEach((h,i)=>{h.root.visible=i===now;h.root.rotation.y=.2*Math.sin(t*.8);h.body.rotation.z=.04*Math.cos(t*2.4)})}}
+ return {scene,light,tick(t,visitor){roomStaff(keeper,'cafe',t,visitor);const now=duty(Date.now());hosts.forEach((h,i)=>{h.root.visible=i===now;h.root.rotation.y=.2*Math.sin(t*.8);h.body.rotation.z=.04*Math.cos(t*2.4)})}}
 }
 function furniture():ShopScene{
  const {scene,light,root,k,z}=setting('furniture'),top=counter(k,0,-3.33,1,0x6f8f5c,0xe2b97f)
@@ -128,7 +129,7 @@ function furniture():ShopScene{
  for(const s of interior('furniture').stands)if(s.id!=='keeper'){const m=furnitureModel(root,Number(s.id));m.position.set(s.x,0,s.z)}
  cards(root,'furniture');wallSign(root,'나뭇결 가구점',2.3,.42,0,2.9,-z+.12)
  const keeper=person(root,'furniture',0,-4.4)
- return {scene,light,tick:t=>breathe(keeper,t)}
+ return {scene,light,tick:(t,visitor)=>roomStaff(keeper,'furniture',t,visitor)}
 }
 function tailor():ShopScene{
  const {scene,light,root,k,z}=setting('tailor'),top=counter(k,0,-2.2,.95,0xd98d92,0xf3d9b4)
@@ -151,7 +152,7 @@ function tailor():ShopScene{
  post.dispose()
  root.add(k.bake('tailor-fittings'));cards(root,'tailor');wallSign(root,'바늘꽃 옷집',2,.42,0,2.85,-z+.12,['#fff5ea','#d98d92','#8c4c50'])
  const keeper=person(root,'tailor',0,-3.3)
- return {scene,light,tick:t=>breathe(keeper,t)}
+ return {scene,light,tick:(t,visitor)=>roomStaff(keeper,'tailor',t,visitor)}
 }
 function supplies():ShopScene{
  const {scene,light,root,k,z}=setting('supplies'),top=counter(k,0,-1.58,1.15,0xd9905c,0xeccb94)
@@ -192,7 +193,7 @@ function supplies():ShopScene{
  const rods=group(root);for(let i=0;i<5;i++)rodSample(rods,[0,1,2,5,4][i]!,2.1+i*.32,.25,-2.88);batch(rods)
  wallSign(root,'섬 매점',1.7,.44,0,2.72,-z+.06);wallSign(root,'오늘의 과일',1.5,.34,-2.75,2.62,-z+.06);wallSign(root,'낚시 장비',1.5,.34,2.75,2.62,-z+.06)
  const keeper=person(root,'supplies',0,-2.85)
- return {scene,light,tick:t=>breathe(keeper,t)}
+ return {scene,light,tick:(t,visitor)=>roomStaff(keeper,'supplies',t,visitor)}
 }
 function garage():ShopScene{
  const {scene,light,root,k,z}=setting('garage'),desk=2.35,top=counter(k,-6.6,desk,.95,0xd9914f,0xb9c4c6)
@@ -214,7 +215,7 @@ function garage():ShopScene{
  for(const s of interior('garage').stands)if(s.id==='bike'||s.id==='motorbike'||s.id==='car'||s.id==='tank'){const m=landVehicle(s.id).root;m.position.set(s.x,0,s.z);root.add(m)}
  cards(root,'garage');wallSign(root,'탈것 차고',2,.4,-.4,2.69,-z+.24)
  const keeper=person(root,'garage',-6.6,1.15)
- return {scene,light,tick(t){breathe(keeper,t);king.move(t,0,0)}}
+ return {scene,light,tick(t,visitor){roomStaff(keeper,'garage',t,visitor);king.move(t,0,0)}}
 }
 function boats():ShopScene{
  const {scene,light,root,k,z}=setting('boats'),front=2.35,top=counter(k,-5.7,front,.95,0xe98a6c,0xf7f1de)
@@ -239,7 +240,7 @@ function boats():ShopScene{
   m.scale.setScalar(size);m.position.set(s.x,{raft:.28,banana:.42,motorboat:.46,yacht:.36}[s.id]!,s.z);root.add(m)
  }
  cards(root,'boats')
- const tick=gull(root,0xd9694f,-5.7,1.2)
+ const tick=gull(root,0xd9694f,-5.7,1.2,'boats')
  return {scene,light,tick}
 }
 function market(stock:ShopStock):ShopScene{
@@ -271,8 +272,8 @@ function market(stock:ShopStock):ShopScene{
  }
  refresh()
  wallSign(root,'수산시장',2.2,.5,0,2.6,-z+.06,['#235e85','#e9d5aa','#fff9e6']);wallSign(root,'가방 속 물고기를 팔 수 있어요',2.5,.32,0,2.1,-z+.06)
- const clerk=gull(root,0x2f6f99,0,-2.2)
- return {scene,light,refresh,tick(t){clerk(t);swim.forEach((g,i)=>{const a=t*(.5+.12*i)+i*2.1;g.position.z=-.2+.72*Math.sin(a);g.position.y=.95+i*.16+.03*Math.sin(t*2+i);g.rotation.y=Math.cos(a)>0?Math.PI/2:-Math.PI/2})}}
+ const clerk=gull(root,0x2f6f99,0,-2.2,'market')
+ return {scene,light,refresh,tick(t,visitor){clerk(t,visitor);swim.forEach((g,i)=>{const a=t*(.5+.12*i)+i*2.1;g.position.z=-.2+.72*Math.sin(a);g.position.y=.95+i*.16+.03*Math.sin(t*2+i);g.rotation.y=Math.cos(a)>0?Math.PI/2:-Math.PI/2})}}
 }
 export function shopScene(key:CoreShop,stock:ShopStock):ShopScene{
  return {fishing,cafe,furniture,tailor,supplies,garage,boats,flowers:floristScene,market:()=>market(stock)}[key]()

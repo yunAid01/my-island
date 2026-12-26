@@ -1,3 +1,4 @@
+import {jobPose,type StaffJob} from '../../staff/work-motions.ts'
 import * as T from 'three'
 import type {ClerkId} from '../../../world/residents/family/clerks.ts'
 import {folkRig} from '../../folk-rig.ts'
@@ -83,5 +84,11 @@ export function familyModel(parent:T.Object3D,id:ClerkId,busy=true){
  },true)
  // The left arm always holds what they brought along.
  const animate=(...now:Parameters<typeof perform>)=>{perform(...now);arms[1]?.rotation.set(-1.05,0,.1)}
- return {model,animate}
+ function work(t:number){
+  const role:StaffJob=id==='produce'?'supplies':id==='orchard'?'flowers':'market',pose=jobPose(role,t)
+  // The second arm keeps its actual held rice/fruit/fish pose; the free hand
+  // makes the sorting/inspecting gesture without moving its display prop.
+  arms[0]?.rotation.set(pose.left,0,pose.leftZ)
+ }
+ return {model,animate,work}
 }

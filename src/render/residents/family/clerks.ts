@@ -34,9 +34,10 @@ export function familyClerks(home:T.Object3D){
     const far=Math.hypot(p.x-c.x,p.z-c.z);c.at.visible=far<40
     if(far>=40||!c.figure&&made)continue
     if(!c.figure){made=true;c.figure=familyModel(c.at,c.id);contactShade(c.figure.model,1.3)();c.figure.model.rotation.y=c.yaw}
-    const {model,animate}=c.figure,near=far<3.6,face=near?Math.atan2(p.x-c.x,p.z-c.z):c.yaw,talking=!!voice&&host?.id===c.id
+    const {model,animate,work}=c.figure,near=far<3.6,face=near?Math.atan2(p.x-c.x,p.z-c.z):c.yaw,talking=!!voice&&host?.id===c.id
     model.rotation.y+=turnTo(model.rotation.y,face)*(1-Math.exp(-dt*7))
     animate(t,c.x,c.z,model.rotation.y,0,near&&!talking,0,undefined,c.y,talking?voice.speaking?'talk':'hear':undefined)
+    if(!near&&!talking)work(t)
    }
   }
  }

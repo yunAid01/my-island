@@ -20,10 +20,10 @@ import {css} from './room/style.ts'
 import {roomLights} from './room/lights.ts'
 import type {VisitDesign} from '../world/house-visit.ts'
 import {roomCamera} from './room/camera.ts'
+import {roomRefreshPosition} from './room/refresh-position.ts'
 export {roomCamera} from './room/camera.ts'
-export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>){
- const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
- room.background=roomBackdrop()
+export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>,syncRole?:()=>number){
+ const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140);room.background=roomBackdrop()
  const view=roomCamera(camera)
  const lights=roomLights(room)
  const layouts=new Map<number,ReturnType<typeof roomLayout>>()
@@ -42,7 +42,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  // Set while calling on a friend: their rooms, to look at and sit in only.
  let guest:{owner:number,rooms:VisitDesign[]}|undefined
- const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked)
+ const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked,syncRole)
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
  const act=roomActivities(room,hud),pools=lampPools(room)
  const style=document.createElement('style')
@@ -185,6 +185,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  const visit=(root:T.Group,owner:number,rooms:VisitDesign[])=>enter(root,owner%2,rooms.length-1,{owner,rooms})
  function enter(root:T.Group,id:number,upgrade:number,call?:typeof guest){
+  if(syncRole&&!call&&id!==2&&id!==syncRole()%2)return
   guest=call
   actor=root;outside.copy(root.position)
   home=id;level=id===2?0:T.MathUtils.clamp(Math.floor(upgrade),0,roomNames.length-1)
@@ -192,6 +193,12 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   for(let i=0;i<=level;i++)rooms.add(new Option(roomNames[i]!,String(i)))
   rooms.hidden=!level
   switchRoom(0)
+ }
+ function refreshVisit(owner:number,designs:VisitDesign[]){
+  if(!actor||guest?.owner!==owner||act.busy()||play.seated()||snack||document.querySelector('dialog[open]')||designs.length!==level+1)return false
+  const design=designs[layout.plan.room]!,p=roomRefreshPosition(layout.plan,design.pieces,actor.position.x,actor.position.z)
+  if(!p)return false
+  guest.rooms=designs;dress(design);actor.position.x=p.x;actor.position.z=p.z;prompts();return true
  }
  function exit(){
   if(!actor)return
@@ -275,7 +282,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   prompts()
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,visit,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
+ return {enter,visit,refreshVisit,visitor:()=>guest?.owner,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
   viewFor:(role:number)=>({key:houseKey(home,guest?.owner??role,layout.plan.room),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
   inside:()=>!!actor,editing:editor.editing}
 }

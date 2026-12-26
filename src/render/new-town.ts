@@ -1,3 +1,4 @@
+import {staffMotion} from './staff/work-motions.ts'
 import type * as T from 'three'
 import {town,townKeys,type TownKey} from '../world/new-town.ts'
 import type {Settlement} from '../world/settlement.ts'
@@ -102,11 +103,9 @@ export function newTown(ctx:Context){
    figures.forEach((k,i)=>{
     const d=Math.hypot(p.x-k.x,p.z-k.z);k.at.visible=d<27;if(d>=27)return
     if(!k.figure){if(sculpting)return;sculpting=true;if(!sculptAhead(k.animal))return;k.figure=animalFigure(k.at,k.animal);k.figure.model.scale.setScalar(.72)}
-    const {model,head,eyes,arms}=k.figure,phase=t+i*1.7,near=d<4.4
+    const {model}=k.figure,phase=t+i*1.7,near=d<4.4
     model.rotation.y=near?Math.max(-.62,Math.min(.62,Math.atan2(p.x-k.x,p.z-k.z))):.08*Math.sin(phase*.6)
-    head.rotation.x=.055*Math.sin(phase*1.6);head.rotation.z=.04*Math.sin(phase);eyes.scale.y=phase%4.8<.14?.1:1
-    arms[0]!.rotation.x=near?-.72-.4*Math.sin(phase*4.6):-.17-.18*Math.sin(phase*2.3);arms[0]!.rotation.z=near?-.57:-.13
-    arms[1]!.rotation.x=.1*Math.sin(phase*2.5)
+    if(k.key!=='mine')staffMotion(k.figure,k.key,phase,near)
    })
   },
   // Ruby trails follow both players' pets wherever they walk on an island.

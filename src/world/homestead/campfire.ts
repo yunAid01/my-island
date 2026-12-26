@@ -6,3 +6,6 @@ export function campfireBlocked(x:number,z:number){
  return Math.hypot(x-fireSite.x,z-fireSite.z)<1.3||fireSeats.some(p=>Math.hypot(x-p.x,z-p.z)<.78)
 }
 export const nearCampfire=(x:number,z:number,margin=0)=>Math.hypot(x-fireSite.x,z-fireSite.z)<fireSite.ring+margin
+
+// Inward-facing bench orientation for the seated campfire pilot.
+export const fireYaw=(p:{x:number,z:number})=>Math.atan2(fireSite.x-p.x,fireSite.z-p.z)

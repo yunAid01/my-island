@@ -71,7 +71,7 @@ export function fishingArena(){
   place.light(sky.night,sky.rain);place.tick(t,region==='amazon'?sky.rain:1)
   place.scene.add(root);root.visible=true;root.position.set(0,deck,0);root.rotation.set(0,Math.PI,0)
   actor.animate(t,0,false);actor.cast({phase:'bite',seconds,level:0,distance:reach,net:false})
-  place.rod(root,'bite',seconds,0,0,reach,'',false,undefined,gear,{...fight,size:tall?.92:1.4})
+  place.rod(root,'bite',seconds,0,0,reach,'',false,undefined,gear,{...fight,size:tall?.64:.98})
   renderer.render(place.scene,lens)
   actor.cast();root.position.copy(at);root.rotation.copy(turn);root.visible=seen
   if(home)home.add(root);else root.removeFromParent()

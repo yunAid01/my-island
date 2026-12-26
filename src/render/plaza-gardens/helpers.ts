@@ -15,12 +15,12 @@ const hats:Record<Helper['hat'],(k:ReturnType<typeof joiner>)=>void>={
  leaf(k){lathe(k,0x6fbf5a,0,.42,0,[[.55,.0],[.5,.06],[.3,.1],[0,.13]],7);k.within(0,.5,0,{},()=>crown(k,[0x5fae55,0x7cc35a],0,0,0,3,.34,.1,.9,.2))}
 }
 // One friend is carved a frame, so walking in never stalls.
-export function helpers(root:T.Object3D,list:readonly Helper[]){
- const waiting=[...list],out:ReturnType<typeof animalFigure>[]=[]
- return (t:number)=>{
+export function helpers(root:T.Object3D,list:readonly Helper[],work?:(f:ReturnType<typeof animalFigure>,helper:Helper,t:number,visitor?:{x:number,z:number})=>void){
+ const waiting=[...list],out:{figure:ReturnType<typeof animalFigure>,helper:Helper}[]=[]
+ return (t:number,visitor?:{x:number,z:number})=>{
   const next=waiting[0]
   if(next&&sculptAhead(next.animal)){waiting.shift();const f=animalFigure(root,next.animal),k=joiner(next.x*7+next.z);f.model.position.set(next.x,.05,next.z);f.model.rotation.y=next.turn;f.model.scale.setScalar(.9)
-   hats[next.hat](k);const hat=group(f.head);hat.add(k.bake('helper-hat'));f.model.name='helper-'+next.id;out.push(f)}
-  out.forEach((f,i)=>breathe(f,t+i*1.7))
+   hats[next.hat](k);const hat=group(f.head);hat.add(k.bake('helper-hat'));f.model.name='helper-'+next.id;out.push({figure:f,helper:next})}
+  out.forEach(({figure,helper},i)=>{breathe(figure,t+i*1.7);work?.(figure,helper,t,visitor)})
  }
 }

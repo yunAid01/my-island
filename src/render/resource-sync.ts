@@ -54,13 +54,14 @@ export function resourceSync(profile:Profile|null,send:Send,clock=Date.now){
   const spot=readSpot({zone:region,seed,x:position.x,z:position.z,yaw:position.yaw,route:routeVersion})
   if(!spot)return false
   busy=true
-  try{return await profile.transactHome(spot,async()=>{
+  let awarded=false
+  try{return awarded=await profile.transactHome(spot,async()=>{
    const next=await send({op:'take',id,generation})
    if(!next)return undefined
    update(next)
    return next.changed&&next.home?{profileRevision:next.profileRevision,home:next.home}:undefined
   })}
-  finally{busy=false}
+  finally{busy=false;if(!awarded)await refresh()}
  }
  let due=0
  function tick(){
@@ -69,15 +70,18 @@ export function resourceSync(profile:Profile|null,send:Send,clock=Date.now){
  }
  return {can,until,cuts,forage,claim,refresh,tick,revision:()=>row?.revision??-1}
 }
-export function sharedResources(profile:Profile|null,token:string){
- const sync=resourceSync(profile,async command=>{
+export function resourceSender(token:string,request=fetch):Send{
+ return async command=>{
   if(!token)throw Error('Missing preview resource token')
-  const r=await fetch('/api/resources',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8500),
+  const r=await request('/api/resources',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8500),
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command)})
   if(r.status===409||r.status===423)return undefined
   if(!r.ok)throw Error('Resources unavailable')
   return r.json()
- })
+ }
+}
+export function sharedResources(profile:Profile|null,token:string){
+ const sync=resourceSync(profile,resourceSender(token))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync.refresh()})
  addEventListener('online',()=>void sync.refresh())
  return sync

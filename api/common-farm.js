@@ -63,7 +63,11 @@ export default async function handler(req,res){
    return res.status(200).end(JSON.stringify(result))
   }
   const {commonFarm}=await import('../server/common-farm-transaction.js')
-  const result=await commonFarm(identity,cmd,{read:()=>request(),write:(_,write)=>request(write)},Date.now(),fixed?'fixed':'free')
+  const readOther=async ()=>{
+   const {withRow}=await import('../server/village-rows.js')
+   return withRow(key,1-(identity.player%2),row=>({result:row}))
+  }
+  const result=await commonFarm(identity,cmd,{read:()=>request(),write:(_,write)=>request(write),readOther},Date.now(),fixed?'fixed':'free')
   return res.status(200).end(JSON.stringify(result))
  }catch{return res.status(503).end()}
 }

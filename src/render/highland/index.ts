@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
+import {descentRailGap,parkLanes} from '../../world/homestead/hill-park.ts'
+import {hillPicnic,shoreDescent} from './picnic.ts'
 import {crossing} from '../../world/homestead/lighthouse.ts'
 import {districtLane} from '../../world/harbor-district.ts'
 import {stationReserved} from '../../world/city.ts'
@@ -33,7 +35,7 @@ function flight(k:Joiner,root:T.Group){
 }
 // Flagstones laid by hand from the top step past the terminal to the sea bridge.
 function trail(k:Joiner){
- for(const lane of highlandLanes.slice(1))lane.slice(1).forEach(([u,v],i)=>{
+ for(const lane of [...highlandLanes.slice(1),...parkLanes])lane.slice(1).forEach(([u,v],i)=>{
   const [a,b]=lane[i]!,l=Math.hypot(u-a,v-b),n=Math.ceil(l/.82),ry=Math.atan2(u-a,v-b),cx=Math.cos(ry),sx=-Math.sin(ry)
   for(let j=0;j<n;j++){
    const t=(j+.5)/n,x=a+(u-a)*t,z=b+(v-b)*t
@@ -51,7 +53,7 @@ function rim(k:Joiner){
  for(let i=1;i<=760;i++){
   const a=.62-i/760*(Math.PI*2-1.24-.0)+0,p=edge(a);if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
   const [u,v]=last,l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v);last=p
-  if(Math.max(v,p[1])>-73&&Math.abs(u)<37||u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
+  if(descentRailGap(u,v)||descentRailGap(p[0],p[1])||Math.max(v,p[1])>-73&&Math.abs(u)<37||u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
   k.pole(white,u,highlandLevel+.45,v,.085,.95,undefined);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
   k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{for(const y of [.4,.74])k.box(white,0,y,0,.05,.09,l)})
  }
@@ -67,7 +69,7 @@ function greenery(root:T.Group){
 }
 export function openHill(home:T.Object3D){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
- flight(k,root);trail(k);rim(k)
+ flight(k,root);trail(k);rim(k);hillPicnic(k,highlandLevel);shoreDescent(k)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)

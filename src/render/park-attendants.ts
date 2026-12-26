@@ -1,3 +1,4 @@
+import {jobPose,type StaffJob} from './staff/work-motions.ts'
 import * as T from 'three'
 import {batch,box,group,oval} from './toys.ts'
 import {parkAttendants} from '../world/park-social.ts'
@@ -38,8 +39,6 @@ export function rideAttendants(scene:T.Scene){
   for(const s of [-1,1]){
    box(body,0x294654,s*.16,.26,0,.22,.43,.25)
    oval(body,0x304247,s*.16,.12,.084,.13,.12,.19)
-   box(body,coat,s*.36,.91,.02,.18,.28,.22)
-   oval(body,0xffd6af,s*.37,.71,.08,.095,.13,.10)
    oval(body,0x453636,s*.13,1.43,.363,.038,.058,.018)
    oval(body,0xffffff,s*.13-.01,1.45,.377,.011,.016,.009)
    oval(body,0xe7a38d,s*.22,1.31,.335,.068,.036,.014)
@@ -48,18 +47,25 @@ export function rideAttendants(scene:T.Scene){
   oval(body,0xffc397,0,1.36,.389,.045,.04,.025)
   hat(body,look.hat,coat,trim)
   batch(body)
+  // Move the original hands onto shoulder pivots, at exactly the same resting
+  // coordinates. The paddle replaces the right hand rather than duplicating it.
+  const limbs=[-1,1].map(s=>{
+   const limb=group(body,s*.36,1.02,.02);limb.name=s<0?'attendant-left-arm':'attendant-right-arm'
+   box(limb,coat,0,-.11,0,.18,.28,.22)
+   oval(limb,0xffd6af,s*.01,-.31,.06,.095,.13,.10);batch(limb);return limb
+  })
   // A raised arm with a green 'all clear' paddle for the safety check.
-  const arm=group(root,.36,1.02,.04),hand=group(arm)
+  const arm=group(body,.36,1.02,.04),hand=group(arm);arm.name='attendant-check-paddle'
   box(hand,coat,0,-.16,0,.16,.36,.18)
   oval(hand,0xffd6af,0,-.37,0,.085)
   box(hand,0x7b5a3c,0,-.52,.02,.035,.32,.035)
   oval(hand,0x3fbf6a,0,-.75,.02,.17,.17,.03)
   oval(hand,0xffffff,0,-.75,.04,.07,.07,.01)
   arm.visible=false
-  return {root,body,site,entry,arm}
+  return {root,body,site,entry,arm,limbs}
  })
  return (time:number,p?:{x:number,z:number},active=(site:number)=>true,signal?:{site:number,k:number})=>{
-  for(const {root,body,site,entry,arm} of people){
+  for(const {root,body,site,entry,arm,limbs} of people){
    entry.visible=root.visible=active(site)
    if(!root.visible)continue
    const near=p&&Math.hypot(p.x-root.position.x,p.z-root.position.z)<4
@@ -67,7 +73,12 @@ export function rideAttendants(scene:T.Scene){
    body.rotation.z=near?.035*Math.sin(time*5):.012*Math.sin(time+site)
    body.position.y=near?.025*Math.sin(time*4)**2:0
    const k=signal?.site===site?signal.k:0
-   arm.visible=k>0
+   const job:StaffJob=site===11?'cafe':site===15||site===8?'ticket':site===10?'exchange':site===4?'garage':site===12?'boats':'guide'
+   const pose=jobPose(job,time,site*1.3)
+   limbs[0]!.rotation.set(near?-.65-.13*Math.sin(time*4.6):pose.left*.55,0,near?-.52:pose.leftZ*.6)
+   limbs[1]!.rotation.set(near?-.16:pose.right*.55,0,near?.12:pose.rightZ*.6)
+   // Only one right arm is visible as the boarding check raises its signal.
+   limbs[1]!.visible=k<=0;arm.visible=k>0
    arm.rotation.z=k*2.7+.08*Math.sin(time*7)*k
   }
  }

@@ -1,9 +1,13 @@
 import {tideLine} from './marina.ts'
-import {waterparkDeck,waterparkClubGate} from './waterpark.ts'
-// Public walking gate on the south waterfront promenade, outside the expedition fleet.
-export const watercraftSite={x:(waterparkClubGate.left+waterparkClubGate.right)/2,z:waterparkDeck.front-.48} as const
+import {waterparkDeck,waterparkClubGate,waterparkCabin} from './waterpark.ts'
+// The shop door faces the dry promenade, not the adjacent swimming pool.
+export const watercraftSite={x:waterparkCabin.x,z:waterparkCabin.back-.48} as const
+export const clubGateApproach={x:(waterparkClubGate.left+waterparkClubGate.right)/2,z:waterparkDeck.front-.48} as const
+export function nearBoatClubDoor(x:number,z:number){
+ return Math.abs(x-watercraftSite.x)<.85&&z>=waterparkCabin.back-.85&&z<waterparkCabin.back
+}
 export function nearWatercraft(x:number,z:number){
- return Math.hypot(x-watercraftSite.x,z-watercraftSite.z)<1.05||nearClubBerth(x,z)
+ return nearBoatClubDoor(x,z)||nearClubBerth(x,z)
 }
 // The boat club's own floating dock: open water south of the waterpark, clear
 // of the travel ships that berth along the main pier.

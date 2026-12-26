@@ -1,18 +1,16 @@
-import {BoxGeometry,InstancedMesh,type Group} from 'three'
+import {InstancedMesh,type Group} from 'three'
 import {furrow} from './farm-surfaces.ts'
-import {batch,box,shape} from '../toys.ts'
+import {batch,box} from '../toys.ts'
+import {tilledBed as till} from './soil-bed.ts'
 
 // One continuous bed for neighbouring plots: tilled earth, banked rows that run
 // on into the next plot, an oak edge only along the outside and corner posts.
 // The first village fields, the south meadow and private land all use it.
-const earth=0x8f5538,ridge=0xa96a42,edge=0xb17b4b,post=0xc5945b,peg=0xe9c58c
+const ridge=0xa96a42,edge=0xb17b4b,post=0xc5945b,peg=0xe9c58c
 const axes=[[1,0],[-1,0],[0,1],[0,-1]] as const
 export type FieldCell={x:number,z:number,y:number,tag?:number}
 export type FieldGrid={pitchX:number,pitchZ:number,width:number,depth:number,join?:(a:FieldCell,b:FieldCell)=>boolean}
 export const plotSize=2.3
-// Square-cut slabs butt together without the rounded seams of the toy box.
-const slab=new BoxGeometry()
-const till=(root:Group,x:number,y:number,z:number,w:number,d:number)=>shape(root,slab,earth,x,y,z,w,.142,d)
 // Turned soil sits on the same banks in a deeper, freshly dug colour.
 export function dugRows(root:Group,x=0,y=0,z=0){
  for(const side of [-1,1])furrow(root,0x744028,x+side*.414,y+.13,z,.8,.136,2.25)

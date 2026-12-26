@@ -232,5 +232,5 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  const externalFarm=<R extends External>(send:(revision:number)=>Promise<R>)=>applyExternal(send)
  return {state,flush,change,stroll,due,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
-export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
+export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient;personalFarm?:import('./farming/personal-farm-client.ts').PersonalClient;roomSync?:import('./room-sync-client.ts').RoomSyncClient}
 export {startProfile} from './profile-online.ts'

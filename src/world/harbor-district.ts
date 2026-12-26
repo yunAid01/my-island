@@ -1,3 +1,4 @@
+import {parkLanes} from './homestead/hill-park.ts'
 import {highlandLanes} from './homestead/highland.ts'
 import {greenLanes} from './homestead/harbor-green.ts'
 // World metres. All civic sites keep their existing interaction/save identities.
@@ -46,7 +47,7 @@ export const districtLanes=[
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.
- ...highlandLanes,
+ ...highlandLanes,...parkLanes,
  // Past the campfire to the glasshouse and the insect house, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]]
 ] as const

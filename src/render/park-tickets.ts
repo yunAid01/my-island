@@ -1,3 +1,4 @@
+import {staffMotion} from './staff/work-motions.ts'
 import * as T from 'three'
 import {batch,group,shape} from './toys.ts'
 import {bar,gem,lathe,star,red,rose,teal,sun} from './park-craft.ts'
@@ -149,17 +150,11 @@ export function parkTickets(scene:T.Scene){
   for(const w of [seller,guide]){
    // The figures are sculpted a piece at a time while the boat crosses.
    if(!w.figure){if(!sculptAhead(w.animal))return;w.figure=animalFigure(w.anchor,w.animal);w.figure.model.scale.setScalar(w.scale)}
-   const {head,eyes,arms,model}=w.figure,dx=p?p.x-w.anchor.position.x:0,dz=p?p.z-w.anchor.position.z:1
+   const {model}=w.figure,dx=p?p.x-w.anchor.position.x:0,dz=p?p.z-w.anchor.position.z:1
    const near=!!p&&Math.hypot(dx,dz)<3.4,face=near?Math.atan2(dx,dz):w===guide?-.35:0
    const turn=Math.max(-.9,Math.min(.9,w===guide?0:face)),k=1-Math.exp(-dt*6)
    if(w===guide)model.rotation.y+=Math.atan2(sin(face-model.rotation.y),cos(face-model.rotation.y))*k
-   head.rotation.y+=(turn*.7-head.rotation.y)*k
-   head.rotation.x=.04*sin(time*1.6);head.rotation.z=.04*sin(time*.9+(w===guide?1:0))
-   eyes.scale.y=(time+(w===guide?1.7:0))%4.3<.13?.1:1
-   // A wave for whoever comes close, hands resting otherwise.
-   const wave=near?1:0
-   arms[1]!.rotation.z+=(.16+wave*(2.15+.28*sin(time*7))-arms[1]!.rotation.z)*k
-   arms[0]!.rotation.x=-.12-.08*sin(time*1.6)
+   staffMotion(w.figure,w===guide?'guide':'ticket',time,near,w===guide?1.7:0,turn*.7)
   }
  }
 }

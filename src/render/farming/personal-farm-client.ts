@@ -1,28 +1,37 @@
 import {validPersonalFields,visiblePersonalPlots,type PersonalField} from '../../world/farming/personal-farm-view.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
 import type {Region} from '../../world/terrain.ts'
-export function personalFarmClient(token:string,world:string){
- let fields:PersonalField[]=[],pending=false,next=0,lastHint=0
- async function refresh(){
-  if(pending)return
-  pending=true
+export function personalFarmClient(token:string,world:string,clock=Date.now,endpoint:'/api/common-farm'|'/api/personal-farm'='/api/common-farm'){
+ let fields:PersonalField[]=[],pending:Promise<boolean>|undefined,next=0,lastRead=-Infinity,confirmed=-Infinity,failed=true,wasHint=false,pendingHint=false
+ const ready=()=>!failed&&clock()-confirmed<=45000
+ async function load(){
   try{
-   const res=await fetch('/api/common-farm',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     cache:'no-store',body:JSON.stringify({op:'personal'}),signal:AbortSignal.timeout(8500)})
    if(!res.ok)throw Error('personal farm unavailable')
    const data=await res.json()
-   if(data.world!==world||!validPersonalFields(data.fields,world==='hyoseon-hyerin'?3:4))throw Error('invalid personal crops')
-   fields=data.fields;next=Date.now()+20000
-  }catch{fields=[];next=Date.now()+20000}
-  finally{pending=false}
+   if(Object.keys(data).sort().join(',')!=='fields,world'||data.world!==world||!validPersonalFields(data.fields,world==='hyoseon-hyerin'?3:4))throw Error('invalid personal crops')
+   fields=data.fields;confirmed=clock();failed=false
+   return true
+  }catch{failed=true;return false}
+  finally{lastRead=clock();next=lastRead+20000}
+ }
+ function refresh(){
+  if(pending)return pending
+  const job=load();pending=job;void job.then(()=>{if(pending===job)pending=undefined});return job
  }
  function tick(hint:boolean){
-  if(document.hidden||pending)return
-  const now=Date.now()
-  if(now>=next||hint&&now-lastHint>1800){lastHint=now;void refresh()}
+  if(typeof document!=='undefined'&&document.hidden)return
+  if(hint&&!wasHint)pendingHint=true
+  wasHint=hint
+  if(pending)return
+  const now=clock()
+  if(now>=next||pendingHint&&now-lastRead>=1800){pendingHint=false;void refresh()}
  }
  function occupied(seat:number,region:Region,seed:number,x:number,z:number){
-  return fields.some(f=>f.seat!==seat&&f.plots.some(p=>p.region===region&&p.seed===seed&&Math.abs(p.x-x)<1.2&&Math.abs(p.z-z)<1.2))
+  // Only new land placement calls this. On failed/stale data keep the last
+  // visible crops, but do not create a conflicting new plot.
+  return !ready()||fields.some(f=>f.seat!==seat&&f.plots.some(p=>p.region===region&&p.seed===seed&&Math.abs(p.x-x)<1.2&&Math.abs(p.z-z)<1.2))
  }
  let cached:FreePlot[]=[],lastOwn:readonly FreePlot[]|undefined,lastFields:PersonalField[]|undefined,lastStamp='',lastSeat=-1
  function plots(own:readonly FreePlot[],seat:number){
@@ -32,5 +41,6 @@ export function personalFarmClient(token:string,world:string){
   }
   return cached
  }
- return {tick,refresh,fields:()=>fields,occupied,plots}
+ return {tick,refresh,ready,fields:()=>fields,occupied,plots}
 }
+export type PersonalClient=ReturnType<typeof personalFarmClient>

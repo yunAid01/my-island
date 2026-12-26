@@ -11,7 +11,9 @@ import {settlement} from '../src/world/settlement.ts'
 // page joined by one pretend realtime socket. Nothing here reaches production.
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
-process.env.VERCEL_ENV='test'
+const roomSync=process.env.ROOM_SYNC_BROWSER_TEST==='1'
+process.env.VERCEL_ENV=roomSync?'preview':'test'
+if(roomSync)process.env.ISLAND_ROOM_SYNC_PILOT='1'
 const rows=new Map(),field=settlement(null)
 let gardenRev=0
 globalThis.fetch=async(url,opts)=>{
@@ -54,7 +56,7 @@ const open=async(role,home)=>{
  await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
  await p.routeWebSocket('**',socket)
  if(home)await p.addInitScript(({role,home})=>{const k='kkuik.visitor.'+role+'.kkuik.homestead.v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(home))},{role,home})
- await p.goto(base)
+ await p.goto(base+(roomSync?'/?roomSync=1':''))
  await p.fill('#pass',role<2?process.env.ISLAND_PASS:guestPassword())
  await p.click('#login button[type=submit]')
  await p.selectOption('#mode',String(role))
