@@ -10,6 +10,7 @@ import {inTunnel} from '../../../src/world/island-rail/grade.ts'
 import {homeHeight} from '../../../src/world/home.ts'
 import {span} from '../../../src/world/harbor.ts'
 import {walkingGround} from '../../../src/world/journey.ts'
+import {freeGround} from '../../../src/world/village-decor.ts'
 import {clearTownGround} from '../../../src/world/new-town.ts'
 
 test('four homes stand on their own shore, and no two shores are alike',()=>{
@@ -36,4 +37,14 @@ test('what stood where the railway, stops and homes are now returns to its owner
  assert.equal(clearTownGround(s),at.length*2)
  assert.deepEqual(s.decor,[...at.map((_,i)=>[i%4+1]),[3,30,-20,0]])
  assert.deepEqual([s.freePlots.length,s.seeds[0]],[0,2+at.length])
+})
+test('nothing a player owns is left under the new straits or where friends cannot see it',()=>{
+ let sunk=0
+ for(let x=-150;x<=150;x+=3)for(let z=-150;z<=150;z+=3){
+  const s={decor:[['bench',x,z,0]],freePlots:[{region:'home',x,z,crop:1}],seeds:[0,0,0]},y=walkingGround('home',0,x,z)
+  clearTownGround(s)
+  assert.equal(s.decor[0].length,freeGround(x,z)?4:1,x+','+z)
+  if(y===null||y<-.4){sunk++;assert.deepEqual([s.freePlots.length,s.seeds[1]],[0,1],x+','+z)}
+ }
+ assert.ok(sunk>100)
 })

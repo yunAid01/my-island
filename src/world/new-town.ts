@@ -3,6 +3,8 @@ import {districtLane} from './harbor-district.ts'
 import {quayReserved} from './harbor-town/quay.ts'
 import {wideBlocked,wideReserved} from './homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
+import {walkingGround} from './journey.ts'
+import {freeGround} from './village-decor.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {bottaReserved} from './residents/botta/botta-village.ts'
@@ -33,14 +35,17 @@ export function nearTown(x:number,z:number){
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
 const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
+// The straits round the four homes run where there used to be land.
+const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
  let moved=0
+ const gone=(p:{x:number,z:number})=>townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)
  s.decor?.forEach((item,i)=>{
-  if(item.length===4&&(townReserved(item[1],item[2],.9)||newLane(item[1],item[2]))){s.decor![i]=[item[0]];moved++}
+  if(item.length===4&&(townReserved(item[1],item[2],.9)||newLane(item[1],item[2])||!freeGround(item[1],item[2]))){s.decor![i]=[item[0]];moved++}
  })
- if(s.freePlots?.some(p=>p.region==='home'&&(townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)))){
+ if(s.freePlots?.some(p=>p.region==='home'&&gone(p))){
   s.freePlots=s.freePlots.filter(p=>{
-   if(p.region!=='home'||!townReserved(p.x,p.z,1.2)&&!newLane(p.x,p.z))return true
+   if(p.region!=='home'||!gone(p))return true
    if(p.crop>=0){const seeds=s.seeds??[0,0,0];while(seeds.length<=p.crop)seeds.push(0);seeds[p.crop]!++;s.seeds=seeds}
    moved++
    return false

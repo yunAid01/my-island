@@ -12,10 +12,10 @@ import {settlement} from '../src/world/settlement.ts'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 process.env.VERCEL_ENV='test'
-const tub=[8,17,0],good='귤빛돔',field=settlement(null)
-const save=(role,home,fish)=>({version:1,role,home:{...settlement(null),...home},fish,gifts:[],tool:'',spot:{zone:'home',seed:0,x:role?9.4:6.6,z:18.2,yaw:Math.PI}})
+const tub=[-12,24,0],good='귤빛돔',field=settlement(null)
+const save=(role,home,fish)=>({version:1,role,home:{...settlement(null),...home},fish,gifts:[],tool:'',spot:{zone:'home',seed:0,x:role?-10.6:-13.4,z:25.2,yaw:Math.PI}})
 const rows=new Map([
- [0,{revision:1,state:save(0,{decor:[['fishtub',...tub],['cropbarrel',4,17,1]],stock:[0,0,0,0]},{})}],
+ [0,{revision:1,state:save(0,{decor:[['fishtub',...tub],['cropbarrel',-16,24,1]],stock:[0,0,0,0]},{})}],
  [1,{revision:1,state:save(1,{stock:[0,7,0,0]},{[good]:{count:3,total:3,best:14}})}]
 ])
 let gardenRev=0
