@@ -33,6 +33,18 @@ test('local, AI, preview and CI gates run the same checks',()=>{
  }
 })
 
+test('CI runs every browser part and verify fails unless all of them passed',()=>{
+ const ci=read('.github/workflows/island.yml').replaceAll('\r\n','\n'),check=read('tools/check.mjs')
+ const job=name=>ci.split(/\n(?= {2}[\w-]+:\n)/).find(part=>part.startsWith('  '+name+':\n'))
+ const parts=[...job('browser').match(/part: \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
+ assert.deepEqual(parts,['together','1280','390'])
+ for(const part of parts)assert.ok(check.includes(`'${part}'`),part)
+ assert.ok(job('browser').includes('node tools/check.mjs ${{ matrix.part }}'))
+ // A skipped or cancelled part must turn verify red, so it always runs and looks.
+ assert.match(job('verify'),/if: always\(\)\n\s+needs: \[rules, browser\]/)
+ assert.match(job('verify'),/test "\$RULES" = success && test "\$BROWSER" = success/)
+})
+
 test('AGENTS.md defines exactly the five shared remote branch roles',()=>{
  const table=read('AGENTS.md').split('\n').filter(line=>/^\| (art\/|work\/|main |backup\/)/.test(line))
  const names=table.map(line=>line.split('|')[1].trim())

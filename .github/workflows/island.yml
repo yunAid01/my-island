@@ -11,7 +11,7 @@ concurrency:
   group: island-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verify:
+  rules:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -34,15 +34,45 @@ jobs:
       - run: npm run test:render
 
       - run: npm run build
+  # The same browser check in three parts, so it stays well inside the limit.
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['together', '1280', '390']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
       - run: npx playwright install chromium --only-shell
-      - run: node tools/check.mjs
+      - run: node tools/check.mjs ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
-          name: island-review
+          name: island-review-${{ matrix.part }}
           path: |
             screen-*.jpg
             motion.glb
+  # The required check: green only when the rules and every browser part passed.
+  verify:
+    if: always()
+    needs: [rules, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every part to have passed
+        env:
+          RULES: ${{ needs.rules.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: test "$RULES" = success && test "$BROWSER" = success
   tea-studio:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

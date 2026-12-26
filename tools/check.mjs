@@ -13,6 +13,8 @@ import {expectResidentLine,changeNeighborOutfit} from './check-resident-dialogue
 import assert from 'node:assert/strict'
 import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
+const part=process.argv[2] // none runs everything; CI runs the three parts side by side
+assert.ok([undefined,'together','1280','390'].includes(part),'Unknown part '+part)
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 // Replace only the database transport. No cloud keys or real player data in CI.
@@ -63,13 +65,16 @@ async function enterIsland(page,role){
 }
 const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 try{
+ if(!part||part==='together')await together()
+ for(const [w,h] of [[1280,800],[390,844]])if(!part||part===String(w))await alone(w,h)
+}finally{await browser.close();server.close()}
+async function together(){
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
  await portals.checkVoyage(browser)
  await portals.checkPortal(browser)
  await (await import('./ride-check.mjs')).checkRides(browser,true)
- await capture(browser)
- await capture(browser,true)
+ await capture(browser);await capture(browser,true)
  const clients=await Promise.all([0,1].map(async role=>{
   const page=await browser.newPage({viewport:{width:480,height:680}})
   await page.goto('http://127.0.0.1:4173/')
@@ -281,7 +286,8 @@ try{
    console.log('chat delivered in both directions, inventory and island restored on a fresh client')
   }finally{await phone.close()}
  }finally{await Promise.all(clients.map(p=>p.close()))}
- for(const [width,height] of [[1280,800],[390,844]]){
+}
+async function alone(width,height){
   const page=await browser.newPage({viewport:{width,height}})
   const errors=[]
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
@@ -619,5 +625,4 @@ try{
   await page.click('#shopExit')
   assert.deepEqual(errors,[])
   await page.close()
- }
-}finally{await browser.close();server.close()}
+}
