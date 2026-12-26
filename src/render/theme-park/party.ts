@@ -3,6 +3,7 @@ import type {Pose} from '../../world/pair.ts'
 import {rideNames} from '../../world/theme-park.ts'
 import {seatRole,worldNames as mailNames} from '../island-storage.ts'
 import {applyAvatar} from '../player-avatar.ts'
+import {lookOf} from '../../world/hair.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import type {friend} from '../friends.ts'
 import type {parkPanel} from '../park-panel.ts'
@@ -63,7 +64,7 @@ export function rideGroup(ctx:RidePartyContext){
    if(id===seatRole(ctx.seat()))return ctx.actor()
    const other=ctx.world().player(id),pose=peers.find(p=>p.role===id)
    other.root.visible=true
-   applyAvatar(other.root,pose?.avatar)
+   applyAvatar(other.root,lookOf(pose))
    dressPlayer(other.root,pose?.wearing,pose?.hat)
    return other
   })

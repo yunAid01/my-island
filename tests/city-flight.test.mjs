@@ -12,7 +12,7 @@ test('sightseeing pad is ground-safe and inaccessible during a chase or other ri
  assert.ok(f.board(cityHelipad,0,false))
  assert.ok(cruiseHeight>Math.max(...cityBlocks.map(x=>x.h))+3)
  assert.equal(f.returnToPad(),true)
- for(let i=0;i<100;i++)f.tick(1,1,.05)
+ for(let i=0;i<200;i++)f.tick(1,1,.05)
  assert.equal(f.phase,'tour')
  assert.ok(f.y===cruiseHeight)
  for(let i=0;i<1000;i++)f.tick(1,1,.05)

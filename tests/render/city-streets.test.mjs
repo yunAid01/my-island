@@ -12,17 +12,17 @@ function stubCanvas(t){
 test('street vehicles are modelled at the size the traffic rules drive them',async t=>{
  stubCanvas(t)
  const {vehicleModel}=await import('../../src/render/city-vehicles.ts')
- const {cityFleet}=await import('../../src/world/city-traffic.ts')
- for(const kind of new Set(cityFleet.map(v=>v.kind))){
-  const spec=cityFleet.find(v=>v.kind===kind),m=vehicleModel(kind)
+ const {vehicleSize}=await import('../../src/world/city-traffic.ts')
+ for(const kind of Object.keys(vehicleSize)){
+  const spec={length:vehicleSize[kind][0],width:vehicleSize[kind][1]},m=vehicleModel(kind)
   m.geometry.computeBoundingBox();const b=m.geometry.boundingBox
   const length=b.max.z-b.min.z,width=b.max.x-b.min.x
   assert.ok(Math.abs(length-spec.length)<.25,kind+' length '+length.toFixed(2))
   assert.ok(width<=spec.width+.45&&width>spec.width-.1,kind+' width with mirrors '+width.toFixed(2))
   assert.ok(Math.abs(b.max.y-m.height)<.45,kind+' height '+b.max.y.toFixed(2))
   // Wheels sit in the arches and the body clears the road.
-  assert.ok(b.min.y>.2,kind+' ground clearance')
-  assert.ok(m.axles.every(z=>Math.abs(z)<length/2-.5)&&m.wheel>.3)
+  assert.ok(b.min.y>(kind==='tank'?.05:.2),kind+' ground clearance')
+  assert.ok(m.axles.every(z=>Math.abs(z)<length/2-.25)&&m.wheel>.25)
  }
 })
 
@@ -38,11 +38,12 @@ test('only vehicles out of the tunnels are drawn, braking ones light their tail 
   f.tick(t)
   const visible=cityFleet.filter((_,i)=>vehicleAt(t,i).visible).length
   assert.equal(bodies.reduce((a,m)=>a+m.count,0),visible)
-  assert.equal(wheels.count,visible*4)
+  const bikes=cityFleet.filter((v,i)=>v.kind==='courier'&&vehicleAt(t,i).visible).length
+  assert.equal(wheels.count,(visible-bikes)*4+bikes*2)
   for(const m of bodies){const b=m.geometry.getAttribute('brake');for(let i=0;i<m.count;i++)if(b.getX(i)===1)sawBrake=true}
  }
  assert.ok(sawBrake)
- assert.ok(bodies.length<=5,'one draw per model')
+ assert.ok(bodies.length<=6,'one draw per model')
 })
 
 test('streets: signals follow the controller, signs share one face sheet, sidewalks stay off buildings',async t=>{

@@ -5,6 +5,8 @@ import {mainLook,mainRole} from '../world/neighbors.ts'
 import {portraitParts} from './neighbor-model.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {batch,box} from './toys.ts'
+import {readLook} from '../world/hair.ts'
+import {hatOff,wearHair} from './hair-cut.ts'
 import {tailored} from './tailoring.ts'
 
 export function avatarChoices(){
@@ -45,18 +47,18 @@ type Look=Omit<ReturnType<typeof model>,'key'>&{key:Avatar}
 const active=new WeakMap<T.Object3D,Look>()
 const originals=new Set(['portrait-knot','part','bangs','ear','face','guest-headwear'])
 const closet=new WeakMap<T.Object3D,Map<Avatar,Look>>()
-const waiting=new WeakMap<T.Object3D,string>()
-export function applyAvatar(root:T.Group,key?:string){
- let next=validAvatar(key)?key:undefined
+const waiting=new WeakMap<T.Object3D,string|undefined>()
+// A look is a character, with or without a cut from the barber ('hyerin/bob-mint').
+export function applyAvatar(root:T.Group,look?:string){
+ const {avatar,hair}=readLook(look),key=validAvatar(avatar)?avatar:undefined
+ if(key&&isDrawn(key)&&!drawnHere()){
+  if(waiting.get(root)!==look){waiting.set(root,look);void drawnReady.then(()=>{if(drawnHere()&&waiting.get(root)===look)applyAvatar(root,look)})}
+  wearAvatar(root);wearHair(root,undefined,undefined,undefined);return
+ }
+ waiting.delete(root);wearAvatar(root,key);wearHair(root,look,key,hair)
+}
+function wearAvatar(root:T.Group,next?:Avatar){
  const old=active.get(root)
- if(next&&isDrawn(next)&&!drawnHere()){
-  if(waiting.get(root)!==next){
-   const wanted=next
-   waiting.set(root,wanted)
-   void drawnReady.then(()=>{if(drawnHere()&&waiting.get(root)===wanted)applyAvatar(root,wanted)})
-  }
-  next=undefined
- }else waiting.delete(root)
  if(old?.key===next)return
  old?.head.removeFromParent()
  old?.shirt.removeFromParent()
@@ -74,7 +76,7 @@ export function applyAvatar(root:T.Group,key?:string){
 }
 export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:number,covered:boolean){
  const current=active.get(root)
- if(!current)return
+ if(!current){hatOff(head);return}
  const guest=head.children.find(part=>part.name==='guest-headwear')
  if(guest)guest.visible=false
  current.shirt.visible=!covered

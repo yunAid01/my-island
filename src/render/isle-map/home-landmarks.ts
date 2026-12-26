@@ -7,7 +7,6 @@ import {gardenLane} from '../../world/community.ts'
 import {groves} from '../../world/home.ts'
 import {fields} from '../../world/fields.ts'
 import {meadows} from '../../world/meadow.ts'
-import {exhibit} from '../../world/waters.ts'
 import {dot,projection} from './shared.ts'
 import type {Area} from './guides.ts'
 
@@ -44,7 +43,6 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
    c.fillStyle='#925742';c.fillRect(a-1,b-2,2,7)
    dot(c,a,b-3,5,'#2e9060');dot(c,a-1,b-5,3,'#51af65')
   }
-  label('박물관 · 수족관',x(exhibit.x)+12,z(exhibit.z)-6)
   for(const m of meadows){
    c.fillStyle='#996746';c.fillRect(x(m.x)-6,z(m.z)-4,12,8)
    for(const side of [-1,0,1])dot(c,x(m.x)+side*3,z(m.z),1.25,'#dbf284')

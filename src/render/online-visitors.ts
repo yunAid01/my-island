@@ -1,4 +1,6 @@
+import {restAtSea} from './highland/rest.ts'
 import {applyAvatar} from './player-avatar.ts'
+import {lookOf} from '../world/hair.ts'
 import {workDuration} from '../world/farm-motion.ts'
 import {advanceSnack} from '../world/snack.ts'
 import * as T from 'three'
@@ -52,7 +54,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    root.rotation.y=p.action==='hammer'?p.yaw:frame.yaw
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
    const step=frame.step
-   applyAvatar(root,p.avatar)
+   applyAvatar(root,lookOf(p))
    dressPlayer(root,p.wearing,p.hat)
    actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic,p.gear)
    const move=zone==='home'&&isWeapon(p.action)?'':p.action
@@ -68,6 +70,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
     else if(inSlidePose(root.position.x,root.position.y,root.position.z))actor.slide(t)
    }
    root.userData.dizzy=p.dizzy
+   if(zone==='home'&&!p.vehicle)restAtSea(actor,t+slot*.46)
    if(p.rail)seatPassenger(actor,p.role,world,t+slot*.46)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift

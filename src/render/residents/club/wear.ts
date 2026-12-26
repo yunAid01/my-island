@@ -4,14 +4,15 @@ import {skullAt} from '../family/hair.ts'
 import type {ClubId} from '../../../world/residents/club/people.ts'
 
 // What the club wears: their shirts' own lettering, and the famous shades.
-const letters:Record<ClubId,readonly [number,string][]>={
+const letters:Partial<Record<ClubId,readonly [number,string][]>>={
  taeyoung:[[7,'M500 722L504 764M497 722Q540 715 528 745Q522 762 504 764M538 718L540 760M562 716L540 738L566 758M575 712L578 756M573 712Q604 706 598 726Q592 736 578 736L602 754M634 710Q608 712 611 732Q614 748 636 742'],
   [6,'M508 772L510 791L535 789L534 770M508 781L534 779M502 799L542 795M522 797L522 816M562 770L576 768M556 778L586 775M563 787a8 6 0 1 0 16 0a8 6 0 1 0 -16 0M571 793L571 802M556 805L588 801M596 766L598 808M606 770L630 767M620 769Q616 784 605 790M620 776L630 787M638 762L638 792M638 777L646 776M616 802a10 8 0 1 0 20 0a10 8 0 1 0 -20 0']],
  beomjin:[[9,'M1268 788L1272 832M1268 787Q1312 790 1302 815Q1292 832 1272 832M1316 782L1320 830M1346 780L1320 806L1350 828M1360 780L1364 828M1360 780Q1396 776 1390 796Q1384 806 1364 806L1392 826M1432 780Q1402 784 1404 806Q1408 826 1434 820'],
   [6,'M1316 846L1330 844M1306 854L1340 851M1313 864a10 6 0 1 0 20 0a10 6 0 1 0 -20 0M1323 870L1323 880M1306 884L1342 880M1350 842L1352 888M1362 850L1384 848M1374 849Q1370 864 1360 870M1374 856L1386 866M1394 842L1395 872M1395 857L1402 856M1370 880a12 9 0 1 0 24 0a12 9 0 1 0 -24 0']],
- seoyeon:[[5,'M703 1000L706 1027M702 1000Q722 1006 716 1020Q712 1027 706 1027M725 1002L727 1027M738 1000L726 1015L741 1026M746 1001L748 1026M746 1001Q760 997 758 1008Q754 1015 748 1014L761 1025M774 998Q764 1000 764 1012Q766 1026 776 1024']]
+ seoyeon:[[2.6,'M749 706L753 718M748 706Q763 703 761 711Q759 717 753 718M766 703L769 715M775 701L767 708L777 713M781 712L778 700Q788 697 786 704L780 706L789 710M798 698Q791 697 791 704Q793 709 799 707']]
 }
-const middles:Record<ClubId,readonly [number,number]>={taeyoung:[571,763],beomjin:[1351,834],seoyeon:[690,1045]}
+// Where the middle of the chest falls in the drawing, and how much to enlarge it.
+const middles:Partial<Record<ClubId,readonly [number,number,number]>>={taeyoung:[571,763,1.32],beomjin:[1351,834,1.32],seoyeon:[739,726,1.7]}
 const bend=(n:number,p:number)=>Math.sign(n)*Math.abs(n)**p
 // A sheet wrapped round something round: `at` gives half width and depth.
 function wrap(cols:number,rows:number,put:(u:number,v:number)=>readonly [number,number,number]){
@@ -20,11 +21,11 @@ function wrap(cols:number,rows:number,put:(u:number,v:number)=>readonly [number,
  g.computeVertexNormals();return g
 }
 export function lettering(id:ClubId,girth:number){
- if(typeof document==='undefined')return
+ const words=letters[id],middle=middles[id];if(typeof document==='undefined'||!words||!middle)return
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256
- const p=canvas.getContext('2d')!,[x,y]=middles[id];p.lineCap=p.lineJoin='round';p.strokeStyle='#fffefa'
- p.translate(128,128);p.scale(1.32,1.32);p.translate(-x,-y)
- for(const [w,d] of letters[id]){p.lineWidth=w;p.stroke(new Path2D(d))}
+ const p=canvas.getContext('2d')!,[x,y,big]=middle;p.lineCap=p.lineJoin='round';p.strokeStyle='#fffefa'
+ p.translate(128,128);p.scale(big,big);p.translate(-x,-y)
+ for(const [w,d] of words){p.lineWidth=w;p.stroke(new Path2D(d))}
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const chest=wrap(14,8,(u,v)=>{const h=.655+v*.155,a=u*.83,w=(.24+.035*Math.max(0,v))*girth+.006,d=(.187+.008*Math.abs(v))*girth+.012;return [w*bend(Math.sin(a),.86),h,d*bend(Math.cos(a),.86)]})
  const m=new T.Mesh(chest,new T.MeshStandardMaterial({map,transparent:true,alphaTest:.3,roughness:.95}));m.name='club-letters';return m

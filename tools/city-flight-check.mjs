@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,readFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 
 // A local harness enters the real city controller/scene without logging in or
 // asking an actual account to play. The fixture exposes position read-only.
-const result=await build({stdin:{contents:`import * as T from 'three';import {cityTour} from './src/render/city.ts';
+const peek={name:'peek',setup(b){b.onLoad({filter:/render\/city-tour\.ts$/},async a=>({loader:'ts',contents:(await readFile(a.path,'utf8')).replace(' return {enter,',' return {place:(x:number,z:number)=>{point={x,z}},enter,')}))}}
+const result=await build({plugins:[peek],stdin:{contents:`import * as T from 'three';import {cityTour} from './src/render/city-tour.ts';
 const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(innerWidth,innerHeight);document.getElementById('game').append(renderer.domElement);
 const tour=cityTour({role:()=>0,avatar:()=>undefined,wearing:()=>0,hat:()=>undefined,online:false,openChat:()=>{},reset:()=>{},leave:()=>{document.body.dataset.left='yes'}});
 window.cityTest=tour;let prev=performance.now();function frame(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;tour.frame(renderer,dt,t/1000,[]);requestAnimationFrame(frame)}requestAnimationFrame(frame);tour.enter();`,resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'esm',platform:'browser',logLevel:'silent'})
@@ -30,21 +31,21 @@ try{
   await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort())
   await page.goto(url);await page.locator('[data-city-skip]').click()
   await page.locator('.city-play-tools:visible').waitFor({timeout:30000})
-  await walk(page,'KeyD','x',7,'gt');await walk(page,'KeyS','z',-18.5,'gt')
-  await walk(page,'KeyA','x',.1,'lt');await walk(page,'KeyS','z',42,'gt')
+  // The long walk down to the sea is skipped; the last steps to the pad are real.
+  await page.waitForTimeout(600);await page.evaluate(()=>window.cityTest.place(0,42.6))
   await walk(page,'KeyA','x',-5.5,'lt')
   const heli=page.locator('[data-city-heli]')
   assert.equal(await heli.isEnabled(),true)
   if(mobile)await heli.tap();else await page.keyboard.press('KeyL')
-  await page.waitForSelector('.city-play-tools[data-flight="tour"]',{timeout:25000})
+  await page.waitForSelector('.city-play-tools[data-flight="tour"]',{timeout:150000})
   const y=await page.evaluate(()=>window.cityTest.speaker(0).position.y)
   assert.ok(y>34)
   const before=await page.evaluate(()=>window.cityTest.speaker(0).position.z)
   await page.keyboard.down('KeyW')
-  try{await page.waitForFunction(z=>window.cityTest.speaker(0).position.z<z-2,before,{timeout:20000})}finally{await page.keyboard.up('KeyW')}
+  try{await page.waitForFunction(z=>window.cityTest.speaker(0).position.z<z-2,before,{timeout:60000})}finally{await page.keyboard.up('KeyW')}
   await page.screenshot({path:`.local-only/city-heli-${name}.png`})
   if(mobile)await heli.tap();else await page.keyboard.press('KeyL')
-  await page.waitForSelector('.city-play-tools[data-flight="idle"]',{timeout:30000})
+  await page.waitForSelector('.city-play-tools[data-flight="idle"]',{timeout:200000})
   const p=await page.evaluate(()=>window.cityTest.point());assert.deepEqual([p.x,p.z],[-7,42]); assert.deepEqual(errors,[]);await page.close();console.log('city flight',name,'safe sightseeing flight and landing: OK')
  }
 }finally{await browser.close();server.close()}

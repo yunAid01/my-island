@@ -1,3 +1,5 @@
+import {glasshouse} from './plaza-gardens/glasshouse.ts'
+import {ladybirdHouse} from './plaza-gardens/ladybird-house.ts'
 import * as T from 'three'
 import {ground,rise,span} from '../world/journey.ts'
 import {town,type TownKey} from '../world/new-town.ts'
@@ -10,7 +12,8 @@ import {turned,snow,coin,gold,windowFrame,wood,glass,dark,pickHead,disc} from '.
 import {mine} from './town-fronts/mine.ts'
 export {oreCart} from './town-fronts/mine.ts'
 export {pickHead,coin,gem} from './town-fronts/parts.ts'
-function exchange(g:T.Group){
+function exchange(site:T.Group){
+ const g=group(site);g.scale.setScalar(2)
  const k=joiner(71),w=2.72,stone=0xf0dfbd,trim=0xd9bd8c,roof=[0x2f7a66,0x286b59,0x3b8c76]
  k.stones(0xbfae90,0,0,0,6.05,.34,4.05,2,.55,0x7d6d58)
  for(let i=0;i<3;i++)k.box(0xe3d0a8,0,.06+.12*i,2.3-.2*i,2.7-.18*i,.13,.42,undefined,.03)
@@ -97,7 +100,7 @@ function mineshop(g:T.Group){
  glass(g,.82,1.55,1.12,.96,.84);const lamp=shape(g,disc,0xffcb55,-1.72,2.16,1.62,.085,.2,.085);litGlass(lamp,0xffcb55,.12,1.3)
  wallSign(g,'곡괭이 상회',1.9,.44,.55,2.42,2.14,['#e9c48c','#7b4a33','#4b3029'])
 }
-const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront}
+const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront,garden:glasshouse,insectarium:ladybirdHouse}
 export function townFront(home:T.Object3D,key:TownKey){
  const s=town[key],root=group(home,s.x/span,(ground('home',0,s.x,s.z+s.d+.4)??0)/rise,s.z/span)
  root.scale.set(1/span,1/rise,1/span);root.name='town-'+key

@@ -32,7 +32,7 @@ export function slide(root:T.Group){
   box(root,cream,p.x,deck.y+(p.y-deck.y)/2,p.z,.18,p.y-deck.y,.86)
   box(root,teal,p.x,p.y-.065,p.z,.19,.13,.98)
  }
- for(const z of [101.05,102.05])for(const x of [-14.1,-13.55])box(root,navy,x,deck.y+1.32,z,.13,2.65,.13)
+ for(const z of [106.05,107.05])for(const x of [-14.1,-13.55])box(root,navy,x,deck.y+1.32,z,.13,2.65,.13)
  const samples=28
  for(let i=0;i<samples;i++){
   const a=waterparkSlidePoint(1.6+(waterparkSlideDuration-1.6)*i/samples)

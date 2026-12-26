@@ -104,17 +104,15 @@ export function renderWorkshopPanel(input:PanelInput){
     (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')
   }
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
-   ['공동 별채',...owners].map((owner,j)=>{
-    const level=j?s.levels[j-1]!:Number(s.built)
-    const cost=j?upgradeCost(level):prices.build
-    const done=j?level===3:s.built
+   owners.map((owner,j)=>{
+    const level=s.levels[j]!,cost=upgradeCost(level),done=level===3
     const current=houseSizes[level]!,next=houseSizes[level+1]
     const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)
-    const size=j?current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장'):'남서쪽에 함께 쓰는 집'
+    const size=current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장')
     const budget=done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
-    return '<div class="buildCard"><span><b>'+owner+(j?' · '+level+'단계':'')+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
-     (j||done?button('visit'+j,'집 보기'):'')+
-     (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
+    return '<div class="buildCard"><span><b>'+owner+' · '+level+'단계'+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
+     button('visit'+j,'집 보기')+
+     (done?'':button('upgrade'+j,'증축',!!need.length))+'</span></div>'
    }).join('')
   return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+

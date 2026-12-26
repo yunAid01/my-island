@@ -5,7 +5,6 @@ import {span,harbor} from './harbor.ts'
 import {river,bridge} from './home.ts'
 import {quaySolid} from './harbor-town/quay.ts'
 
-export const exhibit={x:5.35*span,z:-4*span}
 export function pond(id:Region){
  return basins.find(b=>b.id===id)??null
 }

@@ -1,13 +1,14 @@
 import type {Region} from './terrain.ts'
 // Every crossing needs a ticket. Farther islands cost more, the way home is
 // cheap, and nobody is ever stranded: short of miles, the ride home is free.
+// The city train is the grand trip: the same 50 miles each way.
 export type Stop=Region|'city'
-export const outbound={amazon:20,squirrel:20,lava:20,ice:20,desert:20,sky:30,deep:20,city:20,moon:30} as const satisfies Record<Exclude<Stop,'home'>,number>
-export const homeward=10
+export const outbound={amazon:20,squirrel:20,lava:20,ice:20,desert:20,sky:30,deep:20,city:50,moon:30} as const satisfies Record<Exclude<Stop,'home'>,number>
+export const homeward=10,cityHomeward=50
 export type Quote={price:number,due:number,short:number,free:''|'kind'|'locked'}
 type Wallet={miles:number}
 export function quote(from:Stop,to:Stop,wallet:Wallet,locked=false):Quote{
- const price=to==='home'?homeward:outbound[to],miles=Number.isSafeInteger(wallet.miles)?wallet.miles:0
+ const price=to==='home'?from==='city'?cityHomeward:homeward:outbound[to],miles=Number.isSafeInteger(wallet.miles)?wallet.miles:0
  // A purse that cannot be saved is never charged.
  if(locked)return {price,due:0,short:0,free:'locked'}
  if(miles>=price)return {price,due:price,short:0,free:''}

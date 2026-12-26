@@ -79,8 +79,8 @@ export function lamps(){
  }
 }
 export type Lamps=ReturnType<typeof lamps>
-export function lampPost(k:Kit,glow:Lamps,x:number,z:number){
- turned(k,stone.white,x,0,z,[[.24,0],[.24,.12],[.15,.24],[.13,.5]],12);k.pole(blue.deep,x,1.45,z,.055,2);k.box(brass,x,2.42,z,.3,.07,.3)
- glow.box(x,2.64,z,.22,.34,.22);k.cone(blue.roof,x,2.94,z,.25,.24)
+export function lampPost(k:Kit,glow:Lamps,x:number,z:number,post=blue.deep,cap=blue.roof){
+ turned(k,stone.white,x,0,z,[[.24,0],[.24,.12],[.15,.24],[.13,.5]],12);k.pole(post,x,1.45,z,.055,2);k.box(brass,x,2.42,z,.3,.07,.3)
+ glow.box(x,2.64,z,.22,.34,.22);k.cone(cap,x,2.94,z,.25,.24)
 }
 export const eaves=slope

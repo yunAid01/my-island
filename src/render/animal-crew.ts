@@ -1,17 +1,18 @@
 import * as T from 'three'
+import type {Animal,LateAnimal} from '../world/animal-kinds.ts'
+export type {Animal,LateAnimal}
+import {brow,cheeks,cloth,mix,nose,patch,smile} from './soft-parts.ts'
+export {brow,cheeks,cloth,mix,nose,patch,smile}
 import {group} from './toys.ts'
-import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece,curl,trim,type Field,type Paint,type Piece,type Skin} from './soft-form.ts'
+import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece,curl,trim,type Field,type Piece,type Skin} from './soft-form.ts'
 // The animals who run the shops and the park gate. Feet stand at y 0, the head
 // turns about (0, 1.26, 0) and each arm swings from the shoulder.
-export type Animal='raccoon'|'beaver'|'hedgehog'|'squirrel'|'mole'|'gull'|'redpanda'|'penguin'
 // Their neighbours arrive with the later part of the game and join by name.
-export type LateAnimal='owl'|'rabbit'|'badger'|'otter'
 export type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
  eye:{x:number,y:number,z:number,r:number},quills?:boolean}
 const fur=new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93})
 const gloss=new T.MeshStandardMaterial({name:'Crew gloss',vertexColors:true,roughness:.24,metalness:.08})
-const ink=0x2b262c,cream=0xfff1d8,blush=0xf0a596,white=0xfffaf0
-export const mix=(a:number,b:number,t:number)=>{const k=T.MathUtils.clamp(t,0,1),part=(s:number)=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k)<<s;return part(16)|part(8)|part(0)}
+const ink=0x2b262c,cream=0xfff1d8,white=0xfffaf0
 const shoulder=[.33,.8,.02] as const
 type Build={wide:number,tall:number,deep:number,leg:number,foot:readonly [number,number,number]}
 // Trunk, legs and feet melted together; a stub of neck runs up into the head.
@@ -19,14 +20,6 @@ export function trunk({wide,tall,deep,leg,foot}:Build):Field{
  return melt(.12,ball(0,.56,-.01,wide,tall,deep),ball(0,.86,0,wide*.62,.17,deep*.68),ball(0,1.0,0,.2,.16,.18),
   both(limb([[.17,.34,0],[.185,.1,.02]],[leg,leg*.86])),both(ball(.195,foot[1]*.8,.075,...foot)))
 }
-// A patch of another colour lies a hair above the skin it covers.
-export const patch=(on:Field,where:Field,paint:Paint,lift=.012,cell=.045):Piece=>({form:grow(on,lift*.5),within:where,paint,cell})
-export const cloth=(on:Field,where:Field,paint:Paint,thick=.032,cell=.045):Piece=>({form:grow(on,thick),within:where,lip:thick*1.2,paint,cell})
-export const cheeks=(on:Field,x:number,y:number,z:number,c=blush)=>patch(on,both(ball(x,y,z,.1,.065,.16)),c,.009,.04)
-export const nose=(x:number,y:number,z:number,w:number,h:number,c=ink):Piece=>({form:melt(.04,ball(x,y,z,w,h,h*.8),ball(x,y-h*.6,z-.01,w*.45,h*.6,h*.6)),paint:c,cell:.022})
-// Two soft curves meeting under the nose.
-export const smile=(y:number,z:number,w=.075,c=0x6b3f3a):Piece=>({form:both(limb([[0,y+.028,z],[w*.45,y,z+.002],[w,y+.004,z-.014],[w*1.35,y+.034,z-.04]],[.011,.013,.012,.008])),paint:c,cell:.018})
-export const brow=(x:number,y:number,z:number,tilt:number,c:number,w=.075):Piece=>({form:both(limb([[x-w,y+tilt*w,z+.02],[x,y+.012,z+.012],[x+w,y-tilt*w,z-.03]],[.014,.021,.013])),paint:c,cell:.018})
 export function sleeve(side:number,skin:number,cuff:number|undefined,hand:number,w=.105,reachDown=.33):{arm:Field,pieces:Piece[]}{
  const s=side,arm=melt(.05,limb([[0,.0,0],[s*.055,-.16,.03],[s*.075,-reachDown,.07]],[w*1.08,w,w*.8]),ball(s*.078,-reachDown-.035,.085,w*.98,w*.95,w),ball(s*.01,-reachDown-.005,.135,.042,.05,.05))
  const pieces:Piece[]=[{form:arm,paint:(_,y)=>mix(skin,hand,(-y-reachDown+.1)*12),cell:.045}]

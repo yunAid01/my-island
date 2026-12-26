@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {fish,choose,canCatch,fishRequirement,Cast,restore,record,release} from '../../../../src/world/fishing.ts'
 import {ids} from '../../../../src/world/terrain.ts'
 import {donate} from '../../../../src/world/fishing.ts'
-import {waterTarget,exhibit,pond,nearPond} from '../../../../src/world/waters.ts'
+import {waterTarget,pond,nearPond} from '../../../../src/world/waters.ts'
 import {ground,span} from '../../../../src/world/journey.ts'
 test('all islands offer eighteen reachable species with distinct day, night and rare draws',()=>{
  assert.equal(new Set(fish.map(f=>f.name)).size,162)
@@ -26,7 +26,6 @@ test('a real shoreline, river, oasis and inland pool can be fished without a doc
   assert.equal(ground(id,0,p.x,p.z),null)
   assert.ok(waterTarget(id,0,p.x,p.z+p.r+.4,Math.PI))
  }
- assert.equal(ground('home',0,exhibit.x,exhibit.z),null)
  assert.ok(waterTarget('deep',0,0,0,0))
 })
 test('donation consumes one catch and survives reload without duplicating exhibits',()=>{

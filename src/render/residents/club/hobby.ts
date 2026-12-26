@@ -25,7 +25,7 @@ export function clubHobby(root:T.Group,id:NewcomerId){
   plate(k,0x2f63f0,heart(.62),.06,-.35,1.5,-.42);plate(k,0xd8f2fb,heart(.5),.05,-.35,1.5,-.38)
   for(const [i,c] of [0xff8fab,0xaef2fb,0xffd04f].entries()){k.pole(c,-.95+i*.2,.83,.1,.055,.2);k.ball(0xffffff,-.95+i*.2,.96,.1,.04)}ring(k,0xaef2fb,.1,.03,.1,.76,.12,{rx:Math.PI/2})
   k.pole(0x2f63f0,-.35,.24,.72,.3,.46);k.ball(0xaef2fb,-.35,.5,.72,.32,.1,.32)
-  for(let j=0;j<3;j++){k.box(0xc99a6a,1.05,.3+j*.5,-.5,1,.06,.44);for(let i=0;i<3;i++){const x=.75+i*.3,c=[0xff9b0a,0x2f63f0,0xff8fab][(i+j)%3]!;k.box(0xffffff,x,.36+j*.5,-.44,.17,.05,.36);k.ball(c,x,.43+j*.5,-.47,.085,.08,.17)}}
+  for(let j=0;j<3;j++){k.box(0xc99a6a,1.05,.3+j*.5,-.5,1,.06,.44);for(let i=0;i<3;i++){const x=.75+i*.3,c=[0xf35b8e,0x2f63f0,0xffd04f][(i+j)%3]!;k.box(0xffffff,x,.36+j*.5,-.44,.17,.05,.36);k.ball(c,x,.43+j*.5,-.47,.085,.08,.17)}}
   for(const s of [-1,1])k.box(0xc99a6a,1.05+s*.5,.72,-.5,.06,1.44,.44)
  }else if(id==='jiwon'){
   // Rods on the wall, an empty frame for the one that got away, a tackle chest.

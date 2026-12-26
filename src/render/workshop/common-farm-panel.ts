@@ -1,3 +1,4 @@
+import {visibleCommonPlots} from '../../world/farming/personal-farm-view.ts'
 import {freeSpot,findFree,canTill,freeExpansionPlan,type Point} from '../../world/farming/free-farm.ts'
 import {stage,produceName,type Settlement} from '../../world/settlement.ts'
 import type {FreeFieldCommand} from '../../world/farming/shared-free-field.ts'
@@ -14,7 +15,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
  let region=ctx.region(),seed=ctx.variant(),previous:FreePlot[]|undefined,commonMotion=false
  const active=()=>{if(commonMotion&&!working())commonMotion=false;return !!panel?.open||commonMotion}
  const view=()=>client?.snapshot()
- const now=()=>view()?.now??Date.now()
+ const now=()=>client?.now()??Date.now()
  function button(label:string,run:()=>void,disabled=false){
   const b=document.createElement('button');b.textContent=label;b.onclick=run;b.disabled=disabled;return b
  }
@@ -48,7 +49,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
  function render(){
   if(!panel)return
   const heading=document.createElement('h3');heading.textContent='공동 밭 · 검수 실험'
-  const note=document.createElement('p');note.textContent=status+' 기존 개인 밭은 그대로 보존됩니다. 이 창을 닫으면 개인 밭으로 돌아갑니다.'
+  const note=document.createElement('p');note.textContent=status+' 기존 개인 밭은 그대로 보존되며 공동 밭도 함께 보입니다.'
   const actions=document.createElement('div'),row=view()
   panel.replaceChildren(heading,button('개인 밭으로 돌아가기',()=>panel?.close(),busy),note,actions)
   if(!target||!row||busy||working()||!ctx.profile?.ready()||ctx.profile.locked())return
@@ -102,6 +103,21 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
   if(client)fragment.append(button('공동 밭 (검수)',open),button('친구 개인 밭 보기 (검수)',()=>void openPersonal()))
   return fragment
  }
- return {active,view,occupied,personalTick:(hint:boolean)=>{if(ctx.freeVisible())client?.personal.tick(hint)},
-  personalPlots:(own:readonly FreePlot[])=>client?.personal.plots(own,seatRole(ctx.active()))??own,plots:(dt:number)=>commonMotion&&working()&&dt<farmContact?previous:view()?.plots,now,entry}
+ const sharedPlots=(dt:number)=>commonMotion&&working()&&dt<farmContact?previous:view()?.plots
+ let lastPersonal:readonly FreePlot[]|undefined,lastShared:readonly FreePlot[]|undefined,combined:FreePlot[]=[]
+ function display(own:readonly FreePlot[],dt:number){
+  if(!client)return own
+  const personal=client.personal.plots(own,seatRole(ctx.active())),shared=sharedPlots(dt)
+  if(!shared)return personal
+  if(lastPersonal!==personal||lastShared!==shared){
+   combined=visibleCommonPlots(personal,shared);lastPersonal=personal;lastShared=shared
+  }
+  return combined
+ }
+ function privateOccupied(x:number,z:number){
+  return occupied(x,z)||!!view()?.plots.some(p=>p.region===ctx.region()&&p.seed===ctx.variant()&&Math.abs(p.x-x)<1.2&&Math.abs(p.z-z)<1.2)
+ }
+ return {active,display,occupied:privateOccupied,personalTick:(hint:boolean)=>{
+  if(ctx.freeVisible()&&!document.hidden){client?.personal.tick(hint);client?.tick(hint)}
+ },now,entry}
 }

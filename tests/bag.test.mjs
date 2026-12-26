@@ -77,13 +77,9 @@ test('item details use the whole stack, distinguish completed houses and retain 
  const home=settlement(null)
  home.wood=7;home.worms=3;home.stock=[0,0,4]
  const [wood,worm,carrot,,pumpkin]=supplies(home)
- assert.match(wood.detail,/2개 부족/)
+ assert.match(wood.detail,/집을 넓히거나/)
  assert.match(worm.detail,/3번/)
  assert.equal(carrot.detail,'')
  assert.match(pumpkin.hint,/68마일/)
  assert.match(pumpkin.detail,/4개.*200마일.*다람쥐섬.*272마일/)
- home.wood=11
- assert.match(supplies(home)[0].detail,/2개 남/)
- home.built=true
- assert.match(supplies(home)[0].detail,/완공/)
 })

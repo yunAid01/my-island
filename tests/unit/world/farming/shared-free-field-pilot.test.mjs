@@ -80,7 +80,7 @@ test('existing private crops remain in the old profile; invalid or unpaid comman
 })
 
 test('connected row expansion is charged once, and a conflicting blocked expansion keeps the field unchanged',()=>{
- const a=player(),b=player(),spot={x:-30,z:-39}
+ const a=player(),b=player(),spot={x:-30,z:-42}
  let row=emptySharedFreeField(),cmd=(op,dir)=>({revision:row.revision,op,region:'home',seed:0,spot,dir})
  row=proposeFreeField(row,0,cmd('dig'),a,1)
  assert(row)

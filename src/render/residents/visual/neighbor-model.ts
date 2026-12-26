@@ -116,7 +116,7 @@ function expression(spec:Neighbor,closed:boolean,talking=false){
  return mat
 }
 
-function hairstyle(head:T.Group,spec:Neighbor){
+export function hairPart(head:T.Group,spec:Pick<Neighbor,'hair'|'hairColor'|'prop'|'top'>){
  const {hair,hairColor:c}=spec
  const h=sculpture(hairFinish),shine=tint(c,.045),deep=tint(c,-.25)
  const short=hair==='short',wave=hair==='curl'
@@ -271,7 +271,7 @@ export function portraitParts(head:T.Group,spec:Neighbor){
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
  const face=skull.mesh(head,'neighbor-face')
  registerTaste(face,blink,()=>expression(spec,true,true))
- const hair=hairstyle(head,spec)
+ const hair=hairPart(head,spec)
  return {face,hair,open,blink,speech}
 }
 

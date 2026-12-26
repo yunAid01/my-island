@@ -118,7 +118,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const exhibits=displayed(),seen=Object.keys(book()).length
   const bugs=page==='bugs'||page==='bugHall'
   const current=page==='bugs'?'guide':page==='bugHall'?'tank':page
-  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'박물관 · '+(exhibits.length+(stock.insects?.donated.length??0))}
+  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'기증 · '+(exhibits.length+(stock.insects?.donated.length??0))}
   if(travelling){delete labels.pets;delete labels.tank}
   const legend=travelling?'여행 중에는 소지품과 도감을 확인할 수 있어요. 도구 착용·제작·기증은 본섬에서 이용해 주세요.':page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
    bugs?'곤충관 · '+(stock.insects?.donated.length??0)+' / '+insects.length+'종 기증':
@@ -168,7 +168,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
      if(!donateBug(stock,i))return
      temporary=!saveInventory()
      show('bugHall')
-     receipt(insects[i]!.name+' 기증 완료! 박물관 지붕 위를 살펴보세요.')
+     receipt(insects[i]!.name+' 기증 완료! 곤충원에서 지내게 됐어요.')
     }
    },travelling)
   }
@@ -185,7 +185,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  function expand(level:number){
   if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
   if(!atDesk()||!expandAquarium(inventory(),level,displayed().length)){
-   show('tank');receipt('입구에서 기증 종수와 자원을 확인해 주세요.');return
+   show('tank');receipt('기증 종수와 자원을 확인해 주세요.');return
   }
   temporary=!saveInventory()
   show('tank')
@@ -193,7 +193,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  function renderFish(host:HTMLElement,view:Exclude<BookPage,'bag'>){
   const tank=view==='tank',guide=view==='guide'
-  host.innerHTML=(tank?'<button id="oceanEnter" style="display:block;width:100%;margin:0 auto 12px;color:#fffce7;background:linear-gradient(105deg,#104b76,#0d7d87);padding:15px;font-weight:800">바다 터널 관람 · 수족관 꾸미기</button><button id="visitTank">동쪽 집 옆 수족관으로</button>':
+  host.innerHTML=(tank?'<button id="oceanEnter" style="display:block;width:100%;margin:0 auto 12px;color:#fffce7;background:linear-gradient(105deg,#104b76,#0d7d87);padding:15px;font-weight:800">바다 터널 관람 · 수족관 꾸미기</button><button id="visitTank">항구 아쿠아리움으로</button>':
    '<div class="catchFilters"><input type="search" id="fishSearch" maxlength="32" autocomplete="off" placeholder="물고기 이름 또는 번호" aria-label="발견한 물고기 이름 또는 도감 번호 검색">'+
     '<select id="fishFilter" aria-label="섬별 도감"><option value="">모든 섬</option>'+
     names.map((name,i)=>'<option value="'+ids[i]+'">'+name+'</option>').join('')+

@@ -5,18 +5,20 @@ import {seasonCoat,seasonHat} from './season-cuts.ts'
 import {bead,cord,deeper,leafBlade,mix,motif,paler,petal,petSized,stamp,thread} from './season-motifs.ts'
 import {petForms} from './pet-forms.ts'
 import {group,shape} from './toys.ts'
-import type {PetId} from '../world/pet-looks.ts'
+import type {DressId} from '../world/pet-looks.ts'
 import type {PetRig,PetSuit} from './pet-model.ts'
 
 // The islanders' patterns, cut to the measure of each pet. Cloth is sewn once
 // and shared by every friend who wears it: one draw for the hat, one for the
 // coat, one each for the two sleeves, and wings that beat on the ruby sets.
 const {sin,cos,PI}=Math,tau=2*PI
-type Fit={band:number,bandY:number,hat:number,hatY:number,hatZ:number,coat:readonly [number,number,number],coatY:number,coatZ:number}
+type Fit={band:number,bandY:number,hat:number,hatY:number,hatZ:number,coat:readonly [number,number,number],coatY:number,coatZ:number,sleeve?:readonly [number,number,number],sleeveY?:number}
 const pup:Fit={band:.465,bandY:.045,hat:.575,hatY:-.015,hatZ:.03,coat:[.83,.66,.94],coatY:-.37,coatZ:.034}
-const fits:Partial<Record<PetId,Partial<Fit>>>={
+const fits:Partial<Record<DressId,Partial<Fit>>>={
  tiger:{coat:[.89,.66,.96]},curl:{hat:.6,hatY:-.01},wawa:{hat:.56,coat:[.75,.66,.88]},
- dragon:{band:.4,bandY:.1,hat:.47,hatY:.04,hatZ:.02,coat:[.76,.7,.86],coatY:-.36,coatZ:.02}
+ dragon:{band:.4,bandY:.1,hat:.47,hatY:.04,hatZ:.02,coat:[.76,.7,.86],coatY:-.36,coatZ:.02},
+ // A wide head and a pear-shaped tummy, measured from the ground up.
+ siru:{band:.52,bandY:.09,hat:.63,hatY:.03,hatZ:.03,coat:[1.05,.84,1.29],coatY:.0,coatZ:.03,sleeve:[1.18,1.2,1.16],sleeveY:0}
 }
 // Open circlets sit where the crown of the head is as wide as they are.
 const open=new Set(['headband','tiara','crown','leafcrown','ayam'])
@@ -97,12 +99,12 @@ function putAway(){
  for(const [n,p] of idle.slice(0,Math.max(0,idle.length-spare))){patterns.delete(n);for(const g of [p.hat,p.coat,p.sleeve,...p.moving.map(m=>m.geometry)])g?.dispose()}
 }
 const piece=(parent:T.Object3D,g:T.BufferGeometry,name:string)=>{const m=new T.Mesh(g,yarn);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
-export function sewPetSuit(rig:PetRig,id:PetId,n:number):PetSuit{
+export function sewPetSuit(rig:PetRig,id:DressId,n:number):PetSuit{
  const cutting=pattern(n),f={...pup,...fits[id]},circlet=open.has(petClothes[n]!.hat.split(' ')[0]!),roots:T.Object3D[]=[]
  const hat=group(rig.head,0,circlet?f.bandY:f.hatY,f.hatZ),coat=group(rig.body,0,f.coatY,f.coatZ);roots.push(hat,coat)
  hat.scale.setScalar(circlet?f.band:f.hat);coat.scale.set(...f.coat)
  piece(hat,cutting.hat,'pet-hat');piece(coat,cutting.coat,'pet-coat')
- if(cutting.sleeve&&id!=='dragon')for(const arm of rig.arms)roots.push(piece(arm,cutting.sleeve,'pet-sleeve'))
+ if(cutting.sleeve&&id!=='dragon')for(const arm of rig.arms){const cloth=piece(arm,cutting.sleeve,'pet-sleeve');if(f.sleeve)cloth.scale.set(...f.sleeve);cloth.position.y=f.sleeveY??0;roots.push(cloth)}
  const moving=cutting.moving.map(({geometry,plan})=>{const pivot=group(plan.at==='head'?hat:coat,plan.x,plan.y,plan.z),m=piece(pivot,geometry,'pet-charm');if(plan.side<0)m.scale.x=-1;return {pivot,plan}})
  return {remove(){for(const r of roots)r.removeFromParent();cutting.wearers--;putAway()},tick(t){for(const {pivot,plan} of moving)plan.beat(pivot,t,plan.side)}}
 }

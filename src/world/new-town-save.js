@@ -4,7 +4,7 @@ import {validGiftLog} from './gifts/gift-store.js'
 export const shareKinds=30, shareLimit=99
 export const oreKinds=6, pickKinds=5
 export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4, petCharmKinds=3
-export const dressedPets=['boksul','tiger','curl','plaza','dragon','park','wawa']
+export const dressedPets=['boksul','tiger','curl','plaza','dragon','park','wawa','siru']
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const shape=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const count=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max

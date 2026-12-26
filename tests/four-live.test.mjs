@@ -46,7 +46,21 @@ test('the public pose exposes only the worn outfit and accepts older packets',()
  }
 })
 
-test('a farm start is sent on the private channel before a slow frame can overwrite it',t=>{
+function assertImmediateFarm(clients,immediate){
+ assert.deepEqual(immediate.map(m=>m.topic),['realtime:walk-field','realtime:walk-four'])
+ assert.equal(immediate[0].payload.plot,0)
+ assert.equal(immediate[0].payload.garden,32)
+ assert.equal(immediate[1].payload.action,'plant')
+ assert.equal('plot' in immediate[1].payload,false)
+ assert.equal('garden' in immediate[1].payload,false)
+ for(const role of [2,3]){
+  assert.equal(clients[role].get(0).action,'plant')
+  assert.equal(clients[role].get(0).plot,undefined)
+  assert.equal(clients[role].get(0).garden,undefined)
+ }
+}
+
+test('a farm start reaches the private partner and public guests without leaking the private plot',t=>{
  const {clients,wire,tick}=room(t,'field')
  const plant={...pose(0),action:'plant',plot:0,garden:32,x:-17.5,z:12.94}
  const start=wire.length
@@ -55,7 +69,7 @@ test('a farm start is sent on the private channel before a slow frame can overwr
  assert.equal(clients[1].partner().action,'plant')
  assert.equal(clients[1].partner().plot,0)
  assert.equal(clients[1].partner().x,plant.x)
- assert.deepEqual(wire.slice(start).map(m=>m.topic),['realtime:walk-field'])
+ assertImmediateFarm(clients,wire.slice(start))
  clients[0].update(pose(0))
  tick(200)
  assert.equal(clients[1].partner().action,'')
@@ -173,7 +187,7 @@ test('budgeted production path preserves immediate brief farm and hammer action 
  clients[0].update(plant)
  assert.equal(clients[1].partner().action,'plant')
  assert.equal(clients[1].partner().plot,0)
- assert.deepEqual(wire.slice(start).map(m=>m.topic),['realtime:walk-field'])
+ assertImmediateFarm(clients,wire.slice(start))
  clients[0].update(pose(0))
  tick(150)
  assert.equal(clients[1].partner().action,'')

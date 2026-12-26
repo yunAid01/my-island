@@ -1,16 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aquariumPlans,expandAquarium,nearAquarium} from '../src/world/aquarium-project.ts'
+import {aquariumPlans,expandAquarium} from '../src/world/aquarium-project.ts'
 import {settlement} from '../src/world/settlement.ts'
 import {donate,record,fish} from '../src/world/fishing.ts'
-import {exhibit} from '../src/world/waters.ts'
 import {validProfile} from '../server/profile-state.js'
 
-test('the museum desk is accessible from its door and walking destination, only on the home island',()=>{
- for(const dx of [0,1.832])assert.ok(nearAquarium('home',exhibit.x+dx,exhibit.z+4.6))
- assert.equal(nearAquarium('home',exhibit.x,exhibit.z-4),false)
- assert.equal(nearAquarium('moon',exhibit.x,exhibit.z+4.6),false)
-})
 test('two expansions consume only the quoted resources and preserve all gifts and their records',()=>{
  const state={version:1,role:0,home:settlement(null),fish:{},gifts:[],tool:'net',spot:{zone:'home',seed:0,x:0,z:0,yaw:0}}
  for(const [level,plan] of aquariumPlans.entries()){

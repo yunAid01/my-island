@@ -4,6 +4,8 @@
     "module": "NodeNext",
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": ".local-only/tsc.tsbuildinfo",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true,

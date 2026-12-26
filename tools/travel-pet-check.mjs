@@ -5,7 +5,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 
 const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
- import {cityTour} from './src/render/city.ts'
+ import {cityTour} from './src/render/city-tour.ts'
  import {themePark} from './src/render/theme-park.ts'
  import {parkPetVisitors} from './src/world/park-pet-play.ts'
  import {settlement} from './src/world/settlement.ts'

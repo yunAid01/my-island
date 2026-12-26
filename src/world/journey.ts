@@ -5,7 +5,6 @@ import {clubWalkGround} from './watercraft-site.ts'
 import {waterparkGround,waterparkSwimming} from './waterpark.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
-import {exhibit} from './waters.ts'
 import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
@@ -13,6 +12,7 @@ import {valid} from './walk.ts'
 import {footY,homeHeight} from './home.ts'
 import {capeGap,strait} from './homestead/capes.ts'
 import {greenGrade,onJetty} from './homestead/harbor-green.ts'
+import {highlandGround} from './homestead/highland.ts'
 import {homeSolid} from './homestead/sites.ts'
 import {roadDeck} from './homestead/roads.ts'
 import {railFloor} from './island-rail/footing.ts'
@@ -43,7 +43,6 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(plank!==null)return plank
  const basin=depthAt(id,wx,wz)
  if(basin)return basin.shallow?basin.y-.24:null
- if(id==='home'&&Math.abs(wx-exhibit.x)<3.32&&Math.abs(wz-exhibit.z)<2.48)return null
  // The line runs across the head of the pier.
  const track=id==='home'&&!naturalHome?railFloor(wx,wz):undefined
  if(track!==undefined)return track
@@ -69,10 +68,14 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
  if(id==='home'){
+  // The first aquarium stood here; saved forage slots still count round it.
+  if(naturalHome&&Math.abs(wx-5.35*span)<3.32&&Math.abs(wz+4*span)<2.48)return null
   if(naturalHome)return valid(x,z,false,true)?footY(x,z,true)*rise:null
   const planks=roadDeck(wx,wz)
   if(planks!==undefined)return planks
   if(homeSolid(wx,wz))return null
+  const hill=highlandGround(wx,wz,()=>homeHeight(x,z)*rise)
+  if(hill!==undefined)return hill
   // The lawn won from the sea lies outside the first shoreline.
   if(onJetty(wx,wz))return 0
   if(greenGrade(wx,wz)>.2){const y=homeHeight(x,z)*rise;return y>-1.45?y:null}

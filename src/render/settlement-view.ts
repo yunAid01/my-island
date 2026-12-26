@@ -3,31 +3,18 @@ import {span,rise} from '../world/harbor.ts'
 import {stage,type Settlement} from '../world/settlement.ts'
 import {homestead,plotCenters} from './homestead.ts'
 import {dugRows} from './joined-field.ts'
-import {box,group,batch} from './toys.ts'
+import {group,batch} from './toys.ts'
 import {atelierGeometry,bareAppleTree} from './atelier.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
-import {cottage} from './village.ts'
-import {assemble,buildingSite,constructionDuration} from './construction.ts'
+import {buildingSite,constructionDuration} from './construction.ts'
 import {mainHomes} from '../world/main-homes.ts'
 import {seatRole} from './island-storage.ts'
 
-import {constructionSite as site} from '../world/construction-site.ts'
-export {site}
 export function settlementView(home:T.Scene,trees:T.Group[]){
  const garden=homestead(home)
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
- const house=group(home,site.x/span,0,site.z/span)
- house.scale.set(.38,.66,.38)
- cottage(house,0,0,0x4187ae)
- batch(house)
- const lot=group(root,site.x,0,site.z)
- for(const side of [-1,1]){
-  box(lot,0xc77e44,side*3.3,.35,0,.15,.85,5.4)
-  box(lot,0xc77e44,0,.35,side*2.6,6.61,.85,.15)
- }
- batch(lot)
  const crowns=trees.map(t=>t.getObjectByName('atelier-apple') as T.Mesh|undefined)
  const orchard=treeFall(root,trees)
  let siteView:ReturnType<typeof buildingSite>|undefined
@@ -38,18 +25,15 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   return bed
  })
  return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now(),treeNow=now,picking=-1)=>{
-  const adding=action==='upgrade',building=action==='build'
-  if(adding||building){
+  const adding=action==='upgrade'
+  if(adding){
    siteView??=buildingSite(root)
-   const buildingLot=adding?mainHomes[seatRole(index)]!:undefined
-   siteView(elapsed,buildingLot?.x??site.x,buildingLot?.z??site.z,buildingLot?.angle??-.16)
+   const lot=mainHomes[seatRole(index)]!
+   siteView(elapsed,lot.x,lot.z,lot.angle)
   }else siteView?.(constructionDuration)
   const progress=T.MathUtils.clamp((elapsed-1.57)/3.68,0,1)
   const levels=adding?s.levels.map((n,i)=>index===i?n-1+progress:n):s.levels
   garden(s.plots.map(p=>stage(p,now)),s.plots.map(p=>p.crop),levels,t)
-  house.visible=s.built&&(!building||progress>0)
-  if(house.visible)assemble(house,building?progress:1)
-  lot.visible=!s.built||(building&&progress===0)
   furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug)
   crowns.forEach((mesh,i)=>{
    // The apple stays on the branch until the reaching hand gets to it.

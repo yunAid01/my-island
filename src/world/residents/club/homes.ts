@@ -3,10 +3,10 @@ import type {NewcomerId} from './people.ts'
 export type HomeId=NewcomerId|'hyoseon'|'hyerin'
 type Home<K extends HomeId>={id:K,x:number,z:number}
 // Two rows on the lawn by the harbour, every door to the sea.
-export const clubHomes:readonly Home<NewcomerId>[]=[{id:'jinju',x:58.2,z:78.9},{id:'beomjin',x:50.6,z:78.9},{id:'taeyoung',x:43,z:78.9},{id:'seoyeon',x:35.4,z:78.9}]
+export const clubHomes:readonly Home<NewcomerId>[]=[{id:'jinju',x:68.8,z:78.9},{id:'beomjin',x:58,z:78.9},{id:'taeyoung',x:47.2,z:78.9},{id:'seoyeon',x:36.4,z:78.9}]
 // In front of them live the four who are also played, as neighbours apart from
 // the big homes the players themselves own.
-export const friendHomes:readonly Home<'hyoseon'|'jiwon'|'yejin'|'hyerin'>[]=[{id:'hyoseon',x:41,z:91.6},{id:'jiwon',x:48.6,z:91.6},{id:'yejin',x:56.2,z:91.6},{id:'hyerin',x:63.8,z:91.6}]
+export const friendHomes:readonly Home<'hyoseon'|'jiwon'|'yejin'|'hyerin'>[]=[{id:'hyoseon',x:42.6,z:95.4},{id:'jiwon',x:53.4,z:95.4},{id:'yejin',x:64.2,z:95.4},{id:'hyerin',x:75,z:95.4}]
 export const allHomes:readonly Home<HomeId>[]=[...clubHomes,...friendHomes]
 export const clubDoor=(h:{x:number,z:number})=>({x:h.x,z:h.z+3.05})
 export const friendPorch=(id:'hyoseon'|'hyerin')=>{const h=friendHomes.find(h=>h.id===id)!;return {x:h.x,z:h.z+4.4}}

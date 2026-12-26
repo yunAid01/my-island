@@ -4,8 +4,8 @@ const deckY=.28
 const {cos,sin,PI}=Math
 const smooth=(t:number)=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)}
 type Rect={left:number,right:number,back:number,front:number}
-export const lazyRiver={left:-41,right:-29,back:100.2,front:112.6,depth:.82} as const
-export const splashIsland={left:-38.8,right:-31.2,back:102.4,front:110.4} as const
+export const lazyRiver={left:-41,right:-29,back:105.2,front:117.6,depth:.82} as const
+export const splashIsland={left:-38.8,right:-31.2,back:107.4,front:115.4} as const
 const within=(r:Rect,x:number,z:number)=>x>r.left&&x<r.right&&z>r.back&&z<r.front
 export const inRiver=(x:number,z:number)=>within(lazyRiver,x,z)&&!within(splashIsland,x,z)
 export function riverFloor(x:number,z:number){
@@ -36,14 +36,14 @@ export function riverLane(u:number){
  return {x:r,z:b+c}
 }
 // Solid pieces: the bucket frame's legs, two mushrooms, and the tower.
-export const splashTower={x:-35,z:106.4,w:1.55,d:1.3} as const
-export const splashMushrooms=[{x:-37.3,z:104,r:1.05},{x:-32.7,z:109,r:.85}] as const
-export const helter={x:-27.3,z:104.25,r:1.35,top:5.3} as const
-export const helterLadder={x:helter.x,z:99.4} as const
+export const splashTower={x:-35,z:111.4,w:1.55,d:1.3} as const
+export const splashMushrooms=[{x:-37.3,z:109,r:1.05},{x:-32.7,z:114,r:.85}] as const
+export const helter={x:-27.3,z:109.25,r:1.35,top:5.3} as const
+export const helterLadder={x:helter.x,z:104.4} as const
 export const westProps:readonly Rect[]=[
  ...[-1,1].flatMap(a=>[-1,1].map(b=>({left:splashTower.x+a*splashTower.w-.2,right:splashTower.x+a*splashTower.w+.2,back:splashTower.z+b*splashTower.d-.2,front:splashTower.z+b*splashTower.d+.2}))),
  ...splashMushrooms.map(m=>({left:m.x-.22,right:m.x+.22,back:m.z-.22,front:m.z+.22})),
- {left:helter.x-.5,right:helter.x+.5,back:99.75,front:103.3},
+ {left:helter.x-.5,right:helter.x+.5,back:104.75,front:108.3},
  {left:helter.x-.3,right:helter.x+.3,back:helter.z-.3,front:helter.z+.3}
 ]
 // The bucket fills for ten seconds, tips, pours and swings back.

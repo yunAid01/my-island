@@ -17,10 +17,10 @@ type Actions={find:(i:number)=>void,donate:(i:number)=>void,back:()=>void}
 export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions,readOnly=false){
  const now=Date.now()
  const back=bugLink(s,hall,actions.back)
- back.textContent=hall?'‹ 수족관 전시 보기':'‹ 물고기 도감 보기'
+ back.textContent=hall?'‹ 물고기 기증 보기':'‹ 물고기 도감 보기'
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
- note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 동쪽 박물관 지붕 위에서도 만날 수 있어요.':
+ note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 광장 뒤 꾸익 곤충원에서 자기 방을 갖고 살아요.':
   '찾기를 누르면 뜰채를 들고 서식지로 걸어가요. 가까이에서 F 또는 곤충 잡기를 눌러 보세요. 3분 뒤 다시 나타나요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'
@@ -39,7 +39,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   find.dataset.trackBug=String(i)
   find.onclick=()=>actions.find(i)
   const give=document.createElement('button')
-  give.textContent=donated?'기증 완료':'박물관 기증'
+  give.textContent=donated?'기증 완료':'곤충원에 기증'
   give.disabled=!!donated||!held
   give.dataset.donateBug=String(i)
   give.onclick=()=>actions.donate(i)

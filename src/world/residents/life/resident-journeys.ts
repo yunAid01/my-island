@@ -11,14 +11,14 @@ import type {Path} from './resident-ground.ts'
 const promenade=(side:number)=>[8,16,24,34,44,53,63].map(z=>({x:(z<52?.55*span*Math.sin(z/span/1.5):0)+side,z}))
 const spots=(line:readonly (readonly [number,number])[])=>line.map(([x,z])=>({x,z}))
 const hamlet=(side:number)=>[...promenade(side),...spots([[-18.6,64],[-21.7,66.3],[-25.3,70.2],[-26.9,72.6],[-25.8,77.5]])]
-const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[9,90.2],[13,90.4],[19,88.9],[28,85.9],[34.4,83.8],[36.4,91],[38.4,96.3]])
+const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[9,90.2],[13,90.4],[19,88.9],[28,85.9],[34.4,83.8],[36.6,92],[39,100]])
 export const porches:readonly Spot[]=homeLots.map(([x,z],i)=>i<3?{x,z:z+4.33}:friendPorch(i===3?'hyoseon':'hyerin'))
 export const waysHome:readonly (readonly Spot[])[]=[
  [...hamlet(-1.1),...spots([[-25.8,85.4],[-22,88]])],
  [...hamlet(.1),...spots([[-26.2,85.2],[-30.2,83.6]])],
  [...hamlet(1.3),...spots([[-26.4,85.6],[-30.6,84.6],[-35,81.6],[-38.6,77.4]])],
  [...promenade(.7),...harborGreen],
- [...promenade(-2.5),...harborGreen,...spots([[62,96.3]])]
+ [...promenade(-2.5),...harborGreen,...spots([[73,100]])]
 ]
 // Set out along a path at a given second of the shared clock. Whoever comes to
 // a level crossing waits in front of it until the train has gone by.

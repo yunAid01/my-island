@@ -30,9 +30,10 @@ import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
 import {market,shop} from './market.ts'
 import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage,type Action} from '../world/settlement.ts'
+import {retireAnnex} from '../world/annex.ts'
 import {span} from '../world/harbor.ts'
 import {trees} from '../world/walk.ts'
-import {settlementView,site} from './settlement-view.ts'
+import {settlementView} from './settlement-view.ts'
 import {farmAction} from './farming/garden-sync.ts'
 import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farming/farm-motion.ts'
 import type {Pose} from '../world/pair.ts'
@@ -57,7 +58,7 @@ export function workshop(ctx:Host){
   book.restore(raw)
   return settlement(raw)
  }
- const s=ctx.profile?.state.home??load();clearTownGround(s)
+ const s=ctx.profile?.state.home??load();clearTownGround(s);retireAnnex(s)
  const resources=ctx.resources;if(resources)ctx.forest.shared(resources)
  const visibleForage=()=>resources?.forage(s.forage)??s.forage
  const resourceState=()=>resources?{...s,cut:resources.cuts('home',0,s.cut.length),forage:visibleForage()}:s
@@ -68,7 +69,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?48:undefined)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?60:undefined)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
@@ -80,9 +81,9 @@ export function workshop(ctx:Host){
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
  const peerAge=(p:Pose)=>farmAction(p.action)?motion.age(ctx.now()):p.age
- function observe(p:Pose|null){
+ function observe(p:Pose|null,farmHint=false){
   motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
-  ctx.garden?.tick(p?.garden??0);common.personalTick(!!p&&farmAction(p.action))
+  ctx.garden?.tick(p?.garden??0);common.personalTick(farmHint||!!p&&farmAction(p.action))
  }
  let job='',start:number|undefined,index=0,temporary=false
  let resourceJob:{region:ReturnType<Host['region']>,seed:number,kind:'tree'|'flower'|'mushroom',slot:number}|undefined
@@ -182,7 +183,7 @@ export function workshop(ctx:Host){
   panel.close()
   async function begin(){
    const farm=farmAction(type)
-   if((type==='build'||type==='upgrade')&&ctx.profile?.locked()){
+   if(type==='upgrade'&&ctx.profile?.locked()){
     ctx.notice('저장 상태를 확인한 뒤 공사를 시작해 줘.');return
    }
    if(farm){
@@ -208,7 +209,7 @@ export function workshop(ctx:Host){
     const now=farm?farmTime():Date.now()
     if(!perform(s,a,now+(type==='water'?farmContact*1000:0))){ctx.notice('필요한 도구와 재료를 확인해 줘.');return}
     if(type==='chop')harvestEvent('wood',3)
-    if(type==='build'||type==='upgrade')harvestEvent('craft')
+    if(type==='upgrade')harvestEvent('craft')
     save()
    }
    harvested=type==='harvest'?pending?.old.crop:undefined
@@ -219,7 +220,6 @@ export function workshop(ctx:Host){
    const [x,z]=trees[i]!
    approachWork(x*span,z*span,2.04,begin)
   }else if(type==='upgrade')approachHouse(i,begin)
-  else if(type==='build')move(site.x,site.z,4.71,begin)
   else{
    const [x,z]=plotCenters[i]!
    approachWork(x,z,1.34,begin)
@@ -284,7 +284,7 @@ export function workshop(ctx:Host){
   return {
    fish:s.worms?'지렁이 '+s.worms+'마리':'미끼 없이도 가능',
    tab1:!s.axe?prices.axe+'마일에 구입':home&&!nearest()?'나무가 자라는 중':'나무 베기',
-   tab2:!home?'꾸익 섬에서':s.built?'집 넓히고 꾸미기':'집 짓고 꾸미기',
+   tab2:!home?'꾸익 섬에서':'집 넓히고 꾸미기',
    tab0:!home?'꾸익 섬에서':ripe?ripe+'칸 수확 가능':stages.length?stages.length+'칸 자라는 중':'씨앗 심기',
    tab3:atPort()?'항구 상점':atShop()?'사고팔기':'걸어서 가기',
    satchel:'가진 물건 보기'
@@ -402,8 +402,7 @@ export function workshop(ctx:Host){
   }
   if(type==='visit'){
    panel.close()
-   if(i)approachHouse(i-1)
-   else move(site.x,site.z,6.4)
+   approachHouse(i)
    return
   }
   act({type:type as Action['type'],i,crop:seed})
@@ -414,7 +413,7 @@ export function workshop(ctx:Host){
   if(typeof document==='undefined'||!document.hidden)resources?.tick()
   if(job&&start===undefined)start=t
   const dt=t-(start??t)
-  const duration=job==='build'||job==='upgrade'?constructionDuration:
+  const duration=job==='upgrade'?constructionDuration:
    job==='east'?expansionSeconds:job==='orchard'?orchardDuration:workDuration(job)
   if(resourceJob&&job&&dt>=duration){
    const claim=resourceJob,actor=ctx.player();resourceJob=undefined;job='';requesting=true
@@ -426,7 +425,7 @@ export function workshop(ctx:Host){
   }else if(job&&dt>=duration){
    el('game').classList.remove('working')
    ctx.notice(villaNote??orchardJob?.message??(job==='east'?'동쪽 들판 12칸 개간 완료! 도구에서 들판을 가꿔 봐.':
-    job==='build'?'별채 완공!':job==='upgrade'?'집 확장 완료! 새로 넓어진 방을 둘러보자.':
+    job==='upgrade'?'집 확장 완료! 새로 넓어진 방을 둘러보자.':
     job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.'))
    job='';applePick=-1;orchardJob=undefined;villaNote=undefined;freeJob=false
   }
@@ -448,9 +447,9 @@ export function workshop(ctx:Host){
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
-  drawFree(ctx.region(),ctx.variant(),(common.active()?common.plots(dt):common.personalPlots((freeJob&&dt<farmContact?freeBefore:s.freePlots)??[]))??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
-  const construction=job==='build'||job==='upgrade'
-  progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
+  drawFree(ctx.region(),ctx.variant(),common.display((freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],dt),ctx.profile?.commonFarm?common.now():farmTime(),t,ctx.freeVisible())
+  const construction=job==='upgrade'
+  progress(job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'
   return {action:hammer?'build':job,crop:job==='harvest'?harvested:undefined,plot:farmAction(job)&&index>=0&&index<bedsPerField?index:undefined,dt:hammer?dt%farmDuration:dt,
    expanding:job==='east',construction:construction?dt:undefined,orchardExpansion:job==='orchard',siteTime:dt}
@@ -569,9 +568,6 @@ export function workshop(ctx:Host){
    if(atHomeDoor(home.role,x,z))
     return {label:home.name+'의 집 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
   }
-  const annex=distance(site.x,site.z+4.45)
-  if(s.built&&annex<2.65)return {label:'공동 별채 들어가기',run:()=>ctx.enter(2,0)}
-  if(!s.built&&annex<3)return {label:'별채 짓기',run:()=>show(2)}
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!
   if(bed.d<2.55){
    const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
@@ -587,6 +583,6 @@ export function workshop(ctx:Host){
   const tree=nearest()
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
- const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(s.built&&Math.abs(x-site.x)<4.2&&Math.abs(z-site.z)<3.5)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
+ const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
  return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()}
 }

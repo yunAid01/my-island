@@ -5,6 +5,7 @@ import type {Region} from '../../world/terrain.ts'
 import {travelPetFollowers} from '../../render/travel-pet-follow.ts'
 import {petSeat} from '../../render/island-wide/passengers.ts'
 import {tubeSeat} from '../../render/waterpark/tube-pets.ts'
+import {siruWorn} from '../../render/siru-rail.ts'
 import type {onlineVisitors} from '../../render/online-visitors.ts'
 
 export {travelPetVisitors}
@@ -17,7 +18,7 @@ export function additionalCompanions(scene:T.Scene,role:number,world:string,visi
    const isPair=peer.role===(role^1)
    return [{root:actor.root,pets:travelPetVisitors(peer,world).filter(v=>!isPair||v.id==='siru'),...(peer.rail?{seat:(n:number)=>petSeat(peer.role,n)}:peer.tubes?{seat:(_:number,n:number)=>tubeSeat(peer.role,n,seconds)}:{})}]
   })
-  if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:'base'}],...(riding?{seat:(n:number)=>petSeat(role,n)}:afloat?{seat:(_:number,n:number)=>tubeSeat(role,n,seconds)}:{})})
+  if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:siruWorn()}],...(riding?{seat:(n:number)=>petSeat(role,n)}:afloat?{seat:(_:number,n:number)=>tubeSeat(role,n,seconds)}:{})})
   followers.walk(owners,dt,time,(x,z)=>floor(x,z)!==null,floor)
  }
  return {walk,clear:followers.clear}

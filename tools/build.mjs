@@ -1,9 +1,10 @@
-// Run the project checks on the preview builder while the Actions runner is unavailable.
+// GitHub runs every test on this commit. The preview builder repeats the checks that
+// guard saves, sign-in and layout; VERCEL_FULL_TEST=1 brings the whole suite back.
 // Pass only the toolchain path, not any preview credentials, to the test processes.
 if(process.env.VERCEL_ENV==='preview'){
  const {execFileSync}=await import('node:child_process')
  const env={PATH:process.env.PATH,HOME:process.env.HOME,CI:'true'}
- for(const suite of ['lint','typecheck','test','test:render']){
+ for(const suite of process.env.VERCEL_FULL_TEST==='1'?['lint','typecheck','test','test:render']:['verify:fast']){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }

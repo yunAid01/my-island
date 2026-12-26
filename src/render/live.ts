@@ -1,12 +1,12 @@
-import {poseFingerprint,poseActionKey,poseInterval,seesPeer} from '../world/pose-budget.ts'
+import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
-import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
+import {retryChats,type Pending} from './live-retry.ts'
+import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts';import {hairMail} from '../world/hair-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
 type Revision=()=>number|null
 type WorldConnection={token:string,realtimeToken:string}
 type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
-type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,string>}
 const roles=[0,1,2,3]
 const timeout=8500
 
@@ -20,7 +20,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  return {
   get,partner:()=>get(role^1),
   others:()=>roles.map(get).filter((p):p is Pose=>!!p),
-  listen:lobby.listen,chat:lobby.chat,ready:lobby.ready,
+  listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
    const pose=tank?{...p,homeTank:tank()}:p
@@ -31,18 +31,16 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
 }
 
 function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false){
- let receive:((msg:Chat)=>void)|undefined
+ let receive:((msg:Chat)=>void)|undefined,caller:((from:number,mail:unknown)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
- const peers=new Map<number,Peer>()
- const retired=new Map<string,number>()
+ const peers=new Map<number,Peer>(),retired=new Map<string,number>(),mail=hairMail(role>1&&!privateRoom)
  const topic=world?'realtime:'+channel:'realtime:walk-'+channel
  let auth=world?.realtimeToken??'',renewing=false
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
  let latest:Pose|null=null,last='',lastAction='',sent=0,pong=0
-
  function current(i:number){
   const slot=peers.get(i)
   if(slot&&Date.now()-slot.received<=timeout)return slot
@@ -70,7 +68,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     const m=JSON.parse(e.data)
     if(m.event==='phx_reply'&&m.payload.status==='ok'){
      pong=Date.now()
-     if(m.ref==='1'){ready=true;attempt=0;last=''}
+     if(m.ref==='1'){ready=true;attempt=0;last='';mail.greet()}
     }
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
@@ -80,6 +78,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     if(id!==undefined&&(typeof id!=='string'||!/^[-\w]{1,64}$/.test(id)))return
     if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
     const previous=current(packet.role)
+    if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair,packet.siru);return}
     if(m.payload.event==='pose'){
      const next=readPose(packet,role,privateRoom)
      if(!next)return
@@ -94,13 +93,14 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
       if(retired.has(id)&&previous&&version<=previous.revision)return
       if(previous?.session)retired.set(previous.session,now+timeout)
       if(retired.size>historyLimit)retired.delete(retired.keys().next().value!)
-      last=''
+      last='';mail.greet()
      }
-     peers.set(next.role,{pose:privateRoom?next:publicPose(next),session:id??'',revision:version,serial:n,received:now})
+     peers.set(next.role,{pose:mail.dress(privateRoom?next:publicPose(next),id),session:id??'',revision:version,serial:n,received:now})
      return
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
-    if(m.payload.event==='chat'){
+    if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)caller?.(packet.role,packet.mail)}
+    else if(m.payload.event==='chat'){
      const msg=readChat(packet,role)
      if(!msg||!receive)return
      const key=msg.role+':'+msg.id
@@ -151,32 +151,28 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  function broadcastPose(now:number,starting=false){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const value=budget?poseFingerprint(latest,version):JSON.stringify(latest)+':'+version
-  const action=budget?poseActionKey(latest):''
-  if(budget&&last&&!starting){
-   const critical=action!==lastAction||starting
-   if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world,seesPeer(latest,roles.flatMap(i=>current(i)?.pose??[])))))return
-  }
-  if(!budget&&last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
-  last=value;lastAction=action;sent=now
-  send('broadcast',{type:'broadcast',event:'pose',payload:{...latest,session,revision:version,serial:++serial}})
+  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,!!world,()=>roles.flatMap(i=>current(i)?.pose??[]))
+   :legacyPose(latest,version,last,now-sent,starting,!!world,()=>roles.some(current))
+  if(!next)return
+  last=next.value;lastAction=next.action;sent=now;const letter=mail.letter(latest)
+  if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}})
+  send('broadcast',{type:'broadcast',event:'pose',payload:{...mail.bare(latest),session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{
   if(!ready)return
   const now=Date.now()
-  for(const [id,entry] of retries){
-   const age=now-entry.start
-   if(age>60000){retries.delete(id);continue}
-   if(age>=6000||entry.attempts>=3||age<900*2**entry.attempts||!canChat())continue
-   entry.attempts++
-   for(const [r,target] of entry.waiting){
-    if(target&&current(r)?.session===target)transmit(entry.message,target)
-   }
-  }
+  retryChats(retries,now,canChat,i=>current(i)?.session,transmit)
   broadcastPose(now)
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
+  visits:(hear:NonNullable<typeof caller>)=>{caller=hear},
+  // One phone to one phone; pages that do not know the event ignore it.
+  visit:(to:number,mail:object)=>{
+   const slot=current(to);if(!ready||!slot?.session||revision()===null)return false
+   send('broadcast',{type:'broadcast',event:'visit',payload:{role,session,to:slot.session,mail}})
+   return true
+  },
   chat:(message:Chat)=>{
    if(!canChat()||message.role!==role)return false
    const clean=readChat(message,role^1)
@@ -193,9 +189,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   },
   update:(p:Pose)=>{
    // A slow software frame can span a whole action between two timer ticks.
-   const start=(privateRoom&&p.plot!==undefined&&p.action!==''&&
-    (p.action!==latest?.action||p.plot!==latest.plot||p.garden!==latest.garden))||
-    (p.action==='hammer'&&(latest?.action!=='hammer'||p.age<latest.age))
+   const start=poseStartsAction(p,latest,privateRoom)
    latest=p
    if(start)broadcastPose(Date.now(),true)
   },

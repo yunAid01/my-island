@@ -24,6 +24,8 @@ export async function buildIsland(entry='src/main.ts'){
  visit(main)
  const core=order.length
  for(const name of outputs.keys())visit(name)
+ // Splitting can leave a shared piece with nothing in it; it still has to be a
+ // real module, or the page check could not tell it from any text at all.
  return order.map((name,i)=>({name,part:i<core?'core':'later',
-  text:text.get(name).replace(/\bimport\("\.\/([\w-]+\.js)"\)/g,'globalThis.islandRoom("$1")')}))
+  text:(text.get(name)||'export{}').replace(/\bimport\("\.\/([\w-]+\.js)"\)/g,'globalThis.islandRoom("$1")')}))
 }

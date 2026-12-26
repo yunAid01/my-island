@@ -59,3 +59,26 @@ test('park visitors are public only in the transit zone and cannot inject an inv
  assert.equal(readPose({...visit,zone:'home'},0),null)
  assert.equal(publicPose({...visit,zone:'home'}).park,undefined)
 })
+
+test('the barber replaces or dyes only the hair, and the drawn character comes back whole',()=>{
+ for(const role of [0,1,2,3]){
+  const actor=friend(new Scene(),role%2===1),head=actor.root.getObjectByName('portrait-head')
+  if(role>=2)guestStyle(actor.root,role)
+  const face=actor.root.getObjectByName('face'),shirt=actor.root.getObjectByName('home-outfit')
+  const drawn=()=>head.children.filter(o=>['part','bangs','portrait-knot','guest-headwear'].includes(o.name))
+  const crown=drawn().find(o=>o.name==='part'||o.name==='bangs'),ink=crown.material
+  const show=word=>{applyAvatar(actor.root,word);actor.animate(.4,0,false)}
+  show('/bob-honey')
+  assert.ok(head.getObjectByName('neighbor-hair')&&face.visible&&shirt.visible,'own face and clothes under a new cut')
+  assert.ok(drawn().every(o=>!o.visible))
+  show('/own-mint')
+  assert.equal(head.getObjectByName('neighbor-hair'),undefined)
+  assert.ok(crown.visible);assert.equal(crown.material.color.getHex(),0x6fbfa6)
+  show('hyerin/braid-cherry')
+  assert.ok(head.getObjectByName('play-hyerin')&&!face.visible)
+  show(undefined)
+  assert.ok(face.visible&&drawn().every(o=>o.visible));assert.equal(crown.material,ink,'the original ink is restored')
+  for(const style of ['short','bob','long','bangs','curl','bun','pony','braid'])show('/'+style+'-ink')
+  show('/short-ink');assert.equal(head.children.filter(o=>o.name==='play-hair').length,1)
+ }
+})

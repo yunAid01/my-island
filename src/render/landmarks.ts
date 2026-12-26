@@ -7,11 +7,14 @@ import {settle} from '../world/community.ts'
 import {coast} from '../world/home.ts'
 import {quayReserved} from '../world/harbor-town/quay.ts'
 import * as T from 'three'
+import {highlandReserved} from '../world/homestead/highland.ts'
 import {height,type Region} from '../world/terrain.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {batch,group,oval,shape} from './toys.ts'
 import {ancientTrunk,basalt,boulderGeometry,lunarHalt,pyramid,trunkStair} from './island-monuments.ts'
 
+// Behind the pools the lane of domed houses looks straight out over the water.
+const parkView=(x:number,z:number)=>x>-44&&x<-8&&z>96&&z<122
 export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const span=spanFor(id)
  const root=group(parent)
@@ -61,13 +64,15 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  if(id==='home'){
   for(let i=0;i<22;i++){
    const x=rnd()*16-8,z=-10-rnd()*2.8
-   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3)pine(x,z,.51+rnd()*.52)
+   // The terminal and the lighthouse keep their side of the hill open to the sea.
+   const open=x*span>8||highlandReserved(x*span,z*span,1)
+   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3){const size=.51+rnd()*.52;if(!open)pine(x,z,size)}
   }
   for(let i=0;i<52;i++){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
    const w=.16+rnd()*.64
-   if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14||quayReserved(r*Math.cos(a)*span,r*Math.sin(a)*span,w*3.4))continue
+   if(Math.abs(r*Math.cos(a))<2.65&&r*Math.sin(a)>14||quayReserved(r*Math.cos(a)*span,r*Math.sin(a)*span,w*3.4)||parkView(r*Math.cos(a)*span,r*Math.sin(a)*span))continue
    shape(root,boulder,i%2?0x8f8887:0xaf9994,r*Math.cos(a),-.62,r*Math.sin(a),w,w*.78,w*.86)
   }
  }
