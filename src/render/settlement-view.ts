@@ -3,11 +3,12 @@ import {span,rise} from '../world/harbor.ts'
 import {stage,type Settlement} from '../world/settlement.ts'
 import {homestead,plotCenters} from './homestead.ts'
 import {dugRows} from './joined-field.ts'
-import {box,group,batch} from './toys.ts'
+import {group,batch} from './toys.ts'
 import {atelierGeometry,bareAppleTree} from './atelier.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {cottage} from './village.ts'
+import {annexLot} from './annex-lot.ts'
 import {assemble,buildingSite,constructionDuration} from './construction.ts'
 import {mainHomes} from '../world/main-homes.ts'
 import {seatRole} from './island-storage.ts'
@@ -22,12 +23,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
  house.scale.set(.38,.66,.38)
  cottage(house,0,0,0x4187ae)
  batch(house)
- const lot=group(root,site.x,0,site.z)
- for(const side of [-1,1]){
-  box(lot,0xc77e44,side*3.3,.35,0,.15,.85,5.4)
-  box(lot,0xc77e44,0,.35,side*2.6,6.61,.85,.15)
- }
- batch(lot)
+ const lot=annexLot(root,site.x,site.z)
  const crowns=trees.map(t=>t.getObjectByName('atelier-apple') as T.Mesh|undefined)
  const orchard=treeFall(root,trees)
  let siteView:ReturnType<typeof buildingSite>|undefined
