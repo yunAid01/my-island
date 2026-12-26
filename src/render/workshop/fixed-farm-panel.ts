@@ -8,7 +8,7 @@ type Op='dig'|'plant'|'water'|'harvest'
 type Plots=Settlement['plots']
 export function fixedFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElement,working:()=>boolean,
  begin:(action:string,crop:number|undefined)=>void,approach:(x:number,z:number,reach:number,arrive:()=>void)=>void,legacy:()=>void){
- const client=ctx.profile?.commonFarm&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('fixedFarm')==='1'?ctx.profile.commonFarm.fixed:undefined
+ const client=ctx.profile?.commonFarm?.fixedEnabled&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('fixedFarm')==='1'?ctx.profile.commonFarm.fixed:undefined
  let panel:HTMLDialogElement|undefined,timer=0,crop=0,busy=false,notice='',previous:Plots|undefined,motion=false
  const active=()=>{if(motion&&!working())motion=false;return !!panel?.open||motion}
  const now=()=>client?.snapshot()?.now??Date.now()

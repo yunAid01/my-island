@@ -68,7 +68,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?48:undefined)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?60:undefined)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
@@ -80,9 +80,9 @@ export function workshop(ctx:Host){
  const motion=farmMotion()
  let pending:{i:number,old:typeof s.plots[number]}|undefined,requesting=false
  const peerAge=(p:Pose)=>farmAction(p.action)?motion.age(ctx.now()):p.age
- function observe(p:Pose|null){
+ function observe(p:Pose|null,farmHint=false){
   motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
-  ctx.garden?.tick(p?.garden??0);common.personalTick(!!p&&farmAction(p.action))
+  ctx.garden?.tick(p?.garden??0);common.personalTick(farmHint||!!p&&farmAction(p.action))
  }
  let job='',start:number|undefined,index=0,temporary=false
  let resourceJob:{region:ReturnType<Host['region']>,seed:number,kind:'tree'|'flower'|'mushroom',slot:number}|undefined
@@ -448,7 +448,7 @@ export function workshop(ctx:Host){
   drawOrchard(s.orchard,Date.now(),orchardJob?.slot,job,dt)
   const onGrass=index>=plotCenters.length&&index<plotCenters.length+bedSites.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t,eastOpen(s),job==='east'?dt:undefined)
-  drawFree(ctx.region(),ctx.variant(),(common.active()?common.plots(dt):common.personalPlots((freeJob&&dt<farmContact?freeBefore:s.freePlots)??[]))??[],common.active()?common.now():farmTime(),t,ctx.freeVisible())
+  drawFree(ctx.region(),ctx.variant(),common.display((freeJob&&dt<farmContact?freeBefore:s.freePlots)??[],dt),ctx.profile?.commonFarm?common.now():farmTime(),t,ctx.freeVisible())
   const construction=job==='build'||job==='upgrade'
   progress(job==='build'?'공동 별채':job==='upgrade'?owners[index]+' 집 증축':'',dt)
   const hammer=construction||job==='east'||job==='orchard'

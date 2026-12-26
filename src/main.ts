@@ -514,7 +514,8 @@ function frame(){
   applyAvatar(actor.root,live&&i!==active?lookOf(peer):hairs.look(i))
   dressPlayer(actor.root,live&&i!==active?peer?.wearing:tailor.wearing(i),live&&i!==active?peer?.hat:tailor.hat(i))
  })
- const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t)
+ const pilotPeers=profile?.commonFarm||huntPreview?live?.others().filter(other=>samePlace(other,tour.trip.where(),tour.trip.seed())):undefined
+ const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,!!profile?.commonFarm&&!!pilotPeers?.some(other=>farmAction(other.action)))
  roster?.tick()
  pair?.tick()
  fun.tick(t)
@@ -645,7 +646,7 @@ function frame(){
  const message=near||(onTerrace?site.name:effect.message)
  label.style.bottom=onTerrace&&!near?'78%':''
  if(label.textContent!==message){label.textContent=message;label.hidden=!message}
- const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped)
+ const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped,!!huntPreview&&!!pilotPeers?.some(other=>isWeapon(other.action)))
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
  const unavailable=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
  const interactions=resolveActions({id,p,active,t,x,z,equipped,unavailable:!!unavailable,sailing,tourVisible:tour.visible(),firPortrait,portAction,residentAction,nearby})

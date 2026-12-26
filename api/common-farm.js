@@ -1,3 +1,4 @@
+import {commonFarmPreviewMode} from '../server/common-farm-flags.js'
 import {gameIdentity} from '../server/world-access.js'
 import {saveKey} from '../server/profile-token.js'
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_common_free_farm_v1'
@@ -19,7 +20,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Type','application/json; charset=utf-8')
- if(process.env.VERCEL_ENV!=='preview'||process.env.ISLAND_COMMON_FARM_PILOT!=='1')return res.status(404).end()
+ const mode=commonFarmPreviewMode();if(!mode)return res.status(404).end()
  if(req.method!=='POST')return res.status(405).end()
  const key=saveKey(),identity=key&&gameIdentity(req.headers?.authorization,key)
  if(!identity)return res.status(401).end()
@@ -32,7 +33,7 @@ export default async function handler(req,res){
  }catch{return res.status(400).end()}
  if(!valid(cmd))return res.status(400).end()
  const legacyStatus=cmd.op==='legacy-status',fixed=cmd.op.startsWith('fixed-')
- if((fixed||legacyStatus)&&process.env.ISLAND_FIXED_FARM_PILOT!=='1')return res.status(404).end()
+ if((fixed||legacyStatus)&&mode!=='fixed')return res.status(404).end()
  if(fixed)cmd={...cmd,op:cmd.op.slice(6)}
  const request=async (write={})=>{
   const reply=await fetch(fixed?fixedEndpoint:endpoint,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey,'Content-Type':'application/json'},

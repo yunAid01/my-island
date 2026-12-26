@@ -6,7 +6,7 @@ import {existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 const root=fileURLToPath(new URL('../',import.meta.url))
-export const coreTests=['meta/architecture','access','profile-api','garden-api','guest-ticket','meta/bundle-budget','public-admission'].map(name=>`tests/${name}.test.mjs`)
+export const coreTests=['meta/architecture','access','profile-api','garden-api','guest-ticket','meta/bundle-budget','public-admission','meta/ai-rules','meta/source-budget','gift-api','world-api','world-membership','world-realtime','world-storage','visitor-storage','profile-sync','guest-progress','online-cards','meta/ship','meta/release-speed','meta/ci-review-proof'].map(name=>`tests/${name}.test.mjs`)
 // Node skips a missing test file without a word, so a renamed one must stop this run.
 for(const file of coreTests)if(!existsSync(root+file))throw Error('Missing core test '+file)
 const run=(name,args,env)=>new Promise(done=>{
@@ -19,8 +19,9 @@ const run=(name,args,env)=>new Promise(done=>{
 })
 export async function verifyCore(env=process.env){
  const passed=await Promise.all([
+  run('lint',[process.env.npm_execpath??'node_modules/npm/bin/npm-cli.js','run','lint'],env),
   run('typecheck',['node_modules/typescript/bin/tsc','--noEmit'],env),
-  run('core tests',['--experimental-strip-types','--test',...coreTests],env)
+  run('core tests',['--experimental-strip-types','--test','--test-concurrency=4',...coreTests],env)
  ])
  return passed.every(Boolean)
 }

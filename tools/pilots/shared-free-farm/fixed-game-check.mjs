@@ -58,6 +58,7 @@ const server=createServer(async(req,res)=>{
   const role=req.headers['x-island-role']
   if(role==='choose')return send({group:raw.includes('qa-guest')?'guests':'owners'})
   res.setHeader('X-Island-Room','fixed-farm-test')
+  res.setHeader('X-Island-Common-Farm','fixed')
   res.setHeader('X-Island-Profile','synthetic-'+role)
   res.setHeader('X-Island-Village','synthetic-'+role)
   res.setHeader('X-Island-Neighbors','fixed-farm-neighbors')

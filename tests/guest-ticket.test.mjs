@@ -2,37 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import {createHmac} from 'node:crypto'
-import {syncBuiltinESMExports} from 'node:module'
-import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {verifyProfile,saveKey} from '../server/profile-token.js'
 
-const pass='owner-password-for-tests-only',secret='9'.repeat(64)
-function setup(t,env='production'){
- process.env.VERCEL_ENV=env
- process.env.ISLAND_PASS=pass
- process.env.ISLAND_SAVE_KEY=secret
- delete process.env.ISLAND_SAVE_PREVIEW_KEY
- delete process.env.ISLAND_GUEST_PASS
- t.mock.timers.enable({apis:['Date'],now:1800000000000})
- t.mock.method(fs,'readFile',async()=>Buffer.from('game'))
- syncBuiltinESMExports()
- t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
-}
-async function run(body,headers){
- const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},end(data){this.data=data}}
- await game({method:'POST',headers,body},res)
- assert.equal(res.headers['Cache-Control'],'private, no-store')
- assert.equal(res.headers['X-Content-Type-Options'],'nosniff')
- return res
-}
-const login=(role,body=pass)=>run(body,role===undefined?{}:{'x-island-role':String(role)})
-const invite=(token,raw=false)=>run(raw?'{"op":"invite"}':{op:'invite'},
- {authorization:'Bearer '+token,'content-type':'application/json'})
-function noSecrets(res){
- for(const key of ['Room','Host','Profile','Private'])assert.equal(res.headers['X-Island-'+key],undefined)
-}
+import {pass,secret,setup,run,login,invite,noSecrets} from './support/guest-admission-fixture.mjs'
 
 test('one guest password works for both guest roles only, with separate owner channels',async t=>{
  setup(t)
@@ -141,4 +115,23 @@ test('only authenticated, bounded JSON requests can retrieve the separate passwo
  }
  assert.equal((await run('x'.repeat(2048),headers)).code,413)
  assert.equal(fs.readFile.mock.calls.length,1)
+})
+
+test('common farm admission header is preview-only, for signed roles and explicit flags',async t=>{
+ setup(t)
+ const keys=['VERCEL_ENV','ISLAND_COMMON_FARM_PILOT','ISLAND_FIXED_FARM_PILOT','ISLAND_SAVE_PREVIEW_KEY','ISLAND_GUEST_PASS']
+ const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]))
+ t.after(()=>{for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k]}})
+ process.env.ISLAND_COMMON_FARM_PILOT='1';process.env.ISLAND_FIXED_FARM_PILOT='1'
+ assert.equal((await login(0)).headers['X-Island-Common-Farm'],undefined)
+ process.env.VERCEL_ENV='preview';process.env.ISLAND_SAVE_PREVIEW_KEY='8'.repeat(64)
+ assert.equal((await login(0)).headers['X-Island-Common-Farm'],'fixed')
+ process.env.ISLAND_GUEST_PASS='synthetic-only-preview-guest'
+ for(const role of [2,3])assert.equal((await login(role,process.env.ISLAND_GUEST_PASS)).headers['X-Island-Common-Farm'],'fixed')
+ assert.equal((await login(-1)).headers['X-Island-Common-Farm'],undefined)
+ assert.equal((await login(0,'wrong-password')).headers['X-Island-Common-Farm'],undefined)
+ delete process.env.ISLAND_FIXED_FARM_PILOT
+ assert.equal((await login(1)).headers['X-Island-Common-Farm'],'free')
+ delete process.env.ISLAND_COMMON_FARM_PILOT
+ assert.equal((await login(1)).headers['X-Island-Common-Farm'],undefined)
 })

@@ -17,7 +17,7 @@ export function peerObservation({school,companions,studio,guest,live,badge}:Cont
    x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
   for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
  }
- return function observe(peer:Pose|null|undefined,t:number){
+ return function observe(peer:Pose|null|undefined,t:number,farmHint=false){
   const sampled=peer!==lastPeer
   if(sampled){
    lastPeer=peer;sampleTime=t
@@ -29,7 +29,7 @@ export function peerObservation({school,companions,studio,guest,live,badge}:Cont
   }
   const sampleAge=t-sampleTime
   const here=peer&&samePlace(peer,'home',0)?peer:null
-  studio.observe(here)
+  studio.observe(here,farmHint)
   const remoteAge=peer&&!here&&farmAction(peer.action)?peer.age+sampleAge:peer?studio.peerAge(peer):0
   const peerAction=peer&&!(farmAction(peer.action)&&remoteAge>=workDuration(peer.action))?peer.action:''
   if(live&&(sampled||badge.dataset.action!==peerAction))describePeer(peer,peerAction)

@@ -1,23 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {shipPlan,pushArgs,mergeReady} from '../../tools/ship.mjs'
+import {shipPlan,pushArgs} from '../../tools/ship.mjs'
 import {coreTests} from '../../tools/verify-core.mjs'
-test('ship refuses loose changes, other branches and unknown options, and leaves main alone by default',()=>{
- assert.deepEqual(shipPlan([],'work/motion-studio',''),{dryRun:false,mergeMain:false,target:'work/motion-studio'})
- assert.equal(shipPlan(['--merge-main'],'work/motion-studio','').target,'main')
- assert.throws(()=>shipPlan([],'work/motion-studio',' M src/main.ts'),/src\/main.ts/)
- for(const branch of ['main','backup/archive',''])assert.throws(()=>shipPlan([],branch,''),/Not a working branch/)
- assert.throws(()=>shipPlan(['--merge-main'],'art/blender-detail',''),/only takes/)
- assert.throws(()=>shipPlan(['--force'],'work/motion-studio',''),/Unknown option/)
+const sha='a'.repeat(40),allowed='**배포 상태: 허용** (2026-12-26)',hold='**배포 상태: 보류** (2026-12-26)'
+test('ship requires exact approval, a clean working branch and an allowed release state',()=>{
+ assert.deepEqual(shipPlan(['--dry-run'],'work/motion-studio','',sha,hold),{dryRun:true,target:'work/motion-studio'})
+ assert.equal(shipPlan(['--approve',sha],'work/gpt','',sha,allowed).target,'work/gpt')
+ for(const args of [[],['--merge-main'],['--force'],['--approve','b'.repeat(40)]])assert.throws(()=>shipPlan(args,'work/motion-studio','',sha,allowed))
+ assert.throws(()=>shipPlan(['--approve',sha],'work/motion-studio','',sha,hold))
+ assert.throws(()=>shipPlan(['--approve',sha],'work/gpt',' M src/main.ts',sha,allowed))
+ for(const branch of ['main','backup/archive',''])assert.throws(()=>shipPlan(['--dry-run'],branch,'',sha,allowed))
 })
-test('a push names one exact commit and is never forced',()=>{
- assert.deepEqual(pushArgs('abc','main',false),['push','origin','abc:refs/heads/main'])
- assert.ok(pushArgs('abc','main',true).includes('--dry-run'))
+test('only exact normal push to a working branch exists',()=>{
+ assert.deepEqual(pushArgs(sha,'work/gpt'),['push','origin',sha+':refs/heads/work/gpt'])
+ assert.throws(()=>pushArgs(sha,'main'));assert.throws(()=>pushArgs('abc','work/gpt'))
 })
-test('main only takes a pushed fast-forward whose required CI passed',()=>{
- const ok={sha:'a',pushed:'a',mainIsAncestor:true,conclusions:{verify:'success','tea-studio':'success'}}
- mergeReady(ok)
- for(const bad of [{pushed:'b'},{mainIsAncestor:false},{conclusions:{verify:'success'}},{conclusions:{verify:'failure','tea-studio':'success'}}])assert.throws(()=>mergeReady({...ok,...bad}))
-})
-test('every core check exists',()=>{for(const file of coreTests)assert.ok(existsSync(file),file)})
+test('every core test exists',()=>{for(const file of coreTests)assert.ok(existsSync(file),file)})

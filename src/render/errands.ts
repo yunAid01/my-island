@@ -37,7 +37,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  function letter(who:number,name:string){
   return shop.quest(who,name)
  }
- function tick(id:Region,seed:number,t:number,actor:T.Group,tool:Tool){
+ function tick(id:Region,seed:number,t:number,actor:T.Group,tool:Tool,combatHint=false){
   const current=id+'/'+seed
   if(key!==current){
    key=current;swing=-10;contact?.cancel()
@@ -53,7 +53,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
    else if(t>=until-50+.52)model.visible=false
   }
-  contact?.tick(id,seed,actor,tool,t);hunt?.tick(id,!document.hidden&&!contact?.waiting(),local?.fieldSlot!==undefined)
+  contact?.tick(id,seed,actor,tool,t);hunt?.tick(id,!document.hidden&&!contact?.waiting(),local?.fieldSlot!==undefined,combatHint)
   const s=shop.state(),p=actor.position
   for(const d of drops.slice()){
    const q=d.model.position,age=t+45-d.expires

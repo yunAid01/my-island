@@ -46,8 +46,12 @@ test('CI runs every browser part and verify fails unless all of them passed',()=
  assert.ok(check.includes("part===String(w)")&&check.includes("part===w+'-village'"))
  assert.ok(job('browser').includes('node tools/check.mjs ${{ matrix.part }}'))
  // A skipped or cancelled part must turn verify red, so it always runs and looks.
- assert.match(job('verify'),/if: always\(\)\n\s+needs: \[rules, browser\]/)
- assert.match(job('verify'),/test "\$RULES" = success && test "\$BROWSER" = success/)
+ assert.match(job('verify'),/if: always\(\)\n\s+needs: \[review-plan, rules, browser, tea-studio, production\]/)
+ assert.match(job('verify'),/test "\$RULES" = success && test "\$BROWSER" = success && test "\$TEA" = success/)
+ assert.match(job('verify'),/test "\$PRODUCTION" = success \|\| exit 1/)
+ assert.match(job('verify'),/test "\$RULES" = skipped && test "\$BROWSER" = skipped && test "\$TEA" = skipped/)
+ assert.match(job('receipt'),/needs: \[verify, tea-studio\]/)
+ assert.match(job('review-plan'),/uses: actions\/download-artifact@v4/)
 })
 
 test('AGENTS.md defines exactly the five shared remote branch roles',()=>{
