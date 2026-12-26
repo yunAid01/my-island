@@ -222,7 +222,7 @@ function outfit(body:T.Group,spec:Neighbor){
  }
  if(swim){
   for(let i=0;i<3;i++)s.rings(cream,[[.55+i*.099,.249,.195],[.588+i*.099,.249,.195]],16)
- }else if(!spec.tee){
+ }else{
   for(const side of [-1,1])s.bead(cream,side*.083,.825,.134,.088,.058,.045)
   for(let i=0;i<3;i++)s.bead(ink,0,.746-i*.061,.186,.014,.014,.009)
  }
@@ -244,7 +244,7 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
  const arm=group(body,.242*side,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(),l=sculpture(),leg=group(root,side*.116,.421,0)
  const swim=spec.outfit==='swim',pants=spec.outfit==='pants',shorts=spec.outfit==='shorts'
- const shoe=swim?0xf3a952:spec.tee?ink:tint(spec.bottom,-.37)
+ const shoe=swim?0xf3a952:tint(spec.bottom,-.37)
  a.bead(swim?skin:spec.top,.038*side,-.035,.012,.103,.113,.107)
  a.bead(skin,.093*side,-.086,.038,.076,.077,.082)
  a.bead(skin,.13*side,-.066,.085,.088,.092,.094)

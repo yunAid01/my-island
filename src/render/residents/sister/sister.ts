@@ -6,7 +6,7 @@ import type {Walk} from '../../autowalk.ts'
 import {contactShade} from '../../daylight.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
 import {everydayAct} from '../life/everyday-act.ts'
-import {neighborModel} from '../visual/neighbor-model.ts'
+import {sisterModel} from './model.ts'
 import {mug} from './mug.ts'
 
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
@@ -14,10 +14,10 @@ const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-f
 // first comes near; stops to talk, then catches up on foot.
 export function bigSister(scene:T.Object3D,reset:()=>void){
  const chat=travelDialogue(),told:string[]=[]
- let rig:ReturnType<typeof neighborModel>|undefined,glass:T.Group|undefined
+ let rig:ReturnType<typeof sisterModel>|undefined,glass:T.Group|undefined
  let last=-1,behind=0,view:{x:number,z:number}|undefined,at=sisterAt(0)
  function build(){
-  rig=neighborModel(scene,sister);glass=mug(rig.rightHand);rig.root.visible=false
+  rig=sisterModel(scene,sister);glass=mug(rig.rightHand);rig.root.visible=false
   contactShade(rig.root,1.37)()
  }
  function greet(face:number){
@@ -43,12 +43,9 @@ export function bigSister(scene:T.Object3D,reset:()=>void){
   rig!.animate(t,talking?0:at.speed,near&&!talking&&!cheers,!!voice?.speaking)
   if(!talking)everydayAct(rig!,at.kind,t,5,false)
   glass!.visible=at.kind!=='walk'&&stops[at.stop]!.scene==='alley'
-  if(cheers){
-   // Up it goes: cheers, then a moment to enjoy it.
-   const lift=Math.max(0,Math.sin(t*1.3)),arm=rig!.rightHand.parent!
-   arm.rotation.set(-.3,0,-.5-.95*lift);rig!.rightHand.rotation.set(.3,0,.5+.8*lift)
-   rig!.body.position.y+=.04*lift
-  }
+  // Up it goes: cheers, then a moment to enjoy it. Otherwise hands behind her back.
+  if(cheers)rig!.cheers(Math.max(0,Math.sin(t*1.3)))
+  else if(at.kind!=='walk'&&at.kind!=='stretch'&&(!near||talking))rig!.lean(1)
   if(!near||talking)return
   return {label:sister.name+' · 이야기 나누기',run:()=>greet(face)}
  }

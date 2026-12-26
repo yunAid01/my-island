@@ -3,7 +3,7 @@ import type {Avatar} from '../../avatar.ts'
 export type Neighbor={
  slot:number,id:string,name:string,bio:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',
  hairColor:number,top:number,bottom:number,outfit:'dress'|'skirt'|'pants'|'shorts'|'swim'|'check',
- face:'smile'|'pout'|'wink'|'laugh'|'sleep'|'proud',prop:string,lines:readonly string[],tee?:true
+ face:'smile'|'pout'|'wink'|'laugh'|'sleep'|'proud',prop:string,lines:readonly string[]
 }
 const ink=0x211f26,chestnut=0x4a301e,cocoa=0x835436,cream=0xfff8e9
 // Profile v1 reserves slot 1 for the retired resident. Never compact old saves.
