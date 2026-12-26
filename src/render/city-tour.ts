@@ -12,6 +12,7 @@ import {cityHud} from './city-hud.ts'
 import {journeySeconds} from './city-journey.ts'
 import {cutawayView} from './city-kit.ts'
 import {cityScene,seats} from './city-scene.ts'
+import {cityStick} from './city-stick.ts'
 import {selectedWorld} from './island-storage.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {dressPlayer} from './player-clothes.ts'
@@ -21,15 +22,14 @@ const withPartner=(name:string)=>{const end=(name.charCodeAt(name.length-1)-0xac
 export function cityTour(ctx:CityOptions){
  let world:ReturnType<typeof cityScene>|undefined,salon:(()=>void)|undefined
  let mode:'idle'|'outbound'|'city'|'inbound'='idle',elapsed=0,started=0
- let point={...cityEntry},yaw=0,px=0,pz=0,pointer=-1
- const keys=new Set<string>(),hud=cityHud(),{root,pad,knob,talkBox,buttons}=hud
+ let point={...cityEntry},yaw=0
+ const hud=cityHud(),{root,pad,talkBox,buttons}=hud
  // The map-piece story lasts for this play session; city visits are never saved.
  const tour=new CityTour(),lens={x:5,y:10,z:10}
  let greeted=false,said={x:0,z:0},sayUntil=0,nearby:StopId|'barber'|undefined
  const open=()=>mode!=='idle',walking=()=>mode==='city',paused=()=>!!document.querySelector('dialog[open]')
  // The world, when the visitor is out and about with nothing in front of it.
  const free=()=>mode==='city'&&!paused()?world:undefined
- function reset(){keys.clear();px=pz=0;pointer=-1;knob.style.transform='none'}
  function say(who:string,line:string,hold=9){hud.who.textContent=who;hud.line.textContent=line;talkBox.hidden=false;said={...point};sayUntil=elapsed+hold}
  const acts={
   heli(){const w=free();if(!w)return;if(w.flight.active)w.flight.returnToPad();else if(w.flight.board(point,w.play.stars,!!w.play.riding)){point={...cityHelipad};reset()}},
@@ -65,25 +65,15 @@ export function cityTour(ctx:CityOptions){
  const goHome=()=>{if(mode!=='city')return;reset();if(ctx.sellReturn)ctx.sellReturn(depart);else depart()}
  hud.back.onclick=goHome
  hud.chat.onclick=()=>{reset();ctx.openChat()}
- function drag(e:PointerEvent){
-  if(e.pointerId!==pointer)return
-  const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2,n=Math.max(30,Math.hypot(x,z))
-  px=x/n;pz=z/n;knob.style.transform='translate('+px*26+'px,'+pz*26+'px)'
- }
- pad.onpointerdown=e=>{pointer=e.pointerId;pad.setPointerCapture(pointer);drag(e)}
- pad.onpointermove=drag;pad.onlostpointercapture=reset
- window.addEventListener('blur',reset)
- const shortcuts:Record<string,()=>void>={KeyF:acts.car,KeyL:acts.heli,KeyJ:acts.job,KeyR:acts.siren}
- window.addEventListener('keydown',e=>{
-  if(!open()||paused())return
-  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},shortcut=shortcuts[e.code]
-  if(e.code==='Escape'){stop();goHome()}
-  else if(shortcut){stop();if(!e.repeat)shortcut()}
-  else if(e.code==='KeyH'){stop();if(!e.repeat||world?.play.riding)acts.bonk()}
-  else if(e.code==='KeyE'||e.code==='Space'||e.code==='Enter'){stop();if(mode==='city')acts.talk();else hud.skip.click()}
-  else if(/^(Key[WASD]$|Arrow)/.test(e.code)){stop();keys.add(e.code)}
- },true)
- window.addEventListener('keyup',e=>keys.delete(e.code),true)
+ const shortcuts:Record<string,()=>void>={KeyF:acts.car,KeyL:acts.heli,KeyJ:acts.job,KeyR:acts.siren,Escape:goHome}
+ const stick=cityStick(hud,()=>open()&&!paused(),(code,again)=>{
+  const shortcut=shortcuts[code]
+  if(shortcut){if(!again)shortcut()}
+  else if(code==='KeyH'){if(!again||world?.play.riding)acts.bonk()}
+  else if(code==='KeyE'||code==='Space'||code==='Enter'){if(mode==='city')acts.talk();else hud.skip.click()}
+  else return false
+  return true
+ }),reset=()=>stick.reset()
  function enter(){
   if(!canBoardCity()||open())return
   world??=cityScene();point=travelArrivalPoint(cityEntry,ctx.role(),cityClear);yaw=Math.PI;elapsed=started=0
@@ -125,8 +115,7 @@ export function cityTour(ctx:CityOptions){
   if(me.root.parent!==scene){journey.ride();scene.add(me.root)}
   actors.forEach(a=>{a.root.visible=false})
   if(paused())reset()
-  const pressed=(k:string,a:string)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a))
-  const dx=px+pressed('D','Right')-pressed('A','Left'),dz=pz+pressed('S','Down')-pressed('W','Up')
+  const [dx,dz]=stick.push()
   const next=flight.active?flight.tick(dx,dz,dt):play.riding?play.drive(dx,dz,dt,[...world.around(clock),...guests])??point:play.walk(point,dx,dz,dt),d=Math.hypot(next.x-point.x,next.z-point.z)
   if(flight.active)yaw=flight.yaw;else if(play.riding)yaw=play.car()!.yaw;else if(d>.001)yaw=Math.atan2(next.x-point.x,next.z-point.z)
   point=next
@@ -155,7 +144,7 @@ export function cityTour(ctx:CityOptions){
   if(!talkBox.hidden&&(elapsed>sayUntil||Math.hypot(point.x-said.x,point.z-said.z)>6))talkBox.hidden=true
   hud.title.innerHTML=up?'구름 관광 비행<small>방향키 / 조이스틱 · L 착륙</small>':'미래도시 · '+districtAt(point.x,point.z)+'<small>'+tour.goal()+'</small>'
   // Portrait phones get a wider lens so the street around the player stays in view.
-  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();renderer.render(scene,camera)
+  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();world.draw(renderer,point.x,point.z)
  }
  return {enter,open,walking,frame,chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,point:()=>world?.flight.active?{x:cityHelipad.x,y:.12,z:cityHelipad.z,yaw}:{x:point.x,y:.12,z:point.z,yaw}}
 }

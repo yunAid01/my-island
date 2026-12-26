@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {lightsUp,poolMaterial} from './nightfall.ts'
 import {cityFleet,vehicleAt,vehicleSize,type VehicleKind,type VehicleState} from '../world/city-traffic.ts'
+import {gravity} from '../world/city-physics.ts'
 import {vehicleModel,wheelGeometry} from './city-vehicle-models.ts'
 export {vehicleModel,wheelGeometry}
 
 // 미래도시 street traffic and the visitor's own vehicles: one instanced mesh per
 // model plus one for all wheels, so a full street costs about a dozen draw calls.
-const {PI,atan}=Math
+const {PI,atan,atan2,abs,max,min}=Math
 
 // Paint comes from the instance colour where the vertex is marked as paint;
 // lamps glow (daytime running lights, tail lights, brighter when braking).
@@ -31,7 +32,7 @@ const paints:Record<VehicleKind,number[]>={
  police:[0xf8f7f2],fire:[0xe33e35],ambulance:[0xfffaf0],courier:[0xe8453c,0x4a90c2],moto:[0xe8453c],tank:[0x87b481],bus:[0x4a8fe0]
 }
 // A player's own vehicle is one more row in the same instanced fleet.
-export type RideState=VehicleState&{y?:number,rise?:number,siren?:boolean,see?:boolean}
+export type RideState=VehicleState&{y?:number,air?:boolean,rise?:number,siren?:boolean,see?:boolean}
 
 export type CityFleet=ReturnType<typeof cityFleetView>
 export function cityFleetView(scene:T.Object3D,rides:readonly VehicleKind[]=[]){
@@ -63,12 +64,14 @@ export function cityFleetView(scene:T.Object3D,rides:readonly VehicleKind[]=[]){
  const beams=new T.InstancedMesh(beamGeo,poolMaterial(0xfff0cc,.34),total)
  beams.name='city-fleet-beams';beams.visible=false;beams.renderOrder=2;beams.frustumCulled=false;root.add(beams)
  const body=new T.Matrix4(),part=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),v=new T.Vector3(),one=new T.Vector3(1,1,1),at=new T.Vector3()
- // Suspension: the body pitches against acceleration and leans out of bends.
- const pitch=new Float32Array(total),roll=new Float32Array(total)
+ // Every body sits on springs: weight shifts back under power, forward under
+ // braking and out of a bend; a landing squashes them and they swing back.
+ const spring=()=>({at:new Float32Array(total),v:new Float32Array(total)}),pitch=spring(),roll=spring(),heave=spring()
+ const settle=({at,v}:ReturnType<typeof spring>,i:number,to:number,dt:number,w:number)=>{for(let n=0;n<4;n++){const h=dt/4;v[i]=v[i]!+(w*w*(to-at[i]!)-.9*w*v[i]!)*h;at[i]=at[i]!+v[i]!*h}}
+ const fell=new Float32Array(total),flew=new Uint8Array(total)
  let last=0
  function tick(t:number,live?:readonly VehicleState[],own:readonly RideState[]=[]){
   const dt=Math.min(.1,Math.max(0,t-last));last=t
-  const ease=1-Math.exp(-dt*6)
   // Only vehicles out of the tunnels are drawn: they are packed to the
   // front of each instanced mesh and the draw count trimmed to match.
   const used=new Map([...models.keys()].map(k=>[k,0])),slot={wheel:0,shade:0,beam:0}
@@ -77,19 +80,29 @@ export function cityFleetView(scene:T.Object3D,rides:readonly VehicleKind[]=[]){
    if(!s?.visible)return
    const n=used.get(kind)!,[length,width]=vehicleSize[kind],heavy=length>5.5,bike=model.track===0&&model.axles.length>0
    used.set(kind,n+1);model.mesh.setColorAt(n,model.colors[model.ids.indexOf(i)]!)
-   // Up a ramp and through the air the nose follows the way the car travels.
-   pitch[i]=pitch[i]!+(-(heavy?.004:.007)*s.accel-Math.atan2(s.rise??0,Math.max(6,s.speed))*.8-pitch[i]!)*ease
-   const lean=s.speed*s.speed*s.curve
-   roll[i]=roll[i]!+((bike?-Math.max(-.5,Math.min(.5,lean*.05)):Math.max(-.12,Math.min(.12,lean*(heavy?.012:.02))))-roll[i]!)*ease
-   e.set(pitch[i]!,s.yaw,roll[i]!);q.setFromEuler(e)
-   body.compose(v.set(s.x,.06+(s.y??0),s.z),q,one);model.mesh.setMatrixAt(n,body)
+   const w=heavy?6:9,rise=s.rise??0,side=s.speed*s.speed*s.curve
+   if(s.air){
+    // Nothing to push against: it keeps the turn it had as the front wheels
+    // dropped off the lip, nose slowly going down.
+    if(!flew[i])pitch.v[i]=.24
+    pitch.at[i]=min(.3,pitch.at[i]!+pitch.v[i]!*dt)
+   }else{
+    settle(pitch,i,max(-.09,min(.09,-(heavy?.006:.009)*s.accel))-atan2(rise,max(4,abs(s.speed))),dt,w)
+    if(flew[i])heave.v[i]=max(-1.6,fell[i]!*.3)
+   }
+   flew[i]=s.air?1:0;fell[i]=rise
+   settle(heave,i,0,dt,w*1.3)
+   // A motorcycle balances its bend: the lean is exactly atan(v²κ/g).
+   settle(roll,i,bike?-max(-.7,min(.7,atan(side/gravity))):max(-.09,min(.09,side*(heavy?.008:.011))),dt,w)
+   e.set(pitch.at[i]!,s.yaw,roll.at[i]!);q.setFromEuler(e)
+   body.compose(v.set(s.x,.06+(s.y??0)+max(-.12,heave.at[i]!),s.z),q,one);model.mesh.setMatrixAt(n,body)
    const lit=s.siren??(kind==='police'&&s.speed>9)
    ;(model.mesh.geometry.getAttribute('brake') as T.InstancedBufferAttribute).setXYZ(n,s.accel<-.4||s.speed<.05?1:0,lit?1+Math.floor(t*5+i)%2:0,s.see?1:0)
    // Wheels: rolled by distance travelled; the front pair steered by the bend.
    const steer=model.axles.length?Math.max(-.5,Math.min(.5,atan(s.curve*(model.axles[1]!-model.axles[0]!)))):0,spin=s.s/model.wheel
    model.axles.forEach((z,a)=>{for(const side of bike?[0]:[-1,1]){
     v.setFromMatrixPosition(part.makeTranslation(side*model.track,model.wheel,z).premultiply(body))
-    e.set(spin,s.yaw+(a===1?steer:0),bike?roll[i]!:0);q.setFromEuler(e)
+    e.set(spin,s.yaw+(a===1?steer:0),bike?roll.at[i]!:0);q.setFromEuler(e)
     wheels.setMatrixAt(slot.wheel++,part.compose(v,q,at.set(bike?.14:kind==='bus'?.3:.26,model.wheel,model.wheel)))
    }})
    e.set(0,s.yaw,0);q.setFromEuler(e)

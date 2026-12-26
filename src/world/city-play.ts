@@ -1,8 +1,9 @@
 import {cityClear,cityStep} from './city.ts'
-
 import {bumps} from './city-props.ts'
-import {bodyCircles,cityRides,driveRide,parked,rideSpec,type RideId,type RidePose} from './city-rides.ts'
+import {driveRide,gravity,parked,still,type RidePose} from './city-physics.ts'
+import {bodyCircles,cityRides,rideSpec,type RideId} from './city-rides.ts'
 import {CityJobs} from './city-jobs.ts'
+import {lineClear,policeRoute} from './city-route.ts'
 
 type Point={x:number,z:number}
 export const policeHome={x:12.3,z:-27}
@@ -12,43 +13,6 @@ const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v))
 const stepTime=(t:number)=>Number.isFinite(t)?clamp(t,0,.05):0
 const maxStars=5
 const welcome='마음에 드는 차에 다가가면 탈 수 있어요. 다치거나 잃는 것은 없어요.'
-
-const grid=2,columns=61,rows=45,origin={x:-60,z:-37}
-const gridPoint=(id:number)=>({x:origin.x+id%columns*grid,z:origin.z+Math.floor(id/columns)*grid})
-const gridId=(x:number,z:number)=>x>=0&&x<columns&&z>=0&&z<rows?z*columns+x:-1
-const walkable=Array.from({length:columns*rows},(_,id)=>{const p=gridPoint(id);return cityClear(p.x,p.z)})
-function nearestGrid(p:Point){
- const cx=Math.round((p.x-origin.x)/grid),cz=Math.round((p.z-origin.z)/grid)
- let best=-1,d=Infinity
- for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-  const id=gridId(cx+i,cz+j);if(id<0||!walkable[id])continue
-  const q=gridPoint(id),dist=gap(p,q);if(dist<d&&lineClear(p,q)){d=dist;best=id}
- }
- return best
-}
-function lineClear(a:Point,b:Point){
- const n=Math.max(1,Math.ceil(gap(a,b)/.6))
- for(let i=1;i<=n;i++)if(!cityClear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
- return true
-}
-// One small walkable grid, used at most twice per second. No physics engine.
-function policeRoute(from:Point,to:Point):Point[]{
- if(lineClear(from,to))return [to]
- const start=nearestGrid(from),end=nearestGrid(to);if(start<0||end<0)return []
- const prev=new Int32Array(walkable.length).fill(-1),queue=[start];prev[start]=start
- for(let head=0;head<queue.length&&prev[end]===-1;head++){
-  const id=queue[head]!,x=id%columns,z=Math.floor(id/columns),a=gridPoint(id)
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]] as const){
-   const n=gridId(x+dx,z+dz)
-   if(n<0||!walkable[n]||prev[n]!==-1||!lineClear(a,gridPoint(n)))continue
-   prev[n]=id;queue.push(n)
-  }
- }
- if(prev[end]===-1)return []
- const path:Point[]=[];let i=end
- while(i!==start){path.push(gridPoint(i));i=prev[i]!}
- path.push(gridPoint(start));path.reverse();path.push(to);return path
-}
 
 export class CityPlay{
  readonly cars:RidePose[]=cityRides.map(parked)
@@ -77,7 +41,16 @@ export class CityPlay{
   return true
  }
  private solid(p:Point,except?:RideId){return !cityClear(p.x,p.z)||bumps(p.x,p.z,.32)||this.cars.some(c=>c.id!==except&&this.side(p,c)<.3)}
+ // Feet push off the ground too: a run is reached, and stopped, within what
+ // shoes can grip, and a wall takes the speed away.
+ private stride={x:0,z:0}
  walk(p:Point,dx:number,dz:number,dt:number){
+  const to=this.pace(p,dx,dz,dt),t=stepTime(dt)
+  if(t)this.stride={x:(to.x-p.x)/t/5.6,z:(to.z-p.z)/t/5.6}
+  return to
+ }
+ private pace(p:Point,wx:number,wz:number,dt:number){
+  const s=this.stride,k=Math.max(1,Math.hypot(wx,wz)),a=wx/k-s.x,b=wz/k-s.z,most=gravity*1.1/5.6*stepTime(dt),f=Math.min(1,most/(Math.hypot(a,b)||1)),dx=s.x+a*f,dz=s.z+b*f
   const n=cityStep(p,dx,dz,dt)
   // Something already on top of a visitor lets them walk out of it.
   if(this.solid(p))return n
@@ -87,17 +60,17 @@ export class CityPlay{
  enter(p:Point){
   if(this.riding)return
   const c=this.nearCar(p);if(!c)return
-  this.riding=c.id;c.speed=0
+  this.riding=c.id;this.stride={x:0,z:0};Object.assign(c,still)
   this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' 옆 단추로 일을 시작해요.')
   return {x:c.x,z:c.z}
  }
  exit(){
-  const c=this.car();if(!c||c.y>.3)return
+  const c=this.car();if(!c||c.y>.3||Math.abs(c.speed)>4)return
   const {kind}=rideSpec(c.id)
   for(const reach of [1.3,2.2])for(const body of bodyCircles(c,kind))for(const d of [Math.PI/2,-Math.PI/2,Math.PI,0]){
    const l=body.r+reach-.4,p={x:body.x+l*Math.sin(c.yaw+d),z:body.z+l*Math.cos(c.yaw+d)}
    if(this.solid(p)||!lineClear(c,p))continue
-   this.riding=undefined;c.speed=c.accel=c.curve=0;this.message='안전하게 내렸어요. 다른 차도 타 볼까요?';return p
+   this.riding=undefined;Object.assign(c,still);this.message='안전하게 내렸어요. 다른 차도 타 볼까요?';return p
   }
  }
  siren(){
@@ -121,7 +94,7 @@ export class CityPlay{
  tick(p:Point,dt:number){
   if(this.captured)return
   const t=stepTime(dt),car=this.car(),note=this.jobs.note;this.clock+=t;
-  this.jobs.tick(car??p,this.riding,car?.speed??0,t)
+  this.jobs.tick(car??p,this.riding,Math.abs(car?.speed??0),t)
   if(this.jobs.note!==note)this.message=this.jobs.note
   this.stun=Math.max(0,this.stun-t);this.bonk=Math.max(0,this.bonk-t)
   for(const b of this.boxes)b.broken=Math.max(0,b.broken-t)

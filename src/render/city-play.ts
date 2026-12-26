@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kit,signBoard} from './city-kit.ts'
+import {gravity} from '../world/city-physics.ts'
 import type {CityPlay} from '../world/city-play.ts'
 
 const soft=new RoundedBoxGeometry(1,1,1,1,.13)
@@ -77,7 +78,11 @@ export function cityPlayView(scene:T.Scene,game:CityPlay){
   dizziness.visible=game.stun>0;dizziness.position.set(game.police.x,2.3,game.police.z)
   dizziness.children.forEach((m,i)=>{const a=t*4+i*PI*2/3;m.position.set(cos(a)*.49,.08*sin(a*2),sin(a)*.49);m.rotation.y=t*3})
   game.boxes.forEach((b,i)=>{boxes[i]!.visible=!b.broken;const g=scraps[i]!;g.visible=b.broken>9
-   if(g.visible){const age=12-b.broken;g.children.forEach((m,j)=>{const a=j*PI*2/5;m.position.set(cos(a)*age*.55,.45*age*(3-age),sin(a)*age*.55);m.rotation.set(age*2,a,age*3)})}
+   if(g.visible){g.children.forEach((m,j)=>{
+    // Each scrap is thrown up, falls under gravity and lies where it lands.
+    const a=j*PI*2/5,up=3.4+j*.45,age=Math.min(12-b.broken,2*up/gravity),out=1.1+j*.2
+    m.position.set(cos(a)*age*out,up*age-gravity/2*age*age,sin(a)*age*out);m.rotation.set(age*PI*2,a,0)
+   })}
   })
   hammer.visible=game.bonk>0&&!game.riding
   if(hammer.visible){const a=game.bonk/.72,dx=sin(player.yaw),dz=cos(player.yaw);hammer.position.set(player.x+dz*.38+dx*.2,1.02,player.z-dx*.38+dz*.2);hammer.rotation.set(-.55+.9*sin(a*PI),player.yaw,-.8+1.8*(1-a))}

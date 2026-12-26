@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kit} from './city-kit.ts'
+import {gravity} from '../world/city-physics.ts'
 import {coinSpots,sprayReach} from '../world/city-jobs.ts'
 import type {CityPlay} from '../world/city-play.ts'
 
@@ -8,6 +9,8 @@ import type {CityPlay} from '../world/city-play.ts'
 // arrow over the player, star coins, toy smoke, water, a runaway robot and the
 // friend waiting for the ambulance. All of it is hidden while nobody is working.
 const {sin,cos,PI,hypot,atan2}=Math
+// A 22 cm hop takes as long as gravity says.
+const hopTime=2*Math.sqrt(2*.22/gravity),hop=(t:number)=>{const u=t/hopTime%1;return .88*u*(1-u)}
 const puffs=8,drops=26
 export function cityJobView(scene:T.Scene,play:CityPlay){
  const root=new T.Group();root.name='city-job-view';scene.add(root)
@@ -56,11 +59,13 @@ export function cityJobView(scene:T.Scene,play:CityPlay){
   if(water.visible&&car){
    // From the ladder tip in an arc onto the smoke, or simply ahead.
    const fx=sin(car.yaw),fz=cos(car.yaw),ox=car.x+fx*2.5,oz=car.z+fz*2.5,hit=d<sprayReach,tx=hit?target.x:ox+fx*7,tz=hit?target.z:oz+fz*7
-   for(let i=0;i<drops;i++){const u=(t*1.7+i/drops)%1,w=.06+u*.16;put(water,i,ox+(tx-ox)*u+sin(i*7)*w,2.7+(1-2.7)*u+sin(u*PI)*1.6,oz+(tz-oz)*u+cos(i*5)*w,.1+.1*u)}
+   // The pump gives twelve metres a second; the arc is what gravity makes of it.
+   const time=Math.max(.35,Math.hypot(tx-ox,tz-oz)/12),lift=(1-2.7)/time+gravity/2*time
+   for(let i=0;i<drops;i++){const u=(t/time+i/drops)%1,s=u*time,w=.06+u*.16;put(water,i,ox+(tx-ox)*u+sin(i*7)*w,2.7+lift*s-gravity/2*s*s,oz+(tz-oz)*u+cos(i*5)*w,.1+.1*u)}
    water.instanceMatrix.needsUpdate=true
   }
   robot.visible=job==='tag'
-  if(robot.visible){const b=jobs.robot;robot.position.set(b.x,.12+Math.abs(sin(t*9))*.22,b.z);robot.rotation.set(0,b.dizzy>0?t*9:b.yaw,.1*sin(t*9))}
+  if(robot.visible){const b=jobs.robot;robot.position.set(b.x,.12+hop(t),b.z);robot.rotation.set(0,b.dizzy>0?t*9:b.yaw,.1*sin(t*9))}
   patient.visible=target.kind==='patient';patient.position.set(target.x,.12,target.z);patient.rotation.set(0,atan2(at.x-target.x,at.z-target.z),.06*sin(t*3))
  }}
 }

@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cityFleet,vehicleAt,signalAt,walkAt,trafficLap,signalCycle,junctions,laneOf,stopLines,busStopX} from '../src/world/city-traffic.ts'
 import {cityRoads} from '../src/world/city-district.ts'
-
 const dt=.1
 const samples=(fn)=>{for(let t=0;t<trafficLap;t+=dt)fn(t)}
 const states=t=>cityFleet.map((_,i)=>vehicleAt(t,i))

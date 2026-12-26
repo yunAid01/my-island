@@ -12,7 +12,7 @@ import {cityRamps} from '../src/world/city-rides.ts'
 // of vehicle, one of each job, the barber's chair and both fares. Buttons and
 // keys are the player's own; only long walks between places are skipped.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const peek={name:'peek',setup(b){b.onLoad({filter:/render\/city-tour\.ts$/},async a=>({loader:'ts',contents:(await readFile(a.path,'utf8')).replace(' return {enter,',` (window as any).cityPeek={world:()=>world,point:()=>point,to(x:number,z:number,yaw?:number){const c=world!.play.car();point={x,z};if(c)Object.assign(c,{x,z,y:0,speed:0,...(yaw===undefined?{}:{yaw})})}}\n return {enter,`)}))}}
+const peek={name:'peek',setup(b){b.onLoad({filter:/render\/city-tour\.ts$/},async a=>({loader:'ts',contents:(await readFile(a.path,'utf8')).replace(' return {enter,',` (window as any).cityPeek={world:()=>world,point:()=>point,to(x:number,z:number,yaw?:number){const c=world!.play.car();point={x,z};if(c)Object.assign(c,{x,z,y:0,speed:0,vx:0,vz:0,w:0,rise:0,air:false,...(yaw===undefined?{}:{yaw})})}}\n return {enter,`)}))}}
 const hook='window.review={stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles})};renderer.setAnimationLoop(frame)'
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm',plugins:[peek]})
 const server=createServer((req,res)=>{
