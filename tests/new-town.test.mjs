@@ -17,7 +17,7 @@ test('every new building has dry level ground, a paved door and room to pass',()
  }
 })
 test('the whole new lane can be walked, from the fir to the falls',()=>{
- for(const line of districtLanes.slice(-2))line.slice(1).forEach(([u,v],i)=>{
+ for(const line of districtLanes.slice(9,12))line.slice(1).forEach(([u,v],i)=>{
   const [a,b]=line[i],n=Math.ceil(Math.hypot(u-a,v-b)/.4)
   for(let j=0;j<=n;j++){const x=a+(u-a)*j/n,z=b+(v-b)*j/n;if(z>-11.9)continue;assert.notEqual(ground('home',0,x,z),null,x+','+z);assert.equal(townBlocked(x,z),false)}
  })

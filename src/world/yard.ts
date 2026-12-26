@@ -1,3 +1,4 @@
+import {homeSites,yardMiddle} from './homestead/sites.ts'
 // Fixed slots keep duplicate pieces distinct when a player moves or retrieves one.
 export type YardKind='bench'|'bloom'|'post'|'mill'|'table'|'light'|'fir'|'snowman'|'gifts'|'cane'|'wreath'|'brazier'
 export type Placement=[number,number,number]
@@ -16,12 +17,14 @@ export const recipes=[
 ] as const
 export const starterYard=():Yard=>recipes.map(r=>r.wood||r.miles?null:'bag')
 export const cellSize=1.8
-export const yardOffset=24.5
-const middle=(owner:number)=>owner===0?-yardOffset:yardOffset
-export const nearYard=(x:number,z:number)=>Math.abs(Math.abs(x)-yardOffset)<8.75&&Math.abs(z+16.4)<4.4
-export const yardCell=(owner:number,col:number,row:number)=>({x:middle(owner)+(col-4)*cellSize,z:-19.1+row*cellSize})
+// A seat keeps its saved cells; the plot they lie on follows its own home.
+let firstRole=0
+export const chooseYards=(guest:boolean)=>{firstRole=guest?2:0}
+const middle=(owner:number)=>yardMiddle(firstRole+owner)
+export const nearYard=(x:number,z:number)=>homeSites.some((_,role)=>{const m=yardMiddle(role);return Math.abs(x-m.x)<8.75&&Math.abs(z-m.z-2.7)<4.4})
+export const yardCell=(owner:number,col:number,row:number)=>{const m=middle(owner);return {x:m.x+(col-4)*cellSize,z:m.z+row*cellSize}}
 export function cellAt(owner:number,x:number,z:number):[number,number]|null{
- const col=Math.round((x-middle(owner))/cellSize+4),row=Math.round((z+19.1)/cellSize)
+ const m=middle(owner),col=Math.round((x-m.x)/cellSize+4),row=Math.round((z-m.z)/cellSize)
  return col>=0&&col<9&&row>=0&&row<4?[col||0,row||0]:null
 }
 function legal(v:unknown):v is Placement{
@@ -72,7 +75,8 @@ export function checkPosition(owner:number,cell:Placement|'bag',people:readonly 
  return people.some(p=>Math.abs(p.x-x)<1.16&&Math.abs(p.z-z)<1.16)?'친구가 있는 자리야. 옆 칸에 놓아 볼까?':''
 }
 export function blocksYard(yard:Yard,owner:number,x:number,z:number){
- if(Math.abs(x-middle(owner))>8.6||z< -20.4||z> -12.4)return false
+ const m=middle(owner)
+ if(Math.abs(x-m.x)>8.6||z<m.z-1.3||z>m.z+6.7)return false
  return yard.some((slot,i)=>{
   if(!Array.isArray(slot))return false
   const pos=yardCell(owner,slot[0],slot[1]),dx=Math.abs(x-pos.x),dz=Math.abs(z-pos.z)

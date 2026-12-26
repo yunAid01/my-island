@@ -1,6 +1,7 @@
 import {ground,walkingGround,span} from '../../journey.ts'
 import {depthAt} from '../../basins.ts'
 import {homeLots} from '../../community.ts'
+import {homeSolid} from '../../homestead/sites.ts'
 import {places,trees,plazaTree} from '../../walk.ts'
 import {route} from '../../footpath.ts'
 import {bottaBlocked} from '../botta/botta-village.ts'
@@ -23,7 +24,7 @@ export const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const teaBlocked=(x:number,z:number)=>Math.hypot(x-teaTable.x,z-teaTable.z)<1.05||teaSeats.some(p=>Math.hypot(x-p.x,z-p.z)<.37)
 export function pass(x:number,z:number){
  return ground('home',0,x,z)!==null&&!depthAt('home',x,z)&&
- homeLots.every(([a,b])=>Math.abs(x-a)>2.6||Math.abs(z-b)>2.6)&&
+ homeLots.every(([a,b],i)=>i>2||Math.abs(x-a)>2.6||Math.abs(z-b)>2.6)&&!homeSolid(x,z,.6)&&
  [...places,...trees].every(([a,b])=>Math.hypot(x-a*span,z-b*span)>2.2)&&
  Math.hypot(x-plazaTree.x,z-plazaTree.z)>1.8&&Math.hypot(x-teaTable.x,z-teaTable.z)>1.05
 }

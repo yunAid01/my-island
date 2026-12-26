@@ -4,21 +4,22 @@ import {span} from './harbor.ts'
 export {coast}
 export const places=[[3,2],[-6,4],[6,-2],[0,-7],[-2,8]] as const
 export const trees=[[-7,-3],[-6,-6],[6,-6],[7,-4],[-3,-7],[3,-7],[-7,1],[7,1],[-5,5],[5,5]] as const
-export const houses=[-4,4]
+// Where the first two houses stood. Seeded flowers still keep clear of them.
+const oldHouses=[-4,4]
 // World units. Only the trunk and the walker's clearance are solid, even
 // though valid() receives the smaller terrain coordinates.
 export const plazaTree={x:0,z:-1.6*span,radius:1.15} as const
-export function valid(x:number,z:number,exactWalking=false){
+export function valid(x:number,z:number,exactWalking=false,seeded=false){
  return Math.hypot(x,z)<coast(Math.atan2(z,x))-.48 &&
  !(z< -9.12&&Math.abs(x)<10) &&
  !(Math.hypot(x*.64,z+9.15)<.87) &&
  (bridge(x,z)||Math.abs(x-river(z))>1.94) &&
  !(exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
   seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)) &&
- !houses.some(h=>{
+ !(seeded&&oldHouses.some(h=>{
   const angle=h<0?.16:-.16,c=Math.cos(angle),s=Math.sin(angle)
   return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58
- }) &&
+ })) &&
  !trees.some(([a,b])=>Math.hypot(a-x,b-z)<.235) &&
  Math.hypot(x*span-plazaTree.x,z*span-plazaTree.z)>=plazaTree.radius
 }

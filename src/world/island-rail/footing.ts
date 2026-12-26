@@ -1,0 +1,81 @@
+import {railCrossings} from './route.ts'
+import {ahead,along,railNear} from './line.ts'
+import {deckDepth,deckHeight,nearStop,stops,stopSpace,type Stop} from './stops.ts'
+import {inTunnel} from './grade.ts'
+import {gateShut,trainAt,trainBack,trainFront} from './timetable.ts'
+import {railLevel} from '../home.ts'
+import {smooth} from '../smooth.ts'
+
+const gates=railCrossings.map(along)
+const levels=new Map<string,number>()
+const level=(s:Stop)=>{if(!levels.has(s.id))levels.set(s.id,railLevel(s.s));return levels.get(s.id)!}
+export const deckLevel=(s:Stop)=>level(s)+deckHeight
+// Height of a platform, its end steps or the ballast under a walker's feet.
+export function railFloor(x:number,z:number):number|undefined{
+ const s=nearStop(x,z)
+ if(s){
+  const p=stopSpace(s,x,z),out=Math.abs(p.x)-s.half
+  if(p.z<=.06&&p.z>=-deckDepth){
+   if(out<=0)return deckLevel(s)
+   if(out<1.25&&p.z>-3&&p.z<-.8)return level(s)+deckHeight*(1-out/1.25)
+  }
+ }
+ if(inTunnel(z))return undefined
+ const near=railNear(x,z)
+ if(!near||near.d>3.1)return undefined
+ const boards=gates.some(g=>Math.abs(ahead(g,near.s))<1.75)
+ // The land itself is shaped to meet the ballast.
+ if(!boards&&near.d>1.9)return undefined
+ return railLevel(near.s)+(boards?.33*smooth(3.1,2.1,near.d):.15*smooth(1.7,1.1,near.d))
+}
+// Walls and larger furniture on the platforms: x, z, half width, half depth.
+type Box=readonly [number,number,number,number]
+const solid:Record<Stop['id'],readonly Box[]>={
+ sunset:[[1.35,-4.55,2.6,.3],[-1.95,-3.7,.38,.38]],
+ breakfast:[[-1.1,-3.4,1.95,1.25],[2.75,-3.65,.55,.55],[-4.35,-3.4,.75,.4]],
+ lantern:[[1.15,-3.2,2.35,1.4],[-1.95,-3.55,.95,.95],[3.95,-3.95,.75,.25]],
+ sparkle:[[-1.2,-3.3,2.15,1.4],[3.45,-3.45,1.15,.8],[-4.35,-2.6,.75,.4]],
+ gather:[[0,-3.85,3.05,1.3],[3.75,-2.95,.6,.6]]
+}
+export function stationBlocked(x:number,z:number){
+ const s=nearStop(x,z,.5)
+ if(!s)return false
+ const p=stopSpace(s,x,z),out=Math.abs(p.x)-s.half
+ // The deck has an edge: you come up by the steps, never over the side.
+ const rim=out<.3&&p.z<.34&&p.z>-deckDepth-.3&&!(out<-.02&&p.z<.02&&p.z>-deckDepth+.02)
+ if(rim&&!(p.z>-2.85&&p.z<-.95&&out>-.3))return true
+ if(out>=.3&&out<1.35&&(Math.abs(p.z+3)<.16||Math.abs(p.z+.8)<.16))return true
+ return solid[s.id].some(([a,b,w,d])=>Math.abs(p.x-a)<w+.25&&Math.abs(p.z-b)<d+.25)
+}
+let clock:number|undefined
+// Without the train on the island yet there is nothing to wait for.
+export const setRailClock=(seconds:number)=>{clock=seconds}
+export const railClock=()=>clock
+// The moving train itself, and the arms of a closed crossing.
+export function trainBlocks(x:number,z:number){
+ if(clock===undefined||inTunnel(z))return false
+ const near=railNear(x,z)
+ if(!near||near.d>3.1)return false
+ if(near.d<1.6){
+  const d=ahead(trainAt(clock).distance,near.s)
+  if(d<trainFront+.4&&d>trainBack-.3)return true
+ }
+ return near.d>2.15&&near.d<2.95&&gates.some((g,i)=>Math.abs(ahead(g,near.s))<2.3&&gateShut(i,clock!)>.55)
+}
+// Anyone still on the sleepers is set down beside them before it gets there.
+export function stepAside(x:number,z:number){
+ if(clock===undefined||inTunnel(z))return undefined
+ const near=railNear(x,z)
+ if(!near||near.d>1.7)return undefined
+ const now=trainAt(clock),d=ahead(now.distance,near.s)
+ if(!now.speed||d>trainFront+now.speed*.6||d<trainBack)return undefined
+ const e=.02,px=(railNear(x+e,z)?.d??0)-near.d,pz=(railNear(x,z+e)?.d??0)-near.d,l=Math.hypot(px,pz)||1
+ return {x:x+px/l*(2-near.d),z:z+pz/l*(2-near.d)}
+}
+// Which platform you are standing on, for the boarding button.
+export function onPlatform(x:number,z:number){
+ const i=stops.findIndex(s=>nearStop(x,z)===s)
+ if(i<0)return undefined
+ const p=stopSpace(stops[i]!,x,z)
+ return Math.abs(p.x)<stops[i]!.half&&p.z<.1&&p.z>-deckDepth?i:undefined
+}

@@ -1,9 +1,10 @@
 export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math.sin(8*a)+.88*Math.cos(4*a)
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
-export function smooth(a:number,b:number,x:number){
- const p=Math.max(0,Math.min(1,(x-a)/(b-a)))
- return p*p*(3-2*p)
-}
+export {smooth} from './smooth.ts'
+import {smooth} from './smooth.ts'
+import {capeHeight,joinLand} from './homestead/capes.ts'
+import {hamletGrade,terrace} from './homestead/hamlet.ts'
+import {railGrade} from './island-rail/grade.ts'
 import {districtGrade} from './harbor-district.ts'
 import {span} from './scale.ts'
 export function naturalHomeHeight(x:number,z:number){
@@ -18,16 +19,23 @@ export function naturalHomeHeight(x:number,z:number){
  const stream=1.67*smooth(2.26,1.03,channel)*smooth(-13,-10,z)
  return Math.max(-3,beach+bluff+hills-stream)
 }
-export function homeHeight(x:number,z:number){
+function widerGround(x:number,z:number){
  const h=naturalHomeHeight(x,z)
  // Use a shallow, blended level foundation, not a new artificial island.
- return h*(1-districtGrade(x*span,z*span))||0
+ const u=x*span,v=z*span,first=joinLand(h*(1-districtGrade(u,v)),capeHeight(u,v)),lot=hamletGrade(u,v)
+ return first+(terrace.y/2.8-first)*lot||0
 }
+let line:ReturnType<typeof railGrade>|undefined
+export function homeHeight(x:number,z:number){
+ return (line??=railGrade(widerGround)).shape(x,z,widerGround(x,z))||0
+}
+// Metres above the sea datum of the sleepers, `s` metres along the loop.
+export const railLevel=(s:number)=>(line??=railGrade(widerGround)).profile(s)*2.8
 export const bridge=(x:number,z:number)=>Math.abs(x+11.5)<3.5&&Math.abs(z)<.22
 export const footY=(x:number,z:number,natural=false)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):natural?naturalHomeHeight(x,z):homeHeight(x,z)
 // Roots need soil: every grove stands on the lawn, clear of the sand, the wash
 // and the stream bed. Indices still pick the species in grovePlanting.
-export const groves=[[10.83,-3.08],[11.62,-2.29],[10,1],[12.81,3],[9.57,5.3],[6,11],[-6.17,8.7],[-9,7],[-10.28,3.95],[-8.7,-.79],[-6,-8],[7,-8]] as const
+export const groves=[[10.51,-2.77],[11.23,-2.06],[10,1],[11.85,2.77],[9.33,4.9],[6.76,10.44],[-6.17,8.54],[-8.12,6.36],[-9.33,3.95],[-7.88,-.48],[-5,-7.6],[5.45,-8.22]] as const
 // The habitat seed once sampled around these first positions, and saved forage
 // slots still count in that order. Only seeding may read them; nothing grows here.
 export const seededGroves=[[11,-7],[13,-4],[10,1],[13,4],[9,8],[6,11],[-7,11],[-9,7],[-14,5],[-15,-3],[-6,-8],[7,-8]] as const

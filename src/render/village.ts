@@ -15,11 +15,12 @@ import {nearGardenLane,homeLots} from '../world/community.ts'
 import {span} from '../world/harbor.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
-import {houses,trees,places} from '../world/walk.ts'
+import {trees,places} from '../world/walk.ts'
 import {addFacadeHardware} from './facade-hardware.ts'
 import {gardenWalk} from './garden-walk.ts'
 import {litGlass} from './window-glow.ts'
 import {joiner,slope} from './house-kit.ts'
+import {homeSites} from '../world/homestead/sites.ts'
 
 // Curtains gathered to each side of the pane, tied a little below the middle.
 function drape(side:number){
@@ -106,7 +107,7 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
 export function village(scene:T.Scene,orchard:T.Group[]=[]){
  const root=group(scene)
  const grain=new T.SphereGeometry(1,5,3)
- for(const x of houses)cottage(root,x)
+ for(const h of homeSites.slice(0,2))cottage(root,h.x/span,h.z/span)
  for(const [x,z] of trees){
   const g=group(scene,x,0,z)
   orchard.push(g)

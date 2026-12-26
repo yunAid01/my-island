@@ -1,4 +1,3 @@
-import {expansionGround} from './island-rail/expansion.ts'
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
 import {quayGround} from './harbor-town/quay.ts'
@@ -11,7 +10,11 @@ import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
-import {footY} from './home.ts'
+import {footY,homeHeight} from './home.ts'
+import {capeGap} from './homestead/capes.ts'
+import {homeSolid} from './homestead/sites.ts'
+import {roadDeck} from './homestead/roads.ts'
+import {railFloor} from './island-rail/footing.ts'
 
 import {span,rise,harbor,onPier} from './harbor.ts'
 export {span,rise}
@@ -35,11 +38,14 @@ function skyFloor(x:number,z:number,seed:number){
 }
 export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=false,exactWalking=false){
  const span=spanFor(id)
- const plank=deck(id,seed,wx,wz)
+ const plank=deck(id,seed,wx,wz,naturalHome)
  if(plank!==null)return plank
  const basin=depthAt(id,wx,wz)
  if(basin)return basin.shallow?basin.y-.24:null
  if(id==='home'&&Math.abs(wx-exhibit.x)<3.32&&Math.abs(wz-exhibit.z)<2.48)return null
+ // The line runs across the head of the pier.
+ const track=id==='home'&&!naturalHome?railFloor(wx,wz):undefined
+ if(track!==undefined)return track
  const dock=harbor(id,seed)
  if(onPier(dock,wx,wz))return dock.y
  if(id==='home'){
@@ -61,7 +67,17 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(id==='home'&&occupied(wx,wz))return null
  const x=wx/span,z=wz/span
  if(id==='deep')return Math.hypot(x,z)<11.6?height(id,x,z,seed)*rise:null
- if(id==='home')return valid(x,z,exactWalking)?footY(x,z,naturalHome)*rise:null
+ if(id==='home'){
+  if(naturalHome)return valid(x,z,false,true)?footY(x,z,true)*rise:null
+  const planks=roadDeck(wx,wz)
+  if(planks!==undefined)return planks
+  if(homeSolid(wx,wz))return null
+  if(valid(x,z,exactWalking))return footY(x,z)*rise
+  // The capes and the sandbar are walkable down to the wash.
+  if(capeGap(wx,wz)<-3)return null
+  const h=homeHeight(x,z)
+  return h>-.53?h*rise:null
+ }
  if(id==='sky'){
   const floor=skyFloor(x,z,seed)
   return floor===null?null:floor*rise
@@ -79,8 +95,7 @@ export function landing(id:Region,seed:number,guestRow=false){
 }
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
 // Actual walking alone uses the measured trunk footprint.
-export function walkingGround(id:Region,seed:number,x:number,z:number){const added=id==='home'?expansionGround(x,z):undefined
- return added===undefined?ground(id,seed,x,z,false,true):added}
+export function walkingGround(id:Region,seed:number,x:number,z:number){return ground(id,seed,x,z,false,true)}
 export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false){
  const speed=(id==='home'&&waterparkSwimming(x,z)?2.6:5.6)*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
  const nx=x+dx*speed,nz=z+dz*speed

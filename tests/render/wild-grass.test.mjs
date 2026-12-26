@@ -16,7 +16,7 @@ import {village} from '../../src/render/village.ts'
 import {barbecueReserved} from '../../src/world/barbecue.ts'
 import {tailorReserved} from '../../src/world/tailor-shop.ts'
 import {nurseryReserved} from '../../src/world/boksul-yard.ts'
-import {groves,homeHeight} from '../../src/world/home.ts'
+import {groves,homeHeight} from '../../src/world/home.ts';import {capeTrees} from '../../src/world/homestead/cape-trees.ts'
 
 test('four Blender silhouettes reuse exactly the existing groves, separate from harvest trees',()=>{
  const scene=new Scene(),m=new Matrix4(),anchors=[]
@@ -47,7 +47,7 @@ test('four Blender silhouettes reuse exactly the existing groves, separate from 
   }
  }
  // Instance matrices are single precision.
- assert.deepEqual(anchors.sort(),groves.map(p=>p.map(Math.fround)).sort())
+ assert.deepEqual(anchors.sort(),[...groves,...capeTrees.map(p=>[p.x/span,p.z/span])].map(p=>p.map(Math.fround)).sort())
  tick(5)
 })
 

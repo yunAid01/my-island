@@ -11,20 +11,23 @@ export function tunnelMouth(seed=5){
  face.bezierCurveTo(-2.9,4.9,-1.4,5.55,0,5.6);face.bezierCurveTo(1.5,5.5,2.95,4.8,3.35,3.4);face.lineTo(3.5,-.3)
  const half=wide/2;face.lineTo(half,-.3);face.lineTo(half,high-half);face.absarc(0,high-half,half,0,Math.PI,false);face.lineTo(-half,-.3);face.closePath();cut(k,rock[1]!,face,-1.1,1,.02)
  // A dark throat, deep enough to hide the train as it leaves.
- const throat=new T.CylinderGeometry(wide/2,wide/2,5,24,1,true,Math.PI/2,Math.PI);throat.rotateX(Math.PI/2);throat.scale(-1,1,1)
- k.put(throat,0x2b2733,0,high-wide/2,-3.4,undefined,0);throat.dispose()
- for(const s of [-1,1])k.box(0x2b2733,s*(wide/2+.05),1.1,-3.4,.1,2.9,5)
- k.box(0x17151d,0,2,-5.9,3.5,4.6,.1);k.box(0x2b2733,0,-.32,-3.4,3.4,.06,5)
+ // Passengers see the brick barrel behind it instead.
+ const throat=new T.CylinderGeometry(wide/2,wide/2,4,24,1,true,Math.PI/2,Math.PI);throat.rotateX(Math.PI/2);throat.scale(-1,1,1)
+ const dark=railJoiner(seed)
+ dark.put(throat,0x2b2733,0,high-wide/2,-2.9,undefined,0);throat.dispose()
+ for(const s of [-1,1])dark.box(0x2b2733,s*(wide/2+.05),1.1,-2.9,.1,2.9,4)
+ dark.box(0x17151d,0,1.9,-4.9,3.3,4.4,.1);dark.box(0x2b2733,0,-.32,-2.9,3.4,.06,4)
  // Dressed arch stones round the opening, then rough rubble climbing outward.
  const r=wide/2,spring=high-r,n=13
  for(const s of [-1,1])for(let j=0;j<5;j++)k.box(rock[(j+s+4)%3]!,s*(r+.24+(j%2)*.05),spring*(j+.5)/5,.02,.5+(j%2)*.12,spring/5-.03,.5,undefined,.07)
  for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI,key=i===6;k.box(key?0xe5d9bf:rock[i%3]!,Math.cos(a)*(r+(key?.32:.25)),spring+Math.sin(a)*(r+(key?.32:.25)),key?.08:.02,key?.72:.54,Math.PI*(r+.25)/n-.02,key?.62:.5,{rz:a},.07)}
- for(let i=0;i<46;i++){
-  const t=i/45,a=Math.PI*(1.08-1.16*t),out=2.55+.85*k.roll(),x=Math.cos(a)*out*1.12,y=Math.max(.1,spring*.72+Math.sin(a)*out*1.16),s=.42+.42*k.roll()
+ // The second row lies behind the first, over the crown of the brick barrel.
+ for(let i=0;i<74;i++){
+  const back=i>45,t=back?(i-46)/27:i/45,a=Math.PI*(1.08-1.16*t),out=back?2.35+.3*k.roll():2.55+.85*k.roll(),x=Math.cos(a)*out*1.12,y=Math.max(.1,spring*.72+Math.sin(a)*out*1.16),s=(back?.7:.42)+.42*k.roll()
   const g=new T.IcosahedronGeometry(1,1),p=g.getAttribute('position')
   for(let j=0;j<p.count;j++){const f=.86+.2*Math.sin(p.getX(j)*4+i)*Math.cos(p.getY(j)*3-i);p.setXYZ(j,p.getX(j)*f,p.getY(j)*f,p.getZ(j)*f)}
-  g.computeVertexNormals();g.scale(s*1.15,s*.85,s);k.put(g,rock[i%4]!,x,y,-.35-.35*k.roll(),{ry:k.roll()*6,rz:k.roll()},.06,(_,m)=>m.y>.55?1.12:1);g.dispose()
-  if(i%3===0)for(let j=0;j<3;j++)k.ball(mossy[(i+j)%3]!,x+(j-1)*s*.42,y+s*(.55-.16*Math.abs(j-1)),-.25+.12*j,s*.5,s*.34,s*.48,{rz:(1-j)*.5})
+  g.computeVertexNormals();g.scale(s*1.15,s*.85,s);k.put(g,rock[i%4]!,x,y,back?-1.5-1.5*k.roll():-.35-.35*k.roll(),{ry:k.roll()*6,rz:k.roll()},.06,(_,m)=>m.y>.55?1.12:1);g.dispose()
+  if(!back&&i%3===0)for(let j=0;j<3;j++)k.ball(mossy[(i+j)%3]!,x+(j-1)*s*.42,y+s*(.55-.16*Math.abs(j-1)),-.25+.12*j,s*.5,s*.34,s*.48,{rz:(1-j)*.5})
  }
  // Ivy hangs over the arch, each leaf on a stem that starts in the moss.
  for(const [x,l] of [[-1.35,1.1],[-.95,.62],[.75,.55],[1.2,.95],[1.62,1.5]] as const){
@@ -38,6 +41,6 @@ export function tunnelMouth(seed=5){
   k.cone(iron,s*2.32,2.86,.66,.17,.14);k.box(iron,s*2.32,2.44,.66,.22,.04,.22);k.pole(brass,s*2.32,2.95,.66,.03,.06);glow.box(s*2.32,2.62,.66,.17,.3,.17)
   k.box(darkOak,s*1.95,.16,.55,.5,.3,.5)
  }
- root.add(k.bake('tunnel-stone'));glow.light(root)
+ root.add(k.bake('tunnel-stone'),dark.bake('tunnel-dark'));glow.light(root)
  return root
 }

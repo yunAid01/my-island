@@ -20,6 +20,7 @@ import {petSparkles} from './pet-sparkle.ts'
 import {openSewingRoom} from './pet-model.ts'
 import {aquariumRoom,type AquariumLink} from './harbor-town/aquarium-room.ts'
 import {harborTown} from './harbor-town/index.ts'
+import {wideIsland} from './island-wide/index.ts'
 import {petClothes} from '../world/pet-clothes.ts'
 import type {ShopScene} from './shop-goods.ts'
 
@@ -39,7 +40,7 @@ export function newTown(ctx:Context){
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
- const harbor=harborTown(ctx.home)
+ const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
  let digging:ReturnType<typeof mining>|undefined
  const figures=keepers.map(k=>{const s=town[k.key],x=s.x+k.dx,z=s.z+k.dz,at=group(ctx.home,x/span,(ground('home',0,x,z)??0)/rise+k.y/rise,z/span);at.scale.set(1/span,1/rise,1/span);at.name='shop-keeper-'+k.key;return {...k,x,z,at,figure:undefined as ReturnType<typeof animalFigure>|undefined}})
  const hello=(key:TownKey)=>{const k=keepers.find(k=>k.key===key)!,n=visits.get(key)??0;visits.set(key,n+1);return k.hello[n%k.hello.length]!}
@@ -52,7 +53,7 @@ export function newTown(ctx:Context){
   }
   return s
  }
- return {scene,open:()=>shares.open()||gear.open()||rack.open(),
+ return {scene,ride:wide.ride,open:()=>shares.open()||gear.open()||rack.open(),
   desk:{
    exchange:(item:string)=>{shares.show(item==='keeper'?hello('exchange'):undefined)},
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},
@@ -61,10 +62,10 @@ export function newTown(ctx:Context){
    ,aquarium:(item:string)=>{if(item==='touch')return '말랑말랑! 불가사리가 손가락을 꼭 잡았어.';if(item==='main')ctx.tank.tour();else ctx.tank.open()}
   } satisfies Record<TownKey,(item:string)=>string|void>,
   // One building a frame as it loads, then only the keepers move.
-  tick(t:number,p:{x:number,z:number},actor:Actor){
-   digging?.leave(actor)
+  tick(t:number,p:{x:number,y:number,z:number},actor:Actor,seconds=t){
+   digging?.leave(actor);wide.tick(t,seconds,p)
    const next=waiting.shift();if(next){townFront(ctx.home,next);return}
-   if(harbor.build())return
+   if(wide.build()||harbor.build())return
    harbor.tick(t,p)
    let sculpting=false
    figures.forEach((k,i)=>{

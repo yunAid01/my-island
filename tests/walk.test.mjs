@@ -14,8 +14,9 @@ test('walk speed is capped and diagonal inputs normalized',()=>{
  const p=step(0,2,1,1,1)
  assert.ok(Math.abs(Math.hypot(p.x,p.z-2)-.2)<1e-6)
 })
-test('coast and houses block movement',()=>{
- assert.equal(valid(-4,-4),false)
+test('the first shore blocks movement and the old house plots are open lawn',()=>{
+ assert.equal(valid(-4,-4),true)
+ assert.equal(valid(-4,-4,false,true),false,'seeded flowers still count round the first walls')
  for(let i=0;i<360;i++){
    const a=i*Math.PI/180,r=coast(a)
    assert.equal(valid(Math.cos(a)*r,Math.sin(a)*r),false)

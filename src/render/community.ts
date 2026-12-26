@@ -13,8 +13,7 @@ import {islandCalendar} from '../world/life-calendar.js'
 import type {Voice} from './travel-dialogue.ts'
 import {monster} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
-import {windowSpill} from './window-glow.ts'
-import {neighborCottage} from './neighbor-cottage.ts'
+import {cottageLot} from './cottage-lot.ts'
 import {rareAnimal} from './rare.ts'
 import * as T from 'three'
 import {group,box,batch} from './toys.ts'
@@ -42,13 +41,8 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
    const x=p.x,z=p.z-1.45
-   const y=ground(id,seed,x,z)
-   if(y!==null&&id==='home'){
-    const lot=group(houses,x/span,y/rise,z/span)
-    lot.scale.set(1/span,1.41/rise,1/span)
-    neighborCottage(lot,i)
-    windowSpill(spills,x/span,(y+.05)/rise,(z+3.05)/span,4.6/span,3.7/span)
-   }else if(id!=='home'){
+   if(id==='home')cottageLot(houses,spills,seed,i,x,z)
+   else{
     const {high,low}=foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)

@@ -1,9 +1,10 @@
 import {ground} from '../../journey.ts'
-import {homeLots} from '../../community.ts'
+import {seededLots} from '../../community.ts'
 
-// Each porch opens onto the same garden path used by the village geometry.
-const addresses=['서쪽 초록 지붕','서쪽 빨간 지붕','동쪽 청록 지붕','동쪽 분홍 지붕','서쪽 연두 지붕']
-export const lanes=homeLots.map(([x,z],i)=>({
+// Everyone spends the day along the garden path by the plaza, where the four
+// players meet, and goes home to the harbour or a cape.
+const addresses=['부두 옆 초록 지붕','부두 옆 빨간 지붕','부두 옆 청록 지붕','북서쪽 분홍 지붕','북동쪽 연두 지붕']
+export const lanes=seededLots.map(([x,z],i)=>({
  place:addresses[i]!,x,z:z+4.33,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i
 }))
 type Lane=typeof lanes[number]

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {shops,storeBlocked,marketLane} from '../src/world/high-street.ts'
 import {tailorCenter,tailorSpot,tailorBlocked} from '../src/world/tailor-shop.ts'
+import {campfireBlocked,fireSite} from '../src/world/homestead/campfire.ts'
 import {ground} from '../src/world/journey.ts'
 import {nearStage,stageBlocked} from '../src/world/concert.ts'
 import {nearMeadow} from '../src/world/meadow.ts'
@@ -10,11 +11,11 @@ import {route} from '../src/world/footpath.ts'
 import {freeGround} from '../src/world/village-decor.ts'
 import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
 
-test('all three market shops form a row with an open south-facing public street',()=>{
+test('the shops stand round the north square, and the old street is an open lane west',()=>{
  const sites=[shops[1],shops[0],tailorCenter]
- assert.equal(new Set(sites.map(s=>s.z)).size,1)
+ for(const s of sites)assert.ok(Math.hypot(s.x-fireSite.x,s.z-fireSite.z)<27&&s.z<-20)
  assert.ok(sites.every((s,i)=>!i||s.x-sites[i-1].x>=7.5))
- const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z)
+ const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!campfireBlocked(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z)
  for(let x=marketLane.left+.5;x<=marketLane.right-.5;x+=.5){
   assert.ok(pass(x,marketLane.z),`street ${x}`)
   assert.ok(!freeGround(Math.round(x),Math.round(marketLane.z)))
@@ -23,7 +24,7 @@ test('all three market shops form a row with an open south-facing public street'
   assert.equal(ground('home',0,site.x+x,site.z+z),0)
   assert.ok(!nearStage(site.x+x,site.z+z)&&!nearOrchard(site.x+x,site.z+z))
  }
- for(const goal of [shops[0].door,shops[1].door,tailorSpot])assert.ok(route({x:marketLane.right-.5,z:marketLane.z},goal,pass).length)
+ for(const goal of [shops[0].door,shops[1].door,tailorSpot])assert.ok(route({x:0,z:-16},goal,pass).length)
 })
 test('nursery has separate safety pads and an open central arrival path',()=>{
  assert.equal(nurseryLayout.zones.length,3)

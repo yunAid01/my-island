@@ -1,6 +1,7 @@
 import {weatherAge,sandStrength} from './island-weather.ts'
 import {spanFor} from './scale.ts'
-import {yardOffset} from './yard.ts'
+import {homeSites} from './homestead/sites.ts'
+import {hamletLots} from './homestead/hamlet.ts'
 import {residents as families} from './neighbors.ts'
 import {ids,type Region} from './terrain.ts'
 import {harbor} from './harbor.ts'
@@ -24,10 +25,13 @@ export function residentName(id:Region,index:number){
 // World units. The local lane runs past the front doors, then bends uphill.
 // Keep the resident order stable for post, friendship and room ownership.
 export const streetZ=-5.75
-// The second house sits up a garden spur. The orchard and pond remain clear.
 const eastZ=-6.92
-export const homeLots=[[-7.45,streetZ],[-13.7,-14],[7.45,eastZ],[15.5,eastZ],[-20.91,streetZ]] as const
-export const gardenSpur=[[homeLots[1][0],streetZ+4.33],[homeLots[1][0],homeLots[1][1]+4.33]] as const
+// Three neighbours by the harbour, then the homes of 효선 and 혜린.
+export const homeLots:readonly (readonly [number,number])[]=[...hamletLots,...homeSites.slice(2).map(h=>[h.x,h.z] as const)]
+// Saved flowers and mushrooms were counted round these first addresses.
+export const seededLots=[[-7.45,streetZ],[-13.7,-14],[7.45,eastZ],[15.5,eastZ],[-20.91,streetZ]] as const
+// The old lanes now lead up to the shops on the north square.
+const yardOffset=24.5
 export function gardenLane(side:number){
  const curb=(side>0?eastZ:streetZ)+4.33
  // Sweep around the east pond. The west bend passes outside the fifth cottage.
@@ -38,7 +42,7 @@ export function gardenLane(side:number){
   [side*yardOffset,-12.63],[side*yardOffset,-21.08]] as const
 }
 // Distances in metres. Share one outline between the walk, grass and furniture.
-const gardenEdges=[gardenLane(-1),gardenLane(1),gardenSpur].flatMap(line=>{
+const gardenEdges=[gardenLane(-1),gardenLane(1)].flatMap(line=>{
  return line.slice(1).map(([u,v],i)=>{
   const [x,z]=line[i]!,dx=u-x,dz=v-z
   return {x,z,dx,dz,length2:dx*dx+dz*dz}

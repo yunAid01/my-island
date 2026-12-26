@@ -1,5 +1,6 @@
 import {atelierMesh} from '../../atelier.ts'
 import * as T from 'three'
+import {homeAngle} from '../../../world/homestead/sites.ts'
 import {homeLots} from '../../../world/community.ts'
 import {mainRole,residents} from '../../../world/residents/roster/neighbors.ts'
 import {mainHomes} from '../../../world/main-homes.ts'
@@ -101,12 +102,14 @@ export function neighborCottage(lot:T.Group,i:number){
  const role=mainRole(id),rose=role===2,lime=role===3
  const roof=role?mainHomes[role]!.roof:roofById.get(id)
  const cabin=cottage(lot,0,0,roof,rose?roseFinish:lime?limeFinish:undefined,i)
- cabin.rotation.y=x<0?.15:-.15
+ cabin.rotation.y=role?homeAngle(x):x<0?.15:-.15
  doorSign(cabin,name,role)
  if(rose)rosePorch(cabin)
  if(lime)siruBalcony(cabin)
  // Walk from the rotated threshold to the lane in level world space.
- const stones=rose?[0xe489a4,0xffc6d2]:lime?[0x9db966,0xe6edbc]:[0xe6b488,0xf4d4ac]
+ // The big homes have a road of their own.
+ if(role)return cabin
+ const stones=[0xe6b488,0xf4d4ac]
  for(let j=0;j<5;j++){
   const step=box(lot,stones[j%2]!,-Math.sign(x)*(.27-.057*j),
    .006,1.928+.445*j,1.05-.054*j,.038,.405)

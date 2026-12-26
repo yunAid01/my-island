@@ -1,9 +1,11 @@
+import {chooseYards} from '../world/yard.ts'
 // Legacy and new-world caches must never share profile or room keys.
 export const worldNames:string[]=['윤꾸익','박꾸익','효선','혜린']
 let prefix='',guest=false
 let world='kkuik'
 export function selectGuestStorage(role:number,id='kkuik'){
  guest=role===2||role===3
+ chooseYards(guest)
  world=id==='gang-park-park-min'||id==='hyoseon-hyerin'?id:'kkuik'
  const names=world==='gang-park-park-min'?['강','박 1','박 2','민']:world==='hyoseon-hyerin'?['효선','혜린','박']:['윤꾸익','박꾸익','효선','혜린']
  worldNames.splice(0,worldNames.length,...names)

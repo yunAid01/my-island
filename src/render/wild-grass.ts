@@ -13,7 +13,7 @@ import {tailorReserved} from '../world/tailor-shop.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
 import {fields} from '../world/fields.ts'
 import {span,rise} from '../world/harbor.ts'
-import {bridge,coastGap} from '../world/home.ts'
+import {bridge,coastGap,groves} from '../world/home.ts'
 import {nearMeadow} from '../world/meadow.ts'
 import {nearOrchard} from '../world/orchard.ts'
 import {height} from '../world/terrain.ts'
@@ -108,7 +108,7 @@ function free(u:number,v:number){
  if(a<13&&v< -7.9&&poolRadius(u,v)<1.32)return false
  if(Math.hypot(x,z-2)<7.4||Math.hypot(x,z+10)<3.7||a<4.2&&z>52)return false
  if(z> -2&&z<59&&Math.abs(u-.55*Math.sin(v/1.5))<.62)return false
- if(Math.abs(a-4*span)<5.9&&Math.abs(z+4*span)<7.4||Math.hypot(x-5.35*span,z+4*span)<6)return false
+ if(groves.some(([p,q])=>Math.hypot(p*span-x,q*span-z)<1.4)||Math.hypot(x-5.35*span,z+4*span)<6)return false
  if(constructionReserved(x,z,1)||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
  if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||nearGardenLane(x,z,2.05))return false
  if(fields.some(f=>Math.abs(x-f.x)<4.6&&Math.abs(z-f.z)<4.95))return false

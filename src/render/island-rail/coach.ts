@@ -3,11 +3,10 @@ import type {Joiner} from '../house-kit.ts'
 import {brass,cream,darkOak,hoop,iron,oak,panes,vault,type Panes,railJoiner} from './parts.ts'
 import {axle} from './running-gear.ts'
 
-export const coachLength=5.9,coachFloor=.86
+import {coachFloor,coachSeats} from '../../world/island-rail/seats.ts'
+export {coachFloor,coachSeats}
+export const coachLength=5.9
 const half=1.08,ends=2.62
-// Two bays of facing benches. These heads are wide, so one friend to a bench
-// and the four of them fill a coach. `y` is the top of the cushion.
-export const coachSeats=[-1.98,-.62,.62,1.98].map((z,i)=>({x:0,y:coachFloor+.36,z,yaw:i%2?Math.PI:0}))
 function bench(k:Joiner,z:number,back:number,cloth:number){
  k.box(oak,0,coachFloor+.27,z,1.86,.07,.46);k.box(cloth,0,coachFloor+.33,z,1.78,.07,.42)
  for(const s of [-1,1]){k.box(darkOak,s*.78,coachFloor+.13,z,.08,.26,.38);k.box(darkOak,s*.86,coachFloor+.56,z+back*.24,.07,.66,.08,{rx:back*.12})}

@@ -8,7 +8,7 @@ const bends:readonly Spot[]=[
  [37.8,-58.5],[32,-66.5],[20,-71.5],[0,-73.5],[-20,-72],[-34,-67],[-44,-60],[-49.4,-53]
 ]
 // A closed smooth curve through the bends, sampled about every metre.
-export const railLoop:readonly Spot[]=(()=>{
+const curve:readonly Spot[]=(()=>{
  const out:Spot[]=[],n=bends.length,at=(i:number)=>bends[(i+n)%n]!
  for(let i=0;i<n;i++){
   const [a,b,c,d]=[at(i-1),at(i),at(i+1),at(i+2)],steps=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1]))
@@ -19,9 +19,37 @@ export const railLoop:readonly Spot[]=(()=>{
  }
  return out
 })()
+// A platform needs a straight edge. The curve is eased onto its own tangent
+// in front of every stop, and is back on the old line two coaches further on.
+const rests=([[-54.6,52.3],[48.9,47.4],[-48,-55.2],[44.6,-47.9],[15.2,80.4]] as const).map(([x,z])=>{
+ let i=0
+ curve.forEach(([a,b],k)=>{if(Math.hypot(a-x,b-z)<Math.hypot(curve[i]![0]-x,curve[i]![1]-z))i=k})
+ return i
+})
+// Straighten a little, even out the bends that leaves behind, and again.
+export const railLoop:readonly Spot[]=(()=>{
+ const n=curve.length,wrap=(k:number)=>(k%n+n)%n
+ let line=curve
+ for(let pass=0;pass<40;pass++){
+  const last=line,next:Spot[]=pass?last.map((_,k)=>{
+   let x=0,z=0
+   for(let j=-3;j<=3;j++){const q=last[wrap(k+j)]!;x+=q[0]/7;z+=q[1]/7}
+   return [x,z]
+  }):[...last]
+  for(const i of rests){
+   const [a,b]=next[wrap(i-6)]!,[c,d]=next[wrap(i+6)]!,l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l,[mx,mz]=next[i]!,x0=(a+c+mx)/3,z0=(b+d+mz)/3
+   for(let j=-10;j<=10;j++){
+    const k=wrap(i+j),[x,z]=next[k]!,s=(x-x0)*u+(z-z0)*v,w=Math.min(1,(11-Math.abs(j))/5)*.8
+    next[k]=[x+(x0+s*u-x)*w,z+(z0+s*v-z)*w]
+   }
+  }
+  line=next
+ }
+ return line
+})()
 export type StopId='sunset'|'breakfast'|'lantern'|'sparkle'|'gather'
 export const railStops:readonly {id:StopId,name:string,at:Spot}[]=[
- {id:'sunset',name:'노을멍역',at:[-59.5,48]},{id:'breakfast',name:'아침먹고역',at:[50.2,45.4]},
- {id:'lantern',name:'깜깜끝역',at:[-49.8,-52]},{id:'sparkle',name:'반짝돌역',at:[45,-47.6]},{id:'gather',name:'다모여역',at:[12,81.5]}
+ {id:'sunset',name:'노을멍역',at:[-54.6,52.3]},{id:'breakfast',name:'아침먹고역',at:[48.9,47.4]},
+ {id:'lantern',name:'깜깜끝역',at:[-48,-55.2]},{id:'sparkle',name:'반짝돌역',at:[44.6,-47.9]},{id:'gather',name:'다모여역',at:[15.2,80.4]}
 ]
-export const railCrossings:readonly Spot[]=[[-63.4,40],[55.8,39.9],[-50.9,-44],[51.3,-41.2],[-56,0],[-.3,83.2],[-25.2,70.1]]
+export const railCrossings:readonly Spot[]=[[-61.57,39.42],[56.3,40.54],[-49.82,-43.94],[51.28,-41.18],[-56.23,-.08],[-.14,81.6],[-25.17,70.06]]

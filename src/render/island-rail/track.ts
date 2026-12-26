@@ -2,7 +2,9 @@ import * as T from 'three'
 import {darkOak,iron,steel} from './parts.ts'
 
 export type RailPoint=readonly [x:number,y:number,z:number]
-export const gauge=.6,railTop=.34
+import {railTop} from '../../world/island-rail/seats.ts'
+export {railTop}
+export const gauge=.6
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.92}),metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35})
 paint.name='rail-bed';metal.name='rail-steel'
 type Edge=readonly (readonly [x:number,y:number,color:number])[]

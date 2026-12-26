@@ -17,6 +17,7 @@ import {recipes,nearYard,type YardKind,type Placement} from './yard.ts'
 import {fields} from './fields.ts'
 import {nearOrchard} from './orchard.ts'
 import {nearMeadow} from './meadow.ts'
+import {wideReserved} from './homestead/reserved.ts'
 import {nearStage} from './concert.ts'
 import {homeLots,nearGardenLane} from './community.ts'
 import {ground,span} from './journey.ts'
@@ -75,7 +76,7 @@ function reserved(x:number,z:number){
  const a=Math.abs(x)
  return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
   bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
-  (Math.abs(a-4*span)<5&&Math.abs(z+4*span)<6.5)||
+  wideReserved(x,z,.6)||
   constructionReserved(x,z)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||
   fields.some(f=>Math.abs(x-f.x)<4&&Math.abs(z-f.z)<4.3)||

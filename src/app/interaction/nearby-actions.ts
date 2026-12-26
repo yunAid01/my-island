@@ -49,7 +49,8 @@ type Frame={
 export function nearbyActions({aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown,gifts}:Context){
  return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
-  const shortcut=unavailable||onWaterpark?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
+  const ride=id==='home'?newTown.ready()?.ride:undefined,riding=!!ride?.riding()
+  const shortcut=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
   quick.hidden=!shortcut
   if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
   const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
@@ -73,6 +74,8 @@ export function nearbyActions({aquariums,studio,angler,away,school,walks,rides,d
   const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:waterparkSlideAt(p.position.x,p.position.z)!.name+' 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
   let action=unavailable?undefined:onWaterpark?(waterparkAction??boatAction):
    siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??(id==='home'?gifts.ready()?.nearby(p.position.x,p.position.z):undefined)??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??(id==='home'?aquariums.nearby(p.position.x,p.position.z):undefined)??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+  const platform=unavailable?undefined:ride?.nearby(p.position.x,p.position.z,()=>{reset();rides.dismount();fun.clear()})
+  if(riding||platform)action=platform
   const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}

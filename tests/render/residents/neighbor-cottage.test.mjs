@@ -7,11 +7,11 @@ import {neighborCottage} from '../../../src/render/residents/home/neighbor-cotta
 
 test('the five porch addresses match their roofs and only Hyoseon has the rose cottage',()=>{
  const expected={
-  kang:['서쪽 초록 지붕',0x429858],
-  'park-pup':['서쪽 빨간 지붕',0xde4135],
-  min:['동쪽 청록 지붕',0x56afb8],
-  hyoseon:['동쪽 분홍 지붕',0xf34d90],
-  hyerin:['서쪽 연두 지붕',0x9bd746]
+  kang:['부두 옆 초록 지붕',0x429858],
+  'park-pup':['부두 옆 빨간 지붕',0xde4135],
+  min:['부두 옆 청록 지붕',0x56afb8],
+  hyoseon:['북서쪽 분홍 지붕',0xf34d90],
+  hyerin:['북동쪽 연두 지붕',0x9bd746]
  }
  for(const [i,looks] of residents.entries()){
   const {id}=looks[0],rose=id==='hyoseon'
@@ -32,7 +32,8 @@ test('the five porch addresses match their roofs and only Hyoseon has the rose c
   assert.equal(!!house.getObjectByName('rose-belfry'),rose)
   assert.equal(!!house.getObjectByName('siru-balcony'),id==='hyerin')
   assert.equal(parts.some(m=>m.geometry.name==='roseHeart'),rose)
-  assert.equal(lot.children.filter(m=>m.isMesh).length,5)
-  assert.equal(house.rotation.y,lanes[i].x<0?.15:-.15)
+  // The two big homes have a paved road instead of stepping stones.
+  assert.equal(lot.children.filter(m=>m.isMesh).length,i<3?5:0)
+  assert.equal(house.rotation.y,[.15,.15,.15,.16,-.16][i])
  }
 })

@@ -4,11 +4,13 @@ import {habitatLimit} from './forage-save.js'
 import {nearOrchard} from './orchard.ts'
 import {nearMeadow} from './meadow.ts'
 import {historicalStage} from './concert.ts'
-import {nearYard} from './yard.ts'
-import {settle} from './community.ts'
+import {seededLots,settle} from './community.ts'
 import {ground} from './journey.ts'
 import {harbor} from './harbor.ts'
 import type {Region} from './terrain.ts'
+
+const firstLots=seededLots.map(([x,z])=>({x,z:z+1.45}))
+const firstYards=(x:number,z:number)=>Math.abs(Math.abs(x)-24.5)<8.75&&Math.abs(z+16.4)<4.4
 
 export const kinds={
  home:['분홍 열매','토끼','참새','데이지','클로버','버섯'],
@@ -31,7 +33,7 @@ export function habitat(id:Region,seed:number){
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
  let state=seed+493
  const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
- const lots=settle(id,seed).residents
+ const lots:readonly {x:number,z:number}[]=id==='home'?firstLots:settle(id,seed).residents
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)
  for(let i=0;i<4600&&result.length<(id==='home'?habitatLimit:272);i++){
@@ -52,7 +54,7 @@ export function habitat(id:Region,seed:number){
  // Thin after placement, so every remaining plant and critter keeps its seeded location.
  const counts=[0,0,0,0,0,0]
  return result.filter(p=>{
-  if(id==='home'&&(nearYard(p.x,p.z)||
+  if(id==='home'&&(firstYards(p.x,p.z)||
    fields.some(f=>Math.abs(p.x-f.x)<3.6&&Math.abs(p.z-f.z)<3.95)||
    nearMeadow(p.x,p.z)||nearOrchard(p.x,p.z)||historicalStage(p.x,p.z)||
    Math.abs(p.x+7.6)<3.5&&Math.abs(p.z-12.8)<2.8||
