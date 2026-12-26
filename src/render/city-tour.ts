@@ -32,7 +32,7 @@ export function cityTour(ctx:CityOptions){
  const free=()=>mode==='city'&&!paused()?world:undefined
  function say(who:string,line:string,hold=9){hud.who.textContent=who;hud.line.textContent=line;talkBox.hidden=false;said={...point};sayUntil=elapsed+hold}
  const acts={
-  heli(){const w=free();if(!w)return;if(w.flight.active)w.flight.returnToPad();else if(w.flight.board(point,w.play.stars,!!w.play.riding)){point={...cityHelipad};reset()}},
+  heli(){const w=free();if(!w)return;if(w.flight.active)w.flight.returnToPad();else if(w.flight.board(point,w.play.stars,!!w.play.riding)){point={...cityHelipad};w.play.halt();reset()}},
   car(){
    const w=free();if(!w||w.flight.active)return
    const c=w.play.riding?w.play.exit():w.play.enter(point)
@@ -77,7 +77,7 @@ export function cityTour(ctx:CityOptions){
  function enter(){
   if(!canBoardCity()||open())return
   world??=cityScene();point=travelArrivalPoint(cityEntry,ctx.role(),cityClear);yaw=Math.PI;elapsed=started=0
-  world.play.reset();world.flight.reset();hud.card.hidden=true
+  world.play.reset();world.play.halt();world.flight.reset();hud.card.hidden=true
   mode='outbound';root.hidden=false;document.body.classList.add('city-playing');ctx.reset();reset()
  }
  function finish(){mode='idle';root.hidden=true;hud.card.hidden=true;document.body.classList.remove('city-playing');ctx.reset();reset();ctx.leave()}

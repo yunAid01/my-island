@@ -44,6 +44,7 @@ export class CityPlay{
  // Feet push off the ground too: a run is reached, and stopped, within what
  // shoes can grip, and a wall takes the speed away.
  private stride={x:0,z:0}
+ halt(){this.stride={x:0,z:0}}
  walk(p:Point,dx:number,dz:number,dt:number){
   const to=this.pace(p,dx,dz,dt),t=stepTime(dt)
   if(t)this.stride={x:(to.x-p.x)/t/5.6,z:(to.z-p.z)/t/5.6}
@@ -60,7 +61,7 @@ export class CityPlay{
  enter(p:Point){
   if(this.riding)return
   const c=this.nearCar(p);if(!c)return
-  this.riding=c.id;this.stride={x:0,z:0};Object.assign(c,still)
+  this.riding=c.id;this.halt();Object.assign(c,still)
   this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' 옆 단추로 일을 시작해요.')
   return {x:c.x,z:c.z}
  }
