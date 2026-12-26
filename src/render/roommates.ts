@@ -12,6 +12,8 @@ import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
 import {peerMotion} from '../world/social/peer-motion.ts'
 import {selectedWorld} from './island-storage.ts'
+import {siruLook} from '../world/pet-looks.ts'
+import {siruWorn} from './siru-rail.ts'
 import {siruOwner} from '../world/travel-pet-visitors.ts'
 import {travelPetFollowers} from './travel-pet-follow.ts'
 
@@ -115,8 +117,8 @@ export function roommates(){
   if(residentDog)residentDog.visible=!activeHyerin
   let followers=followerScenes.get(view.scene)
   if(!followers){followers=travelPetFollowers(view.scene,.65);followerScenes.set(view.scene,followers)}
-  const owners=peers.filter(p=>siruOwner(world,p.role)).map(p=>({root:actors.get(p.role)!.root,pets:[{role:p.role,id:'siru' as const,look:'base' as const}]}))
-  if(designated)owners.push({root:view.actor,pets:[{role:localRole!,id:'siru',look:'base'}]})
+  const owners=peers.filter(p=>siruOwner(world,p.role)).map(p=>({root:actors.get(p.role)!.root,pets:[{role:p.role,id:'siru' as const,look:siruLook(p.siru)}]}))
+  if(designated)owners.push({root:view.actor,pets:[{role:localRole!,id:'siru',look:siruWorn()}]})
   followers.walk(owners,dt,t,view.clear)
   setZoom(lens,view.focus||!peers.length?1:Math.max(.1,Math.min(zoom,lens.zoom+dt*.65)))
   return peers.map(p=>p.role).join(',')

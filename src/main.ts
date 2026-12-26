@@ -106,7 +106,7 @@ import {islandKeyboard,type InteractionAction} from './app/input/island-keyboard
 import {galaxy} from './render/galaxy.ts'
 import {airtime} from './world/moon.ts'
 import {petTeams} from './render/pet-teams.ts'
-import {rosters,wearPetClothes} from './world/pet-looks.ts'
+import {wearPetClothes} from './world/pet-looks.ts';import {siruOwner} from './world/travel-pet-visitors.ts'
 import {petMirror} from './render/pet-mirror.ts'
 import {contactShade} from './render/daylight.ts'
 import {community} from './render/community.ts'
@@ -143,7 +143,7 @@ function picnic(){reset();rides.dismount();bbq.open()}
 const mounts=players.map(actor=>mount(actor))
 players[0].root.position.set(-.86,0,1.6)
 players[1].root.position.set(.86,0,1.6)
-const companions=petTeams(scene,profile)
+const companions=petTeams(scene,profile,()=>siruOwner(worldId,live?role:seatRole(active)))
 const {pets,teams}=companions
 const footprints=players.map(actor=>contactShade(actor.root,1.65))
 for(const pet of pets)contactShade(pet.root,1.3)()
@@ -344,7 +344,7 @@ const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
-const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>rosters[active],wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.closets[active].current(id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
+const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.current(active,id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),

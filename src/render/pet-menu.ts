@@ -1,19 +1,19 @@
 import * as T from 'three'
 import {buyPetClothes,buyPetTrail,petClothes,petShort,petTrails,rubies,usePetTrail} from '../world/pet-clothes.ts'
 import {buyCharm,charms,equipCharm,isCharm,type CharmId} from '../world/pet-shop.ts'
-import {caresFor,petNames,rackOf,shopLook,type PetId,type WornLook} from '../world/pet-looks.ts'
+import {caresFor,petNames,rackOf,shopLook,type DressId,type WornLook} from '../world/pet-looks.ts'
 import {seasonOf,seasons} from '../world/season-clothes.ts'
 import {crops,type Settlement} from '../world/settlement.ts'
 import {contactShade} from './daylight.ts'
 import {showPetCharm} from './pet-charm.ts'
-import {petModel} from './pet-model.ts'
+import {companionModel} from './travel-pet-follow.ts'
 import {studioLight,type petPictures} from './pet-pictures.ts'
 import {petSparkles} from './pet-sparkle.ts'
 import {previewStage} from './preview-stage.ts'
 import {style} from './pet-menu/style.ts'
 
 const num=(n:number)=>n.toLocaleString('ko-KR')
-export type PetFamily={pets:()=>readonly PetId[],wear:(id:PetId,n?:number)=>boolean,current:(id:PetId)=>WornLook,refresh:()=>void}
+export type PetFamily={pets:()=>readonly DressId[],wear:(id:DressId,n?:number)=>boolean,current:(id:DressId)=>WornLook,refresh:()=>void}
 type Context={state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,family:PetFamily}
 const gems=petClothes.findIndex(o=>o.ruby),lines=['어서 와! 오늘은 누구 옷을 고를까?','한 벌이면 친구들 모두 돌려 입을 수 있어.','루비는 광산에서 아주 가끔 나온대.']
 // A look is a set (its number), a trail behind the paws or a charm at the neck.
@@ -28,14 +28,14 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  <div class="deal"><div role="status"><b></b><p></p><div class="cost"></div></div><button data-deal></button></div>`
  document.body.append(panel)
  const get=<E extends HTMLElement>(s:string)=>panel.querySelector<E>(s)!,shelf=get('.shelf'),friends=get('.friends'),deal=get<HTMLButtonElement>('[data-deal]')
- let tab=0,pick:Pick|undefined,pet:PetId='boksul',visits=0,message='',frame=0,drawn=-1
+ let tab=0,pick:Pick|undefined,pet:DressId='boksul',visits=0,message='',frame=0,drawn=-1
  // ---- the mirror: one turntable with the chosen friend
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,20),table=new T.Group(),models=new Map<PetId,ReturnType<typeof petModel>>();scene.add(table)
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,20),table=new T.Group(),models=new Map<DressId,ReturnType<typeof companionModel>>();scene.add(table)
  const glitter=petSparkles(scene)
  let stage:ReturnType<typeof previewStage>|undefined,turned=0
  function mirror(){
   const look:WornLook=pick?.kind==='set'?`shop-${pick.n}`:ctx.family.current(pet)
-  let m=models.get(pet);if(!m){m=petModel(scene,pet);contactShade(m.root,1.2)();models.set(pet,m)}
+  let m=models.get(pet);if(!m){m=companionModel(scene,pet);contactShade(m.root,1.2)();models.set(pet,m)}
   if(table.children[0]!==m.root){for(const [id,o] of models)if(id!==pet)o.dress('base');table.clear();table.add(m.root)}
   m.dress(look);showPetCharm(m.root,pick?.kind==='charm'?pick.n:rackOf(ctx.state()).jewels?.[pet]);return m
  }
@@ -49,15 +49,15 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
    if(queue){const b=queue.closest<HTMLElement>('button')!,n=Number(b.dataset.n);queue.replaceWith(b.dataset.kind==='set'?pictures.outfit(n):b.dataset.kind==='trail'?pictures.trail(n):pictures.charm(n as CharmId))}
    if(ms-last<30)return
    const dt=Math.min(.06,(ms-last)/1000);last=ms;turned+=dt
-   const m=mirror(),trail=pick?.kind==='trail',tall=pet==='dragon'
+   const m=mirror(),trail=pick?.kind==='trail',tall=pet==='dragon'||pet==='siru'
    if(!held)table.rotation.y=trail?turned*.9:-.3+.45*Math.sin(turned*.6)
    m.root.position.set(trail?.34:0,0,0);m.root.rotation.y=trail?Math.PI:0
    m.move(ms*.001,trail?dt*.7:0,dt)
    if(trail)glitter.leave(pick!.n,[m.root],dt,true)
    glitter.tick(dt)
-   const half=trail?1.12:tall?1.02:.9
+   const half=trail?1.12:pet==='siru'?1.24:tall?1.02:.9
    camera.left=-half;camera.right=half;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()
-   camera.position.set(0,2.6,8);camera.lookAt(0,tall?.92:.78,0);stage!.render(scene,camera)
+   camera.position.set(0,2.6,8);camera.lookAt(0,pet==='siru'?1:tall?.92:.78,0);stage!.render(scene,camera)
   }
   frame=requestAnimationFrame(step)
  }
@@ -117,7 +117,8 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   if(kind==='set'){
    if(rack.owned.includes(n)){const off=shopLook(ctx.family.current(pet))===n;message=ctx.family.wear(pet,off?undefined:n)?off?'원래 모습으로 돌아왔어.':petNames[pet]+', 정말 잘 어울려!':'지금은 갈아입힐 수 없어.'}
    else if(!buyPetClothes(s,n)){ctx.save();ctx.family.wear(pet,n);message='고마워! '+petNames[pet]+'한테 바로 입혀 줬어.'}
-  }else if(isCharm(n)){
+  }else if(isCharm(n)&&pet==='siru')message='시루는 옷만 갈아입을래. 목걸이는 다른 친구에게!'
+  else if(isCharm(n)){
    const seat=caresFor(0,pet)&&ctx.family.pets().includes('boksul')?0:1,off=rack.jewels?.[pet]===n,had=rack.owned.includes(n)
    if(!had&&!buyCharm(s,n)||!equipCharm(s,seat,pet,off?-1:n))message='지금은 걸 수 없어.'
    else{ctx.save();ctx.family.refresh();message=off?'목걸이를 빼 뒀어.':petNames[pet]+' 목에서 반짝이네!'}

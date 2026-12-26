@@ -78,7 +78,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     if(id!==undefined&&(typeof id!=='string'||!/^[-\w]{1,64}$/.test(id)))return
     if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
     const previous=current(packet.role)
-    if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair);return}
+    if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair,packet.siru);return}
     if(m.payload.event==='pose'){
      const next=readPose(packet,role,privateRoom)
      if(!next)return
