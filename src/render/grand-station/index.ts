@@ -11,9 +11,9 @@ import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
 
 // 꾸익역: the grand terminal on the hill, for the express to the future city.
-export function grandStation(home:T.Object3D){
+export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number}=station){
  if(!canBoardCity())return {tick(){}}
- const g=group(home,station.x/span,highlandLevel/rise,station.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal'
+ const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';g.rotation.y=site.yaw??0
  // Each part is baked by itself, so none of them is one heavy step.
  const part=(name:string,seed:number,build:(k:ReturnType<typeof joiner>)=>void)=>{const k=joiner(seed);build(k);g.add(k.bake(name))}
  part('station-ground',211,k=>{
@@ -45,7 +45,7 @@ export function grandStation(home:T.Object3D){
  lathePlinths(g)
  return {
   tick(t:number,p:{x:number,z:number}){
-   if(Math.hypot(p.x-station.x,p.z-station.z)>70)return
+   if(Math.hypot(p.x-site.x,p.z-site.z)>70)return
    rings[0]!.rotation.set(Math.PI/2+.16*Math.sin(t*.35),.16*Math.cos(t*.35),0);pearls.rotation.copy(rings[0]!.rotation);pearls.rotateZ(t*.5)
    rings[1]!.rotation.set(Math.PI/2-.2*Math.cos(t*.28),.2*Math.sin(t*.28),0)
    const hour=(Date.now()/3600000+9)%12

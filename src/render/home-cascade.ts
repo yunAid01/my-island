@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {softNormals} from './woodland.ts'
+import {ravine} from './home-ravine.ts'
 import {rise,span} from '../world/harbor.ts'
 import {homeHeight,smooth} from '../world/home.ts'
 
@@ -51,6 +51,7 @@ function curtain(parent:T.Object3D,water:Water,east:boolean){
  geo.setAttribute('current',current)
  const mat=new T.ShaderMaterial({
   uniforms:{...water,scale:{value:east?.36:1}},side:T.DoubleSide,
+  transparent:true,depthWrite:false,forceSinglePass:true,
   vertexShader:`
    uniform float time;
    attribute vec2 current;
@@ -79,12 +80,13 @@ function curtain(parent:T.Object3D,water:Water,east:boolean){
     float plunge=smoothstep(.55,.91,st.y+.19*(lace-.45));
     float strand=smoothstep(.62,.91,.55*fold+.45*glint);
     float streak=smoothstep(.66,.95,glint)*smoothstep(.26,.77,fold+.2*lace);
-    vec3 deep=mix(vec3(.016,.32,.34),vec3(.012,.33,.55),down);
-    vec3 tint=mix(deep,vec3(.104,.771,.85),.78*fold+.21*glint);
-    float foam=plunge+rim*(.47+.55*glint)+.85*strand+.62*streak
+    vec3 deep=mix(vec3(.016,.32,.34),vec3(.027,.36,.45),down);
+    vec3 tint=mix(deep,vec3(.112,.68,.72),.78*fold+.21*glint);
+    float foam=plunge+rim*(.35+.42*glint)+.61*strand+.47*streak
       +crest*(.42+.54*lace)+smoothstep(.77,.99,lace)*.49;
     vec3 c=mix(tint,vec3(.93,1.,1.),clamp(foam,0.,1.));
-    gl_FragColor=vec4(daylight(c,crest+strand),1.);
+    float opacity=mix(.78,.96,clamp(foam+.25*fold,0.,1.));
+    gl_FragColor=vec4(daylight(c,crest+strand),opacity*(1.-.29*rim*(1.-plunge)));
     #include <colorspace_fragment>
    }`
  })
@@ -192,116 +194,6 @@ function spray(parent:T.Object3D,water:Water){
  const drops=new T.Points(geo,mat)
  drops.name='falls-spray';drops.renderOrder=1
  parent.add(drops)
-}
-
-// Hand-placed ledges support the stream where the natural cliff bends away
-// from it. Ring outlines fracture differently through each layer.
-function ravine(parent:T.Object3D){
- const xyz:number[]=[],rgb:number[]=[],faces:number[]=[]
- let state=741
- const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
- function vertex(x:number,y:number,z:number,c:number,shade:number){
-  const index=xyz.length/3
-  xyz.push(x,y,z)
-  new T.Color(c).multiplyScalar(shade).toArray(rgb,rgb.length)
-  return index
- }
- function plants(x:number,y:number,z:number,size:number){
-  for(let i=0;i<13;i++){
-   const a=i*2.4,b=.13+.15*rnd(),u=Math.cos(a)*size,v=Math.sin(a)*size
-   const h=(.16+rnd()*.314)*size,t=i%3===0?0x4b9a45:i%3===1?0x7cbb4d:0x227451
-   const root=vertex(x,y-.06,z,0x215d44,.79)
-   const tip=vertex(x+u*b,y+h*.62,z+v*b,0xc9dc6f,1)
-   const rib=vertex(x+u*b*.5,y+h*.77,z+v*b*.5,t,1.18)
-   for(const s of [-1,1]){
-    const edge=vertex(x+u*b*.48+s*v*.051,y+h*.51,z+v*b*.48-s*u*.051,t,s===1?.83:1.04)
-    faces.push(root,rib,edge,edge,rib,tip)
-   }
-  }
- }
- function rock(x:number,z:number,w:number,d:number,base:number,top:number,moss=false){
-  const n=8,first=xyz.length/3,tilt=(rnd()-.5)*.18
-  const c=[0x786568,0x776a6d,0x8a746c,0x70636a,0x75656b][Math.floor(rnd()*5)]!
-  const corners=Array.from({length:n},(_,i)=>{
-   const a=(i+.25+.39*rnd())*Math.PI*2/n
-   return [Math.sin(a)*(.96+.08*rnd()),Math.cos(a)*(.93+.13*rnd())] as const
-  })
-  const green=rnd()<.4?0x4f913f:0x6b9d47
-  const rings=[[0,.88,.43],[.22,1,.67],[.77,.957,.94],[.93,.869,1.2],[1,.702,1.09]] as const
-  for(const [j,[f,r,k]] of rings.entries()){
-   for(const [i,[u,v]] of corners.entries()){
-    const radial=r*(.982+.058*rnd())
-    const id=vertex(x+w*(u*radial+tilt*f),base+(top-base)*f+.039*u+.026*rnd(),
-     z+d*v*radial,j===4&&moss?green:c,k*(.88+.19*rnd())*(.94+.09*Math.sin((base+(top-base)*f)*9+u*2+v)))
-    if(j){
-     const next=i===n-1?id-n+1:id+1
-     faces.push(id-n,next-n,id,next-n,next,id)
-    }
-   }
-  }
-  const center=vertex(x,top+.057,z,moss?green:c,1.11)
-  for(let j=0;j<n;j++)faces.push(center,first+4*n+j,first+4*n+(j+1)%n)
-  if(moss&&w>.14)plants(x,top+.032,z,Math.min(w*2,.96))
- }
- // Slabs behind both stair steps. Water runs in front of their beveled rims.
- for(let j=-2;j<=2;j++){
-  const x=.445*j
-  rock(x,lip(x)-.521,.404,.658,-.14,2.469+.126*x)
-  rock(x,-12.19,.453,.76,2.03,2.484+.124*x)
- }
- for(const s of [-1,1]){
-  for(let i=0;i<6;i++){
-   const x=s*(1.318+.084*Math.sin(i*2.41)),z=lip(x)-.27-i*.74
-   const h=homeHeight(x,z)
-   rock(x,z,.426,.571,i===0?.09:Math.min(1.81,h-.496),Math.max(h+.34,2.76)+.22*rnd(),i%2===0)
-  }
-  const edge=lip(s*1.16)
-  for(let i=0;i<4;i++){
-   const x=s*(1.34+.403*i),z=edge+.596-.292*i
-   const y=1.33+.5*i+.49*rnd()
-   rock(x,z,.455,.398,-.19,y-.6)
-   rock(x,z-.184,.468,.414,y-.78,y,i%2===0)
-   rock(x,z-.538,.42,.516,1.057,2.75+.38*rnd(),i!==1)
-   rock(x+s*.227,z+.223,.404,.328,-.12,.33+.96*rnd(),i%2===1)
-  }
-  for(let i=0;i<8;i++){
-   const a=.04+i*.169
-   rock(s*1.352*Math.cos(a),-9.21+.802*Math.sin(a),.106+.092*rnd(),.103+.03*rnd(),-.067,.164+.16*rnd(),i===2||i===5)
-  }
- }
- rock(.521,-10.145,.19,.398,.11,2.737,true)
- rock(.526,-9.733,.194,.235,.06,1.42)
- rock(.471,-9.608,.152,.217,-.05,.722,true)
- rock(-.978,-9.688,.312,.289,-.05,.459,true)
- rock(.948,-9.245,.247,.16,-.071,.48)
- rock(-1.14,-9.412,.209,.197,-.082,.34)
- rock(.499,-12.73,.221,.673,2.094,3.51,true)
- rock(.512,-13.239,.18,.48,2.344,4.445)
- rock(-1.224,-12.247,.355,.651,1.903,3.78)
- rock(-.439,-8.456,.174,.139,-.076,.235)
- rock(.533,-8.425,.18,.142,-.073,.151)
- rock(-1.786,-12.849,.681,.561,1.716,3.546,true)
- rock(1.788,-12.203,.637,.653,1.654,4.031,true)
- rock(2.247,-12.459,.578,.488,2.116,3.47)
- rock(-1.315,-13.714,.682,.414,3.024,4.238)
- rock(-.399,-14.18,.647,.465,3.869,4.751,true)
- rock(.62,-14.12,.682,.565,3.81,4.942,true)
- rock(1.438,-13.87,.626,.479,3.96,4.789)
- // Low wet stones stitch the jagged rim into the grass.
- for(let i=0;i<23;i++){
-  const a=i*.286,u=Math.sin(a),v=Math.cos(a)
-  if(v<0||Math.abs(u)<.41)continue
-  rock(u*1.407,-9.189+v*.838,.051+.116*rnd(),.074+.054*rnd(),-.046,.133+.081*rnd())
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- geo.setIndex(faces);softNormals(geo)
- const m=new T.Mesh(geo,new T.MeshStandardMaterial({
-  vertexColors:true,roughness:.9,side:T.DoubleSide,shadowSide:T.BackSide
- }))
- m.name='falls-banks';m.castShadow=m.receiveShadow=true
- parent.add(m)
 }
 
 export function homeCascade(parent:T.Object3D,time:{value:number},sky:{tint:T.Color,glow:T.Color}){

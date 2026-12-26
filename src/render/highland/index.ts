@@ -1,8 +1,10 @@
 import * as T from 'three'
-import {highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
-import {descentRailGap,parkLanes} from '../../world/homestead/hill-park.ts'
+import {highlandCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
+import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
+import {parkLanes} from '../../world/homestead/hill-park.ts'
+import {dkrcFlags} from './dkrc-flags.ts'
+import {northCliffConnectors} from './cliff-connectors.ts'
 import {hillPicnic,shoreDescent} from './picnic.ts'
-import {crossing} from '../../world/homestead/lighthouse.ts'
 import {districtLane} from '../../world/harbor-district.ts'
 import {stationReserved} from '../../world/city.ts'
 import {rise,span} from '../../world/harbor.ts'
@@ -34,8 +36,10 @@ function flight(k:Joiner,root:T.Group){
  wallSign(root,'하늘 언덕 · 꾸익역',2.9,.56,x,4.18,bottom+.14,['#fff8ec','#b9814f','#7a4a2c'])
 }
 // Flagstones laid by hand from the top step past the terminal to the sea bridge.
-function trail(k:Joiner){
- for(const lane of [...highlandLanes.slice(1),...parkLanes])lane.slice(1).forEach(([u,v],i)=>{
+type Lane=readonly (readonly [number,number])[]
+export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boolean}
+function trail(k:Joiner,extra:readonly Lane[]=[]){
+ for(const lane of [...highlandLanes.slice(1),...parkLanes,...extra])lane.slice(1).forEach(([u,v],i)=>{
   const [a,b]=lane[i]!,l=Math.hypot(u-a,v-b),n=Math.ceil(l/.82),ry=Math.atan2(u-a,v-b),cx=Math.cos(ry),sx=-Math.sin(ry)
   for(let j=0;j<n;j++){
    const t=(j+.5)/n,x=a+(u-a)*t,z=b+(v-b)*t
@@ -46,32 +50,45 @@ function trail(k:Joiner){
   }
  })
 }
-// A low white rail keeps everyone a step away from the cliff.
+// Preserve the original rims elsewhere; the north cliff matches the stone stair.
 function rim(k:Joiner){
- const edge=(a:number):[number,number]=>{const c=Math.cos(a),s=Math.sin(a);let near=20,far=92;for(let i=0;i<18;i++){const r=(near+far)/2;if(highlandOutside(c*r,-109+s*r)<-.55)near=r;else far=r}return [c*near,-109+s*near]}
- let last=edge(.62),count=0
- for(let i=1;i<=760;i++){
-  const a=.62-i/760*(Math.PI*2-1.24-.0)+0,p=edge(a);if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
-  const [u,v]=last,l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v);last=p
-  if(descentRailGap(u,v)||descentRailGap(p[0],p[1])||Math.max(v,p[1])>-73&&Math.abs(u)<37||u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
-  k.pole(white,u,highlandLevel+.45,v,.085,.95,undefined);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
-  k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{for(const y of [.4,.74])k.box(white,0,y,0,.05,.09,l)})
+ let count=0
+ const posts=new Set<string>()
+ for(const {from:[u,v],to:p,north} of highlandCliffGuards){
+  const l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v)
+  if(!north){
+   k.pole(white,u,highlandLevel+.45,v,.085,.95);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
+   k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{for(const y of [.4,.74])k.box(white,0,y,0,.05,.09,l)})
+   continue
+  }
+  for(const [x,z] of [[u,v],p]){
+   const key=x+':'+z;if(posts.has(key))continue;posts.add(key)
+   k.box(0xa8a497,x,highlandLevel+.18,z,.42,.45,.42,undefined,.05)
+   k.box(0xc4beb0,x,highlandLevel+.42,z,.47,.13,.47,undefined,.04)
+   k.box(0xa46943,x,highlandLevel+.72,z,.17,.61,.17)
+   k.box(0xc18b57,x,highlandLevel+1.04,z,.24,.13,.24)
+  }
+  k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{
+   k.box(0xa46943,0,1.04,0,.14,.13,l)
+   k.box(0x5d645b,0,.52,0,.07,.07,l)
+   for(const t of [-.25,0,.25])k.pole(0x5d645b,0,.77,t*l,.035,.49)
+  })
  }
 }
-function greenery(root:T.Group){
+function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>false){
  const garden=group(root)
  const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,highlandLevel,z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
  highlandTrees.forEach(([x,z],i)=>put('apple',x,z,1.05+.25*Math.sin(i*2.3)))
  // Flowers in loose drifts over the lawn, thicker beside the way.
  let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
- for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!stationReserved(u,v)&&!districtLane(u,v,1.9))put('posy',u,v,.8+.4*roll())}}
+ for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!extraReserved(u,v)&&!districtLane(u,v,1.9))put('posy',u,v,.8+.4*roll())}}
  batch(garden)
 }
-export function openHill(home:T.Object3D){
+export function openHill(home:T.Object3D,preview?:HillPreview){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
- flight(k,root);trail(k);rim(k);hillPicnic(k,highlandLevel);shoreDescent(k)
+ flight(k,root);trail(k,preview?.lanes);rim(k);northCliffConnectors(k);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
- root.add(k.bake('hill-stone'));greenery(root)
+ root.add(k.bake('hill-stone'));greenery(root,preview?.reserved)
 }

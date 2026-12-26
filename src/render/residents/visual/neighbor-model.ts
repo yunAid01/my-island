@@ -1,5 +1,5 @@
 import {guestInk} from '../../guest-ink.ts'
-import * as T from 'three'
+import * as T from 'three'; import {roundPosterior} from '../../posterior-head.ts'
 import {mainRole,type Neighbor} from '../../../world/residents/roster/neighbors.ts'
 import {registerTaste} from '../../expression.ts'
 import {group} from '../../toys.ts'
@@ -187,7 +187,7 @@ export function hairPart(head:T.Group,spec:Pick<Neighbor,'hair'|'hairColor'|'pro
    h.bead(c,s*.742,-.954,.252,.083,.111,.082)
   }
  }
- const mesh=h.mesh(head,'neighbor-hair')
+ const mesh=h.mesh(head,'neighbor-hair');roundPosterior(mesh.geometry)
  // Only the hanging ends bend. Preserve the hairline, ears and hat sockets.
  if(wave||hair==='long'||hair==='pony'||hair==='braid'||hair==='bob'){
   const geo=mesh.geometry,pos=geo.getAttribute('position')
@@ -269,7 +269,7 @@ export function portraitParts(head:T.Group,spec:Neighbor){
  skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],
   [-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],[.04,.679,.562],[.183,.67,.55],
   [.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
- const face=skull.mesh(head,'neighbor-face')
+ const face=skull.mesh(head,'neighbor-face');roundPosterior(face.geometry)
  registerTaste(face,blink,()=>expression(spec,true,true))
  const hair=hairPart(head,spec)
  return {face,hair,open,blink,speech}

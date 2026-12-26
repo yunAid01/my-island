@@ -1,6 +1,6 @@
 import type {Joiner} from '../house-kit.ts'
-import {coastDescent,descentY,parkBenches,parkTables} from '../../world/homestead/hill-park.ts'
-const stone=[0xe4d8be,0xd7c9b1,0xece3d4],oak=0xb67c4c,cream=0xfff3d8,green=0x779e72
+import {parkBenches,parkTables} from '../../world/homestead/hill-park.ts'
+const oak=0xb67c4c,cream=0xfff3d8,green=0x779e72
 export function hillPicnic(k:Joiner,level:number){
  for(const [i,[x,z]] of parkTables.entries()){
   // Low checkered picnic blanket, basket and shared wooden table.
@@ -19,16 +19,4 @@ export function hillPicnic(k:Joiner,level:number){
   for(const u of [-.85,.85])k.box(green,x+u,level+.78,z-.33,.08,.65,.08)
  }
 }
-export function shoreDescent(k:Joiner){
- const {x,half,top,end}=coastDescent,n=34,run=(top-end)/n,rx=-Math.atan2(descentY(top)-descentY(end),top-end)
- for(let i=0;i<n;i++){
-  const z=top-(i+.5)*run,y=descentY(z)
-  for(const side of [-1,0,1])k.box(stone[(i+side+3)%3]!,x+side*1.18,y+.045,z,1.12,.085,run+.02,{rx},.018)
- }
- for(const side of [-1,1]){
-  const u=x+side*(half+.12)
-  for(let i=0;i<=10;i++){const z=top-(top-end)*i/10,y=descentY(z);k.pole(cream,u,y+.43,z,.065,.86);k.ball(cream,u,y+.9,z,.09)}
-  for(const h of [.44,.73])k.tube(oak,.045,[[u,descentY(top)+h,top],[u,descentY(end)+h,end]],7)
- }
- // The landing faces unblocked open water; no rail across the fishing edge.
-}
+export {shoreDescent} from './shore-stairs.ts'

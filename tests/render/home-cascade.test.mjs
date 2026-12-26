@@ -97,3 +97,28 @@ test('hill navigation covers visible banks and water but leaves the actual meado
   assert.equal(highlandBlocked(x,z),wanted,'collision '+x+','+z)
  }
 })
+
+test('carved outcrop feet reach the meadow and maintain the same batched draw and face count',()=>{
+ const root=new Group()
+ homeCascade(root,{value:1},{tint:new Color(),glow:new Color()})
+ const banks=root.getObjectByName('falls-banks')
+ assert.equal(banks.geometry.index.count/3,8576)
+ assert.equal(root.children.length,5)
+ const positions=banks.geometry.attributes.position
+ const q=new Vector3()
+ // The three crest blocks used to hang entirely above the meadow.
+ for(const [x,z] of [[-.399,-14.18],[.62,-14.12],[1.438,-13.87]]){
+  let reaches=false
+  for(let i=0;i<positions.count;i++){
+   q.fromBufferAttribute(positions,i)
+   if(Math.hypot(q.x-x,q.z-z)<.56&&q.y<=homeHeight(x,z)-.04)reaches=true
+  }
+  assert.ok(reaches,'rooted crest '+x+','+z)
+ }
+ for(const id of ['falls-main','falls-east']){
+  const water=root.getObjectByName(id).material
+  assert.equal(water.transparent,true)
+  assert.equal(water.depthWrite,false)
+  assert.equal(water.forceSinglePass,true)
+ }
+})

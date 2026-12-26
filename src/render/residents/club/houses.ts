@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {allHomes,type HomeId} from '../../../world/residents/club/homes.ts'
+import {currentAllHomes,clubHomes,type HomeId} from '../../../world/residents/club/homes.ts'
 import {archWindow,lamps} from '../../grand-station/kit.ts'
 import {slope,type Joiner} from '../../house-kit.ts'
 import {placed} from '../../market-square/index.ts'
@@ -8,6 +8,10 @@ import {litGlass} from '../../window-glow.ts'
 
 import {friendHouses} from '../couple/houses.ts'
 import {seoyeonHouse} from './seoyeon-house.ts'
+import {hillHome,hillHamletMode} from '../../../world/residents/club/hill-hamlet.ts'
+import {highlandLevel} from '../../../world/homestead/highland.ts'
+import {rise} from '../../../world/harbor.ts'
+import {hillTaeyoungHouse,hillHamletGround} from './hill-hamlet-view.ts'
 
 const white=0xfff8ec,glow=0xffe6ae
 export function glass(k:Joiner,g:T.Group,trim:number,x:number,y:number,z:number,w:number,h:number){
@@ -84,4 +88,17 @@ const houses:Record<HomeId,(k:Joiner,g:T.Group)=>void>={
  },
  seoyeon:seoyeonHouse,...friendHouses
 }
-export function clubHouses(home:T.Object3D){for(const h of allHomes)placed(home,h,'club-home-'+h.id,311+h.id.length,houses[h.id])}
+export function clubHouses(home:T.Object3D){
+ const pilot=hillHamletMode()
+ for(const h of currentAllHomes()){
+  if(pilot&&h.id==='taeyoung'){hillTaeyoungHouse(home);continue}
+  const g=placed(home,h,'club-home-'+h.id,311+h.id.length,houses[h.id])
+  if(pilot&&hillHome(h.id))g.position.y=highlandLevel/rise
+ }
+ if(!pilot)return
+ hillHamletGround(home)
+ // The former NPC house locations are low, walkable green stepping pads.
+ for(const h of clubHomes.filter(p=>hillHome(p.id)))placed(home,h,'club-green-'+h.id,611+h.id.length,k=>{
+  for(let i=0;i<5;i++)k.box([0xe6d9bd,0xd8c6a8][i%2]!,.15*Math.sin(i),.025,-1.3+i*.67,.75,.05,.57,{ry:.05*Math.sin(i*2)},.04)
+ })
+}

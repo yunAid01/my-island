@@ -1,3 +1,4 @@
+import {playMenuDocument} from '../helpers/play-menu-dom.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {playMenu} from '../../src/render/play-menu.ts'
@@ -9,15 +10,12 @@ function harness(t,role,online,zone='ice'){
  const doc=globalThis.document,storage=globalThis.localStorage
  selectGuestStorage(role)
  t.after(()=>{globalThis.document=doc;globalThis.localStorage=storage;selectGuestStorage(0)})
- const choices={},section={append(b){choices[b.dataset.game]=b}}
- const menu={open:false,close(){this.open=false},showModal(){this.open=true},
-  querySelector(name){return name==='section'?section:{}}}
- globalThis.document={body:{append(){}},querySelector(){return {before(){}}},
-  createElement(name){return name==='dialog'?menu:{dataset:{},style:{},insertAdjacentHTML(_,html){this.innerHTML=html+(this.innerHTML??'')}}}}
+ const choices={}
+ globalThis.document=playMenuDocument(choices)
  const values=new Map()
  globalThis.localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}
  let time=10,blocked=false
- const actors=[0,1,2,3].map(()=>({root:{position:{x:0,y:0,z:0},rotation:{},visible:true},
+ const actors=[0,1,2,3].map(()=>({root:{position:{x:0,y:0,z:0},rotation:{},visible:true,getObjectByName(){}},
   play(game,world,age,hit){this.game=game;this.hit=hit}}))
  const active=()=>role%2,now=()=>time,players=actors.slice(role&2,(role&2)+2)
  const fun=playMenu(players,active,now,()=>true,()=>{},()=>{},online,()=>zone==='home')

@@ -6,11 +6,12 @@ import {contactShade} from '../../daylight.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 import {everydayAct} from './everyday-act.ts'
+import type {GroupRunPhase} from '../../../world/residents/club/group-run.ts'
 import {residentCanRest} from '../../../world/residents/life/resident-rail.ts'
 
 type Rig=ReturnType<typeof neighborModel>
-type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number}
-type Life={name:string,at:(seconds:number)=>Now,place:(stop:number)=>string,
+type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number,groupRun?:GroupRunPhase}
+type Life={sharedClock?:boolean,name:string,at:(seconds:number)=>Now,place:(stop:number)=>string,
  lines:(now:Now,hour:number)=>readonly string[],act:(rig:Rig,now:Now,t:number,near:boolean,talking:boolean)=>void}
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
 // Somebody drawn like the first five, but living only by the clock. Built when
@@ -28,12 +29,14 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
  }
  const open=()=>mine&&chat.open()
  function tick(p:T.Vector3,visible:boolean,t:number,size=1){
-  const dt=t-last,smooth=last>=0&&dt>0&&dt<=.3,talking=open()
+  const dt=t-last,smooth=last>=0&&dt>0&&dt<=.3;let talking=open()
   last=t
   if(talking&&(!visible||size<1))chat.close()
   // While the talk lasts the walk waits, and afterwards it hurries a little.
   behind=talking&&smooth?behind+dt:smooth?Math.max(0,behind-dt*.35):talking?behind:0
-  at=life.at(t-behind)
+  at=life.at(life.sharedClock?t:t-behind)
+  const teamBusy=!!at.groupRun&&at.groupRun!=='pause'
+  if(life.sharedClock&&talking&&(teamBusy||at.speed>.05)){chat.close();talking=false}
   const far=Math.hypot(p.x-at.x,p.z-at.z)
   if(!visible||far>46||!size){if(rig)rig.root.visible=false;return}
   const r=model(),{root}=r,near=far<2.85||size<1,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
@@ -43,13 +46,13 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
   if(!talking)everydayAct(r,at.kind,t,5,false)
   life.act(r,at,t,near,talking)
-  if(!near||talking||size<1||!residentCanRest(at.x,at.z))return
+  if(!near||talking||size<1||teamBusy||life.sharedClock&&at.speed>.05||!residentCanRest(at.x,at.z))return
   return {far,label:life.name+' · 이야기 나누기',run:()=>greet(face)}
  }
  function finder(leave:()=>void,walkTo:Walk){
   const go=document.createElement('button')
   go.type='button';go.className='visitBotta visitSister'
-  go.textContent=life.name+' 만나러 가기 · '+(at.speed?'이동 중':life.place(at.stop))
+  go.disabled=!!at.groupRun&&at.groupRun!=='pause';go.textContent=life.name+' 만나러 가기 · '+(go.disabled?'단체 러닝 중':at.speed?'이동 중':life.place(at.stop))
   go.onclick=()=>{const {x,z,yaw}=at;leave();walkTo(x+1.4*Math.sin(yaw),z+1.4*Math.cos(yaw),()=>{})}
   return go
  }

@@ -1,0 +1,20 @@
+# Annotated north-hill hamlet — isolated local preview
+
+The owner's annotated map is authoritative: the large northeast red rectangle is Tae-young's house/yard, the smaller south-central red oval is Beomjin and Seoyeon's cottages, and the west yellow area is the future relocated express station. The map uses actual `projection('home')` (logical canvas x=180+.94·worldX, z=168+.94·worldZ); the supplied screenshot was calibrated using the known main home positions. The following geometry supersedes the earlier surveyed **west** fifth-lot concept; that older park remains public and unchanged.
+
+| Home | Centre | Door | Model and ownership |
+| --- | --- | --- | --- |
+| 태영 | (40,-128) | (40,-123.09) | existing personal house shell at standard scale, warm roof, same house in both preview modes |
+| 범진 | (0,-100) | (0,-96.35) | original DKRC cottage, unchanged resident/cottage identity |
+| 서연 | (11,-100) | (11,-96.35) | original heart cottage, unchanged resident/cottage identity |
+
+The upper-right surveyed yard is x29..54 and z-140..-120; an empty decorative 2×2 bed preview is centred at (32,-136). It is not a functioning farm, fifth player save, or private land claim. The two cottages stand at the north edge of the oval because the southern part contains the stream/cascade. All 2,576 quarter-metre house/farm footprint samples were dry at y6.9 and did not occupy existing routes, rocks or trees. The new stone access lanes have clear centre and ±.85m samples. The three residents keep their existing rigs and IDs, each walking three local stops while the pilot is active. The old NPC house sites become low, walkable green stepping pads, never duplicate buildings. Existing main houses, park furniture and east coastal access x11.2..21.2 / z-138..-168 remain unchanged. The independently proposed rotated west terminal (-50,-100) does not intersect this hamlet; the map screenshot's dashed station marker is a **planning overlay only**, not active station placement.
+
+## Access and save safety
+
+- Only `localhost` / `127.0.0.1`, in solo mode (role -1), with explicit `?hillHamlet=4` or `?hillHamlet=5` may select it. Each mode has its own local prefix `kkuik.pilot.hill-hamlet.<mode>.`. No online player session, real account/DB, hosted role flag or other-world admission is changed.
+- Mode 4 has Tae-young resident NPC in the new house; mode 5 reserves exactly the same building/address for a future member in slot 4, removes the Tae-young NPC and does **not** open a fifth-player editor, sign-in or save. Future trusted membership must explicitly suppress other played-member NPCs too; client query parameters cannot grant that status.
+- `hillHamletConflicts` is a pure preflight of the proposed geometry/yard/path against decor and free-plot entries, returning exact conflicting indexes with no modification. Before any actual world activation use that check for every relevant saved profile plus shared/other-owned structures, confirm current revisions, and leave the old layout until the owner explicitly approves a lossless migration if any conflicts exist. Do not run existing destructive `clearTownGround` as a substitute for approval. No hosted data was read.
+- Actual geometry and residency would require final merged city/stair/rail/terrain and account isolation review. Normal map/render/legacy saved houses are not changed by this disabled pilot.
+
+Focused validation: eight tests including legacy club schedules, unchanged four main houses, exact role/localhost prefix isolation, collision and door routes for three new sites, and non-mutating conflict detection. A local isolated WebGL preview using actual cottage models, projected `paper()` map and newcomer controller passed both modes; exact world positions, one model per house, Tae-young present in mode 4 and absent in mode 5, other two NPCs correct. No full game, actual five-person admission, online ownership, DB data, or production deployment tested. Run `CHROMIUM_PATH=… node tools/hill-hamlet-preview.mjs` to reproduce the stage/map screenshots.

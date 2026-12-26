@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from 'three'; import {roundPosterior} from '../../posterior-head.ts'
 import {across,faceWide,hairLines,unit,up} from './trace.ts'
 
 // Height, half width and half depth: broad cheeks running down to a small chin.
@@ -26,7 +26,7 @@ function surface(rows:readonly (readonly T.Vector3[])[],uv:boolean){
  return geo
 }
 export function skullShape(){
- return surface(skull.map(([y,w,d])=>Array.from({length:sides},(_,i)=>{const a=i*2*Math.PI/sides;return new T.Vector3(w*bend(Math.sin(a)),y,d*bend(Math.cos(a)))})),true)
+ return roundPosterior(surface(skull.map(([y,w,d])=>Array.from({length:sides},(_,i)=>{const a=i*2*Math.PI/sides;return new T.Vector3(w*bend(Math.sin(a)),y,d*bend(Math.cos(a)))})),true))
 }
 // One smooth shell from the hairline over the outline to the back of the head.
 export function hairShape(){
@@ -51,7 +51,7 @@ export function hairShape(){
   const a=j/8*Math.PI/2,k=j===8?0:Math.cos(a)**.62,f=Math.sin(a)**.9
   rows.push(edge.map(e=>new T.Vector3(e.x*k,-.08+(e.y+.08)*k,e.z+(-.62-e.z)*f)))
  }
- const geo=surface(rows,false),pos=geo.getAttribute('position'),sway=new Float32Array(pos.count*3)
+ const geo=roundPosterior(surface(rows,false)),pos=geo.getAttribute('position'),sway=new Float32Array(pos.count*3)
  for(let i=0;i<pos.count;i++){const free=T.MathUtils.smoothstep(-pos.getY(i),.2,.66);sway[3*i]=free*.07;sway[3*i+2]=free*.03*Math.sign(pos.getX(i))}
  geo.morphTargetsRelative=true
  geo.morphAttributes.position=[new T.BufferAttribute(sway,3)]

@@ -3,7 +3,7 @@ import {carve} from './carvings.ts'
 import {guestFace} from './expression.ts'
 import {finishMesh} from './finishes.ts'
 import {shell,tailored} from './tailoring.ts'
-import {patterns} from './patterns.ts'
+import {patterns} from './patterns.ts'; import {roundPosterior} from './posterior-head.ts'
 import {batch,box,group,shape} from './toys.ts'
 
 const cream=0xfff3ce,mint=0x89bba2,ribbon=0xe65332,cocoa=0x694c40
@@ -63,7 +63,7 @@ function locks(flipped:boolean){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- geo.setIndex(ix);geo.computeVertexNormals()
+ geo.setIndex(ix);roundPosterior(geo)
  return geo
 }
 const cuts=[true,false].map(flip=>({front:fringe(flip),back:locks(flip)}))

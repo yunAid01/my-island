@@ -5,7 +5,7 @@ import {folkAct,type Act} from './folk-acts.ts'
 import {villagerMotion} from '../world/villager-motion.ts'
 import {skin,type Build} from './folk-spec.ts'
 import {garment,limb} from './folk-body.ts'
-import {fitHomeBody} from './residents/visual/home-proportions.ts'
+import {fitHomeBody} from './residents/visual/home-proportions.ts'; import {roundPosterior} from './posterior-head.ts'
 import {homeFootWidth,homeAnkle,sturdyShoes} from './residents/visual/sturdy-shoes.ts'
 
 // The body every islander shares: one skeleton, one walk, one way of sitting
@@ -21,7 +21,7 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
  head.scale.set(wide,high,Math.sqrt(wide))
  const skull=sculpture(open)
  skull.rings(skin,[...skullRows],32,skullPower)
- const face=skull.mesh(head,'folk-face')
+ const face=skull.mesh(head,'folk-face');if(sturdy)roundPosterior(face.geometry)
  garment(body,s)
  const pair=[limb(root,body,s,-1),limb(root,body,s,1)]
  const prop=dress(head,body,pair[0]!.hand)

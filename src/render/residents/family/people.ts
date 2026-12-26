@@ -1,5 +1,5 @@
 import {jobPose,type StaffJob} from '../../staff/work-motions.ts'
-import * as T from 'three'
+import * as T from 'three'; import {roundHair} from '../../posterior-head.ts'
 import type {ClerkId} from '../../../world/residents/family/clerks.ts'
 import {folkRig} from '../../folk-rig.ts'
 import type {Build} from '../../folk-spec.ts'
@@ -67,7 +67,7 @@ export function familyModel(parent:T.Object3D,id:ClerkId,busy=true){
  const model=new T.Group(),{build,hair,shell,wear,bring}=people[id],sheet=sheets[id];parent.add(model);model.name='clerk-'+id
  const arms:T.Object3D[]=[]
  const perform=folkRig(model,{...build,head:sheet.head,tone:sheet.tone},id.length*1.9,familyFace(id),(head,body,hand)=>{
-  const k=kit(head,body,hand);wear(k);k.finish()
+  const k=kit(head,body,hand);wear(k);k.finish();roundHair(head)
   // Tailor the clothing, never stretch the rice, flower pot or fish with it.
   for(const o of body.children)if(o instanceof T.Mesh){
    o.scale.set(1.42,1,1.36)
