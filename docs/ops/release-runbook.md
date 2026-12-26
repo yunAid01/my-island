@@ -19,7 +19,7 @@ Vercel 자동 Git 배포는 vercel.json의 브랜치별 deploymentEnabled 설정
 1. `npm run verify:ai`가 통과하면 바로 통합 브랜치에 올린다. 약 2분.
 2. 아래 셋을 동시에 돌린다. 가장 늦은 것이 약 8분을 넘지 않는 것이 목표다.
    - GitHub `verify`(규칙 + 화면 검사 여섯 부분)
-   - Vercel 프리뷰 빌드(2026-12-26 실측 7분)
+   - Vercel 프리뷰 빌드(타입 + 저장·인증·구조 핵심 테스트. 전체 테스트는 GitHub가 맡고, 필요하면 `VERCEL_FULL_TEST=1`)
    - 내 컴퓨터 `node tools/check-all.mjs`(3분 45초)와 바뀐 기능의 전용 화면 검사
 3. 셋 다 통과하면 프리뷰 API를 확인하고 같은 SHA를 병합한다. 운영 공개와 API 확인은 1~2분.
 

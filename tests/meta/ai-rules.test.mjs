@@ -30,8 +30,11 @@ test('local, AI, preview and CI gates run the same checks',()=>{
   assert.ok(ci.split('\n').some(line=>line.trim()==='- run: '+command),'CI: '+name)
   const step={test:'world','test:render':'render'}[name]??name
   assert.ok(ai.includes(`['${step}',`),'verify:ai: '+name)
-  if(name!=='build')assert.match(preview,new RegExp(`for\\(const suite of \\[[^\\]]*'${name}'`),'preview: '+name)
+  if(name!=='build')assert.match(preview,new RegExp(`VERCEL_FULL_TEST==='1'\\?\\[[^\\]]*'${name}'`),'full preview: '+name)
  }
+ // CI holds the whole suite; an ordinary preview still repeats the guarding checks.
+ assert.ok(preview.includes("]:['verify:fast']"))
+ assert.equal(scripts['verify:fast'],'node tools/verify-core.mjs')
 })
 
 test('CI runs every browser part and verify fails unless all of them passed',()=>{

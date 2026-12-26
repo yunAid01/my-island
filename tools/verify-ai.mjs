@@ -16,11 +16,13 @@ if(!Number.isInteger(concurrency)||concurrency<0||concurrency>16)throw new Error
 const steps=[['lint',[npm,'run','lint']],['typecheck',[npm,'run','typecheck']],['world',suites.world,true],
  ['render',suites.render,true],['build',[npm,'run','build']]]
 console.log('Full logs:',logs)
+// Test files load the same modules again and again; keep their compiled form on disk.
+const env={...process.env,NODE_COMPILE_CACHE:process.env.NODE_COMPILE_CACHE??join(local,'node-cache')}
 function run([name,args,test]){
  const file=join(logs,name+'.log'),stream=openSync(file,'w')
  const command=test?['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+join(logs,name+'.spec.log'),...(concurrency?['--test-concurrency='+concurrency]:[]),...args]:args
  return new Promise(done=>{
-  const child=spawn(process.execPath,command,{cwd:root,stdio:['ignore',test?'inherit':stream,stream]})
+  const child=spawn(process.execPath,command,{cwd:root,env,stdio:['ignore',test?'inherit':stream,stream]})
   let ended=false
   const finish=(status,signal,error)=>{
    if(ended)return
@@ -43,7 +45,9 @@ function run([name,args,test]){
   child.on('close',(code,signal)=>finish(code??1,signal))
  })
 }
-// The two test suites each fill the machine, so they take turns; the light
-// steps run beside them. Every step runs and reports even if another fails.
-const heavy=steps.filter(step=>step[2]),light=steps.filter(step=>!step[2])
-await Promise.all([...light.map(run),(async()=>{for(const step of heavy)await run(step)})()])
+// Everything that only reads the source runs at once and reports even if another
+// fails. The build waits, so a broken commit never leaves a fresh bundle behind.
+const build=steps.pop()
+const passed=await Promise.all(steps.map(run))
+if(passed.every(Boolean))await run(build)
+else console.log('build: skipped')

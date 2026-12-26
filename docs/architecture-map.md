@@ -42,7 +42,9 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 ## 검수 루프 (무료 로컬)
 
 - Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 린트 → 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
-- `npm run verify:ai`: 같은 다섯 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
+- `npm run verify:ai`: 같은 다섯 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 린트·타입·두 테스트 묶음은 동시에 돌고, 모두 통과해야 빌드한다. 원래 `npm run verify`는 그대로 유지한다.
+- `npm run verify:fast`: 작업 중 확인용. 타입과 저장·인증·구조 핵심 테스트(`tools/verify-core.mjs`)만 돌리며 push 전 검수를 대신하지 않는다.
+- `npm run ship`: 커밋 확인 → `verify:ai` → 현재 작업 브랜치 일반 push. `-- --dry-run`은 보내지 않고, `-- --merge-main`은 통합 브랜치에서 CI가 통과한 SHA만 운영으로 fast-forward한다. 프리뷰 화면과 API는 그 전에 직접 확인한다.
 - `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 27% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
 - Bundle budget exception #48 (owner approved 2026-12-26): original baseline unchanged, +27% cap for this integrated release after measured raw 4,509,548 B (+26.25%) / gzip 2,147,702 B (+25.31%); the 10% warning remains. Future increases require separate approval. This is not a billing change.
 - `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
