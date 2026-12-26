@@ -1,9 +1,9 @@
-import type {YardKind} from '../world/yard.ts'
+import type {DecorKind} from '../world/village-decor.ts'
 import {propPhoto} from './prop-photo.ts'
 
 export type MenuState={
- miles:number,items:{kind:YardKind,name:string,location:string}[],selected:number,
- shop:{kind:YardKind,name:string,price:number}[],turn:number,x:number,z:number,error:string,message:string
+ miles:number,items:{kind:DecorKind,name:string,location:string}[],selected:number,
+ shop:{kind:DecorKind,name:string,price:number}[],turn:number,x:number,z:number,error:string,message:string
 }
 
 const css=`

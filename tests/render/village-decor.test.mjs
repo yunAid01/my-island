@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {villageView} from '../../src/render/village-decor.ts'
+import {villageView} from '../../src/render/village-view.ts'
 import {rise,span} from '../../src/world/harbor.ts'
 
 test('village props batch both owners and a reversible draft in world units',()=>{

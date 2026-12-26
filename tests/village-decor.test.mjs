@@ -49,12 +49,12 @@ test('reject untrusted decor and failed purchases without resetting other progre
  assert.equal(s.miles,999)
  assert.ok(validDecor(s.decor))
 })
-test('profile saves all eleven styles, friends see placements only, guests receive no inventory',async()=>{
+test('profile saves all fifteen styles, friends see placements only, guests receive no inventory',async()=>{
  const cache=new Map(),store={getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v)}
  const p=await openProfile(1,null,store,()=>{})
  const s=p.state.home
  s.miles=2000
- assert.equal(decorShop.length,11)
+ assert.equal(decorShop.length,15)
  for(let i=0;i<decorShop.length;i++)assert.equal(buyDecor(s,i),'')
  changeDecor(s,0,[8,17,0])
  assert.ok(validProfile(p.state,1))
@@ -66,4 +66,9 @@ test('profile saves all eleven styles, friends see placements only, guests recei
  const sent={...pose,decor:s.decor.slice(0,1)}
  assert.ok(readPose(sent,0))
  assert.equal(publicPose(sent).decor,undefined)
+})
+test('one barrel of each kind per person, never shared through the live pose',()=>{
+ const s=settlement(null),tub=decorShop.findIndex(o=>o.kind==='fishtub');s.miles=1000
+ assert.equal(buyDecor(s,tub),'');assert.ok(buyDecor(s,tub));assert.equal(s.miles,1000-decorShop[tub].price);assert.equal(s.decor.length,1)
+ assert.equal(changeDecor(s,0,[8,17,0]),'');assert.equal(blocksDecor(s.decor,8,17),true)
 })
