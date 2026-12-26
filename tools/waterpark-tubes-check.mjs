@@ -13,7 +13,7 @@ process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 process.env.VERCEL_ENV='test'
 const field=settlement(null)
-const save=role=>{const p={x:-28.4,z:role?108.6:106.8};return {version:1,role,home:settlement(null),fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:p.x,z:p.z,yaw:0}}}
+const save=role=>{const p={x:-28.4,z:role?113.6:111.8};return {version:1,role,home:settlement(null),fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:p.x,z:p.z,yaw:0}}}
 const rows=new Map([0,1].map(role=>[role,{revision:1,state:save(role)}]))
 let gardenRev=0
 globalThis.fetch=async(url,opts)=>{

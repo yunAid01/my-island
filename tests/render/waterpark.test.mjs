@@ -27,7 +27,7 @@ test('waterpark geometry is anchored in world metres and swimmer FX hide on dry 
  assert.ok(park.children.length<30)
  const fx=park.children.at(-4),p=waterparkPools[0],x=(p.left+p.right)/2,z=(p.back+p.front)/2
  waterparkFrame(1,[{x,z,y:waterparkGround(x,z),visible:true}]);assert.ok(fx.visible)
- waterparkFrame(2,[{x:-11.8,z:105.6,y:waterparkDeck.y,visible:true}]);assert.equal(fx.visible,false)
+ waterparkFrame(2,[{x:-11.8,z:110.6,y:waterparkDeck.y,visible:true}]);assert.equal(fx.visible,false)
 })
 
 // Directional wake crests must persist behind the swimmer in world coordinates.
@@ -36,11 +36,11 @@ test('swimming wake persists behind the body, is bounded and clears after leavin
  const fx=swimWake(new Group()),p=(x,z)=>({x,z,y:waterparkGround(x,z)})
  const matrix=new Matrix4(),center=new Vector3()
  const oldest=()=>{fx.ripples.getMatrixAt(0,matrix);return center.setFromMatrixPosition(matrix).clone()}
- fx.update(0,p(-20,105));assert.equal(fx.ripples.count,2);assert.equal(fx.splash.count,4)
- fx.update(.2,p(-19.5,105));assert.ok(fx.ripples.count>2);const mark=oldest()
- fx.update(.4,p(-19,105));assert.deepEqual(oldest().toArray(),mark.toArray());assert.ok(mark.x<-19)
+ fx.update(0,p(-20,110));assert.equal(fx.ripples.count,2);assert.equal(fx.splash.count,4)
+ fx.update(.2,p(-19.5,110));assert.ok(fx.ripples.count>2);const mark=oldest()
+ fx.update(.4,p(-19,110));assert.deepEqual(oldest().toArray(),mark.toArray());assert.ok(mark.x<-19)
  assert.ok(fx.ripples.count<=8&&fx.splash.count<=12);assert.equal(fx.root.children.length,2)
- fx.update(.6,p(-11.8,105));assert.equal(fx.root.visible,false);assert.equal(fx.ripples.count,0);assert.equal(fx.splash.count,0)
- fx.update(.8,p(-20,104));assert.equal(fx.ripples.count,2)
- fx.update(.9,p(-24,104));assert.equal(fx.ripples.count,2)
+ fx.update(.6,p(-11.8,110));assert.equal(fx.root.visible,false);assert.equal(fx.ripples.count,0);assert.equal(fx.splash.count,0)
+ fx.update(.8,p(-20,109));assert.equal(fx.ripples.count,2)
+ fx.update(.9,p(-24,109));assert.equal(fx.ripples.count,2)
 })

@@ -24,7 +24,7 @@ export const town:Record<TownKey,Site>={
  pets:{x:8.4,z:12.9,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
  mineshop:{x:24.6,z:-46.2,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
  mine:{x:11.8,z:-48.2,w:4.5,d:3.6,name:'반짝이 광산',enter:'광산 들어가기'},
- aquarium:{x:24,z:100.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'}
+ aquarium:{x:24,z:106.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'}
 }
 export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)

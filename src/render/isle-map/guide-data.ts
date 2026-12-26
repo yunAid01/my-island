@@ -63,7 +63,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
   {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
   {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
-  {key:'friends',...places.friends,marker:{x:51,z:83.2},goal:{x:47,z:83.6}},
+  {key:'friends',...places.friends,marker:{x:54,z:83.2},goal:{x:51,z:83.6}},
   {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},

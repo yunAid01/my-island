@@ -7,7 +7,7 @@ export function nearWatercraft(x:number,z:number){
 }
 // The boat club's own floating dock: open water south of the waterpark, clear
 // of the travel ships that berth along the main pier.
-export const clubDock={left:-25.4,right:-11.4,z:waterparkDeck.front+6.4,depth:1.6} as const
+export const clubDock={left:-30.9,right:-16.9,z:waterparkDeck.front+6.4,depth:1.6} as const
 export const clubDeckY=tideLine+.375
 export const clubGangway={...waterparkClubGate,back:waterparkDeck.front,front:clubDock.z-clubDock.depth/2,top:waterparkDeck.y} as const
 export function clubRampHeight(z:number){
@@ -24,6 +24,6 @@ export function clubWalkGround(x:number,z:number):number|null|undefined{
 }
 export function nearClubBerth(x:number,z:number){return x>=clubDock.left+.2&&x<=clubDock.right&&Math.abs(z-clubDock.z)<clubDock.depth/2-.14}
 export const clubBerths={
- raft:{x:-13.1,z:clubDock.z+2.75,yaw:.04},motorboat:{x:-16.4,z:clubDock.z+3.6,yaw:-.03},
- yacht:{x:-20,z:clubDock.z+4.45,yaw:.02},banana:{x:-23.8,z:clubDock.z+4.4,yaw:.03}
+ raft:{x:-18.6,z:clubDock.z+2.75,yaw:.04},motorboat:{x:-21.9,z:clubDock.z+3.6,yaw:-.03},
+ yacht:{x:-25.5,z:clubDock.z+4.45,yaw:.02},banana:{x:-29.3,z:clubDock.z+4.4,yaw:.03}
 } as const

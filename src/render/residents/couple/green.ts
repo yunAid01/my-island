@@ -16,8 +16,8 @@ function seaWall(k:Joiner){
  const rim:[number,number][]=[]
  for(let i=0;i<=150;i++){
   const a=-.62+i/150*4.1,c=Math.cos(a),d=Math.sin(a);let near=2,far=34
-  for(let n=0;n<16;n++){const r=(near+far)/2;if(outside(52.6+c*r,89+d*r)<.35)near=r;else far=r}
-  rim.push([52.6+c*near,89+d*near])
+  for(let n=0;n<16;n++){const r=(near+far)/2;if(outside(56+c*r,92+d*r)<.35)near=r;else far=r}
+  rim.push([56+c*near,92+d*near])
  }
  let last=rim[0]!,row=0
  for(const p of rim){
@@ -49,14 +49,14 @@ export function friendsGreen(home:T.Object3D){
  })
  const board=group(root,32.3,3,84);board.rotation.y=-Math.PI/2-.12;wallSign(board,'항구 친구 동네',2.3,.5,0,0,.1,['#fff8ec','#b9814f','#7a4a2c'])
  const posts:[number,number,number][]=[]
- for(const [x,z] of [[39.2,84.9],[46.8,84.9],[54.4,84.9],[62,84.9],[44.8,97.7],[52.4,97.7],[60,97.7],[22.6,90],[28.4,88.1]] as const){const y=floor(x,z);k.pole(0x4c5a66,x,y+1.1,z,.045,2.2);k.ball(0x4c5a66,x,y+.06,z,.15,.09,.15);k.cone(0x33505e,x,y+2.56,z,.2,.18);posts.push([x,y+2.34,z])}
+ for(const [x,z] of [[41.8,84.9],[52.6,84.9],[63.4,84.9],[71.6,84.9],[48,101.5],[58.8,101.5],[74.4,101.5],[22.6,90],[28.4,88.1]] as const){const y=floor(x,z);k.pole(0x4c5a66,x,y+1.1,z,.045,2.2);k.ball(0x4c5a66,x,y+.06,z,.15,.09,.15);k.cone(0x33505e,x,y+2.56,z,.2,.18);posts.push([x,y+2.34,z])}
  lamps(root,0xffe6ae,posts,.15,.5,2.6)
- for(const x of [48.6,56.2])k.within(x,0,97.8,{},()=>{for(const s of [-1,1])k.box(0x4c5a66,s*.6,.22,0,.09,.44,.4);k.box(oak,0,.47,0,1.6,.07,.46);k.box(oak,0,.8,-.24,1.6,.34,.06,{rx:-.15})})
+ for(const x of [53.4,64.2])k.within(x,0,101.6,{},()=>{for(const s of [-1,1])k.box(0x4c5a66,s*.6,.22,0,.09,.44,.4);k.box(oak,0,.47,0,1.6,.07,.46);k.box(oak,0,.8,-.24,1.6,.34,.06,{rx:-.15})})
  seaWall(k);pier(k,root)
  root.add(k.bake('friends-green-wood'))
  const garden=group(root)
  const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,floor(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
- for(const [x,z] of [[39.2,77],[46.8,77],[54.4,77],[62.6,77],[37.2,87.4],[65.4,81.6]] as const)put('apple',x,z,1.15)
- for(let i=0;i<30;i++)put('posy',38.5+i*.95+.3*Math.sin(i*3),86.9+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
+ for(const [x,z] of [[41.8,77],[52.6,77],[63.4,77],[73,79.6],[38,88.6],[47.6,90.6],[69.2,90.6]] as const)put('apple',x,z,1.15)
+ for(let i=0;i<30;i++)put('posy',40.5+i*1.15+.3*Math.sin(i*3),87.6+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
  batch(garden)
 }

@@ -13,7 +13,7 @@ export function waterparkView(parent:T.Object3D){
  const root=group(parent);root.scale.set(1/span,1/rise,1/span);root.name='seaside-waterpark'
  const dry=group(root)
  // Real columns extend all the way to the local seabed, under the deck.
- for(const x of [-41.2,-35,-29.2,-25.6,-20.2,-15.3,-10.8])for(const z of [99.1,104,109.5,113]){
+ for(const x of [-41.2,-35,-29.2,-25.6,-20.2,-15.3,-10.8])for(const z of [104.1,109,114.5,118]){
   box(dry,0xa7a8a0,x,-4.21,z,.66,8.58,.66)
   box(dry,navy,x,-.23,z,.83,.27,.83)
  }

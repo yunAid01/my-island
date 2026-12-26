@@ -3,26 +3,26 @@ import {helterDuration,helterLadder,helterPoint,inRiver,riverFloor,westProps} fr
 
 // The whole addition is seaward of the old west lookout. All coordinates are
 // actual player-world metres, not terrain-grid units.
-export const waterparkDeck={left:-41.6,right:-10.4,back:98.7,front:113.4,y:.28} as const
+export const waterparkDeck={left:-41.6,right:-10.4,back:103.7,front:118.4,y:.28} as const
 export const waterparkClubGate={left:-19.7,right:-17.1} as const
 export const waterparkGate={left:-10.8,right:-8.54,back:14*span+15.86,front:14*span+18.43} as const
 export const waterparkGoal={x:-11.8,z:(waterparkGate.back+waterparkGate.front)/2} as const
 export const waterparkPools=[
- {left:-25.6,right:-15.2,back:101.45,front:109.65,depth:.93},
- {left:-14.2,right:-11.25,back:109.2,front:112.55,depth:.43}
+ {left:-25.6,right:-15.2,back:106.45,front:114.65,depth:.93},
+ {left:-14.2,right:-11.25,back:114.2,front:117.55,depth:.43}
 ] as const
-export const waterparkLadder={x:-12.75,z:101.55} as const
+export const waterparkLadder={x:-12.75,z:106.55} as const
 export const waterparkSlideDuration=4.6
 type Rect={left:number,right:number,back:number,front:number}
 const contains=(r:Rect,x:number,z:number)=>x>=r.left&&x<=r.right&&z>=r.back&&z<=r.front
 const smooth=(t:number)=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)}
 export const waterparkProps=[
  // Loungers and shade pavilion bases, changing cabin, slide tower.
- {left:-24.2,right:-22.4,back:99.05,front:100.5},
- {left:-21.5,right:-19.7,back:99.05,front:100.5},
- {left:-18.7,right:-16.9,back:99.05,front:100.5},
- {left:-25.3,right:-22.7,back:110.65,front:112.9},
- {left:-14.3,right:-12.80,back:101.03,front:102.10},
+ {left:-24.2,right:-22.4,back:104.05,front:105.5},
+ {left:-21.5,right:-19.7,back:104.05,front:105.5},
+ {left:-18.7,right:-16.9,back:104.05,front:105.5},
+ {left:-25.3,right:-22.7,back:115.65,front:117.9},
+ {left:-14.3,right:-12.80,back:106.03,front:107.1},
  ...westProps
 ] as const
 export function waterparkReserved(x:number,z:number){
@@ -48,16 +48,16 @@ export const waterparkSlides=[
 ] as const
 export const waterparkSlideAt=(x:number,z:number)=>waterparkSlides.find(s=>Math.hypot(x-s.ladder.x,z-s.ladder.z)<1.12)
 export const nearWaterparkSlide=(x:number,z:number)=>!!waterparkSlideAt(x,z)
-export const waterparkSlideEnd={x:-18.1,z:104.15}
-export const inSlidePose=(x:number,y:number,z:number)=>x<=-14.05&&x>=-18.25&&z>=101.3&&z<=104.5&&y>waterparkDeck.y+.08||
- x>=-28.8&&x<=-22.7&&z>=102.8&&z<=105.7&&y>waterparkDeck.y+.08
+export const waterparkSlideEnd={x:-18.1,z:109.15}
+export const inSlidePose=(x:number,y:number,z:number)=>x<=-14.05&&x>=-18.25&&z>=106.3&&z<=109.5&&y>waterparkDeck.y+.08||
+ x>=-28.8&&x<=-22.7&&z>=107.8&&z<=110.7&&y>waterparkDeck.y+.08
 export const inSwimPose=(x:number,y:number,z:number)=>waterparkSwimming(x,z)&&y<waterparkDeck.y-.14
 export function waterparkSlidePoint(seconds:number){
  // Climb the actual stepped stair, then glide along the descending curved flume.
  const t=Math.max(0,Math.min(waterparkSlideDuration,seconds))
- if(t<1.6){const u=t/1.6;return {x:-12.75-u*1.35,z:101.55,y:waterparkDeck.y+2.65*u,yaw:-Math.PI/2,climb:true}}
+ if(t<1.6){const u=t/1.6;return {x:-12.75-u*1.35,z:106.55,y:waterparkDeck.y+2.65*u,yaw:-Math.PI/2,climb:true}}
  const u=(t-1.6)/(waterparkSlideDuration-1.6),progress=.28*u+.72*u*u
- return {x:-14.1-4*progress,z:101.55+2.6*progress,y:waterparkDeck.y+2.65*(1-progress)**2-.93*smooth((progress-.72)/.28),yaw:Math.atan2(-4,2.6),climb:false}
+ return {x:-14.1-4*progress,z:106.55+2.6*progress,y:waterparkDeck.y+2.65*(1-progress)**2-.93*smooth((progress-.72)/.28),yaw:Math.atan2(-4,2.6),climb:false}
 }
 
 export function waterparkRide(){
