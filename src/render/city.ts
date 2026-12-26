@@ -57,7 +57,7 @@ function train(p:T.Object3D,x:number,z:number,color:number,modern:boolean){
   box(g,0x4a6676,u+2.17,1.16,0,.09,.69,1.13)
   for(const s of [-1,1])box(g,0xffe4a7,u+2.22,.59,s*.48,.10,.21,.24)
  }
- batch(g);return root
+ batch(g,true);return root
 }
 export function countryStation(home:T.Scene){
  const site=group(home,station.x/span,0,station.z/span)
@@ -70,7 +70,7 @@ export function countryStation(home:T.Scene){
   return site
  }
  commuterTerminal(site)
- const rails=group(site);track(rails,-2.72,7.2);batch(rails)
+ const rails=group(site);track(rails,-2.72,7.2);batch(rails,true)
  sign(site,'꾸익역',0,2.76,2.43,2.65)
  sign(site,'미래도시행',0,2.17,1.03,1.65)
  const local=train(site,1.64,-2.58,teal,false);local.scale.setScalar(.65)

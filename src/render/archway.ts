@@ -71,7 +71,7 @@ export function archway(base:T.Group,id:IslandId,emblem:Cut){
   block(ash,s*.81,5.192,1.77,.24,1.128).rotation.z=-s*.243
  }
  for(const s of sides)block(ash,0,.041,3.34,.13,.621,s*.306)
- batch(stone)
+ batch(stone,true)
  const compass=group(gate,0,5.43,.83)
  compass.name='retreat-compass'
  shape(compass,gemRing,brass,0,0,0,.67,.67,.67)

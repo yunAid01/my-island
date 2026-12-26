@@ -37,7 +37,7 @@ function lamp(home:T.Scene,at:{x:number,z:number},material:T.MeshStandardMateria
  leaf.moveTo(0,0);leaf.quadraticCurveTo(.13,.24,.38,.21)
  leaf.quadraticCurveTo(.28,-.018,0,0)
  shape(metal,new T.ExtrudeGeometry(leaf,{depth:.034,bevelEnabled:false}),gold,0,3.93,0)
- batch(metal)
+ batch(metal,true)
  return root
 }
 
