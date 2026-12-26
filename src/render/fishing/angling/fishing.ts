@@ -9,7 +9,7 @@ import {ground} from '../../../world/journey.ts'
 import * as T from 'three'
 import {equippedRod,type Rod} from '../../../world/fishing/gear/fishing-rods.ts'
 import {equippedTackle} from '../../../world/fishing/gear/fishing-kit.js'
-import {Cast,choose,fish,record,type FishingWater} from '../../../world/fishing/catalog/fishing.ts'
+import {Cast,choose,fish,fishRequirement,record,type FishingWater} from '../../../world/fishing/catalog/fishing.ts'
 import {selectedBait,baitCount,baitKinds} from '../../../world/fishing/gear/bait.ts'
 import {FishingChallenge,wildness} from '../../../world/fishing/encounter/fishing-challenge.ts'
 import {challengeOverlay} from './fishing-challenge.ts'
@@ -188,7 +188,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date().getUTCHours()+9)%24
    candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any')!
-   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision);onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
+   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision,fishRequirement(candidate.name)?.rod==='comet');onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
    return
   }
   const id=ctx.region(),port=harbor(id,ctx.seed())

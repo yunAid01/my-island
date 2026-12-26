@@ -2,7 +2,7 @@ import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
-import {furnitureKinds,validFurnitureRooms} from '../src/world/furniture-stock.js'
+import {validRoomStorage} from './room-storage-validation.js'
 import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
@@ -56,7 +56,7 @@ function plot(p){
  return fields(p,['crop','watered','dug'])&&typeof p.dug==='boolean'&&
   [-1,0,1,2,3].includes(p.crop)&&(p.crop!==3||p.dug)&&(p.watered===-1||natural(p.watered))
 }
-function settlement(s){
+function settlement(s,role){
  const keys=['badges','worms','letter','rest','gear','miles','wood','axe','can','built','levels','stock','plots','cut','caught','harvested']
  if(!record(s))return false
  if(Object.hasOwn(s,'attendance')){
@@ -80,14 +80,7 @@ function settlement(s){
   if(!fixed(s[k],4))return false
   keys.push(k)
  }
- if(Object.hasOwn(s,'furniture')){
-  if(!Array.isArray(s.furniture)||s.furniture.length>420||!fixed(s.furniture,s.furniture.length,i=>natural(i)&&i<furnitureKinds))return false
-  keys.push('furniture')
- }
- if(Object.hasOwn(s,'furnitureRooms')){
-  if(!validFurnitureRooms(s.furnitureRooms,s.furniture??[]))return false
-  keys.push('furnitureRooms')
- }
+ if(!validRoomStorage(s,role,keys,fixed))return false
  if(Object.hasOwn(s,'forage')){
   if(!validForage(s.forage))return false
   keys.push('forage')
@@ -254,7 +247,7 @@ export function validProfile(value,role){
  }
  if(!fields(value,keys))return false
  const {version,home,fish,gifts,tool,spot}=value
- return version===1&&(role===0||role===1)&&value.role===role&&settlement(home)&&journal(fish)&&
+ return version===1&&(role===0||role===1)&&value.role===role&&settlement(home,role)&&journal(fish)&&
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
   (fields(spot,['zone','seed','x','z','yaw'])||
    fields(spot,['zone','seed','x','z','yaw','route'])&&spot.route===2&&spot.seed===0&&spot.zone!=='home')&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&

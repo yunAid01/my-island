@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {clubBerths,clubDock,clubGangway,nearWatercraft,watercraftSite} from '../src/world/watercraft-site.ts'
+import {clubBerths,clubDock,clubGangway,clubGateApproach,nearWatercraft,watercraftSite} from '../src/world/watercraft-site.ts'
 import {berths,occupied} from '../src/world/marina.ts'
 import {harbor} from '../src/world/harbor.ts'
 import {advance,ground,walkingGround} from '../src/world/journey.ts'
@@ -28,7 +28,7 @@ test('a dry walk from lookout to every berthed craft follows a real connected ga
   assert.ok(Math.abs(y-previous)<.12)
   previous=y
  }
- let walker={...watercraftSite,y:floor(watercraftSite.x,watercraftSite.z)}
+ let walker={...clubGateApproach,y:floor(clubGateApproach.x,clubGateApproach.z)}
  for(let i=0;i<60&&walker.z<clubDock.z;i++){
   const next=advance('home',0,walker.x,walker.z,0,1,.05)
   assert.ok(next.z>walker.z&&Math.abs(next.y-walker.y)<.13)

@@ -11,7 +11,7 @@ const safe=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)
 const key=(region:Region,slot:number)=>region+'/'+slot
 const freshFor=12000
 export function huntSync(profile:Account|null,send:Send,notify:(message:string)=>void,clock=Date.now){
- let row:Reply|undefined,last=0,offset=0,busy=false,uncertain=false,due=0,wasNear=false,wasCombat=false,lastPoll=-Infinity
+ let row:Reply|undefined,last=0,offset=0,busy=false,uncertain=false,due=0,wasNear=false,wasCombat=false,lastPoll=-Infinity,lastRegion:Region|undefined
  let roster=new Map<string,FieldHP>()
  const fresh=()=>!!row&&last+freshFor>=clock()
  function update(next:Reply){
@@ -82,6 +82,9 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
  }
  function tick(region:Region,visible=true,near=false,combatHint=false){
   const time=clock(),combat=region!=='home'&&combatHint
+  // A home poll may be scheduled 30 seconds away. Do not carry that delay
+  // into a newly entered field; reset the hint edges for its first read.
+  if(region!==lastRegion){lastRegion=region;due=0;wasNear=false;wasCombat=false}
   if(near&&!wasNear)due=0;wasNear=near
   // Peer swings are read hints only, never authoritative damage or loot.
   if(combat&&!wasCombat)due=Math.min(due,Math.max(time+800,lastPoll+3000))

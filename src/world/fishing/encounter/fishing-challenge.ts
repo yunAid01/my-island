@@ -1,5 +1,5 @@
-// Twelve places a timing spot can surface; a few of them do on every sweep.
-export const fishingTargets:readonly number[]=Array.from({length:12},(_,i)=>.07+i*.86/11)
+// Eighteen evenly spaced lane positions; each crossing lights a separated subset.
+export const fishingTargets:readonly number[]=Array.from({length:18},(_,i)=>.07+i*.86/17)
 export type ChallengeStatus='playing'|'won'|'lost'
 export type FishReaction='burst'|'reverse'|'stop'|'dive'
 export type ReactionPhase='cruise'|'warning'|'react'|'recovery'
@@ -44,6 +44,7 @@ function course(speed:number,rarity:number,rare:boolean,seed:number,duration:num
 // How much fight a fish has, 0..1. Rare fish start high and big ones pull harder.
 export const wildness=(rare:boolean,size:number)=>clamp((rare?.45:0)+(Number.isFinite(size)?size:0)/(rare?220:320),0,1)
 export class FishingChallenge{
+ readonly tier:'common'|'rare'|'legend'
  readonly duration:number
  readonly speed:number
  readonly tolerance:number
@@ -59,19 +60,22 @@ export class FishingChallenge{
  private sweeps=new Map<number,{lit:readonly number[],golds:readonly number[]}>()
  private readonly rarity:number
  private legs:Leg[]
- constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0,precision=0){
-  this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0,precision=0,legendary=false){
+  const legend=rare&&legendary
+  this.tier=legend?'legend':rare?'rare':'common'
+  this.duration=(legend?22:18)+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
   this.start=start
   const spirit=clamp(Number.isFinite(wild)?wild:0,0,1)
-  const pace=rare?.42+.08*spirit:.26+.06*spirit
+  const pace=legend?.52+.07*spirit:rare?.45+.08*spirit:.27+.06*spirit
   this.speed=pace*(1-clamp(Number.isFinite(lineBonus)?lineBonus:0,0,.12))
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
-  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7+clamp(Number.isFinite(precision)?precision:0,0,.014))
-  this.perfectTolerance=Math.min(this.tolerance*.75,this.tolerance*.34+clamp(Number.isFinite(precision)?precision:0,0,.014))
-  this.stamina=this.maxStamina=rare?9:6
+  const aim=clamp(Number.isFinite(precision)?precision:0,0,.014)
+  this.tolerance=Math.min(.048,(legend?.023:rare?.030:.040)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*.012+aim*.35)
+  this.perfectTolerance=Math.min(this.tolerance*.72,this.tolerance*.34+aim*.6)
+  this.stamina=this.maxStamina=legend?22+Math.round(spirit*4):rare?14+Math.round(spirit*3):10+Math.round(spirit*2)
   this.seed=seed
   // 0 is an everyday fish, 1 the rarest and biggest.
-  this.rarity=rare?.5+.5*spirit:.25*spirit
+  this.rarity=legend?1:rare?.5+.5*spirit:.25*spirit
   this.legs=course(this.speed,this.rarity,rare,seed,this.duration,spirit)
  }
  // Which spots float up while the fish crosses once. Neighbours never surface
@@ -80,11 +84,11 @@ export class FishingChallenge{
   const old=this.sweeps.get(section);if(old)return old
   const n=fishingTargets.length,from=Math.abs(section%2)?0:1,roll=(k:number)=>chance(this.seed,60+section*31+k)
   // Rarer fish leave fewer spots, and fewer of them carry a heart.
-  const count=(this.rarity<.5?4:3)+Math.floor(roll(0)*3)
+  const count=(this.tier==='legend'?4:this.tier==='rare'?5:6)+Math.floor(roll(0)*3)
   // Choosing from the gaps keeps every pick at least one empty place apart.
   const places=Array.from({length:n-count},(_,i)=>i)
   while(places.length>count)places.splice(Math.floor(roll(places.length)*places.length),1)
-  const lit=places.map((k,i)=>from+k+i),golds=lit.filter((_,i)=>roll(20+i)<.3-.23*this.rarity),made={lit,golds}
+  const lit=places.map((k,i)=>from+k+i),golds=lit.filter((_,i)=>roll(20+i)<(this.tier==='legend'?.035:.3-.23*this.rarity)),made={lit,golds}
   this.sweeps.set(section,made);return made
  }
  private motion(elapsed:number){

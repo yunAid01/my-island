@@ -1,0 +1,9 @@
+# North lawn public picnic and coastal descent pilot
+
+Local candidate on cd38b251. The common home terrain, four existing private house coordinates/roles, terrain seed, and resource catalogue remain unchanged outside the north lawn path. All worlds using the home scene share the same picnic and shore geometry; no world admission flag or migration is enabled.
+
+The surveyed fifth DKRC lot has centre (-24,-125), prospective front door (-24,-120.09) and bounds x[-34.8,-7], z[-134,-111]. It remains an unactivated survey: no fictitious fifth seat, private house, invitation, mailbox, save row or UI. Existing world membership and house authority only support four seats. Before enabling a fifth private home, require actual five-seat authentication, owner-scoped profile/room/mail/pet/position persistence and a per-world admission/preview migration with isolation, save preservation, reconnect and cross-device tests. Default remains the public lawn for existing worlds.
+
+The picnic front garden has two tables, checkered mats, small baskets, four benches and walkable flagstone trails. Tables and benches have static collision; existing portable picnic/chair gameplay is unchanged. Fixed bench sitting interaction is not implemented. The north coast path has a physically graded 17m descent from 6.9m plateau to 0.55m landing, matched walking height and generated terrain, railing with cliff fence opening, and open water-facing cast. No teleport. Normal fishing rules and bait/catch inventory remain unchanged. Exact terrain triangle interpolation tested beneath the stone path.
+
+Verification is local synthetic geometry/route tests, including unchanged four home locations and resource catalogue fingerprint. Actual PC/mobile browser screenshot, five-person online admission and hosted verification remain untested. No production deployment, hosted writes, paid service, or new dependency.

@@ -16,12 +16,13 @@ export const waterparkSlideDuration=4.6
 type Rect={left:number,right:number,back:number,front:number}
 const contains=(r:Rect,x:number,z:number)=>x>=r.left&&x<=r.right&&z>=r.back&&z<=r.front
 const smooth=(t:number)=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)}
+export const waterparkCabin={left:-25.3,right:-22.7,back:115.65,front:117.9,x:-24,z:116.775} as const
 export const waterparkProps=[
  // Loungers and shade pavilion bases, changing cabin, slide tower.
  {left:-24.2,right:-22.4,back:104.05,front:105.5},
  {left:-21.5,right:-19.7,back:104.05,front:105.5},
  {left:-18.7,right:-16.9,back:104.05,front:105.5},
- {left:-25.3,right:-22.7,back:115.65,front:117.9},
+ waterparkCabin,
  {left:-14.3,right:-12.80,back:106.03,front:107.1},
  ...westProps
 ] as const

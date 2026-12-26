@@ -58,20 +58,20 @@ try{
   assert.ok(Number.parseInt(await page.locator('.rhythm-time').textContent())>=19)
   const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width)
   await page.screenshot({path:`.local-only/fishing-challenge-${width}.png`})
-  for(let i=0;i<8;i++){
-   if(!(await page.locator('.fishing-rhythm').isVisible()))break
-   await page.evaluate(async()=>{
-    const start=performance.now()
-    await new Promise((resolve,reject)=>{
-     function frame(){
-      if(document.querySelector('.rhythm-target.ready')){document.querySelector('.rhythm-hit').click();resolve();return}
-      if(performance.now()-start>10000){reject(Error('No ready target'));return}
-      requestAnimationFrame(frame)
-     }
+  // Hit through the same on-screen button until the fight ends; no obsolete
+  // eight-hit cap, and only one browser-driver round trip for the whole fight.
+  await page.evaluate(async()=>{
+   const start=performance.now()
+   await new Promise((resolve,reject)=>{
+    function frame(){
+     if(document.querySelector('.fishing-rhythm').hidden){resolve();return}
+     if(performance.now()-start>35000){reject(Error('Fight remained open'));return}
+     if(document.querySelector('.rhythm-target.ready'))document.querySelector('.rhythm-hit').click()
      requestAnimationFrame(frame)
-    })
+    }
+    requestAnimationFrame(frame)
    })
-  }
+  })
   assert.equal(await page.locator('.fishing-rhythm').isVisible(),false)
   const caught=await page.locator('#hookHint').textContent()
   assert.match(caught,/cm · 보관했어! 판매가 /)

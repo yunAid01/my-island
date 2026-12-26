@@ -1,13 +1,13 @@
-import {chart,change,headlines,listings,minute,mostAffordable,portfolio,price,quote,trade} from '../world/stock-market.ts'
+import {chart,change,headlines,listings,holdingMetrics,minute,mostAffordable,portfolioMetrics,price,quote,trade} from '../world/stock-market.ts'
 import {shareLimit} from '../world/new-town-save.js'
 import type {Settlement} from '../world/settlement.ts'
 import {style} from './exchange-style.ts'
+import {holdingMarkup,paintHolding,paintOwnStock,paintPortfolio,portfolioMarkup} from './exchange-portfolio-view.ts'
 
 const hour=60*minute
 const spans=[['하루',24*hour],['일주일',7*24*hour],['한 달',30*24*hour]] as const
 const sorts=['전체','오른 순','내린 순','내 주식'] as const
 const num=(n:number)=>n.toLocaleString('ko-KR')
-const signed=(n:number)=>(n>0?'▲ ':n<0?'▼ ':'')+num(Math.abs(n))
 const rate=(d:number)=>(d>.0005?'▲ ':d<-.0005?'▼ ':'')+(Math.abs(d)>.0005?Math.abs(d*100).toFixed(1)+'%':'그대로')
 const tone=(d:number)=>d>.0005?'up':d<-.0005?'down':'flat'
 const clock=(t:number,long:boolean)=>{const d=new Date(t+9*hour),h=d.getUTCHours();return (long?(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 ':'')+(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(long?'':' '+String(d.getUTCMinutes()).padStart(2,'0')+'분')}
@@ -19,13 +19,15 @@ export function exchangeMenu(ctx:Context){
  panel.id='exchangeMenu';panel.setAttribute('aria-labelledby','exchangeTitle')
  panel.innerHTML=`<style>${style}</style>
  <div class="front"><h2 id="exchangeTitle">꾸익 거래소</h2><span class="purse"></span><button data-close>닫기</button></div>
- <div class="floor"><div class="market"><div class="row" role="group" aria-label="보는 순서">${sorts.map((name,i)=>`<button data-sort="${i}">${name}</button>`).join('')}</div><div class="board" role="group" aria-label="종목">${listings.map((s,i)=>`<button data-stock="${i}" style="--dye:${s.color}"><i></i><span>${s.name}</span><b></b><small></small><small></small></button>`).join('')}<p class="none" hidden>아직 가진 주식이 없어.<br>마음에 드는 회사를 골라 봐!</p></div></div>
+ <div class="floor"><div class="market"><div class="row" role="group" aria-label="보는 순서">${sorts.map((name,i)=>`<button data-sort="${i}">${name}</button>`).join('')}</div>${portfolioMarkup}<div class="board" role="group" aria-label="종목">${listings.map((s,i)=>`<button data-stock="${i}" style="--dye:${s.color}"><i></i><span>${s.name}</span><b></b><small></small><small></small><span class="own-stats" hidden></span></button>`).join('')}<p class="none" hidden>아직 가진 주식이 없어.<br>마음에 드는 회사를 골라 봐!</p></div></div>
  <div class="desk"><div class="head"><strong></strong><b></b><span></span><p></p></div>
+ ${holdingMarkup}
+ <div class="order"><p class="held"></p><div class="count"><button data-step="-1" aria-label="한 주 줄이기">−</button><b></b><button data-step="1" aria-label="한 주 늘리기">＋</button><button data-most>최대</button></div>
+ <p role="status"></p><div class="deal"><button data-buy></button><button data-sell></button></div></div>
  <div class="graph"><canvas role="img"></canvas><output hidden></output></div>
  <div class="row" role="group" aria-label="기간">${spans.map(([name],i)=>`<button data-span="${i}">${name}</button>`).join('')}</div>
  <ul class="news" aria-label="섬 소식"></ul>
- <div class="order"><p class="held"></p><div class="count"><button data-step="-1" aria-label="한 주 줄이기">−</button><b></b><button data-step="1" aria-label="한 주 늘리기">＋</button><button data-most>최대</button></div>
- <p role="status"></p><div class="deal"><button data-buy></button><button data-sell></button></div></div></div></div>`
+</div></div>`
  document.body.append(panel)
  const get=<E extends HTMLElement>(s:string)=>panel.querySelector<E>(s)!
  const canvas=get<HTMLCanvasElement>('canvas'),tip=get('.graph output'),status=get('[role=status]'),news=get('.news')
@@ -52,7 +54,7 @@ export function exchangeMenu(ctx:Context){
   if(hover>=0){tip.textContent=clock(p.time,span>0)+' · '+num(p.price)+'마일';tip.style.transform='translate('+Math.max(6,Math.min(w-tip.offsetWidth-6,x(at)-tip.offsetWidth/2))+'px,6px)'}
  }
  function paint(message?:string){
-  const now=ctx.now(),s=ctx.state(),each=price(stock,now),d=change(stock,now),held=s.shares?.held[stock]??0,spent=s.shares?.spent[stock]??0,info=listings[stock]!
+  const now=ctx.now(),s=ctx.state(),all=portfolioMetrics(s,now),owned=new Map(all.holdings.map(h=>[h.id,h])),selected=owned.get(stock)??holdingMetrics(s,stock,now),{held,current:each,daily:d}=selected,info=listings[stock]!
   const next=stock+'/'+span+'/'+Math.floor(now/minute)
   if(next!==stamp){
    stamp=next;line=chart(stock,now,spans[span]![1])
@@ -62,10 +64,12 @@ export function exchangeMenu(ctx:Context){
   for(const b of panel.querySelectorAll<HTMLButtonElement>('[data-stock]')){
    const i=Number(b.dataset.stock),move=change(i,now),[mine,rise]=b.querySelectorAll('small'),n=s.shares?.held[i]??0
    b.setAttribute('aria-pressed',String(i===stock));b.querySelector('b')!.textContent=num(price(i,now))
-   mine!.textContent=n?n+'주 보유':'없음';rise!.textContent=rate(move);rise!.className=tone(move)
+   mine!.textContent=n?n+'주 보유':'없음';rise!.textContent='오늘 '+rate(move);rise!.className=tone(move)
+   paintOwnStock(b,owned.get(i),sort===3)
   }
   for(const b of panel.querySelectorAll<HTMLButtonElement>('[data-span]'))b.setAttribute('aria-pressed',String(Number(b.dataset.span)===span))
-  const list=get('.board'),moves=listings.map((_,i)=>change(i,now)),ids=listings.map((_,i)=>i)
+  paintPortfolio(get('.portfolio-total'),all);paintHolding(get('.holding-detail'),selected)
+  const list=get('.board');list.classList.toggle('owned',sort===3);const moves=listings.map((_,i)=>change(i,now)),ids=listings.map((_,i)=>i)
   if(sort===1||sort===2)ids.sort((a,b)=>(sort===1?-1:1)*(moves[a]!-moves[b]!)||a-b)
   const order=ids.join()+sort
   if(order!==laid){laid=order;const none=get('.none');for(const i of ids)list.insertBefore(rows[i]!,none)}
@@ -75,11 +79,8 @@ export function exchangeMenu(ctx:Context){
   const head=get('.head');head.querySelector('strong')!.textContent=info.name;head.querySelector('b')!.textContent=num(each)+'마일'
   const move=head.querySelector('span')!;move.textContent='오늘 '+rate(d);move.className=tone(d);head.querySelector('p')!.textContent=info.line
   canvas.setAttribute('aria-label',info.name+' '+spans[span]![0]+' 시세, 가장 낮을 때 '+num(Math.min(...line.map(p=>p.price)))+', 가장 높을 때 '+num(Math.max(...line.map(p=>p.price)))+', 지금 '+num(each)+'마일')
-  const most=mostAffordable(s,stock,now),q=quote(s,stock,count,now),all=portfolio(s,now),mine=each*held-spent,box=get('.held')
-  const own=document.createElement('span');own.className=tone(held?mine:0);own.textContent=held?' '+signed(mine):''
-  const sum=document.createElement('span');sum.className=tone(all.gain);sum.textContent=all.worth?' '+signed(all.gain):''
-  own.style.whiteSpace=sum.style.whiteSpace='nowrap'
-  box.replaceChildren(held?held+'주 · 평균 '+num(Math.round(spent/held)):'아직 가진 주식이 없어.',own,document.createElement('br'),'전부 '+num(all.worth)+'마일',sum)
+  const most=mostAffordable(s,stock,now),q=quote(s,stock,count,now)
+  get('.held').textContent=held?held+'주 보유':'아직 가진 주식이 없어.'
   get('.count b').textContent=num(count)
   buy.textContent='사기 · '+num(q.cost);sell.textContent='팔기 · '+num(q.back)
   const locked=ctx.locked()

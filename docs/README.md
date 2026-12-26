@@ -25,6 +25,7 @@
 ## 게임 기획 · 규칙
 
 - [게임 전체 규칙과 생활 기능](design/game.md)
+- [다음 생활 품질·멀티플레이 로드맵](design/multiplayer-life-roadmap.md)
 - [생활·가구 이용 안내](design/island-living.md)
 - [힐링 우선 생활 메커니즘 로드맵](design/cozy-life-roadmap.md)
 - [생활·꾸버랜드 확장 기획](design/life-feedback.md)

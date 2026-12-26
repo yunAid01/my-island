@@ -8,6 +8,7 @@ import {joiner,type Joiner} from '../house-kit.ts'
 import {poolMaterial} from '../nightfall.ts'
 import {duskLevel} from '../window-glow.ts'
 import {batch,group} from '../toys.ts'
+import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
 
 // A stone bridge on three tall arches walks out over the water to the light.
 const pale=0xeadfca,warm=0xd9c9ad,deep=0xbfae95,cap=0xfff6e4,red=0xd8332f,iron=0x4c5a66,brass=0xeab54c
@@ -44,7 +45,8 @@ function walk(k:Joiner){
 function reeds(k:Joiner){
  // Boulders gather round the foot of the rock, wet and dark at the waterline.
  for(let i=0;i<34;i++){const a=i*2.399,r=11.2+2.7*Math.abs(Math.sin(i*5.1)),x=tower.x+r*Math.sin(a),v=tower.z+r*Math.cos(a),w=.8+1.3*Math.abs(Math.sin(i*3.7));if(Math.abs(v-z)<4&&x<tower.x)continue
-  k.ball(i%3?0x9c9088:0x857c7c,x,-1.7+.7*Math.abs(Math.sin(i*2.1)),v,w,w*.72,w*.9)}
+  const y=-1.7+.7*Math.abs(Math.sin(i*2.1)),g=shoreRockGeometry(i,w,w*.72,w*.9)
+  k.put(g,i%3?0x9c9088:0x857c7c,x,y,v,{ry:a},.05,p=>shoreRockShade(y,p,0,a));g.dispose()}
 }
 // Flower boxes hang outside the rail, and a rose arch stands at either end.
 function flowers(k:Joiner){

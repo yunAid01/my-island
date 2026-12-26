@@ -69,7 +69,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?60:undefined)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?60:ctx.profile?.personalFarm?48:undefined)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined

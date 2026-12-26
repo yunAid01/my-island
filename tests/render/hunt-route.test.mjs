@@ -13,12 +13,14 @@ test('actual opted-in errands waits for contact, sends canonical slot, and never
   const region='ice',visit=community(root,region,0);visit(20000)
   globalThis.document={hidden:false,createElement:()=>({setAttribute(){},querySelector(){return {}}}),body:mount,head:mount}
   const target=root.children.find(m=>m.getObjectByName('monster-body')),health=healthOf(target)
-  let ready=false,remoteHp=health.maxHp,attacks=0,refreshes=0,reward=0,expected
-  const hunt={fresh:()=>ready,entry:(r,s,slot,maxHp)=>slot===expected?{hp:remoteHp,maxHp}:undefined,can:()=>ready,
+  let ready=false,hasRow=false,remoteHp=health.maxHp,attacks=0,refreshes=0,reward=0,expected
+  const hunt={fresh:()=>ready,entry:(r,s,slot,maxHp)=>hasRow&&slot===expected?{hp:remoteHp,maxHp}:undefined,can:()=>ready,
    refresh:async()=>{refreshes++},tick(){},attack:async(r,s,slot,max)=>{assert.deepEqual([r,s,slot,max],[region,0,expected,health.maxHp]);attacks++;return false}}
-  const play=errands(stage,{state:()=>({gear:[0,0,0]}),spend(){reward++;return true}},()=>{},()=>0,()=>{},null,()=>region,hunt)
   const near=t=>{const doc=globalThis.document;delete globalThis.document;try{visit(20000+t);target.getWorldPosition(actor.position);actor.position.x+=.4;visit(20000+t,actor.position)}finally{globalThis.document=doc}}
   near(0);expected=local.fieldSlot
+  const play=errands(stage,{state:()=>({gear:[0,0,0]}),spend(){reward++;return true}},()=>{},()=>0,()=>{},null,()=>region,hunt)
+  near(0);assert.equal(target.visible,false,'unconfirmed roster cannot display a local monster')
+  hasRow=true;near(0);assert.equal(target.visible,true,'known stale encounter can be refreshed')
   assert.equal(play.tick(region,0,0,actor,'sword').label,'공동 사냥 연결 확인');play.tick(region,0,0,actor,'sword').run();assert.equal(refreshes,1)
   ready=true;near(1);play.tick(region,0,1,actor,'sword').run()
   assert.equal(health.hp,health.maxHp);assert.equal(attacks,0)

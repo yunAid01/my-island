@@ -4,7 +4,7 @@ import {FishingChallenge,fishingTargets,wildness} from '../../../../src/world/fi
 const scan=(c,start=0,end=18)=>Array.from({length:Math.ceil((end-start)*100)},(_,i)=>[start+i/100,c.snapshot(start+i/100)])
 const readyAt=(c,start=0)=>{for(let t=start;t<18;t+=.01)if(c.snapshot(t).ready)return t;throw Error('no ready target')}
 test('timing course has white oval opportunities and random yellow bonuses',()=>{
- assert.equal(fishingTargets.length,12)
+ assert.equal(fishingTargets.length,18)
  const c=new FishingChallenge(0,false,0)
  let time=0,previous=c.snapshot(0).stamina
   while(c.snapshot(time).status==='playing'){
@@ -126,18 +126,18 @@ test('rarer and bigger fish are quicker, and rare timing differs from fish to fi
  const gaps=plans[0].slice(1).map((t,i)=>t-plans[0][i]);assert.ok(Math.max(...gaps)-Math.min(...gaps)>.1)
 })
 
-test('each sweep floats up a different handful of the twelve spots, clear of each other and of the turning fish',()=>{
+test('each sweep floats up a different handful of the eighteen spots, clear of each other and of the turning fish',()=>{
  for(const rare of [false,true])for(let seed=0;seed<1;seed+=.05){
   const c=new FishingChallenge(0,rare,seed,.72),plans=new Set()
   for(let section=0;section<8;section++){
    const {lit,golds}=c.sweep(section);plans.add(String(lit))
-   assert.ok(lit.length>=(rare?3:4)&&lit.length<=(rare?5:6),String(lit));assert.ok(golds.every(k=>lit.includes(k)))
-   assert.ok(!lit.includes(section%2?11:0));assert.equal(c.sweep(section),c.sweep(section))
+   assert.ok(lit.length>=(rare?5:6)&&lit.length<=(rare?7:8),String(lit));assert.ok(golds.every(k=>lit.includes(k)))
+   assert.ok(!lit.includes(section%2?17:0));assert.equal(c.sweep(section),c.sweep(section))
    lit.slice(1).forEach((k,i)=>assert.ok(fishingTargets[k]-fishingTargets[lit[i]]>2*c.tolerance,'spots overlap'))
   }
   assert.ok(plans.size>=5,'the pattern keeps changing')
  }
  const used=new Set();for(let seed=0;seed<1;seed+=.1)for(let k=0;k<4;k++)for(const i of new FishingChallenge(0,false,seed).sweep(k).lit)used.add(i)
- assert.equal(used.size,12)
+ assert.equal(used.size,18)
 })
 

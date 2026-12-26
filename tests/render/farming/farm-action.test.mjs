@@ -59,3 +59,13 @@ test('the caller controls the garden state and the clock, without a second anima
  draw(s,0,'water',1,1,11000)
  assert.ok(home.getObjectByName('plot-1').getObjectByName('crop-1-stage-1')?.visible)
 })
+
+test('watering contact splash begins at the existing ground landing and clears without a new network state',()=>{
+ const actor=friend(new Scene(),false),root=actor.root
+ const splash=root.getObjectByName('watering-contact-splash')
+ actor.work('water',.75);assert.equal(splash.visible,false)
+ actor.work('water',.94);assert.equal(splash.visible,true);assert.ok(splash.count<=6)
+ actor.work('water',2.1);assert.equal(splash.visible,false)
+ actor.work('dig',.94);assert.equal(splash.visible,false)
+ actor.work('',0);assert.equal(splash.visible,false)
+})

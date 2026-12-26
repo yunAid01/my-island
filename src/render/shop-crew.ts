@@ -1,3 +1,4 @@
+import {staffMotion} from './staff/work-motions.ts'
 import * as T from 'three'
 import {shopCrew,shopGreeting,type ShopCrewKey} from '../world/shop-crew.ts'
 import {span,rise} from '../world/harbor.ts'
@@ -42,14 +43,10 @@ export function shopCrewView(home:T.Scene){
     if(!sculptAhead(d.animal))continue
     actor.figure=keeperFigure(anchor,id)
    }
-   const {model,head,eyes,arms}=actor.figure
+   const {model}=actor.figure
    const phase=t+i*1.24,near=distance<4.4
    model.rotation.y=near?Math.max(-.62,Math.min(.62,Math.atan2(p.x-d.x,p.z-d.z))):.08*Math.sin(phase*.6)
-   head.rotation.x=.055*Math.sin(phase*1.6);head.rotation.z=.04*Math.sin(phase)
-   eyes.scale.y=phase%4.8<.14?.1:1
-   arms[0]!.rotation.x=near?-.72-.4*Math.sin(phase*4.6):-.17-.18*Math.sin(phase*2.3)
-   arms[0]!.rotation.z=near?-.57:-.13
-   arms[1]!.rotation.x=.10*Math.sin(phase*2.5)
+   staffMotion(actor.figure,actor.id,phase,near)
   }
  }
  return {tick}

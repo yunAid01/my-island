@@ -109,3 +109,16 @@ export function portfolio(s:Purse,now:number){
  const held=s.shares?.held??[],worth=held.reduce((a,n,i)=>a+n*price(i,now),0),spent=(s.shares?.spent??[]).reduce((a,b)=>a+b,0)
  return {worth,spent,gain:worth-spent}
 }
+
+// The current holding's remaining cost basis includes buy fees.
+// Unrealized mark-to-market return excludes any future sale fee.
+export function holdingMetrics(s:Purse,id:number,now:number){
+ const held=s.shares?.held[id]??0,basis=s.shares?.spent[id]??0,current=price(id,now),value=held*current,gain=value-basis
+ return {id,held,basis,average:held?basis/held:null,current,value,gain,rate:basis?gain/basis:null,daily:change(id,now)}
+}
+export function portfolioMetrics(s:Purse,now:number){
+ const holdings=(s.shares?.held??[]).flatMap((n,i)=>n?[holdingMetrics(s,i,now)]:[])
+ const {shares,basis,value}=holdings.reduce((sum,h)=>({shares:sum.shares+h.held,basis:sum.basis+h.basis,value:sum.value+h.value}),{shares:0,basis:0,value:0})
+ const gain=value-basis
+ return {holdings,shares,basis,value,gain,rate:basis?gain/basis:null}
+}

@@ -1,3 +1,4 @@
+import {roomStaff} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
 import {petClothes} from '../world/pet-clothes.ts'
@@ -5,7 +6,7 @@ import {seasonOf} from '../world/season-clothes.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
 import {shopRoom,priceCards,wallSign,type RoomLook} from './shop-room.ts'
-import {breathe,counter,shelfOn,till,type ShopScene} from './shop-goods.ts'
+import {counter,shelfOn,till,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
 import {petModel} from './pet-model.ts'
 
@@ -51,8 +52,8 @@ export function petShopRoom(now=Date.now()):ShopScene{
  priceCards(root,stands.filter(s=>s.id!=='keeper').map(s=>{const n=s.id==='gem'?undefined:sets[Number(s.id.slice(4))]!;return {text:n===undefined?'루비 진열장':petClothes[n]!.name,cost:n===undefined?'루비로만 살 수 있어':petFare(n),x:s.x-Math.sign(s.x)*.95,y:.42,z:s.z+.35,ry:-Math.sign(s.x)*Math.PI/5}}))
  const keeper=animalFigure(root,'rabbit');keeper.model.position.set(0,.24,-3.1)
  let before=0,shown=-1
- return {scene,light,tick(t){
-  breathe(keeper,t);const dt=Math.min(.1,Math.max(0,t-before));before=t
+ return {scene,light,tick(t,visitor){
+  roomStaff(keeper,'pets',t,visitor);const dt=Math.min(.1,Math.max(0,t-before));before=t
   actors.forEach((m,i)=>m.move(t+i*1.7,0,dt))
   const at=gem+Math.floor(t/7)%6;if(at!==shown){shown=at;star.dress(`shop-${at}`)}
   star.root.rotation.y=-.75+.55*Math.sin(t*.5);star.move(t,0,dt)

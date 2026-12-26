@@ -10,6 +10,7 @@ import {bubbles,surface,waterClock} from '../harbor-town/aquarium-water.ts'
 import {crown,greens,lathe,orchid} from './plants.ts'
 import {alpine,fountain,hydrangeas,mapleGarden,tulips} from './garden-far.ts'
 import {helpers} from './helpers.ts'
+import {gardenDesk,gardenDeskWork,gardenHelperWork} from './garden-work.ts'
 import {daylight,drift,glowing,paved,lawns,pathway,type Bed} from './room-kit.ts'
 import {fruits,snappers,sunny,topiary} from './garden-more.ts'
 import {desert,moonlit,orchids,pond,rainforest,roses} from './garden-beds.ts'
@@ -35,6 +36,8 @@ function shell(k:Joiner,scene:T.Scene){
 }
 function desk(k:Joiner){
  const s=at('keeper'),z=s.z+s.d-.4
+ // The existing desk stand also contains the keeper's real wood floor riser.
+ k.box(0xc29b72,s.x+gardenDesk.keeperX,gardenDesk.platformHeight/2,s.z+gardenDesk.keeperZ,1.26,gardenDesk.platformHeight,.88)
  k.box(0xb98357,s.x,.5,z,s.w*2-.1,1,.7);k.box(0xf4e4c4,s.x,1.03,z,s.w*2+.1,.09,.86);for(let i=0;i<8;i++)k.box(i%2?sage:0xa9d3b8,s.x+(i-3.5)*.4,.52,z+.36,.37,.8,.04)
  // Seedlings in a tray, seed packets, a watering can.
  k.box(0x7a5238,s.x-.95,1.14,z,1.0,.12,.5);for(let i=0;i<10;i++){const x=s.x-1.33+(i%5)*.19,q=z-.12+Math.floor(i/5)*.24;k.pole(0x5fae55,x,1.27,q,.012,.16);for(const e of [-1,1])k.ball(0x7cc35a,x+e*.045,1.36,q,.05,.02,.035,{rz:e*.5})}
@@ -66,17 +69,17 @@ export function gardenRoomScene():ShopScene{
  const c=at('fountain'),jets=drift(scene,new T.SphereGeometry(1,7,5),new T.MeshStandardMaterial({color:0xe6fbff,emissive:0x8fe0f5,emissiveIntensity:.35,transparent:true,opacity:.85,roughness:.1}),72,(o,i,t)=>{const u=(t*.55+i*.0917)%1,a=(i%12)*Math.PI/6,r=1.55*u;o.position.set(c.x+r*Math.cos(a),2.35+1.5*u-3.3*u*u,c.z+r*Math.sin(a));o.scale.set(.05,.05+.05*u,.05)})
  const cold=at('alpine'),flakes=drift(scene,new T.SphereGeometry(1,6,4),glowing(0xffffff,.6),30,(o,i,t)=>{const u=(t*.07+i*.173)%1;o.position.set(cold.x+2.2*Math.sin(i*2.1)+.2*Math.sin(t+i),3.2-2.8*u,cold.z+1.6*Math.cos(i*3.3));o.scale.setScalar(.035)})
  const mill=at('tulip'),sails=group(scene);sails.position.set(mill.x+1.35,1.78,mill.z-.06);{const q=joiner(1590);for(let i=0;i<4;i++)q.within(0,0,0,{rz:i*Math.PI/2+.4},()=>{q.box(0x8a5c40,0,.42,0,.05,.84,.05);q.box(0xfffaf0,.13,.5,0,.22,.62,.025);for(let j=0;j<3;j++)q.box(0xe4573f,.13,.3+j*.2,.02,.22,.03,.02)});q.ball(0xffd45c,0,0,.04,.1,.1,.07);sails.add(q.bake('mill-sails'))}
- const crew=helpers(root,gardenHelpers)
+ const crew=helpers(root,gardenHelpers,gardenHelperWork)
  const bubble=bubbles(scene,[[p.x-1.9,p.z+1.2,1.0]])
  const wings=[0,4,2].map((kind,i)=>({kind,i,bug:bugModel(kind)}));for(const w of wings){w.bug.root.name='garden-guest';scene.add(w.bug.root)}
  const {lamp,light}=daylight(scene,wide,deep,0xf4fff4,0xa8c79a);lamp(0x7fb8ff,16,7,m.x,2.4,m.z+.4);lamp(0xffd9a0,7,8,r.x,3,r.z);lamp(0xffe0b0,7,8,-10.6,3,13.6);lamp(0xff9fd0,6,6,at('orchid').x,2.8,at('orchid').z+.6);lamp(0xbfe6ff,7,7,at('alpine').x,2.6,at('alpine').z);lamp(0xffb070,6,7,at('maple').x,2.8,at('maple').z)
  for(const [id,text,...colors] of [['desert','사막 정원','#fff3d6','#d9874a','#8a4a2a'],['pond','연꽃 연못','#e6f7f4','#3f9aa8','#1f5f6e'],['moon','달빛 버섯 정원','#e6e8ff','#6a72c9','#343a7a'],['orchid','난초 정원','#fff0f7','#d86fa3','#8a2f62'],['fall','열대 우림','#eefbe6','#4f9a57','#24603a'],['rose','장미 계단','#fff0f0','#e0607a','#9a2f4a'],
   ['fruit','과일나무 정원','#fff8d8','#e8a83a','#8a5a1a'],['snap','벌레잡이 정원','#f0fbe0','#7aa83a','#46661a'],['sun','해바라기 언덕','#fffbe0','#e8b14a','#7a5a14'],['tulip','튤립 들판','#fff3f6','#f0709a','#9a2f5a'],['alpine','눈꽃 고산 정원','#f2f9ff','#7d9fcf','#34527f'],['hydrangea','수국 언덕','#f1f0ff','#8088e0','#3f468f'],['maple','단풍 연못 정원','#fff3e8','#e0603a','#8a3418'],['fountain','소원 분수','#fffbe8','#e8b14a','#7a5a14'],['topiary','꾸익이 토피어리','#f0fbe9','#5fae55','#2f6a35']] as const){const b=at(id),s=wallSign(root,text,1.5,.38,b.x,.28,b.z+b.d+.07,[...colors]);s.rotation.x=-.18}
  wallSign(root,'꾸익 식물원',3.2,.62,0,3.78,-deep+.32,['#fffaf0','#8fc3a4','#2f7a62'])
- const s=at('keeper'),keeper=animalFigure(root,'fawn');keeper.model.position.set(s.x,.24,s.z-.35)
+ const s=at('keeper'),keeper=animalFigure(root,'fawn');keeper.model.position.set(s.x+gardenDesk.keeperX,gardenDesk.platformHeight,s.z+gardenDesk.keeperZ);const work=gardenDeskWork(root,keeper,s)
  const day=new T.Color(0xcdeee4),dusk=new T.Color(0x3d5688)
- return {scene,light(now){light(now);sky.color.copy(day).lerp(dusk,.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(scene.userData.night as number|undefined)??0))))},tick(t){
-  waterClock.value=t;breathe(keeper,t);crew(t);jets(t);flakes(t);sails.rotation.z=t*.5;foam(t);spores(t);petals(t);bubble(t)
+ return {scene,light(now){light(now);sky.color.copy(day).lerp(dusk,.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(scene.userData.night as number|undefined)??0))))},tick(t,visitor){
+  waterClock.value=t;breathe(keeper,t);work(t,visitor);crew(t,visitor);jets(t);flakes(t);sails.rotation.z=t*.5;foam(t);spores(t);petals(t);bubble(t)
   for(const {bug,i} of wings){const a=t*(.32+.07*i)+i*2.1;bug.root.position.set((i-1)*8+2.3*Math.cos(a),1.9+.35*Math.sin(a*2.3),2+5*Math.sin(a*.9));bug.root.rotation.set(.15,Math.atan2(-2.3*Math.sin(a),4.5*Math.cos(a*.9)),0);bug.flap(t)}
  }}
 }

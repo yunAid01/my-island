@@ -6,7 +6,7 @@ import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {harbor} from '../src/world/harbor.ts'
-import {clubBerths,clubDock,watercraftSite} from '../src/world/watercraft-site.ts'
+import {clubBerths,clubDock,clubGateApproach,watercraftSite} from '../src/world/watercraft-site.ts'
 import {walkingGround} from '../src/world/journey.ts'
 
 // Fixture starts on public pier; every subsequent move uses actual game input.
@@ -81,6 +81,7 @@ try{
    assert.ok(walkingGround('home',0,p.x,p.z)!==null,JSON.stringify(p))
    return p
   }
+  await move('ArrowRight','x',clubGateApproach.x-.35,1)
   const elbow=await move('ArrowDown','z',clubDock.z-(mobile?.52:.15),1)
   assert.ok(Math.abs(elbow.z-clubDock.z)<.66,JSON.stringify(elbow))
   console.log('PASS visible ramp approach',width,elbow)

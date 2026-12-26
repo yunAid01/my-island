@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>꾸익섬 · 월드 입장 시안</title><link rel="stylesheet" href="/style.css"><script type="module" src="/admission.js"></script></head>
+<body><main>
+ <header><p class="eyebrow">꾸익섬 <span>로컬 입장 시안 · 게임 연결 없음</span></p><h1>오늘은 어느 섬으로 갈까요?</h1>
+ <ol class="steps" aria-label="입장 단계"><li aria-current="step">1. 월드</li><li>2. 개인 로그인</li></ol></header>
+ <section id="choose-world"><h2 tabindex="-1">함께 놀 월드를 골라 주세요</h2><p>같은 이름과 개인 암호로 소속된 월드에 들어갈 수 있어요.</p><div class="cards" id="worlds"></div></section>
+ <section id="choose-password" hidden><h2 tabindex="-1">개인 로그인</h2><p id="member-caption"></p><form id="login-form"><label for="account">내 이름 또는 아이디</label><input id="account" name="account" type="text" autocomplete="username" maxlength="24" required><label for="password">내 개인 암호</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="128" required><button class="primary" type="submit">입장 확인</button></form><button class="back" id="back-world" type="button">‹ 월드 다시 고르기</button></section>
+ <section id="confirmed" hidden><div class="seal" aria-hidden="true">✓</div><h2 tabindex="-1">입장 정보 확인 완료</h2><p id="confirmation"></p><p>현재 로컬 검수용 시안입니다. 실제 게임이나 저장 데이터에는 연결하지 않았어요.</p><button class="primary" id="restart" type="button">월드 선택으로 돌아가기</button></section>
+ <p id="status" aria-live="polite" role="status"></p><footer>내 가방과 마일리지는 계정에, 집과 텃밭은 각 월드에.</footer>
+</main></body></html>

@@ -36,3 +36,25 @@ test('seed and early crop poses stay rooted at the original six planting positio
  const grown=root.getObjectByName('crop-0-stage-1').getObjectByName('shoots')
  assert(grown.children.some(m=>m.geometry.type==='CylinderGeometry'&&m.count===6))
 })
+
+test('tilled soil uses one shared section with a continuous top edge and darker cut sides',async()=>{
+ const {tilledBed}=await import('../../../src/render/farming/soil-bed.ts')
+ const root=new Group(),a=tilledBed(root,0,.071,0,2.3,2.3),b=tilledBed(root,3,.071,0,2.3,2.3)
+ assert.equal(a.geometry,b.geometry);assert.equal(a.material,b.material)
+ const {position,normal,color}=a.geometry.attributes
+ const top=[],sides=[],edges=[]
+ for(let i=0;i<position.count;i++){
+  if(normal.getY(i)>.5){top.push(color.getX(i));if(Math.abs(position.getX(i))>.499||Math.abs(position.getZ(i))>.499)edges.push(color.getX(i))}
+  else sides.push(color.getX(i))
+ }
+ assert(Math.min(...top)>Math.max(...sides));assert(Math.max(...edges)-Math.min(...edges)<.00001)
+ assert(a.geometry.index.count/3<=60);assert.equal(a.scale.y,.142)
+})
+
+test('one mipmapped 128 px soil grain is shared by row and slab, not recreated per bed',async()=>{
+ const {tilledBed}=await import('../../../src/render/farming/soil-bed.ts')
+ const root=new Group(),row=furrow(root,0x995c39,0,0,0,.77,.115,2.24),slab=tilledBed(root,0,.071,0,2.3,2.3)
+ const tex=row.material.map;assert.equal(tex,slab.material.map);assert.equal(tex.image.width,128);assert.equal(tex.image.height,128)
+ assert.equal(tex.image.data.byteLength,128*128*4);assert.equal(tex.generateMipmaps,true)
+ assert.equal(row.geometry.attributes.uv.count,row.geometry.attributes.position.count)
+})

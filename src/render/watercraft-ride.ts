@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,waterBounds,watercraftSwell,watercraftStart,steerWatercraft,type Watercraft,type WatercraftKit} from '../world/watercraft.js'
-import {clubGangway} from '../world/watercraft-site.ts'
+import {watercraftSite} from '../world/watercraft-site.ts'
+import {waterparkCabin,waterparkDeck} from '../world/waterpark.ts'
 import {span,rise} from '../world/harbor.ts'
 import {group,box,oval,shape,batch} from './toys.ts'
 import {watercraftModel} from './watercraft-model.ts'
@@ -19,13 +20,12 @@ const desc={raft:'노를 저어 천천히 바다를 한 바퀴',banana:'견인�
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
 const cylinder=new T.CylinderGeometry(1,1,1,12)
 
-// A small, original boat-club sign mounted on the lookout railing strip.
+// A small, original boat-club sign mounted on the actual cabin front.
 // No new obstruction or shore walk tile is introduced.
 export function watercraftSign(home:T.Object3D){
- const root=group(home,(clubGangway.right+.27)/span,clubGangway.top/rise,(clubGangway.back-.11)/span)
+ const root=group(home,watercraftSite.x/span,(waterparkDeck.y+.9)/rise,(waterparkCabin.back-.08)/span)
  root.scale.set(1/span,1/rise,1/span);root.rotation.y=Math.PI
  root.name='watercraft-club'
- box(root,0x314b59,0,.56,0,.12,1.12,.13)
  box(root,0xe7c993,0,1.22,0,1.25,.72,.16)
  box(root,0x207c83,0,1.22,.095,1.13,.60,.03)
  box(root,0xfff5d8,0,1.07,.117,.72,.09,.027)

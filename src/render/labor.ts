@@ -4,6 +4,7 @@ import {harvestAnimation,type Harvest} from './harvest.ts'
 import {group,shape} from './toys.ts'
 import {carve} from './carvings.ts'
 import {handTools,sowingPacket,harvestBasket} from './labor-tools.ts'
+import {wateringContact} from './farming/watering-contact.ts'
 
 export {handTools}
 const bedZ=1.34,soilY=.18,beats=[.53,.92,1.31]
@@ -39,6 +40,7 @@ export function labor(actor:T.Group,body:T.Group,head:T.Group,arms:T.Group[],leg
  const right=arms[0]!,left=arms[1]!
  const pod=group(set),packet=sowingPacket(set),basket=harvestBasket(pod)
  const picking=harvestAnimation(set,pod)
+ const contactSplash=wateringContact(set,origin.drops)
  anchor.name='farm-grip'
  pod.name='farm-pod'
  const drops=origin.drops.map(()=>{
@@ -70,6 +72,7 @@ export function labor(actor:T.Group,body:T.Group,head:T.Group,arms:T.Group[],leg
  set.visible=false
  return (action:string,t:number,crop?:Harvest)=>{
   set.visible=!!action
+  contactSplash(action==='water',t)
   if(!action)return
    // A pickaxe goes on swinging until the vein breaks.
   const mining=action==='mine',pick=actor.userData.pick as T.Object3D|undefined

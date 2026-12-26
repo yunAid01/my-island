@@ -2,45 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {resourceTransaction,previewCatalogue,resourceCommand} from '../server/resource-preview.js'
-import {pack,unpack} from '../server/village-rows.js'
 import {issueProfile} from '../server/profile-token.js'
 import {issueVisitor} from '../server/guest-ticket.js'
 import handler from '../api/resources.js'
 import {actualCatalog} from '../tools/pilots/shared-resources/actual-catalog.mjs'
-import {settlement} from '../src/world/settlement.ts'
+import {openProfile} from '../src/render/profile.ts'
+import {resourceSync,resourceSender} from '../src/render/resource-sync.ts'
+import {readSpot} from '../src/world/resume.ts'
+import {fixture,key,start} from './helpers/resource-preview-fixture.mjs'
 
-const key='1'.repeat(64),start=1700000000000
 const tree=[...previewCatalogue.sites.values()].find(x=>x.region==='home'&&x.kind==='tree')
 const flower=[...previewCatalogue.sites.values()].find(x=>x.region==='home'&&x.kind==='flower')
 const read={op:'read'},take=(s,generation=0)=>({op:'take',id:s.id,generation})
-function profile(slot){
- const home=settlement(null);home.axe=true;home.cut[0]=start+3600000
- return {version:1,role:slot,home,fish:{},gifts:[],tool:'axe',spot:{zone:'home',seed:0,x:tree.x,z:tree.z+1.7,yaw:0}}
-}
-function fixture(t){
- const env={...process.env}
- t.after(()=>{for(const k of Object.keys(process.env))if(!Object.hasOwn(env,k))delete process.env[k];Object.assign(process.env,env)})
- Object.assign(process.env,{VERCEL_ENV:'preview',ISLAND_RESOURCE_PREVIEW:'1',ISLAND_PASS:'local-only-test-pass-123',ISLAND_SAVE_KEY:'2'.repeat(64),ISLAND_SAVE_PREVIEW_KEY:key})
- const rows=[0,1].map(slot=>({revision:2,state:pack(slot,{owner:{revision:1,state:profile(slot)},visitor:{revision:1,state:profile(slot)},letters:[],farm:null},2)}))
- let resource=null,revision=0,now=start,forceConflict=false
- // In-memory atomic RPC model for runtime contract tests; not PostgreSQL.
- function rpc(_key,player,c){
-  assert.equal(_key,key);const slot=player%2,row=rows[slot]
-  if(c.operation==='read')return {now,resource_revision:revision,resource_state:structuredClone(resource),profile_revision:row.revision,profile_state:structuredClone(row.state)}
-  if(c.expected_resource_revision!==revision)return {conflict:true}
-  if(c.operation==='init'){resource={...c.new_resources,availableAt:now+3600000};revision++;return {ok:true}}
-  if(forceConflict){forceConflict=false;row.revision++;return {conflict:true}}
-  if(c.expected_profile_revision!==row.revision)return {conflict:true}
-  rows[slot]={revision:row.revision+1,state:structuredClone(c.new_profile_state)}
-  resource=structuredClone(c.new_resources);revision++
-  return {ok:true}
- }
- return {rpc,advance:n=>{now=n},conflict:()=>{forceConflict=true},row:i=>unpack(i,rows[i]),move(player,s){
-  const slot=player%2,row=rows[slot],data=unpack(slot,row),record=player<2?data.owner:data.visitor
-  record.state.spot={zone:s.region,seed:s.seed,x:s.x,z:s.z+1.7,yaw:0}
-  record.revision++;rows[slot]={revision:row.revision+1,state:pack(slot,data,row.revision+1)}
- }}
-}
 test('frozen JS catalogue is identical to the real seeded game catalogue; request surface is strict',()=>{
  const actual=actualCatalog()
  assert.equal(actual.fingerprint,previewCatalogue.fingerprint)
@@ -104,4 +77,47 @@ test('migration is additive, scope-restricted and locks both compare-and-swap re
  assert.match(sql,/resource_rev is distinct from expected_resource_revision/)
  assert.match(sql,/update island_private\.profiles[\s\S]+update island_private\.resource_preview/)
  assert.match(sql,/revoke all on island_private\.resource_preview/)
+})
+
+test('actual HTTP wire + four profile clients converge on one award, disappearance, reconnect and regrowth',async t=>{
+ const f=fixture(t),original=globalThis.fetch;t.after(()=>{globalThis.fetch=original})
+ globalThis.fetch=async(_url,options)=>{const {access_key,player,...command}=JSON.parse(options.body);return {ok:true,json:async()=>f.rpc(access_key,player,command)}}
+ const request=async(url,options)=>{
+  assert.equal(url,'/api/resources')
+  const res={status(n){this.code=n;return this},setHeader(){},end(body){this.body=body;return this}}
+  await handler({method:options.method,headers:{authorization:options.headers.Authorization,'content-type':options.headers['Content-Type']},body:options.body},res)
+  return {ok:res.code===200,status:res.code,json:async()=>JSON.parse(res.body)}
+ }
+ const storage=()=>({getItem:()=>null,setItem(){}})
+ const connect=async player=>{
+  const profile=await openProfile(player%2,f.transport(player),storage(),()=>{})
+  const token=player<2?issueProfile(String(player)):issueVisitor(String(player))
+  const client=resourceSync(profile,resourceSender(token,request),f.now)
+  await client.refresh();return {profile,client}
+ }
+ const peers=await Promise.all([0,1,2,3].map(connect))
+ f.advance(start+3600000);await Promise.all(peers.map(p=>p.client.refresh()))
+ const pos=s=>({x:s.x,z:s.z+1.7,yaw:0})
+ const site=kind=>[...previewCatalogue.sites.values()].find(s=>s.region==='home'&&s.kind===kind&&readSpot({zone:'home',seed:0,...pos(s)}))
+ const tree=site('tree'),flower=site('flower'),mushroom=site('mushroom')
+ for(const s of [tree,flower,mushroom]){
+  const before=peers.reduce((n,p)=>n+(s.kind==='tree'?p.profile.state.home.wood:p.profile.state.home.forage?.[s.kind]??0),0)
+  assert.ok(peers.every(p=>p.client.can('home',0,s.kind,s.slot)))
+  const won=await Promise.all(peers.map(p=>p.client.claim('home',0,s.kind,s.slot,pos(s))))
+  assert.equal(won.filter(Boolean).length,1)
+  // Every participant has the canonical cooldown immediately, even losers of a stale CAS.
+  assert.ok(peers.every(p=>!p.client.can('home',0,s.kind,s.slot)))
+  const until=f.now()+(s.kind==='tree'?3600000:900000)
+  for(const {client} of peers){
+   assert.equal(client.until('home',0,s.kind,s.slot),until)
+   assert.equal(s.kind==='tree'?client.cuts('home',0,s.slot+1)[s.slot]:client.forage(undefined).picked[s.slot],until)
+  }
+  const after=peers.reduce((n,p)=>n+(s.kind==='tree'?p.profile.state.home.wood:p.profile.state.home.forage?.[s.kind]??0),0)
+  assert.equal(after-before,s.kind==='tree'?3:1)
+  const rejoin=await connect(won.indexOf(true));assert.equal(rejoin.client.until('home',0,s.kind,s.slot),until)
+  assert.deepEqual(rejoin.profile.state.home,peers[won.indexOf(true)].profile.state.home)
+  f.advance(until);await Promise.all(peers.map(p=>p.client.refresh()))
+  assert.ok(peers.every(p=>p.client.can('home',0,s.kind,s.slot)))
+  assert.ok(peers.every(p=>p.client.until('home',0,s.kind,s.slot)===0))
+ }
 })

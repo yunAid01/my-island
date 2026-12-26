@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import {enterWorld} from '../server/world-entry.js'
+import {personalFarmProjectionEnabled} from '../server/personal-farm-flags.js'
 import {commonFarmPreviewMode} from '../server/common-farm-flags.js'
 import {huntPreviewEnabled} from '../server/hunt-flags.js'
 import {previewResourcesEnabled} from '../server/resource-flags.js'
@@ -62,13 +63,13 @@ export default async function game(req,res){
  if(previewResourcesEnabled()&&(guest||owner))res.setHeader('X-Island-Resources','1')
  if(guest){
   const token=issueVisitor(role)
-  if(token)res.setHeader('X-Island-Village',token)
+  if(token){res.setHeader('X-Island-Village',token);if(personalFarmProjectionEnabled())res.setHeader('X-Island-Personal-Farm','1')}
   res.setHeader('X-Island-Neighbors',channel('neighbors-v1/'+visitor))
  }
  if(owner){
   res.setHeader('X-Island-Private',channel('pair-v1'))
   const token=issueProfile(role)
-  if(token)res.setHeader('X-Island-Profile',token)
+  if(token){res.setHeader('X-Island-Profile',token);if(personalFarmProjectionEnabled())res.setHeader('X-Island-Personal-Farm','1')}
   else{
    const host=issueHost(role)
    if(host)res.setHeader('X-Island-Host',host)

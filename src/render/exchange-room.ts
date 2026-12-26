@@ -1,10 +1,11 @@
+import {roomStaff} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
 import {change,headlines,listings,price} from '../world/stock-market.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
 import {shopRoom,wallSign,type RoomLook} from './shop-room.ts'
-import {breathe,counter,shelfOn,type ShopScene} from './shop-goods.ts'
+import {counter,shelfOn,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
 import {tradingFloor} from './exchange-hall.ts'
 
@@ -83,5 +84,5 @@ export function exchangeRoom():ShopScene{
  wallSign(root,'섬 신문',.8,.34,n.x,.46,n.z+.462,['#fff5dc','#7b4a33','#5b3a2c'])
  const keeper=animalFigure(root,'owl');keeper.model.position.set(0,.24,-5.95)
  board(Date.now())
- return {scene,light,tick(t){breathe(keeper,t);board(Date.now());shine(t)}}
+ return {scene,light,tick(t,visitor){roomStaff(keeper,'exchange',t,visitor);board(Date.now());shine(t)}}
 }
