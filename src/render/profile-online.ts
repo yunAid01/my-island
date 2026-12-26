@@ -21,7 +21,7 @@ export async function startProfile(role:number,token:string,status:HTMLButtonEle
   }else void p.check()
  }
  const sync=()=>{if(p.pending()&&!p.locked())void p.flush()}
- setInterval(sync,1800)
+ setInterval(()=>{if(p.due()&&!p.locked())void p.flush()},1800)
  addEventListener('online',()=>void p.check())
  addEventListener('pagehide',sync)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})

@@ -12,8 +12,13 @@ export function poseActionKey(p:Pose){
  return JSON.stringify([p.zone,p.seed,p.room,p.park,p.city,p.action,p.wave,p.hammerOff,p.hammerTarget,p.plot,
   p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members])
 }
-export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:boolean){
+// Friends who cannot see each other only need a pin on the map.
+const place=(p:Pose)=>[p.zone,p.zone==='home'?0:p.seed,p.room,!!p.park,!!p.city].join()
+export const seesPeer=(p:Pose,peers:readonly Pose[])=>peers.some(o=>place(o)===place(p)||p.zone==='travel'&&!!o.trip&&o.trip.id===p.trip?.id)
+export const apartInterval=3000
+export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:boolean,together=true){
  if(same||!peers)return 4500
+ if(!together)return apartInterval
  // Extra legacy public channel is for other guests; keep the housemate's
  // private channel smoothly interpolated while reducing duplicate traffic.
  return pilot?500:secondary?1000:500
