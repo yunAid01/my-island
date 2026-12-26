@@ -11,7 +11,7 @@ import {group,shape} from './toys.ts'
 import {cut,sides} from './transport.ts'
 
 const ink=0x243748,iron=0x48606b,teal=0x177477,mint=0x60c2ae,cream=0xffefc4
-const brick=0xb75136,clay=0xd8794e,berry=0xc73240,brass=0xffb739,snow=0xfffcf2
+const berry=0xc73240,brass=0xffb739
 const flat=new T.BoxGeometry(),edge=new RoundedBoxGeometry(1,1,1,1,.09)
 const gem=new T.IcosahedronGeometry(1,1)
 const hoop=new T.TorusGeometry(1,.17,8,32)

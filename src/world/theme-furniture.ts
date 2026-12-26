@@ -1,3 +1,4 @@
+import {furnitureSets,setThemes} from './furniture-sets.ts'
 // Append-only, after the appliances (index 21 onward). Four rooms in one
 // catalogue: a gym, a study, a bathhouse and an orange kitchen.
 export const themeFurniture=[
@@ -16,10 +17,11 @@ export const themeFurniture=[
  {name:'간식 바 카운터',price:430,w:2.7,d:1.02,color:0xee8137},
  {name:'빙글 바 스툴',price:120,w:1,d:1,color:0xee8137},
  {name:'다방 부스석',price:590,w:2.7,d:2.25,color:0xee8137},
- {name:'둥근 난로',price:280,w:1.14,d:1.1,color:0xd9583f}
+ {name:'둥근 난로',price:280,w:1.14,d:1.1,color:0xd9583f},
+ ...furnitureSets
 ] as const
 export const themeStart=21
 export const furnitureThemes=[
  {name:'기본',from:0,to:8},{name:'살림',from:8,to:21},{name:'헬스장',from:21,to:25},
- {name:'서재',from:25,to:28},{name:'목욕탕',from:28,to:31},{name:'주방',from:31,to:37}
+ {name:'서재',from:25,to:28},{name:'목욕탕',from:28,to:31},{name:'주방',from:31,to:37},...setThemes
 ] as const

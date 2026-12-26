@@ -15,7 +15,7 @@ test('purchases add individual furniture units per profile and invalid inventory
  s.miles=0
  assert.ok(buyFurniture(s,0))
  assert.equal(s.furniture,undefined)
- s.miles=50000
+ s.miles=90000
  for(const [i,{price}] of furnishings.entries()){
   const before=s.miles
   assert.equal(buyFurniture(s,i,Date.UTC(2026,11,23),1),'')

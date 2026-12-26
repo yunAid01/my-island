@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {furnishings} from '../../src/world/furniture.ts'
+import {isRug} from '../../src/world/furniture-sets.ts'
 import {furnitureModel,indoorPieces} from '../../src/render/furniture.ts'
 
 test('every preview fits the same footprint as its full-size room model, which can move, rotate and return to storage',()=>{
@@ -9,7 +10,7 @@ test('every preview fits the same footprint as its full-size room model, which c
  for(const [i,item] of furnishings.entries()){
   const model=furnitureModel(new T.Scene(),i)
   const box=new T.Box3().setFromObject(model)
-  const height=i===13?box.max.y>.02&&box.max.y<.045:box.max.y>.38
+  const height=isRug(i)?box.max.y>.02&&box.max.y<.08:box.max.y>.38
   assert.ok(height&&Math.abs(box.min.y)<.06,item.name+' meets the floor')
   assert.ok(Math.max(box.max.x,-box.min.x)<=item.w/2+.025,item.name+' width')
   assert.ok(Math.max(box.max.z,-box.min.z)<=item.d/2+.025,item.name+' depth')

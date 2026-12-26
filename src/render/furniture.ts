@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from 'three';import {isRug} from '../world/furniture-sets.ts'
 import {furnishings,pieceKey,type RoomPiece} from '../world/furniture.ts'
 import {applianceModel} from './appliances.ts'
 import {carve} from './carvings.ts'
@@ -201,14 +201,14 @@ export function indoorPieces(parent:T.Object3D){
    if(!model){
     model=furnitureModel(parent,index);models.set(key,model)
     // Flat rugs need no contact. Everything else settles on the floor or the rug.
-    if(index!==13){
+    if(!isRug(index)){
      const {w,d}=furnishings[index]!,mat=contactShade(w+.7,d+.7)
      mat.position.y=.051
      model.add(mat)
     }
    }
    model.visible=true
-   const y=index===13?.052:0,angle=turn*Math.PI/2
+   const y=isRug(index)?.052:0,angle=turn*Math.PI/2
    if(moving&&(x!==model.position.x||z!==model.position.z||angle!==model.rotation.y)){
     const spin=angle-model.rotation.y
     slides.set(model,{start:model.position.clone(),end:new T.Vector3(x,y,z),angle:model.rotation.y,spin:Math.atan2(Math.sin(spin),Math.cos(spin)),age:0})

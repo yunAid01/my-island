@@ -1,5 +1,6 @@
-import type * as T from 'three'
-import {furnishings} from '../world/furniture.ts'
+import * as T from 'three'
+import {setsStart} from '../world/furniture-sets.ts'
+import {applianceModel} from './appliances.ts'
 import type {YardKind} from '../world/yard.ts'
 import {isBarrel,type DecorKind} from '../world/village-decor.ts'
 import {isFlower,type FlowerKind} from '../world/flower-decor.ts'
@@ -9,7 +10,8 @@ import {propAtlas} from './prop-atlas.ts'
 
 // Order of the photographed props. Furniture follows in catalogue order.
 export const propKinds:readonly YardKind[]=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath','brazier']
-const count=propKinds.length+furnishings.length
+// The sheet holds the first 37 pieces; later ones are photographed live.
+const count=propKinds.length+setsStart
 let ready=false
 // The picture is one shared style rule; every icon only chooses its own frame.
 function develop(){
@@ -32,4 +34,4 @@ export function livePhoto(key:string,model:()=>T.Object3D){
 }
 const flowerPhoto=(kind:FlowerKind)=>livePhoto(kind,()=>flowerModel(kind))
 export const propPhoto=(kind:DecorKind)=>isBarrel(kind)?barrelPhoto(kind):isFlower(kind)?flowerPhoto(kind):frame(propKinds.indexOf(kind))
-export const furniturePhoto=(index:number)=>frame(propKinds.length+index)
+export const furniturePhoto=(index:number)=>index<setsStart?frame(propKinds.length+index):livePhoto('furniture-'+index,()=>applianceModel(new T.Group(),index))

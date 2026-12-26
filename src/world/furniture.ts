@@ -2,6 +2,7 @@ import type {HousePlan} from './house-plan.ts'
 import type {Settlement} from './settlement.ts'
 import {extraFurniture} from './appliances.ts'
 import {themeFurniture} from './theme-furniture.ts'
+import {isRug} from './furniture-sets.ts'
 import {roomTarget} from './room-activities.ts'
 
 // Append only. Each entry in furniture is one purchased unit.
@@ -48,13 +49,13 @@ function touches(p:RoomPiece,x:number,z:number,dx:number,dz:number){
  return Math.abs(p.x-x)<dx+(p.turn%2?d:w)/2&&Math.abs(p.z-z)<dz+(p.turn%2?w:d)/2
 }
 export function furnitureBlocks(pieces:RoomPiece[],x:number,z:number){
- return pieces.some(p=>p.index!==13&&touches(p,x,z,.43,.43))
+ return pieces.some(p=>!isRug(p.index)&&touches(p,x,z,.43,.43))
 }
 export function nearestPiece(pieces:RoomPiece[],x:number,z:number,reach=1.19){
  let nearest:RoomPiece|undefined
  for(const p of pieces){
   const {w,d}=furnishings[p.index]!
-  const distance=Math.hypot(Math.max(0,Math.abs(x-p.x)-(p.turn%2?d:w)/2),Math.max(0,Math.abs(z-p.z)-(p.turn%2?w:d)/2))+(p.index===13?.81:0)
+  const distance=Math.hypot(Math.max(0,Math.abs(x-p.x)-(p.turn%2?d:w)/2),Math.max(0,Math.abs(z-p.z)-(p.turn%2?w:d)/2))+(isRug(p.index)?.81:0)
   if(distance<reach){nearest=p;reach=distance}
  }
  return nearest
@@ -107,7 +108,7 @@ export function canPlace(plan:HousePlan,pieces:RoomPiece[],p:RoomPiece,player?:P
   if(fixed&&touches(p,fixed.x,fixed.z,fixed.w/2+.08,fixed.d/2+.08))return false
  }
  if(!plan.room&&touches(p,plan.dresser.x,plan.dresser.z+1.39,1.55,.66))return false
- if(pieces.some(other=>(other.x===p.x&&other.z===p.z&&other.index===p.index)||p.index!==13&&other.index!==13&&touches(other,p.x,p.z,dx+.06,dz+.06)))return false
+ if(pieces.some(other=>(other.x===p.x&&other.z===p.z&&other.index===p.index)||!isRug(p.index)&&!isRug(other.index)&&touches(other,p.x,p.z,dx+.06,dz+.06)))return false
  return connected(plan,[...pieces,p],player)
 }
 export function firstSpace(plan:HousePlan,pieces:RoomPiece[],index:number,player?:Point){

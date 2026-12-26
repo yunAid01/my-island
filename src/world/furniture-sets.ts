@@ -1,0 +1,53 @@
+// Append-only, after the kitchen (index 37 onward): seven more rooms' worth.
+// The rugs come last and lie flat, so other pieces may stand on them.
+export const furnitureSets=[
+ {name:'버섯 의자',price:110,w:1.16,d:1.16,color:0xe25a4b},
+ {name:'그루터기 찻상',price:180,w:1.8,d:1.5,color:0xb98252},
+ {name:'덩굴 그네 벤치',price:420,w:2.5,d:1.5,color:0x6fa85a},
+ {name:'줄무늬 해먹',price:350,w:3,d:1.2,color:0xe8745c},
+ {name:'도토리 램프',price:140,w:.96,d:.96,color:0xb97a45},
+ {name:'통나무 침대',price:520,w:2.5,d:3.2,color:0x7cab67},
+ {name:'나무집 책장',price:480,w:2,d:.96,color:0x8f6a45},
+ {name:'나비 병풍',price:390,w:2.9,d:.5,color:0xf6ecd2},
+ {name:'자개장',price:680,w:2.1,d:.92,color:0x2c2430},
+ {name:'비단 보료',price:300,w:1.9,d:1.5,color:0xc94a63},
+ {name:'다과 소반',price:170,w:1.5,d:1.2,color:0x8d4a30},
+ {name:'청사초롱',price:150,w:.9,d:.9,color:0xd8443f},
+ {name:'옹기종기 장독대',price:230,w:2,d:1.4,color:0x7a4a35},
+ {name:'마카롱 의자',price:130,w:1.24,d:1.24,color:0xf6a3bd},
+ {name:'딸기 케이크 침대',price:690,w:2.6,d:3.2,color:0xffc2cf},
+ {name:'도넛 소파',price:450,w:2.5,d:1.7,color:0xf48fb1},
+ {name:'아이스크림 램프',price:190,w:1,d:1,color:0xffb7c8},
+ {name:'초콜릿 책장',price:410,w:1.9,d:.86,color:0x6b3f2a},
+ {name:'사탕 뽑기 기계',price:260,w:1.16,d:1.16,color:0xe5484d},
+ {name:'푸딩 탁자',price:210,w:1.5,d:1.5,color:0xf7cf6a},
+ {name:'조개 침대',price:720,w:2.9,d:3.1,color:0xf5b8c8},
+ {name:'고래 소파',price:540,w:3,d:1.7,color:0x5b8fc7},
+ {name:'해파리 램프',price:240,w:1.1,d:1.1,color:0xb9a4ec},
+ {name:'나룻배 책장',price:430,w:1.7,d:.96,color:0x4f8fa8},
+ {name:'물놀이 튜브 의자',price:160,w:1.5,d:1.5,color:0xff7f66},
+ {name:'꼬마 등대',price:330,w:1.2,d:1.2,color:0xe5534a},
+ {name:'로켓 책장',price:560,w:1.6,d:1.3,color:0xe8584f},
+ {name:'초승달 흔들의자',price:380,w:2,d:1,color:0xffd766},
+ {name:'토성 램프',price:220,w:1.4,d:1.2,color:0xf2b56b},
+ {name:'별보기 망원경',price:470,w:1.3,d:1.4,color:0x3e5a9c},
+ {name:'UFO 탁자',price:310,w:1.8,d:1.8,color:0x8fd3c8},
+ {name:'은하수 침대',price:660,w:2.5,d:3.2,color:0x3f4a8c},
+ {name:'아늑한 티피 텐트',price:370,w:2.2,d:2.1,color:0xf5e3c0},
+ {name:'추억의 오락기',price:590,w:1.3,d:1.4,color:0x5a4fb0},
+ {name:'실내 미끄럼틀',price:490,w:1.5,d:3,color:0xf5b83d},
+ {name:'푹신 빈백',price:200,w:1.5,d:1.5,color:0x6fb7a8},
+ {name:'네온 하트 간판',price:270,w:1.7,d:.7,color:0xff6fa5},
+ {name:'방구석 노래방',price:620,w:1.9,d:1.1,color:0x8a4fc4},
+ {name:'해바라기 러그',price:120,w:2.7,d:2.7,color:0xffc83d},
+ {name:'하트 러그',price:130,w:2.8,d:2.8,color:0xf58ca6},
+ {name:'나뭇잎 러그',price:110,w:3.1,d:2,color:0x7fb562},
+ {name:'뭉게구름 러그',price:140,w:3.1,d:2.1,color:0xdceefb},
+ {name:'무지개 러그',price:150,w:3.1,d:1.75,color:0xe8584f},
+ {name:'곰돌이 러그',price:160,w:2.6,d:2.7,color:0xc08a5a}
+] as const
+export const setsStart=37,setsEnd=setsStart+furnitureSets.length,rugsStart=setsEnd-6
+// The star rug of the first catalogue and the six at the very end.
+export const isRug=(index:number)=>index===13||index>=rugsStart&&index<setsEnd
+export const setThemes=[{name:'숲속',from:37,to:44},{name:'한옥',from:44,to:50},{name:'디저트',from:50,to:57},{name:'바다',from:57,to:63},
+ {name:'우주',from:63,to:69},{name:'놀이방',from:69,to:75},{name:'러그',from:75,to:81}] as const
