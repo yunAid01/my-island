@@ -62,7 +62,7 @@ export function fishingStoreExterior(home:T.Object3D){
  k.barrel(0xa9744a,0x5a666a,1.72,1.42,.52);k.crate(0xc08a55,-1.7,0,1.42,.36,.2)
  for(let j=0;j<5;j++)k.ball(0x9fc3cf,-1.7+(j%3-1)*.09,.37,1.42+(j%2-.5)*.13,.13,.05,.05,{ry:j})
  g.add(k.bake('fishing-store-paint'))
- batch(g);wallSign(root,'파도 낚시용품점',2.5,.5,0,3.02,1.66)
+ batch(g,true);wallSign(root,'파도 낚시용품점',2.5,.5,0,3.02,1.66)
  return root
 }
 export function fishingGoods(parent:T.Object3D){
@@ -105,6 +105,6 @@ export function fishingGoods(parent:T.Object3D){
  for(let i=-3;i<=3;i++)box(counter,0x45958b,i*.39,.55,.354,.365,.91,.044)
  box(counter,0xe1b367,-.85,1.39,0,.49,.34,.37);box(counter,ink,-.85,1.58,.11,.37,.13,.045)
  for(let i=0;i<3;i++){box(counter,cream,.45+i*.16,1.27,.06,.12,.045,.23);priceTag(counter,.45+i*.16,1.15,.446)}
- batch(root)
+ batch(root,true)
  wallSign(parent,'낚싯대',1.5,.34,-2.75,2.5,-3.6);wallSign(parent,'뜰채',1.5,.34,2.75,2.5,-3.6)
 }

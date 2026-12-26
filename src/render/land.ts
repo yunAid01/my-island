@@ -5,6 +5,7 @@ import {clouds} from './clouds.ts'
 import {sea} from './sea.ts'
 import {skyFor} from './daylight.ts'
 import {homeCascade} from './home-cascade.ts'
+import {tileGeometry} from './draw-savings.ts'
 import * as T from 'three'
 import {height,ease,type Region} from '../world/terrain.ts'
 
@@ -87,6 +88,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   }
   geo.setIndex(keep)
  }
+ tileGeometry(geo,10,0,size/2)
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -96,6 +98,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  if(id==='moon')return (t:number)=>{time.value=t}
  const water=sea(id,geo,colors,skyFor(parent))
+ tileGeometry(water.geometry,10,.4,size/2)
  if(id==='home')homeCascade(land,water.material.uniforms.time!,skyFor(parent))
 
  parent.add(water)

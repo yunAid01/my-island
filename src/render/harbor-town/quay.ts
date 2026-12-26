@@ -1,3 +1,4 @@
+import {tileGeometry} from '../draw-savings.ts'
 import {joiner} from '../house-kit.ts'
 import type * as T from 'three'
 import {eastSteps,quays,westSteps} from '../../world/harbor-town/quay.ts'
@@ -32,5 +33,5 @@ export function quayMasonry(parent:T.Object3D,glow:Lamps){
  for(let i=0;i<16;i++){const a=i*Math.PI/8,l=i%2?.62:i%4?.95:1.35;k.box(i%2?brass:i%4?blue.light:blue.deep,24+Math.sin(a)*(l/2+.24),.006,109.1+Math.cos(a)*(l/2+.24),i%2?.13:.24,.024,l,{ry:a})}
  for(let i=0;i<28;i++){const a=i*Math.PI/14;k.box(i%2?stone.white:blue.roof,24+Math.sin(a)*1.95,.004,109.1+Math.cos(a)*1.95,.4,.02,.16,{ry:a})}
  for(const [x,z] of [[13.5,106.9],[21.2,111.2],[27.2,111.2],[35.2,111.1],[41,111.2],[47,111.2],[8.1,98.4],[-16.8,96.3],[-23.5,96.3],[-30,96.3],[-37.2,96.3],[-44.8,96.2]] as const)lampPost(k,glow,x,z)
- parent.add(k.bake('harbor-masonry'))
+ const masonry=k.bake('harbor-masonry');tileGeometry(masonry.geometry,8);parent.add(masonry)
 }

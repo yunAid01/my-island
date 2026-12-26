@@ -27,7 +27,7 @@ import type {ShopScene} from './shop-goods.ts'
 // Everything about the exchange, the pet shop, the mine and its shop. The file
 // is fetched after the island is up; the game walks on without it until then.
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
-type Context={home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,family:PetFamily,tank:AquariumLink,place:()=>T.Vector3}
+type Context={home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,place:()=>T.Vector3}
 const keepers:readonly {key:TownKey,animal:LateAnimal,dx:number,dz:number,y:number,hello:readonly string[]}[]=[
  {key:'exchange',animal:'owl',dx:2.05,dz:2.45,y:.05,hello:['어서 와! 숫자는 내가 두 번씩 세 뒀어.','꾸익전자가 오르면 내 깃털도 서더라.','쌀 때 사서 비쌀 때 파는 거야. 말은 쉽지!']},
  {key:'pets',animal:'rabbit',dx:-1.35,dz:2.15,y:.05,hello:['어서 와! 오늘은 누구 옷을 고를까?','털이 눌리지 않게 넉넉히 재단했어.','꼬리 구멍은 꼭 두 번씩 확인해!']},
@@ -37,6 +37,7 @@ const keepers:readonly {key:TownKey,animal:LateAnimal,dx:number,dz:number,y:numb
 export function newTown(ctx:Context){
  joinLateAnimals()
  const scenes=new Map<TownKey,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
+ let unseen:T.Object3D[]|undefined
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
@@ -66,6 +67,9 @@ export function newTown(ctx:Context){
    digging?.leave(actor);wide.tick(t,seconds,p)
    const next=waiting.shift();if(next){townFront(ctx.home,next);return}
    if(wide.build()||harbor.build())return
+   // Hand over the shaders of far pieces early, one a frame, not on first sight.
+   unseen??=['wide-island','white-harbor'].flatMap(name=>[...ctx.home.getObjectByName(name)?.children??[]])
+   const piece=unseen.pop();if(piece){ctx.warm(piece);return}
    harbor.tick(t,p)
    let sculpting=false
    figures.forEach((k,i)=>{

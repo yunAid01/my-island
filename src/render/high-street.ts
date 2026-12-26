@@ -95,7 +95,7 @@ export function storefront(home:T.Scene,i:0|1){
  }
  for(const side of [-1,1]){k.box(wood,(i?.55:0)+side*1.2,3.17,1.2,.07,.68,.06);k.box(wood,(i?.55:0)+side*1.2,2.9,1.05,.07,.07,.36)}
  building.add(k.bake('shop-paint-'+i))
- batch(building)
+ batch(building,true)
  const kind=i?'furniture':'cafe'
  root.add(retailMerchandise(kind,w))
  const tag=retailPriceSign(kind)

@@ -6,7 +6,7 @@ import {catchSeconds,celebrate,disappointment,missSeconds} from '../../../world/
 import {aquarium} from '../aquarium/aquarium.ts'
 import {townDoor} from '../../../world/new-town.ts'
 import {nearAquarium} from '../../../world/fishing/aquarium/aquarium-project.ts'
-import {pond,poolLevel,waterTarget,exhibit} from '../../../world/waters.ts'
+import {pond,poolLevel,waterTarget,exhibit} from '../../../world/waters.ts';import {waterAhead} from './water-ahead.ts'
 import {ground} from '../../../world/journey.ts'
 import * as T from 'three'
 import {equippedRod,type Rod} from '../../../world/fishing/gear/fishing-rods.ts'
@@ -275,7 +275,7 @@ export function fishing(scene:T.Scene,ctx:Context){
     lastExhibit=t
    }
   }
-  const target=busy()?spot:waterTarget(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y)
+  const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t)
   nearWater=!!target
   let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
@@ -307,5 +307,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   arena.draw(renderer,actor,ctx.region(),t,t-challenge.start+entrance,castGear.look,fightState(challenge,t),sky)
   return true
  }
- return {screen,tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour},museum,quick,heldFish:log.held,book:log.book,saveBook:log.save,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
+ return {screen,tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour},museum,quick,heldFish:log.held,book:log.book,saveBook:log.save,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>nearWater,press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
 }

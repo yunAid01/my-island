@@ -39,7 +39,7 @@ function sameMatrix(a:ArrayLike<number>,b:ArrayLike<number>){
 
 type Backup={matrices:Float32Array,colors?:Float32Array,count:number}
 type BoundCache={spheres:Float32Array,world:Float64Array,count:number,version:number,geometry:T.BufferGeometry,sphere:T.Sphere}
-export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum|undefined){
+export function sceneryPass(scene:T.Scene,shadowView?:(view:T.Frustum)=>T.Frustum|undefined){
  const copies=new WeakMap<T.InstancedMesh,Backup>()
  const bounds=new WeakMap<T.InstancedMesh,BoundCache>()
  const changed:T.InstancedMesh[]=[]
@@ -85,7 +85,7 @@ export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum|undefined){
   let n=0
   for(let i=0;i<count;i++){
    const o=i*4,cx=spheres[o]!,cy=spheres[o+1]!,cz=spheres[o+2]!,r=spheres[o+3]!
-   if(!frustumContains(view,cx,cy,cz,r)&&!(checkShadow&&frustumContains(checkShadow,cx,cy,cz,r))){
+   if(!frustumContains(view,cx,cy,cz,r)&&!(checkShadow&&(bound.center.set(cx,cy,cz),bound.radius=r,checkShadow.intersectsSphere(bound)))){
     if(i===n){
      let copy=copies.get(mesh)
      if(!copy){
@@ -124,7 +124,7 @@ export function sceneryPass(scene:T.Scene,shadowView?:()=>T.Frustum|undefined){
   camera.updateWorldMatrix(true,false)
   view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   try{
-   shadow=shadowView?.()
+   shadow=shadowView?.(view)
    for(const ref of batches){
     const mesh=ref.deref()
     if(!mesh)batches.delete(ref)

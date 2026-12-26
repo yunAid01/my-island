@@ -126,7 +126,7 @@ export function concertStage(home:T.Scene){
    light(x,3.624,-1.58,j,1.38)
   }
  }
- batch(frame)
+ batch(frame,true)
  const encore=group(root)
  encore.name='encore';encore.visible=false
  const rain=confetti(encore,'stage-streamers')

@@ -56,6 +56,6 @@ export function commuterTerminal(site:T.Object3D){
  shape(g,disk,frame,0,2.28,.79).rotation.x=Math.PI/2
  box(g,ink,0,2.35,.83,.045,.18,.023).rotation.z=-.4
  box(g,ink,0,2.28,.84,.2,.035,.023).rotation.z=.9
- batch(g)
+ batch(g,true)
  return g
 }
