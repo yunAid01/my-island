@@ -84,3 +84,8 @@ test('starting a job tells what to do, not how to start it',()=>{
  const g=new CityPlay();g.enter(ride('fire'));assert.match(g.message,/시작해요/)
  g.work();g.tick(g.car(),.05);assert.doesNotMatch(g.message,/시작해요/);assert.equal(g.message,g.jobs.note)
 })
+test('asking to get out of a moving car brakes it first, and the door opens at rest',()=>{
+ const g=new CityPlay();g.enter(ride('mint'));drive(g,0,1,1.2);assert.ok(g.car().speed>4)
+ assert.equal(g.exit(),undefined);assert.ok(g.leaving);let n=0;while(Math.abs(g.car().speed)>1&&n++<60)g.drive(0,1,.05)
+ assert.ok(n>3&&n<60);assert.ok(g.exit());assert.equal(g.riding,undefined);assert.equal(g.leaving,false)
+})

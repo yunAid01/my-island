@@ -27,7 +27,7 @@ export class CityPlay{
   cityRides.forEach((p,i)=>Object.assign(this.cars[i]!,parked(p)));this.sirens.clear();this.jobs.reset()
   this.police={...policeHome};this.policeYaw=0
   for(const b of this.boxes)b.broken=0
-  this.riding=undefined;this.stars=this.quiet=this.stun=this.bonk=this.clock=this.routeIn=this.caughtIn=0;this.captured=false;this.route=[]
+  this.riding=undefined;this.leaving=false;this.stars=this.quiet=this.stun=this.bonk=this.clock=this.routeIn=this.caughtIn=0;this.captured=false;this.route=[]
   this.message=welcome
  }
  car(){return this.cars.find(c=>c.id===this.riding)}
@@ -44,6 +44,7 @@ export class CityPlay{
  // Feet push off the ground too: a run is reached, and stopped, within what
  // shoes can grip, and a wall takes the speed away.
  private stride={x:0,z:0}
+ leaving=false
  halt(){this.stride={x:0,z:0}}
  walk(p:Point,dx:number,dz:number,dt:number){
   const to=this.pace(p,dx,dz,dt),t=stepTime(dt)
@@ -61,12 +62,15 @@ export class CityPlay{
  enter(p:Point){
   if(this.riding)return
   const c=this.nearCar(p);if(!c)return
-  this.riding=c.id;this.halt();Object.assign(c,still)
+  this.riding=c.id;this.leaving=false;this.halt();Object.assign(c,still)
   this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' 옆 단추로 일을 시작해요.')
   return {x:c.x,z:c.z}
  }
  exit(){
-  const c=this.car();if(!c||c.y>.3||Math.abs(c.speed)>4)return
+  const c=this.car();if(!c)return
+  // Nobody steps out of a moving car: it brakes first, then the door opens.
+  if(c.y>.3||c.air||Math.abs(c.speed)>1){this.leaving=true;this.message='차를 세우고 내릴게요.';return}
+  this.leaving=false
   const {kind}=rideSpec(c.id)
   for(const reach of [1.3,2.2])for(const body of bodyCircles(c,kind))for(const d of [Math.PI/2,-Math.PI/2,Math.PI,0]){
    const l=body.r+reach-.4,p={x:body.x+l*Math.sin(c.yaw+d),z:body.z+l*Math.cos(c.yaw+d)}
@@ -87,7 +91,7 @@ export class CityPlay{
  drive(dx:number,dz:number,dt:number,others:readonly (Point&{r?:number})[]=[]){
   const car=this.car();if(!car)return
   const around=[...others.map(o=>({...o,r:o.r??.4})),...this.cars.flatMap(c=>c===car?[]:bodyCircles(c,rideSpec(c.id).kind))]
-  const at=driveRide(car,dx,dz,stepTime(dt),around)
+  const at=driveRide(car,this.leaving?0:dx,this.leaving?0:dz,stepTime(dt),around)
   // Toy crates are bits of scenery, not buildings or people. They pop back.
   if(car.id==='tank')for(const b of this.boxes)if(!b.broken&&gap(b,car)<2.1){b.broken=12;this.heat(1);this.message='퐁! 종이 모형 건물이 색종이로 흩어졌어요. 장난 별 +1'}
   return at

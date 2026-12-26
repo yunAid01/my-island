@@ -56,8 +56,7 @@ export function cityTour(ctx:CityOptions){
  }
  for(const id of Object.keys(acts) as (keyof typeof acts)[])buttons[id].onclick=acts[id]
  // Holding the hose button keeps the water running.
- let hose=0
- buttons.bonk.onpointerdown=()=>{clearInterval(hose);hose=window.setInterval(()=>{if(world?.play.riding)acts.bonk()},500)}
+ let hose=0;buttons.bonk.onpointerdown=()=>{clearInterval(hose);hose=window.setInterval(()=>{if(world?.play.riding)acts.bonk()},500)}
  for(const e of ['pointerup','pointercancel','pointerleave'])buttons.bonk.addEventListener(e,()=>clearInterval(hose))
  hud.skip.onclick=()=>{if(mode==='outbound'||mode==='inbound')started=elapsed-journeySeconds}
  const waiting=(id:StopId)=>id==='station'?!greeted||tour.pieces()===3&&!tour.complete():id==='archive'?tour.pieces()===3&&!tour.complete():!tour.has(id)
@@ -119,6 +118,7 @@ export function cityTour(ctx:CityOptions){
   const next=flight.active?flight.tick(dx,dz,dt):play.riding?play.drive(dx,dz,dt,[...world.around(clock),...guests])??point:play.walk(point,dx,dz,dt),d=Math.hypot(next.x-point.x,next.z-point.z)
   if(flight.active)yaw=flight.yaw;else if(play.riding)yaw=play.car()!.yaw;else if(d>.001)yaw=Math.atan2(next.x-point.x,next.z-point.z)
   point=next
+  if(play.leaving&&Math.abs(play.car()?.speed??0)<=1)acts.car()
   // Native dialogs pause the local toy chase; the city never changes a save.
   if(!flight.active&&!paused())play.tick(point,dt)
   if(play.captured){depart();return}
