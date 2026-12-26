@@ -126,7 +126,7 @@ const paper=`
  #game header #place{font-size:14px}
  #game header .stamp:before{--art:22px}
  #game #note{bottom:34%;max-width:84%;font-size:13px;padding:8px 14px}
- #game .fieldActions button{font-size:13px;padding:9px 13px}
+ #game .fieldActions{max-width:calc(100vw - 150px);margin-left:auto} #game .fieldActions button{font-size:13px;padding:9px 13px}
 }
 @media(max-width:360px),(max-height:560px){
  #game{--edge:9px;--sz:54px;--art:29px}
