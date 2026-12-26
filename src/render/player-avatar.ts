@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {type Avatar,validAvatar} from '../world/avatar.ts'
+import {isDrawn,validAvatar,type Avatar,type FriendAvatar} from '../world/avatar.ts'
+import {drawnHere,drawnLook,drawnReady} from './avatar/arrive.ts'
 import {mainLook,mainRole} from '../world/neighbors.ts'
 import {portraitParts} from './neighbor-model.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
@@ -24,7 +25,7 @@ export function avatarChoices(){
   }
  }
 }
-function model(key:Avatar){
+function model(key:FriendAvatar){
  const spec={...mainLook(key),prop:'avatar-'+key}
  const head=new T.Group(),shirt=new T.Group()
  head.name='play-'+key
@@ -42,17 +43,22 @@ function model(key:Avatar){
   if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.11*Math.sin(2.6*t)
  }}
 }
-type Look=ReturnType<typeof model>
+type Look=Omit<ReturnType<typeof model>,'key'>&{key:Avatar}
 const active=new WeakMap<T.Object3D,Look>()
 const originals=new Set(['portrait-knot','part','bangs','ear','face','guest-headwear'])
 const closet=new WeakMap<T.Object3D,Map<Avatar,Look>>()
+const waiting=new WeakMap<T.Object3D,string|undefined>()
 // A look is a character, with or without a cut from the barber ('hyerin/bob-mint').
 export function applyAvatar(root:T.Group,look?:string){
  const {avatar,hair}=readLook(look),key=validAvatar(avatar)?avatar:undefined
- wearAvatar(root,key);wearHair(root,look,key,hair)
+ if(key&&isDrawn(key)&&!drawnHere()){
+  if(waiting.get(root)!==look){waiting.set(root,look);void drawnReady.then(()=>{if(drawnHere()&&waiting.get(root)===look)applyAvatar(root,look)})}
+  wearAvatar(root);wearHair(root,undefined,undefined,undefined);return
+ }
+ waiting.delete(root);wearAvatar(root,key);wearHair(root,look,key,hair)
 }
-function wearAvatar(root:T.Group,key?:string){
- const next=validAvatar(key)?key:undefined,old=active.get(root)
+function wearAvatar(root:T.Group,next?:Avatar){
+ const old=active.get(root)
  if(old?.key===next)return
  old?.head.removeFromParent()
  old?.shirt.removeFromParent()
@@ -63,7 +69,7 @@ function wearAvatar(root:T.Group,key?:string){
  let choices=closet.get(root)
  if(!choices){choices=new Map();closet.set(root,choices)}
  let look=choices.get(next)
- if(!look){look=model(next);choices.set(next,look)}
+ if(!look){look=isDrawn(next)?drawnLook(next):model(next);choices.set(next,look)}
  active.set(root,look)
  head.add(look.head)
  body.add(look.shirt)

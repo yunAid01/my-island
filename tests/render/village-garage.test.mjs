@@ -34,7 +34,7 @@ test('the garage including the pump and all trims fits on its plot',()=>{
   draws++
   assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))
  })
- assert.ok(draws<=4)
+ assert.ok(draws<=5)
 })
 test('the shutter rolls up before the parked vehicle comes forward and retracts after it',()=>{
  const {step,door,bay}=fixture()

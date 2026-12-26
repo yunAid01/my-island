@@ -1,8 +1,9 @@
 import * as T from 'three'
-import type {Avatar} from '../world/avatar.ts'
+import {isDrawn,type Avatar} from '../world/avatar.ts'
 import {hairColors,lookOf,validHair,type Hair,type readLook} from '../world/hair.ts'
 import {mainLook} from '../world/neighbors.ts'
 import {islandStorage} from './island-storage.ts'
+import {bareHead,drawnHair} from './hair-drawn.ts'
 import {hairPart} from './neighbor-model.ts'
 
 // One remembered haircut for each character a seat has played, on this device,
@@ -50,14 +51,18 @@ export function wearHair(root:T.Group,word:string|undefined,avatar:Avatar|undefi
  if(!avatar)for(const part of head.children)if(drawn.has(part.name))part.visible=!restyle
  dye(head,!avatar&&cut&&!restyle?hairColors[cut.color][1]:0)
  if(!cut||!avatar&&!restyle)return
- const own=avatar&&mainLook(avatar),base=own?{hair:own.hair,hairColor:own.hairColor}:{hair:'short' as const,hairColor:((strands(head)[0]!.userData.ink??strands(head)[0]!.material) as T.MeshStandardMaterial).color.getHex()}
- const old3d=avatar&&head.getObjectByName('play-'+avatar)?.getObjectByName('neighbor-hair'),wig=new T.Group()
+ const cast=avatar&&isDrawn(avatar)?avatar:undefined,style=cut.style==='own'&&cast&&bareHead(cast)?'short' as const:cut.style
+ const put=cast&&drawnHair(head.getObjectByName('play-'+cast)!,cast,style==='own'?hairColors[cut.color][1]:undefined)
+ if(cast&&style==='own'){now.undo=put;return}
+ const own=avatar&&!isDrawn(avatar)?mainLook(avatar):undefined,natural=cast?0x38251c:0
+ const base=own?{hair:own.hair,hairColor:own.hairColor}:{hair:'short' as const,hairColor:natural||((strands(head)[0]!.userData.ink??strands(head)[0]!.material) as T.MeshStandardMaterial).color.getHex()}
+ const play=avatar&&head.getObjectByName('play-'+avatar),old3d=cast?undefined:play&&play.getObjectByName('neighbor-hair'),wig=new T.Group()
  wig.name='play-hair';if(!avatar)wig.scale.set(1.09,1.07,1.08)
- const hair=hairPart(wig,{hair:cut.style==='own'?base.hair:cut.style,hairColor:cut.color==='own'?base.hairColor:hairColors[cut.color][1],prop:avatar?'avatar-'+avatar:'',top:own?own.top:0xe96d68})
+ const hair=hairPart(wig,{hair:style==='own'?base.hair:style,hairColor:cut.color==='own'?base.hairColor:hairColors[cut.color][1],prop:avatar?'avatar-'+avatar:'',top:own?own.top:0xe96d68})
  // The same light sway the drawn hair has.
  hair.onBeforeRender=()=>{if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=.11*Math.sin(performance.now()*.0026)}
- if(old3d){old3d.visible=false;old3d.parent!.add(wig)}else head.add(wig)
- now.undo=()=>{wig.removeFromParent();wig.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});if(old3d)old3d.visible=true}
+ if(cast)play!.children[0]!.add(wig);else if(old3d){old3d.visible=false;old3d.parent!.add(wig)}else head.add(wig)
+ now.undo=()=>{put?.();wig.removeFromParent();wig.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});if(old3d)old3d.visible=true}
 }
 // A guest's drawn hat is part of the old hair: it stays off over a new cut.
 export function hatOff(head:T.Object3D){

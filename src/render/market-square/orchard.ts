@@ -19,7 +19,7 @@ export function orchardStallHouse(k:Joiner,g:T.Group){
  k.box(pale,0,1.3,-1.22,3.8,2.2,.14);for(let i=-3;i<=3;i++)k.box(wood,i*.6,1.3,-1.13,.05,2.2,.04)
  for(const s of [-1,1]){for(const z of [-1.2,1.2])k.box(wood,s*1.88,1.35,z,.2,2.35,.2);k.box(pale,s*1.88,.72,0,.1,1,2.2);k.box(wood,s*1.88,1.24,0,.18,.09,2.3)}
  k.box(wood,0,2.5,1.2,4,.2,.2)
- k.gable({line:slope(2.3,1.35,6,.3),y:2.55,half:1.5,fill:pale,wall:1.86,trim:wood,colors:[0xd9584a,0xc64a40,0xe8705e],tile:'round',step:.32})
+ k.gable({line:slope(2.3,1.35,6,.3),y:2.55,half:1.98,fill:pale,wall:1.86,trim:wood,colors:[0xd9584a,0xc64a40,0xe8705e],tile:'round',step:.32})
  k.valance([0xd9584a,0xfff4dc],0,2.5,1.62,3.9,13,.3)
  for(const x of [-1.2,0,1.2])bed(k,x,.75,1.12,0xb0764a,pale,leaf)
  for(let j=0;j<3;j++)for(let i=0;i<9;i++)fruit(k,j,-1.2+j*1.2+(i%3-1)*.29,1.24-.05*Math.floor(i/3)+.03,.45+Math.floor(i/3)*.29,1.05)

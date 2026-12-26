@@ -15,6 +15,9 @@ import {tailorBlocked} from '../../tailor-shop.ts'
 import {garageBlocked} from '../../village-garage.ts'
 import {nurseryBlocked} from '../../boksul-yard.ts'
 import {mailboxBlocked} from '../../mailbox.ts'
+import {clubBlocked} from '../club/homes.ts'
+import {squareBlocked} from '../../farming/produce-market.ts'
+import {flowerShopBlocked} from '../../flower-shop.ts'
 
 // Where neighbours may set foot, and how a walk along a checked route goes.
 export const teaTable={x:-8,z:5.7}
@@ -33,7 +36,7 @@ export function excursionPass(x:number,z:number){
  return pass(x,z)&&walkingGround('home',0,x,z)!==null&&!teaBlocked(x,z)&&
  !bottaBlocked(x,z)&&!stageBlocked(x,z)&&!streetBlocked(x,z)&&!barbecueBlocked(x,z)&&
  !fishMarketBlocked(x,z)&&!fishingStoreBlocked(x,z)&&!stationBlocked(x,z)&&!tailorBlocked(x,z)&&!garageBlocked(x,z)&&
- !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)
+ !nurseryBlocked(x,z)&&!mailboxBlocked(x,z,true)&&!clubBlocked(x,z)&&!squareBlocked(x,z)&&!flowerShopBlocked(x,z)
 }
 export type Path={points:Point[],lengths:number[],total:number}
 export function along(path:Path,u:number,reverse:boolean){

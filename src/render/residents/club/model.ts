@@ -1,0 +1,51 @@
+import * as T from 'three'
+import type {ClubId} from '../../../world/residents/club/people.ts'
+import {garment,limb} from '../../folk-body.ts'
+import {skullPower,skullRows} from '../../folk-rig.ts'
+import type {Build} from '../../folk-spec.ts'
+import {group} from '../../toys.ts'
+import {hairShell} from '../family/hair.ts'
+import {drawnFace} from '../family/ink.ts'
+import {kit,shade,type Kit} from '../newcomers/kit.ts'
+import {sculpture,type neighborModel} from '../visual/neighbor-model.ts'
+import {neighborStance} from '../visual/neighbor-stance.ts'
+import {clubFaces,clubSheets} from './ink.ts'
+import {lettering,shades} from './wear.ts'
+
+type Shell=Parameters<typeof hairShell> extends [unknown,...infer R]?R:never
+type Member={build:Build,hair:number,shell:Shell,ear:readonly [number,number,number],wear:(k:Kit,head:T.Group)=>void}
+const bare=0xffe7b8
+// Both have the wide, square jaw of the drawing under the shared skull.
+const jaw=[[-.566,.33,.2],[-.548,.5,.35],[-.5,.59,.44],[-.4,.65,.495],[-.265,.675,.54],[-.129,.682,.556],...skullRows.filter(([y])=>y>0)] as [number,number,number][]
+export const members:Record<ClubId,Member>={
+ taeyoung:{hair:0x47382b,ear:[.2,.21,-.12],build:{top:0x808080,bottom:0x8a5c2c,shoe:0x121113,style:'tee',legs:'pants',pose:'free',girth:1,sleeve:0x808080},
+  shell:[[[345,440],[356,398],[384,345],[418,308],[455,295],[486,300],[505,323],[540,288],[585,262],[632,262],[672,286],[700,332],[712,385],[734,406]],[[108,.13],[125,-.1],[150,-.2],[180,-.22],[-150,-.2],[-125,-.1],[-108,.13]],.12,.1],
+  wear(k){
+   // Hair swells out above the ears.
+   for(const s of [-1,1])k.hair.bead(0x47382b,s*.62,.17,0,.17,.16,.3)
+  }},
+ beomjin:{hair:0x272727,ear:[.19,.2,-.1],build:{top:0x45475a,bottom:0x005a2b,shoe:0x101012,style:'tee',legs:'shorts',pose:'free',girth:1,sleeve:bare},
+  shell:[[[1146,436],[1158,385],[1185,352],[1240,335],[1290,300],[1340,287],[1368,318],[1384,372],[1412,425],[1452,452],[1500,460],[1550,452],[1570,440]],[[106,.08],[116,-.2],[135,-.36],[160,-.34],[180,-.3],[-150,-.24],[-125,-.12],[-106,.08]],.12,.12],
+  wear(k,head){
+   k.hair.sweep(0x272727,[[.6,-.1,-.2],[.68,-.3,-.18],[.76,-.4,-.16],[.86,-.41,-.15]],.1,.03)
+   head.add(shades())
+  }}
+}
+export const clubFace=(id:ClubId)=>drawnFace(clubSheets[id],clubFaces[id],'Club '+id)
+export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighborModel>{
+ const {build:own,hair,shell,ear,wear}=members[id],sheet=clubSheets[id],build={...own,tone:sheet.tone}
+ const root=group(parent),body=group(root),[wide,high]=sheet.head,headY=1.45-.5*(1-high),head=group(body,0,headY,0)
+ root.name='club-'+id;head.scale.set(wide,high,Math.sqrt(wide))
+ const {open,shut,talk}=clubFace(id),skull=sculpture(open)
+ skull.rings(sheet.tone,jaw,34,skullPower)
+ const face=skull.mesh(head,'club-face')
+ garment(body,build)
+ const right=limb(root,body,build,-1),left=limb(root,body,build,1),k=kit(head,body,right.hand)
+ for(const s of [-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
+ wear(k,head);k.finish()
+ const print=lettering(id,build.girth);if(print)body.add(print)
+ const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='club-hair';head.add(cap)
+ if(id==='beomjin')for(const l of [right,left]){const boot=sculpture();boot.rings(build.shoe,[[-.31,.088,.1],[-.23,.096,.106],[-.215,.08,.09]]);boot.mesh(l.leg!,'club-boot')}
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:build.sleeve!,
+  ...neighborStance({root,body,head,pair:[right,left],seed:id.length*1.3,prop:'',face,open,blink:shut,speech:talk,headY})}
+}

@@ -14,7 +14,7 @@ const tuft=(k:Joiner,x:number,y:number,z:number,n:number,w:number,d:number)=>{k.
 function house(k:Joiner,g:T.Group){
  k.stones(0xd8c3a4,0,0,-.1,4.8,.24,3.3,1,.6,0x84776a)
  k.clapboard(mint,.24,2.5,2.15,1.4,11,0x5f9a8a)
- k.gable({line:slope(2.55,1.75,7,.35),y:2.72,half:1.75,fill:0xfbe9d6,wall:2.25,trim:white,colors:[0xe98da2,0xdd7b93,0xf5a9b8],tile:'round',step:.3})
+ k.gable({line:slope(2.55,1.75,7,.35),y:2.72,half:2.35,fill:0xfbe9d6,wall:2.25,trim:white,colors:[0xe98da2,0xdd7b93,0xf5a9b8],tile:'round',step:.3})
  // The glass bay in front, full of pots.
  for(const s of [-1,1]){
   const pane=new T.Mesh(new T.BoxGeometry(1.35,1.35,.5));pane.position.set(s*1.4,1.5,1.62);litGlass(pane,0xcdf0ea,.12,1);g.add(pane)

@@ -15,8 +15,8 @@ export function onHead({cx,cy,k,turn,head}:Sheet,x:number,y:number){
  const u=x-cx,v=y-cy,c=Math.cos(turn),s=Math.sin(turn)
  return [(u*c-v*s)*k/366,-(u*s+v*c)*k*head[0]/head[1]/366] as const
 }
-type Mood='open'|'shut'|'talk'
-type Pen=ReturnType<typeof pen>
+export type Mood='open'|'shut'|'talk'
+export type Pen=ReturnType<typeof pen>
 const line='#0b0a0c',white='#fffefa'
 function pen(p:CanvasRenderingContext2D){
  p.lineCap=p.lineJoin='round'
@@ -58,17 +58,19 @@ const faces:Record<ClerkId,(p:Pen,mood:Mood)=>void>={
   if(mood==='talk'){p.fill('M400 700Q480 660 560 652Q560 720 480 730Q415 735 400 700Z','#5a2226');p.stroke('M400 700Q480 660 560 652Q560 720 480 730Q415 735 400 700Z',11)}else{p.fill('M328 717L588 636L596 664L440 696Z');p.stroke('M582 622L606 659',11)}
  }
 }
-export function familyFace(id:ClerkId):Expressions{
- const sheet=sheets[id],make=(mood:Mood)=>{
-  const mat=new T.MeshStandardMaterial({name:'Family '+id,roughness:.92})
+// One material per mood, drawn in the pixels of the original picture.
+export function drawnFace(sheet:Sheet,draw:(p:Pen,mood:Mood)=>void,name:string):Expressions{
+ const make=(mood:Mood)=>{
+  const mat=new T.MeshStandardMaterial({name,roughness:.92})
   if(typeof document==='undefined'){mat.color.set(sheet.skin);return mat}
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512
   const p=canvas.getContext('2d')!
   p.fillStyle=sheet.skin;p.fillRect(0,0,512,512)
   p.translate(256,256);p.scale(sheet.k,sheet.k*sheet.head[0]/sheet.head[1]);p.rotate(sheet.turn);p.translate(-sheet.cx,-sheet.cy)
-  faces[id](pen(p),mood)
+  draw(pen(p),mood)
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;mat.map=map
   return mat
  }
  return {open:make('open'),shut:make('shut'),talk:make('talk')}
 }
+export const familyFace=(id:ClerkId)=>drawnFace(sheets[id],faces[id],'Family '+id)
