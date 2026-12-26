@@ -52,4 +52,4 @@ export const railStops:readonly {id:StopId,name:string,at:Spot}[]=[
  {id:'sunset',name:'노을멍역',at:[-54.6,52.3]},{id:'breakfast',name:'아침먹고역',at:[48.9,47.4]},
  {id:'lantern',name:'깜깜끝역',at:[-48.06,-50.54]},{id:'sparkle',name:'반짝돌역',at:[44.6,-47.9]},{id:'gather',name:'다모여역',at:[15.2,80.4]}
 ]
-export const railCrossings:readonly Spot[]=[[-61.57,39.42],[57.51,38.91],[-50.74,-38.94],[52.96,-39.26],[-56.23,-.08],[-.14,81.6],[-25.17,70.06]]
+export const railCrossings:readonly Spot[]=[[-61.57,39.42],[57.51,38.91],[-50.74,-38.94],[52.96,-39.26],[-.14,81.6],[-25.17,70.06]]

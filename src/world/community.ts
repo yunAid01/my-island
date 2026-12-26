@@ -30,7 +30,7 @@ const eastZ=-6.92
 export const homeLots:readonly (readonly [number,number])[]=[...hamletLots,...homeSites.slice(2).map(h=>[h.x,h.z] as const)]
 // Saved flowers and mushrooms were counted round these first addresses.
 export const seededLots=[[-7.45,streetZ],[-13.7,-14],[7.45,eastZ],[15.5,eastZ],[-20.91,streetZ]] as const
-// The old lanes now lead up to the shops on the north square.
+// The old lanes now lead on to the falls and the mine.
 const yardOffset=24.5
 export function gardenLane(side:number){
  const curb=(side>0?eastZ:streetZ)+4.33

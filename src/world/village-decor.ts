@@ -22,6 +22,7 @@ import {nearStage} from './concert.ts'
 import {homeLots,nearGardenLane} from './community.ts'
 import {ground,span} from './journey.ts'
 import {depthAt} from './basins.ts'
+import {inPlaza} from './plaza.ts'
 import {bridge,groves} from './home.ts'
 import {places,trees,plazaTree} from './walk.ts'
 
@@ -75,7 +76,7 @@ const points=[...[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as 
 function reserved(x:number,z:number){
  const a=Math.abs(x)
  return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
-  bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||Math.hypot(x,z-2)<4.6||
+  bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||inPlaza(x,z,.6)||
   wideReserved(x,z,.6)||
   constructionReserved(x,z)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||

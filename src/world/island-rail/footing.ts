@@ -64,7 +64,7 @@ export function trainBlocks(x:number,z:number){
  }
  return near.d>2.15*k&&near.d<2.95*k&&gates.some((g,i)=>Math.abs(ahead(g,near.s))<2.3*k&&gateShut(i,clock!)>.55)
 }
-// Anyone still on the sleepers is set down beside them before it gets there:
+// Anyone still on the sleepers is set down beside them as it gets there:
 // on the nearer side if there is room, else across the line or a little further
 // along, but never inside a wall or in the water.
 export function stepAside(x:number,z:number,free:(x:number,z:number)=>boolean){
@@ -72,11 +72,11 @@ export function stepAside(x:number,z:number,free:(x:number,z:number)=>boolean){
  const near=railNear(x,z)
  if(!near||near.d>1.5*k)return undefined
  const now=trainAt(clock),d=ahead(now.distance,near.s)
- if(!now.speed||d>trainFront+now.speed*.6||d<trainBack)return undefined
+ if(!now.speed||d>trainFront+now.speed*.25||d<trainBack)return undefined
  const own=railSide(x,z,near.s)
  for(const along of [0,1.5,-1.5,3,-3,5,-5])for(const side of [own,-own]){
   const p=railAt(near.s+along),q={x:p.x+side*1.75*k*Math.cos(p.yaw),z:p.z-side*1.75*k*Math.sin(p.yaw)}
-  if(free(q.x,q.z)&&!trainBlocks(q.x,q.z))return q
+  if(free(q.x,q.z)&&!trainBlocks(q.x,q.z))return {...q,speed:now.speed}
  }
  return undefined
 }

@@ -7,6 +7,7 @@ import {railway} from './railway.ts'
 import {trainRide} from './ride.ts'
 import {homeRoad} from './roads.ts'
 import {campfire} from './campfire.ts'
+import {squareSeats} from './court.ts'
 
 // The wider island goes up one piece a frame once the game is running: first
 // the roads home, then the line, its stations and at last the train.
@@ -17,7 +18,7 @@ export function wideIsland(home:T.Object3D,notice:(text:string)=>void){
  const jobs=[
   ...Array.from({length:bridgeCount()},(_,i)=>()=>{root.add(capeBridge(i))}),
   ...[0,1,2,3].flatMap(role=>[()=>{root.add(homeRoad(role))},()=>{root.add(homePlot(role))}]),
-  ()=>{root.add(hamletWalls())},()=>{fire=campfire(root)}
+  ()=>{root.add(hamletWalls())},()=>{fire=campfire(root)},()=>{root.add(squareSeats())}
  ]
  return {ride,
   build(){const next=jobs.shift();if(next){next();return true}return rails.build()},

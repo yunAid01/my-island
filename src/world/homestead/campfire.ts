@@ -1,4 +1,4 @@
-// The north square: everyone meets round one fire between the shops.
+// The north green: everyone meets round one fire.
 export const fireSite={x:0,z:-23.4,ring:5.6} as const
 // Eight log seats leave the lane through the middle open at both ends.
 export const fireSeats=[-1,1].flatMap(s=>[-.84,-.28,.28,.84].map(a=>({x:fireSite.x+s*Math.cos(a)*4.2,z:fireSite.z+Math.sin(a)*4.2,yaw:-s*Math.PI/2+s*a})))

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Box3,Raycaster,Scene,Vector3} from 'three'
 import {gardenWalk} from '../../src/render/garden-walk.ts'
 import {concertSite,districtLanes} from '../../src/world/harbor-district.ts'
+import {inPlaza} from '../../src/world/plaza.ts'
 import {marketLane} from '../../src/world/high-street.ts'
 import {harbor,span,rise} from '../../src/world/harbor.ts'
 import {boksulYard} from '../../src/render/boksul-yard.ts'
@@ -22,7 +23,8 @@ test('home paving is one sandstone network from the cottages to the shops and th
  for(const line of districtLanes)for(const [x,z] of line){
   // The last leg runs in under the concert stage, which has its own boards.
   const stage=Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
-  assert.equal(paved(x+.02,z+.02),stage?0:1,x+','+z)
+  // The big square lays its rings and the fir's roundabout over one floor.
+  const laid=paved(x+.02,z+.02);if(inPlaza(x,z,.6))assert.ok(laid>0,x+','+z);else assert.equal(laid,stage?0:1,x+','+z)
  }
  assert.equal(home.getObjectByName('market-promenade'),undefined)
  assert.equal(road.material[0].customProgramCacheKey(),'stone-path-v1')

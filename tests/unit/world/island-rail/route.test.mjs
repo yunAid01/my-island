@@ -31,9 +31,9 @@ test('both sides of the line stay on grass',()=>{
   }
  })
 })
-test('five named stops and seven crossings sit on the line and never on each other',()=>{
+test('five named stops and six crossings sit on the line and never on each other',()=>{
  assert.deepEqual(railStops.map(s=>s.name),['노을멍역','아침먹고역','깜깜끝역','반짝돌역','다모여역'])
- assert.equal(railCrossings.length,7)
+ assert.equal(railCrossings.length,6)
  for(const p of railCrossings)assert.ok(gap(p)<.6,p+' is '+gap(p)+' off the line')
  // The spots are where the platforms were drawn; the track runs straight past them.
  for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-trackAt)<.35,s.name+' leaves a gap to the train')

@@ -7,6 +7,7 @@ import {laneSign,laneStop,marketLane,shops} from '../world/high-street.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
 import {fireSite} from '../world/homestead/campfire.ts'
 import {plazaTree} from '../world/walk.ts'
+import {compass,plaza,plazaRim} from '../world/plaza.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
 import {batch,box,group,shape} from './toys.ts'
@@ -19,9 +20,8 @@ const {sin,cos}=Math
 const point=(x:number,z:number)=>new T.Vector2(x,z)
 import {terrainMesh} from './garden-terrain-sample.ts'
 
-// Where the plazas sit in the network: the oval court and the fir roundabout.
-const court=(x:number,z:number)=>(Math.hypot(x/5.96,(z-2.2)/5.08)-1)*5.4
-const fir=(x:number,z:number)=>Math.hypot(x,z-plazaTree.z)-2.94
+// Where the plazas sit in the network: the oval court round the fir and the stops.
+const court=(x:number,z:number)=>(Math.hypot(x/plaza.rx,(z-plaza.z)/plaza.rz)-1)*11.8
 const fire=(x:number,z:number)=>Math.hypot(x-fireSite.x,z-fireSite.z)-fireSite.ring
 const stop=(x:number,z:number)=>Math.hypot(x-laneStop.x,z-laneStop.z)-laneStop.radius
 // One spine from the fir to the pier. Every other lane leaves it at a rounded
@@ -50,7 +50,7 @@ function network(){
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
  ]
- return {field:pathField(walks,[court,fir,stop,fire]),spine}
+ return {field:pathField(walks,[court,stop,fire]),spine}
 }
 
 // Where the shop street ends: an oak post, two arrow boards and a stone foot.
@@ -134,7 +134,7 @@ export function gardenWalk(scene:T.Scene){
  }
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
- const paved=layPath(field,{x0:-61,x1:56,z0:-45.8,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&fir(x,z)>-.5&&!onStage(x,z))
+ const paved=layPath(field,{x0:-61,x1:56,z0:-45.8,z1:harbor('home',0).start+.25},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
@@ -156,28 +156,29 @@ export function gardenWalk(scene:T.Scene){
    prev=at
   }
  }
- ring(2.2,5.96,5.08,0,.016,0xe6c9a1,1)
- ring(2.2,5.48,4.67,.986,.018,0xe2a56c)
- ring(plazaTree.z,2.94,2.94,0,.016,0xe6c9a1,2)
- ring(plazaTree.z,2.71,2.71,.96,.019,terra)
- ring(plazaTree.z,2.53,2.53,.967,.019,cream)
+ ring(plaza.z,plaza.rx,plaza.rz,0,.016,0xe6c9a1,1)
+ for(const [d,w,c] of [[.5,.985,0xe2a56c],[2.6,.972,cream],[3.1,.985,0xe2a56c]] as const)ring(plaza.z,plaza.rx-d,plaza.rz-d,w,.019,c)
+ ring(plazaTree.z,2.94,2.94,0,.02,0xe6c9a1,2)
+ ring(plazaTree.z,2.71,2.71,.96,.023,terra)
+ ring(plazaTree.z,2.53,2.53,.967,.023,cream)
  // Paired compass points pick up the star mounted on the fir.
- ring(2.2,1.76,1.76,0,.019,clay)
- ring(2.2,1.67,1.67,0,.02,cream)
- ring(2.2,1.52,1.52,0,.021,0xe9a767)
+ const mid=compass.z
+ ring(mid,2.5,2.5,0,.02,clay)
+ ring(mid,2.37,2.37,0,.021,cream)
+ ring(mid,2.16,2.16,0,.022,0xe9a767)
  for(let i=0;i<8;i++){
   const a=i*tau/8
-  const polar=(r:number,q:number)=>point(r*cos(q),2.2+r*sin(q))
+  const polar=(r:number,q:number)=>point(1.42*r*cos(q),mid+1.42*r*sin(q))
   for(const s of [-1,1]){
    const c=s>0?0xffe6a9:0xfff5dc
-   indices.push(vertex(point(0,2.2),.024,c),vertex(polar(i%2?.99:1.38,a),.024,c),
+   indices.push(vertex(point(0,mid),.024,c),vertex(polar(i%2?.99:1.38,a),.024,c),
     vertex(polar(.56,a+s*tau/16),.024,c))
   }
  }
- for(let i=0;i<60;i++){
-  const a=tau*i/60,x=5.96*cos(a),z=2.2+5.08*sin(a)
-  if(nearGardenLane(x,z,1.34)||Math.abs(x)<1.86&&z<0||z>3.7&&Math.abs(x-.55*span*sin(z/span/1.5))<2.38)continue
-  if(i%2===0&&!nearGardenLane(x,z,1.8))blossom(point(6.43*cos(a),2.2+5.56*sin(a)),i,.85+.13*cos(i))
+ for(let i=0;i<64;i++){
+  const a=tau*i/64,{x,z}=plazaRim(a,.5)
+  if(nearGardenLane(x,z,1.8)||Math.abs(x)<2.2&&z<0||z>3.7&&Math.abs(x-.55*span*sin(z/span/1.5))<2.6)continue
+  blossom(point(x,z),i,.85+.13*cos(i))
  }
  // Low parterres frame the doorstep instead of running across the approach.
  for(const [i,[x,z]] of homeLots.slice(0,3).entries())for(const side of [-1,1]){
