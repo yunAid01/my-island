@@ -10,7 +10,7 @@ export const laneSign={x:-32.2,z:35.95} as const
 export function marketReserved(x:number,z:number,margin=0){
  return x>=marketLane.left-margin&&x<=marketLane.right+margin&&Math.abs(z-marketLane.z)<=marketLane.halfWidth+margin
 }
-export const streetCorner={x:2.15,z:-5.3}
+export const streetCorner={x:4.6,z:6.6}
 export const streetLamps=[streetCorner,{x:-30,z:37},{x:-22,z:37},{x:-3,z:9},{x:-3,z:18},{x:-3,z:55},{x:3,z:65},{x:-2.75,z:76.15},{x:21.1,z:44.3},{x:33,z:44}] as const
 export function streetLight(epochMs:number){
  const hour=((epochMs/3600000+9)%24+24)%24

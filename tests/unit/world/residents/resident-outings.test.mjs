@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import {cycles,meetings,outing,stroll,trips} from '../../../../src/world/residents/life/resident-outings.ts'
 import {gathering,meetingWindow,residentLife} from '../../../../src/world/residents/life/resident-life.ts'
 import {chatter,overheard} from '../../../../src/world/residents/dialogue/resident-chatter.ts'
+import {town} from '../../../../src/world/new-town.ts'
+import {porches} from '../../../../src/world/residents/life/resident-journeys.ts'
+import {inPlaza} from '../../../../src/world/plaza.ts'
+import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
 import {walkingGround} from '../../../../src/world/journey.ts'
 
 test('a full rota keeps everyone on dry ground, apart, and moving without jumps',()=>{
@@ -59,7 +63,7 @@ test('all ten dyads can actually meet during a complete repeating rota',()=>{
 })
 
 test('friends share trips to the pond, the pool and a picnic, clear of the new shops',()=>{
- const places=new Set(),blocks=[[14.6,30.1,3.05,2.05],[-5.05,31.1,2.05,1.8],[11.8,-48.2,4.5,3.6],[24.6,-46.2,2.25,1.8]]
+ const places=new Set(),blocks=Object.values(town).map(s=>[s.x,s.z,s.w,s.d])
  for(let t=0;t<cycles*120;t+=.25){
   for(const g of gathering(t))if(g.place){places.add(g.place);assert.equal(g.members.length,2)}
   for(let i=0;i<5;i++){const p=residentLife(i,t);for(const [x,z,w,d] of blocks)assert.ok(Math.hypot(Math.max(0,Math.abs(p.x-x)-w),Math.max(0,Math.abs(p.z-z)-d))>.8,i+' near a shop at '+t)}
@@ -97,4 +101,26 @@ test('overheard lines are short, only from those present, and end with being not
   assert.ok(heard.length>=4&&heard.at(-1).who!==heard.at(-2).who)
  }
  for(const pairs of meetings)for(const {pair} of pairs)assert.ok(overheard(pair,1).length,pair.join())
+})
+
+test('everyone spends most of the day by the big square, goes home, and lets the train go by',()=>{
+ for(let i=0;i<5;i++){
+  let square=0,home=0
+  for(let t=0;t<cycles*120;t+=.5){
+   const p=residentLife(i,t);setRailClock(t)
+   assert.ok(!trainBlocks(p.x,p.z),i+' under the train at '+t)
+   if(inPlaza(p.x,p.z,3))square++
+   if(Math.hypot(p.x-porches[i].x,p.z-porches[i].z)<.1)home++
+  }
+  assert.ok(square>cycles*240*.6&&home>cycles*240*.05,i+' '+square+' '+home)
+ }
+})
+test('from midnight to six everybody is at their own front door',()=>{
+ // 03:00 in Korea, on the clock that every client shares.
+ const night=Math.floor(1797850000/86400)*86400+18*3600
+ for(let i=0;i<5;i++){
+  const p=residentLife(i,night)
+  assert.ok(Math.hypot(p.x-porches[i].x,p.z-porches[i].z)<.1);assert.equal(p.kind,'nap')
+ }
+ assert.equal(gathering(night).length,0)
 })

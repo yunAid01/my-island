@@ -21,6 +21,7 @@ import {neighborModel} from './visual/neighbor-model.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
 import {savedOutfit} from './visual/saved-outfit.ts'
 import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../../world/residents/life/resident-life.ts'
+import {porches} from '../../world/residents/life/resident-journeys.ts'
 import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {personalTalk} from '../travel-talk-now.ts'
@@ -103,7 +104,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {id,name,bio,animal,lane,walk,change,dress,mail:()=>animal?undefined:letter(i,name),model:()=>rig,lines:()=>{
+  return {id,name,bio,animal,lane,porch:porches[i]!,walk,change,dress,mail:()=>animal?undefined:letter(i,name),model:()=>rig,lines:()=>{
     const own=animalTalk?.()
     if(own)return own
     // A new outfit introduces itself and a hobby in progress often comes
@@ -162,7 +163,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    place.textContent=(!animals&&mainRole(person.id)?'주인공 · ':'')+person.lane.place
    function go(arrive:()=>void){
     panel.close()
-    const mark=profile?visitorMark(person.lane,profile.state.role):{x:person.lane.x,z:person.lane.z+1.95}
+    const mark=profile?visitorMark(person.porch,profile.state.role):{x:person.porch.x,z:person.porch.z+1.95}
     walkTo(mark.x,mark.z,arrive)
    }
    const visit=button('visit','인사',()=>{
@@ -418,7 +419,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(ear.open())return
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
-   const doorstep=people.find(({lane},i)=>available(i)&&Math.abs(p.x-lane.x)<1.35&&p.z<lane.z-.68&&p.z>lane.z-2.92)
+   const doorstep=people.find(({porch},i)=>available(i)&&Math.abs(p.x-porch.x)<1.35&&p.z<porch.z-.68&&p.z>porch.z-2.92)
    if(!animals&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {plaza} from '../world/plaza.ts'
 import {plazaTree} from '../world/walk.ts'
 
 // Stone courses laid in concentric arcs, with staggered joints. The original
@@ -6,7 +7,7 @@ import {plazaTree} from '../world/walk.ts'
 export function plazaMaterial(){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.96})
  material.name='warm sandstone and compass inlays'
- material.customProgramCacheKey=()=>'garden-radial-stone-v1'
+ material.customProgramCacheKey=()=>'garden-radial-stone-v2'
  material.onBeforeCompile=shader=>{
   shader.vertexShader='attribute float plazaFloor; varying float vPlazaFloor; varying vec2 vPlazaPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
@@ -16,8 +17,8 @@ export function plazaMaterial(){
   shader.fragmentShader='varying float vPlazaFloor; varying vec2 vPlazaPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    if(vPlazaFloor>.5){
-    vec2 q=vPlazaPoint-vec2(0.,vPlazaFloor<1.5?2.2:${plazaTree.z.toFixed(5)});
-    if(vPlazaFloor<1.5)q.y*=5.96/5.08;
+    vec2 q=vPlazaPoint-vec2(0.,vPlazaFloor<1.5?${plaza.z.toFixed(3)}:${plazaTree.z.toFixed(5)});
+    if(vPlazaFloor<1.5)q.y*=${(plaza.rx/plaza.rz).toFixed(4)};
     float r=length(q);
     float radial=r/.72+.022*sin(5.*q.x+3.*q.y);
     float row=floor(radial);

@@ -4,10 +4,11 @@ import {residents} from '../../../../src/world/residents/roster/neighbors.ts'
 import {lanes,walkAt,neighborWalk} from '../../../../src/world/residents/life/neighbor-walk.ts'
 import {ground,span} from '../../../../src/world/journey.ts'
 import {depthAt} from '../../../../src/world/basins.ts'
-import {seededLots,settle} from '../../../../src/world/community.ts'
+import {settle} from '../../../../src/world/community.ts'
+import {inPlaza} from '../../../../src/world/plaza.ts'
 import {places,trees} from '../../../../src/world/walk.ts'
 
-test('five neighbors spend the day along the garden path on dry, unobstructed walking paths',()=>{
+test('five neighbors spend the day round the big square on dry, unobstructed walking paths',()=>{
  assert.equal(lanes.length,5)
  assert.equal(new Set(lanes.map(l=>l.place)).size,residents.length)
  const homes=settle('home',0).residents
@@ -35,7 +36,7 @@ test('five neighbors spend the day along the garden path on dry, unobstructed wa
    assert.ok(start.every(([a,b])=>Math.hypot(x-a,z-b)>1.65),lane.place)
    assert.ok(props.every(([a,b])=>Math.hypot(x-a,z-b)>3))
    assert.ok(homes.every(p=>Math.hypot(x-p.x,z-p.z+1.45)>3.5))
-   assert.ok(Math.hypot(x-seededLots[i][0],z-seededLots[i][1]-4.33)<1.6)
+   assert.ok(inPlaza(x,z,.5),lane.place)
    assert.ok(Math.hypot(x-lane.x,z-lane.z-1.4)<2.85)
    assert.ok(Math.abs(x-10)>3.3||Math.abs(z-7.4)>2.35)
    assert.ok(Math.abs(x+16)>4.3||Math.abs(z-12.8)>4.1)

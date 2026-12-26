@@ -2,6 +2,7 @@ import type {Settlement} from './settlement.ts'
 import {districtLane} from './harbor-district.ts'
 import {quayReserved} from './harbor-town/quay.ts'
 import {wideBlocked,wideReserved} from './homestead/reserved.ts'
+import {inPlaza} from './plaza.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from './tailor-shop.ts'
 
@@ -30,7 +31,7 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>districtLane(x,z,1.5)||wideReserved(x,z,.9)||storeBlocked(x,z,.9)||tailorReserved(x,z)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||storeBlocked(x,z,.9)||tailorReserved(x,z)
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
  let moved=0
  s.decor?.forEach((item,i)=>{

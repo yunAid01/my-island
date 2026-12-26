@@ -20,7 +20,7 @@ export const capes:readonly Cape[]=[
   lobes:[[-14,-11,20],[14,-11,20],[-7,12,18.5],[7,12,18.5],[0,24,13],[0,33,6]],bays:[[0,-37,12]]},
  // Rocky fingers round a deep creek, with a crescent bar in the north-east.
  {x:118,z:-41,r:a=>29.5+2*Math.cos(5*a+.8)+1.2*Math.sin(9*a),
-  lobes:[[-13,-26,8],[11,-29,9],[21,-30,7],[29.5,-26,5.5],[35.5,-18.5,4],[25,18,11],[8,31,8.5],[-19,18,9]],bays:[[31,-8,7.5],[-1,-38,8.5],[19,35,8]]}
+  lobes:[[-13,-26,8],[11,-29,9],[21,-30,7],[29.5,-26,5.5],[35.5,-18.5,4],[25,18,11],[8,31,8.5],[-17,16,6]],bays:[[31,-8,7.5],[-1,-38,8.5],[19,35,8]]}
 ]
 const join=(a:number,b:number,k:number)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25}
 function shore(c:Cape,x:number,z:number){
@@ -36,8 +36,8 @@ export const capeGap=(x:number,z:number)=>Math.abs(x)<52?-99:Math.max(...capes.m
 // How far the first island gives way to the sea between it and the homes: a
 // strait all along their shores, and the old far bank of the river.
 export const strait=(x:number,z:number,gap=capeGap(x,z))=>{
- const beach=(d:number)=>.42*smooth(-13,-4,d)+.28*smooth(-4,3,d)+1.9*smooth(1,12,d)
- return Math.max(beach(gap+19),beach(x-97-2.6*Math.sin(z*.13)),beach((-83-x)*1.6))
+ const beach=(d:number)=>.42*smooth(-9,-3,d)+.28*smooth(-3,3,d)+1.9*smooth(1,12,d)
+ return Math.max(beach(gap+17),beach(x-97-2.6*Math.sin(z*.13)),beach((-83-x)*1.6))
 }
 // Terrain units, on the same beach profile as the first shore.
 function capeHeight(gap:number){

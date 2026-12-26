@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {walkingGround} from '../../world/journey.ts'
 import type {Pose} from '../../world/pair.ts'
+import {trainDaze} from './daze.ts'
 import {coachInside} from './tunnel.ts'
 import {onPlatform,railClock} from '../../world/island-rail/footing.ts'
 import {carAt,coachFloor} from '../../world/island-rail/seats.ts'
@@ -18,6 +19,7 @@ type Trip={players:readonly Actor[],active:number,role:number,live:boolean,peer:
 export function trainRide(notice:(text:string)=>void){
  let on=false,stop:number|undefined,seat=0,nearest:number|undefined
  const seated=[false,false],owners=[0,1],last=new T.Vector3(),aim=new T.Vector3()
+ const daze=trainDaze(notice)
  const now=()=>trainAt(railClock()??0)
  const time=()=>railClock()??0
  function alight(actor:Actor,role:number){
@@ -25,7 +27,7 @@ export function trainRide(notice:(text:string)=>void){
   actor.root.position.set(p.x,walkingGround('home',0,p.x,p.z)??actor.root.position.y,p.z);actor.root.rotation.y=stops[stop!]!.ry+Math.PI
  }
  return {
-  riding:()=>on,seated:(i:number)=>seated[i]!,
+  daze,riding:()=>on,seated:(i:number)=>seated[i]!,
   nearby(x:number,z:number,before:()=>void):Action|undefined{
    if(railClock()===undefined)return undefined
    const train=now()
