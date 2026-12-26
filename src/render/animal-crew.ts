@@ -1,18 +1,18 @@
 import * as T from 'three'
+import type {Animal,LateAnimal} from '../world/animal-kinds.ts'
+export type {Animal,LateAnimal}
 import {brow,cheeks,cloth,mix,nose,patch,smile} from './soft-parts.ts'
 export {brow,cheeks,cloth,mix,nose,patch,smile}
 import {group} from './toys.ts'
-import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece,curl,trim,type Field,type Paint,type Piece,type Skin} from './soft-form.ts'
+import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece,curl,trim,type Field,type Piece,type Skin} from './soft-form.ts'
 // The animals who run the shops and the park gate. Feet stand at y 0, the head
 // turns about (0, 1.26, 0) and each arm swings from the shoulder.
-export type Animal='raccoon'|'beaver'|'hedgehog'|'squirrel'|'mole'|'gull'|'redpanda'|'penguin'
 // Their neighbours arrive with the later part of the game and join by name.
-export type LateAnimal='owl'|'rabbit'|'badger'|'otter'|'fawn'|'frog'
 export type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
  eye:{x:number,y:number,z:number,r:number},quills?:boolean}
 const fur=new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93})
 const gloss=new T.MeshStandardMaterial({name:'Crew gloss',vertexColors:true,roughness:.24,metalness:.08})
-const ink=0x2b262c,cream=0xfff1d8,blush=0xf0a596,white=0xfffaf0
+const ink=0x2b262c,cream=0xfff1d8,white=0xfffaf0
 const shoulder=[.33,.8,.02] as const
 type Build={wide:number,tall:number,deep:number,leg:number,foot:readonly [number,number,number]}
 // Trunk, legs and feet melted together; a stub of neck runs up into the head.

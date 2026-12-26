@@ -8,12 +8,14 @@ export type Area={u:number,v:number,w:number,h:number}
 function overlaps(a:Area,b:Area){
  return Math.abs(a.u-b.u)<a.w+b.w+2&&Math.abs(a.v-b.v)<a.h+b.h+2
 }
+// Hemmed in by neighbours, so these choose their places first.
+const crowded=(key:string)=>['tailor','fir','rail-sunset'].includes(key)
 export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false){
  const {x,z}=projection(id,town)
  const points=guides.map(g=>({u:x(g.marker.x),v:z(g.marker.z),w:6,h:6}))
  const used=[...occupied,...points]
  const labels:(Area&{guide:Guide,pin:Area})[]=[]
- const order=guides.map((guide,i)=>({guide,i})).sort((a,b)=>Number(b.guide.key==='tailor')-Number(a.guide.key==='tailor'))
+ const order=guides.map((guide,i)=>({guide,i})).sort((a,b)=>Number(crowded(b.guide.key))-Number(crowded(a.guide.key)))
  for(const {guide,i} of order){
   const pin=points[i]!,w=7+guide.label.replace(' ','').length*6+(guide.label.includes(' ')?2:0),h=10
   // Prefer short leaders pointing away from the pier. Fan out if the three

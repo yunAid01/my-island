@@ -1,6 +1,6 @@
 import {fittingRoom} from './pet-mirror/fitting-room.ts'
 import type {petTeams} from './pet-teams.ts'
-import {petLooks,petNames,shopLook,type DressId,type PetId,type PetLook,type WornLook} from '../world/pet-looks.ts'
+import {petLooks,petNames,shopLook,type DressId,type PetId,type PetLook} from '../world/pet-looks.ts'
 import {shopSet} from './pet-model.ts'
 
 const swatches={

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import {publicPose,readPose} from '../src/world/pair.ts'
 import {homeLots} from '../src/world/community.ts'
 import {ground} from '../src/world/journey.ts'
+import {highlandLevel} from '../src/world/homestead/highland.ts'
 import {station,stationDoor,stationBlocked,nearStation,cityEntry,cityClear,cityStep,cityBuildings,trafficAt,railAt} from '../src/world/city.ts'
 test('country station reserves the depot while its boarding approach is dry',()=>{
- assert.equal(ground('home',0,station.x,station.z),0)
- assert.equal(ground('home',0,stationDoor.x,stationDoor.z),0)
+ assert.equal(ground('home',0,station.x,station.z),highlandLevel)
+ assert.equal(ground('home',0,stationDoor.x,stationDoor.z),highlandLevel)
  assert.ok(stationBlocked(station.x,station.z))
  assert.ok(!stationBlocked(stationDoor.x,stationDoor.z))
  assert.ok(nearStation(stationDoor.x,stationDoor.z))
@@ -28,7 +29,7 @@ test('moving trains and lane traffic repeat with distinct motion',()=>{
 
 test('station site is flat and clear of fixed resident lots',()=>{
  for(let x=station.x-4;x<=station.x+4;x+=1)for(let z=station.z-3;z<=station.z+3;z+=1)
-  assert.equal(ground('home',0,x,z),0)
+  assert.equal(ground('home',0,x,z),highlandLevel)
  for(const [x,z] of homeLots)assert.ok(!stationBlocked(x,z))
 })
 test('city is a transient public travel location, never an island save ID',()=>{
@@ -60,5 +61,5 @@ test('reopened district station allows boarding from the public approach and blo
   assert.ok(stationBlocked(station.x+x,station.z+z))
  assert.ok(!stationBlocked(stationDoor.x,stationDoor.z))
  assert.ok(nearStation(stationDoor.x,stationDoor.z))
- assert.equal(ground('home',0,stationDoor.x,stationDoor.z),0)
+ assert.equal(ground('home',0,stationDoor.x,stationDoor.z),highlandLevel)
 })

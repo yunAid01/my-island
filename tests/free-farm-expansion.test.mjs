@@ -4,7 +4,7 @@ import {settlement} from '../src/world/settlement.ts'
 import {tendFree,freeJoin,connectedField,freeExpansionPlan,expandFree,fieldExpansionCost} from '../src/world/free-farm.ts'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {validProfile} from '../server/profile-state.js'
-const anchor={x:-30,z:-39}
+const anchor={x:-30,z:-42}
 function field(){
  const s=settlement(null);s.miles=250;s.seeds=[3,0,0,0];s.can=true
  assert(tendFree(s,'home',0,anchor,'dig',0,1000))
@@ -15,10 +15,10 @@ function field(){
 test('expansion of a small field appends the entire connected outer row and preserves its crops and old save format',()=>{
  const s=field(),old=structuredClone(s.freePlots[0]),legacy=structuredClone(s.plots)
  const east=freeExpansionPlan(s,'home',0,anchor,'east')
- assert.deepEqual(east,{cells:[{x:-27,z:-39}],cost:fieldExpansionCost})
+ assert.deepEqual(east,{cells:[{x:-27,z:-42}],cost:fieldExpansionCost})
  assert(expandFree(s,'home',0,anchor,'east',undefined,east))
  const south=freeExpansionPlan(s,'home',0,anchor,'south')
- assert.deepEqual(south,{cells:[{x:-30,z:-36},{x:-27,z:-36}],cost:2*fieldExpansionCost})
+ assert.deepEqual(south,{cells:[{x:-30,z:-39},{x:-27,z:-39}],cost:2*fieldExpansionCost})
  assert(expandFree(s,'home',0,anchor,'south',undefined,south))
  assert.equal(s.miles,250-3*fieldExpansionCost)
  assert.deepEqual(s.freePlots[0],old)
@@ -33,11 +33,11 @@ test('any blocked destination or seam, changed quote, low mileage or malformed s
  const s=field();assert(expandFree(s,'home',0,anchor,'east'))
  const plan=freeExpansionPlan(s,'home',0,anchor,'south')
  const original=structuredClone(s)
- assert(!expandFree(s,'home',0,anchor,'south',(x,z)=>x===-27&&z===-36))
+ assert(!expandFree(s,'home',0,anchor,'south',(x,z)=>x===-27&&z===-39))
  assert.deepEqual(s,original)
- assert(!expandFree(s,'home',0,anchor,'south',(x,z)=>x===-30&&z===-38))
+ assert(!expandFree(s,'home',0,anchor,'south',(x,z)=>x===-30&&z===-41))
  assert.deepEqual(s,original)
- assert(!freeJoin('home',0,anchor,{x:-30,z:-36},(x,z)=>x===-30&&z===-38))
+ assert(!freeJoin('home',0,anchor,{x:-30,z:-39},(x,z)=>x===-30&&z===-41))
  assert(!expandFree(s,'home',0,anchor,'south',undefined,{...plan,cost:100}))
  assert(!expandFree(s,'home',0,anchor,'south',undefined,{...plan,cells:[plan.cells[1],plan.cells[0]]}))
  assert(!expandFree(s,'home',0,{x:0,z:0},'east'))

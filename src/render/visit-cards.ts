@@ -8,7 +8,7 @@ const css=`
 .visitCard svg{width:54px;height:54px;margin:-2px auto 2px;display:block}
 .visitCard h2{margin:0;font-size:18px;color:#1f7d69}.visitCard p{margin:5px 0 12px;font-size:14px;line-height:1.5}
 .visitCard div{display:flex;gap:9px}
-.visitCard button{flex:1;min-height:46px;border:0;border-radius:15px;font:inherit;font-weight:800;font-size:15px;background:#f3ead0;color:#5f4636}
+.visitCard button{flex:1;min-height:46px;border:0;border-radius:13px;font:inherit;font-weight:800;font-size:15px;background:#f3ead0;color:#5f4636}
 .visitCard button[data-yes]{flex:1.5;background:#1f7d69;color:#fffbe8;box-shadow:0 3px 0 #155a4b}
 .visitCard button:focus-visible{outline:3px solid #f0a23a;outline-offset:1px}
 @keyframes visitCard{from{transform:translateY(-14px) scale(.94);opacity:0}}

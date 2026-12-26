@@ -1,6 +1,6 @@
 import {insects} from './insects.ts'
 import type {Interior,Stand} from './shop-interiors.ts'
-import type {Animal,LateAnimal} from '../render/animal-crew.ts'
+import type {Animal,LateAnimal} from './animal-kinds.ts'
 
 // The two houses behind the plaza. Each stand is a small world of its own, and
 // each corner has somebody of its own to talk to.

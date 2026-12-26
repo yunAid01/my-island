@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
+import {highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
 import {crossing} from '../../world/homestead/lighthouse.ts'
 import {districtLane} from '../../world/harbor-district.ts'
 import {stationReserved} from '../../world/city.ts'
@@ -31,6 +31,19 @@ function flight(k:Joiner,root:T.Group){
  for(let i=0;i<13;i++){const t=i/12*2-1;k.ball([0xff8fab,white,0xffd04f,0x6fae5a][i%4]!,x+t*(half+.2),4.95-.85*t*t+.06*Math.sin(i*4),bottom+.2,.15,.14,.13)}
  wallSign(root,'하늘 언덕 · 꾸익역',2.9,.56,x,4.18,bottom+.14,['#fff8ec','#b9814f','#7a4a2c'])
 }
+// Flagstones laid by hand from the top step past the terminal to the sea bridge.
+function trail(k:Joiner){
+ for(const lane of highlandLanes.slice(1))lane.slice(1).forEach(([u,v],i)=>{
+  const [a,b]=lane[i]!,l=Math.hypot(u-a,v-b),n=Math.ceil(l/.82),ry=Math.atan2(u-a,v-b),cx=Math.cos(ry),sx=-Math.sin(ry)
+  for(let j=0;j<n;j++){
+   const t=(j+.5)/n,x=a+(u-a)*t,z=b+(v-b)*t
+   for(const s of [-1,0,1]){
+    const wave=Math.sin(j*2.7+s*4.1+i),off=s*.82+(j%2?.2:-.2)
+    k.box(stone[(j*3+s+5)%4]!,x+cx*off,highlandLevel+.005,z+sx*off,.76+.06*wave,.07+.008*s,.74-.05*wave,{ry:ry+.05*wave},.03)
+   }
+  }
+ })
+}
 // A low white rail keeps everyone a step away from the cliff.
 function rim(k:Joiner){
  const edge=(a:number):[number,number]=>{const c=Math.cos(a),s=Math.sin(a);let near=20,far=92;for(let i=0;i<18;i++){const r=(near+far)/2;if(highlandOutside(c*r,-109+s*r)<-.55)near=r;else far=r}return [c*near,-109+s*near]}
@@ -54,7 +67,7 @@ function greenery(root:T.Group){
 }
 export function openHill(home:T.Object3D){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
- flight(k,root);rim(k)
+ flight(k,root);trail(k);rim(k)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[41.6,-72.4],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)

@@ -116,18 +116,6 @@ export function stage(p:Plot,now:number){
  if(p.watered<0)return 0
  return Math.min(3,1+Math.floor(Math.max(0,now-p.watered)*2/duration[p.crop]!))
 }
-// The shared annex is gone. Whoever had built one gets its price back, and the
-// furniture left inside returns to their stock. Old saves stay valid.
-export function retireAnnex(s:Pick<Settlement,'built'|'wood'|'miles'|'furnitureRooms'>){
- const rooms=s.furnitureRooms
- if(!s.built&&!rooms?.['2.0'])return false
- if(rooms)s.furnitureRooms=Object.fromEntries(Object.entries(rooms).filter(([key])=>key!=='2.0'))
- if(s.built){
-  s.wood=Math.min(Number.MAX_SAFE_INTEGER,s.wood+9);s.miles=Math.min(Number.MAX_SAFE_INTEGER,s.miles+120)
-  s.built=false
- }
- return true
-}
 export function upgradeCost(level:number){
  if(level===0)return {miles:60,wood:3}
  if(level===1)return {miles:980,wood:21}

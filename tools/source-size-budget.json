@@ -103,7 +103,6 @@
     "src/render/residents/neighbors.ts": 440,
     "src/render/residents/visual/neighbor-model.ts": 287,
     "src/render/residents/visual/neighbor-props.ts": 275,
-    "src/render/residents/visual/siru.ts": 205,
     "src/render/retreat-panel.ts": 389,
     "src/render/retreat-view.ts": 249,
     "src/render/room-editor.ts": 330,

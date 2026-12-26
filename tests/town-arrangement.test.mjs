@@ -15,7 +15,7 @@ import {freeGround} from '../src/world/village-decor.ts'
 import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
 
 test('the shops line the road from the plaza to the pier, and the old street is an open lane west',()=>{
- const sites=[shops[0],town.exchange,tailorCenter,shops[1],town.pets]
+ const sites=[shops[0],tailorCenter,shops[1],town.pets]
  // Every doorstep is a few paces from the paving, and no shop crowds the next one.
  for(const s of sites)assert.ok(!inPlaza(s.x,s.z)&&[-6,-4,-2,0,2,4,6].some(dx=>homePath(s.x+dx,s.z+2.9)))
  assert.ok(sites.every((s,i)=>sites.every((q,j)=>i===j||Math.abs(s.x-q.x)>=9||Math.abs(s.z-q.z)>=6)))

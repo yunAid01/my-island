@@ -21,6 +21,8 @@ test('home paving is one sandstone network from the cottages to the shops and th
  for(let x=marketLane.left+.3;x<19;x+=.5)assert.equal(paved(x,marketLane.z+.01),1,'gap or overlap at '+x)
  for(let z=56;z<pier.start;z+=.5)assert.equal(paved(.03,z),1,'gap or overlap at '+z)
  for(const line of districtLanes)for(const [x,z] of line){
+  // Stairs and hilltop flagstones are laid by the hill itself.
+  if(z<-48)continue
   // The last leg runs in under the concert stage, which has its own boards.
   const stage=Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
   // The big square lays its rings and the fir's roundabout over one floor.
