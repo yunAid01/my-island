@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
+import {bottaCenter} from '../../src/world/botta-village.ts'
 import {botta} from '../../src/render/residents/botta/botta.ts'
 
 test('four hosts leave the stalls, bend rigid arms, and can be met on the path',()=>{
- const scene=new Scene(),market=botta(scene),visitor=new Vector3(39,0,27)
+ const scene=new Scene(),market=botta(scene),visitor=new Vector3(bottaCenter.x,0,bottaCenter.z+10)
  const found=new Set()
  for(let j=0;j<215;j++){
   market.tick(visitor,true,j/5)

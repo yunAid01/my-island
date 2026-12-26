@@ -43,8 +43,8 @@ async function visit(browser,width,height,part){
  const above=async(name,...view)=>{const url=await page.evaluate(v=>window.review.aerial(...v),view);await writeFile(file(name),Buffer.from(url.split(',')[1],'base64'))}
  if(!part||part==='look'){
   await above('above',0,235,205,0,0,12);await above('west-home',-92,34,100,-114,0,50);await above('east-home',150,34,-2,118,0,-44);await above('north-home',-86,34,0,-116,0,-44)
-  await above('hamlet',-42,30,116,-27,0,76);await above('square',-2,34,12,0,0,-30);await above('tunnel',30,26,-28,8,2,-62);await above('harbour',20,36,122,2,0,78)
-  await go('plaza',{x:0,z:2});await go('fire',{x:2.6,z:-18.2},Math.PI)
+  await above('hamlet',-42,30,116,-27,0,76);await above('square',-2,34,12,0,0,-30);await above('street',4,44,62,1,0,24);await above('market',14,24,86,8,0,54);await above('tunnel',30,26,-28,8,2,-62);await above('harbour',20,36,122,2,0,78)
+  await go('plaza',{x:0,z:2});await go('high-road',{x:3,z:17});await go('botta',{x:9,z:61});await go('fire',{x:2.6,z:-18.2},Math.PI)
   for(const h of mainHomes)await go('home-'+h.role,{x:h.door.x,z:h.door.z+3})
   for(const s of stops)await go('stop-'+s.id,stopPoint(s,0,-1.4),s.ry)
   for(const [i,[x,z]] of railCrossings.entries())await go('crossing-'+i,{x,z:z+(i<4?3.6:4)})

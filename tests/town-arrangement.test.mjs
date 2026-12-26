@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {shops,storeBlocked,marketLane} from '../src/world/high-street.ts'
 import {tailorCenter,tailorSpot,tailorBlocked} from '../src/world/tailor-shop.ts'
-import {campfireBlocked,fireSite} from '../src/world/homestead/campfire.ts'
+import {town} from '../src/world/new-town.ts'
+import {homePath} from '../src/world/placement.ts'
+import {inPlaza} from '../src/world/plaza.ts'
+import {campfireBlocked} from '../src/world/homestead/campfire.ts'
 import {ground} from '../src/world/journey.ts'
 import {nearStage,stageBlocked} from '../src/world/concert.ts'
 import {nearMeadow} from '../src/world/meadow.ts'
@@ -11,10 +14,11 @@ import {route} from '../src/world/footpath.ts'
 import {freeGround} from '../src/world/village-decor.ts'
 import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
 
-test('the shops stand round the north square, and the old street is an open lane west',()=>{
- const sites=[shops[1],shops[0],tailorCenter]
- for(const s of sites)assert.ok(Math.hypot(s.x-fireSite.x,s.z-fireSite.z)<27&&s.z<-20)
- assert.ok(sites.every((s,i)=>!i||s.x-sites[i-1].x>=7.5))
+test('the shops line the road from the plaza to the pier, and the old street is an open lane west',()=>{
+ const sites=[shops[0],town.exchange,tailorCenter,shops[1],town.pets]
+ // Every doorstep is a few paces from the paving, and no shop crowds the next one.
+ for(const s of sites)assert.ok(!inPlaza(s.x,s.z)&&[-6,-4,-2,0,2,4,6].some(dx=>homePath(s.x+dx,s.z+2.9)))
+ assert.ok(sites.every((s,i)=>sites.every((q,j)=>i===j||Math.abs(s.x-q.x)>=9||Math.abs(s.z-q.z)>=6)))
  const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!campfireBlocked(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z)
  for(let x=marketLane.left+.5;x<=marketLane.right-.5;x+=.5){
   assert.ok(pass(x,marketLane.z),`street ${x}`)
@@ -24,7 +28,7 @@ test('the shops stand round the north square, and the old street is an open lane
   assert.equal(ground('home',0,site.x+x,site.z+z),0)
   assert.ok(!nearStage(site.x+x,site.z+z)&&!nearOrchard(site.x+x,site.z+z))
  }
- for(const goal of [shops[0].door,shops[1].door,tailorSpot])assert.ok(route({x:0,z:-16},goal,pass).length)
+ for(const goal of [shops[0].door,shops[1].door,tailorSpot])assert.ok(route({x:0,z:2},goal,pass).length)
 })
 test('nursery has separate safety pads and an open central arrival path',()=>{
  assert.equal(nurseryLayout.zones.length,3)

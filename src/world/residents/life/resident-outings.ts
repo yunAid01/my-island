@@ -54,8 +54,8 @@ type Trip={pair:readonly [number,number],start:number,legs:number,place:Place,at
 export const picnicSpot={x:-9,z:14}
 const pondHeart={x:14.55,z:21.5}
 export const trips:readonly Trip[]=[
- {pair:[0,1],start:19,legs:1,place:'pond',at:[{x:9.42,z:17.3},{x:8.09,z:19.31}],look:[pondHeart,pondHeart],via:[[],[]]},
- {pair:[0,2],start:20,legs:1,place:'picnic',at:[{x:-10.02,z:14},{x:-7.98,z:14}],look:[{x:-7.98,z:14},{x:-10.02,z:14}],via:[[],[]]},
+ {pair:[0,1],start:19,legs:1,place:'pond',at:[{x:9.42,z:17.3},{x:8.09,z:19.31}],look:[pondHeart,pondHeart],via:[[{x:1.8,z:9},{x:4,z:16.7}],[{x:4.4,z:8},{x:4.6,z:15.6}]]},
+ {pair:[0,2],start:20,legs:1,place:'picnic',at:[{x:-12.52,z:23},{x:-10.48,z:23}],look:[{x:-10.48,z:23},{x:-12.52,z:23}],via:[[{x:-10.8,z:8},{x:-10.8,z:18.5}],[{x:-9,z:8},{x:-9,z:18.5}]]},
  {pair:[3,4],start:18,legs:3,place:'pool',at:[{x:-17.6,z:104.9},{x:-17.6,z:107.3}],look:[{x:-17.6,z:107.3},{x:-17.6,z:104.9}],via:[
   [{x:1.7,z:8},{x:2,z:16},{x:1.2,z:24},{x:-2.2,z:34},{x:-4.1,z:44},{x:-.9,z:55},{x:-.9,z:84.3},{x:-.9,z:102.9},{x:-12.4,z:105.6}],
   [{x:5.2,z:-6.4},{x:4.4,z:0},{x:3.6,z:8},{x:3.9,z:16},{x:3.1,z:24},{x:-.4,z:34},{x:-2.3,z:44},{x:.9,z:55},{x:.9,z:84.3},{x:.9,z:104.2},{x:-12.4,z:107.3}]]}

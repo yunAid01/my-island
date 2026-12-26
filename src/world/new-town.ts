@@ -5,15 +5,16 @@ import {wideBlocked,wideReserved} from './homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from './tailor-shop.ts'
+import {bottaReserved} from './residents/botta/botta-village.ts'
 
-// The exchange and the pet shop on the north square, and the mine in the
+// The exchange and the pet shop on the high road from the plaza to the pier, and the mine in the
 // cliff by the falls.
 // w and d are half sizes of the solid footprint; everyone enters from the south.
 export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'
 export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
 export const town:Record<TownKey,Site>={
- exchange:{x:10.4,z:-34.5,w:3.05,d:2.05,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
- pets:{x:16.9,z:-34.7,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
+ exchange:{x:-4.4,z:16.8,w:3.05,d:2.05,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
+ pets:{x:8.4,z:12.9,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
  mineshop:{x:24.6,z:-46.2,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
  mine:{x:11.8,z:-48.2,w:4.5,d:3.6,name:'반짝이 광산',enter:'광산 들어가기'},
  aquarium:{x:24,z:100.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'}
@@ -31,7 +32,7 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||storeBlocked(x,z,.9)||tailorReserved(x,z)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
  let moved=0
  s.decor?.forEach((item,i)=>{
