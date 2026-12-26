@@ -7,7 +7,7 @@ import {sweep,v3} from './sweep.ts'
 // silhouette alone: a conductor robot, a vending-cart merchant, a gardener
 // on treads, a slim lighthouse keeper and an owl who keeps the archive.
 const {sin,cos,PI,atan2,hypot}=Math
-const ink=0x26323c,screen=0x1d2833,eye=0x7ff0ff,gold=0xf3c457,trim=0xeef3f1
+const ink=0x26323c,screen=0x1d2833,eye=0x7ff0ff,gold=0xf3c457
 
 function face(k:Kit,y:number,z:number,w:number,smile=true){
  k.box(screen,0,y,z,w,w*.62,.06)

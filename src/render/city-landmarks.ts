@@ -1,16 +1,15 @@
 import * as T from 'three'
-import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {cityBlocks,type Block} from '../world/city-district.ts'
 import {parkingLots,policeBooth} from '../world/city-props.ts'
 import {cityRamps,cityRides,rampSize} from '../world/city-rides.ts'
 import {vehicleSize} from '../world/city-traffic.ts'
-import {kit,signBoard,type Kit} from './city-kit.ts'
+import {made} from './city-finish.ts'
+import {kit,signBoard,soft,type Kit} from './city-kit.ts'
 import {cornice,door,soften,walls,type Walls} from './city-walls.ts'
 import {lightsUp} from './nightfall.ts'
 
 // The places the visit is about: the hospital with its ambulance bay, the
 // barbershop you can look into, the two car lots and the seaside ramps.
-const soft=new RoundedBoxGeometry(1,1,1,2,.16)
 const cream=0xfff4e2,mint=0x5fb9a2,leaf=0x2fa37a,coral=0xf07a6b,ink=0x34444f,wood=0xc08a5c,gold=0xf6c85a,glassTint=0x9fd6e4
 const {PI,sin,cos}=Math
 const cross=(k:Kit,c:number,x:number,y:number,z:number,s:number,flat=false)=>{for(const [w,h] of [[s,s*.34],[s*.34,s]] as const)if(flat)k.geo(soft,c,x,y,z,w,.12,h);else k.geo(soft,c,x,y,z,w,h,.2)}
@@ -18,7 +17,7 @@ const cross=(k:Kit,c:number,x:number,y:number,z:number,s:number,flat=false)=>{fo
 export function hospital(k:Kit,w:Walls,b:Block){
  const z=b.z+b.d/2,lobby=3.6
  // Rounded stair towers hold a pale body between them; a mint band ties it all.
- k.box(soften(b.color,.9),b.x,lobby/2,b.z,b.w,lobby,b.d)
+ k.as(made.ashlar).box(soften(b.color,.9),b.x,lobby/2,b.z,b.w,lobby,b.d)
  walls(w,'grid',0xffffff,b.x,lobby,b.z,b.w-1,b.h-lobby,b.d)
  for(const s of [-1,1]){k.cyl(cream,b.x+s*(b.w/2-.75),b.h/2+.3,z-.75,.95,b.h+.6,20);k.cyl(mint,b.x+s*(b.w/2-.75),b.h+.72,z-.75,1.02,.3,20)
   for(let y=5;y<b.h-1;y+=2.4)k.geo(soft,glassTint,b.x+s*(b.w/2-.75),y,z+.14,.5,1.2,.2)}
@@ -41,7 +40,7 @@ export function hospital(k:Kit,w:Walls,b:Block){
 export function barberShop(k:Kit,b:Block){
  const z=b.z+b.d/2,x=b.x,h=3.2,back=z-3.6,wall=soften(b.color,.75)
  // Hollow behind the window: a checkerboard floor, papered walls, real chairs.
- k.box(wall,x,h/2,(back+b.z-b.d/2)/2,b.w,h,back-(b.z-b.d/2))
+ k.as(made.brick).box(wall,x,h/2,(back+b.z-b.d/2)/2,b.w,h,back-(b.z-b.d/2))
  for(const s of [-1,1]){k.box(wall,x+s*(b.w/2-.12),h/2,(z+back)/2,.24,h,3.6);k.geo(soft,cream,x+s*(b.w/2-.2),h/2,z,.5,h,.4)}
  for(let i=0;i<6;i++)for(let j=0;j<3;j++)k.box((i+j)%2?0x4f8f8a:cream,x-2.75+i*1.1,.13,back+.6+j*1.1,1.08,.04,1.08)
  k.box(0xfbead0,x,1.6,back+.03,b.w-.4,3,.06);k.box(mint,x,.5,back+.08,b.w-.4,.9,.06)
@@ -85,7 +84,7 @@ export function cityLandmarks(root:T.Object3D,k:Kit){
  root.add(poles)
  // Car lots: smooth asphalt, one painted bay per vehicle, a sign and bunting.
  for(const lot of parkingLots){
-  k.geo(soft,0x7f8b92,lot.x,.09,lot.z,lot.w,.06,lot.d)
+  k.as(made.asphalt).geo(soft,0x7f8b92,lot.x,.09,lot.z,lot.w,.06,lot.d)
   const back=lot.z-lot.d/2-.35
   for(const [i,s] of [-1,0,1].entries()){if(s)k.cyl(cream,lot.x+s*(lot.w/2-.2),2,back,.08,4,8);if(i)for(let q=0;q<4;q++)k.geo(soft,[coral,gold,mint,0x7fb4e0][q]!,lot.x+(i-1.5)*lot.w/2+(q-1.5)*lot.w/8.4,3.7-.18*cos((q-1.5)*.9),back,.34,.36,.05,0,0,PI/4)}
   signBoard(root,lot.sign,lot.x,2.75,back+.08,3.4,0,lot.bg,'#2f4a5c');k.geo(soft,cream,lot.x,2.75,back,3.6,1.05,.1);for(const s of [-1,1])k.box(cream,lot.x+s*1.2,1.2,back,.1,2.4,.1)
@@ -103,7 +102,7 @@ export function cityLandmarks(root:T.Object3D,k:Kit){
  const {length:L,width:W,height:H}=rampSize
  for(const r of cityRamps){
   const at=(f:number,s:number)=>[r.x+sin(r.yaw)*f+cos(r.yaw)*s,r.z+cos(r.yaw)*f-sin(r.yaw)*s] as const,slope=Math.atan2(H,L)
-  for(let i=0;i<9;i++){const f=(i+.5)/9,[x,z]=at((f-.5)*L,0);k.box(i%2?0xf2a65a:cream,x,.1+f*H,z,W,.09,L/9+.03,r.yaw,-slope)}
+  for(let i=0;i<9;i++){const f=(i+.5)/9,[x,z]=at((f-.5)*L,0);k.as(made.timber).box(i%2?0xf2a65a:cream,x,.1+f*H,z,W,.09,L/9+.03,r.yaw,-slope)}
   for(const s of [-1,1])for(let i=1;i<5;i++){const f=i/5,[x,z]=at((f-.5)*L,s*(W/2-.1));k.box(wood,x,.1+f*H/2,z,.14,f*H,.2,r.yaw)}
   const [x,z]=at(L/2-.05,0);k.box(wood,x,.1+H/2,z,W,H,.08,r.yaw)
  }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {made} from './city-finish.ts'
 import type {Kit} from './city-kit.ts'
 
 // The wall, trim and door pieces every city building shares.
@@ -28,7 +29,7 @@ export function walls(out:Walls,style:Style,color:number,x:number,y:number,z:num
 export const soften=(c:number,k:number)=>new T.Color(0xffffff).lerp(new T.Color(c),k).getHex()
 
 export function cornice(k:Kit,x:number,y:number,z:number,w:number,d:number,c=trim,t=.22,o=.18){
- k.box(c,x,y,z,w+o*2,t,d+o*2)
+ k.as(made.roof).box(c,x,y,z,w+o*2,t,d+o*2)
 }
 export function door(k:Kit,x:number,z:number,f:number,w=1.5,h=2.3){
  k.box(dark,x,h/2+.1,z+f*.03,w+.24,h+.14,.1)
