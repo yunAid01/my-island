@@ -18,18 +18,19 @@ import type {friend} from '../../render/friends.ts'
 import type {interior} from '../../render/room.ts'
 import type {highStreet} from '../../render/high-street.ts'
 import type {newTown} from '../../render/new-town.ts'
+import type {laterRoom} from '../later-room.ts'
 type InteriorContext={
- newTown:{ready:()=>ReturnType<typeof newTown>|undefined},
  renderer:T.WebGLRenderer,role:number,players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],
  live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,tailor:ReturnType<typeof tailorMenu>,
  companions:ReturnType<typeof petTeams>,school:ReturnType<typeof yardVisitors>,profile:Profile|null,
  studio:ReturnType<typeof workshop>,company:ReturnType<typeof roommates>,indoorHud:HTMLElement,
  residents:ReturnType<typeof neighbors>,gearShop:WalkInShops,room:ReturnType<typeof interior>,
- street:ReturnType<typeof highStreet>,tools:Tool[],chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>
+ street:ReturnType<typeof highStreet>,tools:Tool[],chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>,
+ newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>,gallery:(renderer:T.WebGLRenderer,t:number)=>boolean
 }
 
 // Interior scenes share an authenticated pose publication and roommate view.
-export function interiorFrame({newTown,renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement}:InteriorContext){
+export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery}:InteriorContext){
  return function frame(active:0|1,t:number,dt:number,elapsed:number){
   function syncRoom(view:IndoorView,work?:{action:string,age:number}){
    if(!live)return
@@ -43,8 +44,9 @@ export function interiorFrame({newTown,renderer,role,players,live,choices,tailor
    street.tick(t,false)
    const {x,z}=movement.axes(),moved=gearShop.update(x,z,dt)
    players[active].animate(t,moved>.001?1:0,false,moved,'')
-   players[active].snack(gearShop.snack());newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
    if(live)syncRoom(gearShop.view(),newTown.ready()?.packet(gearShop.shop()))
+   players[active].snack(gearShop.snack());newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
+   if(gallery(renderer,t))return true
    gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return true
   }
   if(room.inside()){

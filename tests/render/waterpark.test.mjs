@@ -23,7 +23,8 @@ test('swimming articulates actual body, arms and legs; waterline keeps face visi
 test('waterpark geometry is anchored in world metres and swimmer FX hide on dry deck',()=>{
  const scene=new Scene(),home=new Group();home.scale.set(span,rise,span);scene.add(home);waterparkView(home)
  const park=home.getObjectByName('seaside-waterpark');assert.ok(park)
- assert.ok(park.children.length<16)
+ // Two halves now: the first pools, then the lazy river and splash island.
+ assert.ok(park.children.length<30)
  const fx=park.children.at(-4),p=waterparkPools[0],x=(p.left+p.right)/2,z=(p.back+p.front)/2
  waterparkFrame(1,[{x,z,y:waterparkGround(x,z),visible:true}]);assert.ok(fx.visible)
  waterparkFrame(2,[{x:-11.8,z:105.6,y:waterparkDeck.y,visible:true}]);assert.equal(fx.visible,false)

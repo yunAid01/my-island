@@ -87,9 +87,10 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),far=Math.max(11.2,3/(half*aspect)),reach=half*aspect*far
   const side=Math.max(0,room.x+.25-reach)
   const tx=T.MathUtils.clamp(p.x,-side,side),tz=T.MathUtils.clamp(p.z-1.6,-room.z+2.4,room.z-3.4)
-  if(snap)aim.set(tx,1.15,tz)
-  else aim.lerp(new T.Vector3(tx,1.15,tz),.14)
-  camera.position.set(aim.x,aim.y+far*.56,aim.z+far*.83);camera.lookAt(aim)
+  const ty=scenes.get(key!)!.aim?.(p.z)??1.15
+  if(snap)aim.set(tx,ty,tz)
+  else aim.lerp(new T.Vector3(tx,ty,tz),.14)
+  camera.position.set(aim.x,1.15+far*.56,aim.z+far*.83);camera.lookAt(aim)
  }
  function draw(renderer:T.WebGLRenderer){
   if(!key)return

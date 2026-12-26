@@ -2,9 +2,11 @@ import * as T from 'three'
 import {ball,block,both,hoop,limb,melt,trim,type Field} from './soft-form.ts'
 import {apron,brow,cheeks,cloth,joinCrew,mix,nose,patch,pocket,sleeve,smile,trunk,type LateAnimal,type Plan} from './animal-crew.ts'
 
+import {otter} from './harbor-town/otter.ts'
 // Keepers of the three later shops, built exactly like the rest of the crew.
 const white=0xfffaf0,cream=0xfff1d8,gold=0xe6b04a
 const late:Record<LateAnimal,()=>Plan>={
+ otter,
  // 셈이: an owl who counts everything twice. Round glasses, waistcoat, bow tie.
  owl(){
   const brown=0x9a7356,deep=0x6a4b3c,pale=0xf3dfbe

@@ -1,12 +1,12 @@
-import {harbor} from './harbor.ts'
+import {quays} from './harbor-town/quay.ts'
 import {ids} from './terrain.ts'
 
-const dock=harbor('home',0)
-export const berths=ids.slice(1).map((id,i)=>({
- id,x:i%2?6:-6,z:dock.end-30.6+8.25*Math.floor(i/2)
-}))
+// Eight boats lie side by side in one straight line along the white quay, right
+// in front of the tall ship, with their sterns to the wall and bows out to sea.
+// The moon train takes the open east end, where its rails run out.
+export const berths=ids.slice(1).map((id,i)=>({id,x:13.2+5.8*i,z:quays.plaza.front+5.3}))
 export function occupied(x:number,z:number){
- return Math.abs(x)>1.53&&berths.some(b=>Math.abs(b.x-x)<4.41&&Math.abs(b.z-z)<2.84)
+ return berths.some(b=>Math.abs(b.x-x)<2.84&&Math.abs(b.z-z)<4.41)
 }
 
 export const tideLine=-.7*2.8

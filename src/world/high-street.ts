@@ -1,17 +1,17 @@
 export const shops=[
- {id:'cafe',name:'별콩 커피',x:-19,z:31,door:{x:-19,z:33.8}},
- {id:'furniture',name:'나뭇결 가구점',x:-27,z:31,door:{x:-27,z:34.15}}
+ {id:'cafe',name:'별콩 커피',x:-11.5,z:-35.6,door:{x:-11.5,z:-32.8}},
+ {id:'furniture',name:'나뭇결 가구점',x:-25.3,z:-25.6,door:{x:-25.3,z:-22.45}}
 ] as const
-// South-facing shops share a pedestrian street, clear of farm plots and orchard.
+// The old shop street is now the lane from the plaza to the west gate.
 export const marketLane={left:-31,right:-3,z:34.35,halfWidth:1.15} as const
-// The lane closes on a small round stop. Only its signpost has a footprint.
+// A small round stop with a signpost, half way to the gate.
 export const laneStop={x:-30.4,z:34.35,radius:1.72} as const
 export const laneSign={x:-32.2,z:35.95} as const
 export function marketReserved(x:number,z:number,margin=0){
  return x>=marketLane.left-margin&&x<=marketLane.right+margin&&Math.abs(z-marketLane.z)<=marketLane.halfWidth+margin
 }
 export const streetCorner={x:2.15,z:-5.3}
-export const streetLamps=[streetCorner,{x:-30,z:37},{x:-22,z:37},{x:-3,z:9},{x:-3,z:18},{x:-3,z:55},{x:3,z:65},{x:-2.75,z:76.15},{x:21.1,z:44.3},{x:33,z:41.7}] as const
+export const streetLamps=[streetCorner,{x:-30,z:37},{x:-22,z:37},{x:-3,z:9},{x:-3,z:18},{x:-3,z:55},{x:3,z:65},{x:-2.75,z:76.15},{x:21.1,z:44.3},{x:33,z:44}] as const
 export function streetLight(epochMs:number){
  const hour=((epochMs/3600000+9)%24+24)%24
  const m=Math.max(0,Math.min(1,Math.max(6.5-hour,hour-17.5)))

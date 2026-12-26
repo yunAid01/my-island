@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {drive} from '../../world/driving.ts'
-import {advance} from '../../world/journey.ts'
+import {advance,walkingGround} from '../../world/journey.ts'
 import {wrapHeading} from '../../world/stride.ts'
 import {isPlay} from '../../world/play.ts'
 import {isWeapon,type Tool,type Weapon} from '../../world/equipment.ts'
@@ -8,6 +8,7 @@ import {peerLift,type Pose} from '../../world/pair.ts'
 import {jumpHeight} from '../../world/moon.ts'
 import {chosenRare} from '../../world/rare-weapons.ts'
 import {advanceSnack,type Snack} from '../../world/snack.ts'
+import {riverFlow} from '../../world/waterpark-west.ts'
 import {inSwimPose,inSlidePose,waterparkPools,type waterparkRide} from '../../world/waterpark.ts'
 import {waterparkFrame} from '../../render/waterpark.ts'
 import type {Region} from '../../world/terrain.ts'
@@ -27,6 +28,8 @@ import type {neighbors} from '../../render/neighbors.ts'
 import type {mount} from '../../render/mount.ts'
 import type {contactShade} from '../../render/daylight.ts'
 import type {onlineVisitors} from '../../render/online-visitors.ts'
+import type {newTown} from '../../render/new-town.ts'
+import {stepAside,trainBlocks} from '../../world/island-rail/footing.ts'
 type Context={
  players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],pets:ReturnType<typeof petTeams>['pets'],
  school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
@@ -34,7 +37,7 @@ type Context={
  studio:ReturnType<typeof workshop>,fun:ReturnType<typeof playMenu>,hammer:ReturnType<typeof hammerControls>,
  residents:ReturnType<typeof neighbors>,mounts:ReturnType<typeof mount>[],footprints:ReturnType<typeof contactShade>[],
  portraitBodies:T.Object3D[],jumps:number[],tools:Tool[],visitors:ReturnType<typeof onlineVisitors>|null,
- scenery:(x:number,z:number)=>boolean,live:boolean
+ scenery:(x:number,z:number)=>boolean,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined}
 }
 type Frame={
  p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,rooted:boolean,
@@ -44,12 +47,14 @@ type Frame={
 }
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
-export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live}:Context){
+export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live,role,newTown}:Context){
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const beforeX=p.position.x,beforeZ=p.position.z
-  const vx=rooted?0:x+effect.x,vz=rooted?0:z+effect.z
-  const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,scenery):
-   advance(id,seed,beforeX,beforeZ,vx,vz,dt,scenery)
+  const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
+  const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
+  const barred=id==='home'?(a:number,b:number)=>scenery(a,b)||trainBlocks(a,b):scenery
+  const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,barred):
+   advance(id,seed,beforeX,beforeZ,vx,vz,dt,barred)
   for(const actor of players){
    const fallen=actor.root===p?effect.fall:nearbyPeer?.fall
    actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:0,12,dt)
@@ -60,6 +65,8 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   // The walking step already uses the shared scenery predicate on both axes.
   const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
   if(!walks.busy()&&!blocked&&(live||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
+  const aside=id==='home'&&!newTown.ready()?.ride.riding()?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
+  if(aside&&typeof safe==='number')p.position.set(aside.x,safe,aside.z)
   const slidePoint=id==='home'?flume.step(t,active):undefined
   if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
   const speed=rooted?0:Math.min(1,Math.hypot(x,z))
@@ -100,6 +107,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
    players.forEach((actor,i)=>{const q=actor.root.position;if(i===active&&slidePoint&&!slidePoint.climb)actor.slide(t);else if(inSwimPose(q.x,q.y,q.z))actor.swim(t,i===active?moved>.001:walked[i]!>.001,q.x>waterparkPools[1].left);else if(inSlidePose(q.x,q.y,q.z))actor.slide(t)})
    waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})))
   }
+  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
   return {key,partner,joy}
  }
 }

@@ -3,6 +3,9 @@ const smooth=(t:number)=>{
  const v=Math.max(0,Math.min(1,t))
  return v*v*(3-2*v)
 }
+// A fish that got away: a close look at the angler hanging their head.
+export const missSeconds=2.1
+export const disappointment=(t:number)=>.5*smooth((t-.1)/.4)*smooth((missSeconds-t)/.4)
 export function celebrate(t:number){
  const jump=Math.max(0,Math.min(1,(t-.68)/.56))
  const focus=smooth((t-.24)/.62)*smooth((catchSeconds-t)/.5)

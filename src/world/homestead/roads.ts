@@ -1,0 +1,73 @@
+import {homeSites} from './sites.ts'
+import {railCrossings} from '../island-rail/route.ts'
+import {homeHeight} from '../home.ts'
+import {rise,span} from '../harbor.ts'
+
+type Spot=readonly [x:number,z:number]
+// Where each road leaves the railway: just outside the level crossing.
+const gates=railCrossings.slice(0,4)
+function curve(points:readonly Spot[]){
+ const out:Spot[]=[]
+ for(let i=0;i<points.length-1;i++){
+  const [a,b,c,d]=[points[Math.max(0,i-1)]!,points[i]!,points[i+1]!,points[Math.min(points.length-1,i+2)]!],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1]))
+  for(let k=0;k<n;k++){
+   const t=k/n,mix=(j:0|1)=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t)
+   out.push([mix(0),mix(1)])
+  }
+ }
+ out.push(points[points.length-1]!)
+ return out
+}
+// From the crossing over the water, round the front of the yard, then one path
+// up the middle of the yard to the door and one down to the private beach.
+export const homeRoads:readonly (readonly Spot[])[]=homeSites.map((h,i)=>{
+ const side=Math.sign(h.x),k=-side,far=h.z<0,[gx,gz]=gates[i]!,z=h.z
+ return curve([[gx,gz],[gx+side*5,gz],[h.x+k*(far?26:28),far?gz-1:46],[h.x+k*15.5,z+1],[h.x+k*13,z+9],[h.x+k*8,z+14.4],[h.x+k*.8,z+15],[h.x,z+22]])
+})
+export const doorPaths:readonly (readonly Spot[])[]=homeSites.map(h=>{const x=h.x-Math.sign(h.x)*.8;return [[x,h.z+15],[x,h.z+4.6]]})
+export type Bridge={line:readonly Spot[],from:number,to:number,length:number}
+// Planks wherever the road would get wet, with a dry step at both ends.
+let built:Bridge[]|undefined
+export function roadBridges(){
+ if(built)return built
+ const dry=(p:Spot)=>homeHeight(p[0]/span,p[1]/span)*rise
+ built=homeRoads.flatMap(road=>{
+  const wet=road.map(p=>dry(p)<-.85),found:Bridge[]=[]
+  for(let i=1;i<road.length-14;i++)if(wet[i]&&!wet[i-1]){
+   let end=i
+   for(let j=i;j<road.length-14&&j<end+7;j++)if(wet[j])end=j
+   const a=Math.max(0,i-3),b=Math.min(road.length-1,end+3),line=road.slice(a,b+1)
+   found.push({line,from:dry(road[a]!),to:dry(road[b]!),length:line.length-1});i=b
+  }
+  return found
+ })
+ return built
+}
+export const bridgeHalf=1.7
+export const bridgeRise=(b:Bridge,u:number)=>b.from+(b.to-b.from)*u+Math.min(1.5,.35+b.length*.035)*Math.sin(Math.PI*u)+.06
+// Height of the planks under a foot, or undefined beside the bridge.
+export function roadDeck(x:number,z:number){
+ if(Math.abs(x)<52||Math.abs(x)>112)return undefined
+ for(const b of roadBridges()){
+  const [first,last]=[b.line[0]!,b.line[b.line.length-1]!]
+  if(x<Math.min(first[0],last[0])-2||x>Math.max(first[0],last[0])+2||z<Math.min(first[1],last[1])-6||z>Math.max(first[1],last[1])+6)continue
+  let near=bridgeHalf-.12,at=-1
+  for(let i=1;i<b.line.length;i++){
+   const [ax,az]=b.line[i-1]!,dx=b.line[i]![0]-ax,dz=b.line[i]![1]-az,t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)
+   if(t<-.02||t>1.02)continue
+   const d=Math.hypot(x-ax-t*dx,z-az-t*dz)
+   if(d<near){near=d;at=(i-1+t)/b.length}
+  }
+  if(at>=0)return bridgeRise(b,Math.max(0,Math.min(1,at)))
+ }
+ return undefined
+}
+const legs=(lines:readonly (readonly Spot[])[])=>lines.flatMap(l=>l.slice(1).map((p,i)=>[l[i]!,p] as const))
+const all=[...legs(homeRoads),...legs(doorPaths)]
+export function nearHomeRoad(x:number,z:number,width:number){
+ if(Math.abs(x)<50-width)return false
+ return all.some(([[a,b],[u,v]])=>{
+  const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
+  return (x-a-t*dx)**2+(z-b-t*dz)**2<width*width
+ })
+}

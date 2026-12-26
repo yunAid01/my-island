@@ -1,19 +1,22 @@
 import {islandStorage} from './island-storage.ts'
 import type * as T from 'three'
 import {trail} from '../world/parade.ts'
-import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState} from '../world/pet-looks.ts'
+import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState,type WornLook} from '../world/pet-looks.ts'
 import type {Profile} from './profile.ts'
 import type {DragonMode,DragonAction} from './plaza-dragon.ts'
 import {petModel} from './pet-model.ts'
+import {showPetCharm} from './pet-charm.ts'
+import {visibleCharms,type PetJewels} from '../world/pet-shop.ts'
 import {petCloset} from './pet-closet.ts'
+import type {PetRack} from '../world/new-town-save.js'
 
 export function petTeams(scene:T.Scene,profile:Profile|null){
  const closets=[petCloset(0,profile),petCloset(1,profile)] as const
  function makeTeam(role:0|1){
   const models=new Map<PetId,ReturnType<typeof petModel>>()
-  const shown:Partial<Record<PetId,PetLook>>={}
+  const shown:Partial<Record<PetId,WornLook>>={}
   const model=(id:PetId)=>models.get(id)!
-  function apply(id:PetId,look:PetLook){
+  function apply(id:PetId,look:WornLook){
    if(shown[id]===look)return
    model(id).dress(look)
    shown[id]=look
@@ -44,20 +47,43 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   {follow:trail(-1,4),pets:[yun.model('boksul'),yun.model('tiger'),yun.model('curl'),dragons[0]]},
   {follow:trail(1,3),pets:[park.model('park'),dragons[1],park.model('wawa')]}
  ]
+ // The pet shop's rack is saved with the homestead; the closets read it here.
+ let shop:{rack:()=>PetRack|undefined,wear:(id:PetId,n?:number)=>boolean}|undefined
+ const trails=[-1,-1]
+ const charm=(role:0|1,on:PetJewels={})=>{for(const id of rosters[role])showPetCharm(parties[role].model(id).root,on[id])}
+ function refresh(){
+  const rack=shop?.rack()
+  for(const role of [0,1] as const){
+   if(profile&&profile.state.role!==role)continue
+   closets[role].lay(rack?.wearing??{},rack?.trail??-1);trails[role]=closets[role].trail();charm(role,visibleCharms(rack,role))
+   for(const id of rosters[role])parties[role].apply(id,closets[role].current(id))
+  }
+ }
+ function rail(next:NonNullable<typeof shop>){shop=next;refresh()}
+ function wear(role:0|1,id:PetId,n?:number){
+  if(!caresFor(role,id)||profile&&role!==profile.state.role||!shop?.wear(id,n))return false
+  refresh();return true
+ }
  function change(role:0|1,id:PetId,look:PetLook){
   if(!caresFor(role,id)||profile&&role!==profile.state.role)return
   const closet=closets[role]
   closet.choose(id,look)
+  if(shop?.rack()?.wearing[id]!==undefined)wear(role,id)
   parties[role].apply(id,closet.current(id))
  }
  function observe(peer:PetState){
   const role=peer.role
   if(role===profile?.state.role||(role!==0&&role!==1))return
   for(const id of rosters[role])parties[role].apply(id,outfitFor(peer,id))
+  trails[role]=peer.companionTrail??-1;charm(role,peer.companionJewels)
+ }
+ function packet(role:0|1){
+  const companionJewels=visibleCharms(shop?.rack(),role)
+  return {...closets[role].packet(),...(Object.keys(companionJewels).length?{companionJewels}:{})}
  }
  function dragonCare(role:0|1,action:DragonAction){
   const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
- return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),dragonMode,dragonCare,change,observe,closets,packet:(role:0|1)=>closets[role].packet()}
+ return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
 }

@@ -1,91 +1,7 @@
-import * as T from 'three'
-import {daylight,contactShade} from './daylight.ts'
-import {previewStage} from './preview-stage.ts'
-import {petModel} from './pet-model.ts'
+import {fittingRoom} from './pet-mirror/fitting-room.ts'
 import type {petTeams} from './pet-teams.ts'
-import {petLooks,petNames,rosters,type PetId,type PetLook} from '../world/pet-looks.ts'
-import type {DragonAction} from './plaza-dragon.ts'
-
-// One lazy preview context for the whole roster. The preview has its own
-// pose, so turning a pet cannot steer it or disturb the walk animation.
-function fittingRoom(){
- const scene=new T.Scene()
- const camera=new T.OrthographicCamera(-1,1,1,-1,.01,22)
- daylight(scene,512)
- const models=new Map<PetId,ReturnType<typeof petModel>>()
- const icons=new Map<PetId,HTMLCanvasElement>()
- const turntable=new T.Group()
- scene.add(turntable)
- let pet:ReturnType<typeof petModel>,frame=0
- const stage=previewStage(480,480,{get:()=>turntable.rotation.y,set:turn})
- function focus(height:number,half:number){
-  camera.position.set(0,height+1.95,8)
-  camera.lookAt(0,height,0)
-  camera.zoom=1/half
-  camera.updateProjectionMatrix()
- }
- function select(id:PetId){
-  let next=models.get(id)
-  if(!next){
-   next=petModel(scene,id)
-   contactShade(next.root,1.3)()
-   models.set(id,next)
-  }
-  if(next!==pet){
-   turntable.clear()
-   turntable.add(next.root)
-   pet=next
-   turntable.rotation.y=0
-  }
- }
- function turn(angle:number){
-  turntable.rotation.y=angle
-  stage.render(scene,camera)
- }
- // Portraits use the original face even after a change of clothes, so
- // two pets in matching suits remain easy to distinguish in the picker.
- function portrait(id:PetId){
-  let icon=icons.get(id)
-  if(icon)return icon
-  select(id)
-  pet.dress('base')
-  pet.move(.05,0,.04)
-  focus(id==='dragon'?.715:.62,id==='dragon'?.795:.69)
-  turn(0)
-  icon=stage.snapshot(104)
-  icons.set(id,icon)
-  return icon
- }
- function open(host:HTMLElement){
-  stage.mount(host)
-  turntable.rotation.y=0
-  cancelAnimationFrame(frame)
-  let last=0
-  function idle(ms:number){
-   if(!stage.canvas.closest('dialog[open]'))return
-   if(ms-last>=40){
-    pet.move(ms*.001,0,Math.min(.08,(ms-last)*.001))
-    stage.render(scene,camera)
-    last=ms
-   }
-   frame=requestAnimationFrame(idle)
-  }
-  frame=requestAnimationFrame(idle)
- }
- function show(id:PetId,look:PetLook){
-  select(id)
-  const tall=look==='bunny'||look==='acorn'||look==='star'
-  if(id==='dragon')focus(tall?.94:.845,tall?1.15:1.08)
-  else focus(tall?.8:.61,tall?1.02:.87)
-  pet.dress(look)
-  pet.move(performance.now()*.001,0,.04)
-  turn(turntable.rotation.y)
- }
- function react(action:DragonAction){
-  if('react' in pet)pet.react(action)
- }
- return {open,portrait,show,react,rotate:(delta:number)=>turn(turntable.rotation.y+delta)}
-}
+import {petLooks,petNames,rosters,shopLook,type PetId,type PetLook,type WornLook} from '../world/pet-looks.ts'
+import {shopSet} from './pet-model.ts'
 
 const swatches={
  acorn:'<path fill="#69ab6d" d="M18 6Q24 0 32 5Q27 13 18 9Z"/><path fill="#d98846" d="M6 17Q5 29 18 34Q31 29 30 17Z"/><path fill="#895638" d="M4 18Q3 10 15 7L16 3H20L21 7Q33 10 32 18Z"/><path fill="none" stroke="#ffe0a7" d="M10 14L13 11M16 14L19 11M22 14L25 11M11 22L13 26"/>',
@@ -151,6 +67,21 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    }
    options.append(button)
   }
+  // Sets from the pet shop hang behind the original looks.
+  const rail=document.createElement('div');rail.className='shopRail';rail.style.cssText='display:contents';options.append(rail)
+  let hung=''
+  function hang(){
+   const owned=team.rack()?.owned??[],key=owned.map(n=>shopSet(n)?.name??'').join()
+   if(key===hung)return;hung=key
+   rail.replaceChildren(...owned.flatMap(n=>{
+    const set=shopSet(n);if(!set)return []
+    const button=document.createElement('button');button.dataset.shopSet=String(n)
+    const picture=set.picture();picture.style.cssText='width:48px;height:48px'
+    const label=document.createElement('span');label.textContent=set.name;button.append(picture,label)
+    button.onclick=()=>{team.wear(role,id,shopLook(closet.current(id))===n?undefined:n);update()}
+    return [button]
+   }))
+  }
   const motion=document.createElement('select')
   motion.setAttribute('aria-label','용용이 이동 방식 (이 기기)')
   motion.style.gridColumn='1 / -1'
@@ -164,12 +95,14 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
   mirror.open(stage)
   stage.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>mirror.rotate(i?Math.PI/4:-Math.PI/4))
   function update(){
-   const look=closet.current(id)
+   const look=closet.current(id),set=shopLook(look)
+   hang()
    names.base=id==='plaza'||id==='boksul'||id==='park'?'분홍 잠옷':'기본 모습'
    heading.textContent=petNames[id]
    options.querySelector('[data-outfit=base] span')!.textContent=names.base
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
    for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look))
+   for(const b of rail.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.shopSet)===set))
    options.querySelector('[data-pet-skill]')?.remove()
    if(skillButton)options.append(skillButton(id))
    mirror.show(id,look)
@@ -177,7 +110,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    feedback.textContent='용용이에게 마음을 전해 보세요.'
    motion.hidden=id!=='dragon'
    const home=id==='plaza'?'광장':'산책'
-   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+names[look]
+   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+(set===undefined?names[look as PetLook]:shopSet(set)?.name??'몽실 펫 숍 옷')
   }
   update()
  }

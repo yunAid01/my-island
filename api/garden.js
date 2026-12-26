@@ -1,6 +1,7 @@
 import {gameIdentity} from '../server/world-access.js'
 import {withRow} from '../server/village-rows.js'
 import {saveKey} from '../server/profile-token.js'
+import {legacyGardenAllowed} from '../server/legacy-garden-drain.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_garden_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
@@ -39,6 +40,8 @@ export default async function garden(req,res){
   command=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
  if(!valid(command))return res.status(400).end()
+ const drain=process.env.ISLAND_COMMON_FARM_PILOT==='1'&&process.env.ISLAND_FIXED_FARM_PILOT==='1'?process.env.ISLAND_FIXED_GARDEN_DRAIN:undefined
+ if(!legacyGardenAllowed(process.env.VERCEL_ENV,drain,member,command.op))return res.status(409).end()
  try{
   if(member||player>=2){
    const row=await withRow(key,0,data=>visitorFarm(data,member?player:player-2,command,member?4:2),member)

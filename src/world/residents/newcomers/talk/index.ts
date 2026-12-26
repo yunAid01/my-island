@@ -1,0 +1,11 @@
+import type {Region} from '../../../terrain.ts'
+import type {IsleBook} from '../../../isle-talk.ts'
+import {lava} from './lava.ts'
+import {ice} from './ice.ts'
+import {desert} from './desert.ts'
+import {amazon} from './amazon.ts'
+import {sky} from './sky.ts'
+import {deep} from './deep.ts'
+import {moon} from './moon.ts'
+import {squirrel} from './squirrel.ts'
+export const newTalk:Record<Exclude<Region,'home'>,IsleBook>={lava,ice,desert,amazon,sky,deep,moon,squirrel}

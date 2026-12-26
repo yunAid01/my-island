@@ -66,10 +66,17 @@ export const interiors={
   stand('news','섬 신문 읽기',-4.5,.55,.62,.5),stand('desk','시세 보기',4.4,.45,.75,.62),
   stand('rope',undefined,-2.55,.2,.18,.72),stand('rope',undefined,2.55,.2,.18,.72),
   stand('acorn',undefined,-4.7,-2.6,.75,.75),stand('plant',undefined,4.9,-3.1,.45,.45)]},
+ pets:{name:'몽실 펫 숍',keeper:'몽실이',x:5.6,z:4.1,stands:[
+  bar('keeper','몽실이에게 말 걸기',0,-2.05,-4.1,1.1),
+  ...([[-4.3,-2.1],[-4.3,-.5],[-4.3,1.1],[4.3,-2.1],[4.3,-.5]] as const).map(([x,z],i)=>stand('look'+i,'펫 옷 고르기',x,z,.5,.5)),
+  stand('gem','루비 진열장 보기',4.3,1.2,.55,.6)]},
  mineshop:{name:'곡괭이 상회',keeper:'우직이',x:5,z:3.9,stands:[
   bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
+ aquarium:{name:'꾸익 아쿠아리움',keeper:'해달이',x:8.6,z:9.6,stands:[
+  stand('keeper','해달이에게 물고기 기증하기',-5.3,5.2,1.75,1.05),stand('touch','불가사리 만져 보기',5.3,5.5,1.65,1.1),
+  stand('sea',undefined,-5.15,-.3,3.45,3.5),stand('sea',undefined,5.15,-.3,3.45,3.5),stand('main','메인 수조 크게 보기',0,-8.5,8.6,1.1)]},
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>
@@ -80,7 +87,7 @@ export const interiorKeys=Object.keys(interiors) as InteriorKey[]
 // The boutique changes its mannequins with the season, finest set on the
 // plinth in the middle. Everything else hangs in the catalogue at the counter.
 export function tailorRail(season:number){
- const first=clothes.length-seasonClothes.length+season*25,[plain,out]=gradeSizes
+ const first=clothes.findIndex(o=>o.id===seasonClothes[0]!.id)+season*25,[plain,out]=gradeSizes
  const fine=Array.from({length:25-plain-out},(_,i)=>first+24-i),everyday=[0,2,4,5].map(i=>first+plain+i)
  const order=[...fine,...everyday]
  return [...order.slice(1,rail.length),order[0]!]

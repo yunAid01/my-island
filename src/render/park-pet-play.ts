@@ -2,11 +2,12 @@ import * as T from 'three'
 import {batch,group} from './toys.ts'
 import {paint} from './park-island.ts'
 import {petGarden,playMat,slide,seesawBase,seesawDeck,hoop,ballTrack,playBall} from './park-pet-garden.ts'
+import {showPetCharm} from './pet-charm.ts'
 import {petModel} from './pet-model.ts'
 import {parkPeople} from './park-scale.ts'
 import {contactShade} from './daylight.ts'
 import {allocateParkPets,petParkSite,petParkLane,petParkPose,petParkSlot,seesawTilt,type PetVisitor} from '../world/park-pet-play.ts'
-import type {PetLook} from '../world/pet-looks.ts'
+import type {WornLook} from '../world/pet-looks.ts'
 
 export function parkPetPlay(scene:T.Scene){
  const {x,z}=petParkSite
@@ -31,7 +32,7 @@ export function parkPetPlay(scene:T.Scene){
   }
  }
  root.add(paint(props,'pet-park-playground'))
- const actors=new Map<number,{model:ReturnType<typeof petModel>,look:PetLook,shade:(y?:number)=>void,feet:T.Group}>()
+ const actors=new Map<number,{model:ReturnType<typeof petModel>,look:WornLook,shade:(y?:number)=>void,feet:T.Group}>()
  function ensure(v:PetVisitor,slot:number){
   let a=actors.get(slot)
   if(!a){
@@ -45,6 +46,7 @@ export function parkPetPlay(scene:T.Scene){
   }
   a.model.root.name='park-pet-'+v.role+'-'+v.id
   if(a.look!==v.look){a.model.dress(v.look);a.look=v.look}
+  showPetCharm(a.model.root,v.jewel);a.model.trail(v.trail??-1)
   return a
  }
  let last=-1

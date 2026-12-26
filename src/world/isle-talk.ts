@@ -1,12 +1,13 @@
 import type {Region} from './terrain.ts'
-type Voices=readonly [readonly string[],readonly string[],readonly string[],readonly string[]]
-type Four=readonly [string,string,string,string]
+// One entry for each member of the circle, in the order of its roster.
+type Voices=readonly (readonly string[])[]
+type Each=readonly string[]
 export type IsleBook={
- scenes:Record<'0-1'|'0-2'|'0-3'|'1-2'|'1-3'|'2-3',readonly string[]>,
+ scenes:Readonly<Record<string,readonly string[]>>,
  stories:Voices,replies:Voices,
  // Finding the player listening, and talking about them while they are away.
- caught:Four,gossip:Four,
- moments:Record<'morning'|'day'|'sunset'|'night'|'weather'|'again'|'news',Four>
+ caught:Each,gossip:Each,
+ moments:Record<'morning'|'day'|'sunset'|'night'|'weather'|'again'|'news',Each>
 }
 export const toElder:Partial<Record<Region,{elder:number,lines:Partial<Record<number,string>>}>>={
  lava:{elder:3,lines:{0:'그러게 말이에요!',1:'흥, 맞는 말씀이네요.'}},

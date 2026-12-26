@@ -3,7 +3,7 @@ import type {Voice} from './travel-dialogue.ts'
 import type {islandLife} from '../world/island-life.ts'
 import {stride} from '../world/footpath.ts'
 export type Walker={x:number,z:number,path:{x:number,z:number}[],off:boolean,patience:number}
-export function travelWalk(walkers:Walker[],daily:ReturnType<typeof islandLife>,t:number,last:number,dt:number,night:boolean,voice:Voice|undefined,player?:T.Vector3){
+export function travelWalk(walkers:Walker[],daily:Pick<ReturnType<typeof islandLife>,'life'|'back'>,t:number,last:number,dt:number,night:boolean,voice:Voice|undefined,player?:T.Vector3){
  return function live(i:number){
    const w=walkers[i]!,want=daily.life(i,t,night),fresh=last<0||dt<0||dt>.6
    if(fresh){Object.assign(w,{x:want.x,z:want.z,path:[],off:false,patience:0});return want}

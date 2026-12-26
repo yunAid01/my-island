@@ -1,14 +1,16 @@
 import type * as T from 'three'
 import {petModel} from './pet-model.ts'
+import {showPetCharm} from './pet-charm.ts'
 import {contactShade} from './daylight.ts'
 import {travelPetSlot,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
 import {siruModel} from './residents/visual/siru.ts'
-import type {PetLook} from '../world/pet-looks.ts'
+import type {WornLook} from '../world/pet-looks.ts'
 import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
-type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[]}
-type CompanionModel={root:T.Group,dress:(look:PetLook)=>void,move:(t:number,distance:number,dt:number)=>void}
-type Actor={model:CompanionModel,look:PetLook,pose?:Position}
+type Seat={x:number,y:number,z:number,yaw:number,size:number}
+type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number)=>Seat}
+type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number)=>void,trail?:(n:number)=>void}
+type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
  const dog=siruModel(scene)
@@ -26,6 +28,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    actor={model,look:v.look};model.dress(v.look);actors.set(slot,actor)
   }
   if(actor.look!==v.look){actor.model.dress(v.look);actor.look=v.look}
+  if(v.id!=='siru'){showPetCharm(actor.model.root,v.jewel);actor.model.trail?.(v.trail??-1)}
   return actor
  }
  function hide(active:Set<number>){
@@ -33,12 +36,17 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
  }
  function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null){
   const active=new Set<number>()
-  for(const {root:owner,pets} of owners)for(const v of pets){
+  for(const {root:owner,pets,seat} of owners)for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
    if(slot<0||slot>=20||active.has(slot))continue
    active.add(slot)
    const a=ensure(v),r=a.model.root
    if(r.parent!==scene){scene.add(r);a.pose=undefined}
+   if(seat){
+    const q=seat(Math.min(3,slot%5));r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
+    a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
+    continue
+   }
    const q=travelPetPose({x:owner.position.x,z:owner.position.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
    r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??owner.position.y,q.z);r.rotation.set(0,q.yaw,0)
    a.model.move(time+slot*.37,q.distance,Math.max(.001,dt));a.pose=q

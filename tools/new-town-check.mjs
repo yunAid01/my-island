@@ -6,11 +6,11 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {town,townDoor} from '../src/world/new-town.ts'
 import {interior} from '../src/world/shop-interiors.ts'
-// The exchange, the mine and its shop: walk in, use the real buttons, look.
+// The exchange, the mine and its shop, the pet shop: walk in, use the real buttons, look.
 // `node tools/new-town-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
-const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
-stand(x,z){players[active].root.position.set(x,0,z)},home:()=>studio.state(),town:()=>!!newTown.ready()}; renderer.setAnimationLoop(frame)`
+const hook=`window.review={tailor,seat:()=>active,place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
+stand(x,z){players[active].root.position.set(x,0,z)},home:()=>studio.state(),town:()=>!!newTown.ready(),pet:id=>companions.closets[active].current(id),packet:()=>companions.packet(active),worn:()=>{let n=0;scene.traverse(o=>{if(o.name==='pet-coat')n++});return n},trail:()=>{const m=scene.getObjectByName('pet-trail-0');return m?.count??0}}; renderer.setAnimationLoop(frame)`
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
 const {outputFiles}=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
@@ -25,7 +25,7 @@ async function visit(browser,width,height){
  page.setDefaultTimeout(30000)
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
  await page.route('**/*',r=>/^blob:/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
- await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000})))
+ await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000,mine:{ores:[0,0,0,0,0,4],picks:[0],pick:0,lamp:false,veins:[],swings:0}})))
  await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:120000});await page.waitForFunction(()=>!!window.review)
  const home=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.review.home())))
@@ -61,6 +61,26 @@ async function visit(browser,width,height){
  const had=await home();await enter('mineshop');await front('mineshop','keeper');await page.waitForSelector('#mineMenu[open]')
  const kind=had.mine.ores.findIndex((n,i)=>n&&i<5);if(kind>=0){await page.click('#mineMenu [data-all="'+kind+'"]');assert.ok((await home()).miles>had.miles)}
  await page.click('#mineMenu [data-close]');await leave()
+
+ // The ruby rail at the boutique: rubies buy the moving dress.
+ await page.evaluate(()=>{window.review.home().mine.ores[5]=14;window.review.tailor.show(false,118)});await page.waitForSelector('#tailorMenu[open]');await page.waitForTimeout(400)
+ assert.match(await page.textContent('#tailorMenu .price'),/루비 14 \/ 10/);await page.click('#tailorWear');await page.click('#tailorWear')
+ assert.equal(await page.evaluate(()=>window.review.tailor.wearing(window.review.seat())),118);assert.equal((await home()).mine.ores[5],4);await page.waitForTimeout(400);await shot('ruby-menu')
+ await page.click('#tailorMenu [data-close]');await page.waitForTimeout(500);await shot('ruby-walk')
+ // The pet shop: a set for miles, a ruby trail, both seen on the real pets.
+ await enter('pets');await front('pets','keeper');await page.waitForSelector('#petMenu[open]')
+ await page.click('#petMenu [data-tab="0"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="0"]')
+ const purse=(await home()).miles;await page.click('#petMenu [data-deal]');s=await home();assert.deepEqual(s.petRack.owned,[0]);assert.ok(s.miles<purse)
+ assert.equal(await page.evaluate(()=>window.review.pet('boksul')),'shop-0');await page.waitForTimeout(300);await shot('pet-menu')
+ await page.click('#petMenu [data-deal]');assert.equal((await home()).petRack.wearing.boksul,undefined);await page.click('#petMenu [data-deal]')
+ await page.click('#petMenu [data-tab="4"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="42"]');await page.waitForTimeout(250);await shot('pet-ruby')
+ assert.ok(!await page.isDisabled('#petMenu [data-deal]'));await page.click('#petMenu [data-tab="5"]');await page.click('#petMenu [data-n="0"]');await page.waitForTimeout(900);await shot('pet-trail')
+ await page.click('#petMenu [data-deal]');s=await home();assert.equal(s.mine.ores[5],3);assert.equal(s.petRack.trail,0)
+ assert.deepEqual(await page.evaluate(()=>window.review.packet().companionWear),{boksul:0});assert.equal(await page.evaluate(()=>window.review.packet().companionTrail),0)
+ await page.click('#petMenu [data-tab="6"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="47"]');await page.click('#petMenu [data-deal]')
+ assert.deepEqual((await home()).petRack.jewels,{boksul:47});assert.deepEqual((await page.evaluate(()=>window.review.packet())).companionJewels,{boksul:47});await page.waitForTimeout(400);await shot('pet-charm')
+ await page.click('#petMenu [data-close]');await leave();assert.ok(await page.evaluate(()=>window.review.worn())>=1)
+ await page.keyboard.down('ArrowDown');await page.waitForFunction(()=>window.review.trail()>5);await page.waitForTimeout(500);await shot('pet-walk');await page.keyboard.up('ArrowDown')
  assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height+' ok')
 }
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})

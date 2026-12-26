@@ -7,6 +7,7 @@ import {assemble,buildingSite,constructionDuration,frameConstruction} from '../.
 import {settlementView,site} from '../../src/render/settlement-view.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {span,rise} from '../../src/world/harbor.ts'
+import {homeSites} from '../../src/world/homestead/sites.ts'
 
 test('guest upgrades and scaffold line up with the real pink and green cottages',async t=>{
  const {selectGuestStorage}=await import('../../src/render/island-storage.ts')
@@ -19,7 +20,7 @@ test('guest upgrades and scaffold line up with the real pink and green cottages'
  for(const i of [0,1]){
   draw(s,3,'upgrade',i,3)
   const {x,z,angle}=mainHomes[i+2]
-  const site=home.getObjectByName('construction'),parts=home.getObjectByName((i?'left':'right')+'-upgrades')
+  const site=home.getObjectByName('construction'),parts=home.getObjectByName((i?'right':'left')+'-upgrades')
   assert.deepEqual(site.position.toArray(),[x,0,z])
   assert.equal(parts.rotation.y,angle)
   assert.ok(parts.getWorldPosition(new T.Vector3()).distanceTo(site.position)<.0001)
@@ -127,7 +128,7 @@ test('an upgrade only stages the chosen cottage, then a new build moves the same
  assert.deepEqual(left.children.map(o=>o.visible),[true,false,false])
  assert.deepEqual(right.children.map(o=>o.visible),[true,false,false])
  const rig=home.getObjectByName('construction')
- assert.equal(rig.position.x,-4*span)
+ assert.equal(rig.position.x,homeSites[0].x)
  draw(state,3,'upgrade',0,3)
  assert.deepEqual(left.children.map(o=>o.visible),[true,true,false])
  draw(state,7,'',0,0)

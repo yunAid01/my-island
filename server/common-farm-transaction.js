@@ -1,6 +1,6 @@
 import {pack,unpack} from './village-rows.js'
 import {validProfile} from './profile-state.js'
-import {emptySharedFreeField,proposeFreeField,validSharedFreeField,commonFarmObstacle,reconcileFreeLedger} from './common-farm-runtime.js'
+import {emptySharedFreeField,proposeFreeField,validSharedFreeField,commonFarmObstacle,reconcileFreeLedger,emptyFixedGarden,validFixedGarden,proposeFixedGarden} from './common-farm-runtime.js'
 
 // A verified identity is supplied by gameIdentity only; coordinates and balances
 // are never taken from the client profile. Ledger acknowledgement is implicit:
@@ -13,11 +13,13 @@ export function commonScope(identity){
    (identity.member&&identity.member.role!==seat))throw Error('Invalid common scope')
  return {world,seat,capacity,slot:seat%2}
 }
-export async function commonFarm(identity,command,storage,now=Date.now()){
+export async function commonFarm(identity,command,storage,now=Date.now(),kind='free'){
  const {world,seat,capacity,slot}=commonScope(identity)
+ if(kind!=='free'&&kind!=='fixed'||kind==='fixed'&&world!=='kkuik')throw Error('Invalid farm kind')
+ const fixed=kind==='fixed',empty=fixed?emptyFixedGarden:emptySharedFreeField,valid=fixed?validFixedGarden:validSharedFreeField
  const snapshot=await storage.read(identity)
- const field=snapshot.field.revision===0&&snapshot.field.state===null?emptySharedFreeField(capacity):snapshot.field.state
- if(!validSharedFreeField(field)||field.revision!==snapshot.field.revision||field.ledgers.length!==capacity)throw Error('Invalid field')
+ const field=snapshot.field.revision===0&&snapshot.field.state===null?empty(capacity):snapshot.field.state
+ if(!valid(field)||field.revision!==snapshot.field.revision||field.ledgers.length!==capacity)throw Error('Invalid field')
  const village=unpack(slot,snapshot.profile,identity.member)
  const record=seat<2?village.owner:village.visitor
  const view={world,revision:field.revision,plots:field.plots,now,profileRevision:record.revision}
@@ -25,7 +27,7 @@ export async function commonFarm(identity,command,storage,now=Date.now()){
  if(!record.state||command.profileRevision!==record.revision||command.revision!==field.revision)return {changed:false,...view}
  const account={home:record.state.home,ack:field.ledgers[seat]}
  const homes=[village.owner.state?.home,village.visitor.state?.home].filter(Boolean)
- const next=proposeFreeField(field,seat,command,account,now,commonFarmObstacle(homes,command.region,command.seed))
+ const next=fixed?proposeFixedGarden(field,seat,command,account,now):proposeFreeField(field,seat,command,account,now,commonFarmObstacle(homes,command.region,command.seed))
  if(!next)return {changed:false,...view}
  if(!reconcileFreeLedger(record.state.home,account.ack,next.ledgers[seat]))throw Error('Invalid receipt')
  record.revision++

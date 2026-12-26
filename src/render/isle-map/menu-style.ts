@@ -53,7 +53,7 @@ export const mapMarkup=`<style>
  @media(min-width:720px) and (min-aspect-ratio:6/5){
  #isleMap[open]{display:grid;width:min(900px,94vw,calc(135dvh - 25px));grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px}
  #isleMap h2{grid-column:1/-1;font-size:20px;min-height:28px;margin:2px 180px 2px 5px}
- #isleMap canvas{grid-area:2/1/5/2;width:100%;height:auto;align-self:center}
+ #isleMap canvas{grid-area:2/1/5/2;width:100%;height:auto;align-self:start;position:sticky;top:0}
  #isleMap #islePicked{grid-area:2/2;margin:0}
  #isleMap nav{grid-area:3/2;margin:0;max-height:none;align-self:start}
  #isleMap section{grid-area:4/2;padding:3px 2px 0}

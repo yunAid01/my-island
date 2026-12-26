@@ -1,0 +1,18 @@
+import {span} from '../scale.ts'
+
+// One big home for each of the four, by role: 윤꾸익, 박꾸익, 효선, 혜린.
+// Every plot faces south, with the yard in front and its own beach behind it.
+export const homeSites=[{x:-119,z:54.6},{x:118,z:54.6},{x:-120,z:-46},{x:121,z:-46}] as const
+export const homeAngle=(x:number)=>x<0?.16:-.16
+// Where the first two houses stood. Saved flowers count round these walls.
+export const oldHomes=[-4*span,4*span] as const
+export const yardShift={x:.8,z:6.2} as const
+// Middle of the front row of the yard, a little nearer the plaza than the door.
+export const yardMiddle=(role:number)=>{const h=homeSites[role]!;return {x:h.x-Math.sign(h.x)*yardShift.x,z:h.z+yardShift.z}}
+export function homeSolid(x:number,z:number,grow=0){
+ return homeSites.some(h=>{
+  const angle=homeAngle(h.x),c=Math.cos(angle),s=Math.sin(angle),u=x-h.x,v=z-h.z
+  return Math.abs(u*c-v*s)<4.49+grow&&Math.abs(u*s+v*c-.3)<3.67+grow
+ })
+}
+export const nearHomePlot=(x:number,z:number,margin=0)=>homeSites.some(h=>Math.abs(x-h.x)<10.6+margin&&z>h.z-6.5-margin&&z<h.z+13.6+margin)

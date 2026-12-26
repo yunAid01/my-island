@@ -21,7 +21,7 @@ export const picks=[
 ] as const
 export const helmet={name:'헬멧 등불',note:'어두운 곳의 반짝임을 더 잘 찾아',miles:900}
 export const veinCount=12,veinRest=6*60000
-type Purse={miles:number,mine?:MineBag}
+export type Purse={miles:number,mine?:MineBag}
 export const emptyBag=():MineBag=>({ores:Array<number>(oreKinds).fill(0),picks:[0],pick:0,lamp:false,veins:[],swings:0})
 export const bagOf=(s:Purse)=>s.mine??emptyBag()
 export function veinReady(s:Purse,i:number,now:number){const until=s.mine?.veins[i]??0;return until<=now||until-now>veinRest}

@@ -1,5 +1,6 @@
-import type {Pastime} from './island-life.ts'
 import type {Region} from './terrain.ts'
+export type Pastime='fish'|'nap'|'read'|'dance'|'drill'|'pick'|'swing'|'look'|'gaze'|'sit'|'stretch'
+// Favourite things, most loved first, in the order of the island's roster.
 export const likes:Record<Exclude<Region,'home'>,readonly (readonly Pastime[])[]>={
  lava:[['drill','look','stretch'],['drill','sit','look'],['dance','look','swing'],['sit','nap','look']],
  sky:[['pick','look','stretch'],['sit','look','nap'],['dance','look','pick'],['look','gaze','stretch']],

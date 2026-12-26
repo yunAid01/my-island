@@ -8,6 +8,7 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import shapes
 from pack import pack
+from grouped import write_grouped
 from shapes import lathe, box, plaque, tube, move, rail
 from math import sin, cos, pi, tau
 cream,stone,gold,teal,navy,rose,water=0xffe5b8,0xe6c99f,0xf3b54c,0x1b9695,0x2c4262,0xe97079,0x59c8d8
@@ -127,6 +128,6 @@ def encode(label,collection):
 
 assets={name:encode(name,c) for name,c in sections.items()}
 file=here.parents[1]/'src/render/park-props-data.ts'
-file.write_text('// Blender · tools/atelier/park-props.py\nexport const parkProps='+json.dumps(assets,indent=1)+' as const\n',encoding='utf8')
+write_grouped(file, assets, 'parkProps', 4)
 if '--' in sys.argv:
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index('--')+1]).resolve()),compress=True)

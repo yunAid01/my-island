@@ -39,6 +39,7 @@ export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
    local.set(owner,next)
   }
   home.miles=stock.miles
+  if(stock.mine)home.mine=stock.mine
   home.wood=stock.wood
   home.stock=stock.stock
   save()
@@ -55,7 +56,7 @@ export function mirror(host:HTMLElement){
  camera.position.set(0,2.05,6)
  camera.lookAt(0,1.17,0)
  const models=new Map<number,ReturnType<typeof friend>>()
- let player:ReturnType<typeof friend>
+ let player:ReturnType<typeof friend>,running=0
  const stage=previewStage(520,520,{get:()=>player.root.rotation.y,set:turn})
  function turn(yaw:number){
   player.root.rotation.y=yaw
@@ -78,6 +79,10 @@ export function mirror(host:HTMLElement){
   dressPlayer(player.root,index,hat)
   player.animate(.45,0,false)
   turn(-.14)
+  // A dress that moves by itself keeps the mirror running while it is shown.
+  cancelAnimationFrame(running)
+  const live=()=>{if(!host.checkVisibility())return;stage.render(scene,camera);running=requestAnimationFrame(live)}
+  if(clothes[index]?.ruby)running=requestAnimationFrame(live)
  }
  return {show,rotate:()=>turn(player.root.rotation.y+Math.PI/2)}
 }
@@ -89,7 +94,7 @@ export function rackOf(i:number){
  return 1+(clothes[i] as SeasonOutfit).season
 }
 export const gradeOf=(i:number)=>i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
-export const rackNames=['기본',...seasons] as const
+export const rackNames=['기본',...seasons,'루비'] as const
 export const racks=rackNames.map((_,r)=>clothes.map((_,i)=>i).filter(i=>rackOf(i)===r).sort((a,b)=>gradeOf(a)-gradeOf(b)||a-b))
 export const rackItems=(rack:number)=>racks[rack]!
 
@@ -100,7 +105,7 @@ export function samples(){
  camera.position.set(0,2.3,6);camera.lookAt(0,1.2,0)
  scene.add(form);form.rotation.y=-.38
  tailored(form,'cheeks',0xf4e3c8,0,1.39,0,.97,.97,.97)
- tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
+ const crown=tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
  const stage=previewStage(192,192),done=new Map<number,HTMLCanvasElement>()
  let queue:[number,HTMLElement][]=[],frame=0
  function sew(){
@@ -111,7 +116,8 @@ export function samples(){
    if(!host.closest('dialog[open]'))continue
    let picture=done.get(i)
    if(!picture){
-    const sample=outfitSample(i)
+    const sample=outfitSample(i),band=(clothes[i] as SeasonOutfit).hat?.startsWith('tiara')
+    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44)
     form.add(...sample.pieces)
     try{stage.render(scene,camera);done.set(i,picture=stage.snapshot(144))}
     catch{queue=[];return}

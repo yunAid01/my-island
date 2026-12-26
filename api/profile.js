@@ -1,5 +1,6 @@
 import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
+import {giftOps,villageGifts} from '../server/village-gifts.js'
 import {gameIdentity} from '../server/world-access.js'
 import {saveKey} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
@@ -34,6 +35,8 @@ export default async function profile(req,res){
     (!canPairPost(identity)&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
  try{
   if(!saving&&!post&&body?.op!=='load'){
+   if(!body||typeof body!=='object')return res.status(400).end()
+   if(giftOps.includes(body.op)){const {code,data}=await villageGifts(key,player,body,member);return res.status(code).end(JSON.stringify(data))}
    const proof=mailProofStatus(identity,req.headers?.['x-island-mail-proof'])
    if(proof!==200)return res.status(proof).end(proof===403?JSON.stringify({code:'mail-proof-required'}):undefined)
    const {code,data}=await villageMail(key,player,body,member)

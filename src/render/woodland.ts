@@ -6,6 +6,7 @@ import {byteView,readUint16Array} from './binary-mesh.ts'
 import {decodeWoodland} from './woodland-binary.ts'
 import {grovePlanting,groveScale} from '../world/tree-footprint.ts'
 import {groves,homeHeight} from '../world/home.ts'
+import {capeTrees} from '../world/homestead/cape-trees.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
 
@@ -94,7 +95,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
    `)
  }
  for(const kind of Object.keys(woodlandData) as Tree[]){
-  const anchors=groves.filter((_,i)=>grovePlanting[i]===kind)
+  const anchors=[...groves.filter((_,i)=>grovePlanting[i]===kind),...capeTrees.filter(p=>p.kind===kind).map(p=>[p.x/span,p.z/span] as const)]
   const mesh=new T.InstancedMesh(woodlandGeometry(kind),kind==='maple'?mapleMaterial:material,anchors.length)
   mesh.name=kind
   mesh.castShadow=mesh.receiveShadow=true

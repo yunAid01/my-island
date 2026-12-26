@@ -18,6 +18,8 @@ test('public build accepts only the admission page; copied or embedded protected
   await unlink(other)
   await writeFile(index,admission+code.toString())
   await assert.rejects(verifyPublicAdmission(path,code),/contains the private bundle/)
+  await writeFile(index,admission+'one later room')
+  await assert.rejects(verifyPublicAdmission(path,code,['the core','one later room']),/contains the private bundle/)
   await writeFile(index,'<html>no admission</html>')
   await assert.rejects(verifyPublicAdmission(path,code),/missing its protected entry path/)
  }finally{await unlink(index).catch(()=>{});await unlink(other).catch(()=>{});await rmdir(path)}

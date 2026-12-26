@@ -61,7 +61,7 @@ test('all four editable rooms have distinct addresses and reachable steps, inclu
  const {ground}=await import('../src/world/journey.ts')
  const {route}=await import('../src/world/footpath.ts')
  const pass=(x,z)=>ground('home',0,x,z)!==null&&!mailboxBlocked(x,z,true)&&
-  homeLots.every(([u,v])=>Math.abs(x-u)>=2.04||Math.abs(z-v)>=1.86)
+  homeLots.slice(0,3).every(([u,v])=>Math.abs(x-u)>=2.04||Math.abs(z-v)>=1.86)
  assert.equal(new Set(mainHomes.map(h=>h.x+' '+h.z)).size,4)
  for(const [role,home] of mainHomes.entries()){
   assert.equal(home.name,mailNames[role])
@@ -70,7 +70,7 @@ test('all four editable rooms have distinct addresses and reachable steps, inclu
   assert.deepEqual(route({x:0,z:2},home.door,pass).at(-1),home.door)
   if(role>=2){
    assert.deepEqual([home.x,home.z],homeLots[role+1])
-   assert.ok(home.door.z-home.z<3.65&&home.door.z-home.z>1.86)
+   assert.ok(home.door.z-home.z<5.2&&home.door.z-home.z>4.4)
   }
  }
 })

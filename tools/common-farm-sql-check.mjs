@@ -14,11 +14,12 @@ const module=process.argv[2]??'.local-only/db-pilot/node_modules/@electric-sql/p
 const {PGlite}=await import(pathToFileURL(resolve(module)).href)
 const directory=mkdtempSync(join(tmpdir(),'common-farm-pg-'))
 let db=await PGlite.create(directory)
+const fixed=process.argv[3]==='fixed',kind=fixed?'fixed':'free'
 const key='a'.repeat(64),production='b'.repeat(64),bad='c'.repeat(64)
 const gang='gang-park-park-min',hye='hyoseon-hyerin',sid='11111111-1111-4111-8111-000000000001'
 const one=async(sql,args)=>Object.values((await db.query(sql,args)).rows[0])[0]
 const identity=player=>({player,member:null})
-const wire=(who,write={},k=key)=>one('select public.island_common_free_farm_v1($1,$2,$3,$4,$5,$6,$7,$8)',
+const wire=(who,write={},k=key)=>one('select public.island_common_'+kind+'_farm_v1($1,$2,$3,$4,$5,$6,$7,$8)',
  [k,who.member?.world??'kkuik',who.player,who.member?.session??null,write.expectedField??null,write.newField??null,write.expectedProfile??null,write.newProfile??null])
 const rawProfile=(slot,revision=null,state=null)=>one('select public.island_profile_v1($1,$2,$3,$4)',[key,slot,revision,state])
 const garden=(player,command)=>one('select public.island_garden_v1($1,$2,$3)',[key,player,command])
@@ -31,8 +32,8 @@ function fixture(slot,crop){
 }
 const profile=async seat=>{const slot=seat%2,v=unpack(slot,await rawProfile(slot));return seat<2?v.owner:v.visitor}
 let now=1
-const send=(seat,cmd,s=store)=>commonFarm(identity(seat),cmd,s,now)
-const action=async(seat,op,revision)=>send(seat,{op,revision,profileRevision:(await profile(seat)).revision,region:'home',seed:0,spot,crop:3})
+const send=(seat,cmd,s=store)=>commonFarm(identity(seat),cmd,s,now,kind)
+const action=async(seat,op,revision)=>send(seat,{op,revision,profileRevision:(await profile(seat)).revision,region:'home',seed:0,spot,index:0,crop:3})
 try{
  await db.exec('create role anon; create role authenticated;')
  for(const filename of ['202612200001_island_profiles.sql','202612200002_shared_garden.sql'])
@@ -54,14 +55,14 @@ try{
  const prodRow=await one('select public.island_profile_v1($1,0,0,$2)',[production,{version:1,role:0,tag:'production-sentinel'}])
  assert.equal(prodRow.revision,1)
  await db.exec('reset role')
- await db.exec(await readFile('supabase/migrations/202612260005_common_free_farm_preview.sql','utf8'))
- assert.equal(await one('select count(*)::int from island_private.common_free_fields'),0)
+ await db.exec(await readFile('supabase/migrations/'+(fixed?'202612260006_canonical_fixed_garden_preview.sql':'202612260005_common_free_farm_preview.sql'),'utf8'))
+ assert.equal(await one('select count(*)::int from island_private.'+(fixed?'common_fixed_gardens':'common_free_fields')),0)
  assert.equal(await one("select to_regclass('island_private.world_profiles')::text"),null)
  await db.exec('set role anon')
  assert.deepEqual(await Promise.all([0,1].map(slot=>rawProfile(slot))),legacyRows)
  assert.deepEqual((await garden(0,{op:'read'})).receipts,oldGarden.receipts)
  assert.equal((await wire(identity(0))).field.revision,0)
- await assert.rejects(db.query('select * from island_private.common_free_fields'))
+ await assert.rejects(db.query('select * from island_private.'+(fixed?'common_fixed_gardens':'common_free_fields')))
  await assert.rejects(wire(identity(0),{},production))
  await assert.rejects(wire(identity(0),{},bad))
  await assert.rejects(wire(identity(4)))
@@ -106,5 +107,5 @@ try{
  assert.equal((await send(3,{op:'read'})).revision,4)
  assert.deepEqual(await one('select public.island_profile_v1($1,0,null,null)',[production]),{revision:1,state:{version:1,role:0,tag:'production-sentinel'}})
  assert.equal((await action(3,'harvest',3)).changed,false)
- console.log('PASS real PostgreSQL WASM: four-role common CAS, both CAS rollback paths, owner/guest legacy crops and receipts, other-world/production/key/session isolation; legacy-only schema, persistence across DB reopen.')
+ console.log('PASS '+kind+' real PostgreSQL WASM: four-role common CAS, both CAS rollback paths, owner/guest legacy crops and receipts, other-world/production/key/session isolation; legacy-only schema, persistence across DB reopen.')
 }finally{await db.close()}

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {FishingPose} from '../../../world/pair.ts'
-import {celebrate} from '../../../world/celebrate.ts'
+import {celebrate,missSeconds} from '../../../world/celebrate.ts'
 
 type Phase=FishingPose['phase']
 const ramp=T.MathUtils.smoothstep
@@ -33,6 +33,8 @@ export function castAction(){
   const ready=cast?ramp(t,0,.141):caught?1-ramp(t,3.31,3.6):
    phase==='miss'?1-ramp(t,.788,1.1):1
   const hold=ready-gather
+  // The one that got away: shoulders sag, the head drops and shakes slowly.
+  const sag=phase==='miss'?ramp(t,.55,.95)*(1-ramp(t,missSeconds-.4,missSeconds)):0
   const breath=phase==='wait'?Math.sin(t*3.2):0
   const shift=drive+dip-pull
   const lean=.037*hold-.139*torsoLoad+.159*drive+.277*dip-.174*pull+.091*(bite+tug)
@@ -44,6 +46,8 @@ export function castAction(){
    -.39*Math.sin(lean)+.071*shift)
   head.set(-.22+.208*hold-.64*lean+.235*dip+.148*pose+.046*bite,
    twist*(-.78)+.07*hold-.105*sweep,-.073*shift+.111*pose*Math.sin(t*4.32))
+  head.x+=.42*sag;head.y+=.22*sag*Math.sin((t-.7)*7)
+  body.rotation.x+=.13*sag;body.position.y-=.035*sag
 
   // Rotate the lead shoulder away from the face for the backcast. During
   // recovery the thumbs turn inwards to support the fish under its belly.

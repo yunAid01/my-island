@@ -42,6 +42,9 @@ export const style=`
 #tailorMenu [data-look] small{font-size:12px;font-weight:700;color:#8a6f55}
 #tailorMenu [data-look] em{position:absolute;right:7px;top:6px;font-style:normal;font-size:10px;letter-spacing:-.08em;color:#dfa02f}
 #tailorMenu [data-look]:is(:hover,:focus-visible){background:#fff4d6}
+/* What is already in the wardrobe steps back, so new clothes stand out. */
+#tailorMenu [data-look][data-own]:not([aria-pressed=true]){background:#e9e7e0}
+#tailorMenu [data-look][data-own]:not([aria-pressed=true])>*{filter:grayscale(.75);opacity:.72}
 #tailorMenu [data-look][aria-pressed=true]{background:#ffecc0;box-shadow:inset 0 0 0 3px #1f7d69,0 3px 0 #125445}
 #tailorMenu .empty{grid-column:1/-1;padding:34px 10px;text-align:center;font-weight:700;color:#8a6f55}
 #tailorMenu .shopkeeper{margin:0;font-size:13px;font-weight:700;color:#267767}

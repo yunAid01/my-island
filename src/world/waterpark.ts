@@ -1,8 +1,9 @@
 import {span} from './scale.ts'
+import {helterDuration,helterLadder,helterPoint,inRiver,riverFloor,westProps} from './waterpark-west.ts'
 
 // The whole addition is seaward of the old west lookout. All coordinates are
 // actual player-world metres, not terrain-grid units.
-export const waterparkDeck={left:-26,right:-10.4,back:98.7,front:113.4,y:.28} as const
+export const waterparkDeck={left:-41.6,right:-10.4,back:98.7,front:113.4,y:.28} as const
 export const waterparkClubGate={left:-19.7,right:-17.1} as const
 export const waterparkGate={left:-10.8,right:-8.54,back:14*span+15.86,front:14*span+18.43} as const
 export const waterparkGoal={x:-11.8,z:(waterparkGate.back+waterparkGate.front)/2} as const
@@ -21,7 +22,8 @@ export const waterparkProps=[
  {left:-21.5,right:-19.7,back:99.05,front:100.5},
  {left:-18.7,right:-16.9,back:99.05,front:100.5},
  {left:-25.3,right:-22.7,back:110.65,front:112.9},
- {left:-14.3,right:-12.80,back:101.03,front:102.10}
+ {left:-14.3,right:-12.80,back:101.03,front:102.10},
+ ...westProps
 ] as const
 export function waterparkReserved(x:number,z:number){
  return contains(waterparkDeck,x,z)||contains(waterparkGate,x,z)
@@ -37,12 +39,18 @@ export function waterparkGround(x:number,z:number):number|null|undefined{
   x<waterparkDeck.left+.37||z<waterparkDeck.back+.21||z>waterparkDeck.front-.21&&!(x>waterparkClubGate.left+.16&&x<waterparkClubGate.right-.16))return null
  if(waterparkProps.some(r=>contains(r,x,z)))return null
  const pool=waterparkPools.find(r=>contains(r,x,z))
- return pool?waterparkPoolFloor(pool,x,z):waterparkDeck.y
+ return pool?waterparkPoolFloor(pool,x,z):inRiver(x,z)?riverFloor(x,z):waterparkDeck.y
 }
-export const waterparkSwimming=(x:number,z:number)=>waterparkPools.some(p=>contains(p,x,z)&&waterparkPoolFloor(p,x,z)<waterparkDeck.y-.18)
-export const nearWaterparkSlide=(x:number,z:number)=>Math.hypot(x-waterparkLadder.x,z-waterparkLadder.z)<1.12
+export const waterparkSwimming=(x:number,z:number)=>waterparkPools.some(p=>contains(p,x,z)&&waterparkPoolFloor(p,x,z)<waterparkDeck.y-.18)||inRiver(x,z)&&riverFloor(x,z)<waterparkDeck.y-.18
+export const waterparkSlides=[
+ {name:'워터슬라이드',ladder:waterparkLadder,duration:waterparkSlideDuration,yaw:-Math.PI/2,point:waterparkSlidePoint},
+ {name:'회오리 슬라이드',ladder:helterLadder,duration:helterDuration,yaw:0,point:helterPoint}
+] as const
+export const waterparkSlideAt=(x:number,z:number)=>waterparkSlides.find(s=>Math.hypot(x-s.ladder.x,z-s.ladder.z)<1.12)
+export const nearWaterparkSlide=(x:number,z:number)=>!!waterparkSlideAt(x,z)
 export const waterparkSlideEnd={x:-18.1,z:104.15}
-export const inSlidePose=(x:number,y:number,z:number)=>x<=-14.05&&x>=-18.25&&z>=101.3&&z<=104.5&&y>waterparkDeck.y+.08
+export const inSlidePose=(x:number,y:number,z:number)=>x<=-14.05&&x>=-18.25&&z>=101.3&&z<=104.5&&y>waterparkDeck.y+.08||
+ x>=-28.8&&x<=-22.7&&z>=102.8&&z<=105.7&&y>waterparkDeck.y+.08
 export const inSwimPose=(x:number,y:number,z:number)=>waterparkSwimming(x,z)&&y<waterparkDeck.y-.14
 export function waterparkSlidePoint(seconds:number){
  // Climb the actual stepped stair, then glide along the descending curved flume.
@@ -53,20 +61,21 @@ export function waterparkSlidePoint(seconds:number){
 }
 
 export function waterparkRide(){
- let trip:{x:number,z:number,now:number,role:number}|undefined
+ let trip:{x:number,z:number,now:number,role:number,slide:typeof waterparkSlides[number]}|undefined
  function begin(x:number,z:number,now:number,role:number){
-  if(trip||!nearWaterparkSlide(x,z)||waterparkGround(x,z)===null)return false
-  trip={x,z,now,role};return true
+  const slide=waterparkSlideAt(x,z)
+  if(trip||!slide||waterparkGround(x,z)===null)return false
+  trip={x,z,now,role,slide};return true
  }
  function step(now:number,role:number){
   if(!trip||trip.role!==role)return undefined
-  const age=Math.max(0,now-trip.now),approach=.48
+  const age=Math.max(0,now-trip.now),approach=.48,{ladder,duration,yaw,point}=trip.slide
   if(age<approach){
-   const u=smooth(age/approach),x=trip.x+(waterparkLadder.x-trip.x)*u,z=trip.z+(waterparkLadder.z-trip.z)*u
-   return {x,z,y:waterparkDeck.y,yaw:-Math.PI/2,climb:true}
+   const u=smooth(age/approach),x=trip.x+(ladder.x-trip.x)*u,z=trip.z+(ladder.z-trip.z)*u
+   return {x,z,y:waterparkDeck.y,yaw,climb:true}
   }
-  const p=waterparkSlidePoint(age-approach)
-  if(age>=approach+waterparkSlideDuration)trip=undefined
+  const p=point(age-approach)
+  if(age>=approach+duration)trip=undefined
   return p
  }
  return {begin,step,busy:()=>!!trip,isRole:(role:number)=>trip?.role===role,cancel(){trip=undefined}}

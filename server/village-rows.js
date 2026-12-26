@@ -1,6 +1,7 @@
 import {deflateRawSync,inflateRawSync} from 'node:zlib'
 import {validProfile} from './profile-state.js'
 import {validPost} from '../src/world/post.js'
+import {validGifts} from '../src/world/gifts/gift-store.js'
 import {validMailStyle} from '../src/world/mail-style.js'
 import {worldRow} from './world-storage.js'
 
@@ -28,7 +29,7 @@ function validateStyles(data){
 }
 function validate(data,slot,member=null){
  const {owner,visitor,letters,farm}=data
- if((data.cardRooms!==undefined&&(slot!==0||!Array.isArray(data.cardRooms)||data.cardRooms.length>4))||!validSave(owner,slot)||!validSave(visitor,slot)||visitor.state?.post!==undefined||
+ if((data.gifts!==undefined&&(slot!==0||!validGifts(data.gifts)))||(data.cardRooms!==undefined&&(slot!==0||!Array.isArray(data.cardRooms)||data.cardRooms.length>4))||!validSave(owner,slot)||!validSave(visitor,slot)||visitor.state?.post!==undefined||
   !Array.isArray(letters)||letters.length>40||letters.some(l=>l.role%2!==slot||!validLetter(l)||
    Object.keys(l).length!==5)||new Set(letters.map(l=>l.id)).size!==letters.length||
   (farm!==null&&(slot!==0||!revision(farm?.revision)||!farm.revision||
@@ -53,7 +54,7 @@ export function unpack(slot,row,member=null){
 }
 export function pack(slot,data,next,member=null){
  validate(data,slot,member)
- if(!data.cardRooms?.length&&!data.farm&&!data.letters.length&&!data.visitor.revision&&data.owner.revision===next)return data.owner.state
+ if(!data.gifts&&!data.cardRooms?.length&&!data.farm&&!data.letters.length&&!data.visitor.revision&&data.owner.revision===next)return data.owner.state
  const bytes=Buffer.from(JSON.stringify(data))
  if(bytes.length>192*1024)throw Error('Full row')
  const archiveV1=deflateRawSync(bytes).toString('base64')

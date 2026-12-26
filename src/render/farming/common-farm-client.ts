@@ -2,6 +2,7 @@ import type {Settlement} from '../../world/settlement.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
 import type {FreeFieldCommand} from '../../world/farming/shared-free-field.ts'
 import {validFreePlots} from '../../world/farming/free-farm-save.js'
+import {fixedFarmClient} from './fixed-farm-client.ts'
 import {personalFarmClient} from './personal-farm-client.ts'
 import {selectedWorld} from '../island-storage.ts'
 import type {Profile} from '../profile.ts'
@@ -31,6 +32,6 @@ export function commonFarmClient(profile:Profile,token:string){
    snapshot=row;return row.changed}
   finally{busy=false}
  }
- return {read,apply,snapshot:()=>snapshot,personal:personalFarmClient(token,selectedWorld())}
+ return {read,apply,snapshot:()=>snapshot,personal:personalFarmClient(token,selectedWorld()),fixed:fixedFarmClient(profile,token)}
 }
 export type CommonClient=ReturnType<typeof commonFarmClient>

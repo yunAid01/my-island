@@ -5,7 +5,7 @@ import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {constructionReserved} from '../world/construction-site.ts'
-import {habitatPlacement} from '../world/placement.ts'
+import {habitatPlacement} from '../world/placement.ts';import {townReserved} from '../world/new-town.ts'
 import {nearGardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
 import {nurseryReserved} from '../world/boksul-yard.ts'
@@ -13,7 +13,7 @@ import {tailorReserved} from '../world/tailor-shop.ts'
 import {barbecueReserved} from '../world/barbecue.ts'
 import {fields} from '../world/fields.ts'
 import {span,rise} from '../world/harbor.ts'
-import {bridge,coastGap} from '../world/home.ts'
+import {bridge,coastGap,groves} from '../world/home.ts'
 import {nearMeadow} from '../world/meadow.ts'
 import {nearOrchard} from '../world/orchard.ts'
 import {height} from '../world/terrain.ts'
@@ -108,7 +108,7 @@ function free(u:number,v:number){
  if(a<13&&v< -7.9&&poolRadius(u,v)<1.32)return false
  if(Math.hypot(x,z-2)<7.4||Math.hypot(x,z+10)<3.7||a<4.2&&z>52)return false
  if(z> -2&&z<59&&Math.abs(u-.55*Math.sin(v/1.5))<.62)return false
- if(Math.abs(a-4*span)<5.9&&Math.abs(z+4*span)<7.4||Math.hypot(x-5.35*span,z+4*span)<6)return false
+ if(groves.some(([p,q])=>Math.hypot(p*span-x,q*span-z)<1.4)||Math.hypot(x-5.35*span,z+4*span)<6)return false
  if(constructionReserved(x,z,1)||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
  if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||nearGardenLane(x,z,2.05))return false
  if(fields.some(f=>Math.abs(x-f.x)<4.6&&Math.abs(z-f.z)<4.95))return false
@@ -141,7 +141,7 @@ export function lawnClumps(){
  return clumps
 }
 const reservedNow=(x:number,z:number)=>nurseryReserved(x,z,1)||Math.hypot(x-laneStop.x,z-laneStop.z)<4.2||[-1,1].some(dx=>[-1,1].some(dz=>
- tailorReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz)))
+ tailorReserved(x+dx,z+dz)||townReserved(x+dx,z+dz)||garageReserved(x+dx,z+dz)||bottaReserved(x+dx,z+dz)||barbecueReserved(x+dx,z+dz)))
 
 export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
  const root=group(scene)

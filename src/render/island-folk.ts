@@ -1,13 +1,10 @@
-import * as T from 'three'
-import {group} from './toys.ts'
-import {sculpture} from './neighbor-model.ts'
-import {folkAct,type Act} from './folk-acts.ts'
-import {villagerMotion} from '../world/villager-motion.ts'
+import type * as T from 'three'
 import type {Region} from '../world/terrain.ts'
-import {folkFor,skin} from './folk-spec.ts'
+import {folkFor} from './folk-spec.ts'
 export {folkFor} from './folk-spec.ts'
 import {faceMaterial} from './folk-materials.ts'
-import {garment,limb,fireHook} from './folk-body.ts'
+import {fireHook} from './folk-body.ts'
+import {folkRig} from './folk-rig.ts'
 import {headwear} from './folk-headwear.ts'
 import {sandForestProp} from './sand-forest-prop.ts'
 
@@ -16,66 +13,10 @@ export function islandFolk(model:T.Group,id:Region,index:number){
  if(!s)return undefined
  model.name='folk-'+id+'-'+index
  model.userData.folk=s.name
- const root=group(model),body=group(root),[wide,high]=s.head??[1,1],headY=1.45-.5*(1-high),head=group(body,0,headY,0)
- head.scale.set(wide,high,Math.sqrt(wide))
- const open=faceMaterial(s.face,false,false),shut=faceMaterial(s.face,true,false),talk=faceMaterial(s.face,false,true)
- const skull=sculpture(open)
- skull.rings(skin,[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],[-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],
-  [.04,.679,.562],[.183,.67,.55],[.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]],32,.802)
- const face=skull.mesh(head,'folk-face')
- headwear(head,body,s)
- garment(body,s)
- if(s.pose==='hook')fireHook(body)
- const pair=[limb(root,body,s,-1),limb(root,body,s,1)]
- const prop=sandForestProp(s.face,body,pair[0]!.hand)
- const tall=s.style==='robe'?1.08:s.girth>1.1?.96:1
- root.scale.setScalar(tall)
- const seed=(index+1)*(id==='lava'?1.37:2.11)
- const motion=villagerMotion(.116,.31,seed)
- const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
- const glide=s.legs==='hidden',acts=folkAct(seed)
- let low=0,crouch=0,last=-1
- return (t:number,x:number,z:number,yaw:number,speed:number,near:boolean,look=0,floor?:(x:number,z:number)=>number|null,y=0,act?:Act)=>{
-  const dt=last<0?1:Math.max(0,t-last),ease=1-Math.exp(-dt*6),seated=act==='sit'||act==='nap'||act==='gaze'
-  last=t;low+=(Number(seated)-low)*ease;crouch+=(Number(s.pose==='squat'&&speed<.05&&!seated)-crouch)*ease
-  const pose=motion(t,x,z,yaw,speed,near,near&&Math.sin(t*2.5+seed)>.12)
-  const {idle,weight,stride,shift,wave,nod,glance,voice,aware}=pose
-  const drop=pose.drop+(glide?.5:.25)*low+.13*crouch
-  const chatty=act==='talk'&&Math.sin(t*13+seed)>-.1
-  face.material=pose.blink>.43||act==='nap'?shut:voice>.43||chatty?talk:open
-  body.position.set(shift,-drop*(glide?.4:1),0)
-  body.rotation.set(.026*nod,-.102*stride*(glide?.4:1),.042*weight-.025*nod)
-  head.position.y=headY+.008*idle
-  head.rotation.set(-.15+.023*idle+.11*nod+.034*voice,.16*glance+.069*stride+look*aware,-.045*weight+.066*aware)
-  const sin=Math.sin(yaw),cos=Math.cos(yaw)
-  for(let i=0;i<pair.length;i++){
-   const {arm,hand,leg,sole,side}=pair[i]!,foot=pose.feet[i]!
-   foot.x+=side*.1*crouch;foot.z+=.34*low
-   // Each sole follows its own bit of slope.
-   const under=floor?.(x+tall*(cos*foot.x+sin*foot.z),z+tall*(cos*foot.z-sin*foot.x))??y
-   const lift=foot.lift+T.MathUtils.clamp((under-y)/tall,-.105,.105)+.1*low
-   sole.position.set(foot.x,lift,foot.z)
-   sole.rotation.y=foot.turn;sole.rotation.x=-.9*low
-   if(leg){
-    leg.position.set(.116*side+shift,.421-drop,.012*side*stride)
-    shin.set(foot.x-leg.position.x,lift+.113-leg.position.y,foot.z-leg.position.z)
-    leg.scale.y=shin.length()/.308
-    leg.quaternion.setFromUnitVectors(down,shin.normalize())
-   }
-   const swing=-.55*stride*side+.04*idle
-   if(s.pose==='hook'){arm.rotation.set(-.62+.02*idle,0,-side*.35)}
-   else if(s.pose==='read'){arm.rotation.set(-.95+.02*idle,-side*.55,0)}
-   else if(s.pose==='carry'&&side<0){arm.rotation.set(-.28+.25*swing,0,-.12+.02*idle)}
-   else if(s.pose==='spread'&&!near&&speed<.05){arm.rotation.set(.03*idle,0,side*(.95+.05*idle));hand.rotation.z=0}
-   else if(s.pose==='squat'){arm.rotation.set(-.35*crouch+swing*(1-crouch),0,-side*.18*crouch+(side<0?-1.79*wave:0))}
-   else if(s.pose==='akimbo'&&!near){arm.rotation.set(.05*idle,0,side*.95);hand.rotation.z=-side*1.6}
-   else{
-    arm.rotation.x=side<0?swing*(1-wave):swing
-    arm.rotation.z=side<0?-1.79*wave+.026*idle:.034*idle
-    hand.rotation.z=0
-   }
-  }
-  // Whatever this person is busy with goes on top of the everyday pose.
-  acts(act,t,{body,head,right:pair[0]!.arm,left:pair[1]!.arm,carrying:!!prop&&s.pose==='carry'})
- }
+ const face=(blink:boolean,talk:boolean)=>faceMaterial(s.face,blink,talk)
+ return folkRig(model,s,(index+1)*(id==='lava'?1.37:2.11),{open:face(false,false),shut:face(true,false),talk:face(false,true)},(head,body,hand)=>{
+  headwear(head,body,s)
+  if(s.pose==='hook')fireHook(body)
+  return sandForestProp(s.face,body,hand)
+ })
 }

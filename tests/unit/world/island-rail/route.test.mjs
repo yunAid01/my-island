@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {railLoop,railStops,railCrossings} from '../../../../src/world/island-rail/route.ts'
+import {homeHeight} from '../../../../src/world/home.ts'
+import {span} from '../../../../src/world/harbor.ts'
+import {railNear} from '../../../../src/world/island-rail/line.ts'
+import {railScale} from '../../../../src/world/island-rail/size.ts'
+import {stops,trackAt} from '../../../../src/world/island-rail/stops.ts'
+import {depthAt} from '../../../../src/world/basins.ts'
+
+const gap=([x,z])=>Math.min(...railLoop.map(([a,b])=>Math.hypot(a-x,b-z)))
+test('the loop closes on itself with even steps and bends a coach can follow',()=>{
+ const n=railLoop.length
+ let length=0
+ railLoop.forEach(([x,z],i)=>{
+  const [a,b]=railLoop[(i+1)%n],step=Math.hypot(a-x,b-z);length+=step
+  assert.ok(step>.4&&step<1.3,'step '+i+' is '+step)
+  const [p,q]=[railLoop[(i+n-4)%n],railLoop[(i+4)%n]],turn=Math.atan2(q[0]-x,q[1]-z)-Math.atan2(x-p[0],z-p[1])
+  assert.ok(Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))<.62,'bend at '+x+','+z)
+ })
+ assert.ok(length>460&&length<510)
+})
+test('both sides of the line stay on grass',()=>{
+ const n=railLoop.length
+ railLoop.forEach(([x,z],i)=>{
+  const [a,b]=railLoop[(i+n-1)%n],[c,d]=railLoop[(i+1)%n],l=Math.hypot(c-a,d-b)
+  for(const s of [-1.9*railScale,1.9*railScale]){
+   const u=x-s*(d-b)/l,v=z+s*(c-a)/l
+   assert.ok(homeHeight(u/span,v/span)>-.27,'sand at '+u.toFixed(1)+','+v.toFixed(1))
+   assert.ok(!depthAt('home',u,v),'water at '+u.toFixed(1)+','+v.toFixed(1))
+  }
+ })
+})
+test('five named stops and seven crossings sit on the line and never on each other',()=>{
+ assert.deepEqual(railStops.map(s=>s.name),['노을멍역','아침먹고역','깜깜끝역','반짝돌역','다모여역'])
+ assert.equal(railCrossings.length,7)
+ for(const p of railCrossings)assert.ok(gap(p)<.6,p+' is '+gap(p)+' off the line')
+ // The spots are where the platforms were drawn; the track runs straight past them.
+ for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-trackAt)<.35,s.name+' leaves a gap to the train')
+ // Room for the platform, its end steps and the keeper's post.
+ for(const s of stops)for(const c of railCrossings)assert.ok(Math.hypot(s.x-c[0],s.z-c[1])>s.half+3.9*railScale-1,s.name+' stands on a crossing')
+})

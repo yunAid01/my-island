@@ -638,6 +638,7 @@ function kkutendo(){
   setTimeout(()=>ctx.close(),1600)
  }catch{}
 }
+/*island-loader.js*/
 form.onsubmit=async e=>{
  e.preventDefault()
  const button=enter
@@ -669,13 +670,11 @@ form.onsubmit=async e=>{
  document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''
  document.body.dataset.village=r.headers.get('X-Island-Village')||''
  document.body.dataset.neighbors=r.headers.get('X-Island-Neighbors')||''
- document.body.dataset.profile=r.headers.get('X-Island-Profile')||''
+ document.body.dataset.profile=r.headers.get('X-Island-Profile')||'';document.body.dataset.resources=r.headers.get('X-Island-Resources')||''
+ document.body.dataset.hunt=r.headers.get('X-Island-Hunt')||''
  document.body.dataset.channel=r.headers.get('X-Island-Room')||''
  form.reset();choose('')
- const source=await r.text()
- title.textContent='마을을 깨우는 중'
- const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
- try{await import(url)}finally{URL.revokeObjectURL(url)}
+ await openIsland(r,()=>{title.textContent='마을을 깨우는 중'})
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  }catch(err){msg.textContent=err.message.includes('줘')?err.message:'3D 화면을 열 수 없어. WebGL 2를 지원하는 브라우저인지 확인해 줘.'}
  finally{
