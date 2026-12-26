@@ -1,5 +1,6 @@
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
+import {clubWalkGround} from './watercraft-site.ts'
 import {waterparkGround,waterparkSwimming} from './waterpark.ts'
 import {deck} from './deck.ts'
 import {depthAt} from './basins.ts'
@@ -42,6 +43,8 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  if(id==='home'){
   const park=waterparkGround(wx,wz)
   if(!naturalHome&&park!==undefined)return park
+  const club=clubWalkGround(wx,wz)
+  if(!naturalHome&&club!==undefined)return club
   const z=wz-dock.start,x=Math.abs(wx)
   const terrace=harborTerrace(wx-dock.x,z)
   if(terrace!==undefined)return terrace===null?null:dock.y+terrace

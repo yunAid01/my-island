@@ -1,13 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {hudArt,islandHud} from '../../src/render/island-hud.ts'
+import {hudPhotos,islandHud} from '../../src/render/island-hud.ts'
+import {menuPhotos,photoAt} from '../../src/render/menu-photo.ts'
 
-test('the pocket controls have a distinct illustrated stamp even after labels change',()=>{
+test('the pocket controls each show their own photographed model even after labels change',()=>{
  const ids='tools satchel fish play wave leave zoom switch mapBtn openAtlas openIsleMap portGuide chatToggle residents quests openPost'.split(' ')
- const stamps=ids.map(key=>hudArt[key])
- for(const svg of stamps)assert.match(svg,/^<svg /)
- assert.equal(new Set(stamps).size,ids.length)
+ const stamps=ids.map(key=>hudPhotos[key])
+ for(const name of stamps)assert.ok(menuPhotos.includes(name),name)
+ assert.equal(new Set(stamps.map(photoAt)).size,ids.length)
 })
 test('winter landing keeps accessible labels and one submit across both steps',async()=>{
  const html=await readFile('web/index.html','utf8')

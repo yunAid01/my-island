@@ -3,6 +3,7 @@ import {span} from './scale.ts'
 // The whole addition is seaward of the old west lookout. All coordinates are
 // actual player-world metres, not terrain-grid units.
 export const waterparkDeck={left:-26,right:-10.4,back:98.7,front:113.4,y:.28} as const
+export const waterparkClubGate={left:-19.7,right:-17.1} as const
 export const waterparkGate={left:-10.8,right:-8.54,back:14*span+15.86,front:14*span+18.43} as const
 export const waterparkGoal={x:-11.8,z:(waterparkGate.back+waterparkGate.front)/2} as const
 export const waterparkPools=[
@@ -33,7 +34,7 @@ export function waterparkGround(x:number,z:number):number|null|undefined{
  if(contains(waterparkGate,x,z))return z>waterparkGate.back+.17&&z<waterparkGate.front-.17?waterparkDeck.y:null
  if(!contains(waterparkDeck,x,z))return undefined
  if(x>waterparkDeck.right-.18&&!(z>waterparkGate.back+.17&&z<waterparkGate.front-.17)||
-  x<waterparkDeck.left+.37||z<waterparkDeck.back+.21||z>waterparkDeck.front-.21)return null
+  x<waterparkDeck.left+.37||z<waterparkDeck.back+.21||z>waterparkDeck.front-.21&&!(x>waterparkClubGate.left+.16&&x<waterparkClubGate.right-.16))return null
  if(waterparkProps.some(r=>contains(r,x,z)))return null
  const pool=waterparkPools.find(r=>contains(r,x,z))
  return pool?waterparkPoolFloor(pool,x,z):waterparkDeck.y

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {workJournal} from '../../src/render/work-journal.ts'
+import {toolTiles} from '../../src/render/tool-menu.ts'
 
 test('the journal installs once before the game builds the tool menu and inventory', t=>{
  const sheets=[]
@@ -18,11 +19,11 @@ test('the journal installs once before the game builds the tool menu and invento
  assert.equal(sheet.tag,'style')
  assert.match(sheet.textContent,/#fishBook .*\.toolSlots/)
  const art=new Set()
+ const tiles=toolTiles({fish:'',tab1:'',tab2:'',tab0:'',tab3:'',satchel:''})
  for(const job of ['fish','tab1','tab2','satchel','tab3','tab0']){
-  const icon=sheet.textContent.match(new RegExp('#studio .toolTiles button\\[data-job="'+job+'"\\][^{]*\\{[^}]*url\\("([^"]+)"'))
-  assert.ok(icon,job)
-  assert.match(decodeURIComponent(icon[1]),/<svg .*<path /)
-  art.add(icon[1])
+  const photo=tiles.match(new RegExp('<button data-job="'+job+'"><span><svg class="menuPhoto"[^>]*--at:([\\d.]+%)'))
+  assert.ok(photo,job)
+  art.add(photo[1])
  }
  assert.equal(art.size,6)
 })

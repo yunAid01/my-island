@@ -1,3 +1,4 @@
+import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
 import {availability,recipes} from '../../world/workbench.ts'
 import {findFree,regionPlots,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
@@ -116,9 +117,9 @@ export function renderWorkshopPanel(input:PanelInput){
      (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
    }).join('')
   return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
-   '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
-   (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
-   crops.map((_,i)=>'<div>'+produceName(i)+' × '+(s.stock[i]??0)+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
+   shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+
+   (['axe','can'] as const).map((tool,i)=>shopRow(tool,i?'물뿌리개':'도끼',button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool]))).join('')+
+   crops.map((_,i)=>shopRow(cropPhotos[i]!,produceName(i)+' × '+(s.stock[i]??0),button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i]))).join('')+
    seedShop(s,button)+button('meadow','들판 가꾸기')+treeSale(s)
  }
  function portPage(){

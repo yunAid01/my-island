@@ -2,7 +2,7 @@ import {ids,type Region} from '../../terrain.ts'
 import {islands} from '../../islands.ts'
 import {rareChance} from '../gear/bait.ts'
 import {extraFish} from './fish-expansion.js'
-import {rods,type Rod} from '../gear/fishing-rods.ts'
+import {rodSpec,rodRareBonus,type Rod} from '../gear/fishing-rods.ts'
 const stock={
  home:['귤빛돔','달점농어','버들붕어','모래망둑','청보리송사리','달무리메기','조약돌복','수국금붕어','노을숭어','소라볼락','진주고래치','별사탕비단잉어'],
  lava:['불씨복','잿빛장어','홍옥놀래기','숯점돔','화산송사리','잿불아귀','용암지느러미','홍련쏠배감펭','불새비늘치'],
@@ -22,7 +22,7 @@ const legacyFish=ids.flatMap((region,i)=>{
 })
 export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)}))]
 export type FishingWater='sea'|'lake'|'pool'|'deep'|'net'|'any'
-const rodCost=(id:Rod)=>rods.find(r=>r.id===id)?.cost??0
+const rodCost=(id:Rod)=>rodSpec(id).cost
 export function fishRequirement(name:string){
  const entry=extraFish.find(f=>f.name===name)
  if(entry?.rod)return {rod:entry.rod,habitat:entry.habitat}
@@ -37,8 +37,10 @@ export function canCatch(name:string,rod:Rod,water:FishingWater){
  const habitat=requirement.habitat
  return water==='any'||!habitat||habitat===water||habitat==='fresh'&&(water==='lake'||water==='pool')
 }
+// Bait and rod bonuses are independent additions to the ordinary worm rate.
+export const catchRarity=(bait=0,rod:Rod='basic',water:FishingWater='any')=>water==='net'?rareChance(0):Math.min(.45,rareChance(bait)+rodRareBonus(rod))
 export function choose(id:Region,hour:number,roll:number,bait=0,rod:Rod='basic',water:FishingWater='any'){
- const chance=rareChance(bait)
+ const chance=catchRarity(bait,rod,water)
  const period=roll<chance?'rare':hour>=6&&hour<18?'day':'night'
  const pool=fish.filter(f=>f.region===id&&f.period===period&&canCatch(f.name,rod,water))
  const u=period==='rare'?roll/chance:(roll-chance)/(1-chance)

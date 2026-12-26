@@ -3,6 +3,7 @@ import {rise,span} from '../world/harbor.ts'
 import {tideLine} from '../world/marina.ts'
 import {craftOrder,ownsWatercraft,watercraft,watercraftSwell,type Watercraft,type WatercraftKit} from '../world/watercraft.js'
 import {clubBerths,clubDock} from '../world/watercraft-site.ts'
+import {clubGangwayModel} from './watercraft-gangway.ts'
 import {watercraftModel} from './watercraft-model.ts'
 import {yard} from './boat-form.ts'
 import {wallSign} from './shop-room.ts'
@@ -34,7 +35,7 @@ export function watercraftMooring(home:T.Object3D,state:()=>{miles:number,waterc
  }
  function moor(){
   // Planked pontoon on dark floats, guide piles, and slack lines to each stern.
-  const y=yard(),group=new T.Group(),{left,right,z,depth}=clubDock,width=right-left;root.add(group)
+  const y=yard(),group=new T.Group(),{left,right,z,depth}=clubDock,width=right-left;root.add(group);clubGangwayModel(group)
   for(let i=0;i<7;i++)y.slab(0x35586b,[left+(i+.5)*width/7,.1,z],[width/7-.16,.34,depth-.14],.09)
   const count=Math.round(width/.36)
   for(let i=0;i<count;i++)y.slab([0xc99a62,0xd6aa72,0xbd8c55][i*7%3]!,[left+(i+.5)*width/count,.33,z],[width/count-.03,.09,depth],.03)
