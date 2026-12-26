@@ -3,6 +3,7 @@
 전체 규칙과 작업 경로의 단일 출발점입니다. 문서를 목적별로 찾되, 새 작업 전 공통 작업 규칙과 기능 구조도를 우선 확인합니다.
 
 - [공통 작업 규칙 (AGENTS.md)](../AGENTS.md)
+- [작업 표준: 요청부터 배포까지 (work-standard.md)](ops/work-standard.md)
 - [기능별 구조도 및 검수 명령 (architecture-map.md)](architecture-map.md)
 - [프로젝트 README](../README.md)
 
@@ -15,6 +16,7 @@
 
 ## 아트 · 그래픽
 
+- [3D 모델링 작업 순서와 시작 코드](art/3d-modeling-playbook.md)
 - [아트 방향 및 에셋·성능 계약](art/art-direction.md)
 - [그래픽 최종 목표와 실제 장면 비교](art/graphics-goal.md)
 - [화면·모션·마감 검수 체크리스트](art/nintendo-polish-manual.md)
