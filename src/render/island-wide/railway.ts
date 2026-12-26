@@ -13,7 +13,7 @@ import {tunnelMouth} from '../island-rail/portal.ts'
 import {stationModels} from '../island-rail/stations/index.ts'
 import {trackStretch,type RailPoint} from '../island-rail/track.ts'
 import {islandTrain} from '../island-rail/train.ts'
-import {tunnelTube} from './tunnel.ts'
+import {coachInside,tunnelTube} from './tunnel.ts'
 import {peephole} from './peephole.ts'
 
 const step=48
@@ -41,7 +41,7 @@ export function railway(parent:T.Object3D){
   build(){const next=jobs.shift();next?.();return !!next},
   tick(t:number,seconds:number,near:{x:number,y:number,z:number},riding:boolean){
    const now=trainAt(seconds)
-   if(inside)inside.visible=riding
+   if(inside){inside.visible=riding;inside.getObjectByName('tunnel-earth')!.visible=coachInside(now.distance)}
    for(const m of throats)m.visible=!riding
    behind+=((riding||nearStop(near.x,near.z,3)?1:0)-behind)*.16;see.look(near,behind,riding?.9:.3)
    crossings.forEach((c,i)=>c.tick(t,gateShut(i,seconds)))

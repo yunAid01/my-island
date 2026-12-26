@@ -1,8 +1,10 @@
 import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
+import {giftOps,villageGifts} from '../server/village-gifts.js'
 import {gameIdentity} from '../server/world-access.js'
 import {saveKey} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
+import {canPairPost,projectProfile,preserveHiddenPost,mailProofStatus} from '../server/mail-access.js'
 
 const limit=48*1024
 export default async function profile(req,res){
@@ -23,25 +25,29 @@ export default async function profile(req,res){
   if(Buffer.byteLength(typeof raw==='string'?raw:JSON.stringify(raw))>limit)return res.status(413).end()
   body=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
- const saving=body?.op==='save',post=body?.op==='post'
- if(post&&player>=2)return res.status(403).end()
+ if(!body||typeof body!=='object'||Array.isArray(body))return res.status(400).end()
+ const saving=body.op==='save',post=body.op==='post'
+ if(post&&!canPairPost(identity))return res.status(403).end()
  if(post&&Object.keys(body).length!==1)return res.status(400).end()
  const slot=post?1-player:player%2
  if(saving&&(!Number.isSafeInteger(body.revision)||body.revision<0||
     body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,slot)||
-    (player>=2&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
+    (!canPairPost(identity)&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
  try{
   if(!saving&&!post&&body?.op!=='load'){
    if(!body||typeof body!=='object')return res.status(400).end()
+   if(giftOps.includes(body.op)){const {code,data}=await villageGifts(key,player,body,member);return res.status(code).end(JSON.stringify(data))}
+   const proof=mailProofStatus(identity,req.headers?.['x-island-mail-proof'])
+   if(proof!==200)return res.status(proof).end(proof===403?JSON.stringify({code:'mail-proof-required'}):undefined)
    const {code,data}=await villageMail(key,player,body,member)
    return res.status(code).end(JSON.stringify(data))
   }
   const result=await withRow(key,slot,data=>{
    const record=player<2?data.owner:data.visitor
    if(post)return {result:{post:record.state?.post??null}}
-   if(!saving)return {result:{state:record.state,revision:record.revision}}
+   if(!saving)return {result:projectProfile(record,identity)}
    if(record.revision!==body.revision)return {result:null}
-   record.state=body.state
+   record.state=preserveHiddenPost(record.state,body.state,identity)
    record.revision++
    return {write:true,result:{revision:record.revision}}
   },member)

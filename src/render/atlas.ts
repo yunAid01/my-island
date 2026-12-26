@@ -181,7 +181,6 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  function pairSail(passengers:Passenger[]){
   const me=active()+(guestRow?2:0)
   const withPartner=passengers.some(p=>p.role===(me^1))
-  fares.collect('home',ids[index]!)
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
  return {forest,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){

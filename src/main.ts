@@ -43,7 +43,7 @@ import {mailboxBlocked} from './world/mailbox.ts'
 import {createRenderContext} from './app/render-context.ts'
 import {homeScene} from './app/scenes/home-scene.ts'
 import {travelFrame} from './app/frame/travel-frame.ts'
-import {interiorFrame} from './app/frame/interior-frame.ts';import {laterRoom} from './app/later-room.ts';import {warmShaders} from './render/warm-shaders.ts'
+import {interiorFrame} from './app/frame/interior-frame.ts';import {laterRoom} from './app/later-room.ts';import {giftBarrels} from './app/gift-barrels.ts';import {warmShaders} from './render/warm-shaders.ts'
 import {nearbyActions} from './app/interaction/nearby-actions.ts'
 import {playerMotion} from './app/motion/player-motion.ts'
 import {peerObservation,workingLabels} from './app/network/peer-observation.ts'
@@ -73,7 +73,8 @@ import {peerMotion} from './world/social/peer-motion.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
-import {readSpot,resumeOnMap,routeVersion} from './world/resume.ts'
+import {resumeOnMap} from './world/resume.ts'
+import {sharedResources,sharedHunt} from './app/session/shared-features.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startIslandSession} from './app/session/admission.ts'
 import {islandChat} from './render/chat.ts'
@@ -86,7 +87,7 @@ import {samePlace,islandClock,type Pose} from './world/pair.ts'
 import {ids,names} from './world/terrain.ts'
 import {autoWalk} from './render/autowalk.ts'
 import {roommates} from './render/roommates.ts'
-import {interior} from './render/room.ts'
+import {houseAquariums} from './app/house-aquariums.ts'
 import {errands} from './render/errands.ts'
 import {stageBlocked} from './world/concert.ts'
 import {mount} from './render/mount.ts'
@@ -117,8 +118,9 @@ import {walkingGround,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import * as T from 'three'
 import {places} from './world/walk.ts'
+import {resumeCapture} from './app/session/resume-capture.ts'
 const el=(id:string)=>document.getElementById(id)!
-const {role,worldId,worldPilot,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
+const {role,worldId,worldPilot,sharedResources:resourcePreview,sharedHunt:huntPreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera))
 const milkyWay=galaxy(scene)
@@ -147,7 +149,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true):null
+const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -161,7 +163,7 @@ if(live){
  badge.hidden=false
  window.addEventListener('pagehide',e=>{if(!e.persisted)live.stop()})
 }
-const choices=avatarChoices()
+const riding=()=>!!newTown.ready()?.ride.riding(),choices=avatarChoices()
 const picker=avatarPicker(()=>choices.get(active)??'default',key=>{
  const saved=choices.choose(active,key)
  applyAvatar(players[active].root,key)
@@ -179,7 +181,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors)
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()}
+function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
  guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
@@ -192,7 +194,7 @@ function notice(text:string){
 }
 function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
 function swap(){
- if(live||tour.trip.solo()>=0)return
+ if(riding()||live||tour.trip.solo()>=0)return
  active=active===0?1:0
  el('switch').textContent=(active?'박꾸익':'윤꾸익')+'  ⇄'
  notice(active?'박꾸익의 산책':'윤꾸익의 산책')
@@ -236,11 +238,11 @@ const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  arrive()
 }), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),choices.get,(id,event)=>jobs.meet(id,event),worldId,()=>live?role:seatRole(active))
 el('residents').onclick=()=>{reset();residents.show()}
-const animateHome=life(home,'home',0,()=>studio.state().forage)
+const animateHome=life(home,'home',0,()=>studio.visibleForage())
 const pool=fishingPool(home,'home')!
 const homeBanner=pier(home,'home',0)
 home.scale.set(span,rise,span)
-const room=interior(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked())
+const {room,aquariums}=houseAquariums(scene,reset,()=>active,()=>studio.state(),()=>studio.save(),()=>!!profile?.locked(),profile,()=>live?role:seatRole(active),live?.get)
 const company=roommates(),indoorHud=el('game')
 let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
@@ -248,8 +250,8 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice})
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
-const garden=profile&&token?sharedGarden(profile,token):null
-const studio=workshop({forest:tour.forest,profile,garden,home,orchard,
+const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
+const studio=workshop({forest:tour.forest,profile,garden,resources,home,orchard,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
@@ -269,7 +271,7 @@ const rides=garage({leave:()=>gearShop.exit(),state:studio.state,save:studio.sav
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest,scenery)
-const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where)
+const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where,huntPreview?sharedHunt(profile,token,notice):undefined)
 onHarvest(jobs.harvest)
 const pathLamp=streetLamp(home)
 const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:studio.save,meet:jobs.meet,locked:()=>!!profile?.locked(),
@@ -328,15 +330,7 @@ function equip(host:HTMLElement){
  story.onclick=()=>{host.closest('dialog')?.close();jobs.openBook()}
  host.append(story)
 }
-function captureSpot(){
- if(!profile||profile.locked()||boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting()||newTown.ready()?.ride.riding())return
- const a=players[active].root,{x,z}=a.position
- const round=(v:number)=>Math.round(v*1000)/1000
- const zone=tour.trip.where(),seed=tour.trip.seed(),prev=profile.state.spot
- if((zone==='home'||prev.route===routeVersion)&&zone===prev.zone&&seed===prev.seed&&Math.hypot(x-prev.x,z-prev.z)<.01&&Math.abs(wrapHeading(a.rotation.y-prev.yaw))<.01)return
- const next=readSpot({zone,seed,route:routeVersion,x:round(x),z:round(z),yaw:round(wrapHeading(a.rotation.y))})
- if(next){profile.state.spot=next;profile.change()}
-}
+const captureSpot=resumeCapture({profile,blocked:()=>riding()||boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting(),player:()=>players[active].root,zone:tour.trip.where,seed:tour.trip.seed})
 const islandSeconds=islandClock()
 let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
@@ -348,7 +342,7 @@ let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
 const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,family:{pets:()=>rosters[active],wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.closets[active].current(id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position})),notice)
-companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
+const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
  mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),
@@ -425,7 +419,7 @@ const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsed
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const pair=live?together(live.partner,
  ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0):null
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0,fares.party):null
 const canFollowPeer=(peer:Pose)=>!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(!canFollowPeer(peer))return
@@ -495,7 +489,7 @@ const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,choices,tailor,companions,school,roster,convoy,tables,angler,chat,movement})
 const drawInteriorFrame=interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery:angler.gallery})
-const resolveActions=nearbyActions({studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use'),newTown})
+const resolveActions=nearbyActions({aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat:boats.show,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use'),newTown,gifts:barrels})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live,role,newTown})
 const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge}),partnerMotion=peerMotion()
 function frame(){
@@ -535,7 +529,7 @@ function frame(){
   if(deposited!==undefined&&!post?.open()){boxes?.deliver(deposited,t);deposited=undefined}
   boxes?.tick(t)
   pathLamp(wallTime,me.position)
-  crewShops.tick(t,me.position);newTown.ready()?.tick(t,me.position,players[active],sharedSeconds)
+  crewShops.tick(t,me.position);newTown.ready()?.tick(t,me.position,players[active],sharedSeconds);barrels.ready()?.tick(t,me.position)
   street.tick(t,Math.hypot(me.position.x-shops[0].x,me.position.z-shops[0].z)<16)
   showroom.tick(t,me.position,studio.state(),rides.current(),rides.preview())
  }

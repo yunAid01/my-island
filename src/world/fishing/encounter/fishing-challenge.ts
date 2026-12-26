@@ -47,6 +47,7 @@ export class FishingChallenge{
  readonly duration:number
  readonly speed:number
  readonly tolerance:number
+ readonly perfectTolerance:number
  readonly maxStamina:number
  readonly start:number
  private stamina:number
@@ -58,14 +59,15 @@ export class FishingChallenge{
  private sweeps=new Map<number,{lit:readonly number[],golds:readonly number[]}>()
  private readonly rarity:number
  private legs:Leg[]
- constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0){
+ constructor(start:number,rare:boolean,roll=0,rodBonus=0,reelBonus=0,wild=0,lineBonus=0,precision=0){
   this.duration=18+clamp(Number.isFinite(reelBonus)?reelBonus:0,0,6)
   this.start=start
   const spirit=clamp(Number.isFinite(wild)?wild:0,0,1)
   const pace=rare?.42+.08*spirit:.26+.06*spirit
   this.speed=pace*(1-clamp(Number.isFinite(lineBonus)?lineBonus:0,0,.12))
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
-  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7)
+  this.tolerance=Math.min(.072,(rare?.039:.056)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*pace/7+clamp(Number.isFinite(precision)?precision:0,0,.014))
+  this.perfectTolerance=Math.min(this.tolerance*.75,this.tolerance*.34+clamp(Number.isFinite(precision)?precision:0,0,.014))
   this.stamina=this.maxStamina=rare?9:6
   this.seed=seed
   // 0 is an everyday fish, 1 the rarest and biggest.
@@ -109,8 +111,8 @@ export class FishingChallenge{
   const ready=this.status==='playing'&&!submerged&&key!==undefined&&(key!==this.consumed?.key||this.exited(elapsed,progress))
   const goldTargets=golds.filter(k=>!this.heartsTaken.has(section*fishingTargets.length+k)),special=ready&&goldTargets.includes(i)
   // The middle third of a spot lands a critical pull.
-  const perfect=ready&&Math.abs(position-fishingTargets[i]!)<=this.tolerance*.34
-  return {status:this.status,position,target:i,lit,ready,key,center,tolerance:this.tolerance,direction,
+  const perfect=ready&&Math.abs(position-fishingTargets[i]!)<=this.perfectTolerance
+  return {status:this.status,position,target:i,lit,ready,key,center,tolerance:this.tolerance,perfectTolerance:this.perfectTolerance,direction,
    phase:leg.phase,pattern:leg.pattern,submerged,perfect,motionSpeed:Math.abs(leg.velocity),special,goldTargets,
    stamina:this.stamina,maxStamina:this.maxStamina,hearts:this.hearts,remaining:Math.max(0,this.duration-elapsed)}
  }

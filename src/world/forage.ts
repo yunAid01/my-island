@@ -49,8 +49,9 @@ export function nearFind(sites:Site[],s:Settlement,p:Point,now:number){
  }
  return close
 }
+export const emptyForage=():Forage=>({flower:0,mushroom:0,picked:{},timber:logBook.map(()=>0)})
 function pouch(s:Pick<Settlement,'forage'>):Forage{
- return s.forage??={flower:0,mushroom:0,picked:{},timber:logBook.map(()=>0)}
+ return s.forage??=emptyForage()
 }
 export function gather(s:Settlement,spot:Site,p:Point,now:number){
  const {slot,kind}=spot

@@ -13,7 +13,7 @@ export function peerObservation({school,companions,studio,guest,live,badge}:Cont
  let sampleTime=0
  let lastPeer:Pose|null|undefined
  function describePeer(p:Pose|null|undefined,action:string){
-  const details={avatar:p?.avatar??'',wearing:String(p?.wearing??0),yard:String(p?.yard?.filter(Array.isArray).length??0),outfits:JSON.stringify({...p?.petOutfits,...p?.petWear}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
+  const details={avatar:p?.avatar??'',wearing:String(p?.wearing??0),yard:String(p?.yard?.filter(Array.isArray).length??0),outfits:JSON.stringify({...p?.petOutfits,...p?.companionWear}),boksul:p?.boksul??'',zone:p?.zone??'',tool:p?.tool??'',action,plot:action&&p?.plot!==undefined?String(p.plot):'',
    x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
   for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
  }

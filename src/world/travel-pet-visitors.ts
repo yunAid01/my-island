@@ -1,5 +1,6 @@
+import type {CharmId} from './pet-shop.ts'
 import {outfitFor,rosters,type PetId,type WornLook,type PetState,type PetOutfits} from './pet-looks.ts'
-export type TravelPetVisitor={role:number,id:PetId|'siru',look:WornLook}
+export type TravelPetVisitor={role:number,id:PetId|'siru',look:WornLook,jewel?:CharmId,trail?:number}
 type State=PetState&{daycare?:readonly PetId[],companionLooks?:PetOutfits}
 // Ownership follows the admitted character, never the local two-seat rig or cosmetic skin.
 export function siruOwner(world:string,role:number){return world==='kkuik'?role===3:world==='hyoseon-hyerin'&&role===1}
@@ -7,7 +8,7 @@ export function travelPetVisitors(state:State,world='kkuik'):TravelPetVisitor[]{
  const role=state.role
  if(!Number.isInteger(role)||role<0||role>3)return []
  const seat=role%2
- const visible:TravelPetVisitor[]=rosters[seat]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor({...state,petOutfits:state.petOutfits??state.companionLooks},id)}))
+ const visible:TravelPetVisitor[]=rosters[seat]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor({...state,petOutfits:state.petOutfits??state.companionLooks},id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
  if(siruOwner(world,role))visible.push({role,id:'siru',look:'base'})
  return visible
 }

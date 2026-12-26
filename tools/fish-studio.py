@@ -1,9 +1,13 @@
 """blender --background --factory-startup --python tools/fish-studio.py"""
 from pathlib import Path
+import sys
 from math import tau, sin, cos, hypot
 import bpy, bmesh, base64, struct, json
 
 root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools/atelier'))
+sys.dont_write_bytecode=True
+from rings import write_groups
 scene=bpy.data.scenes.new('Tidepool • catch studies')
 bpy.context.window.scene=scene
 bpy.context.preferences.filepaths.save_version=0
@@ -60,5 +64,5 @@ for i,(name,rows) in enumerate(studies.items()):
     packed=b''.join(struct.pack('<hhh',*(round(a*10000) for a in (v.co.x,v.co.z,-v.co.y))) for v in mesh.vertices)
     forms[name]=base64.b64encode(packed).decode()
 out=root/'src/render/fish-forms.ts'
-out.write_text('// Blender station meshes from tools/fish-studio.py\nexport const fishForms='+json.dumps(forms,indent=1)+'\n')
+write_groups(out,forms,'fishForms','ring')
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'fish-studio.blend'),copy=True)

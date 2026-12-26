@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {walkingGround} from '../../world/journey.ts'
 import type {Pose} from '../../world/pair.ts'
-import {inTunnel} from '../../world/island-rail/grade.ts'
+import {coachInside} from './tunnel.ts'
 import {onPlatform,railClock} from '../../world/island-rail/footing.ts'
 import {carAt,coachFloor} from '../../world/island-rail/seats.ts'
 import {stopPoint,stops} from '../../world/island-rail/stops.ts'
@@ -62,11 +62,12 @@ export function trainRide(notice:(text:string)=>void){
     if(i===active){last.copy(actor.root.position);seat=owner}
    })
    stop=undefined
+   document.getElementById('game')?.classList.toggle('railRide',on)
   },
   // Inside the cliff the view cuts to a place under the hill and looks in from
   // the side. Whatever lies nearer than the coach is left out, as in a doll's house.
   frame(lens:T.Camera){
-   const d=trainAt(time()).distance+coachOffsets[1],within=on&&inTunnel(carAt(d+3).z)&&inTunnel(carAt(d-3).z)
+   const d=trainAt(time()).distance+coachOffsets[1],within=on&&coachInside(d-coachOffsets[1])
    if(!(lens instanceof T.PerspectiveCamera))return
    const back=lens.aspect<1?7.6:4.6,near=within?back-1.5:nearest??lens.near
    nearest??=lens.near

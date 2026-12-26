@@ -10,7 +10,7 @@ type Pending={message:Chat,start:number,attempts:number,waiting:Map<number,strin
 const roles=[0,1,2,3]
 const timeout=8500
 
-export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false){
+export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false,tank?:()=>string[]|undefined){
  if(!isRole(role))throw Error('Unknown player role')
  // Save-dependent scenery stays inside each distinct two-seat group.
  const pairChannel=world?undefined:role<2?privateChannel:neighbors
@@ -23,8 +23,8 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
   listen:lobby.listen,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
-   pair?.update(p)
-   lobby.update(publicPose(p))
+   const pose=tank?{...p,homeTank:tank()}:p
+   pair?.update(pose);lobby.update(publicPose(pose))
   },
   stop(){pair?.stop();lobby.stop()}
  }

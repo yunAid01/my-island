@@ -7,10 +7,11 @@ import {validJourney} from '../src/world/lantern-save.js'
 import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
+import {validTankJournal} from '../src/world/home-tank-save.js'
 import {extraFish} from '../src/world/fish-expansion.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
-import {validFishingKit} from '../src/world/fishing-kit.js'
+import {validFishingKit} from '../src/world/fishing-kit.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -151,10 +152,11 @@ function settlement(s){
   keys.push('eastFarm')
  }
  if(Object.hasOwn(s,'decor')){
-  const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath']
-  const occupied=new Set()
+  const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath',...barrelKinds]
+  const occupied=new Set(),barrels=new Set()
   if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
    if(!Array.isArray(item)||!kinds.includes(item[0]))return false
+   if(barrelKinds.includes(item[0])){if(barrels.has(item[0]))return false;barrels.add(item[0])}
    if(item.length===1)return true
    if(item.length!==4)return false
    const [,x,z,turn]=item
@@ -198,10 +200,8 @@ function journal(book){
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
- if(Object.hasOwn(value,'journey')){
-  if(!validJourney(value.journey))return false
-  keys.push('journey')
- }
+ if(Object.hasOwn(value,'homeTank')){if(!validTankJournal(value.homeTank,value.fish,name=>species.has(name)))return false;keys.push('homeTank')}
+ if(Object.hasOwn(value,'journey')){if(!validJourney(value.journey))return false;keys.push('journey')}
  if(Object.hasOwn(value,'post')){
   if(!validPost(value.post,role))return false
   keys.push('post')

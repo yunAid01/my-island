@@ -1,4 +1,5 @@
 import type {BoksulLook} from './boksul.ts'
+import type {PetJewels} from './pet-shop.ts'
 import {dressedPets,petClothesKinds,petGemKinds,petTrailKinds,type PetRack} from './new-town-save.js'
 
 // The three white pups use the same model but have independent wardrobes.
@@ -12,7 +13,7 @@ export type PetOutfits=Partial<Record<PetId,PetLook>>
 // old choice is still there when a set comes off.
 export type WornLook=PetLook|`shop-${number}`
 export type PetWear=Partial<Record<PetId,number>>
-export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,companionLooks?:PetOutfits,petWear?:PetWear,petTrail?:number}
+export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,companionLooks?:PetOutfits,companionWear?:PetWear,companionTrail?:number,companionJewels?:PetJewels}
 export const petNames:Record<PetId,string>={
  boksul:'복슬이',tiger:'아기 호랑이',curl:'곱슬이',plaza:'광장 복슬이',
  park:'복슬이',wawa:'와와',dragon:'용용이'
@@ -40,7 +41,7 @@ export function wearPetClothes(s:{petRack?:PetRack},id:string,n?:number){
 }
 export const validPetTrail=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<petTrailKinds
 export function outfitFor(state:PetState,id:PetId):WornLook{
- const n=state.petWear?.[id]
+ const n=state.companionWear?.[id]
  return n===undefined?classicLook(state,id):`shop-${n}`
 }
 export function classicLook(state:PetState,id:PetId):PetLook{

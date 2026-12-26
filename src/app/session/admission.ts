@@ -8,6 +8,8 @@ export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonEl
  const worldPilot=worldId!=='kkuik'
  const realtimeToken=body.dataset.realtime??''
  delete body.dataset.realtime
+ const sharedResources=!worldPilot&&body.dataset.resources==='1';delete body.dataset.resources
+ const sharedHunt=!worldPilot&&body.dataset.hunt==='1';delete body.dataset.hunt
  const guest=role===2||role===3
  selectGuestStorage(role,worldId)
  const token=(guest?body.dataset.village:body.dataset.profile)??''
@@ -21,5 +23,5 @@ export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonEl
  delete body.dataset.profile
  if(worldPilot&&(!token||!realtimeToken||!body.dataset.channel))throw Error('World session is incomplete')
  const profile=role===0||role===1||guest&&!!token?await startProfile(role%2,token,saveState):null
- return {role,worldId,worldPilot,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}
+ return {role,worldId,worldPilot,sharedResources,sharedHunt,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}
 }

@@ -6,7 +6,7 @@ import type {Walk} from '../autowalk.ts'
 import type {settlement} from '../../world/settlement.ts'
 export type Host={
  forest:ReturnType<typeof islandForest>,
- garden:ReturnType<typeof sharedGarden>|null,
+ garden:ReturnType<typeof sharedGarden>|null,resources?:import('../resource-sync.ts').SharedResources|null,
  profile:import('../profile.ts').Profile|null,
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,

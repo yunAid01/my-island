@@ -1,3 +1,4 @@
+import {shopIconLook} from './workshop/shop-row.ts'
 import {coin,logs,menuPhoto,type MenuPhoto} from './menu-photo.ts'
 
 export {coin,logs}
@@ -14,7 +15,7 @@ export const toolTiles=(notes:ToolNotes)=>'<div class="toolTiles">'+
  names.map(([job,name])=>'<button data-job="'+job+'"><span>'+menuPhoto(art[job])+'</span><b>'+name+'</b><small>'+notes[job]+'</small></button>').join('')+'</div>'
 
 // The same warm paper, raised cards and drawn stamps as the island menu.
-export const toolMenuStyle=`
+export const toolMenuStyle=shopIconLook+`
 #studio#studio#studio{width:min(94vw,470px);padding:18px 20px 20px;background:#fffaea;border:0}
 #studio#studio section{display:flex;align-items:center;gap:8px;padding:0 0 12px;background:none;border:0;box-shadow:none;border-radius:0}
 #studio#studio section b{flex:1;min-width:0;padding-left:6px;color:#1c6a58;font-size:19px;letter-spacing:-.05em;word-break:keep-all}

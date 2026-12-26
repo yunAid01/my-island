@@ -13,7 +13,7 @@ export const namesOf=worldNames
 export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
 
 export function projection(id:Region,town=false){
- const scale=town?2.25:id==='home'?1.04:1.76/expeditionScale
+ const scale=town?2.25:id==='home'?.94:1.76/expeditionScale
  const x=(v:number)=>180+v*scale,z=(v:number)=>(town?145:id==='home'?168:180)+v*scale
  return {x,z,scale}
 }

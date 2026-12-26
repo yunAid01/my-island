@@ -1,12 +1,12 @@
-import {envelope,seal,stationery,privateSeal} from './stationery.ts'
+import {envelope,stationery,privateSeal} from './stationery.ts'
 import {worldNames as mailNames} from './island-storage.ts'
 import type {postStore} from './post-store.ts'
 
 type Store=ReturnType<typeof postStore>
-type Letter={id:string,role:number,to:number,time:number,text:string}
+type Letter={id:string,role:number,to:number,time:number,text:string,style?:MailStyle}
 type VillageStore={
  read:()=>Promise<{letters:Letter[]}>
- send:(text:string,to:number)=>Promise<string>
+ send:(text:string,to:number,style?:MailStyle)=>Promise<string>
  remove:(id:string)=>Promise<string>
 }
 type Visit={me:number,box:number,kind:'solo'|'pair'|'village',store:VillageStore}
@@ -26,22 +26,12 @@ function pairStore(store:Store):VillageStore{
   remove:id=>store.remove(id)
  }
 }
-function add<K extends keyof HTMLElementTagNameMap>(root:HTMLElement,tag:K,cls='',label=''){
- const node=document.createElement(tag)
- node.className=cls
- node.textContent=label
- root.append(node)
- return node
-}
-function button(root:HTMLElement,label:string,run:()=>void,cls=''){
- const btn=add(root,'button',cls,label)
- btn.type='button'
- btn.onclick=run
- return btn
-}
+import {add,button} from './mail-dom.ts'
+import {envelopeFor,stampFor,themePicker,applyTheme,mailThemesCss} from './mail-stationery.ts'
+import {type MailStyle} from '../world/mail-style.js'
 
 export function postOffice(store:Store|null,role:()=>number,reset:()=>void,delivered?:(owner:number)=>void,village?:VillageStore|null){
- add(document.head,'style','',stationery)
+ add(document.head,'style','',stationery+mailThemesCss)
  const dialog=add(document.body,'dialog')
  dialog.id='postOffice'
  dialog.setAttribute('aria-label','집 앞 우체통')
@@ -51,7 +41,7 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
  const line=add(panel,'div','line')
  const status=add(panel,'output')
  const mail=add(panel,'section')
- const drafts=new Map<string,string>()
+ const drafts=new Map<string,string>(),styles=new Map<string,MailStyle>()
  let visit:Visit|undefined,generation=0,saving=false,timer=0
 
  function close(){
@@ -81,17 +71,19 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
   status.textContent=error
   if(!error)done()
  }
- function sheet(v:Visit,to:number){
+ function sheet(v:Visit,to:number,style?:MailStyle){
   const paper=add(mail,'article','paper'),row=add(paper,'div','row')
   add(row,'strong','',mailNames[to]+'에게')
-  add(row,'div','seal').innerHTML=v.kind==='pair'?privateSeal:seal
+  add(row,'div','seal').innerHTML=v.kind==='pair'?privateSeal:stampFor(style)
+  if(v.kind==='village')applyTheme(paper,style)
   return paper
  }
  function sign(paper:HTMLElement,author:number){add(paper,'strong','signature',mailNames[author]+' 씀')}
  function write(v:Visit){
   const {me,box,kind}=v
   const key=[kind,me,box].join('/')
-  const paper=sheet(v,box)
+  const paper=sheet(v,box,styles.get(key))
+  if(kind==='village')themePicker(paper,styles.get(key),style=>{styles.set(key,style);applyTheme(paper,style)})
   const draft=add(paper,'textarea','words')
   draft.placeholder=kind==='pair'?'우리 둘만 아는 이야기를 적어 봐.':'오늘 함께하고 싶은 일을 적어 볼까?'
   draft.maxLength=160
@@ -102,11 +94,13 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
   const send=button(tools,kind==='pair'?'비밀 편지 넣기':'우체통에 넣기',()=>{
    const msg=draft.value.trim()
    if(!msg)return
-   save(v,()=>v.store.send(msg,box),()=>{
-    drafts.delete(key)
+   const style=kind==='village'?styles.get(key):undefined
+   save(v,()=>style?v.store.send(msg,box,style):v.store.send(msg,box),()=>{
+    drafts.delete(key);styles.delete(key)
     mail.replaceChildren()
     const receipt=add(mail,'div','receipt')
-    receipt.innerHTML=envelope
+    receipt.innerHTML=kind==='village'?envelopeFor(style):envelope
+    if(kind==='village')applyTheme(receipt,style)
     add(receipt,'strong','',mailNames[box]+'의 '+(kind==='pair'?'비밀 ':'')+'우체통에 넣었어요!')
     delivered?.(box)
     timer=window.setTimeout(close,1650)
@@ -151,7 +145,8 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
   if(!letters.length)add(mail,'p','line',sent?'상대 집 앞 우체통에서 편지를 쓸 수 있어요.':'아직 도착한 편지가 없어요.')
   for(const l of letters){
    const item=button(mail,'',()=>read(l),'envelope')
-   item.innerHTML=envelope
+   item.innerHTML=v.kind==='village'?envelopeFor(l.style):envelope
+   if(v.kind==='village')applyTheme(item,l.style)
    const text=add(item,'div')
    add(text,'small','tag',(sent?mailNames[l.to]+'에게':mailNames[l.role]+'에게서')+' · '+stamp.format(l.time))
    add(text,'div','',Array.from(l.text).slice(0,18).join('')+(Array.from(l.text).length>18?'…':''))
@@ -159,7 +154,7 @@ export function postOffice(store:Store|null,role:()=>number,reset:()=>void,deliv
   function read(l:Letter){
    if(!current(v))return
    mail.replaceChildren()
-   const paper=sheet(v,l.to)
+   const paper=sheet(v,l.to,l.style)
    add(paper,'p','words',l.text)
    sign(paper,l.role)
    const row=add(mail,'div','row')

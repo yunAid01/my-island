@@ -1,3 +1,4 @@
+import {shopRow,fruitPhotos} from '../workshop/shop-row.ts'
 import {fruitTrees,orchardStart,orchardCost,treeStage} from '../../world/farming/orchard.ts'
 import type {Settlement} from '../../world/settlement.ts'
 
@@ -11,9 +12,9 @@ export function remaining(ms:number){
 }
 export function treeSale(s:Settlement){
  return '<div id="orchard-seeds"><b>과수원 씨앗</b>'+button('open','내 과수원')+'</div>'+
-  fruitTrees.map((fruit,i)=>'<div><span>'+fruit.name+' 씨앗 × '+(s.orchard?.seeds[i]??0)+
-   '<br><small>'+fruit.minutes+'분마다 판매 +'+fruit.sale+'마일</small></span>'+
-   button('buy'+i,fruit.price+'마일 구매',s.miles<fruit.price)+'</div>').join('')
+  fruitTrees.map((fruit,i)=>shopRow(fruitPhotos[i]!,fruit.name+' 씨앗 × '+(s.orchard?.seeds[i]??0)+
+   '<br><small>'+fruit.minutes+'분마다 판매 +'+fruit.sale+'마일</small>',
+   button('buy'+i,fruit.price+'마일 구매',s.miles<fruit.price))).join('')
 }
 export function orchardPage(s:Settlement,kind:number,now:number){
  const orchard=s.orchard

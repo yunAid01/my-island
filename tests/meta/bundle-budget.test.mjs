@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gzipSync} from 'node:zlib'
-import {bundleBaseline,bundleSizes,bundleStatus,enforceBundleBudget} from '../../tools/bundle-budget.mjs'
+import {bundleBaseline,bundleLimitPercent,bundleSizes,bundleStatus,enforceBundleBudget} from '../../tools/bundle-budget.mjs'
 
 test('bundle measurement reports raw and gzip level 9 byte counts',()=>{
  const bytes=Buffer.from('abc'.repeat(1000))
  assert.deepEqual(bundleSizes(bytes),{raw:bytes.length,gzip:gzipSync(bytes,{level:9}).length})
  assert.deepEqual(bundleBaseline,{raw:3571995,gzip:1713937})
+ assert.equal(bundleLimitPercent,120)
 })
 test('raw and gzip have independent exact thresholds, including growth in only one measure',()=>{
  const base={raw:1000,gzip:500}

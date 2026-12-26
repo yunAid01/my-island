@@ -8,12 +8,12 @@ import {spawnSync} from 'node:child_process'
 test('search exclusions stay explicit, synchronized and limited to generated asset and server runtime payloads',()=>{
  const read=file=>readFileSync(new URL('../../'+file,import.meta.url),'utf8')
  const files=read('.rgignore').split(/\r?\n/).filter(line=>line.startsWith('/'))
- assert.equal(files.length,16)
- assert.equal(new Set(files).size,16)
+ assert.equal(files.length,17)
+ assert.equal(new Set(files).size,17)
  assert.equal(read('.rgignore'),read('.geminiignore'))
  assert.equal(read('.rgignore'),read('.cursorindexingignore'))
  for(const path of files){
-  assert.ok(/^\/src\/render\/[a-z-]+\.ts$/.test(path)||path==='/server/online-cards-runtime.js',path)
+  assert.ok(/^\/src\/render\/[a-z-]+\.ts$/.test(path)||['/server/online-cards-runtime.js','/server/common-farm-runtime.js'].includes(path),path)
   assert.match(read(path.slice(1)).split('\n')[0],/Blender|Generated|Rendered/)
  }
  assert.ok(!read('.rgignore').includes('src/world'))

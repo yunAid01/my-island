@@ -1,5 +1,5 @@
 import {guides} from '../world/island-guide.ts'
-import {board,quote,type Stop} from '../world/travel-fares.ts'
+import {board,quote,partyFare,type Stop} from '../world/travel-fares.ts'
 import {speakLine} from './talk-text.ts'
 import {names,ids} from '../world/terrain.ts'
 
@@ -22,7 +22,7 @@ const css=`
 #fareTalk .fare-buttons [data-fare-pay]{background:#167463;color:#fff}
 #fareTalk .fare-buttons button:disabled{background:#e8dcc0;color:#8a7560}
 `
-export function fareWindow(host:Host):Fares&{open:()=>boolean}{
+export function fareWindow(host:Host):Fares&{open:()=>boolean,party:ReturnType<typeof partyFare>}{
  const dialog=document.createElement('dialog')
  dialog.id='fareTalk';dialog.setAttribute('aria-labelledby','fareName')
  dialog.style.cssText='margin:auto auto max(4dvh,env(safe-area-inset-bottom));max-width:95vw;max-height:92dvh'
@@ -40,6 +40,7 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean}{
  pay.onclick=()=>{const run=go;close();run?.()}
  return {
   open:()=>dialog.open,
+  party:partyFare(host.state,host.locked,(to,paid)=>{host.save();host.notice(place(to)+'행 차표 값 '+paid+'마일리지를 냈어.')}),
   offer(from,to,run){
    if(dialog.open)return
    host.reset();go=run

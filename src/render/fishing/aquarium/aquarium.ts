@@ -4,7 +4,7 @@ import {trophy} from '../../trophy.ts'
 import {batch,box,group,oval,shape} from '../../toys.ts'
 import {carve} from '../../carvings.ts'
 import {whaleShark} from './aquarium-whale.ts'
-
+import {oceanPavilionTrim} from './aquarium-habitats.ts'
 const ink=0x183959,teal=0x207f87,lagoon=0x3bbabd,cream=0xfff1d4
 const coral=0xfb7d66,brass=0xffbe4b,pearl=0xfafaff
 const arch=new T.Shape()
@@ -17,7 +17,6 @@ const vault=new T.ExtrudeGeometry(arch,{
 })
 const rim=new T.TorusGeometry(1,.114,6,20)
 const bead=new T.SphereGeometry(1,12,8)
-
 function pavilion(g:T.Group){
  box(g,cream,0,1.44,-.391,5.47,2.88,2.98)
  box(g,ink,0,.17,-.01,5.643,.34,3.986)
@@ -26,14 +25,7 @@ function pavilion(g:T.Group){
   // Deep jambs hide the side walls of the recessed display.
   box(g,cream,s*2.563,1.58,1.398,.375,2.55,1.047)
   box(g,teal,s*2.61,1.564,1.95,.163,2.492,.144)
-  for(let j=0;j<3;j++){
-   const port=group(g,s*2.741,1.478,j*.973-.986)
-   port.rotation.y=s*Math.PI/2
-   shape(port,rim,ink,0,0,0,.375,.375,.54)
-   oval(port,brass,0,0,.016,.348,.348,.057)
-   box(port,teal,0,0,.081,.668,.054,.046)
-   box(port,teal,0,0,.081,.054,.668,.046)
-  }
+
  }
  // Curved copper courses with cream fascia and an overhanging drip edge.
  box(g,ink,0,2.838,.02,5.795,.202,4.126)
@@ -225,6 +217,7 @@ export function aquarium(scene:T.Scene,x:number,y:number,z:number){
  pavilion(building)
  reef(group(building,-.611,0,0))
  batch(building)
+ oceanPavilionTrim(root)
  const tank=group(root,-.611,0,0)
  const pane=box(tank,lagoon,0,1.564,2.042,3.497,2.04,.029)
  pane.castShadow=pane.receiveShadow=false

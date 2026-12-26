@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {buyPetClothes,buyPetTrail,petClothes,petShort,petTrails,rubies,usePetTrail} from '../world/pet-clothes.ts'
-import {petNames,rackOf,shopLook,type PetId,type WornLook} from '../world/pet-looks.ts'
+import {buyCharm,charms,equipCharm,isCharm,type CharmId} from '../world/pet-shop.ts'
+import {caresFor,petNames,rackOf,shopLook,type PetId,type WornLook} from '../world/pet-looks.ts'
 import {seasonOf,seasons} from '../world/season-clothes.ts'
 import {crops,type Settlement} from '../world/settlement.ts'
 import {contactShade} from './daylight.ts'
+import {showPetCharm} from './pet-charm.ts'
 import {petModel} from './pet-model.ts'
 import {studioLight,type petPictures} from './pet-pictures.ts'
 import {petSparkles} from './pet-sparkle.ts'
@@ -14,11 +16,12 @@ const num=(n:number)=>n.toLocaleString('ko-KR')
 export type PetFamily={pets:()=>readonly PetId[],wear:(id:PetId,n?:number)=>boolean,current:(id:PetId)=>WornLook,refresh:()=>void}
 type Context={state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,family:PetFamily}
 const gems=petClothes.findIndex(o=>o.ruby),lines=['어서 와! 오늘은 누구 옷을 고를까?','한 벌이면 친구들 모두 돌려 입을 수 있어.','루비는 광산에서 아주 가끔 나온대.']
-// A look is either a set (its number) or a trail behind the paws.
-type Pick={kind:'set'|'trail',n:number}
+// A look is a set (its number), a trail behind the paws or a charm at the neck.
+type Pick={kind:'set'|'trail'|'charm',n:number}
+const goods=({kind,n}:Pick)=>kind==='set'?petClothes[n]!:kind==='trail'?petTrails[n]!:{...charms[n as CharmId],note:'목에 달랑달랑 달아 줘. 한 번에 한 친구가 걸 수 있어.'}
 export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  const panel=document.createElement('dialog');panel.id='petMenu';panel.setAttribute('aria-labelledby','petMenuTitle')
- const tabs=[...seasons,'루비','발자취']
+ const tabs=[...seasons,'루비','발자취','목걸이']
  panel.innerHTML=`<style>${style}</style><div class="front"><h2 id="petMenuTitle">몽실 펫 숍</h2><span class="purse" data-gem></span><span class="purse" data-miles></span><button data-close>닫기</button></div>
  <div class="try"><div class="mirror"></div><div class="friends" role="group" aria-label="입혀 볼 친구"></div></div>
  <div class="goods"><nav>${tabs.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</nav><div class="shelf"></div></div>
@@ -34,7 +37,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   const look:WornLook=pick?.kind==='set'?`shop-${pick.n}`:ctx.family.current(pet)
   let m=models.get(pet);if(!m){m=petModel(scene,pet);contactShade(m.root,1.2)();models.set(pet,m)}
   if(table.children[0]!==m.root){for(const [id,o] of models)if(id!==pet)o.dress('base');table.clear();table.add(m.root)}
-  m.dress(look);return m
+  m.dress(look);showPetCharm(m.root,pick?.kind==='charm'?pick.n:rackOf(ctx.state()).jewels?.[pet]);return m
  }
  function spin(){
   cancelAnimationFrame(frame);let last=0
@@ -43,7 +46,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
    frame=requestAnimationFrame(step)
    const queue=shelf.querySelector<HTMLElement>('i')
    // Pictures are drawn one a frame so the shelf opens at once.
-   if(queue){const b=queue.closest<HTMLElement>('button')!,n=Number(b.dataset.n);queue.replaceWith(b.dataset.kind==='set'?pictures.outfit(n):pictures.trail(n))}
+   if(queue){const b=queue.closest<HTMLElement>('button')!,n=Number(b.dataset.n);queue.replaceWith(b.dataset.kind==='set'?pictures.outfit(n):b.dataset.kind==='trail'?pictures.trail(n):pictures.charm(n as CharmId))}
    if(ms-last<30)return
    const dt=Math.min(.06,(ms-last)/1000);last=ms;turned+=dt
    const m=mirror(),trail=pick?.kind==='trail',tall=pet==='dragon'
@@ -61,8 +64,8 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  let held=false
  // ---- the shelves and the counter
  const chip=(text:string,kind:string,short:boolean)=>{const s=document.createElement('span');s.dataset.kind=kind;s.classList.toggle('short',short);s.textContent=text;return s}
- const list=():Pick[]=>tab===5?petTrails.map((_,n)=>({kind:'trail',n})):petClothes.flatMap((o,n)=>o.season===tab?[{kind:'set' as const,n}]:[])
- const priceOf=({kind,n}:Pick)=>{const o=kind==='set'?petClothes[n]!:undefined,r=o?o.ruby:petTrails[n]!.ruby;return r?'루비 '+r+'개':[o!.miles?num(o!.miles)+'마일':'',o!.wood?'재료':''].filter(Boolean).join(' + ')}
+ const list=():Pick[]=>tab===5?petTrails.map((_,n)=>({kind:'trail',n})):tab===6?Object.keys(charms).map(n=>({kind:'charm',n:Number(n)})):petClothes.flatMap((o,n)=>o.season===tab?[{kind:'set' as const,n}]:[])
+ const priceOf=({kind,n}:Pick)=>{if(kind==='charm')return num(charms[n as CharmId].price)+'마일';const o=kind==='set'?petClothes[n]!:undefined,r=o?o.ruby:petTrails[n]!.ruby;return r?'루비 '+r+'개':[o!.miles?num(o!.miles)+'마일':'',o!.wood?'재료':''].filter(Boolean).join(' + ')}
  function paint(){
   const s=ctx.state(),rack=rackOf(s),locked=ctx.locked()
   get('.purse[data-miles]').textContent=num(s.miles);get('.purse[data-gem]').textContent=num(rubies(s))
@@ -77,25 +80,25 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
    drawn=tab;shelf.scrollTop=0
    shelf.replaceChildren(...list().map(p=>{
     const b=document.createElement('button');b.dataset.kind=p.kind;b.dataset.n=String(p.n)
-    b.append(document.createElement('i'),(p.kind==='set'?petClothes:petTrails)[p.n]!.name,document.createElement('small'))
+    b.append(document.createElement('i'),goods(p).name,document.createElement('small'))
     b.onclick=()=>{pick=p;message='';paint()};return b
    }))
   }
   for(const b of shelf.querySelectorAll<HTMLElement>('button')){
-   const p={kind:b.dataset.kind,n:Number(b.dataset.n)} as Pick,own=(p.kind==='set'?rack.owned:rack.trails).includes(p.n),small=b.querySelector('small')!
+   const p={kind:b.dataset.kind,n:Number(b.dataset.n)} as Pick,own=(p.kind==='trail'?rack.trails:rack.owned).includes(p.n),small=b.querySelector('small')!
    b.setAttribute('aria-pressed',String(pick?.kind===p.kind&&pick.n===p.n));small.toggleAttribute('data-own',own);b.toggleAttribute('data-own',own)
-   small.textContent=!own?priceOf(p):p.kind==='trail'?rack.trail===p.n?'쓰는 중':'가지고 있어':rack.wearing[pet]===p.n?'입고 있어':'가지고 있어'
+   small.textContent=!own?priceOf(p):p.kind==='trail'?rack.trail===p.n?'쓰는 중':'가지고 있어':p.kind==='charm'?rack.jewels?.[pet]===p.n?'걸고 있어':'가지고 있어':rack.wearing[pet]===p.n?'입고 있어':'가지고 있어'
   }
   const title=get('.deal b'),note=get('.deal p'),cost=get('.cost')
   if(!pick){title.textContent='몽실이';note.textContent=message;cost.replaceChildren('옷을 눌러서 입혀 봐!');deal.hidden=true;return}
   deal.hidden=false
-  const {kind,n}=pick,item=(kind==='set'?petClothes:petTrails)[n]!
+  const {kind,n}=pick,item=goods(pick)
   title.textContent=item.name;note.textContent=message||item.note
-  const own=(kind==='set'?rack.owned:rack.trails).includes(n)
+  const own=(kind==='trail'?rack.trails:rack.owned).includes(n)
   if(own){
-   cost.replaceChildren(kind==='set'?'산 옷은 친구들 모두 입을 수 있어.':'친구들 모두에게 같이 나타나.')
-   const on=kind==='set'?rack.wearing[pet]===n:rack.trail===n
-   deal.textContent=on?kind==='set'?'벗기기':'끄기':kind==='set'?'입히기':'켜기';deal.disabled=locked;return
+   cost.replaceChildren(kind==='set'?'산 옷은 친구들 모두 입을 수 있어.':kind==='charm'?'다른 친구에게 걸면 옮겨 가.':'친구들 모두에게 같이 나타나.')
+   const on=kind==='set'?rack.wearing[pet]===n:kind==='charm'?rack.jewels?.[pet]===n:rack.trail===n
+   deal.textContent=on?kind==='set'?'벗기기':kind==='charm'?'빼기':'끄기':kind==='set'?'입히기':kind==='charm'?'걸어 주기':'켜기';deal.disabled=locked;return
   }
   let short=false;const chips:HTMLElement[]=[],need=(text:string,type:string,lack:boolean)=>{short||=lack;chips.push(chip(text,type,lack))}
   if(kind==='set'){
@@ -104,7 +107,8 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
    if(o.miles)need(num(o.miles),'miles',lack.miles)
    if(o.wood)need('나무 '+s.wood+'/'+o.wood,'wood',lack.wood)
    o.stock.forEach((k,i)=>{if(k)need(crops[i]+' '+(s.stock[i]??0)+'/'+k,'crop',lack.stock[i]!)})
-  }else need(rubies(s)+'/'+petTrails[n]!.ruby,'ruby',rubies(s)<petTrails[n]!.ruby)
+  }else if(kind==='charm')need(num(charms[n as CharmId].price),'miles',s.miles<charms[n as CharmId].price)
+  else need(rubies(s)+'/'+petTrails[n]!.ruby,'ruby',rubies(s)<petTrails[n]!.ruby)
   cost.replaceChildren(...chips);deal.textContent='사기';deal.disabled=locked||short
  }
  deal.onclick=()=>{
@@ -113,13 +117,17 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   if(kind==='set'){
    if(rack.owned.includes(n)){const off=shopLook(ctx.family.current(pet))===n;message=ctx.family.wear(pet,off?undefined:n)?off?'원래 모습으로 돌아왔어.':petNames[pet]+', 정말 잘 어울려!':'지금은 갈아입힐 수 없어.'}
    else if(!buyPetClothes(s,n)){ctx.save();ctx.family.wear(pet,n);message='고마워! '+petNames[pet]+'한테 바로 입혀 줬어.'}
+  }else if(isCharm(n)){
+   const seat=caresFor(0,pet)&&ctx.family.pets().includes('boksul')?0:1,off=rack.jewels?.[pet]===n,had=rack.owned.includes(n)
+   if(!had&&!buyCharm(s,n)||!equipCharm(s,seat,pet,off?-1:n))message='지금은 걸 수 없어.'
+   else{ctx.save();ctx.family.refresh();message=off?'목걸이를 빼 뒀어.':petNames[pet]+' 목에서 반짝이네!'}
   }else if(rack.trails.includes(n)){usePetTrail(s,rack.trail===n?-1:n);ctx.save();ctx.family.refresh();message=rackOf(s).trail===n?'이제 걸을 때마다 나타날 거야.':'살짝 꺼 뒀어.'}
   else if(!buyPetTrail(s,n)){ctx.save();ctx.family.refresh();message='고마워! 밖에 나가서 같이 걸어 봐.'}
   paint()
  }
  for(const b of panel.querySelectorAll<HTMLButtonElement>('[data-tab]'))b.onclick=()=>{tab=Number(b.dataset.tab);pick=undefined;message=lines[visits%lines.length]!;paint()}
  get('[data-close]').onclick=()=>panel.close()
- panel.onclose=()=>{for(const m of models.values())m.dress('base')}
+ panel.onclose=()=>{for(const m of models.values()){m.dress('base');showPetCharm(m.root,undefined)}}
  panel.onkeydown=e=>{e.stopPropagation();if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()}
  return {open:()=>panel.open,show(n?:number,hello?:string){
   if(panel.open)return

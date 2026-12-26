@@ -1,0 +1,7 @@
+# Home and public aquariums
+- Each of the four authenticated roles has its own private home tank (capacity eight), stored inside that role's existing versioned profile. Deposit and retrieval move one held fish at a time, without increasing the catch total or reversing permanent public donations.
+- A wall display uses the existing fish meshes. The owner's room offers management; other occupants can only view. Cross-pair house doors expose an aquarium preview, not access to private interiors.
+- Online appearances are bounded species-only live peer snapshots. An offline or unavailable owner is shown as unavailable, not as an empty aquarium. This is not an authoritative permanent public read API.
+- The existing public museum, donated records, expansion recipes and geometry remain unchanged. Its current local journal display must not be mistaken for an authoritative four-player museum.
+- A future seaside public aquarium should add a separate shared, server-validated donation projection or atomic donation ledger, preserve existing personal donation flags without awarding the same donation twice, and confirm a collision-free coastal site before moving the existing exhibit. Never delete saved furniture, plots or fish to make room.
+- Verify actual four-device reconnect, owner and visitor routes, old save reload, mobile room layout and public museum preservation before production. No hosted migration or production writes in this pilot.

@@ -6,84 +6,20 @@ import {furnishings,furnitureBlocks,targetPiece,pieceKey,type RoomPiece} from '.
 import {advanceSnack,type SnackKind,type Snack} from '../world/snack.ts'
 import {tastingFocus} from './snack-motion.ts'
 import {snackTray} from './snack-tray.ts'
+import {seatRole} from './island-storage.ts'
+import type {personalAquariums} from './home-aquarium.ts'
 import {houseKey} from '../world/indoor-presence.ts'
-import {housePlan,roomNames,type HousePlan} from '../world/house-plan.ts'
+import {housePlan,roomNames} from '../world/house-plan.ts'
 import {roomLayout} from './room-layout.ts'
 import {roomEditor} from './room-editor.ts'
-import {pages,roomTarget,type RoomActivity} from '../world/room-activities.ts'
+import {pages,roomTarget} from '../world/room-activities.ts'
 import {roomActivities} from './room-activities.ts'
 import {lampPools,roomBackdrop,roomPhase} from './room-light.ts'
 import {showroomWindow} from './showroom-art.ts'
-
-const css=`
-#game:not(.indoors) .roomPlay,#game.decorating .roomPlay{display:none}
-#roomLeave{position:absolute;top:max(4vh,env(safe-area-inset-top));left:4vw;background:#16695e;color:#fff9ec}
-#roomAdvice{position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:45vw;background:#fffaea;color:#5f4636;box-shadow:0 3px 0 #d8c096;font-weight:700;text-align:center;padding:10px 18px;border-radius:16px;line-height:1.5;word-break:keep-all;pointer-events:none}
-#roomExtra{position:absolute;right:4vw;bottom:calc(6vh + 57px);background:#ffe19b;color:#684022}
-#roomControls{position:absolute;right:4vw;top:max(calc(4vh + 120px),calc(env(safe-area-inset-top) + 120px));display:flex;align-items:center;gap:6px}
-#roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:13px;color:#674529}
-#game.indoors .fieldActions{display:flex}
-@media(max-width:720px){
- #roomControls{top:max(calc(4vh + 168px),calc(env(safe-area-inset-top) + 168px))}
- #roomAdvice{top:max(calc(4vh + 55px),calc(env(safe-area-inset-top) + 55px));max-width:84vw;padding:8px 14px;font-size:13px}
- #game.indoors #leftHUD{top:max(calc(4vh + 122px),calc(env(safe-area-inset-top) + 122px))}
-}
-@media(max-height:500px) and (min-width:540px){
- #roomControls{top:calc(4vh + 104px)}
- #roomAdvice{top:3vh;max-width:43vw;font-size:12px;padding:7px 10px}
- #game.indoors #leftHUD{top:calc(4vh + 52px)}
- #game.indoors :is(#roomExtra,#roomLeave,#openRoomDecor,#use){font-size:12px;padding:9px 12px}
- #roomExtra{bottom:calc(6vh + 45px)}
-}
-`
-// The editor sees the full cutaway. Walking and activity shots use the same
-// perspective lens so changing focus moves the viewer through real space.
-export function roomCamera(camera:T.PerspectiveCamera){
- const eye=new T.Vector3(),aim=new T.Vector3(),look=new T.Vector3(),close=new T.Vector3()
- function overview(plan:HousePlan,aspect:number){
-  const a=.705,c=Math.cos(a),s=Math.sin(a)
-  const slope=Math.tan(camera.fov*Math.PI/360)
-  let distance=0
-  for(const y of [-2.35,2.35])for(const z of [-plan.depth/2,plan.depth/2]){
-   const offset=y*s+z*c
-   distance=Math.max(distance,offset+Math.max((plan.width/2+.48)/aspect,Math.abs(c*y-s*z)+.3)/slope)
-  }
-  camera.position.set(0,2+s*distance,c*distance)
-  camera.lookAt(0,2,0)
- }
- function follow(plan:HousePlan,p:T.Vector3,kind:RoomActivity|undefined,dt:number,snap=false,snack?:Snack){
-  const portrait=camera.aspect<1
-  const inset=portrait?Math.max(1.32,.55/camera.aspect):1.2
-  if(kind==='bed'){
-   aim.set(p.x,p.y+.39,p.z-.61)
-   eye.set(2.32,3.55,2.61).multiplyScalar(portrait?inset*.84:1).add(aim)
-  }else if(kind==='tea'){
-   aim.set(p.x-.068,.61,p.z+.17)
-   eye.set(-1.31,1.36,3.64).multiplyScalar(inset).add(aim)
-  }else if(kind==='books'){
-   aim.set(p.x+.056,1.075,p.z+.22)
-   eye.set(1.46,1.04,3.26).multiplyScalar(inset).add(aim)
-  }else{
-   const range=portrait?10.8:9+plan.depth*.29
-   aim.set(p.x*(portrait?.953:.66),.9,.65*p.z-.65)
-   eye.set(.77*p.x+.52,.9+range*.545,aim.z+range*.838)
-  }
-  if(snack){
-   const k=tastingFocus(snack.age)
-   close.set(p.x,1.12,p.z+.24)
-   aim.lerp(close,k)
-   close.x+=.47;close.y+=.57;close.z+=Math.max(3.25,2.52/camera.aspect)
-   eye.lerp(close,k)
-  }
-  const u=snap?1:1-Math.exp(-dt*(kind?6:8))
-  camera.position.lerp(eye,u)
-  look.lerp(aim,u)
-  camera.lookAt(look)
- }
- return {overview,follow}
-}
-
-export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean){
+import {css} from './room/style.ts'
+import {roomCamera} from './room/camera.ts'
+export {roomCamera} from './room/camera.ts'
+export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140)
  room.background=roomBackdrop()
  const view=roomCamera(camera)
@@ -130,7 +66,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  controls.onkeydown=e=>e.stopPropagation()
  audio.textContent='소리 끄기'
  audio.onclick=()=>{audio.textContent=muteRoom()?'소리 켜기':'소리 끄기';roomSound()}
- controls.append(rooms,audio)
+ controls.append(rooms,audio);if(aquariums)controls.append(aquariums.button)
  hud.append(leave,hint,extra,controls)
  const unlit=new Set<number>()
  let home=0,opened=false,page=0
@@ -234,7 +170,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  function switchRoom(index:number){
   if(!actor||editor.editing()||index<0||index>level)return
   reset();stopSnack();act.finish();play.clear()
-  layout?.root.removeFromParent()
+  layout?.root.removeFromParent();aquariums?.detach()
   const key=index?4+index:level
   layout=layouts.get(key)??roomLayout(housePlan(level,index))
   if(!layouts.has(key)){
@@ -245,6 +181,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   litHour=-1
   width=0;opened=false;starry=false;until=0
   room.add(layout.root,actor)
+  if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,seatRole(home))
   actor.position.set(0,0,layout.plan.entry)
   actor.rotation.y=Math.PI
   editor.enter(active(),home)
@@ -261,6 +198,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function exit(){
   if(!actor)return
+  aquariums?.detach()
   stopSnack();act.finish();play.clear()
   layout.animate(clock,1,false,true)
   button.hidden=true
@@ -293,7 +231,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function update(x:number,z:number,dt:number,elapsed=dt){
   frame()
-  clock+=dt
+  clock+=dt;aquariums?.tick(clock)
   layout.animate(clock,dt,opened,!unlit.has(home),starry&&!editing)
   play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
   const dark=!editing&&(night()||starry)

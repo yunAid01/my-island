@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {petTrails} from '../world/pet-clothes.ts'
+import type {CharmId} from '../world/pet-shop.ts'
+import {charmSample} from './pet-charm.ts'
 import {petModel} from './pet-model.ts'
 import {previewStage} from './preview-stage.ts'
 import {motif} from './season-motifs.ts'
@@ -25,6 +27,14 @@ export function petPictures(){
   outfit(n:number){
    const key='c'+n;let c=made.get(key)
    if(!c){const r=open();r.model.root.visible=true;r.model.dress(`shop-${n}`);r.model.move(.5,0,.04);r.stage.render(r.scene,r.camera);made.set(key,c=r.stage.snapshot(176));r.model.dress('base')}
+   return copy(c)
+  },
+  charm(n:CharmId){
+   const key='j'+n;let c=made.get(key)
+   if(!c){
+    const r=open(),g=charmSample(r.scene,n);r.model.root.visible=false;g.position.set(0,.78,1.2);g.scale.setScalar(3.4)
+    r.stage.render(r.scene,r.camera);made.set(key,c=r.stage.snapshot(176));g.removeFromParent();r.model.root.visible=true
+   }
    return copy(c)
   },
   trail(n:number){

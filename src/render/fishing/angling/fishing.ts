@@ -77,7 +77,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  let insect:number|undefined
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
- let castBait=0,castGear={rod:0,float:0,reel:0,line:0,rodId:'basic' as Rod,look:{...starterGear} as Gear}
+ let castBait=0,castGear={rod:0,precision:0,float:0,reel:0,line:0,rodId:'basic' as Rod,look:{...starterGear} as Gear}
  let carried:string|undefined,carriedNext=0
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  let challenge:FishingChallenge|null=null,candidate:typeof fish[number]|undefined,struck=-1
@@ -200,7 +200,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date().getUTCHours()+9)%24
    candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any')!
-   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line);onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
+   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision);onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
    return
   }
   const id=ctx.region(),port=harbor(id,ctx.seed())
@@ -233,7 +233,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!ctx.bait()){ctx.notice('미끼 사용을 저장하지 못했어. 다시 시도해 줘.');return}
   castBait=quality
   const equipped=equippedRod(ctx.inventory()),float=equippedTackle(ctx.inventory(),'float'),reel=equippedTackle(ctx.inventory(),'reel')
-  castGear={rod:equipped.window,float:float.bonus,reel:reel.bonus,line:equippedTackle(ctx.inventory(),'line').bonus,rodId:equipped.id,look:{...gearOf(ctx.inventory()),bait:quality}}
+  castGear={rod:equipped.window,precision:equipped.precision,float:float.bonus,reel:reel.bonus,line:equippedTackle(ctx.inventory(),'line').bonus,rodId:equipped.id,look:{...gearOf(ctx.inventory()),bait:quality}}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random(),castGear.rod+castGear.float)
   hud.classList.add('fishing')
@@ -307,5 +307,5 @@ export function fishing(scene:T.Scene,ctx:Context){
   arena.draw(renderer,actor,ctx.region(),t,t-challenge.start+entrance,castGear.look,fightState(challenge,t),sky)
   return true
  }
- return {screen,tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour},museum,quick,heldFish:log.held,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
+ return {screen,tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour},museum,quick,heldFish:log.held,book:log.book,saveBook:log.save,consumeFish:log.consume,openMarket:()=>log.show('catch'),travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>!!waterTarget(ctx.region(),ctx.seed(),player().position.x,player().position.z,player().rotation.y),press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
 }

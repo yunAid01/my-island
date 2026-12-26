@@ -93,11 +93,11 @@ def encode(label,collection):
 assets={name:encode(name,c) for name,c in sections.items()}
 file=here.parents[1]/'src/render'/('festive-data.ts' if winter else 'atelier-data.ts')
 if plaza:
-    file.with_name('plaza-data.ts').write_text('// Blender · tools/atelier/export.py --plaza\nexport const solstice='+json.dumps(assets,indent=1)+' as const\n',encoding='utf8')
+    write_grouped(file.with_name('plaza-data.ts'), assets, 'solstice', 3)
 elif garden:
-    file.with_name('meadow-data.ts').write_text('// Blender · tools/atelier/export.py --meadow\nexport const meadow='+json.dumps(assets,indent=1)+' as const\n',encoding='utf8')
+    write_grouped(file.with_name('meadow-data.ts'), assets, 'meadow', 2)
 elif winter:
-    file.write_text('// Blender · tools/atelier/export.py --festive\nexport const holiday='+json.dumps(assets,indent=1)+' as const\n')
+    write_grouped(file, assets, 'holiday', 1)
 else:
     if only:
         # Replace just the named parts; every other mesh keeps its committed bytes.

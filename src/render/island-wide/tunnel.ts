@@ -1,9 +1,13 @@
 import * as T from 'three'
 import {railAt} from '../../world/island-rail/line.ts'
 import {railLevel} from '../../world/home.ts'
-import {railTop} from '../../world/island-rail/seats.ts'
+import {carAt,railTop} from '../../world/island-rail/seats.ts'
+import {coachOffsets} from '../../world/island-rail/timetable.ts'
+import {inTunnel} from '../../world/island-rail/grade.ts'
 import {panes,railJoiner,turned} from '../island-rail/parts.ts'
 
+// The first coach is wholly under the hill, when the engine is at `distance`.
+export const coachInside=(distance:number)=>[-3,3].every(e=>inTunnel(carAt(distance+coachOffsets[1]+e).z))
 // The inside of the cliff, only drawn while someone rides through it: a brick
 // barrel with stone ribs, and a lamp on alternate sides.
 export function tunnelTube(from:number,to:number){
@@ -20,7 +24,7 @@ export function tunnelTube(from:number,to:number){
  // Dark earth behind the bricks, for a tall screen that looks over them.
  const earth=g.clone(),far=earth.getAttribute('position')
  for(let i=0,v=0;i<=steps;i++)for(let j=0;j<=ring;j++)far.setXYZ(v++,...point(from+(to-from)*i/steps,-.95+j/ring*(Math.PI+1.9),9))
- root.add(new T.Mesh(earth,new T.MeshBasicMaterial({color:0x3a261f})))
+ const behind=new T.Mesh(earth,new T.MeshBasicMaterial({color:0x3a261f}));behind.name='tunnel-earth';root.add(behind)
  for(let d=from+3,i=0;d<to-2;d+=6,i++){
   const p=railAt(d),s=i%2?1:-1
   k.within(p.x,railLevel(d),p.z,{ry:p.yaw},()=>{

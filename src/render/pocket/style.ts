@@ -84,6 +84,7 @@ export const pocketStyle=`
 #fishBook .harborBook{padding:12px 14px 14px;border-radius:24px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
 #fishBook .harborBook h3{margin:0;font-size:14px;color:#8a6f55}
 #fishBook .harborBook h3 b{float:right}
+ #fishBook summary{background:#f7eed6;border-radius:13px;min-height:44px;align-content:center}
 @media(max-width:720px){
  #fishBook{border-radius:42px}
  #fishBook .bagTop{padding:14px 20px 6px}

@@ -9,9 +9,9 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
  let petOutfits:PetOutfits={}
  let temporary=false
  // What the pet shop's sets lay over the looks above, and the paw trail.
- let petWear:PetWear={},petTrail=-1
+ let companionWear:PetWear={},companionTrail=-1
  function lay(wear:Readonly<Record<string,number>>,trail:number){
-  petWear=Object.fromEntries(Object.entries(wear).filter(([id])=>caresFor(role,id)));petTrail=trail
+  companionWear=Object.fromEntries(Object.entries(wear).filter(([id])=>caresFor(role,id)));companionTrail=trail
  }
  if(profile){
   if(profile.state.role===role){
@@ -28,13 +28,13 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
   }
  }catch{ /* Stay playable even when storage is blocked. */ }
 
- const current=(id:PetId)=>outfitFor({role,petOutfits,petWear},id)
+ const current=(id:PetId)=>outfitFor({role,petOutfits,companionWear},id)
  // Older clients can still read the two original looks. Never send them
  // an unknown boksul value, which would invalidate the whole walking pose.
  function packet(){
   const look=classicLook({role,petOutfits},'boksul')
   const boksul=role===1?undefined:look==='base'?'pajamas' as const:look==='sheep'?'sheep' as const:undefined
-  return {petOutfits,boksul,...(Object.keys(petWear).length?{petWear}:{}),...(petTrail>=0?{petTrail}:{})}
+  return {petOutfits,boksul,...(Object.keys(companionWear).length?{companionWear}:{}),...(companionTrail>=0?{companionTrail}:{})}
  }
  function choose(id:PetId,next:PetLook){
   if(!caresFor(role,id)||!isPetLook(next)||profile&&profile.state.role!==role)return false
@@ -51,5 +51,5 @@ export function petCloset(role:0|1,profile:Profile|null,store?:Store){
   }catch{temporary=true}
   return !temporary
  }
- return {current,choose,lay,trail:()=>petTrail,packet,temporary:()=>temporary}
+ return {current,choose,lay,trail:()=>companionTrail,packet,temporary:()=>temporary}
 }

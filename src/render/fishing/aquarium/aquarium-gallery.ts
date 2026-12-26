@@ -6,9 +6,8 @@ import {waterColumn,tunnel,reefGarden} from './aquarium-reef.ts'
 import {whaleShark} from './aquarium-whale.ts'
 import {oceanDecor} from './aquarium-decor.ts'
 import {group} from '../../toys.ts'
-
+import {extendOceanTunnel,wetHabitats} from './aquarium-habitats.ts'
 type Specimen=typeof fish[number]
-
 // Each pod follows its own course. Its swimmers share a single moving
 // specimen rig including its fins, gills, patterns and body deformation.
 function pod(scene:T.Scene,spec:Specimen,index:number){
@@ -53,6 +52,7 @@ function shoal(scene:T.Scene){
 export function oceanGallery(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.08,90)
  const glow=waterColumn(scene),arch=tunnel(scene),garden=reefGarden(scene)
+ extendOceanTunnel(arch);wetHabitats(scene)
  const decor=group(scene,0,0,-5.54)
  decor.name='ocean-decor'
  oceanDecor(decor)

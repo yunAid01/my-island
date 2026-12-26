@@ -1,6 +1,7 @@
 import type * as T from 'three'
 import {shopLook,type PetId,type PetLook,type WornLook} from '../world/pet-looks.ts'
 import {plazaDragon} from './plaza-dragon.ts'
+import type {petSparkles} from './pet-sparkle.ts'
 import {walker} from './walker.ts'
 
 export type PetRig={head:T.Group,body:T.Group,arms:readonly T.Object3D[]}
@@ -12,7 +13,8 @@ let waiting:(()=>void)[]=[]
 type ShopSet={name:string,picture:()=>HTMLCanvasElement}
 let sets:((n:number)=>ShopSet)|undefined
 export const shopSet=(n:number)=>sets?.(n)
-export function openSewingRoom(make:NonNullable<typeof sew>,catalogue?:typeof sets){sew=make;sets=catalogue;const now=waiting;waiting=[];for(const f of now)f()}
+let glitter:typeof petSparkles|undefined
+export function openSewingRoom(make:NonNullable<typeof sew>,catalogue?:typeof sets,trail?:typeof glitter){sew=make;sets=catalogue;glitter=trail;const now=waiting;waiting=[];for(const f of now)f()}
 
 // The fitting room and island use the very same rigs and costume mounts.
 export function petModel(scene:T.Scene,id:PetId){
@@ -27,6 +29,12 @@ export function petModel(scene:T.Scene,id:PetId){
   if(asked!==undefined)suit=sew!(rig,id,asked)
  }
  function dress(look:WornLook){asked=shopLook(look);classic(asked===undefined?look as PetLook:'base');fit()}
- const move=((t:number,...rest:[number,number])=>{step(t,...rest);suit?.tick(t)}) as typeof step
- return {...model,dress,move}
+ const move=((t:number,...rest:[number,number])=>{
+  step(t,...rest);suit?.tick(t)
+  if(paws>=0&&glitter){sparkles??=glitter(scene);sparkles.leave(paws,[model.root],rest[1])}
+  sparkles?.tick(rest[1])
+ }) as typeof step
+ // Friends' pets bring their own paw trail; the two island teams share one.
+ let paws=-1,sparkles:ReturnType<typeof petSparkles>|undefined
+ return {...model,dress,move,trail:(n:number)=>{paws=n}}
 }
