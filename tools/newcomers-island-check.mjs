@@ -53,6 +53,8 @@ try{
   await page.evaluate(()=>window.ready())
   const shot=name=>page.screenshot({path:'.local-only/newcomers-'+name+'-'+width+'.png'})
   const finish=async()=>{const said=[];for(let i=0;i<60&&await page.locator('#earTalk[open]').count();i++){const text=await page.locator('#earTalk p').textContent();if(said.at(-1)!==text)said.push(text);await page.locator('#earTalk .on').click()}return said}
+  // Their linked story opens first; small talk is a button at its end.
+  const smallTalk=async()=>{const talk=page.locator('#earTalk button',{hasText:'이야기 나누기'});for(let i=0;i<20&&!await talk.isVisible();i++){await page.locator('#earTalk .on').click();await page.waitForTimeout(60)}await talk.click()}
   for(const id of islands){
    await page.evaluate(id=>window.visit(id),id)
    const {s,members}=await page.evaluate(()=>window.meeting())
@@ -63,7 +65,7 @@ try{
    await page.evaluate(([i,turn])=>{window.step(20);window.shoot(i,Math.max(6.4,5.2/(innerWidth/innerHeight)),2.6,turn)},[members[0],id==='deep'||id==='amazon'?-1.35:1.35]);await shot(id)
    assert.ok((await finish()).length>=3)
    const told=[]
-   for(let i=0;i<2;i++){assert.match(await page.evaluate(()=>window.step(2)),/이야기 나누기/);await page.evaluate(()=>window.act());told.push((await finish()).join())}
+   for(let i=0;i<2;i++){assert.match(await page.evaluate(()=>window.step(2)),/이야기 (나누기|듣기)/);await page.evaluate(()=>window.act());await smallTalk();told.push((await finish()).join())}
    assert.notEqual(told[0],told[1])
   }
   assert.deepEqual(errors,[]);console.log('PASS '+width+' '+islands.join(' '));await page.close()

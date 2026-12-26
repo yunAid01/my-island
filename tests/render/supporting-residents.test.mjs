@@ -35,7 +35,10 @@ test('actual roaming supporters are lazy and each can be approached, spoken to, 
   assert.ok(root.children.filter(o=>o.visible&&o.name!=='').length<=6)
   let scene=null
   const chat={start:s=>{scene=s}}
-  const offer=supportingOffer(island,seed,p,undefined,()=>[],chat,()=>{},()=>true,80)
+  const ask=()=>supportingOffer(island,seed,p,undefined,()=>[],chat,()=>{},()=>true,80)
+  let offer=ask()
+  // A chat already under way is overheard once, then the story is there.
+  if(offer.overheard){assert.match(offer.label,/엿듣기/);offer.run();assert.ok(scene.lines.length>1);scene=null;offer=ask()}
   assert.ok(offer.label.includes(person.name))
   offer.run();assert.equal(scene.names[i+10],person.name)
   assert.deepEqual(scene.lines.map(l=>l.who),[i+10]);assert.equal(scene.lines[0].text,person.first)

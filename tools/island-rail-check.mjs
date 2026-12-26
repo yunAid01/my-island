@@ -14,6 +14,7 @@ let html=await readFile('web/index.html','utf8')
 for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
  const art=await readFile('web/'+file,'utf8');html=html.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
+html=html.replace('/*island-loader.js*/',await readFile('web/island-loader.js','utf8'))
 const hook=`window.railQA={time:0,place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},spot(){const p=players[active].root.position;return {x:p.x,y:p.y,z:p.z}},busy(){return railway.busy()}};renderer.setAnimationLoop(frame)`
 const contents=src.replace('renderer.setAnimationLoop(frame)',hook).replace('const sharedSeconds=islandSeconds(t,live?wallTime:undefined)','const sharedSeconds=window.railQA?.time??islandSeconds(t,live?wallTime:undefined)')
 assert.notEqual(contents,src)

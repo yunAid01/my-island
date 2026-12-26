@@ -8,7 +8,7 @@ const first=10
 export const crewVoice=(voice?:Voice):Voice|undefined=>voice&&voice.who>=first?{...voice,who:voice.who-first,members:voice.members.map(i=>i-first)}:undefined
 type Chat=ReturnType<typeof travelDialogue>
 type Meeting={members:readonly [number,number],cycle:number}
-export type Greet=(chat:Chat,t:number,reset:()=>void)=>{label:string,run:()=>void}
+export type Greet=(chat:Chat,t:number,reset:()=>void)=>{label:string,run:()=>void,overheard?:true}
 const heard=new Map<string,number>()
 export function greeting(id:Exclude<Region,'home'>,who:number,people:readonly string[],pair?:Meeting):Greet{
  const names=[...Array<string>(first).fill(''),...people],name=people[who]!,circle=`${id}+` as const
@@ -18,7 +18,7 @@ export function greeting(id:Exclude<Region,'home'>,who:number,people:readonly st
  }
  return (chat,t,reset)=>{
   const key=pair&&id+pair.members.join()
-  if(pair&&heard.get(key!)!==pair.cycle)return {label:pair.members.map(i=>people[i]).join(' · ')+' 대화 살짝 엿듣기',run:()=>{
+  if(pair&&heard.get(key!)!==pair.cycle)return {label:pair.members.map(i=>people[i]).join(' · ')+' 대화 살짝 엿듣기',overheard:true,run:()=>{
    const lines=groupTalk(circle,pair.members,pair.cycle,t)
    if(!lines.length)return single(chat,t,reset)
    heard.set(key!,pair.cycle)
