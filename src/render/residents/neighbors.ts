@@ -38,7 +38,7 @@ import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
 import {basins} from '../../world/basins.ts'
 import {friendDialogue,friendResidents} from '../../world/residents/roster/friend-residents.ts'
 import {friendResidentModel} from './visual/friend-resident-model.ts'
-import {sisterHere} from './sister/arrive.ts'
+import {newcomersHere} from './club/arrive.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
 
 function button(style:string,text:string,click:()=>void){
@@ -55,7 +55,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const occupied=new Set<number>()
  const available=(i:number)=>!occupied.has(i)
  const visitors=botta(scene,friendTown?undefined:friendship)
- const teaGarden=socialTable(scene),big=sisterHere(scene,reset,!friendTown)
+ const teaGarden=socialTable(scene),big=newcomersHere(scene,reset,!friendTown,(host,person)=>cottage.enter(host,person.name,person.id,person))
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
  const rods=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof angler>>()
  const recentHobbies=new Map<number,Hobby>()

@@ -7,7 +7,7 @@ import {mkdir,readFile} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {neighbors} from './src/render/residents/neighbors.ts'
- import {sisterReady} from './src/render/residents/sister/arrive.ts'
+ import {newcomersReady} from './src/render/residents/club/arrive.ts'
  import {neighborModel} from './src/render/residents/visual/neighbor-model.ts'
  import {sisterModel} from './src/render/residents/sister/model.ts'
  import {neighborProps} from './src/render/residents/visual/neighbor-props.ts'
@@ -21,7 +21,7 @@ const {outputFiles}=await build({stdin:{contents:`
   lens.position.set(0,2,innerWidth<500?36:14);lens.lookAt(0,1,0);gl.render(s,lens)}
  window.face=(talk,turn=-.05)=>{const s=stage(),m=sisterModel(s,sister);m.root.rotation.y=turn;for(let i=0;i<30;i++)m.animate(6+i*.03,0,false,talk);m.lean(1);lens.position.set(0,1.7,5.4);lens.lookAt(0,1.1,0);gl.render(s,lens)}
  const world=stage();let control,t,walked
- window.start=async()=>{await sisterReady();control=neighbors(world,null,(x,z,done)=>{walked=[x,z];done()},()=>undefined,()=>{})}
+ window.start=async()=>{await newcomersReady();control=neighbors(world,null,(x,z,done)=>{walked=[x,z];done()},()=>undefined,()=>{})}
  window.at=(i,plus=staying-10)=>{t=i*staying+plus;const s=sisterAt(t),p=new T.Vector3(s.x+1.7*Math.sin(s.yaw),0,s.z+1.7*Math.cos(s.yaw));let a;for(let k=0;k<60;k++){t+=.03;a=control.tick(t,p,true)}window.go=a?.run
   const q=sisterAt(t);lens.position.set(q.x+4*Math.sin(q.yaw+.5),2.4,q.z+4*Math.cos(q.yaw+.5));lens.lookAt(q.x,1.1,q.z);gl.render(world,lens);return a?.label}
  window.list=()=>control.show();window.walked=()=>walked;window.opened=()=>control.open()&&!!control.shot()

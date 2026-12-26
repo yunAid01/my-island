@@ -5,6 +5,7 @@ import {sister} from '../../world/residents/sister/day.ts'
 import {folkFor,islandFolk} from '../island-folk.ts'
 import {faceMaterial} from '../folk-materials.ts'
 import {familyModel,people} from '../residents/family/people.ts'
+import {clubFace,clubModel,members} from '../residents/club/model.ts'
 import {familyFace} from '../residents/family/ink.ts'
 import {sisterFace} from '../residents/sister/ink.ts'
 import {sisterModel} from '../residents/sister/model.ts'
@@ -22,6 +23,10 @@ function person(key:DrawnAvatar):Person{
   const m=sisterModel(stage,sister)
   return {head:m.head,body:m.body,face:mesh(m.head.getObjectByName('sister-face')),hair:mesh(m.head.getObjectByName('sister-hair')),
    faces:{open:sisterFace('calm'),shut:sisterFace('blink'),talk:sisterFace('speech')},color:m.sleeve}
+ }
+ if(key==='taeyoung'||key==='beomjin'){
+  const m=clubModel(stage,key)
+  return {head:m.head,body:m.body,face:mesh(m.head.getObjectByName('club-face')),faces:clubFace(key),color:members[key].build.sleeve??members[key].build.top}
  }
  let faces:Faces,color:number
  if(key==='park'||key==='seo'||key==='jjun'){

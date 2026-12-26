@@ -2,6 +2,7 @@ import type {Settlement} from './settlement.ts'
 import {districtLane} from './harbor-district.ts'
 import {squareBlocked,squareReserved} from './farming/produce-market.ts'
 import {clerkBlocked} from './residents/family/clerks.ts'
+import {clubBlocked,clubReserved} from './residents/club/homes.ts'
 import {flowerShopBlocked,flowerShopReserved} from './flower-shop.ts'
 import {stationReserved} from './city.ts'
 import {quayReserved} from './harbor-town/quay.ts'
@@ -28,9 +29,9 @@ export const town:Record<TownKey,Site>={
 export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
 export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
-export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
+export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
 export function townReserved(x:number,z:number,margin=0){
- return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||townKeys.some(k=>{const s=town[k],front=z-s.z;return Math.abs(x-s.x)<s.w+.5+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin})
+ return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||townKeys.some(k=>{const s=town[k],front=z-s.z;return Math.abs(x-s.x)<s.w+.5+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin})
 }
 export function nearTown(x:number,z:number){
  return townKeys.find(k=>{const s=town[k],front=z-s.z-s.d;return Math.abs(x-s.x)<Math.min(2,s.w-.2)&&front>=0&&front<2.1})

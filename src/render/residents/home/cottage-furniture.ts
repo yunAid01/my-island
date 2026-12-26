@@ -1,3 +1,4 @@
+import {clubDyes} from '../club/room-colors.ts'
 import * as T from 'three'
 import {group,box,oval,shape} from '../../toys.ts'
 import {carve} from '../../carvings.ts'
@@ -5,11 +6,10 @@ import {carve} from '../../carvings.ts'
 const oak=0x975334,maple=0xd99b61,cream=0xfff0cd,gold=0xffc64f,ink=0x32374b,leaf=0x46875e
 const palette=new Map<string,[number,number]>([
  ['kang',[0x2a886f,0xa3db9e]],['park-pup',[0xdb812c,0xffd775]],['min',[0xc53464,0xffacc5]],
- ['hyoseon',[0xdc518e,0xffadcc]],['hyerin',[0x78ab3e,0xc4eb81]]
+ ['hyoseon',[0xdc518e,0xffadcc]],['hyerin',[0x78ab3e,0xc4eb81]],...clubDyes
 ])
 const sizes={bed:[2.35,3.1],sofa:[2.85,1.3],tea:[1.6,1.1],plant:[1.05,1.05],shelf:[1.65,.85]} as const
-const clay=new T.CylinderGeometry(1,.78,1,20)
-const handle=new T.TorusGeometry(1,.22,7,18)
+const clay=new T.CylinderGeometry(1,.78,1,20),handle=new T.TorusGeometry(1,.22,7,18)
 const floor=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
 function softEdge(){
  const pixels=new Uint8Array(32*32*4)

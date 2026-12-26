@@ -23,7 +23,7 @@ test('saving up for new rooms survives a reload and an unaffordable upgrade char
 
 test('every drawn character can be selected; only Hyoseon and Hyerin own a seat',()=>{
  assert.deepEqual(avatars.slice(0,5),['hyoseon','hyerin','kyungmin','seoyoung','subin'])
- assert.equal(avatars.length,25);assert.equal(new Set(avatars).size,25)
+ assert.equal(avatars.length,27);assert.equal(new Set(avatars).size,27)
  assert.equal(cast.mainLook('seoyoung').name,'서영');assert.equal(cast.mainLook('subin').name,'수빈')
  for(const id of ['seoyoung','subin'])assert.equal(cast.mainRole(id),undefined)
  assert.equal(cast.mainLook('kyungmin').name,'경민')

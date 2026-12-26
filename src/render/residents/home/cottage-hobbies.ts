@@ -1,3 +1,4 @@
+import {clubHobby} from '../club/hobby.ts'
 import * as T from 'three'
 import {box,group,oval,shape} from '../../toys.ts'
 import {carve} from '../../carvings.ts'
@@ -5,8 +6,7 @@ import {carve} from '../../carvings.ts'
 const ivory=0xfff2ce,gold=0xffbf43,oak=0x925034,dark=0x3a2a32,honey=0xe69b4b
 const red=0xeb5648,green=0x23825c,mint=0x9ae6bd,sky=0x9ee6ef,navy=0x194660
 const rose=0xc02b63,pink=0xff9bb9,peach=0xffab70,sides=[-1,1]
-const shade=new T.CylinderGeometry(.55,1,1,24)
-const ring=new T.TorusGeometry(.57,.18,12,48)
+const shade=new T.CylinderGeometry(.55,1,1,24),ring=new T.TorusGeometry(.57,.18,12,48)
 const stripe=new T.TorusGeometry(.57,.19,12,8,.4)
 function named(parent:T.Group,name:string,x=0,y=0,z=0){
  const node=group(parent,x,y,z)
@@ -242,6 +242,6 @@ export function cottageHobby(root:T.Group,id:string):void{
   case 'park-pup':study(root);break
   case 'min':royal(root);break
   case 'hyoseon':seaside(root);break
-  case 'hyerin':paws(root);break
+  case 'hyerin':paws(root);break;case 'jinju':case 'taeyoung':case 'beomjin':clubHobby(root,id)
  }
 }

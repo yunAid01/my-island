@@ -9,7 +9,8 @@ const looks={
  seoyoung:{hint:'초록 체크',tint:'#d7f1d6'},subin:{hint:'청록 바지',tint:'#d3eff0'}
 } as const
 const family:readonly [Avatar,string,string,string][]=[['jinju','진주','능청스러운 언니','#ffe6d2'],
- ['park','박사장','농산물 시장','#e4efc6'],['seo','서여사','과수원 시장','#ffdcd6'],['jjun','쭌사장','수산시장','#d5e6f5']]
+ ['park','박사장','농산물 시장','#e4efc6'],['seo','서여사','과수원 시장','#ffdcd6'],['jjun','쭌사장','수산시장','#d5e6f5'],
+ ['taeyoung','태영','DKRC 부회장','#e6dcc8'],['beomjin','범진','DKRC 회장','#d3e6d9']]
 const isles:readonly [Extract<Region,'lava'|'ice'|'desert'|'amazon'>,string,string][]=[
  ['lava','용암섬','#ffdccf'],['ice','얼음섬','#d9ecfb'],['desert','사막섬','#fbe7bd'],['amazon','아마존섬','#d9f0cd']]
 export function avatarRoster(role:number):AvatarChoice[]{

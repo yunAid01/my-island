@@ -1,3 +1,4 @@
+import {clubRooms} from '../club/room-colors.ts'
 import * as T from 'three'
 import {group,box,oval,shape,batch} from '../../toys.ts'
 import {carve} from '../../carvings.ts'
@@ -9,12 +10,11 @@ const palettes={
  'park-pup':{wall:0xffe8b7,cloth:0xd37c32,edge:0x893d31,yarn:0xfac65e,sky:0x6b6198},
  min:       {wall:0xffd9db,cloth:0xc73b67,edge:0x852650,yarn:0xff9ca0,sky:0x835888},
  hyoseon:   {wall:0xffd8e6,cloth:0xf2679b,edge:0x923d62,yarn:0xffa7c0,sky:0xb56299},
- hyerin:    {wall:0xe7f7bd,cloth:0x96cf48,edge:0x48744c,yarn:0xcdeb8a,sky:0x5b9ca2}
+ hyerin:    {wall:0xe7f7bd,cloth:0x96cf48,edge:0x48744c,yarn:0xcdeb8a,sky:0x5b9ca2},...clubRooms
 } as const
 type Palette=typeof palettes[keyof typeof palettes]
 const cream=0xfff2d0,wood=0x985232,oak=0xc47c4a,gold=0xffbf55
-const halves=[-1,1]
-const plane=new T.PlaneGeometry(1,1)
+const halves=[-1,1],plane=new T.PlaneGeometry(1,1)
 const rugs=new Map<Palette,T.MeshStandardMaterial>()
 
 // A single soft floor contact along the three walls also works on devices

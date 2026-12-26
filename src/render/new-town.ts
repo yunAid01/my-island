@@ -22,6 +22,7 @@ import {aquariumRoom,type AquariumLink} from './harbor-town/aquarium-room.ts'
 import {grandStation} from './grand-station/index.ts'
 import {flowerCottage} from './flowers/flower-shop.ts'
 import {familyClerks} from './residents/family/clerks.ts'
+import {clubHouses} from './residents/club/houses.ts'
 import {marketSquare} from './market-square/index.ts'
 import {harborTown} from './harbor-town/index.ts'
 import {wideIsland} from './island-wide/index.ts'
@@ -46,7 +47,7 @@ export function newTown(ctx:Context){
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
- const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage]
+ const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses]
  let station:ReturnType<typeof grandStation>|undefined
  let digging:ReturnType<typeof mining>|undefined
  const figures=keepers.map(k=>{const s=town[k.key],x=s.x+k.dx,z=s.z+k.dz,at=group(ctx.home,x/span,(ground('home',0,x,z)??0)/rise+k.y/rise,z/span);at.scale.set(1/span,1/rise,1/span);at.name='shop-keeper-'+k.key;return {...k,x,z,at,figure:undefined as ReturnType<typeof animalFigure>|undefined}})
