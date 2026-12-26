@@ -1,10 +1,11 @@
 import * as T from 'three'
-import {lightsUp,poolMap} from '../nightfall.ts'
+import {poolMap} from '../nightfall.ts'
+import {duskLevel} from '../window-glow.ts'
 
 // The lamp of the lighthouse. Its light is thickest at the glass, melts away
 // over the water and has no edge, so it reads as mist catching the light.
 const long=30
-function shaft(near:number,far:number,strength:number,night:{value:number}){
+function shaft(near:number,far:number,strength:number,night:{readonly value:number}){
  const form=new T.CylinderGeometry(near,far,long,40,1,true).translate(0,-long/2,0).rotateX(-Math.PI/2)
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   uniforms:{night,strength:{value:strength},tint:{value:new T.Color(0xffdf9a)},core:{value:new T.Color(0xfff6dc)}},
@@ -18,14 +19,14 @@ function shaft(near:number,far:number,strength:number,night:{value:number}){
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`})
- return new T.Mesh(form,lightsUp(m,{uniform:night}))
+ return new T.Mesh(form,m)
 }
 function halo(size:number,color:number,day:number,night:number){
- const s=new T.Sprite(lightsUp(new T.SpriteMaterial({map:poolMap(),color,transparent:true,opacity:day,depthWrite:false,blending:T.AdditiveBlending,fog:false}),{opacity:[day,night]}))
- s.scale.setScalar(size);return s
+ const s=new T.Sprite(new T.SpriteMaterial({map:poolMap(),color,transparent:true,opacity:day,depthWrite:false,blending:T.AdditiveBlending,fog:false}))
+ s.scale.setScalar(size);s.onBeforeRender=()=>{s.material.opacity=day+(night-day)*duskLevel.value};return s
 }
 export function seaBeam(){
- const g=new T.Group(),night={value:0},turning=new T.Group()
+ const g=new T.Group(),night=duskLevel,turning=new T.Group()
  for(const back of [0,Math.PI])for(const [near,far,strength] of [[.3,2.9,.5],[.16,1.2,.6]] as const){
   const ray=shaft(near,far,strength,night);ray.rotation.y=back;turning.add(ray)
  }

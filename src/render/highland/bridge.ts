@@ -6,12 +6,13 @@ import {atelierMesh} from '../atelier.ts'
 import {lamps} from '../grand-station/kit.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {poolMaterial} from '../nightfall.ts'
+import {duskLevel} from '../window-glow.ts'
 import {batch,group} from '../toys.ts'
 
 // A stone bridge on three tall arches walks out over the water to the light.
 const pale=0xeadfca,warm=0xd9c9ad,deep=0xbfae95,cap=0xfff6e4,red=0xd8332f,iron=0x4c5a66,brass=0xeab54c
 const {from,to,half,z}=crossing,long=to-from,L=highlandLevel,feet=-9,bays=3
-const glow=poolMaterial(0xffc46b,.55)
+const glow=poolMaterial(0xffc46b,0)
 const y=(x:number)=>L+archY(x)
 function arches(k:Joiner){
  const side=new T.Shape(),wide=half+.42,bay=long/bays,r=bay/2-1.15,spring=.6,tall=4.7
@@ -75,7 +76,7 @@ export function seaBridge(home:T.Object3D){
  }
  lamps(root,0xffd489,bulbs,.085,.6,3)
  // Pools of light on the stones below each lamp.
- for(const [x,,w] of spots){const pool=new T.Mesh(new T.PlaneGeometry(4.6,4.6).rotateX(-Math.PI/2),glow);pool.position.set(x,y(x)+.06,w+(w>z?-1.1:1.1));pool.scale.z=.62;root.add(pool)}
+ for(const [x,,w] of spots){const pool=new T.Mesh(new T.PlaneGeometry(4.6,4.6).rotateX(-Math.PI/2),glow);pool.position.set(x,y(x)+.06,w+(w>z?-1.1:1.1));pool.scale.z=.62;pool.onBeforeRender=()=>{glow.opacity=.55*duskLevel.value};root.add(pool)}
  // White pickets round the rock, open to the bridge, with sea pinks inside.
  const n=30,garden=group(root)
  for(let i=0;i<n;i++){const a=-Math.PI/2+.3+i/(n-1)*(Math.PI*2-.6),b=a+(Math.PI*2-.6)/(n-1),R=islet-.5,u=tower.x+R*Math.sin(a),v=tower.z+R*Math.cos(a)

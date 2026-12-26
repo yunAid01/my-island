@@ -6,6 +6,7 @@ import {group} from '../toys.ts'
 import {rise,span} from '../../world/harbor.ts'
 import {gullLetter} from './letter.ts'
 import {restAtSea,type Actor} from './rest.ts'
+import {seascape} from './seascape.ts'
 import {postGull} from './gull.ts'
 
 type Spot={x:number,z:number}
@@ -14,8 +15,8 @@ type Trip={players:readonly Actor[],active:number,live:boolean,peer:Pose|null,fr
 const floor=highlandLevel+tower.height,arrival=2.6,again=32
 export function seaHaven(home:T.Object3D,mail:Mail){
  const air=group(home);air.scale.set(1/span,1/rise,1/span)
- const gull=postGull(air),paper=gullLetter(mail),eye=new T.Vector3(),aim=new T.Vector3()
- let seat:number|undefined,began=0,last=0,next=0,mix=0,now=0
+ const gull=postGull(air),view=seascape(air),paper=gullLetter(mail),eye=new T.Vector3(),aim=new T.Vector3()
+ let seat:number|undefined,began=0,last=0,next=0,mix=0,now=0,look=2
  function stand(){if(seat===undefined)return;seat=undefined;gull.leave();leave=true}
  let leave=false
  return {
@@ -43,12 +44,14 @@ export function seaHaven(home:T.Object3D,mail:Mail){
    if(live&&peer)players.forEach((a,i)=>{if(i!==active)restAtSea(a,t)})
    gull.tick(t,dt)
    mix=seat===undefined?0:Math.min(1,(t-began)/1.5)
+   view(t,mix,look)
   },
   // Over the shoulder and out to the horizon.
   frame(lens:T.Camera){
    if(seat===undefined||!(lens instanceof T.PerspectiveCamera))return
-   const s=seaSeats[seat]!,a=Math.sin(s.yaw),b=Math.cos(s.yaw),tall=lens.aspect<1,far=tall?5.3:4.5,side=tall?.9:2.1,w=mix*mix*(3-2*mix)
-   eye.set(s.x-a*far-b*side,floor+(tall?3:2.65),s.z-b*far+a*side);aim.set(s.x+a*6,floor+.2,s.z+b*6)
+   const s=seaSeats[seat]!,a=Math.sin(s.yaw),b=Math.cos(s.yaw),tall=lens.aspect<1,far=tall?6.6:5.9,side=tall?1.1:2.7,w=mix*mix*(3-2*mix)
+   eye.set(s.x-a*far-b*side,floor+(tall?3.2:2.7),s.z-b*far+a*side);aim.set(s.x+a*6,floor+(tall?1.5:1.9),s.z+b*6)
+   look=Math.atan2(aim.x-eye.x,aim.z-eye.z)
    const turn=lens.quaternion.clone();lens.position.lerp(eye,w);lens.lookAt(aim);lens.quaternion.copy(turn.slerp(lens.quaternion,w))
   }
  }
