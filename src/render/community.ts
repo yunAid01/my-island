@@ -7,6 +7,8 @@ import {islandFolk} from './island-folk.ts'
 import type {Act} from './folk-acts.ts'
 import {angler} from './folk-rod.ts'
 import {murmurs} from './residents/dialogue/murmur.ts'
+import {arrivals} from './residents/newcomers/arrive.ts'
+import type {Greet} from './residents/newcomers/greeting.ts'
 import {islandLife,type Moment} from '../world/island-life.ts'
 import {travelWalk} from './travel-walk.ts'
 import {islandCalendar} from '../world/life-calendar.js'
@@ -23,7 +25,7 @@ import {settle,foundation} from '../world/community.ts'
 import {pond} from '../world/waters.ts'
 import {type Region} from '../world/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
-export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind']}
+export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind'],greet?:Greet}
 export let local:Local|undefined
 export const company:{voice?:()=>Voice|undefined}={}
 import {doing} from './travel-doing.ts'
@@ -78,15 +80,14 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  houses.add(spills)
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
- const whisper=air&&murmurs(air)
+ const whisper=air&&murmurs(air),newcomers=air&&id!=='home'?arrivals(air,id,seed):undefined
  const walkers=residents.map(()=>({x:0,z:0,path:[] as {x:number,z:number}[],off:false,patience:0}))
  let last=-1
  return (t:number,player?:T.Vector3)=>{
   const dt=t-last
   last=t
   if(player)local=undefined
-  let range=3.15
-  let indicator='',nearest=6
+  let range=3.15,indicator='',nearest=6
   const voice=daily&&player?company.voice?.():undefined,hearers:T.Vector3[]=[]
   const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(Date.now())?.night
   const live=daily&&travelWalk(walkers,daily,t,last,dt,night,voice||undefined,player)
@@ -140,6 +141,9 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     indicator=neighbor?p.name+'  ·  '+(now?doing[now.kind](now.friend===undefined?'':residents[now.friend]!.name):clueFor(id,i)?.line??'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }
   })
+  const guest=newcomers?.(t,night,voice||undefined,player)
+  if(guest&&guest.dist<range)local=guest.local
+  if(guest&&guest.dist<nearest)indicator=guest.line
   whisper?.(t,player?hearers.filter(h=>Math.hypot(h.x-player.x,h.z-player.z)<30):[])
   return indicator
  }

@@ -2,6 +2,7 @@ import type {Remark} from './residents/dialogue/resident-chatter.ts'
 import {homeCaught,homeClosers,homeGossip,homeMoments,homeReplies,homeStories} from './residents/dialogue/home-talk.ts'
 import {homeScenes} from './residents/dialogue/home-scenes.ts'
 import {isleTalk,toElder,type IsleBook} from './isle-talk.ts'
+import {newTalk} from './residents/newcomers/talk/index.ts'
 import {bottaTalk,type BottaBook,type Topic} from './botta-talk.ts'
 import type {Region} from './terrain.ts'
 
@@ -10,8 +11,10 @@ import type {Region} from './terrain.ts'
 // and a parting line. Whatever was heard lately is left out, so the same talk
 // only returns after everything else has had its turn.
 export type Moment={hour:'morning'|'day'|'sunset'|'night',season:'봄'|'여름'|'가을'|'겨울',weekend:boolean,storm?:boolean,again?:boolean,news?:{kind:'travel'|'fish'|'harvest'|'monster',island?:string}}
-// 보따 live on the main island but keep a book of their own.
-export type Circle=Region|'botta'
+// 보따 live on the main island but keep a book of their own, and so do the
+// newcomers of every travel island ('lava+').
+type Isle=Exclude<Region,'home'>
+export type Circle=Region|'botta'|`${Isle}+`
 export type Memory={heard:string[]}
 const moods={'*':'laugh','~':'shy','_':'gloom','^':'shine'} as const
 export function readScene(scene:string):Remark[]{
@@ -52,8 +55,8 @@ function small(id:Circle,who:number,now:Moment,memory:Memory,random:()=>number,a
  const lines=id==='home'?homeMoments[kind]![who]!:bookOf(id).moments[kind as keyof typeof isleTalk.lava.moments][who]!
  return pick(lines,id+'.m.'+kind+who+'.',memory,random).replace('{섬}',place)
 }
-const bookOf=(id:Exclude<Circle,'home'>):BottaBook|IsleBook=>id==='botta'?bottaTalk:isleTalk[id]
-const elderOf=(id:Circle)=>id==='botta'?undefined:toElder[id]
+const bookOf=(id:Exclude<Circle,'home'>):BottaBook|IsleBook=>id==='botta'?bottaTalk:id.endsWith('+')?newTalk[id.slice(0,-1) as Isle]:isleTalk[id as Isle]
+const elderOf=(id:Circle)=>toElder[id as Region]
 const reply=(id:Circle,who:number,to:number,memory:Memory,random:()=>number)=>elderOf(id)?.elder===to&&elderOf(id)!.lines[who]||pick(id==='home'?homeReplies[who]!:bookOf(id).replies[who]!,id+'.r.'+who+'.',memory,random)
 const noticed=(id:Circle,who:number,memory:Memory,random:()=>number)=>pick(id==='home'?homeCaught[who]!:bookOf(id).caught[who]!,id+'.x.'+who+'.',memory,random)
 

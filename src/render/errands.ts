@@ -63,6 +63,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
+  if(npc.greet)return npc.greet(chat,t,reset)
   if(npc.index<4){
    const who=ids.indexOf(id)*10+npc.index
    const clue=clueFor(id,npc.index)
