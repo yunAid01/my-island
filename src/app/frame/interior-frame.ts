@@ -4,6 +4,7 @@ import {chosenRare} from '../../world/rare-weapons.ts'
 import type {Tool} from '../../world/equipment.ts'
 import type {connect} from '../../render/live.ts'
 import type {avatarChoices} from '../../render/player-avatar.ts'
+import type {haircuts} from '../../render/hair-cut.ts'
 import type {tailorMenu} from '../../render/tailor-menu.ts'
 import type {petTeams} from '../../render/pet-teams.ts'
 import type {yardVisitors} from '../../render/yard-visitors.ts'
@@ -21,7 +22,7 @@ import type {newTown} from '../../render/new-town.ts'
 import type {laterRoom} from '../later-room.ts'
 type InteriorContext={
  renderer:T.WebGLRenderer,role:number,players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],
- live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,tailor:ReturnType<typeof tailorMenu>,
+ live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,hairs:ReturnType<typeof haircuts>,tailor:ReturnType<typeof tailorMenu>,
  companions:ReturnType<typeof petTeams>,school:ReturnType<typeof yardVisitors>,profile:Profile|null,
  studio:ReturnType<typeof workshop>,company:ReturnType<typeof roommates>,indoorHud:HTMLElement,
  residents:ReturnType<typeof neighbors>,gearShop:WalkInShops,room:ReturnType<typeof interior>,
@@ -30,11 +31,11 @@ type InteriorContext={
 }
 
 // Interior scenes share an authenticated pose publication and roommate view.
-export function interiorFrame({renderer,role,players,live,choices,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery}:InteriorContext){
+export function interiorFrame({renderer,role,players,live,choices,hairs,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery}:InteriorContext){
  return function frame(active:0|1,t:number,dt:number,elapsed:number){
   function syncRoom(view:IndoorView,work?:{action:string,age:number}){
    if(!live)return
-   live.update({role,avatar:choices.get(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view),...work})
+   live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),yard:profile?.state.yard,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),...companions.packet(active),...school.packet(active),...indoorPose(view),...work})
    const seats=company.draw(view,live.others(),t,dt,role)
    if(indoorHud.dataset.roomKey!==view.key)indoorHud.dataset.roomKey=view.key
    if(indoorHud.dataset.roommates!==seats)indoorHud.dataset.roommates=seats

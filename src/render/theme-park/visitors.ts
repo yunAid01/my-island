@@ -4,6 +4,7 @@ import type {Pose} from '../../world/pair.ts'
 import type {parkWalker} from '../../world/park-walker.ts'
 import {parkPeople} from '../park-scale.ts'
 import {applyAvatar} from '../player-avatar.ts'
+import {lookOf} from '../../world/hair.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {advanceSnack} from '../../world/snack.ts'
 import {allocateParkPets,petParkIdentity,petParkSite,type PetVisitor} from '../../world/park-pet-play.ts'
@@ -28,7 +29,7 @@ export function remoteVisitors({world,actor,riders,peers,now,mode,walkers,peerCl
    other.root.position.set(pose.x,.045,pose.z)
    other.root.rotation.set(0,pose.yaw,0)
    other.root.scale.setScalar(parkPeople)
-   applyAvatar(other.root,p.avatar)
+   applyAvatar(other.root,lookOf(p))
    dressPlayer(other.root,p.wearing,p.hat)
    other.animate(peerClock,pose.step>.001?1:0,p.wave,pose.step)
    other.snack(advanceSnack(p.snack,pose.age))

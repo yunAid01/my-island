@@ -1,87 +1,38 @@
 import {cityClear,cityStep} from './city.ts'
-import {cityRoads,cityBounds} from './city-district.ts'
+import {bumps} from './city-props.ts'
+import {driveRide,gravity,parked,still,type RidePose} from './city-physics.ts'
+import {bodyCircles,cityRides,rideSpec,type RideId} from './city-rides.ts'
+import {CityJobs} from './city-jobs.ts'
+import {lineClear,policeRoute} from './city-route.ts'
 
 type Point={x:number,z:number}
-export type CityToyCar='mint'|'police'|'tank'
-export type CityCarPose=Point&{id:CityToyCar,yaw:number}
-export const cityToyCars=[
- {id:'mint',name:'민트 꼬마차',x:-7,z:-24,yaw:Math.PI/2,speed:9.2},
- {id:'police',name:'별빛 순찰차',x:7,z:-16,yaw:-Math.PI/2,speed:11.3},
- {id:'tank',name:'폭신 장난감 탱크',x:7,z:10,yaw:Math.PI/2,speed:7.8}
-] as const
-export const policeHome={x:7,z:-13.1}
+export const policeHome={x:12.3,z:-27}
 export const toyCrates=[{x:-15,z:-20},{x:11,z:14},{x:-11,z:14},{x:0,z:28}] as const
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v))
 const stepTime=(t:number)=>Number.isFinite(t)?clamp(t,0,.05):0
 const maxStars=5
-export function cityDriveArea(x:number,z:number){
- if(x<=cityBounds.minX+1||x>=cityBounds.maxX-1)return false
- const bay=cityToyCars.some(p=>Math.abs(x-p.x)<3.1&&Math.abs(z-p.z)<3.3)
- const a=Math.abs(z-cityRoads.avenue)<cityRoads.half,s=Math.abs(z-cityRoads.street)<2,
-  spine=Math.abs(x-cityRoads.spine)<cityRoads.half&&z>=cityRoads.avenue-2.9&&z<38
- return (a||s||spine||bay)&&cityClear(x,z)
-}
-
-// The model footprint and its rotated corners use the same road/building test.
-export function cityCarClear(x:number,z:number,yaw:number){
- if(![x,z,yaw].every(Number.isFinite)||!cityDriveArea(x,z))return false
- const c=Math.cos(yaw),s=Math.sin(yaw)
- return [-.84,.84].every(u=>[-1.43,1.43].every(v=>cityDriveArea(x+c*u+s*v,z-s*u+c*v)))
-}
-
-const grid=2,columns=61,rows=45,origin={x:-60,z:-37}
-const gridPoint=(id:number)=>({x:origin.x+id%columns*grid,z:origin.z+Math.floor(id/columns)*grid})
-const gridId=(x:number,z:number)=>x>=0&&x<columns&&z>=0&&z<rows?z*columns+x:-1
-const walkable=Array.from({length:columns*rows},(_,id)=>{const p=gridPoint(id);return cityClear(p.x,p.z)})
-function nearestGrid(p:Point){
- const cx=Math.round((p.x-origin.x)/grid),cz=Math.round((p.z-origin.z)/grid)
- let best=-1,d=Infinity
- for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-  const id=gridId(cx+i,cz+j);if(id<0||!walkable[id])continue
-  const q=gridPoint(id),dist=gap(p,q);if(dist<d&&lineClear(p,q)){d=dist;best=id}
- }
- return best
-}
-function lineClear(a:Point,b:Point){
- const n=Math.max(1,Math.ceil(gap(a,b)/.6))
- for(let i=1;i<=n;i++)if(!cityClear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
- return true
-}
-// One small walkable grid, used at most twice per second. No physics engine.
-function policeRoute(from:Point,to:Point):Point[]{
- if(lineClear(from,to))return [to]
- const start=nearestGrid(from),end=nearestGrid(to);if(start<0||end<0)return []
- const prev=new Int32Array(walkable.length).fill(-1),queue=[start];prev[start]=start
- for(let head=0;head<queue.length&&prev[end]===-1;head++){
-  const id=queue[head]!,x=id%columns,z=Math.floor(id/columns),a=gridPoint(id)
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]] as const){
-   const n=gridId(x+dx,z+dz)
-   if(n<0||!walkable[n]||prev[n]!==-1||!lineClear(a,gridPoint(n)))continue
-   prev[n]=id;queue.push(n)
-  }
- }
- if(prev[end]===-1)return []
- const path:Point[]=[];let i=end
- while(i!==start){path.push(gridPoint(i));i=prev[i]!}
- path.push(gridPoint(start));path.reverse();path.push(to);return path
-}
+const welcome='마음에 드는 차에 다가가면 탈 수 있어요. 다치거나 잃는 것은 없어요.'
 
 export class CityPlay{
- readonly cars:CityCarPose[]=cityToyCars.map(({id,x,z,yaw})=>({id,x,z,yaw}))
- police={...policeHome};policeYaw=Math.PI
+ readonly cars:RidePose[]=cityRides.map(parked)
+ readonly jobs=new CityJobs()
+ readonly sirens=new Set<RideId>()
+ police={...policeHome};policeYaw=0
  readonly boxes=toyCrates.map(p=>({...p,broken:0}))
- riding:CityToyCar|undefined;stars=0;quiet=0;stun=0;bonk=0;clock=0;captured=false
- message='차 타기 · 놀이터 규칙: 다치거나 잃는 것은 없어요.'
+ riding:RideId|undefined;stars=0;quiet=0;stun=0;bonk=0;clock=0;captured=false
+ message=welcome
  private route:Point[]=[];private routeIn=0;private caughtIn=0
  reset(){
-  cityToyCars.forEach((p,i)=>Object.assign(this.cars[i]!,p));this.police={...policeHome};this.policeYaw=Math.PI
+  cityRides.forEach((p,i)=>Object.assign(this.cars[i]!,parked(p)));this.sirens.clear();this.jobs.reset()
+  this.police={...policeHome};this.policeYaw=0
   for(const b of this.boxes)b.broken=0
-  this.riding=undefined;this.stars=this.quiet=this.stun=this.bonk=this.clock=this.routeIn=this.caughtIn=0;this.captured=false;this.route=[]
-  this.message='차 타기 · 놀이터 규칙: 다치거나 잃는 것은 없어요.'
+  this.riding=undefined;this.leaving=false;this.stars=this.quiet=this.stun=this.bonk=this.clock=this.routeIn=this.caughtIn=0;this.captured=false;this.route=[]
+  this.message=welcome
  }
  car(){return this.cars.find(c=>c.id===this.riding)}
- nearCar(p:Point){return this.cars.filter(c=>gap(p,c)<2.7&&lineClear(p,c)).sort((a,b)=>gap(p,a)-gap(p,b))[0]}
+ private side(p:Point,c:RidePose){return Math.min(...bodyCircles(c,rideSpec(c.id).kind).map(b=>gap(p,b)-b.r))}
+ nearCar(p:Point){return this.cars.filter(c=>this.side(p,c)<1.7&&lineClear(p,c)).sort((a,b)=>this.side(p,a)-this.side(p,b))[0]}
  canBonk(p:Point){return !this.riding&&this.stun<=0&&this.bonk<=0&&gap(p,this.police)<2.65&&lineClear(p,this.police)}
  private heat(n:number){this.stars=clamp(this.stars+n,0,maxStars);this.quiet=0;this.routeIn=0}
  bonkPolice(p:Point){
@@ -89,47 +40,80 @@ export class CityPlay{
   this.stun=2.35;this.bonk=.72;this.heat(1);this.message='뿅! 순찰대장이 별을 빙빙 돌려요. 장난 별 +1'
   return true
  }
- private footClear(p:Point,except?:CityToyCar){return cityClear(p.x,p.z)&&!this.cars.some(c=>c.id!==except&&gap(p,c)<1.65)}
+ private solid(p:Point,except?:RideId){return !cityClear(p.x,p.z)||bumps(p.x,p.z,.32)||this.cars.some(c=>c.id!==except&&this.side(p,c)<.3)}
+ // Feet push off the ground too: a run is reached, and stopped, within what
+ // shoes can grip, and a wall takes the speed away.
+ private stride={x:0,z:0}
+ leaving=false
+ halt(){this.stride={x:0,z:0}}
  walk(p:Point,dx:number,dz:number,dt:number){
-  const n=cityStep(p,dx,dz,dt),x=this.footClear({x:n.x,z:p.z})?n.x:p.x
-  return {x,z:this.footClear({x,z:n.z})?n.z:p.z}
+  const to=this.pace(p,dx,dz,dt),t=stepTime(dt)
+  if(t)this.stride={x:(to.x-p.x)/t/5.6,z:(to.z-p.z)/t/5.6}
+  return to
+ }
+ private pace(p:Point,wx:number,wz:number,dt:number){
+  const s=this.stride,k=Math.max(1,Math.hypot(wx,wz)),a=wx/k-s.x,b=wz/k-s.z,most=gravity*1.1/5.6*stepTime(dt),f=Math.min(1,most/(Math.hypot(a,b)||1)),dx=s.x+a*f,dz=s.z+b*f
+  const n=cityStep(p,dx,dz,dt)
+  // Something already on top of a visitor lets them walk out of it.
+  if(this.solid(p))return n
+  const x=this.solid({x:n.x,z:p.z})?p.x:n.x
+  return {x,z:this.solid({x,z:n.z})?p.z:n.z}
  }
  enter(p:Point){
   if(this.riding)return
   const c=this.nearCar(p);if(!c)return
-  this.riding=c.id;this.heat(c.id==='police'?2:1)
-  this.message=c.id==='police'?'순찰차를 몰래 탔어! 장난 별 +2':'꼬마차를 탔어! 장난 별 +1'
+  this.riding=c.id;this.leaving=false;this.halt();Object.assign(c,still)
+  this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' 옆 단추로 일을 시작해요.')
   return {x:c.x,z:c.z}
  }
  exit(){
   const c=this.car();if(!c)return
-  for(const d of [Math.PI/2,-Math.PI/2,Math.PI,0]){
-   const p={x:c.x+2.1*Math.sin(c.yaw+d),z:c.z+2.1*Math.cos(c.yaw+d)}
-   if(!this.footClear(p,c.id)||!lineClear(c,p))continue
-   this.riding=undefined;this.message='안전하게 내렸어요. 멀리 산책하면 별이 사라져요.';return p
+  // Nobody steps out of a moving car: it brakes first, then the door opens.
+  if(c.y>.3||c.air||Math.abs(c.speed)>1){this.leaving=true;this.message='차를 세우고 내릴게요.';return}
+  this.leaving=false
+  const {kind}=rideSpec(c.id)
+  for(const reach of [1.3,2.2])for(const body of bodyCircles(c,kind))for(const d of [Math.PI/2,-Math.PI/2,Math.PI,0]){
+   const l=body.r+reach-.4,p={x:body.x+l*Math.sin(c.yaw+d),z:body.z+l*Math.cos(c.yaw+d)}
+   if(this.solid(p)||!lineClear(c,p))continue
+   this.riding=undefined;Object.assign(c,still);this.message='안전하게 내렸어요. 다른 차도 타 볼까요?';return p
   }
  }
- drive(dx:number,dz:number,dt:number,traffic:readonly Point[]=[]){
+ siren(){
+  if(!this.riding||!rideSpec(this.riding).siren)return false
+  if(!this.sirens.delete(this.riding))this.sirens.add(this.riding)
+  return true
+ }
+ work(){
+  const {jobs}=this
+  if(jobs.job){jobs.stop();this.message='일을 마쳤어요. 천천히 드라이브해요.'}
+  else if(this.riding){jobs.start(this.riding,this.car()!);this.message=jobs.note;if(rideSpec(this.riding).siren)this.sirens.add(this.riding)}
+ }
+ drive(dx:number,dz:number,dt:number,others:readonly (Point&{r?:number})[]=[]){
   const car=this.car();if(!car)return
-  const n=Math.hypot(dx,dz);if(!Number.isFinite(n)||n<.01)return {x:car.x,z:car.z}
-  const yaw=Math.atan2(dx,dz),speed=cityToyCars.find(c=>c.id===car.id)!.speed*stepTime(dt)/Math.max(1,n)
-  const can=(p:Point,a:number)=>cityCarClear(p.x,p.z,a)&&!this.cars.some(c=>c!==car&&gap(p,c)<2.35)&&!traffic.some(c=>gap(p,c)<2.05)
-  const next={x:car.x+dx*speed,z:car.z+dz*speed}
-  if(can(next,yaw)){car.x=next.x;car.z=next.z;car.yaw=yaw}
+  const around=[...others.map(o=>({...o,r:o.r??.4})),...this.cars.flatMap(c=>c===car?[]:bodyCircles(c,rideSpec(c.id).kind))]
+  const at=driveRide(car,this.leaving?0:dx,this.leaving?0:dz,stepTime(dt),around)
   // Toy crates are bits of scenery, not buildings or people. They pop back.
   if(car.id==='tank')for(const b of this.boxes)if(!b.broken&&gap(b,car)<2.1){b.broken=12;this.heat(1);this.message='퐁! 종이 모형 건물이 색종이로 흩어졌어요. 장난 별 +1'}
-  return {x:car.x,z:car.z}
+  return at
  }
  tick(p:Point,dt:number){
   if(this.captured)return
-  const t=stepTime(dt);this.clock+=t;this.stun=Math.max(0,this.stun-t);this.bonk=Math.max(0,this.bonk-t)
+  const t=stepTime(dt),car=this.car(),note=this.jobs.note;this.clock+=t;
+  this.jobs.tick(car??p,this.riding,Math.abs(car?.speed??0),t)
+  if(this.jobs.note!==note)this.message=this.jobs.note
+  this.stun=Math.max(0,this.stun-t);this.bonk=Math.max(0,this.bonk-t)
   for(const b of this.boxes)b.broken=Math.max(0,b.broken-t)
   const d=gap(p,this.police)
   if(this.stars){
    if(d>12&&this.stun<=0){this.quiet+=t;if(this.quiet>=7){this.stars--;this.quiet=0;this.message=this.stars?'한 별이 사라졌어요. 조금만 더!':'별 0! 순찰대장도 다시 산책해요.';this.routeIn=0}}
    else this.quiet=0
    this.caughtIn=d<1.6&&this.stun<=0?this.caughtIn+t:0
-   if(this.caughtIn>=.85){this.captured=true;this.message='잡았다! 꾸익역행 열차로 돌아가요. 물건과 기록은 그대로!';return}
+   if(this.caughtIn>=.85){
+    // Five full stars is the grand prank: a train ride home. Otherwise the
+    // chief tickles the stars away and the visit simply goes on.
+    this.captured=this.stars>=maxStars;this.stars=this.quiet=this.caughtIn=0
+    this.message=this.captured?'잡았다! 꾸익역행 열차로 돌아가요. 물건과 기록은 그대로!':'잡았다! 간질간질 벌칙 끝. 장난 별이 모두 사라졌어요.';return
+   }
   }
   if(this.stun>0)return
   const goal=this.stars?p:policeHome

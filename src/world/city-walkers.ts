@@ -9,7 +9,7 @@ import {walkAt,crosswalks,type Crosswalk} from './city-signals.ts'
 const {hypot,atan2,floor}=Math
 const {avenue,street,spine,half}=cityRoads
 // Sidewalk centre lines.
-const aS=avenue+half+1.3,aN=avenue-half-.75,sW=spine-half-1.2,sE=spine+half+1.2,tN=street-2-1.2,tS=street+2+1.2
+const aS=avenue+half+1.3,aN=avenue-half-1.6,sW=spine-half-1.2,sE=spine+half+1.2,tN=street-2-1.2,tS=street+2+1.2
 const cross=(x:number,z:number)=>crosswalks.find(c=>Math.abs(c.x-x)<.01&&Math.abs(c.z-z)<.01)!
 type Leg=readonly [x:number,z:number,crossing?:Crosswalk]
 // A point list; a third entry marks the leg that ends at that point as a crossing.

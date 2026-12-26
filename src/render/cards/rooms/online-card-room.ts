@@ -1,4 +1,4 @@
-import {onlineModes,onlineNames,onlineSeats,type OnlineView,type OnlineCommand,type OnlineMode} from '../../../world/cards/rooms/online-cards.ts'
+import {onlineModes,onlineNames,onlineSeats,type OnlineView,type OnlineCommand,type OnlineMode} from '../../../world/cards/rooms/online-cards.ts';import {lookOf} from '../../../world/hair.ts'
 import {blackjackValue,cardText,cardRank,pokerLabel,suitText,validMeld,type Card,type Suit} from '../../../world/cards/rules/standard-cards.ts'
 import type {CardGesture} from '../../../world/cards/deck/card-gesture.ts'
 import type {Pose} from '../../../world/pair.ts'
@@ -139,7 +139,7 @@ export function onlineCardRoom(token:string,role:number){
   const seats:TableSeat[]=others.map((i,k)=>{
    const member=r.members[i]!,peer=peers.find(p=>p.role===member),t=fresh[k]
    return {who:{kind:'player',role:member},name:player(i),note:g.handCounts[i]+'장'+(g.kind==='hwatu'?' · '+scoreGostop(g.captured[i]!).total+'점'+(g.go[i]?' · 고 '+g.go[i]:''):g.kind==='joker'?' · 짝 '+g.pairs[i]+'개':''),active:!g.finished&&g.turn===i,
-    lift:t?.lift??[],mix:seenMix(k,t?.mix??seen[k]?.mix),offer:g.kind==='joker'&&mine,...(peer?{clothes:{avatar:peer.avatar,wearing:peer.wearing,hat:peer.hat}}:{})}
+    lift:t?.lift??[],mix:seenMix(k,t?.mix??seen[k]?.mix),offer:g.kind==='joker'&&mine,...(peer?{clothes:{avatar:lookOf(peer),wearing:peer.wearing,hat:peer.hat}}:{})}
   })
   if(g.kind==='standard'&&g.mode==='blackjack')seats.push({who:{kind:'host'},name:'조다현',note:'딜러'+(g.finished?' · '+blackjackValue(g.dealer)+'점':''),active:false,empty:true})
   frame.say(g.finished?(g.winner===null?'무승부!':g.winner===r.seat?'내가 이겼어요!':player(g.winner)+' 승리!'):mine?'내 차례예요!':player(g.turn)+' 차례예요',note,mine)
@@ -156,7 +156,7 @@ export function onlineCardRoom(token:string,role:number){
  const suitOrder=(k:string)=>'SHDCJ'.indexOf(k[0]!)*20+Number(k.slice(1))
  const mixes:number[]=[]
  const seenMix=(k:number,v:number|undefined)=>mixes[k]=v??mixes[k]??0
- const watched=()=>JSON.stringify(owners.map(m=>{const t=gesture(m),p=peers.find(q=>q.role===m);return [t?.lift,t?.mix,t?.order,t?.rev,p?.avatar,p?.wearing,p?.hat]}))
+ const watched=()=>JSON.stringify(owners.map(m=>{const t=gesture(m),p=peers.find(q=>q.role===m);return [t?.lift,t?.mix,t?.order,t?.rev,lookOf(p),p?.wearing,p?.hat]}))
  function close(){clearTimeout(timer);clearTable();dialog.close()}
  dialog.querySelector<HTMLButtonElement>('[data-close]')!.onclick=close
  dialog.oncancel=e=>{e.preventDefault();close()};dialog.onkeydown=e=>e.stopPropagation()
