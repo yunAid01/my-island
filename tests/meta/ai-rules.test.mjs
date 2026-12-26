@@ -1,3 +1,4 @@
+import {browserParts} from '../../tools/check-parts.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
@@ -37,8 +38,9 @@ test('CI runs every browser part and verify fails unless all of them passed',()=
  const ci=read('.github/workflows/island.yml').replaceAll('\r\n','\n'),check=read('tools/check.mjs')
  const job=name=>ci.split(/\n(?= {2}[\w-]+:\n)/).find(part=>part.startsWith('  '+name+':\n'))
  const parts=[...job('browser').match(/part: \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
- assert.deepEqual(parts,['together','1280','390'])
- for(const part of parts)assert.ok(check.includes(`'${part}'`),part)
+ assert.deepEqual(parts,browserParts)
+ for(const part of ['shows','together'])assert.ok(check.includes(`'${part}'`),part)
+ assert.ok(check.includes("part===String(w)")&&check.includes("part===w+'-village'"))
  assert.ok(job('browser').includes('node tools/check.mjs ${{ matrix.part }}'))
  // A skipped or cancelled part must turn verify red, so it always runs and looks.
  assert.match(job('verify'),/if: always\(\)\n\s+needs: \[rules, browser\]/)

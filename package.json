@@ -17,7 +17,7 @@
     "build": "node tools/build.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:render && npm run build",
     "verify:ai": "node tools/verify-ai.mjs",
-    "verify:browser": "npm run verify && node tools/check.mjs",
+    "verify:browser": "npm run verify && node tools/check-all.mjs",
     "verify:visual": "npm run build && node tools/visual-review.mjs",
     "verify:work": "npm run build && node tools/work-direction-check.mjs",
     "verify:park": "node tools/park-social-check.mjs"

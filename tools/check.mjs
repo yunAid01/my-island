@@ -1,5 +1,5 @@
 import {pinMenu} from './pinned-menu.mjs'
-import {checkNewActivities} from './island-fun-check.mjs'
+import {checkVillageTour} from './village-tour-check.mjs'
 import {checkYard} from './yard-check.mjs'
 import {capture} from './motion-capture.mjs'
 import {chromium} from 'playwright'
@@ -13,8 +13,9 @@ import {expectResidentLine,changeNeighborOutfit} from './check-resident-dialogue
 import assert from 'node:assert/strict'
 import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
-const part=process.argv[2] // none runs everything; CI runs the three parts side by side
-assert.ok([undefined,'together','1280','390'].includes(part),'Unknown part '+part)
+import {browserParts} from './check-parts.mjs'
+const part=process.argv[2],port=4173+Math.max(0,browserParts.indexOf(part)) // no part runs all in turn
+assert.ok(!part||browserParts.includes(part),'Unknown part '+part)
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 // Replace only the database transport. No cloud keys or real player data in CI.
@@ -56,7 +57,7 @@ const server=createServer(async(req,res)=>{
  }
  res.setHeader('Content-Type','text/html')
  res.end(await readFile('dist/index.html'))
-}).listen(4173,'127.0.0.1')
+}).listen(port,'127.0.0.1')
 async function enterIsland(page,role){
  await page.fill('#pass',process.env.ISLAND_PASS)
  await page.click('#login button[type=submit]')
@@ -65,19 +66,26 @@ async function enterIsland(page,role){
 }
 const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 try{
+ if(!part||part==='shows')await shows()
  if(!part||part==='together')await together()
- for(const [w,h] of [[1280,800],[390,844]])if(!part||part===String(w))await alone(w,h)
+ for(const [w,h] of [[1280,800],[390,844]]){
+  if(!part||part===String(w))await alone(w,h)
+  if(!part||part===w+'-village')await village(w,h)
+ }
 }finally{await browser.close();server.close()}
-async function together(){
+async function shows(){
  await (await import('./fair-check.mjs')).checkFair(browser)
  const portals=await import('./portal-check.mjs')
  await portals.checkVoyage(browser)
  await portals.checkPortal(browser)
  await (await import('./ride-check.mjs')).checkRides(browser,true)
- await capture(browser);await capture(browser,true)
+ await capture(browser)
+ await capture(browser,true)
+}
+async function together(){
  const clients=await Promise.all([0,1].map(async role=>{
   const page=await browser.newPage({viewport:{width:480,height:680}})
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('http://127.0.0.1:'+port+'/')
   if(role)await page.evaluate(home=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify(home)),{...settlement(null),can:true})
   await enterIsland(page,String(role))
   return page
@@ -267,7 +275,7 @@ async function together(){
   assert.equal(saves.get(0)?.state.spot.zone,'ice')
   const phone=await browser.newPage({viewport:{width:390,height:844}})
   try{
-   await phone.goto('http://127.0.0.1:4173/')
+   await phone.goto('http://127.0.0.1:'+port+'/')
    await enterIsland(phone,'0')
    await phone.waitForSelector('#game:visible',{timeout:60000})
    assert.equal(await phone.innerText('#place'),'얼음섬')
@@ -287,12 +295,26 @@ async function together(){
   }finally{await phone.close()}
  }finally{await Promise.all(clients.map(p=>p.close()))}
 }
-async function alone(width,height){
+async function open(width,height){
   const page=await browser.newPage({viewport:{width,height}})
   const errors=[]
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   page.on('pageerror',err=>errors.push(err.message))
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('http://127.0.0.1:'+port+'/')
+  return {page,errors}
+}
+async function village(width,height){
+  const {page,errors}=await open(width,height)
+  await enterIsland(page,'-1')
+  await page.waitForSelector('#game',{timeout:60000})
+  await page.click('#switch')
+  assert.match(await page.innerText('#switch'),/박꾸익/)
+  await checkVillageTour(page,width)
+  assert.deepEqual(errors,[])
+  await page.close()
+}
+async function alone(width,height){
+  const {page,errors}=await open(width,height)
   await page.waitForSelector('#arrival-art')
   await page.screenshot({path:'screen-winter-'+width+'.jpg'})
   await enterIsland(page,'-1')
@@ -574,55 +596,6 @@ async function alone(width,height){
    assert.equal(await page.isVisible('#switch'),true)
   }else await page.press('#back','Enter')
   assert.match(await page.innerText('#switch'),/박꾸익/)
-  console.log('mailboxes',width)
-  await page.click('#openPost')
-  await page.click('#mailDirections [data-to=partner]')
-  await page.waitForSelector('#postOffice textarea',{timeout:60000})
-  await page.fill('#postOffice textarea','오늘은 유치원에서 같이 놀자!')
-  await page.screenshot({path:'screen-stationery-'+width+'.jpg'})
-  await page.click('#postOffice .save')
-  await page.waitForSelector('#postOffice',{state:'hidden'})
-  await page.click('#switch')
-  await page.click('#openPost')
-  await page.click('#mailDirections [data-to=mine]')
-  await page.waitForSelector('#postOffice .envelope',{timeout:60000})
-  await page.click('#postOffice .envelope')
-  assert.equal(await page.innerText('#postOffice .words'),'오늘은 유치원에서 같이 놀자!')
-  await page.click('#postOffice .closePost')
-  console.log('nursery',width)
-  await page.click('#openIsleMap')
-  await page.click('#isleMap [data-walk=nursery]')
-  await page.waitForSelector('#use:has-text("복슬이 유치원")',{timeout:60000})
-  await page.click('#use')
-  await page.click('#nurseryMenu [data-pet-id=boksul]')
-  await page.waitForSelector('#nurseryMenu [data-pet-id=boksul][data-enrolled=true]')
-  await page.screenshot({path:'screen-nursery-'+width+'.jpg'})
-  await page.click('#nurseryMenu [data-watch='+ (width===390?'sled':'ball') +']')
-  await page.waitForSelector('#use:has-text("구경 마치기")')
-  await page.waitForTimeout(850)
-  await page.screenshot({path:'screen-yard-play-'+width+'.jpg'})
-  await checkNewActivities(page,width)
-  await page.click('#play')
-  await page.click('#visitFurniture')
-  await page.waitForSelector('#game.shop-open',{timeout:90000})
-  await page.keyboard.down('ArrowUp')
-  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowUp')}
-  await page.click('#use')
-  const store=page.locator('#highStreet[open]')
-  await store.waitFor({timeout:90000})
-  const shelf=store.getByRole('combobox')
-  assert.equal(await shelf.locator('option').count(),37)
-  for(const index of [0,8,11,15,18,20,21,28,31,36]){
-   await shelf.selectOption(String(index))
-   assert.equal(await shelf.inputValue(),String(index))
-   await store.getByRole('button',{name:'돌려 보기'}).click()
-   if(index===8||index===15||index===20||index===28)
-    await page.screenshot({path:'screen-furniture-'+index+'-'+width+'.jpg'})
-  }
-  await store.getByRole('button',{name:'마을 소품'}).click()
-  assert.ok(await shelf.locator('option').count()>0)
-  await store.getByRole('button',{name:'닫기'}).click()
-  await page.click('#shopExit')
   assert.deepEqual(errors,[])
   await page.close()
 }
