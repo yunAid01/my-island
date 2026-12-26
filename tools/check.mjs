@@ -9,7 +9,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {perform,settlement} from '../src/world/settlement.ts'
-import {expectResidentLine,changeNeighborOutfit} from './check-resident-dialogue.mjs'
+import {greetAgain,expectResidentLine,changeNeighborOutfit} from './check-resident-dialogue.mjs'
 import assert from 'node:assert/strict'
 import {payFare} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
@@ -349,9 +349,7 @@ async function alone(width,height){
   await page.waitForTimeout(750)
   await page.screenshot({path:'screen-neighbor-'+width+'.jpg'})
   await page.click('#neighborPanel .letter')
-  await page.waitForSelector('#use:has-text("경민 · 인사하기")')
-  await page.click('#use')
-  await page.waitForSelector('#neighborPanel[open] #neighborName:text-is("경민")')
+  await greetAgain(page,'kang','경민')
   assert.equal(await page.innerText('#neighborPanel .letter'),'부탁 확인')
   assert.equal(await page.getByRole('button',{name:'부탁 받기',exact:true}).count(),0)
   await page.keyboard.press('Escape')
