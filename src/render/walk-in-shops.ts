@@ -28,9 +28,9 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  function prompts(){
   if(!actor||!key)return
   const room=interior(key),p=actor.position
-  near=nearestStand(key,p.x,p.z)
-  leaving=!near&&atDoor(key,p.x,p.z)
-  useButton.hidden=!near&&!leaving||!!snack
+  leaving=atDoor(key,p.x,p.z)
+  near=leaving?undefined:nearestStand(key,p.x,p.z)
+  useButton.hidden=!!snack
   const label='Space · '+(near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
@@ -61,8 +61,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  exitButton.onclick=exit
  function use(){
   if(!actor||!key||snack||talking())return
-  if(leaving){exit();return}
-  if(!near)return
+  if(leaving||!near){exit();return}
   // Turn to what you are asking about before the shop answers.
   const p=actor.position,s=near
   actor.rotation.y=Math.atan2(s.x-p.x,T.MathUtils.clamp(p.z,s.z-s.d,s.z+s.d)-p.z||(s.z-p.z)*.01)

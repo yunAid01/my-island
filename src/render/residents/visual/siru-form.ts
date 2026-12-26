@@ -11,15 +11,15 @@ const head=melt(.09,skull,ears)
 const tail=curl([[.05,-.1,.05],[.12,.06,-.06],[.27,.17,-.12],[.32,.36,-.12],[.17,.5,-.11],[-.01,.44,-.1],[-.03,.29,-.1],[.09,.24,-.1]],[.08,.125,.145,.15,.14,.12,.1,.07])
 const fluff=(x:number,y:number,z:number)=>.5+.5*Math.sin(x*9+y*13)*Math.sin(z*11-y*7)
 export const siruForms={
- head:():Piece[]=>[
-  {form:head,paint:(x,y,z)=>mix(mix(honey,deep,Math.max(0,y-.1)*.9),0xf6b468,.25*fluff(x,y,z)+Math.max(0,-y)*.5),cell:.045},
+ head:(covered=false):Piece[]=>{const form=covered?skull:head;return [
+  {form,paint:(x,y,z)=>mix(mix(honey,deep,Math.max(0,y-.1)*.9),0xf6b468,.25*fluff(x,y,z)+Math.max(0,-y)*.5),cell:.045},
   // Cream runs from the muzzle over both cheeks, up beside the nose and into two brow dots.
-  patch(head,melt(.12,both(ball(.3,-.2,.2,.29,.2,.4,.28)),ball(0,-.2,.4,.24,.2,.3)),cream,.012,.036),
-  patch(head,both(ball(.185,.2,.42,.062,.045,.12,.35)),cream,.011,.028),
-  patch(head,both(ball(.335,.375,.09,.1,.125,.1,-.4)),inner,.012,.032),
-  patch(head,both(ball(.35,-.115,.34,.085,.052,.2)),0xffab9c,.034,.034),nose(0,-.055,.515,.058,.042,ink),smile(-.165,.535,.07,0x6e3b2c),
+  patch(form,melt(.12,both(ball(.3,-.2,.2,.29,.2,.4,.28)),ball(0,-.2,.4,.24,.2,.3)),cream,.012,.036),
+  patch(form,both(ball(.185,.2,.42,.062,.045,.12,.35)),cream,.011,.028),
+  ...(covered?[]:[patch(form,both(ball(.335,.375,.09,.1,.125,.1,-.4)),inner,.012,.032)]),
+  patch(form,both(ball(.35,-.115,.34,.085,.052,.2)),0xffab9c,.034,.034),nose(0,-.055,.515,.058,.042,ink),smile(-.165,.535,.07,0x6e3b2c),
   {form:ball(0,-.2,.506,.044,.046,.034),paint:0xf58a92,cell:.018}
- ],
+ ]},
  eyes:():Piece[]=>[
   {form:both(ball(.205,0,.398,.078,.095,.052)),paint:ink,cell:.026},
   {form:melt(.001,ball(-.23,.036,.443,.029,.033,.016),ball(.18,.036,.443,.029,.033,.016)),paint:0xffffff,cell:.014},

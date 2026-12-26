@@ -3,6 +3,8 @@ import {group,shape} from './toys.ts'
 import {finishMesh} from './finishes.ts'
 import {bunnyEar} from './bunny-ear.ts'
 import {petForms} from './pet-forms.ts'
+import type {Kind} from './portrait.ts'
+import {pupBodyFit,pupHeadFit} from './pet-head-fit.ts'
 import {travelHat,travelTie,travelTrim} from './pet-travel.ts'
 
 const cream=0xfff5d3
@@ -110,7 +112,7 @@ export function coatTrim(body:T.Group,style:Style,dragon=true){
  return travelTrim(body,style,dragon)
 }
 
-export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
+export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number,kind:Kind='pajamas'){
  const {coat:curl,color}=suitForms(style)
  const {hoodMesh,ears}=bonnet(head,style)
  const fluffy=style==='sheep'
@@ -139,5 +141,8 @@ export function fleece(head:T.Group,body:T.Group,style:Style,pawColor:number){
   pieces.push(arm)
   return arm
  })
+ // Refit the shared hood and romper to the original sculpt.
+ const skull=pupHeadFit(kind),torso=pupBodyFit(kind)
+ for(const part of pieces){const fit=part.parent===head?skull:torso;part.scale.multiply(fit);part.position.multiply(fit)}
  return {pieces,ears,arms,style}
 }

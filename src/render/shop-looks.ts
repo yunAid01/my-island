@@ -8,5 +8,6 @@ export const looks:Record<CoreShop,RoomLook>={
  supplies:{floor:'board',floorColors:[0xd0a673,0xdab17f,0xc79b68],wall:0xf6ecc9,panel:0x86ab72,trim:0x80583a,rug:[0xfff2d0,0xd98b5a,0xf0b97c],back:0x4d5d4c},
  garage:{floor:'slab',floorColors:[0xb9bcb8,0xc3c5c0,0xb0b4b1],wall:0xe6e3d6,panel:0x5b8d9c,trim:0x4a5a63,back:0x3e4a50,windows:[-6.2,6.4]},
  boats:{floor:'board',floorColors:[0xc6a27a,0xd0ad86,0xbb966e],wall:0xeef3ea,panel:0x4f9db0,trim:0xf7f1de,back:0x39606e},
+ flowers:{floor:'board',floorColors:[0xe0c29a,0xe8cfab],wall:0xffeee0,panel:0x8cbb9d,trim:0xa77c55,back:0x546755,rug:[0xffe0d8,0xe6a0b0,0xf7c1cc],windows:[-3.1,3.1]},
  market:{floor:'tile',floorColors:[0xdfeaea,0xa9cbd4],wall:0xf4f2e4,panel:0x3f7ea3,trim:0x2f5f80,back:0x33505f,windows:[-3.6,3.6]}
 }

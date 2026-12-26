@@ -15,7 +15,7 @@ function put(parent:T.Group,shape:T.BufferGeometry,finish:T.Material,name:string
  return m
 }
 function limb(root:T.Group,body:T.Group,spec:Neighbor,side:number){
- const arm=group(body,.205*side,.815,0),hand=group(arm,.03*side,-.215,.02),leg=group(root,side*.105,.421,0)
+ const arm=group(body,.205*1.65*side,.815,0),hand=group(arm,.03*side,-.215,.02),leg=group(root,side*.105,.421,0)
  const puff=sculpture(),fore=sculpture(),l=sculpture(),s=sculpture()
  // A short puffed sleeve with a square cuff over a thin arm.
  puff.rings(spec.top,[[-.115,.07,.082,.035*side],[-.1,.09,.1,.035*side],[-.03,.1,.108,.022*side],[.035,.075,.09,0],[.058,.03,.04,-.02*side]],16,.85)
@@ -43,9 +43,9 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
  s.rings(spec.top,[[.455,.193,.152],[.47,.2,.158],[.6,.182,.15],[.75,.203,.155],[.835,.195,.145],[.878,.13,.11],[.885,.07,.07]],20,.86)
  s.bead(skin,0,.862,.075,.102,.082,.075)
  s.rings(spec.bottom,[[.36,.2,.15],[.42,.212,.16],[.475,.186,.148]],20,.86)
- s.mesh(body,'sister-outfit')
+ s.mesh(body,'sister-outfit').scale.set(1.75,1,1.65)
  const right=limb(root,body,spec,-1),left=limb(root,body,spec,1),pair=[right,left]
- const stance=neighborStance({root,body,head,pair,seed:2.3,prop:'',hair,face,open,blink,speech})
+ const stance=neighborStance({root,body,head,pair,sturdy:true,seed:2.3,prop:'',hair,face,open,blink,speech})
  // The yellow twinkle beside her head.
  const twinkle=put(body,new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xffee3c,emissive:0xffd400,emissiveIntensity:.35,roughness:.6}),'sister-twinkle')
  twinkle.position.set(-.86,2.02,.1);twinkle.castShadow=false
@@ -60,7 +60,7 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
    arm.rotation.x+=(.95-arm.rotation.x)*k;arm.rotation.z+=(-.32*side-arm.rotation.z)*k
    if(side<0){sole.position.x+=.03*k;sole.position.y+=.075*k;sole.position.z-=.15*k;sole.rotation.x=.75*k}
    else{sole.position.x-=.05*k;sole.position.z+=.02*k}
-   line.set(sole.position.x-leg.position.x,sole.position.y+.113-leg.position.y,sole.position.z-leg.position.z)
+   line.set(sole.position.x-leg.position.x,sole.position.y+.168-leg.position.y,sole.position.z-leg.position.z)
    leg.scale.y=line.length()/.308
    leg.quaternion.setFromUnitVectors(down,line.normalize())
   }

@@ -7,6 +7,8 @@ import {understudies} from '../../../../src/world/residents/couple/presence.ts'
 import {coupleAt,coupleStay,coupleStops} from '../../../../src/world/residents/couple/days.ts'
 import {coupleLines,coupleTalk} from '../../../../src/world/residents/couple/talk.ts'
 import {excursionPass} from '../../../../src/world/residents/life/resident-ground.ts'
+import {residentCanRest} from '../../../../src/world/residents/life/resident-rail.ts'
+import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
 import {friendHomes,clubDoor} from '../../../../src/world/residents/club/homes.ts'
 import {ground} from '../../../../src/world/journey.ts'
 import {jetty} from '../../../../src/world/homestead/harbor-green.ts'
@@ -36,6 +38,10 @@ for(const id of ['jiwon','yejin'])test(id+' keeps to open ground beside the othe
   const now=coupleAt(id,t)
   assert.ok(Math.hypot(now.x-before.x,now.z-before.z)<.5,'jump at '+t)
   assert.ok(excursionPass(now.x,now.z),'blocked at '+t)
+  if(!residentCanRest(now.x,now.z)){
+   assert.ok(['walk','run'].includes(now.kind),'resting on railway at '+t)
+   setRailClock(t);assert.ok(!trainBlocks(now.x,now.z),'crossing under the train at '+t)
+  }
   if(!now.speed)stayed.add(now.stop)
   before=now
  }

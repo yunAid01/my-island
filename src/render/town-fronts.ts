@@ -10,6 +10,7 @@ import {wallSign} from './shop-room.ts'
 import {aquariumFront} from './harbor-town/aquarium-front.ts'
 import {turned,snow,coin,gold,windowFrame,wood,glass,dark,pickHead,disc} from './town-fronts/parts.ts'
 import {mine} from './town-fronts/mine.ts'
+import {exchangeRear} from './town-fronts/exchange-rear.ts'
 export {oreCart} from './town-fronts/mine.ts'
 export {pickHead,coin,gem} from './town-fronts/parts.ts'
 function exchange(site:T.Group){
@@ -17,7 +18,21 @@ function exchange(site:T.Group){
  const k=joiner(71),w=2.72,stone=0xf0dfbd,trim=0xd9bd8c,roof=[0x2f7a66,0x286b59,0x3b8c76]
  k.stones(0xbfae90,0,0,0,6.05,.34,4.05,2,.55,0x7d6d58)
  for(let i=0;i<3;i++)k.box(0xe3d0a8,0,.06+.12*i,2.3-.2*i,2.7-.18*i,.13,.42,undefined,.03)
- k.box(stone,0,1.62,-.42,w*2,2.6,2.7,undefined,0)
+ // The masonry reaches the eaves; the cornice is seated on the wall
+ // rather than leaving a hollow gap below the roof.
+ k.box(stone,0,1.76,-.42,w*2,2.86,2.7,undefined,0)
+ k.box(trim,0,3.11,-.42,w*2+.14,.18,2.84)
+ k.box(trim,0,3.2,-.42,w*2+.26,.08,2.93)
+ // The rear and side elevations have the same masonry and framed glazing.
+ for(const side of [-1,1]){
+  k.within(side*(w+.008),0,-.42,{ry:side*Math.PI/2},()=>{
+   k.box(0x9cbab4,0,1.76,.035,1.04,1.28,.08)
+   windowFrame(k,trim,0,1.76,.1,1.04,1.28)
+   for(const end of [-1,1])for(let row=0;row<8;row++)k.box(row%2?0xe3cda3:0xead7b0,end*1.18,.5+row*.32,.035,row%2?.32:.44,.29,.09)
+  })
+
+ }
+ exchangeRear(k,trim)
  // Courses of dressed stone on the corners.
  for(const s of [-1,1])for(let j=0;j<8;j++)k.box(j%2?0xe3cda3:0xead7b0,s*(w-.16),.5+j*.32,.93,j%2?.46:.62,.29,.09,undefined,.03)
  for(const s of [-1,1])for(let j=0;j<8;j++)k.box(j%2?0xe3cda3:0xead7b0,s*(w+.01),.5+j*.32,.7,.07,.29,j%2?.4:.56,undefined,.03)
@@ -40,9 +55,16 @@ function exchange(site:T.Group){
   windowFrame(k,trim,s*1.76,1.72,.95,.92,1.36);for(let j=0;j<5;j++)k.ball(j%2?0xe8736a:0xffd36a,s*1.76-.4+j*.2,.98+.04*(j%2),1.14,.075);k.box(wood,s*1.76,.86,1.12,1.14,.17,.24);for(let j=0;j<8;j++)k.ball(0x5b9a55,s*1.76-.46+j*.13,.95,1.13,.09,.06,.08)
  }
  // The morning's prices are chalked up beside the steps; a brass bell above.
- k.within(-2.45,.34,2.25,{ry:.28,rx:-.12},()=>{k.box(wood,0,.5,0,.86,.98,.07);k.box(0x2d4a45,0,.52,.04,.72,.8,.03)
-  for(let j=0;j<4;j++){k.box(0xf5efdc,-.18,.8-j*.17,.06,.24,.035,.01);k.box(j%2?0x7db4e8:0xf08a78,.16,.8-j*.17,.06,.16,.05,.01)}})
- k.pot(0xd9bd8c,0x4d9450,0xffc55f,2.5,2.3,1.35)
+ // The menu stays on the solid veranda, on a real A-frame easel.
+ k.within(-2.69,.34,1.87,{},()=>{
+  for(const x of [-.25,.25]){
+   k.box(wood,x,.39,.035,.065,.8,.07,{rx:-.08})
+   k.box(wood,x,.39,-.045,.065,.8,.07,{rx:.08})
+  }
+  k.box(wood,0,.48,.065,.64,.76,.07);k.box(0x2d4a45,0,.49,.105,.54,.64,.03)
+  for(let j=0;j<4;j++){k.box(0xf5efdc,-.13,.72-j*.145,.128,.18,.028,.01);k.box(j%2?0x7db4e8:0xf08a78,.12,.72-j*.145,.128,.13,.04,.01)}
+ })
+ k.within(2.75,.335,1.79,{},()=>k.pot(0xd9bd8c,0x4d9450,0xffc55f,0,0,.95))
  k.box(gold,0,2.6,1.86,1.96,.52,.05);for(const s of [-1,1])k.pole(gold,s*.7,2.86,1.86,.018,.12)
  g.add(k.bake('exchange-building'))
  for(const s of [-1,1]){glass(g,s*1.76,1.72,.93,.9,1.34);glass(g,s*.36,1.82,1.075,.44,.86)}

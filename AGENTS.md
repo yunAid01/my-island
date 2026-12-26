@@ -18,6 +18,7 @@
 
 ## 개발·검수
 
+- 요청 받기부터 보고까지 [작업 표준](docs/ops/work-standard.md)의 순서로 일한다. 3D 모델링은 [모델링 작업 순서](docs/art/3d-modeling-playbook.md)를 따른다.
 - [기능별 구조도](docs/architecture-map.md)를 먼저 열어 필요한 파일만 읽고, 로컬 worktree/검색 제외/파일명/검수 명령을 따른다. 제외 목록은 보안 경계가 아니다.
 - 작은 목적별 커밋. 버그는 재현 테스트 → 최소 구현 → 리팩터링. src/world 순수 규칙, src/render 장면·재질·GPU 자원, src/app 조립, API/서버 저장·인증의 책임을 분리한다. 기존 저장 ID·시드·경로 호환·접근 권한을 보존한다.
 - 새 기능은 해당 도메인 폴더 안에서 data(상수·타입) / 순수 규칙 / 재사용 조형·재질 / 장면·UI / 연결 책임을 쪼갠다. 일반 코드 파일은 150줄 이내 목표; 기존 초과 파일은 `tools/source-size-budget.json`의 상한을 늘리지 말고 단계별로 분리한다(분리 시 불필요한 예외 제거). 줄 수만 맞추기 위한 억지 분할·공용화는 금지. `node tools/repo-map.mjs --tree`와 `--file`로 구현 경로를 먼저 확인한다.

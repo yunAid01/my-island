@@ -49,8 +49,10 @@ export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighbo
  for(const s of members[id].tucked?[1]:[-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
  wear(k,head);k.finish()
  const print=lettering(id,build.girth);if(print)body.add(print)
+ for(const piece of body.children)if(piece instanceof T.Mesh){piece.scale.x*=1.42;piece.scale.z*=1.36}
+ for(const limb of [right,left])limb.arm.position.x*=1.42
  const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='club-hair';head.add(cap)
  if(id!=='taeyoung')for(const l of [right,left]){const boot=sculpture();boot.rings(build.shoe,[[-.31,.088,.1],[-.23,.096,.106],[-.215,.08,.09]]);boot.mesh(l.leg!,'club-boot')}
  return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:build.sleeve!,
-  ...neighborStance({root,body,head,pair:[right,left],seed:id.length*1.3,prop:'',face,open,blink:shut,speech:talk,headY})}
+  ...neighborStance({root,body,head,pair:[right,left],sturdy:true,seed:id.length*1.3,prop:'',face,open,blink:shut,speech:talk,headY})}
 }

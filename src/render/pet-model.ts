@@ -5,7 +5,7 @@ import type {petSparkles} from './pet-sparkle.ts'
 import {seatCharm} from './pet-charm.ts'
 import {walker} from './walker.ts'
 
-export type PetRig={head:T.Group,body:T.Group,arms:readonly T.Object3D[]}
+export type PetRig={head:T.Group,body:T.Group,arms:readonly T.Object3D[],coverEars?:(covered:boolean)=>void}
 export type PetSuit={remove:()=>void,tick:(t:number)=>void}
 // The pet shop's sewing room arrives after the island is up. A pet that is
 // already meant to wear one of its sets gets dressed the moment it does.

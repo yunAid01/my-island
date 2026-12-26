@@ -5,6 +5,7 @@ import {registerTaste} from '../../expression.ts'
 import {group} from '../../toys.ts'
 import {drawPortrait} from './neighbor-ink.ts'
 import {neighborStance} from './neighbor-stance.ts'
+import {appendResidentHand} from './resident-hand.ts'
 
 const skin=0xffe6c7,cream=0xfff6df,ink=0x261f2a
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.83})
@@ -87,7 +88,7 @@ export function sculpture(material=paint){
   parent.add(m)
   return m
  }
- return {rings,bead,mesh}
+ return {rings,bead,mesh,hand:(c:number,side:number,x:number,y:number,z:number,w:number,h:number,d:number)=>appendResidentHand({positions,colors,indices,uv,clothUV:material===clothFinish?clothUV:undefined},c,side,x,y,z,w,h,d)}
 }
 
 const faces=new Map<string,T.MeshStandardMaterial>()
@@ -238,17 +239,16 @@ function outfit(body:T.Group,spec:Neighbor){
    s.rings(contrast,[[.503,.012,.017,x,z],[.812,.012,.017,x,z]],6)
   }
  }
- s.mesh(body,'neighbor-outfit')
+ s.mesh(body,'neighbor-outfit').scale.set(1.42,1,1.36)
 }
 function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
- const arm=group(body,.242*side,.798,.015),hand=group(arm,.13*side,-.066,.085)
+ const arm=group(body,.242*1.42*side,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(),l=sculpture(),leg=group(root,side*.116,.421,0)
  const swim=spec.outfit==='swim',pants=spec.outfit==='pants',shorts=spec.outfit==='shorts'
  const shoe=swim?0xf3a952:tint(spec.bottom,-.37)
  a.bead(swim?skin:spec.top,.038*side,-.035,.012,.103,.113,.107)
  a.bead(skin,.093*side,-.086,.038,.076,.077,.082)
- a.bead(skin,.13*side,-.066,.085,.088,.092,.094)
- a.bead(skin,.097*side,-.013,.154,.044,.045,.045)
+ a.hand(skin,side,.13*side,-.066,.085,.16,.184,.18)
  a.mesh(arm,'neighbor-sleeve')
  l.rings(pants?spec.bottom:skin,[[-.308,.075,.086],[-.207,.083,.087],[-.052,.092,.101],[0,.094,.107]])
  if(pants||shorts)l.rings(spec.bottom,[[shorts?-.146:-.265,.1,.105],[.012,.106,.133]],12,.84)
@@ -282,6 +282,6 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const right=limbs(root,body,spec,-1),left=limbs(root,body,spec,1)
  const pair=[right,left]
  const seed=Array.from(spec.id).reduce((h,c)=>(h*31+c.charCodeAt(0))%65521,0)*.017
- const stance=neighborStance({root,body,head,pair,seed,prop:spec.prop,hair,face,open,blink,speech})
+ const stance=neighborStance({root,body,head,pair,sturdy:true,seed,prop:spec.prop,hair,face,open,blink,speech})
  return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,...stance}
 }

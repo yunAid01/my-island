@@ -20,24 +20,24 @@ export const crop:Record<string,(k:Joiner,x:number,y:number,z:number,s:number)=>
 function crateOf(k:Joiner,kind:string,x:number,y:number,z:number,rx=0){
  k.within(x,y,z,{rx},()=>{
   k.box(0x6b4630,0,.09,0,.74,.05,.56);for(const e of [-1,1]){k.box(wood,0,.15,e*.28,.78,.2,.05);k.box(wood,e*.38,.15,0,.05,.2,.6)}
-  const wide=['cabbage','melon'].includes(kind),n=wide?2:4
-  for(let i=0;i<n*(wide?2:3);i++)crop[kind]!(k,((i%n)-(n-1)/2)*(wide?.36:.18),.2+.02*(i%2),(Math.floor(i/n)-(wide?.5:1))*(wide?.27:.18),wide?.85:.95)
+  const wide=['pumpkin'].includes(kind),n=wide?2:4
+  for(let i=0;i<n*(wide?2:3);i++)crop[kind]!(k,((i%n)-(n-1)/2)*(wide?.36:.18),.2+.02*(i%2),(Math.floor(i/n)-(wide?.5:1))*(wide?.27:.18),wide?.62:.95)
  })
 }
 export function produceHall(k:Joiner,g:T.Group){
- marketHall(k,g,{wall:0xf6ead0,post:0x7b4a33,trim:0xe9c98f,roof:[0x5c9f54,0xfff5dc],glass:0xffe6a8,floor:0xd6bd98,lamp:0xffe2a0})
+ marketHall(k,g,{wall:0xf6ead0,post:0x7b4a33,trim:0xe9c98f,roof:[0x5c9f54,0xfff5dc],glass:0xffe6a8,floor:0xd6bd98,lamp:0xffe2a0,shape:'gable'})
  for(const x of [-2.25,0,2.25])bed(k,x,1.15,1.95,0x9a6a42,0xe9c98f,0x6f9a4d)
- ;['tomato','carrot','cabbage','corn','eggplant','orange'].forEach((kind,i)=>crateOf(k,kind,-2.7+i*1.08-(i%2?.12:-.12),1.08,1.22,.24))
- // A stepped stand of fruit at the back.
- for(let j=0;j<3;j++){k.box(wood,0,.45+j*.42,-.95-j*.32,5.9,.09,.42);for(let i=0;i<11;i++){const kind=['apple','melon','orange','pumpkin','tomato'][(i+j*2)%5]!;crop[kind]!(k,-2.75+i*.55,.66+j*.42,-.95-j*.32,kind==='melon'||kind==='pumpkin'?.72:1.15)}}
+ ;['tomato','carrot','pumpkin','tomato','carrot','pumpkin'].forEach((kind,i)=>crateOf(k,kind,-2.7+i*1.08-(i%2?.12:-.12),1.08,1.22,.24))
+ // A stepped stand of harvested crops at the back.
+ for(let j=0;j<3;j++){k.box(wood,0,.45+j*.42,-.95-j*.32,5.9,.09,.42);for(let i=0;i<11;i++){const kind=['carrot','pumpkin','tomato'][(i+j*2)%3]!;crop[kind]!(k,-2.75+i*.55,.66+j*.42,-.95-j*.32,kind==='pumpkin'?.72:1.15)}}
  // The largest pumpkin of the year rides on the roof.
  crop.pumpkin!(k,0,5.12,1.05,3.1)
  for(const s of [-1,1]){k.ball(leaf,s*.75,4.7,1.25,.5,.12,.26,{rz:-s*.3});crop.carrot!(k,s*1.5,4.52,1.35,1.8);crop.tomato!(k,s*1.05,4.68,1.5,1.6)}
- // Sacks of flour, a scale, garlands of garlic and a loaded hand cart.
+ // Sacks of rice and a loaded hand cart.
  for(const [x,z,c] of [[-3.05,2.25,0xe8d3a4],[-2.62,2.42,0xd9bd87]] as const){lathe(k,c,x,.02,z,[[0,0],[.24,.02],[.27,.24],[.2,.46],[.12,.52],[.19,.64],[0,.6]],12);k.pole(0x9a6a42,x,.54,z,.13,.04)}
  k.within(3.02,.02,2.45,{ry:-.3},()=>{
   k.box(0x9a5a3a,0,.42,0,.9,.1,.58);for(const e of [-1,1]){k.box(0xb8724a,0,.56,e*.29,.92,.2,.05);const w=new T.TorusGeometry(.24,.05,7,18);k.put(w,0x6b4630,.1,.25,e*.36);w.dispose();for(let i=0;i<3;i++)k.box(0xe9c98f,.1,.25,e*.36,.44,.04,.03,{rz:i*1.05});k.pole(0x6b4630,-.68,.5,e*.24,.03,.5,{rz:1.35})}
-  for(let i=0;i<5;i++)crop[['pumpkin','melon','cabbage','pumpkin','melon'][i]!]!(k,-.28+(i%3)*.28,.66+(i>2?.22:0),(i%2-.5)*.24,.74)
+  for(let i=0;i<5;i++)crop[['pumpkin','tomato','carrot','pumpkin','tomato'][i]!]!(k,-.28+(i%3)*.28,.66+(i>2?.22:0),(i%2-.5)*.24,.74)
  })
  for(const s of [-1,1])for(let i=0;i<6;i++)k.ball(i%2?0xfff6e4:0xe4533f,s*3.2,2.78-i*.15,2.02,.08,.09,.08)
  wallSign(g,'농산물 시장',2.7,.6,0,3.72,2.12,['#fff5dc','#5c9f54','#6b4630'])

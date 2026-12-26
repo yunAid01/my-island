@@ -5,6 +5,7 @@ import {highlandBlocked,highlandLanes,highlandLevel,stairs} from '../src/world/h
 import {crossing} from '../src/world/homestead/lighthouse.ts'
 import {nearStation,stationBlocked,stationDoor} from '../src/world/city.ts'
 import {townBlocked} from '../src/world/new-town.ts'
+import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 
 test('one can stroll from the road up the stairs, past the terminal and over the sea bridge',()=>{
  const way=[[stairs.x,-40.6],[stairs.x,stairs.top],...highlandLanes.slice(1).flat(),[crossing.to+1,crossing.z]]
@@ -19,5 +20,15 @@ test('one can stroll from the road up the stairs, past the terminal and over the
   }
  })
  assert.equal(last,highlandLevel)
+ assertHomeRoute({x:stairs.x,z:stairs.bottom+1},stationDoor,'hill station')
+ assertHomeRoute(stationDoor,{x:crossing.to+1,z:crossing.z},'lighthouse bridge')
  assert.ok(highlandLanes.slice(1).flat().some(([x,z])=>nearStation(x,z)&&Math.hypot(x-stationDoor.x,z-stationDoor.z)<3))
+})
+
+test('the waterfall and boulders block their visible footprint, not the adjoining meadow',()=>{
+ for(const p of [[-14,-92],[14,-92],[16,-86],[-16,-86],[-10,-96]]) {
+  assert.ok(ground('home',0,...p)!==null,'dry land '+p)
+  assert.ok(!highlandBlocked(...p),'empty grass '+p)
+ }
+ for(const p of [[0,-80],[-9,-94],[-16,-74],[17,-79]])assert.ok(highlandBlocked(...p),'cascade or rock '+p)
 })

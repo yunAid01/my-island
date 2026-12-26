@@ -3,7 +3,7 @@ import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {tailored,shell} from './tailoring.ts'
 import type {Region} from '../world/terrain.ts'
-
+import {fitHeadwear} from './player-clothes/fit.ts'
 const brass=0xffc458,ivory=0xfff2cc,leather=0x673c32,night=0x263859
 const rim=new T.Shape()
 const cutout=new T.Path()
@@ -30,7 +30,7 @@ export function syncOutfit(head:T.Object3D){
   const coat=garments.get(part)
   if(!coat)continue
   part.visible=coat.visible
-  if(part.visible){wearing=true;head.userData.sleeve=coat.userData.sleeve}
+  if(part.visible){fitHeadwear(head,part);wearing=true;head.userData.sleeve=coat.userData.sleeve}
  }
  const visitor=head.children.find(part=>part.name==='guest-headwear')
  if(visitor)visitor.visible=!wearing
@@ -42,7 +42,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
  if(id==='home')return coat
  const head=actor.getObjectByName('portrait-head')
  const hat=group(head??coat,0,head?0:1.39,0)
- hat.name='travel-hat'
+ hat.name='travel-hat';hat.userData.coversEars=id==='ice'
  garments.set(hat,coat)
  const fabric=jackets[id],trim=i?0xff8a80:0xffc654
  coat.userData.sleeve=fabric

@@ -4,6 +4,7 @@ import {sewn,yarn} from './player-clothes.ts'
 import {seasonCoat,seasonHat} from './season-cuts.ts'
 import {bead,cord,deeper,leafBlade,mix,motif,paler,petal,petSized,stamp,thread} from './season-motifs.ts'
 import {petForms} from './pet-forms.ts'
+import {petHeadFit} from './pet-head-fit.ts'
 import {group,shape} from './toys.ts'
 import type {DressId} from '../world/pet-looks.ts'
 import type {PetRig,PetSuit} from './pet-model.ts'
@@ -12,13 +13,13 @@ import type {PetRig,PetSuit} from './pet-model.ts'
 // and shared by every friend who wears it: one draw for the hat, one for the
 // coat, one each for the two sleeves, and wings that beat on the ruby sets.
 const {sin,cos,PI}=Math,tau=2*PI
-type Fit={band:number,bandY:number,hat:number,hatY:number,hatZ:number,coat:readonly [number,number,number],coatY:number,coatZ:number,sleeve?:readonly [number,number,number],sleeveY?:number}
-const pup:Fit={band:.465,bandY:.045,hat:.575,hatY:-.015,hatZ:.03,coat:[.83,.66,.94],coatY:-.37,coatZ:.034}
+type Fit={band:number,bandY:number,hat:number,hatY:number,hatZ:number,coat:readonly [number,number,number],coatZ:number,sleeve?:readonly [number,number,number],sleeveY?:number}
+const pup:Fit={band:.465,bandY:.045,hat:.575,hatY:-.015,hatZ:.03,coat:[.83,.66,.94],coatZ:.034}
 const fits:Partial<Record<DressId,Partial<Fit>>>={
- tiger:{coat:[.89,.66,.96]},curl:{hat:.6,hatY:-.01},wawa:{hat:.56,coat:[.75,.66,.88]},
- dragon:{band:.4,bandY:.1,hat:.47,hatY:.04,hatZ:.02,coat:[.76,.7,.86],coatY:-.36,coatZ:.02},
+ tiger:{coat:[.89,.66,.96]},wawa:{coat:[.75,.66,.88]},
+ dragon:{band:.4,bandY:.1,hat:.47,hatY:.04,hatZ:.02,coat:[.76,.7,.86],coatZ:.02},
  // A wide head and a pear-shaped tummy, measured from the ground up.
- siru:{band:.52,bandY:.09,hat:.63,hatY:.03,hatZ:.03,coat:[1.05,.84,1.29],coatY:.0,coatZ:.03,sleeve:[1.18,1.2,1.16],sleeveY:0}
+ siru:{band:.52,bandY:.09,hat:.63,hatY:.03,hatZ:.03,coat:[1.05,.84,1.29],coatZ:.03,sleeve:[1.18,1.2,1.16],sleeveY:0}
 }
 // Open circlets sit where the crown of the head is as wide as they are.
 const open=new Set(['headband','tiara','crown','leafcrown','ayam'])
@@ -100,11 +101,21 @@ function putAway(){
 }
 const piece=(parent:T.Object3D,g:T.BufferGeometry,name:string)=>{const m=new T.Mesh(g,yarn);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 export function sewPetSuit(rig:PetRig,id:DressId,n:number):PetSuit{
- const cutting=pattern(n),f={...pup,...fits[id]},circlet=open.has(petClothes[n]!.hat.split(' ')[0]!),roots:T.Object3D[]=[]
- const hat=group(rig.head,0,circlet?f.bandY:f.hatY,f.hatZ),coat=group(rig.body,0,f.coatY,f.coatZ);roots.push(hat,coat)
- hat.scale.setScalar(circlet?f.band:f.hat);coat.scale.set(...f.coat)
+ const cutting=pattern(n),f={...pup,...fits[id]},style=petClothes[n]!.hat.split(' ')[0]!,circlet=open.has(style),roots:T.Object3D[]=[]
+ // Short pricked ears are tucked beneath closed caps, never half hidden
+ // through the cloth. Open crowns and small summit ornaments leave them out.
+ rig.coverEars?.(!circlet&&style!=='jokduri')
+ const hat=group(rig.head,0,circlet?f.bandY:f.hatY,f.hatZ),coat=group(rig.body,0,0,f.coatZ);roots.push(hat,coat)
+ hat.scale.setScalar(circlet?f.band:f.hat).multiply(petHeadFit(id))
+ // Anchor the collar to each animal's shoulders and fit the hem to the
+ // available leg clearance, including the lowest stitched detail of a gown.
+ if(!cutting.coat.boundingBox)cutting.coat.computeBoundingBox()
+ const shoulder=id==='siru'?.84:id==='dragon'?.26:.25
+ const floor=id==='siru'?.085:id==='dragon'?-.34:-.29
+ const y=Math.min(id==='siru'?.94:id==='dragon'?.80:.78,(shoulder-floor)/Math.max(.05,.85-cutting.coat.boundingBox!.min.y))
+ coat.scale.set(f.coat[0],y,f.coat[2]);coat.position.y=shoulder-.85*y
  piece(hat,cutting.hat,'pet-hat');piece(coat,cutting.coat,'pet-coat')
  if(cutting.sleeve&&id!=='dragon')for(const arm of rig.arms){const cloth=piece(arm,cutting.sleeve,'pet-sleeve');if(f.sleeve)cloth.scale.set(...f.sleeve);cloth.position.y=f.sleeveY??0;roots.push(cloth)}
  const moving=cutting.moving.map(({geometry,plan})=>{const pivot=group(plan.at==='head'?hat:coat,plan.x,plan.y,plan.z),m=piece(pivot,geometry,'pet-charm');if(plan.side<0)m.scale.x=-1;return {pivot,plan}})
- return {remove(){for(const r of roots)r.removeFromParent();cutting.wearers--;putAway()},tick(t){for(const {pivot,plan} of moving)plan.beat(pivot,t,plan.side)}}
+ return {remove(){rig.coverEars?.(false);for(const r of roots)r.removeFromParent();cutting.wearers--;putAway()},tick(t){for(const {pivot,plan} of moving)plan.beat(pivot,t,plan.side)}}
 }

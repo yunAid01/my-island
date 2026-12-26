@@ -1,4 +1,4 @@
-import {axeReach} from '../world/island-trees.ts';import {marketCounter} from '../world/residents/family/clerks.ts'
+import {axeReach} from '../world/island-trees.ts';import {marketMenus} from './market-square/market-menus.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
@@ -65,7 +65,7 @@ export function workshop(ctx:Host){
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
- const atShop=()=>{const {x,z}=ctx.player().position;return ctx.onHome()&&(distance(shop.x,shop.z)<2.25||marketCounter(x,z))}
+ const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
@@ -119,6 +119,7 @@ export function workshop(ctx:Host){
  const {gather,findPlant}=forageControls({ctx,s,panel,working,resourceState,save,temporary:()=>temporary,distance,blocked:(x,z)=>blocked(x,z),
   begin(kind,slot){resourceJob={region:'home',seed:0,kind,slot};pending=undefined;harvested=undefined;job='harvest';index=-1;start=undefined;el('game').classList.add('working')}})
  const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
+ const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
  const decor=villageDecor({home:ctx.home,stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
  const yard=yardEditor({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
@@ -584,5 +585,5 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
- return {decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()}
+ return {markets,decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
 }

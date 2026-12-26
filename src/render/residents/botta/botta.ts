@@ -101,7 +101,7 @@ function bake(set:T.Group,details:T.Group,actor?:number){
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4))
   geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
   const rig=new T.SkinnedMesh(geo,clothing)
-  for(const [x,y,z] of [[0,0,0],[-.13,.442,0],[.13,.442,0],[-.356,.781,.192],[.356,.781,.192]] as const){
+  for(const [x,y,z] of [[0,0,0],[-.18,.442,0],[.18,.442,0],[-.356,.781,.192],[.356,.781,.192]] as const){
    const bone=new T.Bone()
    bone.position.set(x,y,z)
    rig.add(bone);bones.push(bone)
@@ -113,7 +113,6 @@ function bake(set:T.Group,details:T.Group,actor?:number){
  set.add(mesh)
  return bones
 }
-
 function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]){
  const {w,h,skin,shirt,hair,name,tilt}=cast[i]!
  const person=group(props)
@@ -149,10 +148,10 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
     oval(head,dye,s*.122,.276,.458,.069,.125,.057).rotation.z=s*.38
    }else oval(head,dye,s*.194,.345,.365,.285,.146,.132).rotation.z=s*(i===1?.39:-.25)
   }
-  const leg=group(person,.13*s,.442,0)
+  const leg=group(person,.18*s,.442,0)
   leg.userData.joint=s<0?1:2
-  box(leg,ink,0,-.175,0,.21,.41,.243)
-  oval(leg,ink,.006*s,-.348,.071,.129,.094,.188)
+  box(leg,ink,0,-.175,0,.25,.41,.28)
+  oval(leg,ink,.006*s,-.3125,.071,.1615,.1295,.2255)
   if(legs){set.add(leg);leg.name='stroll-leg';legs.push(leg)}
   oval(person,shirt,.306*s,.773,.086,.122,.204,.152).rotation.z=s*.44
   const high=i===2&&s===-1||i===0&&s===1||i===1&&s===-1
@@ -182,7 +181,8 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
    for(const k of [-1,1])oval(forearm,k===1?0xef5533:0x6cd8dc,.447+k*.034,.873+k*.022,.524,.026)
   }
  }
- oval(person,shirt,0,.697,0,.347,.427,.242)
+ oval(person,shirt,0,.615,0,.405,.311,.30)
+ geo.computeBoundingBox();portrait.updateMatrix();const jaw=geo.boundingBox!.clone().applyMatrix4(portrait.matrix).min.y,neckTop=Math.max(.94,jaw+.22);oval(person,new T.Color(shirt).multiplyScalar(.94).getHex(),0,(.84+neckTop)/2,0,.18,(neckTop-.84)/2,.18)
  if(i===0){
   const wing=group(person,.411,1.06,.484)
   wing.userData.joint=4

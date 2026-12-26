@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {cycles,meetings,outing,stroll,trips} from '../../../../src/world/residents/life/resident-outings.ts'
 import {gathering,meetingWindow,residentLife} from '../../../../src/world/residents/life/resident-life.ts'
 import {chatter,overheard} from '../../../../src/world/residents/dialogue/resident-chatter.ts'
-import {town} from '../../../../src/world/new-town.ts'
+import {town,townBlocked} from '../../../../src/world/new-town.ts'
 import {porches} from '../../../../src/world/residents/life/resident-journeys.ts'
 import {inPlaza} from '../../../../src/world/plaza.ts'
 import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
@@ -15,6 +15,7 @@ test('a full rota keeps everyone on dry ground, apart, and moving without jumps'
   const now=[0,1,2,3,4].map(i=>residentLife(i,t))
   now.forEach((p,i)=>{
    assert.notEqual(walkingGround('home',0,p.x,p.z),null,i+' at '+t)
+   assert.ok(!townBlocked(p.x,p.z),i+' crossed a structure at '+t)
    if(before)assert.ok(Math.hypot(p.x-before[i].x,p.z-before[i].z)<.9,i+' jumped at '+t)
    for(let j=0;j<i;j++)assert.ok(Math.hypot(p.x-now[j].x,p.z-now[j].z)>1.15,i+' and '+j+' overlap at '+t)
   })

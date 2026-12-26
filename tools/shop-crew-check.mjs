@@ -10,7 +10,7 @@ import {tailorSpot} from '../src/world/tailor-shop.ts'
 import {garageSpot} from '../src/world/village-garage.ts'
 import {watercraftSite} from '../src/world/watercraft-site.ts'
 import {fishingStoreDoor} from '../src/world/fishing-store.ts'
-import {fishMarketDoor} from '../src/world/fish-market.ts'
+import {flowerDoor} from '../src/world/flower-shop.ts'
 import {harbor} from '../src/world/harbor.ts'
 import {clothes} from '../src/world/player-clothes.ts'
 import {interior,interiors} from '../src/world/shop-interiors.ts'
@@ -32,7 +32,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port,p=harbor('home',0)
 const visits=[
  ['cafe',shops[0].door,'#highStreet','모카'],['furniture',shops[1].door,'#highStreet','또각'],['tailor',tailorSpot,'#tailorMenu','바늘이'],
- ['supplies',{x:p.x,z:p.start+13.3},'#baitShop','도토'],['fishing',fishingStoreDoor,'#baitShop','모래'],['market',fishMarketDoor,'#fishBook',''],
+ ['supplies',{x:p.x,z:p.start+13.3},'#baitShop','도토'],['fishing',fishingStoreDoor,'#baitShop','모래'],['flowers',flowerDoor,'#marketMenu','송이'],
  ['boats',watercraftSite,'#watercraftShop',''],['garage',garageSpot,'#garage','고글']
 ]
 let browser
@@ -62,12 +62,13 @@ async function visit(width,height){
   if(key==='supplies'){await front(key,'peach');await page.click('#use');await dialog.waitFor();const b=page.locator('#baitShop [data-buy=peach]');assert.ok(await b.isVisible());await b.click();assert.ok(await miles()<before);await page.click('#baitShop [data-close]')}
   await front(key,'keeper');await page.click('#use');await dialog.waitFor({timeout:30000})
   if(name)assert.ok((await dialog.innerText()).includes(name))
+  if(key==='flowers'){await dialog.locator('[data-offer=flower-tulipbed]').click();assert.equal(await miles(),before-45);assert.ok(await page.evaluate(()=>window.review.home().decor.some(x=>x[0]==='tulipbed'&&x.length===1)))}
   await page.screenshot({path:'.local-only/dialog-'+key+'-'+width+'.png'})
   await page.evaluate(sel=>document.querySelector(sel).close(),selector)
   if(key==='garage'){
    await front(key,'motorbike');await page.click('#use');await page.click('#garage [data-confirm=motorbike]')
    assert.equal(await page.evaluate(()=>window.review.riding()),'motorbike');assert.equal(await miles(),before-600)
-  }else if(key==='market')await page.click('#shopExit')
+  }
   else{
    // Space at the mat goes out again, just as it came in.
    const room=interiors[key];await page.evaluate(z=>window.review.stand(0,z),room.z-1.05);await use('밖으로 나가기');await page.keyboard.press('Space')

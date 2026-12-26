@@ -95,7 +95,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const kind=act.kind(),near=target(),piece=nearby()
   const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
-  const action=play.seated()?'일어나기':piece?play.label(piece.index,desk,pieceKey(pieces,piece)):kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near&&labels[near]
+  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:'밖으로 나가기'
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
   if(snack){
    button.hidden=extra.hidden=true
@@ -137,6 +137,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   if(play.seated()){play.rise();return}
   if(act.kind()==='tea'){act.nextTea();prompts();return}
   if(act.busy()){act.stop();prompts();return}
+  const near=target()
+  if(near==='door'){exit();return}
   const piece=nearby()
   if(piece){
    reset()
@@ -144,9 +146,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    else play.use(piece,actor,desk,pieceKey(pieces,piece))
    prompts();return
   }
-  const near=target()
-  if(!near)return
-  if(near==='door'){exit();return}
+  if(!near){exit();return}
   reset()
   if(near==='dresser'){
    opened=!opened

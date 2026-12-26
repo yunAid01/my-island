@@ -14,7 +14,7 @@ const gloss=new T.MeshStandardMaterial({name:'Siru eyes',vertexColors:true,rough
 // Every 시루 on the island and indoors shares one sculpt.
 const tailor=()=>({head:sculpt(siruForms.head()),eyes:sculpt(siruForms.eyes()),body:sculpt(siruForms.body()),arms:sides.map(s=>sculpt(siruForms.arm(s))),
  foot:sculpt(siruForms.foot()),tail:sculpt(siruForms.tail()),vest:vest()})
-let kit:ReturnType<typeof tailor>|undefined
+let kit:ReturnType<typeof tailor>|undefined,tuckedHead:T.BufferGeometry|undefined
 
 export function siruModel(parent:T.Object3D){
  const parts=kit??=tailor()
@@ -33,7 +33,7 @@ export function siruModel(parent:T.Object3D){
  piece(body,parts.body,fur,'siru-belly')
  const own=piece(body,parts.vest,quilt,'floral-quilt')
  const face=group(body,0,1.07,.03)
- piece(face,parts.head,fur,'siru-face')
+ const portrait=piece(face,parts.head,fur,'siru-face')
  const eyes=piece(face,parts.eyes,gloss,'siru-eyes',0,.035,.012)
  const tail=group(body,0,.44,-.33)
  piece(tail,parts.tail,fur,'siru-plume')
@@ -44,7 +44,7 @@ export function siruModel(parent:T.Object3D){
   return {arm,foot,side}
  })
  // Anything bought for the other pets fits him too; his own quilt waits meanwhile.
- const rig:PetRig={head:face,body,arms:legs.map(l=>l.arm)},suit=suiting(rig,'siru',()=>{own.visible=!suit.worn()})
+ const rig:PetRig={head:face,body,arms:legs.map(l=>l.arm),coverEars:covered=>{portrait.geometry=covered?(tuckedHead??=sculpt(siruForms.head(true))):parts.head}},suit=suiting(rig,'siru',()=>{own.visible=!suit.worn()})
  const dress=(look:WornLook)=>suit.ask(shopLook(look))
  function tick(t:number,speed:number,excited=false){
   const beat=sin(t*9.3),stride=beat*speed,joy=excited?1:0

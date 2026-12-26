@@ -1,11 +1,14 @@
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
-import {Scene,Group,Vector3,Matrix4} from 'three'
+import {Scene,Group,Vector3,Matrix4,Color,Raycaster} from 'three'
 import {landscape} from '../../src/render/land.ts'
 import {daylight} from '../../src/render/daylight.ts'
 import {breeze} from '../../src/render/breeze.ts'
 import {homeHeight} from '../../src/world/home.ts'
 import {rise,span} from '../../src/world/harbor.ts'
+import {homeCascade} from '../../src/render/home-cascade.ts'
+import {highlandBlocked} from '../../src/world/homestead/highland.ts'
+import {walkingGround} from '../../src/world/journey.ts'
 
 test('wind cannot push meadow grass through the plunge pool',()=>{
  const scene=new Scene()
@@ -78,4 +81,19 @@ test('pool, falling water and spray share the sea animation clock and outdoor li
  const remote=new Group()
  landscape(remote,'amazon',0)
  assert.equal(remote.getObjectByName('falls-main'),undefined)
+})
+
+
+test('hill navigation covers visible banks and water but leaves the actual meadow open',()=>{
+ const root=new Group(),ray=new Raycaster()
+ homeCascade(root,{value:1},{tint:new Color(),glow:new Color()})
+ root.scale.set(span,rise,span);root.updateMatrixWorld(true)
+ const meshes=root.children.filter(m=>m.isMesh)
+ for(const [x,z,wanted] of [[-14,-92,false],[14,-92,false],[16,-86,false],[-16,-86,false],
+  [0,-80,true],[-9,-94,true],[-16,-74,true],[17,-79,true]]){
+  const y=walkingGround('home',0,x,z);assert.notEqual(y,null)
+  ray.set(new Vector3(x,30,z),new Vector3(0,-1,0))
+  assert.equal(ray.intersectObjects(meshes,false).some(p=>p.point.y>y+.12),wanted,'render '+x+','+z)
+  assert.equal(highlandBlocked(x,z),wanted,'collision '+x+','+z)
+ }
 })

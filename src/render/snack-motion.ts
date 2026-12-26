@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fruitReaction} from './snack-fruit.ts'
 import {isFruit,snackDuration,type Snack,type SnackKind} from '../world/snack.ts'
 import {tailored} from './tailoring.ts'
+import {playerHand} from './player-hand.ts'
 import {snackModel} from './snack-model.ts'
 import {tasteFace} from './expression.ts'
 
@@ -21,12 +22,10 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial|undefined,
  if(fabric)cloth.material=fabric
  tailored(sleeve,'brim',0xfff6d8,0,-.226,0,.27*size,.061,.26*size)
  tailored(wrist,'mitt',skin,0,-.112,0,.191*size,.386,.183*size)
- const hand=tailored(parent,'mitt',skin,0,0,0,.218*size,.213*size,.226*size)
+ const hand=playerHand(parent,side,skin,0,0,0,.218*size,.213*size,.226*size)
  hand.name='snack-hand-'+side
- const thumb=tailored(parent,'mitt',skin,0,0,0,.121*size,.132*size,.126*size)
  const rest=new T.Vector3(side*.414*size,.51,.139)
  const shoulder=new T.Vector3(),elbow=new T.Vector3(),direction=new T.Vector3(),pole=new T.Vector3()
- const offset=new T.Vector3(-side*.069,.059,.041).multiplyScalar(size)
  function bone(part:T.Group,a:T.Vector3,b:T.Vector3){
   part.position.copy(a)
   part.quaternion.setFromUnitVectors(down,direction.subVectors(b,a).normalize())
@@ -45,7 +44,7 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial|undefined,
   elbow.copy(shoulder).addScaledVector(direction,half).addScaledVector(pole,Math.sqrt(.27**2-half**2))
   bone(sleeve,shoulder,elbow)
   bone(wrist,elbow,hand.position)
-  thumb.position.copy(hand.position).add(offset)
+  hand.quaternion.copy(wrist.quaternion)
  }
 }
 

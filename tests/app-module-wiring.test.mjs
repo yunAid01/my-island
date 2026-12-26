@@ -41,3 +41,19 @@ test('admission rejects incomplete new world session and consumes transient cred
   assert.equal(result.guest,true);assert.equal(result.profile,null);assert.equal(result.worldId,'kkuik')
  }finally{selectGuestStorage(0)}
 })
+
+test('shop keys preserve modal and text entry; Space uses current context only once',t=>{
+ const old=globalThis.document;t.after(()=>{globalThis.document=old})
+ let modal=false,chat=false,uses=0,exits=0
+ globalThis.document={querySelector:()=>modal?{}:null}
+ const key=islandKeyboard(()=>({quality:{open:()=>false},firPortrait:false,boats:{inside:()=>false},chat:{key:()=>chat},
+  gearShop:{inside:()=>true,use:()=>uses++,exit:()=>exits++},movement:{press(){}}}))
+ for(const extra of [{isComposing:true},{defaultPrevented:true},{target:{closest:()=>({})}}]){
+  const event={...keystroke('Space'),...extra};key(event);assert.equal(event.prevented,false)
+ }
+ modal=true;key(keystroke('Space'));modal=false;chat=true;key(keystroke('Space'));chat=false
+ assert.equal(uses,0)
+ key(keystroke('Space',true));assert.equal(uses,0)
+ const event=keystroke('Space');key(event);assert.equal(uses,1);assert.equal(event.prevented,true)
+ key(keystroke('Escape'));assert.equal(exits,1)
+})

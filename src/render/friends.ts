@@ -17,6 +17,7 @@ import {syncOutfit} from './outfit.ts'
 import {syncPlayerClothes} from './player-clothes.ts'
 import {face} from './expression.ts'
 import {tailored} from './tailoring.ts'
+import {playerHand} from './player-hand.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
 import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
@@ -57,8 +58,7 @@ export function friend(scene:T.Scene,park:boolean){
   const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
   sleeve.material=sleeve.material.clone();sleeve.material.userData.animatedSleeve=true;sleeves.push(sleeve.material)
   tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
-  tailored(arm,'mitt',skin,0,-.291,0,0.224,0.256,0.23)
-  tailored(arm,'mitt',skin,-s*.083,-.267,.068,0.116,0.138,0.128)
+  playerHand(arm,s,skin,0,-.291,0,.224,.256,.23)
   const limb=strideLeg(body,s,park)
   limbs.push(limb)
   const leg=limb.leg

@@ -6,7 +6,7 @@ import {neighborModel} from '../../../src/render/residents/visual/neighbor-model
 import {friend} from '../../../src/render/friends.ts'
 import {visitScene,cottageVisit} from '../../../src/render/residents/home/cottage-visit.ts'
 
-test('Escape is consumed before native dialog cancellation and a held key cannot skip a visit',t=>{
+test('Escape and free-floor Space leave a cottage once; held keys cannot skip a visit',t=>{
  const element=()=>({style:{},querySelector:element,append(){},before(){},focus(){},remove(){},dataset:{}})
  const panel={...element(),open:true,addEventListener(){},setAttribute(){},replaceChildren(){},
   classList:{add(){},remove(){}},close(){this.open=false}}
@@ -16,14 +16,16 @@ test('Escape is consumed before native dialog cancellation and a held key cannot
  globalThis.window={innerWidth:900,innerHeight:500,addEventListener(){},removeEventListener(){}}
  globalThis.document={createElement:()=>view}
  const visit=cottageVisit(panel)
- visit.enter({},'경민','kang')
- let prevented=false
- const key={code:'Escape',stopPropagation(){},preventDefault(){prevented=true}}
- panel.onkeydown({...key,repeat:true})
- assert.equal(prevented,true)
- assert.equal(visit.inside(),true)
- panel.onkeydown(key)
- assert.equal(visit.inside(),false)
+ for(const code of ['Escape','Space']){
+  panel.open=true;visit.enter({},'경민','kang')
+  let prevented=false
+  const key={code,target:{},stopPropagation(){},preventDefault(){prevented=true}}
+  panel.onkeydown({...key,repeat:true})
+  assert.equal(prevented,true)
+  assert.equal(visit.inside(),true)
+  panel.onkeydown(key)
+  assert.equal(visit.inside(),false)
+ }
 })
 
 test('all five homes keep the actual host, confine walking to their floor and restore the outdoor pose',()=>{

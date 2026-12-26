@@ -3,24 +3,28 @@ import assert from 'node:assert/strict'
 import {depthAt} from '../src/world/basins.ts'
 import {ground} from '../src/world/journey.ts'
 import {harbor} from '../src/world/harbor.ts'
-import {route} from '../src/world/footpath.ts'
-import {stageCenter,stageSeats,stageBlocked} from '../src/world/concert.ts'
-import {yardCenter,yardSpot,nurseryBlocked} from '../src/world/boksul-yard.ts'
-import {garageCenter,garageSpot,garageBlocked} from '../src/world/village-garage.ts'
+import {assertHomeRoute} from './support/home-walk-fixture.mjs'
+import {shops} from '../src/world/high-street.ts'
+import {flowerDoor} from '../src/world/flower-shop.ts'
+import {orchardDoor,produceDoor} from '../src/world/farming/produce-market.ts'
+import {fishMarketDoor} from '../src/world/fishing/market/fish-market.ts'
+import {barbecueSpot} from '../src/world/barbecue.ts'
+import {tailorSpot} from '../src/world/tailor-shop.ts'
+import {stageCenter,stageSeats} from '../src/world/concert.ts'
+import {yardCenter,yardSpot} from '../src/world/boksul-yard.ts'
+import {garageCenter,garageSpot} from '../src/world/village-garage.ts'
 import {stationDoor,stationBlocked} from '../src/world/city.ts'
-import {fishingStoreSite,fishingStoreDoor,fishingStoreBlocked} from '../src/world/fishing-store.ts'
+import {fishingStoreSite,fishingStoreDoor} from '../src/world/fishing-store.ts'
 import {nearMeadow} from '../src/world/meadow.ts'
 import {storeBlocked} from '../src/world/high-street.ts'
-import {tailorBlocked} from '../src/world/tailor-shop.ts'
 test('harbor services have independent dry entrances and reachable routes',()=>{
  const dock=harbor('home',0)
  const locations=[yardCenter,garageCenter,fishingStoreSite]
  for(const p of locations)assert.ok(Math.hypot(p.x-dock.x,p.z-dock.start)<40,'harbor district')
- const pass=(x,z)=>ground('home',0,x,z)!==null&&!stageBlocked(x,z)&&!nurseryBlocked(x,z)&&!garageBlocked(x,z)&&!stationBlocked(x,z)&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!fishingStoreBlocked(x,z)
- for(const goal of [yardSpot,garageSpot,stationDoor,fishingStoreDoor,...stageSeats]){
-  assert.ok(pass(goal.x,goal.z),'clear entrance')
-  assert.ok(route({x:0,z:dock.start},goal,pass).length,'walk from pier')
- }
+ for(const [name,goal] of [['nursery',yardSpot],['garage',garageSpot],['station',stationDoor],['tackle',fishingStoreDoor],['fish market',fishMarketDoor],['produce',produceDoor],['orchard',orchardDoor],...stageSeats.map((p,i)=>['concert '+i,p])])
+  assertHomeRoute({x:0,z:dock.start},goal,name)
+ for(const [name,goal] of [...shops.map(s=>[s.id,s.door]),['flower',flowerDoor],['tailor',tailorSpot],['barbecue',barbecueSpot]])
+  assertHomeRoute({x:0,z:2},goal,name)
  assert.ok(stageCenter.x>0)
  for(let x=stageCenter.x-5;x<=stageCenter.x+5;x++)for(let z=stageCenter.z-3;z<=stageCenter.z+3;z++){
   assert.equal(ground('home',0,x,z),0)

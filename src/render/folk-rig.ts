@@ -5,6 +5,8 @@ import {folkAct,type Act} from './folk-acts.ts'
 import {villagerMotion} from '../world/villager-motion.ts'
 import {skin,type Build} from './folk-spec.ts'
 import {garment,limb} from './folk-body.ts'
+import {fitHomeBody} from './residents/visual/home-proportions.ts'
+import {homeFootWidth,homeAnkle,sturdyShoes} from './residents/visual/sturdy-shoes.ts'
 
 // The body every islander shares: one skeleton, one walk, one way of sitting
 // down. What makes them who they are comes in as a face and `dress`, which
@@ -14,7 +16,7 @@ export const skullPower=.802
 export const skullRows:readonly [number,number,number][]=[[-.566,.102,.104],[-.543,.304,.309],[-.491,.454,.421],[-.4,.561,.48],[-.265,.637,.536],[-.129,.664,.554],
  [.04,.679,.562],[.183,.67,.55],[.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]]
 export type Expressions={open:T.MeshStandardMaterial,shut:T.MeshStandardMaterial,talk:T.MeshStandardMaterial}
-export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expressions,dress:(head:T.Group,body:T.Group,hand:T.Group)=>unknown){
+export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expressions,dress:(head:T.Group,body:T.Group,hand:T.Group)=>unknown,sturdy=false){
  const root=group(model),body=group(root),[wide,high]=s.head??[1,1],headY=1.45-.5*(1-high),head=group(body,0,headY,0)
  head.scale.set(wide,high,Math.sqrt(wide))
  const skull=sculpture(open)
@@ -25,7 +27,9 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
  const prop=dress(head,body,pair[0]!.hand)
  const tall=s.tall??(s.style==='robe'?1.08:s.girth>1.1?.96:1)
  root.scale.setScalar(tall)
- const motion=villagerMotion(.116,.31,seed)
+ const width=sturdy?homeFootWidth:.116,ankle=sturdy?homeAnkle:.113
+ if(sturdy){sturdyShoes(pair);fitHomeBody(body)}
+ const motion=villagerMotion(width,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
  const glide=s.legs==='hidden',acts=folkAct(seed)
  let low=0,crouch=0,last=-1
@@ -51,8 +55,8 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
    sole.position.set(foot.x,lift,foot.z)
    sole.rotation.y=foot.turn;sole.rotation.x=-.9*low
    if(leg){
-    leg.position.set(.116*side+shift,.421-drop,.012*side*stride)
-    shin.set(foot.x-leg.position.x,lift+.113-leg.position.y,foot.z-leg.position.z)
+    leg.position.set(width*side+shift,.421-drop,.012*side*stride)
+    shin.set(foot.x-leg.position.x,lift+ankle-leg.position.y,foot.z-leg.position.z)
     leg.scale.y=shin.length()/.308
     leg.quaternion.setFromUnitVectors(down,shin.normalize())
    }
