@@ -1,18 +1,32 @@
 import type {Kit} from '../newcomers/kit.ts'
 
-// 서연's updo and jacket: a soft two-humped bun on top, one curl let down in
-// front of each ear, and a blue jacket left open over a white shirt.
-const black=0x1b1a1d,lift=0x2b2a2f,blue=0x2f35f6
+// 서연's long black waves, parted in the middle: a full lock falls beside one
+// cheek and the other side is tucked behind her ear. Below them the club's blue
+// track top, zipped to the collar, over a cream pleated skirt.
+const black=0x232122,lift=0x322f31,blue=0x4038ff,cream=0xfffbd6
+type P=[number,number,number]
 export function seoyeonHair(k:Kit){
  const h=k.hair
- h.bead(black,-.17,.68,-.05,.29,.17,.26);h.bead(black,.16,.71,-.05,.29,.18,.26);h.bead(black,0,.63,-.07,.42,.14,.32)
- for(const [x,y] of [[-.16,.78],[.17,.82]] as const)h.sweep(lift,[[x-.17,y-.06,.12],[x,y-.02,.14],[x+.16,y-.08,.1]],.03,.012)
- h.sweep(black,[[.64,.12,.24],[.71,-.08,.25],[.8,-.2,.24],[.88,-.32,.22],[.87,-.43,.22],[.79,-.47,.23]],.085,.015)
- h.sweep(black,[[-.64,.08,.24],[-.7,-.14,.26],[-.77,-.32,.24],[-.79,-.45,.23],[-.71,-.57,.25]],.085,.015)
+ h.rings(black,[[-.86,.52,.12,-.03,-.27],[-.74,.6,.18,-.02,-.29],[-.5,.6,.24,0,-.29],[-.25,.68,.3,0,-.25],[.02,.68,.32,0,-.2],[.2,.6,.3,0,-.18]],26,.82)
+ for(let i=0;i<9;i++){
+  const u=i/4-1,x=u*.56,z=-.46+.2*u*u,s=i%2?1:-1,l=.98-.07*Math.abs(u)-.05*(i%3)
+  h.sweep(i%2?lift:black,[[x*.9,.2,z],[x+.05*s,-.12,z-.05],[x*1.1-.09*s,-l*.45,z-.05],[x*1.08+.09*s,-l*.75,z-.02],[x*1.06-.05*s,-l,z+.04]],.15,.085)
+ }
+ // The lock in front swings in at the jaw and out again at the ends.
+ h.sweep(black,[[-.5,.3,.2],[-.63,.2,.17],[-.75,.02,.1],[-.74,-.24,.08],[-.63,-.46,.09],[-.66,-.68,.06],[-.61,-.93,.03]] as P[],.15,.085)
+ h.sweep(lift,[[-.6,.24,.02],[-.76,.05,-.04],[-.78,-.28,-.06],[-.7,-.52,-.05],[-.76,-.76,-.07],[-.68,-.97,-.08]] as P[],.15,.08)
+ // Behind the ear it falls straight, then flicks towards the shoulder.
+ h.sweep(black,[[.56,.34,-.12],[.72,.1,-.24],[.75,-.2,-.24],[.65,-.48,-.2],[.66,-.72,-.17],[.78,-.92,-.13]] as P[],.17,.08)
+ h.sweep(lift,[[.5,.1,-.34],[.66,-.24,-.33],[.55,-.56,-.3],[.58,-.8,-.27],[.7,-.96,-.23]] as P[],.15,.08)
+ h.sweep(0x0b0a0c,[[-.1,.42,.585],[-.085,.53,.5],[-.06,.62,.36],[-.03,.665,.18]] as P[],.012,.006)
 }
-export function openJacket(k:Kit){
- const at=(x:number)=>[[x,.475,.186],[x,.6,.182],[x,.74,.19],[x*.9,.85,.162],[x*.8,.92,.132]] as [number,number,number][]
- for(const x of [-.026,0,.026])k.body.sweep(0xfffefa,at(x),.024)
- for(const s of [-1,1])k.body.sweep(blue,at(s*.066),.027)
- k.body.rings(0xfffefa,[[.88,.11,.105],[.95,.115,.11],[.965,.1,.095]],18,.9)
+export function trackTop(k:Kit){
+ k.body.sweep(0x0c0c0f,[[0,.475,.183],[.003,.6,.178],[0,.74,.186],[-.003,.85,.156],[0,.92,.13]],.015)
+ k.body.rings(blue,[[.87,.13,.12],[.9,.138,.13],[.95,.13,.122],[.956,.11,.1]],18,.9)
+ k.body.rings(0x2f28d6,[[.455,.232,.186],[.465,.24,.192],[.5,.238,.19],[.51,.23,.182]],20,.88)
+ k.body.bead(0xe9edf5,0,.875,.142,.016,.026,.012)
+ // Pleats fan out from the waistband.
+ const n=20
+ k.body.rings(cream,[[.285,.262,.222],[.3,.27,.23],[.46,.222,.176],[.475,.2,.16]],24,.9)
+ for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,s=Math.sin(a),c=Math.cos(a);k.body.sweep(i%2?cream:0xf7eeb4,[[s*.215,.47,c*.17],[s*.245,.38,c*.2],[s*.276,.275,c*.236]],.034,.042)}
 }

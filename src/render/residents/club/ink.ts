@@ -6,7 +6,7 @@ const skin='#ffe7b8',tone=0xffe7b8
 export const clubSheets:Record<ClubId,Sheet>={
  taeyoung:{cx:592,cy:392,k:.97,turn:.11,head:[.96,1.12],skin,tone},
  beomjin:{cx:1375,cy:424,k:1.02,turn:.07,head:[.92,1.16],skin,tone},
- seoyeon:{cx:463,cy:545,k:.98,turn:.18,head:[.97,1.12],skin:'#ffedcf',tone:0xffedcf}
+ seoyeon:{cx:726,cy:478,k:1.12,turn:.2,head:[1,1.1],skin:'#ffeac4',tone:0xffeac4}
 }
 const white='#fffefa'
 export const clubFaces:Record<ClubId,(p:Pen,mood:Mood)=>void>={
@@ -34,20 +34,20 @@ export const clubFaces:Record<ClubId,(p:Pen,mood:Mood)=>void>={
   const d=mood==='talk'?'M1318 590Q1396 588 1446 520Q1462 640 1384 642Q1330 636 1318 590Z':'M1324 599Q1392 584 1443 524Q1448 600 1386 611Q1348 616 1324 599Z'
   p.fill(d,'#f9bdd8');p.stroke(d,10);p.stroke('M1298 600L1330 600',10)
  },
- // Hearts on her cheeks, two lashes an eye and a wide open smile.
+ // Round shining eyes, fanned lashes and the widest smile in the club.
  seoyeon(p,mood){
-  p.stroke('M262 497Q298 468 330 474Q352 478 370 490M512 463Q556 420 628 421',10)
-  if(mood==='shut')p.stroke('M240 588Q316 622 384 572M510 546Q586 566 644 512',13)
+  p.stroke('M560 430Q592 414 642 411M716 401Q752 382 814 370',8)
+  if(mood==='shut')p.stroke('M584 486Q620 512 656 484M744 452Q784 474 826 440',10)
   else{
-   p.stroke('M235 575Q262 542 310 528Q350 524 388 538M506 522Q545 490 590 484Q620 481 644 483',11)
-   p.stroke('M252 527L262 552M286 513L292 540M248 541L300 527M580 458L588 488M614 452L618 482M555 475L628 466',8)
-   p.spot(322,580,48,34,-.17,'#0b0a0c');p.spot(577,528,50,41,-.12,'#0b0a0c')
-   p.stroke('M308 577Q325 563 356 563M562 539Q585 524 616 525',9,white)
-   p.stroke('M270 616L300 611M284 632L344 622M608 556L642 547M566 585Q610 586 642 572',8)
+   p.stroke('M604 449Q620 446 640 447M746 424Q762 404 794 410',7)
+   p.stroke('M566 489L588 489M571 472L590 482M581 459L596 472M596 449L606 464M786 402L787 418M800 402L799 418M819 405L812 424M824 432Q832 440 837 431',7)
+   p.spot(620,492,38,34,-.15,'#0b0a0c');p.spot(783,453,42,36,-.1,'#0b0a0c')
+   p.spot(622,488,12,9,-.2,white);p.spot(786,455,12,11,-.4,white)
   }
-  p.stroke('M453 627Q446 641 463 650',9)
-  p.fill('M288 697Q250 690 248 668Q252 652 268 655Q280 658 284 662Q292 642 308 643Q322 650 314 672Q306 692 288 697Z','#ff9c9f');p.fill('M638 648Q604 632 604 612Q608 598 622 600Q636 602 640 608Q648 592 664 593Q680 600 670 622Q658 642 638 648Z','#ff9c9f')
-  const d=mood==='talk'?'M432 687Q478 672 525 674Q534 738 516 764Q488 782 458 768Q434 738 432 687Z':'M432 687Q478 672 525 674Q530 716 515 735Q490 750 462 742Q436 724 432 687Z'
-  p.fill(d,'#ff9c9f');p.stroke(d+'M422 688L434 686',10);if(mood!=='talk')p.stroke('M474 763L508 755',9)
+  p.stroke('M704 508Q700 520 700 528Q706 532 714 527',8)
+  p.spot(604,538,24,13,-.12,'#ffa793');p.spot(838,491,30,15,-.1,'#ffa793')
+  p.spot(718,541,20,7,-.15,'#ffa793');p.spot(742,621,25,9,-.12,'#ffa793')
+  const low=mood==='talk'?16:0,d=`M662 563Q728 548 788 531Q800 552 ${786+low/4} ${588+low}Q770 ${612+low} 722 ${616+low}Q676 ${612+low} 662 563Z`
+  p.fill(d,'#ffb3d1');p.fill('M664 562Q728 548 787 533L789 543Q728 560 668 573Z',white);p.stroke('M668 573Q728 560 789 544',6);p.stroke(d,9)
  }
 }
