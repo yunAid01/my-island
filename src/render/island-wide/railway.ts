@@ -42,8 +42,9 @@ export function railway(parent:T.Object3D){
   build(){const next=jobs.shift();next?.();return !!next},
   tick(t:number,seconds:number,near:{x:number,y:number,z:number},riding:boolean){
    const now=trainAt(seconds)
-   if(inside){inside.visible=riding;inside.getObjectByName('tunnel-earth')!.visible=coachInside(now.distance)}
-   for(const m of throats)m.visible=!riding
+   const within=riding&&coachInside(now.distance)
+   if(inside)inside.visible=within
+   for(const m of throats)m.visible=!within
    behind+=((riding||nearStop(near.x,near.z,3)?1:0)-behind)*.16;see.look(near,behind,riding?.9:.3,riding?1.6:1)
    crossings.forEach((c,i)=>c.tick(t,gateShut(i,seconds)))
    for(const s of stations)if(Math.hypot(s.root.position.x-near.x,s.root.position.z-near.z)<40)s.tick(t)

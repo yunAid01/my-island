@@ -14,9 +14,11 @@ export function tunnelMouth(seed=5){
  // Passengers see the brick barrel behind it instead.
  const throat=new T.CylinderGeometry(wide/2,wide/2,4,24,1,true,Math.PI/2,Math.PI);throat.rotateX(Math.PI/2);throat.scale(-1,1,1)
  const dark=railJoiner(seed)
- dark.put(throat,0x2b2733,0,high-wide/2,-2.9,undefined,0);throat.dispose()
- for(const s of [-1,1])dark.box(0x2b2733,s*(wide/2+.05),1.1,-2.9,.1,2.9,4)
- dark.box(0x17151d,0,1.9,-4.9,3.3,4.4,.1);dark.box(0x2b2733,0,-.32,-2.9,3.4,.06,4)
+ dark.put(throat,0x0d0c11,0,high-wide/2,-2.9,undefined,0);throat.dispose()
+ for(const s of [-1,1])dark.box(0x0d0c11,s*(wide/2+.05),1.1,-2.9,.1,2.9,4)
+ dark.box(0x060508,0,1.9,-4.9,3.3,4.4,.1);dark.box(0x0d0c11,0,-.32,-2.9,3.4,.06,4)
+ // Pitch dark right from the arch; the train runs through it and is gone.
+ const gloom=new T.Shape();gloom.moveTo(-half,-.3);gloom.lineTo(half,-.3);gloom.lineTo(half,high-half);gloom.absarc(0,high-half,half,0,Math.PI,false);gloom.closePath();cut(dark,0x060508,gloom,.02,.03,0)
  // Dressed arch stones round the opening, then rough rubble climbing outward.
  const r=wide/2,spring=high-r,n=13
  for(const s of [-1,1])for(let j=0;j<5;j++)k.box(rock[(j+s+4)%3]!,s*(r+.24+(j%2)*.05),spring*(j+.5)/5,.02,.5+(j%2)*.12,spring/5-.03,.5,undefined,.07)
