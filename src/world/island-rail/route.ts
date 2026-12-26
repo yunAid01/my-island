@@ -21,7 +21,7 @@ const curve:readonly Spot[]=(()=>{
 })()
 // A platform needs a straight edge. The curve is eased onto its own tangent
 // in front of every stop, and is back on the old line two coaches further on.
-const rests=([[-54.6,52.3],[48.9,47.4],[-48,-55.2],[44.6,-47.9],[15.2,80.4]] as const).map(([x,z])=>{
+const rests=([[-54.6,52.3],[48.9,47.4],[-48.06,-50.54],[44.6,-47.9],[15.2,80.4]] as const).map(([x,z])=>{
  let i=0
  curve.forEach(([a,b],k)=>{if(Math.hypot(a-x,b-z)<Math.hypot(curve[i]![0]-x,curve[i]![1]-z))i=k})
  return i
@@ -37,9 +37,9 @@ export const railLoop:readonly Spot[]=(()=>{
    return [x,z]
   }):[...last]
   for(const i of rests){
-   const [a,b]=next[wrap(i-6)]!,[c,d]=next[wrap(i+6)]!,l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l,[mx,mz]=next[i]!,x0=(a+c+mx)/3,z0=(b+d+mz)/3
-   for(let j=-10;j<=10;j++){
-    const k=wrap(i+j),[x,z]=next[k]!,s=(x-x0)*u+(z-z0)*v,w=Math.min(1,(11-Math.abs(j))/5)*.8
+   const [a,b]=next[wrap(i-8)]!,[c,d]=next[wrap(i+8)]!,l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l,[mx,mz]=next[i]!,x0=(a+c+mx)/3,z0=(b+d+mz)/3
+   for(let j=-13;j<=13;j++){
+    const k=wrap(i+j),[x,z]=next[k]!,s=(x-x0)*u+(z-z0)*v,w=Math.min(1,(14-Math.abs(j))/6)*.8
     next[k]=[x+(x0+s*u-x)*w,z+(z0+s*v-z)*w]
    }
   }
@@ -50,6 +50,6 @@ export const railLoop:readonly Spot[]=(()=>{
 export type StopId='sunset'|'breakfast'|'lantern'|'sparkle'|'gather'
 export const railStops:readonly {id:StopId,name:string,at:Spot}[]=[
  {id:'sunset',name:'노을멍역',at:[-54.6,52.3]},{id:'breakfast',name:'아침먹고역',at:[48.9,47.4]},
- {id:'lantern',name:'깜깜끝역',at:[-48,-55.2]},{id:'sparkle',name:'반짝돌역',at:[44.6,-47.9]},{id:'gather',name:'다모여역',at:[15.2,80.4]}
+ {id:'lantern',name:'깜깜끝역',at:[-48.06,-50.54]},{id:'sparkle',name:'반짝돌역',at:[44.6,-47.9]},{id:'gather',name:'다모여역',at:[15.2,80.4]}
 ]
-export const railCrossings:readonly Spot[]=[[-61.57,39.42],[56.3,40.54],[-49.82,-43.94],[51.28,-41.18],[-56.23,-.08],[-.14,81.6],[-25.17,70.06]]
+export const railCrossings:readonly Spot[]=[[-61.57,39.42],[57.51,38.91],[-50.74,-38.94],[52.96,-39.26],[-56.23,-.08],[-.14,81.6],[-25.17,70.06]]

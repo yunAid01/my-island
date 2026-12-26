@@ -6,6 +6,7 @@ import {deckLevel,setRailClock} from '../../world/island-rail/footing.ts'
 import {nearStop,stops} from '../../world/island-rail/stops.ts'
 import {railPoint} from '../../world/island-rail/seats.ts'
 import {gateShut,trainAt} from '../../world/island-rail/timetable.ts'
+import {railScale} from '../../world/island-rail/size.ts'
 import {railLevel} from '../../world/home.ts'
 import {levelCrossing} from '../island-rail/crossing.ts'
 import {engineDriver,type Driver} from '../island-rail/driver.ts'
@@ -30,9 +31,9 @@ export function railway(parent:T.Object3D){
  }
  const jobs=[
   ...Array.from({length:Math.ceil(railLength/step)},(_,i)=>()=>stretch(i*step,Math.min(railLength,(i+1)*step),i+1)),
-  ...stops.map(s=>()=>{const m=stationModels[s.id]();m.root.position.set(s.x,deckLevel(s),s.z);m.root.rotation.y=s.ry;see.open(m.root);parent.add(m.root);stations.push(m)}),
-  ...railCrossings.map(c=>()=>{const d=along(c),p=railAt(d),m=levelCrossing();m.root.position.set(p.x,railLevel(d)+.02,p.z);m.root.rotation.y=p.yaw+Math.PI/2;parent.add(m.root);crossings.push(m)}),
-  ...[tunnel.from,tunnel.to].map((d,i)=>()=>{const p=railAt(d),m=tunnelMouth(5+i);m.position.set(p.x,railLevel(d),p.z);m.rotation.y=p.yaw+(i?0:Math.PI);throats.push(m.getObjectByName('tunnel-dark')!);parent.add(m)}),
+  ...stops.map(s=>()=>{const m=stationModels[s.id]();m.root.scale.setScalar(railScale);m.root.position.set(s.x,deckLevel(s),s.z);m.root.rotation.y=s.ry;see.open(m.root);parent.add(m.root);stations.push(m)}),
+  ...railCrossings.map(c=>()=>{const d=along(c),p=railAt(d),m=levelCrossing();m.root.scale.setScalar(railScale);m.root.position.set(p.x,railLevel(d)+.02,p.z);m.root.rotation.y=p.yaw+Math.PI/2;parent.add(m.root);crossings.push(m)}),
+  ...[tunnel.from,tunnel.to].map((d,i)=>()=>{const p=railAt(d),m=tunnelMouth(5+i);m.scale.setScalar(railScale);m.position.set(p.x,railLevel(d),p.z);m.rotation.y=p.yaw+(i?0:Math.PI);throats.push(m.getObjectByName('tunnel-dark')!);parent.add(m)}),
   ()=>{inside=tunnelTube(tunnel.from+1,tunnel.to-1);see.open(inside);parent.add(inside)},
   ()=>{train=islandTrain();see.open(train.root);parent.add(train.root)},
   ()=>{driver=engineDriver();train!.cars[0]!.root.getObjectByName('engine-footplate')!.add(driver.root)}
@@ -43,7 +44,7 @@ export function railway(parent:T.Object3D){
    const now=trainAt(seconds)
    if(inside){inside.visible=riding;inside.getObjectByName('tunnel-earth')!.visible=coachInside(now.distance)}
    for(const m of throats)m.visible=!riding
-   behind+=((riding||nearStop(near.x,near.z,3)?1:0)-behind)*.16;see.look(near,behind,riding?.9:.3)
+   behind+=((riding||nearStop(near.x,near.z,3)?1:0)-behind)*.16;see.look(near,behind,riding?.9:.3,riding?1.6:1)
    crossings.forEach((c,i)=>c.tick(t,gateShut(i,seconds)))
    for(const s of stations)if(Math.hypot(s.root.position.x-near.x,s.root.position.z-near.z)<40)s.tick(t)
    if(!train)return
@@ -51,7 +52,7 @@ export function railway(parent:T.Object3D){
    setRailClock(seconds)
    const p=railAt(now.distance)
    // Out of sight in the cliff, unless you are on board.
-   train.root.visible=riding||!inTunnel(p.z)||!inTunnel(railAt(now.distance-14).z)
+   train.root.visible=riding||!inTunnel(p.z)||!inTunnel(railAt(now.distance-19).z)
    if(!train.root.visible)return
    train.tick(t,now.distance,now.speed,railPoint)
    driver?.tick(t,Math.min(1,now.speed/3),now.stop===undefined?0:1)

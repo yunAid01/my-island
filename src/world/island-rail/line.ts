@@ -15,7 +15,7 @@ export function railAt(distance:number){
  const [a,b]=railLoop[i]!,[c,e]=railLoop[(i+1)%n]!,t=(d-at[i]!)/(at[i+1]!-at[i]!||1)
  return {x:a+(c-a)*t,z:b+(e-b)*t,yaw:Math.atan2(c-a,e-b),i,t}
 }
-export const railReach=8
+export const railReach=10
 const grid=new Map<number,number[]>(),key=(x:number,z:number)=>Math.floor(x/railReach)*1000+Math.floor(z/railReach)
 // Every point is listed in its own cell and the eight around it, so a walker
 // far from the line is done after one look.

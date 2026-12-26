@@ -2,6 +2,7 @@ import * as T from 'three'
 import {darkOak,iron,steel} from './parts.ts'
 
 export type RailPoint=readonly [x:number,y:number,z:number]
+import {railScale} from '../../world/island-rail/size.ts'
 import {railTop} from '../../world/island-rail/seats.ts'
 export {railTop}
 export const gauge=.6
@@ -20,7 +21,7 @@ function sweep(path:readonly RailPoint[],edges:readonly Edge[],wobble=0){
    const a=heading(path,i),cos=Math.cos(a),sin=Math.sin(a)
    for(const [u,v,color] of [p,q]){
     const w=wobble&&Math.abs(u)>1.2?u*(1+wobble*Math.sin(x*1.7+z*2.3+u)):u
-    at.push(x+w*cos,y+v,z-w*sin);normal.push(nx*cos,ny,-nx*sin);c.setHex(color)
+    at.push(x+w*railScale*cos,y+v*railScale,z-w*railScale*sin);normal.push(nx*cos,ny,-nx*sin);c.setHex(color)
     const tone=wobble?.95+.05*Math.sin(x*.9-z*1.3):1;rgb.push(c.r*tone,c.g*tone,c.b*tone)
    }
    if(i){const b=start+i*2;index.push(b-2,b,b-1,b,b+1,b-1)}
@@ -53,17 +54,17 @@ export function trackStretch(path:readonly RailPoint[],seed=1){
  let n=(seed*7919+17)%2147483647;const roll=()=>(n=n*16807%2147483647)/2147483647
  const ground=new T.Mesh(sweep(path,[bed],.05),paint),rails=new T.Mesh(sweep(path,[railShape(-gauge),railShape(gauge)]),metal)
  ground.receiveShadow=true;rails.castShadow=true
- const ties=paced(path,.66),wood=new T.InstancedMesh(sleeper(),timber,ties.length),plates=new T.InstancedMesh(new T.BoxGeometry(.24,.03,.17),chair,ties.length*2)
+ const ties=paced(path,.66*railScale),wood=new T.InstancedMesh(sleeper(),timber,ties.length),plates=new T.InstancedMesh(new T.BoxGeometry(.24,.03,.17),chair,ties.length*2)
  const stones=new T.InstancedMesh(new T.SphereGeometry(1,5,3),new T.MeshStandardMaterial({roughness:.95}),ties.length*2)
  const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color(),size=new T.Vector3(),spot=new T.Vector3()
  ties.forEach(({p,yaw},i)=>{
-  const place=(u:number,v:number)=>spot.set(p[0]+u*Math.cos(yaw)+v*Math.sin(yaw),p[1],p[2]-u*Math.sin(yaw)+v*Math.cos(yaw))
-  wood.setMatrixAt(i,m.compose(place((roll()-.5)*.07,0),q.setFromEuler(e.set(0,yaw+(roll()-.5)*.03,0)),size.set(1,1,1)))
+  const place=(a:number,b:number)=>{const u=a*railScale,v=b*railScale;return spot.set(p[0]+u*Math.cos(yaw)+v*Math.sin(yaw),p[1],p[2]-u*Math.sin(yaw)+v*Math.cos(yaw))}
+  wood.setMatrixAt(i,m.compose(place((roll()-.5)*.07,0),q.setFromEuler(e.set(0,yaw+(roll()-.5)*.03,0)),size.setScalar(railScale)))
   wood.setColorAt(i,c.setHex(roll()<.16?0x8a6a50:darkOak).multiplyScalar(.98+.3*roll()))
   for(const s of [0,1]){
-   place(s?gauge:-gauge,0).y+=.178
-   plates.setMatrixAt(i*2+s,m.compose(spot,q.setFromEuler(e.set(0,yaw,0)),size.set(1,1,1)))
-   const r=.045+.05*roll();place((s?1:-1)*(1.05+.42*roll()),roll()*.6);spot.y+=.05-(Math.hypot(spot.x-p[0],spot.z-p[2])-1.05)*.55
+   place(s?gauge:-gauge,0).y+=.178*railScale
+   plates.setMatrixAt(i*2+s,m.compose(spot,q.setFromEuler(e.set(0,yaw,0)),size.setScalar(railScale)))
+   const r=(.045+.05*roll())*railScale;place((s?1:-1)*(1.05+.42*roll()),roll()*.6);spot.y+=(.05-(Math.hypot(spot.x-p[0],spot.z-p[2])/railScale-1.05)*.55)*railScale
    stones.setMatrixAt(i*2+s,m.compose(spot,q.setFromEuler(e.set(roll()*3,roll()*3,0)),size.set(r*1.3,r*.8,r)))
    stones.setColorAt(i*2+s,c.setHex([0xd6cab2,0xa79a86,0xc4b7a0][Math.floor(roll()*3)]!))
   }

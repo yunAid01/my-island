@@ -4,7 +4,8 @@ import {railLoop,railStops,railCrossings} from '../../../../src/world/island-rai
 import {homeHeight} from '../../../../src/world/home.ts'
 import {span} from '../../../../src/world/harbor.ts'
 import {railNear} from '../../../../src/world/island-rail/line.ts'
-import {stops} from '../../../../src/world/island-rail/stops.ts'
+import {railScale} from '../../../../src/world/island-rail/size.ts'
+import {stops,trackAt} from '../../../../src/world/island-rail/stops.ts'
 import {depthAt} from '../../../../src/world/basins.ts'
 
 const gap=([x,z])=>Math.min(...railLoop.map(([a,b])=>Math.hypot(a-x,b-z)))
@@ -23,7 +24,7 @@ test('both sides of the line stay on grass',()=>{
  const n=railLoop.length
  railLoop.forEach(([x,z],i)=>{
   const [a,b]=railLoop[(i+n-1)%n],[c,d]=railLoop[(i+1)%n],l=Math.hypot(c-a,d-b)
-  for(const s of [-1.9,1.9]){
+  for(const s of [-1.9*railScale,1.9*railScale]){
    const u=x-s*(d-b)/l,v=z+s*(c-a)/l
    assert.ok(homeHeight(u/span,v/span)>-.27,'sand at '+u.toFixed(1)+','+v.toFixed(1))
    assert.ok(!depthAt('home',u,v),'water at '+u.toFixed(1)+','+v.toFixed(1))
@@ -35,6 +36,7 @@ test('five named stops and seven crossings sit on the line and never on each oth
  assert.equal(railCrossings.length,7)
  for(const p of railCrossings)assert.ok(gap(p)<.6,p+' is '+gap(p)+' off the line')
  // The spots are where the platforms were drawn; the track runs straight past them.
- for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-1.55)<.35,s.name+' leaves a gap to the train')
- for(const {name,at} of railStops)for(const c of railCrossings)assert.ok(Math.hypot(at[0]-c[0],at[1]-c[1])>7.4,name+' stands on a crossing')
+ for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-trackAt)<.35,s.name+' leaves a gap to the train')
+ // Room for the platform, its end steps and the keeper's post.
+ for(const s of stops)for(const c of railCrossings)assert.ok(Math.hypot(s.x-c[0],s.z-c[1])>s.half+3.9*railScale-1,s.name+' stands on a crossing')
 })

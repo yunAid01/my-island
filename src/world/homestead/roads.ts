@@ -1,10 +1,11 @@
 import {homeSites} from './sites.ts'
+import {railCrossings} from '../island-rail/route.ts'
 import {homeHeight} from '../home.ts'
 import {rise,span} from '../harbor.ts'
 
 type Spot=readonly [x:number,z:number]
 // Where each road leaves the railway: just outside the level crossing.
-const gates:readonly Spot[]=[[-61.57,39.42],[56.3,40.54],[-49.82,-43.94],[51.28,-41.18]]
+const gates=railCrossings.slice(0,4)
 function curve(points:readonly Spot[]){
  const out:Spot[]=[]
  for(let i=0;i<points.length-1;i++){

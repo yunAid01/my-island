@@ -609,7 +609,7 @@ function frame(){
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'
   if(pet.root.visible&&!school.staying(pet.root))pet.move(t+i*.8,0,dt,fun.dance(0,sharedSeconds))
  })
- teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!newTown.ready()?.ride.seated(i)&&!sailing&&!tour.visible()))
+ teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
  if(sailing||tour.visible()){extraFollowers.clear();chat.draw();angler.peer(me)}
  if(sailing){
   tour.updateWorld(worldTime)
@@ -657,10 +657,10 @@ function frame(){
  residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot,!!onStage&&!shot)
  const port=harbor(id,tour.trip.seed())
  const floor=(x:number,z:number)=>scenery(x,z)||id==='home'&&waterparkSwimming(x,z)?null:walkingGround(id,tour.trip.seed(),x,z)
- movePetTeams(teams,players,{active,casting:angler.casting(),staying:school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
+ movePetTeams(teams,players,{active,casting:angler.casting(),staying:newTown.ready()?.ride.pets(teams,t,dt,school.staying)??school.staying,key,dt,elapsed,t,floor,port,shot:shot??onStage,dance:i=>fun.dance(i,sharedSeconds)})
  newTown.ready()?.trails(dt,teams.map((team,i)=>({trail:companions.trail(i as 0|1),pets:team.pets.map(pet=>pet.root)})))
- extraFollowers.walk(p,live?.others()??[],id,tour.trip.seed(),dt,t,floor);school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
- tricks.tick(t,dt,p,floor,!vehicle&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
+ extraFollowers.walk(p,live?.others()??[],id,tour.trip.seed(),dt,t,floor,riding());school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
+ tricks.tick(t,dt,p,floor,!vehicle&&!riding()&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
  if(id==='home')giftHunt(gifts,t,p.position,i=>{bag.add(i);saveGifts();score();greet();notice(giftNews(bag.size,places.length))})
  if(flakes.visible)tickSnowfall(t,p.position.x,p.position.z)
  tickRainfall(t,p.position.x,p.position.z,sailing||tour.visible()?0:rainStrength(id,worldTime))

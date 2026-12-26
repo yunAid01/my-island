@@ -1,14 +1,15 @@
 import {railCrossings} from './route.ts'
 import {along,railLength} from './line.ts'
 import {stops} from './stops.ts'
+import {railScale} from './size.ts'
 
 // The train needs no messages: everyone works out where it is from the clock
 // they already share. Distances are those of the middle of the engine.
 export const cruise=7,restTime=13
 const rate=.9
-export const coachOffsets=[0,-6.32,-12.42] as const,trainFront=3.6,trainBack=-15.6
+export const coachOffsets=[0,-6.32*railScale,-12.42*railScale] as const,trainFront=3.6*railScale,trainBack=-15.6*railScale
 // Both open coaches come to rest in front of the platform.
-const lead=9.37
+const lead=9.37*railScale
 const wrap=(d:number)=>((d%railLength)+railLength)%railLength
 const halts=stops.map((s,stop)=>({stop,d:wrap(s.s+lead)})).sort((a,b)=>a.d-b.d)
 const legs=halts.map((h,i)=>{

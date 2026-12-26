@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {coachOffsets,cruise,gateShut,lapTime,restTime,trainAt,waitFor} from '../../../../src/world/island-rail/timetable.ts'
-import {isSeat,riderAt} from '../../../../src/world/island-rail/seats.ts'
+import {trainBack,trainFront,coachOffsets,cruise,gateShut,lapTime,restTime,trainAt,waitFor} from '../../../../src/world/island-rail/timetable.ts'
+import {isSeat,petAt,riderAt} from '../../../../src/world/island-rail/seats.ts'
 import {onPlatform,railFloor,setRailClock,stationBlocked,stepAside,trainBlocks,deckLevel} from '../../../../src/world/island-rail/footing.ts'
 import {along,ahead,railAt,railLength} from '../../../../src/world/island-rail/line.ts'
 import {railCrossings} from '../../../../src/world/island-rail/route.ts'
@@ -41,12 +41,21 @@ test('four friends have four seats, the same on every screen',()=>{
  }
  assert.ok(isSeat(0)&&isSeat(7)&&!isSeat(8)&&!isSeat(-1)&&!isSeat(1.5))
 })
+test('every friend can bring four pets, and nobody sits on anybody',()=>{
+ for(const t of [3,58,111]){
+  const people=[0,1,2,3].map(role=>riderAt(role,t)),pets=[0,1,2,3].flatMap(role=>[0,1,2,3].map(i=>({role,i,...petAt(role,i,t)})))
+  pets.forEach((a,n)=>{
+   for(const p of people)assert.ok(Math.hypot(a.x-p.x,a.z-p.z)>.55,'on a lap '+a.role+a.i)
+   pets.slice(n+1).forEach(b=>assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>.5,'pets overlap '+a.role+a.i+' '+b.role+b.i))
+  })
+ }
+})
 test('arms are down before the engine reaches a crossing and lift behind the last coach',()=>{
  railCrossings.forEach((c,i)=>{
   const gate=along(c);let shut=0
   for(let t=0;t<lapTime;t+=.25){
    const now=trainAt(t),d=ahead(gate,now.distance)
-   if(d<3.6&&d>-3.6-6)assert.equal(gateShut(i,t),1,'crossing '+i+' open at '+t)
+   if(d<trainFront&&d>trainBack+6)assert.equal(gateShut(i,t),1,'crossing '+i+' open at '+t)
    if(gateShut(i,t)>.5)shut+=.25
   }
   assert.ok(shut>4&&shut<60,'crossing '+i+' is shut '+shut+' s')

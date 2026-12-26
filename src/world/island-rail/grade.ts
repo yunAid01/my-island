@@ -1,6 +1,7 @@
-import {railLoop} from './route.ts'
-import {along,railAt,railNear} from './line.ts'
+import {railCrossings,railLoop} from './route.ts'
+import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,stops,stopSpace} from './stops.ts'
+import {railScale} from './size.ts'
 import {span} from '../scale.ts'
 import {districtGrade} from '../harbor-district.ts'
 import {smooth} from '../smooth.ts'
@@ -11,8 +12,10 @@ import {smooth} from '../smooth.ts'
 // heaped over the brickwork.
 export const tunnelLine=-59.4
 // Terrain units from the sleepers to the grass above the barrel.
-const roof=2
+const roof=2.45
 export const inTunnel=(z:number)=>z<tunnelLine
+// The paths come up to the boards of a level crossing on level ground.
+const gates=railCrossings.map(along)
 type Ground=(x:number,z:number)=>number
 export function railGrade(base:Ground){
  const n=railLoop.length
@@ -29,19 +32,19 @@ export function railGrade(base:Ground){
    const near=railNear(u,v)
    if(!near)return h
    const deep=Math.min(near.s-mouth[0]!,mouth[1]!-near.s)
-   return h+(Math.max(h,profile(near.s)+roof)-h)*smooth(.1,2.3,deep)*smooth(7.6,2.9,near.d)
+   return h+(Math.max(h,profile(near.s)+roof)-h)*smooth(.1,2.3,deep)*smooth(9.8,3.9,near.d)
   }
   // Public buildings keep the level ground they stand on.
   const free=1-districtGrade(u,v)
   // Ground under a platform is levelled with the track in front of it.
   let out=h
   for(const s of stops){
-   if(Math.abs(u-s.x)>16||Math.abs(v-s.z)>16)continue
-   const p=stopSpace(s,u,v),away=Math.hypot(Math.max(0,Math.abs(p.x)-s.half-1.6),Math.max(0,p.z-.5,-deckDepth-1.1-p.z))
+   if(Math.abs(u-s.x)>21||Math.abs(v-s.z)>21)continue
+   const p=stopSpace(s,u,v),away=Math.hypot(Math.max(0,Math.abs(p.x)-s.half-1.6*railScale),Math.max(0,p.z-.5,-deckDepth-.8-p.z))
    out+=(profile(s.s)-out)*smooth(2.4,.2,away)*free
   }
   const near=railNear(u,v)
   if(!near||near.d>6)return out
-  return out+(profile(near.s)-out)*Math.max(smooth(6,2.3,near.d)*free,smooth(2.6,1.9,near.d))
+  return out+(profile(near.s)-out)*Math.max(smooth(6,3.1,near.d)*free,gates.some(g=>Math.abs(ahead(g,near.s))<2.6*railScale)?smooth(6,2.3*railScale,near.d):smooth(2.58,2.2,near.d))
  }}
 }

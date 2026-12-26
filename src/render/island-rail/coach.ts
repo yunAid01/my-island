@@ -3,13 +3,13 @@ import type {Joiner} from '../house-kit.ts'
 import {brass,cream,darkOak,hoop,iron,oak,panes,vault,type Panes,railJoiner} from './parts.ts'
 import {axle} from './running-gear.ts'
 
-import {coachFloor,coachSeats} from '../../world/island-rail/seats.ts'
+import {coachFloor,coachSeats,cushion} from '../../world/island-rail/seats.ts'
 export {coachFloor,coachSeats}
 export const coachLength=5.9
 const half=1.08,ends=2.62
 function bench(k:Joiner,z:number,back:number,cloth:number){
- k.box(oak,0,coachFloor+.27,z,1.86,.07,.46);k.box(cloth,0,coachFloor+.33,z,1.78,.07,.42)
- for(const s of [-1,1]){k.box(darkOak,s*.78,coachFloor+.13,z,.08,.26,.38);k.box(darkOak,s*.86,coachFloor+.56,z+back*.24,.07,.66,.08,{rx:back*.12})}
+ k.box(oak,0,coachFloor+cushion-.09,z,1.86,.07,.46);k.box(cloth,0,coachFloor+cushion-.03,z,1.78,.07,.42)
+ for(const s of [-1,1]){k.box(darkOak,s*.78,coachFloor+.1,z,.08,.2,.38);k.box(darkOak,s*.86,coachFloor+.56,z+back*.24,.07,.66,.08,{rx:back*.12})}
  for(let i=0;i<4;i++)k.box(i%2?oak:0xa87449,0,coachFloor+.46+i*.13,z+back*(.23+.016*i),1.78,.1,.045,{rx:back*.12},.05)
 }
 function body(k:Joiner,color:number,tail:boolean,glow:Panes){

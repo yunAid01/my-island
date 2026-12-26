@@ -48,7 +48,7 @@ async function visit(browser,width,height,part){
   for(const s of stops)await go('stop-'+s.id,stopPoint(s,0,-1.4),s.ry)
   for(const [i,[x,z]] of railCrossings.entries())await go('crossing-'+i,{x,z:z+(i<4?3.6:4)})
   await go('terrace',{x:hamletLots[1][0],z:hamletLots[1][1]+4.6});await go('ring',{x:fireSite.x+7,z:fireSite.z+3})
-  await page.keyboard.press('m');await page.waitForTimeout(900);await shot('map');await page.getByText('섬 전체').first().click();await page.waitForTimeout(700);await shot('map-whole');await page.keyboard.press('m')
+  await page.keyboard.press('m');await page.waitForTimeout(900);await shot('map');await page.getByText('섬 전체').first().click();await page.waitForTimeout(700);await shot('map-whole');await page.keyboard.press('Escape');await page.waitForTimeout(500);await shot('map-closed')
   console.log(width,await page.evaluate(()=>window.review.info()))
  }
  if(part!=='look'){

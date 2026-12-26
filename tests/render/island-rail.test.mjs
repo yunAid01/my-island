@@ -8,6 +8,7 @@ import {trackStretch,railTop} from '../../src/render/island-rail/track.ts'
 import {levelCrossing} from '../../src/render/island-rail/crossing.ts'
 import {tunnelMouth} from '../../src/render/island-rail/portal.ts'
 import {islandTrain} from '../../src/render/island-rail/train.ts'
+import {railScale} from '../../src/world/island-rail/size.ts'
 import {coachFloor,coachSeats} from '../../src/render/island-rail/coach.ts'
 
 function cost(root){
@@ -56,11 +57,11 @@ test('the train follows the loop on its wheels and passes through the tunnel mou
   for(const {root} of train.cars){const near=Math.min(...railLoop.map(([x,z])=>Math.hypot(x-root.position.x,z-root.position.z)));assert.ok(near<.75,'a car leaves the line');assert.equal(root.position.y,railTop)}
  }
  train.tick(1,0,0,d=>({x:0,y:railTop,z:d}));train.root.updateMatrixWorld(true)
- for(const {root} of train.cars){let low=Infinity;root.traverse(o=>{if(o.isMesh&&o.name!=='engine-steam')low=Math.min(low,box(o).min.y)});assert.ok(low>railTop-.12,'a car digs into the line: '+low)
+ for(const {root} of train.cars){let low=Infinity;root.traverse(o=>{if(o.isMesh&&o.name!=='engine-steam')low=Math.min(low,box(o).min.y)});assert.ok(low>railTop-.12*railScale,'a car digs into the line: '+low)
   const {triangles}=cost(root);assert.ok(triangles<23000,root.name+' has '+triangles)}
  const cars=train.cars.map(c=>{const b=new Box3();c.root.traverse(o=>{if(o.isMesh&&o.name!=='engine-steam')b.union(box(o))});return b})
  for(let i=1;i<cars.length;i++)assert.ok(cars[i].max.z<cars[i-1].min.z+.3,'cars '+i+' overlap')
- for(const b of cars)assert.ok(b.max.x<1.62&&b.max.y<4.15,'too big for the tunnel: '+b.max.x+', '+b.max.y)
+ for(const b of cars)assert.ok(b.max.x<1.62*railScale&&b.max.y<4.15*railScale,'too big for the tunnel: '+b.max.x+', '+b.max.y)
  cost(tunnelMouth())
 })
 test('four friends fill a coach, one to a bench, facing in pairs',()=>{
