@@ -77,6 +77,8 @@ async function visit(browser,width,height){
  assert.ok(!await page.isDisabled('#petMenu [data-deal]'));await page.click('#petMenu [data-tab="5"]');await page.click('#petMenu [data-n="0"]');await page.waitForTimeout(900);await shot('pet-trail')
  await page.click('#petMenu [data-deal]');s=await home();assert.equal(s.mine.ores[5],3);assert.equal(s.petRack.trail,0)
  assert.deepEqual(await page.evaluate(()=>window.review.packet().companionWear),{boksul:0});assert.equal(await page.evaluate(()=>window.review.packet().companionTrail),0)
+ await page.click('#petMenu [data-tab="6"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="47"]');await page.click('#petMenu [data-deal]')
+ assert.deepEqual((await home()).petRack.jewels,{boksul:47});assert.deepEqual((await page.evaluate(()=>window.review.packet())).companionJewels,{boksul:47});await page.waitForTimeout(400);await shot('pet-charm')
  await page.click('#petMenu [data-close]');await leave();assert.ok(await page.evaluate(()=>window.review.worn())>=1)
  await page.keyboard.down('ArrowDown');await page.waitForFunction(()=>window.review.trail()>5);await page.waitForTimeout(500);await shot('pet-walk');await page.keyboard.up('ArrowDown')
  assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height+' ok')

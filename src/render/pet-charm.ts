@@ -15,15 +15,26 @@ export function charmSample(parent:T.Object3D,id:CharmId){
  }else shape(g,gem,c,0,0,.02,1,.94,.67)
  batch(g);return g
 }
+const eye=new T.Raycaster(),from=new T.Vector3(),ahead=new T.Vector3()
+const bodyOf=(root:T.Object3D)=>(root.getObjectByName('dragon-flight')??root.getObjectByName('pet-step'))?.children[0]
+// Hang the charm on whatever is in front of the chest: bare fur, a coat or a scarf.
+export function seatCharm(root:T.Object3D){
+ const cache=badges.get(root),body=bodyOf(root)
+ if(!body||![...cache?.values()??[]].some(g=>g.visible))return
+ body.updateWorldMatrix(true,true)
+ eye.set(body.localToWorld(from.set(0,.12,3)),ahead.set(0,0,-1).transformDirection(body.matrixWorld))
+ const charms=new Set(cache!.values()),hit=eye.intersectObjects(body.children.filter(o=>!charms.has(o as T.Group)&&o.visible),true)[0]
+ const z=hit?body.worldToLocal(hit.point).z+.03:.365
+ for(const g of charms)g.position.set(0,.12,z)
+}
 export function showPetCharm(root:T.Object3D,id:unknown){
- let cache=badges.get(root)
- for(const [key,entry] of cache??[])entry.visible=key===id
- if(!isCharm(id)||cache?.has(id))return
- const rig=root.getObjectByName('dragon-flight')??root.getObjectByName('pet-step')
- const body=rig?.children[0]
- if(!body)return
- const g=charmSample(body,id);g.name='pet-charm'
- g.position.set(0,.12,root.getObjectByName('dragon-flight')?.name ? .395:.365)
- if(!cache){cache=new Map();badges.set(root,cache)}
- cache.set(id,g)
+ const cache=badges.get(root)??new Map<CharmId,T.Group>(),before=[...cache].find(([,g])=>g.visible)?.[0]
+ if(before===id||before===undefined&&!isCharm(id))return
+ for(const [key,g] of cache)g.visible=key===id
+ if(!isCharm(id))return
+ if(!cache.has(id)){
+  const body=bodyOf(root);if(!body)return
+  const g=charmSample(body,id);g.name='pet-charm';cache.set(id,g);badges.set(root,cache)
+ }
+ seatCharm(root)
 }

@@ -2,6 +2,7 @@ import type * as T from 'three'
 import {shopLook,type PetId,type PetLook,type WornLook} from '../world/pet-looks.ts'
 import {plazaDragon} from './plaza-dragon.ts'
 import type {petSparkles} from './pet-sparkle.ts'
+import {seatCharm} from './pet-charm.ts'
 import {walker} from './walker.ts'
 
 export type PetRig={head:T.Group,body:T.Group,arms:readonly T.Object3D[]}
@@ -27,8 +28,9 @@ export function petModel(scene:T.Scene,id:PetId){
   if(asked!==undefined&&!sew){waiting.push(fit);return}
   suit?.remove();suit=undefined;shown=asked
   if(asked!==undefined)suit=sew!(rig,id,asked)
+  seatCharm(model.root)
  }
- function dress(look:WornLook){asked=shopLook(look);classic(asked===undefined?look as PetLook:'base');fit()}
+ function dress(look:WornLook){asked=shopLook(look);classic(asked===undefined?look as PetLook:'base');fit();seatCharm(model.root)}
  const move=((t:number,...rest:[number,number])=>{
   step(t,...rest);suit?.tick(t)
   if(paws>=0&&glitter){sparkles??=glitter(scene);sparkles.leave(paws,[model.root],rest[1])}
