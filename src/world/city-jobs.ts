@@ -31,6 +31,11 @@ export const coinSpots:readonly Spot[]=[
 export const robotCorners:readonly Point[]=[[-52,-20],[-26,-20],[0,-20],[26,-20],[52,-20],[0,-3],[0,14],[-52,14],[-26,14],[26,14],[52,14],[0,30],[0,43],[-26,43],[-52,43],[26,43],[52,43]].map(([x,z])=>({x:x!,z:z!}))
 export const robotWays:readonly (readonly [number,number])[]=[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[7,8],[8,6],[6,9],[9,10],[6,11],[11,12],[14,13],[13,12],[12,15],[15,16]]
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z),walk=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
+// A chase begins a fair way off. Near the edge of town fewer corners qualify.
+function robotStart(at:Point,round:number){
+ const far=(i:number)=>gap(at,robotCorners[i]!),all=[...robotCorners.keys()],fair=all.filter(i=>far(i)>24&&far(i)<60)
+ return fair[round%Math.min(5,fair.length)]??all.sort((a,b)=>far(b)-far(a))[0]!
+}
 export const sprayReach=11
 const medal=(used:number)=>used<.6?3:used<.82?2:1
 
@@ -59,7 +64,7 @@ export class CityJobs{
   if(job==='fire')this.targets=this.pick(smokeSpots,3,at).map(p=>({...p,kind:'smoke' as const,heat:1}))
   if(job==='rescue')this.targets=this.pick(patientSpots,2,hospitalBay).flatMap(p=>[{...p,kind:'patient' as const},{...hospitalBay,kind:'hospital' as const}])
   if(job==='coins')this.targets=coinSpots.map(p=>({...p,kind:'coin' as const}))
-  if(job==='tag'){const to=[...robotCorners.keys()].filter(i=>{const d=gap(at,robotCorners[i]!);return d>24&&d<60})[this.round%5]!;Object.assign(this.robot,robotCorners[to],{tags:0,dizzy:0,at:to,to})}
+  if(job==='tag'){const to=robotStart(at,this.round);Object.assign(this.robot,robotCorners[to],{tags:0,dizzy:0,at:to,to})}
   let road=0,from=at;for(const t of this.targets){road+=walk(from,t);from=t}
   this.limit=job==='tag'?90:Math.round(18+this.targets.length*3+road/(speed*.55))
   this.round++;this.note=jobText[job].brief

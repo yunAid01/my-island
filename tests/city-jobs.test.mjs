@@ -57,3 +57,14 @@ test('the play session starts and stops the job of the vehicle being driven',()=
  g.enter(cityRides.find(r=>r.id==='fire'));g.work();assert.equal(g.jobs.job,'fire');assert.ok(g.sirens.has('fire'))
  g.work();assert.equal(g.jobs.job,undefined)
 })
+test('the runaway robot has a corner to start from wherever and however often the patrol sets off',()=>{
+ for(let x=-60;x<=60;x+=5)for(let z=-40;z<=50;z+=5){
+  const jobs=new CityJobs(),at={x,z}
+  for(let round=0;round<6;round++){
+   jobs.start('police',at)
+   assert.ok(robotCorners[jobs.robot.to],`${x},${z} round ${round}`)
+   assert.ok(Math.hypot(jobs.robot.x-x,jobs.robot.z-z)>3,'not caught before the chase')
+   jobs.tick(at,'police',0,.05)
+  }
+ }
+})
