@@ -23,7 +23,7 @@
 기존 공개 import는 필요한 경우에만 얇은 facade로 호환한다. 같은 도메인 안에서는 실제 구현을 직접 import한다. 기존 평면 파일은 단계적으로 이동하며 아직 이동하지 않은 코드를 아래 상세 경로표에서 찾는다. 일반 로직 150줄 목표를 지키며 타입·상수, 순수 규칙, 재사용 파츠·머티리얼, 장면/화면, 상태 연결을 책임별로 나눈다. 공용 모듈 승격은 실제 중복 사용이 있을 때만 한다. 새로운 기능과 리팩터링은 작은 목적별 커밋으로 관리한다.
 ## 탐색 범위 (AI 공통)
 
-- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 및 서버 런타임 16개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
+- 이 지도를 먼저 읽고 기능 규칙·UI·검수 파일만 좁혀 읽는다. 생성 모델·압축 데이터 및 서버 런타임 17개는 `.rgignore`(ripgrep), `.geminiignore`(Gemini CLI), `.cursorindexingignore`(Agents Window 색인 호환용)에서만 제외한다. 파일명은 세 파일에서 동일하게 유지한다. 기존 `.gitignore`는 별도로 공유되므로 `dist/`, `private/`, `.local-only/`, `node_modules/` 등을 중복 등록하지 않는다.
 - 제외는 검색 비용을 줄이는 힌트이며 보안 경계가 아니다. 설치 버전·설정에 따라 도구 지원이 달라질 수 있다. Claude 등에서는 `.rgignore` 목록을 탐색 지침으로 사용한다(별도 `.claudeignore`를 가정하지 않는다). 생성 원본 도구 및 소비 코드는 제외하지 않는다. 필요한 데이터는 명시적 경로로 읽고, Gemini에서 자동 공유가 차단된 경우 허용된 로컬 파일 읽기 도구를 사용한다.
 - 문법 근거: [ripgrep](https://github.com/BurntSushi/ripgrep), [Gemini CLI](https://geminicli.com/docs/cli/gemini-ignore/), [Agents Window](https://cursor.com/docs/context/ignore-files). 실제 설치된 도구에서 색인·토큰 소비량 자체를 측정한 것은 아니다.
 
@@ -43,7 +43,8 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 - Node 22.20 이상, npm ci로 의존성을 설치한 상태에서 `npm run verify`: 린트 → 타입 → 순수 규칙 테스트 → 렌더 테스트 → 빌드. 단계가 실패하면 중단.
 - `npm run verify:ai`: 같은 다섯 단계를 실행하면서 통과한 테스트 줄은 숨기고 총 테스트·성공·실패·스킵·취소·종료 상태를 표시한다. 단계별 전체 로그는 `.local-only/ai-verify-*`에 저장한다. 실패 시 전체 실패 로그의 경로와 오류 내용을 확인한다. 원래 `npm run verify`는 그대로 유지한다.
-- `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 20% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
+- `.node-version`은 CI와 같은 22.20.0을 고정한다. `engines`는 호환되는 상위 Node도 허용한다. `tools/bundle-budget.mjs`는 정상 로컬·프리뷰·운영 빌드에서 기존 비공개 ESM 단일 번들의 원본 바이트 및 gzip 레벨 9 크기를 측정한다. 둘 중 하나라도 기준보다 10% 이상 증가하면 경고하고 27% 초과하면 실패한다. 기준은 9bc8f13의 실측 원본 3,571,995 / gzip 1,713,937바이트다. 의도된 빌드를 실측하고 두 증가량 및 변경 사유를 검토한 경우에만 기준을 명시적으로 갱신하며, 실패를 무시하기 위해 올리지 않는다. `tools/public-admission.mjs`는 공개 출력에 입장 화면만 있는지 검증하고 비공개 번들을 이동·복제하지 않는다. 기존 빌드 경로에서 검사하므로 추가 빌드·배포 작업을 실행하지 않는다.
+- Bundle budget exception #48 (owner approved 2026-12-26): original baseline unchanged, +27% cap for this integrated release after measured raw 4,509,548 B (+26.25%) / gzip 2,147,702 B (+25.31%); the 10% warning remains. Future increases require separate approval. This is not a billing change.
 - `npm run verify:browser`: 기존 실제 게임 경로 및 두 격리 세션 테스트. Chromium 설치 필요 (`npx playwright install chromium --only-shell`). 기존 GitHub Actions의 전체 게이트를 생략하는 대체 수단은 아니다.
 - `npm run verify:visual -- baseline` 후 변경본에서 `npm run verify:visual -- candidate baseline`: PC 1280×720/모바일 390×844, 낮/밤 광장과 도감 화면의 실제 게임 픽셀 차이와 결함 후보 이미지 비교. 기준 시간, 난수, 애니메이션 프레임, 화질을 고정한다. 기준과 후보는 같은 컴퓨터·브라우저로 찍고 변경을 직접 검토한다. 결과는 .local-only/visual-review이며 저장소나 운영 서버에 보내지 않는다. 차이 >0.5%는 리뷰 표시, 의도된 변경도 있을 수 있으므로 자동으로 기준 업데이트하지 않는다.
 - `npm run verify:work`: 실제 게임의 테스트 전용 격리 진입점으로 가까운 작업 위치·낚시 방향·가구 수량 UI를 검사한다. 테스트 번들은 운영에 쓰지 않는다.

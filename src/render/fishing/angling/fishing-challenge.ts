@@ -61,7 +61,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    const s=c.snapshot(t),lane=fightLane()
    place=s.position
    track.style.left=lane.left*100+'%';track.style.width=(lane.right-lane.left)*100+'%';track.style.top=lane.y*100+'%'
-   track.style.setProperty('--rhythm-window',(s.tolerance*200)+'%')
+   track.style.setProperty('--rhythm-window',(s.tolerance*200)+'%');track.style.setProperty('--rhythm-perfect',(s.perfectTolerance/s.tolerance*100)+'%')
    track.classList.toggle('under',s.submerged)
    fish.style.left=(s.position*100)+'%';fish.dataset.phase=s.phase;fish.dataset.pattern=s.pattern??'';fish.dataset.submerged=String(s.submerged)
    for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('lit',s.lit.includes(i));targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTargets.includes(i))}

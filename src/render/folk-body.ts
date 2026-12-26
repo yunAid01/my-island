@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {group} from './toys.ts'
 import {sculpture} from './neighbor-model.ts'
-import {skin,cream,type Spec} from './folk-spec.ts'
+import {skin,cream,type Build} from './folk-spec.ts'
 import {cloth,tint} from './folk-materials.ts'
 
 // Torso and skirt rings, bottom to collar. Long garments hide the legs.
-export function garment(body:T.Group,s:Spec){
+export function garment(body:T.Group,s:Build){
  const g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
  g.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  const chest:[number,number,number][]=[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]]
@@ -63,7 +63,7 @@ function palm(a:ReturnType<typeof sculpture>,side:number){
  finger(x-.066*side,y+.03,y-.052,.0235,z+.012,z+.056,-.014*side)
 }
 
-export function limb(root:T.Group,body:T.Group,s:Spec,side:number){
+export function limb(root:T.Group,body:T.Group,s:Build,side:number){
  const k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(cloth),sleeve=s.sleeve??s.top
  a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)

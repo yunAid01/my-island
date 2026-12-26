@@ -35,7 +35,7 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
 const guideGroups=[
  {name:'생활 · 상점',ink:'#426d50',keys:['myHome','villa','cafe','furniture','tailor','pets','exchange','mineshop','nursery','house','plot']},
  {name:'놀이 · 명소',ink:'#996449',keys:['aquarium','waterpark','stage','barbecue','botta','fir','landmark','arena','forge','mine']},
- {name:'이동 · 해변',ink:'#326d85',keys:['station','fishingStore','boatclub','garage','angler','port']},
+ {name:'이동 · 해변',ink:'#326d85',keys:['station','railway','fishingStore','boatclub','garage','angler','port']},
  {name:'주민 · 방문',ink:'#786691',keys:[]}
 ]
 export function groupGuides(guides:Guide[]){

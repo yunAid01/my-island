@@ -14,17 +14,15 @@ export function qualitySettings(tier:Tier,dpr:number,width:number,software:boole
 
 // A two-window slowdown triggers a downshift (about 5 seconds).
 // Recovery waits for four good windows, with a wide hysteresis band.
-// A device with room to spare earns the sharp picture; if it cannot hold it,
-// auto steps back once and does not try again.
 export function qualityController(initial:Quality='auto'){
  let mode=initial,current:Tier=mode==='auto'?'standard':mode
- let last:number|undefined,ms=0,count=0,slow=0,fast=0,sharp=true
+ let last:number|undefined,ms=0,count=0,slow=0,fast=0
  const reset=()=>{last=undefined;ms=count=slow=fast=0}
  return {
   mode:()=>mode,tier:()=>current,reset,
   choose(next:Quality){
    if(next===mode)return
-   mode=next;current=next==='auto'?'standard':next;sharp=true;reset()
+   mode=next;current=next==='auto'?'standard':next;reset()
   },
   sample(now:number,active:boolean){
    if(mode!=='auto'||!active){reset();return}
@@ -38,12 +36,7 @@ export function qualityController(initial:Quality='auto'){
    ms=count=0
    if(current==='standard'){
     slow=mean>39?slow+1:0
-    fast=sharp&&mean<30?fast+1:0
     if(slow>=2){current='low';slow=fast=0}
-    else if(fast>=2){current='high';slow=fast=0}
-   }else if(current==='high'){
-    slow=mean>36?slow+1:0
-    if(slow>=2){current='standard';sharp=false;slow=fast=0}
    }else if(current==='low'){
     fast=mean<23?fast+1:0
     if(fast>=4){current='standard';slow=fast=0}

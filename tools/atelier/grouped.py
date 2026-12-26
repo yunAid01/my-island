@@ -16,7 +16,7 @@ def split_mesh(blob):
     return [raw[:at]] + [raw[at+i*n:at+(i+1)*n] for i in range(10)] + [raw[at+10*n:]]
 
 
-def write_grouped(file, assets):
+def write_grouped(file, assets, symbol="enamel", dataset=None):
     groups, current, length, mapping = [], [], 0, {}
     for name, blob in assets.items():
         mesh = split_mesh(blob)
@@ -24,7 +24,7 @@ def write_grouped(file, assets):
         if current and length + cost > MAX_GROUP:
             groups.append(current)
             current, length = [], 0
-        mapping[name] = [len(groups), len(current)]
+        mapping[name] = [len(groups), len(current)] + ([] if dataset is None else [dataset])
         current.append(mesh)
         length += cost
     if current:
@@ -32,8 +32,8 @@ def write_grouped(file, assets):
     codes = [base64.b85encode(compact_deflate(bytes([len(g)])+
              b''.join(b''.join(col) for col in zip(*g)))).decode() for g in groups]
     file.write_text('// Blender: tools/atelier/export.py, bounded lossless mesh groups.\n'
-                    +'export const enamel='+json.dumps(mapping,indent=1)+' as const\n'
-                    +'export const enamelGroups='+json.dumps(codes,indent=1)+' as const\n',encoding='utf8')
+                    +'export const '+symbol+'='+json.dumps(mapping,indent=1)+' as const\n'
+                    +'export const '+symbol+'Groups='+json.dumps(codes,indent=1)+' as const\n',encoding='utf8',newline='\n')
 
 
 def read_grouped(file):

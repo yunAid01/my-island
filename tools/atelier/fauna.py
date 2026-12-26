@@ -1,8 +1,11 @@
 """blender -b -t 3 -noaudio -P tools/atelier/fauna.py"""
 
 import base64
-import math
+import math, sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode=True
+from rings import write_groups
 
 import bmesh
 import bpy
@@ -110,6 +113,4 @@ sculpt('bill', 'z', [
     (-1, .66, -.59, .51), (-.53, 1, -.71, .95), (.16, .86, -.71, .76),
     (.76, .45, -.86, .21), (1, .11, -.99, -.56)], 8)
 
-output.write_text('// Generated in Blender by tools/atelier/fauna.py\nexport const faunaData={\n' +
-                  ''.join(f" {k}:'{v}',\n" for k, v in library.items()) + '}\n',
-                  encoding='utf-8', newline='\n')
+write_groups(output,library,'faunaData','fauna')

@@ -4,6 +4,7 @@ import {weatherAge} from '../world/island-weather.ts'
 import type {Remark} from '../world/residents/dialogue/resident-chatter.ts'
 import type {Circle,Memory,Moment} from '../world/travel-talk.ts'
 import type {Topic} from '../world/botta-talk.ts'
+import type {Region} from '../world/terrain.ts'
 import {islandStorage} from './island-storage.ts'
 
 // The dialogue book is big and nobody needs it to walk ashore, so it follows
@@ -23,7 +24,7 @@ function recall():Memory{
 }
 function remember(){try{islandStorage.setItem(key,JSON.stringify(recall().heard))}catch{ /* Private windows forget. */ }}
 function moment(id:Circle,seconds:number,who?:number):Moment{
- const now=Date.now(),day=islandCalendar(now),hour=day?.hour??12,age=weatherAge(id==='botta'?'home':id,seconds),weekday=new Date(now+9*3600000).getUTCDay()
+ const now=Date.now(),day=islandCalendar(now),hour=day?.hour??12,age=weatherAge(id==='botta'?'home':id.replace('+','') as Region,seconds),weekday=new Date(now+9*3600000).getUTCDay()
  const key=id+who,seen=met.get(key)
  if(who!==undefined)met.set(key,now)
  return {hour:hour<5||hour>=20?'night':hour<10?'morning':hour<17?'day':'sunset',season:day?.season??'봄',weekend:weekday===0||weekday===6,

@@ -43,9 +43,14 @@ export function garage(ctx:Host){
  panel.innerHTML=css
  document.body.append(panel)
  const seats=new Map<number,Vehicle>(),last=new Map<number,Vehicle>()
+ const off=document.createElement('button');off.id='dismountRide';off.hidden=true
+ off.textContent='내리기';off.setAttribute('aria-keyshortcuts','V')
+ document.querySelector('.fieldActions')!.append(off)
+ off.onclick=()=>{if(!current())return;ctx.reset();dismount();ctx.notice('다시 걸어가자!')}
  let pending:Vehicle|undefined,welcome=''
- const current=(i=ctx.active())=>seats.get(i)
- const dismount=(i=ctx.active())=>seats.delete(i)
+ const refreshOff=()=>{const hidden=!seats.has(ctx.active());if(off.hidden!==hidden)off.hidden=hidden}
+ const current=(i=ctx.active())=>{refreshOff();return seats.get(i)}
+ const dismount=(i=ctx.active())=>{const removed=seats.delete(i);refreshOff();return removed}
  function mount(id:Vehicle,bought=false){
   ctx.leave?.()
   const i=ctx.active(),name=vehicles[id].name
@@ -55,7 +60,7 @@ export function garage(ctx:Host){
    ctx.notice((bought?name+' 구매 완료! ':'')+'조금 더 넓은 곳에서 타 줘.')
    return
   }
-  seats.set(i,id);last.set(i,id)
+  seats.set(i,id);last.set(i,id);refreshOff()
   ctx.notice(name+(bought?' 구매 완료! 바로 출발해 보자.':' 탑승!'))
  }
  function toggle(){

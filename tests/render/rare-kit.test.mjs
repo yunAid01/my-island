@@ -2,8 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene} from 'three'
 import {carriedTools} from '../../src/render/carried-tools.ts'
-import {forgeRare,selectRare} from '../../src/world/rare-weapons.ts'
+import {forgeRecipe,forgeRare,selectRare} from '../../src/world/rare-weapons.ts'
 import {toolGuide} from '../../src/render/equip-menu.ts'
+import {supplyForge} from '../fixtures/forge-stock.mjs'
 import {settlement} from '../../src/world/settlement.ts'
 import {hollow} from '../../src/render/hollow.ts'
 test('equipping another relic of the same class swaps the held mesh and can be undone',()=>{
@@ -15,8 +16,8 @@ test('equipping another relic of the same class swaps the held mesh and can be u
  gear.update('spear',1,0,'lava')
  assert.equal(gear.grip.getObjectByName('atelier-spear').visible,true)
  const s=settlement(null)
- s.wood=4
- forgeRare(s,'lava',1)
+ const recipe=forgeRecipe('lava');s.wood=recipe.wood;s.miles=recipe.miles;supplyForge(s,['lava'])
+ assert.equal(forgeRare(s,'lava',recipe.wins),'')
  assert.match(toolGuide('sword',s).label,/화룡검/)
  selectRare(s,'sword',null)
  assert.equal(toolGuide('sword',s).label,'별빛 검')

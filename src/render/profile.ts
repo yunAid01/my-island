@@ -11,42 +11,32 @@ import {validYard,type Yard} from '../world/yard.ts'
 import {validOutfits,type PetOutfits} from '../world/pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from '../world/boksul.ts'
 import {lookCounts,residents} from '../world/neighbors.ts'
-import {settlement,type Settlement} from '../world/settlement.ts'
+import {refreshSettlement,settlement,type Settlement} from '../world/settlement.ts'
+import {validTankFor} from '../world/home-tank.ts'
 import {restore,type Journal} from '../world/fishing.ts'
 import {availableTool,type Tool} from '../world/equipment.ts'
 import {readSpot,type Spot} from '../world/resume.ts'
-type State={version:1,role:number,journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+import {sameSave} from './profile-home.ts'
+import {externalHome} from './profile-external.ts'
+import {visitorHome} from './profile-visitor-home.ts'
+type State={version:1,role:number,homeTank?:string[],journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
-type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
-type Status='saved'|'saving'|'offline'|'local'|'temporary'|'conflict'|'expired'|'newer'|'ready'
-const labels:Record<Status,string>={
+export type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
+export type Status='saved'|'saving'|'offline'|'local'|'temporary'|'conflict'|'expired'|'newer'|'ready'
+export const labels:Record<Status,string>={
  saved:'서버 저장 완료',saving:'저장 중…',offline:'서버 재연결 중',local:'이 기기에 저장',
  temporary:'저장 안 됨',conflict:'저장 충돌 · 확인',expired:'저장 만료 · 재입장',newer:'새 기록 · 이어하기',ready:'계정 저장 준비됨'
 }
 function spawn(role:number):Spot{return {zone:'home',seed:0,x:role?.86:-.86,z:1.6,yaw:0}}
-// Postgres jsonb can reorder object keys. Arrays, including the crop counters, are ordered.
-function sameSave(a:State,b:State){
- const canonical=(s:State)=>JSON.stringify(s,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
-  ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
- return canonical(a)===canonical(b)
-}
-// Standalone games used one local homestead envelope for the two seat layouts.
-// Only move fields understood by the online home. Mail has its own storage.
-function visitorHome(data:string|null){
- const home=settlement(data)
- const allowed=new Set([...Object.keys(settlement(null)),'fruit','forged','relics','garage','watercraft','whaleSightings','orchard','meadow','freePlots','bait','rodRack','fishingKit','seeds','fireUntil','decor','eastFarm','forage','insects','furniture','furnitureRooms','aquarium','cupboard','dishes','shares','mine','petRack','giftLog'])
- for(const k of Object.keys(home))if(!allowed.has(k))Reflect.deleteProperty(home,k)
- home.plots=home.plots.map(({dug,crop,watered})=>({dug,crop,watered}))
- return home
-}
 function clean(role:number,s:State,guest:boolean):State{
  if(s?.version!==1||s.role!==role||!s.home||!s.fish||!Array.isArray(s.gifts))throw Error('invalid save')
- const home=(guest?visitorHome:settlement)(JSON.stringify(s.home))
+ const home=(guest?visitorHome:settlement)(JSON.stringify(s.home)),fish=restore(JSON.stringify(s.fish))
+ if(s.homeTank!==undefined&&!validTankFor(s.homeTank,fish))throw Error('invalid personal aquarium')
  const looks=lookCounts.map((count,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&n>=0&&n<count?n:0})
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
  if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
- return {version:1,role,home,looks,
+ return {version:1,role,home,looks,...(s.homeTank!==undefined?{homeTank:[...s.homeTank]}:{}),
   ...(validJourney(s.journey)?{journey:structuredClone(s.journey)}:{}),
   ...(!guest&&validPost(s.post,role)?{post:structuredClone(s.post)}:{}),
   ...(validDaily(s.daily)?{daily:{...s.daily}}:{}),
@@ -55,7 +45,7 @@ function clean(role:number,s:State,guest:boolean):State{
   ...(validRetreats(s.retreats)?{retreats:structuredClone(s.retreats)}:{}),
   ...(validYard(s.yard)?{yard:structuredClone(s.yard)}:{}),
   ...(validOutfits(s.petOutfits,role)?{petOutfits:{...s.petOutfits}}:{}),
-  ...(role===0&&isBoksulLook(s.boksul)?{boksul:s.boksul}:{}),receipts:[...receipts],fish:restore(JSON.stringify(s.fish)),tool:availableTool(s.tool,home),
+  ...(role===0&&isBoksulLook(s.boksul)?{boksul:s.boksul}:{}),receipts:[...receipts],fish,tool:availableTool(s.tool,home),
   gifts:[...new Set(s.gifts.filter(i=>Number.isInteger(i)&&i>=0&&i<5))],spot:readSpot(s.spot)??spawn(role)}
 }
 function deviceProgress(role:number,get:(key:string)=>string|null,guest:boolean){
@@ -107,7 +97,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // Prefer any server or cached visitor profile over the older standalone keys.
  let {state,dirty}=deviceProgress(role,guest?()=>null:get,false)
  let unconfirmed:State|undefined
- let revision=0,known=false,locked=false,editing=0
+ let revision=0,known=false,locked=false,editing=0,external=false
  let needsImport=guest&&!pilot
  const cached=get(key)
  if(cached)try{
@@ -189,6 +179,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   }catch(e){error(e)}
  }
  function flush(checkFirst=false){
+  if(external)return Promise.resolve()
   if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
   return running
  }
@@ -200,37 +191,34 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   return ok
  }
  async function check(){
-  if(locked||!request)return
+  if(locked||external||!request)return
   await flush(!dirty)
  }
- return {state,flush,change,check,revision:()=>revision,ready:()=>known&&!locked,locked:()=>locked,pending:()=>dirty&&!!request}
-}
-export type Profile=Awaited<ReturnType<typeof openProfile>>
-export async function startProfile(role:number,token:string,status:HTMLButtonElement){
- const transport:Transport=async body=>{
-  const res=await fetch('/api/profile',{method:'POST',cache:'no-store',keepalive:true,
-   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-   body:JSON.stringify(body),signal:AbortSignal.timeout(8500)})
-  if(res.status===409)return {revision:0,conflict:true}
-  if(!res.ok)throw Error(res.status===401?'expired':'offline')
-  return res.json()
+ type External={changed:boolean,profileRevision:number,home?:Settlement}
+ async function applyExternal<T extends External>(send:(revision:number)=>Promise<T>){
+  if(external||locked||!request)throw Error('profile unavailable')
+  await flush()
+  if(dirty||!known||locked||external)throw Error('profile pending')
+  const prior=revision,version=editing;external=true
+  try{
+   const reply=await send(prior)
+   if(reply.changed){
+    if(locked||dirty||!reply.home||reply.profileRevision!==prior+1||editing!==version||revision!==prior){conflict();throw Error('profile conflict')}
+    refreshSettlement(state.home,settlement(JSON.stringify(reply.home)))
+    revision=reply.profileRevision;cache();report('saved')
+   }else if(reply.profileRevision!==prior){conflict();throw Error('profile changed')}
+   return reply
+  }catch(e){known=false;conflict();throw e}
+  finally{external=false}
  }
- let current:Status='ready'
- const p=await openProfile(role,token?transport:null,islandStorage,s=>{
-  current=s;status.dataset.status=s;status.textContent=labels[s];status.hidden=false
+ const transactHome=externalHome({
+  prepare:async spot=>{if(!request||locked||external)return false;state.spot=spot;change();await flush();return known&&!dirty&&!locked&&!external},
+  start:()=>{external=true;return {revision,editing}},
+  commit:(before,reply)=>{if(locked||dirty||editing!==before.editing||reply.profileRevision!==revision+1||revision!==before.revision)return false;refreshSettlement(state.home,settlement(JSON.stringify(reply.home)));revision=reply.profileRevision;cache();report('saved');return true},
+  conflict,finish:()=>{external=false}
  })
- status.onclick=()=>{
-  if(p.locked()){
-   const reason=current==='expired'?'저장 시간이 만료됐어.':current==='newer'?'다른 기기에 새 기록이 있어.':'다른 기기에서 먼저 저장했어. 이 화면의 변경은 서버에 반영되지 않았어.'
-   if(confirm(reason+' 다시 입장해서 최신 기록을 불러올까?'))location.reload()
-  }else void p.check()
- }
- const sync=()=>{if(p.pending()&&!p.locked())void p.flush()}
- setInterval(sync,1800)
- addEventListener('online',()=>void p.check())
- addEventListener('pagehide',sync)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else void p.check()})
- addEventListener('storage',e=>{if(e.key===storageKey('kkuik.profile.v1.'+role)&&!document.hidden)void p.check()})
- sync()
- return p
+ const externalFarm=<R extends External>(send:(revision:number)=>Promise<R>)=>applyExternal(send)
+ return {state,flush,change,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
+export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
+export {startProfile} from './profile-online.ts'

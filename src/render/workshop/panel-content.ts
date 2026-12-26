@@ -1,3 +1,4 @@
+import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
 import {availability,recipes} from '../../world/workbench.ts'
 import {findFree,regionPlots,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
@@ -55,7 +56,7 @@ export function renderWorkshopPanel(input:PanelInput){
  function field(){
   const now=farmTime()
   const first=patch*bedsPerField
-  const scope=fixedFieldScope(first,online,!!ctx.garden)
+  const scope=fixedFieldScope(first,online,!!ctx.garden),recovery=patch===0?ctx.profile?.commonFarm?.fixed.status():undefined
   const tabs=fields.map(({name},j)=>{
    const ripe=plots.slice(j*bedsPerField,(j+1)*bedsPerField).some(p=>stage(p,now)===3)
    const owner=online?(j?'개인 ':'공동 '):''
@@ -63,7 +64,7 @@ export function renderWorkshopPanel(input:PanelInput){
   }).join('')
   const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
    seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
-  return '<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+(scope==='unavailable'?'공동 풍차밭 서버 연결이 필요합니다. 연결되기 전에는 이곳을 따로 심거나 수확할 수 없어요. ':scope==='shared'?(sharedTeam==='world'?'같은 월드의 친구와 동기화되는 공동 밭이에요. ':sharedTeam==='guests'?'손님끼리 동기화되는 공동 밭이에요. ':'주인끼리 동기화되는 공동 밭이에요. '):online?'개인 저장 밭이며 친구와 동기화되지 않아요. ':'')+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
+  return (recovery?'<p><b>기존 풍차밭 정산</b> 새 네 명 공동 풍차밭과 별도 저장이에요. '+(recovery.draining?'기존 작물의 물주기·수확만 가능합니다.':'기존 작물은 그대로 보존됩니다.')+'</p>':'')+'<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+(scope==='unavailable'?'공동 풍차밭 서버 연결이 필요합니다. 연결되기 전에는 이곳을 따로 심거나 수확할 수 없어요. ':scope==='shared'?(sharedTeam==='world'?'같은 월드의 친구와 동기화되는 공동 밭이에요. ':sharedTeam==='guests'?'손님끼리 동기화되는 공동 밭이에요. ':'주인끼리 동기화되는 공동 밭이에요. '):online?'개인 저장 밭이며 친구와 동기화되지 않아요. ':'')+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
    plots.slice(first,first+bedsPerField).map((p,j)=>{
     const i=first+j
     const n=stage(p,now),left=Math.ceil(((duration[p.crop]??0)+p.watered-now)/1000)
@@ -71,7 +72,7 @@ export function renderWorkshopPanel(input:PanelInput){
     const sow=riceBlocked(i)?button('patch1','내 연못밭으로'):button('plant'+i,crops[seed]+' 심기')
     const option=n<0?p.dug?sow:button('dig'+i,'삽질'):
      n===0?s.can?button('water'+i,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+i,p.crop===rice?'쌀 수확 +20':'수확 +20'): '자라는 중'
-    return '<div><span>'+(i+1)+'번 · '+state+'</span>'+(scope==='unavailable'?'<small>연결 필요</small>':option)+'</div>'
+    return '<div><span>'+(i+1)+'번 · '+state+'</span>'+(scope==='unavailable'?'<small>연결 필요</small>':recovery?.draining&&n<0?'<small>정산 전용</small>':option)+'</div>'
    }).join('')
  }
  function content(){
@@ -116,9 +117,9 @@ export function renderWorkshopPanel(input:PanelInput){
      (done?'':button(j?'upgrade'+(j-1):'build0',j?'증축':'새로 짓기',!!need.length))+'</span></div>'
    }).join('')
   return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
-   '<div>지렁이 × '+s.worms+button('bait0','5마일 구매',s.miles<5)+'</div>'+
-   (['axe','can'] as const).map((tool,i)=>'<div>'+(i?'물뿌리개':'도끼')+button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool])+'</div>').join('')+
-   crops.map((_,i)=>'<div>'+produceName(i)+' × '+(s.stock[i]??0)+button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i])+'</div>').join('')+
+   shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+
+   (['axe','can'] as const).map((tool,i)=>shopRow(tool,i?'물뿌리개':'도끼',button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool]))).join('')+
+   crops.map((_,i)=>shopRow(cropPhotos[i]!,produceName(i)+' × '+(s.stock[i]??0),button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i]))).join('')+
    seedShop(s,button)+button('meadow','들판 가꾸기')+treeSale(s)
  }
  function portPage(){

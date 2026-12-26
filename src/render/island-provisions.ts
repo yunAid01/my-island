@@ -1,6 +1,7 @@
 import {menuPhoto} from './menu-photo.ts'
 import {gearPhoto} from './tool-photo.ts'
-import {rods,buyRod,equipRod,ownsRod} from '../world/fishing-rods.ts'
+import {rods,buyRod,equipRod,ownsRod,rodLandmarkTier} from '../world/fishing-rods.ts'
+import {catchRarity} from '../world/fishing.ts'
 import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../world/fishing-kit.js'
 import {fruits,type FruitKind} from '../world/snack.ts'
 import {visitShop} from './shop-crew.ts'
@@ -106,7 +107,7 @@ export function provisions(ctx:Shop){
   heading('낚싯대 · 입질과 타이밍')
   for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
    const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
-   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 여유 +'+rod.window.toFixed(2)+'초':'기본 장비')+(owned?' · 보유':' · '+rod.cost+'마일'))
+   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 +'+rod.window.toFixed(2)+'초 · 희귀 +'+Math.round(rod.rare*1000)/10+'%p · 정밀 판정 최대 +'+Math.round(rod.precision*1000)/10+'%p':'기본 장비')+' · 현재 미끼 '+(Math.round(catchRarity(selectedBait(home),rod.id)*1000)/10)+'% · '+rodLandmarkTier(rod.id)+(owned?' · 보유':' · '+rod.cost+'마일'))
    button(item,active?'사용 중':owned?'장착':'구매 · 장착','rod',rod.id,()=>{
     if(ctx.locked()||!(owned?equipRod(home,rod.id):buyRod(home,rod.id)))return paint('잔액과 저장 상태를 확인해 줘.')
     ctx.save();paint(rod.name+'을 장착했어!')

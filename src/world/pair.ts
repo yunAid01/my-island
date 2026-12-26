@@ -1,3 +1,4 @@
+import {validTank} from './home-tank.ts'
 import {validMineMotion} from './mine-motion.ts'
 import {cityClear} from './city.ts'
 import {validGear} from './fishing-gear.ts'
@@ -14,6 +15,7 @@ import {isVehicle,type Vehicle} from './garage.ts'
 import {validOutfit} from './player-clothes.ts'
 import {validDecor,type Decor} from './village-decor.ts'
 import {validYard,type Yard} from './yard.ts'
+import {validPetJewels,type PetJewels} from './pet-shop.ts'
 import {validOutfits,validPetTrail,validPetWear,type PetId,type PetOutfits,type PetWear} from './pet-looks.ts'
 import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {residents} from './neighbors.ts'
@@ -26,21 +28,12 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
-export type Pose={gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
- room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,petOutfits?:PetOutfits,petWear?:PetWear,petTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,
+ room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial'])
-roomFields.add('relic')
-roomFields.add('gear')
-roomFields.add('hat')
-roomFields.add('table')
-roomFields.add('fair')
-roomFields.add('city')
-roomFields.add('hammerOff')
-roomFields.add('hammerTarget')
-roomFields.add('companionLooks')
+const roomFields=new Set(['carpool','role','zone','room','park','avatar','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','companionLooks','homeTank','companionJewels','companionWear','companionTrail'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -49,6 +42,7 @@ export function publicPose(p:Pose):Pose{
   ...(f.insect!==undefined&&Number.isInteger(f.insect)&&insects[f.insect]?{insect:f.insect}:{})}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
+  ...(validTank(p.homeTank)?{homeTank:[...p.homeTank]}:{}),
   ...(fits(p.relic,tool)?{relic:p.relic}:{}),
   ...((tool==='rod'||tool==='net')&&validGear(p.gear)?{gear:p.gear}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
@@ -63,6 +57,8 @@ export function publicPose(p:Pose):Pose{
   ...(p.hammerOff===true?{hammerOff:true}:{}),
   ...(action==='hammer'&&p.hammerTarget!==undefined&&isRole(p.hammerTarget)&&p.hammerTarget!==role?{hammerTarget:p.hammerTarget}:{}),
   ...(validOutfits(p.petOutfits??p.companionLooks,role%2)?{companionLooks:{...(p.petOutfits??p.companionLooks)}}:{}),
+  ...(validPetJewels(p.companionJewels,role%2)?{companionJewels:{...p.companionJewels}}:{}),
+  ...(validPetWear(p.companionWear,role%2)?{companionWear:{...p.companionWear}}:{}),...(validPetTrail(p.companionTrail)?{companionTrail:p.companionTrail}:{}),
   ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
   ...(validOutfit(p.hat)?{hat:p.hat}:{}),
   ...(p.vehicle?{vehicle:p.vehicle}:{}),...(p.wearing&&validOutfit(p.wearing)?{wearing:p.wearing}:{})}
@@ -79,6 +75,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  const p=value as Pose
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&!(paired&&p.role===(role^1))&&Object.keys(p).some(key=>!roomFields.has(key)))return null
+ if(p.homeTank!==undefined&&!validTank(p.homeTank))return null
  if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
  if(p.gear!==undefined&&(p.tool!=='rod'&&p.tool!=='net'||!validGear(p.gear)))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
@@ -97,6 +94,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
  if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null
  if(p.companionLooks!==undefined&&!validOutfits(p.companionLooks,p.role%2))return null
+ if(p.companionJewels!==undefined&&!validPetJewels(p.companionJewels,p.role%2)||p.companionWear!==undefined&&!validPetWear(p.companionWear,p.role%2)||p.companionTrail!==undefined&&!validPetTrail(p.companionTrail))return null
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=residents.length))||
   (p.hat!==undefined&&!validOutfit(p.hat))||(p.wearing!==undefined&&!validOutfit(p.wearing))||
   (p.vehicle!==undefined&&(!isVehicle(p.vehicle)||p.zone==='room'||p.zone==='travel'||p.action!==''))||
@@ -104,7 +102,6 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.decor!==undefined&&(!validDecor(p.decor)||p.decor.some(piece=>piece.length!==4)))||
   (p.yard!==undefined&&!validYard(p.yard))||
   (p.petOutfits!==undefined&&!validOutfits(p.petOutfits,p.role%2))||
-  (p.petWear!==undefined&&!validPetWear(p.petWear,p.role%2))||(p.petTrail!==undefined&&!validPetTrail(p.petTrail))||
   (p.boksul!==undefined&&(p.role%2!==0||!isBoksulLook(p.boksul)))||
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||

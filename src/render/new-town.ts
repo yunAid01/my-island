@@ -38,7 +38,7 @@ export function newTown(ctx:Context){
  const scenes=new Map<TownKey,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
- openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}))
+ openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home)
  let digging:ReturnType<typeof mining>|undefined
  const figures=keepers.map(k=>{const s=town[k.key],x=s.x+k.dx,z=s.z+k.dz,at=group(ctx.home,x/span,(ground('home',0,x,z)??0)/rise+k.y/rise,z/span);at.scale.set(1/span,1/rise,1/span);at.name='shop-keeper-'+k.key;return {...k,x,z,at,figure:undefined as ReturnType<typeof animalFigure>|undefined}})

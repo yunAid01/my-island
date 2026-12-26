@@ -3,7 +3,7 @@
 import {validGiftLog} from './gifts/gift-store.js'
 export const shareKinds=30, shareLimit=99
 export const oreKinds=6, pickKinds=5
-export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4
+export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4, petCharmKinds=3
 export const dressedPets=['boksul','tiger','curl','plaza','dragon','park','wawa']
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const shape=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
@@ -23,8 +23,9 @@ export function validMine(v){
   Array.isArray(v.veins)&&v.veins.length<=16&&Object.keys(v.veins).length===v.veins.length&&v.veins.every(n=>count(n))&&count(v.swings)
 }
 export function validPetRack(v){
- return shape(v,['owned','trails','wearing','trail'])&&once(v.owned,petClothesKinds+petGemKinds)&&once(v.trails,petTrailKinds)&&
-  plain(v.wearing)&&Object.entries(v.wearing).every(([id,n])=>dressedPets.includes(id)&&v.owned.includes(n))&&
+ return (shape(v,['owned','trails','wearing','trail'])||shape(v,['owned','trails','wearing','trail','jewels']))&&once(v.owned,petClothesKinds+petGemKinds+petCharmKinds)&&once(v.trails,petTrailKinds)&&
+  plain(v.wearing)&&Object.entries(v.wearing).every(([id,n])=>dressedPets.includes(id)&&v.owned.includes(n)&&n<petClothesKinds+petGemKinds)&&
+  (v.jewels===undefined||plain(v.jewels)&&Object.entries(v.jewels).every(([id,n])=>dressedPets.includes(id)&&v.owned.includes(n)&&n>=petClothesKinds+petGemKinds))&&
   (v.trail===-1||v.trails.includes(v.trail))
 }
 

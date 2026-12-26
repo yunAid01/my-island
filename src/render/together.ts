@@ -1,22 +1,15 @@
 import {worldNames} from "./island-storage.ts"
-import {matches,type Trip,type Pose} from '../world/pair.ts'
+import type {Trip,Pose} from '../world/pair.ts'
+import {same,copy,voting} from '../world/social/trip-vote.ts'
 import {ids,names} from '../world/terrain.ts'
-import {outbound,type Stop} from '../world/travel-fares.ts'
+import {outbound,type Stop,type partyFare} from '../world/travel-fares.ts'
 
 export type Passenger=Pick<Pose,'role'|'avatar'>
 const players=worldNames
 
-// An invitation covers one immutable itinerary and roster. A later arrival
-// cannot join a vote, and a departure never silently drops a missing voter.
-function same(a:Trip,b?:Trip){
- return !!b&&matches(a,b)&&a.host===b.host&&a.members?.join()===b.members?.join()
-}
-function copy(plan:Trip):Trip{
- return plan.members?{...plan,members:[...plan.members]}:{...plan}
-}
 export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  dock:(index:number,variant:number,arrived:()=>void)=>void,walking:()=>boolean,
- cancelWalk:()=>void,sail:(passengers:Passenger[])=>void,reset:()=>void,role?:number,others?:()=>Pose[],fixedSeed?:number){
+ cancelWalk:()=>void,sail:(passengers:Passenger[])=>void,reset:()=>void,role?:number,others?:()=>Pose[],fixedSeed?:number,fare?:ReturnType<typeof partyFare>){
  const dialog=document.createElement('dialog')
  dialog.id='together'
  dialog.innerHTML='<b></b><p></p><button>같이 가기</button> <button>취소</button>'
@@ -27,6 +20,8 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
  let local:Trip|undefined,incoming:Trip|undefined,deadline=0
  let host=-1,roster:number[]=[]
  const seen=new Set<string>()
+ const affordable=(index:number)=>!fare||fare.canPay(ids[index]!)
+ const fareMissing='각자 차표를 살 마일리지와 정상 저장이 필요해.'
  function online(){
   if(others)return others().filter(p=>p.role!==role)
   const p=peer()
@@ -59,6 +54,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
   if(fixedSeed!==undefined&&variant!==fixedSeed)return
   if(dialog.open||incoming||local&&local.stage!=='decline'||!canJoin())return
   if(!Number.isInteger(index)||index<1||!ids[index]||!Number.isInteger(variant)||variant<0||variant>=100)return
+  if(!affordable(index)){show(fareMissing);return}
   roster=online().filter(p=>p.zone==='home').map(p=>p.role)
   if(!roster.length){show('친구가 본섬에 돌아오면 다시 시도해 줘.');return}
   host=role??-1
@@ -70,14 +66,10 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
   deadline=Date.now()+30000
   show('친구들의 수락을 기다리고 있어.')
  }
- function voting(plan:Trip,all:Pose[]){
-  const sender=all.find(p=>p.role===host)
-  return Date.now()<=deadline&&sender?.zone==='home'&&sender.trip?.stage==='offer'&&same(plan,sender.trip)
-   &&roster.every(r=>all.some(p=>p.role===r&&p.zone==='home'&&!(same(plan,p.trip)&&p.trip?.stage==='decline')))
- }
  yes.onclick=()=>{
   if(!incoming)return
-  if(!canJoin()||!voting(incoming,online())){cancel('초대가 만료됐어.');return}
+  if(!affordable(incoming.index)){cancel(fareMissing);return}
+  if(!canJoin()||!voting(incoming,online(),host,roster,deadline,Date.now())){cancel('초대가 만료됐어.');return}
   local={...incoming,stage:'accept'}
   incoming=undefined
   show('함께 출발할 준비 중이야.')
@@ -88,6 +80,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
   deadline=Date.now()+90000
   dock(plan.index,plan.variant,()=>{
    if(local?.stage!=='walk'||!same(plan,local))return
+   if(!affordable(plan.index)){cancel(fareMissing);return}
    local.stage='ready'
    show('부두에서 친구를 기다리고 있어.')
   })
@@ -113,7 +106,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
    dialog.close()
   }
   if(incoming){
-   if(!voting(incoming,all))cancel()
+   if(!voting(incoming,all,host,roster,deadline,Date.now()))cancel()
    return
   }
   if(!local){
@@ -133,17 +126,19 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     }
     host=sender.role
     deadline=Date.now()+30000
-    if(!voting(plan,all)||!canJoin())continue
+    if(!voting(plan,all,host,roster,deadline,Date.now())||!canJoin())continue
     seen.add(plan.id)
     if(seen.size>32)seen.delete(seen.values().next().value!)
     incoming=copy(plan)
-    show((players[host]??'친구')+'의 초대야. '+(plan.members?plan.members.map(r=>players[r]).join(' · ')+' 모두 수락하면 출발해. ':'')+'표는 '+outbound[ids[plan.index] as Exclude<Stop,'home'>]+'마일이고 모자라면 그냥 태워 줘. 같이 떠날까?',true)
+    if(!affordable(plan.index)){cancel(fareMissing);return}
+    show((players[host]??'친구')+'의 초대야. '+(plan.members?plan.members.map(r=>players[r]).join(' · ')+' 모두 수락하면 출발해. ':'')+'표는 '+outbound[ids[plan.index] as Exclude<Stop,'home'>]+'마일리지야. 각자 내고 같이 갈까?',true)
     break
    }
    return
   }
 
   const plan=local,leader=host===(role??-1)
+  if(!affordable(plan.index)){cancel(fareMissing);return}
   if((plan.stage==='offer'||plan.stage==='accept')&&!canJoin()){cancel();return}
   if(plan.stage==='walk'&&!walking()){cancel();return}
   let accepted=0,ready=0,owner:Trip['stage']|undefined
@@ -176,6 +171,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
    // Only the host commits a group departure. Guests require that commit
    // and their own view of every seat at the dock.
    if(ready===roster.length&&(leader||owner==='sail'||!plan.members)){
+    if(fare&&!fare.pay(plan.id,ids[plan.index]!)){cancel(fareMissing);return}
     local.stage='sail'
     deadline=Date.now()+12000
     dialog.close()

@@ -19,8 +19,10 @@ import {yardCenter,yardSpot} from '../../world/boksul-yard.ts'
 import {retreatSites} from '../../world/retreat-sites.ts'
 import {inks,type Point} from './shared.ts'
 
+import {annexStops,expansionEntrance} from '../../world/island-rail/expansion.ts'
 import {town,townDoor} from '../../world/new-town.ts'
 const places={
+ railway:{label:'순환 기찻길',ink:'#8a503d'},
  exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
@@ -50,6 +52,7 @@ export function mainHomeGuide(role:number):Guide{
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'station',...places.station,marker:station,goal:stationDoor},
+  {key:'railway',...places.railway,marker:expansionEntrance,goal:annexStops.find(s=>s.id==='sunset')!.goal},
   {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
   {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},

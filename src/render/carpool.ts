@@ -218,7 +218,7 @@ export function carpool(ctx:Context){
   option('닫기','close',()=>{})
   ctx.reset();panel.showModal()
  }
- trigger.onclick=open
+ trigger.onclick=()=>{if(session.riding())leave();else open()}
  panel.onkeydown=e=>e.stopPropagation()
  panel.oncancel=e=>{e.preventDefault();close()}
  function tick(t:number,id:Region,variant:number,enabled:boolean){

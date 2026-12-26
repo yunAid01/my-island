@@ -5,6 +5,8 @@ import {caresFor,outfitFor,rosters,type PetId,type PetLook,type PetState,type Wo
 import type {Profile} from './profile.ts'
 import type {DragonMode,DragonAction} from './plaza-dragon.ts'
 import {petModel} from './pet-model.ts'
+import {showPetCharm} from './pet-charm.ts'
+import {visibleCharms,type PetJewels} from '../world/pet-shop.ts'
 import {petCloset} from './pet-closet.ts'
 import type {PetRack} from '../world/new-town-save.js'
 
@@ -48,11 +50,12 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
  // The pet shop's rack is saved with the homestead; the closets read it here.
  let shop:{rack:()=>PetRack|undefined,wear:(id:PetId,n?:number)=>boolean}|undefined
  const trails=[-1,-1]
+ const charm=(role:0|1,on:PetJewels={})=>{for(const id of rosters[role])showPetCharm(parties[role].model(id).root,on[id])}
  function refresh(){
   const rack=shop?.rack()
   for(const role of [0,1] as const){
    if(profile&&profile.state.role!==role)continue
-   closets[role].lay(rack?.wearing??{},rack?.trail??-1);trails[role]=closets[role].trail()
+   closets[role].lay(rack?.wearing??{},rack?.trail??-1);trails[role]=closets[role].trail();charm(role,visibleCharms(rack,role))
    for(const id of rosters[role])parties[role].apply(id,closets[role].current(id))
   }
  }
@@ -72,11 +75,15 @@ export function petTeams(scene:T.Scene,profile:Profile|null){
   const role=peer.role
   if(role===profile?.state.role||(role!==0&&role!==1))return
   for(const id of rosters[role])parties[role].apply(id,outfitFor(peer,id))
-  trails[role]=peer.petTrail??-1
+  trails[role]=peer.companionTrail??-1;charm(role,peer.companionJewels)
+ }
+ function packet(role:0|1){
+  const companionJewels=visibleCharms(shop?.rack(),role)
+  return {...closets[role].packet(),...(Object.keys(companionJewels).length?{companionJewels}:{})}
  }
  function dragonCare(role:0|1,action:DragonAction){
   const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
- return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet:(role:0|1)=>closets[role].packet()}
+ return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
 }

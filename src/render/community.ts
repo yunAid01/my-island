@@ -23,10 +23,11 @@ import {settle,foundation} from '../world/community.ts'
 import {pond} from '../world/waters.ts'
 import {type Region} from '../world/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
-export type Local={name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind']}
+export type Local={fieldSlot?:number,name:string,x:number,z:number,index:number,model:T.Group,chat?:Chat,doing?:Moment['kind']}
 export let local:Local|undefined
-export const company:{voice?:()=>Voice|undefined}={}
+export const company:{voice?:()=>Voice|undefined,hunt?:ReturnType<typeof import('./hunt-overlay.ts').huntOverlay>}={}
 import {doing} from './travel-doing.ts'
+import {supportingCommunity} from './supporting-community.ts'
 export function community(parent:T.Object3D,id:Region,seed:number){
  const {residents}=settle(id,seed)
  const encounters=fieldSpawns(id,seed)
@@ -78,7 +79,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  houses.add(spills)
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
- const whisper=air&&murmurs(air)
+ const whisper=air&&murmurs(air),supporters=air&&id!=='home'?supportingCommunity(air,id,seed):undefined
  const walkers=residents.map(()=>({x:0,z:0,path:[] as {x:number,z:number}[],off:false,patience:0}))
  let last=-1
  return (t:number,player?:T.Vector3)=>{
@@ -128,18 +129,21 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     if(speaking?voice!.who!==i&&voice!.members.length>1:act==='hear')hearers.push(new T.Vector3(u,y+2.1,v))
    }else model.rotation.y=dist<4?face:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
    model.position.set(u/span,(y+float)/rise,v/span)
-   actor.health?.sample(t,dist,!!player)
+   const shared=actor.health&&company.hunt?company.hunt(id,seed,i-residents.length,model,actor.health):true
+   actor.health?.sample(t,dist,!!player&&shared)
    if(!model.visible||actor.health?.hp===0)return
    if(!rare&&dist<range){
     range=dist
     const g=neighbor?talks.find(g=>g.members.includes(i)):undefined
-    local={name:p.name,x:u,z:v,index:i,model,doing:now?.kind,chat:g&&{members:g.members,names:residents.map(r=>r.name),cycle:g.cycle}}
+    local={fieldSlot:rank?i-residents.length:undefined,name:p.name,x:u,z:v,index:i,model,doing:now?.kind,chat:g&&{members:g.members,names:residents.map(r=>r.name),cycle:g.cycle}}
    }
    if(dist<nearest){
     nearest=dist
     indicator=neighbor?p.name+'  ·  '+(now?doing[now.kind](now.friend===undefined?'':residents[now.friend]!.name):clueFor(id,i)?.line??'우리 마을에 온 걸 환영해!'):(rare?'★ 희귀종 발견  ':'야생 몬스터  ')+p.name
    }
   })
+  const guest=supporters?.(t,player,voice||undefined,night)
+  if(guest&&guest.distance<nearest)indicator=guest.label
   whisper?.(t,player?hearers.filter(h=>Math.hypot(h.x-player.x,h.z-player.z)<30):[])
   return indicator
  }

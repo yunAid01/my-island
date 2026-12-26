@@ -2,6 +2,7 @@ import * as T from 'three'
 import {batch,group} from './toys.ts'
 import {paint} from './park-island.ts'
 import {petGarden,playMat,slide,seesawBase,seesawDeck,hoop,ballTrack,playBall} from './park-pet-garden.ts'
+import {showPetCharm} from './pet-charm.ts'
 import {petModel} from './pet-model.ts'
 import {parkPeople} from './park-scale.ts'
 import {contactShade} from './daylight.ts'
@@ -45,6 +46,7 @@ export function parkPetPlay(scene:T.Scene){
   }
   a.model.root.name='park-pet-'+v.role+'-'+v.id
   if(a.look!==v.look){a.model.dress(v.look);a.look=v.look}
+  showPetCharm(a.model.root,v.jewel);a.model.trail(v.trail??-1)
   return a
  }
  let last=-1

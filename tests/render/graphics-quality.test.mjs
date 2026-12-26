@@ -14,17 +14,6 @@ test('auto reduces only sustained slow rendering and recovers with a long fast i
  t=frames(c,t,750,16)
  assert.equal(c.tier(),'standard')
 })
-test('auto earns the sharp picture on a fast device and steps back only once',()=>{
- const c=qualityController('auto')
- let t=frames(c,0,170,16)
- assert.equal(c.tier(),'standard')
- t=frames(c,t,170,16)
- assert.equal(c.tier(),'high')
- t=frames(c,t,210,38)
- assert.equal(c.tier(),'standard')
- frames(c,t,900,16)
- assert.equal(c.tier(),'standard','no flicker between sharp and soft')
-})
 test('hidden or blocked samples do not trigger a downshift; manual selection overrides auto',()=>{
  const c=qualityController('auto')
  let t=frames(c,0,30,50)

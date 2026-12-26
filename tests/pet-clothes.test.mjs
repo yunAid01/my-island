@@ -33,12 +33,13 @@ test('rubies buy the cabinet and the trails, and miles never can',()=>{
  const t=purse(1);assert.equal(buyPetTrail(t,0),'');assert.equal(rubies(t),0);assert.equal(t.petRack.trail,0);assert.ok(usePetTrail(t,-1));assert.equal(usePetTrail(t,2),false);assert.ok(validPetRack(t.petRack));assert.equal(rackOf({}).trail,-1)
 })
 test('a set lies over the old look and the partner is told only valid ones',()=>{
- const state={role:0,petOutfits:{boksul:'star'},petWear:{boksul:3}}
- assert.equal(shopLook(outfitFor(state,'boksul')),3);assert.equal(classicLook(state,'boksul'),'star');assert.equal(shopLook('sheep'),undefined);assert.equal(outfitFor({...state,petWear:undefined},'boksul'),'star')
+ const state={role:0,petOutfits:{boksul:'star'},companionWear:{boksul:3}}
+ assert.equal(shopLook(outfitFor(state,'boksul')),3);assert.equal(classicLook(state,'boksul'),'star');assert.equal(shopLook('sheep'),undefined);assert.equal(outfitFor({...state,companionWear:undefined},'boksul'),'star')
  assert.ok(validPetWear({boksul:45},0));for(const [v,r] of [[{boksul:46},0],[{park:1},0],[{boksul:1.5},0],[[],0],[null,1]])assert.equal(validPetWear(v,r),false)
  assert.ok(validPetTrail(3));assert.equal(validPetTrail(4),false)
  const pose={role:1,zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0}
- assert.deepEqual(readPose({...pose,petWear:{wawa:7},petTrail:2},0).petWear,{wawa:7})
- assert.equal(readPose({...pose,petWear:{boksul:7}},0),null);assert.equal(readPose({...pose,petTrail:9},0),null)
- assert.equal(publicPose({...pose,petWear:{wawa:7},petTrail:2}).petWear,undefined)
+ assert.deepEqual(readPose({...pose,companionWear:{wawa:7},companionTrail:2},0).companionWear,{wawa:7})
+ assert.equal(readPose({...pose,companionWear:{boksul:7}},0),null);assert.equal(readPose({...pose,companionTrail:9},0),null)
+ const seen=publicPose({...pose,companionWear:{wawa:7},companionTrail:2,petRack:{owned:[7]}})
+ assert.deepEqual(seen.companionWear,{wawa:7});assert.equal(seen.companionTrail,2);assert.ok(!('petRack' in seen))
 })
