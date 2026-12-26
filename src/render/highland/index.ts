@@ -69,7 +69,7 @@ export function openHill(home:T.Object3D){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  flight(k,root);trail(k);rim(k)
  const spots:[number,number,number][]=[]
- for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[41.6,-72.4],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
+ for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
  root.add(k.bake('hill-stone'));greenery(root)
 }

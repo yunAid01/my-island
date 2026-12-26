@@ -9,7 +9,7 @@ export const stairs={x:22.4,half:1.9,bottom:-48.9,top:-64.4} as const
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
  [[22.4,-64.4],[22.8,-66.4],[28.5,-69.2]],
- [[28.5,-69.2],[41,-70.4],[48.5,-79],[51.4,-95],[54,-103.4],[crossing.from-1,crossing.z]]
+ [[28.5,-69.2],[33,-70.4],[39.4,-72.8],[48.5,-79],[51.4,-95],[54,-103.4],[crossing.from-1,crossing.z]]
 ] as const
 // Metres outside the lawn; the shore wanders so no edge is drawn by a ruler.
 export function highlandOutside(x:number,z:number){
@@ -42,7 +42,7 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  if(onIslet(x,z))return highlandLevel
  if(z>-62.5||x>70)return undefined
  const y=terrain()
- return y>6.1&&(z>-74&&Math.abs(x)<34||highlandOutside(x,z)<-1)?y:undefined
+ return y>6.1&&(z>-74&&Math.abs(x)<37||highlandOutside(x,z)<-1)?y:undefined
 }
 // A few trees along the way; the rest of the lawn is free for everybody's own plans.
 export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[33,-96],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-38,-136],[-8,-140],[22,-138],[50,-128],[47,-113],[6,-112],[-22,-108]] as const
