@@ -1,6 +1,6 @@
 import {createHmac,randomUUID} from 'node:crypto'
 import {isIP} from 'node:net'
-import {accountPreviewConfig,accountPreviewRpc,AccountRpcError} from './account-preview-rpc.js'
+import {accountPreviewConfig,accountPreviewRpc,AccountRpcError,reportAccountPreview} from './account-preview-rpc.js'
 import {accountUuid,accountWorldCapacity,issueAccountPreview,verifyAccountPreview,validAccountSeat} from './account-preview-token.js'
 import {accountPasswordMatches,validAccountPassword} from './account-preview-password.js'
 const publicWorlds=Object.freeze([
@@ -59,7 +59,7 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
    return {status:200,data:{ok:true,worldId:m.worldId,role:m.role,expires:m.expires,generation:m.generation,gameReady:false}}
   }catch(e){return e instanceof AccountRpcError&&e.kind==='denied'?denied():unavailable()}
  }
- return {login,session,async status(){try{return await ready()?{available:true,gameReady:false,worlds:publicWorlds}:null}catch{return null}}}
+ return {login,session,async status(){try{if(await ready())return {available:true,gameReady:false,worlds:publicWorlds};reportAccountPreview('fixture-closed');return null}catch{return null}}}
 }
 // Preserve legacy handler behavior for all other request bodies.
 export function accountPreviewOperation(raw){
@@ -68,7 +68,7 @@ export function accountPreviewOperation(raw){
  return typeof body?.op==='string'&&['account-login','account-renew','account-release'].includes(body.op)?body:null
 }
 export async function accountPreviewStatus(){
- const config=accountPreviewConfig()
+ const config=accountPreviewConfig(process.env,true)
  return config?accountPreview(config).status():null
 }
 export async function accountPreviewRequest(req,body){
