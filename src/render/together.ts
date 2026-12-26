@@ -176,7 +176,7 @@ export function together(peer:()=>Pose|null,canJoin:()=>boolean,
     deadline=Date.now()+12000
     dialog.close()
     // Snapshot the accepted roles before the invitation expires mid-crossing.
-    sail(roster.map(role=>{const {avatar,hair}=all.find(p=>p.role===role)!;return {role,avatar,hair}}))
+    sail(roster.map(role=>{const {avatar,hair}=all.find(p=>p.role===role)!;return {role,avatar,...(hair?{hair}:{})}}))
    }else message('부두에 모인 친구들 · '+(ready+1)+'/'+(roster.length+1))
   }
  }

@@ -24,7 +24,7 @@ export function cityJobView(scene:T.Scene,play:CityPlay){
  const star=new T.Shape();for(let i=0;i<10;i++){const a=i/10*PI*2,r=i%2?.27:.55;star[i?'lineTo':'moveTo'](sin(a)*r,cos(a)*r)}
  const coin=new T.ExtrudeGeometry(star,{depth:.14,bevelEnabled:true,bevelSize:.06,bevelThickness:.05,bevelSegments:1})
  const coins=new T.InstancedMesh(coin,new T.MeshStandardMaterial({color:0xffc93f,emissive:0xb87812,emissiveIntensity:.6,roughness:.3}),coinSpots.length)
- const smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xb9b4c4,roughness:1,flatShading:true}),puffs*3)
+ const smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xb9b4c4,roughness:1}),puffs*3)
  const water=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0x9fe2f7,transparent:true,opacity:.85}),drops)
  const r=kit()
  // The runaway: a tin box on springy feet with a key in its back.
