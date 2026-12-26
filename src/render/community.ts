@@ -86,8 +86,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   const dt=t-last
   last=t
   if(player)local=undefined
-  let range=3.15
-  let indicator='',nearest=6
+  let range=3.15,indicator='',nearest=6
   const voice=daily&&player?company.voice?.():undefined,hearers:T.Vector3[]=[]
   const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(Date.now())?.night
   const live=daily&&travelWalk(walkers,daily,t,last,dt,night,voice||undefined,player)

@@ -23,7 +23,7 @@ export const sky:readonly Newcomer[]=[
  {name:'뭉게',build:{top:0xcfe0f3,bottom:0xb4cbe6,shoe:cloud,style:'robe',legs:'hidden',pose:'free',girth:1.3,head:[1.16,.88],tall:.98},
   face:{eyes:'tired',brows:'worry',mouth:'oh',blush:'#e9b2bd'},
   wear(k){k.ears(1.1);const n=0x6d92c9
-   k.band(cloud,.18,.13,1.03);k.hat.rings(n,soft([[.28,.7,.58],[.48,.62,.52,.03],[.7,.42,.36,.14],[.86,.25,.22,.34],[.84,.15,.14,.56],[.66,.1,.1,.72],[.5,.07,.07,.78]].map(([y,w,d,x=0])=>[y!,w!,d!,x!,-.02] as [number,number,number,number,number])),24,.94)
+   k.band(cloud,.18,.13,1.03);k.hat.rings(n,soft([[.28,.7,.58],[.48,.62,.52,.03,-.02],[.68,.43,.37,.12,-.02],[.82,.25,.22,.2,-.02],[.88,.02,.02,.24,-.02]]),24,.94);k.hat.sweep(n,[[.1,.62,-.02],[.34,.8,-.02],[.6,.76,-.02],[.77,.5,-.02]],.23,.08)
    k.puff(cloud,[[.79,.4,-.02,.13]],k.hat);for(const [x,y] of [[-.34,.42],[.06,.5],[.3,.36]] as const)k.hat.bead(butter,x,y,.52-.2*Math.abs(x)-.12*(y-.36),.05,.05,.03)
    k.body.bead(cloud,.27,.62,.27,.24,.2,.13);k.body.bead(0xe9eef8,.27,.62,.33,.17,.13,.1)}},
  {name:'샛별',build:{top:navy,bottom:0x2f3d6b,shoe:butter,style:'dress',legs:'bare',pose:'spread',girth:.92,tall:.9,head:[1.04,.97]},

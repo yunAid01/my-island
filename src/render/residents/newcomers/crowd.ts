@@ -63,7 +63,7 @@ export function crowd(parent:T.Object3D,id:Exclude<Region,'home'>,seed:number){
    }
    const {model}=one
    one.size=jump?Number(shown[i]):T.MathUtils.clamp(one.size+(shown[i]?1:-1)*Math.max(0,dt)*3.5,0,1)
-   model.visible=!!shown[i]&&one.size>.02
+   model.visible=one.size>.02
    if(!model.visible)continue
    const p=now[i]!,{x,z}=at[i]!,dist=player?far[i]!:999
    const y=fieldFooting(floorAt,x,z,0)??ground(id,seed,p.x,p.z)??model.position.y

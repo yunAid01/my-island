@@ -2,9 +2,9 @@
 // keep to the few people right around the player.
 export type Sight={most:number,reach:number}
 export function sightRules():Sight{
- if(typeof document==='undefined')return {most:3,reach:18}
+ if(typeof document==='undefined')return {most:6,reach:26}
  const low=innerWidth<700||document.getElementById('graphicsQuality')?.dataset.tier==='low'
- return low?{most:2,reach:17}:{most:3,reach:24}
+ return low?{most:3,reach:17}:{most:6,reach:28}
 }
 // Nearest first; whoever is already there gets a little credit, so nobody
 // blinks in and out at the edge. Map previews never create or show newcomers.

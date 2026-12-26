@@ -2,6 +2,7 @@ import type {Region} from '../../terrain.ts'
 import {gap,mix,timetable,type Point} from '../../day-plan.ts'
 import type {Pastime} from '../../island-life-data.ts'
 import {islandLife} from '../../island-life.ts'
+import {islandPaths} from '../../island-paths.ts'
 
 // How the six newcomers of an island spend their time. They have no houses:
 // they live out on the clearings the first four leave free, by the same
@@ -24,24 +25,20 @@ export const crewPairs=[[[0,1],[2,3],[4,5]],[[0,2],[1,4],[3,5]],[[0,3],[1,5],[2,
 function crewDay(id:Isle,seed:number){
  const town=islandLife(id,seed),salt=mix(town.salt+0x6e65),spots:Point[]=[]
  const anchors=[...town.spots,...town.homes],taken=[...town.spots,...(town.bank?[town.bank]:[])]
- for(let i=0;i<900&&spots.length<9;i++){
-  const near=anchors[i%anchors.length]!,a=i*2.4+salt%7,r=3+(i<450?8:15)*((i*37%101)/101)
+ // Rocks, corals and other scenery keep away from the lanes and the front
+ // doors, so that is where people stand. Only a cramped island looks further.
+ const roads=islandPaths(id,seed),airy=(p:Point)=>roads.near(p.x,p.z,1.2)||town.homes.some(h=>gap(h,p)<4.6)
+ for(let i=0;i<2400&&spots.length<(i<1800?9:7);i++){
+  const near=anchors[i%anchors.length]!,a=i*2.4+salt%7,r=3+(i<700?8:16)*((i*37%101)/101)
   const p={x:near.x+r*Math.cos(a),z:near.z+r*Math.sin(a)}
-  if(spots.some(q=>gap(p,q)<4.2)||taken.some(q=>gap(p,q)<3.8)||town.homes.some(q=>gap(p,q)<2.6)||!town.level(p))continue
+  if(spots.some(q=>gap(p,q)<4.2)||taken.some(q=>gap(p,q)<3.8)||town.homes.some(q=>gap(p,q)<2.6)||i<1800&&!airy(p)||!town.level(p))continue
   if(!town.way(town.spots[0]??town.homes[0]!,p).length)continue
   spots.push(p)
  }
  // Where they would stand if an island ever had no room to walk about.
  const homes=Array.from({length:crewSize},(_,i)=>spots[i]??town.homes[i%town.homes.length]!)
  const day=timetable({salt,homes,spots,way:town.way,favourites:crewLikes[id],matches:crewPairs,meetings:[2,1,2,1,3,1]})
- function life(i:number,t:number,night=false){
-  const now=day.life(i,t,night)
-  if(town.clear(now.x,now.z))return now
-  // Deterministically keep the previous dry step on a narrow route edge.
-  for(let offset=.25;offset<=2;offset+=.25){const prior=day.life(i,t-offset,night);if(town.clear(prior.x,prior.z))return {...prior,speed:0,kind:'wave' as const}}
-  return {...now,...homes[i]!,speed:0,kind:'wave' as const}
- }
- return {...day,life,spots,homes,clear:town.clear,back:town.back}
+ return {...day,spots,homes,clear:town.clear,back:town.back}
 }
 const cache=new Map<string,ReturnType<typeof crewDay>>()
 export function newcomersDay(id:Isle,seed:number){

@@ -54,7 +54,7 @@ export function kit(headAt:T.Group,bodyAt:T.Group,handAt:T.Group){
    hair.rings(shade(c,-.16),[[-down*.86,wide*.7,.1,0,-.3],[-down*.5,wide*.98,.22,0,-.31],[-.15,wide*1.02,.26,0,-.3],[.08,.58,.27,0,-.28]],20,.8)
    for(let i=0;i<9;i++){const u=i/4-1,x=u*wide,z=-.44+.2*u*u,s=i%2?1:-1,l=down*(1-.1*Math.abs(u))
     hair.sweep(i%2?shade(c,.1):c,[[x*.86,.2,z],[x+curl*s*.5,-.12,z-.05],[x*1.08-curl*s,-l*.45,z-.05],[x*1.1+curl*s,-l*.75,z-.02],[x*1.02-curl*s*.6,-l,z+.04]],.135,.02)}
-   for(const x of [-1,1])for(const [k,z] of [[0,.16],[1,-.02]] as const)hair.sweep(k?c:shade(c,.1),[[x*.5,.4,z+.12],[x*.66,.12,z],[x*(.7+curl),-.2,z-.04],[x*(.63-curl*.3),-.5,z-.05],[x*(.7+curl*.6),-.78*down,z-.08]],.1-.012*k,.015)
+   for(const x of [-1,1])for(const [k,z] of [[0,.07],[1,-.09]] as const)hair.sweep(k?c:shade(c,.1),[[x*.5,.4,z+.12],[x*.66,.12,z],[x*(.7+curl),-.2,z-.04],[x*(.63-curl*.3),-.5,z-.05],[x*(.7+curl*.6),-.78*down,z-.08]],.118-.012*k,.018)
   },
   // A soft side parting swept across the brow, instead of a cut fringe.
   parted(c:number,side=1){

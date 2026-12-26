@@ -14,8 +14,8 @@ export const lava:readonly Newcomer[]=[
   wear(k){k.ears(1.5);k.hair.rings(coal,[[-.1,.68,.36,0,-.2],[.2,.69,.5,0,-.08],[.3,.6,.5]],22,.86)
    k.dome(0xf0b23a,.74,.2);k.brim(shade(0xf0b23a,-.14),.2,1.2)
    k.hat.bead(char,0,.42,.6,.15,.15,.06);k.hat.bead(0xfff3b8,0,.42,.645,.11,.11,.05)
-   k.pole(0x7a5538,-.62,.72,.03);k.hand.rings(0x5b5660,[[-.98,.02,.02,-.05,.07],[-.9,.13,.03,-.05,.07],[-.66,.15,.035,-.05,.07],[-.58,.05,.03,-.05,.07]],14)
-   k.hand.bead(0x5a3d2a,-.05,.74,.07,.1,.035,.035)}},
+   k.pole(0x7a5538,-.28,.78,.03);k.hand.rings(0x5b5660,[[-.6,.02,.02,-.05,.07],[-.53,.13,.03,-.05,.07],[-.3,.15,.035,-.05,.07],[-.23,.05,.03,-.05,.07]],14)
+   k.hand.bead(0x5a3d2a,-.05,.8,.07,.1,.035,.035)}},
  {name:'동백',build:{top:0xc92f3f,bottom:0x8f1f30,shoe:0x6b1a28,style:'gown',legs:'hidden',pose:'free',girth:.92,tall:1.04,head:[.92,1.02],sleeve:skin},
   face:{eyes:'jewel',iris:'#a8433a',brows:'up',mouth:'sweet',lips:'#e2485a',blush:'#f6a093'},
   wear(k){const c=0x3a1f26;k.ears(.9);k.cap(c);k.waves(c,1.02,.58);k.parted(c)

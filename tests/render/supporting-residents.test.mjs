@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {supportingCommunity,supportingModel,supportLocal} from '../../src/render/supporting-community.ts'
+import {supportingCommunity,supportLocal} from '../../src/render/supporting-community.ts'
+import {cast} from '../../src/render/residents/newcomers/cast.ts'
+import {newcomer} from '../../src/render/residents/newcomers/newcomer.ts'
+import {crowdReady} from '../../src/render/residents/newcomers/arrive.ts'
 import {newcomersDay} from '../../src/world/residents/newcomers/day.ts'
 import {supportingOffer} from '../../src/render/supporting-offer.ts'
 import {supportingRoster} from '../../src/world/supporting-residents.ts'
@@ -11,17 +14,17 @@ test('all 48 original Claude newcomer rigs have bounded real geometry',()=>{
  let max=0
  for(const island of ['lava','sky','ice','amazon','deep','desert','squirrel','moon']){
   for(let slot=0;slot<6;slot++){
-   const {model,release}=supportingModel(island,slot),n=triangles(model)
+   const model=new T.Group(),{release}=newcomer(model,cast[island][slot],slot+1),n=triangles(model)
    max=Math.max(max,n)
    assert.ok(n>0&&n<22000,island+' '+n)
    assert.equal(model.userData.folk,supportingRoster(island)[slot].name)
    release()
   }
  }
- console.log('support rig worst triangles='+max+'; visible 3 upper bound='+max*3)
+ console.log('support rig worst triangles='+max+'; visible 6 upper bound='+max*6)
 })
 test('actual roaming supporters are lazy and each can be approached, spoken to, and casual dialogue reached',async()=>{
- await talkReady()
+ await talkReady();await crowdReady()
  const island='lava',seed=0,day=newcomersDay(island,seed),roster=supportingRoster(island)
  for(const [i,person] of roster.entries()){
   const root=new T.Group(),visit=supportingCommunity(root,island,seed),at=day.life(i,80)
@@ -29,7 +32,7 @@ test('actual roaming supporters are lazy and each can be approached, spoken to, 
   const p={x:at.x,z:at.z}
   for(let k=0;k<25;k++)visit(79.52+k*.02,p)
   assert.equal(supportLocal?.slot,i);assert.equal(supportLocal.name,person.name)
-  assert.ok(root.children.filter(o=>o.visible&&o.name!=='').length<=3)
+  assert.ok(root.children.filter(o=>o.visible&&o.name!=='').length<=6)
   let scene=null
   const chat={start:s=>{scene=s}}
   const offer=supportingOffer(island,seed,p,undefined,()=>[],chat,()=>{},()=>true,80)
