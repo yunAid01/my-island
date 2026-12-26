@@ -38,6 +38,7 @@ import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
 import {basins} from '../../world/basins.ts'
 import {friendDialogue,friendResidents} from '../../world/residents/roster/friend-residents.ts'
 import {friendResidentModel} from './visual/friend-resident-model.ts'
+import {sisterHere} from './sister/arrive.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
 
 function button(style:string,text:string,click:()=>void){
@@ -54,7 +55,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const occupied=new Set<number>()
  const available=(i:number)=>!occupied.has(i)
  const visitors=botta(scene,friendTown?undefined:friendship)
- const teaGarden=socialTable(scene)
+ const teaGarden=socialTable(scene),big=sisterHere(scene,reset,!friendTown)
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
  const rods=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof angler>>()
  const recentHobbies=new Map<number,Hobby>()
@@ -193,7 +194,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    visit.style.cssText='flex:1;min-width:62px;font-size:14px;background:#ffedc8;color:#64382f;padding:9px 4px'
    street.append(visit)
   }
-  if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,meet,street)
+  if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,...big.finder(()=>panel.close(),walkTo),meet,street)
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -282,7 +283,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   occupied.clear();if(!friendTown)for(const role of (occupiedRoles??[profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])]))if(role===2||role===3)occupied.add(role+1)
   if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
-  const visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)
+  const met=big.tick(p,visible,sharedSeconds??t),visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)??met
   siru.root.visible=false
   teaGarden.visible=visible
   if(!visible)recentHobbies.clear()
@@ -416,7 +417,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   }
   cloth(lunching,dt)
   whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
-  if(ear.open())return
+  if(ear.open()||big.open())return
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({porch},i)=>available(i)&&Math.abs(p.x-porch.x)<1.35&&p.z<porch.z-.68&&p.z>porch.z-2.92)
@@ -430,9 +431,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  function shot(){
   if(visitors.listening())return {point:visitors.point,view:visitors.view,groupShot:visitors.wide(),wide:true}
+  if(big.open())return big.shot()
   if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
   if(ear.open()&&scenePoint&&sceneView)return {point:scenePoint,view:sceneView,groupShot:false,wide:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
+ return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||big.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
 }
