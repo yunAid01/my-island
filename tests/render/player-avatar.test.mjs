@@ -7,13 +7,18 @@ import {dressPlayer} from '../../src/render/player-clothes.ts'
 import {guestStyle} from '../../src/render/guest-style.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
 import {avatars} from '../../src/world/avatar.ts'
+import {drawnReady} from '../../src/render/avatar/arrive.ts'
 import {avatarRoster} from '../../src/render/avatar-picker.ts'
+await drawnReady
 
 test('each guest appears once with the correct name, the native player keeps their own face',()=>{
  for(const role of [0,1,2,3]){
   const roster=avatarRoster(role)
-  assert.equal(roster.length,role<2?4:3)
-  assert.deepEqual(roster.filter(c=>c.id!=='default').map(c=>[c.id,c.name]),[['hyoseon','효선'],['hyerin','혜린'],['kyungmin','경민']])
+  assert.equal(roster.length,role<2?avatars.length+1:avatars.length)
+  assert.deepEqual(roster.filter(c=>c.id!=='default').map(c=>c.id).toSorted(),avatars.toSorted())
+  assert.equal(new Set(roster.map(c=>c.name)).size,roster.length)
+  assert.deepEqual(roster.filter(c=>c.group==='친구들'&&c.id!=='default').map(c=>[c.id,c.name]),[['hyoseon','효선'],['hyerin','혜린'],['kyungmin','경민'],['seoyoung','서영'],['subin','수빈']])
+  assert.deepEqual(roster.filter(c=>c.group==='꾸익섬 식구').map(c=>c.name),['진주','박사장','서여사','쭌사장'])
   assert.equal(roster.find(c=>c.key==='default').id,role===2?'hyoseon':role===3?'hyerin':'default')
  }
 })
@@ -21,10 +26,6 @@ test('each guest appears once with the correct name, the native player keeps the
 test('an avatar is a public choice, not another save slot or untrusted asset path',()=>{
  const base={role:2,zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0}
  for(const avatar of avatars)assert.equal(readPose(publicPose({...base,avatar}),0).avatar,avatar)
- for(const avatar of ['seoyoung','subin']){
-  assert.equal(readPose({...base,avatar},0).avatar,undefined)
-  assert.equal(publicPose({...base,avatar}).avatar,undefined)
- }
  for(const avatar of ['other','<script/>','',0,[],null]) {
   assert.equal(readPose({...base,avatar},0),null)
   assert.equal(publicPose({...base,avatar}).avatar,undefined)

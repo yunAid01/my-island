@@ -7,7 +7,7 @@ import type {Point} from '../newcomers/clay.ts'
 import {hairShell} from './hair.ts'
 import {familyFace,sheets} from './ink.ts'
 
-type Person={build:Omit<Build,'head'|'tone'>,hair:number,shell:Parameters<typeof hairShell> extends [unknown,...infer R]?R:never,wear:(k:Kit)=>void}
+type Person={build:Omit<Build,'head'|'tone'>,hair:number,shell:Parameters<typeof hairShell> extends [unknown,...infer R]?R:never,wear:(k:Kit)=>void,bring:(k:Kit)=>void}
 const green=0x3e873f,deep=0x1f5a22,grain=0xffdb02
 function ears(k:Kit,tone:number,sides:readonly number[],w:number,h:number,y:number){
  for(const s of sides){k.hair.bead(tone,s*.72,y,-.02,w,h,.1);k.hair.bead(shade(tone,-.09),s*.745,y-.01,.066,w*.5,h*.6,.03)}
@@ -26,6 +26,8 @@ export const people:Record<ClerkId,Person>={
    // Dungarees, a towel round the neck, and the year's best rice.
    k.body.rings(0x4c7590,[[.44,.275,.215],[.62,.262,.208],[.7,.2,.212,0,.012]],18,.86);for(const s of [-1,1]){k.tube(k.body,0x4c7590,[[s*.14,.66,.215],[s*.16,.8,.17],[s*.16,.88,.02],[s*.13,.7,-.2]],.03);k.body.bead(0xe6b84a,s*.14,.68,.232,.028,.028,.02)}
    k.scarf(0xffffff,0x9cc9dd)
+  },
+  bring(k){
    for(const [x,b] of [[.4,.56],[.47,.6]] as const)k.tube(k.body,green,[[x-.06,.28,.4],[x,.7,.42],[b,1.12,.4]],.045,.03)
    leaf(k,deep,[.62,1.2,.36],[.6,2.02,.3],.105);leaf(k,green,[.52,.98,.43],[1.02,1.86,.36],.115);leaf(k,deep,[.62,1.08,.38],[1.2,1.42,.32],.085)
    for(const [x,y,n,s] of [[.56,1.38,3,-1],[.86,1.3,3,1],[.74,1.12,4,-.5],[.78,1.76,3,1],[.62,1.16,2,-.6]] as const)for(let i=0;i<n;i++)k.body.bead(grain,x+s*.06*i,y-.135*i,.46,.05,.075,.05)
@@ -39,6 +41,8 @@ export const people:Record<ClerkId,Person>={
    // Apron with an apple pocket.
    k.body.rings(0xf08c78,[[.3,.345,.283],[.58,.25,.207],[.74,.16,.205,0,.012]],20,.86);k.body.bead(0xd8413c,0,.47,.27,.07,.065,.03);k.body.bead(0x5aa84f,.03,.545,.262,.04,.018,.02)
    for(const s of [-1,1])k.tube(k.body,0xf08c78,[[s*.12,.72,.2],[s*.16,.85,.12],[s*.13,.88,-.06]],.022)
+  },
+  bring(k){
    // Her flower pot: two broad leaves and one pink flower.
    k.body.rings(0x654a26,[[.42,.15,.15,.42,.42],[.72,.215,.215,.45,.42],[.78,.23,.23,.455,.42]],20);k.body.rings(0x4a3520,[[.77,.2,.2,.455,.42],[.785,.02,.02,.455,.42]],16)
    leaf(k,0x8fee94,[.42,.8,.4],[.5,1.42,.36],.13);leaf(k,0x55ce5c,[.52,.8,.38],[.96,1.38,.3],.13);leaf(k,0x55ce5c,[.55,.78,.42],[.98,.86,.4],.09)
@@ -52,14 +56,16 @@ export const people:Record<ClerkId,Person>={
    k.hair.sweep(0x22211d,[[-.4,.52,.08],[-.5,.62,.08],[-.53,.72,.08],[-.47,.8,.08]],.075,.015);k.hair.sweep(0x32302a,[[.06,.64,.1],[.24,.58,.2],[.34,.47,.28]],.055,.02)
    // A rubber apron, and today's catch over the arm.
    k.body.rings(0x2f8bbd,[[.24,.3,.235],[.5,.268,.212],[.72,.19,.212,0,.01]],20,.86);for(const s of [-1,1])k.tube(k.body,0xf3f0e4,[[s*.14,.7,.205],[s*.17,.85,.12],[s*.13,.89,-.06]],.02);k.body.rings(0xf3f0e4,[[.49,.276,.219],[.52,.274,.218]],20,.86)
+  },
+  bring(k){
    const c=0x7fb0d0;k.body.bead(c,.47,.72,.42,.3,.12,.09);k.body.bead(0xe8f2f5,.47,.67,.43,.25,.075,.085);for(const e of [-1,1])k.body.bead(c,.14,.72+e*.07,.42,.09,.05,.03);k.body.bead(c,.46,.84,.42,.11,.05,.03);k.body.bead(0xffffff,.65,.75,.495,.036,.036,.02);k.body.bead(0x17131a,.655,.75,.512,.02,.02,.015)
   }}
 }
-export function familyModel(parent:T.Object3D,id:ClerkId){
- const model=new T.Group(),{build,hair,shell,wear}=people[id],sheet=sheets[id];parent.add(model);model.name='clerk-'+id
+export function familyModel(parent:T.Object3D,id:ClerkId,busy=true){
+ const model=new T.Group(),{build,hair,shell,wear,bring}=people[id],sheet=sheets[id];parent.add(model);model.name='clerk-'+id
  const arms:T.Object3D[]=[]
  const perform=folkRig(model,{...build,head:sheet.head,tone:sheet.tone},id.length*1.9,familyFace(id),(head,body,hand)=>{
-  const k=kit(head,body,hand);wear(k);k.finish()
+  const k=kit(head,body,hand);wear(k);if(busy)bring(k);k.finish()
   const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='clerk-hair';head.add(cap)
   arms.push(...body.children.filter(o=>o instanceof T.Group&&o!==head))
  })

@@ -1,4 +1,4 @@
-import type {Avatar} from '../../avatar.ts'
+import type {FriendAvatar} from '../../avatar.ts'
 
 export type Neighbor={
  slot:number,id:string,name:string,bio:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',
@@ -50,6 +50,7 @@ export const residents:readonly (readonly Neighbor[])[]=[
 export function mainRole(id:string){
  return id==='hyoseon'?2 as const:id==='hyerin'?3 as const:undefined
 }
-export function mainLook(id:Avatar){
- return residents.find(([first])=>first!.id===(id==='kyungmin'?'kang':id))![0]!
+const homes:Partial<Record<FriendAvatar,string>>={kyungmin:'kang',seoyoung:'min',subin:'park-pup'}
+export function mainLook(id:FriendAvatar){
+ return residents.find(([first])=>first!.id===(homes[id]??id))![0]!
 }

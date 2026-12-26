@@ -86,10 +86,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.dizzy!==undefined&&(p.zone!=='home'||p.dizzy!==true))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null
- // Previous clients can finish their session in a retired costume. Preserve
- // their position and activity, displaying the native seat's face instead.
- const retired=p.avatar!==undefined&&['subin','seoyoung'].includes(p.avatar)
- if(p.avatar!==undefined&&!retired&&!validAvatar(p.avatar))return null
+ if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
  if(p.fair!==undefined&&!validRide(p.fair,p))return null
  if(p.table!==undefined&&!validTable(p.table,p))return null
  if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return null
@@ -116,7 +113,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
   ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish','mine'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
- return retired?{...p,avatar:undefined}:p
+ return p
 }
 export const peerLift=(p:Pose,elapsed:number)=>p.zone==='moon'&&p.jump!==undefined?jumpHeight(p.jump+elapsed):0
 // Align online weather and moving scenery independently of each page's start time.
