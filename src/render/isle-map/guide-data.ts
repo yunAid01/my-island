@@ -17,6 +17,8 @@ import {watercraftSite} from '../../world/watercraft-site.ts'
 import {tailorCenter,tailorSpot} from '../../world/tailor-shop.ts'
 import {yardCenter,yardSpot} from '../../world/boksul-yard.ts'
 import {retreatSites} from '../../world/retreat-sites.ts'
+import {stops,stopPoint} from '../../world/island-rail/stops.ts'
+import type {StopId} from '../../world/island-rail/route.ts'
 import {inks,type Point} from './shared.ts'
 
 import {town,townDoor} from '../../world/new-town.ts'
@@ -42,7 +44,7 @@ const places={
  plot:{label:'텃밭',ink:'#236b54'},
  arena:{label:'던전 포털',ink:'#675199'}
 }
-export type Guide={key:keyof typeof places|'forge'|'port'|'angler'|`resident${number}`,label:string,ink:string,marker:Point,goal:Point}
+export type Guide={key:keyof typeof places|`rail-${StopId}`|'forge'|'port'|'angler'|`resident${number}`,label:string,ink:string,marker:Point,goal:Point}
 export function mainHomeGuide(role:number):Guide{
  const h=mainHomes[role]!
  return {key:'myHome',...places.myHome,ink:role>=2?inks[role]!:places.myHome.ink,marker:h,goal:h.door}
@@ -63,6 +65,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},
+  ...stops.map(s=>({key:`rail-${s.id}` as const,label:s.name,ink:'#7a4a35',marker:s,goal:stopPoint(s,1,-1.4)})),
   {key:'fir',...places.fir,marker:plazaTree,goal:{x:plazaTree.x,z:plazaTree.z+2.1}}
  ]
  const sites=retreatSites(id,seed),site=skylineSite(id,seed)

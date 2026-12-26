@@ -1,6 +1,9 @@
 import {selectedWorld,seatNames} from '../island-storage.ts'
 import {districtLanes} from '../../world/harbor-district.ts'
-import {gardenLane,gardenSpur} from '../../world/community.ts'
+import {mainHomes} from '../../world/main-homes.ts'
+import {homeRoads} from '../../world/homestead/roads.ts'
+import {railLoop} from '../../world/island-rail/route.ts'
+import {gardenLane} from '../../world/community.ts'
 import {groves} from '../../world/home.ts'
 import {fields} from '../../world/fields.ts'
 import {meadows} from '../../world/meadow.ts'
@@ -14,24 +17,28 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
    const patch=(a:number,b:number,w:number,h:number,ink:string)=>{
     c.beginPath();c.roundRect(x(a),z(b),w*scale,h*scale,11);c.fillStyle=ink;c.fill()
    }
-   patch(-31,-31,62,20,'#92ca73')
    patch(-27,-10,46,11,'#c1df86')
    patch(-14,20,27,13,'#bbda82')
    patch(-40,9,70,11,'#c1dd7e')
-   for(const side of [-1,1]){
-    const u=x(side*4*span),v=z(-4*span)
+  }
+  // The roads home, the railway round the island and the four houses.
+  for(const line of homeRoads)path(line,'#f4d997',town?7:4)
+  path([...railLoop,railLoop[0]!],'#fff6e2',town?6:4);path([...railLoop,railLoop[0]!],'#7d6a63',town?2.6:1.6)
+  for(const home of mainHomes){
+    const u=x(home.x),v=z(home.z)
+    if(u<14||u>346||v<26||v>346)continue
     c.fillStyle='#fff9e8';c.fillRect(u-9,v-3,18,11)
-    c.fillStyle=side<0?'#d45941':'#218479'
+    c.fillStyle='#'+home.roof.toString(16).padStart(6,'0')
     c.beginPath();c.moveTo(u-12,v-3);c.lineTo(u,v-13);c.lineTo(u+12,v-3);c.fill()
     c.fillRect(u-2.5,v+1,5,7)
     occupied.push({u,v,w:13,h:12})
-    label(selectedWorld()!=='kkuik'?seatNames()[side<0?0:1]:side<0?'윤꾸익':'박꾸익',u,v-21)
-   }
+    label(selectedWorld()!=='kkuik'&&home.role<2?seatNames()[home.role]!:home.name,u,v-21)
+  }
+  if(town){
    path([[0,-10],[0,44]],'#ffe1a5',12)
    dot(c,x(0),z(2),21,'#fff3bf');dot(c,x(0),z(2),19,'#ffd68a')
   }
   for(const side of [-1,1])path(gardenLane(side),'#f4d997',town?8:4)
-  path(gardenSpur,'#f4d997',town?6:3)
   for(const [u,v] of groves){
    const a=x(u*span),b=z(v*span)
    c.fillStyle='#925742';c.fillRect(a-1,b-2,2,7)

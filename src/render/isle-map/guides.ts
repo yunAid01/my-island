@@ -19,10 +19,10 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
   // Prefer short leaders pointing away from the pier. Fan out if the three
   // sites share a small beach or friends are standing on their doorsteps.
   const side=pin.u<180?-1:1
-  search:for(let row=0;row<16;row++){
+  search:for(const reach of [0,40,80])for(let row=0;row<16;row++){
    const offset=Math.ceil(row/2)*24*(row%2?-1:1)
    for(const dir of [side,-side]){
-    const u=pin.u+(w+(guide.key==='port'?22:13))*dir,v=pin.v+offset
+    const u=pin.u+(w+(guide.key==='port'?22:13)+reach)*dir,v=pin.v+offset
     const box={u,v,w,h}
     if(u<w+2||u>358-w||v<h+2||v>358-h||used.some(b=>overlaps(box,b)))continue
     used.push(box);labels.push({...box,guide,pin})
@@ -35,7 +35,7 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
 const guideGroups=[
  {name:'생활 · 상점',ink:'#426d50',keys:['myHome','villa','cafe','furniture','tailor','pets','exchange','mineshop','nursery','house','plot']},
  {name:'놀이 · 명소',ink:'#996449',keys:['aquarium','waterpark','stage','barbecue','botta','fir','landmark','arena','forge','mine']},
- {name:'이동 · 해변',ink:'#326d85',keys:['station','fishingStore','boatclub','garage','angler','port']},
+ {name:'이동 · 해변',ink:'#326d85',keys:['station','fishingStore','boatclub','garage','angler','port','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather']},
  {name:'주민 · 방문',ink:'#786691',keys:[]}
 ]
 export function groupGuides(guides:Guide[]){
