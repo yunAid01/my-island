@@ -1,12 +1,12 @@
 import * as T from 'three'
 import {group} from './toys.ts'
 import {sculpture} from './neighbor-model.ts'
-import {skin,cream,type Build} from './folk-spec.ts'
+import {skin as plain,cream,type Build} from './folk-spec.ts'
 import {cloth,tint} from './folk-materials.ts'
 
 // Torso and skirt rings, bottom to collar. Long garments hide the legs.
 export function garment(body:T.Group,s:Build){
- const g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
+ const skin=s.tone??plain,g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
  g.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  const chest:[number,number,number][]=[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]]
  if(s.style==='toga'||s.style==='drape'){
@@ -49,7 +49,7 @@ export function garment(body:T.Group,s:Build){
 
 // A soft relaxed hand. Fingers are round-ended and grow out of a small palm,
 // curling a little forward, and the thumb rests just apart from them.
-function palm(a:ReturnType<typeof sculpture>,side:number){
+function palm(a:ReturnType<typeof sculpture>,side:number,skin:number){
  const x=.13*side,y=-.066,z=.085
  const finger=(u:number,top:number,tip:number,r:number,from:number,to:number,lean=0)=>a.rings(skin,[0,.045,.14,.34,.75,.95,1].map((k,i)=>{
   const v=tip+(top-tip)*k,w=r*[.42,.76,.96,1.04,1,.9,.5][i]!
@@ -64,11 +64,11 @@ function palm(a:ReturnType<typeof sculpture>,side:number){
 }
 
 export function limb(root:T.Group,body:T.Group,s:Build,side:number){
- const k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
+ const skin=s.tone??plain,k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(cloth),sleeve=s.sleeve??s.top
  a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
  a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- palm(a,side)
+ palm(a,side,skin)
  // Puffed sleeves stand up from the shoulder; a strong arm bulges twice.
  if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
  if(s.pose==='squat'){a.bead(skin,.05*side,-.02,.012,.13,.135,.125);a.bead(skin,.105*side,-.07,.05,.1,.095,.1)}

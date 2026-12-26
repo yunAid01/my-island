@@ -1,0 +1,78 @@
+import * as T from 'three'
+import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
+import {group} from '../../toys.ts'
+import {sculpture} from '../visual/neighbor-model.ts'
+import {neighborStance} from '../visual/neighbor-stance.ts'
+import {hairShape,skullShape} from './head.ts'
+import {sisterFace} from './ink.ts'
+
+const skin=0xfff1cf,shoe=0x232026
+const down=new T.Vector3(0,-1,0),line=new T.Vector3()
+function put(parent:T.Group,shape:T.BufferGeometry,finish:T.Material,name:string){
+ const m=new T.Mesh(shape,finish)
+ m.castShadow=m.receiveShadow=true;m.name=name
+ parent.add(m)
+ return m
+}
+function limb(root:T.Group,body:T.Group,spec:Neighbor,side:number){
+ const arm=group(body,.205*side,.815,0),hand=group(arm,.03*side,-.215,.02),leg=group(root,side*.105,.421,0)
+ const puff=sculpture(),fore=sculpture(),l=sculpture(),s=sculpture()
+ // A short puffed sleeve with a square cuff over a thin arm.
+ puff.rings(spec.top,[[-.115,.07,.082,.035*side],[-.1,.09,.1,.035*side],[-.03,.1,.108,.022*side],[.035,.075,.09,0],[.058,.03,.04,-.02*side]],16,.85)
+ puff.mesh(arm,'sister-sleeve')
+ fore.rings(skin,[[-.21,.044,.046,.03*side],[-.05,.046,.05,.03*side]],12)
+ const thin=fore.mesh(arm,'sister-arm')
+ const palm=sculpture();palm.bead(skin,0,0,0,.062,.066,.064);palm.mesh(hand,'sister-hand')
+ l.rings(spec.bottom,[[-.312,.088,.094],[-.3,.096,.102],[-.15,.107,.116],[.02,.11,.135]],16,.86)
+ l.mesh(leg,'sister-leg')
+ s.rings(shoe,[[0,.085,.135,0,.04],[.03,.096,.15,0,.043],[.075,.09,.135,0,.035],[.12,.07,.09,0,.008],[.15,.062,.07]],16,.86)
+ const sole=s.mesh(root,side>0?'sole-l':'sole-r')
+ sole.position.x=.105*side
+ return {arm,hand,leg,sole,side,thin}
+}
+export function sisterModel(parent:T.Object3D,spec:Neighbor){
+ const root=group(parent),body=group(root),head=group(body,0,1.45,0)
+ const open=sisterFace('calm'),blink=sisterFace('blink'),speech=sisterFace('speech')
+ const face=put(head,skullShape(),open,'sister-face')
+ const hair=put(head,hairShape(),new T.MeshStandardMaterial({color:spec.hairColor,roughness:.78,side:T.DoubleSide}),'sister-hair')
+ hair.updateMorphTargets()
+ // Hair tucked behind the one big ear, as she always draws it.
+ const ear=sculpture();ear.bead(skin,-.635,-.13,.06,.165,.158,.1);ear.mesh(head,'sister-ear')
+ const s=sculpture()
+ s.rings(skin,[[.74,.07,.08],[.99,.07,.08]])
+ s.rings(spec.top,[[.455,.193,.152],[.47,.2,.158],[.6,.182,.15],[.75,.203,.155],[.835,.195,.145],[.878,.13,.11],[.885,.07,.07]],20,.86)
+ s.bead(skin,0,.862,.075,.102,.082,.075)
+ s.rings(spec.bottom,[[.36,.2,.15],[.42,.212,.16],[.475,.186,.148]],20,.86)
+ s.mesh(body,'sister-outfit')
+ const right=limb(root,body,spec,-1),left=limb(root,body,spec,1),pair=[right,left]
+ const stance=neighborStance({root,body,head,pair,seed:2.3,prop:'',hair,face,open,blink,speech})
+ // The yellow twinkle beside her head.
+ const twinkle=put(body,new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xffee3c,emissive:0xffd400,emissiveIntensity:.35,roughness:.6}),'sister-twinkle')
+ twinkle.position.set(-.86,2.02,.1);twinkle.castShadow=false
+ function shine(t:number){
+  const beat=(t%6)/1.8,k=beat<1?Math.sin(beat*Math.PI):0
+  twinkle.visible=k>.02;twinkle.scale.set(.095*k,.12*k,.03*k);twinkle.rotation.z=.12
+ }
+ function reach(arm:typeof right,far:number){arm.thin.scale.y=1+far*.9;arm.hand.position.y=-.215-far*.16}
+ // Hands behind her back, one foot crossed behind the other.
+ function lean(k:number){
+  for(const {arm,leg,sole,side} of pair){
+   arm.rotation.x+=(.95-arm.rotation.x)*k;arm.rotation.z+=(-.32*side-arm.rotation.z)*k
+   if(side<0){sole.position.x+=.03*k;sole.position.y+=.075*k;sole.position.z-=.15*k;sole.rotation.x=.75*k}
+   else{sole.position.x-=.05*k;sole.position.z+=.02*k}
+   line.set(sole.position.x-leg.position.x,sole.position.y+.113-leg.position.y,sole.position.z-leg.position.z)
+   leg.scale.y=line.length()/.308
+   leg.quaternion.setFromUnitVectors(down,line.normalize())
+  }
+ }
+ // Glass up and out in front, where the big head does not hide it.
+ function cheers(lift:number){
+  reach(right,1)
+  line.set(-1,-.12+.5*lift,.62).normalize()
+  right.arm.quaternion.setFromUnitVectors(down,line)
+  right.hand.quaternion.copy(right.arm.quaternion).invert()
+  body.position.y+=.04*lift
+ }
+ function animate(...now:Parameters<typeof stance.animate>){reach(right,0);stance.animate(...now);shine(now[0])}
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.top,...stance,animate,lean,cheers}
+}

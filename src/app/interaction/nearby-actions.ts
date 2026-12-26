@@ -9,6 +9,7 @@ import {waterparkReserved,nearWaterparkSlide,waterparkSlideAt,type waterparkRide
 import {nearClubBerth,nearWatercraft} from '../../world/watercraft-site.ts'
 import {nearFishingStore} from '../../world/fishing-store.ts'
 import {nearFishMarket} from '../../world/fish-market.ts'
+import {nearFlowerShop} from '../../world/flower-shop.ts'
 import {nearSupplies} from '../../world/shop-crew.ts'
 import {plazaTree} from '../../world/walk.ts'
 import type {Tool} from '../../world/equipment.ts'
@@ -71,11 +72,13 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
   const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
   const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined
+  const clerk=id==='home'?newTown.ready()?.clerk(p.position.x,p.position.z,{fish:()=>enterShop('market'),produce:()=>studio.show(3),orchard:()=>studio.show(3,true)},reset):undefined
+  const florist=id==='home'&&nearFlowerShop(p.position.x,p.position.z)?{label:'송이송이 꽃집 · 꽃 장식 고르기',run:()=>studio.decor.show(true)}:undefined
   const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
   const boatAction=id==='home'&&nearClubBerth(p.position.x,p.position.z)?{label:'보트 타기',run:()=>{reset();rides.dismount();launchBoat()}}:id==='home'&&nearWatercraft(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
   const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:waterparkSlideAt(p.position.x,p.position.z)!.name+' 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
   let action=unavailable?undefined:onWaterpark?(waterparkAction??boatAction??tubes.nearby(p.position.x,p.position.z,active)):
-   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??(id==='home'?gifts.ready()?.nearby(p.position.x,p.position.z):undefined)??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??(id==='home'?aquariums.nearby(p.position.x,p.position.z):undefined)??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
+   siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??clerk??florist??(id==='home'?gifts.ready()?.nearby(p.position.x,p.position.z):undefined)??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 들어가기',run:()=>enterShop('market')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??angler.museum()??(id==='home'?aquariums.nearby(p.position.x,p.position.z):undefined)??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
   const platform=unavailable?undefined:ride?.nearby(p.position.x,p.position.z,()=>{reset();rides.dismount();fun.clear()})
   if(riding||platform)action=platform
   const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25

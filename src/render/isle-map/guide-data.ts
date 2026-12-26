@@ -3,6 +3,8 @@ import {station,stationDoor,canBoardCity} from '../../world/city.ts'
 import {islandPaths} from '../../world/island-paths.ts'
 import type {IslandId} from '../../world/islands.ts'
 import {plazaTree} from '../../world/walk.ts'
+import {marketWell} from '../../world/farming/produce-market.ts'
+import {flowerDoor,flowerShop} from '../../world/flower-shop.ts'
 import {bottaCenter,bottaSpot} from '../../world/botta-village.ts'
 import {garageCenter,garageSpot} from '../../world/village-garage.ts'
 import type {Region} from '../../world/terrain.ts'
@@ -26,7 +28,10 @@ const places={
  exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
+ market:{label:'시장',ink:'#2f7a86'},
+ florist:{label:'꽃집',ink:'#b04d6b'},
  villa:{label:'별채',ink:'#9c5933'},
+ friends:{label:'친구 동네',ink:'#8a5a36'},
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
@@ -56,6 +61,9 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
   {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
+  {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
+  {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
+  {key:'friends',...places.friends,marker:{x:51,z:83.2},goal:{x:47,z:83.6}},
   {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},

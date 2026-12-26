@@ -20,6 +20,8 @@ import {sameSave} from './profile-home.ts'
 import {externalHome} from './profile-external.ts'
 import {visitorHome} from './profile-visitor-home.ts'
 type State={version:1,role:number,homeTank?:string[],journey?:Journey,post?:Post,daily?:Daily,quests?:Quests,wardrobe?:Wardrobe,retreats?:Retreats,yard?:Yard,boksul?:BoksulLook,petOutfits?:PetOutfits,looks:number[],receipts:number[],home:Settlement,fish:Journal,gifts:number[],tool:Tool,spot:Spot}
+// A walk alone waits this long before it is worth a whole server save.
+export const walkSaveMs=30000
 type Reply={revision:number,state?:State|null,conflict?:boolean}
 type Store=Pick<Storage,'getItem'|'setItem'>
 export type Transport=(body:{op:'load'}|{op:'save',revision:number,state:State})=>Promise<Reply>
@@ -97,7 +99,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // Prefer any server or cached visitor profile over the older standalone keys.
  let {state,dirty}=deviceProgress(role,guest?()=>null:get,false)
  let unconfirmed:State|undefined
- let revision=0,known=false,locked=false,editing=0,external=false
+ let revision=0,known=false,locked=false,editing=0,external=false,strolling=false,strolled=0 // strolling: only the position is unsaved
  let needsImport=guest&&!pilot
  const cached=get(key)
  if(cached)try{
@@ -124,7 +126,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  function conflict(){
   locked=true
   if(dirty)cache(true)
-  report(dirty?'conflict':'newer')
+  report(dirty&&!strolling?'conflict':'newer')
  }
  function error(e:unknown){
   if(e instanceof Error&&e.message==='expired'){report('expired');locked=true}
@@ -156,40 +158,50 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  // revision zero before upload, otherwise the newer server profile wins.
  if(request){try{await load(true)}catch(e){stageVisitor();error(e)}}
  else{stageVisitor();report(cache()?'local':'temporary')}
- let running:Promise<void>|undefined
+ let running:Promise<void>|undefined,busy=false // cleared at once, so that a change just after a save is not left behind
  async function upload(checkFirst=false){
   if(!request||locked)return
+  busy=true
   try{
    if(!known||unconfirmed||checkFirst)await load()
    if(known&&!dirty&&!locked)report(revision?'saved':'ready')
    while(dirty&&known&&!locked){
     report('saving')
-    const n=editing
+    const n=editing,walk=strolling
+    strolling=true
     if(guest)delete state.post
     unconfirmed=structuredClone(state)
     cache()
-    const result=await request({op:'save',revision,state:unconfirmed})
-    if(result.conflict){conflict();return}
+    const result=await request({op:'save',revision,state:unconfirmed}).catch(e=>{strolling&&=walk;throw e})
+    if(result.conflict){strolling&&=walk;conflict();return}
     if(result.revision!==revision+1)throw Error('save incomplete')
     unconfirmed=undefined
     revision=result.revision
     dirty=n!==editing;cache()
-    if(!dirty)report('saved')
+    if(!dirty||strolling)report('saved')
+    if(strolling){strolled=Date.now();break}
    }
-  }catch(e){error(e)}
+  }catch(e){error(e)}finally{busy=false}
  }
  function flush(checkFirst=false){
   if(external)return Promise.resolve()
-  if(!running)running=upload(checkFirst).finally(()=>{running=undefined})
-  return running
+  return busy?running!:running=upload(checkFirst)
  }
  function change(){
   if(guest)delete state.post
-  editing++;dirty=true
+  editing++;dirty=true;strolling=false
   const ok=cache(locked)
   if(!locked)report(request?'saving':ok?'local':'temporary')
   return ok
  }
+ // Kept on this device at once; the server hears with the next real change.
+ function stroll(){
+  if(!dirty){strolling=dirty=true;strolled=Date.now()}
+  editing++
+  if(!cache(locked)&&!locked)report('temporary')
+ }
+ const due=()=>dirty&&!!request&&(!strolling||Date.now()-strolled>=walkSaveMs)
+ async function settle(){for(let i=0;i<3&&(!i||dirty&&strolling&&!locked);i++)await flush()}
  async function check(){
   if(locked||external||!request)return
   await flush(!dirty)
@@ -197,7 +209,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
  type External={changed:boolean,profileRevision:number,home?:Settlement}
  async function applyExternal<T extends External>(send:(revision:number)=>Promise<T>){
   if(external||locked||!request)throw Error('profile unavailable')
-  await flush()
+  await settle()
   if(dirty||!known||locked||external)throw Error('profile pending')
   const prior=revision,version=editing;external=true
   try{
@@ -212,13 +224,13 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   finally{external=false}
  }
  const transactHome=externalHome({
-  prepare:async spot=>{if(!request||locked||external)return false;state.spot=spot;change();await flush();return known&&!dirty&&!locked&&!external},
+  prepare:async spot=>{if(!request||locked||external)return false;state.spot=spot;change();await settle();return known&&!dirty&&!locked&&!external},
   start:()=>{external=true;return {revision,editing}},
   commit:(before,reply)=>{if(locked||dirty||editing!==before.editing||reply.profileRevision!==revision+1||revision!==before.revision)return false;refreshSettlement(state.home,settlement(JSON.stringify(reply.home)));revision=reply.profileRevision;cache();report('saved');return true},
   conflict,finish:()=>{external=false}
  })
  const externalFarm=<R extends External>(send:(revision:number)=>Promise<R>)=>applyExternal(send)
- return {state,flush,change,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
+ return {state,flush,change,stroll,due,check,externalFarm,transactHome,revision:()=>revision,ready:()=>known&&!locked&&!external,locked:()=>locked||external,pending:()=>dirty&&!!request}
 }
 export type Profile=Awaited<ReturnType<typeof openProfile>>&{commonFarm?:import('./farming/common-farm-client.ts').CommonClient}
 export {startProfile} from './profile-online.ts'

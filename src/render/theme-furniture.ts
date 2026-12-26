@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group} from './toys.ts'
+import {group} from './toys.ts';import {setBuilds,setUses} from './furniture-sets/index.ts'
 import {outward,sheet,yard,type V} from './boat-form.ts'
 
 type Motion=(amount:number,t:number,dt:number)=>void
@@ -306,7 +306,7 @@ const stove:Build=(model,c)=>{
  const light=new T.PointLight(0xff9a4a,0,5);light.position.set(0,.6,.6);model.add(light)
  return (u,t)=>{lit.emissiveIntensity=u*(1+.12*Math.sin(t*8.3)+.07*Math.sin(t*13));light.intensity=3.2*u*(1+.08*Math.sin(t*8.3));light.visible=u>.02;fog(u,t)}
 }
-export const themeBuilds=[benchPress,treadmill,rack,gymBall,bookcase,corduroy,pleatLamp,bath,washStand,towelShelf,retroFridge,oven,bar,barStool,booth,stove] as const
+export const themeBuilds=[benchPress,treadmill,rack,gymBall,bookcase,corduroy,pleatLamp,bath,washStand,towelShelf,retroFridge,oven,bar,barStool,booth,stove,...setBuilds] as const
 // How each one is used: a seat (metres above the floor and forward of centre)
 // or a switch with its two labels.
 export type ThemeUse={label:string,seat?:{y:number,forward:number,back?:boolean,pose?:'run'|'soak'|'lift'},off?:string,say:string}
@@ -326,5 +326,5 @@ export const themeUses:readonly ThemeUse[]=[
  {label:'간식 구경하기',off:'그만 보기',say:'딸기 케이크가 나를 보고 있어.'},
  {label:'바 스툴에 앉기',seat:{y:.89,forward:.05},say:'빙글, 한 바퀴 돌고 싶은 의자야.'},
  {label:'부스석에 앉기',seat:{y:.61,forward:-.5},say:'구석 자리는 언제나 인기 만점.'},
- {label:'난로 켜기',off:'난로 끄기',say:'주전자가 보글보글, 방이 훈훈해져.'}
+ {label:'난로 켜기',off:'난로 끄기',say:'주전자가 보글보글, 방이 훈훈해져.'},...setUses
 ]

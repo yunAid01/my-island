@@ -74,6 +74,7 @@ import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
 import {resumeOnMap} from './world/resume.ts'
+import {nearestSafe,type SafeGround} from './world/safe-spot.ts'
 import {sharedResources,sharedHunt} from './app/session/shared-features.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
 import {startIslandSession} from './app/session/admission.ts'
@@ -279,10 +280,12 @@ const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:stu
  snack:kind=>{if(!gearShop.eat(kind))skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}}
 })
 const tools:Tool[]=['','']
+const safeAt:SafeGround=(zone,seed,x,z)=>zone==='home'?!homeBlocked(x,z):!retreatBlocked(retreatSites(zone,seed),x,z)
 if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
  const spot=clearForge(clearLandmark(resumeOnMap(profile.state.spot,active,guest)))
- if(spot.zone==='home'?!homeBlocked(spot.x,spot.z):!retreatBlocked(retreatSites(spot.zone,spot.seed),spot.x,spot.z))tour.resume(spot)
+ const near=nearestSafe(spot,safeAt)
+ if(near)tour.resume({...spot,...near})
 }else{
  try{for(const i of [0,1])tools[i]=availableTool(islandStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
 }
@@ -330,7 +333,7 @@ function equip(host:HTMLElement){
  story.onclick=()=>{host.closest('dialog')?.close();jobs.openBook()}
  host.append(story)
 }
-const captureSpot=resumeCapture({profile,blocked:()=>riding()||boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting(),player:()=>players[active].root,zone:tour.trip.where,seed:tour.trip.seed})
+const captureSpot=resumeCapture({profile,riding,safe:safeAt,blocked:()=>boats.inside()||flume.busy()||gearShop.inside()||room.inside()||tour.trip.busy()||tour.visible()||fair.open()||city.open()||walks.busy()||angler.casting(),player:()=>players[active].root,zone:tour.trip.where,seed:tour.trip.seed})
 const islandSeconds=islandClock()
 let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)

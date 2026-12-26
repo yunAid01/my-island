@@ -1,4 +1,4 @@
-import {poseFingerprint,poseActionKey,poseInterval} from '../world/pose-budget.ts'
+import {poseFingerprint,poseActionKey,poseInterval,seesPeer} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
@@ -155,7 +155,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   const action=budget?poseActionKey(latest):''
   if(budget&&last&&!starting){
    const critical=action!==lastAction||starting
-   if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world)))return
+   if(now-sent<(critical?90:poseInterval(last===value,roles.some(current),secondary,!!world,seesPeer(latest,roles.flatMap(i=>current(i)?.pose??[])))))return
   }
   if(!budget&&last&&now-sent<(last===value||!roles.some(current)?1800:world?500:120)&&(!starting||world))return
   last=value;lastAction=action;sent=now

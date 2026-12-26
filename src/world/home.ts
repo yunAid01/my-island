@@ -4,6 +4,7 @@ export {smooth} from './smooth.ts'
 import {smooth} from './smooth.ts'
 import {withCapes} from './homestead/capes.ts'
 import {hamletGrade,terrace} from './homestead/hamlet.ts'
+import {greenGrade} from './homestead/harbor-green.ts'
 import {railGrade} from './island-rail/grade.ts'
 import {districtGrade} from './harbor-district.ts'
 import {span} from './scale.ts'
@@ -23,7 +24,7 @@ function widerGround(x:number,z:number){
  const h=naturalHomeHeight(x,z)
  // Use a shallow, blended level foundation, not a new artificial island.
  const u=x*span,v=z*span,first=withCapes(h*(1-districtGrade(u,v)),u,v),lot=hamletGrade(u,v)
- return first+(terrace.y/2.8-first)*lot||0
+ return (first+(terrace.y/2.8-first)*lot)*(1-greenGrade(u,v))||0
 }
 let line:ReturnType<typeof railGrade>|undefined
 export function homeHeight(x:number,z:number){

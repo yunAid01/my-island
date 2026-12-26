@@ -21,7 +21,7 @@ import {neighborModel} from './visual/neighbor-model.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
 import {savedOutfit} from './visual/saved-outfit.ts'
 import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../../world/residents/life/resident-life.ts'
-import {porches} from '../../world/residents/life/resident-journeys.ts'
+import {understudies} from '../../world/residents/couple/presence.ts';import {porches} from '../../world/residents/life/resident-journeys.ts'
 import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {personalTalk} from '../travel-talk-now.ts'
@@ -38,7 +38,7 @@ import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
 import {basins} from '../../world/basins.ts'
 import {friendDialogue,friendResidents} from '../../world/residents/roster/friend-residents.ts'
 import {friendResidentModel} from './visual/friend-resident-model.ts'
-import {paintedBy} from './painter/arrive.ts'
+import {newcomersHere} from './club/arrive.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
 
 function button(style:string,text:string,click:()=>void){
@@ -52,10 +52,10 @@ function button(style:string,text:string,click:()=>void){
 
 export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string,actor?:()=>number){
- const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const occupied=new Set<number>()
- const available=(i:number)=>!occupied.has(i)
+ const friendTown=friendResidents(worldId),connections=friendTown?undefined:residentConnections(),events=friendTown?undefined:residentEventControls();const away=understudies()
+ const available=(i:number)=>!!friendTown||i<3||away.home(i-1)
  const visitors=botta(scene,friendTown?undefined:friendship)
- const teaGarden=socialTable(scene),artist=paintedBy(scene,reset)
+ const teaGarden=socialTable(scene),big=newcomersHere(scene,reset,!friendTown,(host,person)=>cottage.enter(host,person.name,person.id,person))
  const dailyHobbies=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof residentHobby>>()
  const rods=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof angler>>()
  const recentHobbies=new Map<number,Hobby>()
@@ -194,7 +194,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    visit.style.cssText='flex:1;min-width:62px;font-size:14px;background:#ffedc8;color:#64382f;padding:9px 4px'
    street.append(visit)
   }
-  if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,meet,street)
+  if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,...big.finder(()=>panel.close(),walkTo),meet,street)
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -280,10 +280,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
-  occupied.clear();if(!friendTown)for(const role of (occupiedRoles??[profile?.state.role,peer?.role,...(seatRole(0)===2?[2,3]:[])]))if(role===2||role===3)occupied.add(role+1)
+  away.tick(occupiedRoles??[profile?.state.role??0,profile?peer?.role:1,...(seatRole(0)===2?[2,3]:[])],t)
   if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
-  const painted=artist.tick(p,visible,sharedSeconds??t),visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)??painted
+  const met=big.tick(p,visible,sharedSeconds??t,away),visitorAction=visitors.tick(p,visible,sharedSeconds??t,!!friendTown)??met
   siru.root.visible=false
   teaGarden.visible=visible
   if(!visible)recentHobbies.clear()
@@ -311,7 +311,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    if(looks&&person.dress(looks[i]!)&&speaker===person)refreshLine?.()
    const rig=person.model(),root=rig.root
    const turning=visible&&root.visible
-   root.visible=visible&&available(i)
+   const size=friendTown||i<3?1:away.size(i-1);root.visible=visible&&size>0;root.scale.setScalar(size||1)
    if(!root.visible){held.delete(i);returning.delete(i);recentHobbies.delete(i);continue}
    const facing=panel.open&&speaker===person,overheardNow=!!voice?.members.includes(i)
    const partnerHere=peer?.visiting===i
@@ -417,7 +417,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   }
   cloth(lunching,dt)
   whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
-  if(ear.open()||artist.open())return
+  if(ear.open()||big.open())return
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({porch},i)=>available(i)&&Math.abs(p.x-porch.x)<1.35&&p.z<porch.z-.68&&p.z>porch.z-2.92)
@@ -431,10 +431,10 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  function shot(){
   if(visitors.listening())return {point:visitors.point,view:visitors.view,groupShot:visitors.wide(),wide:true}
-  if(artist.open())return artist.shot()
+  if(big.open())return big.shot()
   if(visitors.open())return {point:visitors.point,view:visitors.view,groupShot:visitors.paired()}
   if(ear.open()&&scenePoint&&sceneView)return {point:scenePoint,view:sceneView,groupShot:false,wide:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||artist.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
+ return {cottage,tick,show,shot,visiting,performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||big.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
 }

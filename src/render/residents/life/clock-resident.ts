@@ -1,0 +1,56 @@
+import * as T from 'three'
+import {islandCalendar} from '../../../world/life-calendar.js'
+import {ground} from '../../../world/journey.ts'
+import type {Walk} from '../../autowalk.ts'
+import {contactShade} from '../../daylight.ts'
+import {travelDialogue} from '../../travel-dialogue.ts'
+import type {neighborModel} from '../visual/neighbor-model.ts'
+import {everydayAct} from './everyday-act.ts'
+
+type Rig=ReturnType<typeof neighborModel>
+type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number}
+type Life={name:string,at:(seconds:number)=>Now,place:(stop:number)=>string,
+ lines:(now:Now,hour:number)=>readonly string[],act:(rig:Rig,now:Now,t:number,near:boolean,talking:boolean)=>void}
+const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
+// Somebody drawn like the first five, but living only by the clock. Built when
+// a player first comes near; stops to talk, then catches up on foot.
+export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Object3D)=>Rig,life:Life){
+ const chat=travelDialogue()
+ let rig:Rig|undefined,mine=false,last=-1,behind=0,view:{x:number,z:number}|undefined,at=life.at(0)
+ function model(){
+  if(!rig){rig=make(scene);rig.root.visible=false;contactShade(rig.root,1.37)()}
+  return rig
+ }
+ function greet(face:number){
+  const from=face+.6;view={x:Math.sin(from),z:Math.cos(from)};mine=true
+  chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(Date.now())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
+ }
+ const open=()=>mine&&chat.open()
+ function tick(p:T.Vector3,visible:boolean,t:number,size=1){
+  const dt=t-last,smooth=last>=0&&dt>0&&dt<=.3,talking=open()
+  last=t
+  if(talking&&(!visible||size<1))chat.close()
+  // While the talk lasts the walk waits, and afterwards it hurries a little.
+  behind=talking&&smooth?behind+dt:smooth?Math.max(0,behind-dt*.35):talking?behind:0
+  at=life.at(t-behind)
+  const far=Math.hypot(p.x-at.x,p.z-at.z)
+  if(!visible||far>46||!size){if(rig)rig.root.visible=false;return}
+  const r=model(),{root}=r,near=far<2.85||size<1,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
+  root.visible=true;root.scale.setScalar(size)
+  root.position.set(at.x,ground('home',0,at.x,at.z)??root.position.y,at.z)
+  root.rotation.y+=turnTo(root.rotation.y,talking||near?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
+  r.animate(t,talking?0:at.speed,near&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
+  if(!talking)everydayAct(r,at.kind,t,5,false)
+  life.act(r,at,t,near,talking)
+  if(!near||talking||size<1)return
+  return {far,label:life.name+' · 이야기 나누기',run:()=>greet(face)}
+ }
+ function finder(leave:()=>void,walkTo:Walk){
+  const go=document.createElement('button')
+  go.type='button';go.className='visitBotta visitSister'
+  go.textContent=life.name+' 만나러 가기 · '+(at.speed?'이동 중':life.place(at.stop))
+  go.onclick=()=>{const {x,z,yaw}=at;leave();walkTo(x+1.4*Math.sin(yaw),z+1.4*Math.cos(yaw),()=>{})}
+  return go
+ }
+ return {tick,finder,open,model,shot:()=>open()&&view&&rig?{point:rig.root.position,view,groupShot:false,wide:true}:undefined}
+}

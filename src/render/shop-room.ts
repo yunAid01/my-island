@@ -11,6 +11,7 @@ export type RoomLook={
 export type Kit=ReturnType<typeof joiner>
 const high=3.3
 export function wallSign(parent:T.Object3D,text:string,w:number,h:number,x:number,y:number,z:number,colors=['#fff5dc','#427b74','#30545a']){
+ if(typeof document==='undefined'){const blank=new T.Mesh(new T.PlaneGeometry(w,h));blank.position.set(x,y,z);parent.add(blank);return blank}
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w)
  const ctx=c.getContext('2d')!,lines=text.split('\n'),size=Math.min(c.height*.5/lines.length**.6,54)
  ctx.fillStyle=colors[0]!;ctx.fillRect(0,0,512,c.height);ctx.strokeStyle=colors[1]!;ctx.lineWidth=10;ctx.strokeRect(6,6,500,c.height-12)

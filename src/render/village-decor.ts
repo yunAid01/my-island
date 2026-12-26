@@ -86,11 +86,12 @@ export function villageDecor(ctx:Options){
   z=Math.max(-150,Math.min(150,z+Number(action==='down')-Number(action==='up')))
   update()
  }
- function show(){
+ // The florist opens the same workbench at the shelf of flowers.
+ function show(flowers=false){
   if(menu.open())return
   ctx.reset()
   choose(mine().length?0:-1)
-  update();menu.show()
+  update();menu.show(flowers)
  }
  function draw(t:number){
   view.draw(t,mine(),peer,menu.open()?draft:undefined)

@@ -1,67 +1,11 @@
 import {css} from './avatar-picker/style.ts'
+import {mirror,type Seat} from './avatar-picker/mirror.ts'
 import {menuPhoto} from './menu-photo.ts'
-import * as T from 'three'
-import {friend} from './friends.ts'
-import {guestStyle} from './guest-style.ts'
-import {applyAvatar} from './player-avatar.ts'
+import {drawnReady} from './avatar/arrive.ts'
 import {seatNames,seatRole} from './island-storage.ts'
-import {daylight,contactShade} from './daylight.ts'
-import {previewStage,type PreviewMount} from './preview-stage.ts'
 import {avatarRoster} from './avatar-roster.ts'
 export {avatarRoster} from './avatar-roster.ts'
-type Seat=0|1
 const icon=menuPhoto('face')
-
-
-
-// A single off-player scene supplies both the portraits and the turnable preview.
-function mirror(host:HTMLElement){
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,18)
- const actors=new Map<number,ReturnType<typeof friend>>()
- const portraits=new Map<string,HTMLCanvasElement>()
- let actor:ReturnType<typeof friend>
- // Mobile browsers may refuse another WebGL context. Keep selection usable.
- let stage:PreviewMount
- try{stage=previewStage(464,464,{get:()=>actor.root.rotation.y,set:turn})}
- catch{return}
- daylight(scene,256)
- function draw(owner:Seat,key:string,portrait:boolean){
-  const role=seatRole(owner)
-  if(actor)actor.root.visible=false
-  let next=actors.get(role)
-  if(!next){
-   next=friend(scene,owner===1)
-   if(role===2||role===3)guestStyle(next.root,role)
-   contactShade(next.root,1.43)()
-   actors.set(role,next)
-  }
-  actor=next
-  actor.root.visible=true
-  applyAvatar(actor.root,key)
-  actor.animate(.5,0,false)
-  const focus=portrait?1.31:1.115
-  camera.position.set(0,focus+1.1,6)
-  camera.lookAt(0,focus,0)
-  camera.zoom=1/(portrait?1.06:1.33)
-  camera.updateProjectionMatrix()
-  turn(portrait?0:-.16)
- }
- function turn(yaw:number){
-  actor.root.rotation.y=yaw
-  stage.render(scene,camera)
- }
- function portrait(owner:Seat,key:string){
-  const id=seatRole(owner)+'-'+key
-  let img=portraits.get(id)
-  if(!img){
-   draw(owner,key,true)
-   img=stage.snapshot(164)
-   portraits.set(id,img)
-  }
-  return img
- }
- return {portrait,show:(owner:Seat,key:string)=>{stage.mount(host,'prepend');draw(owner,key,false)},rotate:()=>turn(actor.root.rotation.y+Math.PI/2)}
-}
 
 export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>void,seat:()=>Seat){
  const panel=document.createElement('dialog')
@@ -82,9 +26,6 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let view:ReturnType<typeof mirror>|undefined
  let selected=0,owner:Seat=0
  let choices=avatarRoster(seatRole(seat()))
- // Four faces make two rows beside the mirror and one row under it.
- const columns=()=>{const n=choices.length;roster.style.setProperty('--count',String(n));roster.style.setProperty('--wide',String(n>3?2:n))}
- columns()
  const index=()=>{const key=get();return Math.max(0,choices.findIndex(choice=>choice.key===key))}
  const label=(i:number)=>choices[i]!.id==='default'?seatNames()[seat()]:choices[i]!.name
  function select(i:number){
@@ -99,9 +40,14 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
  let cards:HTMLButtonElement[]=[]
  function rosterFor(role:number){
   choices=avatarRoster(role)
-  columns()
   roster.replaceChildren()
-  cards=choices.map(({id,name,tint},i)=>{
+  let group=''
+  cards=choices.map(({id,name,tint,...choice},i)=>{
+  if(choice.group!==group){
+   const title=document.createElement('h3')
+   title.textContent=group=choice.group
+   roster.append(title)
+  }
   const card=document.createElement('button')
   card.dataset.avatar=id
   card.style.setProperty('--card',tint)
@@ -119,6 +65,19 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   panel.close()
  }
  panel.onclose=reset
+ // A big cast poses one at a time, so opening the album never stalls.
+ let shoot=0
+ function photograph(){
+  const line=[...cards.keys()].sort((a,b)=>Math.abs(a-selected)-Math.abs(b-selected)),turn=++shoot
+  const next=()=>{
+   const i=line.shift()
+   if(i===undefined||!view||!panel.open||turn!==shoot)return
+   cards[i]!.prepend(view.portrait(owner,choices[i]!.key))
+   view.show(owner,choices[selected]!.key)
+   requestAnimationFrame(next)
+  }
+  next()
+ }
  function show(){
   if(panel.open)return
   reset()
@@ -126,15 +85,12 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   rosterFor(seatRole(owner))
   view??=mirror(stage)
   rotate.hidden=!view
-  cards.forEach((b,i)=>{
-   if(!view)return
-   b.querySelector('canvas')?.remove()
-   b.prepend(view.portrait(owner,choices[i]!.key))
-  })
   select(index())
   panel.showModal()
   panel.scrollTop=0
   cards[selected]!.focus({preventScroll:true})
+  cards[selected]!.scrollIntoView({block:'nearest'})
+  void drawnReady.then(()=>{if(panel.open)photograph()})
  }
  function button(host:HTMLElement){
   choices=avatarRoster(seatRole(seat()))
