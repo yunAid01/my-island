@@ -11,11 +11,11 @@ const css=`
 #travelMenus button:focus-visible{outline:3px solid #efa957;outline-offset:2px}
 #travelMenus .close-travel{width:100%;margin-top:12px;background:#fffaf0}
 #funfair .bar .travel-actions,#futureCity .citybar .travel-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;align-items:start;gap:4px;pointer-events:none;max-width:56vw}
-#funfair .bar .travel-actions button,#futureCity .citybar .travel-actions button{pointer-events:auto;font-size:13px;min-height:38px;padding:7px 10px;white-space:nowrap}
+#funfair .bar .travel-actions button,#futureCity .citybar .travel-actions button{pointer-events:auto;font-size:13px;min-height:44px;padding:7px 10px;white-space:nowrap}
 #futureCity .citybar output{min-width:0;max-width:50vw;overflow-wrap:anywhere}
 #funfair .bar .travel-actions [data-travel-menu],#futureCity .citybar .travel-actions [data-travel-menu]{color:#31594d;background:#fff5dc}
 #funfair .bar .travel-actions button:disabled,#futureCity .citybar .travel-actions button:disabled{opacity:.6}
-@media(max-width:460px){#funfair .bar .travel-actions button,#futureCity .citybar .travel-actions button{font-size:11px;min-height:38px;padding:6px 8px}#funfair .pass svg{width:25px}#funfair .pass{gap:4px;padding-inline:7px}}
+@media(max-width:460px){#funfair .bar .travel-actions button,#futureCity .citybar .travel-actions button{font-size:11px;min-height:44px;padding:6px 8px}#funfair .pass svg{width:25px}#funfair .pass{gap:4px;padding-inline:7px}}
 `
 export function travelMenu(ctx:Options){
  const style=document.createElement('style');style.textContent=css;document.head.append(style)
@@ -31,8 +31,12 @@ export function travelMenu(ctx:Options){
  }
  panel.querySelector<HTMLButtonElement>('.close-travel')!.onclick=()=>panel.close()
  document.body.append(panel)
- const buttons=[['#funfair .bar','#parkChat,.return'],['#futureCity .citybar>div','[data-city-chat],[data-city-return]']].map(([barSelector,controls])=>{
-  const bar=document.querySelector<HTMLElement>(barSelector!)!
+ const buttons:HTMLButtonElement[]=[]
+ // The city's bar comes with the city itself, later than this menu.
+ const bars=[['#funfair .bar','#parkChat,.return'],['#futureCity .citybar>div','[data-city-chat],[data-city-return]']]
+ function fit([barSelector,controls]:string[]){
+  const bar=document.querySelector<HTMLElement>(barSelector!)
+  if(!bar)return false
   const group=bar.matches('#futureCity .citybar>div')?bar:document.createElement('div')
   group.classList.add('travel-actions')
   const button=document.createElement('button');button.type='button';button.dataset.travelMenu='';button.textContent='메뉴';button.setAttribute('aria-haspopup','dialog')
@@ -40,9 +44,11 @@ export function travelMenu(ctx:Options){
   bar.querySelectorAll<HTMLElement>(controls!).forEach(el=>group.append(el))
   if(group!==bar)bar.append(group)
   button.onclick=()=>{if(ctx.walking()&&!document.querySelector('dialog[open]'))panel.showModal()}
-  return button
- })
+  buttons.push(button)
+  return true
+ }
  function tick(){
+  while(bars.length&&fit(bars[0]!))bars.shift()
   const walking=ctx.walking()
   const available=walking&&!document.querySelector('dialog[open]')
   for(const button of buttons)if(button.disabled===available)button.disabled=!available

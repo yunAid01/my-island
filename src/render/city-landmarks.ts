@@ -108,7 +108,9 @@ export function cityLandmarks(root:T.Object3D,k:Kit){
   const [x,z]=at(L/2-.05,0);k.box(wood,x,.1+H/2,z,W,H,.08,r.yaw)
  }
  const near=kit();near.box(0xbfe2ee,shop.x-1.9,1.7,front,2.3,2.4,.03);near.box(0xbfe2ee,shop.x+2,1.7,front-.02,2.1,2.4,.03)
- const pane=near.mesh('city-barber-glass',lightsUp(new T.MeshStandardMaterial({vertexColors:true,roughness:.08,transparent:true,opacity:.2,depthWrite:false,emissive:0xffd9a0,emissiveIntensity:0}),{emissive:[0,.8]}))
+ // The hospital never sleeps: its waiting room shines the same way.
+ const clinic=cityBlocks.find(b=>b.kind==='hospital')!;near.box(0xffffff,clinic.x,1.6,clinic.z+clinic.d/2+.16,clinic.w-3.4,2.5,.02)
+ const pane=near.mesh('city-barber-glass',lightsUp(new T.MeshStandardMaterial({vertexColors:true,roughness:.08,transparent:true,opacity:.2,depthWrite:false,emissive:0xffd9a0,emissiveIntensity:0}),{emissive:[0,1.1],opacity:[.2,.5]}))
  pane.castShadow=false;pane.renderOrder=2;root.add(pane)
  return (t:number)=>{map.offset.set(-t*.12,t*.32)}
 }

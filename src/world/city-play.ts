@@ -11,7 +11,7 @@ const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v))
 const stepTime=(t:number)=>Number.isFinite(t)?clamp(t,0,.05):0
 const maxStars=5
-const welcome='마음에 드는 차에 다가가 F로 타요. 다치거나 잃는 것은 없어요.'
+const welcome='마음에 드는 차에 다가가면 탈 수 있어요. 다치거나 잃는 것은 없어요.'
 
 const grid=2,columns=61,rows=45,origin={x:-60,z:-37}
 const gridPoint=(id:number)=>({x:origin.x+id%columns*grid,z:origin.z+Math.floor(id/columns)*grid})
@@ -88,7 +88,7 @@ export class CityPlay{
   if(this.riding)return
   const c=this.nearCar(p);if(!c)return
   this.riding=c.id;c.speed=0
-  this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' J를 누르면 일이 시작돼요.')
+  this.message=rideSpec(c.id).name+' 출발!'+(this.jobs.job?'':' 옆 단추로 일을 시작해요.')
   return {x:c.x,z:c.z}
  }
  exit(){
@@ -108,7 +108,7 @@ export class CityPlay{
  work(){
   const {jobs}=this
   if(jobs.job){jobs.stop();this.message='일을 마쳤어요. 천천히 드라이브해요.'}
-  else if(this.riding){jobs.start(this.riding,this.car()!);if(rideSpec(this.riding).siren)this.sirens.add(this.riding)}
+  else if(this.riding){jobs.start(this.riding,this.car()!);this.message=jobs.note;if(rideSpec(this.riding).siren)this.sirens.add(this.riding)}
  }
  drive(dx:number,dz:number,dt:number,others:readonly (Point&{r?:number})[]=[]){
   const car=this.car();if(!car)return

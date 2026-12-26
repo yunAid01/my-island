@@ -82,3 +82,7 @@ test('toy tank pushes only regenerating cardboard scenery',()=>{
  assert.ok(g.boxes.some(b=>b.broken>0));assert.equal(g.stars,1)
  g.reset();assert.ok(g.boxes.every(b=>b.broken===0))
 })
+test('starting a job tells what to do, not how to start it',()=>{
+ const g=new CityPlay();g.enter(ride('fire'));assert.match(g.message,/시작해요/)
+ g.work();g.tick(g.car(),.05);assert.doesNotMatch(g.message,/시작해요/);assert.equal(g.message,g.jobs.note)
+})
