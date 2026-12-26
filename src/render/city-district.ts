@@ -7,7 +7,9 @@ import {cityFrontage} from './city-frontage.ts'
 import {lightsUp,poolMaterial,type NightGrade} from './nightfall.ts'
 import {kit,signBoard,cutaway,type Kit} from './city-kit.ts'
 import {cityStreets} from './city-streets.ts'
+import {cityLandmarks} from './city-landmarks.ts'
 import {busStopX} from '../world/city-traffic.ts'
+import {cityBins,cityTrees,festoons,globePosts,marketCart,planters,plazaBenches,seaBenches,type TreeKind} from '../world/city-props.ts'
 import {citySky,citySea,cityBackdrop} from './city-sky.ts'
 
 // The walkable 미래도시: streets, plaza, market lane, sky garden, seaside
@@ -40,7 +42,6 @@ function bench(k:Kit,x:number,z:number,ry:number){
  for(let i=0;i<3;i++)k.box(wood,x-sin(ry)*(-.15+i*.15),.5,z-cos(ry)*(-.15+i*.15),1.7,.06,.12,ry)
  for(let i=0;i<2;i++)k.box(wood,x+sin(ry)*.25,.75+i*.17,z+cos(ry)*.25,1.7,.1,.05,ry)
 }
-type TreeKind='round'|'pine'|'blossom'|'palm'
 function tree(k:Kit,kind:TreeKind,x:number,z:number,s=1,grate=false){
  if(grate){k.box(0x6e6152,x,.11,z,1.3,.04,1.3);k.box(0x7d5a3e,x,.1,z,1.1,.04,1.1)}
  if(kind==='palm'){
@@ -161,16 +162,12 @@ function ground(k:Kit,shade:Blob[]){
  k.cyl(stone,fx,.3,fz,fr,.5,28);k.cyl(water,fx,.52,fz,fr-.25,.05,28)
  k.cyl(stone,fx,.9,fz,.55,1,14);k.cyl(stone,fx,1.45,fz,1.2,.16,20,.6);k.cyl(water,fx,1.52,fz,1,.04,20)
  k.cyl(stone,fx,1.9,fz,.25,.7,10);k.ball(0xd6b46a,fx,2.35,fz,.22)
- for(let a=0;a<6;a++){
-  const ry=a/6*PI*2+.5,bx=fx+sin(ry)*6.6,bz=fz+cos(ry)*4.6
-  bench(k,bx,bz,ry);shade.push([bx,bz,1.05,.42,.38,ry,5])
- }
- for(const s of [-1,1])for(const [z,c] of [[-25.6,0xf27e8a],[-35.6,0xffd56a]] as const){planter(k,s*10.5,z,c);shade.push([s*10.5,z,.9,.55,.32,0,6])}
- for(const s of [-1,1])shade.push([s*14,-24.5,.42,.42,.3])
+ for(const [bx,bz,ry] of plazaBenches){bench(k,bx,bz,ry);shade.push([bx,bz,1.05,.42,.38,ry,5])}
+ for(const [x,z,c] of planters){planter(k,x,z,c);shade.push([x,z,.9,.55,.32,0,6])}
  // Market lane: warm brick, paver joints and festoon lines between the rows.
  k.box(0xd9a57a,-36,.104,-3,44,.01,6)
  for(let x=-57.5;x<-14;x+=1.5)k.box(0xc68f66,x,.116,-3,.06,.006,6)
- for(let x=-56;x<=-16;x+=5){
+ for(const x of festoons){
   for(const s of [-1,1]){k.cyl(ink,x,1.9,-3+s*2.75,.06,3.6,6);k.ball(0xffd36a,x,3.75,-3+s*2.75,.09)}
   for(let q=0;q<9;q++){const u=q/8;k.ball([0xffe7a0,0xffb3a8,0xa8e3ff][q%3]!,x,3.55-.45*sin(u*PI),-5.75+u*5.5,.09,.11,.09,6)}
  }
@@ -202,8 +199,8 @@ function ground(k:Kit,shade:Blob[]){
  k.cyl(0xfff6d0,lx,9.55,lz,.8,1.1,12)
  k.cyl(0xe8585a,lx,10.35,lz,.95,.5,12,.1)
  k.box(0x385768,lx,1.25,lz+lr-.05,.9,1.6,.1)
- for(let x=minX+6;x<maxX;x+=12){globeLamp(k,x,41.2);bench(k,x+6,41,0)}
- for(const x of [-52,-30,-8,18,54])tree(k,'palm',x,48.2,1)
+ for(const [x,z] of globePosts)globeLamp(k,x,z)
+ for(const [x,z,ry] of seaBenches)bench(k,x,z,ry)
 }
 
 function station(k:Kit,root:T.Object3D,shade:Blob[]){
@@ -283,28 +280,24 @@ function station(k:Kit,root:T.Object3D,shade:Blob[]){
 }
 
 function streetLife(k:Kit){
- const {avenue,street,half}=cityRoads
- // Street trees in grates on both avenue sidewalks, clear of crossings and lights.
- for(const x of [-71,-49,-27,13,29,49,71])tree(k,'round',x,avenue+half+1.4,.85,true)
- for(const x of [-82,-60,-40,-17,29,50,72])tree(k,'round',x,avenue-half-1.4,.85,true)
+ const {avenue,half}=cityRoads
+ for(const [x,z,kind,size,grate] of cityTrees)tree(k,kind,x,z,size,grate)
  // Bus shelter on the avenue's north side.
  const bx=busStopX,bz=avenue-half-1.6
  k.box(trim,bx,2.5,bz,4.4,.12,1.8)
  for(const s of [-1,1])k.box(ink,bx+s*2.1,1.25,bz-.8,.1,2.5,.1)
  k.box(0xbfe3ee,bx,1.3,bz-.85,4.2,2,.04)
  bench(k,bx,bz-.3,0)
- for(const [x,z] of [[-14,-24.5],[14,-24.5],[-8,10.5],[8,17.5],[-30,10.5],[30,17.5],[-45,38.5],[45,38.5]] as const)bin(k,x,z)
- // Hedges and front gardens in the residential band; trees around the archive.
+ for(const [x,z] of cityBins)bin(k,x,z)
+ // Hedges and front gardens in the residential band.
  for(const b of cityBlocks)if(b.kind==='apartment'){
   for(const s of [-1,1])k.box(0x5f9e5a,b.x+s*(b.w/2-1.2),.45,b.z+b.d/2+2,2.6,.7,.8)
-  tree(k,'blossom',b.x-b.w/2-1.6,b.z+b.d/2+1.5,.8)
  }
- for(const [x,z,kind] of [[-40,20,'pine'],[-16,34,'round'],[-40,36,'blossom'],[-18,18,'pine'],[-58,12,'round'],[56,12,'pine'],[56,-14,'round'],[18,-16,'blossom'],[58,-6,'pine'],[24,10,'round'],[-58,-17,'round'],[40,10.5,'blossom']] as const)tree(k,kind,x,z,1)
- for(let i=0;i<6;i++)tree(k,i%2?'pine':'round',-58+i*1.4,-24.5-i%2,.75)
  // A merchant cart in the lane and bike racks by the plaza.
- k.box(0xb38ae8,-27.2,.8,-4.2,1.8,.9,1)
- k.box(0xfff4e2,-27.2,1.9,-4.2,2,.08,1.2)
- for(const s of [-1,1]){k.cyl(ink,-27.2+s*.8,1.35,-4.2,.04,1.1,6);k.cyl(ink,-27.2+s*.7,.3,-3.65,.28,.08,12,1,0,PI/2)}
+ const {x:cx,z:cz}=marketCart
+ k.box(0xb38ae8,cx,.8,cz,1.8,.9,1)
+ k.box(0xfff4e2,cx,1.9,cz,2,.08,1.2)
+ for(const s of [-1,1]){k.cyl(ink,cx+s*.8,1.35,cz,.04,1.1,6);k.cyl(ink,cx+s*.7,.3,cz+.55,.28,.08,12,1,0,PI/2)}
  for(let i=0;i<5;i++){const x=13+i*.6;k.box(0x93a6b1,x,.45,-36.2,.05,.7,.6);k.box(0x93a6b1,x,.8,-36.2,.05,.05,.6)}
 }
 
@@ -335,6 +328,7 @@ export function cityDistrict(scene:T.Scene){
  const k=kit()
  const shade:Blob[]=[]
  ground(k,shade);station(k,root,shade);streetLife(k)
+ const landmarks=cityLandmarks(root,k)
  // Road markings, small signal heads and street fixtures must stay solid.
  // Only tall scenery uses an occlusion window, so signs do not dissolve into speckles.
  const streetKit=kit(),streets=cityStreets(streetKit,root)
@@ -366,7 +360,7 @@ export function cityDistrict(scene:T.Scene){
  const pivot=new T.Group();pivot.position.set(cityLookout.x,9.55,cityLookout.z);pivot.add(beam);root.add(pivot)
  return {root,night(g:NightGrade){sky.set(g);water.set(g)},tick(t:number){
   for(const e of effects)e.time.value=t
-  streets.tick(t);sky.tick(t);water.tick(t);beyond.tick(t)
+  landmarks(t);streets.tick(t);sky.tick(t);water.tick(t);beyond.tick(t)
   sheet.time.value=t;pivot.rotation.y=t*.6
  }}
 }

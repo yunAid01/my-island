@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {kit,type Kit} from './city-kit.ts'
 import {lightsUp,poolMaterial} from './nightfall.ts'
 import {cityRoads,cityPlaza} from '../world/city-district.ts'
+import {masts,signPosts,streetlights,walkPosts} from '../world/city-props.ts'
 import {signalAt,walkAt,stopLineAt,laneOf,busStopX,type Junction,type SignalGroup} from '../world/city-traffic.ts'
 
 // 미래도시 streets at real scale, laid out the way Korean roads are:
@@ -337,15 +338,12 @@ export function cityStreets(k:Kit,root:T.Object3D){
  root.add(walkMesh)
  // Signals: far-side mast arms over each approach, a walk light at both ends of every signalled crossing.
  // Arm lengths put each head over the middle of the lane it controls.
- mast(k,L,10.3,avenue+half+.9,PI,avenue+half+.9-laneOf('avenue',1)+.2,-PI/2,gid('avenue','main','car'))
- mast(k,L,-10.3,avenue-half-.9,0,laneOf('avenue',-1)-(avenue-half-.9)+.2,PI/2,gid('avenue','main','car'))
- mast(k,L,spine+half+1.2,avenue-half-1.1,-PI/2,spine+half+1.2-laneOf('spine',-1)+.2,0,gid('avenue','side','car'))
- mast(k,L,8.9,street+sh+.9,PI,sh+.9+.2,-PI/2,gid('street','main','car'))
- mast(k,L,spine-half-1.1,21.3,PI/2,laneOf('spine',1)-(spine-half-1.1)+.2,PI,gid('street','side','car'))
- for(const x of [-6,6]){walkPost(k,L,x+2.3,avenue-half-.5,0,gid('avenue','main','walk'));walkPost(k,L,x-2.3,avenue+half+.5,PI,gid('avenue','main','walk'))}
- for(const s of [-1,1])walkPost(k,L,spine+s*(half+.5),-13+s*2.3,s<0?PI/2:-PI/2,gid('avenue','side','walk'))
- for(const x of [-5.5,5.5]){walkPost(k,L,x+2.3,street-sh-.5,0,gid('street','main','walk'));walkPost(k,L,x-2.3,street+sh+.5,PI,gid('street','main','walk'))}
- for(const z of [9.5,18.6])for(const s of [-1,1])walkPost(k,L,spine+s*(half+.5),z+s*2.3,s<0?PI/2:-PI/2,gid('street','side','walk'))
+ mast(k,L,...masts.east,PI,avenue+half+.9-laneOf('avenue',1)+.2,-PI/2,gid('avenue','main','car'))
+ mast(k,L,...masts.west,0,laneOf('avenue',-1)-(avenue-half-.9)+.2,PI/2,gid('avenue','main','car'))
+ mast(k,L,...masts.north,-PI/2,spine+half+1.2-laneOf('spine',-1)+.2,0,gid('avenue','side','car'))
+ mast(k,L,...masts.street,PI,sh+.9+.2,-PI/2,gid('street','main','car'))
+ mast(k,L,...masts.south,PI/2,laneOf('spine',1)-(spine-half-1.1)+.2,PI,gid('street','side','car'))
+ for(const [x,z,yaw,junction,group] of walkPosts)walkPost(k,L,x,z,yaw,gid(junction,group,'walk'))
  // Mast-arm guide signs and plates.
  const gantry=(x:number,z:number,armYaw:number,arm:number,faceYaw:number,name:string)=>{
   k.cyl(pole,x,3.4,z,.17,6.8,12,.75);k.box(0xb9b3a7,x,.2,z,.7,.4,.7)
@@ -355,21 +353,10 @@ export function cityStreets(k:Kit,root:T.Object3D){
   k.box(0x9aa2a8,cx+sin(faceYaw)*.03,5.55,cz+cos(faceYaw)*.03,4.06,h+.06,.05,faceYaw)
   for(const q of [-1,1])k.box(pole,cx+cos(faceYaw)*q*1.2,6.0,cz-sin(faceYaw)*q*1.2,.06,.5,.06,faceYaw)
  }
- gantry(-34,avenue+half+.9,PI,half+.9-.3,-PI/2,'guideEast')
- gantry(spine+half+1.1,4,-PI/2,spine+half+1.1-laneOf('spine',-1)+1.6,0,'guideNorth')
- postSign(k,S,-11.6,avenue+half+.75,-PI/2,[['nameAvenue',.9],['limit50',.6]])
- postSign(k,S,spine+half+.75,-15.2,0,[['nameSpine',.9]])
- postSign(k,S,-11.2,street-sh-.6,-PI/2,[['oneWay',1],['nameStreet',.9],['limit30',.6]])
- for(const [x,z,yaw] of [[-8.6,avenue+half+.75,-PI/2],[8.6,avenue-half-.75,PI/2],[-8,street+sh+.75,-PI/2],[spine-half-.75,7,PI],[spine+half+.75,-10.4,0]] as const)postSign(k,S,x,z,yaw,[['crossing',.6]],2.6)
- // Bus stop plate where the front door of the stopped bus opens.
- postSign(k,S,busStopX-5.6,avenue-half-.6,PI/2,[['busStop',.5]],2.9)
- // Streetlights: staggered along each sidewalk, clear of crossings.
- for(const x of [-82,-60,-38,-20,18,38,60,82])streetlight(k,x,avenue+half+.75,PI)
- for(const x of [-71,-49,-27,20,39,61,83])streetlight(k,x,avenue-half-.75,0)
- for(const x of [-83,-57,-31,-14,14,37,57,83])streetlight(k,x,street-sh-.75,0)
- for(const x of [-70,-44,-20,17,44,70])streetlight(k,x,street+sh+.75,PI)
- for(const z of [-6,27])streetlight(k,spine-half-.75,z,PI/2)
- for(const z of [-2,31])streetlight(k,spine+half+.75,z,-PI/2)
+ gantry(...masts.guideEast,PI,half+.9-.3,-PI/2,'guideEast')
+ gantry(...masts.guideNorth,-PI/2,half+.6-1.5+1.6,0,'guideNorth')
+ for(const [x,z,yaw,stack,top] of signPosts)postSign(k,S,x,z,yaw,stack,top)
+ for(const [x,z,yaw] of streetlights)streetlight(k,x,z,yaw)
  root.add(S.mesh())
  lamps(root)
  const state={value:groups.map(()=>0)}
