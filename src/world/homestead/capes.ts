@@ -1,7 +1,7 @@
 import {span} from '../scale.ts'
 import {smooth} from '../smooth.ts'
 
-// Four round headlands joined to the first island, one for each home. World
+// Four round islands about the first one, one for each home. World
 // metres. The first shoreline keeps its own numbers in home.ts, because saved
 // flowers and mushrooms count along it.
 type Round=readonly [dx:number,dz:number,r:number]
@@ -31,27 +31,24 @@ function shore(c:Cape,x:number,z:number){
  for(const [a,b,r] of c.bays)d=-join(-d,r-Math.hypot(u-a,v-b),6)
  return d
 }
-// Metres inside the new shore, negative at sea. A sandy neck reaches the east
-// garden and a sandbar lies off the river mouth.
-export function capeGap(x:number,z:number){
- if(Math.abs(x)<52)return -99
- const t=Math.max(0,Math.min(1,(x-60)/40)),neck=13.5+2.6*Math.sin(x*.16)+1.4*Math.sin(x*.37)-Math.hypot(x-60-40*t,z-41-7*t)
- const bar=join(12.5+1.6*Math.sin(z*.3)-Math.hypot(x+94,z-Math.max(-9,Math.min(9,z))),6.5-Math.hypot(x+104,z-17),7)
- let first=Math.max(neck,bar),second=Math.min(neck,bar)
- for(const c of capes){
-  const d=shore(c,x,z)
-  if(d>first){second=first;first=d}else if(d>second)second=d
- }
- const h=Math.max(8-(first-second),0)/8
- return first+h*h*2
+// Metres inside the shore of the nearest home island, negative at sea.
+export const capeGap=(x:number,z:number)=>Math.abs(x)<52?-99:Math.max(...capes.map(c=>shore(c,x,z)))
+// How far the first island gives way to the sea between it and the homes: a
+// strait all along their shores, and the old far bank of the river.
+export const strait=(x:number,z:number,gap=capeGap(x,z))=>{
+ const beach=(d:number)=>.42*smooth(-13,-4,d)+.28*smooth(-4,3,d)+1.9*smooth(1,12,d)
+ return Math.max(beach(gap+19),beach(x-97-2.6*Math.sin(z*.13)),beach((-83-x)*1.6))
 }
 // Terrain units, on the same beach profile as the first shore.
-export function capeHeight(x:number,z:number){
- const d=-capeGap(x,z)/span
+function capeHeight(gap:number){
+ const d=-gap/span
  return -.42*smooth(-1.5,-.9,d)-.28*smooth(-.9,.12,d)-2.3*smooth(0,3.3,d)
 }
-// Join two pieces of ground without a crease where they meet.
-export function joinLand(first:number,cape:number){
+// Dig the strait out of the first island and join the homes to the sea bed
+// without a crease where they meet.
+export function withCapes(land:number,x:number,z:number){
+ if(Math.abs(x)<52)return land
+ const gap=capeGap(x,z),first=land-Math.max(0,Math.min(1,(land+2.2)/2.2))*strait(x,z,gap),cape=capeHeight(gap)
  if(cape<-2.6)return first
  const k=.35,h=Math.max(k-Math.abs(first-cape),0)/k
  return Math.min(Math.max(first,cape)+h*h*k*.25,Math.max(first,cape,0))

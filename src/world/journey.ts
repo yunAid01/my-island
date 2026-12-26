@@ -11,7 +11,7 @@ import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
 import {valid} from './walk.ts'
 import {footY,homeHeight} from './home.ts'
-import {capeGap} from './homestead/capes.ts'
+import {capeGap,strait} from './homestead/capes.ts'
 import {homeSolid} from './homestead/sites.ts'
 import {roadDeck} from './homestead/roads.ts'
 import {railFloor} from './island-rail/footing.ts'
@@ -72,9 +72,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   const planks=roadDeck(wx,wz)
   if(planks!==undefined)return planks
   if(homeSolid(wx,wz))return null
-  if(valid(x,z,exactWalking))return footY(x,z)*rise
-  // The capes and the sandbar are walkable down to the wash.
-  if(capeGap(wx,wz)<-3)return null
+  if(valid(x,z,exactWalking)&&strait(wx,wz)<.05)return footY(x,z)*rise
+  // The home islands are walkable down to the wash.
+  if(capeGap(wx,wz)<-3&&!valid(x,z,exactWalking))return null
   const h=homeHeight(x,z)
   return h>-.53?h*rise:null
  }
