@@ -4,7 +4,7 @@ import * as T from 'three'
 // each other, then skinned once, so there is never a seam where parts meet.
 // Clothes are the same body grown a little and trimmed, so they always fit.
 export type Field=(x:number,y:number,z:number)=>number
-const {hypot,min,max,abs}=Math
+const {min,max,abs}=Math,hypot=(a:number,b:number,c=0)=>Math.sqrt(a*a+b*b+c*c) // far cheaper than Math.hypot
 export function ball(x:number,y:number,z:number,rx:number,ry=rx,rz=rx,tilt=0,nod=0):Field{
  const c=Math.cos(tilt),s=Math.sin(tilt),cn=Math.cos(nod),sn=Math.sin(nod)
  return (px,py,pz)=>{

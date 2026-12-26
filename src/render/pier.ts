@@ -78,7 +78,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
    box(supports,id==='home'?0x92b9c2:0x342e52,i*3.34,-3.44+approachHeight(i*3.34)/2,0,.41,6.49+approachHeight(i*3.34),.58)
    box(supports,id==='home'?0x247c85:0x59446e,i*3.34,-.41+approachHeight(i*3.34),0,.83,.32,2.38)
   }
-  batch(supports)
+  batch(supports,true)
   if(id==='home'){
    const b=berths.find(b=>b.id==='moon')!
    const siding=group(base,b.x,0,b.z-start+7);siding.rotation.y=-Math.PI/2

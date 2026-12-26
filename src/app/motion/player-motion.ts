@@ -49,6 +49,8 @@ type Frame={
 // Motion, collision, pose and water animation share one result for camera and pet systems.
 export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live,role,newTown}:Context){
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
+  const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
+  if(daze)({x,z}=daze.steer(x,z,t))
   const beforeX=p.position.x,beforeZ=p.position.z
   const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
   const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
@@ -65,8 +67,8 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   // The walking step already uses the shared scenery predicate on both axes.
   const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
   if(!walks.busy()&&!blocked&&(live||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
-  const aside=id==='home'&&!newTown.ready()?.ride.riding()?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
-  if(aside&&typeof safe==='number')p.position.set(aside.x,safe,aside.z)
+  const aside=ride&&!ride.riding()&&!daze!.toss(p.position,t)?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
+  if(aside&&typeof safe==='number'){if(aside.speed>1.2){walks.cancel();daze!.hit(p.position,aside,safe,t)}else p.position.set(aside.x,safe,aside.z)}
   const slidePoint=id==='home'?flume.step(t,active):undefined
   if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
   const speed=rooted?0:Math.min(1,Math.hypot(x,z))
@@ -105,8 +107,9 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   convoy.draw(t)
   if(id==='home'){
    players.forEach((actor,i)=>{const q=actor.root.position;if(i===active&&slidePoint&&!slidePoint.climb)actor.slide(t);else if(inSwimPose(q.x,q.y,q.z))actor.swim(t,i===active?moved>.001:walked[i]!>.001,q.x>waterparkPools[1].left);else if(inSlidePose(q.x,q.y,q.z))actor.slide(t)})
-   waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})))
+   waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})),sharedSeconds)
   }
+  players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
   newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
   return {key,partner,joy}
  }

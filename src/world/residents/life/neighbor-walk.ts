@@ -1,17 +1,17 @@
 import {ground} from '../../journey.ts'
-import {seededLots} from '../../community.ts'
 
-// Everyone spends the day along the garden path by the plaza, where the four
-// players meet, and goes home to the harbour or a cape.
+// Everyone spends the day round the big square, where the four players meet,
+// and goes home to the harbour or an island of their own.
+const corners=[[-9.6,-.6],[7.2,1.6],[7.8,-3.6],[-10.6,-7.8],[9.4,-9.4]] as const
 const addresses=['부두 옆 초록 지붕','부두 옆 빨간 지붕','부두 옆 청록 지붕','북서쪽 분홍 지붕','북동쪽 연두 지붕']
-export const lanes=seededLots.map(([x,z],i)=>({
- place:addresses[i]!,x,z:z+4.33,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i
+export const lanes=corners.map(([x,z],i)=>({
+ place:addresses[i]!,x,z,rx:1.16+.06*i,rz:.52,phase:1.46+i*1.97,period:8.2+.57*i
 }))
 type Lane=typeof lanes[number]
 type Point={x:number,z:number}
 
 // From the front of the porch both heads stay outside the resident's silhouette.
-export function visitorMark(lane:Lane,role:number){
+export function visitorMark(lane:Point,role:number){
  return {x:lane.x+(role===0?-1.62:1.62),z:lane.z+1.43}
 }
 

@@ -44,6 +44,11 @@ export function kit(headAt:T.Group,bodyAt:T.Group,handAt:T.Group){
    const n=drops.length
    drops.forEach((d,i)=>{const x=(i-(n-1)/2)*(.98/n),z=.53-.42*x*x;hair.rings(i%2?shade(c,.08):c,[[.3-d,.015,.02,x*1.03,z+.015],[.36-d*.6,w*.72,.05,x*1.02,z],[.4,w,.09,x,z-.06],[.52,w*.8,.1,x*.86,z-.17]],10)})
   },
+  // The same locks peeping out from under a hat, with nothing above its rim.
+  bangs(c:number,drops:readonly number[],w=.12){
+   const n=drops.length
+   drops.forEach((d,i)=>{const x=(i-(n-1)/2)*(.98/n),z=.52-.42*x*x;hair.rings(i%2?shade(c,.08):c,[[.24-d,.015,.02,x*1.03,z+.015],[.28-d*.6,w*.72,.045,x*1.02,z],[.3,w*.9,.05,x,z-.03],[.33,w*.7,.03,x,z-.09]],10)})
+  },
   // A curtain behind the shoulders and two locks beside the cheeks.
   long(c:number,down=.9,wide=.56){
    hair.rings(shade(c,-.18),[[-down,wide*.72,.12,0,-.32],[-down*.6,wide,.25,0,-.32],[-.2,wide*1.02,.27,0,-.31],[.06,.58,.27,0,-.28]],18,.8)
@@ -89,6 +94,11 @@ export function kit(headAt:T.Group,bodyAt:T.Group,handAt:T.Group){
   scarf(c:number,c2=shade(c,-.15),tail=true){
    for(let i=0;i<3;i++)body.rings(i%2?c2:c,[[.84+i*.05,.27,.22],[.88+i*.05,.285,.23]],18,.8)
    if(tail)body.rings(c,[[.44,.09,.035,.15,.28],[.62,.1,.045,.15,.28],[.86,.09,.05,.14,.24]],10)
+  },
+  // A tall staff that leans away from the hair. Returns where a height sits.
+  staff(c:number,from:number,to:number,r=.026){
+   held=true;const at=(y:number):Point=>[-.05-.5*y,y,.08+.1*y];hand.sweep(c,[at(from),at((from+to)/2),at(to)],r)
+   return at
   },
   // A straight pole through the closed right hand.
   pole(c:number,from:number,to:number,r=.026,lean=0){held=true;hand.rings(c,[[from,r,r,-.05,.07-lean],[to,r,r,-.05,.07+lean]],9)},

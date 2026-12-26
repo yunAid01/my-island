@@ -1,3 +1,4 @@
+import {tileGeometry} from '../draw-savings.ts'
 import type * as T from 'three'
 import {joiner} from '../house-kit.ts'
 import type {Kit} from '../shop-room.ts'
@@ -68,5 +69,5 @@ export function domeRow(parent:T.Object3D,glow:Lamps){
   for(let i=0;i<3;i++){const a=i*2.09+.5;k.pole(timber,.17*Math.cos(a),.75,.17*Math.sin(a),.028,.95,{rz:.36*Math.cos(a),rx:-.36*Math.sin(a)})}
   k.pole(brass,0,1.32,.1,.085,.85,{rx:Math.PI/2-.2});k.pole(blue.deep,0,1.42,.56,.1,.14,{rx:Math.PI/2-.2})
  })
- parent.add(k.bake('dome-houses'))
+ const homes=k.bake('dome-houses');tileGeometry(homes.geometry,6);parent.add(homes)
 }

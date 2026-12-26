@@ -2,6 +2,7 @@
 // the original elements, moved here, so their handlers and shortcuts still work.
 import {menuPhoto} from './menu-photo.ts'
 import {menuSound,setMenuSound,uiFeel} from './ui-feel.ts'
+import {musicOn,setMusic} from './music/music-setting.ts'
 
 export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','crew','play','wave','fish','zoom','switch','graphicsQuality','leave'] as const
 const key='kkuik.menu.pinned'
@@ -29,11 +30,19 @@ export function hudTray(){
  const tune=()=>{
   sound.textContent=menuSound()?'소리 켬':'소리 끔'
   sound.setAttribute('aria-pressed',String(menuSound()))
-  sound.setAttribute('aria-label','메뉴 소리')
+  sound.setAttribute('aria-label','효과음')
  }
+ const music=document.createElement('button')
+ music.id='menuMusic';music.type='button'
+ const hum=()=>{
+  music.textContent=musicOn()?'음악 켬':'음악 끔'
+  music.setAttribute('aria-pressed',String(musicOn()))
+  music.setAttribute('aria-label','섬 음악')
+ }
+ music.onclick=()=>{setMusic(!musicOn());hum()}
  sound.onclick=()=>{setMenuSound(!menuSound());tune()}
- uiFeel();tune()
- tray.append(title,sound,pin)
+ uiFeel();tune();hum()
+ tray.append(title,sound,music,pin)
  for(const id of trayOrder){
   const button=document.getElementById(id)
   if(button)tray.append(button)

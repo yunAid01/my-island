@@ -76,9 +76,8 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   path([at(.42),at(.84)],'#e6a549',4)
   c.setLineDash([1,3]);path([at(.42),at(.84)],'#fff8cd',3);c.setLineDash([])
  }
- if(id==='home'||id==='amazon'){
-  const mid=id==='home'?-11.5*span:0,w=(id==='home'?3.5:2.84)*span
-  const bridge=[[mid-w,0],[mid+w,0]] as const
+ if(id==='amazon'){
+  const w=2.84*span,bridge=[[-w,0],[w,0]] as const
   path(bridge,'#a66b47',6);path(bridge,'#ffda8e',3)
  }
  for(const p of settle(id,seed).residents){

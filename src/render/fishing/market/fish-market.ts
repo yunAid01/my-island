@@ -48,7 +48,7 @@ export function fishMarketView(home:T.Object3D){
   shape(p,bucket,blue,s*1.86,.46,-.74)
   box(p,ivory,s*1.86,.69,-.74,.64,.065,.64)
  }
- batch(p);label(root)
+ batch(p,true);label(root)
  const display=group(root)
  const slots=[-1,0,1].map(i=>group(display,i*1.23,1.44,.37))
  let stamp=''

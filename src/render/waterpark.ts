@@ -77,8 +77,8 @@ export function waterparkView(parent:T.Object3D){
  swimmers=Array.from({length:4},()=>swimWake(root))
 }
 
-export function waterparkFrame(t:number,people:readonly {x:number,y:number,z:number,visible?:boolean}[]){
+export function waterparkFrame(t:number,people:readonly {x:number,y:number,z:number,visible?:boolean}[],seconds=t){
  poolClock.value=t
- westFrame(t)
+ westFrame(t,seconds)
  swimmers.forEach((fx,i)=>fx.update(t,people[i]))
 }

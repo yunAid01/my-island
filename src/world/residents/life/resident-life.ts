@@ -3,6 +3,7 @@ import {along,excursionPass,gap,pass,teaSeats,teaTable,type Path,type Point} fro
 export {excursionPass,returnToLife,teaBlocked,teaSeats,teaTable} from './resident-ground.ts'
 import {lanes,walkAt} from './neighbor-walk.ts'
 import {route} from '../../footpath.ts'
+import {journey,porches,waysHome,type Journey} from './resident-journeys.ts'
 import {cycles,cycleSeconds,meetings,outing,runPace,stroll,trips,walkPace,type Outing,type Place,type Spot} from './resident-outings.ts'
 
 export type Hobby='photo'|'journal'|'inspect'|'pet-talk'
@@ -23,11 +24,11 @@ const paths=teaSeats.map((seat,i)=>{
 // Two authored garden excursions per resident. Routes are resolved once, not on
 // every animation frame; every client walks the same safe path at the same time.
 const excursions=[
- [{x:-4.9,z:1.8},{x:-10.8,z:1.1}],
- [{x:-16.8,z:-7.4},{x:-11.5,z:-7.7}],
- [{x:9.7,z:1.2},{x:6.1,z:.7}],
- [{x:18.8,z:2.7},{x:18.38,z:1.95}],
- [{x:-24.8,z:2.3},{x:-25.5,z:-3.8}]
+ [{x:-13.6,z:-2.6},{x:-13,z:1.4}],
+ [{x:10.8,z:.8},{x:4.2,z:5}],
+ [{x:12.8,z:-5},{x:12.2,z:-1.8}],
+ [{x:-9.4,z:-15.4},{x:-13.9,z:-10.4}],
+ [{x:9.6,z:-16.2},{x:13.8,z:-9.2}]
 ] as const
 const soloPaths=excursions.map((destinations,i)=>{
  const start=walkAt(lanes[i]!,0)
@@ -73,7 +74,6 @@ function pathThrough(i:number,key:string,stops:readonly Spot[]){
  return path
 }
 const setOff=(i:number)=>3+i*1.3
-// When a pair has both arrived and neither has to head home yet.
 function journeyOf(i:number,cycle:number,plan:Extract<Outing,{at:Spot}>){
  const k=((cycle%cycles)+cycles)%cycles,path=pathThrough(i,k+'/'+i,[plan.at]),travel=path.total/walkPace,go=setOff(i)
  return {path,travel,go,arrive:go+travel,leave:cycleSeconds-2-i*.7-travel}
@@ -82,11 +82,19 @@ export function meetingWindow(cycle:number,pair:readonly [number,number]){
  const trips=pair.map(i=>journeyOf(i,cycle,outing(i,cycle) as Extract<Outing,{at:Spot}>))
  return {from:Math.max(...trips.map(t=>t.arrive))+1.2,to:Math.min(...trips.map(t=>t.leave))-13}
 }
-// A shared outing runs on its own clock across all of its cycles.
+// A shared outing or a visit home runs on its own clock across all its cycles.
 type Trip=Extract<Outing,{kind:'trip'}>
-function tripOf(i:number,cycle:number,plan:Trip){
- const path=pathThrough(i,'trip/'+plan.place+'/'+i,[...plan.via,plan.at]),travel=path.total/walkPace,go=setOff(i)
- return {path,travel,go,arrive:go+travel,leave:cycleSeconds*plan.legs-2-i*.7-travel}
+type Away=Trip|Extract<Outing,{kind:'home'}>
+type Tour={path:Path,go:number,arrive:number,leave:number,out:Journey,back:Journey}
+const tours=new Map<number,Tour&{start:number}>()
+function tripOf(i:number,cycle:number,plan:Away):Tour{
+ const start=(cycle-plan.leg)*cycleSeconds,known=tours.get(i)
+ if(known?.start===start)return known
+ const path=plan.kind==='home'?pathThrough(i,'home/'+i,[...waysHome[i]!,porches[i]!]):pathThrough(i,'trip/'+plan.place+'/'+i,[...plan.via,plan.at])
+ // Time to spare for a train at the crossing on the way back.
+ const go=setOff(i),out=journey(path,start+go),leave=cycleSeconds*plan.legs-18-i*.7-path.total/walkPace
+ const tour={start,path,go,arrive:go+out.time,leave,out,back:journey(path,start+leave,true)}
+ tours.set(i,tour);return tour
 }
 function tripWindow(cycle:number,pair:readonly [number,number]){
  const both=pair.map(i=>tripOf(i,cycle,outing(i,cycle) as Trip))
@@ -97,12 +105,13 @@ export type Gathering={members:readonly number[],x:number,z:number,cycle:number,
 export function gathering(seconds:number):Gathering[]{
  const cycle=Math.floor(seconds/cycleSeconds),t=seconds-cycle*cycleSeconds
  const talks:Gathering[]=meetings[((cycle%cycles)+cycles)%cycles]!.flatMap(({pair,at})=>{
+  if(outing(pair[0],cycle)?.kind!=='meet')return []
   const {from,to}=meetingWindow(cycle,pair)
   return t>=from&&t<to?[{members:pair as readonly number[],x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle}]:[]
  })
  for(const {pair,start,legs,at,place} of trips){
   const k=((cycle%cycles)+cycles)%cycles,leg=k-start
-  if(leg<0||leg>=legs)continue
+  if(leg<0||leg>=legs||outing(pair[0],cycle)?.kind!=='trip')continue
   const {from,to}=tripWindow(cycle,pair),age=leg*cycleSeconds+t
   if(age>=from&&age<to)talks.push({members:pair,x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle,place})
  }
@@ -125,11 +134,15 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
   }
   return porch(t<8?'stretch':t<62&&t>=8+lap&&t<14+lap?'laugh':t>=62+lap&&t<69+lap?'wave':t>54&&t<62?'stretch':'idle')
  }
- if(plan.kind==='trip'){
-  const {path,travel,go,arrive,leave}=tripOf(i,cycle,plan),age=plan.leg*cycleSeconds+t
-  if(age<go||age>=leave+travel)return porch('idle')
-  if(age<arrive){const {at:u,pace}=stroll((age-go)/travel);return at(path,u,false,'walk',pace)}
-  if(age>=leave){const {at:u,pace}=stroll((age-leave)/travel);return at(path,1-u,true,'walk',pace)}
+ if(plan.kind==='trip'||plan.kind==='home'){
+  const {path,go,arrive,leave,out,back}=tripOf(i,cycle,plan),age=plan.leg*cycleSeconds+t
+  if(age<go||age>=leave+back.time)return porch('idle')
+  if(age<arrive){const {u,pace}=out.at(age-go);return at(path,u,false,'walk',pace)}
+  if(age>=leave){const {u,pace}=back.at(age-leave);return at(path,u,true,'walk',pace)}
+  if(plan.kind==='home'){
+   const beat=Math.floor((age-arrive)/16),kind:Kind=age-arrive<5||age>leave-5?'stretch':plan.night?'nap':(['observe','rest',hobbies[i]![beat&4?1:0]!,'idle'] as const)[beat%4]!
+   return {...at(path,1,false,kind),yaw:0}
+  }
   const {from,to}=tripWindow(cycle,trips.find(p=>p.place===plan.place)!.pair),here={x:plan.at.x,z:plan.at.z,y:ground('home',0,plan.at.x,plan.at.z)??home.y,speed:0,yaw:Math.atan2(plan.look.x-plan.at.x,plan.look.z-plan.at.z)}
   if(age<from||age>=to)return {...here,kind:'wave' as const}
   if(plan.place==='pond')return {...here,kind:'fish' as const}

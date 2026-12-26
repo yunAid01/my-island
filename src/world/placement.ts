@@ -10,6 +10,7 @@ import {span,spanFor} from './scale.ts'
 import {peaks,rim} from './sky.ts'
 import {height,type Region} from './terrain.ts'
 import {plazaTree} from './walk.ts'
+import {inPlaza} from './plaza.ts'
 
 // Walking supports planks and shallow pools; scenery roots need actual soil.
 // Keep the entire footprint above the maximum ordinary sea swell and off decks.
@@ -38,7 +39,7 @@ export function homePath(x:number,z:number,margin=0){
  return onQuay(x,z)||districtLane(x,z,1.25+margin)||marketReserved(x,z,.1+margin)||nearGardenLane(x,z,1.2+margin)||
   (z>=plazaTree.z-margin&&z<=.3+margin&&a<1.49+margin)||
   (z>=.33*span-margin&&z<=8.57*span+margin&&Math.abs(x-.55*span*Math.sin(z/span/1.5))<1.96-.64*smooth(47,54,z)+margin)||
-  Math.hypot(x/(5.96+margin),(z-2.2)/(5.08+margin))<1||Math.hypot(x,z-plazaTree.z)<2.94+margin
+  inPlaza(x,z,margin)
 }
 function smooth(lo:number,hi:number,x:number){const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t)}
 

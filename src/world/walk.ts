@@ -13,7 +13,7 @@ export function valid(x:number,z:number,exactWalking=false,seeded=false){
  return Math.hypot(x,z)<coast(Math.atan2(z,x))-.48 &&
  !(z< -9.12&&Math.abs(x)<10) &&
  !(Math.hypot(x*.64,z+9.15)<.87) &&
- (bridge(x,z)||Math.abs(x-river(z))>1.94) &&
+ (seeded&&bridge(x,z)||Math.abs(x-river(z))>1.94) &&
  !(exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
   seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)) &&
  !(seeded&&oldHouses.some(h=>{

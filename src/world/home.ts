@@ -2,7 +2,7 @@ export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
 export {smooth} from './smooth.ts'
 import {smooth} from './smooth.ts'
-import {capeHeight,joinLand} from './homestead/capes.ts'
+import {withCapes} from './homestead/capes.ts'
 import {hamletGrade,terrace} from './homestead/hamlet.ts'
 import {railGrade} from './island-rail/grade.ts'
 import {districtGrade} from './harbor-district.ts'
@@ -22,7 +22,7 @@ export function naturalHomeHeight(x:number,z:number){
 function widerGround(x:number,z:number){
  const h=naturalHomeHeight(x,z)
  // Use a shallow, blended level foundation, not a new artificial island.
- const u=x*span,v=z*span,first=joinLand(h*(1-districtGrade(u,v)),capeHeight(u,v)),lot=hamletGrade(u,v)
+ const u=x*span,v=z*span,first=withCapes(h*(1-districtGrade(u,v)),u,v),lot=hamletGrade(u,v)
  return first+(terrace.y/2.8-first)*lot||0
 }
 let line:ReturnType<typeof railGrade>|undefined
@@ -31,8 +31,9 @@ export function homeHeight(x:number,z:number){
 }
 // Metres above the sea datum of the sleepers, `s` metres along the loop.
 export const railLevel=(s:number)=>(line??=railGrade(widerGround)).profile(s)*2.8
+// The first rope bridge is gone; saved flowers still count along its planks.
 export const bridge=(x:number,z:number)=>Math.abs(x+11.5)<3.5&&Math.abs(z)<.22
-export const footY=(x:number,z:number,natural=false)=>bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):natural?naturalHomeHeight(x,z):homeHeight(x,z)
+export const footY=(x:number,z:number,natural=false)=>natural?bridge(x,z)?.165+.16*Math.cos((x+11.5)*.45):naturalHomeHeight(x,z):homeHeight(x,z)
 // Roots need soil: every grove stands on the lawn, clear of the sand, the wash
 // and the stream bed. Indices still pick the species in grovePlanting.
 export const groves=[[10.51,-2.77],[11.23,-2.06],[10,1],[11.85,2.77],[9.33,4.9],[6.76,10.44],[-6.17,8.54],[-8.12,6.36],[-9.33,3.95],[-7.88,-.48],[-5,-7.6],[5.45,-8.22]] as const

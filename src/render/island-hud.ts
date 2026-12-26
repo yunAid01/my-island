@@ -70,10 +70,10 @@ const paper=`
 #game #hudTray{display:none;grid-template-columns:repeat(4,72px);gap:4px;padding:12px 13px 13px;border-radius:20px;background:#fff8e3f7;box-shadow:0 3px 0 #d8c096,0 12px 34px #2b20123d}
 #game.trayOpen:not(.walking,.indoors,.working,.fishing) #hudTray{display:grid}
 #game #hudTray>b{grid-column:1/2;white-space:nowrap;align-self:center;padding-left:7px;color:#1c6a58;font-size:16px;letter-spacing:-.05em}
-#game #menuSound{grid-column:2/3}
-#game #pinTray{grid-column:3/5}
-#game :is(#pinTray,#menuSound){justify-self:end;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 13px;min-height:44px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
-#game :is(#pinTray,#menuSound)[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
+#game #menuSound{grid-column:2/3} #game #menuMusic{grid-column:3/4}
+#game #pinTray{grid-column:4/5}
+#game :is(#pinTray,#menuSound,#menuMusic){justify-self:stretch;align-self:center;border-radius:13px;white-space:nowrap;padding:6px 2px;min-height:44px;font-size:12px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138}
+#game :is(#pinTray,#menuSound,#menuMusic)[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
 #game>footer>#hudTray button.stamp{width:72px;height:66px;background:none;box-shadow:none;border-radius:13px;--art:36px}
 #game>footer>#hudTray button.stamp:is(:hover,:focus-visible){background:#ffecc0}
 #game #hudTray #crew.stamp{white-space:normal;font-size:11px;overflow:hidden}
@@ -150,16 +150,16 @@ const paper=`
  #game .fieldActions button{padding:6px 11px;font-size:12px}
  #game #hudTray{grid-template-columns:repeat(8,57px);gap:2px;padding:5px 8px}
  #game>footer>#hudTray button.stamp{width:57px;height:48px;--art:24px;font-size:10px}
- #game #hudTray>b{grid-column:1/4;font-size:13px}
- #game #menuSound{grid-column:4/6}
- #game #pinTray{grid-column:6/9}
- #game :is(#pinTray,#menuSound){padding:3px 10px}
+ #game #hudTray>b{grid-column:1/3;font-size:13px}
+ #game #menuSound{grid-column:3/5} #game #menuMusic{grid-column:5/7}
+ #game #pinTray{grid-column:7/9}
+ #game :is(#pinTray,#menuSound,#menuMusic){padding:3px 2px}
 }
 @media(max-height:530px) and (max-width:548px){
  #game #hudTray{grid-template-columns:repeat(5,57px)}
  #game #hudTray>b{grid-column:1/2}
- #game #menuSound{grid-column:2/3;padding:3px 5px}
- #game #pinTray{grid-column:3/6}
+ #game #menuSound{grid-column:2/3} #game #menuMusic{grid-column:3/4}
+ #game #pinTray{grid-column:4/6}
 }
 /* Scene overlays must leave the player, room and preview furniture visible. */
 dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islandTale))::backdrop{background:#4a2f1f7a}

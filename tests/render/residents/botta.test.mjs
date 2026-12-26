@@ -40,7 +40,7 @@ test('the table has a dry footprint and guests can walk to either side of its fr
  const houses=settle('home',0).residents
  assert.equal(blocked(point.x,point.z),true)
  for(let x=-3;x<=3;x+=.5)for(let z=-1;z<2;z+=.5){
-  assert.equal(ground('home',0,point.x+x,point.z+z),0)
+  assert.ok(Math.abs(ground('home',0,point.x+x,point.z+z))<1e-4)
   assert.equal(depthAt('home',point.x+x,point.z+z),undefined)
  }
  const pass=(x,z)=>!blocked(x,z)&&ground('home',0,x,z)!==null&&

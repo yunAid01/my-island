@@ -1,12 +1,10 @@
 import {guestInk} from '../../guest-ink.ts'
 import * as T from 'three'
-import {porchGesture,type LineCue} from '../../../world/residents/life/porch.ts'
 import {mainRole,type Neighbor} from '../../../world/residents/roster/neighbors.ts'
 import {registerTaste} from '../../expression.ts'
 import {group} from '../../toys.ts'
 import {drawPortrait} from './neighbor-ink.ts'
-import {followProps} from './neighbor-props.ts'
-import {villagerMotion} from '../../../world/residents/life/villager-motion.ts'
+import {neighborStance} from './neighbor-stance.ts'
 
 const skin=0xffe6c7,cream=0xfff6df,ink=0x261f2a
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.83})
@@ -284,65 +282,6 @@ export function neighborModel(parent:T.Object3D,spec:Neighbor){
  const right=limbs(root,body,spec,-1),left=limbs(root,body,spec,1)
  const pair=[right,left]
  const seed=Array.from(spec.id).reduce((h,c)=>(h*31+c.charCodeAt(0))%65521,0)*.017
- const motion=villagerMotion(.116,.31,seed)
- const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
- const carries=spec.prop==='party'||spec.prop==='camera'||spec.prop==='phone'
- function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
-  const act=porchGesture(spec.prop,cue)
-  const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)
-  const {idle,weight,stride,shift,drop,lag,wave,nod,glance,voice}=pose
-  face.material=pose.blink>.43?blink:voice>.43?speech:open
-  body.position.set(shift,-drop-act.dip,0)
-  body.rotation.set(.026*nod,-.102*stride,.042*weight-.025*nod)
-  head.position.y=1.45+.008*idle
-  const bow=spec.prop==='crown'?.17:spec.prop==='puppy'?.064:.11
-  head.rotation.set(-.168+.023*idle+bow*nod+.034*voice+act.bow,
-   .16*glance+.069*stride+act.turn,-.045*weight+.066*pose.aware+act.tilt)
-  followProps(root,t,lag,act)
-  if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.12*idle-.57*act.tilt
-  for(let i=0;i<pair.length;i++){
-   const {arm,leg,hand,side,sole}=pair[i]!,foot=pose.feet[i]!
-   sole.position.set(foot.x,foot.lift,foot.z)
-   sole.rotation.set(0,foot.turn,0)
-   // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
-   leg.position.set(.116*side+shift,.421-drop-act.dip,.012*side*stride)
-   shin.set(foot.x-leg.position.x,foot.lift+.113-leg.position.y,foot.z-leg.position.z)
-   leg.scale.y=shin.length()/.308
-   leg.quaternion.setFromUnitVectors(down,shin.normalize())
-   const steady=side>0&&carries
-   const swing=-.55*stride*side+.04*idle
-   arm.rotation.x=steady?.019*idle:side<0?swing*(1-wave):swing
-   const offer=side>0?.73*act.reach:0
-   arm.rotation.z=side<0?-Math.max(1.79*wave,act.open)+.026*idle:.034*idle+offer+act.open
-   hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:.11*lag
-   hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:spec.prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
-  }
- }
- function sit(){
-  body.position.y=-.19
-  for(const {leg,sole,side} of pair){
-   sole.position.set(side*.13,0,.25)
-   leg.position.set(side*.116,.245,-.03)
-   shin.set(sole.position.x-leg.position.x,.113-leg.position.y,sole.position.z-leg.position.z)
-   leg.scale.y=shin.length()/.308
-   leg.quaternion.setFromUnitVectors(down,shin.normalize())
-  }
- }
- // Down on the grass: hips on the ground, legs out in front, toes up.
- function lounge(asleep:boolean,t:number){
-  const breath=Math.sin(t*(asleep?1.3:2.1)+seed)
-  body.position.y=-.33+.008*breath
-  body.rotation.x=-.13
-  for(const {leg,sole,side} of pair){
-   sole.position.set(side*.2,.13,.44);sole.rotation.x=-1.15
-   leg.position.set(side*.12,.1,.02)
-   shin.set(sole.position.x-leg.position.x,.02,sole.position.z-leg.position.z)
-   leg.scale.y=shin.length()/.308
-   leg.quaternion.setFromUnitVectors(down,shin.normalize())
-  }
-  if(!asleep)return
-  face.material=blink
-  head.rotation.x=.2+.035*breath;head.rotation.z=.17
- }
- return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,animate,sit,lounge}
+ const stance=neighborStance({root,body,head,pair,seed,prop:spec.prop,hair,face,open,blink,speech})
+ return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.outfit==='swim'?skin:spec.top,...stance}
 }

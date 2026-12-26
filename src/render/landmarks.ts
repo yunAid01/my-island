@@ -47,7 +47,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   }
   const station=at(-5.9,-4,true)
   lunarHalt(station)
-  batch(root);return
+  batch(root,true);return
  }
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
@@ -130,6 +130,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  }
  // The trunk is one welded skin with painted bark, so it stays out of the batch.
  const skin=root.children.filter(o=>o.userData.skin)
- batch(root)
+ batch(root,true)
  for(const o of skin)root.add(o)
 }

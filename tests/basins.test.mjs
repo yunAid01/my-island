@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import {basins,depthAt} from '../src/world/basins.ts'
 import {span,ground} from '../src/world/journey.ts'
 import {waterTarget} from '../src/world/waters.ts'
-test('the two suspension decks are continuous and permit casts over the ropes',()=>{
- for(const [id,c] of [['home',-11.5*span],['amazon',0]]){
-  for(let x=-17;x<17;x+=.2)assert.notEqual(ground(id,0,c+x,0),null)
-  assert.equal(waterTarget(id,0,c,0,0)?.kind,'lake')
- }
+test('the suspension deck is continuous and permits casts over the ropes',()=>{
+ for(let x=-17;x<17;x+=.2)assert.notEqual(ground('amazon',0,x,0),null)
+ assert.equal(waterTarget('amazon',0,0,0,0)?.kind,'lake')
+ // The home island's middle bridge is gone: open water all the way across.
+ for(let x=-94;x<-68;x+=.5)assert.equal(ground('home',0,x,0),null)
 })
 test('distinct banks and wading pools use the same footprint for walking and fishing',()=>{
  const colors=new Set()

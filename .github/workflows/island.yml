@@ -34,14 +34,14 @@ jobs:
       - run: npm run test:render
 
       - run: npm run build
-  # The same browser check in three parts, so it stays well inside the limit.
+  # The same browser check in parts (tools/check-parts.mjs), so it stays well inside the limit.
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        part: ['together', '1280', '390']
+        part: ['shows', 'together', '1280', '1280-village', '390', '390-village']
     steps:
       - uses: actions/checkout@v4
         with:
