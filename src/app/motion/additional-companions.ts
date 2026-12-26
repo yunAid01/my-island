@@ -4,19 +4,20 @@ import {siruOwner,travelPetVisitors} from '../../world/travel-pet-visitors.ts'
 import type {Region} from '../../world/terrain.ts'
 import {travelPetFollowers} from '../../render/travel-pet-follow.ts'
 import {petSeat} from '../../render/island-wide/passengers.ts'
+import {tubeSeat} from '../../render/waterpark/tube-pets.ts'
 import type {onlineVisitors} from '../../render/online-visitors.ts'
 
 export {travelPetVisitors}
 export function additionalCompanions(scene:T.Scene,role:number,world:string,visitors:ReturnType<typeof onlineVisitors>|null){
  const followers=travelPetFollowers(scene,.85)
- function walk(local:T.Object3D,peers:readonly Pose[],zone:Region,seed:number,dt:number,time:number,floor:(x:number,z:number)=>number|null,riding=false){
-  const owners:{root:T.Object3D,pets:ReturnType<typeof travelPetVisitors>,seat?:(index:number)=>ReturnType<typeof petSeat>}[]=peers.filter(peer=>samePlace(peer,zone,seed)).flatMap(peer=>{
+ function walk(local:T.Object3D,peers:readonly Pose[],zone:Region,seed:number,dt:number,time:number,floor:(x:number,z:number)=>number|null,riding=false,afloat=false,seconds=time){
+  const owners:{root:T.Object3D,pets:ReturnType<typeof travelPetVisitors>,seat?:(index:number,place:number)=>ReturnType<typeof petSeat>}[]=peers.filter(peer=>samePlace(peer,zone,seed)).flatMap(peer=>{
    const actor=visitors?.ordered[peer.role]
    if(!actor?.root.visible)return []
    const isPair=peer.role===(role^1)
-   return [{root:actor.root,pets:travelPetVisitors(peer,world).filter(v=>!isPair||v.id==='siru'),...(peer.rail?{seat:(n:number)=>petSeat(peer.role,n)}:{})}]
+   return [{root:actor.root,pets:travelPetVisitors(peer,world).filter(v=>!isPair||v.id==='siru'),...(peer.rail?{seat:(n:number)=>petSeat(peer.role,n)}:peer.tubes?{seat:(_:number,n:number)=>tubeSeat(peer.role,n,seconds)}:{})}]
   })
-  if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:'base'}],...(riding?{seat:(n:number)=>petSeat(role,n)}:{})})
+  if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:'base'}],...(riding?{seat:(n:number)=>petSeat(role,n)}:afloat?{seat:(_:number,n:number)=>tubeSeat(role,n,seconds)}:{})})
   followers.walk(owners,dt,time,(x,z)=>floor(x,z)!==null,floor)
  }
  return {walk,clear:followers.clear}

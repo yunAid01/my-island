@@ -8,7 +8,7 @@ import type {WornLook} from '../world/pet-looks.ts'
 import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number}
-type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number)=>Seat}
+type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
 type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number)=>void,trail?:(n:number)=>void}
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
@@ -43,7 +43,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    const a=ensure(v),r=a.model.root
    if(r.parent!==scene){scene.add(r);a.pose=undefined}
    if(seat){
-    const q=seat(Math.min(3,slot%5));r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
+    const q=seat(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
     a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
     continue
    }
