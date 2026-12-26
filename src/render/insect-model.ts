@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {bugAt,bugAway,insects} from '../world/insects.ts'
 import type {Settlement} from '../world/settlement.ts'
-import {exhibit} from '../world/waters.ts'
 
 // Three rigid sections per specimen. Each section shares a single coloured
 // geometry with the matching net trophy and the museum's live exhibit.
@@ -114,31 +113,16 @@ export function bugModel(i:number){
  }
  return {root,flap}
 }
-export function bugGarden(scene:T.Scene){
- const models=insects.map((_,i)=>{
-  const wild=bugModel(i),display=bugModel(i)
-  wild.root.name='meadow-bug-'+i
-  display.root.name='museum-bug-'+i
-  scene.add(wild.root,display.root)
-  return {wild,display}
- })
+export function bugGarden(scene:T.Object3D){
+ const models=insects.map((_,i)=>{const bug=bugModel(i);bug.root.name='meadow-bug-'+i;scene.add(bug.root);return bug})
  return (s:Settlement,t:number,now:number)=>{
-  models.forEach(({wild,display},i)=>{
-   wild.root.visible=!bugAway(s,i,now)
-   if(wild.root.visible){
-    const p=bugAt(i,t)
-    wild.root.position.set(p.x,p.y,p.z)
-    wild.root.rotation.set(.19*Math.sin(t+i),p.yaw,0)
-    wild.flap(t)
-   }
-   display.root.visible=!!s.insects?.donated.includes(i)
-   if(display.root.visible){
-    const u=.71*t+i*2.36
-    const height=s.aquarium===2?8.59:s.aquarium?6.76:4.55
-    display.root.position.set(exhibit.x+(i-2.5)*.94+.24*Math.cos(u),height+.43*Math.sin(1.8*u),exhibit.z+1.45+.65*Math.cos(u))
-    display.root.rotation.y=Math.sin(u)
-    display.flap(t)
-   }
+  models.forEach((bug,i)=>{
+   bug.root.visible=!bugAway(s,i,now)
+   if(!bug.root.visible)return
+   const p=bugAt(i,t)
+   bug.root.position.set(p.x,p.y,p.z)
+   bug.root.rotation.set(.19*Math.sin(t+i),p.yaw,0)
+   bug.flap(t)
   })
  }
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {group} from './toys.ts'
 import {span,rise} from '../world/harbor.ts'
 import {station,canBoardCity} from '../world/city.ts'
+import {highlandLevel} from '../world/homestead/highland.ts'
 import {stationWorksite} from './station-worksite.ts'
 
 function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
@@ -15,7 +16,7 @@ function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
 // While it is open the terminal is built later, with the town (grand-station).
 export function countryStation(home:T.Scene){
  if(canBoardCity())return
- const site=group(home,station.x/span,0,station.z/span)
+ const site=group(home,station.x/span,highlandLevel/rise,station.z/span)
  site.scale.set(1/span,1/rise,1/span)
  site.name='country-train-terminal'
  stationWorksite(site)

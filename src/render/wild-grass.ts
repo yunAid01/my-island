@@ -4,7 +4,7 @@ import {bottaReserved} from '../world/botta-village.ts'
 import {garageReserved} from '../world/village-garage.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
-import {constructionReserved} from '../world/construction-site.ts'
+import {fishingStoreReserved} from '../world/fishing-store.ts'
 import {habitatPlacement} from '../world/placement.ts';import {townReserved} from '../world/new-town.ts'
 import {nearGardenLane,homeLots} from '../world/community.ts'
 import {nearStage} from '../world/concert.ts'
@@ -109,7 +109,7 @@ function free(u:number,v:number){
  if(Math.hypot(x,z-2)<7.4||Math.hypot(x,z+10)<3.7||a<4.2&&z>52)return false
  if(z> -2&&z<59&&Math.abs(u-.55*Math.sin(v/1.5))<.62)return false
  if(groves.some(([p,q])=>Math.hypot(p*span-x,q*span-z)<1.4)||Math.hypot(x-5.35*span,z+4*span)<6)return false
- if(constructionReserved(x,z,1)||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
+ if(fishingStoreReserved(x,z,1)||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
  if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||nearGardenLane(x,z,2.05))return false
  if(fields.some(f=>Math.abs(x-f.x)<4.6&&Math.abs(z-f.z)<4.95))return false
  // Include the canopy at maximum wind displacement, not just its root.

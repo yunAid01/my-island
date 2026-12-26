@@ -44,7 +44,7 @@ export async function soloWork(page,width){
     await finish('[data-job^="chop"]')
    }
    await page.click('[data-job="tab2"]')
-   await finish('[data-job="build0"]')
+   await finish('[data-job="upgrade0"]')
    await page.click('[data-job="tab2"]')
    await page.waitForSelector('[data-job="visit0"]')
    await page.click('[data-job="bench"]')
@@ -54,7 +54,7 @@ export async function soloWork(page,width){
    await page.waitForSelector('#use:visible')
    await page.keyboard.press('Space')
    await page.waitForSelector('#game.indoors')
-   await page.screenshot({path:'screen-annex.jpg'})
+   await page.screenshot({path:'screen-home.jpg'})
    for(const kind of ['cookie','tea']){
     await page.click('#roomSnack')
     await page.click('#snackTray [data-snack='+kind+']')

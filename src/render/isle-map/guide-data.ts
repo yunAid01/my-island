@@ -1,4 +1,3 @@
-import {constructionSite} from '../../world/construction-site.ts'
 import {station,stationDoor,canBoardCity} from '../../world/city.ts'
 import {islandPaths} from '../../world/island-paths.ts'
 import type {IslandId} from '../../world/islands.ts'
@@ -25,12 +24,11 @@ import {inks,type Point} from './shared.ts'
 
 import {town,townDoor} from '../../world/new-town.ts'
 const places={
- exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
+ exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
  florist:{label:'꽃집',ink:'#b04d6b'},
- villa:{label:'별채',ink:'#9c5933'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
@@ -64,12 +62,11 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
   {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
   {key:'friends',...places.friends,marker:{x:54,z:83.2},goal:{x:51,z:83.6}},
-  {key:'villa',...places.villa,marker:constructionSite,goal:{x:constructionSite.x,z:constructionSite.z+4.45}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
-  ...(['pets','exchange','mine','mineshop','aquarium'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
+  ...(['pets','exchange','mine','mineshop','aquarium','garden','insectarium'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
   {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},

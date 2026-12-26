@@ -20,13 +20,9 @@ const harvest=['carrot','tomato','pumpkin','rice'].map((id,i)=>{
 })
 export type SupplyGroup='all'|'materials'|'crops'
 export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:SupplyGroup='all'){
- const spare=home.wood-prices.build.wood
- const wood=home.built?'별채 완공 · 마당 소품을 만들 때 쓸 수 있어요.':
-  spare<0?'별채를 짓기엔 목재가 '+(-spare)+'개 부족해요.':
-  spare?'별채를 지으면 목재가 '+spare.toLocaleString('ko')+'개 남아요.':'별채에 필요한 목재가 딱 맞아요.'
  const materials=[
-  {id:'wood',tile:0,label:'목재',count:home.wood,detail:wood,
-   hint:'사과나무를 베면 목재 3개를 얻어요.'+(home.built?'':' 별채는 목재 '+prices.build.wood+'개와 '+prices.build.miles+'마일이 필요해요.')},
+  {id:'wood',tile:0,label:'목재',count:home.wood,detail:'집을 넓히거나 마당 소품을 만들 때 쓸 수 있어요.',
+   hint:'사과나무를 베면 목재 3개를 얻어요.'},
   {id:'worm',tile:1,label:'지렁이',count:home.worms,
    detail:home.worms?'낚싯대를 '+home.worms.toLocaleString('ko')+'번 더 던질 수 있어요.':'미끼가 없어요.',
    hint:'한 번에 한 마리씩 써요. 가방이나 각 섬 항구에서 5마일에 살 수 있어요.'}

@@ -1,3 +1,4 @@
+import {restAtSea} from './highland/rest.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {lookOf} from '../world/hair.ts'
 import {workDuration} from '../world/farm-motion.ts'
@@ -69,6 +70,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
     else if(inSlidePose(root.position.x,root.position.y,root.position.z))actor.slide(t)
    }
    root.userData.dizzy=p.dizzy
+   if(zone==='home'&&!p.vehicle)restAtSea(actor,t+slot*.46)
    if(p.rail)seatPassenger(actor,p.role,world,t+slot*.46)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift

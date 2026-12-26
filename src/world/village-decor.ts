@@ -1,6 +1,5 @@
 import type {FreePlot} from './free-farm-save.js'
 import {districtLane} from './harbor-district.ts'
-import {constructionReserved} from './construction-site.ts'
 import {stationReserved} from './city.ts'
 import {storeBlocked,marketReserved,laneSign} from './high-street.ts'
 import {bottaReserved} from './botta-village.ts'
@@ -80,7 +79,6 @@ function reserved(x:number,z:number){
  return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
   bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||inPlaza(x,z,.6)||
   wideReserved(x,z,.6)||
-  constructionReserved(x,z)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||
   fields.some(f=>Math.abs(x-f.x)<4&&Math.abs(z-f.z)<4.3)||
   points.some(([px,pz])=>Math.hypot(x-px,z-pz)<2.85)||

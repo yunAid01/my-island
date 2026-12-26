@@ -2,7 +2,7 @@ import type {Region} from './terrain.ts'
 import {connections} from './island-stories.ts'
 type Point={x:number,y:number,rival?:Region,related?:Region,line:string}
 export const chart:Record<Region,Point>={
- home:{x:50,y:50,line:'우리 집과 박물관, 등불 축제의 마을. 남쪽 부두에서 여덟 섬을 오가요.'},
+ home:{x:50,y:50,line:'우리 집과 식물원, 등불 축제의 마을. 남쪽 부두에서 여덟 섬을 오가요.'},
  ice:{x:13,y:50,rival:'lava',line:'빙하 속에 용암섬과 함께 축제를 열던 날의 기억이 얼어붙어 있어요.'},
  lava:{x:87,y:50,rival:'ice',line:'대륙이 갈라진 그날, 대장장이들은 왜 얼음섬 친구들에게 등을 돌렸을까요?'},
  sky:{x:50,y:13,rival:'moon',line:'바람이 약해져 구름밭이 자꾸만 낮아져요. 달나라섬에 무슨 일이 생긴 걸까요?'},

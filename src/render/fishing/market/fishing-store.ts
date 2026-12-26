@@ -26,7 +26,7 @@ function netSample(parent:T.Group,index:number,x:number,y:number,z:number){
  rim.position.z=lace.position.z=1.58;g.add(handle,rim,lace)
 }
 export function fishingStoreExterior(home:T.Object3D){
- const root=group(home,fishingStoreSite.x/span,-.72/rise,fishingStoreSite.z/span);root.scale.set(1/span,1/rise,1/span);root.rotation.y=Math.PI/2;root.name='fishing-store'
+ const root=group(home,fishingStoreSite.x/span,.02/rise,fishingStoreSite.z/span);root.scale.set(1/span,1/rise,1/span);root.name='fishing-store'
  const g=group(root),k=joiner(63),rope=0xd9c08c,post=0x7d5238
  // Raised on harbour piles, with weatherboards and a deep shingled roof.
  k.stones(0xa9b3b0,0,-.42,0,4.02,.5,2.5,2,.46,0x55605f)

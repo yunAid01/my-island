@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {station,canBoardCity} from '../../world/city.ts'
 import {span,rise} from '../../world/harbor.ts'
+import {highlandLevel} from '../../world/homestead/highland.ts'
 import {group} from '../toys.ts'
 import {joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
@@ -9,10 +10,10 @@ import {aqua,cream,gold,lamps,lathe,navy,trim,warm} from './kit.ts'
 import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
 
-// 꾸익역: the grand terminal by the mine, for the express to the future city.
+// 꾸익역: the grand terminal on the hill, for the express to the future city.
 export function grandStation(home:T.Object3D){
  if(!canBoardCity())return {tick(){}}
- const g=group(home,station.x/span,0,station.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal'
+ const g=group(home,station.x/span,highlandLevel/rise,station.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal'
  // Each part is baked by itself, so none of them is one heavy step.
  const part=(name:string,seed:number,build:(k:ReturnType<typeof joiner>)=>void)=>{const k=joiner(seed);build(k);g.add(k.bake(name))}
  part('station-ground',211,k=>{

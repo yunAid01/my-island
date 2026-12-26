@@ -39,16 +39,14 @@ test('nursery has separate safety pads and an open central arrival path',()=>{
  for(let dz=-2.9;dz<=5;dz+=.2)assert.ok(!nurseryBlocked(yardCenter.x,yardCenter.z+dz))
 })
 
-test('annex construction site occupies dry separate land and leaves the public market free',async()=>{
- const {constructionSite:s,constructionReserved}=await import('../src/world/construction-site.ts')
+test('the tackle shop stands on level dry land clear of the market and opens onto the lane',async()=>{
+ const {fishingStoreSite:s,fishingStoreDoor:d,fishingStoreReserved,fishingStoreBlocked}=await import('../src/world/fishing-store.ts')
  const {homeReserved}=await import('../src/world/forage.ts')
- for(let x=s.x-4;x<=s.x+4;x++)for(let z=s.z-3;z<=s.z+4;z++){
-  assert.equal(ground('home',0,x,z),0)
+ for(let x=s.x-2;x<=s.x+2;x++)for(let z=s.z-2;z<=s.z+2;z++){
+  assert.ok(Math.abs(ground('home',0,x,z))<.03)
   assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!nearOrchard(x,z)&&!nearMeadow(x,z))
-  assert.ok(!freeGround(x,z)&&homeReserved(x,z))
+  assert.ok(!freeGround(Math.round(x),Math.round(z))&&homeReserved(x,z))
  }
- for(let x=marketLane.left;x<=marketLane.right;x++) assert.ok(!constructionReserved(x,marketLane.z))
- const door={x:s.x,z:s.z+4.45}
- const pass=(x,z)=>ground('home',0,x,z)===0&&!(Math.abs(x-s.x)<4.2&&Math.abs(z-s.z)<3.5)
- assert.ok(route({x:s.x,z:s.z+6},door,pass).length)
+ for(let x=marketLane.left;x<=marketLane.right;x++)assert.ok(!fishingStoreReserved(x,marketLane.z))
+ assert.ok(route({x:0,z:74.45},d,(x,z)=>ground('home',0,x,z)!==null&&!fishingStoreBlocked(x,z)).length)
 })

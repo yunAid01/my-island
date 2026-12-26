@@ -15,12 +15,12 @@ function steer(o:T.Object3D,path:(t:number)=>Place,t:number,flat=false){
 }
 // Round the tunnel tank: along one side, up over the glass vault, and back.
 export const overTunnel=(lane:number)=>(t:number):Place=>{
- const a=t*(.2+.022*(lane%5))+lane*2.4,x=(6.9-.22*(lane%4))*Math.sin(a),hump=Math.exp(-((x/2.5)**4))
+ const a=t*(.15+.018*(lane%5))+lane*2.4,x=(10.2-.35*(lane%4))*Math.sin(a),hump=Math.exp(-((x/2.5)**4))
  return {x,y:1.05+.42*(lane%4)+(3.2-.95-.42*(lane%4)+.13*(lane%3))*hump+.1*Math.sin(a*3+lane),z:-.3+(2.1+.28*(lane%3))*Math.cos(a)}
 }
 export const inMain=(lane:number)=>(t:number):Place=>{
- const a=t*(.15+.017*(lane%5))+lane*1.9
- return {x:(6.7-.4*(lane%4))*Math.sin(a),y:1.1+.62*(lane%5)+.24*Math.sin(a*2+lane),z:-10+(1.85-.16*(lane%3))*Math.cos(a)}
+ const a=t*(.11+.013*(lane%5))+lane*1.9
+ return {x:(10-.5*(lane%4))*Math.sin(a),y:1.1+.62*(lane%5)+.24*Math.sin(a*2+lane),z:-10+(1.85-.16*(lane%3))*Math.cos(a)}
 }
 // Twelve small fish share one moving body, so a shoal costs one fish.
 export function shoal(scene:T.Object3D,spec:Specimen,size:number,path:(t:number)=>Place,seed:number){
@@ -47,7 +47,7 @@ export function aquariumFish(scene:T.Object3D,stock:()=>readonly Specimen[],leve
  const lowLane=(at:(t:number)=>Place,y:number)=>(t:number)=>{const p=at(t);return {...p,y:p.y*.5+y}}
  const shoals=[shoal(scene,named('귤빛돔'),.27,overTunnel(3),1),shoal(scene,named('청보리송사리'),.24,lowLane(overTunnel(1),.35),4),shoal(scene,named('달점농어'),.36,inMain(2),2),shoal(scene,named('홍옥놀래기'),.3,lowLane(inMain(6),.3),7)]
  const whale=group(scene),swimWhale=whaleShark(whale);whale.scale.setScalar(.92)
- const voyage=(t:number):Place=>{const a=t*.13;return {x:5.2*Math.sin(a),y:3.05+.25*Math.sin(a*2.3),z:-10.1+1.35*Math.cos(a)}}
+ const voyage=(t:number):Place=>{const a=t*.13;return {x:8*Math.sin(a),y:3.25+.25*Math.sin(a*2.3),z:-10.1+1.35*Math.cos(a)}}
  const rays=['오로라가오리','천둥가오리'].map((name,i)=>{const g=group(scene),swim=trophy(g),path=i?inMain(4):overTunnel(8);g.scale.setScalar(i?.95:.7);return (t:number)=>{steer(g,path,t*.8,true);swim(name,named(name).color,t*.7+3)}})
  // Each gift gets a place of its own: over the tunnel first, then the big tank.
  const places=Array.from({length:18},(_,i)=>{const g=group(scene);g.visible=false;g.name='donated-fish';return {g,swim:trophy(g),path:i%3===2?inMain(i):overTunnel(i),main:i%3===2}})

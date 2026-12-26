@@ -4,7 +4,7 @@ import * as T from 'three'
 import {batch,box,group,shape} from '../../src/render/toys.ts'
 import {forms} from '../../src/render/forms.ts'
 import {assemble,buildingSite,constructionDuration,frameConstruction} from '../../src/render/construction.ts'
-import {settlementView,site} from '../../src/render/settlement-view.ts'
+import {settlementView} from '../../src/render/settlement-view.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {span,rise} from '../../src/world/harbor.ts'
 import {homeSites} from '../../src/world/homestead/sites.ts'
@@ -117,7 +117,7 @@ test('camera fits a tall house on narrow and wide screens and returns to the pla
  }
 })
 
-test('an upgrade only stages the chosen cottage, then a new build moves the same rig to the annex',()=>{
+test('an upgrade only stages the chosen cottage and puts the rig away afterwards',()=>{
  const home=new T.Scene()
  home.scale.set(span,rise,span)
  const draw=settlementView(home,[])
@@ -133,10 +133,8 @@ test('an upgrade only stages the chosen cottage, then a new build moves the same
  assert.deepEqual(left.children.map(o=>o.visible),[true,true,false])
  draw(state,7,'',0,0)
  assert.equal(rig.visible,false)
- state.built=true
- draw(state,8,'build',0,1)
- assert.equal(home.getObjectByName('construction'),rig)
- assert.deepEqual(rig.position.toArray(),[site.x,0,site.z])
+ draw(state,8,'upgrade',1,1)
+ assert.equal(home.getObjectByName('construction'),rig);assert.equal(rig.position.x,homeSites[1].x)
  draw(state,15,'dig',0,.1)
  assert.equal(rig.visible,false)
 })

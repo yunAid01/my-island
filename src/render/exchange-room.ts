@@ -6,9 +6,9 @@ import {joiner} from './house-kit.ts'
 import {shopRoom,wallSign,type RoomLook} from './shop-room.ts'
 import {breathe,counter,shelfOn,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
-import {coin} from './town-fronts.ts'
+import {tradingFloor} from './exchange-hall.ts'
 
-const look:RoomLook={floor:'tile',floorColors:[0xf3e6cb,0xcfe0d2],wall:0xf7ecd2,stripe:0xf1e2c0,panel:0x2f7a66,trim:0x7b4a33,rug:[0xf5e9c8,0x1f7560,0xd9b25a],back:0x33544c,windows:[-4.6,4.6]}
+const look:RoomLook={floor:'tile',floorColors:[0xf3e6cb,0xcfe0d2],wall:0xf7ecd2,stripe:0xf1e2c0,panel:0x2f7a66,trim:0x7b4a33,rug:[0xf5e9c8,0x1f7560,0xd9b25a],back:0x33544c,windows:[-7.4,7.4]}
 const gold=0xe8b14a,wood=0x7b4a33,cream=0xfff0d0,ink='#fff4d8'
 const share=(n:number)=>(n>0?'▲ ':n<0?'▼ ':'– ')+Math.abs(n*100).toFixed(1)+'%'
 // The wall of prices is one canvas, repainted only when the minute turns.
@@ -41,10 +41,10 @@ function bigBoard(root:T.Object3D,w:number,h:number,y:number,z:number){
 }
 export function exchangeRoom():ShopScene{
  const {x,z,stands}=interior('exchange'),{scene,light}=shopRoom(211,look,x,z),root=group(scene),k=joiner(151)
- const front=-1.9,top=counter(k,0,front,2.1,0x2b7a66,0xf0d9a4),board=bigBoard(root,4.9,1.72,2.18,-z+.15)
+ const front=-4.7,top=counter(k,0,front,2.1,0x2b7a66,0xf0d9a4),board=bigBoard(root,8.4,2.3,2.2,-z+.15)
  // Board frame with brass corners.
- k.box(wood,0,3.1,-z+.1,5.2,.14,.18);k.box(wood,0,1.26,-z+.1,5.2,.14,.18)
- for(const s of [-1,1]){k.box(wood,s*2.55,2.18,-z+.1,.14,1.96,.18);for(const e of [-1,1])k.box(gold,s*2.55,2.18+e*.92,-z+.21,.2,.2,.03)}
+ for(const y of [.98,3.42])k.box(gold,0,y,-z+.1,8.8,.15,.2)
+ for(const s of [-1,1]){k.box(gold,s*4.34,2.2,-z+.1,.15,2.5,.2);for(const e of [-1,1])k.ball(0xfff0b8,s*4.34,2.2+e*1.22,-z+.23,.13)}
  // Counter: brass scales, a ledger, stacked coins and the opening bell.
  k.pole(gold,-1.45,top+.03,front-.45,.13,.05);k.pole(gold,-1.45,top+.27,front-.45,.022,.48);k.box(gold,-1.45,top+.5,front-.45,.62,.03,.03,{rz:.07})
  for(const s of [-1,1]){const g=new T.LatheGeometry([[0,0],[.12,.02],[.15,.07],[.13,.065],[0,.03]].map(([r,h])=>new T.Vector2(r!,h!)),16);k.put(g,0xf2cf7a,-1.45+s*.3,top+.2+s*.02,front-.45);g.dispose();for(const e of [-1,1])k.pole(gold,-1.45+s*.3+e*.06,top+.38+s*.02,front-.45,.006,.28,{rz:e*.4})}
@@ -55,8 +55,8 @@ export function exchangeRoom():ShopScene{
  {const g=new T.LatheGeometry([[0,.24],[.05,.23],[.09,.17],[.11,.06],[.16,0],[0,0]].map(([r,h])=>new T.Vector2(r!,h!)),18);k.put(g,gold,1.78,top+.05,front-.42);g.dispose();k.box(wood,1.78,top+.025,front-.42,.42,.05,.32);k.ball(gold,1.78,top+.31,front-.42,.035)}
  // Ledger shelves either side of the board.
  for(const s of [-1,1])for(const [j,y] of [1.42,2.1].entries()){
-  shelfOn(k,s*3.55,y,-z,1.45,0xb77f4c)
-  for(let i=0;i<9;i++){const h=.32+.09*k.roll();k.box([0x1f6a58,0xb4483f,0xe3b35a,0x3f6f8f,0x7a5a86][(i*2+j)%5]!,s*3.55-.58+i*.135,y+.04+h/2,-z+.2,.115,h,.25,{rz:i===8?-.16:0});k.box(gold,s*3.55-.58+i*.135,y+.04+h*.72,-z+.33,.09,.022,.012)}
+  shelfOn(k,s*5.55,y,-z,1.45,0xb77f4c)
+  for(let i=0;i<9;i++){const h=.32+.09*k.roll();k.box([0x1f6a58,0xb4483f,0xe3b35a,0x3f6f8f,0x7a5a86][(i*2+j)%5]!,s*5.55-.58+i*.135,y+.04+h/2,-z+.2,.115,h,.25,{rz:i===8?-.16:0});k.box(gold,s*5.55-.58+i*.135,y+.04+h*.72,-z+.33,.09,.022,.012)}
  }
  // A giant golden acorn on a drum: the exchange's lucky charm.
  const a=stands.find(s=>s.id==='acorn')!
@@ -74,14 +74,14 @@ export function exchangeRoom():ShopScene{
  k.pole(0x2b2f36,d.x-.2,.9,d.z-.1,.27,.12);k.pole(gold,d.x-.2,1.02,d.z-.1,.1,.16,{rx:Math.PI/2});for(const s of [-1,1])k.pole(gold,d.x-.2+s*.14,1.02,d.z-.1,.055,.05,{rz:Math.PI/2})
  k.tube(0xfffaf0,.022,[[d.x-.05,.98,d.z-.02],[d.x+.2,.96,d.z+.16],[d.x+.36,.88,d.z+.3],[d.x+.24,.865,d.z+.44],[d.x+.46,.865,d.z+.5]],4)
  k.box(0x1f6a58,d.x+.36,.87,d.z-.28,.42,.035,.32,{ry:.2});k.box(0xfff8e4,d.x+.36,.892,d.z-.28,.34,.012,.25,{ry:.2})
- k.pot(0xd9bd8c,0x4d9450,0xffc55f,4.9,-3.1,1.9);k.pot(0xd9bd8c,0x4d9450,0xff9a7a,-5.3,2.6,1.4)
+ k.pot(0xd9bd8c,0x4d9450,0xffc55f,7.8,-5.9,1.9);for(const s of [-1,1])k.pot(0xd9bd8c,0x4d9450,0xff9a7a,s*8.5,5.7,1.4)
  // Rope posts lead up to the counter.
- for(const s of [-1,1])for(const [i,pz] of [-.35,.75].entries()){k.pole(gold,s*2.55,.05,pz,.17,.06);k.pole(gold,s*2.55,.48,pz,.028,.86);k.ball(gold,s*2.55,.94,pz,.055);if(i)k.tube(0xb4483f,.03,[[s*2.55,.84,-.35],[s*2.55,.68,.2],[s*2.55,.84,.75]],7)}
- k.within(0,0,-z+.2,{},()=>{for(const s of [-1,1])coin(k,s*2.92,2.95,0,.17)})
+ for(const s of [-1,1])for(const [i,pz] of [-3.15,-2.05].entries()){k.pole(gold,s*2.55,.05,pz,.17,.06);k.pole(gold,s*2.55,.48,pz,.028,.86);k.ball(gold,s*2.55,.94,pz,.055);if(i)k.tube(0xb4483f,.03,[[s*2.55,.84,-3.15],[s*2.55,.68,-2.6],[s*2.55,.84,-2.05]],7)}
+ const shine=tradingFloor(scene,root,k)
  root.add(k.bake('exchange-fittings'))
  const bell=new T.Mesh(new T.CylinderGeometry(.3,.3,.42,24,1,true),new T.MeshStandardMaterial({color:0xe4fbff,transparent:true,opacity:.2,roughness:.1,depthWrite:false,side:T.DoubleSide}));bell.position.set(d.x-.2,1.15,d.z-.1);root.add(bell)
  wallSign(root,'섬 신문',.8,.34,n.x,.46,n.z+.462,['#fff5dc','#7b4a33','#5b3a2c'])
- const keeper=animalFigure(root,'owl');keeper.model.position.set(0,.24,-3.15)
+ const keeper=animalFigure(root,'owl');keeper.model.position.set(0,.24,-5.95)
  board(Date.now())
- return {scene,light,tick(t){breathe(keeper,t);board(Date.now())}}
+ return {scene,light,tick(t){breathe(keeper,t);board(Date.now());shine(t)}}
 }

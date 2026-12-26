@@ -24,6 +24,8 @@ export function migrateFurniture(home:Settlement,seat:number,store=islandStorage
   while(owned.filter(j=>j===i).length<placed)owned.push(i)
  }
  if(owned.length)home.furniture=owned
+ // Pieces from the retired annex are owned by now, so they wait in stock.
+ delete rooms['2.0']
  home.furnitureRooms=rooms
  return true
 }

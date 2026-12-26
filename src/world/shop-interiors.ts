@@ -6,6 +6,8 @@ import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
 import {price} from './high-street.ts'
 import type {TownKey} from './new-town.ts'
+import {aquariumHall} from './harbor-town/aquarium-hall.ts'
+import {gardenRoom,insectRoom} from './plaza-gardens.ts'
 
 // Every shop is a room you walk into. x runs along the back wall, z towards
 // the open front where you come in. A stand is something solid; one with a
@@ -61,11 +63,12 @@ export const interiors={
   stand('keeper','물결에게 말 걸기',-5.7,1.5,.95,.85)]},
  market:{name:'수산시장',keeper:'파도',x:5,z:3.9,stands:[
   bar('keeper','생선 팔기',0,-1,-3.9,2.55),stand('tank',undefined,-4.1,-.2,.5,1.2),stand('crates',undefined,4.1,-.2,.5,1.1)]},
- exchange:{name:'꾸익 거래소',keeper:'셈이',x:6,z:4.4,stands:[
-  bar('keeper','셈이에게 주식 물어보기',0,-1.9,-4.4,2.1),
-  stand('news','섬 신문 읽기',-4.5,.55,.62,.5),stand('desk','시세 보기',4.4,.45,.75,.62),
-  stand('rope',undefined,-2.55,.2,.18,.72),stand('rope',undefined,2.55,.2,.18,.72),
-  stand('acorn',undefined,-4.7,-2.6,.75,.75),stand('plant',undefined,4.9,-3.1,.45,.45)]},
+ exchange:{name:'꾸익 거래소',keeper:'셈이',x:9.2,z:7.2,stands:[
+  bar('keeper','셈이에게 주식 물어보기',0,-4.7,-7.2,2.1),
+  stand('news','섬 신문 읽기',-5.6,2.6,.62,.5),stand('desk','시세 보기',5.4,2.4,.75,.62),
+  stand('rope',undefined,-2.55,-2.6,.18,.72),stand('rope',undefined,2.55,-2.6,.18,.72),
+  stand('acorn',undefined,-7.4,-5.2,.75,.75),stand('plant',undefined,7.8,-5.9,.45,.45),
+  stand('pig','황금 꾸익이 쓰다듬기',0,1.7,1.35,1.35),stand('rise','오르는 종목 보기',-7.5,-1.2,.7,1.5),stand('fall','내리는 종목 보기',7.5,-1.2,.7,1.5),stand('sofa',undefined,-6.6,5.6,1.5,.5),stand('sofa',undefined,6.6,5.6,1.5,.5)]},
  pets:{name:'몽실 펫 숍',keeper:'몽실이',x:5.6,z:4.1,stands:[
   bar('keeper','몽실이에게 말 걸기',0,-2.05,-4.1,1.1),
   ...([[-4.3,-2.1],[-4.3,-.5],[-4.3,1.1],[4.3,-2.1],[4.3,-.5]] as const).map(([x,z],i)=>stand('look'+i,'펫 옷 고르기',x,z,.5,.5)),
@@ -74,9 +77,8 @@ export const interiors={
   bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
- aquarium:{name:'꾸익 아쿠아리움',keeper:'해달이',x:8.6,z:9.6,stands:[
-  stand('keeper','해달이에게 물고기 기증하기',-5.3,5.2,1.75,1.05),stand('touch','불가사리 만져 보기',5.3,5.5,1.65,1.1),
-  stand('sea',undefined,-5.15,-.3,3.45,3.5),stand('sea',undefined,5.15,-.3,3.45,3.5),stand('main','메인 수조 크게 보기',0,-8.5,8.6,1.1)]},
+ aquarium:aquariumHall,
+ garden:gardenRoom,insectarium:insectRoom,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>

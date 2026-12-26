@@ -25,11 +25,11 @@ import {validForage,validInsects,type Insects,type Forage} from './forage-save.j
 export const crops=['당근','토마토','호박','벼'] as const
 export const rice=3
 export const produceName=(i:number)=>i===rice?'쌀':crops[i]!
-export const prices={axe:60,can:40,build:{wood:9,miles:120},sale:[25,35,50,60]}
+export const prices={axe:60,can:40,sale:[25,35,50,60]}
 export const regrowth=treeHour
 export const duration=[45000,75000,120000,150000]
 type Plot={crop:number,watered:number,dug:boolean}
-export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'build'|'catch',i:number,crop?:number,miles?:number}
+export type Action={type:'bait'|'cast'|'loot'|'letter'|'dig'|'axe'|'can'|'chop'|'plant'|'water'|'harvest'|'sell'|'upgrade'|'catch',i:number,crop?:number,miles?:number}
 const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
@@ -116,6 +116,18 @@ export function stage(p:Plot,now:number){
  if(p.watered<0)return 0
  return Math.min(3,1+Math.floor(Math.max(0,now-p.watered)*2/duration[p.crop]!))
 }
+// The shared annex is gone. Whoever had built one gets its price back, and the
+// furniture left inside returns to their stock. Old saves stay valid.
+export function retireAnnex(s:Pick<Settlement,'built'|'wood'|'miles'|'furnitureRooms'>){
+ const rooms=s.furnitureRooms
+ if(!s.built&&!rooms?.['2.0'])return false
+ if(rooms)s.furnitureRooms=Object.fromEntries(Object.entries(rooms).filter(([key])=>key!=='2.0'))
+ if(s.built){
+  s.wood=Math.min(Number.MAX_SAFE_INTEGER,s.wood+9);s.miles=Math.min(Number.MAX_SAFE_INTEGER,s.miles+120)
+  s.built=false
+ }
+ return true
+}
 export function upgradeCost(level:number){
  if(level===0)return {miles:60,wood:3}
  if(level===1)return {miles:980,wood:21}
@@ -165,14 +177,12 @@ export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
   case 'chop':
    if(!s.axe||i>=s.cut.length||s.cut[i]!>now)return false
    s.cut[i]=now+regrowth;s.wood+=3;s.miles+=30;break
-  case 'build':case 'upgrade':{
-   const building=type==='build'
-   if(building?s.built:i>=2||s.levels[i]!>=3)return false
-   const cost=building?prices.build:upgradeCost(s.levels[i]!)
+  case 'upgrade':{
+   if(i>=2||s.levels[i]!>=3)return false
+   const cost=upgradeCost(s.levels[i]!)
    if(s.miles<cost.miles||s.wood<cost.wood)return false
    s.miles-=cost.miles;s.wood-=cost.wood
-   if(building)s.built=true
-   else s.levels[i]!++
+   s.levels[i]!++
    break
   }
  }

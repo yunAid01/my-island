@@ -1,6 +1,7 @@
 import {plazaBlocked} from '../plaza.ts'
 import {homeSolid} from './sites.ts'
 import {capeTreeBlocked,nearCapeTree} from './cape-trees.ts'
+import {highlandBlocked,highlandReserved} from './highland.ts'
 import {hamletLots,terrace} from './hamlet.ts'
 import {campfireBlocked,nearCampfire} from './campfire.ts'
 import {stationBlocked} from '../island-rail/footing.ts'
@@ -14,9 +15,9 @@ import {nearStop} from '../island-rail/stops.ts'
 // homes with their roads and bridges, and the neighbours' terraces.
 export function wideReserved(x:number,z:number,margin=0){
  return !inTunnel(z)&&(railNear(x,z)?.d??99)<2.7*railScale+margin||!!nearStop(x,z,.7+margin)||
-  homeSolid(x,z,1.1+margin)||nearCampfire(x,z,margin)||nearCapeTree(x,z,margin)||
+  highlandReserved(x,z,margin)||homeSolid(x,z,1.1+margin)||nearCampfire(x,z,margin)||nearCapeTree(x,z,margin)||
   nearHomeRoad(x,z,1.7+margin)||roadDeck(x,z)!==undefined||
   hamletLots.some(([a,b])=>Math.abs(x-a)<terrace.half+margin&&z>b-terrace.back-margin&&z<b+terrace.front+margin)
 }
 // What a walker bumps into there; the train itself is checked as it passes.
-export const wideBlocked=(x:number,z:number)=>plazaBlocked(x,z)||campfireBlocked(x,z)||stationBlocked(x,z)||capeTreeBlocked(x,z)
+export const wideBlocked=(x:number,z:number)=>highlandBlocked(x,z)||plazaBlocked(x,z)||campfireBlocked(x,z)||stationBlocked(x,z)||capeTreeBlocked(x,z)
