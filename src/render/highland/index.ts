@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
+import {crossing} from '../../world/homestead/lighthouse.ts'
 import {districtLane} from '../../world/harbor-district.ts'
 import {stationReserved} from '../../world/city.ts'
 import {rise,span} from '../../world/harbor.ts'
@@ -37,7 +38,7 @@ function rim(k:Joiner){
  for(let i=1;i<=760;i++){
   const a=.62-i/760*(Math.PI*2-1.24-.0)+0,p=edge(a);if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
   const [u,v]=last,l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v);last=p
-  if(Math.max(v,p[1])>-73&&Math.abs(u)<37)continue
+  if(Math.max(v,p[1])>-73&&Math.abs(u)<37||u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
   k.pole(white,u,highlandLevel+.45,v,.085,.95,undefined);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
   k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{for(const y of [.4,.74])k.box(white,0,y,0,.05,.09,l)})
  }
@@ -55,7 +56,7 @@ export function openHill(home:T.Object3D){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  flight(k,root);rim(k)
  const spots:[number,number,number][]=[]
- for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[41.6,-71.2]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
+ for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[41.6,-72.4],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
  root.add(k.bake('hill-stone'));greenery(root)
 }

@@ -7,6 +7,7 @@ import {settle} from '../world/community.ts'
 import {coast} from '../world/home.ts'
 import {quayReserved} from '../world/harbor-town/quay.ts'
 import * as T from 'three'
+import {highlandReserved} from '../world/homestead/highland.ts'
 import {height,type Region} from '../world/terrain.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {batch,group,oval,shape} from './toys.ts'
@@ -63,7 +64,9 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  if(id==='home'){
   for(let i=0;i<22;i++){
    const x=rnd()*16-8,z=-10-rnd()*2.8
-   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3)pine(x,z,.51+rnd()*.52)
+   // The terminal and the lighthouse keep their side of the hill open to the sea.
+   const open=x*span>8||highlandReserved(x*span,z*span,1)
+   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3){const size=.51+rnd()*.52;if(!open)pine(x,z,size)}
   }
   for(let i=0;i<52;i++){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9

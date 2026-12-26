@@ -47,8 +47,8 @@ export function seaHaven(home:T.Object3D,mail:Mail){
   // Over the shoulder and out to the horizon.
   frame(lens:T.Camera){
    if(seat===undefined||!(lens instanceof T.PerspectiveCamera))return
-   const s=seaSeats[seat]!,a=Math.sin(s.yaw),b=Math.cos(s.yaw),far=lens.aspect<1?4.7:3.7,side=lens.aspect<1?.55:1.35,w=mix*mix*(3-2*mix)
-   eye.set(s.x-a*far-b*side,floor+2.05,s.z-b*far+a*side);aim.set(s.x+a*7,floor+.95,s.z+b*7)
+   const s=seaSeats[seat]!,a=Math.sin(s.yaw),b=Math.cos(s.yaw),tall=lens.aspect<1,far=tall?5.3:4.5,side=tall?.9:2.1,w=mix*mix*(3-2*mix)
+   eye.set(s.x-a*far-b*side,floor+(tall?3:2.65),s.z-b*far+a*side);aim.set(s.x+a*6,floor+.2,s.z+b*6)
    const turn=lens.quaternion.clone();lens.position.lerp(eye,w);lens.lookAt(aim);lens.quaternion.copy(turn.slerp(lens.quaternion,w))
   }
  }

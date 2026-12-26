@@ -25,7 +25,7 @@ export function postGull(root:T.Object3D){
  return {
   call(x:number,y:number,z:number,yaw:number){
    if(!bird)make()
-   const s=Math.sin(yaw),c=Math.cos(yaw);to.set(x+s*1.84,y+1.06,z+c*1.84);from.set(x+s*46+c*17,y+15,z+c*46-s*17)
+   const s=Math.sin(yaw),c=Math.cos(yaw);to.set(x+s*1.36-c*.98,y+1.06,z+c*1.36+s*.98);from.set(x+s*46+c*17,y+15,z+c*46-s*17)
    at.rotation.y=yaw+Math.PI;since=0;state='coming';at.visible=note!.visible=true
   },
   waiting:()=>state==='waiting',
