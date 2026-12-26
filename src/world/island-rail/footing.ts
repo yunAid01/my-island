@@ -1,5 +1,5 @@
 import {railCrossings} from './route.ts'
-import {ahead,along,railNear} from './line.ts'
+import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,deckHeight,nearStop,stops,stopSpace,type Stop} from './stops.ts'
 import {inTunnel} from './grade.ts'
 import {gateShut,trainAt,trainBack,trainFront} from './timetable.ts'
@@ -64,16 +64,23 @@ export function trainBlocks(x:number,z:number){
  }
  return near.d>2.15*k&&near.d<2.95*k&&gates.some((g,i)=>Math.abs(ahead(g,near.s))<2.3*k&&gateShut(i,clock!)>.55)
 }
-// Anyone still on the sleepers is set down beside them before it gets there.
-export function stepAside(x:number,z:number){
+// Anyone still on the sleepers is set down beside them before it gets there:
+// on the nearer side if there is room, else across the line or a little further
+// along, but never inside a wall or in the water.
+export function stepAside(x:number,z:number,free:(x:number,z:number)=>boolean){
  if(clock===undefined||inTunnel(z))return undefined
  const near=railNear(x,z)
- if(!near||near.d>1.7*k)return undefined
+ if(!near||near.d>1.5*k)return undefined
  const now=trainAt(clock),d=ahead(now.distance,near.s)
  if(!now.speed||d>trainFront+now.speed*.6||d<trainBack)return undefined
- const e=.02,px=(railNear(x+e,z)?.d??0)-near.d,pz=(railNear(x,z+e)?.d??0)-near.d,l=Math.hypot(px,pz)||1
- return {x:x+px/l*(2*k-near.d),z:z+pz/l*(2*k-near.d)}
+ const own=railSide(x,z,near.s)
+ for(const along of [0,1.5,-1.5,3,-3,5,-5])for(const side of [own,-own]){
+  const p=railAt(near.s+along),q={x:p.x+side*1.75*k*Math.cos(p.yaw),z:p.z-side*1.75*k*Math.sin(p.yaw)}
+  if(free(q.x,q.z)&&!trainBlocks(q.x,q.z))return q
+ }
+ return undefined
 }
+const railSide=(x:number,z:number,s:number)=>{const p=railAt(s);return (x-p.x)*Math.cos(p.yaw)-(z-p.z)*Math.sin(p.yaw)<0?-1:1}
 // Which platform you are standing on, for the boarding button.
 export function onPlatform(x:number,z:number){
  const i=stops.findIndex(s=>nearStop(x,z)===s)

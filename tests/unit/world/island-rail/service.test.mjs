@@ -8,6 +8,17 @@ import {railCrossings} from '../../../../src/world/island-rail/route.ts'
 import {stops,stopPoint} from '../../../../src/world/island-rail/stops.ts'
 import {inTunnel} from '../../../../src/world/island-rail/grade.ts'
 import {walkingGround} from '../../../../src/world/journey.ts'
+import {townBlocked} from '../../../../src/world/new-town.ts'
+import {fishingStoreBlocked} from '../../../../src/world/fishing-store.ts'
+import {fishMarketBlocked} from '../../../../src/world/fish-market.ts'
+import {stationBlocked as cityStationBlocked} from '../../../../src/world/city.ts'
+import {streetBlocked} from '../../../../src/world/high-street.ts'
+import {barbecueBlocked} from '../../../../src/world/barbecue.ts'
+import {tailorBlocked} from '../../../../src/world/tailor-shop.ts'
+import {garageBlocked} from '../../../../src/world/village-garage.ts'
+import {nurseryBlocked} from '../../../../src/world/boksul-yard.ts'
+import {stageBlocked} from '../../../../src/world/concert.ts'
+import {mailboxBlocked} from '../../../../src/world/mailbox.ts'
 import {publicPose,readPose} from '../../../../src/world/pair.ts'
 
 test('one lap calls at all five stops, never jumps and repeats exactly',()=>{
@@ -71,10 +82,28 @@ test('nobody can be run over or stranded on the line',()=>{
   if(!inTunnel(tail.z))assert.ok(trainBlocks(tail.x,tail.z),'the last coach is solid')
   const q=railAt(d+3.4)
   if(!trainAt(t).speed||inTunnel(q.z))continue
-  const aside=stepAside(q.x,q.z)
+  const aside=stepAside(q.x,q.z,(x,z)=>walkingGround('home',0,x,z)!==null)
   assert.ok(aside,'someone ahead is moved')
   assert.notEqual(walkingGround('home',0,aside.x,aside.z),null)
  }
+})
+test('stepping out of the way of the train never ends in a wall or the water',()=>{
+ const blocks=[stationBlocked,townBlocked,fishingStoreBlocked,fishMarketBlocked,cityStationBlocked,streetBlocked,barbecueBlocked,tailorBlocked,garageBlocked,nurseryBlocked,stageBlocked,(x,z)=>mailboxBlocked(x,z,true)]
+ const free=(x,z)=>!blocks.some(b=>b(x,z))&&walkingGround('home',0,x,z)!==null
+ let moved=0,beside=0
+ for(let t=0;t<lapTime;t+=.7){
+  setRailClock(t)
+  const d=trainAt(t).distance
+  for(let a=trainBack+.5;a<trainFront-.3;a+=1.3)for(let u=-1.9;u<=1.9;u+=.475){
+   const p=railAt(d+a),x=p.x+u*Math.cos(p.yaw),z=p.z-u*Math.sin(p.yaw)
+   if(inTunnel(z)||!free(x,z)||!trainAt(t).speed)continue
+   const q=stepAside(x,z,free)
+   assert.ok(q,'nowhere to go from '+x.toFixed(1)+','+z.toFixed(1))
+   assert.ok(free(q.x,q.z)&&!trainBlocks(q.x,q.z));moved++
+   if(Math.hypot(q.x+6,q.z-79)<4)beside++
+  }
+ }
+ assert.ok(moved>1000&&beside,'the hut at the head of the pier is on the way')
 })
 test('each platform can be stood on, edged off and boarded from',()=>{
  stops.forEach((s,i)=>{

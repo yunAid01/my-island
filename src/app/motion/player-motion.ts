@@ -65,7 +65,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   // The walking step already uses the shared scenery predicate on both axes.
   const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
   if(!walks.busy()&&!blocked&&(live||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
-  const aside=id==='home'&&!newTown.ready()?.ride.riding()?stepAside(p.position.x,p.position.z):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
+  const aside=id==='home'&&!newTown.ready()?.ride.riding()?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
   if(aside&&typeof safe==='number')p.position.set(aside.x,safe,aside.z)
   const slidePoint=id==='home'?flume.step(t,active):undefined
   if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
