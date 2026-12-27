@@ -2,9 +2,10 @@ import type * as T from 'three'
 import {walkingHosts} from '../botta.ts'
 import {duty} from '../../world/high-street.ts'
 
+export const coffeeBar={machineX:-1.82,hostX:-1.16,keeperX:.24}
 export function cafeTeam(scene:T.Scene){
  const hosts=walkingHosts(scene,true)
- for(const {root} of hosts){root.position.set(-1.55,0,-2.85);root.scale.setScalar(.95)}
+ for(const {root} of hosts){root.position.set(coffeeBar.hostX,.24,-2.97);root.scale.setScalar(.95)}
  return (time:number)=>cafeShift(hosts,duty(Date.now()),time)
 }
 // The tray and hand props are weighted to the existing forearm joints.

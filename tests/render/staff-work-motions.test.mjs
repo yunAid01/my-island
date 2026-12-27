@@ -24,6 +24,18 @@ test('all roles have distinct deterministic bounded work signatures and no trave
  assert.ok(Object.keys(shopCrew).every(k=>Object.hasOwn(jobs,k)))
 })
 
+test('the espresso machine leaves the barista’s face clear beside the keeper',async()=>{
+ const {cafeTeam,coffeeBar}=await import('../../src/render/staff/cafe-shift.ts')
+ const {interiorClear}=await import('../../src/world/shop-interiors.ts')
+ const scene=new Group()
+ cafeTeam(scene)(2)
+ const host=scene.children.find(h=>h.visible&&h.name.startsWith('stroll-'))
+ assert.equal(host.position.y,.24)
+ assert.equal(interiorClear('cafe',host.position.x,host.position.z),false)
+ assert.ok(host.position.x-coffeeBar.machineX>.64)
+ assert.ok(coffeeBar.keeperX-host.position.x>1.38)
+})
+
 test('counter hosts use both working forearms while the two feet stay planted',async()=>{
  const {walkingHosts}=await import('../../src/render/botta.ts')
  const {cafeShift}=await import('../../src/render/staff/cafe-shift.ts')

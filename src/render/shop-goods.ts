@@ -12,7 +12,7 @@ import {landVehicle} from './land-vehicles.ts'
 import {kingDragon} from './king-dragon.ts'
 import {watercraftModel} from './watercraft-model.ts'
 import {grillFishModel} from './fish-grill.ts'
-import {cafeTeam} from './staff/cafe-shift.ts'
+import {cafeTeam,coffeeBar} from './staff/cafe-shift.ts'
 import {keeperFigure} from './shop-crew.ts'
 import {animalFigure} from './animal-crew.ts'
 import {fishingGoods,rodSample} from './fishing-store.ts'
@@ -80,12 +80,12 @@ function fishing():ShopScene{
  return {scene,light,tick}
 }
 function cafe():ShopScene{
- const {scene,light,root,k,z}=setting('cafe'),front=-1.58,top=counter(k,0,front,2.25,0x8d5a3e,0xeed0a2)
+ const {scene,light,root,k,z}=setting('cafe'),front=-1.58,mx=coffeeBar.machineX,top=counter(k,0,front,2.25,0x8d5a3e,0xeed0a2)
  // Espresso machine with its two groups, cups warming on top.
- k.box(0xd8604f,-1.55,top+.31,front-.5,.92,.5,.44);k.box(steel,-1.55,top+.05,front-.4,.98,.09,.6);k.box(steel,-1.55,top+.585,front-.5,.98,.05,.5)
- for(const e of [-1,1]){k.pole(steel,-1.55+e*.22,top+.3,front-.24,.075,.1);k.box(ink,-1.55+e*.22,top+.25,front-.13,.045,.04,.26);lathe(k,cream,-1.55+e*.22,top+.095,front-.24,.85,cup);k.ball(brass,-1.55+e*.38,top+.45,front-.27,.035)}
- for(let i=0;i<4;i++)lathe(k,[cream,0x79b6a7,cream,0xf0b96b][i]!,-1.88+i*.22,top+.61,front-.5,.8,cup)
- till(k,.66,top,front-.42,0x4f8f82)
+ k.box(0xd8604f,mx,top+.31,front-.5,.76,.5,.44);k.box(steel,mx,top+.05,front-.4,.82,.09,.6);k.box(steel,mx,top+.585,front-.5,.82,.05,.5)
+ for(const e of [-1,1]){k.pole(steel,mx+e*.18,top+.3,front-.24,.075,.1);k.box(ink,mx+e*.18,top+.25,front-.13,.045,.04,.26);lathe(k,cream,mx+e*.18,top+.095,front-.24,.85,cup);k.ball(brass,mx+e*.31,top+.45,front-.27,.035)}
+ for(let i=0;i<3;i++)lathe(k,[cream,0x79b6a7,0xf0b96b][i]!,mx+(i-1)*.24,top+.61,front-.5,.8,cup)
+ till(k,-.42,top,front-.42,0x4f8f82)
  // Cookies on two trays, stars pressed on top, under a glass hood.
  k.box(oak,1.55,top+.04,front-.4,1.02,.07,.62);k.box(oak,1.55,top+.33,front-.52,.98,.035,.34)
  const biscuit=new T.CylinderGeometry(.1,.11,.045,12)
@@ -112,7 +112,7 @@ function cafe():ShopScene{
  }
  root.add(k.bake('cafe-fittings'));cards(root,'cafe',['keeper'],.62)
  wallSign(root,'오늘의 메뉴\n라테 '+price.tea+' · 쿠키 '+price.cookie+'마일',2.1,.66,0,2.78,-z+.06,['#4a3a30','#c99a62','#fff1d2'])
- const keeper=person(root,'cafe',0,-2.75),team=cafeTeam(scene)
+ const keeper=person(root,'cafe',coffeeBar.keeperX,-2.75),team=cafeTeam(scene)
  return {scene,light,tick(t,visitor){roomStaff(keeper,'cafe',t,visitor);team(t)}}
 }
 function furniture():ShopScene{
