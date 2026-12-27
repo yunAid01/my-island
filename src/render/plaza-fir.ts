@@ -1,3 +1,5 @@
+import {firWindow} from './fir-window.ts'
+import {bulbGlass,firBough,softHalo,treeGrate} from './fir-model.ts'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {nearNursery} from '../world/boksul-yard.ts'
@@ -36,32 +38,11 @@ export function plazaFir(parent:T.Object3D){
  root.name='plaza-fir'
  root.scale.set(1/span,1/rise,1/span)
  const clearance={value:0},persp={value:0},eye={value:new T.Vector3()}
- // Only cut out the portion of a branch between the walker and the lens.
- // In camera space the hole has the same size as the walker at every zoom.
- function windowed<M extends T.Material>(m:M){
-  m.userData.clearance=clearance
-  m.customProgramCacheKey=()=>'fir-window'
-  m.onBeforeCompile=s=>{
-   s.uniforms.firCut=clearance
-   s.uniforms.firPersp=persp
-   s.uniforms.firEye=eye
-   s.vertexShader='varying vec3 firPos;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n firPos=mvPosition.xyz;')
-   s.fragmentShader='uniform float firCut,firPersp;uniform vec3 firEye;varying vec3 firPos;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`
-     #include <clipping_planes_fragment>
-     if(firCut>0.0 && firPos.z>firEye.z+.14){
-       float ratio=firPersp>.5?firEye.z/min(-.01,firPos.z):1.0;
-       vec2 q=(firPos.xy*ratio-firEye.xy)*vec2(.90,.8);
-       float keep=smoothstep(1.38,2.2,length(q));
-       if(keep<=fract(dot(floor(gl_FragCoord.xy),vec2(.754877666,.569840296)))) discard;
-     }
-   `)
-  }
-  return m
- }
+ const windowed=firWindow(clearance,persp,eye)
  const velvet=windowed(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))
  const gold=windowed(new T.MeshStandardMaterial({color:0xf7b843,metalness:.26,roughness:.42}))
- const filament=windowed(new T.MeshBasicMaterial())
- const glow=windowed(new T.MeshBasicMaterial({transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false}))
+ const filament=windowed(new T.MeshBasicMaterial({vertexColors:true}))
+ const glow=windowed(new T.MeshBasicMaterial({transparent:true,vertexColors:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false}))
  const top=windowed(new T.MeshStandardMaterial({vertexColors:true,emissive:0xffae24,emissiveIntensity:.34,roughness:.38,metalness:.14}))
  const trunk=new T.Mesh(atelierGeometry('trunk'),velvet)
  trunk.name='fir-trunk'
@@ -69,7 +50,7 @@ export function plazaFir(parent:T.Object3D){
  const star=new T.Mesh(atelierGeometry('finial'),top)
  star.position.y=16.92
  star.name='fir-star'
- root.add(trunk,star)
+ root.add(trunk,star,treeGrate(velvet))
  type Piece={at:T.Vector3,yaw:number,w:number,h:number,d:number,tint?:number}
  function copies(name:string,g:T.BufferGeometry,m:T.Material,parts:Piece[],shadow=false){
   const set=new T.InstancedMesh(g,m,parts.length),pose=new T.Object3D()
@@ -113,16 +94,14 @@ export function plazaFir(parent:T.Object3D){
    lights.push({at:strand(a),yaw:a,w:k,h:k*1.14,d:k,tint:bulbs[(j+2*i)%bulbs.length]!})
   }
  })
- copies('fir-boughs',atelierGeometry('spray'),velvet,branches,true)
+ copies('fir-boughs',firBough(),velvet,branches,true)
  copies('fir-bells',atelierGeometry('ribbon'),velvet,bows)
  copies('fir-ornaments',atelierGeometry('bauble'),velvet,baubles)
  const wire=new T.Mesh(mergeGeometries(lines),gold)
  lines.forEach(g=>g.dispose())
  root.add(wire)
- // Unlit glass shows only its outline, so the bulbs need a rounder one than
- // their faint evening halos.
- const lamps=copies('fir-bulbs',new T.IcosahedronGeometry(1,2),filament,lights)
- const halos=copies('fir-aureoles',new T.IcosahedronGeometry(1,1),glow,lights.map(p=>({...p,w:p.w*2.3,h:p.h*2.3,d:p.d*2.3})))
+ const lamps=copies('fir-bulbs',bulbGlass(),filament,lights)
+ const halos=copies('fir-aureoles',softHalo(),glow,lights.map(p=>({...p,w:p.w*2.85,h:p.h*2.85,d:p.d*2.85})))
  const hues=lights.map(p=>new T.Color(p.tint!)),colour=new T.Color()
  let last=-1
  return {
@@ -146,7 +125,7 @@ export function plazaFir(parent:T.Object3D){
    star.rotation.y=.17*sin(time*.64)
    top.emissiveIntensity=.26+.4*dusk+.075*sin(time*2.2)
    halos.visible=dusk>.01
-   glow.opacity=.21*dusk
+   glow.opacity=.38*dusk
    hues.forEach((col,i)=>lamps.setColorAt(i,colour.copy(col).multiplyScalar(1.25+.41*sin(time*2.3+i*1.84)+dusk*.61)))
    lamps.instanceColor!.needsUpdate=true
   }
