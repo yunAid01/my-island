@@ -2,7 +2,17 @@ import * as T from 'three'
 import {clothFinish,sculpture,skin} from './resident-sculpture.ts'
 
 const gold=new T.MeshStandardMaterial({vertexColors:true,metalness:.23,roughness:.42,side:T.DoubleSide})
+let diadem:T.Mesh|undefined
 export function seoyoungCrown(parent:T.Group){
+ if(!diadem){
+  diadem=makeCrown(new T.Group())
+  diadem.removeFromParent()
+ }
+ const copy=diadem.clone()
+ parent.add(copy)
+ return copy
+}
+function makeCrown(parent:T.Group){
  const f=sculpture(gold)
  // Roll a double rim around a shallow diadem. The top row forms the points.
  f.rings(0xae6328,[[.555,.206,.145,0,.16],[.591,.224,.161,0,.16]],28,.96)
