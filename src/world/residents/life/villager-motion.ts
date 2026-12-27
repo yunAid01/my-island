@@ -14,14 +14,18 @@ export function villagerMotion(width:number,step:number,seed:number){
  const period=3.13+seed%1.04
  return (t:number,x:number,z:number,yaw:number,speed:number,greet:boolean,speaking=false)=>{
   const dt=t-last,distance=Math.hypot(x-previousX,z-previousZ)
-  const reset=last<0||dt<0||dt>.3||distance>.65
+  // A late frame on a slow device is still part of the walk. A clock jump or
+  // impossible displacement must release the old world-space foot anchors.
+  const reset=last<0||dt<0||dt>1||distance>Math.max(.65,dt*5)
   const turn=reset?0:Math.atan2(Math.sin(yaw-previousYaw),Math.cos(yaw-previousYaw))
   last=t;previousX=x;previousZ=z;previousYaw=yaw
-  const walk=clamp(speed),target=Math.min(1,walk*2.1)
-  pace=reset?target:pace+(target-pace)*(1-Math.exp(-dt*17))
+  const stepping=!reset&&dt>0&&distance>.00001
+  const measured=stepping?distance/dt:0
+  const target=stepping?clamp(Math.max(measured*1.45,Math.min(speed*2.1,measured*2.2))):0
+  pace=reset?0:pace+(target-pace)*(1-Math.exp(-dt*17))
   if(pace<.001)pace=0
-  const stepping=walk>0&&distance>.000001&&!reset
-  if(!reset&&walk>0)cycle=(cycle+(stepping?distance:walk*1.2*dt)/(2*step*Math.max(.12,pace)))%1
+  // Never sample only heel strikes at an exact multiple of a half-cycle.
+  if(stepping)cycle=(cycle+Math.min(.34,distance/(2*step*Math.max(.15,pace))))%1
   const phase=cycle*2*Math.PI,stride=Math.cos(phase)*pace,weight=Math.sin(phase)*pace
   const c=Math.cos(yaw),s=Math.sin(yaw)
   for(const f of feet){

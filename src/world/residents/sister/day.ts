@@ -5,7 +5,7 @@ import type {Neighbor} from '../roster/neighbors.ts'
 // The confident big sister of 꾸익섬. She has no wardrobe slot, so no
 // save ever mentions her; the shared clock alone says where she is.
 export const sister:Neighbor={slot:-1,id:'sister',name:'진주',bio:'능청스럽고 당당한 ENTP. 놀리다가도 중요한 순간엔 확실하게 챙겨 주는 언니',
- hair:'bob',hairColor:0x343336,top:0xffc4ec,bottom:0x4a8a96,outfit:'pants',face:'proud',prop:'',lines:[]}
+ hair:'bun',hairColor:0x453629,top:0x19171d,bottom:0xffda7c,outfit:'pants',face:'proud',prop:'',lines:[]}
 export type Scene='alley'|'pond'|'sea'|'street'|'home'
 // Every place is in this one table. `yaw` is the way she faces.
 export const stops:readonly (Point&{yaw:number,scene:Scene,place:string})[]=[

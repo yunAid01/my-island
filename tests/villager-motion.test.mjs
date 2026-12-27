@@ -2,6 +2,25 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {villagerMotion} from '../src/world/residents/life/villager-motion.ts'
 
+test('actual travel drives both feet even with idle intent, slow frames and one stride per sample',()=>{
+ for(const [dt,dz,command] of [[1/60,.017,0],[.36,.36,1],[.2,.31,1],[.4,.82,1]]){
+  const sample=villagerMotion(.15,.31,0),raised=[0,0]
+  for(let i=0;i<40;i++){
+   const pose=sample(10+i*dt,0,i*dz,0,command,false)
+   assert.equal(Math.min(...pose.feet.map(f=>f.lift)),0)
+   pose.feet.forEach((f,k)=>{if(f.lift>.028)raised[k]++})
+  }
+  assert.ok(raised.every(n=>n>4),JSON.stringify({dt,dz,command,raised}))
+ }
+})
+test('standing still after travel settles both feet even with a stale movement flag',()=>{
+ const sample=villagerMotion(.15,.31,.34)
+ for(let i=0;i<=60;i++)sample(i/60,0,i/60,0,1,false)
+ for(let i=61;i<100;i++)sample(i/60,0,1,0,1,false)
+ assert.ok(sample(2,0,1,0,1,false).feet.every(f=>!f.lift&&!f.z))
+ assert.ok(sample(2.04,110,-116,1,1,false).feet.every(f=>!f.lift&&!f.z))
+})
+
 test('a sole stays planted through its support phase even on a turning path',()=>{
  const animate=villagerMotion(.116,.31,0)
  const last=[]
