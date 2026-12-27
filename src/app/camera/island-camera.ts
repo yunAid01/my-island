@@ -1,3 +1,4 @@
+import {focusWalker} from '../../render/walker-window.ts'
 import * as T from 'three'
 import {clearWorkView} from '../../render/work-view.ts'
 import {landmarkView} from '../../render/landmark-view.ts'
@@ -121,6 +122,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   if(yardFocus>.001&&close)school.frame(lens,yardFocus,target,walkLens.aspect)
   if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
   if(homeVisible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
+  if(homeVisible&&!yardCamera&&!firPortrait&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion)focusWalker(lens,p.position)
   return lens
  }
  return Object.assign(frame,{workViewMix:()=>workViewMix})

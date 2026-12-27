@@ -1,3 +1,4 @@
+import {walkerWindow} from '../render/walker-window.ts'
 import * as T from 'three'
 import {sceneryPass} from '../render/scenery-pass.ts'
 import {daylight} from '../render/daylight.ts'
@@ -27,13 +28,14 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
   light.sun.shadow.updateMatrices(light.sun)
   return light.sun.shadow.getFrustum()
  })
- const beat=shadowBeat()
+ const beat=shadowBeat(),sight=walkerWindow()
  function drawWorld(view:T.Camera){
   if(beat(performance.now(),light.sun.target.position))light.sun.shadow.needsUpdate=true
-  packScenery(view,()=>renderer.render(scene,view))
+  sight.begin(view)
+  try{packScenery(view,()=>renderer.render(scene,view))}finally{sight.end()}
  }
  const light=daylight(scene,width<700?1024:2048)
  light.sun.shadow.autoUpdate=false
- const aim=drawSavings(renderer,light.sun.shadow,light.sun)
+ const aim=drawSavings(renderer,light.sun.shadow,light.sun,sight.paint)
  return {renderer,software,scene,camera,light,drawWorld}
 }

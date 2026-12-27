@@ -1,3 +1,4 @@
+import {cover} from './walker-window.ts'
 import {softNormals,relaxNormals} from './grove-normals.ts'
 export {softNormals,relaxNormals} from './grove-normals.ts'
 import {sceneryBatch} from './scenery-pass.ts'
@@ -9,7 +10,6 @@ import {groves,homeHeight} from '../world/home.ts'
 import {capeTrees} from '../world/homestead/cape-trees.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
-
 type Tree=keyof typeof woodlandData
 // Match existing grove anchors, keeping the willows near the west stream.
 const cache=new Map<Tree,T.BufferGeometry>()
@@ -106,6 +106,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
    pose.updateMatrix()
    mesh.setMatrixAt(i,pose.matrix)
   })
+  cover(mesh)
   sceneryBatch(mesh)
   root.add(mesh)
  }

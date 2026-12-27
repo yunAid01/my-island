@@ -1,3 +1,4 @@
+import {cover} from './walker-window.ts'
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
 import {fieldSpawns} from '../world/field-spawns.ts'
@@ -70,6 +71,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   return {model,p,rare,move,perform,health,rank,rod}
  })
  batch(houses)
+ if(id==='home')cover(houses)
  houses.add(spills)
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}

@@ -49,7 +49,7 @@ const kindOf=(o:T.Object3D)=>o instanceof T.InstancedMesh?o.instanceColor?2:1:0
 // Same picture, less work: skips off-screen tiles, and gives a material shared by
 // single and instanced meshes one set of programs for each kind. Three otherwise
 // rebuilds the program key every time the kind changes, about 90 times a frame.
-export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.DirectionalLight){
+export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.DirectionalLight,paintFor?:(o:T.Object3D,m:T.Material)=>T.Material){
  const plain:Draw=renderer.renderBufferDirect.bind(renderer),twins=new WeakMap<T.Material,(T.Material|undefined)[]>()
  const frustum=new T.Frustum(),matrix=new T.Matrix4(),ball=new T.Sphere(),light=new T.Vector3(),lit=shadow.getFrustum()
  let view:T.Frustum|undefined
@@ -63,7 +63,7 @@ export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.
   return set[kind]??=Object.create(m) as T.Material
  }
  renderer.renderBufferDirect=(camera,scene,geometry,material,object,group)=>{
-  const paint=twin(material,kindOf(object)),tiles=tiled.get(geometry)
+  const paint=twin(paintFor?.(object,material)??material,kindOf(object)),tiles=tiled.get(geometry)
   if(!tiles){plain(camera,scene,geometry,paint,object,group);return}
   const seen=camera===shadow.camera?lit:frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const range=geometry.drawRange,{start,count}=range
