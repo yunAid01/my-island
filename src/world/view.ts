@@ -8,11 +8,6 @@ export function walkingAxes(keys:ReadonlySet<string>,dx:number,dz:number){
   z:dz+held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
  }
 }
-// Screen-right and screen-down on the horizontal plane of the last visible lens.
-export function screenWalkingAxes({x,z}:{x:number,z:number},yaw:number){
- const c=Math.cos(yaw),s=Math.sin(yaw)
- return {x:x*c+z*s,z:z*c-x*s}
-}
 const flow={home:3.1,lava:4.4,sky:5.2,ice:4.7,amazon:2.7,deep:1.25,desert:5.7,squirrel:3.6,moon:1.72}
 export function flutter(id:Region,u:number,v:number,t:number){
  if(!u)return {rise:0,depth:0}

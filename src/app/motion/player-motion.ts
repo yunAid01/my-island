@@ -40,7 +40,7 @@ type Context={
  scenery:(x:number,z:number)=>boolean,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined}
 }
 type Frame={
- p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,heading?:number,rooted:boolean,
+ p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,rooted:boolean,
  effect:ReturnType<typeof phenomenon>,vehicle:Vehicle|undefined,peer:Pose|null|undefined,nearbyPeer:Pose|null,
  walked:number[],wave:number,peerAction:string,remoteAge:number,sampleAge:number,task:ReturnType<ReturnType<typeof workshop>['tick']>,
  attack:number,strike:Weapon|undefined,bite:Snack|undefined,sharedSeconds:number,hits:ReturnType<ReturnType<typeof hammerControls>['tick']>
@@ -48,7 +48,7 @@ type Frame={
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
 export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live,role,newTown}:Context){
- return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,heading,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
+ return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
   if(daze)({x,z}=daze.steer(x,z,t))
   const beforeX=p.position.x,beforeZ=p.position.z
@@ -73,8 +73,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
   const speed=rooted?0:Math.min(1,Math.hypot(x,z))
   const moved=Math.hypot(p.position.x-beforeX,p.position.z-beforeZ)
-  if(!slidePoint&&!rooted&&heading!==undefined&&!daze?.on())p.rotation.y=heading
-  else if(!slidePoint&&speed>.04&&moved>.0001){
+  if(!slidePoint&&speed>.04&&moved>.0001){
    const turn=Math.atan2(x,z)-p.rotation.y
    p.rotation.y+=wrapHeading(turn)*(1-Math.exp(-elapsed*26))
   }
@@ -112,7 +111,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
   newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
-  const striding=!slidePoint&&!ride?.riding()&&!daze?.on()&&!vehicle&&(heading!==undefined&&!rooted||walked[active]!>.001||speed>.04&&moved>.0001)
+  const striding=!slidePoint&&!ride?.riding()&&!daze?.on()&&!vehicle&&(walked[active]!>.001||speed>.04&&moved>.0001)
   return {key,partner,joy,striding}
  }
 }
