@@ -1,3 +1,4 @@
+import {railStairGround,railStairNear,stairPoint,railStair} from './rail-stairs.ts'
 import {expressRail} from './west-express.ts'
 import {westStation} from './west-station.ts'
 import {stationTreeMap,westStationLayout} from './station-layout.ts'
@@ -44,6 +45,8 @@ function cliffGuards():CliffGuard[]{
    u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
   segments.push({from,to:p,north:Math.max(v,p[1])<=-132})
  }
+ // Join the existing white rim to the stair post without resampling the other shore.
+ segments.splice(0,2,{from:stairPoint(railStair.top,railStair.side),to:segments[1]!.to,north:false})
  return segments
 }
 export const highlandCliffGuards=cliffGuards()
@@ -99,6 +102,8 @@ export const stairY=(z:number)=>highlandLevel*Math.max(0,Math.min(1,(z-stairs.bo
 // Floor of the stairs, the tower and the open hill; null is a wall or an edge,
 // and undefined leaves the question to the rest of the island.
 export function highlandGround(x:number,z:number,terrain:()=>number):number|null|undefined{
+ const steps=railStairGround(x,z)
+ if(steps!==undefined)return steps
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
  if(z>stairs.bottom||x<-70||x>112)return undefined
@@ -120,4 +125,4 @@ export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[33,-96],[-20,-72],
 // Boulders and the stream above the falls.
 const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margin&&z<-60
 export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||highlandTrees.some(([a,b])=>{const [u,v]=stationTreeMap(a,b);return Math.hypot(x-u,z-v)<.95}))
-export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1.9+margin))
+export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1.9+margin))

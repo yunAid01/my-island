@@ -1,3 +1,4 @@
+import {railStairs} from './rail-stairs.ts'
 import * as T from 'three'
 import {activeCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
@@ -59,7 +60,8 @@ function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z
   if(railGap?.(u,v)||railGap?.(p[0],p[1])||railGap?.((u+p[0])/2,(v+p[1])/2))continue
   const l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v)
   if(!north){
-   k.pole(white,u,highlandLevel+.45,v,.085,.95);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
+   // The eastern stair owns the first corner post.
+   if(count++){k.pole(white,u,highlandLevel+.45,v,.085,.95);k.ball(count%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)}
    k.within((u+p[0])/2,highlandLevel,(v+p[1])/2,{ry},()=>{for(const y of [.4,.74])k.box(white,0,y,0,.05,.09,l)})
    continue
   }
@@ -99,7 +101,7 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  const sample=terrainMesh(false)
- flight(k,root);trail(k,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
+ railStairs(k);flight(k,root);trail(k,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
