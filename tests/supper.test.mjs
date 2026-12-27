@@ -81,3 +81,12 @@ test('the last bowl needs eight real decisions and a fresh homecoming, preservin
  for(const invalid of ['{','null','[]','{"home":1,"extra":0,"ice":"0","lava":2}'])assert.deepEqual(readChoices(invalid),{})
  assert.equal(decideSupper('lava',2,all),undefined)
 })
+
+test('a named resident responds to each choice when spoken to again, never before the decision',()=>{
+ for(const {id,clues} of notebooks){
+  assert.equal(supperQuest(id,all).result?.reply,undefined)
+  const [a,b]=[0,1].map(n=>supperQuest(id,{...all,choices:{[id]:n}}).result.reply)
+  assert.ok(clues.includes(a.speaker)&&clues.includes(b.speaker))
+  assert.notEqual(a.line,b.line)
+ }
+})

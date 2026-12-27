@@ -4,6 +4,16 @@ export type Isle=Clue['id']
 type Seat=0|1|2|3
 type Bond=[left:Seat,right:Seat,relation:string,scene:string]
 type Answer=[action:string,change:string,news:string,table:string]
+export const returnVisits:Record<Isle,[speaker:Seat,first:string,second:string]>={
+ moon:[0,'이상해. 오늘은 꿈에서도 잤어. 두 밤을 한꺼번에 돌려받은 기분이야.','병에 파도가 들어가서 흔들 때마다 소리가 나. 이젠 눈을 감아도 어느 쪽이 바다인지 알아.'],
+ sky:[1,'노을이 오늘은 품삯을 줬어. 이걸로 구름을 한 줌 샀지. 내 밭에도 딱 한 줄만 심어 보려고.','내가 선생님이래. 손이 떨려도 매듭이 풀리는지 보여 줄 사람이 나밖에 없대.'],
+ desert:[0,'그 집 칸을 비워 뒀더니 매일 누가 와서 들여다봐. 오늘은 그 집에서 키우던 개 이름을 알아냈어.','지붕이 샌다고 일곱 집에서 이불을 보내왔어. 말릴 데가 없어서 그 집들에 다시 널어 뒀지, 뭐.'],
+ amazon:[2,'나 물 나르느라 키가 컸나 봐. 아, 잠깐. 신발 벗고 다시 재 봐야겠다.','돌을 굴렸더니 밑에 지렁이가 세 마리나 살고 있었어. 걔들도 이사시켜 줬어. 이건 진짜야!'],
+ lava:[3,'홍옥이 내 곁에 있었다는 말이 그렇게 아플 줄 몰랐다. 그 애는 그때 겨우 내 허리까지 왔어.','멈추는 연습이 제일 어렵더구나. 오늘 처음으로 종이 울리기 전에 손을 뗐다. 제자가 하품을 하기에.'],
+ ice:[3,'내 입맛을 알아냈단다. 첫술은 뜨겁게, 둘째 술은 찬 걸로. 아주 성가신 손님이지?','저녁마다 의자가 서쪽을 보게 조금씩 돌려 놔. 겨울이도 이제 해 지기 전에 일을 마치거든.'],
+ squirrel:[1,'네 박 쉬는 동안 할머니랑 눈이 마주쳤어. 내가 공연할 때 어디 앉으시는지 이제야 알았어.','다들 내 목소리가 큰 줄 알았대. 진짜야. 나도 처음 알았어.'],
+ deep:[1,'쓰고 남은 반쪽 표를 보니 엄마가 왜 꼭 둘이 나눠 가지랬는지 알겠어. 만나야 한 장이 되잖아.','표에 적힌 엄마 글씨 한 획이 번졌어. 물결이 하루 종일 미안해하길래 그 위에 우리 이름을 같이 썼어.']
+}
 type Chapter={
  title:string,question:string,bonds:[Bond,Bond],evidence:string,
  sendTo:Isle,answers:[Answer,Answer]

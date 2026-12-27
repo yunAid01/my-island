@@ -2,7 +2,7 @@ import {chronicle} from '../island-chronicle.ts'
 import {notebooks} from '../island-tale.ts'
 import {landmarkEpisodes} from '../landmark-episodes.ts'
 import type {Region} from '../terrain.ts'
-import {supperStories,type Isle} from './stories.ts'
+import {supperStories,returnVisits,type Isle} from './stories.ts'
 import {endings,homeScene,lastLine,letters} from './homecoming.ts'
 
 export type Choices=Partial<Record<Region,0|1>>
@@ -33,6 +33,8 @@ export function supperQuest(id:Isle,s:Supper){
  })
  const place=landmarkEpisodes[id].name,visited=s.visited.includes(id)
  const left=missing(id,s).map(c=>c.who),own=answer(id,s),other=answer(partner,s)
+ const [speaker,first,second]=returnVisits[id]
+ const reply={speaker:clues[speaker]!,line:s.choices[id]===0?first:second}
  const source=notebooks.find(c=>supperStories[c.id].sendTo===id)!
  const incoming=answer(source.id,s)?.[2]
  const letter=own&&other?letters.find(l=>l.from===id||l.from===partner):undefined
@@ -40,8 +42,8 @@ export function supperQuest(id:Isle,s:Supper){
   !own?'함께할 일 고르기':!other?partnerName+'의 부탁도 들어주기':'두 섬의 답장 도착'
  return {id,name,title:story.title,question:story.question,bonds,missing:left,next,partner,partnerName,place,
   evidence:visited?story.evidence:undefined,options:!own&&ready(id,s)?story.answers.map(a=>a[0]):undefined,
-  result:own&&{action:own[0],change:own[1],target:chapter(story.sendTo).name},
-  incoming,source:source.name,letter}
+  result:own&&{action:own[0],change:own[1],target:chapter(story.sendTo).name,reply},
+  incoming,source:source.name,destination:story.sendTo,letter}
 }
 
 export function supperEnding(s:Supper){

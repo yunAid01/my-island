@@ -1,3 +1,4 @@
+import {bookShell} from './tale-book-shell.ts'
 import {chronicleProgress} from '../world/island-chronicle.ts'
 import {islandAfterword} from '../world/island-afterword.ts'
 import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../world/island-tale.ts'
@@ -6,6 +7,7 @@ import {friends,bond,friendLine,progress,stages} from '../world/lanterns.ts'
 import {taleStore,type Festival} from './tale-store.ts'
 
 import {taleBookCss} from './tale-book-style.ts'
+import {supperBook} from './supper/arrive.ts'
 import {landmarkJournal} from './landmark-journal.ts'
 import {landmarkEpisodes,type LandmarkEpisode} from '../world/landmark-episodes.ts'
 import {landmarkLayers,landmarkMystery} from '../world/landmark-layers.ts'
@@ -18,25 +20,12 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
  const panel=document.createElement('dialog')
  panel.id='islandTale'
  panel.setAttribute('aria-labelledby','taleTitle')
- panel.innerHTML=`<div class="heading">
-  <svg width="42" height="44" viewBox="0 0 42 44" aria-hidden="true">
-   <path fill="#75b369" d="M22 12Q23 0 39 2Q36 14 22 12"/>
-   <g transform="rotate(20 21 22)">
-    <path fill="#df903e" d="M7 19H35Q36 36 21 43Q6 36 7 19"/>
-    <path fill="none" stroke="#ffe6a0" stroke-width="3.5" stroke-linecap="round" d="M12 26Q13 30 16 32"/>
-    <path fill="#855036" d="M5 21Q3 11 18 9L15 3L19 2L23 9Q39 10 37 21Q22 25 5 21"/>
-    <path fill="none" stroke="#b97c4e" stroke-width="2" d="M10 17L14 14L18 17L22 14L26 17L30 14"/>
-   </g>
-  </svg>
-  <div><h2 id="taleTitle">꾸익섬 등불 축제</h2><div class="totals"></div></div>
-  <button type="button">닫기</button>
- </div><div class="tabs"><button type="button" data-island="home" style="grid-column:span 2">본섬 · 등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">지난 이야기</button><button type="button" data-island="landmarks">명소 기록</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
- <div class="pages" aria-live="polite"></div>
- <div class="hint"></div><div class="device"></div><div class="choices"></div>`
+ panel.innerHTML=bookShell
  document.head.append(style)
  document.body.append(panel)
  const get=(selector:string)=>panel.querySelector<HTMLElement>(selector)!
  const tabs=get('.tabs'),pages=get('.pages'),actions=get('.choices')
+ const supper=supperBook(panel,active,ctx,notes,landmarks)
  get('.heading button').onclick=()=>panel.close()
  panel.onclose=reset
  function button(parent:HTMLElement,label:string,run:()=>void,primary=false){
@@ -66,6 +55,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
  }
  function show(clue?:Clue,offer?:Offer,episode?:LandmarkEpisode){
   reset()
+  supper.reset()
   const notesHere=notes.read()
   const {islands,total,ending,epilogue:bonus}=summary(notesHere)
   const heard=(v:Clue)=>notesHere.heard.includes(v.key)
@@ -77,7 +67,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
    bonus?'편지 뒷면도 읽어 봐!':
    ending?'주민 28명의 이야기를 모두 들으면 편지 뒷면을 읽을 수 있어.':
    '탐험 기록은 차곡차곡 쌓여. 꾸익섬에 돌아와 등불을 켜면 보상을 받을 수 있어.'
-  function pair(left:string,right:string|undefined,title:string,paper:string,ink:string){
+  function pair(left:string,right:string,title:string,paper:string,ink:string){
    const row=document.createElement('div'),label=document.createElement('b')
    row.className='pair'
    row.style.setProperty('--paper',paper)
@@ -89,7 +79,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
     button(row,chapter.name+(chapter.clues.some(heard)?' ✓':''),()=>view(id))
    }
    add(left)
-   if(right){row.append('↔');add(right)}
+   row.append('↔');add(right)
    pages.append(row)
   }
   function view(page:string){
@@ -107,6 +97,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
     const entry=Object.values(landmarkEpisodes).find(e=>page==='landmark:'+e.id)
     if(entry&&landmarks.read().includes(entry.id)){
      article(entry.name+' · '+entry.title,entry.inscription,entry.story)
+     supper.link(entry.id)
      for(const beat of landmarkLayers(entry.id,notesHere.heard))article(beat.title,beat.text??beat.hint)
      if(entry.id==='home'){
       const mystery=landmarkMystery(notesHere.heard)
@@ -121,6 +112,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
     button(actions,'명소 기록으로',()=>view('landmarks'))
    }else if(page==='talk'&&clue){
     article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
+    supper.link(clue.id,clue.key)
     const after=islandAfterword(clue,notesHere.heard)
     if(after)article('다시 만난 뒤 · '+speaker(clue),after)
     const story=chronicleProgress(clue.id,notesHere.heard)
@@ -175,13 +167,14 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
      pair(...connections[0],'#e7e5f8','#51478c')
      pair(...connections[1],'#deefdb','#256446')
      pair(...connections[2],'#f8dfd3','#914929')
-     pair('squirrel',undefined,'도토리 악보를 찾아서','#f5e5c8','#71431c')
+     pair('squirrel','deep','도토리 악보를 찾아서','#f5e5c8','#71431c')
      button(actions,'심해섬 별책 · '+seaNotes.clues.filter(heard).length+'/4',()=>view('deep'))
     }else{
      const chapter=find(page),intro=document.createElement('p')
      intro.className='intro'
      intro.textContent=chapter.intro
      pages.append(intro)
+     supper.link(chapter.id)
      const story=chronicleProgress(chapter.id,notesHere.heard)
      const heading=document.createElement('h3')
      heading.textContent='섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장'
@@ -217,6 +210,7 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   }
   for(const id of ['home','friends','album','landmarks'])get('[data-island='+id+']').onclick=()=>view(id)
   view(episode?'landmark:'+episode.id:clue?'talk':'home')
+  if(episode?.id==='home'&&ctx.where()==='home'&&supper.ready())supper.atTree()
   panel.showModal()
  }
  function talk(clue:Clue,offer?:Offer){
@@ -227,5 +221,5 @@ export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
   landmarks.discover(episode)
   if(episode.id==='home'&&ctx.where()==='home'&&landmarkMystery(notes.read().heard).complete)landmarks.revealFinal()
   show(undefined,undefined,episode)
- },landmarkFinalReady:()=>!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),heardKeys:()=>notes.read().heard,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
+ },landmarkFinalReady:()=>supper.ready()||!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),heardKeys:()=>notes.read().heard,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
 }
