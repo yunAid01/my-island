@@ -46,7 +46,13 @@ function mounts(root:T.Object3D){
   return [{boot,original,shoes,thigh,shin,oldThigh:thigh.material,oldShin:shin.material}]
  })
 }
-const clothes=new WeakMap<T.Object3D,{mounts:ReturnType<typeof mounts>,cuffs:T.Object3D[],active:Style|undefined}>()
+function shortSleeves(root:T.Object3D){
+ return root.getObjectsByProperty('name','portrait-cuff').flatMap(cuff=>{
+  const arm=cuff.parent?.children.find(m=>m instanceof T.Mesh&&m.material.userData?.animatedSleeve)
+  return arm instanceof T.Mesh?[{cuff,arm,knit:arm.material}]:[]
+ })
+}
+const clothes=new WeakMap<T.Object3D,{mounts:ReturnType<typeof mounts>,sleeves:ReturnType<typeof shortSleeves>,active:Style|undefined}>()
 // A shared mount keeps the original shoe and leg materials through a direct
 // switch from sandals to loafers. Build each shoe only the first time it is worn.
 export function portraitLimbs(root:T.Object3D,key?:string){
@@ -54,10 +60,14 @@ export function portraitLimbs(root:T.Object3D,key?:string){
  let state=clothes.get(root)
  if(!state){
   if(!style)return
-  state={mounts:mounts(root),cuffs:root.getObjectsByProperty('name','portrait-cuff'),active:undefined};clothes.set(root,state)
+  state={mounts:mounts(root),sleeves:shortSleeves(root),active:undefined};clothes.set(root,state)
  }
  if(state.active===style)return
- for(const cuff of state.cuffs)cuff.visible=!style
+ for(const {cuff,arm,knit} of state.sleeves){
+  const bare=style==='beomjin'
+  cuff.visible=!style
+  arm.material=bare?summerSkin:knit
+ }
  for(const m of state.mounts){
   if(state.active)m.shoes.get(state.active)!.visible=false
   for(const p of m.original)p.visible=!style

@@ -34,6 +34,39 @@ test('individual straps and soles stay with all three players through a costume 
  }
 })
 
+test('Beomjin has framed gradient lenses and two continuous arms reaching his temples',()=>{
+ const m=resident('beomjin'),frame=m.head.getObjectByName('club-shades')
+ const glass=frame.getObjectByName('beomjin-lenses'),rim=frame.getObjectByName('beomjin-rims')
+ assert.ok(glass&&rim)
+ assert.ok(palette(glass).size>=6&&palette(rim).size>=3)
+ const bounds=new T.Box3().setFromObject(rim)
+ assert.ok(bounds.min.z<.08&&bounds.max.z>.5)
+ assert.ok(frame.children.length<=3)
+ const full=actor=>actor.head.getObjectByName('club-hair').geometry
+ for(const id of ['taeyoung','beomjin']){
+  const cap=full(resident(id))
+  assert.equal(cap.attributes.position.count,cap.attributes.uv.count)
+  assert.ok(cap.attributes.normal.array.every(Number.isFinite))
+  const shirt=resident(id).body.getObjectByName('folk-outfit')
+  assert.ok(palette(shirt).size>5)
+ }
+})
+
+test('Beomjin wears a sleeveless running vest without the base knit pattern on bare arms',async()=>{
+ await drawnReady
+ const player=friend(new T.Scene(),false),root=player.root
+ const arms=root.getObjectsByProperty('name','portrait-cuff').map(cuff=>cuff.parent.children.find(o=>o.material?.userData.animatedSleeve))
+ const cloth=arms.map(m=>m.material)
+ applyAvatar(root,'beomjin');player.animate(.5,0,false)
+ for(const arm of arms){
+  assert.equal(arm.material.color.getHex(),0xffe7b8)
+  assert.equal(arm.material.map,null)
+  assert.ok(arm.scale.x<.9)
+ }
+ applyAvatar(root,'taeyoung');player.animate(.58,0,false)
+ arms.forEach((arm,i)=>{assert.equal(arm.material,cloth[i]);assert.equal(arm.scale.x,1)})
+})
+
 test('Tae shares Beomjin’s exact skin tone down to the toes without tinting other seats or haircuts',async()=>{
  const {taeSkin,taeSheet}=await import('../../../src/render/residents/club/taeyoung.ts')
  const {clubSheets}=await import('../../../src/render/residents/club/ink.ts')

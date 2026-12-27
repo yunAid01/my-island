@@ -4,7 +4,7 @@ import * as T from 'three'
 export const palmSocket=-.291,relaxedReach=.375,relaxedArmLength=relaxedReach/-palmSocket
 export function slimSleeves(head:T.Group){
  const choice=head.children.find(o=>o.name.startsWith('play-'))
- return choice?choice.name==='play-hyoseon'||choice.name==='play-hyerin':head.userData.guestColor!==undefined
+ return choice?choice.name==='play-hyoseon'||choice.name==='play-hyerin'||choice.name==='play-beomjin':head.userData.guestColor!==undefined
 }
 
 // Palms wrap around the follower without changing the leg cycle.
