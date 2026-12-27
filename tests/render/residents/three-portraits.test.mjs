@@ -33,3 +33,23 @@ test('individual straps and soles stay with all three players through a costume 
   assert.ok(pair.every(m=>m.visible))
  }
 })
+
+test('Seoyoung shares her woven green check dress, topknot and crown, with room for a hat',async()=>{
+ await drawnReady
+ const actor=friend(new T.Scene(),true),root=actor.root,npc=resident('seoyoung')
+ applyAvatar(root,'seoyoung');actor.animate(.62,0,false)
+ const a=root.getObjectByName('neighbor-outfit'),b=npc.body.getObjectByName('neighbor-outfit')
+ assert.equal(mainLook('seoyoung').name,'서영')
+ assert.ok(a&&b&&a.material===b.material)
+ assert.deepEqual(a.geometry.attributes.position.array,b.geometry.attributes.position.array)
+ assert.ok(a.material.map.image.width>=192)
+ const knot=root.getObjectByName('neighbor-hair')
+ knot.geometry.computeBoundingBox()
+ assert.ok(knot.geometry.boundingBox.max.y>.9)
+ const crown=root.getObjectByName('seoyoung-crown')
+ assert.ok(crown?.visible)
+ dressPlayer(root,18);actor.animate(.71,0,false)
+ assert.ok(!crown.visible)
+ dressPlayer(root,0);actor.animate(.82,0,false)
+ assert.ok(crown.visible)
+})

@@ -1,3 +1,4 @@
+import {seoyoungDress} from './seoyoung.ts'
 import {flat} from './portrait-shoes.ts'
 import {residentArm} from './resident-arm.ts'
 import {guestInk} from '../../guest-ink.ts'
@@ -41,7 +42,8 @@ function expression(spec:Neighbor,closed:boolean,talking=false){
 
 function outfit(body:T.Group,spec:Neighbor){
  const {top,bottom,outfit:style}=spec
- const check=style==='check',dress=style==='dress'||style==='skirt'||check,swim=style==='swim'
+ if(style==='check')return seoyoungDress(body,top)
+ const dress=style==='dress'||style==='skirt',swim=style==='swim'
  const s=sculpture(swim?swimFinish:clothFinish)
  s.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  s.rings(top,[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]],16,.86)
@@ -59,18 +61,6 @@ function outfit(body:T.Group,spec:Neighbor){
  }else{
   for(const side of [-1,1])s.bead(cream,side*.083,.825,.134,.088,.058,.045)
   for(let i=0;i<3;i++)s.bead(ink,0,.746-i*.061,.186,.014,.014,.009)
- }
- if(check){
-  const contrast=tint(top,.65)
-  for(let i=0;i<2;i++)s.rings(contrast,[[.393+i*.086,.318-i*.032,.246-i*.021],[.412+i*.086,.311-i*.032,.24-i*.021]],20,.86)
-  for(const side of [-1,1])for(const i of [1,2]){
-   s.rings(contrast,[[.36,.014,.017,.106*i*side,i===1?.238:.193],[.551,.013,.017,.083*i*side,i===1?.193:.155]],6)
-  }
-  for(let i=0;i<3;i++)s.rings(contrast,[[.544+i*.095,.252,.197],[.565+i*.095,.252,.197]],16,.86)
-  for(const side of [-1,1])for(const i of [1,2]){
-   const x=side*i*.084,z=i===1?.182:.14
-   s.rings(contrast,[[.503,.012,.017,x,z],[.812,.012,.017,x,z]],6)
-  }
  }
  s.mesh(body,'neighbor-outfit').scale.set(1.42,1,1.36)
 }
