@@ -66,9 +66,9 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  parkToggle.setAttribute('aria-haspopup','dialog')
  parkToggle.textContent='대화 · C'
  parkToggle.onclick=open
- const notice=chatNotice(sceneToggle,open)
+ let notice:ReturnType<typeof chatNotice>|undefined
  function syncLabels(){
-  if(!unread)notice.clear()
+  if(!unread)notice?.clear()
   chatLabel(toggle,unread);chatLabel(parkToggle,unread)
   const city=document.querySelector<HTMLButtonElement>('#futureCity [data-city-chat]')
   if(city){chatLabel(city,unread);city.title=toggle.title;city.setAttribute('aria-haspopup','dialog');city.setAttribute('aria-keyshortcuts','C / Enter')}
@@ -137,7 +137,11 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    first.remove()
   }
   log.scrollTop=log.scrollHeight
-  if(!panel.open&&!local){unread++;syncLabels();notice.show(names[m.role]!,m.text)}
+  if(!panel.open&&!local){
+   unread++;syncLabels()
+   notice??=chatNotice(sceneToggle,open)
+   notice.show(names[m.role]!,m.text)
+  }
   const b=balloons[m.role]
   if(!b)return
   b.line.textContent=m.text
