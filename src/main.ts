@@ -640,7 +640,7 @@ function frame(){
  shortcut=interactions.shortcut;action=interactions.action
  const {inYard,watching}=interactions
  const rooted=newTown.ready()?.ride.riding()||away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
- const {key,partner,joy,striding}=movePlayers({p,active,id,seed:tour.trip.seed(),solo:tour.trip.solo(),dt,elapsed,t,x,z,rooted:!!rooted,effect,vehicle,
+ const {key,partner,joy}=movePlayers({p,active,id,seed:tour.trip.seed(),solo:tour.trip.solo(),dt,elapsed,t,x,z,rooted:!!rooted,effect,vehicle,
   peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits})
  clubRun.draw(p,t);const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
@@ -658,7 +658,7 @@ function frame(){
  if(trick?.peak)gameEl.dataset.trick=trick.kind
  else if(gameEl.dataset.trick)delete gameEl.dataset.trick
  const lens=frameCamera({p,shot,task,joy,trick,bite,skewerAtGrill:!!skewer&&!skewer.portable,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom:newTown.ready()?.ride.riding()?1:zoom,id,
-  firPortrait,watching,inYard,walking:walks.busy(),striding,casting:angler.casting(),fishingBusy:angler.busy(),onStage,yardCamera,homeVisible:home.visible});newTown.ready()?.ride.frame(lens)
+  firPortrait,watching,inYard,walking:walks.busy(),casting:angler.casting(),fishingBusy:angler.busy(),onStage,yardCamera,homeVisible:home.visible});newTown.ready()?.ride.frame(lens)
  if(t>until&&!noteEl.hidden)noteEl.hidden=true
  // Leave input and live updates a frame to run after an expensive software draw.
  games.draw(()=>{

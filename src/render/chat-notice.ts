@@ -11,16 +11,27 @@ export function chatNotice(button:()=>HTMLButtonElement|null,open:()=>void){
  card.append(author,line)
  card.onclick=open
  document.body.append(card)
- let timer=0
+ let timer=0,hovered=false,focused=false
+ function arm(){
+  if(card.hidden)return
+  window.clearTimeout(timer)
+  if(!hovered&&!focused)timer=window.setTimeout(clear,7000)
+ }
+ card.addEventListener('pointerenter',()=>{hovered=true;arm()})
+ card.addEventListener('pointerleave',()=>{hovered=false;arm()})
+ card.addEventListener('focus',()=>{focused=true;arm()})
+ card.addEventListener('blur',()=>{focused=false;arm()})
  function clear(){
   window.clearTimeout(timer)
   card.hidden=true
+  hovered=focused=false
   author.textContent=line.textContent=''
  }
  function place(){
   const b=button(),r=b?.getBoundingClientRect()
   if(!r||!r.width||!b||b.disabled||document.hidden||getComputedStyle(b).visibility!=='visible'||document.querySelector('dialog[open]')){
    card.hidden=true
+   hovered=focused=false
    timer=window.setTimeout(place,400)
    return
   }
@@ -32,7 +43,7 @@ export function chatNotice(button:()=>HTMLButtonElement|null,open:()=>void){
   card.style.left=(beside?r.right+12:Math.max(12,Math.min(r.left,innerWidth-w-12)))+'px'
   card.style.top=Math.min(innerHeight-76,beside?r.top:r.bottom+10)+'px'
   card.hidden=false
-  timer=window.setTimeout(clear,7000)
+  arm()
  }
  function show(name:string,text:string){
   clear()

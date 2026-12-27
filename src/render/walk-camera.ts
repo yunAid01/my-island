@@ -1,27 +1,10 @@
-import {wrapHeading} from '../world/stride.ts'
 import {adjustOrbit} from '../world/view.ts'
 
 export function walkCamera(canvas:HTMLElement,allowed:()=>boolean){
  let orbit={yaw:0,pitch:0}
  let pointer:{id:number,x:number,y:number,drag:boolean}|undefined
  let ignore=false
- let bearing:number|undefined,goal:number|undefined,hold=0
- function reset(){orbit=adjustOrbit(orbit,0,0,true);bearing=goal=undefined;hold=0}
- // Keep movement independent of the moving lens. Remember the last real step
- // so a short key press completes its turn and idle gestures never steer.
- function follow(base:number,yaw:number,stepping:boolean,elapsed:number){
-  const dt=Math.min(.1,elapsed)
-  if(pointer?.drag)return (bearing??base)+orbit.yaw
-  hold=Math.max(0,hold-dt)
-  if(stepping&&hold===0){
-   bearing=(bearing??base)+orbit.yaw
-   orbit.yaw=0
-   goal=yaw+Math.PI
-  }
-  if(bearing!==undefined&&goal!==undefined)
-   bearing+=wrapHeading(goal-bearing)*(1-Math.exp(-10*dt))
-  return (bearing??base)+orbit.yaw
- }
+ function reset(){orbit=adjustOrbit(orbit,0,0,true)}
  canvas.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return
   ignore=false
@@ -34,7 +17,6 @@ export function walkCamera(canvas:HTMLElement,allowed:()=>boolean){
   if(!pointer.drag)canvas.setPointerCapture(e.pointerId)
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:true}
   orbit=adjustOrbit(orbit,dx,dy)
-  goal=undefined;hold=.8
   ignore=true
  })
  function release(e:PointerEvent){
@@ -45,5 +27,5 @@ export function walkCamera(canvas:HTMLElement,allowed:()=>boolean){
  canvas.addEventListener('lostpointercapture',release)
  canvas.addEventListener('click',e=>{if(ignore){e.stopImmediatePropagation();ignore=false}},true)
  canvas.addEventListener('dblclick',()=>{if(allowed())reset()})
- return {angles:()=>orbit,reset,follow}
+ return {angles:()=>orbit,reset}
 }
