@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {rise,span} from '../../world/harbor.ts'
 import {homeHeight} from '../../world/home.ts'
-import {surfaceLift} from '../sea.ts'
+import {surfaceLift,tideUniform} from '../surf.ts'
 
 type Pile=readonly [x:number,z:number,radius:number]
 export function pileWash(root:T.Object3D,piles:Pile[],time:{value:number}){
@@ -31,9 +31,10 @@ export function pileWash(root:T.Object3D,piles:Pile[],time:{value:number}){
  g.setAttribute('impact',new T.Float32BufferAttribute(impact,4))
  g.setIndex(indices);g.computeBoundingSphere();g.boundingSphere!.radius+=2
  const mat=new T.ShaderMaterial({
-  uniforms:{time},transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+  uniforms:{time,tide:tideUniform(time)},transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
   vertexShader:`
    uniform float time;
+   uniform vec4 tide;
    attribute vec4 impact;
    varying vec3 surf;
    void main(){
@@ -42,14 +43,14 @@ export function pileWash(root:T.Object3D,piles:Pile[],time:{value:number}){
     ${surfaceLift}
     float a=impact.x,layer=floor(impact.y*.5),edge=mod(impact.y,2.);
     vec2 dir=vec2(cos(a),sin(a));
-    float phase=time*1.83-dot(point,vec2(.93,.48))+1.571;
-    float crest=.5+.5*cos(phase),wind=.5-.5*dot(dir,vec2(.889,.458));
+    float phase=tide.x+bend;
+    float crest=tide.y*(.5+.5*cos(phase)),wind=.5-.5*dot(dir,vec2(.889,.458));
     float chop=sin(5.*a+phase)+.6*sin(9.*a-phase*2.);
     float cycle=fract(phase/6.2831853+.5*layer);
     float shade=1.-smoothstep(20.,62.,length((modelViewMatrix*vec4(position,1.)).xyz));
     float spread=.025+cycle*(.59+.53*wind+.09*chop);
     float height=.055;
-    float strength=sin(cycle*3.14159)*(.42+.52*wind)*(.82+.18*chop);
+    float strength=(.36+.64*tide.y)*sin(cycle*3.14159)*(.42+.52*wind)*(.82+.18*chop);
     float radius=impact.z+spread+edge*(.08+.09*wind+.016*chop);
     if(layer>1.5){
      radius=impact.z-.025+edge*(.21+.15*wind+.055*chop);

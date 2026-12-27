@@ -1,42 +1,50 @@
+import type {ShoreKind} from '../world/shore-level.ts'
+import {surfCycle} from '../world/surf-cycle.ts'
 import {effectContext} from './room-sound.ts'
 
-// One stereo noise bed. A low swell arrives first, then brighter foam
-// breaks over it and recedes. Reuse the buffer on later visits.
+// One stereo source feeds four bands. The water rolls in, breaks, drains
+// through the sand, then taps the rock face or timber on its way back.
 function wash(ctx:AudioContext,noise:AudioBuffer){
  const source=ctx.createBufferSource(),cut=ctx.createBiquadFilter()
  source.buffer=noise;source.loop=true
- cut.type='highpass';cut.frequency.value=62
+ cut.type='highpass';cut.frequency.value=61
  source.connect(cut)
- function layer(){
+ function layer(type:BiquadFilterType,q:number){
   const filter=ctx.createBiquadFilter(),volume=ctx.createGain()
-  filter.type='lowpass';volume.gain.value=0
+  filter.type=type;filter.Q.value=q;volume.gain.value=0
   cut.connect(filter).connect(volume).connect(ctx.destination)
-  return (hz:number,level:number,fade=.19)=>{
-   filter.frequency.setTargetAtTime(hz,ctx.currentTime,.22)
+  return (hz:number,level:number,fade=.1)=>{
+   filter.frequency.setTargetAtTime(hz,ctx.currentTime,fade)
    volume.gain.setTargetAtTime(level,ctx.currentTime,fade)
   }
  }
- const sea=layer(),foam=layer()
+ const roll=layer('lowpass',.2),foam=layer('bandpass',.64)
+ const drain=layer('bandpass',1.2),splash=layer('bandpass',1.55)
  source.start()
- return (level:number)=>{
+ return (level:number,seconds:number|undefined,kind:ShoreKind)=>{
   const t=ctx.currentTime
   if(!level){
-   sea(220,0,.065);foam(700,0,.065)
+   for(const band of [roll,foam,drain,splash])band(300,0,.06)
    source.stop(ctx.state==='running'?t+.52:t)
    return
   }
-  const swell=1.18*t+.52*Math.sin(.53*t)+.3*Math.cos(.81*t)
-  const body=.5+.5*Math.sin(swell),crest=(.5+.5*Math.sin(swell-.83))**3
-  const set=level*(.85+.15*Math.sin(.37*t))
-  sea(235+420*body,set*(.06+.13*body))
-  foam(1360+3500*crest,set*(.004+.028*crest))
+  // Lead the smoothing filter and the 160 ms control interval by half a tick.
+  const {size,body,crest,pull,phase}=surfCycle((seconds??t)+.15)
+  const rock=kind==='rocks',pier=kind==='pilings'
+  const energy=size*level,turn=Math.cos(phase*3-.8)*.5+.5
+  const scatter=.5+.28*Math.sin(phase*7)+.22*Math.cos(phase*11)
+  roll(210+body*(rock?310:430),level*.049+energy*body*(rock?.185:.127),.14)
+  foam(930+size*(rock?1930:pier?1210:1480),energy*(.004+crest*(rock?.047:pier?.029:.034)),.07)
+  drain(3400+1500*turn,energy*pull*(.55+.45*scatter)*(pier?.009:.019),.12)
+  splash(pier?430+turn*490:rock?670+turn*880:1720+turn*1360,
+   energy*(pier?.074:rock?.052:.012)*(.33+.67*turn)*(crest+.55*pull*scatter),.06)
  }
 }
 
 export function surfSound(open=effectContext){
  let play:ReturnType<typeof wash>|undefined,noise:AudioBuffer|undefined
- return (level:number)=>{
-  if(!level){play?.(0);play=undefined;return}
+ return (level:number,seconds?:number,kind:ShoreKind='sand')=>{
+  if(!level){play?.(0,0,kind);play=undefined;return}
   if(!play){
    const ctx=open()
    if(!ctx)return
@@ -49,6 +57,6 @@ export function surfSound(open=effectContext){
    }
    play=wash(ctx,noise)
   }
-  play(level)
+  play(level,seconds,kind)
  }
 }
