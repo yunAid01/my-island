@@ -1,3 +1,4 @@
+import {distantTree} from './distant-tree.ts'
 import {cover} from './walker-window.ts'
 import {softNormals,relaxNormals} from './grove-normals.ts'
 export {softNormals,relaxNormals} from './grove-normals.ts'
@@ -107,7 +108,7 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
    mesh.setMatrixAt(i,pose.matrix)
   })
   cover(mesh)
-  sceneryBatch(mesh)
+  sceneryBatch(mesh,distantTree(mesh))
   root.add(mesh)
  }
  return root
