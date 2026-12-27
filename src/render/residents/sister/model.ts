@@ -1,3 +1,4 @@
+import {relaxedReach} from '../../player-arm-fit.ts'
 import * as T from 'three'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
 import {group} from '../../toys.ts'
@@ -7,6 +8,7 @@ import {hairShape,skullShape} from './head.ts'
 import {sisterFace} from './ink.ts'
 
 const skin=0xfff1cf,shoe=0x232026
+const drop=Math.sqrt(relaxedReach**2-.051**2-.049**2)
 const down=new T.Vector3(0,-1,0),line=new T.Vector3()
 function put(parent:T.Group,shape:T.BufferGeometry,finish:T.Material,name:string){
  const m=new T.Mesh(shape,finish)
@@ -15,14 +17,14 @@ function put(parent:T.Group,shape:T.BufferGeometry,finish:T.Material,name:string
  return m
 }
 function limb(root:T.Group,body:T.Group,spec:Neighbor,side:number){
- const arm=group(body,.205*1.65*side,.815,0),hand=group(arm,.03*side,-.215,.02),leg=group(root,side*.105,.421,0)
+ const arm=group(body,.377*side,.81,0),hand=group(arm,.051*side,-drop,.049),leg=group(root,side*.105,.421,0)
  const puff=sculpture(),fore=sculpture(),l=sculpture(),s=sculpture()
  // A short puffed sleeve with a square cuff over a thin arm.
  puff.rings(spec.top,[[-.115,.07,.082,.035*side],[-.1,.09,.1,.035*side],[-.03,.1,.108,.022*side],[.035,.075,.09,0],[.058,.03,.04,-.02*side]],16,.85)
  puff.mesh(arm,'sister-sleeve')
- fore.rings(skin,[[-.21,.044,.046,.03*side],[-.05,.046,.05,.03*side]],12)
+ fore.rings(skin,[[-drop,.062,.064,.051*side,.049],[-.308,.07,.07,.05*side,.036],[-.184,.074,.076,.045*side,.017],[-.05,.061,.065,.03*side]],12)
  const thin=fore.mesh(arm,'sister-arm')
- const palm=sculpture();palm.bead(skin,0,0,0,.062,.066,.064);palm.mesh(hand,'sister-hand')
+ const palm=sculpture();palm.hand(skin,side,0,0,0,.224,.256,.23);palm.mesh(hand,'sister-hand')
  l.rings(spec.bottom,[[-.312,.088,.094],[-.3,.096,.102],[-.15,.107,.116],[.02,.11,.135]],16,.86)
  l.mesh(leg,'sister-leg')
  s.rings(shoe,[[0,.085,.135,0,.04],[.03,.096,.15,0,.043],[.075,.09,.135,0,.035],[.12,.07,.09,0,.008],[.15,.062,.07]],16,.86)
@@ -53,7 +55,7 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
   const beat=(t%6)/1.8,k=beat<1?Math.sin(beat*Math.PI):0
   twinkle.visible=k>.02;twinkle.scale.set(.095*k,.12*k,.03*k);twinkle.rotation.z=.12
  }
- function reach(arm:typeof right,far:number){arm.thin.scale.y=1+far*.9;arm.hand.position.y=-.215-far*.16}
+ function reach(arm:typeof right,far:number){arm.thin.scale.y=1+far*.12;arm.hand.position.y=-drop*arm.thin.scale.y}
  // Hands behind her back, one foot crossed behind the other.
  function lean(k:number){
   for(const {arm,leg,sole,side} of pair){

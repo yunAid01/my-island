@@ -1,3 +1,4 @@
+import {residentArm} from './resident-arm.ts'
 import {guestInk} from '../../guest-ink.ts'
 import * as T from 'three'
 import {roundPosterior} from '../../posterior-head.ts'
@@ -73,13 +74,10 @@ function outfit(body:T.Group,spec:Neighbor){
  s.mesh(body,'neighbor-outfit').scale.set(1.42,1,1.36)
 }
 function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
- const arm=group(body,.242*1.42*side,.798,.015),hand=group(arm,.13*side,-.066,.085)
  const a=sculpture(),l=sculpture(),leg=group(root,side*.116,.421,0)
  const swim=spec.outfit==='swim',pants=spec.outfit==='pants',shorts=spec.outfit==='shorts'
  const shoe=swim?0xf3a952:tint(spec.bottom,-.37)
- a.bead(swim?skin:spec.top,.038*side,-.035,.012,.103,.113,.107)
- a.bead(skin,.093*side,-.086,.038,.076,.077,.082)
- a.hand(skin,side,.13*side,-.066,.085,.16,.184,.18)
+ const {arm,hand}=residentArm(body,a,side,skin,swim?skin:spec.top)
  a.mesh(arm,'neighbor-sleeve')
  l.rings(pants?spec.bottom:skin,[[-.308,.075,.086],[-.207,.083,.087],[-.052,.092,.101],[0,.094,.107]])
  if(pants||shorts)l.rings(spec.bottom,[[shorts?-.146:-.265,.1,.105],[.012,.106,.133]],12,.84)

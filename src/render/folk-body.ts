@@ -1,3 +1,4 @@
+import {residentArm} from './residents/visual/resident-arm.ts'
 import * as T from 'three'
 import {group} from './toys.ts'
 import {sculpture} from './neighbor-model.ts'
@@ -48,15 +49,10 @@ export function garment(body:T.Group,s:Build){
 }
 
 export function limb(root:T.Group,body:T.Group,s:Build,side:number){
- const skin=s.tone??plain,k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
- const a=sculpture(cloth),sleeve=s.sleeve??s.top
- a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
- a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- a.hand(skin,side,.13*side,-.075,.085,.153,.19,.13)
- // Puffed sleeves stand up from the shoulder; a strong arm bulges twice.
+ const skin=s.tone??plain,k=s.girth,a=sculpture(cloth),sleeve=s.sleeve??s.top
+ const {arm,hand}=residentArm(body,a,side,skin,sleeve)
  if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
- if(s.pose==='squat'){a.bead(skin,.05*side,-.02,.012,.13,.135,.125);a.bead(skin,.105*side,-.07,.05,.1,.095,.1)}
- if(s.arms)arm.scale.setScalar(s.arms)
+ if(s.pose==='squat')a.bead(skin,.056*side,-.087,.012,.14,.128,.133)
  a.mesh(arm,'folk-sleeve')
  let leg:T.Group|undefined
  if(s.legs!=='hidden'){

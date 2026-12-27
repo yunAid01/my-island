@@ -5,7 +5,7 @@ import {folkAct,type Act} from './folk-acts.ts'
 import {villagerMotion} from '../world/villager-motion.ts'
 import {skin,type Build} from './folk-spec.ts'
 import {garment,limb} from './folk-body.ts'
-import {fitHomeBody} from './residents/visual/home-proportions.ts'; import {roundPosterior} from './posterior-head.ts'
+import {fitResident,homeHeadY} from './residents/visual/home-proportions.ts'; import {roundPosterior} from './posterior-head.ts'
 import {homeFootWidth,homeAnkle,sturdyShoes} from './residents/visual/sturdy-shoes.ts'
 
 // The body every islander shares: one skeleton, one walk, one way of sitting
@@ -17,8 +17,7 @@ export const skullRows:readonly [number,number,number][]=[[-.566,.102,.104],[-.5
  [.04,.679,.562],[.183,.67,.55],[.31,.622,.509],[.45,.503,.403],[.532,.343,.27],[.566,.067,.064]]
 export type Expressions={open:T.MeshStandardMaterial,shut:T.MeshStandardMaterial,talk:T.MeshStandardMaterial}
 export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expressions,dress:(head:T.Group,body:T.Group,hand:T.Group)=>unknown,sturdy=false){
- const root=group(model),body=group(root),[wide,high]=s.head??[1,1],headY=1.45-.5*(1-high),head=group(body,0,headY,0)
- head.scale.set(wide,high,Math.sqrt(wide))
+ const root=group(model),body=group(root),head=group(body,0,homeHeadY,0)
  const skull=sculpture(open)
  skull.rings(skin,[...skullRows],32,skullPower)
  const face=skull.mesh(head,'folk-face');if(sturdy)roundPosterior(face.geometry)
@@ -27,8 +26,8 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
  const prop=dress(head,body,pair[0]!.hand)
  const tall=s.tall??(s.style==='robe'?1.08:s.girth>1.1?.96:1)
  root.scale.setScalar(tall)
- const width=sturdy?homeFootWidth:.116,ankle=sturdy?homeAnkle:.113
- if(sturdy){sturdyShoes(pair);fitHomeBody(body)}
+ const width=homeFootWidth,ankle=homeAnkle
+ sturdyShoes(pair);fitResident(body,head,face,pair,sturdy)
  const motion=villagerMotion(width,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
  const glide=s.legs==='hidden',acts=folkAct(seed)
@@ -43,7 +42,7 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
   face.material=pose.blink>.43||act==='nap'?shut:voice>.43||chatty?talk:open
   body.position.set(shift,-drop*(glide?.4:1),0)
   body.rotation.set(.026*nod,-.102*stride*(glide?.4:1),.042*weight-.025*nod)
-  head.position.y=headY+.008*idle
+  head.position.y=homeHeadY+.008*idle
   head.rotation.set(-.15+.023*idle+.11*nod+.034*voice,.16*glance+.069*stride+look*aware,-.045*weight+.066*aware)
   const sin=Math.sin(yaw),cos=Math.cos(yaw)
   for(let i=0;i<pair.length;i++){

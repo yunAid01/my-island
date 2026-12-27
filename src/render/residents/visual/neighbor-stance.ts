@@ -2,21 +2,21 @@ import * as T from 'three'
 import {porchGesture,type LineCue} from '../../../world/residents/life/porch.ts'
 import {villagerMotion} from '../../../world/residents/life/villager-motion.ts'
 import {followProps} from './neighbor-props.ts'
-import {fitHomeBody} from './home-proportions.ts'
+import {fitResident,homeHeadY} from './home-proportions.ts'
 import {homeFootWidth,homeAnkle,sturdyShoes} from './sturdy-shoes.ts'
 
 // How a neighbour walks, waves, sits down and naps, whoever drew them.
 type Limb={arm:T.Group,hand:T.Group,leg?:T.Group|undefined,sole:T.Object3D,side:number}
 type Parts={root:T.Group,body:T.Group,head:T.Group,pair:readonly Limb[],seed:number,prop:string,hair?:T.Mesh,face:T.Mesh,headY?:number,sturdy?:boolean,
  open:T.Material,blink:T.Material,speech:T.Material}
-export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,blink,speech,headY=1.45,sturdy=false}:Parts){
+export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,blink,speech,sturdy=false}:Parts){
  // Nobody sinks through a long hem when they sit down.
  const low=pair.some(p=>p.leg)?1:.45
- const width=sturdy?homeFootWidth:.116,ankle=sturdy?homeAnkle:.113
- if(sturdy){sturdyShoes(pair);fitHomeBody(body)}
+ const width=homeFootWidth,ankle=homeAnkle
+ sturdyShoes(pair);fitResident(body,head,face,pair,sturdy)
  const motion=villagerMotion(width,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
- const carries=prop==='party'||prop==='camera'||prop==='phone'
+ const carries=['party','camera','phone','peach','keys','crown','heart'].includes(prop)
  function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
   const act=porchGesture(prop,cue)
   const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)
@@ -24,7 +24,7 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
   face.material=pose.blink>.43?blink:voice>.43?speech:open
   body.position.set(shift,-drop-act.dip,0)
   body.rotation.set(.026*nod,-.102*stride,.042*weight-.025*nod)
-  head.position.y=headY+.008*idle
+  head.position.y=homeHeadY+.008*idle
   const bow=prop==='crown'?.17:prop==='puppy'?.064:.11
   head.rotation.set(-.168+.023*idle+bow*nod+.034*voice+act.bow,
    .16*glance+.069*stride+act.turn,-.045*weight+.066*pose.aware+act.tilt)
@@ -43,7 +43,7 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
    }
    const steady=side>0&&carries
    const swing=-.55*stride*side+.04*idle
-   arm.rotation.x=steady?.019*idle:side<0?swing*(1-wave):swing
+   arm.rotation.x=steady?-1.02+.019*idle:side<0?swing*(1-wave):swing
    const offer=side>0?.73*act.reach:0
    arm.rotation.z=side<0?-Math.max(1.79*wave,act.open)+.026*idle:.034*idle+offer+act.open
    hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:.11*lag
