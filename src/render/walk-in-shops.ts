@@ -13,7 +13,7 @@ export type TownScenes=(key:TownKey)=>ShopScene|undefined
 export type WalkInShops=ReturnType<typeof walkInShops>
 const css=`#game.shop-open .roomPlay{display:none}
 #shopExit{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:12;background:#1f7d69;color:#fffaea;border-radius:22px}
-#shopHint{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:48vw;text-align:center;word-break:keep-all;background:#fffaea;color:#5f4636;padding:10px 16px;border-radius:20px;font-weight:700;z-index:11;pointer-events:none;box-shadow:0 4px 0 #0002}
+#shopHint{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:48vw;text-align:center;word-break:keep-all;background:#fffaea;color:#5f4636;padding:10px 16px;border-radius:20px;font-weight:700;z-index:11;pointer-events:none;box-shadow:0 4px 0 #0002}
 #shopExit[hidden],#shopHint[hidden]{display:none}
 @media(max-width:550px){#shopHint{bottom:auto;top:66px;max-width:86vw;width:max-content}}`
 const talking=()=>!!document.querySelector('dialog[open]')
@@ -87,7 +87,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   // Show about ten metres across on a wide screen and five and a half on a phone.
   const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),far=Math.max(11.2,3/(half*aspect)),reach=half*aspect*far
   const side=Math.max(0,room.x+.25-reach)
-  const tx=T.MathUtils.clamp(p.x,-side,side),tz=T.MathUtils.clamp(p.z-1.6,-room.z+2.4,room.z-3.4)
+  const tx=T.MathUtils.clamp(p.x,-side,side),tz=T.MathUtils.clamp(p.z-1.6,-room.z+2.4,room.z-2.65)
   const ty=scenes.get(key!)!.aim?.(p.z)??1.15
   if(snap)aim.set(tx,ty,tz)
   else aim.lerp(new T.Vector3(tx,ty,tz),.14)
