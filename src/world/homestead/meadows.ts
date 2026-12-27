@@ -8,13 +8,13 @@ function oval(x:number,z:number,a:number,b:number,w:number,d:number){
 export function meadowGap(x:number,z:number){
  if(Math.abs(x)<22||Math.abs(z)>110)return -99
  const land=x<0?Math.max(
-  oval(x,z,-70,3,48,85),oval(x,z,-56,14,32,79)
+  oval(x,z,-70,3,48,85),oval(x,z,-56,10,32,73)
  ):Math.max(
-  oval(x,z,78,0,56,86),oval(x,z,66,19,39,74)
+  oval(x,z,79,3,55,85),oval(x,z,66,18,39,67)
  )
  const edge=land+1.6*Math.sin(.17*x+.08*z)+1.1*Math.cos(.25*z-.08*x)
  // Keep the north-west sea passage clear behind the tunnel.
- return x<0?Math.min(edge,z+65.6+4.4*smooth(-73,-65,x)):edge
+ return x<0?Math.min(edge,z+65.6+4.4*smooth(-73,-65,x)):Math.min(edge,z+68+4*smooth(80,62,x))
 }
 export function meadowShore(x:number,z:number,h:number){
  const gap=meadowGap(x,z)

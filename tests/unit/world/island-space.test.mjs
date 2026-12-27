@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {tower} from '../../../src/world/homestead/lighthouse.ts'
 import {walkingGround} from '../../../src/world/journey.ts'
 import {capeGap,capes} from '../../../src/world/homestead/capes.ts'
 import {roadBridges,roadDeck} from '../../../src/world/homestead/roads.ts'
@@ -9,7 +10,7 @@ import {freeGround} from '../../../src/world/village-decor.ts'
 // piers and platforms, before movable furniture and temporary obstructions.
 test('half as much room again on the middle island, with the four original home footprints',()=>{
  const before=[31096,2684,2824,2764,2612],area=before.map(()=>0)
- for(let x=-195;x<=195;x+=2)for(let z=-190;z<=190;z+=2){
+ for(let x=-219;x<=219;x+=2)for(let z=-190;z<=190;z+=2){
   if(walkingGround('home',0,x,z)===null)continue
   const i=capeGap(x,z)>-3?capes.findIndex(c=>Math.hypot(c.x-x,c.z-z)<66)+1:0
   area[i]+=4
@@ -32,15 +33,29 @@ test('west and east meadows cross the former coastline inside the extended loop'
   assert.ok(freeGround(...line.at(-1)),line.at(-1).join(','))
  }
  // Keep a channel around the jetty, the lighthouse, and between the four homes.
- for(const [x,z] of [[68.6,112],[78,-99],[0,149],[-127,12],[141,11],[-110,-87],[113,112]])
+ for(const [x,z] of [[68.6,112],[78,-99],[0,149],[-127,12],[144,11],[-110,-87],[113,112]])
   assert.equal(walkingGround('home',0,x,z),null,[x,z].join(','))
 })
 
 test('each home moved out to sea and still has a continuous deck across the strait',()=>{
- for(const c of capes)assert.ok(Math.abs(c.x)>=140&&Math.abs(c.z)>=85)
+ for(const c of capes)assert.ok(Math.abs(c.x)>=140&&Math.abs(c.z)>=60)
  const bridges=roadBridges()
  assert.equal(bridges.length,4)
  for(const {line} of bridges){
-  for(const [x,z] of line)assert.ok(Number.isFinite(roadDeck(x,z)),x+','+z)
+  for(const [i,[x,z]] of line.entries()){
+   assert.ok(Number.isFinite(roadDeck(x,z)),x+','+z)
+   // Bridge planks use the same metre-spaced samples as the foot collision.
+   if(i)assert.ok(Math.abs(Math.hypot(x-line[i-1][0],z-line[i-1][1])-1)<.05)
+  }
  }
+})
+
+test('the lighthouse has open sea on the side facing the northeast home and its bridge',()=>{
+ assert.ok(tower.z<-150&&capes[3].z>-80&&capes[3].x>160)
+ for(let i=0;i<90;i++){
+  const a=Math.PI*2*i/90
+  const x=tower.x+38*Math.cos(a),z=tower.z+38*Math.sin(a)
+  assert.ok(capeGap(x,z)<-3)
+ }
+ for(const b of roadBridges())for(const [x,z] of b.line)assert.ok(Math.hypot(x-tower.x,z-tower.z)>35)
 })

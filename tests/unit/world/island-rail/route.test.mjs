@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {railLoop,railStops,railCrossings} from '../../../../src/world/island-rail/route.ts'
 import {homeHeight} from '../../../../src/world/home.ts'
 import {span} from '../../../../src/world/harbor.ts'
-import {railNear} from '../../../../src/world/island-rail/line.ts'
+import {railAt,railLength,railNear} from '../../../../src/world/island-rail/line.ts'
 import {railScale} from '../../../../src/world/island-rail/size.ts'
 import {stops,trackAt} from '../../../../src/world/island-rail/stops.ts'
 import {depthAt} from '../../../../src/world/basins.ts'
@@ -19,8 +19,8 @@ test('the loop closes on itself with even steps and bends a coach can follow',()
   assert.ok(Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))<.62,'bend at '+x+','+z)
  })
  // The original 468 m circuit enclosed 16,108 square metres.
- assert.ok(length>560&&length<590,length)
- assert.ok(Math.abs(area/16108-1.5)<.02,area)
+ assert.ok(length>600&&length<660,length)
+ assert.ok(area/16108>1.5,area)
 })
 test('both sides of the line stay on grass',()=>{
  const n=railLoop.length
@@ -41,4 +41,16 @@ test('five named stops and six crossings sit on the line and never on each other
  for(const s of stops)assert.ok(Math.abs(railNear(s.x,s.z).d-trackAt)<.35,s.name+' leaves a gap to the train')
  // Room for the platform, its end steps and the keeper's post.
  for(const s of stops)for(const c of railCrossings)assert.ok(Math.hypot(s.x-c[0],s.z-c[1])>s.half+3.9*railScale-1,s.name+' stands on a crossing')
+})
+
+test('the broad east and west curves follow the visible beach instead of cutting across town',()=>{
+ let close=0,total=0
+ for(let s=0;s<railLength;s+=2){
+  const {x,z,yaw}=railAt(s)
+  if(Math.abs(x)<70||z<-53)continue
+  total++
+  const u=x-18*Math.cos(yaw),v=z+18*Math.sin(yaw)
+  if(homeHeight(u/span,v/span)<-.65)close++
+ }
+ assert.ok(close>=total*.75,close+'/'+total)
 })

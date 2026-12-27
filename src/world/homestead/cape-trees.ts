@@ -12,10 +12,10 @@ const planting:readonly (readonly [cape:number,dx:number,dz:number,kind:TrunkKin
 ]
 // The new meadows use the same trunk footprints on either side of the track.
 const headlands:readonly (readonly [number,number,TrunkKind])[]=[
- [-102,3,'birch'],[-105,11,'maple'],[-97,-18,'birch'],[-93,-22,'pine'],[-97,-31,'pine'],
- [-81,17,'birch'],[-84,28,'pine'],[-101,38,'willow'],[-81,-5,'maple'],
- [-83,65,'birch'],[-82,69,'maple'],[-87,-48,'willow'],[-96,-27,'birch'],[-82,9,'pine'],
- [96,4,'birch'],[100,10,'willow'],[120,-2,'maple'],[119,16,'birch'],[90,-19,'pine']
+ [-102,3,'birch'],[-100,10,'maple'],[-97,-18,'birch'],[-93,-22,'pine'],[-86,-25,'pine'],
+ [-81,17,'birch'],[-84,28,'pine'],[-89,29,'willow'],[-81,-5,'maple'],
+ [-81,52,'birch'],[-85,19,'maple'],[-84,-42,'willow'],[-92,-16,'birch'],[-82,9,'pine'],
+ [96,4,'birch'],[100,10,'willow'],[111,-6,'maple'],[110,14,'birch'],[90,-19,'pine']
 ]
 export const capeTrees=[
  ...planting.map(([i,dx,dz,kind])=>({x:capes[i]!.x+dx,z:capes[i]!.z+dz,kind})),
