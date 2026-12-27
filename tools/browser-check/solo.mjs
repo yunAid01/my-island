@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {checkVillageTour} from '../village-tour-check.mjs'
 import {enterIsland} from './fixture.mjs'
 import {soloResidents} from './solo-residents.mjs'
+import {seedBestiary} from './monster-book.mjs'
 import {soloBag} from './solo-bag.mjs'
 import {soloWork} from './solo-work.mjs'
 import {soloVoyage} from './solo-voyage.mjs'
@@ -27,6 +28,7 @@ export async function village(browser,port,width,height){
 export async function alone(browser,port,width,height){
   const {page,errors}=await open(browser,port,width,height)
   await page.waitForSelector('#arrival-art')
+  await seedBestiary(page)
   await page.screenshot({path:'screen-winter-'+width+'.jpg'})
   await enterIsland(page,'-1')
   await page.waitForSelector('#game',{timeout:60000})

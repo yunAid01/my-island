@@ -9,9 +9,9 @@ const palette=[
  ['c6e681','4a8b66','193c37','a9bd77'],['81ead4','367582','172d4b','78adb0'],['ffda8b','bb8055','553b3a','dca467'],
  ['ffd081','976f39','452f2b','c8996d'],['d3c5ff','756496','29243f','a395c7']] as const
 
-type Actor=typeof rows[number]['data'][number]&{root:T.Group,tick:ReturnType<typeof fieldRig>,size:T.Vector3}
+type Actor=typeof rows[number]['data'][number]&{known:boolean,thumb:HTMLCanvasElement,root:T.Group,tick:ReturnType<typeof fieldRig>,size:T.Vector3}
 
-export function openBestiary(){
+export function openBestiary(unlocked:readonly number[]){
  if(document.getElementById('monsterBook'))return
  const modal=document.createElement('dialog')
  modal.id='monsterBook'
@@ -22,6 +22,8 @@ export function openBestiary(){
  modal.append(host)
  const $=(s:string)=>shadow.querySelector<HTMLElement>(s)!
  const nav=$('nav'),list=$('aside'),canvas=$('#view') as HTMLCanvasElement
+ const veil=$('#veil'),outline=$('#veil canvas') as HTMLCanvasElement
+ $('#total').textContent=unlocked.length+' / 64종'
  const {gl,gallery,view,pedestal,top,side,inlay,shade,dispose}=studio(canvas)
  let island=0,index=0,actors:Actor[]=[],current:Actor,spin=false,playing=true
  let yaw=.59,elevation=.279,zoom=1,t=.35,prev=0,loop=0
@@ -31,9 +33,17 @@ export function openBestiary(){
   if(current)gallery.remove(current.root)
   current=actors[index]!;gallery.add(current.root,pedestal)
   list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)))
-  $('h2').textContent=current.name
-  $('#number').textContent=rows[island]!.title+'  /  '+['일반','비행','대형','대장','신규','신규','신규','신규'][index]+'  ·  '+String(island*8+index+1).padStart(2,'0')
-  $('#hp').textContent='♥ '+current.rank.hp
+  const {known,rank,name,key,thumb}=current,title=rows[island]!.title
+  $('h2').textContent=known?name:'미발견'
+  $('#number').textContent=title+'  ·  No. '+String(key+1).padStart(2,'0')
+  $('#hp').textContent=known?'♥ '+rank.hp:actors.filter(a=>a.known).length+' / 8종'
+  canvas.hidden=$('.tools').hidden=$('footer').hidden=!known
+  veil.hidden=known
+  if(!known){
+   const g=outline.getContext('2d')!
+   g.clearRect(0,0,300,211);g.drawImage(thumb,0,0)
+   $('#veil strong').textContent=title+'에서 찾아보세요'
+  }
   yaw=.59;zoom=1;elevation=.279
   resize()
  }
@@ -48,30 +58,40 @@ export function openBestiary(){
   gallery.remove(pedestal)
   gl.setSize(300,211,false)
   list.replaceChildren()
-  actors=row.data.map(({name,rank},j)=>{
+  actors=row.data.map(({name,rank,key},j)=>{
    const root=new T.Group(),tick=fieldRig(root,row.id,rank)
    gallery.add(root);root.position.y=tick(.25,.35)
    const box=new T.Box3().setFromObject(root,true),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3())
    const w=Math.max(size.x*1.16,1.5*size.y+.26*size.z,size.z*1.2)
    view(center,w,w*211/300,.57,.232)
    const thumb=document.createElement('canvas');thumb.width=300;thumb.height=211
-   thumb.getContext('2d')!.drawImage(canvas,0,0)
-   const button=document.createElement('button')
-   button.append(thumb,document.createTextNode(name));button.onclick=()=>select(j)
+   const known=unlocked.includes(key),button=document.createElement('button')
+   const g=thumb.getContext('2d')!
+   g.drawImage(canvas,0,0)
+   if(!known){
+    g.globalCompositeOperation='source-in'
+    g.fillStyle='#132337'
+    g.fillRect(0,0,300,211)
+    button.className='unknown'
+   }
+   button.append(thumb,document.createTextNode(known?name:'No. '+String(key+1).padStart(2,'0')))
+   button.onclick=()=>select(j)
    list.append(button);gallery.remove(root)
-   return {root,name,rank,tick,size}
+   return {root,name,rank,key,tick,size,thumb,known}
   })
-  select(0)
+  select(Math.max(0,actors.findIndex(a=>a.known)))
  }
  for(let j=0;j<rows.length;j++){
   const b=document.createElement('button');b.textContent=rows[j]!.title;b.onclick=()=>open(j);nav.append(b)
  }
  function resize(){
+  if(canvas.hidden)return
   const scale=Math.min(devicePixelRatio,2)
   gl.setSize(Math.round(canvas.clientWidth*scale),Math.round(canvas.clientHeight*scale),false)
  }
  function frame(now:number){
   if(!modal.open)return
+  if(canvas.hidden){loop=requestAnimationFrame(frame);return}
   const dt=Math.min(.04,(now-prev)*.001);prev=now
   if(playing)t+=dt
   if(spin&&!drag)yaw+=dt*.568
@@ -110,7 +130,7 @@ export function openBestiary(){
  document.body.append(modal)
  modal.showModal()
  try{
-  open(0)
+  open(Math.max(0,rows.findIndex(row=>row.data.some(a=>unlocked.includes(a.key)))))
   observer.observe(canvas)
   loop=requestAnimationFrame(frame)
  }catch(error){
