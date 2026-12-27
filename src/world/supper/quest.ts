@@ -4,8 +4,9 @@ import {landmarkEpisodes} from '../landmark-episodes.ts'
 import type {Region} from '../terrain.ts'
 import {supperStories,returnVisits,type Isle} from './stories.ts'
 import {endings,homeScene,lastLine,letters} from './homecoming.ts'
+import {voyage,gates} from './zero-sea.ts'
 
-export type Choices=Partial<Record<Region,0|1>>
+export type Choices=Partial<Record<Region,0|1>>&{chart?:number}
 export type Supper={heard:readonly string[],visited:readonly Region[],choices:Choices}
 export function readChoices(raw:string|null):Choices{
  const choices:Choices={}
@@ -13,6 +14,7 @@ export function readChoices(raw:string|null):Choices{
   const data=JSON.parse(raw??'null')
   if(!data||typeof data!=='object'||Array.isArray(data))return {}
   for(const {id} of notebooks)if(data[id]===0||data[id]===1)choices[id]=data[id]
+  if(Number.isInteger(data.chart)&&data.chart>0&&data.chart<=1+voyage.length+gates.length)choices.chart=data.chart
   if(notebooks.every(({id})=>choices[id]!==undefined)&&(data.home===0||data.home===1))choices.home=data.home
  }catch{}
  return choices
