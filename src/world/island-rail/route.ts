@@ -3,7 +3,7 @@
 export type Spot=readonly [x:number,z:number]
 const bends:readonly Spot[]=[
  [-95,-41],[-100,-31],[-105,-17],[-108,-3],[-109,9],[-107,22],[-103,34],[-98,45],[-90,56],[-79,65],[-67,72],[-55,71],
- [-44,60],[-34,61],[-28,67.5],[-21,74],[-13,80.5],[-3,83],[8,82.6],[19,78.8],[30,75.4],[40,73],[52,71],[65,70],
+ [-44,60],[-34,61],[-28,67.5],[-21,74],[-13,80],[-3,81],[8,77.2],[19,73.5],[30,70.5],[40,70],[52,71],[65,70],
  [78,67],[90,60],[101,49],[111,37],[119,23],[123,10],[124,-3],[121,-16],[116,-29],[110,-40],[100,-50],
  [88,-54],[76,-55],[65,-56],[56,-58],[44,-66],[30,-71],[16,-74],[0,-76],[-16,-75],[-32,-70],[-48,-64],[-62,-60],[-75,-54.5],[-87,-49.75]
 ]
@@ -21,7 +21,7 @@ const curve:readonly Spot[]=(()=>{
 })()
 // A platform needs a straight edge. The curve is eased onto its own tangent
 // in front of every stop, and is back on the old line two coaches further on.
-const rests=([[-81,64],[90,59],[-86,-49],[95,-51],[18.7,79]] as const).map(([x,z])=>{
+const rests=([[-81,64],[90,59],[-86,-49],[95,-51],[17.3,74]] as const).map(([x,z])=>{
  let i=0
  curve.forEach(([a,b],k)=>{if(Math.hypot(a-x,b-z)<Math.hypot(curve[i]![0]-x,curve[i]![1]-z))i=k})
  return i
@@ -50,6 +50,6 @@ export const railLoop:readonly Spot[]=(()=>{
 export type StopId='sunset'|'breakfast'|'lantern'|'sparkle'|'gather'
 export const railStops:readonly {id:StopId,name:string,at:Spot}[]=[
  {id:'sunset',name:'노을멍역',at:[-81,64]},{id:'breakfast',name:'아침먹고역',at:[90,59]},
- {id:'lantern',name:'깜깜끝역',at:[-86,-49]},{id:'sparkle',name:'반짝돌역',at:[95,-51]},{id:'gather',name:'다모여역',at:[18.7,79]}
+ {id:'lantern',name:'깜깜끝역',at:[-86,-49]},{id:'sparkle',name:'반짝돌역',at:[95,-51]},{id:'gather',name:'다모여역',at:[17.3,74]}
 ]
-export const railCrossings:readonly Spot[]=[[-98.144,43.143],[107.69,40.821],[-99.975,-31.489],[112.462,-35.233],[0.102,82.081],[-25.146,70.146]]
+export const railCrossings:readonly Spot[]=[[-98.144,43.143],[107.69,40.821],[-99.975,-31.489],[112.462,-35.233],[-.138,78.517],[-24.987,70.065]]
