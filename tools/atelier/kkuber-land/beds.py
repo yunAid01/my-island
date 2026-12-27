@@ -7,6 +7,7 @@ from shapely.geometry import Point, Polygon
 from form import Kit
 from props import blob
 from terrain import picture
+from tone import picture as settle_map
 
 
 def parts(shape):
@@ -75,7 +76,7 @@ class Garden:
         tone = 1 + rng.normal(0, .025, (im.height, im.width)) + (np.asarray(cloud) / 255 - .5) * .16
         path = park.out / f'{name}.jpg'; Image.fromarray(np.uint8(np.clip(np.asarray(im) * tone[..., None], 0, 255))).save(path, quality=86)
         x0, y0, x1, y1 = self.box; k = Kit(); k.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], 'stone'); k.walls([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z - 1.6, z, 'stone')
-        o = k.bake('campus-' + name + '-plate'); o.data.materials.append(picture(name + '-map', path)); o.data.polygons[0].material_index = 1
+        settle_map(path); o = k.bake('campus-' + name + '-plate'); o.data.materials.append(picture(name + '-map', path)); o.data.polygons[0].material_index = 1
         uv = (o.data.uv_layers.get('UVMap') or o.data.uv_layers.new(name='UVMap')).data
         for i, c in zip(o.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))): uv[i].uv = c
         for kind, x, y, h, size, turn in self.clumps: park.put(park.clump(kind), x, y, h, turn, size)

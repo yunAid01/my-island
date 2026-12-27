@@ -13,11 +13,19 @@ def timbering(k, f, u0, u1, z0, z1, mat='half-timber', bay=1.9, cross=True):
         for i in range(0, n, 2): beam(k, p(u0 + i * w, z0), p(u0 + (i + 1) * w, z1), .1, .18, mat)
 
 
+def casing(k, f, a, b, z0, z1, mat, wide=.12, out=.13):
+    """Surround standing proud of the wall, so the glass sits in real shade. The sill reaches a little further."""
+    p = lambda u, d, z: (*f.at(u, -d), z); A, B, C, D = a - wide, b + wide, z0 - wide, z1 + wide
+    for q in ((A, a, C, D), (b, B, C, D), (a, b, z1, D), (a, b, C, z0)): k.face([p(q[0], out, q[2]), p(q[1], out, q[2]), p(q[1], out, q[3]), p(q[0], out, q[3])], mat)
+    for q in ([p(A, 0, D), p(A, 0, C), p(A, out, C), p(A, out, D)], [p(B, out, D), p(B, out, C), p(B, 0, C), p(B, 0, D)], [p(A, out, D), p(B, out, D), p(B, 0, D), p(A, 0, D)],
+              [p(a, out, z0), p(a, 0, z0), p(a, 0, z1), p(a, out, z1)], [p(b, 0, z0), p(b, out, z0), p(b, out, z1), p(b, 0, z1)], [p(a, 0, z1), p(b, 0, z1), p(b, out, z1), p(a, out, z1)], [p(a, out, z0), p(b, out, z0), p(b, 0, z0), p(a, 0, z0)]): k.face(q, mat)
+
+
 def windows(k, f, u0, u1, z, h, share=.5, bay=2.4, glass='glass', trim='ivory', box=None):
     n = max(1, round((u1 - u0) / bay)); w = (u1 - u0) / n
     for i in range(n):
         a = u0 + (i + .5 - share / 2) * w; b = a + w * share
-        panel(k, f, a - .12, b + .12, z - .12, z + h + .12, trim, .05); panel(k, f, a, b, z, z + h, glass, .07); panel(k, f, (a + b) / 2 - .04, (a + b) / 2 + .04, z, z + h, trim, .09)
+        panel(k, f, a, b, z, z + h, glass, .015); casing(k, f, a, b, z, z + h, trim); panel(k, f, (a + b) / 2 - .04, (a + b) / 2 + .04, z, z + h, trim, .05)
         if box: x, y = f.at((a + b) / 2, -.25); k.box(x, y, z - .35, w * share + .2, .35, .28, box, f.turn)
 
 

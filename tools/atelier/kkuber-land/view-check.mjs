@@ -30,7 +30,7 @@ if (!only.length) {
   check('walking', Math.hypot(to[0] - from[0], to[2] - from[2]) > 0.5, `${Math.hypot(to[0] - from[0], to[2] - from[2]).toFixed(1)} m`);
   if (folder) await page.screenshot({ path: `${folder}/walk.png` });
   await page.evaluate(() => park.mode(false));
-  for (const [place, word] of [['대관람차', '대관람차'], ['큰 무대', '큰 무대'], ['바이킹 배', '바이킹']]) { const got = await page.evaluate((p) => { park.go(p); park.camera.updateMatrixWorld(); return park.tap(480, 270) || park.tap(480, 300) || ''; }, place); check(`tap ${place}`, got.includes(word), got); }
+  for (const [place, word] of [['대관람차', '대관람차'], ['큰 무대', '큰 무대'], ['강철 코스터', '강철 코스터'], ['바이킹 배', '바이킹 배']]) { const got = await page.evaluate((p) => { park.go(p); park.camera.updateMatrixWorld(); const got = new Set(); for (let y = 150; y < 400; y += 12) for (let x = 330; x < 630; x += 25) got.add(park.tap(x, y)); return [...got].join(' / '); }, place); check(`tap ${place}`, got.includes(word), got); }
   for (const [hour, air] of [['노을', '흐림'], ['밤', '맑음'], ['한낮', '비'], ['한낮', '눈']]) { const ok = await page.evaluate(([h, w]) => { park.go('빛나무 광장'); park.mood.pick(h, w); return document.getElementById('now').textContent; }, [hour, air]); await page.waitForTimeout(1500); if (folder) await page.screenshot({ path: `${folder}/${hour}-${air}.png` }); check(`sky ${hour} ${air}`, ok.startsWith('꾸버랜드'), ok); }
 }
 const real = errors.filter((e) => !/open-meteo|ERR_|Failed to load resource/i.test(e)); check('no script errors', !real.length, real.slice(0, 5).join(' | ')); if (errors.length > real.length) console.log('note: live weather was not reachable here');

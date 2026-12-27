@@ -6,7 +6,7 @@ from form import Kit, beam, dome, lathe, tube
 
 def horse(coat, saddle):
     """Galloping horse on a brass pole; nose towards +x, origin at the pole foot."""
-    k = Kit(); tube(k, [(0, 0, 0), (0, 0, 3.3)], .045, 'gold', 6)
+    k = Kit(); tube(k, [(0, 0, 0), (0, 0, 4.33)], .055, 'gold', 6)
     tube(k, [(-.62, 0, 1.22), (-.35, 0, 1.28), (.15, 0, 1.24), (.5, 0, 1.32)], .24, coat, 8); lathe(k, -.62, 0, 1.0, [(0, 0), (.2, .06), (.24, .24), (.16, .42), (0, .46)], coat, 8)
     tube(k, [(.42, 0, 1.3), (.66, 0, 1.68), (.78, 0, 1.92)], .15, coat, 7); beam(k, (.72, 0, 1.95), (1.12, 0, 1.76), .17, .2, coat, True)
     for y in (-.06, .06): beam(k, (.74, y, 2.0), (.74, y, 2.18), .05, .06, coat, True)
@@ -48,5 +48,5 @@ def grand(park):
     looks = [horse(*c).bake('horse-' + str(i)) for i, c in enumerate((('ivory', 'rose'), ('cream', 'royal'), ('giraffe-spot', 'gold'), ('grey-hide', 'wine')))]
     for d, n in ((10.2, 20), (8, 16), (5.8, 12)):
         for i in range(n):
-            a = i / n * math.tau + d; o = park.put(looks[(i + int(d)) % 4], x + d * math.cos(a), y + d * math.sin(a), z + .6 + .25 * math.sin(a * 3), a - math.pi / 2, 1.05); o['round'] = 'carousel'
+            a = i / n * math.tau + d; o = park.put(looks[(i + int(d)) % 4], x + d * math.cos(a), y + d * math.sin(a), z + .6 + .25 * math.sin(a * 3), a - math.pi / 2, .8); o['round'] = 'carousel'
     park.rides.append({'name': 'carousel', 'at': [x, y, z], 'speed': -.32})

@@ -21,10 +21,13 @@ def merlons(k, ring, z, w=.7, h=.7, mat='ivory', d=.35):
         for i in range(n): x, y = f.at(f.long * (i + .5) / n, d / 2); k.box(x, y, z, w, d, h, mat, f.turn)
 
 
-def arch(k, f, u, w, z, h, mat, out=.06, frame=None, n=8):
+def arch(k, f, u, w, z, h, mat, out=.06, frame=None, n=7):
     """Round-headed opening laid on a wall."""
     r = w / 2; pts = [(u - r, z), (u + r, z)] + [(u + r * math.cos(t), z + h - r + r * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)]
-    if frame: k.face([(*f.at(u + (a - u) * 1.22, -out + .02), z + (b - z) * 1.08) for a, b in pts], frame)
+    if frame:                                          # raised ring with a real inner edge; the opening lies behind it
+        big = [(u + (a - u) * 1.22, z + (b - z) * 1.08) for a, b in pts]; o = out + .1; P = lambda q, d: (*f.at(q[0], -d), q[1]); m = len(pts)
+        for i in range(1, m):
+            j = (i + 1) % m; k.face([P(big[i], o), P(big[j], o), P(pts[j], o), P(pts[i], o)], frame); k.face([P(pts[i], o), P(pts[j], o), P(pts[j], out), P(pts[i], out)], frame); k.face([P(big[i], -.6), P(big[j], -.6), P(big[j], o), P(big[i], o)], frame)
     k.face([(*f.at(a, -out), b) for a, b in pts], mat)
 
 

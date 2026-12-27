@@ -12,7 +12,7 @@ from parkland import ROSE, SEASON
 from sleds import SLOPES
 
 trees.LEAVES['foliage-dawn'] = ((0x4f7a34, 0x76a348, 0x9cc162), 34, True)
-tone.foliage(trees.LEAVES)
+tone.settle_leaves()
 PLAY, POOLS = Polygon([(-216, 62), (-150, 66), (-146, 0), (-175, -24), (-240, -34), (-238, 8), (-214, 30)]), Polygon([(-160, 360), (-90, 370), (-70, 300), (-150, 290)])
 STOCK = {'oak': (1, 2), 'deep': (3,), 'ginkgo': (4,), 'cherry': (5,), 'pine': (6,), 'wood': (1, 2), 'wooddeep': (3, 4), 'woodpine': (5, 6), 'shrub': (1, 2), 'tuft': (1,)}
 

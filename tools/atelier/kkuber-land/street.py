@@ -90,7 +90,7 @@ def gate(k, park):
     """Entrance arch between two striped poles, turnstile wall, ticket booths and the curved canopy outside."""
     ring, z = park.building(215, 165); ring = ccw([tuple(p) for p in ring]); k.prism(ring, z - 2, z + 4.2, 'cream', 'ivory'); band(k, ring, z + 4.2, .5, .5, 'gold')
     f = Frame((234, 142), (198, 202)); g = lambda u: f.at(u, -1.2)
-    for i in range(9): arch(k, Frame(f.at(4 + i * 7, -2.4), f.at(9 + i * 7, -2.4)), 2.5, 3.6, z, 3.7, 'glass-dark' if i % 3 else 'royal', .1, 'sky')
+    for i in range(1, 9): arch(k, Frame(f.at(4 + i * 7, -2.28), f.at(9 + i * 7, -2.28)), 2.5, 3.6, z, 3.7, 'glass-dark' if i % 3 else 'royal', .1, 'sky')
     for u in (20, 50): lathe(k, *g(u), z, [(3, 0), (3, 8), (3.6, 8.6), (3.6, 9.4)], ['cream', 'gold', 'ivory'], 16); finial(k, *g(u), dome(k, *g(u), z + 9.4, 3.2, 3.4, 'cyan', 18, 6, .1), .9)
     pts = [(*f.at(35 + 15 * math.cos(t), -1.2), z + 7 + 5.5 * math.sin(t)) for t in np.linspace(0, math.pi, 17)]; tube(k, pts, .8, 'rose', 8); tube(k, [(x, y, h + 1.2) for x, y, h in pts], .35, 'gold', 6)
     for i, p in enumerate(pts[1:-1]): lathe(k, p[0], p[1], p[2] + 1.5, [(0, 0), (.42, .4), (0, .8)], ('yellow', 'bulb', 'sky')[i % 3], 8)

@@ -96,10 +96,10 @@ def fit(data, land):
         for (x, y), (u, v) in zip(pts, side):
             tries = sorted((abs(s) * .15 - min(half + .3, clear(x + u * s, y + v * s)), s) for s in np.arange(-3, 3.1, .5)); move.append(tries[0][1])
         for _ in range(3): move = [(move[max(0, i - 1)] + 2 * move[i] + move[min(n, i + 1)]) / 4 for i in range(n + 1)]
-        new = [(x + u * s, y + v * s) for (x, y), (u, v), s in zip(pts, side, move)]; room = [min(half, clear(*p) - .5) for p in new]
+        new = [(x + u * s, y + v * s) for (x, y), (u, v), s in zip(pts, side, move)]; room = [min(half, clear(*p) - .7) for p in new]
         for _ in range(2): room = [min(room[i], (room[max(0, i - 1)] + room[min(n, i + 1)]) / 2 + .35) for i in range(n + 1)]
         for i in range(n):
-            r = min(room[i], room[i + 1], clear((new[i][0] + new[i + 1][0]) / 2, (new[i][1] + new[i + 1][1]) / 2) - .5)
+            r = min(room[i], room[i + 1], clear((new[i][0] + new[i + 1][0]) / 2, (new[i][1] + new[i + 1][1]) / 2) - .7)
             if r < .7: continue
             if out and out[-1].get('at') == id(w) and out[-1]['line'][-1] == list(new[i]) and abs(out[-1]['wide'] - 2 * r) < .05: out[-1]['line'].append(list(new[i + 1]))
             else: out.append({**w, 'line': [list(new[i]), list(new[i + 1])], 'wide': 2 * r, 'at': id(w)})
