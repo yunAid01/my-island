@@ -124,7 +124,7 @@ export function retailPriceSign(kind:'cafe'|'furniture'){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96
  const c=canvas.getContext('2d')!
  c.fillStyle='#65412f';c.fillRect(0,0,512,96);c.fillStyle='#fff1cb';c.fillRect(7,7,498,82)
- c.fillStyle='#60432b';c.font='bold 36px sans-serif';c.textAlign='center';c.textBaseline='middle'
+ c.fillStyle='#60432b';c.font='bold 36px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle'
  if(kind==='cafe')c.fillText('차 '+price.tea+'  ·  쿠키 '+price.cookie+' 마일',256,48)
  else for(let i=0;i<3;i++)c.fillText(furnishings[i]!.price+' 마일',85+171*i,48)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace

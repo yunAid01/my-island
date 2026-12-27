@@ -186,7 +186,7 @@ function sign(root:T.Group){
  canvas.width=768;canvas.height=152
  const ctx=canvas.getContext('2d')!
  ctx.fillStyle='#82432b'
- ctx.font='900 104px system-ui,sans-serif'
+ ctx.font='900 104px Jua,system-ui,sans-serif'
  ctx.textAlign='center';ctx.textBaseline='middle'
  ctx.fillText('복슬이 유치원',384,77,710)
  const map=new T.CanvasTexture(canvas)

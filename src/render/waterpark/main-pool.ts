@@ -7,7 +7,7 @@ export function gateSign(root:T.Group){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
  const c=canvas.getContext('2d');if(!c)return
  c.fillStyle='#fff3d8';c.fillRect(0,0,512,128);c.strokeStyle='#287f7d';c.lineWidth=12;c.strokeRect(5,5,502,118)
- c.fillStyle='#275f63';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('파도 워터파크',256,66)
+ c.fillStyle='#275f63';c.font='bold 58px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('파도 워터파크',256,66)
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
  const m=new T.Mesh(new T.PlaneGeometry(2.36,.59),new T.MeshBasicMaterial({map:tex}))
  m.position.set(-10.43,deck.y+2.68,(gate.back+gate.front)/2);m.rotation.y=Math.PI/2;root.add(m)

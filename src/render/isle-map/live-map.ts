@@ -69,7 +69,7 @@ export function pocketMap(ctx:Options,show:()=>void){
   const {x,z}=projection(id,town)
   const points=pins.map(({role,point})=>({role,u:x(point.x)*.4,v:z(point.z)*.4}))
   const labels:{u:number,v:number}[]=[]
-  c.textAlign='center';c.textBaseline='middle';c.font='900 14px system-ui,sans-serif';c.lineCap='round'
+  c.textAlign='center';c.textBaseline='middle';c.font='900 14px Jua,system-ui,sans-serif';c.lineCap='round'
   // Fan out initials and connect each to the exact dot, even when all four
   // players are standing on the same pier or tea-table side of the plaza.
   points.forEach(({u,v,role},i)=>{

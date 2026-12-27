@@ -4,7 +4,7 @@ import {once} from 'node:events'
 import {mkdir} from 'node:fs/promises'
 import {browserFixture,enterIsland} from './browser-check/fixture.mjs'
 
-const out='.local-only/kkutendo-v2'
+const out='.local-only/kkutendo-jua'
 await mkdir(out,{recursive:true})
 const fixture=browserFixture(0)
 await once(fixture.server,'listening')
@@ -21,10 +21,12 @@ try{
   const snap=async(name,selector)=>{
    await page.waitForSelector(selector)
    await page.waitForTimeout(430)
-   assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2),selector)
+   assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2&&getComputedStyle(el).fontFamily.startsWith('Jua')),selector)
    await page.screenshot({path:out+'/'+name+'-'+width+'.jpg',quality:92})
   }
   await page.goto(url)
+  assert.ok(await page.evaluate(async()=> (await document.fonts.load('16px Jua','꾸텐도')).length===1))
+  await snap('arrival','#arrival')
   await enterIsland(page,'-1')
   await page.waitForSelector('#game:visible',{timeout:120000})
   await press('#hudMore')

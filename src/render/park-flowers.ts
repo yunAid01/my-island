@@ -12,7 +12,7 @@ function sign(){
   const c=document.createElement('canvas');c.width=384;c.height=110
   const g=c.getContext('2d')!
   g.fillStyle='#fff4dc';g.fillRect(0,0,384,110);g.strokeStyle='#e2384c';g.lineWidth=8;g.strokeRect(5,5,374,100)
-  g.fillStyle='#7a3f8c';g.textAlign='center';g.textBaseline='middle';g.font='bold 52px sans-serif';g.fillText('꽃 축제',192,57)
+  g.fillStyle='#7a3f8c';g.textAlign='center';g.textBaseline='middle';g.font='bold 52px Jua,sans-serif';g.fillText('꽃 축제',192,57)
   signTexture=new T.CanvasTexture(c);signTexture.colorSpace=T.SRGBColorSpace
  }
  return new T.Mesh(new T.PlaneGeometry(1.9,.55),new T.MeshBasicMaterial({map:signTexture,toneMapped:false}))

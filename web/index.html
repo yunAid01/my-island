@@ -517,9 +517,12 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 @keyframes kt-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#kkutendo .kt-logo,#kkutendo .kt-sub{animation:none}}
 </style><style>
+/*Jua-OFL.txt*/
+@font-face{font-family:Jua;src:url("Jua-Regular.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:where(body,body *,body *::before,body *::after,input::placeholder){font-family:var(--island-font)!important;font-synthesis:none}
 /* One paper list for the landing screen and in-game choices. Keep the
    platform's focus, type-ahead, disabled choices and selection behaviour. */
-:root{--brush:radial-gradient(ellipse 54% 15% at 50% 78%,#ffda66 80%,transparent 85%);--island-font:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+:root{--brush:radial-gradient(ellipse 54% 15% at 50% 78%,#ffda66 80%,transparent 85%);--island-font:Jua,ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 select:not([multiple]){font-family:var(--island-font);accent-color:#1f7664;min-height:44px;max-width:100%;cursor:pointer}
 select:focus-visible,summary:focus-visible{outline:3px solid #d6863c;outline-offset:1px}
 @supports (appearance:base-select){
