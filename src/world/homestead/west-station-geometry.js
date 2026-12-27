@@ -26,10 +26,12 @@ export function westStationReserved(x,z,margin=0){
   return Math.hypot(x-a-t*dx,z-c-t*dz)<=1.5+margin
  })
 }
+// The same clearance applies to the centre of a new placement and a saved one.
+export const westStationPlacementReserved=(x,z)=>westStationReserved(x,z,2)
 // Report positions and indices only; do not mutate or migrate any holdings.
 // A clear single profile does not authorize the move in a shared world.
 export function westStationConflicts(s){
- const decor=(s.decor??[]).flatMap((item,i)=>item.length===4&&westStationReserved(item[1],item[2],2)?[{i,x:item[1],z:item[2]}]:[])
- const plots=(s.freePlots??[]).filter(p=>p.region==='home'&&westStationReserved(p.x,p.z,2)).map(({x,z})=>({x,z}))
+ const decor=(s.decor??[]).flatMap((item,i)=>item.length===4&&westStationPlacementReserved(item[1],item[2])?[{i,x:item[1],z:item[2]}]:[])
+ const plots=(s.freePlots??[]).filter(p=>p.region==='home'&&westStationPlacementReserved(p.x,p.z)).map(({x,z})=>({x,z}))
  return {decor,plots}
 }

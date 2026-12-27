@@ -91,7 +91,7 @@ export function snackMotion(body:T.Group,head:T.Group,sleeves:T.MeshStandardMate
   reaction(t)
   if(host)mouth.set(0,-.217,.544)
   else mouth.set(0,-.19,.61)
-  mouth.applyQuaternion(head.quaternion).add(head.position)
+  mouth.multiply(head.scale).applyQuaternion(head.quaternion).add(head.position)
   if(kind==='popcorn'){
    const piece=food.getObjectByName('popcorn-kernel')!
    food.position.set(-.172+.027*chew,.395+.26*show,.333+.193*show)
