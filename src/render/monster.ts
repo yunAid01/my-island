@@ -27,7 +27,7 @@ export function monster(model:T.Group,id:Region,variant:number,tempo=1,tier?:Ret
  const rock=stone(kind),drake=dragon(kind),ray=kind==='ray',whale=kind==='whale'
  const insect=kind==='glass'||kind==='wasp',frog=kind==='frog',swim=finned(kind)
  const [height,neck,snout,scale]=frames[kind]
- const rough=rock?.88:swim||frog||plated(kind)?.54:id==='ice'?.63:furred(kind)?.94:.72
+ const rough=rock?.88:swim||frog||plated(kind)?.57:id==='ice'?.69:furred(kind)?.94:.76
  const body=group(model)
  body.name='monster-body'
  const profile=kind==='spring'?'hare':kind==='finch'?'maple':kind

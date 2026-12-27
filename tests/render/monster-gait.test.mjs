@@ -28,3 +28,15 @@ test('the whale glides on its fins and the scarab has a third pair of legs',()=>
  monster(beetle,'desert',2)(.2,0)
  assert.equal(beetle.children.filter(c=>c.name==='monster-tarsus').length,6)
 })
+
+test('the surface grain follows the skin while glass eyes keep a clear reflection',()=>{
+ const root=new Group(),other=new Group()
+ monster(root,'ice',2)
+ monster(other,'ice',2)
+ const skin=root.getObjectByName('torso'),eyes=root.getObjectByName('monster-eyes')
+ assert.equal(skin.geometry.attributes.uv.count,skin.geometry.attributes.position.count)
+ assert.ok(skin.material.map?.isDataTexture)
+ assert.equal(skin.material.map,other.getObjectByName('monster-mask').material.map)
+ assert.equal(eyes.material.map,null)
+ assert.ok(eyes.material.roughness<skin.material.roughness)
+})

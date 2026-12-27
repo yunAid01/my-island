@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {surfaceGrain} from './monster-grain.ts'
 import {byteView,readUint16Array,unpackSignedBytes} from './binary-mesh.ts'
 import {decodeMonster} from './monster-binary.ts'
 import {moulds} from './monster-data.ts'
@@ -109,6 +110,7 @@ export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>
   paint=new T.MeshStandardMaterial({vertexColors:true,roughness,side:T.DoubleSide})
   paints.set(roughness,paint)
  }
+ if(roughness>.4&&!geo.hasAttribute('uv'))paint.map=surfaceGrain(geo,roughness)
  const m=new T.Mesh(geo,paint)
  m.castShadow=m.receiveShadow=true
  m.name='monster-'+name

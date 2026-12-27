@@ -45,9 +45,9 @@ export function armour(p:Sculpture,[b,c,a,d,l]:Species,air:boolean){
  if(b==='grove'||b==='moss'){
   for(let j=0;j<11;j++){
    const t=j*2.4,x=Math.sin(t),z=Math.cos(t)
-   const h=b==='grove'?.63:.39
+   const h=b==='grove'?.78:.39
    if(b==='grove')p.stroke(j%2?c:d,[[x*.415,-.371,z*.39,.072],[x*.306,.19,z*.296,.082],[x*.37,.51,z*.31,.012]])
-   vane(p,j%2?0x378458:a,j%3?0xced753:0x9cd56c,[0,h,-.081],[x*.67,h-.16,z*.58-.119],.153,.154,true)
+   vane(p,j%2?0x378458:a,j%3?0xced753:0x9cd56c,[0,h-.298,-.081],[x*(b==='grove'?.86:.68),h-.16,z*.58-.119],.153,.262,true)
   }
  }else if(b==='acorn'||b==='briar'||b==='burr'||b==='puffer'||b==='reef'){
   const large=b==='briar'||b==='reef',fish=finned(b)
@@ -60,9 +60,10 @@ export function armour(p:Sculpture,[b,c,a,d,l]:Species,air:boolean){
    p.stroke(col,[[x*r*.79,y*r*.643,z*r*.69-.125,.094],
     [x*r,y*r*.84,z*r-.15,.084],[x*(r+len),y*(r*.89+len),z*(r+len)-.236,.001]],fish?ivory:j%3?a:0xe3cc7b,5)
   }
+  if(b==='briar')for(const s of sides)for(let j=0;j<3;j++)vane(p,j?0x67824a:l,a,[.16*s,.381,-.057],[s*(.5-.057*j),.62+j*.073,-.14*j],.089)
   if(!fish)for(const s of sides)p.stroke(d,[[s*.179,.183,.22,.069],[s*.31,.421,.242,.058],[s*.37,.55,.24,.002]],a)
  }else if(b==='whale'){
-  vane(p,d,l,[0,.214,-.241],[0,.531,-.617],.15,.026)
+  p.part('plume',d,0,.265,-.314,.059,.267,.136,0,-.72)
   for(const s of sides)for(let i=0;i<7;i++){
    const t=.16*i
    p.part('bead',l,s*(.453-.032*i),.092+.044*Math.sin(7*t),.076-.63*t,.028,.026,.031)

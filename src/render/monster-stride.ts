@@ -18,7 +18,7 @@ function sole(p:Sculpture,[b,c,a,d]:Species){
   const r=quadruped(b)?.087:dragon(b)?.13:.115
   const length=hare(b)?.24:r*1.32
   p.part('claw',dragon(b)?d:c,0,r*.79,.024,r,r*.79,length)
-  for(const j of [-1,0,1])p.part('claw',ivory,j*r*.57,r*.47,length,r*.39,r*.45,r*.6)
+  for(const j of [-1,0,1])p.part('bead',ivory,j*r*.57,r*.47,length,r*.39,r*.45,r*.6)
  }
 }
 

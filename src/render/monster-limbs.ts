@@ -25,7 +25,7 @@ export function fist(p:Sculpture,s:number,[b,c,a,d,l]:Species){
   vane(p,a,ivory,[0,.026,.035],[s*.445,.081,.086],.128)
  }else{
   p.stroke(c,[[0,.076,0,.082],[s*.069,-.119,.118,.088],[s*.033,-.2,.262,.069]],dragon(b)?d:ivory,9)
-  p.part('claw',dragon(b)?d:ivory,s*.033,-.194,.239,.081,.079,.093)
+  p.part('bead',dragon(b)?d:ivory,s*.033,-.194,.239,.081,.079,.093)
   if(dragon(b))for(const j of [-1,0,1])p.part('crystal',ivory,s*.033+.046*j,-.209,.291,.031,.082,.033,0,1.76)
  }
 }
@@ -48,7 +48,7 @@ export function tail(p:Sculpture,[b,c,a,d,l]:Species){
   for(const j of b==='fennec'?[.63]:[-1,-.57,0,.57,1]){
    const h=.994-.42*Math.abs(j)
    p.stroke(c,[[0,.03,0,.104],[j*.381,.061,-.289,.133],[j*.732,.236,-.657,.151],[j*.946,h*.718,-.809,.139],
-    [j*.921,h,-.686,.073],[j*.868,h+.114,-.519,.002]],b==='vixen'?Math.abs(j)===1?d:a:ivory,10)
+    [j*.933,h,-.731,.068],[j*.879,h+.146,-.585,.001]],b==='vixen'?Math.abs(j)===1?d:a:ivory,10)
   }
  }else if(b==='whale'||b==='puffer'||b==='reef'){
   const w=b==='whale'?.633:.317
@@ -56,7 +56,7 @@ export function tail(p:Sculpture,[b,c,a,d,l]:Species){
   if(b!=='whale')for(const s of sides)for(let j=0;j<3;j++)vane(p,c,j?a:l,[0,.213,-.454],[w*s*(1-.193*j),.347+j*.026,-.924+j*.112],.128,.057,true)
  }else if(hare(b))p.part('cheeks',ivory,0,.034,-.154,.169,.156,.195)
  else if(hoof(b))p.stroke(d,[[0,.029,.073,.081],[0,.13,-.113,.061],[0,.154,-.289,.071],[0,.084,-.399,.002]],ivory)
- else if(stone(b)||plated(b))p.part('rock',d,0,.053,-.078,.209,.175,.161)
+ else if(stone(b)||plated(b))p.part('rock',d,0,.053,.039,.209,.175,.161)
  else for(const s of sides)vane(p,c,a,[0,.04,.034],[s*.167,.228,-.282],.104,.048,true)
 }
 

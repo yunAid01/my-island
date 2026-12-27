@@ -10,16 +10,16 @@ const visor=(b:Breed)=>stone(b)||plated(b)||wooden(b)
 const bug=(b:Breed)=>b==='glass'||b==='wasp'||b==='moth'
 export function gaze(p:Sculpture,[b,,,d,l]:Species){
  const owl=b==='owl',frog=b==='frog',fierce=dragon(b)||b==='vixen'||hoof(b)||b==='bat'
- const w=bug(b)?.126:owl?.111:frog?.104:finned(b)?.053:visor(b)?.069:.078
- const h=bug(b)?.145:owl?.12:frog?.071:fierce?.052:.084
+ const w=bug(b)?.115:owl?.109:frog?.091:finned(b)?.064:visor(b)?.071:.072
+ const h=bug(b)?.145:owl?.12:frog?.088:visor(b)?.048:fierce?.061:.082
  for(const s of sides){
   const x=s*(frog?.293:owl?.196:bug(b)?.212:finned(b)?.316:b==='ray'?.381:.181)
-  const z=frog?.282:visor(b)?.363:finned(b)?.321:b==='ray'?.19:bug(b)?.242:.303
-  const slant=(fierce?.43:visor(b)?.24:0)*s
-  p.part('bead',ink,x,0,z,w*1.23,h*1.29,.061,slant,0,s*.33)
-  p.part('bead',l,x,0,z+.037,w,h,.048,slant,0,s*.33)
-  if(!visor(b))p.part('bead',bug(b)?d:ink,x-.008*s,.002,z+.054,w*(frog?.95:fierce?.48:.72),h*(frog?.31:.89),.038,slant,0,s*.33)
-  p.part('bead',white,x-.019,.024,z+.087,.018,.021,.007)
+  const z=frog?.293:visor(b)?.356:finned(b)?.309:b==='ray'?.223:bug(b)?.293:.294
+  const slant=(fierce?.28:visor(b)?.37:0)*s
+  p.part('bead',ink,x,0,z,w*1.23,h*1.28,.041,slant,0,s*.33)
+  p.part('bead',l,x,0,z+.023,w,h,.031,slant,0,s*.33)
+  if(!visor(b))p.part('bead',bug(b)?d:ink,x-.008*s,.002,z+.04,w*(frog?.91:fierce?.68:.76),h*(frog?.41:.89),.027,slant,0,s*.33)
+  p.part('bead',white,x-.019,.024,z+(visor(b)?.052:.065),.018,.019,.007)
  }
 }
 
@@ -61,11 +61,14 @@ export function mask(p:Sculpture,entry:Species){
   const h=frog?.21:b==='whale'?.31:.351
   hide(p,[[-.41,0,0,0],[-.18,.482,-h,h],[.083,.51,-h,h],[.294,.388,-h*.79,h*.71],[.429,.24,-.139,.13],[.48,0,-.074,-.074]],c,ivory,.86)
   for(const s of sides){
-   if(frog)p.part('bead',c,.293*s,.154,.178,.173,.19,.142)
-   p.stroke(ink,[[0,-.067,.486,.013],[.21*s,-.099,.442,.014],[.375*s,-.063,.306,.01],[.456*s,-.011,.162,.002]])
+   if(frog)p.part('bead',c,.293*s,.154,.178,.167,.177,.142)
+   p.stroke(ink,[[0,-.067,.486,.009],[.21*s,-.08,.442,.011],[.375*s,-.074,.306,.009],[.456*s,-.029,.162,.002]])
    for(let j=0;j<3;j++)p.part('bead',frog?d:l,(.394-.05*j)*s,.151+.019*j,.237+.039*j,.029,.026,.029)
   }
-  if(fish&&b!=='whale')p.part('claw',a,0,-.056,.448,.11,.056,.074)
+  if(fish&&b!=='whale'){
+   p.part('bead',a,0,-.05,.473,.114,.078,.046)
+   p.part('bead',ink,0,-.047,.514,.061,.032,.013)
+  }
   return
  }
  const h=bug(b)?.224:bird?.335:.309,w=hoof(b)?.345:.412
@@ -82,10 +85,11 @@ export function mask(p:Sculpture,entry:Species){
   p.part('bead',d,0,-.05,.732,.082,.061,.026)
  }else if(!bug(b)){
   const long=dragon(b)||hoof(b)||fox,z=dragon(b)?.59:long?.531:.423
-  const col=dragon(b)?a:hoof(b)?d:ivory
+  const col=dragon(b)?a:hoof(b)&&b!=='frost'?d:ivory
   hide(p,[[.134,0,0,0],[.247,.213,-.251,.014],[z-.071,.164,-.216,-.006],[z,.104,-.164,-.049],[z+.014,0,-.106,-.106]],col,ivory,.72)
-  if(!dragon(b))p.part('claw',ink,0,-.056,z,.076,.04,.048)
+  if(!dragon(b))p.part('claw',ink,0,-.056,z,hare(b)?.046:.068,.032,.04)
   for(const s of sides){
+   if(hoof(b)||fox||b==='hazel')vane(p,b==='vixen'||b==='hazel'?d:ivory,ivory,[s*.092,.075,.337],[s*.33,.149,.16],.029,.025)
    if(dragon(b)){
     p.part('bead',d,.086*s,-.053,z-.019,.029,.018,.018)
     p.part('crystal',ivory,.136*s,-.189,z-.039,.03,.063,.034,Math.PI)
