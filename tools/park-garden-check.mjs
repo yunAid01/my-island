@@ -26,7 +26,7 @@ try{
    await page.goto(base);await page.fill('#pass','qa-only')
    await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
    await page.waitForSelector('#game:visible',{timeout:120000})
-   await page.click('#play');await page.click('#visitPark')
+   await page.click('#play');await page.click('[data-play-page=outings]');await page.click('#visitPark')
    await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
    await buyParkPass(page)
    await page.click('[data-park-go="18"]')

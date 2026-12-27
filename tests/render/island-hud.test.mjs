@@ -18,6 +18,17 @@ test('winter landing keeps accessible labels and one submit across both steps',a
  assert.match(await readFile('web/arrival.css','utf8'),/prefers-reduced-motion/)
 })
 
+test('one local Korean face and its licence travel with the entrance and the private game',async()=>{
+ const html=await readFile('web/index.html','utf8')
+ assert.ok(html.includes('href="paper.css"'))
+ const css=await readFile('web/paper.css','utf8')
+ const font=await readFile('web/Jua-Regular.woff2')
+ assert.equal(font.subarray(0,4).toString(),'wOF2')
+ assert.ok(css.includes('--island-font:Jua,'))
+ assert.ok(css.includes('/*Jua-OFL.txt*/')&&css.includes('Jua-Regular.woff2'))
+ assert.ok((await readFile('web/Jua-OFL.txt','utf8')).includes('SIL OPEN FONT LICENSE'))
+})
+
 test('scenic view is explicit, reversible and leaves menu nodes in place',()=>{
  const attributes=new Map(),classes=new Set(),buttons=[]
  const game={classList:{toggle(name){if(classes.has(name)){classes.delete(name);return false}classes.add(name);return true}},querySelector:()=>null}

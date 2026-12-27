@@ -62,7 +62,7 @@ export function signTexture(text:string,bg:string,ink:string,wide=4){
  const g=c.getContext('2d')!
  g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)
  g.strokeStyle=ink;g.globalAlpha=.35;g.lineWidth=8;g.strokeRect(8,8,c.width-16,c.height-16);g.globalAlpha=1
- g.fillStyle=ink;g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle'
+ g.fillStyle=ink;g.font='bold 64px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle'
  g.fillText(text,c.width/2,68,c.width-40)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  return t

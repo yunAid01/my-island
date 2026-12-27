@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {visibleCommonPlots} from '../../world/farming/personal-farm-view.ts'
 import {freeSpot,findFree,canTill,freeExpansionPlan,type Point} from '../../world/farming/free-farm.ts'
 import {stage,produceName,type Settlement} from '../../world/settlement.ts'
@@ -15,7 +16,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
  let region=ctx.region(),seed=ctx.variant(),previous:FreePlot[]|undefined,commonMotion=false
  const active=()=>{if(commonMotion&&!working())commonMotion=false;return !!panel?.open||commonMotion}
  const view=()=>client?.snapshot()
- const now=()=>client?.now()??Date.now()
+ const now=()=>client?.now()??islandNow()
  function button(label:string,run:()=>void,disabled=false){
   const b=document.createElement('button');b.textContent=label;b.onclick=run;b.disabled=disabled;return b
  }
@@ -92,7 +93,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
    const list=document.createElement('ul')
    for(const p of field.plots.filter(p=>p.region===ctx.region()&&p.seed===ctx.variant())){
     const li=document.createElement('li')
-    li.textContent='('+p.x+', '+p.z+') '+(p.crop<0?'빈 밭':produceName(p.crop)+' · '+(stage(p,Date.now())===3?'수확 가능':p.watered<0?'물 필요':'성장 중'))
+    li.textContent='('+p.x+', '+p.z+') '+(p.crop<0?'빈 밭':produceName(p.crop)+' · '+(stage(p,islandNow())===3?'수확 가능':p.watered<0?'물 필요':'성장 중'))
     list.append(li)
    }
    if(!list.childElementCount){const empty=document.createElement('li');empty.textContent='이 섬에 개인 밭 없음';list.append(empty)}

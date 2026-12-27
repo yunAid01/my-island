@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {defeat} from '../world/monster-book.ts'
 import {forgeRare,rarePlans,selectRare} from '../world/rare-weapons.ts'
 import {islandStorage} from './island-storage.ts'
@@ -29,7 +30,7 @@ export function retreatStore(profile:Profile|null,active:()=>number,studio:Retur
  function act(id:Island,action:RetreatAction){
   if(profile?.locked())return '저장 상태를 확인한 뒤 다시 시도해 줘.'
   const s=state(id)
-  const error=retreatAct(s,id,action,Date.now(),studio.state())
+  const error=retreatAct(s,id,action,islandNow(),studio.state())
   if(error)return error
   if(profile)(profile.state.retreats??={})[id]=s
   else{

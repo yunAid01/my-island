@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {perform,rice,transplantRice,type Action,type Settlement} from '../../world/settlement.ts'
 import {bedsPerField} from '../../world/farming/fields.ts'
 import type {Profile} from '../profile.ts'
@@ -11,8 +12,8 @@ export const farmAction=(action:string)=>['dig','plant','water','harvest'].inclu
 export function gardenSync(profile:Profile,send:Send){
  const {state}=profile,home=state.home
  const shared=()=>home.plots.slice(0,bedsPerField)
- let revision=0,offset=0
- const now=()=>Math.round(Date.now()+offset)
+ let revision=0,offset:number|undefined
+ const now=()=>offset===undefined?islandNow():Math.round(Date.now()+offset)
  // The garden records every harvest with its owner, even if the reply never
  // arrives. Save the redeemed counters together with the awarded inventory.
  function redeem(counts:number[]){

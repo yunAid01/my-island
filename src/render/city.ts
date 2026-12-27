@@ -8,7 +8,7 @@ import {stationWorksite} from './station-worksite.ts'
 function sign(parent:T.Object3D,text:string,x:number,y:number,z:number,w=3){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
  const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff4d7';ctx.fillRect(0,0,512,128)
- ctx.fillStyle='#334b55';ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65,480)
+ ctx.fillStyle='#334b55';ctx.font='bold 62px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65,480)
  const material=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),side:T.DoubleSide})
  const mesh=new T.Mesh(new T.PlaneGeometry(w,w/4),material)
  mesh.position.set(x,y,z);parent.add(mesh)

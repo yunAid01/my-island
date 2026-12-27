@@ -41,6 +41,23 @@ function controls(online,seat){
  return {fun,players,choose(game){fun.toggle();choices[game].onclick()}}
 }
 
+test('play opens on six toys, keeps dances together and omits unavailable outings',t=>{
+ const original=globalThis.document
+ t.after(()=>{globalThis.document=original})
+ const {fun}=controls(false,0)
+ fun.toggle()
+ const menu=document.body.children.find(el=>el.id==='playMenu')
+ const tabs=menu.querySelector('nav').children
+ assert.equal(menu.querySelector('.toys').children.length,6)
+ assert.equal(tabs[2].hidden,true)
+ tabs[1].onclick()
+ assert.equal(menu.querySelector('.toys').hidden,true)
+ assert.equal(menu.querySelector('.friends').hidden,false)
+ assert.equal(menu.querySelector('.friends').children.filter(b=>b.dataset.game).length,3)
+ fun.toggle();fun.toggle()
+ assert.equal(menu.querySelector('.toys').hidden,false)
+})
+
 test('one-device pair starts and stops together, while online partners join on their own clocks',()=>{
  const original=globalThis.document
  try{

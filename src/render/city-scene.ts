@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {cityRail} from '../world/city-district.ts'
 import {railMotion} from '../world/city.ts'
@@ -17,6 +18,7 @@ import {cityResidents} from './city-residents.ts'
 import {cityWalkersView} from './city-walkers.ts'
 import {friend} from './friends.ts'
 import {guestStyle} from './guest-style.ts'
+import {outdoorWeather} from './outdoor-weather.ts'
 import {keyLight,nightGlow,nightGrade} from './nightfall.ts'
 import {sceneryPass} from './scenery-pass.ts'
 import {shadowBeat} from './shadow-beat.ts'
@@ -52,17 +54,19 @@ export function cityScene(){
  const residents=cityResidents(scene),journey=cityJourney(),followers=travelPetFollowers(scene,.85)
  const play=new CityPlay(),playView=cityPlayView(scene,play),jobView=cityJobView(scene,play),flight=new CityFlight(),flightView=cityFlightView(scene,flight)
  // Day and night on the island's Korean clock: sky, sea, light, lamps, signs.
- const glow=nightGlow(scene),grade=nightGrade(Date.now()),key=new T.Vector3()
+ const glow=nightGlow(scene),grade=nightGrade(islandNow()),key=new T.Vector3()
  function setTime(epochMs:number){
   nightGrade(epochMs,grade)
   sky.color.copy(grade.sky);sky.groundColor.copy(grade.ground);sky.intensity=1.5*grade.skyI
   sun.color.copy(grade.sun);sun.intensity=3*grade.sunI;keyLight(grade,key).multiplyScalar(60);sun.position.copy(sun.target.position).add(key)
   district.night(grade);glow(grade.night)
  }
- setTime(Date.now())
+ setTime(islandNow())
  let minute=0,live:VehicleState[]=[]
  // Shadows step with the visitor in whole texels, so still edges never crawl.
+ const weather=outdoorWeather(scene)
  function draw(renderer:T.WebGLRenderer,x:number,z:number){
+  weather(x,z)
   const step=64/sun.shadow.mapSize.x*4;sun.target.position.set(Math.round(x/step)*step,0,Math.round((z-3)/step)*step);sun.position.copy(sun.target.position).add(key)
   if(beat(performance.now(),sun.target.position))sun.shadow.needsUpdate=true
   pack(camera,()=>renderer.render(scene,camera))
@@ -70,7 +74,7 @@ export function cityScene(){
  return {setTime,scene,camera,draw,person,actors,residents,journey,followers,play,playView,jobView,flight,flightView,visitors:cityPeerVisitors(person),
   // Streets, trains and traffic; drivers stop for everyone and everything in their lane.
   street(clock:number,dt:number,people:readonly Obstacle[]){
-   district.tick(clock);if((minute+=dt)>1){minute=0;setTime(Date.now())}
+   district.tick(clock);if((minute+=dt)>1){minute=0;setTime(islandNow())}
    const train=railMotion(clock);rail.position.x=train.x;metro.tick(dt,train.doorsOpen)
    live=flow.step(clock,dt,people);walkers.tick(clock)
   },

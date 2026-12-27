@@ -7,6 +7,9 @@
     "api/game.js": {
       "includeFiles": "private/game.*"
     },
+    "api/islands.js": {
+      "includeFiles": "private/islands/*"
+    },
     "api/world.js": {
       "includeFiles": "private/account-preview.txt"
     }

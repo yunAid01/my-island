@@ -1,10 +1,10 @@
+import {islandNow} from '../island-time.ts'
 import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
 import {validDaily} from '../world/daily.ts'
 import {hourlyQuest,migrateQuests,questProgress,validQuests,type Quests} from '../world/hourly-quests.ts'
 import type {Settlement} from '../world/settlement.ts'
-import {questPages} from './quest-pages.ts'
-import {readLifeEvaluation} from './life-evaluation.ts'
+import type {questPages} from './quest-pages.ts'
 
 type Local={quests:Quests,raw:string|null,temporary?:boolean}
 const key=(owner:number)=>'kkuik.quests.v1.'+owner
@@ -27,7 +27,7 @@ export function questBook(profile:Profile|null,active:()=>number,home:Settlement
    if(!raw)legacy=parse(islandStorage.getItem('kkuik.daily.v1.'+owner))
   }catch{if(prior)return prior.quests}
   const saved=parse(raw)
-  const quests=validQuests(saved)?saved:migrateQuests(home,validDaily(legacy)?legacy:undefined,Date.now())
+  const quests=validQuests(saved)?saved:migrateQuests(home,validDaily(legacy)?legacy:undefined,islandNow())
   locals.set(owner,{quests,raw})
   return quests
  }
@@ -44,13 +44,13 @@ export function questBook(profile:Profile|null,active:()=>number,home:Settlement
  }
  function offer(who:number,name:string){
   const owner=active(),saved=read(owner)
-  const action=hourlyQuest(home,saved,who,Date.now())
+  const action=hourlyQuest(home,saved,who,islandNow())
   if(!action)return
   const {text}=action
   return {text,label:name+' · '+text,run:()=>{
    if(profile?.locked()){notice('저장 상태를 먼저 확인해 줘.');return}
    if(owner!==active()||read(owner,true)!==saved)return
-   const current=hourlyQuest(home,saved,who,Date.now())
+   const current=hourlyQuest(home,saved,who,islandNow())
    if(current?.text!==text){notice('부탁이 바뀌었어. 다시 말을 걸어 줘.');return}
    const {quests,message}=current.run()
    if(quests)write(owner,quests)
@@ -58,11 +58,14 @@ export function questBook(profile:Profile|null,active:()=>number,home:Settlement
   }}
  }
  let pages:ReturnType<typeof questPages>|undefined
- function show(){
+ async function show(){
   const owner=active()
+  const view=await import('./quest-pages.ts').catch(()=>undefined)
+  if(owner!==active())return
+  if(!view){notice('퀘스트 수첩을 열지 못했어. 다시 접속해 줘.');return}
   read(owner,true)
-  pages??=questPages()
-  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined,readLifeEvaluation(profile,home,owner))
+  pages??=view.questPages()
+  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined,view.readLifeEvaluation(profile,home,owner))
  }
  return Object.assign(offer,{show,open:()=>pages?.open()??false})
 }

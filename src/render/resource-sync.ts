@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import type {Profile} from './profile.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Region} from '../world/terrain.ts'
@@ -12,7 +13,7 @@ const safe=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)
 const key=(region:Region,seed:number,kind:Kind,slot:number)=>region+':'+seed+':'+kind+':'+slot
 
 // Preview admission, not a local fallback or a local inventory ledger.
-export function resourceSync(profile:Profile|null,send:Send,clock=Date.now){
+export function resourceSync(profile:Profile|null,send:Send,clock=islandNow){
  let row:Reply|undefined,offset=0,last=0,busy=false
  const cutCache=new Map<string,number[]>();let picked:Record<number,number>={}
  const time=()=>clock()+offset

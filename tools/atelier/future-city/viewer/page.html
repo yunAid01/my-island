@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>미래도시 섬</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#e2e8df;font:600 14px/1.4 system-ui,"Noto Sans KR",sans-serif;color:#26323a}
+canvas{display:block;touch-action:none}button{font:inherit;color:inherit;border:0;border-radius:14px;padding:0 14px;min-height:44px;background:#fffffff0;white-space:nowrap;cursor:pointer}
+button:focus-visible{outline:3px solid #9a5f45}#places{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(26px + env(safe-area-inset-bottom));scrollbar-width:none}
+#walk{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));background:#9a5f45;color:#fff}#air{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));max-width:min(340px,calc(100% - 160px));border-radius:14px;background:#fffffff0}#air summary{min-height:44px;padding:11px 14px;cursor:pointer;list-style:none}#air div{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}#air div button{padding:0 11px;background:#e6edf2}#air button[aria-pressed=true]{background:#9a5f45;color:#fff}#label{position:fixed;left:12px;bottom:92px;max-width:calc(100% - 24px);padding:11px 14px;border-radius:14px;background:#fffffff0}
+#stick{display:none;position:fixed;left:22px;bottom:96px;width:120px;height:120px;border-radius:50%;background:#ffffff70;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fff}
+.walking #stick{display:block}.walking #label{left:160px}[hidden]{display:none}@media(max-width:640px){#places{padding-bottom:calc(42px + env(safe-area-inset-bottom))}}#credit{position:fixed;left:8px;max-width:calc(100vw - 28px);padding:1px 6px;border-radius:6px;background:#fffc;bottom:calc(6px + env(safe-area-inset-bottom));margin:0;font-size:11px;font-weight:400;color:#1d2930}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#e2e8df}
+</style></head><body>
+<div id="loading">미래도시 섬을 펼치는 중</div><details id="air"><summary id="now">미래도시</summary><div id="hours" role="group" aria-label="시간"></div><div id="skies" role="group" aria-label="날씨"></div></details><div id="label" hidden></div><button id="walk">걸어보기</button><div id="stick"><i></i></div>
+<nav id="places" aria-label="장소"></nav><p id="credit">지도: © OpenStreetMap contributors, Overture Maps · 지형: AWS Terrain Tiles · 날씨: Open-Meteo</p>
+<script type="application/octet-stream" id="model">%MODEL%</script><script type="module">%SCRIPT%</script></body></html>

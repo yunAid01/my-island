@@ -8,9 +8,11 @@ if(process.env.VERCEL_ENV==='preview'){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }
+import {build} from 'esbuild'
 import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
+import {writeIslandVisits} from './island-visits.mjs'
 import {writeAccountRenderer} from './account-renderer-bundle.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
@@ -43,12 +45,22 @@ if(process.env.VERCEL)await writeFile('private/game.br',compressIsland(privateBu
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')
-for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
+// Keep the entry page self-contained, including the font's distribution terms.
+const face=await readFile('web/Jua-Regular.woff2'),licence=await readFile('web/Jua-OFL.txt','utf8')
+const theme=await readFile('web/paper.css','utf8')
+page=page.replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+theme+'</style>')
+ .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
+ .replace('/*Jua-OFL.txt*/',()=> '/*'+licence+'*/')
+for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','campus.css','campus.html']){
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
+const clock=await build({entryPoints:['src/app/arrival-clock.ts'],write:false,bundle:true,minify:true,format:'iife'})
+page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
 const loader=await readFile('web/island-loader.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
 const accountRenderer=await writeAccountRenderer()
-await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...(accountRenderer?[accountRenderer]:[])])
+const visits=await writeIslandVisits()
+console.log('Far islands: '+Object.entries(visits.cargo).map(([id,c])=>id+' '+(c.size/1e6).toFixed(1)+' MB in '+c.parts).join(', '))
+await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...visits.pages,...(accountRenderer?[accountRenderer]:[])])

@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
 import {change,listings,price} from '../world/stock-market.ts'
@@ -43,8 +44,8 @@ function lights(root:T.Object3D,k:Joiner,up:boolean){
  return (now:number)=>{
   const minute=Math.floor(now/10000);if(minute===shown)return;shown=minute
   const g=c.getContext('2d')!,rows=listings.map((l,i)=>({l,d:change(i,now),p:price(i,now)})).sort((p,q)=>up?q.d-p.d:p.d-q.d).slice(0,6),ink=up?'#ff9b8a':'#8fc4ff'
-  g.fillStyle='#16282c';g.fillRect(0,0,768,560);g.textBaseline='middle';g.textAlign='center';g.fillStyle=ink;g.font='bold 46px sans-serif';g.fillText(up?'▲ 지금 오르는 종목':'▼ 지금 내리는 종목',384,46)
-  rows.forEach(({l,d,p},i)=>{const y=126+i*76;g.fillStyle=i%2?'#1c3338':'#21404a';g.fillRect(16,y-33,736,66);g.fillStyle=l.color;g.beginPath();g.arc(48,y,14,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff4d8';g.font='bold 36px sans-serif';g.fillText(l.name,78,y,310);g.textAlign='right';g.fillText(p.toLocaleString('ko'),545,y);g.fillStyle=ink;g.fillText((d>0?'+':'')+(d*100).toFixed(1)+'%',738,y)})
+  g.fillStyle='#16282c';g.fillRect(0,0,768,560);g.textBaseline='middle';g.textAlign='center';g.fillStyle=ink;g.font='bold 46px Jua,sans-serif';g.fillText(up?'▲ 지금 오르는 종목':'▼ 지금 내리는 종목',384,46)
+  rows.forEach(({l,d,p},i)=>{const y=126+i*76;g.fillStyle=i%2?'#1c3338':'#21404a';g.fillRect(16,y-33,736,66);g.fillStyle=l.color;g.beginPath();g.arc(48,y,14,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff4d8';g.font='bold 36px Jua,sans-serif';g.fillText(l.name,78,y,310);g.textAlign='right';g.fillText(p.toLocaleString('ko'),545,y);g.fillStyle=ink;g.fillText((d>0?'+':'')+(d*100).toFixed(1)+'%',738,y)})
   map.needsUpdate=true
  }
 }
@@ -57,7 +58,7 @@ function ticker(root:T.Object3D){
  return (now:number,t:number)=>{
   map.offset.x=t*.012%1
   const minute=Math.floor(now/60000);if(minute===shown)return;shown=minute
-  const g=c.getContext('2d')!;g.fillStyle='#101c20';g.fillRect(0,0,4096,64);g.textBaseline='middle';g.font='bold 34px sans-serif'
+  const g=c.getContext('2d')!;g.fillStyle='#101c20';g.fillRect(0,0,4096,64);g.textBaseline='middle';g.font='bold 34px Jua,sans-serif'
   for(let n=0;n<13;n++){const i=(n*7+minute)%listings.length,d=change(i,now),u=12+n*314;g.fillStyle='#ffe7ab';g.fillText(listings[i]!.name,u,33,170);g.fillStyle=d>=0?'#ff9b8a':'#8fc4ff';g.fillText((d>=0?'▲':'▼')+Math.abs(d*100).toFixed(1)+'%',u+182,33,120)}
   map.needsUpdate=true
  }
@@ -67,5 +68,5 @@ export function tradingFloor(scene:T.Scene,root:T.Group,k:Joiner){
  const {x,z}=interior('exchange');wallSign(root,'꾸익 거래소',3,.5,0,3.78,-z+.22,['#fff6df','#e8b14a','#1f6a58'])
  const rain=drift(sparkle,new T.CylinderGeometry(1,1,.22,14).rotateX(Math.PI/2),new T.MeshStandardMaterial({color:gold,emissive:0x8a5a10,emissiveIntensity:.5,metalness:.35,roughness:.35}),24,(o,i,t)=>{const u=(t*.11+i*.137)%1,a=i*2.4;o.position.set(b.x+1.2*Math.cos(a),3.9-3.1*u,b.z+1.1*Math.sin(a));o.rotation.set(t*2+i,t*3+i*2,0);o.scale.setScalar(.09*Math.min(1,8*(1-u)))})
  for(const [px,pz,c] of [[0,3.4,0xffdf9a],[-x+2.2,0,0xffb8a0],[x-2.2,0,0xa8d4ff]] as const){const l=new T.PointLight(c,9,8,1.6);l.position.set(px,3.2,pz);scene.add(l)}
- return (t:number)=>{const now=Date.now();up(now);down(now);ribbon(now,t);rain(t)}
+ return (t:number)=>{const now=islandNow();up(now);down(now);ribbon(now,t);rain(t)}
 }

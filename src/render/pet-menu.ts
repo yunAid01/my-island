@@ -2,7 +2,7 @@ import * as T from 'three'
 import {buyPetClothes,buyPetTrail,petClothes,petShort,petTrails,rubies,usePetTrail} from '../world/pet-clothes.ts'
 import {buyCharm,charms,equipCharm,isCharm,type CharmId} from '../world/pet-shop.ts'
 import {caresFor,petNames,rackOf,shopLook,type DressId,type WornLook} from '../world/pet-looks.ts'
-import {seasonOf,seasons} from '../world/season-clothes.ts'
+import {clothingSeason,seasons} from '../world/season-clothes.ts'
 import {crops,type Settlement} from '../world/settlement.ts'
 import {contactShade} from './daylight.ts'
 import {showPetCharm} from './pet-charm.ts'
@@ -134,7 +134,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   if(panel.open)return
   if(!stage){studioLight(scene);stage=previewStage(520,520,{get:()=>table.rotation.y,set:a=>{held=true;table.rotation.y=a}});stage.mount(get('.mirror'));stage.canvas.addEventListener('lostpointercapture',()=>{held=false})}
   const o=n===undefined?undefined:petClothes[n]
-  tab=o?.season??seasonOf(new Date(ctx.now()).getMonth());pick=o&&n!==gems?{kind:'set',n:n!}:o?{kind:'set',n:gems}:undefined;message=hello??(pick?'':lines[visits%lines.length]!);visits++
+  tab=o?.season??clothingSeason(ctx.now());pick=o&&n!==gems?{kind:'set',n:n!}:o?{kind:'set',n:gems}:undefined;message=hello??(pick?'':lines[visits%lines.length]!);visits++
   panel.showModal();paint();spin();get<HTMLButtonElement>('[data-tab="'+tab+'"]').focus({preventScroll:true})
  }}
 }

@@ -64,3 +64,13 @@ test('river currents follow the channel and fade out within the existing coastal
   }
  }
 })
+
+test('the foam and surface displacement use the same breaking wave as the sound',async()=>{
+ const {surfCycle}=await import('../../src/world/surf-cycle.ts')
+ const root=new Group(),draw=landscape(root,'home',0)
+ for(const t of [9.1,406.12,46799.85]){
+  draw(t)
+  const {phase,size,crest,pull}=surfCycle(t)
+  assert.deepEqual(root.children[1].material.uniforms.tide.value.toArray(),[phase,size,crest,pull])
+ }
+})

@@ -3,7 +3,7 @@
 // octave, and 0 is a rest. Chords are the scale step they are built on.
 import type {Region} from '../terrain.ts'
 export type Place=Region|'park'|'city'
-export type Voice='box'|'pluck'|'marimba'|'flute'|'bell'|'keys'
+export type Voice='box'|'pluck'|'marimba'|'flute'|'bell'|'keys'|'harp'|'reed'|'glass'
 type Part={tune:string,chords:string}
 export type Score={
  // Evens out how loud the tunes are next to each other.

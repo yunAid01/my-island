@@ -1,3 +1,5 @@
+import {sunlight} from '../../../world/sunlight.ts'
+import {islandNow,islandWeather} from '../../../island-time.ts'
 import {exitRunner} from '../../exit-runner.ts'
 import {clubRooms} from '../club/room-colors.ts'
 import * as T from 'three'
@@ -112,8 +114,8 @@ const glowMap=(()=>{
 })()
 const glows=[.17,.55].map(opacity=>new T.MeshBasicMaterial({name:'cottage-lamp-bounce',map:glowMap,transparent:true,opacity,depthWrite:false}))
 const bulbs=[.12,.58].map(emissiveIntensity=>new T.MeshStandardMaterial({name:'cottage-lamp-bulb',color:0xffd490,emissive:0xffaf49,emissiveIntensity,roughness:.56}))
-export function cottageLighting(now=Date.now()){
- const hour=(new Date(now).getUTCHours()+9)%24,night=hour<6||hour>=19
+export function cottageLighting(now=islandNow()){
+ const {hour}=sunlight(now,islandWeather()),night=hour<6||hour>=19
  return {night,key:night?1.4:1.72,fill:night?.95:1.28,window:night?1.55:2.6}
 }
 function structure(scene:T.Scene,p:Palette,night:boolean){

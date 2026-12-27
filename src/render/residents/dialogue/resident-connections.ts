@@ -1,3 +1,4 @@
+import {islandNow} from '../../../island-time.ts'
 import {islandStorage} from '../../island-storage.ts'
 import {relationshipLedger,relationshipDay,recordGreeting,priorGreeting,type Greetings} from '../../../world/residents/dialogue/resident-relations.ts'
 import {groupTalk} from '../../travel-talk-now.ts'
@@ -30,7 +31,7 @@ export function residentConnections(){
    if(lastTalk.get(key)===signature())lines=overheard(group,cycle,stage(group),1)
    lastTalk.set(key,signature());return lines
   },
-  observe(groups:readonly {members:readonly number[]}[],now=Date.now()){
+  observe(groups:readonly {members:readonly number[]}[],now=islandNow()){
    const today=relationshipDay(now)
    if(today!==lastDay){observed.clear();lastDay=today}
    let changed=false
@@ -41,7 +42,7 @@ export function residentConnections(){
    }
    if(changed)write(relationKey,ledger.snapshot())
   },
-  greet(actor:number|undefined,id:string,now=Date.now()){
+  greet(actor:number|undefined,id:string,now=islandNow()){
    if(actor===undefined)return
    const name=String(actor),when=priorGreeting(greetings,name,id,now)
    greetings=recordGreeting(greetings,name,id,now);write(greetingKey,greetings)

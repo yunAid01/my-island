@@ -65,7 +65,7 @@ function park(k:ReturnType<typeof kit>){
 function label(root:T.Object3D,name:string,x:number,y:number,z:number){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96
  const ctx=canvas.getContext('2d')!;ctx.fillStyle='#ecf3e5';ctx.beginPath();ctx.roundRect(4,4,504,88,25);ctx.fill()
- ctx.strokeStyle='#476e60';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#355a51';ctx.font='bold 44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,49,470)
+ ctx.strokeStyle='#476e60';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#355a51';ctx.font='bold 44px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,49,470)
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
  const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true,fog:false,toneMapped:false}));sprite.name='campus-label-'+name;sprite.scale.set(Math.min(20,12+name.length*.70),3.4,1);sprite.position.set(x,y,z);root.add(sprite)
 }

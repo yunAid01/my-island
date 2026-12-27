@@ -87,7 +87,7 @@ export function drawCompactGuides(c:CanvasRenderingContext2D,markers:ReturnType<
   }
   dot(c,m.u,m.v,9.6,'#fff9e6')
   dot(c,m.u,m.v,7.9,active?'#805d30':m.ink)
-  c.fillStyle='#fff9e6';c.font='800 9.5px system-ui,sans-serif'
+  c.fillStyle='#fff9e6';c.font='800 9.5px Jua,system-ui,sans-serif'
   c.textAlign='center';c.textBaseline='middle';c.fillText(String(m.number),m.u,m.v+.4)
  }
  for(const m of markers)if(m!==highlighted)marker(m)

@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft} from '../../world/forage.ts'
 import {trees} from '../../world/walk.ts'
 import {span} from '../../world/harbor.ts'
@@ -9,7 +10,7 @@ export function forageControls({ctx,s,panel,working,resourceState,save,temporary
  const patches=forageSites(),resources=ctx.resources
  function gather(){
   if(!ctx.onHome()||working()||panel.open)return
-  const spot=nearFind(patches.filter(p=>!resources||resources.can('home',0,p.kind,p.slot)),resourceState(),ctx.player().position,Date.now())
+  const spot=nearFind(patches.filter(p=>!resources||resources.can('home',0,p.kind,p.slot)),resourceState(),ctx.player().position,islandNow())
   if(!spot)return
   const {name}=finds[spot.kind]
   return {label:name+' 줍기',run:()=>{
@@ -21,7 +22,7 @@ export function forageControls({ctx,s,panel,working,resourceState,save,temporary
     actor.rotation.y=Math.atan2(spot.x-actor.position.x,spot.z-actor.position.z)
     begin(spot.kind,spot.slot);return
    }
-   if(!pickPlant(s,spot,actor.position,Date.now()))return
+   if(!pickPlant(s,spot,actor.position,islandNow()))return
    actor.rotation.y=Math.atan2(spot.x-actor.position.x,spot.z-actor.position.z)
    harvestEvent(spot.kind)
    save()
@@ -30,7 +31,7 @@ export function forageControls({ctx,s,panel,working,resourceState,save,temporary
  }
  function findPlant(kind:keyof typeof finds){
   if(!ctx.onHome()){ctx.notice('꾸익 섬에서 채집할 수 있어.');return}
-  const now=Date.now()
+  const now=islandNow()
   const target=patches.filter(p=>p.kind===kind&&(!resources?!regrowthLeft(s.forage,p.slot,now):resources.can('home',0,p.kind,p.slot))&&!blocked(p.x,p.z))
    .sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z)).find(p=>!trees.some(([x,z])=>Math.hypot(p.x-x*span,p.z-z*span)<4.5))
   if(!target){ctx.notice('조금 뒤에 다시 찾아보자. 15분마다 새로 자라.');return}

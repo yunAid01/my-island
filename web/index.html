@@ -266,10 +266,7 @@ body.online #switch{display:none}
 #play{background:#ffda77;color:#583b20}
 #playMenu{border:none;border-radius:26px;background:#fff8e8;text-align:center;padding:23px;width:min(360px,93vw);max-height:90dvh;color:#584531}
 #playMenu::backdrop{background:#17383166}
-#playMenu section{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
-#playMenu section button{background:#e2f3df;color:#185c52;padding:14px 6px}
-#playMenu section button:nth-child(4n+2),#playMenu section button:nth-child(4n+3){background:#ffe6ca;color:#85412b}
-#playMenu button:hover,#playMenu button:focus-visible{outline:3px solid #359882}
+#playMenu button:focus-visible{outline:3px solid #359882}
 #studio .portTitle{display:flex;align-items:center;gap:16px;border-radius:20px;padding:8px 16px;margin:12px 0;color:#fff9e7}
 #studio .portTitle canvas{width:74px;height:74px;background:#fff4d2;border-radius:50%}
 #studio .portTitle strong{font-size:23px}
@@ -516,7 +513,9 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 @keyframes kt-fade{from{opacity:0}}
 @keyframes kt-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#kkutendo .kt-logo,#kkutendo .kt-sub{animation:none}}
-</style><!--arrival.css--></head><body>
+</style>
+<link rel="stylesheet" href="paper.css">
+<!--arrival.css--><!--campus.css--></head><body>
 <div id="kkutendo" hidden aria-hidden="true"><div class="kt-logo"><b class="kt-word">꾸텐도<i></i></b><span class="kt-sub">KKUTENDO</span></div></div>
 <section id="voyage" role="status" aria-live="polite" hidden>
  <svg aria-hidden="true" viewBox="0 0 480 266" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -575,15 +574,16 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
  <button type="button" id="backLogin" hidden>다른 암호로 입장</button>
  <p id="error" role="alert"></p>
 </form>
+<!--campus.html-->
 </main></section>
 <section id="game" hidden><canvas id="view"></canvas><button id="firBack" hidden>감상 마치기</button>
-<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="quests" aria-haspopup="dialog">퀘스트 북</button><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체통</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span></header>
-<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">섬 둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 안 지도</button><button id="portGuide">항구 직원</button></aside>
+<div id="leftHUD"><button id="linkState" hidden>연결 중</button><div><button id="chatToggle" aria-haspopup="dialog">대화</button><button id="residents" aria-haspopup="dialog">주민</button></div><div><button id="quests" aria-haspopup="dialog">퀘스트</button><button id="crew" hidden></button><button id="openPost" aria-haspopup="dialog">우체통</button></div><button id="saveState" hidden></button></div><header><b id="place">꾸익 섬</b><span id="score"></span><time id="campusMini"></time></header>
+<aside><button id="switch">윤꾸익 ⇄</button><button id="zoom">멀리 보기</button><button id="mapBtn">항해 지도</button><button id="openAtlas">둘러보기</button><button id="openIsleMap" aria-haspopup="dialog">섬 지도</button><button id="portGuide">항구 안내</button></aside>
 <div id="pad" aria-label="드래그해서 이동"><div id="knob"></div></div>
 <div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
 <div class="fieldActions"><button id="toyHammer" aria-keyshortcuts="H" hidden></button><button id="quick" hidden></button><button id="use" hidden></button><button id="again" hidden>다시 찾기</button><button id="leap" hidden>저중력 점프</button></div>
-<div class="islandDock"><button id="tools" aria-label="생활 메뉴 · 낚시, 도끼, 건축, 가방, 상점, 텃밭">생활 메뉴</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
-<div id="tips">C · 대화　 WASD · 방향키로 이동　 Q 캐릭터 전환　 Space 인사　 E 부두 이용　 |　한 기기 체험판</div>
+<div class="islandDock"><button id="tools" aria-label="생활 메뉴 · 낚시, 도끼, 건축, 가방, 상점, 텃밭">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
+<div id="tips"></div>
 <section id="atlas" hidden><button id="atlasMap">항해 지도</button><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
 <p>드래그로 회전 · 섬 선택 후 부두에서 출발</p>
 <div><button id="shuffle">부두 보기</button><button id="magnify">배율 변경</button><button id="solo">혼자 가기</button><button id="depart">같이 가기</button><button id="back">산책으로</button></div></section>
@@ -593,6 +593,7 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 <ol role="log" aria-live="polite" aria-label="최근 대화"></ol>
 <form><input aria-label="메시지" placeholder="하고 싶은 말은?" maxlength="120" enterkeyhint="send" autocomplete="off"><button type="submit">전송</button></form>
 <output></output></dialog>
+<script>/*arrival-clock*/</script>
 <script>
 const form=document.querySelector('form'),msg=document.getElementById('error')
 const pass=document.getElementById('pass'),mode=document.getElementById('mode')
@@ -672,7 +673,7 @@ form.onsubmit=async e=>{
  document.body.dataset.neighbors=r.headers.get('X-Island-Neighbors')||''
  document.body.dataset.profile=r.headers.get('X-Island-Profile')||'';document.body.dataset.resources=r.headers.get('X-Island-Resources')||''
  document.body.dataset.hunt=r.headers.get('X-Island-Hunt')||'';document.body.dataset.commonFarm=r.headers.get('X-Island-Common-Farm')||'';document.body.dataset.personalFarm=r.headers.get('X-Island-Personal-Farm')||''
- document.body.dataset.channel=r.headers.get('X-Island-Room')||''
+ document.body.dataset.channel=r.headers.get('X-Island-Room')||'';document.body.dataset.visit=r.headers.get('X-Island-Visit')||''
  form.reset();choose('')
  await openIsland(r,()=>{title.textContent='마을을 깨우는 중'})
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))

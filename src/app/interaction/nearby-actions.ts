@@ -49,13 +49,14 @@ type Frame={
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
+const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
 export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown,gifts}:Context){
  return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
   const ride=id==='home'?newTown.ready()?.ride:undefined,riding=!!ride?.riding()
   const shortcut=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
   quick.hidden=!shortcut
-  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
+  if(shortcut){const label=(touch?'':'F · ')+shortcut.label;if(quick.textContent!==label)quick.textContent=label}
   const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
   const inYard=id==='home'&&nearNursery(p.position.x,p.position.z)
   const watching=school.focus(t,inYard&&!walks.busy()&&Math.hypot(x,z)<.1)
@@ -68,7 +69,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))
   }}:undefined
-  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
+  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'꾸익역 열차 타기':'공사 안내 보기',run:rideCity}:undefined
   const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
   const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
   const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined
@@ -86,7 +87,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
   use.hidden=!action
-  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
+  if(action){const label=(touch?'':'Space · ')+action.label;if(use.textContent!==label)use.textContent=label}
   return {shortcut,action,inYard,watching}
  }
 }

@@ -1,15 +1,16 @@
 // Shared by the render/world and server preflight; no mutable layout flag.
 export const hillHamletHomes=Object.freeze([
  {id:'taeyoung',x:40,z:-128,door:{x:40,z:-123.09},half:4.6,back:3.65,front:4.05},
- {id:'beomjin',x:0,z:-100,door:{x:0,z:-96.35},half:2.7,back:2.15,front:2.75},
- {id:'seoyeon',x:11,z:-100,door:{x:11,z:-96.35},half:2.75,back:2.2,front:2.75}
+ {id:'beomjin',x:0,z:-100,door:{x:0,z:-103.65},half:2.7,back:2.75,front:2.15},
+ {id:'seoyeon',x:11,z:-100,door:{x:11,z:-103.65},half:2.75,back:2.75,front:2.2}
 ])
 export const hillYard=Object.freeze({left:29,right:54,back:-140,front:-120})
 export const hillFarm=Object.freeze({x:32,z:-136,half:2.8})
 export const hamletLanes=[
  [[16,-120],[25,-120],[40,-120],[40,-123.09]],
- [[16,-104],[16,-96],[11,-95.75],[0,-95.75],[0,-96.35]],
- [[11,-95.75],[11,-96.35]]
+ // Two short approaches from the existing sloped park lane.
+ [[0,-109.08],[0,-103.65]],
+ [[11,-105.25],[11,-103.65]]
 ]
 export function hillHamletSolid(x,z,margin=0){
  return hillHamletHomes.some(h=>Math.abs(x-h.x)<h.half+margin&&z>h.z-h.back-margin&&z<h.z+h.front+margin)

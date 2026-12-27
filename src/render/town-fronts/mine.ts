@@ -10,26 +10,30 @@ import {mineCrag} from './mine-crag.ts'
 
 export function mine(g:T.Group){
  const rock=mineCrag();rock.name='mine-crag';g.add(rock)
+ const opening=new T.Group()
+ opening.scale.set(1.36,1.27,1);g.add(opening)
  const k=joiner(113),z=2.56
  // The mouth: darkness first, then posts, lintel and planks behind them.
- k.box(0x1d1a24,0,1.12,1.0,2.5,2.5,.3,undefined,0)
+ k.box(0x1d1a24,0,1.12,1.77,2.5,2.5,.3,undefined,0)
  for(const s of [-1,1]){
   k.box(wood,s*1.22,1.22,z,.34,2.62,.36,{rz:s*-.05});k.box(0x8f5a3b,s*1.2,1.2,z+.4,.26,2.4,.28,{rz:s*-.05});k.box(wood,s*.93,2.12,z+.06,.17,.8,.2,{rz:s*.78})
   k.stones(0x9b929c,s*1.68,0,z-.05,.62,1.0,.9,3,.34,0x4d4852);k.stones(0xa79ea5,s*2.12,0,z+.02,.42,.55,.7,2,.3,0x4d4852);k.box(0xb8b0b6,s*1.68,1.03,z-.05,.7,.1,.98);k.box(0xb8b0b6,s*2.14,.58,z+.02,.5,.09,.78)
  }
  k.box(0x8f5a3b,0,2.52,z+.06,3.35,.36,.46,{rz:.012});k.box(wood,0,2.8,z+.02,2.9,.22,.62);k.box(snow,0,2.95,z+.02,2.75,.1,.58)
  for(const x of [-1.22,1.22])k.ball(0x4c5259,x,2.52,z+.31,.055)
- // Rails run out of the dark to a buffer; the loaded cart waits on them.
- for(let i=0;i<10;i++)k.box(0x6d4a34,0,.05,z-1.2+i*.24,1.12,.07,.13,{ry:.04*Math.sin(i*2)},.1)
- for(const s of [-1,1])k.box(0x8a929b,s*.36,.12,z-.1,.06,.07,2.5)
- gem(k,0xb183e0,-2.95,.3,z-.25,.62,{},.25);gem(k,0xc79bee,-2.62,.2,z-.05,.42,{},-.3);gem(k,0x9a6bd0,-3.3,.2,z-.1,.4,{},.5)
- gem(k,0xe2506c,2.35,1.95,1.25,.4,{rx:.5},-.3);gem(k,0xf07f92,2.62,1.9,1.2,.27,{rx:.6},-.6);gem(k,0x77c9d8,-1.55,2.95,1.35,.36,{rx:.3},.25);gem(k,0x9ddbe6,-1.85,2.85,1.3,.24,{rx:.4},.6)
  for(const s of [-1,1]){k.pole(0x4a3b36,s*1.2,2.2,z+.62,.016,.3);k.cone(0x4a3b36,s*1.2,2.06,z+.62,.13,.12);k.pole(0x4a3b36,s*1.2,1.8,z+.62,.085,.035)}
  k.box(wood,0,2.6,z+.42,2.22,.58,.05)
- g.add(k.bake('mine-portal'))
- for(const s of [-1,1])litGlass(shape(g,disc,0xffcb55,s*1.2,1.92,z+.62,.078,.19,.078),0xffcb55,.3,1.5)
- const cart=oreCart(131);cart.position.set(3.1,.02,z+.55);cart.rotation.y=-.5;cart.scale.setScalar(.86);g.add(cart)
- wallSign(g,'반짝이 광산',2.1,.46,0,2.6,z+.46,['#6f4630','#e8b14a','#fff0cd'])
+ opening.add(k.bake('mine-portal'))
+ for(const s of [-1,1])litGlass(shape(opening,disc,0xffcb55,s*1.2,1.92,z+.62,.078,.19,.078),0xffcb55,.3,1.5)
+ const track=joiner(127)
+ // Rails run out of the dark to a buffer; the loaded cart waits on them.
+ for(let i=0;i<10;i++)track.box(0x6d4a34,0,.05,z-1.2+i*.24,1.12,.07,.13,{ry:.04*Math.sin(i*2)},.1)
+ for(const s of [-1,1])track.box(0x8a929b,s*.36,.12,z-.1,.06,.07,2.5)
+ gem(track,0xb183e0,-3.18,.3,z-.25,.62,{},.25);gem(track,0xc79bee,-2.92,.2,z-.05,.42,{},-.3);gem(track,0x9a6bd0,-3.48,.2,z-.1,.4,{},.5)
+ gem(track,0xe2506c,2.35,1.95,1.25,.4,{rx:.5},-.3);gem(track,0xf07f92,2.62,1.9,1.2,.27,{rx:.6},-.6);gem(track,0x77c9d8,-1.55,2.95,1.35,.36,{rx:.3},.25);gem(track,0x9ddbe6,-1.85,2.85,1.3,.24,{rx:.4},.6)
+ g.add(track.bake('mine-track'))
+ const cart=oreCart(131);cart.position.set(3.55,.02,z+.55);cart.rotation.y=-.5;cart.scale.setScalar(.86);g.add(cart)
+ wallSign(opening,'반짝이 광산',2.1,.46,0,2.6,z+.46,['#6f4630','#e8b14a','#fff0cd'])
 }
 // Riveted tub on four spoked wheels, heaped with ore.
 export function oreCart(seed:number){

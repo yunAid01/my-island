@@ -103,7 +103,7 @@ function sign(text:string){
  const c=document.createElement('canvas');c.width=384;c.height=110
  const g=c.getContext('2d')!
  g.fillStyle='#6b4a2c';g.fillRect(0,0,384,110);g.strokeStyle='#f3d27a';g.lineWidth=8;g.strokeRect(5,5,374,100)
- g.fillStyle='#fff6dc';g.textAlign='center';g.textBaseline='middle';g.font='bold 52px sans-serif';g.fillText(text,192,57)
+ g.fillStyle='#fff6dc';g.textAlign='center';g.textBaseline='middle';g.font='bold 52px Jua,sans-serif';g.fillText(text,192,57)
  signTexture=new T.CanvasTexture(c);signTexture.colorSpace=T.SRGBColorSpace
  return new T.Mesh(new T.PlaneGeometry(1.9,.55),new T.MeshBasicMaterial({map:signTexture,toneMapped:false}))
 }

@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {atWorkReach} from '../../world/work-stance.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
 import {bedSites} from '../../world/farming/meadow.ts'
@@ -32,7 +33,7 @@ export function orchardControls(input:OrchardInput){
    move(-29,expanding?0:6,0,()=>{
     if(!ctx.onHome()||ctx.profile?.locked()||working())return
     if(code==='orchard-visit'){ctx.notice('과수원에 도착했어. 가까이서 나무를 살펴봐!');return}
-    const error=orchardAction(s,expanding?'expand':'create',0,0,Date.now())
+    const error=orchardAction(s,expanding?'expand':'create',0,0,islandNow())
     if(error){ctx.notice(error);return}
     save()
     if(!expanding){show(grovePage);return}
@@ -47,7 +48,7 @@ export function orchardControls(input:OrchardInput){
    if(!fruitTrees[i])return
    if(type==='buy'){
     if(input.page()!==3||!atShop()||ctx.profile?.locked())return
-    const error=orchardAction(s,'buy',0,i,Date.now())
+    const error=orchardAction(s,'buy',0,i,islandNow())
     if(error){ctx.notice(error);return}
     save()
    }
@@ -64,7 +65,7 @@ export function orchardControls(input:OrchardInput){
    if(!atWorkReach(ctx.player().position,{x,z},d)||type==='plant'&&ctx.people().some(p=>Math.hypot(p.x-x,p.z-z)<.8)){
     ctx.notice('나무 앞을 비워 줘.');return
    }
-   const error=orchardAction(s,type,i,treeKind,Date.now())
+   const error=orchardAction(s,type,i,treeKind,islandNow())
    if(error){ctx.notice(error);return}
    const fruit=fruitTrees[s.orchard!.trees[i]!.kind]!
    if(type==='chop')harvestEvent('wood',3)
@@ -74,7 +75,7 @@ export function orchardControls(input:OrchardInput){
   })
  }
  function groveTree(i:number){
-  const tree=s.orchard!.trees[i]!,fruit=fruitTrees[tree.kind]!,left=tree.ready-Date.now(),ripe=left<=0
+  const tree=s.orchard!.trees[i]!,fruit=fruitTrees[tree.kind]!,left=tree.ready-islandNow(),ripe=left<=0
   const job=(code:string)=>()=>{input.setPage(grovePage);workOrchard('orchard-'+code+i)}
   choice.show(fruit.name+'나무',ripe?fruit.name+'가 먹음직스럽게 익었어. 어떻게 할까?'.replace(/^귤가/,'귤이'):fruit.name+' 열매는 '+wait(left)+' 뒤에 익어. 어떻게 할까?',[
    {key:'pick',text:fruit.name+'만 따기',note:ripe?'가방에 담기':wait(left)+' 뒤에',main:ripe,run:ripe?job('store'):undefined},
@@ -83,7 +84,7 @@ export function orchardControls(input:OrchardInput){
    {key:'grove',text:'과수원 살펴보기',note:'',run:()=>show(grovePage)}])
  }
  function nearGrove(){
-  const {x,z}=ctx.player().position,now=Date.now()
+  const {x,z}=ctx.player().position,now=islandNow()
   if(s.orchard&&nearOrchard(x,z)){
    const close=s.orchard.trees.map((tree,i)=>{const [a,b]=orchardSites[i]!;return {i,tree,d:distance(a,b)}}).filter(({tree,d})=>tree&&tree.grown<=now&&d<2.6).sort((a,b)=>a.d-b.d)[0]
    if(close)return {label:fruitTrees[close.tree!.kind]!.name+'나무 살펴보기',run:()=>groveTree(close.i)}

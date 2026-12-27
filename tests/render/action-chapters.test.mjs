@@ -1,6 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {questChapters,chapterStyle,chapterIndex} from '../../src/render/quest-chapters.ts'
+
+test('paper tabs show one section at a time and return to the first available section when a group disappears',t=>{
+ const old={document:globalThis.document,HTMLDetailsElement:globalThis.HTMLDetailsElement,matchMedia:globalThis.matchMedia}
+ t.after(()=>Object.assign(globalThis,old))
+ globalThis.document={createElement:()=>({dataset:{},setAttribute(k,v){this[k]=v}})}
+ globalThis.HTMLDetailsElement=class {}
+ globalThis.matchMedia=()=>({matches:true})
+ const nav={dataset:{},children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}}
+ const rows=['ready','active','life-evaluation','life-journey'].map(id=>({
+  classList:{contains:key=>id===key},focus(){},scrollIntoView(){}
+ }))
+ const sheets={children:rows,scrollTop:24},draw=chapterIndex(nav,sheets)
+ draw(questChapters(2,1,0,true))
+ assert.deepEqual(rows.map(r=>r.hidden),[false,true,true,true])
+ nav.onclick({target:{closest:()=>nav.children[1]}})
+ assert.equal(nav.children[1]['aria-current'],'true')
+ assert.deepEqual(rows.map(r=>r.hidden),[true,false,true,true])
+ sheets.children=rows.filter((_,i)=>i!==1)
+ draw(questChapters(3,0,0,true))
+ assert.equal(rows[0].hidden,false)
+ assert.equal(nav.children[0]['aria-current'],'true')
+})
 import {actionPage,actionPageSize} from '../../src/render/bounded-actions.ts'
 test('quest index includes only existing action chapters and retains both optional living journals',()=>{
  assert.deepEqual(questChapters(0,0,0,false),[])

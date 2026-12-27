@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import * as T from 'three'
 import {station,canBoardCity} from '../../world/city.ts'
 import {span,rise} from '../../world/harbor.ts'
@@ -51,7 +52,7 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
    tickPortal?.(t)
    rings[0]!.rotation.set(Math.PI/2+.16*Math.sin(t*.35),.16*Math.cos(t*.35),0);pearls.rotation.copy(rings[0]!.rotation);pearls.rotateZ(t*.5)
    rings[1]!.rotation.set(Math.PI/2-.2*Math.cos(t*.28),.2*Math.sin(t*.28),0)
-   const hour=(Date.now()/3600000+9)%12
+   const hour=(islandNow()/3600000+9)%12
    for(const [h,m] of clocks){h.rotation.z=-hour/6*Math.PI;m.rotation.z=-(hour%1)*2*Math.PI}
   }
  }

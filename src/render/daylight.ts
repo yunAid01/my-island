@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
+import {islandWeather,islandSky} from '../island-time.ts'
 import {nightfall,sunlight,type SunTone} from '../world/sunlight.ts'
 import {windowGlow} from './window-glow.ts'
 
@@ -72,19 +73,22 @@ export function daylight(scene:T.Scene,shadowSize:number){
   const k=sample!==undefined&&second===undefined?1:1-Math.exp(-4*dt)
   if(id!==region||sample!==second){
    const local=id!=='moon'&&id!=='deep'&&epochMs!==undefined
-   const {from,to,mix,hour}=sunlight(local?epochMs:3*3600000)
+   const {from,to,mix,hour}=sunlight(local?epochMs:3*3600000,local?islandWeather():null)
    goals.forEach((c,i)=>{
     c.setHex(tones[from][i]!).lerp(mixColor.setHex(tones[to][i]!),mix)
     if(i<4)c.multiply(mixColor.setHex(sky[id][i]!))
    })
    lights.forEach((_,i)=>{goalIntensity[i]=baseIntensity[i]!*T.MathUtils.lerp(strength[from][i]!,strength[to][i]!,mix)})
    if(local){
+    const {cloud,haze}=islandSky()
+    goalIntensity[0]=goalIntensity[0]!*(1-.38*cloud)
+    goals[6]!.lerp(mixColor.setHex(0xa5b9c9),haze*.48)
     const angle=(hour-12)*Math.PI/12,altitude=Math.cos(angle)
     const slant=id==='home'?55*Math.max(0,altitude):0
     aim.set(slant-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
    }else aim.set(99,155,85)
    // Previews run without a clock and must not switch the village lights.
-   if(epochMs!==undefined)windowGlow(local?nightfall(epochMs).night:.85)
+   if(epochMs!==undefined)windowGlow(local?nightfall(epochMs,islandWeather()).night:.85)
    region=id
    second=sample
   }

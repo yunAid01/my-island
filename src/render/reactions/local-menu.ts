@@ -14,9 +14,9 @@ export function localReactionMenu(parent:HTMLDialogElement,players:readonly {roo
   row.append(b)
  }
  dialog.append(style,heading,note,row,close);document.body.append(dialog)
- const trigger=document.createElement('button');trigger.type='button';trigger.textContent='표정 (내 화면)'
+ const trigger=document.createElement('button');trigger.type='button';trigger.id='emoteEntry';trigger.textContent='표정';trigger.setAttribute('aria-label','표정 (내 화면)')
  const available=()=>{const p=players[active()];return !!p&&supportsLocalReaction(p.root)}
  trigger.onclick=()=>{if(!available()){trigger.hidden=true;return}parent.close();dialog.showModal()}
- parent.querySelector('section')?.append(trigger)
+ parent.querySelector('.friends')?.append(trigger)
  return {open:()=>dialog.open,close:()=>dialog.close(),sync:()=>{trigger.hidden=!available()}}
 }

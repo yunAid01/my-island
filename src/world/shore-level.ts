@@ -1,4 +1,7 @@
 import {height,type Region} from './terrain.ts'
+import {hillPierSolid} from './homestead/hill-park.ts'
+import {roadDeck} from './homestead/roads.ts'
+import {harbor,onPier} from './harbor.ts'
 import {spanFor} from './scale.ts'
 import {meadowPool} from './homestead/meadows.ts'
 import {smooth} from './smooth.ts'
@@ -28,4 +31,14 @@ export function shoreLevel(id:Region,seed:number,x:number,z:number){
   }
  }
  return level
+}
+
+export type ShoreKind='sand'|'rocks'|'pilings'
+export function shoreKind(id:Region,seed:number,x:number,z:number):ShoreKind{
+ if(id==='home'){
+  if(onTower(x,z,3)||lighthouseSolid(x,z))return 'rocks'
+  if(hillPierSolid(x,z)||roadDeck(x,z)!==undefined)return 'pilings'
+ }
+ if(onPier(harbor(id,seed),x,z))return 'pilings'
+ return id==='lava'||id==='ice'?'rocks':'sand'
 }

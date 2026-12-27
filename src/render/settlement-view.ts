@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {stage,type Settlement} from '../world/settlement.ts'
@@ -24,7 +25,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   batch(bed)
   return bed
  })
- return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=Date.now(),treeNow=now,picking=-1)=>{
+ return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=islandNow(),treeNow=now,picking=-1)=>{
   const adding=action==='upgrade'
   if(adding){
    siteView??=buildingSite(root)

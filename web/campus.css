@@ -1,0 +1,59 @@
+/* A small illuminated clock above the water. Give the postcard and login their own space. */
+#bay:before,#bay:after{display:none}
+#bay[data-sky=snow]:before,#bay[data-sky=snow]:after,#bay[data-sky=rain]:before{display:block}
+#bay[data-sky=rain]:before{background:linear-gradient(105deg,transparent 48%,#fff5 49% 51%,transparent 52%) 0 0/58px 24px;mask-image:repeating-linear-gradient(transparent 0 44px,#000 44px 54px,transparent 54px 103px);opacity:.44}
+@media(prefers-reduced-motion:no-preference){#bay[data-sky=rain]:before{animation:drizzle 1.25s linear infinite}}
+@keyframes drizzle{to{translate:-58px 206px}}
+#bay.atNight svg{filter:brightness(.6) saturate(1.22) hue-rotate(24deg)}
+#bay:not(.atNight):is([data-sky=rain],[data-sky=fog]) svg{filter:brightness(.87) saturate(.8)}
+#campus{position:absolute;bottom:max(6vh,env(safe-area-inset-bottom));left:5vw;color:#fffdeb;text-align:left;font-weight:800;letter-spacing:-.04em;font-family:ui-rounded,'Malgun Gothic',system-ui,sans-serif;text-shadow:0 2px 4px #10454f96;line-height:1.16;z-index:1}
+.clockFace,.conditions,.campusCalendar{display:flex;align-items:center}
+.clockFace{gap:8px;border-bottom:2px solid #fffbdfac;padding:0 0 5px}
+#campusTime{font-size:48px;letter-spacing:-.06em;font-weight:900;font-variant-numeric:tabular-nums}
+#ampm{font-size:17px;align-self:end;margin-bottom:6px}
+.campusCalendar{gap:6px;font-size:17px;margin:10px 0 0 auto}
+#campusDay{display:grid;place-items:center;background:#fff7cf;color:#1b655e;text-shadow:none;border-radius:50%;width:25px;height:25px;font-size:14px}
+.conditions{gap:10px;margin:6px 0 4px;font-size:18px}
+.conditions svg{width:46px;height:40px;filter:drop-shadow(0 2px 2px #11556850)}
+#campus svg>*{display:none}
+#campus[data-sky=sun] .sun,#campus[data-sky=moon] .moon,#campus:is([data-sky=cloud],[data-sky=rain],[data-sky=snow],[data-sky=fog]) .cloud,#campus[data-sky=rain] .rain,#campus[data-sky=snow] .snow,#campus[data-sky=fog] .fog{display:block}
+#campusHum:not(:empty){border-left:2px dotted #fff7cf98;padding-left:10px}
+.campusSource{font-size:12px;letter-spacing:-.025em;color:#fffef5;font-weight:650}
+.campusSource a{color:inherit;text-underline-offset:2px}
+#campusMini{font-size:12px;color:#296c66;font-weight:800;white-space:pre;line-height:1;font-variant-numeric:tabular-nums}
+#game>header #campusMini:not(:empty){padding-left:9px;border-left:2px dotted #dabc90}
+@media(max-width:960px) and (min-height:521px){
+ #arrival{padding:16px 0 max(18px,env(safe-area-inset-bottom))}
+ #campus{position:relative;inset:auto;margin-top:24px;background:#175763c9;padding:9px 18px 10px;border-radius:24px;box-shadow:inset 0 0 0 2px #fffee235;min-width:min(292px,90vw)}
+ #campusTime{font-size:32px}#ampm{margin-bottom:3px;font-size:14px}
+ .campusCalendar{font-size:14px;margin-top:4px}
+ .conditions{font-size:16px;justify-content:space-between;margin:3px 0}
+ .conditions svg{width:34px;height:29px}
+ .campusSource{text-align:center;font-size:11px}
+ #arrival .postcard{width:min(96vw,calc(110svh - 375px),660px)}
+}
+@media(min-width:961px) and (max-width:1199px) and (min-height:521px){
+ #campus{left:2.5vw}
+ #campusTime{font-size:38px}
+ #ampm,.campusCalendar,.conditions{font-size:14px}
+ .conditions{gap:6px}.conditions svg{width:33px;height:32px}
+ .campusSource{font-size:11px}
+}
+@media(max-width:960px) and (min-height:640px) and (max-height:749px){
+ #arrival .postcard{width:min(96vw,calc(110svh - 402px))}
+}
+@media(max-width:355px) and (min-height:521px){
+ #campus{padding-inline:12px}
+ .conditions{font-size:14px;gap:5px}
+}
+@media(max-height:520px){
+ #campus{bottom:7px;left:2vw;background:#175763df;padding:4px 9px;border-radius:14px;min-width:0}
+ #campusTime{font-size:20px}#ampm,.campusCalendar,.conditions{font-size:12px;margin:0}
+ .clockFace{padding:0 0 2px;gap:4px;border:0}#campusDay{width:17px;height:17px;font-size:11px}
+ .conditions{gap:5px}.conditions svg{width:24px;height:20px}.campusSource{font-size:10px}
+ #arrival .postcard{transform:translateY(-28px);max-width:49vw}
+}
+@media(max-width:940px){
+ #game>header #campusMini:not(:empty){position:absolute;top:calc(100% + 4px);left:0;padding:5px 9px;border:0;background:#fff9e8f5;box-shadow:0 2px 6px #2c50332b;border-radius:10px;font-size:11px}
+ #game #leftHUD{margin-top:22px}
+}

@@ -78,7 +78,7 @@ function signPanel(root:T.Group){
  c.fillStyle='#367870';c.fillRect(0,0,512,144)
  c.strokeStyle='#fbe8b2';c.lineWidth=10;c.strokeRect(12,12,488,120)
  c.fillStyle='#fff0cf';c.textAlign='center';c.textBaseline='middle'
- c.font='bold 54px sans-serif';c.fillText('복슬이 놀이터',256,75)
+ c.font='bold 54px Jua,sans-serif';c.fillText('복슬이 놀이터',256,75)
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
  const panel=new T.Mesh(new T.PlaneGeometry(2.48,.70),new T.MeshBasicMaterial({map:tex,toneMapped:false}))
  panel.position.set(0,2.03,-petParkSite.halfDepth+.25+.205);panel.name='pet-park-nameplate'

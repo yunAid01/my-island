@@ -17,8 +17,7 @@ import {pocket,pocketStyle} from '../../pocket.ts'
 import {harvested} from '../../harvest-events.ts'
 import {bugBook,guideLinks} from '../../insect-book.ts'
 import {donateBug,insects} from '../../../world/insects.ts'
-import {showWhaleCollection} from '../../whale-collection.ts'
-import {whaleCatalog} from '../../../world/whale-sightings.js'
+import {whaleIndex} from '../../whale-collection.ts'
 
 type Page=BookPage|'pets'|'bugs'|'bugHall'
 export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean){
@@ -120,10 +119,10 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const current=page==='bugs'?'guide':page==='bugHall'?'tank':page
   const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'기증 · '+(exhibits.length+(stock.insects?.donated.length??0))}
   if(travelling){delete labels.pets;delete labels.tank}if(marketOnly){delete labels.bag;delete labels.pets;delete labels.guide;delete labels.tank}
-  const legend=marketOnly?'오늘 잡은 물고기를 판매해요.':travelling?'여행 중에는 소지품과 도감을 확인할 수 있어요. 도구 착용·제작·기증은 본섬에서 이용해 주세요.':page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
+  const legend=marketOnly?'오늘 잡은 물고기를 판매해요.':travelling?'착용과 제작, 기증은 본섬에서 할 수 있어요.':page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
    bugs?'곤충관 · '+(stock.insects?.donated.length??0)+' / '+insects.length+'종 기증':
-   page==='bag'?profile?'캐릭터별 보관 · 도구를 누르면 바로 착용해요.':'이 기기에 보관 · 창고 물건은 둘이 함께 써요.':'한국 시간 기준 · 낮 06–18시 · 밤 18–06시'
-  modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+(marketOnly?'수산시장':user+'의 가방')+'</h2>'+
+   page==='bag'?profile?'캐릭터별 보관 · 도구를 누르면 바로 착용해요.':'이 기기에 보관 · 창고 물건은 둘이 함께 써요.':'아침 6시와 저녁 6시에 물고기가 바뀌어요.'
+  modal.innerHTML='<div class="bagTop">'+satchelIcon+'<h2 id="bagOwner">'+(marketOnly?'수산시장':current==='guide'?bugs?'곤충 도감':'물고기 도감':user+'의 가방')+'</h2>'+
    '<div class="miles">'+tile(5)+stock.miles.toLocaleString('ko')+'마일</div><button id="closeBag" aria-label="가방 닫기">×</button></div>'+
    '<nav aria-label="가방 분류">'+Object.entries(labels).map(([id,label])=>'<button data-view="'+id+'" aria-pressed="'+(current===id)+'">'+label+'</button>').join('')+'</nav>'+
    '<div class="bagBody"></div><div class="bagFoot">'+legend+'</div>'
@@ -202,18 +201,17 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     '<option value="day">낮</option><option value="night">밤</option><option value="rare">희귀</option></select><output></output></div>')+
     '<section class="fishGrid"></section><p class="noCatch" hidden></p>'
   const go=host.querySelector<HTMLButtonElement>('#visitTank')
-  if(guide||tank)host.prepend(...guideLinks(inventory(),tank,()=>show(tank?'bugHall':'bugs'),active()))
-  if(guide){
-   const link=document.createElement('button');link.id='whaleGuide';link.type='button'
-   link.className='bookDoor'
-   link.textContent='고래 관찰 수첩 ('+(inventory().whaleSightings?.length??0)+'/'+whaleCatalog.length+')  ›'
-   link.onclick=()=>{modal.close();showWhaleCollection(inventory())};host.prepend(link)
+  if(guide||tank){
+   const links=guideLinks(inventory(),tank,()=>show(tank?'bugHall':'bugs'),active())
+   if(tank)host.prepend(...links)
+   else host.prepend(whaleIndex(inventory(),links))
   }
   if(go){
    go.hidden=atDesk()
    go.onclick=()=>{modal.close();visit()}
   }
   const grid=host.querySelector('section')!,message=host.querySelector<HTMLElement>('.noCatch')!
+  if(guide)grid.classList.add('fieldGuide')
   const rows=catalog(book(),books,view)
   if(tank){
    const offer=catalog(book(),books,'catch').filter(row=>row.donor<0)
@@ -280,6 +278,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
    const inspect=document.createElement('button')
    inspect.dataset.study=String(index)
    inspect.textContent=tank||entry?'3D로 살펴보기':'발견 힌트'
+   if(guide)inspect.setAttribute('aria-label',title+' '+progress+' '+inspect.textContent)
    inspect.onclick=()=>{
     prints.reset()
     const top=host.scrollTop

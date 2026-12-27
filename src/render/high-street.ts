@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {walkingHosts} from './botta.ts'
 import {visitShop} from './shop-crew.ts'
@@ -105,7 +106,7 @@ export function storefront(home:T.Scene,i:0|1){
  const c=canvas.getContext('2d')!
  c.fillStyle='#ffedc7';c.beginPath();c.roundRect(5,5,590,134,53);c.fill()
  c.strokeStyle='#bb804d';c.lineWidth=7;c.stroke()
- c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
+ c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px Jua,sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
  sign.position.set(0,i?3.3:3.17,i?1.46:1.27);root.add(sign)
@@ -190,17 +191,17 @@ export function highStreet(home:T.Scene,ctx:Service){
  let today=-1,recommendationDay=NaN,selectedFurniture=0
  let lastPurchase:{inside:boolean,index:number,at:number}|undefined
  function tick(t:number,near:boolean){
-  if(panel.open&&recommendationDay!==furnitureShopDay(Date.now())){
+  if(panel.open&&recommendationDay!==furnitureShopDay(islandNow())){
    const display=body.querySelector<HTMLElement>('.todayItems')
    if(display)fillRecommendations(display,selectedFurniture)
-   else recommendationDay=furnitureShopDay(Date.now())
+   else recommendationDay=furnitureShopDay(islandNow())
   }
   if(!near){if(hosts)for(const h of hosts)h.root.visible=false;return}
   if(!hosts){
    const parent=new T.Scene();cafe.add(parent)
    hosts=walkingHosts(parent)
   }
-  today=duty(Date.now())
+  today=duty(islandNow())
   hosts.forEach(({root,body},i)=>{
    root.visible=i===today
    if(!root.visible)return
@@ -218,7 +219,7 @@ export function highStreet(home:T.Scene,ctx:Service){
   b.type='button';b.textContent=text;b.onclick=run;parent.append(b);return b
  }
  function fillRecommendations(display:HTMLElement,selected:number){
-  const now=Date.now()
+  const now=islandNow()
   recommendationDay=furnitureShopDay(now)
   display.replaceChildren()
   for(const index of furnitureRecommendations(now)){
@@ -285,7 +286,7 @@ export function highStreet(home:T.Scene,ctx:Service){
   line.append(name)
   button(line,'다음',()=>{status.textContent='';catalog(inside,(i+1)%list.length)})
   const s=ctx.stock()
-  const locked=inside?furnitureAvailable(i,Date.now(),ctx.chapters()):''
+  const locked=inside?furnitureAvailable(i,islandNow(),ctx.chapters()):''
   if(inside){
    const tip=document.createElement('p'),piece=furnishings[i]!
    tip.className='tip'
@@ -303,7 +304,7 @@ export function highStreet(home:T.Scene,ctx:Service){
    if(!buy.isConnected||buy.disabled)return
    if(inside&&lastPurchase?.inside&&lastPurchase.index===i&&performance.now()-lastPurchase.at<350)return
    if(ctx.locked()){status.textContent='저장 상태를 먼저 확인해 줘.';return}
-   const error=inside?buyFurniture(s,i,Date.now(),ctx.chapters()):buyDecor(s,i)
+   const error=inside?buyFurniture(s,i,islandNow(),ctx.chapters()):buyDecor(s,i)
    if(error){status.textContent=error;return}
    buy.disabled=true;lastPurchase={inside,index:i,at:performance.now()}
    status.textContent=ctx.save()?item.name+' 구입 완료!':'이번 접속 동안만 보관해.'
@@ -316,7 +317,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  function serve(kind:'tea'|'cookie'){
   if(ctx.locked())return '저장 상태를 먼저 확인해 줘.'
   if(!order(ctx.stock(),kind))return '마일이 부족해.'
-  ctx.meet(bottaHomes[today<0?duty(Date.now()):today]!.id,kind);ctx.save()
+  ctx.meet(bottaHomes[today<0?duty(islandNow()):today]!.id,kind);ctx.save()
   panel.close();ctx.snack(kind)
  }
  function open(i:0|1,item=0){
@@ -325,7 +326,7 @@ export function highStreet(home:T.Scene,ctx:Service){
   heading.textContent=shops[i].name;panel.querySelector('.keeper')!.textContent=visitShop(i?'furniture':'cafe');status.textContent='';body.replaceChildren()
   if(i)catalog(true,item)
   else{
-   const index=today<0?duty(Date.now()):today
+   const index=today<0?duty(islandNow()):today
    const host=bottaHomes[index]!
    const hello=['나는 오늘 디카페인! 칼로리도 디카페인이면 좋겠다.','컵을 데워 뒀어. 창가의 햇살도 한 스푼 담았고.','게임 저장하고 왔어. 오늘도 불고추 라테 도전할래?','메롱! 거품 위에 원식이 얼굴 그리는 실험 중이야.']
    const line=document.createElement('p')

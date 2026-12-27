@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {cover} from './walker-window.ts'
 import {clueFor} from '../world/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../world/field-monsters.ts'
@@ -84,7 +85,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   if(player)local=undefined
   let range=3.15,indicator='',nearest=6
   const voice=daily&&player?company.voice?.():undefined,hearers:T.Vector3[]=[]
-  const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(Date.now())?.night
+  const talks=daily?.talks(t)??[],night=!!daily&&!!islandCalendar(islandNow())?.night
   const live=daily&&travelWalk(walkers,daily,t,last,dt,night,voice||undefined,player)
   actors.forEach((actor,i)=>{
    if(!actor)return

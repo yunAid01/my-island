@@ -38,7 +38,6 @@ import {rideGroup} from './theme-park/party.ts'
 import {rideBoarding} from './theme-park/boarding.ts'
 import {ferryFrame} from './theme-park/ferry.ts'
 import {remoteVisitors,petVisitorsFrame,travelPetVisitors,type TravelPetVisitor} from './theme-park/visitors.ts'
-
 type Options={online:boolean,now:()=>number,seat:()=>0|1,avatar:()=>string|undefined,wearing:()=>number,hat?:()=>number|undefined,reset:()=>void,begin:()=>void,leave:()=>void,
  petVisitors?:()=>readonly TravelPetVisitor[],inventory:()=>Settlement,save:()=>void,locked:()=>boolean,openBait:()=>void,openBoard:()=>void}
 const up=new T.Vector3(0,1,0)
@@ -79,8 +78,8 @@ export function themePark(ctx:Options){
   party=rideParty(seatRole(seat))
   key='kkuik.funfair.v1.'+seat
   park=readPark(islandStorageSafe(key))
-  admitted=hasPass(park,Date.now());asked=true
-  cuts=readParkCuts(islandStorageSafe(key+'.trees'),Date.now())
+  admitted=hasPass(park,ctx.now());asked=true
+  cuts=readParkCuts(islandStorageSafe(key+'.trees'),ctx.now())
   env.sites.forEach((site,i)=>site.set(park.sites[i]??null))
   env.actors.forEach(a=>a.root.visible=false)
   actor=env.player(seatRole(seat))
@@ -192,7 +191,7 @@ export function themePark(ctx:Options){
   const pay=ui.button(ctx.locked()?'무료로 들어가기':'입장권 사기 · '+dayPass.cost+'마일',()=>{
    if(admitted)return
    if(ctx.locked()){admitted=asked=true;ui.quick.hidden=false;return}
-   if(!buyPass(purse,park,Date.now())){message('입장권을 사지 못했어요. 마일을 확인해 주세요.');return}
+   if(!buyPass(purse,park,ctx.now())){message('입장권을 사지 못했어요. 마일을 확인해 주세요.');return}
    save();ctx.save();admitted=true;asked=true
    ui.quick.hidden=false;summary()
    message('입장권을 받았어요! 개찰구로 들어가세요.')
@@ -307,7 +306,7 @@ export function themePark(ctx:Options){
   return true
  }
  function approach(i:number,start:boolean){
-  const until=cuts[i]!-Date.now()
+  const until=cuts[i]!-ctx.now()
   if(until>0){message('새 나무까지 '+Math.ceil(until/60000)+'분');return}
   if(!canChop())return
   tree=i
@@ -331,7 +330,7 @@ export function themePark(ctx:Options){
   if(!admitted){toWindow();return}
   watchPets=false;watchGarden=false
   if(i===5){
-   const p=actor.root.position,now=Date.now()
+   const p=actor.root.position,now=ctx.now()
    const nearest=parkTrees.map(({x,z},index)=>({index,d:Math.hypot(x-p.x,z-p.z)}))
     .filter(a=>cuts[a.index]!<=now).sort((a,b)=>a.d-b.d)[0]
    if(nearest)approach(nearest.index,false)
@@ -415,7 +414,7 @@ export function themePark(ctx:Options){
   }
   const i=nearTree(p),fixed=landmark(target)
   const host=nearHost(),staff=nearStaff()
-  ui.action.textContent=watchGarden?'전망 감상 마치기':watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearPassGuide(p)?'안내원 '+ticketStaff.guide+'에게 말 걸기':!admitted?'입장권 사기 · '+dayPass.cost+'마일':nearTicketWindow(p)?'매표원 '+ticketStaff.seller+'에게 말 걸기':staff?guideVoice(staff.site).name+'에게 말 걸기':i>=0?(cuts[i]!>Date.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
+  ui.action.textContent=watchGarden?'전망 감상 마치기':watchPets?'구경 마치기':destination>=0?'걷기 중지':host>=0?'보따 · '+parkHostNames[host]+' 대화':nearPassGuide(p)?'안내원 '+ticketStaff.guide+'에게 말 걸기':!admitted?'입장권 사기 · '+dayPass.cost+'마일':nearTicketWindow(p)?'매표원 '+ticketStaff.seller+'에게 말 걸기':staff?guideVoice(staff.site).name+'에게 말 걸기':i>=0?(cuts[i]!>ctx.now()?'그루터기 보기':parkTrees[i]!.name+' 베기'):
    fixed?rideNames[fixed.kind]+' 타기':
    target===gardenSite.site?'바람꽃 정원 감상':target===petParkSite.site?'어린이동산 구경하기':target===16?'동물원 구경하기':target===17?'꽃 축제 둘러보기':target===15?'별빛 미니열차 타기':target===13?'귀신의 집 입장':target===8?'롤러코스터 타기':target===7?'보드게임 하기':target===6?'간식 사 먹기':target<0?'범퍼카 타러 가기':target===4?'범퍼카 경기':park.sites[target]?rideNames[park.sites[target]!]+' 타기':(target+1)+'번 자리에 짓기'
  }
@@ -474,6 +473,7 @@ export function themePark(ctx:Options){
   peerClock+=delta
   const present=remoteVisitors({world:world!,actor,riders,peers,now,mode,walkers,peerClock})
   const p=actor.root.position
+  world!.weather(p.x,p.z,true,p.y)
   world!.frontier.tick(time,mode==='ride'?target:-1,rideClock,actor.root.parent===scene?p:undefined)
   world!.railway.tick(mode==='rail'?elapsed:0)
   if(mode==='ferry'||mode==='depart'){
@@ -567,7 +567,7 @@ export function themePark(ctx:Options){
    view(base.x,3.46,base.z,Math.max(15,13/aspect),.52,1)
    if(k>=1){state('walk');interact(target)}
   }else{
-   if(mode==='chop')chop(Date.now())
+   if(mode==='chop')chop(ctx.now())
    else if(mode==='walk'&&!modal&&!atTable())walk(dt)
    // Closer and lower than the island camera so the rides tower over people.
    const distance=Math.max(13.5,7.6/aspect)
@@ -592,7 +592,7 @@ export function themePark(ctx:Options){
   world!.attendants(socialTime,walking,entryActive,(mode==='ride'||mode==='coaster')&&board.check>0?{site:mode==='coaster'?8:target,k:board.check}:undefined)
   world!.tickets(socialTime,actor.root.parent===scene?actor.root.position:undefined,admitted)
   world!.zoo(socialTime)
-  island.timber(cuts,mode==='chop'?tree:-1,elapsed,Date.now())
+  island.timber(cuts,mode==='chop'?tree:-1,elapsed,ctx.now())
   camera.updateProjectionMatrix()
   if(mode==='walk'&&!watchPets&&!watchGarden)world!.sight.adjust(eye,look,p,delta)
   else world!.sight.reset()

@@ -1,3 +1,5 @@
+import {stairBank} from './homestead/hill-steps.ts'
+import {railStairBed} from './homestead/rail-stairs.ts'
 export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math.sin(8*a)+.88*Math.cos(4*a)
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
 export {smooth} from './smooth.ts'
@@ -8,7 +10,7 @@ import {hamletGrade,terrace} from './homestead/hamlet.ts'
 import {greenGrade} from './homestead/harbor-green.ts'
 import {highlandLevel,highlandShape} from './homestead/highland.ts'
 import {railGrade} from './island-rail/grade.ts'
-import {districtGrade} from './harbor-district.ts'
+import {districtGrade,mineSite} from './harbor-district.ts'
 import {span} from './scale.ts'
 export function naturalHomeHeight(x:number,z:number){
  const r=Math.hypot(x,z),d=r-coast(Math.atan2(z,x))
@@ -27,11 +29,16 @@ function widerGround(x:number,z:number){
  // Use a shallow, blended level foundation, not a new artificial island.
  const u=x*span,v=z*span,first=meadowShore(u,v,withCapes(h*(1-districtGrade(u,v)),u,v)),lot=hamletGrade(u,v)
  const grade=(first+(terrace.y/2.8-first)*lot)*(1-greenGrade(u,v))
- return highlandShape(u,v,grade,highlandLevel/2.8)||0
+ const hill=highlandShape(u,v,grade,highlandLevel/2.8)||0
+ // Cut a level threshold beneath the rails and timber frame.
+ const dz=v-mineSite.z,dx=Math.abs(u-mineSite.x)
+ if(dz>0&&dz<7&&dx<3.7)return hill*(1-smooth(0,1,dz)*smooth(7,5,dz)*smooth(3.7,2.6,dx))
+ return hill
 }
 let line:ReturnType<typeof railGrade>|undefined
 export function homeHeight(x:number,z:number){
- return (line??=railGrade(widerGround)).shape(x,z,widerGround(x,z))||0
+ const h=(line??=railGrade(widerGround)).shape(x,z,widerGround(x,z))||0
+ return stairBank(x*span,z*span,railStairBed(x*span,z*span,h))
 }
 // Metres above the sea datum of the sleepers, `s` metres along the loop.
 export const railLevel=(s:number)=>(line??=railGrade(widerGround)).profile(s)*2.8

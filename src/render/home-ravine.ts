@@ -74,12 +74,15 @@ export function ravine(parent:T.Object3D){
   }
   const edge=lip(s*1.16)
   for(let i=0;i<4;i++){
-   const x=s*(1.34+.403*i),z=edge+.596-.292*i
+   // Recess the east ledges behind the mine frame, preserving the wet lip.
+   const inset=s<0?0:[0,.6,.51,.15][i]!
+   const x=s*(1.34+.403*i),z=edge+.596-.292*i-inset
    const y=1.33+.5*i+.49*rnd()
    rock(x,z,.455,.398,-.19,y-.6)
    rock(x,z-.184,.468,.414,y-.78,y,i%2===0)
    rock(x,z-.538,.42,.516,1.057,2.75+.38*rnd(),i!==1)
-   rock(x+s*.227,z+.223,.404,.328,-.12,.33+.96*rnd(),i%2===1)
+   const shoulder=s>0&&i===0
+   rock(x+s*(shoulder?.075:.227),z+(shoulder?-.14:.223),.404,.328,-.12,.33+.96*rnd(),i%2===1)
   }
   for(let i=0;i<8;i++){
    const a=.04+i*.169

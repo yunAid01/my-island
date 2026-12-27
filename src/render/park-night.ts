@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {buntingPosts} from '../world/park-footprints.ts'
@@ -42,7 +43,7 @@ function pools(scene:T.Scene){
 
 export function parkNight(scene:T.Scene,sky:T.HemisphereLight,sun:T.DirectionalLight){
  stars(scene);pools(scene)
- const glow=nightGlow(scene),grade=nightGrade(Date.now()),key=new T.Vector3(),tint=new T.Color(),haze=new T.Color()
+ const glow=nightGlow(scene),grade=nightGrade(islandNow()),key=new T.Vector3(),tint=new T.Color(),haze=new T.Color()
  const dome=scene.getObjectByName('park-sky') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
  const clouds=scene.getObjectByName('park-clouds') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
  // Meadow detail uses an unlit vertex-colour material for mobile. Grade it

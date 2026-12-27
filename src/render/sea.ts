@@ -1,13 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {river,smooth} from '../world/home.ts'
-
-// Shared by the open sea and the foam breaking at bridge piles.
-export const surfaceLift=`    float swell=.053*sin(dot(point,vec2(.93,.48))-time*1.83)
-               +.024*sin(dot(point,vec2(-1.25,1.5))-time*2.47);
-    float surge=.085*sin(time*1.32+depthAt*3.2+.38*sin(point.x+.52*point.y));
-    float lift=mix(surge,swell,smoothstep(.1,1.6,depthAt));
-`
+import {surfaceLift,tideUniform,shoreFoam} from './surf.ts'
 
 // Measure the winding route once per row. Both waves and foam then follow the
 // same channel on the original shore grid without a second overlapping mesh.
@@ -47,11 +41,13 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
  }
  geo.setAttribute('depthAt',new T.BufferAttribute(depths,1))
  if(stream)channels(geo,id)
+ const time={value:0}
  const material=new T.ShaderMaterial({
   defines:stream?{CHANNEL:1}:{},
-  uniforms:{time:{value:0},deep:{value:colors[4]},shallow:{value:colors[5]},skyTint:{value:sky.tint},skyGlow:{value:sky.glow}},
+  uniforms:{time,tide:tideUniform(time),deep:{value:colors[4]},shallow:{value:colors[5]},skyTint:{value:sky.tint},skyGlow:{value:sky.glow}},
   vertexShader:`
   uniform float time;
+  uniform vec4 tide;
   attribute float depthAt;
   varying float depthV;
   varying vec2 point;
@@ -75,6 +71,7 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
   }`,
   fragmentShader:`
   uniform float time;
+  uniform vec4 tide;
   uniform vec3 deep,shallow,skyTint,skyGlow;
   varying float depthV;
   varying vec2 point;
@@ -89,25 +86,18 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
     float ripple=sin(q.y*8.+chop*1.1-time*2.6+sin(q.x*1.9));
     float facet=sin(q.y*14.+3.*chop-time*1.8+sin(4.*q.x));
     float pulse=.5+.5*cos(q.x*1.55+time*1.25+sin(q.y));
-    // Broken, short glints instead of long white bands across open water.
-    // Use existing waves to offset their interference and keep the deep sea quiet.
+    // Fade subpixel ripples in the map view; retain broad colour changes.
+    float detail=1.-smoothstep(.026,.14,max(fwidth(p.x),fwidth(p.y)));
     float breaker=.5+.5*sin(q.x*.83+q.y*.62+time*.43+.9*chop);
-    float sparkle=pow(max(0.,ripple*.62+facet*.38),10.)*pulse*smoothstep(.35,.84,breaker);
-    float shadow=smoothstep(.0,3.15,depth+.075*chop);
+    float fleck=.5+.5*sin(q.x*18.+2.*chop+q.y*4.+time*1.62);
+    float sparkle=pow(max(0.,ripple*.57+facet*.43),12.)*pulse*fleck*detail;
+    float shadow=smoothstep(0.,3.15,depth+.048*chop);
     vec3 c=mix(shallow,deep,shadow);
-    float caustic=pow(1.-abs(sin(q.x*3.1+chop)*.5+.5*facet),8.);
-    c+=vec3(.14,.22,.18)*caustic*(1.-shadow)*.54;
-    c+=.024*chop+.012*ripple+.39*sparkle;
-    float edge=depth+.021*chop+.016*facet;
-    float swash=1.-smoothstep(.015,.095,edge);
-    float crest=depth*8.7+time*1.32+.45*chop+.22*facet;
-    float lace=pow(max(0.,cos(crest)),5.)*smoothstep(-.45,.6,chop+.63*ripple);
-    // A fainter second advancing crest and a little irregular broken lace.
-    // Both are driven by the same depth and wave time as the existing swell.
-    float retreat=1.-smoothstep(.026,.102,abs(depth-(.27+.064*sin(time*1.32+.85*chop))));
-    float flecks=smoothstep(-.44,.56,facet+.35*chop);
-    float foam=clamp(swash+.62*lace*(1.-smoothstep(.1,.94,depth))+.30*retreat*flecks*(1.-swash),0.,1.);
-    vec3 result=mix(c,vec3(.90,1.,.96),foam);
+    float cell=sin(q.x*8.6+1.7*chop)+sin(q.y*10.1+1.2*ripple)+.53*facet;
+    float caustic=(1.-smoothstep(.0,.24,abs(cell)))*(.25+.75*breaker)*detail;
+    c+=vec3(.09,.16,.13)*caustic*(1.-shadow)*.28;
+    c+=.012*chop+(.006*ripple+.24*sparkle)*detail;
+    ${shoreFoam}
     #ifdef CHANNEL
      if(flow.z>0.){
       float v=flow.y-time*.57;

@@ -1,3 +1,4 @@
+import {islandNow} from '../../../island-time.ts'
 import * as T from 'three'
 import {islandCalendar} from '../../../world/life-calendar.js'
 import {ground} from '../../../world/journey.ts'
@@ -26,7 +27,7 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
  }
  function greet(face:number){
   const from=face+.6;view={x:Math.sin(from),z:Math.cos(from)};mine=true
-  chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(Date.now())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
+  chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(islandNow())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
  }
  const open=()=>mine&&chat.open()
  function tick(p:T.Vector3,visible:boolean,t:number,size=1){

@@ -1,3 +1,4 @@
+import {outdoorWeather} from '../outdoor-weather.ts'
 import * as T from 'three'
 import {parkNight} from '../park-night.ts'
 import {starRun} from '../star-run.ts'
@@ -94,7 +95,7 @@ export function parkScene(){
  shrinkParkPeople(scene);fitParkProps(scene)
  // Day and night on the island's Korean clock (park-night.ts).
  const night=parkNight(scene,sky,sun)
- return {...env,night}
+ return {...env,night,weather:outdoorWeather(scene)}
 }
 
 export type ParkScene=ReturnType<typeof parkScene>

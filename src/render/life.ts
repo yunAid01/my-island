@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {textured} from './material-grain.ts'
 import {ground} from '../world/journey.ts'
 import {habitatPlacement,habitatAnchor} from '../world/placement.ts'
@@ -18,7 +19,6 @@ import {habitat,visibleWildlife} from '../world/biome.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {span,rise} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
-
 type Flora=keyof typeof meadow
 const isFlora=(value:string):value is Flora=>Object.hasOwn(meadow,value)
 const colors={
@@ -182,7 +182,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  pose(0);for(const mesh of movingBatches){mesh.computeBoundingSphere();mesh.boundingSphere!.radius+=1.4}
  return (t:number,p?:Visitor)=>{
   if(!parent.visible)return
-  if(readForage){pouch=readForage();now=Date.now()}
+  if(readForage){pouch=readForage();now=islandNow()}
   pose(t,p)
  }
 }

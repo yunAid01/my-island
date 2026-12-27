@@ -1,10 +1,10 @@
+import {islandNow} from '../island-time.ts'
 import {visitShop} from './shop-crew.ts'
 import type {Profile} from './profile.ts'
 import {seatNames} from './island-storage.ts'
 import {designerOf} from '../world/designer-clothes.ts'
 import {clothes,rubiesOf} from '../world/player-clothes.ts'
-import {gradeNames,seasonOf} from '../world/season-clothes.ts'
-import {islandCalendar} from '../world/life-calendar.js'
+import {gradeNames,clothingSeason} from '../world/season-clothes.ts'
 import {produceName,type Settlement} from '../world/settlement.ts'
 
 import {tailorBook,mirror,rackOf,gradeOf,rackNames,rackItems,racks,samples} from './tailor-parts.ts'
@@ -130,7 +130,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
    owner=active()
    panel.showModal()
-   const worn=book.read(owner,true).wearing,season=seasonOf(islandCalendar(Date.now())?.month??1)
+   const worn=book.read(owner,true).wearing,season=clothingSeason(islandNow())
    // Without a particular set in mind the shop opens on this season's rail.
    rack=look!==undefined||ownedOnly?rackOf(look??worn):1+season
    select(look??(ownedOnly?worn:rackItems(rack)[0]!))

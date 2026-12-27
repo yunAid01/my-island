@@ -30,3 +30,24 @@ test('one surf loop swells, recedes and stops on leaving the shore, using the ex
  assert.equal(sources.length,2)
  assert.equal(sources[0].buffer,sources[1].buffer)
 })
+
+test('one effects source follows world time even if its audio context started late',()=>{
+ const levels=[],node={connect(n){return n}},param=()=>({value:0,setTargetAtTime(v){levels.push(v)}})
+ let sources=0
+ const ctx={state:'running',currentTime:34,destination:{},createGain:()=>({...node,gain:param()}),
+  createBiquadFilter:()=>({...node,frequency:param(),Q:param()}),
+  createBuffer:(_,length)=>({getChannelData:()=>new Float32Array(length)}),
+  createBufferSource(){sources++;return {...node,start(){},stop(){}}}}
+ const surf=surfSound(()=>ctx)
+ function envelope(t,kind){
+  levels.length=0;surf(.8,t,kind)
+  return levels.slice()
+ }
+ const sand=envelope(1,'sand')
+ assert.notDeepEqual(sand,envelope(3,'sand'))
+ ctx.currentTime+=7
+ assert.deepEqual(sand,envelope(1,'sand'))
+ assert.notDeepEqual(sand,envelope(1,'rocks'))
+ assert.notDeepEqual(sand,envelope(1,'pilings'))
+ assert.equal(sources,1)
+})

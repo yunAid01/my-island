@@ -23,7 +23,7 @@ export function cellBounds(n:number){
 }
 
 type Ctx=CanvasRenderingContext2D
-const font=(px:number,weight=800)=>weight+' '+px+'px ui-rounded,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+const font=(px:number,weight=800)=>weight+' '+px+'px Jua,ui-rounded,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'
 function round(c:Ctx,x:number,y:number,w:number,h:number,r:number){c.beginPath();c.roundRect(x,y,w,h,r)}
 function text(c:Ctx,s:string,x:number,y:number,px:number,ink:string,align:CanvasTextAlign='center'){
  c.font=font(px);c.fillStyle=ink;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)

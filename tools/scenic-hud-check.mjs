@@ -13,7 +13,17 @@ try{for(const [width,height] of [[1280,720],[390,844]]){
  await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
  await page.goto(base);await page.fill('#pass','scenic-local');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
  assert.equal(await page.locator('#hudTray').isVisible(),false)
- await page.click('#hudMore');await page.click('#pinTray')
+ await page.click('#hudMore')
+ assert.equal(await page.locator('#hudTray [aria-pressed]:visible:not(#scenicHud)').count(),0)
+ await page.click('#graphicsQuality')
+ for(const id of ['menuSound','menuMusic','pinTray','hammerSetting','qualityMode']){
+  const control=page.locator('#graphicsPanel #'+id)
+  assert.ok(await control.isVisible(),id)
+  assert.ok((await control.boundingBox()).height>=44,id)
+ }
+ await page.click('#pinTray')
+ await page.keyboard.press('Escape')
+ assert.ok(await page.locator('#hudTray').isVisible())
  assert.equal(await page.locator('#pinTray').getAttribute('aria-pressed'),'true')
  await page.waitForTimeout(400) // the drawer's opening motion
  const toggle=page.locator('#scenicHud'),count=()=>page.locator('#game button:visible').count(),initial=await count()
