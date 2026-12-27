@@ -23,7 +23,7 @@ VIEWS = {   # name: eye (x, y, metres above ground there), target, lens
     'street': ((262, 262, 52), (110, 90, 4), 26),
     'street-air': ((205, 180, 48), (85, 70, 6), 24),
     'street-low': ((150, 152, 4), (100, 78, 10), 20),
-    'alpine': ((168, -345, 5), (200, -300, 6), 22),
+    'alpine': ((186, -262, 7), (204, -318, 6), 20),
     'alpine-air': ((90, -290, 45), (215, -330, 6), 26),
     'sleds': ((190, -470, 60), (300, -420, 10), 24),
     'zoo': ((195, -290, 55), (250, -215, 0), 24),
@@ -33,6 +33,20 @@ VIEWS = {   # name: eye (x, y, metres above ground there), target, lens
     'safari': ((600, -420, 70), (580, -270, 0), 24),
     'animals': ((560, -285, 5), (560, -250, 2), 30),
     'panda': ((10, -110, 24), (70, -55, 4), 28),
+    'magic': ((-190, -190, 40), (-250, -105, 2), 24),
+    'magic-low': ((-233, -143, 2), (-240, -95, 4), 20),
+    'ship': ((-190, 118, 14), (-237, 112, 9), 26),
+    'crown': ((40, -40, 12), (14, -66, 4), 24),
+    'flume': ((-270, -40, 30), (-350, 12, 6), 24),
+    'fable': ((-140, -40, 45), (-205, 15, 2), 24),
+    'fable-low': ((-176, 4, 2), (-215, -18, 4), 20),
+    'fair': ((150, -230, 40), (80, -290, 3), 24),
+    'space': ((40, -160, 30), (100, -200, 3), 24),
+    'water': ((30, 330, 60), (-90, 440, 0), 24),
+    'water-hall': ((-60, 440, 18), (-50, 500, 8), 22),
+    'cable': ((60, -60, 30), (-20, -50, 14), 22),
+    'hill': ((-40, 100, 45), (-110, 190, 0), 24),
+    'pier': ((560, 150, 45), (380, 225, 10), 24),
     'gate': ((268, 210, 8), (212, 172, 8), 24),
 }
 
@@ -43,12 +57,12 @@ def shoot(land, out, only=None, size=(960, 540), samples=14):
     s.cycles.max_bounces = 3
     s.render.resolution_x, s.render.resolution_y = size
     s.render.use_persistent_data = True
-    s.view_settings.view_transform, s.view_settings.look = 'AgX', 'AgX - Medium High Contrast'
+    s.view_settings.view_transform, s.view_settings.look = 'Standard', 'None'
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
-    sun.data.energy, sun.data.angle, sun.data.color = 4.6, .02, (1, .93, .82)
+    sun.data.energy, sun.data.angle, sun.data.color = 2.5, .03, (1, .93, .8)
     sun.rotation_euler = (math.radians(46), 0, math.radians(40)); s.collection.objects.link(sun)
     s.world = bpy.data.worlds.new('sky'); s.world.use_nodes = True
-    back = s.world.node_tree.nodes['Background']; back.inputs[0].default_value, back.inputs[1].default_value = (.45, .68, .95, 1), .8
+    back = s.world.node_tree.nodes['Background']; back.inputs[0].default_value, back.inputs[1].default_value = (.62, .84, 1, 1), .85
     sea = bpy.data.meshes.new('sea'); sea.from_pydata([(-6e3, -6e3, land.sea), (6e3, -6e3, land.sea), (6e3, 6e3, land.sea), (-6e3, 6e3, land.sea)], [], [(0, 1, 2, 3)])
     sea.materials.append(material('sea')); s.collection.objects.link(bpy.data.objects.new('sea', sea))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam

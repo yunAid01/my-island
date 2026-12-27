@@ -12,7 +12,7 @@ def slide(k, land, pts, r, mats, legs=3):
     """Closed tube along a smoothed path, held by posts."""
     from track import even, smooth
     p = even(smooth(even(pts, 1., False), 2.2, False), 1.6, False)
-    for i in range(len(p) - 1): tube(k, p[i:i + 2], r, mats[i // 3 % len(mats)], 9)
+    tube(k, p, r, [m for m in mats for _ in range(3)], 10)
     for i in range(2, len(p), legs * 2):
         x, y, z = p[i]; g = land.at(x, y)
         if z - g > r + 1: beam(k, (x, y, g - 1), (x, y, z - r + .1), .3, .3, 'steel-white')
@@ -61,7 +61,7 @@ def pools(park):
 def hall(park):
     """Painted Mediterranean front before a big grey roof."""
     ring, z = park.building(-60, 525); r = ccw([tuple(p) for p in ring]); k = Kit(); k.walls(r, z - 14, z, 'granite'); storeys(k, r, z, ['tall', 'sash'], 4.4, 'butter'); crown(k, r, z + 8.8, 'cream', 1); c = Polygon(r).centroid; k.prism(square(c.x + 6, c.y, 15), z + 8.8, z + 12, 'steel-white', 'slate-roof')
-    f = Frame((-71, 494), (-24, 494.5)); u = 0
+    low = min(p[1] for p in r); f = Frame((-71, low), (-24, low)); u = 0
     for i, (w, h, wall, roof) in enumerate(((10, 9, 'blush', 'terracotta'), (8, 12, 'butter', 'terracotta'), (9, 8, 'rose', 'red-roof'), (10, 10.5, 'gold', 'terracotta'), (9.8, 9, 'ivory', 'red-roof'))):
         s = f.rect(u, u + w, -1.8, 5); k.walls(s, z - 12, z, 'granite'); storeys(k, s, z, ['arcade', 'sash', 'sash'][:max(2, int(h / 4))], h / max(2, int(h / 4)), wall); pyramid(k, s, z + h, 2.4, roof, .6); u += w
     lathe(k, -76, 497, z - 12, [(5, 0), (5, 22), (5.4, 22.4)], 'rose', 18); lathe(k, -76, 497, z + 10, [(6, 0), (0, 3.4)], 'terracotta', 18)
@@ -69,7 +69,7 @@ def hall(park):
     for g in faces(s): arch(k, g, g.long / 2, 2, z + 9, 3.4, 'glass-dark', .06, 'ivory')
     x, y = 20, 488; h = park.land.at(x, y)
     for i in range(6): lathe(k, x, y, h - 1 + i * 2.1, [(2.5 - i * .17, 0), (2.5 - (i + 1) * .17, 2.1)], 'ivory' if i % 2 else 'red', 14)         # striped lighthouse
-    lathe(k, x, y, h + 11.6, [(2, 0), (2, .4), (1.1, .4), (1.1, 1.8), (1.5, 1.9), (0, 3.2)], ['ivory', 'ivory', 'glass-light', 'red', 'red'], 12); k.bake('place-water-hall')
+    lathe(k, x, y, h + 11.55, [(0, 0), (2, .01), (2, .4), (1.1, .4), (1.1, 1.8), (1.5, 1.9), (0, 3.2)], ['ivory', 'ivory', 'ivory', 'glass-light', 'red', 'red'], 12); k.bake('place-water-hall')
 
 
 def water(park): hall(park); slides(park); pools(park)

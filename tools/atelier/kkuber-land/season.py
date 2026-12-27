@@ -41,7 +41,7 @@ def season_garden(park):
     for w, m in zip(waves, ('rose-red', 'bloom-yellow', 'bloom-violet', 'bloom-orange')): g.bed(w, z, (m,), None, gap=1.02)
     for i, s in enumerate(mirror(box(-146, AXIS + 16.5, -134, AXIS + 23.5))): g.bed(s, z, ('rose-pink', 'rose-white'), 'hedge', .4)
     ornaments(k, z)
-    for i in range(6): k.prism(list(box(-233 + i * .5, AXIS - 7, -231 + i * .5, AXIS + 7).exterior.coords)[:-1], z - 1, z + 1.2 - i * .2, 'granite')
+    for i in range(7): k.prism(list(box(-233.5 + i * .35, AXIS - 7, -231 + i * .35, AXIS + 7).exterior.coords)[:-1], z - 1, z + 1.2 - i * .17, 'granite')
     k.bake('campus-season-stone'); g.finish(park, 'season-garden', z); train(park, z)
 
 
@@ -50,7 +50,7 @@ def ornaments(k, z):
     c = ROUND; ring = [at(c, 4.4, i * math.pi / 4 + math.pi / 8) for i in range(8)]
     k.prism([at(c, 6, i * math.pi / 4 + math.pi / 8) for i in range(8)], z, z + .35, 'granite'); k.walls(ring, z + .35, z + 3.6, 'glass-light')
     for p in ring: k.box(*p, z + .35, .28, .28, 3.4, 'ivory')
-    lathe(k, *c, z + 3.6, [(4.8, 0), (4.8, .35), (3.1, 1.5), (2.4, 2.5), (.5, 3.3)], ['ivory', 'gold', 'glass-light', 'gold'], 16); lathe(k, *c, z + 6.9, [(.5, 0), (.6, .4), (0, 2)], 'gold', 8)
+    lathe(k, *c, z + 3.6, [(0, 0), (4.8, .01), (4.8, .35), (3.1, 1.5), (2.4, 2.5), (.5, 3.3)], ['ivory', 'ivory', 'gold', 'glass-light', 'gold'], 16); lathe(k, *c, z + 6.9, [(.5, 0), (.6, .4), (0, 2)], 'gold', 8)
     for y, m in ((AXIS + 32, 'orange'), (AXIS - 32, 'rose')):
         x = -190; lathe(k, x, y, z, [(2.1, 0), (2.1, .5), (1.5, .6), (1.5, 1.5)], 'ivory', 16); dome(k, x, y, z + 1.5, 2.1, 2.2, m, 16, 6, .1); lathe(k, x, y, z + 3.6, [(.25, 0), (.3, .4), (0, 1.3)], 'gold', 8)
         for a in np.arange(8) / 8 * math.tau: beam(k, (*at((x, y), 2.12, a), z + 1.6), (*at((x, y), .3, a), z + 3.95), .16, .16, 'gold')
@@ -62,7 +62,7 @@ def ornaments(k, z):
 def train(park, z):
     """Garden train on its own low viaduct; survey loop, 391 m."""
     line = next(r['line'] for r in park.data['rides'] if len(r['line']) == 21 or abs(LineString(r['line']).length - 391) < 3)
-    t = Track([(x, y, z + .55) for x, y in line[:-1]], 2., 1.6, floor=3, bank=.2); k = Kit()
+    t = Track([(min(x, -101.4), min(y, -242), z + .55) for x, y in line[:-1]], 2., 1.6, floor=3, bank=.2); k = Kit()
     for s in (-.45, .45): t.bar(k, s, 0, .08, .1, 'steel')
     t.bar(k, 0, -.3, 1.9, .4, 'ivory'); t.ties(k, 2, .75, -.07, .18, .08, 'timber-dark', 2.); k.bake('ride-garden-rail')
     engine, coach = Kit(), Kit()

@@ -55,8 +55,8 @@ def ferris(park):
     c = FACE.at(FACE.long / 2, 0); g = min(park.land.at(*c), park.land.at(*FACE.at(8, 0))); z = g + RADIUS + 3.4
     k = Kit(); k.prism(FACE.rect(6, FACE.long - 6, -5, 5), g - 4, g + .8, 'granite', 'paving-red')
     for v in (-4.6, 4.6):
-        for u in np.arange(6.5, FACE.long - 6, 2.6): x, y = FACE.at(u, v); k.box(x, y, g + .8, .1, .1, 1, 'ivory', FACE.turn)
-        p, q = FACE.at(6.5, v), FACE.at(FACE.long - 6.5, v); beam(k, (*p, g + 1.8), (*q, g + 1.8), .1, .1, 'ivory')
+        for u in np.arange(6.5, FACE.long - 6, 2.6): x, y = FACE.at(u, v); k.box(x, y, g + .8, .1, .1, 1.1, 'ivory', FACE.turn)
+        p, q = FACE.at(6.5, v), FACE.at(FACE.long - 6.5, v); beam(k, (*p, g + 1.9), (*q, g + 1.9), .1, .1, 'ivory')
     k.bake('campus-wheel-deck')
     f = frame().bake('ride-wheel-frame'); f.location, f.rotation_euler.z = (*c, z), FACE.turn
     r = rotor().bake('wheel-rotor'); r.location, r.rotation_euler.z = (*c, z), FACE.turn

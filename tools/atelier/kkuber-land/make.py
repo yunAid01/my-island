@@ -7,7 +7,7 @@ from form import HERE, OUT                    # first: puts ../dankook on the pa
 import bmesh
 import bpy
 from shapely.geometry import Point, Polygon
-import clash, facade, terrain, ways
+import clash, drives, facade, terrain, tone
 from groundmap import paint, wide
 from parkland import Land
 
@@ -16,14 +16,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 args = lambda flag: [a for a in sys.argv[sys.argv.index(flag) + 1:] if not a.startswith('--')] if flag in sys.argv else []
 only = args('--only')
-walls = {'buildings': [{'ring': r} for r in data['buildings']], 'ways': data['ways']}
-ways.settle(walls, Polygon(data['isle'])); data['ways'] = walls['ways']      # drives keep clear of walls, footpaths stop at the door
-land = Land(data); facade.GROUND = land.at; scene['sea'] = land.sea
+drives.settle(data)
+land = Land(data); facade.GROUND = land.at; scene['sea'] = land.sea; quay = drives.to_harbour(land, data)
 
 
 class Park:
     """What every part gets: ground, survey data, a place for ride data, and helpers to put things down."""
-    def __init__(self): self.land, self.data, self.rides, self.taken, self.out, self.made = land, data, [], [], OUT, {}
+    def __init__(self): self.land, self.data, self.rides, self.taken, self.out, self.made = land, data, [], [], OUT, {}; self.quay = quay
 
     def building(self, x, y):
         i = min(range(len(data['buildings'])), key=lambda i: Polygon(data['buildings'][i]).distance(Point(x, y)))
@@ -46,9 +45,14 @@ class Park:
         return o
 
 
+ROUNDED = ('bench', 'stall', 'parked', 'truck', 'incline-', 'ferry', 'car-garden', 'car-timber', 'car-steel')      # things people stand beside
+
+
 def soften(m, angle=math.radians(38)):
     """Round things shade round, edges stay crisp; adds no triangles."""
-    b = bmesh.new(); b.from_mesh(m); bmesh.ops.remove_doubles(b, verts=b.verts, dist=2e-4); b.to_mesh(m); b.free()
+    b = bmesh.new(); b.from_mesh(m); bmesh.ops.remove_doubles(b, verts=b.verts, dist=2e-4)
+    if m.name.startswith(ROUNDED): bmesh.ops.bevel(b, geom=[e for e in b.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > .9 and e.calc_length() > .3], offset=.035, segments=1, affect='EDGES', clamp_overlap=True)
+    b.to_mesh(m); b.free()
     m.shade_smooth(); m.set_sharp_from_angle(angle=angle)
 
 
@@ -58,9 +62,9 @@ for name, build in parts.PARTS:
     if not only or name in only: build(park)
 bpy.context.view_layer.update()
 solid = {o.name: (o, clash.BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices for p in o.data.polygons])) for o in scene.objects if o.name.startswith('place-')}
-clash.trim(data, land, solid)
-if '--nomap' not in sys.argv or not (OUT / 'ground.jpg').exists(): paint(land, data, OUT / 'ground.jpg')
-terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
+clash.windows(solid, None, True); drives.fit(data, land)
+if '--nomap' not in sys.argv or not (OUT / 'ground.jpg').exists(): paint(land, data, OUT / 'ground.jpg'); tone.picture(OUT / 'ground.jpg')
+edge = terrain.coast(land, OUT / 'coast.jpg'); tone.picture(edge); terrain.mesh(land, OUT / 'ground.jpg', edge)
 (OUT / 'ways.json').write_text(json.dumps([[w['kind'], w['line'], wide(w)] for w in data['ways']]))
 
 for o in scene.objects: o['name'] = o.name

@@ -8,8 +8,8 @@ import animals
 from form import Kit, beam, lathe
 from props import blob
 
-HERDS = ((animals.elephant, 7, (330, -290), 26, 1), (animals.giraffe, 7, (395, -312), 24, 1.05), (animals.zebra, 9, (375, -190), 22, 1.05), (animals.flamingo, 22, (345, -218), 16, 1.15), (animals.rhino, 5, (430, -325), 18, 1.05), (animals.deer, 8, (300, -180), 18, .95),
-         (animals.lion, 9, (560, -250), 26, 1.15), (animals.tiger, 7, (625, -300), 22, 1.15), (animals.bear, 9, (500, -325), 22, 1.05), (animals.zebra, 6, (700, -325), 20, 1.05), (animals.giraffe, 4, (680, -245), 18, 1.05), (animals.elephant, 3, (470, -350), 14, .95), (animals.deer, 6, (190, -130), 12, .8), (animals.flamingo, 9, (215, -30), 12, 1.1))
+HERDS = ((animals.elephant, 7, (330, -290), 26, .95), (animals.giraffe, 7, (395, -312), 24, 1.05), (animals.zebra, 9, (375, -190), 22, .92), (animals.flamingo, 22, (345, -218), 16, .8), (animals.rhino, 5, (430, -325), 18, 1.05), (animals.deer, 8, (300, -180), 18, .7),
+         (animals.lion, 9, (560, -250), 26, 1.02), (animals.tiger, 7, (625, -300), 22, 1.02), (animals.bear, 9, (500, -325), 22, .76), (animals.zebra, 6, (700, -325), 20, .92), (animals.giraffe, 4, (680, -245), 18, 1.05), (animals.elephant, 3, (470, -350), 14, .9), (animals.deer, 6, (190, -130), 12, .62), (animals.flamingo, 9, (215, -30), 12, .78))
 
 
 def truck():
@@ -33,7 +33,7 @@ def valley(park):
             if done == count: break
             a, r = rng.uniform(0, math.tau), spread * math.sqrt(rng.random()); x, y = cx + r * math.cos(a), cy + r * math.sin(a) * .7; p = Point(x, y)
             if wader and not (water.contains(p) and water.exterior.distance(p) < 2.2 if water.geom_type == 'Polygon' else water.contains(p) and water.boundary.distance(p) < 2.2) or not wader and solid.contains(p) or not isle.contains(p): continue
-            park.put(park.keep(name, make), x, y, None, rng.uniform(0, math.tau), size * rng.uniform(.85, 1.12)); done += 1
+            park.put(park.keep(name, make), x, y, None, rng.uniform(0, math.tau), size * rng.uniform(.9, 1.06)); done += 1
             if not wader: solid = solid.union(p.buffer(2.2))
     k = Kit()
     for g in roads:                                          # low rope fence along the drive

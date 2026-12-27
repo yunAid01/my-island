@@ -16,18 +16,18 @@ boxof = lambda ring: ringof(Polygon(ring).minimum_rotated_rectangle.exterior.coo
 
 def carnival(park):
     """White flat hall ending in a round colonnade, blue-panelled clock tower on the square side."""
-    ring, z = park.building(75, -310); r = ringof(ring); k = Kit(); k.walls(r, z - 6, z, 'granite'); storeys(k, r, z, ['arcade'], 6, 'cream'); crown(k, r, z + 6, 'blush', 1); c = (50, -297)
-    lathe(k, *c, z + 5.5, [(12.4, 0), (12.4, 2.4), (11.6, 2.4), (11.6, 1.6), (0, 1.61)], ['cream', 'ivory', 'cream', 'roof'], 36); lathe(k, *c, z + 7, [(7, 0), (7, 1.5), (6.4, 1.5), (6.4, 1), (0, 1.01)], ['ivory', 'ivory', 'cream', 'roof'], 30)
-    for i in range(20): p = at(c, 12.5, i / 20 * math.tau); lathe(k, *p, z + 5.6, [(.18, 0), (.18, 2.1)], 'gold', 6)
+    ring, z = park.building(75, -310); r = ringof(ring); k = Kit(); k.walls(r, z - 6, z, 'granite'); storeys(k, r, z, ['arcade'], 4.5, 'cream'); crown(k, r, z + 4.5, 'blush', 1.5); c = (50, -297)
+    lathe(k, *c, z + 4.4, [(12.4, 0), (12.4, 2.4), (11.6, 2.4), (11.6, 1.6), (0, 1.61)], ['cream', 'ivory', 'cream', 'roof'], 36); lathe(k, *c, z + 5.9, [(7, 0), (7, 1.5), (6.4, 1.5), (6.4, 1), (0, 1.01)], ['ivory', 'ivory', 'cream', 'roof'], 30)
+    for i in range(20): p = at(c, 12.5, i / 20 * math.tau); lathe(k, *p, z + 4.6, [(.18, 0), (.18, 2.1)], 'gold', 6)
     t = (74, -302.5); s = square(*t, 3, 0); k.prism(s, z - 1, z + 13, 'butter'); k.prism(offset(s, .35), z + 9.6, z + 10.1, 'gold')
     for f in faces(s): panel(k, f, 1.2, 4.8, z + 5.4, z + 9.2, 'royal', .06); arch(k, f, 3, 2.6, z, 3.6, 'glass-dark', .06, 'gold'); clock(k, f, 3, z + 11.5, 1)
-    pyramid(k, s, z + 13, 6, 'terracotta', .6); finial(k, *t, z + 18.8, .8); f = Frame((102, -299), (78, -299)); gable(k, f, 0, 24, .2, 5, z + 7, 2, 'terracotta', 'cream', .5)
-    k.prism([(28 + 60, -331), (100, -331), (100, -322), (88, -322)], z + 7.1, z + 9.4, 'blush'); k.bake('place-carnival-hall')
+    pyramid(k, s, z + 13, 6, 'terracotta', .6); finial(k, *t, z + 18.8, .8); f = Frame((102, -299), (78, -299)); gable(k, f, 0, 24, .2, 5, z + 5.5, 2, 'terracotta', 'cream', .5)
+    k.prism([(28 + 60, -331), (100, -331), (100, -322), (88, -322)], z + 4.6, z + 7.4, 'blush'); k.bake('place-carnival-hall')
 
 
 def cafe(park):
     ring, z = park.building(131, -303); r = ringof(ring); k = Kit(); k.walls(r, z - 6, z, 'granite'); storeys(k, r, z, ['shop'], 4.6, 'cream'); crown(k, r, z + 4.6, 'cream', .7); f = Frame((142, -296.5), (134, -296.5)); s = f.rect(0, 8, 0, 7); k.walls(s, z + 4.6, z + 7, 'ivory'); pyramid(k, s, z + 7, 2.2, 'terracotta', .7)
-    for x in (120, 146): s = square(x, -301, 3.2, 0); pyramid(k, s, z + 5.4, 2, 'terracotta', .4)
+    for x in (120, 146): s = square(x, -301, 3.2, 0); k.walls(s, z + 4.6, z + 5.4, 'ivory'); pyramid(k, s, z + 5.4, 2, 'terracotta', .4)
     f = Frame((149, -296), (115, -296)); [k.box(*f.at(u, -.8), z + 3, 2.6, 1.8, .1, ('red', 'ivory')[i % 2], f.turn) for i, u in enumerate(np.arange(2, 33, 2.7))]; k.bake('place-corner-cafe'); k = Kit()
     for (x, y), wall, roof, h, rise in (((18, -320), 'butter', 'red-roof', 4.6, .9), ((111, -313), 'plaster', 'shingle-wine', 4.2, .5), ((119, -327), 'cream', 'mint-roof', 3.2, .5)):
         ring, z = park.building(x, y); r = boxof(ring); f = max(faces(r), key=lambda f: f.long); d = Polygon(r).area / f.long; k.walls(r, z - 5, z + h, wall); gable(k, f, 0, f.long, 0, d, z + h, d / 2 * rise, roof, wall, .6)
@@ -62,8 +62,8 @@ def bank(park):
 def lagoon(park):
     rng, k = Random(6), Kit(); ring, z = next(p for p in park.land.pools if abs(p[0][0][0] - 90) < 40 and abs(p[0][0][1] + 273) < 40); r = Polygon(ring)
     for i in range(46):
-        p = r.exterior.interpolate(i / 46, True); blob(k, (p.x, p.y, park.land.at(p.x, p.y)), rng.uniform(.6, 1.5), 'cast-rock', rng, 7, 4, .75, .2)
-    for i in range(9): blob(k, (92 + rng.uniform(-6, 6), -272 + rng.uniform(-6, 6), z + .2 + i * .42), 3.6 - i * .3, 'cast-rock', rng, 8, 5, .7, .2)
+        p = r.exterior.interpolate(i / 46, True); blob(k, (p.x, p.y, park.land.at(p.x, p.y) - .15), rng.uniform(.6, 1.5), 'cast-rock', rng, 7, 4, .75, .2)
+    for i in range(9): blob(k, (92 + rng.uniform(-6, 6), -272 + rng.uniform(-6, 6), z - .3 + i * .36), 3.8 - i * .25, 'cast-rock', rng, 8, 5, .7, .2)
     for a in (0, 1.6, 3.6): tube(k, [(*at((92, -272), d, a), z + h) for d, h in ((.5, 5.6), (2.2, 5), (3.6, 2.6), (5, .1))], .45, 'foam', 6)
     k.bake('place-rock-lagoon')
 

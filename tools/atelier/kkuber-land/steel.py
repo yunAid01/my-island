@@ -8,7 +8,7 @@ from track import Track
 STEP = 1.6
 
 
-def looped(p, d, r, lean=2.6, n=26):
+def looped(p, d, r, lean=4.2, n=26):
     """Teardrop loop starting and ending on the line through p with heading d; drifts sideways so the legs pass."""
     side = np.array((d[1], -d[0])); out = []
     for i in range(1, n):
@@ -36,8 +36,8 @@ def circuit(z):
     p += [(*one, 2.4)] + looped((*one, 2.4), d, 8.6) + [(*(one + d * 4), 2.4), (*(two - d * 6), 2.6)] + looped((*two, 2.6), d, 7.6) + [(*(two + d * 5), 2.8)]
     p += [(-89, -47, 6), (-98, -51, 13), (-108, -55, 17.5), (-117, -56, 18), (-124, -52.5, 16.5), (-127.5, -45, 14), (-125.5, -37.5, 10), (-121, -30, 6)]
     p += corkscrew((-115, -28.5, 4), (-92, -20, 4), 4.6)
-    p += [(-86, -19, 5), (-79, -19.5, 7), (-73, -16, 8.5), (-68, -8, 8), (-62, 0, 7), (-53, 6, 6), (-44, 7.5, 5.4), (-34, 4, 5), (-29.5, -4, 5), (-33, -12.5, 5), (-41, -14.6, 5), (-47, -8.5, 5), (-47.5, 1, 5), (-43, 7, 5.6),
-          (-34, 10, 6), (-23, 7, 5.6), (-16.5, -1, 5), (-16, -14, 4.4), (-18, -28, 3.8), (-24, -39, 3.3), (-36, -46.5, 3)]
+    p += [(-86, -19, 5), (-79, -19.5, 7), (-73, -16, 8.5), (-68, -8, 8), (-62, 0, 8.6), (-53, 6, 9), (-44, 7.5, 8.8), (-34, 4, 7.8), (-29.5, -4, 6.4), (-33, -12.5, 5), (-41, -14.6, 5), (-47, -8.5, 5), (-47.5, 1, 4.6), (-43, 7, 4.6),
+          (-34, 10, 4.8), (-23, 7, 4.8), (-16.5, -1, 5), (-16, -14, 4.4), (-18, -28, 3.8), (-24, -39, 3.3), (-36, -46.5, 3)]
     return [(x, y, h + z) for x, y, h in p]
 
 
@@ -86,7 +86,7 @@ def big(park):
     scaffold(k, land, t, high[0], high[-1], 3, 'steel-white')
     for side in (-1, 1): t.strip(k, side * .9 if side > 0 else -1.6, 1.6 if side > 0 else -.9, -.25, 'steel', lambda i: i < 62 and t.t[i][2] > .2)
     k.bake('ride-steel-frame')
-    k, f = Kit(), Frame((-78, -72), (-40, -53)); w = f.long
+    park.building(-56, -52); k, f = Kit(), Frame((-78, -72), (-40, -53)); w = f.long
     k.prism(f.rect(0, w, 0, 13), z - 2, z + 2.2, 'granite', 'paving-red')
     for u in np.linspace(1, w - 1, 8):
         for v in (.6, 12.4): x, y = f.at(u, v); k.box(x, y, z + 2.2, .35, .35, 4.6, 'cream', f.turn)

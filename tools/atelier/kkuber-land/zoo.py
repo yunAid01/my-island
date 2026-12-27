@@ -68,7 +68,7 @@ def huts(park):
         ring, z = park.building(x, y); c = Polygon(ring).centroid; r = [at((c.x, c.y), 3.6, i * math.pi / 4) for i in range(8)]
         k.walls(offset(r, -.6), z - 2, z + 2.8, 'timber'); pyramid(k, r, z + 2.6, 3.4, 'thatch', .8); g = faces(offset(r, -.6))[5]; arch(k, g, g.long / 2, 1.3, z, 2.1, 'glass-dark', .05, 'gold')
     for x, y in ((325, -186), (393, -199), (467, -274), (570, -227), (533, -283), (686, -278), (738, -273), (593, -205), (529, -195), (341, -142), (328, -91), (316, -104)):
-        ring, z = park.building(x, y); r = ccw([tuple(p) for p in ring]); k.walls(r, z - 6, z, 'cast-rock'); storeys(k, r, z, ['shop'], 3.6, 'cast-rock'); crown(k, r, z + 3.6, 'cast-rock', .9)
+        ring, z = park.building(x, y); r = ccw([tuple(p) for p in ring]); k.walls(r, min(park.land.at(*p) for p in r) - 1, z, 'cast-rock'); storeys(k, r, z, ['shop'], 3.6, 'cast-rock'); crown(k, r, z + 3.6, 'cast-rock', .9)
         c = Polygon(r).representative_point(); s = square(c.x, c.y, 3.4, .5); k.walls(s, z + 3.6, z + 5, 'timber'); pyramid(k, s, z + 4.8, 3.2, 'thatch', 1.2)
     k.bake('place-valley-huts')
 
@@ -93,7 +93,7 @@ def panda_hall(park):
     for j in range(n + 1): beam(k, (*f.at(j * w, 2), z + 5.2), (*f.at(j * w, 32), top(j)), .5, .9, 'timber', True); beam(k, (*f.at(j * w, 32), z + 4.4), (*f.at(j * w, 32), top(j)), .4, .4, 'timber'); beam(k, (*f.at(j * w, 2), z + 4), (*f.at(j * w, 2), z + 5.4), .4, .4, 'timber')
     for j in range(n): p = lambda i, v, e=0.: (*f.at(i * w, v), (z + 5.75 if v < 9 else top(i) + .5) + e); q = [p(j, 2), p(j + 1, 2), p(j + 1, 32), p(j, 32)]; k.face(q, 'mint-roof' if j % 2 else 'glass-light'); k.face([(a, b, c - .06) for a, b, c in q[::-1]], 'cream')
     k.bake('place-panda-hall')
-    for x, y, t in ((100, -72, 1), (105, -66, 3.4), (97, -80, 5)): park.put(park.keep('animal-panda', animals.panda), x, y, None, t, 1.2)
+    for x, y, t in ((100, -72, 1), (105, -66, 3.4), (97, -80, 5)): park.put(park.keep('animal-panda', animals.panda), x, y, None, t, .62)
 
 
 def zoo(park):

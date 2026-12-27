@@ -1,6 +1,7 @@
 """Alpine village: a long half-timbered front with steep brown roofs before one red-roofed hall, clock turret, village gate."""
 import math
 import numpy as np
+from shapely.geometry import Polygon
 from form import Kit, beam, ccw, dome, gable, lathe, offset
 from facade import crown
 from houses import timbering, windows
@@ -28,7 +29,7 @@ def chalet(k, f, u0, u1, v0, v1, z, h, wall, roof='shingle', pitch=1.05, wood='h
 
 
 def village(park):
-    ring, z = park.building(225, -310); ring = ccw([tuple(p) for p in ring]); k = Kit()
+    ring, z = park.building(225, -310); ring = max((g for g in [Polygon(ring).difference(Polygon(Frame((207.5, -262), (193, -352)).rect(-8, 100, -30, 11.5)))]), key=lambda g: g.area); ring = max(getattr(ring, 'geoms', [ring]), key=lambda g: g.area); ring = ccw([tuple(p) for p in ring.exterior.coords[:-1]]); k = Kit(); park.building(170, -297)
     k.walls(ring, z - 4, z + 7, 'butter'); crown(k, ring, z + 6.4, 'butter', .9); k.cap(offset(ring, -.6), z + 7.05, 'red-roof')
     for x, y, w, d in ((226, -296, 14, 8), (235, -280, 12, 9), (224, -322, 9, 14), (236, -338, 12, 12)): k.box(x, y, z + 7.05, w, d, .12, 'mint-roof')
     for x, y in ((218, -310), (238, -300), (230, -336)): plant(k, Frame((x, y), (x + 4, y)), 2, 1.5, z + 7, 4, 3, 1.6, 'steel')
@@ -71,5 +72,5 @@ def shed(k, park, x, y, wall, roof, h, rise=.36):
 
 def lodges(park):
     k = Kit()
-    for a in ((170, -297, 'butter', 'shingle', 3.4), (165, -319, 'timber-dark', 'rose', 3.4), (173, -337, 'timber', 'cream', 3.2), (163, -371, 'timber-dark', 'shingle', 4.2), (175, -394, 'timber-dark', 'shingle', 4.4), (185, -418, 'timber', 'mint-roof', 3.6), (211, -412, 'timber', 'shingle', 4), (228, -382, 'timber-dark', 'shingle', 4.6), (213, -396, 'timber', 'shingle', 3)): shed(k, park, *a)
+    for a in ((165, -319, 'timber-dark', 'shingle-wine', 3.4), (173, -337, 'timber', 'cream', 3.2), (163, -371, 'timber-dark', 'shingle', 4.2), (175, -394, 'timber-dark', 'shingle', 4.4), (185, -418, 'timber', 'mint-roof', 3.6), (211, -412, 'timber', 'shingle', 4), (228, -382, 'timber-dark', 'shingle', 4.6), (213, -396, 'timber', 'shingle', 3)): shed(k, park, *a)
     k.bake('place-alpine-lodges')

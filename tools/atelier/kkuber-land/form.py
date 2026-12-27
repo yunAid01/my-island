@@ -26,9 +26,11 @@ shapes.PALETTE.update({
     'lion': (0xd3a050, .95, 0), 'mane': (0x8a5528, .95, 0), 'brown-bear': (0x6b4a32, .95, 0), 'flamingo': (0xf29a9a, .9, 0), 'black': (0x2b2b2e, .8, 0), 'ivory-hide': (0xf3efe6, .95, 0),
     'vault': (0xb08d6e, .55, .15), 'vault-light': (0xbd9a7a, .55, .15), 'bulb': (0xffe9b0, .3, 0), 'screen': (0x3f7fd6, .3, 0), 'asphalt': (0x6a6d72, .95, 0), 'brick-park': (0xb9826c, .9, 0),
 })
-tiles.TILES.update({'roof': ('stain', 26, 26), 'thatch': ('rubble', 1.6, 1.6), 'thatch-dark': ('rubble', 1.6, 1.6), 'shingle': ('brick', 3.2, 3.2), 'shingle-wine': ('brick', 3.2, 3.2), 'slate-roof': ('brick', 3.2, 3.2),
+tiles.TILES.update({'roof': ('stain', 26, 26), 'thatch': ('bark', 1.4, 1.4), 'thatch-dark': ('bark', 1.4, 1.4), 'shingle': ('brick', 3.2, 3.2), 'shingle-wine': ('brick', 3.2, 3.2), 'slate-roof': ('brick', 3.2, 3.2),
                     'terracotta': ('brick', 3.2, 3.2), 'red-roof': ('sheet', 3, 6), 'cast-rock': ('stain', 5, 5), 'mint-roof': ('sheet', 3, 6)})
 
+import tone                                        # noqa: E402
+tone.settle()
 
 import facade                                      # noqa: E402
 # look: bay, window share, sill, head, recess, wall, glass, mullions
@@ -70,7 +72,8 @@ def beam(k, p, q, w, h, mat, ends=False):
 
 
 def tube(k, pts, r, mat, n=6, closed=False):
-    pts = np.asarray(pts, float); m = len(pts)
+    """mat may be a list: one colour per piece of the line, repeating."""
+    mats = mat if isinstance(mat, (list, tuple)) else [mat]; pts = np.asarray(pts, float); m = len(pts)
     t = np.array([unit((pts[(i + 1) % m] if closed or i < m - 1 else pts[i]) - (pts[i - 1] if closed or i else pts[i])) for i in range(m)])
     s = np.cross(t[0], (0, 0, 1)); s = unit(s) if np.linalg.norm(s) > 1e-3 else np.array((1., 0, 0))
     rings = []
@@ -79,7 +82,7 @@ def tube(k, pts, r, mat, n=6, closed=False):
         rings.append([pts[i] + (s * math.cos(a) + u * math.sin(a)) * r for a in np.arange(n) / n * math.tau])
     for i in range(m if closed else m - 1):
         a, b = rings[i], rings[(i + 1) % m]
-        for j in range(n): k.face([a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]], mat)
+        for j in range(n): k.face([a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]], mats[i % len(mats)])
 
 
 def gable(k, f, u0, u1, v0, v1, z, h, roof, wall, eave=.5, along='u', thick=.18):

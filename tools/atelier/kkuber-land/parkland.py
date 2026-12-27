@@ -1,6 +1,7 @@
 """The hill the park stands on: survey heights, a coast all round, level paths, building and garden terraces."""
 import numpy as np
 import shapely
+import shapely.ops
 from shapely.geometry import LineString, Point, Polygon, box
 import form                                        # noqa: F401  (puts ../dankook on the path)
 import terrain
@@ -9,10 +10,12 @@ STEP, SEA = 5, 160                                 # grid and the band outside t
 terrain.STEP = STEP
 ROSE, SEASON = box(-398, -368, -232, -196), box(-231, -343, -92, -236)      # the two formal gardens, one step apart
 COASTER = Polygon([(-78, -440), (-60, -468), (60, -432), (150, -426), (156, -360), (136, -350), (0, -372), (-34, -396)])
+SPOTS = [(-236, -66, 10), (-268, -91, 13), (-236, -99, 8), (-212, -105, 8), (-235, -165, 7), (-252, -130, 15), (12, -62, 11), (28, -84, 10), (-237, 112, 20), (-125, 330, 33), (-110, 405, 18), (-60, 400, 14), (-30, 385, 14), (-150, 470, 16), (-327, 21, 12), (-194, -5, 11), (-181, -14, 8),
+         (-28, 136, 5), (-150, 226, 5), (-96, 250, 5), (-122, 172, 5), (-184, 190, 5), (-90, 140, 5), (-215, 440, 5), (-70, 455, 5), (0, 430, 5), (-214.6, -195.6, 15)]      # rides, pools and pavilions stand level
 PADS = [(ROSE, 'garden', 0), (SEASON, 'garden', -1.2), (COASTER, 'coaster', 0), (box(-92, -330, -10, -250), 'garden', -1.2),
         (Point(262, -219).buffer(27), None, 0), (Point(-195, 14).buffer(48), None, 0), (Point(-255, 9).buffer(28), None, 0),
         (Polygon([(-118, -72), (-10, -26), (-6, 14), (-60, 12), (-134, -40)]), None, 0), (Polygon([(150, -345), (205, -345), (205, -262), (112, -262)]), None, 0),
-        (box(232, 105, 300, 215), None, 0)]
+        (box(232, 105, 300, 215), None, 0)] + [(Point(x, y).buffer(r), None, 0) for x, y, r in SPOTS]
 
 
 class Land:

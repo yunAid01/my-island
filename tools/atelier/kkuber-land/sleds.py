@@ -29,5 +29,5 @@ def sleds(park):
             for v in (-wide * .38, 0, wide * .38): x, y = f.at(f.long + u, v); k.box(x, y, rise[-1], .25, .25, 3.1, 'timber', f.turn)
         gable(k, f, f.long, f.long + 6, -wide * .4, wide * .4, rise[-1] + 3, 2.4, 'mint-roof', 'timber', .4)
         for j in range(lanes):
-            i = int((.15 + (j * 37 % 100) / 130) * n); x, y, h = P(i, -wide / 2 + wide * (j + .5) / lanes - .14, .32); tube(k, [(x + .75 * math.cos(c), y + .75 * math.sin(c), h) for c in np.arange(10) / 10 * math.tau], .3, ('red', 'royal', 'yellow')[j % 3], 6, True)
+            i = int((.15 + (j * 37 % 100) / 130) * n); x, y, h = P(i, -wide / 2 + wide * (j + .5) / lanes - .14, .32); tube(k, [(x + .4 * math.cos(c), y + .4 * math.sin(c), h) for c in np.arange(10) / 10 * math.tau], .2, ('red', 'royal', 'yellow')[j % 3], 6, True)
     k.bake('campus-sled-hill')

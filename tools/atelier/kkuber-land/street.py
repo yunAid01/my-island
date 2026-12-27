@@ -26,7 +26,7 @@ def palace(k, park):
     for i in range(14): a = i / 14 * math.tau; p = at((167, 140), 6.64, a); f = Frame(at(p, .5, a - math.pi / 2), at(p, .5, a + math.pi / 2)); arch(k, f, .5, .9, z + 10.9, 1.7, 'glass-dark', .03)
     finial(k, 167, 140, dome(k, 167, 140, z + 13.4, 6.4, 6.6, 'cyan', 32, 9, .06) - .2, 1.4)
     for x, y in ((153, 144), (153, 128), (173, 153), (182, 140)): lathe(k, x, y, z, [(2, 0), (2, 11.5), (2.4, 12), (2.4, 12.5), (1.9, 12.7), (1.9, 14.2)], ['cream', 'gold', 'ivory', 'ivory', 'cream'], 14); finial(k, x, y, dome(k, x, y, z + 14, 2.05, 2.4, 'cyan', 16, 6, .1) - .1, .7)
-    court = ccw([(152, 100), (152, 122), (190, 122), (196, 100), (176, 92)]); merlons(k, court, z + 7.9, .8, .8)
+    court = ccw([(152, 100), (152, 122), (190, 122), (196, 100), (176, 92)]); k.prism(court, z + 7, z + 7.95, 'ivory', 'roof'); merlons(k, court, z + 7.9, .8, .8)
 
 
 def bazaar(k, park):
@@ -37,7 +37,7 @@ def bazaar(k, park):
     lathe(k, 131, 78, z + 8.4, [(8.6, 0), (8.6, 1.5)], 'ivory', 28); finial(k, 131, 78, dome(k, 131, 78, z + 9.9, 8.6, 5.6, 'copper', 28, 7) - .1, 1.2)
     k.box(118, 74, z, 6, 5, 6.6, 'ivory', .5); arch(k, Frame((116.4, 77.4), (113.7, 73)), 2.6, 3, z, 5.6, 'gold', .1, 'butter')
     for x, y, r in ((104, 50, 6.4), (90, 41, 5.4), (108, 38, 4.4), (118, 58, 4.6)):
-        lathe(k, x, y, z, [(r + .8, 0), (r + .8, .5)], 'granite', 20); lathe(k, x, y, z, [(r - 1, 0), (r - 1, 7.6)], 'butter', 16)
+        lathe(k, x, y, z, [(r + .8, 0), (r + .8, .5), (0, .51)], 'granite', 20); lathe(k, x, y, z, [(r - 1, 0), (r - 1, 7.6)], 'butter', 16)
         for i in range(10): a = i / 10 * math.tau; lathe(k, *at((x, y), r, a), z + .4, [(.38, 0), (.3, .4), (.26, 6), (.42, 6.4)], 'ivory', 8)
         lathe(k, x, y, z + 6.9, [(r + .7, 0), (r + .9, .5), (r + .9, 1), (r * .8, 1.3), (r * .78, 2.4)], 'ivory', 20); t = dome(k, x, y, z + 9.2, r * .8, r * .62, 'slate-roof', 20, 6); lathe(k, x, y, t - .2, [(.8, 0), (.8, 1), (1, 1.2)], 'ivory', 10); finial(k, x, y, dome(k, x, y, t + .9, .85, .7, 'slate-roof', 10, 3) - .1, .5)
 
@@ -47,7 +47,7 @@ def castle(k, park):
     ring, z = park.building(80, 130); hall(k, ring, z, 11, 'blush', ('plain',))
     f = Frame((52, 69), (124, 104)); L = f.long
     tall = ccw([(66, 108), (100, 108), (106, 150), (66, 150)]); hall(k, tall, z, 25, 'cream'); merlons(k, tall, z + 25.9, 1.6, 1.5, 'cream')
-    town(k, Frame((66, 107.9), (100, 107.9)), z + 11.2, 13, 34, 5); town(k, Frame((100.1, 108), (106.1, 150)), z + 11.2, 13, 42, 6); town(k, f, z + 5.2, 5.6, L * .52, 4)
+    town(k, Frame((66, 107.99), (100, 107.99)), z + 11.2, 13, 34, 5); town(k, Frame((100.01, 108), (106.01, 150)), z + 11.2, 13, 42, 6); town(k, f, z + 5.2, 5.6, L * .52, 4)
     for u, v, r, h in ((40, -4, 2.2, 13), (52, -7.5, 1.9, 11), (66, -5, 2.4, 15), (76, -2, 1.8, 12), (46, -1, 1.7, 15), (60, 0, 2.2, 18)): turret(k, *f.at(u, v), z, r, h)
     for u0, u1, h in ((40, 52, 8.4), (52, 66, 9.4), (66, 76, 8.4)):
         r = f.rect(u0, u1, -5.4 if u0 != 52 else -7, 1); k.prism(r, z - 1, z + h, 'stone'); merlons(k, r, z + h, .7, .8, 'stone'); g = Frame(r[0], r[1]); gable(k, f, u0 + 2, u1 - 2, -4, 1, z + h, 4.4, 'slate-roof', 'stone', .2)
@@ -63,7 +63,7 @@ def town(k, f, z, h, wide, rows):
     for r in range(rows):
         u = rng.uniform(0, 1.5)
         while u < wide - 3.4:
-            w, t, y = rng.uniform(2, 3.4), rng.uniform(1, 1.9), h * r / rows * .82 + rng.uniform(0, .5); o = .3 - r * .03
+            w, t, y = rng.uniform(2, 3.4), rng.uniform(1, 1.9), h * r / rows * .82 + rng.uniform(0, .5); o = .13 - r * .01
             k.face([p(u, y, o), p(u + w, y, o), p(u + w, y + t, o), p(u, y + t, o)], rng.choice(('cream', 'blush', 'butter'))); k.face([p(u - .2, y + t, o), p(u + w + .2, y + t, o), p(u + w - .5, y + t + .8, o), p(u + .5, y + t + .8, o)], 'terracotta')
             k.face([p(u + w * .4, y + .4, o + .03), p(u + w * .6, y + .4, o + .03), p(u + w * .6, y + .95, o + .03), p(u + w * .4, y + .95, o + .03)], 'glass-dark'); u += w + rng.uniform(.2, 1.6)
 
@@ -93,7 +93,7 @@ def gate(k, park):
     for i in range(9): arch(k, Frame(f.at(4 + i * 7, -2.4), f.at(9 + i * 7, -2.4)), 2.5, 3.6, z, 3.7, 'glass-dark' if i % 3 else 'royal', .1, 'sky')
     for u in (20, 50): lathe(k, *g(u), z, [(3, 0), (3, 8), (3.6, 8.6), (3.6, 9.4)], ['cream', 'gold', 'ivory'], 16); finial(k, *g(u), dome(k, *g(u), z + 9.4, 3.2, 3.4, 'cyan', 18, 6, .1), .9)
     pts = [(*f.at(35 + 15 * math.cos(t), -1.2), z + 7 + 5.5 * math.sin(t)) for t in np.linspace(0, math.pi, 17)]; tube(k, pts, .8, 'rose', 8); tube(k, [(x, y, h + 1.2) for x, y, h in pts], .35, 'gold', 6)
-    for i, p in enumerate(pts[1:-1]): lathe(k, p[0], p[1], p[2] + 1.7, [(0, 0), (.42, .4), (0, .8)], ('yellow', 'bulb', 'sky')[i % 3], 8)
+    for i, p in enumerate(pts[1:-1]): lathe(k, p[0], p[1], p[2] + 1.5, [(0, 0), (.42, .4), (0, .8)], ('yellow', 'bulb', 'sky')[i % 3], 8)
     for x, y in ((176, 172), (168, 154)):
         for i in range(9): lathe(k, x, y, z + i * 1.35, [(.75, 0), (.55, .3), (.55, 1.05), (.75, 1.35)], ('gold', 'royal', 'ivory')[i % 3], 10)
         dome(k, x, y, z + 12.1, .9, 1, 'gold', 10, 4); lathe(k, x, y, z + 11.3, [(0, 0), (.9, .8)], 'gold', 10)
@@ -105,4 +105,4 @@ def gate(k, park):
 
 def street(park):
     for name, draw in (('gate', gate), ('palace', palace), ('bazaar', bazaar), ('castle', castle), ('campanile', campanile_hall), ('station', lower_street)): k = Kit(); draw(k, park); k.bake('place-street-' + name)
-    k = Kit(); light_tree(k, 104, 77, park.land.at(104, 77)); k.bake('place-light-tree'); k = Kit(); pagoda(k, 143.5, 122, park.land.at(143, 122)); k.bake('place-onion-tower')
+    k = Kit(); light_tree(k, 0, 0, 0); park.put(k.bake('place-light-tree'), 104, 77, None, 0, .76); k = Kit(); pagoda(k, 143.5, 122, park.land.at(143, 122)); k.bake('place-onion-tower')

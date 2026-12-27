@@ -32,18 +32,4 @@ def hill(park):
     k.bake('place-hill-pavilions')
 
 
-def harbour(park):
-    """Ferry pier at the coast below the main gate, where the drive meets the shore."""
-    land = park.land; c = land.campus.centroid; best = None
-    for a in np.linspace(-.5, 1.2, 60):
-        x, y = 300 + 0 * a, 160 + 0 * a
-        for d in range(0, 260, 4):
-            p = (x + d * math.cos(a), y + d * math.sin(a))
-            if land.at(*p) < land.sea - .4: best = min(best or (1e9,), (d, a, p)); break
-    d, a, p = best; f = Frame(at(p, -26, a), at(p, 34, a)); z = land.sea + 1.5; k = Kit(); k.prism(f.rect(0, 60, -3.6, 3.6), z - .5, z, 'timber', 'deck'); k.prism(f.rect(42, 60, -15, 3.6), z - .5, z, 'timber', 'deck'); k.cap(f.rect(0, 60, -15, 3.6)[:3], z - .52, 'timber-dark', False)
-    for u in np.arange(2, 60, 5):
-        for v in (-3.4, 3.4): x, y = f.at(u, v); lathe(k, x, y, land.sea - 6, [(.3, 0), (.26, 8.4)], 'timber-dark', 7)
-    s = f.rect(47, 56, -13, -6); k.walls(s, z, z + 3.4, 'cream'); pyramid(k, s, z + 3.4, 3.4, 'mint-roof', 1); [arch(k, g, g.long / 2, 2, z, 2.6, 'glass-light', .05, 'royal') for g in faces(s)]; park.pier = [f.at(0, 0), f.at(60, 0)]; k.bake('campus-harbour')
-
-
-def filler(park): rest(park); hill(park); harbour(park)
+def filler(park): rest(park); hill(park)

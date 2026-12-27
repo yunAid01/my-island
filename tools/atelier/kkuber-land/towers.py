@@ -31,7 +31,7 @@ def arch(k, f, u, w, z, h, mat, out=.06, frame=None, n=8):
 def minaret(k, x, y, z):
     s = square(x, y, 1.7); k.prism(s, z - 1, z + 8, 'ivory')
     for f in faces(s): arch(k, f, f.long / 2, 1.5, z + 3, 3.6, 'glass-dark', .06, 'cream')
-    lathe(k, x, y, z + 8, [(1.9, 0), (1.9, .4), (1.25, .8), (1.15, 8.5), (1.9, 9.4), (2, 9.6), (2, 10.4), (1.75, 10.4), (1.75, 9.8)], 'ivory', 16)
+    lathe(k, x, y, z + 8, [(1.9, 0), (1.9, .4), (1.25, .8), (1.15, 8.5), (1.9, 9.4), (2, 9.6), (2, 10.4), (1.75, 10.4), (1.75, 9.8), (0, 9.81)], 'ivory', 16)
     for a in np.arange(6) / 6 * math.tau: lathe(k, *at((x, y), .95, a), z + 17.7, [(.13, 0), (.13, 2.2)], 'ivory', 5)
     lathe(k, x, y, z + 17.6, [(.6, 0), (.6, 2.3)], 'glass-dark', 8); lathe(k, x, y, z + 19.9, [(1.35, 0), (1.35, .35), (1, .4)], 'ivory', 16); t = dome(k, x, y, z + 20.2, 1.05, 1.5, 'slate-roof', 14, 5, .12); finial(k, x, y, t - .1, .6)
 
@@ -55,7 +55,7 @@ def clock(k, f, u, z, r):
 
 def pagoda(k, x, y, z):
     """Our own fairy-tale tower: arcaded drum, ribbed gold and white onion, four small onions."""
-    lathe(k, x, y, z - 1, [(5.4, 0), (5.4, 1.4), (4.9, 1.5)], 'granite', 24); lathe(k, x, y, z, [(3.9, 0), (3.9, 6.4), (4.7, 7), (4.7, 7.6), (3.4, 7.9), (3.2, 12.2), (3.9, 12.8), (3.9, 13.3), (2.4, 13.6)], ['cream', 'gold', 'ivory', 'ivory', 'butter', 'gold', 'ivory', 'ivory'], 24)
+    lathe(k, x, y, z - 1, [(5.4, 0), (5.4, 1.4), (0, 1.52)], 'granite', 24); lathe(k, x, y, z, [(3.9, 0), (3.9, 6.4), (4.7, 7), (4.7, 7.6), (3.4, 7.9), (3.2, 12.2), (3.9, 12.8), (3.9, 13.3), (2.4, 13.6)], ['cream', 'gold', 'ivory', 'ivory', 'butter', 'gold', 'ivory', 'ivory'], 24)
     for i in range(12):
         a = i / 12 * math.tau; lathe(k, *at((x, y), 4.35, a), z + .5, [(.26, 0), (.2, 5.9)], 'ivory', 6)
         lathe(k, *at((x, y), 3.5, a), z + 8, [(.2, 0), (.16, 4.4)], 'wine' if i % 2 else 'ivory', 6)
@@ -83,7 +83,7 @@ def light_tree(k, x, y, z):
         a = i / 9 * math.tau; pts = [(*at((x, y), r, a + w), z + h) for r, w, h in ((3.3, 0, .2), (2.2, .15, 1), (1.35, .5, 2.8), (1.2, 1, 5), (2.2, 1.3, 7), (4.4, 1.4, 9))]; tube(k, pts, .52 if i % 3 else .7, 'bark', 6)
     for i in range(34):
         t = (i + .5) / 34; q = i * 2.39996; up = 1 - 1.55 * t; r = math.sqrt(max(0, 1 - up * up)); c = (x + 5.1 * r * math.cos(q), y + 5.1 * r * math.sin(q), z + 11 + 4.1 * up)
-        blob(k, c, rng.uniform(1.9, 2.5), 'leaf' if i % 3 else 'hedge-light', rng, 8, 5)
+        ball = rng.uniform(2, 2.5); blob(k, c, ball, 'leaf' if i % 3 else 'hedge-light', rng, 8, 5)
         for j in range(5):
-            b, e = q + rng.uniform(-.5, .5), rng.uniform(-.2, .9); d = 2.45; p = (c[0] + d * math.cos(b) * math.cos(e), c[1] + d * math.sin(b) * math.cos(e), c[2] + d * math.sin(e) * .9); m = ('bulb', 'yellow', 'rose-white', 'bloom-orange', 'rose-pink')[(i + j) % 5]
+            b, e = q + rng.uniform(-.5, .5), rng.uniform(-.2, .9); d = ball * .95; p = (c[0] + d * math.cos(b) * math.cos(e), c[1] + d * math.sin(b) * math.cos(e), c[2] + d * math.sin(e) * .82); m = ('bulb', 'yellow', 'rose-white', 'bloom-orange', 'rose-pink')[(i + j) % 5]
             lathe(k, *p, [(0, -.26), (.27, 0), (0, .26)], m, 6)

@@ -123,4 +123,4 @@ def details(k, z):
         for t in np.linspace(.3, math.pi - .3, 5): beam(k, (x + 1.5 * math.cos(t), y0, z + 1.9 + 1.2 * math.sin(t)), (x + 1.5 * math.cos(t), y1, z + 1.9 + 1.2 * math.sin(t)), .3, .06, 'rose')
     c = (-303.5, -324.5)
     for a in np.arange(8) / 8 * math.tau: lathe(k, *at(c, 2.6, a), z, [(.16, 0), (.12, 3)], 'ivory', 6)
-    lathe(k, *c, z, [(3, 0), (3, .25)], 'granite', 16); lathe(k, *c, z + 3, [(2.9, 0), (3, .3), (2.9, .3)], 'ivory', 16); dome(k, *c, z + 3.3, 2.9, 1.9, 'ivory', 16, 5)
+    lathe(k, *c, z, [(3, 0), (3, .25)], 'granite', 16); lathe(k, *c, z + 2.98, [(0, 0), (3, .01), (3, .3), (2.9, .33)], 'ivory', 16); dome(k, *c, z + 3.3, 2.9, 1.9, 'ivory', 16, 5)
