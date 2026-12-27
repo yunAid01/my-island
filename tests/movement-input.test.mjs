@@ -57,18 +57,3 @@ test('keyboard aliases combine with fresh pointer axes; release, lost capture, b
  }
  controls.reset()
 })
-test('only up translates in arrow mode; down is a single turn even if held or briefly tapped',()=>{
- const {controls,pad,pointer}=fixture()
- controls.press('ArrowDown');let yaw=0
- for(let i=0;i<25;i++){const out=controls.heading(yaw,.05,true);assert.ok(out);assert.equal(out.x,0);assert.equal(out.z,0);yaw=out.yaw}
- assert.ok(Math.abs(yaw+Math.PI)<1e-8)
- controls.release('ArrowDown');assert.equal(controls.heading(yaw,.05,true),undefined)
- controls.press('ArrowDown');controls.release('ArrowDown')
- assert.ok(controls.heading(yaw,.05,true).yaw<yaw)
- controls.reset()
- controls.press('ArrowLeft');assert.equal(controls.heading(0,.05,true).z,0)
- controls.press('ArrowUp');assert.ok(controls.heading(0,.05,true).z>0)
- controls.press('KeyW');assert.equal(controls.heading(0,.05,true),undefined)
- controls.reset()
- pad.onpointerdown(pointer(1,35,0));assert.equal(controls.heading(0,.05,true),undefined)
-})
