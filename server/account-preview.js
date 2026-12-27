@@ -56,8 +56,9 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
    if(lease?.ok===false)return busy()
    if(lease?.ok!==true)return unavailable()
    if(op==='release')return {status:200,data:{ok:true}}
-   if(lease.world!==m.worldId||lease.seat!==m.role||lease.generation!==m.generation)return unavailable()
-   return {status:200,data:{ok:true,worldId:m.worldId,role:m.role,expires:m.expires,generation:m.generation,gameReady:false}}
+   const until=Math.min(Date.parse(lease.until),m.expires)
+   if(lease.world!==m.worldId||lease.seat!==m.role||lease.generation!==m.generation||!Number.isSafeInteger(until)||until<=clock())return unavailable()
+   return {status:200,data:{ok:true,worldId:m.worldId,role:m.role,expires:m.expires,generation:m.generation,until,gameReady:false}}
   }catch(e){return e instanceof AccountRpcError&&e.kind==='denied'?denied():unavailable()}
  }
  return {login,session,async status(){try{if(await ready())return {available:true,gameReady:false,worlds:publicWorlds};reportAccountPreview('fixture-closed');return null}catch{return null}}}
@@ -66,7 +67,7 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
 export function accountPreviewOperation(raw){
  let body
  try{body=typeof raw==='string'&&Buffer.byteLength(raw)<=1024?JSON.parse(raw):typeof raw==='object'&&raw!==null&&Buffer.byteLength(JSON.stringify(raw))<=1024?raw:null}catch{return null}
- return typeof body?.op==='string'&&['account-login','account-renew','account-release','account-realtime'].includes(body.op)?body:null
+ return typeof body?.op==='string'&&['account-login','account-renew','account-release','account-realtime','account-renderer','account-peers'].includes(body.op)?body:null
 }
 export async function accountPreviewStatus(){
  const config=accountPreviewConfig(process.env,true)

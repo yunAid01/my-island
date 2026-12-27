@@ -103,5 +103,5 @@ export function previewPresence(lease:Lease,transport:PublicTransport,clock=Date
   }catch{return false}
  }
  return {update,flush,ingest,receive,renew,others:()=>alive()?[...peers.values()]:[],ready:alive,
-  pending:()=>queue.length,stop:async()=>{stopped=true;peers.clear();await transport.release()}}
+  lease:()=>({...lease}),pending:()=>queue.length,stop:async()=>{stopped=true;peers.clear();await transport.release()}}
 }

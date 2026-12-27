@@ -62,3 +62,88 @@ are transactionally handled and that sequence is tested, activation is
 blocked. Never dual-write old and new economies. On failure after source
 fencing, do not automatically unfence or enable a target: establish source
 immutability and target rollback first.
+
+## Private sidecar archive proof (separate, still non-activating)
+
+`node --experimental-strip-types tools/pilots/account-admission/legacy-cutover/sidecar-check.mjs /path/to/pglite/dist/index.js`
+
+This independent synthetic-only proof adds **no public endpoint, hosted migration,
+or operational migration toggle**. The existing cutover continues to reject
+sidecars rather than silently discard them. The private archival transaction
+locks legacy source/target tables, rereads the pinned source snapshot, validates
+the account membership and closed/empty destination, then stores a complete
+private copy and a separate integrity receipt atomically. No source row is
+changed and no actual asset/estate or mail delivery is credited.
+
+- Exact physical profile JSON (including archived compressed bytes, revisions
+  and saved timestamps), the separate owner garden row, and a derived plan
+  preserve private/village mail, active card state including hidden hands,
+  gift parcel/sequence records and both independent garden ledgers with each
+  actor's paid and settled counts. Raw bytes preserve even orphaned historical
+  style metadata which the legacy reader intentionally normalizes.
+- Receipt pins the raw source, explicit four-person mapping and plan; an
+  independently recomputed readback returns only digests and counts, not raw
+  letters, cards, account IDs, or inventory. The proof rejects stale pins,
+  wrong membership, enabled/nonempty targets and independent unarchived
+  alternative-world/farm rows. Row-level security and explicit revocation deny
+  anon, authenticated and service-role archive access.
+- Injected receipt insertion failure rolls back the raw archive too. Replay
+  after reopening checks the exact committed snapshot and returns existing
+  receipt without duplication; altered source or stored plan is rejected
+  instead of repaired. Existing gates stay closed.
+
+This is archival preservation, **not operational conversion**. The same local
+PGlite database does not demonstrate cross-cluster durability or contention.
+The proof has no source writer fence after archiving, does not create usable
+mail/gift/card or shared farming APIs, and never pays outstanding receipts.
+Real transfer requires owner-approved source fencing, an encrypted export
+and destination readback, private account APIs, and a once-only reconciliation
+transaction. Do not use these proof scripts with real records.
+
+## Independent local cluster transfer (not a live cutover)
+
+`node --experimental-strip-types tools/pilots/account-admission/legacy-cutover/split-transfer-check.mjs /path/to/pglite/dist/index.js`
+
+Two separate local PGlite databases with different cluster fingerprints:
+source has legacy migrations and synthetic old physical profiles + garden;
+destination has canonical disabled roster and private archive. Export pins
+the exact source snapshot and approved mapping, locks original writer tables,
+commits the source-only fence, and encrypts the transfer in memory with
+AES-256-GCM authenticated against both fingerprints. An interrupted
+destination cannot automatically reopen legacy writes. No raw plaintext
+export file or key is retained.
+
+Destination validates the encrypted transfer, source fence pin, canonical
+membership and closed gates. One local transaction imports the four
+personal/estate partitions and exact private sidecar archive with separately
+bound source/destination receipt. Any failed insertion rolls all destination
+writes back. Existing private mail is preserved in the archive and normalized into a
+nonce-scoped historical mailbox within the same import. Exactly known unpaid
+legacy harvest receipts are reconciled under the unchanged 20-mile rule;
+existing shared plots, gifts and card state remain unactivated. Replay after reopening verifies the stored source
+identity, source and destination digests, and all four profile pairs.
+
+Actual checks: wrong source pin does not fence; successful source fence
+survives reopen and rejects old profile/garden writes; wrong key, changed
+ciphertext authentication tag and destination deny before writes; injected
+late receipt failure leaves destination empty; exact replay after reopening,
+wrong source identity denial, private receipt permissions, old source rows
+unchanged, real saved wallet and crop readback, both activation gates closed.
+
+Not a hosted, concurrent cross-cluster claim. Source and destination are
+separate local PostgreSQL/WASM instances, not Supabase. Real production
+fencing, backup/rollback authorization, transport key management, hosted
+concurrency and all operational sidecar consumers remain required.
+
+After the closed import/replay assertions, a separate synthetic-only
+mail access phase enables four test accounts to prove sender/recipient-only
+projection, other-world isolation and released lease rejection. This does
+not activate the actual project or provide a hosted mailbox/send endpoint.
+
+Legacy harvest reconciliation is deterministic before destination insertion:
+only the difference between recorded receipts and already-settled counters
+is credited to global inventory, lifetime harvest count and miles. The
+old per-estate counters advance to received totals without merging old
+fields; ambiguous, duplicate or overflowing amounts fail closed before
+fencing. Partial-credit fixture and transaction retry verify no double
+payment. Historical crops stay archived, not relocated or harvested.

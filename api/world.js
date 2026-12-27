@@ -4,6 +4,7 @@ import {verifyWorldSession} from '../server/world-membership.js'
 import {worldLease} from '../server/world-storage.js'
 import {realtimeTicket} from '../server/world-realtime.js'
 import {accountPreviewOperation,accountPreviewRequest,accountPreviewStatus} from '../server/account-preview.js'
+import {accountRendererHandler} from '../server/account-renderer-preview.js'
 export default async function world(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -15,6 +16,8 @@ export default async function world(req,res){
  }
  if(req.method!=='POST')return res.status(405).end()
  const account=accountPreviewOperation(req.body)
+ if(account?.op==='account-peers'){if(process.env.VERCEL_ENV!=='preview'||process.env.ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT!=='1'||process.env.ISLAND_ACCOUNT_CHECKPOINT_PILOT!=='1')return res.status(404).end();const {accountPeerSnapshotRequest}=await import('../server/account-peer-snapshot.mjs');return accountPeerSnapshotRequest(req,res,account)}
+ if(account?.op==='account-renderer')return accountRendererHandler()(req,res,account)
  if(account){
   const result=await accountPreviewRequest(req,account)
   if(result.status===429)res.setHeader('Retry-After',String(result.data.retryAfter))

@@ -31,31 +31,33 @@ export async function smoke(manifest,request,ready){
   await login(0,'boksul',409)
   const fifth=players[4],first=players[0]
   expect(await call('/api/world',{op:'account-renew'},fifth.token),200)
-  const original=await load(fifth),state=structuredClone(original.state)
-  state.home.miles+=1
-  state.home.plots[0]={crop:1,watered:44,dug:true}
+  const original=await load(fifth),forged=structuredClone(original.state)
+  forged.home.miles+=1;forged.home.plots[0]={crop:1,watered:44,dug:true}
+  await save(fifth,original.revision,forged,403)
+  assert.deepEqual(await load(fifth),original)
+  const state=structuredClone(original.state);state.wardrobe.wearing=1;state.looks[0]=1
   const saved=await save(fifth,original.revision,state)
   assert.equal(saved.revision,original.revision+1)
   assert.equal((await save(fifth,original.revision,state)).revision,saved.revision)
-  const stale=structuredClone(state);stale.home.miles+=1
+  const stale=structuredClone(state);stale.looks[0]=2
   await save(fifth,original.revision,stale,409)
-  const fourth=await load(players[3]);assert.notEqual(fourth.state.home.plots[0].crop,1)
+  const fourth=await load(players[3]);assert.equal(fourth.state.wardrobe.wearing,0)
   const base=await load(first),other=structuredClone(base.state)
-  other.home.miles+=2;other.home.plots[0]={crop:2,watered:44,dug:true}
+  other.wardrobe.wearing=1;other.looks[0]=2
   await save(first,base.revision,other)
   await release(first)
   expect(await call('/api/profile',{op:'load'},first.token),401)
   const world2=await login(0,'boksul'),next=await load(world2)
-  assert.equal(next.state.home.miles,other.home.miles);assert.equal(next.state.home.plots[0].crop,-1)
+  assert.equal(next.state.home.miles,base.state.home.miles);assert.equal(next.state.wardrobe.wearing,1);assert.equal(next.state.looks[0],0)
   await release(world2)
   const back=await login(0,'dkrc'),returned=await load(back)
-  assert.equal(returned.state.home.plots[0].crop,2);assert.equal(returned.state.home.miles,other.home.miles)
+  assert.equal(returned.state.looks[0],2);assert.equal(returned.state.wardrobe.wearing,1)
   await release(back)
   for(const s of players.slice(1))await release(s)
  }finally{
   await Promise.all([...live].map(token=>call('/api/world',{op:'account-release'},token).catch(()=>{})))
  }
- return 'PASS synthetic 5 seats, account membership, lease exclusivity/renew/release, profile CAS/replay/stale, separate estates and global assets'
+ return 'PASS synthetic 5 seats, account membership, lease exclusivity/renew/release, cosmetic-only profile CAS/replay/stale, arbitrary rewards rejected, separate estates and global assets'
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{

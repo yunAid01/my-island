@@ -5,10 +5,14 @@ import {resolve,dirname,extname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import ts from 'typescript'
 import {cardRuntime,runtimeFile} from '../tools/card-runtime.mjs'
+import {accountGroundRuntime,accountGroundFile} from '../tools/account-ground-runtime.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const norm=s=>s.replaceAll('\r\n','\n')
 test('the deployed JS card dependency exactly matches the shared TypeScript rules',async()=>{
  assert.equal(norm(readFileSync(runtimeFile,'utf8')),norm(await cardRuntime()),'Run node tools/card-runtime.mjs after editing shared card rules')
+})
+test('account peer deployed JS uses the exact shared ground rules',async()=>{
+ assert.equal(norm(readFileSync(accountGroundFile,'utf8')),norm(await accountGroundRuntime()),'Regenerate the account ground runtime after shared geometry changes')
 })
 test('every serverless API dependency is traceable JavaScript at runtime, never raw TypeScript',()=>{
  const visited=new Set(),issues=[]

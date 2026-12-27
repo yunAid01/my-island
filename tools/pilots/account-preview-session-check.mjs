@@ -39,3 +39,30 @@ test('unknown budget, different world/role/generation, persisted profile unavail
  await assert.rejects(openAccountPreviewSession({...ticket,token:token.slice(0,-1)+(token.endsWith('A')?'B':'A')},f.adapter,clock))
  assert.deepEqual(f.counts(),{released:0,opens:1})
 })
+test('batched mode exact approval and port isolation',async()=>{
+ const batchMovement={read:async()=>({status:200,data:{}}),send:async()=>({status:200,data:{}})}
+ const f=fixture({mode:'batched-account-preview',batchMovement})
+ const opened=await openAccountPreviewSession(ticket,f.adapter,clock)
+ assert.equal(opened.batchMovement,batchMovement)
+ for(const changes of [{mode:'batched-account-preview'},{batchMovement},{mode:'batched-account-preview',batchMovement,movement:{read(){},move(){}}}]){
+  const bad=fixture(changes);await assert.rejects(openAccountPreviewSession(ticket,bad.adapter,clock))
+  assert.equal(bad.counts().released,1)
+ }
+})
+test('farm port only available on exact explicit batch connection',async()=>{
+ const farm={read:async()=>({status:200,data:{}}),send:async()=>({status:200,data:{}})}
+ const batchMovement={read:async()=>({status:200,data:{}}),send:async()=>({status:200,data:{}})}
+ const ok=fixture({mode:'batched-account-preview',batchMovement,farm})
+ assert.equal((await openAccountPreviewSession(ticket,ok.adapter,clock)).farm,farm)
+ const wrong=fixture({farm});await assert.rejects(openAccountPreviewSession(ticket,wrong.adapter,clock))
+ assert.equal(wrong.counts().released,1)
+})
+test('resource port exclusive to separately approved batch mode',async()=>{
+ const resource={read:async()=>({status:200,data:{}}),send:async()=>({status:200,data:{}})}
+ const batchMovement={read:async()=>({status:200,data:{}}),send:async()=>({status:200,data:{}})}
+ const ok=fixture({mode:'batched-account-preview',batchMovement,resource})
+ assert.equal((await openAccountPreviewSession(ticket,ok.adapter,clock)).resource,resource)
+ for(const changes of [{resource},{mode:'batched-account-preview',batchMovement,resource,farm:resource}]){
+  const bad=fixture(changes);await assert.rejects(openAccountPreviewSession(ticket,bad.adapter,clock));assert.equal(bad.counts().released,1)
+ }
+})
