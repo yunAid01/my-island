@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
-import { dress, halos } from './looks.js';
+import { contact } from './depth.js';
+import { dress, halos, looks } from './looks.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
 import { walker } from './walk.js';
@@ -21,9 +22,11 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer);
+const picture = contact(renderer, scene, camera);
 const orbit = new OrbitControls(camera, renderer.domElement);
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2200, zoomToCursor: true });
 
+looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 const solid = [], floor = [], lamps = [];
 
 async function bytes() {
@@ -90,9 +93,9 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   $('label').hidden = !name;
 });
 
-function size() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
+function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 go(PLACES[0]); $('loading').remove();
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (walking) walk.step(dt); else orbit.update(); mood.tick(camera, clock.elapsedTime); renderer.render(scene, camera); });
-window.campus = { mood, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, info: renderer.info };
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (walking) walk.step(dt); else orbit.update(); heavens.frame(walking ? camera.position : orbit.target, walking ? 70 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); picture.draw(); });
+window.campus = { mood, look: (a, b) => go(['', a, b]), go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, info: renderer.info };

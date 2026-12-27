@@ -6,22 +6,22 @@ import bpy
 from mathutils.geometry import tessellate_polygon
 from tiles import TILES, spread, tile
 
-# The bright, friendly tone of the main island. name: (sRGB hex, roughness, metalness)
+# Colours sampled from the drone film, then warmed and lifted a little so they sit with the main island. name: (sRGB hex, roughness, metalness)
 PALETTE = {
-    'granite': (0xe6e4dc, .84, 0), 'granite-dark': (0xa6b0c0, .9, 0), 'stone': (0xeadfc6, .88, 0), 'stone-dark': (0xb9ad98, .92, 0),
-    'line-white': (0xfffdf2, .8, 0), 'line-yellow': (0xffc93c, .8, 0),
-    'beige': (0xf0dcb4, .86, 0), 'sand': (0xead0a6, .88, 0), 'white': (0xfaf6ea, .8, 0), 'concrete': (0xcfc9bb, .93, 0),
-    'brick-red': (0xcf7650, .92, 0), 'brick-orange': (0xe09a62, .92, 0), 'brick-tan': (0xe6b988, .92, 0), 'brick-dark': (0xa88470, .93, 0), 'brick-rough': (0xcfa582, .95, 0),
-    'slate': (0x7d8090, .85, 0), 'steel': (0xb9c8cf, .42, .55), 'louvre': (0x9db3c2, .5, .5), 'blue': (0x3b82d6, .6, .2),
-    'glass': (0x62a5b5, .3, 0), 'glass-light': (0x86cfd6, .3, 0), 'glass-blue': (0x3fa9c0, .3, 0), 'glass-dark': (0x4d8c9e, .3, 0),
-    'frame': (0x4b5a63, .5, .5), 'roof': (0xe3d2a8, .95, 0), 'roof-dark': (0x5a5460, .6, .4), 'roof-metal': (0xbfd0d2, .4, .5),
-    'metal': (0xb4bfc4, .4, .7), 'bronze': (0x6f8a72, .55, .4), 'teal': (0x2f86a0, .4, .5), 'letters': (0x2a64c8, .5, .2),
-    'bark': (0x9a6a45, .95, 0), 'leaf': (0x7dbb48, .95, 0), 'leaf-dark': (0x5aa043, .95, 0), 'leaf-pine': (0x3f9058, .95, 0), 'leaf-gold': (0xaed052, .95, 0), 'leaf-core': (0x5b9c3c, 1, 0), 'maple': (0xe0704e, .95, 0),
-    'lamp-head': (0x4fc4e6, .4, .2), 'net': (0x35bd86, .8, 0), 'wood': (0xc08650, .85, 0),
-    'lamp': (0xfff1c9, .4, 0), 'water': (0x55c3cf, .06, .1), 'fall': (0xe9fbff, .3, 0), 'rock': (0xa8927a, .95, 0), 'soil': (0xd2ab7a, 1, 0),
-    'cobble': (0xe4ddcc, .9, 0), 'paving-red': (0xe09a7c, .9, 0), 'pool': (0x4fb6c4, .06, .1), 'pond': (0x79b86a, .12, 0), 'sea': (0x2c93ad, .16, 0),
-    'deck-green': (0x86cf90, .9, 0), 'deck-teal': (0x3fc09a, .9, 0), 'deck-lawn': (0x8cc650, .95, 0),
-    'car-glass': (0x4d7f92, .3, 0), 'car-white': (0xfbf8ee, .3, .1), 'car-silver': (0xc6ced4, .3, .5), 'car-blue': (0x3f78c9, .3, .3), 'bay-blue': (0x3fa4e8, .85, 0), 'car-dark': (0x56606e, .3, .3),
+    'granite': (0xd9d6d0, .84, 0), 'granite-dark': (0xa5a3a2, .9, 0), 'stone': (0xd9cfbb, .88, 0), 'stone-dark': (0xa89c8a, .92, 0),
+    'line-white': (0xf4f0e4, .8, 0), 'line-yellow': (0xe6b649, .8, 0),
+    'beige': (0xdfcdaa, .86, 0), 'sand': (0xd3bd97, .88, 0), 'white': (0xf0ebdf, .8, 0), 'concrete': (0xbdb6a9, .93, 0),
+    'brick-red': (0xa46c55, .92, 0), 'brick-orange': (0xb48368, .92, 0), 'brick-tan': (0xc8a486, .92, 0), 'brick-dark': (0x8b7163, .93, 0), 'brick-rough': (0xb39680, .95, 0),
+    'slate': (0x6e6a6a, .85, 0), 'steel': (0xb0b2af, .42, .55), 'louvre': (0x97a0a3, .5, .5), 'blue': (0x3f6fa8, .6, .2),
+    'glass': (0x46656a, .3, 0), 'glass-light': (0x6b9295, .3, 0), 'glass-blue': (0x3d7580, .3, 0), 'glass-dark': (0x35494c, .3, 0),
+    'frame': (0x43403d, .5, .5), 'roof': (0xc8bda6, .95, 0), 'roof-dark': (0x57524e, .6, .4), 'roof-metal': (0xb5b8b2, .4, .5),
+    'metal': (0xaeb0ab, .4, .7), 'bronze': (0x6f8a72, .55, .4), 'teal': (0x3f7176, .4, .5), 'letters': (0x33548c, .5, .2),
+    'bark': (0x7d5b41, .95, 0), 'leaf': (0x86a050, .95, 0), 'leaf-dark': (0x64813f, .95, 0), 'leaf-pine': (0x56754a, .95, 0), 'leaf-gold': (0xb0b455, .95, 0), 'leaf-core': (0x56733a, 1, 0), 'maple': (0x85503f, .95, 0),
+    'lamp-head': (0x6fa9bd, .4, .2), 'net': (0x4f9c78, .8, 0), 'wood': (0xa97a52, .85, 0),
+    'lamp': (0xfff1c9, .4, 0), 'water': (0x7fa9a5, .06, .1), 'fall': (0xe6eeea, .3, 0), 'rock': (0x9b8a74, .95, 0), 'soil': (0xb0926e, 1, 0),
+    'cobble': (0xcfc6b5, .9, 0), 'paving-red': (0xc58a74, .9, 0), 'pool': (0x6b9a98, .06, .1), 'pond': (0x7c8a50, .12, 0), 'sea': (0x4c8490, .16, 0),
+    'deck-green': (0x94b98a, .9, 0), 'deck-teal': (0x5ea088, .9, 0), 'deck-lawn': (0x93a855, .95, 0),
+    'mat-red': (0xa8443a, .95, 0), 'flag-navy': (0x35386f, .9, 0), 'flag-red': (0xe0434a, .9, 0), 'flag-blue': (0x2f62c0, .9, 0), 'car-glass': (0x465a60, .3, 0), 'car-white': (0xf2eee4, .3, .1), 'car-silver': (0xbfbfba, .3, .5), 'car-blue': (0x44628c, .3, .3), 'bay-blue': (0x5b93b8, .85, 0), 'car-dark': (0x4a4a4c, .3, .3),
 }
 made, FOLDER = {}, Path(__file__).resolve().parents[3] / '.local-only/dankook'
 

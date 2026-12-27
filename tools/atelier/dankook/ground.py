@@ -2,7 +2,7 @@
 import numpy as np
 from mass import Frame
 from stairway import plan
-from terrace import terraces
+from terrace import passage, terraces
 from terrain import shore
 from shapely.geometry import LineString, Point, Polygon
 
@@ -84,7 +84,7 @@ class Ground:
                     t = t * t * (3 - 2 * t)
                     out[j, i] += (want - out[j, i]) * t
         self.h = out; terraces(self, data, STEP)
-        self.approach(next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관'))['z'])
+        head = next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관')); passage(self, head['ring'], head['z'], STEP); self.approach(head['z'])
         self.steps(data)
 
     def approach(self, top):

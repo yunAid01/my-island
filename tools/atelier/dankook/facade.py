@@ -21,7 +21,7 @@ LOOKS = {
     'classic': (3.4, .44, .7, 3.0, .3, 'beige', 'glass-light', 1),
     'dorm': (3.3, .46, .95, 2.6, .3, 'beige', 'glass', 1),
     'slot': (1.6, .5, .1, 3.8, .3, 'white', 'glass-light', 0),
-    'office': (2.25, .57, 1.35, 3.22, .35, 'granite', 'glass', 0),    # 범정관: 1.3 x 2.2 m windows, 2.25 m apart
+    'office': (2.25, .57, .95, 3.22, .35, 'granite', 'glass', 0),    # 범정관: 1.3 x 2.2 m windows, 2.25 m apart
     'slit': (8, .085, 1.4, 3.15, .3, 'granite', 'glass-dark', 0),
     'peep': (3, .16, 1.5, 2.3, .3, 'granite', 'glass-dark', 0),
     'tall': (1.95, .55, .95, 2.05, .4, 'granite', 'glass', 0),
@@ -51,16 +51,21 @@ class Edge:
     def pane(self, u0, u1, z0, z1, mat, depth=0):
         self.kit.face([self.at(u0, z0, depth), self.at(u1, z0, depth), self.at(u1, z1, depth), self.at(u0, z1, depth)], mat)
 
-    def hole(self, u0, u1, z0, z1, d, wall, glass, bars):
+    def hole(self, u0, u1, z0, z1, d, wall, glass, bars, low=0):
+        """Reveal, sunken stone panel of height `low`, dark frame all round, a transom over the opening light."""
         k, p = self.kit, self.at; first = len(k.faces)
         k.face([p(u0, z0), p(u1, z0), p(u1, z0, d), p(u0, z0, d)], wall)
         k.face([p(u0, z1, d), p(u1, z1, d), p(u1, z1), p(u0, z1)], wall)
         k.face([p(u0, z0), p(u0, z0, d), p(u0, z1, d), p(u0, z1)], wall)
         k.face([p(u1, z1), p(u1, z1, d), p(u1, z0, d), p(u1, z0)], wall)
-        self.pane(u0, u1, z0, z1, glass, d)
+        g0 = z0 + low; edge = min(.07, (u1 - u0) * .09); bar = g0 + (z1 - g0) * .2
+        if low: self.pane(u0, u1, z0, g0, 'granite-dark' if wall == 'granite' else wall, d - .12); k.face([p(u0, g0, d - .12), p(u1, g0, d - .12), p(u1, g0, d), p(u0, g0, d)], 'stone')
+        self.pane(u0, u1, g0, z1, glass, d)
+        if z1 - g0 > .7 and wall != 'frame':
+            for a, b, c, e in ((u0, u0 + edge, g0, z1), (u1 - edge, u1, g0, z1), (u0 + edge, u1 - edge, z1 - edge * 1.6, z1), (u0 + edge, u1 - edge, g0, g0 + edge), (u0 + edge, u1 - edge, bar - .03, bar + .03)): self.pane(a, b, c, e, 'frame', d - .05)
         for i in range(bars):
             u = u0 + (u1 - u0) * (i + 1) / (bars + 1)
-            self.pane(u - .04, u + .04, z0, z1, 'frame', d - .05)
+            self.pane(u - .04, u + .04, g0, z1, 'frame', d - .055)
         k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
 
 
@@ -87,7 +92,7 @@ def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
                 e.pane(u0, u1, base + sill, base + head, skin)
             for u0, u1 in zip(edges[1:-1:2], edges[2:-1:2]):
                 if buried(e, u0, u1, base + sill): e.pane(u0, u1, base + sill, base + head, skin if look not in ('curtain', 'fins', 'columns') else 'stone-dark'); continue
-                e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars)
+                e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars, .4 if look == 'office' else 0)
     return z + len(looks) * tall
 
 

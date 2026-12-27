@@ -1,6 +1,8 @@
 """Paved squares and ball courts are true planes: a gentle even fall for rain, never the lumps of the survey."""
 import numpy as np
 from shapely.geometry import Point, Polygon
+from mass import Frame
+from shapes import ccw
 
 
 def terraces(land, data, step, fade=9):
@@ -15,3 +17,13 @@ def terraces(land, data, step, fade=9):
         for (j, i, x, y), d in zip(near, far):
             t = max(0, 1 - max(0, d - step * .7) / fade); want = fit[0] * (x - c[0]) + fit[1] * (y - c[1]) + fit[2]
             land.h[j, i] += (want - land.h[j, i]) * t * t * (3 - 2 * t)
+
+
+def passage(land, ring, z, step):
+    """범정관 stands over an open walk: the soil beneath it is one level floor, easing back to the hill behind."""
+    ring = ccw([tuple(p) for p in ring]); f = Frame(ring[7], ring[8])
+    for j in range(land.h.shape[0]):
+        for i in range(land.h.shape[1]):
+            x, y = land.x0 + i * step - f.a[0], land.y0 + j * step - f.a[1]; u, v = x * f.t[0] + y * f.t[1], y * f.t[0] - x * f.t[1]
+            if not (6 < u < f.long - 6 and -6 < v < 36): continue
+            t = 1 if v < 23 else (36 - v) / 13; t *= min(1, (v + 6) / 3); land.h[j, i] += (z - .12 - land.h[j, i]) * t

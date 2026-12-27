@@ -7,7 +7,7 @@ from PIL import Image, ImageFilter
 # material: (pattern, tile width in metres, tile height in metres)
 TILES = {
     'brick-red': ('brick', 1.6, 1.072), 'brick-orange': ('brick', 1.6, 1.072), 'brick-tan': ('brick', 1.6, 1.072), 'brick-dark': ('brick', 1.6, 1.072), 'brick-rough': ('brick', 1.6, 1.072),
-    'granite': ('panel', 2.4, 1.95), 'granite-dark': ('panel', 2.4, 1.95), 'beige': ('panel', 2.4, 1.3), 'sand': ('panel', 2.4, 1.4),
+    'granite': ('panel', 2.6, 1.23), 'granite-dark': ('panel', 2.6, 1.23), 'beige': ('panel', 2.4, 1.3), 'sand': ('panel', 2.4, 1.4),
     'bark': ('bark', 1, 1), 'rock': ('stain', 4, 4),
     'cobble': ('cobble', 3, 3), 'paving-red': ('panel', 1.6, 1.2), 'stone-dark': ('panel', 1.6, 1.2),
     'slate': ('rubble', 2.4, 1.2), 'steel': ('sheet', 3, 1.3), 'concrete': ('stain', 6, 4), 'roof': ('stain', 6, 6),
@@ -45,7 +45,7 @@ def pattern(kind, seed):
     rng = np.random.default_rng(seed)
     grain = rng.normal(0, 1, (SIZE, SIZE))
     if kind == 'brick': return blocks(rng, 16, 8, 3, .05, 1.17) + grain * .006
-    if kind == 'panel': return blocks(rng, 2, 2, 3, .014, .84) + grain * .006 + noise(rng, 6) * .03
+    if kind == 'panel': return blocks(rng, 2, 2, 5, .03, .7) + grain * .006 + noise(rng, 6) * .03
     if kind == 'rubble': return blocks(rng, 8, 5, 3, .1, .74) + grain * .012
     if kind == 'cobble':
         p = blocks(rng, 24, 14, 1, .05, .85); n = SIZE // 24

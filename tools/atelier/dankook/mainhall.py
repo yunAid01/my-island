@@ -1,6 +1,8 @@
 """범정관, measured from the drone film: 84.2 m front, 4.3 m storeys, a 6.6 m portico and three octagons."""
 import math
+import facade
 from facade import band, crown, storeys
+from entrance import details, flag
 from mass import Frame, block, glass_box, octagon, panel, pyramid
 from shapes import offset
 
@@ -27,7 +29,9 @@ def main_hall(kit, r, z, floors):
     in0, in1 = 13.65, w - 13.65
     body = f.rect(in0, in1, 0, d)
     kit.cap(body, z + .05, 'granite'); kit.walls(body, z - 9, z + .05, 'granite-dark'); kit.cap(body, z + LIFT, 'granite', False); kit.walls(body, z + LIFT, z + FLOOR, 'granite')
-    for u0, u1 in ((mid - 25.2, mid - 9.6), (mid + 9.6, mid + 25.2)): storeys(kit, f.rect(u0, u1, 4.2, d - .3), z + .05, ['curtain'], LIFT - .05)      # glass lobbies either side of the passage
+    details(kit, f, z, mid, LIFT)            # glass lobbies either side of the passage
+    for u, face in ((23.2, None), (26.1, 'korea'), (29.0, 'navy')): x, y = f.at(u, -20.3); flag(kit, x, y, facade.GROUND(x, y), f.turn, face)
+    for i, low in enumerate((z + FLOOR, z + FLOOR + T)): band(kit, body, low + .92, .5, .012, 'granite-dark')
     for s in (4.3, 12.9, 17.3, 21.5, 25.9):
         for u in (mid - s, mid + s):
             kit.box(*f.at(u, .75), z, 1.25, 1.25, LIFT, 'granite', f.turn)

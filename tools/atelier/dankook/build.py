@@ -13,6 +13,7 @@ import clash, facade, landmarks, parking, planting, props, roads, stairway, stre
 from trees import tree
 from bears import bears
 from buildings import building
+from forecourt import forecourt
 from ground import Ground
 from paint import AXIS, paint, turf, width
 from shapes import Kit
@@ -76,11 +77,11 @@ o = landmarks.gate().bake('main-gate'); o.location, o.rotation_euler.z = (-206.2
 plaza = Polygon(next(a['ring'] for a in data['areas'] if a['name'] == '분수광장')).centroid
 put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.y))
 
-kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft'))}
+kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft', 'topiary', 'azalea', 'hedge'))}
 kinds.update({n: props.rock(i).bake('tree-' + n) for i, n in enumerate(('rock-a', 'rock-b'))})
-trees = props.forest(data, land) + props.boulders(land) + [('pine', x, y, z, .62, i * 2) for i, (x, y, z) in enumerate(pines)]
+trees = props.forest(data, land) + props.boulders(land) + [('topiary', x, y, z, 1.5 - .06 * i, i * 2) for i, (x, y, z) in enumerate(pines)]
 gaon = LineString(AXIS.coords[1:])
-trees += planting.planted(data, land, gaon)
+trees += planting.planted(data, land, gaon) + forecourt(data, land)
 cars = [street.sedan(m).bake(m) for m in ('car-white', 'car-dark', 'car-silver', 'car-blue')]
 
 

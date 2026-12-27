@@ -9,9 +9,10 @@ from shapes import FOLDER, linear, made, material
 
 # foliage: (leaf colours from shade to sun, leaf length in pixels, needles?)
 LEAVES = {
-    'foliage-oak': ((0x5f9f3c, 0x7dbb48, 0x9dd05c), 44, False), 'foliage-deep': ((0x478f3c, 0x5fab48, 0x7dc25a), 42, False),
-    'foliage-gold': ((0x8fbf3f, 0xb2d64f, 0xd2e86c), 40, False), 'foliage-red': ((0xc4553c, 0xe2734f, 0xf39a6c), 40, False),
-    'foliage-pine': ((0x35834c, 0x4a9f58, 0x6cba66), 46, True), 'foliage-grass': ((0x79b23f, 0x97c94f, 0xb7dd6a), 120, True),
+    'foliage-oak': ((0x5d7a38, 0x7b9849, 0xa0b45f), 44, False), 'foliage-deep': ((0x4b6a36, 0x64843f, 0x84a052), 42, False),
+    'foliage-gold': ((0x8e9a3e, 0xb0b452, 0xcfc96e), 40, False), 'foliage-red': ((0x6e4034, 0x8a5342, 0xa86f55), 40, False),
+    'foliage-clip': ((0x526f33, 0x708c41, 0x93a853), 24, False),
+    'foliage-pine': ((0x42603a, 0x587748, 0x7a935a), 46, True), 'foliage-grass': ((0x84964a, 0xa0ac59, 0xbfc274), 120, True),
 }
 KIND = {'oak': 'foliage-oak', 'deep': 'foliage-deep', 'cherry': 'foliage-oak', 'ginkgo': 'foliage-gold', 'maple': 'foliage-red', 'wood': 'foliage-oak', 'wooddeep': 'foliage-deep', 'shrub': 'foliage-deep'}
 
@@ -88,6 +89,13 @@ def tree(kind, seed):
     k = Plant(seed); r = k.rng
     if kind == 'tuft':
         for i in range(3): a = i * math.pi / 3; c, s = math.cos(a) * .55, math.sin(a) * .55; [k.add([(-c * d, -s * d, -.2), (c * d, s * d, -.2), (c * d, s * d, .5), (-c * d, -s * d, .5)], [(0, 0, 1)] * 4, [(0, 0), (1, 0), (1, 1), (0, 1)], 'foliage-grass') for d in (1, -1)]
+        return k
+    if kind == 'topiary':                   # clipped cloud pine: one flat dense dome on a short forked trunk
+        for a in (-1, 1): k.limb((0, 0, -.5), (a * .5, .1, 1.3), .16, .08, 5)
+        k.cluster((0, 0, 1.75), 1.75, 'foliage-clip', 54, .95, .52, (0, 0, .6)); return k
+    if kind == 'azalea': k.cluster((0, 0, .32), 1.0, 'foliage-clip', 22, .75, .62, (0, 0, -.4)); return k
+    if kind == 'hedge':
+        for x in (-.4, .4): k.cluster((x, 0, .4), .62, 'foliage-clip', 14, .6, .8, (x, 0, 0))
         return k
     if kind == 'shrub': k.cluster((0, 0, .55), .95, KIND[kind], 16, 1.0, .75, (0, 0, 0)); k.cluster((.7, .3, .4), .65, KIND[kind], 10, .8, .75, (0, 0, 0)); return k
     if kind in ('pine', 'woodpine'):        # Korean red pine: bent trunk, flat needle clouds

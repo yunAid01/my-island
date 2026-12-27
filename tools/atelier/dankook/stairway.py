@@ -64,14 +64,14 @@ def grand(kit, land):
     rest = (30 - n * .32) / (flights - 1)
     for i in range(n):
         h = (z1 - z0) / n
-        for v0, v1 in ((-12, -2.4), (2.4, 12)): kit.prism(f.rect(at, at + .34, v0, v1), z - 1.5, z + h, 'granite')
+        for v0, v1 in ((-12, -2.4), (2.4, 12)): kit.prism(f.rect(at, at + .34, v0, v1), z - 1.5, z + h, 'granite'); kit.face([(*f.at(at - .004, v1), z - .02), (*f.at(at - .004, v0), z - .02), (*f.at(at - .004, v0), z + h - .035), (*f.at(at - .004, v1), z + h - .035)], 'granite-dark')
         at, z = at + .32, z + h
         if i % 14 == 13 and i < n - 1:
             for v0, v1 in ((-12, -2.4), (2.4, 12)): kit.prism(f.rect(at, at + rest + .02, v0, v1), z - 1.5, z, 'granite')
             at += rest
-    for j in range(3):
-        u = 5.5 + j * 9.5; y = z0 + (z1 - z0) * min(1, (u + 1.5) / 30)
-        kit.prism(f.rect(u - 3.2, u + 4.6, -2.4, 2.4), y - 5, y + .5, 'granite', 'soil'); pines.append((*f.at(u + .7, 0), y + .4))
+    for j in range(6):
+        u = 4.4 + j * 5; y = z0 + (z1 - z0) * min(1, (u + 1.5) / 30)
+        kit.prism(f.rect(u - 1.8, u + 3.2, -2.4, 2.4), y - 5, y + .5, 'granite', 'soil'); pines.append((*f.at(u + .7, 0), y + .4))
     for v in (-12.6, 12):
         for j in range(5): kit.prism(f.rect(3 + j * 6, 9 + j * 6, v, v + .6), z0 - 2, z0 + (z1 - z0) * (j + 1) / 5 + .5, 'granite')
     return pines
