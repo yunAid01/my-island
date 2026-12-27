@@ -55,11 +55,20 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
    text.textContent=name+'에 거의 다 왔어요'
    const view=frame=document.createElement('iframe');view.title=name;view.srcdoc=html;let ready=false
    ;(window as {islandCargo?:Handover}).islandCargo={model:Promise.resolve(model),
-    arrived:()=>{ready=true;if(frame===view){wait.hidden=true;view.focus()}},fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
+    arrived:()=>{
+     if(frame!==view)return
+     ready=true;wait.hidden=true
+     // Keyboard events in a srcdoc iframe stay in its document.
+     view.contentDocument?.addEventListener('keydown',exitKey,{signal:now.signal})
+     view.focus()
+    },fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
    wait.before(view)
   }).catch((err:Error)=>{if(trip===now)lost(err.message.includes('요.')?err.message:'')})
  }
  home.onclick=()=>{clear();box.hidden=true;reset();notice('꾸익역에 돌아왔어!')}
- box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')home.click()})
+ function exitKey(e:KeyboardEvent){
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();home.click()}
+ }
+ box.addEventListener('keydown',e=>{e.stopPropagation();exitKey(e)})
  return {open:()=>!box.hidden,go}
 }

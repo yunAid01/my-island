@@ -42,7 +42,12 @@ try{
  const picture=await page.locator('#islandTrip iframe').screenshot();assert.ok(picture.length>60000,'the island is really drawn: '+picture.length)
  const info=await isle.evaluate(()=>{const w=window.campus||window.park||window.city;return {calls:w.info.render.calls,triangles:w.info.render.triangles,textures:w.info.memory.textures}});console.log(id,width,JSON.stringify(info))
  await isle.evaluate(()=>document.getElementById('walk').click());await page.waitForTimeout(2500);await shot('walk')
- await page.click('[data-trip-home]');await page.waitForSelector('#islandTrip',{state:'hidden'});assert.equal(page.frames().length,1,'the island is gone from memory')
+ if(phone)await page.click('[data-trip-home]')
+ else{
+  await isle.focus('#walk')
+  await page.keyboard.press('Escape')
+ }
+ await page.waitForSelector('#islandTrip',{state:'hidden',timeout:5000});assert.equal(page.frames().length,1,'the island is gone from memory')
  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
  assert.deepEqual(errors,[]);console.log('PASS '+id+' '+width+': board, retry, arrival, walk, return')
 }finally{await browser.close();server.close()}
