@@ -29,12 +29,13 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
  const stream=id==='home'||id==='amazon'
  geo.deleteAttribute('color').deleteAttribute('normal').deleteAttribute('uv')
  const edge=ground.parameters.width/2-.001
+ const horizon=id==='home'?330:105
  const depths=new Float32Array(pos.count)
  for(let i=0;i<pos.count;i++){
   depths[i]=-.7-pos.getY(i)
   // Stretch the last ocean ring only. The shore samples must stay aligned.
-  if(Math.abs(pos.getX(i))>edge)pos.setX(i,Math.sign(pos.getX(i))*105)
-  if(Math.abs(pos.getZ(i))>edge)pos.setZ(i,Math.sign(pos.getZ(i))*105)
+  if(Math.abs(pos.getX(i))>edge)pos.setX(i,Math.sign(pos.getX(i))*horizon)
+  if(Math.abs(pos.getZ(i))>edge)pos.setZ(i,Math.sign(pos.getZ(i))*horizon)
   pos.setY(i,-.7)
  }
  geo.setAttribute('depthAt',new T.BufferAttribute(depths,1))

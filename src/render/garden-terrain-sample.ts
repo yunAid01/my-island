@@ -1,7 +1,7 @@
 import {homeHeight} from '../world/home.ts'
 import {rise,span} from '../world/harbor.ts'
 
-// The landscape is a 52-unit plane sampled at 284 segments. Its triangles
+// The wider landscape retains the old 52 / 284 grid spacing. Its triangles
 // can sit above the analytic height between samples at a graded plot edge.
 // Sample that same surface so a road never disappears into the hillside.
 export function terrainMesh(){
