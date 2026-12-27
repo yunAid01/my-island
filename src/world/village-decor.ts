@@ -1,6 +1,8 @@
 import type {FreePlot} from './free-farm-save.js'
 import {districtLane} from './harbor-district.ts'
-import {stationReserved} from './city.ts'
+import {stationReserved,westStationLayout} from './city.ts'
+import {westStationPlacementReserved} from './homestead/west-station-geometry.js'
+import {hillHamletMode} from './residents/club/hill-hamlet.ts'
 import {storeBlocked,marketReserved,laneSign} from './high-street.ts'
 import {bottaReserved} from './botta-village.ts'
 import {townReserved} from './new-town.ts'
@@ -85,8 +87,9 @@ function reserved(x:number,z:number){
   homeLots.some(([px,pz])=>Math.abs(x-px)<3.15&&Math.abs(z-pz-1.2)<4.3)
 }
 const footprint=[[0,0],[-.88,-.88],[-.88,.88],[.88,-.88],[.88,.88]] as const
+export const groundLayoutKey=()=>westStationLayout()+'/'+hillHamletMode()
 export function freeGround(x:number,z:number){
- if(!legal(x,z,0))return false
+ if(!legal(x,z,0)||westStationLayout()&&westStationPlacementReserved(x,z))return false
  const y=ground('home',0,x,z)
  if(y===null||y<-.4)return false
  return footprint.every(([dx,dz])=>{
