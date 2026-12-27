@@ -48,9 +48,9 @@ def castle(k, park):
     f = Frame((52, 69), (124, 104)); L = f.long
     tall = ccw([(66, 108), (100, 108), (106, 150), (66, 150)]); hall(k, tall, z, 25, 'cream'); merlons(k, tall, z + 25.9, 1.6, 1.5, 'cream')
     town(k, Frame((66, 107.99), (100, 107.99)), z + 11.2, 13, 34, 5); town(k, Frame((100.01, 108), (106.01, 150)), z + 11.2, 13, 42, 6); town(k, f, z + 5.2, 5.6, L * .52, 4)
-    for u, v, r, h in ((40, -4, 2.2, 13), (52, -7.5, 1.9, 11), (66, -5, 2.4, 15), (76, -2, 1.8, 12), (46, -1, 1.7, 15), (60, 0, 2.2, 18)): turret(k, *f.at(u, v), z, r, h)
+    for u, v, r, h in ((40, -4, 2.2, 13), (52, -7.5, 1.9, 11), (65, -3.2, 2.4, 15), (75, -1, 1.8, 12), (46, -1, 1.7, 15), (60, 0, 2.2, 18)): turret(k, *f.at(u, v), z, r, h)
     for u0, u1, h in ((40, 52, 8.4), (52, 66, 9.4), (66, 76, 8.4)):
-        r = f.rect(u0, u1, -5.4 if u0 != 52 else -7, 1); k.prism(r, z - 1, z + h, 'stone'); merlons(k, r, z + h, .7, .8, 'stone'); g = Frame(r[0], r[1]); gable(k, f, u0 + 2, u1 - 2, -4, 1, z + h, 4.4, 'slate-roof', 'stone', .2)
+        r = f.rect(u0, u1, {40: -5.4, 52: -6.4, 66: -3.2}[u0], 1); k.prism(r, z - 1, z + h, 'stone'); merlons(k, r, z + h, .7, .8, 'stone'); g = Frame(r[0], r[1]); gable(k, f, u0 + 2, u1 - 2, -4, 1, z + h, 4.4, 'slate-roof', 'stone', .2)
         for i in range(3): arch(k, g, g.long * (i + .5) / 3, 2.3, z, 4.6, 'glass-dark' if i != 1 else 'royal', .1, 'sky'); arch(k, g, g.long * (i + .5) / 3, 1, z + 5.8, 2, 'glass-light', .1, 'ivory')
     c = Frame((122, 118), (126.5, 138)); r = c.rect(0, 20.5, -.5, 9); k.prism(r, z - 1, z + 5.6, 'wine', 'roof-dark'); panel(k, Frame(r[0], r[1]), 1, 19.5, z + .3, z + 4.4, 'glass-dark', .1); k.box(*c.at(10, -1.4), z + 4.6, 21, 2.4, .35, 'timber-dark', c.turn)      # modern dark-red cafe
 
