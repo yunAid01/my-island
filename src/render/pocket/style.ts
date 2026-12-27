@@ -49,6 +49,7 @@ export const pocketStyle=`
 #fishBook .bookDoor{display:inline-block;width:100%;min-height:58px;padding:10px 8px;margin:4px 0 10px;background:linear-gradient(155deg,#fffaea,#f6e8c8);color:#5f4636;border:1px solid #dcc69a;border-radius:14px;box-shadow:0 2px 0 #dcc69a;font-weight:800;vertical-align:top}
 #fishBook .bookDoor:has(+.bookDoor),#fishBook .bookDoor+.bookDoor{width:calc(50% - 4px)}
 #fishBook .bookDoor+.bookDoor{margin-left:8px}
+#fishBook .bagBody>#monsterGuide{width:100%;margin-left:0;background:linear-gradient(155deg,#d9f3e8,#b9e5d8);color:#205548}
 #fishBook .bookDoor:is(:hover,:focus-visible){background:#ffeab0}
 #fishBook#fishBook .catchFilters{background:#fffaea}
 #fishBook#fishBook :is(select,#fishSearch){min-height:44px;border:0;background:#fffdf4;color:#5f4636;box-shadow:inset 0 0 0 2px #ecdcb6;border-radius:14px}
@@ -71,7 +72,7 @@ export const pocketStyle=`
 #fishBook .pocketBar h3::before{display:none}
 #fishBook .pocketBar button[aria-pressed]{background:#f3ead0;color:#7a5f49;border:0;border-radius:12px;box-shadow:0 2px 0 #dcc69a!important;min-height:44px!important;padding:4px 12px;flex:none!important}
 #fishBook .pocketBar button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445!important}
-#fishBook .pocketLinks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px 7px;margin:10px 0 6px;align-items:stretch}
+#fishBook .pocketLinks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px 7px;margin:10px 0 6px;align-items:stretch}
 #fishBook .pocketLinks button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:auto!important;height:100%;margin:0!important;padding:6px 3px 7px!important;min-height:84px;border:1px solid #dcc69a!important;border-radius:13px!important;background:linear-gradient(155deg,#fffaea,#f6e8c8)!important;color:#5f4636!important;box-shadow:0 2px 0 #dcc69a!important;font-size:12px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;white-space:normal}
 #fishBook .pocketLinks button svg{margin:0!important;box-sizing:border-box;width:44px!important;height:44px!important;padding:0!important;flex:none}
 #fishBook .pocketLinks button svg~svg{display:none}

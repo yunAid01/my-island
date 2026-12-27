@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+
+export async function checkBestiary(page,width){
+ const book=page.locator('#monsterBook')
+ await page.click('#monsterGuide')
+ await book.locator('aside button').last().waitFor()
+ assert.equal(await book.locator('nav button').count(),8)
+ assert.equal(await book.locator('aside button').count(),8)
+ await book.locator('nav button').nth(width===390?2:4).click()
+ await book.locator('aside button').nth(width===390?3:4).click()
+ assert.equal(await book.locator('h2').innerText(),width===390?'오로라 여왕여우':'등불아귀')
+ await book.locator('#pause').click()
+ assert.ok(await book.evaluate(b=>b.scrollWidth<=b.clientWidth+2))
+ await page.screenshot({path:'screen-monster-book-'+width+'.jpg'})
+ await book.locator('#hit').click()
+ await book.locator('#turn').click()
+ await book.locator('#front').click()
+ assert.equal(await book.locator('#turn').getAttribute('aria-pressed'),'false')
+ await page.keyboard.press('Escape')
+ await book.waitFor({state:'detached'})
+ assert.ok(await page.isVisible('#fishBook[open]'))
+ await page.click('#fishBook [data-view=guide]')
+ await page.click('#monsterGuide')
+ await book.locator('#close').click()
+ await book.waitFor({state:'detached'})
+ assert.ok(await page.isVisible('#fishBook #fishSearch'))
+}

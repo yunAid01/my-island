@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {ids,names} from '../../src/world/terrain.ts'
 import {settle} from '../../src/world/community.ts'
 import {fieldMonster} from '../../src/world/field-monsters.ts'
+import {guideLinks} from '../../src/render/insect-book.ts'
 import {islandPages} from '../../src/render/bestiary/pages.ts'
 
 test('도감은 발견 여부와 무관하게 원정 8개 섬의 실제 몬스터 64종을 한 번씩 보여준다',()=>{
@@ -20,4 +21,11 @@ test('도감은 발견 여부와 무관하게 원정 8개 섬의 실제 몬스�
   }
  }
  assert.equal(known.size,64)
+})
+
+test('소지품·도감에만 몬스터 도감 연결, 기증 메뉴에서는 제외',t=>{
+ t.after(()=>{delete globalThis.document})
+ globalThis.document={createElement:()=>({setAttribute(){}})}
+ assert.deepEqual(guideLinks({},false,()=>{}).map(b=>b.id),['bugGuide','monsterGuide'])
+ assert.deepEqual(guideLinks({},true,()=>{}).map(b=>b.id),['bugGuide'])
 })

@@ -15,7 +15,7 @@ import {sellFish} from '../../../world/fishing/market/fish-sale.ts'
 import {marketStyle,wildBasket,fishCounter} from '../../market-basket.ts'
 import {pocket,pocketStyle} from '../../pocket.ts'
 import {harvested} from '../../harvest-events.ts'
-import {bugBook,bugLink} from '../../insect-book.ts'
+import {bugBook,guideLinks} from '../../insect-book.ts'
 import {donateBug,insects} from '../../../world/insects.ts'
 import {showWhaleCollection} from '../../whale-collection.ts'
 import {whaleCatalog} from '../../../world/whale-sightings.js'
@@ -141,7 +141,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   modal.append(sheet)
   if(page==='bag'){
    if(!travelling)equip(body)
-   body.append(bugLink(stock,false,()=>show('bugs')))
+   body.append(...guideLinks(stock,false,()=>show('bugs')))
    if(!travelling)wildBasket(body,stock,{
     find:kind=>{modal.close();findPlant(kind)},
     locked:()=>!!profile?.locked(),
@@ -202,7 +202,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
     '<option value="day">낮</option><option value="night">밤</option><option value="rare">희귀</option></select><output></output></div>')+
     '<section class="fishGrid"></section><p class="noCatch" hidden></p>'
   const go=host.querySelector<HTMLButtonElement>('#visitTank')
-  if(guide||tank)host.prepend(bugLink(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
+  if(guide||tank)host.prepend(...guideLinks(inventory(),tank,()=>show(tank?'bugHall':'bugs')))
   if(guide){
    const link=document.createElement('button');link.id='whaleGuide';link.type='button'
    link.className='bookDoor'

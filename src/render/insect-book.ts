@@ -13,6 +13,31 @@ export function bugLink(s:Settlement,hall:boolean,open:()=>void){
  link.onclick=open
  return link
 }
+// Museum donations only accept insects. The field guide is available from
+// both the bag and the illustrated catalogue, including during travel.
+export function guideLinks(s:Settlement,hall:boolean,open:()=>void){
+ const bug=bugLink(s,hall,open)
+ if(hall)return [bug]
+ const link=document.createElement('button')
+ link.type='button'
+ link.id='monsterGuide'
+ link.className='bookDoor'
+ link.setAttribute('aria-haspopup','dialog')
+ link.textContent='몬스터 도감'
+ link.onclick=async()=>{
+  if(link.hasAttribute('aria-busy'))return
+  link.setAttribute('aria-busy','true')
+  try{
+   const {openBestiary}=await import('./bestiary/view.ts')
+   if(link.closest('dialog[open]'))openBestiary()
+  }catch{
+   link.textContent='도감 다시 열기'
+  }finally{
+   link.removeAttribute('aria-busy')
+  }
+ }
+ return [bug,link]
+}
 type Actions={find:(i:number)=>void,donate:(i:number)=>void,back:()=>void}
 export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions,readOnly=false){
  const now=Date.now()

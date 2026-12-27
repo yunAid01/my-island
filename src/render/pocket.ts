@@ -71,11 +71,11 @@ export function pocket(body:HTMLElement,s:Settlement,actions:Actions){
  // Doors to other rooms of the game: small cards instead of full-width rows.
  const links=document.createElement('div')
  links.className='pocketLinks'
- for(const id of ['suppliesBtn','openAvatars','openGarage','openYard','openDecor','openTales','bugGuide']){
+ for(const id of ['suppliesBtn','openAvatars','openGarage','openYard','openDecor','openTales','bugGuide','monsterGuide']){
   const b=find('#'+id)
   if(b)links.append(b)
  }
- for(const [id,name] of [['bugGuide','bug0'],['openTales','help']] as const)links.querySelector('#'+id)?.insertAdjacentHTML('afterbegin',menuPhoto(name))
+ for(const [id,name] of [['bugGuide','bug0'],['monsterGuide','dragon'],['openTales','help']] as const)links.querySelector('#'+id)?.insertAdjacentHTML('afterbegin',menuPhoto(name))
  if(gear)gear.replaceWith(sheet)
  else body.prepend(sheet)
  if(performance.now()-lastOpen>900)sheet.classList.add('opening')
