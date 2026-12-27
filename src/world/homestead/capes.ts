@@ -19,7 +19,7 @@ export const capes:readonly Cape[]=[
  {x:-146,z:-96,r:()=>25,
   lobes:[[-14,-11,20],[14,-11,20],[-7,12,18.5],[7,12,18.5],[0,24,13],[0,33,6]],bays:[[0,-37,12]]},
  // Rocky fingers round a deep creek, with a crescent bar in the north-east.
- {x:146,z:-96,r:a=>29.5+2*Math.cos(5*a+.8)+1.2*Math.sin(9*a),
+ {x:171,z:-63,r:a=>29.5+2*Math.cos(5*a+.8)+1.2*Math.sin(9*a),
   lobes:[[-13,-26,8],[11,-29,9],[21,-30,7],[29.5,-26,5.5],[35.5,-18.5,4],[25,18,11],[8,31,8.5],[-17,16,6]],bays:[[31,-8,7.5],[-1,-38,8.5],[19,35,8]]}
 ]
 const join=(a:number,b:number,k:number)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25}

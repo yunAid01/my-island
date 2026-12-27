@@ -13,11 +13,13 @@ const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
  [[22.4,-64.4],[22.8,-66.4],forecourt],
- [forecourt,[35,-71.6],[39.4,-72.8],[48.5,-79],[51.4,-95],[54,-103.4],[crossing.from-1,crossing.z]]
+ [forecourt,[35,-71.6],[39.4,-72.8],[48.5,-79],[51.4,-95],[51,-110],[46,-121],[45,-135],[49,-154],[crossing.from-1,crossing.z]]
 ] as const
 // Metres outside the lawn; the shore wanders so no edge is drawn by a ruler.
 export function highlandOutside(x:number,z:number){
- const u=Math.abs(x-lawn.x)-lawn.w+lawn.corner,v=Math.abs(z-lawn.z)-lawn.d+lawn.corner
+ // Carry the east headland north to the lighthouse bridge, clear of the fishing pier.
+ const shoulder=29*smooth(26,52,x)*smooth(-116,-145,z)
+ const u=Math.abs(x-lawn.x)-lawn.w+lawn.corner,v=Math.abs(z+shoulder-lawn.z)-lawn.d+lawn.corner
  return Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(0,Math.max(u,v))-lawn.corner+
   1.3*Math.sin(x*.13+z*.07)+.8*Math.sin(z*.21-x*.09)
 }
@@ -69,7 +71,9 @@ export function highlandShape(x:number,z:number,h:number,level:number){
  if(Math.abs(x)>84)return h
  const out=highlandOutside(x,z),sand=smooth(14,5,out)
  h+=(Math.max(h,-.45)-h)*sand
- return descentShape(x,z,h+(level-h)*smooth(4.4,.2,out))
+ // Blend the short level landing at the top step into the hill.
+ const landing=smooth(4,1.8,Math.abs(x-stairs.x))*smooth(3,.4,Math.abs(z-stairs.top))
+ return descentShape(x,z,h+(level-h)*Math.max(landing,smooth(4.4,.2,out)))
 }
 export const stairY=(z:number)=>highlandLevel*Math.max(0,Math.min(1,(z-stairs.bottom)/(stairs.top-stairs.bottom)))
 // Floor of the stairs, the tower and the open hill; null is a wall or an edge,

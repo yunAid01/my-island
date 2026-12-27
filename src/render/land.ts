@@ -25,7 +25,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
- const segments=id==='home'?344:196
+ const segments=id==='home'?384:196
  const size=id==='home'?segments*(52/284):32
  const geo=new T.PlaneGeometry(size,size,segments,segments)
  geo.rotateX(-Math.PI/2)
