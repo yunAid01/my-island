@@ -29,3 +29,14 @@ test('a foreground house can open around the active walker without cutting share
  view.begin(camera)
  assert.equal(code.uniforms.walkerEye.value.z,0,'map and scripted views never inherit a cut')
 })
+
+test('the glowing window and station name cannot cover a walker visible through a roof',async()=>{
+ const {peephole}=await import('../../src/render/island-wide/peephole.ts')
+ const root=new T.Group(),view=walkerWindow()
+ for(const name of ['rail-glow','station-name']){
+  const m=new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial())
+  m.name=name;root.add(m)
+ }
+ peephole().open(root)
+ for(const m of root.children)assert.notEqual(view.paint(m,m.material),m.material)
+})

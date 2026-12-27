@@ -4,7 +4,7 @@ import {townDoor} from '../../../src/world/new-town.ts'
 import {districtLane} from '../../../src/world/harbor-district.ts'
 import {stationDoor} from '../../../src/world/city.ts'
 import {stopPoint,stops} from '../../../src/world/island-rail/stops.ts'
-import {railScale} from '../../../src/world/island-rail/size.ts'
+import {platformScale} from '../../../src/world/island-rail/size.ts'
 import {pass} from '../../support/home-walk-fixture.mjs'
 
 test('the exchange opens onto the west station road and every shop door has a level path',()=>{
@@ -19,7 +19,7 @@ test('the exchange opens onto the west station road and every shop door has a le
 })
 test('each loop station has a paved approach to an open end stair',()=>{
  for(const s of stops){
-  const ends=[-1,1].map(side=>stopPoint(s,side*(s.half+railScale*1.45),-1.9*railScale))
+  const ends=[-1,1].map(side=>stopPoint(s,side*(s.half+platformScale*1.45),-1.9*platformScale))
   assert.ok(ends.some(p=>pass(p.x,p.z)&&districtLane(p.x,p.z,.45)),s.name)
  }
 })

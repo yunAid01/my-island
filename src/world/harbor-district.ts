@@ -1,6 +1,6 @@
 import {parkLanes} from './homestead/hill-park.ts'
 import {railCrossings} from './island-rail/route.ts'
-import {railScale} from './island-rail/size.ts'
+import {platformScale} from './island-rail/size.ts'
 import {stops,stopPoint} from './island-rail/stops.ts'
 import {highlandLanes,hillTerminal} from './homestead/highland.ts'
 import {greenLanes} from './homestead/harbor-green.ts'
@@ -16,7 +16,7 @@ export const petSite={x:9.4,z:13.55} as const
 export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.
 function steps(i:number,side:1|-1){
- const stop=stops[i]!,p=stopPoint(stop,side*(stop.half+1.45*railScale),-1.9*railScale)
+ const stop=stops[i]!,p=stopPoint(stop,side*(stop.half+1.45*platformScale),-1.9*platformScale)
  return [p.x,p.z] as const
 }
 // Fish and farm markets share one square on the lane behind the harbour.

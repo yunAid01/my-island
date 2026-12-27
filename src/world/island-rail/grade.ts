@@ -1,7 +1,7 @@
 import {railCrossings,railLoop} from './route.ts'
 import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,stops,stopSpace} from './stops.ts'
-import {railScale} from './size.ts'
+import {platformScale,railScale} from './size.ts'
 import {span} from '../scale.ts'
 import {districtGrade} from '../harbor-district.ts'
 import {smooth} from '../smooth.ts'
@@ -39,8 +39,8 @@ export function railGrade(base:Ground){
   // Ground under a platform is levelled with the track in front of it.
   let out=h
   for(const s of stops){
-   if(Math.abs(u-s.x)>21||Math.abs(v-s.z)>21)continue
-   const p=stopSpace(s,u,v),away=Math.hypot(Math.max(0,Math.abs(p.x)-s.half-1.6*railScale),Math.max(0,p.z-.5,-deckDepth-.8-p.z))
+   if(Math.abs(u-s.x)>23||Math.abs(v-s.z)>23)continue
+   const p=stopSpace(s,u,v),away=Math.hypot(Math.max(0,Math.abs(p.x)-s.half-1.6*platformScale),Math.max(0,p.z-.5,-deckDepth-.8-p.z))
    out+=(profile(s.s)-out)*smooth(2.4,.2,away)*free
   }
   const near=railNear(u,v)

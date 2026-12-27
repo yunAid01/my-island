@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cover} from '../walker-window.ts'
 
 // A stippled round window in a roof or a wall, only between the lens and the
 // friend behind it, so nobody disappears behind a station or under a coach roof.
@@ -24,7 +25,11 @@ export function peephole(){
  }
  return {
   // Everything that is painted by the shared house kit in this model.
-  open(root:T.Object3D){root.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&/^(station-body|coach-body|tunnel-ribs)$/.test(o.name))o.material=paint??=windowed(o.material)})},
+  open(root:T.Object3D){root.traverse(o=>{
+   if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial))return
+   if(o.name==='rail-glow'||o.name==='station-name')cover(o)
+   else if(/^(station-body|coach-body|tunnel-ribs)$/.test(o.name))o.material=paint??=windowed(o.material)
+  })},
   look(p:{x:number,y:number,z:number},amount:number,above:number,reach=1){wide.value=reach;cut.value=amount;low.value=p.y+above;friend.value.set(p.x,p.y+.95,p.z)}
  }
 }
