@@ -56,3 +56,42 @@ test('hold screen bearing while steering, then smoothly follow the last real ste
  // A new press interrupts a turn from the actual bearing, never from its goal.
  assert.ok(Math.abs(wrapHeading(orbit.follow(base,Math.PI,true,.016,true)-a))<1e-12)
 })
+
+test('rear view while steering, a brief pause holds rear, a longer stop smoothly shows the face',()=>{
+ const {orbit}=orbitRig(),yaw=.45
+ const frame=(step,steering=false,portrait=true)=>orbit.follow(0,yaw,step,.02,steering,portrait)
+ let a=0
+ for(let i=0;i<65;i++)a=frame(true)
+ assert.ok(Math.abs(wrapHeading(a-yaw-Math.PI))<.01)
+ for(let i=0;i<35;i++)a=frame(false)
+ assert.ok(Math.abs(wrapHeading(a-yaw-Math.PI))<.01)
+ for(let i=0;i<190;i++){
+  const next=frame(false)
+  assert.ok(Math.abs(wrapHeading(next-a))<.26)
+  a=next
+ }
+ assert.ok(Math.abs(wrapHeading(a-yaw))<.01)
+ for(let i=0;i<65;i++)a=frame(true)
+ assert.ok(Math.abs(wrapHeading(a-yaw-Math.PI))<.01)
+})
+test('manual camera orbit and special views suppress idle face framing until normal movement resumes',()=>{
+ const {orbit,point}=orbitRig()
+ for(let i=0;i<80;i++)orbit.follow(0,Math.PI,true,.02,false,true)
+ for(let i=0;i<200;i++)assert.ok(Math.abs(orbit.follow(0,Math.PI,false,.02,false,false))<.01)
+ point('pointerdown',30);point('pointermove',130);point('pointerup',130)
+ for(let i=0;i<200;i++)assert.ok(Math.abs(orbit.follow(0,Math.PI,false,.02,false,true)-.4)<.01)
+ orbit.reset()
+ for(let i=0;i<200;i++)assert.ok(Math.abs(orbit.follow(0,Math.PI,false,.02,false,true))<.01)
+})
+
+test('idle camera chooses a clear front angle only once per stop and recenters after walking',()=>{
+ const {orbit}=orbitRig();let calls=0,a=0
+ const frame=step=>orbit.follow(0,0,step,.02,false,true,()=>{calls++;return .5})
+ for(let i=0;i<70;i++)a=frame(true)
+ for(let i=0;i<250;i++)a=frame(false)
+ assert.equal(calls,1);assert.ok(Math.abs(wrapHeading(a-.5))<.01)
+ for(let i=0;i<70;i++)a=frame(true)
+ assert.ok(Math.abs(wrapHeading(a-Math.PI))<.01)
+ for(let i=0;i<250;i++)a=frame(false)
+ assert.equal(calls,2)
+})
