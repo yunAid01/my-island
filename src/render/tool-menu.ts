@@ -45,7 +45,6 @@ export const toolMenuStyle=shopIconLook+`
 #studio#studio article button:disabled{box-shadow:0 2px 0 #5f463640}
 #studio#studio article>div:not(.seeds,.farmGrid){border:0;margin:0 0 8px;padding:9px 11px 9px 18px;border-radius:26px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
 #studio#studio article>p{padding:0 8px;color:#6d5c49}
-#studio#studio #hammerSetting{width:100%;margin:12px 0 0;padding:9px 14px;min-height:46px;border-radius:13px;background:#f3ead0;color:#6d5138;font-size:14px;font-weight:700;box-shadow:0 2px 0 #dcc69a}
 @media(max-width:480px){
  #studio#studio#studio{padding:14px 13px 15px}
  #studio#studio section{flex-wrap:wrap;gap:6px 8px}
@@ -63,7 +62,6 @@ export const toolMenuStyle=shopIconLook+`
  #studio#studio .toolTiles button{display:grid;grid-template-columns:44px 1fr;align-content:center;justify-items:start;column-gap:6px;min-height:62px;padding:6px 9px}
  #studio .toolTiles button::before{grid-row:1/3;width:44px;height:44px;margin:0;background-size:32px}
  #studio .toolTiles small{text-align:left}
- #studio#studio #hammerSetting{margin-top:7px;min-height:40px;padding-block:4px}
 }
 @media(prefers-reduced-motion:reduce){#studio .toolTiles button,#studio .toolTiles button::before{transition:none!important}}
 `

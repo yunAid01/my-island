@@ -126,7 +126,7 @@ import {resumeCapture} from './app/session/resume-capture.ts'
 const el=(id:string)=>document.getElementById(id)!
 const {role,worldId,worldPilot,sharedResources:resourcePreview,sharedHunt:huntPreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement)
 const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
-const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera))
+const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera),()=>active)
 const milkyWay=galaxy(scene)
 const {home,water,orchard,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}=homeScene(scene)
 let firPortrait=false

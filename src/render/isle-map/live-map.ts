@@ -39,13 +39,10 @@ export function pocketMap(ctx:Options,show:()=>void){
  #game #pocketMap button{display:block;padding:0;background:#fff7de;border:3px solid #fffbed;box-shadow:var(--shade);color:#295f4c}
  #game #pocketMap canvas{width:100%;height:auto;aspect-ratio:1;border-radius:21px}
  #game #pocketMap [data-open]{width:100%;border-radius:24px;overflow:hidden}
- #game #pocketMap [data-fold]{position:absolute;bottom:-7px;left:-6px;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1}
- #game #pocketMap [aria-expanded=false]{position:static;margin-left:auto;width:auto;font-size:12px;border-radius:13px;padding:6px 10px}
  #game:is(.indoors,.tour,.working,.fishing,.firPortrait) #pocketMap{display:none}
  @media(max-width:675px){#game #pocketMap{--size:clamp(84px,26vw,112px)}}
  @media(max-height:530px){#game #pocketMap{--size:clamp(72px,22vh,94px)}}
- </style><button type="button" data-open aria-haspopup="dialog" aria-label="실시간 지도 크게 보기"><canvas width="288" height="288" aria-hidden="true"></canvas></button>
- <button type="button" data-fold aria-label="실시간 지도 접기" aria-expanded="true">−</button>`
+ </style><button type="button" data-open aria-haspopup="dialog" aria-label="실시간 지도 크게 보기"><canvas width="288" height="288" aria-hidden="true"></canvas></button>`
  game.append(box)
  // When controls wrap on a phone, anchor below their actual last row.
  const place=()=>box.style.setProperty('--shelf',bar.offsetHeight+'px')
@@ -53,14 +50,8 @@ export function pocketMap(ctx:Options,show:()=>void){
  place()
  const canvas=box.querySelector('canvas')!,c=canvas.getContext('2d')!
  c.scale(2,2)
- const open=box.querySelector<HTMLButtonElement>('[data-open]')!,fold=box.querySelector<HTMLButtonElement>('[data-fold]')!
+ const open=box.querySelector<HTMLButtonElement>('[data-open]')!
  open.onclick=show
- fold.onclick=()=>{
-  open.hidden=!open.hidden
-  fold.textContent=open.hidden?'지도 ＋':'−'
-  fold.setAttribute('aria-expanded',String(!open.hidden))
-  fold.setAttribute('aria-label',open.hidden?'실시간 지도 펼치기':'실시간 지도 접기')
- }
  let prev=-Infinity,last='',sheet:HTMLCanvasElement|undefined
  return (hidden=false)=>{
   if(box.hidden!==hidden)box.hidden=hidden

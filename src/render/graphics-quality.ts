@@ -1,3 +1,4 @@
+import {islandSettings} from './island-settings.ts'
 import type {WebGLRenderer,DirectionalLight} from 'three'
 
 export type Tier='low'|'standard'|'high'
@@ -62,18 +63,13 @@ export function applyQuality(renderer:WebGLRenderer,sun:DirectionalLight,setting
 }
 
 const names:Record<Quality,string>={auto:'자동',low:'저사양',standard:'표준',high:'고화질'}
-export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,software:boolean,resetInput:()=>void,warm?:()=>Promise<void>){
+export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,software:boolean,resetInput:()=>void,warm?:()=>Promise<void>,active=()=>0){
  let initial:Quality='auto'
  try{initial=storedQuality(localStorage.getItem(key))}catch{}
  const control=qualityController(initial)
- const button=document.createElement('button');button.id='graphicsQuality';button.textContent='화질';button.setAttribute('aria-haspopup','dialog')
+ const button=document.createElement('button');button.id='graphicsQuality';button.textContent='설정';button.setAttribute('aria-haspopup','dialog')
  document.getElementById('leftHUD')!.append(button)
- const dialog=document.createElement('dialog');dialog.id='graphicsPanel';dialog.setAttribute('aria-label','그래픽 화질')
- dialog.style.cssText='width:min(340px,88vw);max-height:85dvh;border:3px solid #d6ad70;border-radius:22px;background:#fff9e9;color:#624727;padding:18px;box-shadow:0 12px 40px #173b5366;text-align:left;box-sizing:border-box;'
- dialog.innerHTML='<h2 style="margin:0 0 12px;font-size:19px">그래픽 화질</h2><label for="qualityMode">화질 모드 (이 기기에만 저장)</label><select id="qualityMode" style="display:block;width:100%;margin:9px 0;padding:9px;border-radius:12px;font:inherit;color:inherit;background:#fff">'+
- Object.entries(names).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+
- '</select><p id="qualityStatus" style="min-height:2.5em;font-size:13px;line-height:1.5"></p><small>자동은 느린 화면이 지속되면 그림자와 해상도를 조절해요. 게임 속도·저장·멀티플레이는 바뀌지 않아요.</small><div style="margin-top:13px;text-align:right"><button type="button">닫기</button></div>'
- document.body.append(dialog)
+ const {dialog,show}=islandSettings(names,active)
  const select=dialog.querySelector<HTMLSelectElement>('select')!,status=dialog.querySelector<HTMLElement>('#qualityStatus')!
  let last='',warming=false
  function apply(){
@@ -82,10 +78,9 @@ export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,soft
   const sig=[tier,settings.ratio,settings.shadowSize].join('/')
   if(sig!==last){applyQuality(renderer,sun,settings);last=sig}
   button.dataset.tier=tier;button.dataset.mode=mode
-  status.textContent='현재 '+names[tier]+' · '+(settings.shadowSize?'그림자 켬':'동적 그림자 끔')+(software?' (소프트웨어 렌더링)':'')
+  status.textContent=mode==='auto'?'화면이 느려지면 화질을 맞춰요. 지금은 '+names[tier]+'이에요.':'이 기기에서만 '+names[mode]+'로 보여요.'
  }
- button.onclick=()=>{resetInput();control.reset();select.value=control.mode();apply();dialog.showModal()}
- dialog.querySelector('button')!.onclick=()=>dialog.close()
+ button.onclick=()=>{resetInput();control.reset();select.value=control.mode();apply();show()}
  dialog.onclose=()=>{resetInput();control.reset()}
  select.onchange=()=>{
   const next=storedQuality(select.value);control.choose(next)

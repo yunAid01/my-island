@@ -87,8 +87,6 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #baitShop#baitShop section:not(.title) button{flex:1 0 auto;padding-inline:8px}
 #baitShop#baitShop .title{border:0;background:${cream};padding:8px 10px}
 #baitShop#baitShop .title button{background:${stone};color:${ink}}
-#graphicsPanel#graphicsPanel{padding:26px 30px!important;border:0!important;border-radius:44px!important;background:${cream}!important}
-#graphicsPanel#graphicsPanel button{background:${leaf};color:#fffbe8}
 /* Things to do: raised tiles, two by two. */
 #playMenu#playMenu{padding:24px 22px 20px;width:min(560px,94vw)}
 #playMenu#playMenu section{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}

@@ -25,7 +25,7 @@ export function hammerSetting(seat:number){
  function refresh(){
   const on=enabled(role)
   option.ariaPressed=String(on)
-  option.textContent='친구와 뿅망치 · 펫 장난 '+(on?'허용':'꺼짐')
+  option.textContent='뿅망치와 펫 장난'
  }
  option.onclick=()=>{
   const on=!enabled(role)
