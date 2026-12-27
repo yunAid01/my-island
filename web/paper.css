@@ -32,6 +32,8 @@ select:focus-visible{outline:3px solid #d6863c;outline-offset:1px}
 #chatNotice span{display:block;font-size:16px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #chatNotice:focus-visible{outline:3px solid #e1a339}
 @media(prefers-reduced-motion:no-preference){
- .unreadCount,#chatNotice{animation:letterIn .27s cubic-bezier(.24,1.55,.6,1)}
+ .unreadCount{animation:letterIn .27s cubic-bezier(.24,1.55,.6,1)}
+ #chatNotice{animation:noticeFade .15s ease-out}
+ @keyframes noticeFade{from{opacity:0}}
  @keyframes letterIn{from{scale:.85;translate:0 4px;opacity:0}}
 }

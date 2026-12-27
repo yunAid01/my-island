@@ -111,7 +111,6 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
   newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
-  const striding=!slidePoint&&!ride?.riding()&&!daze?.on()&&!vehicle&&(walked[active]!>.001||speed>.04&&moved>.0001)
-  return {key,partner,joy,striding}
+  return {key,partner,joy}
  }
 }
