@@ -77,9 +77,19 @@ function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z
   })
  }
 }
-function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>false,treeMap:(x:number,z:number)=>readonly [number,number]=(x,z)=>[x,z]){
+export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>false,treeMap:(x:number,z:number)=>readonly [number,number]=(x,z)=>[x,z],sample=terrainMesh(false)){
  const garden=group(root)
- const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,highlandLevel,z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
+ const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{
+  const m=atelierMesh(kind)
+  let y=sample(x,z)
+  if(kind==='apple'){
+   // The bottom ring is 0.38 m across the radius before scaling.
+   const r=.38*size
+   for(const dx of [-r,r])for(const dz of [-r,r])y=Math.min(y,sample(x+dx,z+dz))
+   y-=.02
+  }
+  m.position.set(x,y,z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)
+ }
  highlandTrees.forEach(([x,z],i)=>{const [u,v]=treeMap(x,z);put('apple',u,v,1.05+.25*Math.sin(i*2.3))})
  // Flowers in loose drifts over the lawn, thicker beside the way.
  let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
@@ -93,5 +103,5 @@ export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
- root.add(k.bake('hill-stone'));greenery(root,preview?.reserved,preview?.treeMap)
+ root.add(k.bake('hill-stone'));greenery(root,preview?.reserved,preview?.treeMap,sample)
 }
