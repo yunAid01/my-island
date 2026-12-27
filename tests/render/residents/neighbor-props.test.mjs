@@ -23,11 +23,21 @@ test('each accessory stays attached, above ground and batched, including the pea
   for(const node of nodes)assert.ok(rig[node].children.some(x=>x.name==='accessory-'+prop),prop+' '+node)
   const bounds=new Box3().setFromObject(rig.root)
   assert.ok(bounds.min.y>0&&bounds.max.y<3.3,prop)
+  const baked=[]
   let count=0,parts=0
   rig.root.traverse(mesh=>{
    if(!mesh.isMesh)return
-   assert.ok(mesh.isInstancedMesh)
    count++
+   if(prop==='crown'&&!mesh.isInstancedMesh){
+    // The shared diadem has an indexed rim and one baked jewel mesh.
+    baked.push(mesh.name)
+    const {index,attributes}=mesh.geometry
+    assert.ok(index.count>=3&&attributes.position.array.every(Number.isFinite))
+    assert.ok(index.array.every(i=>i<attributes.position.count))
+    assert.ok(mesh.matrixWorld.determinant()>0)
+    return
+   }
+   assert.ok(mesh.isInstancedMesh)
    for(let n=0;n<mesh.count;n++){
     const m=new Matrix4()
     mesh.getMatrixAt(n,m)
@@ -35,6 +45,7 @@ test('each accessory stays attached, above ground and batched, including the pea
     parts++
    }
   })
+  if(prop==='crown')assert.deepEqual(baked,['seoyoung-crown','crown-jewel'])
   assert.ok(count<=16&&parts>=5,prop+' draw calls: '+count+', parts: '+parts)
  }
 })
