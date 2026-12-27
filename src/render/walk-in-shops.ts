@@ -1,3 +1,4 @@
+import {exitRunner} from './exit-runner.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
 import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
@@ -44,6 +45,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   if(!place){
    place=isTown(next)?later(next):shopScene(next,stock)
    if(!place)return
+   place.scene.add(exitRunner(interior(next).z))
    scenes.set(next,place)
   }
   place.refresh?.()

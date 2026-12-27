@@ -60,8 +60,6 @@ export function mineRoom():MineScene{
  // A shovel, a rope and a lunch tin where someone took a break.
  k.box(0x5b8d9c,-6.15,.12,3.1,.4,.22,.26,{ry:.4});k.tube(0xe8d6b0,.014,[[-6.27,.23,3.15],[-6.17,.36,3.12],[-6.04,.23,3.05]],5)
  for(let i=0;i<3;i++){const g=new T.TorusGeometry(.2-.02*i,.035,6,20);k.put(g,0xd9c08a,-3.75,.04+i*.055,-.9,{rx:Math.PI/2});g.dispose()}
- // Worn threshold slabs mark the same exit without a domestic doormat.
- for(let i=0;i<5;i++)k.box(i%2?0x88776b:0x776b70,(i-2)*.34,-.005,z-.62,.33,.05,.72,{ry:.03*Math.sin(i*3)},.09)
  root.add(k.bake('mine-fittings'))
  const wagon=oreCart(191);wagon.position.set(cart.x,.08,cart.z);root.add(wagon)
  const flame=new T.MeshBasicMaterial({color:0xffd27a}),bulb=new T.CylinderGeometry(.085,.085,.2,12)
