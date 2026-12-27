@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {highlandCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
+import {activeCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved,highlandTrees,stairs,stairY} from '../../world/homestead/highland.ts'
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
 import {parkLanes} from '../../world/homestead/hill-park.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
@@ -55,7 +55,7 @@ function trail(k:Joiner,extra:readonly Lane[]=[]){
 function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z:number)=>boolean){
  let count=0
  const posts=new Set<string>()
- for(const {from:[u,v],to:p,north} of highlandCliffGuards){
+ for(const {from:[u,v],to:p,north} of activeCliffGuards()){
   if(railGap?.(u,v)||railGap?.(p[0],p[1])||railGap?.((u+p[0])/2,(v+p[1])/2))continue
   const l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v)
   if(!north){

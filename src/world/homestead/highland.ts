@@ -1,4 +1,6 @@
-import {stationTreeMap} from './station-layout.ts'
+import {expressRail} from './west-express.ts'
+import {westStation} from './west-station.ts'
+import {stationTreeMap,westStationLayout} from './station-layout.ts'
 import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
@@ -45,6 +47,22 @@ function cliffGuards():CliffGuard[]{
  return segments
 }
 export const highlandCliffGuards=cliffGuards()
+// Trim the two ends to the deck, leaving room for a 49 cm stone footing.
+// Retain the complete rim on islands without the western express.
+const railX=westStation.x+expressRail.center,clear=expressRail.half+.27
+const expressRim=highlandCliffGuards.flatMap((g):CliffGuard[]=>{
+ const {from:[a,b],to:[x,z]}=g
+ if(!g.north||Math.min(a,x)>=railX+clear||Math.max(a,x)<=railX-clear)return [g]
+ const pieces:CliffGuard[]=[]
+ const cut=(u:number):readonly [number,number]=>[u,b+(z-b)*(u-a)/(x-a)]
+ for(const side of [-1,1]){
+  const edge=railX+side*clear
+  if((a-edge)*side>0)pieces.push({...g,to:cut(edge)})
+  if((x-edge)*side>0)pieces.push({...g,from:cut(edge)})
+ }
+ return pieces
+})
+export const activeCliffGuards=()=>westStationLayout()?expressRim:highlandCliffGuards
 // Join the cut-bank guard back to the two original cliff-rim posts. The
 // gently bending legs stay beside the cut within its existing reserve.
 export const northGuardConnectorPaths=[-1,1].map(side=>{
@@ -55,11 +73,12 @@ export const northGuardConnectorPaths=[-1,1].map(side=>{
   {dx:5.10,z:top-2.7},{dx:5.32,z:top-5.0},{dx:5.55,z:top-7.6},{dx:5.48,z:top-9.7}]
  return [...offsets.map(p=>[x+side*p.dx,p.z] as const),endpoint]
 })
-const northGuards=[...highlandCliffGuards.filter(g=>g.north),
+const northRim=(rim:CliffGuard[])=>[...rim.filter(g=>g.north),
  ...northGuardConnectorPaths.flatMap(path=>path.slice(1).map((to,i)=>({from:path[i]!,to,north:true})))]
+const northGuards=northRim(highlandCliffGuards),expressGuards=northRim(expressRim)
 export function northGuardBlocked(x:number,z:number,margin=0){
  if(z> -132+margin+.32)return false
- return northGuards.some(({from:[a,b],to:[u,v]})=>{
+ return (westStationLayout()?expressGuards:northGuards).some(({from:[a,b],to:[u,v]})=>{
   if(x<Math.min(a,u)-.32-margin||x>Math.max(a,u)+.32+margin||z<Math.min(b,v)-.32-margin||z>Math.max(b,v)+.32+margin)return false
   const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
   return Math.hypot(x-a-t*dx,z-b-t*dz)<.32+margin

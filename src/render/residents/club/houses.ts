@@ -93,7 +93,11 @@ export function clubHouses(home:T.Object3D){
  for(const h of currentAllHomes()){
   if(pilot&&h.id==='taeyoung'){hillTaeyoungHouse(home);continue}
   const g=placed(home,h,'club-home-'+h.id,311+h.id.length,houses[h.id])
-  if(pilot&&hillHome(h.id))g.position.y=highlandLevel/rise
+  const plot=pilot&&hillHome(h.id)
+  if(plot){
+   g.position.y=highlandLevel/rise
+   if(plot.door.z<plot.z)g.rotation.y=Math.PI
+  }
  }
  if(!pilot)return
  hillHamletGround(home)
