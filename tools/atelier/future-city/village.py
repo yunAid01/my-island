@@ -4,6 +4,7 @@ from random import Random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
 from land import STEP, X0
+from blocks import loose
 from facade import crown, storeys
 from mass import Frame
 from shapes import Kit
@@ -43,7 +44,8 @@ TYPES = (('hip', 11, 9.5, 2, 'brick-tan', 'tile-slate', True), ('gable', 12, 9, 
 
 
 def village(town, land, put, src):
-    rng = Random(31); kinds = [villa(*t).bake(f'bldg-7{i}0-언덕마을 집') for i, t in enumerate(TYPES)]; homes = []
+    rng = Random(31); homes = []
+    with loose(): kinds = [villa(*t).bake(f'bldg-7{i}0-언덕마을 집') for i, t in enumerate(TYPES)]
     k = Kit(); lane = Kit()
     for i in range(LEVELS):
         z, low = level(i), edge_of(i + 1)[0]; west = edge_of(i)[1]; x0, x1 = low - 6.4, low - 1.2
@@ -59,7 +61,7 @@ def village(town, land, put, src):
                 if j % 3 == 1: put(src['oak'], x - deep / 2 - 1.2, y + wide / 2 + 1.4, z, rng.uniform(0, 6), .62)
         if i:                                                   # retaining wall with a planted ledge between two levels
             for a, b in ((-432, -314), (-610, -454)):
-                x, y = edge_of(i); k.box((x + y) / 2, (a + b) / 2, level(i - 1) - 1.2, y - x + .5, b - a, RISE + 1.26, 'brick-tan'); k.box((x + y) / 2, (a + b) / 2, level(i) + .06, y - x + .5, b - a, .16, 'pearl')
+                x, y = edge_of(i); k.box((x + y) / 2, (a + b) / 2, level(i - 1) - 1.2, y - x + .5, b - a, RISE + 1.26, 'brick-tan'); k.box((x + y) / 2, (a + b) / 2, level(i) + .06, y - x + .5, b - a, .16, 'lawn'); k.box(x - .05, (a + b) / 2, level(i) + .06, .45, b - a, .2, 'pearl')
                 for q in np.arange(a + 3, b - 2, 7.5): put(src['shrub'], (x + y) / 2 + .3, q, level(i) + .2, rng.uniform(0, 6), rng.uniform(.55, .8))
                 beam(k, (x + .1, a, level(i) + 1.3), (x + .1, b, level(i) + 1.3), .06, .06, 'pearl')
                 for q in np.arange(a, b + .1, 2.4): k.box(x + .1, min(q, b), level(i) + .2, .06, .06, 1.1, 'pearl')

@@ -87,15 +87,15 @@ def civic(rows):
 def furniture(rows):
     """Ten-storey wedge on the corner: braced green glass to the road, tan decks behind, red roof line."""
     k, o = Kit(), Polygon(rows[18]['ring'])
-    side = lambda f: ['shop'] + ['deep-green'] * 7 if f.long > 20 and f.t[0] < 0 and f.t[1] < .5 and f.a[1] > 0 else ['shop', 'deep-green'] + ['louvre'] * 7 if f.long > 40 else None
-    z, r = mass(k, o, None, Z, ['shop', 'deep-green'] + ['blank'] * 7, 'sand', 4.33, top='roof-red', plan=side)
+    side = lambda f: ['shop'] + ['deep-green'] * 7 if f.long > 20 and f.t[0] < 0 and f.t[1] < .5 and f.a[1] > 0 else ['shop', 'deep-green'] + ['louvre'] * 7 if 24 < f.long < 45 else None
+    z, r = mass(k, o, None, Z, ['shop', 'deep-green'] + ['blank'] * 7, 'olive', 4.33, top='roof-red', plan=side)
     for f in edges(r):
         if f.long < 24: continue
         n = max(1, round(f.long / 13)); w = f.long / n
         if side(f) and 'louvre' not in side(f):
             for i in range(n):
                 for j in range(2): a, b = Z + 9 + j * 14, Z + 23 + j * 14; beam(k, (*f.at(i * w, -.18), a), (*f.at((i + 1) * w, -.18), b), .3, .3, 'steel'); beam(k, (*f.at((i + 1) * w, -.18), a), (*f.at(i * w, -.18), b), .3, .3, 'steel')
-    band(k, r, Z + 8.5, .5, .35, 'roof-red'); x, y = o.representative_point().coords[0]; pad(k, x, y, z + .1, 5); k.bake('bldg-018-생활 가구관')
+    band(k, r, Z + 8.5, .5, .35, 'roof-red'); [k.box(*f.at(f.long * .18, -.5), Z + 6, .5, 1.0, z - Z - 3, 'roof-red', f.turn) for f in edges(r) if f.long > 45]; x, y = o.representative_point().coords[0]; pad(k, x, y, z + .1, 5); k.bake('bldg-018-생활 가구관')
 
 
 def culture(town):

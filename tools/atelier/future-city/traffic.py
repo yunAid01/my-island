@@ -36,8 +36,8 @@ def routes(lines):
     for i, off in enumerate((1.8, 5.3)): out[f'main-s{i}'] = dict(line=side_line(spine, off), v=15 - i * 2, kind='road', n=6); out[f'main-n{i}'] = dict(line=side_line(spine[::-1], off), v=15 - i * 2, kind='road', n=6)
     east = dense(longer(up(AVENUES['poeun'][1]), 25)); east = [p for p in east if math.dist(p[:2], (-446, -50)) > 24 and p[0] > -446]; turn = [(-446 + 12.6 * math.cos(a), -50 + 12.6 * math.sin(a), CITY + LIFT) for a in np.linspace(.9, 2 * math.pi - .55, 22)]
     loop = side_line(east[::-1], 1.8) + turn + side_line(east, 1.8); g = LineString([p[:2] for p in loop]); out['harbour'] = dict(line=loop, v=13, kind='road', n=13, slow=[[round(g.project(Point(turn[len(turn) // 2][:2]))), 26, 5]])
-    for i, (x, e) in enumerate(((3.3, -11.8), (-1.2, -19.8))):
-        g = LineString(rail.route(lines, (x, 572), (e, -646))).simplify(.05); pts = longer([(*p, RAIL) for p in g.coords], 34); pts = pts if i else pts[::-1]; g = LineString([p[:2] for p in pts]); mid = g.project(Point(-8.5, -4))
+    for i, g in enumerate(rail.MAIN):
+        pts = longer([(*p, RAIL) for p in g.coords], 34); pts = pts if i else pts[::-1]; g = LineString([p[:2] for p in pts]); mid = g.project(Point(-8.5, -4))
         out[f'rail-{i}'] = dict(line=pts, v=22, kind='rail', n=1, stop=[[round(mid, 1), 24]], a=.9)
     for r in out.values(): r['line'] = [[round(v, 2) for v in p] for p in r['line']]
     return out

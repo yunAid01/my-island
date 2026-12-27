@@ -3,14 +3,15 @@ import json
 import math
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
-import cafe, culture, future, homes, life, mall, nature, shops, sports, traffic, village    # noqa: E401
+import blocks, cafe, culture, future, homes, life, mall, nature, shops, sports, traffic, village    # noqa: E401
+import rail
 import trains
 from town import RAIL
 
 
 def yard_trains(lines, put):
     cars = {'cab': trains.commuter(True).bake('train-commuter-cab'), 'mid': trains.commuter(False).bake('train-commuter-mid')}
-    rows = [g for g in lines if g.bounds[1] < -600 and g.length > 170 and abs(g.interpolate(.02, True).x + 15.8) > 9]
+    rows = [g for g in lines if g.bounds[1] < -600 and g.length > 170 and all(g.distance(m) > 3.4 for m in rail.MAIN)]
     for i, g in enumerate(rows):
         g = g if g.coords[0][1] < g.coords[-1][1] else g.reverse(); n = min(6 + i % 3, int((g.length - 60) / 20.2))
         if i % 3 == 1: continue
@@ -28,4 +29,6 @@ def everything(town, land, lines, put, say, scene):
     taken = unary_union(sports.FIELDS + lots + [life.SQUARE.buffer(2), box(-60, 150, -8, 195)]); plants, count = nature.nature(town, land, put, taken); say('plants', count)
     plaza = life.square(town, land, put, src, plants); village.village(town, land, put, plants); free = life.verge(town, lots); lit = life.furnish(town, land, put, src, free, plaza)
     say('street trees', nature.avenue_trees(town, land, put, plants, free.difference(unary_union([p.buffer(3) for p in lit]))))
-    scene['routes'] = json.dumps(traffic.traffic(lines, put, src, white)); say('traffic')
+    scene['routes'] = json.dumps(traffic.traffic(lines, put, src, white)); scene['pads'] = json.dumps([[round(v, 2) for v in p] for p in blocks.PADS])
+    for i, p in enumerate(blocks.PADS[:4:2]): o = put(src['drone'], *p); o['fly'] = i
+    say('traffic; landing pads', len(blocks.PADS))

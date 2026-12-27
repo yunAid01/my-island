@@ -41,6 +41,9 @@ def house(k, o, rng, free):
             u = 1.5 + i * 2.6
             if u < f.long - 1: table(k, *f.at(u, -1.75), Z + .14, f.turn + .3 * i); i % 2 or parasol(k, *f.at(u, -1.75), Z + .14, tone)
         for u in (.6, f.long - .6): k.box(*f.at(u, -2.35), Z + .14, .7, .45, .5, 'timber', f.turn); k.drum(*f.at(u, -2.35), Z + .6, .36, .22, .5, 'hedge', 7)
+        d = 1.5 + int((f.long - 2) / 2.6) * 1.3; k.box(*f.at(d, -.06), Z + .14, 1.0, .1, 2.1, rng.choice(('timber', 'cloth-a', 'awning-red', 'awning-green')), f.turn); k.box(*f.at(d, -.12), Z + 1.15, .6, .04, .85, 'glass-light', f.turn)
+        k.box(*f.at(f.long / 2, -.1), Z + 3.12, min(4.2, f.long - 1.6), .14, .62, 'timber', f.turn); k.drum(*f.at(f.long / 2 - 1.2, -.24), Z + 3.42, .18, .18, .02, 'pearl', 10); k.box(*f.at(f.long / 2 + .4, -.19), Z + 3.34, 1.9, .04, .16, 'cream', f.turn)
+        k.box(*f.at(.3, -.55), Z + 2.75, .07, .9, .62, 'frame', f.turn); k.box(*f.at(.3, -.55), Z + 2.83, .09, .74, .46, 'glow-warm', f.turn)
         break
 
 

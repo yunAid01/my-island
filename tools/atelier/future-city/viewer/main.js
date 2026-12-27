@@ -1,0 +1,93 @@
+// Standalone look-around for the future city island. Built by view.mjs into one HTML file.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ambience } from './ambience.js';
+import { contact } from './depth.js';
+import { dress, halos, looks } from './looks.js';
+import { movers } from './movers.js';
+import { sea } from './sea.js';
+import { sky } from './sky.js';
+import { walker } from './walk.js';
+
+// name, eye, look-at, where a walk begins and what it faces (x east, y north, z up)
+const PLACES = [['섬 전체', [-1050, -1010, 640], [90, -30, 0]], ['중앙역 앞 광장', [118, -72, 26], [10, -10, 14], [58, -36, 6.7], [-6, -8]], ['승강장', [-7.4, -84, 17.2], [-4.6, 0, 16.6], [-7.4, -70, 15.4], [-4, 40]], ['꾸익 백화점', [-60, 285, 62], [10, 60, 30], [70, 158, 6.6], [55, 100]], ['초록타워와 문화홀', [-120, 10, 58], [-228, 150, 26], [-176, 96, 6.6], [-240, 170]],
+  ['스포츠파크', [-330, 170, 92], [-150, 300, 6], [-148, 280, 6.6], [-200, 280]], ['카페거리', [306, -214, 42], [228, -330, 8], [232, -264, 6.7], [232, -340]], ['열차 차고지', [-150, -560, 64], [0, -340, 14], [-70, -200, 14], [-20, -400]], ['언덕마을', [420, -650, 84], [600, -440, 16], [500, -446, 6.6], [600, -443]],
+  ['하천 산책로', [150, -30, 34], [262, -130, 4], [196, -28, 1.5], [260, -60]], ['아파트', [90, 250, 84], [240, 450, 22], [236, 426, 6.7], [240, 480]], ['부두', [-640, -190, 46], [-470, -60, 5], [-450, -34, 6.6], [-540, -86]]];
+const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer), orbit = new OrbitControls(camera, renderer.domElement);
+const picture = contact(renderer, scene, camera); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
+Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2600, zoomToCursor: true });
+const solid = [], floor = [], lamps = [], small = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|person|road-bench|lamp-garden)/;
+const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
+
+async function bytes() {
+  const raw = Uint8Array.from(atob($('model').textContent.trim()), (c) => c.charCodeAt(0)); $('model').remove();
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+const info = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData; return {}; };
+const owner = (o) => info(o).name || o.name || '';
+const LONG = { bus: 11.4, pod: 3.9, quiet: 19.6 };
+
+/** Repeated meshes become instanced batches, split into 160 m cells so off-screen trees cost nothing. */
+function place(root) {
+  const batches = new Map(); let id = 0; const seen = new Map();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!o.isMesh) return; const d = info(o); dress(o.material);
+    if (d.route || d.fly !== undefined) {
+      if (!seen.has(d)) seen.set(d, { id: id++, route: d.route, phase: d.phase, back: d.back, flip: d.flip, fly: d.fly, long: LONG[Object.keys(LONG).find((k) => d.name.includes(k))] || 4.5, matrix: new THREE.Matrix4() });
+      parts.push({ geometry: o.geometry, material: o.material, unit: seen.get(d), mesh: o }); return;
+    }
+    const k = `${o.geometry.uuid}/${o.material.uuid}`; if (!batches.has(k)) batches.set(k, []); batches.get(k).push(o);
+  });
+  for (const p of parts) p.mesh.removeFromParent();
+  for (const list of batches.values()) {
+    const { geometry, material } = list[0], name = owner(list[0]), kind = name.split('.')[0];
+    if (material.name === 'lamp' && HEAD[kind]) for (const o of list) lamps.push(new THREE.Vector3(...HEAD[kind]).applyMatrix4(o.matrixWorld));
+    if (list.length === 1) {
+      const m = list[0]; m.castShadow = name !== 'island-ground' && name !== 'marks'; m.receiveShadow = true;
+      if (FLOOR.test(name)) floor.push(m); if (!FLOOR.test(name) || name.startsWith('bldg')) solid.push(m); continue;
+    }
+    const cells = new Map();
+    for (const o of list) { const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / 160)}/${Math.round(p.z / 160)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(o.matrixWorld.clone()); }
+    for (const at of cells.values()) {
+      const mesh = new THREE.InstancedMesh(geometry, material, at.length); at.forEach((m, i) => mesh.setMatrixAt(i, m)); mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); mesh.userData = { name }; scene.add(mesh);
+      if (TINY.test(name)) { mesh.castShadow = false; small.push(mesh); } else if (name.startsWith('bldg-')) solid.push(mesh);
+    }
+    for (const o of list) o.removeFromParent();
+  }
+  scene.add(root);
+}
+
+const model = (await new GLTFLoader().parseAsync(await bytes(), '')).scene; place(model);
+const facts = model.userData, water = sea(scene, heavens, facts), traffic = movers(scene, JSON.parse(facts.routes), parts, JSON.parse(facts.pads).map(v3));
+const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) }), walk = walker(camera, renderer.domElement, floor, solid);
+let walking = false, here = PLACES[0];
+function mode(on) {
+  walking = on; orbit.enabled = !on; document.body.classList.toggle('walking', on); $('walk').textContent = on ? '하늘에서 보기' : '걸어보기';
+  if (on) { const p = here[3] ? here : PLACES[1]; walk.start(v3(p[3]), v3([...p[4], p[3][2]])); } else go(here);
+}
+function go(p) { here = p; if (walking) { mode(false); return; } camera.position.copy(v3(p[1])); orbit.target.copy(v3(p[2])); orbit.update(); }
+for (const p of PLACES) { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => go(p); $('places').append(b); }
+$('walk').onclick = () => mode(!walking);
+
+const ray = new THREE.Raycaster(); let down = null;
+function name(x, y) {
+  ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+  const hit = ray.intersectObjects([...solid, ...floor])[0]; return hit && owner(hit.object).match(/^bldg-(?:home-)?\d+-(.+?)(?:\.\d+)?$/)?.[1];
+}
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const n = name(e.clientX, e.clientY); $('label').textContent = n || ''; $('label').hidden = !n; });
+function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size(); go(PLACES[0]); $('loading').remove();
+const start = Date.now(), clock = new THREE.Clock(); let beat = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = (Date.now() - start) / 1000; if (walking) walk.step(dt); else orbit.update();
+  heavens.frame(walking ? camera.position : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick(t); mood.tick(camera, t); if (beat++ % 20 === 0) for (const m of small) m.visible = m.boundingSphere.center.distanceTo(camera.position) < 420; picture.draw();
+});
+window.city = { mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };

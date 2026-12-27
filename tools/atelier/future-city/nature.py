@@ -43,7 +43,7 @@ def under_decks(town):
 def nature(town, land, put, taken):
     """`taken`: ground used by sports fields, car parks and squares."""
     stone_edge(town); src = sources(); rng = Random(1127); count = {}
-    wide = unary_union([town.road.buffer(1.4), town.solid.buffer(3.4), town.yard.buffer(3), town.station.buffer(4), town.water.buffer(4.8), under_decks(town), taken.buffer(1.8), VILLAGE.buffer(9)] + [p.buffer(2.2) for p in town.path])
+    wide = unary_union([town.road.buffer(2.8), town.solid.buffer(3.4), town.yard.buffer(3), town.station.buffer(4), town.water.buffer(4.8), under_decks(town), taken.buffer(1.8), VILLAGE.buffer(9)] + [p.buffer(2.2) for p in town.path])
     block, isle = prep(wide), prep(town.isle.buffer(-7)); walk = prep(town.walk.buffer(.9)); x0, y0, x1, y1 = town.isle.bounds
 
     def plant(kind, x, y, size, sink=0):
@@ -81,10 +81,10 @@ def avenue_trees(town, land, put, src, free):
             if not low: continue
             line = flat(r)
             for s in (-1, 1):
-                for x, y, _ in props.avenue(line, s * (w / 2 + 1.5), 9):
-                    if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, land.at(x, y), rng.uniform(0, 6.28), rng.uniform(.8, .95)); n += 1
+                for x, y, _ in props.avenue(line, s * (w / 2 + 2.1), 9):
+                    if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.8, .95)); n += 1
     for lane in town.lanes:
         if lane['width'] < 6.9 or lane['line'].length < 30: continue
-        for x, y, _ in props.avenue(lane['line'], lane['width'] / 2 + 1.5, 13, 9):
-            if clear.contains(Point(x, y)): put(src['deep'], x, y, land.at(x, y), rng.uniform(0, 6.28), rng.uniform(.62, .8)); n += 1
+        for x, y, _ in props.avenue(lane['line'], lane['width'] / 2 + 2.1, 13, 9):
+            if clear.contains(Point(x, y)): put(src['deep'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.62, .8)); n += 1
     return n

@@ -69,7 +69,7 @@ def drone():
 
 def person(n):
     """Standing neighbour 1.64 to 1.76 m tall, rounded like the game's villagers but in true proportion to doors and cars."""
-    k = Kit(); rng = Random(n); shirt = ('cloth-a', 'cloth-b', 'cloth-c', 'cloth-d')[n % 4]; legs = ('car-dark', 'timber', 'steel', 'awning-green')[n % 4]; h = (1.64, 1.76, 1.68, 1.72)[n % 4]; s = h / 1.7
+    k = Kit(); rng = Random(n); shirt = ('cloth-a', 'cloth-b', 'cloth-c', 'cloth-d')[n % 4]; legs = ('car-dark', 'timber', 'steel', 'roof-blue')[n % 4]; h = (1.64, 1.76, 1.68, 1.72)[n % 4]; s = h / 1.7
     for y in (-.1, .1): k.drum(0, y, .05 * s, .07, .09, .76 * s, legs, 8); k.box(.05, y, 0, .28, .11, .08, 'frame')
     k.drum(0, 0, .78 * s, .17, .2, .3 * s, shirt, 10); k.drum(0, 0, 1.08 * s, .2, .1, .3 * s, shirt, 10); k.drum(0, 0, 1.36 * s, .05, .05, .06 * s, 'skin', 8, False)
     for y in (-1, 1): beam(k, (0, y * .2, 1.3 * s), (.05, y * .27, .85 * s), .09, .09, shirt); blob(k, (.06, y * .28, .8 * s), .055, 'skin', rng, 6, 4, 1, 0)

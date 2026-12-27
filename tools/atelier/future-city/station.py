@@ -53,7 +53,7 @@ def platforms(k):
             c = F.at(u, s * 7.3); k.drum(*c, FLOOR, .26, .2, 8, 'pearl', 10)
             for w in (-3.2, 3.2): beam(k, (*c, FLOOR + 6.2), (*F.at(u, s * 7.3 + w), FLOOR + 8.1), .16, .16, 'pearl')
         for u in np.arange(26, LONG - 20, 28):
-            c = F.at(u, s * 7.3); k.box(*c, FLOOR, 3.2, .5, .46, 'timber', F.turn); k.box(*F.at(u + 9, s * 7.3), FLOOR + 3, .2, 3, .9, 'frame', F.turn); k.box(*F.at(u + 9.15, s * 7.3), FLOOR + 3.1, .06, 2.7, .7, 'glow-white', F.turn)
+            c = F.at(u, s * 7.3); k.box(*c, FLOOR, 3.2, .5, .46, 'timber', F.turn); k.box(*F.at(u + 9, s * 7.3), FLOOR + 3, .2, 3, .9, 'frame', F.turn); [k.box(*F.at(u + 9, s * 7.3 + d), FLOOR + 3.85, .06, .06, 4.9, 'frame', F.turn) for d in (-1.2, 1.2)]; k.box(*F.at(u + 9.15, s * 7.3), FLOOR + 3.1, .06, 2.7, .7, 'glow-white', F.turn)
         for u in (92, 150, 196):                   # stairs down to the lobby inside glass
             r = ring(u, u + 11, s * 7.3 - 1.9, s * 7.3 + 1.9); k.walls(r, FLOOR, FLOOR + 1.15, 'glass-sky'); k.cap(r, FLOOR + .03, 'void')
             for v in (-1.9, 1.9): beam(k, (*F.at(u, s * 7.3 + v), FLOOR + 1.2), (*F.at(u + 11, s * 7.3 + v), FLOOR + 1.2), .09, .09, 'steel')
@@ -72,7 +72,7 @@ def long_roof(k):
         for u, d in ((-3.5, 1), (HALL + 1, -1)):   # blue edge that makes the V at each end
             a, b = (*F.at(u, s * 11.4), z), (*F.at(u, 0), z - 1.7); beam(k, (a[0], a[1], a[2] - .25), (b[0], b[1], b[2] - .25), .3, .55, 'deep-roof')
         for u in np.arange(4, HALL - 6, 11): sheet(k, [(s * 9.6, z - .2), (s * 4.2, z - 1.0)], u, u + 8, 'solar')
-        sheet(k, [(s * 10.8, FLOOR + 7.75), (s * 11.1, z - .3)], 0, HALL, 'glass-sky', 'glass-sky')
+        for v in (2.2, 9.4): beam(k, (*F.at(1, s * v), z - 1.55 + (v - 2.2) * .149), (*F.at(HALL, s * v), z - 1.55 + (v - 2.2) * .149), .22, .08, 'glow-white')
 
 
 def front_hall(k):

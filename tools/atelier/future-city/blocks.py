@@ -1,12 +1,22 @@
 """Shared building pieces: masses cut from a mapped outline, planted roofs, solar canopies, drone pads."""
 import math
+from contextlib import contextmanager
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
+import facade
 from facade import crown, storeys
 from mass import Frame
 from shapes import Kit, ccw, offset
 from skins import beam
 from town import CITY, parts
+
+
+@contextmanager
+def loose():
+    """Models drawn round the origin and placed later must not ask the ground at the origin."""
+    keep, facade.GROUND = facade.GROUND, None
+    try: yield
+    finally: facade.GROUND = keep
 
 
 def ring_of(shape):
@@ -56,8 +66,12 @@ def canopy(k, f, u0, u1, v0, v1, z, high=3.2):
     for u, v, q in ((u0 + .3, v0 + .3, 0), (u1 - .3, v0 + .3, 1), (u1 - .3, v1 - .3, 2), (u0 + .3, v1 - .3, 3)): k.box(*f.at(u, v), z, .2, .2, pts[q][2] - z - .1, 'pearl', f.turn)
 
 
+PADS = []
+
+
 def pad(k, x, y, z, r=5.5):
     """Drone landing disc with a light ring."""
+    if (x, y) != (0, 0): PADS.append((x, y, z + .42))
     k.drum(x, y, z, r, r, .35, 'teal-roof', 28); ring = lambda q, h, m: k.drum(x, y, h, q, q, .02, m, 28)
     ring(r * .86, z + .35, 'glow-mint'); ring(r * .78, z + .37, 'teal-roof'); ring(r * .5, z + .39, 'mark-white'); ring(r * .42, z + .41, 'teal-roof')
 

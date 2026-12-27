@@ -12,7 +12,7 @@ WIDE = 4096
 
 class Paint:
     def __init__(self):
-        self.k = WIDE / ((NX - 1) * STEP); self.im = Image.new('RGB', (WIDE, round((NY - 1) * STEP * self.k)), '#8fcb57'); self.d = ImageDraw.Draw(self.im)
+        self.k = WIDE / ((NX - 1) * STEP); self.im = Image.new('RGB', (WIDE, round((NY - 1) * STEP * self.k)), '#a3ac5e'); self.d = ImageDraw.Draw(self.im)
         self.top = Y0 + (NY - 1) * STEP
 
     def to(self, r): return [((p[0] - X0) * self.k, (self.top - p[1]) * self.k) for p in r]
@@ -35,10 +35,10 @@ def zones(town):
 
 def paint(town, land, path):
     s = Paint(); shops, homes = zones(town)
-    s.fill(town.isle.intersection(box(-300, 29, -10, 545)), '#98d25e'); s.fill(VILLAGE.buffer(4), '#a3cf6a')
-    s.fill(homes, '#dcd3bd'); s.fill(shops, '#ecdcb8'); s.fill(town.yard.buffer(1), '#d3c4a8')
-    s.fill(box(-460, -130, -372, 28).intersection(town.isle.buffer(-8)), '#f0dfba')
-    for line in town.path: s.fill(line.buffer(1.7), '#ecca96')
+    s.fill(town.isle.intersection(box(-300, 29, -10, 545)), '#a9b163'); s.fill(VILLAGE.buffer(4), '#a5a865')
+    s.fill(homes, '#c9bfac'); s.fill(shops, '#d1c6b2'); s.fill(town.yard.buffer(1), '#b3a692')
+    s.fill(box(-460, -130, -372, 28).intersection(town.isle.buffer(-8)), '#d9cdb4')
+    for line in town.path: s.fill(line.buffer(1.7), '#c8b08b')
     im = np.asarray(s.im).astype(np.float32); size = s.im.size
     grow = lambda a: np.asarray(Image.fromarray(np.float32(a[::-1])).resize(size, Image.BICUBIC))
     rng = np.random.default_rng(5); speck = np.asarray(Image.fromarray(np.float32(rng.normal(0, 1, (size[1] // 5 + 1, size[0] // 5 + 1)))).resize(size, Image.BICUBIC))
@@ -48,17 +48,17 @@ def paint(town, land, path):
     def lay(colour, mask, rough=.03):
         nonlocal im
         m = np.clip(mask, 0, 1)[..., None]; im = im * (1 - m) + np.array(colour, np.float32) * (1 + speck[..., None] * rough) * m
-    lay((112, 178, 74), hill * 1.6, .06)
+    lay((122, 136, 74), hill * 1.6, .06)
     bank = np.clip((23.5 - wet) / 2, 0, 1) * np.clip((CITY - .2 - up) * 2, 0, 1)
-    lay((150, 208, 96), bank, .05)
-    lay((226, 146, 116), np.minimum((wet - 7.6) * 1.5, (11.2 - wet) * 1.5) * bank, .03)      # cycle path, brick red as today
-    lay((240, 224, 188), np.minimum((wet - 3.6) * 1.5, (7.2 - wet) * 1.5) * bank, .03)      # walking path
-    lay((214, 204, 180), (3.4 - wet) * 1.2, .05)                                             # stone edge
+    lay((152, 161, 90), bank, .05)
+    lay((178, 114, 93), np.minimum((wet - 7.6) * 1.5, (11.2 - wet) * 1.5) * bank, .03)      # cycle path, brick red as today
+    lay((208, 199, 181), np.minimum((wet - 3.6) * 1.5, (7.2 - wet) * 1.5) * bank, .03)      # walking path
+    lay((188, 180, 163), (3.4 - wet) * 1.2, .05)                                             # stone edge
     shore = np.clip((out - 5.5) / 2, 0, 1) * np.clip((wet - 4) / 4, 0, 1)
-    lay((246, 217, 158), shore * (4.6 - up + speck * .3), .035); lay((222, 184, 124), shore * (1.0 - up * 1.4), .03)
-    lay((196, 158, 120), (steep - .95 + speck * .1) * 4 * hill, .06)
+    lay((226, 205, 165), shore * (4.6 - up + speck * .3), .035); lay((199, 174, 136), shore * (1.0 - up * 1.4), .03)
+    lay((162, 142, 116), (steep - .95 + speck * .1) * 4 * hill, .06)
     s.im = Image.fromarray(np.uint8(np.clip(im, 0, 255))); s.d = ImageDraw.Draw(s.im)
-    s.fill(town.road.buffer(.3).difference(town.water.buffer(9)), '#848f9b')
+    s.fill(town.road.buffer(.3).difference(town.water.buffer(9)), '#8b8782')
     big = np.asarray(Image.fromarray(np.uint8(rng.random((44, 38)) * 255)).resize(size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(9))) / 255 - .5
     fine = rng.normal(0, .012, (size[1], size[0])) + big * .07
     Image.fromarray(np.uint8(np.clip(np.asarray(s.im) * (1 + fine)[..., None], 0, 255))).filter(ImageFilter.GaussianBlur(.5)).save(path, quality=84)

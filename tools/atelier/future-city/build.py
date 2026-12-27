@@ -7,6 +7,7 @@ import time
 import paths
 import bpy
 import town as plan
+import audit
 import facade
 import land as ground
 import decks, rail, scenery, sheet, shots, skins, station, streets, trains    # noqa: E401,F401
@@ -15,7 +16,7 @@ START = time.time()
 say = lambda *a: print(f'{time.time() - START:5.1f}s', *a, flush=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-town = plan.Town(); land = ground.Land(town); facade.GROUND = land.at; scene['sea'] = 0
+town = plan.Town(); land = ground.Land(town); facade.GROUND = land.at; scene['sea'], scene['bed'], scene['grid'] = 0, land.bed(), [ground.X0, ground.Y0, ground.NX, ground.NY, ground.STEP]
 
 
 def put(source, x, y, z, turn=0, size=1, tilt=0):
@@ -35,6 +36,7 @@ for o in scene.objects: o['name'] = o.name       # three.js cleans node names; t
 for m in list(bpy.data.objects):                       # library originals that were never placed
     if m.name.startswith(('mover-', 'tree-', 'person-', 'lamp-', 'train-', 'road-bench', 'road-shelter')) and not m.get('used'): bpy.data.objects.remove(m)
 bpy.context.view_layer.update()
+print('windows bricked up because a wall stands in front:', audit.windows(audit.solids(scene, lambda n: n.startswith('bldg-')), close=True))
 size = {m: sum(len(p.vertices) - 2 for p in m.polygons) for m in {o.data for o in scene.objects}}; unique = sum(size.values())
 total = sum(size[o.data] for o in scene.objects)
 say('objects', len(scene.objects), 'unique triangles', unique, 'drawn', total)

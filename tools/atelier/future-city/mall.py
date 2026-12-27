@@ -39,7 +39,7 @@ def store(b):
             for u in (f.long * .28, f.long * .72): glazing(k, f, u - 6, u + 6, z + 5.2, z + 33)
         if f.t[0] > .9 and f.a[1] < 8 and f.long > 15: glazing(k, f, f.long / 2 - 5, f.long / 2 + 5, z + 5.2, z + 40); poster(k, f, 5, z + 18, 7, 13, 2)
         k.box(*f.at(f.long / 2, -1.2), z + 4.55, f.long - .6, 2.4, .32, 'pearl', f.turn); k.box(*f.at(f.long / 2, -2.36), z + 4.5, f.long - 1, .08, .1, 'glow-warm', f.turn)
-    west = Frame((18, 114), (18, 27.5)); letters(k, '꾸익 백화점', 91.6, 97, z + 46, 4.6, 'pearl', 0, .15); letters(k, '꾸익 백화점', 32, 114.6, z + 46, 3.4, 'pearl', np.pi / 2, .15)
+    west = Frame((18, 114), (18, 27.5)); letters(k, '꾸익 백화점', 91.6, 97, z + 46, 4.6, 'pearl', 0, .15); n = max((f for f in edges(ring_of(o)) if f.t[0] < -.9 and f.at(f.long / 2, 0)[0] < 47), key=lambda f: f.long); letters(k, '꾸익 백화점', *n.at(n.long / 2, -.1), z + 46, 3.0, 'pearl', np.pi / 2, .15)
     k.bake('bldg-034-꾸익 백화점')
 
 
@@ -47,7 +47,7 @@ def parking(b):
     """West block, 39 m: white louvred car decks to the west, stone corners, solar roof over the top deck."""
     k, o = Kit(), Polygon(b['ring']); z = CITY + .17; x0, y0, x1, y1 = o.bounds
     def side(f): return ['shop'] + ['louvre'] * 9 if f.t[1] < -.9 else ['shop'] + ['blank'] * 8 + ['narrow'] if abs(f.t[0]) > .9 else None
-    roof, r = mass(k, o, box(x0, y0, x1, 80), z, ['shop'] + ['blank'] * 9, 'cream', 3.55, plan=side)
+    roof, r = mass(k, o, box(x0, y0, x1, 80), z, ['shop'] + ['blank'] * 9, 'maroon', 3.55, plan=side)
     high, _ = mass(k, o, box(x0, 80, x1, y1), z, ['shop'] + ['blank'] * 9 + ['narrow'], 'maroon', 3.62, low=roof)
     south = Frame((x0, y0), (x1, y0)); band(k, [(x0 + .02, y0 + .02), (x1 - .02, y0 + .02), (x1 - .02, 79.9), (x0 + .02, 79.9)], roof - .1, .4, .35, 'pearl')
     f = Frame((x0 + 2, y0 + 3), (x0 + 2, 78))

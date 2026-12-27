@@ -82,13 +82,13 @@ def verge(town, taken):
     """Pavement strip where a lamp or a tree may stand."""
     from streets import CROSSINGS
     cross = [LineString([(p[0] - math.sin(u) * w * .75, p[1] + math.cos(u) * w * .75), (p[0] + math.sin(u) * w * .75, p[1] - math.cos(u) * w * .75)]).buffer(3.2) for p, u, w in CROSSINGS]
-    return town.walk.buffer(.05).difference(unary_union([town.solid.buffer(1.7), town.road.buffer(.6), town.water.buffer(8), shade(town), *[t.buffer(1) for t in taken], *cross, Point(228, -441).buffer(13), Point(373, -442).buffer(13)]))
+    return town.walk.buffer(.05).difference(unary_union([town.solid.buffer(1.7), town.road.buffer(.6), *[w['line'].buffer(w['width'] / 2 + 1) for w in town.lanes], town.water.buffer(8), shade(town), *[t.buffer(1) for t in taken], *cross, Point(228, -441).buffer(13), Point(373, -442).buffer(13)]))
 
 
 def furnish(town, land, put, src, free, plaza):
     """Lamps every 32 m, benches and garden lamps by the water, bus stops, neighbours."""
     from props import avenue
-    clear, rng, lit = prep(free), Random(12), []
+    clear, rng, lit = prep(free.difference(town.road.buffer(.5))), Random(12), []
     for name, (w, pts) in AVENUES.items():
         for low, r in runs(pts):
             if name in ('motorway', 'flyover', 'ramp') and low: continue
@@ -100,13 +100,14 @@ def furnish(town, land, put, src, free, plaza):
                     if not low:
                         if town.hills.buffer(-3).contains(Point(x, y)): continue
                         d = line.project(Point(x, y)); at = [line.project(Point(p[:2])) for p in r]; z = CITY + float(np.interp(d, at, [p[2] for p in r]))
-                    else: z = land.at(x, y)
+                    else: z = WALK
+                    if z < CITY + 2 and town.road.contains(Point(x, y)) or low and not town.walk.contains(Point(x, y)): continue
                     put(src['lamp'], x, y, z, t if s > 0 else t + math.pi); lit.append(Point(x, y))
     for lane in town.lanes:
         if lane['line'].length > 30:
             for x, y, t in avenue(lane['line'], -(lane['width'] / 2 + .8), 30, 14):
                 p = Point(x, y)
-                if clear.contains(p) and all(p.distance(q) > 14 for q in lit): put(src['lamp' if lane['width'] > 6.9 else 'glim'], x, y, land.at(x, y), t + math.pi); lit.append(p)
+                if clear.contains(p) and all(p.distance(q) > 14 for q in lit): put(src['lamp' if lane['width'] > 6.9 else 'glim'], x, y, WALK, t + math.pi); lit.append(p)
     ring = town.water.buffer(13).exterior if town.water.geom_type == 'Polygon' else unary_union([p.exterior for p in parts(town.water.buffer(13))]); away = prep(unary_union([town.road.buffer(3), town.solid.buffer(3), shade(town), town.yard.buffer(14)]))
     for g in parts(ring):
         for i, s in enumerate(np.arange(5, g.length, 24)):

@@ -11,17 +11,22 @@ from town import CITY, PORTALS, RAIL, YARD, parts
 BED = RAIL - .42
 
 
+MAIN = []                                                 # the two running lines, north to south
+
+
 def tracks(town):
-    """Mapped rails on the raised level, cut to the island. The two main lines run on into the hills."""
+    """Mapped rails on the raised level, cut to the island. The two running lines are eased into smooth curves and go on into the hills."""
     out = []
     for w in town.data['rails']:
         line = LineString(w['line'])
         if w['level'] < 0 or line.centroid.x < -300: continue
         out += [g for g in parts(line.intersection(box(-120, -612, 60, 572))) if g.geom_type == 'LineString' and g.length > 4]
-    ends = [g.coords[0] if g.coords[0][1] < g.coords[-1][1] else g.coords[-1] for g in out]
-    for x in (-19.8, -11.8):
-        e = min((p for p in ends if abs(p[1] + 612) < 1), key=lambda p: abs(p[0] - x)); out.append(LineString([e[:2], (x, -646)]))
-    return out
+    MAIN.clear()
+    for north, south, cut, side in ((3.3, -11.8, -470, 2), (-1.2, -19.8, -600, -2)):
+        p = np.array([q for q in route(out, (north, 572), (south, -612)) if q[1] > cut] + [(south, -646)]); p = p[np.argsort(p[:, 1])]; y = np.arange(-646, 573, 3.0); x = np.interp(y, p[:, 1], p[:, 0])
+        x = np.where((y > -162) & (y < 150), -12.1 + (y + 116) * 7.1 / 222 + side, x)      # straight and parallel along the platforms
+        x = np.convolve(np.pad(x, 12, mode='edge'), np.hanning(27)[1:-1] / np.hanning(27).sum(), 'same')[12:-12]; MAIN.append(LineString(np.stack((x, y), 1)[::-1]).simplify(.02))
+    near = unary_union([m.buffer(1.45) for m in MAIN]); return [g for w in out for g in parts(w.difference(near)) if g.geom_type == 'LineString' and g.length > 7] + MAIN
 
 
 def route(lines, a, b):
