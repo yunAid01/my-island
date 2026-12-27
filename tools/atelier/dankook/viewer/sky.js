@@ -43,7 +43,7 @@ export function sky(scene, renderer) {
       key.color.set(up > -1.5 ? '#ff9f5e' : '#9db7ff').lerp(C(up > -1.5 ? '#fff1da' : '#9db7ff'), step(up, 1, 22));
       key.position.copy(key.target.position).addScaledVector(from, 1200);
       fill.color.copy(u.zenith.value).lerp(C('#ffffff'), 0.45); fill.intensity = mix(1.5, 1.25, day) * (1 + cloud * 0.35);
-      scene.fog.color.copy(u.horizon.value); scene.fog.near = mix(900, 5, Math.sqrt(haze)); scene.fog.far = mix(8000, 330, Math.sqrt(haze));
+      scene.fog.color.copy(u.horizon.value); const thick = 1 - (1 - haze) ** 3; scene.fog.near = mix(900, 0, thick); scene.fog.far = mix(8000, 300, thick);
       if (last.distanceTo(from) > 0.006) { last.copy(from); renderer.shadowMap.needsUpdate = true; }
       const now = [up.toFixed(0), cloud.toFixed(1), gloom.toFixed(1)].join();
       if (now !== mark) {                 // reflections: a small copy of the sky, only when it has changed

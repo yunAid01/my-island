@@ -9,6 +9,7 @@ from tiles import TILES, spread, tile
 # name: (sRGB hex, roughness, metalness)
 PALETTE = {
     'granite': (0xcfccc3, .84, 0), 'granite-dark': (0x8d8c88, .9, 0), 'stone': (0xc9c4b8, .88, 0), 'stone-dark': (0x9a958b, .92, 0),
+    'line-white': (0xeeeeea, .8, 0), 'line-yellow': (0xe0ae35, .8, 0),
     'beige': (0xd8c8ac, .86, 0), 'sand': (0xc9baa3, .88, 0), 'white': (0xe6e5df, .8, 0), 'concrete': (0xaeaca5, .93, 0),
     'brick-red': (0xab6248, .92, 0), 'brick-orange': (0xb0805f, .92, 0), 'brick-tan': (0xbd9a7c, .92, 0), 'brick-dark': (0x89766a, .93, 0), 'brick-rough': (0xa58e7c, .95, 0),
     'slate': (0x626164, .85, 0), 'steel': (0xa3abb0, .42, .55), 'louvre': (0x84909b, .5, .5), 'blue': (0x2b5fa6, .6, .2),
