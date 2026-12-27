@@ -4,25 +4,35 @@ export function questChapters(ready:number,active:number,done:number,evaluation:
  return chapters.filter(chapter=>chapter.count!==0)
 }
 export function chapterIndex(nav:HTMLElement,sheets:HTMLElement){
- nav.onclick=e=>{
-  const at=(e.target as HTMLElement).closest('button')?.dataset.part
-  if(!at)return
-  const target=Array.from(sheets.children).find(child=>child.classList.contains(at)) as HTMLElement|undefined
+ let selected=''
+ function select(at:string,focus=false){
+  const rows=Array.from(sheets.children) as HTMLElement[]
+  const target=rows.find(child=>child.classList.contains(at))
   if(!target)return
+  selected=at
+  for(const row of rows)row.hidden=row!==target
+  for(const button of Array.from(nav.children) as HTMLElement[])button.setAttribute?.('aria-current',String(button.dataset.part===at))
+  sheets.scrollTop=0
+  if(!focus)return
   if(target instanceof HTMLDetailsElement)target.open=true
   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
  }
+ nav.onclick=e=>{
+  const at=(e.target as HTMLElement).closest('button')?.dataset.part
+  if(at)select(at,true)
+ }
  return (chapters:readonly Chapter[])=>{
-  const key=JSON.stringify(chapters);if(nav.dataset.key===key)return
-  nav.dataset.key=key;nav.hidden=!chapters.length;nav.replaceChildren()
-  for(const {key,label,count} of chapters){const button=document.createElement('button');button.type='button';button.dataset.part=key;button.textContent=label+(count?' · '+count:'');nav.append(button)}
+  const key=JSON.stringify(chapters)
+  if(nav.dataset.key!==key){
+   nav.dataset.key=key;nav.hidden=!chapters.length;nav.replaceChildren()
+   for(const {key,label,count} of chapters){const button=document.createElement('button');button.type='button';button.dataset.part=key;button.textContent=label+(count?' · '+count:'');nav.append(button)}
+  }
+  select(chapters.find(c=>c.key===selected)?.key??chapters[0]?.key??'')
  }
 }
-export const chapterStyle=`#questPages .questIndex{display:flex;gap:7px;padding:6px 18px 4px;overflow-x:auto;scrollbar-width:thin;flex:none}
+export const chapterStyle=`#questPages .questIndex{display:flex;justify-content:space-evenly;gap:4px;flex-wrap:wrap;padding:2px 6px;border-bottom:2px dotted #e7daba;flex:none}
 #questPages .questIndex[hidden]{display:none}
-#questPages#questPages .questIndex button{min-height:44px;padding:6px 14px;border-radius:13px;background:#f3ead0;color:#6d5138;box-shadow:0 2px 0 #dcc69a;white-space:nowrap}
-#questPages#questPages :is(.cover button,.nextStop button){min-height:44px}
-#questPages .sheets>section>h3{scroll-margin-top:8px}
-#questPages .sheets>.life-evaluation>h3{display:block;transform:none;clip-path:none;color:#5d4532;background:#f3ead0;border-radius:26px;padding:12px 16px}
-#questPages .first svg{width:64px}
+#questPages#questPages .questIndex button{flex:auto;min-height:44px;padding:4px 6px;background:none;color:#715740;box-shadow:none;white-space:nowrap}
+#questPages#questPages .questIndex button[aria-current=true]{background:var(--inkLine);color:#125e52}
+#questPages .sheets>[hidden]{display:none}
 `
