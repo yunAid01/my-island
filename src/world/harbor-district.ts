@@ -9,9 +9,9 @@ export const concertSite={x:26,z:37} as const
 export const nurserySite={x:-19,z:58} as const
 export const garageSite={x:25,z:58} as const
 // The grand terminal stands on the hill, over the railway tunnel, and the
-// exchange on the meadow west of the mine.
+// exchange on the westbound road to Sunset station.
 export const stationSite=hillTerminal
-export const exchangeSite={x:-10.2,z:-48.7} as const
+export const exchangeSite={x:-68.4,z:31.4} as const
 export const petSite={x:9.4,z:13.55} as const
 export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.
@@ -28,7 +28,7 @@ export const districtPlots=[
  {p:concertSite,w:6,d0:-4,d1:4.2},
  {p:nurserySite,w:9.6,d0:-8.4,d1:5.8},
  {p:garageSite,w:4.5,d0:-3.2,d1:6.3},
- {p:exchangeSite,w:9.2,d0:-4.6,d1:6},
+ {p:exchangeSite,w:10,d0:-4.6,d1:7.8},
  {p:marketSquare,w:10.2,d0:-4.8,d1:5},
  {p:tackleSite,w:5,d0:-4.7,d1:5.5},
  {p:bottaSite,w:9.5,d0:-5.5,d1:5.5}
@@ -43,7 +43,10 @@ export const districtLanes=[
  [[-5.6,72.6],[20,72.6]],
  [[-1.6,34.35],[19.8,34.35]], [[19.8,34.35],[19.8,41.7]], [[19.8,41.7],[26,41.7]], [[26,41.7],[26,40.1]],
  // North from the fir to the falls, then along the cliff to the mine.
- [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.55]], [[0,-40.6],[exchangeSite.x,-40.6],[exchangeSite.x,exchangeSite.z+5.15]],
+ [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.55]],
+ // A level landing and a wide forecourt at the foot of the portico.
+ [[exchangeSite.x,39.24],[exchangeSite.x,exchangeSite.z+5.15]],
+ [[exchangeSite.x-3.4,37.2],[exchangeSite.x+3.4,37.2]],
  // Out to the four level crossings, passing the end steps of each platform.
  [[-31,34.35],[-44,37],[-58.8,38.7],[-73,39.5],[-85,39],[-93,40.5],railCrossings[0]!],
  [[26,41.7],[31,41.7],[41,38.6],[49.6,35.9],[55.1,37],[67,39],[80,41],[95,41],railCrossings[1]!],

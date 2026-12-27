@@ -60,3 +60,19 @@ test('exchange rear fittings layer onto structural wall without crossing the exi
  assert.ok(back(0,1.67)<-3.9&&back(0,1.67)>-town.exchange.d)
  assert.equal(nearTown(base.x,base.z-town.exchange.d-1),undefined)
 })
+
+test('two occupied wings flank the hall with a broad staircase and room inside for both quotation boards',()=>{
+ const world=new Scene();world.scale.set(span,rise,span)
+ const root=townFront(world,'exchange');world.updateMatrixWorld(true)
+ const base=root.getWorldPosition(new Vector3()),building=root.getObjectByName('exchange-building')
+ const surface=(x,z)=>new Raycaster(base.clone().add(new Vector3(x,12,z)),new Vector3(0,-1,0)).intersectObject(building,false)[0]?.point.y-base.y
+ for(const side of [-1,1]){
+  assert.ok(surface(side*8,0)>4.5)
+  assert.ok(surface(side*3.25,4.6)>.06)
+  assert.ok(townBlocked(base.x+side*8,base.z))
+  assert.ok(!townBlocked(base.x+side*(town.exchange.w+.5),base.z))
+ }
+ const room=interior('exchange')
+ assert.ok(room.x>=11&&room.z>=8)
+ for(const item of room.stands.filter(s=>s.id==='rise'||s.id==='fall'))assert.ok(Math.abs(item.x)>9)
+})
