@@ -2,7 +2,7 @@ import {smooth} from '../smooth.ts'
 // The lighthouse on its own rock, out in the open sea east of the hill. A single
 // turn of steps climbs round the outside to a deck over the water, so every spot
 // on it has just one height. Its foot looks back west, down the bridge.
-export const tower={x:97,z:-106,face:-Math.PI/2,deck:3.55,inner:4.05,outer:5.7,wall:6.2,height:10,start:.42,end:5.35,gate:6.08} as const
+export const tower={x:97,z:-162,face:-Math.PI/2,deck:3.55,inner:4.05,outer:5.7,wall:6.2,height:10,start:.42,end:5.35,gate:6.08} as const
 const turn=Math.PI*2
 // 0 is the foot of the steps, then on round the tower against the clock.
 export const bearing=(x:number,z:number)=>(Math.atan2(x-tower.x,z-tower.z)-tower.face+turn)%turn
@@ -30,7 +30,7 @@ const shore=(x:number,z:number)=>{const u=x-tower.x,v=z-tower.z,a=Math.atan2(u,v
 export const isletRise=(x:number,z:number)=>{const r=shore(x,z);return r>19?0:.34*smooth(19,12.5,r)+.66*smooth(12.8,9.4,r)}
 export const onIslet=(x:number,z:number)=>shore(x,z)<islet-.6
 // The bridge from the hill's edge, rising a little over its middle.
-export const crossing={z:-106,from:56.6,to:89.6,half:1.8,arch:1.5} as const
+export const crossing={z:tower.z,from:56.6,to:89.6,half:1.8,arch:1.5} as const
 export const archY=(x:number)=>crossing.arch*Math.sin(Math.PI*Math.max(0,Math.min(1,(x-crossing.from)/(crossing.to-crossing.from))))
 // Metres above the lawn, null in the parapets, undefined away from the bridge.
 export function crossingY(x:number,z:number){

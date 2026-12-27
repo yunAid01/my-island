@@ -30,7 +30,9 @@ export const siruForms={
   patch(siruBody,melt(.1,ball(0,.44,.4,.27,.32,.3),ball(0,.76,.2,.2,.14,.2)),cream,.012)
  ],
  arm:(side:number):Piece[]=>{
-  const arm=melt(.05,limb([[0,.03,0],[side*.02,-.1,.02],[side*.03,-.2,.045]],[.1,.1,.095]),ball(side*.032,-.235,.06,.1,.085,.1))
+  const pads=[-1,0,1].map(i=>ball(side*.041+i*.051,-.362,.101,.044,.046,.049))
+  const arm=melt(.027,limb([[0,.03,0],[side*.032,-.158,.023],[side*.042,-.292,.056]],[.1,.096,.082]),
+   ball(side*.041,-.32,.079,.099,.083,.1),...pads)
   return [{form:arm,paint:(_,y)=>mix(honey,cream,(-y-.13)*16),cell:.04}]
  },
  foot:():Piece[]=>{

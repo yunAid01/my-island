@@ -1,3 +1,4 @@
+import {applyAvatar} from '../../src/render/player-avatar.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
@@ -54,4 +55,26 @@ test('each visitor keeps a separate portrait, hemline and sleeves without changi
  }
  assert.equal(colors.size,2)
  assert.ok(Math.abs(locks[0]-locks[1])>.08)
+})
+
+test('guest and selected Hyoseon and Hyerin have tapered sleeves and keep full-sized hands on outfit changes',()=>{
+ for(const role of [2,3]){
+  const player=friend(new Scene(),false)
+  const arms=player.root.getObjectByName('portrait-body').children.filter(o=>Math.abs(o.position.x)===.377)
+  assert.equal(arms.length,2)
+  function check(scale){
+   player.animate(.46,0,false)
+   for(const arm of arms){
+    const cuff=arm.children.find(o=>o.material?.userData.animatedSleeve)
+    assert.equal(cuff.scale.x,scale)
+    const palm=arm.children.find(o=>o.geometry?.name.startsWith('player-hand-'))
+    assert.deepEqual(palm.scale.toArray(),[1,1,1])
+   }
+  }
+  check(1)
+  applyAvatar(player.root,role===2?'hyoseon':'hyerin');check(.87)
+  applyAvatar(player.root,undefined);check(1)
+  guestStyle(player.root,role);check(.87)
+  applyAvatar(player.root,'kyungmin');check(1)
+ }
 })

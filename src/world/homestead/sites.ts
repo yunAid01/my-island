@@ -1,8 +1,9 @@
+import {capes} from './capes.ts'
 import {span} from '../scale.ts'
 
 // One big home for each of the four, by role: 윤꾸익, 박꾸익, 효선, 혜린.
 // Every plot faces south, with the yard in front and its own beach behind it.
-export const homeSites=[{x:-119,z:54.6},{x:118,z:54.6},{x:-120,z:-46},{x:121,z:-46}] as const
+export const homeSites=capes.map(({x,z})=>({x:x+3*Math.sign(x),z:z-(z>0?6.4:5)}))
 export const homeAngle=(x:number)=>x<0?.16:-.16
 // Where the first two houses stood. Saved flowers count round these walls.
 export const oldHomes=[-4*span,4*span] as const

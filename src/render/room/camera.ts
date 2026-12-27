@@ -33,7 +33,8 @@ export function roomCamera(camera:T.PerspectiveCamera){
    eye.set(1.46,1.04,3.26).multiplyScalar(inset).add(aim)
   }else{
    const range=portrait?10.8:9+plan.depth*.29
-   aim.set(p.x*(portrait?.953:.66),.9,.65*p.z-.65)
+   const forward=.65*p.z-.65
+   aim.set(p.x*(portrait?.953:.66),.9,portrait?Math.max(forward,p.z-1.1):forward)
    eye.set(.77*p.x+.52,.9+range*.545,aim.z+range*.838)
   }
   if(snack){

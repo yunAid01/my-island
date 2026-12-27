@@ -31,6 +31,31 @@ test('a sculpted central fir towers above the plaza but the lower branches leave
  fir.frame(lens,new Vector3(48,0,11),5)
  assert.equal(root.getObjectByName('fir-boughs').material.userData.clearance.value,0)
 })
+test('layered fir tips and soft lanterns fit a smaller triangle budget at every level',()=>{
+ const scene=new Scene()
+ plazaFir(scene)
+ const shoots=scene.getObjectByName('fir-boughs')
+ const {position,color,normal}=shoots.geometry.attributes
+ assert.equal(shoots.count,100)
+ assert.ok(shoots.geometry.index.count/3<=620)
+ assert.equal(position.count,color.count)
+ assert.ok(normal.array.every(Number.isFinite))
+ const tips=[]
+ for(let i=0;i<position.count;i++){
+  if(position.getZ(i)>.85&&color.getX(i)<.45)tips.push(position.getX(i))
+ }
+ assert.ok(Math.min(...tips)<-.68&&Math.max(...tips)>.68)
+ const bulbs=scene.getObjectByName('fir-bulbs'),halos=scene.getObjectByName('fir-aureoles')
+ assert.ok((bulbs.geometry.index?.count??bulbs.geometry.attributes.position.count)/3<=96)
+ assert.equal(halos.count,bulbs.count)
+ assert.ok(halos.geometry.attributes.color,'graded glow must soften the rim')
+ assert.ok(scene.getObjectByName('fir-footing')?.receiveShadow)
+ const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'}
+ shoots.material.onBeforeCompile(shader)
+ // Three supplies instance defines only to the vertex stage.
+ assert.match(shader.vertexShader,/USE_INSTANCING_COLOR/)
+ assert.doesNotMatch(shader.fragmentShader,/USE_INSTANCING/)
+})
 test('plaza map walks to the open front of the tree',()=>{
  const tree=mapGuides('home',0).find(g=>g.key==='fir')
  assert.equal(tree.marker.z,plazaTree.z)

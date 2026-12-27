@@ -20,12 +20,19 @@ export function quayMasonry(parent:T.Object3D,glow:Lamps){
  railing(k,lane.left-.05,98.2,lane.left-.05,113.1);railing(k,lane.left,113.1,11.4,113.1);railing(k,11.4,113.4,11.4,117.5);railing(k,13.55,95.1,13.55,100.9)
  railing(k,-45.3,west.front+.15,west.right,west.front+.15);railing(k,-45.3,88.8,-45.3,96.6)
  // Broad steps, each one stone deep, between two sloping cheek walls.
+ const e=eastSteps,run=e.front-e.back
+ for(let i=0;i<e.steps;i++){
+  const y=(e.foot-deck)*(1-(i+1)/e.steps)
+  k.box(i%2?stone.white:stone.warm,(e.left+e.right)/2,y-.35,e.back+run*(i+.5)/e.steps,e.right-e.left,.7,run/e.steps+.02)
+ }
  for(let i=0;i<6;i++){
-  const u=(i+.5)/6,e=eastSteps,w=westSteps,ey=(e.foot-deck)*(1-(i+1)/6),wy=(w.foot-deck)*(1-(i+1)/6)
-  k.box(i%2?stone.white:stone.warm,(e.left+e.right)/2,ey-.35,e.back+(e.front-e.back)*u,e.right-e.left,.7,(e.front-e.back)/6+.02)
+  const u=(i+.5)/6,w=westSteps,wy=(w.foot-deck)*(1-(i+1)/6)
   k.box(i%2?stone.white:stone.warm,w.right-(w.right-w.left)*u,wy-.35,(w.back+w.front)/2,(w.right-w.left)/6+.02,.7,w.front-w.back)
  }
- for(const x of [eastSteps.left-.18,eastSteps.right+.18]){k.box(stone.white,x,-.62,(eastSteps.back+eastSteps.front)/2,.36,1.5,3);k.box(blue.roof,x,.16,(eastSteps.back+eastSteps.front)/2,.42,.1,3.05)}
+ for(const x of [e.left-.18,e.right+.18]){
+  k.box(stone.white,x,-.62,(e.back+e.front)/2,.36,1.5,run+.1)
+  k.box(blue.roof,x,.16,(e.back+e.front)/2,.42,.1,run+.15)
+ }
  for(const z of [westSteps.back-.18,westSteps.front+.18]){k.box(stone.white,(westSteps.left+westSteps.right)/2,-.66,z,2.8,1.55,.36);k.box(blue.roof,(westSteps.left+westSteps.right)/2,.14,z,2.85,.1,.42)}
  // A wave of blue tiles runs along the paving and meets a compass rose.
  const wave=(l:number,r:number,z:number)=>{const n=Math.round((r-l)/.42);for(let i=0;i<n;i++)k.box(i%5?blue.roof:brass,l+(i+.5)*(r-l)/n,.004,z+.16*Math.sin(i*.62),.33,.02,.15,{ry:-.24*Math.cos(i*.62)})}

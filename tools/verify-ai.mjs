@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process'
 import {availableParallelism,totalmem} from 'node:os'
 import {testSchedule,runVerification} from './verify-schedule.mjs'
 import {releaseSuites} from './test-plan/discovery.mjs'
+import {testEnvironment,suiteTestArgs} from './test-plan/runner.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const local=join(root,'.local-only')
@@ -19,11 +20,10 @@ const schedule=testSchedule({cores:availableParallelism(),memory:totalmem(),conc
 const steps=[['lint',[npm,'run','lint']],['typecheck',[npm,'run','typecheck']],['world',suites.world,true],
  ['render',suites.render,true],['build',[npm,'run','build']]]
 console.log('Full verification:',schedule.mode,'· test workers:',schedule.workers,'· logs:',logs)
-// Test files load the same modules again and again; keep their compiled form on disk.
-const env={...process.env,NODE_COMPILE_CACHE:process.env.NODE_COMPILE_CACHE??join(local,'node-cache')}
+const env=testEnvironment(root,process.env)
 function run([name,args,test]){
  const file=join(logs,name+'.log'),stream=openSync(file,'w')
- const command=test?['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+join(logs,name+'.spec.log'),'--test-concurrency='+schedule.workers,...args]:args
+ const command=test?suiteTestArgs(args,join(logs,name+'.spec.log'),schedule.workers):args
  return new Promise(done=>{
   const child=spawn(process.execPath,command,{cwd:root,env,stdio:['ignore',test?'inherit':stream,stream]})
   let ended=false

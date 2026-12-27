@@ -12,7 +12,7 @@ export function mapOverlay(ctx:Options,c:CanvasRenderingContext2D,crew:HTMLEleme
  return function draw(sheet:HTMLCanvasElement,id:Region,seed:number,slot:number,role:number,town:boolean,focus:boolean,badges:ReturnType<typeof compactMapMarkers>,preview:Guide|undefined,syncGlow:(guide:Guide|undefined)=>number){
   const other=role^1
   const me=ctx.players[slot]!.root.position
-  const buddy=locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
+  const buddy=ctx.hidden?.(other)?{point:undefined,status:'숨바꼭질 중'}:locatePartner(ctx.players[1-slot]!.root,id,seed,ctx.peer)
   const p=buddy.point,{x,z}=projection(id,town)
   const name=namesOf[other]??"친구"
   if(!p)focus=false
@@ -22,6 +22,7 @@ export function mapOverlay(ctx:Options,c:CanvasRenderingContext2D,crew:HTMLEleme
   const pins=[{role,u:a,v:b}]
   if(p)pins.push({role:other,u:x(p.x),v:z(p.z)})
   const list=extras.map(r=>{
+   if(r.game?.kind==='hide')return tag(r.role,' · 숨바꼭질 중')
    if(samePlace(r,id,seed)){
     pins.push({role:r.role,u:x(r.x),v:z(r.z)})
     return tag(r.role,' · '+Math.round(Math.hypot(r.x-me.x,r.z-me.z))+' m')

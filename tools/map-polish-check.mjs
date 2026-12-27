@@ -6,6 +6,15 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {mapGuides,mainHomeGuide,compactMapMarkers} from '../src/render/isle-map.ts'
 import {ids} from '../src/world/terrain.ts'
 
+// Check the actual walk targets in both map scales, including the exchange
+// and all five coastal stations. Only the historical fixture has 15 places.
+const destinations=[
+ 'market','florist','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
+ 'waterpark','stage','barbecue','mine','aquarium','garden','insectarium','botta','fir',
+ 'station','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
+]
+const checkDestinations=async map=>assert.deepEqual(
+ await map.locator('[data-walk]').evaluateAll(nodes=>nodes.map(b=>b.dataset.walk)),destinations)
 const baseline=process.argv.includes('--before')
 const root=baseline?'../dot-five-branch-rules/':''
 const [html,bundle]=await Promise.all([readFile(root+'dist/index.html','utf8'),readFile(root+'private/game.txt','utf8')])
@@ -35,7 +44,8 @@ try{
   if((await page.locator('#isleTitle').textContent()).includes('마을'))await page.click('#isleScale')
   const map=page.locator('#isleMap')
   const suffix=(baseline?'before':'after')+'-'+width
-  assert.equal(await map.locator('[data-walk]').count(),15)
+  if(baseline)assert.equal(await map.locator('[data-walk]').count(),15)
+  else await checkDestinations(map)
   await map.screenshot({path:'.local-only/home-map-'+suffix+'.png'})
   if(!baseline){
    assert.equal(await map.locator('.mapGroup').count(),3)
@@ -79,7 +89,7 @@ try{
    assert.equal(await map.locator('#islePicked span').textContent(),'꾸익역')
    assert.equal(await map.locator('#islePicked button').isEnabled(),true)
    await page.click('#isleScale')
-   assert.equal(await map.locator('[data-walk]').count(),15)
+   await checkDestinations(map)
    assert.ok(await map.evaluate(e=>e.scrollWidth<=e.clientWidth+2))
    await page.click('#isleScale')
    await map.locator('#islePicked button').click()

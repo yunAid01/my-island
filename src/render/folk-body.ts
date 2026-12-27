@@ -1,3 +1,4 @@
+import {residentArm} from './residents/visual/resident-arm.ts'
 import * as T from 'three'
 import {group} from './toys.ts'
 import {sculpture} from './neighbor-model.ts'
@@ -5,7 +6,7 @@ import {skin as plain,cream,type Build} from './folk-spec.ts'
 import {cloth,tint} from './folk-materials.ts'
 
 // Torso and skirt rings, bottom to collar. Long garments hide the legs.
-export function garment(body:T.Group,s:Build){
+export function garment(body:T.Group,s:Build,trim?:(g:ReturnType<typeof sculpture>)=>void){
  const skin=s.tone??plain,g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
  g.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  const chest:[number,number,number][]=[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]]
@@ -44,19 +45,15 @@ export function garment(body:T.Group,s:Build){
   }
  }
  if(s.face==='cheer')for(let i=0;i<2;i++)g.bead(0x3f63b8,0,.7-i*.13,.2,.034,.05,.025)
+ trim?.(g)
  g.mesh(body,'folk-outfit')
 }
 
-export function limb(root:T.Group,body:T.Group,s:Build,side:number){
- const skin=s.tone??plain,k=s.girth,arm=group(body,.242*side*k,.798,.015),hand=group(arm,.13*side,-.066,.085)
- const a=sculpture(cloth),sleeve=s.sleeve??s.top
- a.bead(sleeve,.038*side,-.035,.012,.108,.118,.11)
- a.bead(sleeve,.093*side,-.086,.038,.082,.082,.086)
- a.hand(skin,side,.13*side,-.075,.085,.153,.19,.13)
- // Puffed sleeves stand up from the shoulder; a strong arm bulges twice.
+export function limb(root:T.Group,body:T.Group,s:Build,side:number,shoe?:(p:T.Group,name:string)=>T.Mesh){
+ const skin=s.tone??plain,k=s.girth,a=sculpture(),sleeve=s.sleeve??s.top
+ const {arm,hand}=residentArm(body,a,side,skin,sleeve)
  if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
- if(s.pose==='squat'){a.bead(skin,.05*side,-.02,.012,.13,.135,.125);a.bead(skin,.105*side,-.07,.05,.1,.095,.1)}
- if(s.arms)arm.scale.setScalar(s.arms)
+ if(s.pose==='squat')a.bead(skin,.056*side,-.087,.012,.14,.128,.133)
  a.mesh(arm,'folk-sleeve')
  let leg:T.Group|undefined
  if(s.legs!=='hidden'){
@@ -69,7 +66,8 @@ export function limb(root:T.Group,body:T.Group,s:Build,side:number){
   if(s.legs==='balloon')l.rings(s.bottom,[[-.27,.085,.09],[-.235,.15,.155,side*.02],[-.13,.178,.18,side*.03],[-.03,.15,.165],[.02,.12,.14]],16,.92)
   l.mesh(leg,'folk-leg')
  }
- const f=sculpture(cloth)
+ if(shoe)return {arm,hand,leg,sole:shoe(root,side>0?'sole-l':'sole-r'),side}
+ const f=sculpture()
  f.rings(s.shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
  f.rings(tint(s.shoe,.5),[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
  const sole=f.mesh(root,side>0?'sole-l':'sole-r')

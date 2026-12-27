@@ -3,11 +3,11 @@ import type {FolkFace} from './island-folk-faces.ts'
 
 // The lava, ice, desert and Amazon villagers from the owner's sketch sheets
 // (references/characters/{lava-ice,desert-amazon}-residents-sketch.webp). They share the island
-// human proportions: head centre at 1.45 m, hips at 0.42 m, soles at 0.
+// human proportions: head centre at 1.39 m, hips at 0.42 m, soles at 0.
 type Style='tee'|'dress'|'gown'|'robe'|'coat'|'sweater'|'toga'|'drape'|'cloak'
 export type Build={face?:FolkFace,top:number,bottom:number,shoe:number,style:Style,
  legs:'pants'|'shorts'|'hidden'|'socks'|'bare'|'balloon',pose:'free'|'hook'|'akimbo'|'spread'|'carry'|'read'|'squat',girth:number,
- // Width and height of the head against the shared skull, sleeves, own skin and arm size.
+ // Reference sheet proportions and dyes. The rig fits them to the player skeleton.
  head?:readonly [number,number],sleeve?:number,tone?:number,arms?:number,tall?:number}
 export type Spec=Build&{name:string,face:FolkFace}
 export const skin=0xffe6c7,cream=0xfff6df

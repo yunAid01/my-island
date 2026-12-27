@@ -1,3 +1,4 @@
+import {cover} from './walker-window.ts'
 import {homeReserved} from '../world/forage.ts'
 import {stationReserved} from '../world/city.ts'
 import {marketReserved} from '../world/high-street.ts'
@@ -20,7 +21,6 @@ import {gardenWalk} from './garden-walk.ts'
 import {litGlass} from './window-glow.ts'
 import {joiner,slope} from './house-kit.ts'
 import {homeSites} from '../world/homestead/sites.ts'
-
 // Curtains gathered to each side of the pane, tied a little below the middle.
 function drape(side:number){
  const edge=[[0,.33],[-.2,.33],[-.17,.14],[-.075,-.07],[-.12,-.2],[-.13,-.33],[0,-.33]] as const
@@ -131,6 +131,7 @@ export function village(scene:T.Scene,orchard:T.Group[]=[]){
   oval(root,0x4a9d4a,x,.07,z,.036,.094,.035)
  }
  batch(root)
+ cover(root)
  return places.map(([x,z],i)=>{
   const g=group(scene,x,.42,z),c=i%2?0x8463c9:0xf45146
   g.scale.set(.26,.56,.26)

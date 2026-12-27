@@ -204,9 +204,9 @@ export function highStreet(home:T.Scene,ctx:Service){
   hosts.forEach(({root,body},i)=>{
    root.visible=i===today
    if(!root.visible)return
-   root.position.set(.08*Math.sin(t),.22,.03)
-   root.rotation.y=.17*Math.sin(t*1.34)
-   body.rotation.z=.055*Math.cos(t*2.87)
+   root.position.set(0,.22,.03)
+   body.rotation.y=.17*Math.sin(t*1.34)
+   body.rotation.z=.026*Math.cos(t*2.87)
   })
  }
  function row(){

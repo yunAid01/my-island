@@ -10,14 +10,16 @@ import {wallSign} from './shop-room.ts'
 import {aquariumFront} from './harbor-town/aquarium-front.ts'
 import {turned,snow,coin,gold,windowFrame,wood,glass,dark,pickHead,disc} from './town-fronts/parts.ts'
 import {mine} from './town-fronts/mine.ts'
+import {exchangeWings} from './town-fronts/exchange-wings.ts'
 import {exchangeRear} from './town-fronts/exchange-rear.ts'
 export {oreCart} from './town-fronts/mine.ts'
 export {pickHead,coin,gem} from './town-fronts/parts.ts'
 function exchange(site:T.Group){
  const g=group(site);g.scale.setScalar(2)
  const k=joiner(71),w=2.72,stone=0xf0dfbd,trim=0xd9bd8c,roof=[0x2f7a66,0x286b59,0x3b8c76]
+ exchangeWings(k,stone,trim)
  k.stones(0xbfae90,0,0,0,6.05,.34,4.05,2,.55,0x7d6d58)
- for(let i=0;i<3;i++)k.box(0xe3d0a8,0,.06+.12*i,2.3-.2*i,2.7-.18*i,.13,.42,undefined,.03)
+ for(let i=0;i<3;i++)k.box(0xe3d0a8,0,.06+.12*i,2.3-.2*i,3.82-.2*i,.13,.42,undefined,.03)
  // The masonry reaches the eaves; the cornice is seated on the wall
  // rather than leaving a hollow gap below the roof.
  k.box(stone,0,1.76,-.42,w*2,2.86,2.7,undefined,0)
@@ -65,10 +67,10 @@ function exchange(site:T.Group){
   for(let j=0;j<4;j++){k.box(0xf5efdc,-.13,.72-j*.145,.128,.18,.028,.01);k.box(j%2?0x7db4e8:0xf08a78,.12,.72-j*.145,.128,.13,.04,.01)}
  })
  k.within(2.75,.335,1.79,{},()=>k.pot(0xd9bd8c,0x4d9450,0xffc55f,0,0,.95))
- k.box(gold,0,2.6,1.86,1.96,.52,.05);for(const s of [-1,1])k.pole(gold,s*.7,2.86,1.86,.018,.12)
+ k.box(gold,0,2.6,1.86,2.56,.59,.05);for(const s of [-1,1])k.pole(gold,s*.7,2.86,1.86,.018,.12)
  g.add(k.bake('exchange-building'))
  for(const s of [-1,1]){glass(g,s*1.76,1.72,.93,.9,1.34);glass(g,s*.36,1.82,1.075,.44,.86)}
- wallSign(g,'꾸익 거래소',1.86,.42,0,2.6,1.9,['#2b7a66','#e8b14a','#fff4d8'])
+ wallSign(g,'꾸익 거래소',2.46,.49,0,2.6,1.9,['#2b7a66','#e8b14a','#fff4d8'])
 }
 function pets(g:T.Group){
  const k=joiner(83),w=1.72,wall=0xffe3dc,trim=0xfff7ea,rose=0xd9628a,roof=[0xe98aa5,0xdf7896,0xf2a3b8]

@@ -3,6 +3,7 @@ import {club,type CoupleId} from '../../../world/residents/club/people.ts'
 import {coupleAt,coupleStops} from '../../../world/residents/couple/days.ts'
 import {coupleLines} from '../../../world/residents/couple/talk.ts'
 import {friend} from '../../friends.ts'
+import {relaxedReach} from '../../player-arm-fit.ts'
 import {clockResident} from '../life/clock-resident.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 
@@ -12,7 +13,7 @@ export function heroModel(parent:T.Object3D,id:CoupleId):Rig{
  const me=friend(parent as T.Scene,id==='yejin'),{root}=me,body=root.getObjectByName('portrait-body') as T.Group,head=root.getObjectByName('portrait-head') as T.Group
  const arms=body.children.filter(o=>Math.abs(o.position.x)===.377) as T.Group[],still=()=>{}
  // Shared props and tea hold on to a hand and hide the arm above it.
- const hand=(arm:T.Group)=>{const grip=new T.Group();grip.position.y=-.291;arm.add(grip);return grip}
+ const hand=(arm:T.Group)=>{const grip=new T.Group();grip.position.y=-relaxedReach;arm.add(grip);return grip}
  let far=0,x=NaN,z=NaN
  root.name='couple-'+id
  return {root,body,head,rightHand:hand(arms[0]!),leftHand:hand(arms[1]!),sleeve:id==='yejin'?0xb3e579:0x55cede,sit:still,lounge:still,

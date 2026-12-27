@@ -90,9 +90,6 @@ export function shopRoom(seed:number,look:RoomLook,x:number,z:number){
  }
  for(const s of [-1,1])for(const at of [-z*.42,z*.36])pane(s*x,2.02,at,-s*Math.PI/2,1.35,1.15)
  for(const at of look.windows??[])pane(at,2.08,-z,0,1.4,1.1)
- // Mat inside the open front, where you come in.
- k.box(0x8a6a4a,0,.02,z-.62,1.75,.04,.86);k.box(0xd8b983,0,.03,z-.62,1.55,.045,.68)
- for(let i=-3;i<=3;i++)k.box(0x8a6a4a,i*.2,.036,z-.62,.05,.046,.6)
  if(look.rug){
   const oval=(c:number,r:number,y:number)=>{const g=new T.CylinderGeometry(1,1,.03,40);g.scale(r*1.5,1,r);k.put(g,c,0,y,.75,undefined,.01);g.dispose()}
   oval(look.rug[0],1.12,.018);oval(look.rug[1],.98,.024);oval(look.rug[0],.84,.03)

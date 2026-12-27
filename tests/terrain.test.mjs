@@ -9,11 +9,13 @@ test('every landscape has a unique footprint and visible relief',()=>{
  assert.equal(ids.length,9)
  const profiles=new Set()
  for(const id of ids){
+  // Keep the same sample count across profiles, up to the expanded home mesh boundary.
+  const scale=id==='home'?384/284:1
   const map=[]
   for(let x=-26;x<=26;x++)for(let z=-26;z<=26;z++){
-   const h=height(id,x,z,3)
+   const h=height(id,x*scale,z*scale,3)
    assert.ok(Number.isFinite(h))
-   assert.equal(h,height(id,x,z,3))
+   assert.equal(h,height(id,x*scale,z*scale,3))
    if(Math.max(Math.abs(x),Math.abs(z))===26)assert.ok(h<-.7,id)
    map.push(h)
   }

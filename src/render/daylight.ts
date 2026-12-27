@@ -5,7 +5,7 @@ import {windowGlow} from './window-glow.ts'
 
 // Sun / ambient / light bounced from the ground / edge light.
 const sky:Record<Region,[number,number,number,number]>={
- home:[0xffedce,0xecf7ff,0xffdfc7,0xffedbe],
+ home:[0xffedce,0xe3f3ff,0xf5d9c4,0xffedbe],
  ice:[0xfff3df,0xe1efff,0xc2e6ff,0x96ecff],
  lava:[0xffddbd,0xe5d9ff,0xff9884,0xffb278],
  amazon:[0xffecb8,0xe5f5ff,0xc2deb2,0xd6ff94],
@@ -80,7 +80,8 @@ export function daylight(scene:T.Scene,shadowSize:number){
    lights.forEach((_,i)=>{goalIntensity[i]=baseIntensity[i]!*T.MathUtils.lerp(strength[from][i]!,strength[to][i]!,mix)})
    if(local){
     const angle=(hour-12)*Math.PI/12,altitude=Math.cos(angle)
-    aim.set(-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
+    const slant=id==='home'?55*Math.max(0,altitude):0
+    aim.set(slant-146*Math.sin(angle),62+93*Math.max(0,altitude)+51*Math.max(0,-altitude),85)
    }else aim.set(99,155,85)
    // Previews run without a clock and must not switch the village lights.
    if(epochMs!==undefined)windowGlow(local?nightfall(epochMs).night:.85)

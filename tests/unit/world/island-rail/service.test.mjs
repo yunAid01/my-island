@@ -65,8 +65,8 @@ test('arms are down before the engine reaches a crossing and lift behind the las
  railCrossings.forEach((c,i)=>{
   const gate=along(c);let shut=0
   for(let t=0;t<lapTime;t+=.25){
-   const now=trainAt(t),d=ahead(gate,now.distance)
-   if(d<trainFront&&d>trainBack+6)assert.equal(gateShut(i,t),1,'crossing '+i+' open at '+t)
+   const now=trainAt(t),d=ahead(now.distance,gate)
+   if(d<trainFront&&d>trainBack)assert.equal(gateShut(i,t),1,'crossing '+i+' open at '+t)
    if(gateShut(i,t)>.5)shut+=.25
   }
   assert.ok(shut>4&&shut<60,'crossing '+i+' is shut '+shut+' s')

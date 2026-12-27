@@ -165,7 +165,9 @@ jobs:
             screen-teatime.png
             teatime.blend
   receipt:
-    if: github.event_name == 'pull_request'
+    # A PR skips production and review-plan. Check the actual gates explicitly
+    # so those main-only ancestors cannot suppress a successful PR's proof.
+    if: github.event_name == 'pull_request' && !cancelled() && github.event.pull_request.head.repo.full_name == github.repository && needs.verify.result == 'success' && needs.tea-studio.result == 'success'
     needs: [verify, tea-studio]
     runs-on: ubuntu-24.04
     steps:

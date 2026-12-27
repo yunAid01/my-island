@@ -1,5 +1,16 @@
 import {build} from 'esbuild'
 import {basename} from 'node:path'
+import {brotliCompressSync,constants} from 'node:zlib'
+
+// A preview is rebuilt for every candidate. Keep maximum compression for the
+// live game, where the same download is served many times.
+export function compressIsland(bytes,environment){
+ return brotliCompressSync(bytes,{params:{
+  [constants.BROTLI_PARAM_QUALITY]:environment==='preview'?10:11,
+  [constants.BROTLI_PARAM_LGWIN]:24,
+  [constants.BROTLI_PARAM_SIZE_HINT]:bytes.length
+ }})
+}
 
 // The private game is one authenticated download in two parts. The core comes
 // first and starts the island; rooms that open later follow in the same reply,

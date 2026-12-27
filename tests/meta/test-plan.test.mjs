@@ -49,6 +49,19 @@ test('changed plans fall back for generated, missing, config, nonliteral or unre
  assert.ok(plan(root,'changed',{paths:['src/world/rule.ts']}).reasons.length)
  assert.ok(plan(root,'changed',{paths:[],error:'git unavailable'}).reasons.length)
 })
+test('a mandatory full run reports the deciding paths without analysing unrelated imports',t=>{
+ const {root,put}=fixture(t)
+ put('tests/other.test.mjs','const path="./a";await import(path)')
+ const paths=['tools/build.mjs','src/world/rule.ts','package.json']
+ const result=plan(root,'changed',{paths})
+ assert.deepEqual(result.files,discoverTests(root))
+ assert.deepEqual(result.changed,paths)
+ assert.deepEqual(result.reasons,[
+  'Shared/config/generated/unknown path: tools/build.mjs',
+  'Shared/config/generated/unknown path: package.json'
+ ])
+ assert.deepEqual(plan(root,'changed',{paths:['docs/readme.md','src/world/rule.ts']}).files,discoverTests(root))
+})
 test('git diff includes committed, staged, unstaged and untracked paths',t=>{
  const {root,put}=fixture(t)
  const git=(...args)=>{const r=spawnSync('git',args,{cwd:root,encoding:'utf8'});assert.equal(r.status,0,r.stderr)}

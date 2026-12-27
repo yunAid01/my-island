@@ -62,6 +62,20 @@ test('AGENTS.md defines exactly the five shared remote branch roles',()=>{
  assert.equal(read('GEMINI.md').trim(),'@AGENTS.md')
 })
 
+test('a passing PR can issue its receipt even though main-only ancestors were skipped',()=>{
+ const receipt=read('.github/workflows/island.yml').split('\n  receipt:\n')[1]
+ const condition=receipt.match(/^    if: (.+)$/m)[1]
+ assert.deepEqual(condition.split(' && '),[
+  "github.event_name == 'pull_request'",
+  "!cancelled()",
+  "github.event.pull_request.head.repo.full_name == github.repository",
+  "needs.verify.result == 'success'",
+  "needs.tea-studio.result == 'success'"
+ ])
+ assert.match(receipt,/node tools\/ci-review-command.mjs receipt/)
+ assert.match(receipt,/if-no-files-found: error/)
+})
+
 test('only integration and production branches opt in to automatic Git deployment',()=>{
  const {git:{deploymentEnabled}}=JSON.parse(read('vercel.json'))
  assert.deepEqual(deploymentEnabled,{'art/blender-detail':false,'work/gpt':false,'work/motion-studio':true,main:true,'backup/archive':false})

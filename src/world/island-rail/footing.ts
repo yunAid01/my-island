@@ -4,7 +4,7 @@ import {deckDepth,deckHeight,nearStop,stops,stopSpace,type Stop} from './stops.t
 import {inTunnel} from './grade.ts'
 import {gateShut,trainAt,trainBack,trainFront} from './timetable.ts'
 import {railLevel} from '../home.ts'
-import {railScale} from './size.ts'
+import {platformScale,railScale} from './size.ts'
 import {smooth} from '../smooth.ts'
 
 const k=railScale,gates=railCrossings.map(along)
@@ -18,7 +18,7 @@ export function railFloor(x:number,z:number):number|undefined{
   const p=stopSpace(s,x,z),out=Math.abs(p.x)-s.half
   if(p.z<=.06&&p.z>=-deckDepth){
    if(out<=0)return deckLevel(s)
-   if(out<1.25*k&&p.z>-3*k&&p.z<-.8*k)return level(s)+deckHeight*(1-out/(1.25*k))
+   if(out<1.25*platformScale&&p.z>-3*platformScale&&p.z<-.8*platformScale)return level(s)+deckHeight*(1-out/(1.25*platformScale))
   }
  }
  if(inTunnel(z))return undefined
@@ -42,7 +42,7 @@ const solid:Record<Stop['id'],readonly Box[]>={
 export function stationBlocked(x:number,z:number){
  const s=nearStop(x,z,.5)
  if(!s)return false
- const q=stopSpace(s,x,z),p={x:q.x/k,z:q.z/k},out=Math.abs(p.x)-s.half/k,depth=deckDepth/k
+ const q=stopSpace(s,x,z),p={x:q.x/platformScale,z:q.z/platformScale},out=Math.abs(p.x)-s.half/platformScale,depth=deckDepth/platformScale
  // The deck has an edge: you come up by the steps, never over the side.
  const rim=out<.3&&p.z<.34&&p.z>-depth-.3&&!(out<-.02&&p.z<.02&&p.z>-depth+.02)
  if(rim&&!(p.z>-2.85&&p.z<-.95&&out>-.3))return true

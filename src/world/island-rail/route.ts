@@ -1,11 +1,11 @@
-// The approved loop round the middle island, in world metres. The line stays on
-// grass the whole way; the drawing and its checks live in the layout notes.
+// Coastal circuit in world metres. The north tunnel and pier anchor the two
+// arcs following the eastern and western beaches.
 export type Spot=readonly [x:number,z:number]
 const bends:readonly Spot[]=[
- [-51.2,-46],[-49.8,-36],[-48.8,-24],[-51.6,-12],[-56,0],[-60.8,11],[-63.8,21],[-64.8,31],[-63.4,40],[-59.5,48],[-52,53.4],[-43,56.6],
- [-35,61.5],[-28,67.5],[-21,74],[-13,80.5],[-3,83],[8,82.6],[19,78.8],[30,73.4],[38.5,66.8],[43.8,59],[47,50.5],[52,43],
- [60,37],[69,31.6],[77.5,26],[84,18.5],[87,9],[86,-1],[80.5,-10],[73,-18],[65.5,-26],[58,-34.5],[50,-42.5],[42.6,-50],
- [37.8,-58.5],[32,-66.5],[20,-71.5],[0,-73.5],[-20,-72],[-34,-67],[-44,-60],[-49.4,-53]
+ [-95,-41],[-100,-31],[-105,-17],[-108,-3],[-109,9],[-107,22],[-103,34],[-98,45],[-90,56],[-79,65],[-67,72],[-55,71],
+ [-44,60],[-34,61],[-28,67.5],[-21,74],[-13,80.5],[-3,85.5],[8,80.7],[19,75.6],[30,72.3],[40,70],[52,71],[65,70],
+ [78,67],[90,60],[101,49],[111,37],[119,23],[123,10],[124,-3],[121,-16],[116,-29],[110,-40],[100,-50],
+ [88,-54],[76,-55],[65,-56],[56,-58],[44,-66],[30,-71],[16,-74],[0,-76],[-16,-75],[-32,-70],[-48,-64],[-62,-60],[-75,-54.5],[-87,-49.75]
 ]
 // A closed smooth curve through the bends, sampled about every metre.
 const curve:readonly Spot[]=(()=>{
@@ -21,7 +21,7 @@ const curve:readonly Spot[]=(()=>{
 })()
 // A platform needs a straight edge. The curve is eased onto its own tangent
 // in front of every stop, and is back on the old line two coaches further on.
-const rests=([[-54.6,52.3],[48.9,47.4],[-48.06,-50.54],[44.6,-47.9],[15.2,80.4]] as const).map(([x,z])=>{
+const rests=([[-81,64],[90,59],[-86,-49],[95,-51],[16.8,76.5]] as const).map(([x,z])=>{
  let i=0
  curve.forEach(([a,b],k)=>{if(Math.hypot(a-x,b-z)<Math.hypot(curve[i]![0]-x,curve[i]![1]-z))i=k})
  return i
@@ -38,8 +38,8 @@ export const railLoop:readonly Spot[]=(()=>{
   }):[...last]
   for(const i of rests){
    const [a,b]=next[wrap(i-8)]!,[c,d]=next[wrap(i+8)]!,l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l,[mx,mz]=next[i]!,x0=(a+c+mx)/3,z0=(b+d+mz)/3
-   for(let j=-13;j<=13;j++){
-    const k=wrap(i+j),[x,z]=next[k]!,s=(x-x0)*u+(z-z0)*v,w=Math.min(1,(14-Math.abs(j))/6)*.8
+   for(let j=-16;j<=16;j++){
+    const k=wrap(i+j),[x,z]=next[k]!,s=(x-x0)*u+(z-z0)*v,w=Math.min(1,(17-Math.abs(j))/7)*.8
     next[k]=[x+(x0+s*u-x)*w,z+(z0+s*v-z)*w]
    }
   }
@@ -49,7 +49,7 @@ export const railLoop:readonly Spot[]=(()=>{
 })()
 export type StopId='sunset'|'breakfast'|'lantern'|'sparkle'|'gather'
 export const railStops:readonly {id:StopId,name:string,at:Spot}[]=[
- {id:'sunset',name:'노을멍역',at:[-54.6,52.3]},{id:'breakfast',name:'아침먹고역',at:[48.9,47.4]},
- {id:'lantern',name:'깜깜끝역',at:[-48.06,-50.54]},{id:'sparkle',name:'반짝돌역',at:[44.6,-47.9]},{id:'gather',name:'다모여역',at:[15.2,80.4]}
+ {id:'sunset',name:'노을멍역',at:[-81,64]},{id:'breakfast',name:'아침먹고역',at:[90,59]},
+ {id:'lantern',name:'깜깜끝역',at:[-86,-49]},{id:'sparkle',name:'반짝돌역',at:[95,-51]},{id:'gather',name:'다모여역',at:[16.8,76.5]}
 ]
-export const railCrossings:readonly Spot[]=[[-61.57,39.42],[57.51,38.91],[-50.74,-38.94],[52.96,-39.26],[-.14,81.6],[-25.17,70.06]]
+export const railCrossings:readonly Spot[]=[[-98.144,43.143],[107.69,40.821],[-99.975,-31.489],[112.462,-35.233],[.526,81.851],[-25.184,70.209]]

@@ -19,7 +19,7 @@ export const quays={
  west:{left:-45.2,right:-9.2,back:93.2,front:96.6}
 } as const satisfies Record<string,Rect>
 // Broad steps down to the sand, so the beach and the harbour are one walk.
-export const eastSteps={left:8.6,right:12.6,back:92.3,front:95.2,foot:-1.54} as const
+export const eastSteps={left:8.6,right:12.6,back:94,front:95.2,foot:-.98,steps:3} as const
 export const westSteps={left:-9.2,right:-6.5,back:93.5,front:96.3,foot:-1.74} as const
 
 // Solid things standing on the paving, as half sizes about a centre.
@@ -42,10 +42,10 @@ export const belvedere={x:-41.4,z:91,r:2.2} as const
 export const tallShip={x:45.4,z:110.2} as const
 
 export const onQuay=(x:number,z:number)=>Object.values(quays).some(r=>inside(r,x,z))
-const step=(foot:number,u:number)=>foot+(deck-foot)*Math.max(0,Math.min(1,Math.ceil(u*6)/6))
+const step=(foot:number,u:number,n=6)=>foot+(deck-foot)*Math.max(0,Math.min(1,Math.ceil(u*n)/n))
 // undefined is ordinary ground, null is a wall, a rail or something standing here.
 export function quayGround(x:number,z:number):number|null|undefined{
- if(inside(eastSteps,x,z))return step(eastSteps.foot,(z-eastSteps.back)/(eastSteps.front-eastSteps.back))
+ if(inside(eastSteps,x,z))return step(eastSteps.foot,(z-eastSteps.back)/(eastSteps.front-eastSteps.back),eastSteps.steps)
  if(inside(westSteps,x,z))return step(westSteps.foot,(westSteps.right-x)/(westSteps.right-westSteps.left))
  if(onQuay(x,z))return quayProps.some(p=>Math.abs(x-p.x)<p.w&&Math.abs(z-p.z)<p.d)?null:deck
  const island=lighthouseGround(x,z)

@@ -1,6 +1,9 @@
 import {trailExtent} from '../world/scale.ts'
+import {trailShading} from './trail-shading.ts'
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
+import {grainTile} from './material-grain.ts'
+import {lawnNoise,lawnShading} from './meadow-shading.ts'
 const pattern={
  home:'0.12*grain+.07*sin(3.*p.x+sin(5.*p.y))*sin(4.*p.y)',
  sky:'0.09*grain+.09*sin(p.x*4.+sin(p.y*2.))*cos(6.*p.y)',
@@ -23,6 +26,7 @@ export function surface(id:Region,mask?:T.DataTexture){
  mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v2'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
+  if(id==='home')shader.uniforms.islandGrain={value:grainTile()}
   if(mask){
    shader.uniforms.trails={value:mask}
    shader.uniforms.stone={value:new T.Color(paving[id])}
@@ -35,13 +39,7 @@ export function surface(id:Region,mask?:T.DataTexture){
    landSlope=1.-normal.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
-  const noise=id==='home'?`
-   float lawnHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
-   float lawnNoise(vec2 x){
-    vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
-    return mix(mix(lawnHash(i),lawnHash(i+vec2(1,0)),u.x),mix(lawnHash(i+vec2(0,1)),lawnHash(i+vec2(1,1)),u.x),u.y);
-   }
-  `:id==='lava'?`
+  const noise=id==='home'?lawnNoise:id==='lava'?`
    vec3 ember;
    float lavaHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
    float lavaNoise(vec2 x){
@@ -56,32 +54,7 @@ export function surface(id:Region,mask?:T.DataTexture){
    q+=dot(q,q.yzx+33.33);
    float grain=fract((q.x+q.y)*q.z)-.5;
    float fade=1.-smoothstep(.08,.38,length(fwidth(p)));
-   ${id==='home'?`
-    // Lawn, not tiles: broad meadow patches shift the hue, clumps darken,
-    // and fine blade streaks run with the prevailing wind. Grass only, so
-    // the beach and the cliff strata below keep their own shading.
-    float lawn=smoothstep(-.12,.12,landHeight)*(1.-smoothstep(.1,.3,landSlope));
-    float meadow=lawnNoise(p*.31)*.65+lawnNoise(p*.77+7.3)*.35;
-    float clump=lawnNoise(p*1.9+3.1);
-    vec2 w=mat2(.87,.5,-.5,.87)*p;
-    float blades=lawnNoise(vec2(w.x*11.,w.y*2.4))-.5;
-    float sheen=fade*fade;
-    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.9,.97,1.),vec3(1.07,1.04,.86),meadow),lawn);
-    diffuseColor.rgb*=1.+lawn*(-.11*smoothstep(.55,.85,clump)+.07*blades*sheen)+(1.-lawn)*fade*(${pattern[id]});
-    diffuseColor.rgb*=1.+.036*fade*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+.03*lawn*grain*sheen;
-    // A quiet printed lawn: pairs of small leaves, each turned its own way.
-    // They thin out in drifts and melt into the green before they can shimmer.
-    vec2 lc=p*6.6;lc.x+=.5*mod(floor(lc.y),2.);
-    vec2 li=floor(lc);
-    float ls=lawnHash(li),la=6.283*lawnHash(li+17.);
-    vec2 lp=fract(lc)-.5-.2*(vec2(lawnHash(li+5.),lawnHash(li+9.))-.5);
-    lp=mat2(cos(la),sin(la),-sin(la),cos(la))*lp;
-    lp.x=abs(lp.x)-.13;lp.y-=.75*lp.x;
-    float leaf=1.-smoothstep(.0,.035,length(lp*vec2(1.,1.75))-.15*(.75+.5*ls));
-    float near=1.-smoothstep(.012,.06,length(fwidth(p)));
-    float drift=smoothstep(.2,.55,lawnNoise(p*.9+21.));
-    diffuseColor.rgb*=1.+lawn*near*leaf*drift*mix(-.2,.2,step(.42,ls))*vec3(.8,1.,.55);
-   `:`
+   ${id==='home'?lawnShading(pattern[id]):`
    vec2 cell=p*2.6;
    vec2 tile=floor(cell);
    vec2 local=fract(cell)-.5;
@@ -147,32 +120,7 @@ export function surface(id:Region,mask?:T.DataTexture){
     diffuseColor.rgb=mix(diffuseColor.rgb,molten*.35,heat);
     ember=molten*heat*.8+vec3(.55,.08,.01)*bank*.3;
    `:''}
-   ${mask?`
-    // The edge wanders gently by hand instead of dissolving into noise.
-    float lane=texture2D(trails,p/${trailExtent.toFixed(6)}+.5).r+.022*sin(p.x*9.+2.*sin(p.y*5.))*sin(p.y*8.+sin(p.x*6.))+grain*.008;
-    // Rounded, staggered paving stones edged in darker sand.
-    vec2 block=mat2(.94,.342,-.342,.94)*p*vec2(1.31,1.91);
-    block.x+=.5*mod(floor(block.y),2.);
-    vec2 qStone=abs(fract(block)-.5)-vec2(.39,.345);
-    float edge=length(max(qStone,0.))+min(max(qStone.x,qStone.y),0.);
-    float grout=smoothstep(.046,.105,edge)*fade;
-    float variation=fract(sin(dot(floor(block),vec2(79.1,37.3)))*5427.17);
-    vec3 bricks=stone*(.92+.15*variation+.075*grain-.31*grout);
-    // A plump kerb: lit on its shoulder, dark where it meets the paving.
-    float aa=max(fwidth(lane),.008);
-    float kerb=(1.-smoothstep(.27-aa,.27+aa,lane));
-    vec3 lip=stone*mix(.8,1.13,smoothstep(.15,.22,lane))*(1.-.2*smoothstep(.235,.27,lane));
-    vec3 pathInk=mix(bricks*(1.-.24*(1.-smoothstep(.27,.34,lane))),lip,kerb);
-    // Mask width must not bleed over steep ledges or into the wet coast.
-    float coverage=smoothstep(.15-aa,.15+aa,lane);
-    float roadSlope=1.-smoothstep(.32,.72,landSlope);
-    float roadDry=${id==='deep'?'1.':id==='sky'?'smoothstep(-.18,.0,landHeight)':'smoothstep(-.58,-.29,landHeight)'};
-    float roadGround=roadSlope*roadDry;
-    coverage*=roadGround;
-    diffuseColor.rgb*=1.-.3*smoothstep(.05,.15,lane)*roadGround;
-    diffuseColor.rgb=mix(diffuseColor.rgb,pathInk,coverage);
-    ${id==='lava'?'ember*=1.-coverage;':''}
-   `:''}
+   ${mask?trailShading(id):''}
   `)
   if(id==='lava')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n   totalEmissiveRadiance+=ember;')
  }

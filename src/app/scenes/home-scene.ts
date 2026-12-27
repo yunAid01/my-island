@@ -13,7 +13,7 @@ import {countryStation} from '../../render/city.ts'
 import {fishMarketView} from '../../render/fish-market.ts'
 import {fishingStoreExterior} from '../../render/fishing-store.ts'
 import {watercraftSign} from '../../render/watercraft-ride.ts'
-import {shopCrewView} from '../../render/shop-crew.ts'
+import {prepareKeepers} from '../../render/shop-crew.ts'
 import {barbecuePark} from '../../render/barbecue-park.ts'
 import {barbecueCenter} from '../../world/barbecue.ts'
 
@@ -35,7 +35,7 @@ export function homeScene(scene:T.Scene){
  const fishMarket=fishMarketView(home)
  fishingStoreExterior(home)
  watercraftSign(home)
- const crewShops=shopCrewView(home)
+ const crewShops=prepareKeepers()
  const park=barbecuePark(home,barbecueCenter.x,barbecueCenter.z)
  return {home,water,orchard,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}
 }
