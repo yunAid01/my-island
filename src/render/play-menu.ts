@@ -1,3 +1,4 @@
+import {playPages} from './play-pages.ts'
 import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {isPlay,playNames,slide,type Play} from '../world/play.ts'
 import {seatRole} from './island-storage.ts'
@@ -42,13 +43,11 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   if(emotion?.open()){emotion.close();return};if(menu.open){menu.close();return}
   if(!available()||games[active()]==='hammer')return
   if(games[active()])stop(active())
-  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();menu.showModal()}
+  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();show('toys');menu.showModal()}
  }
  button.onclick=toggle
- menu.setAttribute('aria-labelledby','playTitle')
- menu.innerHTML='<div class="islandPageTitle"><h2 id="playTitle">'+menuPhoto('play')+'뭐 하고 놀까?</h2><button aria-label="닫기">×</button></div>'+
-  '<section aria-label="놀이"></section><section class="outings" aria-label="놀러 가기"></section>'
- menu.querySelector('button')!.onclick=()=>menu.close();const emotion=localReactionMenu(menu,players,active,notice)
+ const show=playPages(menu)
+ const emotion=localReactionMenu(menu,players,active,notice)
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
@@ -72,7 +71,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    else me.rotation.y=0
    games[i]=g;start[i]=now();label()
   }
-  menu.querySelector('section')!.append(choice)
+  menu.querySelector(isDance(g)?'.friends':'.toys')!.append(choice)
  }
  const stage=document.createElement('button')
  stage.id='visitStage'
@@ -85,7 +84,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    players[active()]!.root.rotation.y=0
    if(!connected)players[1-active()]!.root.rotation.y=0
    toggle()
-   stage.hidden=true
+   stage.hidden=true;show('friends')
    menu.querySelector<HTMLButtonElement>('[data-game=dance]')?.focus()
   })
  }
@@ -126,7 +125,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    return isDance(g)&&players[i]!.root.visible?danceStep(g,seconds,i):undefined
   },
   key(e:KeyboardEvent){
-   if(emotion?.open()){if(e.code==='Escape')emotion.close();return true};if(menu.open)return true
+   if(emotion?.open()){if(e.code==='Escape')emotion.close();return true};if(menu.open){if(e.code==='KeyP'&&!e.repeat)menu.close();return true}
    if(e.code==='KeyP'){if(!e.repeat)toggle();return true}
    if(e.code==='Escape'&&games[active()]){stop(active());return true}
    return false

@@ -1,4 +1,3 @@
-import {photoAt,photoFill} from './menu-photo.ts'
 import {talkLook} from './talk-look.ts'
 // Shared paper, headings and focus cues. Full-screen scenes own their stage.
 export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsPanel','avatarPicker','garage','islandTale','baitShop','playMenu','lifeCalendar',
@@ -90,29 +89,6 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #baitShop#baitShop section:not(.title) button{flex:1 0 auto;padding-inline:8px}
 #baitShop#baitShop .title{border:0;background:${cream};padding:8px 10px}
 #baitShop#baitShop .title button{background:${stone};color:${ink}}
-/* Playground and outings share the same sheet. */
-#playMenu#playMenu{padding:16px 22px 20px;width:min(504px,94vw);overscroll-behavior:contain}
-#playMenu#playMenu section{display:flex;flex-wrap:wrap;justify-content:center;margin:0;gap:2px 0}
-#playMenu#playMenu section button:nth-child(n){width:33.33%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 6px;font-size:16px;line-height:1.25;word-break:keep-all;letter-spacing:-.015em;background:none;color:${ink};border:0;box-shadow:none}
-#playMenu#playMenu section button[hidden]{display:none}
-#playMenu#playMenu section svg{width:45px;height:45px;filter:drop-shadow(0 2px 0 #a2713b24)}
-#playMenu#playMenu :is(#hideInvite,#emoteEntry):nth-child(n){flex-direction:row;width:50%;gap:5px}
-#playMenu :is(#hideInvite,#emoteEntry):before{content:'';width:34px;height:34px;flex:none;${photoFill};--at:${photoAt('zoom')}}
-#playMenu #emoteEntry:before{--at:${photoAt('face')}}
-#playMenu#playMenu .outings:not(:has(button:not([hidden]))){display:none}
-#playMenu#playMenu .outings{border-top:2px dotted #dfcfa5;padding-top:8px;margin-top:8px}
-#playMenu#playMenu .outings button:nth-child(n){width:20%;font-size:14px}
-#playMenu#playMenu section button:nth-child(n):is(:hover,:focus-visible,:active){background:var(--brush);outline-color:#21836f}
-@media(max-width:465px){
- #playMenu#playMenu{padding:12px 14px 18px}
- #playMenu#playMenu .outings button:nth-child(n){width:33.33%}
- #playMenu#playMenu section button:nth-child(n){font-size:15px}
-}
-@media(max-height:560px) and (min-width:600px){
- #playMenu#playMenu{width:min(720px,94vw)}
- #playMenu#playMenu section button:nth-child(n){flex-direction:row;gap:5px;width:20%;min-height:46px}
- #playMenu#playMenu section svg{width:32px;height:32px}
-}
 ${shell} button:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
 ${shell} button:disabled{opacity:.62}
 @media(max-width:560px){${shell}{border-radius:36px}#isleMap#isleMap{padding:14px}#isleMap#isleMap canvas{border-radius:28px}#neighborPanel#neighborPanel,#garage#garage,#islandTale#islandTale,#avatarPicker#avatarPicker{padding:16px 14px}#baitShop#baitShop{padding:12px 12px 16px}}

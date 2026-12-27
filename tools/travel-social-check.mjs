@@ -132,7 +132,7 @@ try{
  await chat(host,guest,'같이 미래도시 산책하자!','[data-city-chat]')
  await Promise.all(pages.map(p=>p.screenshot({path:'.local-only/travel-city-'+(p===host?'desktop':'mobile')+'.png'})))
  await Promise.all(pages.map(async p=>{await p.click('[data-city-return]');await payFare(p);await p.waitForSelector('[data-city-skip]:visible');await p.click('[data-city-skip]');await p.waitForSelector('#futureCity',{state:'hidden',timeout:60000})}))
- await host.click('#play');await host.click('#visitPark')
+ await host.click('#play');await host.click('[data-play-page=outings]');await host.click('#visitPark')
  await host.waitForSelector('#funfair[data-mode=ferry]',{timeout:30000});await host.click('#funfair .act')
  await host.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
  await follow(guest,'꾸버랜드')

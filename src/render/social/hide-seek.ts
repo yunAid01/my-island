@@ -6,7 +6,7 @@ import {worldNames} from '../island-storage.ts'
 export function hideSeekPanel(online:boolean,local:(Game|undefined)[],notice:(s:string)=>void){
  const menu=document.querySelector<HTMLDialogElement>('#playMenu')!
  const entry=document.createElement('button'),field=document.createElement('button')
- menu.querySelector('section')!.prepend(entry)
+ menu.querySelector('.friends')!.prepend(entry)
  field.id='hideSeek';entry.id='hideInvite'
  document.getElementById('toyHammer')!.before(field)
  const end:number[]=[]

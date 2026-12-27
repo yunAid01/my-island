@@ -105,7 +105,7 @@ export async function pairedSocial(clients,saves){
   await host.click('#play')
   assert.deepEqual(await controlBounds(),beforePlay,'ending a swing must keep the controls in place')
   for(const game of ['dance','twirl','disco']){
-   await Promise.all(clients.map(async p=>{await p.click('#play');await p.click('[data-game='+game+']')}))
+   await Promise.all(clients.map(async p=>{await p.click('#play');await p.click('[data-play-page=friends]');await p.click('[data-game='+game+']')}))
    await Promise.all(clients.map(p=>p.waitForSelector('#linkState[data-action='+game+']')))
    await Promise.all(clients.map(p=>p.click('#play')))
   }

@@ -56,7 +56,7 @@ try{
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1000,height:670},hasTouch:touch})
   pages.push(page)
   page.on('pageerror',e=>errors.push(e.message))
-  await page.setContent('<meta charset=utf-8><style>output{display:block}body{margin:0;background:#fff6de;color:#254c43}button,output{margin:4px;font:bold 15px system-ui;border:0;padding:8px;border-radius:12px}button{background:#236452;color:white}</style><dialog id=playMenu><section></section></dialog><button id=toyHammer hidden></button><output></output>')
+  await page.setContent('<meta charset=utf-8><style>output{display:block}body{margin:0;background:#fff6de;color:#254c43}button,output{margin:4px;font:bold 15px system-ui;border:0;padding:8px;border-radius:12px}button{background:#236452;color:white}</style><dialog id=playMenu><section class=friends></section></dialog><button id=toyHammer hidden></button><output></output>')
   await page.addScriptTag({content:outputFiles[0].text})
   await page.evaluate(i=>window.setup(i),role)
  }

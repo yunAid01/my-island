@@ -60,7 +60,7 @@ export async function checkNewActivities(page,width){
   await page.waitForSelector('#garage',{state:'hidden'})
   console.log('park')
   await page.click('#play')
-  await page.click('#visitPark')
+  await page.click('[data-play-page=outings]');await page.click('#visitPark')
   await page.waitForSelector('#funfair:visible')
   await page.waitForSelector('#funfair[data-mode=walk]',{timeout:70000})
   await buyParkPass(page)
