@@ -1,4 +1,8 @@
 # Synthetic staging only (operator instructions)
+For the isolated staging database with one preview save key, see the
+[estate rehearsal](estates/README.md). Keep the key and the original
+empty-project checks intact. Never mix the two fixture lifecycles.
+
 This is not a runtime migration or a login setup for actual players. The only target
 is new project `mlmbhuvndgqysjeqlehm`, with the independently observed PostgreSQL
 cluster SHA-256 enforced by every generated SQL script. Never use the production
