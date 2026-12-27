@@ -40,11 +40,26 @@ export const bestiary={
   ['moth',0x8274da,0xffe56c,0x3d3281,0xaef6fa],
   ['hare',0xe4dbff,0x917ad8,0x43386c,0x40c8d7]]
 } as const satisfies Record<Region,readonly (readonly [string,number,number,number,number])[]>
-export type Species=typeof bestiary[Region][number]
+// Rank is already fixed by the encounter. Heavy opponents have their own
+// anatomy, independent of the scale and pace applied by the world.
+const guardians={
+ lava:['basalt',0x554757,0xff7731,0x292438,0xffdf74],
+ sky:['ibex',0xe8ebdb,0xe5ab50,0x374262,0x76dfeb],
+ ice:['bison',0x5882a4,0x9cebf1,0x283958,0xc1ffff],
+ amazon:['grove',0x735443,0xa7bf4e,0x333632,0xffdb6a],
+ deep:['reef',0x276077,0xffaf60,0x18354b,0x73ede2],
+ desert:['dune',0xb56738,0xf0ba6d,0x532e3b,0x8eeee2],
+ squirrel:['briar',0x9e5b32,0xe6b05e,0x4e302c,0x9bd26a],
+ moon:['monolith',0x696383,0x89e6dd,0x302945,0xd6ffff]
+} as const
+export type Species=typeof bestiary[Region][number]|typeof guardians[keyof typeof guardians]
+export function species(id:Region,variant:number,heavy:boolean):Species{
+ return heavy&&id!=='home'?guardians[id]:bestiary[id][variant===1?1:variant===2?2:0]
+}
 export type Breed=Species[0]
 export const ink=0x29203c,ivory=0xfff4d9,white=0xfffefa,gold=0xffc342
 export const sides=[-1,1] as const
 export const chiefs={home:'meadow',sky:'zephyr',ice:'aurora',lava:'cinder',deep:'reef',moon:'eclipse',squirrel:'hazel',amazon:'lily',desert:'scarab'} as const
 export const dragon=(b:Breed)=>b==='storm'||b==='ember'
-export const stone=(b:Breed)=>b==='golem'||b==='sentinel'
+export const stone=(b:Breed)=>b==='golem'||b==='sentinel'||b==='basalt'||b==='monolith'
 export const hare=(b:Breed)=>b==='spring'||b==='hare'

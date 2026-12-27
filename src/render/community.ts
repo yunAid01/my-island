@@ -63,7 +63,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   }
   parent.add(model)
   const rank=i>=residents.length&&!rare?fieldMonster(id,i-residents.length):null
-  const move=rank?monster(model,id,rank.variant,rank.tempo):null
+  const move=rank?monster(model,id,rank.variant,rank.tempo,rank.tier):null
   const health=rank?wildHealth(model,rank.variant===1,rank.hp,rank.reach):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)

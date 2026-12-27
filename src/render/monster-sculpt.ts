@@ -29,7 +29,7 @@ export type Stroke=[number,number,number,number]
 const beads=new T.SphereGeometry(1,9,6)
 const dye=new T.Color()
 const castings=new Map<string,T.BufferGeometry>()
-const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.57,side:T.DoubleSide})
+const paints=new Map<number,T.MeshStandardMaterial>()
 
 // Rigid details are baked together per joint. A school of the same species
 // reuses a single set of buffers, including the normals on polished seams.
@@ -94,7 +94,7 @@ export class Sculpture {
   return geo
  }
 }
-export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>void){
+export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>void,roughness=.68){
  const id=key+'-'+name
  let geo=castings.get(id)
  if(!geo){
@@ -103,6 +103,11 @@ export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>
   geo=p.build()
   geo.name=id
   castings.set(id,geo)
+ }
+ let paint=paints.get(roughness)
+ if(!paint){
+  paint=new T.MeshStandardMaterial({vertexColors:true,roughness,side:T.DoubleSide})
+  paints.set(roughness,paint)
  }
  const m=new T.Mesh(geo,paint)
  m.castShadow=m.receiveShadow=true

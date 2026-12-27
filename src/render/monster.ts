@@ -4,7 +4,8 @@ import {group,shape} from './toys.ts'
 import {finishMesh} from './finishes.ts'
 import {anatomy,groundForms,airForms} from './anatomy.ts'
 import {casting,form} from './monster-sculpt.ts'
-import {bestiary,chiefs,stone,dragon,hare,sides,gold,ivory} from './monster-species.ts'
+import {species,chiefs,stone,dragon,hare,sides,gold,ivory} from './monster-species.ts'
+import {guardianHide} from './monster-hide.ts'
 import {mask,crown,gaze} from './monster-mask.ts'
 import {armour,fist,tail} from './monster-body.ts'
 import {wing} from './monster-wings.ts'
@@ -19,9 +20,9 @@ const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
 const reactions=new WeakMap<T.Group,()=>void>()
 export function braceMonster(model:T.Group){reactions.get(model)?.()}
 
-export function monster(model:T.Group,id:Region,variant:number,tempo=1){
- const air=variant===1,chief=variant===2
- const entry=bestiary[id][chief?2:air?1:0]
+export function monster(model:T.Group,id:Region,variant:number,tempo=1,tier?:'normal'|'heavy'|'chief'){
+ const air=variant===1,chief=variant===2,heavy=tier==='heavy'&&id!=='home'
+ const entry=species(id,variant,heavy)
  const [kind,c,a,d]=entry
  const [pace,beat]=rhythm[id]
  const rock=stone(kind),drake=dragon(kind),flat=kind==='ray',whale=kind==='whale'
@@ -32,9 +33,9 @@ export function monster(model:T.Group,id:Region,variant:number,tempo=1){
  const w=flat?.634:air?.361:rock?.607:whale||frog||kind==='moss'?.589:.469
  const depth=flat?.655:whale?.743:drake?.548:.492
  const volume=chief?form(chiefs[id]):anatomy((air?airForms:groundForms)[id])
- const torso=shape(body,volume,c,0,0,0,w,h,depth)
+ const torso=heavy?casting(body,kind,'hide',p=>guardianHide(p,entry)):shape(body,volume,c,0,0,0,w,h,depth)
  torso.name='torso'
- finishMesh(torso,id==='lava'?'coal':id==='ice'||id==='deep'?'glaze':air?'feather':'fur')
+ if(!heavy)finishMesh(torso,id==='lava'?'coal':id==='ice'||id==='deep'?'glaze':air?'feather':'fur')
  casting(body,kind,'armour',p=>armour(p,entry,air))
  const head=group(body,0,flat?.037:whale?.081:air?.176:rock?.288:chief?.371:.303,
   flat?.373:whale?.543:drake?.362:air?.257:.236)
