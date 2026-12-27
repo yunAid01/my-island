@@ -17,7 +17,7 @@ import {syncOutfit} from './outfit.ts'
 import {syncPlayerClothes} from './player-clothes.ts'
 import {face} from './expression.ts'; import {drawLocalReaction} from './reactions/local-reaction.ts'
 import {tailored} from './tailoring.ts'
-import {playerHand} from './player-hand.ts'; import {relaxedArmFit} from './player-arm-fit.ts'
+import {playerHand} from './player-hand.ts'; import {relaxedArmFit,slimSleeves} from './player-arm-fit.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
 import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
@@ -212,13 +212,13 @@ export function friend(scene:T.Scene,park:boolean){
   follow=(gait.shift-.52*gait.torso)
   dress(t,wave)
   limbs.forEach(l=>l.step(gait.phase,gait.run,gait.weight))
-  arms.forEach((arm,i)=>{
+  const tapered=slimSleeves(head);arms.forEach((arm,i)=>{
    const s=i?1:-1
    arm.position.set(s*.377,.81,0)
    arm.rotation.y=0
    arm.rotation.x=s*swing*(.52+.21*run)-lean
-   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
+   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.196:.255)+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear);fitArms(!tool)
+  held.update(tool,t,swing,relic,gear);fitArms(!tool,tapered)
  }}
 }
