@@ -41,6 +41,7 @@ export function pocketMap(ctx:Options,show:()=>void){
  #game #pocketMap [data-open]{width:100%;border-radius:24px;overflow:hidden}
  #game:is(.indoors,.tour,.working,.fishing,.firPortrait) #pocketMap{display:none}
  @media(max-width:675px){#game #pocketMap{--size:clamp(84px,26vw,112px)}}
+ @media(max-height:740px){#game.trayOpen:not(.walking,.scenicHud) #pocketMap{display:none}}
  @media(max-height:530px){#game #pocketMap{--size:clamp(72px,22vh,94px)}}
  </style><button type="button" data-open aria-haspopup="dialog" aria-label="실시간 지도 크게 보기"><canvas width="288" height="288" aria-hidden="true"></canvas></button>`
  game.append(box)

@@ -33,6 +33,20 @@ try{
   await snap('menu','#hudTray')
   assert.ok((await page.innerText('#hudTray')).includes('꾸텐도'))
   assert.equal(await page.locator('#hudTray [aria-pressed]:visible:not(#scenicHud)').count(),0)
+  if(width===1280){
+   await page.setViewportSize({width:940,height:640})
+   await page.waitForTimeout(300)
+   const clear=await page.evaluate(()=>{
+    const use=document.querySelector('#use'),map=document.querySelector('#pocketMap')
+    const previous=[use.hidden,use.textContent]
+    use.hidden=false;use.textContent='Space · 광산 들어가기'
+    const a=use.getBoundingClientRect(),b=map.getBoundingClientRect()
+    ;[use.hidden,use.textContent]=previous
+    return a.width&&a.top>=0&&(!b.width||b.bottom+6<=a.top||b.left>=a.right+6)
+   })
+   assert.ok(clear,'pocket map covers a field action above the open tray')
+   await page.setViewportSize({width,height})
+  }
   await press('#play')
   await snap('play','#playMenu')
   assert.equal(await page.locator('#playMenu section button:visible').count(),6)
