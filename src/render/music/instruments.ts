@@ -3,6 +3,9 @@ import type {Note} from '../../world/music/arrange.ts'
 // A partial is [times the pitch, loudness, seconds to fade].
 type Timbre={wave:OscillatorType,rise:number,partials:readonly (readonly [number,number,number])[]}
 const struck:Partial<Record<Note['voice'],Timbre>>={
+ harp:{wave:'sine',rise:.009,partials:[[1,.9,1.95],[2,.29,.88],[3,.18,.36],[4,.04,.12]]},
+ glass:{wave:'sine',rise:.021,partials:[[1,.69,2.45],[2.01,.19,1.31],[4.1,.12,.78]]},
+ reed:{wave:'triangle',rise:.049,partials:[[1,.72,1.52],[2,.13,.97],[3,.11,.79]]},
  box:{wave:'sine',rise:.004,partials:[[1,.8,1.5],[3,.16,.5],[5.4,.05,.14]]},
  bell:{wave:'sine',rise:.006,partials:[[1,.75,2.6],[2.76,.14,.9],[5.4,.04,.3]]},
  marimba:{wave:'sine',rise:.004,partials:[[1,1,.62],[3.9,.17,.1]]},

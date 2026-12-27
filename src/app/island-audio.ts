@@ -7,11 +7,13 @@ import {surfSound} from '../render/surf-sound.ts'
 import {roomMuted} from '../render/room-sound.ts'
 import {menuSound} from '../render/ui-feel.ts'
 import {purseWatch} from '../world/music/purse.ts'
+import {musicPlace,type MusicPlace} from '../world/music/repertoire.ts'
 import type {Place} from '../world/music/scores.ts'
 // Runs on its own slow clock: rooms and rides draw their own frames, and the
 // music should not care which of them is on the screen.
-export function islandAudio(ctx:{seconds:()=>number,purse:()=>{miles:number},place:()=>Place,indoors:()=>boolean,position:()=>{x:number,z:number},seed:()=>number,away:()=>boolean}){
+export function islandAudio(ctx:{now:()=>number,seconds:()=>number,purse:()=>{miles:number},place:()=>Place,indoors:()=>boolean,position:()=>{x:number,z:number},seed:()=>number,away:()=>boolean}){
  const music=islandMusic(),spent=purseWatch(ctx.purse),surf=surfSound()
+ let station:MusicPlace|undefined
  let last:{place:Place,seed:number,x:number,z:number,level:number,kind:ShoreKind}|undefined
  document.addEventListener('visibilitychange',()=>{if(document.hidden)surf(0)})
  const touched=()=>navigator.userActivation?.hasBeenActive!==false
@@ -19,9 +21,11 @@ export function islandAudio(ctx:{seconds:()=>number,purse:()=>{miles:number},pla
   if(spent()&&menuSound()&&touched())payChime()
   if(!touched())return
   const place=ctx.place(),indoors=ctx.indoors(),on=!roomMuted()&&!document.hidden
-  music.tick({place,night:duskLevel.value,indoors,on:musicOn()&&on})
+  const spot=ctx.position()
+  if(!indoors||!station)station=musicPlace(place,spot,station)
+  music.tick({place:station,ms:ctx.now(),night:duskLevel.value,indoors,on:musicOn()&&on})
   if(!on||!menuSound()||indoors||ctx.away()||place==='park'||place==='city')return surf(0)
-  const {x,z}=ctx.position(),seed=ctx.seed()
+  const {x,z}=spot,seed=ctx.seed()
   if(!last||last.place!==place||last.seed!==seed||Math.hypot(x-last.x,z-last.z)>.5){
    const level=shoreLevel(place,seed,x,z)
    last={place,seed,x,z,level,kind:level?shoreKind(place,seed,x,z):'sand'}

@@ -21,7 +21,7 @@ export function luck(seed:number){
  let s=(seed*2654435761)>>>0
  return ()=>{s=(s+0x6d2b79f5)>>>0;let v=Math.imul(s^s>>>15,1|s);v^=v+Math.imul(v^v>>>7,61|v);return ((v^v>>>14)>>>0)/4294967296}
 }
-// One pass is A, A again, B and A. Who carries the tune, how full it sounds and
+// Who carries the tune, how full it sounds and
 // a few small turns change from pass to pass, so it does not wear thin.
 export function arrange(score:Score,pass:number,night=0){
  const beat=30/(score.bpm*(1-.12*night)),roll=luck(pass+1),notes:Note[]=[]
@@ -31,7 +31,8 @@ export function arrange(score:Score,pass:number,night=0){
  const put=(bar:number,at:number,pitch:number,length:number,loud:number,voice:Note['voice'])=>
   notes.push({at:(bar*score.bar+at)*beat+(voice==='pad'?0:roll()*.012),pitch,length:length*beat,loud:score.level*loud*(voice==='pad'?1:.88+roll()*.24),voice})
  let bar=0
- ;[score.a,score.a,score.b,score.a].forEach((part,verse)=>{
+ const sections=pass%2?[score.a,score.b,score.b,score.a]:[score.a,score.a,score.b,score.a]
+ sections.forEach((part,verse)=>{
   const chords=[...part.chords].map(Number)
   readTune(part.tune).forEach((steps,i)=>{
    const chord=chords[i]!,tone=(k:number)=>semitone(score,chord+2*k)
