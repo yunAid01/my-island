@@ -6,7 +6,7 @@ import {skin as plain,cream,type Build} from './folk-spec.ts'
 import {cloth,tint} from './folk-materials.ts'
 
 // Torso and skirt rings, bottom to collar. Long garments hide the legs.
-export function garment(body:T.Group,s:Build){
+export function garment(body:T.Group,s:Build,trim?:(g:ReturnType<typeof sculpture>)=>void){
  const skin=s.tone??plain,g=sculpture(cloth),k=s.girth,top=s.top,dark=tint(top,-.2)
  g.rings(skin,[[.74,.12,.123],[.99,.123,.114]])
  const chest:[number,number,number][]=[[.46,.236,.182],[.5,.249,.195],[.629,.227,.18],[.799,.26,.188],[.864,.208,.15],[.9,.123,.119]]
@@ -45,6 +45,7 @@ export function garment(body:T.Group,s:Build){
   }
  }
  if(s.face==='cheer')for(let i=0;i<2;i++)g.bead(0x3f63b8,0,.7-i*.13,.2,.034,.05,.025)
+ trim?.(g)
  g.mesh(body,'folk-outfit')
 }
 
