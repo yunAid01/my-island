@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {dkrcBannerData} from './dkrc-banner-data.ts'
+import {dkrcMonoTexture} from './dkrc-mono-texture.ts'
 export const dkrcBannerAspect=832/394
 const clock={value:0}
 let shared:T.MeshStandardMaterial|undefined
@@ -27,3 +28,29 @@ export function dkrcBannerMaterial(){
  return shared=material
 }
 export function tickDkrcBanner(){clock.value=performance.now()*.001%4096}
+
+// Running cloth is animated analytically in geometry space. Both faces share
+// the same mono texture; the player tint treats the white artwork as a mask.
+let handheld:T.MeshStandardMaterial|undefined,player:T.MeshStandardMaterial|undefined,badge:T.MeshStandardMaterial|undefined
+function runningMaterial(blue:boolean){
+ const map=dkrcMonoTexture(),material=new T.MeshStandardMaterial({map,color:blue?0x205acd:map?0xffffff:0x111111,roughness:.86,side:T.DoubleSide})
+ material.customProgramCacheKey=()=>blue?'dkrc-blue-run-print-v1':'dkrc-black-run-print-v2'
+ material.onBeforeCompile=s=>{
+  const sample='texture2D( map, vec2(gl_FrontFacing ? vMapUv.x : 1.0-vMapUv.x,vMapUv.y) )'
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',blue?`#ifdef USE_MAP
+    vec2 printUV=vec2(gl_FrontFacing ? vMapUv.x : 1.-vMapUv.x,(vMapUv.y-.5)*${1.07*dkrcBannerAspect/1.68}+.5);
+    vec4 logo=texture2D(map,clamp(printUV,0.,1.));
+    float ink=clamp(dot(logo.rgb,vec3(.2126,.7152,.0722)),0.,1.)*step(0.,printUV.y)*step(printUV.y,1.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),ink);
+    diffuseColor.a*=logo.a;
+   #endif`:T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )',sample))
+ }
+ return material
+}
+export function dkrcHandheldBannerMaterial(){return handheld??=runningMaterial(false)}
+export function dkrcPlayerBannerMaterial(){return player??=runningMaterial(true)}
+export function dkrcBadgeMaterial(){
+ if(badge)return badge
+ const map=dkrcBannerMaterial().map
+ return badge=new T.MeshStandardMaterial({map,color:map?0xffffff:0x132c52,roughness:.78})
+}

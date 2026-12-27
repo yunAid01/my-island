@@ -15,7 +15,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
  const panel=document.createElement('section')
  panel.hidden=true;panel.className='fishing-rhythm';panel.setAttribute('aria-label','낚시 힘겨루기')
  panel.innerHTML='<div class="rhythm-rush" aria-hidden="true"></div>'+
-  '<div class="rhythm-track" aria-hidden="true">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span></span>`).join('')+
+  '<div class="rhythm-track" aria-hidden="true">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span><i aria-hidden="true">×</i></span>`).join('')+
   '<span class="rhythm-fish" aria-hidden="true"><span class="rhythm-exclamation">!</span></span></div>'+
   '<div class="rhythm-top"><div class="rhythm-stats"><div class="rhythm-meter" role="progressbar" aria-label="물고기 체력" aria-valuemin="0" aria-valuemax="100"><i></i><span class="rhythm-badge">'+fishArt+'<span class="rhythm-count"></span></span></div>'+
   '<div class="rhythm-hearts" role="img">'+('<span>'+heart+'</span>').repeat(3)+'</div></div>'+
@@ -30,9 +30,10 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
  const time=get('.rhythm-time'),clock=get('.rhythm-clock'),phase=get('.rhythm-phase'),track=get('.rhythm-track'),rush=get('.rhythm-rush'),help=get('.rhythm-help')
  const targets=[...panel.querySelectorAll('.rhythm-target')],button=get<HTMLButtonElement>('.rhythm-hit')
  // Act on the press itself: waiting for a click to finish costs the timing.
- let pressed=-Infinity
- button.onpointerdown=e=>{if(e.button)return;pressed=performance.now();hit()}
- button.onclick=()=>{if(performance.now()-pressed>700)hit();pressed=-Infinity}
+ button.onpointerdown=e=>{if(e.button||!e.isPrimary)return;hit()}
+ // Native pointer clicks follow pointerdown, however long a finger stays down.
+ // Keyboard / accessible programmatic activation has detail 0 and no pointer type.
+ button.onclick=e=>{if(e.detail===0&&!('pointerType' in e&&e.pointerType))hit()}
  get<HTMLButtonElement>('.rhythm-cancel').onclick=cancel
  let rushUntil=0,place=.5
  const setText=(node:HTMLElement,text:string)=>{if(node.textContent!==text)node.textContent=text}
@@ -45,6 +46,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    if(r==='gold')this.result('하트! -'+pull,t,'gold')
    else if(r==='critical')this.result('크리티컬! -'+pull,t,'critical')
    else if(r==='hit')this.result('좋아! -'+pull,t)
+   else if(r==='fake')this.result('페이크! 하트 -1',t,'bad')
    else if(r==='miss')this.result('앗, 빗나갔어',t,'bad')
   },
   result(text:string,t:number,tone:ResultTone='good'){
@@ -64,15 +66,15 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    track.style.setProperty('--rhythm-window',(s.tolerance*200)+'%');track.style.setProperty('--rhythm-perfect',(s.perfectTolerance/s.tolerance*100)+'%')
    track.classList.toggle('under',s.submerged)
    fish.style.left=(s.position*100)+'%';fish.dataset.phase=s.phase;fish.dataset.pattern=s.pattern??'';fish.dataset.submerged=String(s.submerged)
-   for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('lit',s.lit.includes(i));targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTargets.includes(i))}
-   button.classList.toggle('ready',s.ready)
+   for(let i=0;i<targets.length;i++){targets[i]!.classList.toggle('lit',s.lit.includes(i));targets[i]!.classList.toggle('ready',s.target===i&&s.ready);targets[i]!.classList.toggle('gold',s.goldTargets.includes(i));targets[i]!.classList.toggle('fake',s.fakeTargets.includes(i))}
+   button.classList.toggle('ready',s.ready);button.classList.toggle('feint',s.feint);setText(button.querySelector('strong')!,s.feint?'WAIT':'HIT!')
    rush.classList.toggle('on',t<rushUntil||s.pattern==='burst'&&s.phase==='react')
    const share=s.stamina/s.maxStamina,hp=Math.round(share*100)
    bar.style.width=hp+'%';meter.style.setProperty('--hp',hp+'%');meter.dataset.low=share>.5?'0':share>.25?'1':'2';meter.setAttribute('aria-valuenow',String(hp))
    while(hearts.children.length<s.hearts)hearts.insertAdjacentHTML('beforeend','<span>'+heart+'</span>')
    ;[...hearts.children].forEach((h,i)=>{h.classList.toggle('lost',i>=s.hearts);h.toggleAttribute('hidden',i>2&&i>=s.hearts)})
    hearts.setAttribute('aria-label','남은 기회 '+s.hearts+'번')
-   const rank=c.tier==='legend'?'전설':c.tier==='rare'?'희귀':'일반';setText(help,rank+' · 동그라미 가운데에서 HIT!');meter.setAttribute('aria-label',rank+' 물고기 체력')
+   const rank=c.tier==='legend'?'전설':c.tier==='rare'?'희귀':'일반';setText(help,rank+' · 흰색·노랑 HIT! 빨강 ×는 피하기');meter.setAttribute('aria-label',rank+' 물고기 체력')
    setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,String(Math.ceil(s.remaining)));clock.style.setProperty('--left',(100*s.remaining/c.duration)+'%');clock.classList.toggle('urgent',s.remaining<5)
    const reaction=s.pattern&&s.phase!=='recovery'?reactions[s.pattern]:undefined
    phase.className='rhythm-phase '+(reaction?s.phase:'cruise')+(s.submerged?' dive':'')

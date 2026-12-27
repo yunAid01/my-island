@@ -89,18 +89,18 @@ function deviceProgress(role:number,get:(key:string)=>string|null,guest:boolean)
   state.tool||state.petOutfits||state.boksul||state.looks.some(Boolean))
  return {state,dirty}
 }
-export async function openProfile(role:number,request:Transport|null,store:Store,report:(s:Status)=>void){
+export async function openProfile(role:number,request:Transport|null,store:Store,report:(s:Status)=>void,strictAccount=false){
  const key='kkuik.profile.v1.'+role
  const prefix=store===islandStorage?storageKey(''):'',guest=store===islandStorage&&guestStorage(),pilot=store===islandStorage&&selectedWorld()!=='kkuik'
  if(guest&&!pilot&&prefix!=='kkuik.visitor.'+(role+2)+'.')throw Error('wrong visitor seat')
  const current=()=>store!==islandStorage||storageKey('')===prefix
  function get(k:string){try{return current()?store.getItem(k):null}catch{return null}}
- const read=(s:State)=>clean(role,s,guest)
+ const read=(s:State)=>{const v=clean(role,s,guest&&!strictAccount);if(strictAccount)delete v.post;return v}
  // Prefer any server or cached visitor profile over the older standalone keys.
- let {state,dirty}=deviceProgress(role,guest?()=>null:get,false)
+ let {state,dirty}=deviceProgress(role,guest||strictAccount?()=>null:get,false)
  let unconfirmed:State|undefined
  let revision=0,known=false,locked=false,editing=0,external=false,strolling=false,strolled=0 // strolling: only the position is unsaved
- let needsImport=guest&&!pilot
+ let needsImport=guest&&!pilot&&!strictAccount
  const cached=get(key)
  if(cached)try{
   const raw=JSON.parse(cached)
@@ -137,7 +137,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   const before=revision
   const row=await request({op:'load'})
   if(before!==revision||locked)return
-  if(!Number.isSafeInteger(row.revision)||row.revision<revision||(!row.state&&row.revision!==0))throw Error('invalid revision')
+  if(strictAccount&&(!row.state||row.revision<=0||row.conflict))throw Error('expired');if(!Number.isSafeInteger(row.revision)||row.revision<revision||(!row.state&&row.revision!==0))throw Error('invalid revision')
   if(initial&&!row.state)stageVisitor()
   needsImport=false
   if(row.state&&row.revision===revision+1&&unconfirmed&&sameSave(read(row.state),unconfirmed)){
@@ -169,7 +169,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
     report('saving')
     const n=editing,walk=strolling
     strolling=true
-    if(guest)delete state.post
+    if(guest||strictAccount)delete state.post
     unconfirmed=structuredClone(state)
     cache()
     const result=await request({op:'save',revision,state:unconfirmed}).catch(e=>{strolling&&=walk;throw e})
@@ -188,7 +188,7 @@ export async function openProfile(role:number,request:Transport|null,store:Store
   return busy?running!:running=upload(checkFirst)
  }
  function change(){
-  if(guest)delete state.post
+  if(guest||strictAccount)delete state.post
   editing++;dirty=true;strolling=false
   const ok=cache(locked)
   if(!locked)report(request?'saving':ok?'local':'temporary')

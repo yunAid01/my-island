@@ -5,7 +5,7 @@ export const css=`
 #game.fighting>:not(.fishing-rhythm) *{pointer-events:none!important}
 .fishing-rhythm[hidden]{display:none!important}
 .fishing-rhythm{--ink:#214f52;--cream:#fffbea;position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none;color:var(--ink);font-size:14px;user-select:none;-webkit-user-select:none}
-.fishing-rhythm button{pointer-events:auto;touch-action:manipulation;border:0;cursor:pointer}
+.fishing-rhythm button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;cursor:pointer}
 .rhythm-top{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(720px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px;align-items:center}
 .rhythm-stats{display:grid;gap:7px;min-width:0}
 /* The gauge is a glass tube; the fish rides at the end of what is left. */
@@ -33,6 +33,10 @@ export const css=`
 .rhythm-track{position:absolute;height:0}
 .rhythm-target{position:absolute;top:0;translate:-50% -50%;width:4px;aspect-ratio:1;opacity:.5;border-radius:50%;box-sizing:border-box;background:#dcf9eec0;border:1px solid #236a72b0}
 .rhythm-target.lit{width:var(--rhythm-window,8%);min-width:0;aspect-ratio:2.3;opacity:1;background:radial-gradient(#ffffff8c 0 var(--rhythm-perfect,34%),#ffffff4d calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffffff26);border:2px solid #ffffffd9;box-shadow:0 0 0 1px #ffffff2e,0 3px 5px #0d3f5240}
+.rhythm-target i{display:none}
+.rhythm-target.fake{width:var(--rhythm-window,8%);aspect-ratio:2.3;opacity:1;background:#c74542;border:2px solid #ffe1d7;box-shadow:0 0 0 1px #ac3032,0 3px 5px #0d3f5240;display:grid;place-items:center}
+.rhythm-target.fake i{display:block;color:#fff;font-weight:900;font-size:clamp(11px,2.7vw,17px);font-style:normal;line-height:1;text-shadow:0 1px 1px #6e1f23;position:absolute;bottom:calc(100% + 1px)}
+.rhythm-track.under .rhythm-target.fake{opacity:.32;filter:saturate(.3)}
 .rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;width:22px;animation:rhythmBob 1.100s ease-in-out infinite}
 @keyframes rhythmBob{50%{transform:translateY(-6px)}}
 .rhythm-target.gold{background:radial-gradient(#fff3a6e6 0 var(--rhythm-perfect,34%),#ffd74fb0 calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffcf4866);border-color:#fff0a0;box-shadow:0 0 0 2px #ffe06a52,0 3px 5px #0d3f5240}
@@ -58,10 +62,12 @@ export const css=`
 .rhythm-hit strong{font-size:33px;line-height:1;font-weight:900;font-style:italic;-webkit-text-stroke:6px #17606e;paint-order:stroke fill}
 .rhythm-hit small{font-size:11px;font-weight:800;opacity:.9;margin-top:3px}
 .rhythm-hit.ready{background:radial-gradient(circle at 34% 24%,#fff 0 6%,#ffffff99 8%,transparent 24%),radial-gradient(circle at 50% 42%,#ffd45a,#ee8c35 74%)}
+.rhythm-hit.feint{background:radial-gradient(circle at 34% 24%,#fff 0 6%,#fff7 8%,transparent 24%),radial-gradient(circle at 50% 42%,#e87568,#b73c3d 74%)}
+.rhythm-hit.feint strong{-webkit-text-stroke-color:#8f252b}
 .rhythm-hit.ready strong{-webkit-text-stroke-color:#a34a16}
 .rhythm-hit:focus-visible,.rhythm-cancel:focus-visible{outline:4px solid #ffd34d;outline-offset:8px}
 .rhythm-cancel{padding:0 16px;min-height:44px;border-radius:13px;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;box-shadow:0 3px 0 #1c4c5540}
-.rhythm-help{position:absolute;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 20px));padding:9px 20px;border-radius:13px;background:#17414be0;color:#f6ffee;font-weight:800;white-space:nowrap}
+.rhythm-help{box-sizing:border-box;position:absolute;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 20px));padding:9px 20px;border-radius:13px;background:#17414be0;color:#f6ffee;font-weight:800;white-space:nowrap}
 @media(max-width:700px){
  .rhythm-top{column-gap:10px}
  .rhythm-clock{width:56px;height:56px}.rhythm-time{font-size:21px}

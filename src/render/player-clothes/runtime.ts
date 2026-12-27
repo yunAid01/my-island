@@ -8,8 +8,13 @@ import {cap,coat,boot} from './classic.ts'
 import {cut} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
 import {fitHeadwear} from './fit.ts'
+import {designerOf} from '../../world/designer-clothes.ts'
+import {designerCoat} from './designer/coat.ts'
+import {designerLogo} from './designer/logo.ts'
+import {fitDesignerLimbs,designerStand} from './designer/limbs.ts'
 
 const patterns=new Map<number,T.BufferGeometry[]>()
+const draped=new Map<number,T.BufferGeometry>()
 function prepare(root:T.Object3D){
  const head=root.getObjectByName('portrait-head')!,body=root.getObjectByName('portrait-body')!
  const original=root.getObjectByName('home-outfit')!
@@ -21,20 +26,31 @@ function prepare(root:T.Object3D){
   node.add(m)
   return m
  })
- return {head,original,pieces,index:0,hat:0}
+ return {head,original,pieces,index:0,hat:0,seated:false}
 }
 const actors=new WeakMap<T.Object3D,ReturnType<typeof prepare>>()
 
 export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  const actor=actors.get(root)
  if(!actor)return undefined
- const show=actor.index>0&&!travelling
+ const show=actor.index>0&&!travelling,designer=show?designerOf(clothes[actor.index]):undefined
+ fitDesignerLimbs(root,designer)
+ const seated=(designer?.designer==='peach'||designer?.designer==='flower')&&!!root.getObjectByName('riding-limbs')?.visible
+ if(seated!==actor.seated){
+  actor.seated=seated
+  if(seated&&designer){
+   let g=draped.get(actor.index)
+   if(!g){g=cut(p=>designerCoat(p,designer,true),designer);draped.set(actor.index,g)}
+   actor.pieces[1]!.geometry=g
+  }else actor.pieces[1]!.geometry=pattern(actor.index)[1]!
+ }
  if(actor.hat&&!travelling)fitHeadwear(actor.head,actor.pieces[0]!)
- for(const piece of actor.pieces)piece.visible=piece===actor.pieces[0]?actor.hat>0&&!travelling:show
- return show?clothes[actor.index]!.color:undefined
+ for(const [i,piece] of actor.pieces.entries())piece.visible=i===0?actor.hat>0&&!travelling:i===1?show:show&&!designer
+ return designer?.sleeve??(show?clothes[actor.index]!.color:undefined)
 }
 
 const tailorSet=(o:Outfit)=>{
+ const designer=designerOf(o);if(designer)return [cut(()=>{},o),cut(p=>designerCoat(p,designer),o),cut(()=>{},o)]
  if(!Object.hasOwn(o,'season'))return [cut(cap,o),cut(coat,o),cut(boot,o)]
  const s=o as SeasonOutfit
  // A tiara is a narrow band that rests in the hair, not around it.
@@ -55,19 +71,24 @@ function pattern(index:number){
  return parts
 }
 // A sample for one picture: the caller throws the cloth away again.
+function decorateDesigner(mesh:T.Mesh,o:Outfit,stand=false){
+ const designer=designerOf(o);if(!designer)return
+ const logo=designerLogo(designer);if(logo)mesh.add(logo)
+ if(stand)mesh.add(designerStand(designer))
+}
 export function outfitSample(index:number){
  const parts=tailorSet(clothes[index]!)
- return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i)m.add(...charmsFor(clothes[index]!));return m}),dispose:()=>{for(const g of parts)g.dispose()}}
+ return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i){for(const charm of charmsFor(clothes[index]!))m.add(charm);decorateDesigner(m,clothes[index]!,true)}return m}),dispose:()=>{for(const g of parts)g.dispose()}}
 }
 // The very hat and coat you would wear, for a stand in the shop.
 export function outfitOnStand(index:number){
  return pattern(index).slice(0,2).map((g,i)=>{
-  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39
+  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39;if(i)decorateDesigner(m,clothes[index]!,true)
   return m
  })
 }
 export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
- const index=validOutfit(wearing)?wearing:0,hat=validOutfit(accessory)?accessory:index
+ const index=validOutfit(wearing)?wearing:0,chosen=validOutfit(accessory)?accessory:index,hat=designerOf(clothes[chosen])?0:chosen
  let actor=actors.get(root)
  if(!actor){
   if(!index&&!hat)return
@@ -77,12 +98,13 @@ export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
  if(index===actor.index&&hat===actor.hat)return
  actor.index=index
  actor.hat=hat
+ actor.seated=false
  if(hat){const o=clothes[hat]!,piece=actor.pieces[0]!;piece.geometry=pattern(hat)[0]!;piece.userData.coversEars=o.id==='snow'||('season' in o&&(o as SeasonOutfit).hat.startsWith('ushanka'))}
  if(index){
   const parts=pattern(index)
   for(let i=1;i<actor.pieces.length;i++)actor.pieces[i]!.geometry=parts[Math.min(i,2)]!
  }
- actor.pieces[1]!.clear();for(const m of index?charmsFor(clothes[index]!):[])actor.pieces[1]!.add(m)
+ actor.pieces[1]!.clear();for(const m of index?charmsFor(clothes[index]!):[])actor.pieces[1]!.add(m);if(index)decorateDesigner(actor.pieces[1]!,clothes[index]!)
  const travelling=syncOutfit(actor.head)
  syncPlayerClothes(root,travelling)
  actor.original.visible=!travelling&&!index

@@ -1,6 +1,7 @@
 import {visitShop} from './shop-crew.ts'
 import type {Profile} from './profile.ts'
 import {seatNames} from './island-storage.ts'
+import {designerOf} from '../world/designer-clothes.ts'
 import {clothes,rubiesOf} from '../world/player-clothes.ts'
 import {gradeNames,seasonOf} from '../world/season-clothes.ts'
 import {islandCalendar} from '../world/life-calendar.js'
@@ -14,7 +15,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const panel=document.createElement('dialog')
  panel.id='tailorMenu'
  panel.setAttribute('aria-labelledby','tailorTitle')
- const stars=(i:number)=>i<18?'':'★'.repeat(gradeOf(i)+1)
+ const stars=(i:number)=>i<18||designerOf(clothes[i])?'':'★'.repeat(gradeOf(i)+1)
  panel.innerHTML=`<style>${style}</style>
  <div class="front"><h2 id="tailorTitle">바늘꽃 옷집</h2><span class="purse"></span><button data-close aria-label="닫기">닫기</button></div>
  <p class="shopkeeper"></p>
@@ -31,10 +32,10 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const cards=new Map(clothes.map((_,i)=>[i,get('[data-look="'+i+'"]')] as const))
  let model:ReturnType<typeof mirror>|undefined,picture:ReturnType<typeof samples>|undefined
  let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false
- function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>!closet||owned.includes(i))}
+ function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet||owned.includes(i))&&(!hats||!designerOf(clothes[i])))}
  function paint(message=''){
   const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
-  const worn=hats?closetState.hat??closetState.wearing:closetState.wearing,current=worn===index
+  const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?designerOf(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,current=worn===index
   accessory.hidden=!closet
   accessory.textContent=hats?'옷 고르기':'모자·장식'
   get('#tailorTitle').textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
@@ -48,7 +49,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   const short=needs.filter(([,have,need])=>have<need)
   get('.purse').textContent=home.miles.toLocaleString('ko-KR')
   for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
-   tab.hidden=closet&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i))
+   tab.hidden=closet&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i)&&(!hats||!designerOf(clothes[i])))
    tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rack))
   }
   const list=new Set(listed())
@@ -62,7 +63,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   }
   get('.empty').hidden=list.size>0
   const both=!!item.miles&&!!item.wood,verb=item.ruby||item.miles&&!both?'구매':'제작'
-  get('.grade').textContent=index<18?rackNames[rackOf(index)]!:gradeNames[gradeOf(index)]+' '+stars(index)
+  get('.grade').textContent=index<18||designerOf(clothes[index])?rackNames[rackOf(index)]!:gradeNames[gradeOf(index)]+' '+stars(index)
   const words=message||(hats?(index?'모자나 머리 장식만 바꿔 볼까?':'모자와 머리 장식을 벗어.'):confirm?verb+'할까?':item.note),name=document.createElement('b')
   name.textContent=item.name;about.replaceChildren(name,words)
   get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장에 있어</span>':
@@ -107,7 +108,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  accessory.onclick=()=>{
   if(!closet)return
   hats=!hats
-  const closetState=book.read(owner),next=hats?closetState.hat??closetState.wearing:closetState.wearing
+  const closetState=book.read(owner),chosen=closetState.hat??closetState.wearing,next=hats?designerOf(clothes[chosen])?0:chosen:closetState.wearing
   rack=rackOf(next)
   select(next);show()
  }

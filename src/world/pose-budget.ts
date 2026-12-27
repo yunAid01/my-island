@@ -19,6 +19,20 @@ export const seesPeer=(p:Pose,peers:readonly Pose[])=>{
  const here=place(p)
  return peers.some(o=>place(o)===here||p.zone==='travel'&&!!o.trip&&o.trip.id===p.trip?.id)
 }
+// Legacy public and private rooms duplicate the partner's movement. The
+// public room remains discoverable and carries actions/chat/visibility hints,
+// but a private-pair partner alone does not require frequent public positions.
+const onFastRoute=(p:Pose)=>p.zone==='room'||p.zone==='travel'||!!p.vehicle||!!p.rail||!!p.tubes||!!p.carpool
+export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pilot:boolean){
+ if(pilot)return {peers:peers.length>0,together:seesPeer(p,peers)}
+ const publicPeers=secondary?peers.filter(o=>o.role!==(p.role^1)):peers
+ // Ordinary walkers far apart on a large outdoor island need up-to-date map
+ // pins, not frame-like updates. 72m leaves margin for 3s of mutual approach.
+ const here=place(p),together=publicPeers.some(o=>place(o)===here&&
+  (onFastRoute(p)||onFastRoute(o)||Math.hypot(p.x-o.x,p.z-o.z)<=72)||
+  p.zone==='travel'&&!!o.trip&&o.trip.id===p.trip?.id)
+ return {peers:publicPeers.length>0,together}
+}
 export const apartInterval=3000
 export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:boolean,together=true){
  if(same||!peers)return 4500
@@ -35,8 +49,8 @@ export function budgetedPose(p:Pose,revision:number,last:string,lastAction:strin
   if(action!==lastAction){if(elapsed<90)return}
   else{
    if(elapsed<500)return
-   const nearby=peers(),together=seesPeer(p,nearby)
-   const interval=(same:boolean)=>poseInterval(same,nearby.length>0,secondary,pilot,together)
+   const interest=motionInterest(p,peers(),secondary,pilot)
+   const interval=(same:boolean)=>poseInterval(same,interest.peers,secondary,pilot,interest.together)
    if(elapsed<interval(false))return
    const value=poseFingerprint(p,revision)
    if(elapsed<interval(last===value))return

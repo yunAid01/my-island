@@ -15,6 +15,7 @@ export const hamletLanes=[
  [[16,-104],[16,-96],[11,-95.75],[0,-95.75],[0,-96.35]],
  [[11,-95.75],[11,-96.35]]
 ] as const
+// Legacy local preview `seat:4` means reserved physical lot index, not an actual admission role.
 export const hillHousePlan=(mode:4|5)=>homes.map(h=>({...h,occupancy:mode===5&&h.id==='taeyoung'?'future-member' as const:'npc' as const,seat:mode===5&&h.id==='taeyoung'?4:null}))
 // This does not authenticate or allocate a real seat. Only the local isolated
 // solo preview selects a mode; actual world admission must use trusted data.

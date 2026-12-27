@@ -41,12 +41,13 @@ test('the rails and bays carry the whole range',()=>{
  const ids=key=>interiors[key].stands.map(s=>s.id)
  // The boutique dresses its mannequins for the season; the catalogue has the rest.
  const shown=['04','07','10','12'].map((month,season)=>{
-  const room=boutique(Date.parse('2026-'+month+'-15T03:00Z')),dressed=room.stands.slice(1).map(s=>Number(s.id))
+  const room=boutique(Date.parse('2026-'+month+'-15T03:00Z')),designer=room.stands.slice(1,3).map(s=>Number(s.id)),dressed=room.stands.slice(3).map(s=>Number(s.id))
+  assert.deepEqual(designer,[119,122]);assert.equal(room.stands.length,20)
   assert.deepEqual(dressed,tailorRail(season))
   assert.equal(new Set(dressed).size,17)
   assert.ok(dressed.every(i=>clothes[i].season===season))
   assert.equal(clothes[dressed.at(-1)].grade,4)
-  assert.deepEqual(room.stands.map(({x,z})=>[x,z]),interiors.tailor.stands.map(({x,z})=>[x,z]))
+  assert.deepEqual(room.stands.filter((_,i)=>i!==1&&i!==2).map(({x,z})=>[x,z]),interiors.tailor.stands.map(({x,z})=>[x,z]))
   return dressed
  })
  assert.equal(new Set(shown.flat()).size,68)

@@ -1,14 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {budgetedPose,poseFingerprint,poseActionKey,poseInterval,seesPeer,poseStartsAction,legacyPose} from '../src/world/pose-budget.ts'
+import {budgetedPose,poseFingerprint,poseActionKey,poseInterval,motionInterest,poseStartsAction,legacyPose} from '../src/world/pose-budget.ts'
 import {connect} from '../src/render/live.ts'
 const pose=(role=0)=>({role,zone:'home',seed:0,x:role,y:0,z:1,yaw:0,wave:false,action:'',age:0})
 function oldDecision(p,rev,last,lastAction,elapsed,starting,secondary,pilot,peers){
  const value=poseFingerprint(p,rev),action=poseActionKey(p)
- if(last&&!starting&&elapsed<(action!==lastAction?90:poseInterval(last===value,peers.length>0,secondary,pilot,seesPeer(p,peers))))return
+ const interest=motionInterest(p,peers,secondary,pilot)
+ if(last&&!starting&&elapsed<(action!==lastAction?90:poseInterval(last===value,interest.peers,secondary,pilot,interest.together)))return
  return {value,action}
 }
-test('early cadence decision preserves the existing exact packet schedule',()=>{
+test('early cadence decision matches the interest-aware full-serialization reference',()=>{
  for(const secondary of [false,true])for(const pilot of [false,true])for(const peers of [[],[pose(1)],[{...pose(1),zone:'ice'}]]){
   for(const p of [pose(),{...pose(),x:.1},{...pose(),action:'hammer',hammerTarget:1}]){
    for(const revision of [0,1])for(const starting of [false,true])for(const elapsed of [0,89,90,499,500,999,1000,2999,3000,4499,4500]){
@@ -62,4 +63,16 @@ test('actual guest socket receives sword and public farming motion before its ne
  assert.equal(guest.get(0).action,'');owner.update({...p,action:'sword'});assert.equal(guest.get(0).action,'sword')
  guest.update({...pose(3),tool:'axe',action:'dig',age:0,plot:0,garden:1})
  assert.equal(owner.get(3).action,'dig');assert.equal(owner.get(3).plot,undefined);assert.equal(owner.get(3).garden,undefined)
+})
+
+test('legacy far walkers and private-pair lobby reduce cadence without affecting close, fast or pilot movement',()=>{
+ const base=pose(),last=poseFingerprint(base,0),key=poseActionKey(base),moved={...base,x:2}
+ const go=(p,peer,ms,secondary=false,pilot=false,start=false)=>budgetedPose(p,0,last,key,ms,start,secondary,pilot,()=>[peer])
+ assert.ok(go(moved,pose(1),500));assert.equal(go(moved,{...pose(1),x:100},500),undefined)
+ assert.ok(go(moved,{...pose(1),x:100},3000))
+ assert.equal(go(moved,pose(1),1000,true),undefined);assert.ok(go(moved,pose(1),4500,true))
+ assert.ok(go(moved,pose(2),1000,true));assert.ok(go(moved,{...pose(1),x:100},500,false,true))
+ assert.ok(go({...moved,vehicle:'bike'},{...pose(1),x:100},500))
+ assert.ok(go({...moved,action:'dig'},{...pose(1),x:100},0,false,false,true))
+ assert.ok(go({...moved,zone:'room',room:'a'},{...pose(1),zone:'room',room:'a',x:100},500))
 })

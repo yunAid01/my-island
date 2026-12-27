@@ -3,6 +3,8 @@ import * as T from 'three'
 import type {Profile} from './profile.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
 import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../world/player-clothes.ts'
+import {designerOf} from '../world/designer-clothes.ts'
+import {designerLogoReady} from './player-clothes/designer/logo.ts'
 import {seasons,type SeasonOutfit} from '../world/season-clothes.ts'
 import {type Settlement} from '../world/settlement.ts'
 import {friend} from './friends.ts'
@@ -56,7 +58,7 @@ export function mirror(host:HTMLElement){
  camera.position.set(0,2.05,6)
  camera.lookAt(0,1.17,0)
  const models=new Map<number,ReturnType<typeof friend>>()
- let player:ReturnType<typeof friend>,running=0
+ let player:ReturnType<typeof friend>,running=0,revision=0
  const stage=previewStage(520,520,{get:()=>player.root.rotation.y,set:turn})
  function turn(yaw:number){
   player.root.rotation.y=yaw
@@ -79,6 +81,8 @@ export function mirror(host:HTMLElement){
   dressPlayer(player.root,index,hat)
   player.animate(.45,0,false)
   turn(-.14)
+  const current=++revision
+  if(designerOf(clothes[index])?.designer==='runner')void designerLogoReady().then(ready=>{if(ready&&revision===current&&host.checkVisibility())stage.render(scene,camera)})
   // A dress that moves by itself keeps the mirror running while it is shown.
   cancelAnimationFrame(running)
   const live=()=>{if(!host.checkVisibility())return;stage.render(scene,camera);running=requestAnimationFrame(live)}
@@ -89,12 +93,13 @@ export function mirror(host:HTMLElement){
 
 // Six everyday sets, then the older seasonal sets beside the new collections.
 export function rackOf(i:number){
+ if(designerOf(clothes[i]))return 6
  if(i<6)return 0
  if(i<18)return 1+Math.floor((i-6)/3)
  return 1+(clothes[i] as SeasonOutfit).season
 }
-export const gradeOf=(i:number)=>i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
-export const rackNames=['기본',...seasons,'루비'] as const
+export const gradeOf=(i:number)=>designerOf(clothes[i])?0:i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
+export const rackNames=['기본',...seasons,'루비','꾸익디자이너'] as const
 export const racks=rackNames.map((_,r)=>clothes.map((_,i)=>i).filter(i=>rackOf(i)===r).sort((a,b)=>gradeOf(a)-gradeOf(b)||a-b))
 export const rackItems=(rack:number)=>racks[rack]!
 
@@ -107,17 +112,22 @@ export function samples(){
  tailored(form,'cheeks',0xf4e3c8,0,1.39,0,.97,.97,.97)
  const crown=tailored(form,'cap',0xf4e3c8,0,1.93,-.04,1.6,.5,1.44)
  const stage=previewStage(192,192),done=new Map<number,HTMLCanvasElement>()
- let queue:[number,HTMLElement][]=[],frame=0
+ let queue:[number,HTMLElement][]=[],frame=0,logoPending=false,logoSettled=false
  function sew(){
   frame=0
   const from=performance.now()
   while(queue.length&&performance.now()-from<9){
    const [i,host]=queue.shift()!
    if(!host.closest('dialog[open]'))continue
+   if(designerOf(clothes[i])?.designer==='runner'&&!logoSettled){
+    queue.push([i,host])
+    if(!logoPending){logoPending=true;void designerLogoReady().then(()=>{logoSettled=true;logoPending=false;if(!frame&&queue.length)frame=requestAnimationFrame(sew)})}
+    break
+   }
    let picture=done.get(i)
    if(!picture){
     const sample=outfitSample(i),band=(clothes[i] as SeasonOutfit).hat?.startsWith('tiara')
-    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44)
+    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44);crown.visible=!designerOf(clothes[i])
     form.add(...sample.pieces)
     try{stage.render(scene,camera);done.set(i,picture=stage.snapshot(144))}
     catch{queue=[];return}
@@ -125,7 +135,7 @@ export function samples(){
    }
    host.replaceChildren(picture)
   }
-  if(queue.length)frame=requestAnimationFrame(sew)
+  if(queue.length&&!logoPending)frame=requestAnimationFrame(sew)
  }
  return (list:[number,HTMLElement][])=>{queue=list.filter(([,host])=>!host.firstChild);if(!frame&&queue.length)frame=requestAnimationFrame(sew)}
 }

@@ -18,6 +18,7 @@ const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-f
 // a player first comes near; stops to talk, then catches up on foot.
 export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Object3D)=>Rig,life:Life){
  const chat=travelDialogue()
+ let social:{x:number,z:number,speaking:boolean}|undefined
  let rig:Rig|undefined,mine=false,last=-1,behind=0,view:{x:number,z:number}|undefined,at=life.at(0)
  function model(){
   if(!rig){rig=make(scene);rig.root.visible=false;contactShade(rig.root,1.37)()}
@@ -42,9 +43,10 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   const r=model(),{root}=r,near=far<2.85||size<1,face=Math.atan2(p.x-at.x,p.z-at.z),first=!root.visible,voice=talking?chat.now():undefined
   root.visible=true;root.scale.setScalar(size)
   root.position.set(at.x,ground('home',0,at.x,at.z)??root.position.y,at.z)
-  root.rotation.y+=turnTo(root.rotation.y,talking||near&&at.speed<.05?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
-  r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking)
-  if(!talking)everydayAct(r,at.kind,t,5,false)
+  const chatting=social&&!talking&&!teamBusy&&at.speed<=.05&&at.kind!=='nap'?social:undefined
+  root.rotation.y+=turnTo(root.rotation.y,chatting?Math.atan2(chatting.x-at.x,chatting.z-at.z):talking||near&&at.speed<.05?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
+  r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&!chatting&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking||!!chatting?.speaking)
+  if(!talking)everydayAct(r,chatting?chatting.speaking?'talk':'hear':at.kind,t,5,false)
   life.act(r,at,t,near,talking)
   if(!near||talking||size<1||teamBusy||life.sharedClock&&at.speed>.05||!residentCanRest(at.x,at.z))return
   return {far,label:life.name+' · 이야기 나누기',run:()=>greet(face)}
@@ -56,5 +58,6 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   go.onclick=()=>{const {x,z,yaw}=at;leave();walkTo(x+1.4*Math.sin(yaw),z+1.4*Math.cos(yaw),()=>{})}
   return go
  }
- return {tick,finder,open,model,shot:()=>open()&&view&&rig?{point:rig.root.position,view,groupShot:false,wide:true}:undefined}
+ const sample=()=>rig?.root.visible&&rig.root.scale.x>=1&&!open()?{rig,x:at.x,z:at.z,speed:at.speed,kind:at.kind,groupRun:at.groupRun}:undefined
+ return {tick,finder,open,model,sample,social:(next?:typeof social)=>{social=next},shot:()=>open()&&view&&rig?{point:rig.root.position,view,groupShot:false,wide:true}:undefined}
 }

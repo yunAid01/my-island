@@ -26,7 +26,7 @@ export function wing(k:Joiner,g:T.Group,s:number){
  for(const u of [-.78,.78]){k.box(trim,x+u,.72,2.2,1.1,.42,.56);for(let j=0;j<7;j++){k.ball(0x4f9b51,x+u-.42+j*.14,.98,2.2+.1*(j%2),.13,.12,.16);k.ball([0xff8fae,0xffd55f,0xfff6ec][j%3]!,x+u-.42+j*.14,1.1+.04*(j%2),2.3-.12*(j%3),.075)}}
 }
 // The glass train shed runs the whole length behind.
-export function shed(k:Joiner,g:T.Group){
+export function shed(k:Joiner,g:T.Group,seaExpress=false){
  const r=1.62,y=4.3,z=-2.78
  const skin=new T.Mesh(new T.CylinderGeometry(r,r,17,24,1,true,0,Math.PI));skin.rotation.z=Math.PI/2;skin.rotation.y=0;skin.position.set(0,y,z)
  litGlass(skin,0xbfe8ea,.08,.62);g.add(skin)
@@ -37,9 +37,12 @@ export function shed(k:Joiner,g:T.Group){
  for(const a of [.5,1,1.57,2.14,2.64])k.box(copper,0,y+(r+.02)*Math.sin(a),z+(r+.02)*Math.cos(a),17,.06,.06)
  for(const v of [-1,1])k.box(gold,0,y,z+v*r,17.1,.12,.12)
  // Platform edge and track.
- k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)
- for(let i=0;i<20;i++)k.box(0x7d5d4c,-8.2+i*.863,.54,z+.1,.24,.08,1.7)
- for(const v of [-.5,.5])k.box(0x9fb0ba,0,.62,z+.1+v,17,.09,.08)
+ if(seaExpress){
+  // Wheel plane .665 + actual train floor .8*1.25 = 1.665.
+  k.box(0xd9c6a4,0,1.0475,-.85,17,1.235,1.12);k.box(0xffd45e,0,1.67,-1.39,17,.01,.12)
+ }else {k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)}
+ if(!seaExpress)for(let i=0;i<20;i++)k.box(0x7d5d4c,-8.2+i*.863,.54,z+.1,.24,.08,1.7)
+ if(!seaExpress)for(const v of [-.5,.5])k.box(0x9fb0ba,0,.62,z+.1+v,17,.09,.08)
 }
 // A rounded express from the city: pearl, teal and a gold line.
 export function express(k:Joiner,g:T.Group){

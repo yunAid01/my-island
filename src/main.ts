@@ -46,7 +46,7 @@ import {travelFrame} from './app/frame/travel-frame.ts'
 import {interiorFrame} from './app/frame/interior-frame.ts';import {laterRoom} from './app/later-room.ts';import {giftBarrels} from './app/gift-barrels.ts';import {warmShaders} from './render/warm-shaders.ts'
 import {nearbyActions} from './app/interaction/nearby-actions.ts'
 import {playerMotion} from './app/motion/player-motion.ts'
-import {peerObservation,workingLabels} from './app/network/peer-observation.ts'
+import {peerObservation,workingLabels,personalFarmVisibility} from './app/network/peer-observation.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
 import {dressPlayer} from './render/player-clothes.ts'
 import {tailorBlocked} from './world/tailor-shop.ts'
@@ -150,7 +150,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined):null
+const farmVisibility=personalFarmVisibility(profile),live=(role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined,farmVisibility.publish):null
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -514,8 +514,8 @@ function frame(){
   applyAvatar(actor.root,live&&i!==active?lookOf(peer):hairs.look(i))
   dressPlayer(actor.root,live&&i!==active?peer?.wearing:tailor.wearing(i),live&&i!==active?peer?.hat:tailor.hat(i))
  })
- const pilotPeers=profile?.commonFarm||huntPreview?live?.others().filter(other=>samePlace(other,tour.trip.where(),tour.trip.seed())):undefined
- const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,!!profile?.commonFarm&&!!pilotPeers?.some(other=>farmAction(other.action)))
+ const pilotPeers=(farmVisibility.enabled||huntPreview?live?.others():undefined)?.filter(other=>samePlace(other,tour.trip.where(),tour.trip.seed()))
+ if(farmVisibility.enabled)farmVisibility.observe(live?.farmHints()??[]);const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,farmVisibility.enabled&&!!pilotPeers?.some(other=>farmAction(other.action)))
  roster?.tick()
  pair?.tick()
  fun.tick(t)

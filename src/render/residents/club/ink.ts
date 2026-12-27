@@ -1,25 +1,17 @@
 import type {ClubId} from '../../../world/residents/club/people.ts'
 import type {Mood,Pen,Sheet} from '../family/ink.ts'
+import {taeSheet,taeFace} from './taeyoung.ts'
 
 // Each in the pixels of the drawing: 태영 and 범진 share one, 서연 has her own.
 const skin='#ffe7b8',tone=0xffe7b8
 export const clubSheets:Record<ClubId,Sheet>={
- taeyoung:{cx:592,cy:392,k:.97,turn:.11,head:[.96,1.12],skin,tone},
+ taeyoung:taeSheet,
  beomjin:{cx:1375,cy:424,k:1.02,turn:.07,head:[.92,1.16],skin,tone},
  seoyeon:{cx:726,cy:478,k:1.12,turn:.2,head:[1,1.1],skin:'#ffeac4',tone:0xffeac4}
 }
 const white='#fffefa'
 export const clubFaces:Record<ClubId,(p:Pen,mood:Mood)=>void>={
- // Always pleasantly half asleep.
- taeyoung(p,mood){
-  p.spot(408,381,43,15,-.15,'#0b0a0c');p.spot(653,344,43,15,-.15,'#0b0a0c')
-  if(mood==='shut')p.stroke('M362 462Q414 470 462 434M600 424Q656 442 716 424',13)
-  else{p.stroke('M362 456L456 426M366 466L462 434M372 472L450 446',10);p.stroke('M606 402L708 410M600 414L716 420M600 428L710 434',10)}
-  p.stroke('M502 478Q528 512 560 468',9)
-  p.spot(392,489,23,10,-.12,'#ff7587');p.spot(702,460,27,11,-.14,'#ff7587')
-  if(mood==='talk'){const d='M480 552Q545 560 622 526Q612 598 552 598Q492 596 480 552Z';p.fill(d,'#c4505a');p.stroke(d,10)}
-  else p.stroke('M468 555Q500 577 545 543Q592 560 630 526',10)
- },
+ taeyoung:taeFace,
  // The chairman smiles with one side of his mouth.
  beomjin(p,mood){
   p.fill('M1172 394Q1214 398 1244 438Q1206 430 1176 408Z');p.fill('M1402 384Q1360 392 1342 430Q1384 422 1404 398Z')

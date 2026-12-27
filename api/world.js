@@ -3,13 +3,23 @@ import {saveKey} from '../server/profile-token.js'
 import {verifyWorldSession} from '../server/world-membership.js'
 import {worldLease} from '../server/world-storage.js'
 import {realtimeTicket} from '../server/world-realtime.js'
+import {accountPreviewOperation,accountPreviewRequest,accountPreviewStatus} from '../server/account-preview.js'
 export default async function world(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Type','application/json; charset=utf-8')
  const ready=pilotReady()
- if(req.method==='GET')return res.status(200).end(JSON.stringify({pilot:ready}))
+ if(req.method==='GET'){
+  const accounts=await accountPreviewStatus()
+  return res.status(200).end(JSON.stringify(accounts?{pilot:ready,accounts}:{pilot:ready}))
+ }
  if(req.method!=='POST')return res.status(405).end()
+ const account=accountPreviewOperation(req.body)
+ if(account){
+  const result=await accountPreviewRequest(req,account)
+  if(result.status===429)res.setHeader('Retry-After',String(result.data.retryAfter))
+  return res.status(result.status).end(JSON.stringify(result.data))
+ }
  const key=saveKey(),env=process.env.VERCEL_ENV??'test'
  if(!ready||!key)return res.status(503).end()
  const member=verifyWorldSession(req.headers?.authorization,key,env)

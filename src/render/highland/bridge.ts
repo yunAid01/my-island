@@ -8,29 +8,26 @@ import {joiner,type Joiner} from '../house-kit.ts'
 import {poolMaterial} from '../nightfall.ts'
 import {duskLevel} from '../window-glow.ts'
 import {batch,group} from '../toys.ts'
+import {bridgeBody,bridgeArchTrim} from './bridge-masonry.ts'
 import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
 
 // A stone bridge on three tall arches walks out over the water to the light.
-const pale=0xeadfca,warm=0xd9c9ad,deep=0xbfae95,cap=0xfff6e4,red=0xd8332f,iron=0x4c5a66,brass=0xeab54c
-const {from,to,half,z}=crossing,long=to-from,L=highlandLevel,feet=-9,bays=3
+const warm=0xd9c9ad,deep=0xbfae95,cap=0xfff6e4,red=0xd8332f,iron=0x4c5a66,brass=0xeab54c
+const {from,to,half,z}=crossing,long=to-from,L=highlandLevel,bays=3
 const glow=poolMaterial(0xffc46b,0)
 const y=(x:number)=>L+archY(x)
 function arches(k:Joiner){
- const side=new T.Shape(),wide=half+.42,bay=long/bays,r=bay/2-1.15,spring=.6,tall=4.7
- side.moveTo(0,feet);side.lineTo(0,L-.18)
- for(let i=1;i<=30;i++)side.lineTo(long*i/30,y(from+long*i/30)-.18)
- side.lineTo(long,feet)
- for(let i=bays-1;i>=0;i--){const c=(i+.5)*bay;side.lineTo(c+r,feet);side.lineTo(c+r,spring);side.absellipse(c,spring,r,tall,0,Math.PI,false,0);side.lineTo(c-r,feet)}
- side.closePath()
- const g=new T.ExtrudeGeometry(side,{depth:wide*2,bevelEnabled:false,curveSegments:22})
- k.put(g,pale,from,0,z-wide,undefined,0,p=>p.y<-.7?.62:p.y<.2?.82:1-.05*Math.max(0,Math.sin(p.y*6.3)));g.dispose()
- for(let i=0;i<bays;i++){
-  const c=from+(i+.5)*bay
-  for(const s of [-1,1])for(let j=0;j<17;j++){const a=(j+.5)/17*Math.PI;k.box(j%2?warm:cap,c+(r+.16)*Math.cos(a),spring+(tall+.16)*Math.sin(a),z+s*(wide+.03),.66,.74,.16,{rz:Math.atan2(Math.sin(a)/tall,Math.cos(a)/r)-Math.PI/2},.03)}
-  for(const s of [-1,1])k.box(brass,c,spring+tall+.2,z+s*(wide+.1),.5,.72,.16,undefined,.05)
- }
+ const wide=half+.42,bay=long/bays
+ bridgeArchTrim(k)
  // Cutwaters part the waves in front of every pier.
- for(let i=0;i<=bays;i++){const x=from+i*bay;if(i&&i<bays)for(const s of [-1,1]){k.pole(warm,x,-2.6,z+s*wide,1.05,7.4);k.cone(cap,x,1.6,z+s*wide,1.15,1.1);k.pole(deep,x,-1.5,z+s*wide,1.25,.5)}}
+ for(let i=0;i<=bays;i++){const x=from+i*bay;if(i&&i<bays)for(const s of [-1,1]){const w=z+s*wide
+  k.pole(deep,x,-2.6,w,1.027,7.4)
+  // Circular stone courses wrap the cutwater rather than leaving a bare tube.
+  for(let c=0;c<12;c++){
+   const h=-6.3+(c+.5)*7.4/12,color=h< -2.2?[0x8f9287,0xa2a092][c%2]!:h<-.9?deep:[warm,0xd2c1a6,0xe0d1b6][c%3]!
+   k.pole(color,x,h,w,1.05,7.4/12-.024,undefined,.045)
+  }
+  k.cone(cap,x,1.6,w,1.15,1.1);k.pole(deep,x,-1.5,w,1.25,.5)}}
 }
 function walk(k:Joiner){
  const n=66,run=long/n
@@ -62,7 +59,7 @@ function flowers(k:Joiner){
 }
 export function seaBridge(home:T.Object3D){
  const root=group(home as T.Group),stones=joiner(977),rails=joiner(983);root.name='sea-bridge';root.scale.set(1/span,1/rise,1/span)
- arches(stones);walk(rails);flowers(rails);reeds(stones)
+ bridgeBody(root);arches(stones);walk(rails);flowers(rails);reeds(stones)
  const spots:[number,number,number][]=[]
  for(let i=0;i<=5;i++)for(const s of [-1,1]){const x=from+long*i/5,w=z+s*(half+.26),h=y(x)
   rails.box(cap,x,h+.55,w,.62,1.2,.62,undefined,.05);rails.box(red,x,h+1.2,w,.74,.14,.74,undefined,.04)
@@ -85,6 +82,6 @@ export function seaBridge(home:T.Object3D){
   rails.pole(cap,u,L+.45,v,.08,.95);rails.ball(i%2?0xffd9a0:cap,u,L+.98,v,.12)
   if(i<n-1){const p=tower.x+R*Math.sin(b),q=tower.z+R*Math.cos(b),l=Math.hypot(p-u,q-v);rails.within((u+p)/2,L,(v+q)/2,{ry:Math.atan2(p-u,q-v)},()=>{for(const h of [.4,.74])rails.box(cap,0,h,0,.05,.09,l)})}
   if(i%2){const m=atelierMesh('posy');m.position.set(tower.x+(R-.75)*Math.sin(a),L,tower.z+(R-.75)*Math.cos(a));m.rotation.y=i;garden.add(m)}}
- batch(garden);root.add(stones.bake('bridge-stone'),rails.bake('bridge-rails'))
+ batch(garden);root.add(stones.bake('bridge-masonry-trim'),rails.bake('bridge-rails'))
  return root
 }

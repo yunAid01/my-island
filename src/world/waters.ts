@@ -1,7 +1,9 @@
 import {spanFor} from './scale.ts'
 import {basins,depthAt} from './basins.ts'
 import {height,type Region} from './terrain.ts'
-import {span,harbor} from './harbor.ts'
+import {span,harbor,rise} from './harbor.ts'
+import {walkingGround} from './journey.ts'
+import {tideLine} from './marina.ts'
 import {river,bridge} from './home.ts'
 import {quaySolid} from './harbor-town/quay.ts'
 import {hillPierSolid} from './homestead/hill-park.ts'
@@ -13,6 +15,10 @@ export const poolLevel=(id:Region)=>pond(id)?.y??0
 // The first pond a line would cross, and a spot well inside it: a small pond
 // near the feet used to be thrown right over.
 const castStep=.15,castFar=8.25
+// Four metres above the mean waterline is the maximum safe vertical cast.
+// Use the basin surface when present; a wave must not flicker the prompt.
+export const maxCastDrop=4
+export const castWithinDrop=(standing:number,water:number)=>Number.isFinite(standing)&&Number.isFinite(water)&&standing-water<=maxCastDrop
 function pondOnWay(id:Region,x:number,z:number,yaw:number){
  let near=-1,far=-1
  for(let d=.6;d<=castFar;d+=castStep){
@@ -25,14 +31,22 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
  const span=spanFor(id)
  const riverCrossing=(id==='home'&&Math.abs(x+11.5*span)<7||id==='amazon'&&Math.abs(x)<5)&&Math.abs(z)<1.45
  const port=harbor(id,seed)
+ // Deep-sea fishing is already submerged and has its own local water plane.
  if(id==='deep')return {kind:'deep',yaw,distance:3.45}
+ const standing=walkingGround(id,seed,x,z)??height(id,x/span,z/span,seed)*rise
+ const seaReach=castWithinDrop(standing,tideLine)
  // Prioritize the player's direction at any reachable length. Only turn
  // when the aimed ray has no valid water, including on the pier.
  for(let i=0;i<24;i++){
   const angle=yaw+Math.ceil(i/2)*(i%2?1:-1)*Math.PI/12
   const pool=pondOnWay(id,x,z,angle)
   for(const d of [3.45,4.9,6.6,castFar]){
-   if(pool&&pool.near<d)return {kind:'pool',yaw:angle,distance:pool.distance}
+   if(pool&&pool.near<d){
+    const target=depthAt(id,x+pool.distance*Math.sin(angle),z+pool.distance*Math.cos(angle))
+    if(target&&castWithinDrop(standing,target.y))return {kind:'pool',yaw:angle,distance:pool.distance}
+    break
+   }
+   if(!seaReach)continue
    const u=x+d*Math.sin(angle),v=z+d*Math.cos(angle)
    if(depthAt(id,u,v))continue
    if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)))continue
@@ -42,7 +56,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
    return {kind:fresh?'lake':'sea',yaw:angle,distance:d}
   }
  }
- if(riverCrossing)return {kind:'lake',yaw:0,distance:3.45}
+ if(riverCrossing&&seaReach)return {kind:'lake',yaw:0,distance:3.45}
  return null
 }
 

@@ -27,7 +27,7 @@ export async function pairedSocial(clients,saves){
   await Promise.all(clients.map(p=>p.keyboard.press('Escape')))
   await Promise.all(clients.map(async p=>{
    await p.click('#residents')
-   await p.locator('[data-neighbor=park-pup] .visit').click()
+   await p.locator('.neighborList li[data-neighbor=park-pup] .visit').click()
    await p.waitForSelector('#neighborPanel .outfit:has-text("1/3")',{timeout:60000})
    assert.equal(await p.innerText('#neighborName'),'수빈')
   }))

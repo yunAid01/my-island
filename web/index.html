@@ -563,8 +563,8 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
   <fieldset id="worldPicker" hidden aria-label="월드 선택">
    <legend>어느 섬으로 떠날까요?</legend>
    <label><input type="radio" name="world" value="kkuik" checked><span class="world-card"><b>꾸익 월드</b><small>우리 둘의 섬</small></span></label>
-   <label><input type="radio" name="world" value="gang-park-park-min" disabled><span class="world-card"><b>강박박민 월드</b><small>친구 4명 · 준비 중</small></span></label>
-   <label><input type="radio" name="world" value="hyoseon-hyerin" disabled><span class="world-card"><b>효선혜린 월드</b><small>친구 3명 · 준비 중</small></span></label>
+   <label><input type="radio" name="world" value="gang-park-park-min" disabled><span class="world-card"><b>기존 검수 월드 A</b><small>준비 중</small></span></label>
+   <label><input type="radio" name="world" value="hyoseon-hyerin" disabled><span class="world-card"><b>기존 검수 월드 B</b><small>준비 중</small></span></label>
   </fieldset>
   <label for="pass">섬 입장 암호</label>
  <input id="pass" type="password" autocomplete="current-password" placeholder="암호를 입력해 줘" required>
@@ -601,8 +601,7 @@ const enter=form.querySelector('button[type=submit]')
 const worldPicker=document.getElementById('worldPicker')
 let pilotReady=false
 const world=()=>form.querySelector('input[name=world]:checked')?.value||'kkuik'
-const names={'gang-park-park-min':['강','박 1','박 2','민'],'hyoseon-hyerin':['효선','혜린','박']}
-fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
+fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(mountAccountEntry(v?.accounts,form))return;if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
 worldPicker.addEventListener('change',()=>{pass.value='';msg.textContent='';pass.focus()})
 function choose(group,seat){
  const picking=!!group
@@ -614,7 +613,7 @@ function choose(group,seat){
  mode.replaceChildren()
  if(!picking){pass.value='';pass.focus();return}
  const guests=group==='guests'
- const slots=group==='world'?[[seat,names[world()]?.[seat]??'친구']]:guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
+ const slots=group==='world'?[[seat,'친구']]:guests?[[2,'효선'],[3,'혜린']]:[[0,'윤꾸익'],[1,'박꾸익'],[-1,'한 기기에서 플레이']]
  for(const [id,name] of slots)mode.add(new Option(id<0?name:'온라인 · '+name,String(id)))
  hint.textContent=guests?'각자 고른 이름으로 이어서 놀아요. 대화는 네 명이 함께 봐요.':'친구 메뉴에서 두 손님에게 줄 암호를 확인해요. 대화는 모두에게 보여요.'
  mode.focus()

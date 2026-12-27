@@ -1,3 +1,4 @@
+import {homeBreezeClock,homeBreezeFlow} from './home-breeze-clock.ts'
 import {wildGrass} from './wild-grass.ts'
 import {woodland} from './woodland.ts'
 import * as T from 'three'
@@ -7,12 +8,12 @@ import {batch,group,shape} from './toys.ts'
 // A travelling gust reaches nearby objects together. Roots stay pinned.
 const gust=`
 float breeze(vec2 p,float seconds){
- float phase=dot(p,vec2(.81,.39))-seconds*2.18;
+ float phase=dot(p,vec2(${homeBreezeFlow.x},${homeBreezeFlow.z}))-seconds*2.18;
  float gust=.55+.45*sin(phase*.46+sin(p.y*.42));
  return .18+gust*(.6+.39*sin(phase)+.18*cos(3.*phase+.77*p.x));
 }`
 export function breeze(scene:T.Scene){
- const time={value:0}
+ const time=homeBreezeClock
  wildGrass(scene,time,gust)
  woodland(scene,time,gust)
  // Keep the original grove and shell sequence independent of grass density.

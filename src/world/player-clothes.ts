@@ -1,5 +1,6 @@
 import type {Settlement} from './settlement.ts'
 import {rubyClothes,seasonClothes} from './season-clothes.ts'
+import {designerClothes,designerOf} from './designer-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
@@ -28,7 +29,8 @@ export const clothes:readonly Outfit[]=[
  {id:'santa',name:'산타 코트',note:'보송보송 흰 털이 달린 코트야. 오늘은 내가 산타!',color:0xce303f,trim:0xfff1df,miles:360,wood:0,stock:[0,0,0,0]},
  {id:'deer',name:'루돌프 니트',note:'나뭇가지 뿔과 방울 목도리를 두르면 딸랑딸랑!',color:0x935331,trim:0xd42d37,miles:0,wood:4,stock:[3,3,1,1]},
  ...seasonClothes,
- ...rubyClothes
+ ...rubyClothes,
+ ...designerClothes
 ]
 
 // Rubies come only from the mine; the sixth pocket of the ore bag holds them.
@@ -48,7 +50,7 @@ export function wardrobe(raw?:unknown):Wardrobe{
  return validWardrobe(raw)?{owned:raw.owned.slice(),wearing:raw.wearing,...(raw.hat!==undefined?{hat:raw.hat}:{})}:{owned:[0],wearing:0}
 }
 export function chooseHat(closet:Wardrobe,index:number){
- if(!validWardrobe(closet)||!validOutfit(index)||!closet.owned.includes(index))return false
+ if(!validWardrobe(closet)||!validOutfit(index)||designerOf(clothes[index])||!closet.owned.includes(index))return false
  if(index===closet.wearing)delete closet.hat
  else closet.hat=index
  return true

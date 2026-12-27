@@ -1,3 +1,4 @@
+import {mileageShopDoor,mileageShopSite,nearMileageShop} from '../../src/world/mileage-shop.ts'
 import {hillFishingGoal} from '../../src/world/homestead/hill-park.ts'
 import {walkingGround} from '../../src/world/journey.ts'
 import {station,stationDoor,nearStation} from '../../src/world/city.ts'
@@ -25,7 +26,10 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark all new buildings and railway and stop at reachable doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,29)
+ assert.equal(guides.length,30)
+ const mileage=guides.find(g=>g.key==='mileageShop')
+ assert.deepEqual(mileage.marker,mileageShopSite);assert.deepEqual(mileage.goal,mileageShopDoor)
+ assert.ok(nearMileageShop(mileage.goal.x,mileage.goal.z))
  const pier=guides.find(g=>g.key==='hillPier')
  assert.deepEqual(pier.goal,hillFishingGoal);assert.deepEqual(pier.marker,hillFishingGoal)
  assert.notEqual(walkingGround('home',0,pier.goal.x,pier.goal.z),null)
@@ -48,7 +52,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,29)
+ assert.equal(labels.length,30)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }

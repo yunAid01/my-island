@@ -23,12 +23,14 @@ import {stops,stopPoint} from '../../world/island-rail/stops.ts'
 import type {StopId} from '../../world/island-rail/route.ts'
 import {inks,type Point} from './shared.ts'
 
+import {mileageShopSite,mileageShopDoor} from '../../world/mileage-shop.ts'
 import {town,townDoor} from '../../world/new-town.ts'
 const places={
  exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
+ mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
  florist:{label:'꽃집',ink:'#b04d6b'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
  myHome:{label:'우리 집',ink:'#8c5630'},
@@ -67,6 +69,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'friends',...places.friends,marker:{x:54,z:83.2},goal:{x:51,z:83.6}},
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
+  {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
   ...(['pets','exchange','mine','mineshop','aquarium','garden','insectarium'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),

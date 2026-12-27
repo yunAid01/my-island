@@ -21,8 +21,7 @@ import {teaBlocked} from '../../src/world/residents/life/resident-ground.ts'
 const solids=[townBlocked,stageBlocked,streetBlocked,barbecueBlocked,stationBlocked,
  fishMarketBlocked,fishingStoreBlocked,tailorBlocked,garageBlocked,nurseryBlocked,bottaBlocked,teaBlocked]
 export const blocked=(x,z)=>solids.some(f=>f(x,z))||mailboxBlocked(x,z,true)||
- homeLots.some(([u,v])=>Math.abs(x-u)<2.04&&Math.abs(z-v)<1.86)||
- Math.abs(x-10)<2.65&&Math.abs(z-7.4)<1.52 // original mileage stall
+ homeLots.some(([u,v])=>Math.abs(x-u)<2.04&&Math.abs(z-v)<1.86)
 export const pass=(x,z)=>walkingGround('home',0,x,z)!==null&&!blocked(x,z)
 const gap=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z)
 // Plan once, then exercise the actual manual step and checked auto-stride

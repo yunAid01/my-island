@@ -102,7 +102,8 @@ export function boutique(now=Date.now()):Interior{
  let room=seasonal.get(season)
  if(!room){
   const {stands,...shop}=interiors.tailor
-  seasonal.set(season,room={...shop,stands:[stands[0]!,...tailorRail(season).map((i,n)=>{
+  const sample=['kd_dkrc_blue','kd_dkrc_black'].map((id,n)=>{const i=clothes.findIndex(o=>o.id===id),look=clothes[i]!;return stand(String(i),look.name+' 보기',n?3.85:-3.85,1.8,.36,.36,look.miles)})
+  seasonal.set(season,room={...shop,stands:[stands[0]!,...sample,...tailorRail(season).map((i,n)=>{
    const [x,z]=rail[n]!,look=clothes[i]!
    return stand(String(i),look.name+' 보기',x,z,.36,.36,look.miles||undefined)
   })]})

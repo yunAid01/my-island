@@ -45,3 +45,37 @@ export function shades(){
  tube([-.12,0,.12].map(a=>at(a,.43,out+.01)),.026,black)
  all.name='club-shades';all.traverse(o=>{o.castShadow=true});return all
 }
+
+// Eye-line fit: the drawing's two eyes are asymmetrical, but the eyewear
+// frame is symmetrical and horizontally level in the moving head's space.
+function fittedShades(){
+ const frame=new T.Group(),black=new T.MeshStandardMaterial({color:0x0c0c10,roughness:.16,side:T.DoubleSide}),shine=new T.MeshBasicMaterial({color:0xffffff})
+ frame.name='club-eye-shades'
+ const front=(x:number,y:number,clearance=.052):[number,number,number]=>{
+  const [w,d]=skullAt(y),u=T.MathUtils.clamp(Math.abs(x)/w,0,.999)
+  return [x,y,d*Math.sqrt(1-u**(2/skullPower))**skullPower+clearance]
+ }
+ const tube=(points:[number,number,number][],r:number,material:T.Material)=>frame.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),points.length*5,r,8),material))
+ for(const s of [-1,1]){
+  const lens=new T.Mesh(wrap(20,12,(u,v)=>{
+   const x=s*.305+u*.273,low=Math.sqrt(1-.80*u*u),y=.046+(v-1)*.158*low
+   return front(x,y,.066+.012*(1-u*u))
+  }),black)
+  lens.name=s<0?'club-eye-lens-r':'club-eye-lens-l';frame.add(lens)
+  // Same bright reflection on both symmetrical lenses; no crooked tilt.
+  for(const d of [-.052,.025])tube([-1,0,1].map(n=>front(s*.305+d+n*.014,-.095+n*.064,.087)),.011,shine)
+  const end=front(s*.578,.025,.065)
+  tube([end,[s*.625,.025,.285],[s*.722,.008,.085],[s*.766,-.085,-.09]],.024,black)
+ }
+ tube([front(-.041,.024,.073),front(0,.038,.07),front(.041,.024,.073)],.020,black)
+ frame.traverse(o=>{o.castShadow=true});return frame
+}
+// Keep the signature forehead pair intact. Fit a second resting position
+// only when running and restore the original model exactly afterwards.
+export function runningShades(head:T.Group,show:boolean){
+ const glasses=head.getObjectByName('club-shades');if(!glasses)return
+ const old=head.getObjectByName('club-eye-shades')
+ glasses.visible=!show
+ if(!show){if(old)old.visible=false;return}
+ const fit=old??fittedShades();if(!old)head.add(fit);fit.visible=true
+}

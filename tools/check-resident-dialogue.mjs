@@ -21,7 +21,7 @@ export async function greetAgain(page,id,name){
   const chat=page.locator('#earTalk[open] .away')
   if(await chat.count())await chat.click()
   await page.click('#residents')
-  await page.locator(`[data-neighbor=${id}] .visit`).click()
+  await page.locator(`.neighborList li[data-neighbor=${id}] .visit`).click()
   await open.waitFor({timeout:90000})
   await page.keyboard.press('Escape')
  }

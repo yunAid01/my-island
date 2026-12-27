@@ -37,7 +37,7 @@ function flight(k:Joiner,root:T.Group){
 }
 // Flagstones laid by hand from the top step past the terminal to the sea bridge.
 type Lane=readonly (readonly [number,number])[]
-export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boolean}
+export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boolean,railGap?:(x:number,z:number)=>boolean,treeMap?:(x:number,z:number)=>readonly [number,number]}
 function trail(k:Joiner,extra:readonly Lane[]=[]){
  for(const lane of [...highlandLanes.slice(1),...parkLanes,...extra])lane.slice(1).forEach(([u,v],i)=>{
   const [a,b]=lane[i]!,l=Math.hypot(u-a,v-b),n=Math.ceil(l/.82),ry=Math.atan2(u-a,v-b),cx=Math.cos(ry),sx=-Math.sin(ry)
@@ -51,10 +51,11 @@ function trail(k:Joiner,extra:readonly Lane[]=[]){
  })
 }
 // Preserve the original rims elsewhere; the north cliff matches the stone stair.
-function rim(k:Joiner){
+function rim(k:Joiner,railGap?:(x:number,z:number)=>boolean){
  let count=0
  const posts=new Set<string>()
  for(const {from:[u,v],to:p,north} of highlandCliffGuards){
+  if(railGap?.(u,v)||railGap?.(p[0],p[1])||railGap?.((u+p[0])/2,(v+p[1])/2))continue
   const l=Math.hypot(p[0]-u,p[1]-v),ry=Math.atan2(p[0]-u,p[1]-v)
   if(!north){
    k.pole(white,u,highlandLevel+.45,v,.085,.95);k.ball(count++%2?0xffd9a0:white,u,highlandLevel+.98,v,.12)
@@ -75,10 +76,10 @@ function rim(k:Joiner){
   })
  }
 }
-function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>false){
+function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>false,treeMap:(x:number,z:number)=>readonly [number,number]=(x,z)=>[x,z]){
  const garden=group(root)
  const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,highlandLevel,z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
- highlandTrees.forEach(([x,z],i)=>put('apple',x,z,1.05+.25*Math.sin(i*2.3)))
+ highlandTrees.forEach(([x,z],i)=>{const [u,v]=treeMap(x,z);put('apple',u,v,1.05+.25*Math.sin(i*2.3))})
  // Flowers in loose drifts over the lawn, thicker beside the way.
  let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
  for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!extraReserved(u,v)&&!districtLane(u,v,1.9))put('posy',u,v,.8+.4*roll())}}
@@ -86,9 +87,9 @@ function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>fa
 }
 export function openHill(home:T.Object3D,preview?:HillPreview){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
- flight(k,root);trail(k,preview?.lanes);rim(k);northCliffConnectors(k);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k)
+ flight(k,root);trail(k,preview?.lanes);rim(k,preview?.railGap);northCliffConnectors(k);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
- root.add(k.bake('hill-stone'));greenery(root,preview?.reserved)
+ root.add(k.bake('hill-stone'));greenery(root,preview?.reserved,preview?.treeMap)
 }

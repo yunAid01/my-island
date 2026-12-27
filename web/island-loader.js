@@ -36,3 +36,57 @@ async function openIsland(reply,awake){
  await Promise.race([settled,new Promise(ok=>{const look=()=>started?ok():setTimeout(look,30);look()})])
  await started
 }
+
+// Opt-in account admission preview. Legacy game loading is intentionally not
+// called here: the account token cannot authorize the legacy role/profile path.
+function mountAccountEntry(config,legacy){
+ const expected=['dkrc','janghowon','healing','boksul'],labels=['DKRC 월드','장호원 월드','힐링 월드','복슬 월드']
+ if(config?.available!==true||!Array.isArray(config.worlds)||config.worlds.length!==4||!expected.every((id,i)=>config.worlds[i]?.id===id&&config.worlds[i].label===labels[i]))return false
+ const el=(tag,text='',attrs={})=>Object.assign(document.createElement(tag),{textContent:text,...attrs})
+ const form=el('form','',{id:'accountEntry'}),title=el('h2','오늘은 어느 섬으로 갈까요?'),description=el('p','새 월드 입장 검수 중 · 실제 플레이 준비 중')
+ const cards=el('fieldset','',{id:'accountWorlds'}),legend=el('legend','월드 선택'),credentials=el('div','',{hidden:true}),status=el('p','',{role:'status'}),result=el('p','',{hidden:true})
+ cards.append(legend)
+ const identity=el('input','',{id:'accountLoginId',autocomplete:'username',placeholder:'개인 아이디',maxLength:24,required:true,pattern:'[a-z0-9_\\-]{1,24}'})
+ const secret=el('input','',{id:'accountLoginPassword',type:'password',autocomplete:'current-password',placeholder:'개인 암호',minLength:16,maxLength:128,required:true})
+ const accountLabel=el('label','내 아이디',{htmlFor:identity.id}),passwordLabel=el('label','내 개인 암호',{htmlFor:secret.id})
+ const submit=el('button','입장 정보 확인',{type:'submit'}),back=el('button','‹ 월드 다시 고르기',{type:'button',hidden:true}),old=el('button','기존 섬 입장',{type:'button'}),again=el('button','새 월드 입장 확인',{type:'button'})
+ credentials.append(accountLabel,identity,passwordLabel,secret,submit)
+ form.append(title,description,cards,credentials,result,back,old,status);legacy.after(form,again);again.hidden=true
+ let chosen,token,generation=0,busy=false
+ const release=(value=token)=>{
+  if(value===token)token=undefined
+  if(value)void fetch('/api/world',{method:'POST',cache:'no-store',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+value},body:JSON.stringify({op:'account-release'})}).catch(()=>{})
+ }
+ const reset=()=>{++generation;release();chosen=undefined;secret.value='';identity.value='';cards.hidden=false;credentials.hidden=result.hidden=back.hidden=true;result.textContent=status.textContent='';title.textContent='오늘은 어느 섬으로 갈까요?'}
+ const pick=id=>{reset();chosen=id;title.textContent=labels[expected.indexOf(id)];cards.hidden=true;credentials.hidden=back.hidden=false;identity.focus()}
+ for(const [i,id] of expected.entries()){
+  const card=el('button',labels[i],{type:'button',className:'account-world-card'});card.dataset.theme=['five','garden','woods','home'][i];card.onclick=()=>pick(id);cards.append(card)
+ }
+ back.onclick=reset
+ old.onclick=()=>{reset();form.hidden=true;legacy.hidden=false;again.hidden=false;legacy.querySelector('#pass').focus()}
+ again.onclick=()=>{legacy.hidden=true;again.hidden=true;form.hidden=false;cards.querySelector('button').focus()}
+ addEventListener('pagehide',()=>{++generation;release()})
+ form.onsubmit=async event=>{
+  event.preventDefault();if(!chosen||busy)return
+  const worldId=chosen,loginId=identity.value.trim(),password=secret.value,attempt=++generation
+  secret.value='';status.textContent='입장 정보를 확인하고 있어요…';submit.disabled=busy=true
+  try{
+   const size=new TextEncoder().encode(password).byteLength
+   if(!/^[a-z0-9_-]{1,24}$/.test(loginId)||size<16||size>128){status.textContent='아이디·개인 암호를 다시 확인해 주세요.';return}
+   const response=await fetch('/api/world',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'account-login',worldId,loginId,password})}),reply=await response.json().catch(()=>null)
+   const candidate=typeof reply?.token==='string'&&reply.token.length<=4096&&reply.token.startsWith('aw1.')?reply.token:undefined
+   if(attempt!==generation){release(candidate);return}
+   if(!response.ok||reply?.ok!==true||reply.worldId!==worldId||!candidate){
+    release(candidate);status.textContent=response.status===429?'잠시 후 다시 시도해 주세요.':response.status===409?'이미 접속 중인 계정이에요. 잠시 후 다시 시도해 주세요.':response.status===401?'아이디·월드 또는 개인 암호를 다시 확인해 주세요.':'입장 정보를 아직 확인할 수 없어요.';secret.focus();return
+   }
+   token=candidate;identity.value='';credentials.hidden=true;result.hidden=false
+   // Even a future server readiness bit alone cannot authorize the old bundle
+   // path; a new verified runtime handoff is required before navigation.
+   result.textContent=labels[expected.indexOf(worldId)]+' · 계정 확인 완료. 실제 게임 입장은 준비 중이에요.'
+   status.textContent='기존 섬과 저장 기록은 그대로 유지돼요.'
+   release()
+  }catch{if(attempt===generation)status.textContent='연결을 확인하고 다시 시도해 주세요.'}
+  finally{submit.disabled=busy=false}
+ }
+ legacy.hidden=true;return true
+}

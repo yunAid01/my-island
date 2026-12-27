@@ -4,35 +4,12 @@ import {shape} from '../toys.ts'
 import {joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
 import {wallSign} from '../shop-room.ts'
-import {block,carveOut,melt,sculpt,type Field} from '../soft-form.ts'
-import {mix} from '../animal-crew.ts'
 import {snow,wood,disc,gem} from './parts.ts'
 
-// A crag that rises out of the lawn: rounded shoulders on three ledges, worn
-// grooves down the sides, moss where it is flat and snow on the crown.
-const stoneSkin=new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
-function crag(){
- const groove:Field=(x,y,z)=>.045*Math.sin(Math.atan2(z,x)*13+Math.sin(y*2.1)*1.4)*Math.min(1,Math.max(0,y))+.05*Math.sin(x*1.9+z*2.3+y*1.3)
- const mass=melt(.34,
-  block(-.2,.75,-.35,3.75,.95,2.35,.6),block(.3,2.0,-.75,2.85,.75,1.75,.6),block(-.55,3.15,-1.0,1.75,.6,1.15,.55),
-  block(0,1.5,1.25,1.95,1.55,.95,.4),block(-3.1,.7,.9,1.0,.8,1.15,.45,.2),block(3.1,.55,.75,.95,.7,1.1,.4,-.15),block(2.35,1.55,-.2,1.2,.6,1.35,.45))
- const worn:Field=(x,y,z)=>mass(x,y,z)+groove(x,y,z)
- const rock=carveOut(worn,block(0,.9,2.2,1.15,1.35,1.7,.12),.06)
- const flat=(x:number,y:number,z:number)=>{const e=.12;return (rock(x,y+e,z)-rock(x,y-e,z))/(2*e)}
- const paint=(x:number,y:number,z:number)=>{
-  // Strata in two close greys, warmer towards the foot.
-  const band=.5+.5*Math.sin(y*5.2+.8*Math.sin(x*1.1)+.6*Math.cos(z*1.3))
-  let c=mix(0x938b99,0xb2a8ab,band*.8);c=mix(c,0xa08f80,Math.max(0,.75-y))
-  const up=flat(x,y,z)
-  return up>.55?mix(c,y>2.4?snow:0x86b562,(up-.55)*6):c
- }
- // The sculpting table is three and a half units wide, so it is made at a third.
- const n=3,small=(x:number,y:number,z:number)=>rock(x*n,y*n,z*n)/n
- const mesh=new T.Mesh(sculpt([{form:small,paint:(x,y,z)=>paint(x*n,y*n,z*n),cell:.046}]).scale(n,n,n),stoneSkin);mesh.castShadow=mesh.receiveShadow=true
- return mesh
-}
+import {mineCrag} from './mine-crag.ts'
+
 export function mine(g:T.Group){
- const rock=crag();rock.name='mine-crag';g.add(rock)
+ const rock=mineCrag();rock.name='mine-crag';g.add(rock)
  const k=joiner(113),z=2.56
  // The mouth: darkness first, then posts, lintel and planks behind them.
  k.box(0x1d1a24,0,1.12,1.0,2.5,2.5,.3,undefined,0)

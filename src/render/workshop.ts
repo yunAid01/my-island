@@ -28,7 +28,8 @@ import {villageDecor} from './village-decor.ts'
 import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
 import {atCounter,stores,trade} from '../world/port-shops.ts'
-import {market,shop} from './market.ts'
+import {market} from './market.ts'
+import {mileageShopDoor,nearMileageShop,mileageShopBlocked} from '../world/mileage-shop.ts'
 import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage,type Action} from '../world/settlement.ts'
 import {retireAnnex} from '../world/annex.ts'
 import {span} from '../world/harbor.ts'
@@ -65,7 +66,7 @@ export function workshop(ctx:Host){
  let page=-1,seed=0,patch=0,lastSecond=-1
  market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
- const atShop=()=>ctx.onHome()&&distance(shop.x,shop.z)<2.25
+ const atShop=()=>ctx.onHome()&&nearMileageShop(ctx.player().position.x,ctx.player().position.z)
  const draw=settlementView(ctx.home,ctx.orchard)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
@@ -300,7 +301,7 @@ export function workshop(ctx:Host){
    return
   }
   if(tab===3&&!atShop()){
-   panel.close();move(shop.x,shop.z,0,()=>show(3,focusTrees));return
+   panel.close();move(mileageShopDoor.x,mileageShopDoor.z,0,()=>show(3,focusTrees));return
   }
   ctx.reset();page=tab;lastSecond=Math.floor(Date.now()/1000)
   const menu=page<0
@@ -559,7 +560,7 @@ export function workshop(ctx:Host){
   const free=ctx.freeVisible()?closeFree():undefined
   if(free)return {label:'내 밭 돌보기',run:()=>openFree(free)}
   if(!ctx.onHome())return awayTree(3.55)
-  if(atShop())return {label:'마일 상점',run:()=>show(3)}
+  if(atShop())return {label:'꾸익 상점',run:()=>show(3)}
   const grove=nearGrove()
   if(grove)return grove
   const meadow=nearGrass()
@@ -584,6 +585,6 @@ export function workshop(ctx:Host){
   const tree=nearest()
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
- const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||(Math.abs(x-shop.x)<2.65&&Math.abs(z-shop.z+2.6)<1.52)||railBlocks(s.meadow,x,z)
+ const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||mileageShopBlocked(x,z)||railBlocks(s.meadow,x,z)
  return {markets,decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
 }
