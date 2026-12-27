@@ -31,7 +31,7 @@ try{
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
   await page.click('#use');await page.waitForSelector('#stationChoice[open]')
   assert.deepEqual(await page.locator('#stationChoice [data-line] b').allTextContents(),['단국섬','꾸버랜드','미래도시'])
-  assert(await page.locator('#stationChoice [data-line=dankook]').isDisabled())
+  assert(await page.locator('#stationChoice [data-line=dankook]').isEnabled())
   await page.waitForTimeout(500);await page.screenshot({path:'.local-only/choice-'+width+'.png'})
   await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'})
   await page.click('#use');await pickLine(page,'city');await page.screenshot({path:'.local-only/fare-'+width+'.png'});await payFare(page)
