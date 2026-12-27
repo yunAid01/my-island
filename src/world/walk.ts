@@ -9,13 +9,16 @@ const oldHouses=[-4,4]
 // World units. Only the trunk and the walker's clearance are solid, even
 // though valid() receives the smaller terrain coordinates.
 export const plazaTree={x:0,z:-1.6*span,radius:1.15} as const
+export function groveBlocked(x:number,z:number,exactWalking:boolean){
+ return exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
+  seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)
+}
 export function valid(x:number,z:number,exactWalking=false,seeded=false){
  return Math.hypot(x,z)<coast(Math.atan2(z,x))-.48 &&
  !(z< -9.12&&Math.abs(x)<10) &&
  !(Math.hypot(x*.64,z+9.15)<.87) &&
  (seeded&&bridge(x,z)||Math.abs(x-river(z))>1.94) &&
- !(exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
-  seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)) &&
+ !groveBlocked(x,z,exactWalking) &&
  !(seeded&&oldHouses.some(h=>{
   const angle=h<0?.16:-.16,c=Math.cos(angle),s=Math.sin(angle)
   return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58

@@ -8,7 +8,7 @@ import {depthAt} from './basins.ts'
 import {occupied} from './marina.ts'
 import {height,type Region} from './terrain.ts'
 import {peaks,rim} from './sky.ts'
-import {valid} from './walk.ts'
+import {groveBlocked,valid} from './walk.ts'
 import {footY,homeHeight} from './home.ts'
 import {meadowGap} from './homestead/meadows.ts'
 import {capeGap,strait} from './homestead/capes.ts'
@@ -80,9 +80,10 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   // The lawn won from the sea lies outside the first shoreline.
   if(onJetty(wx,wz))return 0
   if(greenGrade(wx,wz)>.2){const y=homeHeight(x,z)*rise;return y>-1.45?y:null}
-  if(valid(x,z,exactWalking)&&strait(wx,wz)<.05)return footY(x,z)*rise
+  const original=valid(x,z,exactWalking)
+  if(original&&strait(wx,wz)<.05)return footY(x,z)*rise
   // The home islands are walkable down to the wash.
-  if(capeGap(wx,wz)<-3&&meadowGap(wx,wz)<0&&!valid(x,z,exactWalking))return null
+  if(!original&&capeGap(wx,wz)<-3&&(meadowGap(wx,wz)<0||groveBlocked(x,z,exactWalking)))return null
   const h=homeHeight(x,z)
   return h>-.53?h*rise:null
  }
