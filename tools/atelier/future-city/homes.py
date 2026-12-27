@@ -23,7 +23,8 @@ def slab(long, deep, floors, high, skin, accent, seed=0):
         for n in range(floors): k.box(x, deep / 2 + 1.52, n * tall + 1.5, 1.5, .08, 1.0, 'glass')
         plant(k, Frame((x - 4, 0), (x + 4, 0)), 4, deep / 2 - 3.2, top, 8.5, 6, 3.1, skin)
         k.box(x, deep / 2 + 2.3, 2.6, 4.4, 1.9, .22, 'pearl'); k.box(x, deep / 2 + 1.54, 0, 1.8, .1, 2.2, 'glass-light')
-        canopy(k, Frame((x + 4.6, -deep / 2 + 1), (x + 4.6 + max(3, step - 10), -deep / 2 + 1)), 0, max(3, step - 10), 0, deep - 3, top + .1, 1.6)
+        free = min(x + step - 5, long / 2 - 1) - (x + 4.8)
+        if free > 3: canopy(k, Frame((x + 4.8, -deep / 2 + 1), (x + 4.8 + free, -deep / 2 + 1)), 0, free, 0, deep - 3, top + .1, 1.6)
     for s in (-1, 1):
         for z0 in (tall, top - 3 * tall): k.box(s * (long / 2 + .02), 0, z0, .06, deep * .62, .5 if z0 == tall else 2.6 * tall, accent)
     return k

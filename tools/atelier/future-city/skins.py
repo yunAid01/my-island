@@ -8,6 +8,7 @@ import paths
 import facade
 import shapes
 import tiles
+import tone
 from shapes import Kit
 from town import parts
 
@@ -19,12 +20,13 @@ shapes.PALETTE.update({
     'mark-white': (0xf1f1ec, .7, 0), 'mark-yellow': (0xe8b63a, .7, 0), 'rail-green': (0x3f8f6a, .5, .2), 'ballast': (0x9b8f80, 1, 0), 'sleeper': (0x8b8176, 1, 0), 'rail': (0x7d6b5d, .35, .7),
     'void': (0x0b0e11, 1, 0), 'solar': (0x24395c, .18, .3), 'timber': (0xb98a5c, .85, 0), 'lawn': (0x7ea552, 1, 0), 'hedge': (0x4f7a3c, 1, 0), 'teal-roof': (0x4fae98, .9, 0), 'roof-red': (0xa8403c, .7, .1), 'roof-blue': (0x3f7fb8, .6, .15),
     'tile-slate': (0x565a66, .85, 0), 'tile-brown': (0x7a5548, .85, 0), 'awning-red': (0xc9604f, .85, 0), 'awning-cream': (0xf0dfc0, .85, 0), 'awning-green': (0x5b8f6b, .85, 0), 'train-steel': (0xcfd4d6, .3, .6), 'train-yellow': (0xf2c230, .4, .1),
+    'track-red': (0xe0805e, .95, 0), 'court-blue': (0x5fa8dc, .9, 0), 'turf': (0x7fc24c, 1, 0), 'turf-light': (0x93d05a, 1, 0), 'tile-orange': (0xec9a54, .85, 0), 'tile-pink': (0xefa09a, .85, 0), 'tile-sky': (0xa9d3ea, .7, 0), 'skin': (0xf6cfae, .8, 0), 'cloth-a': (0x5f9ce0, .9, 0), 'cloth-b': (0xf0845e, .9, 0), 'cloth-c': (0xf6cf5a, .9, 0), 'cloth-d': (0x73bf86, .9, 0), 'hair': (0x5e4638, .9, 0),
     'glow-warm': (0xffd9a0, .4, 0), 'glow-white': (0xe9f4ff, .4, 0), 'glow-mint': (0xa9f0dc, .4, 0), 'art-a': (0x6d8fd0, .6, 0), 'art-b': (0xe09a62, .6, 0), 'art-c': (0x7fc3a2, .6, 0), 'wall-ivy': (0x5f8a4a, 1, 0),
 })
 tiles.TILES.update({
     'maroon': ('course', 3.2, 4), 'maroon-dark': ('panel', 2.4, 1.3), 'terracotta': ('brick', 1.84, 1.2), 'cream': ('panel', 3, 1.6), 'grey-panel': ('sheet', 3, 1.3), 'asphalt': ('stain', 7, 7), 'asphalt-red': ('stain', 5, 5),
     'paving': ('panel', 1.6, 1.2), 'paving-grid': ('grid', 6, 6), 'paving-warm': ('brick', 2.4, 1.6), 'ballast': ('gravel', 4, 4), 'sleeper': ('sleeper', 3, 3), 'solar': ('solar', 2.2, 3.4), 'timber': ('plank', 2, 1.2),
-    'lawn': ('stain', 5, 5), 'hedge': ('gravel', 2, 2), 'wall-ivy': ('gravel', 3, 3), 'sky-roof': ('sheet', 1.2, 60), 'deep-roof': ('sheet', 1.2, 60), 'roof-red': ('sheet', .9, 40), 'roof-blue': ('sheet', .9, 40), 'tile-slate': ('brick', 2.4, 2.2), 'tile-brown': ('brick', 2.4, 2.2),
+    'lawn': ('stain', 5, 5), 'hedge': ('gravel', 2, 2), 'wall-ivy': ('gravel', 3, 3), 'sky-roof': ('sheet', 1.2, 60), 'deep-roof': ('sheet', 1.2, 60), 'roof-red': ('sheet', .9, 40), 'roof-blue': ('sheet', .9, 40), 'tile-slate': ('brick', 2.4, 2.2), 'tile-brown': ('brick', 2.4, 2.2), 'tile-orange': ('brick', 2.4, 2.2), 'tile-pink': ('brick', 2.4, 2.2), 'tile-sky': ('sheet', .9, 40),
 })
 own = tiles.pattern
 
@@ -43,11 +45,12 @@ def pattern(kind, seed):
 
 tiles.pattern = pattern
 facade.LOOKS.update({
-    'flat-front': (3.4, .86, .55, 2.75, .7, 'cream', 'glass', 3), 'flat-back': (3.4, .42, 1.1, 2.5, .22, 'cream', 'glass', 1), 'flat-end': (1e9, 0, 0, 0, 0, 'cream', 'glass', 0),
-    'shop': (4.6, .88, .25, 3.1, .5, 'cream', 'glass-light', 2), 'office': (3.4, .82, .9, 3.0, .25, 'grey-panel', 'glass-blue', 1), 'cosy': (2.9, .44, .9, 2.8, .25, 'cream', 'glass', 1), 'louvre': (9, .93, 1.55, 2.75, 1.2, 'pearl', 'frame', 0),
+    'flat-front': (3.4, .86, .55, 2.75, .7, 'cream', 'glass', 1), 'flat-back': (3.4, .42, 1.1, 2.5, .22, 'cream', 'glass', 0), 'flat-end': (1e9, 0, 0, 0, 0, 'cream', 'glass', 0),
+    'shop': (4.6, .88, .25, 3.1, .5, 'cream', 'glass-light', 2), 'office': (3.4, .82, .9, 3.0, .25, 'grey-panel', 'glass-blue', 1), 'cosy': (2.9, .44, .9, 2.8, .25, 'cream', 'glass', 0), 'louvre': (9, .93, 1.55, 2.75, 1.2, 'pearl', 'frame', 0),
     'mint-wall': (2.4, .94, .35, 3.6, .2, 'steel', 'glass-mint', 1), 'deep-green': (2.1, .96, .1, 3.8, .12, 'glass-green', 'glass-green', 0), 'narrow': (3.3, .3, 1.0, 3.2, .35, 'maroon', 'glass-dark', 0), 'cut': (4.2, .86, .4, 3.4, .5, 'maroon', 'glass-dark', 1),
 })
 facade.OWN += ('louvre', 'mint-wall', 'deep-green')
+tone.apply()
 
 
 def fill(k, shape, z, mat, up=True):
