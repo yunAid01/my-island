@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {petForms} from './pet-forms.ts'
+import {textured} from './material-grain.ts'
 
 const roughness={knit:.91,denim:.84,leather:.52,hair:.55,fur:.93,feather:.66,glaze:.36,coal:.82,flame:.67}
 type Finish=keyof typeof roughness
@@ -77,6 +78,8 @@ export function finishMesh(m:T.Mesh,finish:Finish){
  if(!material){
   material=new T.MeshStandardMaterial({color,roughness:roughness[finish],vertexColors:true})
   if(finish==='knit')material.map=knit()
+  if(finish==='knit'||finish==='denim')textured(material,'cloth')
+  if(finish==='hair'||finish==='fur')textured(material,finish)
   if(finish==='flame')material.emissive.setHex(0x8d2303)
   material.name=key
   materials.set(key,material)

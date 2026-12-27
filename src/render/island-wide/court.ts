@@ -3,6 +3,7 @@ import {plazaBenches,plazaPlanters} from '../../world/plaza.ts'
 import {atelierMesh} from '../atelier.ts'
 import {railJoiner,turned} from '../island-rail/parts.ts'
 import {repeatScenery} from '../repeat-scenery.ts'
+import {firedStone} from '../material-grain.ts'
 
 const iron=0x285c55,trim=0x428677,brass=0xe6ab50
 
@@ -49,7 +50,9 @@ function planter(){
  for(let i=0;i<12;i++)k.within(0,0,0,{ry:i*Math.PI/6},()=>{
   k.box(brass,0,.419,.887,.061,.061,.029,{rz:Math.PI/4})
  })
- return k.bake('plaza-planter')
+ const bowl=k.bake('plaza-planter')
+ bowl.material=firedStone
+ return bowl
 }
 
 export function squareSeats(){
