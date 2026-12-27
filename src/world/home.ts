@@ -25,9 +25,9 @@ export function naturalHomeHeight(x:number,z:number){
 function widerGround(x:number,z:number){
  const h=naturalHomeHeight(x,z)
  // Use a shallow, blended level foundation, not a new artificial island.
- const u=x*span,v=z*span,first=withCapes(h*(1-districtGrade(u,v)),u,v),lot=hamletGrade(u,v)
+ const u=x*span,v=z*span,first=meadowShore(u,v,withCapes(h*(1-districtGrade(u,v)),u,v)),lot=hamletGrade(u,v)
  const grade=(first+(terrace.y/2.8-first)*lot)*(1-greenGrade(u,v))
- return highlandShape(u,v,meadowShore(u,v,grade),highlandLevel/2.8)||0
+ return highlandShape(u,v,grade,highlandLevel/2.8)||0
 }
 let line:ReturnType<typeof railGrade>|undefined
 export function homeHeight(x:number,z:number){

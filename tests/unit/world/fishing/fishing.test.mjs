@@ -19,7 +19,10 @@ test('all islands offer eighteen reachable species with distinct day, night and 
 })
 test('a real shoreline, river, oasis and inland pool can be fished without a dock',()=>{
  assert.equal(waterTarget('home',0,0,0,0),null)
- assert.equal(waterTarget('home',0,19.52*span,0,1.57)?.kind,'sea')
+ // East beach beyond the new coastal line. The casting point itself must be dry.
+ const east=130
+ assert.notEqual(ground('home',0,east,0),null)
+ assert.equal(waterTarget('home',0,east,0,1.57)?.kind,'sea')
  assert.equal(waterTarget('desert',0,0,3.6*spanFor('desert'),Math.PI)?.kind,'lake')
  for(const id of ['sky','moon','home']){
   const p=pond(id)

@@ -13,8 +13,10 @@ export function meadowGap(x:number,z:number){
   oval(x,z,79,3,55,85),oval(x,z,66,18,39,67)
  )
  const edge=land+1.6*Math.sin(.17*x+.08*z)+1.1*Math.cos(.25*z-.08*x)
- // Keep the north-west sea passage clear behind the tunnel.
- return x<0?Math.min(edge,z+65.6+4.4*smooth(-73,-65,x)):Math.min(edge,z+68+4*smooth(80,62,x))
+ if(x>0)return Math.min(edge,z+68+4*smooth(80,62,x))
+ // Leave a pool in the former channel for casts, with grass on either bank.
+ const pool=oval(x,z,-80,.9*Math.sin(x*.31),17,6)
+ return Math.min(edge,z+65.6+4.4*smooth(-73,-65,x),-pool*1.6)
 }
 export function meadowShore(x:number,z:number,h:number){
  const gap=meadowGap(x,z)

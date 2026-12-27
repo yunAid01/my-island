@@ -20,7 +20,7 @@ test('half as much room again on the middle island, with the four original home 
 })
 
 test('west and east meadows cross the former coastline inside the extended loop',()=>{
- for(const line of [[[-53,-14],[-78,-14],[-77,3]], [[77,18],[94,18],[98,15]]]){
+ for(const line of [[[-53,-14],[-78,-14],[-77,-16]], [[77,18],[94,18],[98,15]]]){
   for(let i=1;i<line.length;i++){
    const [a,b]=line[i-1],[c,d]=line[i]
    let last
