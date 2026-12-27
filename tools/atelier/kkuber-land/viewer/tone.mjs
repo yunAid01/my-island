@@ -15,7 +15,7 @@ const CHANGES = {
     ['left: -640, right: 640, top: 560, bottom: -560', 'left: -760, right: 760, top: 700, bottom: -700'], ['key.target.position.set(60, 60, 0)', 'key.target.position.set(120, 40, 20)'],
   ],
   'sea.js': [
-    ['mix(vec3(.16, .62, .60), vec3(.012, .16, .25), smoothstep(.2, 6.5, deep))', 'mix(vec3(.20, .80, .74), vec3(.015, .30, .44), smoothstep(.2, 7.5, deep))'],
+    ['mix(vec3(.16, .62, .60), vec3(.012, .16, .25), smoothstep(.2, 6.5, deep))', 'mix(vec3(.20, .80, .74), vec3(.015, .30, .44), smoothstep(.2, 16., deep))'],
     ['clamp(f, 0., .85)', 'clamp(f, 0., .5)'], ['vec3(.93, .97, .98) * lit, foam * .85', 'vec3(1.) * lit, foam * .92'],
   ],
   'looks.js': [

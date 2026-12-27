@@ -45,9 +45,9 @@ def woods(park):
         x0, y0, x1, y1 = zone.bounds
         for _ in range(n * 9): x, y = rng.uniform(x0, x1), rng.uniform(y0, y1); n -= n > 0 and zone.contains(Point(x, y)) and plant(rng.choice(('oak', 'deep', 'cherry')), x, y, rng.uniform(.7, 1), 9, hard)
     x0, y0, x1, y1 = isle.buffer(34).bounds; wood = prep(unary_union([Polygon(r).buffer(0) for r in data['woods']])); valley = box(290, -345, 520, -165); safari = prep(box(290, -360, 760, -120).difference(valley))
-    for _ in range(19000):
+    for _ in range(27000):
         x, y = rng.uniform(x0, x1), rng.uniform(y0, y1); p = Point(x, y); up = land.at(x, y) - land.sea; steep = math.hypot(land.at(x + 3, y) - land.at(x - 3, y), land.at(x, y + 3) - land.at(x, y - 3)) / 6; note = math.sin(x * .021) + math.cos(y * .026 + x * .007)
-        if steep > 1.1 or safari.contains(p) and rng.random() < .93: continue
+        if steep > 1.45 or safari.contains(p) and rng.random() < .93: continue
         if valley.contains(p): rng.random() < .3 and plant('dawn', x, y, rng.uniform(.7, 1.1), 7.5); continue
         if up < 9: rng.random() < .5 and plant('pine', x, y, rng.uniform(.6, 1), 6); continue
         dense = wood.contains(p) or steep > .24

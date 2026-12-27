@@ -43,7 +43,7 @@ def grand(park):
         k.face(q, 'orange' if round(a / .12) % 2 else 'yellow'); k.face([(u, v, w - .06) for u, v, w in q[::-1]], 'cream')
         if round(a / .12) % 4 == 0:
             for d in (r + 3.4, r + 6.2): c = P(a, d, 0); beam(k, c, (c[0], c[1], z + 3), .1, .1, 'ivory')
-    k.bake('campus-carousel-base')
+    park.building(x, y); k.bake('campus-carousel-base')      # the survey's roof outline is this ride
     p = platform(r).bake('spin-carousel'); p.location = x, y, z
     looks = [horse(*c).bake('horse-' + str(i)) for i, c in enumerate((('ivory', 'rose'), ('cream', 'royal'), ('giraffe-spot', 'gold'), ('grey-hide', 'wine')))]
     for d, n in ((10.2, 20), (8, 16), (5.8, 12)):
