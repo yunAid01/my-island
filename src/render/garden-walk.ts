@@ -14,6 +14,7 @@ import {batch,box,group,shape} from './toys.ts'
 import {lawnClumps,tuft} from './wild-grass.ts'
 import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
+import {squareSeats} from './island-wide/court.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
@@ -249,7 +250,8 @@ export function gardenWalk(scene:T.Scene){
  ])
  paving.name='garden-walk'
  paving.receiveShadow=true
- root.add(paving)
+ // Furniture must be ready with its baked shade on the very first frame.
+ root.add(paving,squareSeats())
  instances(root,'garden-coping',kerbGeometry(),stones)
  instances(root,'lawn-stones',kerbGeometry(),rocks)
  instances(root,'lawn-blooms',atelierGeometry('posy'),wild,true)
