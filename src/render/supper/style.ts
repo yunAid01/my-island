@@ -1,5 +1,20 @@
 export const supperCss=`
-#islandTale [data-island=supper],#islandTale .supper-link{grid-column:span 3;background:#f8dfbd;color:#833c2c}
+#islandTale [data-island=supper],#islandTale .supper-link{grid-column:span 2;background:#f8dfbd;color:#833c2c}
+#islandTale [data-island=chart]{grid-column:span 2;background:#233e61;color:#ffe4a2}
+#islandTale .supper .sea-chart{padding:18px 19px 15px;border-radius:18px;background:radial-gradient(ellipse at 95% 0%,#3a7580,transparent 65%),#233e61;color:#ffe0a0;position:relative;isolation:isolate;overflow:hidden;font-size:13px}
+#islandTale .supper .sea-chart.king{background:linear-gradient(125deg,#3c2c52,#873c45)}
+#islandTale .sea-chart:after,#islandTale .sea-chart:before{content:"";position:absolute;z-index:-1;right:-11px;top:-15px;width:134px;height:134px;border:1px solid #ffe5ac77;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 19px,#fff1ce44 20px,transparent 21px)}
+#islandTale .sea-chart:after{transform:rotate(18deg);background:#ffdf938c;clip-path:polygon(50% 2%,55% 45%,90% 50%,55% 55%,50% 98%,45% 55%,10% 50%,45% 45%)}
+#islandTale .supper .sea-chart h3{margin:5px 0 12px;color:#fffce9;max-width:85%;letter-spacing:-.04em}
+#islandTale .ticks{display:flex;gap:6px}
+#islandTale .ticks i{background:#101c323d;border:1px solid #fff6;width:14px;height:4px;border-radius:2px}
+#islandTale .ticks .lit{background:#ffda89}
+#islandTale .supper .last-sea{font-size:14px;padding-left:12px;color:#664925;border-left:3px solid #c99952;margin:14px 0}
+#islandTale .supper .honour{color:#843a25;display:block;margin:10px 0}
+#islandTale .supper .chart-action{display:block;text-align:left;background:#253f60;color:#fff3d7;width:100%;margin:7px 0;padding:12px 14px}
+#islandTale .chart-action:before{content:'✦';color:#ffda91;margin-right:10px}
+#islandTale .supper .chart-action:hover{background:#285971}
+@media(max-width:375px){#islandTale .supper .trail b{font-size:11px}#islandTale .supper .trail button{font-size:12px;padding:3px 6px}}
 #islandTale .supper-link{width:100%;margin:7px 0 1px}
 #islandTale.supper-open>:not(.heading,.supper),#islandTale.supper-open .totals,#islandTale .tabs[hidden]{display:none}
 #islandTale .supper{--ink:#1c645a;--rust:#91432c}

@@ -6,6 +6,7 @@ import type {Festival,taleStore} from '../tale-store.ts'
 import type {landmarkJournal} from '../landmark-journal.ts'
 import {supperJournal} from './journal.ts'
 import {supperCss} from './style.ts'
+import {renderChart} from './chart.ts'
 
 export function supperPanel(panel:HTMLDialogElement,active:()=>number,ctx:Festival,notes:ReturnType<typeof taleStore>,places:ReturnType<typeof landmarkJournal>){
  const journal=supperJournal(active),title=panel.querySelector('h2')!,original=title.textContent
@@ -48,16 +49,17 @@ export function supperPanel(panel:HTMLDialogElement,active:()=>number,ctx:Festiv
   }
   button((q?'관계도 · '+q.title:'여덟 번째 밥그릇')+'  ›',()=>open(q?.id),parent,'supper-link')
  }
- function open(id?:Region,atTree=false){
+ function open(id?:Region|'chart',atTree=false){
   const saved=journal.read(),s=state(),end=supperEnding(s)
-  const go=(page?:Region)=>open(page,atTree)
+  const go=(page?:Region|'chart')=>open(page,atTree)
   panel.classList.add('supper-open')
-  title.textContent='여덟 번째 밥그릇'
+  title.textContent=id==='chart'?'제0해역':'여덟 번째 밥그릇'
   root.replaceChildren()
   const trail=add('div','',root,'trail')
   button('‹ 수첩',reset,trail)
   if(id)button('관계도',()=>go(),trail)
-  add('b','차린 그릇 '+end.count+' / 8',trail)
+  if(id!=='chart')button('제0해역',()=>go('chart'),trail)
+  add('b',(id==='chart'?'섬 퀘스트 ':'차린 그릇 ')+end.count+' / 8',trail)
   function choose(zone:Region,options:string[]){
    const section=add('section')
    add('small','한 가지를 고르면 이 기기의 이야기에 남아요.',section)
@@ -73,7 +75,13 @@ export function supperPanel(panel:HTMLDialogElement,active:()=>number,ctx:Festiv
     section.scrollIntoView({block:'nearest'})
    },section,'supper-answer'))
   }
-  if(!id){
+  if(id==='chart'){
+   renderChart(root,s,go,choices=>{
+    if(ctx.profile?.locked()||!journal.save(saved,choices))return false
+    go('chart')
+    return true
+   })
+  }else if(!id){
    const dishes=add('div','',root,'dishes')
    for(let i=0;i<8;i++)add('i','',dishes,i<end.count?'filled':'')
    add('p',prologue)
@@ -100,6 +108,7 @@ export function supperPanel(panel:HTMLDialogElement,active:()=>number,ctx:Festiv
      add('summary','식탁에 둘러앉은 여덟 섬의 친구들',table)
      for(const line of end.scene.table)add('p',line,table)
      add('p',end.scene.lastLine)
+     button('제0해역으로  ›',()=>go('chart'),root,'primary')
     }else choose(id,end.options)
    }
   }else{
@@ -109,7 +118,7 @@ export function supperPanel(panel:HTMLDialogElement,active:()=>number,ctx:Festiv
    add('p',q.question)
    if(q.result){
     const row=card('✓ '+q.result.action,q.result.change,'letter')
-    add('small',q.result.reply.speaker.who+'의 새 대사 · 다시 만나서 ‘섬 이야기’ 듣기',row)
+    add('small',q.result.reply.speaker.who+'의 뒷이야기 · 다시 만나서 ‘섬 이야기’ 듣기',row)
    }
    if(q.letter)card('✉ '+q.letter.title,q.letter.text,'letter')
    for(const b of q.bonds){
