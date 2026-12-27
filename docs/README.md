@@ -30,6 +30,7 @@
 - [힐링 우선 생활 메커니즘 로드맵](design/cozy-life-roadmap.md)
 - [생활·꾸버랜드 확장 기획](design/life-feedback.md)
 - [꾸익역·미래도시 기능](design/city-journey.md)
+- [꾸익역에서 가는 세 섬](pilots/far-islands.md)
 - [복슬이 온라인 카드방 규칙](design/online-cards.md)
 - [꾸버랜드 충돌 및 지면 접촉 규칙](design/park-contact.md)
 - [겨울 생활 콘텐츠](design/winter.md)
@@ -37,6 +38,7 @@
 ## 실험 · 파일럿
 
 - [전망대 지붕 경량 메시 파일럿](pilots/garden-roof-native-pilot.md)
+- [단국대 죽전캠퍼스 맵 (작업 중)](pilots/dankook-campus.md)
 - [목재 재질 실험](pilots/wood-material-pilot.md)
 - [개인 월드 분리 파일럿(미배포)](pilots/world-isolation-pilot.md)
 - [4월드·5인 통합 검수 상태와 남은 운영 게이트(미배포)](pilots/account-integrated-readiness.md)

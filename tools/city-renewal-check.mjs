@@ -4,7 +4,7 @@ import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {payFare} from './travel-pass.mjs'
+import {payFare,pickLine} from './travel-pass.mjs'
 import {pinMenu} from './pinned-menu.mjs'
 import {cityRamps} from '../src/world/city-rides.ts'
 
@@ -33,11 +33,11 @@ try{
   await page.fill('#pass','qa-city');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]');await page.waitForSelector('#game:visible',{timeout:120000})
   await page.click('#graphicsQuality');await page.selectOption('#qualityMode',phone?'low':'standard');await page.keyboard.press('Escape')
   await page.keyboard.press('KeyM');await page.locator('[data-walk="station"]').click()
-  await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:150000})
+  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:150000})
   const miles=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')).miles),before=await miles()
   const shot=name=>page.screenshot({path:`.local-only/city-renewal-${name}-${width}.png`}),rest=ms=>page.waitForTimeout(ms)
   await rest(1500);await shot('station');console.log(width,'station',JSON.stringify(await page.evaluate(()=>window.review.stats())))
-  await page.click('#use');await page.waitForSelector('#fareTalk [data-fare-pay]',{timeout:60000});assert.match(await page.locator('#fareTalk').textContent(),/50/)
+  await page.click('#use');await pickLine(page,'city');await page.waitForSelector('#fareTalk [data-fare-pay]',{timeout:60000});assert.match(await page.locator('#fareTalk').textContent(),/50/)
   await payFare(page);await page.locator('[data-city-skip]').click();await page.waitForSelector('.city-play-tools:visible',{timeout:30000})
   assert.equal(await miles(),before-50)
   const act=async(id,key)=>phone?page.locator(`[data-city-${id}]`).tap({timeout:8000}):page.keyboard.press(key)
@@ -98,7 +98,7 @@ try{
   await page.click('[data-city-return]');await payFare(page);await page.click('[data-city-skip]');await page.waitForSelector('#futureCity',{state:'hidden',timeout:30000})
   assert.equal(await miles(),before-100)
   // Home again at the terminal's own door, by night this time.
-  await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:30000});assert.deepEqual(errors,[])
+  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:30000});assert.deepEqual(errors,[])
   await rest(1500);await shot('home');await page.close()
   console.log('PASS city renewal',width,height)
  }

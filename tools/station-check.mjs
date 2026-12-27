@@ -1,6 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
-import {payFare} from './travel-pass.mjs'
+import {payFare,pickLine} from './travel-pass.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -27,9 +27,14 @@ try{
   await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
   await page.waitForSelector('#game:visible',{timeout:120000})
   await page.click('#openIsleMap');await page.click('#isleMap [data-walk=station]')
-  await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:150000})
+  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
-  await page.click('#use');await page.screenshot({path:'.local-only/fare-'+width+'.png'});await payFare(page)
+  await page.click('#use');await page.waitForSelector('#stationChoice[open]')
+  assert.deepEqual(await page.locator('#stationChoice [data-line] b').allTextContents(),['단국섬','꾸버랜드','미래도시'])
+  assert(await page.locator('#stationChoice [data-line=dankook]').isEnabled())
+  await page.waitForTimeout(500);await page.screenshot({path:'.local-only/choice-'+width+'.png'})
+  await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'})
+  await page.click('#use');await pickLine(page,'city');await page.screenshot({path:'.local-only/fare-'+width+'.png'});await payFare(page)
   await page.waitForSelector('#futureCity output:has-text("미래도시행 열차")')
   await page.screenshot({path:'.local-only/train-'+width+'.png'})
   await page.waitForSelector('#futureCity output:has-text("미래도시 · 중앙역")',{timeout:90000})
@@ -37,9 +42,10 @@ try{
   await page.keyboard.down('ArrowUp');await page.waitForTimeout(600);await page.keyboard.up('ArrowUp')
   await page.click('[data-city-return]');await payFare(page)
   await page.waitForSelector('#futureCity',{state:'hidden',timeout:90000})
-  await page.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:30000})
+  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:30000})
+  await page.click('#use');await pickLine(page,'park');await page.waitForSelector('#funfair:visible',{timeout:90000});await page.screenshot({path:'.local-only/park-'+width+'.png'})
   assert.deepEqual(errors,[])
-  console.log('PASS '+width+' map auto-walk, station, departure, city, movement, return')
+  console.log('PASS '+width+' map auto-walk, station, departure, city, movement, return, park')
   await page.close()
  }
 }finally{await browser?.close();server.close()}
