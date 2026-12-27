@@ -56,10 +56,10 @@ const paper=`
 /* A round face with its name beneath: the art is what you recognise first. */
 #game #leftHUD #chatToggle,#game #hudTray button.stamp,#game .islandDock button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
- width:var(--sz);min-width:0;height:calc(var(--art) + 28px);padding:4px 0 5px;font-size:12px;line-height:1.15;color:var(--cocoa);
- background:var(--cream);box-shadow:var(--shade);border-radius:13px;white-space:nowrap;letter-spacing:-.055em
+ width:var(--sz);min-width:0;height:calc(var(--art) + 28px);padding:4px 0 5px;font-size:14px;line-height:1.15;color:var(--cocoa);
+ background:var(--cream);box-shadow:var(--shade);border-radius:13px;white-space:nowrap;letter-spacing:-.02em
 }
-#game #leftHUD #chatToggle{--sz:56px;--art:30px;font-size:11px}
+#game #leftHUD #chatToggle{--sz:56px;--art:30px;font-size:13px}
 #game #hudMore svg{width:var(--art);height:var(--art);display:block}
 #game>footer{right:var(--edge);bottom:max(30px,4vh,env(safe-area-inset-bottom));max-width:none;gap:11px;pointer-events:none}
 #game>footer :is(button,#hudTray){pointer-events:auto}
@@ -110,7 +110,7 @@ const paper=`
  #game.trayOpen #pad{z-index:3}
  #game #leftHUD{top:calc(var(--top) + 45px)}
  #game>header{gap:4px;max-width:58vw;padding:4px 11px 5px 8px}
- #game header #score{font-size:11px}
+ #game header #score{font-size:12px}
  #game header #place{font-size:14px}
  #game header .stamp:before{--art:22px}
  #game #note{bottom:34%;max-width:84%;font-size:13px;padding:8px 14px}

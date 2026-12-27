@@ -93,7 +93,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 /* Playground and outings share the same sheet. */
 #playMenu#playMenu{padding:16px 22px 20px;width:min(504px,94vw);overscroll-behavior:contain}
 #playMenu#playMenu section{display:flex;flex-wrap:wrap;justify-content:center;margin:0;gap:2px 0}
-#playMenu#playMenu section button:nth-child(n){width:33.33%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 6px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.055em;background:none;color:${ink};border:0;box-shadow:none}
+#playMenu#playMenu section button:nth-child(n){width:33.33%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 6px;font-size:16px;line-height:1.25;word-break:keep-all;letter-spacing:-.015em;background:none;color:${ink};border:0;box-shadow:none}
 #playMenu#playMenu section button[hidden]{display:none}
 #playMenu#playMenu section svg{width:45px;height:45px;filter:drop-shadow(0 2px 0 #a2713b24)}
 #playMenu#playMenu :is(#hideInvite,#emoteEntry):nth-child(n){flex-direction:row;width:50%;gap:5px}
@@ -101,12 +101,12 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #playMenu #emoteEntry:before{--at:${photoAt('face')}}
 #playMenu#playMenu .outings:not(:has(button:not([hidden]))){display:none}
 #playMenu#playMenu .outings{border-top:2px dotted #dfcfa5;padding-top:8px;margin-top:8px}
-#playMenu#playMenu .outings button:nth-child(n){width:20%;font-size:13px}
+#playMenu#playMenu .outings button:nth-child(n){width:20%;font-size:14px}
 #playMenu#playMenu section button:nth-child(n):is(:hover,:focus-visible,:active){background:var(--brush);outline-color:#21836f}
 @media(max-width:465px){
  #playMenu#playMenu{padding:12px 14px 18px}
  #playMenu#playMenu .outings button:nth-child(n){width:33.33%}
- #playMenu#playMenu section button:nth-child(n){font-size:13px}
+ #playMenu#playMenu section button:nth-child(n){font-size:15px}
 }
 @media(max-height:560px) and (min-width:600px){
  #playMenu#playMenu{width:min(720px,94vw)}

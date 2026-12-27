@@ -34,7 +34,7 @@ export const toolMenuStyle=shopIconLook+`
 #studio .toolTiles span{display:grid;place-items:center;width:84px;height:84px;margin-bottom:5px;border-radius:50%;background:#f7ecd0;transition:background-color .14s}
 #studio .toolTiles svg{width:66px;height:66px;transition:transform .16s}
 #studio#studio .toolTiles b{color:#5d4233;font-size:16px;line-height:1.3;letter-spacing:-.04em}
-#studio#studio .toolTiles small{font-size:12px;line-height:1.3;color:#8a6f55;letter-spacing:-.04em}
+#studio#studio .toolTiles small{font-size:13px;line-height:1.3;color:#785e46;letter-spacing:-.02em}
 #studio#studio .toolTiles button:is(:hover,:focus-visible) span{background-color:#ffd66b}
 #studio .toolTiles button:is(:hover,:focus-visible) svg{transform:translateY(-3px) scale(1.07)}
 #studio#studio .toolTiles button:active{translate:0 2px}

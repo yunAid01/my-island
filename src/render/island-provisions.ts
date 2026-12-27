@@ -149,7 +149,7 @@ export function provisions(ctx:Shop){
  function attach(host:HTMLElement){
   const entry=document.createElement('button')
   entry.id='suppliesBtn'
-  entry.innerHTML=menuPhoto('worm')+'미끼 · 낚시 장비 · 간식'
+  entry.innerHTML=menuPhoto('worm')+'준비물 가게';entry.setAttribute('aria-label','준비물 가게 · 미끼, 낚시 장비, 간식')
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.prepend(entry)
  }

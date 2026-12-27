@@ -4,7 +4,7 @@ import {once} from 'node:events'
 import {mkdir} from 'node:fs/promises'
 import {browserFixture,enterIsland} from './browser-check/fixture.mjs'
 
-const out='.local-only/kkutendo-jua'
+const out='.local-only/kkutendo-final'
 await mkdir(out,{recursive:true})
 const fixture=browserFixture(0)
 await once(fixture.server,'listening')
@@ -43,6 +43,7 @@ try{
   await page.keyboard.press('Escape')
   await press('#satchel')
   await snap('bag','#fishBook')
+  assert.ok(await page.locator('.pocketGrid').evaluate(grid=>grid.clientHeight<290))
   assert.ok((await page.locator('.pocketBar').boundingBox()).height<=52)
   await page.selectOption('#fishBook .supplyGroups','all')
   await page.waitForSelector('[data-item=pumpkin]')
