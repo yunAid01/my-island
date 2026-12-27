@@ -1,3 +1,4 @@
+import {chatLabel,chatNotice} from './chat-notice.ts'
 import {worldNames} from "./island-storage.ts"
 import * as T from 'three'
 import {chatShortcut,chatText,historyLimit,chatExpired,type Chat} from '../world/chat.ts'
@@ -65,12 +66,12 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  parkToggle.setAttribute('aria-haspopup','dialog')
  parkToggle.textContent='대화 · C'
  parkToggle.onclick=open
+ const notice=chatNotice(sceneToggle,open)
  function syncLabels(){
-  toggle.textContent=unread?'대화 '+unread:'대화'
-  const caption=unread?'대화 '+unread:'대화 · C'
-  parkToggle.textContent=caption
+  if(!unread)notice.clear()
+  chatLabel(toggle,unread);chatLabel(parkToggle,unread)
   const city=document.querySelector<HTMLButtonElement>('#futureCity [data-city-chat]')
-  if(city){city.textContent=caption;city.title=toggle.title;city.setAttribute('aria-haspopup','dialog');city.setAttribute('aria-keyshortcuts','C / Enter')}
+  if(city){chatLabel(city,unread);city.title=toggle.title;city.setAttribute('aria-haspopup','dialog');city.setAttribute('aria-keyshortcuts','C / Enter')}
  }
  // Register before the amusement controls so a chat shortcut never starts a ride.
  function shortcut(e:KeyboardEvent){
@@ -132,14 +133,17 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
    const first=log.firstElementChild as HTMLElement
    seen.delete(first.dataset.key!)
    if(first.classList.contains('mine'))pending.delete(first.dataset.id!)
+   if(first.dataset.unread==='1')unread--
    first.remove()
   }
   log.scrollTop=log.scrollHeight
-  if(!panel.open&&!local){unread=Math.min(unread+1,historyLimit);syncLabels()}
+  if(!panel.open&&!local){unread++;syncLabels();notice.show(names[m.role]!,m.text)}
   const b=balloons[m.role]
   if(!b)return
   b.line.textContent=m.text
-  b.until=performance.now()+Math.min(12000,5200+m.text.length*90)
+  // The closed log already shows this incoming line in the tappable preview.
+  b.until=local||panel.open?performance.now()+Math.min(12000,5200+m.text.length*90):0
+  if(!b.until)b.node.hidden=true
  }
  live?.listen(m=>add(m),id=>{
   const status=pending.get(id)

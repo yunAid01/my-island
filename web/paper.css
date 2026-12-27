@@ -22,3 +22,16 @@ select:focus-visible{outline:3px solid #d6863c;outline-offset:1px}
  select:not([multiple]) option::checkmark{content:'';width:7px;height:12px;margin:0 4px 3px 0;border:solid #24836c;border-width:0 3px 3px 0;transform:rotate(42deg)}
  select:not([multiple]) option:disabled{opacity:.48}
 }
+
+/* Short incoming messages never take focus or resize the command tray. */
+#game #leftHUD #chatToggle{position:relative;inset:auto;overflow:visible}
+.unreadCount{display:inline-grid;place-items:center;min-width:23px;height:23px;border-radius:13px;background:#c74636;color:white;box-shadow:0 0 0 2px #fffaea;font-size:14px;line-height:1}
+#chatToggle .unreadCount{position:absolute;right:-6px;top:-6px}
+#chatNotice{position:fixed;z-index:120;text-align:left;border:0;padding:8px 14px 10px;border-radius:20px 20px 20px 6px;background:#fffaea;color:#563c2c;box-shadow:0 3px #d8c096,0 6px 16px #31160e39;line-height:1.26;cursor:pointer}
+#chatNotice strong{display:inline-block;font-size:14px;background:var(--brush);color:#166758;padding:0 3px}
+#chatNotice span{display:block;font-size:16px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#chatNotice:focus-visible{outline:3px solid #e1a339}
+@media(prefers-reduced-motion:no-preference){
+ .unreadCount,#chatNotice{animation:letterIn .27s cubic-bezier(.24,1.55,.6,1)}
+ @keyframes letterIn{from{scale:.85;translate:0 4px;opacity:0}}
+}
