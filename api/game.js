@@ -8,6 +8,7 @@ import {previewResourcesEnabled} from '../server/resource-flags.js'
 import {isPilotWorld} from '../server/world-membership.js'
 import {issueProfile} from '../server/profile-token.js'
 import {guestPassword,invite,issueHost,issueVisitor} from '../server/guest-ticket.js'
+import {issueVisit} from '../server/visit-ticket.js'
 import {timingSafeEqual,createHash,createHmac} from 'node:crypto'
 const digest=value=>createHash('sha256').update(value).digest()
 
@@ -61,6 +62,7 @@ export default async function game(req,res){
  code??=await readFile(process.cwd()+'/private/game.txt')
  res.setHeader('Content-Type','text/plain; charset=utf-8')
  res.setHeader('Vary','Accept-Encoding')
+ const visit=issueVisit();if(visit)res.setHeader('X-Island-Visit',visit)
  const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
  res.setHeader('X-Island-Room',channel('outing-v2'))
  if(huntPreviewEnabled()&&(guest||owner))res.setHeader('X-Island-Hunt','1')

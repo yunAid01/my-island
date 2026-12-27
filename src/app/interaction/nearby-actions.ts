@@ -68,7 +68,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))
   }}:undefined
-  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'미래도시행 열차 타기':'공사 안내 보기',run:rideCity}:undefined
+  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'꾸익역 열차 타기':'공사 안내 보기',run:rideCity}:undefined
   const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
   const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
   const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined

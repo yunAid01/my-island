@@ -1,5 +1,6 @@
 // Shared steps for browser checks: buy tickets the way a player does.
 export const payFare=page=>page.click('#fareTalk [data-fare-pay]',{timeout:60000})
+export const pickLine=(page,id)=>page.click(`#stationChoice [data-line=${id}]`,{timeout:60000})
 export async function buyParkPass(page){
  await page.click('#funfair .act')
  // A second visitor lands beside the guide, who points the way to the window.
