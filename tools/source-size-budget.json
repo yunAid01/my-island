@@ -36,7 +36,6 @@
     "src/render/fair-table.ts": 195,
     "src/render/farming/crops.ts": 289,
     "src/render/farming/farm-site.ts": 161,
-    "src/render/farming/orchard-view.ts": 177,
     "src/render/fishing/angling/angling.ts": 290,
     "src/render/fishing/angling/fishing.ts": 311,
     "src/render/fishing/aquarium/aquarium-decor.ts": 228,

@@ -5,73 +5,10 @@ import {farmContact} from '../../world/farming/farm-motion.ts'
 import {group,shape,oval,box,batch} from '../toys.ts'
 import {treeFall} from '../settlement-view.ts'
 
-const bough=new T.CylinderGeometry(.56,1,1,9)
-export const orchardDuration=3.3
-const crown=new T.IcosahedronGeometry(1,1)
-const bed=new T.CylinderGeometry(.91,1,1,14)
-const up=new T.Vector3(0,1,0)
-type Point=[number,number,number]
-function branch(parent:T.Group,start:Point,end:Point,r:number){
- const a=new T.Vector3(...start),b=new T.Vector3(...end)
- const d=b.clone().sub(a)
- const m=shape(parent,bough,0x955030,0,0,0,r,d.length(),r)
- m.position.lerpVectors(a,b,.5)
- m.quaternion.setFromUnitVectors(up,d.normalize())
-}
+import {sapling} from './fruit-tree.ts'
 
-// Apple leaders grow upright, citrus fans out close to the ground and
-// peaches fork into a vase with an open centre.
-type Crown=[number,number,number,number,number]
-const crowns:Crown[][]=[
- [[-.03,3.62,0,1.38,1.35],[-1,2.7,.1,1.03,.99],[.94,2.88,.1,1.19,1],[0,2.9,.81,1,.96]],
- [[-.3,2.9,-.31,1.52,1.04],[-1.14,2.2,.1,1,.86],[1,2.31,-.03,1.28,.95],[0,2.17,.82,1.26,.77]],
- [[-1.13,3.8,-.09,.93,1.12],[.94,3.48,-.26,1.24,1.27],[-.9,2.91,.57,1.12,.77],[.66,2.72,.83,.98,.84]]
-]
-const colors=[[0x87be40,0x579c3c],[0x51a95a,0x34834e],[0xb1c750,0x79ae50]]
-function sapling(kind:number){
- const trunk=new T.Group(),fruit=new T.Group()
- const height=kind===1?1.37:1.93
- branch(trunk,[0,0,0],[.12,height,0],.43)
- for(let i=0;i<5;i++){
-  const a=i*Math.PI*2/5
-  branch(trunk,[0,.49,0],[.74*Math.cos(a),.02,.74*Math.sin(a)],.25)
- }
- for(const [i,[x,y,z,w,h]] of crowns[kind]!.entries()){
-  const joint:Point=[x*.76,y*.74,z*.76]
-  branch(trunk,[.09,height*.61,0],joint,.21)
-  branch(trunk,joint,[x,y,z],.14)
-  shape(trunk,crown,colors[kind]![i%2]!,x,y,z,w,h,w*.91).rotation.y=i*1.3
-  for(const sign of [-1,1]){
-   const side=i%2?-1:1
-   const leaf=shape(trunk,crown,colors[kind]![1-i%2]!,x+side*w*(.27+sign*.13),y+h*(.68-sign*.13),z+w*.57,w*.19,h*.095,w*.08)
-   leaf.rotation.set(-.44,side*.3,side*.68)
-  }
-  if(kind===2){
-   const bud=group(trunk,x,y+h*.5,z+w*.78)
-   for(let k=0;k<5;k++){
-    const a=k*2*Math.PI/5
-    shape(bud,crown,0xffd3d5,Math.cos(a)*.11,Math.sin(a)*.11,0,.094,.094,.082)
-   }
-   shape(bud,crown,0xffbf40,0,0,.054,.08,.08,.06)
-  }
-  for(let j=0;j<2;j++){
-   const a=(x<0?-1:1)*(j?.19:1.27)
-   const at=group(fruit,x+w*.94*Math.sin(a),y+h*(j?.21:-.28),z+w*.83*Math.cos(a))
-   if(kind===1)oval(at,0xff9719,0,0,0,.258,.207,.258)
-   else{
-    for(const sign of [-1,1]){
-     const cheek=kind===2?0xff9778:0xe7392d
-     oval(at,cheek,sign*.095,0,0,.196,kind===2?.292:.245,.25).rotation.z=sign*(kind===2?.24:-.18)
-    }
-   }
-   shape(at,bough,0x74401d,.018,.258,0,.037,.208,.037).rotation.z=-.25
-   shape(at,crown,0x2a7931,-.101,.319,0,.18,.069,.091).rotation.z=-.46
-  }
- }
- batch(trunk)
- batch(fruit)
- return {trunk,fruit}
-}
+export const orchardDuration=3.3
+const bed=new T.CylinderGeometry(.91,1,1,14)
 
 function soil(root:T.Group){
  const south=group(root),north=group(root)
