@@ -28,7 +28,7 @@ test('invalid saves, special scenes, ocean, buildings and volcanic craters are n
   {zone:'room'},{zone:'travel'},{zone:'unknown'},{zone:'__proto__'},
   {seed:1},{zone:'ice',seed:-1},{zone:'deep',seed:100},{zone:'moon',seed:.5},
   {x:'0'},{x:NaN},{z:Infinity},{yaw:-Infinity},{yaw:1e20},{x:220},{z:-220},
-  {x:200,z:200},{x:136,z:63.6},{zone:'lava',x:0,z:-2*span}
+  {x:200,z:200},{x:147,z:93.6},{zone:'lava',x:0,z:-2*span}
  ])assert.equal(readSpot({...home,...change}),null)
 })
 
