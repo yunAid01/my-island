@@ -10,6 +10,7 @@ const publicWorlds=Object.freeze([
 ].map(Object.freeze))
 const failure=(status,error,extra={})=>({status,data:{ok:false,error,...extra}})
 const unavailable=()=>failure(503,'계정 입장이 아직 준비되지 않았어요.')
+const loginFailure=(reason='login-unavailable')=>{reportAccountPreview(reason);return unavailable()}
 const denied=()=>failure(401,'아이디·월드 또는 암호를 다시 확인해 주세요.')
 const busy=()=>failure(409,'이미 접속 중이거나 세션이 종료되었어요.')
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
@@ -23,29 +24,37 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
  async function login(body,ip){
   if(!exact(body,['op','worldId','loginId','password'])||body.op!=='account-login'||!Object.hasOwn(accountWorldCapacity,body.worldId)||
    typeof body.loginId!=='string'||!(/^[a-z0-9_-]{1,24}$/).test(body.loginId)||!validAccountPassword(body.password))return denied()
-  if(typeof ip!=='string'||isIP(ip)===0)return unavailable()
+  if(ip==null)return loginFailure('login-ip-missing')
+  if(Array.isArray(ip)||typeof ip==='string'&&ip.includes(','))return loginFailure('login-ip-multiple')
+  // isIP also accepts IPv6 scope identifiers. The proxy must send one bare address.
+  if(typeof ip!=='string'||ip.includes('%')||isIP(ip)===0)return loginFailure('login-ip-invalid')
+  let attempted=false
   try{
-   if(!await ready())return unavailable()
+   if(!await ready())return loginFailure('login-readiness-closed')
    const attempt=await rpc('login_attempt',{p_login:body.loginId,p_client_hash:clientHash(ip)})
+   attempted=true
    if(attempt?.allowed===false&&Number.isInteger(attempt.retryAfter)&&attempt.retryAfter>=1&&attempt.retryAfter<=300)
     return failure(429,'잠시 후 다시 시도해 주세요.',{retryAfter:attempt.retryAfter})
-   if(attempt?.allowed!==true)return unavailable()
+   if(attempt?.allowed!==true)return loginFailure('login-attempt-invalid')
    if(!await accountPasswordMatches(body.password,attempt.salt,attempt.hash)||!accountUuid(attempt.accountId))return denied()
    const nonce=randomUUID()
    let issued
    try{issued=await rpc('session',{p_account:attempt.accountId,p_world:body.worldId,p_nonce:nonce})}
-   catch(e){return e instanceof AccountRpcError&&e.kind==='denied'?denied():unavailable()}
+   catch(e){return e instanceof AccountRpcError&&e.kind==='denied'?denied():loginFailure()}
    const role=issued?.seat,expires=Math.min(Date.parse(issued?.expires),clock()+15*60_000)
-   if(issued?.world!==body.worldId||!validAccountSeat(body.worldId,role)||!Number.isSafeInteger(expires))return unavailable()
+   if(issued?.world!==body.worldId||!validAccountSeat(body.worldId,role)||!Number.isSafeInteger(expires))return loginFailure()
    const lease=await rpc('lease',{p_nonce:nonce,p_operation:'claim'})
    if(lease?.ok===false)return busy()
    if(lease?.ok!==true||lease.world!==body.worldId||lease.seat!==role||!Number.isSafeInteger(lease.generation)||lease.generation<1){
-    await rpc('lease',{p_nonce:nonce,p_operation:'release'}).catch(()=>{});return unavailable()
+    await rpc('lease',{p_nonce:nonce,p_operation:'release'}).catch(()=>{});return loginFailure()
    }
    const token=issueAccountPreview(config,{accountId:attempt.accountId,worldId:body.worldId,role,nonce,expires,generation:lease.generation},clock())
-   if(!token){await rpc('lease',{p_nonce:nonce,p_operation:'release'}).catch(()=>{});return unavailable()}
+   if(!token){await rpc('lease',{p_nonce:nonce,p_operation:'release'}).catch(()=>{});return loginFailure()}
    return {status:200,data:{ok:true,token,worldId:body.worldId,role,expires,generation:lease.generation,gameReady:false}}
-  }catch{return unavailable()}
+  }catch(e){
+   // The POST transport has already classified readiness and attempt failures.
+   return !attempted&&e instanceof AccountRpcError?unavailable():loginFailure()
+  }
  }
  async function session(body,header){
   if(!exact(body,['op'])||!['account-renew','account-release'].includes(body.op))return failure(400,'잘못된 요청이에요.')
@@ -74,11 +83,14 @@ export async function accountPreviewStatus(){
  return config?accountPreview(config).status():null
 }
 export async function accountPreviewRequest(req,body){
- const config=accountPreviewConfig()
+ const login=body.op==='account-login'
+ const config=accountPreviewConfig(process.env,login)
  if(!config)return unavailable()
  if(body.op==='account-realtime')return accountRealtimePreview(config,accountPreviewRpc(config),body,req.headers?.authorization)
- const adapter=accountPreview(config)
+ if(!login)return accountPreview(config).session(body,req.headers?.authorization)
+ reportAccountPreview('login-post')
  // Vercel's own forwarded IP only, never x-forwarded-for or a client field.
  // The preview environment must explicitly acknowledge this proxy boundary.
- return body.op==='account-login'?adapter.login(body,req.headers?.['x-vercel-forwarded-for']):adapter.session(body,req.headers?.authorization)
+ const ip=req.headers&&Object.hasOwn(req.headers,'x-vercel-forwarded-for')?req.headers['x-vercel-forwarded-for']:undefined
+ return accountPreview(config,accountPreviewRpc(config,fetch,'login')).login(body,ip)
 }
