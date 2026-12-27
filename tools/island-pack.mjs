@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {basename} from 'node:path'
+import {basename,resolve} from 'node:path'
 import {brotliCompressSync,constants} from 'node:zlib'
 
 // A preview is rebuilt for every candidate. Keep maximum compression for the
@@ -20,8 +20,14 @@ export function packIsland(files){
  return files.map(({name,part,text})=>mark+part+' '+name+'\n'+text).join('')
 }
 export async function buildIsland(entry='src/main.ts'){
+ // Explicit localhost-only development build. Hosted preview/production
+ // cannot substitute the prototype, even if an environment variable is set.
+ const campus=entry==='src/main.ts'&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.ISLAND_CAMPUS_LOCAL_PILOT==='1'
+ const plugins=campus?[{name:'local-campus-visit',setup(b){
+  b.onResolve({filter:/^\.\/app\/city-visit\.ts$/},args=>({path:resolve(args.resolveDir,'app/city-visit-campus.ts')}))
+ }}]:[]
  const {outputFiles,metafile}=await build({entryPoints:[entry],bundle:true,splitting:true,format:'esm',minify:true,charset:'utf8',
-  outdir:'private/pack',write:false,metafile:true})
+  outdir:'private/pack',write:false,metafile:true,plugins})
  const outputs=new Map(Object.entries(metafile.outputs).map(([path,o])=>[basename(path),o]))
  const text=new Map(outputFiles.map(f=>[basename(f.path),f.text]))
  const main=[...outputs].find(([,o])=>o.entryPoint===entry)[0]

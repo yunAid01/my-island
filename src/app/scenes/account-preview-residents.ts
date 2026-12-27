@@ -1,12 +1,19 @@
 import type * as T from 'three'
 import type {Lease} from '../network/world-presence-client.ts'
-import {validatedWorldRoster,worldHousePlan,worldResidentVisible} from '../../world/residents/club/world-roster.ts'
+import {validatedWorldRoster,worldHousePlan,worldResidentVisible,canRunDkrc} from '../../world/residents/club/world-roster.ts'
+import {accountPresentationRoster} from '../../world/residents/club/account-presentation-roster.ts'
 import {lanes,walkAt} from '../../world/residents/life/neighbor-walk.ts'
 import {clubModel} from '../../render/residents/club/model.ts'
 import {heroModel} from '../../render/residents/couple/couple.ts'
 import {sisterModel} from '../../render/residents/sister/model.ts'
 import {sister} from '../../world/residents/sister/day.ts'
 import {neighborModel} from '../../render/residents/visual/neighbor-model.ts'
+import {clubGroupRun,runners} from '../../world/residents/club/group-run.ts'
+import {clubStay} from '../../world/residents/club/days.ts'
+import {walkingGround} from '../../world/journey.ts'
+import {runningJacket} from '../../render/residents/club/running-jacket.ts'
+import {runningFlag} from '../../render/residents/club/running-flag.ts'
+import {runningShades} from '../../render/residents/club/wear.ts'
 import {mainLook} from '../../world/residents/roster/neighbors.ts'
 
 // No legacy resident controller, storage, wardrobe writes or interactions.
@@ -22,9 +29,9 @@ const rigFor=(scene:T.Object3D,id:string)=>{
 }
 export function accountPreviewResidents(scene:T.Object3D,initial:Lease){
  const actors=new Map<string,ReturnType<typeof rigFor>>()
- let plan:ReturnType<typeof worldHousePlan>,visible=new Set<string>(),expiry=0
+ let plan:ReturnType<typeof worldHousePlan>,visible=new Set<string>(),expiry=0,run=false
  function clear(){
-  expiry=0;plan=undefined;visible.clear()
+  expiry=0;plan=undefined;visible.clear();run=false
   for(const actor of actors.values())actor.root.visible=false
  }
  // Caller must supply a trusted provider roster AND its current lease and
@@ -37,20 +44,32 @@ export function accountPreviewResidents(scene:T.Object3D,initial:Lease){
   plan=worldHousePlan(roster)
   if(!plan)return false
   visible=new Set(plan.filter(p=>worldResidentVisible(p.ownerAccountId,roster)).map(p=>p.ownerAccountId))
-  expiry=until
+  run=canRunDkrc(roster);expiry=until
   return true
  }
- function draw(t:number,now=Date.now()){
+ function draw(t:number,now=Date.now(),renderedRoles:readonly number[]=[]){
   if(!plan||!Number.isFinite(t)||!Number.isFinite(now)||now>=expiry){clear();return}
+  const group=run&&!plan.some(p=>runners.some(id=>id===p.ownerAccountId)&&renderedRoles.includes(p.admissionRole))
   for(const p of plan){
    const id=p.ownerAccountId
-   if(!visible.has(id))continue
+   if(!visible.has(id)||renderedRoles.includes(p.admissionRole)){const actor=actors.get(id);if(actor)actor.root.visible=false;continue}
    let actor=actors.get(id)
    if(!actor){actor=rigFor(scene,id);actor.root.name='account-understudy-'+id;actors.set(id,actor)}
-   const {x,y,z,yaw,speed}=walkAt(lanes[p.lot]!,t)
-   actor.root.position.set(x,y,z);actor.root.rotation.y=yaw;actor.root.visible=true
-   actor.animate(t,speed,false,false)
+   const runner=runners.find(r=>r===id)
+   const routine=group&&runner?clubGroupRun(runner,now/1000,clubStay*3):undefined
+   const at=routine?{...routine,y:walkingGround('home',0,routine.x,routine.z)}:walkAt(lanes[p.lot]!,now/1000)
+   if(at.y===null){actor.root.visible=false;continue}
+   actor.root.position.set(at.x,at.y,at.z);actor.root.rotation.y=at.yaw;actor.root.visible=true
+   actor.animate(t,at.speed,false,false)
+   if(runner){const running=routine?.groupRun==='run';runningJacket(actor,runner,running)
+    if(runner==='beomjin'){runningFlag(actor,t,running,at.speed);runningShades(actor.head,running)}
+   }
   }
  }
- return {setRoster,draw,clear,actors}
+ function setSeatSnapshot(snapshot:unknown,lease:Lease,now=Date.now()){
+  const result=accountPresentationRoster(snapshot,lease,now)
+  if(!result){clear();return false}
+  return setRoster(result.roster,lease,result.until,now)
+ }
+ return {setRoster,setSeatSnapshot,draw,clear,actors,plan:()=>plan,group:()=>run}
 }

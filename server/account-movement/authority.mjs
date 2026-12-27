@@ -70,14 +70,14 @@ export function accountMovementAuthority({verify,rpc,validateProfile,clock=Date.
   }catch(e){return e?.kind==='denied'?fail(403,'lease'):fail(503,'storage')}
   finally{busy.delete(a.accountId)}
  }
- // Only the account hunt adapter can call this after its own active lease
- // and profile checks. No HTTP endpoint returns a "trusted pose" token.
- function position(a,now){
+ // Only account domain adapters call these scoped position functions after
+ // their own active lease/profile checks. No HTTP trusted pose token.
+ function trustedPosition(a,now,home){
   const s=sessions.get(a.accountId)
   if(!enabled()||!permitted(a,now)||!same(s?.a,a)||busy.has(a.accountId)||now<s.lastAt)return null
   view(s,now)
-  if(s.trip||s.p.region==='home'||now-s.lastAt>fresh)return null
+  if(s.trip||(s.p.region==='home')!==home||now-s.lastAt>fresh)return null
   return {...s.p,worldId:a.worldId,accountId:a.accountId,role:a.role,nonce:a.nonce,generation:a.generation,tool:s.tool,at:s.lastAt,mode:'field'}
  }
- return {handle,position}
+ return {handle,position:(a,now)=>trustedPosition(a,now,false),farmPosition:(a,now)=>trustedPosition(a,now,true)}
 }

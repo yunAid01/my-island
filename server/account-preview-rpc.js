@@ -2,7 +2,7 @@ import {accountRealtimeKey} from './account-realtime-config.js'
 // Separate account preview is opt-in and cannot use the legacy project. No
 // host or privileged key is ever taken from an HTTP request.
 const legacyHost='ohluxikhsosbldkoneft.supabase.co'
-const rpcNames=new Set(['login_attempt','readiness','session','lease','read','commit','rt_grant'])
+const rpcNames=new Set(['login_attempt','readiness','session','lease','read','commit','rt_grant','peers'])
 // Fixed reason codes only: never include values, keys, URL, RPC bodies or tokens.
 function configIssue(env){
  if(env.VERCEL_ENV!=='preview'||env.VERCEL!=='1')return 'not-preview'
@@ -35,7 +35,7 @@ export class AccountRpcError extends Error {
 export function accountPreviewRpc(config,request=fetch){
  if(!config||config.mode!=='preview'||typeof config.origin!=='string'||!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(config.origin)||config.origin==='https://'+legacyHost||!/^sb_secret_[\w-]{24,200}$/.test(config.serviceKey??'')||process.env.VERCEL_ENV==='production')throw new AccountRpcError()
  return async (name,args={})=>{
-  if(!rpcNames.has(name)||process.env.VERCEL_ENV==='production'||name==='rt_grant'&&!accountRealtimeKey(config))throw new AccountRpcError()
+  if(!rpcNames.has(name)||process.env.VERCEL_ENV==='production'||name==='rt_grant'&&!accountRealtimeKey(config)||name==='peers'&&(process.env.VERCEL_ENV!=='preview'||process.env.ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT!=='1'||process.env.ISLAND_ACCOUNT_CHECKPOINT_PILOT!=='1'))throw new AccountRpcError()
   let response
   try{response=await request(config.origin+'/rest/v1/rpc/island_account_'+name+'_draft',{
    method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000),

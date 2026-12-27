@@ -17,6 +17,7 @@ import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
 import {fairTable} from './render/fair-table.ts'
 import {cityVisit} from './app/city-visit.ts'
+import {stationActions} from './app/station-actions.ts'
 import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
 import {travelMenu} from './render/travel-menu.ts'
 import {fishMarketBlocked} from './world/fish-market.ts'
@@ -386,16 +387,10 @@ const fair=themePark({petVisitors:()=>travelPetVisitors({role:seatRole(active),.
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
 const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next=>hairs.cut(active,next)},sellReturn:go=>fares.offer('city','home',()=>{fares.collect('city','home');go()}),petVisitors:()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId),role:()=>live?role:active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('꾸익역에 도착했어!')},notice)
-function rideCity(){city.use(trip=>{
- if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||fair.open()||city.open()||walks.busy()||studio.working()||angler.busy()||room.inside())return
- reset()
- fares.offer('home','city',()=>{
-  rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear()
-  captureSpot() // store the valid home platform before a transient journey
-  fares.collect('home','city')
-  trip.enter()
- })
-})}
+const {rideCityDirect,rideCity}=stationActions({city,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
+ extrasReady:()=>!boats.inside()&&!flume.busy()&&!gearShop.inside(),position:()=>players[active].root.position,reset,
+ offerCity:go=>fares.offer('home','city',go),collectCity:()=>{fares.collect('home','city')},
+ prepare:()=>{rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear();captureSpot()}})
 const stationTrip=document.createElement('button')
 stationTrip.id='cityTrain'
 stationTrip.textContent=canBoardCity()?'꾸익역 · 미래도시 열차':'🚧 꾸익역 · 공사 중'
@@ -432,7 +427,7 @@ const roster=live?crew(live,role,hostToken,reset,peer=>{
  const destination=travelDestination(peer)
  if(destination==='city'){
   if(!canBoardCity()){notice(stationClosedMessage);return}
-  walk(stationDoor.x,stationDoor.z,rideCity)
+  walk(stationDoor.x,stationDoor.z,rideCityDirect)
   return
  }
  if(destination==='park'){sailToPark();return}

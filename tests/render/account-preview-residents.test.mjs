@@ -4,6 +4,8 @@ import * as T from 'three'
 import {accountPreviewResidents} from '../../src/app/scenes/account-preview-residents.ts'
 import {lanes,walkAt} from '../../src/world/residents/life/neighbor-walk.ts'
 import {excursionPass} from '../../src/world/residents/life/resident-ground.ts'
+import {groupRunTiming} from '../../src/world/residents/club/group-run.ts'
+import {clubStay} from '../../src/world/residents/club/days.ts'
 import {residentCanRest} from '../../src/world/residents/life/resident-rail.ts'
 
 const ids=['jiwon','yejin','taeyoung','beomjin','seoyeon']
@@ -15,7 +17,7 @@ test('member understudy uses canonical identity and physical lot, not admission 
  view.draw(1,10);assert.deepEqual(current(view),[])
  assert.equal(view.setRoster(roster([0,2,3]),lease,100,10),true)
  view.draw(1,10);assert.deepEqual(current(view),['seoyeon','yejin'])
- const actor=view.actors.get('seoyeon'),uuid=actor.root.uuid,p=walkAt(lanes[2],1)
+ const actor=view.actors.get('seoyeon'),uuid=actor.root.uuid,p=walkAt(lanes[2],.01)
  assert.deepEqual(actor.root.position.toArray(),[p.x,p.y,p.z])
  assert.equal(view.setRoster(roster([0,2,3,4]),lease,100,20),true)
  view.draw(2,20);assert.deepEqual(current(view),['yejin'])
@@ -47,4 +49,23 @@ test('the other three worlds never borrow DKRC or legacy guest seat identities',
   assert.equal(view.setRoster({...membership,activeRoles:accounts.map((_,role)=>role)},claim,50,5),true)
   view.draw(2,5);assert.deepEqual(current(view),[])
  }
+})
+
+test('DKRC group only runs with three offline runner members and no rendered peer duplicate',()=>{
+ const claim={...lease,role:1,until:1000000}
+ const view=accountPreviewResidents(new T.Scene(),claim)
+ assert.equal(view.setRoster(roster([1]),claim,999000,10),true)
+ assert.equal(view.group(),true)
+ view.draw(1,10,[1,4]);assert.ok(!current(view).includes('seoyeon'))
+ assert.equal(view.setRoster(roster([1,4]),claim,999000,20),true)
+ view.draw(2,20);assert.equal(view.group(),false);assert.ok(!current(view).includes('seoyeon'))
+ assert.equal(view.setRoster(roster([1]),claim,999000,30),true)
+ view.draw(3,30);assert.equal(view.group(),true);assert.ok(current(view).includes('seoyeon'))
+ const time=(groupRunTiming(clubStay*3).run+12)*1000
+ view.draw(4,time)
+ const flag=view.actors.get('beomjin').root.getObjectByName('dkrc-running-flag')
+ assert.ok(flag?.visible)
+ view.draw(5,time,[1,4]);assert.equal(flag.visible,false)
+ assert.ok(!current(view).includes('seoyeon'))
+ view.draw(4,999000);assert.equal(view.group(),false);assert.deepEqual(current(view),[])
 })

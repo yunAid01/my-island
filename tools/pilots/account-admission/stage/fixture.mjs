@@ -44,7 +44,7 @@ export function makeFixture(){
   const salt=randomBytes(16),hash=scryptSync(a.password,salt,64,{N:16384,r:8,p:1,maxmem:32*1024*1024})
   seed+='INSERT INTO island_account_draft.accounts(account_id,member_key,login_id,salt,password_hash) VALUES ('+[q(a.id),q(members[i]),q(a.login),"decode("+q(salt.toString('hex'))+",'hex')","decode("+q(hash.toString('hex'))+",'hex')"].join(',')+');\n'
   const slot=i===1||i===3||i===6||i===8?1:0
-  const profile=initialAccountProfile(slot);profile.home.miles=130
+  const profile=initialAccountProfile(slot);profile.home.miles=130;profile.wardrobe={owned:[0,1],wearing:0}
   const {assets}=splitAccountProfile(profile,slot)
   // Seed all synthetic assets so legacy roles cannot auto-read or auto-import real state.
   seed+='INSERT INTO island_account_draft.personal_progress VALUES ('+q(a.id)+',1,'+json(assets)+');\n'

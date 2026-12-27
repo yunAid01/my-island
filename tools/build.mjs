@@ -11,6 +11,7 @@ if(process.env.VERCEL_ENV==='preview'){
 import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
+import {writeAccountRenderer} from './account-renderer-bundle.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
@@ -49,4 +50,5 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css'])
 const loader=await readFile('web/island-loader.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
-await verifyPublicAdmission('dist',privateBundle,files.map(f=>f.text))
+const accountRenderer=await writeAccountRenderer()
+await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...(accountRenderer?[accountRenderer]:[])])

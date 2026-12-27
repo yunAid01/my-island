@@ -31,6 +31,8 @@ export function travelFrame({renderer,role,players,boats,city,fair,live,choices,
    if(live)live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
    boats.frame(renderer,input.x,input.z,dt,t);chat.draw();return true
   }
+  // Local-only campus preview never publishes a city pose or a home save.
+  if(city.campusOpen()){city.campusFrame(renderer,dt,sharedSeconds);return true}
   if(city.open()){
    roster?.tick()
    city.frame(renderer,elapsed,sharedSeconds,live?.others()??[])

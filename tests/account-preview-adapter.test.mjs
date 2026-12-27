@@ -32,7 +32,7 @@ function fixture(){
    if(args.p_operation==='claim'){if(active)return {ok:false};active=true}
    if(args.p_operation==='release'){active=false;return {ok:true}}
    if(!active)return {ok:false}
-   return {ok:true,world:'dkrc',seat:4,generation:9}
+   return {ok:true,world:'dkrc',seat:4,generation:9,until:new Date(now+45000).toISOString()}
   }
   throw Error('Unexpected RPC')
  },()=>now)

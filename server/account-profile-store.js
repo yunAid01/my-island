@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {accountWireSlot,joinAccountProfile,splitAccountProfile} from './account-profile-fields.js'
+import {permittedAccountCosmetics} from './account-profile-policy.js'
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
 const validRow=r=>r&&natural(r.revision)&&(r.revision===0?r.state===null:r.state&&typeof r.state==='object'&&!Array.isArray(r.state))
@@ -13,7 +14,7 @@ const opId=(identity,parts)=>{
 const legacyMember=m=>m.role<2||m.worldId==='janghowon'
 const sameIdentity=(a,m)=>a?.accountId===m.accountId&&a.worldId===m.worldId&&a.role===m.role
 export function accountProfileCommand(body){
- return exact(body,['op'])&&body.op==='load'||exact(body,['op','revision','state'])&&body.op==='save'&&natural(body.revision)&&body.revision<Number.MAX_SAFE_INTEGER
+ return exact(body,['op'])&&['load','load-existing'].includes(body.op)||exact(body,['op','revision','state'])&&body.op==='save'&&natural(body.revision)&&body.revision<Number.MAX_SAFE_INTEGER
 }
 // DB active_session checks canonical account/world/lease for each read/commit.
 // Existing browser revision is the GLOBAL asset revision. Each profile save
@@ -52,10 +53,13 @@ export async function accountProfileTransaction(m,body,rpc){
    if(!saved)continue
    return result(200,{revision:saved.assetsRevision,state:combined})
   }
-  if(body.op==='load')return result(200,{revision:assets.revision,state:combined})
+  if(body.op==='load'||body.op==='load-existing')return result(200,{revision:assets.revision,state:combined})
   // A response lost after commit can be replayed without a second write.
   if(body.revision===assets.revision-1&&equal(body.state,combined))return result(200,{revision:assets.revision})
   if(body.revision!==assets.revision)return result(409,{code:'stale-profile'})
+  // Validate against the SAME current row used for CAS, not a client copy
+  // or a separate earlier read. Recheck on every conflict retry.
+  if(!permittedAccountCosmetics(combined,body.state))return result(403,{code:'domain-action-required'})
   // Other worlds may retain a planted orchard/cooldown. Do not delete the
   // associated global inventory object on a save in this world.
   if(['forage','insects','orchard','mine'].some(k=>Object.hasOwn(assets.state.home,k)&&!Object.hasOwn(requested.assets.home,k)))

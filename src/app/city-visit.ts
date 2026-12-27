@@ -1,3 +1,4 @@
+import type {campusVisit as Campus} from '../render/campus-pilot/visit.ts'
 import type {cityTour as Tour,CityOptions} from '../render/city-tour.ts'
 import {canBoardCity,stationClosedMessage} from '../world/city.ts'
 import {laterRoom} from './later-room.ts'
@@ -7,6 +8,12 @@ import {laterRoom} from './later-room.ts'
 export function cityVisit(options:CityOptions,notice:(text:string)=>void){
  const room=laterRoom<ReturnType<typeof Tour>>(()=>import('../render/city-tour.ts').then(m=>m.cityTour(options)),notice),city=room.ready
  return {
+  // Default game never loads campus/picker code. The explicit local build
+  // substitutes the separate campus adapter with the same typed interface.
+  campusEnabled:()=>false,campusOpen:()=>false,
+  choose:(_city:()=>void,_ready:()=>boolean,_campus?:()=>void)=>false,
+  useCampus:async(_go:(room:ReturnType<typeof Campus>)=>void)=>{},
+  campusFrame:(..._args:Parameters<ReturnType<typeof Campus>['frame']>)=>{},
   use:(go:Parameters<typeof room.use>[0])=>canBoardCity()?room.use(go):notice(stationClosedMessage),
   open:()=>!!city()?.open(),walking:()=>!!city()?.walking(),
   frame:(...args:Parameters<ReturnType<typeof Tour>['frame']>)=>city()?.frame(...args),
