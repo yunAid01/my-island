@@ -8,7 +8,7 @@ const css=`
 #islandTrip{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;background:#a9cbe6;color:#5f4636}
 #islandTrip[hidden]{display:none}
 #islandTrip header{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#fffaea}
-#islandTrip button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#ffdf93;color:#5b3a2b;font:inherit;font-weight:800;white-space:nowrap;cursor:pointer}
+#islandTrip button{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#ffdf93;color:#5b3a2b;font:inherit;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #dcb765}
 #islandTrip button:focus-visible{outline:3px solid #f0a23a;outline-offset:2px}
 #islandTrip b{font-size:18px;white-space:nowrap}
 #islandTrip .view{position:relative;min-height:0}

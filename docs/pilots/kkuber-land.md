@@ -10,7 +10,7 @@ python3 make.py          # Blender(bpy 5.3) → .local-only/kkuber-land/kkuber-l
 node view.mjs            # → kkuber-land.html (혼자 열리는 둘러보기)
 python3 audit.py         # 물리 점검: 뜸, 묻힘, 길 막음, 창 겹침, 놀이기구 간섭, 물 흐름
 python3 scale.py         # 축척 점검: 1 단위 = 1 m
-python3 check_faces.py   # 면 방향
+python3 faces.py   # 면 방향
 node view-check.mjs      # 브라우저: 오류, 장소 버튼, 걷기, 움직임, 이름, 시간·날씨
 ```
 
@@ -56,5 +56,4 @@ node view-check.mjs      # 브라우저: 오류, 장소 버튼, 걷기, 움직�
 - 건물을 하나씩 가까이서 영상과 맞추기: 입구 거리, 알프스 마을, 동물 마을 순서.
 - 나무 코스터의 빽빽한 뼈대와 회색빛 나무색, 코스터 뒤 언덕의 숲.
 - 부두에서 정문까지 걸어 올라가는 구간의 확인.
-- 작은 성 앞 길 가장자리의 좁은 곳(점검에 남은 1건).
 - 휴대폰 성능: 화면에 그리는 삼각형이 약 300만 개라 나무를 멀리서 줄이는 처리가 필요하다.
