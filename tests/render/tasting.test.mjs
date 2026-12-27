@@ -30,8 +30,8 @@ function check(rig,pose,head,mouth,kind){
  }
  pose(1.5)
  const touch=kind==='tea'?new Vector3(0,.108,-.15):new Vector3(-.14,.034,-.035)
- touch.applyQuaternion(food.quaternion).add(food.position)
- assert.ok(touch.distanceTo(mouth.applyQuaternion(head.quaternion).add(head.position))<.01)
+ // Compare the actual transformed points, including each portrait's head scale.
+ assert.ok(food.localToWorld(touch).distanceTo(head.localToWorld(mouth))<.01)
  assert.ok(food.position.y>initial+.27)
  if(kind==='tea')assert.ok(food.rotation.x<-.15)
  pose(2.4)
