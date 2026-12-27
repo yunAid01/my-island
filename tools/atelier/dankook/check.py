@@ -29,7 +29,7 @@ for o in bpy.context.scene.objects:
         base = [me.vertices[i].co for p in me.polygons for i in p.vertices if abs(p.normal.z) < .1]
         low = min(v.z for v in base); hang = [v for v in base if v.z < low + .5 and v.z > land.at(v.x, v.y) + .3]
         if hang: note('building foot in the air', (o.name, len(hang), round(max(v.z - land.at(v.x, v.y) for v in hang), 1)))
-    if o.name in ('deulsaem-stream', 'campus-grand-stair', 'campus-stairs', 'campus-terraces'):
+    if o.name in ('deulsaem-stream', 'campus-grand-stair', 'campus-library-stair', 'campus-stairs', 'campus-terraces'):
         for p in o.data.polygons:
             c = p.center
             if p.normal.z > .9 and p.area > .2 and land.at(c.x, c.y) > c.z + .08: note('ground through ' + o.name, (round(land.at(c.x, c.y) - c.z, 2), round(c.x), round(c.y)))

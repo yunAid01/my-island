@@ -3,15 +3,16 @@
 UNSEEN buildings had no photograph yet; their walls are placeholders.
 """
 import math
-import clash
+import library, clash
 import brick, granite, halls, intl, mainhall
+from dorm import dorm
 from student import student
 from facade import band
 from mass import Frame, block, glass_box, panel, plant
 from shapes import Kit, ccw
 
 STOREYS = {'미술관': 4, '석주선 기념 박물관': 2, '주차빌딩': 4, '콘서트홀': 3, '파워플랜트': 1}
-UNSEEN = ('웅비홀', '단국대학교 죽전캠퍼스 행복기숙사 (진리관)', '집현재', '집현재2', '단국어린이집', '승무원 휴게실', '전기버스 충전소', 'annex')
+UNSEEN = ('집현재2', '단국어린이집', '승무원 휴게실', '전기버스 충전소', 'annex')
 
 
 def parking(kit, r, z, floors):             # 주차빌딩: grey louvre bands, open decks, stair cube
@@ -73,15 +74,15 @@ def plain(looks, wall, tall=3.9):
 
 
 BUILD = {
-    '범정관(대학본부)': mainhall.main_hall, '퇴계기념중앙도서관': granite.library, '혜당관(학생회관)': student, '법학관 · 대학원동': granite.law,
+    '범정관(대학본부)': mainhall.main_hall, '퇴계기념중앙도서관': library.library, '혜당관(학생회관)': student, '법학관 · 대학원동': granite.law,
     '인문관': brick.humanities, '상경관': brick.commerce, '사범관': brick.education, '소프트웨어 ICT관': brick.software, '미디어센터': brick.media,
     '사회과학관': brick.social, '제1공학관': brick.engineering('brick-orange'), '제2공학관': brick.engineering('brick-orange'), '제3공학관': brick.engineering('brick-dark'),
     '글로컬 산학협력관': granite.glocal, '국제관': intl.international, '석주선 기념 박물관': halls.costume, '연민기념관': halls.yeonmin,
     '단국역사관': halls.history, '콘서트홀': halls.concert, '난파음악관': brick.music, '미술관': brick.art, '학군단': brick.rotc,
     '체육관(공연예술센터)': halls.gym, '베어토피아': halls.bearpit, '종합실험동': halls.labs, '건축실험동(메종트리앙글르)': maison,
     '주차빌딩': parking, '복지관 · 치과병원': dental, '무용관': dance, '집하장': depot, 'KD운송그룹 단국대영업소': shed, '창고동': shed,
-    '파워플랜트': plain(['small'], 'concrete', 5.5), '웅비홀': plain(['columns', 'dorm'], 'beige', 3.2),
-    '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': plain(['columns', 'dorm'], 'white', 3.2), '집현재': plain(['dorm', 'dorm'], 'brick-tan', 3.4),
+    '파워플랜트': plain(['small'], 'concrete', 5.5), '웅비홀': dorm('white', 3),
+    '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': dorm('white', 2), '집현재': dorm('brick-tan', 2, tall=3.4),
 }
 
 

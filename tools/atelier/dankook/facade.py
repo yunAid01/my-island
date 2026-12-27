@@ -88,11 +88,13 @@ def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
             e.pane(0, e.long, base, base + sill, skin)
             e.pane(0, e.long, base + head, base + tall, skin)
             edges = [0] + [v for j in range(n) for v in (j * wide + gap, (j + 1) * wide - gap)] + [e.long]
+            if look == 'tall': edges = [0] + [v + (.24 if i // 2 % 2 == 0 else -.24) for i, v in enumerate(edges[1:-1])] + [e.long]       # windows stand in pairs
             for u0, u1 in zip(edges[::2], edges[1::2]):
                 e.pane(u0, u1, base + sill, base + head, skin)
             for u0, u1 in zip(edges[1:-1:2], edges[2:-1:2]):
                 if buried(e, u0, u1, base + sill): e.pane(u0, u1, base + sill, base + head, skin if look not in ('curtain', 'fins', 'columns') else 'stone-dark'); continue
                 e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars, .4 if look == 'office' else 0)
+                if look == 'tall': m = base + sill + (head - sill) * .52; e.pane(u0, u1, m, m + .55, 'frame', deep - .06)
     return z + len(looks) * tall
 
 

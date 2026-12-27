@@ -12,6 +12,7 @@ LEAVES = {
     'foliage-oak': ((0x5d7a38, 0x7b9849, 0xa0b45f), 44, False), 'foliage-deep': ((0x4b6a36, 0x64843f, 0x84a052), 42, False),
     'foliage-gold': ((0x8e9a3e, 0xb0b452, 0xcfc96e), 40, False), 'foliage-red': ((0x6e4034, 0x8a5342, 0xa86f55), 40, False),
     'foliage-clip': ((0x526f33, 0x708c41, 0x93a853), 24, False),
+    'foliage-bough': ((0x4a6d38, 0x6b8c45, 0x93ad5a), 34, True),
     'foliage-pine': ((0x42603a, 0x587748, 0x7a935a), 46, True), 'foliage-grass': ((0x84964a, 0xa0ac59, 0xbfc274), 120, True),
 }
 KIND = {'oak': 'foliage-oak', 'deep': 'foliage-deep', 'cherry': 'foliage-oak', 'ginkgo': 'foliage-gold', 'maple': 'foliage-red', 'wood': 'foliage-oak', 'wooddeep': 'foliage-deep', 'shrub': 'foliage-deep'}
@@ -98,6 +99,12 @@ def tree(kind, seed):
         for x in (-.4, .4): k.cluster((x, 0, .4), .62, 'foliage-clip', 14, .6, .8, (x, 0, 0))
         return k
     if kind == 'shrub': k.cluster((0, 0, .55), .95, KIND[kind], 16, 1.0, .75, (0, 0, 0)); k.cluster((.7, .3, .4), .65, KIND[kind], 10, .8, .75, (0, 0, 0)); return k
+    if kind == 'redpine':                   # the garden pines by the stairs: low, leaning, many flat clouds on bare branches
+        pts = [(0, 0, -.8), (.45, .1, 1.6), (.2, .5, 3.2), (.75, .3, 5.0)]
+        for a, b, p, q in ((.24, .2, 0, 1), (.2, .15, 1, 2), (.15, .08, 2, 3)): k.limb(pts[p], pts[q], a, b, 7)
+        for i in range(11):
+            a, h = i * 2.4 + seed, 2.3 + i * .31; w = 2.5 - i * .2; c = (.4 + math.cos(a) * w, .3 + math.sin(a) * w, h); k.limb((.35, .3, h - .5), c, .08, .035, 4); k.cluster(c, r.uniform(1.0, 1.35), 'foliage-bough', 17, .95, .34, (.4, .3, h - 2.2))
+        return k
     if kind in ('pine', 'woodpine'):        # Korean red pine: bent trunk, flat needle clouds
         full = kind == 'pine'; pts = [(0, 0, -.8), (.15, .1, 2), (-.15, .25, 4.2), (.2, .1, 6.6)]
         for a, b, p, q in ((.27, .21, 0, 1), (.21, .16, 1, 2), (.16, .08, 2, 3)): k.limb(pts[p], pts[q], a, b, 6 if full else 4)

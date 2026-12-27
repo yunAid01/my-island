@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, parking, planting, props, roads, stairway, street, terrain
+import clash, facade, landmarks, library, parking, planting, props, roads, stairway, street, terrain
 from trees import tree
 from bears import bears
 from buildings import building
@@ -67,6 +67,7 @@ street.markings(land, main).bake('road-signs')
 field = next(Polygon(a['ring']) for a in data['areas'] if a['name'] == '대운동장'); street.goals(land, turf(field)[1]).bake('field-goals')
 stairway.stream(land).bake('deulsaem-stream')
 front, seats = Kit(), Kit(); pines = stairway.grand(front, land); front.bake('campus-grand-stair')
+steps, books = Kit(), next(b for b in data['buildings'] if (b['name'] or '').endswith('중앙도서관')); library.stair(steps, books['ring'], books['z'], 52.6); steps.bake('campus-library-stair')
 yard = next(a for a in data['areas'] if a['name'] == '노천마당'); stairway.terraces(seats, yard, yard['z']); seats.bake('campus-terraces')
 pier = Kit(); landmarks.pier(pier, land, *quay); pier.bake('campus-pier')
 landmarks.waterfall(land, 214, 121, data['ponds'][0]).bake('waterfall')
@@ -77,7 +78,7 @@ o = landmarks.gate().bake('main-gate'); o.location, o.rotation_euler.z = (-206.2
 plaza = Polygon(next(a['ring'] for a in data['areas'] if a['name'] == '분수광장')).centroid
 put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.y))
 
-kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft', 'topiary', 'azalea', 'hedge'))}
+kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft', 'topiary', 'azalea', 'hedge', 'redpine'))}
 kinds.update({n: props.rock(i).bake('tree-' + n) for i, n in enumerate(('rock-a', 'rock-b'))})
 trees = props.forest(data, land) + props.boulders(land) + [('topiary', x, y, z, 1.5 - .06 * i, i * 2) for i, (x, y, z) in enumerate(pines)]
 gaon = LineString(AXIS.coords[1:])

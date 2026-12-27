@@ -27,3 +27,13 @@ def passage(land, ring, z, step):
             x, y = land.x0 + i * step - f.a[0], land.y0 + j * step - f.a[1]; u, v = x * f.t[0] + y * f.t[1], y * f.t[0] - x * f.t[1]
             if not (6 < u < f.long - 6 and -6 < v < 36): continue
             t = 1 if v < 23 else (36 - v) / 13; t *= min(1, (v + 6) / 3); land.h[j, i] += (z - .12 - land.h[j, i]) * t
+
+
+def forehall(land, ring, z, step, foot=52.6):
+    """The court between the library's front cubes: level at the doors, then falling under the stair to the brick yard."""
+    ring = ccw([tuple(p) for p in ring]); f = Frame(ring[0], ring[3])
+    for j in range(land.h.shape[0]):
+        for i in range(land.h.shape[1]):
+            x, y = land.x0 + i * step - f.a[0], land.y0 + j * step - f.a[1]; u, v = x * f.t[0] + y * f.t[1] - f.long / 2, y * f.t[0] - x * f.t[1]
+            if abs(u) > 14 or not -14 < v < 28: continue
+            t = min(1, (14 - abs(u)) / 4); want = z - .15 if v > 3 else max(foot - .15, z - (z - foot) * (3 - v) / 11 - 1.2) if v > -13 else foot - .1; land.h[j, i] += (want - land.h[j, i]) * t

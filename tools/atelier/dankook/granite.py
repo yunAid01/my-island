@@ -7,28 +7,6 @@ from shapes import offset
 T = 3.9
 
 
-def library(kit, r, z, floors):             # 퇴계기념중앙도서관: four granite cubes round a blue skylight
-    par = lambda a, b, c: [a, b, c, (a[0] + c[0] - b[0], a[1] + c[1] - b[1])]
-    cubes = [par(r[3], r[4], r[5]), par(r[8], r[9], r[10]), par(r[14], r[15], r[16]), par(r[19], r[20], r[0])]
-    core = [cubes[0][3], cubes[1][3], cubes[2][3], cubes[3][3]]
-    for i, ring in enumerate(cubes):
-        kit.walls(ring, z - 9, z, 'granite-dark')
-        storeys(kit, offset(ring, -1.2), z, ['curtain'], T)
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            f = Frame(a, b)
-            for k in range(5): kit.box(*f.at(.6 + (f.long - 1.2) * k / 4, .6), z - 1, 1, 1, T + 1, 'granite', f.turn)
-        kit.cap(ring, z + T, 'granite', False)
-        top = storeys(kit, ring, z + T, ['small'] * (floors - 1), T, 'granite')
-        crown(kit, ring, top, 'granite')
-        if i != 2: plant(kit, Frame(ring[0], ring[1]), 13, 16, top, 9, 7, 4, 'granite')
-    top = block(kit, offset(core, 1.5), z, ['curtain'] * floors, 'granite')
-    pyramid(kit, offset(core, -1), top + 1, 2.4, 'glass-light', .4, 'frame')
-    # tall glass atrium between the two front cubes, sloped canopy below
-    a, b = r[0], r[3]; e = Frame(a, b) if (b[0] - a[0]) * (core[0][1] - a[1]) - (b[1] - a[1]) * (core[0][0] - a[0]) > 0 else Frame(b, a)
-    glass_box(kit, e, .5, e.long - .5, 3, 14, z, top - 2, 'glass-light', 2.2)
-    kit.face([(*e.at(.5, -3), z + 5), (*e.at(e.long - .5, -3), z + 5), (*e.at(e.long - .5, 3), z + 10), (*e.at(.5, 3), z + 10)], 'glass-light')
-
-
 def law(kit, r, z, floors):                 # 중재관(법학동·대학원동): seven storeys on columns, green lift shaft
     f = Frame(r[0], r[1])
     d = Frame(r[1], r[2]).long

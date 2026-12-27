@@ -2,7 +2,7 @@
 import numpy as np
 from mass import Frame
 from stairway import plan
-from terrace import passage, terraces
+from terrace import forehall, passage, terraces
 from terrain import shore
 from shapely.geometry import LineString, Point, Polygon
 
@@ -45,6 +45,7 @@ class Ground:
             b['z'] = round(max(hs[6], hs[-1] - (13 if (b['floors'] or 1) > 3 else 3.5)), 2)
         hall = next(b for b in data['buildings'] if (b['name'] or '').startswith('혜당관'))
         bear = next(b for b in data['buildings'] if b['name'] == '베어토피아')
+        books = next(b for b in data['buildings'] if (b['name'] or '').endswith('중앙도서관')); books['z'] = 56.4
         hall['z'], bear['z'] = PLAZA - 11.7, BEAR
         small = [b for b in data['buildings'] if (b['floors'] or 1) < 4]
         flats = [(Polygon(b['ring']).buffer(3), b) for b in small] + [(Polygon(a['ring']).buffer(1), a) for a in data['areas'] if a['kind'] in FLAT and Polygon(a['ring']).area > 900 and a['name'] != '노천마당']
@@ -84,7 +85,7 @@ class Ground:
                     t = t * t * (3 - 2 * t)
                     out[j, i] += (want - out[j, i]) * t
         self.h = out; terraces(self, data, STEP)
-        head = next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관')); passage(self, head['ring'], head['z'], STEP); self.approach(head['z'])
+        head = next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관')); passage(self, head['ring'], head['z'], STEP); forehall(self, books['ring'], books['z'], STEP); self.approach(head['z'])
         self.steps(data)
 
     def approach(self, top):
