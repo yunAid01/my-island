@@ -56,7 +56,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
-  const hit = ray.intersectObjects([...solid, ...floor])[0], name = hit && owner(hit.object).match(/^bldg-\d+-(.+)$/)?.[1];
+  const hit = ray.intersectObjects([...solid, ...floor])[0], name = hit && owner(hit.object, hit.instanceId).match(/^bldg-\d+-(.+)$/)?.[1];
   $('label').textContent = name ? (GUESS.some((g) => name.includes(g)) ? `${name === 'annex' ? '이름 없는 부속 건물' : name} · 사진이 없어 추정` : name === 'stand' ? '대운동장 관람석' : name) : '';
   $('label').hidden = !name;
 });
