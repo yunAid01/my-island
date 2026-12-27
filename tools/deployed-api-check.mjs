@@ -10,5 +10,8 @@ export async function checkDeployedApi(address,request=fetch,log=console.log){
   assert.equal(response.status,401,route+' must start and reject unauthenticated reads, not crash')
   log('PASS '+route+': deployed function starts and rejects unauthenticated access')
  }
+ const isle=await request(new URL('/api/islands?id=dankook&part=page',site),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)})
+ assert.equal(isle.status,401,'islands must start and reject visitors without a ticket, not crash')
+ log('PASS islands: deployed function starts and rejects unauthenticated access')
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await checkDeployedApi(process.argv[2]??'https://my-island-zeta.vercel.app/')

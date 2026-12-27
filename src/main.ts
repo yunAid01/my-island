@@ -30,7 +30,7 @@ import {nearWatercraft} from './world/watercraft-site.ts'
 import {stationBlocked,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
 import {fareWindow} from './render/fare-window.ts'
-import {stationChoice} from './render/station-choice.ts'
+import {farIslands} from './app/far-islands.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
 import {applyAvatar,avatarChoices} from './render/player-avatar.ts';import {haircuts} from './render/hair-cut.ts';import {lookOf} from './world/hair.ts'
@@ -186,7 +186,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors)
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fares.open()||departures.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()}
+function specialMenu(){return fares.open()||abroad.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
  guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
@@ -252,7 +252,7 @@ const company=roommates(),indoorHud=el('game')
 let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
-const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice}),departures=stationChoice(reset)
+const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice}),abroad=farIslands(reset,notice)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
@@ -390,7 +390,7 @@ const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next
  leave:()=>notice('꾸익역에 도착했어!')},notice)
 const {rideCityDirect,rideCity}=stationActions({city,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
  extrasReady:()=>!boats.inside()&&!flume.busy()&&!gearShop.inside(),position:()=>players[active].root.position,reset,
- offerCity:go=>fares.offer('home','city',go),chooseLine:go=>departures.offer(line=>line==='park'?sailToPark():go()),collectCity:()=>{fares.collect('home','city')},
+ offerCity:go=>fares.offer('home','city',go),chooseLine:(go,ready)=>abroad.offer(line=>line==='park'?sailToPark():go(),ready),collectCity:()=>{fares.collect('home','city')},
  prepare:()=>{rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear();captureSpot()}})
 const stationTrip=document.createElement('button')
 stationTrip.id='cityTrain'
@@ -493,7 +493,7 @@ function frame(){
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
  localMap.tick(city.open()||fair.open()||boats.inside()||gearShop.inside()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
- portable.tick()
+ portable.tick();if(abroad.away())return
  if(drawTravelFrame(active,dt,t,elapsed,sharedSeconds)){clubRun.clear();return}
  const me=players[active].root
  const peer=live?.partner()

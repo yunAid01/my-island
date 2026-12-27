@@ -3,7 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { arrived, bytes, sharpness } from '../../dankook/viewer/cargo.js';
 import { contact } from './depth.js';
+import { distant } from '../../dankook/viewer/distant.js';
 import { dress, halos, looks } from './looks.js';
 import { movers } from './movers.js';
 import { sea } from './sea.js';
@@ -16,19 +19,15 @@ const PLACES = [['섬 전체', [-1050, -1010, 640], [90, -30, 0]], ['중앙역 �
   ['하천 산책로', [150, -150, 40], [-10, -84, 8], [60.2, -86.8, 1.5], [-12, -90]], ['아파트', [90, 250, 84], [240, 450, 22], [236, 426, 6.7], [240, 480]], ['부두', [-640, -190, 46], [-470, -60, 5], [-450, -34, 6.6], [-540, -86]]];
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(sharpness());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer), orbit = new OrbitControls(camera, renderer.domElement);
 const picture = contact(renderer, scene, camera); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2600, zoomToCursor: true });
-const solid = [], floor = [], lamps = [], small = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|person|road-bench|lamp-garden)/;
+const solid = [], floor = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|person|road-bench|lamp-garden)/;
 const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
 
-async function bytes() {
-  const raw = Uint8Array.from(atob($('model').textContent.trim()), (c) => c.charCodeAt(0)); $('model').remove();
-  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-}
 const info = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData; return {}; };
 const owner = (o) => info(o).name || o.name || '';
 const LONG = { bus: 11.4, pod: 3.9, quiet: 19.6 };
@@ -57,14 +56,14 @@ function place(root) {
     for (const o of list) { const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / 160)}/${Math.round(p.z / 160)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(o.matrixWorld.clone()); }
     for (const at of cells.values()) {
       const mesh = new THREE.InstancedMesh(geometry, material, at.length); at.forEach((m, i) => mesh.setMatrixAt(i, m)); mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); mesh.userData = { name }; scene.add(mesh);
-      if (TINY.test(name)) { mesh.castShadow = false; small.push(mesh); } else if (name.startsWith('bldg-')) solid.push(mesh);
+      if (TINY.test(name)) { mesh.castShadow = false; } else if (name.startsWith('bldg-')) solid.push(mesh);
     }
     for (const o of list) o.removeFromParent();
   }
   scene.add(root);
 }
 
-const model = (await new GLTFLoader().parseAsync(await bytes(), '')).scene; place(model);
+const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '')).scene; place(model);
 const facts = model.userData, water = sea(scene, heavens, facts), traffic = movers(scene, JSON.parse(facts.routes), parts, JSON.parse(facts.pads).map(v3));
 const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) }), walk = walker(camera, renderer.domElement, floor, solid);
 let walking = false, here = PLACES[0];
@@ -84,10 +83,10 @@ function name(x, y) {
 renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const n = name(e.clientX, e.clientY); $('label').textContent = n || ''; $('label').hidden = !n; });
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); go(PLACES[0]); $('loading').remove();
-const start = Date.now(), clock = new THREE.Clock(); let beat = 0;
+addEventListener('resize', size); size(); go(PLACES[0]); const thin = distant(scene, camera); arrived();
+const start = Date.now(), clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = (Date.now() - start) / 1000; if (walking) walk.step(dt); else orbit.update();
-  heavens.frame(walking ? camera.position : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick(t); mood.tick(camera, t); if (beat++ % 20 === 0) for (const m of small) m.visible = m.boundingSphere.center.distanceTo(camera.position) < 420; picture.draw();
+  heavens.frame(walking ? camera.position : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick(t); mood.tick(camera, t); thin(); picture.draw();
 });
-window.city = { mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };
+window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };

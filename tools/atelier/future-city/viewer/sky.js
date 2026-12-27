@@ -1,5 +1,6 @@
 // Sky dome, sun and moon light, haze. Everything follows one state: {sun, moon, cloud, gloom, haze}.
 import * as THREE from 'three';
+import { light } from '../../dankook/viewer/cargo.js';
 
 const mix = THREE.MathUtils.lerp, step = THREE.MathUtils.smoothstep, C = (h) => new THREE.Color(h);
 const TONES = { night: [C('#18203f'), C('#464b6a')], dusk: [C('#8b93b8'), C('#f8cb9f')], day: [C('#6fa9cf'), C('#e2e8df')], grey: [C('#a3aab0'), C('#d2d2ca')] };
@@ -26,7 +27,7 @@ export function sky(scene, renderer) {
   dome.frustumCulled = false; dome.renderOrder = -1; scene.add(dome);
   const fill = new THREE.HemisphereLight('#fff', '#e9cfac', 1), key = new THREE.DirectionalLight('#fff', 3);
   key.castShadow = true; Object.assign(key.shadow.camera, { left: -860, right: 860, top: 760, bottom: -760, near: 10, far: 3000 });
-  key.shadow.mapSize.setScalar(Math.min(4096, renderer.capabilities.maxTextureSize)); key.shadow.normalBias = 0.7;
+  key.shadow.mapSize.setScalar(Math.min(light ? 2048 : 4096, renderer.capabilities.maxTextureSize)); key.shadow.normalBias = 0.7;
   key.target.position.set(130, 6, 20); scene.add(fill, key, key.target); scene.fog = new THREE.Fog('#fff', 600, 6000);
   const pmrem = new THREE.PMREMGenerator(renderer), last = new THREE.Vector3(); let env = null, mark = '';
 

@@ -3,7 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { arrived, bytes, rides, sharpness } from '../../dankook/viewer/cargo.js';
 import { contact } from './depth.js';
+import { distant } from '../../dankook/viewer/distant.js';
 import { dress, halos, looks } from './looks.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
@@ -13,7 +16,7 @@ import { PLACES, title } from './places.js';
 
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(sharpness());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer);
@@ -24,11 +27,6 @@ Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3,
 const solid = [], floor = [], lamps = [], riding = [];
 const owner = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData.name; return o.name || ''; };
 
-async function bytes() {
-  const raw = Uint8Array.from(atob($('model').textContent.trim()), (c) => c.charCodeAt(0));
-  $('model').remove();
-  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-}
 
 /** Repeated meshes become instanced batches: still ones in 160 m cells, moving ones refreshed every frame. */
 function place(root) {
@@ -55,11 +53,11 @@ function place(root) {
   scene.add(root);
 }
 
-const model = await new GLTFLoader().parseAsync(await bytes(), '');
+const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '');
 const roots = []; model.scene.traverse((o) => { if (o.userData.name && MOVES.test(o.userData.name)) roots.push(o); });
 place(model.scene);
 const water = sea(scene, heavens, floor.filter((m) => owner(m) === 'campus-ground'), model.scene.userData.sea);
-const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) }), motion = movers(roots, JSON.parse($('rides').textContent));
+const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) }), motion = movers(roots, rides(model.scene));
 function ride(dt) {
   motion.tick(dt); for (const o of roots) o.updateMatrixWorld(true);
   for (const { mesh, list } of riding) { list.forEach((o, i) => mesh.setMatrixAt(i, o.matrixWorld)); mesh.instanceMatrix.needsUpdate = true; }
@@ -84,7 +82,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 6) tap(e.clientX, e.clientY); });
 
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); go(PLACES[0]); ride(0); $('loading').remove();
+addEventListener('resize', size); size(); go(PLACES[0]); ride(0); const thin = distant(scene, camera); arrived();
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); ride(dt); if (walking) walk.step(dt); else orbit.update(); heavens.frame(walking ? camera.position : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); picture.draw(); });
-window.park = { mood, motion, tap, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, orbit, info: renderer.info, ride, look: (a, b) => go(['', a, b]) };
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); ride(dt); if (walking) walk.step(dt); else orbit.update(); heavens.frame(walking ? camera.position : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); picture.draw(); });
+window.park = { scene, mood, motion, tap, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, orbit, info: renderer.info, ride, look: (a, b) => go(['', a, b]) };

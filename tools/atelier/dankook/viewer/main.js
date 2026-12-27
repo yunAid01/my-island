@@ -3,7 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { arrived, bytes, sharpness } from './cargo.js';
 import { contact } from './depth.js';
+import { distant } from './distant.js';
 import { dress, halos, looks } from './looks.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
@@ -17,7 +20,7 @@ const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 const $ = (id) => document.getElementById(id);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(sharpness());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
@@ -29,12 +32,6 @@ Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3,
 looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 const solid = [], floor = [], lamps = [];
 
-async function bytes() {
-  const text = $('model').textContent.trim();
-  const raw = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-  $('model').remove();
-  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-}
 
 /** Repeated meshes become instanced batches, split into 160 m cells so off-screen trees cost nothing. */
 function place(root) {
@@ -66,7 +63,7 @@ function place(root) {
 }
 const owner = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData.name; return o.name || ''; };
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const model = await loader.parseAsync(await bytes(), '');
 place(model.scene);
 const water = sea(scene, heavens, floor.filter((m) => owner(m) === 'campus-ground'), model.scene.userData.sea);
@@ -95,7 +92,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
-go(PLACES[0]); $('loading').remove();
+go(PLACES[0]); const thin = distant(scene, camera); arrived();
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (walking) walk.step(dt); else orbit.update(); heavens.frame(walking ? camera.position : orbit.target, walking ? 70 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); picture.draw(); });
-window.campus = { mood, look: (a, b) => go(['', a, b]), go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, info: renderer.info };
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (walking) walk.step(dt); else orbit.update(); heavens.frame(walking ? camera.position : orbit.target, walking ? 70 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); picture.draw(); });
+window.campus = { scene, mood, look: (a, b) => go(['', a, b]), go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, info: renderer.info };

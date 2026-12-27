@@ -30,6 +30,7 @@
 - [힐링 우선 생활 메커니즘 로드맵](design/cozy-life-roadmap.md)
 - [생활·꾸버랜드 확장 기획](design/life-feedback.md)
 - [꾸익역·미래도시 기능](design/city-journey.md)
+- [꾸익역에서 가는 세 섬](pilots/far-islands.md)
 - [복슬이 온라인 카드방 규칙](design/online-cards.md)
 - [꾸버랜드 충돌 및 지면 접촉 규칙](design/park-contact.md)
 - [겨울 생활 콘텐츠](design/winter.md)

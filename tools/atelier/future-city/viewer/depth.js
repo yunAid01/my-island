@@ -1,11 +1,13 @@
 // Contact shade: corners, window reveals, eaves and the undersides of trees darken softly, worked out from the depth picture.
 import * as THREE from 'three';
+import { light } from '../../dankook/viewer/cargo.js';
 
 const quad = 'varying vec2 uv0; void main(){ uv0 = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const COMMON = `varying vec2 uv0; uniform sampler2D depth; uniform vec2 size; uniform mat4 lens, back;
   vec3 at(vec2 p){ vec4 v = back * vec4(vec3(p, texture2D(depth, p).r) * 2. - 1., 1.); return v.xyz / v.w; }`;
 
 export function contact(renderer, scene, camera) {
+  if (light) return { size() {}, draw() { renderer.render(scene, camera); } };
   const colour = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const shade = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
   const u = { depth: { value: colour.depthTexture }, size: { value: new THREE.Vector2() }, lens: { value: camera.projectionMatrix }, back: { value: camera.projectionMatrixInverse }, picture: { value: colour.texture }, shade: { value: shade.texture } };
