@@ -3,7 +3,8 @@ import {highlandCliffGuards,highlandLanes,highlandLevel,highlandOutside,highland
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
 import {parkLanes} from '../../world/homestead/hill-park.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
-import {northCliffConnectors} from './cliff-connectors.ts'
+import {terrainMesh} from '../garden-terrain-sample.ts'
+import {northCliffConnectors,guardFoot} from './cliff-connectors.ts'
 import {hillPicnic,shoreDescent} from './picnic.ts'
 import {districtLane} from '../../world/harbor-district.ts'
 import {stationReserved} from '../../world/city.ts'
@@ -51,7 +52,7 @@ function trail(k:Joiner,extra:readonly Lane[]=[]){
  })
 }
 // Preserve the original rims elsewhere; the north cliff matches the stone stair.
-function rim(k:Joiner,railGap?:(x:number,z:number)=>boolean){
+function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z:number)=>boolean){
  let count=0
  const posts=new Set<string>()
  for(const {from:[u,v],to:p,north} of highlandCliffGuards){
@@ -64,7 +65,7 @@ function rim(k:Joiner,railGap?:(x:number,z:number)=>boolean){
   }
   for(const [x,z] of [[u,v],p]){
    const key=x+':'+z;if(posts.has(key))continue;posts.add(key)
-   k.box(0xa8a497,x,highlandLevel+.18,z,.42,.45,.42,undefined,.05)
+   guardFoot(k,x,highlandLevel,z,sample)
    k.box(0xc4beb0,x,highlandLevel+.42,z,.47,.13,.47,undefined,.04)
    k.box(0xa46943,x,highlandLevel+.72,z,.17,.61,.17)
    k.box(0xc18b57,x,highlandLevel+1.04,z,.24,.13,.24)
@@ -87,7 +88,8 @@ function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean=()=>fa
 }
 export function openHill(home:T.Object3D,preview?:HillPreview){
  const root=group(home as T.Group),k=joiner(941);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
- flight(k,root);trail(k,preview?.lanes);rim(k,preview?.railGap);northCliffConnectors(k);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k)
+ const sample=terrainMesh(false)
+ flight(k,root);trail(k,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)

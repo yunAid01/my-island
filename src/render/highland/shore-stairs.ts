@@ -1,5 +1,5 @@
 import {BoxGeometry} from 'three'
-import {coastRocks,coastPierPileBottom} from './shore-stairs-rocks.ts'
+import {coastBed,coastRocks,coastPierPileBottom} from './shore-stairs-rocks.ts'
 import type {Joiner} from '../house-kit.ts'
 import {coastDescent,descentTreads,descentGradeY,hillPier,hillShelter} from '../../world/homestead/hill-park.ts'
 const granite=[0xb9b5aa,0xc8c2b5,0xaaa99f,0xd0c8b6],stone=0x9d9a90,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
@@ -20,7 +20,7 @@ export function shoreDescent(k:Joiner){
   const u=x+side*(half+.24)
   for(let i=0;i<descentTreads.length;i+=2){
    const a=descentTreads[i]!,b=descentTreads[Math.min(i+1,descentTreads.length-1)]!,z=(a.top+b.end)/2
-   const base=z<-155?-4.2:descentGradeY(z)-.9
+   const base=Math.min(coastBed(u,z)-.3,descentGradeY(z)-.9)
    const h=Math.max(.45,a.y-base)
    core(k,stone,u,base+h/2,z,.48,h,a.top-b.end-.02)
    k.box(granite[(i+1)%4]!,u,a.y+.09,z,.58,.18,a.top-b.end+.03,{rx:-Math.atan2(a.y-b.lower,a.top-b.end)})
@@ -28,12 +28,12 @@ export function shoreDescent(k:Joiner){
   const posts=[top,-140.5,-143,-145.5,-147.3,-150,-152.5,-155,-157.4,end]
   for(const [i,z] of posts.entries()){
    const y=descentGradeY(z)
-   k.box(stone,u,y+.19,z,.63,.58,.66,undefined,.04)
+   k.box(stone,u,y+.06,z,.63,.84,.66,undefined,.04)
    k.box(oak,u,y+.65,z,.20,.71,.21,undefined,.03)
    k.box(oak,u,y+1.04,z,.29,.13,.30,undefined,.04)
    const next=posts[i+1]
    if(next!==undefined){const low=descentGradeY(next);for(const level of [.53,1.04])k.tube(level>.8?wood:iron,level>.8?.077:.044,[[u,y+level,z],[u,low+level,next]],6)
-    for(let j=1;j<=2;j++){const t=j/3;k.pole(iron,u,y+(low-y)*t+.66,z+(next-z)*t,.044,.65)}
+    for(let j=1;j<=2;j++){const t=j/3;k.pole(iron,u,y+(low-y)*t+.785,z+(next-z)*t,.044,.54)}
    }
   }
 
