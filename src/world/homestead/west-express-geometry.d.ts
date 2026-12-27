@@ -1,5 +1,5 @@
 type ExpressPoint=readonly [u:number,v:number]
-export const expressRail:Readonly<{gauge:number;head:number;half:number;center:number;trainScale:number;lead:number;radius:number}>
+export const expressRail:Readonly<{gauge:number;head:number;half:number;center:number;trainScale:number;lead:number}>
 export const expressGate:Readonly<{run:number;innerRadius:number;spring:number;deck:number;outerRadius:number;plinthHalf:number;depth:number}>
 export const expressLine:readonly ExpressPoint[]
 export const expressGatePoint:ExpressPoint
