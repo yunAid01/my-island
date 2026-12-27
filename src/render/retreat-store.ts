@@ -1,3 +1,4 @@
+import {defeat} from '../world/monster-book.ts'
 import {forgeRare,rarePlans,selectRare} from '../world/rare-weapons.ts'
 import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
@@ -54,5 +55,8 @@ export function retreatStore(profile:Profile|null,active:()=>number,studio:Retur
   studio.save()
   return ''
  }
- return {state,act,forge,wield,home:studio.state,locked}
+ function defeatWave(id:Island,wave:number){
+  if(!locked()&&wave>=1&&wave<=3&&defeat(studio.state(),active(),id,wave-1))studio.save()
+ }
+ return {state,act,forge,wield,home:studio.state,locked,defeatWave}
 }

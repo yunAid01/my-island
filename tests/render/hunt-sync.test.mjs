@@ -46,6 +46,16 @@ function fixture(){
   respawn(){hp=maximum;generation++;deadUntil=0;participants.clear();revision++}}
 }
 const strike=s=>s.attack(region,seed,slot,maximum,position())
+test('공동 사냥에서 본인이 성공시킨 마지막 일격만 도감에 기록한다',async()=>{
+ const x=fixture(),players=await Promise.all([0,1].map(x.open)),marks=[]
+ for(let i=0;i<4;i++){
+  const role=i%2,p=players[role].sync
+  await p.refresh()
+  assert.ok(await p.attack(region,seed,slot,maximum,position(),()=>marks.push(role)))
+ }
+ await players[0].sync.refresh()
+ assert.deepEqual(marks,[1])
+})
 test('four authenticated account clients observe shared HP, private pending/CAS credit and respawn without local optimistic inventory',async()=>{
  const x=fixture(),players=await Promise.all([0,1,2,3].map(x.open))
  await Promise.all(players.map(p=>p.sync.refresh()))

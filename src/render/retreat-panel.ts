@@ -243,6 +243,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  function status(){
   if(!battle||finished)return
   const s=battle.status()
+  if(s.foe===0)store.defeatWave(id,s.wave)
   health(seatNames()[role()]??'나',s.hp,s.maxHp)
   enemy(s.name,s.foe,s.maxFoe)
   text(wave,level+' · '+s.wave+'/3')
@@ -271,8 +272,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   if(!sites)return
   const weapon=tool()
   if(!isWeapon(weapon)){back();return}
-  level=choice
-  menu.hide()
+  level=choice;menu.hide()
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena

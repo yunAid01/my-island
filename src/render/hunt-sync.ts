@@ -56,12 +56,12 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
   catch{/* stale state disables strikes; never credit locally */}
   finally{busy=false}
  }
- async function attack(region:Region,seed:number,slot:number,maxHp:number,position:{x:number,z:number,yaw:number}){
+ async function attack(region:Region,seed:number,slot:number,maxHp:number,position:{x:number,z:number,yaw:number},onDefeat?:()=>void){
   if(!profile||!can(region,seed,slot,maxHp))return false
   const m=entry(region,seed,slot,maxHp)!,sequence=row!.sequence+1
   const spot=readSpot({zone:region,seed,route:routeVersion,...position});if(!spot)return false
   busy=true
-  let accepted=false
+  let accepted=false,killed=false
   try{
    // Shared profile lock flushes the saved spot, tool and pending inventory first.
    // An attack itself never mutates profile money; lost hit replies are reconciled
@@ -70,11 +70,15 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
     uncertain=true
     try{
      const next=await send({op:'attack',region,slot,generation:m.generation,sequence})
-     if(next&&update(next)&&next.sequence>=sequence){accepted=true;return undefined}
+     if(next&&update(next)&&next.sequence>=sequence){
+      accepted=true
+      const target=entry(region,seed,slot,maxHp)
+      killed=next.sequence===sequence&&!next.replayed&&target?.generation===m.generation&&target.hp===0
+     }
     }catch{/* acceptance unknown, refresh before another attack */}
     return undefined
    })
-   if(accepted){await credit();return true}
+   if(accepted){await credit();if(killed)onDefeat?.();return true}
    due=0
    notify('공동 사냥 상태를 다시 확인하고 있어요.')
    return false
