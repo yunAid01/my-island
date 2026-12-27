@@ -34,6 +34,27 @@ test('individual straps and soles stay with all three players through a costume 
  }
 })
 
+test('Tae has a warmer complexion down to the toes and no hand tint leaks to other seats or cuts',async()=>{
+ const {taeSkin,taeSheet}=await import('../../../src/render/residents/club/taeyoung.ts')
+ assert.ok((taeSkin>>16)<242&&(taeSkin>>8&255)<197)
+ assert.equal(taeSheet.skin,'#'+taeSkin.toString(16))
+ const npc=resident('taeyoung')
+ for(const name of ['club-ears','folk-sleeve','folk-leg','sole-l'])assert.ok(palette(npc.root.getObjectByName(name)).has(taeSkin),name)
+ await drawnReady
+ const actor=friend(new T.Scene(),true),other=friend(new T.Scene(),true)
+ const hands=root=>root.getObjectByName('portrait-body').children.flatMap(a=>a.children.filter(m=>m.geometry?.name.startsWith('player-hand-')))
+ const pair=hands(actor.root),old=pair[0].material
+ assert.equal(pair.length,4) // standing and riding
+ for(const key of ['taeyoung','taeyoung/bob-honey','taeyoung/own-mint']){
+  applyAvatar(actor.root,key);actor.animate(.31,0,false)
+  for(const m of pair)assert.equal(m.material.color.getHex(),taeSkin)
+  assert.ok(palette(actor.root.getObjectByName('club-ears')).has(taeSkin))
+  assert.equal(hands(other.root)[0].material,old)
+ }
+ applyAvatar(actor.root,undefined);actor.animate(.3,0,false)
+ assert.equal(pair[0].material,old)
+})
+
 test('Seoyoung shares her woven green check dress, topknot and crown, with room for a hat',async()=>{
  await drawnReady
  const actor=friend(new T.Scene(),true),root=actor.root,npc=resident('seoyoung')

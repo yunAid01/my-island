@@ -13,6 +13,29 @@ const sets={
  taeyoung:{fit:taeSandal,name:'tae-player-sandal',upper:dye(taeShorts),lower:dye(taeSkin)},
  jinju:{fit:jinjuShoe,name:'jinju-player-shoe',upper:yellow,lower:yellow}
 }
+
+const handTones={taeyoung:sets.taeyoung.lower,beomjin:sets.beomjin.lower}
+function fingers(root:T.Group){
+ const hands:{mesh:T.Mesh,original:T.Material|T.Material[]}[]=[]
+ root.getObjectByName('portrait-body')?.traverse(mesh=>{
+  if(mesh instanceof T.Mesh&&mesh.geometry.name.startsWith('player-hand-'))hands.push({mesh,original:mesh.material})
+ })
+ return hands
+}
+const palms=new WeakMap<T.Group,{hands:ReturnType<typeof fingers>,tone?:T.Material}>()
+// Clothes may cover a sleeve or boot while the hands still show. Never dye
+// the cached shared mitt material on another player's rig.
+export function portraitHands(root:T.Group,key?:string){
+ const tone=key==='taeyoung'||key==='beomjin'?handTones[key]:undefined
+ let old=palms.get(root)
+ if(!old){
+  if(!tone)return
+  old={hands:fingers(root)};palms.set(root,old)
+ }
+ if(tone===old.tone)return
+ for(const {mesh,original} of old.hands)mesh.material=tone??original
+ old.tone=tone
+}
 type Style=keyof typeof sets
 function mounts(root:T.Object3D){
  return root.getObjectsByProperty('name','stride-boot').flatMap(boot=>{

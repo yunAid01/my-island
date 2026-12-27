@@ -11,7 +11,7 @@ import {tailored} from './tailoring.ts'
 import {releaseHatLayers,syncHatLayers} from './avatar/hat-layers.ts'
 import {seoyoungCrown,seoyoungDress} from './residents/visual/seoyoung.ts'
 import {fitHomeBody,fitPortrait} from './residents/visual/home-proportions.ts'
-import {portraitLimbs} from './avatar/portrait-limbs.ts'
+import {portraitLimbs,portraitHands} from './avatar/portrait-limbs.ts'
 
 export function avatarChoices(){
  const keys:(Avatar|undefined)[]=[]
@@ -89,6 +89,7 @@ function wearAvatar(root:T.Group,next?:Avatar){
 }
 export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:number,covered:boolean){
  const current=active.get(root)
+ portraitHands(root,current?.key)
  portraitLimbs(root,covered?undefined:current?.key)
  if(!current){hatOff(head);return}
  const guest=head.children.find(part=>part.name==='guest-headwear')
