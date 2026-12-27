@@ -12,7 +12,7 @@ export function mine(g:T.Group){
  const rock=mineCrag();rock.name='mine-crag';g.add(rock)
  const k=joiner(113),z=2.56
  // The mouth: darkness first, then posts, lintel and planks behind them.
- k.box(0x1d1a24,0,1.12,1.0,2.5,2.5,.3,undefined,0)
+ k.box(0x1d1a24,0,1.12,1.77,2.5,2.5,.3,undefined,0)
  for(const s of [-1,1]){
   k.box(wood,s*1.22,1.22,z,.34,2.62,.36,{rz:s*-.05});k.box(0x8f5a3b,s*1.2,1.2,z+.4,.26,2.4,.28,{rz:s*-.05});k.box(wood,s*.93,2.12,z+.06,.17,.8,.2,{rz:s*.78})
   k.stones(0x9b929c,s*1.68,0,z-.05,.62,1.0,.9,3,.34,0x4d4852);k.stones(0xa79ea5,s*2.12,0,z+.02,.42,.55,.7,2,.3,0x4d4852);k.box(0xb8b0b6,s*1.68,1.03,z-.05,.7,.1,.98);k.box(0xb8b0b6,s*2.14,.58,z+.02,.5,.09,.78)
