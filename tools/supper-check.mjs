@@ -21,7 +21,9 @@ window.tree=()=>{place='home'; const offer=landmarkOffer('home',0,()=>landmarkAp
 window.browse=book.browse
 `,resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'iife',write:false})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
-const {close}=browserFixture(4262)
+const {close,server}=browserFixture(0)
+if(!server.listening)await new Promise(resolve=>server.once('listening',resolve))
+const url='http://127.0.0.1:'+server.address().port+'/'
 try{
  for(const [width,height] of [[1280,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<500})
@@ -30,7 +32,7 @@ try{
   const modal=page.locator('#islandTale')
   const shut=()=>modal.locator('.heading button').click()
   const launch=async()=>{
-   await page.goto('http://127.0.0.1:4262/')
+   await page.goto(url)
    await page.addScriptTag({content:outputFiles[0].text})
   }
   const fits=async()=>assert.ok(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth))
@@ -88,8 +90,22 @@ try{
   await page.reload()
   await enterIsland(page,'-1')
   await page.waitForSelector('#game',{timeout:60000})
-  await page.click('#satchel')
-  await page.click('#openTales')
+  if(!await page.isVisible('#quests'))await page.click('#hudMore')
+  await page.click('#quests')
+  const book=page.locator('#questPages')
+  const paperFits=async()=>assert.ok(await book.evaluate(el=>[el,...el.querySelectorAll('.sheets,.questIndex')].every(node=>node.scrollWidth<=node.clientWidth+1)))
+  await paperFits()
+  await page.screenshot({path:out+'/quests-'+width+'.jpg',quality:88})
+  for(const part of ['life-evaluation','life-journey','first']){
+   await book.locator('[data-part="'+part+'"]').click()
+   assert.equal(await book.locator('.sheets > :visible').count(),1)
+   assert.ok(await book.locator('.sheets > .'+part).first().isVisible())
+   await paperFits()
+   if(part==='life-journey')await page.screenshot({path:out+'/life-'+width+'.jpg',quality:88})
+  }
+  await page.click('#questTales')
+  await modal.locator('[data-island=chart]:enabled').waitFor()
+  await page.screenshot({path:out+'/tabs-'+width+'.jpg',quality:88})
   await tab()
   await fits()
   await page.screenshot({path:out+'/map-'+width+'.jpg',quality:86})

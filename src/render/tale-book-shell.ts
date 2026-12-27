@@ -9,7 +9,7 @@ export const bookShell=`<div class="heading">
    </g>
   </svg>
   <div><h2 id="taleTitle">꾸익섬 등불 축제</h2><div class="totals"></div></div>
-  <button type="button">닫기</button>
- </div><div class="tabs"><button type="button" data-island="home" style="grid-column:span 2">본섬 · 등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">지난 이야기</button><button type="button" data-island="landmarks">명소 기록</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
+  <button type="button" aria-label="이야기 닫기">×</button>
+ </div><div class="tabs"><button type="button" data-island="home">등불 수첩</button><button type="button" data-island="friends">친밀도</button><button type="button" data-island="album">축제 앨범</button><button type="button" data-island="landmarks">명소 기록</button><nav aria-label="섬별 이야기"></nav><button type="button" class="links" data-island="links">연결 지도</button></div>
  <div class="pages" aria-live="polite"></div>
  <div class="hint"></div><div class="device"></div><div class="choices"></div>`

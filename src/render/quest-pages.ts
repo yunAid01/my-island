@@ -30,24 +30,24 @@ function entry(q:Entry,now:number,hasLetter:boolean){
  <div class="headline"><b>${name}</b><span>${names[region]}</span><strong>${q.done?'받음 ':''}+${q.reward}마일</strong></div>
  ${q.done?'':'<p>“'+q.description+'”</p>'}
  <p class="step">${q.current}/${q.goal} · ${q.done?goals[q.kind]+' 완료':action}</p>
+ <progress aria-label="${name} · ${goals[q.kind]}" value="${q.current}" max="${q.goal}"></progress>
  <div class="timing">${timing(q,now)}</div></div></article>`
 }
 
 export function questPages(){
  const style=document.createElement('style')
- style.textContent=paper+lifeEvaluationStyle+chapterStyle
+ style.textContent=lifeEvaluationStyle+paper+chapterStyle
  const panel=document.createElement('dialog')
  panel.id='questPages'
  panel.setAttribute('aria-labelledby','questHeading')
- panel.innerHTML=`<div class="cover">${stamps[0]}<div><h2 id="questHeading">부탁 수첩</h2><p></p></div><button type="button">닫기</button></div>
+ panel.innerHTML=`<div class="cover">${stamps[0]}<div><h2 id="questHeading">퀘스트 수첩</h2><p></p></div><button type="button" aria-label="수첩 닫기">×</button></div>
  <nav class="questIndex" aria-label="수첩 차례" hidden></nav>
  <div class="sheets" tabindex="0" role="region" aria-label="주민별 부탁 내역"></div>
- <div class="nextStop"><span>주민마다 한 시간에 한 번씩 받을 수 있어. 받은 부탁은 사라지지 않아. 시간은 한국 기준이야.</span><button type="button">주민 만나기</button></div>`
+ <div class="nextStop"><span>주민별 시간당 한 번 · 한국 시간<br>받은 부탁은 사라지지 않아.</span><button type="button">주민 만나기</button></div>`
  document.head.append(style)
  document.body.append(panel)
  const summary=panel.querySelector('p')!
  const sheets=panel.querySelector<HTMLElement>('.sheets')!
- const index=chapterIndex(panel.querySelector<HTMLElement>('.questIndex')!,sheets)
  const visit=panel.querySelector<HTMLButtonElement>('.nextStop button')!
  panel.querySelector('button')!.onclick=()=>panel.close()
  visit.onclick=()=>{
@@ -63,6 +63,7 @@ export function questPages(){
  panel.onclose=()=>{if(!panel.open)window.clearInterval(timer)}
  function show(read:(now:number)=>Entries|undefined,evaluation?:LifeEvaluation){
   if(panel.open)return
+  const index=chapterIndex(panel.querySelector<HTMLElement>('.questIndex')!,sheets)
   const residents=document.getElementById('residents')
   visit.hidden=!residents||!residents.getClientRects().length||getComputedStyle(residents).visibility!=='visible'
   let last='',ordered:Entries=[]
@@ -89,7 +90,9 @@ export function questPages(){
     <b>${done.length?'부탁을 모두 마쳤어!':'누구의 부탁을 들어줄까?'}</b>
     꾸익 섬의 주민 메뉴에서 친구에게 인사하고 ‘부탁 받기’를 눌러 봐. 다른 섬에서도 마을 주민과 이야기하면 부탁을 받을 수 있어.</div>`
    sheets.innerHTML=first+group('ready','보상 받으러 가기',ready)+group('active','지금 할 일',active)+group('done','다시 만날 시간',done)+(evaluation?lifeEvaluationSheet(evaluation)+lifeMilestoneSheet(evaluation):'')
-   index(questChapters(ready.length,active.length,done.length,!!evaluation))
+   const parts=questChapters(ready.length,active.length,done.length,!!evaluation)
+   if(first)parts.unshift({key:'first',label:'주민 부탁'})
+   index(parts)
   }
   paint()
   panel.showModal()

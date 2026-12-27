@@ -1,6 +1,5 @@
 export const supperCss=`
-#islandTale [data-island=supper],#islandTale .supper-link{grid-column:span 2;background:#f8dfbd;color:#833c2c}
-#islandTale [data-island=chart]{grid-column:span 2;background:#233e61;color:#ffe4a2}
+#islandTale .supper-link{background:#f9edc8;color:#784425}
 #islandTale .supper .sea-chart{padding:18px 19px 15px;border-radius:18px;background:radial-gradient(ellipse at 95% 0%,#3a7580,transparent 65%),#233e61;color:#ffe0a0;position:relative;isolation:isolate;overflow:hidden;font-size:13px}
 #islandTale .supper .sea-chart.king{background:linear-gradient(125deg,#3c2c52,#873c45)}
 #islandTale .sea-chart:after,#islandTale .sea-chart:before{content:"";position:absolute;z-index:-1;right:-11px;top:-15px;width:134px;height:134px;border:1px solid #ffe5ac77;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 19px,#fff1ce44 20px,transparent 21px)}
@@ -23,20 +22,20 @@ export const supperCss=`
 #islandTale .supper small{font-size:13px;font-weight:700;line-height:1.5;color:var(--rust);display:block}
 #islandTale .supper button{border:0;border-radius:13px;line-height:1.4;cursor:pointer}
 #islandTale .supper .trail{display:flex;align-items:center;gap:6px;margin:10px 0 14px}
-#islandTale .trail button{padding:5px 11px;font-size:13px;min-height:36px}
+#islandTale .supper .trail button{padding:5px 10px;font-size:14px;min-height:44px;color:#175f50;background:var(--brush,radial-gradient(ellipse 54% 15% at 50% 78%,#ffda66 80%,transparent 85%));box-shadow:none}
 #islandTale .trail b{margin-left:auto;color:var(--rust);font-size:13px}
 #islandTale .dishes{display:flex;gap:5px;justify-content:space-between;padding:14px 5px 8px;border-bottom:1px dashed #dfc29a}
 #islandTale .dishes i{position:relative;width:9%;height:16px;background:#e7d8b8;border-radius:3px 3px 16px 16px;box-shadow:inset 0 3px #ceb997}
 #islandTale .dishes i:after{content:"";position:absolute;bottom:-3px;left:32%;width:36%;height:4px;border-radius:2px;background:inherit}
 #islandTale .dishes .filled{background:#c55b3b;box-shadow:inset 0 3px #eba252}
 #islandTale .dishes .filled:nth-child(even){background:#31877a;box-shadow:inset 0 3px #7cc2a2}
-#islandTale .supper .route{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;text-align:center;gap:2px;margin:7px 0;color:#95704d;font-size:13px}
-#islandTale .supper [data-supper]{width:100%;height:100%;background:#f6ebd2;text-align:left;padding:9px 12px;display:grid;gap:2px;color:#60452c}
-#islandTale .supper [data-supper].done{background:#dfedda;color:#235947}
-#islandTale .supper [data-supper].ready{background:#f8d6b4;color:#84391d}
-#islandTale .supper [data-supper] span{font-size:12px;font-weight:600}
-#islandTale .supper .bond,#islandTale .supper .letter{background:#f6ecd6;border-radius:17px;padding:12px 15px;margin:9px 0}
-#islandTale .supper .letter{background:#e2efe3}
+#islandTale .supper .route{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;text-align:center;gap:2px;padding:4px 0;color:#95704d;font-size:14px;border-bottom:2px dotted #e5d8b8}
+#islandTale .supper [data-supper]{width:100%;height:100%;background:none;box-shadow:none;padding:8px 3px;display:grid;gap:2px;color:#60452c}
+#islandTale .supper [data-supper].done{color:#1c6255}
+#islandTale .supper [data-supper].ready,#islandTale .supper [data-supper]:hover{background:#fff0bb;color:#764020}
+#islandTale .supper [data-supper] span{font-size:13px;font-weight:600}
+#islandTale .supper .bond,#islandTale .supper .letter{border-top:2px dotted #e5d8b8;padding:12px 4px;margin:5px 0}
+#islandTale .supper .letter{background:#eaf1dc;border:0;border-radius:20px;padding:14px 17px}
 #islandTale .supper .bond b,#islandTale .supper .letter b{color:var(--ink);font-size:15px}
 #islandTale .supper section p:last-child{margin-bottom:0}
 #islandTale .supper .supper-answer,#islandTale .supper .primary{display:block;width:100%;margin:7px 0;padding:11px 12px}

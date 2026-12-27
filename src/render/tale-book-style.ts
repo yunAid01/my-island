@@ -9,7 +9,14 @@ export const taleBookCss=`
 #islandTale button.primary,#islandTale button[aria-pressed=true]{background:#1b7360;color:#fffcea}
 #islandTale .choices{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
 #islandTale .choices:empty{display:none}
-#islandTale .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+#islandTale .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:7px;border-block:2px dotted #e6d9b7;padding:5px 0}
+#islandTale#islandTale .heading button{width:44px;padding:0;min-height:44px;color:#624831;background:#f1e6c9;border-radius:50%;font-size:23px;box-shadow:none}
+dialog#islandTale#islandTale .tabs button{color:#725540;background:none;box-shadow:none;font-size:14px;line-height:1.35;padding:3px 0;min-height:44px}
+dialog#islandTale#islandTale .tabs button:is([aria-pressed=true],:hover,:focus-visible){color:#165b50;background:var(--brush,radial-gradient(ellipse 54% 15% at 50% 78%,#ffda66 80%,transparent 85%))}
+dialog#islandTale#islandTale article{border-radius:0;box-shadow:none;background:none;border-bottom:2px dotted #eadcbb;padding:10px 5px 14px}
+#islandTale#islandTale article b{color:#176355}
+#islandTale#islandTale .tabs :is([data-island=chart],[data-island=supper]){grid-column:span 2;order:-1;color:#165b50;background-color:#f8edcd;border-radius:18px;font-size:14px}
+#islandTale#islandTale .tabs [data-island=chart]{background-color:#e0eed8}
 #islandTale nav{display:contents}
 #islandTale .tabs button{border-radius:14px;font-size:13px;padding:6px 2px}
 #islandTale .links[aria-pressed=false]{color:#814822;background:#f5e2b7}

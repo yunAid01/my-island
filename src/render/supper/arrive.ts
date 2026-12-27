@@ -21,7 +21,7 @@ export function supperBook(...args:Parameters<typeof supperPanel>){
   book=supperPanel(...args)
   tab.disabled=chart.disabled=false
   chart.textContent='메인 퀘스트 · 제0해역'
-  tab.textContent='여덟 번째 밥그릇 · 관계도'
+  tab.textContent='섬 퀘스트 · 관계도'
  },()=>{chart.remove();tab.textContent='이야기를 불러오지 못했어. 다시 접속해 줘.'})
  return {
   link(id:Region,key?:string){
