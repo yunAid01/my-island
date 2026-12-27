@@ -45,6 +45,7 @@ type Controls={
 }
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
+ const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
  let away:Array<number|undefined>=[],pressure:number[]=[]
  let hold:{role:number,target:number,start:number,pointer?:number}|undefined
  const cancel=()=>{hold=undefined}
@@ -126,7 +127,7 @@ export function hammerControls(ctx:Controls){
    button.hidden=!target||!fun.canSwing()||ctx.blocked()
    if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target))cancel()
    if(target&&!button.hidden){
-    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):'H · '+names[target.role]+' 뿅망치 · 꾹'
+    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+names[target.role]+' 뿅망치 꾹'
     if(button.textContent!==label)button.textContent=label
    }
    const reaction=hammerReactions(people);away=reaction.away;pressure=reaction.pressure;return reaction.hits

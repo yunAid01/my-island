@@ -48,7 +48,7 @@ export function hideSeekPanel(online:boolean,local:(Game|undefined)[],notice:(s:
     }
     const title=worldNames[host.role]+' 초대 · 숨바꼭질 참여'
     bind(entry,title,join);bind(field,title,join)
-   }else bind(entry,'숨바꼭질 · 술래 하기',()=>{
+   }else bind(entry,'숨바꼭질',()=>{
     if(people.length<2||!online&&local[role^1]){notice('본섬에 친구가 한 명 더 필요해요.');return}
     local[role]={kind:'seek',round:now}
     if(!online)local[role^1]={kind:'hide',host:role,round:now}

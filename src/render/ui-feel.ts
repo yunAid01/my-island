@@ -30,23 +30,22 @@ export function neighbour(from:Box,others:readonly Box[],dx:number,dz:number){
 
 const mitten='<path d="M12.5 4.5Q15.5 2.3 17.6 5.3L23 15.5Q26 12.8 28.2 15.6Q31.2 13.6 33 16.8Q36.2 15.8 37.2 19.4Q39.3 27.5 35.6 33L25.8 37.7Q19.6 37 16.6 31.7L9.8 25Q8.4 21.6 11.8 20.9L17 23.2L10.9 9.2Q9.9 6.2 12.5 4.5Z" fill="#fffdf4"/><path d="M35.8 32.4L38.6 37.8L28 43.4L25.4 37.6Z" fill="#e8674f"/><path d="M23 15.5L25.4 20.4M28.2 15.6L30 19.6M33 16.8L34.2 20" fill="none"/>'
 const svg=(size:number)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 46 46" stroke="#5a3f30" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+mitten+'</svg>'
-const groups='#hudTray,#fishBook .pocketGrid,#fishBook .pocketLinks,#highStreet .photoShelf,#villageEditor .vStrip,#yardEditor .yardTray'
+const groups='#hudTray,#graphicsPanel .choices,#playMenu section,#studio .toolTiles,#travelMenus .travel-links,#fishBook nav,#fishBook .fishGrid,#fishBook .pocketGrid,#fishBook .pocketLinks,#highStreet .photoShelf,#villageEditor .vStrip,#yardEditor .yardTray'
 const compact=':is(#game .islandDock button,#game #hudTray button.stamp,#fishBook .pocketGrid button,#fishBook .pocketLinks button,#toolBelt .toolSlots button,#highStreet .photoShelf button,#villageEditor .vStrip button,#yardEditor .yardTray button)'
 const css=`
 @media(hover:hover) and (pointer:fine){
  :is(button,summary,select,a[href],label):not(:disabled){cursor:url('data:image/svg+xml,${encodeURIComponent(svg(38))}') 11 4,pointer}
- ${compact}:not(:disabled):hover{scale:1.1;z-index:5}
+ ${compact}:not(:disabled):hover{scale:1.04;z-index:5}
  dialog button:not(:disabled):hover{scale:1.03}
- dialog ${compact}:not(:disabled):hover{scale:1.1}
+ dialog ${compact}:not(:disabled):hover{scale:1.04}
 }
 button{transition:scale .16s cubic-bezier(.3,1.9,.5,1)}
-${compact}:not(:disabled):focus-visible{scale:1.1;z-index:5}
+${compact}:not(:disabled):focus-visible{scale:1.04;z-index:5}
 button:not(:disabled):active{scale:.94}
 @media(pointer:coarse){${compact}:not(:disabled):active{scale:1.1}}
-#fingerTip{position:fixed;left:0;top:0;width:44px;height:44px;pointer-events:none;z-index:99;margin:0;filter:drop-shadow(0 3px 2px #3b261c40);transition:translate .13s ease-out;animation:fingerTap 1s ease-in-out infinite}
+#fingerTip{position:fixed;left:0;top:0;width:44px;height:44px;pointer-events:none;z-index:99;margin:0;filter:drop-shadow(0 3px 2px #3b261c40);transition:translate .13s ease-out}
 #fingerTip[hidden]{display:none}
 #fingerTip svg{width:100%;height:100%}
-@keyframes fingerTap{50%{transform:translate(3px,4px)}}
 @media(prefers-reduced-motion:reduce){button{transition:none}#fingerTip{animation:none;transition:none}}
 `
 export function uiFeel(){

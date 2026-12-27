@@ -49,13 +49,14 @@ type Frame={
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
+const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
 export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown,gifts}:Context){
  return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
   const ride=id==='home'?newTown.ready()?.ride:undefined,riding=!!ride?.riding()
   const shortcut=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
   quick.hidden=!shortcut
-  if(shortcut&&quick.textContent!=='F · '+shortcut.label)quick.textContent='F · '+shortcut.label
+  if(shortcut){const label=(touch?'':'F · ')+shortcut.label;if(quick.textContent!==label)quick.textContent=label}
   const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
   const inYard=id==='home'&&nearNursery(p.position.x,p.position.z)
   const watching=school.focus(t,inYard&&!walks.busy()&&Math.hypot(x,z)<.1)
@@ -86,7 +87,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
   use.hidden=!action
-  if(action&&use.textContent!=='Space · '+action.label)use.textContent='Space · '+action.label
+  if(action){const label=(touch?'':'Space · ')+action.label;if(use.textContent!==label)use.textContent=label}
   return {shortcut,action,inYard,watching}
  }
 }

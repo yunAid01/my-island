@@ -10,7 +10,7 @@ const names:readonly (readonly [Job,string])[]=[['fish','낚시'],['tab1','도�
 export const toolHeader=(name:string,miles:number,wood:number,back:boolean)=>'<section>'+
  (back?'<button data-job="tools" aria-label="도구 메뉴로">‹</button>':'')+
  '<b>'+(back?name:name+'의 도구')+'</b><span class="purse"><i class="coin">'+miles.toLocaleString('ko')+'<em>마일</em></i><i class="logs">'+wood+'<em>목재</em></i></span>'+
- '<button data-job="close" aria-label="닫기">닫기</button></section>'
+ '<button data-job="close" aria-label="닫기">×</button></section>'
 export const toolTiles=(notes:ToolNotes)=>'<div class="toolTiles">'+
  names.map(([job,name])=>'<button data-job="'+job+'"><span>'+menuPhoto(art[job])+'</span><b>'+name+'</b><small>'+notes[job]+'</small></button>').join('')+'</div>'
 
@@ -20,6 +20,7 @@ export const toolMenuStyle=shopIconLook+`
 #studio#studio section{display:flex;align-items:center;gap:8px;padding:0 0 12px;background:none;border:0;box-shadow:none;border-radius:0}
 #studio#studio section b{flex:1;min-width:0;padding-left:6px;color:#1c6a58;font-size:19px;letter-spacing:-.05em;word-break:keep-all}
 #studio#studio section button{flex:none;min-width:44px;min-height:44px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px;font-weight:800}
+#studio#studio section [data-job=close]{background:#f1e6c9;color:#624831;border-radius:50%;padding:0;font-size:24px;box-shadow:none}
 #studio#studio section [data-job=tools]{padding:0 0 4px;font-size:25px;line-height:1}
 #studio .purse{display:flex;gap:6px;flex:none}
 #studio .purse i{display:flex;align-items:center;gap:3px;height:32px;padding:0 9px 0 5px;border-radius:11px;background:#fff0c4;color:#6d5138;font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}
@@ -38,8 +39,8 @@ export const toolMenuStyle=shopIconLook+`
 #studio .toolTiles button:is(:hover,:focus-visible) svg{transform:translateY(-3px) scale(1.07)}
 #studio#studio .toolTiles button:active{translate:0 2px}
 #studio#studio>nav{gap:6px;margin:0 0 4px;padding:0;border:0}
-#studio#studio>nav button{flex:1;min-height:44px;padding:8px 3px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-weight:800}
-#studio#studio>nav button:disabled{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445;opacity:1}
+#studio#studio>nav button{flex:1;min-height:44px;padding:8px 3px;border-radius:13px;background:none;color:#7a5f49;box-shadow:none;font-weight:800}
+#studio#studio>nav button:disabled{background:var(--brush);color:#155e53;box-shadow:none;opacity:1}
 #studio#studio article{padding:6px 0 4px}
 #studio#studio article button{border-radius:13px;min-height:44px;box-shadow:0 2px 0 #125445}
 #studio#studio article button:disabled{box-shadow:0 2px 0 #5f463640}
@@ -53,15 +54,17 @@ export const toolMenuStyle=shopIconLook+`
  #studio .purse i{flex:1;justify-content:center}
  #studio .toolTiles{gap:6px 0;padding:14px 6px 10px}
  #studio#studio .toolTiles button{min-height:118px}
- #studio .toolTiles button::before{width:74px;height:74px;background-size:54px}
+ #studio .toolTiles span{width:68px;height:68px}
+ #studio .toolTiles svg{width:52px;height:52px}
 }
 @media(max-height:460px){
  #studio#studio#studio{width:min(94vw,560px);padding:10px 14px}
  #studio#studio section{flex-wrap:nowrap;padding-bottom:7px}
  #studio .purse{order:0;width:auto}
  #studio#studio .toolTiles button{display:grid;grid-template-columns:44px 1fr;align-content:center;justify-items:start;column-gap:6px;min-height:62px;padding:6px 9px}
- #studio .toolTiles button::before{grid-row:1/3;width:44px;height:44px;margin:0;background-size:32px}
+ #studio .toolTiles span{grid-row:1/3;width:44px;height:44px;margin:0}
+ #studio .toolTiles svg{width:36px;height:36px}
  #studio .toolTiles small{text-align:left}
 }
-@media(prefers-reduced-motion:reduce){#studio .toolTiles button,#studio .toolTiles button::before{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#studio .toolTiles button,#studio .toolTiles svg{transition:none!important}}
 `

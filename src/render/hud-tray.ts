@@ -1,9 +1,9 @@
 // Everything that is not needed on a walk lives in one drawer. The buttons are
 // the original elements, moved here, so their handlers and shortcuts still work.
-import {menuPhoto} from './menu-photo.ts'
+import {sprout} from './kkutendo.ts'
 import {uiFeel} from './ui-feel.ts'
 
-export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','crew','play','wave','fish','zoom','switch','graphicsQuality','leave'] as const
+export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','play','wave','fish','zoom','crew','switch','graphicsQuality','scenicHud','leave'] as const
 const key='kkuik.menu.pinned'
 export function pinnedMenu(read:()=>string|null){
  try{return read()==='1'}catch{return false}
@@ -20,32 +20,32 @@ export function hudTray(){
  const more=document.createElement('button')
  more.id='hudMore';more.type='button'
  more.setAttribute('aria-controls','hudTray')
- more.innerHTML=menuPhoto('hudMore')+'<span>더보기</span>'
+ more.innerHTML=sprout+'<span>꾸텐도</span>'
  const title=document.createElement('b')
- title.textContent='섬 메뉴'
+ title.innerHTML=sprout+'꾸텐도'
  uiFeel()
  tray.append(title)
  for(const id of trayOrder){
   const button=document.getElementById(id)
   if(button)tray.append(button)
  }
- const scenic=document.getElementById('scenicHud')
- if(scenic)tray.append(scenic)
  dock.before(tray)
  dock.append(more)
  let pinned=pinnedMenu(()=>localStorage.getItem(key))
  function open(on:boolean){
   game.classList.toggle('trayOpen',on)
   more.setAttribute('aria-expanded',String(on))
+  more.querySelector('span')!.textContent=on?'닫기':'꾸텐도'
  }
  function mark(){
   pin.setAttribute('aria-pressed',String(pinned))
  }
  const shown=()=>game.classList.contains('trayOpen')
- more.onclick=()=>{
+ more.onclick=e=>{
   // Folding by hand also lets go of the pin, otherwise it would spring back.
   if(shown()&&pinned){pin.click();return}
   open(!shown())
+  if(shown()&&!e.detail)tray.querySelector<HTMLButtonElement>('#openIsleMap')?.focus()
  }
  pin.onclick=()=>{
   pinned=!pinned

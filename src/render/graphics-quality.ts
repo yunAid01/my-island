@@ -78,7 +78,7 @@ export function graphicsQuality(renderer:WebGLRenderer,sun:DirectionalLight,soft
   const sig=[tier,settings.ratio,settings.shadowSize].join('/')
   if(sig!==last){applyQuality(renderer,sun,settings);last=sig}
   button.dataset.tier=tier;button.dataset.mode=mode
-  status.textContent=mode==='auto'?'화면이 느려지면 화질을 맞춰요. 지금은 '+names[tier]+'이에요.':'이 기기에서만 '+names[mode]+'로 보여요.'
+  status.textContent=mode==='auto'?'자동으로 화질을 맞춰요. 지금은 '+names[tier]+'이에요.':'이 기기에서만 화질을 바꿔요.'
  }
  button.onclick=()=>{resetInput();control.reset();select.value=control.mode();apply();show()}
  dialog.onclose=()=>{resetInput();control.reset()}

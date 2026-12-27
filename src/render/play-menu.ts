@@ -45,10 +45,9 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();menu.showModal()}
  }
  button.onclick=toggle
- menu.innerHTML=`<style>
-  #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
-  @media(max-height:530px){#playMenu section{margin:10px 0;gap:5px}#playMenu section button{padding-block:7px}}
- </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
+ menu.setAttribute('aria-labelledby','playTitle')
+ menu.innerHTML='<div class="islandPageTitle"><h2 id="playTitle">'+menuPhoto('play')+'뭐 하고 놀까?</h2><button aria-label="닫기">×</button></div>'+
+  '<section aria-label="놀이"></section><section class="outings" aria-label="놀러 가기"></section>'
  menu.querySelector('button')!.onclick=()=>menu.close();const emotion=localReactionMenu(menu,players,active,notice)
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
@@ -56,7 +55,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   choice.innerHTML=menuPhoto(pictures[g])+title
   if(isDance(g)){
    choice.className='duet'
-   choice.innerHTML=menuPhoto(pictures[g])+'<span>'+title+'<small>'+dances[g]+'</small></span>'
+   choice.innerHTML=menuPhoto(pictures[g])+dances[g];choice.setAttribute('aria-label',title+' '+dances[g])
   }
   choice.dataset.game=g
   choice.onclick=()=>{
@@ -68,7 +67,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
     if(!connected&&other.visible){
      games[1-i]=g;start[1-i]=now();other.rotation.y=0
     }
-    notice(connected&&games[1-i]!==g?'펫들과 '+dances[g]+'! 친구도 같은 번호를 고르면 박자가 맞아.':'펫들과 함께 '+dances[g]+'!')
+    notice(connected&&games[1-i]!==g?'펫들과 '+dances[g]+'! 친구도 같은 춤을 고르면 박자가 맞아.':'펫들과 함께 '+dances[g]+'!')
    }else if(g==='sled')notice('방향키나 조이스틱으로 출발! 손을 떼면 천천히 멈춰.')
    else me.rotation.y=0
    games[i]=g;start[i]=now();label()
@@ -111,7 +110,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   b.onclick=()=>{if(atHome()&&available()){menu.close();visitShop?.(i?1:0)}}
   return b
  })
- menu.querySelector('section')!.append(stage,picnic,...shops,park)
+ menu.querySelector('.outings')!.append(stage,picnic,...shops,park)
  label()
  const canSwing=()=>!games[active()]&&!menu.open&&!emotion?.open()&&available()
  return {clear,toggle,open:()=>menu.open||!!emotion?.open(),canSwing,
