@@ -100,7 +100,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   players[active].cheer(t,joy.lift,joy.pose)
   const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge,nearbyPeer?.gear)
   if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
-  fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions())
+  fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   players[active].snack(residents.snack()??bite)
   if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
   mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))

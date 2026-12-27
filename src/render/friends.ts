@@ -66,7 +66,7 @@ export function friend(scene:T.Scene,park:boolean){
   arms.push(arm);legs.push(leg)
  }
  function dress(t:number,wave:boolean){
-  express(t,wave)
+  body.scale.setScalar(1);express(t,wave)
   const travelling=syncOutfit(head),selected=syncPlayerClothes(root,travelling)
   const avatarColor=poseAvatar(root,head,t,wave,follow,travelling||selected!==undefined)
   shirt.visible=!travelling&&selected===undefined&&avatarColor===undefined

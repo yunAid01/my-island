@@ -27,11 +27,11 @@ const {outputFiles}=await build({stdin:{contents:`
    clock=time;peer=packet?readPose(packet,role):null
    if(peer)actors[1-role].root.rotation.y=peer.yaw
    for(const [i,a] of actors.entries())a.animate(clock+i*.3,0,false,0)
-   fun.tick(clock);const hits=toy.tick();fun.draw(clock,peer,true,clock,hits,toy.directions())
+   fun.tick(clock);const hits=toy.tick();fun.draw(clock,peer,true,clock,hits,toy.directions(),toy.pressures())
    const own=actors[role].root
    const pose=publicPose({role,zone:'home',seed:0,x:own.position.x,y:0,z:0,yaw:own.rotation.y,wave:false,...fun.packet(clock),...toy.packet()})
    const visible=(obj)=>{for(let a=obj;a;a=a.parent)if(!a.visible)return false;return true}
-   const visual=actors.map(a=>({mallet:visible(a.root.getObjectByName('toy-hammer-mallet')),stars:visible(a.root.getObjectByName('toy-hammer-dizzy-stars')),tilt:a.root.getObjectByName('portrait-body').rotation.z,headX:a.root.getObjectByName('portrait-head').getWorldPosition(new T.Vector3()).x}))
+   const visual=actors.map(a=>({height:a.root.getObjectByName('portrait-body').scale.y,mallet:visible(a.root.getObjectByName('toy-hammer-mallet')),stars:visible(a.root.getObjectByName('toy-hammer-dizzy-stars')),tilt:a.root.getObjectByName('portrait-body').rotation.z,headX:a.root.getObjectByName('portrait-head').getWorldPosition(new T.Vector3()).x}))
    renderer.render(scene,camera)
    return {pose,visual,hits}
   }
@@ -53,7 +53,14 @@ try{
  await pages[0].screenshot({path:'.local-only/hammer-PC.png'});await pages[1].screenshot({path:'.local-only/hammer-mobile.png'})
  await next(11.2);await next(11.3)
  assert.ok(states.every(s=>s.visual.every(v=>!v.mallet&&!v.stars)))
- await pages[1].locator('#hammerSetting').click();await next(11.4);await next(11.5);await pages[0].keyboard.press('KeyH');await next(11.7)
+ await pages[0].keyboard.down('KeyH');await next(12.6)
+ assert.match(await pages[0].locator('#hammer').innerText(),/최대/)
+ await pages[0].keyboard.up('KeyH');await next(12.61);await next(12.62);await next(13.225);await next(13.23)
+ for(const s of states)assert.ok(s.visual[1].height<.25&&s.visual[0].height===1)
+ await pages[0].screenshot({path:'.local-only/squash-PC.png'});await pages[1].screenshot({path:'.local-only/squash-mobile.png'})
+ await next(13.8);await next(13.9)
+ assert.ok(states.every(s=>s.visual.every(v=>v.height===1)))
+ await pages[1].locator('#hammerSetting').click();await next(14);await next(14.1);await pages[0].keyboard.press('KeyH');await next(14.25)
  assert.ok(states.every(s=>s.visual.every(v=>!v.mallet&&!v.stars)),'opt-out prevents swing and hit')
  assert.deepEqual(errors,[]);console.log('PASS two isolated real WebGL scenes, actual H input, public pose relay, shared swing, tumble, stars, recovery and consent opt-out')
 }finally{await browser.close()}

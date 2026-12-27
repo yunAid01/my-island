@@ -17,7 +17,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  document.querySelector('#wave')!.before(button)
  document.body.append(menu)
  const games:[Play|'',Play|'']=['','']
- const start=[0,0],targets:number[]=[]
+ const start=[0,0],targets:number[]=[],power:number[]=[]
  let previous:Pose|null=null
  let velocity={x:0,z:0}
  function label(){
@@ -115,11 +115,11 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  label()
  const canSwing=()=>!games[active()]&&!menu.open&&!emotion?.open()&&available()
  return {clear,toggle,open:()=>menu.open||!!emotion?.open(),canSwing,
-  swing(target:HammerActor){
+  swing(target:HammerActor,charge=0){
    if(!canSwing())return
    const i=active(),me=players[i]!.root
    me.rotation.y=Math.atan2(target.x-me.position.x,target.z-me.position.z)
-   targets[i]=target.role
+   targets[i]=target.role;power[i]=charge
    games[i]='hammer';start[i]=now();label()
   },
   dance(i:number,seconds:number){
@@ -140,7 +140,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   packet(t:number,i=active()){
    const action=games[i]!
    return {action,age:action==='hammer'?t-start[i]!:0,
-    ...(action==='hammer'?{hammerTarget:targets[i]}:{})}
+    ...(action==='hammer'?{hammerTarget:targets[i],hammerPower:power[i]||undefined}:{})}
   },
   drive(x:number,z:number,dt:number){
    const i=active(),g=games[i]
@@ -153,7 +153,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    if(g&&g!=='bubbles'&&Math.hypot(x,z)>.05)stop(i)
    return {x,z}
   },
-  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[],away:readonly (number|undefined)[]=[]){
+  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],pressure:readonly number[]=[]){
    const remote=1-active()
    if(online){
     const game=peer&&isPlay(peer.action)?peer.action:''
@@ -164,7 +164,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    players.forEach((actor,i)=>{
     const age=t-start[i]!,hit=hits[seatRole(i)]??0
     const game=games[i]!
-    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit,undefined,away[seatRole(i)])
+    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit,undefined,away[seatRole(i)],pressure[seatRole(i)])
    })
   }
  }
