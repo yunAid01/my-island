@@ -54,8 +54,11 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
   const close=firBlend>.001||zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
   const lens=close?walkLens:camera
-  const following=striding&&!shot&&!task.action&&!fishingBusy&&!bite&&!trick&&!watching&&!onStage&&!firPortrait&&!yardCamera
-  const baseYaw=orbit.follow(close?viewYaw:0,p.rotation.y,following,elapsed,steering)
+  const normal=!shot&&!task.action&&!fishingBusy&&!bite&&!trick&&!watching&&!onStage&&!firPortrait&&!yardCamera
+  const following=striding&&normal
+  const portrait=normal&&!vehicle&&!walking&&!casting&&!task.expanding&&!task.orchardExpansion&&task.construction===undefined&&joy.focus===0
+  const baseYaw=orbit.follow(close?viewYaw:0,p.rotation.y,following,elapsed,steering,portrait,()=>p.rotation.y+clearWorkView(scene,p,p.rotation.y,
+   close?{distance:Math.max(15.6,12.6/walkLens.aspect),rise:Math.tan(Math.PI/6)}:{distance:27,rise:.9},1))
   const focus=scratchFocus.copy(p.position)
   if(close)focus.y+=vehicle==='dragon'?2.3:vehicle?1.62:1.26
   else {focus.x-=.92*Math.sin(baseYaw);focus.z-=.92*Math.cos(baseYaw)}

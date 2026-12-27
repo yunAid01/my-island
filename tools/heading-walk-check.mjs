@@ -47,6 +47,7 @@ try{
   const pose=()=>page.evaluate(()=>window.headingQA.pose())
   const wait=async(fn,a)=>page.waitForFunction(fn,a,{timeout:60000})
   const settled=async()=>wait(()=>{const {yaw,view}=window.headingQA.pose();return Math.abs(Math.atan2(Math.sin(view-yaw-Math.PI),Math.cos(view-yaw-Math.PI)))<.09})
+  const face=async()=>{await wait(()=>{const {yaw,view}=window.headingQA.pose();return Math.abs(Math.atan2(Math.sin(view-yaw),Math.cos(view-yaw)))<1.05});await page.waitForTimeout(850);const p=await pose();assert.ok(Math.abs(delta(p.view,p.yaw))<1.06)}
   await page.waitForTimeout(500)
   if(width===1280){
    let a=await pose()
@@ -73,7 +74,12 @@ try{
    await page.keyboard.up('ArrowRight');await page.keyboard.up('ArrowUp');await settled()
    b=await pose()
    assert.ok(distance(a,b)>.7&&delta(b.yaw,a.yaw)<-.4)
-   console.log('PASS PC: left/right in place, down U-turn once, forward, curved forward and rear camera')
+   await page.screenshot({path:'.local-only/heading-walk-rear.png'})
+   await face();const idle=await pose();assert.ok(distance(b,idle)<.08)
+   await page.screenshot({path:'.local-only/heading-walk-face.png'})
+   await page.keyboard.down('ArrowUp');await settled();await page.keyboard.up('ArrowUp')
+   assert.ok(distance(idle,await pose())>.2)
+   console.log('PASS PC: left/right in place, down U-turn once, forward, curved forward, rear then idle face and walk again')
   }else{
    const a=await pose(),pad=await page.locator('#pad').boundingBox(),cdp=await page.context().newCDPSession(page)
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pad.x+pad.width*.93,y:pad.y+pad.height/2,id:0}]})
@@ -81,7 +87,8 @@ try{
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
    const b=await pose(),right=(b.x-a.x)*Math.cos(a.view)-(b.z-a.z)*Math.sin(a.view)
    assert.ok(right>.5,JSON.stringify({a,b,right}))
-   console.log('PASS mobile: existing screen-relative touch joystick')
+   await face();assert.ok(distance(b,await pose())<.12)
+   console.log('PASS mobile: existing screen-relative touch joystick, idle face')
   }
   await page.screenshot({path:'.local-only/heading-walk-'+width+'.png'});assert.deepEqual(errors,[])
   await page.close()
