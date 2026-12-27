@@ -2,6 +2,13 @@ import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {river,smooth} from '../world/home.ts'
 
+// Shared by the open sea and the foam breaking at bridge piles.
+export const surfaceLift=`    float swell=.053*sin(dot(point,vec2(.93,.48))-time*1.83)
+               +.024*sin(dot(point,vec2(-1.25,1.5))-time*2.47);
+    float surge=.085*sin(time*1.32+depthAt*3.2+.38*sin(point.x+.52*point.y));
+    float lift=mix(surge,swell,smoothstep(.1,1.6,depthAt));
+`
+
 // Measure the winding route once per row. Both waves and foam then follow the
 // same channel on the original shore grid without a second overlapping mesh.
 function channels(geo:T.PlaneGeometry,id:'home'|'amazon'){
@@ -55,10 +62,7 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
   void main(){
     point=position.xz;
     vec3 p=position;
-    float swell=.053*sin(dot(point,vec2(.93,.48))-time*1.83)
-               +.024*sin(dot(point,vec2(-1.25,1.5))-time*2.47);
-    float surge=.085*sin(time*1.32+depthAt*3.2+.38*sin(point.x+.52*point.y));
-    float lift=mix(surge,swell,smoothstep(.1,1.6,depthAt));
+    ${surfaceLift}
     #ifdef CHANNEL
      flow=current;
      float drift=current.y-time*.57;
