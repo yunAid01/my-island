@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {buyParkPass,payFare} from './travel-pass.mjs'
+import {buyParkPass,payFare,pickLine} from './travel-pass.mjs'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -120,7 +120,7 @@ try{
  const [host,guest]=pages
  await host.waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
  await host.click('#openIsleMap');await host.click('#isleMap [data-walk=station]')
- await host.waitForSelector('#use:has-text("미래도시행 열차 타기")',{timeout:180000});await host.keyboard.press('Space');await payFare(host)
+ await host.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:180000});await host.keyboard.press('Space');await pickLine(host,'city');await payFare(host)
  await host.waitForSelector('[data-city-skip]:visible',{timeout:30000});await host.click('[data-city-skip]')
  await host.waitForSelector('#futureCity output:has-text("미래도시 ·")',{timeout:60000})
  await follow(guest,'미래도시');await guest.click('#fareTalk [data-fare-pay]',{timeout:180000})
