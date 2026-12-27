@@ -20,10 +20,12 @@ test('winter landing keeps accessible labels and one submit across both steps',a
 
 test('one local Korean face and its licence travel with the entrance and the private game',async()=>{
  const html=await readFile('web/index.html','utf8')
+ assert.ok(html.includes('href="paper.css"'))
+ const css=await readFile('web/paper.css','utf8')
  const font=await readFile('web/Jua-Regular.woff2')
  assert.equal(font.subarray(0,4).toString(),'wOF2')
- assert.ok(html.includes('--island-font:Jua,'))
- assert.ok(html.includes('/*Jua-OFL.txt*/')&&html.includes('Jua-Regular.woff2'))
+ assert.ok(css.includes('--island-font:Jua,'))
+ assert.ok(css.includes('/*Jua-OFL.txt*/')&&css.includes('Jua-Regular.woff2'))
  assert.ok((await readFile('web/Jua-OFL.txt','utf8')).includes('SIL OPEN FONT LICENSE'))
 })
 

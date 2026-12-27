@@ -1,0 +1,24 @@
+/*Jua-OFL.txt*/
+@font-face{font-family:Jua;src:url("Jua-Regular.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:where(body,body *,body *::before,body *::after,input::placeholder){font-family:var(--island-font)!important;font-synthesis:none}
+/* One paper list for the landing screen and in-game choices. Keep the
+   platform's focus, type-ahead, disabled choices and selection behaviour. */
+:root{--brush:radial-gradient(ellipse 54% 15% at 50% 78%,#ffda66 80%,transparent 85%);--island-font:Jua,ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+select:not([multiple]){font-family:var(--island-font);accent-color:#1f7664;min-height:44px;max-width:100%;cursor:pointer}
+select:focus-visible{outline:3px solid #d6863c;outline-offset:1px}
+@supports (appearance:base-select){
+ select:not([multiple]),select:not([multiple])::picker(select){appearance:base-select}
+ select:not([multiple]){align-items:center;justify-content:space-between;gap:5px;white-space:nowrap}
+ select:not([multiple])::picker-icon{content:'';flex:none;width:8px;height:8px;border-right:3px solid #25806c;border-bottom:3px solid #25806c;transform:translateY(-2px) rotate(45deg);margin-inline:5px}
+ select:not([multiple]):open::picker-icon{transform:translateY(2px) rotate(225deg)}
+ select:not([multiple])::picker(select){
+  background:#fffbea;color:#60452f;border:3px solid #fffdf4;border-radius:22px;box-shadow:0 4px #d6b881,0 12px 32px #341d1244;
+  max-height:min(46dvh,348px);min-width:min(172px,86vw);max-width:90vw;padding:7px;margin-block:6px;
+  font:800 15px/1.4 var(--island-font);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfac79 transparent;touch-action:pan-y
+ }
+ select:not([multiple]) option{display:flex;align-items:center;gap:10px;padding:9px 14px 10px;min-height:44px;white-space:normal;word-break:keep-all;color:#634b36;background:none;border-radius:12px;letter-spacing:-.035em}
+ select:not([multiple]) option:checked{color:#136b5c;background:var(--brush)}
+ select:not([multiple]) option:is(:hover,:focus-visible){background-color:#ffefb7;outline:none}
+ select:not([multiple]) option::checkmark{content:'';width:7px;height:12px;margin:0 4px 3px 0;border:solid #24836c;border-width:0 3px 3px 0;transform:rotate(42deg)}
+ select:not([multiple]) option:disabled{opacity:.48}
+}
