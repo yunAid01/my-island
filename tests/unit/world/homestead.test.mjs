@@ -24,7 +24,7 @@ test('four homes stand on their own shore, and no two shores are alike',()=>{
   outlines.slice(i+1).forEach(b=>assert.ok(a.reduce((sum,r,k)=>sum+Math.abs(r-b[k]),0)/24>3))
  })
  // The sea around the island is deep, so no surf runs out to the horizon.
- for(let v=-160;v<=160;v+=2)for(const s of [-1,1])assert.ok(homeHeight(s*164/span,v/span)<-1.05)
+ for(let v=-160;v<=160;v+=2)for(const s of [-1,1])assert.ok(homeHeight(s*195/span,v/span)<-1.05)
 })
 test('plots are level lawn, roads lead to every door and trees leave both free',()=>{
  for(const h of homeSites)for(let x=h.x-22;x<=h.x+22;x++)for(let z=h.z-22;z<=h.z+22;z++)if(nearHomePlot(x,z))assert.ok(homeHeight(x/span,z/span)>-.06,'sand under a plot '+x+','+z)

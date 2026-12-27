@@ -22,7 +22,7 @@ function curve(points:readonly Spot[]){
 // up the middle of the yard to the door and one down to the private beach.
 export const homeRoads:readonly (readonly Spot[])[]=homeSites.map((h,i)=>{
  const side=Math.sign(h.x),k=-side,far=h.z<0,[gx,gz]=gates[i]!,z=h.z
- return curve([[gx,gz],[gx+side*5,gz],[h.x+k*(far?26:28),far?gz-1:46],[h.x+k*15.5,z+1],[h.x+k*13,z+9],[h.x+k*8,z+14.4],[h.x+k*.8,z+15],[h.x,z+22]])
+ return curve([[gx,gz],[gx+side*6,gz],[gx+side*18,gz+(far?-1.5:3.5)],[h.x+k*(far?26:28),far?z+3:z-8],[h.x+k*15.5,z+1],[h.x+k*13,z+9],[h.x+k*8,z+14.4],[h.x+k*.8,z+15],[h.x,z+22]])
 })
 export const doorPaths:readonly (readonly Spot[])[]=homeSites.map(h=>{const x=h.x-Math.sign(h.x)*.8;return [[x,h.z+15],[x,h.z+4.6]]})
 export type Bridge={line:readonly Spot[],from:number,to:number,length:number}
@@ -47,7 +47,7 @@ export const bridgeHalf=1.7
 export const bridgeRise=(b:Bridge,u:number)=>b.from+(b.to-b.from)*u+Math.min(1.5,.35+b.length*.035)*Math.sin(Math.PI*u)+.06
 // Height of the planks under a foot, or undefined beside the bridge.
 export function roadDeck(x:number,z:number){
- if(Math.abs(x)<52||Math.abs(x)>112)return undefined
+ if(Math.abs(x)<46||Math.abs(x)>137)return undefined
  for(const b of roadBridges()){
   const [first,last]=[b.line[0]!,b.line[b.line.length-1]!]
   if(x<Math.min(first[0],last[0])-2||x>Math.max(first[0],last[0])+2||z<Math.min(first[1],last[1])-6||z>Math.max(first[1],last[1])+6)continue

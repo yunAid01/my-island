@@ -10,7 +10,7 @@ import {stationDoor} from '../src/world/city.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {coastDescent,descentY,descentTreads,hillPier,hillFishingGoal,hillShelter,hillPierSolid,fifthHillLot,parkLanes,parkBlocked,parkTables,parkBenches} from '../src/world/homestead/hill-park.ts'
 test('public picnic access leaves the four existing homes intact and the fifth parcel unactivated',()=>{
- assert.deepEqual(homeSites,[{x:-119,z:54.6},{x:118,z:54.6},{x:-120,z:-46},{x:121,z:-46}])
+ assert.deepEqual(homeSites,[{x:-137,z:63.6},{x:136,z:63.6},{x:-138,z:-52},{x:139,z:-52}])
  assert.equal(fifthHillLot.x,-24);assert.equal(walkingGround('home',0,fifthHillLot.x,fifthHillLot.z),6.9)
  assert.equal(walkingGround('home',0,fifthHillLot.door.x,fifthHillLot.door.z),6.9)
  for(const lane of parkLanes)for(let i=1;i<lane.length;i++){
