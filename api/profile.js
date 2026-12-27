@@ -1,3 +1,4 @@
+import {legacyLayoutEnabled,legacyLayoutClear} from '../server/legacy-layout.js'
 import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
 import {giftOps,villageGifts} from '../server/village-gifts.js'
@@ -39,6 +40,7 @@ export default async function profile(req,res){
  if(saving&&(!Number.isSafeInteger(body.revision)||body.revision<0||
     body.revision>=Number.MAX_SAFE_INTEGER||!validProfile(body.state,slot)||
     (!canPairPost(identity)&&Object.hasOwn(body.state,'post'))))return res.status(400).end()
+ if(saving&&!member&&legacyLayoutEnabled()&&!legacyLayoutClear(body.state.home))return res.status(409).end()
  try{
   if(typeof body.op==='string'&&body.op.startsWith('room-')){
    const reply=await roomVisitOperation(identity,req.headers.authorization,key,body,({slot,kind})=>withRow(key,slot,data=>({result:data[kind]}),member))

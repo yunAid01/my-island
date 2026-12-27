@@ -44,7 +44,7 @@ import {createRenderContext} from './app/render-context.ts'
 import {homeScene} from './app/scenes/home-scene.ts'
 import {travelFrame} from './app/frame/travel-frame.ts'
 import {interiorFrame} from './app/frame/interior-frame.ts';import {laterRoom} from './app/later-room.ts';import {giftBarrels} from './app/gift-barrels.ts';import {warmShaders} from './render/warm-shaders.ts'
-import {nearbyActions} from './app/interaction/nearby-actions.ts'
+import {nearbyActions} from './app/interaction/nearby-actions.ts';import {dkrcRun} from './app/interaction/dkrc-run.ts'
 import {playerMotion} from './app/motion/player-motion.ts'
 import {peerObservation,workingLabels,personalFarmVisibility} from './app/network/peer-observation.ts'
 import {tailorMenu} from './render/tailor-menu.ts'
@@ -491,7 +491,7 @@ const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,boats,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement})
 const drawInteriorFrame=interiorFrame({renderer,role,players,live,choices,hairs,tailor,companions,school,profile,studio,company,indoorHud,residents,gearShop,room,street,tools,chat,movement,newTown,gallery:angler.gallery})
-const tubes=tubePets(notice)
+const tubes=tubePets(notice),clubRun=dkrcRun()
 const resolveActions=nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat:boats.show,rideCity,picnic,greet,now:()=>clock.elapsedTime,vehicleBusy,setFir,quick,use:el('use'),newTown,gifts:barrels})
 const movePlayers=playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live:!!live,role,newTown})
 const observePeer=peerObservation({school,companions,studio,guest,live:!!live,badge}),partnerMotion=peerMotion()
@@ -506,7 +506,7 @@ function frame(){
  worldTime=sharedSeconds%weatherClock
  localMap.tick(city.open()||fair.open()||boats.inside()||gearShop.inside()||room.inside()||residents.cottage.inside()||tour.trip.busy()||tour.visible()||firPortrait||studio.working()||dialogOpen)
  portable.tick()
- if(drawTravelFrame(active,dt,t,elapsed,sharedSeconds))return
+ if(drawTravelFrame(active,dt,t,elapsed,sharedSeconds)){clubRun.clear();return}
  const me=players[active].root
  const peer=live?.partner()
  belt.refresh()
@@ -526,7 +526,7 @@ function frame(){
  if(!indoors&&indoorHud.dataset.roomKey){
   company.clear();delete indoorHud.dataset.roomKey;delete indoorHud.dataset.roommates
  }
- if(drawInteriorFrame(active,t,dt,elapsed))return
+ if(drawInteriorFrame(active,t,dt,elapsed)){clubRun.clear();return}
  jobs.lights(home.visible&&!tour.visible()&&!tour.trip.busy(),t,me.position)
  const walked=walks.step(elapsed)
  if(home.visible){water(worldTime);moor(worldTime,me.position);gust(worldTime);animateHome(worldTime,tour.visible()||tour.trip.busy()?undefined:me.position);homeBanner(worldTime);pool(worldTime);stage.tick(worldTime);park.tick(t,bbq.phase(),bbq.grill());daycare.tick(t,me.position)
@@ -615,7 +615,7 @@ function frame(){
  })
  teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
  if(sailing||tour.visible()){extraFollowers.clear();chat.draw();angler.peer(me)}
- if(sailing){
+ if(sailing){clubRun.clear();
   tour.updateWorld(worldTime)
   const lens=tour.trip.view()
   const pickup=tour.trip.pickup()
@@ -629,7 +629,7 @@ function frame(){
   drawWorld(lens??camera)
   return
  }
- if(tour.visible()){
+ if(tour.visible()){clubRun.clear();
   tour.render(t)
   if(home.visible)fir.frame(camera,undefined,worldTime,wallTime)
   drawWorld(camera)
@@ -649,13 +649,13 @@ function frame(){
  const nearby=jobs.tick(id,tour.trip.seed(),t,p,equipped,!!huntPreview&&!!pilotPeers?.some(other=>isWeapon(other.action)))
  const portAction=guide.tick(id,tour.trip.seed(),t,p)
  const unavailable=away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||residents.open()||walks.busy()||angler.busy()||studio.working()||studio.open()||tour.chart.opened()
- const interactions=resolveActions({id,p,active,t,x,z,equipped,unavailable:!!unavailable,sailing,tourVisible:tour.visible(),firPortrait,portAction,residentAction,nearby})
+ const running=clubRun.nearby(p,{seconds:sharedSeconds,x:p.position.x,z:p.position.z,home:id==='home',solo:!live,legacyOnline:!!live,busy:!!(unavailable||dialogOpen||vehicle||riding()||task.action||playing.action||bite||effect.fall||t<wave||firPortrait||studio.yard.open()||bbq.opened()),emptyHand:!equipped});const interactions=resolveActions({id,p,active,t,x,z,equipped,unavailable:!!unavailable,sailing,tourVisible:tour.visible(),firPortrait,portAction,residentAction:running??residentAction,nearby})
  shortcut=interactions.shortcut;action=interactions.action
  const {inYard,watching}=interactions
  const rooted=newTown.ready()?.ride.riding()||away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const {key,partner,joy}=movePlayers({p,active,id,seed:tour.trip.seed(),solo:tour.trip.solo(),dt,elapsed,t,x,z,rooted:!!rooted,effect,vehicle,
   peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits})
- const shot=residents.shot()
+ clubRun.draw(p,t);const shot=residents.shot()
  const onStage=id==='home'&&fun.dance(active,sharedSeconds)?stage.shot(p.position):undefined
  const partnerOnStage=id==='home'&&fun.dance(1-active,sharedSeconds)&&stage.shot(partner.root.position)
  residents.performance(t,dt,!!(onStage||partnerOnStage)&&!shot,!!onStage&&!shot)

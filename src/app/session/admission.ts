@@ -12,7 +12,7 @@ export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonEl
  const sharedHunt=!worldPilot&&body.dataset.hunt==='1';delete body.dataset.hunt
  const commonFarm=worldPilot?'':body.dataset.commonFarm;delete body.dataset.commonFarm;const personalFarm=!worldPilot&&body.dataset.personalFarm==='1';delete body.dataset.personalFarm
  const guest=role===2||role===3
- selectGuestStorage(role,worldId)
+ selectGuestStorage(role,worldId,body.dataset.legacyLayout);delete body.dataset.legacyLayout
  const token=(guest?body.dataset.village:body.dataset.profile)??''
  const hostToken=guest||worldPilot?'':body.dataset.host||token
  const privateChannel=body.dataset.privateChannel

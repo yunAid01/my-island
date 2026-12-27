@@ -94,14 +94,14 @@ test('one winner per expected revision across devices, separate slots, stable af
 })
 test('reject forged roles, invalid progress, oversized payloads and unrelated fields before any query',async t=>{
  setup(t)
- const token=await getToken(0)
+ const token=await getToken(0),queries=fetch.mock.calls.length
  for(const change of [{role:1},{chat:'private'},{looks:[99,0,0,0,0]},{gifts:[5]},{tool:'x'},{home:{...state.home,password:'x'}},
    {fish:{귤빛돔:{total:2,count:3,best:2}}},{spot:{...state.spot,x:Infinity}}]){
   assert.equal((await request(token,{op:'save',revision:0,state:{...state,...change}})).status,400)
  }
  assert.equal((await request(token,{op:'save',revision:-1,state})).status,400)
  assert.equal((await request(token,{op:'load',large:'z'.repeat(70000)})).status,413)
- assert.equal(fetch.mock.calls.length,0)
+ assert.equal(fetch.mock.calls.length,queries)
 })
 test('the full fish catalogue and fresh home are accepted',()=>{
  const journal=Object.fromEntries(fish.map(f=>[f.name,{count:0,total:1,best:14,donated:true}]))
@@ -136,4 +136,14 @@ test('optional cumulative attendance validates earned gifts and leaves legacy sa
  assert.equal(validProfile(state,0),true)
  assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:7,claims:1}}},0),true)
  assert.equal(validProfile({...state,home:{...state.home,attendance:{last:20800,count:1,claims:7}}},0),false)
+})
+test('legacy layout admission rejects occupied terrain without changing any save and protects subsequent writes',async t=>{
+ const rows=setup(t),good=await login(0)
+ assert.equal(good.headers['X-Island-Legacy-Layout'],'legacy-4')
+ const token=good.headers['X-Island-Profile'],occupied={...state,home:{...state.home,decor:[['fishtub',40,-128,0]]}}
+ assert.ok(validProfile(occupied,0));assert.equal((await request(token,{op:'save',revision:0,state:occupied})).status,409)
+ assert.equal(rows.size,0)
+ rows.set(secret+'0',{revision:1,state:occupied})
+ const before=structuredClone(rows);assert.equal((await login(1)).code,503)
+ assert.deepEqual(rows,before)
 })

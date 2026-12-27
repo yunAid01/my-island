@@ -1,3 +1,4 @@
+import {legacyLayoutEnabled,legacyLayoutReady} from '../server/legacy-layout.js'
 import {readFile} from 'node:fs/promises'
 import {enterWorld} from '../server/world-entry.js'
 import {personalFarmProjectionEnabled} from '../server/personal-farm-flags.js'
@@ -48,6 +49,10 @@ export default async function game(req,res){
  const owner=role==='0'||role==='1',guest=role==='2'||role==='3'
  const solo=role===undefined||role==='-1'
  if(!(owners&&(owner||solo)||guests&&guest))return res.status(401).end()
+ if((owner||guest)&&legacyLayoutEnabled()){
+  if(!await legacyLayoutReady())return res.status(503).end()
+  res.setHeader('X-Island-Legacy-Layout','legacy-4')
+ }
  let code
  if(/\bbr\b/.test(req.headers?.['accept-encoding']??'')){
   code=await readFile(process.cwd()+'/private/game.br').catch(()=>undefined)
