@@ -10,9 +10,9 @@ export const garageSite={x:25,z:58} as const
 // The grand terminal stands on the hill, over the railway tunnel, and the
 // exchange on the meadow west of the mine.
 export const stationSite=hillTerminal
-export const exchangeSite={x:-16,z:-49} as const
+export const exchangeSite={x:-10.2,z:-48.7} as const
 export const petSite={x:9.4,z:13.55} as const
-export const mineShopSite={x:31,z:-46.2} as const
+export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.
 function steps(i:number,side:1|-1){
  const stop=stops[i]!,p=stopPoint(stop,side*(stop.half+1.45*railScale),-1.9*railScale)
@@ -42,7 +42,7 @@ export const districtLanes=[
  [[-5.6,72.6],[20,72.6]],
  [[-1.6,34.35],[19.8,34.35]], [[19.8,34.35],[19.8,41.7]], [[19.8,41.7],[26,41.7]], [[26,41.7],[26,40.1]],
  // North from the fir to the falls, then along the cliff to the mine.
- [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.4]], [[0,-40.6],[exchangeSite.x,-40.6],[exchangeSite.x,exchangeSite.z+5.15]],
+ [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.55]], [[0,-40.6],[exchangeSite.x,-40.6],[exchangeSite.x,exchangeSite.z+5.15]],
  // Out to the four level crossings, passing the end steps of each platform.
  [[-31,34.35],[-44,37],[-58.8,38.7]],
  [[26,41.7],[31,41.7],[41,38.6],[49.6,35.9],[55.1,37]],
