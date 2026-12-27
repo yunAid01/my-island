@@ -36,7 +36,10 @@ try{
  await pickLine(page,id);await page.click('[data-trip-retry]')
  await page.waitForSelector('#islandTrip .wait',{state:'hidden'});const isle=page.frames().find(f=>f!==page.mainFrame())
  await page.waitForTimeout(2500);await shot('sky')
- const box=await page.evaluate(()=>[...document.querySelectorAll('#islandTrip header *')].map(e=>e.getBoundingClientRect()).every(r=>r.left>=0&&r.right<=innerWidth));assert.ok(box,'header fits')
+ const seen=await page.evaluate(()=>{const top=document.querySelector('#islandTrip .top').getBoundingClientRect(),view=document.querySelector('#islandTrip iframe').getBoundingClientRect();return {wide:view.width===innerWidth,tall:Math.abs(top.height+view.height-innerHeight)<2,under:view.top>=top.bottom-1,fits:[...document.querySelectorAll('#islandTrip .top *')].every(e=>e.getBoundingClientRect().right<=innerWidth)}})
+ assert.deepEqual(seen,{wide:true,tall:true,under:true,fits:true},'the island fills the screen below its bar')
+ // A flat picture means nothing was drawn: a real one does not compress this far.
+ const picture=await page.locator('#islandTrip iframe').screenshot();assert.ok(picture.length>60000,'the island is really drawn: '+picture.length)
  const info=await isle.evaluate(()=>{const w=window.campus||window.park||window.city;return {calls:w.info.render.calls,triangles:w.info.render.triangles,textures:w.info.memory.textures}});console.log(id,width,JSON.stringify(info))
  await isle.evaluate(()=>document.getElementById('walk').click());await page.waitForTimeout(2500);await shot('walk')
  await page.click('[data-trip-home]');await page.waitForSelector('#islandTrip',{state:'hidden'});assert.equal(page.frames().length,1,'the island is gone from memory')

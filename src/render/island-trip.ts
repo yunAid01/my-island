@@ -7,7 +7,7 @@ type Handover={model:Promise<Blob>,arrived:()=>void,fail:()=>void}
 const css=`
 #islandTrip{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;background:#a9cbe6;color:#5f4636}
 #islandTrip[hidden]{display:none}
-#islandTrip header{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#fffaea}
+#islandTrip .top{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#fffaea}
 #islandTrip button{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#ffdf93;color:#5b3a2b;font:inherit;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #dcb765}
 #islandTrip button:focus-visible{outline:3px solid #f0a23a;outline-offset:2px}
 #islandTrip b{font-size:18px;white-space:nowrap}
@@ -19,7 +19,7 @@ const css=`
 `
 export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>void){
  const box=document.createElement('section');box.id='islandTrip';box.hidden=true
- box.innerHTML='<style>'+css+'</style><header><button data-trip-home>꾸익역으로</button><b></b></header><div class="view"><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
+ box.innerHTML='<style>'+css+'</style><div class="top"><button data-trip-home>꾸익역으로</button><b></b></div><div class="view"><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
  document.body.append(box)
  const find=<E extends HTMLElement>(q:string)=>box.querySelector<E>(q)!
  const title=find('b'),wait=find('.wait'),text=find('span'),bar=find<HTMLProgressElement>('progress'),again=find<HTMLButtonElement>('[data-trip-retry]'),home=find<HTMLButtonElement>('[data-trip-home]')

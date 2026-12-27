@@ -15,7 +15,7 @@ import { walker } from './walk.js';
 const PLACES = [['섬 전체', [-760, 1010, 430], [-10, 0, 20]], ['부두', [-470, 560, 26], [-200, 300, 30]], ['캠퍼스', [-330, 640, 250], [-20, 60, 30]], ['정문', [-246, 396, 34], [-150, 292, 38]], ['범정관', [-196, 312, 44], [-139, 206, 62]], ['들샘길', [-212, 188, 61], [-100, 76, 70]],
   ['도서관', [40, 170, 105], [-72, 135, 75]], ['혜당관', [-52, 130, 95], [15, 45, 80]], ['곰상', [59, 5, 85], [66.4, -2.6, 86]], ['역사관', [95, -10, 98], [165, -55, 93]], ['인상사', [-60, 330, 84], [80, 250, 78]],
   ['베어토피아', [180, 130, 118], [220, 48, 94]], ['폭포공원', [200, 84, 100], [214, 132, 95]], ['대운동장', [560, 190, 175], [380, 70, 114]], ['공학관', [-330, 100, 115], [-170, 80, 62]]];
-const GUESS = ['웅비홀', '진리관', '집현재', '어린이집', '휴게실', '충전소', 'annex'];
+const GATE = [-188, 338, 38], GUESS = ['웅비홀', '진리관', '집현재', '어린이집', '휴게실', '충전소', 'annex'];
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 const $ = (id) => document.getElementById(id);
 
@@ -74,6 +74,7 @@ let walking = false;
 function mode(on) {
   walking = on; orbit.enabled = !on; document.body.classList.toggle('walking', on);
   $('walk').textContent = on ? '하늘에서 보기' : '걸어보기';
+  if (on && camera.position.distanceTo(orbit.target) > 500) orbit.target.copy(v3(GATE));       // from high above, a walk begins before the main gate
   if (on) walk.start(orbit.target); else { orbit.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(40)); camera.position.y += 25; }
 }
 function go(place) { if (walking) mode(false); camera.position.copy(v3(place[1])); orbit.target.copy(v3(place[2])); orbit.update(); }
