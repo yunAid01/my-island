@@ -8,6 +8,7 @@ import { arrived, bytes, sharpness } from './cargo.js';
 import { contact } from './depth.js';
 import { distant } from './distant.js';
 import { dress, halos, looks } from './looks.js';
+import { owner, place } from './placement.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
 import { walker } from './walk.js';
@@ -32,40 +33,9 @@ Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3,
 looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 const solid = [], floor = [], lamps = [];
 
-
-/** Repeated meshes become instanced batches, split into 160 m cells so off-screen trees cost nothing. */
-function place(root) {
-  const batches = new Map();
-  root.updateMatrixWorld(true);
-  root.traverse((o) => { if (o.isMesh) { const k = `${o.geometry.uuid}/${o.material.uuid}`; batches.set(k, [...(batches.get(k) || []), o]); } });
-  for (const list of batches.values()) {
-    const { geometry, material } = list[0];
-    dress(material); const name = owner(list[0]);
-    if (material.name === 'lamp' && /^lamp/.test(name)) for (const o of list) lamps.push(new THREE.Vector3(0, ...(name === 'lamp' ? [4.9, 0.95] : [8.95, 2.65])).applyMatrix4(o.matrixWorld));
-    if (list.length === 1) {
-      const m = list[0]; m.castShadow = name !== 'campus-ground'; m.receiveShadow = true;
-      (/^campus|stream|plinth|pier/.test(name) ? floor : solid).push(m);
-      continue;
-    }
-    const cells = new Map();
-    for (const o of list) {
-      const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / 160)}/${Math.round(p.z / 160)}`;
-      cells.set(k, [...(cells.get(k) || []), o.matrixWorld.clone()]);
-    }
-    for (const at of cells.values()) {
-      const mesh = new THREE.InstancedMesh(geometry, material, at.length);
-      at.forEach((m, i) => mesh.setMatrixAt(i, m));
-      mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh);
-    }
-    for (const o of list) o.removeFromParent();
-  }
-  scene.add(root);
-}
-const owner = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData.name; return o.name || ''; };
-
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const model = await loader.parseAsync(await bytes(), '');
-place(model.scene);
+place(model.scene, { scene, solid, floor, dress, lamps });
 const water = sea(scene, heavens, floor.filter((m) => owner(m) === 'campus-ground'), model.scene.userData.sea);
 const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) });
 
@@ -86,7 +56,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
-  const hit = ray.intersectObjects([...solid, ...floor])[0], name = hit && owner(hit.object).match(/^bldg-\d+-(.+)$/)?.[1];
+  const hit = ray.intersectObjects([...solid, ...floor])[0], name = hit && owner(hit.object, hit.instanceId).match(/^bldg-\d+-(.+)$/)?.[1];
   $('label').textContent = name ? (GUESS.some((g) => name.includes(g)) ? `${name === 'annex' ? '이름 없는 부속 건물' : name} · 사진이 없어 추정` : name === 'stand' ? '대운동장 관람석' : name) : '';
   $('label').hidden = !name;
 });
