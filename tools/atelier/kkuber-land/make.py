@@ -23,12 +23,17 @@ scene['sea'] = land.sea
 
 class Park:
     """What every part gets: ground, survey data, a place for ride data, and helpers to put things down."""
-    def __init__(self): self.land, self.data, self.rides, self.taken = land, data, [], []
+    def __init__(self): self.land, self.data, self.rides, self.taken, self.out, self.made = land, data, [], [], OUT, {}
 
     def building(self, x, y):
         from shapely.geometry import Point, Polygon
         i = min(range(len(data['buildings'])), key=lambda i: Polygon(data['buildings'][i]).distance(Point(x, y)))
         self.taken.append(i); return data['buildings'][i], land.bz[i]
+
+    def clump(self, colour):
+        from beds import clump
+        if colour not in self.made: self.made[colour] = clump(colour).bake('clump-' + colour)
+        return self.made[colour]
 
     def put(self, source, x, y, z=None, turn=0, size=1):
         o = source if not source.get('used') else bpy.data.objects.new(source.name, source.data)

@@ -23,10 +23,16 @@ shapes.PALETTE.update({
     'mat': (0xeef4f6, .9, 0), 'snow-lane': (0x9ccbe2, .8, 0), 'dawn': (0x7fa64e, .95, 0), 'dawn-dark': (0x5f8a45, .95, 0), 'bamboo': (0x9ab552, .95, 0),
     'skin': (0xf0c8a4, .8, 0), 'hair': (0x3a2c26, .9, 0), 'denim': (0x4a648a, .9, 0), 'grey-hide': (0x8d8a8a, .95, 0), 'giraffe': (0xe2b25a, .95, 0), 'giraffe-spot': (0x9a5f2e, .95, 0),
     'lion': (0xd3a050, .95, 0), 'mane': (0x8a5528, .95, 0), 'brown-bear': (0x6b4a32, .95, 0), 'flamingo': (0xf29a9a, .9, 0), 'black': (0x2b2b2e, .8, 0), 'ivory-hide': (0xf3efe6, .95, 0),
-    'bulb': (0xffe9b0, .3, 0), 'screen': (0x3f7fd6, .3, 0), 'asphalt': (0x6a6d72, .95, 0), 'brick-park': (0xb9826c, .9, 0),
+    'vault': (0xb08d6e, .55, .15), 'vault-light': (0xbd9a7a, .55, .15), 'bulb': (0xffe9b0, .3, 0), 'screen': (0x3f7fd6, .3, 0), 'asphalt': (0x6a6d72, .95, 0), 'brick-park': (0xb9826c, .9, 0),
 })
 tiles.TILES.update({'thatch': ('rubble', 1.6, 1.6), 'thatch-dark': ('rubble', 1.6, 1.6), 'shingle': ('brick', 3.2, 3.2), 'shingle-wine': ('brick', 3.2, 3.2), 'slate-roof': ('brick', 3.2, 3.2),
                     'terracotta': ('brick', 3.2, 3.2), 'red-roof': ('sheet', 3, 6), 'cast-rock': ('stain', 5, 5), 'mint-roof': ('sheet', 3, 6)})
+
+
+import facade                                      # noqa: E402
+# look: bay, window share, sill, head, recess, wall, glass, mullions
+facade.LOOKS.update({'arcade': (3.6, .72, .1, 3.0, .7, 'ivory', 'glass-dark', 2), 'shop': (3.4, .74, .5, 2.9, .25, 'cream', 'glass-light', 2), 'sash': (3, .42, .9, 2.8, .22, 'cream', 'glass-light', 1),
+                     'tall': (3.4, .5, .6, 3.4, .35, 'cream', 'glass', 1), 'plain': (1e9, 0, 0, 0, 0, 'cream', 'glass', 0), 'brickarch': (4.6, .5, .6, 3.5, .45, 'brick-red', 'glass', 2)})
 
 
 def lathe(k, x, y, z, profile, mat, n=16, turn=0, sweep=math.tau):
