@@ -1,0 +1,42 @@
+"""city.json -> Blender scene -> future-city.blend / future-city.glb / stills in .local-only/future-city.
+
+python3 tools/atelier/future-city/build.py [--render name...] [--only part...]      (pip install bpy==5.3.1 shapely numpy pillow)
+"""
+import json
+import sys
+import time
+import paths
+import bpy
+import town as plan
+import facade
+import land as ground
+import decks, rail, scenery, sheet, shots, skins, station, streets, trains    # noqa: E401,F401
+
+START = time.time()
+say = lambda *a: print(f'{time.time() - START:5.1f}s', *a, flush=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+town = plan.Town(); land = ground.Land(town); facade.GROUND = land.at; scene['sea'] = 0
+
+
+def put(source, x, y, z, turn=0, size=1, tilt=0):
+    o = source if not source.get('used') else bpy.data.objects.new(source.name, source.data)
+    if source.get('used'): bpy.context.collection.objects.link(o)
+    source['used'] = 1
+    o.location, o.rotation_euler, o.scale = (x, y, z), (-tilt, 0, turn), size if isinstance(size, tuple) else (size,) * 3
+    return o
+
+
+sheet.paint(town, land, paths.OUT / 'ground.jpg'); land.mesh(paths.OUT / 'ground.jpg'); say('ground')
+streets.surfaces(town, land); streets.lines(town); decks.raised(town, land); say('streets')
+lines = rail.tracks(town); rail.viaduct(town, land, lines); rail.yard(town, land, lines); rail.frames(town, lines, put); rail.portals(town, land); rail.sheds(town, put)
+station.station(town, land); say('railway')
+moving = scenery.everything(town, land, lines, put, say)
+scene['routes'] = json.dumps(moving)
+for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy
+bpy.context.view_layer.update()
+unique = sum(len(p.vertices) - 2 for m in {o.data for o in scene.objects} for p in m.polygons)
+say('objects', len(scene.objects), 'unique triangles', unique)
+bpy.ops.wm.save_as_mainfile(filepath=str(paths.OUT / 'future-city.blend'), compress=True)
+if '--no-glb' not in sys.argv: bpy.ops.export_scene.gltf(filepath=str(paths.OUT / 'future-city.glb'), export_format='GLB', export_image_format='AUTO', export_yup=True, export_texcoords=True, export_extras=True); say('glb')
+if '--render' in sys.argv: shots.shoot(land, paths.OUT, [a for a in sys.argv[sys.argv.index('--render') + 1:] if not a.startswith('--')])
