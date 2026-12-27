@@ -10,6 +10,7 @@ import {mask,crown,gaze} from './monster-mask.ts'
 import {armour} from './monster-body.ts'
 import {fist,tail,flukes} from './monster-limbs.ts'
 import {wing} from './monster-wings.ts'
+import {speciesRig} from './field-creatures/rig.ts'
 import {stride} from './monster-stride.ts'
 
 const {sin,cos}=Math
@@ -19,6 +20,13 @@ const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
 // Damage belongs to the encounter. Reactions use its last sampled scene clock.
 const reactions=new WeakMap<T.Group,()=>void>()
 export function braceMonster(model:T.Group){reactions.get(model)?.()}
+
+export function fieldRig(model:T.Group,id:Region,rank:ReturnType<typeof fieldMonster>){
+ if(!rank.species)return monster(model,id,rank.variant,rank.tempo,rank.tier)
+ const rig=speciesRig(model,rank.species,rank.variant===1)
+ reactions.set(model,rig.brace)
+ return rig.pose
+}
 
 export function monster(model:T.Group,id:Region,variant:number,tempo=1,tier?:ReturnType<typeof fieldMonster>['tier']){
  const air=variant===1,chief=variant===2

@@ -8,8 +8,8 @@ const dir='.local-only/monsters'
 await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {monster} from './src/render/monster.ts'
-import {ids,names} from './src/world/terrain.ts'
+import {fieldRig} from './src/render/monster.ts'
+import {ids} from './src/world/terrain.ts'
 import {fieldMonster} from './src/world/field-monsters.ts'
 import {settle} from './src/world/community.ts'
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
@@ -19,9 +19,9 @@ const sun=new T.DirectionalLight(0xffefdc,2.1),rim=new T.DirectionalLight(0xffec
 sun.position.set(-4,6,4)
 rim.position.set(2,4,-4)
 scene.add(sun,rim,new T.HemisphereLight(0xe6f5ff,0xffdbcb,1.65))
-const rows=ids.slice(1).map(id=>[0,1,4,2].map(slot=>{
+const rows=ids.slice(1).map(id=>(${process.argv.includes('--extra')?'[5,6,7,8]':'[0,1,4,2]'}).map(slot=>{
  const rank=fieldMonster(id,slot),model=new T.Group()
- const tick=monster(model,id,rank.variant,rank.tempo,rank.tier)
+ const tick=fieldRig(model,id,rank)
  model.position.y=tick(.25,.35)
  const box=new T.Box3().setFromObject(model,true),center=box.getCenter(new T.Vector3())
  const name=rank.name??settle(id,17).wild[slot].name

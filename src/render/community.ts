@@ -11,7 +11,7 @@ import {islandLife,type Moment} from '../world/island-life.ts'
 import {travelWalk} from './travel-walk.ts'
 import {islandCalendar} from '../world/life-calendar.js'
 import type {Voice} from './travel-dialogue.ts'
-import {monster} from './monster.ts'
+import {fieldRig} from './monster.ts'
 import {wildHealth} from './wild-health.ts'
 import {cottageLot} from './cottage-lot.ts'
 import {rareAnimal} from './rare.ts'
@@ -63,7 +63,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   }
   parent.add(model)
   const rank=i>=residents.length&&!rare?fieldMonster(id,i-residents.length):null
-  const move=rank?monster(model,id,rank.variant,rank.tempo,rank.tier):null
+  const move=rank?fieldRig(model,id,rank):null
   const health=rank?wildHealth(model,rank.variant===1,rank.hp,rank.reach):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
