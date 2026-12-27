@@ -48,7 +48,7 @@ export function interiorFrame({renderer,role,players,live,choices,hairs,tailor,c
    if(live)syncRoom(gearShop.view(),newTown.ready()?.packet(gearShop.shop()))
    players[active].snack(gearShop.snack());newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
    if(gallery(renderer,t))return true
-   gearShop.draw(renderer);chat.draw(gearShop.view().camera,company.root);return true
+   gearShop.draw(renderer,t);chat.draw(gearShop.view().camera,company.root);return true
   }
   if(room.inside()){
    const {x,z}=movement.axes()

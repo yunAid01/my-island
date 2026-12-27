@@ -35,26 +35,41 @@ export function jobPose(job:StaffJob,t:number,offset=0){
   left:-.17-work*(j.left+.09*beat),right:-.10-work*(j.right-.09*beat),
   leftZ:-.16-work*j.spread*(.82+.18*cos(t*j.beat)),rightZ:.16+work*j.spread*(.82+.18*sin(t*j.beat))}
 }
-type Blend={time:number,near:number}
+type Blend={time:number,near:number,arrival?:number}
 const states=new WeakMap<object,Blend>()
 // Ease into a greeting rather than snapping into it when somebody approaches.
 export function greetingBlend(identity:object,t:number,near:boolean){
- const old=states.get(identity),target=Number(near)
- const a=!old||t<old.time||t-old.time>1?target:old.near+(target-old.near)*(1-Math.exp(-Math.min(.1,t-old.time)*7))
- if(old){old.time=t;old.near=a}else states.set(identity,{time:t,near:a});return a
+ let state=states.get(identity)
+ if(!state||t<state.time){
+  state={time:t,near:Number(near)}
+  states.set(identity,state)
+ }
+ state.arrival=near?state.arrival??t:undefined
+ // A visitor lingering by the till should still see the shift resume.
+ const target=state.arrival===undefined?0:1-smooth((t-state.arrival-2.1)/.85)
+ state.near+=(target-state.near)*(1-Math.exp(-(t-state.time)*7))
+ state.time=t
+ return state.near
+}
+export function staffWeight(f:Figure,t:number,offset:number,strength=1){
+ const body=f.head.parent
+ if(!body||body===f.model)return
+ body.rotation.y=(.05*sin(t*1.32+offset)+.022*sin(t*2.15+offset))*strength
+ body.scale.y=1+.009*sin(t*2.2+offset)*strength
 }
 const blend=(a:number,b:number,f:number)=>a+(b-a)*f
 export function staffMotion(f:Figure,job:StaffJob,t:number,near=false,offset=0,face=0){
  const pose=jobPose(job,t,offset),hello=greetingBlend(f.model,t,near)
+ staffWeight(f,t,jobs[job].offset+offset)
  f.head.rotation.x=blend(pose.pitch,.055*sin(t*1.6),hello)
- f.head.rotation.y=blend(pose.yaw,Math.max(-.65,Math.min(.65,face)),hello)
+ f.head.rotation.y=blend(pose.yaw,Math.max(-.65,Math.min(.65,face)),hello+(near?.26*(1-hello)*(1-pose.work):0))
  f.head.rotation.z=blend(pose.roll,.035*sin(t),hello)
  f.eyes.scale.y=(t+offset)%4.8<.14?.1:1
  f.arms[0]!.rotation.set(blend(pose.left,-.72-.30*sin(t*4.6),hello),0,blend(pose.leftZ,-.57,hello))
  f.arms[1]!.rotation.set(blend(pose.right,-.1+.08*sin(t*1.8),hello),0,blend(pose.rightZ,.16,hello))
 }
 // Indoor shop positions are local room metres; retain their fixed stand and
-// collision location. Do not rotate/translate the body through counters.
+// collision location. The stand never slides through a counter.
 export function roomStaff(f:Figure,job:StaffJob,t:number,visitor?:Point,offset=0){
  const x=(visitor?.x??100)-f.model.position.x,z=(visitor?.z??100)-f.model.position.z
  staffMotion(f,job,t,!!visitor&&Math.hypot(x,z)<3.3,offset,Math.atan2(x,z)-f.model.rotation.y)

@@ -1,7 +1,7 @@
 import {roomStaff,type StaffJob} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior,type CoreShop,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
-import {duty,price} from '../world/high-street.ts'
+import {price} from '../world/high-street.ts'
 import type {heldFish} from '../world/fish-market.ts'
 import {group,batch} from './toys.ts'
 import {tailored} from './tailoring.ts'
@@ -12,7 +12,7 @@ import {landVehicle} from './land-vehicles.ts'
 import {kingDragon} from './king-dragon.ts'
 import {watercraftModel} from './watercraft-model.ts'
 import {grillFishModel} from './fish-grill.ts'
-import {walkingHosts} from './botta.ts'
+import {cafeTeam} from './staff/cafe-shift.ts'
 import {keeperFigure} from './shop-crew.ts'
 import {animalFigure} from './animal-crew.ts'
 import {fishingGoods,rodSample} from './fishing-store.ts'
@@ -112,9 +112,8 @@ function cafe():ShopScene{
  }
  root.add(k.bake('cafe-fittings'));cards(root,'cafe',['keeper'],.62)
  wallSign(root,'오늘의 메뉴\n라테 '+price.tea+' · 쿠키 '+price.cookie+'마일',2.1,.66,0,2.78,-z+.06,['#4a3a30','#c99a62','#fff1d2'])
- const keeper=person(root,'cafe',0,-2.75),hosts=walkingHosts(scene)
- for(const h of hosts){h.root.position.set(-1.55,0,-2.85);h.root.scale.setScalar(.95)}
- return {scene,light,tick(t,visitor){roomStaff(keeper,'cafe',t,visitor);const now=duty(Date.now());hosts.forEach((h,i)=>{h.root.visible=i===now;h.root.rotation.y=.2*Math.sin(t*.8);h.body.rotation.z=.04*Math.cos(t*2.4)})}}
+ const keeper=person(root,'cafe',0,-2.75),team=cafeTeam(scene)
+ return {scene,light,tick(t,visitor){roomStaff(keeper,'cafe',t,visitor);team(t)}}
 }
 function furniture():ShopScene{
  const {scene,light,root,k,z}=setting('furniture'),top=counter(k,0,-3.33,1,0x6f8f5c,0xe2b97f)

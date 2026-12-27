@@ -93,11 +93,11 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   else aim.lerp(new T.Vector3(tx,ty,tz),.14)
   camera.position.set(aim.x,1.15+far*.56,aim.z+far*.83);camera.lookAt(aim)
  }
- function draw(renderer:T.WebGLRenderer){
+ function draw(renderer:T.WebGLRenderer,time=clock){
   if(!key)return
   const place=scenes.get(key)!,canvas=renderer.domElement,now=Date.now()
   if(Math.floor(now/5000)!==lit){lit=Math.floor(now/5000);place.light(now)}
-  place.tick?.(clock,actor?.position)
+  place.tick?.(time,actor?.position)
   frameCamera(Math.max(.42,canvas.clientWidth/Math.max(1,canvas.clientHeight)))
   renderer.render(place.scene,camera)
  }

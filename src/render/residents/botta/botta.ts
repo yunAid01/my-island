@@ -223,14 +223,14 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
 
 // Keep each portrait and costume identical to the village originals. On the
 // promenade the legs pivot independently; no shop or dialog is instantiated.
-export function walkingHosts(scene:T.Scene){
+export function walkingHosts(scene:T.Scene,working=false){
  const faces=portraits(),smile=portraits(true)
  return cast.map(({name},i)=>{
   const root=group(scene),body=group(root),legs:T.Group[]=[],props=new T.Group()
   root.name='stroll-'+name
-  const portrait=cook(body,props,i,faces,legs)
-  bake(body,props)
-  return {root,body,legs,emote:(on:boolean)=>{portrait.material=on?smile:faces}}
+  const portrait=cook(body,props,i,faces,working?undefined:legs)
+  const bones=bake(body,props,working?i:undefined)
+  return {root,body,legs,bones,emote:(on:boolean)=>{portrait.material=on?smile:faces}}
  })
 }
 
