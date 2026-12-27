@@ -7,9 +7,9 @@ export function walkCamera(canvas:HTMLElement,allowed:()=>boolean){
  let ignore=false
  let bearing:number|undefined,goal:number|undefined,hold=0
  function reset(){orbit=adjustOrbit(orbit,0,0,true);bearing=goal=undefined;hold=0}
- // Keep movement independent of the moving lens. Remember the last real step
- // so a short key press completes its turn and idle gestures never steer.
- function follow(base:number,yaw:number,stepping:boolean,elapsed:number){
+ // Keep the current bearing while the player steers; remember the last real
+ // step so releasing input smoothly settles behind the avatar.
+ function follow(base:number,yaw:number,stepping:boolean,elapsed:number,steering=false){
   const dt=Math.min(.1,elapsed)
   if(pointer?.drag)return (bearing??base)+orbit.yaw
   hold=Math.max(0,hold-dt)
@@ -18,7 +18,7 @@ export function walkCamera(canvas:HTMLElement,allowed:()=>boolean){
    orbit.yaw=0
    goal=yaw+Math.PI
   }
-  if(bearing!==undefined&&goal!==undefined)
+  if(!steering&&bearing!==undefined&&goal!==undefined)
    bearing+=wrapHeading(goal-bearing)*(1-Math.exp(-10*dt))
   return (bearing??base)+orbit.yaw
  }

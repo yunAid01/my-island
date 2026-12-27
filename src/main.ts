@@ -625,7 +625,7 @@ function frame(){
  }
  const p=players[active].root
  if(tour.chart.opened())reset()
- const {x,z}=fun.drive(input.x,input.z,dt)
+ const steer=frameCamera.steer(input),{x,z}=fun.drive(steer.x,steer.z,dt)
  if(id!=='home')tour.updateWorld(worldTime)
  const nearbyPeer=peer&&samePlace(peer,id,tour.trip.seed())?peer:null
  const near=id==='home'?neighbors(sharedSeconds,p.position):tour.visit(sharedSeconds,p.position)
@@ -660,7 +660,7 @@ function frame(){
  if(trick?.peak)gameEl.dataset.trick=trick.kind
  else if(gameEl.dataset.trick)delete gameEl.dataset.trick
  const lens=frameCamera({p,shot,task,joy,trick,bite,skewerAtGrill:!!skewer&&!skewer.portable,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom:newTown.ready()?.ride.riding()?1:zoom,id,
-  firPortrait,watching,inYard,walking:walks.busy(),striding,casting:angler.casting(),fishingBusy:angler.busy(),onStage,yardCamera,homeVisible:home.visible});newTown.ready()?.ride.frame(lens)
+  steering:Math.hypot(input.x,input.z)>.04,firPortrait,watching,inYard,walking:walks.busy(),striding,casting:angler.casting(),fishingBusy:angler.busy(),onStage,yardCamera,homeVisible:home.visible});newTown.ready()?.ride.frame(lens)
  if(t>until&&!noteEl.hidden)noteEl.hidden=true
  // Leave input and live updates a frame to run after an expensive software draw.
  games.draw(()=>{
