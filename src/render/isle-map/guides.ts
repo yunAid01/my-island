@@ -21,11 +21,11 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
   // Prefer short leaders pointing away from the pier. Fan out if the three
   // sites share a small beach or friends are standing on their doorsteps.
   const side=pin.u<180?-1:1
-  const labelV=Math.max(h+2,Math.min(358-h,pin.v))
-  search:for(const reach of [0,20,40,60,80,100,120])for(let row=0;row<34;row++){
+  const labelU=Math.max(2,Math.min(358,pin.u)),labelV=Math.max(h+2,Math.min(358-h,pin.v))
+  search:for(let reach=0;reach<=320;reach+=10)for(let row=0;row<60;row++){
    const offset=Math.ceil(row/2)*12*(row%2?-1:1)
    for(const dir of [side,-side]){
-    const u=pin.u+(w+(guide.key==='port'?22:13)+reach)*dir,v=labelV+offset
+    const u=labelU+(w+(guide.key==='port'?22:13)+reach)*dir,v=labelV+offset
     const box={u,v,w,h}
     if(u<w+2||u>358-w||v<h+2||v>358-h||used.some(b=>overlaps(box,b)))continue
     used.push(box);labels.push({...box,guide,pin})
