@@ -60,3 +60,13 @@ test('selected characters keep the same shared hand meshes, anchored at the esta
   for(const s of [-1,1])assert.equal(root.getObjectByName('snack-hand-'+s).geometry,playerHandForm(s))
  }
 })
+
+test('thumb clears the palm and two shallow valleys separate the three curled pads',()=>{
+ const g=playerHandForm(-1),p=g.attributes.position
+ const bottom=(x)=>Math.min(...Array.from({length:p.count},(_,i)=>Math.abs(p.getX(i)-x)<.045?p.getY(i):1))
+ assert.ok(g.boundingBox.max.x>.71)
+ for(const side of [-1,1]){
+  const valley=bottom(.111*side)
+  assert.ok(valley<-.38&&valley>bottom(0)+.042&&valley>bottom(.22*side)+.022)
+ }
+})
