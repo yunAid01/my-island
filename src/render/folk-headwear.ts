@@ -75,9 +75,12 @@ export function headwear(head:T.Group,body:T.Group,s:Spec){
    for(const x of [-1,1])h.rings(c,[[.02,.08,.11,x*.62,.25],[.18,.12,.14,x*.58,.33],[.32,.26,.15,x*.4,.38],[.46,.28,.15,x*.26,.32],[.57,.18,.1,x*.18,.2]],16)
    // A thick braid hangs over the right shoulder down to the waist.
    const braid=sculpture(hairFinish)
-   for(let i=0;i<8;i++)braid.bead(i%2?c:tint(c,-.2),-.56-(i%2)*.04,-.16-i*.14,.1+i*.035,.12-i*.005,.1,.11)
-   braid.bead(0x27324a,-.58,-1.235,.345,.075,.035,.075)
-   braid.rings(c,[[-1.44,.015,.015,-.58,.37],[-1.36,.1,.09,-.58,.37],[-1.27,.06,.06,-.58,.35]],12)
+   for(let j=0;j<3;j++)braid.rings(j?c:tint(c,-.22),Array.from({length:18},(_,i)=>{
+    const t=1-i/17,a=j*2.094+16*t,r=.084-.034*t
+    return [-.056-t*.905,r,r,-.584+.053*Math.sin(a),.134+t*.213+.044*Math.cos(a)]
+   }),8)
+   braid.bead(0x27324a,-.58,-.954,.345,.094,.044,.09)
+   braid.rings(c,[[-1.123,.015,.015,-.58,.37],[-1.061,.092,.086,-.58,.37],[-.954,.06,.06,-.58,.35]],12)
    braid.mesh(head,'folk-braid')
    break
   }

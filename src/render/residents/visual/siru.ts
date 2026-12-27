@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {textured} from '../../material-grain.ts'
 import {shopLook,type WornLook} from '../../../world/pet-looks.ts'
 import {contactShade} from '../../daylight.ts'
 import {suiting,type PetRig} from '../../pet-model.ts'
@@ -8,8 +9,8 @@ import {siruForms} from './siru-form.ts'
 import {vest} from './siru-vest.ts'
 
 const {sin,cos}=Math,sides=[-1,1] as const
-const fur=new T.MeshStandardMaterial({name:'Siru fur',vertexColors:true,roughness:.93})
-const quilt=new T.MeshStandardMaterial({name:'Siru quilt',vertexColors:true,side:T.DoubleSide,roughness:.87})
+const fur=textured(new T.MeshStandardMaterial({name:'Siru fur',vertexColors:true,roughness:.93}),'fur')
+const quilt=textured(new T.MeshStandardMaterial({name:'Siru quilt',vertexColors:true,side:T.DoubleSide,roughness:.87}),'cloth')
 const gloss=new T.MeshStandardMaterial({name:'Siru eyes',vertexColors:true,roughness:.22})
 // Every 시루 on the island and indoors shares one sculpt.
 const tailor=()=>({head:sculpt(siruForms.head()),eyes:sculpt(siruForms.eyes()),body:sculpt(siruForms.body()),arms:sides.map(s=>sculpt(siruForms.arm(s))),
@@ -58,7 +59,7 @@ export function siruModel(parent:T.Object3D){
   tail.children[0]!.rotation.set(.071*sin(t*4),.3*sin(t*7.01+joy),-.12-.2*sin(t*7))
   for(const {arm,foot,side} of legs){
    const phase=side*stride
-   arm.rotation.set(-.3+.62*phase-joy*.42,0,side*(.34+.052*sin(t*3.86)+joy*(.463+.283*beat)))
+   arm.rotation.set(-.23+.62*phase-joy*.42,0,side*(.25+.052*sin(t*3.86)+joy*(.463+.283*beat)))
    foot.position.z=.05+.138*phase
    foot.position.y=.097*speed*Math.max(0,side*cos(t*9.3))
    foot.rotation.x=-.29*phase

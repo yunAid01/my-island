@@ -51,6 +51,7 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
  // The yellow twinkle beside her head.
  const twinkle=put(body,new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xffee3c,emissive:0xffd400,emissiveIntensity:.35,roughness:.6}),'sister-twinkle')
  twinkle.position.set(-.86,2.02,.1);twinkle.castShadow=false
+ twinkle.visible=false
  function shine(t:number){
   const beat=(t%6)/1.8,k=beat<1?Math.sin(beat*Math.PI):0
   twinkle.visible=k>.02;twinkle.scale.set(.095*k,.12*k,.03*k);twinkle.rotation.z=.12

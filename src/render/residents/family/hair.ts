@@ -2,7 +2,7 @@ import * as T from 'three'; import {roundPosterior} from '../../posterior-head.t
 import {skullPower,skullRows} from '../../folk-rig.ts'
 import {onHead,type Sheet} from './ink.ts'
 
-const columns=168
+const columns=128
 // Half width and depth of the bare skull at a height.
 export function skullAt(y:number){
  const j=Math.max(1,skullRows.findIndex(r=>r[0]>=y)),b=skullRows[j]??skullRows.at(-1)!,a=skullRows[j-1]!,k=T.MathUtils.clamp((y-a[0])/(b[0]-a[0]),0,1)
@@ -21,9 +21,13 @@ export function hairShell(sheet:Sheet,fringe:readonly (readonly [number,number])
  const spots:number[]=[],index:number[]=[]
  for(const [j,[k,out]] of rows.entries())for(let i=0;i<columns;i++){
   const a=i/columns*Math.PI*2-Math.PI,low=height(a),y=low+(.566-low)*k,[w,d]=skullAt(y)
-  spots.push(w*out*bend(Math.sin(a)),y+crown*k*k*k,d*out*bend(Math.cos(a)))
+  const locks=.011*Math.sin(12*a+3*k+sheet.head[0])*(1-k)
+  spots.push(w*(out+locks)*bend(Math.sin(a)),y+crown*k*k*k,d*(out+locks)*bend(Math.cos(a)))
   if(j){const l=(j-1)*columns+i,r=(j-1)*columns+(i+1)%columns;index.push(l,r,l+columns,r,r+columns,l+columns)}
  }
+ const tip=spots.length/3,start=tip-columns
+ spots.push(0,.566+crown+.002,0)
+ for(let i=0;i<columns;i++)index.push(start+i,start+(i+1)%columns,tip)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(spots,3));g.setIndex(index);roundPosterior(g)
  return g
 }

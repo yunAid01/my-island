@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {textured} from '../../material-grain.ts'
 
 // Measured neutral player 'home-outfit' and stride-boot in rig units.
 // Keep the shoulder line fixed; retarget the original clothing above and
@@ -18,6 +19,9 @@ export function fitPortrait(head:T.Group,face:T.Mesh){
 // follows the change of frame. A floor-length garment keeps its long hem.
 export function fitResident(body:T.Group,head:T.Group,face:T.Mesh,pair:readonly {arm:T.Group,side:number}[],tailored:boolean){
  fitPortrait(head,face)
+ for(const piece of head.children){
+  if(piece instanceof T.Mesh&&['club-hair','clerk-hair','sister-hair'].includes(piece.name))textured(piece.material,'hair')
+ }
  for(const {arm,side} of pair)arm.position.set(side*.377,homeBody.shoulder,0)
  if(!tailored){
   for(const o of body.children)if(o.name==='folk-outfit'||o.name==='new-body')o.scale.set(1.42,1,1.36)

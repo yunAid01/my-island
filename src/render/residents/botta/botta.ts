@@ -1,5 +1,8 @@
 import * as T from 'three'
-import {group,box,oval} from '../../toys.ts'
+import {group,box,oval,shape} from '../../toys.ts'
+import {playerHandForm} from '../../player-hand.ts'
+import {fitPortrait,homeHeadY} from '../visual/home-proportions.ts'
+import {hairPart,sculpture} from '../visual/neighbor-model.ts'
 import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta,bottaLife,bottaMeetings,hostOpening} from '../../../world/residents/botta/botta-village.ts'
 import type {Friendship} from '../../../world/residents/dialogue/conversation.ts'
 import {bottaVillage} from './botta-village.ts'
@@ -79,12 +82,14 @@ function bake(set:T.Group,details:T.Group,actor?:number){
   if(!(m instanceof T.Mesh))return
   const g=m.geometry as T.BufferGeometry,p=g.getAttribute('position'),n=g.getAttribute('normal')
   const base=vertices.length/3,c=(m.material as T.MeshStandardMaterial).color
+  const dye=g.getAttribute('color')
   const joint=m.parent!.userData.joint??0
   normal.getNormalMatrix(m.matrixWorld)
   for(let i=0;i<p.count;i++){
    v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).toArray(vertices,vertices.length)
    v.fromBufferAttribute(n,i).applyNormalMatrix(normal).toArray(normals,normals.length)
-   colors.push(c.r,c.g,c.b)
+   if(dye)colors.push(dye.getX(i),dye.getY(i),dye.getZ(i))
+   else colors.push(c.r,c.g,c.b)
    if(actor!==undefined){joints.push(joint,0,0,0);weights.push(1,0,0,0)}
   }
   for(let i=0;i<(g.index?.count??p.count);i++)indices.push(base+(g.index?g.index.getX(i):i))
@@ -116,54 +121,57 @@ function bake(set:T.Group,details:T.Group,actor?:number){
 function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]){
  const {w,h,skin,shirt,hair,name,tilt}=cast[i]!
  const person=group(props)
- const head=group(person,0,[1.48,1.69,1.55,1.63][i]!,0)
+ const head=group(person,0,homeHeadY,0)
  head.rotation.set(-.18,0,tilt)
  const geo=new T.SphereGeometry(1,32,18),pos=geo.getAttribute('position'),uv=geo.getAttribute('uv')
  for(let j=0;j<pos.count;j++){
   const u=pos.getX(j),v=pos.getY(j),d=pos.getZ(j)
-  const jaw=1+([.19,.1,.21,.11][i]!)*Math.exp(-((v+.51)**2)/.07)
-  pos.setXYZ(j,u*w*jaw,v*h,d*.504)
+  const jaw=1+([.09,.044,.11,.058][i]!)*Math.exp(-((v+.49)**2)/.145)
+  const cheek=1+.27*v*v
+  pos.setXYZ(j,u*w*jaw*cheek,v*h,d*.504*cheek)
   uv.setXY(j,(i+.5+u*.474)/4,d<0?.96:.5+v*.486)
  }
  geo.computeVertexNormals()
- person.updateMatrixWorld()
  const portrait=new T.Mesh(geo,face)
+ fitPortrait(head,portrait)
+ person.updateMatrixWorld()
  portrait.name='botta-'+name
  portrait.applyMatrix4(head.matrixWorld)
  portrait.castShadow=true
  set.add(portrait)
- oval(head,hair,0,.081,-.148,w+.022,h,.442)
- if(i===1)oval(head,hair,.061,.412,.198,.443,.273,.285).rotation.z=.21
- if(i===0)oval(head,hair,-.142,.398,.259,.421,.227,.247).rotation.z=.34
+ const locks=hairPart(head,{hair:'short',hairColor:hair,prop:'',top:shirt})
+ locks.scale.set(w/.657,h/.566,.504/.551)
+ const p=locks.geometry.getAttribute('position'),dye=locks.geometry.getAttribute('color')
+ const comb=locks.geometry.getAttribute('comb'),blue=new T.Color(0x2986ff)
+ const sweep=[-.123,.061,.021,0][i]!
+ for(let j=0;j<p.count;j++){
+  const x=p.getX(j),y=p.getY(j),z=p.getZ(j)
+  if(!comb.getX(j))continue
+  if(i===3&&x>0)dye.setXYZ(j,blue.r,blue.g,blue.b)
+  const fall=i===2?.042*Math.cos(23*x):i===3?.082*Math.abs(x):x*sweep
+  const lift=i===1?.136*Math.sin(5*x)**2:i===0?.116*Math.exp(-((x+.27)**2)*12):0
+  p.setXYZ(j,x+sweep*Math.max(y,0),y+fall*Math.max(0,z*2)+lift*Math.max(0,y*1.5),z)
+ }
+ locks.geometry.computeVertexNormals()
  for(const s of [-1,1]){
-  oval(head,skin,s*w,-.017,.02,.122,.14,.11)
-  oval(head,0xffad88,s*(w+.032),-.018,.108,.05,.074,.022)
-  const dye=i===3&&s>0?0x2986ff:hair
-  oval(head,dye,s*.224,.39,-.026,.382,.267,.471).rotation.z=-s*.19
-  if(i===2){
-   for(let k=0;k<3;k++)oval(head,hair,s*(.074+k*.151),.342-k*.029,.367-k*.06,.127,.077,.1).rotation.z=-s*.55
-  }else{
-   if(i===3){
-    box(head,dye,s*.24,.412,.193,.491,.338,.512).rotation.z=-s*.09
-    oval(head,dye,s*.122,.276,.458,.069,.125,.057).rotation.z=s*.38
-   }else oval(head,dye,s*.194,.345,.365,.285,.146,.132).rotation.z=s*(i===1?.39:-.25)
-  }
   const leg=group(person,.18*s,.442,0)
   leg.userData.joint=s<0?1:2
-  box(leg,ink,0,-.175,0,.25,.41,.28)
+  const jeans=sculpture()
+  jeans.rings(ink,[[-.325,.111,.12],[-.277,.132,.142],[-.24,.12,.131],[-.058,.145,.155],[.013,.135,.151]],12,.88)
+  jeans.mesh(leg,'host-jeans')
   oval(leg,ink,.006*s,-.3125,.071,.1615,.1295,.2255)
   if(legs){set.add(leg);leg.name='stroll-leg';legs.push(leg)}
   oval(person,shirt,.306*s,.773,.086,.122,.204,.152).rotation.z=s*.44
   const high=i===2&&s===-1||i===0&&s===1||i===1&&s===-1
   const hand=new T.Vector3(s*(i===3?.497:.355),i===3?1.056:high?.978:.806,i===3?.388:.421)
-  const elbow=new T.Vector3(s*.356,.781,.192)
+  const elbow=new T.Vector3(s*.356,.781,.077)
   const forearm=group(person)
   forearm.userData.joint=s<0?3:4
   const reach=hand.clone().sub(elbow)
   const mid=elbow.lerp(hand,.5)
   const arm=oval(forearm,skin,mid.x,mid.y,mid.z,.092,reach.length()/2+.059,.096)
   arm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),reach.normalize())
-  oval(forearm,skin,hand.x,hand.y,hand.z,.104,.102,.094)
+  shape(forearm,playerHandForm(s),skin,hand.x,hand.y,hand.z,.224,.256,.23).rotation.x=-1.31
   if(i===3&&s<0)for(const k of [-1,1]){
    oval(forearm,skin,hand.x+k*.064,hand.y+.115,hand.z,.039,.103,.047).rotation.z=-k*.36
   }
@@ -181,8 +189,10 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
    for(const k of [-1,1])oval(forearm,k===1?0xef5533:0x6cd8dc,.447+k*.034,.873+k*.022,.524,.026)
   }
  }
- oval(person,shirt,0,.615,0,.405,.311,.30)
- geo.computeBoundingBox();portrait.updateMatrix();const jaw=geo.boundingBox!.clone().applyMatrix4(portrait.matrix).min.y,neckTop=Math.max(.94,jaw+.22);oval(person,new T.Color(shirt).multiplyScalar(.94).getHex(),0,(.84+neckTop)/2,0,.18,(neckTop-.84)/2,.18)
+ const top=sculpture(),rib=new T.Color(shirt).multiplyScalar(.74).getHex()
+ top.rings(shirt,[[.304,.353,.279],[.336,.393,.316],[.394,.401,.317],[.63,.35,.279],[.783,.381,.294],[.861,.297,.233],[.926,.172,.166]],18,.87)
+ top.rings(rib,[[.325,.392,.318],[.364,.405,.326],[.387,.404,.322]],18,.88)
+ top.mesh(person,'host-knit')
  if(i===0){
   const wing=group(person,.411,1.06,.484)
   wing.userData.joint=4
@@ -206,6 +216,8 @@ function cook(set:T.Group,props:T.Group,i:number,face:T.Material,legs?:T.Group[]
   oval(spoon,0xccccdf,-.355,1.322,.497,.096,.12,.038)
   oval(spoon,cream,-.331,1.366,.524,.047,.05,.015)
  }
+ // Keep the snacks and controller clear of the lower cheeks in profile.
+ for(const piece of person.children)if(piece.userData.joint>=3)piece.position.z+=.14
  return portrait
 }
 

@@ -49,7 +49,7 @@ export function garment(body:T.Group,s:Build){
 }
 
 export function limb(root:T.Group,body:T.Group,s:Build,side:number){
- const skin=s.tone??plain,k=s.girth,a=sculpture(cloth),sleeve=s.sleeve??s.top
+ const skin=s.tone??plain,k=s.girth,a=sculpture(),sleeve=s.sleeve??s.top
  const {arm,hand}=residentArm(body,a,side,skin,sleeve)
  if(s.face==='warden')a.bead(sleeve,.05*side,.012,.012,.15,.12,.13)
  if(s.pose==='squat')a.bead(skin,.056*side,-.087,.012,.14,.128,.133)
@@ -65,7 +65,7 @@ export function limb(root:T.Group,body:T.Group,s:Build,side:number){
   if(s.legs==='balloon')l.rings(s.bottom,[[-.27,.085,.09],[-.235,.15,.155,side*.02],[-.13,.178,.18,side*.03],[-.03,.15,.165],[.02,.12,.14]],16,.92)
   l.mesh(leg,'folk-leg')
  }
- const f=sculpture(cloth)
+ const f=sculpture()
  f.rings(s.shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
  f.rings(tint(s.shoe,.5),[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)
  const sole=f.mesh(root,side>0?'sole-l':'sole-r')
