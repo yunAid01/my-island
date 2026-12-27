@@ -25,7 +25,7 @@ export function guideLinks(s:Settlement,hall:boolean,open:()=>void,role:number){
  link.className='bookDoor'
  link.setAttribute('aria-haspopup','dialog')
  const known=unlocked(s,role)
- link.innerHTML='몬스터 도감<small>'+known.length+' / 64</small>'
+ link.textContent='몬스터 도감\n'+known.length+'/64'
  link.onclick=async()=>{
   if(link.hasAttribute('aria-busy'))return
   link.setAttribute('aria-busy','true')
@@ -48,7 +48,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
  note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 광장 뒤 꾸익 곤충원에서 자기 방을 갖고 살아요.':
-  '곤충을 골라 사는 곳을 찾아가 봐요.'
+  '곤충 그림을 누르면 뜰채를 들고 찾아가요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'
  host.append(back,note,grid)
@@ -57,22 +57,22 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   const card=document.createElement('article')
   const known=hall?!!donated:!!total
   card.className='bugCard'+(known?' known':'')
-  const page=document.createElement('details');page.name='insect';card.append(page)
-  page.innerHTML='<summary><small>No. 0'+(i+1)+' · '+bug.place+'</small>'+icon(i,known)+
-   '<strong>'+(known?bug.name:hall?'전시 준비 중' :'미발견')+'</strong></summary>'+
-   '<small>'+(known?bug.note:'꽃 주위를 살펴보세요.')+'</small>'+
+  card.innerHTML='<small>No. 0'+(i+1)+' · '+bug.place+'</small>'+icon(i,known)+
+   '<strong>'+(known?bug.name:hall?'전시 준비 중' :'미발견')+'</strong>'+
+   (known?'<small>'+bug.note+'</small>':'')+
    (total?'<small>지금까지 '+total+'마리 · 가방에 '+held+'마리</small>':'')
   const find=document.createElement('button')
   find.textContent=bugAway(s,i,now)?'다시 찾기':'뜰채 들고 찾기'
   find.dataset.trackBug=String(i)
+  find.setAttribute('aria-label',(known?bug.name:bug.place)+' '+find.textContent)
   find.onclick=()=>actions.find(i)
   const give=document.createElement('button')
   give.textContent=donated?'기증 완료':'곤충원에 기증'
   give.disabled=!!donated||!held
   give.dataset.donateBug=String(i)
   give.onclick=()=>actions.donate(i)
-  if(!readOnly)page.append(find)
-  if(!readOnly&&total)page.append(give)
+  if(!readOnly)card.append(find)
+  if(!readOnly&&total)card.append(give)
   grid.append(card)
  })
 }

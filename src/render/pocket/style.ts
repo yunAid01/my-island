@@ -51,12 +51,13 @@ export const pocketStyle=`
 #fishBook .bookDoor{width:100%;min-height:48px;padding:6px;margin-bottom:10px;font-weight:800;background:none;color:#215f51;border:0;border-bottom:2px dotted #e7d6af;border-radius:0;box-shadow:none}
 #fishBook .guideIndex{display:flex;align-items:stretch;gap:4px;margin:0 0 6px}
 #fishBook .guideIndex button.bookDoor{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 9px;width:auto;flex:1;margin:0;font-size:14px;letter-spacing:-.02em}
+#fishBook #monsterGuide{white-space:pre-line}
 #fishBook .guideIndex small{color:#84694f;font-weight:650;font-size:12px}
 #fishBook .bookDoor:is(:hover,:focus-visible){background:var(--brush)}
 #fishBook#fishBook .catchFilters{background:#fffaea}
 #fishBook#fishBook :is(select,#fishSearch){min-height:44px;min-width:0;border:0;background:#f7eed6;color:#5f4636;box-shadow:none;border-radius:12px;padding-inline:12px}
 #fishBook#fishBook .fishGrid article{background:none;border:0;border-radius:0;padding:10px 6px;box-shadow:none;border-bottom:2px dotted #e7d6af}
-#fishBook#fishBook .fishGrid article:has(.bugPhoto){display:block}
+#fishBook#fishBook .fishGrid article.bugCard{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;position:relative}
 #fishBook#fishBook .bugPhoto{display:grid;place-items:center;width:110px;height:clamp(74px,22vw,104px);margin:0}
 #fishBook#fishBook .bugPhoto svg{width:84px;height:84px;margin:0}
 #fishBook .fieldGuide small,#fishBook .bugCard small{font-size:13px}
@@ -80,12 +81,9 @@ export const pocketStyle=`
 #fishBook .fieldGuide .fishPlate{background:none}
 #fishBook .fieldGuide .fishPlate:after{display:none}
 #fishBook .fieldGuide .fishPlate.missing canvas{opacity:.56}
-#fishBook .fieldGuide .fishCard:is(:hover,:focus-within) strong,#fishBook .bugCard :is(details[open],summary:hover,summary:focus-visible) strong{background:var(--brush);padding-inline:8px}
-#fishBook .bugCard details{width:100%}
-#fishBook .bugCard summary{display:grid;justify-items:center;gap:5px;cursor:pointer;list-style:none;padding:0;min-height:44px;background:none}
-#fishBook .bugCard summary::-webkit-details-marker{display:none}
-#fishBook .bugCard details>small{display:block;margin-top:6px}
-#fishBook .bugCard details button{min-height:44px;margin-top:6px;background:#ffe195;color:#614523}
+#fishBook .fieldGuide .fishCard:is(:hover,:focus-within) strong,#fishBook .bugCard:is(:hover,:focus-within) strong{background:var(--brush);padding-inline:8px}
+#fishBook#fishBook .fishGrid .bugCard>button[data-track-bug]{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;box-shadow:none;color:transparent;background:none;scale:1}
+#fishBook#fishBook .fishGrid .bugCard>button[data-donate-bug]{position:relative;background:#ffe195;color:#614523;box-shadow:none}
 
 #fishBook .fishGrid:has(.bugCard),#fishBook .fieldGuide{gap:4px 9px}
 #fishBook .fishGrid:has(.bugCard) article,#fishBook .fieldGuide article{padding-block:9px}
