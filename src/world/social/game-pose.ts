@@ -1,6 +1,7 @@
+import {validRound,type Invitation,type Search,type Hiding} from './hide-seek.ts'
 import type {Pose} from '../pair.ts'
 import {ownerOf,petAt,type Dash,type Recall} from './pet-dash.ts'
-export type Game=Dash|Recall
+export type Game=Dash|Recall|Invitation|Search|Hiding
 const validPower=(n:number)=>Number.isInteger(n)&&n>0&&n<=100
 const seat=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 function validGame(p:Pose){
@@ -11,7 +12,7 @@ function validGame(p:Pose){
   return g.kind==='recall'?Object.keys(g).length===2:
    Object.keys(g).length===3&&!!petAt(g.slot)&&ownerOf(g.slot)!==p.role
  }
- return false
+ return validRound(g,p.role)
 }
 function targeted(p:Pose){
  return p.hammerTarget!==undefined&&seat(p.hammerTarget)&&p.hammerTarget!==p.role&&

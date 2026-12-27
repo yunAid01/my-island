@@ -362,7 +362,7 @@ const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>playe
 el('openPost').onclick=mailbox.show
 const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>hairs.look(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
 const calendar=lifeCalendar({home:studio.state,now:()=>garden?.now()??Date.now(),canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
-const localMap=isleMap({calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
+const localMap=isleMap({hidden:r=>games.hiding(r),calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
 el('portGuide').onclick=()=>guide.find()
@@ -418,7 +418,7 @@ ferry.onclick=()=>{el('fold').click();if(tour.visible())el('back').click();sailT
 el('chart').querySelector('.legend > div')!.append(ferry)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),sailToPark,i=>{const {door}=shops[i];walk(door.x,door.z,()=>enterShop(shops[i].id))})
-const hammer=hammerControls({players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
+const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
  get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const games=islandGames({actors:visitors?.ordered??players,companions,extraFollowers,school,fun,active:()=>seatRole(active),
@@ -426,7 +426,7 @@ const games=islandGames({actors:visitors?.ordered??players,companions,extraFollo
 const pair=live?together(live.partner,
  ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
  tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0,fares.party):null
-const canFollowPeer=(peer:Pose)=>!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
+const canFollowPeer=(peer:Pose)=>peer.game?.kind!=='hide'&&!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(!canFollowPeer(peer))return
  const destination=travelDestination(peer)
@@ -458,7 +458,7 @@ el('tools').onclick=()=>studio.show()
 el('view').addEventListener('click',e=>{
  if(city.open()||fair.open()||walks.busy()||room.inside()||tour.trip.busy()||tour.visible()||tour.chart.opened()||angler.busy()||studio.working())return
  const picked=pickPortrait(players,el('view').getBoundingClientRect(),zoom===1?walkLens:camera,e)
- if(picked<0)return
+ if(picked<0||games.hidden(seatRole(picked)))return
  if(picked!==active&&live){greet();return}
  if(picked!==active)swap()
  studio.show()
@@ -667,15 +667,17 @@ function frame(){
   firPortrait,watching,inYard,walking:walks.busy(),casting:angler.casting(),fishingBusy:angler.busy(),onStage,yardCamera,homeVisible:home.visible});newTown.ready()?.ride.frame(lens)
  if(t>until&&!noteEl.hidden)noteEl.hidden=true
  // Leave input and live updates a frame to run after an expensive software draw.
- if(software&&slowDraw&&elapsed>.08&&!trick)slowDraw=false
- else{
-  if(bbq.opened()){
-   const cast=[...(visitors?.ordered??players),...pets,...teams.flatMap(team=>team.pets)]
-   park.draw(innerWidth,innerHeight,bbq.controls(),cast.map(a=>a.root),drawWorld)
-  }else games.draw(()=>drawWorld(yardCamera??lens))
-  slowDraw=!!software
- }
- chat.draw(lens)
+ games.draw(()=>{
+  if(software&&slowDraw&&elapsed>.08&&!trick)slowDraw=false
+  else{
+   if(bbq.opened()){
+    const cast=[...(visitors?.ordered??players),...pets,...teams.flatMap(team=>team.pets)]
+    park.draw(innerWidth,innerHeight,bbq.controls(),cast.map(a=>a.root),drawWorld)
+   }else drawWorld(yardCamera??lens)
+   slowDraw=!!software
+  }
+  chat.draw(lens)
+ })
 }
 islandHud()
 void import('./app/island-audio.ts').then(m=>m.islandAudio({purse:studio.state,place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})

@@ -41,7 +41,7 @@ type Controls={
  players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  zone:()=>Region,seed:()=>number,button:HTMLElement,fun:ReturnType<typeof playMenu>,
  get?: (role:number)=>Pose|null,riding:(seat:number)=>Vehicle|undefined,
- blocked:()=>boolean,notice:(text:string)=>void
+ hidden?:(role:number)=>boolean,blocked:()=>boolean,notice:(text:string)=>void
 }
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
@@ -58,12 +58,13 @@ export function hammerControls(ctx:Controls){
    const actor=ctx.players[i]!.root
    if(!actor.visible)continue
    const role=seatRole(i),{x,y,z}=actor.position
+   if(ctx.hidden?.(role))continue
    people.push({role,x,y,z,...fun.packet(t,i),hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
   }
   if(ctx.get)for(let role=0;role<4;role++){
    if(role===owner())continue
    const p=ctx.get(role)
-   if(!p||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}
+   if(!p||ctx.hidden?.(role)||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}
    if(samples[role]?.pose!==p)samples[role]={pose:p,t}
    // Match the interpolated swing between network samples; never restart a stale hit.
    people.push(p.action==='hammer'?{...p,age:p.age+t-samples[role]!.t}:p)

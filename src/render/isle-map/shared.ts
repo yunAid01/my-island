@@ -6,7 +6,7 @@ import type {Walk} from '../autowalk.ts'
 
 export type Point={x:number,z:number}
 export type Actor={position:Point,visible:boolean}
-export type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
+export type Options={hidden?:(role:number)=>boolean,viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
  peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
 export const title=(id:Region)=>names[ids.indexOf(id)]!
 export const namesOf=worldNames
