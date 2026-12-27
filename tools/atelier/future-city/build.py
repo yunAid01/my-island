@@ -10,7 +10,7 @@ import town as plan
 import audit
 import facade
 import land as ground
-import decks, rail, scenery, sheet, shots, skins, station, streets, trains    # noqa: E401,F401
+import decks, gantry, rail, scenery, sheet, shots, skins, station, streets, trains    # noqa: E401,F401
 
 START = time.time()
 say = lambda *a: print(f'{time.time() - START:5.1f}s', *a, flush=True)
@@ -29,7 +29,7 @@ def put(source, x, y, z, turn=0, size=1, tilt=0):
 
 sheet.paint(town, land, paths.OUT / 'ground.jpg'); land.mesh(paths.OUT / 'ground.jpg'); say('ground')
 streets.surfaces(town, land); streets.lines(town); decks.raised(town, land); say('streets')
-lines = rail.tracks(town); rail.viaduct(town, land, lines); rail.yard(town, land, lines); rail.frames(town, lines, put); rail.portals(town, land); rail.sheds(town, put)
+lines = rail.tracks(town); rail.viaduct(town, land, lines); rail.yard(town, land, lines); gantry.frames(town, lines, put); rail.portals(town, land); rail.sheds(town, put)
 station.station(town, land); say('railway')
 scenery.everything(town, land, lines, put, say, scene)
 for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy

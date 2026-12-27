@@ -25,6 +25,9 @@ def slab(long, deep, floors, high, skin, accent, seed=0):
         k.box(x, deep / 2 + 2.3, 2.6, 4.4, 1.9, .22, 'pearl'); k.box(x, deep / 2 + 1.54, 0, 1.8, .1, 2.2, 'glass-light')
         free = min(x + step - 5, long / 2 - 1) - (x + 4.8)
         if free > 3: canopy(k, Frame((x + 4.8, -deep / 2 + 1), (x + 4.8 + free, -deep / 2 + 1)), 0, free, 0, deep - 3, top + .1, 1.6)
+    n = max(2, round(long / 8.6))                       # full-height fins between the flats and a pale line every storey, as on the real blocks
+    for i in range(n + 1): k.box(-long / 2 + .22 + (long - .44) * i / n, -deep / 2 - .16, 0, .44, .34, top + 1.1, accent if i % 3 == 0 else skin)
+    for z0 in range(2, floors, 3): k.box(0, -deep / 2 - .05, z0 * tall - .1, long, .12, .16, 'stone')
     for s in (-1, 1):
         for z0 in (tall, top - 3 * tall): k.box(s * (long / 2 + .02), 0, z0, .06, deep * .62, .5 if z0 == tall else 2.6 * tall, accent)
     return k

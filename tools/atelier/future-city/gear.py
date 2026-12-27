@@ -22,7 +22,7 @@ def wheel(k, x, y, r, w, mat='car-dark'):
 
 
 def body(k, rows, mat):
-    h = [hoop(x, w, z0, z1, r, 3) for x, w, z0, z1, r in rows]; skin(k, h, mat); end(k, h[-1], mat, True); end(k, h[0], mat, False)
+    h = [[(x, y, min(max(z, z0), z1)) for x, y, z in hoop(x, w, z0, z1, r, 3)] for x, w, z0, z1, r in rows]; skin(k, h, mat); end(k, h[-1], mat, True); end(k, h[0], mat, False)
 
 
 def car(mat):
@@ -69,11 +69,11 @@ def drone():
 
 def person(n):
     """Standing neighbour 1.64 to 1.76 m tall, rounded like the game's villagers but in true proportion to doors and cars."""
-    k = Kit(); rng = Random(n); shirt = ('cloth-a', 'cloth-b', 'cloth-c', 'cloth-d')[n % 4]; legs = ('car-dark', 'timber', 'steel', 'roof-blue')[n % 4]; h = (1.64, 1.76, 1.68, 1.72)[n % 4]; s = h / 1.7
+    k = Kit(); rng = Random(n); shirt = ('cloth-a', 'cloth-b', 'cloth-c', 'cloth-d')[n % 4]; legs = ('car-dark', 'soil', 'steel', 'roof-blue')[n % 4]; h = (1.64, 1.76, 1.68, 1.72)[n % 4]; s = h / 1.7
     for y in (-.1, .1): k.drum(0, y, .05 * s, .07, .09, .76 * s, legs, 8); k.box(.05, y, 0, .28, .11, .08, 'frame')
     k.drum(0, 0, .78 * s, .17, .2, .3 * s, shirt, 10); k.drum(0, 0, 1.08 * s, .2, .1, .3 * s, shirt, 10); k.drum(0, 0, 1.36 * s, .05, .05, .06 * s, 'skin', 8, False)
     for y in (-1, 1): beam(k, (0, y * .2, 1.3 * s), (.05, y * .27, .85 * s), .09, .09, shirt); blob(k, (.06, y * .28, .8 * s), .055, 'skin', rng, 6, 4, 1, 0)
-    blob(k, (0, 0, h - .16), .145, 'skin', rng, 10, 7, 1.06, 0); blob(k, (-.035, 0, h - .13), .152, 'hair', rng, 10, 7, .86, .02)
+    blob(k, (0, 0, h - .16), .145, 'skin', rng, 10, 7, 1.06, 0); blob(k, (-.035, 0, h - .13), .162, 'hair', rng, 10, 7, .8, 0)
     for y in (-.05, .05): k.box(.139, y, h - .17, .02, .025, .04, 'frame')
     return k
 

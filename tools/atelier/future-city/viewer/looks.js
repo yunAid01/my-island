@@ -44,7 +44,7 @@ export function dress(material) {
       ${liquid ? '' : `float up = smoothstep(.3, .8, wn.y); diffuseColor.rgb *= 1. - .32 * wet * (.4 + .6 * up); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .97), snow * up * ${leaf ? '.75' : '.94'});`}`)
       .replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${liquid ? '' : 'roughnessFactor = mix(roughnessFactor, .28, wet * smoothstep(.6, .95, wn.y) * .8);'}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${glow ? 'totalEmissiveRadiance += diffuseColor.rgb * (.08 + night * 1.5);' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${glow ? 'totalEmissiveRadiance += diffuseColor.rgb * (.08 + night * .55);' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
   };
 }
 

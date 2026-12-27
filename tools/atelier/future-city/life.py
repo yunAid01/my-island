@@ -13,7 +13,7 @@ from shapes import Kit
 from skins import beam, fill, slab
 from town import AVENUES, CITY, VILLAGE, flat, parts, runs
 
-SQUARE = box(14, -46, 100, -7)                       # station square, kept clear in the middle: arrival spot
+SQUARE = box(9, -46, 100, -7)                       # station square, kept clear in the middle: arrival spot
 WALK = CITY + .17
 LOTS = [(-191, -292, -141, -214), (-283, 214, -256, 344), (392, -533, 498, -462), (-94, 505, -46, 538), (-330 + 14, -470, -262, -372), (150, -12, 214, 6)]
 
@@ -24,7 +24,7 @@ def sources(): return {**{f'car{i}': gear.car(m).bake(f'mover-car-{i}') for i, m
 def car_parks(town, put, src):
     """Mapped open ground first, then one car park beside each apartment slab wherever a whole one fits."""
     k, rng, taken = Kit(), Random(8), []; cars = [src[f'car{i}'] for i in range(6)]; heart = unary_union([town.isle.buffer(-14)])
-    block = unary_union([town.road.buffer(3.6), town.solid.buffer(2.6), town.water.buffer(24), town.hills.buffer(4), town.yard.buffer(12), town.station.buffer(6), VILLAGE.buffer(15), SQUARE] + sports.FIELDS + [flat(r).buffer(AVENUES[n][0] / 2 + 2) for n, d in town.decks.items() for r in d]); report = []
+    block = unary_union([town.road.buffer(3.6), town.solid.buffer(2.6), town.water.buffer(24), town.hills.buffer(4), town.yard.buffer(12), town.station.buffer(3), VILLAGE.buffer(15), SQUARE] + sports.FIELDS + [flat(r).buffer(AVENUES[n][0] / 2 + 2) for n, d in town.decks.items() for r in d]); report = []
 
     def drive(shape):
         """Straight 6 m way in from the nearest street."""
@@ -82,7 +82,7 @@ def verge(town, taken):
     """Pavement strip where a lamp or a tree may stand."""
     from streets import CROSSINGS
     cross = [LineString([(p[0] - math.sin(u) * w * .75, p[1] + math.cos(u) * w * .75), (p[0] + math.sin(u) * w * .75, p[1] - math.cos(u) * w * .75)]).buffer(3.2) for p, u, w in CROSSINGS]
-    return town.walk.buffer(.05).difference(unary_union([town.solid.buffer(1.7), town.road.buffer(.6), *[w['line'].buffer(w['width'] / 2 + 1) for w in town.lanes], town.water.buffer(8), shade(town), *[t.buffer(1) for t in taken], *cross, Point(228, -441).buffer(13), Point(373, -442).buffer(13)]))
+    return town.walk.buffer(.05).difference(unary_union([town.solid.buffer(1.7), town.road.buffer(.6), *[w['line'].buffer(w['width'] / 2 + 2.2) for w in town.lanes], town.water.buffer(8), shade(town), *[t.buffer(1) for t in taken], *cross, Point(228, -441).buffer(13), Point(373, -442).buffer(13)]))
 
 
 def furnish(town, land, put, src, free, plaza):

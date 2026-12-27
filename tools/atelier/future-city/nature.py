@@ -27,6 +27,22 @@ def stone_edge(town):
                     s.bake('road-stepping-stones')
 
 
+def path_kerbs(town, land):
+    """Granite edging on both sides of the stream paths, laid on the slope."""
+    k, clear = Kit(), prep(unary_union([town.road.buffer(1), under_decks(town)]))
+    for off in (3.6, 7.3, 11.2):
+        for g in parts(town.water.buffer(off)):
+            ring = g.exterior; n = int(ring.length / 3); p = [ring.interpolate(i / n, normalized=True) for i in range(n + 1)]
+            for a, b in zip(p, p[1:]):
+                za, zb = land.at(a.x, a.y), land.at(b.x, b.y); mid = Point((a.x + b.x) / 2, (a.y + b.y) / 2)
+                if max(za, zb) > CITY - .35 or min(za, zb) < .8 or clear.contains(mid): continue
+                d = math.dist((a.x, a.y), (b.x, b.y)) or 1; u, v = (b.y - a.y) / d * .07, -(b.x - a.x) / d * .07
+                q = lambda p, z, s: (p.x + u * s, p.y + v * s, z)
+                k.face([q(a, za + .06, -1), q(a, za + .06, 1), q(b, zb + .06, 1), q(b, zb + .06, -1)], 'granite')
+                for s in (1, -1): f = [q(a, za - .15, s), q(b, zb - .15, s), q(b, zb + .06, s), q(a, za + .06, s)]; k.face(f if s > 0 else f[::-1], 'granite')
+    k.bake('island-path-kerbs')
+
+
 def sources():
     out = {n: trees.tree(k, s).bake(f'tree-{n}') for n, k, s in (('oak', 'oak', 3), ('deep', 'deep', 5), ('ginkgo', 'ginkgo', 8), ('pine', 'pine', 11), ('wood', 'wood', 2), ('wooddeep', 'wooddeep', 4), ('woodgold', 'wood', 9), ('woodpine', 'woodpine', 6), ('shrub', 'shrub', 7), ('tuft', 'tuft', 1), ('maple', 'maple', 12))}
     for a in (1, 2): out[f'rock-{a}'] = props.rock(a).bake(f'tree-rock-{a}')
@@ -42,7 +58,7 @@ def under_decks(town):
 
 def nature(town, land, put, taken):
     """`taken`: ground used by sports fields, car parks and squares."""
-    stone_edge(town); src = sources(); rng = Random(1127); count = {}
+    stone_edge(town); path_kerbs(town, land); src = sources(); rng = Random(1127); count = {}
     wide = unary_union([town.road.buffer(2.8), town.solid.buffer(3.4), town.yard.buffer(3), town.station.buffer(4), town.water.buffer(4.8), under_decks(town), taken.buffer(1.8), VILLAGE.buffer(9)] + [p.buffer(2.2) for p in town.path])
     block, isle = prep(wide), prep(town.isle.buffer(-7)); walk = prep(town.walk.buffer(.9)); x0, y0, x1, y1 = town.isle.bounds
 

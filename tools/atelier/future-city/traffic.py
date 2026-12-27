@@ -30,10 +30,10 @@ def longer(pts, by):
 
 def routes(lines):
     up = lambda pts: [(p[0], p[1], CITY + LIFT + p[2]) for p in pts]; out = {}
-    motor = dense(longer(up(AVENUES['motorway'][1])[:1] + up(AVENUES['motorway'][1])[-1:], -110), 60)
-    for i, off in enumerate((4.0, 8.0)): out[f'motor-s{i}'] = dict(line=side_line(motor, off), v=26 + i * -4, kind='road', n=6); out[f'motor-n{i}'] = dict(line=side_line(motor[::-1], off), v=26 - i * 4, kind='road', n=6)
+    a, b = up(AVENUES['motorway'][1]); motor = dense([(a[0], a[1] - 25, a[2]), (b[0], b[1] + 25, b[2])], 60)          # both ends stop inside the hill tunnels
+    for i, off in enumerate((4.0, 8.0)): out[f'motor-s{i}'] = dict(line=side_line(motor, off), v=26 + i * -4, kind='road', n=14); out[f'motor-n{i}'] = dict(line=side_line(motor[::-1], off), v=26 - i * 4, kind='road', n=14)
     spine = AVENUES['yonggu-north'][1][:2] + [(127, 332, 0)] + AVENUES['flyover'][1][1:-1] + AVENUES['yonggu-south'][1]; spine = dense(longer(up(spine), 25))
-    for i, off in enumerate((1.8, 5.3)): out[f'main-s{i}'] = dict(line=side_line(spine, off), v=15 - i * 2, kind='road', n=6); out[f'main-n{i}'] = dict(line=side_line(spine[::-1], off), v=15 - i * 2, kind='road', n=6)
+    for i, off in enumerate((1.8, 5.3)): out[f'main-s{i}'] = dict(line=side_line(spine, off), v=15 - i * 2, kind='road', n=14); out[f'main-n{i}'] = dict(line=side_line(spine[::-1], off), v=15 - i * 2, kind='road', n=14)
     east = dense(longer(up(AVENUES['poeun'][1]), 25)); east = [p for p in east if math.dist(p[:2], (-446, -50)) > 24 and p[0] > -446]; turn = [(-446 + 12.6 * math.cos(a), -50 + 12.6 * math.sin(a), CITY + LIFT) for a in np.linspace(.9, 2 * math.pi - .55, 22)]
     loop = side_line(east[::-1], 1.8) + turn + side_line(east, 1.8); g = LineString([p[:2] for p in loop]); out['harbour'] = dict(line=loop, v=13, kind='road', n=13, slow=[[round(g.project(Point(turn[len(turn) // 2][:2]))), 26, 5]])
     for i, g in enumerate(rail.MAIN):

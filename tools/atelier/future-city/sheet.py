@@ -51,9 +51,9 @@ def paint(town, land, path):
     lay((122, 136, 74), hill * 1.6, .06)
     bank = np.clip((23.5 - wet) / 2, 0, 1) * np.clip((CITY - .2 - up) * 2, 0, 1)
     lay((152, 161, 90), bank, .05)
-    lay((178, 114, 93), np.minimum((wet - 7.6) * 1.5, (11.2 - wet) * 1.5) * bank, .03)      # cycle path, brick red as today
-    lay((208, 199, 181), np.minimum((wet - 3.6) * 1.5, (7.2 - wet) * 1.5) * bank, .03)      # walking path
-    lay((188, 180, 163), (3.4 - wet) * 1.2, .05)                                             # stone edge
+    lay((178, 114, 93), np.minimum((wet - 7.6) * 6, (11.2 - wet) * 6) * bank, .03)      # cycle path, brick red as today
+    lay((208, 199, 181), np.minimum((wet - 3.6) * 6, (7.2 - wet) * 6) * bank, .03)      # walking path
+    lay((188, 180, 163), (3.4 - wet) * 5, .05)                                             # stone edge
     shore = np.clip((out - 5.5) / 2, 0, 1) * np.clip((wet - 4) / 4, 0, 1)
     lay((226, 205, 165), shore * (4.6 - up + speck * .3), .035); lay((199, 174, 136), shore * (1.0 - up * 1.4), .03)
     lay((162, 142, 116), (steep - .95 + speck * .1) * 4 * hill, .06)

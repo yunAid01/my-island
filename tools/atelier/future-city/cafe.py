@@ -32,19 +32,22 @@ def house(k, o, rng, free):
     n = 2 if o.area < 78 else 3; wall = rng.choice(WALLS); z, r = mass(k, o, None, Z, ['shop'] + ['cosy'] * (n - 1), wall, 3.2, roof=False)
     if o.area > 180: z, r = mass(k, o, None, z, ['cosy'], wall, 3.2, foot=None, roof=False)
     pitched(k, o, z, 1.9 + rng.random() * .9, rng.choice(ROOFS), .55, True, rng.random() < .3); tone = rng.choice(('awning-red', 'awning-cream', 'awning-green'))
-    for f in edges(r):
-        if f.long < 6 or not free.contains(Polygon(f.rect(.4, f.long - .4, -2.6, -.3))): continue      # a terrace only where nobody drives
-        p = lambda u, v, h: (*f.at(u, v), Z + h); a = [p(.6, -.05, 3.05), p(f.long - .6, -.05, 3.05), p(f.long - .6, -1.5, 2.6), p(.6, -1.5, 2.6)]
+    served = False
+    for f in sorted(edges(r), key=lambda f: -f.long):
+        if f.long < 5 or not free.contains(Polygon(f.rect(.4, f.long - .4, -1.5, -.3))): continue      # awnings only where nobody drives
+        p = lambda u, v, h: (*f.at(u, v), Z + h); a = [p(.6, -.05, 3.05), p(f.long - .6, -.05, 3.05), p(f.long - .6, -1.35, 2.6), p(.6, -1.35, 2.6)]
         k.face(a[::-1], tone); k.face([(x, y, h - .03) for x, y, h in a], tone); k.face([(a[3][0], a[3][1], a[3][2] - .28), (a[2][0], a[2][1], a[2][2] - .28), a[2], a[3]], tone)
-        k.prism(f.rect(.4, f.long - .4, -2.6, -.02), CITY, Z + .14, 'timber')
+        for s in range(int((f.long - 1.2) / .9)):                                                  # cream stripes, a finger above the cloth
+            if s % 2 == 0: q = [p(.6 + s * .9, -.05, 3.06), p(1.05 + s * .9, -.05, 3.06), p(1.05 + s * .9, -1.35, 2.61), p(.6 + s * .9, -1.35, 2.61)]; k.face(q[::-1], 'cream')
+        if served or not free.contains(Polygon(f.rect(.4, f.long - .4, -2.6, -.3))): continue
+        served = True; k.prism(f.rect(.4, f.long - .4, -2.6, -.02), CITY, Z + .14, 'timber')
         for i in range(int(f.long / 2.6)):
             u = 1.5 + i * 2.6
             if u < f.long - 1: table(k, *f.at(u, -1.75), Z + .14, f.turn + .3 * i); i % 2 or parasol(k, *f.at(u, -1.75), Z + .14, tone)
         for u in (.6, f.long - .6): k.box(*f.at(u, -2.35), Z + .14, .7, .45, .5, 'timber', f.turn); k.drum(*f.at(u, -2.35), Z + .6, .36, .22, .5, 'hedge', 7)
-        d = 1.5 + int((f.long - 2) / 2.6) * 1.3; k.box(*f.at(d, -.06), Z + .14, 1.0, .1, 2.1, rng.choice(('timber', 'cloth-a', 'awning-red', 'awning-green')), f.turn); k.box(*f.at(d, -.12), Z + 1.15, .6, .04, .85, 'glass-light', f.turn)
+        d = 1.5 + int((f.long - 2) / 2.6) * 1.3; k.box(*f.at(d, -.06), Z + .14, 1.05, .1, 2.1, rng.choice(('timber', 'cloth-a', 'awning-red', 'awning-green')), f.turn); k.box(*f.at(d, -.12), Z + 1.15, .6, .04, .85, 'glass-light', f.turn)
         k.box(*f.at(f.long / 2, -.1), Z + 3.12, min(4.2, f.long - 1.6), .14, .62, 'timber', f.turn); k.drum(*f.at(f.long / 2 - 1.2, -.24), Z + 3.42, .18, .18, .02, 'pearl', 10); k.box(*f.at(f.long / 2 + .4, -.19), Z + 3.34, 1.9, .04, .16, 'cream', f.turn)
         k.box(*f.at(.3, -.55), Z + 2.75, .07, .9, .62, 'frame', f.turn); k.box(*f.at(.3, -.55), Z + 2.83, .09, .74, .46, 'glow-warm', f.turn)
-        break
 
 
 def lights(k, a, b, z0, z1, sag=.7, gap=1.0):
@@ -71,4 +74,9 @@ def cafe(town, land):
             nxt = [(232 + s * 3.9, y - 8) for s in (-1, 1)]
             if all(walk.buffer(.2).contains(Point(p)) for p in nxt): lights(k, ends[0], nxt[1], CITY + 4.5, CITY + 4.5); lights(k, ends[1], nxt[0], CITY + 4.5, CITY + 4.5)
         y -= 8
-    k.bake('road-cafe-lane')
+    k.bake('road-cafe-lane'); spots = []
+    for y in range(-270, -396, -8):                  # trees and planters along both edges of the lane
+        for s in (-1, 1):
+            p = Point(232 + s * 3.4, y + (4 if s > 0 else 0) - 2)
+            if walk.contains(p.buffer(1.0)): spots.append((p.x, p.y))
+    return spots

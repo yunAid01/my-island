@@ -89,5 +89,17 @@ def front_hall(k):
     letters(k, '죽전역  미래도시 중앙역', *F.at(LONG + 3.32, 0), eave - .25, 1.45, 'glow-white', F.turn)
 
 
+def entrance(k):
+    """Way in from the square: doors, a canopy on two posts and the station name."""
+    a, b = F.at(100, -HALF + 1.2), F.at(84, -HALF + 1.2); g = Frame(b, a); z = CITY + .17                 # u along the wall, -v towards the square
+    k.prism(g.rect(1, g.long - 1, -3.6, 0), z + 3.55, z + 3.85, 'pearl', 'deep-roof'); k.cap(g.rect(1, g.long - 1, -3.6, 0), z + 3.55, 'timber', False)
+    for u in (1.6, g.long - 1.6): k.box(*g.at(u, -3.2), z - .3, .24, .24, 3.9, 'pearl', g.turn)
+    for i in range(4):
+        u = g.long / 2 - 3.6 + i * 2.4
+        for d in (-.62, .62): k.box(*g.at(u + d, -.2), z, .06, .1, 2.35, 'frame', g.turn)
+        k.box(*g.at(u, -.2), z + 2.3, 1.3, .1, .1, 'frame', g.turn); k.box(*g.at(u, -.17), z + .02, 1.18, .05, 2.28, 'glass-light', g.turn)
+    k.box(*g.at(g.long / 2, -3.66), z + 3.9, 9.6, .16, 1.0, 'frame', g.turn); letters(k, '죽전역 중앙 광장', *g.at(g.long / 2, -3.76), z + 4.12, .78, 'glow-white', g.turn - math.pi / 2, .02)
+
+
 def station(town, land):
-    k = Kit(); deck(k, town, land); platforms(k); long_roof(k); front_hall(k); return k.bake('bldg-901-미래도시 중앙역 (죽전역)')
+    k = Kit(); deck(k, town, land); platforms(k); long_roof(k); front_hall(k); entrance(k); return k.bake('bldg-901-미래도시 중앙역 (죽전역)')

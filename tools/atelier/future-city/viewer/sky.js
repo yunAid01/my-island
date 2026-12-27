@@ -46,10 +46,10 @@ export function sky(scene, renderer) {
       u.glow.value.set('#ffb070').lerp(C('#fff3d6'), step(up, 4, 25)).multiplyScalar(step(up, -10, 2));
       const bright = step(up, -3, 9), moonlight = (1 - bright) * mix(0.35, 0.95, step(moon.y, 0.02, 0.3));
       const from = up > -1.5 ? sun : moon.y > 0.1 ? moon : new THREE.Vector3(0.3, 0.9, 0.3);
-      key.intensity = (up > -1.5 ? 3.2 * bright : moonlight * 1.25) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
+      key.intensity = (up > -1.5 ? 2.3 * bright : moonlight * 1.25) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
       key.color.set(up > -1.5 ? '#ffb070' : '#9db7ff').lerp(C(up > -1.5 ? '#ffe3b8' : '#8c98d6'), step(up, 1, 22));
       key.position.copy(key.target.position).addScaledVector(from, 1200);
-      fill.color.copy(u.zenith.value).lerp(C('#fff4e4'), mix(0.35, 0.85, day)); fill.intensity = mix(1.3, 1.9, day) + dusk * .7 * (1 + cloud * 0.35);
+      fill.color.copy(u.zenith.value).lerp(C('#fff4e4'), mix(0.35, 0.85, day)); fill.intensity = mix(1.3, 1.8, day) + dusk * .7 * (1 + cloud * 0.35);
       scene.fog.color.copy(u.horizon.value); const thick = 1 - (1 - haze) ** 3; scene.fog.near = mix(900, 0, thick); scene.fog.far = mix(8000, 300, thick);
       if (last.distanceTo(from) > 0.006) { last.copy(from); renderer.shadowMap.needsUpdate = true; }
       const now = [up.toFixed(0), cloud.toFixed(1), gloom.toFixed(1)].join();

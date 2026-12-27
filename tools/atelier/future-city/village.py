@@ -2,7 +2,8 @@
 import math
 from random import Random
 import numpy as np
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 from land import STEP, X0
 from blocks import loose
 from facade import crown, storeys
@@ -10,7 +11,7 @@ from mass import Frame
 from shapes import Kit
 from shops import pitched
 from skins import beam
-from town import CITY, CLIMB, DEEP_STEP, RISE
+from town import CITY, CLIMB, DEEP_STEP, RISE, VILLAGE
 
 LEVELS = 5
 level = lambda i: CITY + RISE * (i + 1)                        # terrace i counts from the west
@@ -65,4 +66,9 @@ def village(town, land, put, src):
                 for q in np.arange(a + 3, b - 2, 7.5): put(src['shrub'], (x + y) / 2 + .3, q, level(i) + .2, rng.uniform(0, 6), rng.uniform(.55, .8))
                 beam(k, (x + .1, a, level(i) + 1.3), (x + .1, b, level(i) + 1.3), .06, .06, 'pearl')
                 for q in np.arange(a, b + .1, 2.4): k.box(x + .1, min(q, b), level(i) + .2, .06, .06, 1.1, 'pearl')
+    spots = unary_union([Point(p).buffer(8.4) for p in homes] + [box(edge_of(i + 1)[0] - 9.5, -612, edge_of(i + 1)[1] + 1, -312) for i in range(LEVELS)] + [box(500, -451, 690, -435)]); inside = VILLAGE.buffer(-3)
+    for a in np.arange(514, 678, 4.6):                       # gardens between the houses
+        for b in np.arange(-622, -300, 4.6):
+            x, y = a + rng.uniform(-1.6, 1.6), b + rng.uniform(-1.6, 1.6); p = Point(x, y)
+            if inside.contains(p) and not spots.contains(p) and rng.random() < .62: put(src[rng.choice(('shrub', 'shrub', 'oak', 'deep', 'maple', 'pine', 'flower', 'ginkgo'))], x, y, land.at(x, y) - .05, rng.uniform(0, 6), rng.uniform(.6, .85))
     k.bake('island-village-walls'); lane.bake('island-village-lanes'); return homes

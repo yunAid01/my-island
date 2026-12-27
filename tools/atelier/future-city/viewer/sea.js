@@ -27,7 +27,7 @@ export function sea(scene, sky, { bed, grid, sea: level }) {
       vec3 lit = mix(vec3(.15, .17, .27), vec3(1.), light), body = mix(vec3(.34, .60, .50), vec3(.05, .23, .31), smoothstep(.2, 7., deep)) * lit * mix(1., .75, rain);
       vec3 c = mix(body, mix(horizon, zenith, pow(max(r.y, 0.), .55)), clamp(f * .75, 0., .6)); c += shine * pow(max(dot(r, sun), 0.), 260.) * 2.2;
       float run = sin(deep * 3.2 + time * .9 + noise(w.xz * .08) * 5.), edge = smoothstep(1.7, .1, deep) * smoothstep(.15, .9, run + noise(w.xz * .7 + time * .3) * .7 - .25) + smoothstep(.35, .0, deep) * .8;
-      float line = smoothstep(.93, 1., sin(noise(w.xz * vec2(.018, .05) + time * .02) * 34. + time * .35)) * smoothstep(1400., 200., far) * .3;
+      float line = smoothstep(.93, 1., sin(noise(w.xz * vec2(.018, .05) + time * .02) * 34. + time * .35)) * smoothstep(1400., 200., far) * .05;
       float cap = smoothstep(2.45, 2.9, a) * swell * smoothstep(900., 200., far); float foam = clamp(edge + cap * .7 + line, 0., 1.);
       c = mix(c, vec3(.93, .97, .98) * lit, foam * .85); gl_FragColor = vec4(c, max(foam * .9, smoothstep(-.1, 2.8, deep) * .55 + .42 * smoothstep(1., 6., deep)));
       if (deep > 6.) gl_FragColor.a = 1.;
