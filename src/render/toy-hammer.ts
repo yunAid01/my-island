@@ -10,7 +10,7 @@ import type {friend} from './friends.ts'
 const names=worldNames
 const preferences=new Map<number,boolean>()
 const key=(role:number)=>'kkuik.toy-hammer.'+role
-function enabled(role:number){
+export function enabled(role:number){
  if(!preferences.has(role)){
   let on=true
   try{on=islandStorage.getItem(key(role))!=='off'}catch{/* in-memory choice */}
@@ -25,7 +25,7 @@ export function hammerSetting(seat:number){
  function refresh(){
   const on=enabled(role)
   option.ariaPressed=String(on)
-  option.textContent='친구와 뿅망치 놀이 · '+(on?'허용':'꺼짐')
+  option.textContent='친구와 뿅망치 · 펫 장난 '+(on?'허용':'꺼짐')
  }
  option.onclick=()=>{
   const on=!enabled(role)

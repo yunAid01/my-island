@@ -1,3 +1,4 @@
+import {publicGame,validPlay,type Game} from './social/game-pose.ts'
 import {validTank} from './home-tank.ts'
 import {validMineMotion} from './mine-motion.ts'
 import {cityClear} from './city.ts'
@@ -28,13 +29,12 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
-export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,
+export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,game?:Game,
  rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const validPower=(n:number)=>Number.isInteger(n)&&n>0&&n<=100
-const roomFields=new Set(['carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
+const roomFields=new Set(['carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -56,8 +56,7 @@ export function publicPose(p:Pose):Pose{
   ...(action==='harvest'&&validHarvestCrop(p.crop)?{crop:p.crop}:{}),
   ...(validRide(p.fair,p)?{fair:structuredClone(p.fair)}:{}),
   ...(validTable(p.table,p)?{table:structuredClone(p.table)}:{}),
-  ...(p.hammerOff===true?{hammerOff:true}:{}),
-  ...(action==='hammer'&&p.hammerTarget!==undefined&&isRole(p.hammerTarget)&&p.hammerTarget!==role?{hammerTarget:p.hammerTarget,...(p.hammerPower&&validPower(p.hammerPower)?{hammerPower:p.hammerPower}:{})}:{}),
+  ...publicGame(p),
   ...(validOutfits(p.petOutfits??p.companionLooks,role%2)?{companionLooks:{...(p.petOutfits??p.companionLooks)}}:{}),
   ...(validPetJewels(p.companionJewels,role%2)?{companionJewels:{...p.companionJewels}}:{}),
   ...(validPetWear(p.companionWear,role%2)?{companionWear:{...p.companionWear}}:{}),...(validPetTrail(p.companionTrail)?{companionTrail:p.companionTrail}:{}),...(validSiruSet(p.siru)?{siru:p.siru}:{}),
@@ -90,9 +89,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.avatar!==undefined&&!validAvatar(p.avatar))return null
  if(p.fair!==undefined&&!validRide(p.fair,p))return null
  if(p.table!==undefined&&!validTable(p.table,p))return null
- if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return null
- if(p.hammerPower!==undefined&&(p.hammerTarget===undefined||!validPower(p.hammerPower)))return null
- if(p.hammerTarget!==undefined&&(p.action!=='hammer'||!isRole(p.hammerTarget)||p.hammerTarget===p.role||p.zone==='travel'||p.zone==='room'))return null
+ if(!validPlay(p))return null
  if(p.snack!==undefined&&(!canSnack(p)||!validSnack(p.snack)))return null
  if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
  if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null
