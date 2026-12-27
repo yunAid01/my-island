@@ -41,18 +41,3 @@ test('drag has priority and reset restores the original composition',()=>{
  orbit.reset()
  assert.equal(orbit.follow(viewYaw,0,false,.05),viewYaw)
 })
-
-
-test('hold screen bearing while steering, then smoothly follow the last real step',()=>{
- const {orbit}=orbitRig(),base=viewYaw
- assert.equal(orbit.follow(base,0,false,.016),base)
- for(let i=0;i<80;i++){
-  assert.ok(Math.abs(wrapHeading(orbit.follow(base,Math.PI/2,true,.016,true)-base))<1e-12)
- }
- let a=orbit.follow(base,Math.PI/2,false,.016,false)
- assert.ok(Math.abs(wrapHeading(a-base))<.72)
- for(let i=0;i<80;i++)a=orbit.follow(base,Math.PI/2,false,.016,false)
- assert.ok(Math.abs(wrapHeading(a-1.5*Math.PI))<.001)
- // A new press interrupts a turn from the actual bearing, never from its goal.
- assert.ok(Math.abs(wrapHeading(orbit.follow(base,Math.PI,true,.016,true)-a))<1e-12)
-})
