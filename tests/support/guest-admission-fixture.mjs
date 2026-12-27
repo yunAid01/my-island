@@ -11,6 +11,10 @@ export function setup(t,env='production'){
  delete process.env.ISLAND_SAVE_PREVIEW_KEY
  delete process.env.ISLAND_GUEST_PASS
  t.mock.timers.enable({apis:['Date'],now:1800000000000})
+ t.mock.method(globalThis,'fetch',async(_url,opts)=>{
+  const body=JSON.parse(opts.body);assert.equal(body.expected_revision,null);assert.equal(body.new_state,null)
+  return Response.json({revision:0,state:null})
+ })
  t.mock.method(fs,'readFile',async()=>Buffer.from('game'))
  syncBuiltinESMExports()
  t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
