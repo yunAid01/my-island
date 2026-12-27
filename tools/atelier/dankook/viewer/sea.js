@@ -25,11 +25,11 @@ export function sea(scene, sky, ground, level) {
       vec3 eye = cameraPosition - w; float far = length(eye); eye /= far; float e = .6 + far * .004, k = (.5 + swell) / (1. + far * .0012);
       float a = waves(w.xz); vec3 n = normalize(vec3((a - waves(w.xz + vec2(e, 0.))) / e * k, 1., (a - waves(w.xz + vec2(0., e))) / e * k));
       float f = .03 + .97 * pow(1. - max(dot(n, eye), 0.), 5.); vec3 r = reflect(-eye, n);
-      vec3 lit = mix(vec3(.10, .14, .24), vec3(1.), light), body = mix(vec3(.16, .62, .60), vec3(.012, .16, .25), smoothstep(.2, 6.5, deep)) * lit * mix(1., .75, rain);
-      vec3 c = mix(body, mix(horizon, zenith, pow(max(r.y, 0.), .55)), clamp(f, 0., .85)); c += shine * pow(max(dot(r, sun), 0.), 260.) * 2.2;
-      float run = sin(deep * 3.2 + time * .9 + noise(w.xz * .08) * 5.), edge = smoothstep(1.7, .1, deep) * smoothstep(.15, .9, run + noise(w.xz * .7 + time * .3) * .7 - .25) + smoothstep(.35, .0, deep) * .8;
+      vec3 lit = mix(vec3(.12, .15, .34), vec3(1.), light), body = mix(vec3(.29, .81, .74), vec3(.03, .27, .39), smoothstep(.2, 6.5, deep)) * lit * mix(1., .75, rain);
+      vec3 c = mix(body, mix(horizon, zenith, pow(max(r.y, 0.), .55)), clamp(f, 0., .5)); c += shine * pow(max(dot(r, sun), 0.), 260.) * 2.2;
+      float run = sin(deep * 3.2 + time * .9 + noise(w.xz * .08) * 5.), edge = smoothstep(1.7, .1, deep) * smoothstep(.15, .9, run + noise(w.xz * .7 + time * .3) * .7 - .25) + smoothstep(.6, .0, deep);
       float cap = smoothstep(2.45, 2.9, a) * swell * smoothstep(900., 200., far); float foam = clamp(edge + cap * .7, 0., 1.);
-      c = mix(c, vec3(.93, .97, .98) * lit, foam * .85); gl_FragColor = vec4(c, max(foam * .9, smoothstep(-.1, 2.8, deep) * .55 + .42 * smoothstep(1., 6., deep)));
+      c = mix(c, vec3(.93, .97, .98) * lit, foam * .95); gl_FragColor = vec4(c, max(foam * .9, smoothstep(-.1, 2.8, deep) * .55 + .42 * smoothstep(1., 6., deep)));
       if (deep > 6.) gl_FragColor.a = 1.;
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

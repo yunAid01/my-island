@@ -9,9 +9,9 @@ from shapes import FOLDER, linear, made, material
 
 # foliage: (leaf colours from shade to sun, leaf length in pixels, needles?)
 LEAVES = {
-    'foliage-oak': ((0x4d6b2c, 0x6f9440, 0x94b558), 30, False), 'foliage-deep': ((0x33532a, 0x4d7538, 0x6d9148), 28, False),
-    'foliage-gold': ((0x5f8233, 0x86a944, 0xaac75c), 26, False), 'foliage-red': ((0x55291f, 0x7f3d30, 0x9c5440), 26, False),
-    'foliage-pine': ((0x24432c, 0x3c6238, 0x5a7f45), 46, True), 'foliage-grass': ((0x55752f, 0x7a9a45, 0xa3b865), 120, True),
+    'foliage-oak': ((0x5f9f3c, 0x7dbb48, 0x9dd05c), 44, False), 'foliage-deep': ((0x478f3c, 0x5fab48, 0x7dc25a), 42, False),
+    'foliage-gold': ((0x8fbf3f, 0xb2d64f, 0xd2e86c), 40, False), 'foliage-red': ((0xc4553c, 0xe2734f, 0xf39a6c), 40, False),
+    'foliage-pine': ((0x35834c, 0x4a9f58, 0x6cba66), 46, True), 'foliage-grass': ((0x79b23f, 0x97c94f, 0xb7dd6a), 120, True),
 }
 KIND = {'oak': 'foliage-oak', 'deep': 'foliage-deep', 'cherry': 'foliage-oak', 'ginkgo': 'foliage-gold', 'maple': 'foliage-red', 'wood': 'foliage-oak', 'wooddeep': 'foliage-deep', 'shrub': 'foliage-deep'}
 
@@ -22,12 +22,12 @@ def sprig(name, size=320):
     grass = name.endswith('grass')
     for i in range(120 if grass else 420 if needles else 260):
         t = i / (420 if needles else 260); a, r = rng.uniform(0, math.tau), mid * .86 * math.sqrt(rng.random())
-        x, y = mid + r * math.cos(a), mid + r * math.sin(a); c = tones[min(2, int(t * 3 * rng.uniform(.6, 1.2)))]; v = rng.uniform(.86, 1.14)
+        x, y = mid + r * math.cos(a), mid + r * math.sin(a); c = tones[min(2, int(t * 3 * rng.uniform(.6, 1.2)))]; v = rng.uniform(.95, 1.05)
         rgb = tuple(min(255, int((c >> s & 255) * v)) for s in (16, 8, 0)) + (255,); turn = a + rng.uniform(-.9, .9); l = long * rng.uniform(.6, 1.1)
         if grass: x, y, turn, l = rng.uniform(.1, .9) * size, size, -math.pi / 2 + rng.uniform(-.5, .5), size * rng.uniform(.35, .95)
         if needles: d.line([(x, y), (x + math.cos(turn) * l, y + math.sin(turn) * l)], fill=rgb, width=5 if grass else 3); continue
         c, s = math.cos(turn), math.sin(turn)
-        d.polygon([(x + c * u * l - s * w * l, y + s * u * l + c * w * l) for u, w in ((-.5, 0), (-.2, .24), (.15, .22), (.5, 0), (.15, -.22), (-.2, -.24))], fill=rgb)
+        d.polygon([(x + c * u * l - s * w * l, y + s * u * l + c * w * l) for u, w in ((-.5, 0), (-.34, .25), (0, .35), (.32, .24), (.5, 0), (.32, -.24), (0, -.35), (-.34, -.25))], fill=rgb)
     a = np.asarray(im).copy(); solid = a[..., 3] > 127
     fill = np.asarray(im.convert('RGB').filter(ImageFilter.GaussianBlur(6)), float); mean = a[solid][:, :3].mean(0)
     a[~solid, :3] = np.where(fill[~solid] < 30, mean, mean); a[..., 3] = solid * 255      # colour bleeds under the cut-out edge

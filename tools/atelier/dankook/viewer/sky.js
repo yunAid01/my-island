@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 const mix = THREE.MathUtils.lerp, step = THREE.MathUtils.smoothstep, C = (h) => new THREE.Color(h);
-const TONES = { night: [C('#0f1b3d'), C('#2c3d63')], dusk: [C('#4a679c'), C('#f0b389')], day: [C('#2a6cbd'), C('#a9cfea')], grey: [C('#8b98a4'), C('#b8c1c8')] };
+const TONES = { night: [C('#141b42'), C('#3d4a86')], dusk: [C('#8f9be0'), C('#ffc49a')], day: [C('#4aaee6'), C('#b8ecf0')], grey: [C('#93abc0'), C('#c9d9e0')] };
 
 export function sky(scene, renderer) {
   const u = { zenith: { value: C(0) }, horizon: { value: C(0) }, sun: { value: new THREE.Vector3(0, 1, 0) }, moon: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: C(0) }, cloud: { value: 0 }, haze: { value: 0 }, light: { value: 1 }, stars: { value: 0 }, time: { value: 0 }, wind: { value: new THREE.Vector2(0.004, 0.002) } };
@@ -24,7 +24,7 @@ export function sky(scene, renderer) {
       #include <colorspace_fragment>
     }`.replace('gl_FragColor = vec4(c, 1.); #inc', 'gl_FragColor = vec4(c, 1.);\n#inc') }));
   dome.frustumCulled = false; dome.renderOrder = -1; scene.add(dome);
-  const fill = new THREE.HemisphereLight('#fff', '#8a8468', 1), key = new THREE.DirectionalLight('#fff', 3);
+  const fill = new THREE.HemisphereLight('#fff', '#ffdfc7', 1), key = new THREE.DirectionalLight('#fff', 3);
   key.castShadow = true; Object.assign(key.shadow.camera, { left: -640, right: 640, top: 560, bottom: -560, near: 10, far: 2600 });
   key.shadow.mapSize.setScalar(Math.min(4096, renderer.capabilities.maxTextureSize)); key.shadow.normalBias = 0.7;
   key.target.position.set(60, 60, 0); scene.add(fill, key, key.target); scene.fog = new THREE.Fog('#fff', 600, 6000);
@@ -37,18 +37,18 @@ export function sky(scene, renderer) {
       [u.zenith, u.horizon].forEach((x, i) => x.value.copy(TONES.night[i]).lerp(TONES.day[i], day).lerp(TONES.dusk[i], dusk * 0.85 * (1 - Math.max(gloom, cloud * 0.55, haze) * 0.85)).lerp(TONES.grey[i], grey * 0.85).multiplyScalar(1 - gloom * 0.25));
       u.sun.value.copy(sun); u.moon.value.copy(moon); u.cloud.value = cloud; u.haze.value = haze; u.light.value = day; u.stars.value = 1 - step(up, -14, -4);
       u.glow.value.set('#ffb070').lerp(C('#fff3d6'), step(up, 4, 25)).multiplyScalar(step(up, -10, 2));
-      const bright = step(up, -1.5, 14), moonlight = (1 - bright) * mix(0.35, 0.95, step(moon.y, 0.02, 0.3));
+      const bright = step(up, -3, 9), moonlight = (1 - bright) * mix(0.35, 0.95, step(moon.y, 0.02, 0.3));
       const from = up > -1.5 ? sun : moon.y > 0.1 ? moon : new THREE.Vector3(0.3, 0.9, 0.3);
-      key.intensity = (up > -1.5 ? 3.3 * bright : moonlight) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
-      key.color.set(up > -1.5 ? '#ff9f5e' : '#9db7ff').lerp(C(up > -1.5 ? '#fff1da' : '#9db7ff'), step(up, 1, 22));
+      key.intensity = (up > -1.5 ? 2.9 * bright : moonlight * 1.25) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
+      key.color.set(up > -1.5 ? '#ffb070' : '#9db7ff').lerp(C(up > -1.5 ? '#ffedce' : '#7d90ee'), step(up, 1, 22));
       key.position.copy(key.target.position).addScaledVector(from, 1200);
-      fill.color.copy(u.zenith.value).lerp(C('#ffffff'), 0.45); fill.intensity = mix(1.5, 1.25, day) * (1 + cloud * 0.35);
+      fill.color.copy(u.zenith.value).lerp(C('#ecf7ff'), mix(0.35, 0.85, day)); fill.intensity = mix(1.3, 1.9, day) + dusk * .7 * (1 + cloud * 0.35);
       scene.fog.color.copy(u.horizon.value); const thick = 1 - (1 - haze) ** 3; scene.fog.near = mix(900, 0, thick); scene.fog.far = mix(8000, 300, thick);
       if (last.distanceTo(from) > 0.006) { last.copy(from); renderer.shadowMap.needsUpdate = true; }
       const now = [up.toFixed(0), cloud.toFixed(1), gloom.toFixed(1)].join();
       if (now !== mark) {                 // reflections: a small copy of the sky, only when it has changed
         mark = now; const room = new THREE.Scene(), copy = new THREE.Mesh(dome.geometry, dome.material); copy.scale.setScalar(0.01); room.add(copy);
-        const next = pmrem.fromScene(room, 0, 0.1, 100); env?.dispose(); env = next; scene.environment = env.texture; scene.environmentIntensity = mix(0.9, 0.5, day);
+        const next = pmrem.fromScene(room, 0, 0.1, 100); env?.dispose(); env = next; scene.environment = env.texture; scene.environmentIntensity = mix(0.45, 0.16, day);
       }
       return { night: 1 - step(up, -7, 3), day };
     },

@@ -12,7 +12,7 @@ data = json.loads((HERE / 'campus.json').read_text()); land = Ground(data); sett
 note = lambda kind, what: bad.setdefault(kind, []).append(what)
 for o in bpy.context.scene.objects:
     x, y, z = o.location
-    if o.name.startswith(('tree-', 'lamp', 'car-', 'statue')):
+    if o.name.startswith(('tree-', 'lamp', 'bench', 'car-', 'statue')):
         gap = z - land.at(x, y)
         if abs(gap) > (.6 if 'rock' in o.name or o.name.startswith('tree-pine') else .12) and land.front[0].t and not (o.name.startswith('tree-pine') and gap < 9 and abs(x + 166) < 16): note('standing off the ground', (o.name, round(gap, 2)))
         if z < land.sea - 2: note('under water', o.name)

@@ -7,38 +7,6 @@ from shapes import offset
 T = 3.9
 
 
-def main_hall(kit, r, z, floors):           # 범정관: open double-height colonnade, octagon ends, lantern with clock
-    f = Frame(r[7], r[8])
-    w, lift = f.long, 6.2
-    for a, b, v in ((0, math.dist(r[5], r[6]), math.dist(r[6], r[7])), (w - math.dist(r[0], r[1]), w, math.dist(r[8], r[0]))): block(kit, f.rect(a, b, 24.8, v), z, ['small'] * 3, 'granite')
-    body = f.rect(0, w, 0, 25)
-    for u0, u1 in ((0, w / 2 - 7), (w / 2 + 7, w)): storeys(kit, f.rect(u0, u1, 4.5, 24), z, ['curtain'], lift)   # passage stays open in the middle
-    kit.cap(body, z + .05, 'granite'); kit.walls(body, z - 9, z + .05, 'granite-dark'); kit.cap(body, z + lift, 'granite', False)
-    for i in range(12):
-        for v in (.7, 24.3): kit.box(*f.at(16 + i * (w - 32) / 11, v), z, 1.1, 1.1, lift, 'granite', f.turn)
-    crown(kit, body, storeys(kit, f.rect(20, w - 20, 0, 25), z + lift, ['small'] * 3, 3.7, 'granite'), 'granite')
-    for u in (8.5, w - 8.5):
-        ring = octagon(*f.at(u, 12.5), 14.4, f.turn)
-        block(kit, ring, z, ['blank'] + ['slits'] * floors, 'granite', 3.7)
-        for i in range(1, floors + 1): band(kit, ring, z + i * 3.7, .5, .03, 'granite-dark')
-    core = octagon(*f.at(w / 2, 12.5), 13.2, f.turn)
-    top = block(kit, core, z + lift, foot=None, looks=['blank', 'blank', 'small', 'slot'], wall='granite', tall=3.9)
-    pyramid(kit, offset(core, -1.2), top + 1.1, 6.2, 'roof-dark', .6, 'frame')
-    kit.drum(*f.at(w / 2, 12.5), top + 7.2, .5, .05, 3, 'roof-dark', 8)
-    clock(kit, f, w / 2, top - 1.6)
-
-
-def clock(kit, f, u, z, r=1.7):
-    x, y = f.at(u, -.75)
-    for rad, mat, out in ((r, 'roof-dark', 0), (r * .86, 'white', .06)):
-        pts = [(x + f.t[0] * rad * math.cos(a) + f.t[1] * out, y + f.t[1] * rad * math.cos(a) - f.t[0] * out, z + rad * math.sin(a)) for a in (i * math.tau / 28 for i in range(28))]
-        kit.face(pts, mat)
-    for a, long in ((1.05, .8), (2.6, 1.25)):
-        c, s = math.cos(a), math.sin(a)
-        p = lambda d, w: (x + f.t[0] * (c * d - s * w) + f.t[1] * .1, y + f.t[1] * (c * d - s * w) - f.t[0] * .1, z + s * d + c * w)
-        kit.face([p(0, -.07), p(long, -.05), p(long, .05), p(0, .07)], 'roof-dark')
-
-
 def library(kit, r, z, floors):             # 퇴계기념중앙도서관: four granite cubes round a blue skylight
     par = lambda a, b, c: [a, b, c, (a[0] + c[0] - b[0], a[1] + c[1] - b[1])]
     cubes = [par(r[3], r[4], r[5]), par(r[8], r[9], r[10]), par(r[14], r[15], r[16]), par(r[19], r[20], r[0])]
@@ -100,14 +68,3 @@ def lattice(kit, f, u0, u1, z0, z1):
             pts = [(u + .62 * a * math.cos(k * math.pi / 4), y + .62 * b * math.sin(k * math.pi / 4)) for k in range(8)]
             for k in range(8): bar(*pts[k], *pts[(k + 1) % 8])
     for q in ((u0, z0, u1, z0), (u1, z0, u1, z1), (u1, z1, u0, z1), (u0, z1, u0, z0)): bar(*q, .16)
-
-
-def international(kit, r, z, floors):       # 국제관: glazed heart, arabesque screens on the west wing
-    glass = ['curtain'] * floors
-    top = block(kit, r, z, ['columns'] + ['small'] * (floors - 1), 'granite', faces={7: glass, 8: glass, 0: ['curtain', 'blank', 'blank', 'blank', 'blank', 'blank']})
-    band(kit, r, z + T - .3, .5, .2, 'beige')
-    f = Frame(r[0], r[1])
-    for u0, u1 in ((.6, f.long / 2 - .7), (f.long / 2 + .7, f.long - .6)):
-        lattice(kit, f, u0, u1, z + 7.6, top - 1.5)
-    kit.box(*f.at(f.long / 2, -.1), z + T, .8, .5, top - z - T + 1, 'glass-dark', f.turn)
-    g = Frame(r[4], r[5]); plant(kit, g, 16, 9, top, 16, 9, 3.4, 'granite')

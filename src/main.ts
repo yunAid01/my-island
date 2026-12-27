@@ -27,6 +27,7 @@ import {nearWatercraft} from './world/watercraft-site.ts'
 import {stationBlocked,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
 import {themePark} from './render/theme-park.ts'
 import {fareWindow} from './render/fare-window.ts'
+import {stationChoice} from './render/station-choice.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
 import {applyAvatar,avatarChoices} from './render/player-avatar.ts';import {haircuts} from './render/hair-cut.ts';import {lookOf} from './world/hair.ts'
@@ -182,7 +183,7 @@ function leap(){
 el('leap').onclick=leap
 const visitors=live?onlineVisitors(scene,players,role):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors)
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
-function specialMenu(){return fares.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()}
+function specialMenu(){return fares.open()||departures.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
  guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
@@ -248,7 +249,7 @@ const company=roommates(),indoorHud=el('game')
 let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
-const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice})
+const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice}),departures=stationChoice(reset)
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
@@ -387,18 +388,18 @@ const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next
 function rideCity(){city.use(trip=>{
  if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||fair.open()||city.open()||walks.busy()||studio.working()||angler.busy()||room.inside())return
  reset()
- fares.offer('home','city',()=>{
+ departures.offer(line=>line==='park'?sailToPark():fares.offer('home','city',()=>{
   rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear()
   captureSpot() // store the valid home platform before a transient journey
   fares.collect('home','city')
   trip.enter()
- })
+ }))
 })}
 const stationTrip=document.createElement('button')
 stationTrip.id='cityTrain'
-stationTrip.textContent=canBoardCity()?'꾸익역 · 미래도시 열차':'🚧 꾸익역 · 공사 중'
+stationTrip.textContent=canBoardCity()?'꾸익역 · 섬 고르기':'🚧 꾸익역 · 공사 중'
 stationTrip.disabled=!canBoardCity()
-stationTrip.title=canBoardCity()?'미래도시행 열차':stationClosedMessage
+stationTrip.title=canBoardCity()?'단국섬 · 꾸버랜드 · 미래도시':stationClosedMessage
 stationTrip.onclick=()=>{el('fold').click();if(tour.visible())el('back').click()
  if(tour.trip.where()==='home'&&!walks.busy()&&!tour.trip.busy())walk(stationDoor.x,stationDoor.z,rideCity)}
 el('chart').querySelector('.legend > div')!.append(stationTrip)

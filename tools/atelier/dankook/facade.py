@@ -21,8 +21,14 @@ LOOKS = {
     'classic': (3.4, .44, .7, 3.0, .3, 'beige', 'glass-light', 1),
     'dorm': (3.3, .46, .95, 2.6, .3, 'beige', 'glass', 1),
     'slot': (1.6, .5, .1, 3.8, .3, 'white', 'glass-light', 0),
+    'office': (2.25, .57, 1.35, 3.22, .35, 'granite', 'glass', 0),    # 범정관: 1.3 x 2.2 m windows, 2.25 m apart
+    'slit': (8, .085, 1.4, 3.15, .3, 'granite', 'glass-dark', 0),
+    'peep': (3, .16, 1.5, 2.3, .3, 'granite', 'glass-dark', 0),
+    'tall': (1.95, .55, .95, 2.05, .4, 'granite', 'glass', 0),
+    'pair': (4.2, .3, .95, 2.9, .3, 'granite', 'glass', 0),
+    'skyglass': (1.7, .95, .5, 3.8, .08, 'frame', 'glass-blue', 0),
 }
-OWN = ('curtain', 'balcony', 'whitegrid', 'whiteglass', 'rough', 'parking', 'slot')
+OWN = ('skyglass', 'curtain', 'balcony', 'whitegrid', 'whiteglass', 'rough', 'parking', 'slot')
 
 
 GROUND = None

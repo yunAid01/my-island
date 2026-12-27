@@ -2,6 +2,7 @@
 import numpy as np
 from mass import Frame
 from stairway import plan
+from terrace import terraces
 from terrain import shore
 from shapely.geometry import LineString, Point, Polygon
 
@@ -82,7 +83,7 @@ class Ground:
                     want = sum(a * z for a, (_, z) in zip(w, near)) / sum(w)
                     t = t * t * (3 - 2 * t)
                     out[j, i] += (want - out[j, i]) * t
-        self.h = out
+        self.h = out; terraces(self, data, STEP)
         self.approach(next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관'))['z'])
         self.steps(data)
 

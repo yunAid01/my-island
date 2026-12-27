@@ -80,6 +80,8 @@ def forest(data, ground, gap=5.9):
     solid += [Polygon(r).buffer(3) for r in data['ponds']]
     solid += [LineString(w['line']).buffer(width(w) / 2 + 2.6) for w in data['ways']]
     solid += [ground.stair.buffer(9.5), LineString([(214, 132), (214, 162)]).buffer(7), Point(238, 106).buffer(5), Point(200, 100).buffer(9), LineString([(-184, 248), (-151, 215)]).buffer(16, cap_style='flat')]
+    from parking import apron, lots
+    solid += [g.buffer(2) for g in lots(data)] + [apron(data).buffer(1.5)]
     solid = unary_union(solid)
     near, block, land = prep(solid.buffer(13)), prep(solid), ground.campus.buffer(190)
     x0, y0, x1, y1 = land.bounds

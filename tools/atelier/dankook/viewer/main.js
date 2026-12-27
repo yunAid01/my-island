@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02; renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer);
 const orbit = new OrbitControls(camera, renderer.domElement);
@@ -41,7 +41,7 @@ function place(root) {
   for (const list of batches.values()) {
     const { geometry, material } = list[0];
     dress(material); const name = owner(list[0]);
-    if (material.name === 'lamp' && name === 'lamp') for (const o of list) lamps.push(new THREE.Vector3(0, 4.9, 0.95).applyMatrix4(o.matrixWorld));
+    if (material.name === 'lamp' && /^lamp/.test(name)) for (const o of list) lamps.push(new THREE.Vector3(0, ...(name === 'lamp' ? [4.9, 0.95] : [8.95, 2.65])).applyMatrix4(o.matrixWorld));
     if (list.length === 1) {
       const m = list[0]; m.castShadow = name !== 'campus-ground'; m.receiveShadow = true;
       (/^campus|stream|plinth|pier/.test(name) ? floor : solid).push(m);

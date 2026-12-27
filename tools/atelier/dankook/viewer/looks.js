@@ -8,6 +8,8 @@ export function dress(material) {
   const name = material.name, glass = /^glass/.test(name), leaf = /^foliage/.test(name), lamp = name === 'lamp', liquid = /^(pool|pond|water|fall)$/.test(name), earth = /ground|coast|terrain|land/.test(name);
   material.customProgramCacheKey = () => [glass, leaf, lamp, liquid, earth].join();     // else three shares one shader between them all
   if (material.map) material.map.anisotropy = 8;
+  const deep = /^(brick|cobble|bark|rock|slate)/.test(name) ? .5 : /^(granite|stone|beige|sand|paving|concrete)/.test(name) ? .3 : 0;
+  if (material.map && deep) { material.bumpMap = material.map; material.bumpScale = deep; }     // joints and grain catch the light
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, looks);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wp, wn; uniform float time, wind;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -21,8 +23,8 @@ export function dress(material) {
       .replace('#include <map_fragment>', `#include <map_fragment>
       ${earth ? `float cliff = smoothstep(.8, .62, wn.y), near = smoothstep(420., 60., distance(wp, cameraPosition));
       float broad = soft(wp * .09) * .6 + soft(wp * .31) * .4, grain = soft(wp * 1.7) * .55 + soft(wp * 6.3) * .45 * near + .22 * (1. - near);
-      vec3 stone = mix(vec3(.17, .155, .135), vec3(.44, .41, .36), soft(vec3(wp.x * .12, wp.y * .9 + broad * 5., wp.z * .12)) * .65 + grain * .45); stone = mix(stone, vec3(.13, .2, .07), smoothstep(.56, .72, broad) * .75);
-      diffuseColor.rgb = mix(diffuseColor.rgb * (.72 + grain * .56), stone, cliff); if (diffuseColor.g > diffuseColor.r * 1.12) diffuseColor.rgb *= .8 + broad * .42;` : ''}
+      vec3 stone = mix(vec3(.40, .24, .12), vec3(.66, .43, .23), soft(vec3(wp.x * .12, wp.y * .9 + broad * 5., wp.z * .12)) * .65 + grain * .45); stone = mix(stone, vec3(.21, .40, .08), smoothstep(.56, .72, broad) * .75);
+      diffuseColor.rgb = mix(diffuseColor.rgb * (.93 + grain * .14), stone, cliff); if (diffuseColor.g > diffuseColor.r * 1.12) diffuseColor.rgb *= .92 + broad * .16;` : ''}
       ${liquid ? '' : `float up = smoothstep(.3, .8, wn.y); diffuseColor.rgb *= 1. - .32 * wet * (.4 + .6 * up); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .97), snow * up * ${leaf ? '.75' : '.94'});`}`)
       .replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${liquid ? '' : 'roughnessFactor = mix(roughnessFactor, .28, wet * smoothstep(.6, .95, wn.y) * .8);'}`)

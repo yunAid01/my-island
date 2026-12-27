@@ -6,21 +6,22 @@ import bpy
 from mathutils.geometry import tessellate_polygon
 from tiles import TILES, spread, tile
 
-# name: (sRGB hex, roughness, metalness)
+# The bright, friendly tone of the main island. name: (sRGB hex, roughness, metalness)
 PALETTE = {
-    'granite': (0xcfccc3, .84, 0), 'granite-dark': (0x8d8c88, .9, 0), 'stone': (0xc9c4b8, .88, 0), 'stone-dark': (0x9a958b, .92, 0),
-    'line-white': (0xeeeeea, .8, 0), 'line-yellow': (0xe0ae35, .8, 0),
-    'beige': (0xd8c8ac, .86, 0), 'sand': (0xc9baa3, .88, 0), 'white': (0xe6e5df, .8, 0), 'concrete': (0xaeaca5, .93, 0),
-    'brick-red': (0xab6248, .92, 0), 'brick-orange': (0xb0805f, .92, 0), 'brick-tan': (0xbd9a7c, .92, 0), 'brick-dark': (0x89766a, .93, 0), 'brick-rough': (0xa58e7c, .95, 0),
-    'slate': (0x626164, .85, 0), 'steel': (0xa3abb0, .42, .55), 'louvre': (0x84909b, .5, .5), 'blue': (0x2b5fa6, .6, .2),
-    'glass': (0x34494c, .14, .25), 'glass-light': (0x4d7f83, .12, .25), 'glass-blue': (0x2f86b4, .12, .25), 'glass-dark': (0x24343a, .12, .25),
-    'frame': (0x3c4245, .5, .5), 'roof': (0xb9ab91, .95, 0), 'roof-dark': (0x43403f, .6, .4), 'roof-metal': (0xa9b3b4, .4, .5),
-    'metal': (0x9aa0a3, .4, .7), 'bronze': (0x656a5f, .55, .4), 'teal': (0x2d5a6b, .4, .5), 'letters': (0x1f4e9c, .5, .2),
-    'bark': (0x6f543e, .95, 0), 'leaf': (0x74934f, .95, 0), 'leaf-dark': (0x55753f, .95, 0), 'leaf-pine': (0x4d6b42, .95, 0), 'leaf-gold': (0x8fae4c, .95, 0), 'leaf-core': (0x456332, 1, 0), 'maple': (0x7d473c, .95, 0),
-    'lamp': (0xfff1c9, .4, 0), 'water': (0x5c7f83, .06, .1), 'fall': (0xdcebef, .3, 0), 'rock': (0x756f66, .95, 0), 'soil': (0xa58d72, 1, 0),
-    'cobble': (0xc4c3bf, .9, 0), 'paving-red': (0xb98573, .9, 0), 'pool': (0x3c4a47, .06, .1), 'pond': (0x6b7434, .12, 0), 'sea': (0x2f7f93, .16, 0),
-    'deck-green': (0x7fae86, .9, 0), 'deck-teal': (0x3f9d82, .9, 0), 'deck-lawn': (0x7f9a48, .95, 0),
-    'car-white': (0xe9e9e6, .3, .1), 'car-dark': (0x33373c, .3, .3),
+    'granite': (0xe6e4dc, .84, 0), 'granite-dark': (0xa6b0c0, .9, 0), 'stone': (0xeadfc6, .88, 0), 'stone-dark': (0xb9ad98, .92, 0),
+    'line-white': (0xfffdf2, .8, 0), 'line-yellow': (0xffc93c, .8, 0),
+    'beige': (0xf0dcb4, .86, 0), 'sand': (0xead0a6, .88, 0), 'white': (0xfaf6ea, .8, 0), 'concrete': (0xcfc9bb, .93, 0),
+    'brick-red': (0xcf7650, .92, 0), 'brick-orange': (0xe09a62, .92, 0), 'brick-tan': (0xe6b988, .92, 0), 'brick-dark': (0xa88470, .93, 0), 'brick-rough': (0xcfa582, .95, 0),
+    'slate': (0x7d8090, .85, 0), 'steel': (0xb9c8cf, .42, .55), 'louvre': (0x9db3c2, .5, .5), 'blue': (0x3b82d6, .6, .2),
+    'glass': (0x62a5b5, .3, 0), 'glass-light': (0x86cfd6, .3, 0), 'glass-blue': (0x3fa9c0, .3, 0), 'glass-dark': (0x4d8c9e, .3, 0),
+    'frame': (0x4b5a63, .5, .5), 'roof': (0xe3d2a8, .95, 0), 'roof-dark': (0x5a5460, .6, .4), 'roof-metal': (0xbfd0d2, .4, .5),
+    'metal': (0xb4bfc4, .4, .7), 'bronze': (0x6f8a72, .55, .4), 'teal': (0x2f86a0, .4, .5), 'letters': (0x2a64c8, .5, .2),
+    'bark': (0x9a6a45, .95, 0), 'leaf': (0x7dbb48, .95, 0), 'leaf-dark': (0x5aa043, .95, 0), 'leaf-pine': (0x3f9058, .95, 0), 'leaf-gold': (0xaed052, .95, 0), 'leaf-core': (0x5b9c3c, 1, 0), 'maple': (0xe0704e, .95, 0),
+    'lamp-head': (0x4fc4e6, .4, .2), 'net': (0x35bd86, .8, 0), 'wood': (0xc08650, .85, 0),
+    'lamp': (0xfff1c9, .4, 0), 'water': (0x55c3cf, .06, .1), 'fall': (0xe9fbff, .3, 0), 'rock': (0xa8927a, .95, 0), 'soil': (0xd2ab7a, 1, 0),
+    'cobble': (0xe4ddcc, .9, 0), 'paving-red': (0xe09a7c, .9, 0), 'pool': (0x4fb6c4, .06, .1), 'pond': (0x79b86a, .12, 0), 'sea': (0x2c93ad, .16, 0),
+    'deck-green': (0x86cf90, .9, 0), 'deck-teal': (0x3fc09a, .9, 0), 'deck-lawn': (0x8cc650, .95, 0),
+    'car-glass': (0x4d7f92, .3, 0), 'car-white': (0xfbf8ee, .3, .1), 'car-silver': (0xc6ced4, .3, .5), 'car-blue': (0x3f78c9, .3, .3), 'bay-blue': (0x3fa4e8, .85, 0), 'car-dark': (0x56606e, .3, .3),
 }
 made, FOLDER = {}, Path(__file__).resolve().parents[3] / '.local-only/dankook'
 

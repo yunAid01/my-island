@@ -115,7 +115,7 @@ def stand(kit, r, z, floors):               # 대운동장 stand: concrete terra
     p = lambda u, v, h: (*f.at(u, v), h)
     lo, hi = top + 4.2, top + 7.5
     kit.face([p(-3, d + 1, lo), p(f.long + 3, d + 1, lo), p(f.long + 3, 3, hi), p(-3, 3, hi)], 'steel')
-    kit.face([p(-3, 3, hi + .4), p(f.long + 3, 3, hi + .4), p(f.long + 3, d + 1, lo + .4), p(-3, d + 1, lo + .4)], 'roof-metal')
+    kit.face([p(-3, 3, hi + .4), p(f.long + 3, 3, hi + .4), p(f.long + 3, d + 1, lo + .4), p(-3, d + 1, lo + .4)], 'white')
     kit.face([p(-3, 3, hi), p(f.long + 3, 3, hi), p(f.long + 3, 3, hi + .4), p(-3, 3, hi + .4)], 'brick-dark')
     for i in range(10):
         u = 1 + i * (f.long - 2) / 9

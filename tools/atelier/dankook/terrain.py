@@ -36,7 +36,7 @@ def cover(im, land, x0, y0, w, h):
     up, steep, wild = part(land.h) - land.sea, part(np.hypot(gx, gy)), part(land.wild)
     speck = np.asarray(Image.fromarray(np.uint8(np.random.default_rng(5).random((size[1] // 6 + 1, size[0] // 6 + 1)) * 255)).resize(size, Image.BICUBIC)) / 255 - .5
     rgb = np.asarray(im).astype(np.float32)
-    for colour, mask in (((126, 118, 106), (steep - .85 + speck * .5) * 5), ((222, 205, 168), 3 - up * 1.1 + speck * 1.6), ((184, 163, 126), .9 - up * 1.6)):
+    for colour, mask in (((190, 146, 98), (steep - .85 + speck * .5) * 5), ((240, 208, 146), 3 - up * 1.1 + speck * 1.6), ((214, 174, 112), .9 - up * 1.6)):
         m = (np.clip(mask, 0, 1) * np.clip((wild - 4) / 5, 0, 1))[..., None]
         rgb = rgb * (1 - m) + np.array(colour, np.float32) * (1 + speck[..., None] * .1) * m
     return Image.fromarray(np.uint8(np.clip(rgb, 0, 255)))
@@ -45,7 +45,7 @@ def cover(im, land, x0, y0, w, h):
 def coast(land, path, size=1536):
     """Low-resolution map for the land around the campus."""
     w, h = [(n - 1) * STEP for n in land.h.shape[::-1]]
-    im = Image.new('RGB', (size, round(size * h / w)), '#566b3a')
+    im = Image.new('RGB', (size, round(size * h / w)), '#7fb046')
     cover(im, land, land.x0, land.y0, w, h).filter(ImageFilter.GaussianBlur(.6)).save(path, quality=88)
     return path
 

@@ -36,14 +36,14 @@ def shoot(land, out, only=None, size=(1280, 720), samples=24):
     s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', samples, True
     s.cycles.max_bounces = 3
     s.render.resolution_x, s.render.resolution_y = size
-    s.view_settings.view_transform, s.view_settings.look = 'AgX', 'AgX - Base Contrast'
+    s.view_settings.view_transform, s.view_settings.look = 'Standard', 'None'
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
-    sun.data.energy, sun.data.angle, sun.data.color = 4.2, .02, (1, .92, .8)
+    sun.data.energy, sun.data.angle, sun.data.color = 2.6, .04, (1, .93, .8)
     sun.rotation_euler = (math.radians(50), 0, math.radians(-38))
     s.collection.objects.link(sun)
     s.world = bpy.data.worlds.new('sky'); s.world.use_nodes = True
-    s.world.node_tree.nodes['Background'].inputs[0].default_value = (.42, .66, .95, 1)
-    s.world.node_tree.nodes['Background'].inputs[1].default_value = .75
+    s.world.node_tree.nodes['Background'].inputs[0].default_value = (.42, .78, .9, 1)
+    s.world.node_tree.nodes['Background'].inputs[1].default_value = .85
     sea = bpy.data.meshes.new('sea'); sea.from_pydata([(-6e3, -6e3, land.sea), (6e3, -6e3, land.sea), (6e3, 6e3, land.sea), (-6e3, 6e3, land.sea)], [], [(0, 1, 2, 3)])
     sea.materials.append(material('sea')); s.collection.objects.link(bpy.data.objects.new('sea', sea))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam

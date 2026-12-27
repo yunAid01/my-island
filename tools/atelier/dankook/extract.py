@@ -98,10 +98,14 @@ def main():
     for name, p, g in load('infrastructure'):
         if p.get('class') in ('street_lamp', 'artwork', 'bus_stop') and campus.contains(g.centroid):
             spots.append({'kind': p['class'], 'name': name, 'at': ring(g.centroid)[0]})
+    marks = [(p.get('class'), g) for _, p, g in load('infrastructure') if p.get('class') in ('parking', 'crossing', 'lift_gate') and campus.buffer(5).contains(g.centroid)]
+    parking = [ring(g.simplify(.2).exterior)[:-1] for c, g in marks if c == 'parking' and g.geom_type == 'Polygon' and not any(g.intersection(b).area > g.area * .5 for b in seen)]
+    crossings = [ring(g)[0] if g.geom_type == 'Point' else ring(g.interpolate(.5, True))[0] for c, g in marks if c == 'crossing' and g.geom_type in ('Point', 'LineString')]
+    gates = [ring(g.centroid)[0] for c, g in marks if c == 'lift_gate']
     x0, y0, x1, y1 = [round(v / GRID) * GRID + s * GRID for v, s in zip(around.bounds, (-2, -2, 2, 2))]
     rows = [[round(float(height(x, y)), 1) for x in range(int(x0), int(x1) + 1, GRID)] for y in range(int(y0), int(y1) + 1, GRID)]
     out = {'origin': [LAT0, LON0], 'campus': ring(campus.exterior), 'buildings': buildings, 'areas': areas, 'ponds': ponds,
-           'ways': ways, 'spots': spots, 'ground': {'x0': x0, 'y0': y0, 'step': GRID, 'rows': rows}}
+           'ways': ways, 'spots': spots, 'parking': parking, 'crossings': crossings, 'gates': gates, 'ground': {'x0': x0, 'y0': y0, 'step': GRID, 'rows': rows}}
     (HERE / 'campus.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n')
     print(len(buildings), 'buildings', len(ways), 'ways', len(spots), 'spots', (HERE / 'campus.json').stat().st_size, 'bytes')
 

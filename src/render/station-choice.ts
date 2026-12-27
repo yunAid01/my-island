@@ -1,0 +1,48 @@
+import {stationLines,lineOpen,type LineId} from '../world/station-lines.ts'
+
+// The departure board at 꾸익역: three island postcards, one tap to leave.
+const art:Record<LineId,string>={
+ dankook:'<path d="M0 62Q38 22 78 40T160 48V96H0Z" fill="#97c455"/><path d="M36 38h88v26H36z" fill="#fff8e6"/><path d="M62 38V26l18-14 18 14v12z" fill="#fff8e6"/><path d="M58 27 80 9l22 18z" fill="#5a5460"/><circle cx="80" cy="33" r="5" fill="#fff" stroke="#5a5460" stroke-width="2"/><path d="M43 46h9v8h-9zm15 0h9v8h-9zm35 0h9v8h-9zm15 0h9v8h-9z" fill="#62a5b5"/><path d="M73 48h14v16H73z" fill="#cf9a62"/><circle cx="22" cy="52" r="11" fill="#5aa043"/><circle cx="140" cy="53" r="12" fill="#7dbb48"/>',
+ park:'<path d="M0 66Q50 50 160 62V96H0Z" fill="#97c455"/><path d="M52 62 66 34 80 62" stroke="#a88470" stroke-width="4" fill="none"/><circle cx="66" cy="34" r="22" fill="none" stroke="#fff8e6" stroke-width="5"/><path d="M66 12v44M44 34h44" stroke="#fff8e6" stroke-width="2"/><g fill="#e0704e"><circle cx="66" cy="12" r="5"/><circle cx="66" cy="56" r="5"/></g><g fill="#ffc93c"><circle cx="44" cy="34" r="5"/><circle cx="88" cy="34" r="5"/></g><path d="M102 64q8-42 20-20t24 16" stroke="#e0704e" stroke-width="4" fill="none"/><path d="M106 64V48m16 16V46m16 18v-8" stroke="#fff8e6" stroke-width="3"/>',
+ city:'<path d="M0 62Q60 52 160 60V96H0Z" fill="#97c455"/><rect x="28" y="26" width="22" height="38" rx="5" fill="#fff8e6"/><rect x="56" y="12" width="24" height="52" rx="9" fill="#9fd8e0"/><rect x="86" y="30" width="20" height="34" rx="5" fill="#f0dcb4"/><rect x="112" y="20" width="22" height="44" rx="9" fill="#fff8e6"/><path d="M33 34h12M33 42h12M33 50h12M91 38h10M91 46h10M117 32h12M117 42h12" stroke="#62a5b5" stroke-width="4"/><path d="M0 60h160" stroke="#7d8fa8" stroke-width="4"/><rect x="50" y="52" width="58" height="10" rx="5" fill="#e0704e"/>'
+}
+const css=`
+#stationChoice{border:0;padding:20px 18px 16px;width:min(680px,94vw);max-height:92dvh;box-sizing:border-box;overflow:auto;border-radius:30px;background:#fffaea;color:#5f4636;box-shadow:0 8px 0 #d8c096,0 22px 40px #12302e55}
+#stationChoice::backdrop{background:#12302e55}
+#stationChoice h2{margin:0;font-size:22px;letter-spacing:-.02em}
+#stationChoice p{margin:3px 0 14px;font-size:15px;font-weight:700;color:#7d6250}
+#stationChoice .lines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#stationChoice .lines button{display:grid;gap:4px;padding:8px 8px 12px;border:0;border-radius:22px;background:#fff;color:inherit;font:inherit;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .16s,box-shadow .16s}
+#stationChoice .lines button:is(:hover,:focus-visible):not(:disabled){transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
+#stationChoice .lines button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+#stationChoice button:focus-visible{outline:3px solid #f0a23a;outline-offset:3px}
+#stationChoice svg{width:100%;border-radius:16px;background:linear-gradient(#a9e4f2,#dff6ee 62%,#4ab3c6 62%)}
+#stationChoice b{font-size:19px;color:var(--ink);filter:brightness(.8)}
+#stationChoice small{font-size:13px;font-weight:700}
+#stationChoice em{justify-self:center;margin-top:3px;padding:4px 11px;border-radius:99px;background:#ffdf93;color:#5b3a2b;font-size:13px;font-weight:800;font-style:normal}
+#stationChoice .lines button:disabled{cursor:default;box-shadow:0 5px 0 #d8c9a8}
+#stationChoice .lines button:disabled svg{opacity:.55}
+#stationChoice .lines button:disabled em{background:#e8dcc0}
+#stationChoice .later{display:block;margin:18px auto 0;min-height:44px;padding:0 24px;border:0;border-radius:99px;background:#f3ead0;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:560px){#stationChoice .lines{grid-template-columns:1fr}#stationChoice .lines button{grid-template-columns:112px 1fr;column-gap:12px;text-align:left;padding:8px}#stationChoice svg{grid-row:1/4}#stationChoice em{justify-self:start}}
+@media(prefers-reduced-motion:reduce){#stationChoice .lines button{transition:none}}
+`
+export function stationChoice(reset:()=>void){
+ const dialog=document.createElement('dialog')
+ dialog.id='stationChoice';dialog.setAttribute('aria-labelledby','stationChoiceName')
+ dialog.innerHTML='<style>'+css+'</style><h2 id="stationChoiceName">꾸익역</h2><p>어느 섬으로 떠날까요?</p><div class="lines">'+
+  stationLines.map(l=>`<button data-line="${l.id}" style="--ink:${l.ink}"${l.open?'':' disabled'}><svg viewBox="0 0 160 96" aria-hidden="true">${art[l.id]}</svg><b>${l.name}</b><small>${l.line}</small><em>${l.way}</em></button>`).join('')+
+  '</div><button class="later">다음에 갈게요</button>'
+ document.body.append(dialog)
+ let depart:((id:LineId)=>void)|undefined
+ const close=()=>{depart=undefined;dialog.close();reset()}
+ dialog.querySelector<HTMLButtonElement>('.later')!.onclick=close
+ dialog.addEventListener('keydown',e=>e.stopPropagation())
+ dialog.addEventListener('cancel',()=>{depart=undefined;reset()})
+ dialog.querySelectorAll<HTMLButtonElement>('[data-line]').forEach(b=>{b.onclick=()=>{
+  const id=b.dataset.line as LineId,go=depart
+  if(!lineOpen(id))return
+  close();go?.(id)
+ }})
+ return {open:()=>dialog.open,offer(go:(id:LineId)=>void){if(!dialog.open){reset();depart=go;dialog.showModal()}}}
+}

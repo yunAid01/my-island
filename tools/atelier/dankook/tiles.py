@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 
 # material: (pattern, tile width in metres, tile height in metres)
 TILES = {
-    'brick-red': ('brick', 1.84, 1.2), 'brick-orange': ('brick', 1.84, 1.2), 'brick-tan': ('brick', 1.84, 1.2), 'brick-dark': ('brick', 1.84, 1.2), 'brick-rough': ('brick', 1.84, 1.2),
+    'brick-red': ('brick', 1.6, 1.072), 'brick-orange': ('brick', 1.6, 1.072), 'brick-tan': ('brick', 1.6, 1.072), 'brick-dark': ('brick', 1.6, 1.072), 'brick-rough': ('brick', 1.6, 1.072),
     'granite': ('panel', 2.4, 1.95), 'granite-dark': ('panel', 2.4, 1.95), 'beige': ('panel', 2.4, 1.3), 'sand': ('panel', 2.4, 1.4),
     'bark': ('bark', 1, 1), 'rock': ('stain', 4, 4),
     'cobble': ('cobble', 3, 3), 'paving-red': ('panel', 1.6, 1.2), 'stone-dark': ('panel', 1.6, 1.2),
@@ -44,16 +44,16 @@ def blocks(rng, rows, cols, joint, spread, dark):
 def pattern(kind, seed):
     rng = np.random.default_rng(seed)
     grain = rng.normal(0, 1, (SIZE, SIZE))
-    if kind == 'brick': return blocks(rng, 16, 8, 3, .075, 1.16) + grain * .025
-    if kind == 'panel': return blocks(rng, 2, 2, 3, .018, .74) + grain * .03 + noise(rng, 6) * .05
-    if kind == 'rubble': return blocks(rng, 8, 5, 3, .17, .6) + grain * .06
+    if kind == 'brick': return blocks(rng, 16, 8, 3, .05, 1.17) + grain * .006
+    if kind == 'panel': return blocks(rng, 2, 2, 3, .014, .84) + grain * .006 + noise(rng, 6) * .03
+    if kind == 'rubble': return blocks(rng, 8, 5, 3, .1, .74) + grain * .012
     if kind == 'cobble':
         p = blocks(rng, 24, 14, 1, .05, .85); n = SIZE // 24
-        for _ in range(34): y, x = rng.integers(0, 24) * n, rng.integers(0, 14) * (SIZE // 14); p[y:y + n, x:x + n + 4] = .5
-        return p + grain * .03
-    if kind == 'bark': return 1 + np.repeat(noise(rng, 40)[:1], SIZE, 0) * .5 + noise(rng, 17) * .35 + grain * .06
+        for _ in range(34): y, x = rng.integers(0, 24) * n, rng.integers(0, 14) * (SIZE // 14); p[y:y + n, x:x + n + 4] = .74
+        return p + grain * .006
+    if kind == 'bark': return 1 + np.repeat(noise(rng, 40)[:1], SIZE, 0) * .5 + noise(rng, 17) * .22 + grain * .012
     if kind == 'sheet': return blocks(rng, 1, 1, 4, 0, .72) + noise(rng, 4) * .04
-    return 1 + noise(rng, 5) * .16 + noise(rng, 23) * .07 + grain * .02
+    return 1 + noise(rng, 5) * .08 + noise(rng, 23) * .03 + grain * .004
 
 
 def tile(name, colour, folder):

@@ -22,7 +22,7 @@ def strip(k, land, line, half, mat, up, step=2.5, wall=0):
 def lines_of(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'LineString' and p.length > 1]
 
 
-ZEBRA = (14, 92, 98, 176, 262, 268, 318, 392, 398)
+ZEBRA = (17, 90.4, 168.8, 234.2, 349.8, 374.7, 380.2, 450.3)          # mapped crossings; the second row at the upper junction is from the film
 
 
 def zebra(k, land, axis, at, wide=15):
@@ -35,6 +35,10 @@ def zebra(k, land, axis, at, wide=15):
 def roads(land, data, width, blocked, axis):
     kerb, mark = Kit(), Kit(); crossings = [LineString([axis.interpolate(a - .6), axis.interpolate(a + 4.6)]).buffer(9, cap_style='flat') for a in ZEBRA]
     for a in ZEBRA: zebra(mark, land, axis, a)
+    lanes = [(LineString(w['line']), width(w)) for w in data['ways'] if w['kind'] in DRIVES and width(w) < 12]
+    for c in map(Point, data['crossings']):
+        line, w = min(lanes, key=lambda l: l[0].distance(c))
+        if axis.distance(c) > 11 and line.distance(c) < 4 and line.length > 8: zebra(mark, land, line, min(line.length - 4.5, max(.5, line.project(c) - 2)), w)
     drives = [(LineString(w['line']), width(w)) for w in data['ways'] if w['kind'] in DRIVES]
     whole = unary_union([l.buffer(w / 2) for l, w in drives]).buffer(1).buffer(-1); inside = land.campus.buffer(15)
     paths = unary_union([LineString(w['line']).buffer(WIDTH.get(w['kind'], 3) / 2) for w in data['ways'] if w['kind'] not in DRIVES] + blocked)
@@ -42,7 +46,7 @@ def roads(land, data, width, blocked, axis):
         for ring in [poly.exterior, *poly.interiors]:
             for line in lines_of(LineString(ring.coords).simplify(.15).intersection(inside).difference(unary_union([paths] + crossings))): strip(kerb, land, line, .14, 'granite', .13, 3, .5)
     for i, (line, w) in enumerate(drives):
-        clear = line.difference(unary_union([l.buffer(v / 2 + 1) for j, (l, v) in enumerate(drives) if j != i and not l.within(line.buffer(w / 2))] + crossings))
+        clear = line.difference(unary_union([l.buffer(v / 2 + 1) for j, (l, v) in enumerate(drives) if j != i and not l.within(line.buffer(w / 2))] + crossings + blocked[2:]))
         for part in lines_of(clear.intersection(inside)):
             if w > 12:
                 for o in (-.2, .2): strip(mark, land, part.offset_curve(o), .07, 'line-yellow', .045)
