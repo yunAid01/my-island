@@ -20,12 +20,19 @@ type TravelContext={
  live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,hairs:ReturnType<typeof haircuts>,tailor:ReturnType<typeof tailorMenu>,
  companions:ReturnType<typeof petTeams>,school:ReturnType<typeof yardVisitors>,roster:ReturnType<typeof crew>|null,
  convoy:ReturnType<typeof carpool>,tables:ReturnType<typeof fairTable>,angler:ReturnType<typeof fishing>,
- chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>
+ chat:ReturnType<typeof islandChat>,movement:ReturnType<typeof movementInput>,farAway:()=>boolean
 }
 
 // A visited scene owns the frame; preserve each zone's distinct pose and pet packet.
-export function travelFrame({renderer,role,players,boats,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement}:TravelContext){
+export function travelFrame({renderer,role,players,boats,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement,farAway}:TravelContext){
  return function frame(active:0|1,dt:number,t:number,elapsed:number,sharedSeconds:number){
+  // The private sightseeing iframe owns rendering. Publish an ordinary away
+  // pose so other players never see a frozen avatar or stale work at the station.
+  if(farAway()){
+   const p=players[active].root
+   if(live)live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
+   return true
+  }
   if(boats.inside()){
    const input=movement.axes(),p=players[active].root
    if(live)live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})

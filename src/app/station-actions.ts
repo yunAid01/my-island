@@ -7,6 +7,7 @@ type StationActions={
  position:()=>{x:number,z:number}
  reset:()=>void
  offerCity:(go:()=>void)=>void
+ chooseLine:(city:()=>void,ready:()=>boolean)=>void
  prepare:()=>void
  collectCity:()=>void
 }
@@ -38,6 +39,6 @@ export function stationActions(ctx:StationActions){
    room.enter()
   })
  }
- const rideCity=()=>{if(!city.campusEnabled())return rideCityDirect();return city.choose(rideCityDirect,stationReady,campusReady()?rideCampus:undefined)}
+ const rideCity=()=>{if(!city.campusEnabled()){if(ctx.baseReady())ctx.chooseLine(rideCityDirect,ctx.baseReady);return}return city.choose(rideCityDirect,stationReady,campusReady()?rideCampus:undefined)}
  return {rideCityDirect,rideCity}
 }

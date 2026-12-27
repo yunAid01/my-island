@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises'
 import {saveKey} from './profile-token.js'
 import {worldPilotEnabled} from './world-access.js'
 import {invitedSeat,issueWorldSession,verifyWorldSession} from './world-membership.js'
+import {issueVisit} from './visit-ticket.js'
 import {worldLease} from './world-storage.js'
 import {realtimeTicket} from './world-realtime.js'
 export function pilotReady(){
@@ -29,6 +30,7 @@ export async function enterWorld(req,res,world){
   res.setHeader(seat<2?'X-Island-Profile':'X-Island-Village',token)
   res.setHeader('X-Island-Room',ticket.topic)
   res.setHeader('X-Island-Realtime',ticket.token)
+  const visit=issueVisit();if(visit)res.setHeader('X-Island-Visit',visit)
   return res.status(200).end(code)
  }catch{return res.status(503).end()}
 }

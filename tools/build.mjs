@@ -12,6 +12,7 @@ import {build} from 'esbuild'
 import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
+import {writeIslandVisits} from './island-visits.mjs'
 import {writeAccountRenderer} from './account-renderer-bundle.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
@@ -60,4 +61,6 @@ const loader=await readFile('web/island-loader.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
 const accountRenderer=await writeAccountRenderer()
-await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...(accountRenderer?[accountRenderer]:[])])
+const visits=await writeIslandVisits()
+console.log('Far islands: '+Object.entries(visits.cargo).map(([id,c])=>id+' '+(c.size/1e6).toFixed(1)+' MB in '+c.parts).join(', '))
+await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...visits.pages,...(accountRenderer?[accountRenderer]:[])])
