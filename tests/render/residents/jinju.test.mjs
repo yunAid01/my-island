@@ -57,7 +57,7 @@ test('Jinju keeps her black tee, yellow trousers and ochre shoes when switching 
   const wear=key=>{applyAvatar(root,key);actor.animate(.7,0,false)}
   for(const key of ['jinju','taeyoung','jinju']){
    wear(key)
-   assert.ok(cuffs.every(c=>c.visible===(key!=='jinju')))
+   assert.ok(cuffs.every(c=>!c.visible))
    const boots=root.getObjectsByProperty('name','jinju-player-shoe')
    assert.equal(boots.length,2)
    assert.ok(boots.every(s=>s.visible===(key==='jinju')))

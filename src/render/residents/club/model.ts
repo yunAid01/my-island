@@ -1,5 +1,6 @@
 import * as T from 'three'; import {roundPosterior,roundHair} from '../../posterior-head.ts'
 import type {ClubId} from '../../../world/residents/club/people.ts'
+import {trainer} from '../visual/portrait-shoes.ts'
 import {garment,limb} from '../../folk-body.ts'
 import {skullPower,skullRows} from '../../folk-rig.ts'
 import type {Build} from '../../folk-spec.ts'
@@ -42,15 +43,15 @@ export function clubModel(parent:T.Object3D,id:ClubId):ReturnType<typeof neighbo
  skull.rings(sheet.tone,jaw,34,skullPower)
  const face=skull.mesh(head,'club-face');roundPosterior(face.geometry)
  garment(body,build)
- const right=limb(root,body,build,-1),left=limb(root,body,build,1),k=kit(head,body,right.hand)
+ const shoe=id==='taeyoung'?taeSandal:id==='beomjin'?trainer:undefined
+ const right=limb(root,body,build,-1,shoe),left=limb(root,body,build,1,shoe),k=kit(head,body,right.hand)
  for(const s of members[id].tucked?[1]:[-1,1]){k.hair.bead(sheet.tone,s*.76,ear[2],-.03,ear[0],ear[1],.12);k.hair.bead(shade(sheet.tone,-.09),s*.82,ear[2]-.01,.065,ear[0]*.5,ear[1]*.6,.035)}
  wear(k,head);k.finish();roundHair(head)
- if(id==='taeyoung')for(const l of [right,left]){const old=l.sole;l.sole=taeSandal(root,old.name);old.removeFromParent();old.geometry.dispose()}
  const print=id==='taeyoung'?undefined:lettering(id,build.girth);if(print)body.add(print)
  for(const piece of body.children)if(piece instanceof T.Mesh){piece.scale.x*=1.42;piece.scale.z*=1.36}
  for(const limb of [right,left])limb.arm.position.x*=1.42
  const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='club-hair';head.add(cap)
- if(id!=='taeyoung')for(const l of [right,left]){const boot=sculpture();boot.rings(build.shoe,[[-.31,.088,.1],[-.23,.096,.106],[-.215,.08,.09]]);boot.mesh(l.leg!,'club-boot')}
+ if(!shoe)for(const l of [right,left]){const boot=sculpture();boot.rings(build.shoe,[[-.31,.088,.1],[-.23,.096,.106],[-.215,.08,.09]]);boot.mesh(l.leg!,'club-boot')}
  return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:build.sleeve!,
   ...neighborStance({root,body,head,pair:[right,left],sturdy:true,seed:id.length*1.3,prop:'',face,open,blink:shut,speech:talk,headY})}
 }

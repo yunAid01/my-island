@@ -1,3 +1,4 @@
+import {flat} from './portrait-shoes.ts'
 import {residentArm} from './resident-arm.ts'
 import {guestInk} from '../../guest-ink.ts'
 import * as T from 'three'
@@ -83,6 +84,7 @@ function limbs(root:T.Group,body:T.Group,spec:Neighbor,side:number){
  if(pants||shorts)l.rings(spec.bottom,[[shorts?-.146:-.265,.1,.105],[.012,.106,.133]],12,.84)
  if(!swim)l.rings(cream,[[-.33,.081,.091],[-.203,.088,.094]])
  l.mesh(leg,'neighbor-leg')
+ if(spec.id==='min'&&spec.outfit==='check')return {arm,leg,hand,side,sole:flat(root,side>0?'sole-l':'sole-r')}
  const shoePart=sculpture(shoeFinish)
  shoePart.rings(shoe,[[.028,.109,.146,0,.037],[.076,.111,.164,0,.049],[.131,.093,.128,0,.034],[.151,.076,.084]],14,.72)
  shoePart.rings(cream,[[0,.104,.145,0,.044],[.038,.115,.163,0,.041]],14,.76)

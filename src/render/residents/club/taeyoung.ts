@@ -1,7 +1,5 @@
-import * as T from 'three'
 import type {Build} from '../../folk-spec.ts'
-import {cloth} from '../../folk-materials.ts'
-import {sculpture} from '../visual/neighbor-model.ts'
+import {makePair,sandal} from '../visual/portrait-shoes.ts'
 import type {Mood,Pen,Sheet} from '../family/ink.ts'
 
 // The owner's revised individual drawing: broad soft head, asymmetric fringe,
@@ -32,12 +30,4 @@ export function taeFace(p:Pen,mood:Mood){
 }
 // Sandal sole, visible toes and two real curved ivory straps. Use the same
 // sole envelope/ankle as the rig; no changes to planted-foot locomotion.
-export function taeSandal(parent:T.Group,name:string){
- const f=sculpture(cloth)
- const sole=0xdac5a3,strap=0xf4e6ce
- f.rings(sole,[[0,.104,.145,0,.044],[.027,.115,.163,0,.041],[.039,.11,.156,0,.042]],18,.76)
- f.rings(taeSkin,[[.039,.10,.142,0,.046],[.065,.103,.15,0,.045],[.10,.084,.12,0,.025],[.141,.071,.077]],18,.8)
- f.rings(strap,[[.043,.11,.05,0,.124],[.074,.112,.052,0,.124],[.095,.093,.046,0,.12]],16,.8)
- f.rings(strap,[[.064,.033,.087,0,.046],[.10,.031,.074,0,.044],[.151,.023,.055,0,.012]],12,.8)
- return f.mesh(parent,name)
-}
+export const taeSandal=makePair(s=>sandal(s,taeSkin))
