@@ -47,6 +47,7 @@ def stream(land):
             if step or landing < 0 or landing > 3:
                 for v0, v1 in ((-1.3, -.7), (.7, 1.3)): k.prism(f.rect(0, u, v0, v1), top - 1, top + (.12 if not step else .3), 'slate')
                 k.prism(f.rect(0, u, -.7, .7), top - 1, top + .04, 'fall' if step % 3 == 1 else 'pool')
+        if not a: p, q = line.interpolate(0), line.interpolate(1); k.prism(Frame((p.x, p.y), (q.x, q.y)).rect(-.35, .05, -7.6, 7.6), top - 2.6, top + .02, 'granite')
         if 0 <= landing <= 3 and b - a > 6:
             p, q = line.interpolate(a), line.interpolate(b); f = Frame((p.x, p.y), (q.x, q.y)); u = f.long
             loop = lambda s: 3.1 * math.sin(math.pi * s / u * (2 if landing % 2 else 3)) * math.sin(math.pi * min(1, 3 * min(s, u - s) / u) / 2)

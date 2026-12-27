@@ -9,12 +9,12 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, props, stairway, terrain
+import clash, facade, landmarks, props, roads, stairway, terrain
 from trees import tree
 from bears import bears
 from buildings import building
 from ground import Ground
-from paint import AXIS, paint
+from paint import AXIS, paint, width
 from shapes import Kit
 from ways import settle
 
@@ -35,6 +35,7 @@ solid = clash.trees(scene); clash.windows(solid, None, True); clash.trim(data, l
 paint(land, data, OUT / 'ground.jpg')
 terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
 props.stairs(data, land).bake('campus-stairs')
+roads.roads(land, data, width, [land.stair.buffer(8), Point(-175.6, 320).buffer(9)], LineString(AXIS.coords[1:]))
 for ring in data['ponds']:
     k, c = Kit(), Polygon(ring).centroid
     k.cap([tuple(p) for p in ring[:-1]], land.at(c.x, c.y) + .12, 'pond'); k.bake('waterfall-pond')
@@ -75,11 +76,11 @@ trees = props.forest(data, land) + props.boulders(land) + [('pine', x, y, z, .62
 loops = sorted((LineString(w['line']) for w in data['ways'] if w['kind'] == 'service'), key=lambda l: -l.length)
 cherry, ginkgo = [next(l for l in loops if l.intersects(Point(p).buffer(3))) for p in ((-246, 65), (-4, 286))]
 gaon, taken = LineString(AXIS.coords[1:]), unary_union([Polygon(b['ring']).buffer(3) for b in data['buildings']] + [land.stair.buffer(8), LineString([(-184, 248), (-151, 215)]).buffer(15)])
-roads = unary_union([LineString(w['line']).buffer(4) for w in data['ways'] if w['kind'] in ('service', 'secondary')])
+tar = unary_union([LineString(w['line']).buffer(4) for w in data['ways'] if w['kind'] in ('service', 'secondary')])
 for kind, line, off in (('cherry', cherry, 7), ('ginkgo', ginkgo, 7), ('maple', gaon, 10.6)):
     for side in (off, -off):
         for x, y, _ in props.avenue(line, side, 10):
-            if not taken.contains(Point(x, y)) and not roads.contains(Point(x, y)): trees.append((kind if kind != 'maple' else ('pine', 'oak', 'pine', 'maple', 'oak')[len(trees) % 5], x, y, land.at(x, y), .85, x % 6))
+            if not taken.contains(Point(x, y)) and not tar.contains(Point(x, y)): trees.append((kind if kind != 'maple' else ('pine', 'oak', 'pine', 'maple', 'oak')[len(trees) % 5], x, y, land.at(x, y), .85, x % 6))
 cars = [props.car(m).bake(m) for m in ('car-white', 'car-dark')]
 cross = unary_union([LineString(w['line']).buffer(6) for w in data['ways'] if w['kind'] == 'service' and LineString(w['line']).distance(gaon) < 1 and not LineString(w['line']).within(gaon.buffer(6))])
 for side in (6.4, -6.4):

@@ -87,7 +87,7 @@ class Plant:
 def tree(kind, seed):
     k = Plant(seed); r = k.rng
     if kind == 'tuft':
-        for i in range(3): a = i * math.pi / 3; c, s = math.cos(a) * .55, math.sin(a) * .55; k.add([(-c, -s, -.05), (c, s, -.05), (c, s, .62), (-c, -s, .62)], [(0, 0, 1)] * 4, [(0, 0), (1, 0), (1, 1), (0, 1)], 'foliage-grass')
+        for i in range(3): a = i * math.pi / 3; c, s = math.cos(a) * .55, math.sin(a) * .55; [k.add([(-c * d, -s * d, -.2), (c * d, s * d, -.2), (c * d, s * d, .5), (-c * d, -s * d, .5)], [(0, 0, 1)] * 4, [(0, 0), (1, 0), (1, 1), (0, 1)], 'foliage-grass') for d in (1, -1)]
         return k
     if kind == 'shrub': k.cluster((0, 0, .55), .95, KIND[kind], 16, 1.0, .75, (0, 0, 0)); k.cluster((.7, .3, .4), .65, KIND[kind], 10, .8, .75, (0, 0, 0)); return k
     if kind in ('pine', 'woodpine'):        # Korean red pine: bent trunk, flat needle clouds

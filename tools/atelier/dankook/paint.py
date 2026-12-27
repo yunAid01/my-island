@@ -67,13 +67,6 @@ def sunburst(s, c, r, rays=20):
     s.fill(Polygon(pts), '#b56a52'); s.fill(c.buffer(r * .3), '#d9bfa2')
 
 
-def zebra(s, at, long=3.6, half=7):
-    """Crossing over Gaon-ro at a distance from the gate junction."""
-    line = LineString(AXIS.coords[1:]); p, q = line.interpolate(at), line.interpolate(at + long)
-    n = (-(q.y - p.y) / long, (q.x - p.x) / long)
-    for i in np.arange(-half + .4, half, 1.1): s.line([(p.x + n[0] * i, p.y + n[1] * i), (q.x + n[0] * i, q.y + n[1] * i)], '#eceae4', .55)
-
-
 def stadium(s, field):
     s.fill(field.buffer(5), '#4f8a4a'); s.fill(field, '#c79a8d')
     for i in range(1, 8): s.line(field.buffer(-i * 1.22).exterior.coords, '#efe2dc', .1)
@@ -101,14 +94,8 @@ def paint(land, data, path):
     for w in data['ways']:
         if w not in cars: s.fill(road(w), '#b9ab98')
     for w in cars: s.fill(road(w, 2.6), '#a2685a')
-    for w in cars: s.fill(road(w, .35), '#cfcac0')
+    for w in cars: s.fill(road(w, .15), '#cfcac0')
     for w in cars: s.fill(road(w), '#66686b')
-    for w in cars:
-        line, wide = LineString(w['line']), width(w)
-        if wide > 12:
-            for o in (-.18, .18): s.line(line.offset_curve(o).coords, '#e2b23c', .16)
-            for o in (-wide / 4, wide / 4): s.dashes(line.offset_curve(o), '#f0efe9', 3, 5)
-        elif line.length > 60: s.dashes(line, '#e2b23c', 3, 2)
     for a, g in areas:
         if a['kind'] == 'pedestrian': s.tiles(g, '#b07a5e', '#d3bb98', 6)
         elif a['name'] == '분수광장': s.tiles(g, '#c99a83', '#ddc4ae', 5)
@@ -120,8 +107,6 @@ def paint(land, data, path):
         for k in (-1, 1): sunburst(s, Point(c.x + k * 21, c.y + k * 21), 12)
         for k in (-1, 1): s.fill(Point(c.x + 17 + k * 13, c.y - 17 + k * 13).buffer(8).intersection(g), '#7f9f55')
     sunburst(s, Point(200, 100), 7)
-    for at in (14, 92, 176, 262, 318, 392): zebra(s, at)
-    for at in (98, 268, 398): zebra(s, at)
     for a, g in areas:
         if a['name'] == '대운동장': stadium(s, g)
         elif a['name'] == '테니스장':
