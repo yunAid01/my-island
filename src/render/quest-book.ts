@@ -4,8 +4,7 @@ import type {Profile} from './profile.ts'
 import {validDaily} from '../world/daily.ts'
 import {hourlyQuest,migrateQuests,questProgress,validQuests,type Quests} from '../world/hourly-quests.ts'
 import type {Settlement} from '../world/settlement.ts'
-import {questPages} from './quest-pages.ts'
-import {readLifeEvaluation} from './life-evaluation.ts'
+import type {questPages} from './quest-pages.ts'
 
 type Local={quests:Quests,raw:string|null,temporary?:boolean}
 const key=(owner:number)=>'kkuik.quests.v1.'+owner
@@ -59,11 +58,14 @@ export function questBook(profile:Profile|null,active:()=>number,home:Settlement
   }}
  }
  let pages:ReturnType<typeof questPages>|undefined
- function show(){
+ async function show(){
   const owner=active()
+  const view=await import('./quest-pages.ts').catch(()=>undefined)
+  if(owner!==active())return
+  if(!view){notice('퀘스트 수첩을 열지 못했어. 다시 접속해 줘.');return}
   read(owner,true)
-  pages??=questPages()
-  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined,readLifeEvaluation(profile,home,owner))
+  pages??=view.questPages()
+  pages.show(now=>owner===active()?questProgress(home,read(owner),now):undefined,view.readLifeEvaluation(profile,home,owner))
  }
  return Object.assign(offer,{show,open:()=>pages?.open()??false})
 }

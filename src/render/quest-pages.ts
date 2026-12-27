@@ -4,6 +4,7 @@ import type {questProgress} from '../world/hourly-quests.ts'
 import {residentName} from '../world/community.ts'
 import {ids,names} from '../world/terrain.ts'
 import {lifeEvaluationSheet,lifeMilestoneSheet,lifeEvaluationStyle,type LifeEvaluation} from './life-evaluation.ts'
+export {readLifeEvaluation} from './life-evaluation.ts'
 
 type Entries=ReturnType<typeof questProgress>
 type Entry=Entries[number]

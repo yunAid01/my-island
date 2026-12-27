@@ -367,8 +367,8 @@ const localMap=isleMap({hidden:r=>games.hiding(r),calendar:calendar.open,players
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
 el('portGuide').onclick=()=>guide.find()
-el('quests').onclick=()=>{
- reset();studio.quest.show()
+el('quests').onclick=async()=>{
+ reset();await studio.quest.show()
  const panel=document.querySelector<HTMLDialogElement>('#questPages')
  if(!panel||panel.querySelector('#questTales'))return
  const tab=document.createElement('button')

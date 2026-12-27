@@ -3,6 +3,15 @@ import test from 'node:test'
 import {questBook} from '../../src/render/quest-book.ts'
 import {settlement} from '../../src/world/settlement.ts'
 
+test('switching characters before the quest pages arrive cancels the pending dialog',async()=>{
+ let owner=0
+ const book=questBook(null,()=>owner,settlement(null),()=>{},assert.fail)
+ const pending=book.show()
+ owner=1
+ await pending
+ assert.equal(book.open(),false)
+})
+
 function device(t){
  const old=globalThis.localStorage,cache=new Map()
  t.after(()=>{if(old)globalThis.localStorage=old;else delete globalThis.localStorage})
