@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {paintPart} from './bake-paint.ts'
+import {buildingPaint as finish} from './material-grain.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Small-scale building work: boards, stones, shingles and thatch laid piece by
@@ -7,8 +8,6 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 type Turn={rx?:number,ry?:number,rz?:number}
 export type Slope=readonly (readonly [reach:number,height:number])[]
 export type Tile='round'|'square'|'straw'
-const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.86})
-finish.name='house-paint'
 const round=new T.CylinderGeometry(1,1,1,9),ball=new T.SphereGeometry(1,9,6),cone=new T.ConeGeometry(1,1,6)
 
 // A sawn block with every edge taken off, at a quarter of a rounded box's cost.

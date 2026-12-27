@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {textured} from './material-grain.ts'
 import {sculpture} from './neighbor-model.ts'
 import {contactShade} from './daylight.ts'
 import {guides,type Fur} from '../world/island-guide.ts'
@@ -6,7 +7,6 @@ import type {Region} from '../world/terrain.ts'
 
 // A round loaf cat from the owner's sketch (references/characters/guide-cat-sketch.webp):
 // head and body are one soft loaf, ears on top, stubby paws and an upright tail.
-// Its own units are about a metre, which fits the front-projected face texture.
 const furs={
  calico:{base:'#fbf6ea',patch:'#e39a4c',belly:'#ffffff',ink:'#2a2226',ear:'#f3b2b6'},
  black:{base:'#3a3538',patch:'#2a2629',belly:'#5b5458',ink:'#f6efe4',ear:'#c98a8f'},
@@ -23,7 +23,7 @@ const caps:Record<Region,number>={home:0x127977,lava:0xd8492f,ice:0x5b8fd9,sky:0
 // Coats are kept between visits, so returning to an island paints nothing new.
 const coats=new Map<string,T.MeshStandardMaterial>()
 function coat(fur:Fur,blink:boolean){
- const key=fur+(blink?'-blink':''),made=coats.get(key)??paintCoat(fur,blink)
+ const key=fur+(blink?'-blink':''),made=coats.get(key)??textured(paintCoat(fur,blink),'fur')
  coats.set(key,made)
  return made
 }
@@ -97,7 +97,7 @@ function loafCat(id:Region){
  b.rings(0xffffff,[[-.48,.3,.36],[-.42,.52,.6],[-.25,.64,.72,0,.02],[-.05,.66,.75,0,.04],[.15,.6,.69,0,.05],[.32,.48,.57,0,.06],[.43,.3,.37,0,.07],[.48,.05,.06,0,.07]],36,.85)
  const body=b.mesh(loaf,'guide-cat-body')
  body.position.y=.5
- const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.9})
+ const paint=textured(new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),'fur')
  const parts=sculpture(paint),hex=(s:string)=>new T.Color(s).getHex()
  const ears=new T.Group();ears.position.y=.5;loaf.add(ears)
  for(const s of [-1,1]){

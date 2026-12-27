@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {Gesture} from '../../../world/residents/life/porch.ts'
 import type {neighborModel} from './neighbor-model.ts'
 import {group,shape,oval,box,batch} from '../../toys.ts'
+import {seoyoungCrown} from './seoyoung.ts'
 import {carve} from '../../carvings.ts'
 
 type Sway=(time:number,lag:number,act:Gesture)=>void
@@ -85,18 +86,6 @@ function snow(p:T.Group){
  oval(p,amber,0,.858,.091,.015,.013,.031)
  shape(p,tube,0x51a3de,0,.974,0,.066,.074,.062)
  shape(p,tube,0x51a3de,0,.94,0,.088,.013,.085)
-}
-function crown(p:T.Group){
- shape(p,tube,gold,0,.624,.095,.23,.087,.195)
- shape(p,tube,amber,0,.591,.095,.238,.025,.202)
- for(let j=0;j<6;j++){
-  const x=.188*Math.sin(j*Math.PI/3),z=.095+.161*Math.cos(j*Math.PI/3)
-  shape(p,cone,gold,x,.721,z,.108,.187,.083)
-  oval(p,gold,x,.814,z,.025)
- }
- oval(p,ink,0,.664,.298,.051,.059,.024)
- oval(p,pink,0,.665,.312,.038,.044,.021)
- oval(p,white,-.009,.681,.331,.012)
 }
 function keys(p:T.Group){
  shape(p,ring,amber,0,-.045,0,.087,.087,.087)
@@ -238,7 +227,7 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
   }
   case 'snow':attach(head,snow);break
   case 'crown':
-   attach(head,crown,0,0,.11)
+   attach(head,seoyoungCrown,0,0,.065)
    attach(leftHand,teddy,.026,-.053,.097)
    break
   case 'keys':

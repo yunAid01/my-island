@@ -1,14 +1,26 @@
 import type {Joiner} from '../house-kit.ts'
 import {highlandLevel,northGuardConnectorPaths} from '../../world/homestead/highland.ts'
-import {coastBed} from './shore-stairs-rocks.ts'
+import {terrainMesh} from '../garden-terrain-sample.ts'
 const stone=0xa8a497,cap=0xc4beb0,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
-export function northCliffConnectors(k:Joiner){
+// Use the triangulated terrain that actually reaches the screen. The
+// analytic bank can be several metres higher along the cut edge.
+export function guardBase(x:number,z:number,sample:(x:number,z:number)=>number){
+ let bottom=sample(x,z)
+ for(const a of [-.23,.23])for(const b of [-.23,.23])bottom=Math.min(bottom,sample(x+a,z+b))
+ return bottom-.12
+}
+export function guardFoot(k:Joiner,x:number,y:number,z:number,sample:(x:number,z:number)=>number){
+ const bottom=Math.min(y-.14,guardBase(x,z,sample)),top=y+.405
+ k.box(stone,x,(bottom+top)/2,z,.42,top-bottom,.42,undefined,.05)
+ if(top-bottom>.75)k.box(0x938f83,x,y-.16,z,.49,.13,.49)
+}
+export function northCliffConnectors(k:Joiner,sample=terrainMesh(false)){
  for(const path of northGuardConnectorPaths){
-  const points=path.map(([x,z],i)=>[x,i===0||i===path.length-1?highlandLevel:coastBed(x,z),z] as const)
+  const points=path.map(([x,z],i)=>[x,i===0||i===path.length-1?highlandLevel:sample(x,z),z] as const)
   // Endpoints use the existing stair and rim posts. Infill supports are
   // embedded in the actual graded bank, not floating along a flat plane.
   for(const [x,y,z] of points.slice(1,-1)){
-   k.box(stone,x,y+.12,z,.42,.56,.42,undefined,.05)
+   guardFoot(k,x,y,z,sample)
    k.box(cap,x,y+.42,z,.47,.13,.47,undefined,.04)
    k.box(wood,x,y+.72,z,.17,.61,.17)
    k.box(oak,x,y+1.04,z,.24,.13,.24)

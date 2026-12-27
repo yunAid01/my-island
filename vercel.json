@@ -6,6 +6,9 @@
   "functions": {
     "api/game.js": {
       "includeFiles": "private/game.*"
+    },
+    "api/world.js": {
+      "includeFiles": "private/account-preview.txt"
     }
   },
   "git": {

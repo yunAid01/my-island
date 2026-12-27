@@ -1,3 +1,4 @@
+import {cover} from './walker-window.ts'
 import type {Group,Scene} from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {mainHomes} from '../world/main-homes.ts'
@@ -9,7 +10,6 @@ import {batch,box,group,shape} from './toys.ts'
 import {bed} from './crops.ts'
 import {joinedField,plotSize} from './joined-field.ts'
 import {assemble} from './construction.ts'
-
 export {plotCenters}
 const oak=0x905033,plank=0xd68d4b,cream=0xffefc7,gold=0xffbf45
 const sides=[-1,1]
@@ -90,7 +90,7 @@ function additions(home:Scene,i:number){
   const node=group(cottage)
   node.name=make.name
   make(node,paint)
-  batch(node)
+  batch(node);cover(node)
   node.visible=false
   return node
  })

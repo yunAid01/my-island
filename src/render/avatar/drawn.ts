@@ -48,10 +48,9 @@ export function drawnLook(key:DrawnAvatar){
  // The clothes are everything pressed straight onto the body; arms, legs and
  // whatever the hands were holding are groups and stay behind.
  for(const part of [...body.children])if(part instanceof T.Mesh&&part.name!=='sister-twinkle')shirt.add(part)
- if(!['jinju','taeyoung','beomjin','seoyeon','park','seo','jjun'].includes(key))shirt.scale.set(1.42,1,1.36)
- skull.position.y-=1.45
+ skull.position.y=0
  skull.rotation.set(0,0,0)
- head.add(skull);head.scale.setScalar(1.05)
+ head.add(skull)
  // The snow resident has a removable fur hood. A short underlay with ears
  // appears only under a purchased/travel hat; the authored hood is restored.
  if(key==='ice-2'){

@@ -72,7 +72,7 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  batch(stars)
  props.visible=false
  const models:Partial<Record<Play,T.Group>>={picnic:mat,chair,swing,sled,bounce,hammer:mallet,bubbles:wand}
- return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0,away?:number)=>{
+ return (game:Play|'',t:number,age:number,hit:number,seat=park?1:0,away?:number,pressure=0)=>{
   props.visible=!!game||hit>0
   if(!props.visible)return
   for(const g of props.children)g.visible=false
@@ -109,8 +109,9 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   }
   if(hit>0){
    stars.visible=true
-   // The victim topples sideways and scrambles back up, without moving their world position.
-   const tumble=hit**.65,direction=away===undefined?(seat?Math.PI/2:-Math.PI/2):away-root.rotation.y
+   const squash=pressure*(.81*T.MathUtils.smoothstep(hit,.2,.91)-.09*Math.sin(hit*Math.PI*3))
+   body.scale.set(1+.46*squash,1-squash,1+.38*squash)
+   const tumble=hit**.65*(1-pressure),direction=away===undefined?(seat?Math.PI/2:-Math.PI/2):away-root.rotation.y
    body.position.y+=.42*tumble*tumble
    body.rotation.z-=Math.sin(direction)*1.34*tumble
    body.rotation.x+=Math.cos(direction)*1.34*tumble
@@ -119,8 +120,7 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
    body.updateMatrix()
    stars.position.set(0,1.48,0).applyMatrix4(body.matrix)
    stars.position.y+=.78
-   stars.rotation.y=t*8
-   stars.scale.setScalar(.55+.45*Math.sqrt(hit))
+   stars.rotation.y=t*8;stars.scale.setScalar(.55+.45*Math.sqrt(hit))
   }
   if(game==='hammer'||game==='bubbles'){
    // Wind up, snap down at contact and follow through; animate from action age, not local login time.

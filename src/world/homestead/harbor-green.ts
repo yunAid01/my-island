@@ -5,10 +5,10 @@ import {smooth} from '../smooth.ts'
 // the beach by the pier. World metres.
 const lots=[{x:52.4,z:83.6,w:21.6,d:7.6},{x:57.2,z:93.8,w:22,d:8.4}] as const
 export const greenLanes=[
- [[14.8,90],[19,88.9],[28,85.9],[33,83.8],[36,83.2],[71.8,83.2]],
+ [[14.2,93],[19,91.35],[28,87.8],[33,85.7],[36,83.2],[71.8,83.2]],
  [[35.8,83.3],[36.7,92.4],[39.2,100],[77.4,100]]
 ] as const
-const causeway=[[14.6,90.1],[19,88.9],[28,85.9],[34,83.8]] as const
+const causeway=greenLanes[0].slice(0,4)
 // A wooden jetty off the sea wall. The planks are level with the lawn.
 export const jetty={x:68.6,half:1.35,back:101.4,front:110.2} as const
 export const onJetty=(x:number,z:number)=>Math.abs(x-jetty.x)<jetty.half&&z>jetty.back&&z<jetty.front

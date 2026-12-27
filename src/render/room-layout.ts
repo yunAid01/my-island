@@ -1,3 +1,4 @@
+import {exitRunner} from './exit-runner.ts'
 import * as T from 'three'
 import type {HousePlan} from '../world/house-plan.ts'
 import {group,box,oval,batch,shape} from './toys.ts'
@@ -6,7 +7,6 @@ import {carve,carving} from './carvings.ts'
 import {outward,sheet} from './boat-form.ts'
 import {indoorPieces} from './furniture.ts'
 import {roomLight} from './room-light.ts'
-
 const wood=0x9a5331,cream=0xffefc8,honey=0xd4834f,teal=0x348475,red=0xc94d46,brass=0xefad3a
 const cylinder=new T.CylinderGeometry(1,1,1,32)
 const handle=new T.TorusGeometry(.088,.022,6,12)
@@ -180,7 +180,7 @@ export function roomLayout(plan:HousePlan){
   oval(wall,cream,dresser.x,.6+i*.36,dresser.z+.91,.09)
  }
  }
- box(wall,0x538f7b,0,.016,depth/2-.25,2,.032,.5)
+ root.add(exitRunner(depth/2,0x225c54,0x398474))
  batch(wall)
  const drawer=group(root,dresser.x,.96,dresser.z+.8)
  drawer.name='room-drawer'

@@ -1,4 +1,5 @@
-import {tendFree} from '../src/world/free-farm.ts'
+import {canTill,tendFree} from '../src/world/free-farm.ts'
+import {changeDecor} from '../src/world/village-decor.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {legacyLayoutEnabled,legacyLayoutClear,legacyLayoutReady} from '../server/legacy-layout.js'
@@ -24,6 +25,34 @@ test('verified legacy layout preserves all four storage namespaces and excludes 
   assert.equal(hillHamletMode(),0);assert.equal(westStationLayout(),false)
   selectGuestStorage(4,'kkuik','legacy-4')
   assert.equal(hillHamletMode(),0)
+ }finally{selectGuestStorage(-1)}
+})
+test('legacy station rejects unsavable decor before placement without moving existing items',()=>{
+ const home=settlement(null)
+ home.decor=[['fishtub'],['fishtub',-27,-42,0]]
+ const before=structuredClone(home)
+ try{
+  selectGuestStorage(0,'kkuik','legacy-4')
+  assert.equal(legacyLayoutClear({...home,decor:[['fishtub',-57,-100,0]]}),false)
+  assert.ok(changeDecor(home,0,[-57,-100,0]))
+  assert.deepEqual(home,before)
+  assert.equal(changeDecor(home,0,[-30,-42,0]),'')
+  assert.ok(legacyLayoutClear(home))
+ }finally{selectGuestStorage(-1)}
+})
+test('a cached tillable cell cannot create an unsavable field when joining the four-player layout',()=>{
+ const home=settlement(null),p={x:-57,z:-102}
+ const before=structuredClone(home)
+ try{
+  selectGuestStorage(-1)
+  assert.ok(canTill(home,'home',0,p))
+  selectGuestStorage(3,'kkuik','legacy-4')
+  assert.equal(legacyLayoutClear({...home,freePlots:[{...p,region:'home',seed:0}]}),false)
+  assert.equal(canTill(home,'home',0,p),false)
+  assert.ok(!tendFree(home,'home',0,p,'dig',0,1000))
+  assert.deepEqual(home,before)
+  selectGuestStorage(-1)
+  assert.ok(canTill(home,'home',0,p))
  }finally{selectGuestStorage(-1)}
 })
 test('four logical records are checked without a write; invalid or occupied footprints refuse activation',async()=>{

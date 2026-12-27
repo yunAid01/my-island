@@ -23,11 +23,10 @@ function field(id='ice'){
  return {actor,root,near,visit,beasts}
 }
 function jobs(gear,forged,spend=()=>true,where=()=> 'ice'){
- const old=globalThis.document
- const mount={append(){}}
+ const old=globalThis.document,mount={append(){}},home={gear:[0,gear,0],forged}
  globalThis.document={createElement:()=>({setAttribute(){},querySelector(){return {}}}),body:mount,head:mount}
  try{
-  return errands(new Scene(),{state:()=>({gear:[0,gear,0],forged}),spend},()=>{},()=>0,()=>{},null,where)
+  return {home,...errands(new Scene(),{state:()=>home,save:()=>true,spend},()=>{},()=>0,()=>{},null,where)}
  }finally{
   if(old===undefined)delete globalThis.document
   else globalThis.document=old
@@ -151,6 +150,7 @@ test('defeat creates a single loot pickup with a fixed random roll, even when re
   near(m,t)
   const action=play.tick('ice',0,t,actor,'sword')
   action.run()
+  assert.deepEqual(play.home.defeated,t===2?[[16],[]]:undefined)
   if(t===2)action.run()
  }
  assert.equal(healthOf(m).hp,0)

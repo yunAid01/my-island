@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {commitSpatial} from '../account-movement/spatial-commit.mjs'
 import {commandOK,empty,nowOK,propose,safe,snapshot,validActor,validLedger} from './state.mjs'
 const object=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype
 const record=r=>object(r)&&safe(r.revision)&&Object.hasOwn(r,'state')
@@ -43,9 +44,9 @@ export function accountHuntPilot({verify,rpc,position,validateProfile,secret,clo
     // The unchanged assets row is also CAS-checked on a strike, preventing
     // concurrent gear changes from validating a hit against stale equipment.
     // Current SQL pairs require expected+state, so this increments its revision.
-    const changed=await rpc('commit',{p_nonce:a.nonce,p_operation:randomUUID(),
+    const changed=await commitSpatial(rpc,p,env,{p_nonce:a.nonce,p_operation:randomUUID(),
       p_asset_rev:row.assets.revision,p_assets:assets,p_estate_rev:null,p_estate:null,
-      p_world_rev:row.world.revision,p_world:world})
+      p_world_rev:row.world.revision,p_world:world},c.op==='attack')
     if(changed?.conflict===true)continue
     if(changed?.assetsRevision!==row.assets.revision+1||changed.worldRevision!==row.world.revision+1||
       !safe(changed.estateRevision))return fail(503,'commit')

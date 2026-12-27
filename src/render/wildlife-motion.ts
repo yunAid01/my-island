@@ -8,6 +8,9 @@ import {approach,type Visitor,resting} from './wildlife-reaction.ts'
 type Pose=(t:number,reaction?:typeof resting,hop?:number)=>void
 
 export function wildlifeMotion(id:Region,seed:number){
+ // A larger station can reserve every early roaming slot. Keep the first
+ // visible individual of each species mobile without changing its seed.
+ const seen=new Set<string>()
  let ground:ReturnType<typeof wildlifeGround>|undefined
  return (rig:Object3D,kind:string,x:number,y:number,z:number,yaw:number,ordinal:number,pose:Pose)=>{
   const hopping=kind.includes('토끼')||kind==='청개구리'
@@ -16,7 +19,9 @@ export function wildlifeMotion(id:Region,seed:number){
   const sense=approach(x,z,yaw,4.5)
   const floor=hopping||flying?(ground??=wildlifeGround(id,seed))(hopping?.65:1.35,flying):undefined
   const a=floor?roamAnchor({x,y,z},floor):null
-  const roam=a&&floor&&ordinal%5!==2?wildlifeRoam(a,yaw,ordinal,hopping,floor):a?()=>({...a,yaw,hop:undefined}):undefined
+  const mobile=ordinal%5!==2||!seen.has(kind)
+  if(a)seen.add(kind)
+  const roam=a&&floor&&mobile?wildlifeRoam(a,yaw,ordinal,hopping,floor):a?()=>({...a,yaw,hop:undefined}):undefined
   return (t:number,p?:Visitor)=>{
    const point=roam?.(t)
    if(point){

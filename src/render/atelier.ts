@@ -1,6 +1,8 @@
 import {solstice} from './plaza-data.ts'
 import * as T from 'three'
 import {relaxNormals} from './grove-normals.ts'
+import {leafSprays,plantPart} from './farming/leaf-sprays.ts'
+import {treePaint} from './farming/tree-finish.ts'
 import {byteView,decodeMesh,readUint16Array} from './binary-mesh.ts'
 import {enamel as originals} from './atelier-data.ts'
 import {decodeAtelierGroup} from './atelier-groups.ts'
@@ -29,8 +31,12 @@ export function atelierGeometry(name:Part){
   return new T.Color(c)
  })
  const pos=new Float32Array(count*3),normal=new Int8Array(count*3),tint=new Uint8Array(count*3)
+ const tree=name==='apple'||name==='cherry'
+ const parts=tree?new Uint8Array(count):undefined
+ const labels=tree?palette.map(c=>plantPart(name==='cherry',c.getHex())):[]
  for(let i=0;i<count;i++,at+=10){
   const c=palette[v.getUint8(at+9)]!
+  if(parts)parts[i]=labels[v.getUint8(at+9)]!
   for(let k=0;k<3;k++){
    pos[3*i+k]=v.getInt16(at+2*k,true)/4096
    normal[3*i+k]=v.getInt8(at+6+k)
@@ -49,7 +55,11 @@ export function atelierGeometry(name:Part){
  geo.setAttribute('color',new T.BufferAttribute(tint,3,true))
  geo.setIndex(new T.BufferAttribute(index,1))
  // The orchard crowns and the plaza fir's snowy skirts turn softly.
- if(name==='apple'||name==='cherry')relaxNormals(geo,3,1.2,.3)
+ if(parts){
+  relaxNormals(geo,3,1.2,.3)
+  geo.setAttribute('plantPart',new T.BufferAttribute(parts,1))
+  leafSprays(geo,name==='cherry')
+ }
  else if(name==='spray')relaxNormals(geo,2)
  geo.computeBoundingBox()
  geo.computeBoundingSphere()
@@ -60,11 +70,8 @@ export function atelierGeometry(name:Part){
 let picked:T.BufferGeometry|undefined
 export function bareAppleTree(){
  if(picked)return picked
- const full=atelierGeometry('apple'),tint=full.getAttribute('color'),pos=full.getAttribute('position'),index=full.index!.array
- const fruit=(i:number)=>{
-  const r=tint.getX(i),g=tint.getY(i)
-  return pos.getY(i)>1&&r>.6&&g<.72*r
- }
+ const full=atelierGeometry('apple'),part=full.getAttribute('plantPart'),index=full.index!.array
+ const fruit=(i:number)=>part.getX(i)===3
  const kept:number[]=[]
  for(let i=0;i<index.length;i+=3)if(!(fruit(index[i]!)&&fruit(index[i+1]!)&&fruit(index[i+2]!)))kept.push(index[i]!,index[i+1]!,index[i+2]!)
  picked=new T.BufferGeometry();picked.name='atelier-apple-picked'
@@ -74,7 +81,7 @@ export function bareAppleTree(){
  return picked
 }
 export function atelierMesh(name:Part){
- const mesh=new T.Mesh(atelierGeometry(name),name==='sword'||name==='spear'?metal:enamelPaint)
+ const mesh=new T.Mesh(atelierGeometry(name),name==='apple'||name==='cherry'?treePaint:name==='sword'||name==='spear'?metal:enamelPaint)
  mesh.name='atelier-'+name
  mesh.castShadow=mesh.receiveShadow=true
  return mesh

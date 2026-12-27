@@ -50,7 +50,24 @@ const css=`
  #retreat .difficulty .cancel{margin-top:4px}
 }`
 
-export function gateMenu(panel:HTMLDialogElement,choose:(level:Level)=>void,cancel:()=>void){
+type Battle=typeof import('./hollow.ts')['hollow']
+// The arena arrives in the later part of the authenticated game download.
+// A closed portal must never launch a delayed fight on another island.
+export function gateChoice<T>(ready:Promise<T|undefined>,enter:(level:Level,fight:T)=>void,notice:(text:string)=>void){
+ let request=0
+ return {
+  async start(level:Level){
+   const token=++request,fight=await ready
+   if(token!==request)return
+   if(fight)enter(level,fight)
+   else notice('전투장을 불러오지 못했어. 다시 접속해 줘.')
+  },
+  cancel(){request++}
+ }
+}
+
+export function gateMenu(panel:HTMLDialogElement,choose:(level:Level,fight:Battle)=>void,cancel:()=>void,notice:(s:string)=>void){
+ const load=gateChoice(import('./hollow.ts').then(m=>m.hollow,()=>undefined),choose,notice)
  const sheet=document.createElement('style')
  sheet.textContent=css
  document.head.append(sheet)
@@ -72,7 +89,7 @@ export function gateMenu(panel:HTMLDialogElement,choose:(level:Level)=>void,canc
   pace.textContent={하:'천천히 연습',중:'기본 전투',상:'빠른 도전'}[tier]
   life.textContent='체력 '+tiers[tier].life
   btn.append(name,pace,life)
-  btn.onclick=()=>choose(tier)
+  btn.onclick=()=>load.start(tier)
   row.append(btn)
  }
  const draw=showLandmark(card,'gate')
@@ -87,7 +104,7 @@ export function gateMenu(panel:HTMLDialogElement,choose:(level:Level)=>void,canc
   if(!panel.open)panel.showModal()
   row.querySelector<HTMLElement>('[data-level="'+level+'"]')?.focus({preventScroll:true})
  }
- return {show,draw,active:()=>!card.hidden,hide(){card.hidden=true;panel.classList.remove('picking')}}
+ return {show,draw,active:()=>!card.hidden,hide(){load.cancel();card.hidden=true;panel.classList.remove('picking')}}
 }
 
 export function showLandmark(card:HTMLElement,kind:'gate'|'forge'){

@@ -9,7 +9,7 @@ import {counter,shelfOn,type ShopScene} from './shop-goods.ts'
 import {animalFigure} from './animal-crew.ts'
 import {tradingFloor} from './exchange-hall.ts'
 
-const look:RoomLook={floor:'tile',floorColors:[0xf3e6cb,0xcfe0d2],wall:0xf7ecd2,stripe:0xf1e2c0,panel:0x2f7a66,trim:0x7b4a33,rug:[0xf5e9c8,0x1f7560,0xd9b25a],back:0x33544c,windows:[-7.4,7.4]}
+const look:RoomLook={floor:'tile',floorColors:[0xf3e6cb,0xcfe0d2],wall:0xf7ecd2,stripe:0xf1e2c0,panel:0x2f7a66,trim:0x7b4a33,rug:[0xf5e9c8,0x1f7560,0xd9b25a],back:0x33544c,windows:[-8.6,8.6]}
 const gold=0xe8b14a,wood=0x7b4a33,cream=0xfff0d0,ink='#fff4d8'
 const share=(n:number)=>(n>0?'▲ ':n<0?'▼ ':'– ')+Math.abs(n*100).toFixed(1)+'%'
 // The wall of prices is one canvas, repainted only when the minute turns.
@@ -75,7 +75,8 @@ export function exchangeRoom():ShopScene{
  k.pole(0x2b2f36,d.x-.2,.9,d.z-.1,.27,.12);k.pole(gold,d.x-.2,1.02,d.z-.1,.1,.16,{rx:Math.PI/2});for(const s of [-1,1])k.pole(gold,d.x-.2+s*.14,1.02,d.z-.1,.055,.05,{rz:Math.PI/2})
  k.tube(0xfffaf0,.022,[[d.x-.05,.98,d.z-.02],[d.x+.2,.96,d.z+.16],[d.x+.36,.88,d.z+.3],[d.x+.24,.865,d.z+.44],[d.x+.46,.865,d.z+.5]],4)
  k.box(0x1f6a58,d.x+.36,.87,d.z-.28,.42,.035,.32,{ry:.2});k.box(0xfff8e4,d.x+.36,.892,d.z-.28,.34,.012,.25,{ry:.2})
- k.pot(0xd9bd8c,0x4d9450,0xffc55f,7.8,-5.9,1.9);for(const s of [-1,1])k.pot(0xd9bd8c,0x4d9450,0xff9a7a,s*8.5,5.7,1.4)
+ const fern=stands.find(s=>s.id==='plant')!
+ k.pot(0xd9bd8c,0x4d9450,0xffc55f,fern.x,fern.z,1.9);for(const s of [-1,1])k.pot(0xd9bd8c,0x4d9450,0xff9a7a,s*(x-1),z-1.8,1.4)
  // Rope posts lead up to the counter.
  for(const s of [-1,1])for(const [i,pz] of [-3.15,-2.05].entries()){k.pole(gold,s*2.55,.05,pz,.17,.06);k.pole(gold,s*2.55,.48,pz,.028,.86);k.ball(gold,s*2.55,.94,pz,.055);if(i)k.tube(0xb4483f,.03,[[s*2.55,.84,-3.15],[s*2.55,.68,-2.6],[s*2.55,.84,-2.05]],7)}
  const shine=tradingFloor(scene,root,k)

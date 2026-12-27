@@ -100,7 +100,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   players[active].cheer(t,joy.lift,joy.pose)
   const remoteJoy=angler.peer(partner.root,nearbyPeer?.fishing,sampleAge,nearbyPeer?.gear)
   if(remoteJoy)partner.cheer(t,remoteJoy.lift,remoteJoy.pose)
-  fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions())
+  fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   players[active].snack(residents.snack()??bite)
   if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
   mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))
@@ -111,6 +111,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
   newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
-  return {key,partner,joy}
+  const striding=!slidePoint&&!ride?.riding()&&!daze?.on()&&!vehicle&&(walked[active]!>.001||speed>.04&&moved>.0001)
+  return {key,partner,joy,striding}
  }
 }

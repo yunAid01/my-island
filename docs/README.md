@@ -40,6 +40,7 @@
 - [단국대 죽전캠퍼스 맵 (작업 중)](pilots/dankook-campus.md)
 - [목재 재질 실험](pilots/wood-material-pilot.md)
 - [개인 월드 분리 파일럿(미배포)](pilots/world-isolation-pilot.md)
+- [4월드·5인 통합 검수 상태와 남은 운영 게이트(미배포)](pilots/account-integrated-readiness.md)
 - [공동 자유 농지 동기화 파일럿(미배포)](pilots/shared-free-farm-pilot.md)
 
 ## 검토 · 화면 검수

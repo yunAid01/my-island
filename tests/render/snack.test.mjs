@@ -1,10 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene} from 'three'
+import {Scene,Vector3} from 'three'
+import {hostSip} from '../../src/render/residents/dialogue/host-sip.ts'
 import {residents} from '../../src/world/neighbors.ts'
 import {neighborModel} from '../../src/render/neighbor-model.ts'
 import {friend} from '../../src/render/friends.ts'
 import {visitScene} from '../../src/render/cottage-visit.ts'
+
+test('the resident brings the rim and cookie edge to the scaled face at the bite frame',()=>{
+ const owner=neighborModel(new Scene(),residents[0][0]),sip=hostSip(owner)
+ for(const [kind,edge] of [['tea',[0,.108,-.15]],['cookie',[-.14,.034,-.035]]]){
+  owner.animate(1.5,0,false)
+  sip.pose(1.5,kind)
+  const food=owner.root.getObjectByName('serving-'+kind)
+  const mouth=owner.head.localToWorld(new Vector3(0,-.217,.544))
+  const gap=mouth.distanceTo(food.localToWorld(new Vector3(...edge)))
+  assert.ok(gap<.01,kind+' missed the mouth by '+gap)
+ }
+ sip.dispose()
+})
 
 test('sharing tea starts exactly one sip and the next page puts both cups away',()=>{
  const spec=residents[0][0],owner=neighborModel(new Scene(),spec),player=friend(new Scene(),true)

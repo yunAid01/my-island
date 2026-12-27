@@ -1,6 +1,8 @@
 // Read-only account-world presence preview. It deliberately has no profile,
 // inventory, quest, pair, NPC or legacy storage controllers.
 import * as T from 'three'
+import {accountPreviewResidents} from './account-preview-residents.ts'
+import {accountPreviewHouses} from './account-preview-houses.ts'
 import {homeScene} from './home-scene.ts'
 import {friend} from '../../render/friends.ts'
 import {applyAvatar} from '../../render/player-avatar.ts'
@@ -40,6 +42,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
  const base=homeScene(scene)
  base.home.scale.set(span,rise,span)
  for(const actor of base.players)actor.root.removeFromParent()
+ const residents=accountPreviewResidents(scene,lease),houses=accountPreviewHouses(base.home)
  const actors=new Map<number,Entry>()
  const events=new Map<number,PublicPeer[]>()
  const active=new Map<number,{event:PublicPeer,start:number}>()
@@ -49,7 +52,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   if(queue.length>=24)return false
   queue.push(event);events.set(event.role,queue);return true
  }
- function drawPeer(peer:PublicPeer,t:number,mine=false,authoritative=false){
+ function drawPeer(peer:PublicPeer,t:number,mine=false,authoritative=false,interpolated=false){
   if(peer.body.zone!=='home'||peer.body.seed!==0)return
   let e=actors.get(peer.role)
   if(!e||e.generation!==peer.generation){
@@ -60,6 +63,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   if(e.serial!==peer.serial||mine){e.serial=peer.serial;e.sample=peer.body;e.stamp=t}
   const p=e.sample,root=e.actor.root
   const motion=e.motion(p,t,mine&&!authoritative||!root.visible)
+  if(interpolated&&root.visible)motion.step=Math.hypot(motion.x-root.position.x,motion.z-root.position.z)
   root.visible=true;root.position.set(motion.x,motion.y,motion.z);root.rotation.y=motion.yaw
   applyAvatar(root,p.avatar);dressPlayer(root,p.wearing,p.hat)
   const q=events.get(peer.role)??[]
@@ -68,17 +72,24 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   while(q[0]&&q[0].generation!==peer.generation)q.shift()
   if(!event&&q.length){event={event:q.shift()!,start:t};active.set(peer.role,event)}
   const a=event?.event.body??p,age=event?t-event.start+a.age:p.age+Math.max(0,t-e.stamp)
-  e.actor.animate(t,motion.step>.001?1:0,p.wave,motion.step,p.tool??'',p.relic,p.gear)
+  e.actor.animate(t,motion.step>.001?1:0,p.wave,motion.step,a.tool??p.tool??'',p.relic,p.gear)
   const work=!isPlay(a.action)&&!isWeapon(a.action)&&a.action!=='fish'&&age<workDuration(a.action)?a.action:''
   e.actor.work(work,age,a.crop)
   if(isWeapon(a.action))e.actor.strike(a.action,age)
   root.userData.action=work
  }
- function draw(local:PublicBody,peers:PublicPeer[],t:number,authoritative=false){
+ function draw(local:PublicBody,peers:PublicPeer[],t:number,authoritative=false,interpolated=false,now=Date.now()){
   const visible=new Set([lease.role,...peers.filter(p=>p.body.zone==='home'&&p.body.seed===0).map(p=>p.role)])
   for(const [role,e] of actors)if(!visible.has(role)){e.actor.root.removeFromParent();actors.delete(role);events.delete(role);active.delete(role)}
-  drawPeer({role:lease.role,generation:lease.generation,serial:0,body:local},t,true,authoritative)
+  residents.draw(t,now,[...visible]);if(!residents.plan())houses.clear()
+  drawPeer({role:lease.role,generation:lease.generation,serial:0,body:local},t,true,authoritative,interpolated)
   for(const peer of peers)if(peer.role!==lease.role)drawPeer(peer,t)
  }
- return {base,draw,enqueue,actors}
+ function setSeatSnapshot(snapshot:unknown,current:Lease,now=Date.now()){
+  const ok=residents.setSeatSnapshot(snapshot,current,now),plan=residents.plan()
+  if(ok&&plan)houses.show(plan);else houses.clear()
+  return ok
+ }
+ function clearRoster(){residents.clear();houses.clear()}
+ return {base,draw,enqueue,actors,setSeatSnapshot,clearRoster,residents,houses}
 }

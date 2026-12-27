@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {checkBestiary} from './monster-book.mjs'
 import {checkYard} from '../yard-check.mjs'
 
 export async function soloBag(page,width){
@@ -23,6 +24,7 @@ export async function soloBag(page,width){
   assert.ok(await page.isDisabled('[data-tool="axe"]'))
   await page.screenshot({path:'screen-carry-bag-'+width+'.jpg'})
   assert.ok(await page.locator('#fishBook .bagBody').evaluate(b=>b.scrollWidth<=b.clientWidth+2))
+  await checkBestiary(page,width)
   await page.click('[data-view=pets]')
   assert.equal(await page.getAttribute('[data-outfit=sheep]','aria-pressed'),'true')
   await page.waitForSelector('.petStage canvas')

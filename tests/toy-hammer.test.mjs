@@ -1,9 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {publicPose,readPose} from '../src/world/pair.ts'
-import {hammerHits,nearestFriend} from '../src/world/toy-hammer.ts'
+import {hammerHits,hammerReactions,nearestFriend} from '../src/world/toy-hammer.ts'
 
 const pose=(role,x,fields={})=>({role,zone:'home',seed:0,x,y:0,z:1,yaw:0,wave:false,action:'',age:0,...fields})
+test('only the winning strike supplies pressure for its own target',()=>{
+ const a=pose(2,0,{action:'hammer',hammerTarget:1,age:.625,hammerPower:75})
+ const b=pose(1,1),other={...a,role:3,hammerPower:100,age:.35}
+ assert.equal(readPose(publicPose(a),0).hammerPower,75)
+ for(const hammerPower of [0,101,-1,.5,'30',null]){
+  assert.equal(readPose({...a,hammerPower},0),null)
+  assert.equal(publicPose({...a,hammerPower}).hammerPower,undefined)
+ }
+ for(const edit of [{action:''},{hammerTarget:undefined},{zone:'room'}])assert.equal(readPose({...a,...edit},0),null)
+ assert.deepEqual(hammerReactions([b,other,a]).pressure,[0,.75,0,0])
+ for(const edit of [{hammerOff:true},{x:4}]){
+  assert.deepEqual(hammerReactions([{...b,...edit},a]).pressure,[0,0,0,0])
+ }
+})
 test('pick a single nearest willing seat independent of the two-player pair',()=>{
  const a=pose(0,0),b=pose(1,1.95),c=pose(2,-1.08),d=pose(3,.9)
  assert.equal(nearestFriend([a,b,c,d],0),d)

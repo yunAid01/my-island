@@ -14,6 +14,7 @@ import {batch,box,group,shape} from './toys.ts'
 import {lawnClumps,tuft} from './wild-grass.ts'
 import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
+import {squareSeats} from './island-wide/court.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
@@ -135,14 +136,16 @@ export function gardenWalk(scene:T.Scene){
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
  const pierHead=harbor('home',0).start
- const paved=layPath(field,{x0:-61,x1:79.6,z0:-49.3,z1:102.2},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z)&&(x>4||z<=pierHead+.25))
+ const paved=layPath(field,{x0:-103,x1:116.14,z0:-49.3,z1:102.2},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z)&&(x>4||z<=pierHead+.25))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
   [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||x<4&&z>pierHead-.2
  for(const k of kerbs(paved.loops,.59)){
   if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
-  curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,level(k.x,k.z)-.013)
+  // A paving triangle can straddle a bank. Bed its kerb in the local soil.
+  const bed=Math.min(level(k.x,k.z)-.013,homeHeight(k.x/span,k.z/span)*rise+.065)
+  curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,bed)
  }
 
  const laneIndexCount=indices.length
@@ -249,7 +252,8 @@ export function gardenWalk(scene:T.Scene){
  ])
  paving.name='garden-walk'
  paving.receiveShadow=true
- root.add(paving)
+ // Furniture must be ready with its baked shade on the very first frame.
+ root.add(paving,squareSeats())
  instances(root,'garden-coping',kerbGeometry(),stones)
  instances(root,'lawn-stones',kerbGeometry(),rocks)
  instances(root,'lawn-blooms',atelierGeometry('posy'),wild,true)

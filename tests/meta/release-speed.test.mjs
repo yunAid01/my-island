@@ -1,6 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {testEnvironment,coreTestArgs,suiteTestArgs} from '../../tools/test-plan/runner.mjs'
 import {testSchedule,runVerification} from '../../tools/verify-schedule.mjs'
+test('runners reuse compiled modules without inheriting any extra environment or hiding failed core checks',()=>{
+ const env={CI:'true'}
+ assert.deepEqual(testEnvironment('project',env),{...env,NODE_COMPILE_CACHE:join('project','.local-only','node-cache')})
+ assert.deepEqual(env,{CI:'true'})
+ const custom={NODE_COMPILE_CACHE:'external'}
+ assert.deepEqual(testEnvironment('project',custom),custom)
+ assert.deepEqual(coreTestArgs(['one','two']),['--experimental-strip-types','--test','--test-reporter=spec','--test-concurrency=4','one','two'])
+})
+test('release runners keep full logs, all files and the optional worker limit',()=>{
+ const files=['tests/a.test.mjs','tests/render/b.test.mjs']
+ const args=suiteTestArgs(files,'full.log',3)
+ assert.deepEqual(args.slice(-2),files)
+ assert.ok(args.includes('--test-concurrency=3'))
+ assert.ok(args.includes('--test-reporter-destination=full.log'))
+ assert.ok(args.includes('--test-reporter-destination=stdout'))
+ assert.deepEqual(suiteTestArgs(files,'full.log'),args.filter(a=>!a.startsWith('--test-concurrency=')))
+})
 test('bounded scheduling chooses serial heavy suites on small hosts and parallel only on adequate hosts',()=>{
  const memory=10*1024**3
  assert.equal(testSchedule({cores:9,memory}).mode,'serial')

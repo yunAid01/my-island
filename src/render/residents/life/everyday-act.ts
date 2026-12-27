@@ -21,7 +21,8 @@ export function everydayAct(rig:Rig,social:string|undefined,t:number,i:number,we
   if(social==='swim'){rig.body.rotation.x+=.16;rig.head.rotation.x-=.16;rig.body.rotation.y+=.12*scull}
  }
  if(social==='run'){
-  // Arms loose, chest up, a hop in every step.
+  // Draw the shoulder in and up while supporting the running banner.
+  if(rig.root.name==='club-beomjin')rig.rightHand.parent!.position.set(-.294,.876,-.062)
   rig.body.position.y+=.075*Math.abs(Math.sin(t*9+i));rig.body.rotation.x+=.1
   rig.head.rotation.z+=.07*Math.sin(t*9+i)
  }else if(social==='talk'||social==='hear'){

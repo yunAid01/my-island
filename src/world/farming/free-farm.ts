@@ -1,7 +1,7 @@
 import {freeGrid,freeLimit,regionLimit,type FreePlot} from './free-farm-save.js'
 import {perform,stage,type Settlement} from '../settlement.ts'
 import type {Task} from './meadow.ts'
-import {freeGround} from '../village-decor.ts'
+import {freeGround,groundLayoutKey} from '../village-decor.ts'
 import {ground,rise} from '../journey.ts'
 import {deck} from '../deck.ts'
 import {depthAt} from '../basins.ts'
@@ -71,7 +71,7 @@ export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Block
  return cachedSoil(id,seed,p)&&square.every(dx=>square.every(dz=>!blocked(p.x+dx,p.z+dz)))
 }
 function cachedSoil(id:Region,seed:number,p:Point){
- const key=freeKey(id,seed,p)
+ const key=(id==='home'?groundLayoutKey()+'/':'')+freeKey(id,seed,p)
  if(!cache.has(key)){
   if(cache.size>=1024)cache.clear()
   cache.set(key,soil(id,seed,p))

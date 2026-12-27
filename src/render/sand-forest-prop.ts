@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {playerHandForm} from './player-hand.ts'
 import type {FolkFace} from './island-folk-faces.ts'
 const bark=0x7a5538
 const wood=new T.MeshStandardMaterial({color:bark,roughness:.8})
@@ -22,7 +23,7 @@ export function sandForestProp(face:FolkFace,body:T.Group,hand:T.Group){
   const green=new T.MeshStandardMaterial({color:0x57b566,roughness:.55})
   add(new T.OctahedronGeometry(.13),green,0,1.55,0).scale.set(.9,1.55,.55)
   for(const s of [-1,1]){const l=add(new T.SphereGeometry(.09,10,8),green,s*.09,1.33,0);l.scale.set(1,.45,.3);l.rotation.z=s*.6}
-  prop.position.set(-.05,0,.07);hand.add(prop)
+  prop.position.set(-.05,.205,.07);hand.add(prop)
  }else if(face==='reader'){
   prop.name='folk-book'
   const cover=new T.MeshStandardMaterial({color:0x8a4b3c,roughness:.7}),paper=new T.MeshStandardMaterial({color:0xfff6df,roughness:.9})
@@ -32,7 +33,7 @@ export function sandForestProp(face:FolkFace,body:T.Group,hand:T.Group){
   }
   // The cloak hides the arms, so the hands hold on to the covers.
   const palm=new T.MeshStandardMaterial({color:0xffe6c7,roughness:.9})
-  for(const s of [-1,1]){const h=add(new T.SphereGeometry(.085,14,10),palm,s*.25,-.05,.05);h.scale.set(1,1.05,.95);add(new T.SphereGeometry(.04,10,8),palm,s*.205,.0,.0)}
+  for(const s of [-1,1])add(playerHandForm(s),palm,s*.25,-.05,.05).scale.set(.18,.2,.17)
   prop.position.set(0,.6,.49);prop.rotation.x=.42;body.add(prop)
  }else return undefined
  return prop

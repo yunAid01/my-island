@@ -9,7 +9,9 @@ import {readLook} from '../world/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
 import {tailored} from './tailoring.ts'
 import {releaseHatLayers,syncHatLayers} from './avatar/hat-layers.ts'
-import {taeFootwear} from './avatar/tae-footwear.ts'
+import {seoyoungCrown,seoyoungDress} from './residents/visual/seoyoung.ts'
+import {fitHomeBody,fitPortrait} from './residents/visual/home-proportions.ts'
+import {portraitLimbs,portraitHands} from './avatar/portrait-limbs.ts'
 
 export function avatarChoices(){
  const keys:(Avatar|undefined)[]=[]
@@ -33,6 +35,11 @@ function model(key:FriendAvatar){
  head.name='play-'+key
  shirt.name='play-shirt-'+key
  const {face,hair,open,blink,speech}=portraitParts(head,spec)
+ if(key==='seoyoung'){
+  fitPortrait(head,face);head.position.y=0
+  seoyoungCrown(head).position.z=.065
+  seoyoungDress(shirt,spec.top);fitHomeBody(shirt)
+ }else{
  head.scale.set(1.065,1.045,1.05)
  const dress=key==='hyoseon'
  tailored(shirt,'shirt',spec.top,0,dress?.57:.61,0,.882,dress?.75:.612,.673)
@@ -40,6 +47,7 @@ function model(key:FriendAvatar){
  box(shirt,0xfff9d8,0,.656,.319,.244,.399,.059)
  for(const side of [-1,1])box(shirt,dress?0x86be9b:0x49322a,.13*side,.734,.363,.139,.27,.06).rotation.z=-side*.52
  batch(shirt)
+ }
  return {head,shirt,key,color:spec.top,pose(t:number,wave:boolean,lag:number){
   face.material=wave?speech:t%4.15<.124?blink:open
   if(hair.morphTargetInfluences)hair.morphTargetInfluences[0]=lag+.11*Math.sin(2.6*t)
@@ -81,7 +89,8 @@ function wearAvatar(root:T.Group,next?:Avatar){
 }
 export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:number,covered:boolean){
  const current=active.get(root)
- taeFootwear(root,current?.key==='taeyoung'&&!covered)
+ portraitHands(root,current?.key)
+ portraitLimbs(root,covered?undefined:current?.key)
  if(!current){hatOff(head);return}
  const guest=head.children.find(part=>part.name==='guest-headwear')
  if(guest)guest.visible=false

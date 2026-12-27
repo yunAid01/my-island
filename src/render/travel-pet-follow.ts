@@ -70,5 +70,5 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   }
   hide(active)
  }
- return {walk,aboard,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
+ return {walk,aboard,pet:(slot:number)=>actors.get(slot)?.model.root,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
 }

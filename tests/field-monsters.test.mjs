@@ -9,7 +9,7 @@ import {islandTrees} from '../src/world/island-trees.ts'
 import {spanFor} from '../src/world/scale.ts'
 import {harbor} from '../src/world/harbor.ts'
 
-test('each expedition has three field species and multiple size and health tiers without adding monsters',()=>{
+test('each expedition has three encounter variants and multiple size and health tiers without adding monsters',()=>{
  for(const id of ids){
   for(const seed of [0,1,4,9,23,50,99]){
    const {wild}=settle(id,seed)
@@ -68,4 +68,24 @@ test('the legacy settlement anchor coordinates and rare slots are unchanged',()=
 test('the world spawn API itself returns no creatures on the peaceful main island',()=>{
  for(const seed of [0,1,4,9,23,50,99,255])assert.deepEqual(fieldSpawns('home',seed),[])
  for(const id of ids.slice(1))assert.equal(fieldSpawns(id,0).length,14,id)
+})
+
+test('four more named species per expedition use existing patrols, including on rare days',()=>{
+ const names=new Set()
+ for(const id of ids.slice(1)){
+  for(const seed of [0,1,2,3,4,5,6,7,8]){
+   const creatures=settle(id,seed).wild.flatMap((p,i)=>p.rare?[]:[{...p,slot:i,rank:fieldMonster(id,i)}])
+   const extras=creatures.filter(m=>m.rank.species)
+   assert.equal(new Set(creatures.map(m=>m.name)).size,8,id)
+   assert.equal(new Set(extras.map(m=>m.rank.species)).size,4,id)
+   for(const m of extras){
+    assert.equal(m.rank.name,m.name)
+    assert.equal(m.rank.tier,'normal')
+    assert.equal(m.rank.hp,m.slot===6?4:3)
+    assert.equal(m.rank.variant,m.slot%2)
+    names.add(m.name)
+   }
+  }
+ }
+ assert.equal(names.size,32)
 })

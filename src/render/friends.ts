@@ -17,7 +17,7 @@ import {syncOutfit} from './outfit.ts'
 import {syncPlayerClothes} from './player-clothes.ts'
 import {face} from './expression.ts'; import {drawLocalReaction} from './reactions/local-reaction.ts'
 import {tailored} from './tailoring.ts'
-import {playerHand} from './player-hand.ts'; import {relaxedArmFit} from './player-arm-fit.ts'
+import {playerHand} from './player-hand.ts'; import {cradle,holdCards,relaxedArmFit,slimSleeves} from './player-arm-fit.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
 import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
@@ -57,16 +57,17 @@ export function friend(scene:T.Scene,park:boolean){
   const arm=group(body,s*.377,.81,0)
   const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
   sleeve.material=sleeve.material.clone();sleeve.material.userData.animatedSleeve=true;sleeves.push(sleeve.material)
-  tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
+  const cuff=tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
   playerHand(arm,s,skin,0,-.291,0,.224,.256,.23)
   const limb=strideLeg(body,s,park)
   limbs.push(limb)
   const leg=limb.leg
   batch(arm)
+  arm.children.find(m=>m instanceof T.Mesh&&m.geometry===cuff.geometry)!.name='portrait-cuff'
   arms.push(arm);legs.push(leg)
  }
  function dress(t:number,wave:boolean){
-  express(t,wave)
+  body.scale.setScalar(1);express(t,wave)
   const travelling=syncOutfit(head),selected=syncPlayerClothes(root,travelling)
   const avatarColor=poseAvatar(root,head,t,wave,follow,travelling||selected!==undefined)
   shirt.visible=!travelling&&selected===undefined&&avatarColor===undefined
@@ -186,11 +187,9 @@ export function friend(scene:T.Scene,park:boolean){
   // Both mittens meet in front of the chest; one leaves the fan to play a card.
   this.animate(t,0,false);fitArms(false)
   head.rotation.x+=nod;head.rotation.y+=turn
-  arms.forEach((arm,i)=>{
-   const s=i?1:-1,out=i?reach:0
-   arm.position.set(s*(.36-.05*out),.80+.05*out,.1+.12*out)
-   arm.rotation.set(-1.28-.22*out,0,-s*(.52-.4*out))
-  })
+  holdCards(arms,reach)
+ },cradle(){
+  held.hide();fitArms(true);cradle(arms)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string){
   tasting?.hide()
   casting=false
@@ -212,13 +211,13 @@ export function friend(scene:T.Scene,park:boolean){
   follow=(gait.shift-.52*gait.torso)
   dress(t,wave)
   limbs.forEach(l=>l.step(gait.phase,gait.run,gait.weight))
-  arms.forEach((arm,i)=>{
+  const tapered=slimSleeves(head);arms.forEach((arm,i)=>{
    const s=i?1:-1
    arm.position.set(s*.377,.81,0)
    arm.rotation.y=0
    arm.rotation.x=s*swing*(.52+.21*run)-lean
-   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*(.255+.045*run+.012*breath)
+   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.196:.255)+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear);fitArms(!tool)
+  held.update(tool,t,swing,relic,gear);fitArms(!tool,tapered)
  }}
 }

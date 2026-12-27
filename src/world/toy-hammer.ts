@@ -2,7 +2,7 @@ import {withinReach} from './play.ts'
 import type {Pose} from './pair.ts'
 
 // All ids are global seats (0–3), including when the local rig drives a guest pair.
-export type HammerActor=Pick<Pose,'role'|'x'|'y'|'z'|'hammerOff'|'hammerTarget'|'vehicle'|'carpool'|'fall'|'action'|'age'>
+export type HammerActor=Pick<Pose,'role'|'x'|'y'|'z'|'hammerOff'|'hammerTarget'|'hammerPower'|'vehicle'|'carpool'|'fall'|'action'|'age'>
 const ready=(p:HammerActor)=>!p.hammerOff&&!p.vehicle&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
 
 export function nearestFriend(players:readonly HammerActor[],role:number){
@@ -18,20 +18,21 @@ export function nearestFriend(players:readonly HammerActor[],role:number){
 }
 
 export function hammerReactions(players:readonly HammerActor[]){
- const hits=[0,0,0,0],away:Array<number|undefined>=Array(4).fill(undefined),source=[4,4,4,4]
+ const hits=[0,0,0,0],pressure=[0,0,0,0],away:Array<number|undefined>=Array(4).fill(undefined),source=[4,4,4,4]
  for(const from of players){
   const elapsed=from.age-.33
   if(from.action!=='hammer'||!ready(from)||elapsed<=0||elapsed>=.59)continue
   // A legacy client can only have aimed at its own partner.
   const to=players.find(p=>p.role===(from.hammerTarget??(from.role^1)))
   if(!to||to===from||!ready(to)||!withinReach(from,to))continue
-    const hit=Math.sin(Math.PI*elapsed/.59)
+  const hit=Math.sin(Math.PI*elapsed/.59)
   if(hit>hits[to.role]!||hit===hits[to.role]&&from.role<source[to.role]!){
    hits[to.role]=hit;source[to.role]=from.role
+   pressure[to.role]=(from.hammerPower??0)/100
    away[to.role]=Math.atan2(to.x-from.x,to.z-from.z)
   }
  }
- return {hits,away}
+ return {hits,away,pressure}
 }
 
 export function hammerHits(players:readonly HammerActor[]){return hammerReactions(players).hits}

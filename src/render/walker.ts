@@ -53,9 +53,9 @@ export function walker(scene:T.Scene,kind:Kind,plaza=false,dressable=false){
   const arm=group(body,s*(fox?.226:tiger?.287:.262),.114,.052)
   arm.name=s<0?'left-arm':'right-arm'
   arms.push(arm)
-  shape(arm,petForms.sleeve,coat,0,-.102,0,1,1.02,1)
-  if(pink||fox)shape(arm,petForms.paw,milk,0,-.215,.015,.72,.78,.68)
-  if(tiger)carve('streak',arm,ink,s*.089,-.119,.016,.016,.024,.082).rotation.x=-.22
+  shape(arm,petForms.sleeve,coat,0,-.123,0,.95,1.18,.96)
+  shape(arm,petForms.paw,pink||fox?milk:toe,0,-.258,.036,.72,.78,.68)
+  if(tiger)carve('streak',arm,ink,s*.083,-.132,.016,.016,.024,.082).rotation.x=-.22
  }
  const plume=group(tail,0,.173,-.158)
  shape(tail,petForms.tail,fur,0,.043,-.03,fox?1.39:tiger?.79:1,fox?1.22:1,fox?1.2:1)

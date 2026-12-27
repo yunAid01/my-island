@@ -98,7 +98,7 @@ export function residentHobby(rig:Rig){
   }
   // Keep the small prop out beside the chest, below the huge portrait
   // silhouette. Counter-rotate the wrist so the lens/page is readable.
-  arm.rotation.x=-.92;arm.rotation.z=-.32+.06*bob
+  arm.rotation.x=-1.24;arm.rotation.z=-.32+.06*bob
   rig.rightHand.rotation.z=-arm.rotation.z;rig.rightHand.rotation.x=-arm.rotation.x
   if(kind==='photo'){
    arm.rotation.x-=.10*Math.sin(age*3.7);rig.rightHand.rotation.x=-arm.rotation.x

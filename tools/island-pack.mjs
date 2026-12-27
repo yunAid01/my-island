@@ -1,5 +1,16 @@
 import {build} from 'esbuild'
-import {basename} from 'node:path'
+import {basename,resolve} from 'node:path'
+import {brotliCompressSync,constants} from 'node:zlib'
+
+// A preview is rebuilt for every candidate. Keep maximum compression for the
+// live game, where the same download is served many times.
+export function compressIsland(bytes,environment){
+ return brotliCompressSync(bytes,{params:{
+  [constants.BROTLI_PARAM_QUALITY]:environment==='preview'?10:11,
+  [constants.BROTLI_PARAM_LGWIN]:24,
+  [constants.BROTLI_PARAM_SIZE_HINT]:bytes.length
+ }})
+}
 
 // The private game is one authenticated download in two parts. The core comes
 // first and starts the island; rooms that open later follow in the same reply,
@@ -9,8 +20,14 @@ export function packIsland(files){
  return files.map(({name,part,text})=>mark+part+' '+name+'\n'+text).join('')
 }
 export async function buildIsland(entry='src/main.ts'){
+ // Explicit localhost-only development build. Hosted preview/production
+ // cannot substitute the prototype, even if an environment variable is set.
+ const campus=entry==='src/main.ts'&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.ISLAND_CAMPUS_LOCAL_PILOT==='1'
+ const plugins=campus?[{name:'local-campus-visit',setup(b){
+  b.onResolve({filter:/^\.\/app\/city-visit\.ts$/},args=>({path:resolve(args.resolveDir,'app/city-visit-campus.ts')}))
+ }}]:[]
  const {outputFiles,metafile}=await build({entryPoints:[entry],bundle:true,splitting:true,format:'esm',minify:true,charset:'utf8',
-  outdir:'private/pack',write:false,metafile:true})
+  outdir:'private/pack',write:false,metafile:true,plugins})
  const outputs=new Map(Object.entries(metafile.outputs).map(([path,o])=>[basename(path),o]))
  const text=new Map(outputFiles.map(f=>[basename(f.path),f.text]))
  const main=[...outputs].find(([,o])=>o.entryPoint===entry)[0]

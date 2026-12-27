@@ -70,7 +70,8 @@ test('a bird climbs away from footsteps, but a penguin stays grounded',()=>{
   const {tick,first,at}=sample(id),bird=first(2),name=id==='home'?'finch':'owl'
   tick(2.83)
   const rest=new Vector3().setFromMatrixPosition(at(name))
-  tick(2.83,beside(bird,1.25))
+  // A perch displaced by a building can be metres from its original seed.
+  tick(2.83,beside({x:rest.x,z:rest.z,yaw:bird.yaw},1.25))
   const drift=new Vector3().setFromMatrixPosition(at(name)).sub(rest)
   if(id==='ice')assert.ok(drift.length()<1e-5)
   else{
