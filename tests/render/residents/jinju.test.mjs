@@ -32,6 +32,15 @@ test('Jinju has two silver studs, a low tied bun and open cheeks in both roles',
  assert.equal(actor.root.getObjectByName('sister-hair').visible,true)
 })
 
+test('the side of Jinju’s cheek cannot sample a strip of face ink behind an ear',()=>{
+ const {geometry}=sisterModel(new T.Group(),sister).head.getObjectByName('sister-face')
+ const pos=geometry.attributes.position,uv=geometry.attributes.uv
+ for(let i=0;i<pos.count;i++){
+  if(Math.abs(pos.getX(i))<.46||Math.abs(pos.getZ(i))>.26)continue
+  assert.ok(Math.abs(uv.getX(i)-(.5+pos.getX(i)/1.4))<.0001)
+ }
+})
+
 test('Jinju keeps her black tee, yellow trousers and ochre shoes when switching avatars',async()=>{
  await drawnReady
  const npc=sisterModel(new T.Group(),sister)

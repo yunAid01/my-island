@@ -25,7 +25,7 @@ function shell(){
  }
  function finish(uv=false){
   const geo=new T.BufferGeometry().setFromPoints(spots)
-  if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(spots.flatMap(p=>[p.z<-.1?.02:.5+p.x/faceWide,p.z<-.1?.02:.5+p.y/faceWide]),2))
+  if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(spots.flatMap(p=>[.5+p.x/faceWide,p.z<-.1?.02:.5+p.y/faceWide]),2))
   geo.setIndex(index)
   return roundPosterior(geo)
  }
