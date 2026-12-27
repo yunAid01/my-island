@@ -77,7 +77,7 @@ export function familyModel(parent:T.Object3D,id:ClerkId,busy=true){
   if(busy){
    const prop=clay(cloth),at=new T.Group();at.name='clerk-prop-anchor';body.add(at)
    bring({...k,body:prop});prop.finish(at,'clerk-prop')
-   at.position.set(.242*build.girth*.42,0,.04)
+   at.position.set(.242*build.girth*.42,0,-.013)
   }
   const cap=new T.Mesh(hairShell(sheet,...shell),new T.MeshStandardMaterial({color:hair,roughness:.72,side:T.DoubleSide}));cap.castShadow=true;cap.name='clerk-hair';head.add(cap)
   arms.push(...body.children.filter(o=>o instanceof T.Group&&o!==head&&o.name!=='clerk-prop-anchor'))

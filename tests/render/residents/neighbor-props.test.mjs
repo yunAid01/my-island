@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,Matrix4,Box3} from 'three'
+import {Group,Matrix4,Box3,Vector3} from 'three'
 import {neighborProps} from '../../../src/render/residents/visual/neighbor-props.ts'
 import {neighborModel} from '../../../src/render/residents/visual/neighbor-model.ts'
 import {residents} from '../../../src/world/residents/roster/neighbors.ts'
@@ -62,7 +62,13 @@ test('the five residents carry their outfit props safely through a walk and a gr
    rig.root.updateMatrixWorld(true)
    const bounds=new Box3().setFromObject(accessory)
    assert.ok(bounds.min.y>0&&bounds.max.y<3.3,spec.prop)
-   if(spec.prop==='party')assert.ok(Math.abs(rig.leftHand.parent.rotation.x)<.05)
+   if(spec.prop==='party'){
+    // The longer arm bends forward. Measure the tray, including wrist correction.
+    const plate=rig.leftHand.getObjectByName('accessory-party')
+    const level=new Vector3(0,1,0).transformDirection(plate.matrixWorld)
+    assert.ok(level.angleTo(new Vector3(0,1,0))<.05)
+    assert.ok(Math.abs(rig.leftHand.parent.rotation.x+1.02)<.025)
+   }
   }
  }
 })

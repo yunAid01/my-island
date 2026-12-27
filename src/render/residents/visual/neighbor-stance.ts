@@ -43,11 +43,12 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
    }
    const steady=side>0&&carries
    const swing=-.55*stride*side+.04*idle
-   arm.rotation.x=steady?-1.02+.019*idle:side<0?swing*(1-wave):swing
+   arm.position.set(side*.377,.81,0)
+   arm.rotation.x=steady?-1.02+.019*idle-.38*act.reach:side<0?swing*(1-wave):swing
    const offer=side>0?.73*act.reach:0
    arm.rotation.z=side<0?-Math.max(1.79*wave,act.open)+.026*idle:.034*idle+offer+act.open
-   hand.rotation.z=steady?-arm.rotation.z-body.rotation.z:.11*lag
-   hand.rotation.x=steady?-arm.rotation.x-body.rotation.x:prop==='keys'?-arm.rotation.x+.39*lag:.08*lag
+   if(steady)hand.quaternion.copy(body.quaternion).multiply(arm.quaternion).invert()
+   else hand.rotation.set(.08*lag,0,.11*lag)
   }
  }
  function sit(){
