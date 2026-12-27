@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 import {advance,walkingGround} from '../src/world/journey.ts'
 import {townBlocked} from '../src/world/new-town.ts'
+import {stairs,stairY} from '../src/world/homestead/highland.ts'
 import {railNear} from '../src/world/island-rail/line.ts'
 import {terrainMesh} from '../src/render/garden-terrain-sample.ts'
 
@@ -44,5 +45,19 @@ test('manual and guided walks climb back up from beside the tunnel',()=>{
   }
   const [a,b]=ground(d+direction*.28*82)
   assert.ok(Math.hypot(x-a,z-b)<.01)
+ }
+})
+
+test('the main steps are set into a sloping grassy bank with a walkable rest halfway',()=>{
+ const mesh=terrainMesh(false)
+ const mid=(stairs.top+stairs.bottom)/2
+ assert.equal(stairY(mid+.45),stairY(mid-.45))
+ for(let z=stairs.bottom-2;z>=stairs.top+1;z-=.2){
+  const y=stairY(z)
+  for(const side of [-1,0,1]){
+   const x=stairs.x+side
+   assert.ok(mesh(x,z)<=y+.08&&mesh(x,z)>y-.65,'embedded tread at '+[x,z])
+   assert.equal(walkingGround('home',0,x,z),y)
+  }
  }
 })

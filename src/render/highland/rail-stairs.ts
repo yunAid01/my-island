@@ -1,3 +1,4 @@
+import {stepGarden} from './hill-steps.ts'
 import {railStair,stairFlights} from '../../world/homestead/rail-stairs.ts'
 import type {Joiner} from '../house-kit.ts'
 
@@ -14,11 +15,10 @@ export function railStairs(k:Joiner){
    const run=(finish-start)/n,drop=n===1?0:rise
    for(let i=0;i<n;i++){
     const d=start+(i+.5)*run,h=y-i*drop
-    k.box(stone[i%4]!,0,h-.22,d,side*2,.44,run+.01,undefined,.035)
-    k.box(cap,0,h-.012,d+run*.5-.06,2.86,.032,.08)
+    const cut=.42*Math.sin(i*2.1+start)
+    for(const sign of [-1,1])k.box(stone[(i+sign+1)%4]!,(sign*side+cut)/2,h-.22,d,side-sign*cut-.012,.45,run+.01,undefined,.045)
     for(const sign of [-1,1]){
-     k.box(0xafa393,sign*side,h-.22,d,.35,.62,run+.01,undefined,.02)
-     k.box(cap,sign*side,h+.11,d,.41,.095,run+.01,undefined,.025)
+     if(i%2===0)stepGarden(k,sign*(side+.30),h-.03,d+run*.16,Math.round(d*2)+sign,sign)
     }
    }
    for(const s of [-side,side]){
@@ -35,7 +35,7 @@ export function railStairs(k:Joiner){
    k.box(0xc2b29a,s,h+.02,d,.39,.56,.37,undefined,.04)
    k.box(cap,s,h+.29,d,.43,.1,.4,undefined,.04)
    k.pole(iron,s,h+.72,d,.083,.85)
-   k.ball(0xefba64,s,h+1.17,d,.119)
+   k.pole(oak,s,h+1.15,d,.108,.09)
   }
  })
 }

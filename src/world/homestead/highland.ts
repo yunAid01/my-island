@@ -1,3 +1,5 @@
+import {stairs,highlandLevel,stairY,stepCentre} from './hill-steps.ts'
+export {stairs,highlandLevel,stairY}
 import {railStairGround,railStairNear,stairPoint,railStair} from './rail-stairs.ts'
 import {expressRail} from './west-express.ts'
 import {westStation} from './west-station.ts'
@@ -9,9 +11,7 @@ import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,to
 
 // The hill behind the falls is open country: a broad, level lawn above the
 // railway tunnel, won from the sea to the north. World metres.
-export const highlandLevel=6.9
 const lawn={x:0,z:-109,w:62,d:39.5,corner:17} as const
-export const stairs={x:22.4,half:1.9,bottom:-48.9,top:-64.4} as const
 export const hillTerminal={x:28.5,z:-75} as const
 const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
 export const highlandLanes=[
@@ -98,7 +98,6 @@ export function highlandShape(x:number,z:number,h:number,level:number){
  const landing=smooth(4,1.8,Math.abs(x-stairs.x))*smooth(3,.4,Math.abs(z-stairs.top))
  return descentShape(x,z,h+(level-h)*Math.max(landing,smooth(4.4,.2,out)))
 }
-export const stairY=(z:number)=>highlandLevel*Math.max(0,Math.min(1,(z-stairs.bottom)/(stairs.top-stairs.bottom)))
 // Floor of the stairs, the tower and the open hill; null is a wall or an edge,
 // and undefined leaves the question to the rest of the island.
 export function highlandGround(x:number,z:number,terrain:()=>number):number|null|undefined{
@@ -107,7 +106,7 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
  if(z>stairs.bottom||x<-70||x>112)return undefined
- const side=Math.abs(x-stairs.x)
+ const side=Math.abs(x-stepCentre(z))
  if(z>stairs.top&&side<stairs.half+.55){
   const y=stairY(z)
   return side<stairs.half?y:y>.45?null:undefined

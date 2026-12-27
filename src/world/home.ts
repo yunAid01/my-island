@@ -1,3 +1,4 @@
+import {stairBank} from './homestead/hill-steps.ts'
 import {railStairBed} from './homestead/rail-stairs.ts'
 export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math.sin(8*a)+.88*Math.cos(4*a)
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
@@ -37,7 +38,7 @@ function widerGround(x:number,z:number){
 let line:ReturnType<typeof railGrade>|undefined
 export function homeHeight(x:number,z:number){
  const h=(line??=railGrade(widerGround)).shape(x,z,widerGround(x,z))||0
- return railStairBed(x*span,z*span,h)
+ return stairBank(x*span,z*span,railStairBed(x*span,z*span,h))
 }
 // Metres above the sea datum of the sleepers, `s` metres along the loop.
 export const railLevel=(s:number)=>(line??=railGrade(widerGround)).profile(s)*2.8
