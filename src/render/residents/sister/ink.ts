@@ -1,36 +1,37 @@
 import * as T from 'three'
 import {drawingSpace} from './trace.ts'
 
-export const cream='#fff1cf'
-const line='#17131a'
+export const cream='#ffebce'
+const line='#1b1313'
 export type Mood='calm'|'blink'|'speech'
 // Her face, line for line from the drawing and in its own pixel positions.
 export function drawSister(p:CanvasRenderingContext2D,mood:Mood){
  const stroke=(path:string,w:number,c=line)=>{p.strokeStyle=c;p.lineWidth=w;p.stroke(new Path2D(path))}
  const spot=(x:number,y:number,w:number,h:number,turn:number,c:string)=>{p.fillStyle=c;p.beginPath();p.ellipse(x,y,w,h,turn,0,Math.PI*2);p.fill()}
- const lift=mood==='speech'?-9:0
  p.lineCap='round';p.lineJoin='round'
- // One brow lies flat, the other knows better.
- stroke(`M253 ${828+lift}Q300 ${820+lift} 363 ${835+lift}`,17)
- stroke(`M519 ${826+lift}Q562 ${800+lift} 627 ${794+lift}`,17)
+ const lift=mood==='speech'?-5:0
+ p.save();p.translate(0,lift)
+ stroke('M441 611 Q469 582 503 603 M604 605 Q637 578 677 604',4.8,'#38291f')
+ p.restore()
+ spot(451,693,13.5,9,-.39,'#e79b92');spot(669,693,13.5,9,-.39,'#e79b92')
  if(mood==='blink'){
-  stroke('M250 915Q305 938 368 912M518 893Q572 908 640 870',14)
+  stroke('M450 659 Q476 679 502 661 M610 659 Q637 679 663 659',5)
  }else{
-  // Double lids, then a heavy lash line that cuts the pupils flat.
-  stroke('M243 866Q236 880 250 876Q305 870 361 886',10)
-  stroke('M250 893Q305 882 371 906',13)
-  stroke('M515 868Q565 835 625 835',10)
-  stroke('M515 885Q570 851 655 851M640 850L654 830',11)
-  p.save();p.beginPath();p.rect(230,893,160,90);p.clip();spot(306,922,51,40,-.05,line);p.restore()
-  p.save();p.beginPath();p.moveTo(500,888);p.lineTo(640,846);p.lineTo(660,960);p.lineTo(500,960);p.closePath();p.clip();spot(578,885,48,37,-.25,line);p.restore()
-  spot(311,927,21,11,-.12,'#fffefa');spot(574,890,18,12,-.55,'#fffefa')
+  for(const x of [479,631]){
+   spot(x,662,18.5,22.8,.14,'#120f13')
+   spot(x-6,668,6.7,7.2,.55,'#fffefd')
+  }
+  stroke('M429 640 L508 635 M607 639 L686 634',5.2)
+  stroke('M443 638 L440 627 Q462 627 487 623 M433 639 L431 627 M616 628 Q647 622 680 622 L681 633 M671 634 L669 622',4.5)
  }
- stroke('M426 968Q438 1005 430 1037',12)
- stroke('M254 1018L294 1010M599 973L654 966',12,'#f5a78c')
+ stroke('M535 651 L537 673 L526 684 L538 690',4.7)
  if(mood==='speech'){
-  const open='M385 1098Q465 1118 552 1086Q545 1168 468 1174Q398 1168 385 1098Z'
-  p.fillStyle='#ff9fb4';p.fill(new Path2D(open));stroke(open,13)
- }else stroke('M381 1115Q460 1150 548 1105',13)
+  const open='M521 711 Q546 727 574 706 Q561 739 545 738 Q529 736 521 711Z'
+  p.fillStyle='#ef8980';p.fill(new Path2D(open));stroke(open,4.5)
+ }else{
+  spot(551,731,9,4.7,-.3,'#e79b92')
+  stroke('M521 713 Q540 737 573 706',5.2)
+ }
 }
 const drawn=new Map<Mood,T.MeshStandardMaterial>()
 export function sisterFace(mood:Mood){

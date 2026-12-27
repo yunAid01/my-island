@@ -7,7 +7,7 @@ import {neighborStance} from '../visual/neighbor-stance.ts'
 import {hairShape,skullShape} from './head.ts'
 import {sisterFace} from './ink.ts'
 
-const skin=0xfff1cf,shoe=0x232026
+const skin=0xffebce,shoe=0x232026
 const drop=Math.sqrt(relaxedReach**2-.051**2-.049**2)
 const down=new T.Vector3(0,-1,0),line=new T.Vector3()
 function put(parent:T.Group,shape:T.BufferGeometry,finish:T.Material,name:string){
@@ -38,8 +38,16 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
  const face=put(head,skullShape(),open,'sister-face')
  const hair=put(head,hairShape(),new T.MeshStandardMaterial({color:spec.hairColor,roughness:.78,side:T.DoubleSide}),'sister-hair')
  hair.updateMorphTargets()
- // Hair tucked behind the one big ear, as she always draws it.
- const ear=sculpture();ear.bead(skin,-.635,-.13,.06,.165,.158,.1);ear.mesh(head,'sister-ear')
+ const tie=new T.Mesh(new T.TorusGeometry(.142,.023,8,28),new T.MeshStandardMaterial({color:0xc5c4be,roughness:.4}))
+ tie.position.set(.583,.12,-.255);tie.rotation.y=-1.23;tie.name='jinju-tie';hair.add(tie)
+ const ear=sculpture()
+ for(const side of [-1,1]){
+  ear.bead(skin,side*.567,-.14,.052,.124,.158,.103)
+  ear.bead(0xd58e70,side*.6,-.116,.139,.046,.081,.024)
+  ear.bead(0xc0c4cb,side*.605,-.208,.153,.041,.045,.032)
+  ear.bead(0xfcfdfd,side*.595,-.195,.18,.014,.014,.008)
+ }
+ ear.mesh(head,'sister-ear')
  const s=sculpture()
  s.rings(skin,[[.74,.07,.08],[.99,.07,.08]])
  s.rings(spec.top,[[.455,.193,.152],[.47,.2,.158],[.6,.182,.15],[.75,.203,.155],[.835,.195,.145],[.878,.13,.11],[.885,.07,.07]],20,.86)
@@ -76,6 +84,6 @@ export function sisterModel(parent:T.Object3D,spec:Neighbor){
   right.hand.quaternion.copy(right.arm.quaternion).invert()
   body.position.y+=.04*lift
  }
- function animate(...now:Parameters<typeof stance.animate>){reach(right,0);stance.animate(...now);shine(now[0])}
+ function animate(...now:Parameters<typeof stance.animate>){reach(right,0);stance.animate(...now);shine(now[2]?now[0]:0)}
  return {root,body,head,leftHand:left.hand,rightHand:right.hand,sleeve:spec.top,...stance,animate,lean,cheers}
 }
