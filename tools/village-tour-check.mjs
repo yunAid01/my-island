@@ -33,7 +33,7 @@ export async function checkVillageTour(page,width){
  await page.screenshot({path:'screen-yard-play-'+width+'.jpg'})
  await checkNewActivities(page,width)
  await page.click('#play')
- await page.click('#visitFurniture')
+ await page.click('[data-play-page=outings]');await page.click('#visitFurniture')
  await page.waitForSelector('#game.shop-open',{timeout:90000})
  await page.keyboard.down('ArrowUp')
  try{await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('또각'),undefined,{timeout:60000})}finally{await page.keyboard.up('ArrowUp')}

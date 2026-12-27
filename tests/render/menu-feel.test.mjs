@@ -5,7 +5,7 @@ import {projectFiles,generatedFiles} from '../../tools/repo-map.mjs'
 import {neighbour,menuSoundOn} from '../../src/render/ui-feel.ts'
 import {beltAngle} from '../../src/render/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud-tray.ts'
-import {arc,pocketSpaces} from '../../src/render/pocket.ts'
+import {arc,pocketSpaces,pocketRows} from '../../src/render/pocket.ts'
 import {propKinds,propPhoto,furniturePhoto} from '../../src/render/prop-photo.ts'
 import {bagLook,bagMenus} from '../../src/render/bag-look.ts'
 import {recipes} from '../../src/world/yard.ts'
@@ -31,6 +31,13 @@ test('bag rows hang evenly on both layouts and the free dots fill them',()=>{
   assert.deepEqual(row,row.toReversed())
   assert.ok(row[0]>row[columns>>1])
   assert.ok(pocketSpaces>=columns*4)
+ }
+})
+test('a light bag leaves room for its shortcuts and every item stays reachable as it fills',()=>{
+ assert.equal(pocketRows(8,5),3)
+ assert.equal(pocketRows(8,8),3)
+ for(const columns of [5,8])for(const count of [15,16,20,21,26,33]){
+  assert.ok(pocketRows(count,columns)*columns>=count)
  }
 })
 test('every menu button in the drawer still exists in the page, once',()=>{

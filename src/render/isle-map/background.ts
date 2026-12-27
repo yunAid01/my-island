@@ -52,7 +52,7 @@ export function paper(id:Region,seed:number,town=false,mini=false){
  const occupied:Area[]=[]
  function label(value:string,u:number,v:number){
   if(mini&&value!=='N')return
-  c.font=town&&value.length===2?'800 10.5px system-ui,sans-serif':'800 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
+  c.font=town&&value.length===2?'800 10.5px Jua,system-ui,sans-serif':'800 12px Jua,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle'
   occupied.push({u,v,w:c.measureText(value).width/2+2,h:9})
   c.lineWidth=4;c.strokeStyle='#fff9de';c.strokeText(value,u,v)
   c.fillStyle='#285856';c.fillText(value,u,v)

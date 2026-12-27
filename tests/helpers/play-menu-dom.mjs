@@ -6,9 +6,13 @@ export function playMenuDocument(choices){
   close(){this.open=false},showModal(){this.open=true},
   insertAdjacentHTML(_,html){this.innerHTML=html+(this.innerHTML??'')}})
  const dialog=()=>{
-  const section=element(),button=element(),modal=element()
-  section.append=(...nodes)=>{section.children.push(...nodes);for(const node of nodes)if(node.dataset.game)choices[node.dataset.game]=node}
-  modal.querySelector=name=>name==='section'?section:name==='button'?button:undefined
+  const modal=element()
+  const parts=Object.fromEntries(['section','button','nav','.toys','.friends','.outings'].map(name=>[name,element()]))
+  for(const part of Object.values(parts))part.append=(...nodes)=>{
+   part.children.push(...nodes)
+   for(const node of nodes)if(node.dataset.game)choices[node.dataset.game]=node
+  }
+  modal.querySelector=name=>parts[name]
   return modal
  }
  return {body:element(),querySelector(){return {before(){}}},createElement(name){return name==='dialog'?dialog():element()}}

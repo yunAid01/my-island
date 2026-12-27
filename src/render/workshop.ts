@@ -5,7 +5,6 @@ import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
 import {islandStorage,seatNames,seatRole,guestStorage} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
-import {hammerSetting} from './toy-hammer.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
@@ -310,7 +309,7 @@ export function workshop(ctx:Host){
    (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
    (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
-  if(menu)panel.append(hammerSetting(ctx.active()),common.entry(),fixed.entry())
+  if(menu)panel.append(common.entry(),fixed.entry())
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})
   else if(changingPage)panel.scrollTop=0

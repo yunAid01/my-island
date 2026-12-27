@@ -70,7 +70,7 @@ export function drawFlag(c:Pen,id:Region){
  // The ribbon folds back behind itself at both ends.
  c.fillStyle=ink;c.fill(new Path2D('M62 540 H150 V626 H62 L92 583Z M538 540 H450 V626 H538 L508 583Z'))
  c.fillStyle=cream;c.fill(new Path2D('M104 520 Q300 500 496 520 V608 Q300 588 104 608Z'));c.strokeStyle=ink;c.lineWidth=7;c.stroke(new Path2D('M104 520 Q300 500 496 520 V608 Q300 588 104 608Z'))
- c.fillStyle=ink;c.textBaseline='middle';c.textAlign='center';c.font='800 58px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
+ c.fillStyle=ink;c.textBaseline='middle';c.textAlign='center';c.font='800 58px Jua,"Malgun Gothic","Apple SD Gothic Neo",sans-serif'
  c.fillText(names[ids.indexOf(id)]!,300,558,350)
  c.strokeStyle=cream;c.lineWidth=44;c.strokeRect(0,0,600,680);c.strokeStyle=gold;c.lineWidth=5;c.setLineDash([16,12]);c.strokeRect(12,12,576,656)
  c.restore()

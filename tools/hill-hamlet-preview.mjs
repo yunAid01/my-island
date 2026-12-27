@@ -34,7 +34,7 @@ const t=40;actors.tick(new T.Vector3(20,6.9,-111),true,t)
 function view(which:number){
  if(which===0){camera.position.set(21,55,-47);camera.lookAt(20,6.9,-117)}
  else if(which===1){camera.position.set(43,16,-108);camera.lookAt(40,9.3,-128)}
- else {camera.position.set(5.5,13,-84);camera.lookAt(5.5,9,-100)}
+ else {camera.position.set(5.5,13,-116);camera.lookAt(5.5,9,-100)}
  renderer.render(scene,camera)
 }
 const counts=hillHamletHomes.map(h=>{

@@ -1,3 +1,4 @@
+import {playPages} from './play-pages.ts'
 import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {isPlay,playNames,slide,type Play} from '../world/play.ts'
 import {seatRole} from './island-storage.ts'
@@ -42,21 +43,18 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   if(emotion?.open()){emotion.close();return};if(menu.open){menu.close();return}
   if(!available()||games[active()]==='hammer')return
   if(games[active()])stop(active())
-  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();menu.showModal()}
+  else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();show('toys');menu.showModal()}
  }
  button.onclick=toggle
- menu.innerHTML=`<style>
-  #playMenu .duet small{display:block;margin-top:1px;font-weight:500;letter-spacing:0;color:inherit}
-  @media(max-height:530px){#playMenu section{margin:10px 0;gap:5px}#playMenu section button{padding-block:7px}}
- </style><b>우리 뭐 하고 놀까?</b><section></section><button>닫기</button>`
- menu.querySelector('button')!.onclick=()=>menu.close();const emotion=localReactionMenu(menu,players,active,notice)
+ const show=playPages(menu)
+ const emotion=localReactionMenu(menu,players,active,notice)
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
   const choice=document.createElement('button')
   choice.innerHTML=menuPhoto(pictures[g])+title
   if(isDance(g)){
    choice.className='duet'
-   choice.innerHTML=menuPhoto(pictures[g])+'<span>'+title+'<small>'+dances[g]+'</small></span>'
+   choice.innerHTML=menuPhoto(pictures[g])+dances[g];choice.setAttribute('aria-label',title+' '+dances[g])
   }
   choice.dataset.game=g
   choice.onclick=()=>{
@@ -68,12 +66,12 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
     if(!connected&&other.visible){
      games[1-i]=g;start[1-i]=now();other.rotation.y=0
     }
-    notice(connected&&games[1-i]!==g?'펫들과 '+dances[g]+'! 친구도 같은 번호를 고르면 박자가 맞아.':'펫들과 함께 '+dances[g]+'!')
+    notice(connected&&games[1-i]!==g?'펫들과 '+dances[g]+'! 친구도 같은 춤을 고르면 박자가 맞아.':'펫들과 함께 '+dances[g]+'!')
    }else if(g==='sled')notice('방향키나 조이스틱으로 출발! 손을 떼면 천천히 멈춰.')
    else me.rotation.y=0
    games[i]=g;start[i]=now();label()
   }
-  menu.querySelector('section')!.append(choice)
+  menu.querySelector(isDance(g)?'.friends':'.toys')!.append(choice)
  }
  const stage=document.createElement('button')
  stage.id='visitStage'
@@ -86,7 +84,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    players[active()]!.root.rotation.y=0
    if(!connected)players[1-active()]!.root.rotation.y=0
    toggle()
-   stage.hidden=true
+   stage.hidden=true;show('friends')
    menu.querySelector<HTMLButtonElement>('[data-game=dance]')?.focus()
   })
  }
@@ -111,7 +109,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   b.onclick=()=>{if(atHome()&&available()){menu.close();visitShop?.(i?1:0)}}
   return b
  })
- menu.querySelector('section')!.append(stage,picnic,...shops,park)
+ menu.querySelector('.outings')!.append(stage,picnic,...shops,park)
  label()
  const canSwing=()=>!games[active()]&&!menu.open&&!emotion?.open()&&available()
  return {clear,toggle,open:()=>menu.open||!!emotion?.open(),canSwing,
@@ -127,7 +125,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
    return isDance(g)&&players[i]!.root.visible?danceStep(g,seconds,i):undefined
   },
   key(e:KeyboardEvent){
-   if(emotion?.open()){if(e.code==='Escape')emotion.close();return true};if(menu.open)return true
+   if(emotion?.open()){if(e.code==='Escape')emotion.close();return true};if(menu.open){if(e.code==='KeyP'&&!e.repeat)menu.close();return true}
    if(e.code==='KeyP'){if(!e.repeat)toggle();return true}
    if(e.code==='Escape'&&games[active()]){stop(active());return true}
    return false

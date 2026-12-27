@@ -16,7 +16,7 @@ function lettering(){
  if(!board){
   const c=document.createElement('canvas');c.width=384;c.height=128
   const g=c.getContext('2d')!
-  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#7c3a2b';g.font='900 82px ui-rounded,"Malgun Gothic",sans-serif';g.fillText('매표소',192,70)
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#7c3a2b';g.font='900 82px Jua,ui-rounded,"Malgun Gothic",sans-serif';g.fillText('매표소',192,70)
   board=new T.CanvasTexture(c);board.colorSpace=T.SRGBColorSpace
  }
  return new T.Mesh(new T.PlaneGeometry(.96,.32),new T.MeshBasicMaterial({map:board,transparent:true,depthWrite:false}))

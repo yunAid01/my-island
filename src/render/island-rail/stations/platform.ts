@@ -29,8 +29,8 @@ export function nameBoard({k,root}:Site,name:string,x:number,z:number,look:Look,
  if(typeof document==='undefined')return
  const c=document.createElement('canvas');c.width=512;c.height=160
  const p=c.getContext('2d')!;p.fillStyle=look.sign[0];p.fillRect(0,0,512,160);p.strokeStyle=look.sign[1];p.lineWidth=5;p.strokeRect(9,9,494,142)
- p.fillStyle=look.sign[2];p.textAlign='center';p.textBaseline='middle';p.font='bold 74px sans-serif';p.fillText(name,256,note?66:84,460)
- if(note){p.fillStyle=look.sign[1];p.font='bold 26px sans-serif';p.fillText(note,256,126,460)}
+ p.fillStyle=look.sign[2];p.textAlign='center';p.textBaseline='middle';p.font='bold 74px Jua,sans-serif';p.fillText(name,256,note?66:84,460)
+ if(note){p.fillStyle=look.sign[1];p.font='bold 26px Jua,sans-serif';p.fillText(note,256,126,460)}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const face=new T.PlaneGeometry(w-.24,.74),ink=new T.MeshStandardMaterial({map,roughness:.7})
  // Readable from the train and from the footpath behind.

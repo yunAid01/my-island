@@ -44,8 +44,8 @@ function lights(root:T.Object3D,k:Joiner,up:boolean){
  return (now:number)=>{
   const minute=Math.floor(now/10000);if(minute===shown)return;shown=minute
   const g=c.getContext('2d')!,rows=listings.map((l,i)=>({l,d:change(i,now),p:price(i,now)})).sort((p,q)=>up?q.d-p.d:p.d-q.d).slice(0,6),ink=up?'#ff9b8a':'#8fc4ff'
-  g.fillStyle='#16282c';g.fillRect(0,0,768,560);g.textBaseline='middle';g.textAlign='center';g.fillStyle=ink;g.font='bold 46px sans-serif';g.fillText(up?'▲ 지금 오르는 종목':'▼ 지금 내리는 종목',384,46)
-  rows.forEach(({l,d,p},i)=>{const y=126+i*76;g.fillStyle=i%2?'#1c3338':'#21404a';g.fillRect(16,y-33,736,66);g.fillStyle=l.color;g.beginPath();g.arc(48,y,14,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff4d8';g.font='bold 36px sans-serif';g.fillText(l.name,78,y,310);g.textAlign='right';g.fillText(p.toLocaleString('ko'),545,y);g.fillStyle=ink;g.fillText((d>0?'+':'')+(d*100).toFixed(1)+'%',738,y)})
+  g.fillStyle='#16282c';g.fillRect(0,0,768,560);g.textBaseline='middle';g.textAlign='center';g.fillStyle=ink;g.font='bold 46px Jua,sans-serif';g.fillText(up?'▲ 지금 오르는 종목':'▼ 지금 내리는 종목',384,46)
+  rows.forEach(({l,d,p},i)=>{const y=126+i*76;g.fillStyle=i%2?'#1c3338':'#21404a';g.fillRect(16,y-33,736,66);g.fillStyle=l.color;g.beginPath();g.arc(48,y,14,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff4d8';g.font='bold 36px Jua,sans-serif';g.fillText(l.name,78,y,310);g.textAlign='right';g.fillText(p.toLocaleString('ko'),545,y);g.fillStyle=ink;g.fillText((d>0?'+':'')+(d*100).toFixed(1)+'%',738,y)})
   map.needsUpdate=true
  }
 }
@@ -58,7 +58,7 @@ function ticker(root:T.Object3D){
  return (now:number,t:number)=>{
   map.offset.x=t*.012%1
   const minute=Math.floor(now/60000);if(minute===shown)return;shown=minute
-  const g=c.getContext('2d')!;g.fillStyle='#101c20';g.fillRect(0,0,4096,64);g.textBaseline='middle';g.font='bold 34px sans-serif'
+  const g=c.getContext('2d')!;g.fillStyle='#101c20';g.fillRect(0,0,4096,64);g.textBaseline='middle';g.font='bold 34px Jua,sans-serif'
   for(let n=0;n<13;n++){const i=(n*7+minute)%listings.length,d=change(i,now),u=12+n*314;g.fillStyle='#ffe7ab';g.fillText(listings[i]!.name,u,33,170);g.fillStyle=d>=0?'#ff9b8a':'#8fc4ff';g.fillText((d>=0?'▲':'▼')+Math.abs(d*100).toFixed(1)+'%',u+182,33,120)}
   map.needsUpdate=true
  }

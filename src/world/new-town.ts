@@ -1,5 +1,5 @@
 import type {Settlement} from './settlement.ts'
-import {districtLane,exchangeSite,petSite,mineShopSite} from './harbor-district.ts'
+import {districtLane,exchangeSite,petSite,mineSite,mineShopSite} from './harbor-district.ts'
 import {squareBlocked,squareReserved} from './farming/produce-market.ts'
 import {clerkBlocked} from './residents/family/clerks.ts'
 import {clubBlocked,clubReserved} from './residents/club/homes.ts'
@@ -24,7 +24,7 @@ export const town:Record<TownKey,Site>={
  exchange:{...exchangeSite,w:9.6,d:4.1,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
  pets:{...petSite,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
  mineshop:{...mineShopSite,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
- mine:{x:11.8,z:-48.2,w:4.5,d:3.6,name:'반짝이 광산',enter:'광산 들어가기'},
+ mine:{...mineSite,name:'반짝이 광산',enter:'광산 들어가기'},
  aquarium:{x:24,z:106.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'},
  // Behind the plaza, one on each side of the campfire.
  garden:{x:-16,z:-30.3,w:9.5,d:5.9,name:'꾸익 식물원',enter:'식물원 들어가기'},
@@ -35,7 +35,12 @@ export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
 export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
 export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
 export function townReserved(x:number,z:number,margin=0){
- return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||townKeys.some(k=>{const s=town[k],front=z-s.z;return Math.abs(x-s.x)<s.w+.5+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin})
+ return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||townKeys.some(k=>{
+  const s=town[k],front=z-s.z
+  // Leave the existing forage patch beside the mine's narrow approach intact.
+  const width=k==='mine'&&front>s.d+.55+margin?2.2:s.w+.5
+  return Math.abs(x-s.x)<width+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin
+ })
 }
 export function nearTown(x:number,z:number){
  return townKeys.find(k=>{const s=town[k],front=z-s.z-s.d;return Math.abs(x-s.x)<Math.min(2,s.w-.2)&&front>=0&&front<2.1})

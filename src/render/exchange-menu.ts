@@ -41,7 +41,7 @@ export function exchangeMenu(ctx:Context){
   const g=canvas.getContext('2d')!,values=line.map(p=>p.price),lo=Math.min(...values),hi=Math.max(...values),pad=Math.max(1,(hi-lo)*.14)
   g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h)
   const left=12,right=50,top=16,bottom=22,x=(i:number)=>left+(w-left-right)*i/(line.length-1),y=(v:number)=>h-bottom-(h-top-bottom)*(v-lo+pad)/(hi-lo+pad*2)
-  g.font='700 11.5px sans-serif';g.fillStyle='#8a6f55';g.strokeStyle='#efe2c2';g.lineWidth=1;g.textBaseline='middle'
+  g.font='700 11.5px Jua,sans-serif';g.fillStyle='#8a6f55';g.strokeStyle='#efe2c2';g.lineWidth=1;g.textBaseline='middle'
   for(const v of hi>lo?[hi,Math.round((hi+lo)/2),lo]:[hi]){g.beginPath();g.moveTo(left,y(v));g.lineTo(w-right,y(v));g.stroke();g.fillText(num(v),w-right+8,y(v))}
   g.textBaseline='alphabetic';g.fillText(clock(line[0]!.time,span>0),left,h-7);g.textAlign='right';g.fillText('지금',w-right,h-7);g.textAlign='left'
   g.beginPath();line.forEach((p,i)=>i?g.lineTo(x(i),y(p.price)):g.moveTo(x(i),y(p.price)))

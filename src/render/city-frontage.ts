@@ -41,18 +41,18 @@ function sheet(){
   g.fillStyle=f.bg;g.fillRect(x,y,w,h)
   if(f.stripe){g.fillStyle=f.stripe;g.fillRect(x,y+h-14,w,8);g.fillStyle=f.ink;g.fillRect(x,y+h-6,w,6)}
   g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,y,w,4);g.fillRect(x,y+h-3,w,3)
-  g.fillStyle=f.ink;g.font='bold 54px sans-serif';g.fillText(f.board,x+w/2,y+h/2+2,w-80)
+  g.fillStyle=f.ink;g.font='bold 54px Jua,sans-serif';g.fillText(f.board,x+w/2,y+h/2+2,w-80)
   const [vx,vy,vw,vh]=region.vertical(i)
   g.fillStyle=f.vbg;g.fillRect(vx,vy,vw,vh)
   g.strokeStyle=f.vink;g.globalAlpha=.4;g.lineWidth=3;g.strokeRect(vx+4,vy+4,vw-8,vh-8);g.globalAlpha=1
-  g.fillStyle=f.vink;g.font='bold 40px sans-serif'
+  g.fillStyle=f.vink;g.font='bold 40px Jua,sans-serif'
   const chars=[...f.vertical],step=Math.min(48,(vh-24)/chars.length)
   chars.forEach((ch,k)=>g.fillText(ch,vx+vw/2,vy+vh/2+(k-(chars.length-1)/2)*step,vw-10))
  })
  fronts.filter(f=>f.upper).forEach((f,i)=>{
   const [x,y,w,h]=region.window(i)
   g.fillStyle='rgba(255,255,255,.0)';g.clearRect(x,y,w,h)
-  g.fillStyle=['#ffffff','#fff3a8','#ffd0d0','#d8f0ff'][i%4]!;g.font='bold 44px sans-serif';g.fillText(f.upper!,x+w/2,y+h/2+2,w-40)
+  g.fillStyle=['#ffffff','#fff3a8','#ffd0d0','#d8f0ff'][i%4]!;g.font='bold 44px Jua,sans-serif';g.fillText(f.upper!,x+w/2,y+h/2+2,w-40)
  })
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  return t

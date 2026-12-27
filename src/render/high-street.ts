@@ -106,7 +106,7 @@ export function storefront(home:T.Scene,i:0|1){
  const c=canvas.getContext('2d')!
  c.fillStyle='#ffedc7';c.beginPath();c.roundRect(5,5,590,134,53);c.fill()
  c.strokeStyle='#bb804d';c.lineWidth=7;c.stroke()
- c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
+ c.fillStyle=i?'#22594f':'#8c3926';c.font='bold 81px Jua,sans-serif';c.textAlign='center';c.fillText(site.name,300,99)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(3.05,.73),new T.MeshBasicMaterial({map,transparent:true}))
  sign.position.set(0,i?3.3:3.17,i?1.46:1.27);root.add(sign)

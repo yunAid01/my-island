@@ -16,7 +16,7 @@ export function openBestiary(unlocked:readonly number[]){
  const modal=document.createElement('dialog')
  modal.id='monsterBook'
  modal.setAttribute('aria-label','꾸익섬 몬스터 도감')
- modal.style.cssText='width:100vw;height:100dvh;max-height:none;max-width:none;border:0;padding:0;margin:0;background:#12202a;overflow:auto;overscroll-behavior:contain'
+ modal.style.cssText='width:100vw;height:100dvh;max-height:none;max-width:none;border:0;padding:0;margin:0;background:#fffaea;overflow:auto;overscroll-behavior:contain'
  const host=document.createElement('div'),shadow=host.attachShadow({mode:'open'})
  shadow.innerHTML=layout
  modal.append(host)
@@ -104,8 +104,8 @@ export function openBestiary(unlocked:readonly number[]){
   view(new T.Vector3(0,air?.965:size.y*.39,0),ratio*h,h,yaw,elevation)
   loop=requestAnimationFrame(frame)
  }
- $('#turn').onclick=()=>{spin=!spin;$('#turn').setAttribute('aria-pressed',String(spin))}
- $('#pause').onclick=()=>{playing=!playing;$('#pause').textContent=playing?'동작 정지':'동작 재생'}
+ $('#turn').onclick=()=>{spin=!spin;$('#turn').textContent=spin?'회전 멈추기':'돌려 보기';$('#turn').setAttribute('aria-pressed',String(spin))}
+ $('#pause').onclick=()=>{playing=!playing;$('#pause').textContent=playing?'멈추기':'움직이기'}
  $('#hit').onclick=()=>{if(!playing)$('#pause').click();braceMonster(current.root)}
  $('#front').onclick=()=>{if(spin)$('#turn').click();yaw=0;elevation=.15;zoom=1}
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,elevation]}

@@ -44,6 +44,12 @@ if(process.env.VERCEL)await writeFile('private/game.br',compressIsland(privateBu
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')
+// Keep the entry page self-contained, including the font's distribution terms.
+const face=await readFile('web/Jua-Regular.woff2'),licence=await readFile('web/Jua-OFL.txt','utf8')
+const theme=await readFile('web/paper.css','utf8')
+page=page.replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+theme+'</style>')
+ .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
+ .replace('/*Jua-OFL.txt*/',()=> '/*'+licence+'*/')
 for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','campus.css','campus.html']){
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)

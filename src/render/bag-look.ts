@@ -1,19 +1,21 @@
 import {talkLook} from './talk-look.ts'
-// Every ordinary menu wears the look of the bag: one soft cream pebble without
-// ruled frames, raised card buttons in three colours and rows that
-// sit on it like stones. Rooms that fill the screen keep their own stage.
+// Shared paper, headings and focus cues. Full-screen scenes own their stage.
 export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsPanel','avatarPicker','garage','islandTale','baitShop','playMenu','lifeCalendar',
- 'together','mailDirections','nurseryMenu','barbecueMenu','tailorMenu','snackTray','pantry','carpoolPanel','travelMenus','parkCard','watercraftShop',
+ 'fishBook','crewPanel','barberSalon','giftMenu','homeAquarium','marketMenu','marketInspect','exchangeMenu','mineMenu','petMenu','mailUnlock','local-emotion-pilot','together','mailDirections','nurseryMenu','barbecueMenu','tailorMenu','snackTray','pantry','carpoolPanel','travelMenus','parkCard','watercraftShop',
  'whaleCollection','bottaVisit','standardCardRoom','gostopRoom','onlineCardRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
 export const bagLook=talkLook+`
+${shell}{font-family:var(--island-font);letter-spacing:-.035em;overscroll-behavior:contain;scrollbar-color:#d5b982 transparent;scrollbar-width:thin}
+${shell} :is(button,input,select){font-family:inherit;letter-spacing:-.035em}
+${shell} :is(button[aria-label$="닫기"],button[data-close],.islandPageTitle button,#isleClose,#closeBag){min-height:44px;min-width:44px;background:#f1e6c9;color:#624831;box-shadow:none}
+${shell} nav button:is([aria-pressed=true],[aria-current=true],.active){color:#165b50;background:var(--brush);box-shadow:none}
 ${shell}{background:${cream};color:${ink};border:0;border-radius:44px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66}
 ${shell}::backdrop{background:#2a1d1638;backdrop-filter:none;-webkit-backdrop-filter:none}
 ${shell}[open]{animation:bagOpen .26s cubic-bezier(.25,1.45,.5,1)}
 @keyframes bagOpen{from{scale:.93;translate:0 14px;opacity:0}}
 ${shell} :is(h2,h3){color:${ink};letter-spacing:-.04em}
-${shell} :is(button,select){border:0;box-shadow:0 2px 0 #5f463640;border-radius:13px;min-height:44px;min-width:44px}
+${shell}:where(:not(#fishBook,#graphicsPanel,#playMenu,#travelMenus,#whaleCollection)) :is(button,select){border:0;box-shadow:0 2px 0 #5f463640;border-radius:13px;min-height:44px;min-width:44px}
 ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6c5}
 /* The map: a round window onto the island, places as pebbles. */
 #isleMap#isleMap{padding:18px 20px 20px}
@@ -55,7 +57,7 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #questPages#questPages .sheets h3{color:#fffbe8}
 #questPages#questPages .sheets .done h3{color:#604125}
 #questPages#questPages .parts button{border-radius:13px;background:${stone};color:#7a5f49;box-shadow:none}
-#questPages#questPages .parts button[aria-current=true]{background:${leaf};color:#fffbe8}
+#questPages#questPages .parts button[aria-current=true]{background:var(--brush);color:#165b50}
 #questPages#questPages .nextStop{background:none;border:0;color:#8a7359;text-align:center}
 #avatarPicker#avatarPicker{padding:18px 24px}
 #avatarPicker#avatarPicker .title{padding:0 8px}
@@ -68,8 +70,8 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #avatarPicker#avatarPicker .bar{border-top:2px dotted #eadcb9}
 #islandTale#islandTale{padding:20px 24px}
 #islandTale#islandTale .heading{padding:0 8px}
-#islandTale#islandTale .tabs button{background:${stone};color:#7a5f49;border-radius:13px}
-#islandTale#islandTale .tabs button[aria-pressed=true]{background:${leaf};color:#fffbe8}
+#islandTale#islandTale .tabs button{box-shadow:none;background:none;color:#7a5f49;border-radius:13px}
+#islandTale#islandTale .tabs button[aria-pressed=true]{background:var(--brush);color:#165b50}
 #islandTale#islandTale .heading button{background:${stone};color:${ink}}
 #islandTale#islandTale article{background:#fffdf4;border-radius:36px;box-shadow:inset 0 0 0 3px #f3e6c5;padding:18px 24px}
 /* The stall: goods on their own stones, prices as raised cards. */
@@ -87,26 +89,8 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #baitShop#baitShop section:not(.title) button{flex:1 0 auto;padding-inline:8px}
 #baitShop#baitShop .title{border:0;background:${cream};padding:8px 10px}
 #baitShop#baitShop .title button{background:${stone};color:${ink}}
-#graphicsPanel#graphicsPanel{padding:26px 30px!important;border:0!important;border-radius:44px!important;background:${cream}!important}
-#graphicsPanel#graphicsPanel button{background:${leaf};color:#fffbe8}
-/* Things to do: raised tiles, two by two. */
-#playMenu#playMenu{padding:24px 22px 20px;width:min(560px,94vw)}
-#playMenu#playMenu section{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
-#playMenu#playMenu section button:nth-child(n){grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 10px;font-size:14px;line-height:1.3;word-break:keep-all}
-#playMenu#playMenu section button[hidden]{display:none}
-#playMenu#playMenu section svg{width:72px;height:72px}
-#playMenu#playMenu section button:nth-child(n){border-radius:14px;box-shadow:0 3px 0 #dcc69a;border:0;background:${stone};color:${ink};min-height:58px}
-#playMenu#playMenu section [id^=visit]:nth-child(n){background:#dcefdc;color:#1c5e4e;box-shadow:0 3px 0 #a9cdb0}
-#playMenu#playMenu section .duet:nth-child(n){background:#ffe3c9;color:${ink};box-shadow:0 3px 0 #e5b58d}
-#playMenu#playMenu>button{background:${stone};color:${ink}}
 ${shell} button:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
 ${shell} button:disabled{opacity:.62}
 @media(max-width:560px){${shell}{border-radius:36px}#isleMap#isleMap{padding:14px}#isleMap#isleMap canvas{border-radius:28px}#neighborPanel#neighborPanel,#garage#garage,#islandTale#islandTale,#avatarPicker#avatarPicker{padding:16px 14px}#baitShop#baitShop{padding:12px 12px 16px}}
-/* Scrolling down a page lets each card float up as it comes into view. Browsers
-   without scroll timelines simply show everything. */
-@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
- :is(#questPages .sheets :is(article,.life-track-entry,li),#fishBook :is(.fishGrid article,.wildBasket,.animalKit,.harborBook,.stamp),#studio article>div,#baitShop section:not(.title),#garage section,#neighborPanel .neighborList li){animation:floatUp linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
-}}
-@keyframes floatUp{from{opacity:.15;translate:0 26px;scale:.93}}
 @media(prefers-reduced-motion:reduce){${shell}[open]{animation:none}}
 `

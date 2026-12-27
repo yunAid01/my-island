@@ -16,7 +16,7 @@ export function wallSign(parent:T.Object3D,text:string,w:number,h:number,x:numbe
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w)
  const ctx=c.getContext('2d')!,lines=text.split('\n'),size=Math.min(c.height*.5/lines.length**.6,54)
  ctx.fillStyle=colors[0]!;ctx.fillRect(0,0,512,c.height);ctx.strokeStyle=colors[1]!;ctx.lineWidth=10;ctx.strokeRect(6,6,500,c.height-12)
- ctx.fillStyle=colors[2]!;ctx.font='bold '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.fillStyle=colors[2]!;ctx.font='bold '+size+'px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
  lines.forEach((line,i)=>ctx.fillText(line,256,c.height*((i+.5)/lines.length*.8+.1)+3,470))
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));m.position.set(x,y,z);parent.add(m)
@@ -31,8 +31,8 @@ export function priceCards(parent:T.Object3D,list:readonly {text:string,cost:str
  list.forEach((card,i)=>{
   const u=i%2*256,v=Math.floor(i/2)*96
   ctx.fillStyle='#a5713f';ctx.fillRect(u,v,256,96);ctx.fillStyle='#fff8e2';ctx.fillRect(u+6,v+6,244,84)
-  ctx.fillStyle='#5f4636';ctx.font='bold 31px sans-serif';ctx.fillText(card.text,u+128,v+32,232)
-  ctx.fillStyle='#1f7d69';ctx.font='bold 29px sans-serif';ctx.fillText(card.cost,u+128,v+67,232)
+  ctx.fillStyle='#5f4636';ctx.font='bold 31px Jua,sans-serif';ctx.fillText(card.text,u+128,v+32,232)
+  ctx.fillStyle='#1f7d69';ctx.font='bold 29px Jua,sans-serif';ctx.fillText(card.cost,u+128,v+67,232)
   const at=new T.Matrix4().makeRotationY(card.ry??0).setPosition(card.x,card.y,card.z),p=new T.Vector3()
   for(const [a,b] of [[-1,0],[1,0],[1,1],[-1,1]] as const){
    p.set(a*.42,b*.3,-b*.13).applyMatrix4(at);points.push(p.x,p.y,p.z)

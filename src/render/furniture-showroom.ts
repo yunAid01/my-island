@@ -113,7 +113,7 @@ export function furnitureShowroom(){
  const letters=board.getContext('2d')!
  letters.fillStyle='#79553d';letters.fillRect(0,0,256,96)
  letters.fillStyle='#fff3d5';letters.fillRect(5,5,246,86)
- letters.fillStyle='#4b634d';letters.font='bold 35px sans-serif';letters.textAlign='center';letters.textBaseline='middle'
+ letters.fillStyle='#4b634d';letters.font='bold 35px Jua,sans-serif';letters.textAlign='center';letters.textBaseline='middle'
  letters.fillText('나뭇결 가구점',128,50,238)
  const boardMap=new T.CanvasTexture(board);boardMap.colorSpace=T.SRGBColorSpace
  const plaque=new T.Mesh(new T.PlaneGeometry(1.84,.53),new T.MeshBasicMaterial({map:boardMap}))
@@ -158,8 +158,8 @@ export function furnitureShowroom(){
    g.fillStyle='#fff7e3';g.fillRect(8,7,240,82)
    g.fillStyle='#c39b61';for(const x of [12,241])for(const y of [12,81])g.fillRect(x,y,3,3)
    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#513522'
-   g.font='bold 25px sans-serif';g.fillText(item.name,128,33,235)
-   g.font='bold 20px sans-serif';g.fillStyle='#317965';g.fillText(item.price+'마일',128,69)
+   g.font='bold 25px Jua,sans-serif';g.fillText(item.name,128,33,235)
+   g.font='bold 20px Jua,sans-serif';g.fillStyle='#317965';g.fillText(item.price+'마일',128,69)
    tag.map.needsUpdate=true
   })
  }

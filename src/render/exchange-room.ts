@@ -26,18 +26,18 @@ function bigBoard(root:T.Object3D,w:number,h:number,y:number,z:number){
   const g=c.getContext('2d')!,rows=per/2,page=at%pages,top=64,step=(c.height-top-62)/rows
   g.fillStyle='#243f3a';g.fillRect(0,0,c.width,c.height)
   g.fillStyle='#2f534c';g.fillRect(0,0,c.width,top)
-  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffd57a';g.font='bold 34px sans-serif';g.fillText('오늘의 시세',28,top/2+2)
-  g.textAlign='right';g.fillStyle='#bfe0d2';g.font='bold 25px sans-serif';g.fillText(page+1+' / '+pages+' · 단위 마일',c.width-28,top/2+2)
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffd57a';g.font='bold 34px Jua,sans-serif';g.fillText('오늘의 시세',28,top/2+2)
+  g.textAlign='right';g.fillStyle='#bfe0d2';g.font='bold 25px Jua,sans-serif';g.fillText(page+1+' / '+pages+' · 단위 마일',c.width-28,top/2+2)
   listings.slice(page*per,page*per+per).forEach((s,n)=>{
    const i=page*per+n,x=Math.floor(n/rows)*512,row=top+8+(n%rows)*step,mid=row+step/2,d=change(i,now)
    if(n%rows%2===0){g.fillStyle='#29483f';g.fillRect(x+10,row+2,492,step-4)}
    g.fillStyle=s.color;g.beginPath();g.arc(x+38,mid,11,0,7);g.fill()
-   g.textAlign='left';g.fillStyle=ink;g.font='bold 30px sans-serif';g.fillText(s.name,x+60,mid+1,190)
-   g.textAlign='right';g.font='bold 33px sans-serif';g.fillText(price(i,now).toLocaleString('ko'),x+352,mid+1)
-   g.font='bold 27px sans-serif';g.fillStyle=d>.0005?'#ff9b8a':d<-.0005?'#8fc4ff':'#d8d2be';g.fillText(share(d),x+494,mid+1)
+   g.textAlign='left';g.fillStyle=ink;g.font='bold 30px Jua,sans-serif';g.fillText(s.name,x+60,mid+1,190)
+   g.textAlign='right';g.font='bold 33px Jua,sans-serif';g.fillText(price(i,now).toLocaleString('ko'),x+352,mid+1)
+   g.font='bold 27px Jua,sans-serif';g.fillStyle=d>.0005?'#ff9b8a':d<-.0005?'#8fc4ff':'#d8d2be';g.fillText(share(d),x+494,mid+1)
   })
   g.fillStyle='#1b312d';g.fillRect(0,c.height-50,c.width,50)
-  g.textAlign='left';g.fillStyle='#ffe7ab';g.font='bold 25px sans-serif';g.fillText('소식  '+headlines(now,1)[0]!.text,26,c.height-24,c.width-52)
+  g.textAlign='left';g.fillStyle='#ffe7ab';g.font='bold 25px Jua,sans-serif';g.fillText('소식  '+headlines(now,1)[0]!.text,26,c.height-24,c.width-52)
   map.needsUpdate=true
  }
 }

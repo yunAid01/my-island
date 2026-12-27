@@ -29,7 +29,7 @@ function label(g:T.Group,text:string,ink:string,frame:string){
   ctx.fillStyle='#fff4d4';ctx.fillRect(0,0,384,100)
   ctx.strokeStyle=frame;ctx.lineWidth=7;ctx.strokeRect(4,4,376,92)
   ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle'
-  ctx.font='bold '+(text.length>5?40:46)+'px sans-serif';ctx.fillText(text,192,49)
+  ctx.font='bold '+(text.length>5?40:46)+'px Jua,sans-serif';ctx.fillText(text,192,49)
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;signs.set(key,t)
  }
  const face=new T.Mesh(new T.PlaneGeometry(1.42,.37),new T.MeshBasicMaterial({map:signs.get(key)!,toneMapped:false}))

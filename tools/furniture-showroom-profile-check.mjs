@@ -52,8 +52,10 @@ async function admit(role,width,height,seed=false){
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode',String(role));await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:120000})
  const pin=page.locator('#pinTray')
- if(!await pin.isVisible()){await page.click('#hudMore')}
+ if(!await page.isVisible('#graphicsQuality')){await page.click('#hudMore')}
+ await page.click('#graphicsQuality')
  if(await pin.getAttribute('aria-pressed')!=='true')await pin.click()
+ await page.keyboard.press('Escape')
  return {page,context,errors}
 }
 async function saved(page){await page.waitForSelector('#saveState[data-status=saved]',{state:'attached',timeout:30000})}

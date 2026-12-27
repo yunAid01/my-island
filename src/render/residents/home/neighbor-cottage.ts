@@ -35,7 +35,7 @@ function doorSign(cabin:T.Group,name:string,role?:2|3){
  const pen=canvas.getContext('2d')!
  pen.fillStyle=rose?'#fff3fa':lime?'#f4ffe0':'#fff2cf'
  pen.beginPath();pen.roundRect(0,0,384,144,24);pen.fill()
- pen.font='900 94px sans-serif'
+ pen.font='900 94px Jua,sans-serif'
  pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle=rose?'#872344':lime?'#37572b':'#673923'
  pen.fillText(name+'의 집',192,78,355)
  const map=new T.CanvasTexture(canvas)

@@ -1,4 +1,9 @@
-import {stationTreeMap} from './station-layout.ts'
+import {stairs,highlandLevel,stairY,stepCentre} from './hill-steps.ts'
+export {stairs,highlandLevel,stairY}
+import {railStairGround,railStairNear,stairPoint,railStair} from './rail-stairs.ts'
+import {expressRail} from './west-express.ts'
+import {westStation} from './west-station.ts'
+import {stationTreeMap,westStationLayout} from './station-layout.ts'
 import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
@@ -6,9 +11,7 @@ import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,to
 
 // The hill behind the falls is open country: a broad, level lawn above the
 // railway tunnel, won from the sea to the north. World metres.
-export const highlandLevel=6.9
 const lawn={x:0,z:-109,w:62,d:39.5,corner:17} as const
-export const stairs={x:22.4,half:1.9,bottom:-48.9,top:-64.4} as const
 export const hillTerminal={x:28.5,z:-75} as const
 const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
 export const highlandLanes=[
@@ -42,9 +45,27 @@ function cliffGuards():CliffGuard[]{
    u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
   segments.push({from,to:p,north:Math.max(v,p[1])<=-132})
  }
+ // Join the existing white rim to the stair post without resampling the other shore.
+ segments.splice(0,2,{from:stairPoint(railStair.top,railStair.side),to:segments[1]!.to,north:false})
  return segments
 }
 export const highlandCliffGuards=cliffGuards()
+// Trim the two ends to the deck, leaving room for a 49 cm stone footing.
+// Retain the complete rim on islands without the western express.
+const railX=westStation.x+expressRail.center,clear=expressRail.half+.27
+const expressRim=highlandCliffGuards.flatMap((g):CliffGuard[]=>{
+ const {from:[a,b],to:[x,z]}=g
+ if(!g.north||Math.min(a,x)>=railX+clear||Math.max(a,x)<=railX-clear)return [g]
+ const pieces:CliffGuard[]=[]
+ const cut=(u:number):readonly [number,number]=>[u,b+(z-b)*(u-a)/(x-a)]
+ for(const side of [-1,1]){
+  const edge=railX+side*clear
+  if((a-edge)*side>0)pieces.push({...g,to:cut(edge)})
+  if((x-edge)*side>0)pieces.push({...g,from:cut(edge)})
+ }
+ return pieces
+})
+export const activeCliffGuards=()=>westStationLayout()?expressRim:highlandCliffGuards
 // Join the cut-bank guard back to the two original cliff-rim posts. The
 // gently bending legs stay beside the cut within its existing reserve.
 export const northGuardConnectorPaths=[-1,1].map(side=>{
@@ -55,11 +76,12 @@ export const northGuardConnectorPaths=[-1,1].map(side=>{
   {dx:5.10,z:top-2.7},{dx:5.32,z:top-5.0},{dx:5.55,z:top-7.6},{dx:5.48,z:top-9.7}]
  return [...offsets.map(p=>[x+side*p.dx,p.z] as const),endpoint]
 })
-const northGuards=[...highlandCliffGuards.filter(g=>g.north),
+const northRim=(rim:CliffGuard[])=>[...rim.filter(g=>g.north),
  ...northGuardConnectorPaths.flatMap(path=>path.slice(1).map((to,i)=>({from:path[i]!,to,north:true})))]
+const northGuards=northRim(highlandCliffGuards),expressGuards=northRim(expressRim)
 export function northGuardBlocked(x:number,z:number,margin=0){
  if(z> -132+margin+.32)return false
- return northGuards.some(({from:[a,b],to:[u,v]})=>{
+ return (westStationLayout()?expressGuards:northGuards).some(({from:[a,b],to:[u,v]})=>{
   if(x<Math.min(a,u)-.32-margin||x>Math.max(a,u)+.32+margin||z<Math.min(b,v)-.32-margin||z>Math.max(b,v)+.32+margin)return false
   const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
   return Math.hypot(x-a-t*dx,z-b-t*dz)<.32+margin
@@ -76,14 +98,15 @@ export function highlandShape(x:number,z:number,h:number,level:number){
  const landing=smooth(4,1.8,Math.abs(x-stairs.x))*smooth(3,.4,Math.abs(z-stairs.top))
  return descentShape(x,z,h+(level-h)*Math.max(landing,smooth(4.4,.2,out)))
 }
-export const stairY=(z:number)=>highlandLevel*Math.max(0,Math.min(1,(z-stairs.bottom)/(stairs.top-stairs.bottom)))
 // Floor of the stairs, the tower and the open hill; null is a wall or an edge,
 // and undefined leaves the question to the rest of the island.
 export function highlandGround(x:number,z:number,terrain:()=>number):number|null|undefined{
+ const steps=railStairGround(x,z)
+ if(steps!==undefined)return steps
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
  if(z>stairs.bottom||x<-70||x>112)return undefined
- const side=Math.abs(x-stairs.x)
+ const side=Math.abs(x-stepCentre(z))
  if(z>stairs.top&&side<stairs.half+.55){
   const y=stairY(z)
   return side<stairs.half?y:y>.45?null:undefined
@@ -101,4 +124,4 @@ export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[33,-96],[-20,-72],
 // Boulders and the stream above the falls.
 const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margin&&z<-60
 export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||highlandTrees.some(([a,b])=>{const [u,v]=stationTreeMap(a,b);return Math.hypot(x-u,z-v)<.95}))
-export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1.9+margin))
+export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||highlandTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1.9+margin))

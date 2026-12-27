@@ -36,12 +36,14 @@ async function visit([width,height]){
  // The music engine is the one that is still sounding low notes.
  const music=()=>page.evaluate(()=>{const own=window.heard.filter(h=>h.pitch<200).at(-1)?.ctx;return own&&{state:own.state,notes:window.heard.filter(h=>h.ctx===own).length}})
  await page.waitForFunction(()=>window.heard.filter(h=>h.pitch<200).length>5&&window.heard.at(-1).ctx.state==='running')
+ await page.click('#graphicsQuality')
  for(const id of ['menuSound','menuMusic','pinTray']){
   const fits=await page.locator('#'+id).evaluate(b=>({text:b.textContent,over:b.scrollWidth-b.clientWidth,box:b.getBoundingClientRect().toJSON()}))
   assert.ok(fits.over<=0,width+' '+fits.text+' is cut off by '+fits.over)
   assert.ok(fits.box.left>=0&&fits.box.right<=width,width+' '+fits.text+' leaves the screen')
  }
  await page.screenshot({path:'.local-only/sound/menu-'+width+'.png'})
+ await page.keyboard.press('Escape')
  if(width===1280){
   const bells=()=>page.evaluate(()=>window.heard.filter(h=>h.pitch===1976).length)
   assert.equal(await bells(),0)
@@ -49,8 +51,8 @@ async function visit([width,height]){
   await page.waitForFunction(()=>window.heard.some(h=>h.pitch===1976))
   await page.waitForTimeout(500);assert.equal(await bells(),1,'one purchase rings once')
   await page.keyboard.press('Escape')
-  await page.click('#menuMusic')
-  assert.equal(await page.innerText('#menuMusic'),'음악 끔')
+  await page.click('#graphicsQuality');await page.click('#menuMusic')
+  assert.equal(await page.getAttribute('#menuMusic','aria-pressed'),'false')
   await page.waitForFunction(()=>window.heard.filter(h=>h.pitch<200).at(-1).ctx.state==='suspended')
   const before=(await music()).notes
   await page.waitForTimeout(1500);assert.equal((await music()).notes,before,'silence really is silence')

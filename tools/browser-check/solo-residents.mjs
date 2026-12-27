@@ -10,6 +10,7 @@ export async function soloResidents(page,width){
   await page.screenshot({path:'screen-lanterns-'+width+'.jpg'})
   await page.keyboard.press('Escape')
   await page.click('#play')
+  await page.click('[data-play-page=outings]')
   await page.waitForSelector('#visitBarbecue')
   await page.screenshot({path:'screen-picnic-'+width+'.jpg'})
   await page.keyboard.press('Escape')

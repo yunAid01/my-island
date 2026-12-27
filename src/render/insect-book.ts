@@ -5,13 +5,13 @@ import {insects,bugAway} from '../world/insects.ts'
 import type {Settlement} from '../world/settlement.ts'
 
 // An insect you have not met yet is only a shadow of itself.
-const icon=(i:number,known:boolean)=>'<div class="bugPhoto'+(known?'':' unmet')+'">'+menuPhoto(('bug'+i) as MenuPhoto)+'</div>'
+const icon=(i:number,known:boolean)=>'<span class="bugPhoto'+(known?'':' unmet')+'">'+menuPhoto(('bug'+i) as MenuPhoto)+'</span>'
 export function bugLink(s:Settlement,hall:boolean,open:()=>void){
  const link=document.createElement('button')
  const n=hall?s.insects?.donated.length:s.insects?.total.filter(Boolean).length
  link.id='bugGuide'
  link.className='bookDoor'
- link.textContent=(hall?'곤충관 전시':'곤충 도감')+' ('+(n??0)+'/'+insects.length+')  ›'
+ link.innerHTML=(hall?'곤충관 전시':'곤충 도감')+'<small>'+(n??0)+' / '+insects.length+'</small>'
  link.onclick=open
  return link
 }
@@ -26,7 +26,7 @@ export function guideLinks(s:Settlement,hall:boolean,open:()=>void,role:number){
  link.className='bookDoor'
  link.setAttribute('aria-haspopup','dialog')
  const known=unlocked(s,role)
- link.textContent='몬스터 도감 ('+known.length+'/64)  ›'
+ link.textContent='몬스터 도감\n'+known.length+'/64'
  link.onclick=async()=>{
   if(link.hasAttribute('aria-busy'))return
   link.setAttribute('aria-busy','true')
@@ -49,7 +49,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
  note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 광장 뒤 꾸익 곤충원에서 자기 방을 갖고 살아요.':
-  '찾기를 누르면 뜰채를 들고 서식지로 걸어가요. 가까이에서 F 또는 곤충 잡기를 눌러 보세요. 3분 뒤 다시 나타나요.'
+  '곤충 그림을 누르면 뜰채를 들고 찾아가요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'
  host.append(back,note,grid)
@@ -59,12 +59,13 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
   const known=hall?!!donated:!!total
   card.className='bugCard'+(known?' known':'')
   card.innerHTML='<small>No. 0'+(i+1)+' · '+bug.place+'</small>'+icon(i,known)+
-   '<strong>'+(known?bug.name:hall?'전시 준비 중':'미발견')+'</strong>'+
-   '<small>'+(known?bug.note:'꽃 주위를 살펴보세요.')+'</small>'+
+   '<strong>'+(known?bug.name:hall?'전시 준비 중' :'미발견')+'</strong>'+
+   (known?'<small>'+bug.note+'</small>':'')+
    (total?'<small>지금까지 '+total+'마리 · 가방에 '+held+'마리</small>':'')
   const find=document.createElement('button')
   find.textContent=bugAway(s,i,now)?'다시 찾기':'뜰채 들고 찾기'
   find.dataset.trackBug=String(i)
+  find.setAttribute('aria-label',(known?bug.name:bug.place)+' '+find.textContent)
   find.onclick=()=>actions.find(i)
   const give=document.createElement('button')
   give.textContent=donated?'기증 완료':'곤충원에 기증'

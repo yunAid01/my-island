@@ -1,0 +1,122 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {mkdir} from 'node:fs/promises'
+import {browserFixture,enterIsland} from './browser-check/fixture.mjs'
+
+const out='.local-only/kkutendo-final'
+await mkdir(out,{recursive:true})
+const fixture=browserFixture(0)
+await once(fixture.server,'listening')
+const url='http://127.0.0.1:'+fixture.server.address().port+'/'
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
+try{
+ for(const [width,height] of [[390,844],[1280,800]]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,isMobile:width===390})
+  const errors=[]
+  page.setDefaultTimeout(60000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort())
+  const press=selector=>width===390?page.tap(selector):page.click(selector)
+  const snap=async(name,selector)=>{
+   await page.waitForSelector(selector)
+   await page.waitForTimeout(430)
+   assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2&&getComputedStyle(el).fontFamily.startsWith('Jua')),selector)
+   await page.screenshot({path:out+'/'+name+'-'+width+'.jpg',quality:92})
+  }
+  await page.goto(url)
+  assert.ok(await page.evaluate(async()=> (await document.fonts.load('16px Jua','꾸텐도')).length===1))
+  await snap('arrival','#arrival')
+  await enterIsland(page,'-1')
+  await page.waitForSelector('#game:visible',{timeout:120000})
+  await press('#hudMore')
+  await snap('menu','#hudTray')
+  assert.ok((await page.innerText('#hudTray')).includes('꾸텐도'))
+  assert.equal(await page.locator('#hudTray [aria-pressed]:visible:not(#scenicHud)').count(),0)
+  if(width===1280){
+   await page.setViewportSize({width:940,height:640})
+   await page.waitForTimeout(300)
+   const clear=await page.evaluate(()=>{
+    const use=document.querySelector('#use'),map=document.querySelector('#pocketMap')
+    const previous=[use.hidden,use.textContent]
+    use.hidden=false;use.textContent='Space · 광산 들어가기'
+    const a=use.getBoundingClientRect(),b=map.getBoundingClientRect()
+    ;[use.hidden,use.textContent]=previous
+    return a.width&&a.top>=0&&(!b.width||b.bottom+6<=a.top||b.left>=a.right+6)
+   })
+   assert.ok(clear,'pocket map covers a field action above the open tray')
+   await page.setViewportSize({width,height})
+  }
+  await press('#play')
+  await snap('play','#playMenu')
+  assert.equal(await page.locator('#playMenu section button:visible').count(),6)
+  await press('[data-play-page=friends]')
+  await snap('friends','#playMenu')
+  assert.equal(await page.locator('#playMenu .duet:visible').count(),3)
+  await press('[data-play-page=outings]')
+  await snap('outings','#playMenu')
+  assert.ok(await page.isVisible('#visitPark'))
+  assert.ok(await page.locator('#playMenu').evaluate(el=>el.scrollHeight<=el.clientHeight+2))
+  await page.keyboard.press('Escape')
+  await press('#tools')
+  await snap('tools','#studio')
+  assert.equal(await page.locator('#studio #hammerSetting').count(),0)
+  await page.keyboard.press('Escape')
+  await press('#satchel')
+  await snap('bag','#fishBook')
+  assert.ok(await page.locator('.pocketGrid').evaluate(grid=>grid.clientHeight<290))
+  assert.ok((await page.locator('.pocketBar').boundingBox()).height<=52)
+  await page.selectOption('#fishBook .supplyGroups','all')
+  await page.waitForSelector('[data-item=pumpkin]')
+  await press('#fishBook [data-view=guide]')
+  await snap('fish','#fishBook')
+  await press('#fishFilter')
+  assert.ok(await page.locator('#fishFilter').evaluate(el=>el.matches(':open')&&getComputedStyle(el,'::picker(select)').borderTopLeftRadius==='22px'))
+  await snap('islands','#fishBook')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  assert.equal(await page.locator('#fishBook .fishCard:visible').count(),18)
+  await page.selectOption('#fishFilter','')
+  await press('#fishBook .fishCard:visible >> nth=0')
+  await page.waitForSelector('.studySheet')
+  await page.keyboard.press('Escape')
+  await press('#monsterGuide')
+  await page.waitForSelector('#monsterBook aside button')
+  await snap('monster','#monsterBook')
+  await press('#monsterBook #close')
+  await press('#whaleGuide')
+  await snap('whales','#whaleCollection')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#whaleGuide:focus')
+  await press('#bugGuide')
+  await snap('bugs','#fishBook')
+  assert.equal(await page.locator('[data-track-bug]:visible').count(),6)
+  assert.ok(await page.getAttribute('[data-track-bug="0"]','aria-label'))
+  await page.keyboard.press('Escape')
+  await press('#hudMore')
+  await press('#graphicsQuality')
+  await snap('settings','#graphicsPanel')
+  await press('#menuSound')
+  assert.equal(await page.getAttribute('#menuSound','aria-pressed'),'false')
+  await press('#menuSound')
+  await press('#qualityMode')
+  await snap('quality','#graphicsPanel')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isVisible('#graphicsPanel'))
+  await press('#mapSetting')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isHidden('#pocketMap [data-open]'))
+  await page.waitForSelector('#hudMore:focus')
+  for(const [w,h] of [[320,568],[844,390],[430,390]]){
+   await page.setViewportSize({width:w,height:h})
+   await press('#hudMore')
+   await page.waitForTimeout(320)
+   const tray=await page.locator('#hudTray').boundingBox()
+   assert.ok(tray.y>=0&&tray.x>=0&&tray.x+tray.width<=w,w+'px')
+   await page.keyboard.press('Escape')
+  }
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log('PASS',width)
+ }
+}finally{await browser.close();await fixture.close()}
