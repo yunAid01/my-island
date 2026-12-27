@@ -4,7 +4,7 @@ import {angleDelta,frontWorkView} from '../world/work-stance.ts'
 // Asked once as the job begins: the closest direction that shows the worker.
 const turns=[0,.5,-.5,1,-1,1.55,-1.55,2.2,-2.2] as const
 const ray=new T.Raycaster(),sphere=new T.Sphere(),head=new T.Vector3(),way=new T.Vector3()
-export function clearWorkView(scene:T.Object3D,worker:T.Object3D,cameraYaw:number,eye:{distance:number,rise:number},maxTurn=Infinity){
+export function clearWorkView(scene:T.Object3D,worker:T.Object3D,cameraYaw:number,eye:{distance:number,rise:number}){
  const front=frontWorkView(worker.rotation.y,cameraYaw)
  head.copy(worker.position);head.y+=1
  const near:T.Mesh[]=[]
@@ -23,7 +23,6 @@ export function clearWorkView(scene:T.Object3D,worker:T.Object3D,cameraYaw:numbe
  visit(scene)
  let best=front,least=Infinity
  for(const turn of turns){
-  if(Math.abs(turn)>maxTurn)continue
   const yaw=front+turn;let hidden=Math.abs(turn)*.2
   // Feet, head and both shoulders have to be in the open.
   for(const [side,up] of [[0,.7],[0,-.55],[.5,.1],[-.5,.1]] as const){
