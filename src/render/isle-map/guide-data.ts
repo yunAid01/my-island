@@ -1,3 +1,4 @@
+import {hillHamletMode,hillHamletHomes} from '../../world/residents/club/hill-hamlet.ts'
 import {station,stationDoor,canBoardCity} from '../../world/city.ts'
 import {islandPaths} from '../../world/island-paths.ts'
 import type {IslandId} from '../../world/islands.ts'
@@ -33,6 +34,7 @@ const places={
  mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
  florist:{label:'꽃집',ink:'#b04d6b'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
+ taeyoung:{label:'태영의 집',ink:'#786691'},beomjin:{label:'범진의 집',ink:'#786691'},seoyeon:{label:'서연의 집',ink:'#786691'},
  myHome:{label:'우리 집',ink:'#8c5630'},
  fir:{label:'크리스마스 트리',ink:'#186146'},
  barbecue:{label:'바비큐장',ink:'#ae4834'},
@@ -66,7 +68,8 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
   {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
   {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
-  {key:'friends',...places.friends,marker:{x:54,z:83.2},goal:{x:51,z:83.6}},
+  {key:'friends',...places.friends,marker:hillHamletMode()?{x:68.8,z:78.9}:{x:54,z:83.2},goal:hillHamletMode()?{x:68.8,z:82.5}:{x:51,z:83.6}},
+  ...(hillHamletMode()?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},

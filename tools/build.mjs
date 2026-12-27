@@ -27,6 +27,9 @@ if(process.env.VERCEL_ENV==='production'){
   if(res.code!==200)throw Error('Cannot read island garden. Check the server configuration before publishing.')
  }
  console.log('Profile storage verified for both characters (read only).')
+ const {legacyLayoutReady}=await import('../server/legacy-layout.js')
+ if(!await legacyLayoutReady())throw Error('Four-player layout conflicts with saved land or storage is unavailable; not publishing.')
+ console.log('Four legacy profiles: new hill and station footprints verified (read only).')
 }
 const files=await buildIsland(),later=files.filter(f=>f.part==='later')
 const privateBundle=Buffer.from(packIsland(files))

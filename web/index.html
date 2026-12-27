@@ -664,6 +664,7 @@ form.onsubmit=async e=>{
  }
  document.body.dataset.role=role
  document.body.dataset.world=r.headers.get('X-Island-World')||'kkuik'
+ document.body.dataset.legacyLayout=r.headers.get('X-Island-Legacy-Layout')||''
  document.body.dataset.realtime=r.headers.get('X-Island-Realtime')||''
  document.body.dataset.host=r.headers.get('X-Island-Host')||''
  document.body.dataset.privateChannel=r.headers.get('X-Island-Private')||''

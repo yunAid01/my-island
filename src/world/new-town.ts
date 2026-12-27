@@ -4,7 +4,9 @@ import {squareBlocked,squareReserved} from './farming/produce-market.ts'
 import {clerkBlocked} from './residents/family/clerks.ts'
 import {clubBlocked,clubReserved} from './residents/club/homes.ts'
 import {flowerShopBlocked,flowerShopReserved} from './flower-shop.ts'
-import {stationReserved} from './city.ts'
+import {stationReserved,westStationLayout} from './city.ts'
+import {hillHamletMode,hillHamletConflicts} from './residents/club/hill-hamlet.ts'
+import {westStationConflicts} from './homestead/west-station.ts'
 import {quayReserved} from './harbor-town/quay.ts'
 import {wideBlocked,wideReserved} from './homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
@@ -46,6 +48,9 @@ const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideR
 // The straits round the four homes run where there used to be land.
 const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
+ // A stale/missed rollout preflight cannot turn a placed crop into a seed.
+ if(westStationLayout()){const c=westStationConflicts(s);if(c.decor.length||c.plots.length)return 0}
+ if(hillHamletMode()&&!hillHamletConflicts(s).ok)return 0
  let moved=0
  const gone=(p:{x:number,z:number})=>townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)
  s.decor?.forEach((item,i)=>{

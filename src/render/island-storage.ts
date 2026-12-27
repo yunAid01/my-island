@@ -1,20 +1,23 @@
+import {setWestStationLayout} from '../world/city.ts'
 import {chooseYards} from '../world/yard.ts'
 import {selectHillHamlet,type HillHamletMode} from '../world/residents/club/hill-hamlet.ts'
 // Legacy and new-world caches must never share profile or room keys.
 export const worldNames:string[]=['윤꾸익','박꾸익','효선','혜린']
 let prefix='',guest=false
 let world='kkuik'
-export function selectGuestStorage(role:number,id='kkuik'){
+export function selectGuestStorage(role:number,id='kkuik',layout=''){
  const local=typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)
  const requested=local&&role===-1?new URLSearchParams(location.search).get('hillHamlet'):null
- const mode:HillHamletMode=requested==='4'?4:requested==='5'?5:0
- selectHillHamlet(mode)
+ const pilotMode:HillHamletMode=requested==='4'?4:requested==='5'?5:0
+ const live=id==='kkuik'&&Number.isInteger(role)&&role>=0&&role<=3&&layout==='legacy-4'
+ selectHillHamlet(live?4:pilotMode)
+ setWestStationLayout(live||pilotMode!==0)
  guest=role===2||role===3
  chooseYards(guest)
  world=id==='gang-park-park-min'||id==='hyoseon-hyerin'?id:'kkuik'
  const names=world==='gang-park-park-min'?['강','박 1','박 2','민']:world==='hyoseon-hyerin'?['효선','혜린','박']:['윤꾸익','박꾸익','효선','혜린']
  worldNames.splice(0,worldNames.length,...names)
- prefix=mode?'kkuik.pilot.hill-hamlet.'+mode+'.':world!=='kkuik'?'kkuik.world.'+world+'.seat.'+role+'.':guest?'kkuik.visitor.'+role+'.':''
+ prefix=pilotMode?'kkuik.pilot.hill-hamlet.'+pilotMode+'.':world!=='kkuik'?'kkuik.world.'+world+'.seat.'+role+'.':guest?'kkuik.visitor.'+role+'.':''
 }
 export const storageKey=(key:string)=>prefix+key
 export const guestStorage=()=>guest
