@@ -7,4 +7,5 @@ export const expressGateYaw:number
 export function expressWorld(site:{x:number;z:number},p:ExpressPoint):{x:number;z:number}
 export function expressCorridor(u:number,v:number,margin?:number):boolean
 export const expressApple:Readonly<{from:ExpressPoint;to:ExpressPoint}>
+export const northApple:typeof expressApple
 export function expressTree(x:number,z:number):ExpressPoint

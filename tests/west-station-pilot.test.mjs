@@ -36,7 +36,8 @@ test('rotated footprint, door, and boarding all follow the same quarter-turn',()
  assert.ok(!westStationBlocked(westStationDoor.x,westStationDoor.z))
  assert.ok(westStationBoarding(westStationDoor.x,westStationDoor.z))
  assert.ok(!westStationBoarding(westStation.x,westStation.z+4.1))
- assert.ok(!westStationReserved(-54,-112,.4))
+ assert.ok(westStationReserved(-54,-112,.4))
+ assert.ok(!westStationReserved(-53,-82,.4))
 })
 test('alternate site remains inactive; current boarding, route and reservations still work',()=>{
  assert.deepEqual(station,{x:28.5,z:-75})
@@ -59,15 +60,24 @@ test('new footprint detects placed decor and home crops without touching either 
  assert.deepEqual(s.freePlots,before.freePlots)
 })
 
-test('sea express is a continuous quarter-turn rail, cabinet and planted corridor remain independent',async()=>{
+test('sea express bends northwest from the northern end of the platform, cabinet and planted corridor remain independent',async()=>{
  const {expressRail:r,expressLine,expressWorld,expressCorridor,expressTree,expressApple}=await import('../src/world/homestead/west-express.ts')
  const {hillHamletFootprint}=await import('../src/world/residents/club/hill-hamlet.ts')
  const {trainLength,carLength}=await import('../src/render/city-train.ts')
  assert.ok(Math.abs(r.gauge-.68*r.trainScale)<1e-9)
- assert.ok(r.lead-(carLength/2+1.15)*r.trainScale < -8.5)
+ assert.ok(r.lead+(carLength/2+1.15)*r.trainScale > 8.5)
  // The entire static train sits on the straight rail before the bend.
- assert.ok(r.lead-(carLength/2+1.15)*r.trainScale>=-18)
- assert.ok(r.lead+trainLength(3)*r.trainScale-(carLength/2+1.15)*r.trainScale<=8.5)
+ assert.ok(r.lead+(carLength/2+1.15)*r.trainScale<=18)
+ assert.ok(r.lead-trainLength(3)*r.trainScale+(carLength/2+1.15)*r.trainScale>=-8.5)
+ const path=expressLine.map(p=>expressWorld(westStation,p))
+ assert.ok(path[1].z<path[0].z)
+ const north=Math.min(...path.map(p=>p.z)),end=path.at(-1)
+ assert.ok(north< -159&&end.z>north+22&&end.z< -126)
+ assert.ok(path.every(p=>p.z<=westStation.z+8.5))
+ assert.ok(path.slice(-30).every((p,i)=>p.z>path.at(i-31).z))
+ assert.ok(!expressCorridor(-12,-2.78))
+ const [x,z]=expressTree(-54,-112)
+ assert.ok(!expressCorridor(westStation.z-z,x-westStation.x,2))
  let ocean=0
  for(let i=1;i<expressLine.length;i++){
   const a=expressLine[i-1],b=expressLine[i]

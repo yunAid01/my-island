@@ -1,4 +1,4 @@
-import {expressApple,expressCorridor} from './west-express-geometry.js'
+import {expressApple,northApple,expressCorridor} from './west-express-geometry.js'
 export const stationSize={half:8.7,back:-4.5,front:2.9}
 // Quarter-turn: local +z (front) faces east, local +x faces north.
 // Shift 3m south to keep the former apple tree clear of the rotated roof.
@@ -8,14 +8,16 @@ export const westStationApproach=[
  [-24,-107],[-24,-101],[-38,-100],[westStationDoor.x,westStationDoor.z]
 ]
 export const westStationLot={left:westStation.x-5.1,right:westStation.x+5.8,back:westStation.z-9.3,front:westStation.z+9.3}
+const apples=[expressApple,northApple]
+const treeNear=(x,z,r)=>apples.some(a=>Math.hypot(x-a.to[0],z-a.to[1])<=r)
 export function westStationBlocked(x,z){
  const u=westStation.z-z,v=x-westStation.x
- return Math.abs(u)<stationSize.half&&v>=stationSize.back&&v<stationSize.front||expressCorridor(u,v,.3)||Math.hypot(x-expressApple.to[0],z-expressApple.to[1])<.95
+ return Math.abs(u)<stationSize.half&&v>=stationSize.back&&v<stationSize.front||expressCorridor(u,v,.3)||treeNear(x,z,.95)
 }
 export const westStationBoarding=(x,z)=>Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<2.4&&!westStationBlocked(x,z)
 
 export function westStationReserved(x,z,margin=0){
- if(expressCorridor(westStation.z-z,x-westStation.x,margin)||Math.hypot(x-expressApple.to[0],z-expressApple.to[1])<=1.9+margin)return true
+ if(expressCorridor(westStation.z-z,x-westStation.x,margin)||treeNear(x,z,1.9+margin))return true
  const b=westStationLot
  if(x>=b.left-margin&&x<=b.right+margin&&z>=b.back-margin&&z<=b.front+margin)return true
  return westStationApproach.slice(1).some(([u,v],i)=>{

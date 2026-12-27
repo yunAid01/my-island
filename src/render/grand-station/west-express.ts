@@ -16,7 +16,7 @@ export function westExpress(root:T.Group,site:{x:number,z:number}){
  // Merge collinear runs into long beams; keep the canopy boundary so the
  // outdoor guard has a clean start. Sleepers and supports still use pace.
  const beamPath=path.filter((p,i)=>{
-  if(i===0||i===path.length-1||p[0]===-8.5)return true
+  if(i===0||i===path.length-1||p[0]===8.5)return true
   const a=path[i-1]!,b=path[i+1]!
   return Math.abs((p[0]-a[0])*(b[2]-p[2])-(p[2]-a[2])*(b[0]-p[0]))>1e-6
  })
@@ -25,7 +25,7 @@ export function westExpress(root:T.Group,site:{x:number,z:number}){
   k.box(color,(a[0]+b[0])/2+dz/l*offset,y,(a[2]+b[2])/2-dx/l*offset,l+.025,h,w,{ry})
  }
  for(const [i,b] of beamPath.slice(1).entries()){
-  const a=beamPath[i]!,outside=Math.min(a[0],b[0])< -8.5
+  const a=beamPath[i]!,outside=Math.max(a[0],b[0])>8.5
   // A continuous concrete deck beneath the sleepers and track, supported
   // down to solid ground. Near the shed keep the existing plinth.
   segment(a,b,.215,2*r.half,.43,stone)
@@ -44,11 +44,11 @@ export function westExpress(root:T.Group,site:{x:number,z:number}){
  }
  for(const {p:[u,,v],yaw} of paced(path,.72)){
   k.box(0x777f7a,u,r.head-.17,v,2.35,.12,.24,{ry:yaw})
-  if(u>=-8.5)continue
+  if(u<=8.5)continue
   for(const s of [-1,1])k.box(steel,u+Math.cos(yaw)*s*(r.half-.08),.78,v-Math.sin(yaw)*s*(r.half-.08),.06,.72,.06,{ry:yaw})
  }
  for(const {p:[u,,v],yaw} of paced(path,6)){
-  if(u>=-8.5)continue
+  if(u<=8.5)continue
   const p=expressWorld(site,[u,v]),floor=homeHeight(p.x/span,p.z/span)*rise-highlandLevel
   // Pile foot is embedded 30cm beneath measured terrain including sea bed.
   // The cap meets the deck underside at y=0.
@@ -63,7 +63,7 @@ export function westExpress(root:T.Group,site:{x:number,z:number}){
  // viaduct, and carries the contact wire above the pantograph.
  const wire=r.head+3.12*r.trainScale
  for(const {p:[u,,v],yaw} of paced(path,8.4)){
-  if(u>=-8.5||Math.hypot(u-expressGatePoint[0],v-expressGatePoint[1])<5)continue
+  if(u<=8.5||Math.hypot(u-expressGatePoint[0],v-expressGatePoint[1])<5)continue
   k.within(u,0,v,{ry:yaw},()=>{
    for(const s of [-1,1]){k.box(steel,s*(r.half-.13),wire/2,0,.12,wire,.16);k.box(gold,s*(r.half-.13),.55,0,.23,.15,.28)}
    k.box(steel,0,wire+.11,0,2*r.half,.15,.13)
@@ -72,7 +72,7 @@ export function westExpress(root:T.Group,site:{x:number,z:number}){
  for(const [i,b] of beamPath.slice(1).entries())segment(beamPath[i]!,b,wire,.035,.035,steel)
  // Replace the decorative capsule with the same shaped electric express seen
  // during the city journey, three cars; the cab is past the glass canopy.
- const train=cityTrain(3,-1);train.name='west-express-train';train.position.set(r.lead,r.head,r.center);train.rotation.y=Math.PI;train.scale.setScalar(r.trainScale);root.add(train)
+ const train=cityTrain(3,-1);train.name='west-express-train';train.position.set(r.lead,r.head,r.center);train.scale.setScalar(r.trainScale);root.add(train)
  root.add(k.bake('west-express-viaduct'))
  const tickPortal=seaRailPortal(root,site)
  // Subtle inlaid blue approach lights on the last straight, inside the
