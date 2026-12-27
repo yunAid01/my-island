@@ -30,21 +30,7 @@ export function lettering(id:ClubId,girth:number){
  const chest=wrap(14,8,(u,v)=>{const h=.655+v*.155,a=u*.83,w=(.24+.035*Math.max(0,v))*girth+.006,d=(.187+.008*Math.abs(v))*girth+.012;return [w*bend(Math.sin(a),.86),h,d*bend(Math.cos(a),.86)]})
  const m=new T.Mesh(chest,new T.MeshStandardMaterial({map,transparent:true,alphaTest:.3,roughness:.95}));m.name='club-letters';return m
 }
-// Pushed up on the hair, wide enough to be seen from the other end of town.
-export function shades(){
- const all=new T.Group(),out=1.27,black=new T.MeshStandardMaterial({color:0x0c0c10,roughness:.16,side:T.DoubleSide}),shine=new T.MeshBasicMaterial({color:0xffffff})
- const at=(a:number,y:number,k=out):[number,number,number]=>{const [w,d]=skullAt(y*.8);return [w*k*bend(Math.sin(a),skullPower),y,d*k*bend(Math.cos(a),skullPower)]}
- const tube=(points:[number,number,number][],r:number,m:T.Material)=>{const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),points.length*5,r,8),m);all.add(t)}
- for(const s of [-1,1]){
-  // Straight along the top, round below.
-  const lens=wrap(18,10,(u,v)=>{const low=Math.sqrt(1-.86*u*u),y=.46+(v<1?(v-1)*.16*low:0);return at(s*.5+u*.41,y,out+.03*(1-u*u))})
-  all.add(new T.Mesh(lens,black))
-  for(const d of [-.17,.09])tube([-1,0,1].map(j=>at(s*.47+d+j*.07,.32+j*.085,out+.055)),.013,shine)
-  tube([1,1.2,1.4,1.6].map((a,i)=>at(s*a,.43-.05*i,out-.02-.045*i)),.028,black)
- }
- tube([-.12,0,.12].map(a=>at(a,.43,out+.01)),.026,black)
- all.name='club-shades';all.traverse(o=>{o.castShadow=true});return all
-}
+export {shades} from './sunglasses.ts'
 
 // Eye-line fit: the drawing's two eyes are asymmetrical, but the eyewear
 // frame is symmetrical and horizontally level in the moving head's space.

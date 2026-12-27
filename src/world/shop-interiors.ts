@@ -65,12 +65,12 @@ export const interiors={
   bar('keeper','생선 팔기',0,-1,-3.9,2.55),stand('tank',undefined,-4.1,-.2,.5,1.2),stand('crates',undefined,4.1,-.2,.5,1.1)]},
  flowers:{name:'송이송이 꽃집',keeper:'송이',x:5,z:3.9,stands:[
   bar('keeper','송이에게 말 걸기',0,-1.55,-3.9,1.3),stand('display',undefined,-3.6,-.5,.58,1.55),stand('display',undefined,3.6,-.5,.58,1.55)]},
- exchange:{name:'꾸익 거래소',keeper:'셈이',x:9.2,z:7.2,stands:[
-  bar('keeper','셈이에게 주식 물어보기',0,-4.7,-7.2,2.1),
-  stand('news','섬 신문 읽기',-5.6,2.6,.62,.5),stand('desk','시세 보기',5.4,2.4,.75,.62),
+ exchange:{name:'꾸익 거래소',keeper:'셈이',x:11.4,z:8.4,stands:[
+  bar('keeper','셈이에게 주식 물어보기',0,-4.7,-8.4,2.1),
+  stand('news','섬 신문 읽기',-6.8,2.6,.62,.5),stand('desk','시세 보기',6.8,2.4,.75,.62),
   stand('rope',undefined,-2.55,-2.6,.18,.72),stand('rope',undefined,2.55,-2.6,.18,.72),
-  stand('acorn',undefined,-7.4,-5.2,.75,.75),stand('plant',undefined,7.8,-5.9,.45,.45),
-  stand('pig','황금 꾸익이 쓰다듬기',0,1.7,1.35,1.35),stand('rise','오르는 종목 보기',-7.5,-1.2,.7,1.5),stand('fall','내리는 종목 보기',7.5,-1.2,.7,1.5),stand('sofa',undefined,-6.6,5.6,1.5,.5),stand('sofa',undefined,6.6,5.6,1.5,.5)]},
+  stand('acorn',undefined,-9,-6,.75,.75),stand('plant',undefined,9.2,-6.4,.45,.45),
+  stand('pig','황금 꾸익이 쓰다듬기',0,1.7,1.35,1.35),stand('rise','오르는 종목 보기',-9.7,-1.2,.7,1.5),stand('fall','내리는 종목 보기',9.7,-1.2,.7,1.5),stand('sofa',undefined,-8.4,6.6,1.5,.5),stand('sofa',undefined,8.4,6.6,1.5,.5)]},
  pets:{name:'몽실 펫 숍',keeper:'몽실이',x:5.6,z:4.1,stands:[
   bar('keeper','몽실이에게 말 걸기',0,-2.05,-4.1,1.1),
   ...([[-4.3,-2.1],[-4.3,-.5],[-4.3,1.1],[4.3,-2.1],[4.3,-.5]] as const).map(([x,z],i)=>stand('look'+i,'펫 옷 고르기',x,z,.5,.5)),

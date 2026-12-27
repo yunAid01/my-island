@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {grainTile} from './material-grain.ts'
+import {sandstoneFinish} from './sandstone-finish.ts'
 export {type Kerb,kerbs,kerbGeometry} from './stone-path/kerbs.ts'
 
 // One way of paving for the home island and the park. Every lane, square and
@@ -103,12 +105,13 @@ export function pathMaterial(tint:number=sandstone){
  material.name='staggered sandstone'
  material.customProgramCacheKey=()=>'stone-path-v1'
  material.onBeforeCompile=shader=>{
+  shader.uniforms.islandGrain={value:grainTile()}
   shader.vertexShader='attribute float rim; varying float vRim; varying vec2 vWalk;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vRim=rim;
    vWalk=position.xz;
   `)
-  shader.fragmentShader='varying float vRim; varying vec2 vWalk;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader=sandstoneFinish+'varying float vRim; varying vec2 vWalk;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    float grainFade=1.-smoothstep(.12,.55,length(fwidth(vWalk)));
    vec2 block=mat2(.94,.342,-.342,.94)*vWalk*vec2(1.31,1.91);
@@ -118,9 +121,8 @@ export function pathMaterial(tint:number=sandstone){
    float grout=smoothstep(.046,.105,edge)*grainFade;
    float lit=smoothstep(-.09,.03,edge)*(1.-smoothstep(.03,.07,edge))*grainFade;
    float variation=fract(sin(dot(floor(block),vec2(79.1,37.3)))*5427.17);
-   float mottling=.02*sin(16.*vWalk.x+3.*sin(11.*vWalk.y))*cos(12.*vWalk.y-2.*vWalk.x)*grainFade;
-   diffuseColor.rgb*=.9+.15*variation+mottling+.04*lit-.27*grout;
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.03,.97,.9),step(.72,variation));
+   float pores=texture2D(islandGrain,vWalk*.8).g-.5;
+   diffuseColor.rgb=cutStone(diffuseColor.rgb,variation,pores)*(1.+.09*lit-.31*grout);
    // Contact shade where the stones tuck in under the kerb.
    diffuseColor.rgb*=1.-.22*(1.-smoothstep(.08,.34,vRim));
   `)

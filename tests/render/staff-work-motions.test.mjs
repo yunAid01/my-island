@@ -23,6 +23,57 @@ test('all roles have distinct deterministic bounded work signatures and no trave
  assert.equal(signatures.size,Object.keys(jobs).length)
  assert.ok(Object.keys(shopCrew).every(k=>Object.hasOwn(jobs,k)))
 })
+
+test('the espresso machine leaves the barista’s face clear beside the keeper',async()=>{
+ const {cafeTeam,coffeeBar}=await import('../../src/render/staff/cafe-shift.ts')
+ const {interiorClear}=await import('../../src/world/shop-interiors.ts')
+ const scene=new Group()
+ cafeTeam(scene)(2)
+ const host=scene.children.find(h=>h.visible&&h.name.startsWith('stroll-'))
+ assert.equal(host.position.y,.24)
+ assert.equal(interiorClear('cafe',host.position.x,host.position.z),false)
+ assert.ok(host.position.x-coffeeBar.machineX>.64)
+ assert.ok(coffeeBar.keeperX-host.position.x>1.38)
+})
+
+test('counter hosts use both working forearms while the two feet stay planted',async()=>{
+ const {walkingHosts}=await import('../../src/render/botta.ts')
+ const {cafeShift}=await import('../../src/render/staff/cafe-shift.ts')
+ const hosts=walkingHosts(new Group(),true)
+ for(const [i,host] of hosts.entries()){
+  const stand=host.root.position.clone()
+  const gestures=[new Set(),new Set()]
+  for(let n=0;n<80;n++){
+   cafeShift(hosts,i,n*.1)
+   assert.deepEqual(host.root.position.toArray(),stand.toArray())
+   assert.equal(hosts.filter(h=>h.root.visible).length,1)
+   for(const [k,arm] of gestures.entries()){
+    arm.add(host.bones[k+3].rotation.x.toFixed(2))
+    assert.equal(host.bones[k+1].rotation.x,0)
+   }
+  }
+  assert.ok(gestures.every(g=>g.size>10))
+ }
+})
+
+test('a long visit allows work to resume with a moving torso and a planted stand',()=>{
+ for(const name of Object.keys(jobs)){
+  const f=rig(),body=new Group()
+  body.add(f.head,...f.arms);f.model.add(body)
+  f.model.position.set(-2,.24,3)
+  const poses=new Set(),breath=new Set(),hands=new Set()
+  for(let n=0;n<480;n++){
+   const t=n/20
+   roomStaff(f,name,t,{x:-1,z:4})
+   if(n<100)continue
+   poses.add(body.rotation.y.toFixed(3));breath.add(body.scale.y.toFixed(3))
+   hands.add(f.arms[1].rotation.z.toFixed(3))
+   assert.deepEqual(f.model.position.toArray(),[-2,.24,3])
+   assert.ok(Math.abs(body.rotation.y)<.16&&Math.abs(body.scale.y-1)<.03)
+  }
+  assert.ok(poses.size>20&&breath.size>7&&hands.size>9,name)
+ }
+})
 test('indoor keeper returns to greeting gradually on approach, then resumes work without shifting',()=>{
  const f=rig(),p=f.model.position.clone(),j=jobs.cafe,t=j.period*.5-j.offset
  roomStaff(f,'cafe',t)

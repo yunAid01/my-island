@@ -3,7 +3,7 @@ import type {Mood,Pen,Sheet} from '../family/ink.ts'
 import {taeSheet,taeFace} from './taeyoung.ts'
 
 // Each in the pixels of the drawing: 태영 and 범진 share one, 서연 has her own.
-const skin='#ffe7b8',tone=0xffe7b8
+import {clubSkin as tone,clubSkinInk as skin} from './palette.ts'
 export const clubSheets:Record<ClubId,Sheet>={
  taeyoung:taeSheet,
  beomjin:{cx:1375,cy:424,k:1.02,turn:.07,head:[.92,1.16],skin,tone},

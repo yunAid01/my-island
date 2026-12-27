@@ -22,6 +22,10 @@ const roster={
 export function residentName(id:Region,index:number){
  return index>=0&&index<roster[id].length-3?roster[id][index]:undefined
 }
+// The last three roster entries are the ground, flying and rare inhabitants.
+export function fieldName(id:Region,slot:number,rank=fieldMonster(id,slot)){
+ return rank.name??roster[id].at(-3+slot%2)!
+}
 // World units. The local lane runs past the front doors, then bends uphill.
 // Keep the resident order stable for post, friendship and room ownership.
 export const streetZ=-5.75
@@ -106,7 +110,7 @@ export function settle(id:Region,seed:number){
   // Keep these original anchors: trees, villas and other saved island layouts borrow them.
   if(ground(id,seed,u,v)===null||Math.hypot(x-u,start-v)<11)continue
   const special=rare&&wild.length===3,rank=fieldMonster(id,wild.length)
-  wild.push({x:u,z:v,rare:special,name:special?names[residents.length+2]!:rank.name??names[residents.length+wild.length%2]!})
+  wild.push({x:u,z:v,rare:special,name:special?names[residents.length+2]!:fieldName(id,wild.length,rank)})
  }
  return {residents,wild}
 }

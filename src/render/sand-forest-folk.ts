@@ -87,7 +87,8 @@ export function sandForestHead(face:FolkFace,{head,body,h,extra,cloth,strands,ca
    // A long side sweep parted over one eye.
    for(const [x,w,y] of [[-.42,.24,.2],[-.16,.25,.27],[.12,.23,.33],[.38,.22,.24]] as const)
     h.rings(tint(c,x>0?.06:0),[[y-.07,.03,.04,x-.1,.53],[y+.03,w*.62,.09,x-.03,.5],[y+.17,w,.13,x+.06,.4],[y+.3,w*.8,.13,x+.13,.24]],14)
-   for(const x of [-1,1])h.rings(c,[[-.1,.03,.07,x*.665,.05],[.06,.09,.14,x*.65,.08],[.26,.13,.2,x*.58,.1]],12)
+   for(const x of [-1,1])h.rings(c,[[-.1,.018,.035,x*.659,.083],[.012,.082,.134,x*.66,.095],
+    [.181,.105,.169,x*.638,.146],[.26,.137,.205,x*.579,.172],[.397,.12,.18,x*.49,.205]],16)
    return 'folk-sweep'
   }
   case 'whistle':{
@@ -110,7 +111,9 @@ export function sandForestHead(face:FolkFace,{head,body,h,extra,cloth,strands,ca
    const c=0x4fae62
    cap(c);ears(1.2)
    h.rings(tint(c,-.22),[[-.62,.55,.3,0,-.26],[-.3,.62,.36,0,-.26],[.05,.66,.36,0,-.22]],22,.8)
-   for(const x of [-1,1])h.rings(c,[[-.63,.12,.16,x*.63,-.03],[-.55,.16,.2,x*.62,-.03],[-.2,.12,.16,x*.67,-.06],[.2,.1,.16,x*.64,.05]],14)
+   for(const x of [-1,1])h.rings(c,[[-.63,.039,.073,x*.585,-.089],[-.548,.137,.182,x*.606,-.061],
+    [-.29,.157,.22,x*.637,-.046],[-.054,.137,.208,x*.655,.013],[.182,.12,.19,x*.643,.135],
+    [.263,.124,.19,x*.58,.194],[.377,.123,.171,x*.503,.198]],16)
    // Straight fringe with two notches.
    for(const [x,w] of [[-.4,.2],[-.02,.23],[.37,.2]] as const)h.rings(tint(c,x?0:.07),[[.19,w*.8,.05,x,.52-.12*Math.abs(x)],[.22,w,.08,x,.51-.12*Math.abs(x)],[.4,w,.12,x*.95,.42],[.54,w*.7,.12,x*.8,.26]],14,.7)
    return 'folk-bob'

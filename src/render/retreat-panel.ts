@@ -16,7 +16,7 @@ import {farmContact} from '../world/farm-motion.ts'
 import type {workshop} from './workshop.ts'
 import type {retreatStore} from './retreat-store.ts'
 import {retreatScenery} from './retreat-view.ts'
-import {hollow} from './hollow.ts'
+import type {hollow} from './hollow.ts'
 
 type Island=Exclude<Region,'home'>
 const css=`
@@ -243,6 +243,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  function status(){
   if(!battle||finished)return
   const s=battle.status()
+  if(s.foe===0)store.defeatWave(id,s.wave)
   health(seatNames()[role()]??'나',s.hp,s.maxHp)
   enemy(s.name,s.foe,s.maxFoe)
   text(wave,level+' · '+s.wave+'/3')
@@ -256,7 +257,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   dash.set('나가기','포털 앞으로')
  }
  let level:Level='중'
- const menu=gateMenu(panel,start,back)
+ const menu=gateMenu(panel,start,back,ctx.notice)
  const smithy=forgeMenu(panel,store,ctx.hold,back)
  function pick(){
   if(!sites)return
@@ -267,16 +268,15 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   battle=undefined
   menu.show(id,level,store.state(id).wins)
  }
- function start(choice:Level){
+ function start(choice:Level,createBattle:typeof hollow){
   if(!sites)return
   const weapon=tool()
   if(!isWeapon(weapon)){back();return}
-  level=choice
-  menu.hide()
+  level=choice;menu.hide()
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=hollow(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,relic:chosenRare(store.home(),weapon),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
+  battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,relic:chosenRare(store.home(),weapon),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
   finished=false
   release()
   stick.hidden=radar.hidden=false

@@ -57,3 +57,13 @@ test('tea close-ups preserve the full head on narrow phones',()=>{
   assert.ok(p.clone().setY(2.05).project(camera).y<.82)
  }
 })
+
+test('portrait entry keeps the full runner above the touch controls after every house expansion',()=>{
+ for(const level of [0,1,2,3]){
+  const plan=housePlan(level),camera=new PerspectiveCamera(46,390/844,.1,140)
+  roomCamera(camera).follow(plan,new Vector3(0,0,plan.entry),undefined,1,true)
+  camera.updateMatrixWorld()
+  const tip=new Vector3(0,0,plan.depth/2+.42).project(camera)
+  assert.ok(tip.y>-.64,level+' exit edge at '+tip.y)
+ }
+})

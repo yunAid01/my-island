@@ -1,4 +1,4 @@
-import {greetingBlend} from '../staff/work-motions.ts'
+import {greetingBlend,staffWeight} from '../staff/work-motions.ts'
 import * as T from 'three'
 import type {Helper} from '../../world/plaza-gardens.ts'
 import type {animalFigure} from '../animal-crew.ts'
@@ -21,6 +21,7 @@ const beds:Record<string,{x:number,z:number,gesture:number}>={
 export function gardenHelperWork(f:Figure,helper:Helper,t:number,visitor?:{x:number,z:number}){
  const bed=beds[helper.id];if(!bed)return
  const n=Number(helper.id.slice(3)),hello=greetingBlend(f.model,t,!!visitor&&Math.hypot(visitor.x-helper.x,visitor.z-helper.z)<3.0),a=gardenWork(t,n*2.7)*(1-hello),turn=Math.atan2(bed.x-helper.x,bed.z-helper.z)
+ staffWeight(f,t,n*2.7,1-a)
  f.model.rotation.y=helper.turn+Math.atan2(Math.sin(turn-helper.turn),Math.cos(turn-helper.turn))*a
  f.head.rotation.x=.04*Math.sin(t*1.6)+a*(.2+.05*Math.sin(t*2.6))
  f.arms[0]!.rotation.x=(1-a)*(-.5-.32*Math.max(0,Math.sin(t*2.1)))+a*(-bed.gesture-.14*Math.sin(t*2.8))
@@ -40,6 +41,7 @@ export function gardenDeskWork(root:T.Object3D,f:Figure,desk:{x:number,z:number}
  const tray={x:desk.x+gardenDesk.trayX,z:desk.z+gardenDesk.trayZ}
  function tick(t:number,visitor?:{x:number,z:number}){
   const hello=greetingBlend(f.model,t,!!visitor&&Math.hypot(visitor.x-f.model.position.x,visitor.z-f.model.position.z)<3.1),a=gardenWork(t)*(1-hello)
+  staffWeight(f,t,0,1-a)
   f.model.rotation.y=-1.45*a
   f.head.rotation.x=.04*Math.sin(t*1.6)+a*.18
   f.head.rotation.z=.035*Math.sin(t)*(1-a)

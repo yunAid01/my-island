@@ -1,9 +1,10 @@
+import {textured} from './material-grain.ts'
 import {ground} from '../world/journey.ts'
 import {habitatPlacement,habitatAnchor} from '../world/placement.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
-import {homeReserved,remaining,regrow} from '../world/forage.ts'
+import {homeFind,homeReserved,remaining,regrow} from '../world/forage.ts'
 import type {Forage} from '../world/forage-save.js'
 import {sceneryBatch} from './scenery-pass.ts'
 import {atelierGeometry} from './atelier.ts'
@@ -48,10 +49,9 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
   const {x,z}=habitatAnchor(id,seed,slot,originalX,originalZ)
   const y=x===originalX&&z===originalZ?originalY:ground(id,seed,x,z)??originalY
   const animal=i===1||i===2||id==='deep'&&i===5
-  const ordinal=seen[i]!
-  seen[i]=ordinal+1
+  const ordinal=seen[i]!++
   if(animal&&!visibleWildlife(ordinal))continue
-  if(id==='home'&&homeReserved(x,z))continue
+  if(id==='home'&&(homeReserved(x,z)||(i===3||i===5)&&!homeFind(slot)))continue
   if(!animal&&!habitatPlacement(id,seed,x,z))continue
   if(monument&&skylineReserved(monument,x,z,.3))continue
   if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
@@ -149,13 +149,15 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
  parent.userData.wildlifeCount=wildlifeCount
  const mat=new T.MeshStandardMaterial({roughness:.77,vertexColors:true})
  const ink=new T.MeshStandardMaterial({roughness:.77})
+ const fur=textured(new T.MeshStandardMaterial({vertexColors:true,roughness:.91}),'fur')
  const result=new T.Matrix4(),movingBatches:T.InstancedMesh[]=[]
  for(const [cut,parts] of buckets){
   const geometry=(isFlora(cut)?atelierGeometry(cut):wildlifeGeometry(cut)).clone()
   if(id==='home'&&cut==='rabbitCheeks')geometry.name='head'
   const detail=cut==='eye'||cut==='streak'||cut==='spark'||cut==='beak'
   if(!detail&&!isFlora(cut))tintGeometry(geometry,['wing','leaf','plume','primaryLeft','primaryRight'].includes(cut)?'feather':id==='deep'?'glaze':'fur')
-  const mesh=new T.InstancedMesh(geometry,detail?ink:mat,parts.length)
+  const coat=['hare','lop','haunch','dune','nut','brush','coil','pinna','finch','owl','chick','primaryLeft','primaryRight'].includes(cut)
+  const mesh=new T.InstancedMesh(geometry,detail?ink:coat?fur:mat,parts.length)
   const moving:number[]=[]
   parts.forEach((p,i)=>{
    if(p.joint)moving.push(i)
@@ -172,10 +174,8 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
     mesh.instanceMatrix.needsUpdate=true
    })
   }
-  mesh.userData.owned=true
-  mesh.receiveShadow=mesh.castShadow=true
-  sceneryBatch(mesh)
-  parent.add(mesh)
+  mesh.userData.owned=true;mesh.receiveShadow=mesh.castShadow=true
+  sceneryBatch(mesh);parent.add(mesh)
  }
  // Evaluate from the supplied clock, including on return from a hidden island.
  const pose=(t:number,p?:Visitor)=>{for(const update of animate)update(t,p)}

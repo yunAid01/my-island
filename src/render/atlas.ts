@@ -185,12 +185,14 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  return {forest,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
-  const a=innerWidth/innerHeight,h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(19.5,24/a):Math.max(17.1,18.1/a))*scale*spanFor(ids[index]!)
+  const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
+  const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):Math.max(17.1,18.1/a))*scale*spanFor(ids[index]!)
+  const distance=index?340:Math.max(340,h/Math.tan(pitch)+40)
   // Reserve the title strip above the northern horizon on the full view.
   const lift=index&&scale===1?Math.max(0,15*expeditionScale*Math.cos(yaw)):0
-  Object.assign(camera,{top:h+lift,bottom:-h+lift,left:-h*a,right:h*a,far:810})
+  Object.assign(camera,{top:h+lift,bottom:-h+lift,left:-h*a,right:h*a,far:2*distance+130})
   camera.updateProjectionMatrix()
-  camera.position.set(340*Math.sin(yaw)*Math.cos(pitch),340*Math.sin(pitch)+1.5,340*Math.cos(yaw)*Math.cos(pitch))
+  camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),distance*Math.sin(pitch)+1.5,distance*Math.cos(yaw)*Math.cos(pitch))
   const dock=harbor('home',0)
   const focus=dockView?dock.end-23.5:0
   camera.position.z+=focus

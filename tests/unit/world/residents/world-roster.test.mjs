@@ -30,7 +30,7 @@ test('Tae-young fifth physical plot is not the fifth admission seat; preflight r
 })
 
 test('explicit home ownership preserves lower couple lots and assigns upper left/right independently of account role',()=>{
- const expected={dkrc:['jiwon','yejin','seoyeon','beomjin','taeyoung'],janghowon:['jiwon','yejin','hyoseon','hyerin'],healing:['jiwon','yejin','kyungmin','jinju'],boksul:['jiwon','yejin']},positions=[[-119,54.6],[118,54.6],[-120,-46],[121,-46],[40,-128]]
+ const expected={dkrc:['jiwon','yejin','seoyeon','beomjin','taeyoung'],janghowon:['jiwon','yejin','hyoseon','hyerin'],healing:['jiwon','yejin','kyungmin','jinju'],boksul:['jiwon','yejin']},positions=[[-148,93.6],[147,93.6],[-149,-101],[174,-68],[40,-128]]
  for(const [worldId,owners] of Object.entries(expected)){
   const plan=worldHousePlan(validatedWorldRoster(roster(worldId)))
   assert.deepEqual(plan.map(p=>p.ownerAccountId),owners)

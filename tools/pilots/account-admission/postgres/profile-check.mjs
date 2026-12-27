@@ -67,12 +67,17 @@ try{
  for(const [world,w] of Object.entries(worlds))for(const [seat,id] of w.members.entries())
   await q('insert into '+schema+'.memberships(world_id,account_id,member_key,capacity,seat,enabled) values($1,$2,$3,$4,$5,true)',[world,ids[id],id,w.members.length,seat])
  await db.exec('update '+schema+'.worlds set enabled=true')
- const fifth=await lease('dkrc','seoyeon'),f=await load(fifth)
- assert.equal(f.status,200);assert.equal(f.data.revision,1);assert.equal(f.data.worldId,'dkrc');assert.equal(f.data.state.role,0)
- f.data.state.home.miles=142;f.data.state.home.plots[0]={crop:2,watered:77,dug:true}
+ const fifth=await lease('dkrc','seoyeon'),fresh=await load(fifth)
+ assert.equal(fresh.status,200);assert.equal(fresh.data.revision,1);assert.equal(fresh.data.worldId,'dkrc');assert.equal(fresh.data.state.role,0)
+ // Synthetic trusted fixture grants owned cosmetics; HTTP cannot grant them.
+ await q("update "+schema+".personal_progress set state=jsonb_set(state,'{wardrobe}', $2::jsonb) where account_id=$1",[ids.seoyeon,JSON.stringify({owned:[0,1],wearing:0})])
+ const f=await load(fifth),fraud=structuredClone(f.data.state)
+ fraud.home.miles=142;fraud.home.plots[0]={crop:2,watered:77,dug:true}
+ assert.equal((await save(fifth,1,fraud)).status,403);assert.deepEqual(await load(fifth),f)
+ f.data.state.wardrobe.wearing=1;f.data.state.looks[0]=2
  assert.equal((await save(fifth,1,f.data.state)).data.revision,2)
- assert.equal((await save(fifth,1,f.data.state)).data.revision,2) // retry no second credit
- const stale=structuredClone(f.data.state);stale.home.miles=999
+ assert.equal((await save(fifth,1,f.data.state)).data.revision,2)
+ const stale=structuredClone(f.data.state);stale.looks[0]=1
  assert.equal((await save(fifth,1,stale)).status,409)
  const fourth=await lease('dkrc','beomjin'),separate=await load(fourth)
  assert.equal(separate.data.state.home.miles,130);assert.equal(separate.data.state.home.plots[0].crop,-1)
@@ -84,7 +89,7 @@ try{
  assert.ok(legacyAccountMigrationReport(source,map).records.every(r=>r.status==='validated'))
  // Simulate an approved migration with a synthetic fixture only; never mutate
  // legacy physical rows, never run this SQL against real credentials/data.
- const initial=initialAccountProfile(0);initial.home.miles=431;initial.home.plots[0]={crop:1,watered:44,dug:true}
+ const initial=initialAccountProfile(0);initial.home.miles=431;initial.home.plots[0]={crop:1,watered:44,dug:true};initial.wardrobe={owned:[0,1],wearing:0}
  const partition=splitAccountProfile(initial,0)
  await q('insert into '+schema+'.personal_progress values($1,1,$2)',[ids.jiwon,partition.assets])
  await q('insert into '+schema+'.estates values($1,$2,1,$3)',['janghowon',ids.jiwon,partition.estate])
@@ -92,14 +97,14 @@ try{
  await release(owner);assert.equal((await load(owner)).status,401)
  const other=await lease('boksul','jiwon'),newWorld=await load(other)
  assert.equal(newWorld.data.state.home.miles,431);assert.equal(newWorld.data.state.home.plots[0].crop,-1)
- newWorld.data.state.home.miles=445;newWorld.data.state.home.plots[0]={crop:2,watered:55,dug:true}
+ newWorld.data.state.wardrobe.wearing=1;newWorld.data.state.looks[0]=1
  assert.equal((await save(other,newWorld.data.revision,newWorld.data.state)).status,200)
  await release(other);const back=await lease('janghowon','jiwon')
- const returned=await load(back);assert.equal(returned.data.state.home.miles,445)
+ const returned=await load(back);assert.equal(returned.data.state.home.miles,431);assert.equal(returned.data.state.wardrobe.wearing,1);assert.equal(returned.data.state.looks[0],0)
  assert.equal(returned.data.state.home.plots[0].crop,1)
  await db.close();db=await PGlite.create(dir)
- assert.equal((await load(back)).data.state.home.miles,445)
- assert.equal((await load(fifth)).data.state.home.plots[0].crop,2)
+ assert.equal((await load(back)).data.state.home.miles,431)
+ assert.equal((await load(fifth)).data.state.wardrobe.wearing,1);assert.equal((await load(fifth)).data.state.home.plots[0].crop,-1)
  assert.deepEqual(await legacy(),old)
  console.log('PASS actual PostgreSQL profile read/commit, signed token/HTTP/RPC, 5th seat, world scope, stale/retry/reconnect, legacy dry-run and immutable rows')
 }finally{await db.close();await rm(dir,{recursive:true,force:true})}

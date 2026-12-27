@@ -1,3 +1,4 @@
+import {unlocked} from '../world/monster-book.ts'
 import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {insects,bugAway} from '../world/insects.ts'
 import type {Settlement} from '../world/settlement.ts'
@@ -12,6 +13,32 @@ export function bugLink(s:Settlement,hall:boolean,open:()=>void){
  link.textContent=(hall?'곤충관 전시':'곤충 도감')+' ('+(n??0)+'/'+insects.length+')  ›'
  link.onclick=open
  return link
+}
+// Museum donations only accept insects. The field guide is available from
+// both the bag and the illustrated catalogue, including during travel.
+export function guideLinks(s:Settlement,hall:boolean,open:()=>void,role:number){
+ const bug=bugLink(s,hall,open)
+ if(hall)return [bug]
+ const link=document.createElement('button')
+ link.type='button'
+ link.id='monsterGuide'
+ link.className='bookDoor'
+ link.setAttribute('aria-haspopup','dialog')
+ const known=unlocked(s,role)
+ link.textContent='몬스터 도감 ('+known.length+'/64)  ›'
+ link.onclick=async()=>{
+  if(link.hasAttribute('aria-busy'))return
+  link.setAttribute('aria-busy','true')
+  try{
+   const {openBestiary}=await import('./bestiary/view.ts')
+   if(link.closest('dialog[open]'))openBestiary(known)
+  }catch{
+   link.textContent='도감 다시 열기'
+  }finally{
+   link.removeAttribute('aria-busy')
+  }
+ }
+ return [bug,link]
 }
 type Actions={find:(i:number)=>void,donate:(i:number)=>void,back:()=>void}
 export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions,readOnly=false){

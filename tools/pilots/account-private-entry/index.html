@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계정 입장 로컬 검수</title>
+<style>body{font-family:system-ui;margin:0;background:#fffaeb;color:#29463b}form{display:grid;gap:12px;max-width:350px;margin:24px auto}form[hidden]{display:none}input,select,button{font:inherit;padding:10px}main{min-height:1px}</style>
+<form><h1>계정 입장 검수</h1><label>월드 <select name="world"><option value="dkrc">DKRC 월드</option><option value="janghowon">장호원 월드</option><option value="boksul">복슬 월드</option><option value="healing">힐링 월드</option></select></label>
+<label>아이디 <input name="login" autocomplete="off" required></label><label>암호 <input name="password" type="password" autocomplete="off" required></label>
+<button>검수 입장</button><output role="alert"></output></form><main></main>
+<script type="module">
+const form=document.querySelector('form'),output=form.querySelector('output'),button=form.querySelector('button')
+form.addEventListener('submit',async e=>{
+ e.preventDefault();button.disabled=true;output.textContent=''
+ let ticket
+ const password=form.elements.password.value;form.elements.password.value=''
+ try{
+  const login=await fetch('/api/world',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'account-login',worldId:form.elements.world.value,loginId:form.elements.login.value,password}),cache:'no-store'})
+  if(!login.ok)throw Error('입장 거절')
+  ticket=await login.json();if(ticket.gameReady!==false)throw Error('검수 상태 오류')
+  const response=await fetch('/private-entry.js',{method:'POST',headers:{Authorization:'Bearer '+ticket.token},cache:'no-store'})
+  if(!response.ok)throw Error('비공개 입장 거절')
+  const url=URL.createObjectURL(new Blob([await response.text()],{type:'text/javascript'}))
+  try{const entry=await import(url);await entry.open(ticket)}finally{URL.revokeObjectURL(url)}
+  form.hidden=true
+ }catch{
+  if(ticket?.token)await fetch('/api/world',{method:'POST',headers:{Authorization:'Bearer '+ticket.token,'Content-Type':'application/json'},body:JSON.stringify({op:'account-release'}),cache:'no-store'}).catch(()=>{})
+  output.textContent='계정 또는 검수 상태를 확인해 주세요.'
+ }finally{button.disabled=false}
+})
+</script></html>

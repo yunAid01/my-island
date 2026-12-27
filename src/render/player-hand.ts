@@ -1,45 +1,52 @@
 import * as T from 'three'
 import {tailored} from './tailoring.ts'
 
-// Sculpted mitten-like hands: one continuous skin surface, a short integrated
-// thumb, softly grouped curled fingers and a narrower rounded wrist.
-// The centre remains the existing hand/tool socket; no arm pose is retimed.
-type Ring=readonly [y:number,width:number,back:number,front:number,thumb:number]
-const profiles:readonly Ring[]=[
- [-.48,.16,-.15,.23,0],[-.425,.32,-.29,.36,0],[-.33,.415,-.4,.44,0],
- [-.19,.48,-.44,.46,.035],[-.09,.49,-.438,.45,.12],
- [.0,.48,-.434,.435,.21],[.075,.465,-.428,.414,.25],[.15,.442,-.408,.386,.242],
- [.24,.4,-.365,.34,.17],
- [.37,.31,-.28,.30,.055],[.46,.16,-.145,.16,0]
-]
+// A single closed surface for both palm and thumb. The lower seam follows
+// the curl of the fingertips. Keep both mirrored forms at the tool origin.
+const profiles=[
+ [-.505,.37,.064,.035],[-.46,.412,.21,.038],[-.335,.465,.36,.033],
+ [-.16,.482,.414,.015],[.058,.463,.409,0],[.275,.405,.359,-.008],
+ [.372,.33,.305,0],[.45,.231,.213,0],[.49,.113,.105,0]
+] as const
 const cache=new Map<number,T.BufferGeometry>()
 export function playerHandForm(side:number){
  const sign=side<0?-1:1,known=cache.get(sign)
  if(known)return known
- const n=20,mirror=-sign,positions:number[]=[0,-.523,.02],indices:number[]=[]
- for(const [y,w,back,front,thumb] of profiles)for(let j=0;j<n;j++){
+ const n=20,mirror=-sign,positions:number[]=[],indices:number[]=[]
+ const vertex=(x:number,y:number,z:number)=>positions.push(mirror*x,y,z)/3-1
+ const patch=(a:number,b:number,c:number,d:number)=>indices.push(a,b,c,a,c,d)
+ for(const [i,[y,w,d,z]] of profiles.entries())for(let j=0;j<n;j++){
+  // Leave a window in the thenar pad. Its perimeter becomes the thumb root.
+  if(i===4&&j>0&&j<4)continue
   const angle=j*Math.PI*2/n,c=Math.cos(angle),s=Math.sin(angle)
-  const gap=Math.atan2(Math.sin(angle-.48),Math.cos(angle-.48))
-  // Broad thumb root blending into the upper inner side of the palm, not
-  // a separate floating sphere. Keep the taper just below the cuff.
-  const bump=thumb*Math.exp(-((gap/.57)**2))
-  const x=w*c+bump*.91
-  const depth=(front-back)/2
-  // Shallow finger-pad grooves are shape, not separate digits or dark
-  // painted stripes. The far tips still read as one miniature clenched hand.
-  const finger=Math.max(0,1-Math.abs(y+.33)/.17)*Math.max(0,s)**3
-  const groove=.03*finger*(.5+.5*Math.cos(x/w*3*Math.PI))
-  const tip=y<-.3?.018*c*Math.max(0,1-Math.abs(y+.43)/.14):0
-  positions.push(mirror*x,y+tip,(front+back)/2+depth*s+bump*.53-groove)
+  const valley=(j%10===4||j%10===6)?1:0
+  const curl=Math.max(0,1-i/3)
+  vertex(w*c,y+curl*(.134*c**8+.055*valley-.013*(1-c*c)),z+s*(d-.061*valley*curl))
  }
- const top=positions.length/3
- positions.push(0,.50,0)
- for(let k=0;k<profiles.length;k++)for(let j=0;j<n;j++){
-  const a=1+k*n+j,b=1+k*n+(j+1)%n
-  if(!k)indices.push(0,a,b)
-  if(k<profiles.length-1)indices.push(a,a+n,b,b,a+n,b+n)
-  else indices.push(top,b,a)
+ const at=(i:number,j:number)=>i*n+j-(i>4||i===4&&j>=4?3:0)
+ for(let i=0;i<profiles.length-1;i++)for(let j=0;j<n;j++){
+  if((i===3||i===4)&&j<4)continue
+  const k=(j+1)%n
+  patch(at(i,j),at(i+1,j),at(i+1,k),at(i,k))
  }
+ for(let j=1;j<9;j++)patch(j,j+1,n-j-1,n-j)
+ indices.push(0,1,19,9,10,11)
+ const top=vertex(0,.5,0),last=profiles.length-1
+ for(let j=0;j<n;j++)indices.push(top,at(last,(j+1)%n),at(last,j))
+ // Roll the thumb forward and round its tip. The web stays recessed below
+ // the thumb so the silhouette reads even with a fishing rod in the palm.
+ let rim=[0,1,2,3,4].map(j=>at(5,j)).concat(at(4,4),[4,3,2,1,0].map(j=>at(3,j)),at(4,0))
+ for(const [x,y,z,h,r] of [[.412,.051,.256,.222,.215],[.529,.032,.322,.194,.179],
+  [.626,.023,.369,.155,.146],[.685,.02,.397,.099,.091]] as const){
+  const ring=rim.map((_,j)=>{
+   const a=(j-2)*Math.PI/6,v=r*Math.sin(a)
+   return vertex(x-.51*v,y+h*Math.cos(a),z+.86*v)
+  })
+  rim.forEach((a,j)=>{const k=(j+1)%rim.length;patch(a,rim[k]!,ring[k]!,ring[j]!)})
+  rim=ring
+ }
+ const tip=vertex(.722,.019,.417)
+ rim.forEach((a,j)=>indices.push(a,rim[(j+1)%rim.length]!,tip))
  if(mirror<0)for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2]!,indices[i+1]!]
  const g=new T.BufferGeometry()
  g.name='player-hand-'+(side<0?'right':'left')

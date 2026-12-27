@@ -8,10 +8,10 @@ if(process.env.VERCEL_ENV==='preview'){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }
-import {brotliCompressSync,constants} from 'node:zlib'
-import {buildIsland,packIsland} from './island-pack.mjs'
+import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
+import {writeAccountRenderer} from './account-renderer-bundle.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
@@ -39,7 +39,7 @@ await writeFile('private/game.txt',privateBundle)
 enforceBundleBudget(bundleSizes(Buffer.from(packIsland(files.filter(f=>f.part==='core')))))
 if(later.length)console.log('Follows after the start: '+later.map(f=>f.name+' '+Buffer.byteLength(f.text)+' B').join(', '))
 // The host sends this copy as it is. It is about a seventh smaller than gzip.
-if(process.env.VERCEL)await writeFile('private/game.br',brotliCompressSync(privateBundle,{params:{[constants.BROTLI_PARAM_QUALITY]:11,[constants.BROTLI_PARAM_LGWIN]:24,[constants.BROTLI_PARAM_SIZE_HINT]:privateBundle.length}}))
+if(process.env.VERCEL)await writeFile('private/game.br',compressIsland(privateBundle,process.env.VERCEL_ENV))
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')
@@ -50,4 +50,5 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css'])
 const loader=await readFile('web/island-loader.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
-await verifyPublicAdmission('dist',privateBundle,files.map(f=>f.text))
+const accountRenderer=await writeAccountRenderer()
+await verifyPublicAdmission('dist',privateBundle,[...files.map(f=>f.text),...(accountRenderer?[accountRenderer]:[])])

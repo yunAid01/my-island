@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import {performance} from 'node:perf_hooks'
 import {plan} from './test-plan/selection.mjs'
+import {testEnvironment,suiteTestArgs} from './test-plan/runner.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const argv=process.argv.slice(2)
@@ -30,10 +31,9 @@ if(list){for(const file of result.files)console.log(file)}
 else if(result.files.length){
  const local=join(root,'.local-only');mkdirSync(local,{recursive:true})
  const logs=mkdtempSync(join(local,'test-plan-')),spec=join(logs,'spec.log')
- const args=['--experimental-strip-types','--test','--test-reporter=./tools/ai-test-reporter.mjs','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter-destination='+spec]
- if(concurrency)args.push('--test-concurrency='+concurrency)
+ const args=suiteTestArgs(result.files,spec,concurrency)
  const runStart=performance.now()
- const r=spawnSync(process.execPath,[...args,...result.files],{cwd:root,stdio:'inherit'})
+ const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',env:testEnvironment(root,process.env)})
  console.log('Executed',result.files.length,'test files in',((performance.now()-runStart)/1000).toFixed(2)+'s; full spec log:',spec)
  const status=r.status??1
  if(r.error)console.error(r.error)

@@ -62,3 +62,20 @@ test('all four Botta bodies use the same hem/collar height and grounded broad bo
   }
  }
 })
+test('neutral resident faces and shoulders match both owners before secondary motion',()=>{
+ const models=[...residents.flat().map(spec=>neighborModel(new T.Group(),spec)),sisterModel(new T.Group(),sister),
+  ...['taeyoung','beomjin','seoyeon'].map(k=>clubModel(new T.Group(),k))]
+ for(const park of [true,false]){
+  const owner=friend(new T.Scene(),park),target=bounds(owner.root.getObjectByName('face')).getSize(new T.Vector3())
+  for(const {root,head,leftHand,rightHand} of models){
+   root.updateMatrixWorld(true)
+   const face=head.children.find(o=>o.name.endsWith('-face'))
+   near(head.position.y,owner.root.getObjectByName('portrait-head').position.y)
+   assert.ok(bounds(face).getSize(new T.Vector3()).distanceTo(target)<.002)
+   for(const hand of [leftHand,rightHand]){
+    near(hand.position.length(),.375)
+    near(Math.abs(hand.parent.position.x),.377)
+   }
+  }
+ }
+})

@@ -10,7 +10,7 @@ import type {friend} from './friends.ts'
 const names=worldNames
 const preferences=new Map<number,boolean>()
 const key=(role:number)=>'kkuik.toy-hammer.'+role
-function enabled(role:number){
+export function enabled(role:number){
  if(!preferences.has(role)){
   let on=true
   try{on=islandStorage.getItem(key(role))!=='off'}catch{/* in-memory choice */}
@@ -25,7 +25,7 @@ export function hammerSetting(seat:number){
  function refresh(){
   const on=enabled(role)
   option.ariaPressed=String(on)
-  option.textContent='친구와 뿅망치 놀이 · '+(on?'허용':'꺼짐')
+  option.textContent='친구와 뿅망치 · 펫 장난 '+(on?'허용':'꺼짐')
  }
  option.onclick=()=>{
   const on=!enabled(role)
@@ -41,11 +41,14 @@ type Controls={
  players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  zone:()=>Region,seed:()=>number,button:HTMLElement,fun:ReturnType<typeof playMenu>,
  get?: (role:number)=>Pose|null,riding:(seat:number)=>Vehicle|undefined,
- blocked:()=>boolean,notice:(text:string)=>void
+ hidden?:(role:number)=>boolean,blocked:()=>boolean,notice:(text:string)=>void
 }
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
- let away:Array<number|undefined>=[]
+ let away:Array<number|undefined>=[],pressure:number[]=[]
+ let hold:{role:number,target:number,start:number,pointer?:number}|undefined
+ const cancel=()=>{hold=undefined}
+ const charge=()=>hold?Math.round(Math.min(1,Math.max(0,(ctx.now()-hold.start-.15)/1.05))*100):0
  const samples:({pose:Pose,t:number}|undefined)[]=[]
  const owner=()=>seatRole(ctx.active())
  function nearby(){
@@ -55,42 +58,78 @@ export function hammerControls(ctx:Controls){
    const actor=ctx.players[i]!.root
    if(!actor.visible)continue
    const role=seatRole(i),{x,y,z}=actor.position
+   if(ctx.hidden?.(role))continue
    people.push({role,x,y,z,...fun.packet(t,i),hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
   }
   if(ctx.get)for(let role=0;role<4;role++){
    if(role===owner())continue
    const p=ctx.get(role)
-   if(!p||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}
+   if(!p||ctx.hidden?.(role)||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}
    if(samples[role]?.pose!==p)samples[role]={pose:p,t}
    // Match the interpolated swing between network samples; never restart a stale hit.
    people.push(p.action==='hammer'?{...p,age:p.age+t-samples[role]!.t}:p)
   }
   return people
  }
- function press(){
+ function aim(){
   if(!fun.canSwing()||ctx.blocked())return
   if(!enabled(owner())){ctx.notice('생활 메뉴에서 뿅망치 놀이를 켜 줘.');return}
   const target=nearestFriend(nearby(),owner())
   if(!target){ctx.notice('뿅망치 놀이를 허용한 친구 옆에 서 줘.');return}
-  fun.swing(target);button.hidden=true
+  return target
  }
- button.onclick=press
+ function begin(pointer?:number){
+  if(hold)return
+  const target=aim()
+  if(target)hold={role:owner(),start:ctx.now(),target:target.role,pointer}
+ }
+ function release(pointer?:number){
+  if(!hold||pointer!==hold.pointer)return
+  const saved=hold,power=charge()
+  cancel()
+  if(saved.role!==owner())return
+  const target=aim()
+  if(target?.role!==saved.target)return
+  fun.swing(target,power);button.hidden=true
+ }
+ if(typeof window!=='undefined'){
+  window.addEventListener('keyup',e=>{if(e.code==='KeyH')release()})
+  window.addEventListener('blur',cancel)
+  button.style.touchAction='none'
+  // Releasing hides this button. Suppress the synthetic tap on the control
+  // that takes its place, while leaving pointer and keyboard activation intact.
+  button.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
+  button.oncontextmenu=e=>e.preventDefault()
+ }
+ button.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return
+  begin(e.pointerId)
+  if(hold?.pointer===e.pointerId)button.setPointerCapture(e.pointerId)
+ }
+ button.onpointerup=e=>release(e.pointerId)
+ button.onpointercancel=button.onlostpointercapture=e=>{if(hold?.pointer===e.pointerId)cancel()}
+ button.onclick=e=>{if(!e?.detail&&!hold){begin();release()}}
  return {
   key(e:KeyboardEvent){
    if(e.code!=='KeyH'||e.altKey||e.ctrlKey||e.metaKey)return false
-   if(!e.repeat){e.preventDefault();press()}
+   if(!e.repeat){e.preventDefault();begin()}
    return true
   },
-  directions:()=>away,
-  packet:()=>enabled(owner())?{}:{hammerOff:true as const},
+  release,pressures:()=>pressure,directions:()=>away,
+  packet(interrupted=false){
+   if(!enabled(owner()))return {hammerOff:true as const}
+   const {hammerPower}=fun.packet(ctx.now())
+   return !interrupted&&hammerPower?{hammerPower}:{}
+  },
   tick(){
    const people=nearby(),target=nearestFriend(people,owner())
    button.hidden=!target||!fun.canSwing()||ctx.blocked()
+   if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target))cancel()
    if(target&&!button.hidden){
-    const label='H · '+names[target.role]+' 뿅망치'
+    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):'H · '+names[target.role]+' 뿅망치 · 꾹'
     if(button.textContent!==label)button.textContent=label
    }
-   const reaction=hammerReactions(people);away=reaction.away;return reaction.hits
+   const reaction=hammerReactions(people);away=reaction.away;pressure=reaction.pressure;return reaction.hits
   }
  }
 }

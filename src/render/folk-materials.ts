@@ -1,9 +1,10 @@
 import * as T from 'three'
+import {textured} from './material-grain.ts'
 import {drawFolkFace,type FolkFace} from './island-folk-faces.ts'
 import {skin} from './folk-spec.ts'
 
-export const cloth=new T.MeshStandardMaterial({name:'Folk wool',vertexColors:true,roughness:.9})
-export const hairFinish=new T.MeshStandardMaterial({name:'Folk hair',vertexColors:true,roughness:.6})
+export const cloth=textured(new T.MeshStandardMaterial({name:'Folk wool',vertexColors:true,roughness:.9}),'cloth')
+export const hairFinish=textured(new T.MeshStandardMaterial({name:'Folk hair',vertexColors:true,roughness:.6}),'hair')
 export const trim=new T.MeshStandardMaterial({name:'Folk trim',vertexColors:true,roughness:.5,metalness:.05})
 export const tint=(c:number,l:number)=>new T.Color(c).lerp(new T.Color(l<0?0:0xffffff),Math.abs(l)).getHex()
 

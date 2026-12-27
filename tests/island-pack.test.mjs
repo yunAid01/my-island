@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {brotliCompressSync,brotliDecompressSync} from 'node:zlib'
-import {packIsland} from '../tools/island-pack.mjs'
+import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib'
+import {packIsland,compressIsland} from '../tools/island-pack.mjs'
 import game from '../api/game.js'
 
 const page=(await readFile('web/island-loader.js','utf8')).replace(/\r\n/g,'\n')
@@ -24,6 +24,18 @@ const files=[
  {name:'main.js',part:'core',text:'import{word}from"./chunk-A.js";globalThis.seen=[word];globalThis.room=()=>globalThis.islandRoom("cards-B.js");'},
  {name:'cards-B.js',part:'later',text:'import{word as w}from"./chunk-A.js";export const cards=w+" 카드";'}
 ]
+test('only preview uses quality 10 and both compression levels preserve every game byte',()=>{
+ const input=Buffer.from(packIsland(files).repeat(120))
+ for(const stage of ['preview','production',undefined]){
+  const encoded=compressIsland(input,stage)
+  assert.deepEqual(brotliDecompressSync(encoded),input)
+  assert.deepEqual(encoded,brotliCompressSync(input,{params:{
+   [constants.BROTLI_PARAM_QUALITY]:stage==='preview'?10:11,
+   [constants.BROTLI_PARAM_LGWIN]:24,
+   [constants.BROTLI_PARAM_SIZE_HINT]:input.length
+  }}))
+ }
+})
 test('the island starts on its core and later rooms link to the same files, however the reply is cut',async()=>{
  for(const size of [1,7,64,1e6]){
   let awake=0

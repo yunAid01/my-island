@@ -16,10 +16,10 @@ test('human neighbors keep a common attachment frame, distinct cuts and grounded
   root.updateMatrixWorld(true)
   const box=new Box3().setFromObject(root)
   assert.ok(Math.abs(box.min.y)<.025&&box.max.y>2&&box.max.y<2.7,hair)
-  assert.ok(Math.abs(head.getWorldPosition(new Vector3()).y-1.45)<.03)
+  assert.ok(Math.abs(head.getWorldPosition(new Vector3()).y-1.39)<.03)
   for(const hand of [leftHand,rightHand]){
    const p=hand.getWorldPosition(new Vector3())
-   assert.ok(Math.abs(Math.abs(p.x)-.47)<.09&&Math.abs(p.y-.75)<.09)
+   assert.ok(Math.abs(Math.abs(p.x)-.47)<.09&&Math.abs(p.y-.46)<.09)
   }
   const cap=head.getObjectByName('neighbor-hair')
   styles.add(Array.from(cap.geometry.attributes.position.array).join(','))

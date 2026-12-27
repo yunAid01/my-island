@@ -138,7 +138,7 @@ const style=`
 #neighborPanel .cottageView button{min-height:44px;background:#fff5d9;color:#613c24;box-shadow:0 3px 0 #45142c42}
 #neighborPanel .cottageView .cottageAngle{margin-left:auto;background:#226457;color:#fffde7}
 #neighborPanel .cottageView .useSpot{background:#126459;color:white}
-#neighborPanel .cottageView .hint{font-size:13px;line-height:1.6;background:#352017b8;border-radius:18px;padding:9px 16px;color:#fffaf1;text-align:center;word-break:keep-all}
+#neighborPanel .cottageView .hint{position:absolute;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;pointer-events:none;font-size:13px;line-height:1.6;background:#352017b8;border-radius:18px;padding:9px 16px;color:#fffaf1;text-align:center;word-break:keep-all}
 #neighborPanel .cottageView .spot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent;box-shadow:none;display:grid;place-items:center}
 .cottageView .spot span{display:grid;place-items:center;background:#ffdc79;color:#713b26;border-radius:55% 55% 55% 16%;transform:rotate(-45deg);height:26px;width:26px;border:2px solid #fff8d6;box-shadow:-2px 3px 6px #41182855;font-size:16px}
 .cottageView .spot span b{transform:rotate(45deg);color:inherit}

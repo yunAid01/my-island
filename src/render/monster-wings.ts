@@ -14,7 +14,7 @@ function sail(p:Sculpture,s:number,[kind,c,a,d,light]:Species){
  const wrist=V(s*.44,.51,.05)
  const tips=[V(s*1.13,.34,-.41),V(s*.97,0,-.68),V(s*.7,-.13,-.81),
   V(s*.38,-.19,-.76),V(s*.08,-.21,-.64),V(0,-.055,-.11)]
- const palette=rainbow?[0xfa7f82,0xffbd46,0x72df92,0x56c8e8,0x967bdf]:
+ const palette=rainbow?[0xffd983,0xebf7db,0x6ccfca,0x38a7be,0x575895]:
   [a,kind==='ember'?0xff6940:0xff893c,0xf04c3c,0xea3f55,d]
  function line(t:number,u:number){
   const j=Math.min(4,Math.floor(5*t)),w=t*5-j,fold=sin(w*PI)
@@ -56,12 +56,12 @@ function plume(p:Sculpture,s:number,[kind,c,a,d]:Species){
 function lace(p:Sculpture,s:number,[kind,c,a,d,light]:Species){
  const moth=kind==='moth',glass=kind==='glass'
  const curve=(i:number,u:number,t:number)=>{
-  const height=moth?1:.67
-  const tip=i?.72:1
+  const height=moth?1.28:glass?.49:.81
+  const tip=i?(glass?.92:moth?.82:.56):1
   const radius=(.34+.77*sin(PI*t)**.62)*(i?.21:.26)*2*sin(PI*t)**.28
   const r=(u-.5)*radius
   const w=tip*t*(moth?1.04:glass?1.09:.88)
-  return V(s*(w-.156*r),height*(i?.075:.46)*t+.71*r+.051*sin(PI*t),
+  return V(s*(w-.156*r),height*(i?(moth?-.25:.075):.46)*t+.71*r+.051*sin(PI*t),
    (i?-.57:.27)*t+.81*r-.12*t*t)
  }
  for(let i=0;i<2;i++){
@@ -71,7 +71,7 @@ function lace(p:Sculpture,s:number,[kind,c,a,d,light]:Species){
    const fleck=(u-.5)**2+((t-.64)*1.8)**2
    if(moth&&fleck<.088)return fleck<.039?ivory:a
    if(moth)return t<.29?d:t>.81?light:c
-   return t>.77||u===.5?white:i?0x7ec7ed:0x9ff4dc
+   return t>.77||u===.5?white:glass?i?0x7ec7ed:0x9ff4dc:i?0xb96945:0xfac066
   })
   for(const edge of [0,.5,1]){
    p.stroke(edge===.5?white:d,[0,.25,.57,.83,1].map(t=>from(at(edge,t),edge===.5?.007:.014)))
@@ -91,7 +91,7 @@ export function wing(p:Sculpture,s:number,entry:Species){
  if(kind==='ray'){
   const line=(u:number,t:number)=>V(s*t*1.18,.28*sin(t*2.8)+.056*sin(u*PI),
    (u-.5)*1.36*(1-t)**.84-.11*t-.145*sin(t*PI))
-  p.surface(18,16,line,(u,t)=>u>.9||t>.78?a:t>.69?d:c)
+  p.surface(18,16,line,(u,t)=>u>.9||t>.86||Math.abs(u-.74+.21*Math.sin(t*6))<.04?a:t>.67?d:c)
   for(let i=1;i<=4;i++){
    const q=line(.7,.126*i)
    p.part('bead',i===3?light:ivory,q.x,q.y,q.z,.065-i*.006,.026,.075-i*.005)

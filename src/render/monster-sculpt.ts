@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {surfaceGrain} from './monster-grain.ts'
 import {byteView,readUint16Array,unpackSignedBytes} from './binary-mesh.ts'
 import {decodeMonster} from './monster-binary.ts'
 import {moulds} from './monster-data.ts'
@@ -29,7 +30,7 @@ export type Stroke=[number,number,number,number]
 const beads=new T.SphereGeometry(1,9,6)
 const dye=new T.Color()
 const castings=new Map<string,T.BufferGeometry>()
-const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.57,side:T.DoubleSide})
+const paints=new Map<number,T.MeshStandardMaterial>()
 
 // Rigid details are baked together per joint. A school of the same species
 // reuses a single set of buffers, including the normals on polished seams.
@@ -94,7 +95,7 @@ export class Sculpture {
   return geo
  }
 }
-export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>void){
+export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>void,roughness=.68){
  const id=key+'-'+name
  let geo=castings.get(id)
  if(!geo){
@@ -104,6 +105,12 @@ export function casting(root:T.Group,key:string,name:string,make:(p:Sculpture)=>
   geo.name=id
   castings.set(id,geo)
  }
+ let paint=paints.get(roughness)
+ if(!paint){
+  paint=new T.MeshStandardMaterial({vertexColors:true,roughness,side:T.DoubleSide})
+  paints.set(roughness,paint)
+ }
+ if(roughness>.4&&!geo.hasAttribute('uv'))paint.map=surfaceGrain(geo,roughness)
  const m=new T.Mesh(geo,paint)
  m.castShadow=m.receiveShadow=true
  m.name='monster-'+name

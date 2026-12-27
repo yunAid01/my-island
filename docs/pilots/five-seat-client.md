@@ -25,3 +25,38 @@ The public admission screen still reports gameReady:false and releases account t
 Private preview adapter may now explicitly opt into `authoritative-account-preview` with a movement port. Initial position and every rendered/public position are derived from an accepted server reply, never from frame time, requested coordinates, or legacy seat mapping. The client emits at most one pending direction/sequence command per 250ms of active input, retries exactly that command on a lost ACK or bounded busy/rate/storage failure, and fails closed on invalid sequence, position, auth or exhausted retries. Idle sends no movement requests; the previous read-only mode remains separate. The current scene supports only home, field mode, seed zero; it refuses a travel/other island reply rather than pretending the home scene represents it. No shared mutation buttons are enabled here.
 
 `AUTHORITY_DB=<local PGlite dist/index.js> CHROMIUM_PATH=<local Chromium> node --experimental-strip-types tools/pilots/account-preview-entry-browser-check.mjs` exercises the same private entry browser test against actual local PostgreSQL draft schema/lease/progress functions, signed aw1 account identity, real accountProfileTransaction, accountMovementAuthority, and local presence broker. The fixture overwrites public position fields using the server's trusted read; client coordinates are never authoritative. Desktop and mobile separately control literal seat4 with keyboard/touch, a second signed peer observes the exact final confirmed position after coalescing, an injected x=999 command is rejected, and movement does not write profiles/worlds (6 accepted moves; only two fixture initialization writes). Existing five-account movement/hunt test independently exercises real region paths, five paid crossings, shared monster HP/death/rewards, replay safety and cross-world isolation. The browser does not yet exercise the expedition/hunt interaction, nor five simultaneously authority-connected browsers, nor a hosted adapter. Those and provider cost/lease/transport readiness remain gates; no live route, production flags, user data or legacy runtime changes.
+
+## Five simultaneous browser transports (2026-12-27)
+
+`ACCOUNT_BROWSER_FIVE=1 ACCOUNT_BROWSER_WIRE=1 AUTHORITY_DB=<local PGlite dist/index.js> CHROMIUM_PATH=<local Chromium> node --experimental-strip-types tools/pilots/account-preview-entry-browser-check.mjs` opens five independent browser contexts using the same signed account session, movement authority and presence client as the rendered preview. All five saw four peers; every seat's accepted movement converged to all four recipients, seat4's greeting was ACKed by all four, an additional other-world sender remained isolated, and seat4 release propagated. Ten accepted moves and six fixture-initialization writes across six accounts; walking caused zero profile/world writes. No tokens persisted in browser storage.
+
+Without `ACCOUNT_BROWSER_WIRE=1`, the harness attempts five simultaneous WebGL scenes with the same assertions. This cloud software-rendered run could open five contexts but repeatedly lost seat4's lease before all five snapshots stabilized; reducing software rendering cadence did not establish a pass and was reverted. The private preview now renews once after scene assembly before mounting; this does not extend expired leases or weaken authentication. Five physical devices, rendered five-way synchronization, hosted authenticated admission/provider delivery and actual legacy cutover remain unverified. Do not infer gameplay readiness from the network-only run.
+
+## Mixed-renderer discriminator (2026-12-27)
+
+To distinguish fifth-seat identity or late entry from a saturated software GPU,
+`ACCOUNT_BROWSER_FIVE=1 ACCOUNT_BROWSER_MIXED=4` selects one real Three.js
+renderer and four independent wire-only browsers. Set
+`ACCOUNT_BROWSER_MIXED=0` to render seat 0 instead, or
+`ACCOUNT_BROWSER_MIXED_LAST=1` to open the selected renderer last. Use the
+same AUTHORITY_DB and CHROMIUM_PATH as above; ACCOUNT_BROWSER_DEBUG=1 records
+only lease timing and seat indexes. All three configurations passed on the
+local software-rendered cloud computer: five live snapshots, all-to-all
+confirmed movement, greeting ACKs, isolated foreign world, release and zero
+walking DB writes. First completed rendered frame after mount was 697 ms
+(seat 4 first), 802 ms (seat 0 first), and 998 ms (seat 4 last). Initial
+renewals had 41.7–41.9 seconds remaining and 2–3 ms response time; periodic
+renewals retained approximately 37 seconds, without modifying lease TTL.
+This rules out a reproducible seat-4-only or late-entry problem in this
+mixed test. It does NOT certify five simultaneous WebGL renderers,
+five physical devices or full hosted gameplay. Do not relax lease expiry.
+
+The authority fixture now enters each synthetic account through the real
+scrypt/password admission RPC and nonce-bound lease, replacing the prior
+directly minted aw1 test ticket. Passwords and salted hashes are generated
+in memory only for the disposable local DB, never printed or stored in
+browser. Fifth-rendered-last mixed run with this exact stronger auth path
+passed five live peers, all-to-all server-confirmed movement, four greeting
+ACKs, foreign isolation and release (10 moves, 6 initialization writes,
+zero movement writes; first rendered frame 810ms after mount). The separate
+local presence broker remains synthetic, not a hosted Realtime provider.

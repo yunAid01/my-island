@@ -1,4 +1,5 @@
 import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
+import {defeat} from '../world/monster-book.ts'
 import {fieldPower} from '../world/workbench.ts'
 import {monsterMileage,monsterMileageRange,bonusMileage} from '../world/mileage.ts'
 import * as T from 'three'
@@ -29,7 +30,12 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  // Everyday talk on the travel islands shares the round drop with home.
  const chat=travelDialogue(),overheardAt=new Map<string,number>()
- company.voice=chat.now;company.hunt=hunt? huntOverlay(hunt):undefined;const contact=hunt&&huntContact(hunt,notice)
+ company.voice=chat.now;company.hunt=hunt? huntOverlay(hunt):undefined;const contact=hunt&&huntContact(hunt,notice,record)
+ function record(id:Region,slot:number){
+  if(profile?.locked()||!defeat(shop.state(),active(),id,slot))return false
+  shop.save()
+  return true
+ }
  const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number}[]=[]
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
@@ -107,6 +113,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(contact){contact.schedule(id,seed,actor,npc,tool,t);return}
    braceMonster(npc.model)
    if(health.hit(fieldPower(s,tool))>0)return
+   const added=record(id,npc.fieldSlot!)
    tellNews({kind:'monster'})
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.
@@ -123,7 +130,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    batch(model)
    const miles=monsterMileage(health.maxHp,Math.random())
    drops.push({model,item,miles,bonus:bonusMileage(monsterMileageRange(health.maxHp),miles),expires:t+45})
-   notice('가까이 다가가서 전리품을 주워 봐!')
+   notice((added?'도감 등록 · '+npc.name+'! ':'')+'가까이 다가가서 전리품을 주워 봐!')
   }}
  }
  return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'});else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'});book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}

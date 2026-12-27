@@ -24,6 +24,18 @@ type Site=Point&{slot:number,kind:Find}
 export const regrow=15*60*1000
 const reach=1.85
 
+// Only the original pickup slots have server identities (resource-catalog-v1).
+// Moving tracks frees old ground without creating new collectible IDs.
+const published=new Set([
+ 5,6,8,13,16,17,25,26,28,32,33,34,36,43,48,50,51,54,57,59,60,64,
+ 65,67,74,75,77,78,84,85,89,90,93,98,100,103,105,107,108,111,114,115,122,127,
+ 129,130,142,148,150,156,157,160,167,174,176,177,185,191,194,197,201,210,213,219,225,227,
+ 237,243,244,246,249,253,256,257,262,265,269,270,272,274,276,277,279,281,282,286,289,294,
+ 296,297,301,302,304,308,310,317,318,322,328,338,340,344,345,349,355,361,363,364,366,367,
+ 371,377,379,382,386,388,397,400,401,407,408,415,417,431,432
+])
+export const homeFind=(slot:number)=>published.has(slot)
+
 // Keep planted scenery and interactive targets on the same footprint.
 export function homeReserved(x:number,z:number){
  return wideReserved(x,z)||districtLane(x,z)||nearStage(x,z)||fishingStoreReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
@@ -32,7 +44,7 @@ export function forageSites(){
  const sites:Site[]=[]
  habitat('home',0).forEach(({index,x:originalX,z:originalZ},slot)=>{
   const {x,z}=habitatAnchor('home',0,slot,originalX,originalZ)
-  if((index===3||index===5)&&!homeReserved(x,z)&&habitatPlacement('home',0,x,z))sites.push({x,z,slot,kind:index===3?'flower':'mushroom'})
+  if((index===3||index===5)&&homeFind(slot)&&!homeReserved(x,z)&&habitatPlacement('home',0,x,z))sites.push({x,z,slot,kind:index===3?'flower':'mushroom'})
  })
  return sites
 }

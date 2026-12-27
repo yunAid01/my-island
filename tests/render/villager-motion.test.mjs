@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,Box3} from 'three'
+import {Group,Box3,Vector3} from 'three'
 import {islandFolk} from '../../src/render/island-folk.ts'
 import {townsfolk} from '../../src/render/residents/townsfolk/townsfolk.ts'
 import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
@@ -14,6 +14,11 @@ test('every island resident is a person with separate animated feet, face and le
   assert.ok(model.getObjectByName('folk-outfit'))
   const feet=['sole-l','sole-r'].map(name=>model.getObjectByName(name))
   const sleeve=model.getObjectByName('folk-sleeve').parent,face=model.getObjectByName('folk-face'),head=model.getObjectByName('folk-face').parent
+  model.updateMatrixWorld(true)
+  const faceSize=new Box3().setFromObject(face).getSize(new Vector3()).divideScalar(head.parent.parent.scale.y)
+  assert.ok(faceSize.distanceTo(new Vector3(1.48,1.159,1.251))<.002)
+  assert.ok(Math.abs(head.position.y-1.39)<1e-6)
+  assert.equal(Math.abs(sleeve.position.x),.377)
   const heights=new Set(),angles=new Set()
   const faces=new Set()
   for(let j=0;j<120;j++){

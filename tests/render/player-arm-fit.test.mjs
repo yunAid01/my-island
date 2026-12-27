@@ -10,7 +10,7 @@ const arms=root=>root.getObjectByName('portrait-body').children.filter(o=>Math.a
 const palm=arm=>arm.children.find(m=>m.geometry?.name.startsWith('player-hand-'))
 const handCentre=arm=>{const hand=palm(arm),m=new Matrix4();hand.getMatrixAt(0,m);return new Vector3().setFromMatrixPosition(m).applyMatrix4(hand.matrix)}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b)
-test('both owners and each selectable avatar share a subtle free-arm length increase without widening hands',()=>{
+test('both owners and each selectable avatar share a longer relaxed reach without widening hands',()=>{
  for(const park of [false,true]){
   const actor=friend(new Scene(),park),root=actor.root
   for(const avatar of [undefined,...friendAvatars])for(const outfit of [0,2,18]){
@@ -18,11 +18,13 @@ test('both owners and each selectable avatar share a subtle free-arm length incr
    actor.animate(1,0,false);root.updateMatrixWorld(true)
    for(const arm of arms(root)){
     near(handCentre(arm).y,palmSocket*relaxedArmLength)
+    near(handCentre(arm).y,-.375)
+    near(palm(arm).rotation.y,Math.sign(arm.position.x)*.58)
     assert.deepEqual(palm(arm).scale.toArray(),[1,1,1])
     assert.ok(arm.children.filter(m=>m.geometry&&m!==palm(arm)).every(m=>m.scale.y===relaxedArmLength))
    }
    actor.animate(2,1,true,.1,'rod');root.updateMatrixWorld(true)
-   for(const arm of arms(root))near(handCentre(arm).y,palmSocket)
+   for(const arm of arms(root)){near(handCentre(arm).y,palmSocket);near(palm(arm).rotation.y,0)}
    const grip=root.getObjectByName('held-tool'),right=arms(root)[0]
    assert.ok(right.localToWorld(handCentre(right)).distanceTo(grip.getWorldPosition(new Vector3()))<1e-6)
   }

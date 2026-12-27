@@ -8,6 +8,7 @@ export function locatePartner(buddy:Actor,id:Region,seed:number,peer?:Options['p
  if(!peer)return buddy.visible?{point:buddy.position,status:''}:{status:'꾸익 섬에서 기다리는 중'}
  const p=peer()
  if(!p)return {status:'접속을 기다리는 중'}
+ if(p.game?.kind==='hide')return {status:'숨바꼭질 중'}
  if(p.zone==='room')return {status:(shopName(p.room)??'집 안')+'에 있어요'}
  if(p.zone==='travel')return {status:p.city?'미래도시에 있어요':p.park?'놀이공원에 있어요':'항해 중이에요'}
  if(samePlace(p,id,seed))return {point:p,status:''}
@@ -22,9 +23,9 @@ export function livePins(ctx:Options){
  const seat=ctx.active(),role=ctx.role??seat,id=ctx.region(),seed=ctx.seed()
  const pins=[{role,point:ctx.players[seat]!.root.position}]
  const buddy=locatePartner(ctx.players[1-seat]!.root,id,seed,ctx.peer)
- if(buddy.point)pins.push({role:role^1,point:buddy.point})
+ if(buddy.point&&!ctx.hidden?.(role^1))pins.push({role:role^1,point:buddy.point})
  for(const p of ctx.others?.()??[]){
-  if(p.role!==role&&p.role!==(role^1)&&samePlace(p,id,seed))pins.push({role:p.role,point:p})
+  if(p.game?.kind!=='hide'&&p.role!==role&&p.role!==(role^1)&&samePlace(p,id,seed))pins.push({role:p.role,point:p})
  }
  return pins
 }

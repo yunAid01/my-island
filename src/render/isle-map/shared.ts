@@ -6,15 +6,15 @@ import type {Walk} from '../autowalk.ts'
 
 export type Point={x:number,z:number}
 export type Actor={position:Point,visible:boolean}
-export type Options={viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
+export type Options={hidden?:(role:number)=>boolean,viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
  peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
 export const title=(id:Region)=>names[ids.indexOf(id)]!
 export const namesOf=worldNames
 export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
 
 export function projection(id:Region,town=false){
- const scale=town?2.25:id==='home'?.94:1.76/expeditionScale
- const x=(v:number)=>180+v*scale,z=(v:number)=>(town?145:id==='home'?168:180)+v*scale
+ const scale=town?2.25:id==='home'?.79:1.76/expeditionScale
+ const x=(v:number)=>180+v*scale,z=(v:number)=>(town?145:id==='home'?177:180)+v*scale
  return {x,z,scale}
 }
 

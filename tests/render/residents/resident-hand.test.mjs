@@ -26,10 +26,12 @@ test('home and club residents use one shared closed hand surface in their existi
  for(const model of models){
   const name=model.root.name.startsWith('club-')?'folk-sleeve':'neighbor-sleeve'
   for(const [side,hand] of [[-1,model.rightHand],[1,model.leftHand]]){
-   assert.deepEqual(hand.position.toArray(),[side*.13,-.066,.085])
+   assert.ok(Math.abs(hand.position.length()-.375)<1e-6)
+   assert.ok(hand.position.x*side>.075&&hand.position.y<-.34&&hand.position.z>.07)
+   assert.deepEqual(hand.parent.position.toArray(),[side*.377,.81,0])
    const mesh=hand.parent.getObjectByName(name),parts=islands(mesh.geometry)
    assert.equal(parts.filter(v=>v===expected).length,1,'one continuous palm')
-   assert.ok(parts.every(v=>v===expected||v===60),'no independent finger tubes')
+   assert.deepEqual(parts.filter(v=>v!==expected).sort((a,b)=>a-b),[60,72],'one forearm and one rolled sleeve')
    assert.equal(hand.parent.children.filter(o=>o.isMesh).length,1)
   }
   model.animate(0,0,false);const before=model.rightHand.getWorldPosition(new Vector3())

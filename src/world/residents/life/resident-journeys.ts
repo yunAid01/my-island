@@ -11,7 +11,7 @@ import type {Path} from './resident-ground.ts'
 const promenade=(side:number)=>[8,16,24,34,44,53,63].map(z=>({x:(z<52?.55*span*Math.sin(z/span/1.5):0)+side,z}))
 const spots=(line:readonly (readonly [number,number])[])=>line.map(([x,z])=>({x,z}))
 const hamlet=(side:number)=>[...promenade(side),...spots([[-18.6,64],[-21.7,66.3],[-25.3,70.2],[-26.9,72.6],[-25.8,77.5]])]
-const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[9,90.2],[13,90.4],[19,88.9],[28,85.9],[34.4,83.8],[36.6,92],[39,100]])
+const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[6.4,93.7],[8.6,93.65],[11.8,93.65],[14.2,93],[19,91.35],[28,87.8],[34.4,85.1],[36.6,92],[39,100]])
 export const porches:readonly Spot[]=homeLots.map(([x,z],i)=>i<3?{x,z:z+4.33}:friendPorch(i===3?'hyoseon':'hyerin'))
 export const waysHome:readonly (readonly Spot[])[]=[
  [...hamlet(-1.1),...spots([[-25.8,85.4],[-22,88]])],

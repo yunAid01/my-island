@@ -180,7 +180,7 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
  function random(){seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296}
  const clusters:Record<Habit,{matrix:T.Matrix4,color:T.Color}[]>={sedge:[],plantain:[],foxtail:[],runner:[],plume:[]}
  const plant=new T.Object3D(),warm=new T.Color(0xffefb7)
- for(let k=0;k<8200;k++){
+ for(let k=0;k<5500;k++){
   const u=random()*40-20,v=random()*40-20,y=height('home',u,v,0)
   const patch=Math.sin(1.8*u+Math.cos(v))+Math.cos(v*1.6+.8*u)
   if(y<-.05||y>2||patch<-.69||!free(u,v))continue

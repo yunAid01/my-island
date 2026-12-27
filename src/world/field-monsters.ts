@@ -1,7 +1,9 @@
 import type {Region} from './terrain.ts'
 
+import {extraSpecies,type FieldSpecies} from './field-species.ts'
+
 type Tier='normal'|'heavy'|'chief'
-type FieldMonster={variant:0|1|2,hp:number,size:number,tempo:number,radius:number,reach:number,tier:Tier,name?:string}
+type FieldMonster={variant:0|1|2,hp:number,size:number,tempo:number,radius:number,reach:number,tier:Tier,name?:string,species?:FieldSpecies}
 type Rank=readonly [name:string,hp:number,size:number]
 const regional:Record<Exclude<Region,'home'>,readonly [Rank,Rank]>={
  lava:[['용암 골렘',10,2.2],['불꽃 비룡',12,1.95]],
@@ -24,7 +26,7 @@ export function fieldMonster(id:Region,slot:number):FieldMonster{
   const radius=.75+(size-1)*.85
   return {variant:chief?2:0,name,hp,size,tempo:chief?.72:.64,radius,reach:radius-.55,tier:chief?'chief':'heavy'}
  }
- return {...normal,hp:phase===3||phase===6?4:3}
+ return {...normal,...extraSpecies(id,slot),hp:phase===3||phase===6?4:3}
 }
 // Big rigs need enough dry, reasonably level ground for their entire stance.
 export function fieldFooting(floor:(x:number,z:number)=>number|null,x:number,z:number,radius:number){

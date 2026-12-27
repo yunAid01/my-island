@@ -1,3 +1,4 @@
+import {focusWalker} from '../../render/walker-window.ts'
 import * as T from 'three'
 import {clearWorkView} from '../../render/work-view.ts'
 import {landmarkView} from '../../render/landmark-view.ts'
@@ -31,7 +32,7 @@ type Frame={
  joy:ReturnType<ReturnType<typeof fishing>['joy']>,trick:ReturnType<ReturnType<typeof petSkills>['view']>,
  bite:Snack|undefined,skewerAtGrill:boolean,vehicle:Vehicle|undefined,site:ReturnType<typeof skylineSite>|undefined,
  t:number,dt:number,elapsed:number,worldTime:number,wallTime:number,zoom:number,id:Region,
- firPortrait:boolean,watching:ReturnType<ReturnType<typeof yardVisitors>['focus']>,inYard:boolean,walking:boolean,casting:boolean,fishingBusy:boolean,
+ firPortrait:boolean,watching:ReturnType<ReturnType<typeof yardVisitors>['focus']>,inYard:boolean,walking:boolean,striding:boolean,casting:boolean,fishingBusy:boolean,
  onStage:unknown,yardCamera:T.Camera|undefined,homeVisible:boolean
 }
 
@@ -40,20 +41,21 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
  let conversation=0,groupFraming=0,firBlend=0,yardFocus=0,workViewMix=0,workViewAngle=0,workOpen:number|undefined
  const visitEye=new T.Vector3(),visitAim=new T.Vector3(),closeView=new T.Vector3(),farView=new T.Vector3(0,18,20)
  const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
- function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
+ function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,striding,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
   conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
   groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
   firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
   const close=firBlend>.001||zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
   const lens=close?walkLens:camera
+  const following=striding&&!shot&&!task.action&&!fishingBusy&&!bite&&!trick&&!watching&&!onStage&&!firPortrait&&!yardCamera
+  const baseYaw=orbit.follow(close?viewYaw:0,p.rotation.y,following,elapsed)
   const focus=scratchFocus.copy(p.position)
   if(close)focus.y+=vehicle==='dragon'?2.3:vehicle?1.62:1.26
-  else focus.z-=.92
+  else {focus.x-=.92*Math.sin(baseYaw);focus.z-=.92*Math.cos(baseYaw)}
   target.lerp(focus,1-Math.exp(-(walking?elapsed:dt)*5))
   lens.position.copy(target)
   const offset=orbit.angles()
   const workingView=!!task.action&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion||casting
-  const baseYaw=(close?viewYaw:0)+offset.yaw
   if(workingView){
    workOpen??=clearWorkView(scene,p,baseYaw,close?{distance:Math.max(15.6,12.6/walkLens.aspect),rise:Math.tan(Math.PI/6)}:{distance:27,rise:.9})
    const goal=frontWorkView(p.rotation.y,baseYaw)+workOpen
@@ -63,7 +65,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   workViewMix=T.MathUtils.damp(workViewMix,workingView?1:0,5,elapsed)
   if(!workingView)workOpen=undefined
   const workTurn=angleDelta(workViewAngle,baseYaw)*workViewMix
-  const closeYaw=viewYaw+offset.yaw+workTurn,farYaw=offset.yaw+workTurn
+  const closeYaw=baseYaw+workTurn,farYaw=baseYaw+workTurn
   closeView.set(Math.sin(closeYaw),Math.tan(Math.PI/6+offset.pitch),Math.cos(closeYaw)).normalize()
   farView.set(Math.sin(farYaw),Math.tan(Math.atan2(18,20)+offset.pitch),Math.cos(farYaw)).setLength(Math.hypot(18,20))
   if(close)lens.position.addScaledVector(closeView,Math.max(15.6,12.6/walkLens.aspect)*(vehicle==='dragon'?1.26:1))
@@ -121,6 +123,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   if(yardFocus>.001&&close)school.frame(lens,yardFocus,target,walkLens.aspect)
   if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
   if(homeVisible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
+  if(homeVisible&&!yardCamera&&!firPortrait&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion)focusWalker(lens,p.position)
   return lens
  }
  return Object.assign(frame,{workViewMix:()=>workViewMix})

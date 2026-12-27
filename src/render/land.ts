@@ -24,8 +24,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
- const size=id==='home'?52:32
- const segments=id==='home'?284:196
+ // Keep the original triangle spacing under the paths and extend the ocean rim.
+ const segments=id==='home'?384:196
+ const size=id==='home'?segments*(52/284):32
  const geo=new T.PlaneGeometry(size,size,segments,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
@@ -88,7 +89,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   }
   geo.setIndex(keep)
  }
- tileGeometry(geo,10,0,size/2)
+ tileGeometry(geo,id==='home'?12:10,0,size/2)
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -98,7 +99,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  if(id==='moon')return (t:number)=>{time.value=t}
  const water=sea(id,geo,colors,skyFor(parent))
- tileGeometry(water.geometry,10,.4,size/2)
+ tileGeometry(water.geometry,id==='home'?12:10,.4,size/2)
  if(id==='home')homeCascade(land,water.material.uniforms.time!,skyFor(parent))
 
  parent.add(water)

@@ -1,3 +1,4 @@
+import {exitRunner} from '../../exit-runner.ts'
 import {clubRooms} from '../club/room-colors.ts'
 import * as T from 'three'
 import {group,box,oval,shape,batch} from '../../toys.ts'
@@ -159,13 +160,9 @@ function structure(scene:T.Scene,p:Palette,night:boolean){
   }
   carve('spark',shell,gold,side*2,2.497,-3.482,.069,.136,.033)
  }
- // A short bound runner marks the exit.
- box(shell,p.edge,0,.005,3.608,2.08,.01,.773)
- box(shell,p.cloth,0,.012,3.608,1.982,.008,.657)
- for(const s of halves){
-  for(let k=0;k<3;k++)box(shell,cream,s*(.712+k*.077),.019,3.608,.033,.007,.644)
-  box(shell,cream,s*.106,.019,3.64,.297,.007,.044).rotation.y=.611*s
- }
+ const mat=exitRunner(cottageSize.depth/2,p.edge,p.cloth)
+ mat.scale.set(1.28,1,1.12)
+ scene.add(mat)
  batch(shell)
  shell.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&o.material.name==='cottage-lamp-bounce'){o.castShadow=false;o.receiveShadow=false;o.renderOrder=1}})
 }

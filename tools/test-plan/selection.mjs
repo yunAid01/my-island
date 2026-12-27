@@ -24,17 +24,20 @@ export function plan(root,mode,{base='origin/main',paths,error}={}){
  const all=discoverTests(root)
  if(mode==='all')return {files:all,total:all.length,reasons:[]}
  if(mode==='world'||mode==='render')return {files:all.filter(f=>f.startsWith('tests/render/')===(mode==='render')),total:all.length,reasons:[]}
- const entries=graphFor(root,all).map(e=>({...e,category:classify(e)}))
- if(mode!=='changed')return {files:entries.filter(e=>e.category===mode).map(e=>e.file),total:all.length,reasons:[]}
+ const analyse=()=>graphFor(root,all).map(e=>({...e,category:classify(e)}))
+ if(mode!=='changed')return {files:analyse().filter(e=>e.category===mode).map(e=>e.file),total:all.length,reasons:[]}
  const changed=paths===undefined?changedPaths(root,base):{paths,error}
  const reasons=[]
  if(changed.error)reasons.push('Cannot establish git changes: '+changed.error)
  const keys=new Set(changed.paths.map(slash))
- if(!changed.error&&keys.size&&[...keys].every(p=>p.startsWith('docs/')||['README.md','AGENTS.md','CLAUDE.md','GEMINI.md'].includes(p)))return {files:entries.filter(e=>e.category==='meta').map(e=>e.file),total:all.length,reasons:[],changed:changed.paths}
- for(const p of keys){
-  if(!supported(p))reasons.push('Shared/config/generated/unknown path: '+p)
-  else if(!entries.some(e=>e.deps.has(p)))reasons.push('No known test dependency: '+p)
- }
+ const docsOnly=keys.size>0&&[...keys].every(p=>p.startsWith('docs/')||['README.md','AGENTS.md','CLAUDE.md','GEMINI.md'].includes(p))
+ // Once the selection is necessarily the entire suite, parsing the dependency
+ // graph cannot change it. Discovery still includes every nested test.
+ if(!docsOnly)for(const p of keys)if(!supported(p))reasons.push('Shared/config/generated/unknown path: '+p)
+ if(reasons.length)return {files:all,total:all.length,reasons,changed:changed.paths}
+ const entries=analyse()
+ if(docsOnly)return {files:entries.filter(e=>e.category==='meta').map(e=>e.file),total:all.length,reasons:[],changed:changed.paths}
+ for(const p of keys)if(!entries.some(e=>e.deps.has(p)))reasons.push('No known test dependency: '+p)
  if(keys.size&&entries.some(e=>e.category!=='meta'&&e.unknown))reasons.push('Unresolved or non-literal dependency; use full suite')
  if(reasons.length)return {files:all,total:all.length,reasons,changed:changed.paths}
  return {files:entries.filter(e=>e.category==='meta'||[...keys].some(p=>e.deps.has(p))).map(e=>e.file),total:all.length,reasons,changed:changed.paths}

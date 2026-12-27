@@ -6,11 +6,19 @@ export function muteRoom(){
  return muted
 }
 
-export function roomSound(notes:readonly number[]=[520,784],interval=.078,loud=.042,ring=.245){
+export function effectContext(){
  if(muted||typeof AudioContext==='undefined')return
  try{
   const ctx=context??=new AudioContext()
   if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
+  return ctx
+ }catch{ /* Sound may be unavailable on this device. */ }
+}
+
+export function roomSound(notes:readonly number[]=[520,784],interval=.078,loud=.042,ring=.245){
+ const ctx=effectContext()
+ if(!ctx)return
+ try{
   notes.forEach((f,i)=>{
    const note=ctx.createOscillator(),envelope=ctx.createGain(),at=ctx.currentTime+i*interval
    note.type='triangle'

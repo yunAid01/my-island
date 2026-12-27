@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {platformScale,railScale} from '../../../world/island-rail/size.ts'
 import type {Joiner} from '../../house-kit.ts'
 import {brass,darkOak,disc,hoop,iron,oak,panes,stone,stoneShade,turned,type Panes,railJoiner} from '../parts.ts'
 
 // Station space: x runs along the line, the platform edge is z 0 and the
 // middle of the track lies at z 1.55. y 0 is the top of the platform.
-// The railway places every model `railScale` times this size.
+// The platform surface is anchored at the original boarding height.
 export const deckDepth=5.1,deckHeight=.62,trackAt=1.55
 export type Station={root:T.Group,tick:(t:number)=>void}
 export type Look={deck:number,edge:number,post:number,cap:number,sign:readonly [string,string,string]}
@@ -50,9 +51,10 @@ export function platform(seed:number,name:string,note:string,length:number,look:
  for(let i=0,n=Math.round(length/.9);i<n;i++){k.box(look.edge,(i+.5)*length/n-half,-.06,-.2,length/n-.025,.16,.44,undefined,.03);k.box([stone,stoneShade,0xd2c6b2][i%3]!,(i+.5)*length/n-half,-.4,-.08,length/n-.03,.5,.2,undefined,.07)}
  for(let i=0,n=Math.round(length/.9);i<n;i++){k.box(look.edge,(i+.5)*length/n-half,-.06,-deckDepth+.12,length/n-.025,.16,.4,undefined,.03);k.box([stoneShade,stone,0xd2c6b2][i%3]!,(i+.5)*length/n-half,-.4,-deckDepth+.02,length/n-.03,.5,.14,undefined,.07)}
  for(let i=0,n=Math.round(length/.42);i<n;i++)k.box(0xf0c05a,(i+.5)*length/n-half,.012,-.62,.33,.03,.17,undefined,.03)
+ const riser=railScale/platformScale
  for(const s of [-1,1]){
   // Side steps lead down to the footpath that arrives beside the crossing.
-  for(let j=0;j<3;j++)k.box(look.edge,s*(half+.18+j*.34),-.13-j*.2,-1.9,.38,.16,2.1,undefined,.04);k.box(stoneShade,s*(half+.4),-.55,-1.9,.9,.4,1.96)
+  for(let j=0;j<3;j++)k.box(look.edge,s*(half+.18+j*.34),(-.13-j*.2)*riser,-1.9,.38,.16*riser,2.1,undefined,.04);k.box(stoneShade,s*(half+.4),-.55*riser,-1.9,.9,.4*riser,1.96)
   for(const z of [-.78,-3.02]){k.box(stone,s*(half+.02),.2,z,.24,.66,.24);k.ball(look.cap,s*(half+.02),.62,z,.13);k.tube(brass,.026,[[s*half,.5,z],[s*(half+.6),.22,z],[s*(half+1.15),-.12,z]],5);k.pole(iron,s*(half+1.12),-.36,z,.025,.5)}
  }
  for(const s of [-1,1])lamp(k,glow,s*(half-.42),-.98,look)

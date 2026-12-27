@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {textured} from './material-grain.ts'
 import type {Animal,LateAnimal} from '../world/animal-kinds.ts'
 export type {Animal,LateAnimal}
 import {brow,cheeks,cloth,mix,nose,patch,smile} from './soft-parts.ts'
@@ -10,7 +11,7 @@ import {ball,block,both,carveOut,grow,hoop,limb,melt,sculpt,assemble,sculptPiece
 // Their neighbours arrive with the later part of the game and join by name.
 export type Plan={head:Piece[],body:Piece[],arm:(side:number)=>Piece[],shine?:Piece[],headShine?:Piece[],armShine?:(side:number)=>Piece[],
  eye:{x:number,y:number,z:number,r:number},quills?:boolean}
-const fur=new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93})
+const fur=textured(new T.MeshStandardMaterial({name:'Crew fur',vertexColors:true,roughness:.93}),'fur')
 const gloss=new T.MeshStandardMaterial({name:'Crew gloss',vertexColors:true,roughness:.24,metalness:.08})
 const ink=0x2b262c,cream=0xfff1d8,white=0xfffaf0
 const shoulder=[.33,.8,.02] as const
@@ -21,7 +22,11 @@ export function trunk({wide,tall,deep,leg,foot}:Build):Field{
   both(limb([[.17,.34,0],[.185,.1,.02]],[leg,leg*.86])),both(ball(.195,foot[1]*.8,.075,...foot)))
 }
 export function sleeve(side:number,skin:number,cuff:number|undefined,hand:number,w=.105,reachDown=.33):{arm:Field,pieces:Piece[]}{
- const s=side,arm=melt(.05,limb([[0,.0,0],[s*.055,-.16,.03],[s*.075,-reachDown,.07]],[w*1.08,w,w*.8]),ball(s*.078,-reachDown-.035,.085,w*.98,w*.95,w),ball(s*.01,-reachDown-.005,.135,.042,.05,.05))
+ const s=side
+ const fore=limb([[0,0,0],[s*.073,-.178,.021],[s*.075,-reachDown,.074]],[w*1.07,w*.95,w*.76])
+ const pads=[-1,0,1].map(k=>ball(s*(.083+k*w*.49),-reachDown-w*(k?.75:.84),.119,w*.45,w*.49,w*.54))
+ const arm=melt(.024,fore,ball(s*.078,-reachDown-.031,.085,w*.97,w*.81,w*.97),
+  ball(s*(.08-w*.97),-reachDown-.006,.142,w*.46,w*.56,w*.51),...pads)
  const pieces:Piece[]=[{form:arm,paint:(_,y)=>mix(skin,hand,(-y-reachDown+.1)*12),cell:.045}]
  if(cuff!==undefined)pieces.push(cloth(arm,block(s*.03,-.02,0,.4,.17,.4,.03),cuff,.026))
  return {arm,pieces}
