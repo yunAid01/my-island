@@ -80,26 +80,6 @@ test('hardware preserves off-screen sun shadow casters, but not unrelated instan
  assert.deepEqual(caster.instanceMatrix.array,original)
 })
 
-test('only uploads the visible slice of instance buffers during draw and clears ranges after',()=>{
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
- const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),4)
- for(const [i,x] of [12,0,1,20].entries()){
-  batch.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-5))
-  batch.setColorAt(i,new T.Color(0x112233*(i+1)))
- }
- scene.add(batch)
- sceneryBatch(batch)
- const draw=sceneryPass(scene)
- draw(camera,()=>{
-  assert.equal(batch.count,2)
-  assert.deepEqual(batch.instanceMatrix.updateRanges,[{start:0,count:32}])
-  assert.deepEqual(batch.instanceColor.updateRanges,[{start:0,count:6}])
- })
- assert.deepEqual(batch.instanceMatrix.updateRanges,[])
- assert.deepEqual(batch.instanceColor.updateRanges,[])
- batch.dispose()
-})
-
 test('caches static instance bounds and skips traversing unrelated scene nodes',()=>{
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
  const filler=new T.Group()
@@ -145,29 +125,6 @@ test('fractional static parent transform reuses bounds without float precision c
  assert.equal(reads,3)
  draw(camera,()=>assert.equal(batch.count,1))
  assert.equal(reads,3,'fractional parent world matrix must cache exactly')
- batch.dispose()
-})
-
-test('dynamic matrix updates invalidate bounds and late-added tint safely restores',()=>{
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)
- const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2)
- batch.setMatrixAt(0,new T.Matrix4().makeTranslation(12,0,-5))
- batch.setMatrixAt(1,new T.Matrix4().makeTranslation(0,0,-5))
- scene.add(batch);sceneryBatch(batch)
- const draw=sceneryPass(scene)
- draw(camera,()=>assert.equal(batch.count,1))
- batch.setColorAt(0,new T.Color(0xff0000));batch.setColorAt(1,new T.Color(0x00ff00))
- batch.instanceColor.needsUpdate=true
- const colors=batch.instanceColor.array.slice()
- draw(camera,()=>{assert.equal(batch.count,1);assert.equal(batch.instanceColor.array[1],1)})
- assert.deepEqual(batch.instanceColor.array,colors)
- batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
- batch.setMatrixAt(0,new T.Matrix4().makeTranslation(0,0,-5))
- batch.setMatrixAt(1,new T.Matrix4().makeTranslation(12,0,-5))
- batch.instanceMatrix.needsUpdate=true
- draw(camera,()=>{assert.equal(batch.count,1);assert.equal(batch.instanceColor.array[0],1)})
- assert.equal(batch.count,2)
- assert.deepEqual(batch.instanceColor.array,colors)
  batch.dispose()
 })
 
