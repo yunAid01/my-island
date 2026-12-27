@@ -1,28 +1,47 @@
 """Brick halls, each read from the owner's reference photographs."""
+import math
 from facade import band
-from mass import Frame, block, glass_box, lantern, panel, plant
-from shapes import offset
+from mass import Frame, block, glass_box, panel, plant, pyramid
 
 
-def humanities(kit, r, z, floors):          # 인문관: tan brick, grey stone base, pyramid stair tower to the west
-    top = block(kit, r, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan', faces=None)
-    band(kit, r, z + 3.75, .3, .15, 'granite')
-    f = Frame(r[3], r[4]); lantern(kit, f, f.long / 2, 3.6, 13, z, floors)
-    g = Frame(r[4], r[5]); plant(kit, g, 50, 12, top, 11, 8, 3.6, 'brick-tan')
+def prow(kit, f, z, floors, long=0):
+    """West end of the humanities / commerce / education wings: a blank brick prow, glass slots, a glass pyramid."""
+    w, top = f.long, z + floors * 3.9 + 1.1
+    ring = [f.at(0, 0), f.at(w * .22, -2.6), f.at(w / 2, -5.4), f.at(w * .78, -2.6), f.at(w, 0)]
+    kit.walls(ring, z - 9, z + 3.9, 'granite'); kit.walls(ring, z + 3.9, top, 'brick-tan'); kit.cap(ring, top, 'roof')
+    band(kit, ring, top - .3, .35, .2, 'granite')
+    for a, b in ((1, 2), (2, 3)):
+        g = Frame(ring[a], ring[b]); u = g.long / 2
+        panel(kit, g, u - 1.1, u + 1.1, z + 1, top - 2.2, 'glass', .06); panel(kit, g, u - .05, u + .05, z + 1, top - 2.2, 'frame', .1)
+        for i in range(int((top - z - 3) / 1.3)): panel(kit, g, u - 1.1, u + 1.1, z + 1.2 + i * 1.3, z + 1.3 + i * 1.3, 'frame', .1)
+    pyramid(kit, [f.at(w / 2 - 2.6, 2.2), f.at(w / 2, -3.6), f.at(w / 2 + 2.6, 2.2)], top + .1, 2, 'glass-light', .2, 'frame')
+
+
+def wing(kit, ring, z, floors, west):
+    """Long brick wing: prow to the west, stair blocks on the roof and at the back."""
+    f, g = Frame(ring[west], ring[(west + 1) % 4]), Frame(ring[(west + 1) % 4], ring[(west + 2) % 4])
+    top = block(kit, ring, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan'); band(kit, ring, z + 3.75, .3, .15, 'granite')
+    prow(kit, f, z, floors)
+    block(kit, g.rect(g.long - 9, g.long + .4, 3, f.long - 3), top, ['blank'], 'brick-tan', 3.6)
+    plant(kit, g, g.long * .55, 5, top, 8, 7, 3.4, 'brick-tan')
+    for i in range(6): kit.box(*g.at(6 + i * 2.2, 3), top, 1.5, 1.2, 1.3, 'white', g.turn)
+
+
+BOX = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def humanities(kit, r, z, floors):          # 인문관 and the low arcade that joins it to 상경관
+    wing(kit, BOX(43, 110, 183, 204), z, floors, 3); block(kit, BOX(82, 106, 204, 228), z, ['columns', 'small', 'small'], 'brick-tan')
 
 
 def education(kit, r, z, floors):           # 사범관
-    top = block(kit, r, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan')
-    band(kit, r, z + 3.75, .3, .15, 'granite')
-    f = Frame(r[1], r[2]); lantern(kit, f, f.long / 2, 3.6, 12.5, z, floors)
-    g = Frame(r[2], r[3]); plant(kit, g, 34, 9, top, 10, 7, 3.4, 'brick-tan')
+    wing(kit, BOX(42, 117, 309, 326), z, floors, 3); block(kit, BOX(84, 107, 286, 309), z, ['columns', 'small', 'small'], 'brick-tan')
 
 
-def commerce(kit, r, z, floors):            # 상경관: symmetric, tower on the axis, white glazed wings
-    wings = {1: ['whiteglass'] * floors, 5: ['whiteglass'] * floors}
-    top = block(kit, r, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan', faces=wings)
-    f = Frame(r[3], r[4]); lantern(kit, f, f.long / 2, 4.2, 14, z, floors)
-    plant(kit, f, f.long / 2, 50, top, 14, 10, 3.6, 'brick-tan')
+def commerce(kit, r, z, floors):            # 상경관: wing on the axis, a glazed cross bar and two rear blocks
+    wing(kit, BOX(41, 82, 245, 270), z, floors, 3)
+    top = block(kit, BOX(79, 101, 228, 286), z, ['whiteglass'] * floors, 'white')
+    for y in (228, 265): block(kit, BOX(101, 118, y, y + 20), z, ['small'] + ['pane'] * (floors - 1), 'brick-tan'); block(kit, BOX(110, 118, y + 4, y + 16), top, ['blank'], 'brick-tan', 3.4)
 
 
 def social(kit, r, z, floors):              # 사회과학관: hung green glass box, glazed corner by the stairs
@@ -33,6 +52,15 @@ def social(kit, r, z, floors):              # 사회과학관: hung green glass 
     panel(kit, f, 25.5, 28, z, top, 'glass', .1)
     glass_box(kit, f, -.4, 3.4, -.4, 3.4, z, top + 1.6, 'glass-light', 1.9)
     plant(kit, f, 62, 8, top, 9, 7, 3.4, 'brick-orange')
+
+
+def vault(kit, f, u0, u1, v0, v1, z):
+    """Long pale barrel skylight on white posts."""
+    kit.walls(f.rect(u0, u1, v0, v1), z, z + 1.3, 'white')
+    arc = [(v0 - .3 + (v1 - v0 + .6) * i / 8, z + 1.3 + 1.2 * math.sin(math.pi * i / 8)) for i in range(9)]
+    for (a, p), (b, q) in zip(arc, arc[1:]): kit.face([(*f.at(u0, a), p), (*f.at(u1, a), p), (*f.at(u1, b), q), (*f.at(u0, b), q)], 'roof-metal')
+    for u, turn in ((u0, 1), (u1, 0)):
+        pts = [(*f.at(u, v), h) for v, h in arc]; kit.face(pts[::-1] if turn else pts, 'white')
 
 
 def engineering(wall):                      # 제1·2 (red) and 제3 (dark) engineering halls
@@ -47,7 +75,8 @@ def engineering(wall):                      # 제1·2 (red) and 제3 (dark) engi
             if f.long < 30: glass_box(kit, f, f.long / 2 - 1.5, f.long / 2 + 1.5, -.9, 0, z + 1, top + 1.8, 'glass-light', 1.5)
         long = max((Frame(a, b) for a, b in zip(r, r[1:] + r[:1])), key=lambda f: f.long)
         plant(kit, long, long.long * .3, 8, top, 10, 7, 3.4, wall)
-        for u in range(int(long.long * .5), int(long.long * .9), 5): kit.box(*long.at(u, 8), top, 3.4, 2.2, 1.7, 'white', long.turn)
+        vault(kit, long, long.long * .42, long.long * .92, 4.5, 10, top)
+        for i in range(7): kit.box(*long.at(long.long * .06 + i * 2.1, 4), top, 1.4, 1.1, 1.5, 'white', long.turn)
     return make
 
 
@@ -71,26 +100,6 @@ def media(kit, r, z, floors):               # 미디어센터
     plant(kit, f, 10, 8, top, 8, 7, 3, 'brick-orange')
 
 
-def student(kit, r, z, floors):             # 혜당관: terraces of red brick with white window grids; 4F meets the plaza behind
-    f, t = Frame(r[0], r[1]), 3.9
-    w, d, y = f.long, Frame(r[1], r[2]).long, z + 3 * t
-    grid = ['whitegrid'] * 3
-    block(kit, f.rect(0, w, 0, d), z, ['pane'] * 3, 'brick-red', faces={0: ['whitegrid', 'whitegrid', 'pane'], 1: grid, 3: grid})
-    block(kit, f.rect(2.5, w * .4, 3, d - 3), y, ['pane'] * 2, 'brick-red', faces={0: ['whitegrid', 'pane'], 3: ['whitegrid', 'pane']})
-    block(kit, f.rect(6, w * .4, 9, d - 8), y + 2 * t, ['pane'], 'brick-red')
-    block(kit, f.rect(w * .4, w - 8, 9, d - 3), y, ['pane'], 'brick-red', faces={0: ['whitegrid']})
-    block(kit, f.rect(w * .46, w - 15, 15, d - 6), y + t, ['pane'], 'brick-red')
-    block(kit, f.rect(w * .5, w - 24, 21, d - 9), y + 2 * t, ['pane'], 'brick-red')
-    block(kit, f.rect(w * .38, w * .5, 6, 20), y, grid + ['blank'], 'brick-red')
-    block(kit, f.rect(10, 23, 24, 38), y + 3 * t, ['blank'], 'brick-red')
-    for u0, u1, v, h in ((2.5, w * .4, 3, 2 * t), (w * .4, w - 8, 9, t), (w * .46, w - 15, 15, 2 * t), (0, w, 0, 0)):
-        band(kit, f.rect(u0, u1, v, v + .4), y + h - .5, .4, .25, 'white')          # white copings on each terrace
-    for i in range(48):                     # broad outdoor stair from the forecourt to the second terrace
-        kit.prism(f.rect(w - 26, w - 7, -i * .34 - .34, .2), z - 3, z + 2 * t - i * .165, 'granite')
-    for u in (w - 26.5, w - 7):
-        for i in range(8): kit.prism(f.rect(u, u + .5, -(i + 1) * 2.05, -i * 2.05), z - 3, z + 2 * t + .9 - i * .98, 'brick-red', 'white')
-
-
 def music(kit, r, z, floors):               # 난파음악관: tan brick, small square windows, blank end tower
     top = block(kit, r, z, ['small'] * floors, 'brick-tan')
     f = Frame(r[15], r[16])
@@ -102,6 +111,7 @@ def music(kit, r, z, floors):               # 난파음악관: tan brick, small 
 def art(kit, r, z, floors):                 # 미술관
     top = block(kit, r, z, ['pane'] + ['small'] * (floors - 1), 'brick-tan')
     f = Frame(r[0], r[1]); plant(kit, f, 30, 10, top, 8, 8, 3.6, 'brick-tan'); plant(kit, f, 45, 10, top, 10, 6, 2.4, 'steel')
+    kit.drum(222, -28, z - 9, 9, 9, top + 1.3 - z + 9, 'brick-tan', 36); band(kit, [(222 + 9 * math.cos(i * math.tau / 36), -28 + 9 * math.sin(i * math.tau / 36)) for i in range(36)], top + .9, .4, .1, 'granite')
 
 
 def rotc(kit, r, z, floors):                # 학군단: tan brick behind a concrete frame on two storeys

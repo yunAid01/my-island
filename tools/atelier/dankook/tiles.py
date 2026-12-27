@@ -8,6 +8,7 @@ from PIL import Image, ImageFilter
 TILES = {
     'brick-red': ('brick', 1.84, 1.2), 'brick-orange': ('brick', 1.84, 1.2), 'brick-tan': ('brick', 1.84, 1.2), 'brick-dark': ('brick', 1.84, 1.2), 'brick-rough': ('brick', 1.84, 1.2),
     'granite': ('panel', 2.4, 1.95), 'granite-dark': ('panel', 2.4, 1.95), 'beige': ('panel', 2.4, 1.3), 'sand': ('panel', 2.4, 1.4),
+    'cobble': ('cobble', 3, 3), 'paving-red': ('panel', 1.6, 1.2), 'stone-dark': ('panel', 1.6, 1.2),
     'slate': ('rubble', 2.4, 1.2), 'steel': ('sheet', 3, 1.3), 'concrete': ('stain', 6, 4), 'roof': ('stain', 6, 6),
 }
 SIZE = 512
@@ -45,6 +46,10 @@ def pattern(kind, seed):
     if kind == 'brick': return blocks(rng, 16, 8, 3, .075, 1.16) + grain * .025
     if kind == 'panel': return blocks(rng, 2, 2, 3, .018, .74) + grain * .03 + noise(rng, 6) * .05
     if kind == 'rubble': return blocks(rng, 8, 5, 3, .17, .6) + grain * .06
+    if kind == 'cobble':
+        p = blocks(rng, 24, 14, 1, .05, .85); n = SIZE // 24
+        for _ in range(34): y, x = rng.integers(0, 24) * n, rng.integers(0, 14) * (SIZE // 14); p[y:y + n, x:x + n + 4] = .5
+        return p + grain * .03
     if kind == 'sheet': return blocks(rng, 1, 1, 4, 0, .72) + noise(rng, 4) * .04
     return 1 + noise(rng, 5) * .16 + noise(rng, 23) * .07 + grain * .02
 

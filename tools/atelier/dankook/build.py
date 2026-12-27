@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import landmarks, props
+import landmarks, props, stairway, terrain
 from bears import bears
 from buildings import building
 from ground import Ground
@@ -23,15 +23,21 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 land = Ground(data)
+near = land.campus.buffer(22)              # mapped roads end just outside the campus; the gate road runs on to the harbour
+for w in data['ways']:
+    g = LineString(w['line']).intersection(near); g = max(getattr(g, 'geoms', [g]), key=lambda s: s.length)
+    w['line'] = [list(p) for p in g.coords]
+data['ways'] = [w for w in data['ways'] if len(w['line']) > 1]
+quay = landmarks.quay(land); data['ways'].append({'kind': 'service', 'line': [[-206, 353], list(quay[0])]})
 paint(land, data, OUT / 'ground.jpg')
-cells = land.mesh(OUT / 'ground.jpg')
-edge = Kit(); land.skirt(edge, cells); edge.bake('campus-edge')
+terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
+scene['sea'] = land.sea
 for i, b in enumerate(data['buildings']):
     building(b, i)
 props.stairs(data, land).bake('campus-stairs')
 for ring in data['ponds']:
     k, c = Kit(), Polygon(ring).centroid
-    k.cap([tuple(p) for p in ring[:-1]], land.at(c.x, c.y) + .12, 'water'); k.bake('waterfall-pond')
+    k.cap([tuple(p) for p in ring[:-1]], land.at(c.x, c.y) + .12, 'pond'); k.bake('waterfall-pond')
 
 
 def put(source, x, y, z, turn=0, size=1):
@@ -51,7 +57,10 @@ for s in data['spots']:
     elif s['name'] == '곰상': bears('bears', (x, y, z), math.radians(-135))
     elif s['kind'] == 'artwork': put(person, x, y, z, .8)
 
-landmarks.stream(land).bake('deulsaem-stream')
+stairway.stream(land).bake('deulsaem-stream')
+front, seats = Kit(), Kit(); pines = stairway.grand(front, land); front.bake('campus-grand-stair')
+yard = next(a for a in data['areas'] if a['name'] == '노천마당'); stairway.terraces(seats, yard, yard['z']); seats.bake('campus-terraces')
+pier = Kit(); landmarks.pier(pier, land, *quay); pier.bake('campus-pier')
 landmarks.waterfall(land, 214, 121, data['ponds'][0]).bake('waterfall')
 # The symbol tower stands in the junction where Gaon-ro begins; the gate is 45 m further out.
 turn = math.atan2(-49, 45.4) + math.pi / 2
@@ -60,11 +69,11 @@ o = landmarks.gate().bake('main-gate'); o.location, o.rotation_euler.z = (-206.2
 plaza = Polygon(next(a['ring'] for a in data['areas'] if a['name'] == '분수광장')).centroid
 put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.y))
 
-kinds = {k: props.tree(k, i + 1).bake('tree-' + k, smooth=True) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine'))}
-trees = props.forest(data, land)
+kinds = {k: props.tree(k, i + 1).bake('tree-' + k, smooth=True) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub'))}
+trees = props.forest(data, land) + [('pine', x, y, z, .62, i * 2) for i, (x, y, z) in enumerate(pines)]
 loops = sorted((LineString(w['line']) for w in data['ways'] if w['kind'] == 'service'), key=lambda l: -l.length)
 cherry, ginkgo = [next(l for l in loops if l.intersects(Point(p).buffer(3))) for p in ((-246, 65), (-4, 286))]
-gaon, taken = LineString(AXIS.coords[1:]), unary_union([Polygon(b['ring']).buffer(3) for b in data['buildings']] + [land.stair.buffer(8)])
+gaon, taken = LineString(AXIS.coords[1:]), unary_union([Polygon(b['ring']).buffer(3) for b in data['buildings']] + [land.stair.buffer(8), LineString([(-184, 248), (-151, 215)]).buffer(15)])
 roads = unary_union([LineString(w['line']).buffer(4) for w in data['ways'] if w['kind'] in ('service', 'secondary')])
 for kind, line, off in (('cherry', cherry, 7), ('ginkgo', ginkgo, 7), ('maple', gaon, 10.6)):
     for side in (off, -off):

@@ -7,21 +7,24 @@ from shapes import offset
 T = 3.9
 
 
-def main_hall(kit, r, z, floors):           # 범정관: octagon lantern with clock, two octagon ends, lower rear wings
+def main_hall(kit, r, z, floors):           # 범정관: open double-height colonnade, octagon ends, lantern with clock
     f = Frame(r[7], r[8])
-    w = f.long
-    block(kit, r, z, ['columns', 'small', 'small'], 'granite')
-    block(kit, f.rect(0, w, 0, 25), z, ['columns'] + ['small'] * 3, 'granite')
+    w, lift = f.long, 6.2
+    for a, b, v in ((0, math.dist(r[5], r[6]), math.dist(r[6], r[7])), (w - math.dist(r[0], r[1]), w, math.dist(r[8], r[0]))): block(kit, f.rect(a, b, 24.8, v), z, ['small'] * 3, 'granite')
+    body = f.rect(0, w, 0, 25)
+    for u0, u1 in ((0, w / 2 - 7), (w / 2 + 7, w)): storeys(kit, f.rect(u0, u1, 4.5, 24), z, ['curtain'], lift)   # passage stays open in the middle
+    kit.cap(body, z + .05, 'granite'); kit.walls(body, z - 9, z + .05, 'granite-dark'); kit.cap(body, z + lift, 'granite', False)
+    for i in range(12):
+        for v in (.7, 24.3): kit.box(*f.at(16 + i * (w - 32) / 11, v), z, 1.1, 1.1, lift, 'granite', f.turn)
+    crown(kit, body, storeys(kit, body, z + lift, ['small'] * 3, 3.7, 'granite'), 'granite')
     for u in (8.5, w - 8.5):
         ring = octagon(*f.at(u, 12.5), 13.4, f.turn)
-        block(kit, ring, z, ['columns'] + ['small'] * (floors - 1), 'granite')
-    core = octagon(*f.at(w / 2, 12.5), 14.2, f.turn)
-    top = block(kit, core, z, ['columns'] + ['small'] * 3 + ['slot'], 'granite')
+        block(kit, ring, z, ['blank'] + ['slits'] * floors, 'granite', 3.7)
+        for i in range(1, floors + 1): band(kit, ring, z + i * 3.7, .5, .03, 'granite-dark')
+    core = octagon(*f.at(w / 2, 12.5), 13.2, f.turn)
+    top = block(kit, core, z + lift, foot=None, looks=['blank', 'blank', 'small', 'slot'], wall='granite', tall=3.9)
     pyramid(kit, offset(core, -1.2), top + 1.1, 6.2, 'roof-dark', .6, 'frame')
     kit.drum(*f.at(w / 2, 12.5), top + 7.2, .5, .05, 3, 'roof-dark', 8)
-    for v, k in ((-.9, 1), (26, -1)):       # tall glazed entrance on both faces
-        g = f if k > 0 else Frame(f.at(w, 25), f.at(0, 25))
-        glass_box(kit, g, w / 2 - 6, w / 2 + 6, -1.6, 1, z, z + 11, 'glass', 2)
     clock(kit, f, w / 2, top - 1.6)
 
 
@@ -50,8 +53,12 @@ def library(kit, r, z, floors):             # 퇴계기념중앙도서관: four 
         top = storeys(kit, ring, z + T, ['small'] * (floors - 1), T, 'granite')
         crown(kit, ring, top, 'granite')
         if i != 2: plant(kit, Frame(ring[0], ring[1]), 13, 16, top, 9, 7, 4, 'granite')
-    top = block(kit, offset(core, 1.5), z, ['curtain'] * 5, 'granite')
-    pyramid(kit, offset(core, -1), top + 1, 4.5, 'glass-blue', .4, 'white')
+    top = block(kit, offset(core, 1.5), z, ['curtain'] * floors, 'granite')
+    pyramid(kit, offset(core, -1), top + 1, 2.4, 'glass-light', .4, 'frame')
+    # tall glass atrium between the two front cubes, sloped canopy below
+    a, b = r[0], r[3]; e = Frame(a, b) if (b[0] - a[0]) * (core[0][1] - a[1]) - (b[1] - a[1]) * (core[0][0] - a[0]) > 0 else Frame(b, a)
+    glass_box(kit, e, .5, e.long - .5, 3, 14, z, top - 2, 'glass-light', 2.2)
+    kit.face([(*e.at(.5, -3), z + 5), (*e.at(e.long - .5, -3), z + 5), (*e.at(e.long - .5, 3), z + 10), (*e.at(.5, 3), z + 10)], 'glass-light')
 
 
 def law(kit, r, z, floors):                 # 중재관(법학동·대학원동): seven storeys on columns, green lift shaft

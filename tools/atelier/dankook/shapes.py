@@ -14,9 +14,11 @@ PALETTE = {
     'slate': (0x626164, .85, 0), 'steel': (0xa3abb0, .42, .55), 'louvre': (0x84909b, .5, .5), 'blue': (0x2b5fa6, .6, .2),
     'glass': (0x34494c, .14, .25), 'glass-light': (0x4d7f83, .12, .25), 'glass-blue': (0x2f86b4, .12, .25), 'glass-dark': (0x24343a, .12, .25),
     'frame': (0x3c4245, .5, .5), 'roof': (0xb9ab91, .95, 0), 'roof-dark': (0x43403f, .6, .4), 'roof-metal': (0xa9b3b4, .4, .5),
-    'metal': (0x9aa0a3, .4, .7), 'bronze': (0x6b6250, .55, .55), 'teal': (0x2d5a6b, .4, .5), 'letters': (0x1f4e9c, .5, .2),
-    'bark': (0x6f543e, .95, 0), 'leaf': (0x74934f, .95, 0), 'leaf-dark': (0x55753f, .95, 0), 'leaf-pine': (0x4d6b42, .95, 0), 'leaf-gold': (0x9bb052, .95, 0), 'blossom': (0xeccfd4, .95, 0), 'maple': (0x8f4f42, .95, 0),
-    'lamp': (0xfff1c9, .4, 0), 'water': (0x5c7f83, .06, .1), 'fall': (0xdcebef, .3, 0), 'rock': (0x8f877c, .95, 0), 'soil': (0xa58d72, 1, 0),
+    'metal': (0x9aa0a3, .4, .7), 'bronze': (0x656a5f, .55, .4), 'teal': (0x2d5a6b, .4, .5), 'letters': (0x1f4e9c, .5, .2),
+    'bark': (0x6f543e, .95, 0), 'leaf': (0x74934f, .95, 0), 'leaf-dark': (0x55753f, .95, 0), 'leaf-pine': (0x4d6b42, .95, 0), 'leaf-gold': (0x8fae4c, .95, 0), 'maple': (0x7d473c, .95, 0),
+    'lamp': (0xfff1c9, .4, 0), 'water': (0x5c7f83, .06, .1), 'fall': (0xdcebef, .3, 0), 'rock': (0x756f66, .95, 0), 'soil': (0xa58d72, 1, 0),
+    'cobble': (0xc4c3bf, .9, 0), 'paving-red': (0xb98573, .9, 0), 'pool': (0x3c4a47, .06, .1), 'pond': (0x6b7434, .12, 0), 'sea': (0x2f7f93, .16, 0),
+    'deck-green': (0x7fae86, .9, 0), 'deck-teal': (0x3f9d82, .9, 0), 'deck-lawn': (0x7f9a48, .95, 0),
     'car-white': (0xe9e9e6, .3, .1), 'car-dark': (0x33373c, .3, .3),
 }
 made, FOLDER = {}, Path(__file__).resolve().parents[3] / '.local-only/dankook'

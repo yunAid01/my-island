@@ -1,10 +1,9 @@
-"""Gate, symbol tower, bears, Deulsaem-gil, waterfall: documented sizes, photo-read shapes."""
+"""Gate, symbol tower, waterfall: documented sizes, photo-read shapes."""
 import math
 from random import Random
 import bpy
-import numpy as np
 from shapely.geometry import Polygon
-from mass import Frame, panel, pyramid
+from mass import Frame, pyramid
 from props import blob
 from shapes import Kit
 
@@ -82,48 +81,43 @@ def gate():                                 # 32 m x 7.8 m: two stepped granite 
     return k
 
 
-def stream(land):
-    """Deulsaem-gil: exactly 219 steps in flights with paved landings, water running down the middle."""
-    k, line, rise = Kit(), land.stair, land.rise
-    long, flights, tread = line.length, 15, .36
-    counts = [219 // flights + (i < 219 % flights) for i in range(flights)]
-    h = float(rise[-1] - rise[0]) / 219
-    parts, z, s, done = [], float(rise[0]) + .14, 0, 0
-    for c in counts:                        # a flight sits where the hill reaches its middle height
-        run = c * tread
-        mid = float(np.interp(rise[0] + (done + c / 2) * h, rise, np.linspace(0, long, len(rise))))
-        start = max(s + 1.6, min(mid - run / 2, long - run * 1.02 - (219 - done - c) * tread - 1.6 * (flights - counts.index(c))))
-        parts.append((s, start, z, 0)); parts += [(start + i * tread, start + (i + 1) * tread, z + (i + 1) * h, 1 + i) for i in range(c)]
-        s, z, done = start + run, z + c * h, done + c
-    parts.append((s, long, z, 0))
-    for a, b, top, step in parts:
-        p, q = line.interpolate(a), line.interpolate(min(b, long))
-        if p.distance(q) < .05: continue
-        f = Frame((p.x, p.y), (q.x, q.y)); u = f.long + .03
-        for v0, v1, up, mat in ((-7, -1.5, 0, 'granite'), (1.5, 7, 0, 'granite'), (-1.6, -.95, .3, 'granite-dark'), (.95, 1.6, .3, 'granite-dark'), (-7.6, -7, .75 if step else .3, 'white'), (7, 7.6, .75 if step else .3, 'white')):
-            k.prism(f.rect(0, u, v0, v1), top - 2.6, top + up, mat)
-            if step and mat == 'granite': k.face([(*f.at(-.02, v1), top - .05), (*f.at(-.02, v0), top - .05), (*f.at(-.02, v0), top), (*f.at(-.02, v1), top)], 'stone-dark')
-        k.prism(f.rect(0, u, -.95, .95), top - 1.6, top + (.02 if step else .08), 'fall' if step % 3 == 1 else 'water')
-    return k
-
-
 def waterfall(land, x, y, ring):
-    """Rock wall and cascade on the hillside north of the pond, with the hexagonal pavilion."""
+    """Narrow cascade of dark rock climbing the hill behind the pond, with the round pavilion."""
     k, rng, z = Kit(), Random(8), land.at(x, y)
-    for i in range(130):
-        u, h = rng.uniform(-15, 15), rng.random()
-        r = rng.uniform(1, 2.3)
-        if abs(u) < 1.6 and h > .1: continue
-        top = max(z + h * 10 * (1 - (u / 19) ** 2), land.at(x + u, y + 15 + h * 7) + .6)
-        blob(k, (x + u, y + 15 + h * 7 + rng.uniform(-1, 1), top - r * .5), r * 1.15, 'rock' if i % 3 else 'stone-dark', rng, 6, 4, .8, .3)
-    for i in range(4): k.box(x, y + 16.6 + i * 1.7, z - 1, 2.6, 1.8, 3.4 + i * 2.5, 'granite-dark'); k.box(x, y + 15.6 + i * 1.7, z, 1.6, .12, 2.5 + i * 2.5, 'fall')
+    slope = lambda t: max(z + t * 17, land.at(x, y + 13 + t * 26) + .4)
+    for i in range(170):
+        t = rng.random(); side = rng.uniform(-1, 1); wide = 6.5 - 3.6 * t; r = rng.uniform(.7, 1.5)
+        dip = 1.1 * max(0, 1 - abs(side) * wide / 1.4)
+        blob(k, (x + side * wide, y + 13 + t * 26, slope(t) + r * .35 - dip), r, 'rock' if i % 3 else 'granite-dark', rng, 6, 4, .85, .3)
+    for i in range(7):
+        t = i / 7; k.box(x, y + 13 + t * 26 + 1.2, slope(t) - .6, 1.7, .3, slope(t + 1 / 7) - slope(t) + .9, 'fall'); k.box(x, y + 13 + t * 26 + 3, slope(t + 1 / 7) - .4, 1.9, 3.4, .5, 'fall')
     shore = Polygon(ring).exterior
     for i in range(70):
-        p = shore.interpolate(i / 70, True); r = rng.uniform(.45, 1.1)
-        blob(k, (p.x + rng.uniform(-.5, .5), p.y + rng.uniform(-.5, .5), z), r, 'rock', rng, 6, 4, .7, .25)
-    px, py = x - 24, y - 12; pz = land.at(px, py)
+        p = shore.interpolate(i / 70, True); r = rng.uniform(.4, .9)
+        blob(k, (p.x + rng.uniform(-.5, .5), p.y + rng.uniform(-.5, .5), z), r, 'rock' if i % 3 else 'leaf-dark', rng, 6, 4, .7, .25)
+    px, py = 238, 106; pz = land.at(px, py)
     hexa = [(px + 2.6 * math.cos(i * math.pi / 3), py + 2.6 * math.sin(i * math.pi / 3)) for i in range(6)]
     k.prism(hexa, pz - 1, pz + .4, 'granite')
     for a, b in hexa: k.drum(px + (a - px) * .85, py + (b - py) * .85, pz + .4, .13, .13, 2.6, 'brick-dark', 8)
     pyramid(k, hexa, pz + 3, 1.7, 'roof-dark', .9)
     return k
+
+
+def quay(land, start=(-206, 353), way=(-.68, .733)):
+    """Where the line through the gate reaches the water, and its heading."""
+    s = 20
+    while land.at(start[0] + way[0] * s, start[1] + way[1] * s) > land.sea + 1.3: s += 1
+    return (start[0] + way[0] * s, start[1] + way[1] * s), way
+
+
+def pier(k, land, at, way):
+    """Dankook Island harbour: a stone jetty with lamps and the island's name."""
+    f = Frame(at, (at[0] + way[0] * 60, at[1] + way[1] * 60)); z = land.sea + 1.5
+    k.prism(f.rect(-6, 58, -4.5, 4.5), z - 9, z, 'granite', 'cobble'); k.prism(f.rect(46, 62, -11, 11), z - 9, z, 'granite', 'cobble')
+    for u in range(0, 46, 9):
+        for v in (-4.1, 4.1): k.drum(*f.at(u, v), z, .28, .22, .8, 'slate', 10); k.drum(*f.at(u + 4, v), z, .07, .05, 3.6, 'frame', 6); k.box(*f.at(u + 4, v), z + 3.6, .4, .4, .3, 'lamp', f.turn)
+    word = Kit(); text(word, '단국섬', 0, -.3, 1.0, 3.4, 'letters', .3)
+    k.box(*f.at(54, 0), z, 1.2, 11, .9, 'granite', f.turn)
+    c, s = way[1], -way[0]                  # the name faces boats coming in
+    x, y = f.at(54, 0)
+    for g, m in zip(word.faces, word.mats): k.face([(x - word.verts[i][0] * c - word.verts[i][1] * -s * -1, y - word.verts[i][0] * s - word.verts[i][1] * c, z + word.verts[i][2]) for i in g], word.slots[m])

@@ -1,11 +1,11 @@
 """Terrain: survey heights, levelled building pads, Deulsaem-gil cut."""
-from pathlib import Path
-import bpy
 import numpy as np
+from mass import Frame
+from stairway import plan
+from terrain import shore
 from shapely.geometry import LineString, Point, Polygon
-from shapely.prepared import prep
 
-STEP, EDGE = 5, 45
+STEP, SEA = 5, 200      # grid, and the band around the survey that becomes coast
 PLAZA, POND, BEAR = 82.5, 90.4, 92     # levels cut after the survey: bear plaza, waterfall pond, Beartopia terrace
 FLAT = {'plaza': 1, 'pitch': 1, 'pedestrian': 1}
 
@@ -15,6 +15,9 @@ class Ground:
         g = data['ground']
         self.x0, self.y0, k = g['x0'], g['y0'], g['step'] // STEP
         raw = np.array(g['rows'])
+        self.core = (self.x0, self.y0, (raw.shape[1] - 1) * g['step'], (raw.shape[0] - 1) * g['step'])
+        raw = np.pad(raw, SEA // g['step'], mode='edge')
+        self.x0, self.y0 = self.x0 - SEA, self.y0 - SEA
         ny, nx = raw.shape
         ys, xs = np.arange((ny - 1) * k + 1) / k, np.arange((nx - 1) * k + 1) / k
         rows = np.array([np.interp(xs, np.arange(nx), r) for r in raw])
@@ -25,7 +28,7 @@ class Ground:
         self.low = float(self.h.min())
         self.h -= self.low
         self.campus = Polygon(data['campus'])
-        self.rim = self.campus.buffer(EDGE)
+        shore(self)
         self.level(data)
 
     def at(self, x, y):
@@ -56,10 +59,15 @@ class Ground:
             if b['kind'] == 'grandstand': b['z'] = arena['z']
         pads = [(s, arena['z'] if o and o.get('kind') == 'grandstand' else z) for (s, z), (_, o) in zip(pads, flats)]
         pads += [(Polygon(r).buffer(5), POND) for r in data['ponds']]
+        yard = next(a for a in data['areas'] if a['name'] == '노천마당')
+        back = [self.at(*p) for p in yard['ring'][1:7]]; yard['z'] = sum(back) / 6 - 7.2
         (a, b), k = hall['ring'][:2], .707
         court = Polygon([a, b, (b[0] - 14 * k, b[1] + 14 * k), (a[0] - 14 * k, a[1] + 14 * k)])
         pads.append((court, PLAZA - 11.75))
         pads = [(s, z, max(24, 2 * abs(z - self.at(*s.centroid.coords[0])))) for s, z in pads]
+        g = Frame(hall['ring'][0], hall['ring'][1]) if Polygon(hall['ring']).exterior.is_ccw else Frame(hall['ring'][1], hall['ring'][0])
+        pads.append((Polygon(g.rect(2, g.long - 2, 1, 46)), hall['z'], 7))
+        pads.append((Polygon(yard['ring']).buffer(-1), yard['z'], 11))
         out = self.h.copy()
         for j in range(out.shape[0]):
             for i in range(out.shape[1]):
@@ -75,7 +83,21 @@ class Ground:
                     t = t * t * (3 - 2 * t)
                     out[j, i] += (want - out[j, i]) * t
         self.h = out
+        self.approach(next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관'))['z'])
         self.steps(data)
+
+    def approach(self, top):
+        """Even slope for the wide stair between the fountain plaza and the head office."""
+        f = Frame((-181.5, 245.5), (-151.5, 215.5)); base = self.at(-184, 248)
+        self.front = f, base, top
+        for j in range(self.h.shape[0]):
+            for i in range(self.h.shape[1]):
+                x, y = self.x0 + i * STEP - f.a[0], self.y0 + j * STEP - f.a[1]
+                u, v = x * f.t[0] + y * f.t[1], abs(-x * f.t[1] + y * f.t[0])
+                if not -3 < u < 44 or v > 34: continue
+                want = base + (top - base) * min(1, max(0, (u - 3) / 30)) - .9 * (4 < u < 32 and v < 14)
+                t = min(1, max(0, (34 - v) / 16))
+                self.h[j, i] += (want - self.h[j, i]) * t * t * (3 - 2 * t)
 
     def steps(self, data):
         """Deulsaem-gil: one long flight. Its smooth rise is cut into the hill."""
@@ -86,7 +108,9 @@ class Ground:
             line, rise = LineString(list(line.coords)[::-1]), rise[::-1]
         rise = rise * .55 + np.linspace(rise[0], rise[-1], n) * .45
         rise = np.maximum.accumulate(np.convolve(np.pad(rise, 12, mode='reflect', reflect_type='odd'), np.ones(25) / 25, 'valid'))
-        self.stair, self.rise = line, rise
+        self.stair, self.parts = line, plan(line.length, rise)
+        spots = [(s, z) for a, b, z, *_ in self.parts for s in (a + .01, b)]
+        rise = np.interp(np.linspace(0, line.length, n), *zip(*spots))
         for j in range(self.h.shape[0]):
             for i in range(self.h.shape[1]):
                 p = Point(self.x0 + i * STEP, self.y0 + j * STEP)
@@ -95,43 +119,3 @@ class Ground:
                     want = np.interp(line.project(p, True) * (n - 1), np.arange(n), rise) - 1.1 * (d < 9 and .012 < line.project(p, True) < .985)
                     t = min(1, max(0, (24 - d) / 12))
                     self.h[j, i] += (want - self.h[j, i]) * t * t * (3 - 2 * t)
-
-    def mesh(self, texture):
-        inside, index, verts, faces, uv = prep(self.rim), {}, [], [], []
-        ny, nx = self.h.shape
-        used = lambda i, j: inside.contains(Point(self.x0 + (i + .5) * STEP, self.y0 + (j + .5) * STEP))
-
-        def vert(i, j):
-            if (i, j) not in index:
-                index[i, j] = len(verts)
-                verts.append((self.x0 + i * STEP, self.y0 + j * STEP, float(self.h[j, i])))
-            return index[i, j]
-        cells = {(i, j) for i in range(nx - 1) for j in range(ny - 1) if used(i, j)}
-        for i, j in cells:
-            faces.append((vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
-        me = bpy.data.meshes.new('campus-ground')
-        me.from_pydata(verts, [], faces)
-        layer = me.uv_layers.new(name='UVMap')
-        for loop in me.loops:
-            x, y, _ = verts[loop.vertex_index]
-            layer.data[loop.index].uv = (x - self.x0) / ((nx - 1) * STEP), (y - self.y0) / ((ny - 1) * STEP)
-        me.shade_smooth()
-        m = bpy.data.materials.new('campus-ground')
-        m.use_nodes = True
-        node = m.node_tree.nodes.new('ShaderNodeTexImage')
-        node.image = bpy.data.images.load(str(Path(texture).resolve()))
-        b = m.node_tree.nodes['Principled BSDF']
-        b.inputs['Roughness'].default_value = .95
-        m.node_tree.links.new(node.outputs['Color'], b.inputs['Base Color'])
-        me.materials.append(m)
-        bpy.context.collection.objects.link(bpy.data.objects.new('campus-ground', me))
-        return cells
-
-    def skirt(self, kit, cells, bottom=-14):
-        p = lambda i, j: (self.x0 + i * STEP, self.y0 + j * STEP)
-        for i, j in cells:
-            for n, a, b in (((0, -1), (0, 0), (1, 0)), ((1, 0), (1, 0), (1, 1)), ((0, 1), (1, 1), (0, 1)), ((-1, 0), (0, 1), (0, 0))):
-                if (i + n[0], j + n[1]) in cells: continue
-                a, b = (i + a[0], j + a[1]), (i + b[0], j + b[1])
-                ha, hb = float(self.h[a[1], a[0]]), float(self.h[b[1], b[0]])
-                kit.face([(*p(*a), bottom), (*p(*b), bottom), (*p(*b), hb), (*p(*a), ha)], 'soil')

@@ -1,6 +1,6 @@
 """Shared massing: local frames, plain blocks, roofs, brick towers."""
 import math
-from facade import band, crown, storeys
+from facade import crown, storeys
 from shapes import ccw, offset
 
 
@@ -20,7 +20,7 @@ class Frame:
 
 def block(kit, ring, z, looks, wall, tall=3.9, faces=None, top=None, foot='granite-dark'):
     """Foundation, storeys, parapet. Returns roof height."""
-    kit.walls(ring, z - 9, z, foot)
+    if foot: kit.walls(ring, z - 9, z, foot)
     roof = storeys(kit, ring, z, looks, tall, wall, faces)
     crown(kit, ring, roof, top or wall)
     return roof
@@ -69,18 +69,3 @@ def glass_box(kit, frame, u0, u1, v0, v1, z0, z1, mat='glass-light', pitch=2.6):
         for i in range(n + 1): panel(kit, f, max(0, f.long * i / n - .05), min(f.long, f.long * i / n + .05), z0, z1, 'frame', .04)
         m = max(1, round((z1 - z0) / 1.95))
         for i in range(m + 1): panel(kit, f, 0, f.long, min(z1 - .1, z0 + (z1 - z0) * i / m), min(z1, z0 + (z1 - z0) * i / m + .1), 'frame', .05)
-
-
-def lantern(kit, frame, u, v, size, z, floors, wall='brick-tan', tall=3.9):
-    """The square stair tower of the humanities / commerce / education halls."""
-    ring, top = frame.rect(u - size / 2, u + size / 2, v - size / 2, v + size / 2), z + floors * tall + 3.4
-    kit.walls(ring, z - 9, z + tall, 'granite')
-    kit.walls(ring, z + tall, top, wall)
-    for a, b in zip(ring, ring[1:] + ring[:1]):
-        f = Frame(a, b)
-        for u0 in (.55, f.long - 2.35):
-            panel(kit, f, u0, u0 + 1.8, z + .8, top - 3.2, 'glass', .05)
-            for i in range(int((top - z - 4) / 1.3)): panel(kit, f, u0, u0 + 1.8, z + 1 + i * 1.3, z + 1.1 + i * 1.3, 'frame', .08)
-            panel(kit, f, u0 + .87, u0 + .95, z + .8, top - 3.2, 'frame', .08)
-    band(kit, ring, top - .3, .35, .25, 'granite')
-    pyramid(kit, ring, top, 3.2, 'roof-metal', .35, 'frame')

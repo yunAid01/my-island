@@ -4,6 +4,7 @@ UNSEEN buildings had no photograph yet; their walls are placeholders.
 """
 import math
 import brick, granite, halls
+from student import student
 from facade import band
 from mass import Frame, block, glass_box, panel, plant
 from shapes import Kit, ccw
@@ -71,7 +72,7 @@ def plain(looks, wall, tall=3.9):
 
 
 BUILD = {
-    '범정관(대학본부)': granite.main_hall, '퇴계기념중앙도서관': granite.library, '혜당관(학생회관)': brick.student, '법학관 · 대학원동': granite.law,
+    '범정관(대학본부)': granite.main_hall, '퇴계기념중앙도서관': granite.library, '혜당관(학생회관)': student, '법학관 · 대학원동': granite.law,
     '인문관': brick.humanities, '상경관': brick.commerce, '사범관': brick.education, '소프트웨어 ICT관': brick.software, '미디어센터': brick.media,
     '사회과학관': brick.social, '제1공학관': brick.engineering('brick-orange'), '제2공학관': brick.engineering('brick-orange'), '제3공학관': brick.engineering('brick-dark'),
     '글로컬 산학협력관': granite.glocal, '국제관': granite.international, '석주선 기념 박물관': halls.costume, '연민기념관': halls.yeonmin,

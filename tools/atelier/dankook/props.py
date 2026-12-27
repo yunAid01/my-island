@@ -23,12 +23,11 @@ def lamp():
     return k
 
 
-def fountain():
+def fountain():                            # round pool inside low curved steps
     k = Kit()
-    k.drum(0, 0, -.6, 9, 9, 1.1, 'granite', 40); k.drum(0, 0, .5, 8.4, 8.4, .03, 'water', 40)
-    for r, z, h in ((3.4, .3, 1.0), (1.8, 1.3, .9)):
-        k.drum(0, 0, z, r * .5, r, h, 'granite', 28); k.drum(0, 0, z + h, r * .9, r * .9, .04, 'water', 28)
-    k.drum(0, 0, 2.2, .35, .02, 2.6, 'water', 10)
+    for r, h in ((15, .15), (14.2, .3), (13.4, .45), (12.6, .6)): k.drum(0, 0, -.8, r, r, .8 + h, 'granite', 56)
+    k.drum(0, 0, .5, 11.8, 11.8, .13, 'pool', 56)
+    for i in range(8): k.drum(6 * math.cos(i * math.pi / 4), 6 * math.sin(i * math.pi / 4), .6, .12, .03, 1.6, 'fall', 6)
     return k
 
 
@@ -41,8 +40,15 @@ def tree(kind, seed):
             a, h = i * 2.4 + seed, 4.2 + i * (.62 if kind == 'pine' else 1.2)
             blob(k, (math.cos(a) * 1.25 * (i % 3 > 0), math.sin(a) * 1.25 * (i % 3 > 0), h), rng.uniform(1.25, 1.75), 'leaf-pine', rng, 8, 5, .45)
         return k
+    if kind == 'fir':                       # Korean white pine: soft dark cone to the ground
+        k.drum(0, 0, -.6, .22, .1, 6, 'bark', 6)
+        for i in range(7): blob(k, (rng.uniform(-.15, .15), rng.uniform(-.15, .15), 1.5 + i * .95), 2.1 - i * .27, 'leaf-pine', rng, 9, 5, .55, .16)
+        return k
+    if kind == 'shrub':
+        for i in range(3): blob(k, (math.cos(i * 2.1) * .7, math.sin(i * 2.1) * .7, .55), rng.uniform(.75, 1.05), 'leaf' if i else 'leaf-dark', rng, 8, 5)
+        return k
     k.drum(0, 0, -.6, .26, .15, 3.8, 'bark', 6)
-    leaf = {'oak': 'leaf', 'deep': 'leaf-dark', 'ginkgo': 'leaf-gold', 'cherry': 'blossom', 'maple': 'maple', 'wood': 'leaf', 'wooddeep': 'leaf-dark'}[kind]
+    leaf = {'oak': 'leaf', 'deep': 'leaf-dark', 'ginkgo': 'leaf-gold', 'cherry': 'leaf', 'maple': 'maple', 'wood': 'leaf', 'wooddeep': 'leaf-dark'}[kind]
     if kind.startswith('wood'):
         for i in range(3): blob(k, (math.cos(i * 2.1) * 1.2, math.sin(i * 2.1) * 1.2, 4 + i * .9), 2.3 - i * .25, leaf, rng, 8, 5)
         return k
@@ -70,7 +76,7 @@ def stairs(data, ground):
     k = Kit()
     for w in data['ways']:
         line = LineString(w['line'])
-        if w['kind'] != 'steps' or line.length > 200: continue
+        if w['kind'] != 'steps' or line.length > 200 or line.distance(Point(-166, 230)) < 15: continue
         n = max(3, int(line.length / .45))
         for i in range(n):
             p, q = line.interpolate(i / n, True), line.interpolate((i + 1) / n, True)
@@ -94,25 +100,27 @@ def avenue(line, side, gap, start=6):
         yield p.x - u[1] * side, p.y + u[0] * side, math.atan2(u[1], u[0])
 
 
-def forest(data, ground, gap=6.6):
+def forest(data, ground, gap=5.9):
     """Trees only where nothing else is mapped: dense on the hill, sparse on lawns."""
     rng = Random(1947)
-    solid = [Polygon(b['ring']).buffer(6) for b in data['buildings']]
+    solid = [Polygon(b['ring']).buffer(4) for b in data['buildings']]
     solid += [Polygon(a['ring']).buffer(2) for a in data['areas'] if a['kind'] not in ('park', 'cemetery')]
     solid += [Polygon(r).buffer(3) for r in data['ponds']]
-    solid += [LineString(w['line']).buffer(width(w) / 2 + 3) for w in data['ways']]
-    solid += [ground.stair.buffer(9.5), Point(214, 136).buffer(20), Point(190, 109).buffer(5), Polygon([(84, -75), (62, -100), (30, -140), (15, -120), (50, -70)])]
+    solid += [LineString(w['line']).buffer(width(w) / 2 + 2.6) for w in data['ways']]
+    solid += [ground.stair.buffer(9.5), LineString([(214, 132), (214, 162)]).buffer(7), Point(238, 106).buffer(5), Point(200, 100).buffer(9), LineString([(-184, 248), (-151, 215)]).buffer(16, cap_style='flat')]
     solid = unary_union(solid)
-    near, block, land = prep(solid.buffer(13)), prep(solid), prep(ground.rim.buffer(-4))
-    x0, y0, x1, y1 = ground.rim.bounds
+    near, block, land = prep(solid.buffer(13)), prep(solid), ground.campus.buffer(190)
+    x0, y0, x1, y1 = land.bounds
     out = []
     for i in range(int((x1 - x0) / gap)):
         for j in range(int((y1 - y0) / gap)):
             x, y = x0 + (i + rng.random() * .85) * gap, y0 + (j + rng.random() * .85) * gap
             p, tight = Point(x, y), rng.random()
-            if not land.contains(p) or block.contains(p): continue
+            z = ground.at(x, y)
+            if z < ground.sea + 4.5 or block.contains(p): continue
+            if not ground.campus.contains(p) and (tight > .55 or ground.campus.distance(p) > 25 and ground.at(x + 5, y) - z > 7): continue
             lawn = near.contains(p)
-            if lawn and tight > .34 or tight > .95: continue
-            kind = rng.choice(('oak', 'oak', 'deep', 'pine', 'pine', 'ginkgo', 'cherry', 'maple') if lawn else ('wood', 'wood', 'wooddeep', 'wooddeep', 'woodpine'))
-            out.append((kind, x, y, ground.at(x, y), rng.uniform(.75, 1.2) * (1 if lawn else 1.35), rng.uniform(0, 6.28)))
+            if lawn and tight > .62 or tight > .97: continue
+            kind = rng.choice(('oak', 'deep', 'pine', 'pine', 'fir', 'fir', 'cherry', 'ginkgo', 'shrub', 'shrub', 'shrub', 'maple' if rng.random() < .35 else 'deep') if lawn else ('wood', 'wood', 'wooddeep', 'wooddeep', 'woodpine'))
+            out.append((kind, x, y, z, rng.uniform(.75, 1.2) * (1 if lawn else 1.35), rng.uniform(0, 6.28)))
     return out

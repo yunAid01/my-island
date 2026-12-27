@@ -29,11 +29,14 @@ def yeonmin(kit, r, z, floors):             # 연민기념관
 def history(kit, r, z, floors):             # 단국역사관: sandstone cube, fins above, columns and a dark portal below
     f, t = Frame(r[0], r[1]), 4.2
     w, d = f.long, Frame(r[1], r[2]).long
+    low = f.rect(0, w, 18, d)               # rear annex: slanted stone fins, black upper band, green roof
+    top = block(kit, low, z, ['blank', 'fins', 'blank'], 'slate', t); band(kit, low, z + t - .3, .5, .5, 'granite'); kit.cap(offset(low, -5), top + .14, 'deck-lawn')
+    r, d = f.rect(0, w, 0, 18), 18
     kit.walls(r, z - 9, z, 'stone-dark')
     storeys(kit, f.rect(w * .4, w, 0, d), z, ['blank'] * 2, t, 'sand', {0: ['blank', 'blank']})
     storeys(kit, f.rect(5, w * .4, 6, d), z, ['curtain'] * 2, t)
     for u in range(5): kit.box(*f.at(.9 + u * w * .39 / 4.6, .9), z - 1, 1.3, 1.3, 2 * t + 1, 'slate', f.turn)
-    for v in range(1, 5): kit.box(*f.at(.9, .9 + v * 6), z - 1, 1.3, 1.3, 2 * t + 1, 'slate', f.turn)
+    for v in range(1, 4): kit.box(*f.at(.9, .9 + v * 5), z - 1, 1.3, 1.3, 2 * t + 1, 'slate', f.turn)
     kit.cap(r, z + 2 * t, 'sand', False)
     top = storeys(kit, r, z + 2 * t, ['blank', 'fins', 'fins', 'fins'][:floors - 2], t, 'sand')
     crown(kit, r, top, 'sand')
@@ -76,7 +79,7 @@ def gym(kit, r, z, floors):                 # 체육관: steel-clad vault, glaze
 def bearpit(kit, r, z, floors):             # 베어토피아: bent dark-stone reading room above a reflecting pool
     a, b, c = (184, 41), (217, 28), (247, 49)
     pool = [(188, 48), (217, 38), (239, 52), (240, 72), (186, 63)]
-    kit.walls(pool, z - 4, z + 1.1, 'slate'); kit.cap(pool, z + .9, 'water')
+    kit.walls(pool, z - 4, z + 1.1, 'slate'); kit.cap(pool, z + .9, 'pool')
     edge = offset(pool, -.5)
     for i in range(5):
         j = (i + 1) % 5
@@ -87,7 +90,9 @@ def bearpit(kit, r, z, floors):             # 베어토피아: bent dark-stone r
         ring = f.rect(-.6, f.long + .6, 0, 8.5)
         kit.walls(ring, z - 6, z + 1.2, 'slate'); storeys(kit, offset(ring, -.35), z + 1.2, ['curtain'], 3.6)
         kit.walls(ring[:2] + [f.at(f.long + .6, .5), f.at(-.6, .5)], z + 1.2, z + 4.8, 'slate')
-        kit.cap(ring, z + 4.8, 'slate', False); kit.walls(ring, z + 4.8, z + 6.4, 'slate'); crown(kit, ring, z + 6.4, 'slate', .4)
+        kit.cap(ring, z + 4.8, 'slate', False); kit.walls(ring, z + 4.8, z + 6.4, 'slate'); crown(kit, ring, z + 6.4, 'slate', .4); kit.cap(offset(ring, -.6), z + 6.6, 'cobble')
+        if p == b: kit.prism(f.rect(1, f.long - 2, -2, 0), z + 4.6, z + 4.75, 'blue')
+        for i in range(3): kit.drum(*f.at(8 + i * 7, 4), z + 6.6, .06, .06, 2.3, 'frame', 6); kit.drum(*f.at(8 + i * 7, 4), z + 8.6, 1.7, 0, .6, 'white', 8, False); kit.box(*f.at(10 + i * 7, 5.5), z + 6.6, 1.3, .8, .7, 'brick-red', f.turn)
     plant(kit, Frame(a, b), 26, 4.5, z + 6.4, 5, 4, 2, 'white')
 
 
