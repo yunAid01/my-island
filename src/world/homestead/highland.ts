@@ -8,10 +8,12 @@ import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,to
 export const highlandLevel=6.9
 const lawn={z:-109,w:62,d:39.5,corner:17} as const
 export const stairs={x:22.4,half:1.9,bottom:-48.9,top:-64.4} as const
+export const hillTerminal={x:30,z:-76} as const
+const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
- [[22.4,-64.4],[22.8,-66.4],[28.5,-69.2]],
- [[28.5,-69.2],[33,-70.4],[39.4,-72.8],[48.5,-79],[51.4,-95],[54,-103.4],[crossing.from-1,crossing.z]]
+ [[22.4,-64.4],[22.8,-66.4],forecourt],
+ [forecourt,[35,-71.6],[39.4,-72.8],[48.5,-79],[51.4,-95],[54,-103.4],[crossing.from-1,crossing.z]]
 ] as const
 // Metres outside the lawn; the shore wanders so no edge is drawn by a ruler.
 export function highlandOutside(x:number,z:number){

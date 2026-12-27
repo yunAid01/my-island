@@ -1,5 +1,7 @@
 import {parkLanes} from './homestead/hill-park.ts'
-import {highlandLanes} from './homestead/highland.ts'
+import {railScale} from './island-rail/size.ts'
+import {stops,stopPoint} from './island-rail/stops.ts'
+import {highlandLanes,hillTerminal} from './homestead/highland.ts'
 import {greenLanes} from './homestead/harbor-green.ts'
 // World metres. All civic sites keep their existing interaction/save identities.
 export const concertSite={x:26,z:37} as const
@@ -7,8 +9,15 @@ export const nurserySite={x:-19,z:58} as const
 export const garageSite={x:25,z:58} as const
 // The grand terminal stands on the hill, over the railway tunnel, and the
 // exchange on the meadow west of the mine.
-export const stationSite={x:28.5,z:-75} as const
-export const exchangeSite={x:-9.5,z:-49} as const
+export const stationSite=hillTerminal
+export const exchangeSite={x:-16,z:-49} as const
+export const petSite={x:9.4,z:13.55} as const
+export const mineShopSite={x:31,z:-46.2} as const
+// End of each station's steps on the side facing the nearest crossing.
+function steps(i:number,side:1|-1){
+ const stop=stops[i]!,p=stopPoint(stop,side*(stop.half+1.45*railScale),-1.9*railScale)
+ return [p.x,p.z] as const
+}
 // Fish and farm markets share one square on the lane behind the harbour.
 export const marketSquare={x:11.6,z:69.4} as const
 // The tackle shop, on the lane west of the orchard market.
@@ -33,7 +42,7 @@ export const districtLanes=[
  [[-5.6,72.6],[20,72.6]],
  [[-1.6,34.35],[19.8,34.35]], [[19.8,34.35],[19.8,41.7]], [[19.8,41.7],[26,41.7]], [[26,41.7],[26,40.1]],
  // North from the fir to the falls, then along the cliff to the mine.
- [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.2,-37],[28.2,-43]], [[11.8,-40.6],[11.8,-43.4]], [[0,-40.6],[-9.5,-40.6]], [[-9.5,-40.6],[-9.5,-43.9]],
+ [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.4]], [[0,-40.6],[exchangeSite.x,-40.6],[exchangeSite.x,exchangeSite.z+5.15]],
  // Out to the four level crossings, passing the end steps of each platform.
  [[-31,34.35],[-44,37],[-58.8,38.7]],
  [[26,41.7],[31,41.7],[41,38.6],[49.6,35.9],[55.1,37]],
@@ -41,9 +50,11 @@ export const districtLanes=[
  [[24.6,-40.6],[28.6,-36.6],[36,-34.6],[43.6,-34.4],[50.5,-37.2]],
  [[-19,64],[-21.7,66.3]],
  // Round the neighbours' terraces above the beach, and to the harbour station.
- [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[7.8,85.4]],
+ [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
  // Doorsteps of the shops that line the high road, and Botta's market front.
- [[3.4,13.2],[-3.6,13.2]], [[3.4,16.4],[8.4,16.4]], [[1.6,27],[-4.6,27]], [[-14.5,34.35],[-14.5,32.6]], [[1,61.2],[20,61.2]],
+ [[3.4,13.2],[-3.6,13.2]], [[3.4,16.4],[petSite.x,petSite.z+2.85]], [[1.6,27],[-4.6,27]], [[-14.5,34.35],[-14.5,32.6]], [[1,61.2],[20,61.2]],
+ [[-57,38.5],steps(0,-1)],[[49.6,35.9],steps(1,1)],
+ [[-46.4,-38.3],steps(2,1)],[[46,-35.4],steps(3,-1)],
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.

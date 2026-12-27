@@ -1,5 +1,5 @@
 import type {Settlement} from './settlement.ts'
-import {districtLane,exchangeSite} from './harbor-district.ts'
+import {districtLane,exchangeSite,petSite,mineShopSite} from './harbor-district.ts'
 import {squareBlocked,squareReserved} from './farming/produce-market.ts'
 import {clerkBlocked} from './residents/family/clerks.ts'
 import {clubBlocked,clubReserved} from './residents/club/homes.ts'
@@ -21,8 +21,8 @@ export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'|'garden'|'ins
 export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
 export const town:Record<TownKey,Site>={
  exchange:{...exchangeSite,w:6.1,d:4.1,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
- pets:{x:8.4,z:12.9,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
- mineshop:{x:28.2,z:-46.2,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
+ pets:{...petSite,w:2.05,d:1.8,name:'몽실 펫 숍',enter:'몽실 펫 숍 들어가기'},
+ mineshop:{...mineShopSite,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
  mine:{x:11.8,z:-48.2,w:4.5,d:3.6,name:'반짝이 광산',enter:'광산 들어가기'},
  aquarium:{x:24,z:106.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'},
  // Behind the plaza, one on each side of the campfire.

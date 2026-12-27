@@ -39,7 +39,7 @@ test('rotated footprint, door, and boarding all follow the same quarter-turn',()
  assert.ok(!westStationReserved(-54,-112,.4))
 })
 test('alternate site remains inactive; current boarding, route and reservations still work',()=>{
- assert.deepEqual(station,{x:28.5,z:-75})
+ assert.deepEqual(station,{x:30,z:-76})
  assert.ok(nearStation(stationDoor.x,stationDoor.z))
  assert.ok(!nearStation(westStationDoor.x,westStationDoor.z))
  assert.ok(!stationReserved(westStation.x,westStation.z))
