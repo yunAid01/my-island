@@ -9,17 +9,18 @@ const wooden=(b:Breed)=>b==='moss'||b==='grove'
 const visor=(b:Breed)=>stone(b)||plated(b)||wooden(b)
 const bug=(b:Breed)=>b==='glass'||b==='wasp'||b==='moth'
 export function gaze(p:Sculpture,[b,,,d,l]:Species){
- const owl=b==='owl',frog=b==='frog',fierce=dragon(b)||b==='vixen'||hoof(b)||b==='bat'
- const w=bug(b)?.115:owl?.109:frog?.091:finned(b)?.064:visor(b)?.071:.072
- const h=bug(b)?.145:owl?.12:frog?.088:visor(b)?.048:fierce?.061:.082
+ const owl=b==='owl',frog=b==='frog',gentle=dragon(b)||b==='vixen'||hoof(b)||b==='bat'
+ const w=bug(b)?.114:owl?.118:frog?.104:finned(b)?.083:visor(b)?.077:gentle?.087:.093
+ const h=bug(b)?.131:owl?.129:frog?.098:visor(b)?.098:gentle?.095:.109
  for(const s of sides){
-  const x=s*(frog?.293:owl?.196:bug(b)?.212:finned(b)?.316:b==='ray'?.381:.181)
-  const z=frog?.293:visor(b)?.356:finned(b)?.309:b==='ray'?.223:bug(b)?.293:.294
-  const slant=(fierce?.28:visor(b)?.37:0)*s
-  p.part('bead',ink,x,0,z,w*1.23,h*1.28,.041,slant,0,s*.33)
-  p.part('bead',l,x,0,z+.023,w,h,.031,slant,0,s*.33)
-  if(!visor(b))p.part('bead',bug(b)?d:ink,x-.008*s,.002,z+.04,w*(frog?.91:fierce?.68:.76),h*(frog?.41:.89),.027,slant,0,s*.33)
-  p.part('bead',white,x-.019,.024,z+(visor(b)?.052:.065),.018,.019,.007)
+  const x=s*(frog?.293:owl?.196:bug(b)?.212:finned(b)?.298:b==='ray'?.294:.19)
+  const z=frog?.293:visor(b)?.356:finned(b)?.309:b==='ray'?.288:bug(b)?.293:.294
+  const slant=s*(visor(b)?-.12:gentle?-.07:0)
+  p.part('bead',ink,x,0,z,w*1.11,h*1.107,.043,slant,0,s*.23)
+  p.part('bead',l,x,-.005,z+.024,w,h,.031,slant,0,s*.23)
+  p.part('bead',bug(b)?d:ink,x-.006*s,.009,z+.037,w*.888,h*.831,.026,slant,0,s*.23)
+  p.part('bead',white,x-.024,.041,z+.06,w*.314,h*.258,.012)
+  p.part('bead',ivory,x+.025,-.022,z+.061,.012,.013,.007)
  }
 }
 
@@ -29,7 +30,7 @@ function helmet(p:Sculpture,[b,c,a,d,l]:Species){
  p.part('helm',ink,0,.01,.176,.346,.18,.187)
  for(const s of sides){
   p.part(wood?'shield':'rock',c,s*.322,-.043,.138,.123,.239,.143,s*.32)
-  vane(p,c,a,[0,.157,.355],[s*.454,.26,.156],.09,.04)
+  vane(p,c,a,[0,.232,.305],[s*.454,.139,.156],.09,.04)
   if(wood){
    p.stroke(d,[[s*.213,.14,0,.107],[s*.33,.43,-.11,.076],[s*.53,.55,-.06,.003]],c)
    p.stroke(c,[[s*.31,.38,-.1,.065],[s*.32,.641,-.16,.002]])
@@ -38,13 +39,14 @@ function helmet(p:Sculpture,[b,c,a,d,l]:Species){
    p.part('crystal',a,s*.356,.28,-.064,.071,.287,.105,-s*.46)
    p.stroke(a,[[0,-.24,.29,.015],[s*.176,-.186,.31,.018],[s*.335,-.084,.269,.005]])
   }else if(b==='golem'||b==='basalt'){
-   p.stroke(c,[[s*.271,.121,0,.123],[s*.488,.18,.1,.137],[s*.586,.421,.03,.072],[s*.531,.59,-.1,.002]],a)
-  }else p.stroke(a,[[s*.241,-.08,.147,.08],[s*.337,-.12,.346,.068],[s*.264,.02,.515,.005]],ivory)
+   p.stroke(c,[[s*.271,.121,0,.123],[s*.488,.18,.1,.137],[s*.586,.421,.03,.072],[s*.531,.59,-.1,.026]],a)
+  }else p.stroke(a,[[s*.241,-.08,.147,.08],[s*.337,-.12,.346,.068],[s*.264,.02,.464,.026]],ivory)
  }
  if(b==='golem')for(const j of [-1,0,1])p.stroke(a,[[j*.14,.17,0,.102],[.12*j,.425,.06,.117],[.21*j,.52,.01,.074],[.15*j,j?.61:.824,-.081,.002]],l)
  if(b==='scarab')p.stroke(gold,[[0,.16,.2,.105],[0,.367,.409,.082],[0,.625,.31,.045],[0,.665,.193,.002]])
  if(b==='sentinel')p.stroke(a,[[-.42,.1,-.21,.003],[-.455,.542,-.21,.044],[0,.761,-.21,.066],[.455,.542,-.21,.044],[.42,.1,-.21,.003]])
- p.part('crystal',l,0,.193,.338,.059,.112,.041)
+ p.part('crystal',l,0,.222,.338,.052,.082,.041)
+ p.stroke(ivory,[[-.061,-.058,.367,.008],[0,-.083,.364,.012],[.061,-.058,.367,.008]])
 }
 
 export function mask(p:Sculpture,entry:Species){
@@ -53,8 +55,9 @@ export function mask(p:Sculpture,entry:Species){
  const frog=b==='frog',fish=finned(b),owl=b==='owl',fox=b==='fennec'||b==='vixen'
  const bird=owl||b==='maple'||b==='finch'
  if(b==='ray'){
+  p.stroke(ink,[[-.082,-.027,.334,.007],[0,-.055,.37,.009],[.082,-.027,.334,.007]])
   hide(p,[[-.35,0,0,0],[-.13,.55,-.175,.18],[.147,.492,-.147,.178],[.32,.24,-.12,.109],[.366,0,0,0]],c,ivory)
-  for(const s of sides)p.stroke(c,[[s*.24,0,.17,.114],[s*.377,.012,.414,.081],[s*.349,.089,.599,.006]],a)
+  for(const s of sides)p.stroke(c,[[s*.378,-.002,.117,.091],[s*.472,.012,.355,.062],[s*.349,.089,.599,.006]],a)
   return
  }
  if(frog||fish){
@@ -71,30 +74,30 @@ export function mask(p:Sculpture,entry:Species){
   }
   return
  }
- const h=bug(b)?.224:bird?.335:.309,w=hoof(b)?.345:.412
+ const h=bug(b)?.25:bird?.353:.337,w=hoof(b)?.372:.42
  hide(p,[[-.349,0,0,0],[-.246,w*.76,-.215,h*.72],[-.038,w,-h*.91,h],[.18,w*.91,-h,h*.85],
   [.298,.26,-.201,.18],[.353,.108,-.143,.09],[.367,0,-.044,-.044]],c,fox||hoof(b)||bird||hare(b)?ivory:d,dragon(b)?.67:.9)
  crest(p,entry)
  if(owl)for(const s of sides){
   p.part('bead',ivory,.19*s,.006,.21,.203,.219,.105)
-  vane(p,d,a,[.035*s,.136,.345],[.461*s,.268,.058],.074)
+  vane(p,d,a,[.035*s,.217,.304],[.433*s,.166,.058],.074)
  }
  if(bird)p.part('plume',gold,0,-.097,.378,.083,.129,.109,Math.PI,-.72)
  else if(b==='horse'){
   p.stroke(c,[[0,-.062,.17,.148],[0,-.124,.468,.088],[0,-.063,.724,.104]],a)
   p.part('bead',d,0,-.05,.732,.082,.061,.026)
  }else if(!bug(b)){
-  const long=dragon(b)||hoof(b)||fox,z=dragon(b)?.59:long?.531:.423
+  const long=dragon(b)||hoof(b)||fox,z=dragon(b)?.537:long?.477:.414
   const col=dragon(b)?a:hoof(b)&&b!=='frost'?d:ivory
   hide(p,[[.134,0,0,0],[.247,.213,-.251,.014],[z-.071,.164,-.216,-.006],[z,.104,-.164,-.049],[z+.014,0,-.106,-.106]],col,ivory,.72)
   if(!dragon(b))p.part('claw',ink,0,-.056,z,hare(b)?.046:.068,.032,.04)
   for(const s of sides){
-   if(hoof(b)||fox||b==='hazel')vane(p,b==='vixen'||b==='hazel'?d:ivory,ivory,[s*.092,.075,.337],[s*.33,.149,.16],.029,.025)
+   if(hoof(b)||fox||b==='hazel')vane(p,b==='vixen'||b==='hazel'?d:ivory,ivory,[s*.096,.164,.304],[s*.288,.132,.164],.029,.025)
    if(dragon(b)){
     p.part('bead',d,.086*s,-.053,z-.019,.029,.018,.018)
-    p.part('crystal',ivory,.136*s,-.189,z-.039,.03,.063,.034,Math.PI)
+    p.part('plume',ivory,.134*s,-.169,z-.029,.022,.034,.024,Math.PI)
    }
-   p.stroke(ink,[[0,-.13,z+.015,.008],[.074*s,-.143,z+.004,.011],[.157*s,-.124,z-.068,.005]])
+   p.stroke(ink,[[0,-.121,z+.015,.009],[.071*s,-.149,z+.004,.011],[.128*s,-.116,z-.029,.005]])
   }
  }
 }

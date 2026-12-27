@@ -49,10 +49,10 @@ export function monster(model:T.Group,id:Region,variant:number,tempo=1,tier?:Ret
  torso.name='torso'
  const head=group(body,0,neck,snout)
  head.name='monster-head'
- head.scale.setScalar(scale)
+ head.scale.setScalar(scale*(rock?1.12:swim||ray||frog?1.04:1.154))
  casting(head,kind,'mask',p=>mask(p,entry),rough)
  const eyes=casting(head,kind,'eyes',p=>gaze(p,entry),.26)
- eyes.position.y=frog?.163:.027
+ eyes.position.y=frog?.156:ray?.069:.012
  if(chief){
   const circlet=casting(head,kind,'circlet',p=>crown(p,entry),.34)
   circlet.position.set(0,frog?.23:whale?.28:.295,.043)
@@ -103,7 +103,7 @@ export function monster(model:T.Group,id:Region,variant:number,tempo=1,tier?:Ret
   const watch=phase*2.1+t*1.46
   head.rotation.y=(kind==='owl'?.46:rock||swim||ray?.052:.146)*sin(watch)
   head.rotation.z=(rock||swim?.031:.078)*cos(watch-.23)-.093*hit
-  head.rotation.x=-.06+.043*sin(watch*1.37)+.18*tell-.21*hit+.057*settle
+  head.rotation.x=-.094+.043*sin(watch*1.37)+.18*tell-.21*hit+.057*settle
   const cycle=t*(drake?5.33:beat)+phase
   const flap=sin(cycle+.17*sin(cycle))*(1-.68*hit)
   const glide=ray?.21:insect?.45:drake?.248:kind==='owl'?.432:.538

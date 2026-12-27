@@ -18,7 +18,8 @@ export function speciesRig(model:T.Group,k:FieldSpecies,air:boolean){
  const tendril=k==='jelly'||k==='squid',ring=k==='orbit'
  const rough=tendril||shell||k==='comet'||k==='angler'?.49:.83
  casting(body,k,'hide',p=>trunk(p,m),rough).name='torso'
- const head=group(body,0,neck,ring?.107:k==='morel'?.081:len*.774)
+ const head=group(body,0,neck,ring?.107:k==='morel'?.182:len*.797)
+ head.scale.setScalar(k==='angler'||ring||shell?1.09:k==='morel'?1.18:1.255)
  head.name='monster-head'
  casting(head,k,'mask',p=>skull(p,m),rough)
  const gaze=casting(head,k,'eyes',p=>eyes(p,m),.26)
@@ -30,10 +31,10 @@ export function speciesRig(model:T.Group,k:FieldSpecies,air:boolean){
    if(air)return spread(p,m,s)
    if(shell){
     p.stroke(d,[[0,0,0,.066],[s*.177,-.048,.159,.058],[s*.181,.076,.358,.083]])
-    for(const j of sides)p.stroke(c,[[s*.181,.076,.327,.107],[s*(.187+j*.106),.092,.474,.079],[s*.181,.149,.637,.002]],ivory)
+    for(const j of sides)p.stroke(c,[[s*.181,.076,.327,.107],[s*(.187+j*.106),.092,.474,.073],[s*.181,.151,.612,.028]],ivory)
    }else if(k==='mantis'){
-    p.stroke(d,[[0,0,0,.061],[s*.217,-.119,.054,.052],[s*.26,.179,.278,.067],[s*.271,.394,.382,.038],[s*.259,.086,.443,.003]],a)
-    for(let j=0;j<4;j++)p.part('crystal',ivory,s*.263,.184+j*.047,.291+j*.021,.016,.088,.016,0,1.8)
+    p.stroke(d,[[0,0,0,.061],[s*.217,-.119,.054,.052],[s*.26,.179,.278,.067],[s*.271,.394,.382,.038],[s*.259,.149,.426,.021]],a)
+    for(let j=0;j<4;j++)p.part('crystal',ivory,s*.263,.184+j*.047,.291+j*.021,.016,.056,.016,0,1.8)
    }else{
     p.stroke(d,[[0,0,0,.074],[s*.171,-.112,0,.063],[s*.222,-.336,.149,.046]],c)
     p.part(k==='lunar'?'crystal':'claw',a,s*.222,-.311,.127,.091,.139,.104)
@@ -60,7 +61,7 @@ export function speciesRig(model:T.Group,k:FieldSpecies,air:boolean){
   body.position.set(.025*sin(t),y+(air?0:.028*sin(t)**2)+.041*hit,.046*tell-.121*hit)
   body.rotation.x=.033*cos(t)-.123*hit
   body.rotation.z=(air?.092:.039)*sin(phase*1.94)
-  head.rotation.set(-.052+.054*sin(3*time+phase),.159*sin(1.75*time+phase),0)
+  head.rotation.set(-.094+.054*sin(3*time+phase),.159*sin(1.75*time+phase),0)
   if(tail){
    tail.rotation.y=(k==='comet'?.53:.282)*sin(t-.42)
    tail.rotation.x=.105*cos(t-.891)

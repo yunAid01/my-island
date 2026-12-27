@@ -55,10 +55,10 @@ export function armour(p:Sculpture,[b,c,a,d,l]:Species,air:boolean){
   for(let j=0;j<(large?44:23);j++){
    const t=j*2.4,y=(j+.5)/(large?44:23),u=Math.sqrt(1-y*y),x=Math.sin(t)*u,z=Math.cos(t)*u
    if(z>.42&&y<.74)continue
-   const len=(large?.29:.187)+.048*Math.sin(4*j)
+   const len=(large?.214:.144)+.048*Math.sin(4*j)
    const col=fish?a:j%2?d:c
    p.stroke(col,[[x*r*.79,y*r*.643,z*r*.69-.125,.094],
-    [x*r,y*r*.84,z*r-.15,.084],[x*(r+len),y*(r*.89+len),z*(r+len)-.236,.001]],fish?ivory:j%3?a:0xe3cc7b,5)
+    [x*r,y*r*.84,z*r-.15,.099],[x*(r+len),y*(r*.89+len),z*(r+len)-.236,.02]],fish?ivory:j%3?a:0xe3cc7b,5)
   }
   if(b==='briar')for(const s of sides)for(let j=0;j<3;j++)vane(p,j?0x67824a:l,a,[.16*s,.381,-.057],[s*(.5-.057*j),.62+j*.073,-.14*j],.089)
   if(!fish)for(const s of sides)p.stroke(d,[[s*.179,.183,.22,.069],[s*.31,.421,.242,.058],[s*.37,.55,.24,.002]],a)
