@@ -60,7 +60,7 @@ test('new footprint detects placed decor and home crops without touching either 
  assert.deepEqual(s.freePlots,before.freePlots)
 })
 
-test('sea express bends northwest from the northern end of the platform, cabinet and planted corridor remain independent',async()=>{
+test('sea express continues north past the cliff then curves east at sea, cabinet and planted corridor remain independent',async()=>{
  const {expressRail:r,expressLine,expressWorld,expressCorridor,expressTree,expressApple}=await import('../src/world/homestead/west-express.ts')
  const {hillHamletFootprint}=await import('../src/world/residents/club/hill-hamlet.ts')
  const {trainLength,carLength}=await import('../src/render/city-train.ts')
@@ -71,10 +71,11 @@ test('sea express bends northwest from the northern end of the platform, cabinet
  assert.ok(r.lead-trainLength(3)*r.trainScale+(carLength/2+1.15)*r.trainScale>=-8.5)
  const path=expressLine.map(p=>expressWorld(westStation,p))
  assert.ok(path[1].z<path[0].z)
- const north=Math.min(...path.map(p=>p.z)),end=path.at(-1)
- assert.ok(north< -159&&end.z>north+22&&end.z< -126)
- assert.ok(path.every(p=>p.z<=westStation.z+8.5))
- assert.ok(path.slice(-30).every((p,i)=>p.z>path.at(i-31).z))
+ const start=path[0],bend=path.find(p=>p.x>start.x),end=path.at(-1)
+ assert.ok(bend&&bend.z<-153)
+ assert.ok(end.x>start.x+30&&end.z<-170)
+ assert.ok(path.every((p,i)=>!i||p.z<=path[i-1].z&&p.x>=path[i-1].x))
+ assert.ok(path.slice(-30).every((p,i)=>p.x>path.at(i-31).x&&p.z===end.z))
  assert.ok(!expressCorridor(-12,-2.78))
  const [x,z]=expressTree(-54,-112)
  assert.ok(!expressCorridor(westStation.z-z,x-westStation.x,2))
@@ -88,14 +89,13 @@ test('sea express bends northwest from the northern end of the platform, cabinet
   assert.ok(!wideBlocked(p.x,p.z)||walkingGround('home',0,p.x,p.z)===null)
   assert.ok(!hillHamletFootprint(p.x,p.z,2))
   assert.ok((railNear(p.x,p.z)?.d??99)>5)
-  if(b[1]<-22)assert.equal(walkingGround('home',0,p.x,p.z),null)
+  if(p.x>start.x)assert.equal(walkingGround('home',0,p.x,p.z),null)
  }
  assert.deepEqual(expressTree(...expressApple.from),expressApple.to)
  assert.equal(walkingGround('home',0,...expressApple.to),6.9)
  assert.ok(westStationReserved(...expressApple.to)&&westStationBlocked(...expressApple.to))
  assert.ok(!expressCorridor(westStation.z-expressApple.to[1],expressApple.to[0]-westStation.x,1.9))
  assert.ok(ocean>20)
- assert.ok(expressWorld(westStation,expressLine.at(-1)).x<-90)
  assert.ok(!westStationBlocked(westStationDoor.x,westStationDoor.z))
 })
 
@@ -105,6 +105,8 @@ test('the sea gate is at the rail endpoint, over water and large enough for the 
  const p=expressWorld(westStation,point)
  assert.equal(walkingGround('home',0,p.x,p.z),null)
  assert.deepEqual(expressLine.at(-1),point)
+ const {expressCorridor}=await import('../src/world/homestead/west-express.ts')
+ for(const side of [-1,1])assert.ok(expressCorridor(point[0]+side*g.plinthHalf,point[1]))
  const [a,b]=expressLine.slice(-2)
  assert.ok(Math.abs(Math.atan2(b[0]-a[0],b[1]-a[1])-yaw)<1e-8)
  const trainHalf=.82*r.trainScale
