@@ -41,7 +41,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,ar
 await mkdir('.local-only',{recursive:true})
 try{
  for(const [i,viewport] of [{width:1280,height:720},{width:390,height:844}].entries()){
-  const p=await browser.newPage({viewport});pages.push(p);p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error'&&/shader|WebGLProgram|GL_INVALID/.test(e.text()))errors.push(e.text())})
+  const p=await browser.newPage({viewport,hasTouch:!!i});pages.push(p);p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error'&&/shader|WebGLProgram|GL_INVALID/.test(e.text()))errors.push(e.text())})
   await p.setContent('<html><meta charset="utf-8"><style>body{margin:0;font:16px sans-serif}button{position:relative;margin:4px}canvas{position:absolute;inset:0}</style><body><button id="wave">인사</button><button id="hammer">뿅망치</button></body></html>');await p.addScriptTag({content:outputFiles[0].text});await p.evaluate(i=>window.setup(i),i)
  }
  let states=await Promise.all(pages.map(p=>p.evaluate(()=>window.advance({time:10}))))
@@ -62,5 +62,17 @@ try{
  assert.ok(states.every(s=>s.visual.every(v=>v.height===1)))
  await pages[1].locator('#hammerSetting').click();await next(14);await next(14.1);await pages[0].keyboard.press('KeyH');await next(14.25)
  assert.ok(states.every(s=>s.visual.every(v=>!v.mallet&&!v.stars)),'opt-out prevents swing and hit')
+ await pages[1].locator('#hammerSetting').click();await next(15);await next(15.1)
+ const touch=await pages[1].context().newCDPSession(pages[1])
+ const b=await pages[1].locator('#hammer').boundingBox()
+ const start=()=>touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+8,y:b.y+8}]})
+ await start();await next(16)
+ await touch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await next(16.1)
+ assert.equal(states[1].pose.action,'')
+ await start();await next(17.5)
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await next(17.51);await next(17.52)
+ assert.equal(states[1].pose.hammerPower,100)
+ await next(18.125);await next(18.13)
+ assert.ok(states.every(s=>s.visual[0].height<.25))
  assert.deepEqual(errors,[]);console.log('PASS two isolated real WebGL scenes, actual H input, public pose relay, shared swing, tumble, stars, recovery and consent opt-out')
 }finally{await browser.close()}

@@ -96,6 +96,9 @@ export function hammerControls(ctx:Controls){
   window.addEventListener('keyup',e=>{if(e.code==='KeyH')release()})
   window.addEventListener('blur',cancel)
   button.style.touchAction='none'
+  // Releasing hides this button. Suppress the synthetic tap on the control
+  // that takes its place, while leaving pointer and keyboard activation intact.
+  button.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
   button.oncontextmenu=e=>e.preventDefault()
  }
  button.onpointerdown=e=>{
