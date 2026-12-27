@@ -1,12 +1,13 @@
+import {clubSkin,clubSkinInk} from './palette.ts'
 import type {Build} from '../../folk-spec.ts'
 import {makePair,sandal} from '../visual/portrait-shoes.ts'
 import type {Mood,Pen,Sheet} from '../family/ink.ts'
 
 // The owner's revised individual drawing: broad soft head, asymmetric fringe,
 // peach cheeks and a plain forest-green summer outfit. Same animated rig.
-export const taeSkin=0xe1a575,taeHair=0x493928,taeGreen=0x32583b,taeShorts=0x293b2c
+export const taeSkin=clubSkin,taeHair=0x493928,taeGreen=0x32583b,taeShorts=0x293b2c
 export const taeBuild:Build={top:taeGreen,bottom:taeShorts,shoe:0xf3dfbc,style:'tee',legs:'shorts',pose:'free',girth:1,sleeve:taeGreen}
-export const taeSheet:Sheet={cx:1060,cy:563,k:.92,turn:.10,head:[1.02,1.02],skin:'#'+taeSkin.toString(16),tone:taeSkin}
+export const taeSheet:Sheet={cx:1060,cy:563,k:.92,turn:.10,head:[1.02,1.02],skin:clubSkinInk,tone:taeSkin}
 export const taeFringe=[[792,580],[839,580],[862,591],[878,520],[905,474],[940,450],[974,443],[995,462],[1004,510],[1018,548],[1051,568],[1084,570],[1119,557],[1154,551],[1185,557],[1215,552],[1249,548],[1290,532],[1338,545],[1360,535]] as const
 export const taeNape=[[104,.07],[122,-.13],[150,-.23],[180,-.25],[-150,-.23],[-124,-.12],[-104,.05]] as const
 export function taeFace(p:Pen,mood:Mood){
@@ -22,7 +23,7 @@ export function taeFace(p:Pen,mood:Mood){
   p.fill('M1138 584Q1154 585 1163 583Q1160 596 1148 593Z','#fffefa')
  }
  p.stroke('M1039 654Q1058 626 1078 646',9,ink)
- p.spot(903,671,22,15,-.24,'#cf785a');p.spot(1218,635,23,15,-.18,'#cf785a')
+ p.spot(903,671,22,15,-.24,'#f7ad73');p.spot(1218,635,23,15,-.18,'#f7ad73')
  if(mood==='talk'){
   const d='M972 693Q1017 713 1049 686Q1071 675 1094 687Q1138 681 1167 663Q1141 725 1081 731Q1016 735 972 693Z'
   p.fill(d,'#a95355');p.stroke(d,9,ink)
