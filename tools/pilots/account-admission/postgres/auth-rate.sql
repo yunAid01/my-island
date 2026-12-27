@@ -28,7 +28,7 @@ begin
  t:=clock_timestamp();
  if g.until_at<=t then
   g.until_at:=t+interval '5 minutes';g.attempts:=0;
-  delete from island_account_draft.login_buckets;
+  delete from island_account_draft.login_buckets where kind in ('account','client');
   update island_account_draft.login_gate set until_at=g.until_at,attempts=0 where singleton;
  end if;
  retry_seconds:=greatest(1,ceil(extract(epoch from g.until_at-t))::int);
