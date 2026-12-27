@@ -8,6 +8,7 @@ if(process.env.VERCEL_ENV==='preview'){
   execFileSync('npm',['run',suite],{stdio:'inherit',env})
  }
 }
+import {build} from 'esbuild'
 import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
@@ -43,10 +44,12 @@ if(process.env.VERCEL)await writeFile('private/game.br',compressIsland(privateBu
 await mkdir('dist',{recursive:true})
 // The admission screen must work before a private bundle has been issued.
 let page=await readFile('web/index.html','utf8')
-for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
+for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','campus.css','campus.html']){
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
+const clock=await build({entryPoints:['src/app/arrival-clock.ts'],write:false,bundle:true,minify:true,format:'iife'})
+page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
 const loader=await readFile('web/island-loader.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
