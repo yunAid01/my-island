@@ -227,7 +227,7 @@ export function neighborProps(rig:ReturnType<typeof neighborModel>,prop:string):
   }
   case 'snow':attach(head,snow);break
   case 'crown':
-   seoyoungCrown(group(head,0,0,.065)).parent!.name='accessory-crown'
+   attach(head,seoyoungCrown,0,0,.065)
    attach(leftHand,teddy,.026,-.053,.097)
    break
   case 'keys':
