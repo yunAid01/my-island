@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {firWindow} from './fir-window.ts'
 import {bulbGlass,firBough,softHalo,treeGrate} from './fir-model.ts'
 import * as T from 'three'
@@ -105,7 +106,7 @@ export function plazaFir(parent:T.Object3D){
  const hues=lights.map(p=>new T.Color(p.tint!)),colour=new T.Color()
  let last=-1
  return {
-  frame(camera:T.Camera,walker:T.Vector3|undefined,time:number,epochMs=Date.now()){
+  frame(camera:T.Camera,walker:T.Vector3|undefined,time:number,epochMs=islandNow()){
    root.visible=!walker||!firBlocksNursery(camera.getWorldPosition(camPos),walker)
    clearance.value=0
    if(!root.visible)return

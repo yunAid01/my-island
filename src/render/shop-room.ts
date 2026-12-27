@@ -1,3 +1,4 @@
+import {islandWeather} from '../island-time.ts'
 import * as T from 'three'
 import {nightfall} from '../world/sunlight.ts'
 import {joiner} from './house-kit.ts'
@@ -103,7 +104,7 @@ export function shopRoom(seed:number,look:RoomLook,x:number,z:number){
  // Windows follow the clock outside; the lamps take over after dark.
  const day=new T.Color(0xbfe6ef),dark=new T.Color(0x34457e)
  function light(epochMs:number){
-  const {night}=nightfall(epochMs)
+  const {night}=nightfall(epochMs,islandWeather())
   glass.color.copy(day).lerp(dark,night);sun.intensity=2.1-.65*night;fill.intensity=1.55-.35*night;lamp.intensity=9+17*night
  }
  return {scene,light}

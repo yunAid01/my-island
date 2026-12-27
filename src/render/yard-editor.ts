@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {seatNames} from './island-storage.ts'
 import * as T from 'three'
 import {recipes,canChange,checkPosition,type Placement} from '../world/yard.ts'
@@ -6,7 +7,6 @@ import type {YardBook} from './yard-book.ts'
 import {frameYard,yardView,type Draft} from './yard-view.ts'
 import {propPhoto} from './prop-photo.ts'
 import {brazierSlot,burning,changeFire} from '../world/hearth.ts'
-
 type Options={
  home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,
  people:()=>readonly {x:number,z:number}[],reset:()=>void,save:()=>boolean,visit:()=>void
@@ -75,7 +75,7 @@ export function yardEditor(ctx:Options){
  fire.onclick=e=>{
   if(fire.hidden||index!==brazierSlot||e.detail>1)return
   if(!book.canTend(owner)){update('저장 상태를 확인한 뒤 다시 열어 줘.');return}
-  const result=changeFire(ctx.stock(),yard(),book.fire(owner),!lit,Date.now())
+  const result=changeFire(ctx.stock(),yard(),book.fire(owner),!lit,islandNow())
   if(result.error){update(result.error);return}
   book.setFire(owner,result.until)
   update(ctx.save()?(result.until?'목재 1개로 불쏘시개를 만들어 불을 피웠어!':'불을 껐어.'):'이번 접속 동안만 유지돼.')
@@ -97,7 +97,7 @@ export function yardEditor(ctx:Options){
   put.hidden=index===brazierSlot&&same
   fire.hidden=!put.hidden
   if(!fire.hidden){
-   const now=Date.now(),until=book.fire(owner)
+   const now=islandNow(),until=book.fire(owner)
    lit=burning(until,now)
    fire.disabled=!lit&&stock.wood<1
    fireLabel(lit?Math.ceil((until-now)/1000):0)
@@ -178,7 +178,7 @@ export function yardEditor(ctx:Options){
  function draw(t:number){
   view.draw(t,panel.open?draft:undefined)
   if(panel.open&&!fire.hidden&&lit){
-   const left=Math.ceil((book.fire(owner)-Date.now())/1000)
+   const left=Math.ceil((book.fire(owner)-islandNow())/1000)
    if(left<=0)update('장작이 다 탔어. 목재 1개로 다시 피울 수 있어.')
    else if(left!==secondsLeft)fireLabel(left)
   }

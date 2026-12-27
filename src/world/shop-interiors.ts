@@ -1,6 +1,5 @@
 import {clothes} from './player-clothes.ts'
-import {gradeSizes,seasonClothes,seasonOf} from './season-clothes.ts'
-import {islandCalendar} from './life-calendar.js'
+import {gradeSizes,seasonClothes,clothingSeason} from './season-clothes.ts'
 import {furnishings} from './furniture.ts'
 import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
@@ -98,7 +97,7 @@ export function tailorRail(season:number){
 }
 const seasonal=new Map<number,Interior>()
 export function boutique(now=Date.now()):Interior{
- const season=seasonOf(islandCalendar(now)?.month??1)
+ const season=clothingSeason(now)
  let room=seasonal.get(season)
  if(!room){
   const {stands,...shop}=interiors.tailor
@@ -110,7 +109,7 @@ export function boutique(now=Date.now()):Interior{
  }
  return room
 }
-export const interior=(key:InteriorKey):Interior=>key==='tailor'?boutique():interiors[key]
+export const interior=(key:InteriorKey,now?:number):Interior=>key==='tailor'?boutique(now):interiors[key]
 export const entrance=(key:InteriorKey)=>({x:0,z:interiors[key].z-1.05})
 
 export const atDoor=(key:InteriorKey,x:number,z:number)=>Math.hypot(x,z-entrance(key).z)<1.1
@@ -128,9 +127,9 @@ export function stepInterior(key:InteriorKey,x:number,z:number,dx:number,dz:numb
  if(dz&&interiorClear(key,x,z+dz))return {x,z:z+dz}
  return {x,z}
 }
-export function nearestStand(key:InteriorKey,x:number,z:number):Stand|undefined{
+export function nearestStand(key:InteriorKey,x:number,z:number,now?:number):Stand|undefined{
  let best:Stand|undefined,least=1.05
- for(const s of interior(key).stands){
+ for(const s of interior(key,now).stands){
   if(!s.label)continue
   const far=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.w),Math.max(0,Math.abs(z-s.z)-s.d))
   if(far<least){least=far;best=s}

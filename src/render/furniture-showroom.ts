@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {furnitureModel} from './furniture.ts'
 import {cottageFloorMaterial} from './cottage-floor.ts'
@@ -7,7 +8,6 @@ import {showroomLook,showroomRunner,showroomShadows,showroomWindow,showroomWindo
 import {furnishings} from '../world/furniture.ts'
 import {showroomDisplay,showroomSlots} from '../world/furniture-showroom.ts'
 import {furnitureShopDay} from '../world/furniture-recommendations.ts'
-
 const oak=0xa36c47,cream=0xffedcc,green=0x38816f,trim=0x754b34,brass=0xe5c071
 const flat=new T.BoxGeometry()
 
@@ -53,7 +53,7 @@ export function furnitureShowroom(){
   }
   const window=group(base,s*2.66,1.92,-4.29)
   box(window,oak,0,0,0,2.22,1.35,.13)
-  const view=showroomWindow(s,Date.now())
+  const view=showroomWindow(s,islandNow())
   windows.push(view)
   // Separate from the batched trim because the scene outside changes with time.
   const pane=new T.Mesh(new T.PlaneGeometry(2.03,1.17),new T.MeshBasicMaterial({map:view.map}))
@@ -129,7 +129,7 @@ export function furnitureShowroom(){
   return {c,map,border}
  })
  let display:number[]=[],day=NaN,lighting=''
- function refresh(now=Date.now()){
+ function refresh(now=islandNow()){
   const look=showroomLook(now),key=look.phase+String(look.winter)
   if(lighting!==key){
    lighting=key;windows.forEach(w=>w.update(now))

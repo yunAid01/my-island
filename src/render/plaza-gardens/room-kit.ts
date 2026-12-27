@@ -1,3 +1,4 @@
+import {islandWeather} from '../../island-time.ts'
 import * as T from 'three'
 import {nightfall} from '../../world/sunlight.ts'
 import type {Joiner} from '../house-kit.ts'
@@ -13,7 +14,7 @@ export function daylight(scene:T.Scene,x:number,z:number,sky:number,ground:numbe
  const lamps:T.PointLight[]=[],base:number[]=[]
  return {
   lamp(color:number,power:number,far:number,px:number,py:number,pz:number){const l=new T.PointLight(color,power,far,1.5);l.position.set(px,py,pz);scene.add(l);lamps.push(l);base.push(power)},
-  light(now:number){const {night}=nightfall(now);sun.intensity=2.15-.95*night;fill.intensity=1.6-.5*night;lamps.forEach((l,i)=>{l.intensity=base[i]!*(1+.9*night)})}
+  light(now:number){const {night}=nightfall(now,islandWeather());sun.intensity=2.15-.95*night;fill.intensity=1.6-.5*night;lamps.forEach((l,i)=>{l.intensity=base[i]!*(1+.9*night)})}
  }
 }
 // A bed with rounded stones or boards round it, filled to `high`.

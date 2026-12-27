@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {exitRunner} from './exit-runner.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
@@ -30,7 +31,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   if(!actor||!key)return
   const room=interior(key),p=actor.position
   leaving=atDoor(key,p.x,p.z)
-  near=leaving?undefined:nearestStand(key,p.x,p.z)
+  near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
   useButton.hidden=!!snack
   const label='Space · '+(near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
@@ -95,7 +96,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  }
  function draw(renderer:T.WebGLRenderer,time=clock){
   if(!key)return
-  const place=scenes.get(key)!,canvas=renderer.domElement,now=Date.now()
+  const place=scenes.get(key)!,canvas=renderer.domElement,now=islandNow()
   if(Math.floor(now/5000)!==lit){lit=Math.floor(now/5000);place.light(now)}
   place.tick?.(time,actor?.position)
   frameCamera(Math.max(.42,canvas.clientWidth/Math.max(1,canvas.clientHeight)))

@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
 import {change,listings,price} from '../world/stock-market.ts'
@@ -67,5 +68,5 @@ export function tradingFloor(scene:T.Scene,root:T.Group,k:Joiner){
  const {x,z}=interior('exchange');wallSign(root,'꾸익 거래소',3,.5,0,3.78,-z+.22,['#fff6df','#e8b14a','#1f6a58'])
  const rain=drift(sparkle,new T.CylinderGeometry(1,1,.22,14).rotateX(Math.PI/2),new T.MeshStandardMaterial({color:gold,emissive:0x8a5a10,emissiveIntensity:.5,metalness:.35,roughness:.35}),24,(o,i,t)=>{const u=(t*.11+i*.137)%1,a=i*2.4;o.position.set(b.x+1.2*Math.cos(a),3.9-3.1*u,b.z+1.1*Math.sin(a));o.rotation.set(t*2+i,t*3+i*2,0);o.scale.setScalar(.09*Math.min(1,8*(1-u)))})
  for(const [px,pz,c] of [[0,3.4,0xffdf9a],[-x+2.2,0,0xffb8a0],[x-2.2,0,0xa8d4ff]] as const){const l=new T.PointLight(c,9,8,1.6);l.position.set(px,3.2,pz);scene.add(l)}
- return (t:number)=>{const now=Date.now();up(now);down(now);ribbon(now,t);rain(t)}
+ return (t:number)=>{const now=islandNow();up(now);down(now);ribbon(now,t);rain(t)}
 }

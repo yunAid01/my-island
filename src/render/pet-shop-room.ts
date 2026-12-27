@@ -1,8 +1,9 @@
+import {islandNow} from '../island-time.ts'
 import {roomStaff} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior} from '../world/shop-interiors.ts'
 import {petClothes} from '../world/pet-clothes.ts'
-import {seasonOf} from '../world/season-clothes.ts'
+import {clothingSeason} from '../world/season-clothes.ts'
 import {group} from './toys.ts'
 import {joiner} from './house-kit.ts'
 import {shopRoom,priceCards,wallSign,type RoomLook} from './shop-room.ts'
@@ -14,9 +15,12 @@ const rose=0xd9628a,blush=0xf7c9d4,cream=0xfff6e6,gold=0xe8b14a,wood=0xa9714f,mi
 const look:RoomLook={floor:'tile',floorColors:[0xfdeee2,0xf8d9d9],wall:0xfff1e6,stripe:0xfbe0dd,panel:0xe59aae,trim:0xfff8ec,rug:[cream,rose,blush],back:0x8c4a60,windows:[-3.9,3.9]}
 export const petFare=(n:number)=>{const o=petClothes[n]!;return o.ruby?'루비 '+o.ruby+'개':[o.miles?o.miles.toLocaleString('ko')+'마일':'',o.stock.some(Boolean)?'재료':''].filter(Boolean).join(' + ')}
 // Five of the season's sets, plain to fine, change with the calendar.
-export const windowSets=(now:number)=>[1,3,5,8,9].map(n=>seasonOf(new Date(now).getMonth())*10+n)
+export const windowSets=(now:number)=>{
+ const first=clothingSeason(now)*10
+ return [1,3,5,8,9].map(n=>first+n)
+}
 const models=['boksul','tiger','curl','wawa','dragon'] as const
-export function petShopRoom(now=Date.now()):ShopScene{
+export function petShopRoom(now=islandNow()):ShopScene{
  const {x,z,stands}=interior('pets'),{scene,light}=shopRoom(311,look,x,z),root=group(scene),k=joiner(177)
  const bar=stands.find(s=>s.id==='keeper')!,front=-2.05,top=counter(k,bar.x,front,1.1,rose,cream)
  till(k,.68,top,front-.42,0x7fb8a8)

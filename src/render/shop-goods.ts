@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {roomStaff,type StaffJob} from './staff/work-motions.ts'
 import * as T from 'three'
 import {interior,type CoreShop,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
@@ -50,8 +51,9 @@ export const sack=(k:Kit,c:number,x:number,y:number,z:number,s=1)=>{
 }
 const cost=(s:Stand)=>s.cost===undefined?'직접 만들기':s.cost?s.cost.toLocaleString('ko')+'마일':'무료'
 function cards(root:T.Object3D,key:InteriorKey,skip:readonly string[]=['keeper'],y=.05){
- priceCards(root,interior(key).stands.filter(s=>s.label&&!skip.includes(s.id)).map(s=>{
-  const side=Math.abs(s.x)>interior(key).x-1.5&&key==='tailor'?-Math.sign(s.x):0
+ const room=interior(key,islandNow())
+ priceCards(root,room.stands.filter(s=>s.label&&!skip.includes(s.id)).map(s=>{
+  const side=Math.abs(s.x)>room.x-1.5&&key==='tailor'?-Math.sign(s.x):0
   return {text:s.label!.replace(/ (보기|사기)$/,''),cost:cost(s)+(key==='tailor'&&s.cost&&clothes[Number(s.id)]?.wood?'+재료':''),x:s.x+side*(s.w+.2),y,z:s.z+(side?.1:s.d+.2),ry:side*Math.PI/5}
  }))
 }
@@ -138,7 +140,7 @@ function tailor():ShopScene{
  for(let i=0;i<3;i++)k.box([0xf2b8b6,0xfff2e4,0x8fbfb0][i]!,.62,top+.04+i*.065,-2.72,.42,.06,.3)
  for(const y of [1.55,2.15]){shelfOn(k,0,y,-z,2.5,0xc98d62);for(let i=0;i<9;i++)k.pole([0xe58f8f,0xf4cf86,0x86b9ae,0x9aa5d8,0xf7e5cf][(i+(y>2?2:0))%5]!,-1.05+i*.26,y+.15,-z+.2,.115,.3,{rx:Math.PI/2})}
  const post=new T.LatheGeometry([[0,0],[.27,0],[.25,.05],[.07,.09],[.035,.14],[.035,.4],[0,.4]].map(([r,h])=>new T.Vector2(r!,h!)),16)
- const {stands}=interior('tailor')
+ const {stands}=interior('tailor',islandNow())
  for(const s of stands)if(s.id!=='keeper'){
   const lift=s===stands.at(-1)?.26:0
   if(lift){const plinth=new T.CylinderGeometry(.62,.68,.26,28);k.put(plinth,0xfff2e4,s.x,.13,s.z,undefined,.01);plinth.dispose()}

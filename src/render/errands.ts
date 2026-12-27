@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
 import {defeat} from '../world/monster-book.ts'
 import {fieldPower} from '../world/workbench.ts'
@@ -49,7 +50,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    key=current;swing=-10;contact?.cancel()
    if(chat.open())chat.close()
    overheardAt.clear()
-   if(id!=='home')tellNews({kind:'travel',island:names[ids.indexOf(id)]!})
+   if(id!=='home')tellNews({kind:'travel',island:names[ids.indexOf(id)]!},islandNow())
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
    for(const d of drops)scene.remove(d.model)
@@ -114,7 +115,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    braceMonster(npc.model)
    if(health.hit(fieldPower(s,tool))>0)return
    const added=record(id,npc.fieldSlot!)
-   tellNews({kind:'monster'})
+   tellNews({kind:'monster'},islandNow())
    // Reserve the defeated target immediately, let it finish the same
    // contact animation, and keep the original respawn and loot timers.
    hidden.set(npc.model,t+50)
@@ -133,5 +134,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice((added?'도감 등록 · '+npc.name+'! ':'')+'가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'});else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'});book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'},islandNow());else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'},islandNow());book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }

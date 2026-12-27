@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
 import {availability,recipes} from '../../world/workbench.ts'
@@ -77,7 +78,7 @@ export function renderWorkshopPanel(input:PanelInput){
  }
  function content(){
   if(page===freePage)return freeContent()
-  if(page===grovePage)return orchardPage(s,treeKind,Date.now())
+  if(page===grovePage)return orchardPage(s,treeKind,islandNow())
   if(page===meadowPage)return personalHint+meadowPanel(s,cell,seed,farmTime(),button)
   if(page===bench)return '<p><b>제작대</b> · 목재와 마일로 도구를 만들어요.<br>강화한 검과 창은 야외 공격력 +1, 던전에서는 기본 공격력이에요.</p>'+
    recipes.map(plan=>{
@@ -98,7 +99,7 @@ export function renderWorkshopPanel(input:PanelInput){
       tree?button('away-chop','가까운 나무로 걸어가서 베기'):'숲의 나무들이 다시 자라고 있어.')
    }
    const target=nearest()
-   const left=remaining(Math.min(...s.cut)-Date.now())
+   const left=remaining(Math.min(...s.cut)-islandNow())
    return '<div><span>서쪽 들판<br><small>사과 · 귤 · 복숭아</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
     '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라. 다른 섬에서도 도끼를 누르면 그 섬의 원목을 얻을 수 있어!</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')

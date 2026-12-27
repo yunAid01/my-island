@@ -2,7 +2,8 @@ import {pickPortrait} from './app/input/pick-portrait.ts'
 import {islandGames} from './app/motion/island-games.ts'
 import {duskLevel} from './render/window-glow.ts'
 import {lifeCalendar} from './render/life-calendar.ts'
-import {snowfall,rainfall} from './render/snowfall.ts'
+import {outdoorWeather} from './render/outdoor-weather.ts'
+import {islandNow,islandSky} from './island-time.ts'
 import {graphicsQuality} from './render/graphics-quality.ts'
 import {onHarvest} from './render/harvest-events.ts'
 import {streetLamp} from './render/street-light.ts'
@@ -113,7 +114,7 @@ import {wearPetClothes} from './world/pet-looks.ts';import {siruOwner} from './w
 import {petMirror} from './render/pet-mirror.ts'
 import {contactShade} from './render/daylight.ts'
 import {community} from './render/community.ts'
-import {weatherClock,rainStrength} from './world/island-weather.ts'
+import {weatherClock} from './world/island-weather.ts'
 import {phenomenon,settle} from './world/community.ts'
 import {life} from './render/life.ts'
 import {pier} from './render/pier.ts'
@@ -234,8 +235,7 @@ function score(){
 }
 el('again').onclick=()=>{bag.clear();saveGifts();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
-const {points:flakes,tick:tickSnowfall}=snowfall(scene)
-const {tick:tickRainfall}=rainfall(scene)
+const weather=outdoorWeather(scene)
 const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
@@ -347,7 +347,7 @@ const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
 const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
-const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.current(active,id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:()=>garden?.now()??Date.now(),notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
+const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.current(active,id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:islandNow,notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
@@ -362,7 +362,7 @@ const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>playe
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
 el('openPost').onclick=mailbox.show
 const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>hairs.look(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
-const calendar=lifeCalendar({home:studio.state,now:()=>garden?.now()??Date.now(),canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
+const calendar=lifeCalendar({home:studio.state,now:islandNow,canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
 const localMap=isleMap({hidden:r=>games.hiding(r),calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
 el('openIsleMap').onclick=()=>localMap.show()
@@ -382,7 +382,7 @@ let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
 const tables=fairTable(live?role:null,token)
-const fair=themePark({petVisitors:()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId),online:!!live,now:()=>garden?.now()??Date.now(),openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
+const fair=themePark({petVisitors:()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId),online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
 const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next=>hairs.cut(active,next)},sellReturn:go=>fares.offer('city','home',()=>{fares.collect('city','home');go()}),petVisitors:()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId),role:()=>live?role:active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
@@ -486,8 +486,8 @@ function frame(){
  quality.frame(performance.now(),!document.hidden&&!dialogOpen&&!localMap.opened()&&!tour.trip.busy())
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime
  const elapsed=t-previous;previous=t
- const wallTime=live?(garden?.now()??Date.now()):Date.now()
- const sharedSeconds=islandSeconds(t,live?wallTime:undefined)
+ const wallTime=islandNow()
+ const sharedSeconds=islandSeconds(t,wallTime)
  games.tick(wallTime,tour.trip.where()==='home'&&!tour.trip.busy()&&!tour.visible()&&!city.open()&&!fair.open()&&!boats.inside()&&!gearShop.inside()&&!room.inside()&&!residents.cottage.inside())
  // Bound shader uniforms for float precision, keeping every island in sync.
  worldTime=sharedSeconds%weatherClock
@@ -525,7 +525,6 @@ function frame(){
   showroom.tick(t,me.position,studio.state(),rides.current(),rides.preview())
  }
  if(home.visible&&tour.visible())neighbors(sharedSeconds)
- flakes.visible=home.visible&&!tour.trip.busy()&&!tour.visible()
  const task=studio.tick(t)
  const sailing=tour.trip.tick(elapsed,t)
  light.update(tour.lightRegion(),studio.yard.open()?studio.yard.focus:studio.decor.open()?studio.decor.focus:me.position,
@@ -584,7 +583,7 @@ function frame(){
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
  away.update(sailing||tour.visible()?'home':id,tour.trip.seed(),t,farmAction(task.action)?task.dt:Infinity)
- if(angler.screen(renderer,t,players[active],{night:duskLevel.value,rain:rainStrength(tour.trip.where(),worldTime)})||away.draw(renderer,t))return
+ if(angler.screen(renderer,t,players[active],{night:duskLevel.value,rain:islandSky().rain})||away.draw(renderer,t))return
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()
   return
@@ -653,8 +652,7 @@ function frame(){
  extraFollowers.walk(p,live?.others()??[],id,tour.trip.seed(),dt,t,floor,riding(),tubes.afloat(active),sharedSeconds);school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!riding()&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
  if(id==='home')giftHunt(gifts,t,p.position,i=>{bag.add(i);saveGifts();score();greet();notice(giftNews(bag.size,places.length))})
- if(flakes.visible)tickSnowfall(t,p.position.x,p.position.z)
- tickRainfall(t,p.position.x,p.position.z,sailing||tour.visible()?0:rainStrength(id,worldTime))
+ weather(p.position.x,p.position.z,!sailing&&!tour.visible()&&id!=='moon'&&id!=='deep',p.position.y)
  const trick=tricks.view(t)
  if(trick?.peak)gameEl.dataset.trick=trick.kind
  else if(gameEl.dataset.trick)delete gameEl.dataset.trick
@@ -675,7 +673,7 @@ function frame(){
  })
 }
 islandHud()
-void import('./app/island-audio.ts').then(m=>m.islandAudio({now:Date.now,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy()||boats.inside(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
+void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy()||boats.inside(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
 score()
 notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')

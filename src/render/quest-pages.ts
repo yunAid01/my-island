@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {menuPhoto} from './menu-photo.ts'
 import type {questProgress} from '../world/hourly-quests.ts'
 import {residentName} from '../world/community.ts'
@@ -67,7 +68,7 @@ export function questPages(){
   visit.hidden=!residents||!residents.getClientRects().length||getComputedStyle(residents).visibility!=='visible'
   let last='',ordered:Entries=[]
   function paint(){
-   const now=Date.now(),list=read(now)
+   const now=islandNow(),list=read(now)
    if(!list){panel.close();return}
    const key=JSON.stringify(list)
    if(key===last){

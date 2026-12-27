@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {islandWeather,islandSky} from '../island-time.ts'
 import {nightfall} from '../world/sunlight.ts'
 import type {SunTone} from '../world/sunlight.ts'
 
@@ -18,12 +19,15 @@ const mixed=new T.Color()
 const blend=(a:number,b:number,k:number,out:T.Color)=>out.setHex(a).lerp(mixed.setHex(b),k)
 export type NightGrade={hour:number,night:number,zenith:T.Color,haze:T.Color,cloud:T.Color,sun:T.Color,sunI:number,sky:T.Color,ground:T.Color,skyI:number,sunDir:T.Vector3,moonDir:T.Vector3}
 export function nightGrade(epochMs:number,out?:NightGrade):NightGrade{
- const {hour,night,from,to,mix}=nightfall(epochMs),a=palettes[from],b=palettes[to]
+ const {hour,night,from,to,mix}=nightfall(epochMs,islandWeather()),a=palettes[from],b=palettes[to]
  const g=out??{hour,night,zenith:new T.Color(),haze:new T.Color(),cloud:new T.Color(),sun:new T.Color(),sunI:1,sky:new T.Color(),ground:new T.Color(),skyI:1,sunDir:new T.Vector3(),moonDir:new T.Vector3()}
  g.hour=hour;g.night=night
  for(const k of ['zenith','haze','cloud','sun','sky','ground'] as const)blend(a[k],b[k],mix,g[k])
  g.sunI=a.sunI+(b.sunI-a.sunI)*mix;g.skyI=a.skyI+(b.skyI-a.skyI)*mix
- // The sun rises in the east (+x) at 6 and sets in the west at 18; the moon
+ const {cloud,haze}=islandSky()
+ g.sunI*=1-.38*cloud
+ g.zenith.lerp(g.haze,haze)
+ // The sun rises in the east and sets in the west; the moon
  // keeps a high southern arc through the night so the key light never drops.
  const angle=(hour-12)*Math.PI/12
  g.sunDir.set(-Math.sin(angle),Math.cos(angle)*.9+.08,.45).normalize()

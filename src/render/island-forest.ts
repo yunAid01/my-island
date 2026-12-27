@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
 import {treeRadius,stumpRadius} from '../world/tree-footprint.ts'
@@ -12,7 +13,6 @@ import {treeFall} from './settlement-view.ts'
 import {coconut,pickCoconuts} from '../world/fruit-picking.ts'
 import type {SharedResources} from './resource-sync.ts'
 import {logBook} from '../world/forage.ts'
-
 function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
  const root=new T.Group()
  root.name='island-forest'
@@ -88,7 +88,7 @@ export function islandForest(parent:T.Group,active:()=>number){
  }
  function tick(age:number){
   if(!draw)return
-  const now=Date.now(),current=zone+'.'+active()
+  const now=islandNow(),current=zone+'.'+active()
   if(current!==key){
    key=current;index=-1;load(now);nextGrowth=0
   }else if(shared&&shared.revision()!==sharedRevision)nextGrowth=0
@@ -114,7 +114,7 @@ export function islandForest(parent:T.Group,active:()=>number){
   tick(Infinity)
  }
  function nearest(x:number,z:number,range:number){
-  const now=Date.now()
+  const now=islandNow()
   let target:IslandTree|undefined,best=range*range
   trees.forEach((p,i)=>{
    const d=(p.x-x)**2+(p.z-z)**2
@@ -124,10 +124,10 @@ export function islandForest(parent:T.Group,active:()=>number){
  }
  function fruit(tree:IslandTree){
   const i=trees.indexOf(tree)
-  return tree.kind!=='palm'||i<0?undefined:Math.max(0,rests[i]!-Date.now())
+  return tree.kind!=='palm'||i<0?undefined:Math.max(0,rests[i]!-islandNow())
  }
  function pick(tree:IslandTree,home:Settlement){
-  const i=trees.indexOf(tree),now=Date.now()
+  const i=trees.indexOf(tree),now=islandNow()
   if(!island||tree.kind!=='palm'||i<0||key!==zone+'.'+active())return
   load(now);if(shared&&island)cuts=shared.cuts(island,seed,trees.length)
   if(cuts[i]!>now||!pickCoconuts(home,rests,i,now)){nextGrowth=0;return}
@@ -138,7 +138,7 @@ export function islandForest(parent:T.Group,active:()=>number){
   return '코코넛 '+coconut.count+'개를 따서 팔았어 · +'+coconut.miles+'마일'
  }
  function chop(tree:IslandTree,home:Settlement){
-  const i=trees.indexOf(tree),now=Date.now()
+  const i=trees.indexOf(tree),now=islandNow()
   if(shared||!island||i<0||key!==zone+'.'+active())return
   load(now)
   if(!chopTree(home,cuts,i,now,island)){nextGrowth=0;return}

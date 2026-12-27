@@ -1,3 +1,5 @@
+import {sunlight} from '../world/sunlight.ts'
+import {islandNow,islandWeather} from '../island-time.ts'
 import * as T from 'three'
 import {indoorPlay} from './indoor-play.ts'
 import {muteRoom,roomSound} from './room-sound.ts'
@@ -30,7 +32,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
  const outside=new T.Vector3(),hud=document.getElementById('game')!,button=document.getElementById('use')!
- let pieces:RoomPiece[]=[],desk=1,level=0,offset=0,starry=false
+ let pieces:RoomPiece[]=[],desk=1,level=0,starry=false
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
  const play=indoorPlay(notice,undefined,()=>night())
@@ -65,11 +67,11 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let home=0,opened=false,page=0
  let snack:Snack|undefined,previousYaw=0
  const tray=snackTray(hud,taste,reset)
- const hour=()=>new Date(Date.now()+offset).getHours()
- const night=()=>roomPhase(hour())==='night'
- // The showroom paints Korean time; shift it so the view matches this room's clock.
- const outlookTime=()=>{const now=Date.now()+offset;return now-(new Date(now).getTimezoneOffset()+540)*60000}
- let views:[ReturnType<typeof showroomWindow>,ReturnType<typeof showroomWindow>]|undefined,litHour=-1
+ const hour=()=>new Date(islandNow()+9*3600000).getUTCHours()
+ const phase=()=>roomPhase(sunlight(islandNow(),islandWeather()).hour)
+ const night=()=>phase()==='night'
+
+ let views:[ReturnType<typeof showroomWindow>,ReturnType<typeof showroomWindow>]|undefined,litMinute=-1
  function taste(kind:SnackKind){
   if(!actor||editor.editing()||act.busy()||play.seated()||snack)return false
   previousYaw=actor.rotation.y
@@ -115,7 +117,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   if(action&&button.textContent!=='Space · '+action)button.textContent='Space · '+action
   if(hint.textContent!==text)hint.textContent=text
   const label=play.secondLabel()??(play.seated()||piece?'':opened?'소품 바꾸기':kind==='books'?
-   (page===pages.length-1?'처음부터':'다음 쪽'):kind==='bed'?(act.sleeping()?(night()?'아침까지 자기':'저녁까지 낮잠'):''):
+   (page===pages.length-1?'처음부터':'다음 쪽'):kind==='bed'?(act.sleeping()?'푹 쉬고 일어나기':''):
    near==='fire'?(starry?'별빛 끄기':'별빛 켜기'):'')
   extra.hidden=!label
   if(label&&extra.textContent!==label)extra.textContent=label
@@ -123,10 +125,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  extra.onclick=()=>{
   if(play.seated())play.secondary()
   else if(act.sleeping()){
-   const wake=night()?8:20,next=new Date(Date.now()+offset)
-   if(next.getHours()>=wake)next.setDate(next.getDate()+1)
-   next.setHours(wake,0,0,0);offset=next.getTime()-Date.now()
-   notice(wake===8?'아침 햇살에 눈을 떴어.':'푹 쉬었더니 방에 저녁이 찾아왔어.')
+   notice('푹 쉬고 일어났어.')
    act.stop();roomSound([392,494,587,784])
   }else if(target()==='fire'){starry=!starry;roomSound([659,784,988])}
   else if(opened)editor.cabinet()
@@ -169,11 +168,11 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const key=index?4+index:level
   layout=layouts.get(key)??roomLayout(housePlan(level,index))
   if(!layouts.has(key)){
-   views??=[showroomWindow(-1,outlookTime()),showroomWindow(1,outlookTime())]
+   views??=[showroomWindow(-1,islandNow()),showroomWindow(1,islandNow())]
    layout.light.view([views[0].map,views[1].map])
   }
   layouts.set(key,layout)
-  litHour=-1
+  litMinute=-1
   width=0;opened=false;starry=false;until=0
   room.add(layout.root,actor)
   if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,guest?.owner??seatRole(home))
@@ -241,10 +240,11 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   const dark=!editing&&(night()||starry)
   lights(dark,dt)
   layout.paint.dark(dark);pools()
-  if(litHour!==hour()){
-   litHour=hour()
-   for(const view of views!)view.update(outlookTime())
-   layout.light.phase(roomPhase(litHour))
+  const minute=Math.floor(islandNow()/60000)
+  if(litMinute!==minute){
+   litMinute=minute
+   for(const view of views!)view.update(islandNow())
+   layout.light.phase(phase())
   }
   if(editing||document.querySelector('dialog[open]'))return 0
   const p=actor!.position

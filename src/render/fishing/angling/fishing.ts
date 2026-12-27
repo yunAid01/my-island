@@ -1,3 +1,4 @@
+import {islandNow} from '../../../island-time.ts'
 import {catchSize} from "../../../world/fishing/catalog/fish-guide.ts"
 import {fishPrice} from '../../../world/fishing/market/fish-sale.ts'
 import {castShortcut} from '../../../world/fishing/gear/cast-quick.ts'
@@ -98,7 +99,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   challenge=null;candidate=undefined;struck=-1;overlay.hide()
   cast=null;result=hit?'caught':'miss';end=now+(hit?catchSeconds:missSeconds)+clearing
   if(!hit){el('hookHint').textContent='';return}
-  const hour=(new Date().getUTCHours()+9)%24
+  const hour=(new Date(islandNow()).getUTCHours()+9)%24
   const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait,net?'basic':castGear.rodId,net?'net':(spot?.kind as FishingWater??'any'))!
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
@@ -117,19 +118,19 @@ export function fishing(scene:T.Scene,ctx:Context){
  function findBug(i:number){
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아와서 곤충을 찾아보자.');return}
   const spot=insects[i]
-  if(!spot||bugAway(ctx.inventory(),i,Date.now())){ctx.notice('이곳에는 잠시 뒤에 다시 나타나.');return}
+  if(!spot||bugAway(ctx.inventory(),i,islandNow())){ctx.notice('이곳에는 잠시 뒤에 다시 나타나.');return}
   ctx.holdNet()
   ctx.walk(spot.x,spot.z+1.6,()=>{
    player().rotation.y=Math.PI
    ctx.notice('곤충이 날아다녀! 뜰채로 곤충 잡기를 눌러 봐.')
   })
  }
- const nearbyBug=()=>ctx.region()==='home'&&!shallows()?nearBug(ctx.inventory(),player().position,ctx.worldTime(),Date.now()):undefined
+ const nearbyBug=()=>ctx.region()==='home'&&!shallows()?nearBug(ctx.inventory(),player().position,ctx.worldTime(),islandNow()):undefined
  function sweep(){
   if(busy()||log.open())return
   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
   const bug=nearbyBug(),home=ctx.inventory(),actor=player(),p=actor.position
-  if(!bug||!catchBug(home,bug.i,p,ctx.worldTime(),Date.now())){ctx.notice('곤충 가까이에서 다시 시도해 봐.');return}
+  if(!bug||!catchBug(home,bug.i,p,ctx.worldTime(),islandNow())){ctx.notice('곤충 가까이에서 다시 시도해 봐.');return}
   ctx.reset()
   const dx=bug.x-p.x,dz=bug.z-p.z
   spot={kind:'insect',distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz)}
@@ -186,7 +187,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   }
   if(cast){
    if(cast.strike(now)!=='caught'){finish(false);return}
-   const hour=(new Date().getUTCHours()+9)%24
+   const hour=(new Date(islandNow()).getUTCHours()+9)%24
    candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any')!
    challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision,fishRequirement(candidate.name)?.rod==='comet');onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
    return
@@ -254,7 +255,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   else if(cast?.phase(t)==='miss')finish(false)
   const actor=player(),p=actor.position
   building.visible=ctx.region()==='home'
-  if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),Date.now())
+  if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),islandNow())
   const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y)
   nearWater=!!target
   let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'

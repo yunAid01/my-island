@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {islandStorage} from './island-storage.ts'
 import type {Profile} from './profile.ts'
 import {validPost,type Post} from '../world/post.js'
@@ -59,7 +60,7 @@ export function postStore(profile:Profile|null,active:()=>number,token:string){
   const owner=role(),p=structuredClone(own(owner))
   const retry=p.letters.find(l=>l.id===queuedId&&l.text===text.trim())
   if(!retry&&p.letters.length>=20)return '보낸 편지가 20통이야. 내 우체통에서 지난 편지를 하나 지워 줘.'
-  const letter=retry??{id:owner+'-'+crypto.randomUUID(),time:Date.now(),text:text.trim()}
+  const letter=retry??{id:owner+'-'+crypto.randomUUID(),time:islandNow(),text:text.trim()}
   if(!retry)p.letters.push(letter)
   if(online)queuedId=letter.id
   const err=await write(owner,p)

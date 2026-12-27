@@ -1,9 +1,9 @@
+import {islandNow} from '../island-time.ts'
 import {forgeMenu} from './forge-menu.ts'
 import {chosenRare} from '../world/rare-weapons.ts'
 import {forgeSite,forgeBlocked,nearForge,type ForgeSite} from '../world/forge-site.ts'
 import {gateMenu} from './gate-menu.ts'
 import type {Level} from '../world/attack-marks.ts'
-
 import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
 import {seatNames} from './island-storage.ts'
 import {ground} from '../world/journey.ts'
@@ -337,7 +337,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
    gift.hidden=false
    text(gift,data.crop+' '+s.stock+'개 · 하나 선물하기 +'+retreatRewards.gift)
   }
-  const now=Date.now(),step=retreatStage(s,id,now)
+  const now=islandNow(),step=retreatStage(s,id,now)
   if(step==='growing')return {label:data.crop+' · '+Math.ceil((s.watered+data.seconds*1000-now)/1000)+'초 후 수확',run:()=>ctx.notice('잘 자라고 있어요!')}
   return {label:data.crop+({empty:' 심기',seed:' 물 주기',ripe:' 수확하기'})[step],
    run:()=>farm(step==='empty'?'plant':step==='seed'?'water':'harvest')}
@@ -363,7 +363,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
     view=retreatScenery(ctx.scene,region,seed)
    }
    smithy.tick(t)
-   view.tick(t,prior??store.state(region),Date.now(),!!battle,ctx.player().position,smithy.working())
+   view.tick(t,prior??store.state(region),islandNow(),!!battle,ctx.player().position,smithy.working())
   },
   draw(renderer:WebGLRenderer,t:number){
    if(smithy.active()){

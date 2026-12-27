@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {islandStorage} from '../render/island-storage.ts'
 import {emptyGifts,giftCommand,validGifts,type BarrelKind,type GiftCommand,type GiftReply,type Gifts,type Spot} from '../world/gifts/gift-store.js'
 import {giftLog,packGift,receiveGifts,settleGift} from '../world/gifts/gift-bag.ts'
@@ -19,7 +20,7 @@ export function giftPost(host:GiftHost){
  function local(command:GiftCommand):GiftReply{
   let store:Gifts=emptyGifts()
   try{const old=JSON.parse(islandStorage.getItem(cache)??'null');if(validGifts(old))store=old}catch{ /* start empty */ }
-  const {write,result}=giftCommand(store,host.seat(),command,Date.now())
+  const {write,result}=giftCommand(store,host.seat(),command,islandNow())
   if(write)islandStorage.setItem(cache,JSON.stringify(store))
   return result
  }

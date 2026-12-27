@@ -1,3 +1,4 @@
+import {islandNow} from '../island-time.ts'
 import {unlocked} from '../world/monster-book.ts'
 import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {insects,bugAway} from '../world/insects.ts'
@@ -42,7 +43,7 @@ export function guideLinks(s:Settlement,hall:boolean,open:()=>void,role:number){
 }
 type Actions={find:(i:number)=>void,donate:(i:number)=>void,back:()=>void}
 export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actions,readOnly=false){
- const now=Date.now()
+ const now=islandNow()
  const back=bugLink(s,hall,actions.back)
  back.textContent=hall?'‹ 물고기 기증 보기':'‹ 물고기 도감 보기'
  const note=document.createElement('p')

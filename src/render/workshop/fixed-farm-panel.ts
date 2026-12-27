@@ -1,3 +1,4 @@
+import {islandNow} from '../../island-time.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
 import {stage,produceName,type Settlement} from '../../world/settlement.ts'
 import {commonFarmMotion,farmContact} from '../../world/farming/farm-motion.ts'
@@ -11,7 +12,7 @@ export function fixedFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElement
  const client=ctx.profile?.commonFarm?.fixedEnabled&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('fixedFarm')==='1'?ctx.profile.commonFarm.fixed:undefined
  let panel:HTMLDialogElement|undefined,timer=0,crop=0,busy=false,notice='',previous:Plots|undefined,motion=false
  const active=()=>{if(motion&&!working())motion=false;return !!panel?.open||motion}
- const now=()=>client?.snapshot()?.now??Date.now()
+ const now=()=>client?.snapshot()?.now??islandNow()
  function button(label:string,run:()=>void,disabled=false){
   const b=document.createElement('button');b.textContent=label;b.onclick=run;b.disabled=disabled;return b
  }

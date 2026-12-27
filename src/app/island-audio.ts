@@ -1,4 +1,5 @@
-import {duskLevel} from '../render/window-glow.ts'
+import {nightfall} from '../world/sunlight.ts'
+import {islandWeather} from '../island-time.ts'
 import {payChime} from '../render/music/chime.ts'
 import {islandMusic} from '../render/music/player.ts'
 import {musicOn} from '../render/music/music-setting.ts'
@@ -23,7 +24,8 @@ export function islandAudio(ctx:{now:()=>number,seconds:()=>number,purse:()=>{mi
   const place=ctx.place(),indoors=ctx.indoors(),on=!roomMuted()&&!document.hidden
   const spot=ctx.position()
   if(!indoors||!station)station=musicPlace(place,spot,station)
-  music.tick({place:station,ms:ctx.now(),night:duskLevel.value,indoors,on:musicOn()&&on})
+  const ms=ctx.now()
+  music.tick({place:station,ms,night:nightfall(ms,islandWeather()).night,indoors,on:musicOn()&&on})
   if(!on||!menuSound()||indoors||ctx.away()||place==='park'||place==='city')return surf(0)
   const {x,z}=spot,seed=ctx.seed()
   if(!last||last.place!==place||last.seed!==seed||Math.hypot(x-last.x,z-last.z)>.5){
