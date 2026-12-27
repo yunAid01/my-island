@@ -5,7 +5,7 @@ import {landmarkView} from '../../render/landmark-view.ts'
 import {frameExpansion} from '../../render/meadow.ts'
 import {frameConstruction} from '../../render/construction.ts'
 import {frameFir,type plazaFir} from '../../render/plaza-fir.ts'
-import {viewYaw} from '../../world/view.ts'
+import {screenWalkingAxes,viewYaw} from '../../world/view.ts'
 import {wrapHeading} from '../../world/stride.ts'
 import {angleDelta,frontWorkView} from '../../world/work-stance.ts'
 import {tastingFocus} from '../../render/snack-motion.ts'
@@ -32,23 +32,30 @@ type Frame={
  joy:ReturnType<ReturnType<typeof fishing>['joy']>,trick:ReturnType<ReturnType<typeof petSkills>['view']>,
  bite:Snack|undefined,skewerAtGrill:boolean,vehicle:Vehicle|undefined,site:ReturnType<typeof skylineSite>|undefined,
  t:number,dt:number,elapsed:number,worldTime:number,wallTime:number,zoom:number,id:Region,
- firPortrait:boolean,watching:ReturnType<ReturnType<typeof yardVisitors>['focus']>,inYard:boolean,walking:boolean,striding:boolean,casting:boolean,fishingBusy:boolean,
+ steering:boolean,firPortrait:boolean,watching:ReturnType<ReturnType<typeof yardVisitors>['focus']>,inYard:boolean,walking:boolean,striding:boolean,casting:boolean,fishingBusy:boolean,
  onStage:unknown,yardCamera:T.Camera|undefined,homeVisible:boolean
 }
 
 // Own all mutable camera framing state here; application loop supplies the current scene intent.
 export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,school,fir}:Rig){
  let conversation=0,groupFraming=0,firBlend=0,yardFocus=0,workViewMix=0,workViewAngle=0,workOpen:number|undefined
+ let screenYaw=0,steeringYaw:number|undefined
+ const screenDirection=new T.Vector3()
+ function steer(input:{x:number,z:number}){
+  if(Math.hypot(input.x,input.z)<=.04){steeringYaw=undefined;return input}
+  steeringYaw??=screenYaw
+  return screenWalkingAxes(input,steeringYaw)
+ }
  const visitEye=new T.Vector3(),visitAim=new T.Vector3(),closeView=new T.Vector3(),farView=new T.Vector3(0,18,20)
  const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
- function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,striding,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
+ function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,steering,firPortrait,watching,inYard,walking,striding,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
   conversation=T.MathUtils.damp(conversation,shot?1:0,9,elapsed)
   groupFraming=T.MathUtils.damp(groupFraming,shot?.groupShot?1:0,9,elapsed)
   firBlend=T.MathUtils.damp(firBlend,firPortrait?1:0,6,elapsed)
   const close=firBlend>.001||zoom===1||joy.focus>0||conversation>.001||!!bite||!!watching||!!trick
   const lens=close?walkLens:camera
   const following=striding&&!shot&&!task.action&&!fishingBusy&&!bite&&!trick&&!watching&&!onStage&&!firPortrait&&!yardCamera
-  const baseYaw=orbit.follow(close?viewYaw:0,p.rotation.y,following,elapsed)
+  const baseYaw=orbit.follow(close?viewYaw:0,p.rotation.y,following,elapsed,steering)
   const focus=scratchFocus.copy(p.position)
   if(close)focus.y+=vehicle==='dragon'?2.3:vehicle?1.62:1.26
   else {focus.x-=.92*Math.sin(baseYaw);focus.z-=.92*Math.cos(baseYaw)}
@@ -124,7 +131,9 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
   if(homeVisible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
   if(homeVisible&&!yardCamera&&!firPortrait&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion)focusWalker(lens,p.position)
+  lens.getWorldDirection(screenDirection)
+  if(Math.hypot(screenDirection.x,screenDirection.z)>.001)screenYaw=Math.atan2(-screenDirection.x,-screenDirection.z)
   return lens
  }
- return Object.assign(frame,{workViewMix:()=>workViewMix})
+ return Object.assign(frame,{steer,workViewMix:()=>workViewMix})
 }
