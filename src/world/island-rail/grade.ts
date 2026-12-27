@@ -3,6 +3,7 @@ import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,stops,stopSpace} from './stops.ts'
 import {platformScale,railScale} from './size.ts'
 import {span} from '../scale.ts'
+import {eastSteps} from '../harbor-town/quay.ts'
 import {districtGrade} from '../harbor-district.ts'
 import {smooth} from '../smooth.ts'
 
@@ -42,6 +43,11 @@ export function railGrade(base:Ground){
    if(Math.abs(u-s.x)>23||Math.abs(v-s.z)>23)continue
    const p=stopSpace(s,u,v),away=Math.hypot(Math.max(0,Math.abs(p.x)-s.half-1.6*platformScale),Math.max(0,p.z-.5,-deckDepth-.8-p.z))
    out+=(profile(s.s)-out)*smooth(2.4,.2,away)*free
+  }
+  // Ease the sand down below the quay steps where the station fill ends.
+  if(v>eastSteps.back-1.5&&v<eastSteps.front+2){
+   const lip=Math.max(0,eastSteps.left-u,u-eastSteps.right,eastSteps.back-v,v-eastSteps.front)
+   out+=(eastSteps.foot/2.8-out)*smooth(1.5,.25,lip)
   }
   const near=railNear(u,v)
   if(!near||near.d>6)return out
