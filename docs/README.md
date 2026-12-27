@@ -37,6 +37,7 @@
 ## 실험 · 파일럿
 
 - [전망대 지붕 경량 메시 파일럿](pilots/garden-roof-native-pilot.md)
+- [단국대 죽전캠퍼스 맵 (작업 중)](pilots/dankook-campus.md)
 - [목재 재질 실험](pilots/wood-material-pilot.md)
 - [개인 월드 분리 파일럿(미배포)](pilots/world-isolation-pilot.md)
 - [공동 자유 농지 동기화 파일럿(미배포)](pilots/shared-free-farm-pilot.md)

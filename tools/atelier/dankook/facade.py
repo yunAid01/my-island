@@ -1,0 +1,96 @@
+"""Walls with real recessed windows. Every look is one row of LOOKS."""
+import math
+from shapes import ccw, offset
+
+# bay width, window share of the bay, sill, head, recess, wall, glass, mullions
+LOOKS = {
+    'small': (3.0, .46, .9, 2.9, .3, 'granite', 'glass', 1),        # square granite / brick windows
+    'pane': (4.3, .6, .95, 2.9, .3, 'brick-red', 'glass', 2),        # brick bays, wide panes
+    'triple': (5.2, .8, .95, 2.8, .35, 'brick-red', 'glass', 2),     # engineering halls between pilasters
+    'ribbon': (8.5, .9, 1.1, 2.7, .3, 'granite', 'glass', 4),
+    'balcony': (8, .97, 1.15, 3.7, 1.1, 'white', 'glass', 5),
+    'curtain': (2.2, .95, .1, 3.8, .1, 'frame', 'glass-light', 0),
+    'whitegrid': (2.7, .72, .3, 3.4, .5, 'white', 'glass', 0),
+    'whiteglass': (6, .97, 1.2, 3.6, .15, 'white', 'glass-light', 3),
+    'rough': (6.4, .82, 1.9, 3.0, .15, 'white', 'glass', 4),
+    'blank': (1e9, 0, 0, 0, 0, 'granite', 'glass', 0),
+    'slits': (7, .2, 1.4, 2.4, .3, 'granite', 'glass', 0),
+    'fins': (1.5, .55, 0, 3.9, .7, 'sand', 'glass-dark', 0),
+    'columns': (5.2, .86, 0, 3.6, 2.2, 'granite', 'glass-dark', 3),  # deep pilotis storey
+    'parking': (8, .95, 1.5, 2.9, 1.8, 'louvre', 'frame', 0),
+    'classic': (3.4, .44, .7, 3.0, .3, 'beige', 'glass-light', 1),
+    'dorm': (3.3, .46, .95, 2.6, .3, 'beige', 'glass', 1),
+    'slot': (1.6, .5, .1, 3.8, .3, 'white', 'glass-light', 0),
+}
+OWN = ('curtain', 'balcony', 'whitegrid', 'whiteglass', 'rough', 'parking', 'slot')
+
+
+class Edge:
+    def __init__(self, kit, a, b):
+        self.kit, self.a = kit, a
+        self.long = math.dist(a, b)
+        self.t = ((b[0] - a[0]) / self.long, (b[1] - a[1]) / self.long)
+
+    def at(self, u, z, depth=0):      # depth goes into the building
+        return self.a[0] + self.t[0] * u - self.t[1] * depth, self.a[1] + self.t[1] * u + self.t[0] * depth, z
+
+    def pane(self, u0, u1, z0, z1, mat, depth=0):
+        self.kit.face([self.at(u0, z0, depth), self.at(u1, z0, depth), self.at(u1, z1, depth), self.at(u0, z1, depth)], mat)
+
+    def hole(self, u0, u1, z0, z1, d, wall, glass, bars):
+        k, p = self.kit, self.at
+        k.face([p(u0, z0), p(u1, z0), p(u1, z0, d), p(u0, z0, d)], wall)
+        k.face([p(u0, z1, d), p(u1, z1, d), p(u1, z1), p(u0, z1)], wall)
+        k.face([p(u0, z0), p(u0, z0, d), p(u0, z1, d), p(u0, z1)], wall)
+        k.face([p(u1, z1), p(u1, z1, d), p(u1, z0, d), p(u1, z0)], wall)
+        self.pane(u0, u1, z0, z1, glass, d)
+        for i in range(bars):
+            u = u0 + (u1 - u0) * (i + 1) / (bars + 1)
+            self.pane(u - .04, u + .04, z0, z1, 'frame', d - .05)
+
+
+def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
+    """One look per storey, bottom to top; `faces` overrides single edges."""
+    ring = ccw(ring)
+    for number, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
+        e = Edge(kit, a, b)
+        for i, look in enumerate((faces or {}).get(number, looks)):
+            bay, share, sill, head, deep, skin, glass, bars = LOOKS[look]
+            if wall and look not in OWN:
+                skin = wall
+            base, n = z + i * tall, int(e.long / bay + .45)
+            if e.long < 2.2 or not n:
+                e.pane(0, e.long, base, base + tall, skin)
+                continue
+            head = head * tall / 3.9
+            wide = e.long / n
+            gap = wide * (1 - share) / 2
+            e.pane(0, e.long, base, base + sill, skin)
+            e.pane(0, e.long, base + head, base + tall, skin)
+            edges = [0] + [v for j in range(n) for v in (j * wide + gap, (j + 1) * wide - gap)] + [e.long]
+            for u0, u1 in zip(edges[::2], edges[1::2]):
+                e.pane(u0, u1, base + sill, base + head, skin)
+            for u0, u1 in zip(edges[1:-1:2], edges[2:-1:2]):
+                e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars)
+    return z + len(looks) * tall
+
+
+def band(kit, ring, z, h, out, mat):
+    """String course or cornice: a real ledge with an underside."""
+    outer, inner = offset(ring, out), ccw(ring)
+    kit.walls(outer, z, z + h, mat)
+    n = len(inner)
+    for i in range(n):
+        j = (i + 1) % n
+        kit.face([(*outer[i], z + h), (*outer[j], z + h), (*inner[j], z + h), (*inner[i], z + h)], mat)
+        kit.face([(*inner[i], z), (*inner[j], z), (*outer[j], z), (*outer[i], z)], mat)
+
+
+def crown(kit, ring, z, mat, h=1.1):
+    """Parapet with an inner face, capping and roof deck."""
+    inner = offset(ring, -.35)
+    kit.walls(ring, z, z + h, mat)
+    for a, b in zip(inner, inner[1:] + inner[:1]):
+        kit.face([(*b, z), (*a, z), (*a, z + h), (*b, z + h)], mat)
+    band(kit, inner, z + h, .14, .5, mat)
+    kit.cap(ring, z + .05, 'roof')

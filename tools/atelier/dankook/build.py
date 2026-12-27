@@ -1,0 +1,88 @@
+"""campus.json -> Blender scene -> dankook.blend / dankook.glb / stills.
+
+python3 tools/atelier/dankook/build.py [--render name…] ; node tools/atelier/dankook/view.mjs     (pip install bpy==5.3.1 shapely numpy pillow)
+"""
+import json, math, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import bpy
+from shapely.ops import unary_union
+from shapely.geometry import LineString, Point, Polygon
+import landmarks, props
+from bears import bears
+from buildings import building
+from ground import Ground
+from paint import AXIS, paint
+from shapes import Kit
+
+OUT = HERE.parents[2] / '.local-only/dankook'
+OUT.mkdir(parents=True, exist_ok=True)
+data = json.loads((HERE / 'campus.json').read_text())
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+land = Ground(data)
+paint(land, data, OUT / 'ground.jpg')
+cells = land.mesh(OUT / 'ground.jpg')
+edge = Kit(); land.skirt(edge, cells); edge.bake('campus-edge')
+for i, b in enumerate(data['buildings']):
+    building(b, i)
+props.stairs(data, land).bake('campus-stairs')
+for ring in data['ponds']:
+    k, c = Kit(), Polygon(ring).centroid
+    k.cap([tuple(p) for p in ring[:-1]], land.at(c.x, c.y) + .12, 'water'); k.bake('waterfall-pond')
+
+
+def put(source, x, y, z, turn=0, size=1):
+    o = source if not source.get('used') else bpy.data.objects.new(source.name, source.data)
+    if source.get('used'): bpy.context.collection.objects.link(o)
+    source['used'] = 1
+    o.location, o.rotation_euler.z, o.scale = (x, y, z), turn, (size,) * 3
+
+
+ways = [LineString(w['line']) for w in data['ways'] if w['kind'] in ('service', 'secondary')]
+lamp, person = props.lamp().bake('lamp'), props.figure().bake('statue')
+for s in data['spots']:
+    x, y = s['at']; z = land.at(x, y)
+    if s['kind'] == 'street_lamp':
+        p = min(ways, key=lambda w: w.distance(Point(x, y))); q = p.interpolate(p.project(Point(x, y)))
+        put(lamp, x, y, z, math.atan2(q.y - y, q.x - x) + math.pi / 2)
+    elif s['name'] == '곰상': bears('bears', (x, y, z), math.radians(-135))
+    elif s['kind'] == 'artwork': put(person, x, y, z, .8)
+
+landmarks.stream(land).bake('deulsaem-stream')
+landmarks.waterfall(land, 214, 121, data['ponds'][0]).bake('waterfall')
+# The symbol tower stands in the junction where Gaon-ro begins; the gate is 45 m further out.
+turn = math.atan2(-49, 45.4) + math.pi / 2
+o = landmarks.tower().bake('symbol-tower'); o.location, o.rotation_euler.z = (-175.6, 320, land.at(-175.6, 320)), turn + math.pi
+o = landmarks.gate().bake('main-gate'); o.location, o.rotation_euler.z = (-206.2, 353, land.at(-206.2, 353)), turn + math.pi
+plaza = Polygon(next(a['ring'] for a in data['areas'] if a['name'] == '분수광장')).centroid
+put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.y))
+
+kinds = {k: props.tree(k, i + 1).bake('tree-' + k, smooth=True) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine'))}
+trees = props.forest(data, land)
+loops = sorted((LineString(w['line']) for w in data['ways'] if w['kind'] == 'service'), key=lambda l: -l.length)
+cherry, ginkgo = [next(l for l in loops if l.intersects(Point(p).buffer(3))) for p in ((-246, 65), (-4, 286))]
+gaon, taken = LineString(AXIS.coords[1:]), unary_union([Polygon(b['ring']).buffer(3) for b in data['buildings']] + [land.stair.buffer(8)])
+roads = unary_union([LineString(w['line']).buffer(4) for w in data['ways'] if w['kind'] in ('service', 'secondary')])
+for kind, line, off in (('cherry', cherry, 7), ('ginkgo', ginkgo, 7), ('maple', gaon, 10.6)):
+    for side in (off, -off):
+        for x, y, _ in props.avenue(line, side, 10):
+            if not taken.contains(Point(x, y)) and not roads.contains(Point(x, y)): trees.append((kind if kind != 'maple' else ('pine', 'oak', 'pine', 'maple', 'oak')[len(trees) % 5], x, y, land.at(x, y), .85, x % 6))
+cars = [props.car(m).bake(m) for m in ('car-white', 'car-dark')]
+cross = unary_union([LineString(w['line']).buffer(6) for w in data['ways'] if w['kind'] == 'service' and LineString(w['line']).distance(gaon) < 1 and not LineString(w['line']).within(gaon.buffer(6))])
+for side in (6.4, -6.4):
+    for i, (x, y, a) in enumerate(props.avenue(gaon, side, 6.1, 30)):
+        if i * 7 % 10 < 7 and not cross.contains(Point(x, y)): put(cars[i * 5 % 7 % 2], x, y, land.at(x, y), a + math.pi / 2)
+for kind, x, y, z, size, turn in trees: put(kinds[kind], x, y, z, turn, size)
+
+for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy
+bpy.context.view_layer.update()
+unique = sum(len(p.vertices) - 2 for m in {o.data for o in scene.objects} for p in m.polygons)
+print('objects', len(scene.objects), 'trees', len(trees), 'unique triangles', unique, 'relief', round(float(land.h.max()), 1), 'm')
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'dankook.blend'), compress=True)
+bpy.ops.export_scene.gltf(filepath=str(OUT / 'dankook.glb'), export_format='GLB', export_image_format='AUTO', export_yup=True, export_texcoords=True, export_extras=True)
+if '--render' in sys.argv:
+    from shots import shoot
+    shoot(land, OUT, sys.argv[sys.argv.index('--render') + 1:])
