@@ -42,7 +42,7 @@ def stream(land):
             f = Frame((p.x, p.y), (q.x, q.y)); u = f.long + .03
             paving = 'granite' if step else 'cobble'
             for v0, v1, up, mat in ((-7, 7, 0, paving), (-7.6, -7, .75 if step else .3, 'white'), (7, 7.6, .75 if step else .3, 'white')):
-                k.prism(f.rect(0, u, v0, v1), top - 2.6, top + up, mat)
+                k.prism(f.rect(0, u, v0, v1), top - 2.6, top + up + i % 2 * .006, mat)       # never two faces at one height
             if step: k.face([(*f.at(-.02, 7), top - .05), (*f.at(-.02, -7), top - .05), (*f.at(-.02, -7), top), (*f.at(-.02, 7), top)], 'stone-dark')
             if step or landing < 0 or landing > 3:
                 for v0, v1 in ((-1.3, -.7), (.7, 1.3)): k.prism(f.rect(0, u, v0, v1), top - 1, top + (.12 if not step else .3), 'slate')
@@ -50,8 +50,8 @@ def stream(land):
         if 0 <= landing <= 3 and b - a > 6:
             p, q = line.interpolate(a), line.interpolate(b); f = Frame((p.x, p.y), (q.x, q.y)); u = f.long
             loop = lambda s: 3.1 * math.sin(math.pi * s / u * (2 if landing % 2 else 3)) * math.sin(math.pi * min(1, 3 * min(s, u - s) / u) / 2)
-            for wave in ((loop, lambda s: -loop(s)) if landing == 0 else (loop, lambda s: 0)):
-                ribbon(k, f, u, top, wave, .95, 'slate', .05); ribbon(k, f, u, top, wave, .55, 'pool', .09)
+            for j, wave in enumerate((loop, lambda s: -loop(s)) if landing == 0 else (loop, lambda s: 0)):
+                ribbon(k, f, u, top, wave, .95, 'slate', .05 + j * .012); ribbon(k, f, u, top, wave, .55, 'pool', .09 + j * .012)
             for i in range(int(u / 4)): k.box(*f.at(2 + i * 4, -6.2), top, 1.5, .5, .45, 'granite-dark', f.turn)
     return k
 
@@ -84,4 +84,4 @@ def terraces(kit, area, z):
     for i in range(14):
         shape = field.intersection(back.buffer(21 - i * 1.45))
         for g in getattr(shape, 'geoms', [shape]):
-            if g.geom_type == 'Polygon': kit.prism([tuple(p) for p in g.exterior.coords[:-1]], z - 1, z + .55 * (i + 1), 'stone-dark' if i % 2 else 'granite-dark')
+            if g.geom_type == 'Polygon': kit.prism([tuple(p) for p in g.exterior.coords[:-1]], z - 1, z + .55 * (i + 1) + .3, 'stone-dark' if i % 2 else 'granite-dark')

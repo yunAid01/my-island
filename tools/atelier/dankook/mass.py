@@ -1,5 +1,6 @@
 """Shared massing: local frames, plain blocks, roofs, brick towers."""
 import math
+import facade
 from facade import crown, storeys
 from shapes import ccw, offset
 
@@ -20,9 +21,13 @@ class Frame:
 
 def block(kit, ring, z, looks, wall, tall=3.9, faces=None, top=None, foot='granite-dark'):
     """Foundation, storeys, parapet. Returns roof height."""
-    if foot: kit.walls(ring, z - 9, z, foot)
+    if foot: kit.walls(ring, z - 13, z, foot)
     roof = storeys(kit, ring, z, looks, tall, wall, faces)
     crown(kit, ring, roof, top or wall)
+    f = max((Frame(a, b) for a, b in zip(ccw(ring), ccw(ring)[1:] + ccw(ring)[:1])), key=lambda f: f.long)
+    if f.long > 24 and len(ring) < 13:      # outdoor units, a vent pipe and a hatch along the longest side
+        for i in range(int(f.long / 7)): kit.box(*f.at(5 + i * 2.1, 2.6), roof, 1.5, 1.0, 1.35, 'white', f.turn); kit.box(*f.at(5 + i * 2.1, 2.08), roof + .3, 1.0, .06, .8, 'frame', f.turn)
+        kit.box(*f.at(f.long - 5, 3), roof, 1.6, 1.6, .9, 'concrete', f.turn); kit.drum(*f.at(f.long - 8, 2.5), roof, .18, .18, 1.6, 'steel', 8)
     return roof
 
 
@@ -54,6 +59,9 @@ def octagon(x, y, r, turn=0):
 
 def panel(kit, frame, u0, u1, z0, z1, mat, out=.08):
     """Flat cladding or glass hung on the front of a frame."""
+    if facade.GROUND and mat.startswith('glass'):          # glazing starts above the soil in front of it
+        z0 = max(z0, max(facade.GROUND(*frame.at(u, -1)) for u in (u0, u1)) + .12)
+        if z1 - z0 < .4: return
     p = lambda u, z: (*frame.at(u, -out), z)
     kit.face([p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], mat)
 
@@ -61,6 +69,10 @@ def panel(kit, frame, u0, u1, z0, z1, mat, out=.08):
 def glass_box(kit, frame, u0, u1, v0, v1, z0, z1, mat='glass-light', pitch=2.6):
     """Projecting glazed volume with floor and post lines."""
     ring = frame.rect(u0, u1, v0, v1)
+    if facade.GROUND:
+        soil = max(facade.GROUND(*p) for p in ring) + .1
+        if soil > z0: kit.walls(ring, z0 - 4, min(soil, z1), 'granite-dark'); z0 = soil
+        if z1 - z0 < 1: return
     kit.prism(ring, z0, z1, mat, 'frame')
     kit.cap(ring, z0, 'frame', False)
     for a, b in zip(ring, ring[1:] + ring[:1]):
