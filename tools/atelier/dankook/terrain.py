@@ -20,6 +20,8 @@ def shore(land):
     t = np.clip((d - 10) / (42 + .62 * np.clip(e, 0, None)), 0, 1)
     x = -DEEP + (e + DEEP) * (1 - t * t * (3 - 2 * t))
     out = wild > 6
+    rough = np.asarray(Image.fromarray(np.float32(rng.normal(0, 1, (ny // 5 + 2, nx // 5 + 2)))).resize((nx, ny), Image.BICUBIC)) * 1.7 + np.asarray(Image.fromarray(np.float32(rng.normal(0, 1, (ny // 11 + 2, nx // 11 + 2)))).resize((nx, ny), Image.BICUBIC)) * 3.2
+    x = x + rough * np.clip((wild - 12) / 25, 0, 1) * np.clip((x - 7) / 14, 0, 1)      # gullies and shoulders on the wild slopes
     flat = np.where(x < 0, x, np.where(x < 4, x * .4, np.where(x < 8, 1.6 + (x - 4) * 1.6, x)))
     land.h = land.sea + np.where(out, flat, e)
     land.wild = wild
@@ -43,7 +45,7 @@ def cover(im, land, x0, y0, w, h):
 def coast(land, path, size=1536):
     """Low-resolution map for the land around the campus."""
     w, h = [(n - 1) * STEP for n in land.h.shape[::-1]]
-    im = Image.new('RGB', (size, round(size * h / w)), '#6d8a4e')
+    im = Image.new('RGB', (size, round(size * h / w)), '#566b3a')
     cover(im, land, land.x0, land.y0, w, h).filter(ImageFilter.GaussianBlur(.6)).save(path, quality=88)
     return path
 

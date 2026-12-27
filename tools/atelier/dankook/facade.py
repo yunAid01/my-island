@@ -25,6 +25,14 @@ LOOKS = {
 OWN = ('curtain', 'balcony', 'whitegrid', 'whiteglass', 'rough', 'parking', 'slot')
 
 
+GROUND = None
+
+
+def buried(edge, u0, u1, sill, out=1.2):
+    """True when the soil outside stands above the window sill."""
+    return GROUND and max(GROUND(*edge.at(u, 0, -out)[:2]) for u in (u0, (u0 + u1) / 2, u1)) > sill - .05
+
+
 class Edge:
     def __init__(self, kit, a, b):
         self.kit, self.a = kit, a
@@ -38,7 +46,7 @@ class Edge:
         self.kit.face([self.at(u0, z0, depth), self.at(u1, z0, depth), self.at(u1, z1, depth), self.at(u0, z1, depth)], mat)
 
     def hole(self, u0, u1, z0, z1, d, wall, glass, bars):
-        k, p = self.kit, self.at
+        k, p = self.kit, self.at; first = len(k.faces)
         k.face([p(u0, z0), p(u1, z0), p(u1, z0, d), p(u0, z0, d)], wall)
         k.face([p(u0, z1, d), p(u1, z1, d), p(u1, z1), p(u0, z1)], wall)
         k.face([p(u0, z0), p(u0, z0, d), p(u0, z1, d), p(u0, z1)], wall)
@@ -47,6 +55,7 @@ class Edge:
         for i in range(bars):
             u = u0 + (u1 - u0) * (i + 1) / (bars + 1)
             self.pane(u - .04, u + .04, z0, z1, 'frame', d - .05)
+        k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
 
 
 def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
@@ -71,6 +80,7 @@ def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
             for u0, u1 in zip(edges[::2], edges[1::2]):
                 e.pane(u0, u1, base + sill, base + head, skin)
             for u0, u1 in zip(edges[1:-1:2], edges[2:-1:2]):
+                if buried(e, u0, u1, base + sill): e.pane(u0, u1, base + sill, base + head, skin if look not in ('curtain', 'fins', 'columns') else 'stone-dark'); continue
                 e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars)
     return z + len(looks) * tall
 

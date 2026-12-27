@@ -2,10 +2,10 @@
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from ways import WIDTH
 from shapely.geometry import LineString, Point, Polygon
 from terrain import cover
 
-WIDTH = {'secondary': 16, 'residential': 7, 'service': 7.5, 'pedestrian': 6, 'footway': 2.8, 'steps': 4.5, 'path': 2}
 AXIS = LineString([(-221, 369), (-175.6, 320), (153, -8)])     # main gate -> Gaon-ro
 
 
@@ -18,7 +18,7 @@ class Sheet:
     def __init__(self, land, size=8192):
         self.x0, self.y0, self.w, self.h = land.core
         self.k = size / max(self.w, self.h)
-        self.im = Image.new('RGB', (round(self.w * self.k), round(self.h * self.k)), '#6d8a4e')
+        self.im = Image.new('RGB', (round(self.w * self.k), round(self.h * self.k)), '#566b3a')
         self.d = ImageDraw.Draw(self.im)
 
     def to(self, r):
@@ -91,7 +91,7 @@ def stadium(s, field):
 
 def paint(land, data, path):
     s = Sheet(land)
-    s.fill(land.campus, '#7d9c57')
+    s.fill(land.campus, '#738f4e')
     areas = [(a, Polygon(a['ring']).buffer(0)) for a in data['areas']]
     for a, g in areas:
         if a['kind'] in ('park', 'cemetery'): s.fill(g, '#8cab5f')

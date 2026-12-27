@@ -9,12 +9,14 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import landmarks, props, stairway, terrain
+import clash, facade, landmarks, props, stairway, terrain
+from trees import tree
 from bears import bears
 from buildings import building
 from ground import Ground
 from paint import AXIS, paint
 from shapes import Kit
+from ways import settle
 
 OUT = HERE.parents[2] / '.local-only/dankook'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -23,28 +25,26 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 land = Ground(data)
-near = land.campus.buffer(22)              # mapped roads end just outside the campus; the gate road runs on to the harbour
-for w in data['ways']:
-    g = LineString(w['line']).intersection(near); g = max(getattr(g, 'geoms', [g]), key=lambda s: s.length)
-    w['line'] = [list(p) for p in g.coords]
-data['ways'] = [w for w in data['ways'] if len(w['line']) > 1]
+settle(data, land.campus)
 quay = landmarks.quay(land); data['ways'].append({'kind': 'service', 'line': [[-206, 353], list(quay[0])]})
-paint(land, data, OUT / 'ground.jpg')
-terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
 scene['sea'] = land.sea
+facade.GROUND = land.at                    # windows ask this before they open: none may look into soil
 for i, b in enumerate(data['buildings']):
     building(b, i)
+solid = clash.trees(scene); clash.windows(solid, None, True); clash.trim(data, land, solid)
+paint(land, data, OUT / 'ground.jpg')
+terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
 props.stairs(data, land).bake('campus-stairs')
 for ring in data['ponds']:
     k, c = Kit(), Polygon(ring).centroid
     k.cap([tuple(p) for p in ring[:-1]], land.at(c.x, c.y) + .12, 'pond'); k.bake('waterfall-pond')
 
 
-def put(source, x, y, z, turn=0, size=1):
+def put(source, x, y, z, turn=0, size=1, tilt=0):
     o = source if not source.get('used') else bpy.data.objects.new(source.name, source.data)
     if source.get('used'): bpy.context.collection.objects.link(o)
     source['used'] = 1
-    o.location, o.rotation_euler.z, o.scale = (x, y, z), turn, (size,) * 3
+    o.location, o.rotation_euler, o.scale = (x, y, z), (-tilt, 0, turn), (size,) * 3
 
 
 ways = [LineString(w['line']) for w in data['ways'] if w['kind'] in ('service', 'secondary')]
@@ -69,8 +69,9 @@ o = landmarks.gate().bake('main-gate'); o.location, o.rotation_euler.z = (-206.2
 plaza = Polygon(next(a['ring'] for a in data['areas'] if a['name'] == '분수광장')).centroid
 put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.y))
 
-kinds = {k: props.tree(k, i + 1).bake('tree-' + k, smooth=True) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub'))}
-trees = props.forest(data, land) + [('pine', x, y, z, .62, i * 2) for i, (x, y, z) in enumerate(pines)]
+kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft'))}
+kinds.update({n: props.rock(i).bake('tree-' + n) for i, n in enumerate(('rock-a', 'rock-b'))})
+trees = props.forest(data, land) + props.boulders(land) + [('pine', x, y, z, .62, i * 2) for i, (x, y, z) in enumerate(pines)]
 loops = sorted((LineString(w['line']) for w in data['ways'] if w['kind'] == 'service'), key=lambda l: -l.length)
 cherry, ginkgo = [next(l for l in loops if l.intersects(Point(p).buffer(3))) for p in ((-246, 65), (-4, 286))]
 gaon, taken = LineString(AXIS.coords[1:]), unary_union([Polygon(b['ring']).buffer(3) for b in data['buildings']] + [land.stair.buffer(8), LineString([(-184, 248), (-151, 215)]).buffer(15)])
@@ -83,7 +84,7 @@ cars = [props.car(m).bake(m) for m in ('car-white', 'car-dark')]
 cross = unary_union([LineString(w['line']).buffer(6) for w in data['ways'] if w['kind'] == 'service' and LineString(w['line']).distance(gaon) < 1 and not LineString(w['line']).within(gaon.buffer(6))])
 for side in (6.4, -6.4):
     for i, (x, y, a) in enumerate(props.avenue(gaon, side, 6.1, 30)):
-        if i * 7 % 10 < 7 and not cross.contains(Point(x, y)): put(cars[i * 5 % 7 % 2], x, y, land.at(x, y), a + math.pi / 2)
+        if i * 7 % 10 < 7 and not cross.contains(Point(x, y)): put(cars[i * 5 % 7 % 2], x, y, land.at(x, y), a + math.pi / 2, tilt=math.atan2(land.at(x - math.cos(a) * -2, y - math.sin(a) * -2) - land.at(x - math.cos(a) * 2, y - math.sin(a) * 2), 4))
 for kind, x, y, z, size, turn in trees: put(kinds[kind], x, y, z, turn, size)
 
 for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy

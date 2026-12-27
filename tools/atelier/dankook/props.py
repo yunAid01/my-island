@@ -19,7 +19,7 @@ def figure():
 
 def lamp():
     k = Kit()
-    k.drum(0, 0, 0, .12, .07, 5, 'frame', 6); k.box(0, -.5, 4.95, .1, 1.2, .08, 'frame'); k.box(0, -.95, 4.86, .26, .5, .09, 'lamp')
+    k.drum(0, 0, -.5, .12, .07, 5.5, 'frame', 6); k.box(0, -.5, 4.95, .1, 1.2, .08, 'frame'); k.box(0, -.95, 4.86, .26, .5, .09, 'lamp')
     return k
 
 
@@ -28,34 +28,6 @@ def fountain():                            # round pool inside low curved steps
     for r, h in ((15, .15), (14.2, .3), (13.4, .45), (12.6, .6)): k.drum(0, 0, -.8, r, r, .8 + h, 'granite', 56)
     k.drum(0, 0, .5, 11.8, 11.8, .13, 'pool', 56)
     for i in range(8): k.drum(6 * math.cos(i * math.pi / 4), 6 * math.sin(i * math.pi / 4), .6, .12, .03, 1.6, 'fall', 6)
-    return k
-
-
-def tree(kind, seed):
-    """Lawn trees carry a full crown; 'wood' kinds are the cheap ones that fill the hill."""
-    rng, k = Random(seed), Kit()
-    if kind in ('pine', 'woodpine'):        # Korean red pine: tall bent trunk, flat layered clouds
-        k.drum(0, 0, -.6, .24, .13, 7, 'bark', 6)
-        for i in range(6 if kind == 'pine' else 3):
-            a, h = i * 2.4 + seed, 4.2 + i * (.62 if kind == 'pine' else 1.2)
-            blob(k, (math.cos(a) * 1.25 * (i % 3 > 0), math.sin(a) * 1.25 * (i % 3 > 0), h), rng.uniform(1.25, 1.75), 'leaf-pine', rng, 8, 5, .45)
-        return k
-    if kind == 'fir':                       # Korean white pine: soft dark cone to the ground
-        k.drum(0, 0, -.6, .22, .1, 6, 'bark', 6)
-        for i in range(7): blob(k, (rng.uniform(-.15, .15), rng.uniform(-.15, .15), 1.5 + i * .95), 2.1 - i * .27, 'leaf-pine', rng, 9, 5, .55, .16)
-        return k
-    if kind == 'shrub':
-        for i in range(3): blob(k, (math.cos(i * 2.1) * .7, math.sin(i * 2.1) * .7, .55), rng.uniform(.75, 1.05), 'leaf' if i else 'leaf-dark', rng, 8, 5)
-        return k
-    k.drum(0, 0, -.6, .26, .15, 3.8, 'bark', 6)
-    leaf = {'oak': 'leaf', 'deep': 'leaf-dark', 'ginkgo': 'leaf-gold', 'cherry': 'leaf', 'maple': 'maple', 'wood': 'leaf', 'wooddeep': 'leaf-dark'}[kind]
-    if kind.startswith('wood'):
-        for i in range(3): blob(k, (math.cos(i * 2.1) * 1.2, math.sin(i * 2.1) * 1.2, 4 + i * .9), 2.3 - i * .25, leaf, rng, 8, 5)
-        return k
-    blob(k, (0, 0, 4.7), 1.75, leaf, rng, 10, 7)
-    for i in range(9):
-        a = i * 2.4 + seed; h = i / 8; w = 1.5 * math.sin(.5 + h * 2.3) * (.7 if kind == 'ginkgo' else 1)
-        blob(k, (math.cos(a) * w, math.sin(a) * w, 3.5 + h * 2.7), rng.uniform(.85, 1.2), leaf, rng, 9, 6)
     return k
 
 
@@ -118,9 +90,28 @@ def forest(data, ground, gap=5.9):
             p, tight = Point(x, y), rng.random()
             z = ground.at(x, y)
             if z < ground.sea + 4.5 or block.contains(p): continue
-            if not ground.campus.contains(p) and (tight > .55 or ground.campus.distance(p) > 25 and ground.at(x + 5, y) - z > 7): continue
+            if not ground.campus.contains(p) and (tight > .85 or ground.campus.distance(p) > 25 and ground.at(x + 5, y) - z > 7): continue
             lawn = near.contains(p)
-            if lawn and tight > .62 or tight > .97: continue
-            kind = rng.choice(('oak', 'deep', 'pine', 'pine', 'fir', 'fir', 'cherry', 'ginkgo', 'shrub', 'shrub', 'shrub', 'maple' if rng.random() < .35 else 'deep') if lawn else ('wood', 'wood', 'wooddeep', 'wooddeep', 'woodpine'))
+            if lawn and tight > .8 or tight > .97: continue
+            kind = rng.choice(('oak', 'deep', 'pine', 'pine', 'fir', 'fir', 'cherry', 'ginkgo', 'shrub', 'shrub', 'shrub', 'tuft', 'tuft', 'tuft', 'tuft', 'maple' if rng.random() < .35 else 'deep') if lawn else ('wood', 'wood', 'wooddeep', 'wooddeep', 'woodpine'))
             out.append((kind, x, y, z, rng.uniform(.75, 1.2) * (1 if lawn else 1.35), rng.uniform(0, 6.28)))
     return out
+
+
+def boulders(ground, count=420):
+    """Rocks where the shore and the cliffs would shed them."""
+    rng, out = Random(77), []
+    x0, y0, x1, y1 = ground.campus.buffer(190).bounds
+    while len(out) < count:
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1); z = ground.at(x, y); up = z - ground.sea
+        if ground.campus.distance(Point(x, y)) < 8 or not -1.5 < up < 70: continue
+        steep = abs(ground.at(x + 4, y) - z) + abs(ground.at(x, y + 4) - z)
+        if up < 1.4 and rng.random() < .8 or up > 1.4 and steep < 3.5: continue
+        out.append((rng.choice(('rock-a', 'rock-b')), x, y, z - .25, rng.uniform(.5, 2.4), rng.uniform(0, 6.28)))
+    return out
+
+
+def rock(seed):
+    k, rng = Kit(), Random(seed)
+    for i in range(2): blob(k, (i * .7, i * .3, .2 - i * .1), 1 - i * .3, 'rock', rng, 7, 5, .7, .22)
+    return k

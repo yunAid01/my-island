@@ -3,6 +3,7 @@
 UNSEEN buildings had no photograph yet; their walls are placeholders.
 """
 import math
+import clash
 import brick, granite, halls
 from student import student
 from facade import band
@@ -88,4 +89,5 @@ def building(data, number):
     name, kit = data['name'] or 'annex', Kit()
     make = halls.stand if data['kind'] == 'grandstand' else BUILD.get(name, plain(['dorm', 'dorm'], 'white', 3.4))
     make(kit, ccw([tuple(p) for p in data['ring']]), data['z'], int(data['floors'] or STOREYS.get(name, 1)))
+    clash.tidy(kit)
     return kit.bake(f'bldg-{number:02d}-{name if data["kind"] != "grandstand" else "stand"}')

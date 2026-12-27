@@ -16,9 +16,9 @@ def main_hall(kit, r, z, floors):           # 범정관: open double-height colo
     kit.cap(body, z + .05, 'granite'); kit.walls(body, z - 9, z + .05, 'granite-dark'); kit.cap(body, z + lift, 'granite', False)
     for i in range(12):
         for v in (.7, 24.3): kit.box(*f.at(16 + i * (w - 32) / 11, v), z, 1.1, 1.1, lift, 'granite', f.turn)
-    crown(kit, body, storeys(kit, body, z + lift, ['small'] * 3, 3.7, 'granite'), 'granite')
+    crown(kit, body, storeys(kit, f.rect(20, w - 20, 0, 25), z + lift, ['small'] * 3, 3.7, 'granite'), 'granite')
     for u in (8.5, w - 8.5):
-        ring = octagon(*f.at(u, 12.5), 13.4, f.turn)
+        ring = octagon(*f.at(u, 12.5), 14.4, f.turn)
         block(kit, ring, z, ['blank'] + ['slits'] * floors, 'granite', 3.7)
         for i in range(1, floors + 1): band(kit, ring, z + i * 3.7, .5, .03, 'granite-dark')
     core = octagon(*f.at(w / 2, 12.5), 13.2, f.turn)
@@ -69,6 +69,9 @@ def law(kit, r, z, floors):                 # 중재관(법학동·대학원동)
     top = block(kit, tall, z, ['columns'] + ['ribbon'] * (floors - 1), 'granite')
     glass_box(kit, f, f.long / 2 - 2.4, f.long / 2 + 2.4, -4, 1, z + 3, top + 5.5, 'glass-light', 2.4)
     kit.prism(f.rect(-1, f.long + 1, 8, d - 6), top + 3, top + 3.5, 'steel'); storeys(kit, f.rect(2, f.long - 2, 10, d - 8), top, ['curtain'], 3)
+    e = Frame(tall[2], tall[3])            # black slate end with the glazed stair, seen from the bear plaza
+    kit.prism(e.rect(-.4, e.long + .4, -.5, 7), z - 9, top + 1.6, 'slate'); glass_box(kit, e, 3, 8.5, -1.2, 0, z + 1, top + .5, 'glass-light', 1.8)
+    for i in range(36): kit.prism(f.rect(-20, 1, -12 + i * .8, 18), z - 9, z - 5.6 + i * .155, 'granite')      # broad open steps beside the pilotis
     g = Frame(r[2], r[3])
     r2 = block(kit, [g.at(f.long - 2, 0), g.at(g.long, 0), g.at(g.long, 36), g.at(f.long - 2, 36)], z, ['small'] + ['ribbon'] * 4, 'granite')
     plant(kit, g, g.long - 12, 14, r2, 9, 8, 3.4, 'granite')
