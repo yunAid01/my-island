@@ -20,7 +20,7 @@ LAT0, LON0 = 37.2935, 127.2020
 KY = 111320 * .9972
 KX = 111320 * math.cos(math.radians(LAT0)) * 1.0011
 THEMES = {'building': 'buildings', 'segment': 'transportation', 'land': 'base', 'water': 'base', 'infrastructure': 'base'}
-GRID = 12
+GRID = 10
 # The island: our own line drawn round the park, its entrance court, the hill garden and the water park.
 OUTLINE = [(-480, -360), (-430, -490), (-250, -470), (-90, -505), (60, -500), (230, -520), (400, -505), (560, -400), (700, -395), (800, -330), (780, -230),
            (640, -150), (480, -110), (380, -60), (345, 60), (350, 140), (300, 240), (230, 280), (130, 300), (110, 420), (60, 570), (-80, 620), (-220, 600),

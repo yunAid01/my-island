@@ -11,6 +11,7 @@ import shapes, tiles
 from shapes import Kit, ccw, offset                # noqa: F401  (re-exported)
 shapes.FOLDER = OUT
 shapes.PALETTE.update({
+    'roof': (0xd6d5cf, .95, 0),
     'timber': (0x9b8a63, .95, 0), 'timber-dark': (0x6d5a43, .95, 0), 'rail-red': (0x6b3a33, .6, .3), 'deck': (0xa08d6c, .95, 0),
     'thatch': (0xa38f6d, 1, 0), 'thatch-dark': (0x86745a, 1, 0), 'shingle': (0x6a4a3c, .9, 0), 'shingle-wine': (0x7a3a42, .85, 0),
     'red-roof': (0xb8303a, .75, 0), 'terracotta': (0xc06a4c, .9, 0), 'mint-roof': (0x8cc79a, .8, 0), 'slate-roof': (0x59656d, .8, 0), 'copper': (0x6f8f86, .7, .2),
@@ -25,7 +26,7 @@ shapes.PALETTE.update({
     'lion': (0xd3a050, .95, 0), 'mane': (0x8a5528, .95, 0), 'brown-bear': (0x6b4a32, .95, 0), 'flamingo': (0xf29a9a, .9, 0), 'black': (0x2b2b2e, .8, 0), 'ivory-hide': (0xf3efe6, .95, 0),
     'vault': (0xb08d6e, .55, .15), 'vault-light': (0xbd9a7a, .55, .15), 'bulb': (0xffe9b0, .3, 0), 'screen': (0x3f7fd6, .3, 0), 'asphalt': (0x6a6d72, .95, 0), 'brick-park': (0xb9826c, .9, 0),
 })
-tiles.TILES.update({'thatch': ('rubble', 1.6, 1.6), 'thatch-dark': ('rubble', 1.6, 1.6), 'shingle': ('brick', 3.2, 3.2), 'shingle-wine': ('brick', 3.2, 3.2), 'slate-roof': ('brick', 3.2, 3.2),
+tiles.TILES.update({'roof': ('stain', 26, 26), 'thatch': ('rubble', 1.6, 1.6), 'thatch-dark': ('rubble', 1.6, 1.6), 'shingle': ('brick', 3.2, 3.2), 'shingle-wine': ('brick', 3.2, 3.2), 'slate-roof': ('brick', 3.2, 3.2),
                     'terracotta': ('brick', 3.2, 3.2), 'red-roof': ('sheet', 3, 6), 'cast-rock': ('stain', 5, 5), 'mint-roof': ('sheet', 3, 6)})
 
 

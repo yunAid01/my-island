@@ -1,5 +1,5 @@
 """Everything that stands on the island, in building order. Each part takes the Park helper."""
-import carousel, roses, season, stage, steel, street, timber, wheel
+import alpine, carousel, roses, season, stage, sleds, steel, street, timber, valley, wheel, zoo
 from form import Kit
 from track import pose
 
@@ -28,4 +28,5 @@ def metal(park):
 
 PARTS = [('timber', wooden), ('steel', metal), ('wheel', wheel.ferris), ('carousel', carousel.grand),
          ('rose', roses.rose_garden), ('season', season.season_garden), ('stage', stage.stage), ('gardenside', stage.gardenside),
-         ('street', street.street)]
+         ('street', street.street),
+         ('alpine', alpine.village), ('sleds', sleds.sleds), ('zoo', zoo.zoo), ('valley', valley.valley)]

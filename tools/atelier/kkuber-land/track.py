@@ -62,7 +62,7 @@ class Track:
         for i, j in self.pairs():
             if only and not only(i): continue
             q = [self.at(i, s0, up), self.at(i, s1, up), self.at(j, s1, up), self.at(j, s0, up)]
-            k.face(q, mat); k.face(q[::-1], mat)
+            k.face(q, mat); k.face([v - (0, 0, .03) for v in q[::-1]], mat)
 
     def ties(self, k, every, half, up, w, h, mat, step):
         for s in np.arange(0, self.long - .5, every):

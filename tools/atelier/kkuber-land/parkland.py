@@ -5,7 +5,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 import form                                        # noqa: F401  (puts ../dankook on the path)
 import terrain
 
-STEP, SEA = 6, 168                                 # grid and the band outside the survey that becomes sea bed
+STEP, SEA = 5, 160                                 # grid and the band outside the survey that becomes sea bed
 terrain.STEP = STEP
 ROSE, SEASON = box(-398, -368, -232, -196), box(-231, -343, -92, -236)      # the two formal gardens, one step apart
 COASTER = Polygon([(-78, -440), (-60, -468), (60, -432), (150, -426), (156, -360), (136, -350), (0, -372), (-34, -396)])
@@ -86,7 +86,7 @@ class Land:
             z = self.at(*near[0].coords[0]) if near[0].distance(shape) < 14 else rim(shape, 12)
             inside = [v for s, v in pads if s.contains(c)]
             z = inside[0] if inside else z
-            self.bz.append(z); pads.append((shape.buffer(3), z))
+            self.bz.append(z); pads.append((shape.buffer(4), z))
         self.blend([(self.near(s, 40), z, float(np.clip(1.6 * abs(z - self.at(*s.centroid.coords[0])), 14, 38))) for s, z in pads])
 
     def lakes(self, data):
