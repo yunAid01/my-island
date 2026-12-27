@@ -57,12 +57,13 @@ export function friend(scene:T.Scene,park:boolean){
   const arm=group(body,s*.377,.81,0)
   const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
   sleeve.material=sleeve.material.clone();sleeve.material.userData.animatedSleeve=true;sleeves.push(sleeve.material)
-  tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
+  const cuff=tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
   playerHand(arm,s,skin,0,-.291,0,.224,.256,.23)
   const limb=strideLeg(body,s,park)
   limbs.push(limb)
   const leg=limb.leg
   batch(arm)
+  arm.children.find(m=>m instanceof T.Mesh&&m.geometry===cuff.geometry)!.name='portrait-cuff'
   arms.push(arm);legs.push(leg)
  }
  function dress(t:number,wave:boolean){

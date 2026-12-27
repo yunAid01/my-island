@@ -60,7 +60,7 @@ export function hairShape(){
  // Gather into one low, slightly off-centre loop behind the right ear.
  s.wrap(13,24,(i,j)=>{
   const a=i*Math.PI/12,b=(j-6)*Math.PI/12,lobe=Math.cos(b)*(1+.052*Math.cos(6*a+2*b))
-  return new T.Vector3(.645+.168*lobe*Math.sin(a)+.028*Math.sin(b),.132+.147*Math.sin(b),-.278+.161*lobe*Math.cos(a))
+  return new T.Vector3(.631+.153*lobe*Math.sin(a)+.028*Math.sin(b),.132+.147*Math.sin(b),-.308+.158*lobe*Math.cos(a))
  })
  const geo=s.finish(),p=geo.getAttribute('position'),sway=new Float32Array(p.count*3)
  for(let i=0;i<p.count;i++){

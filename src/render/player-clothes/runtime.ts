@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {portraitLimbs} from '../avatar/portrait-limbs.ts'
 import {clothes,validOutfit,type Outfit} from '../../world/player-clothes.ts'
 import {syncOutfit} from '../outfit.ts'
 import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
@@ -96,6 +97,7 @@ export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
   actors.set(root,actor)
  }
  if(index===actor.index&&hat===actor.hat)return
+ if(index)portraitLimbs(root)
  actor.index=index
  actor.hat=hat
  actor.seated=false
