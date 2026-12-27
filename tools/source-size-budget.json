@@ -69,8 +69,6 @@
     "src/render/life.ts": 188,
     "src/render/live.ts": 200,
     "src/render/lunar-train.ts": 196,
-    "src/render/monster-mask.ts": 199,
-    "src/render/monster.ts": 157,
     "src/render/park-ferry.ts": 173,
     "src/render/park-festival.ts": 154,
     "src/render/park-frontier.ts": 214,
