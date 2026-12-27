@@ -4,7 +4,7 @@ import {habitatPlacement,habitatAnchor} from '../world/placement.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
 import {skylineSite,skylineReserved} from '../world/skyline.ts'
-import {homeReserved,remaining,regrow} from '../world/forage.ts'
+import {homeFind,homeReserved,remaining,regrow} from '../world/forage.ts'
 import type {Forage} from '../world/forage-save.js'
 import {sceneryBatch} from './scenery-pass.ts'
 import {atelierGeometry} from './atelier.ts'
@@ -51,7 +51,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
   const animal=i===1||i===2||id==='deep'&&i===5
   const ordinal=seen[i]!++
   if(animal&&!visibleWildlife(ordinal))continue
-  if(id==='home'&&homeReserved(x,z))continue
+  if(id==='home'&&(homeReserved(x,z)||(i===3||i===5)&&!homeFind(slot)))continue
   if(!animal&&!habitatPlacement(id,seed,x,z))continue
   if(monument&&skylineReserved(monument,x,z,.3))continue
   if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
