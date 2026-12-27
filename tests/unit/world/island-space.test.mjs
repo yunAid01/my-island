@@ -7,7 +7,7 @@ import {freeGround} from '../../../src/world/village-decor.ts'
 
 // Same 2 m survey on 68b044e, in square metres. Count walking surfaces including
 // piers and platforms, before movable furniture and temporary obstructions.
-test('more room on each home shore and half as much again on the middle island',()=>{
+test('half as much room again on the middle island, with the four original home footprints',()=>{
  const before=[31096,2684,2824,2764,2612],area=before.map(()=>0)
  for(let x=-195;x<=195;x+=2)for(let z=-190;z<=190;z+=2){
   if(walkingGround('home',0,x,z)===null)continue
@@ -15,11 +15,11 @@ test('more room on each home shore and half as much again on the middle island',
   area[i]+=4
  }
  assert.ok(Math.abs(area[0]/before[0]-1.5)<.02,area.join(','))
- for(let i=1;i<5;i++)assert.ok(area[i]>=before[i]*1.25,area.join(','))
+ for(let i=1;i<5;i++)assert.ok(Math.abs(area[i]/before[i]-1)<.045,area.join(','))
 })
 
-test('new lawns connect to the existing hill and both harbour neighbourhoods',()=>{
- for(const line of [[[-48,-120],[-118,-120]], [[-48,64],[-60,92],[-72,130],[-114,134]], [[76,98],[83,119],[100,135],[127,145]]]){
+test('west and east meadows cross the former coastline inside the extended loop',()=>{
+ for(const line of [[[-53,-14],[-78,-14],[-77,3]], [[77,18],[94,18],[98,15]]]){
   for(let i=1;i<line.length;i++){
    const [a,b]=line[i-1],[c,d]=line[i]
    let last
@@ -32,12 +32,12 @@ test('new lawns connect to the existing hill and both harbour neighbourhoods',()
   assert.ok(freeGround(...line.at(-1)),line.at(-1).join(','))
  }
  // Keep a channel around the jetty, the lighthouse, and between the four homes.
- for(const [x,z] of [[68.6,112],[78,-99],[0,149],[-116,12],[116,11],[-116,-87],[128,126]])
+ for(const [x,z] of [[68.6,112],[78,-99],[0,149],[-127,12],[141,11],[-110,-87],[113,112]])
   assert.equal(walkingGround('home',0,x,z),null,[x,z].join(','))
 })
 
 test('each home moved out to sea and still has a continuous deck across the strait',()=>{
- for(const c of capes)assert.ok(Math.abs(c.x)>=133&&Math.abs(c.z)>=47)
+ for(const c of capes)assert.ok(Math.abs(c.x)>=140&&Math.abs(c.z)>=85)
  const bridges=roadBridges()
  assert.equal(bridges.length,4)
  for(const {line} of bridges){

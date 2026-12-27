@@ -6,7 +6,7 @@ import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,to
 // The hill behind the falls is open country: a broad, level lawn above the
 // railway tunnel, won from the sea to the north. World metres.
 export const highlandLevel=6.9
-const lawn={z:-109,w:62,d:39.5,corner:17} as const
+const lawn={x:0,z:-109,w:62,d:39.5,corner:17} as const
 export const stairs={x:22.4,half:1.9,bottom:-48.9,top:-64.4} as const
 export const hillTerminal={x:30,z:-76} as const
 const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
@@ -17,10 +17,7 @@ export const highlandLanes=[
 ] as const
 // Metres outside the lawn; the shore wanders so no edge is drawn by a ruler.
 export function highlandOutside(x:number,z:number){
- // Widen the western end, curving the south cliff away from the heart island.
- const west=smooth(-45,-109,x)
- const u=Math.max(x-lawn.w,-x-148)+lawn.corner
- const v=Math.abs(z-lawn.z+west*13)-lawn.d+west*13+lawn.corner
+ const u=Math.abs(x-lawn.x)-lawn.w+lawn.corner,v=Math.abs(z-lawn.z)-lawn.d+lawn.corner
  return Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(0,Math.max(u,v))-lawn.corner+
   1.3*Math.sin(x*.13+z*.07)+.8*Math.sin(z*.21-x*.09)
 }
@@ -29,7 +26,7 @@ export function highlandOutside(x:number,z:number){
 export type CliffGuard={from:readonly [number,number],to:readonly [number,number],north:boolean}
 function cliffGuards():CliffGuard[]{
  const edge=(a:number):readonly [number,number]=>{
-  const c=Math.cos(a),s=Math.sin(a);let near=20,far=175
+  const c=Math.cos(a),s=Math.sin(a);let near=20,far=92
   for(let i=0;i<18;i++){const r=(near+far)/2;if(highlandOutside(c*r,-109+s*r)<-.55)near=r;else far=r}
   return [c*near,-109+s*near]
  }
@@ -69,8 +66,8 @@ export function northGuardBlocked(x:number,z:number,margin=0){
 export function highlandShape(x:number,z:number,h:number,level:number){
  if(z>-60)return h
  if(x>68){const rock=isletRise(x,z);if(rock>0)return h+(level-h)*rock}
- if(x>84||x< -165)return h
- const out=highlandOutside(x,z),sand=smooth(14,5,out)*(1-smooth(-80,-102,x)*smooth(-96,-87,z))
+ if(Math.abs(x)>84)return h
+ const out=highlandOutside(x,z),sand=smooth(14,5,out)
  h+=(Math.max(h,-.45)-h)*sand
  return descentShape(x,z,h+(level-h)*smooth(4.4,.2,out))
 }
@@ -80,7 +77,7 @@ export const stairY=(z:number)=>highlandLevel*Math.max(0,Math.min(1,(z-stairs.bo
 export function highlandGround(x:number,z:number,terrain:()=>number):number|null|undefined{
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
- if(z>stairs.bottom||x< -156||x>112)return undefined
+ if(z>stairs.bottom||x<-70||x>112)return undefined
  const side=Math.abs(x-stairs.x)
  if(z>stairs.top&&side<stairs.half+.55){
   const y=stairY(z)

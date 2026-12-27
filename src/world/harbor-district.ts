@@ -1,4 +1,5 @@
 import {parkLanes} from './homestead/hill-park.ts'
+import {railCrossings} from './island-rail/route.ts'
 import {railScale} from './island-rail/size.ts'
 import {stops,stopPoint} from './island-rail/stops.ts'
 import {highlandLanes,hillTerminal} from './homestead/highland.ts'
@@ -44,17 +45,17 @@ export const districtLanes=[
  // North from the fir to the falls, then along the cliff to the mine.
  [[0,-9],[0,-18.6]], [[0,-28.2],[0,-40.6],[11.8,-40.6],[24.6,-40.6]], [[28.6,-36.6],[mineShopSite.x,-39],[mineShopSite.x,mineShopSite.z+2.85]], [[11.8,-40.6],[11.8,-43.55]], [[0,-40.6],[exchangeSite.x,-40.6],[exchangeSite.x,exchangeSite.z+5.15]],
  // Out to the four level crossings, passing the end steps of each platform.
- [[-31,34.35],[-44,37],[-58.8,38.7]],
- [[26,41.7],[31,41.7],[41,38.6],[49.6,35.9],[55.1,37]],
- [[-24.5,-21.08],[-29.6,-23.6],[-31,-30],[-41,-36.6],[-48,-38.8]],
- [[24.6,-40.6],[28.6,-36.6],[36,-34.6],[43.6,-34.4],[50.5,-37.2]],
+ [[-31,34.35],[-44,37],[-58.8,38.7],[-73,39.5],[-85,39],railCrossings[0]!],
+ [[26,41.7],[31,41.7],[41,38.6],[49.6,35.9],[55.1,37],[67,39],[80,41],railCrossings[1]!],
+ [[-24.5,-21.08],[-29.6,-23.6],[-31,-30],[-41,-36.6],[-48,-38.8],[-63,-35],[-77,-32],railCrossings[2]!],
+ [[24.6,-40.6],[28.6,-36.6],[36,-34.6],[43.6,-34.4],[50.5,-37.2],[65,-36.5],[75,-35],railCrossings[3]!],
  [[-19,64],[-21.7,66.3]],
  // Round the neighbours' terraces above the beach, and to the harbour station.
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
  // Doorsteps of the shops that line the high road, and Botta's market front.
  [[3.4,13.2],[-3.6,13.2]], [[3.4,16.4],[petSite.x,petSite.z+2.85]], [[1.6,27],[-4.6,27]], [[-14.5,34.35],[-14.5,32.6]], [[1,61.2],[20,61.2]],
- [[-57,38.5],steps(0,-1)],[[49.6,35.9],steps(1,1)],
- [[-46.4,-38.3],steps(2,1)],[[46,-35.4],steps(3,-1)],
+ [[-85,39],steps(0,-1)],[[80,41],steps(1,1)],
+ [[-77,-32],steps(2,1)],[[75,-35],steps(3,-1)],
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.

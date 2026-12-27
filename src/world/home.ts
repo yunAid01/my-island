@@ -2,7 +2,7 @@ export const coast=(a:number)=>15.52+.65*Math.sin(3*a)+.7*Math.cos(5*a)+.42*Math
 export const river=(z:number)=>-11.5-1.24*Math.sin(z*.34)
 export {smooth} from './smooth.ts'
 import {smooth} from './smooth.ts'
-import {southShore} from './homestead/south-shore.ts'
+import {meadowShore} from './homestead/meadows.ts'
 import {withCapes} from './homestead/capes.ts'
 import {hamletGrade,terrace} from './homestead/hamlet.ts'
 import {greenGrade} from './homestead/harbor-green.ts'
@@ -27,7 +27,7 @@ function widerGround(x:number,z:number){
  // Use a shallow, blended level foundation, not a new artificial island.
  const u=x*span,v=z*span,first=withCapes(h*(1-districtGrade(u,v)),u,v),lot=hamletGrade(u,v)
  const grade=(first+(terrace.y/2.8-first)*lot)*(1-greenGrade(u,v))
- return (v>46?southShore(u,v,grade):highlandShape(u,v,grade,highlandLevel/2.8))||0
+ return highlandShape(u,v,meadowShore(u,v,grade),highlandLevel/2.8)||0
 }
 let line:ReturnType<typeof railGrade>|undefined
 export function homeHeight(x:number,z:number){

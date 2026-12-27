@@ -11,14 +11,16 @@ import {depthAt} from '../../../../src/world/basins.ts'
 const gap=([x,z])=>Math.min(...railLoop.map(([a,b])=>Math.hypot(a-x,b-z)))
 test('the loop closes on itself with even steps and bends a coach can follow',()=>{
  const n=railLoop.length
- let length=0
+ let length=0,area=0
  railLoop.forEach(([x,z],i)=>{
-  const [a,b]=railLoop[(i+1)%n],step=Math.hypot(a-x,b-z);length+=step
+  const [a,b]=railLoop[(i+1)%n],step=Math.hypot(a-x,b-z);length+=step;area+=(z*a-x*b)/2
   assert.ok(step>.4&&step<1.3,'step '+i+' is '+step)
   const [p,q]=[railLoop[(i+n-4)%n],railLoop[(i+4)%n]],turn=Math.atan2(q[0]-x,q[1]-z)-Math.atan2(x-p[0],z-p[1])
   assert.ok(Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))<.62,'bend at '+x+','+z)
  })
- assert.ok(length>460&&length<510)
+ // The original 468 m circuit enclosed 16,108 square metres.
+ assert.ok(length>560&&length<590,length)
+ assert.ok(Math.abs(area/16108-1.5)<.02,area)
 })
 test('both sides of the line stay on grass',()=>{
  const n=railLoop.length
