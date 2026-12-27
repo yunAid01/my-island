@@ -42,7 +42,8 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
    leg.quaternion.setFromUnitVectors(down,shin.normalize())
    }
    const steady=side>0&&carries
-   const swing=-.55*stride*side+.04*idle
+   // Lift the greeting arm a little before the wave, even with planted feet.
+   const swing=-.55*stride*side+.04*idle-(side<0?.16*pose.aware:0)
    arm.position.set(side*.377,.81,0)
    arm.rotation.x=steady?-1.02+.019*idle-.38*act.reach:side<0?swing*(1-wave):swing
    const offer=side>0?.73*act.reach:0

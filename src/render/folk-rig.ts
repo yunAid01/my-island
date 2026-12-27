@@ -59,7 +59,7 @@ export function folkRig(model:T.Group,s:Build,seed:number,{open,shut,talk}:Expre
     leg.scale.y=shin.length()/.308
     leg.quaternion.setFromUnitVectors(down,shin.normalize())
    }
-   const swing=-.55*stride*side+.04*idle
+   const swing=-.55*stride*side+.04*idle-(side<0?.16*aware:0)
    if(s.pose==='hook'){arm.rotation.set(-.62+.02*idle,0,-side*.35)}
    else if(s.pose==='read'){arm.rotation.set(-.95+.02*idle,-side*.55,0)}
    else if(s.pose==='carry'&&side<0){arm.rotation.set(-.28+.25*swing,0,-.12+.02*idle)}
