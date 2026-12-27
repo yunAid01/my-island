@@ -11,8 +11,8 @@ export const hillSteps=Array.from({length:steps*2+1},(_,i)=>{
  const length=rest?bottom-top-flight*2:run
  return {z:start-length/2,length,y:(i<steps?i+1:i)*height}
 })
-// Keep the road and the summit fixed, bowing gently around the shoulder.
-export const stepCentre=(z:number)=>x+.73*Math.sin(2*Math.PI*(bottom-z)/(bottom-top))*smooth(bottom,bottom-2,z)*smooth(top,top+2,z)
+// Keep the foot of the stair inside the planted verge. Allow a wider turn above the landing.
+export const stepCentre=(z:number)=>x+(.24+.49*smooth(bottom-5,top+5,z))*Math.sin(2*Math.PI*(bottom-z)/(bottom-top))*smooth(bottom,bottom-2,z)*smooth(top,top+2,z)
 export const stepGrade=(z:number)=>half*(Math.min(1,Math.max(0,(bottom-z)/flight))+Math.min(1,Math.max(0,(top+flight-z)/flight)))
 export const stairY=(z:number)=>Math.ceil(stepGrade(z)/height-1e-8)*height
 export function stairBank(u:number,v:number,h:number){
