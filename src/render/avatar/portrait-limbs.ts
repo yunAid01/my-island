@@ -6,11 +6,11 @@ import {flat,trainer} from '../residents/visual/portrait-shoes.ts'
 import {homeBoot} from '../residents/visual/home-proportions.ts'
 
 const dye=(color:number)=>new T.MeshStandardMaterial({color,roughness:.91})
-const yellow=dye(sister.bottom)
+const yellow=dye(sister.bottom),summerSkin=dye(taeSkin)
 const sets={
- beomjin:{fit:trainer,name:'beomjin-trainer',upper:dye(0x005a2b),lower:dye(0xffe7b8)},
+ beomjin:{fit:trainer,name:'beomjin-trainer',upper:dye(0x005a2b),lower:summerSkin},
  seoyoung:{fit:flat,name:'seoyoung-flat',upper:dye(0xffe6c7),lower:dye(0xfff6df)},
- taeyoung:{fit:taeSandal,name:'tae-player-sandal',upper:dye(taeShorts),lower:dye(taeSkin)},
+ taeyoung:{fit:taeSandal,name:'tae-player-sandal',upper:dye(taeShorts),lower:summerSkin},
  jinju:{fit:jinjuShoe,name:'jinju-player-shoe',upper:yellow,lower:yellow}
 }
 

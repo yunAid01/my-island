@@ -34,9 +34,11 @@ test('individual straps and soles stay with all three players through a costume 
  }
 })
 
-test('Tae has a warmer complexion down to the toes and no hand tint leaks to other seats or cuts',async()=>{
+test('Tae shares Beomjin’s exact skin tone down to the toes without tinting other seats or haircuts',async()=>{
  const {taeSkin,taeSheet}=await import('../../../src/render/residents/club/taeyoung.ts')
- assert.ok((taeSkin>>16)<242&&(taeSkin>>8&255)<197)
+ const {clubSheets}=await import('../../../src/render/residents/club/ink.ts')
+ assert.equal(taeSkin,clubSheets.beomjin.tone)
+ assert.equal(taeSheet.skin,clubSheets.beomjin.skin)
  assert.equal(taeSheet.skin,'#'+taeSkin.toString(16))
  const npc=resident('taeyoung')
  for(const name of ['club-ears','folk-sleeve','folk-leg','sole-l'])assert.ok(palette(npc.root.getObjectByName(name)).has(taeSkin),name)
