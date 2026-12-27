@@ -20,6 +20,8 @@ test('a foreground house can open around the active walker without cutting share
  m.onBeforeCompile(code)
  assert.equal(code.uniforms.grain.value,5)
  assert.match(code.fragmentShader,/isOrthographic/)
+ // A sloping board can be closer than the player but still below their ankle.
+ assert.match(code.fragmentShader,/dot\(-vViewPosition-walkerEye,viewMatrix\[1\].xyz\)>-\.8/)
  focusWalker(camera,actor)
  camera.position.set(5,1,8);camera.updateMatrixWorld()
  view.begin(camera)

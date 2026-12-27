@@ -32,7 +32,7 @@ export function walkerWindow(){
    s.uniforms.walkerEye=walkerEye
    s.fragmentShader='uniform vec3 walkerEye;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`
     #include <clipping_planes_fragment>
-    if(walkerEye.z<-.1 && -vViewPosition.z>walkerEye.z+.12){
+    if(walkerEye.z<-.1 && -vViewPosition.z>walkerEye.z+.12 && dot(-vViewPosition-walkerEye,viewMatrix[1].xyz)>-.8){
      float ratio=isOrthographic?1.:-walkerEye.z/max(.01,vViewPosition.z);
      vec2 gap=(-vViewPosition.xy*ratio-walkerEye.xy)*vec2(1.,.77);
      float fade=smoothstep(.99,1.52,length(gap));
