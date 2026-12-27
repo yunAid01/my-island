@@ -26,7 +26,7 @@ export function mineCrag(){
   block(1.57,3.84,-.93,1.77,1.37,2.52,.21,.11),
   block(-.54,5.88,-1.39,3.15,1.04,2.55,.24,-.035))
  const worn:Field=(x,y,z)=>mass(x,y,z)+.032*Math.sin(2.4*x+1.2*z+2.1*y)+.038*Math.sin(y*6.8+.6*Math.sin(x*1.1+z*.8))
- const rock=carveOut(worn,block(0,.9,2.2,1.15,1.35,1.7,.12),.06)
+ const rock=carveOut(worn,block(0,1.2,2.2,1.56,1.73,1.7,.16),.06)
  const paint=(x:number,y:number,z:number)=>{
   const band=.5+.5*Math.sin(y*6.8+.8*Math.sin(x*.76)+.6*Math.cos(z*.43))
   const shade=.56+.44*band

@@ -11,8 +11,10 @@ test('the exchange opens onto the west station road and every shop door has a le
  const gate=townDoor('exchange')
  assert.ok(gate.x>stops[0].x&&gate.x< -58&&gate.z>35&&gate.z<39)
  for(let z=gate.z;z<39;z+=.25)assert.ok(districtLane(gate.x,z,.5)&&pass(gate.x,z))
- assert.ok(Math.abs(townDoor('mineshop').z-townDoor('mine').z)<.01)
- for(const {x,z} of [...['exchange','pets','mineshop'].map(townDoor),stationDoor]){
+ const mine=townDoor('mine')
+ assert.ok(mine.z<townDoor('mineshop').z-10)
+ for(let z=mine.z;z<-40.6;z+=.25)assert.ok(districtLane(mine.x,z,.5)&&pass(mine.x,z))
+ for(const {x,z} of [...['exchange','pets','mineshop','mine'].map(townDoor),stationDoor]){
   assert.ok(districtLane(x,z,.38),[x,z].join(','))
   for(let j=-1;j<=1;j+=.25)assert.ok(pass(x+j,z),[x+j,z].join(','))
  }

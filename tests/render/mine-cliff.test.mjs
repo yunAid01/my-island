@@ -42,8 +42,11 @@ test('mine mouth meets the waterfall bank at ground level, leaving the stair app
  assert.equal(townBlocked(door.x,door.z),false)
  // A walk-in view of the dark recess, not stone blocking the doorway.
  const opening=new T.Raycaster(new T.Vector3(s.x,1.1,door.z),new T.Vector3(0,0,-1))
- assert.ok(opening.intersectObject(rock)[0]?.point.z<=s.z+.6)
- for(const offset of [-1.6,-.85,0,.85,1.6])for(const y of [.25,1.4,2.1]){
+ for(const dx of [-1.37,0,1.37])for(const y of [.35,2.72]){
+  opening.set(new T.Vector3(s.x+dx,y,door.z),new T.Vector3(0,0,-1))
+  assert.ok(opening.intersectObject(rock)[0]?.point.z<=s.z+.65,'wide and tall gallery opening')
+ }
+ for(const offset of [-1.92,-.85,0,.85,1.92])for(const y of [.25,1.4,2.1]){
   opening.set(new T.Vector3(s.x+offset,y,door.z),new T.Vector3(0,0,-1))
   assert.ok((opening.intersectObject(stone)[0]?.point.z??-Infinity)<s.z+1.5,'cliff cuts across the door')
  }
