@@ -21,7 +21,7 @@ export function hunt(L) {
   const close = (m, reach) => m.at && !m.away && Math.abs(m.at.y - me.at.y) < 2.4 && Math.hypot(m.at.x - me.at.x, m.at.z - me.at.z) < reach + (m.foe.boss ? 1.3 : 0);
   function pop(m) {
     const { foe } = m; L.stars.burst(m.at.x, m.at.y + foe.size * 0.6, m.at.z, shapes[foe.id].colors, foe.boss ? 60 : 18, foe.boss ? 6 : 3.4); m.away = restSeconds(foe); m.body.visible = m.soft.visible = false;
-    const won = L.keep.popped(foe.id); hud.toast(`${foe.name}${foe.boss ? ' 통과!' : ' 잡았다!'} +${won.miles}마일${won.first ? ' · 첫 만남 보너스' : ''}`, foe.boss || foe.rare ? 'gold' : ''); L.moved(won.moved);
+    const won = L.keep.popped(foe.id); hud.toast(`${foe.name}${foe.boss ? ' 통과!' : ' 잡았다!'} +${won.miles}마일 · 종이별 ${won.stars}개${won.first ? ' · 첫 만남 보너스' : ''}`, foe.boss || foe.rare ? 'gold' : ''); L.moved(won.moved);
   }
   function strike() {
     const target = all.filter((m) => close(m, 2.7)).sort((a, b) => Math.hypot(a.x - me.at.x, a.z - me.at.z) - Math.hypot(b.x - me.at.x, b.z - me.at.z))[0]; landed = true; if (!target) return;

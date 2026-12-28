@@ -10,6 +10,7 @@ export const bodies:Record<string,readonly Ring[]>={
  tee:[[.27,.47],[.3,.49],[.6,.472],[.78,.445],[.85,.37]],
  cardigan:[[.24,.5],[.28,.52],[.6,.49],[.79,.455],[.86,.37]],
  overall:[[.25,.5],[.29,.52],[.46,.5],[.62,.475],[.79,.445],[.85,.37]],
+ varsity:[[.31,.47],[.34,.525],[.5,.515],[.79,.465],[.87,.38]],
  jacket:[[.33,.49],[.36,.515],[.5,.5],[.79,.46],[.87,.38]],
  hoodie:[[.24,.49],[.29,.52],[.58,.505],[.79,.46],[.86,.39]],
  apron:[[.22,.55,0,.012],[.4,.51],[.56,.46],[.79,.44],[.85,.37]],
@@ -44,6 +45,8 @@ export const bodyWork:Record<string,(p:T.Group,f:Profile,o:SeasonOutfit)=>void>=
   tailored(p,'pouch',o.color,0,.6,.35,.52,.36,.12);for(const e of sides){along(p,f,o.color,.034,[[.72,e*.42],[.82,e*.6],[.86,e*1.2]],.02);along(p,f,o.color,.034,[[.86,PI-e*1.2],[.76,PI-e*.6],[.62,PI-e*.3]],.02);const g=pin(p,f,.74,e*.42,.06);bead(g,thread.gold,0,0,0,.035,.035,.015)}
   for(const e of sides)along(p,f,paler(o.color,.45),.008,[[.29,e*.06],[.4,e*.06],[.44,e*.3],[.44,e*1.2]],.008)
  },
+ // A letterman jacket: ribbed hem and neck with a stripe, a placket and five snaps.
+ varsity(p,f,o){for(const [y,t,r] of [[.29,.42,.5],[.8,.91,.415]] as const){sew(p,o.trim,{deep:y<.5?bodyDeep:.87,rows:[[y,r-.03],[y+.02,r+.035],[t-.02,r+(y<.5?.045:.03)],[t,r-(y<.5?0:.04)]]});strip(p,{rows:[[y,r+.045],[t,r+.045]],deep:y<.5?bodyDeep:.87},o.color,(y+t)/2-.018,(y+t)/2+.018,.006)}along(p,f,deeper(o.color,.22),.012,[[.43,0],[.6,0],[.79,0]]);buttonsDown(p,f,o.accent,4)},
  jacket(p,f,o){sew(p,o.trim,{deep:bodyDeep,rows:[[.31,.49],[.33,.525],[.38,.525],[.4,.505]]});lapels(p,f,o.trim,.71,.13);along(p,f,deeper(o.color,.25),.012,[[.37,0],[.55,0],[.72,0]])},
  hoodie(p,f,o){sew(p,o.color,{deep:.9,rows:[[.78,.42],[.82,.5],[.9,.49],[.93,.4]]});if(!o.coat.includes('belly'))tailored(p,'pouch',deeper(o.color,.1),0,.4,.38,.42,.17,.1);for(const e of sides){along(p,f,o.trim,.014,[[.82,e*.16],[.7,e*.2],[.6,e*.18]],.05);bead(pin(p,f,.6,e*.18,.05),o.trim,0,0,0,.022,.03,.022)}sew(p,deeper(o.color,.12),{deep:bodyDeep,rows:[[.22,.49],[.24,.525],[.3,.53],[.32,.515]]})},
  apron(p,f,o){tailored(p,'pouch',o.trim,0,.68,.31,.42,.3,.12);strip(p,f,o.trim,.545,.585,.02);for(let i=-4;i<=4;i++){const g=hang(p,f,.55,.23,i*.16,.012);shape(g,petal(),i%2?o.trim:paler(o.trim,.3),0,0,0,.095,.33,.05)}for(const e of sides)along(p,f,o.trim,.026,[[.76,e*.38],[.84,e*.62],[.86,e*1.4]],.02);bow(pin(p,f,.56,PI,.03),o.trim,.17)},

@@ -1,4 +1,4 @@
-export const furnitureKinds=89
+export const furnitureKinds=99
 const validIndex=i=>Number.isSafeInteger(i)&&i>=0&&i<furnitureKinds
 export function validFurnitureRooms(value,owned){
  if(value===null||typeof value!=='object'||Array.isArray(value)||Object.getPrototypeOf(value)!==Object.prototype)return false

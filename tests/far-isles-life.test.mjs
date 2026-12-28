@@ -10,6 +10,7 @@ import {quests} from '../src/world/far-isles/life/quest-list.ts'
 import {advance,askOf,goalsOf,handIn,progress,take} from '../src/world/far-isles/life/quests.ts'
 import {ownsRide,rides} from '../src/world/far-isles/life/rides.ts'
 import {parked,roll} from '../src/world/far-isles/life/drive.ts'
+import {boons,buyTackle,tackles,useBait,wearTackle,wornTackle} from '../src/world/far-isles/life/gear.ts'
 import {isleClothes,islePets} from '../src/world/far-isles/wares.ts'
 import {clothes} from '../src/world/player-clothes.ts'
 import {petClothes} from '../src/world/pet-clothes.ts'
@@ -26,6 +27,9 @@ test('all that a player can do on both islands still fits the record',()=>{
  const log={}
  for(const f of isleFish)keep(log,f,f.cm[1])
  for(const f of foes)log['foe.'+f.id]=999
+ for(const t of tackles)log['gear.'+t.id]=5
+ for(const slot of ['rod','float','reel','bait'])wearTackle(log,slot,tackles.find(t=>t.slot===slot).id)
+ log['star.all']=9999
  for(const m of memories)log['mem.'+m.id]=1
  for(const m of meals)log['meal.'+m.id]=50
  for(const r of rides)log['ride.'+r.id]=1
@@ -91,7 +95,21 @@ test('what the islands sell keeps its place in the wardrobe',()=>{
  assert.deepEqual(clothes.slice(125).map(c=>c.id),isleClothes.map(c=>c.id));unique(isleClothes.map(c=>c.id))
  assert.deepEqual(petClothes.slice(49),islePets);assert.equal(petClothes[46],undefined)
  const rack=(n,worn=true)=>({owned:[n],trails:[],wearing:worn?{boksul:n}:{},trail:-1})
- for(const n of [0,45,49,54])assert.ok(validPetRack(rack(n)),'pet set '+n)
+ for(const n of [0,45,49,57])assert.ok(validPetRack(rack(n)),'pet set '+n)
  for(const n of [46,48]){assert.ok(validPetRack(rack(n,false)));assert.equal(validPetRack(rack(n)),false,'a charm is not a dress')}
- assert.equal(validPetRack(rack(55,false)),false)
+ assert.equal(validPetRack(rack(58,false)),false)
+})
+
+test('island tackle is bought once, worn, and bait runs out',()=>{
+ unique(tackles.map(t=>t.id));for(const isle of ['dankook','future-city'])for(const slot of ['rod','float','reel','bait'])assert.ok(tackles.filter(t=>t.isle===isle&&t.slot===slot).length>1,isle+slot)
+ const log={};assert.equal(buyTackle(log,'pencil',259),undefined);assert.deepEqual(log,{});assert.equal(buyTackle(log,'pencil',260),260);assert.equal(buyTackle(log,'pencil',999),undefined,'a rod is sold once')
+ assert.equal(wornTackle(log,'rod').id,'pencil');assert.equal(wearTackle(log,'rod','blossom'),false);assert.ok(wearTackle(log,'rod'));assert.equal(wornTackle(log,'rod'),undefined)
+ assert.equal(buyTackle(log,'honor',99999),undefined,'miles cannot stand in for stars');log['star.all']=45;assert.equal(buyTackle(log,'honor',0),0);assert.equal(log['star.all'],undefined);assert.ok(validIsles(log))
+ assert.equal(buyTackle(log,'petalbait',60),60);const plain=boons({}).rare;assert.ok(boons(log).rare>plain);for(let i=4;i>=0;i--)assert.equal(useBait(log).left,i);assert.equal(useBait(log),undefined);assert.ok(validIsles(log))
+})
+
+test('every pond has its own fish and rarer luck brings rarer fish',()=>{
+ for(const spot of ['falls','lotus','reed','deep']){const own=isleFish.filter(f=>f.spot===spot);assert.ok(own.some(f=>f.rank==='legend'));assert.ok(own.filter(f=>f.rank!=='common').length>2)}
+ let i=0;const roll=()=>(i=(i*7+3)%101)/101,count=(rare,spot)=>{i=5;let n=0;for(let k=0;k<400;k++){const f=bite('dankook','pond',false,0,roll,spot,rare).kind;assert.ok(!f.spot||f.spot===spot);if(f.rank!=='common')n++}return n}
+ assert.ok(count(.3,'lotus')>count(0,'lotus'));assert.ok(count(0,'deep')>0)
 })

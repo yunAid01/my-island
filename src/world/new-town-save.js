@@ -4,7 +4,7 @@ import {validGiftLog} from './gifts/gift-store.js'
 import {validIsles} from './far-isles/life/log.js'
 export const shareKinds=30, shareLimit=99
 export const oreKinds=6, pickKinds=5
-export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4, petCharmKinds=3, petIsleKinds=6
+export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4, petCharmKinds=3, petIsleKinds=9
 export const dressedPets=['boksul','tiger','curl','plaza','dragon','park','wawa','siru']
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const shape=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))

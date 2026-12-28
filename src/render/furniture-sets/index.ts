@@ -11,7 +11,7 @@ import {sweets} from './sweets.ts'
 // is already standing in a room is filled in the moment it does.
 let carved:readonly Build[]|undefined
 export const islandSets=import('./islands.ts').then(m=>{carved=m.islands},()=>{})
-const islands=[0,1,2,3,4,5,6,7].map((i):Build=>(model,color)=>{
+const islands=Array.from({length:18},(_,i):Build=>(model,color)=>{
  let move=carved?.[i]!(model,color)
  if(!carved)void islandSets.then(()=>{move=carved?.[i]!(model,color)})
  return (u,t,dt)=>move?.(u,t,dt)
@@ -36,5 +36,7 @@ export const setUses:readonly ThemeUse[]=[
  turn('네온 켜기','네온 끄기','두근두근, 방 분위기가 확 달라졌어.'),turn('노래 부르기','노래 멈추기','다음 곡은 나야! 마이크 줘.'),
  rug('노란 꽃밭 한가운데 있는 기분.'),rug('하트가 바닥에 뿅.'),rug('발바닥이 간질간질해.'),rug('구름을 밟고 서 있어!'),rug('무지개 끝에는 우리 집이 있지.'),rug('곰돌이가 배를 내줬어. 고마워!'),
  seat('책상에 앉기',.54,-.5,'선생님 몰래 쪽지 쓰는 중.'),turn('사물함 열기','사물함 닫기','까먹고 있던 간식이 나왔어!'),turn('트로피 비추기','불 끄기','함께 뛴 날들이 반짝여.'),turn('곰 쓰다듬기','그만 쓰다듬기','시험 전에 쓰다듬으면 행운이 온대.'),
- seat('지하철 의자에 앉기',.56,.2,'다음 역은, 우리 집. 우리 집입니다.'),turn('신호등 켜기','신호등 끄기','초록불일 때만 건너기!'),turn('자판기 켜기','자판기 끄기','덜컹! 시원한 게 나왔어.'),turn('야경 켜기','야경 끄기','창밖에 미래도시가 반짝여.')
+ seat('지하철 의자에 앉기',.56,.2,'다음 역은, 우리 집. 우리 집입니다.'),turn('신호등 켜기','신호등 끄기','초록불일 때만 건너기!'),turn('자판기 켜기','자판기 끄기','덜컹! 시원한 게 나왔어.'),turn('야경 켜기','야경 끄기','창밖에 미래도시가 반짝여.'),
+ turn('낚싯대 고르기','제자리에 두기','오늘은 어느 연못으로 갈까?'),turn('수조 불 켜기','수조 불 끄기','뻐끔뻐끔. 나랑 눈이 마주쳤어.'),turn('어탁 자랑하기','그만 보기','이만했다니까! 진짜로!'),turn('과잠 걸쳐 보기','다시 걸기','등이 따뜻해. 어깨도 넓어진 것 같아.'),seat('벚꽃 아래 앉기',.52,.15,'사월이 우리 집에만 남아 있어.'),
+ seat('정류장에 앉기',.5,.1,'곧 도착: 거실행. 잠시만 기다려 주세요.'),seat('버스 침대에 눕기',.86,.3,'이번 정류장은 꿈나라, 꿈나라입니다.','soak'),turn('인형 뽑기','동전 아끼기','조금만 더… 아, 놓쳤다!'),turn('네온 켜기','네온 끄기','물고기가 벽에서 헤엄쳐.'),turn('관제탑 켜기','관제탑 끄기','꾸익 항공, 착륙을 허가합니다.')
 ]

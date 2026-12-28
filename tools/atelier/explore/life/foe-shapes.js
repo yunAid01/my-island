@@ -1,13 +1,11 @@
 // The monsters of the two islands, carved like toys: a body that squashes and two feet that step. Every one faces +z.
-const ink = 0x2f2632, white = 0xfffdf6, blush = 0xf59a8b;
-const eyes = (k, y, z, gap = 0.17, r = 0.085, mood = 0) => { for (const s of [-1, 1]) { k.ball(white, s * gap, y, z, r * 1.25, r * 1.4, r * 0.6); k.ball(ink, s * gap * 0.94, y - r * 0.1, z + r * 0.5, r * 0.68, r * 0.86, r * 0.4); k.ball(white, s * gap - r * 0.2, y + r * 0.42, z + r * 0.82, r * 0.24, r * 0.24, r * 0.14); if (mood) k.box(ink, s * gap, y + r * 1.75, z + r * 0.35, r * 2.3, r * 0.5, r * 0.5, { rz: s * mood }); } };
-const cheeks = (k, y, z, gap, r = 0.055) => { for (const s of [-1, 1]) k.ball(blush, s * gap, y, z, r * 1.3, r * 0.8, r * 0.4); };
-const mouth = (k, y, z, w, open = 0) => { if (open) { k.ball(0x7a2f3a, 0, y, z, w, open, 0.03); k.ball(0xf08a86, 0, y - open * 0.45, z + 0.012, w * 0.6, open * 0.42, 0.025); } else k.tube(ink, 0.018, [[-w, y + 0.03, z - 0.01], [-w * 0.5, y - 0.02, z + 0.01], [0, y - 0.035, z + 0.015], [w * 0.5, y - 0.02, z + 0.01], [w, y + 0.03, z - 0.01]]); };
-const foot = (c, r = 0.13) => (k) => { k.ball(c, 0, r * 0.62, 0.04, r, r * 0.62, r * 1.35); k.pole(c, 0, r * 1.3, 0, r * 0.42, r * 1.7); };
-const gear = (k, c, x, y, z, r, turn) => k.within(x, y, z, turn ?? {}, () => { k.pole(c, 0, 0, 0, r, 0.09, { rx: Math.PI / 2 }); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.box(c, Math.sin(a) * r, Math.cos(a) * r, 0, r * 0.42, r * 0.42, 0.09, { rz: -a }); } });
+import { newer } from './foe-shapes-more.js';
+import { cheeks, eyes, foot, gear, ink, mouth, white } from './foe-parts.js';
+
 
 // body(k), foot(k), hip: how far apart the feet stand, colors: what it bursts into.
 export const shapes = {
+  ...newer,
   papers: { hip: 0.2, foot: foot(0x5c6f9a), colors: [0xfffdf2, 0xf3e6c4, 0xe25a4b], body(k) {
     const turns = [0.05, -0.12, 0.09, -0.04, 0.14, -0.08, 0.03, -0.15, 0.1, 0]; turns.forEach((ry, i) => { k.box(i % 3 === 1 ? 0xf3e6c4 : 0xfffaf0, Math.sin(i * 2.1) * 0.03, 0.29 + i * 0.066, Math.cos(i * 1.7) * 0.025, 0.72, 0.062, 0.56, { ry }); if (i % 3 === 0) k.box(0xc9d6e8, 0, 0.297 + i * 0.066, 0.29, 0.5, 0.012, 0.03, { ry }); });
     k.box(0xe25a4b, 0.27, 0.99, 0.1, 0.13, 0.03, 0.3, { ry: 0.2 }); k.tube(0x9aa4b4, 0.016, [[-0.29, 0.93, 0.26], [-0.29, 1.02, 0.3], [-0.2, 1.02, 0.3], [-0.2, 0.86, 0.31]]); eyes(k, 0.7, 0.31, 0.16, 0.09, -0.3); mouth(k, 0.47, 0.33, 0.1, 0.055); cheeks(k, 0.56, 0.32, 0.27);
