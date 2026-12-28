@@ -55,12 +55,12 @@ export const furnitureSets=[
  {name:'도시 야경 창',price:780,w:2.6,d:.7,color:0x26305c},
  {name:'낚싯대 거치대',price:300,w:1.8,d:.8,color:0x9a6a3c},
  {name:'연못 수조',price:640,w:2.2,d:1,color:0x7fb8a8},
- {name:'자랑스러운 어탁',price:360,w:1.9,d:.6,color:0xf6ead0},
+ {name:'자랑스러운 어탁',price:360,w:1.9,d:0.74,color:0xf6ead0},
  {name:'과잠 옷걸이',price:390,w:1.4,d:1,color:0x1f4f8f},
- {name:'벚꽃 나무 벤치',price:720,w:2.6,d:1.6,color:0xf59ab8},
- {name:'버스 정류장 벤치',price:580,w:2.6,d:1.1,color:0x5a9f66},
+ {name:'벚꽃 나무 벤치',price:720,w:2.6,d:2.2,color:0xf59ab8},
+ {name:'버스 정류장 벤치',price:580,w:2.7,d:1.25,color:0x5a9f66},
  {name:'720-3 버스 침대',price:940,w:2,d:3,color:0x4f9a5c},
- {name:'인형 뽑기 기계',price:760,w:1.4,d:1.3,color:0xff7a9c},
+ {name:'인형 뽑기 기계',price:760,w:1.4,d:1.6,color:0xff7a9c},
  {name:'네온 물고기 간판',price:420,w:2,d:.6,color:0x2b2740},
  {name:'꼬마 관제탑',price:690,w:1.4,d:1.4,color:0xdfe6ee}
 ] as const
