@@ -51,6 +51,15 @@ node --experimental-strip-types tools/pilots/account-provider-check/run.mjs prep
 | 로그인 준비 | `enable.sql` | `ready.sql`에서 활성 9·15·4, 점유와 세션 0 |
 | 일회성 제어 | `arm.sql` | `armed.sql`로 정확한 함수 본문과 권한, 남은 시간, 실시간 닫힘 확인. 15분 안에 시작하고 종료한다. |
 
+## 이전 실행을 보존하는 일회성 절차
+
+첫 검수에서 이동 두 번째 예약 전에 중단된 경우에만 사용한다. 기본 설치와 검수 창은 사용량이 남은 상태에서 계속 거부된다. 이 절차는 별도 변경 승인이 있어야 한다. 로컬 도우미는 파일만 작성하며 자동 실행하지 않는다.
+
+1. 종료 한 시간 뒤 조직 사용량을 다시 확인한다. 공개 채널 복구, 임시 제어 함수 제거 및 `empty.sql` 확인이 먼저다. 집계 지연, 운영 예상 사용량과 10만 건 여유를 포함한 다음 시험 예산을 별도로 확인한다.
+2. `archive.sql`은 첫 실행 종료 시각, 마감, 4회 조회·5회 이동·3회 발급·14건 권한·24건 예약 및 기존 한도를 대조한다. 지문·역할·정책·빈 데이터·닫힌 게이트가 일치해야 한다. 전용 비공개 스키마 `island_probe_history`에 테이블 한 개를 만들고 원장 한 행 전체를 원본과 대조한 뒤 현재 할당만 닫힌 초기 상태로 바꾼다. 서비스 역할을 포함해 앱에서는 과거 원장을 읽거나 갱신할 수 없다. 같은 보관소가 있으면 재실행이 거부된다.
+3. 기본 롤백 결과가 보관 24·현재 0·열림 두 항목 false일 때만 별도 승인한 변경을 확정한다. 별도 연결로 `archived.sql`과 `verify.sql`을 확인한다. 이후에도 합성 세트 준비, 공개 채널 변경과 시험 시작은 각각 원래의 승인과 최신 예산이 필요하다.
+4. 새 검수를 열기 전 취소한다면 임시 함수와 합성 세트를 먼저 정리한다. `restore.sql`은 새 시험의 기한·관측·지출이 모두 없을 때만 닫힌 상태를 과거 원장으로 되돌린다. 복구 후 보관 24·현재 24, 게이트 비활성 및 `empty.sql`을 확인한다. 보관소는 유지한다. 새 시험을 시작한 뒤에는 복구로 새 지출 기록을 덮을 수 없다. 정리 절차만 진행한다.
+
 ## 한 번 실행
 
 Supabase 조직 전체 Usage의 Free 한도, 초기화 시각, 메시지 외 연결·로그·전송량·DB와 Vercel 팀 Hobby 여유를 새로 확인한다. 생성된 `usage.json`에서 프로젝트를 유지하고 비공개 전용·사용자 격리·무료 조건을 확인한 경우에만 `privateOnly`, `isolated`, `free`, `hobby`를 true로 기록한다. 관측 시각 `observed`와 실제 초기화 시각 `reset`은 UTC Unix 밀리초 정수다. 표시 잔여 메시지 `remaining`에서 운영 예상량 `forecast`와 아직 반영되지 않은 지연분 `delayed`를 뺀 수가 100,040건 이상이어야 한다. 불명확한 수치에 임의로 0을 쓰지 않는다. 관측 후 10분, 초기화, 제어 함수 준비 후 15분 중 가장 이른 시각 전에 종료한다.
@@ -79,6 +88,7 @@ node --experimental-strip-types tools/pilots/account-provider-check/run.mjs run-
 node --experimental-strip-types --test tools/pilots/account-provider-check/*.test.mjs
 node --experimental-strip-types tools/pilots/account-provider-check/window-check.mjs <local-pglite-dist-index.js>
 node --experimental-strip-types tools/pilots/account-provider-check/window-check.mjs <local-pglite-dist-index.js> --slow
+node --experimental-strip-types tools/pilots/account-provider-check/window-check.mjs <local-pglite-dist-index.js> --history
 ```
 
 두 번째 검사는 메모리 DB에 한해 지문을 치환한다. 실제 권한 역할과 SQL, 서명, 검수 절차를 쓰며 HTTP 전송과 소켓 응답은 로컬 대역으로 제한한다. 세 번째는 준비 29초와 두 번째 이동 직전 16.2초의 지연을 추가해 첫 점유의 45초가 지난 뒤에도 복구되는지 확인한다. 운영자 자료를 읽지 않는다. 실제 공급자 연결 및 계량 확인은 별도다.

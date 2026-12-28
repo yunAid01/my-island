@@ -30,8 +30,9 @@ async function prepare(dir){
  const {estateFixture}=await import('../account-admission/stage/estates/prepare.mjs')
  const {fullPlan}=await import('../account-handoff/closed-plan.mjs')
  const {windowFiles}=await import('./window.mjs')
+ const {history}=await import('./history.mjs')
  const set=estateFixture()
- for(const [name,text] of Object.entries({...fullPlan,...set.files,...windowFiles(set)})){
+ for(const [name,text] of Object.entries({...fullPlan,...set.files,...windowFiles(set),...history})){
   guard(/ROLLBACK;\s*$/.test(text)&&!/^\s*COMMIT;/im.test(text))
   await dir.write(name+'.sql',text)
  }

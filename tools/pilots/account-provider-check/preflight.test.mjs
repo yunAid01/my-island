@@ -16,6 +16,7 @@ test('local preflight needs no keys, rejects stale and used trials and cannot st
  try{
   assert.equal(run('prepare').status,0)
   const files=readdirSync(dir)
+  for(const name of ['archive.sql','archived.sql','restore.sql'])assert.ok(files.includes(name))
   assert.notEqual(run('check-ready').status,0)
   const mark=elapsed=>writeFileSync(join(dir,'usage.json'),JSON.stringify({project,privateOnly:true,
    isolated:true,free:true,hobby:true,observed:Date.now()-elapsed,reset:Date.now()+86400000,

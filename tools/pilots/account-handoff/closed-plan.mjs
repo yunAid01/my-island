@@ -32,7 +32,10 @@ const pins=signatures.map(s=>{
  if(matches.length!==1)throw Error('Review signature')
  return "('"+s+"','"+createHash('sha256').update(matches[0][2]).digest('hex')+"')"
 }).join(',\n')
-const check=installed=>header+`
+const unused=`end_at IS NOT NULL OR provider_observed_at IS NOT NULL
+    OR provider_reset_at IS NOT NULL OR provider_remaining IS NOT NULL OR reserve_margin<>100000 OR
+    read_limit+grant_limit+move_limit+auth_limit+message_limit+reads+grants+moves+auth_checks+messages<>0`
+const check=(installed,prior=false)=>(prior?header.replace('preparing constant boolean := true;','preparing constant boolean := false;'):header)+`
  IF extended IS DISTINCT FROM ${installed} THEN RAISE EXCEPTION 'STOP shape'; END IF;
  ${state}
  ${installed?`
@@ -44,15 +47,22 @@ const check=installed=>header+`
     WHERE obj_description(to_regclass(x.tab),'pg_class') IS DISTINCT FROM 'account-scene-closed-v1')
   OR (SELECT count(*) FROM island_account_draft.server_hint_gate)<>1
   OR (SELECT count(*) FROM island_account_draft.quota_guard)<>1
-  OR EXISTS(SELECT FROM island_account_draft.quota_guard WHERE end_at IS NOT NULL OR provider_observed_at IS NOT NULL
-    OR provider_reset_at IS NOT NULL OR provider_remaining IS NOT NULL OR reserve_margin<>100000 OR
-    read_limit+grant_limit+move_limit+auth_limit+message_limit+reads+grants+moves+auth_checks+messages<>0)
+  OR EXISTS(SELECT FROM island_account_draft.quota_guard WHERE ${prior?firstClosedWindowMismatch:unused})
  THEN RAISE EXCEPTION 'STOP drift'; END IF;`:`
  IF EXISTS(SELECT FROM pg_policy WHERE polrelid='realtime.messages'::regclass AND polname='island_account_server_hint_write_guard')
  THEN RAISE EXCEPTION 'STOP standalone'; END IF;`}
 END
 $scope$;
 `
+// No other spent window, including a successful follow-up, can match this one.
+const firstClosedWindowMismatch=`(singleton AND NOT enabled AND mode='verified-preview' AND reserve_margin=100000
+    AND end_at BETWEEN timestamptz '2026-12-28 15:33:00Z' AND timestamptz '2026-12-28 15:33:05Z'
+    AND clock_timestamp()>=end_at+interval '1 hour'
+    AND provider_observed_at BETWEEN end_at-interval '10 minutes' AND end_at-interval '50 seconds'
+    AND provider_reset_at=timestamptz '2027-01-18 10:00:00Z' AND provider_remaining BETWEEN 100040 AND 2000000
+    AND (read_limit,grant_limit,move_limit,message_limit,auth_limit)=(5,3,6,29,14)
+    AND (reads,grants,moves,messages,auth_checks)=(4,3,5,24,14)) IS DISTINCT FROM TRUE`
+export const firstClosedWindow=check(true,true)
 const install=sql+'\n'+tables.map(t=>"comment on table "+t+" is 'account-scene-closed-v1';").join('\n')
 const revert=['drop policy island_account_server_hint_write_guard on realtime.messages;',restore,
  ...[...signatures].reverse().map(s=>'drop function '+s+';'),...tables.map(t=>'drop table '+t+';')].join('\n')

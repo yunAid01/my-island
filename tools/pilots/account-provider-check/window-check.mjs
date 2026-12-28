@@ -8,6 +8,7 @@ import {estateFixture} from '../account-admission/stage/estates/prepare.mjs'
 import {fullPlan} from '../account-handoff/closed-plan.mjs'
 import {windowFiles} from './window.mjs'
 import {rehearse} from './rehearse.mjs'
+import {checkHistory} from './history-check.mjs'
 const {PGlite}=await import(pathToFileURL(resolve(process.argv[2])).href)
 const db=await PGlite.create(),scalar=async(sql,p)=>(await db.query(sql,p)).rows[0].v
 try{
@@ -24,7 +25,11 @@ try{
  const apply=s=>db.exec(localize(s).replace(/ROLLBACK;\s*$/,'COMMIT;'))
  const set=estateFixture(),{files,manifest:m}=set,w=windowFiles(set)
  for(const s of Object.values(w)){assert.match(s,/ROLLBACK;\s*$/);assert.doesNotMatch(s,/\bCOMMIT;|\bCASCADE\b/i)}
- await apply(fullPlan.install);await apply(files.seed);await apply(files.enable)
+ await apply(fullPlan.install)
+ if(process.argv[3]==='--history'){
+  await checkHistory(db,localize)
+ }else{
+ await apply(files.seed);await apply(files.enable)
  await assert.rejects(db.exec(w.arm));await db.exec('rollback')
  await db.exec(localize(w.arm))
  await assert.rejects(db.exec(localize(w.armed)));await db.exec('rollback')
@@ -69,4 +74,8 @@ try{
  assert.equal(await scalar('select reads as v from island_account_draft.quota_guard'),1)
  await apply(files.close);await apply(files.cleanup);await db.exec(localize(files.empty))
  console.log('PASS operator-only start, isolation, freshness, one use, shutdown, removal, ledger, empty')
-}catch{console.error('STOP local SQL check');process.exitCode=1}finally{await db.close()}
+ }
+}catch(e){
+ console.error('STOP local SQL check',e.code,e.position,e.stack?.match(/(?:history|window)-check\.mjs:\d+/)?.[0])
+ process.exitCode=1
+}finally{await db.close()}
