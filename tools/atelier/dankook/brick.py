@@ -1,5 +1,6 @@
 """Brick halls, each read from the owner's reference photographs."""
 import math
+import porch
 from facade import band
 from mass import Frame, block, glass_box, panel, plant, pyramid
 
@@ -20,7 +21,7 @@ def prow(kit, f, z, floors, long=0):
 def wing(kit, ring, z, floors, west):
     """Long brick wing: prow to the west, stair blocks on the roof and at the back."""
     f, g = Frame(ring[west], ring[(west + 1) % 4]), Frame(ring[(west + 1) % 4], ring[(west + 2) % 4])
-    top = block(kit, ring, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan'); band(kit, ring, z + 3.75, .3, .15, 'granite')
+    top = block(kit, ring, z, ['small'] + ['pane'] * (floors - 1), 'brick-tan'); band(kit, ring, z + 3.75, .3, .15, 'granite'); band(kit, ring, top - .35, .35, .22, 'granite')
     prow(kit, f, z, floors)
     block(kit, g.rect(g.long - 9, g.long + .4, 3, f.long - 3), top, ['blank'], 'brick-tan', 3.6)
     plant(kit, g, g.long * .55, 5, top, 8, 7, 3.4, 'brick-tan')
@@ -30,16 +31,23 @@ def wing(kit, ring, z, floors, west):
 BOX = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+def door(kit, ring, z):
+    """One lobby on each long side of a wing: both lawns lead somewhere."""
+    for i in (0, 1):
+        found = porch.spot([porch.edges(ring)[2 * i]], z); found and porch.lobby(kit, *found, wall='granite', pairs=2)
+
+
 def humanities(kit, r, z, floors):          # 인문관 and the low arcade that joins it to 상경관
-    wing(kit, BOX(43, 110, 183, 204), z, floors, 3); block(kit, BOX(82, 106, 204, 228), z, ['columns', 'small', 'small'], 'brick-tan')
+    wing(kit, BOX(43, 110, 183, 204), z, floors, 3); block(kit, BOX(82, 106, 204, 228), z, ['columns', 'small', 'small'], 'brick-tan'); door(kit, BOX(43, 82, 183, 204), z)
 
 
 def education(kit, r, z, floors):           # 사범관
-    wing(kit, BOX(42, 117, 309, 326), z, floors, 3); block(kit, BOX(84, 107, 286, 309), z, ['columns', 'small', 'small'], 'brick-tan')
+    wing(kit, BOX(42, 117, 309, 326), z, floors, 3); block(kit, BOX(84, 107, 286, 309), z, ['columns', 'small', 'small'], 'brick-tan'); door(kit, BOX(42, 84, 309, 326), z)
 
 
 def commerce(kit, r, z, floors):            # 상경관: wing on the axis, a glazed cross bar and two rear blocks
     wing(kit, BOX(41, 82, 245, 270), z, floors, 3)
+    door(kit, BOX(41, 79, 245, 270), z)
     top = block(kit, BOX(79, 101, 228, 286), z, ['whiteglass'] * floors, 'white')
     for y in (228, 265): block(kit, BOX(101, 118, y, y + 20), z, ['small'] + ['pane'] * (floors - 1), 'brick-tan'); block(kit, BOX(110, 118, y + 4, y + 16), top, ['blank'], 'brick-tan', 3.4)
 
@@ -65,7 +73,7 @@ def vault(kit, f, u0, u1, v0, v1, z):
 
 def engineering(wall):                      # 제1·2 (red) and 제3 (dark) engineering halls
     def make(kit, r, z, floors):
-        top = block(kit, r, z, ['triple'] * floors, wall, foot='granite')
+        top = block(kit, r, z, ['triple'] * floors, wall, foot='granite'); band(kit, r, z - .12, .26, .22, 'stone'); band(kit, r, top - .1, .3, .42, 'white')
         for i, (a, b) in enumerate(zip(r, r[1:] + r[:1])):
             f = Frame(a, b)
             if f.long < 20: continue

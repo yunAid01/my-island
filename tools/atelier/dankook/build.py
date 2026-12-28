@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, library, parking, planting, props, roads, stairway, street, student, terrain
+import clash, facade, landmarks, library, parking, planting, porch, props, roads, stairway, street, student, terrain
 from trees import tree
 from bears import bears
 from buildings import building
@@ -29,7 +29,7 @@ land = Ground(data)
 settle(data, land.campus)
 quay = landmarks.quay(land); data['ways'].append({'kind': 'service', 'line': [[-206, 353], list(quay[0])]})
 scene['sea'] = land.sea
-facade.GROUND = land.at                    # windows ask this before they open: none may look into soil
+facade.SILLS = True; porch.know(data); facade.GROUND = land.at                    # windows ask this before they open: none may look into soil
 for i, b in enumerate(data['buildings']):
     building(b, i)
 solid = clash.trees(scene); clash.windows(solid, None, True); clash.trim(data, land, solid)
@@ -83,7 +83,7 @@ kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep
 kinds.update({n: props.rock(i).bake('tree-' + n) for i, n in enumerate(('rock-a', 'rock-b'))})
 trees = props.forest(data, land) + props.boulders(land) + [('topiary', x, y, z, 1.5 - .06 * i, i * 2) for i, (x, y, z) in enumerate(pines)]
 gaon = LineString(AXIS.coords[1:])
-trees += planting.planted(data, land, gaon) + forecourt(data, land) + student.garden(*club)
+trees += planting.planted(data, land, gaon) + forecourt(data, land) + student.garden(*club) + porch.PLANTS
 cars = [street.sedan(m).bake(m) for m in ('car-white', 'car-dark', 'car-silver', 'car-blue')]
 
 
