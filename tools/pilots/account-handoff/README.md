@@ -14,11 +14,14 @@
 
 ```sh
 node --experimental-strip-types tools/pilots/account-handoff/check.mjs /path/to/pglite/dist/index.js
+node --experimental-strip-types tools/pilots/account-handoff/worlds-check.mjs /path/to/pglite/dist/index.js
 node --experimental-strip-types tools/pilots/account-handoff/db-check.mjs /path/to/pglite/dist/index.js
 node --experimental-strip-types --test tests/account-scene-preview.test.mjs tests/account-renderer-preview.test.mjs
 ```
 
-첫 검사는 기존 로그인 HTML과 로더, 실제 빌드한 비공개 모듈, 임시 PGlite, 독립 Chrome 두 창, 루프백 소켓을 사용한다. 원격 설정과 HTTP 진입부는 로컬 의존성으로 교체한다. 실제 공급자 REST 발신은 메모리에서 모의한다. 프레임 요청만 1.2초 간격으로 줄인다. 정상 입장 외에 기존 확인 화면, 기록 거부, 서명된 알림 직후 다음 기준 조회 전 위치 갱신, 실제 상대 모델 좌표와 서버 리비전 일치, 종료와 연결 단절을 검증한다. 두 번째 검사는 별도 메모리 DB에서 아래 SQL과 거부 사례를 검증한다.
+첫 검사는 기존 로그인 HTML과 로더, 실제 빌드한 비공개 모듈, 임시 PGlite, 독립 Chrome 두 창, 루프백 소켓을 사용한다. 원격 설정과 HTTP 진입부는 로컬 의존성으로 교체한다. 실제 공급자 REST 발신은 메모리에서 모의한다. 프레임 요청만 1.2초 간격으로 줄인다. 정상 입장 외에 기존 확인 화면, 기록 거부, 서명된 알림 직후 다음 기준 조회 전 위치 갱신, 실제 상대 모델 좌표와 서버 리비전 일치, 종료와 연결 단절을 검증한다. 세 번째 검사는 별도 메모리 DB에서 아래 SQL과 거부 사례를 검증한다.
+
+네 월드 검사는 `worlds-check.mjs`에서 로컬 합성 계정과 가상 전송을 사용해 좌석을 넓힌다. 운영 및 호스팅된 검수판은 이 설정을 받지 않는다. 먼저 각 월드 한 명씩 동시 입장해 다른 월드와의 격리, 중복 접속 및 비회원 거부를 확인한다. 별도 메모리 DB에서 DKRC 5명, 장호원 4명, 힐링 4명, 복슬 2명씩 정원을 채운다. 처음 권한을 받은 한 명을 보내는 사람으로 고르고 나머지 창에서 확정 위치가 실제 모델까지 반영되는지 대조한다. 마지막 인자에 `isolated`, `dkrc`, `janghowon`, `healing`, `boksul` 중 하나를 지정해 해당 조건만 검사할 수 있다. 이 결과만으로 모든 방향의 동시 이동, 장시간 유지, 실제 공급자 권한이나 본 게임 저장을 보장하지 않는다.
 
 ## 승인할 DB 변경 범위
 

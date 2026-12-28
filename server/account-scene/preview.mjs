@@ -2,7 +2,7 @@ import {createPrivateKey} from 'node:crypto'
 import {accountRendererConfig,accountRendererHandler} from '../account-renderer-preview.js'
 import {accountPreviewRpc,AccountRpcError} from '../account-preview-rpc.js'
 import {accountRealtimePreview} from '../account-realtime-preview.js'
-import {verifyAccountPreview} from '../account-preview-token.js'
+import {validAccountSeat,verifyAccountPreview} from '../account-preview-token.js'
 import {accountCheckpointAuthority,batchOK} from '../account-movement/peer-ground-runtime.mjs'
 import {checkpointProofAuthority} from '../account-movement/checkpoint-proof.mjs'
 import {accountServerHintRuntime} from '../account-movement/server-hint-runtime.mjs'
@@ -10,6 +10,13 @@ import {accountWireSlot,joinAccountProfile} from '../account-profile-fields.js'
 
 export const sceneRequested=env=>env.VERCEL_ENV==='preview'&&env.ISLAND_ACCOUNT_SCENE_PREVIEW==='1'&&process.env.VERCEL_ENV!=='production'
 export const sceneSeat=a=>a?.worldId==='dkrc'&&(a.role===0||a.role===1)||a?.worldId==='janghowon'&&a.role===2
+// The loopback fixture has all 15 memberships. Every hosted request stays
+// inside the three-seat window, including a misconfigured synthetic preview.
+export function sceneScope(mode,env,host=process.env){
+ if(mode!=='synthetic'||host.VERCEL||host.VERCEL_ENV||host.NODE_ENV==='production'||env?.VERCEL||
+    env?.VERCEL_ENV!=='preview'||env.ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT!=='1')return sceneSeat
+ return a=>validAccountSeat(a?.worldId,a?.role)
+}
 export const sceneLogin=b=>typeof b?.loginId==='string'&&/^fixture_[0-9a-f]{10}_[015]$/.test(b.loginId)&&
  (b.worldId==='dkrc'&&!b.loginId.endsWith('_5')||b.worldId==='janghowon'&&b.loginId.endsWith('_5'))
 const fields=['QUOTA_PROVIDER_VERIFIED','CHECKPOINT_PILOT','CHECKPOINT_PROOF_PILOT','PEER_SNAPSHOT_PILOT','BATCH_MOVEMENT_PILOT','QUOTA_PILOT','SERVER_HINT_PILOT']
@@ -49,13 +56,14 @@ export async function allowedSceneProfile(member){
  const settings=sceneSettings()
  return !!settings&&sceneSeat(member)&&await sceneRpc(settings.config)('scene_access',{p_nonce:member.nonce})===true
 }
-export function sceneRoute({verify,access,renderer,runtime,capability}){
+export const sceneRoute=options=>bindSceneRoute(options,sceneSeat)
+function bindSceneRoute({verify,access,renderer,runtime,capability},seat){
  return async(req,res,body)=>{
   const deny=s=>res.status(s).end(),h=req.headers?.authorization
   try{
    const actor=verify(h)
    if(!actor)return deny(401)
-   if(!sceneSeat(actor)||await access(actor)!==true)return deny(403)
+   if(!seat(actor)||await access(actor)!==true)return deny(403)
    const single=Object.keys(body).length===1
    let result
    if(body.op==='account-renderer'&&single)return await renderer(req,res,body)
@@ -76,7 +84,8 @@ export function sceneBridge({env,config,verify,rpc,access,grant,privateKey,publi
  const proof=checkpointProofAuthority({handle:movement.handle,verify,privateKey,hintOnly:true,env})
  const runtime=accountServerHintRuntime({verify,rpc,proof:proof.move,grant,config,env,mode,request})
  const capability={publicKey:proof.publicKey,publishableKey}
- return sceneRoute({verify,access,renderer,runtime,capability})
+ const scope=typeof request==='function'&&request!==fetch?sceneScope(mode,env):sceneSeat
+ return bindSceneRoute({verify,access,renderer,runtime,capability},scope)
 }
 export async function previewSceneRequest(req,res,body){
  const settings=sceneSettings()

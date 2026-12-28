@@ -2,7 +2,7 @@ import {startAccountPeerObservation,type SelfDisplay} from './account-peer-obser
 import {validAvatar} from '../../world/avatar.ts'
 import {validHair} from '../../world/hair.ts'
 import {validOutfit} from '../../world/player-clothes.ts'
-import {validAccountTicket,type AccountEntryTicket} from './account-preview-session.ts'
+import {accountSceneCapacity,validAccountTicket,type AccountEntryTicket} from './account-preview-session.ts'
 import type {BatchCommand} from '../network/account-batched-movement.ts'
 
 // Private ESM entry. Only the server can publish. Movement ACKs are checked
@@ -21,7 +21,7 @@ export async function openScene(parent:HTMLElement,ticket:AccountEntryTicket,rel
  const renew=async()=>{
   const v=await post({op:'account-renew'})
   if(v.ok!==true||v.gameReady!==false||v.expires!==ticket.expires||v.worldId!==ticket.worldId||v.role!==ticket.role||v.generation!==ticket.generation)throw Error('Closed')
-  return {worldId:v.worldId,role:v.role,generation:v.generation,until:v.until,capacity:({dkrc:5,janghowon:4}[ticket.worldId]??0)}
+  return {worldId:v.worldId,role:v.role,generation:v.generation,until:v.until,capacity:accountSceneCapacity(ticket.worldId)}
  }
  const lease=await renew()
  const {scene,...point}=await post({op:'account-scene-move',command:{op:'start'}})

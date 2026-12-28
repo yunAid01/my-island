@@ -8,7 +8,7 @@ import {createRenderContext} from '../render-context.ts'
 import {accountWorldScene} from '../scenes/account-world-scene.ts'
 import {accountBatchRenderMotion} from './account-batch-render-motion.ts'
 import {accountPeerReader} from '../network/account-peer-reader.mjs'
-import {validAccountTicket,type AccountEntryTicket} from './account-preview-session.ts'
+import {accountSceneCapacity,validAccountTicket,type AccountEntryTicket} from './account-preview-session.ts'
 import type {BatchMovementPort} from '../network/account-batched-movement.ts'
 import type {Lease,PublicBody,PublicPeer} from '../network/world-presence-client.ts'
 import {movementInput} from '../movement-input.ts'
@@ -17,7 +17,7 @@ type Connection={peerObservation:true,farmEventObservation?:true,farmAvailable?:
 export type SelfDisplay=Pick<PublicBody,'avatar'|'hair'|'wearing'|'hat'>&{miles:number}
 type Options={parent:HTMLElement,ticket:AccountEntryTicket,display?:SelfDisplay,connection:Connection,port:BatchMovementPort,renew:()=>Promise<Lease|null>,release:()=>Promise<void>,
  farm?:FarmPort,hintPort?:HintPort,observeFarm?:(rendered:{revision:number,dug:number[],crops?:string[]})=>void,observe?:(own:PublicPeer,peers:PublicPeer[],drawn:{role:number,x:number,z:number,y:number,generation:number,serial:number,action:string}[])=>void}
-const same=(l:Lease,t:AccountEntryTicket)=>l.worldId===t.worldId&&l.role===t.role&&l.generation===t.generation&&l.capacity===({dkrc:5,janghowon:4,healing:4,boksul:2}[t.worldId]??0)&&Number.isSafeInteger(l.until)&&l.until>Date.now()&&l.until<=t.expires
+const same=(l:Lease,t:AccountEntryTicket)=>l.worldId===t.worldId&&l.role===t.role&&l.generation===t.generation&&l.capacity===accountSceneCapacity(t.worldId)&&Number.isSafeInteger(l.until)&&l.until>Date.now()&&l.until<=t.expires
 export async function startAccountPeerObservation({parent,ticket,display,connection,port,renew,release,observe,observeFarm,farm,hintPort}:Options){
  if(!validAccountTicket(ticket,Date.now())||connection?.peerObservation!==true||connection.budgetVerified!==true||connection.mode!=='batched-account-preview'||!same(connection.lease,ticket))throw Error('Observation connection denied')
  if(farm&&(!connection.farmEventObservation||connection.farmAvailable!==true))throw Error('Farm connection denied')
@@ -107,14 +107,15 @@ export async function startAccountPeerObservation({parent,ticket,display,connect
     observe({role:lease.role,generation:lease.generation,serial:localSerial,body:local},peers,roots)
    }
    render!.drawWorld(render!.camera)
-   // Confirm only a completed draw in the two-member preview. No identity
-   // or coordinates leave the renderer and this never authorizes an action.
+   // Report the highest revision only when every displayed peer matches its
+   // own snapshot after drawing. Never expose identity or position to the DOM.
    if(connection.hintConnection?.serverMediated){
-    const p=visiblePeers.length===1?visiblePeers[0]:undefined,e=p&&world.actors.get(p.role)
-    const root=e?.actor.root
-    if(p&&e&&root?.visible&&e.generation===p.generation&&e.serial===p.serial&&
-       Math.hypot(root.position.x-p.body.x,root.position.z-p.body.z)<.08)
-     status.dataset.renderedCheckpoint=String(p.serial)
+    const matched=visiblePeers.length>0&&visiblePeers.every(p=>{
+     const e=world.actors.get(p.role),root=e?.actor.root
+     return e&&root?.visible&&e.generation===p.generation&&e.serial===p.serial&&
+      Math.hypot(root.position.x-p.body.x,root.position.y-p.body.y,root.position.z-p.body.z)<.08
+    })
+    if(matched)status.dataset.renderedCheckpoint=String(Math.max(...visiblePeers.map(p=>p.serial)))
     else delete status.dataset.renderedCheckpoint
    }
   }

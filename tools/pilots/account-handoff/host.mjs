@@ -16,6 +16,11 @@ export async function serve(f){
   html=html.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+asset+'</style>':asset)
  }
  const loader=await readFile('web/island-loader.js','utf8')
+ const theme=await readFile('web/paper.css','utf8')
+ const face=await readFile('web/Jua-Regular.woff2'),license=await readFile('web/Jua-OFL.txt','utf8')
+ html=html.replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+theme+'</style>')
+  .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
+  .replace('/*Jua-OFL.txt*/',()=> '/*'+license+'*/')
  html=html.replace('/*island-loader.js*/',()=>loader)
  const module=await buildAccountRenderer()
  const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_CHECKPOINT_PILOT:'1',ISLAND_ACCOUNT_BATCH_MOVEMENT_PILOT:'1',
