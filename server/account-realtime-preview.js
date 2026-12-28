@@ -50,6 +50,8 @@ export async function accountRealtimePreview(config,rpc,body,header,{env=process
    return fail(409,'이전 연결을 정리하고 있어요.',{retryAfter:grant.waitUntilEpoch-now})
   if(exact(grant,['ok','renewLease'])&&grant.ok===false&&grant.renewLease===true)
    return fail(409,'접속 세션을 갱신해 주세요.',{renewLease:true})
+  // Another seat may expire between the SQL read and this check.
+  if(Array.isArray(grant?.peers))grant.peers=grant.peers.filter(p=>!(p?.seat!==m.role&&safePositive(p?.expires)&&p.expires<=now))
   if(!validate(grant,m,now))return unavailable()
   return {status:200,data:{ok:true,gameReady:false,worldId:m.worldId,role:m.role,generation:m.generation,
    writeTopic:grant.writeTopic,peers:grant.peers,expires:grant.claims.exp*1000,token:sign(key,grant.claims,now)}}

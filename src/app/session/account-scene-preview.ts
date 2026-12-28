@@ -19,7 +19,10 @@ export async function prepareConnection(parent:HTMLElement,ticket:AccountEntryTi
  const headers={Authorization:'Bearer '+ticket.token,'Content-Type':'application/json'}
  const post=async(body:object)=>{
   const r=await fetch('/api/world',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)})
-  if(!r.ok)throw Error('Closed')
+  if(!r.ok){
+   const v=r.status===409?await r.json().catch(()=>null):null
+   throw Object.assign(Error('Closed'),{status:r.status,retryAfter:v?.retryAfter})
+  }
   return r.json()
  }
  const renew=async()=>{
@@ -41,7 +44,7 @@ export async function prepareConnection(parent:HTMLElement,ticket:AccountEntryTi
    return {status:r.status,data:await r.json()}
   }
   farm={read:()=>field({op:'read'}),send:field,supply:field}
-  Object.assign(limits,{reads:20,grants:6,renewals:4})
+  Object.assign(limits,{reads:20,grants:6,renewals:4,reconnects:3})
  }
  const send=async(command:BatchCommand)=>{
   try{
