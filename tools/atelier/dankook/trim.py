@@ -39,7 +39,7 @@ def solar(kit, f, u, v, z):
     """One tilted row of panels on a steel frame."""
     p = local(f, u, v); c = lambda a, b, h: (*p(a, b), z + h)
     for a in (-2.6, 0, 2.6): kit.box(*p(a, .6), z, .08, .08, 1.05, 'steel', f.turn); kit.box(*p(a, -.6), z, .08, .08, .42, 'steel', f.turn)
-    q = [c(-3, -.8, .4), c(3, -.8, .4), c(3, .8, 1.15), c(-3, .8, 1.15)]; kit.face(q, 'glass-dark'); kit.face([(x, y, h - .05) for x, y, h in q[::-1]], 'steel')
+    q = [c(-3, -.8, .4), c(3, -.8, .4), c(3, .8, 1.15), c(-3, .8, 1.15)]; kit.face(q, 'solar'); kit.face([(x, y, h - .05) for x, y, h in q[::-1]], 'steel')
     for i in range(7): a = -3 + i; b = max(-2.96, min(2.96, a)); kit.face([c(b - .03, -.8, .42), c(b + .03, -.8, .42), c(b + .03, .8, 1.17), c(b - .03, .8, 1.17)], 'line-white')
 
 
@@ -105,6 +105,6 @@ def finish(kit, name):
         if name not in PIERS and top - z > 7: pipes(kit, ccw(ring), z, top)
 
 
-SUNNY = ('제2공학관', '제3공학관', '사회과학관', '종합실험동', '소프트웨어 ICT관')
+SUNNY = ('주차빌딩',)                            # the 4K drone film shows none on the brick halls; the law school has its own
 DONE = ('범정관(대학본부)', '퇴계기념중앙도서관', '혜당관(학생회관)')      # already finished by hand, gardens and all
 PIERS = ('제1공학관', '제2공학관', '제3공학관') + DONE      # own corner piers

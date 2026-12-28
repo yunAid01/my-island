@@ -71,7 +71,7 @@ def vault(kit, f, u0, u1, v0, v1, z):
     """Long pale barrel skylight on white posts."""
     kit.walls(f.rect(u0, u1, v0, v1), z, z + 1.3, 'white')
     arc = [(v0 - .3 + (v1 - v0 + .6) * i / 8, z + 1.3 + 1.2 * math.sin(math.pi * i / 8)) for i in range(9)]
-    for (a, p), (b, q) in zip(arc, arc[1:]): kit.face([(*f.at(u0, a), p), (*f.at(u1, a), p), (*f.at(u1, b), q), (*f.at(u0, b), q)], 'roof-metal')
+    for (a, p), (b, q) in zip(arc, arc[1:]): kit.face([(*f.at(u0, a), p), (*f.at(u1, a), p), (*f.at(u1, b), q), (*f.at(u0, b), q)], 'skylight')
     for u, turn in ((u0, 1), (u1, 0)):
         pts = [(*f.at(u, v), h) for v, h in arc]; kit.face(pts[::-1] if turn else pts, 'white')
 

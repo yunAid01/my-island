@@ -18,7 +18,7 @@ PALETTE = {
     'metal': (0xaeb0ab, .4, .7), 'bronze': (0x6f8a72, .55, .4), 'teal': (0x3f7176, .4, .5), 'letters': (0x33548c, .5, .2),
     'bark': (0x7d5b41, .95, 0), 'leaf': (0x86a050, .95, 0), 'leaf-dark': (0x64813f, .95, 0), 'leaf-pine': (0x56754a, .95, 0), 'leaf-gold': (0xb0b455, .95, 0), 'leaf-core': (0x56733a, 1, 0), 'maple': (0x85503f, .95, 0),
     'lamp-head': (0x6fa9bd, .4, .2), 'net': (0x4f9c78, .8, 0), 'wood': (0xa97a52, .85, 0),
-    'blind': (0xc9c8b8, .95, 0), 'lamp': (0xfff1c9, .4, 0), 'water': (0x7fa9a5, .06, .1), 'fall': (0xe6eeea, .3, 0), 'rock': (0x9b8a74, .95, 0), 'soil': (0xb0926e, 1, 0),
+    'solar': (0x35465e, .4, .2), 'skylight': (0xd3e2e6, .5, .1), 'blind': (0xc9c8b8, .95, 0), 'lamp': (0xfff1c9, .4, 0), 'water': (0x7fa9a5, .06, .1), 'fall': (0xe6eeea, .3, 0), 'rock': (0x9b8a74, .95, 0), 'soil': (0xb0926e, 1, 0),
     'cobble': (0xcfc6b5, .9, 0), 'paving-red': (0xc58a74, .9, 0), 'pool': (0x6b9a98, .06, .1), 'pond': (0x7c8a50, .12, 0), 'sea': (0x4c8490, .16, 0),
     'deck-green': (0x94b98a, .9, 0), 'deck-teal': (0x5ea088, .9, 0), 'deck-lawn': (0x93a855, .95, 0),
     'mat-red': (0xa8443a, .95, 0), 'flag-navy': (0x35386f, .9, 0), 'flag-red': (0xe0434a, .9, 0), 'flag-blue': (0x2f62c0, .9, 0), 'car-glass': (0x465a60, .3, 0), 'car-white': (0xf2eee4, .3, .1), 'car-silver': (0xbfbfba, .3, .5), 'car-blue': (0x44628c, .3, .3), 'bay-blue': (0x5b93b8, .85, 0), 'car-dark': (0x4a4a4c, .3, .3),

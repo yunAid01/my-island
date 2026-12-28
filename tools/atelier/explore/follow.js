@@ -25,7 +25,7 @@ export function wander(at, dx, dz, floor, solid, sea) {
 }
 
 export function follow({ camera, canvas, floor, solid, sea, party, push }) {
-  const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
+  const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), head = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
   let active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null, mate = null;
   canvas.addEventListener('pointerdown', (e) => { if (active && !drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => { if (!active || drag?.id !== e.pointerId) return; look.yaw += (e.clientX - drag.x) * 0.0055; look.pitch = THREE.MathUtils.clamp(look.pitch + (e.clientY - drag.y) * 0.004, -0.42, 0.62); drag.x = e.clientX; drag.y = e.clientY; });
@@ -34,7 +34,8 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
     if (mate) { look.yaw += turn(look.yaw, mate.side) * (1 - Math.exp(-dt * 4)); look.pitch += (-0.16 - look.pitch) * (1 - Math.exp(-dt * 4)); }
     const wide = (camera.aspect < 1 ? 16.5 : 14) * (mate ? 0.62 : 1), tilt = 0.44 + look.pitch, k = hard ? 1 : 1 - Math.exp(-dt * 7);
     way.set(at.x, at.y + 1.4, at.z); if (mate) way.lerp(mate.at, 0.5).setY(at.y + (camera.aspect < 1 ? -0.2 : 0.5)); aim.lerp(way, k); way.set(Math.sin(look.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(look.yaw) * Math.cos(tilt));
-    const wall = solid.big.ray(aim, way, wide), ground = floor.ray(aim, way, wide), free = Math.max(4.2, Math.min(wide, wall ? wall.t - 0.5 : wide, ground ? ground.t - 0.4 : wide));
+    head.copy(aim).setY(Math.max(aim.y, at.y + 1.2));         // measured from chest height: on a tall screen the aim itself lies under the floor
+    const wall = solid.big.ray(head, way, wide), ground = floor.ray(head, way, wide), free = Math.max(4.2, Math.min(wide, wall ? wall.t - 0.5 : wide, ground ? ground.t - 0.4 : wide));
     reach = hard || free < reach ? free : reach + (free - reach) * (1 - Math.exp(-dt * 2.2)); eye.copy(aim).addScaledVector(way, reach);
     const low = floor.height(eye.x, eye.z, eye.y + 3); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.5);
     camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.2, at.z); cut.cutSize.value = 1.95;

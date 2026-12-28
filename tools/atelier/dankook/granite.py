@@ -7,6 +7,19 @@ from shapes import offset
 T = 3.9
 
 
+def sunroof(kit, f, u0, u1, v0, v1, z):
+    """The dark field of panels under a white frame seen from the air, with open white louvres over the front end."""
+    n, m = round((u1 - u0) / 2.1), max(2, round((v1 - v0) / 2.2)); a, b = (u1 - u0) / n, (v1 - v0) / m
+    for i in range(n):
+        for j in range(m): kit.prism(f.rect(u0 + i * a + .1, u0 + (i + 1) * a - .1, v0 + j * b + .1, v0 + (j + 1) * b - .1), z, z + .16, 'steel', 'solar')
+    for v in (v0 - .5, v1 + .5): kit.box(*f.at((u0 + u1) / 2, v), z, u1 - u0 + 1.2, .3, .45, 'white', f.turn)
+    for u in (u0 - .5, u1 + .5): kit.box(*f.at(u, (v0 + v1) / 2), z, .3, v1 - v0 + 1.2, .45, 'white', f.turn)
+    for u in (u1 + 2, u1 + 11):
+        for v in (v0, v1): kit.box(*f.at(u, v), z, .22, .22, 1.7, 'white', f.turn)
+    for v in (v0, v1): kit.box(*f.at(u1 + 6.5, v), z + 1.7, 9.6, .2, .22, 'white', f.turn)
+    for i in range(12): kit.box(*f.at(u1 + 2 + i * .82, (v0 + v1) / 2), z + 1.88, .3, v1 - v0 + .8, .14, 'white', f.turn)
+
+
 def law(kit, r, z, floors):                 # 중재관(법학동·대학원동): seven storeys on columns, green lift shaft
     f = Frame(r[0], r[1])
     d = Frame(r[1], r[2]).long
@@ -14,7 +27,7 @@ def law(kit, r, z, floors):                 # 중재관(법학동·대학원동)
     low = [f.at(0, Frame(r[1], r[2]).long - 34), r[2], r[3], r[4], r[5]]
     top = block(kit, tall, z, ['columns'] + ['ribbon'] * (floors - 1), 'granite')
     glass_box(kit, f, f.long / 2 - 2.4, f.long / 2 + 2.4, -4, 1, z + 3, top + 5.5, 'glass-light', 2.4)
-    kit.prism(f.rect(-1, f.long + 1, 8, d - 6), top + 3, top + 3.5, 'steel'); kit.cap(f.rect(-1, f.long + 1, 8, d - 6), top + 3, 'steel', False); storeys(kit, f.rect(2, f.long - 2, 10, d - 8), top, ['curtain'], 3)
+    kit.prism(f.rect(-1, f.long + 1, 8, d - 6), top + 3, top + 3.5, 'white'); kit.cap(f.rect(-1, f.long + 1, 8, d - 6), top + 3, 'white', False); sunroof(kit, f, 4, f.long - 12, 9.4, d - 7.4, top + 3.5); storeys(kit, f.rect(2, f.long - 2, 10, d - 8), top, ['curtain'], 3)
     e = Frame(tall[2], tall[3])            # black slate end with the glazed stair, seen from the bear plaza
     kit.prism(e.rect(-.4, e.long + .4, -.5, 7), z - 9, top + 1.6, 'slate'); glass_box(kit, e, 3, 8.5, -1.2, 0, z + 1, top + .5, 'glass-light', 1.8)
     for i in range(36): kit.prism(f.rect(-20, 1, -12 + i * .8, 18), z - 9, z - 5.6 + i * .155, 'granite')      # broad open steps beside the pilotis

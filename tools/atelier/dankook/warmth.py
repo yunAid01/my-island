@@ -6,7 +6,7 @@ import shapes, trees
 
 OWN = {'glass': 0x5f9ba3, 'glass-light': 0x86bfc2, 'glass-dark': 0x487a82, 'glass-blue': 0x4d9fb4, 'frame': 0x5a4a40, 'brick-red': 0xbd6a4c, 'brick-orange': 0xcf8560, 'brick-tan': 0xe2b083, 'brick-dark': 0xa1705a,
        'white': 0xfaf1dd, 'blind': 0xf0dfb8, 'granite': 0xe9dfcd, 'granite-dark': 0xb8a996, 'roof': 0xdcc9a4, 'roof-metal': 0xc3beae, 'louvre': 0xa5aaa2, 'steel': 0xc0bbae, 'slate': 0x83736a, 'concrete': 0xcfc1a8, 'lamp': 0xfff1c9}
-KEEP = ('line-white', 'line-yellow', 'flag-navy', 'flag-red', 'flag-blue')
+KEEP = ('solar', 'skylight', 'line-white', 'line-yellow', 'flag-navy', 'flag-red', 'flag-blue')
 
 
 def sunny(r, g, b):
