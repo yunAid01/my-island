@@ -5,16 +5,18 @@ import {joinAccountProfile,splitAccountProfile,accountWireSlot} from '../account
 import {validActor,safe} from '../account-hunt/state.mjs'
 import {exact} from './state.mjs'
 
-const valid=c=>c?.op==='supply'&&safe(c.revision)&&c.revision>0&&c.revision<Number.MAX_SAFE_INTEGER&&
+const valid=(c,sword)=>c?.op==='supply'&&safe(c.revision)&&c.revision>0&&c.revision<Number.MAX_SAFE_INTEGER&&
  (c.item==='seed'?exact(c,['op','item','revision','crop'])&&safe(c.crop)&&c.crop<4:
-  ['can','shovel'].includes(c.item)&&exact(c,['op','item','revision']))
+  (['can','shovel'].includes(c.item)||sword&&c.item==='sword')&&exact(c,['op','item','revision']))
 const fail=status=>({status,data:null})
 // An authenticated purchase consumes the *personal* revision even when the
 // account has multiple world memberships. No client-selected prices or saves.
 export function accountFieldSupplies({verify,rpc,env=process.env,clock=Date.now}){
  return async(header,command)=>{
   if(process.env.VERCEL_ENV==='production'||env.VERCEL_ENV!=='preview'||env.ISLAND_ACCOUNT_FARM_PILOT!=='1')return fail(404)
-  if(!valid(command))return fail(400)
+  const sword=command?.item==='sword'&&env.ISLAND_LOCAL_VOYAGE==='1'&&env.ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT==='1'&&
+   !env.VERCEL&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production'
+  if(!valid(command,sword))return fail(400)
   try{
    const now=clock(),a=verify(header,now)
    if(!validActor(a)||a.expires<=now)return fail(401)

@@ -39,6 +39,20 @@ test('field supply commands derive account, prices and inventory from the server
  assert.deepEqual(row.estate,before)
  for(const w of writes)for(const k of ['p_world_rev','p_world','p_estate_rev','p_estate'])assert.equal(w[k],null)
 })
+test('a sword is a local expedition choice only and never changes owned gear or balances',async()=>{
+ const {run,row,writes}=setup(),before=structuredClone(row.assets.state)
+ const c={op:'supply',item:'sword',revision:1}
+ const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_FARM_PILOT:'1',ISLAND_LOCAL_VOYAGE:'1',ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT:'1'}
+ assert.equal((await run(c)).status,400)
+ for(const patch of [{VERCEL:'1'},{ISLAND_LOCAL_VOYAGE:'0'},{ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT:'0'}])
+  assert.equal((await run(c,{env:{...env,...patch}})).status,400)
+ assert.equal((await run({...c,gear:[1,1,1]},{env})).status,400)
+ assert.equal(writes.length,0)
+ assert.equal((await run(c,{env})).status,200)
+ assert.deepEqual(row.assets.state,{...before,tool:'sword'})
+ assert.equal((await run(c,{env})).status,409)
+ assert.equal(writes.length,1)
+})
 test('no writes on invalid identity, account scope, denied command or insufficient balance',async()=>{
  const {run,row,writes}=setup(4)
  for(const change of [{worldId:'healing'},{price:0},{role:0},{revision:0},{crop:4},{item:'shovel'}, {item:'gold'}])
