@@ -78,7 +78,7 @@ export function distant(scene, camera) {
     const now = performance.now(); if (now < next) return; next = now + 200;
     for (const c of cells) {
       const d = c.mesh.boundingSphere.distanceToPoint(camera.position), seen = d < 30 || c.size / d > DOT, mixed = seen && d < NEAR && c.far !== c.full;
-      if (mixed) (c.crowd ??= crowd(c.mesh, c.far)).show(camera.position, NEAR + c.size); else c.crowd?.hide();
+      if (mixed) { c.mesh.geometry = c.full; (c.crowd ??= crowd(c.mesh, c.far)).show(camera.position, NEAR + c.size); } else c.crowd?.hide();      // the crowd copies its near shape from the mesh
       c.mesh.visible = seen && !mixed; c.mesh.geometry = c.mesh.boundingSphere.center.distanceTo(camera.position) > HAZY ? c.last : d > NEAR ? c.far : c.full;
     }
   };

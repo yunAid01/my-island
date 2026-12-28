@@ -24,6 +24,8 @@ export function travelBasics(actor:ReturnType<typeof friend>,pets:Pets,who:{role
   photos:()=>({fill:photoFill,strip:getComputedStyle(document.documentElement).getPropertyValue('--menuPhotos')}),
   hammer:()=>enabled(who.role()),
   canFeel:()=>supportsLocalReaction(actor.root),
+  /** Seated on a ride; the page of the island places the figure itself. */
+  sit:(t:number,inverse:T.Quaternion)=>actor.ridePose(t,inverse),
   feel:(kind:Emotion)=>startLocalReaction(actor.root,kind),
   /** The pet closest to its owner, near enough to pick up. */
   closest(){
