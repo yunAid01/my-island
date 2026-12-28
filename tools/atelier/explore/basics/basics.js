@@ -55,7 +55,7 @@ export function basics({ box, scene, camera, crew, me, people, chat, floor, soli
       hit.hidden = !free || held >= 0 || tool.swinging || !can.hammer() || !tool.target(); if (hit.hidden) tool.cancel(); hug.hidden = !free || tool.swinging || held < 0 && !near; fun.hidden = busy();
       label(hit, tool.holding && strong ? (strong === 100 ? '최대! 놓기' : strong + '%') : '뿅망치 꾹'); label(hug, held >= 0 ? '내려주기' : (near?.name ?? '펫') + ' 안기'); label(fun, toy ? '그만 놀기' : '놀이');
       ring.visible = !!hurt?.hit; ouch.hidden = !hurt || t > hush; if (!hurt) return; const { x, y, z } = hurt.at;
-      ring.position.set(x, y + 2.1 * (1 - 0.6 * (hurt.hit?.strong ?? 0)), z); ring.rotation.y = t * 8; over.set(x, y + 2.95, z).project(camera); ouch.style.transform = `translate(calc(${((over.x + 1) / 2 * innerWidth).toFixed(1)}px - 50%),calc(${((1 - over.y) / 2 * innerHeight).toFixed(1)}px - 100%))`;
+      if (hurt.crown) ring.position.copy(hurt.crown).setY(hurt.crown.y + 0.75); ring.rotation.y = t * 8; over.set(x, y + 3.35, z).project(camera); ouch.style.transform = `translate(calc(${((over.x + 1) / 2 * innerWidth).toFixed(1)}px - 50%),calc(${((1 - over.y) / 2 * innerHeight).toFixed(1)}px - 100%))`;
     },
     hide() { stop(); held = -1; tool.cancel(); menu.shut(); ring.visible = false; ouch.hidden = true; },
   };

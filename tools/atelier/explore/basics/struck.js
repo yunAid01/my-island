@@ -10,7 +10,7 @@ export function struck(p, t) {
   const hit = Math.sin(Math.PI * Math.max(0, age) / long), flat = strong * (0.81 * step(hit, 0.2, 0.91) - 0.09 * Math.sin(hit * Math.PI * 3)), fall = hit ** 0.65 * (1 - strong);
   root.scale.set(usual.x * (1 + 0.46 * flat), usual.y * (1 - flat), usual.z * (1 + 0.38 * flat)); root.position.y += 0.42 * fall * fall;
   axis.set(Math.cos(away), 0, -Math.sin(away)); tip.setFromAxisAngle(axis, 1.34 * fall); root.quaternion.setFromAxisAngle(UP, p.yaw).premultiply(tip);
-  return hit;
+  (p.crown ??= new THREE.Vector3()).set(0, 1.55 * root.scale.y, 0).applyQuaternion(root.quaternion).add(root.position); return hit;       // where the head is now: the stars stay over it
 }
 export function stars() {
   const five = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.072 : 0.17; five[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } five.closePath();
