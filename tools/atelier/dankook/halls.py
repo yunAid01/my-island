@@ -12,16 +12,6 @@ def stripes(kit, ring, z, h, mat='granite-dark', gap=1.5):
     for i in range(1, int(h / gap)): band(kit, ring, z + i * gap, .14, .05, mat)
 
 
-def costume(kit, r, z, floors):             # 석주선기념박물관: two banded stone wings either side of a glazed entrance
-    f = Frame(r[0], r[1])
-    w, d = f.long, Frame(r[1], r[2]).long
-    for u0, u1, v0, v1, n in ((0, w * .43, 14, d, 2), (w * .57, w, 14, d, 2), (3, w * .36, 0, 14, 1), (w * .64, w - 3, 0, 14, 1), (w * .33, w * .44, 10, 24, 3), (w * .56, w * .67, 10, 24, 3)):
-        ring = f.rect(u0, u1, v0, v1)
-        block(kit, ring, z, ['blank'] + ['slits'] * (n - 1), 'granite', 5)
-        stripes(kit, ring, z, n * 5)
-    glass_box(kit, f, w * .43, w * .57, 17, d - 12, z, z + 11.5, 'glass-light')
-
-
 def yeonmin(kit, r, z, floors):             # 연민기념관
     top = block(kit, r, z, ['blank'] * floors, 'granite'); stripes(kit, r, z, floors * T)
     f = Frame(r[2], r[3]); glass_box(kit, f, 5, 14, -.6, 6, z, top + 1.4, 'glass-dark')

@@ -1,10 +1,9 @@
 export const fairStyle=`
-#fairTable{--ink:#4c2c42;--jam:#b53454;--plum:#633c87;--paper:#fff7df;--tea:#14786d;--pad:clamp(11px,3vw,24px);--side:min(500px,85vw,max(220px,calc(100dvh - 276px)));padding:0;width:min(562px,96vw);max-width:96vw;max-height:95dvh;margin:auto;color:var(--ink);border:3px solid #fffaed;border-radius:29px;box-shadow:0 6px #ce855b,0 9px #572c46,0 19px 52px #341b5280;background:radial-gradient(#fbe4b677 1px,transparent 1.6px) 0 0/13px 13px,var(--paper);font:650 15px/1.4 ui-rounded,system-ui,"Malgun Gothic",sans-serif;text-align:center;letter-spacing:-.035em;word-break:keep-all;user-select:none;overscroll-behavior:contain;scrollbar-width:thin}
+#fairTable{--ink:#4c2c42;--jam:#b53454;--plum:#633c87;--paper:#fff7df;--tea:#14786d;--pad:clamp(11px,3vw,24px);--side:min(500px,85vw,max(220px,calc(100dvh - 276px)));padding:0;width:min(562px,96vw);max-width:96vw;max-height:95dvh;margin:auto;color:var(--ink);border:3px solid #fffaed;border-radius:29px;box-shadow:0 6px #ce855b,0 9px #572c46,0 19px 52px #341b5280;background:radial-gradient(#fbe4b677 1px,transparent 1.6px) 0 0/13px 13px,var(--paper);font:650 15px/1.4 var(--island-font);text-align:center;letter-spacing:-.035em;word-break:keep-all;user-select:none;overscroll-behavior:contain;scrollbar-width:thin}
 #fairTable::backdrop{background:#4a2f1f7a}
 #fairTable[open]{animation:faArrive .26s ease-out}
 #fairTable *{box-sizing:border-box}
-#fairTable svg{display:block}
-#fairTable button{font:inherit;letter-spacing:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation;padding:9px 14px;background:#f6dfb4;color:inherit;box-shadow:0 3px #d1a074;min-height:41px;position:relative;line-height:1.27;border-radius:13px}
+#fairTable svg{display:block}#fairTable button{font:inherit;letter-spacing:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation;padding:9px 14px;background:#f6dfb4;color:inherit;box-shadow:0 3px #d1a074;min-height:41px;position:relative;line-height:1.27;border-radius:13px}
 #fairTable button:disabled{cursor:default}
 #fairTable button:focus-visible{outline:3px solid #00718b;outline-offset:2px;z-index:3}
 #fairTable button:enabled:active{translate:0 2px}
@@ -21,6 +20,7 @@ export const fairStyle=`
 #fairTable [data-viewpoint][aria-pressed=true]{background:var(--plum);color:#fff6e4;border-color:#553575;box-shadow:0 2px #372844}
 #fairTable [data-viewpoint] svg{width:18px}
 #fairTable .fa-lobby,#fairTable .fa-wait{padding:7px var(--pad) 23px}
+#fairTable .fa-cards{display:flex;align-items:center;gap:16px;width:100%;padding:12px 18px!important;text-align:left;background:#fffdf3!important;border-radius:19px!important;box-shadow:0 4px #5fae4b,inset 0 0 0 3px #a9dd93!important}#fairTable .fa-cards svg{width:104px;flex:none}#fairTable .fa-cards strong{display:block;font-size:22px}#fairTable .fa-cards span{font-size:13.5px;line-height:1.5}
 #fairTable .fa-games{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,2vw,12px)}
 #fairTable .fa-games button{min-width:0;border:2px solid #dab482;padding:7px 0 11px;border-radius:13px;background:#ffe4ba;box-shadow:0 4px #d9a973;font-size:clamp(12px,3.6vw,16px);transition:transform .15s}
 #fairTable .fa-games button:nth-child(2){background:#d9f0df;border-color:#98c9af;box-shadow:0 4px #8ebaa4}

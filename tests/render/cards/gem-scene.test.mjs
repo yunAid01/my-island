@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gemScene,gemShort} from '../../src/render/cards/rooms/fair-gem-board.ts'
-import {boksulCardArt} from '../../src/render/cards/art/boksul-card-art.ts'
-import {roomFor} from '../../src/render/cards/table/card-layout.ts'
-import {gemStart,gemPlay,gemLegal,gemCard} from '../../src/world/cards/rules/fair-cards.ts'
+import {gemScene,gemShort} from '../../../src/render/cards/rooms/gem-scene.ts'
+import {boksulCardArt} from '../../../src/render/cards/art/boksul-card-art.ts'
+import {roomFor} from '../../../src/render/cards/table/card-layout.ts'
+import {gemStart,gemPlay,gemLegal,gemCard} from '../../../src/world/cards/rules/fair-cards.ts'
 const view=(g=gemStart(),mine=true,wins=[])=>({mode:'local',players:[0,1],mine,bot:null,board:{turn:0,by:-1,last:-1,seq:0,wins,scores:[0,0,0,0],gem:g}})
-const draw=(v,play=()=>{},tell)=>gemScene(v,0,[1],roomFor(16/9),v.mine&&!v.board.wins.length?play:undefined,tell)
+const draw=(v,play=()=>{},tell)=>gemScene(v.board.gem,0,[1],roomFor(16/9),v.mine&&!v.board.wins.length?play:undefined,tell)
 const all=s=>[...s.cards,...s.gems].filter(c=>c.mark?.cardMove!==undefined)
 test('every legal move can be made on the table and sends exactly its number; nothing works off turn',()=>{
  const g=gemStart();gemPlay(g,0,1);gemPlay(g,0,2)
@@ -19,7 +19,7 @@ test('every legal move can be made on the table and sends exactly its number; no
 test('an unaffordable stall stays visible and tells which jewels are missing',()=>{
  const g=gemStart(),said=[],sent=[],scene=draw(view(g),m=>sent.push(m),t=>said.push(t)),stall=scene.cards.find(c=>c.mark.cardMove==='4')
  assert.equal(stall.glow,false);stall.pick();assert.deepEqual(sent,[]);assert.match(said[0],/더 모으면/)
- assert.deepEqual(gemShort(view(g),0,0),gemCard(0).cost);assert.match(stall.label,/부족/)
+ assert.deepEqual(gemShort(g,0,0),gemCard(0).cost);assert.match(stall.label,/부족/)
 })
 test('as many jewels lie on the table as the rules count, with readable totals',()=>{
  const g=gemStart();g.wallets[0][1]=9;g.wallets[1][2]=3

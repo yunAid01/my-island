@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, library, parking, planting, porch, props, roads, stairway, street, student, terrain, warmth
+import clash, facade, landmarks, library, museum, parking, planting, porch, props, roads, stairway, street, student, terrain, warmth
 from trees import tree
 from bears import bears
 from buildings import building
@@ -65,11 +65,13 @@ for s in data['spots']:
 for side in (8.5, -8.5):
     for x, y, a in props.avenue(main, side, 32, 22 if side > 0 else 38): put(tall, x, y, land.at(x, y), a + (0 if side > 0 else math.pi))
 street.markings(land, main).bake('road-signs')
+put(street.clock().bake('street-clock'), *street.CLOCK, land.at(*street.CLOCK), math.radians(45))
 field = next(Polygon(a['ring']) for a in data['areas'] if a['name'] == '대운동장'); street.goals(land, turf(field)[1]).bake('field-goals')
 stairway.stream(land).bake('deulsaem-stream')
 front, seats = Kit(), Kit(); pines = stairway.grand(front, land); front.bake('campus-grand-stair')
 steps, books = Kit(), next(b for b in data['buildings'] if (b['name'] or '').endswith('중앙도서관')); library.stair(steps, books['ring'], books['z'], 52.6); steps.bake('campus-library-stair')
 club = next(b for b in data['buildings'] if (b['name'] or '').startswith('혜당관')); club = ccw([tuple(p) for p in club['ring']]), club['z']; upper = Kit(); student.court(upper, *club); upper.bake('campus-student-court')
+hall = next(b for b in data['buildings'] if (b['name'] or '').startswith('석주선')); paved = Kit(); museum.yard(paved, ccw([tuple(p) for p in hall['ring']]), hall['z']); paved.bake('campus-museum-yard')
 yard = next(a for a in data['areas'] if a['name'] == '노천마당'); stairway.terraces(seats, yard, yard['z']); seats.bake('campus-terraces')
 pier = Kit(); landmarks.pier(pier, land, *quay); pier.bake('campus-pier')
 landmarks.waterfall(land, 214, 121, data['ponds'][0]).bake('waterfall')
@@ -100,7 +102,8 @@ cross = unary_union([LineString([gaon.interpolate(a - 3), gaon.interpolate(a + 7
 for side in (6.4, -6.4):
     for i, (x, y, a) in enumerate(props.avenue(gaon, side, 6.1, 30)):
         if i * 7 % 10 < 7 and not cross.contains(Point(x, y)): park(i, x, y, a)
-for kind, x, y, z, size, turn in trees: put(kinds[kind], x, y, z, turn, size)
+for kind, x, y, z, size, turn in trees:
+    if math.dist((x, y), street.CLOCK) > 5: put(kinds[kind], x, y, z, turn, size)
 
 for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy
 bpy.context.view_layer.update()
