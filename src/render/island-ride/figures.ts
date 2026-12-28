@@ -4,6 +4,7 @@ import {residents} from '../../world/neighbors.ts'
 import {sister} from '../../world/residents/sister/day.ts'
 import {cityFigure} from '../city-residents.ts'
 import {walkingHosts} from '../residents/botta/botta.ts'
+import {professorModel} from './life/professor.ts'
 import {clubModel} from '../residents/club/model.ts'
 import {heroModel} from '../residents/couple/couple.ts'
 import {everydayAct} from '../residents/life/everyday-act.ts'
@@ -11,18 +12,18 @@ import {sisterModel} from '../residents/sister/model.ts'
 import {neighborModel} from '../residents/visual/neighbor-model.ts'
 
 /** One moment of somebody's day: how fast they go, and what they are up to. */
-export type Moment={t:number,dt:number,speed:number,greet:boolean,speaking:boolean}
+export type Moment={t:number,dt:number,speed:number,greet:boolean,speaking:boolean,run?:boolean}
 export type Figure={root:T.Object3D,move:(m:Moment)=>void}
 type Hosts=ReturnType<typeof walkingHosts>
 function rigged(who:Local,seat:number):Figure{
  const {id}=who,hold=new T.Group()
- const rig=id==='jiwon'||id==='yejin'?heroModel(hold,id):id==='jinju'?sisterModel(hold,sister)
+ const rig=id==='professor'?professorModel(hold):id==='jiwon'||id==='yejin'?heroModel(hold,id):id==='jinju'?sisterModel(hold,sister)
   :id==='beomjin'||id==='taeyoung'||id==='seoyeon'?clubModel(hold,id):neighborModel(hold,residents.find(([look])=>look!.id===id)![0]!)
- return {root:rig.root,move({t,speed,greet,speaking}){
+ return {root:rig.root,move({t,speed,greet,speaking,run}){
   const idle=speed<.05&&!speaking
   rig.animate(t,speed,greet&&idle,speaking)
   if(speaking)everydayAct(rig,'talk',t,seat,false)
-  else if(who.act==='run'&&speed>.05)everydayAct(rig,'run',t,seat,false)
+  else if((run||who.act==='run')&&speed>.05)everydayAct(rig,'run',t,seat,false)
   else if(who.act==='nap'&&idle&&!greet)rig.lounge(true,t)
   else if(idle&&!greet&&t%26>12)everydayAct(rig,who.act==='run'?'stretch':who.act,t,seat,false)
  }}

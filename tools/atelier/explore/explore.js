@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { css } from './explore-style.js';
 import { follow } from './follow.js';
+import { liven } from './life/life.js';
 import { landing } from './landing.js';
 import { company } from './locals.js';
 import { near } from './near.js';
@@ -11,7 +12,7 @@ import { owner } from '../dankook/viewer/placement.js';
 
 const SOFT = /^(foliage|leaf|bloom|rose|flower|grass|tuft)/, REACH = 34;
 
-export function explorer({ scene, camera, canvas, floor, solid, sea, places, stop, first }) {
+export function explorer({ scene, camera, canvas, floor, solid, sea, places, stop, first, traffic }) {
   const crew = guests(scene); if (!crew) return { ...first, stop() {}, focus: () => camera.position };
   if (stop?.floor) { floor = [...floor, ...stop.floor]; solid = [...solid, ...stop.solid]; }
   scene.updateMatrixWorld(true);
@@ -26,9 +27,10 @@ export function explorer({ scene, camera, canvas, floor, solid, sea, places, sto
   const push = () => [on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.x, on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp') + stick.y, on('ShiftLeft', 'ShiftRight') || run.ariaPressed === 'true'];
   const me = follow({ camera, canvas, floor: ground, solid: walls, sea, party: crew, push }), seen = new Set(), spots = places.map((p) => ({ name: p[0], x: (p[3] || p[2])[0], z: -(p[3] || p[2])[1] })).slice(1);
   const people = company({ scene, list: crew.people, floor: ground, solid: walls, sea }), chat = chatter(box, people, me.meet);
+  const life = crew.life && liven({ scene, camera, box, ground, walls, sea, me, people, crew, chat, traffic, tune: stop?.tune });
   let clock = 0, ran = -1, hush = 0, still = 0, walked = 0;
   const say = (big, small) => { found.innerHTML = `${big}<small>${small}</small>`; found.classList.add('on'); hush = clock + 3.2; };
-  addEventListener('keydown', (e) => { if (ran >= 0) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); $('.skip').click(); } return; } if (!me.active) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); keys.add(e.code); if (e.repeat) return; if (e.code === 'Space') me.greet(clock); if (e.code === 'KeyE') chat.next(); if (e.code === 'KeyF' && !$('[data-ride]').hidden) crew.home(); });
+  addEventListener('keydown', (e) => { if (ran >= 0) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); $('.skip').click(); } return; } if (!me.active) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); keys.add(e.code); if (e.repeat || life?.key(e.code)) return; if (e.code === 'Space') me.greet(clock); if (e.code === 'KeyE') chat.next(); if (e.code === 'KeyF' && !$('[data-ride]').hidden) crew.home(); });
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); rest(); });
   $('[data-hi]').onclick = () => me.greet(clock); run.onclick = () => { run.ariaPressed = String(run.ariaPressed !== 'true'); }; $('[data-ride]').onclick = () => crew.home();
   function free(at, face, words) { ran = -1; document.body.classList.remove('arriving'); document.body.classList.add('exploring'); box.hidden = false; $('.skip').hidden = true; $('.do').hidden = false; crew.show(true); me.stand(at, face); walked = 0; tip.hidden = false; tip.textContent = matchMedia('(pointer: coarse)').matches ? '왼쪽 스틱으로 걷고, 화면을 밀어 둘러봐요' : '방향키나 WASD로 걷고, 끌어서 둘러봐요 · Shift 달리기 · E 말 걸기'; if (words) say(...words); }
@@ -40,7 +42,7 @@ export function explorer({ scene, camera, canvas, floor, solid, sea, places, sto
     /** Play the arrival from its first moment. */
     begin() { ran = 0; box.hidden = false; $('.skip').hidden = false; $('.do').hidden = tip.hidden = true; document.body.classList.add('arriving', 'walking'); this.step(0, clock); },
     start(target, look) { const p = landing(target, ground, walls, sea) || { ...stop.spot }; free(p, look ? Math.atan2(look.x - p.x, look.z - p.z) : Math.atan2(target.x - camera.position.x, target.z - camera.position.z)); },
-    stop() { me.stop(); box.hidden = true; document.body.classList.remove('exploring'); crew.show(false); people.show(false); chat.hide(); },
+    stop() { life?.stop(); me.stop(); box.hidden = true; document.body.classList.remove('exploring'); crew.show(false); people.show(false); chat.hide(); },
     step(dt, t) {
       clock = t; if (clock > hush) found.classList.remove('on');
       if (ran >= 0) {
@@ -48,7 +50,7 @@ export function explorer({ scene, camera, canvas, floor, solid, sea, places, sto
         if (who) { const moved = last && who.walking ? last.distanceTo(who.at) : 0; last = who.at; crew.walk({ t, dt, x: who.at.x, y: who.at.y, z: who.at.z, yaw: who.face, moved, wave: false, clear: () => true, floor: () => who.at.y }); }
         if (s >= stop.long) ashore(); return;
       }
-      walked += me.step(dt, t); people.beside(me.at); chat.step(t, people.step(dt, t, me.at, chat.speaking()), me.at, camera); if (walked > 7 && !tip.hidden) tip.hidden = true;
+      walked += me.step(dt, t); people.beside(me.at); chat.step(t, people.step(dt, t, me.at, chat.speaking()), me.at, camera); life?.step(dt, t); if (walked > 7 && !tip.hidden) tip.hidden = true;
       if ((still += dt) < 0.25) return; still = 0; crew.tidy();
       const { x, z } = me.at, far = (p) => Math.hypot(p.x - x, p.z - z), here = spots.filter((p) => !seen.has(p.name) && far(p) < REACH).sort((a, b) => far(a) - far(b))[0]; $('[data-ride]').hidden = !stop?.door || Math.hypot(stop.door.x - x, stop.door.z - z) > 5;
       if (here && clock > hush) { seen.add(here.name); say(here.name, seen.size === spots.length ? '이 섬을 모두 둘러봤어요!' : `둘러본 곳 ${seen.size} / ${spots.length}`); }

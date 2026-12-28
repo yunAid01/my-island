@@ -6,7 +6,7 @@ import type {IsleId} from '../station-lines.ts'
 export type FriendId='jiwon'|'yejin'|'jinju'|'kang'|'park-pup'|'min'|'hyoseon'|'hyerin'
 export type HostId='host-0'|'host-1'|'host-2'|'host-3'
 export type CityId='station'|'market'|'garden'|'seaside'|'archive'|'barber'
-export type LocalId=FriendId|HostId|CityId|'beomjin'|'taeyoung'|'seoyeon'
+export type LocalId=FriendId|HostId|CityId|'professor'|'beomjin'|'taeyoung'|'seoyeon'
 export type Act='observe'|'stretch'|'nap'|'run'
 /** roam: how far from their place they stroll, in metres. */
 export type Local={id:LocalId,name:string,at:readonly [number,number],act:Act,roam:number,line:string,lives?:true}
@@ -23,6 +23,7 @@ const isles:Record<IsleId,readonly Local[]>={
   friend('hyoseon',66,8,'observe','이 곰, 나랑 눈 마주쳤어!|배고프다는 뜻인 것 같아.'),
   friend('hyerin',150,-34,'observe','언덕이 많아서 시루 데려오면 신나게 뛰겠다!|나는 천천히 갈래.'),
   friend('jinju',-7,70,'stretch','오르막 조금 걸었다고 벌써 지쳤어?|언니 뒤만 따라와. 지름길 알아.'),
+  local('professor','박학다 교수',-262,410,'observe','공부는 발로 하는 거라네. 이 섬 전체가 강의실이지!|모르면 걸어 보게. 걷다 보면 대개 알게 돼.',3),
   local('beomjin','범진',372,72,'run','단국섬에 온 걸 환영한다!|대운동장 한 바퀴, 몸풀기로 딱이지.',16),
   local('taeyoung','태영',-233,306,'nap','어, 왔어? 자던 거 아니야. 잔디를 연구하고 있었어.|정문은 바로 저 위야.',0),
   local('seoyeon','서연',-104,84,'stretch','들샘길은 바람이 좋아서 뛰기 딱 좋아.|언덕은 걸어도 돼. 나도 가끔 그래.',9)

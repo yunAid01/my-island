@@ -26,24 +26,26 @@ export function wander(at, dx, dz, floor, solid, sea) {
 
 export function follow({ camera, canvas, floor, solid, sea, party, push }) {
   const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), head = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
-  let active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null, mate = null;
+  const seen = { eye: new THREE.Vector3(), aim: new THREE.Vector3() }; let cheer = 0, last = 0, goal = null, taken = false, active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null, mate = null;
   canvas.addEventListener('pointerdown', (e) => { if (active && !drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => { if (!active || drag?.id !== e.pointerId) return; look.yaw += (e.clientX - drag.x) * 0.0055; look.pitch = THREE.MathUtils.clamp(look.pitch + (e.clientY - drag.y) * 0.004, -0.42, 0.62); drag.x = e.clientX; drag.y = e.clientY; });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, (e) => { if (drag?.id === e.pointerId) drag = null; });
   function frame(dt, hard) {                                // hard: cut straight to the view
     if (mate) { look.yaw += turn(look.yaw, mate.side) * (1 - Math.exp(-dt * 4)); look.pitch += (-0.16 - look.pitch) * (1 - Math.exp(-dt * 4)); }
-    const wide = (camera.aspect < 1 ? 16.5 : 14) * (mate ? 0.62 : 1), tilt = 0.44 + look.pitch, k = hard ? 1 : 1 - Math.exp(-dt * 7);
+    const wide = (self.reach ?? (camera.aspect < 1 ? 16.5 : 14)) * (mate ? 0.62 : 1), tilt = 0.44 + look.pitch, k = hard ? 1 : 1 - Math.exp(-dt * 7);
     way.set(at.x, at.y + 1.4, at.z); if (mate) way.lerp(mate.at, 0.5).setY(at.y + (camera.aspect < 1 ? -0.2 : 0.5)); aim.lerp(way, k); way.set(Math.sin(look.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(look.yaw) * Math.cos(tilt));
     head.copy(aim).setY(Math.max(aim.y, at.y + 1.2));         // measured from chest height: on a tall screen the aim itself lies under the floor
     const wall = solid.big.ray(head, way, wide), ground = floor.ray(head, way, wide), free = Math.max(4.2, Math.min(wide, wall ? wall.t - 0.5 : wide, ground ? ground.t - 0.4 : wide));
     reach = hard || free < reach ? free : reach + (free - reach) * (1 - Math.exp(-dt * 2.2)); eye.copy(aim).addScaledVector(way, reach);
     const low = floor.height(eye.x, eye.z, eye.y + 3); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.5);
+    if (self.shot && self.shot((goal ??= { eye: new THREE.Vector3(), aim: new THREE.Vector3() }).eye, goal.aim)) { if (!taken) { taken = true; seen.eye.copy(eye); seen.aim.copy(aim); } const e = hard || self.cutTo ? 1 : 1 - Math.exp(-dt * 5); seen.eye.lerp(goal.eye, e); seen.aim.lerp(goal.aim, e); eye.copy(seen.eye); aim.copy(seen.aim); } else taken = false;
     camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.2, at.z); cut.cutSize.value = 1.95;
   }
   const clear = (x, z) => { const y = floor.height(x, z, at.y + 1.4); return y !== undefined && y > at.y - 1.6 && y > sea - 0.1; };
   const below = (x, z) => floor.height(x, z, at.y + 1.4) ?? at.y;
-  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, clear, floor: below });
-  return {
+  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, clear, floor: below, doing: cheer > t ? { cheer: Math.min(1, (cheer - t) * 3) } : self.doing });
+  /** still: feet stay put. pace: a set speed. wheel(sx, sz, dt): something else moves you. shot(eye, aim): another view. doing: see Doing in party.ts. */
+  const self = { still: false, boost: 1, pace: 0, wheel: null, shot: null, doing: null, reach: undefined, face(a) { yaw = a; }, cheer(s) { cheer = last + s; },
     at, look, get yaw() { return yaw; }, get active() { return active; },
     /** Stand somewhere, facing a way, with the view behind the shoulders. */
     stand(p, face, behind = true) { active = true; Object.assign(at, p); shown = at.y; yaw = face; if (behind) { look.yaw = face + Math.PI; look.pitch = 0; } aim.set(at.x, at.y + 1.4, at.z); frame(0, true); },
@@ -57,13 +59,15 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
     stop() { mate = null; active = false; drag = null; cut.cutSize.value = 0; },
     greet(t) { wave = t + 2.2; },
     step(dt, t) {
-      const [sx, sz, fast] = push(), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0;
-      if (hard > 0.08) {
-        const c = Math.cos(look.yaw), s = Math.sin(look.yaw), n = Math.hypot(sx, sz), pace = (fast ? RUN : WALK) * hard * dt, gx = (sx * c + sz * s) / n * pace, gz = (-sx * s + sz * c) / n * pace;
+      const [sx, sz, fast] = push(), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0; last = t;
+      if (self.wheel) { const p = self.wheel(sx, sz, dt); moved = Math.hypot(p.x - at.x, p.z - at.z); at.x = p.x; at.y = shown = p.y; at.z = p.z; yaw = p.yaw; if (!drag && moved > 0.01) look.yaw += turn(look.yaw, yaw + Math.PI) * (1 - Math.exp(-dt * 2.4)); }
+      else if (hard > 0.08 && !self.still) {
+        const c = Math.cos(look.yaw), s = Math.sin(look.yaw), n = Math.hypot(sx, sz), pace = (self.pace || (fast ? RUN : WALK) * self.boost) * hard * dt, gx = (sx * c + sz * s) / n * pace, gz = (-sx * s + sz * c) / n * pace;
         const next = wander(at, gx, gz, floor, solid, sea); moved = Math.hypot(next.x - at.x, next.z - at.z); Object.assign(at, next);
         yaw += turn(yaw, Math.atan2(gx, gz)) * (1 - Math.exp(-dt * 12));
       }
       shown += (at.y - shown) * (1 - Math.exp(-dt * 14)); draw(t, dt, moved); frame(dt, false); return moved;
     },
   };
+  return self;
 }

@@ -1,6 +1,7 @@
 // Save shapes shared by the browser and the server: exchange shares, the mine
 // bag and the pet wardrobe. Lists are append-only; old saves simply lack them.
 import {validGiftLog} from './gifts/gift-store.js'
+import {validIsles} from './far-isles/life/log.js'
 export const shareKinds=30, shareLimit=99
 export const oreKinds=6, pickKinds=5
 export const petClothesKinds=40, petGemKinds=6, petTrailKinds=4, petCharmKinds=3
@@ -32,7 +33,7 @@ export function validPetRack(v){
 // Two independent field guides share a local homestead. No entry means unseen.
 const validDefeated=v=>row(v,2,seat=>once(seat,64))
 export function validTownFields(s,keys){
- for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack],['giftLog',validGiftLog],['defeated',validDefeated]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
+ for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack],['giftLog',validGiftLog],['defeated',validDefeated],['isles',validIsles]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
  return true
 }
-export function stripInvalidTownFields(s){if(!validDefeated(s.defeated))delete s.defeated;if(!validShares(s.shares))delete s.shares;if(!validMine(s.mine))delete s.mine;if(!validPetRack(s.petRack))delete s.petRack;if(!validGiftLog(s.giftLog))delete s.giftLog}
+export function stripInvalidTownFields(s){if(!validIsles(s.isles))delete s.isles;if(!validDefeated(s.defeated))delete s.defeated;if(!validShares(s.shares))delete s.shares;if(!validMine(s.mine))delete s.mine;if(!validPetRack(s.petRack))delete s.petRack;if(!validGiftLog(s.giftLog))delete s.giftLog}

@@ -15,6 +15,7 @@ export function chatter(id:Local['id']):readonly string[]{
  if(id.startsWith('host-'))return [0,1,2].flatMap(c=>[0,.5].map(roll=>pickParkReply(+id.slice(5),c,roll).text))
  const voice=cityStory.voices[voices.indexOf(id)]
  if(voice)return [voice[1]]
+ if(id==='professor')return ['학점은 지나가도 학식 맛은 남는다네.','질문이 있으면 손을 들게. 없으면 발이라도 들게.','내 수업에는 지각이 없네. 어디서든 시작하면 그게 1교시니까.']
  if(id==='archive')return ['오래된 지도는 접힌 자리부터 닳는단다. 사람 마음도 그렇지.']
  if(id==='barber')return ['가위가 두 개라서 두 배로 빨라요. 두 배로 조심하고요!']
  return residents.find(([look])=>look!.id===id)?.[0]!.lines??[]
