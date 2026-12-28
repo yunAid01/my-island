@@ -13,7 +13,7 @@ ${at} button{border:0;cursor:pointer;color:inherit}
 ${at} .oc-purse{font-size:14px;padding:6px 12px;border-radius:14px;background:#fffdf3;box-shadow:0 2px 0 #e4c492;white-space:nowrap}
 ${at} .oc-shut{width:44px;height:44px;border-radius:14px;background:#f6dfb4;box-shadow:0 3px #d1a074;font-size:20px;padding:0}
 ${at} .oc-tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;padding:6px 3px 5px}
-${at} .oc-tiles button{min-width:0;padding:6px 2px 9px;border-radius:16px;background:#ffe9c6;box-shadow:0 4px #e0b57f;font-size:15px;word-break:keep-all;line-height:1.2;transition:transform .15s}
+${at} .oc-tiles button{min-width:0;padding:6px 2px 9px;border-radius:14px;background:#ffe9c6;box-shadow:0 4px #e0b57f;font-size:15px;word-break:keep-all;line-height:1.2;transition:transform .15s}
 ${at} .oc-tiles button:nth-child(n+7):not(:last-child){background:#ffdcd3;box-shadow:0 4px #e2a493}${at} .oc-tiles button:last-child{background:#e9deff;box-shadow:0 4px #b7a5da}
 ${at} .oc-tiles canvas{display:block;width:100%;height:auto;margin-bottom:6px}
 ${at} .oc-tiles small{display:block;font-size:11px;color:#8d6b57}
@@ -30,7 +30,7 @@ ${at} .oc-go:disabled{background:#c9bba5;box-shadow:0 3px #a99a83;cursor:default
 ${at} .oc-seats{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}${at} .oc-seat{padding:9px 14px;border-radius:14px;background:#fffdf3;box-shadow:0 2px 0 #e4c492}
 ${at} .oc-error{margin:0;padding:0 20px 6px;min-height:1.3em;font-size:13px;color:#a14b36}${at} .oc-error[data-ok=true]{color:#2f7862}
 ${at} :is(button,select):focus-visible{outline:3px solid #00718b;outline-offset:2px}
-@media(max-width:760px){${at} .oc-tiles{grid-template-columns:repeat(3,1fr)}${at} .oc-two{grid-template-columns:1fr}${at} header{padding:12px 14px 6px}${at} main{padding:2px 14px 16px}${at} h2{font-size:21px}}
+@media(max-width:760px){${at} [data-oc=solo],${at} [data-oc=start]{position:sticky;bottom:4px;z-index:2}${at} .oc-tiles{grid-template-columns:repeat(3,1fr)}${at} .oc-two{grid-template-columns:1fr}${at} header{padding:12px 14px 6px}${at} main{padding:2px 14px 16px}${at} h2{font-size:21px}}
 ${at}.at-table>:is(header,main){display:none}
 ${at}.at-table>.oc-error{position:absolute;z-index:5;left:50%;top:84px;transform:translateX(-50%);width:max-content;max-width:86vw;padding:7px 15px;border-radius:15px;background:#fffaeaf4;box-shadow:0 5px 14px #20100b3d}
 ${at}.at-table>.oc-error:is([data-ok=true],:empty){display:none}
