@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readdirSync,readFileSync,existsSync} from 'node:fs'
 import {resolve,dirname,extname} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {spawnSync} from 'node:child_process'
 import ts from 'typescript'
 import {cardRuntime,runtimeFile} from '../tools/card-runtime.mjs'
 import {accountGroundRuntime,accountGroundFile} from '../tools/account-ground-runtime.mjs'
@@ -13,6 +14,12 @@ test('the deployed JS card dependency exactly matches the shared TypeScript rule
 })
 test('account peer deployed JS uses the exact shared ground rules',async()=>{
  assert.equal(norm(readFileSync(accountGroundFile,'utf8')),norm(await accountGroundRuntime()),'Regenerate the account ground runtime after shared geometry changes')
+})
+test('the deployed account scene starts with Node TypeScript support disabled',()=>{
+ const loaded=spawnSync(process.execPath,['--no-experimental-strip-types','--input-type=module','-e',
+  "import {sceneSettings} from './server/account-scene/preview.mjs';if(sceneSettings({})!==null)process.exit(1)"],
+ {cwd:root,encoding:'utf8'})
+ assert.equal(loaded.status,0,loaded.stderr)
 })
 test('every serverless API dependency is traceable JavaScript at runtime, never raw TypeScript',()=>{
  const visited=new Set(),issues=[]

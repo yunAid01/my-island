@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {batchOK} from './batch-state.mjs'
+import {batchOK} from './peer-ground-runtime.mjs'
 import {accountQuotaGuard} from './quota-guard.mjs'
 import {accountPeerSnapshot} from '../account-peer-snapshot.mjs'
 import {accountUuid,validAccountSeat,accountWorldCapacity} from '../account-preview-token.js'

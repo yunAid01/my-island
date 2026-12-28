@@ -3,11 +3,10 @@ import {accountRendererConfig,accountRendererHandler} from '../account-renderer-
 import {accountPreviewRpc,AccountRpcError} from '../account-preview-rpc.js'
 import {accountRealtimePreview} from '../account-realtime-preview.js'
 import {verifyAccountPreview} from '../account-preview-token.js'
-import {accountCheckpointAuthority} from '../account-movement/checkpoint-authority.mjs'
+import {accountCheckpointAuthority,batchOK} from '../account-movement/peer-ground-runtime.mjs'
 import {checkpointProofAuthority} from '../account-movement/checkpoint-proof.mjs'
 import {accountServerHintRuntime} from '../account-movement/server-hint-runtime.mjs'
 import {accountWireSlot,joinAccountProfile} from '../account-profile-fields.js'
-import {batchOK} from '../account-movement/batch-state.mjs'
 
 export const sceneRequested=env=>env.VERCEL_ENV==='preview'&&env.ISLAND_ACCOUNT_SCENE_PREVIEW==='1'&&process.env.VERCEL_ENV!=='production'
 export const sceneSeat=a=>a?.worldId==='dkrc'&&(a.role===0||a.role===1)||a?.worldId==='janghowon'&&a.role===2
