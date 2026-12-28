@@ -10,6 +10,7 @@ import {localRealtimeSocket} from '../account-realtime-proof/socket.mjs'
 import {localField} from './local-field.mjs'
 import {gameModules} from './game-modules.mjs'
 import {localHouse} from './local-house.mjs'
+import {appearanceRegistry,projectResponse} from './appearance.mjs'
 
 export async function serve(f,{play=false,main=false,house=false}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
@@ -38,6 +39,7 @@ export async function serve(f,{play=false,main=false,house=false}={}){
  const rpc=(name,args)=>['read','movement_read','movement_write'].includes(name)?f.checkpointRpc(name,args):f.serverHintRpc(name,args)
  const field=play?localField(f,env):null
  const visit=game&&house?localHouse(f,env):null
+ const looks=game?appearanceRegistry():null
  const route=sceneBridge({env,verify:f.verify,config,rpc,renderer,mode:'synthetic',grant:f.realtimeGrant,localField:!!field,
   access:async a=>(await f.rpc('read',{p_nonce:a.nonce})).identity?.accountId===a.accountId,
   privateKey:generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey,
@@ -73,7 +75,8 @@ export async function serve(f,{play=false,main=false,house=false}={}){
    if(req.url==='/api/profile'){
     if(body.op!=='load-existing'||stats.refuse)return deny(403)
     stats.profiles++
-    return await f.profileHandler(req,res)
+    const reply=looks?projectResponse(res,row=>{looks.add(f.verify(h),row);return row}):res
+    return await f.profileHandler(req,reply)
    }
    if(visit&&body?.op==='account-house'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
     if(!active.has(h))return deny(401)
@@ -95,11 +98,12 @@ export async function serve(f,{play=false,main=false,house=false}={}){
    if(['account-login','account-renew','account-release'].includes(c.op)){
     const result=c.op==='account-login'?await f.adapter.login(c,req.socket.remoteAddress):await f.adapter.session(c,h)
     if(result.data?.token)active.add('Bearer '+result.data.token)
-    if(c.op==='account-release'&&result.status===200){active.delete(h);stats.releases++}
+    if(c.op==='account-release'&&result.status===200){looks?.leave(f.verify(h));active.delete(h);stats.releases++}
     return res.status(result.status).end(JSON.stringify(result.data))
    }
    if(c.op==='account-renderer')stats.modules++
-   return await route(req,res,c)
+   const reply=looks&&c.op==='account-peers'?projectResponse(res,s=>({...s,looks:looks.project(s)})):res
+   return await route(req,reply,c)
   }catch{return deny(503)}
  })
  socket=localRealtimeSocket(server,f.authorizeRealtime)

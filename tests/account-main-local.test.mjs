@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {requireLocalGame,mirrorWindmill} from '../src/app/session/account-main-port.ts'
-import {selectGuestStorage,selectLocalAccount,seatRole,storageKey,legacyHouseRole} from '../src/render/island-storage.ts'
+import {selectGuestStorage,selectLocalAccount,seatRole,storageKey,legacyHouseRole,islandStorage} from '../src/render/island-storage.ts'
 import {isRole} from '../src/world/pair.ts'
 
 test('loopback admission preserves the fifth seat, never extends legacy authorization or storage',t=>{
@@ -14,11 +14,16 @@ test('loopback admission preserves the fifth seat, never extends legacy authoriz
  for(const bad of [{capacity:4},{worldId:'healing'},{role:5},{role:-1},{live:{ready:()=>false}}])
   assert.throws(()=>requireLocalGame({...port,...bad},body))
  for(const dataset of [{role:'0'},{channel:'old'}])assert.throws(()=>requireLocalGame(port,{dataset}))
- selectLocalAccount(4,'dkrc',5)
+ selectLocalAccount(4,'dkrc',5,{avatar:'lava-0',hair:'bob-ocean'})
+ assert.equal(islandStorage.getItem('kkuik.avatar.v1.0'),'lava-0')
+ assert.deepEqual(JSON.parse(islandStorage.getItem('kkuik.hair.v1.0')),{'lava-0':'bob-ocean'})
+ islandStorage.setItem('private','must not carry over')
  assert.equal(seatRole(0),4);assert.equal(isRole(4),false)
  assert.equal(legacyHouseRole(0),-1);assert.equal(legacyHouseRole(1),-1)
  const key=storageKey('look')
  selectLocalAccount(0,'dkrc',5);assert.notEqual(storageKey('look'),key)
+ assert.equal(islandStorage.getItem('private'),null)
+ assert.equal(islandStorage.getItem('kkuik.avatar.v1.0'),null)
  assert.equal(legacyHouseRole(0),-1)
  selectGuestStorage(0);assert.equal(storageKey('look'),'look');assert.equal(seatRole(0),0)
  assert.equal(legacyHouseRole(0),0)

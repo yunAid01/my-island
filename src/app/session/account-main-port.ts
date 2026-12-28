@@ -8,6 +8,7 @@ import type {interior} from '../../render/room.ts'
 // controller owns the lease, snapshots, server checkpoints and narrow commands.
 type Root={visible:boolean,position:{x:number,y:number,z:number}}
 export type MainPort={
+ look:Pick<PublicBody,'avatar'|'hair'>,
  role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
  join:(room:ReturnType<typeof interior>,actor:Parameters<ReturnType<typeof interior>['visit']>[0])=>Promise<void>,input:(x:number,z:number)=>PublicBody,
  drawn:(actors:readonly {root:Root}[],badge:HTMLElement)=>void

@@ -9,7 +9,7 @@ import {accountFarmRenderControls} from './account-farm-render-controls.ts'
 import {openProfile,type Transport} from '../../render/profile.ts'
 import {mirrorWindmill,type MainPort} from './account-main-port.ts'
 import type {PublicPeer} from '../network/world-presence-client.ts'
-import type {Pose} from '../../world/pair.ts'
+import {localLookReader} from '../network/account-main-looks.ts'
 import {accountHomeVisits} from './account-home-visits.ts'
 declare const LOCAL_VISITS:boolean
 
@@ -30,7 +30,8 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  let lease=connection.lease,closed=false,until=0,peers:PublicPeer[]=[],axes={x:0,z:0}
  const {worldId,role,capacity}=lease
  const ready=()=>!closed&&!document.hidden&&lease.until>Date.now()
- const reader=accountPeerReader(ticket,{lease:()=>ready()?lease:null})
+ const {send,pose}=localLookReader()
+ const reader=accountPeerReader(ticket,{lease:()=>ready()?lease:null,send})
  const movement=await accountBatchRenderMotion(port)
  const exit=document.createElement('button'),money=document.createElement('output')
  exit.textContent='월드 나가기';exit.style.cssText='position:absolute;right:10px;top:164px;padding:7px;border-radius:14px'
@@ -57,7 +58,6 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  // A prior, validated position can remain an idle visual between baselines.
  // It cannot authorize any action, interaction, pose or publication.
  const current=()=>ready()&&until+18000>Date.now()&&until<=lease.until?peers:[]
- const pose=(p:PublicPeer):Pose=>({role:p.role,...p.body})
  const get=(i:number)=>{const p=current().find(v=>v.role===i);return p?pose(p):null}
  // Suppress all legacy pose, visitor mail, chat and save transmissions.
  const live:MainPort['live']={get,partner:()=>get(role^1),others:()=>current().map(pose),stop,
@@ -101,7 +101,8 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  try{
   exit.onclick=stop;document.addEventListener('visibilitychange',hidden)
   document.body.dataset.localStep='init'
-  dispose=await start({live,role,capacity,worldId,profile,input,drawn,join})
+  const look={avatar:display.avatar,hair:display.hair}
+  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join})
   if(closed){dispose();throw Error('Expired')}
   return {stop}
  }catch(e){

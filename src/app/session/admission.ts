@@ -7,7 +7,7 @@ export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonEl
  if(account){
   requireLocalGame(account,body)
   const {role,worldId,capacity,profile}=account
-  selectLocalAccount(role,worldId,capacity)
+  selectLocalAccount(role,worldId,capacity,account.look)
   saveState.textContent='공동 밭만 저장'
   return {role,worldId,worldPilot:true,sharedResources:false,sharedHunt:false,realtimeToken:'',guest:role>=2,
    token:'',hostToken:'',privateChannel:undefined,guestChannel:undefined,profile}
