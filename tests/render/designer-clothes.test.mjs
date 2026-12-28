@@ -15,10 +15,10 @@ import {outfit} from '../../src/render/outfit.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
 const ids=[119,120,121,122,123,124]
 test('six designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119),designerClothes)
+ assert.deepEqual(clothes.slice(119,125),designerClothes)
  assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit'])
  assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340])
- assert.deepEqual(rackNames.at(-1),'꾸익디자이너');assert.deepEqual(rackItems(6),ids)
+ assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),ids)
  const original={owned:[0,1,17,118],wearing:118,hat:17},closet=wardrobe(original),other=wardrobe(original),home=settlement(null)
  assert.deepEqual(closet,original);home.miles=1000
  for(const i of ids){

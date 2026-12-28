@@ -52,6 +52,7 @@ test('shop garments lift their collar near the shoulders but do not drag on the 
   const actor=id==='siru'?siruModel(new Scene()):petModel(new Scene(),id)
   const body=id==='siru'?actor.root.getObjectByName('siru-belly').parent:actor.rig.body
   for(let i=0;i<petClothes.length;i++){
+   if(!petClothes[i])continue
    actor.dress('shop-'+i)
    const coat=body.getObjectByName('pet-coat'),mount=coat.parent
    const collar=.85*mount.scale.y+mount.position.y

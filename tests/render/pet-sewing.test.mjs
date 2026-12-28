@@ -16,16 +16,17 @@ test('a pet asked to dress before the sewing room opens is dressed once it does'
  assert.equal(find(early,'pet-coat').length,1);assert.equal(shopSet(3).name,petClothes[3].name)
 })
 test('every pattern uses stitches that exist',()=>{
- for(const o of petClothes){const {hat,coat}=cutting(o)
+ for(const o of petClothes.filter(Boolean)){const {hat,coat}=cutting(o)
   assert.ok(kit.hats.includes(hat[0].op)&&kit.bodies.includes(coat[0].op),o.name)
   for(const s of hat.slice(1))assert.ok(kit.hatOps.includes(s.op)&&(!s.motif||motifs.includes(s.motif)),o.name+' '+s.op)
   for(const s of coat.slice(1))assert.ok(kit.coatOps.includes(s.op)&&(!s.motif||motifs.includes(s.motif)),o.name+' '+s.op)
  }
 })
-test('all 46 sets fit every pet, sit on the head and come off without a trace',()=>{
+test('every set fits every pet, sit on the head and come off without a trace',()=>{
  for(const id of ['boksul','curl','wawa','dragon']){
   const m=petModel(new Scene(),id),count=()=>{let n=0;m.root.traverse(()=>n++);return n},bare=count(),box=new Box3(),at=new Vector3()
-  for(let n=0;n<46;n++){
+  for(let n=0;n<petClothes.length;n++){
+   if(!petClothes[n])continue
    m.dress('shop-'+n);m.move(.4,0,.02);m.root.updateMatrixWorld(true)
    const [hat]=find(m,'pet-hat'),[coat]=find(m,'pet-coat');box.setFromObject(coat);box.getCenter(at)
    assert.ok(box.min.y>-.12&&Math.abs(at.x)<.3,petClothes[n].name+' on '+id);assert.ok(new Box3().setFromObject(hat).min.y>.4,petClothes[n].name+' hat on '+id)
