@@ -382,7 +382,7 @@ el('quests').onclick=async()=>{
 let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
-const tables=fairTable(live?role:null,token)
+const tables=fairTable(live?role:null,token,{state:studio.state,save:studio.save,locked:()=>!!profile?.locked()})
 const tripPets=()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId)
 const fair=themePark({petVisitors:tripPets,online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
