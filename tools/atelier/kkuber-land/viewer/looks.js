@@ -5,6 +5,10 @@ import { see } from '../../explore/cut.js';
 export const looks = { snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, time: { value: 0 }, wind: { value: 0.2 }, zenith: { value: new THREE.Color('#4aaee6') }, horizon: { value: new THREE.Color('#b8ecf0') } };
 
 // Close to the eye the painted map gains its real grain: blades, asphalt chips, 22 x 11 cm bricks, honey slabs like those of the home island.
+// A leaf card seen nearly edge-on smears into long blades: up close it thins out leaf by leaf instead.
+const EDGE = `float away = distance(wp, cameraPosition);
+      if (away < 45.) { float turn = abs(dot(normalize(cross(dFdx(wp), dFdy(wp))), (cameraPosition - wp) / away)); if (turn < (.3 + .2 * soft(wp * 3.5)) * smoothstep(45., 30., away)) discard; }
+      `;
 const PAVE = `{ vec3 b = diffuseColor.rgb; float far = distance(wp, cameraPosition), near = smoothstep(75., 6., far), fine = smoothstep(26., 5., far);
   float grass = smoothstep(.93, 1.03, b.g / max(b.r, .001)) * smoothstep(1.7, 2.4, b.g / max(b.b, .001)), red = smoothstep(1.45, 2., b.r / max(b.g, .001)) * (1. - grass), grey = (1. - grass) * (1. - red) * smoothstep(1.3, 1.2, b.r / max(b.b, .001)), slab = (1. - grass) * (1. - red) * (1. - grey);
   float blade = soft(vec3(wp.x * 26., time * .3, wp.z * 26.)) * .6 + soft(wp * vec3(9., 1., 9.)) * .4, patchy = soft(wp * vec3(.35, .1, .35));
@@ -47,7 +51,7 @@ export function dress(material) {
       float broad = soft(wp * .09) * .6 + soft(wp * .31) * .4, grain = soft(wp * 1.7) * .55 + soft(wp * 6.3) * .45 * near + .22 * (1. - near);
       vec3 stone = mix(vec3(.30, .21, .14), vec3(.56, .44, .31), soft(vec3(wp.x * .12, wp.y * .9 + broad * 5., wp.z * .12)) * .65 + grain * .45); stone = mix(stone, vec3(.19, .26, .08), smoothstep(.56, .72, broad) * .75);
       diffuseColor.rgb = mix(diffuseColor.rgb * (.93 + grain * .14), stone, cliff); if (diffuseColor.g > diffuseColor.r) diffuseColor.rgb *= .92 + broad * .16;` : ''}
-      ${pave ? PAVE : ''}${wood ? GRAIN : paint ? BRUSH : ''}${glass ? MIRROR : ''}
+      ${leaf ? EDGE : ''}${pave ? PAVE : ''}${wood ? GRAIN : paint ? BRUSH : ''}${glass ? MIRROR : ''}
       ${liquid ? '' : `float up = smoothstep(.3, .8, wn.y); diffuseColor.rgb *= 1. - .32 * wet * (.4 + .6 * up); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .97), snow * up * ${leaf ? '.75' : '.94'});`}`)
       .replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${liquid ? '' : 'roughnessFactor = mix(roughnessFactor, .28, wet * smoothstep(.6, .95, wn.y) * .8);'}`)
