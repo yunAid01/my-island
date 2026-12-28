@@ -22,6 +22,15 @@ export async function localQuotaFixture(db,{serverHintPilot=false}={}){
   expired:"enabled=true,mode='synthetic',end_at=clock_timestamp()-interval '1 second'",
   verified:"enabled=true,mode='verified-preview',end_at=clock_timestamp()+interval '10 minutes',provider_observed_at=clock_timestamp(),provider_reset_at=clock_timestamp()+interval '1 day',provider_remaining=500000",
  }
+ // In-memory SQL fixture only. Counts are derived from the replayed path,
+ // one checkpoint per sword strike and one new login per seat. No provider mode.
+ if(serverHintPilot&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production'){
+  for(const [size,moves] of [[2,44],[4,78],[5,95]]){
+   const grants=16*size
+   presets['voyage'+size]="enabled=true,mode='synthetic',end_at=clock_timestamp()+interval '10 minutes',"+
+    'read_limit='+(moves*size+grants)+',grant_limit='+grants+',move_limit='+moves+',message_limit='+moves*size+',auth_limit='+grants*size
+  }
+ }
  return {...server,
   quotaRpc:async(name,args={})=>{
    try{
