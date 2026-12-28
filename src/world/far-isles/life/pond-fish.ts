@@ -9,7 +9,8 @@ export const pondFish:readonly IsleFish[]=[
  ...rows('dankook','pond',[
   ['rainbow','무지개 송어','rare',0xe58ac0,30,60,100,'폭포에 해가 비치는 날에만 색을 다 꺼낸다.','day'],
   ['mistcarp','물안개 잉어','rare',0xbfd6dc,50,98,120,'폭포 물보라 뒤에서 나타났다 사라진다.','night'],
-  ['fallking','폭포를 오른 용어','legend',0x2fa7a0,110,190,520,'한 번에 끝까지 올라갔다고 한다. 재수강 없이.']
+  ['fallking','폭포를 오른 용어','legend',0x2fa7a0,110,190,520,'한 번에 끝까지 올라갔다고 한다. 재수강 없이.'],
+  ['trout','폭포 송어','common',0x9db8a0,22,48,16,'폭포공원 물살을 거슬러 오르는 게 취미.'],
  ],'falls'),
  ...rows('dankook','pond',[
   ['lilyfry','연잎 송사리','common',0x67ab69,4,10,12,'비가 오면 연잎 밑으로 다 같이 들어간다.'],

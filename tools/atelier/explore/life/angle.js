@@ -31,7 +31,12 @@ export function angle(L) {
     now.fight = new FishingChallenge(clock + 0.6, rare, Math.random(), 0.25 + now.boons.window, 1 + 40 * now.boons.calm, wildness(rare, cm), 0.03 + now.boons.calm, 0.006 + now.boons.window * 0.01, kind.rank === 'legend'); set('bite'); overlay.show(); hud.gauge(''); hud.offers(null);
   }
   const shotOf = () => ({ x: me.at.x, y: me.at.y, z: me.at.z, yaw: now.spot.yaw, water: now.spot.level, distance: now.spot.far + fightReach });
-  function view(eye, aim) { fightCamera(shotOf(), camera.aspect, eye, aim, 1); const low = ground.height(eye.x, eye.z, eye.y + 2); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.6); return true; }
+  function view(eye, aim) { fightCamera(shotOf(), camera.aspect, eye, aim, 1); if (now?.phase === 'caught') show(eye, aim); const low = ground.height(eye.x, eye.z, eye.y + 2); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.6); return true; }
+  // The catch is held at the chest, so the view comes down in front of it.
+  function show(eye, aim) {
+    const u = Math.min(1, (clock - now.since) / 0.9), k = u * u * (3 - 2 * u), a = now.spot.yaw + Math.PI + 0.32, mix = (from, to) => from + (to - from) * k;
+    eye.set(mix(eye.x, me.at.x + Math.sin(a) * 4.4), mix(eye.y, me.at.y + 1.75), mix(eye.z, me.at.z + Math.cos(a) * 4.4)); aim.set(mix(aim.x, me.at.x), mix(aim.y, me.at.y + 1.05), mix(aim.z, me.at.z));
+  }
   return {
     get on() { return !!now; }, press,
     offer() { if (now) return null; if (clock - look > 0.25) { look = clock; water(); } return spot && !me.wheel ? { label: '낚시', far: 2.4, go: cast } : null; },
