@@ -44,7 +44,7 @@ node tools/atelier/dankook/view.mjs
 
 - 색은 드론 영상에서 재료별로 뽑은 뒤 조금 밝고 따뜻하게 올렸다(`shapes.py`, `paint.py`, `trees.py`). 형광 초록·청록·찬 회색은 쓰지 않는다.
 - 바닥 결, 유리 반사(`viewer/looks.js`), 구석 음영(`viewer/depth.js`), 시점을 따라오는 그림자(`viewer/sky.js`)는 가까울 때 선명해진다.
-- 건물은 한 동씩 구체화한다. 1번 범정관(`mainhall.py`, `entrance.py`, `forecourt.py`) 완료, 2번 도서관(`library.py`, 층고 5.2 m·창 12×4는 영상에서 잼) 완료, 다음은 혜당관.
+- 건물은 한 동씩 구체화한다. 1번 범정관(`mainhall.py`, `entrance.py`, `forecourt.py`) 완료, 2번 도서관(`library.py`, 층고 5.2 m·창 12×4는 영상에서 잼) 완료, 3번 혜당관(`student.py`, `hall.py`, 난간·발코니·의자 같은 공통 부품은 `fittings.py`) 완료. 혜당관의 계단과 마당은 `campus-student-court`로 따로 구워 캐릭터가 올라갈 수 있다. 덩어리와 높이는 영상에서, 뒤쪽 출입구·옆벽·가구·옥상 설비는 추정이다.
 - 학교 안내도 그림과 대조: 이름이 있는 건물 32동이 모두 있고 배치가 맞는다. 기숙사 세 동의 벽돌 기단·크림색 벽·노란 계단실은 그 그림을 따랐다(`dorm.py`).
 
 ## 사실과 추정

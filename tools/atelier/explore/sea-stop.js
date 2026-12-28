@@ -4,7 +4,7 @@ import { kit, signTexture } from '../../../src/render/city-kit.ts';
 import { carGap, carLength, cityTrain } from '../../../src/render/city-train.ts';
 import { catenary, track } from '../../../src/render/journey-country.ts';
 
-const BIG = 1.75, CAR = (carLength + carGap) * BIG, RAIL = 0.42 * BIG, HALF = 17, NEAR = 1.55, BACK = 7.5, PACE = 22, BRAKE = 5;
+const BIG = 1.75, RAIL = 0.42 * BIG, HALF = 17, NEAR = 1.55, BACK = 7.5, PACE = 22, BRAKE = 5;
 const cream = 0xfff1dc, teal = 0x367f82, ink = 0x2f4a5c, stone = 0xcdc4b2, wood = 0x9a6a48;
 const STEP = 3.4;                                           // and to walk out through the gate
 export const ROLL = 8.4;                                    // seconds from the first sight of the train to a stand

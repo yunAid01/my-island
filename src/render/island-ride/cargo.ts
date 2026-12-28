@@ -1,9 +1,10 @@
 import type {IsleId} from '../../world/station-lines.ts'
+import type {islandLocals} from './locals.ts'
 import type {travelParty} from './party.ts'
 
 type Cargo={v:string,parts:number,size:number}
 /** What the island's page finds waiting for it in the window that opened it. */
-export type Handover={model:Promise<Blob>,party:ReturnType<typeof travelParty>,arrived:()=>void,leave:()=>void,fail:()=>void}
+export type Handover={model:Promise<Blob>,party:ReturnType<typeof travelParty>,locals:ReturnType<typeof islandLocals>,arrived:()=>void,leave:()=>void,fail:()=>void}
 export type Shipment={html:string,model:Blob}
 // Page first, then the packed model in parts, for admitted players only.
 export async function fetchIsland(ticket:string,id:IsleId,signal:AbortSignal,progress:(part:number)=>void):Promise<Shipment>{
