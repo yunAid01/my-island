@@ -3,6 +3,9 @@ import math
 import numpy as np
 from shapely.geometry import Polygon
 from form import Kit, beam, ccw, dome, gable, lathe, offset
+from craft import shift, window
+from shops import balcony, hanging
+from entries import corners, ground
 from facade import crown
 from houses import timbering, windows
 from mass import Frame, panel, plant, pyramid
@@ -11,17 +14,19 @@ from towers import arch, at, clock, faces, finial, square
 
 def chalet(k, f, u0, u1, v0, v1, z, h, wall, roof='shingle', pitch=1.05, wood='half-timber', dormers=0, along='v'):
     """Gabled front with timbering, shop windows, balcony with flowers."""
+    f, v1, v0 = shift(f, -v0), v1 - v0, 0                 # measure from the front of this very house
     r = f.rect(u0, u1, v0, v1); k.walls(r, z - 3, z + h, wall); w = u1 - u0
-    windows(k, f, u0 + .5, u1 - .5, z + .5, 2.2, .7, 3, 'glass-light', 'wine')
-    if h > 5: timbering(k, f, u0, u1, z + 3.2, z + h, wood, cross=False); windows(k, f, u0 + .6, u1 - .6, z + 3.9, 1.6, .42, 2.5, box='rose-red')
+    i = int(abs(u0) * 3 + w) % 5; tone = ('wine', 'green-rail', 'royal', 'timber-dark', 'copper')[i]
+    ground(k, f, u0 + .35, u1 - .35, z, tone, 'ivory', 'cast-rock', 2.6, 1.6, .8, 'glass-light', 'rose-red' if h < 5 else None, tone if h < 5 else None, 'cloth' if h > 5 else 'hood'); corners(k, f, u0, u1, z - .4, z + min(h, 3.4 if h > 5 else h), wood)
+    if h > 5: hanging(k, f, u0 + .5, z + 4.1, ('bread', 'cup', 'hat', 'flower', 'cone')[i], tone)
+    if h > 5: timbering(k, f, u0, u1, z + 3.2, z + h, wood, 2.5, False); windows(k, f, u0, u1, z + 3.95, min(1.55, h - 4.35), .42, 2.5, box='rose-red')
     t = (w if along == 'v' else v1 - v0) / 2 * pitch; gable(k, f, u0, u1, v0, v1, z + h, t, roof, wall, .8, along)
     if along == 'v':
         m = (u0 + u1) / 2; P = lambda u, q: (*f.at(u, v0 - .05), q)
         for s in (.62,): beam(k, P(u0 + (m - u0) * s, z + h + t * s), P(u1 - (u1 - m) * s, z + h + t * s), .1, .22, wood)
         for s in (-.5, .5): beam(k, P(m + s * w * .5, z + h), P(m + s * w * .5, z + h + t * (1 - abs(s)) * .92), .2, .1, wood)
-        x, y = f.at(m, v0 - .6); k.box(x, y, z + h - .1, w * .7, 1.2, .16, wood, f.turn)
-        for s in (-1, -.33, .33, 1): x, y = f.at(m + s * w * .3, v0 - 1.1); k.box(x, y, z + h + .06, .1, .1, .9, wood, f.turn)
-        x, y = f.at(m, v0 - 1.1); k.box(x, y, z + h + .8, w * .64, .3, .22, 'rose-red', f.turn); windows(k, f, m - .8, m + .8, z + h + .7, 1.4, .8, 1.6)
+        g = Frame(f.at(0, v0), f.at(f.long, v0)); balcony(k, g, m - w * .36, m + w * .36, z + h + .06, 1.15, wood, wood, 'rose-red'); window(k, g, m, z + h + .5, 1.2, 1.7, 'ivory', 'glass-light', tone, None, 'hood'); [window(k, g, m + s * w * .23, z + h + .7, .7, 1.1, 'ivory', 'glass-light', None, None, 'flat', (1, 1)) for s in (-1, 1) if w > 8.5]
+    c = f.at(u0 + w * .72, v0 + (v1 - v0) * .62); k.box(*c, z + h + t * .3, 1, .8, t * .95, 'brick-red', f.turn); k.box(*c, z + h + t * 1.25, 1.24, 1.04, .18, 'stone', f.turn); [lathe(k, c[0] + s * .22 * f.t[0], c[1] + s * .22 * f.t[1], z + h + t * 1.25 + .16, [(.15, 0), (.12, .4), (.17, .45)], 'terracotta', 8) for s in (-1, 1)]
     for i in range(dormers):
         u = u0 + w * (i + .5) / dormers; d = (v1 - v0) * .2; b = z + h + t * .28
         k.walls(f.rect(u - 1.1, u + 1.1, v0 + d * .6, v0 + d * 2), b - 1, b + 1.3, wall); gable(k, f, u - 1.1, u + 1.1, v0 + d * .6, v0 + d * 2.4, b + 1.3, 1.3, roof, wall, .3, 'v')
@@ -58,7 +63,7 @@ def gateway(park):
     pts = [(*f.at(1.4 + (L - 3) * t, 0), z + 3.9 + 1.5 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 9)]
     for a, b in zip(pts, pts[1:]): beam(k, a, b, .25, 1.3, 'cream', True); beam(k, (*a[:2], a[2] + .72), (*b[:2], b[2] + .72), .4, .16, 'green-rail')
     for a in pts[1:-1]: dome(k, a[0], a[1], a[2] + .75, .28, .4, 'rose-red', 6, 2)
-    ring, h = park.building(192, -276); g = Frame((183, -283), (195, -274)); chalet(k, g, 0, 13, 0, 8, h, 3.4, 'cream', dormers=2, along='u'); lathe(k, *g.at(0, 4), h - 1, [(2.4, 0), (2.4, 5.4)], 'cream', 12); lathe(k, *g.at(0, 4), h + 4.2, [(3, 0), (1.3, 2.6), (0, 5.6)], 'shingle', 12)
+    ring, h = park.building(192, -276); g = Frame((183, -283), (195, -274)); chalet(k, g, 0, 13, 0, 8, h, 3.4, 'cream', dormers=2, along='u'); b = Frame(g.at(13, 8), g.at(0, 8)); ground(k, b, .3, 10.6, h, 'red', 'ivory', 'cast-rock', 2.6, 1.5, .85, 'glass-light', 'rose-pink', 'mint', 'cloth'); corners(k, b, 0, 13, h - .3, h + 3.4); lathe(k, *g.at(0, 4), h - 1, [(2.4, 0), (2.4, 5.4)], 'cream', 12); lathe(k, *g.at(0, 4), h + 4.2, [(3, 0), (1.3, 2.6), (0, 5.6)], 'shingle', 12)
     k.bake('place-alpine-gate')
 
 
@@ -66,7 +71,9 @@ def shed(k, park, x, y, wall, roof, h, rise=.36):
     """Gabled lodge on a surveyed footprint."""
     ring, z = park.building(x, y); r = ccw([tuple(p) for p in ring]); e = max(range(len(r)), key=lambda i: math.dist(r[i], r[(i + 1) % len(r)])); f = Frame(r[e], r[(e + 1) % len(r)]); d = max((p[0] - f.a[0]) * -f.t[1] + (p[1] - f.a[1]) * f.t[0] for p in r)
     k.walls(f.rect(0, f.long, 0, d), z - 4, z + h, wall); back = Frame(f.at(f.long, d), f.at(0, d))
-    for g in (f, back): windows(k, g, .3, f.long - .3, z + .7, 1.7, .6, 3, 'glass-light')
+    for i, g in enumerate((f, back)): ground(k, g, .3, f.long - .3, z, ('wine', 'green-rail', 'royal')[int(abs(x)) % 3], 'ivory', 'cast-rock', 2.8, 1.45, .85, 'glass-light', ('rose-red', 'bloom-yellow')[i], None if i else 'green-rail'); corners(k, g, 0, f.long, z - .3, z + h, 'half-timber')
+    for g in (Frame(f.at(f.long, 0), f.at(f.long, d)), Frame(f.at(0, d), f.at(0, 0))): ground(k, g, .3, d - .3, z, 'wine', 'ivory', 'cast-rock', 3.4, 1.35, .9, 'glass-light', None, None, 'hood', 99); corners(k, g, 0, d, z - .3, z + h, 'half-timber'); window(k, g, d / 2, z + h + d * rise * .28, 1, min(1.3, d * rise * .38), 'ivory', 'glass-dark', None, None, 'flat', (1, 1))
+    k.box(*f.at(f.long * .78, d * .62), z + h, .9, .9, d * rise + .9, 'brick-red', f.turn); k.box(*f.at(f.long * .78, d * .62), z + h + d * rise + .9, 1.1, 1.1, .16, 'stone', f.turn)
     gable(k, f, 0, f.long, 0, d, z + h, d * rise, roof, wall, .8)
 
 

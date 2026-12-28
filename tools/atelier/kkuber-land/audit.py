@@ -44,10 +44,10 @@ for n, faces in enumerate(members):
     if any(verts[i].z < land.at(verts[i].x, verts[i].y) + .06 for i in pts): grounded.add(n)
     else: loose.append((n, faces, pts))
 for n, faces, pts in loose:                                 # held by something if it touches or cuts another piece
-    own = BVHTree.FromPolygons(verts, [polys[f] for f in faces])
-    if any(part[j] != n for _, j in own.overlap(tree)): continue
     probe = [verts[i] for i in list(pts)[:80]] + [sum((verts[i] for i in polys[f]), Vector()) / len(polys[f]) for f in faces[:40]]
     if any(part[h[2]] != n for p in probe for h in tree.find_nearest_range(p, .16)): continue
+    own = BVHTree.FromPolygons(verts, [polys[f] for f in faces])
+    if any(part[j] != n for _, j in own.overlap(tree)): continue
     c = sum((verts[i] for i in pts), Vector()) / len(pts); note('piece floating', (names[n], mats[faces[0]], tuple(round(v, 1) for v in c), round(c.z - land.at(c.x, c.y), 1)))
 
 solid = {}

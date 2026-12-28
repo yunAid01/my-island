@@ -17,7 +17,7 @@ def hull(long=17, wide=3.6):
         for j in range(11): k.face([a[(j + 1) % 11], a[j], b[j], b[(j + 1) % 11]][::-1], mats[j])
     for x in np.arange(-6.4, 6.5, 1.6):
         rim = low + 2.5 + 3.2 * abs(x * 2 / long) ** 2.4; k.box(x, 0, rim - 1, .25, wide * .72, 1, 'timber-dark')
-        for y in (-.8, 0, .8): lathe(k, x + .45, y, rim - .9, [(.24, 0), (.2, .6), (.12, .7), (.18, .9), (0, 1.1)], [('sky', 'red', 'yellow')[round(x + y * 3) % 3], 'skin', 'skin', 'hair'], 6)
+        k.box(x + .45, 0, rim - .95, .4, wide * .6, .08, 'timber')
     for y in (-1.6, 1.6):
         for x in (-5, 5): beam(k, (x, y, low + 3), (0, y, 0), .3, .3, 'steel-white')
         beam(k, (-2.6, y, low * .48), (2.6, y, low * .48), .2, .2, 'steel-white')
@@ -46,7 +46,7 @@ def crown(park):
     tube(k, [(*at(c, 9, i / 18 * math.tau), z + 1.3) for i in range(18)], .06, 'ivory', 5, True); k.bake('campus-crown-base')
     k = Kit(); lathe(k, 0, 0, 0, [(5.4, 0), (6.6, .5), (6.6, .8), (4.2, 1.1), (3.6, 2.4), (4.4, 2.8), (4.4, 3.1), (2.6, 3.4), (2, 5), (2.7, 5.4), (2.7, 5.7), (1.2, 6), (.7, 7.6), (0, 8)], ['rose', 'gold', 'ivory', 'rose', 'gold', 'gold', 'ivory', 'rose', 'gold', 'gold', 'ivory', 'rose', 'gold'], 28); finial(k, 0, 0, 7.8, .8)
     for i in range(14):
-        a = i / 14 * math.tau; p = at((0, 0), 5.7, a); lathe(k, *p, .8, [(.62, 0), (.72, .5), (.55, .6), (.5, .2)], ('rose-pink', 'cyan', 'yellow')[i % 3], 8); lathe(k, *p, 1, [(.24, 0), (.2, .55), (.12, .65), (.18, .85), (0, 1.05)], ['ivory', 'skin', 'skin', 'hair'], 6); [lathe(k, *at((0, 0), r, a), h, [(0, -.14), (.16, 0), (0, .14)], 'bulb', 6) for r, h in ((4.45, 3), (2.75, 5.6))]
+        a = i / 14 * math.tau; p = at((0, 0), 5.7, a); lathe(k, *p, .8, [(.62, 0), (.72, .5), (.55, .6), (.5, .2)], ('rose-pink', 'cyan', 'yellow')[i % 3], 8); [lathe(k, *at((0, 0), r, a), h, [(0, -.14), (.16, 0), (0, .14)], 'bulb', 6) for r, h in ((4.45, 3), (2.75, 5.6))]
     o = k.bake('spin-crown'); o.location = (*c, z + 2); park.rides.append({'name': 'spin', 'object': 'spin-crown', 'at': [*c, z + 2], 'speed': .7})
     c, turn = (28, -84), .75; f = Frame(at(c, 8, turn + math.pi), at(c, 8, turn)); z = max(park.land.at(*f.at(u, v)) for u in (0, 8, 16) for v in (-4, 0, 4)); k = Kit(); k.prism(f.rect(0, 16, -4.6, 4.6), z - 3, z + .2, 'granite', 'paving-red')
     for v in (-3.4, 3.4):
@@ -54,6 +54,5 @@ def crown(park):
     k.bake('ride-hammer-frame'); k = Kit(); tube(k, [(0, -3.8, 0), (0, 3.8, 0)], .55, 'yellow', 12)
     for y in (-2.5, 2.5): beam(k, (0, y, 6), (0, y, -9.6), .6, .5, 'red', True); k.box(0, y, 5.4, 1.6, .9, 2, 'orange')
     k.box(0, 0, -10.6, 1.6, 6, .5, 'royal'); k.box(0, 0, -10.1, .3, 6, 1.6, 'cyan')
-    for y in np.arange(-2.4, 2.5, .8):
-        for x in (-.5, .5): lathe(k, x, y, -10.1, [(.26, 0), (.2, .8), (.12, .92), (.19, 1.1), (0, 1.35)], ['yellow', 'skin', 'skin', 'hair'], 6)
+    for y in np.arange(-2.4, 2.5, .8): k.box(0, y, -10.1, 1.3, .5, .12, 'yellow')
     o = k.bake('swing-hammer'); o.location, o.rotation_euler = (*c, z + 12.4), (0, 0, f.turn); park.rides.append({'name': 'swing', 'object': 'swing-hammer', 'at': [*c, z + 12.4], 'turn': f.turn, 'angle': 1.3, 'speed': 1.3})

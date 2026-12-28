@@ -3,6 +3,7 @@ import math
 import numpy as np
 from shapely.geometry import Polygon
 from form import Kit, beam, ccw, dome, gable, lathe, offset, tube
+from entries import entrances
 from facade import crown, storeys
 from mass import Frame, pyramid
 from towers import arch, at, faces, finial, merlons, square, turret
@@ -60,10 +61,10 @@ def pools(park):
 
 def hall(park):
     """Painted Mediterranean front before a big grey roof."""
-    ring, z = park.building(-60, 525); r = ccw([tuple(p) for p in ring]); k = Kit(); k.walls(r, z - 14, z, 'granite'); storeys(k, r, z, ['tall', 'sash'], 4.4, 'butter'); crown(k, r, z + 8.8, 'cream', 1); c = Polygon(r).centroid; k.prism(square(c.x + 6, c.y, 15), z + 8.8, z + 12, 'steel-white', 'slate-roof')
+    ring, z = park.building(-60, 525); r = ccw([tuple(p) for p in ring]); k = Kit(); k.walls(r, z - 14, z, 'granite'); storeys(k, r, z, ['tall', 'sash'], 4.4, 'butter'); crown(k, r, z + 8.8, 'cream', 1); [entrances(k, g, z, 4.4, 1.95, 'royal', 'ivory', None, False) for g in faces(r)]; c = Polygon(r).centroid; k.prism(square(c.x + 6, c.y, 15), z + 8.8, z + 12, 'steel-white', 'slate-roof')
     low = min(p[1] for p in r); f = Frame((-71, low), (-24, low)); u = 0
     for i, (w, h, wall, roof) in enumerate(((10, 9, 'blush', 'terracotta'), (8, 12, 'butter', 'terracotta'), (9, 8, 'rose', 'red-roof'), (10, 10.5, 'gold', 'terracotta'), (9.8, 9, 'ivory', 'red-roof'))):
-        s = f.rect(u, u + w, -1.8, 5); k.walls(s, z - 12, z, 'granite'); storeys(k, s, z, ['arcade', 'sash', 'sash'][:max(2, int(h / 4))], h / max(2, int(h / 4)), wall); pyramid(k, s, z + h, 2.4, roof, .6); u += w
+        s = f.rect(u, u + w, -1.8, 5); k.walls(s, z - 12, z, 'granite'); storeys(k, s, z, ['arcade', 'sash', 'sash'][:max(2, int(h / 4))], h / max(2, int(h / 4)), wall); pyramid(k, s, z + h, 2.4, roof, .6); entrances(k, faces(ccw(s))[0], z, h / max(2, int(h / 4)), 3.6, ('royal', 'green-rail', 'wine')[i % 3], 'ivory', ('red', 'cyan', 'yellow')[i % 3]); u += w
     lathe(k, -76, 497, z - 12, [(5, 0), (5, 22), (5.4, 22.4)], 'rose', 18); lathe(k, -76, 497, z + 10, [(6, 0), (0, 3.4)], 'terracotta', 18)
     s = square(-18, 497, 3.2); k.prism(s, z - 12, z + 15, 'gold'); merlons(k, s, z + 15, .8, 1, 'gold')
     for g in faces(s): arch(k, g, g.long / 2, 2, z + 9, 3.4, 'glass-dark', .06, 'ivory')

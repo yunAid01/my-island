@@ -2,6 +2,8 @@
 import math
 from random import Random
 import numpy as np
+from craft import slab, tracery
+from shops import flag
 from form import Kit, beam, dome, lathe, tube
 from mass import Frame, panel, pyramid
 from props import blob
@@ -29,6 +31,8 @@ def arch(k, f, u, w, z, h, mat, out=.06, frame=None, n=7):
         for i in range(1, m):
             j = (i + 1) % m; k.face([P(big[i], o), P(big[j], o), P(pts[j], o), P(pts[i], o)], frame); k.face([P(pts[i], o), P(pts[j], o), P(pts[j], out), P(pts[i], out)], frame); k.face([P(big[i], -.6), P(big[j], -.6), P(big[j], o), P(big[i], o)], frame)
     k.face([(*f.at(a, -out), b) for a, b in pts], mat)
+    if mat.startswith('glass') and w > .85: tracery(k, f, u, w, z, h, out + .03, frame or 'ivory')
+    if frame and w > 1.4: slab(k, f, u - .14, u + .14, z + h - .04, z + h + .42, o + .08, frame)          # keystone
 
 
 def minaret(k, x, y, z):
@@ -74,14 +78,21 @@ def pagoda(k, x, y, z):
         beam(k, (*c, z + 5.6), (x, y, z + 5.6), .8, 1, 'cream')
 
 
-def turret(k, x, y, z, r, h, roof=5.5, n=12, wall='stone', cap='slate-roof'):
-    lathe(k, x, y, z, [(r, 0), (r, h), (r * 1.3, h + .8), (r * 1.3, h + 1.8)], wall, n); lathe(k, x, y, z + h + 1.6, [(r * 1.42, 0), (r * .5, roof * .62), (0, roof)], cap, n); finial(k, x, y, z + h + 1.4 + roof, .5)
-    for i in range(0, n, 3): a = (i + .5) / n * math.tau; p = at((x, y), r * 1.01, a); f = Frame(at(p, .35, a - math.pi / 2), at(p, .35, a + math.pi / 2)); arch(k, f, .35, .6, z + h * .55, 1.5, 'glass-dark', .03)
+def turret(k, x, y, z, r, h, roof=5.5, n=16, wall='stone', cap='slate-roof'):
+    """Round tower: battered foot, string courses, corbelled head, slate cone in three tiers, lit slits, a pennant."""
+    lathe(k, x, y, z, [(r * 1.18, -.6), (r * 1.18, .5), (r * 1.02, 1.1), (r, h * .5), (r * 1.07, h * .5 + .05), (r * 1.07, h * .5 + .3), (r, h * .5 + .35), (r, h), (r * 1.3, h + .8), (r * 1.3, h + 1.8)], ['stone-dark', 'stone-dark'] + [wall] * 7, n)
+    for i in range(n): a = i / n * math.tau; p, q = at((x, y), r * .98, a), at((x, y), r * 1.27, a); beam(k, (*p, z + h - .3), (*q, z + h + .72), .2, .26, 'stone-dark')
+    for (r0, h0), (r1, h1) in (((1.46, 0), (1.0, .3)), ((1.06, .28), (.56, .62)), ((.62, .6), (0, 1))): lathe(k, x, y, z + h + 1.6, [(r * r0, roof * h0), (r * r1, roof * h1)], cap, n); lathe(k, x, y, z + h + 1.6, [(r * r0 * .8, roof * h0 + .02), (r * r0, roof * h0)][::-1], 'timber-dark', n)
+    finial(k, x, y, z + h + 1.4 + roof, .5); flag(k, x, y, z + h + 1.8 + roof, ('royal', 'red', 'yellow')[int(h) % 3], 1.5, .6)
+    for i in range(0, n, 4):
+        a = (i + .5) / n * math.tau; p = at((x, y), r * 1.01, a)
+        for level, w in ((.3, .5), (.7, .7)): f = Frame(at(p, w / 2, a - math.pi / 2), at(p, w / 2, a + math.pi / 2)); arch(k, f, w / 2, w, z + h * level, 1.5, 'glass-dark', .05, 'stone-dark')
+        p = at((x, y), r * 1.31, a); f = Frame(at(p, .25, a - math.pi / 2), at(p, .25, a + math.pi / 2)); arch(k, f, .25, .42, z + h + .95, .7, 'glass-dark', .03)
 
 
 def light_tree(k, x, y, z):
     """Big round tree full of lamps on a braided trunk; the film shows it in the middle of the street."""
-    rng = Random(8); lathe(k, x, y, z - .5, [(7.2, 0), (7.2, .8), (6.8, .95)], 'granite', 32); k.cap([at((x, y), 6.85, i / 32 * math.tau) for i in range(32)], z + .42, 'turf')
+    rng = Random(8); lathe(k, x, y, z - .5, [(7.2, -3), (7.2, .8), (6.8, .95)], 'granite', 32); k.cap([at((x, y), 6.85, i / 32 * math.tau) for i in range(32)], z + .42, 'turf')
     for i in range(9):
         a = i / 9 * math.tau; pts = [(*at((x, y), r, a + w), z + h) for r, w, h in ((3.3, 0, .2), (2.2, .15, 1), (1.35, .5, 2.8), (1.2, 1, 5), (2.2, 1.3, 7), (4.4, 1.4, 9))]; tube(k, pts, .52 if i % 3 else .7, 'bark', 6)
     for i in range(34):

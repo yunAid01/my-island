@@ -3,6 +3,7 @@ import math
 import numpy as np
 from form import Kit, beam, ccw, dome, gable, lathe, offset
 from mass import Frame, panel
+from entries import entrances
 from facade import band, crown, storeys
 from season import AXIS
 
@@ -46,7 +47,7 @@ def stage(park):
 def curved(park, x, y, caps, face):
     """White flat-roofed crescent with two small domes and an arcade towards the fountain."""
     ring, z = park.building(x, y); ring = ccw([tuple(p) for p in ring]); k = Kit()
-    storeys(k, ring, z, ['arcade'], 4.6, 'ivory'); k.walls(ring, z - 2, z, 'granite'); band(k, ring, z + 4.6, .5, .35, 'gold'); crown(k, ring, z + 4.6, 'ivory', 1); k.cap(offset(ring, -.6), z + 5.1, 'ivory')
+    storeys(k, ring, z, ['arcade'], 4.6, 'ivory'); k.walls(ring, z - 2, z, 'granite'); band(k, ring, z + 4.6, .5, .35, 'gold'); crown(k, ring, z + 4.6, 'ivory', 1); k.cap(offset(ring, -.6), z + 5.1, 'ivory'); [entrances(k, Frame(a, b), z, 4.5, 3.6, 'copper', 'ivory', None, True, True, 'gold') for a, b in zip(ring, ring[1:] + ring[:1])]
     for p in face: lathe(k, *p, z + 4.4, [(2.6, 0), (2.6, 1.5), (2.9, 1.7)], 'ivory', 18); t = dome(k, *p, z + 6.1, 2.8, 1.9, caps, 18, 4); lathe(k, *p, t - .1, [(.12, 0), (.3, .4), (0, 1)], 'gold', 8)
     k.bake('place-garden-crescent')
 
