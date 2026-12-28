@@ -11,7 +11,7 @@ export function poseFingerprint(p:Pose,revision:number){
 }
 export function poseActionKey(p:Pose){
  return JSON.stringify([p.zone,p.seed,p.room,p.park,p.city,p.action,p.wave,p.hammerOff,p.hammerTarget,p.game,p.plot,
-  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members])
+  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members,p.fair?.bonk])
 }
 // Friends who cannot see each other only need a pin on the map.
 const place=(p:Pose)=>[p.zone,p.zone==='home'?0:p.seed,p.room,!!p.park,!!p.city].join()

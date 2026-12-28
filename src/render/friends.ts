@@ -179,10 +179,10 @@ export function friend(scene:T.Scene,park:boolean){
  },landPose(...args:Parameters<typeof land>){
   prepareRide(args[2])
   land(...args)
- },ridePose(t:number,inverse:T.Quaternion,sit=1){
+ },ridePose(t:number,inverse:T.Quaternion,sit=1,reach?:Parameters<typeof seated.pose>[2]){
   prepareRide(t)
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
-  seated.pose(inverse,sit)
+  seated.pose(inverse,sit,reach)
  },holdCards(t:number,turn=0,nod=0,reach=0){
   // Both mittens meet in front of the chest; one leaves the fan to play a card.
   this.animate(t,0,false);fitArms(false)

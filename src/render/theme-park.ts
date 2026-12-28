@@ -138,7 +138,7 @@ export function themePark(ctx:Options){
   state('walk')
  }
  const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#gostopRoom[open],#onlineCardRoom[open],#boksulTarotRoom[open]')
- const {boarding,packet,resetInvitations}=rideGroup({ui,seat:ctx.seat,mode:()=>mode,elapsed:()=>elapsed,actor:()=>actor,world:()=>world!,party:()=>party,target:()=>target,setTarget:i=>{target=i},state,stand,atTable,message,launch})
+ const {boarding,packet,bonk,resetInvitations}=rideGroup({ui,seat:ctx.seat,mode:()=>mode,elapsed:()=>elapsed,actor:()=>actor,world:()=>world!,party:()=>party,target:()=>target,setTarget:i=>{target=i},state,stand,atTable,message,launch})
  function leave(){
   if(mode==='haunt'){stand(13);return}
   if(mode==='rail'){stand(15);return}
@@ -592,7 +592,7 @@ export function themePark(ctx:Options){
   world!.tickets(socialTime,actor.root.parent===scene?actor.root.position:undefined,admitted)
   world!.zoo(socialTime)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,ctx.now())
-  if(mode==='ride'||mode==='coaster'||mode==='rail')see(!actor.root.visible,mode==='rail'?[]:riders,actor,camera,eye,look,dt)
+  bonk(peers,riders,(mode==='ride'||mode==='coaster')&&board.id==='go',rideClock,dt,eye,look);if(mode==='ride'||mode==='coaster'||mode==='rail')see(!actor.root.visible,mode==='rail'?[]:riders,actor,camera,eye,look,dt)
   camera.updateProjectionMatrix()
   if(mode==='walk'&&!watchPets&&!watchGarden)world!.sight.adjust(eye,look,p,delta)
   else world!.sight.reset()

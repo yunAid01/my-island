@@ -8,6 +8,8 @@ import {dressPlayer} from '../player-clothes.ts'
 import type {friend} from '../friends.ts'
 import type {parkPanel} from '../park-panel.ts'
 import type {ParkScene} from './scene.ts'
+import {rideBonk} from './ride-bonk.ts'
+import type * as T from 'three'
 
 type Actor=ReturnType<typeof friend>
 type RidePartyContext={
@@ -17,7 +19,7 @@ type RidePartyContext={
  atTable:()=>boolean,message:(text:string)=>void,launch:(kind:Attraction,people:Actor[])=>void
 }
 export function rideGroup(ctx:RidePartyContext){
- const {ui,atTable}=ctx
+ const {ui,atTable}=ctx,taps=rideBonk(ui)
  let inviteKey=''
  function canSwitch(){
   const r=ctx.party().packet()
@@ -72,7 +74,14 @@ export function rideGroup(ctx:RidePartyContext){
  }
  function packet():RidePack|undefined{
   const active=ctx.party().packet()
-  return active&&ctx.mode()==='race'?{...active,bumper:ctx.world().rink.packet()}:active
+  if(!active?.start||ctx.mode()==='wait')return active
+  return ctx.mode()==='race'?{...active,bumper:ctx.world().rink.packet()}:{...active,...taps.packet(seatRole(ctx.seat()))}
  }
- return {boarding,packet,resetInvitations:()=>{inviteKey=''}}
+ // The toy hammer needs riders in shared roles; solo rides have nobody to tap.
+ function bonk(peers:readonly Pose[],riders:readonly Actor[],going:boolean,clock:number,dt:number,eye:T.Vector3,look:T.Vector3){
+  const r=ctx.party().packet(),people=r?.start?r.members.flatMap((role,i)=>riders[i]?[{role,actor:riders[i]!}]:[]):[]
+  const news=peers.flatMap(p=>p.fair&&r&&p.fair.id===r.id&&p.fair.host===r.host?[{role:p.role,bonk:p.fair.bonk,calm:p.fair.calm}]:[])
+  taps.step(r?.kind??'',going,r?.id??0,people,seatRole(ctx.seat()),news,ctx.world().scene,clock,dt,!ctx.actor().root.visible,eye,look)
+ }
+ return {boarding,packet,bonk,resetInvitations:()=>{inviteKey=''}}
 }
