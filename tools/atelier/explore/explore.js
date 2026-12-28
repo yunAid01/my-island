@@ -1,6 +1,6 @@
 // Arrive, step off the train, and walk the island with your own figure. Without a traveller (the file opened by itself) the first-person walk stays.
 import * as THREE from 'three';
-import { css } from './explore.css.js';
+import { css } from './explore-style.js';
 import { follow, stride } from './follow.js';
 import { near } from './near.js';
 import { guests } from './party.js';

@@ -35,7 +35,7 @@ try{
  await page.route('**/api/islands**part=1**',r=>r.abort(),{times:1})
  await pickLine(page,id);await page.waitForTimeout(1500);await shot('ride');await page.click('[data-trip-retry]');await page.click('[data-trip-skip]')
  await page.waitForSelector('#islandTrip .wait',{state:'hidden'});const isle=page.frames().find(f=>f!==page.mainFrame())
- await page.waitForTimeout(2500);await shot('arrive');await isle.click('#explore .skip');await page.waitForTimeout(1500);await shot('platform')
+ await page.waitForTimeout(2500);await shot('arrive');await isle.click('#explore .skip');assert.doesNotMatch(await page.textContent('#islandTrip b'),/열차|출발/,'the bar names the island after arrival');await page.waitForTimeout(1500);await shot('platform')
  const seen=await page.evaluate(()=>{const top=document.querySelector('#islandTrip .top').getBoundingClientRect(),view=document.querySelector('#islandTrip iframe').getBoundingClientRect();return {wide:view.width===innerWidth,tall:Math.abs(top.height+view.height-innerHeight)<2,under:view.top>=top.bottom-1,fits:[...document.querySelectorAll('#islandTrip .top *')].every(e=>e.getBoundingClientRect().right<=innerWidth)}})
  assert.deepEqual(seen,{wide:true,tall:true,under:true,fits:true},'the island fills the screen below its bar')
  // A flat picture means nothing was drawn: a real one does not compress this far.

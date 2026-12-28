@@ -60,7 +60,8 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
    const back=stage==='home'
    if(back&&seconds>=homeward){finish();return}
    party.sit(ride.seat,clock,seconds<3&&!back)
-   hud.title(back?'꾸익역행 열차':name+'행 열차',ride.frame(seconds,back,clock,innerWidth/innerHeight))
+   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight)
+   if(stage!=='land')hud.title(back?'꾸익역행 열차':name+'행 열차',caption)
    renderer.render(ride.scene,ride.camera)
    if(stage==='out'&&goods&&mayLand(seconds,true,hurried))land(goods)
   }}
