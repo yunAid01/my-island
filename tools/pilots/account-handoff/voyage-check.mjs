@@ -79,9 +79,10 @@ try{
  assert.ok(pages.every(p=>p.loaded.miles===2000))
  await capture('home')
  mark('to dock')
- await all(p=>p.page.getByRole('button',{name:'화산섬 원정 · 20마일',exact:true}).click({timeout:6000}))
+ // Launch individually, with overlapping crossings and unchanged network deadlines.
+ await all(async(p,i)=>{await pause(i*1800);await p.page.getByRole('button',{name:'화산섬 원정 · 20마일',exact:true}).click({timeout:6000})})
  await ready(at('crossing'),58000)
- mark('crossing');await pause(6900);await capture('crossing')
+ mark('crossing');await pause(6900);await capture('crossing',n-1)
  await ready(at('battle'),72000)
  mark('field')
  await ready(async p=>await attr(p,'hp')===String(encounter.hp)&&p.reads.some(v=>v.length===n-1&&v.every(x=>x.body.zone==='lava')),25000)
