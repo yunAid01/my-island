@@ -1,8 +1,8 @@
-import {createHmac,createPrivateKey,createPublicKey,sign,verify} from 'node:crypto'
+import {createHmac,createPrivateKey,createPublicKey,generateKeyPairSync,sign,verify} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {accountUuid} from '../../../server/account-preview-token.js'
 import {memberTopicReceiver} from '../../../src/app/network/account-realtime-manifest.mjs'
-import {guard} from './policy.mjs'
+import {guard,requireOffline} from './policy.mjs'
 const encode=data=>Buffer.from(JSON.stringify(data)).toString('base64url')
 function p256(raw){
  guard(typeof raw==='string'&&/^[a-zA-Z0-9+/]{96,512}={0,2}$/.test(raw))
@@ -13,10 +13,14 @@ function p256(raw){
 // The authority can sign only the short, canonical claims projected for the
 // three selected seats. No JWT supplied by a user is ever decoded or trusted.
 export function credentials(env){
+ requireOffline(env)
  const service=env.ISLAND_ACCOUNT_PREVIEW_SERVICE_KEY,publishable=env.ISLAND_ACCOUNT_SCENE_PUBLISHABLE_KEY
  const secret=env.ISLAND_ACCOUNT_REALTIME_JWT_SECRET,kid=env.ISLAND_OPERATOR_JWT_KID
  const raw=env.ISLAND_OPERATOR_JWT_PKCS8,hint=env.ISLAND_ACCOUNT_HINT_SIGNER_PKCS8
- const privateKey=p256(hint),publicKey=createPublicKey(privateKey)
+ const temporary=env.ISLAND_OPERATOR_TEMPORARY_HINT==='1'
+ if(temporary)guard(hint===undefined)
+ const privateKey=temporary?generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey:p256(hint)
+ const publicKey=createPublicKey(privateKey)
  let key
  if(raw!==undefined||kid!==undefined){
   guard(secret===undefined&&typeof kid==='string'&&/^[\w-]{1,128}$/.test(kid))

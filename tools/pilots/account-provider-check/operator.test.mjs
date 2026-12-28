@@ -3,8 +3,18 @@ import assert from 'node:assert/strict'
 import {sockets} from './wire.mjs'
 import {provider} from './provider.mjs'
 import {origin} from './policy.mjs'
+import {credentials} from './credentials.mjs'
 const pub='sb_publishable_'+'x'.repeat(25),secret='sb_secret_'+'z'.repeat(27)
 const project={publishable:pub,service:secret,signal:new AbortController().signal}
+test('explicit operator-only temporary hint signing stays in memory, never mixed with a configured key',()=>{
+ const env={ISLAND_ACCOUNT_REALTIME_JWT_SECRET:'t'.repeat(40),ISLAND_OPERATOR_TEMPORARY_HINT:'1'}
+ const a=credentials(env),b=credentials(env)
+ assert.equal(a.privateKey.asymmetricKeyDetails.namedCurve,'prime256v1')
+ assert.equal(a.privateKey.equals(b.privateKey),false)
+ assert.throws(()=>credentials({...env,ISLAND_ACCOUNT_HINT_SIGNER_PKCS8:'ambiguous'}))
+ assert.throws(()=>credentials({...env,ISLAND_OPERATOR_TEMPORARY_HINT:undefined}))
+ assert.throws(()=>credentials({...env,VERCEL_ENV:'preview'}))
+})
 test('service credential never reaches the negative broadcast or unapproved endpoints',async()=>{
  const calls=[]
  const remote=provider({...project,request:async(url,init)=>{
