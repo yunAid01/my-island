@@ -53,6 +53,15 @@ export function cardParlor(scene:T.Scene){
  for(const [x,y,w,h,k] of [[1.65,2.97,.52,.34,0xe07a5f],[1.7,3.27,.44,.24,0x3d8c84],[2.4,3.02,.4,.44,0xf0b95a],[2.86,2.96,.36,.32,0x7a68a8],[1.75,3.86,.3,.32,0x5e9f6e],[2.12,3.92,.24,.44,0xd98a9c],[2.42,3.88,.24,.36,0x4c86b0]] as const)box(back,k,x,y,.34,w,h,.34)
  oval(back,0xc96f4a,3.3,2.95,.34,.2,.17,.2)
  for(let i=0;i<7;i++)oval(back,i%2?0x4f9a55:0x3f8349,3.3+.17*Math.cos(i*.9),3.2+.07*(i%3),.34+.14*Math.sin(i*.9),.13,.2,.06).rotation.z=.6*Math.cos(i*.9)
+ // The room goes on where a turned head looks: side walls with a round window.
+ for(const s of [-1,1]){
+  const side=group(back,s*5.9,0,4.4);side.rotation.y=-s*Math.PI/2
+  box(side,0xe9c79a,0,2.6,0,9,5.4,.2)
+  for(let i=-5;i<=5;i++)box(side,i%2?0xb87349:0xc47e51,i*.8,.95,.14,.77,1.9,.1)
+  box(side,0x8e5334,0,1.95,.2,9,.16,.18);box(side,0x8e5334,0,.1,.2,9,.24,.18)
+  oval(side,0x8e5334,s*1.9,3.35,.12,.78,.78,.08);oval(side,0x34466f,s*1.9,3.35,.17,.66,.66,.08);oval(side,0xfff0b8,s*1.9+.2,3.55,.25,.05,.05,.01);oval(side,0xfff0b8,s*1.9-.25,3.25,.25,.035,.035,.01)
+  box(side,0x8e5334,s*1.9,3.35,.25,.06,1.3,.05);box(side,0x8e5334,s*1.9,3.35,.25,1.3,.06,.05)
+ }
  batch(back)
  const floor=new T.Mesh(new T.PlaneGeometry(16,12).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x8a5639,roughness:.85}));floor.position.y=-1.55;floor.receiveShadow=true;root.add(floor)
  const rug=shape(root,new T.CylinderGeometry(1,1,1,48),0x9c4a4a,0,-1.54,-.2,4.1,.02,3.2);rug.castShadow=false
