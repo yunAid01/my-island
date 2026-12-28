@@ -24,13 +24,13 @@ export function lion(mane=true):Plan{
  const fur=0xd9a45a,dark=0x8f5426,{base,shared}=cat(fur,0xf4dfb8)
  const ruffle=(f:Field):Field=>(x,y,z)=>{const a=Math.atan2(y-1.1,x);return f(x,y,z)+.016*Math.sin(a*13)+.012*Math.sin(a*7+z*19)}
  const hair=ruffle(melt(.12,ball(0,1.12,.66,.37,.37,.17),ball(0,.9,.56,.27,.32,.2),ball(0,1.08,.5,.3,.31,.2)))
- return {...base,kind:'lion',fuzz:.35,parts:[...shared,...ears(mane?mix(fur,dark,.3):fur,0xf0cfae),...tail(fur,0x5e351d,.055),
+ return {...base,kind:'lion',parts:[...shared,...ears(mane?mix(fur,dark,.3):fur,0xf0cfae),...tail(fur,0x5e351d,.055),
   ...(mane?[{form:hair,paint:(x:number,y:number,z:number)=>mix(0xb87333,dark,.15+(.8-z)*1.6+(1-y)*.6+.18*Math.sin(Math.atan2(y-1.1,x)*13)),cell:.052,bind:'neck'},{form:ruffle(ball(0,1.15,.74,.305,.3,.12)),paint:0xc98842,cell:.048,bind:'head'}] as Part[]:[])],
   coat:'c*=.93+.16*haze(p*4.);'}
 }
 export function tiger():Plan{
  const fur=0xe98f3c,white=0xfff3df,{base,shared}=cat(fur,white)
- return {...base,kind:'tiger',fuzz:.35,parts:[...shared,...ears(0x2f2523,white),...tail(fur,0x2a1f1e,0)],
+ return {...base,kind:'tiger',parts:[...shared,...ears(0x2f2523,white),...tail(fur,0x2a1f1e,0)],
   coat:`float w=haze(p*vec3(5.,4.,5.))-.5,up=smoothstep(.56,.74,p.y),face=smoothstep(.74,.84,p.z)*step(.95,p.y),leg=smoothstep(.62,.45,p.y);
    float tailed=smoothstep(-.66,-.7,p.z),pi=3.14159;
    float gap=haze(vec3(p.x*3.,p.y*6.,p.z*3.)+4.),s=mix(mix(sin((p.z*8.6+w*1.5+.35*sin(p.y*9.))*pi),sin((p.y*13.+w*1.4)*pi),leg),sin(p.z*11.*pi),tailed),thin1=.62+.5*(1.-up)*(1.-leg)*(1.-tailed)-.35*smoothstep(.4,.75,gap);
@@ -50,7 +50,7 @@ function bulky({fur,muzzle,round,leg=fur}:Bulk){
  const tip=1.295*snout,parts:Part[]=[{form:melt(.09,body,skull),paint:(_x,y,z)=>mix(fur,z>1&&y<1.2?muzzle:leg,z>1&&y<1.2?(z-1.03)*14:(.5-y)*4)},
   {form:melt(.03,ball(0,1.145,tip,.058,.038,.032)),paint:0x2b2122,cell:.022,bind:'head',plain:2,near:true},smile(skull,[[0,1.12,0],[.006,1.07,0],[.045,1.048,0],[.08,1.062,0]],.0085,0x3a2925,.95),
   {form:ball(0,.95,-.77,.075,.08,.08),paint:fur,cell:.05,bind:'tail'}]
- return {parts,tip,base:{cell:.075,middle:[0,.82,.2],half:1.14,...rig,mouth:[0,1.02,tip],room:[.46,1.0],gait:{stride:1.1,duty:.67,lift:.09,pace:.7,run:3,bob:.02},fuzz:.45} satisfies Partial<Plan>}
+ return {parts,tip,base:{cell:.075,middle:[0,.82,.2],half:1.14,...rig,mouth:[0,1.02,tip],room:[.46,1.0],gait:{stride:1.1,duty:.67,lift:.09,pace:.7,run:3,bob:.02}} satisfies Partial<Plan>}
 }
 const round=(paint:number,inner:number,r:number,k=1):Part[]=>[1,-1].flatMap(s=>[{form:ball(s*.215*k,1.43*(k>1?1.015:1),.83,r,r,.055),paint,cell:.034,bind:'ear',plain:1 as const},lining(ball(s*.215*k,1.43*(k>1?1.015:1),.83,r,r,.055),ball(s*.214*k,1.43*(k>1?1.015:1),.87,r*.62,r*.62,.09),inner,.03,.83)])
 export function bear():Plan{

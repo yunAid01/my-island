@@ -12,7 +12,7 @@ export function flamingo():Plan{
  for(const s of [1,-1])bones.push({name:'wing'+(s>0?'L':'R'),parent:'chest',at:[s*.12,1.06,.1],to:[s*.18,.96,-.3],r:.1})
  const legs:Leg[]=[1,-1].map((s,i)=>({name:s>0?'L':'R',hip:[s*.065,.86,-.02],knee:[s*.065,.45,-.05],foot:[s*.065,.05,-.01],bend:-1,offset:i*.5}))
  for(const {name,hip,knee,foot} of legs)bones.push({name:name+'u',parent:'hips',at:hip,to:knee,r:.045},{name:name+'l',parent:name+'u',at:knee,to:foot,r:.03},{name:name+'f',parent:name+'l',at:foot,to:[foot[0],0,.08],r:.03})
- return {kind:'flamingo',cell:.036,middle:[0,.84,0],half:.94,bones,legs,mouth:[0,1.42,.48],room:[.2,.42],gait:{stride:.62,duty:.62,lift:.13,pace:.42,bob:.012},fuzz:.35,
+ return {kind:'flamingo',cell:.036,middle:[0,.84,0],half:.94,bones,legs,mouth:[0,1.42,.48],room:[.2,.42],gait:{stride:.62,duty:.62,lift:.13,pace:.42,bob:.012},
   parts:[{form:melt(.05,ball(0,.97,-.04,.165,.165,.28),ball(0,.99,-.3,.075,.07,.17,0,.3),curl(neck,[.085,.052,.043,.042,.05],4),ball(0,1.6,.3,.066,.066,.085)),paint:(_x,y,z)=>mix(pink,0xfbc4bd,(y-1.1)*2-(z<0?1:0))},
    {form:both(limb([[.065,.86,-.02],[.065,.72,-.03]],[.055,.026])),paint:pink,cell:.026,bind:undefined},
    {form:both(limb([[.065,.74,-.03],[.065,.45,-.05],[.065,.05,-.01]],[.02,.017,.015])),paint:shank,cell:.017,plain:1},{form:both(ball(.065,.45,-.05,.026)),paint:0xd86a75,cell:.02,plain:1},
@@ -28,7 +28,7 @@ export function seal():Plan{
  const bones:Bone[]=[{name:'hips',parent:null,at:[0,.3,-.2],to:[0,.32,.08],r:.28},{name:'chest',parent:'hips',at:[0,.32,.08],to:[0,.36,.4],r:.28},{name:'neck0',parent:'chest',at:[0,.38,.42],to:[0,.46,.6],r:.23},{name:'head',parent:'neck0',at:[0,.46,.62],to:[0,.48,.86],r:.2},{name:'eyes',parent:'head',at:[0,.55,.82],to:[0,.55,.82],r:.01},
   {name:'tail0',parent:'hips',at:[0,.28,-.42],to:[0,.24,-.72],r:.17},{name:'tail1',parent:'tail0',at:[0,.24,-.74],to:[0,.22,-1.05],r:.12}]
  for(const s of [1,-1])bones.push({name:'wing'+(s>0?'L':'R'),parent:'chest',at:[s*.2,.22,.3],to:[s*.4,.1,.16],r:.08})
- return {kind:'seal',cell:.058,middle:[0,.36,-.08],half:1.12,bones,legs:[],mouth:[0,.44,.95],room:[.3,.95],gait:{stride:1.6,duty:.5,lift:0,pace:1.1,bob:0},fuzz:.15,
+ return {kind:'seal',cell:.058,middle:[0,.36,-.08],half:1.12,bones,legs:[],mouth:[0,.44,.95],room:[.3,.95],gait:{stride:1.6,duty:.5,lift:0,pace:1.1,bob:0},
   parts:[{form:melt(.12,limb([[0,.24,-.8],[0,.27,-.5],[0,.31,-.1],[0,.34,.25],[0,.42,.55]],[.09,.18,.275,.27,.2]),ball(0,.5,.72,.185,.175,.18),both(ball(.05,.465,.875,.07,.058,.06))),paint:(_x,y)=>mix(fur,pale,(.3-y)*4)},
    ...[1,-1].flatMap(s=>[{form:melt(.04,limb([[s*.2,.22,.32],[s*.4,.1,.2]],[.075,.05]),ball(s*.4,.09,.17,.08,.03,.13)),paint:fur,cell:.04,bind:'wing'},
     {form:melt(.04,limb([[s*.03,.24,-.78],[s*.12,.22,-.98]],[.07,.045]),ball(s*.14,.22,-1.04,.075,.035,.13)),paint:fur,cell:.04,bind:'tail1'}]),
