@@ -6,6 +6,13 @@ import {provider} from './provider.mjs'
 import {sockets} from './wire.mjs'
 
 const expected={reads:5,grants:3,moves:6,authChecks:14,messages:29}
+// Only independent actors run together. Wait for every in-flight RPC before
+// entering cleanup, even if another member was denied.
+async function together(...operations){
+ const results=await Promise.allSettled(operations)
+ guard(results.every(r=>r.status==='fulfilled'))
+ return results.map(r=>r.value)
+}
 export async function trial({manifest,usage,credentials,abort,request,open}){
  validateSet(manifest)
  const {signal}=abort
@@ -29,10 +36,13 @@ export async function trial({manifest,usage,credentials,abort,request,open}){
   phase('checkpoint')
   const initial=await group.start(a)
   const nextMoveAt=Date.now()+260
-  await group.start(b);await group.start(c)
-  await group.snapshot(b,initial);await group.snapshot(c)
+  await together(group.start(b),group.start(c))
+  await together(group.snapshot(b,initial),group.snapshot(c))
+  phase('lease-renewal')
+  await together(group.renew(a),group.renew(b),group.renew(c))
   phase('private-grants')
-  const ga=await group.grant(a),gb=await group.grant(b),gc=await group.grant(c)
+  const ga=await group.grant(a)
+  const [gb,gc]=await together(group.grant(b),group.grant(c))
   const owner=await wire.join(ga.topic,ga.token)
   owner()
   let arrived=false,expectedHint,notify
@@ -60,16 +70,14 @@ export async function trial({manifest,usage,credentials,abort,request,open}){
   await Promise.race([delivery,wait(2000)])
   guard(arrived)
   phase('same-world-refresh')
-  await group.snapshot(b,first.data)
-  await group.snapshot(c)
-  guard(await first.claim()===null)
+  const [,,duplicate]=await together(group.snapshot(b,first.data),group.snapshot(c),first.claim())
+  guard(duplicate===null)
   phase('lost-event-baseline')
   await wait(260)
   const second=await group.batch(a,2)
   guard(second.data.x!==first.data.x)
   // Intentionally withhold the second notification before any network dispatch.
-  await group.snapshot(b,second.data)
-  await group.exhausted(a)
+  await together(group.snapshot(b,second.data),group.exhausted(a))
   wire.close()
   phase('revoked-denied')
   await group.release(b)

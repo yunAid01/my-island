@@ -1,10 +1,11 @@
 // Dedicated process, ephemeral PostgreSQL and protocol replies. No network.
 import {generateKeyPairSync} from 'node:crypto'
+import {setTimeout as wait} from 'node:timers/promises'
 import {credentials} from './credentials.mjs'
 import {trial} from './trial.mjs'
 import {guard,origin,project} from './policy.mjs'
 
-export async function rehearse(db,manifest,fault){
+export async function rehearse(db,manifest,fault,slow=false){
  const publicKey='sb_publishable_'+'x'.repeat(28),service='sb_secret_'+'y'.repeat(28)
  // Disposable memory-only test material, never a project credential.
  const mockSigner=()=>generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey.export({format:'der',type:'pkcs8'}).toString('base64')
@@ -50,7 +51,12 @@ export async function rehearse(db,manifest,fault){
   const name=u.pathname.match(/^\/rest\/v1\/rpc\/(island_account_[a-z_]+_draft)$/)?.[1]
   guard(name&&Object.keys(body).every(k=>/^p_[a-z_]+$/.test(k)))
   const args=Object.keys(body).map((k,i)=>k+'=> $'+(i+1)).join(',')
+  // Reproduce a slow setup and a second movement beyond the first 45s lease.
+  if(slow&&body.p_operation==='renew')await wait(29000)
+  if(slow&&name==='island_account_quota_hint_ticket_draft'&&body.p_sequence===2)await wait(16200)
   const rows=await db.query('select public.'+name+'('+args+') as v',Object.values(body).map(v=>v&&typeof v==='object'?JSON.stringify(v):v))
+  if(body.p_operation==='renew')signals.push('renewed')
+  if(fault==='renew'&&body.p_operation==='renew')rows.rows[0].v.generation++
   if(body.p_op==='close')signals.push('closed')
   if(body.p_operation==='release')signals.push('released')
   return new Response(JSON.stringify(rows.rows[0].v))
@@ -58,7 +64,9 @@ export async function rehearse(db,manifest,fault){
  const result=await trial({manifest,usage,credentials:cfg,abort:new AbortController(),request,open})
  console.log(fault||'success',result,{joins,sends})
  guard(result.ok===!fault&&result.closed&&result.released&&signals.filter(s=>s==='released').length===3)
- guard(sends===(fault==='write'?0:1))
+ guard(signals.filter(s=>s==='renewed').length===3)
+ guard(sends===(fault==='write'||fault==='renew'?0:1))
  if(!fault)guard(joins===7&&result.counts)
+ else if(fault==='renew')guard(joins===1&&result.step==='lease-renewal')
  else guard(result.step===(fault==='write'?'direct-denied':'one-server-event'))
 }

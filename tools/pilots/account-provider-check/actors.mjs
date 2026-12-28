@@ -18,6 +18,16 @@ const allocated=(r,a,kind)=>{
 // Never assigned to process.env. No preview handler or proof flag involved.
 const rules={VERCEL_ENV:'preview',ISLAND_ACCOUNT_CHECKPOINT_PILOT:'1',ISLAND_ACCOUNT_CHECKPOINT_PROOF_PILOT:'1',
  ISLAND_ACCOUNT_BATCH_MOVEMENT_PILOT:'1',ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT:'1'}
+// Setup can consume most of the initial 45s. Only the same live session may
+// extend its deadline, never claim a new seat or extend a signed token.
+export async function renewTrialLease(a,rpc,clock=Date.now){
+ guard(a.until>clock())
+ const r=await rpc('lease',{p_nonce:a.nonce,p_operation:'renew'})
+ const until=Date.parse(r?.until)
+ guard(r?.ok===true&&r.world===a.worldId&&r.seat===a.role&&r.generation===a.generation&&
+  until>a.until&&until>clock()&&until<=a.expires)
+ a.until=until
+}
 export function actors({rpc,credentials,manifest}){
  const members=[],live=new Set()
  const verify=a=>live.has(a)&&a.until>Date.now()?a:null
@@ -94,5 +104,6 @@ export function actors({rpc,credentials,manifest}){
   const r=await rpc('server_quota_reserve',{...scope(a),p_kind:'move'})
   guard(r?.allowed===false&&r.reason==='budget')
  }
- return {login,release,drain,start,grant,snapshot,batch,reserve,exhausted}
+ const renew=async a=>{guard(live.has(a));await renewTrialLease(a,rpc)}
+ return {login,renew,release,drain,start,grant,snapshot,batch,reserve,exhausted}
 }

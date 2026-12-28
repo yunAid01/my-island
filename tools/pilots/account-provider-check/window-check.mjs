@@ -33,9 +33,9 @@ try{
  await db.exec('begin;update island_account_draft.quota_guard set end_at=clock_timestamp() where singleton')
  assert.equal(await call('start'),false)
  await db.exec('rollback')
- for(const fault of ['write','send',null]){
+ for(const fault of ['renew','write','send',null]){
   await db.exec('begin;set local role service_role')
-  await rehearse(db,m,fault)
+  await rehearse(db,m,fault,!fault&&process.argv[3]==='--slow')
   await db.exec('reset role')
   assert.equal(await scalar('select count(*)::int as v from island_account_draft.leases'),0)
   assert.equal(await scalar('select count(*)::int as v from island_account_draft.sessions where revoked'),3)

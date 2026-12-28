@@ -64,6 +64,8 @@ node --experimental-strip-types tools/pilots/account-provider-check/run.mjs run-
 - [WebSocket 규격](https://supabase.com/docs/guides/realtime/protocol)에 따라 공개 가입 거부와 비공개 가입, 타 월드 가입 거부를 확인한다. 일반 권한으로 자기 채널에 고정된 무해한 거부 확인 요청을 한 번만 한다. [공식 응답 매핑](https://github.com/supabase/realtime/blob/main/lib/realtime_web/broadcast_http_errors.ex)에 맞는 403과 Unauthorized 메시지가 모두 필요하다. 허용되면 즉시 중단한다. 서버만 [비공개 Broadcast REST](https://supabase.com/docs/guides/realtime/broadcast)로 서명된 알림을 한 번 발신한다. [수락 응답](https://github.com/supabase/realtime/blob/main/lib/realtime_web/controllers/broadcast_single_controller.ex)과 같은 월드의 실제 수신, 서명, 재조회 결과, 타 월드 격리, 같은 예약의 재사용 거부, 두 번째 알림을 생략한 뒤 기준 조회 복구, 한도 차단을 각각 확인한다.
 - 반환·만료 확인은 새 소켓에서 수행한다. [기존 연결의 권한 캐시](https://supabase.com/docs/guides/realtime/authorization)까지 즉시 무효화됐다고 판단하지 않는다. 예상하지 못한 응답·시간 초과·연결 해제는 실패다. `result.json`에는 단계, 성공 여부, 합계와 재확인 시각만 남긴다.
 
+최초 위치 대조 뒤 비공개 채널 권한을 발급하기 직전에 세 명의 기존 점유를 한 번씩 갱신한다. 이전 기한이 지났거나 같은 월드·좌석·세대가 확인되지 않으면 발급 전에 중단한다. 만료된 세션 재발급과 자동 재시도는 없다. 서로 독립적인 참가자의 요청은 동시에 실행하고, 한 건이 거절돼도 나머지 응답까지 기다린 뒤 정리한다.
+
 ## 중단, 정리와 비용 확인
 
 1. Ctrl+C 또는 실패 때 연결과 발신을 중단하고 게이트를 닫은 다음 세션을 반환한다. 도구는 DB에서 점유 0, 세션 반환과 시도 수 일치, 게이트 닫힘과 할당량을 대조한다. 강제 종료, 네트워크 단절, `closed` 또는 `released` 미확인 시 **다시 실행하지 않는다**. `emergency.sql`로 승인된 동일 함수만 확인해 세 게이트를 닫고 별도로 확인한다. 시간 제한은 실제 DB 정리를 대체하지 않는다.
@@ -76,6 +78,7 @@ node --experimental-strip-types tools/pilots/account-provider-check/run.mjs run-
 ```sh
 node --experimental-strip-types --test tools/pilots/account-provider-check/*.test.mjs
 node --experimental-strip-types tools/pilots/account-provider-check/window-check.mjs <local-pglite-dist-index.js>
+node --experimental-strip-types tools/pilots/account-provider-check/window-check.mjs <local-pglite-dist-index.js> --slow
 ```
 
-두 번째 검사는 메모리 DB에 한해 지문을 치환한다. 실제 권한 역할과 SQL, 서명, 검수 절차를 쓰며 HTTP 전송과 소켓 응답은 로컬 대역으로 제한한다. 운영자 자료를 읽지 않는다. 실제 공급자 연결 및 계량 확인은 별도다.
+두 번째 검사는 메모리 DB에 한해 지문을 치환한다. 실제 권한 역할과 SQL, 서명, 검수 절차를 쓰며 HTTP 전송과 소켓 응답은 로컬 대역으로 제한한다. 세 번째는 준비 29초와 두 번째 이동 직전 16.2초의 지연을 추가해 첫 점유의 45초가 지난 뒤에도 복구되는지 확인한다. 운영자 자료를 읽지 않는다. 실제 공급자 연결 및 계량 확인은 별도다.
