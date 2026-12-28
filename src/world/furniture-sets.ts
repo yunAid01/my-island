@@ -59,7 +59,7 @@ export const furnitureSets=[
  {name:'과잠 옷걸이',price:390,w:1.4,d:1,color:0x1f4f8f},
  {name:'벚꽃 나무 벤치',price:720,w:2.6,d:2.2,color:0xf59ab8},
  {name:'버스 정류장 벤치',price:580,w:2.7,d:1.25,color:0x5a9f66},
- {name:'720-3 버스 침대',price:940,w:2,d:3,color:0x4f9a5c},
+ {name:'720-3 버스 침대',price:940,w:2.1,d:3,color:0x4f9a5c},
  {name:'인형 뽑기 기계',price:760,w:1.4,d:1.6,color:0xff7a9c},
  {name:'네온 물고기 간판',price:420,w:2,d:.6,color:0x2b2740},
  {name:'꼬마 관제탑',price:690,w:1.4,d:1.4,color:0xdfe6ee}
