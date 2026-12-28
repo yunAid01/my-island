@@ -49,8 +49,7 @@ async function capture(name,index=0){
 }
 // Use the same orbit gesture as on a phone to clear the tree next to the foe.
 async function frame(p){
- const {width}=p.page.viewportSize(),mouse=p.page.mouse
- const start=width*.68
+ const start=p.page.viewportSize().width*.68,mouse=p.page.mouse
  await mouse.move(start,210);await mouse.down()
  await mouse.move(start-202,296,{steps:5});await mouse.up()
 }
@@ -69,8 +68,7 @@ try{
  const enter=async()=>{
   pages=await Promise.all(seats.map(i=>login(i,label,true)))
   await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
-  // Spread shader compilation across a single test GPU. All seats must be
-  // active and see the complete group before anyone is allowed to move.
+  // Start one GPU load at a time, then require the whole group before moving.
   for(const p of pages){
    await p.enter()
    await p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000})
