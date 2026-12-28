@@ -42,10 +42,20 @@ function cards(source) {
   for (let i = 0; i < x.length; i += 3) if (of.has(x[i])) faces.push(of.get(x[i]), of.get(x[i + 1]), of.get(x[i + 2]));
   return build(source, corners, faces);
 }
+/** A trunk merged like a lump would shrink to a line and leave its crown hanging in the air: five plain sides instead. Null when it is no trunk. */
+function trunk(source) {
+  const p = source.attributes.position; let lo = Infinity, hi = -Infinity; for (let i = 0; i < p.count; i++) { lo = Math.min(lo, p.getY(i)); hi = Math.max(hi, p.getY(i)); }
+  const slice = (a, b) => { const l = []; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) - lo) / (hi - lo); if (t >= a && t <= b) l.push(i); } const n = l.length || 1, x = l.reduce((s, i) => s + p.getX(i), 0) / n, z = l.reduce((s, i) => s + p.getZ(i), 0) / n; return { n: l.length, x, z, r: l.reduce((s, i) => s + Math.hypot(p.getX(i) - x, p.getZ(i) - z), 0) / n }; };
+  const foot = slice(0, 0.2), head = slice(0.75, 1); if (!foot.n || !head.n || foot.r > (hi - lo) * 0.18) return null;
+  const g = new THREE.BufferGeometry(), at = [], out = [], faces = [], top = Math.min(foot.r * 0.7, head.r);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), j = (i + 1) % 5; at.push(foot.x + c * foot.r, lo, foot.z + s * foot.r, head.x + c * top, lo + (hi - lo) * 0.88, head.z + s * top); out.push(c, 0, s, c, 0, s); faces.push(i * 2, i * 2 + 1, j * 2 + 1, i * 2, j * 2 + 1, j * 2); }
+  for (const [name, a] of Object.entries(source.attributes)) { const n = a.itemSize; g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(name === 'position' ? at : name === 'normal' ? out : Array.from({ length: 10 * n }, (_, i) => a.getComponent(0, i % n))), n)); }
+  g.setIndex(faces); g.boundingSphere = source.boundingSphere; return g;
+}
 function simpler(mesh) {
   const g = mesh.geometry, leaf = /^foliage/.test(mesh.material.name), soft = /^(leaf|bark|rock|hedge|rose|bloom|skin)/.test(mesh.material.name);
   if (!g.index || !(leaf || soft) || g.index.count < 180) return g;
-  if (!plain.has(g)) { if (!g.boundingSphere) g.computeBoundingSphere(); plain.set(g, leaf ? cards(g) : lump(g)); }
+  if (!plain.has(g)) { if (!g.boundingSphere) g.computeBoundingSphere(); plain.set(g, leaf ? cards(g) : (/^bark/.test(mesh.material.name) && trunk(g)) || lump(g)); }
   return plain.get(g);
 }
 export function distant(scene, camera) {

@@ -88,6 +88,7 @@ BUILD = {
 
 # Halls whose walls follow the mapped outline: pier material, pairs of doors. The others bring their own way in.
 DOORS = {
+    '법학관 · 대학원동': ('granite', 3), '체육관(공연예술센터)': ('white', 3), '연민기념관': ('granite', 1), '국제관': ('granite', 2), '주차빌딩': ('white', 1),
     '제1공학관': ('white', 3), '제2공학관': ('white', 3), '제3공학관': ('white', 3), '사회과학관': ('white', 2), '소프트웨어 ICT관': ('white', 3), '미디어센터': ('white', 2), '난파음악관': ('white', 2),
     '글로컬 산학협력관': ('slate', 2), '학군단': ('concrete', 1), '미술관': ('granite', 2), '종합실험동': ('white', 2), '무용관': ('granite', 1), '웅비홀': ('white', 2), '집현재': ('white', 2), '집현재2': ('white', 1),
     '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': ('white', 3), '콘서트홀': ('granite', 2), '단국어린이집': ('white', 1), '건축실험동(메종트리앙글르)': ('concrete', 1),
