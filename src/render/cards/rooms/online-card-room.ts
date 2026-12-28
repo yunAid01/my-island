@@ -69,8 +69,15 @@ export function onlineCardRoom({token='',role=null,purse:island}:{token?:string,
  }
  const lobby=cardLobby(main,{purse,online:!!remote,role,acts:{alone,leave:()=>leave(false),
   host:c=>void request({op:'create',mode:c.mode,seats:c.seats,stake:c.stake}),join:id=>void request({op:'join',id}),
-  start:()=>{const r=state.room;if(!r)return;if(!purse.can(r.stake))return tell('마일리지가 모자라요.');void request({op:'start',id:r.id,rev:r.rev})},
+  start:()=>void start(),
   tarot(){close();(tarot??=boksulTarotRoom()).open()}}})
+ async function start(){
+  const r=state.room;if(!r)return
+  if(!purse.can(r.stake))return tell('마일리지가 모자라요.')
+  await request({op:'start',id:r.id,rev:r.rev})
+  // A friend sat down in the same moment: start again with them at the table.
+  const now=state.room;if(now&&!now.game&&now.id===r.id&&now.rev!==r.rev)await request({op:'start',id:now.id,rev:now.rev})
+ }
  function again(r:LiveRoom){
   const c={mode:r.mode,seats:r.seats,people:way?.people??1,stake:purse.can(r.stake)?r.stake:0 as const}
   if(way?.local)return alone(c)
