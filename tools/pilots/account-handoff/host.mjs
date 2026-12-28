@@ -9,8 +9,9 @@ import {buildAccountRenderer} from '../../account-renderer-bundle.mjs'
 import {localRealtimeSocket} from '../account-realtime-proof/socket.mjs'
 import {localField} from './local-field.mjs'
 import {gameModules} from './game-modules.mjs'
+import {localHouse} from './local-house.mjs'
 
-export async function serve(f,{play=false,main=false}={}){
+export async function serve(f,{play=false,main=false,house=false}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
  let html=await readFile('web/index.html','utf8')
  for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
@@ -24,7 +25,7 @@ export async function serve(f,{play=false,main=false}={}){
   .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
   .replace('/*Jua-OFL.txt*/',()=> '/*'+license+'*/')
  html=html.replace('/*island-loader.js*/',()=>loader)
- const game=main&&play?await gameModules():null
+ const game=main&&play?await gameModules(house):null
  const module=game?.controller??await buildAccountRenderer()
  const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_CHECKPOINT_PILOT:'1',ISLAND_ACCOUNT_BATCH_MOVEMENT_PILOT:'1',
   ISLAND_ACCOUNT_CHECKPOINT_PROOF_PILOT:'1',ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT:'1',ISLAND_ACCOUNT_QUOTA_PILOT:'1',
@@ -36,6 +37,7 @@ export async function serve(f,{play=false,main=false}={}){
  let url,socket
  const rpc=(name,args)=>['read','movement_read','movement_write'].includes(name)?f.checkpointRpc(name,args):f.serverHintRpc(name,args)
  const field=play?localField(f,env):null
+ const visit=game&&house?localHouse(f,env):null
  const route=sceneBridge({env,verify:f.verify,config,rpc,renderer,mode:'synthetic',grant:f.realtimeGrant,localField:!!field,
   access:async a=>(await f.rpc('read',{p_nonce:a.nonce})).identity?.accountId===a.accountId,
   privateKey:generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey,
@@ -72,6 +74,11 @@ export async function serve(f,{play=false,main=false}={}){
     if(body.op!=='load-existing'||stats.refuse)return deny(403)
     stats.profiles++
     return await f.profileHandler(req,res)
+   }
+   if(visit&&body?.op==='account-house'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
+    if(!active.has(h))return deny(401)
+    const result=await visit(h,body.command)
+    return res.status(result.status).end(JSON.stringify(result.data))
    }
    if(field&&body?.op==='account-field'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
     if(!active.has(h))return deny(401)

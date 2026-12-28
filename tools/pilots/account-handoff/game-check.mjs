@@ -9,18 +9,18 @@ import {browserLogin,until,pause} from './browser-login.mjs'
 const groups={dkrc:['DKRC',[0,1,2,3,4]],janghowon:['장호원',[0,1,5,6]],healing:['힐링',[0,1,7,8]],boksul:['복슬',[0,1]]}
 const id=process.argv[3]??'boksul'
 const isolated=id==='isolated'
-const [label,seats]=isolated?['',[4,5,7,0]]:groups[id]
+const [label,seats]=isolated?['',[4,5,7,0]]:id==='home'?['DKRC',[0,4]]:groups[id]
 const out='.local-only/account-launch/main'
 assert.ok(!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production')
 const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,
- quotaPilot:true,serverHintPilot:true,launchPilot:prepareLaunch})
+ housePilot:id==='home',quotaPilot:true,serverHintPilot:true,launchPilot:prepareLaunch})
 let browser,host,stage='prepare',pages=[]
 const errors=[]
 const canvas=p=>p.page.locator('#game:not([hidden]) canvas#view')
 try{
  await mkdir(out,{recursive:true})
  await f.quotaPreset('server');await f.serverHintGate(true)
- host=await serve(f,{play:true,main:true})
+ host=await serve(f,{play:true,main:true,house:id==='home'})
  browser=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,headless:true,
   args:['--enable-gpu','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
  const login=browserLogin({browser,host,f,launch:true,onError:e=>errors.push(e.name)})
@@ -52,6 +52,30 @@ try{
    await extra.page.context().close()
   }
  }
+ if(id==='home'){
+  stage='3D visit'
+  const [viewer,owner]=pages.map(p=>p.page)
+  const click=(p,name)=>p.getByRole('button',{name,exact:true}).click({timeout:6500})
+  const wait=(p,t)=>p.getByText(t,{exact:true}).waitFor({timeout:7000})
+  await Promise.all([viewer,owner].map(p=>click(p,'우리 집')))
+  await viewer.getByLabel('이웃 선택').selectOption('4')
+  await click(viewer,'방문 요청');await wait(viewer,'허락을 기다려요')
+  await click(owner,'허락하기');await wait(owner,'방문을 허락했어요')
+  await click(owner,'들어가기');await wait(owner,'내 집 · 기록 1')
+  await click(viewer,'방문하기');await wait(viewer,'주민 5의 집 · 기록 1')
+  await pause(2900)
+  await viewer.screenshot({path:out+'/guest-before.png'})
+  await click(owner,'벽지 바꾸기');await wait(owner,'내 집 · 기록 2')
+  await wait(viewer,'주민 5의 집 · 기록 2')
+  await pause(2900)
+  await viewer.screenshot({path:out+'/guest-after.png'})
+  const revoked=viewer.waitForResponse(r=>r.status()===403&&r.url()===host.url+'/api/world'&&
+   r.request().postDataJSON()?.op==='account-house'&&r.request().postDataJSON()?.command?.op==='visit',{timeout:6500})
+  await click(owner,'허락 취소');await wait(viewer,'방문이 끝났어요')
+  await revoked
+  await click(owner,'밖으로')
+  await Promise.all([viewer,owner].map(p=>click(p,'집 메뉴 닫기')))
+ }
  stage='movement'
  const a=pages.find(p=>p.firstChannels===1)??pages.at(-1)
  assert.ok(a)
@@ -60,7 +84,7 @@ try{
  await pause(2080)
  await a.page.keyboard.up('ArrowDown')
  await until(()=>a.acks.length>0,14000)
- if(!isolated){
+ if(!isolated&&id!=='home'){
   const ack=a.acks[0]
   await until(async()=> (await Promise.all(viewers.map(async p=>await p.page.locator('#linkState').getAttribute('data-moved')===String(pages.indexOf(a))))).every(Boolean),16000)
   for(const p of viewers)assert.ok(p.reads.some(v=>v.some(q=>q.role===pages.indexOf(a)&&q.serial===ack.checkpointRevision&&
@@ -78,7 +102,7 @@ try{
   assert.equal(a.hints,1)
   assert.ok(viewers.every(p=>p.hints===0))
  }
- assert.ok(pages.every(p=>!p.denied.length))
+ for(const [i,p] of pages.entries())assert.deepEqual(p.denied,id==='home'&&i===0?[403]:[])
  assert.equal(host.stats.releases,0);assert.equal(host.socket.stats.denials,0)
  assert.equal(errors.length,0)
  assert.equal(host.stats.legacy,0)

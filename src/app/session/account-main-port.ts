@@ -2,13 +2,14 @@ import type {connect} from '../../render/live.ts'
 import type {Profile} from '../../render/profile.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 import type {FarmView} from '../network/account-farm-preview.ts'
+import type {interior} from '../../render/room.ts'
 
 // No credentials or general purpose writes in the legacy scene. The private
 // controller owns the lease, snapshots, server checkpoints and narrow commands.
 type Root={visible:boolean,position:{x:number,y:number,z:number}}
 export type MainPort={
  role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
- join:()=>Promise<void>,input:(x:number,z:number)=>PublicBody,
+ join:(room:ReturnType<typeof interior>,actor:Parameters<ReturnType<typeof interior>['visit']>[0])=>Promise<void>,input:(x:number,z:number)=>PublicBody,
  drawn:(actors:readonly {root:Root}[],badge:HTMLElement)=>void
 }
 export function requireLocalGame(port:MainPort,body:HTMLElement){

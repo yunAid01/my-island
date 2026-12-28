@@ -10,6 +10,8 @@ import {openProfile,type Transport} from '../../render/profile.ts'
 import {mirrorWindmill,type MainPort} from './account-main-port.ts'
 import type {PublicPeer} from '../network/world-presence-client.ts'
 import type {Pose} from '../../world/pair.ts'
+import {accountHomeVisits} from './account-home-visits.ts'
+declare const LOCAL_VISITS:boolean
 
 type Existing=Awaited<ReturnType<Transport>>&{worldId:string}
 type Start=(session:MainPort)=>Promise<()=>void>
@@ -40,12 +42,12 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  parent.querySelector<HTMLElement>('.field-toggle')!.style.top='124px'
  parent.querySelector<HTMLElement>('[data-field-kit]')!.style.cssText='top:162px;left:10px;max-height:calc(100dvh - 198px)'
  field.confirmed(movement.initial)
- let timer:ReturnType<typeof setInterval>|undefined,dispose:(()=>void)|undefined
+ let timer:ReturnType<typeof setInterval>|undefined,dispose:(()=>void)|undefined,home:ReturnType<typeof accountHomeVisits>|undefined
  const hidden=()=>{if(document.hidden)stop()}
  function stop(){
   if(closed)return
   closed=true;clearInterval(timer);document.removeEventListener('visibilitychange',hidden)
-  peers=[];field.close();reader.stop();hints?.stop();dispose?.()
+  peers=[];home?.stop();field.close();reader.stop();hints?.stop();dispose?.()
   void release()
  }
  const hints=await hintRenderNetwork({ticket,connection:connection.hintConnection,port:{...hintPort,
@@ -76,16 +78,18 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   if(v)mirrorWindmill(home,v,worldId)
   return movement.visual()
  }
- async function join(){
+ const join:MainPort['join']=async(room,actor)=>{
   document.body.dataset.localStep='join'
   lease=await renew()
   if(!ready())throw Error('Lease expired')
   if(!await hints.start())throw Error('Join failed')
   document.body.dataset.localStep='ready'
+  if(typeof LOCAL_VISITS!=='undefined'&&LOCAL_VISITS)home=accountHomeVisits(parent,ticket,capacity,room,actor,()=>ready()&&movement.settled()&&!field.locked())
   timer=setInterval(async()=>{
    if(!ready()){stop();return}
    await hints.tick()
    if(!ready())return
+   if(room.inside()){axes={x:0,z:0};return}
    const {x,z}=field.axes(axes,movement.planning())
    const r=await movement.step(x,z)
    if(closed)return

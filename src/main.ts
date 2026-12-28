@@ -688,7 +688,7 @@ notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 
 await warmShaders(renderer,scene,camera)
 if(account)try{
  frame();const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
- await account.join()
+ await account.join(room,players[active].root)
 }catch(e){renderer.dispose();throw e}
 el('game').hidden=false
 el('login').hidden=true
