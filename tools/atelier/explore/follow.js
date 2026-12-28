@@ -24,7 +24,7 @@ export function wander(at, dx, dz, floor, solid, sea) {
   return at;
 }
 
-export function follow({ camera, canvas, floor, solid, sea, party, push }) {
+export function follow({ camera, canvas, floor, solid, sea, party, push, act }) {
   const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), head = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
   let active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null, mate = null;
   canvas.addEventListener('pointerdown', (e) => { if (active && !drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
@@ -42,7 +42,7 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
   }
   const clear = (x, z) => { const y = floor.height(x, z, at.y + 1.4); return y !== undefined && y > at.y - 1.6 && y > sea - 0.1; };
   const below = (x, z) => floor.height(x, z, at.y + 1.4) ?? at.y;
-  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, clear, floor: below });
+  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, act: act?.(t), clear, floor: below });
   return {
     at, look, get yaw() { return yaw; }, get active() { return active; },
     /** Stand somewhere, facing a way, with the view behind the shoulders. */
@@ -55,9 +55,10 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
       const [side] = [line + 1.25, line - 1.25].sort((a, b) => room(b) - room(a)); mate = { at: who, side }; yaw = line;
     },
     stop() { mate = null; active = false; drag = null; cut.cutSize.value = 0; },
+    facing(way) { yaw = way; },
     greet(t) { wave = t + 2.2; },
     step(dt, t) {
-      const [sx, sz, fast] = push(), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0;
+      const [sx, sz, fast] = push(dt), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0;
       if (hard > 0.08) {
         const c = Math.cos(look.yaw), s = Math.sin(look.yaw), n = Math.hypot(sx, sz), pace = (fast ? RUN : WALK) * hard * dt, gx = (sx * c + sz * s) / n * pace, gz = (-sx * s + sz * c) / n * pace;
         const next = wander(at, gx, gz, floor, solid, sea); moved = Math.hypot(next.x - at.x, next.z - at.z); Object.assign(at, next);

@@ -1,6 +1,5 @@
 """Colours, repeating surfaces and small mesh helpers this island adds to the shared kit."""
 import math
-from functools import lru_cache
 import bpy                        # noqa: F401  (brings mathutils)
 import numpy as np
 from mathutils.geometry import tessellate_polygon
@@ -118,22 +117,3 @@ def stretch(pts, gap):
         s = line.length * i / n; p, a, b = line.interpolate(s), line.interpolate(max(0, s - 1)), line.interpolate(min(line.length, s + 1)); d = max(a.distance(b), 1e-6)
         out.append((p.x, p.y, float(np.interp(s, at, [q[2] if len(q) > 2 else 0 for q in pts])), (b.x - a.x) / d, (b.y - a.y) / d, s))
     return out
-
-
-@lru_cache(None)
-def glyphs(word, size, depth):
-    """Triangles of a raised word lying in its own plane; each word is built once."""
-    path = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
-    c = bpy.data.curves.new(word, 'FONT'); c.font = bpy.data.fonts.load(path, check_existing=True)
-    flat = depth <= .03      # small signs are painted, not raised: a third of the triangles
-    c.body, c.size, c.extrude, c.align_x, c.resolution_u = word, size, 0 if flat else depth, 'CENTER', 1
-    o = bpy.data.objects.new(word, c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
-    m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    faces = [[(*m.vertices[i].co[:2], depth if flat else m.vertices[i].co.z) for i in f.vertices] for f in m.polygons if f.normal.z > -.5]       # nobody sees the back
-    bpy.data.objects.remove(o); return faces
-
-
-def letters(k, word, x, y, z, size, mat, turn, depth=.05):
-    """Raised letters centred at x, y whose face looks along the angle `turn`."""
-    tx, ty = math.cos(turn), math.sin(turn)
-    for f in glyphs(word, size, depth): k.face([(x - a * ty + c * tx, y + a * tx + c * ty, z + b) for a, b, c in f], mat)

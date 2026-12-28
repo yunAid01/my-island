@@ -2,6 +2,7 @@
 import { stride } from './follow.js';
 import { landing } from './landing.js';
 import { shade } from './shade.js';
+import { struck } from './basics/struck.js';
 
 const SEEN = 95, HELLO = 4.2, TALK = 3.1, ROOM = 1.05;
 const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -40,9 +41,9 @@ export function company({ scene, list, floor, solid, sea }) {
         if (!p.body) continue;
         p.body.root.visible = p.soft.visible = seen; if (!seen) continue;
         const near = far < HELLO && Math.abs(p.at.y - me.y) < 2.5, mine = talking === p;
-        if (mine || near) { p.speed = 0; p.goal = null; if (mine || !p.who.still) p.yaw += turn(p.yaw, Math.atan2(me.x - p.at.x, me.z - p.at.z)) * (1 - Math.exp(-dt * 7)); } else stroll(p, dt, me);
-        p.body.root.position.set(p.at.x, p.at.y, p.at.z); p.body.root.rotation.y = p.yaw; p.soft.position.set(p.at.x, p.at.y + 0.04, p.at.z);
-        p.body.move({ t, dt, speed: p.speed, greet: near && !mine && !p.who.still, speaking: mine && speaking });
+        if (mine || near) { p.speed = 0; p.goal = null; if (mine || !p.who.still) p.yaw += turn(p.yaw, Math.atan2(me.x - p.at.x, me.z - p.at.z)) * (1 - Math.exp(-dt * 7)); } else if (!p.hit) stroll(p, dt, me);
+        p.body.root.position.set(p.at.x, p.at.y, p.at.z); p.body.root.rotation.set(0, p.yaw, 0); p.soft.position.set(p.at.x, p.at.y + 0.04, p.at.z);
+        p.body.move({ t, dt, speed: p.speed, greet: near && !mine && !p.who.still, speaking: mine && speaking }); struck(p, t);
         if (near && far < best) { best = far; close = p; }
       }
       return close;

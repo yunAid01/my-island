@@ -8,7 +8,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 from blocks import canopy, edges, garden, mass, ring_of
 from facade import band
-from homes import rect
+from roofs import pitched, rect
 from mass import Frame, panel, plant
 from shapes import Kit, offset
 from skins import beam
@@ -17,19 +17,6 @@ from town import CITY
 Z = CITY + .17
 SPECIAL = {18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 34, 38, 41}
 TONES = ('grey-panel', 'cream', 'brick-tan', 'sand', 'terracotta', 'pearl', 'beige', 'brick-orange')
-
-
-def pitched(k, shape, z, high, mat, eave=.6, hip=True, solar=False):
-    """Hipped or gabled roof over the rectangle round an outline, with a closed underside."""
-    x, y, long, deep, t = rect(shape); c, s = math.cos(t), math.sin(t); at = lambda u, v, h: (x + u * c - v * s, y + u * s + v * c, h)
-    L, D = long / 2 + eave, deep / 2 + eave; r = max(.4, L - D) if hip else L; low = z - .12
-    a, b, d, e = at(-L, -D, low), at(L, -D, low), at(L, D, low), at(-L, D, low); p, q = at(-r, 0, z + high), at(r, 0, z + high)
-    k.face([a, b, q, p], mat); k.face([d, e, p, q], mat); k.face([e, d, b, a], 'timber')
-    for tri in ([b, d, q], [e, a, p]): k.face(tri, mat if hip else 'pearl')
-    beam(k, p, q, .25, .16, 'tile-brown' if hip else mat)
-    if solar:                                         # panels lie on the slope that looks south
-        n = max(1, int(2 * r * .8 / 2.4)); f = lambda u, w: at(u, -D * (1 - w), low + (z + high - low) * w + .09)
-        for i in range(n): u = -r * .8 + i * 2.4; k.face([f(u, .22), f(u + 2.25, .22), f(u + 2.25, .8), f(u, .8)], 'solar')
 
 
 def trade(k, ring, tall, floors, town, open_ground, seed, most=2, tags=.4):
@@ -46,6 +33,7 @@ def office(k, o, b, rng, i, town, ground):
         m = round(f.long / 10.5)
         for j in range(m + 1): k.box(*f.at(min(f.long - .5, max(.5, f.long * j / m)), -.12), Z + .2, .95, .5, z - Z + 1.0, skin if j % 2 else 'granite-dark', f.turn)
     band(k, r, z - .1, .45, .4, 'granite'); sides = trade(k, r, tall, n, town, ground, i, 3, .75)
+    for f, d in sides[:3]: trades.storey_signs(k, f, Z, n, tall, rng, 'office' if f.long >= 17 else 'small')
     for f, d in sides[:2]:                             # clinic and school names climb one corner of the block
         if d > 1: [fronts.blade(k, f, .5, Z + tall * (2.2 + j * 1.7), w, m) for j, (w, m) in enumerate((('배움터', 'art-a'), ('치과', 'awning-green'), ('요가', 'art-b')))]
     c = o.representative_point(); plant(k, Frame((c.x - 5, c.y), (c.x + 5, c.y)), 5, 0, z, 9, 6, 3.6, skin)
@@ -62,7 +50,7 @@ def low(k, o, b, rng, i, town, ground):
         if square >= .9 and n == 1: pitched(k, o, z, min(3.2, 1.2 + rect(o)[3] * .08), rng.choice(('roof-blue', 'teal-roof', 'roof-red', 'roof-metal')), .5, False, o.area > 250)
         elif o.area > 160: k.cap(offset(r, -.6), z + .07, rng.choice(('teal-roof', 'lawn', 'solar')))
         return
-    n = 2 if o.area < 160 else 3 if o.area < 700 else 4; z, r = mass(k, o, None, Z, ['shop'] + ['pane'] * (n - 1), skin, 3.7, roof=square < .92 or o.area > 320); trade(k, r, 3.7, n, town, ground, i); band(k, r, z - .25, .22, .16, 'cream')
+    n = 2 if o.area < 160 else 3 if o.area < 700 else 4; z, r = mass(k, o, None, Z, ['shop'] + ['pane'] * (n - 1), skin, 3.7, roof=square < .92 or o.area > 320); sides = trade(k, r, 3.7, n, town, ground, i); [trades.storey_signs(k, f, Z, n, 3.7, rng, 'pane', .16, .6) for f, _ in sides[:2]]; band(k, r, z - .25, .22, .16, 'cream')
     if square >= .92 and o.area <= 320: pitched(k, o, z, 2.4, rng.choice(('tile-brown', 'tile-slate', 'roof-metal')), .6, True, True)
     elif o.area > 200: garden(k, r, z, i)
 

@@ -8,7 +8,8 @@ from blocks import bridge_tube, canopy, edges, garden, mass, outer, pad, poster,
 from facade import Edge, band, crown
 from mass import Frame, panel, plant
 from shapes import Kit
-from skins import beam, letters
+from lettering import letters
+from skins import beam
 from town import CITY
 
 
@@ -101,24 +102,6 @@ def car_front(k, f, z):
 
 def walkways(town):
     k = Kit(); bridge_tube(k, (-30.4, 88.5), (18.2, 95), CITY + 22.5); bridge_tube(k, (-30.4, 21.5), (18.2, 33), CITY + 22.5); k.bake('bldg-902-하늘다리')
-
-
-def market(b):
-    """Low wide store east of the overpass: pale panels, brown base, folded glass roof lights, roof garden."""
-    k, o = Kit(), Polygon(b['ring']); z = CITY + .17; ring = ring_of(o); x0, y0, x1, y1 = o.bounds
-    roof, r = mass(k, o, None, z, ['shop', 'ribbon', 'blank', 'office', 'blank'], 'grey-panel', 4.8, top='pearl')
-    band(k, ring, z + 4.7, .7, .5, 'maroon'); band(k, ring, z + 18.4, .5, .3, 'glass-mint')
-    inside = o.buffer(-7)
-    for i in range(3):                               # the triangular glass ridges seen from the air
-        a, c = (x0 + 22 + i * 26, y0 + 22), (x0 + 38 + i * 26, y1 - 28); w = 9 - i
-        base = [(a[0] - w, a[1]), (a[0] + w, a[1]), (c[0], c[1])]; top = (a[0], a[1] + 14, roof + 5.5)
-        if all(inside.contains(Point(p)) for p in base): k.walls(base, roof, roof + .8, 'pearl'); [k.face([(*p, roof + .8), (*q, roof + .8), top], 'glass-sky') for p, q in zip(base, base[1:] + base[:1])]
-    garden(k, [(x0 + 12, y1 - 24), (x0 + 60, y1 - 24), (x0 + 60, y1 - 9), (x0 + 12, y1 - 9)], roof + .1, 9)
-    f = Frame((x0 + 14, y0 + 6), (x1 - 34, y0 + 6))
-    for u in np.arange(0, f.long - 12, 13): canopy(k, f, u, u + 11.5, 1, 9, roof + .1)
-    dress(k, o, z, [(ring, 4.8, roof)], Random(38), [((205, 28.6), 14, 8.6, 4, '미래 장터'), ((170.3, 107), 12, 8.2, 3, '미래 장터'), ((215, 143.6), 12, 8.2, 3, '미래 장터')], 'pearl', None, stone='awning-green')
-    west = next(f for f in edges(ring) if f.long > 30 and f.t[1] < -.9); letters(k, '미래 장터', west.at(0, 0)[0] - .5, (y0 + y1) / 2, z + 11.4, 4.2, 'pearl', np.pi, .15)
-    k.bake('bldg-038-미래 장터')
 
 
 def footbridge(town, land):

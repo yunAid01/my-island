@@ -7,7 +7,8 @@ from mass import Frame
 from shapely.geometry import Point, Polygon
 from shapes import Kit
 from platforms import BED, F, FLOOR, HALF, LONG, platforms, ring
-from skins import beam, letters
+from lettering import letters
+from skins import beam
 from town import CITY
 
 HALL = 158                                        # where the long roof meets the front hall

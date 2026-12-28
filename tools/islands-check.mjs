@@ -41,6 +41,7 @@ try{
  // A flat picture means nothing was drawn: a real one does not compress this far.
  const picture=await page.locator('#islandTrip iframe').screenshot();assert.ok(picture.length>60000,'the island is really drawn: '+picture.length)
  const info=await isle.evaluate(()=>{const w=window.campus||window.park||window.city;return {calls:w.info.render.calls,triangles:w.info.render.triangles,textures:w.info.memory.textures}});console.log(id,width,JSON.stringify(info))
+ if(phone)assert.ok(info.calls<1250&&info.triangles<1300000,'light enough for a phone (docs/pilots/far-islands.md)')
  const at=()=>isle.evaluate(()=>{const {x,y,z}=(window.campus||window.park||window.city).walk.me.at;return [x,y,z]}),before=await at()
  if(phone){const pad=await isle.locator('#stick').boundingBox();await page.mouse.move(pad.x+pad.width/2,pad.y+8);await page.mouse.down();await page.waitForTimeout(5000);await page.mouse.up()}
  else{await page.locator('#islandTrip iframe').focus();await page.keyboard.down('KeyW');await page.waitForTimeout(5000);await page.keyboard.up('KeyW')}
@@ -50,6 +51,10 @@ try{
  await isle.waitForSelector('[data-talk]',{timeout:30000});await isle.click('[data-talk]');await isle.waitForSelector('#explore .chat p:not(:empty)');await page.waitForTimeout(1500);await shot('talk')
  for(let i=0;i<4&&await isle.isVisible('#explore .chat');i++)await isle.click('[data-next]')
  assert.equal(await isle.isVisible('#explore .chat'),false,'the talk ends')
+ // The basics of 꾸익섬 work here too: the toy hammer, and a toy from the play menu.
+ await isle.evaluate(()=>{const {walk}=window.campus||window.park||window.city,p=walk.people.all[0];Object.assign(walk.me.at,{x:p.at.x+1.2,y:p.at.y,z:p.at.z})});await isle.waitForSelector('[data-hammer]:visible');await isle.evaluate(()=>document.querySelector('[data-hammer]').click())
+ await isle.waitForSelector('#dizzy:visible');await shot('hammer')
+ await isle.waitForFunction(()=>!(window.campus||window.park||window.city).walk.people.all[0].hit);await isle.click('[data-play]');await shot('play');await isle.click('[data-toy=bubbles]');await isle.waitForSelector('[data-play]:has-text("그만 놀기")');await isle.click('[data-play]')
  await isle.click('#walk');await page.waitForTimeout(1500);await shot('sky');assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),false)
  await isle.click('#walk');await page.waitForTimeout(1500);assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),true)
  if(phone)await page.click('[data-trip-home]')
