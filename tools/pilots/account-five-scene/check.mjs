@@ -18,7 +18,7 @@ async function until(condition){
  throw Error('timeout')
 }
 async function enter(i,worldId='dkrc',role=i){
- const context=await browser.newContext({viewport:i?{width:340,height:484}:{width:656,height:410},serviceWorkers:'block'})
+ const context=await browser.newContext({viewport:i===2?{width:840,height:510}:{width:360,height:514},serviceWorkers:'block'})
  // Bound SwiftShader load. Only frame scheduling changes. Lease, network,
  // movement and snapshot clocks run at their real rates.
  await context.addInitScript(()=>{
@@ -103,11 +103,11 @@ try{
   assert.equal((await post(fifth,'/api/profile',{op:'load'})).status,400)
   stage='server checkpoint convergence'
   const before=(await frame(fifth)).own.body
-  await fifth.page.keyboard.down('ArrowLeft')
+  await fifth.page.keyboard.down('ArrowDown')
   await wait(650)
-  await fifth.page.keyboard.up('ArrowLeft')
+  await fifth.page.keyboard.up('ArrowDown')
   const latest=async()=>(await host.move(auth,{op:'read'})).data
-  await until(async()=>Math.abs((await latest()).x-before.x)>.08)
+  await until(async()=>Math.abs((await latest()).z-before.z)>.08)
   await until(async()=>{
    const point=await latest()
    return everyone((data,i)=>full(data,i)&&data.drawn.some(q=>q.role===4&&Math.hypot(q.x-point.x,q.z-point.z)<.09)&&
@@ -116,7 +116,7 @@ try{
   assert.ok(players.every(p=>p.errors===0))
   console.log('PASS five live contexts, four peers per scene, fifth moved on all five, duplicate and wrong scope rejected')
   stage='capture'
-  for(const i of [0,4])await players[i].page.screenshot({path:out+(i?'/mobile.png':'/desktop.png')})
+  for(const i of [2,4])await players[i].page.screenshot({path:out+(i===4?'/mobile.png':'/desktop.png')})
   stage='exit'
   const gone=fifth.page.waitForResponse(r=>r.url()===host.url+'/api/world'&&r.request().postDataJSON()?.op==='account-release')
   await fifth.page.getByRole('button',{name:'나가기'}).click()
