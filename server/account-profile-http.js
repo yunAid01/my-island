@@ -18,6 +18,9 @@ export function accountProfileHandler({config,verify,rpc,env=()=>process.env}){
    body=typeof raw==='string'?JSON.parse(raw):raw
   }catch{return res.status(400).end()}
   try{
+   if(env().ISLAND_ACCOUNT_SCENE_PREVIEW==='1'||env().ISLAND_ACCOUNT_SERVER_HINT_PILOT==='1'){
+    if(body?.op!=='load-existing'||!await (await import('./account-scene/preview.mjs')).allowedSceneProfile(member))return res.status(403).end()
+   }
    const {status,data}=await accountProfileTransaction(member,body,rpc(settings))
    return res.status(status).end(data===undefined?undefined:JSON.stringify(status===200?{...data,worldId:member.worldId}:data))
   }catch(error){return res.status(error?.kind==='denied'?401:503).end()}

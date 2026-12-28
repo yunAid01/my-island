@@ -13,6 +13,7 @@ export async function localQuotaFixture(db,{serverHintPilot=false}={}){
  }
  const server=serverHintPilot?await localServerHintFixture(db):null
  const presets={
+  scene:"enabled=true,mode='synthetic',end_at=clock_timestamp()+interval '10 minutes',read_limit=10,grant_limit=6,move_limit=8,message_limit=40,auth_limit=30",
   server:"enabled=true,mode='synthetic',end_at=clock_timestamp()+interval '10 minutes',read_limit=30,grant_limit=10,move_limit=10,message_limit=39,auth_limit=50",
   synthetic:"enabled=true,mode='synthetic',end_at=clock_timestamp()+interval '10 minutes',read_limit=4,grant_limit=2,move_limit=5,message_limit=19,auth_limit=10",
   unknown:"enabled=true,mode='verified-preview',end_at=clock_timestamp()+interval '10 minutes',provider_observed_at=null,provider_reset_at=null,provider_remaining=null",

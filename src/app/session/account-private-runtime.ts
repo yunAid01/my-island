@@ -6,3 +6,4 @@ export function open(parent:HTMLElement,ticket:AccountEntryTicket,adapter:Accoun
  return startAccountPreview({parent,ticket,adapter})
 }
 export {openAccountProviderObserver} from '../network/account-provider-observer.mjs'
+export {openScene} from './account-scene-preview.ts'

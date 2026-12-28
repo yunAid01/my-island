@@ -47,6 +47,7 @@ export async function hintRenderNetwork({ticket,connection,port,reader,lease,ren
   transport.tick();if(transport.ready())everReady=true
   const now=Date.now()
   if(!transport.connected()){
+   if(connection.serverMediated){fail('disconnected');return}
    if(now>=nextTry)await refresh(true)
   }else if(!transport.ready()&&now-lastGrant>4000){fail('join-timeout')}
   else if(grantUntil-now<=5000)await refresh()
@@ -61,9 +62,18 @@ export async function hintRenderNetwork({ticket,connection,port,reader,lease,ren
  }
  async function start(){
   let timer:ReturnType<typeof setTimeout>|undefined
+  const deadline=Date.now()+5000
   const initial=new Promise<boolean>(resolve=>{resolveInitial=resolve;timer=setTimeout(()=>resolve(false),5000)})
   try{
    if(!await refresh()||!await initial||!firstSnapshot){fail('initial-snapshot');return false}
+   // A database baseline is not a provider join ACK. In read-only mode
+   // every subscribed channel must confirm before accepting movement.
+   if(connection.serverMediated){
+    while(!closed&&active()&&transport.connected()&&!transport.ready()&&Date.now()<deadline)
+     await new Promise(resolve=>setTimeout(resolve,50))
+    if(closed||!active()||!transport.ready()){fail('join-timeout');return false}
+    everReady=true
+   }
    return true
   }finally{clearTimeout(timer);resolveInitial=undefined}
  }

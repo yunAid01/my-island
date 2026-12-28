@@ -76,7 +76,7 @@ export function accountPreview(config,rpc=accountPreviewRpc(config),clock=Date.n
 export function accountPreviewOperation(raw){
  let body
  try{body=typeof raw==='string'&&Buffer.byteLength(raw)<=1024?JSON.parse(raw):typeof raw==='object'&&raw!==null&&Buffer.byteLength(JSON.stringify(raw))<=1024?raw:null}catch{return null}
- return typeof body?.op==='string'&&['account-login','account-renew','account-release','account-realtime','account-renderer','account-peers'].includes(body.op)?body:null
+ return typeof body?.op==='string'&&['account-login','account-renew','account-release','account-realtime','account-renderer','account-peers','account-scene-move'].includes(body.op)?body:null
 }
 export async function accountPreviewStatus(){
  const config=accountPreviewConfig(process.env,true)

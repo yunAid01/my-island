@@ -93,6 +93,16 @@ export async function startAccountPeerObservation({parent,ticket,connection,port
     observe({role:lease.role,generation:lease.generation,serial:localSerial,body:local},peers,roots)
    }
    render!.drawWorld(render!.camera)
+   // Confirm only a completed draw in the two-member preview. No identity
+   // or coordinates leave the renderer and this never authorizes an action.
+   if(connection.hintConnection?.serverMediated){
+    const p=visiblePeers.length===1?visiblePeers[0]:undefined,e=p&&world.actors.get(p.role)
+    const root=e?.actor.root
+    if(p&&e&&root?.visible&&e.generation===p.generation&&e.serial===p.serial&&
+       Math.hypot(root.position.x-p.body.x,root.position.z-p.body.z)<.08)
+     status.dataset.renderedCheckpoint=String(p.serial)
+    else delete status.dataset.renderedCheckpoint
+   }
   }
   frame=requestAnimationFrame(draw)
   return {stop}
