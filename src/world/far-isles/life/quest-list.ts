@@ -1,6 +1,6 @@
 import type {IsleId} from '../../station-lines.ts'
 
-export type Deed='fish'|'rare'|'foe'|'boss'|'visit'|'eat'|'lap'|'dash'|'memory'|'subway'|'drive'|'deliver'|'taxi'|'chase'|'buy'
+export type Deed='fish'|'rare'|'foe'|'boss'|'visit'|'eat'|'lap'|'dash'|'memory'|'subway'|'drive'|'deliver'|'taxi'|'chase'|'buy'|'bus'
 /** id narrows the deed: a fish, a monster, a place, a pace. */
 export type Goal={do:Deed,id?:string,n:number,text:string,at?:readonly [number,number]}
 export type Quest={id:string,isle:IsleId,from:string,name:string,ask:string,done:string,goals:readonly Goal[],miles:number,after?:string,daily?:true,gift?:{kind:'cloth'|'ride',id:string,name:string}}
@@ -30,12 +30,13 @@ export const quests:readonly Quest[]=[
   goals:[g('dash',1,'정문에서 강의실까지 달리기',undefined,[-232,374])],miles:150},
  // 미래도시: getting about, helping out, and one chase that ends in laughter.
  {id:'first-ride',isle:'future-city',from:'station',name:'첫 승차',ask:'띠리리! 처음 오신 승객이군요.|중앙역 지하철을 타고 도시를 한 번 둘러보세요. 창가 자리를 추천합니다.',done:'승차 기록 완료! 띠리의 단골 명단에 올렸습니다.',goals:[g('subway',1,'지하철 타기',undefined,[50,-31])],miles:90},
+ {id:'bus-tour',isle:'future-city',from:'station',after:'first-ride',name:'버스 노선 외우기',ask:'지하철은 졸업! 이제 버스를 탈 차례예요.|24번, 40번, 720-3번, 700번, 마을버스까지 있어요. 버스를 타고 정류장 세 곳을 지나 보세요.',done:'삑! 환승입니다. 이제 노선도 없이도 다니겠네요.',goals:[g('bus',3,'버스 타고 정류장 지나기')],miles:140},
  {id:'license',isle:'future-city',from:'station',after:'first-ride',name:'도로 연수',ask:'이 도시의 차는 모두 함께 쓰는 차랍니다. 손을 들면 세워 줘요.|지나가는 차를 하나 빌려서 1킬로미터만 몰아 보세요. 부딪히면 사과하기!',done:'훌륭해요! 깜빡이는 마음속에도 켜 주세요.',goals:[g('drive',1000,'차 몰기 (미터)')],miles:140},
  {id:'chase-game',isle:'future-city',from:'station',after:'license',name:'삐뽀삐뽀 술래잡기',ask:'순찰차들이 요즘 심심하대요.|차를 몰다가 경적을 세 번 울리면 술래잡기가 시작됩니다. 1분만 도망쳐 보세요!',done:'순찰차들이 오랜만에 웃었어요. 다음엔 자기들이 숨겠대요.',goals:[g('chase',1,'순찰차 술래잡기에서 이기기')],miles:260},
  {id:'dream-delivery',isle:'future-city',from:'market',name:'꿈 배달 왔습니다',ask:'주문이 밀렸어요! 꿈은 식기 전에 배달해야 달콤하거든요.|차를 몰고 세 집에 배달해 줄래요?',done:'오늘 밤 세 집이 단꿈을 꾸겠어요. 고마워요!',goals:[g('deliver',3,'꿈 배달하기')],miles:240},
  {id:'taxi',isle:'future-city',from:'market',after:'dream-delivery',name:'친구 태우러 가기',ask:'친구들이 구경하다가 다리가 풀렸대요.|차로 두 명만 데려다줄래요? 급정거하면 꿈이 쏟아지니까 살살!',done:'다들 최고의 기사님이라고 하던데요?',goals:[g('taxi',2,'친구 태워다 주기')],miles:260},
  {id:'river-watch',isle:'future-city',from:'garden',name:'하천 물고기 조사',ask:'꽃들이 듣는 물소리에 누가 사는지 궁금해.|하천에서 세 마리만 만나 보고 알려 줘.',done:'그 친구들이었구나. 꽃들에게도 전해 줄게.',goals:[g('fish',3,'미래도시에서 물고기 잡기',undefined,[60,-86])],miles:150},
- {id:'tidy-robots',isle:'future-city',from:'garden',after:'river-watch',name:'청소로봇 진정시키기',ask:'청소로봇이 꽃잎까지 다 빨아들이고 있어!|네 대만 톡톡 두드려서 전원을 꺼 줘.',done:'이제 꽃잎이 바닥에 남았네. 예쁘지?',goals:[g('foe',4,'폭주 청소로봇 멈추기','sweeper',[70,158])],miles:170},
+ {id:'tidy-robots',isle:'future-city',from:'garden',after:'river-watch',name:'청소로봇 진정시키기',ask:'청소로봇이 꽃잎까지 다 빨아들이고 있어!|네 대만 톡톡 두드려서 전원을 꺼 줘.',done:'이제 꽃잎이 바닥에 남았네. 예쁘지?',goals:[g('foe',4,'폭주 청소로봇 멈추기','sweeper',[78,126])],miles:170},
  {id:'harbor-legend',isle:'future-city',from:'seaside',name:'부두의 귀한 손님',ask:'등대 불빛에 가끔 이상한 비늘이 비쳐요.|희귀한 물고기를 한 마리만 낚아서 보여 줄래요?',done:'세상에, 진짜 있었네요! 등대 일지에 적어 둘게요.',goals:[g('rare',1,'희귀한 물고기 낚기',undefined,[-450,-34])],miles:300},
  {id:'big-robot',isle:'future-city',from:'archive',name:'대장 로봇의 휴가',ask:'부엉… 스포츠파크에 화난 대장 로봇이 있단다. 사흘 밤을 새웠다지.|열심히 두드려 전원을 꺼 주렴. 푹 자게 해 줘야 해.',done:'코 고는 소리가 여기까지 들리는구나. 이걸 전해 달라더라.',
   goals:[g('boss',1,'공사장 대장 로봇 재우기','crusher',[-148,290])],miles:420,gift:{kind:'cloth',id:'neonrider',name:'네온 라이더 재킷'}},
