@@ -3,17 +3,20 @@ import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {passwordFixture} from '../account-private-entry/db.mjs'
 import {prepareWorlds} from '../account-five-scene/local.mjs'
+import {prepareLaunch} from '../account-launch/exercise.mjs'
+import {exampleSource} from '../account-launch/example.mjs'
 import {serve} from './host.mjs'
 if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Local proof only')
-const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,quotaPilot:true,serverHintPilot:true})
-const out='.local-only/account-handoff'
+const launch=process.argv[3]==='--launch'
+const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,quotaPilot:true,serverHintPilot:true,launchPilot:launch?prepareLaunch:undefined})
+const out=launch?'.local-only/account-launch':'.local-only/account-handoff'
 let host,browser,stage='prepare',errors=0
 const pause=ms=>new Promise(ok=>setTimeout(ok,ms))
 const until=async(check,ms=16000)=>{
  for(let end=Date.now()+ms;Date.now()<end;await pause(100))if(await check())return
  throw Error('Timeout')
 }
-async function login(i,world='DKRC'){
+async function login(i,world='DKRC',defer=false){
  const context=await browser.newContext({viewport:i===0?{width:710,height:440}:{width:360,height:520},serviceWorkers:'block'})
  await context.route('**/*',r=>r.request().url().startsWith(host.url+'/')||r.request().url().startsWith('blob:'+host.url+'/')?r.continue():r.abort())
  await context.addInitScript(()=>{
@@ -32,6 +35,10 @@ async function login(i,world='DKRC'){
  page.on('pageerror',()=>errors++)
  const r={page,reads:[],acks:[],grants:0}
  page.on('response',async response=>{
+  if(launch&&response.url().endsWith('/api/profile')&&response.ok()){
+   const d=await response.json().catch(()=>null)
+   r.loaded=d?.state&&{character:d.character,miles:d.state.home.miles,wardrobe:d.state.wardrobe,petRack:d.state.home.petRack}
+  }
   if(!response.url().endsWith('/api/world')||response.request().method()!=='POST'||!response.ok())return
   const c=response.request().postDataJSON()
   if(!['account-peers','account-scene-move','account-realtime'].includes(c.op))return
@@ -45,11 +52,12 @@ async function login(i,world='DKRC'){
  await page.getByRole('button',{name:world+' 월드',exact:true}).click({timeout:12000})
  await page.locator('#accountLoginId').fill(f.credentials[i].login)
  await page.locator('#accountLoginPassword').fill(f.credentials[i].password)
- await page.getByRole('button',{name:'입장 정보 확인'}).click()
+ r.enter=()=>page.getByRole('button',{name:'입장 정보 확인'}).click()
+ if(!defer)await r.enter()
  return r
 }
 try{
- await prepareWorlds(f)
+ if(!launch)await prepareWorlds(f)
  await f.quotaPreset('scene');await f.serverHintGate(true)
  host=await serve(f);await mkdir(out,{recursive:true})
  browser=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,headless:true,
@@ -70,11 +78,21 @@ try{
  host.stats.refuse=false
  console.log('PASS original confirmation and refused profile each release without serving a module')
  stage='two private scenes'
- const a=await login(0),b=await login(1)
  const canvas=p=>p.page.locator('[aria-label="서버 이동 관찰 검수"] canvas')
+ const [a,b]=launch?await Promise.all([login(0,'DKRC',true),login(1,'DKRC',true)]):[await login(0),await login(1)]
+ if(launch){await a.enter();await pause(450);await b.enter()}
  await Promise.all([a,b].map(p=>canvas(p).waitFor({timeout:45000})))
  await until(()=>a.reads.length&&b.reads.length&&host.socket.stats.joins>=3)
  await Promise.all([a,b].map(p=>p.page.getByText(/서버 확정 위치 관찰/).waitFor({timeout:12000})))
+ if(launch){
+  stage='launch appearance and balance'
+  for(const [i,p] of [a,b].entries()){
+   const {character,profile}=exampleSource([null,null])[i]
+   assert.deepEqual(p.loaded,{character,miles:2000,wardrobe:profile.wardrobe,petRack:profile.home.petRack})
+   assert.equal(await p.page.getByLabel('내 마일').innerText({timeout:2000}),'2,000 마일')
+  }
+  console.log('PASS both private scenes show 2,000 miles with correct private character, outfit and pet inventory responses')
+ }
  const [sender,observer]=b.channels===2?[a,b]:[b,a]
  const initial=observer.reads[0][0]
  assert.ok(initial)

@@ -97,7 +97,9 @@ function mountAccountEntry(config,legacy){
     if(!current()||ended)throw Error()
     root.style.cssText='position:fixed;inset:0;z-index:9999;background:#96e3ec'
     document.body.append(root);login.hidden=true
-    scene=await entry.openScene(root,ticket,finish)
+    const {home,wardrobe}=profile.state
+    scene=await entry.openScene(root,ticket,finish,{miles:home.miles,wearing:wardrobe?.wearing,hat:wardrobe?.hat,
+     avatar:profile.character?.avatar??undefined,hair:profile.character?.hair??undefined})
     if(ended||!current())await scene.stop()
    }finally{URL.revokeObjectURL(url)}
   }catch{
