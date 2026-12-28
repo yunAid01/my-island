@@ -47,7 +47,7 @@ const isles:Record<IsleId,readonly Local[]>={
   friend('yejin',68,-30,'stretch','건물마다 색이 다 달라서 그리고 싶은 게 너무 많아!|카페거리 먼저 가 볼래?'),
   friend('kang',-172,102,'observe','초록타워, 유리에 하늘이 비치는 것 좀 봐.|이런 건 그냥 서서 보는 거야.'),
   friend('park-pup',232,-268,'observe','카페거리다! 커피 한 잔이면 다시 살아날 수 있어.|두 잔이면 달릴 수도 있고.'),
-  friend('min',72,152,'stretch','백화점 구경은 체력 싸움이야.|나는 이미 준비 운동 끝!'),
+  friend('min',74,131,'stretch','백화점 구경은 체력 싸움이야.|나는 이미 준비 운동 끝!'),
   friend('hyoseon',236,-318,'observe','빵 냄새 따라왔는데 여기가 어디지?|괜찮아, 맛있으면 맞는 길이야.'),
   friend('hyerin',60,-88,'observe','하천에 오리 있을 것 같지 않아?|찾으면 나 꼭 불러 줘!'),
   friend('jinju',-148,276,'stretch','스포츠파크 왔으면 한 판 해야지.|지는 사람이 간식 사기. 나? 안 져.'),

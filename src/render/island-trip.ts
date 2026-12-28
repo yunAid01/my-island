@@ -3,6 +3,9 @@ import {homeward,mayLand} from '../world/island-ride.ts'
 import {stationLines,type IsleId} from '../world/station-lines.ts'
 import {fetchIsland,type Handover,type Shipment} from './island-ride/cargo.ts'
 import {tripHud,type Stage} from './island-ride/hud.ts'
+import {shopCounter,type Till} from './island-ride/life/counter.ts'
+import {fittingRoom} from './island-ride/life/fitting.ts'
+import {lifeKeeper} from './island-ride/life/keeper.ts'
 import {islandLocals} from './island-ride/locals.ts'
 import {travelParty,type Traveller} from './island-ride/party.ts'
 import {islandRide} from './island-ride/scene.ts'
@@ -11,8 +14,8 @@ import {islandRide} from './island-ride/scene.ts'
 // island downloads; the island then opens in its own frame over the game, so
 // leaving it gives back every bit of memory it used.
 const home=window as {islandCargo?:Handover}
-export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>void,who:Traveller){
- const hud=tripHud()
+export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>void,who:Traveller,till:Till){
+ const hud=tripHud(),mirror=fittingRoom(who)
  let stage:Stage='idle',id:IsleId='dankook',name='',seconds=0,hurried=false
  let trip:AbortController|undefined,frame:HTMLIFrameElement|undefined,goods:Shipment|undefined
  let ride:ReturnType<typeof islandRide>|undefined,party:ReturnType<typeof travelParty>|undefined,locals:ReturnType<typeof islandLocals>|undefined
@@ -23,7 +26,7 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
  function go(to:IsleId){
   if(!ticket){notice('지금은 이 섬으로 가는 열차가 없어. 다시 접속해 줘.');return}
   clear();reset();id=to;name=stationLines.find(l=>l.id===to)!.name;seconds=0;hurried=false
-  ride?.dispose();ride=islandRide(name);party??=travelParty(who)
+  ride?.dispose();ride=islandRide(name);party??=travelParty(mirror.worn)
   const now=trip=new AbortController();turn('out');hud.loaded(0);hud.say(name+' 준비하는 중');hud.skip.focus()
   void fetchIsland(ticket,to,now.signal,hud.loaded).then(all=>{if(trip===now){goods=all;hud.say('곧 '+name+'에 닿아요')}}).catch((err:Error)=>{if(trip===now)lost(err.message)})
  }
@@ -34,7 +37,8 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
   window.setTimeout(()=>{
    if(trip!==now||!party)return
    frame=view;view.srcdoc=html;locals=islandLocals(id,who.role(),who.avatar());let ready=false
-   home.islandCargo={model:Promise.resolve(model),party,locals,
+   const life=lifeKeeper(id,till)
+   home.islandCargo={model:Promise.resolve(model),party,locals,life:{...life,shop:shopCounter(id,till,mirror.on,life.log)},
     arrived:()=>{
      if(frame!==view)return
      ready=true;turn('isle')
@@ -47,7 +51,7 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
  }
  function leave(){
   if(stage!=='isle'){finish();return}
-  clear();reset();seconds=0;turn('home');hud.skip.focus()
+  mirror.on.cloth=mirror.on.pet=mirror.on.hair=undefined;clear();reset();seconds=0;turn('home');hud.skip.focus()
  }
  hud.home.onclick=leave
  hud.again.onclick=()=>go(id)

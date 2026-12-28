@@ -38,20 +38,20 @@ export function lifeHud(box, camera) {
       });
       for (let i = list.length; i < pool.length; i++) pool[i].hidden = true;
     },
-    /** tabs: [{name, lead, rows: () => [{name, note, color, dot, button, off, dim, lit, go}]}] */
-    sheet(title, tabs, done) {
-      close(); const node = el('div', 'sheet', `<section role="dialog" aria-modal="true"><header><h2></h2><button data-close>닫기</button></header><nav></nav><p class="lead"></p><div class="rows"></div></section>`), nav = node.querySelector('nav'), rows = node.querySelector('.rows');
+    /** tabs: [{name, lead, enter, rows: () => [{name, note, color, dot, host, button, off, dim, lit, pick, go}]}]. side: leave room to see yourself */
+    sheet(title, tabs, done, side = false) {
+      close(); const node = el('div', side ? 'sheet side' : 'sheet', `<section role="dialog" aria-modal="true"><header><h2></h2><button data-close>닫기</button></header><nav></nav><p class="lead"></p><div class="rows"></div></section>`), nav = node.querySelector('nav'), rows = node.querySelector('.rows');
       node.querySelector('h2').textContent = title; nav.hidden = tabs.length < 2; let tab = 0;
       function paint() {
         const { lead, rows: list } = tabs[tab], top = rows.scrollTop; const words = typeof lead === 'function' ? lead() : lead; node.querySelector('.lead').textContent = words ?? ''; node.querySelector('.lead').hidden = !words;
         [...nav.children].forEach((b, i) => { b.ariaPressed = String(i === tab); });
         rows.replaceChildren(...list().map((r) => {
-          const a = el('article', r.dim ? 'dim' : r.lit ? 'lit' : '', '<i class="dot"></i><div><b></b><p></p></div>'); a.children[0].style.background = r.color; a.children[0].textContent = r.dot ?? ''; a.querySelector('b').textContent = r.name; a.querySelector('p').textContent = r.note ?? '';
+          const a = el('article', r.dim ? 'dim' : r.lit ? 'lit' : '', '<i class="dot"></i><div><b></b><p></p></div>'); if (r.host) a.children[0].replaceWith(r.host); else a.children[0].style.background = r.color; if (!r.host) a.children[0].textContent = r.dot ?? ''; if (r.pick) { a.classList.add('pick'); a.onclick = (e) => { if (e.target.closest('button')) return; r.pick(); paint(); }; } a.querySelector('b').textContent = r.name; a.querySelector('p').textContent = r.note ?? '';
           if (r.button) { const b = document.createElement('button'); b.textContent = r.button; b.disabled = !!r.off; b.onclick = () => { r.go(); if (sheet?.node === node) paint(); }; a.append(b); } return a;
         })); rows.scrollTop = top;
       }
-      tabs.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.onclick = () => { tab = i; rows.scrollTop = 0; paint(); }; nav.append(b); });
-      node.querySelector('[data-close]').onclick = close; node.onpointerdown = (e) => { if (e.target === node) close(); };
+      tabs.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t.name; b.onclick = () => { tab = i; rows.scrollTop = 0; t.enter?.(); paint(); }; nav.append(b); });
+      node.querySelector('[data-close]').onclick = close; node.onpointerdown = (e) => { if (e.target === node && !side) close(); };
       sheet = { node, done, paint }; box.append(node); paint(); node.querySelector('[data-close]').focus();
     },
   };

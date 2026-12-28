@@ -10,8 +10,8 @@ export const hairColors={
  cherry:['체리',0xb8442f],blossom:['벚꽃',0xe99ab2],lilac:['라벤더',0x9a83cf],ocean:['바다',0x4b89be],mint:['민트',0x6fbfa6],silver:['은빛',0xc6cad4]
 } as const
 // Only the barber on the far island cuts these. Each starts from an older cut.
-export const isleCuts={space:'bob',high:'short',puff:'curl',flip:'bob'} as const
-export const cutFare=180
+export const isleCuts={space:'bob',high:'short',puff:'short',flip:'bob'} as const
+export const cutFare=180,dyeFare=90
 export type HairStyle=keyof typeof hairStyles
 export type HairColor=keyof typeof hairColors
 export type Hair=`${HairStyle}-${HairColor}`

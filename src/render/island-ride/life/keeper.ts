@@ -22,9 +22,9 @@ export function lifeKeeper(isle:IsleId,{home,save,locked,now}:Purse){
  const did=(e:Event)=>{const moved=advance(log(),isle,e,day());if(moved.length)later();return moved}
  return {isle,settle,did,day,locked,
   log,miles:()=>home().miles,hour:()=>islandCalendar(now())?.hour??12,
-  take(id:string){const q=questOf(id),ok=!!q&&take(log(),q,day());if(ok)later();return ok},
+  take(id:string){const q=questOf(id),ok=!!q&&!locked()&&take(log(),q,day());if(ok)later();return ok},
   handIn(id:string){
-   const q=questOf(id);if(!q||!handIn(log(),q,day()))return
+   const q=questOf(id);if(!q||locked()||!handIn(log(),q,day()))return
    pay(q.miles);settle();return {miles:q.miles,gift:q.gift}
   },
   caught(id:string,cm:number){

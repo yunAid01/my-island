@@ -118,7 +118,7 @@ export function samples(){
   const from=performance.now()
   while(queue.length&&performance.now()-from<9){
    const [i,host]=queue.shift()!
-   if(!host.closest('dialog[open]'))continue
+   if(!host.closest('dialog[open],[aria-modal]'))continue
    if(designerOf(clothes[i])?.designer==='runner'&&!logoSettled){
     queue.push([i,host])
     if(!logoPending){logoPending=true;void designerLogoReady().then(()=>{logoSettled=true;logoPending=false;if(!frame&&queue.length)frame=requestAnimationFrame(sew)})}

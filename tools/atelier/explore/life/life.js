@@ -8,13 +8,14 @@ import { lifeHud } from './hud.js';
 import { hunt } from './hunt.js';
 import { jobs } from './jobs.js';
 import { confetti, props } from './props.js';
+import { shop } from './shop.js';
 import { subway } from './subway.js';
 import { wheels } from './wheels.js';
 
 export function liven({ scene, camera, box, ground, walls, sea, me, people, crew, chat, traffic, tune }) {
   const keep = crew.life, isle = keep.isle, hud = lifeHud(box, camera);
   const L = { isle, scene, camera, ground, walls, sea, me, people, keep, hud, traffic, tune, figure: crew.figure, busy: false, clock: 0, feast: null, props: props({ scene, ground, walls, sea }), stars: confetti(scene, ground), moved: (list) => plan.moved(list) };
-  const plan = guide(L), rod = angle(L), foes = L.foes = hunt(L), drive = wheels(L), parts = [drive, rod, foes, ...(isle === 'dankook' ? [crewRun(L), campus(L)] : []), ...(traffic ? [jobs(L), subway(L)] : [])], near = (east, north) => Math.hypot(east - me.at.x, -north - me.at.z);
+  const plan = guide(L), rod = angle(L), foes = L.foes = hunt(L), drive = wheels(L), parts = [drive, rod, foes, shop(L), ...(isle === 'dankook' ? [crewRun(L), campus(L)] : []), ...(traffic ? [jobs(L), subway(L)] : [])], near = (east, north) => Math.hypot(east - me.at.x, -north - me.at.z);
   const open = book(L); hud.bag.querySelector('[data-book]').onclick = () => open(); hud.hit.onclick = () => foes.hit(); let slow = 0;
   return {
     /** True when a key was used up here. E does the nearest thing: a person first, then a place. */
