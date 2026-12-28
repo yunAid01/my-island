@@ -62,11 +62,11 @@ for o in scene.objects:
         elif abs(p.normal.z) < .1 and m.materials[p.material_index].name in ('granite', 'cast-rock') and p.area > 4:
             low = [m.vertices[i].co for i in p.vertices if m.vertices[i].co.z < min(zs) + .1]
             if all(v.z > land.at(v.x, v.y) + .1 for v in low) and not any(min(verts[i].z for i in polys[h[2]]) < low[0].z - .3 for v in low for h in tree.find_nearest_range(v, .6)): note('foundation in the air', (o.name, tuple(round(q) for q in p.center)))
-class Upright:
-    """A ray that only grazes an upright face, such as a pennant seen edge-on, is not under a roof or inside a wall."""
+class Overhead:
+    """Strings of pennants are thinner than a finger: a ray may slip past the lower face and meet the upper one from inside. Overhead is overhead."""
     def __init__(self, tree): self.tree = tree
-    def ray_cast(self, *a): h, n, i, d = self.tree.ray_cast(*a); return h, Vector((n.x, n.y, 0)) if n and abs(n.z) < 1e-4 else n, i, d
-clash.roads(json.loads((OUT / 'ways.json').read_text()), land, {b: (o, Upright(t)) for b, (o, t) in solid.items()}, note); clash.windows(solid, note)
+    def ray_cast(self, *a): h, n, i, d = self.tree.ray_cast(*a); return h, Vector((0, 0, -1)) if n and d > 3.2 else n, i, d
+clash.roads(json.loads((OUT / 'ways.json').read_text()), land, {b: (o, Overhead(t) if b.startswith('place-charm') else t) for b, (o, t) in solid.items()}, note); clash.windows(solid, note)
 for r in json.loads((OUT / 'rides.json').read_text()):          # two strands of one ride: enough air between them, water never uphill
     if 'p' not in r or 'cable' in r['name']: continue
     p = np.array(r['p']); n = len(p); step = r['long'] / n; high = int(p[:, 2].argmax())

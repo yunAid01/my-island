@@ -130,7 +130,7 @@ def finish(park):
     doors = [Point(f.at(u, 0)).buffer(w + 1.35) for f, u, w in craft.DOORS]; ends = prep(unary_union([Point(f.at(u, -.6)).buffer(w + .1) for f, u, w in craft.DOORS])); keep = prep(unary_union(lanes + doors + [Polygon(r).buffer(.3) for r in data['ponds']])); near = unary_union([LineString(w['line']) for w in data['ways']]); shut = prep(unary_union(lanes))
     for i, b in enumerate(data['buildings']):
         s = Polygon(b).buffer(0); c = s.centroid; rng = Random(i); q = next(n for n, (box, _) in enumerate(QUARTERS) if box[0] <= c.x <= box[2] and box[1] <= c.y <= box[3]); names = [w for w in QUARTERS[q][1].split() if figure(w)]
-        k, h = (d.setdefault((round(c.x / 150), round(c.y / 150)), Kit()) for d in (zones, tops)); walls = [f for f in faces(ccw([tuple(p) for p in s.exterior.coords[:-1]])) if f.long > 2.4]
+        k, h = (d.setdefault((round(c.x / 75), round(c.y / 75)), Kit()) for d in (zones, tops)); walls = [f for f in faces(ccw([tuple(p) for p in s.exterior.coords[:-1]])) if f.long > 2.4]
         if not walls: continue
         front = min(walls, key=lambda f: near.distance(Point(*f.at(f.long / 2, -3))) - min(f.long, 14) * .35)
         if not any(s.distance(Point(p)) < 12 for p in PLAIN):
@@ -144,7 +144,7 @@ def finish(park):
         for e in (u - w - .95, u + w + .95):
             x, y = f.at(e, -.75); d, _ = probe.wall(f, e, .5); z = [land.at(x + a, y + b) for a, b in ((0, 0), (.4, 0), (-.4, 0), (0, .4), (0, -.4))]
             if d is None or not 1.7 < d < 2.6 or max(z) - min(z) > .2 or shut.intersects(Point(x, y).buffer(.45)) or ends.intersects(Point(x, y).buffer(.4)): continue
-            topiary(zones.setdefault((round(mid[0] / 150), round(mid[1] / 150)), Kit()), x, y, min(z), rng)
+            topiary(zones.setdefault((round(mid[0] / 75), round(mid[1] / 75)), Kit()), x, y, min(z), rng)
     print('strings of pennants', strings(park, zones, prep(unary_union([Polygon(b).buffer(.8) for b in data['buildings']] + [Polygon(r).buffer(.6) for r in data['ponds']] + hull(('place-street-gate', 'place-play', 'place-square', 'ride-', 'spin-', 'swing-', 'wheel-', 'water-'), land, .5) + lanes))))
     for kind, group in (('charm', zones), ('sign', tops)): [k.faces and k.bake(f'place-{kind}-{a}-{b}'.replace('--', '-m')) for (a, b), k in group.items()]
     (park.out / 'signs.json').write_text(json.dumps(SIGNS, ensure_ascii=False)); print('figures on roofs', done, 'for', len(data['buildings']), 'buildings')

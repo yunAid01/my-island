@@ -23,5 +23,5 @@ def strings(park, zones, clear):
         for d in np.arange(9.4, g.length - 4, 17):
             p, q = g.interpolate(d), g.interpolate(d + .5); a = math.atan2(q.y - p.y, q.x - p.x); ends = [(p.x - math.sin(a) * s * (half + .8), p.y + math.cos(a) * s * (half + .8)) for s in (1, -1)]
             if any(clear.intersects(Point(e).buffer(.5)) or any(g.distance(Point(e)) < r for g, r in lanes) for e in ends) or any(math.hypot(p.x - x, p.y - y) < 26 for x, y in placed) or abs(park.land.at(*ends[0]) - park.land.at(*ends[1])) > 1 or max(park.land.at(*(np.array(ends[0]) * (1 - t) + np.array(ends[1]) * t)) for t in (.25, .5, .75)) > min(park.land.at(*e) for e in ends) + .35: continue
-            placed.append((p.x, p.y)); bunting(zones.setdefault((round(p.x / 150), round(p.y / 150)), Kit()), park.land, *ends)
+            placed.append((p.x, p.y)); bunting(zones.setdefault((round(p.x / 75), round(p.y / 75)), Kit()), park.land, *ends)
     return len(placed)

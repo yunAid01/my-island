@@ -83,6 +83,6 @@ def backs(park):
     for f in walls:
         x, y = f.at(f.long / 2, -2.2); i = int(abs(x) // 9 + abs(y) // 9)
         if f.long < 3 or near.distance(Point(x, y)) > SEEN: continue
-        made += dress(zones.setdefault((round(x / 200), round(y / 200)), Kit()), probe, f, LOOKS[i % 4], Random(i), doors)
+        made += dress(zones.setdefault((round(x / 100), round(y / 100)), Kit()), probe, f, LOOKS[i % 4], Random(i), doors)
     for (a, b), k in zones.items(): k.faces and k.bake(f'place-back-{a}-{b}'.replace('--', '-m'))
     print('bare bays dressed', made, 'on', {p: n for p, n in sorted(found.items(), key=lambda q: -q[1])})
