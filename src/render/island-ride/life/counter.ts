@@ -11,6 +11,7 @@ import type {IsleId} from '../../../world/station-lines.ts'
 import {petPictures} from '../../pet-pictures.ts'
 import {furniturePhoto} from '../../prop-photo.ts'
 import {samples} from '../../tailor-parts.ts'
+import {cutPhoto} from './cut-photo.ts'
 import type {Trying} from './fitting.ts'
 import type {Purse} from './keeper.ts'
 
@@ -87,6 +88,7 @@ export function shopCounter(isle:IsleId,till:Till,on:Trying,log:()=>IslesLog){
    if(kind==='cloth')(drawCloth??=samples())(hosts.map(([key,host])=>[+key,host]))
    for(const [key,host] of hosts){
     if(kind==='pet')host.replaceChildren((drawPets??=petPictures()).outfit(+key))
+    if(kind==='hair')host.innerHTML=cutPhoto(key as HairStyle,hairColors[worn().color][1]||0x3b302c)
     if(kind==='room')host.innerHTML=furniturePhoto(+key)
    }
   },

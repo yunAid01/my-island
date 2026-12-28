@@ -7,7 +7,7 @@ const TABS = { cloth: ['옷', '옷을 누르면 바로 입어 볼 수 있어요.
 const PLACES = {
   dankook: [{ at: [-22, 106], yaw: -2.3, title: '단국섬 기념품점', label: '기념품점 구경', build: giftStall([0x2f5fae, 0xfff6e2], 0xf2b632), kinds: ['cloth', 'pet', 'room'] }],
   'future-city': [{ at: [66, 124], yaw: Math.PI, title: '꾸익 백화점', label: '백화점 구경', build: giftStall([0x3f9a8c, 0xfff6e2], 0xff7a9c), kinds: ['cloth', 'pet', 'room', 'hair', 'dye'] },
-    { at: [505, -441], yaw: 0.6, title: '싹둑 이발소', label: '머리 하기', build: barberStand, kinds: ['hair', 'dye'] }],
+    { at: [482.8, -434.6], yaw: 0.9, title: '싹둑 이발소', label: '머리 하기', build: barberStand, kinds: ['hair', 'dye'] }],
 };
 export function shop(L) {
   const { me, hud, keep, props, camera } = L, desk = keep.shop, places = desk ? (PLACES[L.isle] ?? []) : []; let open = null, spin = 0, turning = false;
@@ -16,12 +16,12 @@ export function shop(L) {
   function enter(place) {
     const kinds = place.kinds.filter((k) => desk.cards(k).length); let words = '', chosen = '';
     const row = (kind) => (c) => {
-      const pic = kind !== 'hair' && kind !== 'dye', own = c.owned && kind !== 'room', price = c.miles ? `${number(c.miles)}마일` : c.gift ? '선물 받기' : '바꾸기';
+      const pic = kind !== 'dye' && c.key !== 'own', own = c.owned && kind !== 'room', price = c.miles ? `${number(c.miles)}마일` : c.gift ? '선물 받기' : '바꾸기';
       return { name: c.name, note: c.note, host: pic ? host(kind, c.key) : null, color: `#${c.color.toString(16).padStart(6, '0')}`, lit: chosen === kind + c.key, button: c.worn ? (kind === 'cloth' ? '입는 중' : '지금 머리') : own ? '입기' : price, off: c.worn,
         pick: () => { chosen = kind + c.key; words = ''; desk.fit(kind, c.key); },
         go: () => { const r = desk.buy(kind, c.key); words = r.words; if (!r.ok) { hud.toast(r.words, 'soft'); return; } desk.off(); chosen = ''; me.cheer(1.6); hud.toast(r.words, 'gold'); hud.miles(keep.miles()); L.stars.burst(me.at.x, me.at.y + 2.3, me.at.z, [0xffe88a, 0xf59ab8, 0x9fe0d0], 14, 2.6); if (c.miles) L.moved(keep.did({ do: 'buy', id: c.key })); } };
     };
-    const show = (kind) => () => { chosen = words = ''; desk.off(); open.kind = kind; const cards = desk.cards(kind); if (kind !== 'hair' && kind !== 'dye') desk.photos(kind, cards.map((c) => [c.key, host(kind, c.key)])); };
+    const show = (kind) => () => { chosen = words = ''; desk.off(); open.kind = kind; const cards = desk.cards(kind); if (kind !== 'dye') desk.photos(kind, cards.filter((c) => c.key !== 'own').map((c) => [c.key, host(kind, c.key)])); };
     open = { place, kind: kinds[0], yaw: Math.atan2(me.at.x - place.prop.at.x, me.at.z - place.prop.at.z) }; me.face(open.yaw); me.still = true; me.shot = view; spin = 0; turning = false; hud.box.classList.add('shopping'); show(kinds[0])();
     hud.sheet(place.title, kinds.map((k) => ({ name: TABS[k][0], enter: show(k), lead: () => words || `${TABS[k][1]} · 지금 ${number(keep.miles())}마일`, rows: () => desk.cards(k).map(row(k)) })), leave, true);
     const b = document.createElement('button'); b.textContent = '돌아 보기'; b.onclick = () => { turning = !turning; }; hud.box.querySelector('.sheet header h2').after(b); // see the back as well
@@ -29,8 +29,8 @@ export function shop(L) {
   function leave() { open = null; desk?.off(); me.still = false; me.shot = null; hud.box.classList.remove('shopping'); }
   /** From the front, with the figure in the part of the picture the list leaves free. */
   function view(eye, aim) {
-    const tall = camera.aspect < 1, back = tall ? 6.4 : open.kind === 'pet' ? 6 : 4.9, a = open.yaw + spin, s = Math.sin(a), c = Math.cos(a), side = tall ? 0 : 1.15, low = tall ? 0.35 : open.kind === 'pet' ? 0.95 : 1.15;
-    aim.set(me.at.x + c * side, me.at.y + low, me.at.z - s * side); eye.set(aim.x + s * back, me.at.y + low + (tall ? 1.5 : 0.75), aim.z + c * back); const w = L.walls.ray({ x: aim.x, y: me.at.y + 1.3, z: aim.z }, { x: s, y: 0, z: c }, back + 0.3); if (w) eye.lerp(aim, 1 - Math.max(2.6, w.t - 0.3) / back); return true;
+    const tall = camera.aspect < 1, back = tall ? 7.2 : open.kind === 'pet' ? 6 : 4.9, a = open.yaw + spin, s = Math.sin(a), c = Math.cos(a), side = tall ? 0 : 1.15, low = tall ? -0.55 : open.kind === 'pet' ? 0.95 : 1.15;
+    aim.set(me.at.x + c * side, me.at.y + low, me.at.z - s * side); eye.set(aim.x + s * back, me.at.y + low + (tall ? 1.9 : 0.75), aim.z + c * back); const w = L.walls.ray({ x: aim.x, y: me.at.y + 1.3, z: aim.z }, { x: s, y: 0, z: c }, back + 0.3); if (w) eye.lerp(aim, 1 - Math.max(2.6, w.t - 0.3) / back); return true;
   }
   L.gift = (gift) => { if (gift.kind === 'cloth' && desk?.present(gift.id)) me.cheer(2.4); };
   return {
