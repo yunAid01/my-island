@@ -6,6 +6,15 @@ const surface = (name, park) => {
   return (park ? /^(campus|road)/ : /^campus|stream|plinth|pier/).test(name) ? 'floor' : 'solid';
 };
 
+function squares(list, wide) {
+  const cells = new Map();
+  for (const o of list) {
+    const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / wide)}/${Math.round(p.z / wide)}`;
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k).push(o);
+  }
+  return cells;
+}
 /** Repeated meshes become instanced batches, split into 160 m cells so off-screen trees cost nothing. */
 export function place(root, { scene, solid, floor, dress, lamps, park }) {
   const batches = new Map();
@@ -41,12 +50,9 @@ export function place(root, { scene, solid, floor, dress, lamps, park }) {
       colliders.push(m);
       continue;
     }
-    const cells = new Map();
-    for (const o of list) {
-      const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / 160)}/${Math.round(p.z / 160)}`;
-      if (!cells.has(k)) cells.set(k, []);
-      cells.get(k).push(o);
-    }
+    let cells = squares(list, 160);
+    // A tree that is rare would be drawn a handful at a time: wider squares ask the graphics chip far less often.
+    if (/^(foliage|leaf-core|bark)/.test(material.name) && list.length / cells.size < 24) cells = squares(list, 240);
     for (const at of cells.values()) {
       const mesh = new THREE.InstancedMesh(geometry, material, at.length);
       at.forEach((o, i) => mesh.setMatrixAt(i, o.matrixWorld));
