@@ -22,7 +22,10 @@ export function browserLogin({browser,host,f,launch,onError,wide=i=>i===0}){
  })
  const page=await context.newPage()
  page.on('pageerror',onError)
- const r={page,reads:[],acks:[],grants:0,renewals:0,denied:[]}
+ const r={page,reads:[],acks:[],grants:0,renewals:0,denied:[],batches:0}
+ page.on('request',req=>{
+  if(req.url()===host.url+'/api/world'&&req.method()==='POST'&&req.postDataJSON()?.command?.op==='batch')r.batches++
+ })
  page.on('response',response=>{
   if(response.status()>=400)r.denied.push(response.status())
  })
