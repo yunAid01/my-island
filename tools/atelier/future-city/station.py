@@ -1,16 +1,15 @@
 """Future City central station: sky-blue long roof with white curved flanks over the stream, deep-blue front hall at the main road."""
 import math
 import numpy as np
+from random import Random
+import fronts
 from mass import Frame
 from shapely.geometry import Point, Polygon
 from shapes import Kit
+from platforms import BED, F, FLOOR, HALF, LONG, platforms, ring
 from skins import beam, letters
-from town import CITY, RAIL
+from town import CITY
 
-BED, FLOOR = RAIL - .42, RAIL + 1.1
-A, B = (-12.1, -116), (-5, 106)
-F = Frame(A, B)                                   # u runs north along the platforms, v to the west
-LONG, HALF = F.long, 16.2
 HALL = 158                                        # where the long roof meets the front hall
 FLANK = [(HALF, FLOOR + 3.2)] + [(HALF - 5.4 * (1 - math.cos(t)), FLOOR + 3.2 + 4.6 * math.sin(t)) for t in np.linspace(.2, math.pi / 2, 7)]
 
@@ -23,9 +22,6 @@ def sheet(k, profile, u0, u1, mat, back=None):
         p = p if up > 0 or abs(up) < 1e-6 and v0 < 0 else p[::-1]
         k.face(p, mat)
         if back: k.face([(x, y, z - .05) for x, y, z in p[::-1]], back)
-
-
-def ring(u0, u1, v0, v1): return F.rect(u0, u1, v0, v1)
 
 
 def deck(k, town, land):
@@ -42,21 +38,6 @@ def deck(k, town, land):
         g = Frame(a, b); n = round(g.long / 3.6)
         for i in range(n + 1): k.box(*g.at(g.long * i / n, 0), CITY, .18, .3, BED - 1.5 - CITY, 'pearl', g.turn)
         k.box(*g.at(g.long / 2, 0), CITY + 3.3, g.long, .34, .25, 'pearl', g.turn)
-
-
-def platforms(k):
-    for s in (-1, 1):
-        v0, v1 = sorted((s * 3.75, s * 10.9)); r = ring(2, LONG - 2, v0, v1); k.prism(r, BED, FLOOR, 'concrete', 'paving-grid')
-        for v in (v0, v1):
-            d = .45 if v == v0 else -.45; k.cap(ring(3, LONG - 3, *sorted((v + d, v + d * 1.9))), FLOOR + .015, 'mark-yellow'); k.cap(ring(3, LONG - 3, *sorted((v + d * .3, v + d * .6))), FLOOR + .02, 'glow-mint')
-        for u in np.arange(12, LONG - 6, 9.5):
-            c = F.at(u, s * 7.3); k.drum(*c, FLOOR, .26, .2, 8, 'pearl', 10)
-            for w in (-3.2, 3.2): beam(k, (*c, FLOOR + 6.2), (*F.at(u, s * 7.3 + w), FLOOR + 8.1), .16, .16, 'pearl')
-        for u in np.arange(26, LONG - 20, 28):
-            c = F.at(u, s * 7.3); k.box(*c, FLOOR, 3.2, .5, .46, 'timber', F.turn); k.box(*F.at(u + 9, s * 7.3), FLOOR + 3, .2, 3, .9, 'frame', F.turn); [k.box(*F.at(u + 9, s * 7.3 + d), FLOOR + 3.85, .06, .06, 4.9, 'frame', F.turn) for d in (-1.2, 1.2)]; k.box(*F.at(u + 9.15, s * 7.3), FLOOR + 3.1, .06, 2.7, .7, 'glow-white', F.turn)
-        for u in (92, 150, 196):                   # stairs down to the lobby inside glass
-            r = ring(u, u + 11, s * 7.3 - 1.9, s * 7.3 + 1.9); k.walls(r, FLOOR, FLOOR + 1.15, 'glass-sky'); k.cap(r, FLOOR + .03, 'void')
-            for v in (-1.9, 1.9): beam(k, (*F.at(u, s * 7.3 + v), FLOOR + 1.2), (*F.at(u + 11, s * 7.3 + v), FLOOR + 1.2), .09, .09, 'steel')
 
 
 def long_roof(k):
@@ -89,17 +70,43 @@ def front_hall(k):
     letters(k, '죽전역  미래도시 중앙역', *F.at(LONG + 3.32, 0), eave - .25, 1.45, 'glow-white', F.turn)
 
 
-def entrance(k):
-    """Way in from the square: doors, a canopy on two posts and the station name."""
-    a, b = F.at(100, -HALF + 1.2), F.at(84, -HALF + 1.2); g = Frame(b, a); z = CITY + .17                 # u along the wall, -v towards the square
-    k.prism(g.rect(1, g.long - 1, -3.6, 0), z + 3.55, z + 3.85, 'pearl', 'deep-roof'); k.cap(g.rect(1, g.long - 1, -3.6, 0), z + 3.55, 'timber', False)
-    for u in (1.6, g.long - 1.6): k.box(*g.at(u, -3.2), z - .3, .24, .24, 3.9, 'pearl', g.turn)
-    for i in range(4):
-        u = g.long / 2 - 3.6 + i * 2.4
-        for d in (-.62, .62): k.box(*g.at(u + d, -.2), z, .06, .1, 2.35, 'frame', g.turn)
-        k.box(*g.at(u, -.2), z + 2.3, 1.3, .1, .1, 'frame', g.turn); k.box(*g.at(u, -.17), z + .02, 1.18, .05, 2.28, 'glass-light', g.turn)
-    k.box(*g.at(g.long / 2, -3.66), z + 3.9, 9.6, .16, 1.0, 'frame', g.turn); letters(k, '죽전역 중앙 광장', *g.at(g.long / 2, -3.76), z + 4.12, .78, 'glow-white', g.turn - math.pi / 2, .02)
+def flank(k):
+    """What a walker sees along both long sides: cladding joints, a light line, big letters, rain pipes, lit lobby windows."""
+    rng = Random(41)
+    for s in (-1, 1):
+        w = HALF; g = Frame(F.at(0, -w), F.at(LONG, -w)) if s < 0 else Frame(F.at(LONG, w), F.at(0, w)); at = lambda u: u if s < 0 else LONG - u
+        fronts.block(k, g, *sorted((at(0), at(LONG))), BED - .1, BED + .12, 0, .16, 'steel'); fronts.block(k, g, *sorted((at(1), at(LONG - 1))), BED - .2, BED - .1, 0, .1, 'glow-warm'); fronts.block(k, g, *sorted((at(0), at(HALL))), FLOOR + .98, FLOOR + 1.12, 0, .2, 'pearl')
+        for u in np.arange(1.98, HALL, 1.975):
+            if u % 7.9 > .3 and 7.9 - u % 7.9 > .3: fronts.block(k, g, at(u) - .03, at(u) + .03, BED + .12, FLOOR + .98, 0, .05, 'steel')
+        fronts.block(k, g, *sorted((at(0), at(HALL))), BED + 1.22, BED + 1.27, 0, .05, 'steel')
+        for u in np.arange(7.9, HALL, 23.7): k.box(*F.at(u + .42, s * (HALF + .12)), CITY + .1 if u > 78 else BED - 1.5, .14, .14, (FLOOR + 3.2) - (CITY + .1 if u > 78 else BED - 1.5), 'steel', F.turn)
+        for u, text, size in ((118.5, '미래도시 중앙역', 1.7), (39.5, '죽전역', 1.7)): fronts.block(k, g, at(u) - len(text) * .95, at(u) + len(text) * .95, BED + .2, FLOOR + .9, .05, .2, 'deep-roof'); fronts.word(k, g, at(u), BED + .75, 1.35, text, 'glow-white', .22)
+        h = Frame(F.at(78, -w + 1.2 - .62), F.at(LONG - 3, -w + 1.2 - .62)) if s < 0 else Frame(F.at(LONG - 3, w - 1.2 + .62), F.at(78, w - 1.2 + .62)); z = CITY + .17; n = 38; q = h.long / n     # shop windows of the arcade under the platforms
+        for i in range(n):
+            c = (i + .5) * q; u = 78 + c if s < 0 else LONG - 3 - c
+            if 77 < u < 99 or min(abs(u - x) for x in (78, 98, 118, 138, 158, 178, 198, 215)) < 2.2: continue
+            if i % 4 == 1: fronts.door(k, h, c, z, 2, -.15, 'pearl', deep=.62)
+            elif i % 4 != 3: fronts.block(k, h, c - q / 2 + .12, c + q / 2 - .12, z - .6, z + .4, -.6, 0, 'granite'); fronts.display(k, h, c - q / 2 + .15, c + q / 2 - .15, z + .4, z + 3.0, rng, .6); [fronts.block(k, h, x - .04, x + .04, z + .4, z + 3.0, -.6, 0, 'pearl') for x in (c - q / 2 + .12, c + q / 2 - .12)]; fronts.block(k, h, c - q / 2 + .1, c + q / 2 - .1, z + 3.0, z + 3.12, -.6, .06, 'pearl')
+
+
+def entrance(k, side, title):
+    """Way in from the street: three pairs of doors behind a curved blue canopy on four posts, a clock and the name."""
+    w = side * (HALF - 1.2); g = Frame(F.at(79.4, w), F.at(96.6, w)) if side < 0 else Frame(F.at(96.6, w), F.at(79.4, w)); z = CITY + .17; m = g.long / 2; P = lambda u, o, h: (*g.at(u, -o), z + h); fronts.block(k, g, 1, g.long - 1, z, z + 4.3, 0, .06, 'pearl'); k.prism(g.rect(-1.5, g.long + 1.5, -6.6, 0), CITY - .3, z + .005, 'kerb', 'paving-grid')
+    for i in (-1, 0, 1): fronts.door(k, g, m + i * 3.4, z + .01, 2, .34, 'frame', head=z + 3.2)
+    for u in (m - 6.4, m + 6.4): fronts.block(k, g, u - 1.0, u + 1.0, z + .5, z + 2.9, .06, .16, 'frame'); fronts.pane(k, g, u - .9, u + .9, z + .6, z + 2.8, .17, 'glow-white'); fronts.block(k, g, u - .7, u + .7, z + 1.0, z + 1.06, .17, .19, 'art-a'); fronts.block(k, g, u - .35, u - .3, z + .8, z + 2.6, .17, .19, 'art-b'); fronts.block(k, g, u - .7, u + .4, z + 1.9, z + 1.96, .17, .19, 'art-c')
+    arc = [(4.9 * t, 3.75 + 1.15 * math.sin(t * math.pi * .62)) for t in np.linspace(0, 1, 8)]
+    for (o0, h0), (o1, h1) in zip(arc, arc[1:]): k.face([P(.4, o1, h1), P(g.long - .4, o1, h1), P(g.long - .4, o0, h0), P(.4, o0, h0)], 'sky-roof'); k.face([P(.4, o0, h0 - .16), P(g.long - .4, o0, h0 - .16), P(g.long - .4, o1, h1 - .16), P(.4, o1, h1 - .16)], 'timber')
+    for u in np.linspace(.4, g.long - .4, 7): [beam(k, P(u, a[0], a[1] - .06), P(u, b[0], b[1] - .06), .16, .3, 'pearl') for a, b in zip(arc, arc[1:])]
+    o, h = arc[-1]; beam(k, P(.3, o, h - .1), P(g.long - .3, o, h - .1), .16, .42, 'pearl'); beam(k, P(.5, o + .1, h - .28), P(g.long - .5, o + .1, h - .28), .05, .06, 'glow-white')
+    for u in (1.2, 6.2, g.long - 6.2, g.long - 1.2): k.drum(*g.at(u, -4.1), z - .3, .17, .14, arc[6][1] + .2, 'pearl', 12); k.drum(*g.at(u, -4.1), z, .28, .22, .18, 'granite-dark', 12)
+    fronts.block(k, g, m - 5.6, m + 5.6, z + 4.95, z + 6.15, o - .3, o - .08, 'deep-roof'); fronts.word(k, g, m, z + 5.25, .84, title, 'glow-white', o - .06); [fronts.block(k, g, m + e - .06, m + e + .06, z + h - .1, z + 5.0, o - .24, o - .14, 'steel') for e in (-4.8, 0, 4.8)]
+    for t in (0, math.pi):                        # clock on a slim pillar beside the way in, readable from both sides
+        c = g.at(-.6, -5.6); f = Frame(c, (c[0] + math.cos(g.turn + t), c[1] + math.sin(g.turn + t))); p = lambda r, q, o=.13: (*f.at(r * math.cos(q), -o), z + 3.9 + r * math.sin(q)); turns = np.linspace(0, math.tau, 25); k.face([p(.55, q) for q in turns[:-1]], 'pearl')
+        for a, b in zip(turns, turns[1:]): k.face([p(.55, a), p(.64, a), p(.64, b), p(.55, b)], 'deep-roof'); k.face([p(.64, a), p(.64, a, 0), p(.64, b, 0), p(.64, b)], 'deep-roof')
+        for i in range(12): q = i * math.tau / 12; beam(k, p(.43, q, .14), p(.5, q, .14), .02, .035, 'frame')
+        beam(k, p(0, 0, .15), p(.4, math.pi / 2 - .2, .15), .02, .04, 'frame'); beam(k, p(0, 0, .16), p(.27, math.pi * .85, .16), .02, .06, 'frame')
+    c = g.at(-.6, -5.6); k.drum(*c, z - .4, .11, .08, 3.7, 'deep-roof', 10); k.drum(*c, z - .1, .3, .2, .3, 'granite-dark', 12)
 
 
 def station(town, land):
-    k = Kit(); deck(k, town, land); platforms(k); long_roof(k); front_hall(k); entrance(k); return k.bake('bldg-901-미래도시 중앙역 (죽전역)')
+    k = Kit(); deck(k, town, land); platforms(k); long_roof(k); front_hall(k); flank(k); entrance(k, -1, '죽전역 중앙 광장'); entrance(k, 1, '죽전역 서쪽 나가는 곳'); return k.bake('bldg-901-미래도시 중앙역 (죽전역)')
