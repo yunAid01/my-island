@@ -11,7 +11,7 @@ export function near(meshes) {
   const spread = (x0, x1, z0, z1, put) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) put(square(`${i},${j}`)); };
   /** Every triangle of one placed shape: nine numbers in world space. */
   function each(geometry, matrix, take, one = -1) {
-    const p = geometry.attributes.position, x = geometry.index, n = one < 0 ? x ? x.count : p.count : one + 3, t = new Array(9);
+    const p = geometry.attributes.position, x = geometry.index, n = one < 0 ? x ? x.count : p.count : one + 3, t = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (let i = Math.max(0, one); i < n; i += 3) {
       for (let c = 0; c < 3; c++) { v.fromBufferAttribute(p, x ? x.getX(i + c) : i + c).applyMatrix4(matrix); t[c * 3] = v.x; t[c * 3 + 1] = v.y; t[c * 3 + 2] = v.z; }
       take(t, i);
