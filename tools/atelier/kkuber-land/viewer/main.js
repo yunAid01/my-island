@@ -18,6 +18,7 @@ import { MOVES, movers } from './movers.js';
 import { near, REACH } from './near.js';
 import { paintbox } from './paintbox.js';
 import { PLACES, title } from './places.js';
+import { census, zoo } from './zoo.js';
 
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -33,6 +34,7 @@ const solid = [], floor = [], lamps = [], riding = [];
 
 const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '');
 const roots = []; model.scene.traverse((o) => { if (o.userData.name && MOVES.test(o.userData.name)) roots.push(o); });
+const wild = census(model.scene);
 place(model.scene, { scene, solid, floor, lamps, dress, park: { moves: MOVES, riding } });
 model.scene.traverse((o) => { if (o.isMesh && o.material.name === 'letters' && owner(o) === 'campus-pier') { o.position.x += 0.985 * 0.3; o.position.z -= 0.174 * 0.3; } });      // the name stands clear of its board
 const water = sea(scene, heavens, floor.filter((m) => owner(m) === 'campus-ground'), model.scene.userData.sea);
@@ -63,6 +65,7 @@ renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypo
 
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
 addEventListener('resize', size); size(); go(PLACES[0]); ride(0); const thin = distant(scene, camera), trim = near(paintbox(scene, solid, MOVES, dress, Object.keys(REACH)), camera); if (stop) mode(true, true);
+const animals = zoo(wild, floor.filter((m) => owner(m) === 'campus-ground')); scene.add(animals.root);      // after thin: the herd looks after its own distance
 const clock = new THREE.Clock(); let ready = () => { ready = () => {}; arrived(); };
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; ride(dt); if (walking) walk.step(dt, now); else orbit.update(); heavens.frame(walking ? walk.focus() : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); trim(); picture.draw(); ready(); });
-window.park = { scene, mood, motion, tap, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, walk, orbit, info: renderer.info, ride, look: (a, b) => go(['', a, b]) };
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; ride(dt); if (walking) walk.step(dt, now); else orbit.update(); heavens.frame(walking ? walk.focus() : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); animals.tick(dt, now, camera.position, walking && walk.me?.at || null); mood.tick(camera, clock.elapsedTime); thin(); trim(); picture.draw(); ready(); });
+window.park = { animals, scene, mood, motion, tap, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, walk, orbit, info: renderer.info, ride, look: (a, b) => go(['', a, b]) };

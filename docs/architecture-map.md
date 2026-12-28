@@ -96,6 +96,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 여행 섬 길가 식물·길 테두리·섬별 큰 구조물 | src/world/island-verge.ts | src/render/{island-verge,verge-plants,footing,island-monuments}.ts | tests/island-verge.test.mjs, tests/render/island-verge.test.mjs, tools/finish-look-review.mjs |
 | 낚시 장비 모델 | src/world/fishing/gear/fishing-gear.ts | src/render/fishing/gear/; tool-photo.ts, gear-atlas.ts | tests/unit/world/fishing/fishing-gear.test.mjs, tests/render/rod-blank.test.mjs (사진: `node tools/tool-icon-studio.mjs`) |
 | 매장 동물 직원 | src/world/shop-interiors.ts | src/render/{soft-form,animal-crew,walk-in-shops}.ts | tests/render/soft-form.test.mjs, tools/shop-crew-check.mjs |
+| 동물원 동물 (꾸버랜드 섬·놀이공원 공용) | src/world/zoo/habits.ts, src/world/park-zones.ts | src/render/zoo/, src/render/park-zoo.ts, tools/atelier/kkuber-land/viewer/zoo.js | tests/zoo-animals.test.mjs, tools/park-contact-check.mjs |
 | 승차권·매표소 | src/world/travel-fares.ts | src/render/fare-window.ts | tests/travel-fares.test.mjs, tests/render/park-tickets.test.mjs, tools/station-check.mjs |
 | 꾸익역에서 세 섬 여행 | src/world/island-ride.ts, src/world/far-isles/ | src/render/island-trip.ts, src/render/island-ride/, tools/atelier/explore/ | tests/unit/world/island-ride.test.mjs, tests/unit/world/far-isle-locals.test.mjs, tests/render/{island-explore,island-locals,island-ride-scene}.test.mjs, tools/islands-check.mjs |
 | 열매 따기·나무 베기 | src/world/farming/fruit-picking.ts | src/render/workshop/orchard-controls.ts, tree-choice.ts, work-view.ts | tests/fruit-picking.test.mjs, tools/fruit-tree-check.mjs |
