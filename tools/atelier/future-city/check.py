@@ -30,7 +30,7 @@ def under(x, y, z):
 
 
 for o in scene.objects:                                   # 1 things standing on something
-    small = o.name.startswith(('tree-', 'lamp-', 'person-', 'mover-', 'road-bench', 'road-shelter', 'gantry', 'train-'))
+    small = o.name.startswith(('tree-', 'lamp-', 'mover-', 'road-bench', 'road-shelter', 'gantry', 'train-'))
     if not small or o.get('fly') is not None or o.get('route') and town.hills.contains(Point(o.location[:2])): continue      # a drone at rest and cars inside a tunnel are checked by their routes
     x, y, z = o.location; seen['placed things'] = seen.get('placed things', 0) + 1; plant = o.name.startswith('tree-'); hold = under(x, y, z) + (.42 if o.name.startswith('train-') else 0)
     if not (-1.6 if plant else -.25 if o.name.startswith(('gantry', 'train-')) else -.12) < z - hold < (.12 if not plant else .35): note('not standing on the ground', (o.name, round(z - hold, 2), round(x), round(y), round(z, 1)))

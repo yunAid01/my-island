@@ -27,7 +27,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer), orbit = new OrbitControls(camera, renderer.domElement);
 const picture = contact(renderer, scene, camera); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2600, zoomToCursor: true });
-const solid = [], floor = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|person|road-bench|lamp-garden)/;
+const solid = [], floor = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|road-bench|lamp-garden)/;
 const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
 
 const info = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData; return {}; };

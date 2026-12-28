@@ -54,9 +54,9 @@ tone.apply()
 plain = facade.Edge.hole
 
 
-def framed(self, u0, u1, z0, z1, d, wall, glass, bars):
+def framed(self, u0, u1, z0, z1, d, wall, glass, bars, low=0):
     """Windows near eye level get a real casing standing proud of the glass and a sill that throws a shadow."""
-    plain(self, u0, u1, z0, z1, d, wall, glass, bars)
+    plain(self, u0, u1, z0, z1, d, wall, glass, bars, low)
     if z0 > (9 if facade.GROUND is None else 17) or wall == 'frame' or u1 - u0 < .6: return
     k, w, e = self.kit, .08, d - .07; m = 'frame' if wall in ('white', 'pearl', 'cream', 'grey-panel') else 'pearl'
     for a, b, p, q in ((u0, u1, z0, z0 + w), (u0, u1, z1 - w, z1), (u0, u0 + w, z0 + w, z1 - w), (u1 - w, u1, z0 + w, z1 - w)): self.pane(a, b, p, q, m, e)

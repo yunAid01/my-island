@@ -4,7 +4,7 @@ import { kit, signTexture } from '../../../src/render/city-kit.ts';
 import { carGap, carLength, cityTrain } from '../../../src/render/city-train.ts';
 import { catenary, track } from '../../../src/render/journey-country.ts';
 
-const BIG = 1.6, CAR = (carLength + carGap) * BIG, RAIL = 0.42 * BIG, HALF = 17, NEAR = 1.55, BACK = 7.5, PACE = 22, BRAKE = 5;
+const BIG = 1.75, CAR = (carLength + carGap) * BIG, RAIL = 0.42 * BIG, HALF = 17, NEAR = 1.55, BACK = 7.5, PACE = 22, BRAKE = 5;
 const cream = 0xfff1dc, teal = 0x367f82, ink = 0x2f4a5c, stone = 0xcdc4b2, wood = 0x9a6a48;
 const STEP = 3.4;                                           // and to walk out through the gate
 export const ROLL = 8.4;                                    // seconds from the first sight of the train to a stand
@@ -44,7 +44,7 @@ function doorway() {                                        // two leaves slide 
 export function seaStop({ scene, dress, name, at, way, side: aside, deck, from }) {
   const root = new THREE.Group(), out = new THREE.Vector3(way[0], 0, -way[1]).normalize(), z = out.clone().negate(), x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), z), y = deck + 0.3;
   root.matrixAutoUpdate = false; root.matrix.makeBasis(x, new THREE.Vector3(0, 1, 0), z).setPosition(at[0] + out.x * BACK - x.x * aside, y, -at[1] + out.z * BACK - x.z * aside); root.name = 'sea-stop'; scene.add(root);
-  const k = kit(), lamps = kit(), slab = kit(), line = kit(), rail = -1.33, low = rail - RAIL;     // the carriage floor is level with the platform
+  const k = kit(), lamps = kit(), slab = kit(), line = kit(), rail = -0.83 * BIG, low = rail - RAIL;     // the carriage floor is level with the platform
   platform(k, lamps, slab, name, root);
   const x0 = from > 0 ? -24 : -330, x1 = from > 0 ? 330 : 24;
   track(line, x0 / BIG, x1 / BIG); catenary(line, x0 / BIG + 4, x1 / BIG - 14);

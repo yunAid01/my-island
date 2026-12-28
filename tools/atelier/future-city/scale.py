@@ -25,7 +25,6 @@ def span(o, axis, mats=None):
 
 
 above = lambda o: max(v.co.z for v in o.data.vertices) * o.scale.z
-test('person height', [above(o) for o in of('person-')], 1.6, 1.8)
 cars = [o for o in scene.objects if o.name.startswith('mover-car')]; test('car length', [span(o, 0) for o in cars], 4.4, 4.6); test('car width', [span(o, 1) for o in cars], 1.8, 1.95); test('car height', [above(o) for o in cars], 1.4, 1.55)
 test('bus length', [span(o, 0) for o in of('mover-bus')], 11, 12); test('bus width', [span(o, 1) for o in of('mover-bus')], 2.45, 2.6)
 sets = of('train-'); test('train car length', [span(o, 0) for o in sets], 19.3, 20.2); test('train car width', [span(o, 1) for o in sets], 3.0, 3.25); test('train height over rail, pantograph included', [above(o) for o in sets], 3.6, 5.2)

@@ -106,11 +106,9 @@ def small(park):
 
 
 def car(body, trim):
-    from timber import person
     k = Kit(); k.box(0, 0, .12, 1.15, 2.1, .35, trim)
     k.prism([(-.62, 1), (-.62, -.85), (-.3, -1.25), (.3, -1.25), (.62, -.85), (.62, 1)][::-1], .4, .95, body)
     k.box(0, .7, .95, 1.1, .18, .8, trim)
-    for x in (-.28, .28): person(k, x, .35, .75, 'yellow' if x > 0 else 'sky')
     return k
 
 

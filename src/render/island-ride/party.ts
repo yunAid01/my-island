@@ -9,7 +9,9 @@ import {travelPetFollowers} from '../travel-pet-follow.ts'
 export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[]}
 /** One step on the island, told by the island's own page. */
 export type Step={t:number,dt:number,x:number,y:number,z:number,yaw:number,moved:number,wave:boolean,clear:(x:number,z:number)=>boolean,floor:(x:number,z:number)=>number|null}
-const islandSize=.85,seatSize=.5
+// As big as on 꾸익섬, where a door is about as tall as its owner. The train on
+// the sea is a model, so its passenger is smaller by the same measure.
+export const islandSize=1,seatSize=.57
 // The player and their pets, dressed as they are at home. The same figures sit
 // in the train and then walk the island, whose page draws them in its own scene.
 export function travelParty(who:Traveller){

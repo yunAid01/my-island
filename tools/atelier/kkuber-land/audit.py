@@ -12,7 +12,7 @@ from parkland import Land
 data = json.loads((HERE / 'park.json').read_text()); drives.settle(data); land = Land(data); drives.to_harbour(land, data); bad = {}
 bpy.ops.wm.open_mainfile(filepath=str(OUT / 'kkuber-land.blend')); scene = bpy.context.scene; bpy.context.view_layer.update()
 note = lambda kind, what: bad.setdefault(kind, []).append(what)
-LOOSE, FIXED = ('tree-', 'lamp', 'bench', 'person', 'child', 'planter', 'stall', 'animal', 'truck', 'parked'), ('place-', 'ride-', 'campus-', 'wheel-', 'spin-', 'swing-', 'road-', 'incline-', 'water-', 'horse-', 'car-')
+LOOSE, FIXED = ('tree-', 'lamp', 'bench', 'planter', 'stall', 'animal', 'truck', 'parked'), ('place-', 'ride-', 'campus-', 'wheel-', 'spin-', 'swing-', 'road-', 'incline-', 'water-', 'horse-', 'car-')
 for o in scene.objects:
     x, y, z = o.matrix_world.translation
     if o.name.startswith(LOOSE):

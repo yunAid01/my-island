@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { cut } from './cut.js';
 
-const WALK = 5, RUN = 9.5, UP = 0.62, DOWN = 1.4, BODY = 0.42, HOME_YAW = 28 * Math.PI / 180;
+const WALK = 5.6, RUN = 10.5, UP = 0.62, DOWN = 1.4, BODY = 0.48, HOME_YAW = 28 * Math.PI / 180;
 const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /** One step over the ground: walls are slid along, water, cliffs and big drops are not entered. */
 export function stride(at, dx, dz, floor, solid, sea) {
   const long = Math.hypot(dx, dz); if (!long) return at;
   const go = { x: dx / long, y: 0, z: dz / long }, reach = BODY + long;
-  for (const up of [0.75, 1.35]) { const hit = solid.ray({ x: at.x, y: at.y + up, z: at.z }, go, reach); if (hit) return null; }
+  for (const up of [0.75, 1.6]) { const hit = solid.ray({ x: at.x, y: at.y + up, z: at.z }, go, reach); if (hit) return null; }
   const x = at.x + dx, z = at.z + dz, y = floor.height(x, z, at.y + UP + long); if (y === undefined || y < at.y - DOWN || y < sea - 0.1) return null;
   const ahead = floor.height(at.x + go.x * 0.7, at.z + go.z * 0.7, at.y + 1.6); if (ahead !== undefined && ahead - at.y > 0.95) return null;
   return { x, y, z };
@@ -26,17 +26,17 @@ export function wander(at, dx, dz, floor, solid, sea) {
 
 export function follow({ camera, canvas, floor, solid, sea, party, push }) {
   const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
-  let active = false, yaw = 0, reach = 12, shown = 0, wave = 0, drag = null;
+  let active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null;
   canvas.addEventListener('pointerdown', (e) => { if (active && !drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => { if (!active || drag?.id !== e.pointerId) return; look.yaw += (e.clientX - drag.x) * 0.0055; look.pitch = THREE.MathUtils.clamp(look.pitch + (e.clientY - drag.y) * 0.004, -0.42, 0.62); drag.x = e.clientX; drag.y = e.clientY; });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, (e) => { if (drag?.id === e.pointerId) drag = null; });
   function frame(dt, hard) {                                // hard: cut straight to the view
-    const wide = camera.aspect < 1 ? 14.5 : 12, tilt = 0.44 + look.pitch, k = hard ? 1 : 1 - Math.exp(-dt * 7);
-    aim.lerp(way.set(at.x, at.y + 1.25, at.z), k); way.set(Math.sin(look.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(look.yaw) * Math.cos(tilt));
+    const wide = camera.aspect < 1 ? 16.5 : 14, tilt = 0.44 + look.pitch, k = hard ? 1 : 1 - Math.exp(-dt * 7);
+    aim.lerp(way.set(at.x, at.y + 1.4, at.z), k); way.set(Math.sin(look.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(look.yaw) * Math.cos(tilt));
     const wall = solid.big.ray(aim, way, wide), ground = floor.ray(aim, way, wide), free = Math.max(4.2, Math.min(wide, wall ? wall.t - 0.5 : wide, ground ? ground.t - 0.4 : wide));
     reach = hard || free < reach ? free : reach + (free - reach) * (1 - Math.exp(-dt * 2.2)); eye.copy(aim).addScaledVector(way, reach);
     const low = floor.height(eye.x, eye.z, eye.y + 3); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.5);
-    camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.05, at.z); cut.cutSize.value = 1.7;
+    camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.2, at.z); cut.cutSize.value = 1.95;
   }
   const clear = (x, z) => { const y = floor.height(x, z, at.y + 1.4); return y !== undefined && y > at.y - 1.6 && y > sea - 0.1; };
   const below = (x, z) => floor.height(x, z, at.y + 1.4) ?? at.y;
@@ -44,7 +44,7 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
   return {
     at, look, get yaw() { return yaw; }, get active() { return active; },
     /** Stand somewhere, facing a way, with the view behind the shoulders. */
-    stand(p, face, behind = true) { active = true; Object.assign(at, p); shown = at.y; yaw = face; if (behind) { look.yaw = face + Math.PI; look.pitch = 0; } aim.set(at.x, at.y + 1.25, at.z); frame(0, true); },
+    stand(p, face, behind = true) { active = true; Object.assign(at, p); shown = at.y; yaw = face; if (behind) { look.yaw = face + Math.PI; look.pitch = 0; } aim.set(at.x, at.y + 1.4, at.z); frame(0, true); },
     stop() { active = false; drag = null; cut.cutSize.value = 0; },
     greet(t) { wave = t + 2.2; },
     step(dt, t) {
