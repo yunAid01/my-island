@@ -75,11 +75,9 @@
      SELECT FROM pg_policies WHERE schemaname='realtime' AND tablename='messages' AND policyname=pol
       AND permissive='RESTRICTIVE' AND cmd=command AND roles=ARRAY['public']::name[]
       AND btrim(coalesce(qual,with_check),chr(10))=
-       $prefix$CASE
-    WHEN ((COALESCE(topic, ''::text) ~~ 'island-member-v2:%'::text) OR (COALESCE(realtime.topic(), ''::text) ~~ 'island-member-v2:%'::text)) THEN $prefix$
+       'CASE' || chr(10) || $prefix$    WHEN ((COALESCE(topic, ''::text) ~~ 'island-member-v2:%'::text) OR (COALESCE(realtime.topic(), ''::text) ~~ 'island-member-v2:%'::text)) THEN $prefix$
        || CASE WHEN writing IS NULL THEN 'false' ELSE
        $check$((extension = 'broadcast'::text) AND (topic = realtime.topic()) AND ( SELECT public.island_account_rt_allowed_draft($check$
-       || writing || ') AS island_account_rt_allowed_draft))' END || $suffix$
-    ELSE true
-END$suffix$))
+       || writing || ') AS island_account_rt_allowed_draft))' END
+       || chr(10) || '    ELSE true' || chr(10) || 'END'))
    THEN RAISE EXCEPTION 'STOP transport'; END IF;

@@ -41,6 +41,13 @@ try{
   assert.ok(s.includes(fingerprint)&&!manifest.accounts.some(a=>s.includes(a.password)))
  }
  for(const s of Object.values(files))await stop(s,'staging fingerprint')
+ // Pasting a whole transaction can change indentation and line endings.
+ // The expected policy text must remain byte-for-byte equal in both schemas.
+ const paste=async()=>{
+  step='SQL editor indentation'
+  await db.exec(here(files.empty).replace(/\n */g,'\r\n  '))
+ }
+ await paste()
  const fault=(name,sql,reason)=>stop(commit(files[name]).replace('DO $fixture$',()=>sql+'; DO $fixture$'),reason)
  await fault('seed','set local role service_role','operator')
  await fault('seed','delete from island_private.save_keys','isolation')
@@ -98,6 +105,7 @@ try{
   await db.exec(await read('../../../'+path+'.sql'))
  }
  await fault('seed','update '+schema+'server_hint_gate set enabled=true','mediated')
+ await paste()
  await fault('seed','update '+schema+'quota_guard set enabled=true','mediated')
  await fault('seed','update '+schema+'quota_guard set reads=1','mediated')
  await fault('seed','grant execute on function public.island_account_quota_status_draft() to public','RPC')
