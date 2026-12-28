@@ -17,8 +17,10 @@ LEAVES = {                                             # shade, middle, sun
     'foliage-red': (0xa94a2e, 0xd2703c, 0xe99b55), 'foliage-pine': (0x35683a, 0x4b8548, 0x6ca35c), 'foliage-grass': (0x76a53c, 0x98c44c, 0xc0d870),
 }
 
+EXTRA = {'bus-glass': (0xcfe9e6, .22, 0), 'hall-wall': (0xf3ddb4, .6, 0), 'hall-white': (0xfbf3e2, .6, 0), 'hall-floor': (0xe2cfae, .35, 0), 'hall-light': (0xffffff, .6, 0)}        # the viewer makes the first see-through and lights the hall ones from within
+
 
 def apply():
-    trees.FOLDER = shapes.FOLDER
+    trees.FOLDER = shapes.FOLDER; shapes.PALETTE.update(EXTRA)
     for name, (colour, rough, metal) in list(shapes.PALETTE.items()): shapes.PALETTE[name] = (EXACT.get(name, colour), max(rough, .22), metal * .5)
     for name, tones in LEAVES.items(): trees.LEAVES[name] = (tones, *trees.LEAVES[name][1:])
