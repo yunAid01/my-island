@@ -11,7 +11,7 @@ from blocks import loose
 from facade import crown, storeys
 from mass import Frame
 from shapes import Kit
-from shops import pitched
+from roofs import pitched
 from skins import beam
 from town import CITY, CLIMB, DEEP_STEP, RISE, VILLAGE
 
@@ -26,16 +26,32 @@ def edge_of(i):
     b = 512 + DEEP_STEP * i; low = X0 + STEP * math.floor((b - X0 - 1e-6) / STEP); return low, low + STEP
 
 
+def terrace(k, r, z, wall):
+    """Open front strip of a storey that the next one steps back from: timber floor behind a solid parapet."""
+    (x0, y0), (x1, _) = r[0], r[1]; k.cap([(x0, y0), (x1, y0), (x1, y0 + 2.6), (x0, y0 + 2.6)], z, 'timber'); k.box(0, y0 + .1, z, x1 - x0, .2, 1.05, wall); [k.box(x, y0 + 1.4, z, .2, 2.4, 1.05, wall) for x in (x0 + .1, x1 - .1)]
+
+
+def shed(k, ring, z, roof, wall):
+    """One long slope from the back down to the front, as on the new white houses of the hill, with a dark panel between the windows."""
+    (x0, y0), (x1, y1) = ring[0], ring[2]; low, high, e = .5, 3.2, .55; tip = (high - low) / (y1 - y0) * e; f = Frame(ring[0], ring[1])
+    k.face([(x0, y0, z), (x1, y0, z), (x1, y0, z + low), (x0, y0, z + low)], wall); k.face([(x1, y1, z), (x0, y1, z), (x0, y1, z + high), (x1, y1, z + high)], wall)
+    k.face([(x1, y0, z), (x1, y1, z), (x1, y1, z + high), (x1, y0, z + low)], wall); k.face([(x0, y1, z), (x0, y0, z), (x0, y0, z + low), (x0, y1, z + high)], wall)
+    p = [(x0 - e, y0 - e, z + low - tip), (x1 + e, y0 - e, z + low - tip), (x1 + e, y1 + e, z + high + tip), (x0 - e, y1 + e, z + high + tip)]; k.face([(x, y, h + .2) for x, y, h in p], roof); k.face(p[::-1], 'timber')
+    for a, b in zip(p, p[1:] + p[:1]): k.face([a, b, (*b[:2], b[2] + .2), (*a[:2], a[2] + .2)], 'frame')
+    w = fronts.openings(f, 'pane', 3.6); u = (w[0][1] + w[1][0]) / 2; half = (w[1][0] - w[0][1]) / 2 - .16; half > .2 and fronts.block(k, f, u - half, u + half, 3.9, z + low - .1, 0, .06, 'glass-dark')
+    n = int((x1 - x0 - 2) / 2.2); at = lambda x, t: (x, y0 + (y1 - y0) * t, z + low + (high - low) * t + .3); [k.face([at(x0 + 1 + i * 2.2, .3), at(x0 + 3.05 + i * 2.2, .3), at(x0 + 3.05 + i * 2.2, .75), at(x0 + 1 + i * 2.2, .75)], 'solar') for i in range(n)]
+
+
 def villa(kind, wide, deep, floors, wall, roof, solar):
     """One house round the origin, front to -Y."""
     k = Kit(); ring = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]; tall = 3.6; o = Polygon(ring)
     k.walls(ring, -1.5, .02, 'granite-dark')
     if kind == 'step':                                          # terrace house: each storey steps back, white walls
         z = .02
-        for n in range(floors): r = [(-wide / 2, -deep / 2 + n * 2.6), (wide / 2, -deep / 2 + n * 2.6), (wide / 2, deep / 2), (-wide / 2, deep / 2)]; top = storeys(k, r, z, ['pane'], tall, wall, {1: ['small'], 2: ['small'], 3: ['small']}); crown(k, r, top, wall, 1.05 if n < floors - 1 else .4); z = top
+        for n in range(floors): r = [(-wide / 2, -deep / 2 + n * 2.6), (wide / 2, -deep / 2 + n * 2.6), (wide / 2, deep / 2), (-wide / 2, deep / 2)]; top = storeys(k, r, z, ['pane'], tall, wall, {1: ['small'], 2: ['small'], 3: ['small']}); terrace(k, r, top, wall) if n < floors - 1 else crown(k, r, top, wall, .4); z = top
         k.cap([(-wide / 2 + .6, deep / 2 - 4), (wide / 2 - .6, deep / 2 - 4), (wide / 2 - .6, deep / 2 - .6), (-wide / 2 + .6, deep / 2 - .6)], z + .5, 'solar'); k.walls([(-wide / 2 + .6, deep / 2 - 4), (wide / 2 - .6, deep / 2 - 4), (wide / 2 - .6, deep / 2 - .6), (-wide / 2 + .6, deep / 2 - .6)], z, z + .5, 'pearl')
     else:
-        side = ['small'] * floors; z = storeys(k, ring, .02, ['pane'] + ['pane'] * (floors - 1), tall, wall, {1: side, 2: side, 3: side}); pitched(k, o, z, 2.1 if kind == 'hip' else 2.7, roof, .6, kind == 'hip', solar)
+        side = ['small'] * floors; z = storeys(k, ring, .02, ['pane'] + ['pane'] * (floors - 1), tall, wall, {1: side, 2: side, 3: side}); shed(k, ring, z, roof, wall) if kind == 'shed' else pitched(k, o, z, 2.1 if kind == 'hip' else 2.7, roof, .6, kind == 'hip', solar)
         if kind == 'gable':                                     # a dormer with a real window
             k.box(0, -deep / 4, z + .4, 2.2, 2.4, 1.9, wall); k.box(0, -deep / 4 - 1.22, z + .75, 1.4, .06, 1.1, 'glass'); k.box(0, -deep / 4, z + 2.3, 2.7, 2.9, .18, roof)
     x = wide / 2 - 1.6; f = Frame(ring[0], ring[1]); back = Frame(ring[2], ring[3]); u = x + wide / 2; rng = Random(floors * 10 + wide)
@@ -53,7 +69,7 @@ def villa(kind, wide, deep, floors, wall, roof, solar):
     return k
 
 
-TYPES = (('hip', 11, 9.5, 2, 'brick-tan', 'tile-slate', True), ('gable', 12, 9, 2, 'pearl', 'tile-sky', False), ('hip', 11, 9.5, 2, 'cream', 'tile-orange', False), ('gable', 9, 10, 3, 'brick-red', 'tile-brown', True), ('gable', 10, 9.5, 2, 'cream', 'tile-pink', True), ('step', 12, 11, 3, 'white', None, True), ('hip', 12, 9.5, 2, 'pearl', 'tile-brown', False))
+TYPES = (('hip', 11, 9.5, 2, 'brick-tan', 'tile-slate', True), ('shed', 12, 9, 2, 'white', 'tile-slate', True), ('hip', 11, 9.5, 2, 'cream', 'tile-orange', False), ('gable', 9, 10, 3, 'brick-red', 'tile-brown', True), ('gable', 10, 9.5, 2, 'cream', 'tile-pink', True), ('step', 12, 11, 3, 'white', None, True), ('hip', 12, 9.5, 2, 'pearl', 'tile-brown', False))
 
 
 def village(town, land, put, src):

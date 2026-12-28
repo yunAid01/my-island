@@ -6,7 +6,8 @@ from functools import wraps
 import facade
 from facade import LOOKS
 from shapes import Kit
-from skins import beam, letters
+from lettering import letters
+from skins import beam
 
 DOOR, LEAF = 2.3, 1.0
 SHOPS = ('하늘 빵집', '달빛 약국', '별 책방', '초록 분식', '구름 세탁소', '바람 꽃집', '푸른 문구', '온기 국수', '모퉁이 커피', '숲속 과일', '무지개 안경', '반짝 미용실', '포근 이불', '도란 찻집', '노을 사진관', '통통 만두',

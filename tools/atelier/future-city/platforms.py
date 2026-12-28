@@ -4,7 +4,8 @@ import numpy as np
 import fronts
 from mass import Frame
 from shapely.geometry import Polygon
-from skins import beam, letters, slab
+from lettering import letters
+from skins import beam, slab
 from town import RAIL
 
 BED, FLOOR = RAIL - .42, RAIL + 1.1
@@ -57,13 +58,24 @@ def board(k, u, v, text):
     for e in (-1, 1): p = F.at(u + e * .125, v); k.box(*p, FLOOR + 3.08, .02, 3.2, .7, 'deep-roof', F.turn); letters(k, text, *F.at(u + e * .14, v), FLOOR + 3.28, .34, 'glow-white', F.turn + (0 if e > 0 else math.pi), .008)
 
 
+def screens(k, v, d):
+    """Half-height platform doors along one edge: glass panels 1.35 m high, a pair of sliding leaves in every bay, housings with a light on top."""
+    n = 44; w = (LONG - 6) / n; box = lambda a, b, z0, z1, deep, mat: k.box(*F.at((a + b) / 2, v + d * .2), FLOOR + z0, b - a, deep, z1 - z0, mat, F.turn)
+    for i in range(n):
+        u = 3 + i * w; m = u + w / 2; box(u, m - 1.25, 0, .24, .2, 'pearl'); box(m + 1.25, u + w, 0, .24, .2, 'pearl')
+        for a, b in ((u, m - 1.25), (m + 1.25, u + w)): box(a, b, .24, 1.27, .05, 'glass-sky'); box(a, b, 1.27, 1.35, .14, 'steel')
+        for e in (-1, 1):
+            a, b = sorted((m + e * 1.25, m + e * .97)); box(a, b, .24, 1.4, .26, 'deep-roof'); box(a + .05, b - .05, 1.4, 1.45, .12, 'glow-mint'); a, b = sorted((m + e * .97, m + e * .02))
+            box(a, b, .03, .3, .07, 'steel'); box(a, b, .3, 1.24, .04, 'glass-sky'); box(a, b, 1.24, 1.32, .07, 'steel'); a, b = sorted((m + e * .02, m + e * .08)); box(a, b, .3, 1.24, .08, 'train-yellow')
+
+
 def platforms(k):
     for s in (-1, 1):
         v0, v1 = sorted((s * 3.75, s * 10.9)); r = Polygon(ring(2, LONG - 2, v0, v1))
         for u in STAIRS: r = r.difference(Polygon(ring(u, u + 11, s * 7.3 - 1.9, s * 7.3 + 1.9)))
         slab(k, r, BED, FLOOR, 'concrete', 'paving-grid')
         for v in (v0, v1):
-            d = .45 if v == v0 else -.45; k.cap(ring(3, LONG - 3, *sorted((v + d, v + d * 1.9))), FLOOR + .015, 'mark-yellow'); k.cap(ring(3, LONG - 3, *sorted((v + d * .3, v + d * .6))), FLOOR + .02, 'glow-mint')
+            d = .45 if v == v0 else -.45; k.cap(ring(3, LONG - 3, *sorted((v + d, v + d * 1.9))), FLOOR + .015, 'mark-yellow'); screens(k, v, d / .45)
         for u in np.arange(12, LONG - 6, 9.5):
             if any(q - 1 < u < q + 12 for q in STAIRS): continue
             c = F.at(u, s * 7.3); k.drum(*c, FLOOR, .26, .2, 8, 'pearl', 12); k.drum(*c, FLOOR, .42, .3, .28, 'granite-dark', 12); k.drum(*c, FLOOR + 6.0, .3, .3, .3, 'steel', 12)

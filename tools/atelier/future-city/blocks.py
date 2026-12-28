@@ -7,7 +7,8 @@ import facade
 from facade import crown, storeys
 from mass import Frame
 from shapes import Kit, ccw, offset
-from skins import beam, letters
+from lettering import letters
+from skins import beam
 from town import CITY, parts
 
 

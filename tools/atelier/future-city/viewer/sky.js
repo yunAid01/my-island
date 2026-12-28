@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { light } from '../../dankook/viewer/cargo.js';
 
 const mix = THREE.MathUtils.lerp, step = THREE.MathUtils.smoothstep, C = (h) => new THREE.Color(h);
-const TONES = { night: [C('#18203f'), C('#464b6a')], dusk: [C('#8b93b8'), C('#f8cb9f')], day: [C('#6fa9cf'), C('#e2e8df')], grey: [C('#a3aab0'), C('#d2d2ca')] };
+const TONES = { night: [C('#1b2145'), C('#574f70')], dusk: [C('#9490b8'), C('#fcc690')], day: [C('#58b2e6'), C('#e9f0e0')], grey: [C('#a8adb0'), C('#dcd3c1')] };
 
 export function sky(scene, renderer) {
   const u = { zenith: { value: C(0) }, horizon: { value: C(0) }, sun: { value: new THREE.Vector3(0, 1, 0) }, moon: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: C(0) }, cloud: { value: 0 }, haze: { value: 0 }, light: { value: 1 }, stars: { value: 0 }, time: { value: 0 }, wind: { value: new THREE.Vector2(0.004, 0.002) } };

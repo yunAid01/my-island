@@ -1,6 +1,7 @@
 """보정동 카페거리: small houses on their mapped plots under mixed hipped roofs, terraces, awnings, string lights, a tree-lined lane."""
 import math
 from random import Random
+import laneside
 import fronts
 import trades
 from shapely.geometry import LineString, Point, Polygon, box
@@ -9,7 +10,7 @@ from blocks import edges, mass
 from facade import band
 from mass import Frame
 from shapes import Kit
-from shops import pitched
+from roofs import pitched
 from skins import beam, fill, slab
 from town import CITY
 
@@ -42,7 +43,7 @@ def house(k, o, rng, free, road):
     c = o.representative_point(); k.box(c.x + .9, c.y + .5, z, .8, .8, high + .7, 'brick-dark'); k.box(c.x + .9, c.y + .5, z + high + .7, 1.0, 1.0, .14, 'granite'); [k.drum(c.x + .9 + e, c.y + .5, z + high + .84, .13, .1, .34, 'terracotta', 7) for e in (-.2, .2)]
     band(k, r, Z + TALL + .28, .16, .1, 'granite' if wall != 'grey-panel' else 'pearl'); sides = trades.street_sides(r, free, road, 3); served = False
     for f, deep in sides:
-        doors = trades.shopfront(k, f, Z, TALL, rng, 1.2, tags=.35)
+        doors = trades.shopfront(k, f, Z, TALL, rng, 1.2, share=.9, tags=.35)
         if served or not free.contains(Polygon(f.rect(.4, f.long - .4, -2.7, -.3))): fronts.planter(k, f, f.long - .9, CITY + .1, .1, 1.2, 'timber'); continue
         served = True; p = lambda u, o0, h: (*f.at(u, -o0), Z + h); k.prism(f.rect(.4, f.long - .4, -2.6, -.02), CITY, Z + .012, 'timber')
         for i in range(int(f.long / 2.2)):
@@ -82,6 +83,7 @@ def cafe(town, land):
             nxt = [(232 + s * 3.9, y - 8) for s in (-1, 1)]
             if all(walk.buffer(.2).contains(Point(p)) for p in nxt): lights(k, ends[0], nxt[1], CITY + 4.5, CITY + 4.5); lights(k, ends[1], nxt[0], CITY + 4.5, CITY + 4.5)
         y -= 8
+    laneside.furnish(k, walk, town.isle.difference(solid.buffer(.3)).difference(town.road.buffer(.3)))
     k.bake('road-cafe-lane'); spots = []
     for y in range(-270, -396, -8):                  # trees and planters along both edges of the lane
         for s in (-1, 1):

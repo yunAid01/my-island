@@ -56,3 +56,19 @@ def back_yard(k, ring, busy, z, floors, tall, rng, most=8):
         pipe(k, f, .3, z, z + floors * tall)
         for _ in range(min(most, int(f.long / 6) * max(1, floors - 1))):
             if floors > 1: cooler(k, f, 1.2 + 2.9 * rng.randrange(max(1, int((f.long - 2) / 2.9))) - .1, z + rng.randrange(1, floors) * tall + .1)
+
+
+UPSTAIRS = ('수학 교실', '피아노 학원', '하얀 치과', '한의원', '미술 학원', '태권도', '햇살 내과', '사진관', '영어 교실', '미용실', '만화 카페', '요가 교실', '안과', '보드게임', '바둑 교실', '발레 학원', '코딩 교실', '당구장', '독서실', '필라테스')
+
+
+@trim
+def storey_signs(k, f, z, floors, tall, rng, look='office', out=.42, share=.72):
+    """Bright boards under the windows of the upper floors, one for every clinic or school upstairs, as on the shop blocks round 죽전역."""
+    bays = openings(f, look, tall); names = rng.sample(UPSTAIRS, len(UPSTAIRS)); count = 0
+    for n in range(1, min(floors, 6)):
+        i = rng.randrange(2) if len(bays) > 3 else 0
+        while i < len(bays):
+            group = bays[i:i + (2 if bays[0][1] - bays[0][0] < 3.4 else 1)]; i += len(group)
+            if rng.random() > share - n * .06: continue
+            a, b = group[0][0], group[-1][1]; name = names[count % len(names)]; tone = rng.choice(TINTS); count += 1
+            if b - a > 1.6: size = min(.78, (b - a - .3) / len(name) / .62 / .95); sign(k, f, (a + b) / 2, z + n * tall + .02, name, tone, 'maroon-dark' if tone in ('cloth-c', 'art-c') else 'glow-white', size, b - a, out)
