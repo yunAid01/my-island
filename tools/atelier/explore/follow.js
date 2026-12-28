@@ -24,7 +24,7 @@ export function wander(at, dx, dz, floor, solid, sea) {
   return at;
 }
 
-export function follow({ camera, canvas, floor, solid, sea, party, push }) {
+export function follow({ camera, canvas, floor, solid, sea, party, push, act }) {
   const at = { x: 0, y: 0, z: 0 }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), way = new THREE.Vector3(), head = new THREE.Vector3(), look = { yaw: HOME_YAW, pitch: 0 };
   const seen = { eye: new THREE.Vector3(), aim: new THREE.Vector3() }; let cheer = 0, last = 0, goal = null, taken = false, active = false, yaw = 0, reach = 14, shown = 0, wave = 0, drag = null, mate = null;
   canvas.addEventListener('pointerdown', (e) => { if (active && !drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
@@ -43,7 +43,7 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
   }
   const clear = (x, z) => { const y = floor.height(x, z, at.y + 1.4); return y !== undefined && y > at.y - 1.6 && y > sea - 0.1; };
   const below = (x, z) => floor.height(x, z, at.y + 1.4) ?? at.y;
-  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, clear, floor: below, doing: cheer > t ? { cheer: Math.min(1, (cheer - t) * 3) } : self.doing });
+  const draw = (t, dt, moved) => party.walk({ t, dt, ...at, y: shown, yaw, moved, wave: t < wave, act: act?.(t), clear, floor: below, doing: cheer > t ? { cheer: Math.min(1, (cheer - t) * 3) } : self.doing });
   /** still: feet stay put. pace: a set speed. wheel(sx, sz, dt): something else moves you. shot(eye, aim): another view. doing: see Doing in party.ts. */
   const self = { still: false, boost: 1, pace: 0, wheel: null, shot: null, doing: null, reach: undefined, face(a) { yaw = a; }, cheer(s) { cheer = last + s; },
     at, look, get yaw() { return yaw; }, get active() { return active; },
@@ -57,9 +57,10 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
       const [side] = [line + 1.25, line - 1.25].sort((a, b) => room(b) - room(a)); mate = { at: who, side }; yaw = line;
     },
     stop() { mate = null; active = false; drag = null; cut.cutSize.value = 0; },
+    facing(way) { yaw = way; },
     greet(t) { wave = t + 2.2; },
     step(dt, t) {
-      const [sx, sz, fast] = push(), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0; last = t;
+      const [sx, sz, fast] = push(dt), hard = Math.min(1, Math.hypot(sx, sz)); let moved = 0; last = t;
       if (self.wheel) { const p = self.wheel(sx, sz, dt); moved = Math.hypot(p.x - at.x, p.z - at.z); at.x = p.x; at.y = shown = p.y; at.z = p.z; yaw = p.yaw; if (!drag && moved > 0.01) look.yaw += turn(look.yaw, yaw + Math.PI) * (1 - Math.exp(-dt * 2.4)); }
       else if (hard > 0.08 && !self.still) {
         const c = Math.cos(look.yaw), s = Math.sin(look.yaw), n = Math.hypot(sx, sz), pace = (self.pace || (fast ? RUN : WALK) * self.boost) * hard * dt, gx = (sx * c + sz * s) / n * pace, gz = (-sx * s + sz * c) / n * pace;
