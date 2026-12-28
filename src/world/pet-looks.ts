@@ -1,6 +1,6 @@
 import type {BoksulLook} from './boksul.ts'
 import type {PetJewels} from './pet-shop.ts'
-import {dressedPets,petClothesKinds,petGemKinds,petTrailKinds,type PetRack} from './new-town-save.js'
+import {dressedPets,isPetSet,petTrailKinds,type PetRack} from './new-town-save.js'
 
 // The three white pups use the same model but have independent wardrobes.
 // Each player's YongYong uses that player's own outfit and walking trail.
@@ -32,7 +32,7 @@ export function validOutfits(data:unknown,role:number):data is PetOutfits{
 export const shopLook=(look:string)=>look.startsWith('shop-')?Number(look.slice(5)):undefined
 export function validPetWear(data:unknown,role:number):data is PetWear{
  return !!data&&typeof data==='object'&&Object.getPrototypeOf(data)===Object.prototype&&
-  Object.entries(data).every(([id,n])=>caresFor(role,id)&&Number.isInteger(n)&&n>=0&&n<petClothesKinds+petGemKinds)
+  Object.entries(data).every(([id,n])=>caresFor(role,id)&&isPetSet(n))
 }
 export const emptyRack=():PetRack=>({owned:[],trails:[],wearing:{},trail:-1})
 export const rackOf=(s:{petRack?:PetRack}):PetRack=>s.petRack??emptyRack()
@@ -43,7 +43,7 @@ export function wearPetClothes(s:{petRack?:PetRack},id:string,n?:number){
  s.petRack=rack;return true
 }
 export const validPetTrail=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<petTrailKinds
-export const validSiruSet=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<petClothesKinds+petGemKinds
+export const validSiruSet=(n:unknown):n is number=>isPetSet(n)
 export const siruLook=(n:number|undefined):WornLook=>n===undefined?'base':`shop-${n}`
 export function outfitFor(state:PetState,id:PetId):WornLook{
  const n=state.companionWear?.[id]

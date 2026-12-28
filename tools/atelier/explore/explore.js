@@ -12,7 +12,7 @@ import { owner } from '../dankook/viewer/placement.js';
 
 const SOFT = /^(foliage|leaf|bloom|rose|flower|grass|tuft)/, REACH = 34;
 
-export function explorer({ scene, camera, canvas, floor, solid, sea, places, stop, first, traffic }) {
+export function explorer({ scene, camera, canvas, floor, solid, sea, places, stop, first, traffic, tune }) {
   const crew = guests(scene); if (!crew) return { ...first, stop() {}, focus: () => camera.position };
   if (stop?.floor) { floor = [...floor, ...stop.floor]; solid = [...solid, ...stop.solid]; }
   scene.updateMatrixWorld(true);
@@ -27,7 +27,7 @@ export function explorer({ scene, camera, canvas, floor, solid, sea, places, sto
   const push = () => [on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.x, on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp') + stick.y, on('ShiftLeft', 'ShiftRight') || run.ariaPressed === 'true'];
   const me = follow({ camera, canvas, floor: ground, solid: walls, sea, party: crew, push }), seen = new Set(), spots = places.map((p) => ({ name: p[0], x: (p[3] || p[2])[0], z: -(p[3] || p[2])[1] })).slice(1);
   const people = company({ scene, list: crew.people, floor: ground, solid: walls, sea }), chat = chatter(box, people, me.meet);
-  const life = crew.life && liven({ scene, camera, box, ground, walls, sea, me, people, crew, chat, traffic, tune: stop?.tune });
+  const life = crew.life && liven({ scene, camera, box, ground, walls, sea, me, people, crew, chat, traffic, tune });
   let clock = 0, ran = -1, hush = 0, still = 0, walked = 0;
   const say = (big, small) => { found.innerHTML = `${big}<small>${small}</small>`; found.classList.add('on'); hush = clock + 3.2; };
   addEventListener('keydown', (e) => { if (ran >= 0) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); $('.skip').click(); } return; } if (!me.active) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); keys.add(e.code); if (e.repeat || life?.key(e.code)) return; if (e.code === 'Space') me.greet(clock); if (e.code === 'KeyE') chat.next(); if (e.code === 'KeyF' && !$('[data-ride]').hidden) crew.home(); });

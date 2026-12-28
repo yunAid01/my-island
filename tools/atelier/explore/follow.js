@@ -39,7 +39,7 @@ export function follow({ camera, canvas, floor, solid, sea, party, push }) {
     reach = hard || free < reach ? free : reach + (free - reach) * (1 - Math.exp(-dt * 2.2)); eye.copy(aim).addScaledVector(way, reach);
     const low = floor.height(eye.x, eye.z, eye.y + 3); if (low !== undefined) eye.y = Math.max(eye.y, low + 0.5);
     if (self.shot && self.shot((goal ??= { eye: new THREE.Vector3(), aim: new THREE.Vector3() }).eye, goal.aim)) { if (!taken) { taken = true; seen.eye.copy(eye); seen.aim.copy(aim); } const e = hard || self.cutTo ? 1 : 1 - Math.exp(-dt * 5); seen.eye.lerp(goal.eye, e); seen.aim.lerp(goal.aim, e); eye.copy(seen.eye); aim.copy(seen.aim); } else taken = false;
-    camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.2, at.z); cut.cutSize.value = 1.95;
+    camera.position.copy(eye); camera.lookAt(aim); cut.cutEye.value.copy(eye); cut.cutWho.value.set(at.x, at.y + 1.2, at.z); cut.cutSize.value = self.wheel ? 0 : 1.95;
   }
   const clear = (x, z) => { const y = floor.height(x, z, at.y + 1.4); return y !== undefined && y > at.y - 1.6 && y > sea - 0.1; };
   const below = (x, z) => floor.height(x, z, at.y + 1.4) ?? at.y;

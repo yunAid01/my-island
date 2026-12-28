@@ -71,8 +71,8 @@ const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsy
 const facts = model.userData, water = sea(scene, heavens, facts), traffic = movers(scene, JSON.parse(facts.routes), parts, JSON.parse(facts.pads).map(v3));
 const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) });
 let start = Date.now();
-const stop = trip?.party && cityStop({ traffic, tune(s) { start = Date.now() - s * 1000; } });
-const walk = explorer({ scene, camera, canvas: renderer.domElement, floor, solid, sea: 0, places: PLACES, stop, first: walker(camera, renderer.domElement, floor, solid) });
+const tune = (s) => { start = Date.now() - s * 1000; }, stop = trip?.party && cityStop({ traffic, tune });
+const walk = explorer({ scene, camera, canvas: renderer.domElement, floor, solid, sea: 0, places: PLACES, stop, traffic, tune, first: walker(camera, renderer.domElement, floor, solid) });
 let walking = false, here = PLACES[0];
 function mode(on, arrive) {
   walking = on; orbit.enabled = !on; document.body.classList.toggle('walking', on); $('walk').textContent = on ? '하늘에서 보기' : '걸어보기';
