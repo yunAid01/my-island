@@ -15,7 +15,7 @@ from town import AVENUES, CITY, VILLAGE, flat, parts, runs
 
 SQUARE = box(9, -46, 100, -7)                       # station square, kept clear in the middle: arrival spot
 WALK = CITY + .17
-LOTS = [(-191, -292, -141, -214), (-283, 214, -256, 344), (392, -533, 498, -462), (-94, 505, -46, 538), (-330 + 14, -470, -262, -372), (150, -12, 214, 6)]
+LOTS = [(-191, -292, -141, -214), (-283, 214, -256, 344), (392, -548, 498, -510), (-94, 505, -46, 538), (-330 + 14, -470, -262, -372), (150, -12, 214, 6)]
 
 
 def sources(): return {**{f'car{i}': gear.car(m).bake(f'mover-car-{i}') for i, m in enumerate(('car-white', 'car-dark', 'cloth-b', 'steel', 'cloth-a', 'cloth-c'))}, 'pod': gear.pod().bake('mover-pod'), 'drone': gear.drone().bake('mover-drone'), 'lamp': gear.lamp().bake('lamp-road'), 'glim': gear.garden_lamp().bake('lamp-garden'), 'bench': gear.bench().bake('road-bench'), 'stop': gear.shelter().bake('road-shelter')}

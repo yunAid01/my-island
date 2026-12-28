@@ -56,7 +56,7 @@ const isles:Record<IsleId,readonly Local[]>={
   local('garden','정원사 로로',56,-96,'observe','여기 꽃들은 하천 물소리를 듣고 자라.|물은 꼭 낮에 줘야 하고.',5),
   local('seaside','등대지기 해미',-450,-34,'observe','저기 수평선에 콩알만 한 게 꾸익섬이에요.|맑은 날엔 손도 흔들어 줘요.',3),
   local('archive','기록관장 부엉',-180,94,'observe','부엉… 섬들이 다 붙어 있던 시절 이야기를 아니?|천천히 들려주마.',2),
-  local('barber','이발사 싹둑',500,-446,'observe','언덕마을에 온 김에 앞머리 다듬고 갈래요?|싹둑, 금방 끝나요!',3)
+  local('barber','이발사 싹둑',858,-566,'observe','언덕마을에 온 김에 앞머리 다듬고 갈래요?|싹둑, 금방 끝나요!',3)
  ]
 }
 const played=['jiwon','yejin','hyoseon','hyerin'] as const

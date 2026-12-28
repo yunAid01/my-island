@@ -43,13 +43,13 @@ def windows(some, note=None, close=False):
                     if 'stone-dark' not in own.materials: own.materials.append(material('stone-dark'))
                     own.polygons[p.index].material_index = own.materials.find('stone-dark'); shut += 1; continue
                 note('window behind a wall', (name, tuple(round(x) for x in c), hidden))
-            side = Vector((-n.y, n.x, 0)).normalized(); us = [v.dot(side) for v in vs]; zs = [v.z for v in vs]; planes[round(n.x, 1), round(n.y, 1), round(c.dot(n) * 4)].append((min(us), max(us), min(zs), max(zs), c))
+            side = Vector((-n.y, n.x, 0)).normalized(); us = [(v - s.lo).dot(side) for v in vs]; zs = [v.z for v in vs]; planes[round(n.x, 1), round(n.y, 1), round(c.dot(n) * 4)].append((min(us), max(us), min(zs), max(zs), c))
         for group in planes.values():
             group.sort(key=lambda a: a[0])
             for i, a in enumerate(group):
                 for b in group[i + 1:]:
                     if b[0] > a[1] - .15: break
-                    if note and min(a[3], b[3]) - max(a[2], b[2]) > .15: note('windows overlap', (name, tuple(round(x) for x in a[4])))
+                    if note and (a[4] - b[4]).length < (a[1] - a[0] + a[3] - a[2] + b[1] - b[0] + b[3] - b[2]) / 2 and min(a[3], b[3]) - max(a[2], b[2]) > .15: note('windows overlap', (name, tuple(round(x) for x in a[4])))
     return shut
 
 

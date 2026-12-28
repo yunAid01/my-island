@@ -23,7 +23,7 @@ def outline(word, smooth):
 def glyphs(word, size, depth):
     """Faces of a raised word lying in its own plane, front and edges only; each word is built once."""
     out = []
-    for g in outline(word, SMOOTH if size > 1 else SMOOTH * 1.8):
+    for g in outline(word, SMOOTH if size > 1 else SMOOTH * (1.8 if size > .7 else 3)):
         g = g if g.exterior.is_ccw else Polygon(g.exterior.coords[::-1], [r.coords for r in g.interiors]); rings = [list(g.exterior.coords[:-1])] + [list(r.coords[:-1] if not r.is_ccw else r.coords[:0:-1]) for r in g.interiors]; pts = [p for r in rings for p in r]
         for t in tessellate_polygon([[(*p, 0) for p in r] for r in rings]):
             a, b, c = (pts[i] for i in t); turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])

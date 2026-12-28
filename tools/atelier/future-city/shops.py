@@ -35,7 +35,7 @@ def office(k, o, b, rng, i, town, ground):
     band(k, r, z - .1, .45, .4, 'granite'); sides = trade(k, r, tall, n, town, ground, i, 3, .75)
     for f, d in sides[:3]: trades.storey_signs(k, f, Z, n, tall, rng, 'office' if f.long >= 17 else 'small')
     for f, d in sides[:2]:                             # clinic and school names climb one corner of the block
-        if d > 1: [fronts.blade(k, f, .5, Z + tall * (2.2 + j * 1.7), w, m) for j, (w, m) in enumerate((('배움터', 'art-a'), ('치과', 'awning-green'), ('요가', 'art-b')))]
+        if d > 1: [fronts.blade(k, f, .5, Z + tall * (2.2 + j * 1.7), w, m) for j, (w, m) in enumerate((('배움터', 'art-a'), ('치과', 'awning-green'), ('요가', 'art-b'))) if tall * (2.4 + j * 1.7) + len(w) * .54 < z - Z]
     c = o.representative_point(); plant(k, Frame((c.x - 5, c.y), (c.x + 5, c.y)), 5, 0, z, 9, 6, 3.6, skin)
     x, y, long, deep, t = rect(o); f = Frame((x - long / 2 * math.cos(t), y - long / 2 * math.sin(t)), (x + long / 2 * math.cos(t), y + long / 2 * math.sin(t)))
     if i % 2: canopy(k, f, 3, 3 + long * .3, -deep * .3, deep * .3, z + .1, 2.4)
@@ -50,7 +50,7 @@ def low(k, o, b, rng, i, town, ground):
         if square >= .9 and n == 1: pitched(k, o, z, min(3.2, 1.2 + rect(o)[3] * .08), rng.choice(('roof-blue', 'teal-roof', 'roof-red', 'roof-metal')), .5, False, o.area > 250)
         elif o.area > 160: k.cap(offset(r, -.6), z + .07, rng.choice(('teal-roof', 'lawn', 'solar')))
         return
-    n = 2 if o.area < 160 else 3 if o.area < 700 else 4; z, r = mass(k, o, None, Z, ['shop'] + ['pane'] * (n - 1), skin, 3.7, roof=square < .92 or o.area > 320); sides = trade(k, r, 3.7, n, town, ground, i); [trades.storey_signs(k, f, Z, n, 3.7, rng, 'pane', .16, .6) for f, _ in sides[:2]]; band(k, r, z - .25, .22, .16, 'cream')
+    n = 2 if o.area < 160 and not (b.get('east') and x > 1340) else 3 if o.area < 700 else 4; z, r = mass(k, o, None, Z, ['shop'] + ['pane'] * (n - 1), skin, 3.7, roof=square < .92 or o.area > 320); sides = trade(k, r, 3.7, n, town, ground, i); [trades.storey_signs(k, f, Z, n, 3.7, rng, 'pane', .16, .6) for f, _ in sides[:2]]; band(k, r, z - .25, .22, .16, 'cream')
     if square >= .92 and o.area <= 320: pitched(k, o, z, 2.4, rng.choice(('tile-brown', 'tile-slate', 'roof-metal')), .6, True, True)
     elif o.area > 200: garden(k, r, z, i)
 
@@ -81,6 +81,6 @@ def fill_in(town, cafe):
         elif i == 136: crescent(k, o, town, ground); name = '하얀 초승달집'
         elif i == 98: _, r = mass(k, o, None, Z, ['shop', 'ribbon', 'office', 'blank'], 'grey-panel', 4.4, top='teal-roof'); k.cap(offset(ring_of(o), -.6), Z + 17.75, 'teal-roof'); trade(k, r, 4.4, 4, town, ground, 98, 3); name = '초록지붕 상가'
         elif i == 19: mass(k, o, None, Z, ['blank', 'slits'], 'grey-panel', 5.0); name = '변전소'
-        elif (b['floors'] or 0) in (9, 10): office(k, o, b, rng, i, town, ground); name = '카페거리 뒤 상가'
+        elif (b['floors'] or 0) in (9, 10) or b.get('east') and b['high'] == 20.5: office(k, o, b, rng, i, town, ground); name = '카페거리 뒤 상가'
         else: low(k, o, b, rng, i, town, ground)
         k.bake(f'bldg-{i:03d}-{name}')

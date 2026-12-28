@@ -15,11 +15,11 @@ SHOPS = ('하늘 빵집', '달빛 약국', '별 책방', '초록 분식', '구�
 TINTS = ('art-a', 'art-b', 'art-c', 'awning-red', 'awning-green', 'cloth-c', 'maroon', 'letters')
 
 
-CELLS, CELL = {}, 80
+CELLS, CELL = {}, 125
 
 
 def trim(draw):
-    """Small street pieces of all buildings in one 80 m square share a mesh: fewer draw calls, and the viewer drops far squares. Models placed many times keep theirs."""
+    """Small street pieces of all buildings in one 125 m square share a mesh: fewer draw calls, and the viewer drops far squares. Models placed many times keep theirs."""
     @wraps(draw)
     def inner(k, f, *a, **b):
         if facade.GROUND is not None and k not in CELLS.values(): x, y = f.at(f.long / 2, 0); k = CELLS.setdefault((math.floor(x / CELL), math.floor(y / CELL)), Kit())

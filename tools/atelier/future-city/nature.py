@@ -64,13 +64,17 @@ def nature(town, land, put, taken):
 
     def plant(kind, x, y, size, sink=0):
         z = land.at(x, y); steep = max(abs(land.at(x + 1.5, y) - z), abs(land.at(x, y + 1.5) - z)); put(src[kind], x, y, z - sink - steep * .25, rng.uniform(0, 6.28), size); count[kind] = count.get(kind, 0) + 1
+    tunnel = LineString([(1206, 122), (1240, 56)]).buffer(17)          # cars come out here
     gap = 6.4                                              # closed canopy on the hills
     for i in range(int((x1 - x0) / gap)):
         for j in range(int((y1 - y0) / gap)):
             x, y = x0 + (i + rng.random() * .8) * gap, y0 + (j + rng.random() * .8) * gap; p = Point(x, y)
             if not isle.contains(p) or block.contains(p): continue
             z = land.at(x, y)
-            if z > CITY + 2 and town.hills.contains(p): plant(rng.choice(('wood', 'wood', 'wooddeep', 'wooddeep', 'woodgold', 'woodpine')), x, y, rng.uniform(1.0, 1.45)); continue
+            if tunnel.contains(p): continue
+            if z > CITY + 2 and town.hills.contains(p):
+                if x > 900 and (i + 2 * j) % 6 == 0: continue          # the large ridge gets by with fewer trees
+                plant(rng.choice(('wood', 'wood', 'wooddeep', 'wooddeep', 'woodgold', 'woodpine')), x, y, rng.uniform(1.0, 1.45)); continue
             if walk.contains(p) or z < 1.6: continue
             r = rng.random()
             if z < CITY - .4:                              # banks: grasses, stones, a willow-green tree now and then
@@ -101,6 +105,8 @@ def avenue_trees(town, land, put, src, free):
                     if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.78, .9)); n += 1
     for lane in town.lanes:
         if lane['width'] < 6.9 or lane['line'].length < 30: continue
-        for x, y, _ in props.avenue(lane['line'], lane['width'] / 2 + 2.1, 13, 9):
-            if clear.contains(Point(x, y)): put(src['deep'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.62, .8)); n += 1
+        main = lane['kind'] == 'tertiary' and town.east.intersects(lane['line'])               # 죽전로 on the way of bus 24: big trees on both sides
+        for s in (1, -1) if main else (1,):
+            for x, y, _ in props.avenue(lane['line'], s * (lane['width'] / 2 + (2.5 if main else 2.1)), 9 if main else 13, 9):
+                if clear.contains(Point(x, y)): put(src['oak' if main else 'deep'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.8, .95) if main else rng.uniform(.62, .8)); n += 1
     return n

@@ -45,7 +45,7 @@ homes = [b for b in town.buildings if b['home'] and b['floors'] and b['floors'] 
 gaps = []
 for b in town.buildings:                                      # built outline against the mapped one: centre and long side
     x, y, long, deep, t = rect(Polygon(b['ring'])); o = min(high.values(), key=lambda o: (o.location.x - x) ** 2 + (o.location.y - y) ** 2)
-    if (o.location.x - x) ** 2 + (o.location.y - y) ** 2 < .04 and b['high'] and b['floors'] > 9: wall = [v.co.z for v in o.data.vertices]; gaps.append(max(wall) - b['high'])
+    if (o.location.x - x) ** 2 + (o.location.y - y) ** 2 < .04 and b['high'] and b['floors'] > 9: wall = [v.co.z for v in o.data.vertices]; gaps.append(max(wall) * o.scale.z - b['high'])
 test('apartment top above mapped height (roof rooms)', gaps, 1.5, 6.5); test('green tower', [max(v.co.z for v in bpy.data.objects['bldg-021-초록타워 전망대'].data.vertices) - 6.67], 105, 118)
 for i, name in ((34, '꾸익 백화점'), (29, '꾸익 백화점 서관과 주차장')): o = bpy.data.objects[f'bldg-{i:03d}-{name}']; test(f'{name}: height minus mapped', [max(v.co.z for v in o.data.vertices) - 6.67 - town.buildings[i]['high']], -1.5, 9)
 for r in rows: print('{:46s} {:>16s}  allowed {:>14s}  n={:<5d} {}'.format(*r))

@@ -13,17 +13,17 @@ from mass import Frame
 from shapes import Kit
 from roofs import pitched
 from skins import beam
-from town import CITY, CLIMB, DEEP_STEP, RISE, VILLAGE
+from town import CITY, CLIMB, DEEP_STEP, RISE, UP, VILLAGE
 
 LEVELS = 5
 level = lambda i: CITY + RISE * (i + 1)                        # terrace i counts from the west
 road = lambda x: CITY + float(np.interp(x, [p[0] for p in CLIMB], [p[2] for p in CLIMB]))
-BANDS = ((-431, -322), (-606, -456))                            # north and south of the climbing road
+BANDS = ((-547, -438), (-722, -572))                            # north and south of the climbing road
 
 
 def edge_of(i):
     """The grid cell in which the ground climbs from terrace i-1 to i: the wall covers exactly this cell."""
-    b = 512 + DEEP_STEP * i; low = X0 + STEP * math.floor((b - X0 - 1e-6) / STEP); return low, low + STEP
+    b = 876 + DEEP_STEP * i; low = X0 + STEP * math.floor((b - X0 - 1e-6) / STEP); return low, low + STEP
 
 
 def terrace(k, r, z, wall):
@@ -79,7 +79,7 @@ def village(town, land, put, src):
     for i in range(LEVELS):
         z, low = level(i), edge_of(i + 1)[0]; west = edge_of(i)[1]; x0, x1 = low - 6.4, low - 1.2
         for n, (a, b) in enumerate(BANDS):
-            near, far = (a, b) if n == 0 else (b, a); s = 1 if n == 0 else -1; y0 = -443 + s * 4.6; join = -443 + s * 13; xm = (x0 + x1) / 2
+            near, far = (a, b) if n == 0 else (b, a); s = 1 if n == 0 else -1; y0 = UP + s * 4.6; join = UP + s * 13; xm = (x0 + x1) / 2
             p = [(x0, y0, road(x0) + .06), (x1, y0, road(x1) + .06), (x1, join, z + .06), (x0, join, z + .06)]; p = p if s > 0 else p[::-1]; lane.face(p, 'asphalt'); lane.walls([(x0, min(y0, join)), (x1, min(y0, join)), (x1, max(y0, join)), (x0, max(y0, join))], z - 2.4, min(road(x0), z) + .05, 'concrete')
             strip = [(x0, min(join, far)), (x1, min(join, far)), (x1, max(join, far)), (x0, max(join, far))]; lane.prism(strip, z - 1, z + .06, 'kerb', 'asphalt'); lane.prism([(x0 - 1.6, strip[0][1]), (x0, strip[0][1]), (x0, strip[2][1]), (x0 - 1.6, strip[2][1])], z - 1, z + .2, 'kerb', 'paving')
             kind = (i * 2 + n * 3) % 7; wide = TYPES[kind][1]; deep = TYPES[kind][2]; count = int((abs(far - near) - 6) // (wide + 3.2)); mid = (west + 1.2 + x0 - 2.6) / 2
@@ -89,14 +89,14 @@ def village(town, land, put, src):
                 if j % 2: put(src['shrub'], x0 - 2.6, y + wide / 2 + .4, z, rng.uniform(0, 6), .62)
                 if j % 3 == 1: put(src['oak'], x - deep / 2 - 1.2, y + wide / 2 + 1.4, z, rng.uniform(0, 6), .62)
         if i:                                                   # retaining wall with a planted ledge between two levels
-            for a, b in ((-432, -314), (-610, -454)):
+            for a, b in ((-548, -430), (-726, -570)):
                 x, y = edge_of(i); k.box((x + y) / 2, (a + b) / 2, level(i - 1) - 1.2, y - x + .5, b - a, RISE + 1.26, 'brick-tan'); k.box((x + y) / 2, (a + b) / 2, level(i) + .06, y - x + .5, b - a, .16, 'lawn'); k.box(x - .05, (a + b) / 2, level(i) + .06, .45, b - a, .2, 'pearl')
                 for q in np.arange(a + 3, b - 2, 7.5): put(src['shrub'], (x + y) / 2 + .3, q, level(i) + .2, rng.uniform(0, 6), rng.uniform(.55, .8))
                 beam(k, (x + .1, a, level(i) + 1.3), (x + .1, b, level(i) + 1.3), .06, .06, 'pearl')
                 for q in np.arange(a, b + .1, 2.4): k.box(x + .1, min(q, b), level(i) + .2, .06, .06, 1.1, 'pearl')
-    spots = unary_union([Point(p).buffer(8.4) for p in homes] + [box(edge_of(i + 1)[0] - 9.5, -612, edge_of(i + 1)[1] + 1, -312) for i in range(LEVELS)] + [box(500, -451, 690, -435)]); inside = VILLAGE.buffer(-3)
-    for a in np.arange(514, 678, 4.6):                       # gardens between the houses
-        for b in np.arange(-622, -300, 4.6):
+    spots = unary_union([Point(p).buffer(8.4) for p in homes] + [box(edge_of(i + 1)[0] - 9.5, -728, edge_of(i + 1)[1] + 1, -428) for i in range(LEVELS)] + [box(864, UP - 8, 1054, UP + 8)]); inside = VILLAGE.buffer(-3)
+    for a in np.arange(878, 1042, 4.6):                       # gardens between the houses
+        for b in np.arange(-738, -416, 4.6):
             x, y = a + rng.uniform(-1.6, 1.6), b + rng.uniform(-1.6, 1.6); p = Point(x, y)
             if inside.contains(p) and not spots.contains(p) and rng.random() < .62: put(src[rng.choice(('shrub', 'shrub', 'oak', 'deep', 'maple', 'pine', 'flower', 'ginkgo'))], x, y, land.at(x, y) - .05, rng.uniform(0, 6), rng.uniform(.6, .85))
     k.bake('island-village-walls'); lane.bake('island-village-lanes'); return homes

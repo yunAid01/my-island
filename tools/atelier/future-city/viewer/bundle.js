@@ -1,7 +1,8 @@
-// Fewer draw calls: standing things that share a material and a 100 m square are drawn as one mesh. The originals stay, unseen, for footing and names.
+// Fewer draw calls: standing things that share a material and a square of the map (larger on phones) are drawn as one mesh. The originals stay, unseen, for footing and names.
 import * as THREE from 'three';
+import { light } from '../../dankook/viewer/cargo.js';
 
-const CELL = 100, FULL = 32767;
+const CELL = light ? 160 : 100, FULL = 32767;
 
 function join(list) {
   const box = new THREE.Box3(), p = new THREE.Vector3(), turn = new THREE.Matrix3(), first = list[0].geometry.attributes; let corners = 0, edges = 0;

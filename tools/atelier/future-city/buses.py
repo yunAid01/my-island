@@ -3,7 +3,7 @@ import math
 import numpy as np
 from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
-from town import AVENUES, CITY
+from town import AVENUES, CITY, END
 
 LIFT, PULL, SLOW, CRUISE = .045, 1.1, 5.0, 12.5    # above the asphalt, metres per second squared, speed through a corner and on the straight
 STAND, PERIOD = 8, 360                                   # every line repeats after six minutes, so the gaps between buses stay the same all day
@@ -17,11 +17,13 @@ HOTEL = [(276.7, 156.4), (287.4, 139.4), (295.5, 116.5), (296.5, 102.9), (293.9,
 HILL = [(305.4, -108), (303.8, -242.6), (308.8, -263.7), (318.4, -281.2), (346.1, -313.5), (371.5, -346.6), (373.1, -371.7), (371.1, -398.6), (374.1, -442.2)]
 EAST = [([(91, -441), (94, -353), (101, -230), (114, -120), (122, -62), (124.4, -47.6)], MAIN), (BACK[:3] + [(143.6, 185)], SIDE), ([(110, 169.5), (172, 191), (226, 199), (262, 192), (280, 174)], WIDE), (HOTEL, STREET), ([(254.1, 13), (258.1, 2.1), (296, -73)], STREET), (arc(303, -91, 11.8, 148, 262), 0), (HILL, STREET), ([(374, -442.2), (228.3, -441.2), (103, -440.7)], STREET)]
 WEST = [([(-154.8, 70.5), (-40, 116), (24, 136), (80, 157), (113, 169)], WIDE), ([(113.6, 160), (114, 100), (112, -20), (112.3, -30)], SIDE), ([(124.4, -47.6), (122, -62), (114, -120)], MAIN), (RIVER, LANE), ([(-129.3, -121.3), (-129.5, -55.4), (-128.3, -42.6), (-130.9, -17.2), (-150.1, 44.7), (-154.8, 56.9)], STREET)]
-ROUND = [([(500, -71), *POEUN[::-1][:-1], (-436, -47)], WIDE), (arc(-446, -50, 14.6, 88, 310), 0), ([(-436, -47), *POEUN[1:], (500, -71)], WIDE)]
+AWAY = [(374.1, -442.2), (505, -443.9), (714, -444.2), (781.3, -444.4), (837.4, -410.8), (953, -296.3), (1110.5, -221.2), (1308.6, -119.6), (1330.7, -108.4), (1429.2, -58.1), (1495.4, -31.4)]          # Jukjeon-ro to the high school
+SCHOOL = [*EAST[:-1], (AWAY, STREET), (arc(*END, 13.4, 244, 520), 0), (AWAY[::-1], STREET), EAST[-1]]
 FRONT, PLAZA, OVER = '죽전역', '죽전역 중앙 광장', '죽전역 광장 건너편'
 # route: (number, paint, ink, direction, stretches, closed, buses, first one after this share of the period, stops (name, near point))
 LINES = {
-    'bus-24': ('24', 'train-yellow', 'frame', '단국대', ROUND, False, 3, 0.7111, [('푸른 공원', (314, 154)), ('죽전역 건너편', (20, 148)), ('바다 전망길', (-330, 0)), ('서쪽 백화점', (-120, 72)), (FRONT, (0, 114)), ('아이스링크', (200, 183))]),
+    'bus-24': ('24', 'train-yellow', 'frame', '단국대', SCHOOL, True, 4, 0.0333, [('죽전역', (127, -119)), ('보정동 행정복지센터', (450, -447)), ('중앙공원', (770, -447)), ('꽃메마을 3단지', (928, -324)), ('꽃메마을 2단지', (1130, -214)), ('대지고등학교', (1374, -90)),
+        ('대지고등학교 건너편', (1366, -87)), ('꽃메마을 1단지', (1190, -177)), ('꽃메마을 2단지 건너편', (1040, -252)), ('꽃메마을 3단지 건너편', (905, -340)), ('중앙공원 건너편', (745, -441)), ('보정동 행정복지센터 건너편', (440, -440)), ('보정동 카페거리', (190, -438))]),
     'bus-40': ('40', 'train-yellow', 'frame', '도담마을', EAST, True, 2, 0.9944, [(OVER, (127, -119)), ('아이스링크', (200, 183)), ('언덕 공원', (302, -170)), ('보정동 카페거리', (325, -439)), ('남쪽 시장', (109, -307))]),
     'bus-720-s': ('720-3', 'awning-green', 'pearl', '단국대', SOUTH, False, 2, 0.1833, [('북쪽 아파트', (114, 470)), (PLAZA, (109, -66)), ('보정동 카페거리 입구', (80, -381))]),
     'bus-720-n': ('720-3', 'awning-green', 'pearl', '새봄초', NORTH, False, 2, 0.2444, [('보정동 카페거리 입구', (107, -470)), (OVER, (127, -119)), ('북쪽 아파트', (140, 470))]),
@@ -67,7 +69,7 @@ def routes():
         g, slow = join(stretches, closed); halts = [dict(name=title, line=line, s=g.project(Point(at))) for title, at in stops]
         r = dict(line=[[round(x, 2), round(y, 2), CITY + LIFT] for x, y in g.coords], v=CRUISE, a=PULL, kind='bus', number=line, paint=paint, ink=ink, place=place, n=n, first=first, period=PERIOD, loop=closed, slow=slow, stop=sorted([round(h['s'], 1), STAND] for h in halts))
         for h in halts: q = g.interpolate(h.pop('s')); h['at'] = [round(q.x, 1), round(q.y, 1)]
-        busy = clock(r)[-1]; r['period'] = PERIOD / 2 if closed and busy < PERIOD / 2 else PERIOD; spare = r['period'] - busy; assert spare > 0, (name, 'cannot keep the timetable', spare)
+        busy = clock(r)[-1]; r['period'] = next((PERIOD * f for f in (.5, 1, 1.5, 2) if busy < PERIOD * f), 0) if closed else PERIOD; spare = r['period'] - busy; assert spare > 0, (name, 'cannot keep the timetable', spare)
         for s in r['stop']: s[1] = round(float(STAND + (spare / len(halts) if closed else 4)), 2)
         r['halts'] = halts; out[name] = r
     return out

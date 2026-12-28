@@ -2,9 +2,10 @@
 
 pip install pyarrow shapely numpy pillow
 python3 tools/atelier/future-city/extract.py        # caches downloads in .local-only/fc-geo
+python3 tools/atelier/future-city/extract.py east   # the ground along bus 24 up to the high school -> east.json
 Sources: Overture Maps 2026-12-16.0 (OpenStreetMap, ODbL) and AWS Terrain Tiles. Shop and brand names are not kept.
 """
-import io, json, math, os, urllib.request
+import io, json, math, os, sys, urllib.request
 from pathlib import Path
 import numpy as np
 import shapely
@@ -15,7 +16,7 @@ from shapely.geometry import LineString, Polygon, mapping, shape
 HERE = Path(__file__).resolve().parent
 GEO = HERE.parents[2] / '.local-only/fc-geo'
 RELEASE = 'overturemaps-us-west-2/release/2026-12-16.0'
-BOX = (127.0985, 37.3135, 127.1185, 37.3345)
+BOX = (127.0985, 37.3095, 127.1325, 37.3345)
 LAT0, LON0 = 37.3245, 127.1075                       # Jukjeon Station
 KY, KX = 111320 * .9972, 111320 * math.cos(math.radians(LAT0)) * 1.0011
 THEMES = {'building': 'buildings', 'segment': 'transportation', 'land_use': 'base', 'water': 'base', 'infrastructure': 'base'}
@@ -24,6 +25,9 @@ STEP = 20
 SHORE = [(-430, -330), (-432, -150), (-470, -110), (-482, -30), (-440, 20), (-428, 120), (-430, 560), (-425, 650), (-300, 690), (-100, 705), (80, 700), (180, 672), (290, 655), (350, 545),
          (400, 425), (432, 300), (448, 160), (470, 60), (545, 10), (565, -100), (548, -220), (590, -262), (735, -270), (800, -390), (798, -540), (720, -655), (560, -680), (440, -632), (380, -606), (260, -630), (130, -680), (60, -765),
          (-80, -775), (-160, -700), (-200, -640), (-290, -640), (-330, -700), (-420, -680), (-440, -560)]
+# Added later: both sides of Jukjeon-ro from the cafe street to the high school, with the wooded ridge south of it.
+EAST = [(505, -238), (560, -238), (585, -112), (700, -112), (800, -108), (880, -84), (955, -48), (1066, 24), (1112, 60), (1092, 120), (1096, 190), (1150, 250), (1262, 240), (1300, 180), (1312, 124), (1400, 112), (1480, 74), (1548, 36), (1566, -50),
+        (1564, -140), (1545, -230), (1515, -290), (1530, -400), (1470, -540), (1340, -650), (1240, -760), (1100, -815), (950, -822), (870, -800), (800, -730), (700, -705), (505, -665)]
 
 
 def download(kind):
@@ -74,13 +78,27 @@ def flags(p, key):
     return sorted({v for rule in p.get(key) or [] for v in rule.get('values') or []})
 
 
+def outline(name, p, g):
+    return {'home': bool(name and name[:-1].isdigit() and name.endswith('동')), 'floors': p.get('num_floors'), 'high': p.get('height'), 'kind': p.get('class'), 'ring': ring(g.simplify(.4).exterior)[:-1]}
+
+
+def east():
+    zone, seen, buildings, ways = Polygon(EAST), [], [], []
+    for name, p, g in load('building'):
+        if g.geom_type != 'Polygon' or not zone.contains(g.centroid) or g.area < 45 or p.get('is_underground') or any(g.intersection(o).area > g.area * .4 for o in seen): continue
+        seen.append(g); buildings.append(outline(name, p, g))
+    for _, p, g in load('segment'):
+        for line in parts(g.intersection(zone)):
+            if p['subtype'] != 'rail' and line.geom_type == 'LineString' and line.length > 3: ways.append({'kind': p.get('class'), 'line': ring(line.simplify(.15)), 'flags': flags(p, 'road_flags'), 'level': max([r.get('value') or 0 for r in p.get('level_rules') or []] or [0])})
+    (HERE / 'east.json').write_text(json.dumps({'zone': EAST, 'buildings': buildings, 'ways': ways}, ensure_ascii=False, separators=(',', ':')) + '\n'); print(len(buildings), 'buildings', len(ways), 'ways')
+
+
 def main():
     isle, buildings, seen = Polygon(SHORE), [], []
     for name, p, g in load('building'):
         if g.geom_type != 'Polygon' or not isle.contains(g.centroid) or g.area < 45 or p.get('is_underground'): continue
         if any(g.intersection(o).area > g.area * .4 for o in seen): continue
-        seen.append(g); block = bool(name and name[:-1].isdigit() and name.endswith('동'))
-        buildings.append({'home': block, 'floors': p.get('num_floors'), 'high': p.get('height'), 'kind': p.get('class'), 'ring': ring(g.simplify(.4).exterior)[:-1]})
+        seen.append(g); buildings.append(outline(name, p, g))
     ways, rails = [], []
     for name, p, g in load('segment'):
         rail = p['subtype'] == 'rail'
@@ -100,4 +118,4 @@ def main():
     print(len(buildings), 'buildings', len(ways), 'ways', len(rails), 'rails', len(areas), 'areas', len(water), 'water', (HERE / 'city.json').stat().st_size, 'bytes')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': east() if 'east' in sys.argv else main()

@@ -50,15 +50,18 @@ def apartments(town, put):
     made, floors_of = {}, lambda b: b['floors'] or 5
     for b in town.buildings:
         s = Polygon(b['ring'])
-        if not (b['home'] or (b['floors'] or 0) in (10, 17, 18, 22) and s.area < 900) or len(b['ring']) > 20: continue
+        if not (b['home'] or (b['floors'] or 0) in (10, 17, 18, 22) and s.area < 900 or b.get('east') and (b['floors'] or 0) > 12) or len(b['ring']) > 20 and not b.get('east'): continue
         x, y, long, deep, t = rect(s); n = floors_of(b); high = b['high'] or n * 2.8
         if n < 8: n, high = 4, 12.8
-        for key, (l0, d0) in made.items():
-            if key[0] == n and abs(key[1] - high) < .1 and abs(long / l0 - 1) < .08 and abs(deep / d0 - 1) < .14: break
+        if len(b['ring']) > 20: deep -= 2.2                # the mapped outline already counts the stair cores
+        near = (lambda key, l0, d0: .95 < high / key[1] < 1.05 and .95 < long / l0 < 1.25 and .7 < deep / d0 < 1.35) if b.get('east') else lambda key, l0, d0: key[0] == n and abs(key[1] - high) < .1 and abs(long / l0 - 1) < .08 and abs(deep / d0 - 1) < .14
+        for key, (l0, d0) in made.items():                 # blocks of nearly one size share a model, which keeps the download small
+            if near(key, l0, d0): break
         else:
             key = (n, high, len(made)); skin, accent = SKINS[len(made) % 4]; made[key] = long, deep
             with loose(): SOURCE[key] = slab(long, deep, n, high, skin, accent).bake(f'bldg-home-{len(SOURCE)}-아파트')
-        l0, d0 = made[key]; b['done'] = True; put(SOURCE[key], x, y, Z, t, (long / l0, deep / d0, 1))
+        if b.get('east') and any(w['line'].buffer(2.7).intersects(Polygon(Frame((x + math.cos(t) * long / 2 - math.sin(t) * deep / 2, y + math.sin(t) * long / 2 + math.cos(t) * deep / 2), (x - math.cos(t) * long / 2 - math.sin(t) * deep / 2, y - math.sin(t) * long / 2 + math.cos(t) * deep / 2)).rect(0, long, -4.2, 0))) for w in town.lanes): x, y = x + math.sin(t) * 2.6, y - math.cos(t) * 2.6          # a lane runs close behind: step forward so that the porches clear it
+        l0, d0 = made[key]; b['done'] = True; put(SOURCE[key], x, y, Z, t, (long / l0, deep / d0, high / key[1] if b.get('east') else 1))
 
 
 SOURCE = {}
@@ -68,7 +71,7 @@ def stepped(town, put):
     """Older blocks with notched outlines (mapped with many corners), built straight on their outline."""
     for i, b in enumerate(town.buildings):
         o = Polygon(b['ring'])
-        if b.get('done') or not (b['floors'] in (15, 17) and len(b['ring']) > 20): continue
+        if b.get('done') or not ((b['floors'] or 0) in (15, 17) and len(b['ring']) > 20): continue
         k = Kit(); o = o.simplify(1.6); n = b['floors']; high = b['high'] or n * 2.8
         z, r = mass(k, o, None, Z, ['small'] + ['flat-back'] * (n - 1), 'cream', high / n, top='grey-panel'); c = o.representative_point()
         plant(k, Frame((c.x - 4, c.y), (c.x + 4, c.y)), 4, 0, z, 8, 7, 4, 'art-a'); band(k, r, z - .4, .3, .25, 'art-a'); band(k, r, Z + high / n * 2, .22, .18, 'art-a'); long = sorted(edges(r), key=lambda f: -f.long)[:3]

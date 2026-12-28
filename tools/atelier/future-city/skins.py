@@ -54,8 +54,17 @@ tone.apply()
 plain = facade.Edge.hole
 
 
+def bare(self, u0, u1, z0, z1, d, wall, glass, bars):
+    """Windows from the fourth floor up are never seen close: reveal, glass and the middle bars, a third of the triangles."""
+    k, p = self.kit, self.at; first = len(k.faces)
+    for q in ((p(u0, z0), p(u1, z0), p(u1, z0, d), p(u0, z0, d)), (p(u0, z1, d), p(u1, z1, d), p(u1, z1), p(u0, z1)), (p(u0, z0), p(u0, z0, d), p(u0, z1, d), p(u0, z1)), (p(u1, z1), p(u1, z1, d), p(u1, z0, d), p(u1, z0))): k.face(q, wall)
+    self.pane(u0, u1, z0, z1, glass, d); [self.pane(u - .05, u + .05, z0, z1, 'frame', d - .055) for u in (u0 + (u1 - u0) * (i + 1) / (bars + 1) for i in range(bars))]
+    k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
+
+
 def framed(self, u0, u1, z0, z1, d, wall, glass, bars, low=0):
     """Windows near eye level get a real casing standing proud of the glass and a sill that throws a shadow."""
+    if z0 > (10.5 if facade.GROUND is None else 17) and wall != 'frame': return bare(self, u0, u1, z0, z1, d, wall, glass, bars)
     plain(self, u0, u1, z0, z1, d, wall, glass, bars, low)
     if z0 > (9 if facade.GROUND is None else 17) or wall == 'frame' or u1 - u0 < .6: return
     k, w, e = self.kit, .08, d - .07; m = 'frame' if wall in ('white', 'pearl', 'cream', 'grey-panel') else 'pearl'
