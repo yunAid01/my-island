@@ -3,6 +3,7 @@ import {homeward,mayLand} from '../world/island-ride.ts'
 import {stationLines,type IsleId} from '../world/station-lines.ts'
 import {fetchIsland,type Handover,type Shipment} from './island-ride/cargo.ts'
 import {tripHud,type Stage} from './island-ride/hud.ts'
+import {islandLocals} from './island-ride/locals.ts'
 import {travelParty,type Traveller} from './island-ride/party.ts'
 import {islandRide} from './island-ride/scene.ts'
 
@@ -14,9 +15,9 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
  const hud=tripHud()
  let stage:Stage='idle',id:IsleId='dankook',name='',seconds=0,hurried=false
  let trip:AbortController|undefined,frame:HTMLIFrameElement|undefined,goods:Shipment|undefined
- let ride:ReturnType<typeof islandRide>|undefined,party:ReturnType<typeof travelParty>|undefined
+ let ride:ReturnType<typeof islandRide>|undefined,party:ReturnType<typeof travelParty>|undefined,locals:ReturnType<typeof islandLocals>|undefined
  const turn=(now:Stage)=>{stage=now;hud.stage(now)}
- function clear(){trip?.abort();trip=undefined;goods=undefined;delete home.islandCargo;if(frame){party?.release();frame.remove();frame=undefined}}
+ function clear(){trip?.abort();trip=undefined;goods=undefined;delete home.islandCargo;if(frame){party?.release();locals?.release();locals=undefined;frame.remove();frame=undefined}}
  function finish(){clear();ride?.dispose();ride=party=undefined;turn('idle');reset();notice('꾸익역에 돌아왔어!')}
  function lost(why=''){clear();turn('lost');hud.say(why.includes('요.')?why:'섬까지 가는 길이 끊겼어요. 잠시 후 다시 해보세요.');hud.again.focus()}
  function go(to:IsleId){
@@ -32,8 +33,8 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
   const now=trip!,view=document.createElement('iframe');view.title=name
   window.setTimeout(()=>{
    if(trip!==now||!party)return
-   frame=view;view.srcdoc=html;let ready=false
-   home.islandCargo={model:Promise.resolve(model),party,
+   frame=view;view.srcdoc=html;locals=islandLocals(id,who.role(),who.avatar());let ready=false
+   home.islandCargo={model:Promise.resolve(model),party,locals,
     arrived:()=>{
      if(frame!==view)return
      ready=true;turn('isle')

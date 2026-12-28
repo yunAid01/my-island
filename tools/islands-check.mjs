@@ -45,6 +45,11 @@ try{
  if(phone){const pad=await isle.locator('#stick').boundingBox();await page.mouse.move(pad.x+pad.width/2,pad.y+8);await page.mouse.down();await page.waitForTimeout(5000);await page.mouse.up()}
  else{await page.locator('#islandTrip iframe').focus();await page.keyboard.down('KeyW');await page.waitForTimeout(5000);await page.keyboard.up('KeyW')}
  const after=await at();assert.ok(Math.hypot(after[0]-before[0],after[2]-before[2])>1.5,'the player really walks: '+before+' > '+after);await shot('walk')
+ // Go and meet the first person on the list: they turn up, talk, and say goodbye.
+ await isle.evaluate(()=>{const {walk}=window.campus||window.park||window.city,p=walk.people.all[0],at=p.at??p;walk.start({x:at.x+2,y:0,z:at.z})})
+ await isle.waitForSelector('[data-talk]',{timeout:30000});await isle.click('[data-talk]');await isle.waitForSelector('#explore .chat p:not(:empty)');await page.waitForTimeout(1500);await shot('talk')
+ for(let i=0;i<4&&await isle.isVisible('#explore .chat');i++)await isle.click('[data-next]')
+ assert.equal(await isle.isVisible('#explore .chat'),false,'the talk ends')
  await isle.click('#walk');await page.waitForTimeout(1500);await shot('sky');assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),false)
  await isle.click('#walk');await page.waitForTimeout(1500);assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),true)
  if(phone)await page.click('[data-trip-home]')

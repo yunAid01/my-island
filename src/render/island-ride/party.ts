@@ -4,6 +4,7 @@ import {friend} from '../friends.ts'
 import {guestStyle} from '../guest-style.ts'
 import {applyAvatar} from '../player-avatar.ts'
 import {dressPlayer} from '../player-clothes.ts'
+import {letGo} from './let-go.ts'
 import {travelPetFollowers} from '../travel-pet-follow.ts'
 
 export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[]}
@@ -29,10 +30,6 @@ export function travelParty(who:Traveller){
    dress();actor.animate(t,moved>.0005?1:0,wave,moved/islandSize)
    pets.walk([{root:actor.root,pets:who.pets()}],dt,t,clear,floor)
   },
-  /** Let go of a picture-maker that is about to disappear: the figures upload themselves again next time. */
-  release(){
-   root.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;m.geometry.dispose();for(const q of [m.material].flat()){for(const v of Object.values(q))if((v as T.Texture|null)?.isTexture)(v as T.Texture).dispose();q.dispose()}})
-   pets.detach();root.removeFromParent()
-  }
+  release(){letGo(root);pets.detach()}
  }
 }
