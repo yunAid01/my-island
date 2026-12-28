@@ -7,7 +7,7 @@ import {accountBatchRenderMotion} from './account-batch-render-motion.ts'
 import {hintRenderNetwork} from './account-hint-render-network.ts'
 import {accountFarmRenderControls} from './account-farm-render-controls.ts'
 import {openProfile,type Transport} from '../../render/profile.ts'
-import {mirrorWindmill,type MainPort} from './account-main-port.ts'
+import {mirrorWindmill,startupLease,type MainPort} from './account-main-port.ts'
 import type {PublicPeer} from '../network/world-presence-client.ts'
 import {localLookReader} from '../network/account-main-looks.ts'
 import {accountHomeVisits} from './account-home-visits.ts'
@@ -108,7 +108,9 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   exit.onclick=stop;document.addEventListener('visibilitychange',hidden)
   document.body.dataset.localStep='init'
   const look={avatar:display.avatar,hair:display.hair}
-  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join,hunt:trip?.hunt})
+  const check=startupLease(()=>lease.until,ready,async()=>{lease=await renew()})
+  const prepare:MainPort['prepare']=phase=>{document.body.dataset.localStep=phase;return check()}
+  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join,prepare,hunt:trip?.hunt})
   if(closed){dispose();throw Error('Expired')}
   return {stop}
  }catch(e){

@@ -685,13 +685,13 @@ void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,second
 workJournal()
 score()
 notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
-await warmShaders(renderer,scene,camera)
-if(account)try{
+if(!account)await warmShaders(renderer,scene,camera)
+else try{
+ await account.prepare('compile');await warmShaders(renderer,scene,camera);await account.prepare('draw')
  frame();const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
  await account.join(room,players[active].root,()=>tour.localCrossing(active),tour.trip.busy,()=>{tools[active]='sword'})
 }catch(e){renderer.dispose();throw e}
-el('game').hidden=false
-el('login').hidden=true
+el('game').hidden=false;el('login').hidden=true
 renderer.setAnimationLoop(frame)
 return ()=>{renderer.setAnimationLoop(null);renderer.dispose();el('game').hidden=true}
 }

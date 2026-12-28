@@ -11,6 +11,7 @@ export type MainPort={
  look:Pick<PublicBody,'avatar'|'hair'>,
  role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
  hunt?:import('../../render/hunt-sync.ts').SharedHunt,
+ prepare:(phase:'compile'|'draw')=>Promise<void>,
  join:(room:ReturnType<typeof interior>,actor:Parameters<ReturnType<typeof interior>['visit']>[0],
   cross:()=>void,busy:()=>boolean,equip:()=>void)=>Promise<void>,input:(x:number,z:number)=>PublicBody,
  drawn:(actors:readonly {root:Root}[],badge:HTMLElement)=>void
@@ -22,6 +23,16 @@ export function requireLocalGame(port:MainPort,body:HTMLElement){
   throw Error('Local session denied')
 }
 const capacities:Record<string,number>={dkrc:5,janghowon:4,healing:4,boksul:2}
+
+// Scene construction, shader warm-up and the first GPU readback can each
+// block the event loop. Check between stages instead of relying on a timer.
+export function startupLease(until:()=>number,active:()=>boolean,renew:()=>Promise<void>,clock=Date.now){
+ return async()=>{
+  if(!active()||until()<=clock())throw Error('Closed')
+  if(until()-clock()<35000)await renew()
+  if(!active()||until()<=clock())throw Error('Closed')
+ }
+}
 
 export function mirrorWindmill(home:Profile['state']['home'],v:FarmView,worldId:string){
  if(v.worldId!==worldId||v.plots.length!==4||home.plots.length!==12)throw Error('Field shape mismatch')

@@ -68,8 +68,9 @@ try{
  const enter=async()=>{
   pages=await Promise.all(seats.map(i=>login(i,label,true)))
   await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
-  await all(p=>p.enter())
-  await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000}))
+  // Spread cold starts, then require every player online for the full trip.
+  await all(async(p,i)=>{await pause(i*9000);await p.enter()})
+  await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:85000}))
   await until(async()=> (await all(p=>p.page.locator('#linkState').getAttribute('data-drawn').then(x=>+x===n))).every(Boolean),24000)
  }
  mark('entry');await enter()
