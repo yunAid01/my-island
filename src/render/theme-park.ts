@@ -55,7 +55,7 @@ export function themePark(ctx:Options){
  let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
  const lastLines=new Map<string,number>()
  let riders:ReturnType<typeof friend>[]=[]
- const {buckle,unbuckle,boardingHud,walkIn,close:closeBelts}=rideBoarding(ui)
+ const {buckle,unbuckle,boardingHud,walkIn,close:closeBelts,see}=rideBoarding(ui)
  let playing:Attraction='coaster'
  let order:SnackKind='popcorn'
  let cuts:number[]=[],tree=-1,cutDone=false,hintUntil=0
@@ -228,7 +228,6 @@ export function themePark(ctx:Options){
    people.forEach(({root},i)=>{
     ride.seats[i]!.add(root)
     root.position.set(0,0,0);root.rotation.set(0,0,0);root.scale.setScalar(.65)
-    if(kind==='ship')root.position.x=-(people.length===4?.49:people.length===2?.49:0)
    })
    state('ride')
    ui.hint.textContent=rideNames[kind]
@@ -593,6 +592,7 @@ export function themePark(ctx:Options){
   world!.tickets(socialTime,actor.root.parent===scene?actor.root.position:undefined,admitted)
   world!.zoo(socialTime)
   island.timber(cuts,mode==='chop'?tree:-1,elapsed,ctx.now())
+  if(mode==='ride'||mode==='coaster'||mode==='rail')see(!actor.root.visible,mode==='rail'?[]:riders,actor,camera,eye,look,dt)
   camera.updateProjectionMatrix()
   if(mode==='walk'&&!watchPets&&!watchGarden)world!.sight.adjust(eye,look,p,delta)
   else world!.sight.reset()

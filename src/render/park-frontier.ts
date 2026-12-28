@@ -163,8 +163,11 @@ function swing(root:T.Group,r:number){
   }
  }
  const ropes=paint(pair,'swing-chains')
+ ropes.rotation.y=PI/2
  const swings=Array.from({length:6},(_,i)=>{
   const pivot=group(spoke(rotor,i,6),0,0,3.342),seat=group(pivot,0,-5.084)
+  // Riders face the way the wheel carries them; chair and chains lean as one.
+  seat.rotation.y=PI/2
   pivot.add(ropes.clone())
   const chairFrame=new T.Group(),c=colors[i%4]!
   chair(chairFrame,c)
@@ -182,13 +185,7 @@ function swing(root:T.Group,r:number){
   // Solve tan(a) = w²r/g with the radius of the tilted chair.
   let angle=.5
   for(let i=0;i<4;i++)angle=Math.atan(omega**2*(3.342+4.677*sin(angle))/9.81)
-  swings.forEach(({pivot,seat},i)=>{
-   pivot.rotation.x=-angle-.021*sin(3*t+i)
-   seat.rotation.x=-pivot.rotation.x
-   // The hinge is on the upper rim, .407 above the seat.
-   seat.position.y=-4.677-.407*cos(pivot.rotation.x)
-   seat.position.z=.407*sin(pivot.rotation.x)
-  })
+  swings.forEach(({pivot},i)=>{pivot.rotation.x=-angle-.021*sin(3*t+i)})
  }}
 }
 function attraction(scene:T.Scene,r:Landmark){
