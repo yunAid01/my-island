@@ -19,7 +19,6 @@
     "src/render/chat.ts": 200,
     "src/render/city-buildings.ts": 233,
     "src/render/city-district.ts": 328,
-    "src/render/city-journey.ts": 252,
     "src/render/city-sky.ts": 237,
     "src/render/city-streets.ts": 346,
     "src/render/city-train.ts": 165,
