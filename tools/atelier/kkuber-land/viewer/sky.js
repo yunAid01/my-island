@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { light } from '../../dankook/viewer/cargo.js';
 
 const mix = THREE.MathUtils.lerp, step = THREE.MathUtils.smoothstep, C = (h) => new THREE.Color(h);
-const TONES = { night: [C('#18203f'), C('#464b6a')], dusk: [C('#8b93b8'), C('#f8cb9f')], day: [C('#6fa9cf'), C('#e2e8df')], grey: [C('#a3aab0'), C('#d2d2ca')] };
+const TONES = { night: [C('#18203f'), C('#464b6a')], dusk: [C('#a68fc0'), C('#ffc592')], day: [C('#58b2e6'), C('#e4f3ec')], grey: [C('#a3aab0'), C('#d2d2ca')] };
 
 export function sky(scene, renderer) {
   const u = { zenith: { value: C(0) }, horizon: { value: C(0) }, sun: { value: new THREE.Vector3(0, 1, 0) }, moon: { value: new THREE.Vector3(0, 1, 0) }, glow: { value: C(0) }, cloud: { value: 0 }, haze: { value: 0 }, light: { value: 1 }, stars: { value: 0 }, time: { value: 0 }, wind: { value: new THREE.Vector2(0.004, 0.002) } };
@@ -25,7 +25,7 @@ export function sky(scene, renderer) {
       #include <colorspace_fragment>
     }`.replace('gl_FragColor = vec4(c, 1.); #inc', 'gl_FragColor = vec4(c, 1.);\n#inc') }));
   dome.frustumCulled = false; dome.renderOrder = -1; scene.add(dome);
-  const fill = new THREE.HemisphereLight('#fff', '#e9cfac', 1), key = new THREE.DirectionalLight('#fff', 3);
+  const fill = new THREE.HemisphereLight('#fff', '#ffe2c4', 1), key = new THREE.DirectionalLight('#fff', 3);
   key.castShadow = true; Object.assign(key.shadow.camera, { left: -760, right: 760, top: 700, bottom: -700, near: 10, far: 2600 });
   key.shadow.mapSize.setScalar(Math.min(light ? 2048 : 4096, renderer.capabilities.maxTextureSize)); key.shadow.normalBias = 0.7;
   key.target.position.set(120, 40, 20); scene.add(fill, key, key.target); scene.fog = new THREE.Fog('#fff', 600, 6000);
@@ -47,10 +47,10 @@ export function sky(scene, renderer) {
       u.glow.value.set('#ffb070').lerp(C('#fff3d6'), step(up, 4, 25)).multiplyScalar(step(up, -10, 2));
       const bright = step(up, -3, 9), moonlight = (1 - bright) * mix(0.35, 0.95, step(moon.y, 0.02, 0.3));
       const from = up > -1.5 ? sun : moon.y > 0.1 ? moon : new THREE.Vector3(0.3, 0.9, 0.3);
-      key.intensity = (up > -1.5 ? 3.2 * bright : moonlight * 1.25) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
-      key.color.set(up > -1.5 ? '#ffb070' : '#9db7ff').lerp(C(up > -1.5 ? '#ffe3b8' : '#8c98d6'), step(up, 1, 22));
+      key.intensity = (up > -1.5 ? 2.4 * bright : moonlight * 1.25) * (1 - cloud * 0.55) * (1 - gloom * 0.6);
+      key.color.set(up > -1.5 ? '#ffb070' : '#9db7ff').lerp(C(up > -1.5 ? '#ffedce' : '#8c98d6'), step(up, 1, 22));
       key.position.copy(key.target.position).addScaledVector(from, 1200);
-      fill.color.copy(u.zenith.value).lerp(C('#fff4e4'), mix(0.35, 0.85, day)); fill.intensity = mix(1.3, 1.9, day) + dusk * .7 * (1 + cloud * 0.35);
+      fill.color.copy(u.zenith.value).lerp(C('#fff4e4'), mix(0.35, 0.85, day)); fill.intensity = mix(1.3, 2.1, day) + dusk * .7 * (1 + cloud * 0.35);
       scene.fog.color.copy(u.horizon.value); const thick = 1 - (1 - haze) ** 3; scene.fog.near = mix(900, 0, thick); scene.fog.far = mix(8000, 300, thick);
       if (last.distanceTo(from) > 0.006) { last.copy(from); renderer.shadowMap.needsUpdate = true; }
       const now = [up.toFixed(0), cloud.toFixed(1), gloom.toFixed(1)].join();

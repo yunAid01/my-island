@@ -10,6 +10,7 @@ from form import lathe, tube
 from mass import Frame
 
 DOOR, LEAF = 2.3, .98
+DOORS = []                                         # every door made: wall, place along it, half its width; finish.py keeps these clear
 
 
 def shift(f, out): return Frame(f.at(0, -out), f.at(f.long, -out))
@@ -57,7 +58,7 @@ def column(k, x, y, z, h, r=.22, mat='ivory', n=12):
 
 def door(k, f, u, z, leaves=2, tone='wine', trim='ivory', light=True, steps=True, leaf=LEAF):
     """Frame, panelled leaves with glass, handles, a light above, and steps down to the soil."""
-    w = leaves * leaf; a, b, top = u - w / 2, u + w / 2, z + DOOR + (.55 if light else 0)
+    w = leaves * leaf; DOORS.append((f, u, w / 2)); a, b, top = u - w / 2, u + w / 2, z + DOOR + (.55 if light else 0)
     for q in ((a - .16, a), (b, b + .16)): slab(k, f, *q, z, top, .2, trim)
     slab(k, f, a - .16, b + .16, top, top + .18, .24, trim); slab(k, f, a - .26, b + .26, top + .18, top + .27, .34, trim)
     if light: slab(k, f, a, b, z + DOOR, z + DOOR + .1, .14, trim); pane(k, f, a, b, z + DOOR + .1, top, 'glass-light', .05); [slab(k, f, a + w * t - .03, a + w * t + .03, z + DOOR + .1, top, .09, trim) for t in (.25, .5, .75)]

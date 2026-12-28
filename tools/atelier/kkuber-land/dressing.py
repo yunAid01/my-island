@@ -26,7 +26,9 @@ def bench():
 
 def planter():
     k = Kit(); lathe(k, 0, 0, -.3, [(1.5, 0), (1.5, .85), (1.3, .85), (1.3, .7)], 'cast-rock', 14); lathe(k, 0, 0, .4, [(1.32, 0), (0, .02)], 'soil-dark', 14)
-    for i in range(11): r = .85 if i else 0; a = i * .63; lathe(k, r * math.cos(a), r * math.sin(a), .4, [(.33, 0), (.38, .22), (.2, .42), (0, .5)], ('rose-red', 'rose-pink', 'bloom-yellow', 'hedge-light')[i % 4], 6)
+    for i in range(9):
+        r = .86 if i else 0; a = i * math.tau / 8; x, y, t = r * math.cos(a), r * math.sin(a), ('rose-red', 'rose-pink', 'bloom-yellow')[i % 3]; lathe(k, x, y, .38, [(.3, 0), (.38, .22), (.26, .5), (0, .6)], ('hedge', 'hedge-light')[i % 2], 7, a)
+        for d in (.5, 2.6, 4.7): lathe(k, x + .24 * math.cos(a + d), y + .24 * math.sin(a + d), .72, [(.05, 0), (.15, .08), (0, .18)], t, 5)
     return k
 
 

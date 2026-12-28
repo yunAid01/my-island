@@ -81,10 +81,21 @@ def flag(k, x, y, z, tone='red', h=2.4, turn=0.):
         a, b = i / n, (i + 1) / n; q = lambda t, e: (x + c * t * 1.3 - s * .14 * math.sin(t * 5), y + s * t * 1.3 + c * .14 * math.sin(t * 5), z + h - .1 - .36 + e * .36 * (1 - t * .92)); pts = [q(a, -1), q(b, -1), q(b, 1), q(a, 1)]; k.face(pts, tone); k.face(pts[::-1], tone)
 
 
-def letters(k, place, text, size, mat, deep=.12):
-    """Raised letters. place(u, v, out) turns a point of the flat text (centred, u right, v up) into the world."""
+def typeface():
+    """Jua, the lettering of 꾸익섬, unpacked once from the game's own web font."""
     import bpy
-    c = bpy.data.curves.new('sign', 'FONT'); c.body, c.size, c.align_x, c.resolution_u, c.extrude = text, size, 'CENTER', 2, deep / 2; o = bpy.data.objects.new('sign', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
+    from fontTools.ttLib import TTFont
+    from form import HERE, OUT
+    path = OUT / 'Jua.ttf'
+    if not path.exists(): f = TTFont(HERE.parents[2] / 'web/Jua-Regular.woff2'); f.flavor = None; f.save(path)
+    return bpy.data.fonts.load(str(path), check_existing=True)
+
+
+def letters(k, place, text, size, mat, deep=.12, fine=2):
+    """Raised letters, or painted ones with deep=0. place(u, v, out) turns a point of the flat text (centred, u right, v up) into the world."""
+    import bpy
+    c = bpy.data.curves.new('sign', 'FONT'); c.font = typeface(); c.body, c.size, c.align_x, c.resolution_u, c.extrude = text, size, 'CENTER', fine, deep / 2; c.fill_mode = 'BOTH' if deep else 'FRONT'; o = bpy.data.objects.new('sign', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
     m = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    for p in m.polygons: k.face([place(v.x, v.y, v.z + deep / 2) for v in (m.vertices[i].co for i in p.vertices)], mat)
+    for p in m.polygons:
+        q = [place(v.x, v.y, v.z + deep / 2) for v in (m.vertices[i].co for i in p.vertices)]; k.face(q if deep or p.normal.z > 0 else q[::-1], mat)
     o.to_mesh_clear(); bpy.data.objects.remove(o); bpy.data.curves.remove(c)

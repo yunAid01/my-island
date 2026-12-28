@@ -15,6 +15,7 @@ import { walker } from '../../dankook/viewer/walk.js';
 import { explorer } from '../../explore/explore.js';
 import { seaStop } from '../../explore/sea-stop.js';
 import { MOVES, movers } from './movers.js';
+import { near } from './near.js';
 import { PLACES, title } from './places.js';
 
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
@@ -60,7 +61,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 6) tap(e.clientX, e.clientY); });
 
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); go(PLACES[0]); ride(0); const thin = distant(scene, camera); if (stop) mode(true, true);
+addEventListener('resize', size); size(); go(PLACES[0]); ride(0); const thin = distant(scene, camera), trim = near(scene, camera); if (stop) mode(true, true);
 const clock = new THREE.Clock(); let ready = () => { ready = () => {}; arrived(); };
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; ride(dt); if (walking) walk.step(dt, now); else orbit.update(); heavens.frame(walking ? walk.focus() : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); picture.draw(); ready(); });
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; ride(dt); if (walking) walk.step(dt, now); else orbit.update(); heavens.frame(walking ? walk.focus() : orbit.target, walking ? 45 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); trim(); picture.draw(); ready(); });
 window.park = { scene, mood, motion, tap, go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, walk, orbit, info: renderer.info, ride, look: (a, b) => go(['', a, b]) };

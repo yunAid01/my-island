@@ -97,7 +97,7 @@ def light_tree(k, x, y, z):
         a = i / 9 * math.tau; pts = [(*at((x, y), r, a + w), z + h) for r, w, h in ((3.3, 0, .2), (2.2, .15, 1), (1.35, .5, 2.8), (1.2, 1, 5), (2.2, 1.3, 7), (4.4, 1.4, 9))]; tube(k, pts, .52 if i % 3 else .7, 'bark', 6)
     for i in range(34):
         t = (i + .5) / 34; q = i * 2.39996; up = 1 - 1.55 * t; r = math.sqrt(max(0, 1 - up * up)); c = (x + 5.1 * r * math.cos(q), y + 5.1 * r * math.sin(q), z + 11 + 4.1 * up)
-        ball = rng.uniform(2, 2.5); blob(k, c, ball, 'leaf' if i % 3 else 'hedge-light', rng, 8, 5)
+        ball = rng.uniform(2, 2.5); blob(k, c, ball, 'leaf' if i % 3 else 'hedge-light', rng, 12, 8, .86, .035)
         for j in range(5):
             b, e = q + rng.uniform(-.5, .5), rng.uniform(-.2, .9); d = ball * .95; p = (c[0] + d * math.cos(b) * math.cos(e), c[1] + d * math.sin(b) * math.cos(e), c[2] + d * math.sin(e) * .82); m = ('bulb', 'yellow', 'rose-white', 'bloom-orange', 'rose-pink')[(i + j) % 5]
-            lathe(k, *p, [(0, -.26), (.27, 0), (0, .26)], m, 6)
+            lathe(k, *p, [(0, -.26), (.21, -.16), (.27, 0), (.21, .16), (0, .26)], m, 7)

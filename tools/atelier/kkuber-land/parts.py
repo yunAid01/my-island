@@ -1,5 +1,5 @@
 """Everything that stands on the island, in building order. Each part takes the Park helper."""
-import alpine, carousel, dressing, drives, fable, fair, filler, flume, kiddie, roses, season, ship, stage, sleds, steel, street, timber, valley, water, wheel, woods, zoo
+import alpine, backs, carousel, dressing, drives, fable, fair, filler, finish, flume, kiddie, roses, season, ship, stage, sleds, steel, street, timber, valley, water, wheel, woods, zoo
 from form import Kit
 from track import pose
 
@@ -30,4 +30,4 @@ PARTS = [('timber', wooden), ('steel', metal), ('wheel', wheel.ferris), ('carous
          ('rose', roses.rose_garden), ('season', season.season_garden), ('stage', stage.stage), ('gardenside', stage.gardenside),
          ('street', street.street),
          ('alpine', alpine.village), ('sleds', sleds.sleds), ('zoo', zoo.zoo), ('valley', valley.valley), ('kiddie', kiddie.kiddie), ('ship', ship.pirate), ('crown', ship.crown), ('flume', flume.flume), ('fable', fable.fable), ('fair', fair.fair), ('water', water.water), ('cables', flume.cables),
-         ('filler', filler.filler), ('harbour', drives.arrival), ('dressing', dressing.dressing), ('woods', woods.woods)]
+         ('filler', filler.filler), ('harbour', drives.arrival), ('backs', backs.backs), ('finish', finish.finish), ('dressing', dressing.dressing), ('woods', woods.woods)]

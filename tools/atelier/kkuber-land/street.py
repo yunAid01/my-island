@@ -7,6 +7,8 @@ from form import ccw, dome, gable, Kit, lathe
 from fronts import back, moorish, onto_street, row, shop
 from gate import gate
 from mass import Frame, panel
+from toys import horse
+from stamp import stamp
 from shops import balcony, lantern
 from station import lower_street
 from towers import arch, at, campanile, faces, finial, light_tree, merlons, minaret, pagoda, turret
@@ -111,7 +113,7 @@ def campanile_hall(k, park):
     skylights(k, Frame((122, 168), (150, 178)), 2, 28, 3, 34, z + 7.65); campanile(k, 154, 175, z, .32)
     c = (166, 200); q = [at(c, 8.4, math.pi / 8 + i * math.pi / 4) for i in range(8)]; k.walls(q, z - 1, z, 'granite'); storeys(k, q, z, ['brickarch', 'sash'], 4, 'brick-red'); band(k, q, z + 3.9, .4, .25, 'ivory'); band(k, q, z + 8, .6, .5, 'butter')
     lathe(k, *c, z + 8.5, [(8.9, 0), (7.6, 2), (5, 3.7), (2, 4.6), (2, 5.6), (0, 6.6)], ['slate-roof'] * 3 + ['ivory', 'slate-roof'], 8, math.pi / 8)
-    for a, b in (((158.5, 189), (156, 179)), ((166, 218), (172, 210))): f = Frame(a, b); w = f.long; k.walls(f.rect(0, w, 0, 9), z - 1, z + 6, 'brick-red'); gable(k, f, 0, w, 0, 9, z + 6, 3.2, 'slate-roof', 'butter', .5, 'v'); [arch(k, f, w * u, 1.8, z + .3, 4.2, 'sky', .08, 'ivory') for u in (.27, .73)]
+    for a, b in (((158.5, 189), (156, 179)), ((166, 218), (172, 210))): f = Frame(a, b); w = f.long; k.walls(f.rect(0, w, 0, 9), z - 1, z + 6, 'brick-red'); gable(k, f, 0, w, 0, 9, z + 6, 3.2, 'slate-roof', 'butter', .5, 'v'); [arch(k, f, w * u, 1.8, z + .3, 4.2, 'sky', .08, 'ivory') for u in (.27, .73)]; k.box(*f.at(w / 2, .5), z + 5.6, 1.6, 1.3, 3.75, 'ivory', f.turn); stamp(k, horse, *f.at(w / 2, .5), z + 9.33, f.turn, 1.1)          # bronze horses over the arcaded restaurant
 
 
 def street(park):

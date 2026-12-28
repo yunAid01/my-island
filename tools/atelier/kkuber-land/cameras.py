@@ -82,7 +82,7 @@ def shoot(land, out, only=None, size=(960, 540), samples=14):
     s.render.use_persistent_data = True
     s.view_settings.view_transform, s.view_settings.look = 'Standard', 'None'
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
-    sun.data.energy, sun.data.angle, sun.data.color = 2.5, .03, (1, .93, .8)
+    sun.data.energy, sun.data.angle, sun.data.color = 2.3, .03, (1, .93, .81)
     sun.rotation_euler = (math.radians(46), 0, math.radians(40)); s.collection.objects.link(sun)
     s.world = bpy.data.worlds.new('sky'); s.world.use_nodes = True
     back = s.world.node_tree.nodes['Background']; back.inputs[0].default_value, back.inputs[1].default_value = (.62, .84, 1, 1), .85
