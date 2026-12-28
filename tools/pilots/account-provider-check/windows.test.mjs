@@ -20,3 +20,28 @@ test('Windows checks prerequisites without asking for keys, touching disk or con
  assert.equal(p.status,0)
  assert.equal(p.stdout.trim(),'LOCAL_CHECK_OK')
 })
+test('Windows resolves the actual folder casing and retries only a malformed field offline',{skip:process.platform!=='win32'},()=>{
+ const command=`
+  $ErrorActionPreference='Stop'
+  . $env:ISLAND_TEST_LAUNCHER -Check
+  $local=[Environment]::GetFolderPath('LocalApplicationData')
+  if ((Resolve-IslandLocalPath $local.ToUpperInvariant()) -cne (Resolve-IslandLocalPath $local)) {throw 'case'}
+  $script:count=0
+  function Read-Host([switch]$AsSecureString,[string]$Prompt) {
+   $script:count++
+   if (!$AsSecureString -or $script:count -gt 2) {throw 'retry'}
+   $mock=[Security.SecureString]::new()
+   foreach ($ch in ('sample'+$script:count).ToCharArray()) { $mock.AppendChar($ch) }
+   return $mock
+  }
+  $v=Read-IslandSetting 'test' '^sample2$'
+  if ($v -isnot [Security.SecureString] -or $script:count -ne 2) {throw 'input'}
+  $v.Dispose()
+  Write-Output 'FINISHED'
+ `
+ const result=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',command],
+  {encoding:'utf8',timeout:12000,env:{...process.env,ISLAND_TEST_LAUNCHER:file}})
+ assert.equal(result.status,0)
+ assert.doesNotMatch(result.stdout+result.stderr,/sample[12]/)
+ assert.match(result.stdout,/FINISHED/)
+})

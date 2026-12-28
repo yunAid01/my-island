@@ -9,18 +9,30 @@ if (-not (Test-Path -LiteralPath $node -PathType Leaf) -or -not (Test-Path -Lite
 if ($env:NODE_OPTIONS -or $env:NODE_DEBUG -or $env:NODE_TLS_REJECT_UNAUTHORIZED -or $env:VERCEL -or $env:VERCEL_ENV) {throw 'LOCAL_ONLY'}
 $version = [version]((& $node --version).TrimStart('v'))
 if ($version -lt [version]'22.20.0') {throw 'NODE_22_20_REQUIRED'}
-if ($Check) {Write-Output 'LOCAL_CHECK_OK'; exit 0}
-if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {throw 'CONSOLE_REQUIRED'}
+function Resolve-IslandLocalPath([string]$Path) {
+ # Return the on-disk spelling. Keep the Node operator's exact realpath check.
+ if ($Path -notmatch '^[a-zA-Z]:\\' -or $Path -match '[*?]') {throw 'LOCAL_FOLDER'}
+ $current = [IO.Path]::GetPathRoot($Path).ToUpperInvariant()
+ foreach ($part in ($Path.Substring(3).TrimEnd('\') -split '\\')) {
+  if (!$part -or $part -in @('.','..')) {throw 'LOCAL_FOLDER'}
+  $items = [IO.Directory]::GetDirectories($current,$part)
+  if ($items.Length -ne 1 -or [IO.Path]::GetFileName($items[0]) -ine $part -or
+      ([IO.File]::GetAttributes($items[0]) -band [IO.FileAttributes]::ReparsePoint)) {throw 'LOCAL_FOLDER'}
+  $current = $items[0]
+ }
+ return $current
+}
 function Read-IslandSetting([string]$Label,[string]$Pattern) {
- $value = Read-Host -AsSecureString -Prompt $Label
- $memory = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($value)
- try {
-  if ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($memory) -cnotmatch $Pattern) {
-   $value.Dispose()
-   throw 'CHECK_INPUT'
-  }
-  return $value
- } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($memory) }
+ while ($true) {
+  $value = Read-Host -AsSecureString -Prompt $Label
+  if (!$value.Length) { $value.Dispose(); throw 'CANCELLED' }
+  $memory = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($value)
+  try {
+   if ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($memory) -cmatch $Pattern) {return $value}
+  } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($memory) }
+  $value.Dispose()
+  Write-Host '형식이 달라요. 지금 표시된 항목만 다시 입력하세요. 빈칸으로 Enter를 누르면 중단합니다.'
+ }
 }
 function Invoke-IslandOperator([string]$Mode,[string]$Directory,[hashtable]$Fields) {
  $info = New-Object System.Diagnostics.ProcessStartInfo
@@ -46,8 +58,12 @@ function Invoke-IslandOperator([string]$Mode,[string]$Directory,[hashtable]$Fiel
   if ($proc.ExitCode -ne 0) { throw 'STOP' }
  } finally { $proc.Dispose() }
 }
+$base = Resolve-IslandLocalPath ([Environment]::GetFolderPath('LocalApplicationData'))
+if ($Check) {Write-Output 'LOCAL_CHECK_OK'; return}
+if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {throw 'CONSOLE_REQUIRED'}
 $fields = @{}
 try {
+ $Host.UI.RawUI.WindowTitle = '꾸익섬 | 검수판만'
  Write-Host '꾸익섬 | 검수판만  my-island-preview  mlmbhuvndgqysjeqlehm'
  Write-Host '기존 검수 키 3개를 한 칸씩 입력하세요. 키는 파일이나 채팅에 남기지 않습니다.'
  Write-Host '운영 프로젝트 키는 사용하지 마세요. 새 키를 만들거나 교체할 필요가 없습니다.'
@@ -56,7 +72,6 @@ try {
  $fields['ISLAND_ACCOUNT_SCENE_PUBLISHABLE_KEY'] = Read-IslandSetting '1. Publishable key' '^sb_publishable_[a-zA-Z0-9_-]{20,200}$'
  $fields['ISLAND_ACCOUNT_PREVIEW_SERVICE_KEY'] = Read-IslandSetting '2. Secret key' '^sb_secret_[a-zA-Z0-9_-]{24,200}$'
  $fields['ISLAND_ACCOUNT_REALTIME_JWT_SECRET'] = Read-IslandSetting '3. Legacy JWT Secret' '^(?!sb_|eyJ)[!-~]{32,256}$'
- $base = [Environment]::GetFolderPath('LocalApplicationData')
  $root = Join-Path $base ('IslandStage-' + [guid]::NewGuid().ToString('N'))
  $acl = New-Object Security.AccessControl.DirectorySecurity
  $acl.SetAccessRuleProtection($true,$false)
