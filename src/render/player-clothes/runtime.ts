@@ -47,7 +47,7 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  }
  if(actor.hat&&!travelling)fitHeadwear(actor.head,actor.pieces[0]!)
  for(const [i,piece] of actor.pieces.entries())piece.visible=i===0?actor.hat>0&&!travelling:i===1?show:show&&!designer
- return designer?.sleeve??(show?clothes[actor.index]!.color:undefined)
+ return designer?.sleeve??(show?(clothes[actor.index] as {sleeve?:number}).sleeve??clothes[actor.index]!.color:undefined)
 }
 
 const tailorSet=(o:Outfit)=>{

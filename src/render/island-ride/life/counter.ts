@@ -15,7 +15,7 @@ import {cutPhoto} from './cut-photo.ts'
 import type {Trying} from './fitting.ts'
 import type {Purse} from './keeper.ts'
 
-export type Kind='cloth'|'pet'|'room'|'hair'|'dye'
+export type Kind='tackle'|'cloth'|'pet'|'room'|'hair'|'dye'
 /** The parts of the game a shop on an island needs: the closet, the pets and the mirror. */
 export type Till=Purse&{
  seat:()=>number
@@ -45,8 +45,7 @@ export function shopCounter(isle:IsleId,till:Till,on:Trying,log:()=>IslesLog){
   }
   if(kind==='pet')return petClothes.flatMap((o,i)=>o.season===7&&(o as {isle?:IsleId}).isle===isle?[{key:''+i,name:o.name,note:o.note,miles:o.miles,color:o.color,owned:rackOf(home()).owned.includes(i)}]:[])
   if(kind==='room'){
-   const t=setThemes.find(k=>k.name===(isle==='dankook'?'캠퍼스':'미래도시'))!
-   return furnishings.slice(t.from,t.to).map((f,i)=>({key:''+(t.from+i),name:f.name,note:'집에 돌아가면 가구 보관함에 있어요.',miles:f.price,color:0xf4ead2,owned:!!home().furniture?.includes(t.from+i)}))
+   return setThemes.filter(k=>k.name.startsWith(isle==='dankook'?'캠퍼스':'미래도시')||k.name.startsWith('도시')&&isle!=='dankook').flatMap(t=>furnishings.slice(t.from,t.to).map((f,i)=>({key:''+(t.from+i),name:f.name,note:'집에 돌아가면 가구 보관함에 있어요.',miles:f.price,color:0xf4ead2,owned:!!home().furniture?.includes(t.from+i)})))
   }
   if(isle!=='future-city')return []
   if(kind==='hair')return [...Object.keys(isleCuts) as HairStyle[],'own' as const].map(id=>({key:id,name:hairStyles[id],note:id==='own'?'처음 모습 그대로 돌아가요.':'이발사 싹둑이 여기서만 해 주는 머리예요.',miles:id==='own'?0:cutFare,color:hairColors[worn().color][1]||0x6b4a3a,worn:worn().style===id}))
@@ -85,6 +84,7 @@ export function shopCounter(isle:IsleId,till:Till,on:Trying,log:()=>IslesLog){
   },
   /** Photographs of the very things on sale, laid into the page's own cards. */
   photos(kind:Kind,hosts:readonly [string,HTMLElement][]){
+   if(kind==='tackle'){void Promise.all([import('./isle-tackle.ts'),import('../../prop-photo.ts')]).then(([m,p])=>{for(const [key,host] of hosts)host.innerHTML=p.livePhoto('tackle-'+key,()=>m.tackleShow(key))},()=>{});return}
    if(kind==='cloth')(drawCloth??=samples())(hosts.map(([key,host])=>[+key,host]))
    for(const [key,host] of hosts){
     if(kind==='pet')host.replaceChildren((drawPets??=petPictures()).outfit(+key))

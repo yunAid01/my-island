@@ -1,4 +1,5 @@
 import type {IsleId} from '../../station-lines.ts'
+import {moreQuests} from './more-quests.ts'
 
 export type Deed='fish'|'rare'|'foe'|'boss'|'visit'|'eat'|'lap'|'dash'|'memory'|'subway'|'drive'|'deliver'|'taxi'|'chase'|'buy'|'bus'
 /** id narrows the deed: a fish, a monster, a place, a pace. */
@@ -40,10 +41,11 @@ export const quests:readonly Quest[]=[
  {id:'harbor-legend',isle:'future-city',from:'seaside',name:'부두의 귀한 손님',ask:'등대 불빛에 가끔 이상한 비늘이 비쳐요.|희귀한 물고기를 한 마리만 낚아서 보여 줄래요?',done:'세상에, 진짜 있었네요! 등대 일지에 적어 둘게요.',goals:[g('rare',1,'희귀한 물고기 낚기',undefined,[-450,-34])],miles:300},
  {id:'big-robot',isle:'future-city',from:'archive',name:'대장 로봇의 휴가',ask:'부엉… 스포츠파크에 화난 대장 로봇이 있단다. 사흘 밤을 새웠다지.|열심히 두드려 전원을 꺼 주렴. 푹 자게 해 줘야 해.',done:'코 고는 소리가 여기까지 들리는구나. 이걸 전해 달라더라.',
   goals:[g('boss',1,'공사장 대장 로봇 재우기','crusher',[-148,290])],miles:420,gift:{kind:'cloth',id:'neonrider',name:'네온 라이더 재킷'}},
- {id:'daily-city',isle:'future-city',from:'archive',after:'big-robot',daily:true,name:'오늘의 도시 기록',ask:'기록은 매일 조금씩 쌓이는 거란다.|오늘은 이걸 기록해 다오.',done:'오늘 자 기록, 잘 받았다. 부엉.',goals:[],miles:130}
+ {id:'daily-city',isle:'future-city',from:'archive',after:'big-robot',daily:true,name:'오늘의 도시 기록',ask:'기록은 매일 조금씩 쌓이는 거란다.|오늘은 이걸 기록해 다오.',done:'오늘 자 기록, 잘 받았다. 부엉.',goals:[],miles:130},
+ ...moreQuests
 ]
 /** The day's own assignment: the same for everyone, never two alike in a row. */
 export const dailyGoals:Partial<Record<IsleId,readonly (readonly Goal[])[]>>={
- dankook:[[g('foe',4,'과제 더미 잡기','papers',[-60,120])],[g('fish',4,'단국섬에서 물고기 잡기',undefined,[215,110])],[g('lap',2,'DKRC와 뛴 바퀴',undefined,[396,46])],[g('eat',1,'학식 먹기',undefined,[-30,98]),g('foe',3,'밤샘 커피컵 잡기','coffee',[66,20])],[g('dash',1,'정문에서 강의실까지 달리기',undefined,[-232,374])]],
- 'future-city':[[g('deliver',2,'꿈 배달하기')],[g('foe',4,'삐진 신호등 달래기','signal',[92,-58])],[g('fish',4,'미래도시에서 물고기 잡기',undefined,[60,-86])],[g('drive',2000,'차 몰기 (미터)')],[g('subway',1,'지하철 타기',undefined,[50,-31]),g('foe',3,'배고픈 자판기 잡기','vending',[-170,96])]]
+ dankook:[[g('foe',4,'과제 더미 잡기','papers',[-60,120])],[g('fish',4,'단국섬에서 물고기 잡기',undefined,[215,110])],[g('lap',2,'DKRC와 뛴 바퀴',undefined,[396,46])],[g('eat',1,'학식 먹기',undefined,[-30,98]),g('foe',3,'밤샘 커피컵 잡기','coffee',[66,20])],[g('dash',1,'정문에서 강의실까지 달리기',undefined,[-232,374])],[g('foe',3,'종이 걸린 프린터 고치기','printer',[-40,150])],[g('rare',1,'희귀한 물고기 낚기',undefined,[215,110])]],
+ 'future-city':[[g('deliver',2,'꿈 배달하기')],[g('foe',4,'삐진 신호등 달래기','signal',[92,-58])],[g('fish',4,'미래도시에서 물고기 잡기',undefined,[60,-86])],[g('drive',2000,'차 몰기 (미터)')],[g('subway',1,'지하철 타기',undefined,[50,-31]),g('foe',3,'배고픈 자판기 잡기','vending',[-170,96])],[g('foe',4,'떠돌이 고깔 돌려보내기','cone',[92,40])],[g('bus',3,'버스 타고 정류장 지나기')]]
 }

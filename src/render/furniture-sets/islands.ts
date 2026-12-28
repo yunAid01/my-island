@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {build,cream,glow,gold,ink,part,plate,ring,star,tone,turned,type Build} from './kit.ts'
+import {moreIslands} from './islands-more.ts'
 
 const steel=0xa9b4bf,navy=0x2f4f86
 const desk=build((k,c)=>{
@@ -45,4 +46,4 @@ const night=build((k,c,g)=>{
  k.pole(0x5fae6b,-.8,.3,.16,.1,.2);k.ball(0x67a85a,-.8,.5,.16,.17,.17,.14);const lit=[0xffd977,0xff9ab8,0x8fe0ff].map((color,j)=>{const cells=new T.InstancedMesh(new T.BoxGeometry(.05,.06,.012),new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:0}),14),m=new T.Matrix4();for(let i=0;i<14;i++)cells.setMatrixAt(i,m.makeTranslation([-.95,-.62,-.3,.25,.6,.95][(i*5+j)%6]!+(i%2?.07:-.07),.42+((i*7+j*3)%6)*.1,.07));g.add(cells);return cells.material})
  return (u,t)=>lit.forEach((m,i)=>{m.emissiveIntensity=u*(1+.25*Math.sin(t*1.4+i*2))})
 })
-export const islands:readonly Build[]=[desk,locker,trophies,bear,bench,signal,vending,night]
+export const islands:readonly Build[]=[desk,locker,trophies,bear,bench,signal,vending,night,...moreIslands]

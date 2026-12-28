@@ -1,9 +1,11 @@
 import type {IsleId} from '../../station-lines.ts'
+import {pondFish} from './pond-fish.ts'
 
 export type Water='pond'|'sea'
+export type Spot='falls'|'lotus'|'reed'|'deep'
 export type Rank='common'|'rare'|'legend'
 /** cm: smallest and largest. night: only after dark; day: only in daylight. */
-export type IsleFish={id:string,isle:IsleId,water:Water,name:string,rank:Rank,color:number,cm:readonly [number,number],miles:number,note:string,when?:'day'|'night'}
+export type IsleFish={id:string,isle:IsleId,water:Water,name:string,rank:Rank,color:number,cm:readonly [number,number],miles:number,note:string,when?:'day'|'night',spot?:Spot}
 const list=(isle:IsleId,water:Water,rows:readonly (readonly [string,string,Rank,number,number,number,number,string,('day'|'night')?])[]):IsleFish[]=>
  rows.map(([id,name,rank,color,lo,hi,miles,note,when])=>({id,isle,water,name,rank,color,cm:[lo,hi],miles,note,...(when?{when}:{})}))
 
@@ -13,7 +15,6 @@ export const isleFish:readonly IsleFish[]=[
   ['crucian','캠퍼스 붕어','common',0xc9a24b,14,32,12,'강의실 창문 쪽으로만 헤엄친다. 청강생인 듯.'],
   ['minnow','새내기 송사리','common',0x8fc7d8,5,11,9,'떼로 몰려다니다가 오티가 끝나면 흩어진다.'],
   ['catfish','시험기간 메기','common',0x6b5a4c,30,72,18,'눈 밑이 늘 거뭇하다. 밤에 더 잘 문다.','night'],
-  ['trout','폭포 송어','common',0x9db8a0,22,48,16,'폭포공원 물살을 거슬러 오르는 게 취미.'],
   ['petal','벚꽃 금붕어','rare',0xf59ab8,12,26,70,'봄날의 캠퍼스가 비늘에 그대로 남았다.','day'],
   ['bearcarp','곰상 잉어','rare',0x8a5a3a,48,95,95,'곰상 앞에서 소원을 빌면 문다는 소문이 있다.'],
   ['gradcarp','황금 학사모 용어','legend',0xf2c23e,90,160,420,'졸업하는 해에 딱 한 번 만난다는 전설의 물고기.']
@@ -40,13 +41,14 @@ export const isleFish:readonly IsleFish[]=[
   ['tunnel','지하철 장어','rare',0x4f5b78,70,160,115,'몸이 여섯 칸으로 나뉘어 보인다.'],
   ['mirror','미러볼 해마','rare',0xc9d3e6,12,24,90,'빙글빙글 돌며 온 바다에 별을 뿌린다.','night'],
   ['galaxy','은하 고래상어','legend',0x2f3f8f,320,620,520,'등에 별자리를 지고 다니는 부두의 주인.']
- ])
+ ]),
+ ...pondFish
 ]
 const chance:Record<Rank,number>={common:1,rare:.2,legend:.035}
 /** What bites here. A longer dry spell makes a rare fish a little likelier. */
-export function bite(isle:IsleId,water:Water,night:boolean,dry:number,random=Math.random){
- const here=isleFish.filter(f=>f.isle===isle&&f.water===water&&(!f.when||(f.when==='night')===night))
- const luck=1+Math.min(12,dry)*.18,weight=(f:IsleFish)=>chance[f.rank]*(f.rank==='common'?1:luck)
+export function bite(isle:IsleId,water:Water,night:boolean,dry:number,random=Math.random,spot?:Spot,rare=0){
+ const here=isleFish.filter(f=>f.isle===isle&&f.water===water&&(!f.when||(f.when==='night')===night)&&(!f.spot||f.spot===spot))
+ const luck=1+Math.min(12,dry)*.18+rare*5,weight=(f:IsleFish)=>chance[f.rank]*(f.rank==='common'?1:luck)*(f.spot?2:1)
  let roll=random()*here.reduce((n,f)=>n+weight(f),0)
  const kind=here.find(f=>(roll-=weight(f))<0)??here[0]!
  const u=random(),[lo,hi]=kind.cm

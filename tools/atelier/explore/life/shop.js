@@ -2,11 +2,12 @@
 import { carve } from './props.js';
 import { barberStand, giftStall } from './shop-shapes.js';
 import { number } from './hud.js';
+import { tackleRows } from './tackle-box.js';
 
-const TABS = { cloth: ['옷', '옷을 누르면 바로 입어 볼 수 있어요.'], pet: ['펫 옷', '한 벌 사면 친구들이 다 같이 입어요.'], room: ['가구', '산 가구는 집 보관함으로 보내 드려요.'], hair: ['머리', '이발사 싹둑이 예쁘게 잘라 줘요.'], dye: ['염색', '지금 머리 그대로 색만 바꿔요.'] };
+const TABS = { tackle: ['낚시', '여기서만 파는 낚시 장비예요. 산 장비는 바로 손에 들어요.'], cloth: ['옷', '옷을 누르면 바로 입어 볼 수 있어요.'], pet: ['펫 옷', '한 벌 사면 친구들이 다 같이 입어요.'], room: ['가구', '산 가구는 집 보관함으로 보내 드려요.'], hair: ['머리', '이발사 싹둑이 예쁘게 잘라 줘요.'], dye: ['염색', '지금 머리 그대로 색만 바꿔요.'] };
 const PLACES = {
-  dankook: [{ at: [-22, 106], yaw: -2.3, title: '단국섬 기념품점', label: '기념품점 구경', build: giftStall([0x2f5fae, 0xfff6e2], 0xf2b632), kinds: ['cloth', 'pet', 'room'] }],
-  'future-city': [{ at: [66, 124], yaw: Math.PI, title: '꾸익 백화점', label: '백화점 구경', build: giftStall([0x3f9a8c, 0xfff6e2], 0xff7a9c), kinds: ['cloth', 'pet', 'room', 'hair', 'dye'] },
+  dankook: [{ at: [-22, 106], yaw: -2.3, title: '단국섬 기념품점', label: '기념품점 구경', build: giftStall([0x2f5fae, 0xfff6e2], 0xf2b632), kinds: ['cloth', 'tackle', 'pet', 'room'] }],
+  'future-city': [{ at: [66, 124], yaw: Math.PI, title: '꾸익 백화점', label: '백화점 구경', build: giftStall([0x3f9a8c, 0xfff6e2], 0xff7a9c), kinds: ['cloth', 'tackle', 'pet', 'room', 'hair', 'dye'] },
     { at: [482.8, -434.6], yaw: 0.9, title: '싹둑 이발소', label: '머리 하기', build: barberStand, kinds: ['hair', 'dye'] }],
 };
 export function shop(L) {
@@ -14,16 +15,16 @@ export function shop(L) {
   for (const p of places) p.prop = props.add({ east: p.at[0], north: p.at[1], yaw: p.yaw, r: 1.35, wide: 1.25, far: 95, build: () => carve(p.build) });
   const hosts = new Map(), host = (kind, key) => { const id = kind + key; let h = hosts.get(id); if (!h) { h = document.createElement('i'); h.className = 'dot'; hosts.set(id, h); } return h; };
   function enter(place) {
-    const kinds = place.kinds.filter((k) => desk.cards(k).length); let words = '', chosen = '';
-    const row = (kind) => (c) => {
+    const kinds = place.kinds.filter((k) => k === 'tackle' || desk.cards(k).length); let words = '', chosen = '';
+    const tackles = tackleRows.of(L.isle), row = (kind) => (c) => {
       const pic = kind !== 'dye' && c.key !== 'own', own = c.owned && kind !== 'room', price = c.miles ? `${number(c.miles)}마일` : c.gift ? '선물 받기' : '바꾸기';
       return { name: c.name, note: c.note, host: pic ? host(kind, c.key) : null, color: `#${c.color.toString(16).padStart(6, '0')}`, lit: chosen === kind + c.key, button: c.worn ? (kind === 'cloth' ? '입는 중' : '지금 머리') : own ? '입기' : price, off: c.worn,
         pick: () => { chosen = kind + c.key; words = ''; desk.fit(kind, c.key); },
         go: () => { const r = desk.buy(kind, c.key); words = r.words; if (!r.ok) { hud.toast(r.words, 'soft'); return; } desk.off(); chosen = ''; me.cheer(1.6); hud.toast(r.words, 'gold'); hud.miles(keep.miles()); L.stars.burst(me.at.x, me.at.y + 2.3, me.at.z, [0xffe88a, 0xf59ab8, 0x9fe0d0], 14, 2.6); if (c.miles) L.moved(keep.did({ do: 'buy', id: c.key })); } };
     };
-    const show = (kind) => () => { chosen = words = ''; desk.off(); open.kind = kind; const cards = desk.cards(kind); if (kind !== 'dye') desk.photos(kind, cards.filter((c) => c.key !== 'own').map((c) => [c.key, host(kind, c.key)])); };
+    const show = (kind) => () => { chosen = words = ''; desk.off(); open.kind = kind; if (kind === 'tackle') { desk.photos(kind, tackles.map((t) => [t.id, host(kind, t.id)])); return; } const cards = desk.cards(kind); if (kind !== 'dye') desk.photos(kind, cards.filter((c) => c.key !== 'own').map((c) => [c.key, host(kind, c.key)])); };
     open = { place, kind: kinds[0], yaw: Math.atan2(me.at.x - place.prop.at.x, me.at.z - place.prop.at.z) }; me.face(open.yaw); me.still = true; me.shot = view; spin = 0; turning = false; hud.box.classList.add('shopping'); show(kinds[0])();
-    hud.sheet(place.title, kinds.map((k) => ({ name: TABS[k][0], enter: show(k), lead: () => words || `${TABS[k][1]} · 지금 ${number(keep.miles())}마일`, rows: () => desk.cards(k).map(row(k)) })), leave, true);
+    hud.sheet(place.title, kinds.map((k) => ({ name: TABS[k][0], enter: show(k), lead: () => words || `${TABS[k][1]} · 지금 ${number(keep.miles())}마일${k === 'tackle' ? `, 종이별 ${keep.stars()}개` : ''}`, rows: () => k === 'tackle' ? tackleRows(L, (id) => host(k, id)) : desk.cards(k).map(row(k)) })), leave, true);
     const b = document.createElement('button'); b.textContent = '돌아 보기'; b.onclick = () => { turning = !turning; }; hud.box.querySelector('.sheet header h2').after(b); // see the back as well
   }
   function leave() { open = null; desk?.off(); me.still = false; me.shot = null; hud.box.classList.remove('shopping'); }

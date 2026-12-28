@@ -1,6 +1,8 @@
 import {islandCalendar} from '../../../world/life-calendar.js'
 import {isleFish} from '../../../world/far-isles/life/fish.ts'
-import {foeOf} from '../../../world/far-isles/life/foes.ts'
+import {gearOf} from '../../../world/fishing/gear/fishing-gear.ts'
+import {boons,buyTackle,stockOf,tackleOf,useBait,wearTackle,type Slot} from '../../../world/far-isles/life/gear.ts'
+import {foeOf,starsOf} from '../../../world/far-isles/life/foes.ts'
 import {meals} from '../../../world/far-isles/life/meals.ts'
 import {albumMiles,memories,memoryMiles} from '../../../world/far-isles/life/memories.ts'
 import {add,keep,sellAll} from '../../../world/far-isles/life/purse.ts'
@@ -35,8 +37,8 @@ export function lifeKeeper(isle:IsleId,{home,save,locked,now}:Purse){
   sell(){const miles=sellAll(log(),isle);if(miles){pay(miles);settle()}return miles},
   popped(id:string){
    const f=foeOf(id);if(!f)return
-   const first=!log()['foe.'+id];add(log(),'foe.'+id)
-   return {miles:pay(first?f.miles*2:f.miles),first,moved:did({do:f.boss?'boss':'foe',id})}
+   const first=!log()['foe.'+id];add(log(),'foe.'+id);const stars=starsOf(f);add(log(),'star.all',stars)
+   return {stars,miles:pay(first?f.miles*2:f.miles),first,moved:did({do:f.boss?'boss':'foe',id})}
   },
   found(id:string){
    if(!memories.some(m=>m.id===id)||log()['mem.'+id])return
@@ -48,6 +50,15 @@ export function lifeKeeper(isle:IsleId,{home,save,locked,now}:Purse){
    const m=meals.find(k=>k.id===id);if(!m||home().miles<m.miles)return
    home().miles-=m.miles;add(log(),'meal.'+id);later();return did({do:'eat',id})
   },
+  /** Island tackle: bought with miles or with the paper stars monsters leave behind. */
+  stars:()=>log()['star.all']??0,gear:()=>gearOf(home()),boons:()=>boons(log()),
+  getTackle(id:string){
+   const paid=locked()?undefined:buyTackle(log(),id,home().miles);if(paid===undefined)return false
+   home().miles-=paid;later();settle();return true
+  },
+  putOn(slot:Slot,id?:string){const ok=!locked()&&wearTackle(log(),slot,id);if(ok)later();return ok},
+  left:(id:string)=>{const t=tackleOf(id);return t?stockOf(log(),t):0},
+  baited(){const used=useBait(log());if(used)later();return used},
   /** Shorter is better: a time is kept in tenths of a second. */
   timed(what:string,seconds:number,miles:number,e:Event){
    const k='time.'+what,tenths=Math.max(1,Math.round(seconds*10)),best=log()[k],record=!best||tenths<best
