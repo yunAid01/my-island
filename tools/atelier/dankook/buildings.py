@@ -21,10 +21,10 @@ def parking(kit, r, z, floors):             # 주차빌딩: grey louvre bands, o
 
 
 def dental(kit, r, z, floors):              # 복지관·치과병원: classical stone, arched portal, corner tower
-    top = block(kit, r, z, ['classic'] * floors, 'beige')
-    for i in (1, 4, floors): band(kit, r, z + i * 3.9 - .2, .4, .4, 'beige')
+    top = block(kit, r, z, ['classic'] * (floors - 1) + ['columns'], 'granite')          # a deep loggia under the cornice
+    for i in (1, 4, floors): band(kit, r, z + i * 3.9 - .2, .4, .4, 'granite')
     f = Frame(r[5], r[6])
-    kit.prism(f.rect(24, 37, -3, 2), z - 4, top + 2, 'beige', 'roof'); band(kit, f.rect(24, 37, -3, 2), top + 1, .9, .7, 'beige')
+    kit.prism(f.rect(24, 37, -3, 2), z - 4, top + 2, 'granite', 'roof'); band(kit, f.rect(24, 37, -3, 2), top + 1, .9, .7, 'granite')
     g = Frame(f.at(24, -3), f.at(37, -3))
     for base, half, tall in ((z, 3.6, 2.6), (z + 7.6, 4, 9)):
         arch = [(-half, 0), (half, 0)] + [(half * math.cos(i * math.pi / 14), tall + half * math.sin(i * math.pi / 14)) for i in range(15)]
@@ -32,7 +32,7 @@ def dental(kit, r, z, floors):              # 복지관·치과병원: classical
         for u in (-half * .5, 0, half * .5): panel(kit, g, 6.45 + u, 6.55 + u, base, base + tall + half * .8, 'frame', .1)
         for i in range(1, int(tall / 1.5) + 1): panel(kit, g, 6.5 - half, 6.5 + half, base + i * 1.5, base + i * 1.5 + .09, 'frame', .1)
     tower = f.rect(39, 47.3, -2, 9)
-    kit.prism(tower, z - 6, top + 6, 'beige', 'roof'); band(kit, tower, top + 4.6, 1.2, .8, 'beige')
+    kit.prism(tower, z - 6, top + 6, 'granite', 'roof'); band(kit, tower, top + 4.6, 1.2, .8, 'granite')
     t = Frame(f.at(39, -2), f.at(47.3, -2))
     for u in (2.1, 5.1): panel(kit, t, u, u + 1.1, z + 3, top + 2.5, 'glass-light')
 
@@ -81,14 +81,14 @@ BUILD = {
     '단국역사관': halls.history, '콘서트홀': halls.concert, '난파음악관': brick.music, '미술관': brick.art, '학군단': brick.rotc,
     '체육관(공연예술센터)': halls.gym, '베어토피아': halls.bearpit, '종합실험동': halls.labs, '건축실험동(메종트리앙글르)': maison,
     '주차빌딩': parking, '복지관 · 치과병원': dental, '무용관': dance, '집하장': depot, 'KD운송그룹 단국대영업소': shed, '창고동': shed,
-    '파워플랜트': plain(['small'], 'concrete', 5.5), '웅비홀': dorm('white', 3),
-    '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': dorm('white', 2), '집현재': dorm('brick-tan', 2, tall=3.4),
+    '파워플랜트': plain(['small'], 'concrete', 5.5), '웅비홀': dorm('white', 3, foot='brick-tan', rose=5),
+    '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': dorm('white', 2, foot='brick-tan'), '집현재': dorm('brick-tan', 2, tall=3.4),
 }
 
 
 # Halls whose walls follow the mapped outline: pier material, pairs of doors. The others bring their own way in.
 DOORS = {
-    '법학관 · 대학원동': ('granite', 3), '체육관(공연예술센터)': ('white', 3), '연민기념관': ('granite', 1), '국제관': ('granite', 2), '주차빌딩': ('white', 1),
+    '체육관(공연예술센터)': ('white', 3), '연민기념관': ('granite', 1), '국제관': ('granite', 2), '주차빌딩': ('white', 1),
     '제1공학관': ('white', 3), '제2공학관': ('white', 3), '제3공학관': ('white', 3), '사회과학관': ('white', 2), '소프트웨어 ICT관': ('white', 3), '미디어센터': ('white', 2), '난파음악관': ('white', 2),
     '글로컬 산학협력관': ('slate', 2), '학군단': ('concrete', 1), '미술관': ('granite', 2), '종합실험동': ('white', 2), '무용관': ('granite', 1), '웅비홀': ('white', 2), '집현재': ('white', 2), '집현재2': ('white', 1),
     '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': ('white', 3), '콘서트홀': ('granite', 2), '단국어린이집': ('white', 1), '건축실험동(메종트리앙글르)': ('concrete', 1),
