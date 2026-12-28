@@ -11,8 +11,9 @@ import {localField} from './local-field.mjs'
 import {gameModules} from './game-modules.mjs'
 import {localHouse} from './local-house.mjs'
 import {appearanceRegistry,projectResponse} from './appearance.mjs'
+import {localVoyage} from './local-voyage.mjs'
 
-export async function serve(f,{play=false,main=false,house=false}={}){
+export async function serve(f,{play=false,main=false,house=false,voyage=false}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
  let html=await readFile('web/index.html','utf8')
  for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
@@ -26,7 +27,7 @@ export async function serve(f,{play=false,main=false,house=false}={}){
   .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
   .replace('/*Jua-OFL.txt*/',()=> '/*'+license+'*/')
  html=html.replace('/*island-loader.js*/',()=>loader)
- const game=main&&play?await gameModules(house):null
+ const game=main&&play?await gameModules(house,voyage):null
  const module=game?.controller??await buildAccountRenderer()
  const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_CHECKPOINT_PILOT:'1',ISLAND_ACCOUNT_BATCH_MOVEMENT_PILOT:'1',
   ISLAND_ACCOUNT_CHECKPOINT_PROOF_PILOT:'1',ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT:'1',ISLAND_ACCOUNT_QUOTA_PILOT:'1',
@@ -37,6 +38,8 @@ export async function serve(f,{play=false,main=false,house=false}={}){
  const stats={profiles:0,modules:0,rest:0,legacy:0,releases:0},active=new Set()
  let url,socket
  const rpc=(name,args)=>['read','movement_read','movement_write'].includes(name)?f.checkpointRpc(name,args):f.serverHintRpc(name,args)
+ if(game&&voyage)env.ISLAND_LOCAL_VOYAGE='1'
+ const expedition=game&&voyage?localVoyage(f,env):null
  const field=play?localField(f,env):null
  const visit=game&&house?localHouse(f,env):null
  const looks=game?appearanceRegistry():null
@@ -78,6 +81,11 @@ export async function serve(f,{play=false,main=false,house=false}={}){
     const reply=looks?projectResponse(res,row=>{looks.add(f.verify(h),row);return row}):res
     return await f.profileHandler(req,reply)
    }
+   if(expedition&&body?.op==='account-expedition'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
+    if(!active.has(h))return deny(401)
+    const result=await expedition(h,body.command)
+    return res.status(result.status).end(JSON.stringify(result.data))
+   }
    if(visit&&body?.op==='account-house'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
     if(!active.has(h))return deny(401)
     const result=await visit(h,body.command)
@@ -111,7 +119,7 @@ export async function serve(f,{play=false,main=false,house=false}={}){
  url='http://127.0.0.1:'+server.address().port
  return {url,stats,socket,async close(){
   await socket.close()
-  await new Promise(ok=>server.close(ok))
+  await new Promise(ok=>{server.close(ok);server.closeAllConnections()})
   for(const h of active)await f.adapter.session({op:'account-release'},h)
  }}
 }

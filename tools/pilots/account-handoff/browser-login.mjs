@@ -9,7 +9,8 @@ export function browserLogin({browser,host,f,launch,onError,wide=i=>i===0}){
  await context.route('**/*',r=>r.request().url().startsWith(host.url+'/')||r.request().url().startsWith('blob:'+host.url+'/')?r.continue():r.abort())
  await context.addInitScript(()=>{
   const raf=requestAnimationFrame.bind(window)
-  window.requestAnimationFrame=fn=>setTimeout(()=>raf(fn),1200)
+  window.requestAnimationFrame=fn=>setTimeout(()=>raf(fn),document.body?.dataset.trip==='battle'?
+   document.body?.hasAttribute('data-focus-swing')?30:520:1200)
   window.cancelAnimationFrame=clearTimeout
   const Socket=WebSocket
   window.WebSocket=class extends Socket{
@@ -28,7 +29,8 @@ export function browserLogin({browser,host,f,launch,onError,wide=i=>i===0}){
  page.on('response',async response=>{
   if(launch&&response.url().endsWith('/api/profile')&&response.ok()){
    const d=await response.json().catch(()=>null)
-   r.loaded=d?.state&&{character:d.character,miles:d.state.home.miles,wardrobe:d.state.wardrobe,petRack:d.state.home.petRack}
+   r.loaded=d?.state&&{character:d.character,miles:d.state.home.miles,wardrobe:d.state.wardrobe,petRack:d.state.home.petRack,
+    book:d.state.home.defeated?.[d.state.role]}
   }
   if(!response.url().endsWith('/api/world')||response.request().method()!=='POST'||!response.ok())return
   const c=response.request().postDataJSON()

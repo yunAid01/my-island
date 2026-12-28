@@ -279,7 +279,7 @@ const rides=garage({leave:()=>gearShop.exit(),state:studio.state,save:studio.sav
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
 const walks=autoWalk(players.map(p=>p.root),pets.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest,scenery)
-const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where,huntPreview?sharedHunt(profile,token,notice):undefined)
+const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where,account?.hunt??(huntPreview?sharedHunt(profile,token,notice):undefined))
 onHarvest(jobs.harvest)
 const pathLamp=streetLamp(home)
 const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:studio.save,meet:jobs.meet,locked:()=>!!profile?.locked(),
@@ -645,7 +645,7 @@ function frame(){
  const rooted=newTown.ready()?.ride.riding()||away.open()||convoy.riding()||rides.open()||studio.decor.open()||jobs.reading()||specialMenu()||roster?.open()||post?.open()||!!strike||guide.open()||localMap.opened()||calendar.isOpen()||studio.yard.open()||residents.open()||walks.busy()||effect.fall||tour.chart.opened()||angler.busy()||studio.working()||studio.open()
  const {key,partner,joy}=movePlayers({p,active,id,seed:tour.trip.seed(),solo:tour.trip.solo(),dt,elapsed,t,x,z,rooted:!!rooted,effect,vehicle,
   peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits})
- if(account&&id==='home'){
+ if(account&&(id==='home'||account.hunt&&id==='lava')){
   const a=account.input(rooted?0:x,rooted?0:z);p.position.set(a.x,a.y,a.z);p.rotation.y=a.yaw
  }
  clubRun.draw(p,t);const shot=residents.shot()
@@ -688,7 +688,7 @@ notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 
 await warmShaders(renderer,scene,camera)
 if(account)try{
  frame();const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
- await account.join(room,players[active].root)
+ await account.join(room,players[active].root,()=>tour.localCrossing(active),tour.trip.busy,()=>{tools[active]='sword'})
 }catch(e){renderer.dispose();throw e}
 el('game').hidden=false
 el('login').hidden=true

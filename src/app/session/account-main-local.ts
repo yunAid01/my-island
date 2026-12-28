@@ -11,12 +11,13 @@ import {mirrorWindmill,type MainPort} from './account-main-port.ts'
 import type {PublicPeer} from '../network/world-presence-client.ts'
 import {localLookReader} from '../network/account-main-looks.ts'
 import {accountHomeVisits} from './account-home-visits.ts'
+import {localVoyage,pacedPort,type TripPlan} from './account-main-voyage.ts'
 declare const LOCAL_VISITS:boolean
 
 type Existing=Awaited<ReturnType<Transport>>&{worldId:string}
 type Start=(session:MainPort)=>Promise<()=>void>
 export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,release:()=>Promise<void>,
- display:SelfDisplay,row:Existing,start:Start){
+ display:SelfDisplay,row:Existing,start:Start,plan?:TripPlan){
  if(location.hostname!=='127.0.0.1'||document.body.dataset.localMain!=='1'||typeof start!=='function'||
   row.worldId!==ticket.worldId||row.state?.role!==ticket.role%2||row.state.home.miles!==display.miles)throw Error('Closed')
  const {connection,renew,port,hintPort,farm}=await prepareConnection(parent,ticket,release,display)
@@ -32,7 +33,7 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  const ready=()=>!closed&&!document.hidden&&lease.until>Date.now()
  const {send,pose}=localLookReader()
  const reader=accountPeerReader(ticket,{lease:()=>ready()?lease:null,send})
- const movement=await accountBatchRenderMotion(port)
+ const movement=await accountBatchRenderMotion(plan?pacedPort(port):port)
  const exit=document.createElement('button'),money=document.createElement('output')
  exit.textContent='월드 나가기';exit.style.cssText='position:absolute;right:10px;top:164px;padding:7px;border-radius:14px'
  money.setAttribute('aria-label','내 마일');money.style.cssText='position:absolute;right:10px;top:126px;background:#fff9e6;border-radius:10px;padding:6px'
@@ -51,6 +52,8 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   peers=[];home?.stop();field.close();reader.stop();hints?.stop();dispose?.()
   void release()
  }
+ if(plan)Object.assign(connection.hintConnection.limits,{reads:120,grants:16,renewals:10,received:100})
+ const trip=plan?localVoyage(plan,parent,ticket,profile,port,movement,money,()=>field.locked()?undefined:field.view()?.assetRevision,ready,stop):undefined
  const hints=await hintRenderNetwork({ticket,connection:connection.hintConnection,port:{...hintPort,
   observeFailure:code=>{document.body.dataset.localFailure=code}},reader,
   lease:()=>lease,active:ready,renew:async()=>{const v=await renew();if(v.until<=Date.now()||closed)return false;lease=v;return true},
@@ -73,22 +76,25 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   else delete badge.dataset.moved
  }
  const input=(x:number,z:number)=>{
+  if(trip?.running())return trip.visual()
   axes={x,z}
   const v=field.view(),home=profile.state.home
   if(v)mirrorWindmill(home,v,worldId)
   return movement.visual()
  }
- const join:MainPort['join']=async(room,actor)=>{
+ const join:MainPort['join']=async(room,actor,cross,busy,equip)=>{
   document.body.dataset.localStep='join'
   lease=await renew()
   if(!ready())throw Error('Lease expired')
   if(!await hints.start())throw Error('Join failed')
   document.body.dataset.localStep='ready'
+  trip?.attach(cross,busy,equip)
   if(typeof LOCAL_VISITS!=='undefined'&&LOCAL_VISITS)home=accountHomeVisits(parent,ticket,capacity,room,actor,()=>ready()&&movement.settled()&&!field.locked())
   timer=setInterval(async()=>{
    if(!ready()){stop();return}
    await hints.tick()
    if(!ready())return
+   if(trip?.running()){await trip.tick();return}
    if(room.inside()){axes={x:0,z:0};return}
    const {x,z}=field.axes(axes,movement.planning())
    const r=await movement.step(x,z)
@@ -102,7 +108,7 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   exit.onclick=stop;document.addEventListener('visibilitychange',hidden)
   document.body.dataset.localStep='init'
   const look={avatar:display.avatar,hair:display.hair}
-  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join})
+  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join,hunt:trip?.hunt})
   if(closed){dispose();throw Error('Expired')}
   return {stop}
  }catch(e){
