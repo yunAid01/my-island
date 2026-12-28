@@ -71,8 +71,10 @@ try{
   await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
   // Spread shader compilation across a single test GPU. All seats must be
   // active and see the complete group before anyone is allowed to move.
-  await Promise.all(pages.map(async(p,i)=>{await pause(i*2200);await p.enter()}))
-  await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000}))
+  for(const p of pages){
+   await p.enter()
+   await p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000})
+  }
   await until(async()=> (await all(p=>p.page.locator('#linkState').getAttribute('data-drawn').then(x=>+x===n))).every(Boolean),24000)
  }
  mark('entry');await enter()
