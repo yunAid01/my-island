@@ -16,8 +16,8 @@ const [label,seats]=groups[id],n=seats.length,budget=tripBudget(n)
 const out='.local-only/account-launch/voyage'
 const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,
  quotaPilot:true,serverHintPilot:true,launchPilot:prepareLaunch})
-let browser,host,stage='prepare',pages=[]
-const errors=[],start=Date.now()
+let host,stage='prepare',pages=[]
+const browsers=[],errors=[],start=Date.now()
 const elapsed=()=>Math.round((Date.now()-start)/1000)
 const mark=s=>{stage=s;console.log(id,s,elapsed())}
 const attr=(p,k)=>p.page.locator('body').getAttribute('data-'+k,{timeout:3000}).catch(()=>null)
@@ -62,17 +62,16 @@ try{
  await mkdir(out,{recursive:true})
  await f.quotaPreset('voyage'+n);await f.serverHintGate(true)
  host=await serve(f,{play:true,main:true,voyage:true})
- browser=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,headless:true,
-  args:['--enable-gpu','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
- const login=browserLogin({browser,host,f,launch:true,onError:e=>errors.push(e.name)})
+ // Separate browser processes keep one shader compilation from blocking
+ // all other players' first frames and heartbeat processing on a shared GPU.
+ while(browsers.length<n)browsers.push(await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,
+  args:['--enable-gpu','--enable-unsafe-swiftshader','--disable-background-timer-throttling']}))
+ const logins=browsers.map(browser=>browserLogin({browser,host,f,launch:true,onError:e=>errors.push(e.name)}))
  const enter=async()=>{
-  pages=await Promise.all(seats.map(i=>login(i,label,true)))
+  pages=await Promise.all(seats.map((i,j)=>logins[j](i,label,true)))
   await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
-  // Start one GPU load at a time, then require the whole group before moving.
-  for(const p of pages){
-   await p.enter()
-   await p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000})
-  }
+  await all(async(p,i)=>{await pause(i*3000);await p.enter()})
+  await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000}))
   await until(async()=> (await all(p=>p.page.locator('#linkState').getAttribute('data-drawn').then(x=>+x===n))).every(Boolean),24000)
  }
  mark('entry');await enter()
@@ -144,7 +143,7 @@ try{
  if(pages[0]&&!pages[0].page.isClosed())await capture('diagnostic').catch(()=>{})
  process.exitCode=1
 }finally{
- await browser?.close();await host?.close()
+ await Promise.all(browsers.map(b=>b.close()));await host?.close()
  const counts=await f.counts();await f.close()
  assert.deepEqual(counts,{leases:0,assets:9,estates:15})
 }
