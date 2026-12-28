@@ -36,13 +36,13 @@ export function hunt(L) {
       if (swing >= 0) { swing += dt; if (!landed && swing > 0.24) strike(); if (swing > SWING) swing = -1; }
       if (down > 0) { down -= dt; if (down <= 0) { me.still = false; me.doing = null; hud.toast('툭툭 털고 일어났다!', 'soft', 1.6); } }
       if (!me.wheel && !L.busy) me.doing = swing >= 0 ? { strike: swing } : down > 0 ? { cast: { phase: 'miss', seconds: 0.95, distance: 1, level: 0, net: false } } : idle > 0 ? { tool: 'sword' } : null;
-      let fresh = false, near = 0;
+      let fresh = false, near = 0; const host = L.people.all.some((p) => p.at && Math.hypot(p.at.x - me.at.x, p.at.z - me.at.z) < 3.4);   // beside a friend nobody is chased, and the toy hammer stays at hand
       for (const m of all) {
         if (m.lost) continue; if (m.away > 0) { m.away -= dt; if (m.away > 0) continue; m.at = null; m.x = m.home.x; m.z = m.home.z; }
         const far = Math.hypot(m.x - me.at.x, m.z - me.at.z); if (far > SEEN) { if (m.body) m.body.visible = m.soft.visible = false; continue; }
         if (!m.at) { if (fresh || far < 7 && m.home) continue; fresh = true; appear(m); if (!m.at) continue; }
-        m.body.visible = m.soft.visible = true; m.hurt += dt; m.born += dt; if (far < 13) near++;
-        const { go, yaw, bump } = think(m.foe, m, L.busy || me.wheel || down > 0 ? { x: 1e6, z: 1e6 } : me.at, dt); m.yaw += turn(m.yaw, yaw) * (1 - Math.exp(-dt * 7));
+        m.body.visible = m.soft.visible = true; m.hurt += dt; m.born += dt; if (far < (host ? 4.5 : 13)) near++;
+        const { go, yaw, bump } = think(m.foe, m, L.busy || me.wheel || host || down > 0 ? { x: 1e6, z: 1e6 } : me.at, dt); m.yaw += turn(m.yaw, yaw) * (1 - Math.exp(-dt * 7));
         if (go) { const p = go * dt, next = stride(m.at, Math.sin(yaw) * p, Math.cos(yaw) * p, ground, walls, sea); if (next) { m.at = next; m.x = next.x; m.z = next.z; m.step += p; } else { m.goal = 0; if (m.foe.mood === 'shy') m.stun = 0.5; } }
         if (bump && !calm && down <= 0) { down = 1.5; calm = 3.5; me.still = true; swing = -1; L.stars.burst(me.at.x, me.at.y + 1.6, me.at.z, [0xffe88a], 6, 2); hud.toast(m.foe.boss ? '쿵! 크게 휘두를 땐 옆으로 피하자.' : '꽈당! 엉덩방아를 찧었다.', 'soft'); }
         // Feet carry the weight: the body only rises while one of them pushes.
@@ -50,7 +50,7 @@ export function hunt(L) {
         m.body.position.set(m.at.x, m.at.y, m.at.z); m.body.rotation.y = m.yaw; m.body.scale.setScalar(grow); m.torso.scale.set(1 + (1 - tall) * 0.6, tall, 1 + (1 - tall) * 0.6); m.torso.rotation.set(-0.2 * wound + (m.stun > 0.4 && m.hurt > 1 ? 0.12 : 0), 0, walk * 0.07 * Math.sin(w)); m.torso.position.y = walk * 0.03 * s * Math.abs(Math.sin(w));
         m.feet.forEach((f, i) => { const a = w + i * Math.PI; f.position.z = walk * Math.sin(a) * 0.13 * s; f.position.y = walk * Math.max(0, Math.cos(a)) * 0.09 * s; }); m.soft.position.set(m.at.x, m.at.y + 0.04, m.at.z);
       }
-      if (near) idle = 2.5; else idle -= dt; hud.hit.hidden = !(idle > 0) || !!me.wheel || L.busy;
+      if (near) idle = 2.5; else idle = host ? 0 : idle - dt; hud.hit.hidden = !(idle > 0) || !!me.wheel || L.busy;
     },
     marks: () => all.filter((m) => m.body?.visible && m.hp < m.foe.hp).map((m) => ({ x: m.at.x, y: m.at.y + m.foe.size * (m.foe.boss ? 1.12 : 1.2) + 0.25, z: m.at.z, kind: 'foe', part: m.hp / m.foe.hp })),
     hide() { for (const m of all) if (m.body) m.body.visible = m.soft.visible = false; },
