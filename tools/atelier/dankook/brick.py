@@ -31,6 +31,11 @@ def wing(kit, ring, z, floors, west):
 BOX = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+def courses(kit, ring, z, top):
+    """Stone lines over the ground floor and under the parapet."""
+    band(kit, ring, z + 3.74, .2, .13, 'stone'); band(kit, ring, top - .3, .3, .2, 'stone')
+
+
 def door(kit, ring, z):
     """One lobby on each long side of a wing: both lawns lead somewhere."""
     for i in (0, 1):
@@ -53,7 +58,7 @@ def commerce(kit, r, z, floors):            # 상경관: wing on the axis, a gla
 
 
 def social(kit, r, z, floors):              # 사회과학관: hung green glass box, glazed corner by the stairs
-    top = block(kit, r, z, ['pane'] * floors, 'brick-orange')
+    top = block(kit, r, z, ['pane'] * floors, 'brick-orange'); courses(kit, r, z, top)
     f = Frame(r[1], r[2])
     glass_box(kit, f, 30, 49, -3, 0, z + 4.4, top + .4, 'glass')
     for u in (32, 47): kit.drum(*f.at(u, -2.2), z - 6, .4, .4, 10.4, 'granite', 10)
@@ -89,7 +94,7 @@ def engineering(wall):                      # 제1·2 (red) and 제3 (dark) engi
 
 
 def software(kit, r, z, floors):            # 소프트웨어 ICT관: white balcony bands, glazed stair at the end
-    top = block(kit, r, z, ['small'] + ['pane'] * (floors - 1), 'brick-orange')
+    top = block(kit, r, z, ['small'] + ['pane'] * (floors - 1), 'brick-orange'); courses(kit, r, z, top)
     f = Frame(r[0], r[1])
     for i in range(1, floors):
         y = z + i * 3.9
@@ -103,13 +108,13 @@ def software(kit, r, z, floors):            # 소프트웨어 ICT관: white balc
 
 
 def media(kit, r, z, floors):               # 미디어센터
-    top = block(kit, r, z, ['pane'] * floors, 'brick-orange')
+    top = block(kit, r, z, ['pane'] * floors, 'brick-orange'); courses(kit, r, z, top)
     f = Frame(r[2], r[3]) if len(r) < 4 else Frame(r[1], r[2])
     plant(kit, f, 10, 8, top, 8, 7, 3, 'brick-orange')
 
 
 def music(kit, r, z, floors):               # 난파음악관: tan brick, small square windows, blank end tower
-    top = block(kit, r, z, ['small'] * floors, 'brick-tan')
+    top = block(kit, r, z, ['small'] * floors, 'brick-tan'); courses(kit, r, z, top)
     f = Frame(r[15], r[16])
     block(kit, f.rect(f.long - 13, f.long + .4, -.5, 13), z, ['blank'] * floors + ['blank'], 'brick-tan')
     kit.prism(f.rect(8, 18, -4, 0), z + 3.3, z + 4, 'white'); kit.cap(f.rect(8, 18, -4, 0), z + 3.3, 'white', False)
@@ -117,7 +122,7 @@ def music(kit, r, z, floors):               # 난파음악관: tan brick, small 
 
 
 def art(kit, r, z, floors):                 # 미술관
-    top = block(kit, r, z, ['pane'] + ['small'] * (floors - 1), 'brick-tan')
+    top = block(kit, r, z, ['pane'] + ['small'] * (floors - 1), 'brick-tan'); courses(kit, r, z, top)
     f = Frame(r[0], r[1]); plant(kit, f, 30, 10, top, 8, 8, 3.6, 'brick-tan'); plant(kit, f, 45, 10, top, 10, 6, 2.4, 'steel')
     kit.drum(222, -28, z - 9, 9, 9, top + 1.3 - z + 9, 'brick-tan', 36); band(kit, [(222 + 9 * math.cos(i * math.tau / 36), -28 + 9 * math.sin(i * math.tau / 36)) for i in range(36)], top + .9, .4, .1, 'granite')
 

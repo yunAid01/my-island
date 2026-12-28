@@ -14,7 +14,7 @@ def law(kit, r, z, floors):                 # 중재관(법학동·대학원동)
     low = [f.at(0, Frame(r[1], r[2]).long - 34), r[2], r[3], r[4], r[5]]
     top = block(kit, tall, z, ['columns'] + ['ribbon'] * (floors - 1), 'granite')
     glass_box(kit, f, f.long / 2 - 2.4, f.long / 2 + 2.4, -4, 1, z + 3, top + 5.5, 'glass-light', 2.4)
-    kit.prism(f.rect(-1, f.long + 1, 8, d - 6), top + 3, top + 3.5, 'steel'); storeys(kit, f.rect(2, f.long - 2, 10, d - 8), top, ['curtain'], 3)
+    kit.prism(f.rect(-1, f.long + 1, 8, d - 6), top + 3, top + 3.5, 'steel'); kit.cap(f.rect(-1, f.long + 1, 8, d - 6), top + 3, 'steel', False); storeys(kit, f.rect(2, f.long - 2, 10, d - 8), top, ['curtain'], 3)
     e = Frame(tall[2], tall[3])            # black slate end with the glazed stair, seen from the bear plaza
     kit.prism(e.rect(-.4, e.long + .4, -.5, 7), z - 9, top + 1.6, 'slate'); glass_box(kit, e, 3, 8.5, -1.2, 0, z + 1, top + .5, 'glass-light', 1.8)
     for i in range(36): kit.prism(f.rect(-20, 1, -12 + i * .8, 18), z - 9, z - 5.6 + i * .155, 'granite')      # broad open steps beside the pilotis
@@ -34,6 +34,8 @@ def glocal(kit, r, z, floors):              # 글로컬 산학협력관: grey pa
 def lattice(kit, f, u0, u1, z0, z1):
     """Arabesque screen: overlapping rings and an eight-point star in every cell."""
     panel(kit, f, u0, u1, z0, z1, 'granite-dark', .3)
+    for u in (u0 + .1, u1 - .1):                             # brackets back to the wall
+        for i in range(4): kit.box(*f.at(u, -.17), z0 + .1 + (z1 - z0 - .3) * i / 3, .12, .36, .12, 'steel', f.turn)
     n, m = round((u1 - u0) / 1.25), round((z1 - z0) / 1.25)
     a, b = (u1 - u0) / n, (z1 - z0) / m
     p = lambda u, z: (*f.at(u, -.42), z)

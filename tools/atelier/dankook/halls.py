@@ -92,7 +92,7 @@ def bearpit(kit, r, z, floors):             # 베어토피아: bent dark-stone r
         kit.walls(ring[:2] + [f.at(f.long + .6, .5), f.at(-.6, .5)], z + 1.2, z + 4.8, 'slate')
         kit.cap(ring, z + 4.8, 'slate', False); kit.walls(ring, z + 4.8, z + 6.4, 'slate'); crown(kit, ring, z + 6.4, 'slate', .4); kit.cap(offset(ring, -.6), z + 6.6, 'cobble')
         if p == b: kit.prism(f.rect(1, f.long - 2, -2, 0), z + 4.6, z + 4.75, 'blue')
-        for i in range(3): kit.drum(*f.at(8 + i * 7, 4), z + 6.6, .06, .06, 2.3, 'frame', 6); kit.drum(*f.at(8 + i * 7, 4), z + 8.6, 1.7, 0, .6, 'white', 8, False); kit.box(*f.at(10 + i * 7, 5.5), z + 6.6, 1.3, .8, .7, 'brick-red', f.turn)
+        for i in range(3): kit.drum(*f.at(8 + i * 7, 4), z + 6.6, .06, .06, 2.62, 'frame', 6); kit.drum(*f.at(8 + i * 7, 4), z + 8.6, 1.7, 0, .6, 'white', 8, False); kit.box(*f.at(10 + i * 7, 5.5), z + 6.6, 1.3, .8, .7, 'brick-red', f.turn)
     plant(kit, Frame(a, b), 26, 4.5, z + 6.4, 5, 4, 2, 'white')
 
 

@@ -4,16 +4,17 @@ import math
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 import facade
-from fittings import doors, planter
+from fittings import bench, doors, planter
 from mass import Frame, panel
 from ways import WIDTH
 
-PATHS, DRIVES, WALLS, PLANTS = None, None, [], []
+PATHS, DRIVES, FEET, WALLS, PLANTS = None, None, None, [], []
 
 
 def know(data):
     """Called once by build.py: where people walk, and what else stands about."""
-    global PATHS, DRIVES, WALLS
+    global PATHS, DRIVES, FEET, WALLS
+    FEET = unary_union([LineString(w['line']).buffer(1.6) for w in data['ways'] if w['kind'] != 'service'])
     DRIVES = unary_union([LineString(w['line']).buffer(WIDTH.get(w['kind'], 5) / 2 + .4) for w in data['ways'] if w['kind'] in ('service', 'secondary', 'residential', 'unclassified', 'tertiary')])
     PATHS = unary_union([LineString(w['line']) for w in data['ways']] + [Polygon(a['ring']) for a in data['areas'] if a['kind'] in ('plaza', 'pedestrian')]); WALLS = [Polygon(b['ring']).buffer(0) for b in data['buildings']]
 
@@ -36,6 +37,43 @@ def spot(edges, z, half=4.2):
     return best and best[1:]
 
 
+def rack(kit, f, u, z):
+    """Five hoops with three bicycles leaning in them."""
+    for i in range(5):
+        a = u + (i - 2) * .75
+        for v in (-1.0, -1.7): kit.box(*f.at(a, v), z - .3, .05, .05, 1.05, 'steel', f.turn)
+        kit.box(*f.at(a, -1.35), z + .72, .05, .75, .05, 'steel', f.turn)
+        if i % 2: continue
+        paint = ('teal', 'mat-red', 'blue')[i // 2]; b = a + .16
+        for v in (-.85, -1.9):                                                              # wheels: thin rings of eight
+            pts = [(v + .33 * math.cos(k * math.pi / 4), z + .35 + .33 * math.sin(k * math.pi / 4)) for k in range(8)]
+            for (v0, h0), (v1, h1) in zip(pts, pts[1:] + pts[:1]): stick(kit, f, b, v0, h0, v1, h1, 'frame')
+        for v0, h0, v1, h1 in ((-.85, .35, -1.1, .85), (-1.1, .85, -1.65, .8), (-1.65, .8, -1.35, .35), (-1.35, .35, -1.1, .85), (-1.35, .35, -.85, .35), (-1.9, .35, -1.68, 1.0)): stick(kit, f, b, v0, z + h0, v1, z + h1, paint)
+        kit.box(*f.at(b, -1.08), z + .88, .12, .26, .06, 'frame', f.turn); kit.box(*f.at(b, -1.68), z + 1.0, .5, .05, .05, 'frame', f.turn)
+
+
+def stick(kit, f, u, v0, z0, v1, z1, mat, t=.025):
+    """A thin bar in the plane u = const, seen from both sides."""
+    d = math.hypot(v1 - v0, z1 - z0) or 1; a, b = (z0 - z1) / d * t, (v1 - v0) / d * t
+    q = [(*f.at(u, v0 - a), z0 - b), (*f.at(u, v1 - a), z1 - b), (*f.at(u, v1 + a), z1 + b), (*f.at(u, v0 + a), z0 + b)]; kit.face(q, mat); kit.face(q[::-1], mat)
+
+
+def side(kit, f, u, s, bikes):
+    """Beside a lobby, while the wall and level ground last: bicycles or a bench, then a low bed of azaleas."""
+    def free(a, b):
+        if min(a, b) < .5 or max(a, b) > f.long - .5: return False
+        hi, lo = level(f, (a + b) / 2, abs(b - a) / 2); strip = Polygon(f.rect(min(a, b), max(a, b), -2.3, -.2)); return hi - lo < .3 and not FEET.intersects(strip) and not DRIVES.intersects(strip) and sum(w.intersects(strip) for w in WALLS) == 0
+    if free(u, u + s * 4.2):
+        c = u + s * 2.1; x, y = f.at(c, -1); z = facade.GROUND(x, y)
+        if bikes: rack(kit, f, c, z)
+        else: bench(kit, x, y, z, f.turn); kit.drum(*f.at(c + s * 1.7, -1), z - .2, .24, .27, 1.05, 'granite-dark', 12); kit.drum(*f.at(c + s * 1.7, -1), z + .85, .29, .29, .06, 'steel', 12)
+    for i in range(3):
+        a = u + s * (4.6 + i * 5)
+        if not free(a, a + s * 4.6): return
+        c = a + s * 2.3; x, y = f.at(c, -.85); z = facade.GROUND(x, y); planter(kit, x, y, z, f.turn, 4.6, 1, .24)
+        for q in (-1.7, -.6, .55, 1.65): px, py = f.at(c + q, -.85); PLANTS.append(('azalea', px, py, z + .16, .55 + .08 * math.sin(c + q), q * 3 + a))
+
+
 def lobby(kit, f, u, soil, wall='white', pairs=2, deep=2, high=3.5):
     """Glass front between two piers under a flat canopy; steps make up what the ground falls."""
     half = pairs * 1.05 + 1.3; z = soil + .05; front = Frame(f.at(u - half, -deep), f.at(u + half, -deep)); wide = front.long
@@ -46,7 +84,7 @@ def lobby(kit, f, u, soil, wall='white', pairs=2, deep=2, high=3.5):
         panel(kit, g, s, s + .74, z + .05, z + 2.95, 'glass', .02)
         for q in (.03, .71): kit.box(*g.at(s + q, -.06), z, .06, .08, 2.98, 'frame', g.turn)
         for h in (0, 1.0, 2.35, 2.92): kit.box(*g.at(s + .37, -.05), z + h, .74, .06, .06, 'frame', g.turn)
-    kit.prism(f.rect(u - half - .5, u + half + .5, -deep - 1.9, .02), z + high, z + high + .34, 'white', 'slate'); kit.cap(f.rect(u - half - .5, u + half + .5, -deep - 1.9, .02), z + high, 'wood', False)
+    kit.prism(f.rect(u - half - .5, u + half + .5, -deep - 1.9, .02), z + high, z + high + .34, 'white', 'roof'); kit.cap(f.rect(u - half - .5, u + half + .5, -deep - 1.9, .02), z + high, 'wood', False)
     for s in (-half + .1, half - .1): kit.drum(*f.at(u + s, -deep - 1.55), z - 1.2, .1, .1, high + 1.2, 'steel', 10); kit.drum(*f.at(u + s, -deep - 1.55), z - .2, .2, .2, .3, 'granite-dark', 10)
     for s in (-1.4, 1.4): kit.box(*f.at(u + s, -deep - .9), z + high - .05, .7, .16, .05, 'lamp', f.turn)
     kit.box(*f.at(u, -deep - .85), z, pairs * 2, 1.2, .025, 'frame', f.turn)
@@ -57,6 +95,7 @@ def lobby(kit, f, u, soil, wall='white', pairs=2, deep=2, high=3.5):
         if abs(here - z) > .5: continue
         planter(kit, x, y, here, f.turn, 2.2, 1.1, .5)
         for q in (-.55, .55): PLANTS.append(('azalea', x + math.cos(f.turn) * q, y + math.sin(f.turn) * q, here + .4, .5, q + u))
+    for s in (-1, 1): side(kit, f, u + s * (half + 3.4), s, s > 0)
     return z
 
 

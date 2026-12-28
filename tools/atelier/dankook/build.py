@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, library, parking, planting, porch, props, roads, stairway, street, student, terrain
+import clash, facade, landmarks, library, parking, planting, porch, props, roads, stairway, street, student, terrain, warmth
 from trees import tree
 from bears import bears
 from buildings import building
@@ -25,7 +25,7 @@ data = json.loads((HERE / 'campus.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
-land = Ground(data)
+warmth.settle(); land = Ground(data)
 settle(data, land.campus)
 quay = landmarks.quay(land); data['ways'].append({'kind': 'service', 'line': [[-206, 353], list(quay[0])]})
 scene['sea'] = land.sea
@@ -33,8 +33,9 @@ facade.SILLS = True; porch.know(data); facade.GROUND = land.at                  
 for i, b in enumerate(data['buildings']):
     building(b, i)
 solid = clash.trees(scene); clash.windows(solid, None, True); clash.trim(data, land, solid)
-paint(land, data, OUT / 'ground.jpg')
-terrain.mesh(land, OUT / 'ground.jpg', terrain.coast(land, OUT / 'coast.jpg'))
+paint(land, data, OUT / 'ground.jpg'); coast = terrain.coast(land, OUT / 'coast.jpg')
+for name in ('ground.jpg', 'coast.jpg'): warmth.picture(OUT / name)
+terrain.mesh(land, OUT / 'ground.jpg', coast)
 props.stairs(data, land).bake('campus-stairs')
 roads.roads(land, data, width, [land.stair.buffer(8), Point(-175.6, 320).buffer(9), parking.apron(data), *parking.lots(data)], LineString(AXIS.coords[1:]))
 for ring in data['ponds']:

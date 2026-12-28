@@ -3,7 +3,7 @@
 UNSEEN buildings had no photograph yet; their walls are placeholders.
 """
 import math
-import library, clash, porch
+import library, clash, porch, trim
 import brick, granite, halls, intl, mainhall
 from dorm import dorm
 from student import student
@@ -57,9 +57,9 @@ def maison(kit, r, z, floors):              # 메종 트리앙글르: raw concre
 def shed(kit, r, z, floors):                # 버스 영업소: white gabled sheds
     f = Frame(r[0], r[1]); w, d = f.long, Frame(r[1], r[2]).long
     p = lambda u, v, h: (*f.at(u, v), z + h)
-    kit.walls(r, z - 5, z + 4, 'white')
+    eave = 3.8 + 3 * .6 / (d / 2 + .6); kit.walls(r, z - 5, z + eave, 'white')        # walls and gables run right up to the roof sheets
     for u, turn in ((0, 1), (w, 0)):
-        tri = [p(u, 0, 4), p(u, d, 4), p(u, d / 2, 6.6)]
+        tri = [p(u, 0, eave), p(u, d, eave), p(u, d / 2, 6.8)]
         kit.face(tri[::-1] if turn else tri, 'white')
     kit.face([p(-.5, -.6, 3.8), p(w + .5, -.6, 3.8), p(w + .5, d / 2, 6.8), p(-.5, d / 2, 6.8)], 'roof-metal')
     kit.face([p(-.5, d / 2, 6.8), p(w + .5, d / 2, 6.8), p(w + .5, d + .6, 3.8), p(-.5, d + .6, 3.8)], 'roof-metal')
@@ -99,5 +99,5 @@ def building(data, number):
     make = halls.stand if data['kind'] == 'grandstand' else BUILD.get(name, plain(['dorm', 'dorm'], 'white', 3.4))
     make(kit, ccw([tuple(p) for p in data['ring']]), data['z'], int(data['floors'] or STOREYS.get(name, 1)))
     if name in DOORS: porch.enter(kit, ccw([tuple(p) for p in data['ring']]), data['z'], *DOORS[name])
-    clash.tidy(kit)
+    trim.finish(kit, name); clash.tidy(kit)
     return kit.bake(f'bldg-{number:02d}-{name if data["kind"] != "grandstand" else "stand"}')

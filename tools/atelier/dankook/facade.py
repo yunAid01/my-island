@@ -69,6 +69,8 @@ class Edge:
         for i in range(bars):
             u = u0 + (u1 - u0) * (i + 1) / (bars + 1)
             self.pane(u - .04, u + .04, g0, z1, 'frame', d - .055)
+        fate = int(abs(p(u0, 0)[0] * 7.3 + p(u0, 0)[1] * 3.1 + z0 * 5.7) * 10) % 10
+        if SILLS and glass == 'glass' and z1 - g0 > 1.2 and fate < 4: self.pane(u0 + edge, u1 - edge, z1 - (z1 - g0) * (.28, .45, .62, .8)[fate], z1 - edge, 'blind', d - .03)       # somebody has let the blind down
         k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
 
     def ledge(self, u0, u1, z, h=.13, out=.11):

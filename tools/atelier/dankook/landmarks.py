@@ -44,6 +44,7 @@ def tower():                                # 14 m: split pillar, slim pyramid (
         for lo, hi in ((-.07, .07),):
             k.face([(p[0], p[1], p[2] + lo), (q[0], q[1], q[2] + lo), (q[0], q[1], q[2] + hi), (p[0], p[1], p[2] + hi)], 'steel')
             k.face([(q[0], q[1], q[2] + lo), (p[0], p[1], p[2] + lo), (p[0], p[1], p[2] + hi), (q[0], q[1], q[2] + hi)], 'steel')
+    for s in (-1, 1): k.box(s * 1.95, 0, 10.35 + s * .5 - .05, 1.95, .1, .1, 'steel')       # arms that carry the ring
     for s in (-1, 1): coin(k, s * 3.9, -1.6, 2.25, 1.15, s * .45)
     return k
 
