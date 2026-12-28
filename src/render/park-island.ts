@@ -10,6 +10,7 @@ import {gardenConnectorArea} from '../world/park-garden-district.ts'
 import {promenadePlanters,buntingPosts} from '../world/park-footprints.ts'
 import {parkPaving} from './park-paths.ts'
 import {parkTrees} from '../world/park-timber.ts'
+import {zooPond} from '../world/park-zones.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const pi=Math.PI,sides=[-1,1]
@@ -152,11 +153,10 @@ function shore(root:T.Group){
   for(let i=0;i<6000&&spots.length<3200;i++){
    const x=Math.sin(i*3.1731)*24634.6345,z=Math.sin(i*5.9123)*12345.6789
    const px=(x-Math.floor(x)-.5)*130,pz=(z-Math.floor(z)-.5)*86-28
-   if(radius(px,pz)>.95||Math.abs(px)<20&&Math.abs(pz)<15.5||near(px,pz)||gardenConnectorArea(px,pz,.35))continue
+   if(radius(px,pz)>.95||Math.abs(px)<20&&Math.abs(pz)<15.5||near(px,pz)||zooPond(px,pz)||gardenConnectorArea(px,pz,.35))continue
    const size=.75+.6*((i*7)%10)/10
    spots.push(m.compose(new T.Vector3(px,-.106,pz),turn.setFromAxisAngle(up,i*1.7),new T.Vector3(size,size*(.8+.4*((i*3)%5)/5),size)).clone())
   }
-
   // Sparse painted clover and grass marks break up the large lawns without
   // adding collision surfaces or individual draw calls.
   const details:number[]=[],tones:number[]=[]
