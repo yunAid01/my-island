@@ -1,7 +1,6 @@
 """1:1 ground map: roads, red pavements, brick plazas, courts, track."""
 import math
 import numpy as np
-import lakes
 from PIL import Image, ImageDraw, ImageFilter
 from ways import WIDTH
 from shapely.geometry import LineString, Point, Polygon
@@ -112,6 +111,7 @@ def paint(land, data, path):
         for i, r in enumerate(range(48, 12, -2)): s.fill(c.buffer(r).intersection(g), '#d3a083' if i % 2 else '#b97659')
         for k in (-1, 1): sunburst(s, Point(c.x + k * 21, c.y + k * 21), 12)
         for k in (-1, 1): s.fill(Point(c.x + 17 + k * 13, c.y - 17 + k * 13).buffer(8).intersection(g), '#a3ac5e')
+    import lakes                    # here, not above: lakes needs props, and props needs this file
     from planting import belt
     s.fill(belt(data, land), '#919d52')
     sunburst(s, Point(200, 100), 7)
