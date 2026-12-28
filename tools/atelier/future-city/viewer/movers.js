@@ -23,7 +23,7 @@ export function movers(scene, routes, parts, pads) {
     const k = `${m.geometry.uuid}/${m.material.uuid}`, s = sets.get(k) || { geometry: m.geometry, material: m.material, who: [] }; s.who.push(m.unit); sets.set(k, s); units.set(m.unit.id, m.unit);
   }
   for (const s of sets.values()) { s.mesh = new THREE.InstancedMesh(s.geometry, s.material, s.who.length); s.mesh.frustumCulled = false; s.mesh.receiveShadow = true; scene.add(s.mesh); }
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), view = new THREE.Frustum(), lens = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 14);
   const flights = pads.length > 1 ? [0, 1, 2, 3].map((i) => ({ i, from: pads[i % pads.length], to: pads[(i + 1) % pads.length] })) : [];
   function fly(u, t) {                     // straight up, across above every roof, straight down, then a rest on the pad
     const f = flights[u.fly % flights.length], high = 128 + f.i * 4, flat = f.from.distanceTo(a.copy(f.to).setY(f.from.y)), up1 = (high - f.from.y) / 5, over = flat / 14, down = (high - f.to.y) / 4, rest = 18, loop = up1 + over + down + rest;
@@ -33,14 +33,17 @@ export function movers(scene, routes, parts, pads) {
   }
   return {
     count: units.size, table, units,
-    tick(t) {
+    /** Only what the camera can see goes to the graphics card. */
+    tick(t, camera) {
       for (const u of units.values()) {
         if (u.fly !== undefined) { fly(u, t); continue; }
         const r = table[u.route], s = r.where(t + u.phase * r.total) - u.back, half = u.long / 2 - 1.4;
         if (!r.pose(s + half, a) || !r.pose(s - half, b)) { u.matrix.copy(hide); continue; }
         c.addVectors(a, b).multiplyScalar(0.5); a.sub(b).normalize(); if (u.flip) a.negate(); side.crossVectors(a, UP).normalize(); up.crossVectors(side, a); u.matrix.makeBasis(a, up, side).setPosition(c); u.at = c.clone();
       }
-      for (const s of sets.values()) { s.who.forEach((u, i) => s.mesh.setMatrixAt(i, u.matrix)); s.mesh.instanceMatrix.needsUpdate = true; }
+      if (camera) { camera.updateMatrixWorld(); view.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
+      for (const u of units.values()) { ball.center.setFromMatrixPosition(u.matrix); u.seen = u.matrix.elements[15] && u.matrix.elements[5] && (!camera || view.intersectsSphere(ball)); }
+      for (const s of sets.values()) { let n = 0; for (const u of s.who) if (u.seen) s.mesh.setMatrixAt(n++, u.matrix); s.mesh.count = n; s.mesh.visible = n > 0; if (n) s.mesh.instanceMatrix.needsUpdate = true; }
     },
   };
 }

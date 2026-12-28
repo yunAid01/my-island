@@ -3,7 +3,7 @@
 UNSEEN buildings had no photograph yet; their walls are placeholders.
 """
 import math
-import library, clash
+import library, clash, porch, trim
 import brick, granite, halls, intl, mainhall
 from dorm import dorm
 from student import student
@@ -57,9 +57,9 @@ def maison(kit, r, z, floors):              # 메종 트리앙글르: raw concre
 def shed(kit, r, z, floors):                # 버스 영업소: white gabled sheds
     f = Frame(r[0], r[1]); w, d = f.long, Frame(r[1], r[2]).long
     p = lambda u, v, h: (*f.at(u, v), z + h)
-    kit.walls(r, z - 5, z + 4, 'white')
+    eave = 3.8 + 3 * .6 / (d / 2 + .6); kit.walls(r, z - 5, z + eave, 'white')        # walls and gables run right up to the roof sheets
     for u, turn in ((0, 1), (w, 0)):
-        tri = [p(u, 0, 4), p(u, d, 4), p(u, d / 2, 6.6)]
+        tri = [p(u, 0, eave), p(u, d, eave), p(u, d / 2, 6.8)]
         kit.face(tri[::-1] if turn else tri, 'white')
     kit.face([p(-.5, -.6, 3.8), p(w + .5, -.6, 3.8), p(w + .5, d / 2, 6.8), p(-.5, d / 2, 6.8)], 'roof-metal')
     kit.face([p(-.5, d / 2, 6.8), p(w + .5, d / 2, 6.8), p(w + .5, d + .6, 3.8), p(-.5, d + .6, 3.8)], 'roof-metal')
@@ -86,9 +86,19 @@ BUILD = {
 }
 
 
+# Halls whose walls follow the mapped outline: pier material, pairs of doors. The others bring their own way in.
+DOORS = {
+    '법학관 · 대학원동': ('granite', 3), '체육관(공연예술센터)': ('white', 3), '연민기념관': ('granite', 1), '국제관': ('granite', 2), '주차빌딩': ('white', 1),
+    '제1공학관': ('white', 3), '제2공학관': ('white', 3), '제3공학관': ('white', 3), '사회과학관': ('white', 2), '소프트웨어 ICT관': ('white', 3), '미디어센터': ('white', 2), '난파음악관': ('white', 2),
+    '글로컬 산학협력관': ('slate', 2), '학군단': ('concrete', 1), '미술관': ('granite', 2), '종합실험동': ('white', 2), '무용관': ('granite', 1), '웅비홀': ('white', 2), '집현재': ('white', 2), '집현재2': ('white', 1),
+    '단국대학교 죽전캠퍼스 행복기숙사 (진리관)': ('white', 3), '콘서트홀': ('granite', 2), '단국어린이집': ('white', 1), '건축실험동(메종트리앙글르)': ('concrete', 1),
+}
+
+
 def building(data, number):
     name, kit = data['name'] or 'annex', Kit()
     make = halls.stand if data['kind'] == 'grandstand' else BUILD.get(name, plain(['dorm', 'dorm'], 'white', 3.4))
     make(kit, ccw([tuple(p) for p in data['ring']]), data['z'], int(data['floors'] or STOREYS.get(name, 1)))
-    clash.tidy(kit)
+    if name in DOORS: porch.enter(kit, ccw([tuple(p) for p in data['ring']]), data['z'], *DOORS[name])
+    trim.finish(kit, name); clash.tidy(kit)
     return kit.bake(f'bldg-{number:02d}-{name if data["kind"] != "grandstand" else "stand"}')

@@ -43,8 +43,9 @@ for name, s in build.items():                             # 2 buildings and glas
         if p.material_index in glass and abs(p.normal.z) < .5 and p.area > .3:
             seen['glass panes'] = seen.get('glass panes', 0) + 1; c = p.center + p.normal * 1.4
             if land.at(c.x, c.y) > max(s.me.vertices[i].co.z for i in p.vertices) - .2: note('window under the soil', (name, tuple(round(q) for q in c)))
-audit.windows(build, note)                                # 3 glass against walls and glass on glass
+trims = audit.solids(scene, lambda n: n.startswith('trim-')); audit.windows(trims, note); audit.windows(build, note)                                # 3 glass against walls and glass on glass
 for n, s in {**build, **{n: v for n, v in floor.items() if not n.startswith(('island-ground', 'island-streets'))}}.items(): audit.loose(s, (lambda x, y, z=s.lo.z: z) if n.startswith(('bldg-106', 'bldg-902')) else land.at, note)      # 4 loose parts
+for s in trims.values(): audit.loose(s, land.at, note, hosts=list(build.values()))
 for n in ('bldg-029-꾸익 백화점 서관과 주차장', 'bldg-034-꾸익 백화점'): build['bldg-902-하늘다리'].tree.overlap(build[n].tree) or note('skybridge not joined', (n,))
 wall = audit.solids(scene, lambda n: not n.startswith(('island-ground', 'island-streets', 'marks', 'mover-', 'train-quiet', 'tree-tuft', 'tree-flower')))
 

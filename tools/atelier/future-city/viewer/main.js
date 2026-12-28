@@ -4,10 +4,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { arrived, bytes, sharpness, trip } from '../../dankook/viewer/cargo.js';
+import { arrived, bytes, light, sharpness, trip } from '../../dankook/viewer/cargo.js';
 import { contact } from './depth.js';
 import { distant } from '../../dankook/viewer/distant.js';
 import { dress, halos, looks } from './looks.js';
+import { bundle } from './bundle.js';
+import { trims } from './trims.js';
 import { movers } from './movers.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
@@ -27,7 +29,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer), orbit = new OrbitControls(camera, renderer.domElement);
 const picture = contact(renderer, scene, camera); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2600, zoomToCursor: true });
-const solid = [], floor = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|road-bench|lamp-garden)/;
+const solid = [], floor = [], still = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|road-bench|lamp-garden)/;
 const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
 
 const info = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData; return {}; };
@@ -52,7 +54,7 @@ function place(root) {
     if (material.name === 'lamp' && HEAD[kind]) for (const o of list) lamps.push(new THREE.Vector3(...HEAD[kind]).applyMatrix4(o.matrixWorld));
     if (list.length === 1) {
       const m = list[0]; m.castShadow = name !== 'island-ground' && name !== 'marks'; m.receiveShadow = true;
-      if (FLOOR.test(name)) floor.push(m); if (!FLOOR.test(name) || name.startsWith('bldg')) solid.push(m); continue;
+      if (/^(bldg|road|deck|viaduct|rail|gantry|sport|park)/.test(name)) still.push(m); if (FLOOR.test(name)) floor.push(m); if (!FLOOR.test(name) || name.startsWith('bldg')) solid.push(m); continue;
     }
     const cells = new Map();
     for (const o of list) { const p = o.getWorldPosition(new THREE.Vector3()), k = `${Math.round(p.x / 160)}/${Math.round(p.z / 160)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(o.matrixWorld.clone()); }
@@ -62,7 +64,7 @@ function place(root) {
     }
     for (const o of list) o.removeFromParent();
   }
-  scene.add(root);
+  scene.add(root); bundle(scene, still);
 }
 
 const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '')).scene; place(model);
@@ -83,15 +85,15 @@ $('walk').onclick = () => mode(!walking);
 const ray = new THREE.Raycaster(); let down = null;
 function name(x, y) {
   ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
-  const hit = ray.intersectObjects([...solid, ...floor])[0]; return hit && owner(hit.object).match(/^bldg-(?:home-)?\d+-(.+?)(?:\.\d+)?$/)?.[1];
+  const hit = ray.intersectObjects([...solid, ...floor]).find((h) => !owner(h.object).startsWith('trim-')); return hit && owner(hit.object).match(/^bldg-(?:home-)?\d+-(.+?)(?:\.\d+)?$/)?.[1];
 }
 renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const n = name(e.clientX, e.clientY); $('label').textContent = n || ''; $('label').hidden = !n; });
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); go(PLACES[0]); const thin = distant(scene, camera); if (stop) mode(true, true);
+addEventListener('resize', size); size(); go(PLACES[0]); const thin = distant(scene, camera), near = trims(solid.filter((m) => owner(m).startsWith('trim-')), camera, light ? 70 : 420); if (stop) mode(true, true);
 const clock = new THREE.Clock(); let ready = () => { ready = () => {}; arrived(); };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; if (walking) walk.step(dt, now); else orbit.update();
-  heavens.frame(walking ? walk.focus() : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick((Date.now() - start) / 1000); mood.tick(camera, now); thin(); picture.draw(); ready();
+  heavens.frame(walking ? walk.focus() : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick((Date.now() - start) / 1000, camera); mood.tick(camera, now); thin(); near(); picture.draw(); ready();
 });
 window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, walk, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };

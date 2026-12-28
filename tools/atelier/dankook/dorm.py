@@ -4,10 +4,24 @@ from facade import band, crown, storeys
 from mass import Frame, panel
 
 
+def guards(kit, ring, z, floors, tall, bay=3.3, share=.46):
+    """Low steel bars across every window above the ground floor."""
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        f = Frame(a, b); n = int(f.long / bay + .45)
+        if f.long < 2.2 or not n: continue
+        wide = f.long / n
+        for i in range(1, floors):
+            for j in range(n):
+                u0, u1, h = j * wide + wide * (1 - share) / 2, (j + 1) * wide - wide * (1 - share) / 2, z + i * tall + .78
+                for k in (.18, .42): panel(kit, f, u0 - .05, u1 + .05, h + k, h + k + .045, 'frame', .05)
+
+
 def dorm(upper, low, foot='brick-orange', cores=1, tall=3.2, tower='sand'):
     def make(kit, r, z, floors):
         low_n = min(low, floors - 1); kit.walls(r, z - 13, z, 'granite-dark'); mid = storeys(kit, r, z, ['dorm'] * low_n, tall, foot); band(kit, r, mid - .15, .3, .1, 'white')
-        top = storeys(kit, r, mid, ['dorm'] * (floors - low_n), tall, upper); crown(kit, r, top, 'white', 1.0)
+        top = storeys(kit, r, mid, ['dorm'] * (floors - low_n), tall, upper); crown(kit, r, top, 'white', 1.0); kit.blocks.append((r, z, top))
+        for i in range(low_n + 3, floors, 3): band(kit, r, z + i * tall - .1, .16, .07, 'stone')
+        guards(kit, r, z, floors, tall)
         for f in (Frame(a, b) for a, b in zip(r, r[1:] + r[:1])):
             if f.long < 26: continue
             n = max(1, round(f.long / 34)) * cores

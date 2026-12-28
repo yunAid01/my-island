@@ -88,7 +88,7 @@ def bears(name, at, turn):
     base = k.bake(name + '-plinth'); base.location, base.rotation_euler.z = at, turn
     rock = [[(rng.uniform(-.75, .7), rng.uniform(-1.2, 1.3), 2.86, .32), (rng.uniform(-.6, .5), rng.uniform(-1.0, 1.2), 3.0, .3)] for _ in range(26)]
     for chains, mat, up, part in ((MOTHER + CUB, 'bronze', 3.2, name), (rock, 'bronze', 0, name + '-rock')):
-        mesh = skin(chains, .028 if up else .08)
+        mesh = skin(chains, .04 if up else .1)
         mesh.materials.clear(); mesh.materials.append(material(mat)); mesh.shade_smooth()
         o = bpy.data.objects.new(part, mesh); o.location, o.rotation_euler.z = (x, y, z + up), turn
         bpy.context.collection.objects.link(o)

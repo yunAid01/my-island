@@ -1,13 +1,16 @@
-"""초록타워, 문화홀 and the brick civic row round the grid-paved plaza, plus the furniture hall across the road."""
+"""초록타워, 문화홀 and the brick civic row round the grid-paved plaza."""
 import math
+from random import Random
 import numpy as np
-from shapely.geometry import Polygon, box
-from blocks import canopy, edges, garden, mass, outer, pad, ring_of
-from facade import band
+import fronts
+import gates
+from shapely.geometry import Point, Polygon, box
+from blocks import canopy, edges, garden, mass, outer, poster, ring_of
 from mall import glazing
 from mass import Frame, panel, plant
 from shapes import Kit, ccw
-from skins import beam, letters
+from lettering import letters
+from skins import beam
 from town import CITY
 
 Z = CITY + .17
@@ -23,6 +26,25 @@ def on_tower(side, u, z, out=0):
     if u >= v: x = [p[n] + (q[n] - p[n]) * u + (r[n] - q[n]) * v for n in (0, 1)]
     else: x = [p[n] + (t[n] - p[n]) * v + (r[n] - t[n]) * u for n in (0, 1)]
     dx, dy = q[0] - p[0], q[1] - p[1]; long = math.hypot(dx, dy); return x[0] + dy / long * out, x[1] - dx / long * out, Z + z
+
+
+def crown_and_foot(k):
+    """Lookout boxes that hang out of the glass, a lit rim and rail round the sky garden, and the way in from the park."""
+    for z in (100.1, 105.9):
+        for s in range(4): beam(k, on_tower(s, 0, z, .34), on_tower(s, 1, z, .34), .2, .3, 'glow-white' if z > 105 else 'pearl')
+    for s, u, z in ((1, .5, 84), (2, .3, 60), (3, .6, 84), (0, .5, 92)):
+        a, b = on_tower(s, u - .17, z, .1), on_tower(s, u + .17, z, .1); f = Frame(a[:2], b[:2]); L = f.long; k.prism(f.rect(0, L, -2.6, 1.6), Z + z - .35, Z + z, 'pearl', 'timber'); k.cap(f.rect(0, L, -2.6, 1.6), Z + z - .35, 'pearl', False); k.prism(f.rect(-.1, L + .1, -2.7, 1.6), Z + z + 3.3, Z + z + 3.6, 'pearl', 'lawn'); k.cap(f.rect(-.1, L + .1, -2.7, 1.6), Z + z + 3.3, 'pearl', False)
+        k.walls(f.rect(.05, L - .05, -2.55, 1.6), Z + z, Z + z + 3.3, 'glass-sky'); fronts.block(k, f, .1, L - .1, Z + z - .4, Z + z - .34, 2.3, 2.6, 'glow-mint')
+        for i in range(5): fronts.block(k, f, L * i / 4 - .05, L * i / 4 + .05, Z + z, Z + z + 3.3, 2.52, 2.64, 'pearl')
+        fronts.block(k, f, 0, L, Z + z + 1.05, Z + z + 1.12, 2.55, 2.66, 'steel')
+        for e in (-.13, 0, .13): beam(k, (*f.at(L * (.5 + e / .34), -2.3), Z + z - .3), on_tower(s, u + e, z - 3.6, -.05), .26, .34, 'pearl')     # struts that carry the box back into the frame
+    f = Frame(TOWER[0][1][2], TOWER[0][1][3]); gates.portal(k, f, f.long / 2, Z, '초록타워 전망대', 13, 8.4, 3.0, 3, 'deep-roof')
+    for s in range(4): p = [on_tower(s, u, 8.8, .3) for u in (0, 1)]; beam(k, *p, .5, .5, 'pearl'); q = [on_tower(s, u, 8.45, .5) for u in (0, 1)]; beam(k, *q, .08, .08, 'glow-warm')
+
+
+def slats(k, f, u0, u1, z0, z1, rng, mat='timber', gap=.55):
+    """Vertical battens of uneven length that break up a windowless wall."""
+    for u in np.arange(u0, u1, gap): a, b = z0 + rng.uniform(0, .22) * (z1 - z0), z1 - rng.uniform(0, .3) * (z1 - z0); fronts.block(k, f, u, u + .16, a, b, 0, .24, mat)
 
 
 def tower():
@@ -47,10 +69,24 @@ def tower():
             for d in (-1.75, 1.75): beam(k, p(t, d, .36), p(v, d, .36), .18, .16, 'glow-white')
     for i in range(9): a = i * 2.4; k.drum(-241.5 + 6 * math.cos(a), 177 + 5.5 * math.sin(a), Z + 100.5, 1.3, .8, 1.8, 'hedge', 8)
     for x, h in ((-246, 13), (-239, 9)): k.drum(x, 180, Z + 100.4, .18, .06, h, 'steel', 6); k.drum(x, 180, Z + 100.4 + h, .16, .16, .3, 'glow-warm', 6)
-    letters(k, '초록타워', *on_tower(1, .5, 92, 0)[:2], Z + 11, 2.4, 'glow-white', 0, .5)
+    crown_and_foot(k)
+    letters(k, '초록타워', *on_tower(1, .5, 14.5, -.35)[:2], Z + 13.4, 2.4, 'glow-white', 0, .5)
     o = Polygon([(-274.9, 165), (-253.8, 167.2), (-253.4, 188), (-274.9, 188.5)]); mass(k, o, None, Z, ['deep-green'] * 3, 'grey-panel', 4.2, top='pearl')
     o = Polygon([(-229, 168.5), (-200, 174.5), (-200, 179.5), (-228.6, 185.5)]); z, r = mass(k, o, None, Z, ['deep-green'] * 3, 'grey-panel', 4.0, top='pearl')
     k.bake('bldg-021-초록타워 전망대')
+
+
+def screen(k, f, u, z, w, h, text='꾸익 음악회'):
+    """Big lit screen on the hall wall facing the plaza: tonight's concert as notes over a row of dancing bars."""
+    a = u - w / 2; fronts.block(k, f, a - .3, a + w + .3, z - .3, z + h + .3, 0, .5, 'frame'); fronts.pane(k, f, a, a + w, z, z + h, .52, 'solar'); fronts.block(k, f, a - .3, a + w + .3, z - .42, z - .3, 0, .7, 'steel'); n = 26
+    for i in range(n): x = a + .4 + (w - .8) * i / n; t = .5 + 1.9 * abs(math.sin(i * .55) * math.cos(i * .21 + .4)); fronts.pane(k, f, x, x + .3, z + .4, z + .4 + t, .54, ('glow-mint', 'glow-warm', 'glow-white')[i // 3 % 3])
+    fronts.word(k, f, u, z + h * .62, 1.25, text, 'glow-warm', .55)
+    for x, y in ((a + 1.6, .52), (a + w - 1.9, .5), (a + 3.2, .43), (a + w - 3.6, .42)): c = z + h * y; fronts.pane(k, f, x + .2, x + .28, c, c + .75, .55, 'glow-white'); fronts.pane(k, f, x - .12, x + .28, c - .12, c + .14, .56, 'glow-white'); fronts.pane(k, f, x + .28, x + .5, c + .55, c + .75, .55, 'glow-white')
+
+
+def wave(k, f):
+    """Media wall: slim light bars fixed to the glass, their length running in a wave along the plaza."""
+    for i in range(int(f.long / .7)): t = math.sin(i * .33) + .6 * math.sin(i * .14 + 1); fronts.block(k, f, .35 + i * .7, .47 + i * .7, Z + 6.6 + t * .9, Z + 9.2 + t * 1.3, 0, .22, ('glow-mint', 'glow-white', 'glow-warm')[(i // 5) % 3])
 
 
 def hall(rows):
@@ -60,7 +96,15 @@ def hall(rows):
     stage = Polygon([(x0 + 6, y1 - 34), (x0 + 40, y1 - 34), (x0 + 40, y1 - 5), (x0 + 6, y1 - 5)]); mass(k, stage, None, low, ['blank'] * 2, 'grey-panel', 4.4, top='pearl', foot=None); garden(k, [(x0 + 4, y0 + 4), (x1 - 4, y0 + 4), (x1 - 4, y0 + 34), (x0 + 4, y0 + 34)], low + .05, 5)
     for f in edges(r):
         if f.long > 40 and f.t[0] > .9: glazing(k, f, 5, f.long - 5, Z + .3, Z + 13.6, 'glass-mint', 2.4, 4.4)
-    link = Polygon(rows[22]['ring']).difference(o.buffer(.02)); mass(k, link, None, Z, ['mint-wall'] * 3, 'grey-panel', 4.2, top='pearl')
+    rng = Random(20); gates.dress(k, o, Z, [(r, 4.5, low)], rng, [((-230.2, 100), 13, 7.6, 4, '문화홀'), ((-259, 85.2), 12, 7.6, 3, '문화홀 공연장')], 'pearl', None, lambda f: not (f.long > 40 and f.t[0] > .9), 'timber')
+    for f in edges(r):
+        if f.long < 25 or f.t[0] > .9: continue
+        for u in np.arange(3, f.long - 8, 13):
+            if f.t[1] < .9 or not 30 < u + 7 < 45: slats(k, f, u, u + 7.5, Z + 5.4, Z + 13.2, rng)
+        if f.t[1] > .9: screen(k, f, 31, Z + 5.5, 13, 7.3)
+        if f.t[1] > .9: [poster(k, f, u, Z + 5.6, 3.4, 6.2, i, .4) for i, u in enumerate((49, 62))]
+    f = Frame((x0 + 40, y1 - 34), (x0 + 40, y1 - 5)); screen(k, f, f.long / 2, low + .9, 15, 6.4, '오늘의 공연')
+    link = Polygon(rows[22]['ring']).difference(o.buffer(.02)); mass(k, link, None, Z, ['mint-wall'] * 3, 'grey-panel', 4.2, top='pearl'); [wave(k, f) for f in edges(ring_of(link)) if f.long > 9 and o.exterior.distance(Point(f.at(f.long / 2, 0))) > .5]
     k.bake('bldg-020-문화홀')
     k = Kit(); fin = [(-232, 99.5), (-216, 90), (-196.5, 82.5), (-193.8, 86.2), (-200, 91), (-216, 108), (-232, 112)]; top = lambda i: Z + (13, 12, 9, 9, 11, 13.6, 14.5)[i]
     c = (sum(p[0] for p in fin) / 7, sum(p[1] for p in fin) / 7, Z + 13.6)
@@ -76,27 +120,14 @@ def civic(rows):
     z, r = mass(k, left, None, Z, ['shop', 'pane', 'pane', 'blank'], 'terracotta', 4.1, top='cream'); garden(k, r, z, 8)
     z, r = mass(k, right, None, Z, ['shop', 'pane', 'blank', 'pane'], 'terracotta', 4.1, top='cream'); f = Frame(r[0], r[1])
     canopy(k, Frame((right.bounds[0] + 3, right.bounds[1] + 4), (right.bounds[2] - 3, right.bounds[1] + 4)), 0, right.bounds[2] - right.bounds[0] - 6, 0, 9, z + .1, 2.4)
+    gates.dress(k, left, Z, [(ring_of(left), 4.1, Z + 16.4)], Random(26), [((-158, 129.4), 9, 6.4, 2, '갤러리')], 'cream', 'granite-dark', stone='cream'); gates.dress(k, right, Z, [(r, 4.1, z)], Random(27), [((-117, 129), 11, 7.4, 3, '아르피아 수영장')], 'cream', 'granite-dark', stone='cream')
     gap = box(left.bounds[2] - 5, 133.5, right.bounds[0] + 5, 156).difference(left.buffer(.02)).difference(right.buffer(.02)); mass(k, gap, None, Z, ['mint-wall'] * 3, 'grey-panel', 4.1, top='pearl')
     k.bake('bldg-026-아르피아 갤러리와 수영장')
     k, o = Kit(), Polygon(rows[28]['ring']); side = lambda f: ['mint-wall'] * 4 if f.t[0] > .9 and f.long > 20 else None
     z, r = mass(k, o, None, Z, ['pane'] * 4, 'terracotta', 4.0, top='cream', plan=side); x0, y0, x1, y1 = o.bounds
-    canopy(k, Frame((x0 + 4, y0 + 4), (x1 - 9, y0 + 4)), 0, x1 - x0 - 13, 0, 12, z + .1, 2.2); letters(k, '주민 센터', x1 - 9, y0 - .1, Z + 16.4, 2.2, 'pearl', -math.pi / 2, .1)
+    canopy(k, Frame((x0 + 4, y0 + 4), (x1 - 9, y0 + 4)), 0, x1 - x0 - 13, 0, 12, z + .1, 2.2); gates.dress(k, o, Z, [(r, 4.0, z)], Random(28), [((-72, 139.4), 11, 7.4, 3, '주민 센터'), ((-60, 161.2), 9, 6.6, 2, '주민 센터')], 'cream', 'granite-dark', lambda f: False, 'cream'); letters(k, '주민 센터', x1 - 9, y0 - .1, Z + 16.4, 2.2, 'pearl', -math.pi / 2, .1)
     k.bake('bldg-028-주민 센터')
 
 
-def furniture(rows):
-    """Ten-storey wedge on the corner: braced green glass to the road, tan decks behind, red roof line."""
-    k, o = Kit(), Polygon(rows[18]['ring'])
-    side = lambda f: ['shop'] + ['deep-green'] * 7 if f.long > 20 and f.t[0] < 0 and f.t[1] < .5 and f.a[1] > 0 else ['shop', 'deep-green'] + ['louvre'] * 7 if 24 < f.long < 45 else None
-    z, r = mass(k, o, None, Z, ['shop', 'deep-green'] + ['blank'] * 7, 'olive', 4.33, top='roof-red', plan=side)
-    for f in edges(r):
-        if f.long < 24: continue
-        n = max(1, round(f.long / 13)); w = f.long / n
-        if side(f) and 'louvre' not in side(f):
-            for i in range(n):
-                for j in range(2): a, b = Z + 9 + j * 14, Z + 23 + j * 14; beam(k, (*f.at(i * w, -.18), a), (*f.at((i + 1) * w, -.18), b), .3, .3, 'steel'); beam(k, (*f.at((i + 1) * w, -.18), a), (*f.at(i * w, -.18), b), .3, .3, 'steel')
-    band(k, r, Z + 8.5, .5, .35, 'roof-red'); [k.box(*f.at(f.long * .18, -.5), Z + 6, .5, 1.0, z - Z - 3, 'roof-red', f.turn) for f in edges(r) if f.long > 45]; x, y = o.representative_point().coords[0]; pad(k, x, y, z + .1, 5); k.bake('bldg-018-생활 가구관')
-
-
 def culture(town):
-    rows = {i: b for i, b in enumerate(town.buildings)}; tower(); hall(rows); civic(rows); furniture(rows)
+    rows = {i: b for i, b in enumerate(town.buildings)}; tower(); hall(rows); civic(rows)

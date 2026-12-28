@@ -68,7 +68,7 @@ def table(kit, x, y, z, turn, shade=None):
     kit.drum(x, y, z, .28, .2, .05, 'frame', 10); kit.drum(x, y, z, .04, .04, .72, 'steel', 6); kit.drum(x, y, z + .72, .55, .55, .05, 'wood', 14)
     for i in range(4): a = turn + i * math.pi / 2; kit.drum(x + math.cos(a) * 1.0, y + math.sin(a) * 1.0, z, .17, .21, .45, 'white', 10)
     if not shade: return
-    kit.drum(x, y, z + .7, .03, .03, 1.9, 'steel', 6); kit.drum(x, y, z + 2.35, 1.5, .05, .55, shade, 8, False); ring = [(x + 1.5 * math.cos(-i * math.tau / 8), y + 1.5 * math.sin(-i * math.tau / 8)) for i in range(8)]
+    kit.drum(x, y, z + .7, .03, .03, 2.2, 'steel', 6); kit.drum(x, y, z + 2.35, 1.5, .05, .55, shade, 8, False); ring = [(x + 1.5 * math.cos(-i * math.tau / 8), y + 1.5 * math.sin(-i * math.tau / 8)) for i in range(8)]
     for a, b in zip(ring, ring[1:] + ring[:1]): kit.face([(*a, z + 2.35), (*b, z + 2.35), (x, y, z + 2.85)], shade)
 
 

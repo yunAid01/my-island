@@ -16,7 +16,7 @@ for o in bpy.context.scene.objects:
     x, y, z = o.location
     if o.name.startswith(('tree-', 'lamp', 'bench', 'car-', 'statue')):
         gap = z - land.at(x, y)
-        if abs(gap) > (.6 if 'rock' in o.name or o.name.startswith('tree-pine') else .12) and land.front[0].t and not (o.name.startswith('tree-topiary') and gap < 9 and abs(x + 166) < 16) and not student.standing(*club, x, y, z): note('standing off the ground', (o.name, round(gap, 2)))
+        if abs(gap) > (.6 if 'rock' in o.name or o.name.startswith(('tree-pine', 'tree-azalea')) else .12) and land.front[0].t and not (o.name.startswith('tree-topiary') and gap < 9 and abs(x + 166) < 16) and not student.standing(*club, x, y, z): note('standing off the ground', (o.name, round(gap, 2)))
         if z < land.sea - 2: note('under water', o.name)
     if o.name.startswith('bldg-'):
         me, low = o.data, 1e9; glass = [i for i, m in enumerate(me.materials) if m.name.startswith('glass')]

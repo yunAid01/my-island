@@ -117,15 +117,3 @@ def stretch(pts, gap):
         s = line.length * i / n; p, a, b = line.interpolate(s), line.interpolate(max(0, s - 1)), line.interpolate(min(line.length, s + 1)); d = max(a.distance(b), 1e-6)
         out.append((p.x, p.y, float(np.interp(s, at, [q[2] if len(q) > 2 else 0 for q in pts])), (b.x - a.x) / d, (b.y - a.y) / d, s))
     return out
-
-
-def letters(k, word, x, y, z, size, mat, turn, depth=.05):
-    """Raised letters centred at x, y whose face looks along the angle `turn`."""
-    path = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
-    c = bpy.data.curves.new(word, 'FONT'); c.font = bpy.data.fonts.load(path, check_existing=True)
-    c.body, c.size, c.extrude, c.align_x, c.resolution_u = word, size, depth, 'CENTER', 1
-    o = bpy.data.objects.new(word, c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
-    m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); tx, ty = math.cos(turn), math.sin(turn)
-    for f in m.polygons:
-        k.face([(x - v.co.x * ty + v.co.z * tx, y + v.co.x * tx + v.co.z * ty, z + v.co.y) for v in (m.vertices[i] for i in f.vertices)], mat)
-    bpy.data.objects.remove(o)

@@ -7,6 +7,7 @@ import facade
 from facade import crown, storeys
 from mass import Frame
 from shapes import Kit, ccw, offset
+from lettering import letters
 from skins import beam
 from town import CITY, parts
 
@@ -76,14 +77,21 @@ def pad(k, x, y, z, r=5.5):
     ring(r * .86, z + .35, 'glow-mint'); ring(r * .78, z + .37, 'teal-roof'); ring(r * .5, z + .39, 'mark-white'); ring(r * .42, z + .41, 'teal-roof')
 
 
-def poster(k, f, u, z, w, h, seed=0, out=.35):
-    """Framed abstract picture on a wall: stands where the real one shows advertising."""
+def poster(k, f, u, z, w, h, seed=0, out=.62):
+    """Framed season picture on a wall: sun, hills, flowers and one line of words where the real one shows advertising."""
     c = f.at(u, -out / 2); k.box(*c, z, w + .5, out, h + .5, 'frame', f.turn); q = lambda a, b, o: (*f.at(u + a * w / 2, -out - o), z + .25 + b * h)
-    tones = ('art-a', 'art-b', 'art-c', 'cream'); t = lambda i: tones[(seed + i) % 4]
-    k.face([q(-1, 0, .01), q(1, 0, .01), q(1, 1, .01), q(-1, 1, .01)], t(0))
-    for i, (a, b, r) in enumerate(((-.3, .62, .42), (.35, .3, .34))):
-        pts = [q(a + r * math.cos(s) * 1, b + r * w / h / 2 * math.sin(s), .03 + i * .02) for s in np.linspace(0, math.tau, 18)[:-1]]; m = q(a, b, .03 + i * .02)
-        for p, n in zip(pts, pts[1:] + pts[:1]): k.face([m, p, n], t(i + 1))
+    sky, sun, near, far, line = (('art-a', 'glow-warm', 'art-c', 'hedge', '봄 산책'), ('awning-cream', 'art-b', 'awning-red', 'maroon', '노을 장터'), ('art-c', 'cream', 'awning-green', 'hedge', '숲 소풍'), ('cloth-c', 'pearl', 'art-a', 'letters', '여름 바다'))[seed % 4]
+    k.face([q(-1, 0, .01), q(1, 0, .01), q(1, 1, .01), q(-1, 1, .01)], sky); r = w / h
+
+    def disc(a, b, s, o, mat, lo=0, hi=math.tau, n=18):
+        pts = [q(a + s * math.cos(t), b + s * r / 2 * math.sin(t), o) for t in np.linspace(lo, hi, n)]; m = q(a, b, o); [k.face([m, x, y], mat) for x, y in zip(pts, pts[1:])]
+    hill = lambda f0, o, mat: [k.face([q(x, 0, o), q(x + .1, 0, o), q(x + .1, f0(x + .1), o), q(x, f0(x), o)], mat) for x in np.arange(-1, .99, .1)]
+    disc(.35 if seed % 2 else -.3, .72, .34, .03, sun); hill(lambda x: .36 + .09 * math.sin(x * 3 + seed), .05, near); hill(lambda x: .2 + .07 * math.cos(x * 4 + seed), .07, far)
+    for i in range(5):
+        a, b = -.8 + i * .4, .1 + .05 * (i * 7 % 3)
+        for t in range(5): disc(a + .07 * math.cos(t * 1.257), b + .035 * r * math.sin(t * 1.257), .055, .09, ('cream', 'awning-red', 'cloth-c')[(i + seed) % 3], n=7)
+        disc(a, b, .04, .11, 'glow-warm', n=7)
+    letters(k, line, *q(0, .88, .04)[:2], z + .25 + .86 * h, h * .075, 'pearl' if seed % 4 != 1 else 'maroon', f.turn - math.pi / 2, .02)
 
 
 def bridge_tube(k, a, b, z, wide=5.2, high=4.4):
