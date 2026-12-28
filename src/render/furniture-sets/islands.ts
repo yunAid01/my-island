@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {build,cream,glow,gold,ink,part,plate,ring,star,tone,turned,type Build} from './kit.ts'
 
-const steel=0xa9b4bf,wood=0xd9a868,navy=0x2f4f86
+const steel=0xa9b4bf,navy=0x2f4f86
 const desk=build((k,c)=>{
  k.box(c,0,.86,-.42,1.24,.08,.72);k.box(tone(c,.8),0,.7,-.44,1.1,.2,.56);k.box(cream,.12,.915,-.4,.42,.03,.3,{ry:.2});k.box(0xe8604f,-.3,.92,-.5,.26,.05,.34,{ry:-.15});k.tube(0xf2b632,.014,[[.42,.92,-.2],[.62,.92,-.42]])
  for(const s of [-1,1])for(const z of [-.7,-.14])k.tube(steel,.03,[[s*.52,.64,z],[s*.56,.02,z]])

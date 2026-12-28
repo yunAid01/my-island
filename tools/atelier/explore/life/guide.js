@@ -2,7 +2,7 @@
 import { active, askOf, goalsOf, progress } from '../../../../src/world/far-isles/life/quests.ts';
 
 export function guide(L) {
-  const { people, keep, hud, me } = L, visits = new Set(); let slow = 0, open = [], news = [];
+  const { people, keep, hud, me } = L; let slow = 0, open = [], news = [];
   const day = () => keep.day(), ask = (id) => askOf(keep.log(), L.isle, id, day());
   for (const p of people.all) {
     const chat = p.who.talk; p.who.talk = () => {

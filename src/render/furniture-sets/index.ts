@@ -2,12 +2,20 @@ import type {ThemeUse} from '../theme-furniture.ts'
 import type {Build} from './kit.ts'
 import {forest} from './forest.ts'
 import {hanok} from './hanok.ts'
-import {islands} from './islands.ts'
 import {ocean} from './ocean.ts'
 import {play} from './play.ts'
 import {space} from './space.ts'
 import {sweets} from './sweets.ts'
 
+// What the far islands sell arrives just after the island itself. A piece that
+// is already standing in a room is filled in the moment it does.
+let carved:readonly Build[]|undefined
+export const islandSets=import('./islands.ts').then(m=>{carved=m.islands},()=>{})
+const islands=[0,1,2,3,4,5,6,7].map((i):Build=>(model,color)=>{
+ let move=carved?.[i]!(model,color)
+ if(!carved)void islandSets.then(()=>{move=carved?.[i]!(model,color)})
+ return (u,t,dt)=>move?.(u,t,dt)
+})
 export const setBuilds:readonly Build[]=[...forest,...hanok,...sweets,...ocean,...space,...play,...islands]
 const seat=(label:string,y:number,forward:number,say:string,pose?:'soak'):ThemeUse=>({label,seat:{y,forward,...(pose?{pose}:{})},say})
 const turn=(label:string,off:string,say:string):ThemeUse=>({label,off,say})

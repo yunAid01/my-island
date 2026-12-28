@@ -1,6 +1,6 @@
 // At the wheel: your own bike or car anywhere, and in the city any car that comes along. One place moves the vehicle, its rider and the view.
 import { parked, roll } from '../../../../src/world/far-isles/life/drive.ts';
-import { rideOf, rides } from '../../../../src/world/far-isles/life/rides.ts';
+import { rides } from '../../../../src/world/far-isles/life/rides.ts';
 import { vehicle } from './garage.js';
 import { street } from './street.js';
 

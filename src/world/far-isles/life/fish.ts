@@ -45,7 +45,7 @@ export const isleFish:readonly IsleFish[]=[
 const chance:Record<Rank,number>={common:1,rare:.2,legend:.035}
 /** What bites here. A longer dry spell makes a rare fish a little likelier. */
 export function bite(isle:IsleId,water:Water,night:boolean,dry:number,random=Math.random){
- const here=isleFish.filter(f=>f.isle===isle&&f.water===water&&(!f.when||f.when==='night'===night))
+ const here=isleFish.filter(f=>f.isle===isle&&f.water===water&&(!f.when||(f.when==='night')===night))
  const luck=1+Math.min(12,dry)*.18,weight=(f:IsleFish)=>chance[f.rank]*(f.rank==='common'?1:luck)
  let roll=random()*here.reduce((n,f)=>n+weight(f),0)
  const kind=here.find(f=>(roll-=weight(f))<0)??here[0]!

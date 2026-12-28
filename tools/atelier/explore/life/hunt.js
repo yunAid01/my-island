@@ -17,7 +17,7 @@ export function hunt(L) {
     const { body, foot } = mould(m.foe.id), { hip, wheels } = shapes[m.foe.id]; m.at = { ...m.home }; m.x = m.at.x; m.z = m.at.z; m.hp = m.foe.hp; m.stun = m.windup = 0; m.hurt = 9; m.born = 0;
     if (!m.body) { m.body = new THREE.Group(); m.torso = body.clone(); m.feet = wheels ? [] : [-1, 1].map((s) => { const f = foot.clone(); f.position.x = s * hip; return f; }); m.body.add(m.torso, ...m.feet); m.soft = soft.clone(); m.soft.scale.setScalar(m.foe.boss ? 2 : 0.62); scene.add(m.body, m.soft); }
   }
-  let swing = -1, landed = false, down = 0, calm = 0, clock = 0, idle = 0;
+  let swing = -1, landed = false, down = 0, calm = 0, idle = 0;
   const close = (m, reach) => m.at && !m.away && Math.abs(m.at.y - me.at.y) < 2.4 && Math.hypot(m.at.x - me.at.x, m.at.z - me.at.z) < reach + (m.foe.boss ? 1.3 : 0);
   function pop(m) {
     const { foe } = m; L.stars.burst(m.at.x, m.at.y + foe.size * 0.6, m.at.z, shapes[foe.id].colors, foe.boss ? 60 : 18, foe.boss ? 6 : 3.4); m.away = restSeconds(foe); m.body.visible = m.soft.visible = false;
@@ -32,7 +32,7 @@ export function hunt(L) {
     all, get swinging() { return swing >= 0; }, get down() { return down > 0; },
     hit() { if (swing >= 0 || down > 0 || me.wheel || L.busy) return; const aim = all.filter((m) => close(m, 3.6)).sort((a, b) => a.hp - b.hp)[0]; if (aim) me.face(Math.atan2(aim.x - me.at.x, aim.z - me.at.z)); swing = 0; landed = false; },
     step(dt, t) {
-      clock = t; calm = Math.max(0, calm - dt);
+      calm = Math.max(0, calm - dt);
       if (swing >= 0) { swing += dt; if (!landed && swing > 0.24) strike(); if (swing > SWING) swing = -1; }
       if (down > 0) { down -= dt; if (down <= 0) { me.still = false; me.doing = null; hud.toast('툭툭 털고 일어났다!', 'soft', 1.6); } }
       if (!me.wheel && !L.busy) me.doing = swing >= 0 ? { strike: swing } : down > 0 ? { cast: { phase: 'miss', seconds: 0.95, distance: 1, level: 0, net: false } } : idle > 0 ? { tool: 'sword' } : null;

@@ -8,7 +8,7 @@ const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 export function campus(L) {
   const { hud, keep, me, props } = L; let clock = 0;
   // 학식: today's three trays, eaten at a table in the sun.
-  const cart = props.add({ east: -30, north: 98, yaw: -2.3, r: 1.25, wide: 1.2, build: () => carve(trayCart) }); for (const [i, [e, n]] of [[-37, 99], [-29, 108]].entries()) props.add({ east: e, north: n, yaw: i, r: 1.05, wide: 1, build: () => carve(parasolTable(i ? 0xef6a5a : 0x3f9a8c)) });
+  props.add({ east: -30, north: 98, yaw: -2.3, r: 1.25, wide: 1.2, build: () => carve(trayCart) }); for (const [i, [e, n]] of [[-37, 99], [-29, 108]].entries()) props.add({ east: e, north: n, yaw: i, r: 1.05, wide: 1, build: () => carve(parasolTable(i ? 0xef6a5a : 0x3f9a8c)) });
   function menu() {
     hud.sheet('혜당관 학생식당', [{ name: '오늘의 학식', lead: '먹고 나면 한동안 발걸음이 가벼워져요.', rows: () => menuOf(keep.day()).map((m) => ({ name: `${m.name} · ${m.miles}마일`, note: `${m.note} ${m.seconds}초 동안 ${Math.round((m.boost - 1) * 100)}% 빨라져요.`, color: `linear-gradient(135deg, ${hex(m.colors[0])} 45%, ${hex(m.colors[1])} 45% 72%, ${hex(m.colors[2])} 72%)`, button: '잘 먹겠습니다', off: keep.miles() < m.miles, go: () => eat(m) })) },
       { name: '먹어 본 메뉴', lead: `${meals.filter((m) => keep.log()[`meal.${m.id}`]).length}/${meals.length}가지를 먹어 봤어요. 식단은 날마다 바뀌어요.`, rows: () => meals.map((m) => { const n = keep.log()[`meal.${m.id}`]; return { name: n ? m.name : '아직 못 먹어 본 메뉴', note: n ? `${n}번 먹었어요. ${m.note}` : '식단에 나오는 날을 기다려 봐요.', color: hex(m.colors[0]), dot: n ? '' : '?', dim: !n }; }) }]);
