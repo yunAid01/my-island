@@ -3,7 +3,7 @@ import {axeReach} from '../world/island-trees.ts';import {marketMenus} from './m
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
-import {islandStorage,seatNames,seatRole,guestStorage} from './island-storage.ts'
+import {islandStorage,seatNames,legacyHouseRole,guestStorage} from './island-storage.ts'
 import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
@@ -47,9 +47,9 @@ const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
  const owners=seatNames()
- const houses=owners.map((_,i)=>mainHomes[seatRole(i)]!)
+ const houses=legacyHouseRole(0)<0?[]:owners.map((_,i)=>mainHomes[legacyHouseRole(i)]!)
  function approachHouse(i:number,arrive?:()=>void){
-  const {x,z}=houses[i]!.door
+  const lot=houses[i];if(!lot)return ctx.notice('집 위치를 확인하고 있어요.');const {x,z}=lot.door
   move(x,z,0,arrive)
  }
  const book=yardBook(ctx.profile)

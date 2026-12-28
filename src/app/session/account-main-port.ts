@@ -1,0 +1,26 @@
+import type {connect} from '../../render/live.ts'
+import type {Profile} from '../../render/profile.ts'
+import type {PublicBody} from '../network/world-presence-client.ts'
+import type {FarmView} from '../network/account-farm-preview.ts'
+
+// No credentials or general purpose writes in the legacy scene. The private
+// controller owns the lease, snapshots, server checkpoints and narrow commands.
+type Root={visible:boolean,position:{x:number,y:number,z:number}}
+export type MainPort={
+ role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
+ join:()=>Promise<void>,input:(x:number,z:number)=>PublicBody,
+ drawn:(actors:readonly {root:Root}[],badge:HTMLElement)=>void
+}
+export function requireLocalGame(port:MainPort,body:HTMLElement){
+ if(location.hostname!=='127.0.0.1'||body.dataset.role!==undefined||body.dataset.channel!==undefined||
+    !port?.profile.ready()||!port.live.ready()||port.role<0||port.role>=port.capacity||
+    !Number.isInteger(port.role)||!Object.hasOwn(capacities,port.worldId)||capacities[port.worldId]!==port.capacity)
+  throw Error('Local session denied')
+}
+const capacities:Record<string,number>={dkrc:5,janghowon:4,healing:4,boksul:2}
+
+export function mirrorWindmill(home:Profile['state']['home'],v:FarmView,worldId:string){
+ if(v.worldId!==worldId||v.plots.length!==4||home.plots.length!==12)throw Error('Field shape mismatch')
+ home.plots.splice(0,4,...structuredClone(v.plots))
+ home.miles=v.miles;home.can=!!v.hasCan;home.stock=[...v.stock];home.seeds=[...v.seeds]
+}

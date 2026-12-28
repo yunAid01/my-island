@@ -9,6 +9,9 @@ import type {FarmPort} from '../network/account-farm-preview.ts'
 // Private ESM entry. Only the server can publish. Movement ACKs are checked
 // by batchedMovement; socket hints can only schedule an authenticated read.
 export async function openScene(parent:HTMLElement,ticket:AccountEntryTicket,release:()=>Promise<void>,display:SelfDisplay){
+ return startAccountPeerObservation(await prepareConnection(parent,ticket,release,display))
+}
+export async function prepareConnection(parent:HTMLElement,ticket:AccountEntryTicket,release:()=>Promise<void>,display:SelfDisplay){
  if(!validAccountTicket(ticket,Date.now())||typeof release!=='function')throw Error('Closed')
  if(!display||!Number.isSafeInteger(display.miles)||display.miles<0||
    display.avatar!==undefined&&!validAvatar(display.avatar)||display.hair!==undefined&&!validHair(display.hair)||
@@ -50,9 +53,9 @@ export async function openScene(parent:HTMLElement,ticket:AccountEntryTicket,rel
    return {status:409,data:null}
   }
  }
- return startAccountPeerObservation({parent,ticket,renew,release,display,farm,
+ return {parent,ticket,renew,release,display,farm,
   connection:{peerObservation:true,mode:'batched-account-preview',lease,budgetVerified:true,...(farm?{localField:true as const,farmAvailable:true as const}:{}),
    hintConnection:{publicKey:scene.publicKey,publishableKey:scene.publishableKey,limits,serverMediated:true}},
   port:{read:async()=>({status:200,data:point}),send},
-  hintPort:{grant:()=>post({op:'account-realtime'})}})
+  hintPort:{grant:()=>post({op:'account-realtime'})}} as const
 }

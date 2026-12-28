@@ -34,7 +34,7 @@ async function openIsland(reply,awake){
  // A connection lost after the start only closes the rooms still on their way.
  const settled=rest.then(()=>{lost=Error('missing room')},err=>{lost=err;if(!started)throw err}).finally(()=>{for(const {reject} of Object.values(waiting))reject(lost)})
  await Promise.race([settled,new Promise(ok=>{const look=()=>started?ok():setTimeout(look,30);look()})])
- await started
+ return await started
 }
 
 // Opt-in account admission preview. Legacy game loading is intentionally not
@@ -98,8 +98,20 @@ function mountAccountEntry(config,legacy){
     root.style.cssText='position:fixed;inset:0;z-index:9999;background:#96e3ec'
     document.body.append(root);login.hidden=true
     const {home,wardrobe}=profile.state
-    scene=await entry.openScene(root,ticket,finish,{miles:home.miles,wearing:wardrobe?.wearing,hat:wardrobe?.hat,
-     avatar:profile.character?.avatar??undefined,hair:profile.character?.hair??undefined})
+    const display={miles:home.miles,wearing:wardrobe?.wearing,hat:wardrobe?.hat,
+     avatar:profile.character?.avatar??undefined,hair:profile.character?.hair??undefined}
+    if(location.hostname==='127.0.0.1'&&entry.localMain){
+     const parts=await Promise.all(['account-main-core','account-main-rooms'].map(async op=>{
+      const r=await request('/api/world',op)
+      if(r.headers.get('Cache-Control')!=='private, no-store'||!r.headers.get('Content-Type')?.startsWith('text/javascript'))throw Error()
+      return r.blob()
+     }))
+     if(!current()||ended)throw Error()
+     document.body.dataset.localMain='1'
+     const game=await openIsland(new Response(new Blob(parts)),()=>{})
+     if(!current()||ended)throw Error()
+     scene=await entry.localMain(root,ticket,finish,display,profile,game.startIsland)
+    }else scene=await entry.openScene(root,ticket,finish,display)
     if(ended||!current())await scene.stop()
    }finally{URL.revokeObjectURL(url)}
   }catch{

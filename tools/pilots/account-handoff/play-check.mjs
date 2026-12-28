@@ -10,8 +10,9 @@ import {browserLogin,pause,until} from './browser-login.mjs'
 
 const worlds=['DKRC','장호원','힐링','복슬']
 const selected=Number(process.argv[3]??3)
+const main=process.argv[4]==='main'
 assert.ok(worlds[selected]&&!process.env.VERCEL&&!process.env.VERCEL_ENV)
-const out='.local-only/account-launch/play'
+const out='.local-only/account-launch/'+(main?'main':'play')
 const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,
  quotaPilot:true,serverHintPilot:true,launchPilot:prepareLaunch})
 let browser,host,stage='prepare',errors=0
@@ -22,20 +23,21 @@ const field=p=>p.page.getByLabel('공동 풍차밭',{exact:true})
 const money=async(p,n)=>{await until(async()=>await p.page.getByLabel('내 마일').innerText({timeout:1200})===n.toLocaleString('ko-KR')+' 마일',8500)}
 async function leave(p){
  const n=host.stats.releases
- await button(p,'나가기').click({timeout:5000})
+ await button(p,main?'월드 나가기':'나가기').click({timeout:8000})
  await until(()=>host.stats.releases===n+1)
  await p.page.context().close();pages.delete(p)
 }
 try{
  await mkdir(out,{recursive:true})
  await f.quotaPreset('server');await f.serverHintGate(true)
- host=await serve(f,{play:true})
+ host=await serve(f,{play:true,main})
  browser=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,headless:true,
-  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
+  args:['--enable-gpu','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
  const login=browserLogin({browser,host,f,launch:true,onError:()=>errors++})
  const enter=async(i,w)=>{
   const p=await login(i,worlds[w]);pages.add(p)
-  await p.page.getByText(/서버 확정 위치 관찰/).waitFor({timeout:35000})
+  if(main)await p.page.locator('#game:not([hidden]) #view').waitFor({timeout:48000})
+  else await p.page.getByText(/서버 확정 위치 관찰/).waitFor({timeout:35000})
   await button(p,'풍차밭').click({timeout:4500})
   await field(p).waitFor({timeout:5000})
   return p
@@ -96,7 +98,7 @@ try{
  await leave(again)
  assert.equal(errors,0);assert.equal(host.stats.legacy,0)
  const {used}=await f.quotaRpc('quota_status')
- console.log('PASS',worlds[selected], 'real login, dig, seed, lost reply, water, independent peer, cross-world balance, re-entry, harvest',used)
+ console.log('PASS',worlds[selected],main?'main':'observer','login, dig, seed, lost reply, water, independent peer, cross-world balance, re-entry, harvest',used)
 }catch(e){
  console.error('FAIL',stage,e.name,e.stack?.match(/play-check.mjs:\d+/)?.[0],errors,host?.stats)
  for(const p of pages)console.error('scope',p.denied,'grants',p.grants,'acks',p.acks.length,'gate',await field(p).getAttribute('data-gate',{timeout:900}).catch(()=>null))

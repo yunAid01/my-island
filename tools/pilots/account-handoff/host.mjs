@@ -8,8 +8,9 @@ import {accountPreviewOperation} from '../../../server/account-preview.js'
 import {buildAccountRenderer} from '../../account-renderer-bundle.mjs'
 import {localRealtimeSocket} from '../account-realtime-proof/socket.mjs'
 import {localField} from './local-field.mjs'
+import {gameModules} from './game-modules.mjs'
 
-export async function serve(f,{play=false}={}){
+export async function serve(f,{play=false,main=false}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
  let html=await readFile('web/index.html','utf8')
  for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
@@ -23,12 +24,14 @@ export async function serve(f,{play=false}={}){
   .replace('Jua-Regular.woff2',()=> 'data:font/woff2;base64,'+face.toString('base64'))
   .replace('/*Jua-OFL.txt*/',()=> '/*'+license+'*/')
  html=html.replace('/*island-loader.js*/',()=>loader)
- const module=await buildAccountRenderer()
+ const game=main&&play?await gameModules():null
+ const module=game?.controller??await buildAccountRenderer()
  const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_CHECKPOINT_PILOT:'1',ISLAND_ACCOUNT_BATCH_MOVEMENT_PILOT:'1',
   ISLAND_ACCOUNT_CHECKPOINT_PROOF_PILOT:'1',ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT:'1',ISLAND_ACCOUNT_QUOTA_PILOT:'1',
   ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT:'1',ISLAND_ACCOUNT_SERVER_HINT_PILOT:'1'}
  const config={mode:'preview',origin:'https://mlmbhuvndgqysjeqlehm.supabase.co',serviceKey:'sb_secret_'+randomBytes(32).toString('hex')}
- const renderer=accountRendererHandler({env:()=>env,config:()=>config,verify:(h,_,t)=>f.verify(h,t),rpc:()=>f.rpc,read:async()=>module})
+ const render=code=>accountRendererHandler({env:()=>env,config:()=>config,verify:(h,_,t)=>f.verify(h,t),rpc:()=>f.rpc,read:async()=>code})
+ const renderer=render(module)
  const stats={profiles:0,modules:0,rest:0,legacy:0,releases:0},active=new Set()
  let url,socket
  const rpc=(name,args)=>['read','movement_read','movement_write'].includes(name)?f.checkpointRpc(name,args):f.serverHintRpc(name,args)
@@ -74,6 +77,11 @@ export async function serve(f,{play=false}={}){
     if(!active.has(h))return deny(401)
     const result=await field(h,body.command)
     return res.status(result.status).end(JSON.stringify(result.data))
+   }
+   if(game&&Object.keys(body).length===1&&['account-main-core','account-main-rooms'].includes(body.op)){
+    if(!active.has(h))return deny(401)
+    const code=body.op==='account-main-core'?game.core:game.rooms
+    return await render(code)(req,res,{op:'account-renderer'})
    }
    const c=accountPreviewOperation(body)
    if(!c)return deny(400)

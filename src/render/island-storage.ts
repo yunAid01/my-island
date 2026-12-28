@@ -3,7 +3,7 @@ import {chooseYards} from '../world/yard.ts'
 import {selectHillHamlet,type HillHamletMode} from '../world/residents/club/hill-hamlet.ts'
 // Legacy and new-world caches must never share profile or room keys.
 export const worldNames:string[]=['윤꾸익','박꾸익','효선','혜린']
-let prefix='',guest=false
+let prefix='',guest=false,offset=0
 let world='kkuik'
 export function selectGuestStorage(role:number,id='kkuik',layout=''){
  const local=typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)
@@ -13,11 +13,19 @@ export function selectGuestStorage(role:number,id='kkuik',layout=''){
  selectHillHamlet(live?4:pilotMode)
  setWestStationLayout(live||pilotMode!==0)
  guest=role===2||role===3
+ offset=guest?2:0
  chooseYards(guest)
  world=id==='gang-park-park-min'||id==='hyoseon-hyerin'?id:'kkuik'
  const names=world==='gang-park-park-min'?['강','박 1','박 2','민']:world==='hyoseon-hyerin'?['효선','혜린','박']:['윤꾸익','박꾸익','효선','혜린']
  worldNames.splice(0,worldNames.length,...names)
  prefix=pilotMode?'kkuik.pilot.hill-hamlet.'+pilotMode+'.':world!=='kkuik'?'kkuik.world.'+world+'.seat.'+role+'.':guest?'kkuik.visitor.'+role+'.':''
+}
+export function selectLocalAccount(role:number,id:string,capacity:number){
+ if(location.hostname!=='127.0.0.1')throw Error('Local only')
+ selectGuestStorage(role)
+ world=id;offset=role-role%2
+ worldNames.splice(0,worldNames.length,...Array.from({length:capacity},(_,i)=>'주민 '+(i+1)))
+ prefix='kkuik.synthetic.'+world+'.seat.'+role+'.'
 }
 export const storageKey=(key:string)=>prefix+key
 export const guestStorage=()=>guest
@@ -27,8 +35,11 @@ export const islandStorage={
  setItem(key:string,value:string){localStorage.setItem(prefix+key,value)}
 }
 export function seatNames():readonly [string,string]{
- return [worldNames[guest?2:0]??'친구',worldNames[guest?3:1]??'친구']
+ return [worldNames[offset]??'친구',worldNames[offset+1]??'친구']
 }
 export function seatRole(seat:number){
- return (guest?2:0)+seat
+ return offset+seat
 }
+// An admission role is not a physical lot. Local account worlds must never
+// select a legacy house until a verified ownership projection is provided.
+export const legacyHouseRole=(seat:number)=>world==='kkuik'||world==='gang-park-park-min'||world==='hyoseon-hyerin'?seatRole(seat):-1

@@ -21,14 +21,14 @@ import {peerMotion} from '../world/social/peer-motion.ts'
 // The existing vehicle and pet rigs have two local seats. Chat and position packets
 // always use the global seat number, including when a visitor is the local player.
 type Actor=ReturnType<typeof friend>
-export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number){
- const guest=role>=2
- const extra=[friend(scene,false),friend(scene,true)]
- const ordered=guest?[...extra,...local]:[...local,...extra]
- for(const i of [2,3] as const)guestStyle(ordered[i]!.root,i)
- const actors=extra.map((actor,i)=>{
+export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,capacity=4){
+ const base=role-role%2
+ const ordered=Array.from({length:capacity},(_,slot)=>slot===base||slot===base+1?local[slot-base]!:friend(scene,slot%2===1))
+ for(const i of [2,3] as const)if(ordered[i])guestStyle(ordered[i].root,i)
+ const actors=ordered.flatMap((actor,slot)=>{
+  if(slot===base||slot===base+1)return []
+  const i=slot%2
   const {root}=actor
-  const slot=guest?i:i+2
   const shadow=contactShade(root,1.65)
   const ride=mount(actor)
   const wardrobe=new Map<Region,T.Group>()
