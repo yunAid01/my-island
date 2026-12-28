@@ -35,7 +35,7 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
+ isles?:Record<string,number>,furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
 }

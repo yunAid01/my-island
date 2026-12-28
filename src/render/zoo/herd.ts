@@ -24,7 +24,7 @@ export function herd(list:readonly Resident[],{near,most,cast=false}:Limits){
  const root=new T.Group(),looks=new Map<Look,Body>(),shade=shadows(list.length,cast);root.name='zoo-herd';root.add(shade.mesh)
  const all:One[]=list.map((who,i)=>({who,look:who.look??who.kind,seed:i,x:who.x,z:who.z,yaw:who.yaw,y:who.yard.pool?.level??who.yard.ground(who.x,who.z),live:undefined,near:false}))
  for(const look of new Set(all.map(a=>a.look))){
-  const plan=kinds[look](),material=coatMaterial(plan.kind,plan.coat,plan.fuzz),far=new T.InstancedMesh(pelt(plan,2.6).geometry,material,all.filter(a=>a.look===look).length)
+  const plan=kinds[look](),material=coatMaterial(plan.kind,plan.coat,plan.half),far=new T.InstancedMesh(pelt(plan,2.6).geometry,material,all.filter(a=>a.look===look).length)
   far.name='zoo-far-'+look;far.count=0;far.castShadow=far.receiveShadow=cast;looks.set(look,{plan,far,material});root.add(far)
  }
  let wait=0

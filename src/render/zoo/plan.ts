@@ -18,7 +18,6 @@ export type Plan={
  room:readonly [number,number]
  /** Tip of the mouth, for reaching the ground. */
  mouth:P3
- fuzz?:number
 }
 type Side={hip:P3,knee:P3,foot:P3}
 type Frame={hips:P3,chest:P3,r:number,neck:P3[],neckR:number,head:P3,nose:P3,headR:number,ear:P3,earTip:P3,eye:P3,tail:P3[],tailR?:number,front:Side,hind:Side,legR:number}

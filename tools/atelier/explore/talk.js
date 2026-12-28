@@ -11,10 +11,10 @@ export function chatter(box, people, meet) {
   name.className = 'name'; chat.className = 'chat'; ask.textContent = '말 걸기'; ask.dataset.talk = ''; name.hidden = chat.hidden = ask.hidden = true;
   chat.innerHTML = '<b></b><p aria-live="polite"></p><button data-next></button>'; box.append(name, chat); box.querySelector('.do').prepend(ask);
   const who = chat.querySelector('b'), text = chat.querySelector('p'), more = chat.querySelector('button'); let near = null, pages = [], page = 0, clock = 0, since = 0;
-  const show = () => { text.textContent = pages[page]; more.textContent = page < pages.length - 1 ? '다음' : '또 만나!'; since = clock; };
+  const show = () => { text.textContent = pages[page]; more.textContent = page < pages.length - 1 ? '다음' : pages.last ?? '또 만나!'; since = clock; };
   const close = () => { if (people.talking) meet(null); people.talk(null); chat.hidden = true; };
   const open = () => { if (!near) return; people.talk(near); meet(near.at); box.querySelector('.tip').hidden = true; pages = near.who.talk(); page = 0; who.textContent = near.who.name; chat.hidden = false; show(); };
-  const next = () => { if (!people.talking) open(); else if (++page < pages.length) show(); else close(); };
+  const next = () => { if (!people.talking) open(); else if (++page < pages.length) show(); else { const { after } = pages; close(); after?.(); } };
   ask.onclick = open; more.onclick = next;
   return {
     next, close, get open() { return !!people.talking; },

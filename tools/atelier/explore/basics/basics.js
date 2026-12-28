@@ -19,7 +19,7 @@ export function basics({ box, scene, camera, crew, me, people, chat, floor, soli
   const bar = box.querySelector('.do'), run = bar.querySelector('[data-run]'); run.before(hit, hug, fun); hit.hidden = hug.hidden = true; ouch.className = 'name'; ouch.id = 'dizzy'; ouch.hidden = true; box.append(ouch); scene.add(ring);
   let clock = 0, toy = '', since = 0, held = -1, near = null, hush = 0, hurt = null; const glide = { x: 0, z: 0 };
   const tool = hammer({ me, people, spin: me.facing, words(p, line) { hurt = p; ouch.textContent = line; hush = clock + 1.5; } });
-  const stop = () => { toy = ''; glide.x = glide.z = 0; }, busy = () => chat.open || menu.open || box.classList.contains('busy'); // busy: something else has the player's hands
+  const stop = () => { toy = ''; glide.x = glide.z = 0; }, busy = () => chat.open || menu.open || box.classList.contains('busy') || !!me.wheel || !!me.doing; // busy: something else has the player's hands
   const menu = playMenu(box, can, {
     toy(id) {
       const beside = people.all.some((p) => p.body?.root.visible && Math.hypot(p.at.x - me.at.x, p.at.z - me.at.z) < 1.9);
@@ -50,9 +50,9 @@ export function basics({ box, scene, camera, crew, me, people, chat, floor, soli
     act: (t) => ({ game: tool.swinging ? 'hammer' : toy, age: tool.swinging ? tool.age(t) : t - since, carry: held }),
     /** The buttons, the stars and the little cry, once everybody has moved. */
     step(t) {
-      clock = t; tool.step(t); if (toy && (chat.open || box.classList.contains('busy'))) stop();
+      clock = t; tool.step(t); if (toy && (chat.open || box.classList.contains('busy') || me.wheel || me.doing)) stop(); if (me.wheel) held = -1;
       const free = !busy() && !toy, strong = Math.round(tool.power(t) * 100); near = held < 0 && free ? can.closest() : near;
-      hit.hidden = !free || held >= 0 || tool.swinging || !can.hammer() || !tool.target(); if (hit.hidden) tool.cancel(); hug.hidden = !free || tool.swinging || held < 0 && !near; fun.hidden = chat.open || box.classList.contains('busy');
+      hit.hidden = !free || held >= 0 || tool.swinging || !can.hammer() || !tool.target(); if (hit.hidden) tool.cancel(); hug.hidden = !free || tool.swinging || held < 0 && !near; fun.hidden = busy();
       label(hit, tool.holding && strong ? (strong === 100 ? '최대! 놓기' : strong + '%') : '뿅망치 꾹'); label(hug, held >= 0 ? '내려주기' : (near?.name ?? '펫') + ' 안기'); label(fun, toy ? '그만 놀기' : '놀이');
       ring.visible = !!hurt?.hit; ouch.hidden = !hurt || t > hush; if (!hurt) return; const { x, y, z } = hurt.at;
       if (hurt.crown) ring.position.copy(hurt.crown).setY(hurt.crown.y + 0.75); ring.rotation.y = t * 8; over.set(x, y + 3.35, z).project(camera); ouch.style.transform = `translate(calc(${((over.x + 1) / 2 * innerWidth).toFixed(1)}px - 50%),calc(${((1 - over.y) / 2 * innerHeight).toFixed(1)}px - 100%))`;

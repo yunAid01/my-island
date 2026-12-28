@@ -38,13 +38,13 @@ export function movers(scene, routes, parts, pads) {
     /** Only what the camera can see goes to the graphics card. */
     tick(t, camera) {
       for (const u of units.values()) {
-        if (u.fly !== undefined) { fly(u, t); continue; }
-        const r = table[u.route], s = r.where(t + u.phase * r.total) - u.back, half = u.long / 2 - 1.4;
+        if (u.held) continue; if (u.fly !== undefined) { fly(u, t); continue; }
+        const r = table[u.route], s = (u.s = r.where(u.k = t - (u.lag || 0) + u.phase * r.total)) - u.back, half = u.long / 2 - 1.4;
         if (!r.pose(s + half, a) || !r.pose(s - half, b)) { u.matrix.copy(hide); continue; }
         c.addVectors(a, b).multiplyScalar(0.5); a.sub(b).normalize(); if (u.flip) a.negate(); side.crossVectors(a, UP).normalize(); up.crossVectors(side, a); u.matrix.makeBasis(a, up, side).setPosition(c); u.at = c.clone();
       }
       if (camera) { camera.updateMatrixWorld(); view.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
-      for (const u of units.values()) { ball.center.setFromMatrixPosition(u.matrix); u.seen = u.matrix.elements[15] && u.matrix.elements[5] && (!camera || view.intersectsSphere(ball)); }
+      for (const u of units.values()) { ball.center.setFromMatrixPosition(u.matrix); u.seen = !u.off && u.matrix.elements[15] && u.matrix.elements[5] && (!camera || view.intersectsSphere(ball)); }
       for (const s of sets.values()) { let n = 0; for (const u of s.who) if (u.seen) s.mesh.setMatrixAt(n++, u.matrix); s.mesh.count = n; s.mesh.visible = n > 0; if (n) s.mesh.instanceMatrix.needsUpdate = true; }
     },
   };

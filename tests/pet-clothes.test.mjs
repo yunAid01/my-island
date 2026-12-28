@@ -7,15 +7,17 @@ import {emptyBag} from '../src/world/mine.ts'
 import {readPose,publicPose} from '../src/world/pair.ts'
 const purse=(rubies=0)=>({miles:9000,wood:99,stock:[99,99,99,99],mine:{...emptyBag(),ores:[0,0,0,0,0,rubies]}})
 test('ten sets a season for miles or a basket, six for rubies alone, no two alike',()=>{
+ // The rail at home; the far islands' own sets are checked with the islands.
+ const home=petClothes.slice(0,46)
  for(let s=0;s<4;s++)assert.equal(petClothes.filter(o=>o.season===s).length,10)
- assert.equal(petClothes.length,46);assert.equal(petTrails.length,4)
- for(const key of ['id','name','note'])assert.equal(new Set(petClothes.map(o=>o[key])).size,46,key)
- for(const [i,o] of petClothes.entries()){
+ assert.equal(home.filter(Boolean).length,46);assert.equal(petTrails.length,4)
+ for(const key of ['id','name','note'])assert.equal(new Set(petClothes.filter(Boolean).map(o=>o[key])).size,petClothes.filter(Boolean).length,key)
+ for(const [i,o] of home.entries()){
   const free=o.miles+o.wood+o.stock.reduce((a,b)=>a+b)
   if(i<40)assert.ok(o.ruby===0&&free>0,o.name);else assert.ok(o.ruby>0&&free===0,o.name)
  }
  // Finer needlework always costs more miles.
- const top=g=>Math.max(...petClothes.filter(o=>o.grade===g).map(o=>o.miles)),low=g=>Math.min(...petClothes.filter(o=>o.grade===g&&o.miles).map(o=>o.miles))
+ const top=g=>Math.max(...home.filter(o=>o.grade===g).map(o=>o.miles)),low=g=>Math.min(...home.filter(o=>o.grade===g&&o.miles).map(o=>o.miles))
  for(let g=1;g<4;g++)assert.ok(low(g)>top(g-1))
 })
 test('a set is paid once, in full, and every friend may borrow it',()=>{

@@ -7,6 +7,8 @@ import {indoorPlay} from '../../src/render/indoor-play.ts'
 import {furnishings} from '../../src/world/furniture.ts'
 import {furnitureThemes,themeFurniture,themeStart} from '../../src/world/theme-furniture.ts'
 import {furnitureKinds,validFurnitureRooms} from '../../src/world/furniture-stock.js'
+import {islandSets} from '../../src/render/furniture-sets/index.ts'
+await islandSets
 
 test('themed furniture is appended, named once, and accepted by the shared save rules',()=>{
  assert.equal(themeStart+themeFurniture.length,furnishings.length)

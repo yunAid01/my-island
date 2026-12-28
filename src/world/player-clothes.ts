@@ -1,5 +1,6 @@
 import type {Settlement} from './settlement.ts'
 import {rubyClothes,seasonClothes} from './season-clothes.ts'
+import {isleClothes} from './far-isles/wares.ts'
 import {designerClothes,designerOf} from './designer-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
@@ -30,7 +31,8 @@ export const clothes:readonly Outfit[]=[
  {id:'deer',name:'루돌프 니트',note:'나뭇가지 뿔과 방울 목도리를 두르면 딸랑딸랑!',color:0x935331,trim:0xd42d37,miles:0,wood:4,stock:[3,3,1,1]},
  ...seasonClothes,
  ...rubyClothes,
- ...designerClothes
+ ...designerClothes,
+ ...isleClothes
 ]
 
 // Rubies come only from the mine; the sixth pocket of the ore bag holds them.
