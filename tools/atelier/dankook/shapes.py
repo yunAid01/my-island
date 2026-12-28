@@ -12,7 +12,7 @@ PALETTE = {
     'line-white': (0xf4f0e4, .8, 0), 'line-yellow': (0xe6b649, .8, 0),
     'beige': (0xdfcdaa, .86, 0), 'sand': (0xd3bd97, .88, 0), 'white': (0xf0ebdf, .8, 0), 'concrete': (0xbdb6a9, .93, 0),
     'brick-red': (0xa46c55, .92, 0), 'brick-orange': (0xb48368, .92, 0), 'brick-tan': (0xc8a486, .92, 0), 'brick-dark': (0x8b7163, .93, 0), 'brick-rough': (0xb39680, .95, 0),
-    'rose': (0xb8685c, .9, 0), 'slate': (0x6e6a6a, .85, 0), 'steel': (0xb0b2af, .42, .55), 'louvre': (0x97a0a3, .5, .5), 'blue': (0x3f6fa8, .6, .2),
+    'rose': (0xb8685c, .9, 0), 'lilac': (0xe3c3cf, .9, 0), 'slate': (0x6e6a6a, .85, 0), 'steel': (0xb0b2af, .42, .55), 'louvre': (0x97a0a3, .5, .5), 'blue': (0x3f6fa8, .6, .2),
     'glass': (0x46656a, .3, 0), 'glass-light': (0x6b9295, .3, 0), 'glass-blue': (0x3d7580, .3, 0), 'glass-dark': (0x35494c, .3, 0),
     'frame': (0x43403d, .5, .5), 'roof': (0xc8bda6, .95, 0), 'roof-dark': (0x57524e, .6, .4), 'roof-metal': (0xb5b8b2, .4, .5),
     'metal': (0xaeb0ab, .4, .7), 'bronze': (0x6f8a72, .55, .4), 'teal': (0x3f7176, .4, .5), 'letters': (0x33548c, .5, .2),
