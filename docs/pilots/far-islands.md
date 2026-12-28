@@ -75,7 +75,7 @@ npm run build && node tools/islands-check.mjs dankook 390
 | 무엇 | 규칙 (`src/world/far-isles/life/`) | 섬 화면 (`tools/atelier/explore/life/`) |
 | --- | --- | --- |
 | 퀘스트·수첩 | quest-list, more-quests, quests | guide, book |
-| 낚시 (흔한·희귀·전설, 연못마다 다른 물고기) | fish, pond-fish, purse | waters (연못 목록 `PONDS`), angle |
+| 낚시 (흔한·희귀·전설, 연못마다 다른 물고기) | fish, pond-fish, purse | waters, ponds (연못 위치), angle |
 | 섬 낚시 장비 (낚싯대·찌·릴·미끼) | gear | tackle-box, 모형은 `src/render/island-ride/life/isle-tackle.ts` |
 | 몬스터·보스 (잡으면 종이별) | foes | hunt, foe-shapes, foe-shapes-more, foe-parts |
 | 탈것·거리의 차·술래잡기·배달·태우기 | rides, drive | wheels, garage, street, patrol, jobs |

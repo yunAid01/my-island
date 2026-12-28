@@ -1,5 +1,6 @@
 // Where a line can be cast: the pond's own outline, or any place where the ground ahead lies under the sea.
-const PONDS = [{ spot: 'falls', name: '폭포 연못', level: 90.52, ring: [[218.19, 130.99], [209.45, 134.04], [202.24, 133.5], [201.92, 126.43], [200.82, 120], [206.93, 114.24], [210.76, 115.65], [214.37, 111.09], [220.16, 109.67], [223.1, 111.41], [226.6, 113.37], [226.49, 120.44], [230.97, 123.49], [225.72, 129.36]] }];
+import { PONDS } from './ponds.js';
+
 const inside = (ring, x, y) => { let hit = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, ay] = ring[i], [bx, by] = ring[j]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) hit = !hit; } return hit; };
 
 /** What water lies at a point (x, z): which kind and how high it stands. */

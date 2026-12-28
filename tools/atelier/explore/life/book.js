@@ -6,7 +6,7 @@ import { finished, progress, taken } from '../../../../src/world/far-isles/life/
 import { tackleRows } from './tackle-box.js';
 import { quests } from '../../../../src/world/far-isles/life/quest-list.ts';
 
-const PONDS = { falls: '폭포 연못', lotus: '연꽃 연못', reed: '갈대 연못', deep: '깊은 연못' }, hex = (c) => `#${c.toString(16).padStart(6, '0')}`, RANK = { common: '', rare: '희귀', legend: '전설' };
+const PONDS = { falls: '폭포 연못', lotus: '연꽃 연못', reed: '갈대 늪', deep: '바위 연못' }, hex = (c) => `#${c.toString(16).padStart(6, '0')}`, RANK = { common: '', rare: '희귀', legend: '전설' };
 export function book(L) {
   const { keep, hud, people, isle } = L, log = () => keep.log(), day = () => keep.day(), nameOf = (id) => people.all.find((p) => p.who.id === id)?.who.name ?? '섬 친구';
   const errands = () => quests.filter((q) => q.isle === isle && (finished(log(), q, day()) || taken(log(), q, day()) || !q.after || log()[`done.${q.after}`])).map((q) => { const done = finished(log(), q, day()), on = !done && taken(log(), q, day()), { goals, ready } = progress(log(), q, day()); return { name: q.name, note: done ? (q.daily ? '오늘은 끝! 내일 새 부탁이 와요.' : '끝마친 부탁') : on ? (ready ? `${nameOf(q.from)}에게 돌아가서 알려 주세요.` : goals.map(({ goal, now }) => `${goal.text} ${now}/${goal.n}`).join(' · ')) : `${nameOf(q.from)}에게 말을 걸면 시작해요. 보상 ${q.miles}마일${q.gift ? ` + ${q.gift.name}` : ''}`, color: done ? '#b9b19b' : on ? '#3f9a8c' : '#e9a83a', dot: done ? '끝' : on ? '진행' : '새로', dim: done, lit: ready && on }; }).sort((a, b) => a.dim - b.dim);
