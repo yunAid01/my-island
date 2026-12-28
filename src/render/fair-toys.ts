@@ -43,7 +43,11 @@ const mascots=[
  path(rose,'M46 54Q60 62 69 52L65 67L52 69Z')+path('#ca87e4','M39 30Q55 10 62 29Q62 34 47 29Q42 38 30 34Z')+
  dot(36,39,3,ink)+dot(21,47,2,ink)+path('none','M25 55L36 45M45 89H80')
 ]
-export const portrait=(index:number)=>svg(mascots[index]!)
+// Our own faces take over the counters once their pictures have arrived.
+let ours:readonly {name:string,href:string}[]=[]
+export const wearFaces=(faces:typeof ours)=>{ours=faces}
+export const portrait=(index:number)=>ours[index]?'<svg aria-hidden="true" viewBox="0 0 100 100"><image href="'+ours[index]!.href+'" width="100" height="100"/></svg>':svg(mascots[index]!)
+export const sticker=(index:number)=>ours[index]?.name??stickers[index]!
 export const cardBack=svg('<g stroke="#ffdf98" fill="none" stroke-width="3"><path d="M10 24V12H22M78 12H90V24M10 76V88H22M78 88H90V76"/><path d="M50 10 84 50 50 90 16 50Z"/></g>'+
  '<g transform="translate(10 10) scale(.8)">'+spark+'</g>'+dot(50,49,6,cream))
 const pips=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]
@@ -52,12 +56,11 @@ export function dice(n:number){
  path(cream,'M8 23Q8 8 24 8H76Q92 8 92 23V67Q92 82 76 82H24Q8 82 8 67Z')+
  pips[n-1]!.map(k=>dot(29+k%3*21,25+Math.floor(k/3)*20,n===1?11:7,n===1?rose:ink)).join(''))
 }
-export const cover={
- gems:'<span>'+svg(path('#8acbb1','M10 35L28 12H72L90 35L50 92Z')+path(gold,'M28 12L40 35 50 92 60 35 72 12M10 35H90'))+'</span>',
- joker:'<span>'+svg(path(cream,'M23 6H77Q85 6 85 14V86Q85 94 77 94H23Q15 94 15 86V14Q15 6 23 6Z')+path('#f4d4b1','M30 48Q19 25 35 26L46 38H54L65 26Q81 25 70 48L74 63Q66 83 50 83Q34 83 26 63Z')+dot(42,55,3,ink)+dot(58,55,3,ink)+dot(50,63,4,ink)+path(rose,'M33 40L28 24 42 29 50 18 58 29 72 24 67 40Z'))+'</span>',
+export const cover=()=>({
+ cards:svg('<g transform="rotate(-13 40 60)">'+path(cream,'M17 20H50Q56 20 56 26V80Q56 86 50 86H17Q11 86 11 80V26Q11 20 17 20Z')+path(rose,'M33 65C18 52 20 38 33 46C47 38 49 52 33 65Z')+'</g><g transform="rotate(11 64 56)">'+path('#5fae83','M48 15H82Q88 15 88 21V76Q88 82 82 82H48Q42 82 42 76V21Q42 15 48 15Z')+path(gold,'M65 32L70 43 82 44 73 52 76 64 65 58 54 64 57 52 48 44 60 43Z')+'</g>'),
  memory:'<span class="fa-pair">'+portrait(1)+portrait(0)+'</span>',
- race:'<span class="fa-rally">'+portrait(6)+dice(5)+'</span>',
+ race:'<span class="fa-rally">'+svg(mascots[6]!)+dice(5)+'</span>',
  four:'<span class="fa-line">'+svg(path('#9875c9','M7 24Q7 14 17 14H83Q93 14 93 24V80H7Z')+
  Array.from({length:12},(_,i)=>dot(20+i%4*20,28+Math.floor(i/4)*20,8,i<4?'#573b79':i===5||i===7?blue:gold,true)).join('')+
  path(rose,'M5 78H95V88H5Z'))+'</span>'
-}
+})

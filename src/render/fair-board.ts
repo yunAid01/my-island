@@ -1,6 +1,6 @@
 import {finish,jumps,type TableBoard,type TableGame,type TableView} from '../world/fair-table.ts'
 import {worldNames as mailNames} from './island-storage.ts'
-import {cardBack,dice,portrait,stickers} from './fair-toys.ts'
+import {cardBack,dice,portrait,sticker} from './fair-toys.ts'
 import {raceSpot,raceSteps} from './fair-track.ts'
 
 export const games:Record<TableGame,string>={memory:'그림 짝맞추기',race:'주사위 경주',four:'네 줄 잇기',gems:'반짝 보석 공방',joker:'조커 피하기'}
@@ -78,7 +78,7 @@ function updateCards(el:HTMLElement,b:TableBoard,mine:boolean){
   button.disabled=!mine||open
   button.dataset.open=String(open)
   button.dataset.paired=String(open&&(matching||!b.pair.includes(i)))
-  button.setAttribute('aria-label',(i+1)+'번 카드 · '+(open?stickers[face]:'뒷면'))
+  button.setAttribute('aria-label',(i+1)+'번 카드 · '+(open?sticker(face):'뒷면'))
   const front=button.querySelector<HTMLElement>('.fa-flip>span+span')!
   if(front.dataset.face===String(face))return
   front.dataset.face=String(face)
@@ -96,7 +96,7 @@ function updateColumns(el:HTMLElement,b:TableBoard,mine:boolean,animate:boolean)
   col.querySelectorAll<HTMLSpanElement>('[data-slot]').forEach((hole,r)=>{
    const i=r*7+c,player=b.cells[i]!
    if(player<0)return
-   labels.push(stickers[player]!)
+   labels.push(sticker(player))
    hole.classList.toggle('fa-line',b.line.includes(i))
    if(hole.firstChild)return
    hole.style.setProperty('--seat',colors[player]!)

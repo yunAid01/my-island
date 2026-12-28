@@ -4,12 +4,13 @@ import {guestStyle} from '../../guest-style.ts'
 import {applyAvatar} from '../../player-avatar.ts'
 import {dressPlayer} from '../../player-clothes.ts'
 import {petModel} from '../../pet-model.ts'
+import type {PetId} from '../../../world/pet-looks.ts'
 import {walkingHosts} from '../../botta.ts'
 import {group,shape,box} from '../../toys.ts'
 
-export type Sitter={kind:'player',role:number}|{kind:'boksul'}|{kind:'host'}
+export type Sitter={kind:'player',role:number}|{kind:'pet',pet:PetId}|{kind:'host'}
 export type Clothes={avatar?:string,wearing?:number,hat?:number}
-export const sitterKey=(s:Sitter)=>s.kind==='player'?'player'+s.role:s.kind
+export const sitterKey=(s:Sitter)=>s.kind==='player'?'player'+s.role:s.kind==='pet'?s.pet:s.kind
 const post=new T.CylinderGeometry(1,1,1,10)
 function chair(root:T.Group){
  const g=group(root)
@@ -43,7 +44,7 @@ export function sitter(scene:T.Scene,who:Sitter){
   pose=(t,_,turn,nod,reach)=>{actor.emote(reach>.2||t%7<1.2);actor.body.rotation.set(nod*.5+.02*Math.sin(t*2),turn*.6,.025*Math.sin(t*1.3))}
   hold=new T.Vector3(0,.2,.7)
  }else{
-  const pet=petModel(nursery,'boksul')
+  const pet=petModel(nursery,who.pet)
   pet.root.position.set(0,0,0);body.add(pet.root)
   const box=new T.Box3().setFromObject(pet.root,true),size=box.getSize(new T.Vector3())
   body.scale.setScalar(1.62/Math.max(.1,size.y));body.position.y=-.34

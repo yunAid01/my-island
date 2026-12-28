@@ -1,23 +1,25 @@
-import {gostopRoom} from './gostop-room.ts'
-import {onlineCardRoom} from './online-card-room.ts'
-import {standardCardRoom} from './standard-card-board.ts'
+import type {CardRoomView} from './cards/rooms/online-card-room.ts'
+import type {IslandPurse} from './cards/rooms/card-purse.ts'
+import type {OnlineMode} from '../world/cards/rooms/online-cards.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {worldNames as mailNames} from './island-storage.ts'
 import {fairBoard,games,rules,seats} from './fair-board.ts'
-import {cardTable} from './fair-card-board.ts'
-import {tableRoomCss} from './card-room-style.ts'
 import {fairStyle} from './fair-style.ts'
-import {cover,portrait} from './fair-toys.ts'
+import {cover,portrait,wearFaces} from './fair-toys.ts'
 
 const eye='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/></svg>'
-const gameIds=Object.keys(games) as TableGame[]
+const gameIds=['memory','race','four'] as const satisfies readonly TableGame[]
+const mostHere=4
 
-export function fairTable(role:number|null,token=''){
- const online=role!==null&&token?onlineCardRoom(token,role):null
- const session=tableSession(role),standard=standardCardRoom(online?()=>online.open():undefined),gostop=gostopRoom(online?()=>online.open():undefined)
+export function fairTable(role:number|null,token='',purse?:IslandPurse){
+ // Cards, pictures and rules of the card table arrive when it is first opened.
+ let cards:CardRoomView|undefined,coming:Promise<CardRoomView>|undefined
+ const cardRoom=()=>coming??=import('./cards/rooms/online-card-room.ts').then(m=>cards=m.onlineCardRoom({token,role,...(purse?{purse}:{})})).catch(e=>{coming=undefined;throw e})
+ const session=tableSession(role)
+ let faces:Promise<void>|undefined
  const modal=document.createElement('dialog')
  modal.id='fairTable';modal.setAttribute('aria-labelledby','faTitle')
- modal.innerHTML='<style>'+fairStyle+tableRoomCss('fairTable')+'#fairTable.at-table>:is(.fa-head,.fa-content,.fa-notice){display:none}</style><div class="fa-head"><h2 id="faTitle"></h2>'+
+ modal.innerHTML='<style>'+fairStyle+'</style><div class="fa-head"><h2 id="faTitle"></h2>'+
   '<button data-viewpoint hidden></button><button data-leave hidden>나가기</button><button data-close aria-label="닫기">×</button></div>'+
   '<div class="fa-content"></div><div class="fa-notice" role="status"></div>'+
   '<div class="fa-question" hidden><div><p></p><button data-cancel>계속할래요</button><button data-confirm>나갈래요</button></div></div>'
@@ -25,14 +27,14 @@ export function fairTable(role:number|null,token=''){
  const get=<E extends HTMLElement=HTMLElement>(selector:string)=>modal.querySelector<E>(selector)!
  const content=get('.fa-content'),question=get('.fa-question'),viewpoint=get('[data-viewpoint]')
  let game:TableGame='memory',count=2,first=false,previous='',lastPage=''
- let board:(ReturnType<typeof fairBoard>&{close?:()=>void})|undefined
- const clearBoard=()=>{board?.close?.();board=undefined}
+ let board:ReturnType<typeof fairBoard>|undefined
+ const clearBoard=()=>{board=undefined}
  function lobby(){
-  content.innerHTML='<div class="fa-lobby">'+
-   '<div class="fa-games" role="group" aria-label="게임 고르기">'+
-   gameIds.map(name=>'<button data-game="'+name+'">'+cover[name]+games[name]+'</button>').join('')+'</div>'+
-   '<div class="fa-detail" aria-live="polite"></div><button data-standard class="fa-primary">복슬이 트럼프 카드룸</button><button data-gostop class="fa-primary">복슬이 화투 · 고스톱/맞고</button>'+
-   (online?'<button data-onlinecards class="fa-primary">온라인 카드방 · 서로 다른 기기</button>':'')+
+  const art=cover()
+  content.innerHTML='<div class="fa-lobby"><button data-cards class="fa-cards">'+art.cards+'<span><strong>카드 테이블</strong>원카드 · 훌라 · 도둑잡기 · 맞고 · 보석 공방<br>펫 친구들과, 온라인 친구와 다섯 자리까지</span></button>'+
+   '<div class="fa-cut">보드게임</div><div class="fa-games" role="group" aria-label="게임 고르기">'+
+   gameIds.map(name=>'<button data-game="'+name+'">'+art[name]+games[name]+'</button>').join('')+'</div>'+
+   '<div class="fa-detail" aria-live="polite"></div>'+
    '<div class="fa-cut">한 기기에서</div><div class="fa-count" role="group" aria-label="참가 인원">'+
    [1,2,3,4].map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
    '<button data-local class="fa-primary"></button>'+
@@ -40,9 +42,7 @@ export function fairTable(role:number|null,token=''){
  }
  function options(v:TableView){
   for(const id of gameIds)get('[data-game="'+id+'"]').setAttribute('aria-pressed',String(game===id))
-  if(game==='joker'&&count>2)count=2
-  for(let n=1;n<=4;n++){const b=get<HTMLButtonElement>('[data-count="'+n+'"]');b.hidden=game==='joker'&&n>2;b.setAttribute('aria-pressed',String(n===count))}
-  if(role!==null){get('[data-host]').hidden=game==='joker';get('.fa-offers').hidden=game==='joker'}
+  for(let n=1;n<=mostHere;n++)get('[data-count="'+n+'"]').setAttribute('aria-pressed',String(n===count))
   get('.fa-detail').textContent='규칙 안내원 조다현 · '+rules[game]
   get('[data-local]').textContent=count===1?'복슬봇과 시작하기':count+'명 번갈아 하기'
   if(role!==null)offers(v)
@@ -82,13 +82,13 @@ export function fairTable(role:number|null,token=''){
    modal.classList.toggle('fa-playing',!!b)
    get('[data-close]').hidden=!idle
    get('[data-leave]').hidden=idle
-   viewpoint.hidden=!b||v.game==='gems'||v.game==='joker'
+   viewpoint.hidden=!b
    get('#faTitle').innerHTML='<small>꾸버랜드</small>'+(idle?'보드게임 살롱':games[v.game])
    content.className='fa-content'
    if(idle)lobby()
    else if(b){
     content.classList.add('fa-play')
-    board=v.game==='gems'||v.game==='joker'?cardTable(modal,v.game,role,{rules:()=>[games[v.game],rules[v.game]],exit:requestExit,play:move=>{session.play(move);render()},again}):fairBoard(content,v.game,role)
+    board=fairBoard(content,v.game,role)
     seatView()
    }
    modal.scrollTop=0
@@ -152,16 +152,15 @@ export function fairTable(role:number|null,token=''){
  }
  modal.onclick=e=>{
   const button=(e.target as Element).closest('button')
-  // The 3D card table answers its own buttons.
-  if(button?.closest('.tr-room'))return
   if(!button||button.disabled)return
   const d=button.dataset
   if('cancel'in d)return cancel()
   if('confirm'in d)return leave()
   if(!question.hidden)return
-  if('onlinecards'in d){if(session.view().mode==='idle'){close();online?.open()}return}
-  if('gostop'in d){if(session.view().mode==='idle'){close();gostop.open()}return}
-  if('standard'in d){if(session.view().mode==='idle'){close();standard.open()}return}
+  if('cards'in d){
+   button.disabled=true
+   return void cardRoom().then(room=>{if(modal.open&&session.view().mode==='idle'){close();room.open()}},()=>{get('.fa-notice').textContent='카드를 가져오지 못했어요. 한 번만 더 눌러 주세요.'}).finally(()=>{button.disabled=false})
+  }
   if('close'in d||'leave'in d)return requestExit()
   if('viewpoint'in d){first=!first;return seatView()}
   if(d.game||d.count){
@@ -183,13 +182,14 @@ export function fairTable(role:number|null,token=''){
   if(modal.open)return
   modal.showModal()
   render()
+  faces??=import('./fair-faces.ts').then(m=>m.fairFaces()).then(list=>{wearFaces(list);previous=lastPage='';render()},()=>{faces=undefined})
   get('[data-game="'+game+'"]').focus({preventScroll:true})
  }
  function tick(peers:Parameters<typeof session.tick>[0]){
-  online?.tick(peers)
+  cards?.tick(peers)
   if(!modal.open)return
   session.tick(peers)
   render()
  }
- return {open,tick,packet:()=>online?.packet()??session.packet()}
+ return {open,openCards:(mode?:OnlineMode)=>cardRoom().then(room=>room.open(mode)),tick,packet:()=>cards?.packet()??session.packet()}
 }

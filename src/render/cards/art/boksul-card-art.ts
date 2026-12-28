@@ -1,26 +1,30 @@
-import type {Card,Suit} from '../../../world/cards/rules/standard-cards.ts'
+import type {Card,Suit} from '../../../world/cards/rules/playing-cards.ts'
 export const colors:Record<Suit,string>={S:'#406d79',H:'#dc747d',D:'#da9a54',C:'#58937d',J:'#9176b8'}
 
-// Original vector interpretation of the supplied Boksul character reference.
-// Compact, smooth white head, drooping little ears and characteristic pout.
+// 복슬이 traced line for line from the owner's drawing (the big hug in
+// references/characters/kkuik-sheet.webp), in that drawing's own coordinates:
+// domed white head, looped ears, huge wet eyes, cross brows and coral lips.
+const ink='#111',moods=['plain','grump','wink','happy','sleepy','wonder','teary'] as const
+const headPath='M342 410C342 262 430 170 520 110C600 62 700 45 790 45C880 46 960 66 1030 112C1095 172 1130 250 1132 330C1134 380 1128 400 1142 440C1172 530 1150 620 1080 668C1020 706 880 720 750 718C640 716 560 702 480 684C380 656 322 590 326 500C328 460 342 440 342 410Z'
+const wet=(x:number,y:number)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="80" ry="76" fill="'+ink+'"/><g fill="#fff" stroke="none"><ellipse cx="'+(x-18)+'" cy="'+(y-31)+'" rx="33" ry="22" transform="rotate(-24 '+(x-18)+' '+(y-31)+')"/><ellipse cx="'+(x+32)+'" cy="'+(y+12)+'" rx="15" ry="14"/><ellipse cx="'+(x-34)+'" cy="'+(y+33)+'" rx="16" ry="13"/></g>'
+const smile=(x:number)=>'<path d="M'+(x-66)+' 418Q'+x+' 330 '+(x+66)+' 418"/>'
+const doze=(x:number)=>'<path d="M'+(x-66)+' 392Q'+x+' 432 '+(x+66)+' 392"/>'
 export function boksulCardArt(card?:Card,shadeId?:string){
- const rank=card?.rank??0,face=(rank+(card?({D:0,S:1,C:2,H:3,J:0}[card.suit]):0))%(rank<5?4:7),c=card?(card.suit==='J'?(rank===14?'#bc78b3':'#526574'):colors[card.suit]):'#dc97ac'
- const ink='#201f23',shade=shadeId&&/^[a-z0-9-]+$/.test(shadeId)?shadeId:undefined
- const fur=shade?'url(#'+shade+'-white)':'#fffcfa'
+ const rank=card?.rank??0,mood=(rank+(card?({D:0,S:1,C:2,H:3,J:0}[card.suit]):0))%7
+ const shade=shadeId&&/^[a-z0-9-]+$/.test(shadeId)?shadeId:undefined,fur=shade?'url(#'+shade+'-white)':'#fffcfa'
  const defs=shade?'<defs><radialGradient id="'+shade+'-white" cx="38%" cy="30%" r="76%"><stop stop-color="#ffffff"/><stop offset=".7" stop-color="#fffdfa"/><stop offset="1" stop-color="#e1e2e5"/></radialGradient></defs>':''
- const brightEye=(x:number)=>'<ellipse cx="'+x+'" cy="38.5" rx="4.6" ry="5.15" fill="'+ink+'" stroke="none"/><circle cx="'+(x-1.6)+'" cy="36.8" r="1.7" fill="white" stroke="none"/><circle cx="'+(x+2)+'" cy="40.6" r="1.05" fill="white" stroke="none"/>'
- const moods=['plain','grump','wink','happy','sleepy','wonder','teary'] as const
- const eyes=face===4?'<path d="M28 39h8M50 39h8" stroke-width="1.8" fill="none"/>':face===5?'<ellipse cx="32" cy="38.5" rx="5.2" ry="5.7" fill="'+ink+'"/><ellipse cx="54" cy="38.5" rx="5.2" ry="5.7" fill="'+ink+'"/><circle cx="30.4" cy="36" r="1.8" fill="white"/><circle cx="52.4" cy="36" r="1.8" fill="white"/>':face===1?brightEye(32)+brightEye(54):face===2?brightEye(32)+'<path d="M50 39q4-3 8 0" stroke-width="2.1" fill="none"/>':face===3?'<path d="M28 39q4-4 8 0M50 39q4-4 8 0" stroke-width="2.2" fill="none"/>':brightEye(32)+brightEye(54)
- const brows=face===1?'<path d="M27 30l7 2m18 0 7-2" stroke-width="2.3"/>':face===2?'<path d="M28 31l6-2m18 0 6 2" stroke-width="1.9"/>':'<path d="M28 30l7-1m16 0 7 1" stroke-width="1.9"/>'
- const cheeks=face===1?'<g fill="#e5a6ae" stroke="none" opacity=".55"><ellipse cx="24" cy="45" rx="4.1" ry="1.7"/><ellipse cx="62" cy="45" rx="4.1" ry="1.7"/></g><path d="M24 44l-1 1.6m4-2-1 1.6m35-1-1 1.6m4-2-1 1.6" stroke="#947979" stroke-width=".65"/>':'<path d="M25 45h.1m3-1h.1m2 2h.1m26-1h.1m3-1h.1m2 2h.1" stroke="#8e7777" stroke-width="1.55" opacity=".75"/>'
- const expression=face===6?'<path d="M56 42q-3 4.5 0 6.2q3-1.7 0-6.2Z" fill="#a0dbee" stroke-width=".8"/>':face===4?'<path d="M64 25h4l-4 4h4" stroke-width="1.2"/>':''
- const mouth='<ellipse cx="43" cy="43" rx="2.75" ry="1.4" fill="'+ink+'" stroke="none"/><path d="M37.6 46.4q2.4-2.4 5.4-.8 3-1.6 5.4.8M39.5 49q1.8.9 3.5-.3 1.7 1.2 3.5.3M40 51.5q3 1.3 6 0" stroke-width="1.55" fill="none"/>'
- const outfit='<path d="M27 55Q19 54 18 59Q17 63 23 64L25 62Q22 68 27 73Q31 76 36 74Q40 77 43 71Q46 77 51 74Q56 76 60 72Q63 68 61 62L64 64Q69 63 68 59Q67 54 59 55Z" fill="'+(rank===0||rank<5?'#f2bfd0':rank<10?({S:'#d0eaf1',H:'#f2bfd0',D:'#f5dc94',C:'#cbe3bb',J:'#e4c9ed'}[card?.suit??'H']):c)+'" stroke-width="1.65"/><path d="M40 57h6v10h-6Z" fill="#fff6ef" stroke-width="1.05"/><circle cx="43" cy="60" r="1" fill="'+c+'" stroke="none"/><circle cx="43" cy="64" r=".7" fill="'+ink+'" stroke="none"/>'
- const cap=card?.suit==='J'?'<path d="M26 16l-6-12 14 7 9-9 9 9 14-7-6 12z" fill="'+c+'" stroke-width="1.6"/><circle cx="20" cy="4" r="2.2" fill="#f5ce76" stroke-width="1"/><circle cx="66" cy="4" r="2.2" fill="#f5ce76" stroke-width="1"/>':
- rank>=11&&rank<=13?'<path d="M28 17l-4-12 12 6 7-9 7 9 12-6-4 12z" fill="#edc26b" stroke-width="1.6"/><circle cx="43" cy="12" r="2.8" fill="'+c+'" stroke-width="1"/>':
- rank>=5&&rank<=9?'<path d="M31 9Q43 0 55 9L57 15H29Z" fill="'+c+'" stroke-width="1.5"/><path d="M25 15h36" stroke-width="2.6"/>':''
- return '<svg data-boksul-mascot="white-pout" data-boksul-mood="'+moods[face]+'" aria-hidden="true" viewBox="0 0 86 77" xmlns="http://www.w3.org/2000/svg">'+defs+'<g stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round" fill="none">'+outfit+
- '<path data-boksul-ear="left" d="M12 32Q7 31 5 37Q4 42 8 41Q12 40 13 35Z" fill="'+fur+'" stroke-width="1.65"/><path data-boksul-ear="right" d="M74 32Q79 31 81 37Q82 42 78 41Q74 40 73 35Z" fill="'+fur+'" stroke-width="1.65"/>'+
- '<path data-boksul-head="true" d="M10 34C10 18 23 8 43 8C63 8 76 18 76 34C78 43 79 51 72 55C65 60 56 61 43 61C30 61 21 60 14 55C7 51 8 43 10 34Z" fill="'+fur+'" stroke-width="1.65"/>'+
- cap+brows+eyes+cheeks+expression+mouth+'</g></svg>'
+ const eyes=mood===3?smile(560)+smile(820):mood===2?wet(560,395)+smile(820):mood===4?doze(560)+doze(820):wet(560,395)+wet(820,390)
+ // Cross brows are his everyday face; worry and wonder lift them.
+ const brows=mood===5||mood===6?'<path d="M512 292L606 248M776 246L906 290"/>':'<path d="M512 246L606 302M774 295L908 240"/>'
+ const extra=mood===6?'<path d="M900 440Q858 500 900 520Q942 500 900 440Z" fill="#a0dbee"/>':mood===4?'<path d="M1010 150h70l-70 66h70" stroke-width="16"/>':mood===1?'<path d="M1032 338q12 34 26 4M1034 400q14 24 32 2" stroke-width="11"/>':''
+ const clothes=card?.suit==='J'?'#e9d2f1':'#ffdadd'
+ const body='<g transform="translate(148 214) scale(.8 .69)"><path d="M430 660C372 720 318 800 316 872C318 926 372 930 398 890C376 980 392 1060 452 1098C520 1130 566 1112 590 1086C690 1076 790 1078 884 1088C914 1120 966 1130 1026 1098C1086 1052 1098 980 1078 890C1106 930 1160 924 1160 872C1158 800 1104 720 1046 660Z" fill="'+clothes+'"/>'+
+  '<path d="M676 700Q662 780 668 822Q672 862 718 862H766Q800 860 804 822Q812 760 810 700" fill="'+clothes+'"/><circle cx="738" cy="756" r="17"/><circle cx="736" cy="816" r="17"/></g>'
+ return '<svg data-boksul-mascot="white-pout" data-boksul-mood="'+moods[mood]+'" aria-hidden="true" viewBox="0 0 86 82" xmlns="http://www.w3.org/2000/svg">'+defs+
+  '<g transform="translate(-17.6 -1) scale(.0822)" stroke="'+ink+'" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">'+body+
+  '<path data-boksul-ear="left" d="M384 272C350 240 280 244 252 286C230 320 232 346 262 346C300 342 306 288 376 288Z" fill="'+fur+'"/><path data-boksul-ear="right" d="M1122 248C1150 226 1204 236 1228 280C1246 318 1242 344 1214 344C1180 336 1186 296 1130 280Z" fill="'+fur+'"/>'+
+  '<path data-boksul-head="true" d="'+headPath+'" fill="'+fur+'"/>'+brows+eyes+extra+
+  '<path d="M556 516Q606 470 680 470Q756 474 800 522"/><ellipse cx="680" cy="505" rx="29" ry="18" fill="'+ink+'" stroke="none"/>'+
+  '<path d="M588 562Q640 540 672 562Q720 536 768 552Q800 570 796 596Q786 626 740 624Q700 618 640 636Q590 634 570 606Q562 578 588 562Z" fill="#fd8b82" stroke="none"/><path d="M592 560Q630 542 670 564Q710 540 768 552M592 622Q612 642 652 632Q700 618 738 626Q766 624 784 608M632 592Q672 594 712 588" stroke-width="12"/>'+
+  '</g></svg>'
 }
