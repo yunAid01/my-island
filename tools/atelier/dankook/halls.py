@@ -27,21 +27,21 @@ def yeonmin(kit, r, z, floors):             # 연민기념관
     f = Frame(r[2], r[3]); glass_box(kit, f, 5, 14, -.6, 6, z, top + 1.4, 'glass-dark')
 
 
-def history(kit, r, z, floors):             # 단국역사관: sandstone cube, fins above, columns and a dark portal below
+def history(kit, r, z, floors):             # 단국역사관: pale stone cube, fins above, columns and a dark portal below
     f, t = Frame(r[0], r[1]), 4.2
     w, d = f.long, Frame(r[1], r[2]).long
     low = f.rect(0, w, 18, d)               # rear annex: slanted stone fins, black upper band, green roof
     top = block(kit, low, z, ['blank', 'fins', 'blank'], 'slate', t); band(kit, low, z + t - .3, .5, .5, 'granite'); kit.cap(offset(low, -5), top + .14, 'deck-lawn')
     r, d = f.rect(0, w, 0, 18), 18
     kit.walls(r, z - 9, z, 'stone-dark')
-    storeys(kit, f.rect(w * .4, w, 0, d), z, ['blank'] * 2, t, 'sand', {0: ['blank', 'blank']})
+    storeys(kit, f.rect(w * .4, w, 0, d), z, ['blank'] * 2, t, 'granite', {0: ['blank', 'blank']})
     storeys(kit, f.rect(5, w * .4, 6, d), z, ['curtain'] * 2, t)
     for u in range(5): kit.box(*f.at(.9 + u * w * .39 / 4.6, .9), z - 1, 1.3, 1.3, 2 * t + 1, 'slate', f.turn)
     for v in range(1, 4): kit.box(*f.at(.9, .9 + v * 5), z - 1, 1.3, 1.3, 2 * t + 1, 'slate', f.turn)
-    kit.cap(r, z + 2 * t, 'sand', False)
-    top = storeys(kit, r, z + 2 * t, ['blank', 'fins', 'fins', 'fins'][:floors - 2], t, 'sand')
-    crown(kit, r, top, 'sand')
-    panel(kit, f, w * .82, w, z + 3 * t, top + 1.1, 'sand', .1)
+    kit.cap(r, z + 2 * t, 'granite', False)
+    top = storeys(kit, r, z + 2 * t, ['blank', 'fins', 'fins', 'fins'][:floors - 2], t, 'granite')
+    crown(kit, r, top, 'granite')
+    panel(kit, f, w * .82, w, z + 3 * t, top + 1.1, 'granite', .1)
     panel(kit, f, w * .42, w * .66, z, z + 2.9 * t, 'slate', .1); panel(kit, f, w * .45, w * .64, z, z + 2.7 * t, 'glass', .16)
     for i in range(5): panel(kit, f, w * .45, w * .64, z + i * 2.6, z + .12 + i * 2.6, 'frame', .2)
     panel(kit, f, w * .04, w * .2, z + 2.55 * t, z + 2.75 * t, 'glass-dark')

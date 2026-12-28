@@ -15,7 +15,7 @@ def prow(kit, f, z, floors, long=0):
         g = Frame(ring[a], ring[b]); u = g.long / 2
         panel(kit, g, u - 1.1, u + 1.1, z + 1, top - 2.2, 'glass', .06); panel(kit, g, u - .05, u + .05, z + 1, top - 2.2, 'frame', .1)
         for i in range(int((top - z - 3) / 1.3)): panel(kit, g, u - 1.1, u + 1.1, z + 1.2 + i * 1.3, z + 1.3 + i * 1.3, 'frame', .1)
-    pyramid(kit, [f.at(w / 2 - 2.6, 2.2), f.at(w / 2, -3.6), f.at(w / 2 + 2.6, 2.2)], top + .1, 2, 'glass-light', .2, 'frame')
+    pyramid(kit, [f.at(w * .16, 2.6), f.at(w * .3, -1.9), f.at(w / 2, -4), f.at(w * .7, -1.9), f.at(w * .84, 2.6)], top + .1, 3.2, 'glass-light', .1, 'white')
 
 
 def wing(kit, ring, z, floors, west):

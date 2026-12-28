@@ -18,7 +18,7 @@ import { cityStop } from '../../explore/city-stop.js';
 import { explorer } from '../../explore/explore.js';
 
 // name, eye, look-at, where a walk begins and what it faces (x east, y north, z up)
-const PLACES = [['섬 전체', [-1050, -1010, 640], [90, -30, 0]], ['중앙역 앞 광장', [118, -72, 26], [10, -10, 14], [58, -36, 6.7], [-6, -8]], ['승강장', [-3.5, -76.3, 17.4], [-0.6, 13.7, 16.2], [-2.8, -54.3, 15.5], [-0.6, 13.7]], ['꾸익 백화점', [-60, 285, 62], [10, 60, 30], [70, 158, 6.6], [55, 100]], ['초록타워와 문화홀', [-120, 10, 58], [-228, 150, 26], [-176, 96, 6.6], [-240, 170]],
+const PLACES = [['섬 전체', [-1050, -1010, 640], [90, -30, 0]], ['중앙역 앞 광장', [118, -72, 26], [10, -10, 14], [58, -36, 6.7], [-6, -8]], ['승강장', [-3.5, -76.3, 17.4], [-0.6, 13.7, 16.2], [-2.8, -54.3, 15.5], [-0.6, 13.7]], ['죽전역 안', [-18.5, -31, 9.8], [-6, -4, 8.6], [-10.6, -26, 6.7], [-9.6, 0]], ['꾸익 백화점', [-60, 285, 62], [10, 60, 30], [70, 158, 6.6], [55, 100]], ['초록타워와 문화홀', [-120, 10, 58], [-228, 150, 26], [-176, 96, 6.6], [-240, 170]],
   ['스포츠파크', [-330, 170, 92], [-150, 300, 6], [-148, 280, 6.6], [-200, 280]], ['카페거리', [306, -214, 42], [228, -330, 8], [232, -264, 6.7], [232, -340]], ['열차 차고지', [-150, -560, 64], [0, -340, 14], [-70, -200, 14], [-20, -400]], ['언덕마을', [420, -650, 84], [600, -440, 16], [500, -446, 6.6], [600, -443]],
   ['하천 산책로', [150, -150, 40], [-10, -84, 8], [60.2, -86.8, 1.5], [-12, -90]], ['아파트', [90, 250, 84], [240, 450, 22], [236, 426, 6.7], [240, 480]], ['부두', [-640, -190, 46], [-470, -60, 5], [-450, -34, 6.6], [-540, -86]]];
 const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y), $ = (id) => document.getElementById(id);
@@ -34,6 +34,7 @@ const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
 
 const info = (o) => { for (let p = o; p; p = p.parent) if (p.userData.name) return p.userData; return {}; };
 const owner = (o) => info(o).name || o.name || '';
+const RIDER = { seat: { x: 0.1, y: 1.62, z: -0.92 }, front: { x: 3.3, y: 1.9, z: 0 } };     // eyes of a seated and a standing passenger, metres from the middle of the bus: forward, up, right (../omnibus.py)
 const LONG = { bus: 11.4, pod: 3.9, quiet: 19.6 };
 
 /** Repeated meshes become instanced batches, split into 160 m cells so off-screen trees cost nothing. */
@@ -43,8 +44,8 @@ function place(root) {
   root.traverse((o) => {
     if (!o.isMesh) return; const d = info(o); dress(o.material);
     if (d.route || d.fly !== undefined) {
-      if (!seen.has(d)) seen.set(d, { id: id++, route: d.route, phase: d.phase, back: d.back, flip: d.flip, fly: d.fly, long: LONG[Object.keys(LONG).find((k) => d.name.includes(k))] || 4.5, matrix: new THREE.Matrix4() });
-      parts.push({ geometry: o.geometry, material: o.material, unit: seen.get(d), mesh: o }); return;
+      const key = d.unit || d; if (!seen.has(key)) seen.set(key, { id: id++, line: d.line, ...(d.line && RIDER), route: d.route, phase: d.phase, back: d.back, flip: d.flip, fly: d.fly, long: LONG[Object.keys(LONG).find((k) => d.name.includes(k))] || 4.5, matrix: new THREE.Matrix4() });
+      parts.push({ geometry: o.geometry, material: o.material, unit: seen.get(key), mesh: o }); return;
     }
     const k = `${o.geometry.uuid}/${o.material.uuid}`; if (!batches.has(k)) batches.set(k, []); batches.get(k).push(o);
   });
