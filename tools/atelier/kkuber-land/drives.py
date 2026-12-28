@@ -5,6 +5,7 @@ import shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 import form                                        # noqa: F401
+import lakes                                       # noqa: F401  (before props: the two of them and paint import one another)
 import landmarks, parking, roads, ways
 from form import Kit, beam, lathe, offset
 from groundmap import wide
@@ -37,7 +38,8 @@ def to_harbour(land, data):
     """The court lies 60 m above the sea, so arrival is by incline railway and stair down one evenly graded slope."""
     way = HEAD; at = lambda s: (GATE[0] + way[0] * s, GATE[1] + way[1] * s); g = LineString([at(0), at(FOOT)]); d = land.near(g, 34); hit = d < 34; s = np.zeros_like(land.h)
     s[hit] = shapely.line_locate_point(g, land.points[hit]); z0, z1 = land.at(*at(TOP)), land.sea + 1.4
-    land.blend([(np.maximum(0, d - 8), z0 + (z1 - z0) * np.clip((s - TOP) / (FOOT - TOP), 0, 1), 26)]); data['ways'].append({'kind': 'pedestrian', 'line': [list(GATE), list(at(TOP - 3))]}); return at(FOOT), way
+    u = s - TOP - 1; run = FOOT - 4 - TOP; dip = np.clip(np.minimum(u, run - u) * .35, 0, .9)      # rails and stairs lie proud of the ground, which reaches the foot where they do
+    land.blend([(np.maximum(0, d - 8), z0 + (z1 - z0) * np.clip(u / run, 0, 1) - dip, 26)]); data['ways'].append({'kind': 'pedestrian', 'line': [list(GATE), list(at(TOP - 3))]}); return at(FOOT), way
 
 
 def incline(park):
@@ -46,15 +48,15 @@ def incline(park):
     for i in range(n):
         z -= (z0 - z1) / n; w = TREAD + (flat if i % per == per - 1 else 0); r = f.rect(u, u + w, 3.2, 6.4); k.walls(r, z - 3.4, z, 'granite'); k.cap(r, z, 'cobble')
         if i % 6 == 0:
-            for v in (3.25, 6.35): x, y = f.at(u, v); k.box(x, y, z, .06, .06, 1.1, 'frame', f.turn)
+            for v in (3.25, 6.35): x, y = f.at(u, v); k.box(x, y, z - .12, .06, .06, z0 + (z1 - z0) * max(0, u - TOP - 1) / (FOOT - 4 - TOP) + 1.24 - z, 'frame', f.turn)      # up to the rail, also where a landing lets the steps dip
         u += w
-    line = lambda v, up: [(*f.at(TOP, v), z0 + up), (*f.at(FOOT - 3, v), z1 + up)]
+    line = lambda v, up: [(*f.at(TOP + 1, v), z0 + up), (*f.at(FOOT - 3, v), z1 + up)]
     for v in (3.25, 6.35): beam(k, *line(v, 1.12), .07, .07, 'frame')
     for v in (-6, -2.2): [beam(k, *line(v + s, .32), .1, .16, 'steel') for s in (-.6, .6)]; beam(k, *line(v, -.5), 2, 1.3, 'granite', True)
     k.bake('campus-incline'); k = Kit()
     for u, z in ((TOP - 8, z0), (FOOT - 2, z1)):
         r = f.rect(u, u + 7, -8, 0); k.prism(r, z - 5, z + .3, 'granite', 'deck'); [k.box(*p, z + .3, .4, .4, 3.6, 'ivory', f.turn) for p in offset(r, -.4)]; pyramid(k, r, z + 3.9, 3, 'mint-roof', .8)
-    k.bake('place-incline-stations'); slope = math.atan2(z0 - z1, FOOT - 3 - TOP); ends = []
+    k.bake('place-incline-stations'); slope = math.atan2(z0 - z1, FOOT - 4 - TOP); ends = []
     for v, tone, t in ((-6, 'red', .12), (-2.2, 'royal', .88)):
         b = Kit(); s = math.tan(slope)
         for i in range(3): x = (i - 1) * 2.1; b.box(x, 0, -x * s + .35, 2.05, 2, .9, tone); b.box(x, 0, -x * s + 1.25, 1.95, 1.9, 1.1, 'glass-light'); b.box(x, 0, -x * s + 2.35, 2.1, 2.1, .14, 'ivory')

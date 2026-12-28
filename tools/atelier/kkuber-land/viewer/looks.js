@@ -17,8 +17,9 @@ const PAVE = `{ vec3 b = diffuseColor.rgb; float far = distance(wp, cameraPositi
   float joint = max(smoothstep(.44, .48, e.x), smoothstep(.38, .46, e.y)), tone = cell(vec3(floor(s), 3.)); vec3 brick = b * (1. + (tone - .5) * .26 * near) * (1. - .3 * joint * fine);
   s = q / vec2(1.25, .66); s.x += step(1., mod(floor(s.y), 2.)) * .5; e = abs(fract(s) - .5); tone = cell(vec3(floor(s), 5.)); float seam = max(smoothstep(.465, .485, e.x), smoothstep(.44, .475, e.y));
   vec3 stone = b * mix(vec3(1.), mix(vec3(.93, .87, .8), vec3(1.07, 1.06, 1.04), tone), near) * (1. + (soft(vec3(q * 3.1, 2.)) - .5) * .13 * near) * mix(vec3(1.), vec3(.8, .69, .56), seam * near);
-  diffuseColor.rgb = b * grass + road * grey + brick * red + stone * slab;
-  ${LAWN} }`;
+  float cliff = smoothstep(.9, .8, wn.y) * (1. - grass);                  // nobody paves a rock face
+  diffuseColor.rgb = mix(b * grass + road * grey + brick * red + stone * slab, b * (.9 + .2 * soft(wp * .31)), cliff);
+  ${LAWN} ${STRATA} }`;
 // Glass gives back the sky above a soft line of trees, more at a glancing angle.
 const MIRROR = `vec3 ray = normalize(wp - cameraPosition), back = reflect(ray, normalize(wn)); float edge = soft(vec3(back.xz * 7., 1.)) * .2 - .02, sheen = .16 + .7 * pow(1. - abs(dot(ray, normalize(wn))), 2.6);
   vec3 mirror = mix(vec3(.12, .15, .07), mix(horizon, zenith, pow(max(back.y, 0.), .6)), smoothstep(edge, edge + .07, back.y)) * sheen; diffuseColor.rgb *= (1. - sheen) * (.72 + .5 * soft(wp * .55));`;

@@ -1,5 +1,5 @@
 // The buttons of a ride, and the sheet that lists every ride of the island.
-const css = `.on-ride :is(#explore .do,#explore .tip,#stick,#places){display:none!important}#aboard{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px}#aboard[hidden]{display:none}
+const css = `body #explore .do{max-height:max(180px,calc(100dvh - 340px))}.on-ride :is(#explore .do,#explore .tip,#stick,#places){display:none!important}#aboard{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px}#aboard[hidden]{display:none}
 #aboard button{min-width:96px;min-height:52px;padding:0 14px;border-radius:16px;font-weight:800;color:#5b3a2b;background:#ffdf93;box-shadow:0 3px 0 #dcb765;touch-action:manipulation}#aboard [data-off]{background:#3f9a8c;color:#fff;box-shadow:0 3px 0 #2c7468}
 #explore .rides section{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}#explore .rides section button{min-height:48px;background:#ffeec0}#explore .do [data-board]{background:#ef8f7d;color:#4a1d16;box-shadow:0 3px 0 #c8695a}`;
 
