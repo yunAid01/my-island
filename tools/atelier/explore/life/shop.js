@@ -8,7 +8,7 @@ const TABS = { tackle: ['낚시', '여기서만 파는 낚시 장비예요. 산 
 const PLACES = {
   dankook: [{ at: [-22, 106], yaw: -2.3, title: '단국섬 기념품점', label: '기념품점 구경', build: giftStall([0x2f5fae, 0xfff6e2], 0xf2b632), kinds: ['cloth', 'tackle', 'pet', 'room'] }],
   'future-city': [{ at: [66, 124], yaw: Math.PI, title: '꾸익 백화점', label: '백화점 구경', build: giftStall([0x3f9a8c, 0xfff6e2], 0xff7a9c), kinds: ['cloth', 'tackle', 'pet', 'room', 'hair', 'dye'] },
-    { at: [482.8, -434.6], yaw: 0.9, title: '싹둑 이발소', label: '머리 하기', build: barberStand, kinds: ['hair', 'dye'] }],
+    { at: [861, -572], yaw: -2.75, title: '싹둑 이발소', label: '머리 하기', build: barberStand, kinds: ['hair', 'dye'] }],
 };
 export function shop(L) {
   const { me, hud, keep, props, camera } = L, desk = keep.shop, places = desk ? (PLACES[L.isle] ?? []) : []; let open = null, spin = 0, turning = false;

@@ -20,9 +20,9 @@ export const foes:readonly Foe[]=[
  {id:'printer',isle:'dankook',name:'종이 걸린 프린터',hp:4,pace:2.6,size:1.25,mood:'bold',miles:34,count:3,note:'제출 오 분 전에만 고장 난다.',near:[[-40,150],[150,-60],[-150,200]]},
  {id:'bun',isle:'dankook',name:'마지막 붕어빵',hp:3,pace:6.2,size:.9,mood:'shy',miles:170,count:1,rare:true,note:'팥이냐 슈크림이냐 물으면 도망간다.',near:[[-228,350],[-20,120],[206,60]]},
  {id:'toad',isle:'dankook',name:'두꺼비 학생회장',hp:13,pace:2.3,size:3.1,mood:'bold',miles:340,count:1,boss:true,note:'공약은 연못 확장. 만장일치로 당선됐다.',near:[[186,84]]},
- {id:'cone',isle:'future-city',name:'떠돌이 고깔',hp:2,pace:2.1,size:1.15,mood:'calm',miles:17,count:5,note:'서 있으라는 자리가 마음에 안 들었다.',near:[[92,40],[-100,262],[400,-400]]},
+ {id:'cone',isle:'future-city',name:'떠돌이 고깔',hp:2,pace:2.1,size:1.15,mood:'calm',miles:17,count:5,note:'서 있으라는 자리가 마음에 안 들었다.',near:[[92,40],[-100,262],[405,-386]]},
  {id:'kick',isle:'future-city',name:'제멋대로 킥보드',hp:2,pace:5,size:1.2,mood:'shy',miles:28,count:4,note:'헬멧을 쓴 사람만 태워 준다더니 다 도망 다닌다.',near:[[-60,-90],[-148,250],[236,-240]]},
- {id:'claw',isle:'future-city',name:'삐친 뽑기 기계',hp:4,pace:2.7,size:1.8,mood:'bold',miles:36,count:3,note:'한 번도 안 뽑힌 인형이 속에 있다.',near:[[92,16],[-170,60],[480,-400]]},
+ {id:'claw',isle:'future-city',name:'삐친 뽑기 기계',hp:4,pace:2.7,size:1.8,mood:'bold',miles:36,count:3,note:'한 번도 안 뽑힌 인형이 속에 있다.',near:[[92,16],[-134,52],[472,-387]]},
  {id:'lastbus',isle:'future-city',name:'막차 대왕',hp:15,pace:2.7,size:3.3,mood:'bold',miles:380,count:1,boss:true,note:'종점이 없는 버스. 이제는 쉬고 싶다.',near:[[70,-14]]}
 ]
 /** Paper stars left behind; the shops of the islands swap them for special tackle. */
