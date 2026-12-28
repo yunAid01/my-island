@@ -24,6 +24,8 @@ export function dress(material) {
   const whole = liquid || earth || pave;                  // ground and water are never cut open
   material.customProgramCacheKey = () => [glass, leaf, lamp, liquid, earth, pave, glow].join();     // else three shares one shader between them all
   if (mark) { material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -2; }
+  if (name === 'bus-glass') { material.transparent = true; material.opacity = .24; material.depthWrite = false; }     // riders look out, walkers look in
+  if (/^hall-/.test(name)) { material.emissive.copy(material.color); material.emissiveIntensity = name === 'hall-light' ? .9 : .3; }     // the station lobby is lit all day
   if (material.map) material.map.anisotropy = 8;
   const deep = /^(brick|cobble|bark|rock|slate|terracotta|maroon|tile|ballast|sleeper)/.test(name) ? .5 : /^(granite|stone|beige|sand|paving|concrete|cream|olive|timber)/.test(name) ? .3 : 0;
   if (material.map && deep) { material.bumpMap = material.map; material.bumpScale = deep; }     // joints and grain catch the light
