@@ -61,9 +61,9 @@ try{
  await wait(()=>last?.zone==='travel')
  assert.ok(readPose(last,1));assert.equal(samePlace(last,'home',0),false)
  assert.equal(last.action,'');assert.equal(last.park,undefined);assert.equal(last.city,undefined)
- await page.waitForSelector('#islandTrip .wait',{state:'hidden'})
+ await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip .wait',{state:'hidden'})
  const arrival=last
- await page.click('[data-trip-home]');await page.waitForSelector('#islandTrip',{state:'hidden'})
+ await page.click('[data-trip-home]');await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip',{state:'hidden'})
  await wait(()=>last?.zone==='home')
  assert.ok(Math.hypot(last.x-before.x,last.z-before.z)<.25)
  assert.deepEqual(row.state.home,beforeHome);assert.deepEqual(row.state.fish,beforeFish)

@@ -1,4 +1,4 @@
-// Leave 꾸익역 for one far island through the real server handlers, look around, walk, come back.
+// Ride from 꾸익역 to one far island through the real server handlers, step off, walk, look from above, ride back.
 // Use: npm run build && node tools/islands-check.mjs dankook 390 (island, width)
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -33,21 +33,27 @@ try{
  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
  // A dropped connection offers another try, and the second try arrives.
  await page.route('**/api/islands**part=1**',r=>r.abort(),{times:1})
- await pickLine(page,id);await page.click('[data-trip-retry]')
+ await pickLine(page,id);await page.waitForTimeout(1500);await shot('ride');await page.click('[data-trip-retry]');await page.click('[data-trip-skip]')
  await page.waitForSelector('#islandTrip .wait',{state:'hidden'});const isle=page.frames().find(f=>f!==page.mainFrame())
- await page.waitForTimeout(2500);await shot('sky')
+ await page.waitForTimeout(2500);await shot('arrive');await isle.click('#explore .skip');await page.waitForTimeout(1500);await shot('platform')
  const seen=await page.evaluate(()=>{const top=document.querySelector('#islandTrip .top').getBoundingClientRect(),view=document.querySelector('#islandTrip iframe').getBoundingClientRect();return {wide:view.width===innerWidth,tall:Math.abs(top.height+view.height-innerHeight)<2,under:view.top>=top.bottom-1,fits:[...document.querySelectorAll('#islandTrip .top *')].every(e=>e.getBoundingClientRect().right<=innerWidth)}})
  assert.deepEqual(seen,{wide:true,tall:true,under:true,fits:true},'the island fills the screen below its bar')
  // A flat picture means nothing was drawn: a real one does not compress this far.
  const picture=await page.locator('#islandTrip iframe').screenshot();assert.ok(picture.length>60000,'the island is really drawn: '+picture.length)
  const info=await isle.evaluate(()=>{const w=window.campus||window.park||window.city;return {calls:w.info.render.calls,triangles:w.info.render.triangles,textures:w.info.memory.textures}});console.log(id,width,JSON.stringify(info))
- await isle.evaluate(()=>document.getElementById('walk').click());await page.waitForTimeout(2500);await shot('walk')
+ const at=()=>isle.evaluate(()=>{const {x,y,z}=(window.campus||window.park||window.city).walk.me.at;return [x,y,z]}),before=await at()
+ if(phone){const pad=await isle.locator('#stick').boundingBox();await page.mouse.move(pad.x+pad.width/2,pad.y+8);await page.mouse.down();await page.waitForTimeout(5000);await page.mouse.up()}
+ else{await page.locator('#islandTrip iframe').focus();await page.keyboard.down('KeyW');await page.waitForTimeout(5000);await page.keyboard.up('KeyW')}
+ const after=await at();assert.ok(Math.hypot(after[0]-before[0],after[2]-before[2])>1.5,'the player really walks: '+before+' > '+after);await shot('walk')
+ await isle.click('#walk');await page.waitForTimeout(1500);await shot('sky');assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),false)
+ await isle.click('#walk');await page.waitForTimeout(1500);assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),true)
  if(phone)await page.click('[data-trip-home]')
  else{
   await isle.focus('#walk')
   await page.keyboard.press('Escape')
  }
- await page.waitForSelector('#islandTrip',{state:'hidden',timeout:5000});assert.equal(page.frames().length,1,'the island is gone from memory')
+ await page.waitForFunction(()=>!document.querySelector('#islandTrip iframe'));assert.equal(page.frames().length,1,'the island is gone from memory');await page.waitForTimeout(800);await shot('home')
+ await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip',{state:'hidden',timeout:5000})
  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
- assert.deepEqual(errors,[]);console.log('PASS '+id+' '+width+': board, retry, arrival, walk, return')
+ assert.deepEqual(errors,[]);console.log('PASS '+id+' '+width+': board, ride, retry, arrival, walk, sky, ride home')
 }finally{await browser.close();server.close()}

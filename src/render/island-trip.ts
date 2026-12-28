@@ -40,7 +40,7 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
      // Keyboard events in a srcdoc iframe stay in its document.
      view.contentDocument?.addEventListener('keydown',exitKey,{signal:now.signal})
      view.focus()
-    },fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
+    },leave,fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
    hud.show(view)
   },750)
  }

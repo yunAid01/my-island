@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ambience } from './ambience.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { arrived, bytes, sharpness } from '../../dankook/viewer/cargo.js';
+import { arrived, bytes, sharpness, trip } from '../../dankook/viewer/cargo.js';
 import { contact } from './depth.js';
 import { distant } from '../../dankook/viewer/distant.js';
 import { dress, halos, looks } from './looks.js';
@@ -12,6 +12,8 @@ import { movers } from './movers.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
 import { walker } from './walk.js';
+import { cityStop } from '../../explore/city-stop.js';
+import { explorer } from '../../explore/explore.js';
 
 // name, eye, look-at, where a walk begins and what it faces (x east, y north, z up)
 const PLACES = [['섬 전체', [-1050, -1010, 640], [90, -30, 0]], ['중앙역 앞 광장', [118, -72, 26], [10, -10, 14], [58, -36, 6.7], [-6, -8]], ['승강장', [-3.5, -76.3, 17.4], [-0.6, 13.7, 16.2], [-2.8, -54.3, 15.5], [-0.6, 13.7]], ['꾸익 백화점', [-60, 285, 62], [10, 60, 30], [70, 158, 6.6], [55, 100]], ['초록타워와 문화홀', [-120, 10, 58], [-228, 150, 26], [-176, 96, 6.6], [-240, 170]],
@@ -65,11 +67,14 @@ function place(root) {
 
 const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '')).scene; place(model);
 const facts = model.userData, water = sea(scene, heavens, facts), traffic = movers(scene, JSON.parse(facts.routes), parts, JSON.parse(facts.pads).map(v3));
-const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) }), walk = walker(camera, renderer.domElement, floor, solid);
+const mood = ambience({ scene, renderer, heavens, water, glow: halos(scene, lamps) });
+let start = Date.now();
+const stop = trip?.party && cityStop({ traffic, tune(s) { start = Date.now() - s * 1000; } });
+const walk = explorer({ scene, camera, canvas: renderer.domElement, floor, solid, sea: 0, places: PLACES, stop, first: walker(camera, renderer.domElement, floor, solid) });
 let walking = false, here = PLACES[0];
-function mode(on) {
+function mode(on, arrive) {
   walking = on; orbit.enabled = !on; document.body.classList.toggle('walking', on); $('walk').textContent = on ? '하늘에서 보기' : '걸어보기';
-  if (on) { const p = here[3] ? here : PLACES[1]; walk.start(v3(p[3]), v3([...p[4], p[3][2]])); } else go(here);
+  if (arrive) walk.begin(); else if (on) { const p = here[3] ? here : PLACES[1]; walk.start(v3(p[3]), v3([...p[4], p[3][2]])); } else { walk.stop(); go(here); }
 }
 function go(p) { here = p; if (walking) { mode(false); return; } camera.position.copy(v3(p[1])); orbit.target.copy(v3(p[2])); orbit.update(); }
 for (const p of PLACES) { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => go(p); $('places').append(b); }
@@ -83,10 +88,10 @@ function name(x, y) {
 renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const n = name(e.clientX, e.clientY); $('label').textContent = n || ''; $('label').hidden = !n; });
 function size() { renderer.setSize(innerWidth, innerHeight); picture.size(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 66 : 50; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); go(PLACES[0]); const thin = distant(scene, camera); arrived();
-const start = Date.now(), clock = new THREE.Clock();
+addEventListener('resize', size); size(); go(PLACES[0]); const thin = distant(scene, camera); if (stop) mode(true, true);
+const clock = new THREE.Clock(); let ready = () => { ready = () => {}; arrived(); };
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05), t = (Date.now() - start) / 1000; if (walking) walk.step(dt); else orbit.update();
-  heavens.frame(walking ? camera.position : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick(t); mood.tick(camera, t); thin(); picture.draw();
+  const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; if (walking) walk.step(dt, now); else orbit.update();
+  heavens.frame(walking ? walk.focus() : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick((Date.now() - start) / 1000); mood.tick(camera, now); thin(); picture.draw(); ready();
 });
-window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };
+window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, walk, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };

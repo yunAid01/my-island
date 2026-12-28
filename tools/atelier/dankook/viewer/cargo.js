@@ -1,5 +1,5 @@
 // Where the island model comes from: the game hands it over when the page opens inside it, else it sits in the file itself.
-const trip = window.parent !== window ? window.parent.islandCargo : undefined;
+export const trip = window.parent !== window ? window.parent.islandCargo : undefined;
 const $ = (id) => document.getElementById(id);
 
 /** Phones and tablets draw a lighter picture: fewer pixels, smaller shadows, no contact shade. */

@@ -1,5 +1,6 @@
 // One set of switches for every campus material: snow on top faces, rain wetness, lit windows, trees in the wind.
 import * as THREE from 'three';
+import { see } from '../../explore/cut.js';
 
 export const looks = { snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, time: { value: 0 }, wind: { value: 0.2 }, zenith: { value: new THREE.Color('#4aaee6') }, horizon: { value: new THREE.Color('#b8ecf0') } };
 
@@ -20,6 +21,7 @@ const MIRROR = `vec3 ray = normalize(wp - cameraPosition), back = reflect(ray, n
 export function dress(material) {
   if (material.userData.dressed) return; material.userData.dressed = true;
   const name = material.name, glass = /^glass/.test(name), leaf = /^foliage/.test(name), lamp = name === 'lamp', liquid = /^(pool|pond|water|fall)$/.test(name), earth = /ground|coast|terrain|land/.test(name), pave = name === 'campus-map';
+  const whole = liquid || earth || pave;                  // ground and water are never cut open
   material.customProgramCacheKey = () => [glass, leaf, lamp, liquid, earth, pave].join();     // else three shares one shader between them all
   if (material.map) material.map.anisotropy = 8;
   const deep = /^(brick|cobble|bark|rock|slate)/.test(name) ? .5 : /^(granite|stone|beige|sand|paving|concrete)/.test(name) ? .3 : 0;
@@ -44,6 +46,7 @@ export function dress(material) {
       .replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${liquid ? '' : 'roughnessFactor = mix(roughnessFactor, .28, wet * smoothstep(.6, .95, wn.y) * .8);'}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
+    if (!whole) see(s);
   };
 }
 
