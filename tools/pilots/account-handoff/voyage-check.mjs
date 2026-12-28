@@ -69,7 +69,9 @@ try{
  const enter=async()=>{
   pages=await Promise.all(seats.map(i=>login(i,label,true)))
   await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
-  await all(p=>p.enter())
+  // Spread shader compilation across a single test GPU. All seats must be
+  // active and see the complete group before anyone is allowed to move.
+  await Promise.all(pages.map(async(p,i)=>{await pause(i*2200);await p.enter()}))
   await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:54000}))
   await until(async()=> (await all(p=>p.page.locator('#linkState').getAttribute('data-drawn').then(x=>+x===n))).every(Boolean),24000)
  }
@@ -134,7 +136,8 @@ try{
  console.error('FAIL',stage,e.name,e.stack?.match(/voyage-check.mjs:\d+/)?.[0],errors.slice(0,3),host?.stats,elapsed())
  for(const p of pages){
   if(p.page.isClosed())continue
-  console.error('stage',await attr(p,'trip'),await attr(p,'hp'),await attr(p,'local-failure'),p.denied.slice(0,4),p.acks.length,p.grants,p.reads.at(-1)?.length,
+  console.error('stage',await attr(p,'local-step'),await attr(p,'trip'),await attr(p,'hp'),await attr(p,'local-failure'),
+   await attr(p,'context-lost'),p.renewals,p.denied.slice(0,4),p.acks.length,p.grants,p.reads.at(-1)?.length,
    await p.page.locator('#linkState').getAttribute('data-drawn',{timeout:1000}).catch(()=>null))
  }
  if(pages[0]&&!pages[0].page.isClosed())await capture('diagnostic').catch(()=>{})
