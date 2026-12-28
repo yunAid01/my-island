@@ -1,7 +1,8 @@
 // Exercise the normal login, travel, combat and persistence path against a
 // disposable local database. Never accept a hostname, env credentials or URL.
 import assert from 'node:assert/strict'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {capture as shot,enterGroup,groupReady,frame,strike,strikeButton,observeLoad,reportLoad} from './voyage-browser.mjs'
+import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {passwordFixture} from '../account-private-entry/db.mjs'
 import {prepareLaunch} from '../account-launch/exercise.mjs'
@@ -12,8 +13,9 @@ import {monsterNumber} from '../../../src/world/monster-book.ts'
 const groups={dkrc:['DKRC',[0,1,2,3,4]],janghowon:['장호원',[0,1,5,6]],healing:['힐링',[0,1,7,8]],boksul:['복슬',[0,1]]}
 const id=process.argv[3]??'boksul'
 assert.ok(Object.hasOwn(groups,id)&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production')
-const [label,seats]=groups[id],n=seats.length,budget=tripBudget(n)
-const out='.local-only/account-launch/voyage'
+const lean=process.argv[4]==='--lean',routes=lean?[]:null
+const [label,seats]=groups[id],n=seats.length,budget=tripBudget(n,routes)
+const out='.local-only/account-launch/voyage'+(lean?'/lean-'+Date.now():'')
 const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,
  quotaPilot:true,serverHintPilot:true,launchPilot:prepareLaunch})
 let browser,host,stage='prepare',pages=[]
@@ -24,54 +26,30 @@ const attr=(p,k)=>p.page.locator('body').getAttribute('data-'+k,{timeout:3000}).
 const all=fn=>Promise.all(pages.map(fn))
 async function ready(fn,ms){
  await until(async()=>{
-  if(errors.length||host.stats.releases>0)throw Error('Stopped')
+  if(errors.length||host.stats.releases>0||pages.some(p=>p.denied.length))throw Error('Stopped')
   return (await all(fn)).every(Boolean)
  },ms)
 }
 const at=phase=>p=>attr(p,'trip').then(x=>x===phase)
-async function capture(name,index=0){
- const {page}=pages[index]
- for(let i=0;i<3;i++){
-  const png=await page.screenshot({timeout:13000})
-  // DOM overlays alone survive a blank software canvas. Check a central
-  // patch of the actual composite before keeping the unmodified screenshot.
-  const drawn=name==='diagnostic'||await page.evaluate(async bytes=>{
-   const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(bytes),v=>v.charCodeAt(0))]))
-   const ctx=new OffscreenCanvas(64,64).getContext('2d')
-   ctx.drawImage(bitmap,bitmap.width/2-70,bitmap.height/2-70,140,140,0,0,64,64)
-   bitmap.close()
-   return new Set(new Uint32Array(ctx.getImageData(0,0,64,64).data.buffer)).size>48
-  },png.toString('base64'))
-  if(drawn)return writeFile(out+'/'+id+'-'+name+'.png',png)
-  console.log(id,'blank frame',name,i+1);await pause(1500)
- }
- throw Error('Blank frame')
-}
-// Use the same orbit gesture as on a phone to clear the tree next to the foe.
-async function frame(p){
- const start=p.page.viewportSize().width*.68,mouse=p.page.mouse
- await mouse.move(start,210);await mouse.down()
- await mouse.move(start-202,296,{steps:5});await mouse.up()
-}
+const capture=(name,index=0)=>shot(pages[index].page,out+'/'+id+'-'+name+'.png',name==='diagnostic')
 const release=async count=>{
+ await reportLoad(pages,stage)
  await all(p=>p.page.getByRole('button',{name:'월드 나가기',exact:true}).click({timeout:9500}))
  await until(()=>host.stats.releases===count)
  await all(p=>p.page.context().close())
 }
 try{
  await mkdir(out,{recursive:true})
+ console.log(id,lean?'one rendered seat':'all rendered',out)
  await f.quotaPreset('voyage'+n);await f.serverHintGate(true)
- host=await serve(f,{play:true,main:true,voyage:true})
+ host=await serve(f,{play:true,main:true,voyage:lean?{routes}:true})
  browser=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined,headless:true,
   args:['--enable-gpu','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
  const login=browserLogin({browser,host,f,launch:true,onError:e=>errors.push(e.name)})
  const enter=async()=>{
   pages=await Promise.all(seats.map(i=>login(i,label,true)))
-  await all(p=>p.page.evaluate(()=>document.addEventListener('webglcontextlost',()=>{document.body.dataset.contextLost='1'},true)))
-  // Spread cold starts, then require every player online for the full trip.
-  await all(async(p,i)=>{await pause(i*9000);await p.enter()})
-  await all(p=>p.page.locator('#game:not([hidden]) canvas#view').waitFor({timeout:85000}))
-  await until(async()=> (await all(p=>p.page.locator('#linkState').getAttribute('data-drawn').then(x=>+x===n))).every(Boolean),24000)
+  await all(observeLoad)
+  await enterGroup(pages,lean)
  }
  mark('entry');await enter()
  assert.ok(pages.every(p=>p.loaded.miles===2000))
@@ -83,27 +61,15 @@ try{
  await ready(at('battle'),72000)
  mark('field')
  await ready(async p=>await attr(p,'hp')===String(encounter.hp)&&p.reads.some(v=>v.length===n-1&&v.every(x=>x.body.zone==='lava')),25000)
- await ready(async p=>await p.page.locator('#use').filter({hasText:'공격'}).isVisible()&&
-  Number(await p.page.locator('#linkState').getAttribute('data-drawn'))===n,15000)
- await all(frame);await pause(3900)
- await capture('field');await capture('field-mobile',n-1)
+ await ready(async p=>await strikeButton(p).isVisible()&&await groupReady(p,n),15000)
+ await all(p=>p.control?undefined:frame(p));await pause(3900)
+ await capture('field')
+ if(!lean)await capture('field-mobile',n-1)
  const kills=encounter.hp
  for(let i=0;i<kills;i++){
   mark('swing '+(i+1))
   const p=pages[i%n],hp=kills-i
-  const strike=p.page.locator('#use').filter({hasText:'공격'})
-  await p.page.evaluate(()=>document.body.setAttribute('data-focus-swing',''))
-  const before=p.acks.length
-  for(let swing=0;swing<3&&p.batches===before;swing++){
-   await p.page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))))
-   await strike.click({timeout:6000})
-   await until(()=>p.batches>before||errors.length||p.denied.length,2200).catch(()=>{})
-   if(p.denied.length||errors.length)throw Error('Stopped')
-  }
-  await p.page.evaluate(()=>document.body.removeAttribute('data-focus-swing'))
-  assert.equal(p.batches,before+1)
-  await until(()=>p.acks.length>before,6000)
-  assert.equal(p.acks.length,before+1)
+  await strike(p,errors)
   await ready(q=>attr(q,'hp').then(v=>v===String(hp-1)),14000)
   if(i===Math.floor(kills/2)){
    await pages[0].page.locator('#use').filter({hasText:'♥ '+(hp-1)+'/'+kills}).waitFor({timeout:7500})
@@ -133,6 +99,7 @@ try{
  assert.ok(elapsed()<600)
  console.log('PASS',id,n,'login, dock, voyage, field, shared encounter, rewards, book, re-entry',used,elapsed())
 }catch(e){
+ await reportLoad(pages,stage).catch(()=>{})
  console.error('FAIL',stage,e.name,e.stack?.match(/voyage-check.mjs:\d+/)?.[0],errors.slice(0,3),host?.stats,elapsed())
  for(const p of pages){
   if(p.page.isClosed())continue

@@ -25,10 +25,14 @@ export function voyagePath(p,role){
  }
  return inputs
 }
-export function tripBudget(capacity){
+export function tripBudget(capacity,record){
  if(![2,4,5].includes(capacity))throw Error('Unsupported size')
  let moves=encounter.hp+4*capacity
  for(let role=0;role<capacity;role++)for(const p of [plazaSpawn(role),dockSpawn('lava',role)])
-  moves+=Math.ceil(voyagePath(p,role).length/batchLimit)
+ {
+  const steps=voyagePath(p,role)
+  if(record)(record[role]??={})[p.region]={x:p.x,z:p.z,steps}
+  moves+=Math.ceil(steps.length/batchLimit)
+ }
  return {moves,messages:moves*capacity}
 }
