@@ -15,5 +15,5 @@ export function guests(scene) {
   welcome();
   const root = trip.party.root, spot = shade(); scene.add(spot);
   let heads = 0; const tidy = () => root.traverse((o) => { o.castShadow = false; });
-  return { tidy, home: trip.leave, people: trip.locals?.people ?? [], show(yes) { if (!root.parent) scene.add(root); /* after the island has sorted out its own far-away things */ root.visible = spot.visible = yes; tidy(); }, walk(s) { spot.position.set(s.x, s.y + 0.04, s.z); trip.party.walk(s); if (root.children.length !== heads) { heads = root.children.length; tidy(); } } };
+  return { tidy, basics: trip.party.basics, home: trip.leave, people: trip.locals?.people ?? [], show(yes) { if (!root.parent) scene.add(root); /* after the island has sorted out its own far-away things */ root.visible = spot.visible = yes; tidy(); }, walk(s) { spot.position.set(s.x, s.y + 0.04, s.z); trip.party.walk(s); if (root.children.length !== heads) { heads = root.children.length; tidy(); } } };
 }

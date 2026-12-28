@@ -51,6 +51,10 @@ try{
  await isle.waitForSelector('[data-talk]',{timeout:30000});await isle.click('[data-talk]');await isle.waitForSelector('#explore .chat p:not(:empty)');await page.waitForTimeout(1500);await shot('talk')
  for(let i=0;i<4&&await isle.isVisible('#explore .chat');i++)await isle.click('[data-next]')
  assert.equal(await isle.isVisible('#explore .chat'),false,'the talk ends')
+ // The basics of 꾸익섬 work here too: the toy hammer, and a toy from the play menu.
+ await isle.evaluate(()=>{const {walk}=window.campus||window.park||window.city,p=walk.people.all[0];Object.assign(walk.me.at,{x:p.at.x+1.2,y:p.at.y,z:p.at.z})});await isle.waitForSelector('[data-hammer]:visible');await isle.evaluate(()=>document.querySelector('[data-hammer]').click())
+ await isle.waitForSelector('#dizzy:visible');await shot('hammer')
+ await isle.waitForFunction(()=>!(window.campus||window.park||window.city).walk.people.all[0].hit);await isle.click('[data-play]');await shot('play');await isle.click('[data-toy=bubbles]');await isle.waitForSelector('[data-play]:has-text("그만 놀기")');await isle.click('[data-play]')
  await isle.click('#walk');await page.waitForTimeout(1500);await shot('sky');assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),false)
  await isle.click('#walk');await page.waitForTimeout(1500);assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),true)
  if(phone)await page.click('[data-trip-home]')
