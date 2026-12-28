@@ -1,4 +1,5 @@
 import {accountFarmClient,type FarmOp,type FarmPort} from '../network/account-farm-preview.ts'
+import {accountFieldKit} from './account-field-kit.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
 import {bufferedRoute} from '../../world/footpath.ts'
 import {accountHomePass} from '../../world/account-home-movement.ts'
@@ -28,6 +29,17 @@ export async function accountFarmRenderControls(port:FarmPort,worldId:string,hos
  const moving=()=>!!work&&performance.now()-work.started<workDuration(work.op)*1000
  const locked=()=>dead||waiting||applying||client.pending()||moving()
  const gate=()=>locked()?'working':path.length?'approach':!settled()?'checkpoint':!client.ready()?'farm-read':!atWorkReach(foot,center(),1.34)?'position':!op()?'growing':'ready'
+ const kit=port.supply?accountFieldKit(host,box,async item=>{
+  const v=client.view()
+  if(!port.supply||locked()||!client.ready()||!v)return
+  applying=true;show()
+  try{
+   const r=await port.supply({op:'supply',revision:v.assetRevision,...(item==='seed'?{item,crop:Number(seed.value)}:{item})})
+   if(r.status===403||r.status===401)dead=true
+   note.textContent=r.status===200?'준비 완료':'가방을 다시 확인해 주세요.'
+  }catch{note.textContent='구매 내역 확인 중'}
+  finally{if(!dead)await refresh(true);applying=false;show()}
+ },()=>{if(!locked())void refresh(true)}):undefined
  function show(){
   const v=client.view(),p=v?.plots[selected],phase=v?.phases[selected]
   state.textContent=(selected+1)+'번 · '+(!p?'연결 중':p.crop<0?p.dug?'갈린 밭':'빈 밭':phase===0?'물 필요':phase===3?'수확 가능':'성장 중')
@@ -35,11 +47,13 @@ export async function accountFarmRenderControls(port:FarmPort,worldId:string,hos
   const current=op();action.textContent=current?labels[current]:'성장 대기'
   box.dataset.gate=gate();action.disabled=box.dataset.gate!=='ready'
   go.disabled=locked();index.disabled=locked();seed.disabled=locked()
+  kit?.(v,crop,locked()||!client.ready())
+  if(kit&&v&&current)action.disabled||=current==='dig'&&v.equipped!=='shovel'||current==='water'&&v.equipped!=='can'||current==='plant'&&!v.seeds[crop]
  }
  async function refresh(force=false){
   if(locked()&&!force)return
   const now=performance.now()
-  if(!force&&(now-lastRead<1800||gap(foot,center())>14&&!path.length))return
+  if(!force&&(now-lastRead<1800||(kit?box.hidden:gap(foot,center())>14&&!path.length)))return
   lastRead=now
   const reading=client.read();show()
   if(!await reading&&client.failed())dead=true

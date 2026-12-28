@@ -7,8 +7,9 @@ import {accountRendererHandler} from '../../../server/account-renderer-preview.j
 import {accountPreviewOperation} from '../../../server/account-preview.js'
 import {buildAccountRenderer} from '../../account-renderer-bundle.mjs'
 import {localRealtimeSocket} from '../account-realtime-proof/socket.mjs'
+import {localField} from './local-field.mjs'
 
-export async function serve(f){
+export async function serve(f,{play=false}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
  let html=await readFile('web/index.html','utf8')
  for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
@@ -31,7 +32,8 @@ export async function serve(f){
  const stats={profiles:0,modules:0,rest:0,legacy:0,releases:0},active=new Set()
  let url,socket
  const rpc=(name,args)=>['read','movement_read','movement_write'].includes(name)?f.checkpointRpc(name,args):f.serverHintRpc(name,args)
- const route=sceneBridge({env,verify:f.verify,config,rpc,renderer,mode:'synthetic',grant:f.realtimeGrant,
+ const field=play?localField(f,env):null
+ const route=sceneBridge({env,verify:f.verify,config,rpc,renderer,mode:'synthetic',grant:f.realtimeGrant,localField:!!field,
   access:async a=>(await f.rpc('read',{p_nonce:a.nonce})).identity?.accountId===a.accountId,
   privateKey:generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey,
   publishableKey:'sb_publishable_localfixture01234567890123456789',
@@ -67,6 +69,11 @@ export async function serve(f){
     if(body.op!=='load-existing'||stats.refuse)return deny(403)
     stats.profiles++
     return await f.profileHandler(req,res)
+   }
+   if(field&&body?.op==='account-field'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){
+    if(!active.has(h))return deny(401)
+    const result=await field(h,body.command)
+    return res.status(result.status).end(JSON.stringify(result.data))
    }
    const c=accountPreviewOperation(body)
    if(!c)return deny(400)

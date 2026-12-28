@@ -79,12 +79,13 @@ function bindSceneRoute({verify,access,renderer,runtime,capability},seat){
   }catch{return deny(503)}
  }
 }
-export function sceneBridge({env,config,verify,rpc,access,grant,privateKey,publishableKey,renderer,mode,request}){
+export function sceneBridge({env,config,verify,rpc,access,grant,privateKey,publishableKey,renderer,mode,request,localField=false}){
  const movement=accountCheckpointAuthority({env,verify,rpc,validateProfile:(a,e,r)=>!!joinAccountProfile(a,e,accountWireSlot(r))})
  const proof=checkpointProofAuthority({handle:movement.handle,verify,privateKey,hintOnly:true,env})
  const runtime=accountServerHintRuntime({verify,rpc,proof:proof.move,grant,config,env,mode,request})
  const capability={publicKey:proof.publicKey,publishableKey}
  const scope=typeof request==='function'&&request!==fetch?sceneScope(mode,env):sceneSeat
+ if(localField&&scope!==sceneSeat&&mode==='synthetic')capability.field='local-shared-v1'
  return bindSceneRoute({verify,access,renderer,runtime,capability},scope)
 }
 export async function previewSceneRequest(req,res,body){
