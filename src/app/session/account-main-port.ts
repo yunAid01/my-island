@@ -28,8 +28,12 @@ const capacities:Record<string,number>={dkrc:5,janghowon:4,healing:4,boksul:2}
 // block the event loop. Check between stages instead of relying on a timer.
 export function startupLease(until:()=>number,active:()=>boolean,renew:()=>Promise<void>,clock=Date.now){
  return async()=>{
-  if(!active()||until()<=clock())throw Error('Closed')
-  if(until()-clock()<35000)await renew()
+  const prior=until()
+  if(!active()||!Number.isSafeInteger(prior)||prior<=clock())throw Error('Closed')
+  if(prior-clock()<35000){
+   await renew()
+   if(!Number.isSafeInteger(until())||until()<=prior)throw Error('Lease not renewed')
+  }
   if(!active()||until()<=clock())throw Error('Closed')
  }
 }

@@ -55,7 +55,7 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  if(plan)Object.assign(connection.hintConnection.limits,{reads:120,grants:16,renewals:10,received:100})
  const trip=plan?localVoyage(plan,parent,ticket,profile,port,movement,money,()=>field.locked()?undefined:field.view()?.assetRevision,ready,stop):undefined
  const hints=await hintRenderNetwork({ticket,connection:connection.hintConnection,port:{...hintPort,
-  observeFailure:code=>{document.body.dataset.localFailure=code}},reader,
+  observeFailure:code=>{document.body.dataset.localFailure=code}},reader:{...reader,refreshExpired:true},
   lease:()=>lease,active:ready,renew:async()=>{const v=await renew();if(v.until<=Date.now()||closed)return false;lease=v;return true},
   onSnapshot:s=>{peers=s?.peers??[];until=s?.until??0},onFailure:stop})
  // A prior, validated position can remain an idle visual between baselines.

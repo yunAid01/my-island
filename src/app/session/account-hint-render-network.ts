@@ -7,7 +7,7 @@ import type {Lease,PublicPeer} from '../network/world-presence-client.ts'
 type Snapshot=Lease&{peers:PublicPeer[]}
 export type HintConnection={publicKey:JsonWebKey,publishableKey:string,limits:HintLimits,serverMediated?:true}
 export type HintPort={grant:()=>Promise<unknown>,openSocket?:(url:string)=>WebSocket,observeBudget?:(used:HintLimits)=>void,observeFailure?:(reason:string)=>void}
-type Reader={read():Promise<Snapshot|null>,stop():void}
+type Reader={read(reserveFresh?:()=>boolean):Promise<Snapshot|null>,stop():void,refreshExpired?:true}
 type Options={ticket:AccountEntryTicket,connection:HintConnection,port:HintPort,reader:Reader,lease:()=>Lease,renew:()=>Promise<boolean>,active:()=>boolean,onSnapshot:(s:Snapshot|null)=>void,onFailure:()=>void}
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
 // Explicit hint-only renderer variant. No PublicTransport, no broadcast
@@ -17,7 +17,8 @@ export async function hintRenderNetwork({ticket,connection,port,reader,lease,ren
  let closed=false,busy=false,grantUntil=0,lastGrant=-Infinity,nextTry=0,everReady=false,firstSnapshot=false
  let resolveInitial:((ok:boolean)=>void)|undefined
  const use=(key:keyof HintLimits,n=1)=>{const ok=budget.spend(key,n);port.observeBudget?.(budget.used());return ok}
- const observer=accountHintSnapshot({reader:{read:()=>use('reads')?reader.read():Promise.resolve(null),stop:reader.stop},
+ const reserveFresh=reader.refreshExpired?()=>!closed&&active()&&use('reads'):undefined
+ const observer=accountHintSnapshot({reader:{read:()=>use('reads')?reader.read(reserveFresh):Promise.resolve(null),stop:reader.stop},
   active:()=>!closed&&active(),onSnapshot:s=>{if(closed)return;onSnapshot(s);if(s){firstSnapshot=true;resolveInitial?.(true)}else fail('snapshot')}})
  const transport=accountRealtimeTransport({worldId:ticket.worldId,role:ticket.role,generation:ticket.generation,origin:'https://mlmbhuvndgqysjeqlehm.supabase.co',
   publishableKey:connection.publishableKey,openSocket:port.openSocket,hintVerifier:verify,stableRefresh:true,readOnly:connection.serverMediated===true,onHint:h=>{
