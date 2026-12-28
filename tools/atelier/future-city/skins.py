@@ -1,5 +1,6 @@
 """Colours, repeating surfaces and small mesh helpers this island adds to the shared kit."""
 import math
+from functools import lru_cache
 import bpy                        # noqa: F401  (brings mathutils)
 import numpy as np
 from mathutils.geometry import tessellate_polygon
@@ -119,13 +120,20 @@ def stretch(pts, gap):
     return out
 
 
-def letters(k, word, x, y, z, size, mat, turn, depth=.05):
-    """Raised letters centred at x, y whose face looks along the angle `turn`."""
+@lru_cache(None)
+def glyphs(word, size, depth):
+    """Triangles of a raised word lying in its own plane; each word is built once."""
     path = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
     c = bpy.data.curves.new(word, 'FONT'); c.font = bpy.data.fonts.load(path, check_existing=True)
-    c.body, c.size, c.extrude, c.align_x, c.resolution_u = word, size, depth, 'CENTER', 1
+    flat = depth <= .03      # small signs are painted, not raised: a third of the triangles
+    c.body, c.size, c.extrude, c.align_x, c.resolution_u = word, size, 0 if flat else depth, 'CENTER', 1
     o = bpy.data.objects.new(word, c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
-    m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); tx, ty = math.cos(turn), math.sin(turn)
-    for f in m.polygons:
-        k.face([(x - v.co.x * ty + v.co.z * tx, y + v.co.x * tx + v.co.z * ty, z + v.co.y) for v in (m.vertices[i] for i in f.vertices)], mat)
-    bpy.data.objects.remove(o)
+    m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    faces = [[(*m.vertices[i].co[:2], depth if flat else m.vertices[i].co.z) for i in f.vertices] for f in m.polygons if f.normal.z > -.5]       # nobody sees the back
+    bpy.data.objects.remove(o); return faces
+
+
+def letters(k, word, x, y, z, size, mat, turn, depth=.05):
+    """Raised letters centred at x, y whose face looks along the angle `turn`."""
+    tx, ty = math.cos(turn), math.sin(turn)
+    for f in glyphs(word, size, depth): k.face([(x - a * ty + c * tx, y + a * tx + c * ty, z + b) for a, b, c in f], mat)

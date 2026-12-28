@@ -37,7 +37,7 @@ test('track gauge (inner faces)', gauge, 1.40, 1.47); test('platform over rail',
 test('street lamp', [above(o) for o in of('lamp-road')], 8, 10); test('path lamp', [above(o) for o in of('lamp-garden')], 3, 5); test('street and park trees', [above(o) for o in scene.objects if o.name.startswith(('tree-oak', 'tree-ginkgo', 'tree-deep'))], 3.8, 12)
 doors = []
 for o in of('bldg-7'): z = [max(o.data.vertices[i].co.z for i in p.vertices) for p in o.data.polygons if o.data.materials[p.material_index].name == 'timber' and abs(p.normal.z) < .1 and p.area > 1.5 and p.area < 3]; doors += z
-test('village front door', doors, 2.0, 2.3); test('village house length', [span(o, 0) for o in of('bldg-7')], 9, 14)
+test('village front door', doors, 2.2, 2.4); test('village house length', [span(o, 0) for o in of('bldg-7')], 9, 14)
 lanes = [(w / 2 - 1.1) / max(1, round((w / 2 - 1.2) / 3.5)) for n, (w, p) in AVENUES.items()]; test('traffic lane', lanes, 3.0, 3.95)
 high = {}
 for o in of('bldg-home'): high[o.name] = o

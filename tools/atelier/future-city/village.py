@@ -1,6 +1,8 @@
 """언덕마을: real-size houses on five level terraces, brick retaining walls, one lane per terrace, one road up the middle."""
 import math
 from random import Random
+import fronts
+import trades
 import numpy as np
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -26,7 +28,7 @@ def edge_of(i):
 
 def villa(kind, wide, deep, floors, wall, roof, solar):
     """One house round the origin, front to -Y."""
-    k = Kit(); ring = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]; tall = 3.0; o = Polygon(ring)
+    k = Kit(); ring = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]; tall = 3.6; o = Polygon(ring)
     k.walls(ring, -1.5, .02, 'granite-dark')
     if kind == 'step':                                          # terrace house: each storey steps back, white walls
         z = .02
@@ -36,8 +38,18 @@ def villa(kind, wide, deep, floors, wall, roof, solar):
         side = ['small'] * floors; z = storeys(k, ring, .02, ['pane'] + ['pane'] * (floors - 1), tall, wall, {1: side, 2: side, 3: side}); pitched(k, o, z, 2.1 if kind == 'hip' else 2.7, roof, .6, kind == 'hip', solar)
         if kind == 'gable':                                     # a dormer with a real window
             k.box(0, -deep / 4, z + .4, 2.2, 2.4, 1.9, wall); k.box(0, -deep / 4 - 1.22, z + .75, 1.4, .06, 1.1, 'glass'); k.box(0, -deep / 4, z + 2.3, 2.7, 2.9, .18, roof)
-    x = wide / 2 - 1.6; k.box(x, -deep / 2 - .05, .02, 1.05, .12, 2.1, 'timber'); k.box(x, -deep / 2 - .7, 2.5, 2.0, 1.5, .16, 'pearl'); k.box(x, -deep / 2 - .75, -1, 1.8, 1.5, 1.02, 'granite')
-    for u in (x - .9, x + .9): k.box(u, -deep / 2 - 1.35, .02, .1, .1, 2.48, 'pearl')
+    x = wide / 2 - 1.6; f = Frame(ring[0], ring[1]); back = Frame(ring[2], ring[3]); u = x + wide / 2; rng = Random(floors * 10 + wide)
+    k.box(x, -deep / 2 - .05, .02, 1.05, .12, 2.28, 'timber'); fronts.pane(k, f, u - .3, u + .3, 1.35, 1.95, .12, 'glass-light'); fronts.block(k, f, u + .36, u + .42, .95, 1.15, .11, .18, 'steel'); [fronts.block(k, f, *q, 0, .16, 'pearl') for q in ((u - .64, u - .53, .02, 2.42), (u + .53, u + .64, .02, 2.42), (u - .64, u + .64, 2.31, 2.42))]
+    k.box(x, -deep / 2 - .7, 2.62, 2.2, 1.5, .16, 'pearl'); k.box(x, -deep / 2 - .75, -1, 1.9, 1.5, 1.02, 'granite'); fronts.lantern(k, f, u - .95, 1.85)
+    for q in (x - .95, x + .95): k.box(q, -deep / 2 - 1.35, .02, .1, .1, 2.6, 'pearl')
+    k.box(x - 1.35, -deep / 2 - 1.2, -.6, .09, .09, 1.75, 'timber'); k.box(x - 1.35, -deep / 2 - 1.2, 1.15, .3, .42, .26, roof or 'awning-green')          # letter box
+    if kind != 'step':
+        trades.balcony(k, f, .7, wide * .52, tall + .02, 1.15, 'pearl' if wall != 'pearl' else 'frame'); fronts.awning(k, f, .6, wide * .5, tall - .25, 'awning-green' if roof != 'tile-orange' else 'awning-red', 1.0)
+        for n in range(1, floors): trades.window_care(k, f, n * tall, tall, rng, 'pane', None, 1); [trades.window_care(k, g, n * tall, tall, rng, 'small', 'timber' if wall != 'brick-red' else 'pearl', .4) for g in (Frame(ring[1], ring[2]), Frame(ring[3], ring[0]))]
+        k.box(-wide * .28, deep * .16, z, .9, .7, 2.9, 'brick-dark'); k.box(-wide * .28, deep * .16, z + 2.9, 1.1, .9, .14, 'granite')
+    else:
+        for n in range(floors): g = Frame((-wide / 2, -deep / 2 + n * 2.6), (wide / 2, -deep / 2 + n * 2.6)); n and [fronts.planter(k, g, q, n * tall + .1, .5, 1.6, 'timber') for q in (2.2, 6, 9.6)]
+    fronts.cooler(k, back, 2.2, .3); fronts.pipe(k, back, .3, 0, z - .2); fronts.pipe(k, f, .12, 0, tall * (floors if kind != 'step' else 1) - .2)
     return k
 
 

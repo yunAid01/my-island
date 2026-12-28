@@ -53,8 +53,8 @@ def windows(some, note=None, close=False):
     return shut
 
 
-def loose(solid, ground, note, slack=.07):
-    """Every connected piece of an object must reach the ground or touch a piece that does."""
+def loose(solid, ground, note, slack=.07, hosts=()):
+    """Every connected piece of an object must reach the ground or touch a piece that does; trim may also touch one of its `hosts`."""
     me = solid.me; root = {}
 
     def find(a):
@@ -64,9 +64,11 @@ def loose(solid, ground, note, slack=.07):
     for p in me.polygons:
         a = find(key[p.vertices[0]])
         for i in p.vertices[1:]: root[find(key[i])] = a
-    boxes = {}
+    boxes, touch = {}, set(); hosts = [h for h in hosts if h.near(solid, 1)]
+    for k in {k for k in key if k in root} if hosts else ():
+        if find(k) not in touch and any((h.tree.find_nearest(k, slack + .03)[0]) is not None for h in hosts): touch.add(find(k))
     for k in {k for k in key if k in root}: b = boxes.setdefault(find(k), [list(k), list(k)]); b[0] = [min(x, y) for x, y in zip(b[0], k)]; b[1] = [max(x, y) for x, y in zip(b[1], k)]
-    pieces = list(boxes.values()); held = [b[0][2] < ground((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2) + .35 for b in pieces]; cell = collections.defaultdict(list); G = 8
+    pieces = list(boxes.values()); held = [b[0][2] < ground((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2) + .35 for b in pieces]; held = [h or r in touch for h, r in zip(held, boxes)]; cell = collections.defaultdict(list); G = 8
 
     def cells(b): return [(i, j) for i in range(math.floor((b[0][0] - slack) / G), math.floor((b[1][0] + slack) / G) + 1) for j in range(math.floor((b[0][1] - slack) / G), math.floor((b[1][1] + slack) / G) + 1)]
     for i, b in enumerate(pieces):
