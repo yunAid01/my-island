@@ -12,6 +12,9 @@ test('interactive staging launcher cannot put access material in a command line 
  assert.match(script,/EnvironmentVariables\.Clear\(\)/)
  assert.match(script,/ZeroFreeBSTR/)
  assert.match(script,/Read-Host '준비 완료 후 START'/)
+ const order=["Invoke-IslandOperator 'prepare'","Read-Host '준비 완료 후 START'","Invoke-IslandOperator 'check-ready'",
+  "Read-IslandSetting '1.", "Read-IslandSetting '3.", "Invoke-IslandOperator 'run-once'"].map(s=>script.indexOf(s))
+ assert.ok(order.every((i,n)=>i>=0&&(!n||i>order[n-1])),'Prepare, explicitly start, validate, then prompt once')
  assert.match(script,/mlmbhuvndgqysjeqlehm/)
  assert.doesNotMatch(script,/ohluxikhsosbldkoneft/)
 })
@@ -24,6 +27,7 @@ test('Windows resolves the actual folder casing and retries only a malformed fie
  const command=`
   $ErrorActionPreference='Stop'
   . $env:ISLAND_TEST_LAUNCHER -Check
+  if (!(Confirm-IslandStart ' start ') -or (Confirm-IslandStart 'START now') -or (Confirm-IslandStart '')) {throw 'start'}
   $local=[Environment]::GetFolderPath('LocalApplicationData')
   if ((Resolve-IslandLocalPath $local.ToUpperInvariant()) -cne (Resolve-IslandLocalPath $local)) {throw 'case'}
   $script:count=0

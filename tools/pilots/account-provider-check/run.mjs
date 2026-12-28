@@ -17,6 +17,7 @@ async function directory(path,prepare){
  const d=await lstat(path)
  guard(d.isDirectory()&&!d.isSymbolicLink()&&(process.platform==='win32'||!(d.mode&0o077)))
  return {
+  unused:()=>!existsSync(join(path,'started.json'))&&!existsSync(join(path,'result.json')),
   write:(file,text)=>writeFile(join(path,file),text,{flag:'wx',mode:0o600}),
   async read(file){
    const name=join(path,file),s=await lstat(name)
@@ -39,9 +40,11 @@ async function prepare(dir){
  await dir.write('manifest.json',JSON.stringify(set.manifest))
  console.log('OFFLINE_PREPARED')
 }
-async function run(dir){
+async function run(dir,checkOnly){
+ guard(dir.unused())
  const usage=await dir.read('usage.json'),manifest=await dir.read('manifest.json')
  validateSet(manifest);observation(usage)
+ if(checkOnly){console.log('LOCAL_READY');return}
  const {credentials}=await import('./credentials.mjs')
  const {trial}=await import('./trial.mjs')
  const access=credentials(process.env)
@@ -57,10 +60,10 @@ async function run(dir){
 try{
  requireOffline(process.env)
  const [mode,target,path]=process.argv.slice(2)
- guard(process.argv.length===5&&['prepare','run-once'].includes(mode)&&target===project)
+ guard(process.argv.length===5&&['prepare','check-ready','run-once'].includes(mode)&&target===project)
  const dir=await directory(path,mode==='prepare')
  if(mode==='prepare')await prepare(dir)
- else await run(dir)
+ else await run(dir,mode==='check-ready')
 }catch{
  console.error('STOP_OPERATOR_CHECK_IF_STARTED_VERIFY_CLOSURE')
  process.exitCode=1

@@ -22,6 +22,9 @@ function Resolve-IslandLocalPath([string]$Path) {
  }
  return $current
 }
+function Confirm-IslandStart([string]$Answer) {
+ return $Answer.Trim() -ieq 'START'
+}
 function Read-IslandSetting([string]$Label,[string]$Pattern) {
  while ($true) {
   $value = Read-Host -AsSecureString -Prompt $Label
@@ -65,13 +68,7 @@ $fields = @{}
 try {
  $Host.UI.RawUI.WindowTitle = '꾸익섬 | 검수판만'
  Write-Host '꾸익섬 | 검수판만  my-island-preview  mlmbhuvndgqysjeqlehm'
- Write-Host '기존 검수 키 3개를 한 칸씩 입력하세요. 키는 파일이나 채팅에 남기지 않습니다.'
- Write-Host '운영 프로젝트 키는 사용하지 마세요. 새 키를 만들거나 교체할 필요가 없습니다.'
- Write-Host '숫자 1과 2는 Project Settings > API Keys, 3은 JWT Keys > Legacy JWT Secret입니다.'
- Write-Host '입력 후 로컬 합성 계정 검수 자료만 준비합니다. 중단하려면 창을 닫으세요.'
- $fields['ISLAND_ACCOUNT_SCENE_PUBLISHABLE_KEY'] = Read-IslandSetting '1. Publishable key' '^sb_publishable_[a-zA-Z0-9_-]{20,200}$'
- $fields['ISLAND_ACCOUNT_PREVIEW_SERVICE_KEY'] = Read-IslandSetting '2. Secret key' '^sb_secret_[a-zA-Z0-9_-]{24,200}$'
- $fields['ISLAND_ACCOUNT_REALTIME_JWT_SECRET'] = Read-IslandSetting '3. Legacy JWT Secret' '^(?!sb_|eyJ)[!-~]{32,256}$'
+ Write-Host '검수 자료를 준비합니다. 지금은 키를 입력하지 마세요.'
  $root = Join-Path $base ('IslandStage-' + [guid]::NewGuid().ToString('N'))
  $acl = New-Object Security.AccessControl.DirectorySecurity
  $acl.SetAccessRuleProtection($true,$false)
@@ -80,12 +77,23 @@ try {
  [void][IO.Directory]::CreateDirectory($root,$acl)
  $dir = Join-Path $root 'trial'
  Invoke-IslandOperator 'prepare' $dir @{}
- Write-Host '여기서 멈추고 채팅에 준비됐어 라고 알려주세요. 키나 화면 캡처는 보내지 마세요.'
- Write-Host 'DB와 무료 사용량 확인을 마쳤다는 안내를 받은 뒤에만 START를 입력하세요.'
- Write-Host 'START로 일회용 이동 서명키를 메모리에 만들고 검수판에서만 3인 확인을 시작합니다.'
- if ((Read-Host '준비 완료 후 START') -ceq 'START') {
-  Invoke-IslandOperator 'run-once' $dir $fields
+ Write-Host '검수 준비 안내 후 START를 입력하세요. 중단하려면 창을 닫으세요.'
+ while ($true) {
+  $answer = Read-Host '준비 완료 후 START'
+  if (!(Confirm-IslandStart $answer)) {
+   Write-Host '아직 시작하지 않았어요. START를 입력하거나 창을 닫아주세요.'
+   continue
+  }
+  try { Invoke-IslandOperator 'check-ready' $dir @{}; break }
+  catch { Write-Host '검수 시간이 열리지 않았거나 만료됐어요. 아직 접속하지 않았습니다.' }
  }
+ Write-Host '검수판 키 3개를 차례로 입력하세요. 마지막 Enter로 3인 검수가 한 번 시작됩니다.'
+ Write-Host '운영 키를 쓰거나 새 키를 만들지 마세요. 값을 채팅에 보내지 마세요.'
+ Write-Host '1과 2는 Project Settings > API Keys, 3은 JWT Keys > Legacy JWT Secret입니다.'
+ $fields['ISLAND_ACCOUNT_SCENE_PUBLISHABLE_KEY'] = Read-IslandSetting '1. Publishable key' '^sb_publishable_[a-zA-Z0-9_-]{20,200}$'
+ $fields['ISLAND_ACCOUNT_PREVIEW_SERVICE_KEY'] = Read-IslandSetting '2. Secret key' '^sb_secret_[a-zA-Z0-9_-]{24,200}$'
+ $fields['ISLAND_ACCOUNT_REALTIME_JWT_SECRET'] = Read-IslandSetting '3. Legacy JWT Secret' '^(?!sb_|eyJ)[!-~]{32,256}$'
+ Invoke-IslandOperator 'run-once' $dir $fields
 } catch {
  Write-Host '중단했습니다. 자동 재시도하지 않습니다. 입력값을 공유하지 말고 중단됐다고 알려주세요.'
 } finally {
