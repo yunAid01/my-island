@@ -45,5 +45,5 @@ export const quests:readonly Quest[]=[
 /** The day's own assignment: the same for everyone, never two alike in a row. */
 export const dailyGoals:Partial<Record<IsleId,readonly (readonly Goal[])[]>>={
  dankook:[[g('foe',4,'과제 더미 잡기','papers',[-60,120])],[g('fish',4,'단국섬에서 물고기 잡기',undefined,[215,110])],[g('lap',2,'DKRC와 뛴 바퀴',undefined,[396,46])],[g('eat',1,'학식 먹기',undefined,[-30,98]),g('foe',3,'밤샘 커피컵 잡기','coffee',[66,20])],[g('dash',1,'정문에서 강의실까지 달리기',undefined,[-232,374])]],
- 'future-city':[[g('deliver',2,'꿈 배달하기')],[g('foe',4,'삐진 신호등 달래기','signal',[118,-60])],[g('fish',4,'미래도시에서 물고기 잡기',undefined,[60,-86])],[g('drive',2000,'차 몰기 (미터)')],[g('subway',1,'지하철 타기',undefined,[50,-31]),g('foe',3,'배고픈 자판기 잡기','vending',[-170,96])]]
+ 'future-city':[[g('deliver',2,'꿈 배달하기')],[g('foe',4,'삐진 신호등 달래기','signal',[92,-58])],[g('fish',4,'미래도시에서 물고기 잡기',undefined,[60,-86])],[g('drive',2000,'차 몰기 (미터)')],[g('subway',1,'지하철 타기',undefined,[50,-31]),g('foe',3,'배고픈 자판기 잡기','vending',[-170,96])]]
 }

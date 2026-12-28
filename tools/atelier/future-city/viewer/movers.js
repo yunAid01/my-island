@@ -39,7 +39,7 @@ export function movers(scene, routes, parts, pads) {
     tick(t, camera) {
       for (const u of units.values()) {
         if (u.held) continue; if (u.fly !== undefined) { fly(u, t); continue; }
-        const r = table[u.route], s = (u.s = r.where(t - (u.lag || 0) + u.phase * r.total)) - u.back, half = u.long / 2 - 1.4;
+        const r = table[u.route], s = (u.s = r.where(u.k = t - (u.lag || 0) + u.phase * r.total)) - u.back, half = u.long / 2 - 1.4;
         if (!r.pose(s + half, a) || !r.pose(s - half, b)) { u.matrix.copy(hide); continue; }
         c.addVectors(a, b).multiplyScalar(0.5); a.sub(b).normalize(); if (u.flip) a.negate(); side.crossVectors(a, UP).normalize(); up.crossVectors(side, a); u.matrix.makeBasis(a, up, side).setPosition(c); u.at = c.clone();
       }

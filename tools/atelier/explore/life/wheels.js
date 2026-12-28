@@ -55,7 +55,7 @@ export function wheels(L) {
     step(dt, t) {
       clock = t; call.textContent = now ? '내리기' : '탈것';
       if (now) { const text = `${Math.round(Math.abs(now.w.speed) * 3.6)}`; if (speed.dataset.n !== text) { speed.dataset.n = text; speed.innerHTML = `${text} <small>km/h</small>`; } }
-      if (road) { road.step(dt, [now ? { x: now.w.x, y: now.w.y, z: now.w.z, r: now.ride.wide * 0.6, push: true } : { ...me.at, r: 0.5 }, ...[...left].map((u) => ({ ...road.at(u), r: 1 })), ...L.foes.all.filter((m) => m.at && m.body?.visible).map((m) => ({ ...m.at, r: m.foe.size * 0.4 }))]); for (const u of left) if (road.far(u) > 130) { left.delete(u); u.held = false; } }
+      if (road) { road.step(dt, [now ? { x: now.w.x, y: now.w.y, z: now.w.z, r: now.ride.wide * 0.6, push: true } : { ...me.at, r: me.wheel ? -9 : 0.5 }, ...[...left].map((u) => ({ ...road.at(u), r: 1 })), ...L.foes.all.filter((m) => m.at && m.body?.visible).map((m) => ({ ...m.at, r: m.foe.size * 0.4 }))]); for (const u of left) if (road.far(u) > 130) { left.delete(u); u.held = false; } }
     },
     marks: () => [...left].filter((u) => road.far(u) < 60).map((u) => ({ ...road.at(u), y: road.at(u).y + 2.4, kind: 'soft', text: '내 차' })),
     hide() { leave(); },
