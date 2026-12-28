@@ -40,6 +40,7 @@ export function company({ scene, list, floor, solid, sea }) {
         if (seen && !p.body && !fresh) { fresh = true; if (!p.home) settle(p); if (p.home) appear(p); }         // one new face a frame
         if (!p.body) continue;
         p.body.root.visible = p.soft.visible = seen; if (!seen) continue;
+        if (p.busy) { p.body.root.position.set(p.at.x, p.at.y, p.at.z); p.body.root.rotation.y = p.yaw; p.soft.position.set(p.at.x, p.at.y + 0.04, p.at.z); p.body.move({ t, dt, speed: p.speed, greet: false, speaking: false, run: true }); continue; }
         const near = far < HELLO && Math.abs(p.at.y - me.y) < 2.5, mine = talking === p;
         if (mine || near) { p.speed = 0; p.goal = null; if (mine || !p.who.still) p.yaw += turn(p.yaw, Math.atan2(me.x - p.at.x, me.z - p.at.z)) * (1 - Math.exp(-dt * 7)); } else if (!p.hit) stroll(p, dt, me);
         p.body.root.position.set(p.at.x, p.at.y, p.at.z); p.body.root.rotation.set(0, p.yaw, 0); p.soft.position.set(p.at.x, p.at.y + 0.04, p.at.z);
@@ -51,7 +52,7 @@ export function company({ scene, list, floor, solid, sea }) {
     /** Nobody walks through anybody: the nearest free point beside whoever is in the way. */
     beside(at) {
       for (const p of all) {
-        if (!p.body?.root.visible || Math.abs(p.at.y - at.y) > 2) continue;
+        if (p.busy || !p.body?.root.visible || Math.abs(p.at.y - at.y) > 2) continue;
         const dx = at.x - p.at.x, dz = at.z - p.at.z, d = Math.hypot(dx, dz); if (d >= ROOM) continue;
         const out = ROOM - d, next = stride(at, (d > 0.01 ? dx / d : 1) * out, (d > 0.01 ? dz / d : 0) * out, floor, solid, sea); if (next) Object.assign(at, next);
       }

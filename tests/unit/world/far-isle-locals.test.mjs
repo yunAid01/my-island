@@ -5,7 +5,7 @@ import {chatter,converse} from '../../../src/world/far-isles/talk.ts'
 
 const isles=['dankook','kkuber-land','future-city'],friends=['jiwon','yejin','jinju','kang','park-pup','min','hyoseon','hyerin']
 test('every island has all our friends but the one playing, plus its own residents and nobody else',()=>{
- const homes={dankook:['beomjin','taeyoung','seoyeon'],'kkuber-land':['host-0','host-1','host-2','host-3'],'future-city':['station','market','garden','seaside','archive','barber']}
+ const homes={dankook:['beomjin','taeyoung','seoyeon','professor'],'kkuber-land':['host-0','host-1','host-2','host-3'],'future-city':['station','market','garden','seaside','archive','barber']}
  for(const isle of isles)for(const [role,me] of ['jiwon','yejin','hyoseon','hyerin'].entries()){
   const all=localsOn(isle,role).map(p=>p.id)
   assert.deepEqual([...all].sort(),[...friends.filter(id=>id!==me),...homes[isle]].sort())

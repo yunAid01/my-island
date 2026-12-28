@@ -99,7 +99,7 @@ export function rackOf(i:number){
  return 1+(clothes[i] as SeasonOutfit).season
 }
 export const gradeOf=(i:number)=>designerOf(clothes[i])?0:i<18?(i<6?0:1):(clothes[i] as SeasonOutfit).grade
-export const rackNames=['기본',...seasons,'루비','꾸익디자이너'] as const
+export const rackNames=['기본',...seasons,'루비','꾸익디자이너','먼 섬'] as const
 export const racks=rackNames.map((_,r)=>clothes.map((_,i)=>i).filter(i=>rackOf(i)===r).sort((a,b)=>gradeOf(a)-gradeOf(b)||a-b))
 export const rackItems=(rack:number)=>racks[rack]!
 
@@ -118,7 +118,7 @@ export function samples(){
   const from=performance.now()
   while(queue.length&&performance.now()-from<9){
    const [i,host]=queue.shift()!
-   if(!host.closest('dialog[open]'))continue
+   if(!host.closest('dialog[open],[aria-modal]'))continue
    if(designerOf(clothes[i])?.designer==='runner'&&!logoSettled){
     queue.push([i,host])
     if(!logoPending){logoPending=true;void designerLogoReady().then(()=>{logoSettled=true;logoPending=false;if(!frame&&queue.length)frame=requestAnimationFrame(sew)})}

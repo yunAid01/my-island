@@ -26,6 +26,7 @@ export function drawPortrait(p:CanvasRenderingContext2D,s:Neighbor,blink:boolean
   else if(subin)fill('M-43 -48Q-53 -57 -31 -63Q4 -71 42 -54Q51 -45 40 -43Q-7 -50 -43 -48Z')
   else if(min)fill('M-37 -37Q-26 -62 31 -64Q56 -58 43 -47Q20 -42 -37 -37Z')
   else if(hyo)stroke('M-42 -49Q-3 -80 43 -61',7)
+  else if(s.id==='professor')stroke('M-36 -50Q-4 -73 38 -52',7)
   else stroke('M-30 -43Q-14 -39 29 -65',8)
   p.restore()
   if(blink||s.face==='wink'&&side>0){

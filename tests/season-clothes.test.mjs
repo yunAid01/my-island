@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {isleClothes} from '../src/world/far-isles/wares.ts'
 import {changeClothes,clothes} from '../src/world/player-clothes.ts'
 import {cutting,gradeSizes,seasonClothes,seasonOf,seasons} from '../src/world/season-clothes.ts'
 import {prices} from '../src/world/settlement.ts'
@@ -9,11 +10,11 @@ import {openProfile} from '../src/render/profile.ts'
 // What a set costs, with crops counted at the price the island pays for them.
 const worth=o=>o.miles+o.wood*30+o.stock.reduce((sum,n,i)=>sum+n*prices.sale[i],0)
 test('twenty-five sets a season are added after the sets people already own',()=>{
- assert.equal(clothes.length,125)
+ assert.equal(clothes.length,125+isleClothes.length);assert.deepEqual(clothes.slice(125),[...isleClothes])
  assert.deepEqual(clothes.slice(0,18).map(o=>o.id),['default','sailor','berry','apron','snow','star','blossom','honey','rain','surf','melon','lantern','acorn','witch','detective','ski','santa','deer'])
  assert.deepEqual(clothes.slice(18,118),[...seasonClothes])
  for(const s of seasons.keys())for(const [g,n] of gradeSizes.entries())assert.equal(seasonClothes.filter(o=>o.season===s&&o.grade===g).length,n)
- assert.equal(new Set(clothes.map(o=>o.name)).size,125)
+ assert.equal(new Set(clothes.map(o=>o.name)).size,clothes.length)
  assert.deepEqual([1,2,3,5,6,8,9,11,12].map(seasonOf),[3,3,0,0,1,1,2,2,3])
 })
 test('finer needlework always costs more, in miles, materials or both',()=>{
@@ -50,5 +51,5 @@ test('the server accepts the full wardrobe and nothing beyond it',async()=>{
  assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3,3],wearing:3}},0),false)
  assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3],wearing:117}},0),false)
  assert.equal(validProfile({...p.state,wardrobe:{owned:[0,3],wearing:3,hat:117}},0),false)
- assert.equal(validProfile({...p.state,wardrobe:{owned:[0,125],wearing:0}},0),false)
+ assert.equal(validProfile({...p.state,wardrobe:{owned:[0,clothes.length],wearing:0}},0),false)
 })

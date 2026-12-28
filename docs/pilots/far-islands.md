@@ -67,3 +67,23 @@ npm run build && node tools/islands-check.mjs dankook 390
 - **펫 안기**(C): 따라오는 펫 가운데 가장 가까운 펫을 안고 걷는다.
 - **놀이**(P): 놀잇감 여섯, 춤 셋, 표정 여섯. 땅에 놓는 놀잇감은 평평하고 트인 곳에서만 나와서, 떠 있거나 벽에 박히지 않는다.
 - 캐릭터의 동작은 게임 쪽 `src/render/island-ride/basics.ts`, 단추와 규칙은 섬 쪽 `tools/atelier/explore/basics/`. `#explore`에 `busy`가 붙은 동안(낚시, 운전 등)에는 단추를 숨긴다.
+
+## 섬에서 할 거리
+
+단국섬과 미래도시에만 있다. 꾸버랜드는 놀이공원 형식을 그대로 둔다. 규칙·값·보상은 게임 쪽이 정하고, 섬 화면은 부탁만 한다.
+
+| 무엇 | 규칙 (`src/world/far-isles/life/`) | 섬 화면 (`tools/atelier/explore/life/`) |
+| --- | --- | --- |
+| 퀘스트·수첩 | quest-list, quests | guide, book |
+| 낚시 (흔한·희귀·전설) | fish, purse | waters, angle |
+| 몬스터·보스 | foes | hunt, foe-shapes |
+| 탈것·거리의 차·술래잡기·배달·태우기 | rides, drive | wheels, garage, street, patrol, jobs |
+| 지하철 | | subway, cabin |
+| DKRC 러닝, 학식, 추억, 지각 달리기 | track, meals, memories | crew-run, campus |
+| 상점 (옷·펫 옷·가구·머리) | ../wares, `src/world/hair.ts` isleCuts, `furniture-sets.ts` islandStart 이후 | shop, shop-shapes |
+
+- 저장은 집 기록의 `isles` 한 칸(짧은 이름과 정수의 목록, 최대 420개)이다. 이름은 바꾸지 않고 더하기만 한다. 고치면 `node tools/farm-runtime.mjs`로 서버 묶음을 다시 만든다.
+- 보상과 결제는 `src/render/island-ride/life/keeper.ts`, 상점은 `counter.ts`가 꾸익섬 가게와 같은 함수로 처리한다. 입어 보기(`fitting.ts`)는 저장하지 않는다.
+- 섬 옷은 옷장과 펫 옷장의 '먼 섬' 줄에 가진 것만 보인다. 섬 가구 모형은 섬이 뜬 뒤에 받는다(첫 묶음 용량 때문).
+- 물건은 다가갈 때 한 프레임에 하나씩 만들고 멀어지면 그리지 않는다. 새 물건은 `props.add`로 놓으면 이 규칙을 따른다.
+- 열쇠: E 가까운 일, R 휘두르기, V 탈것, B 수첩, 운전 중 H 경적·J 할 일·스페이스 브레이크.

@@ -1,6 +1,7 @@
 import {bagOf,ruby,type Purse as MinePurse} from './mine.ts'
-import {petClothesKinds,petGemKinds,petTrailKinds,type PetRack} from './new-town-save.js'
+import {petCharmKinds,petClothesKinds,petGemKinds,petIsleKinds,petTrailKinds,type PetRack} from './new-town-save.js'
 import {rackOf} from './pet-looks.ts'
+import {islePets} from './far-isles/wares.ts'
 import type {SeasonOutfit} from './season-clothes.ts'
 
 // Ten sets a season for the pets, then the ruby cabinet. Written in the same
@@ -62,7 +63,7 @@ const grades=[0,0,0,0,1,1,1,2,2,3] as const
 // Plain sets take miles or a basket from the garden in turn, the finest both.
 const fares=[180,520,1300,3200],loads=[[1,4],[4,10],[8,26],[16,48]] as const
 const gemFares=[4,3,3,4,5,6] as const
-export const petClothes:readonly PetOutfit[]=[spring,summer,autumn,winter,gems].flatMap((list,season)=>list.trim().split('\n').map((line,n)=>{
+const sets:PetOutfit[]=[spring,summer,autumn,winter,gems].flatMap((list,season)=>list.trim().split('\n').map((line,n)=>{
  const [id,name,note,dyes,hat,coat]=line.split('|') as [string,string,string,string,string,string]
  const [color,trim,accent,second]=dyes.split(',').map(v=>parseInt(v,16)) as [number,number,number,number]
  const look={id,name,note,color,trim,accent,second,hat,coat,season}
@@ -71,13 +72,16 @@ export const petClothes:readonly PetOutfit[]=[spring,summer,autumn,winter,gems].
  if(!buy||both){stock[(season+n)%4]!+=Math.ceil(load*.6);stock[(season+n+1)%4]!+=Math.floor(load*.4)}
  return {...look,grade,miles:buy?fares[grade]!+n*20:0,wood:!buy||both?wood:0,stock,ruby:0}
 }))
+// The three charms keep their numbers, so those places stay empty here.
+islePets.forEach((o,i)=>{sets[petClothesKinds+petGemKinds+petCharmKinds+i]=o})
+export const petClothes:readonly PetOutfit[]=sets
 export const petTrails=[
  {id:'heart',name:'하트 퐁퐁',note:'지나간 자리마다 작은 하트가 톡톡 떠올라.',ruby:1},
  {id:'petal',name:'벚꽃 산책',note:'걸음마다 꽃잎이 팔랑팔랑 내려앉아.',ruby:2},
  {id:'star',name:'별가루 발자국',note:'밤길도 환하게 반짝이는 별가루야.',ruby:2},
  {id:'bubble',name:'무지개 방울',note:'동글동글 떠오르다 퐁 하고 터져.',ruby:3}
 ] as const
-if(petClothes.length!==petClothesKinds+petGemKinds||petTrails.length!==petTrailKinds)throw Error('pet wardrobe does not match its save shape')
+if(petClothes.length!==petClothesKinds+petGemKinds+petCharmKinds+petIsleKinds||petTrails.length!==petTrailKinds)throw Error('pet wardrobe does not match its save shape')
 
 type Purse=MinePurse&{wood:number,stock:number[],petRack?:PetRack}
 export const rubies=(s:Purse)=>bagOf(s).ores[ruby]!
