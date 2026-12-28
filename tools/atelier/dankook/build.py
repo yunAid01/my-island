@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon
-import clash, facade, landmarks, library, museum, parking, planting, porch, props, roads, stairway, street, student, terrain, warmth
+import clash, facade, lakes, landmarks, library, museum, parking, planting, porch, props, roads, stairway, street, student, terrain, warmth
 from trees import tree
 from bears import bears
 from buildings import building
@@ -84,6 +84,7 @@ put(props.fountain().bake('fountain'), plaza.x, plaza.y, land.at(plaza.x, plaza.
 
 kinds = {k: tree(k, i + 1).bake('tree-' + k) for i, k in enumerate(('oak', 'deep', 'pine', 'ginkgo', 'cherry', 'maple', 'wood', 'wooddeep', 'woodpine', 'fir', 'shrub', 'tuft', 'topiary', 'azalea', 'hedge', 'redpine'))}
 kinds.update({n: props.rock(i).bake('tree-' + n) for i, n in enumerate(('rock-a', 'rock-b'))})
+lakes.build(land)
 trees = props.forest(data, land) + props.boulders(land) + [('topiary', x, y, z, 1.5 - .06 * i, i * 2) for i, (x, y, z) in enumerate(pines)]
 gaon = LineString(AXIS.coords[1:])
 trees += planting.planted(data, land, gaon) + forecourt(data, land) + student.garden(*club) + porch.PLANTS
@@ -103,7 +104,7 @@ for side in (6.4, -6.4):
     for i, (x, y, a) in enumerate(props.avenue(gaon, side, 6.1, 30)):
         if i * 7 % 10 < 7 and not cross.contains(Point(x, y)): park(i, x, y, a)
 for kind, x, y, z, size, turn in trees:
-    if math.dist((x, y), street.CLOCK) > 5: put(kinds[kind], x, y, z, turn, size)
+    if math.dist((x, y), street.CLOCK) > 5 and not lakes.taken(x, y): put(kinds[kind], x, y, z, turn, size)
 
 for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy
 bpy.context.view_layer.update()

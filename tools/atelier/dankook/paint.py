@@ -1,6 +1,7 @@
 """1:1 ground map: roads, red pavements, brick plazas, courts, track."""
 import math
 import numpy as np
+import lakes
 from PIL import Image, ImageDraw, ImageFilter
 from ways import WIDTH
 from shapely.geometry import LineString, Point, Polygon
@@ -124,6 +125,7 @@ def paint(land, data, path):
         elif a['kind'] == 'pitch' and g.centroid.x < -60: court(s, g, '#95918c', '#95918c', '#95918c')
         elif a['kind'] == 'pitch': court(s, g)
     for b in data['buildings']: s.fill(Polygon(b['ring']).buffer(2.5, join_style='mitre'), '#cdc3b1')
+    for lake in lakes.LAKES: s.fill(lakes.shape(lake, 1.4), '#8f9a55')
     im = s.im.resize((s.im.width // 2, s.im.height // 2), Image.LANCZOS)      # smooth edges
     im = cover(im, land, *land.core)
     speck = np.random.default_rng(7).normal(0, 1, (im.height, im.width))
