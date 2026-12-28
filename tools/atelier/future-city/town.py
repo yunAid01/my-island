@@ -66,7 +66,8 @@ class Town:
         around = Point(-446, -50).buffer(17).union(Point(303, -91).buffer(17))            # harbour loop, mapped roundabout
         self.islands = Point(-446, -50).buffer(8).union(Point(303, -91).buffer(6.5))
         small = unary_union([w['line'].buffer(w['width'] / 2, cap_style='round') for w in self.lanes]).difference(solid.buffer(.6, join_style='mitre'))
-        self.road = make_valid(unary_union([self.grade, small, around]).difference(self.islands).buffer(1.5).buffer(-3).buffer(1.5)).simplify(.12)
+        import buses
+        plain = unary_union([self.grade, small, around]); self.road = make_valid(plain.union(buses.lanes(plain)).difference(self.islands).buffer(1.5).buffer(-3).buffer(1.5)).simplify(.12)
         self.path = [LineString(w['line']) for w in d['ways'] if w['kind'] in ('footway', 'cycleway', 'pedestrian', 'path')]
         self.shape_ground()
 

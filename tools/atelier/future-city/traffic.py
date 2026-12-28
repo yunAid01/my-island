@@ -3,6 +3,7 @@ import math
 from random import Random
 import numpy as np
 from shapely.geometry import LineString, Point
+import depot
 import rail
 from town import AVENUES, CITY, RAIL
 
@@ -34,7 +35,7 @@ def routes(lines):
     for i, off in enumerate((4.0, 8.0)): out[f'motor-s{i}'] = dict(line=side_line(motor, off), v=26 + i * -4, kind='road', n=14); out[f'motor-n{i}'] = dict(line=side_line(motor[::-1], off), v=26 - i * 4, kind='road', n=14)
     spine = AVENUES['yonggu-north'][1][:2] + [(127, 332, 0)] + AVENUES['flyover'][1][1:-1] + AVENUES['yonggu-south'][1]; spine = dense(longer(up(spine), 25))
     for i, off in enumerate((1.8, 5.3)): out[f'main-s{i}'] = dict(line=side_line(spine, off), v=15 - i * 2, kind='road', n=14); out[f'main-n{i}'] = dict(line=side_line(spine[::-1], off), v=15 - i * 2, kind='road', n=14)
-    east = dense(longer(up(AVENUES['poeun'][1]), 25)); east = [p for p in east if math.dist(p[:2], (-446, -50)) > 24 and p[0] > -446]; turn = [(-446 + 12.6 * math.cos(a), -50 + 12.6 * math.sin(a), CITY + LIFT) for a in np.linspace(.9, 2 * math.pi - .55, 22)]
+    east = dense(longer(up(AVENUES['poeun'][1]), 25)); east = [p for p in east if math.dist(p[:2], (-446, -50)) > 24 and p[0] > -446]; turn = [(-446 + 10.6 * math.cos(a), -50 + 10.6 * math.sin(a), CITY + LIFT) for a in np.linspace(.9, 2 * math.pi - .55, 22)]
     loop = side_line(east[::-1], 1.8) + turn + side_line(east, 1.8); g = LineString([p[:2] for p in loop]); out['harbour'] = dict(line=loop, v=13, kind='road', n=13, slow=[[round(g.project(Point(turn[len(turn) // 2][:2]))), 26, 5]])
     for i, g in enumerate(rail.MAIN):
         pts = longer([(*p, RAIL) for p in g.coords], 34); pts = pts if i else pts[::-1]; g = LineString([p[:2] for p in pts]); mid = g.project(Point(-8.5, -4))
@@ -51,7 +52,7 @@ def along(line, s):
 
 
 def traffic(lines, put, src, white):
-    rng, out = Random(3), routes(lines); kinds = ['car0', 'car1', 'car2', 'car3', 'car4', 'car5', 'car0', 'car3', 'bus', 'pod', 'pod']
+    rng, out = Random(3), routes(lines); fleet = depot.fleet(put); kinds = ['car0', 'car1', 'car2', 'car3', 'car4', 'car5', 'car0', 'car3', 'car1', 'pod', 'pod']
     for name, r in out.items():
         long = LineString([p[:2] for p in r['line']]).length
         if r['kind'] == 'rail':
@@ -61,4 +62,4 @@ def traffic(lines, put, src, white):
             r['stop'][0][0] = round(head, 1); continue          # the timetable follows the nose of the train
         for i in range(r['n']):
             s = (i + .35) / r['n'] * long; p, t, tilt = along(r['line'], s); o = put(src[rng.choice(kinds if not name.startswith('motor') else kinds[:9])], *p, t); o.rotation_euler = (0, -tilt, t); o['route'], o['phase'], o['back'], o['flip'] = name, i / r['n'], 0.0, 0
-    return out
+    return {**out, **fleet}

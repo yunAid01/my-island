@@ -97,8 +97,8 @@ def avenue_trees(town, land, put, src, free):
             if not low: continue
             line = flat(r)
             for s in (-1, 1):
-                for x, y, _ in props.avenue(line, s * (w / 2 + 2.1), 9):
-                    if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.8, .95)); n += 1
+                for x, y, _ in props.avenue(line, s * (w / 2 + 2.5), 9):
+                    if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.78, .9)); n += 1
     for lane in town.lanes:
         if lane['width'] < 6.9 or lane['line'].length < 30: continue
         for x, y, _ in props.avenue(lane['line'], lane['width'] / 2 + 2.1, 13, 9):

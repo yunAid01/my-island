@@ -11,10 +11,10 @@ export function timetable(r) {
   for (const [s] of stops) v[Math.round(s)] = 0.05;
   for (let i = 1; i <= n; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * a)); for (let i = n - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * a));
   const time = [0]; for (let i = 1; i <= n + tail; i++) time.push(time[i - 1] + 2 / ((v[Math.min(i, n)] + v[Math.min(i - 1, n)])) + (stops.find(([s]) => Math.round(s) === i - 1)?.[1] || 0));
-  const total = time.at(-1) + (r.kind === 'rail' ? 14 : 0);
-  return { total, long, at, p,
+  const total = r.period || time.at(-1) + (r.kind === 'rail' ? 14 : 0);
+  return { total, long, at, p, stops,
     where(t) { t = ((t % total) + total) % total; let lo = 0, hi = time.length - 1; if (t >= time[hi]) return hi; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (time[m] <= t) lo = m; else hi = m; } const gap = time[hi] - time[lo], held = stops.find(([s]) => Math.round(s) === lo)?.[1] || 0, move = gap - held; return lo + Math.max(0, Math.min(1, (t - time[lo] - held) / move)); },
-    pose(s, out) { if (s < 0 || s > long) return false; let lo = 0, hi = at.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (at[m] <= s) lo = m; else hi = m; } return out.lerpVectors(p[lo], p[hi], (s - at[lo]) / (at[hi] - at[lo] || 1)); } };
+    pose(s, out) { if (r.loop) s = ((s % long) + long) % long; if (s < 0 || s > long) return false; let lo = 0, hi = at.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (at[m] <= s) lo = m; else hi = m; } return out.lerpVectors(p[lo], p[hi], (s - at[lo]) / (at[hi] - at[lo] || 1)); } };
 }
 
 export function movers(scene, routes, parts, pads) {
@@ -33,6 +33,8 @@ export function movers(scene, routes, parts, pads) {
   }
   return {
     count: units.size, table, units,
+    /** Bus stops: name, line number and the place on the road where the middle of the bus halts, in [east, north] metres. */
+    stops: Object.entries(routes).flatMap(([route, r]) => (r.halts || []).map((h) => ({ ...h, route }))),
     /** Only what the camera can see goes to the graphics card. */
     tick(t, camera) {
       for (const u of units.values()) {
