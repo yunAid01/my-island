@@ -15,7 +15,7 @@ export function elephant():Plan{
   tail:[[0,1.98,-1.22],[0,1.5,-1.36],[0,1.0,-1.38]],tailR:.06,front:{hip:[.36,1.6,.55],knee:[.38,.85,.55],foot:[.38,.2,.55]},hind:{hip:[.36,1.55,-.7],knee:[.38,.78,-.66],foot:[.38,.2,-.72]},legR:.24},[.22,.72,0,.5])
  nose.slice(0,-1).forEach((at,i)=>rig.bones.push({name:'trunk'+i,parent:i?'trunk'+(i-1):'head',at,to:nose[i+1]!,r:.18-.025*i} satisfies Bone))
  const flap=(s:number,g:number):Part['form']=>turned(melt(.14,ball(s*.74,2.2,1.3,.38-g,.42-g,.075-g*.4),ball(s*.7,1.88,1.3,.25-g,.32-g,.07-g*.4)),s*.4,1.3,s*.6)
- return {kind:'elephant',cell:.115,middle:[0,1.48,.4],half:1.9,...rig,mouth:[0,.24,2.24],room:[.82,1.7],gait:{stride:1.9,duty:.72,lift:.13,pace:.75,bob:.03},fuzz:.12,
+ return {kind:'elephant',cell:.115,middle:[0,1.48,.4],half:1.9,...rig,mouth:[0,.24,2.24],room:[.82,1.7],gait:{stride:1.9,duty:.72,lift:.13,pace:.75,bob:.03},
   parts:[{form:melt(.12,body,head,trunk),paint:(_x,y,z)=>mix(mix(hide,dark,(.9-y)*.8),pink,z>1.85?(z-2.0)*1.5*(y<1.4?1:0)+.12:0)},
    ...[1,-1].flatMap(s=>[{form:flap(s,0),paint:hide,cell:.05,bind:'ear'},lining(flap(s,0),turned(ball(s*.74,2.12,1.3,.27,.36,.4),s*.4,1.3,s*.6),pink,.062,0),
     {form:limb([[s*.23,1.82,1.72],[s*.27,1.62,1.98],[s*.27,1.62,2.2]],[.062,.05,.02]),paint:0xfbf1da,cell:.045,bind:'head',plain:1 as const}]),
@@ -32,7 +32,7 @@ export function rhino():Plan{
  const head=melt(.12,limb([[0,1.2,.78],[0,1.05,1.1],[0,.86,1.42]],[.36,.29,.23]),ball(0,.76,1.62,.235,.17,.18),ball(0,.92,1.36,.24,.22,.26))
  const rig=fourLegs({hips:[0,1.08,-.52],chest:[0,1.1,.36],r:.5,neck:[[0,1.2,.72]],neckR:.34,head:[0,1.08,1.05],nose:[0,.8,1.6],headR:.26,ear:[.2,1.32,1.06],earTip:[.26,1.52,1.04],eye:[0,1.05,1.4],
   tail:[[0,1.32,-.98],[0,1.05,-1.08],[0,.8,-1.09]],front:{hip:[.27,.98,.45],knee:[.28,.5,.45],foot:[.28,.15,.46]},hind:{hip:[.27,1.0,-.56],knee:[.29,.5,-.52],foot:[.29,.15,-.56]},legR:.17},[.22,.72,0,.5])
- return {kind:'rhino',cell:.085,middle:[0,.85,.28],half:1.45,...rig,mouth:[0,.62,1.72],room:[.62,1.3],gait:{stride:1.3,duty:.68,lift:.1,pace:.75,run:3.6,bob:.02},fuzz:.12,
+ return {kind:'rhino',cell:.085,middle:[0,.85,.28],half:1.45,...rig,mouth:[0,.62,1.72],room:[.62,1.3],gait:{stride:1.3,duty:.68,lift:.1,pace:.75,run:3.6,bob:.02},
   parts:[{form:melt(.1,body,head),paint:(_x,y)=>mix(hide,dark,(.6-y)*1.1)},
    {form:limb([[0,.93,1.66],[0,1.12,1.79],[0,1.36,1.83]],[.115,.075,.032]),paint:(_x,y)=>mix(horn,0xcfbda2,(y-1)*2.2),cell:.045,bind:'head',plain:1},{form:limb([[0,1.08,1.45],[0,1.25,1.5]],[.09,.034]),paint:horn,cell:.045,bind:'head',plain:1},
    ...[1,-1].flatMap(s=>[{form:ball(s*.23,1.43,1.03,.07,.13,.05,-s*.3),paint:hide,cell:.034,bind:'ear'},lining(ball(s*.23,1.43,1.03,.07,.13,.05,-s*.3),ball(s*.232,1.435,1.08,.042,.095,.08,-s*.3),0xc99c90,.03,1.03),{form:ball(s*.105,.8,1.775,.026,.034,.018),paint:0x4e4341,cell:.02,bind:'head',plain:1 as const,near:true}]),

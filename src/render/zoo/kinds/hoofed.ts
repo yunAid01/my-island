@@ -37,7 +37,7 @@ export function deer(antlers=true):Plan{
  const head=melt(.05,ball(0,1.36,.64,.115,.12,.14),limb([[0,1.33,.68],[0,1.24,.86]],[.09,.056]))
  const rig=fourLegs({hips:[0,.83,-.28],chest:[0,.82,.26],r:.2,neck:[[0,.96,.38],[0,1.14,.52]],neckR:.1,head:[0,1.31,.6],nose:[0,1.22,.88],headR:.11,ear:[.09,1.44,.6],earTip:[.2,1.52,.58],eye:[0,1.37,.73],
   tail:[[0,.96,-.48],[0,.86,-.56],[0,.78,-.57]],front:{hip:[.1,.76,.3],knee:[.1,.41,.31],foot:[.1,.08,.3]},hind:{hip:[.1,.8,-.29],knee:[.11,.4,-.37],foot:[.11,.08,-.33]},legR:.05})
- return {kind:'deer',cell:.045,middle:[0,.86,.16],half:.94,...rig,mouth:[0,1.19,.9],room:[.26,.68],gait:{stride:.95,duty:.6,lift:.11,pace:.8,run:5,bob:.02},fuzz:.4,
+ return {kind:'deer',cell:.045,middle:[0,.86,.16],half:.94,...rig,mouth:[0,1.19,.9],room:[.26,.68],gait:{stride:.95,duty:.6,lift:.11,pace:.8,run:5,bob:.02},
   parts:[{form:melt(.05,body,head),paint:(x,y,z)=>{const under=Math.min(1,Math.max(0,(.72-y)*7))*(y>.55?1:0),throat=z>.5&&y<1.3-(z-.66)*.5&&y>1?.75:0,rear=z<-.42?.9:0;return mix(coat,pale,Math.max(under,throat,rear,y<.5?.25:0,z>.72&&y<1.25?.7:0))}},
    ...[1,-1].flatMap(s=>[{form:ball(s*.165,1.475,.585,.1,.05,.03,s*.42),paint:coat,cell:.02,bind:'ear',plain:1 as const},lining(ball(s*.165,1.475,.585,.1,.05,.03,s*.42),ball(s*.168,1.475,.61,.075,.031,.05,s*.42),0xf0cdb4,.02,.585),
     ...(antlers?[{form:melt(.012,limb([[s*.05,1.45,.6],[s*.1,1.6,.55],[s*.17,1.72,.55],[s*.17,1.84,.6]],[.023,.02,.017,.014]),limb([[s*.1,1.6,.55],[s*.09,1.7,.64]],[.017,.013])),paint:0x8a6547,cell:.017,bind:'head',plain:1 as const}]:[]),
