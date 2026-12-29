@@ -1,5 +1,7 @@
 import * as T from 'three'
+import {restFaces} from './folk-materials.ts'
 export function releaseRemote(remote:T.Group){
+  restFaces()
   remote.traverse(o=>{
    if(o instanceof T.Mesh){
     if(o instanceof T.InstancedMesh){
