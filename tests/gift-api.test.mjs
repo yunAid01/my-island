@@ -55,3 +55,13 @@ test('gift barrels are shared by all four seats and survive repeats, races and l
  assert.equal((await request(tokens[winner],{...read(),seen:1})).data.mine.length,0)
  assert.ok(rows.size>0)
 })
+test('found presents are counted per seat on the old island and keep every save intact',async t=>{
+ setup(t);const tokens=await Promise.all([0,1].map(async role=>(await login(role)).headers['X-Island-Profile']))
+ assert.equal((await request(tokens[0],{op:'save',revision:0,state:{...state,home:{...state.home,presents:0}}})).data.revision,1)
+ const paid=await Promise.all([0,1].map(()=>request(tokens[0],{op:'presentClaim',seen:0})))
+ assert.deepEqual(paid.map(r=>r.data.paid),[1,1])
+ assert.equal((await request(tokens[0],{op:'presentClaim',seen:1})).data.paid,1)
+ assert.deepEqual((await request(tokens[1],{op:'presentRead'})).data,{paid:0,left:0})
+ assert.equal((await request(tokens[0])).data.state.home.presents,0)
+ assert.equal((await request(tokens[0],{op:'save',revision:1,state:{...state,home:{...state.home,presents:-1}}})).status,400)
+})
