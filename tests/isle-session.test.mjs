@@ -50,6 +50,14 @@ test('equal walls on each other are told apart by the hand',()=>{
  const [low,high]=s.site().standing
  assert.equal(s.pieceOf(high),s.pieces()[1]);assert.equal(s.pieceOf(low),s.pieces()[0]);assert.equal(s.standing(s.pieces()[1]),high)
 })
+test('clearing puts every ornament back in the bag, and one step brings it all back',()=>{
+ const code=Array.from({length:60},(_,i)=>128+i).find(c=>kindOf(c)?.prop),{s,home,saved}=table({miles:0,wood:0,decor:[[kindOf(code).prop]]})
+ s.add([at(WALL,0,0),at(TOP,0,0),at(code,4,0)]);const built=saved.text
+ assert.deepEqual(home.decor,[])
+ assert.equal(s.reset().error,'');assert.equal(saved.text,'');assert.deepEqual(home.decor,[[kindOf(code).prop]])
+ assert.notEqual(s.reset().error,'','nothing left to clear')
+ s.undo();assert.equal(saved.text,built);assert.deepEqual(home.decor,[])
+})
 test('a bought ornament is only ever in one place',()=>{
  const code=propCodeOf('lamp')>=0?propCodeOf('lamp'):Array.from({length:60},(_,i)=>128+i).find(c=>kindOf(c)?.prop)
  const {s,home}=table({miles:0,wood:0,decor:[[kindOf(code).prop]]})
