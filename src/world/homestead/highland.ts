@@ -59,8 +59,7 @@ function cliffGuards():CliffGuard[]{
   for(const to of [...alongRim(last,p),p]){
    const from=last,[u,v]=from;last=to
    // West of the park the edge runs on along the shoulder of the hill.
-   if(u<-36&&Math.max(v,to[1])>-83)continue
-   if(descentRailGap(u,v)||descentRailGap(...to)||Math.max(v,to[1])>-73&&Math.abs(u)<37||
+   if(u<-36&&Math.max(v,to[1])>-83||descentRailGap(u,v)||descentRailGap(...to)||Math.max(v,to[1])>-73&&Math.abs(u)<37||
     u>50&&Math.min(Math.abs(v-crossing.z),Math.abs(to[1]-crossing.z))<crossing.half+.5)continue
    segments.push({from,to,north:Math.max(v,to[1])<=-132})
   }
