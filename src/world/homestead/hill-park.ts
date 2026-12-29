@@ -43,13 +43,14 @@ export const parkTopiary={x:-32,z:-111,half:1.35} as const
 export const parkSwing={x:-16.8,z:-117,gap:1.05,leg:2.3,foot:.8} as const
 export const parkArch={x:-9.3,z:-111,half:1.6} as const
 export const parkLamps=[[-26,-112.9],[-22,-112.9],[-26,-104.5],[-22,-104.5]] as const
+// Clipped ornamental trees, low enough for the runners' big flag to fly past.
 export const parkTrees=[[-11.7,-117],[-11.7,-105.4]] as const
 // Clipped hedges and flower beds: centre and half sizes.
 export const parkHedges=[[-22.1,-120.75,11.6,.32],[-29.9,-104.2,3.4,.32],[-18.1,-104.2,3.4,.32]] as const
 export const parkBeds=[[-28.6,-112.9,1.7,.5],[-19.4,-112.9,1.7,.5]] as const
 const blocks=[...parkHedges,...parkBeds,[parkTopiary.x,parkTopiary.z,parkTopiary.half,parkTopiary.half],[parkSwing.x,parkSwing.z,1.75,.22],
  ...parkTables.map(([x,z])=>[x,z,1.35,1.15] as const),...parkBenches.map(([x,z])=>[x,z,.85,.35] as const)] as const
-const posts=[...parkLamps.map(([x,z])=>[x,z,.34] as const),
+const posts=[...parkTrees.map(([x,z])=>[x,z,1.1] as const),...parkLamps.map(([x,z])=>[x,z,.34] as const),
  ...[-1,1].map(s=>[parkArch.x,parkArch.z+s*parkArch.half,.5] as const),
  ...[-1,1].flatMap(a=>[-1,1].map(b=>[parkSwing.x+a*parkSwing.leg,parkSwing.z+b*parkSwing.foot,.32] as const)),
  [parkFountain.x,parkFountain.z,parkFountain.r+.3]] as const
