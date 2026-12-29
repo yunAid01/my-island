@@ -2,6 +2,7 @@ import type * as T from 'three'
 import {driverSeat,inBus} from '../../world/island-bus/seats.ts'
 import type {Place} from '../../world/island-bus/lane.ts'
 import {busRoads} from '../../world/island-bus/road.ts'
+import {callPlace} from '../../world/island-bus/call.ts'
 import {busName,ends,signPlace,stationNames} from '../../world/island-bus/stand.ts'
 import {busDriver,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
@@ -17,6 +18,10 @@ export function busFleet(root:T.Object3D){
   const p=signPlace(i,way),sign=busStop(way>0?busName(i)+' 방면':stationNames[i]!+' 방면',i*2+(way>0?0:1))
   sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;root.add(sign)
  }))
+ busRoads().forEach((r,i)=>{if(r.call)for(const way of ends)jobs.push(()=>{
+  const p=callPlace(r,way),sign=busStop((way>0?busName(i):stationNames[i]!)+' 방면',9+(way>0?0:1))
+  sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;root.add(sign)
+ })})
  jobs.push(()=>{for(let i=0;i<busRoads().length;i++){const b=buses[i]=islandBus();b.root.visible=false;root.add(b.root)}})
  return {
   build(){const next=jobs.shift();next?.();return !!next},

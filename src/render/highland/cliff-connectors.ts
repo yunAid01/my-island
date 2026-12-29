@@ -37,6 +37,6 @@ export function northCliffConnectors(k:Joiner,sample=terrainMesh(false)){
   guardRail(k,path.map(([x,z],i)=>[x,i===0||i===path.length-1?highlandLevel:sample(x,z),z]),sample)
 }
 export function browGuards(k:Joiner,sample=terrainMesh(false)){
- for(const {points,shared} of browRails())
-  guardRail(k,points.map(([x,z],i)=>[x,shared[i?1:0]&&(i===0||i===points.length-1)?highlandLevel:sample(x,z),z]),sample,shared)
+ for(const {points,shared,start=highlandLevel} of browRails())
+  guardRail(k,points.map(([x,z],i)=>[x,shared[i?1:0]&&(i===0||i===points.length-1)?i?highlandLevel:start:sample(x,z),z]),sample,shared)
 }

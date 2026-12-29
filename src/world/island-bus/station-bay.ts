@@ -10,8 +10,8 @@ import {standAt} from './bay.ts'
 export type Station={side:1|-1,back:number}
 // `back` is how far from the crossing the bus stands, clear of trees and roofs.
 export const stations:readonly Station[]=[{side:1,back:17},{side:-1,back:26},{side:1,back:24.5},{side:1,back:17}]
-// The hill has a line of its own, with a lay-by at both ends: south of the lane
-// at the station, east of it below the garden of the house.
+// The hill has a line of its own, with a lay-by at both ends: across the lane
+// from the stop of 깜깜끝역, and east of its road below the garden of the house.
 export const hillLine=4,hillSides={side:1,far:1} as const
 const even=(line:readonly Spot[]):Spot[]=>{
  const at=[0];for(let i=1;i<line.length;i++)at.push(at[i-1]!+Math.hypot(line[i]![0]-line[i-1]![0],line[i]![1]-line[i-1]![1]))
@@ -39,5 +39,5 @@ function bay(line:readonly Spot[],side:number,end=false):Spot[][]{
 }
 // Laid as more lanes, so that the paving, the lawn, the map and whatever asks
 // for a free spot all know about them.
-export const bayLanes:readonly (readonly Spot[])[]=stations.flatMap(({side},i)=>bay(stationRoads[i]!,side))
-export const hillBays:readonly (readonly Spot[])[]=[...bay(hillWay,hillSides.side),...bay(hillWay,hillSides.far,true)]
+export const bayLanes:readonly (readonly Spot[])[]=[...stations.flatMap(({side},i)=>bay(stationRoads[i]!,side)),...bay(hillWay,hillSides.side)]
+export const hillBays:readonly (readonly Spot[])[]=bay(hillWay,hillSides.far,true)
