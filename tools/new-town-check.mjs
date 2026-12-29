@@ -79,6 +79,11 @@ async function visit(browser,width,height){
  assert.deepEqual(await page.evaluate(()=>window.review.packet().companionWear),{boksul:0});assert.equal(await page.evaluate(()=>window.review.packet().companionTrail),0)
  await page.click('#petMenu [data-tab="6"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="47"]');await page.click('#petMenu [data-deal]')
  assert.deepEqual((await home()).petRack.jewels,{boksul:47});assert.deepEqual((await page.evaluate(()=>window.review.packet())).companionJewels,{boksul:47});await page.waitForTimeout(400);await shot('pet-charm')
+ // The T1 kits have a tab of their own; each one goes on and stays on for the walk home.
+ await page.click('#petMenu [data-tab="8"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'))
+ for(const n of [58,59,60]){await page.click(`#petMenu [data-n="${n}"]`);await page.click('#petMenu [data-deal]');assert.equal(await page.evaluate(()=>window.review.pet('boksul')),'shop-'+n)}
+ await page.waitForTimeout(400);await shot('pet-team')
+ assert.ok(await page.evaluate(()=>{const m=document.querySelector('#petMenu');return m.scrollWidth<=m.clientWidth&&[...m.querySelectorAll('nav button:not([hidden])')].every(b=>b.getBoundingClientRect().right<=m.getBoundingClientRect().right)}),'every tab fits')
  await page.click('#petMenu [data-close]');await leave();assert.ok(await page.evaluate(()=>window.review.worn())>=1)
  await page.keyboard.down('ArrowDown');await page.waitForFunction(()=>window.review.trail()>5);await page.waitForTimeout(500);await shot('pet-walk');await page.keyboard.up('ArrowDown')
  assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height+' ok')

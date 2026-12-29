@@ -25,6 +25,10 @@ async function exchange(key,member,reads,writes,rpc){
  if(!reply?.docs)throw Error('Invalid storage reply')
  return reply.docs
 }
+// The page already names the revision it is replacing, so one call is enough:
+// the database refuses any other revision and any older session.
+export const replace=async(key,member,name,revision,state,rpc=fourRpc)=>
+ !!await exchange(key,member,[],[{id:documentId(member,name),expected:revision,state}],rpc)
 export const sessionAlive=(key,member,rpc=fourRpc)=>exchange(key,member,[],[],rpc)
 const pause=attempt=>new Promise(done=>setTimeout(done,15+Math.random()*45*(attempt+1)))
 // `path` reads one part of a document, e.g. {name:'save:jinju',path:['home','freePlots']}.

@@ -6,10 +6,12 @@ const catalog=new Map(frozen.map(m=>[m.region+'/'+m.slot,m]))
 export const huntCatalog=frozen
 import {huntPreviewEnabled} from './hunt-flags.js'
 export {huntPreviewEnabled}
+/** How many quick swings one attack request may carry in the four worlds. */
+export const chainMost=5
 const route='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_hunt_preview_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 export function huntCommand(b){
- return fields(b,'op')&&['read','redeem'].includes(b.op)||fields(b,'op','region','slot','generation','sequence')&&b.op==='attack'&&
+ return fields(b,'op')&&['read','redeem'].includes(b.op)||(fields(b,'op','region','slot','generation','sequence')||fields(b,'op','region','slot','generation','sequence','hits')&&safe(b.hits)&&b.hits>0&&b.hits<=chainMost)&&b.op==='attack'&&
   typeof b.region==='string'&&safe(b.slot)&&safe(b.generation)&&safe(b.sequence)&&b.sequence>0&&catalog.has(b.region+'/'+b.slot)
 }
 export async function huntRpc(key,player,command,request=fetch){
@@ -41,7 +43,7 @@ const view=(r,record)=>({now:r.now,revision:r.revision,availableAt:r.availableAt
 const response=(status,data)=>({status,data})
 export async function huntTransaction(key,player,command,rpc=huntRpc){
  if(!huntPreviewEnabled())return response(503)
- if(!Number.isInteger(player)||player<0||player>3||!huntCommand(command))return response(400)
+ if(!Number.isInteger(player)||player<0||player>3||!huntCommand(command)||'hits' in command)return response(400)
  const read=async()=>{const r=await rpc(key,player,{op:'read'});if(!validRow(r))throw Error('Invalid hunt snapshot');return r}
  for(let attempt=0;attempt<5;attempt++){
   const row=await read(),slot=player%2,data=unpack(slot,{state:row.profile_state,revision:row.profile_revision})

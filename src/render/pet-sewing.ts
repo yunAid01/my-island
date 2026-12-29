@@ -4,6 +4,7 @@ import {sewn,yarn} from './player-clothes.ts'
 import {seasonCoat,seasonHat} from './season-cuts.ts'
 import {bead,cord,deeper,leafBlade,mix,motif,paler,petal,petSized,stamp,thread} from './season-motifs.ts'
 import {petForms} from './pet-forms.ts'
+import {petTeamCuts} from './pet-team-cuts.ts'
 import {petHeadFit} from './pet-head-fit.ts'
 import {group,shape} from './toys.ts'
 import type {DressId} from '../world/pet-looks.ts'
@@ -31,8 +32,9 @@ const butterfly=(p:T.Group,o:PetOutfit)=>{for(const [a,len,wide,c,d] of [[.75,.9
 const flap=(slow:number,open:number,reach:number)=>(m:T.Object3D,t:number,side:number)=>{m.rotation.y=side*(open+reach*sin(t*slow));m.rotation.z=side*.06*sin(t*slow-.7)}
 const wings=(build:Moving['build'],slow:number,open:number,reach:number):Moving[]=>[-1,1].map(side=>({at:'coat',build,x:side*.12,y:.66,z:-.42,side,beat:flap(slow,open,reach)}))
 const ring=(r:number,wide:number)=>new T.TorusGeometry(r,wide,8,30)
-type Special={hat?:(p:T.Group,o:PetOutfit)=>void,coat?:(p:T.Group,o:PetOutfit)=>void,plain?:boolean,moving?:readonly Moving[]}
+type Special={hat?:(p:T.Group,o:PetOutfit)=>void,coat?:(p:T.Group,o:PetOutfit)=>void,plain?:boolean,own?:boolean,sleeve?:(p:T.Group,o:PetOutfit)=>void,moving?:readonly Moving[]}
 const special:Record<string,Special>={
+ ...petTeamCuts,
  sharkbite:{hat(p,o){const fin=group(p,0,.72,-.08);fin.rotation.x=-.5;shape(fin,leafBlade(),deeper(o.color,.06),0,0,0,.09,.5,.8);for(let i=-3;i<=3;i++)stamp(group(p,.83*sin(i*.2),.25,.83*.9*cos(i*.2)-.01),'triangle',o.trim,0,0,0,.075,-.085,.1)}},
  princess:{
   // Three layers of drawn-up tulle with a rose at every gather.
@@ -85,8 +87,8 @@ function pattern(n:number){
   const o=petClothes[n]!,extra=special[o.id]
   p=petSized(()=>({
    hat:sewn(g=>{if(!extra?.plain)seasonHat(g,o);extra?.hat?.(g,o)}),
-   coat:sewn(g=>{seasonCoat(g,o);extra?.coat?.(g,o)}),
-   ...(bare.has(o.coat.split(' ')[0]!)?{}:{sleeve:sewn(g=>{shape(g,petForms.sleeve,o.color,0,-.092,0,1.15,.9,1.17);const cuff=new T.TorusGeometry(.083,.027,8,20);shape(g,cuff,o.trim,0,-.18,.004).rotation.x=PI/2})}),
+   coat:sewn(g=>{if(!extra?.own)seasonCoat(g,o);extra?.coat?.(g,o)}),
+   ...(bare.has(o.coat.split(' ')[0]!)?{}:{sleeve:sewn(g=>{if(extra?.sleeve)return extra.sleeve(g,o);shape(g,petForms.sleeve,o.color,0,-.092,0,1.15,.9,1.17);const cuff=new T.TorusGeometry(.083,.027,8,20);shape(g,cuff,o.trim,0,-.18,.004).rotation.x=PI/2})}),
    moving:(extra?.moving??[]).map(plan=>({plan,geometry:sewn(g=>plan.build(g,o))})),wearers:0
   }))
  }

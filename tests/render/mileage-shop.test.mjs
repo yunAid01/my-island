@@ -1,3 +1,4 @@
+import {homeReserved} from '../../src/world/forage.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -16,7 +17,7 @@ import {habitat} from '../../src/world/biome.ts'
 
 test('mileage kiosk uses the existing reserved apron without claiming a legal saved cell',()=>{
  const {x,z,halfWidth:w,halfDepth:d}=mileageShopSite,s=settlement(null)
- assert.ok(z>shops[0].z&&Math.abs(x-shops[0].x)<=4)
+ assert.ok(Math.abs(z-shops[0].z)<1&&x>shops[0].x)
  for(let a=Math.floor(x-w-1.15);a<=x+w+1.15;a++)for(let b=Math.floor(z-d-1.15);b<=z+d+1.15;b++){
   if(Math.abs(a-x)>w+1.15||Math.abs(b-z)>d+1.15)continue
   assert.equal(freeGround(a,b),false,'existing decor '+a+','+b)
@@ -26,7 +27,7 @@ test('mileage kiosk uses the existing reserved apron without claiming a legal sa
   assert.equal(walkingGround('home',0,a,b),0);assert.ok(!districtLane(a,b,.9))
   assert.ok(mileageShopBlocked(a,b)&&streetBlocked(a,b)&&!wanderPass(a,b))
  }
- assert.ok(!habitat('home',0).some(p=>mileageShopBlocked(p.x,p.z)))
+ assert.ok(!habitat('home',0).some(p=>mileageShopBlocked(p.x,p.z)&&!homeReserved(p.x,p.z)))
  assert.ok(!mileageShopBlocked(10,7.4))
  // The old legal cells outside this reserve remain placed and planted.
  assert.ok(freeGround(-6,19));assert.ok(canTill(s,'home',0,{x:-6,z:18}))

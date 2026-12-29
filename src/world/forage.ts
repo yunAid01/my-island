@@ -1,3 +1,4 @@
+import {mileageShopApron} from './mileage-shop.ts'
 import {habitatPlacement,habitatAnchor} from './placement.ts'
 import {districtLane} from './harbor-district.ts'
 import {nearStage} from './concert.ts'
@@ -38,7 +39,7 @@ export const homeFind=(slot:number)=>published.has(slot)
 
 // Keep planted scenery and interactive targets on the same footprint.
 export function homeReserved(x:number,z:number){
- return wideReserved(x,z)||districtLane(x,z)||nearStage(x,z)||fishingStoreReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
+ return wideReserved(x,z)||districtLane(x,z)||nearStage(x,z)||fishingStoreReserved(x,z)||stationReserved(x,z)||marketReserved(x,z,.25)||storeBlocked(x,z,.7)||mileageShopApron(x,z)||nurseryReserved(x,z,.55)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z)||garageReserved(x,z)||bottaReserved(x,z)
 }
 export function forageSites(){
  const sites:Site[]=[]

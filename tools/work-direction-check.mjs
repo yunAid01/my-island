@@ -67,7 +67,7 @@ try{
  const [tx,tz]=trees[0].map(v=>v*span)
  const tree=[tx+2.04,tz,-Math.PI/2]
  await place(tree)
- await page.click('#tools');await page.click('#studio [data-job=tab1]');await page.locator('#studio [data-job^=chop]').click()
+ await page.click('#tools');await page.click('#studio [data-job=tab1]');await page.locator('#studio [data-job=away-chop]').click()
  await page.waitForFunction(()=>window.review.pose().working)
  const wood=await pose()
  assert.ok(Math.hypot(wood.x-tree[0],wood.z-tree[1])<.13)

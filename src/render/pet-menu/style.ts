@@ -21,9 +21,9 @@ export const style=`
 #petMenu .friends{display:flex;gap:5px}
 #petMenu .friends button{flex:1;min-width:0;min-height:40px;padding:3px 2px;border-radius:12px;background:#f8e6da;box-shadow:0 2px 0 #e3c8b6;font-size:12px;letter-spacing:-.06em;line-height:1.15}
 #petMenu .friends button[aria-pressed=true],#petMenu nav button[aria-pressed=true]{background:#c04a72;color:#fff;box-shadow:0 2px 0 #87294a}
-#petMenu .goods{display:flex;flex-direction:column;gap:9px;min-height:0}
-#petMenu nav{display:flex;gap:5px}
-#petMenu nav button{flex:1;min-width:0;min-height:40px;padding:3px;border-radius:12px;background:#f8e6da;color:#7a5447;box-shadow:0 2px 0 #e3c8b6;font-size:14px;white-space:nowrap}
+#petMenu .goods{display:flex;min-width:0;flex-direction:column;gap:9px;min-height:0}
+#petMenu nav{display:flex;flex-wrap:wrap;gap:5px}
+#petMenu nav button{flex:1 0 auto;min-width:0;min-height:40px;padding:3px;border-radius:12px;background:#f8e6da;color:#7a5447;box-shadow:0 2px 0 #e3c8b6;font-size:14px;white-space:nowrap}
 #petMenu .shelf{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:9px;align-content:start;padding:3px 5px 6px 3px;scrollbar-width:thin;scrollbar-color:#e3b9b9 transparent}
 #petMenu .shelf button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 8px;border-radius:14px;background:#fffdf8;box-shadow:inset 0 0 0 2px #f4ddcf,0 3px 0 #e6cbbb;font-size:13.5px;letter-spacing:-.05em;line-height:1.2}
 /* Sets already bought step back, so new ones stand out. */
@@ -49,6 +49,7 @@ export const style=`
  #petMenu[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 29dvh minmax(0,1fr) auto;gap:8px}
  #petMenu h2{font-size:17px}
  #petMenu .purse{font-size:13px;padding-right:8px}
+ #petMenu nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
  #petMenu nav button{font-size:13px}
  #petMenu .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  #petMenu .shelf canvas,#petMenu .shelf i{max-width:82px}

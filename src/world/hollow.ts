@@ -1,4 +1,5 @@
 import type {Region} from './terrain.ts'
+import {quick} from './combat/beat.ts'
 
 export const roster={
  lava:['숯불도깨비','용암날개','잿불 대장'],
@@ -11,7 +12,8 @@ export const roster={
  squirrel:['밤송이뿔','단풍날개','도토리 대장']
 } as const
 const endurance=[6,8,14],period=[2.05,1.83,1.61]
-export const contact=.255, recovery=.78, evade=.55
+// The blow answers as fast as on the islands outside; the pause between blows keeps a duel as hard as it was.
+export const contact=quick, recovery=.78, evade=.55
 export type Blade='sword'|'spear'
 
 // Session-local. Only the owner of the inventory may grant a clear reward.

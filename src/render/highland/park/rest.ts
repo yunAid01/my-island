@@ -2,16 +2,20 @@ import * as T from 'three'
 import {seatFloor,swingAngle,swingFeet,type ParkSeat} from '../../../world/homestead/park-seats.ts'
 import {restSeatAt,restSeats} from '../../../world/homestead/rest-seats.ts'
 import {fireSite} from '../../../world/homestead/campfire.ts'
+import {settle} from '../../../world/homestead/sea-bench.ts'
 import type {Actor} from '../rest.ts'
+import {seaBenchView} from '../sea-bench-view.ts'
+import type {Pet} from '../../island-wide/passengers.ts'
 
 type Spot={x:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
 const upright=new T.Quaternion()
 // Sitting down in the hill park and round the plaza's campfire. Swings answer to whoever is on them.
-export function parkRest(friends:()=>readonly Spot[],swings:()=>readonly T.Object3D[]){
+export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>readonly T.Object3D[]){
  let seat:ParkSeat|undefined,leaving:ParkSeat|undefined,last=0,began=0,mix=0
  const eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion()
- const reach=[.02,.02]
+ const reach=[.02,.02],bench=seaBenchView(home)
+ let seats:(ParkSeat|undefined)[]=[]
  const stand=()=>{leaving=seat;seat=undefined}
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
   const angle=s.swing===undefined?0:swingAngle(seconds,s.swing,reach[s.swing]!),feet=swingFeet(angle),p=actor.root.position
@@ -23,15 +27,15 @@ export function parkRest(friends:()=>readonly Spot[],swings:()=>readonly T.Objec
   nearby(x:number,z:number,before:()=>void){
    if(seat)return {label:seat.swing===undefined?'일어나기':'그네에서 내리기',run:stand}
    const taken=(s:ParkSeat)=>friends().some(p=>restSeatAt(p.x,p.z)===s)
-   const near=restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<1.45&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
-   return near&&{label:near.swing!==undefined?'그네 타기':near.fire?'불가에 앉기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
+   const near=restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<(o.s.sea?1.9:1.45)&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
+   return near&&{label:near.swing!==undefined?'그네 타기':near.sea?'앉아서 바다 보기':near.fire?'불가에 앉기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
   },
   carry({players,active,free,seconds,t}:Trip){
    const dt=Math.min(.1,Math.max(0,t-last));last=t
    const me=players[active]!
    if(seat&&!free)seat=undefined
    if(leaving){const s=leaving;leaving=undefined;if(free){me.root.position.set(s.x+Math.sin(s.yaw)*.95,s.y===undefined?seatFloor:0,s.z+Math.cos(s.yaw)*.95);me.root.rotation.set(0,s.yaw,0)}}
-   const seats=players.map((a,i)=>{
+   seats=players.map((a,i)=>{
     if(i===active)return seat
     const p=a.root.position,found=restSeatAt(p.x,p.z)
     return a.root.visible&&found&&Math.abs(p.y-(found.y??seatFloor))<.8?found:undefined
@@ -39,10 +43,14 @@ export function parkRest(friends:()=>readonly Spot[],swings:()=>readonly T.Objec
    for(const i of [0,1]){const goal=seats.some(s=>s?.swing===i)?.42:.02;reach[i]=reach[i]!+(goal-reach[i]!)*Math.min(1,dt*.7)}
    seats.forEach((s,i)=>{if(s)place(players[i]!,s,seconds,t)})
    swings().forEach((g,i)=>{g.rotation.x=swingAngle(seconds,i,reach[i]!)})
-   mix=seat?.fire?T.MathUtils.smoothstep(t-began,0,1.3):0
+   mix=seat?.fire?T.MathUtils.smoothstep(t-began,0,1.3):seat?.sea?settle(t-began):0
+   bench.tick(t,seat?.sea?mix:0)
   },
+  // Pets of whoever rests on the sea bench climb up beside them.
+  pets:(teams:readonly {pets:readonly Pet[]}[],t:number,dt:number,away:(root:Pet['root'])=>boolean)=>bench.pets(seats,teams,t,dt,away),
   // Over the shoulder and into the flames; the plaza's tall tree stays behind.
   frame(lens:T.Camera){
+   if(seat?.sea){bench.frame(lens,seat,mix);return}
    if(!seat?.fire||!(lens instanceof T.PerspectiveCamera))return
    const a=Math.sin(seat.yaw),b=Math.cos(seat.yaw),tall=lens.aspect<1,far=tall?6.4:4.8,side=tall?1.9:3.7
    eye.set(seat.x-a*far-b*side,tall?4.8:3.7,seat.z-b*far+a*side);aim.set(fireSite.x,.95,fireSite.z);turn.copy(lens.quaternion)
