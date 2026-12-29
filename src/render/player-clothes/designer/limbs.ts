@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 import {tailored} from '../../tailoring.ts'
+import {sewTrousers} from './trousers.ts'
 import {sewSleeve,hasSleeve} from './sleeves.ts'
 const skin=0xffe4bd
 const lower=(o:DesignerOutfit)=>o.designer==='peach'||o.designer==='flower'||o.designer==='lemon'?skin:o.lower
@@ -35,6 +36,7 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
  for(const {mesh,copy,original,x,z,kind,visible,map,vertexColors} of fit.parts){
   // Its own sleeve hangs from the arm that moves, standing or seated.
   if(kind==='ride'){sewSleeve(mesh,o,mesh.userData.side as number,'ride');continue}
+  if(kind==='thigh'||kind==='calf'){const ride=mesh.userData.side as number|undefined;sewTrousers(mesh,o,kind,ride??Math.sign(mesh.parent!.position.x),!!ride)}
   if(kind==='sleeve'){
    sewSleeve(mesh,o,Math.sign(mesh.parent!.position.x),'arm');original.userData.outfit=o
    // Bare upper arm uses the same animated colour/socket, without a knit
@@ -67,8 +69,8 @@ export function designerStand(o:DesignerOutfit){
   if(o.designer==='flower'||o.designer==='jersey')sleeve.material=bareArm
   sewSleeve(sleeve,o,s,'stand')
   if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
-  tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289)
-  tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265)
+  sewTrousers(tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289),o,'thigh',s)
+  sewTrousers(tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265),o,'calf',s)
  }
  p.name='designer-display-limbs';return p
 }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Quaternion} from 'three'
 import {clothes,wardrobe,chooseHat,changeClothes,validWardrobe} from '../../src/world/player-clothes.ts'
-import {designerClothes} from '../../src/world/designer-clothes.ts'
+import {designerClothes,laterDesigner} from '../../src/world/designer-clothes.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {validProfile} from '../../server/profile-state.js'
 import {lemonLap} from '../../src/render/player-clothes/designer/second-drop.ts'
@@ -15,9 +15,9 @@ import {dressPlayer,outfitSample,outfitOnStand} from '../../src/render/player-cl
 import {rackItems,rackNames} from '../../src/render/tailor-parts.ts'
 import {outfit} from '../../src/render/outfit.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
-const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129]
-test('eleven designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119,130),designerClothes)
+const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154],kits=[125,126,128,154]
+test('designer outfits append exactly in original order and preserve old saves/economy',()=>{
+ assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180]])
  assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit','kd_t1_white','kd_t1_black','kd_lemon','kd_track','kd_wave'])
  assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340,180,180,340,280,260])
  assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop])
@@ -103,9 +103,10 @@ test('full skirts share an independent lap cut, keep base stance on standing, an
  }
 })
 
-test('second drop: own sleeves follow standing, seated and snacking arms; tops keep the trousers; the dress swaps them',()=>{
+test('second drop: own sleeves follow standing, seated and snacking arms; the knit keeps the trousers, the dress swaps them and T1 kits bring their own',()=>{
  const scene=new Scene(),a=friend(scene,false),root=a.root
  const shown=()=>root.getObjectsByProperty('name','designer-sleeve').filter(m=>{for(let o=m;o;o=o.parent)if(!o.visible)return false;return true})
+ const own=()=>root.getObjectsByProperty('name','designer-trousers').filter(m=>{for(let o=m;o;o=o.parent)if(!o.visible)return false;return true})
  const legs=()=>root.getObjectsByProperty('name','stride-thigh').map(m=>m.material)
  a.animate(1,0,false);const pants=legs()
  for(const i of drop){
@@ -126,14 +127,17 @@ test('second drop: own sleeves follow standing, seated and snacking arms; tops k
    for(let k=0;k<2;k++){a.animate(1,0,false);a.play('chair',1,9,-1)}
    coat.geometry.computeBoundingBox();assert.ok(coat.geometry.boundingBox.min.y>.285,'chair drape stays above the seat')
    a.play('',1,9,-1);for(let k=0;k<2;k++)a.animate(1,0,false);assert.equal(coat.geometry,standing)
-  }else assert.deepEqual(legs(),pants)
-  a.ridePose(2,new Quaternion());assert.equal(shown().length,2)
+  }else if(kits.includes(i))assert.ok(legs().every((m,j)=>m!==pants[j]&&m.color.getHex()===0x252328))
+  else assert.deepEqual(legs(),pants)
+  assert.equal(own().length,kits.includes(i)?4:0)
+  a.ridePose(2,new Quaternion());assert.equal(shown().length,2);assert.equal(own().length,kits.includes(i)?4:0)
+  for(const m of own())assert.ok(m.geometry.getAttribute('position').array.every(Number.isFinite))
   root.updateMatrixWorld(true)
   for(const m of shown())assert.ok(Math.abs(m.matrixWorld.determinant())>1e-5,'seated sleeve has volume')
   a.animate(1,0,false);a.snack({kind:'tea',age:1.7});assert.equal(shown().length,2);a.snack()
  }
  dressPlayer(root,119);a.animate(1,0,false);assert.equal(shown().length,0)
- dressPlayer(root,0);a.animate(1,0,false);assert.equal(shown().length,0);assert.deepEqual(legs(),pants)
+ dressPlayer(root,0);a.animate(1,0,false);assert.equal(shown().length,0);assert.equal(own().length,0);assert.deepEqual(legs(),pants)
 })
 test('second drop: finite, light cuts inside the coat envelope',()=>{
  for(const i of drop){
