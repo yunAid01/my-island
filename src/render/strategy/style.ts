@@ -5,7 +5,7 @@ const at='#strategyRoom'
 // The same cream paper and the same table as the card room.
 export const strategyStyle=tableRoomCss('strategyRoom')+lobbyStyle.replaceAll('#onlineCardRoom',at)+`
 ${at} .st-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 3px 5px;max-width:460px}
-${at} .st-tiles button{padding:8px 8px 12px;border-radius:16px;background:#ffe9c6;box-shadow:0 4px #e0b57f;font:800 18px/1.2 var(--island-font);transition:transform .15s}
+${at} .st-tiles button{padding:8px 8px 12px;border-radius:14px;background:#ffe9c6;box-shadow:0 4px #e0b57f;font:800 18px/1.2 var(--island-font);transition:transform .15s}
 ${at} .st-tiles button+button{background:#e9deff;box-shadow:0 4px #b7a5da}
 ${at} .st-tiles svg{display:block;height:92px;margin:0 auto 6px}
 ${at} .st-tiles [aria-pressed=true]{transform:translateY(-3px);outline:3px solid #5fae4b;background:#eaf8d9!important;box-shadow:0 5px #5fae4b!important}

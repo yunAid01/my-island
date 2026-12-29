@@ -2,7 +2,7 @@ import type {Pose} from '../../world/pair.ts'
 import {lookOf} from '../../world/hair.ts'
 import {inCheck,rulesOf} from '../../world/strategy/match.ts'
 import {strategySession} from '../../world/strategy/session.ts'
-import {extra,from,move,passing,to,type Side} from '../../world/strategy/types.ts'
+import {extra,from,passing,to,type Side} from '../../world/strategy/types.ts'
 import {finale,placeName,sideName,standing,told} from '../../world/strategy/words.ts'
 import {tableFrame,type RoomFrame} from '../cards/rooms/card-room-style.ts'
 import {worldNames} from '../island-storage.ts'
@@ -132,7 +132,7 @@ export function strategyRoom(role:number|null,now=Date.now){
   if(next===stamp)return
   stamp=next
   if(m)return table()
-  if(stage)rise(),stamp=next
+  if(stage){rise();stamp=next}
   status.textContent=v.notice;lobby.render(v)
  }
  function close(){session.leave();rise();dialog.close()}
