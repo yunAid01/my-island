@@ -11,7 +11,7 @@ import {hillSides,hillWay,stationRoads,stations} from './station-bay.ts'
 export type Road={line:readonly Spot[],rise:readonly number[],length:number,gate:number,bridge:number,side:1|-1,far:1|-1,pace:readonly number[]}
 const near=(line:readonly Spot[],[x,z]:Spot)=>line.reduce((best,p,i)=>Math.hypot(p[0]-x,p[1]-z)<Math.hypot(line[best]![0]-x,line[best]![1]-z)?i:best,0)
 // No faster round a bend than the passengers like, and brakes on well before it.
-function bends(line:readonly Spot[]){
+export function bends(line:readonly Spot[]){
  const limit=line.map((_,k)=>{
   const [a,b,c]=[line[Math.max(0,k-3)]!,line[k]!,line[Math.min(line.length-1,k+3)]!],turn=Math.atan2(c[0]-b[0],c[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1])
   return k<3||k>line.length-4?99:Math.sqrt(4*3/Math.max(1e-3,Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))))
