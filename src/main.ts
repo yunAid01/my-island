@@ -536,7 +536,7 @@ function frame(){
  const id=tour.trip.where()
  const attack=id==='home'?-1:jobs.attack(t),equipped=tools[active]!
  const strike=attack>=0&&isWeapon(equipped)?equipped:undefined
- const effect=phenomenon(id,worldTime,me.position.x,me.position.z)
+ const effect=jobs.sway(phenomenon(id,worldTime,me.position.x,me.position.z))
  if(!sailing&&!tour.visible())angler.tick(t)
  if(id==='home'&&t>=fishMarketNext){fishMarketNext=t+.5;fishMarket.tick(angler.heldFish())}
  if(sailing||tour.visible()||walks.busy()){

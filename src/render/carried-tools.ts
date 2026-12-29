@@ -8,7 +8,8 @@ import {readGear,starterGear,type Gear} from '../world/fishing-gear.ts'
 import * as T from 'three'
 import {group,shape} from './toys.ts'
 import {handTools} from './labor.ts'
-import type {Tool} from '../world/equipment.ts'
+import {isWeapon,type Tool} from '../world/equipment.ts'
+import {fight} from './combat/load.ts'
 
 const pipe=new T.CylinderGeometry(1,1,1,10)
 // The rod in your hand is the one you equipped: its handle, reel, line, float
@@ -66,6 +67,7 @@ export function carriedTools(right:T.Group){
   if(tool==='rod'||tool==='net')kit.equip(gear)
   const id=fits(relic,tool)?relic:undefined
   if(grip.userData.tool!==tool||grip.userData.relic!==id){
+   if(isWeapon(tool))fight()
    grip.userData.relic=id
    if(id&&!rare.has(id)){
     const blade=rareModel(id)

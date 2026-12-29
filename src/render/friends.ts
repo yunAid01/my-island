@@ -5,7 +5,7 @@ import {snackMotion} from './snack-motion.ts'
 import type {Snack} from '../world/snack.ts'
 import type {FishingPose} from '../world/pair.ts'
 import {castAction} from './cast-action.ts'
-import {weaponMotion} from './weapon-motion.ts'
+import {fight} from './combat/load.ts';import {impact} from './combat/impact.ts'
 import {playerCycle} from '../world/stride.ts'
 import {strideLeg} from './stride-rig.ts'
 import type {Tool} from '../world/equipment.ts'
@@ -107,9 +107,9 @@ export function friend(scene:T.Scene,park:boolean){
   })
  })
  plushCharacter(root)
- return {root,snack(snack?:Snack){
+ return {root,limbs,snack(snack?:Snack){
   if(!snack){tasting?.hide();return}
-  held.hide()
+  held.hide();impact.eat?.(root)
   arms.forEach(arm=>arm.visible=false)
   tasting??=snackMotion(body,head,sleeves)
   tasting.pose(snack)
@@ -122,8 +122,7 @@ export function friend(scene:T.Scene,park:boolean){
   work(action,t,crop)
  },strike(tool:'sword'|'spear',age:number){
   if(age<0||age>=.78||!held.grip.visible||held.grip.userData.tool!==tool)return
-  weaponMotion(body,head,arms,legs,held.grip,tool,age)
-  limbs.forEach(l=>l.step(0,0,0))
+  fight()?.strikeFrame(root,{body,head,arms,legs,limbs,grip:held.grip},tool,age)
  },cast(packet?:FishingPose,elapsed=0){
   casting=!!packet
   if(!packet)return
@@ -219,6 +218,6 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.196:.255)+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear);fitArms(!tool,tapered)
+  held.update(tool,t,swing,relic,gear);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
  }}
 }
