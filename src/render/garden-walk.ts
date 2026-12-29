@@ -69,7 +69,7 @@ export function gardenWalk(scene:T.Scene){
   obj.updateMatrix()
   list.push({matrix:obj.matrix.clone(),color:c})
  }
- const cream=0xffe6b8,clay=0xd18d5e,terra=0xb56747
+ const cream=0xffe6b8,clay=0xd18d5e
  const curb=(p:T.Vector2,yaw:number,w:number,d=.188,h=.083,y=0)=>{
   const c=limestone[stones.length%limestone.length]!
   place(stones,c,p,yaw,w,h,d,y-.008)
