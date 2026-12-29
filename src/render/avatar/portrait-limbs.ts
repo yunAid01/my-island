@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bareArm} from '../soft-body.ts'
 import {taeSandal,taeShorts,taeSkin} from '../residents/club/taeyoung.ts'
 import {sister} from '../../world/residents/sister/day.ts'
 import {jinjuShoe} from '../residents/sister/shoes.ts'
@@ -66,7 +67,7 @@ export function portraitLimbs(root:T.Object3D,key?:string){
  for(const {cuff,arm,knit} of state.sleeves){
   const bare=style==='beomjin'
   cuff.visible=!style
-  arm.material=bare?summerSkin:knit
+  arm.material=bare?summerSkin:knit;bareArm(arm,bare)
  }
  for(const m of state.mounts){
   if(state.active)m.shoes.get(state.active)!.visible=false

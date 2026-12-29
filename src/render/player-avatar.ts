@@ -9,6 +9,7 @@ import {batch,box} from './toys.ts'
 import {readLook} from '../world/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
 import {tailored} from './tailoring.ts'
+import {softClothes} from './soft-body.ts'
 import {releaseHatLayers,syncHatLayers} from './avatar/hat-layers.ts'
 import {seoyoungCrown,seoyoungDress} from './residents/visual/seoyoung.ts'
 import {fitHomeBody,fitPortrait} from './residents/visual/home-proportions.ts'
@@ -47,7 +48,7 @@ function model(key:FriendAvatar){
  tailored(shirt,'brim',dress?0xe44519:0xffedc0,0,dress?.483:.361,0,.903,.09,.696)
  box(shirt,0xfff9d8,0,.656,.319,.244,.399,.059)
  for(const side of [-1,1])box(shirt,dress?0x86be9b:0x49322a,.13*side,.734,.363,.139,.27,.06).rotation.z=-side*.52
- batch(shirt)
+ softClothes(...shirt.children);batch(shirt)
  }
  return {head,shirt,key,color:spec.top,pose(t:number,wave:boolean,lag:number){
   face.material=wave?speech:t%4.15<.124?blink:open

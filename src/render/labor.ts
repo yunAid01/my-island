@@ -16,8 +16,8 @@ const smooth=T.MathUtils.smoothstep
 import {mitten,pose} from './labor-pose.ts'
 function launches(){
  const body=new T.Group(),right=new T.Group(),left=new T.Group(),anchor=new T.Group()
- right.position.set(-.377,.81,0)
- left.position.set(.377,.81,0)
+ right.position.set(-.377,.795,0)
+ left.position.set(.377,.795,0)
  function start(action:string,t:number,x:number,y:number,z:number){
   pose(action,t,body,right,left,anchor)
   return new T.Vector3(x,y,z).applyMatrix4(anchor.matrix)
