@@ -9,9 +9,9 @@ import {ids} from '../src/world/terrain.ts'
 // Check the actual walk targets in both map scales, including the exchange
 // and all five coastal stations. Only the historical fixture has 15 places.
 const destinations=[
- 'market','florist','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
+ 'market','florist','works','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
  'waterpark','hillPark','stage','barbecue','mine','aquarium','garden','insectarium','botta','fir',
- 'station','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
+ 'station','frontPort','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
 ]
 const checkDestinations=async map=>assert.deepEqual(
  await map.locator('[data-walk]').evaluateAll(nodes=>nodes.map(b=>b.dataset.walk)),destinations)
