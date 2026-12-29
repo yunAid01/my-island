@@ -1,3 +1,4 @@
+import {turnCueCss} from '../../turn-cue.ts'
 // While a round is on, the whole dialog is the table and the controls float on
 // it. Shared by every card room so they look and behave alike.
 export const tableRoomCss=(id:string)=>`
@@ -33,8 +34,10 @@ export const tableRoomCss=(id:string)=>`
 #${id} :is(.tr-hold,.tr-acts){display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
 @media(max-height:460px){#${id} .tr-acts{width:140px;gap:7px}#${id} .tr-bottom button:not(.tr-round),#${id} .tr-bottom select{min-height:44px;font-size:14px}}
 @media(max-width:560px){#${id} button.tr-round{width:46px;height:46px;min-height:46px;font-size:12px}#${id} .tr-say{font-size:13.5px;padding:7px 12px 8px;max-width:calc(100vw - 150px)}#${id} .tr-say small{font-size:11.5px}#${id} .tr-bottom{gap:7px;padding:0 8px}#${id} .tr-bottom button:not(.tr-round),#${id} .tr-bottom select{font-size:14.5px;padding:8px 14px;min-height:46px}}
+${turnCueCss('#'+id)}
+#${id} [data-over=true]>.turn-cue[data-mine=false]{top:86%}
 `
-export type RoomFrame={stage:HTMLElement,say(text:string,note:string,mine:boolean):void,actions:HTMLElement,extra:HTMLElement,insets():{top:number,bottom:number,side:number},ask(title:string,text:string|HTMLElement,choices:[string,()=>void,string?][]):void,remove():void}
+export type RoomFrame={stage:HTMLElement,say(text:string,note:string,mine:boolean):void,root:HTMLElement,actions:HTMLElement,extra:HTMLElement,insets():{top:number,bottom:number,side:number},ask(title:string,text:string|HTMLElement,choices:[string,()=>void,string?][]):void,remove():void}
 export function tableFrame(dialog:HTMLElement,o:{rules:()=>[string,string|HTMLElement],exit:()=>void,mix:()=>void,sort:()=>void}):RoomFrame{
  const root=document.createElement('div');root.className='tr-room'
  root.innerHTML='<div class="tr-stage"></div><div class="tr-top"><button type="button" class="tr-round" data-tr="exit">나가기</button><div class="tr-say" role="status"></div><button type="button" class="tr-round" data-tr="rules">규칙</button></div>'+
@@ -54,7 +57,7 @@ export function tableFrame(dialog:HTMLElement,o:{rules:()=>[string,string|HTMLEl
  get('[data-tr=rules]').onclick=()=>{const [name,text]=o.rules();ask(name,text,[['알겠어요',()=>{}]])}
  dialog.classList.add('at-table')
  return {stage:get('.tr-stage'),actions:get('.tr-acts'),extra:get('.tr-quietly'),ask,
-  say(text,note,mine){const small=document.createElement('small');small.textContent=note;talk.replaceChildren(text,...(note?[small]:[]));talk.dataset.mine=String(mine)},
+  root,say(text,note,mine){const small=document.createElement('small');small.textContent=note;talk.replaceChildren(text,...(note?[small]:[]));talk.dataset.mine=String(mine)},
   insets(){
    const b=get('.tr-bottom').getBoundingClientRect(),t=get('.tr-top').getBoundingClientRect(),wide=innerWidth/innerHeight>=.95
    // Beside the hand on a wide screen, under it on a phone.

@@ -34,13 +34,16 @@ export function cardGeometry(deck:Deck,face?:string){
 // A soft light-green light around whatever may be played right now: bright at
 // the paper's edge, gone a finger's width further out.
 export const halo=new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,depthWrite:false})
-export const haloShape=(()=>{
- const rings=[[-.03,.0],[.012,1],[.034,.92],[.115,0]] as const,position:number[]=[],color:number[]=[],index:number[]=[],loops=rings.map(([d])=>rounded(cardSize.w+d*2,cardSize.h+d*2,.052+Math.max(0,d)).getPoints(5)),n=loops[0]!.length
- const tint=new T.Color(0xa6f58a)
+const ringShape=(hue:number,rings:readonly (readonly [number,number])[])=>{
+ const position:number[]=[],color:number[]=[],index:number[]=[],loops=rings.map(([d])=>rounded(cardSize.w+d*2,cardSize.h+d*2,.052+Math.max(0,d)).getPoints(5)),n=loops[0]!.length
+ const tint=new T.Color(hue)
  loops.forEach((loop,r)=>loop.forEach(p=>{position.push(p.x,p.y,0);color.push(tint.r,tint.g,tint.b,rings[r]![1])}))
  for(let r=0;r<rings.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n;index.push(a,a+n,b,b,a+n,b+n)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('color',new T.Float32BufferAttribute(color,4));g.setIndex(index);return g
-})()
+}
+export const haloShape=ringShape(0xa6f58a,[[-.03,0],[.012,1],[.034,.92],[.115,0]])
+// The top card of a pile: a firm red line that covers none of the print.
+export const crownShape=ringShape(0xe8382f,[[-.012,0],[-.004,1],[.034,1],[.05,0]])
 halo.side=T.DoubleSide
 // Cards that cannot be played now step back into the shade.
 const shades=new Map<Deck,T.MeshStandardMaterial>()

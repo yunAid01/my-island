@@ -1,6 +1,7 @@
 import {finish,jumps,type TableBoard,type TableGame,type TableView} from '../world/fair-table.ts'
 import {worldNames as mailNames} from './island-storage.ts'
 import {cardBack,dice,portrait,sticker} from './fair-toys.ts'
+import {fairTurn,fairTurnStyle} from './fair-turn.ts'
 import {raceSpot,raceSteps} from './fair-track.ts'
 
 export const games:Record<TableGame,string>={memory:'그림 짝맞추기',race:'주사위 경주',four:'네 줄 잇기',gems:'반짝 보석 공방',joker:'조커 피하기'}
@@ -152,11 +153,11 @@ function updateTrack(el:HTMLElement,v:TableView,b:TableBoard,prev:number[],anima
 }
 
 export function fairBoard(host:HTMLElement,game:TableGame,role:number|null){
- host.innerHTML='<div class="fa-score"></div><div class="fa-viewport"><div class="fa-peers" aria-hidden="true"></div><div class="fa-board fa-'+game+'">'+cells(game)+'</div>'+
+ host.innerHTML=fairTurnStyle+'<div class="fa-score"></div><div class="fa-viewport"><div class="fa-peers" aria-hidden="true"></div><div class="fa-board fa-'+game+'">'+cells(game)+'</div>'+
   '<div class="fa-hands" aria-hidden="true">'+glove+glove+'</div><div class="fa-draw" style="opacity:0"></div></div>'+
   '<div class="fa-foot"><output aria-live="polite"></output>'+(game==='race'?'<button class="fa-primary" data-roll></button>':'')+
   '<button class="fa-primary" data-again hidden></button></div>'
- let seq=-1,scores:number[]=[],won=false,chair=-1
+ let seq=-1,scores:number[]=[],won=false,chair=-1;const called=fairTurn(host,role,seatName)
  return (v:TableView)=>{
   const b=v.board!,done=!!b.wins.length
   const animate=seq>=0&&b.seq===seq+1&&!matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -168,8 +169,7 @@ export function fairBoard(host:HTMLElement,game:TableGame,role:number|null){
     .map(i=>'<span style="--seat:'+colors[i]+'">'+portrait(i)+'</span>').join('')
   }
   host.querySelector('.fa-score')!.innerHTML=seats(v)
-  host.querySelector('output')!.innerHTML=status(v,b)
-  if(game==='memory')updateCards(host,b,v.mine)
+  host.querySelector('output')!.innerHTML=status(v,b);if(game==='memory')updateCards(host,b,v.mine)
   else if(game==='race')updateTrack(host,v,b,scores,animate)
   else updateColumns(host,b,v.mine,animate)
   const again=host.querySelector<HTMLButtonElement>('[data-again]')!
@@ -186,6 +186,6 @@ export function fairBoard(host:HTMLElement,game:TableGame,role:number|null){
    host.append(stars)
    setTimeout(()=>stars.remove(),3300)
   }
-  won=done;seq=b.seq;scores=b.scores.slice()
+  called(v);won=done;seq=b.seq;scores=b.scores.slice()
  }
 }

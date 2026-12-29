@@ -4,7 +4,7 @@ import {cardPicture,cell,type Deck} from '../art/card-atlas.ts'
 // A little fan of the real cards of each game for its tile in the lobby.
 const fans:Record<OnlineMode,readonly [Deck,...string[]]>={
  one:['boksul','D7','H7','J14'],hula:['boksul','S5','S6','S7'],doubt:['boksul','','H11','S12'],poker:['boksul','D1','S13','C12'],blackjack:['boksul','H1','S11'],
- joker:['boksul','','','J0'],matgo:['hwatu','0','8','28'],gostop:['hwatu','40','44','4'],gems:['gem','3','13','8']}
+ joker:['boksul','','','J0'],matgo:['hwatu','0','8','28'],gostop:['hwatu','40','44','4'],gems:['gem2','43','71','86']}
 export function modeCover(mode:OnlineMode){
  const [deck,...faces]=fans[mode],c=document.createElement('canvas'),k=.62,w=cell.w*k,h=cell.h*k;c.width=260;c.height=190;c.setAttribute('aria-hidden','true')
  void Promise.all(faces.map(f=>cardPicture(deck,f||undefined))).then(cards=>{
