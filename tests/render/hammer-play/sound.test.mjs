@@ -22,7 +22,9 @@ test('a stutter while charging does not ring a finished stage again',()=>{
  const {ctx,tones}=speaker(),sound=hammerSound(()=>ctx),pops=()=>tones.filter(o=>o.type==='sine').length
  for(const [at,level] of [[0,.1],[.1,.4],[1,.41],[2,.42]]){tones[0]?.onended?.();ctx.currentTime=at;sound.whirl(0,level,0)}
  assert.equal(pops(),1,'one stage, one pop')
- for(const level of [.1,.4]){ctx.currentTime++;sound.whirl(0,level,0)}
+ for(const level of [.32,.35]){ctx.currentTime++;sound.whirl(0,level,0)}
+ assert.equal(pops(),1,'a late packet steps back over the edge of a stage')
+ for(const level of [.05,.4]){ctx.currentTime++;sound.whirl(0,level,0)}
  assert.equal(pops(),2,'a new charge starts over')
 })
 test('one flattening squeaks once and pops back once, at any frame rate; a late join stays quiet',()=>{

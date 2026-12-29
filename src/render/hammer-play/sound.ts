@@ -53,8 +53,9 @@ export function hammerSound(start=open){
   volume.gain.setTargetAtTime((.012+.016*level)*(.35+.65*pass)*loud,t,.03)
   volume.gain.setTargetAtTime(0,t+.12,.04)
   tone.stop(t+.4)
-  // A long frame may end the whirr early; the same stage must not ring again.
-  if(now<stage)stage=now
+  // Neither a long frame, which ends the whirr early, nor a friend's late packet,
+  // which steps back a little, may ring the same stage again. A new charge does.
+  if(level<.1||now<stage-1)stage=0
   if(now>stage){stage=now;glide(ctx,'sine',[[0,300+90*now],[.07,560+170*now],[.12,520+160*now]],.035*loud)}
  }
  return {
