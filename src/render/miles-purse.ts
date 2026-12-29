@@ -43,7 +43,7 @@ export function milesPurse(state:()=>{miles:number}){
  box.append(amount,unit,moved);game.append(box)
  let shown:number|undefined
  const tick=()=>{
-  const now=state().miles,park=document.body.classList.contains('park-playing')?document.getElementById('funfair'):null,host=park??game
+  const now=state().miles,park=document.body?.classList.contains('park-playing')?document.getElementById('funfair'):null,host=park??game
   if(box.parentNode!==host)host.append(box)
   if(now===shown||!Number.isFinite(now))return
   const change=milesChange(shown,now)
