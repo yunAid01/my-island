@@ -8,7 +8,6 @@ import {coast} from '../world/home.ts'
 import {longShoreGap} from '../world/homestead/long-shore.ts'
 import {quayReserved} from '../world/harbor-town/quay.ts'
 import * as T from 'three'
-import {highlandReserved} from '../world/homestead/highland.ts'
 import {height,type Region} from '../world/terrain.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {batch,group,oval,shape} from './toys.ts'
@@ -53,22 +52,10 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   lunarHalt(station)
   batch(root,true);return
  }
- const pine=(x:number,z:number,size:number)=>{
-  const g=at(x,z)
-  g.scale.setScalar(size)
-  shape(g,pillar,0x814332,0,.48,0,.14,1,.14)
-  for(let j=0;j<3;j++){
-   const w=.7-j*.13
-   shape(g,cone,[0x215947,0x277654,0x459354][j]!,0,1+j*.48,0,w,1.43,w)
-  }
- }
  if(id==='home'){
-  for(let i=0;i<22;i++){
-   const x=rnd()*16-8,z=-10-rnd()*2.8
-   // The terminal and the lighthouse keep their side of the hill open to the sea.
-   const open=x*span>8||highlandReserved(x*span,z*span,1)
-   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3){const size=.51+rnd()*.52;if(!open)pine(x,z,size)}
-  }
+  // Firs once stood on the hill here; its trees now live in world/timber. The
+  // draws stay, so every boulder below keeps its place.
+  for(let i=0;i<22;i++){const x=rnd()*16-8,z=-10-rnd()*2.8;if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3)rnd()}
   for(let i=0;i<52;i++){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9
    if(Math.sin(a)<-.39)continue
