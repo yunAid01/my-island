@@ -65,7 +65,7 @@ export function renderWorkshopPanel(input:PanelInput){
    const owner=online?(j?'개인 ':'공동 '):''
    return button('patch'+j,owner+name+(ripe?' ✓':''),patch===j)
   }).join('')
-  const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
+  const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 허수아비밭과 남쪽 들판에서도 키울 수 있어.':
    seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
   return (recovery?'<p><b>기존 풍차밭 정산</b> 새 네 명 공동 풍차밭과 별도 저장이에요. '+(recovery.draining?'기존 작물의 물주기·수확만 가능합니다.':'기존 작물은 그대로 보존됩니다.')+'</p>':'')+'<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+(scope==='unavailable'?'공동 풍차밭 서버 연결이 필요합니다. 연결되기 전에는 이곳을 따로 심거나 수확할 수 없어요. ':scope==='shared'?(sharedTeam==='world'?'같은 월드의 친구와 동기화되는 공동 밭이에요. ':sharedTeam==='guests'?'손님끼리 동기화되는 공동 밭이에요. ':'주인끼리 동기화되는 공동 밭이에요. '):online?'개인 저장 밭이며 친구와 동기화되지 않아요. ':'')+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
    plots.slice(first,first+bedsPerField).map((p,j)=>{

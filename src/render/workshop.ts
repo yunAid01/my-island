@@ -16,6 +16,7 @@ import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type T
 import {meadowView,expansionSeconds} from './farming/meadow.ts'
 import {meadows,eastOpen,expandFarm} from '../world/farming/meadow.ts'
 import {treeBlocks} from '../world/farming/orchard.ts'
+import {growingBlocked} from '../world/farming/growing-grounds.ts'
 import {treeControls} from './workshop/tree-controls.ts'
 import {orchardView,orchardDuration} from './farming/orchard-view.ts'
 import {constructionDuration,constructionMeter} from './construction.ts'
@@ -153,7 +154,7 @@ export function workshop(ctx:Host){
  }
  function approachWork(x:number,z:number,reach:number,arrive:()=>void){
   const actor=ctx.player(),target={x,z}
-  const stance=workStance(actor.position,target,reach)
+  const stance=workStance(actor.position,target,reach,ctx.onHome()?growingBlocked:undefined)
   const ready=()=>{
    if(actor!==ctx.player()||!atWorkReach(actor.position,target,reach)){
     ctx.notice('작업할 자리가 막혔어. 조금 옮겨서 다시 해 봐.');return
