@@ -1,6 +1,8 @@
 import {selectedWorld,seatNames} from '../island-storage.ts'
+import {memberWorld} from '../../world/house-lots.ts'
 import {districtLanes} from '../../world/harbor-district.ts'
 import {mainHomes} from '../../world/main-homes.ts'
+import {longLanes} from '../../world/homestead/long-shore.ts'
 import {homeRoads} from '../../world/homestead/roads.ts'
 import {railLoop} from '../../world/island-rail/route.ts'
 import {gardenLane} from '../../world/community.ts'
@@ -32,7 +34,8 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
     c.beginPath();c.moveTo(u-12,v-3);c.lineTo(u,v-13);c.lineTo(u+12,v-3);c.fill()
     c.fillRect(u-2.5,v+1,5,7)
     occupied.push({u,v,w:13,h:12})
-    label(selectedWorld()!=='kkuik'&&home.role<2?seatNames()[home.role]!:home.name,u,v-21)
+    const name=!memberWorld()&&selectedWorld()!=='kkuik'&&home.role<2?seatNames()[home.role]!:home.name
+    if(name)label(name,u,v-21)
   }
   if(town){
    path([[0,-10],[0,44]],'#ffe1a5',12)
@@ -52,7 +55,7 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
   label('과수원',x(town?-36:-62),z(0)-13)
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
-  for(const line of districtLanes)path(line,'#efd49d',town?5:3)
+  for(const line of [...districtLanes,...longLanes])path(line,'#efd49d',town?5:3)
   drawHillHamletMap(c,{x,z,scale},occupied,label,path)
   for(const field of fields){
    const a=x(field.x),b=z(field.z)

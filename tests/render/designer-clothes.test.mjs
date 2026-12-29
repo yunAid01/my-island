@@ -5,6 +5,8 @@ import {clothes,wardrobe,chooseHat,changeClothes,validWardrobe} from '../../src/
 import {designerClothes} from '../../src/world/designer-clothes.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {validProfile} from '../../server/profile-state.js'
+import {lemonLap} from '../../src/render/player-clothes/designer/second-drop.ts'
+import {clothRadius} from '../../src/render/player-clothes/designer/skirt.ts'
 import {friend} from '../../src/render/friends.ts'
 import {avatars} from '../../src/world/avatar.ts'
 import {drawnReady} from '../../src/render/avatar/arrive.ts'
@@ -13,15 +15,15 @@ import {dressPlayer,outfitSample,outfitOnStand} from '../../src/render/player-cl
 import {rackItems,rackNames} from '../../src/render/tailor-parts.ts'
 import {outfit} from '../../src/render/outfit.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
-const ids=[119,120,121,122,123,124]
-test('six designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119,125),designerClothes)
- assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit'])
- assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340])
- assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),ids)
+const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129]
+test('eleven designer outfits append exactly in original order and preserve old saves/economy',()=>{
+ assert.deepEqual(clothes.slice(119,130),designerClothes)
+ assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit','kd_t1_white','kd_t1_black','kd_lemon','kd_track','kd_wave'])
+ assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340,180,180,340,280,260])
+ assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop])
  const original={owned:[0,1,17,118],wearing:118,hat:17},closet=wardrobe(original),other=wardrobe(original),home=settlement(null)
  assert.deepEqual(closet,original);home.miles=1000
- for(const i of ids){
+ for(const i of [...ids,...drop]){
   const price=clothes[i].miles
   home.miles=price-1;const before=structuredClone(closet);assert.equal(changeClothes(home,closet,i),false);assert.deepEqual(closet,before)
   home.miles=price;assert(changeClothes(home,closet,i));assert.equal(home.miles,0)
@@ -98,5 +100,46 @@ test('full skirts share an independent lap cut, keep base stance on standing, an
   for(const leg of a.root.getObjectsByProperty('name','stride-thigh')){
    assert.equal(leg.material.color.getHex(),clothes[index].lower)
   }
+ }
+})
+
+test('second drop: own sleeves follow standing, seated and snacking arms; tops keep the trousers; the dress swaps them',()=>{
+ const scene=new Scene(),a=friend(scene,false),root=a.root
+ const shown=()=>root.getObjectsByProperty('name','designer-sleeve').filter(m=>{for(let o=m;o;o=o.parent)if(!o.visible)return false;return true})
+ const legs=()=>root.getObjectsByProperty('name','stride-thigh').map(m=>m.material)
+ a.animate(1,0,false);const pants=legs()
+ for(const i of drop){
+  dressPlayer(root,i);a.animate(1,0,false);assert.equal(shown().length,2)
+  if(i===127){
+   assert.ok(legs().every((m,j)=>m!==pants[j]&&m.color.getHex()===0xffe4bd))
+   const coat=root.getObjectByName('boutique-coat'),standing=coat.geometry
+   a.ridePose(2,new Quaternion());assert.notEqual(coat.geometry,standing);root.updateMatrixWorld(true)
+   const v=new Vector3()
+   for(const name of ['riding-thigh','riding-shin'])for(const m of root.getObjectsByProperty('name',name)){
+    const p=m.geometry.getAttribute('position')
+    for(let j=0;j<p.count;j++){
+     v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld)
+     if(v.y>.24)assert.ok(Math.hypot(v.x,(v.z+.014)/.91)<clothRadius(lemonLap,v.y)*.963,name+' stays under the lap')
+    }
+   }
+   a.animate(1,0,false);assert.equal(coat.geometry,standing)
+   for(let k=0;k<2;k++){a.animate(1,0,false);a.play('chair',1,9,-1)}
+   coat.geometry.computeBoundingBox();assert.ok(coat.geometry.boundingBox.min.y>.285,'chair drape stays above the seat')
+   a.play('',1,9,-1);for(let k=0;k<2;k++)a.animate(1,0,false);assert.equal(coat.geometry,standing)
+  }else assert.deepEqual(legs(),pants)
+  a.ridePose(2,new Quaternion());assert.equal(shown().length,2)
+  root.updateMatrixWorld(true)
+  for(const m of shown())assert.ok(Math.abs(m.matrixWorld.determinant())>1e-5,'seated sleeve has volume')
+  a.animate(1,0,false);a.snack({kind:'tea',age:1.7});assert.equal(shown().length,2);a.snack()
+ }
+ dressPlayer(root,119);a.animate(1,0,false);assert.equal(shown().length,0)
+ dressPlayer(root,0);a.animate(1,0,false);assert.equal(shown().length,0);assert.deepEqual(legs(),pants)
+})
+test('second drop: finite, light cuts inside the coat envelope',()=>{
+ for(const i of drop){
+  const sample=outfitSample(i),g=sample.pieces[1].geometry;g.computeBoundingBox()
+  for(const name of ['position','normal','color'])assert(g.getAttribute(name).array.every(Number.isFinite),name)
+  assert(g.index.count/3<10000,String(g.index.count/3));assert(g.boundingBox.min.y>.06&&g.boundingBox.max.y<1)
+  sample.dispose()
  }
 })

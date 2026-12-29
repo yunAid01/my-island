@@ -7,7 +7,8 @@ export {type Kerb,kerbs,kerbGeometry} from './stone-path/kerbs.ts'
 // doorstep is joined into a single outline before any stone is laid, so roads
 // flow into each other instead of lying on top of one another.
 export type Spot=readonly [number,number]
-export type Walk={line:readonly Spot[],half:number|((x:number,z:number)=>number)}
+// A lane of changing width names its widest half in `most`, so that far spots cost little.
+export type Walk={line:readonly Spot[],half:number|((x:number,z:number)=>number),most?:number}
 export type Field=(x:number,z:number)=>number
 
 // Round the turns of a lane without moving its straight stretches.
@@ -42,9 +43,15 @@ export type Paving={at:[number,number,number][],index:number[],loops:Spot[][]}
 export function layPath(field:Field,{x0,x1,z0,z1}:Bounds,step:number,keep:(x:number,z:number)=>boolean=()=>true):Paving{
  const nx=Math.ceil((x1-x0)/step),nz=Math.ceil((z1-z0)/step),w=nx+1
  const d=new Float32Array(w*(nz+1))
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
-  const e=field(x0+i*step,z0+j*step)
-  d[j*w+i]=Math.abs(e)<1e-4?1e-4:e
+ // Look at the middle of each patch first. No field here climbs faster than two
+ // metres a metre, so far from the stones the rest of the patch is open lawn.
+ const patch=6,far=2*(Math.hypot(patch,patch)/2+1.5)*step
+ for(let b=0;b<=nz;b+=patch)for(let a=0;a<=nx;a+=patch){
+  const lawn=field(x0+(a+(patch-1)/2)*step,z0+(b+(patch-1)/2)*step)>far
+  for(let j=b;j<Math.min(b+patch,nz+1);j++)for(let i=a;i<Math.min(a+patch,nx+1);i++){
+   const e=lawn?far:field(x0+i*step,z0+j*step)
+   d[j*w+i]=Math.abs(e)<1e-4?1e-4:e
+  }
  }
  const at:Paving['at']=[],index:number[]=[],ids=new Map<string,number>(),next=new Map<number,number>()
  const add=(key:string,make:()=>[number,number,number])=>{

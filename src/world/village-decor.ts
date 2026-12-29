@@ -1,3 +1,4 @@
+import {placeReach,worldReach} from './home-bounds.js'
 import type {FreePlot} from './free-farm-save.js'
 import {districtLane} from './harbor-district.ts'
 import {stationReserved,westStationLayout} from './city.ts'
@@ -25,6 +26,7 @@ import {nearStage} from './concert.ts'
 import {homeLots,nearGardenLane} from './community.ts'
 import {ground,span} from './journey.ts'
 import {depthAt} from './basins.ts'
+import {toSaved,toWorld} from './homestead/isle-frame.ts'
 import {inPlaza} from './plaza.ts'
 import {bridge,groves} from './home.ts'
 import {places,trees,plazaTree} from './walk.ts'
@@ -35,7 +37,7 @@ export type Placed=[DecorKind,number,number,number]
 export type Decor=([DecorKind]|Placed)[]
 type Stock={miles:number,decor?:Decor,freePlots?:FreePlot[]}
 type People=readonly {x:number,z:number}[]
-const limit=60
+const limit=60,longest=120 // the shop's limit in one world; a home islet joins what stands there
 const props=new Set(recipes.map(r=>r.kind))
 props.delete('brazier')
 const kinds=new Set<DecorKind>([...props,...barrelKinds,...flowerKinds])
@@ -47,17 +49,17 @@ export const decorShop:{kind:DecorKind,name:string,price:number}[]=[...Array.fro
  return {kind,name,price:miles+wood*5}
 }),...barrels.map(([kind,name,price])=>({kind,name,price})),...flowerShelf]
 function legal(x:number,z:number,turn:number){
- return Number.isInteger(x)&&Math.abs(x)<=150&&Number.isInteger(z)&&Math.abs(z)<=150&&
+ return Number.isInteger(x)&&Math.abs(x)<=placeReach&&Number.isInteger(z)&&Math.abs(z)<=placeReach&&
   Number.isInteger(turn)&&turn>=0&&turn<4
 }
 export function validDecor(value:unknown):value is Decor{
- if(!Array.isArray(value)||value.length>limit)return false
+ if(!Array.isArray(value)||value.length>longest)return false
  const used=new Set<number>()
  for(const item of value){
   if(!Array.isArray(item)||!kinds.has(item[0]))return false
   if(item.length===1)continue
   if(item.length!==4||!legal(item[1],item[2],item[3]))return false
-  const key=item[1]*301+item[2]
+  const key=item[1]*1000+item[2]
   if(used.has(key))return false
   used.add(key)
  }
@@ -89,7 +91,7 @@ function reserved(x:number,z:number){
 const footprint=[[0,0],[-.88,-.88],[-.88,.88],[.88,-.88],[.88,.88]] as const
 export const groundLayoutKey=()=>westStationLayout()+'/'+hillHamletMode()
 export function freeGround(x:number,z:number){
- if(!legal(x,z,0)||westStationLayout()&&westStationPlacementReserved(x,z))return false
+ if(!Number.isInteger(x)||!Number.isInteger(z)||Math.max(Math.abs(x),Math.abs(z))>worldReach||westStationLayout()&&westStationPlacementReserved(x,z))return false
  const y=ground('home',0,x,z)
  if(y===null||y<-.4)return false
  return footprint.every(([dx,dz])=>{
@@ -103,9 +105,9 @@ export function canDecorate(s:Stock,i:number,at:Placement|'bag',peer:Decor=[],pe
  const slot=s.decor?.[i]
  if(!Number.isInteger(i)||!slot)return '소품을 골라 줘.'
  if(at==='bag')return slot.length===1?'이미 가방에 있어.':''
- const [x,z,turn]=at
- if(!legal(x,z,turn)||!freeGround(x,z))return '길과 건물을 피해 평평한 땅을 골라 줘.'
- if(people.some(p=>Math.abs(p.x-x)<1.3&&Math.abs(p.z-z)<1.3))return '누군가 있는 자리야. 한 칸만 더 옮겨 봐.'
+ const [x,z,turn]=at,spot=toWorld(x,z)
+ if(!legal(x,z,turn)||!freeGround(spot.x,spot.z))return '길과 건물을 피해 평평한 땅을 골라 줘.'
+ if(people.some(p=>Math.abs(p.x-spot.x)<1.3&&Math.abs(p.z-spot.z)<1.3))return '누군가 있는 자리야. 한 칸만 더 옮겨 봐.'
  if(s.freePlots?.some(p=>p.region==='home'&&p.seed===0&&Math.abs(p.x-x)<2.5&&Math.abs(p.z-z)<2.5))return '개인 농지와 너무 가까워.'
  const close=(v:Decor[number])=>v.length===4&&Math.abs(x-v[1])<2&&Math.abs(z-v[2])<2
  if(s.decor!.some((v,j)=>j!==i&&close(v))||peer.some(close))return '다른 소품과 너무 가까워.'
@@ -119,7 +121,11 @@ export function changeDecor(s:Stock,i:number,at:Placement|'bag',peer?:Decor,peop
  s.decor=next
  return ''
 }
-export function blocksDecor(items:Decor|undefined,x:number,z:number){
+// Asked in world metres, unlike the saved places it is held against.
+export function blocksDecor(items:Decor|undefined,u:number,v:number){
+ const at=items?.length?toSaved(u,v):undefined
+ if(!at)return false
+ const {x,z}=at
  return !!items?.some(item=>{
   if(item.length!==4)return false
   const [kind,u,v,turn]=item,a=Math.abs(u-x),b=Math.abs(v-z)

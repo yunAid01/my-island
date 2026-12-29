@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {shareShader,sharesShader} from './crowd-batch/shared-shader.ts'
 
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
 // Every few seconds a standing character glances to one side, holds for a
@@ -24,7 +25,7 @@ type Kind='cloth'|'hair'
 export function plush<M extends T.Material>(m:M,kind:Kind):M{
  if(!(m instanceof T.MeshStandardMaterial)||m.userData.plush)return m
  m.userData.plush=kind
- const before=m.onBeforeCompile.bind(m)
+ const common=sharesShader(m),before=m.onBeforeCompile.bind(m)
  m.onBeforeCompile=(shader,renderer)=>{
   before(shader,renderer)
   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -32,6 +33,7 @@ export function plush<M extends T.Material>(m:M,kind:Kind):M{
    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.85)*pow(1.-facing,2.6)*${kind==='hair'?'.32':'.42'};
    ${kind==='hair'?'float band=smoothstep(.35,.6,normal.y)*(1.-smoothstep(.62,.9,normal.y));totalEmissiveRadiance+=vec3(.16,.14,.13)*band*facing;':''}`)
  }
+ if(common)shareShader(m)
  const key=m.customProgramCacheKey.bind(m)
  m.customProgramCacheKey=()=>key()+'|plush-'+kind
  m.needsUpdate=true

@@ -1,4 +1,5 @@
-import {freeGrid,freeLimit,regionLimit,type FreePlot} from './free-farm-save.js'
+import {worldIn} from '../homestead/isle-frame.ts'
+import {freeGrid,freeLimit,freeReach,regionLimit,type FreePlot} from './free-farm-save.js'
 import {perform,stage,type Settlement} from '../settlement.ts'
 import type {Task} from './meadow.ts'
 import {freeGround,groundLayoutKey} from '../village-decor.ts'
@@ -27,18 +28,18 @@ export const freeKey=(id:Region,seed:number,p:Point)=>id+'/'+seed+'/'+p.x+'/'+p.
 export const regionPlots=(s:Pick<Settlement,'freePlots'>,id:Region,seed:number)=>s.freePlots?.filter(p=>p.region===id&&p.seed===seed)??[]
 export const findFree=(s:Settlement,id:Region,seed:number,p:Point)=>regionPlots(s,id,seed).find(q=>q.x===p.x&&q.z===p.z)
 function legal(id:Region,seed:number,p:Point){
- return Number.isInteger(seed)&&seed>=0&&seed<=99&&(id!=='home'||seed===0)&&[p.x,p.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=150&&n%freeGrid===0)
+ return Number.isInteger(seed)&&seed>=0&&seed<=99&&(id!=='home'||seed===0)&&[p.x,p.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=freeReach&&n%freeGrid===0)
 }
-// Static checks are cached for the selected cell, not repeated every rendered frame.
-// The callback checks current buildings/furniture/occupants independently.
+// Static checks are cached for the selected cell. The callback checks current
+// buildings/furniture/occupants in world metres; beds keep their saved frame.
 const cache=new Map<string,boolean>()
 function soil(id:Region,seed:number,p:Point){
  if(id==='deep')return false // undersea settlements have no exposed soil
- const x=p.x,z=p.z,base=ground(id,seed,x,z)
+ const {x,z}=worldIn(id,p),base=ground(id,seed,x,z)
  if(base===null||(id==='home'?base<0:base<.08))return false
  if(id==='home'){
-  if(!freeGround(x,z))return false
   const span=spanFor(id)
+  if(!freeGround(x,z))return false
   if([...homeTrees,...groves].some(([u,v])=>Math.hypot(x-u*span,z-v*span)<5.1))return false
   if(forageSites().some(q=>Math.hypot(x-q.x,z-q.z)<1.8))return false
  }
@@ -68,7 +69,8 @@ export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Block
  if(!legal(id,seed,p)||(s.freePlots?.length??0)>=freeLimit)return false
  const plots=regionPlots(s,id,seed)
  if(plots.length>=regionLimit||plots.some(q=>close(p,q)))return false
- return cachedSoil(id,seed,p)&&square.every(dx=>square.every(dz=>!blocked(p.x+dx,p.z+dz)))
+ const at=worldIn(id,p)
+ return cachedSoil(id,seed,p)&&square.every(dx=>square.every(dz=>!blocked(at.x+dx,at.z+dz)))
 }
 function cachedSoil(id:Region,seed:number,p:Point){
  const key=(id==='home'?groundLayoutKey()+'/':'')+freeKey(id,seed,p)
@@ -78,7 +80,6 @@ function cachedSoil(id:Region,seed:number,p:Point){
  }
  return !!cache.get(key)
 }
-
 // A joined bed is more than two legal centres: verify the intervening earth,
 // including terrain grade and each obstacle footprint, before drawing/building
 // a continuous strip between them. The previous individual-plot save is unchanged.
@@ -93,12 +94,11 @@ export const fieldExpansionCost=15
 export const fieldAdjacent=(p:Point,q:Point)=>Math.abs(p.x-q.x)+Math.abs(p.z-q.z)===freeGrid
 export function freeJoin(id:Region,seed:number,p:Point,q:Point,blocked:Blocked=()=>false){
  if(!legal(id,seed,p)||!legal(id,seed,q)||!fieldAdjacent(p,q))return false
- const a=ground(id,seed,p.x,p.z),b=ground(id,seed,q.x,q.z)
+ const from=worldIn(id,p),to=worldIn(id,q),a=ground(id,seed,from.x,from.z),b=ground(id,seed,to.x,to.z)
  if(a===null||b===null||Math.abs(a-b)>.16)return false
- const dx=(q.x-p.x)/freeGrid,dz=(q.z-p.z)/freeGrid
  for(const i of [1,2]){
-  const x=p.x+dx*i,z=p.z+dz*i
-  if(!cachedSoil(id,seed,{x,z})||square.some(d=>blocked(x-dz*d,z+dx*d)))return false
+  const dx=(q.x-p.x)/freeGrid,dz=(q.z-p.z)/freeGrid,x=p.x+dx*i,z=p.z+dz*i
+  if(!cachedSoil(id,seed,{x,z})||square.some(d=>blocked(from.x+dx*i-dz*d,from.z+dz*i+dx*d)))return false
  }
  return true
 }

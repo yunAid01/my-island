@@ -3,8 +3,8 @@ import {axeReach} from '../world/island-trees.ts';import {marketMenus} from './m
 import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
-import {islandStorage,seatNames,seatRole,guestStorage} from './island-storage.ts'
-import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
+import {islandStorage,seatNames,legacyHouseRole,guestStorage} from './island-storage.ts'
+import {atHomeDoor,mainHomes} from '../world/main-homes.ts';import {memberWorld} from '../world/house-lots.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
@@ -23,7 +23,7 @@ import {orchardView,orchardDuration} from './farming/orchard-view.ts'
 import {constructionDuration,constructionMeter} from './construction.ts'
 import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
-import {yardEditor} from './yard-editor.ts'
+import {yardStudio} from './yard-studio.ts'
 import {villageDecor} from './village-decor.ts'
 import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
@@ -47,9 +47,9 @@ const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
  const owners=seatNames()
- const houses=owners.map((_,i)=>mainHomes[seatRole(i)]!)
+ const houses=legacyHouseRole(0)<0?[]:owners.map((_,i)=>mainHomes[legacyHouseRole(i)])
  function approachHouse(i:number,arrive?:()=>void){
-  const {x,z}=houses[i]!.door
+  const lot=houses[i];if(!lot)return ctx.notice('집 위치를 확인하고 있어요.');const {x,z}=lot.door
   move(x,z,0,arrive)
  }
  const book=yardBook(ctx.profile)
@@ -121,19 +121,15 @@ export function workshop(ctx:Host){
   begin(kind,slot){resourceJob={region:'home',seed:0,kind,slot};pending=undefined;harvested=undefined;job='harvest';index=-1;start=undefined;el('game').classList.add('working')}})
  const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
- const decor=villageDecor({home:ctx.home,stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
+ const decor=villageDecor({home:ctx.home,taken:(x,z)=>yard.blocked(x,z),stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
- const yard=yardEditor({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
-  save:saveDesign,
-  visit:()=>{
-   const {x,z}=yardCell(ctx.active(),4,3)
-   move(x,z,1.02,()=>ctx.notice('마당에 도착했어. 가방에서 소품을 더 꺼내 봐!'))
-  }})
+ const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
+  locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
  function yardButton(host:HTMLElement){
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
-  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
+  entry.innerHTML=propPhoto('bloom')+'내 섬 꾸미기'
   entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
   const village=document.createElement('button')
   village.id='openDecor'
@@ -567,7 +563,7 @@ export function workshop(ctx:Host){
   if(meadow)return meadow
   for(const [i,home] of houses.entries()){
    const {x,z}=ctx.player().position
-   if(atHomeDoor(home.role,x,z))
+   if(home&&(!memberWorld()||i===ctx.active())&&atHomeDoor(home.role,x,z))
     return {label:home.name+'의 집 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
   }
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!
@@ -581,7 +577,7 @@ export function workshop(ctx:Host){
    return {label:'텃밭 살피기',run:()=>{patch=Math.floor(i/bedsPerField);show(0)}}
   }
   const {x,z}=yardCell(ctx.active(),4,1.5)
-  if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'마당 꾸미기',run:yard.show}
+  if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'내 섬 꾸미기',run:yard.show}
   const tree=nearest()
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }

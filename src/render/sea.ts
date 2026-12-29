@@ -29,14 +29,14 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
  const geo=ground.clone(),pos=geo.attributes.position!
  const stream=id==='home'||id==='amazon'
  geo.deleteAttribute('color').deleteAttribute('normal').deleteAttribute('uv')
- const edge=ground.parameters.width/2-.001
+ const {width,height}=ground.parameters,edge=width/2-.001,brim=height/2-.001
  const horizon=id==='home'?330:105
  const depths=new Float32Array(pos.count)
  for(let i=0;i<pos.count;i++){
   depths[i]=-.7-pos.getY(i)
   // Stretch the last ocean ring only. The shore samples must stay aligned.
   if(Math.abs(pos.getX(i))>edge)pos.setX(i,Math.sign(pos.getX(i))*horizon)
-  if(Math.abs(pos.getZ(i))>edge)pos.setZ(i,Math.sign(pos.getZ(i))*horizon)
+  if(Math.abs(pos.getZ(i))>brim)pos.setZ(i,Math.sign(pos.getZ(i))*horizon)
   pos.setY(i,-.7)
  }
  geo.setAttribute('depthAt',new T.BufferAttribute(depths,1))
@@ -114,7 +114,7 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
      }
     #endif
     float gleam=.5+.5*cos(.53*p.x+.038*chop+.09*ripple);
-    vec3 color=mix(result,deep,smoothstep(26.,62.,length(p)));
+    vec3 color=mix(result,deep,${id==='home'?'smoothstep(54.,90.,length(p))':'smoothstep(26.,62.,length(p))'});
     color*=${id==='lava'?'mix(skyTint,vec3(1.),.6)':'skyTint'};
     color+=skyGlow*(.09+.47*sparkle+.18*gleam*gleam)*(.36+.64*shadow);
     gl_FragColor=vec4(color,1.);

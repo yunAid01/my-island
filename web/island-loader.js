@@ -34,7 +34,7 @@ async function openIsland(reply,awake){
  // A connection lost after the start only closes the rooms still on their way.
  const settled=rest.then(()=>{lost=Error('missing room')},err=>{lost=err;if(!started)throw err}).finally(()=>{for(const {reject} of Object.values(waiting))reject(lost)})
  await Promise.race([settled,new Promise(ok=>{const look=()=>started?ok():setTimeout(look,30);look()})])
- await started
+ return await started
 }
 
 // Opt-in account admission preview. Legacy game loading is intentionally not
@@ -52,7 +52,7 @@ function mountAccountEntry(config,legacy){
  const submit=el('button','입장 정보 확인',{type:'submit'}),back=el('button','‹ 월드 다시 고르기',{type:'button',hidden:true}),old=el('button','기존 섬 입장',{type:'button'}),again=el('button','새 월드 입장 확인',{type:'button'})
  credentials.append(accountLabel,identity,passwordLabel,secret,submit)
  form.append(title,description,cards,credentials,result,back,old,status);legacy.after(form,again);again.hidden=true
- let chosen,token,generation=0,busy=false
+ let chosen,token,generation=0,busy=false,closeScene
  const release=(value=token)=>{
   if(value===token)token=undefined
   if(value)void fetch('/api/world',{method:'POST',cache:'no-store',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+value},body:JSON.stringify({op:'account-release'})}).catch(()=>{})
@@ -65,7 +65,60 @@ function mountAccountEntry(config,legacy){
  back.onclick=reset
  old.onclick=()=>{reset();form.hidden=true;legacy.hidden=false;again.hidden=false;legacy.querySelector('#pass').focus()}
  again.onclick=()=>{legacy.hidden=true;again.hidden=true;form.hidden=false;cards.querySelector('button').focus()}
- addEventListener('pagehide',()=>{++generation;release()})
+ addEventListener('pagehide',()=>{++generation;closeScene?.();release()})
+ async function preview(ticket,attempt){
+  const current=()=>attempt===generation&&ticket.token===token
+  const root=document.createElement('section'),login=document.getElementById('login')
+  let scene,ended=false
+  const finish=async()=>{
+   if(ended)return
+   ended=true;closeScene=undefined;root.remove();login.hidden=false
+   old.disabled=back.disabled=false
+   if(current()){reset();status.textContent='월드 검수를 마쳤어요.'}
+   await scene?.stop()
+  }
+  closeScene=finish
+  const request=async(path,op)=>{
+   if(!current()||ended)throw Error()
+   const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+ticket.token,'Content-Type':'application/json'},body:JSON.stringify({op}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)})
+   if(!r.ok||!current()||ended)throw Error()
+   return r
+  }
+  try{
+   old.disabled=back.disabled=true;result.textContent='내 섬을 준비하고 있어요…'
+   const profile=await (await request('/api/profile','load-existing')).json()
+   if(profile.worldId!==ticket.worldId||!Number.isSafeInteger(profile.revision)||profile.revision<1||!profile.state?.home)throw Error()
+   const reply=await request('/api/world','account-renderer')
+   if(reply.headers.get('Cache-Control')!=='private, no-store'||!reply.headers.get('Content-Type')?.startsWith('text/javascript'))throw Error()
+   const url=URL.createObjectURL(await reply.blob())
+   try{
+    if(!current()||ended)throw Error()
+    const entry=await import(url)
+    if(!current()||ended)throw Error()
+    root.style.cssText='position:fixed;inset:0;z-index:9999;background:#96e3ec'
+    document.body.append(root);login.hidden=true
+    const {home,wardrobe}=profile.state
+    const display={miles:home.miles,wearing:wardrobe?.wearing,hat:wardrobe?.hat,
+     avatar:profile.character?.avatar??undefined,hair:profile.character?.hair??undefined}
+    if(location.hostname==='127.0.0.1'&&entry.localMain){
+     const parts=await Promise.all(['account-main-core','account-main-rooms'].map(async op=>{
+      const r=await request('/api/world',op)
+      if(r.headers.get('Cache-Control')!=='private, no-store'||!r.headers.get('Content-Type')?.startsWith('text/javascript'))throw Error()
+      return r.blob()
+     }))
+     if(!current()||ended)throw Error()
+     document.body.dataset.localMain='1'
+     const game=await openIsland(new Response(new Blob(parts)),()=>{})
+     if(!current()||ended)throw Error()
+     scene=await entry.localMain(root,ticket,finish,display,profile,game.startIsland)
+    }else scene=await entry.openScene(root,ticket,finish,display)
+    if(ended||!current())await scene.stop()
+   }finally{URL.revokeObjectURL(url)}
+  }catch{
+   await finish()
+   if(!document.hidden)status.textContent='검수 월드에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'
+  }
+ }
  form.onsubmit=async event=>{
   event.preventDefault();if(!chosen||busy)return
   const worldId=chosen,loginId=identity.value.trim(),password=secret.value,attempt=++generation
@@ -80,6 +133,10 @@ function mountAccountEntry(config,legacy){
     release(candidate);status.textContent=response.status===429?'잠시 후 다시 시도해 주세요.':response.status===409?'이미 접속 중인 계정이에요. 잠시 후 다시 시도해 주세요.':response.status===401?'아이디·월드 또는 개인 암호를 다시 확인해 주세요.':'입장 정보를 아직 확인할 수 없어요.';secret.focus();return
    }
    token=candidate;identity.value='';credentials.hidden=true;result.hidden=false
+   if(config.scene==='server-hints-v1'&&config.gameReady===false&&reply.gameReady===false){
+    await preview(reply,attempt)
+    return
+   }
    // Even a future server readiness bit alone cannot authorize the old bundle
    // path; a new verified runtime handoff is required before navigation.
    result.textContent=labels[expected.indexOf(worldId)]+' · 계정 확인 완료. 실제 게임 입장은 준비 중이에요.'

@@ -11,7 +11,7 @@ export const rules:Record<TableGame,string>={
  gems:'보석을 모아서 공방 카드를 구매하세요. 같은 색의 공방을 모을수록 다음 구매가 할인돼요. 먼저 10점을 만들면 승리!',
  joker:'트럼프 카드로 같은 숫자 짝을 자동으로 버려요. 상대의 뒷면 카드 한 장을 뽑아 손패를 먼저 다 비우면 승리! 한 기기에서 번갈아 해요.'
 }
-const colors=['#ffa4ab','#f4d2ff','#ffe281','#76e2c2']
+const colors=['#ffa4ab','#f4d2ff','#ffe281','#76e2c2','#a9c8ff']
 export function seatName(v:TableView,i:number){
  if(v.mode!=='local')return mailNames[i]!
  if(v.bot!==null)return i===v.bot?'복슬봇':'나'

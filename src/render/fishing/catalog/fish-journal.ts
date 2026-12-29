@@ -1,5 +1,5 @@
 import {islandStorage,seatNames} from '../../island-storage.ts'
-import {fishStudy} from './fish-study.ts'
+import {fishStudyRoom} from './fish-study-room.ts'
 import {fishPrints,printStyle} from './fish-prints.ts'
 import {aquariumView} from '../aquarium/aquarium-view.ts'
 import {aquariumDesk} from '../aquarium/aquarium-desk.ts'
@@ -40,7 +40,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  const book=()=>books[active()]!
  const modal=document.createElement('dialog')
  modal.id='fishBook'
- const study=fishStudy(modal)
+ const study=fishStudyRoom(modal)
  const prints=fishPrints()
  const ocean=aquariumView(modal,()=>{
   show('tank')

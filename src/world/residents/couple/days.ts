@@ -20,3 +20,4 @@ export function coupleAt(id:CoupleId,seconds:number){
  const turn=rest%16<8===(id==='jiwon'),lean=id==='jiwon'?.75:-.75
  return {x,z,yaw:yaw+lean,stop,speed:0,kind:rest%48>40?'stretch':turn?'talk':'hear'}
 }
+export const prepareCouple=(id:CoupleId,seconds:number,ahead=0)=>days[id].prepare(seconds,ahead)

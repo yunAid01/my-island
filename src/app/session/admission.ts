@@ -1,8 +1,20 @@
-import {selectGuestStorage} from '../../render/island-storage.ts'
+import {selectGuestStorage,selectLocalAccount} from '../../render/island-storage.ts'
+import {requireLocalGame,type MainPort} from './account-main-port.ts'
 import {startProfile} from '../../render/profile.ts'
+import {isFourWorld} from '../../world/four-worlds.js'
+import {admitMember} from './member-admission.ts'
 
 // Admission data is consumed once and removed from the DOM before world setup.
-export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonElement){
+export async function startIslandSession(body:HTMLElement,saveState:HTMLButtonElement,account?:MainPort){
+ if(account){
+  requireLocalGame(account,body)
+  const {role,worldId,capacity,profile}=account
+  selectLocalAccount(role,worldId,capacity,account.look)
+  saveState.textContent='공동 밭만 저장'
+  return {role,worldId,worldPilot:true,sharedResources:false,sharedHunt:false,realtimeToken:'',guest:role>=2,
+   token:'',hostToken:'',privateChannel:undefined,guestChannel:undefined,profile}
+ }
+ if(isFourWorld(body.dataset.world))return admitMember(body,saveState,body.dataset.world)
  const role=Number(body.dataset.role)
  const worldId=body.dataset.world??'kkuik'
  const worldPilot=worldId!=='kkuik'

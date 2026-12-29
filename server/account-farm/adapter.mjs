@@ -29,7 +29,8 @@ export function accountFarmPilot({verify,rpc,position,clock=Date.now,env=process
     let s=world.fixedFarmV1??initial(capacities[a.worldId])
     if(!validState(s,capacities[a.worldId]))return fail(503,'ledger')
     const v=()=>({worldId:a.worldId,worldRevision:row.world.revision,assetRevision:row.assets.revision,
-      revision:s.revision,plots:s.plots,phases:phases(s,now),now,seeds:profile.home.seeds??[0,0,0],stock:profile.home.stock,miles:profile.home.miles})
+      revision:s.revision,plots:s.plots,phases:phases(s,now),now,seeds:profile.home.seeds??[0,0,0],stock:profile.home.stock,miles:profile.home.miles,
+      ...(env.ISLAND_ACCOUNT_FARM_SUPPLIES==='1'?{hasCan:profile.home.can,equipped:['shovel','can'].includes(profile.tool)?profile.tool:''}:{})})
     if(c.op==='read')return {status:200,data:v()}
     const last=s.last[a.role]
     if(last?.accountId===a.accountId&&sameCommand(last.command,c))return {status:200,data:{...v(),replayed:true}}

@@ -19,7 +19,11 @@ export async function pairedSocial(clients,saves){
   assert.equal(await guest.locator('.unreadCount').count(),0)
   assert.equal(await guest.locator('#chatPanel li.role0 span').innerText(),'같이 얼음섬 갈까?')
   await guest.fill('#chatPanel input','응! 같이 가자 🐾')
+  // The preview leaves by itself after seven seconds, which a slow machine can
+  // spend between two steps. Focus holds it, so take it the moment it appears.
+  const held=host.waitForFunction(()=>{const n=document.querySelector('#chatNotice');if(!n||n.hidden)return false;n.focus();return document.activeElement===n})
   await guest.click('#chatPanel button[type=submit]')
+  await held
   await host.waitForSelector('#chatToggle .unreadCount:text("1")')
   assert.equal(await host.isVisible('.speech.role1'),false)
   assert.equal(await host.locator('#chatNotice span').textContent(),'응! 같이 가자 🐾')

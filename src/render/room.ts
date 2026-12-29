@@ -36,15 +36,15 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
  const play=indoorPlay(notice,undefined,()=>night())
- const dress=(d:Partial<VisitDesign>&Parameters<typeof layout.paint>[0],selected?:number)=>{
+ const dress=(d:Partial<VisitDesign>&Parameters<typeof layout.paint>[0],selected?:number,hold?:'yes'|'no')=>{
   pieces=d.pieces??[]
   desk=d.desk??1
   layout.paint(d)
-  layout.furniture(pieces,selected,desk)
+  layout.furniture(pieces,selected,desk,hold)
  }
  // Set while calling on a friend: their rooms, to look at and sit in only.
  let guest:{owner:number,rooms:VisitDesign[]}|undefined
- const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked,syncRole)
+ const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked,syncRole,{camera,models:()=>layout.furniture.models})
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
  const act=roomActivities(room,hud),pools=lampPools(room)
  const style=document.createElement('style')

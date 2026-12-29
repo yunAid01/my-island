@@ -37,8 +37,8 @@ export const style=`
 #tailorMenu [data-look]{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:20px 4px 9px;border-radius:14px;background:#fffdf4;box-shadow:inset 0 0 0 2px #f0e1bd,0 3px 0 #dfcba0;font-size:13.5px;line-height:1.25;letter-spacing:-.045em}
 #tailorMenu [data-look][hidden]{display:none}
 #tailorMenu [data-look] i{display:block;width:min(100%,92px);aspect-ratio:1;border-radius:11px;background:var(--dye,#f6e7c4)}
-#tailorMenu [data-look] i:has(canvas){background:none}
-#tailorMenu [data-look] canvas{display:block;width:100%;height:100%}
+#tailorMenu [data-look] i:has(canvas),#tailorMenu [data-look] i:has(img){background:none}
+#tailorMenu [data-look] canvas,#tailorMenu [data-look] img{display:block;width:100%;height:100%;object-fit:contain}
 #tailorMenu [data-look] small{font-size:12px;font-weight:700;color:#8a6f55}
 #tailorMenu [data-look] em{position:absolute;right:7px;top:6px;font-style:normal;font-size:10px;letter-spacing:-.08em;color:#dfa02f}
 #tailorMenu [data-look]:is(:hover,:focus-visible){background:#fff4d6}

@@ -1,9 +1,10 @@
+import {worldReach} from '../../world/home-bounds.js'
 import type {PublicBody} from './world-presence-client.ts'
 export type AccountMoveCommand={op:'move',sequence:number,dx:number,dz:number}
 export type AccountMoveReply={status:number,data:unknown}
 export type AccountMovementPort={read():Promise<AccountMoveReply>,move(command:AccountMoveCommand):Promise<AccountMoveReply>}
 type Foot=Pick<PublicBody,'x'|'y'|'z'|'yaw'>&{region:'home',seed:0,mode:'field',trip:null,nextSequence:number}
-const finite=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<220
+const finite=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<worldReach
 function accept(reply:AccountMoveReply):Foot|null{
  const v=reply.data as Foot
  return reply.status===200&&v&&v.region==='home'&&v.seed===0&&v.mode==='field'&&v.trip===null&&

@@ -1,7 +1,7 @@
 import {worldNames} from "./island-storage.ts"
 import type {Pose} from '../world/pair.ts'
 import {travelDestination} from '../world/travel-companion.ts'
-import {ids,names} from '../world/terrain.ts'
+import {ids,names} from '../world/terrain.ts';import {memberCount} from '../world/house-lots.ts'
 import type {connect} from './live.ts'
 
 const players=worldNames
@@ -20,7 +20,7 @@ const css=`
 #crewPanel i{position:relative;flex:none;width:41px;height:41px;border-radius:50%;background:#b6d9f8;color:#28547e;font:900 18px/41px system-ui;text-align:center}
 #crewPanel article:nth-child(2) i{background:#ffd1df;color:#994062}
 #crewPanel article:nth-child(3) i{background:#bce9de;color:#135d63}
-#crewPanel article:nth-child(4) i{background:#ffd59f;color:#8e4a28}
+#crewPanel article:nth-child(4) i{background:#ffd59f;color:#8e4a28}#crewPanel article:nth-child(5) i{background:#d9cdf5;color:#54408c}
 #crewPanel i::after{content:'';position:absolute;bottom:0;right:0;border:2px solid #fffdf4;border-radius:50%;background:#aaa9a4;width:9px;height:9px}
 #crewPanel .online i::after{background:#1bac78}
 #crewPanel button{font-size:14px;background:#eae0c6;box-shadow:none;border-radius:14px;white-space:nowrap;padding:10px 15px;min-height:41px}
@@ -176,8 +176,8 @@ export function crew(live:ReturnType<typeof connect>,role:number,hostToken:strin
    const hidden=!peer||!canFollow(peer)
    if(visit.hidden!==hidden)visit.hidden=hidden
   }
-  label(toggle,'친구 '+count+'/4')
-  if(dialog.open)label(title,'함께하는 친구들 '+count+'/4')
+  label(toggle,'친구 '+count+'/'+memberCount())
+  if(dialog.open)label(title,'함께하는 친구들 '+count+'/'+memberCount())
  }
  function close(){
   clear()

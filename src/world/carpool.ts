@@ -1,3 +1,4 @@
+import {isSeat} from './house-lots.ts'
 import {isVehicle,type Vehicle} from './garage.ts'
 import type {Pose} from './pair.ts'
 
@@ -6,7 +7,6 @@ export type Manifest={seats:Seat[],invite?:Seat}
 export type Reply={driver:number,token:number,yes:boolean}
 export type CarpoolPacket=Manifest|Reply
 export const capacity=(vehicle:Vehicle)=>vehicle==='bike'||vehicle==='motorbike'?2:4
-const validRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 const ticket=(n:number)=>Number.isSafeInteger(n)&&n>0
 function record(value:unknown,keys:string[]){
  return !!value&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype&&
@@ -19,14 +19,14 @@ export function validCarpool(value:unknown,p:Pose):value is CarpoolPacket{
  if(!eligible(p)||!value||typeof value!=='object')return false
  if(!p.vehicle){
   const r=value as Reply
-  return record(r,['driver','token','yes'])&&validRole(r.driver)&&r.driver!==p.role&&ticket(r.token)&&typeof r.yes==='boolean'
+  return record(r,['driver','token','yes'])&&isSeat(r.driver)&&r.driver!==p.role&&ticket(r.token)&&typeof r.yes==='boolean'
  }
  const m=value as Manifest
  if(!isVehicle(p.vehicle)||!record(m,m.invite?['seats','invite']:['seats'])||!Array.isArray(m.seats)||
   m.seats.length>=capacity(p.vehicle)||Object.keys(m.seats).length!==m.seats.length)return false
  const slots=m.invite?[...m.seats,m.invite]:[...m.seats]
  return slots.length>0&&slots.length<capacity(p.vehicle)&&
-  slots.every(s=>record(s,['role','token'])&&validRole(s.role)&&s.role!==p.role&&ticket(s.token))&&
+  slots.every(s=>record(s,['role','token'])&&isSeat(s.role)&&s.role!==p.role&&ticket(s.token))&&
   new Set(slots.map(s=>s.role)).size===slots.length&&new Set(slots.map(s=>s.token)).size===slots.length
 }
 

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {ground,rise,span} from '../world/journey.ts'
-import type {Decor,DecorKind} from '../world/village-decor.ts'
+import type {Decor,DecorKind,Placed} from '../world/village-decor.ts'
+import {toWorld} from '../world/homestead/isle-frame.ts'
 import type {Placement} from '../world/yard.ts'
 import {turnYardProp,yardProp} from './yard-props.ts'
 import {contactShade} from './daylight.ts'
@@ -57,11 +58,12 @@ export function villageView(home:T.Scene){
      target.visible=true
     }
    }
+   const saved=([kind,u,v,turn]:Placed)=>{const {x,z}=toWorld(u,v);add(kind,x,z,turn)}
    mine.forEach((item,i)=>{
     if(i===draft?.i)add(item[0],...draft.at,true)
-    else if(item.length===4)add(...item)
+    else if(item.length===4)saved(item)
    })
-   for(const item of peer)if(item.length===4)add(...item)
+   for(const item of peer)if(item.length===4)saved(item)
   }
   for(const [kind,b] of batches){
    const animated=kind==='mill'||kind==='light'

@@ -1,4 +1,5 @@
 import {hamletLanes,hillHamletMode,hillHamletHomes,hillYard} from '../../world/residents/club/hill-hamlet.ts'
+import {memberWorld} from '../../world/house-lots.ts'
 import type {Area} from './guides.ts'
 import type {projection} from './shared.ts'
 export function drawHillHamletMap(c:CanvasRenderingContext2D,{x,z,scale}:ReturnType<typeof projection>,occupied:Area[],label:(value:string,u:number,v:number)=>void,path:(points:readonly (readonly [number,number])[],ink:string,size:number)=>void){
@@ -15,6 +16,8 @@ export function drawHillHamletMap(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
   c.fillStyle=colors[i]!;c.beginPath();c.moveTo(u-w-1,v-2);c.lineTo(u,v-w-3);c.lineTo(u+w+1,v-2);c.fill()
   occupied.push({u,v,w:w+1,h:w+3})
  }
+ // In that world the three are members, with their names on their own homes.
+ if(memberWorld()==='dkrc')return
  label(mode===5?'태영 예정':'태영',x(40),z(-128)-13)
  label('범진·서연',x(5.5),z(-100)-12)
 }

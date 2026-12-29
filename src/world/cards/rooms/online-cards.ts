@@ -3,7 +3,7 @@ import {deal,leastSeats,mostSeats,move,onlineModes,overOf,petMove,privateView,se
 import {validStake,type Stake} from './wager.ts'
 export {onlineModes,onlineNames,onlineSeats,mostSeats,leastSeats,type OnlineMode} from './private-game.ts'
 
-const validRole=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<4
+const validRole=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<5
 const validMode=(v:unknown):v is OnlineMode=>onlineModes.includes(v as OnlineMode)
 const validId=(v:unknown):v is string=>typeof v==='string'&&/^[a-z0-9-]{16,64}$/.test(v)
 const validSeats=(mode:OnlineMode,n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=leastSeats(mode)&&n<=mostSeats(mode)
@@ -32,7 +32,7 @@ function sound(r:CardRoom,g:PrivateGame){
 }
 export function cardRooms(v:unknown):v is CardRoom[]|undefined{
  if(v===undefined)return true
- if(!Array.isArray(v)||v.length>4)return false
+ if(!Array.isArray(v)||v.length>5)return false
  const members:number[]=[]
  for(const r of v){
   if(!r||!validId(r.id)||!validMode(r.mode)||!validRole(r.host)||!nat(r.rev)||!nat(r.touched)||r.seats!==undefined&&!validSeats(r.mode,r.seats)||r.stake!==undefined&&!validStake(r.stake)||

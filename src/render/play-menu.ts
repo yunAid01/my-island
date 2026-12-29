@@ -2,7 +2,7 @@ import {playPages} from './play-pages.ts'
 import {menuPhoto,type MenuPhoto} from './menu-photo.ts'
 import {isPlay,playNames,slide,type Play} from '../world/play.ts'
 import {seatRole} from './island-storage.ts'
-import type {HammerActor} from '../world/toy-hammer.ts'
+import {peerSwing,whirlAge,type HammerAct,type HammerActor} from '../world/toy-hammer.ts'
 import {dances,danceStep,isDance} from '../world/dance.ts'
 import type {Pose} from '../world/pair.ts'
 import type {friend} from './friends.ts'; import {localReactionMenu} from './reactions/local-menu.ts'
@@ -18,8 +18,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  document.querySelector('#wave')!.before(button)
  document.body.append(menu)
  const games:[Play|'',Play|'']=['','']
- const start=[0,0],targets:number[]=[],power:number[]=[]
- let previous:Pose|null=null
+ const start=[0,0],targets:number[]=[],power:number[]=[],whirl=[false,false],swingOf=peerSwing()
  let velocity={x:0,z:0}
  function label(){
   const g=games[active()]
@@ -30,7 +29,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  function stop(i:number){
   const mode=games[i]!
   if(!connected&&isDance(mode)&&games[1-i]===mode)games[1-i]=''
-  games[i]=''
+  games[i]='';whirl[i]=false
   if(i===active())velocity={x:0,z:0}
   label()
  }
@@ -113,11 +112,19 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
  label()
  const canSwing=()=>!games[active()]&&!menu.open&&!emotion?.open()&&available()
  return {clear,toggle,open:()=>menu.open||!!emotion?.open(),canSwing,
-  swing(target:HammerActor,charge=0){
+  whirling:()=>whirl[active()]!,
+  relax(){if(whirl[active()])stop(active())},
+  charge(target:number,since:number){
    if(!canSwing())return
+   const i=active()
+   targets[i]=target;power[i]=0;whirl[i]=true
+   games[i]='hammer';start[i]=since;label()
+  },
+  swing(target:HammerActor,charge=0){
+   if(!canSwing()&&!whirl[active()])return
    const i=active(),me=players[i]!.root
    me.rotation.y=Math.atan2(target.x-me.position.x,target.z-me.position.z)
-   targets[i]=target.role;power[i]=charge
+   targets[i]=target.role;power[i]=charge;whirl[i]=false
    games[i]='hammer';start[i]=now();label()
   },
   dance(i:number,seconds:number){
@@ -132,12 +139,12 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   },
   tick(t:number){
    if(!available()){clear();return}
-   games.forEach((g,i)=>{if(g==='hammer'&&t-start[i]!>=1)stop(i)})
+   games.forEach((g,i)=>{if(g==='hammer'&&!whirl[i]&&t-start[i]!>=1)stop(i)})
    label()
   },
   packet(t:number,i=active()){
    const action=games[i]!
-   return {action,age:action==='hammer'?t-start[i]!:0,
+   return {action,age:action!=='hammer'?0:whirl[i]?whirlAge(t-start[i]!):Math.min(1,t-start[i]!),
     ...(action==='hammer'?{hammerTarget:targets[i],hammerPower:power[i]||undefined}:{})}
   },
   drive(x:number,z:number,dt:number){
@@ -147,22 +154,17 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
     return velocity
    }
    velocity={x:0,z:0}
-   if(g==='hammer')return velocity
+   if(g==='hammer')return whirl[i]?{x:x*.45,z:z*.45}:velocity
    if(g&&g!=='bubbles'&&Math.hypot(x,z)>.05)stop(i)
    return {x,z}
   },
-  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],pressure:readonly number[]=[]){
+  draw(t:number,peer:Pose|null,online:boolean,worldTime=t,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],acts:readonly HammerAct[]=[]){
    const remote=1-active()
-   if(online){
-    const game=peer&&isPlay(peer.action)?peer.action:''
-    if(game==='hammer'&&peer&&peer!==previous)start[remote]=t-peer.age
-    previous=peer
-    games[remote]=game
-   }
+   if(online)games[remote]=peer&&isPlay(peer.action)?peer.action:''
    players.forEach((actor,i)=>{
-    const age=t-start[i]!,hit=hits[seatRole(i)]??0
-    const game=games[i]!
-    actor.play(game==='hammer'&&age>1?'':game,worldTime,age,hit,undefined,away[seatRole(i)],pressure[seatRole(i)])
+    const role=seatRole(i),game=games[i]!,own=t-start[i]!
+    const age=game!=='hammer'?own:online&&i===remote?swingOf(peer!,t):whirl[i]?1.01+own:own>1?undefined:own
+    actor.play(age===undefined?'':game,worldTime,age??0,hits[role]??0,undefined,away[role],acts[role])
    })
   }
  }

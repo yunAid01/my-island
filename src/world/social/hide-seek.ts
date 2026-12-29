@@ -1,3 +1,4 @@
+import {isSeat,seatLimit} from '../house-lots.ts'
 import {withinReach} from '../play.ts'
 import type {Player} from './pet-dash.ts'
 export type Invitation={kind:'seek',round:number}
@@ -9,12 +10,12 @@ const member=(mask:number,role:number)=>!!(mask&bit(role))
 export function validRound(g:Invitation|Search|Hiding,role:number){
  if(!Number.isSafeInteger(g.round)||g.round<=0)return false
  const keys=Object.keys(g).length
- if(g.kind==='hide')return keys===3&&Number.isInteger(g.host)&&g.host>=0&&g.host<4&&role!==g.host
+ if(g.kind==='hide')return keys===3&&isSeat(g.host)&&role!==g.host
  if(g.kind!=='seek')return false
  if(!('go' in g))return keys===2
  return keys===5&&Number.isSafeInteger(g.go)&&g.go>=g.round+count&&g.go<=g.round+wait+count&&
-  Number.isInteger(g.team)&&g.team>0&&g.team<16&&!member(g.team,role)&&
-  Number.isInteger(g.found)&&g.found>=0&&g.found<=15&&(g.team&g.found)===g.found
+  Number.isInteger(g.team)&&g.team>0&&g.team<bit(seatLimit())&&!member(g.team,role)&&
+  Number.isInteger(g.found)&&g.found>=0&&g.found<bit(seatLimit())&&(g.team&g.found)===g.found
 }
 export function inviting(p:Player,now:number){
  const g=p.game

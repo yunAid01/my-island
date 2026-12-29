@@ -53,6 +53,8 @@ export function batch(root:T.Group,still=false){
   const b=new T.InstancedMesh(m.geometry,m.material,places.length)
   places.forEach((place,i)=>b.setMatrixAt(i,place))
   b.castShadow=b.receiveShadow=true
+  // A model baked for this place alone goes when the place goes.
+  if(list.some(a=>a.userData.ownGeometry))b.userData.ownGeometry=true
   // A wide set of small things: only those on screen need drawing.
   if(places.length>=40)sceneryBatch(b)
   root.add(b)

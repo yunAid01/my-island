@@ -2,6 +2,7 @@ import {islandNow} from '../../island-time.ts'
 import {perform,rice,transplantRice,type Action,type Settlement} from '../../world/settlement.ts'
 import {bedsPerField} from '../../world/farming/fields.ts'
 import type {Profile} from '../profile.ts'
+import {memberFetch} from '../session-over.ts'
 
 type Plots=Settlement['plots']
 type Reply={plots:Plots|null,revision:number,changed:boolean,now:number,receipts:number[]}
@@ -75,7 +76,7 @@ export function gardenSync(profile:Profile,send:Send){
 
 export function sharedGarden(profile:Profile,token:string){
  const garden=gardenSync(profile,async command=>{
-  const response=await fetch('/api/garden',{method:'POST',cache:'no-store',
+  const response=await memberFetch(token,'/api/garden',{method:'POST',cache:'no-store',
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
   if(!response.ok)throw Error('garden offline')

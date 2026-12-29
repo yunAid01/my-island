@@ -1,5 +1,6 @@
 import {InstancedMesh,Matrix4,type Object3D} from 'three'
 import type {FreePlot} from '../world/free-farm-save.js'
+import {toWorld} from '../world/homestead/isle-frame.ts'
 
 // Wild grass is decorative, not a collectible. Suppress its rooted instance
 // only while that soil is tilled. Home grass matrices store game-world
@@ -18,6 +19,7 @@ export function privateGrassMask(scene:Object3D){
    mesh.instanceMatrix.needsUpdate=true
   }
   hidden.clear();lastRoot=root;last=stamp
+  const beds=local.map(p=>toWorld(p.x,p.z))
   // Stones and posies of the outer lawn clumps make way for a private plot too.
   for(const child of [...root.children,...['lawn-stones','lawn-blooms'].map(name=>scene.getObjectByName(name))]){
    if(!(child instanceof InstancedMesh)||!local.length)continue
@@ -26,7 +28,7 @@ export function privateGrassMask(scene:Object3D){
    for(let i=0;i<child.count;i++){
     child.getMatrixAt(i,matrix)
     const {12:x,14:z}=matrix.elements
-    if(!local.some(p=>Math.abs(p.x-x!)<=1.65&&Math.abs(p.z-z!)<=1.65))continue
+    if(!beds.some(p=>Math.abs(p.x-x!)<=1.65&&Math.abs(p.z-z!)<=1.65))continue
     items.set(i,matrix.clone())
     // The grass vertex shader has wind displacement; move the root well
     // below the scene as well as collapsing its geometry.

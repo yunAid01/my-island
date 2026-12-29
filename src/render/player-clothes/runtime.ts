@@ -12,10 +12,11 @@ import {fitHeadwear} from './fit.ts'
 import {designerOf} from '../../world/designer-clothes.ts'
 import {designerCoat} from './designer/coat.ts'
 import {designerLogo} from './designer/logo.ts'
+import type {Seat} from './designer/second-drop.ts'
 import {fitDesignerLimbs,designerStand} from './designer/limbs.ts'
 
 const patterns=new Map<number,T.BufferGeometry[]>()
-const draped=new Map<number,T.BufferGeometry>()
+const draped=new Map<string,T.BufferGeometry>()
 function prepare(root:T.Object3D){
  const head=root.getObjectByName('portrait-head')!,body=root.getObjectByName('portrait-body')!
  const original=root.getObjectByName('home-outfit')!
@@ -27,7 +28,7 @@ function prepare(root:T.Object3D){
   node.add(m)
   return m
  })
- return {head,original,pieces,index:0,hat:0,seated:false}
+ return {head,original,pieces,index:0,hat:0,seated:false as Seat,leg:root.getObjectByName('stride-thigh')?.parent}
 }
 const actors=new WeakMap<T.Object3D,ReturnType<typeof prepare>>()
 
@@ -36,12 +37,14 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  if(!actor)return undefined
  const show=actor.index>0&&!travelling,designer=show?designerOf(clothes[actor.index]):undefined
  fitDesignerLimbs(root,designer)
- const seated=(designer?.designer==='peach'||designer?.designer==='flower')&&!!root.getObjectByName('riding-limbs')?.visible
+ const style=designer?.designer,riding=(style==='peach'||style==='flower'||style==='lemon')&&!!root.getObjectByName('riding-limbs')?.visible
+ const seated:Seat=riding?'ride':style==='lemon'&&(actor.leg?.rotation.x??0)<-1?'chair':false
  if(seated!==actor.seated){
   actor.seated=seated
   if(seated&&designer){
-   let g=draped.get(actor.index)
-   if(!g){g=cut(p=>designerCoat(p,designer,true),designer);draped.set(actor.index,g)}
+   const key=actor.index+seated
+   let g=draped.get(key)
+   if(!g){g=cut(p=>designerCoat(p,designer,seated),designer);draped.set(key,g)}
    actor.pieces[1]!.geometry=g
   }else actor.pieces[1]!.geometry=pattern(actor.index)[1]!
  }

@@ -1,5 +1,7 @@
+import {placeReach,worldReach} from '../src/world/home-bounds.js'
 import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
+import {validBuild} from '../src/world/build/save.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
 import {validRoomStorage} from './room-storage-validation.js'
@@ -147,19 +149,23 @@ function settlement(s,role){
  if(Object.hasOwn(s,'decor')){
   const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath',...barrelKinds,...flowerKinds]
   const occupied=new Set(),barrels=new Set()
-  if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
+  if(!Array.isArray(s.decor)||s.decor.length>120||!fixed(s.decor,s.decor.length,item=>{
    if(!Array.isArray(item)||!kinds.includes(item[0]))return false
    if(barrelKinds.includes(item[0])){if(barrels.has(item[0]))return false;barrels.add(item[0])}
    if(item.length===1)return true
    if(item.length!==4)return false
    const [,x,z,turn]=item
-   if(![x,z].every(n=>Number.isInteger(n)&&Math.abs(n)<=150)||!natural(turn)||turn>3)return false
+   if(![x,z].every(n=>Number.isInteger(n)&&Math.abs(n)<=placeReach)||!natural(turn)||turn>3)return false
    const key=x+','+z
    if(occupied.has(key))return false
    occupied.add(key)
    return true
   }))return false
   keys.push('decor')
+ }
+ if(Object.hasOwn(s,'build')){
+  if(!validBuild(s.build))return false
+  keys.push('build')
  }
  if(Object.hasOwn(s,'fireUntil')){
   if(!natural(s.fireUntil))return false
@@ -213,7 +219,7 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,149,n=>natural(n)&&n<149)||
+  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,154,n=>natural(n)&&n<154)||
    (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')
@@ -251,5 +257,5 @@ export function validProfile(value,role){
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
   (fields(spot,['zone','seed','x','z','yaw'])||
    fields(spot,['zone','seed','x','z','yaw','route'])&&spot.route===2&&spot.seed===0&&spot.zone!=='home')&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
-  [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=220)&&Number.isFinite(spot.yaw)
+  [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=worldReach)&&Number.isFinite(spot.yaw)
 }

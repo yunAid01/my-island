@@ -1,5 +1,6 @@
 // Original, nonmonetary games. Gem actions are public and replayable;
 // Joker deals are local only because the presence channel is public.
+import {seatLimit} from '../../house-lots.ts'
 export const gemNames=['햇살','바다','숲','별빛'] as const
 export const gemGoal=10
 const zero=()=>[0,0,0,0]
@@ -13,7 +14,7 @@ const card=(id:number)=>{
 export const gemCard=card
 export type GemState={bank:number[],wallets:number[][],workshops:number[][],owned:number[][],market:number[],next:number,deck?:number[]}
 // A private room shuffles the stalls; the shared park table replays a fixed row.
-export function gemStart(n=4,rand?:()=>number):GemState{
+export function gemStart(n=seatLimit(),rand?:()=>number):GemState{
  const deck=rand?shuffle(Array.from({length:36},(_,i)=>i),rand):undefined
  const each=rand?4+n*2:8
  return {bank:[each,each,each,each],wallets:seats(n),workshops:seats(n),owned:Array.from({length:n},()=>[]),market:deck?.slice(0,5)??[0,1,2,3,4],next:5,...(deck?{deck}:{})}

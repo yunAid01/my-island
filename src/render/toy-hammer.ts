@@ -1,5 +1,6 @@
+import {seatLimit} from '../world/house-lots.ts'
 import {worldNames} from "./island-storage.ts"
-import {hammerReactions,nearestFriend,type HammerActor} from '../world/toy-hammer.ts'
+import {chargeOf,crushTime,hammerReactions,nearestFriend,whirlDelay,type HammerAct,type HammerActor} from '../world/toy-hammer.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
 import type {Region} from '../world/terrain.ts'
 import type {Vehicle} from '../world/garage.ts'
@@ -46,10 +47,11 @@ type Controls={
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
  const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
- let away:Array<number|undefined>=[],pressure:number[]=[]
+ let away:Array<number|undefined>=[],acts:HammerAct[]=[]
  let hold:{role:number,target:number,start:number,pointer?:number}|undefined
- const cancel=()=>{hold=undefined}
- const charge=()=>hold?Math.round(Math.min(1,Math.max(0,(ctx.now()-hold.start-.15)/1.05))*100):0
+ const crushed:({power:number,start:number}|undefined)[]=[]
+ const cancel=()=>{hold=undefined;fun.relax()}
+ const charge=()=>hold?chargeOf(ctx.now()-hold.start):0
  const samples:({pose:Pose,t:number}|undefined)[]=[]
  const owner=()=>seatRole(ctx.active())
  function nearby(){
@@ -62,7 +64,7 @@ export function hammerControls(ctx:Controls){
    if(ctx.hidden?.(role))continue
    people.push({role,x,y,z,...fun.packet(t,i),hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
   }
-  if(ctx.get)for(let role=0;role<4;role++){
+  if(ctx.get)for(let role=0;role<seatLimit();role++){
    if(role===owner())continue
    const p=ctx.get(role)
    if(!p||ctx.hidden?.(role)||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}
@@ -73,7 +75,7 @@ export function hammerControls(ctx:Controls){
   return people
  }
  function aim(){
-  if(!fun.canSwing()||ctx.blocked())return
+  if(!fun.canSwing()&&!fun.whirling()||ctx.blocked())return
   if(!enabled(owner())){ctx.notice('생활 메뉴에서 뿅망치 놀이를 켜 줘.');return}
   const target=nearestFriend(nearby(),owner())
   if(!target){ctx.notice('뿅망치 놀이를 허용한 친구 옆에 서 줘.');return}
@@ -86,11 +88,9 @@ export function hammerControls(ctx:Controls){
  }
  function release(pointer?:number){
   if(!hold||pointer!==hold.pointer)return
-  const saved=hold,power=charge()
-  cancel()
-  if(saved.role!==owner())return
-  const target=aim()
-  if(target?.role!==saved.target)return
+  const saved=hold,power=charge(),target=saved.role===owner()?aim():undefined
+  if(target?.role!==saved.target){cancel();return}
+  hold=undefined
   fun.swing(target,power);button.hidden=true
  }
  if(typeof window!=='undefined'){
@@ -116,21 +116,35 @@ export function hammerControls(ctx:Controls){
    if(!e.repeat){e.preventDefault();begin()}
    return true
   },
-  release,pressures:()=>pressure,directions:()=>away,
+  release,pressures:()=>acts,directions:()=>away,
   packet(interrupted=false){
    if(!enabled(owner()))return {hammerOff:true as const}
    const {hammerPower}=fun.packet(ctx.now())
    return !interrupted&&hammerPower?{hammerPower}:{}
   },
   tick(){
-   const people=nearby(),target=nearestFriend(people,owner())
-   button.hidden=!target||!fun.canSwing()||ctx.blocked()
-   if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target))cancel()
+   const people=nearby(),t=ctx.now(),whirling=fun.whirling()
+   // Whoever was picked stays picked while the hammer whirls.
+   const target=nearestFriend(whirling&&hold?people.filter(p=>p.role===hold!.role||p.role===hold!.target):people,owner())
+   button.hidden=!target||!fun.canSwing()&&!whirling||ctx.blocked()
+   if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target)||whirling&&!hold)cancel()
+   else if(hold&&!whirling&&t-hold.start>=whirlDelay)fun.charge(hold.target,hold.start)
    if(target&&!button.hidden){
     const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+names[target.role]+' 뿅망치 꾹'
     if(button.textContent!==label)button.textContent=label
    }
-   const reaction=hammerReactions(people);away=reaction.away;pressure=reaction.pressure;return reaction.hits
+   const reaction=hammerReactions(people);away=reaction.away
+   const me=people.find(p=>p.role===owner())
+   acts=away.map((_,role)=>{
+    // The flattened friend keeps an own clock, so a late packet still shows all of it.
+    if(reaction.pressure[role]&&!crushed[role])crushed[role]={power:reaction.pressure[role]!,start:t-reaction.since[role]!}
+    const flat=crushed[role],from=people.find(p=>p.role===role),to=from?.hammerPower&&people.find(p=>p.role===from.hammerTarget)
+    if(flat&&t-flat.start>=crushTime)crushed[role]=undefined
+    return {far:me&&from?Math.hypot(from.x-me.x,from.z-me.z):0,crush:crushed[role]&&{power:flat!.power,age:t-flat!.start},
+     ...(from&&to?{power:from.hammerPower!/100,reach:Math.hypot(to.x-from.x,to.z-from.z)}:{})}
+   })
+   if(hold&&acts[owner()]?.crush)cancel()
+   return reaction.hits
   }
  }
 }

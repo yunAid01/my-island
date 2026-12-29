@@ -1,4 +1,5 @@
-import {homeSites,yardMiddle} from './homestead/sites.ts'
+import {homeSites,hillLot,yardMiddle} from './homestead/sites.ts'
+import {highlandLevel} from './homestead/hill-steps.ts'
 // Fixed slots keep duplicate pieces distinct when a player moves or retrieves one.
 export type YardKind='bench'|'bloom'|'post'|'mill'|'table'|'light'|'fir'|'snowman'|'gifts'|'cane'|'wreath'|'brazier'
 export type Placement=[number,number,number]
@@ -19,8 +20,12 @@ export const starterYard=():Yard=>recipes.map(r=>r.wood||r.miles?null:'bag')
 export const cellSize=1.8
 // A seat keeps its saved cells; the plot they lie on follows its own home.
 let firstRole=0
-export const chooseYards=(guest:boolean)=>{firstRole=guest?2:0}
-const middle=(owner:number)=>yardMiddle(firstRole+owner)
+export const chooseYards=(guest:boolean|0|2|4)=>{firstRole=guest===true?2:Number(guest)}
+// The fifth seat has no housemate, so its second local seat has no yard.
+export const hasYard=(owner:number)=>firstRole+owner<=hillLot
+export const yardLevel=(owner:number)=>firstRole+owner===hillLot?highlandLevel:0
+const nowhere={x:0,z:-9999}
+const middle=(owner:number)=>hasYard(owner)?yardMiddle(firstRole+owner):nowhere
 export const nearYard=(x:number,z:number)=>homeSites.some((_,role)=>{const m=yardMiddle(role);return Math.abs(x-m.x)<8.75&&Math.abs(z-m.z-2.7)<4.4})
 export const yardCell=(owner:number,col:number,row:number)=>{const m=middle(owner);return {x:m.x+(col-4)*cellSize,z:m.z+row*cellSize}}
 export function cellAt(owner:number,x:number,z:number):[number,number]|null{

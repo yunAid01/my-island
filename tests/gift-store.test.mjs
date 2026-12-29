@@ -56,8 +56,8 @@ test('each barrel takes only its own sort of gift',()=>{
  assert.equal(fits('fruitcrate','fruit:3'),false);assert.equal(fits('__proto__','fish:귤'),false)
 })
 test('malformed commands, stores and logs are rejected',()=>{
- for(const bad of [null,[],{},{op:'giftPut'},put(0),put(1,{n:0}),put(1,{n:100}),put(1,{n:1.5}),put(1,{good:'crop:1'}),put(1,{barrel:'4-fishtub'}),put(1,{barrel:'0-bench'}),put(1,{extra:1}),
-  take(4,1),take(1,0),{op:'giftRead',seen:-1,spots},{op:'giftRead',seen:0,spots:{bench:[1,1,1]}},{op:'giftRead',seen:0,spots:{fishtub:[151,0,0]}}])assert.equal(validCommand(bad),false,JSON.stringify(bad))
+ for(const bad of [null,[],{},{op:'giftPut'},put(0),put(1,{n:0}),put(1,{n:100}),put(1,{n:1.5}),put(1,{good:'crop:1'}),put(1,{barrel:'5-fishtub'}),put(1,{barrel:'0-bench'}),put(1,{extra:1}),
+  take(5,1),take(1,0),{op:'giftRead',seen:-1,spots},{op:'giftRead',seen:0,spots:{bench:[1,1,1]}},{op:'giftRead',seen:0,spots:{fishtub:[229,0,0]}}])assert.equal(validCommand(bad),false,JSON.stringify(bad))
  for(const id of [null,'','0','00-fishtub','-1-fishtub','0-fishtub '])assert.equal(readBarrel(id),null)
  assert.equal(validGifts({...emptyGifts(),put:[0,0,0]}),false)
  const out={seq:1,barrel:'0-fishtub',good:'fish:귤빛돔',n:1}

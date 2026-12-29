@@ -6,6 +6,7 @@ import {rise,span} from '../world/harbor.ts'
 import {allMailPosts,mailPosts} from '../world/mailbox.ts'
 import {carve} from './carvings.ts'
 import {group,shape} from './toys.ts'
+import {letters,rings} from './mailbox-letters.ts'
 
 const oak=0x81442e,cedar=0xc67942,ink=0x4e2d29,ivory=0xfff1c8,brass=0xf5b443,berry=0xe53142
 const round=new RoundedBoxGeometry(1,1,1,1,.09)
@@ -76,7 +77,8 @@ const finishes=[
  {color:0xe35b44,edge:0x94392d,side:1,seal:'spark',wax:0xe68b22},
  {color:0x269a90,edge:0x165d60,side:-1,seal:'roseHeart',wax:berry},
  {color:0xf34d90,edge:0x983255,side:1,seal:'roseHeart',wax:0xe03d83},
- {color:0x9364c2,edge:0x5d398e,side:-1,seal:'paw',wax:0x7442b1}
+ {color:0x9364c2,edge:0x5d398e,side:-1,seal:'paw',wax:0x7442b1},
+ {color:0xe0a13a,edge:0x8a5c2c,side:1,seal:'leaf',wax:0x5f8a4a}
 ] as const
 function doorPanel({color,seal,wax}:typeof finishes[number]){
  const p=new T.Group()
@@ -98,18 +100,6 @@ function doorPanel({color,seal,wax}:typeof finishes[number]){
  return rigid(p,'door')
 }
 
-// Raised Hangul strokes use the same local grid on all four plaques. They
-// keep their edges at oblique angles and need no installed Korean font.
-const letters:Record<string,number[][]>={
- 윤:[[0,6,10,6],[4,6,4,3.7],[7,6,7,3.7],[1.6,3.3,1.6,.6,9,.6]],
- 박:[[1,11.5,1,6,5.3,6,5.3,11.5],[1,9,5.3,9],[8.4,12,8.4,5.5],[8.4,9.2,10,9.2],[1.9,3.5,8.4,3.5,8.4,.2]],
- 꾸:[[.9,11,4.1,11,3.8,6.9],[5.7,11,9,11,8.6,6.9],[0,4.8,10,4.8],[5,4.8,5,.4]],
- 익:[[8.6,12,8.6,5.5],[1.8,3.5,8.6,3.5,8.6,.2]],
- 효:[[3,12,7,12],[.7,10,9.3,10],[3,3.6,3,.9],[7,3.6,7,.9],[0,.9,10,.9]],
- 선:[[3.6,11.8,3.1,8.5,.5,5.8],[3.1,8.5,5.8,5.9],[5.5,9,8.8,9],[8.8,12,8.8,4],[2.1,3.4,2.1,.5,9,.5]],
- 혜:[[1.6,12,4,12],[0,10,5.5,10],[6.9,11.4,6.9,1.2],[10,12,10,.5],[5,8.5,6.9,8.5],[5,4.6,6.9,4.6]],
- 린:[[1,11.5,5.6,11.5,5.6,8.5,1,8.5,1,5.6,6,5.6],[8.8,12,8.8,4],[2,3.4,2,.5,9,.5]]
-}
 const ring=new T.TorusGeometry(1,.31,5,16)
 function plaque(name:string){
  const p=new T.Group()
@@ -126,10 +116,7 @@ function plaque(name:string){
     shape(g,flat,ink,x+dx/2,y+dy/2,0,Math.hypot(dx,dy)+1.05,1.29,.98).rotation.z=Math.atan2(dy,dx)
    }
   }
-  if(letter==='윤')shape(g,ring,ink,5,9.4,0,3.28,1.78,1.4)
-  if(letter==='익')shape(g,ring,ink,3.26,8.8,0,2.55,2.35,1.4)
-  if(letter==='효')shape(g,ring,ink,5,6.8,0,3.05,1.72,1.4)
-  if(letter==='혜')shape(g,ring,ink,2.64,6.5,0,1.95,1.95,1.4)
+  for(const [x,y,w,h] of rings[letter]??[])shape(g,ring,ink,x,y,0,w,h,1.4)
  })
  const plate=rigid(p,name)
  plate.position.set(0,.428,.059)
@@ -163,9 +150,9 @@ export function houseMailboxes(home:T.Scene,full=false){
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
  const message=envelope(),signal=semaphore()
- const boxes=(full?allMailPosts:mailPosts).map(({owner,x,z})=>{
+ const boxes=(full?allMailPosts:mailPosts).map(({owner,x,y,z})=>{
   const {side,edge,color}=finishes[owner]
-  const pivot=group(root,x,0,z)
+  const pivot=group(root,x,y,z)
   pivot.visible=owner<mailNames.length
   pivot.name='mailbox-'+owner
   pivot.rotation.y=side*.16

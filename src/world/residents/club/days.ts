@@ -3,7 +3,7 @@ import {wanderer} from '../life/wander.ts'
 import type {ClubId} from './people.ts'
 import {hillHamletMode} from './hill-hamlet.ts'
 import {hillClubStops} from './hill-days.ts'
-import {clubGroupRun,normalClubClock} from './group-run.ts'
+import {clubGroupRun,normalClubClock,prepareGroupRun} from './group-run.ts'
 
 // The chairman runs from place to place; his deputy strolls, and lies down.
 export type ClubScene='home'|'pond'|'sea'|'alley'|'street'
@@ -28,4 +28,9 @@ export function clubAt(id:ClubId,seconds:number){
  if(rest===undefined)return {x,z,yaw,stop,speed,kind:id==='taeyoung'?'walk' as const:'run' as const}
  // Nobody holds a single pose for three minutes.
  return {x,z,yaw,stop,speed:0,kind:rest%26<15?(act==='run'?'stretch':act):rest%26<20?'stretch' as const:'observe' as const}
+}
+export function* prepareClub(id:ClubId,seconds:number,ahead=0){
+ const mode=hillHamletMode(),period=clubStay*hillClubStops[id].length
+ if(mode===4)yield* prepareGroupRun(period)
+ yield* (mode?hillDays:days)[id].prepare(mode===4?normalClubClock(seconds,period):seconds,ahead)
 }

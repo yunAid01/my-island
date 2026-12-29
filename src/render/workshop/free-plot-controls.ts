@@ -1,3 +1,4 @@
+import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import type {Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
@@ -18,15 +19,16 @@ export function freePlotControls(input:ControlsInput){
  function freeObstacle(x:number,z:number){
   return ctx.freeBlocked(x,z)||ctx.people().some(p=>p!==ctx.player().position&&Math.hypot(x-p.x,z-p.z)<.8)
  }
+ const here=(p:Point)=>worldIn(ctx.region(),p)
  function closeFree(){
   const p=ctx.player().position
-  return regionPlots(s,ctx.region(),ctx.variant()).filter(q=>Math.hypot(q.x-p.x,q.z-p.z)<2.65)
-   .sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z))[0]
+  return regionPlots(s,ctx.region(),ctx.variant()).filter(q=>{const at=here(q);return Math.hypot(at.x-p.x,at.z-p.z)<2.65})
+   .sort((a,b)=>distance(here(a).x,here(a).z)-distance(here(b).x,here(b).z))[0]
  }
  function digCandidate(){
   const p=ctx.player(),yaw=p.rotation.y
-  const spot=freeSpot(p.position.x+1.5*Math.sin(yaw),p.position.z+1.5*Math.cos(yaw))
-  if(distance(spot.x,spot.z)>3.5||!canTill(s,ctx.region(),ctx.variant(),spot,freeObstacle))return
+  const spot=savedIn(ctx.region(),freeSpot(p.position.x+1.5*Math.sin(yaw),p.position.z+1.5*Math.cos(yaw)))
+  if(!spot||distance(here(spot).x,here(spot).z)>3.5||!canTill(s,ctx.region(),ctx.variant(),spot,freeObstacle))return
   return spot
  }
  function openFree(spot:Point){select({x:spot.x,z:spot.z});show(freePage)}
@@ -36,7 +38,7 @@ export function freePlotControls(input:ControlsInput){
   const expected=freeExpansionPlan(s,region,variant,spot,dir,freeObstacle)
   if(!expected){ctx.notice('확장할 자리와 마일을 확인해 줘.');show(freePage);return}
   panel.close()
-  approachWork(spot.x,spot.z,1.34,()=>{
+  approachWork(here(spot).x,here(spot).z,1.34,()=>{
    if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
    const previous=structuredClone(s.freePlots)
    if(!expandFree(s,region,variant,spot,dir,freeObstacle,expected)){
@@ -52,7 +54,7 @@ export function freePlotControls(input:ControlsInput){
   const before=findFree(s,region,variant,spot)
   if(type==='dig'&&!canTill(s,region,variant,spot,freeObstacle))return
   panel.close()
-  approachWork(spot.x,spot.z,1.34,()=>{
+  approachWork(here(spot).x,here(spot).z,1.34,()=>{
    if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
    const previous=structuredClone(s.freePlots)
    const oldCrop=before?.crop

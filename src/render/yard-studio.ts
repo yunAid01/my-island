@@ -1,0 +1,30 @@
+import * as T from 'three'
+import {laterRoom} from '../app/later-room.ts'
+import type {Settlement} from '../world/settlement.ts'
+import type {YardBook} from './yard-book.ts'
+import {yardView} from './yard-view.ts'
+import type {isleRoom} from './build/room.ts'
+import type {Wire} from './build/share.ts'
+
+type Options={home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,people:()=>readonly {x:number,z:number}[],
+ locked:()=>boolean,reset:()=>void,save:()=>boolean,notice:(text:string)=>void}
+// The home island at the start of the game: old yard squares only. The building
+// table and everything set down freely follow once the island is on screen.
+export function yardStudio(ctx:Options){
+ const view=yardView(ctx.home,ctx.book),focus=new T.Vector3()
+ let room:ReturnType<typeof laterRoom<ReturnType<typeof isleRoom>>>|undefined
+ return {
+  focus,
+  link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null}){room=laterRoom(()=>import('./build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
+  show:()=>room?.use(r=>r.show()),
+  open:()=>!!room?.ready()?.open(),
+  blocked:(x:number,z:number)=>!!room?.ready()?.blocked(x,z),
+  refresh:()=>room?.ready()?.refresh(),
+  draw(t:number){
+   view.draw(t)
+   const ready=room?.ready(),lens=ready?.draw(t),at=lens&&ready?.focus()
+   if(at)focus.copy(at)
+   return lens
+  }
+ }
+}

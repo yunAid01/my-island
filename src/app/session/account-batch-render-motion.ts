@@ -5,22 +5,23 @@ import {accountHousePass} from '../../world/account-home-navigation.ts'
 import type {AccountWorld} from '../../world/residents/club/world-roster.ts'
 import {walkingGround} from '../../world/journey.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
-const pose=(p:VisualFoot):PublicBody=>({zone:'home',seed:0,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:false,action:'',age:0})
-const predict=(pass:typeof accountHomePass)=>(p:VisualFoot,dx:number,dz:number,ms:number):VisualFoot=>{
- if(p.region!=='home')throw Error('Preview only supports home')
- return staticAccountWalk({...p,region:'home'},dx,dz,ms,(_,x,z)=>pass(x,z))
+type Away={region:'lava',pass:typeof accountHomePass}
+const pose=(p:VisualFoot):PublicBody=>({zone:p.region==='lava'?'lava':'home',seed:0,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:false,action:'',age:0})
+const predict=(pass:typeof accountHomePass,region:'home'|'lava')=>(p:VisualFoot,dx:number,dz:number,ms:number):VisualFoot=>{
+ if(p.region!==region)throw Error('Unexpected region')
+ return staticAccountWalk({...p,region},dx,dz,ms,(_,x,z)=>pass(x,z))
 }
-export async function accountBatchRenderMotion(port:BatchMovementPort,clock=()=>performance.now(),world?:AccountWorld){
- const pass=world?(x:number,z:number)=>accountHousePass(world,x,z):accountHomePass
- const m=await batchedMovement(port,predict(pass)),initial=m.authority()
- if(initial?.region!=='home')throw Error('Invalid home checkpoint')
+export async function accountBatchRenderMotion(port:BatchMovementPort,clock=()=>performance.now(),world?:AccountWorld,away?:Away){
+ const pass=away?.pass??(world?(x:number,z:number)=>accountHousePass(world,x,z):accountHomePass)
+ const region=away?.region??'home',m=await batchedMovement(port,predict(pass,region)),initial=m.authority()
+ if(initial?.region!==region)throw Error('Invalid arrival checkpoint')
  let from=m.predicted(),to=from,at=clock(),busy=false,retries=0,retryAt=0,greeting=false,work=false,dead=false
  const visual=(now=clock())=>{
   const t=Math.max(0,Math.min(1,(now-at)/movementSlotMs))
   const x=from.x+(to.x-from.x)*t,z=from.z+(to.z-from.z)*t
   // No visual interpolation across a static blocked corner.
   if(!pass(x,z))return t<1?{...from}:{...to}
-  return {...to,x,z,y:walkingGround('home',0,x,z)??to.y,yaw:from.yaw+Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw))*t}
+  return {...to,x,z,y:walkingGround(region,0,x,z)??to.y,yaw:from.yaw+Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw))*t}
  }
  function target(now:number){from=visual(now);to=m.predicted();at=now}
  const askGreeting=()=>{greeting=true}
@@ -48,11 +49,11 @@ export async function accountBatchRenderMotion(port:BatchMovementPort,clock=()=>
    if(result.kind!=='confirmed')return {kind:'idle' as const}
    retries=0;retryAt=0;target(clock())
    const foot=m.authority()
-   if(!foot||foot.region!=='home'){dead=true;return {kind:'blocked' as const}}
+   if(!foot||foot.region!==region){dead=true;return {kind:'blocked' as const}}
    if(isGreeting)greeting=false;if(isWork)work=false
    return {kind:'confirmed' as const,body:pose(foot),hint:foot.checkpointHint,greet:isGreeting,work:isWork}
   }catch{dead=true;return {kind:'blocked' as const}}finally{busy=false}
  }
  const settled=()=>!dead&&!busy&&!greeting&&!work&&m.authority()!==null
- return {initial:pose(initial),step,askGreeting,askWork,settled,planning:()=>pose(m.predicted()),visual:()=>pose(visual())}
+ return {initial:pose(initial),step,askGreeting,askWork,settled,authority:m.authority,planning:()=>pose(m.predicted()),visual:()=>pose(visual())}
 }

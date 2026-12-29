@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fruitReaction} from './snack-fruit.ts'
 import {isFruit,snackDuration,type Snack,type SnackKind} from '../world/snack.ts'
 import {tailored} from './tailoring.ts'
+import {snackSleeve} from './player-clothes/designer/sleeves.ts'
 import {playerHand} from './player-hand.ts'
 import {snackModel} from './snack-model.ts'
 import {tasteFace} from './expression.ts'
@@ -20,7 +21,7 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial|undefined,
  const size=dye===undefined?1:.85
  const cloth=tailored(sleeve,'shirt',dye??0xffffff,0,-.105,0,.269*size,.358,.272*size)
  if(fabric)cloth.material=fabric
- tailored(sleeve,'brim',0xfff6d8,0,-.226,0,.27*size,.061,.26*size)
+ const cuff=tailored(sleeve,'brim',0xfff6d8,0,-.226,0,.27*size,.061,.26*size)
  tailored(wrist,'mitt',skin,0,-.112,0,.191*size,.386,.183*size)
  const hand=playerHand(parent,side,skin,0,0,0,.218*size,.213*size,.226*size)
  hand.name='snack-hand-'+side
@@ -31,6 +32,7 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial|undefined,
   part.quaternion.setFromUnitVectors(down,direction.subVectors(b,a).normalize())
  }
  return (target:T.Vector3,grasp=1)=>{
+  if(fabric)snackSleeve(cloth,cuff,side,fabric)
   hand.position.lerpVectors(rest,target,grasp)
   shoulder.set(.332*size*side,.79,.094)
   direction.subVectors(hand.position,shoulder)

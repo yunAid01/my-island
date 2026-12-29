@@ -1,3 +1,4 @@
+import {isSeat} from './house-lots.ts'
 import {validBumper,type BumperPacket} from './bumper.ts'
 import {isRide,landmark,type Landmark,type RideKind} from './theme-park.ts'
 import type {Pose} from './pair.ts'
@@ -5,16 +6,16 @@ import {bonkRides,validBonk,type RideBonk} from './ride-bonk.ts'
 export type Attraction=RideKind|Landmark['kind']|'coaster'|'bumper'
 export type RidePack={id:number,host:number,site:number,kind:Attraction,count:number,members:number[],start:number,bumper?:BumperPacket,bonk?:RideBonk,calm?:true}
 const fields=new Set(['host','site','kind','count','members','start','id','bumper','bonk','calm'])
-const role=(v:number)=>Number.isInteger(v)&&v>=0&&v<4
+const stall=(v:number)=>Number.isInteger(v)&&v>=0&&v<4
 export function validRide(v:unknown,sender:Pose):v is RidePack{
  if(!v||typeof v!=='object'||sender.zone!=='travel'||!sender.park||sender.table!==undefined)return false
  const p=v as RidePack
- if(Object.keys(p).some(k=>!fields.has(k))||!role(p.host)||!Number.isSafeInteger(p.id)||p.id<=0||
+ if(Object.keys(p).some(k=>!fields.has(k))||!isSeat(p.host)||!Number.isSafeInteger(p.id)||p.id<=0||
   !Number.isSafeInteger(p.start)||p.start<0||!Number.isInteger(p.count)||p.count<2||p.count>4||
-  !Array.isArray(p.members)||p.members.length>p.count||!p.members.every(role)||p.members[0]!==p.host||
+  !Array.isArray(p.members)||p.members.length>p.count||!p.members.every(isSeat)||p.members[0]!==p.host||
   new Set(p.members).size!==p.members.length||!p.members.includes(sender.role)||p.start>0&&p.members.length!==p.count)return false
  const fixed=landmark(p.site)
- if(fixed?p.kind!==fixed.kind:p.site===8?p.kind!=='coaster':p.site===4?p.kind!=='bumper':!role(p.site)||!isRide(p.kind))return false
+ if(fixed?p.kind!==fixed.kind:p.site===8?p.kind!=='coaster':p.site===4?p.kind!=='bumper':!stall(p.site)||!isRide(p.kind))return false
  if(p.calm!==undefined&&p.calm!==true||p.bonk!==undefined&&(p.calm||!p.start||!bonkRides.has(p.kind)||!validBonk(p.bonk,sender.role,p.members)))return false
  return p.bumper===undefined||p.site===4&&p.start>0&&validBumper(p.bumper,sender.role===p.host)
 }

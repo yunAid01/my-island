@@ -6,6 +6,7 @@ import {accountPreviewHouses} from './account-preview-houses.ts'
 import {homeScene} from './home-scene.ts'
 import {friend} from '../../render/friends.ts'
 import {applyAvatar} from '../../render/player-avatar.ts'
+import {lookOf} from '../../world/hair.ts'
 import {dressPlayer} from '../../render/player-clothes.ts'
 import {workDuration} from '../../world/farm-motion.ts'
 import {peerMotion} from '../../world/social/peer-motion.ts'
@@ -65,7 +66,7 @@ export function accountWorldScene(scene:T.Scene,lease:Lease){
   const motion=e.motion(p,t,mine&&!authoritative||!root.visible)
   if(interpolated&&root.visible)motion.step=Math.hypot(motion.x-root.position.x,motion.z-root.position.z)
   root.visible=true;root.position.set(motion.x,motion.y,motion.z);root.rotation.y=motion.yaw
-  applyAvatar(root,p.avatar);dressPlayer(root,p.wearing,p.hat)
+  applyAvatar(root,lookOf(p));dressPlayer(root,p.wearing,p.hat)
   const q=events.get(peer.role)??[]
   let event=active.get(peer.role)
   if(event&&(event.event.generation!==peer.generation||t-event.start>Math.max(.18,workDuration(event.event.body.action)))){active.delete(peer.role);event=undefined}

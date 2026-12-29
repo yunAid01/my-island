@@ -52,7 +52,7 @@ export function themePark(ctx:Options){
  let actor:ReturnType<typeof friend>,key='',park=readPark(null),time=0,elapsed=0,mode:'wait'|'coaster'|'walk'|'ferry'|'depart'|'snack'|'race'|'ride'|'build'|'chop'|'haunt'|'rail'='walk'
  let haunt:ReturnType<typeof hauntedInterior>|undefined,ticketVisits=0,admitted=false,asked=true
  let party=rideParty(0),slot=0,lastFrame=0
- const walkers=Array.from({length:4},parkWalker)
+ const walkers=Array.from({length:5},parkWalker)
  let peerClock=0,socialTime=0,talking=-1,talkMood:ParkMood='greet',talkStart=0
  const lastLines=new Map<string,number>()
  let riders:ReturnType<typeof friend>[]=[]

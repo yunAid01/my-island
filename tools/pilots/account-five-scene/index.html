@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꾸익섬 · 로컬 이동 검수</title>
+<style>
+body{margin:0;background:#fff7dc;color:#235c4c;font:16px system-ui}
+form{margin:8vh auto;max-width:26rem;padding:1rem}button,input{padding:.7rem;font:inherit;border:1px solid #456;border-radius:1rem}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}label{display:block;margin:1rem 0}
+button{background:#286854;color:white;cursor:pointer}input{display:block;margin-top:.5rem}
+</style>
+<form><h1>오늘은 어느 섬으로 갈까요?</h1><nav></nav>
+<section hidden><label>아이디<input autocomplete="off" required></label>
+<label>암호<input autocomplete="off" type="password" required></label>
+<button type="submit">입장하기</button></section><output role="alert"></output></form>
+<main></main>
+<script type="module">
+if(location.hostname!=='127.0.0.1')throw Error('Local only')
+const form=document.querySelector('form'),nav=form.querySelector('nav'),[user,secret]=form.querySelectorAll('input')
+const worlds=['dkrc','janghowon','healing','boksul'],config=await (await fetch('/api/world',{redirect:'error'})).json()
+if(!config.available||config.gameReady!==false||config.worlds.length!==4||!config.worlds.every((w,i)=>w.id===worlds[i]))throw Error('Closed')
+let worldId,token,busy=false,ended=false
+for(const w of config.worlds){
+ const b=document.createElement('button');b.type='button';b.dataset.world=w.id;b.textContent=w.label
+ b.onclick=()=>{worldId=w.id;form.querySelector('section').hidden=false;form.querySelector('h1').textContent=w.label;nav.hidden=true;user.focus()}
+ nav.append(b)
+}
+const post=(path,c)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+ body:JSON.stringify(c),cache:'no-store',redirect:'error',keepalive:c.op==='account-release'})
+const release=async()=>{if(!token)return;const r=post('/api/world',{op:'account-release'});token=undefined;await r.catch(()=>{})}
+addEventListener('pagehide',()=>{ended=true;void release()})
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!worldId||busy||ended)return
+ busy=true
+ try{
+  const attempt=post('/api/world',{op:'account-login',worldId,loginId:user.value,password:secret.value})
+  secret.value=user.value=''
+  const response=await attempt,ticket=await response.json()
+  token=ticket.token
+  if(!response.ok||ticket.gameReady!==false||!token||ticket.worldId!==worldId||ended)throw Error()
+  const read=await post('/api/profile',{op:'load-existing'}),profile=await read.json()
+  if(!read.ok||profile.worldId!==worldId||!Number.isSafeInteger(profile.revision)||profile.revision<1||!profile.state?.home||ended)throw Error()
+  const r=await post('/api/world',{op:'account-renderer'})
+  if(!r.ok||r.headers.get('Cache-Control')!=='private, no-store'||!r.headers.get('Content-Type')?.startsWith('text/javascript')||ended)throw Error()
+  const url=URL.createObjectURL(await r.blob())
+  try{
+   const entry=await import(url)
+   if(ended)throw Error()
+   form.hidden=true
+   await entry.open(ticket,release)
+  }finally{URL.revokeObjectURL(url)}
+ }catch{
+  await release();busy=false;form.hidden=false
+  form.querySelector('output').textContent='입장 권한과 검수 상태를 확인해 주세요.'
+ }
+}
+</script>
+</html>

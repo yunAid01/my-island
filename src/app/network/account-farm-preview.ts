@@ -1,13 +1,16 @@
 import {stage,type Settlement} from '../../world/settlement.ts'
 export type FarmOp='dig'|'plant'|'water'|'harvest'
 export type FarmCommand={op:FarmOp,index:number,revision:number,crop?:number}
-export type FarmPort={read():Promise<{status:number,data:unknown}>,send(c:FarmCommand):Promise<{status:number,data:unknown}>}
+export type SupplyCommand={op:'supply',revision:number}&({item:'seed',crop:number}|{item:'can'|'shovel'})
+export type FarmPort={read():Promise<{status:number,data:unknown}>,send(c:FarmCommand):Promise<{status:number,data:unknown}>,
+ supply?(c:SupplyCommand):Promise<{status:number,data:unknown}>}
 export type FarmView={worldId:string,worldRevision:number,assetRevision:number,revision:number,plots:Settlement['plots'],
- phases:number[],now:number,seeds:number[],stock:number[],miles:number}
+ phases:number[],now:number,seeds:number[],stock:number[],miles:number,hasCan?:boolean,equipped?:''|'can'|'shovel'}
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function farmView(data:unknown,worldId:string):FarmView|null{
  const v=data as FarmView
  if(!v||v.worldId!==worldId||![v.worldRevision,v.assetRevision,v.revision,v.now,v.miles].every(safe)||
+ (('hasCan' in v||'equipped' in v)&&(typeof v.hasCan!=='boolean'||!['','shovel','can'].includes(v.equipped!)||v.equipped==='can'&&!v.hasCan))||
  !Array.isArray(v.plots)||v.plots.length!==4||Object.keys(v.plots).length!==4||!v.plots.every(p=>p&&typeof p.dug==='boolean'&&[-1,0,1,2,3].includes(p.crop)&&
   Number.isSafeInteger(p.watered)&&p.watered>=-1&&(p.crop<0?p.watered===-1:p.dug))||
  !Array.isArray(v.phases)||v.phases.length!==4||Object.keys(v.phases).length!==4||!v.phases.every((p,i)=>p===stage(v.plots[i]!,v.now))||

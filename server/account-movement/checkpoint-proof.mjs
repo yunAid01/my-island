@@ -17,7 +17,7 @@ export function checkpointProofAuthority({handle,verify,privateKey,hintOnly=fals
   if(result.status!==200||command?.op!=='batch'||result.data?.replayed!==false)return result
   const p=result.data,now=clock(),live=verify(header,now)
   if(!same(actor,live)||!validAccountSeat(actor.worldId,actor.role)||!positive(actor.generation)||actor.expires<=now||
-   p.mode!=='field'||p.trip!==null||p.region!=='home'||p.seed!==0||p.nextSequence!==command.sequence+1||!positive(p.checkpointRevision)||![p.x,p.y,p.z,p.yaw].every(Number.isFinite))return result
+   p.mode!=='field'||p.trip!==null||!permitted(p.region)||p.seed!==0||p.nextSequence!==command.sequence+1||!positive(p.checkpointRevision)||![p.x,p.y,p.z,p.yaw].every(Number.isFinite))return result
   try{
    const body={zone:p.region,seed:p.seed,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:false,action:'',age:0}
    const data={v:1,worldId:actor.worldId,role:actor.role,generation:actor.generation,serial:p.checkpointRevision,issued:now,expires:Math.min(actor.expires,now+2000),body}
@@ -30,5 +30,7 @@ export function checkpointProofAuthority({handle,verify,privateKey,hintOnly=fals
    return {status:200,data:{...p,[hintOnly?'checkpointHint':'checkpointProof']:{payload,signature}}}
   }catch{return result} // a post-CAS signing failure never retries a write
  }
+ const permitted=region=>region==='home'||region==='lava'&&hintOnly&&env.ISLAND_LOCAL_VOYAGE==='1'&&
+  env.ISLAND_ACCOUNT_QUOTA_SYNTHETIC_PILOT==='1'&&!env.VERCEL&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production'
  return {move,publicKey}
 }

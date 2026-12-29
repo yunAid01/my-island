@@ -3,6 +3,7 @@ import {mkdir} from 'node:fs/promises'
 import {settlement} from '../src/world/settlement.ts'
 import {mainHomes} from '../src/world/main-homes.ts'
 import {close,errors,mail,open,rows} from './seats-harness.mjs'
+import {flatPieces} from '../src/world/house-visit.ts'
 // Two real pages: an owner's seat knocks at the first guest's door, is let in,
 // looks round and leaves. The guest's room must come through unchanged.
 const out=process.env.CHECK_DIR??'private/house-visit'
@@ -35,7 +36,7 @@ try{
  assert.equal(await guest.p.locator('#openRoomDecor').isVisible(),false,'nothing to decorate')
  assert.equal(await guest.p.locator('#roomControls select option').count(),2)
  assert.equal(await guest.p.evaluate(()=>document.querySelector('#game').dataset.roomKey),'house:2')
- assert.deepEqual(mail.filter(m=>m.event==='visit'&&m.mail.kind==='room'&&m.mail.room===0).at(-1).mail.pieces,pieces.flatMap(p=>[p.index,p.x*2,p.z*2,p.turn]))
+ assert.deepEqual(mail.filter(m=>m.event==='visit'&&m.mail.kind==='room'&&m.mail.room===0).at(-1).mail.pieces,flatPieces(pieces))
  await guest.p.click('#roomLeave')
  await guest.p.waitForFunction(()=>!document.querySelector('#game').classList.contains('indoors'))
  await guest.p.waitForTimeout(3000)

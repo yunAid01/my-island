@@ -8,6 +8,8 @@ const {outputFiles}=await build({stdin:{contents:`
  import {playMenu} from './src/render/play-menu.ts'
  import {hammerControls,hammerSetting} from './src/render/toy-hammer.ts'
  import {publicPose,readPose} from './src/world/pair.ts'
+ import {hammerPart} from './src/render/hammer-play/part.ts'
+ window.hammerPart=hammerPart
  import {selectGuestStorage} from './src/render/island-storage.ts'
  window.setup=role=>{
   selectGuestStorage(role)
@@ -18,7 +20,7 @@ const {outputFiles}=await build({stdin:{contents:`
   const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0xbcca88}));ground.rotation.x=-Math.PI/2;scene.add(ground)
   const actors=[friend(scene,false),friend(scene,true)]
   actors[0].root.position.set(-.72,0,0);actors[1].root.position.set(.72,0,0)
-  camera.position.set(0,3.7,innerWidth<600?8.8:6.8);camera.lookAt(0,1.05,0)
+  camera.position.set(0,4.4,innerWidth<600?11:8.2);camera.lookAt(0,1.5,0)
   let clock=10,peer=null;const none=()=>{}
   const fun=playMenu(actors,()=>role,()=>clock,()=>true,none,none,true,()=>true)
   const toy=hammerControls({players:actors,active:()=>role,now:()=>clock,button:document.querySelector('#hammer'),fun,zone:()=> 'home',seed:()=>0,riding:none,blocked:()=>false,notice:none,get:i=>i===1-role?peer:null})
@@ -27,11 +29,11 @@ const {outputFiles}=await build({stdin:{contents:`
    clock=time;peer=packet?readPose(packet,role):null
    if(peer)actors[1-role].root.rotation.y=peer.yaw
    for(const [i,a] of actors.entries())a.animate(clock+i*.3,0,false,0)
-   fun.tick(clock);const hits=toy.tick();fun.draw(clock,peer,true,clock,hits,toy.directions(),toy.pressures())
+   fun.tick(clock);const hits=toy.tick();window.toyHammer=toy;fun.draw(clock,peer,true,clock,hits,toy.directions(),toy.pressures())
    const own=actors[role].root
    const pose=publicPose({role,zone:'home',seed:0,x:own.position.x,y:0,z:0,yaw:own.rotation.y,wave:false,...fun.packet(clock),...toy.packet()})
    const visible=(obj)=>{for(let a=obj;a;a=a.parent)if(!a.visible)return false;return true}
-   const visual=actors.map(a=>({height:a.root.getObjectByName('portrait-body').scale.y,mallet:visible(a.root.getObjectByName('toy-hammer-mallet')),stars:visible(a.root.getObjectByName('toy-hammer-dizzy-stars')),tilt:a.root.getObjectByName('portrait-body').rotation.z,headX:a.root.getObjectByName('portrait-head').getWorldPosition(new T.Vector3()).x}))
+   const visual=actors.map(a=>({height:a.root.getObjectByName('portrait-body').scale.y,turn:a.root.getObjectByName('portrait-body').rotation.y,size:a.root.getObjectByName('toy-hammer-head')?.scale.x??0,mallet:visible(a.root.getObjectByName('toy-hammer-mallet')),stars:visible(a.root.getObjectByName('toy-hammer-dizzy-stars')),tilt:a.root.getObjectByName('portrait-body').rotation.z,headX:a.root.getObjectByName('portrait-head').getWorldPosition(new T.Vector3()).x}))
    renderer.render(scene,camera)
    return {pose,visual,hits}
   }
@@ -42,7 +44,7 @@ await mkdir('.local-only',{recursive:true})
 try{
  for(const [i,viewport] of [{width:1280,height:720},{width:390,height:844}].entries()){
   const p=await browser.newPage({viewport,hasTouch:!!i});pages.push(p);p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error'&&/shader|WebGLProgram|GL_INVALID/.test(e.text()))errors.push(e.text())})
-  await p.setContent('<html><meta charset="utf-8"><style>body{margin:0;font:16px sans-serif}button{position:relative;margin:4px}canvas{position:absolute;inset:0}</style><body><button id="wave">인사</button><button id="hammer">뿅망치</button></body></html>');await p.addScriptTag({content:outputFiles[0].text});await p.evaluate(i=>window.setup(i),i)
+  await p.setContent('<html><meta charset="utf-8"><style>body{margin:0;font:16px sans-serif}button{position:relative;margin:4px}canvas{position:absolute;inset:0}</style><body><button id="wave">인사</button><button id="hammer">뿅망치</button></body></html>');await p.addScriptTag({content:outputFiles[0].text});await p.evaluate(i=>window.setup(i),i);await p.evaluate(()=>window.hammerPart)
  }
  let states=await Promise.all(pages.map(p=>p.evaluate(()=>window.advance({time:10}))))
  const next=async(time)=>{states=await Promise.all(pages.map((p,i)=>p.evaluate(args=>window.advance(args),{time,packet:states[1-i].pose})))}
@@ -53,26 +55,42 @@ try{
  await pages[0].screenshot({path:'.local-only/hammer-PC.png'});await pages[1].screenshot({path:'.local-only/hammer-mobile.png'})
  await next(11.2);await next(11.3)
  assert.ok(states.every(s=>s.visual.every(v=>!v.mallet&&!v.stars)))
- await pages[0].keyboard.down('KeyH');await next(12.6)
+ // Hold: both screens see the same whirl, and the hammer swells stage by stage.
+ const shots=async name=>{for(const [i,p] of pages.entries())await p.screenshot({path:'.local-only/'+name+(i?'-mobile':'-PC')+'.png'})}
+ await pages[0].keyboard.down('KeyH')
+ const sizes=[]
+ for(const [stage,time] of [11.62,12.2,12.72,13.4].entries()){
+  await next(time-.02);await next(time-.01);await next(time);await next(time+.001)
+  assert.ok(states[0].pose.age>1,'the whirl travels as an old-page-safe action')
+  assert.ok(states.every(s=>s.visual[0].mallet&&s.visual[1].height===1))
+  assert.ok(Math.abs(states[0].visual[0].size-states[1].visual[0].size)<.08,'same hammer size on both screens')
+  sizes.push(states[1].visual[0].size);await shots('stage-'+stage)
+ }
+ for(let i=1;i<4;i++)assert.ok(sizes[i]>sizes[i-1]+.2,'the hammer grows at every stage: '+sizes)
  assert.match(await pages[0].locator('#hammer').innerText(),/최대/)
- await pages[0].keyboard.up('KeyH');await next(12.61);await next(12.62);await next(13.225);await next(13.23)
- for(const s of states)assert.ok(s.visual[1].height<.25&&s.visual[0].height===1)
- await pages[0].screenshot({path:'.local-only/squash-PC.png'});await pages[1].screenshot({path:'.local-only/squash-mobile.png'})
- await next(13.8);await next(13.9)
+ await pages[0].keyboard.up('KeyH')
+ for(const [name,age] of [['slam-0',.08],['slam-1',.17],['slam-2',.27],['slam-3',.37],['slam-4',.48],['slam-5',.75]]){
+  await next(13.4+age);await next(13.401+age);await shots(name)
+  if(age>.4&&age<.8)for(const s of states)assert.ok(s.visual[1].height<.25&&s.visual[0].height===1)
+ }
+ await next(14.49);await next(14.5);assert.ok(states.every(s=>!s.visual[0].mallet&&s.visual[1].height<.25),'still flat after the hammer lifts')
+ await shots('flat')
+ await next(14.8);await shots('pop');await next(14.88);await shots('pop-2')
+ await next(15.4);await next(15.5)
  assert.ok(states.every(s=>s.visual.every(v=>v.height===1)))
- await pages[1].locator('#hammerSetting').click();await next(14);await next(14.1);await pages[0].keyboard.press('KeyH');await next(14.25)
+ await pages[1].locator('#hammerSetting').click();await next(16);await next(16.1);await pages[0].keyboard.press('KeyH');await next(16.25)
  assert.ok(states.every(s=>s.visual.every(v=>!v.mallet&&!v.stars)),'opt-out prevents swing and hit')
- await pages[1].locator('#hammerSetting').click();await next(15);await next(15.1)
+ await pages[1].locator('#hammerSetting').click();await next(17);await next(17.1)
  const touch=await pages[1].context().newCDPSession(pages[1])
  const b=await pages[1].locator('#hammer').boundingBox()
  const start=()=>touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+8,y:b.y+8}]})
- await start();await next(16)
- await touch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await next(16.1)
+ await start();await next(18)
+ await touch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await next(18.1)
  assert.equal(states[1].pose.action,'')
- await start();await next(17.5)
- await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await next(17.51);await next(17.52)
+ await start();await next(20)
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await next(20.01);await next(20.02)
  assert.equal(states[1].pose.hammerPower,100)
- await next(18.125);await next(18.13)
+ await next(20.625);await next(20.63)
  assert.ok(states.every(s=>s.visual[0].height<.25))
  assert.deepEqual(errors,[]);console.log('PASS two isolated real WebGL scenes, actual H input, public pose relay, shared swing, tumble, stars, recovery and consent opt-out')
 }finally{await browser.close()}

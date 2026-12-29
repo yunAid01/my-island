@@ -1,0 +1,68 @@
+import type * as T from 'three'
+import {islandNow} from '../../island-time.ts'
+import {ground} from '../../world/journey.ts'
+import {plotHome} from '../../world/build/plots.ts'
+import {seatLimit} from '../../world/house-lots.ts'
+import {brazierSlot,burning,changeFire} from '../../world/hearth.ts'
+import {slotCode} from '../../world/build/kinds.ts'
+import {decode} from '../../world/build/pieces.ts'
+import {buildSite,type Site} from '../../world/build/site.ts'
+import type {World} from '../../world/build/rules.ts'
+import type {Settlement} from '../../world/settlement.ts'
+import type {YardBook} from '../yard-book.ts'
+import {islandStorage,seatNames,seatRole} from '../island-storage.ts'
+import {clearing} from './clearing.ts'
+import {buildEditor} from './editor.ts'
+import {pieceBatches} from './scene.ts'
+import {shareIsles,type Wire} from './share.ts'
+
+export type RoomOptions={home:T.Scene,book:YardBook,stock:()=>Settlement,active:()=>number,people:()=>readonly {x:number,z:number}[],
+ locked:()=>boolean,reset:()=>void,save:()=>boolean,obstacles:(x:number,z:number)=>boolean,live:Wire|null}
+// Everything free on the home islands and the yard on the hill: what stands, what blocks the way,
+// the building table and the news between friends. Arrives after the start.
+export function isleRoom(ctx:RoomOptions){
+ const memo=new Map<number,number|null>()
+ // Ground is asked for thousands of times over the same lawn.
+ const floor=(x:number,z:number)=>{
+  const key=Math.round(x*50)*40000+Math.round(z*50),known=memo.get(key)
+  if(known!==undefined)return known
+  if(memo.size>60000)memo.clear()
+  const y=ground('home',0,x,z);memo.set(key,y);return y
+ }
+ const sites=new Map<number,Site>(),scenes=new Map<number,ReturnType<typeof pieceBatches>>(),mow=clearing(ctx.home)
+ const mine=()=>ctx.live?[ctx.active()]:[0,1],ownerOf=(role:number)=>mine().find(o=>seatRole(o)===role)
+ let trim=0
+ function stand(role:number,site:Site,seen=site){
+  sites.set(role,site)
+  let scene=scenes.get(role)
+  if(!scene){scene=pieceBatches(ctx.home,'isle-'+role);scenes.set(role,scene)}
+  scene.show(seen.standing);trim=2
+ }
+ const load=(role:number,text:string)=>{if(plotHome(role)&&(text||sites.has(role)))stand(role,buildSite(floor,decode(role,text)))}
+ const share=shareIsles(ctx.live,islandStorage,()=>ctx.book.build(ctx.active()),(role,text)=>{if(ownerOf(role)===undefined)load(role,text)})
+ const world=(owner:number):World=>({role:seatRole(owner),ground:floor,people:ctx.people(),blocked:ctx.obstacles})
+ const lit=(owner:number)=>burning(ctx.book.fire(owner),islandNow())
+ const editor=buildEditor({home:ctx.home,owner:ctx.active,name:o=>seatNames()[o as 0|1],world,read:ctx.book.build,yard:ctx.book.get,purse:ctx.stock,
+  locked:ctx.locked,save:ctx.save,reset:ctx.reset,
+  write(owner,text){
+   ctx.book.setBuild(owner,text);share.changed()
+   if(!text.length||!decode(seatRole(owner),text).some(p=>p.code===slotCode+brazierSlot))ctx.book.setFire(owner,0)
+  },
+  show:(owner,site)=>stand(seatRole(owner),site),
+  fire:{
+   label(owner){const left=Math.ceil((ctx.book.fire(owner)-islandNow())/1000);return left>0?'불 끄기 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'불 피우기 · 목재 1'},
+   toggle(owner){const r=changeFire(ctx.stock(),true,ctx.book.fire(owner),!lit(owner),islandNow());if(!r.error){ctx.book.setFire(owner,r.until);ctx.save()}return r.error}
+  }})
+ function refresh(){for(const o of mine())load(seatRole(o),ctx.book.build(o))}
+ refresh();share.remember(Array.from({length:seatLimit()},(_,i)=>i).filter(r=>ownerOf(r)===undefined))
+ return {
+  show:editor.show,open:editor.open,focus:editor.focus,refresh,debug:editor.debug,
+  blocked(x:number,z:number){for(const s of sites.values())if(s.blocked(x,z))return true;return false},
+  draw(t:number){
+   share.tick()
+   if(trim&&!--trim)mow([...sites.values()])
+   for(const [role,scene] of scenes){const o=[0,1].find(o=>seatRole(o)===role);scene.tick(t,o!==undefined&&lit(o))}
+   return editor.camera(t)
+  }
+ }
+}

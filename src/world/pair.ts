@@ -1,5 +1,7 @@
+import {worldReach} from './home-bounds.js'
+import {isSeat} from './house-lots.ts'
 import {publicGame,validPlay,type Game} from './social/game-pose.ts'
-import {validTank} from './home-tank.ts'
+import {validTank} from './home-tank.ts';import {validGoing,type Going} from './social/walk-forecast.ts'
 import {validMineMotion} from './mine-motion.ts'
 import {cityClear} from './city.ts'
 import {validGear} from './fishing-gear.ts'
@@ -29,12 +31,12 @@ import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
-export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,game?:Game,
+export type Pose={go?:Going,homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,game?:Game,
  rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
-export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
+export const isRole=(n:number)=>isSeat(n)
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const roomFields=new Set(['carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
+const roomFields=new Set(['go','carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -43,7 +45,7 @@ export function publicPose(p:Pose):Pose{
   ...(f.insect!==undefined&&Number.isInteger(f.insect)&&insects[f.insect]?{insect:f.insect}:{})}
  const trip=t&&{id:t.id,index:t.index,variant:t.variant,stage:t.stage,host:t.host,members:t.members}
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
-  ...(validTank(p.homeTank)?{homeTank:[...p.homeTank]}:{}),
+  ...(validTank(p.homeTank)?{homeTank:[...p.homeTank]}:{}),...(validGoing(p.go)?{go:p.go}:{}),
   ...(fits(p.relic,tool)?{relic:p.relic}:{}),
   ...((tool==='rod'||tool==='net')&&validGear(p.gear)?{gear:p.gear}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
@@ -76,7 +78,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  const p=value as Pose
  if(!isRole(role)||!isRole(p.role)||role===p.role)return null
  if(p.role>=2&&!(paired&&p.role===(role^1))&&Object.keys(p).some(key=>!roomFields.has(key)))return null
- if(p.homeTank!==undefined&&!validTank(p.homeTank))return null
+ if(p.homeTank!==undefined&&!validTank(p.homeTank)||p.go!==undefined&&!validGoing(p.go))return null
  if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
  if(p.gear!==undefined&&(p.tool!=='rod'&&p.tool!=='net'||!validGear(p.gear)))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
@@ -110,7 +112,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
-  ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
+  ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish','mine'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
  if(p.siru!==undefined&&!validSiruSet(p.siru))return null
  // A cut this client has never heard of shows as the character's own hair.
@@ -135,7 +137,7 @@ export type Trip={id:string,index:number,variant:number,stage:'offer'|'accept'|'
 function validTrip(trip:Trip,sender:number){
  if(trip&&(trip.host!==undefined||trip.members!==undefined)){
   const {host,members}=trip
-  if(host===undefined||!isRole(host)||!Array.isArray(members)||members.length<2||members.length>4||
+  if(host===undefined||!isRole(host)||!Array.isArray(members)||members.length<2||members.length>5||
    !members.every((role,i)=>isRole(role)&&(i===0||role>members[i-1]!))||
    !members.includes(host)||!members.includes(sender)||(trip.stage==='offer'&&sender!==host))return false
  }

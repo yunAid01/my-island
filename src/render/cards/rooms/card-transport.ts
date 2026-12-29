@@ -1,4 +1,5 @@
 import {cardRequest,type CardRoom,type OnlineCommand,type OnlineView} from '../../../world/cards/rooms/online-cards.ts'
+import {memberFetch} from '../../session-over.ts'
 import {overOf,turnOf} from '../../../world/cards/rooms/private-game.ts'
 
 // One table, two ways to reach it: friends' own devices through the server, or
@@ -8,7 +9,7 @@ export type Transport={request(c:OnlineCommand):Promise<Reply>,role():number,loc
 export class SessionOver extends Error{}
 export function remoteTable(token:string,role:number):Transport{
  return {local:false,people:1,role:()=>role,async request(command){
-  const r=await fetch('/api/cards',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
+  const r=await memberFetch(token,'/api/cards',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
   if(r.status===401)throw new SessionOver('입장 세션이 끝났어요. 게임에 다시 입장해 주세요.')
   if(!r.ok)throw Error('카드방 서버 연결이 잠시 끊겼어요. 자동으로 다시 연결해요.')
   return await r.json() as Reply

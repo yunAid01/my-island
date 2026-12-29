@@ -1,7 +1,8 @@
+import {isSeat} from './house-lots.ts'
 import {caresFor,rosters,type PetId} from './pet-looks.ts'
 
 export function validEnrollment(value:unknown,role:number):value is PetId[]{
- if(!Array.isArray(value)||!Number.isInteger(role)||role<0||role>3)return false
+ if(!Array.isArray(value)||!isSeat(role))return false
  const seat=role%2
  if(value.length>rosters[seat]!.length||Object.keys(value).length!==value.length)return false
  for(let i=0;i<value.length;i++){

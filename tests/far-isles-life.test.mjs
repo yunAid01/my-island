@@ -1,3 +1,6 @@
+import {firstSave} from '../server/four-worlds/save.js'
+import {validProfile} from '../server/profile-state.js'
+import {furnitureKinds} from '../src/world/furniture-stock.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {validIsles,logLimit} from '../src/world/far-isles/life/log.js'
@@ -92,7 +95,7 @@ test('wheels stop at walls and never leave the ground',()=>{
 })
 
 test('what the islands sell keeps its place in the wardrobe',()=>{
- assert.deepEqual(clothes.slice(125).map(c=>c.id),isleClothes.map(c=>c.id));unique(isleClothes.map(c=>c.id))
+ assert.deepEqual(clothes.slice(130).map(c=>c.id),isleClothes.map(c=>c.id));unique(isleClothes.map(c=>c.id))
  assert.deepEqual(petClothes.slice(49),islePets);assert.equal(petClothes[46],undefined)
  const rack=(n,worn=true)=>({owned:[n],trails:[],wearing:worn?{boksul:n}:{},trail:-1})
  for(const n of [0,45,49,57])assert.ok(validPetRack(rack(n)),'pet set '+n)
@@ -112,4 +115,15 @@ test('every pond has its own fish and rarer luck brings rarer fish',()=>{
  for(const spot of ['falls','lotus','reed','deep']){const own=isleFish.filter(f=>f.spot===spot);assert.ok(own.some(f=>f.rank==='legend'));assert.ok(own.filter(f=>f.rank!=='common').length>2)}
  let i=0;const roll=()=>(i=(i*7+3)%101)/101,count=(rare,spot)=>{i=5;let n=0;for(let k=0;k<400;k++){const f=bite('dankook','pond',false,0,roll,spot,rare).kind;assert.ok(!f.spot||f.spot===spot);if(f.rank!=='common')n++}return n}
  assert.ok(count(.3,'lotus')>count(0,'lotus'));assert.ok(count(0,'deep')>0)
+})
+
+test('each of the four worlds takes a save with everything from the islands in it',()=>{
+ for(let seat=0;seat<5;seat++){
+  const p=firstSave(seat);buyTackle(p.home.isles={},'pencil',9999)
+  p.wardrobe={owned:clothes.map((_,i)=>i),wearing:clothes.length-1}
+  p.home.petRack={owned:[57],trails:[],wearing:{boksul:57},trail:-1}
+  p.home.furniture=[furnitureKinds-1]
+  assert.ok(validProfile(p,seat%2),'seat '+seat)
+ }
+ const p=firstSave(0);p.home.isles={nonsense:1};assert.equal(validProfile(p,0),false)
 })

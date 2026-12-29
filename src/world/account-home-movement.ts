@@ -1,5 +1,6 @@
 // Shared static seed-zero movement contract for local account prediction and
 // trusted server movement. No DOM, Three.js, browser storage or authority.
+import {worldReach} from './home-bounds.js'
 import {advance,walkingGround} from './journey.ts'
 import {townBlocked} from './new-town.ts'
 import {streetBlocked} from './high-street.ts'
@@ -18,7 +19,7 @@ import {settle} from './community.ts'
 import type {Region} from './terrain.ts'
 let homes:ReturnType<typeof settle>['residents']|undefined
 export function accountHomePass(x:number,z:number){
- if(![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=190)||!Number.isFinite(walkingGround('home',0,x,z)))return false
+ if(![x,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=worldReach)||!Number.isFinite(walkingGround('home',0,x,z)))return false
  homes??=settle('home',0).residents
  return !homes.some(h=>Math.abs(h.x-x)<2.04&&Math.abs(h.z-1.45-z)<1.86)&&
  !(townBlocked(x,z)||streetBlocked(x,z)||stageBlocked(x,z)||fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||

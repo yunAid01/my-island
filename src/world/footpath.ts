@@ -1,3 +1,5 @@
+import {trail} from './footpath-trail.ts'
+import {finish,type Slow} from './slow-work.ts'
 type Point={x:number,z:number}
 type Pass=(x:number,z:number)=>boolean
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -17,17 +19,22 @@ function toil(a:Point,b:Point,effort:Effort){
 type Step=Point & {i:number,j:number,cost:number,score:number,parent?:Step}
 // With an effort map the route bends around hard ground instead of only
 // avoiding walls. Without one it is the plain shortest walk.
-export function route(a:Point,b:Point,ok:Pass,spacing=.2,effort?:Effort):Point[]{
+export const route=(a:Point,b:Point,ok:Pass,spacing=.2,effort?:Effort)=>finish(routing(a,b,ok,spacing,effort))
+// The same search in small steps, for walks worked out ahead between frames.
+export function* routing(a:Point,b:Point,ok:Pass,spacing=.2,effort?:Effort):Slow<Point[]>{
  if(!ok(b.x,b.z))return []
  if(clear(a,b,ok,spacing)&&(!effort||toil(a,b,effort)<gap(a,b)*1.04))return [b]
  const open:Step[]=[{x:a.x,z:a.z,i:0,j:0,cost:0,score:0}]
+ const far=!effort&&gap(a,b)>60?yield* longWalk(a,b,ok,spacing):[]
+ if(far.length)return far
  // Reading the lie of the land takes longer, so that search strides wider.
- const step=effort?1.3:.8
+ const step=effort?1.3:.8,most=14000
  const seen=new Set<number>()
- while(open.length&&seen.size<14000){
+ while(open.length&&seen.size<most){
   const p=open.pop()!,key=p.i*4096+p.j
   if(seen.has(key))continue
   seen.add(key)
+  yield
   if(gap(p,b)<step*1.5&&clear(p,b,ok,spacing)){
    const path=[b]
    let node:Step|undefined=p
@@ -79,6 +86,27 @@ export function checkedStride(p:Point,path:Point[],distance:number,ok:Pass):Poin
  }
  path.splice(0,consumed)
  return p
+}
+
+// A far walk is laid out in broad strokes first, then taken in the longest
+// clear legs. Only a spot that the broad look got wrong needs a fine search.
+function* longWalk(a:Point,b:Point,ok:Pass,spacing:number):Slow<Point[]>{
+ const marks=yield* trail(a,b,ok),path:Point[]=[]
+ // A quick glance rules out most blocked legs before the careful look.
+ const open=(p:Point,q:Point)=>clear(q,p,ok,1.1)&&clear(p,q,ok,.31)&&clear(p,q,ok,spacing)
+ let from=a
+ for(let at=0;at<marks.length;){
+  let hop=16
+  while(hop&&(at+hop>marks.length||!open(from,marks[at+hop-1]!))){hop>>=1;yield}
+  if(!hop){
+   hop=Math.min(6,marks.length-at)
+   const leg=yield* routing(from,marks[at+hop-1]!,ok,spacing)
+   if(!leg.length)return []
+   path.push(...leg)
+  }else path.push(marks[at+hop-1]!)
+  at+=hop;from=marks[at-1]!
+ }
+ return path
 }
 
 // A visually clear route can graze a shop/planter corner between A* samples.

@@ -1,10 +1,11 @@
-import {route} from '../../footpath.ts'
+import {routing} from '../../footpath.ts'
+import {finish,type Slow} from '../../slow-work.ts'
 import {walkingGround} from '../../journey.ts'
 import {gap,wanderPass,type Point,type Path} from '../life/resident-ground.ts'
 import {residentCanRest,residentRailPass} from '../life/resident-rail.ts'
 import {hillYard} from './hill-hamlet.ts'
-// Rounded loop in the public west lawn, clear of the house, stream and station.
-const corners=[[-7,-124],[-12,-131],[-30,-131],[-36,-125],[-37,-116],[-32,-109],[-24,-114],[-16,-110],[-8,-115]] as const
+// Square loop with rounded corners round the hill park, clear of the house, stream and station.
+const corners=[[-6.6,-122.9],[-36.2,-122.9],[-36.2,-102.8],[-6.6,-102.8]] as const
 export function groupRunGround(x:number,z:number){
  if(x>hillYard.left-.6&&x<hillYard.right+.6&&z>hillYard.back-.6&&z<hillYard.front+.6)return false
  if(x>-56&&x<-43.5&&z>-110&&z<-90)return false
@@ -14,15 +15,20 @@ const shape=(points:Point[]):Path=>{
  const lengths=points.slice(1).map((p,i)=>gap(points[i]!,p))
  return {points,lengths,total:lengths.reduce((a,b)=>a+b,0)}
 }
-function cleared(path:Path,pass:(x:number,z:number)=>boolean){
- return path.points.every((p,i)=>{
+function* cleared(path:Path,pass:(x:number,z:number)=>boolean):Slow<boolean>{
+ for(const [i,p] of path.points.entries()){
   if(!pass(p.x,p.z))return false
-  if(!i)return true
+  if(!i)continue
   const a=path.points[i-1]!,n=Math.max(1,Math.ceil(gap(a,p)/.14))
-  return Array.from({length:n},(_,j)=>(j+1)/n).every(t=>pass(a.x+(p.x-a.x)*t,a.z+(p.z-a.z)*t))
- })
+  for(let j=1;j<=n;j++){yield;if(!pass(a.x+(p.x-a.x)*j/n,a.z+(p.z-a.z)*j/n))return false}
+ }
+ return true
 }
-export function runningLoop():Path|undefined{
+export const runningLoop=()=>finish(loopPlan())
+// The track and the runners share it, and the ground under it never changes.
+let known:Path|undefined
+export function* loopPlan():Slow<Path|undefined>{
+ if(known)return known
  const points:Point[]=[]
  for(const [i,[x,z]] of corners.entries()){
   const a=corners[(i+corners.length-1)%corners.length]!,b=corners[(i+1)%corners.length]!,d={x,z}
@@ -35,12 +41,12 @@ export function runningLoop():Path|undefined{
  }
  points.push({...points[0]!})
  const loop=shape(points)
- return cleared(loop,groupRunGround)?loop:undefined
+ return (yield* cleared(loop,groupRunGround))?known=loop:undefined
 }
-export function groupRunApproach(from:Point,to:Point,occupied:readonly Point[]):Path|undefined{
+export function* groupRunApproach(from:Point,to:Point,occupied:readonly Point[]):Slow<Path|undefined>{
  const pass=(x:number,z:number)=>groupRunGround(x,z)&&occupied.every(p=>Math.hypot(x-p.x,z-p.z)>1.8)
- const steps=route(from,to,pass,.12)
+ const steps=yield* routing(from,to,pass,.12)
  if(!steps.length||gap(steps.at(-1)!,to)>.01)return
  const path=shape([from,...steps])
- return cleared(path,pass)?path:undefined
+ return (yield* cleared(path,pass))?path:undefined
 }

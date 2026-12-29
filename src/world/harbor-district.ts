@@ -67,12 +67,13 @@ export const districtLanes=[
  // Past the campfire to the glasshouse and the insect house, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]]
 ] as const
+const laneLegs=districtLanes.flatMap(line=>line.slice(1).map(([u,v],i)=>{const [a,b]=line[i]!;return {a,b,dx:u-a,dz:v-b,x0:Math.min(a,u),x1:Math.max(a,u),z0:Math.min(b,v),z1:Math.max(b,v)}}))
 export function districtLane(x:number,z:number,width=1.25){
- return districtLanes.some(line=>line.slice(1).some(([u,v],i)=>{
-  const [a,b]=line[i]!,dx=u-a,dz=v-b
+ return laneLegs.some(({a,b,dx,dz,x0,x1,z0,z1})=>{
+  if(x<x0-width||x>x1+width||z<z0-width||z>z1+width)return false
   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
   return Math.hypot(x-a-t*dx,z-b-t*dz)<width
- }))
+ })
 }
 export function districtGrade(x:number,z:number){
  let influence=0

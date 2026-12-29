@@ -1,4 +1,3 @@
-import {collectibleAtlas,largeAtlas,coinPhoto,logsPhoto} from './collectible-photo-data.ts'
 import {menuPhotos,photoAt,type MenuPhoto} from './collectible-photo.ts'
 
 // Every picture in the menus is a photograph of a model from the one shared
@@ -16,10 +15,13 @@ export const photoFill='background:var(--menuPhotos) var(--at,0%) 0/'+menuPhotos
 // The purse and every price tag.
 export const coin='var(--coinPhoto,none)',logs='var(--logsPhoto,none)'
 let ready=false
-export function developMenuPhotos(){
+// The strips are 72 KB, so they follow just after the island appears.
+export async function developMenuPhotos(){
  if(ready||typeof document==='undefined')return
  ready=true
- const style=document.createElement('style')
+ const style=document.createElement('style');document.head.append(style)
+ const strips=await import('./collectible-photo-data.ts').catch(()=>undefined)
+ if(!strips){style.remove();ready=false;return}
+ const {collectibleAtlas,largeAtlas,coinPhoto,logsPhoto}=strips
  style.textContent='svg.menuPhoto{'+photoFill+'}svg.largePhoto{background:var(--largePhotos) var(--at,0%) 0/'+large.length*100+'% 100% no-repeat}:root{--largePhotos:url("'+largeAtlas+'");--menuPhotos:url("'+collectibleAtlas+'");--coinPhoto:url("'+coinPhoto+'");--logsPhoto:url("'+logsPhoto+'")}'
- document.head.append(style)
 }

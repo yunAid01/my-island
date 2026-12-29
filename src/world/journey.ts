@@ -11,6 +11,7 @@ import {peaks,rim} from './sky.ts'
 import {groveBlocked,valid} from './walk.ts'
 import {footY,homeHeight} from './home.ts'
 import {meadowGap} from './homestead/meadows.ts'
+import {boardwalkY,longShoreGap} from './homestead/long-shore.ts'
 import {capeGap,strait} from './homestead/capes.ts'
 import {greenGrade,onJetty} from './homestead/harbor-green.ts'
 import {highlandGround} from './homestead/highland.ts'
@@ -75,6 +76,8 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   const planks=roadDeck(wx,wz)
   if(planks!==undefined)return planks
   if(homeSolid(wx,wz))return null
+  const boards=wz<-160?boardwalkY(wx,wz):undefined
+  if(boards!==undefined)return boards
   const hill=highlandGround(wx,wz,()=>homeHeight(x,z)*rise)
   if(hill!==undefined)return hill
   // The lawn won from the sea lies outside the first shoreline.
@@ -83,7 +86,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   const original=valid(x,z,exactWalking)
   if(original&&strait(wx,wz)<.05)return footY(x,z)*rise
   // The home islands are walkable down to the wash.
-  if(!original&&capeGap(wx,wz)<-3&&(meadowGap(wx,wz)<0||groveBlocked(x,z,exactWalking)))return null
+  if(!original&&capeGap(wx,wz)<-3&&(longShoreGap(wx,wz)<0||wz<-126&&homeHeight(x,z)>.12)&&(meadowGap(wx,wz)<0||groveBlocked(x,z,exactWalking)))return null
   const h=homeHeight(x,z)
   return h>-.53?h*rise:null
  }
@@ -97,9 +100,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  const h=height(id,x,z,seed)
  return h<(id==='moon'&&Math.hypot(x,z)<9?-1.13:-.39)?null:h*rise
 }
-export function landing(id:Region,seed:number,guestRow=false){
+export function landing(id:Region,seed:number,row:boolean|number=false){
  const {x,y,end}=harbor(id,seed)
- const z=end-1.34-(guestRow?2.42:0)
+ const z=end-1.34-Number(row)*2.42
  return [{x:x-.94,y,z},{x:x+.94,y,z}] as const
 }
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.

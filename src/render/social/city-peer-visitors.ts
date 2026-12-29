@@ -9,7 +9,7 @@ import {lookOf} from '../../world/hair.ts'
 import {dressPlayer} from '../player-clothes.ts'
 
 export function cityPeerVisitors(person:(role:number)=>ReturnType<typeof friend>){
- const motion=Array.from({length:4},()=>peerMotion())
+ const motion=Array.from({length:5},()=>peerMotion())
  let present=0
  return (peers:readonly Pose[],role:number,t:number)=>{
   let next=0

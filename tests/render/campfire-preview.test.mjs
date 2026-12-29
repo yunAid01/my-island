@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,PerspectiveCamera} from 'three'
 import {campfire} from '../../src/render/island-wide/campfire.ts'
+import {firePower} from '../../src/render/island-wide/campfire-flame.ts'
 import {fireSeatPreview,fireApproach,fireSeatFor} from '../../src/render/island-wide/campfire-seat-preview.ts'
 import {fireGatheringSpots,fireGatheringRoute} from '../../src/world/homestead/campfire-gathering.ts'
 import {fireSeats,campfireBlocked,fireSite} from '../../src/world/homestead/campfire.ts'
@@ -9,11 +10,11 @@ import {wanderPass} from '../../src/world/residents/life/resident-ground.ts'
 
 test('preview fire is dark until authoritative active state, then extinguishes; existing eight seats stay put',()=>{
  const root=new Group(),tick=campfire(root,true),model=root.getObjectByName('north-campfire')
- const flames=model.children.filter(o=>o.isMesh&&o.material.isMeshBasicMaterial),light=model.children.find(o=>o.isPointLight)
- assert.equal(fireSeats.length,8);assert.equal(flames.length,3);assert.equal(light.intensity,0)
+ const flames=model.children.filter(o=>/flame|embers|glow/.test(o.name))
+ assert.equal(fireSeats.length,8);assert.equal(flames.length,3);assert.ok(flames.every(m=>!m.visible))
  tick(1,false);assert.ok(flames.every(m=>!m.visible))
- tick(2,true);assert.ok(flames.every(m=>m.visible));assert.ok(light.intensity>0)
- tick(3,false);assert.ok(flames.every(m=>!m.visible));assert.equal(light.intensity,0)
+ tick(2,true);assert.ok(flames.every(m=>m.visible));assert.ok(firePower.value>0)
+ tick(3,false);assert.ok(flames.every(m=>!m.visible));assert.equal(firePower.value,0)
 })
 test('four existing distinct player seats, local seated view and safe exit; no fifth or occupied seat',()=>{
  const seats=[0,1,2,3].map(fireSeatFor);assert.equal(new Set(seats.map(s=>s.x+'/'+s.z)).size,4)

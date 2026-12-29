@@ -4,6 +4,7 @@ import type {Pose} from '../world/pair.ts'
 import {fish} from '../world/fishing.ts'
 import {tankCapacity,transferTank,validTank,validTankFor} from '../world/home-tank.ts'
 import {mainHomes,atHomeDoor} from '../world/main-homes.ts'
+import {otherHousehold} from '../world/house-lots.ts'
 import {worldNames} from './island-storage.ts'
 import {homeTankView} from './home-tank-view.ts'
 const style=`#homeAquarium{width:min(430px,95vw);border:0;border-radius:28px;background:#fffaea;color:#5f4636;padding:20px;max-height:90dvh;overflow:auto;box-shadow:0 5px #d8c096,0 24px 60px #12302e66}
@@ -15,11 +16,11 @@ const style=`#homeAquarium{width:min(430px,95vw);border:0;border-radius:28px;bac
 type Host={profile:Profile|null,role:()=>number,peer?:(role:number)=>Pose|null|undefined,reset:()=>void}
 export function tankSnapshot(profile:Profile|null){const tank=profile?.state.homeTank??[];return profile?.ready()&&!profile.locked()&&validTankFor(tank,profile.state.fish)?tank:undefined}
 export function aquariumInfo(owner:number,viewer:number,profile:Profile|null,peer?:Pose|null){
- if(owner===viewer){const tank=owner>=0&&owner<4&&Number.isInteger(owner)&&profile?.state.role===owner%2?tankSnapshot(profile):undefined;return {tank,editable:tank!==undefined}}
+ if(owner===viewer){const tank=owner>=0&&owner<5&&Number.isInteger(owner)&&profile?.state.role===owner%2?tankSnapshot(profile):undefined;return {tank,editable:tank!==undefined}}
  return {tank:peer?.role===owner&&validTank(peer.homeTank)?peer.homeTank:undefined,editable:false}
 }
 export function otherHouseAquarium(role:number,x:number,z:number){
- return mainHomes.find(h=>Math.floor(h.role/2)!==Math.floor(role/2)&&worldNames[h.role]&&atHomeDoor(h.role,x,z))?.role
+ return mainHomes.find(h=>otherHousehold(h.role,role)&&worldNames[h.role]&&atHomeDoor(h.role,x,z))?.role
 }
 export function personalAquariums(ctx:Host){
  const panel=document.createElement('dialog');panel.id='homeAquarium';panel.setAttribute('aria-labelledby','homeTankTitle');panel.innerHTML='<style>'+style+'</style><header><h2 id="homeTankTitle"></h2><button type="button" data-close>닫기</button></header><div data-content></div><p role="status"></p>';document.body.append(panel)
