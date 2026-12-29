@@ -2,8 +2,11 @@ import {homeBreezeClock,homeBreezeFlow} from './home-breeze-clock.ts'
 import {wildGrass} from './wild-grass.ts'
 import {woodland} from './woodland.ts'
 import * as T from 'three'
-import {homeHeight,groves,coast} from '../world/home.ts'
-import {batch,group,shape} from './toys.ts'
+import {groves,coast} from '../world/home.ts'
+import {longCoasts} from '../world/homestead/long-shore.ts'
+import {span} from '../world/scale.ts'
+import {onSand,shellSites,washUp} from './highland/shore-shells.ts'
+import {batch,group} from './toys.ts'
 
 // A travelling gust reaches nearby objects together. Roots stay pinned.
 const gust=`
@@ -20,23 +23,15 @@ export function breeze(scene:T.Scene){
  let state=3458496490
  function random(){state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
  const root=group(scene)
- const leaf=new T.SphereGeometry(1,8,6)
  // One scale, five branch heights and six groups of 19 foliage offsets
  // were sampled per legacy tree. Continue that stream for coastal shells.
  for(let i=0;i<groves.length*120;i++)random()
  for(let i=0;i<110;i++){
   const a=i*2.39996,r=coast(a)-.71-random()*1.15,x=r*Math.cos(a),z=r*Math.sin(a)
-  const y=homeHeight(x,z)
-  if(y<-.69)continue
-  const shell=group(root,x,y+.037,z)
-  shell.rotation.y=a
-  if(i%5===0){
-   for(let j=0;j<5;j++){
-    const ray=group(shell);ray.rotation.y=j*1.257
-    shape(ray,leaf,0xf77b51,.11,.016,0,.144,.046,.052)
-   }
-  }else shape(shell,leaf,i%3?0xffefcb:0xf8bba0,0,0,0,.095,.051,.071)
+  // The island has grown past this first shore, so only open sand still holds shells.
+  if(onSand(x*span,z*span))washUp(root,x,z,a,i)
  }
+ for(const [i,{x,z,yaw}] of longCoasts.flatMap((c,n)=>shellSites(c.line,n+71)).entries())washUp(root,x/span,z/span,yaw,i)
  batch(root)
  const leaves=new Set([0x428849,0x89bd40,0x67af43,0x47984d,0x459953,0x5fa947,0x76bb48,0xf74e3d,0xff9184,0xfffbe5,0xffbf28,0x4a9d4a])
  const cloned=new WeakMap<T.MeshStandardMaterial,T.MeshStandardMaterial>()

@@ -16,7 +16,7 @@ import {railAt} from '../src/world/island-rail/line.ts'
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
 at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&!!scene.getObjectByName('campfire-wood'),dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),
-clock:()=>railClock(),skip(n){clock.elapsedTime+=n;previous+=n},
+clock:()=>railClock(),skip(n){const c=globalThis.islandClimate,now=c.now;c.now=()=>now()+n*1000},
 info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
 aerial(x,y,z,u,v,w,fov=42){const c=new T.PerspectiveCamera(fov,innerWidth/innerHeight,1,900);c.position.set(x,y,z);c.lookAt(u,v,w);const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(null);renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL('image/png')}};renderer.setAnimationLoop(frame)`
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))

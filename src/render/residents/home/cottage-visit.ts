@@ -1,3 +1,4 @@
+import {spaceLabel} from '../../key-label.ts'
 import {siruModel} from '../visual/siru.ts'
 import {applyAvatar} from '../../player-avatar.ts'
 import * as T from 'three'
@@ -20,7 +21,6 @@ import {addCakeMysteryTrigger} from './cake-mystery-card.ts'
 import type {FriendResident} from '../../../world/residents/roster/friend-residents.ts'
 import {contactShade} from '../../daylight.ts'
 import {dressPlayer} from '../../player-clothes.ts'
-
 type Resident=ReturnType<typeof neighborModel>
 type Visitor=ReturnType<typeof friend>
 type Spot=NonNullable<ReturnType<typeof nearby>>
@@ -129,11 +129,11 @@ export function visitScene(owner:Resident,player:Visitor,id:string,friendship?:F
 }
 
 const style=`
-#neighborPanel.talking.cottage[open]{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:none;background:transparent;border-radius:0;padding:0;overflow:hidden;box-shadow:none}
+#neighborPanel#neighborPanel#neighborPanel.talking.cottage[open]{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:none;background:transparent;border-radius:0;padding:0;overflow:hidden;box-shadow:none}
 #neighborPanel.cottage::backdrop{background:transparent}
 .cottageView{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 4vw max(16px,env(safe-area-inset-bottom));background:linear-gradient(#25120f50,transparent 20%,transparent 78%,#28101259);color:#fff7de}
 .cottageView>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#neighborPanel .cottageView h2{margin:0;font-size:clamp(18px,2.1vw,24px);letter-spacing:-.05em;color:#fffdee;text-shadow:0 2px 3px #32151299}
+#neighborPanel#neighborPanel#neighborPanel .cottageView h2{margin:0;font-size:clamp(18px,2.1vw,24px);letter-spacing:-.05em;color:#fffdee;text-shadow:0 2px 3px #32151299}
 .cottageView strong{font-size:13px;font-weight:600;color:#ffe3ac}
 #neighborPanel .cottageView button{min-height:44px;background:#fff5d9;color:#613c24;box-shadow:0 3px 0 #45142c42}
 #neighborPanel .cottageView .cottageAngle{margin-left:auto;background:#226457;color:#fffde7}
@@ -149,7 +149,7 @@ const style=`
 @media(max-width:530px){
  .cottageView>div{gap:5px}
  #neighborPanel .cottageView button:not(.spot){font-size:13px;padding:8px 11px;white-space:nowrap}
- #neighborPanel .cottageView h2{font-size:16px}
+ #neighborPanel#neighborPanel#neighborPanel .cottageView h2{font-size:16px}
  .cottageView strong{font-size:11px}
 }
 `
@@ -182,7 +182,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   const view=document.createElement('section')
   layer=view;view.tabIndex=-1;view.className='cottageView'
   view.innerHTML='<style>'+style+'</style><div><section><h2 id="cottageTitle"></h2><strong></strong></section><button class="leaveHouse">집 나가기</button></div>'+
-   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot">Space · 집 나가기</button></div>'
+   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot">'+spaceLabel('집 나가기')+'</button></div>'
   view.querySelector('h2')!.textContent=name+'의 집'
   const exit=view.querySelector('button')!,use=view.querySelector<HTMLButtonElement>('.useSpot')!
   const angle=document.createElement('button')
@@ -272,7 +272,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
    if(spot!==current){
     current=spot;hint.hidden=!!spot
-    use.textContent=spot?'Space · '+(villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label):'Space · 집 나가기'
+    use.textContent=spaceLabel(spot?villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label:'집 나가기')
    }
    if(!card){
     const placed:{x:number,y:number}[]=[]

@@ -46,7 +46,7 @@ try{
   assert.equal(await page.locator('#earName').textContent(),'진주');assert.ok(await page.evaluate(()=>window.opened()))
   await page.waitForTimeout(1200);await shot('dialog');await page.locator('#earTalk .away').click()
   await page.evaluate(()=>window.list());await page.waitForTimeout(400);await shot('list')
-  await page.locator('.visitSister').click();assert.equal((await page.evaluate(()=>window.walked())).length,2)
+  await page.locator('.visitSister',{hasText:'진주'}).click();assert.equal((await page.evaluate(()=>window.walked())).length,2)
   assert.deepEqual(errors,[]);await page.close();console.log('PASS '+width)
  }
 }finally{await browser.close()}

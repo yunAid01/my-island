@@ -43,7 +43,7 @@ export function hammerSound(start=open){
    tone.type='sawtooth';soft.type='lowpass';soft.frequency.value=900
    volume.gain.value=0;tone.frequency.value=120
    tone.connect(soft).connect(volume).connect(ctx.destination)
-   const own=whirr={tone,volume};stage=0
+   const own=whirr={tone,volume}
    tone.onended=()=>{if(whirr===own)whirr=undefined}
    tone.start(t)
   }
@@ -53,6 +53,9 @@ export function hammerSound(start=open){
   volume.gain.setTargetAtTime((.012+.016*level)*(.35+.65*pass)*loud,t,.03)
   volume.gain.setTargetAtTime(0,t+.12,.04)
   tone.stop(t+.4)
+  // Neither a long frame, which ends the whirr early, nor a friend's late packet,
+  // which steps back a little, may ring the same stage again. A new charge does.
+  if(level<.1||now<stage-1)stage=0
   if(now>stage){stage=now;glide(ctx,'sine',[[0,300+90*now],[.07,560+170*now],[.12,520+160*now]],.035*loud)}
  }
  return {

@@ -1,3 +1,4 @@
+import {spaceLabel} from './key-label.ts'
 import {islandNow} from '../island-time.ts'
 import {exitRunner} from './exit-runner.ts'
 import * as T from 'three'
@@ -33,7 +34,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   leaving=atDoor(key,p.x,p.z)
   near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
   useButton.hidden=!!snack
-  const label='Space · '+(near?.label??'밖으로 나가기')
+  const label=spaceLabel(near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
    key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'

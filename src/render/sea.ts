@@ -92,11 +92,14 @@ export function sea(id:Region,ground:T.PlaneGeometry,colors:T.Color[],sky:{tint:
     float fleck=.5+.5*sin(q.x*18.+2.*chop+q.y*4.+time*1.62);
     float sparkle=pow(max(0.,ripple*.57+facet*.43),12.)*pulse*fleck*detail;
     float shadow=smoothstep(0.,3.15,depth+.048*chop);
+    // Seen from a hill, even swells all the way out read as a woven grid.
+    float calm=${id==='home'?'0.':'smoothstep(13.5,22.,length(p))'};
+    shadow=mix(shadow,.86,calm);
     vec3 c=mix(shallow,deep,shadow);
     float cell=sin(q.x*8.6+1.7*chop)+sin(q.y*10.1+1.2*ripple)+.53*facet;
     float caustic=(1.-smoothstep(.0,.24,abs(cell)))*(.25+.75*breaker)*detail;
     c+=vec3(.09,.16,.13)*caustic*(1.-shadow)*.28;
-    c+=.012*chop+(.006*ripple+.24*sparkle)*detail;
+    c+=.012*chop*(1.-calm)+(.006*ripple+.24*sparkle)*detail;
     ${shoreFoam}
     #ifdef CHANNEL
      if(flow.z>0.){

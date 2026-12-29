@@ -59,7 +59,7 @@ export const mapMarkup=`<style>
  #isleMap section{grid-area:4/2;padding:3px 2px 0}
  #isleMap .mapPlaces button{font-size:12px;min-height:30px}
  }
- #isleMap #isleScale{position:absolute;top:10px;right:54px;padding:8px 12px;background:#d3ebcb;color:#194f48;font-size:13px;border-radius:20px}
+ #isleMap #isleScale{position:absolute;top:10px;right:64px;padding:8px 12px;background:#d3ebcb;color:#194f48;font-size:13px;border-radius:20px}
  @media(max-height:555px) and (min-aspect-ratio:6/5){#isleMap #isleScale{right:auto;left:20px;top:19px}}
  </style><button id="isleScale"></button><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
  <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>

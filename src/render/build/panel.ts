@@ -12,8 +12,8 @@ const htmlButton=(act:string,label:string,cls='')=>'<button type="button" data-a
 // Only the buttons and words. What they do is decided by whoever opened it.
 export function buildPanel(run:(action:string,value?:number)=>void){
  const panel=document.createElement('dialog')
- panel.id='isleBuild';panel.setAttribute('aria-labelledby','isleTitle')
- panel.innerHTML='<style>'+css+'</style><div class="bStage"></div><div class="bTop"><div class="bTitle"><span id="isleTitle"></span><small></small></div>'+htmlButton('reset','초기화')+'<div class="bTools">'+
+ panel.id='isleBuild';panel.setAttribute('aria-labelledby','buildTitle')
+ panel.innerHTML='<style>'+css+'</style><div class="bStage"></div><div class="bTop"><div class="bTitle"><span id="buildTitle"></span><small></small></div>'+htmlButton('reset','초기화')+'<div class="bTools">'+
   htmlButton('undo','되돌리기')+htmlButton('redo','다시')+htmlButton('magnet','자석')+htmlButton('view','시점 ↻')+htmlButton('close','완료','main')+'</div></div><output aria-live="polite"></output>'+
   '<div class="bHand" hidden><strong></strong>'+htmlButton('left','↺')+'<input type="range" min="0" max="359" step="1" aria-label="방향">'+htmlButton('right','↻')+
   '<span class="bInk" role="group" aria-label="색"></span>'+htmlButton('fire','불 피우기')+htmlButton('copy','하나 더')+htmlButton('remove','치우기')+htmlButton('done','놓기 그만')+'</div>'+
@@ -58,7 +58,7 @@ export function buildPanel(run:(action:string,value?:number)=>void){
  function update(s:PanelState){
   if(!panel.open)return
   shelve(s)
-  el('#isleTitle').textContent=s.title;el('.bTitle small').textContent=s.placed+' / '+buildLimit;placed=s.placed;act('reset').disabled=!placed
+  el('#buildTitle').textContent=s.title;el('.bTitle small').textContent=s.placed+' / '+buildLimit;placed=s.placed;act('reset').disabled=!placed
   for(const b of nav.children)b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.tab===s.tab))
   act('undo').disabled=!s.undo;act('redo').disabled=!s.redo;act('magnet').setAttribute('aria-pressed',String(s.magnet))
   say(s.message,s.warn)

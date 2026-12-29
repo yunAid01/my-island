@@ -64,7 +64,7 @@ try{
    }
   }
   // Dry boardwalk -> deep pool -> visibly articulated swim -> dry boardwalk.
-  await move('left','x',-16.7,true)
+  await move('left','x',-16.7,true);await move('down','z',108,false)
   assert.ok((await spot()).y<deck.y-.3)
   await page.waitForFunction(()=>window.review.spot().pitch>.65)
   const stroke=await spot();await page.waitForFunction(a=>JSON.stringify(window.review.spot().stroke)!==JSON.stringify(a),stroke.stroke)
@@ -79,7 +79,7 @@ try{
   await page.waitForFunction(y=>window.review.spot().y<y,deck.y-.3)
   await page.waitForFunction(()=>window.review.spot().pitch>.65)
   // Swim from the splashdown point to the gate axis, back onto dry terrace.
-  await move('down','z',waterparkGoal.z-.1,false)
+  await move('up','z',waterparkGoal.z+.1,true)
   await move('right','x',-7.65,false)
   assert.ok(Math.abs((await spot()).y-deck.y)<.09)
   await page.screenshot({path:`.local-only/waterpark-return-${width}.png`})
