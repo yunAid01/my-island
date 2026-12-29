@@ -46,9 +46,9 @@ function network(){
  const pier=harbor('home',0)
  const spine=[...south.slice(0,77),...soften([south[77]!,...harbour.slice(1,-1),[pier.x,pier.start+.2]],1.6)]
  const walks:Walk[]=[
-  {line:spine,half:(_,z)=>spineWidth(z)},
+  {line:spine,half:(_,z)=>spineWidth(z),most:1.62},
   {line:[[0,.3],[0,plazaTree.z]],half:1.49},
-  ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z)})),
+  ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z),most:1.08})),
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
  ]
