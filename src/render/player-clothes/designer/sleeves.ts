@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 import {yarn} from '../geometry.ts'
 import {sewn} from '../sewing.ts'
+import {bend,softSleeve} from '../../soft-body.ts'
 import {sleeveCut} from './second-drop.ts'
 
 // Sleeves with a cut of their own (short, puffed, striped). One geometry in
@@ -12,7 +13,7 @@ export const hasSleeve=(o:DesignerOutfit|undefined)=>!!o&&!!sleeves[o.designer]
 const cuts=new Map<string,T.BufferGeometry>()
 function cutOf(o:DesignerOutfit){
  let g=cuts.get(o.id)
- if(!g)cuts.set(o.id,g=sewn(p=>sleeveCut(p,o)))
+ if(!g)cuts.set(o.id,g=bend(sewn(p=>sleeveCut(p,o)),softSleeve))
  return g
 }
 type Mount='arm'|'ride'|'snack'|'stand'
