@@ -30,7 +30,7 @@ test('woodland isolates cached geometry clones and sets a stable wind shader cac
  assert.equal(second.getAttribute('position').count,first.getAttribute('position').count)
  const scene=new T.Scene()
  const root=woodland(scene,{value:0},'float breeze(vec2 p,float s){return 0.;}')
- const mesh=root.children[0]
+ const mesh=root.getObjectByName('maple')
  assert.ok(mesh instanceof T.InstancedMesh)
  assert.ok(mesh.material.customProgramCacheKey().startsWith('woodland-wind:'))
 })
@@ -65,7 +65,7 @@ test('different woodland gust source must not share a compiled program',()=>{
  const a=woodland(new T.Scene(),{value:0},'float breeze(vec2 p,float s){return 0.;}')
  const b=woodland(new T.Scene(),{value:0},'float breeze(vec2 p,float s){return 1.;}')
  const c=woodland(new T.Scene(),{value:3},'float breeze(vec2 p,float s){return 0.;}')
- const key=root=>root.children[0].material.customProgramCacheKey()
+ const key=root=>root.getObjectByName('tree-fruit-0').material.customProgramCacheKey()
  assert.notEqual(key(a),key(b))
  assert.equal(key(a),key(c))
 })

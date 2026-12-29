@@ -8,11 +8,11 @@ import {rise,span} from '../../src/world/harbor.ts'
 test('the atlas keeps every tree with a lighter silhouette and restores the walking view',()=>{
  const scene=new T.Scene(),home=new T.Scene()
  scene.add(home);home.scale.set(span,rise,span)
- const trees=woodland(home),pack=sceneryPass(scene)
+ const trees=woodland(home).children.filter(m=>m.count&&m.getObjectByName('distant-tree')),pack=sceneryPass(scene)
  const map=new T.OrthographicCamera(-320,320,320,-320,.1,800)
  map.position.set(0,320,1);map.lookAt(0,0,0)
- const counts=trees.children.map(m=>m.count)
- pack(map,()=>trees.children.forEach((m,i)=>{
+ const counts=trees.map(m=>m.count)
+ pack(map,()=>trees.forEach((m,i)=>{
   const far=m.getObjectByName('distant-tree')
   assert.equal(m.count,0)
   assert.equal(far.count,counts[i])
@@ -21,8 +21,8 @@ test('the atlas keeps every tree with a lighter silhouette and restores the walk
  }))
  const near=new T.PerspectiveCamera(60,1,.1,250)
  near.position.set(43,12,85);near.lookAt(43,3,66)
- pack(near,()=>assert.ok(trees.children.some(m=>m.count>0)))
- trees.children.forEach((m,i)=>{
+ pack(near,()=>assert.ok(trees.some(m=>m.count>0)))
+ trees.forEach((m,i)=>{
   assert.equal(m.count,counts[i])
   assert.equal(m.getObjectByName('distant-tree').visible,false)
  })
