@@ -13,6 +13,7 @@ import {validProfile} from '../../server/profile-state.js'
 import {buildSite} from '../../src/world/build/site.ts'
 import {grid} from '../../src/world/build/pieces.ts'
 import {kindOf} from '../../src/world/build/kinds.ts'
+import {workCode,works} from '../../src/world/build/works.ts'
 import {settle,tryPiece} from '../../src/world/build/rules.ts'
 
 // Every cell of the ground takes long to ask; a share of the grid tells as much.
@@ -78,4 +79,10 @@ test('walls, paving and beds keep out of each other, whichever came first',()=>{
  const wall=piece(7,0,2),tower=piece(10,0,2),site=buildSite(w.ground,[wall,tower])
  const r=settle({...w,beds:(x,z)=>Math.hypot(x-tower.x,z-tower.z)<.6},[tower],site)
  assert.deepEqual([r.kept.length,r.back.length],[0,1])
+})
+test('nothing from 꾸익 건설 that stands on land goes over a bed',()=>{
+ const p=soil(0,9,1)[0],at=toWorld(p.x,p.z),w={role:0,ground:()=>0,blocked:()=>false,people:[],beds:(x,z)=>coversBed([bed(p)],'home',0,x,z)}
+ const land=works.map((_,i)=>workCode+i).filter(code=>!kindOf(code).wet)
+ assert.ok(land.length>2)
+ for(const code of land)assert.equal(tryPiece(buildSite(w.ground),w,grid(0,{code,tint:0,x:at.x+.4,z:at.z+.3,turn:0})).error,'밭이 있는 자리야. 조금 떨어뜨려 줘.',kindOf(code).name)
 })
