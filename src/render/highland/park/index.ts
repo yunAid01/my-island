@@ -8,7 +8,7 @@ import {lamps} from '../../grand-station/kit.ts'
 import {joiner} from '../../house-kit.ts'
 import {wallSign} from '../../shop-room.ts'
 import {group} from '../../toys.ts'
-import {flowerBeds,fountainStone,fountainWater,topiary} from './garden.ts'
+import {clippedTrees,flowerBeds,fountainStone,fountainWater,topiary} from './garden.ts'
 import {arch,cream,gazebo,hedges,lampPosts,oak,swingFrame} from './structures.ts'
 import {finishBake} from './materials.ts'
 import {mownLawn,paving} from './paving.ts'
@@ -17,7 +17,7 @@ import {parkTrack} from './track.ts'
 // Wood, stone and leaves are one baked mesh each, plus two for the swings.
 export function hillPark(home:T.Object3D){
  const root=group(home as T.Group),k=joiner(977),stone=joiner(971),green=joiner(967);root.name='hill-park';root.scale.set(1/span,1/rise,1/span)
- arch(k,stone,green,y);gazebo(k,stone,y);swingFrame(k,stone,y);hedges(green,y);topiary(k,stone,green,y);fountainStone(stone,green,y);paving(stone,y);flowerBeds(k,y)
+ arch(k,stone,green,y);gazebo(k,stone,y);swingFrame(k,stone,y);hedges(green,y);topiary(k,stone,green,y);fountainStone(stone,green,y);paving(stone,y);flowerBeds(k,y);clippedTrees(k,green,y)
  lamps(root,0xffe6ae,[...lampPosts(k,stone,y),[parkGazebo.x,y+2.3,parkGazebo.z]],.14,.5,2.6)
  root.add(k.bake('hill-park-wood'),finishBake(stone,'hill-park-stone','stone',1.15),finishBake(green,'hill-park-green','leaf',.95),parkTrack(terrainMesh(false)),mownLawn(y))
  for(const s of [-1,1]){

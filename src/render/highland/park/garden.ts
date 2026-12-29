@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {parkBeds,parkFountain,parkTopiary} from '../../../world/homestead/hill-park.ts'
+import {parkBeds,parkFountain,parkTrees,parkTopiary} from '../../../world/homestead/hill-park.ts'
 import {lathe} from '../../grand-station/kit.ts'
 import type {Joiner} from '../../house-kit.ts'
 import {group} from '../../toys.ts'
@@ -36,6 +36,15 @@ export function topiary(k:Joiner,stoneWork:Joiner,green:Joiner,y:number){
   k.ball(0xeab54c,0,.93,.6,.09)
   for(const s of [-1,1])for(const e of [-1,1])tulip(k,s*(half-.42),.14,e*(half-.42),petal[0]!)
  })
+}
+// Three clipped tiers on a straight stem.
+export function clippedTrees(k:Joiner,green:Joiner,y:number){
+ for(const [x,z] of parkTrees){
+  k.pole(0x8a5c3c,x,y+.5,z,.1,1)
+  for(const [i,[w,low,h]] of ([[1,.72,.62],[.76,1.42,.56],[.5,2.04,.58]] as const).entries()){
+   const g=new T.LatheGeometry([[0,0],[.82,0],[.96,.1],[1,.3],[.9,.62],[.62,.88],[.3,.98],[0,1]].map(([r,v])=>new T.Vector2(r!*w,v!*h)),22);green.put(g,leaf[i]!,x,y+low,z,undefined,.01);g.dispose()
+  }
+ }
 }
 export function fountainStone(k:Joiner,green:Joiner,y:number){
  const {x,z,r}=parkFountain
