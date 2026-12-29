@@ -57,6 +57,7 @@ npm run build && node tools/islands-check.mjs dankook 390
 
 `tools/islands-check.mjs`가 도착 직후 한 장면을 재고, 그리기 요청 1,250번 또는 삼각형 130만 개를 넘으면 실패한다. 가장 무거운 단국섬이 약 1,010번·106만 개(2026-12-28)이고, 남은 몫은 퀘스트·러닝 같은 콘텐츠 자리다. 실제 휴대폰의 속도는 아직 재지 못했다.
 
+- 걷는 동안 사람·펫과 건물의 잔부품은 본섬과 같은 방식으로 묶어 그린다(`tools/atelier/explore/crowd.js`). 도착 장면의 그리기 요청이 단국섬 1,129→695, 미래도시 1,118→721, 꾸버랜드 861→422번이 됐다(2026-12-29). 하늘에서 볼 때는 겹친 바닥의 순서가 바뀌지 않게 하나씩 그린다. 새 재질 처리는 `looks.js`의 `USE_BATCHING` 줄을 지키고, `node tools/islands-draw-check.mjs dankook`으로 묶기 전후 그림을 비교한다.
 - 무게의 절반 이상은 나무다. 가까운 나무만 온전히 그리고(`viewer/crowd.js`), 멀수록 잎 수를 줄인다(`viewer/distant.js`).
 - 드문 나무는 240m 칸으로 묶어 요청 수를 줄인다(`viewer/placement.js`).
 - 새 물건은 재질을 새로 만들지 말고, 되풀이되는 것은 같은 모양을 나눠 쓴다(인스턴스).
