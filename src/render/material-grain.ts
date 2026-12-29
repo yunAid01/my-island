@@ -1,3 +1,4 @@
+import {shareShader} from './crowd-batch/shared-shader.ts'
 import * as T from 'three'
 
 // One tile, four linear data channels. Generate it once, then let mipmaps
@@ -66,6 +67,7 @@ export function textured(material:T.MeshStandardMaterial,kind:keyof typeof finis
    roughnessFactor=clamp(roughnessFactor-grainTone*.56,.12,1.);
   `)
  }
+ shareShader(material)
  return material
 }
 

@@ -49,10 +49,12 @@ function socket(ws){
  ws.onClose(()=>topics.get(joined)?.delete(ws))
 }
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),errors=[]
-const open=async(role,home)=>{
- const context=await browser.newContext({viewport:role?{width:390,height:760}:{width:900,height:640}}),p=await context.newPage()
+// `screen` replaces the page size and `setup` runs on the page before the game does.
+const open=async(role,home,screen,setup)=>{
+ const context=await browser.newContext(screen??{viewport:role?{width:390,height:760}:{width:900,height:640}}),p=await context.newPage()
  p.on('pageerror',e=>errors.push(e.message))
  await p.addInitScript(()=>{localStorage.setItem('kkuik.menu.pinned','1');localStorage.setItem('kkuik.graphics-quality.v1','low')})
+ await setup?.(p)
  await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
  await p.routeWebSocket('**',socket)
  if(home)await p.addInitScript(({role,home})=>{const k='kkuik.visitor.'+role+'.kkuik.homestead.v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(home))},{role,home})
@@ -66,4 +68,4 @@ const open=async(role,home)=>{
  return {p,context}
 }
 const close=async()=>{await browser.close();server.close()}
-export {open,rows,mail,errors,close}
+export {open,rows,mail,topics,errors,close}
