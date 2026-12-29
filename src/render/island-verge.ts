@@ -64,7 +64,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
   // The outer land shares the cap, so a larger island costs no more to draw.
   const share=(all:typeof sprigs,part:number)=>withinBudget(all.filter(p=>p.kind===kind),Math.max(1,Math.floor(plantBudget[kind]*part/triangles)))
-  const list=[...share(sprigs,.8),...share(outer,.3)]
+  const list=[...share(sprigs,.75),...share(outer,.25)]
   if(!list.length){geo.dispose();continue}
   const mesh=instances('verge-'+kind,geo,plants,list.length),home:T.Matrix4[]=[]
   list.forEach((p,i)=>{
