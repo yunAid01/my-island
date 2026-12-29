@@ -9,6 +9,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {settlement} from '../src/world/settlement.ts'
+import {lineOpen} from '../src/world/station-lines.ts'
 
 // Fully isolated two-browser session: neither HTTP nor WebSocket reaches production.
 process.env.ISLAND_PASS=randomUUID()
@@ -80,8 +81,7 @@ async function checkMenu(p,where,tag){
   await menu(p,where).click()
   await p.locator('#travelMenus[open] [data-travel-action='+action+']').click()
   await p.locator(dialog+'[open]').waitFor()
-  if(action==='bag'){await p.waitForTimeout(1200)}
-  if(action==='bag')await p.screenshot({path:'.local-only/travel-bag-'+tag+'.png'})
+  if(action==='bag'){await p.waitForTimeout(1200);await p.screenshot({path:'.local-only/travel-bag-'+tag+'.png'})}
   await p.keyboard.press('Escape')
   await p.locator(dialog).waitFor({state:'hidden',timeout:10000})
  }
@@ -109,8 +109,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
   await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
-  await page.routeWebSocket('**',isolatedSocket)
- }
+  await page.routeWebSocket('**',isolatedSocket)}
  await Promise.all(pages.map(async(p,i)=>{
   await p.goto(base);await p.fill('#pass',process.env.ISLAND_PASS);await p.click('#login button[type=submit]')
   await p.selectOption('#mode',String(i));await p.click('#login button[type=submit]')
@@ -119,8 +118,9 @@ try{
  }))
  const [host,guest]=pages
  await host.waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
+ if(lineOpen('city')){ // closed for now
  await host.click('#openIsleMap');await host.click('#isleMap [data-walk=station]')
- await host.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:180000});await host.keyboard.press('Space');await pickLine(host,'city');await payFare(host)
+ await host.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")',{timeout:180000});await host.keyboard.press('Space');await pickLine(host,'city');await payFare(host)
  await host.waitForSelector('[data-city-skip]:visible',{timeout:30000});await host.click('[data-city-skip]')
  await host.waitForSelector('#futureCity output:has-text("미래도시 ·")',{timeout:60000})
  await follow(guest,'미래도시');await guest.click('#fareTalk [data-fare-pay]',{timeout:180000})
@@ -132,11 +132,12 @@ try{
  await chat(host,guest,'같이 미래도시 산책하자!','[data-city-chat]')
  await Promise.all(pages.map(p=>p.screenshot({path:'.local-only/travel-city-'+(p===host?'desktop':'mobile')+'.png'})))
  await Promise.all(pages.map(async p=>{await p.click('[data-city-return]');await payFare(p);await p.waitForSelector('[data-city-skip]:visible');await p.click('[data-city-skip]');await p.waitForSelector('#futureCity',{state:'hidden',timeout:60000})}))
+ }
  await host.click('#play');await host.click('[data-play-page=outings]');await host.click('#visitPark')
- await host.waitForSelector('#funfair[data-mode=ferry]',{timeout:30000});await host.click('#funfair .act')
+ await host.click('#parkTrip [data-trip-skip]',{timeout:180000});await host.waitForSelector('#funfair[data-mode=ferry]',{timeout:60000});await host.click('#funfair .act')
  await host.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
  await follow(guest,'꾸버랜드')
- await guest.waitForSelector('#funfair[data-mode=ferry]',{timeout:30000});await guest.click('#funfair .act')
+ await guest.click('#parkTrip [data-trip-skip]',{timeout:180000});await guest.waitForSelector('#funfair[data-mode=ferry]',{timeout:60000});await guest.click('#funfair .act')
  await guest.waitForSelector('#funfair[data-mode=walk]',{timeout:120000})
  await awaitArrivals('park')
  await Promise.all(pages.map(buyParkPass))
@@ -145,6 +146,5 @@ try{
  await chat(guest,host,'복슬이도 같이 왔어!','#parkChat',true)
  await Promise.all(pages.map(p=>p.screenshot({path:'.local-only/travel-park-'+(p===host?'desktop':'mobile')+'.png'})))
  assert.deepEqual(errors,[])
- for(const {state} of saves.values())assert.notEqual(state?.spot?.zone,'travel')
- console.log('PASS two isolated sessions: normal join routes, both menus, chat delivery, saved spot remains non-travel')
+ for(const {state} of saves.values())assert.notEqual(state?.spot?.zone,'travel');console.log('PASS two isolated sessions: normal join routes, both menus, chat delivery, saved spot remains non-travel')
 }finally{await browser.close();server.close()}

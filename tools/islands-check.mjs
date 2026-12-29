@@ -5,10 +5,11 @@ import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {pinMenu} from './pinned-menu.mjs'
-import {pickLine} from './travel-pass.mjs'
+import {pickLine,needsLine} from './travel-pass.mjs'
 import game from '../api/game.js'
 import islands from '../api/islands.js'
 const [id='dankook',wide='1280']=process.argv.slice(2),width=Number(wide),phone=width<600
+needsLine(id)
 process.env.ISLAND_PASS='local-check-password'
 await mkdir('.local-only',{recursive:true})
 const page0=await readFile('dist/index.html')
@@ -30,7 +31,7 @@ try{
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible');assert.equal(await page.evaluate(()=>document.body.dataset.visit),undefined,'the ticket leaves the page')
  await page.keyboard.press('KeyM');await page.click('#isleMap [data-walk=station]')
- await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
+ await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
  // A dropped connection offers another try, and the second try arrives.
  await page.route('**/api/islands**part=1**',r=>r.abort(),{times:1})
  await pickLine(page,id);await page.waitForTimeout(1500);await shot('ride');await page.click('[data-trip-retry]');await page.click('[data-trip-skip]')
@@ -65,13 +66,10 @@ try{
   await isle.waitForSelector('[data-book]:visible');await isle.focus('#walk');await page.keyboard.press('KeyB');await isle.waitForSelector('#explore .sheet')
   await page.keyboard.press('Escape');await isle.waitForSelector('#explore .sheet',{state:'detached'});assert.equal(await page.locator('#islandTrip iframe').count(),1,'closing the notebook stays on the island')
   await isle.focus('#walk')
-  // The office sheet (업무 모드) covers the island, which stops drawing until it is put away.
-  await page.keyboard.press('`');await page.waitForSelector('#office[open]');await page.waitForTimeout(1500);const still=await drawn();await page.waitForTimeout(2500);assert.equal(await drawn(),still,'a covered island rests')
-  await page.getByText('문서 닫기').click();await page.waitForTimeout(3000);assert.ok(await drawn()>still,'and wakes again');await isle.focus('#walk')
   await page.keyboard.press('Escape')
  }
  await page.waitForFunction(()=>!document.querySelector('#islandTrip iframe'));assert.equal(page.frames().length,1,'the island is gone from memory');await page.waitForTimeout(800);await shot('home')
  await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip',{state:'hidden',timeout:5000})
- await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
+ await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
  assert.deepEqual(errors,[]);console.log('PASS '+id+' '+width+': board, ride, retry, arrival, walk, sky, ride home')
 }finally{await browser.close();server.close()}

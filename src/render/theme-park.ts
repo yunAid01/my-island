@@ -110,7 +110,7 @@ export function themePark(ctx:Options){
   ui.action.disabled=false
   ui.action.hidden=next==='wait'||next==='coaster'||next==='snack'||next==='build'||next==='chop'
   ui.action.textContent=next==='haunt'?'바로 나가기':next==='rail'?'내리기':next==='ride'?'내리기':next==='race'?'부스트':next==='depart'?'바로 복귀':next==='ferry'?'바로 입장':'범퍼카 타러 가기'
-  ui.hint.textContent=next==='depart'?'꾸익 섬으로 돌아가는 중':next==='ferry'?'꾸버랜드 선착장으로 가는 중':next==='race'?'화살표가 내 차예요 · 달리면서 부스트!':next==='build'?'놀이기구를 조립하고 있어요…':''
+  ui.hint.textContent=next==='depart'?'꾸익 섬으로 돌아가는 중':next==='ferry'?'꾸버랜드역에 들어가는 중':next==='race'?'화살표가 내 차예요 · 달리면서 부스트!':next==='build'?'놀이기구를 조립하고 있어요…':''
   ui.back.textContent=next==='wait'?'대기 취소':next==='coaster'?'내리기':next==='depart'?'바로 복귀':next==='race'?'경기 중단':next==='rail'?'내리기':next==='ride'?'내리기':'본섬 복귀'
   ui.back.disabled=next==='snack'||next==='build'||next==='chop'
   summary()
@@ -158,7 +158,7 @@ export function themePark(ctx:Options){
  function sayGoodbye(){
   if(ui.card.open)return
   destination=-1;path=[];asked=true
-  ui.dialog('안내원 '+ticketStaff.guide,admitted?farewell(ticketVisits++):'오늘은 그냥 돌아가시나요? 배는 언제든 무료로 태워 드려요.')
+  ui.dialog('안내원 '+ticketStaff.guide,admitted?farewell(ticketVisits++):'오늘은 그냥 돌아가시나요? 기차는 언제든 무료로 태워 드려요.')
   // Friends land right beside the guide, so the way in is offered here too.
   if(!admitted)ui.button('입장권 사러 가기',toWindow).dataset.gateWalk=''
   ui.button('섬으로 돌아가기',sail).dataset.parkLeave=''
@@ -466,7 +466,7 @@ export function themePark(ctx:Options){
    look.set(x,y,z);eye.set(x,y+d*v,z+d*w)
   }
   island.tick(time)
-  if(mode!=='ferry'&&mode!=='depart')ferry.tick(time,1,false)
+  if(mode!=='ferry'&&mode!=='depart'){ferry.tick(time,1,false);ferry.sign.visible=false}
   let gate=1
   sites.forEach((s,i)=>s.tick(time,mode==='build'&&i===target?elapsed:undefined,mode==='ride'&&i===target?rideClock:undefined))
   if(mode!=='race')rink.idle(time)

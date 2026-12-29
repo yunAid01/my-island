@@ -383,35 +383,19 @@ quick.onclick=()=>shortcut?.run()
 const tables=fairTables(live?role:null,token,{state:studio.state,save:studio.save,locked:()=>!!profile?.locked()},notice)
 const tripPets=()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId)
 const fair=parkVisit({petVisitors:tripPets,online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
- begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')},chat.parkToggle,notice)
+ begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>abroad.fromPark()},chat.parkToggle,notice)
 const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next=>hairs.cut(active,next)},sellReturn:go=>fares.offer('city','home',()=>{fares.collect('city','home');go()}),petVisitors:tripPets,role:()=>live?role:active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('꾸익역에 도착했어!')},notice)
-const {rideCityDirect,rideCity}=stationActions({city,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
+const {rideCityDirect,rideCity,ridePark,goToPark}=stationActions({city,notice,walk,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!abroad.away()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
  extrasReady:()=>!boats.inside()&&!flume.busy()&&!gearShop.inside(),position:()=>players[active].root.position,reset,
- offerCity:go=>fares.offer('home','city',go),chooseLine:(go,ready)=>abroad.offer(line=>line==='park'?sailToPark():go(),ready),collectCity:()=>{fares.collect('home','city')},
+ offerCity:go=>fares.offer('home','city',go),chooseLine:(go,ready)=>abroad.offer(line=>line==='park'?ridePark():go(),ready),collectCity:()=>{fares.collect('home','city')},
+ departPark:(ready,leave)=>abroad.toPark(fair,ready,leave),
  prepare:()=>{rides.dismount();convoy.stop();guide.hide();skewer=undefined;fun.clear();captureSpot()}})
-const stationTrip=document.createElement('button')
-stationTrip.id='cityTrain'
-stationTrip.textContent=canBoardCity()?'꾸익역 · 섬 고르기':'🚧 꾸익역 · 공사 중'
-stationTrip.disabled=!canBoardCity()
-stationTrip.title=canBoardCity()?'단국섬 · 꾸버랜드 · 미래도시':stationClosedMessage
-stationTrip.onclick=()=>{el('fold').click();if(tour.visible())el('back').click()
- if(tour.trip.where()==='home'&&!walks.busy()&&!tour.trip.busy())walk(stationDoor.x,stationDoor.z,rideCity)}
-el('chart').querySelector('.legend > div')!.append(stationTrip)
-function sailToPark(){
- if(fair.open()||city.open())return
- if(tour.trip.where()!=='home'||tour.visible()||tour.trip.busy()||walks.busy()||studio.working()||angler.busy()||room.inside()){
-  notice('본섬에서 산책할 때 배를 타러 가자.');return
- }
- fair.enter()
-}
-const ferry=document.createElement('button')
-ferry.id='ferryPark'
-ferry.textContent='꾸버랜드행 배 타기'
-ferry.onclick=()=>{el('fold').click();if(tour.visible())el('back').click();sailToPark()}
-el('chart').querySelector('.legend > div')!.append(ferry)
+// The map, the legend, the play menu and a friend's name all lead to the same train.
+const takeTrain=()=>{if(tour.chart.opened())el('fold').click();if(tour.visible())el('back').click();goToPark()}
+tour.chart.addPark(takeTrain)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
- ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),sailToPark,i=>{const {door}=shops[i];walk(door.x,door.z,()=>enterShop(shops[i].id))})
+ ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),takeTrain,i=>{const {door}=shops[i];walk(door.x,door.z,()=>enterShop(shops[i].id))})
 const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
  get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
@@ -431,7 +415,7 @@ const roster=live?crew(live,role,hostToken,reset,peer=>{
   walk(stationDoor.x,stationDoor.z,rideCityDirect)
   return
  }
- if(destination==='park'){sailToPark();return}
+ if(destination==='park'){takeTrain();return}
  if(peer.zone==='room'||peer.zone==='travel')return
  if(samePlace(peer,tour.trip.where(),tour.trip.seed())){
   if(players[active].root.position.distanceTo(new T.Vector3(peer.x,peer.y,peer.z))<2.6){greet();return}

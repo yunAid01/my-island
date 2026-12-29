@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {stride} from '../../world/footpath.ts'
 import type {gardenRoute} from '../../world/park-garden-district.ts'
-import {crossingSeconds,seaTime} from '../park-ferry.ts'
+import {crossingSeconds,quayHeight,seaTime} from '../park-train.ts'
 import type {parkPanel} from '../park-panel.ts'
 import type {friend} from '../friends.ts'
 import type {ParkScene} from './scene.ts'
@@ -14,7 +14,7 @@ type FerryFrame={
 export function ferryFrame({world,actor,path,elapsed,time,ui,focus,look,eye,dt,aspect,leaving}:FerryFrame){
   const {ferry,scene}=world
   const p=actor.root.position
-  // Returning guests retrace the promenade, then cross the boarding step.
+  // Returning guests retrace the promenade, then walk up to the platform.
   if(leaving&&path.length){
    const q=stride(p,path,dt*11.4),dx=q.x-p.x,dz=q.z-p.z
    if(dx||dz)actor.root.rotation.y=Math.atan2(dx,dz)
@@ -26,6 +26,7 @@ export function ferryFrame({world,actor,path,elapsed,time,ui,focus,look,eye,dt,a
   const progress=leaving?Math.max(0,crossingSeconds-elapsed):Math.min(crossingSeconds,elapsed)
   const shore=T.MathUtils.smoothstep(progress,seaTime,crossingSeconds)
   const {yaw}=ferry.tick(time,leaving?1-Math.min(1,progress/seaTime):Math.min(1,progress/seaTime),leaving)
+  ferry.sign.visible=shore<.5
   const turn=T.MathUtils.smoothstep(progress,seaTime-.44,seaTime+.26)
   ferry.deck.getWorldPosition(focus)
   if(progress<seaTime){
@@ -37,7 +38,8 @@ export function ferryFrame({world,actor,path,elapsed,time,ui,focus,look,eye,dt,a
   }else if(!path.length){
    if(actor.root.parent!==scene)scene.attach(actor.root)
    const prev=p.z
-   p.set(focus.x*(1-shore),.04*shore+focus.y*(1-shore),T.MathUtils.lerp(focus.z,13,shore))
+   const z=T.MathUtils.lerp(focus.z,13,shore)
+   p.set(focus.x*(1-shore),quayHeight(z),z)
    actor.root.rotation.set(0,(leaving?0:Math.PI)+(1-turn)*(1.11-(leaving?0:Math.PI)),0)
    actor.animate(time,1,false,Math.abs(prev-p.z))
   }

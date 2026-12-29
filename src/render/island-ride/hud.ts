@@ -15,15 +15,16 @@ const css=`body.island-riding #game>:not(canvas){visibility:hidden!important}
 #islandTrip[data-stage=land] .mist,#islandTrip[data-stage=lost] .mist{opacity:1}
 #islandTrip .wait{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;display:grid;justify-items:center;gap:8px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;border-radius:20px;background:#fffaeaf2;font-size:16px;font-weight:800;text-align:center;word-break:keep-all}
 #islandTrip progress{width:min(260px,66vw);height:12px;accent-color:#3f9a8c}
+#islandTrip[data-stage=clear]{pointer-events:none}#islandTrip[data-stage=clear] .top{visibility:hidden}
 #islandTrip [data-trip-skip]{margin-left:auto}
 #islandTrip:is([data-stage=out],[data-stage=home]) .top{background:linear-gradient(#fffaeae6,#fffaea00);padding-bottom:22px}
 @media(max-width:560px){#islandTrip .top{gap:8px}#islandTrip button{padding:0 13px}#islandTrip b{font-size:16px}#islandTrip b small{display:block;margin:0;font-size:13px}}
 @media(prefers-reduced-motion:reduce){#islandTrip .mist{transition:none}}
 `
-export type Stage='idle'|'out'|'land'|'isle'|'home'|'lost'
-export function tripHud(){
- const box=document.createElement('section');box.id='islandTrip';box.hidden=true
- box.innerHTML='<style>'+css+'</style><div class="top"><button data-trip-home></button><b><span></span><small></small></b><button data-trip-skip>빨리 가기 ▸</button></div><div class="view"><div class="mist"></div><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
+export type Stage='idle'|'out'|'land'|'clear'|'isle'|'home'|'lost'
+export function tripHud(id='islandTrip'){
+ const box=document.createElement('section');box.id=id;box.hidden=true
+ box.innerHTML='<style>'+css.replaceAll('#islandTrip','#'+id)+'</style><div class="top"><button data-trip-home></button><b><span></span><small></small></b><button data-trip-skip>빨리 가기 ▸</button></div><div class="view"><div class="mist"></div><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
  document.body.append(box)
  const find=<E extends HTMLElement>(q:string)=>box.querySelector<E>(q)!,put=(e:HTMLElement,t:string)=>{if(e.textContent!==t)e.textContent=t}
  const name=find('b span'),caption=find('b small'),wait=find('.wait'),text=find('.wait span'),bar=find<HTMLProgressElement>('progress')
@@ -32,7 +33,7 @@ export function tripHud(){
   stage(now:Stage){
    box.dataset.stage=now;box.hidden=now==='idle'
    document.body.classList.toggle('island-riding',now==='out'||now==='home'||now==='land')
-   skip.hidden=now!=='out'&&now!=='home';wait.hidden=now==='isle'||now==='home';again.hidden=now!=='lost';bar.hidden=now==='lost'
+   skip.hidden=now!=='out'&&now!=='home';wait.hidden=now==='isle'||now==='home'||now==='clear';again.hidden=now!=='lost';bar.hidden=now==='lost'
    put(home,now==='out'?'그만두기':'꾸익역으로');home.hidden=now==='home'
   },
   title(to:string,where=''){put(name,to);put(caption,where)},

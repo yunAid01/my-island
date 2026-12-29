@@ -1,8 +1,10 @@
 import {chart} from '../world/chart.ts'
 import {ids,names,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
-import {islet} from './islets.ts'
+import {islet,parkIslet} from './islets.ts'
+import {parkLine} from '../world/station-lines.ts'
 
+const parkSpot={x:66,y:64}
 export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>void){
  const panel=document.createElement('dialog')
  panel.id='chart'
@@ -30,7 +32,9 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
  #chart .legend span{color:#80613f}
  #chart .legend p{color:#5e6957}
  #chart .go button{border-radius:11px;font-weight:800}
- @media(max-width:550px){#chart .routes button svg{width:min(21vw,11.7vh)}#chart .routes strong{font-size:11px;padding:4px 5px}#chart .routes{inset:10% 2% 2%}}
+ #chart #parkTrain{background:#4f9b72;color:#fffbe8}
+ #chart .routes button[data-id=park] svg{width:min(14vw,14vh,112px)}
+ @media(max-width:550px){#chart .routes button[data-id=park] svg{width:min(18vw,10vh)}#chart .routes button svg{width:min(21vw,11.7vh)}#chart .routes strong{font-size:11px;padding:4px 5px}#chart .routes{inset:10% 2% 2%}}
  @media(max-height:520px){#chart .routes button svg{width:13vh}#chart .routes{inset:11% 3% 3%}#chart .routes strong{font-size:11px}}
 </style><div class="ocean">
  <h2>꾸익 군도</h2><button id="fold" aria-label="지도 닫기">×</button>
@@ -41,9 +45,13 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
  const routes=panel.querySelector('.routes')!
  const board=panel.querySelector<HTMLButtonElement>('#board')!
  const single=panel.querySelector<HTMLButtonElement>('#single')!
+ const look=panel.querySelector<HTMLButtonElement>('#look')!
  let picked:Region='home'
+ const train=document.createElement('button');train.id='parkTrain';train.textContent='기차 타러 가기';train.hidden=true;board.after(train)
+ // 꾸버랜드 is reached by train, so it has one button instead of three.
+ const byTrain=(on:boolean)=>{train.hidden=!on;look.hidden=single.hidden=board.hidden=on}
  function choose(id:Region){
-  picked=id
+  picked=id;byTrain(false)
   const entry=chart[id]
   panel.querySelector('b')!.textContent=names[ids.indexOf(id)]!
   panel.querySelector('span')!.textContent=id==='home'?'본섬 · 생활과 축제의 중심':islands[id].ride+(entry.related?'  ·  단서 ↔ '+names[ids.indexOf(entry.related)]:'')
@@ -66,8 +74,22 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
   routes.append(b)
  }
  panel.querySelector<HTMLButtonElement>('#fold')!.onclick=()=>panel.close()
- panel.querySelector<HTMLButtonElement>('#look')!.onclick=()=>{panel.close();select(ids.indexOf(picked))}
+ look.onclick=()=>{panel.close();select(ids.indexOf(picked))}
  board.onclick=()=>{panel.close();select(ids.indexOf(picked));depart(false)}
  single.onclick=()=>{panel.close();select(ids.indexOf(picked));depart(true)}
- return {show:(id:Region)=>{choose(id);panel.showModal()},opened:()=>panel.open}
+ function choosePark(){
+  byTrain(true)
+  panel.querySelector('b')!.textContent=parkLine.name
+  panel.querySelector('span')!.textContent='꾸익역에서 기차 · 무료'
+  panel.querySelector('p')!.textContent='놀이기구와 카드 게임방, 동물원이 있는 놀이섬. 꾸익역까지 걸어가 기차를 타요.'
+  routes.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.id==='park'));b.classList.remove('rival')})
+  routes.querySelectorAll('path[data-path]').forEach(p=>p.classList.toggle('active',p.getAttribute('data-path')==='park'))
+ }
+ function addPark(go:()=>void){
+  routes.querySelector('svg')!.insertAdjacentHTML('beforeend',`<path data-path="park" d="M50 50 Q60 53 ${parkSpot.x} ${parkSpot.y}"/>`)
+  const b=document.createElement('button');b.dataset.id='park';b.style.left=parkSpot.x+'%';b.style.top=parkSpot.y+'%'
+  b.innerHTML=parkIslet()+'<strong>'+parkLine.name+'</strong>';b.onclick=choosePark;routes.append(b)
+  train.onclick=()=>{panel.close();go()}
+ }
+ return {addPark,show:(id:Region)=>{choose(id);panel.showModal()},opened:()=>panel.open}
 }

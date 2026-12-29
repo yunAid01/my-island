@@ -10,13 +10,15 @@ const badge='dialog:is(#tailorMenu,#petMenu,#exchangeMenu,#mineMenu) .purse:not(
 const plain='#marketMenu header strong,#garage .top span,#watercraftShop output,#villageEditor .vBudget,#baitShop .title small,#highStreet .balance,#fareTalk .fare-purse'
 export const purseStyle=`
 #game{--purse:52px}
-#game #milesPurse{position:absolute;z-index:11;right:var(--edge);top:var(--top);display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 15px 0 6px;border-radius:22px;background:#fff0b8;border:3px solid #fffbea;box-shadow:var(--shade);color:#5b3a1c;font-size:23px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+#milesPurse#milesPurse{position:absolute;z-index:11;right:var(--edge);top:var(--top);display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 15px 0 6px;border-radius:22px;background:#fff0b8;border:3px solid #fffbea;box-shadow:var(--shade);color:#5b3a1c;font-size:23px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
 #milesPurse:before{content:"";width:32px;height:32px;background:${coin} center/contain no-repeat}
 #milesPurse small{font-size:14px;color:#85602f;margin-left:-2px}
 #milesPurse i{position:absolute;right:12px;top:calc(100% + 5px);padding:5px 11px;border-radius:14px;background:#1f7d69;color:#fffbe8;font-style:normal;font-size:17px;opacity:0}
 #milesPurse i.less{background:#a94f3a}
 #milesPurse i.on{animation:milesMoved 1.9s ease-out}
 @keyframes milesMoved{0%{opacity:0;transform:translateY(-8px)}12%,78%{opacity:1;transform:none}to{opacity:0}}
+/* In the park the balance hangs under the ticket pill. */
+#funfair #milesPurse#milesPurse{left:12px;right:auto;top:calc(var(--top) + 62px);--shade:0 4px #5c31453d}
 #game:is(.tour,.firPortrait) #milesPurse{display:none}
 #game.shop-open #milesPurse{top:max(12px,env(safe-area-inset-top))}
 /* Rooms and the mine hang their own things in this corner: one step down. */
@@ -26,7 +28,7 @@ dialog:is(#tailorMenu,#petMenu,#exchangeMenu,#mineMenu) .purse:not([data-gem])::
 #highStreet#highStreet header{gap:8px}#highStreet#highStreet .balance{margin-left:auto}#baitShop#baitShop .title small{margin-left:9px}
 @media(max-width:675px),(max-height:530px){
  #game{--purse:46px}
- #game #milesPurse{height:40px;font-size:20px;padding:0 12px 0 5px;gap:5px}
+ #milesPurse#milesPurse{height:40px;font-size:20px;padding:0 12px 0 5px;gap:5px}
  #milesPurse:before{width:28px;height:28px}
  #milesPurse.long small{display:none}
 }
@@ -41,7 +43,8 @@ export function milesPurse(state:()=>{miles:number}){
  box.append(amount,unit,moved);game.append(box)
  let shown:number|undefined
  const tick=()=>{
-  const now=state().miles
+  const now=state().miles,park=document.body?.classList.contains('park-playing')?document.getElementById('funfair'):null,host=park??game
+  if(box.parentNode!==host)host.append(box)
   if(now===shown||!Number.isFinite(now))return
   const change=milesChange(shown,now)
   amount.textContent=milesText(now);box.classList.toggle('long',now>99999)
