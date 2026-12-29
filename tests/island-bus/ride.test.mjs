@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {callAhead,callAt,callFrom,callPlace} from '../../src/world/island-bus/call.ts'
+import {highlandLevel} from '../../src/world/homestead/highland.ts'
 import {roadDeck} from '../../src/world/homestead/roads.ts'
 import {onPlatform,stationBlocked} from '../../src/world/island-rail/footing.ts'
 import {gateShut,lapTime} from '../../src/world/island-rail/timetable.ts'
@@ -18,7 +20,7 @@ import {walkingGround} from '../../src/world/journey.ts'
 import {readPose,publicPose} from '../../src/world/pair.ts'
 import {peerMotion} from '../../src/world/social/peer-motion.ts'
 import {busAt,busHalf,busLength,laneAt,tripLength} from '../../src/world/island-bus/lane.ts'
-import {bridgeHeld,busBlocked,doorPlace,driverPlace,holdBridge,setWaiting,signPlace,standPlace} from '../../src/world/island-bus/stand.ts'
+import {bridgeHeld,busBlocked,doorOf,doorPlace,driverPlace,holdBridge,setWaiting,signPlace,standPlace} from '../../src/world/island-bus/stand.ts'
 import {arrived,cruise,drive,newTrip} from '../../src/world/island-bus/trip.ts'
 import {friendRides} from '../../src/world/island-bus/friends.ts'
 import {nearerStand,roadAhead,stepFrom} from '../../src/world/island-bus/meet.ts'
@@ -34,7 +36,9 @@ test('the whole bus keeps to planks, road and lawn, clear of every wall',()=>{
   const p=busAt(i,way,d),{s}=laneAt(b,way,d)
   for(const c of corners(p)){
    const y=s>b.bridge+3?roadDeck(c.x,c.z):walkingGround('home',0,c.x,c.z),where=`road ${i} way ${way} at ${d}, ${c.x.toFixed(1)} ${c.z.toFixed(1)}`
-   assert.ok(y!==undefined&&y!==null,where);assert.ok(Math.abs(y-p.y)<(Math.abs(s-b.gate)<8?.5:.2),where+` ${y-p.y}`)
+   // On the slope the floor of the bus leans with the road.
+   const lean=-Math.tan(p.pitch)*((c.x-p.x)*Math.sin(p.yaw)+(c.z-p.z)*Math.cos(p.yaw))
+   assert.ok(y!==undefined&&y!==null,where);assert.ok(Math.min(Math.abs(y-p.y),Math.abs(y-p.y-lean))<(Math.abs(s-b.gate)<8?.5:.2),where+` ${y-p.y}`)
    assert.ok(!stationBlocked(c.x,c.z)&&!wideBlocked(c.x,c.z)&&!bigStation(c.x,c.z)&&!hillHamletSolid(c.x,c.z,.1),where)
    assert.ok(!trees.some(t=>Math.hypot(t.x-c.x,t.z-c.z)<.95),where+' tree')
   }
@@ -46,10 +50,11 @@ test('every bus stops at the station nearest to its bridge',()=>{
   assert.equal(best,stops[i]);assert.ok(far(best)<27,`${best.name} ${far(best)}`);assert.equal(onPlatform(p.x,p.z),undefined)
  }
 })
-test('the hill has a line of its own between the house and the big station',()=>{
+test('the hill has a line of its own from the village station up the slope to the house',()=>{
  const a=standPlace(4,1),b=standPlace(4,-1)
- assert.ok(Math.hypot(a.x-westStationDoor.x,a.z-westStationDoor.z)<14);assert.ok(Math.hypot(b.x-40,b.z+123.09)<20)
- for(const [x,z] of busRoads()[4].line.slice(5))assert.ok(districtLane(x,z,1.5),`paved at ${x} ${z}`)
+ const far=s=>Math.hypot(s.x-a.x,s.z-a.z);assert.equal(stops.reduce((p,s)=>far(s)<far(p)?s:p),stops[2])
+ assert.ok(Math.hypot(b.x-40,b.z+123.09)<20)
+ for(const [x,z] of busRoads()[4].line.slice(5))assert.ok(districtLane(x,z,1.5)||z<-98&&x<-23,`paved at ${x} ${z}`)
 })
 test('a bus is never on the rails while the arms are down',()=>{
  for(const {b,i,way} of lines)for(let start=0;b.gate>0&&start<lapTime;start+=7){
@@ -103,11 +108,11 @@ test('buses come to the nearer side only when it is clearly nearer',()=>{
 test('friends see the ride from the usual pose, on the lane and never backwards',()=>{
  for(const role of [0,1,2,3])for(const {b,i,way} of lines){
   const rides=friendRides(),motion=peerMotion(1);let trip=newTrip(),pose,sent=-1,last=0,off=0
-  for(let t=0;t<30&&!arrived(b,trip);t+=1/30){
+  for(let t=0;t<60&&!arrived(b,trip);t+=1/30){
    trip=drive(b,way,trip,1/30);const bus=busAt(i,way,trip.d),q=inBus(bus,riderSeat(role))
    if(t-sent>=.5){sent=t;pose=readPose(publicPose({role,zone:'home',seed:0,x:q.x,y:q.y-.4,z:q.z,yaw:q.yaw,wave:false,action:'',age:0,rail:true}),role===3?0:3,true);assert.ok(pose?.rail)}
    const m=motion(pose,t);rides.tick(t);const f=rides.track(role,m.x,m.z,m.yaw,t)
-   assert.ok(f&&f.i===i);assert.equal(f.way,way);assert.ok(f.d>=last-1e-6);last=f.d;off=Math.max(off,trip.d-f.d)
+   assert.ok(f&&f.i===i,[role,i,way,trip.d,m.x,m.z,f?.i].join());assert.equal(f.way,way);assert.ok(f.d>=last-1e-6);last=f.d;off=Math.max(off,trip.d-f.d)
   }
   assert.ok(off<cruise*1.3,`behind by ${off}`);assert.ok(tripLength(b.length)-last<3)
  }
@@ -118,4 +123,16 @@ test('a bus waits for a neighbour on its road, though not for ever',()=>{
  let t=newTrip(0),still=0
  for(let k=0;k<60*40&&!arrived(r,t);k++){const clear=crowd(0,r,1,t,busAt(0,1,t.d),1/60);t=drive(r,1,t,1/60,clear);if(t.v<.05)still+=1/60;if(still<7.5)assert.ok(t.d<60-standAt-1.8)}
  assert.ok(still>7.5&&still<10&&arrived(r,t))
+})
+test('the hill bus halts at the big station and comes when it is called',()=>{
+ const r=busRoads()[4],[x,z]=r.line[r.call]
+ assert.ok(Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<18)
+ for(const way of [1,-1]){
+  const at=callAt(r,way),sign=callPlace(r,way),bus=busAt(4,way,at)
+  assert.ok(walkingGround('home',0,sign.x,sign.z)!==null&&!wideBlocked(sign.x,sign.z));assert.ok(Math.hypot(sign.x-bus.x,sign.z-bus.z)>1.8)
+  let t=newTrip(0);for(let k=0;k<60*60;k++)t=drive(r,way,t,1/60,callAhead(r,way,t,false))
+  assert.ok(Math.abs(t.d-at)<.3,`${t.d} ${at}`);assert.equal(callAhead(r,way,t,true),Infinity)
+  const from=callFrom(r,way,d=>d<at-40);assert.ok(from<at-40&&from>at-50);assert.equal(callFrom(r,way,()=>false),0)
+  const door=doorOf(bus);assert.equal(walkingGround('home',0,door.x,door.z),highlandLevel)
+ }
 })

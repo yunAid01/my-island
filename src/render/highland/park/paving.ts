@@ -16,7 +16,8 @@ function walk(k:Joiner,y:number,x:number,z:number,length:number,ry:number){
 // The open hill's lanes: the same straight rows without kerbs. Towards a bend
 // the rows lean over to the mitre, so one lane runs through without overlap.
 type Point=readonly [number,number]
-export function laneSlabs(k:Joiner,y:number,lane:readonly Point[]){
+export function laneSlabs(k:Joiner,ground:number|((x:number,z:number)=>number),lane:readonly Point[]){
+ const y=typeof ground==='number'?()=>ground:ground
  const ways=lane.slice(1).map(([u,v],i)=>{const [a,b]=lane[i]!,l=Math.hypot(u-a,v-b);return {a,b,l,dx:(u-a)/l,dz:(v-b)/l}})
  const mitre=ways.map((w,i)=>{const o=ways[i-1];if(!o)return undefined;const d=1+w.dx*o.dx+w.dz*o.dz;return [(w.dz+o.dz)/d,-(w.dx+o.dx)/d] as const})
  const at=(i:number,t:number):readonly [number,number,number,number]=>{
@@ -28,18 +29,18 @@ export function laneSlabs(k:Joiner,y:number,lane:readonly Point[]){
  }
  const quad=(color:number,p:ReturnType<typeof at>,q:ReturnType<typeof at>,s0:number,s1:number,top:number)=>{
   const [a,b,c,d]=[[p,s0],[p,s1],[q,s1],[q,s0]].map(([o,s])=>{const v=o as ReturnType<typeof at>;return [v[0]+v[2]*(s as number),v[1]+v[3]*(s as number)] as const}) as [Point,Point,Point,Point]
-  const points:number[]=[],low=y-.05,ring=[a,b,c,d]
+  const points:number[]=[],ring=[a,b,c,d],[A,B,C,D]=ring.map(([x,z])=>y(x,z)) as [number,number,number,number],high=[A,B,C,D]
   const tri=(...v:number[][])=>{for(const e of v)points.push(...e)}
-  tri([a[0],top,a[1]],[c[0],top,c[1]],[b[0],top,b[1]],[a[0],top,a[1]],[d[0],top,d[1]],[c[0],top,c[1]])
-  ring.forEach((e,i)=>{const f=ring[(i+1)%4]!;tri([e[0],low,e[1]],[f[0],top,f[1]],[f[0],low,f[1]],[e[0],low,e[1]],[e[0],top,e[1]],[f[0],top,f[1]])})
+  tri([a[0],A+top,a[1]],[c[0],C+top,c[1]],[b[0],B+top,b[1]],[a[0],A+top,a[1]],[d[0],D+top,d[1]],[c[0],C+top,c[1]])
+  ring.forEach((e,i)=>{const f=ring[(i+1)%4]!,h=high[i]!,o=high[(i+1)%4]!;tri([e[0],h-.05,e[1]],[f[0],o+top,f[1]],[f[0],o-.05,f[1]],[e[0],h-.05,e[1]],[e[0],h+top,e[1]],[f[0],o+top,f[1]])})
   const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();k.put(g,color,0,0,0,undefined,.025);g.dispose()
  }
  let row=0
  ways.forEach((w,i)=>{
   const n=Math.max(1,Math.round(w.l/pitch)),step=w.l/n
   for(let j=0;j<n;j++,row++){
-   quad(joint,at(i,j*step),at(i,(j+1)*step),-pitch*1.5-.04,pitch*1.5+.04,y+.032)
-   for(const s of [-1,0,1])quad(slab[(row+s+4)%2]!,at(i,j*step+.018),at(i,(j+1)*step-.018),(s-.5)*pitch+.018,(s+.5)*pitch-.018,y+.05)
+   quad(joint,at(i,j*step),at(i,(j+1)*step),-pitch*1.5-.04,pitch*1.5+.04,.032)
+   for(const s of [-1,0,1])quad(slab[(row+s+4)%2]!,at(i,j*step+.018),at(i,(j+1)*step-.018),(s-.5)*pitch+.018,(s+.5)*pitch-.018,.05)
   }
  })
 }
