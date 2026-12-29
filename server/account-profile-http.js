@@ -2,7 +2,7 @@ import {accountProfileTransaction} from './account-profile-store.js'
 const limit=48*1024
 // A narrow adapter, never recognizes legacy w1 or local1 tokens. Dependency
 // injection lets tests exercise the real HTTP contract against a local DB.
-export function accountProfileHandler({config,verify,rpc,env=()=>process.env}){
+export function accountProfileHandler({config,verify,rpc,readCharacter,env=()=>process.env}){
  return async (req,res)=>{
   if(env().VERCEL_ENV!=='preview')return res.status(503).end()
   if(req.method!=='POST')return res.status(405).end()
@@ -18,7 +18,16 @@ export function accountProfileHandler({config,verify,rpc,env=()=>process.env}){
    body=typeof raw==='string'?JSON.parse(raw):raw
   }catch{return res.status(400).end()}
   try{
+   if(env().ISLAND_ACCOUNT_SCENE_PREVIEW==='1'||env().ISLAND_ACCOUNT_SERVER_HINT_PILOT==='1'){
+    if(body?.op!=='load-existing'||!await (await import('./account-scene/preview.mjs')).allowedSceneProfile(member))return res.status(403).end()
+   }
    const {status,data}=await accountProfileTransaction(member,body,rpc(settings))
+   // Optional private selection, bound to the same active session as the read.
+   if(status===200&&body.op==='load-existing'&&readCharacter){
+    const selection=await readCharacter(member.nonce)
+    if(!selection)return res.status(409).end()
+    data.character={avatar:selection.avatar,hair:selection.hair}
+   }
    return res.status(status).end(data===undefined?undefined:JSON.stringify(status===200?{...data,worldId:member.worldId}:data))
   }catch(error){return res.status(error?.kind==='denied'?401:503).end()}
  }

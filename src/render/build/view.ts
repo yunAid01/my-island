@@ -7,7 +7,7 @@ const ray=new T.Raycaster(),point=new T.Vector2()
 // The building table's own camera: slide, pinch and turn, with the panel kept
 // clear, and a finger on the glass read back as a place on the island.
 export function buildView(ground:(x:number,z:number)=>number|null,home:{x:number,z:number}){
- const camera=new T.OrthographicCamera(-1,1,1,-1,.1,260),focus=new T.Vector3(home.x,0,home.z+9)
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.1,260),focus=new T.Vector3(home.x,0,home.z)
  let yaw=0,shown=0,scale=34,top=0,bottom=innerHeight
  function frame(t=1){
   shown=Math.abs(yaw-shown)<.002?yaw:shown+(yaw-shown)*t

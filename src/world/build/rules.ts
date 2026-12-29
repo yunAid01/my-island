@@ -1,5 +1,6 @@
-import {capeAt} from '../homestead/capes.ts'
-import {doorPaths,homeRoads,nearHomeRoad} from '../homestead/roads.ts'
+import {nearWay,onPlot} from './plots.ts'
+import {doorPaths,homeRoads} from '../homestead/roads.ts'
+import {hillLot} from '../homestead/sites.ts'
 import {kindOf} from './kinds.ts'
 import {buildLimit} from './save.js'
 import {ends,inside,place,spread} from './shape.ts'
@@ -9,12 +10,12 @@ import {grid,type Piece} from './pieces.ts'
 type Point={x:number,z:number}
 export type World={role:number,ground:Ground,blocked:(x:number,z:number)=>boolean,people:readonly Point[]}
 export const clearWay=1.1
-export const ownIsland=(role:number,x:number,z:number)=>capeAt(x,z)===role
+export const ownIsland=onPlot
 // The road to the bridge, the door and the beach always stays open. An arch may
 // stand across it as long as its posts leave the way clear.
-function onRoad(p:Piece,y:number,floor:number){
+function onRoad(role:number,p:Piece,y:number,floor:number){
  const kind=kindOf(p.code)!
- return (kind.flat?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearHomeRoad(x,z,kind.flat?.9:clearWay)))
+ return (kind.flat?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearWay(role,x,z,kind.flat?.9:clearWay)))
 }
 export type Fit={y:number,on?:boolean,error:string}
 export function tryPiece(site:Site,w:World,p:Piece):Fit{
@@ -23,9 +24,9 @@ export function tryPiece(site:Site,w:World,p:Piece):Fit{
  if(site.standing.length+site.lost.length>=buildLimit)return {y:w.ground(p.x,p.z)??0,error:'한 섬에는 '+buildLimit+'개까지 놓을 수 있어.'}
  const at=site.fit(p),fail=(error:string)=>({y:at.y,error})
  const points=spread(p,kind.base,.45,0)
- if(!points.every(([x,z])=>ownIsland(w.role,x,z)))return fail('내 섬 안에만 놓을 수 있어.')
+ if(!points.every(([x,z])=>ownIsland(w.role,x,z)))return fail(w.role===hillLot?'우리 집 마당 안에만 놓을 수 있어.':'내 섬 안에만 놓을 수 있어.')
  if(at.error)return at
- if(onRoad(p,at.y,w.ground(p.x,p.z)??0))return fail('다리와 집, 바닷가로 가는 길은 비워 둬.')
+ if(onRoad(w.role,p,at.y,w.ground(p.x,p.z)??0))return fail('다리와 집, 바닷가로 가는 길은 비워 둬.')
  if((kind.solids.length?kind.solids:[kind.base]).some(b=>spread(p,b,.45,0).some(([x,z])=>w.blocked(x,z))))return fail('나무나 건물에 닿아. 조금 떨어뜨려 줘.')
  if(kind.solids.some(b=>(at.y+(b.from??0)<1.9)&&w.people.some(o=>inside(p,b,o.x,o.z,.5))))return fail('누군가 서 있는 자리야.')
  return at
@@ -36,7 +37,7 @@ export function settle(w:World,pieces:readonly Piece[],before:Site){
  const old=new Map(before.standing.map(s=>[key(s),s.y])),site=buildSite(w.ground),kept:Piece[]=[],back:Piece[]=[]
  for(const p of pieces){
   const at=site.fit(p),moved=old.get(key(p))!==undefined&&Math.abs(old.get(key(p))!-at.y)>.02
-  if(at.error||moved&&onRoad(p,at.y,w.ground(p.x,p.z)??0)){back.push(p);continue}
+  if(at.error||moved&&onRoad(w.role,p,at.y,w.ground(p.x,p.z)??0)){back.push(p);continue}
   site.put(p);kept.push(p)
  }
  return {site,kept,back}
@@ -88,7 +89,7 @@ export function line(role:number,site:Site,brush:Piece,from:Point,to:Point,magne
 export function trapped(w:World,site:Site){
  const size=.5,limit=14000,stop=(x:number,z:number)=>w.ground(x,z)===null||site.blocked(x,z)||w.blocked(x,z)
  return w.people.some(o=>{
-  if(!ownIsland(w.role,o.x,o.z)||nearHomeRoad(o.x,o.z,1.4))return false
+  if(!ownIsland(w.role,o.x,o.z)||nearWay(w.role,o.x,o.z,1.4))return false
   const seen=new Set<number>(),queue:[number,number][]=[[0,0]];seen.add(0)
   for(let n=0;n<queue.length&&n<limit;n++){
    const [i,j]=queue[n]!
@@ -97,7 +98,7 @@ export function trapped(w:World,site:Site){
     if(seen.has(id))continue
     seen.add(id)
     if(stop(x,z))continue
-    if(nearHomeRoad(x,z,1))return false
+    if(nearWay(w.role,x,z,1))return false
     queue.push([u,v])
    }
   }

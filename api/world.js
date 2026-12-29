@@ -1,4 +1,7 @@
 import {pilotReady} from '../server/world-entry.js'
+import {fourReady} from '../server/four-worlds/entry.js'
+import {fourRenew,failed} from '../server/four-worlds/requests.js'
+import {verifyFour} from '../server/four-worlds/token.js'
 import {saveKey} from '../server/profile-token.js'
 import {verifyWorldSession} from '../server/world-membership.js'
 import {worldLease} from '../server/world-storage.js'
@@ -10,12 +13,35 @@ export default async function world(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Type','application/json; charset=utf-8')
  const ready=pilotReady()
+ const scene=process.env.VERCEL_ENV==='preview'&&process.env.ISLAND_ACCOUNT_SCENE_PREVIEW==='1'
+ const mediated=scene||process.env.VERCEL_ENV==='preview'&&process.env.ISLAND_ACCOUNT_SERVER_HINT_PILOT==='1'
  if(req.method==='GET'){
   const accounts=await accountPreviewStatus()
-  return res.status(200).end(JSON.stringify(accounts?{pilot:ready,accounts}:{pilot:ready}))
+  if(scene&&accounts){
+   try{if(await (await import('../server/account-scene/preview.mjs')).sceneWindowOpen())accounts.scene='server-hints-v1'}catch{}
+  }
+  const four=await fourReady()
+  return res.status(200).end(JSON.stringify({pilot:ready,...(accounts?{accounts}:{}),...(four?{four}:{})}))
  }
  if(req.method!=='POST')return res.status(405).end()
+ const seat=verifyFour(req.headers?.authorization,saveKey())
+ if(seat){
+  try{return res.status(200).end(JSON.stringify(await fourRenew(saveKey(),seat)))}
+  catch(error){return failed(res,error)}
+ }
  const account=accountPreviewOperation(req.body)
+ if(scene&&account?.op==='account-login'){
+  try{
+   const {sceneLogin,sceneWindowOpen}=await import('../server/account-scene/preview.mjs')
+   if(!sceneLogin(account))return res.status(401).end()
+   if(!await sceneWindowOpen())return res.status(503).end()
+  }catch{return res.status(503).end()}
+ }
+ if(mediated&&['account-peers','account-renderer','account-realtime','account-scene-move'].includes(account?.op)){
+  try{return await (await import('../server/account-scene/preview.mjs')).previewSceneRequest(req,res,account)}
+  catch{return res.status(503).end()}
+ }
+ if(account?.op==='account-scene-move')return res.status(404).end()
  if(account?.op==='account-peers'){if(process.env.VERCEL_ENV!=='preview'||process.env.ISLAND_ACCOUNT_PEER_SNAPSHOT_PILOT!=='1'||process.env.ISLAND_ACCOUNT_CHECKPOINT_PILOT!=='1')return res.status(404).end();const {accountPeerSnapshotRequest}=await import('../server/account-peer-snapshot.mjs');return accountPeerSnapshotRequest(req,res,account)}
  if(account?.op==='account-renderer')return accountRendererHandler()(req,res,account)
  if(account){

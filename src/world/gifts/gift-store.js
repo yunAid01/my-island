@@ -4,7 +4,7 @@ import {placeReach} from '../home-bounds.js'
 // an answer that never arrives, can neither copy a gift nor lose one.
 export const barrelKinds=['fishtub','fruitcrate','cropbarrel','fieldbasket']
 export const barrelLimit=8,stackLimit=99,waitingLimit=24
-const seats=4
+const seats=5 // the largest world; the old island keeps its four counters
 const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype
 const fields=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const count=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max
@@ -25,9 +25,9 @@ function validParcel(v){
  return parcel(v)&&fits(readBarrel(v.barrel)?.kind,v.good)&&count(v.n,stackLimit)&&v.n>0&&seat(v.from)&&count(v.seq)&&v.seq>0&&count(v.time)&&
   (!Object.hasOwn(v,'to')||seat(v.to)&&count(v.turn)&&v.turn>0)
 }
-export const emptyGifts=()=>({spots:{},put:Array(seats).fill(0),took:Array(seats).fill(0),parcels:[]})
+export const emptyGifts=(people=4)=>({spots:{},put:Array(people).fill(0),took:Array(people).fill(0),parcels:[]})
 export function validGifts(v){
- return fields(v,['spots','put','took','parcels'])&&spots(v.spots)&&row(v.put,seats,n=>count(n))&&row(v.took,seats,n=>count(n))&&
+ return fields(v,['spots','put','took','parcels'])&&spots(v.spots)&&[4,seats].includes(v.put?.length)&&row(v.put,v.put.length,n=>count(n))&&row(v.took,v.put.length,n=>count(n))&&
   Array.isArray(v.parcels)&&v.parcels.length<=seats*(barrelKinds.length*barrelLimit+waitingLimit)&&v.parcels.every(validParcel)&&
   new Set(v.parcels.map(p=>p.from+'-'+p.seq)).size===v.parcels.length
 }

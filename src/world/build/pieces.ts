@@ -1,4 +1,4 @@
-import {homeSites} from '../homestead/sites.ts'
+import {plotHome} from './plots.ts'
 import {kindOf,tints} from './kinds.ts'
 import {letters,pieceSize,validBuild} from './save.js'
 
@@ -10,11 +10,11 @@ const cell=(v:number)=>Math.max(0,Math.min(4095,Math.round(v/step)+middle))
 // World metres in, world metres out; only the save counts from the house, so
 // everything travels along if the island is ever moved.
 export function encode(role:number,pieces:readonly Piece[]){
- const h=homeSites[role]
+ const h=plotHome(role)
  return h?pieces.map(p=>write(p.code*tints.length+p.tint)+write(cell(p.x-h.x))+write(cell(p.z-h.z))+write(((Math.round(p.turn)%360)+360)%360)).join(''):''
 }
 export function decode(role:number,text:unknown):Piece[]{
- const h=homeSites[role],out:Piece[]=[],slots=new Set<number>()
+ const h=plotHome(role),out:Piece[]=[],slots=new Set<number>()
  if(!h||!validBuild(text))return out
  for(let i=0;i<text.length;i+=pieceSize){
   const id=read(text,i),code=Math.floor(id/tints.length),kind=kindOf(code)
@@ -27,6 +27,6 @@ export function decode(role:number,text:unknown):Piece[]{
 }
 // Exactly where a piece will be after saving and loading.
 export function grid(role:number,p:Piece):Piece{
- const h=homeSites[role]!
+ const h=plotHome(role)!
  return {...p,x:h.x+(cell(p.x-h.x)-middle)*step,z:h.z+(cell(p.z-h.z)-middle)*step,turn:((Math.round(p.turn)%360)+360)%360}
 }

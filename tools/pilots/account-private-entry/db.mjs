@@ -15,8 +15,9 @@ import {accountProfileTransaction} from '../../../server/account-profile-store.j
 import {accountProfileHandler} from '../../../server/account-profile-http.js'
 const names={readiness:[],login_attempt:['p_login','p_client_hash'],session:['p_account','p_world','p_nonce'],lease:['p_nonce','p_operation'],
  read:['p_nonce'],commit:['p_nonce','p_operation','p_asset_rev','p_assets','p_estate_rev','p_estate','p_world_rev','p_world']}
-export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false,resourcePilot=false,farmPilot=false,checkpointPilot=false,housePilot=false,rosterPilot=false,peerPilot=false,farmPeerPilot=false,realtimePilot=false,quotaPilot=false,serverHintPilot=false,dbPath}={}){
+export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false,resourcePilot=false,farmPilot=false,checkpointPilot=false,housePilot=false,rosterPilot=false,peerPilot=false,farmPeerPilot=false,realtimePilot=false,quotaPilot=false,serverHintPilot=false,launchPilot,dbPath}={}){
  if(process.env.VERCEL_ENV==='production')throw Error('Local synthetic proof only')
+ if(launchPilot&&(dbPath!==undefined||!peerPilot||!checkpointPilot||profilePilot||huntPilot||resourcePilot||farmPilot))throw Error('Isolated launch only')
  const {PGlite}=await import(pathToFileURL(resolve(pgPath)).href),db=await PGlite.create(dbPath)
  const one=async(sql,p)=>Object.values((await db.query(sql,p)).rows[0])[0]
  try{
@@ -31,6 +32,7 @@ export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false
   const local=await one("select encode(sha256(convert_to(system_identifier::text,'UTF8')),'hex') from pg_control_system()")
   const f=makeFixture(),localOnly=s=>s.replaceAll(fingerprint,local)
   await db.exec(localOnly(f.seed))
+  const afterLaunch=await launchPilot?.(db,f.manifest.accounts.map(a=>a.id))
   // Deliberately no assets for the original owner in this test: private
   // entry must not silently bootstrap that legacy person's wallet.
   if(!peerPilot)await db.query('delete from island_account_draft.personal_progress where account_id=$1',[f.manifest.accounts[0].id])
@@ -60,22 +62,16 @@ export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false
     for(const n of ['movement_read','movement_write','movement_action'])assert.equal(await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname=$2",[role,'island_account_'+n+'_draft']),role==='service_role')
    }
   }
-  if(housePilot){
-   await db.exec(await readFile(new URL('../account-house/projection.sql',import.meta.url),'utf8'))
-   for(const role of ['anon','authenticated','service_role'])assert.equal(await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname='island_account_house_draft'",[role]),role==='service_role')
-  }
-  if(rosterPilot){
-   await db.exec(await readFile(new URL('../account-roster/projection.sql',import.meta.url),'utf8'))
-   for(const role of ['anon','authenticated','service_role'])assert.equal(await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname='island_account_roster_draft'",[role]),role==='service_role')
-  }
-  if(peerPilot){
-   await db.exec(await readFile(new URL('../account-peer-snapshot/projection.sql',import.meta.url),'utf8'))
-   for(const role of ['anon','authenticated','service_role'])assert.equal(await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname='island_account_peers_draft'",[role]),role==='service_role')
-  }
-  if(farmPeerPilot){
-   if(!peerPilot||!farmPilot)throw Error('Farm peer proof requires farm and peer fixture')
-   await db.exec(await readFile(new URL('../account-farm-peer-events/projection.sql',import.meta.url),'utf8'))
-   for(const role of ['anon','authenticated','service_role'])assert.equal(await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname='island_account_peers_farm_draft'",[role]),role==='service_role')
+  if(farmPeerPilot&&(!peerPilot||!farmPilot))throw Error('Farm peer proof requires farm and peer fixture')
+  const projections=[[housePilot,'house','house'],[rosterPilot,'roster','roster'],
+   [peerPilot,'peer-snapshot','peers'],[farmPeerPilot,'farm-peer-events','peers_farm']]
+  for(const [enabled,folder,name] of projections){
+   if(!enabled)continue
+   await db.exec(await readFile(new URL('../account-'+folder+'/projection.sql',import.meta.url),'utf8'))
+   for(const role of ['anon','authenticated','service_role']){
+    const allowed=await one("select has_function_privilege($1,oid,'execute') from pg_proc where proname=$2",[role,'island_account_'+name+'_draft'])
+    assert.equal(allowed,role==='service_role')
+   }
   }
   await db.exec(localOnly(f.enable));const rt=realtimePilot?await localRealtimeFixture(db):null,quota=quotaPilot?await localQuotaFixture(db,{serverHintPilot}):null;await db.exec('set role service_role')
   const config=accountPreviewConfig({VERCEL_ENV:'preview',VERCEL:'1',ISLAND_ACCOUNT_PREVIEW:'1',ISLAND_ACCOUNT_PREVIEW_TRUST_PROXY:'1',
@@ -135,7 +131,8 @@ export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false
   }
   return {...quota,...rt?.bind(config,rpc),houseRpc,rosterRpc,peerRpc,expirePeer,credentials:f.manifest.accounts.map(({login,password})=>({login,password})),adapter,rpc,checkpointRpc,stats,
    verify:(h,t=Date.now())=>verifyAccountPreview(h,config,t),load:m=>accountProfileTransaction(m,{op:'load'},rpc),
-   profileHandler:accountProfileHandler({config:()=>config,verify:verifyAccountPreview,rpc:()=>rpc,env:()=>({VERCEL_ENV:'preview'})}),
+   profileHandler:accountProfileHandler({config:()=>config,verify:verifyAccountPreview,rpc:()=>rpc,env:()=>({VERCEL_ENV:'preview'}),
+    readCharacter:launchPilot?nonce=>one('select public.island_launch_character_local($1)',[nonce]):undefined}),
    async counts(){await db.exec('reset role');const leases=await one('select count(*)::int from island_account_draft.leases')
     const assets=await one('select count(*)::int from island_account_draft.personal_progress')
     const estates=await one('select count(*)::int from island_account_draft.estates')
@@ -144,6 +141,7 @@ export async function passwordFixture(pgPath,{profilePilot=false,huntPilot=false
     // This disposable in-memory database intentionally contains mutated world
     // state; never weaken the guarded hosted fixture cleanup for this test.
     assert.equal(await one('select count(*)::int from island_account_draft.leases'),0)
+    await afterLaunch?.()
    }else{await db.exec(localOnly(f.cleanup));assert.equal(await one('select count(*)::int from island_account_draft.accounts'),0)}
    }finally{await db.close()}}}
  }catch(e){await db.close();throw e}

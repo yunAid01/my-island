@@ -1,4 +1,6 @@
 import {validPersonalFields,visiblePersonalPlots,type PersonalField} from '../../world/farming/personal-farm-view.ts'
+import {seatsOf} from '../../world/four-worlds.js'
+import {memberFetch} from '../session-over.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
 import {coversBed} from '../../world/farming/common-farm-obstacle.ts'
 import type {Region} from '../../world/terrain.ts'
@@ -7,11 +9,11 @@ export function personalFarmClient(token:string,world:string,clock=Date.now,endp
  const ready=()=>!failed&&clock()-confirmed<=45000
  async function load(){
   try{
-   const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   const res=await memberFetch(token,endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     cache:'no-store',body:JSON.stringify({op:'personal'}),signal:AbortSignal.timeout(8500)})
    if(!res.ok)throw Error('personal farm unavailable')
    const data=await res.json()
-   if(Object.keys(data).sort().join(',')!=='fields,world'||data.world!==world||!validPersonalFields(data.fields,world==='hyoseon-hyerin'?3:4))throw Error('invalid personal crops')
+   if(Object.keys(data).sort().join(',')!=='fields,world'||data.world!==world||!validPersonalFields(data.fields,seatsOf(world)||(world==='hyoseon-hyerin'?3:4)))throw Error('invalid personal crops')
    fields=data.fields;confirmed=clock();failed=false
    return true
   }catch{failed=true;return false}

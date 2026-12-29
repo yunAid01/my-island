@@ -1,5 +1,6 @@
 import {friendAvatars,type Avatar} from '../world/avatar.ts'
 import {mainLook,mainRole} from '../world/neighbors.ts'
+import {characterSeat} from '../world/house-lots.ts'
 import {folkFor} from './folk-spec.ts'
 import type {Region} from '../world/terrain.ts'
 
@@ -14,7 +15,7 @@ const family:readonly [Avatar,string,string,string][]=[['jinju','진주','능청
 const isles:readonly [Extract<Region,'lava'|'ice'|'desert'|'amazon'>,string,string][]=[
  ['lava','용암섬','#ffdccf'],['ice','얼음섬','#d9ecfb'],['desert','사막섬','#fbe7bd'],['amazon','아마존섬','#d9f0cd']]
 export function avatarRoster(role:number):AvatarChoice[]{
- const friends=friendAvatars.map(id=>({id,key:mainRole(id)===role?'default':id,name:mainLook(id).name,...looks[id],group:'친구들'}))
+ const friends=friendAvatars.map(id=>({id,key:(mainRole(id)??-2)===characterSeat(role)?'default':id,name:mainLook(id).name,...looks[id],group:'친구들'}))
  return [
   ...role>=2?[]:[{id:'default' as const,key:'default',name:'기본',hint:'기본 캐릭터',tint:'#cfefe8',group:'친구들'}],...friends,
   ...family.map(([id,name,hint,tint])=>({id,key:id,name,hint,tint,group:'꾸익섬 식구'})),

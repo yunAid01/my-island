@@ -15,7 +15,7 @@ export function clearing(home:T.Object3D){
    for(let i=0;i<child.count;i++){
     child.getMatrixAt(i,matrix)
     const {12:x,14:z}=matrix.elements
-    if(Math.abs(x!)<60||!sites.some(site=>site.near(x!,z!).some(s=>!s.on&&inside(s,s.kind.base,x!,z!,.28))))continue
+    if(Math.abs(x!)<60&&z!>-118||!sites.some(site=>site.near(x!,z!).some(s=>!s.on&&inside(s,s.kind.base,x!,z!,.28))))continue
     items.set(i,matrix.clone());child.setMatrixAt(i,gone.makeScale(0,0,0).setPosition(x!,-1000,z!))
    }
    if(items.size){hidden.set(child,items);child.instanceMatrix.needsUpdate=true}

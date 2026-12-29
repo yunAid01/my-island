@@ -30,7 +30,7 @@ export function islandHud(){
   }
   left.append(toggle)
  }
- developMenuPhotos()
+ void developMenuPhotos()
  for(const [id,name] of Object.entries(hudPhotos)){
   const el=document.getElementById(id)
   if(!el)continue

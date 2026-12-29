@@ -1,3 +1,4 @@
+import {memberWorld} from '../../world/house-lots.ts'
 import {hillHamletMode,hillHamletHomes} from '../../world/residents/club/hill-hamlet.ts'
 import {station,stationDoor,canBoardCity} from '../../world/city.ts'
 import {islandPaths} from '../../world/island-paths.ts'
@@ -71,7 +72,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
   {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
   {key:'friends',...places.friends,marker:hillHamletMode()?{x:68.8,z:78.9}:{x:54,z:83.2},goal:hillHamletMode()?{x:68.8,z:82.5}:{x:51,z:83.6}},
-  ...(hillHamletMode()?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
+  ...(hillHamletMode()&&memberWorld()!=='dkrc'?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
   {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},

@@ -8,11 +8,11 @@ import {worldRow} from './world-storage.js'
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
 const revision=n=>Number.isSafeInteger(n)&&n>=0
-const seat=i=>Number.isInteger(i)&&i>=0&&i<4
+const seat=(i,seats)=>Number.isInteger(i)&&i>=0&&i<seats
 const validSave=(record,slot)=>revision(record?.revision)&&
  (record.revision===0?record.state===null:validProfile(record.state,slot))
-export function validLetter({role,to,id,text,time}){
- return seat(role)&&seat(to)&&role!==to&&typeof id==='string'&&id.startsWith(role+'-')&&
+export function validLetter({role,to,id,text,time},seats=4){
+ return seat(role,seats)&&seat(to,seats)&&role!==to&&typeof id==='string'&&id.startsWith(role+'-')&&
   validPost({letters:[{id:'0'+id.slice(1),text,time}]},0)
 }
 // Style metadata is a sidecar: old server versions can still parse exactly

@@ -17,7 +17,7 @@ import {names,ids,type Region} from '../world/terrain.ts'
 import {islands} from '../world/islands.ts'
 
 const el=(id:string)=>document.getElementById(id)!
-export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void,guestRow=false){
+export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[],target:T.Vector3,restore:()=>void,clear:()=>void,guestRow:boolean|number=false){
  const party=voyageParty(scene,actors,guestRow)
  const {seated,joints}=party
  const scenes=new Map<Region,ReturnType<typeof crossing>>()

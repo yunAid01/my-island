@@ -4,7 +4,7 @@ import {brazierSlot,burning} from '../world/hearth.ts'
 import {fireFx} from './hearth.ts'
 import * as T from 'three'
 import {span,rise} from '../world/harbor.ts'
-import {recipes,yardCell} from '../world/yard.ts'
+import {hasYard,recipes,yardCell,yardLevel} from '../world/yard.ts'
 import {contactShade} from './daylight.ts'
 import {turnYardProp,yardProp} from './yard-props.ts'
 import {group} from './toys.ts'
@@ -24,6 +24,7 @@ export function yardView(home:T.Scene,book:YardBook){
  }
  function draw(t:number){
   for(let owner=0;owner<2;owner++){
+   if(!hasYard(owner))continue
    const yard=book.get(owner)
    for(let i=0;i<yard.length;i++){
     const key=owner*recipes.length+i
@@ -36,7 +37,7 @@ export function yardView(home:T.Scene,book:YardBook){
     if(!node){node=build(owner,i);items.set(key,node)}
     const {pivot,model}=node
     const {x,z}=yardCell(owner,slot[0],slot[1])
-    pivot.position.set(x,.012,z)
+    pivot.position.set(x,.012+yardLevel(owner),z)
     pivot.rotation.y=-slot[2]*Math.PI/2
     pivot.visible=true
     turnYardProp(model,t)

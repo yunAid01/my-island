@@ -10,7 +10,7 @@ export type Options={hidden?:(role:number)=>boolean,viewFir?:()=>void,players:re
  peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
 export const title=(id:Region)=>names[ids.indexOf(id)]!
 export const namesOf=worldNames
-export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b']
+export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b','#8a4d10']
 
 export function projection(id:Region,town=false){
  const scale=town?2.25:id==='home'?.6:1.76/expeditionScale

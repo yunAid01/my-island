@@ -81,7 +81,8 @@ test('existing canonical profile and exact generation are required, no auto-crea
  }
 })
 test('actual standalone renderer bundle exports open; public admission rejects leaked module or file',async()=>{
- assert.ok(code.length>500000);assert.match(code.toString().slice(-500),/export\{[^}]* as open(?:,|\})/)
+ const source=code.toString()
+ assert.ok(code.length>500000);assert.match(source.slice(source.lastIndexOf('export{')),/^export\{[^}]* as open(?:,|\})/)
  const dir=await mkdtemp(join(tmpdir(),'account-renderer-'))
  try{
   const page=Buffer.from(`<input id="pass"><script>fetch('/api/game')</script>`)

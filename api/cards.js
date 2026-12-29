@@ -1,6 +1,7 @@
 import {randomUUID,randomInt} from 'node:crypto'
 import {cardRooms,cardRequest,validCardRequest} from '../server/online-cards-runtime.js'
 import {withRow} from '../server/village-rows.js'
+import {worldPart,failed} from '../server/four-worlds/requests.js'
 import {saveKey} from '../server/profile-token.js'
 import {gameIdentity} from '../server/world-access.js'
 const limit=2048
@@ -26,13 +27,14 @@ export default async function cards(req,res){
  try{
   // Same existing atomic row and environment-specific credential as garden.
   // Neither the container nor a complete deck is sent to the client.
-  const result=await withRow(key,0,data=>{
+  const table=data=>{
    const rooms=data.cardRooms??[]
    if(!cardRooms(rooms))throw Error('Invalid private card table')
    const result=cardRequest(rooms,role,command,Date.now(),randomUUID,()=>randomInt(0,2**32)/2**32)
    if(result.changed)data.cardRooms=rooms
    return {write:result.changed,result}
-  },member)
+  }
+  const result=member?.four?await worldPart(key,member,'cards',{},table):await withRow(key,0,table,member)
   return res.status(200).end(JSON.stringify(result))
- }catch{return res.status(503).end()}
+ }catch(error){return failed(res,error)}
 }

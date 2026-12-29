@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import {isSeat} from '../../world/house-lots.ts'
 import type {friend} from '../friends.ts'
 import type {Pose} from '../../world/pair.ts'
 import type {parkWalker} from '../../world/park-walker.ts'
@@ -47,7 +48,7 @@ export function petVisitorsFrame({world,actor,peers,present,petVisitors,mode,wat
   const nearPen=(root:T.Object3D)=>Math.hypot(root.position.x-petParkSite.goal.x,root.position.z-petParkSite.goal.z)<5
   const addOwner=(root:T.Object3D,pets:readonly TravelPetVisitor[],watch=false)=>{
    const atPen=watch||nearPen(root)
-   const play=(v:TravelPetVisitor):v is PetVisitor=>atPen&&(v.role===0||v.role===1||v.role===2||v.role===3)&&v.id!=='siru'
+   const play=(v:TravelPetVisitor):v is PetVisitor=>atPen&&isSeat(v.role)&&v.id!=='siru'
    candidates.push(...pets.filter(play))
    owners.push({root,pets})
   }

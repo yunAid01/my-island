@@ -32,25 +32,37 @@ const exact=(ids)=>`DO $$ BEGIN
  OR EXISTS (SELECT FROM island_account_draft.accounts WHERE account_id NOT IN (${ids}))
  THEN RAISE EXCEPTION 'STOP unexpected accounts or memberships'; END IF;
 END $$;\n`
-export function makeFixture(){
+// Share only the in-memory synthetic rows. The empty-key and one-key SQL
+// envelopes have different preconditions and cannot be selected by a flag.
+export function syntheticRows(){
  const run=randomBytes(5).toString('hex')
  const accounts=members.map((_,i)=>({id:randomUUID(),login:'fixture_'+run+'_'+i,password:randomBytes(24).toString('hex')}))
+ const people=accounts.map(({id,login},i)=>{
+  const salt=randomBytes(16),hash=scryptSync(accounts[i].password,salt,64,{N:16384,r:8,p:1,maxmem:32*1024*1024})
+  const slot=i===1||i===3||i===6||i===8?1:0
+  const profile=initialAccountProfile(slot);profile.home.miles=130;profile.wardrobe={owned:[0,1],wearing:0}
+  const {assets}=splitAccountProfile(profile,slot)
+  return {id,login,member:members[i],salt:salt.toString('hex'),hash:hash.toString('hex'),assets}
+ })
+ const seats=Object.entries(worlds).flatMap(([world,list])=>list.map((i,seat)=>({
+  world,seat,id:accounts[i].id,member:members[i],capacity:list.length
+ })))
+ return {manifest:{stageRef,run,accounts,worlds},people,seats}
+}
+export function makeFixture(){
+ const {manifest,people,seats}=syntheticRows(),{accounts}=manifest
  const ids=accounts.map(a=>q(a.id)).join(',')
  const cleanTables=['accounts','memberships','sessions','leases','personal_progress','estates','receipts','login_buckets','realtime_grants']
  let seed=begin+ready(0,0,0)+`DO $$ BEGIN IF ${cleanTables.map(t=>'EXISTS (SELECT FROM island_account_draft.'+t+')').join(' OR ')}
  OR (SELECT count(*) FROM island_account_draft.world_state WHERE revision=0 AND state='{}'::jsonb)<>4
  THEN RAISE EXCEPTION 'STOP not pristine'; END IF; END $$;\n`
- for(const [i,a] of accounts.entries()){
-  const salt=randomBytes(16),hash=scryptSync(a.password,salt,64,{N:16384,r:8,p:1,maxmem:32*1024*1024})
-  seed+='INSERT INTO island_account_draft.accounts(account_id,member_key,login_id,salt,password_hash) VALUES ('+[q(a.id),q(members[i]),q(a.login),"decode("+q(salt.toString('hex'))+",'hex')","decode("+q(hash.toString('hex'))+",'hex')"].join(',')+');\n'
-  const slot=i===1||i===3||i===6||i===8?1:0
-  const profile=initialAccountProfile(slot);profile.home.miles=130;profile.wardrobe={owned:[0,1],wearing:0}
-  const {assets}=splitAccountProfile(profile,slot)
+ for(const a of people){
+  seed+='INSERT INTO island_account_draft.accounts(account_id,member_key,login_id,salt,password_hash) VALUES ('+[q(a.id),q(a.member),q(a.login),"decode("+q(a.salt)+",'hex')","decode("+q(a.hash)+",'hex')"].join(',')+');\n'
   // Seed all synthetic assets so legacy roles cannot auto-read or auto-import real state.
-  seed+='INSERT INTO island_account_draft.personal_progress VALUES ('+q(a.id)+',1,'+json(assets)+');\n'
+  seed+='INSERT INTO island_account_draft.personal_progress VALUES ('+q(a.id)+',1,'+json(a.assets)+');\n'
  }
- for(const [w,list] of Object.entries(worlds))for(const [seat,i] of list.entries())
-  seed+='INSERT INTO island_account_draft.memberships(world_id,account_id,member_key,capacity,seat) VALUES ('+[q(w),q(accounts[i].id),q(members[i]),list.length,seat].join(',')+');\n'
+ for(const s of seats)
+  seed+='INSERT INTO island_account_draft.memberships(world_id,account_id,member_key,capacity,seat) VALUES ('+[q(s.world),q(s.id),q(s.member),s.capacity,s.seat].join(',')+');\n'
  seed+=exact(ids)+ready(0,0,0)+'COMMIT;\n'
  const enable=begin+exact(ids)+ready(0,0,0)+`UPDATE island_account_draft.accounts SET enabled=true WHERE account_id IN (${ids});
  UPDATE island_account_draft.memberships SET enabled=true WHERE account_id IN (${ids});
@@ -65,7 +77,7 @@ export function makeFixture(){
  `+['realtime_grants','leases','sessions','receipts','estates','personal_progress','memberships','accounts'].map(t=>'DELETE FROM island_account_draft.'+t+' WHERE account_id IN ('+ids+');\n').join('')+
  `DELETE FROM island_account_draft.login_buckets WHERE kind='account' AND subject IN (${ids});
  `+ready(0,0,0)+'COMMIT;\n'
- return {manifest:{stageRef,run,accounts,worlds},seed,enable,cleanup}
+ return {manifest,seed,enable,cleanup}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const dir=process.argv[2]

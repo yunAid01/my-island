@@ -21,7 +21,7 @@ import {neighborModel} from './visual/neighbor-model.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
 import {savedOutfit} from './visual/saved-outfit.ts'
 import {gathering,residentLife,returnToLife,teaBlocked,isHobby,type Hobby} from '../../world/residents/life/resident-life.ts'
-import {understudies} from '../../world/residents/couple/presence.ts';import {porches} from '../../world/residents/life/resident-journeys.ts'
+import {understudies} from '../../world/residents/couple/presence.ts';import {memberWorld} from '../../world/house-lots.ts';import {porches} from '../../world/residents/life/resident-journeys.ts'
 import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {personalTalk} from '../travel-talk-now.ts'
@@ -421,7 +421,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({porch},i)=>available(i)&&Math.abs(p.x-porch.x)<1.35&&p.z<porch.z-.68&&p.z>porch.z-2.92)
-   if(!friendTown&&doorstep&&seatRole(0)===2&&mainRole(doorstep.id))return
+   if(!friendTown&&doorstep&&(seatRole(0)===2||memberWorld())&&mainRole(doorstep.id))return
    if(doorstep)return {label:doorstep.name+'의 집 들어가기',run:()=>enter(doorstep)}
   }
   const near=!friendTown&&visible&&!panel.open?talks.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.6&&g.members.every(i=>!held.has(i)&&!returning.has(i))):undefined

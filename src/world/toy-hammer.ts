@@ -1,7 +1,8 @@
+import {perSeat,seatLimit} from './house-lots.ts'
 import {withinReach} from './play.ts'
 import type {Pose} from './pair.ts'
 
-// All ids are global seats (0–3), including when the local rig drives a guest pair.
+// All ids are global seats (0–4), including when the local rig drives a guest pair.
 export type HammerActor=Pick<Pose,'role'|'x'|'y'|'z'|'hammerOff'|'hammerTarget'|'hammerPower'|'vehicle'|'carpool'|'fall'|'action'|'age'>
 // A held hammer whirls and grows. It travels as an ordinary hammer action whose
 // age is past the one-second swing, which older pages simply do not draw.
@@ -38,7 +39,7 @@ export function nearestFriend(players:readonly HammerActor[],role:number){
 }
 
 export function hammerReactions(players:readonly HammerActor[]){
- const hits=[0,0,0,0],pressure=[0,0,0,0],away:Array<number|undefined>=Array(4).fill(undefined),source=[4,4,4,4],since=[0,0,0,0]
+ const hits=perSeat(0),pressure=perSeat(0),away=perSeat<number|undefined>(undefined),source=perSeat(seatLimit()),since=perSeat(0)
  for(const from of players){
   const elapsed=from.age-contact
   if(from.action!=='hammer'||!ready(from)||elapsed<=0||elapsed>=.59)continue

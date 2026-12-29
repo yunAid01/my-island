@@ -1,3 +1,4 @@
+import {seatLimit} from '../world/house-lots.ts'
 import {worldNames} from "./island-storage.ts"
 import {chargeOf,crushTime,hammerReactions,nearestFriend,whirlDelay,type HammerAct,type HammerActor} from '../world/toy-hammer.ts'
 import {samePlace,type Pose} from '../world/pair.ts'
@@ -63,7 +64,7 @@ export function hammerControls(ctx:Controls){
    if(ctx.hidden?.(role))continue
    people.push({role,x,y,z,...fun.packet(t,i),hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
   }
-  if(ctx.get)for(let role=0;role<4;role++){
+  if(ctx.get)for(let role=0;role<seatLimit();role++){
    if(role===owner())continue
    const p=ctx.get(role)
    if(!p||ctx.hidden?.(role)||!samePlace(p,ctx.zone(),ctx.seed())){samples[role]=undefined;continue}

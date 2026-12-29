@@ -2,12 +2,12 @@ import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
 import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmHintLane} from './social/farm-hint-lane.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts';import {hairMail} from '../world/hair-mail.ts'
+import {worldLease,type WorldConnection} from './live-lease.ts';import {houseMail} from './social/house-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
 type Revision=()=>number|null
-type WorldConnection={token:string,realtimeToken:string}
 type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
-const roles=[0,1,2,3]
+const roles=[0,1,2,3,4]
 const timeout=8500
 
 export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false,tank?:()=>string[]|undefined,farm?:()=>number|undefined){
@@ -24,7 +24,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
   update(p:Pose){
    if(p.role!==role)return
    const pose=tank?{...p,homeTank:tank()}:p
-   pair?.update(pose);lobby.update(publicPose(pose))
+   pair?.update(pose);lobby.update(publicPose(pose),pose)
   },
   stop(){pair?.stop();lobby.stop()}
  }
@@ -35,9 +35,10 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
- const peers=new Map<number,Peer>(),retired=new Map<string,number>(),mail=hairMail(role>1&&!privateRoom)
- const topic=world?'realtime:'+channel:'realtime:walk-'+channel
- let auth=world?.realtimeToken??'',renewing=false
+ const peers=new Map<number,Peer>(),retired=new Map<string,number>(),mail=hairMail(role>1&&!privateRoom&&!world?.open),house=world?.open?houseMail(role):undefined
+ const locked=!!world&&!world.open,pilot=world?.open?'four':!!world
+ const topic=locked?'realtime:'+channel:'realtime:walk-'+channel
+ let auth=world?.realtimeToken??''
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
  let latest:Pose|null=null,last='',lastAction='',sent=0,pong=0
@@ -62,14 +63,14 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   session=crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')
   const ws=socket=new WebSocket(url)
   pong=Date.now()
-  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:!!world},...(world?{access_token:auth}:{})},'1')
+  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')
   ws.onmessage=e=>{
    if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>4096)return
    try{
     const m=JSON.parse(e.data)
     if(m.event==='phx_reply'&&m.payload.status==='ok'){
      pong=Date.now()
-     if(m.ref==='1'){ready=true;attempt=0;last='';fieldHints.announce();mail.greet()}
+     if(m.ref==='1'){ready=true;attempt=0;last='';fieldHints.announce();mail.greet();house?.greet()}
     }
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
@@ -80,6 +81,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
     const previous=current(packet.role)
     if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair,packet.siru);return}
+    if(m.payload.event==='house'){house?.hear(packet.role,id,packet.scenery);return}
     if(m.payload.event==='pose'){
      const next=readPose(packet,role,privateRoom)
      if(!next)return
@@ -94,9 +96,10 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
       if(retired.has(id)&&previous&&version<=previous.revision)return
       if(previous?.session)retired.set(previous.session,now+timeout)
       if(retired.size>historyLimit)retired.delete(retired.keys().next().value!)
-      last='';fieldHints.announce();fieldHints.forget(packet.role);mail.greet()
+      last='';fieldHints.announce();fieldHints.forget(packet.role);mail.greet();house?.greet()
      }
-     peers.set(next.role,{pose:mail.dress(privateRoom?next:publicPose(next),id),session:id??'',revision:version,serial:n,received:now})
+     const seen=mail.dress(privateRoom?next:publicPose(next),id)
+     peers.set(next.role,{pose:house?.dress(seen,id)??seen,session:id??'',revision:version,serial:n,received:now})
      return
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
@@ -122,20 +125,8 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   }
  }
  open()
- async function renew(){
-  if(!world||closed||renewing)return
-  renewing=true
-  try{
-   const response=await fetch('/api/world',{method:'POST',headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'renew'}),signal:AbortSignal.timeout(6000)})
-   if(!response.ok)throw Error('lease expired')
-   const next=await response.json()
-   if(next.topic!==channel||typeof next.token!=='string')throw Error('invalid world ticket')
-   auth=next.token
-   if(ready)send('access_token',{access_token:auth})
-  }catch{closed=true;ready=false;socket.close();peers.clear();retries.clear()}
-  finally{renewing=false}
- }
- const leaseTimer=world?setInterval(()=>void renew(),12000):undefined
+ const release=world?worldLease(world,channel,token=>{auth=token;if(ready)send('access_token',{access_token:auth})},
+  ()=>{closed=true;ready=false;socket.close();peers.clear();retries.clear()}):undefined
  const heartbeat=setInterval(()=>{
   if(Date.now()-pong>45000)socket.close()
   else if(ready)send('heartbeat',{})
@@ -143,11 +134,13 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  function broadcastPose(now:number,starting=false){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,!!world,()=>roles.flatMap(i=>current(i)?.pose??[]))
+  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,pilot,()=>roles.flatMap(i=>current(i)?.pose??[]))
    :legacyPose(latest,version,last,now-sent,starting,!!world,()=>roles.some(current))
   if(!next)return
   last=next.value;lastAction=next.action;sent=now;const letter=mail.letter(latest)
   if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}})
+  const scenery=house?.letter(!!current(role^1))
+  if(scenery)send('broadcast',{type:'broadcast',event:'house',payload:{role,session,scenery}})
   send('broadcast',{type:'broadcast',event:'pose',payload:{...mail.bare(latest),session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{
@@ -168,7 +161,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   },
   chat:(message:Chat)=>{
    if(!canChat()||message.role!==role)return false
-   const clean=readChat(message,role^1)
+   const clean=readChat(message,role?0:1)
    if(!clean)return false
    const waiting=new Map<number,string>()
    for(const i of roles){
@@ -180,15 +173,15 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
    transmit(clean)
    return true
   },
-  update:(p:Pose)=>{
+  update:(p:Pose,whole:Pose=p)=>{
    // A slow software frame can span a whole action between two timer ticks.
    const start=poseStartsAction(p,latest,privateRoom)
-   latest=p
+   latest=p;house?.hold(whole)
    if(start)broadcastPose(Date.now(),true)
   },
   farmHints:()=>fieldHints.list(current),
   get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
-  stop:()=>{closed=true;ready=false;peers.clear();fieldHints.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);clearInterval(leaseTimer);socket.close();if(world)void fetch('/api/world',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+world.token,'Content-Type':'application/json'},body:JSON.stringify({op:'release'})}).catch(()=>{})}
+  stop:()=>{closed=true;ready=false;peers.clear();fieldHints.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close();release?.()}
  }
 }

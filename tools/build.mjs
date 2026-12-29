@@ -57,7 +57,7 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','
 }
 const clock=await build({entryPoints:['src/app/arrival-clock.ts'],write:false,bundle:true,minify:true,format:'iife'})
 page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
-const loader=await readFile('web/island-loader.js','utf8')
+const loader=await readFile('web/island-loader.js','utf8')+await readFile('web/four-worlds-entry.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 await writeFile('dist/index.html',page)
 const accountRenderer=await writeAccountRenderer()

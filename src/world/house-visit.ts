@@ -12,7 +12,7 @@ export type VisitMail=
 export const visitWait=26000,visitRetry=4000
 
 const whole=(v:unknown,max:number):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<max
-export const otherPair=(a:number,b:number)=>Math.floor(a/2)!==Math.floor(b/2)
+export {otherHousehold as otherPair} from './house-lots.ts'
 
 // Whole numbers only; `fine` tells these steps from the old half metres.
 export const flatPieces=(pieces:readonly RoomPiece[])=>pieces.flatMap(p=>[p.index,p.x*placeStep,p.z*placeStep,p.turn*turnStep])

@@ -4,7 +4,7 @@ import type {CardGesture} from '../../../world/cards/deck/card-gesture.ts'
 import type {Pose} from '../../../world/pair.ts'
 import {cardLabel} from '../../../world/cards/rules/fair-cards.ts'
 import {hwatu,scoreGostop} from '../../../world/cards/rules/gostop.ts'
-import {worldNames as mailNames} from '../../island-storage.ts'
+import {worldNames as mailNames} from '../../island-storage.ts';import {memberFetch} from '../../session-over.ts'
 import {flowerName} from './gostop-room.ts'
 import {faceId} from '../art/card-atlas.ts'
 import {roomFor} from '../table/card-layout.ts'
@@ -36,7 +36,7 @@ export function onlineCardRoom(token:string,role:number){
   busy=true;clearTimeout(timer)
   if(command.op!=='read'){main.inert=true;status.dataset.ok='false';status.textContent='처리 중…'}
   try{
-   const r=await fetch('/api/cards',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
+   const r=await memberFetch(token,'/api/cards',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
    if(r.status===401){stopped=true;throw Error('입장 세션이 끝났어요. 게임에 다시 입장해 주세요.')}
    if(!r.ok)throw Error('카드방 서버 연결이 잠시 끊겼어요. 자동으로 다시 연결해요.')
    const v=await r.json() as Reply;ready=true

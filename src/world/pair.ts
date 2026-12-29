@@ -1,4 +1,5 @@
 import {worldReach} from './home-bounds.js'
+import {isSeat} from './house-lots.ts'
 import {publicGame,validPlay,type Game} from './social/game-pose.ts'
 import {validTank} from './home-tank.ts'
 import {validMineMotion} from './mine-motion.ts'
@@ -32,7 +33,7 @@ import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,game?:Game,
  rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
-export const isRole=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
+export const isRole=(n:number)=>isSeat(n)
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
 const roomFields=new Set(['carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
@@ -136,7 +137,7 @@ export type Trip={id:string,index:number,variant:number,stage:'offer'|'accept'|'
 function validTrip(trip:Trip,sender:number){
  if(trip&&(trip.host!==undefined||trip.members!==undefined)){
   const {host,members}=trip
-  if(host===undefined||!isRole(host)||!Array.isArray(members)||members.length<2||members.length>4||
+  if(host===undefined||!isRole(host)||!Array.isArray(members)||members.length<2||members.length>5||
    !members.every((role,i)=>isRole(role)&&(i===0||role>members[i-1]!))||
    !members.includes(host)||!members.includes(sender)||(trip.stage==='offer'&&sender!==host))return false
  }

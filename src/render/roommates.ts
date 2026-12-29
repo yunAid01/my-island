@@ -55,7 +55,7 @@ function setZoom(camera:T.PerspectiveCamera,value:number){
 export function roommates(){
  const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
- const motion=Array.from({length:4},()=>peerMotion(.5,5))
+ const motion=Array.from({length:5},()=>peerMotion(.5,5))
  const point=new T.Vector3()
  let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
  const followerScenes=new WeakMap<T.Scene,ReturnType<typeof travelPetFollowers>>()

@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {homeSites} from '../../world/homestead/sites.ts'
+import {plotView} from '../../world/build/plots.ts'
 import {kindOf,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
 import type {World} from '../../world/build/rules.ts'
@@ -131,7 +131,7 @@ export function buildEditor(ctx:EditorOptions){
  buildKeys(dialog,run,nudge)
  function show(){
   ctx.reset();owner=ctx.owner()
-  const w=world(),h=homeSites[w.role]
+  const w=world(),h=plotView(w.role)
   if(!h)return
   session=buildSession({read:()=>ctx.read(owner),write:text=>ctx.write(owner,text),yard:()=>ctx.yard(owner),home:ctx.purse,world})
   if(!ctx.locked()&&session.adopt(owner))ctx.save()

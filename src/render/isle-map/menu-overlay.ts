@@ -6,7 +6,7 @@ import {dot,inks,namesOf,projection,title,type Options} from './shared.ts'
 import {compactMapMarkers,drawCompactGuides,type Guide} from './guides.ts'
 import {locatePartner} from './live-map.ts'
 
-export const tag=(role:number,where:string)=>'<span style="color:'+inks[role]+'">● '+namesOf[role]+where+'</span>'
+export const tag=(role:number,where:string)=>!namesOf[role]?'':'<span style="color:'+inks[role]+'">● '+namesOf[role]+where+'</span>'
 export function mapOverlay(ctx:Options,c:CanvasRenderingContext2D,crew:HTMLElement,find:HTMLButtonElement,status:HTMLOutputElement){
  let lastCrew=''
  return function draw(sheet:HTMLCanvasElement,id:Region,seed:number,slot:number,role:number,town:boolean,focus:boolean,badges:ReturnType<typeof compactMapMarkers>,preview:Guide|undefined,syncGlow:(guide:Guide|undefined)=>number){

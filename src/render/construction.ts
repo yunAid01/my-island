@@ -127,10 +127,10 @@ export function buildingSite(parent:T.Object3D){
   node.visible=u>0
   if(node.visible)assemble(node,u)
  }
- return (t:number,x=0,z=0,angle=0)=>{
+ return (t:number,x=0,z=0,angle=0,y=0)=>{
   site.visible=t>=0&&t<constructionDuration
   if(!site.visible)return
-  site.position.set(x,0,z)
+  site.position.set(x,y,z)
   site.rotation.y=angle
   stage(supplies,Math.min(t/.62,(5.94-t)/.33))
   stage(frame,Math.min((t-.38)/1.69,(5.72-t)/.53))

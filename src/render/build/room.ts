@@ -1,7 +1,8 @@
 import type * as T from 'three'
 import {islandNow} from '../../island-time.ts'
 import {ground} from '../../world/journey.ts'
-import {homeSites} from '../../world/homestead/sites.ts'
+import {plotHome} from '../../world/build/plots.ts'
+import {seatLimit} from '../../world/house-lots.ts'
 import {brazierSlot,burning,changeFire} from '../../world/hearth.ts'
 import {slotCode} from '../../world/build/kinds.ts'
 import {decode} from '../../world/build/pieces.ts'
@@ -17,7 +18,7 @@ import {shareIsles,type Wire} from './share.ts'
 
 export type RoomOptions={home:T.Scene,book:YardBook,stock:()=>Settlement,active:()=>number,people:()=>readonly {x:number,z:number}[],
  locked:()=>boolean,reset:()=>void,save:()=>boolean,obstacles:(x:number,z:number)=>boolean,live:Wire|null}
-// Everything free on the four home islands: what stands, what blocks the way,
+// Everything free on the home islands and the yard on the hill: what stands, what blocks the way,
 // the building table and the news between friends. Arrives after the start.
 export function isleRoom(ctx:RoomOptions){
  const memo=new Map<number,number|null>()
@@ -37,7 +38,7 @@ export function isleRoom(ctx:RoomOptions){
   if(!scene){scene=pieceBatches(ctx.home,'isle-'+role);scenes.set(role,scene)}
   scene.show(seen.standing);trim=2
  }
- const load=(role:number,text:string)=>{if(homeSites[role]&&(text||sites.has(role)))stand(role,buildSite(floor,decode(role,text)))}
+ const load=(role:number,text:string)=>{if(plotHome(role)&&(text||sites.has(role)))stand(role,buildSite(floor,decode(role,text)))}
  const share=shareIsles(ctx.live,islandStorage,()=>ctx.book.build(ctx.active()),(role,text)=>{if(ownerOf(role)===undefined)load(role,text)})
  const world=(owner:number):World=>({role:seatRole(owner),ground:floor,people:ctx.people(),blocked:ctx.obstacles})
  const lit=(owner:number)=>burning(ctx.book.fire(owner),islandNow())
@@ -53,7 +54,7 @@ export function isleRoom(ctx:RoomOptions){
    toggle(owner){const r=changeFire(ctx.stock(),true,ctx.book.fire(owner),!lit(owner),islandNow());if(!r.error){ctx.book.setFire(owner,r.until);ctx.save()}return r.error}
   }})
  function refresh(){for(const o of mine())load(seatRole(o),ctx.book.build(o))}
- refresh();share.remember(homeSites.map((_,i)=>i).filter(r=>ownerOf(r)===undefined))
+ refresh();share.remember(Array.from({length:seatLimit()},(_,i)=>i).filter(r=>ownerOf(r)===undefined))
  return {
   show:editor.show,open:editor.open,focus:editor.focus,refresh,debug:editor.debug,
   blocked(x:number,z:number){for(const s of sites.values())if(s.blocked(x,z))return true;return false},
