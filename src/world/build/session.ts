@@ -3,7 +3,7 @@ import type {Decor} from '../village-decor.ts'
 import {kindOf,slotCode} from './kinds.ts'
 import {buildLimit} from './save.js'
 import {decode,encode,grid,type Piece} from './pieces.ts'
-import {local,place} from './shape.ts'
+import {inside,local,place} from './shape.ts'
 import {ownIsland,settle,trapped,tryPiece,type Fit,type World} from './rules.ts'
 import {buildSite,type Site,type Standing} from './site.ts'
 import {buySlot,decorPieces,exchange,yardPieces} from './stock.ts'
@@ -11,7 +11,7 @@ import {buySlot,decorPieces,exchange,yardPieces} from './stock.ts'
 export type Home={miles:number,wood:number,decor?:Decor,isles?:Record<string,number>}
 export type Store={read:()=>string,write:(text:string)=>void,yard:()=>Yard,home:()=>Home,world:()=>World}
 // Somebody is out on the boards, on a swing, in the water or up the tower.
-const inUse=(site:Site,o:{x:number,z:number})=>site.floorAt(o.x,o.z)!==undefined||[...site.near(o.x,o.z)].some(s=>s.kind.seats?.some(q=>{const [x,z]=place(s,q.u,q.v);return Math.hypot(x-o.x,z-o.z)<(q.swing===undefined?.4:1.2)}))
+const inUse=(site:Site,o:{x:number,z:number})=>site.floorAt(o.x,o.z)!==undefined||[...site.near(o.x,o.z)].some(s=>s.kind.seats?.some(q=>{if(q.ride)return [...s.kind.solids,...s.kind.bulk??[]].some(b=>inside(s,b,o.x,o.z,-.3));const [x,z]=place(s,q.u,q.v);return Math.hypot(x-o.x,z-o.z)<(q.swing===undefined?.4:1.2)}))
 // One sitting at the building table: every change is whole or refused, and can
 // be taken back. No screen, no scene.
 export function buildSession(store:Store){

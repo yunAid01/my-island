@@ -36,7 +36,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
  function hide(active:Set<number>){
   for(const [slot,a] of actors)if(!active.has(slot)){a.model.root.visible=false;a.pose=undefined}
  }
- function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null){
+ function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null,wait:(p:T.Vector3)=>{x:number,y:number,z:number}=p=>p){
   const active=new Set<number>()
   for(const {root:owner,pets,seat} of owners)for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
@@ -49,8 +49,8 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
     a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
     continue
    }
-   const q=travelPetPose({x:owner.position.x,z:owner.position.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
-   r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??owner.position.y,q.z);r.rotation.set(0,q.yaw,0)
+   const at=wait(owner.position),q=travelPetPose({x:at.x,z:at.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
+   r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??at.y,q.z);r.rotation.set(0,q.yaw,0)
    if(!r.userData.commanded)a.model.move(time+slot*.37,q.distance,Math.max(.001,dt))
    a.pose=q
   }

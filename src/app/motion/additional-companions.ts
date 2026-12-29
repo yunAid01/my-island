@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import {samePlace,type Pose} from '../../world/pair.ts'
+import {petsWaitAt} from '../../world/build/waiting.ts'
 import {siruOwner,travelPetVisitors} from '../../world/travel-pet-visitors.ts'
 import type {Region} from '../../world/terrain.ts'
 import {travelPetFollowers} from '../../render/travel-pet-follow.ts'
@@ -19,7 +20,7 @@ export function additionalCompanions(scene:T.Scene,role:number,world:string,visi
    return [{root:actor.root,pets:travelPetVisitors(peer,world).filter(v=>!isPair||v.id==='siru'),...(peer.rail?{seat:(n:number)=>petSeat(peer.role,n)}:peer.tubes?{seat:(_:number,n:number)=>tubeSeat(peer.role,n,seconds)}:{})}]
   })
   if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:siruWorn()}],...(riding?{seat:(n:number)=>petSeat(role,n)}:afloat?{seat:(_:number,n:number)=>tubeSeat(role,n,seconds)}:{})})
-  followers.walk(owners,dt,time,(x,z)=>floor(x,z)!==null,floor)
+  followers.walk(owners,dt,time,(x,z)=>floor(x,z)!==null,floor,p=>zone==='home'?petsWaitAt(p,seconds,floor):p)
  }
  return {walk,clear:followers.clear,pet:followers.pet,model:followers.model,animate:followers.animate}
 }

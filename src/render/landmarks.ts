@@ -1,3 +1,4 @@
+import {rise} from '../world/harbor.ts'
 import {spanFor} from '../world/scale.ts'
 import {forgeSite,forgeReserved} from '../world/forge-site.ts'
 import {islandPaths} from '../world/island-paths.ts'
@@ -97,7 +98,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
     oval(branch,tone[low?0:top?2:1]!,r+out*Math.cos(turn),y+(low?-.2:top?1.05:.38)+.16*Math.sin(j*3+i),out*Math.sin(turn),w,w*1.85,w)
    }
   }
-  trunkStair(g,0)
+  trunkStair(g,0,(x,z)=>(height(id,x/span,z/span-1,seed)-g.position.y)*rise)
  }
  for(let i=0;i<155;i++){
   const x=rnd()*22-11,z=rnd()*22-11

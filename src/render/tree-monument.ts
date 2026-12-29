@@ -6,11 +6,19 @@ import {litGlass} from './window-glow.ts'
 
 import {metres,cut,cos,sin,PI,tau,hash} from './monument-kit.ts'
 
+type Ground=(x:number,z:number)=>number
+const stairs=35,stairTop=(i:number)=>(.13*i-1.4)*rise+.05
+/** The first tread from which no tread is swallowed by the roots' hills again. Ground in metres from the trunk's foot. */
+export function firstTread(ground:Ground){
+ for(let i=stairs-1;i>=0;i--)for(const r of [17.6,21,25])for(const d of [-.13,0,.13])
+  if(ground(r*cos(-i*.29+d),r*sin(-i*.29+d))>stairTop(i)-.1)return i+1
+ return 0
+}
 // A broad stair winds round the trunk on brackets, with a rope along its edge.
-export function trunkStair(parent:T.Object3D,y:number){
- const g=metres(parent,'squirrel',0,y,0),plank=cut(),count=35
+export function trunkStair(parent:T.Object3D,y:number,ground:Ground){
+ const g=metres(parent,'squirrel',0,y,0),plank=cut(),count=stairs
  const post=(i:number)=>{const a=-i*.29;return new T.Vector3(24.6*cos(a),(.13*i-1.4)*rise+.25,24.6*sin(a))}
- for(let i=0;i<count;i++){
+ for(let i=firstTread(ground);i<count;i++){
   const step=group(g,0,(.13*i-1.4)*rise,0)
   step.rotation.y=i*.29
   for(let k=0;k<3;k++)shape(step,plank,[0xe0a566,0xd3945a,0xeab677][(i+k)%3]!,21.3,-.16,(k-1)*2.5,7.4,.42,2.42)
