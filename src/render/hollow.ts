@@ -10,6 +10,7 @@ import {guestStyle} from './guest-style.ts'
 import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import {paced} from '../world/combat/beat.ts'
+import {beatenStars,pulse} from './combat/beaten-stars.ts'
 import {hollowRules,evade,contact,recovery,type Blade} from '../world/hollow.ts'
 import type {Region} from '../world/terrain.ts'
 import {ground} from '../world/journey.ts'
@@ -23,9 +24,6 @@ import {hollowStage} from './hollow-stage.ts'
 
 const {sin,cos,PI}=Math
 const {smoothstep:smooth,lerp}=T.MathUtils
-function pulse(t:number,peak:number,end:number){
- return smooth(t,0,peak)*(1-smooth(t,peak,end))
-}
 
 function warning(scene:T.Object3D,floor:(x:number,z:number)=>number){
  const tell=group(scene)
@@ -104,8 +102,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
  const feet=group(ring),shade=contactShade(feet,1.7),foes=opponents(ring,id)
  const size=new T.Vector2()
  let closed=false,last:number|undefined,elapsed=0,again=-9
- const poof=group(ring)
- const stars=Array.from({length:9},(_,k)=>carve('spark',poof,k%2?0xffe270:0xfffbe3,0,0,0,.11,.17,.067))
+ const stars=beatenStars(ring)
  camera.position.set(0,5,10.5).add(ring.position)
  camera.lookAt(ring.position.x,ring.position.y+1,ring.position.z)
 
@@ -144,14 +141,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   shadow.scale.setScalar(scale)
   active.shade(y)
   alarm.draw(time,lose?Infinity:until,x,enemyFloor+y+(chief?3:air?1.41:2.04),z)
-  poof.visible=knock>=0&&knock<.78
-  if(poof.visible)stars.forEach((star,i)=>{
-   const a=i*PI*2/stars.length
-   const r=.16+1.07*smooth(knock,0,.613)
-   star.position.set(x+sin(a)*r,enemyFloor+y+.82+cos(a)*r+.49*knock,z+.52)
-   star.rotation.z=knock*4+a
-   star.scale.set(.11,.17,.067).multiplyScalar(pulse(knock,.264,.766))
-  })
+  stars(knock,x,enemyFloor+y,z)
 
   const dodge=pulse(evasion,.239,.61),flinch=pulse(hurt,.117,.434)
   const sidestep=1.03*dodge,step=(weapon==='sword'?.677:.117)*swing
