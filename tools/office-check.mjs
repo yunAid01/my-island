@@ -32,7 +32,7 @@ async function solo(width,height){
    window.draws=0
    for(const kind of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const was=WebGL2RenderingContext.prototype[kind];WebGL2RenderingContext.prototype[kind]=function(...a){window.draws++;return was.apply(this,a)}}
   },farm(Date.now()))
-  await page.goto(base);await page.fill('#pass','office-local');await page.click('#login button[type=submit]')
+  await page.goto(base+'/?office=1');await page.fill('#pass','office-local');await page.click('#login button[type=submit]')
   await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
   await page.waitForSelector('#game:visible',{timeout:100000});await page.waitForSelector('#deskMode',{state:'attached'})
   const title=await page.title(),sheet=page.locator('#office')
