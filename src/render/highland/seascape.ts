@@ -10,7 +10,7 @@ const low=.19,noise=`
  float hash(vec2 p){p=fract(p*vec2(127.31,311.7));p+=dot(p,p+34.23);return fract(p.x*p.y);}
  float mist(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  float cloud(vec2 p){return .55*mist(p)+.3*mist(p*2.1+7.)+.15*mist(p*4.3+3.);}`
-export function seascape(home:T.Object3D){
+export function seascape(home:T.Object3D,at:{x:number,y:number,z:number}={x:tower.x,y:highlandLevel+tower.height,z:tower.z}){
  const night=duskLevel,time={value:0},show={value:0},root=new T.Group(),orb=new T.Vector3(0,0,1),way=new T.Vector2(0,1)
  const sky=new T.Mesh(new T.SphereGeometry(170,48,28),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthWrite:false,uniforms:{night,time,show,orb:{value:orb}},
   vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
@@ -62,7 +62,7 @@ export function seascape(home:T.Object3D){
    gl_FragColor=vec4(show*(c+shade*vec3(.012,.032,.075)),show*shade);
   }`}))
  water.frustumCulled=false;water.renderOrder=6
- sky.position.set(tower.x,highlandLevel+tower.height,tower.z);water.position.set(tower.x,-.75,tower.z)
+ sky.position.set(at.x,at.y,at.z);water.position.set(at.x,-.75,at.z)
  root.add(sky,water);root.visible=false;root.name='seascape';home.add(root)
  // The moon keeps to the right of wherever the seat looks.
  return (t:number,amount:number,yaw:number)=>{const a=yaw-.1;orb.set(Math.sin(a)*Math.cos(low),Math.sin(low),Math.cos(a)*Math.cos(low));way.set(Math.sin(a),Math.cos(a));root.visible=amount>.01;time.value=t;show.value=amount}

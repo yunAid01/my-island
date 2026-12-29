@@ -31,8 +31,9 @@ export const longLanes:readonly (readonly Spot[])[]=([
  [[35.5,-165.8],[36.4,-169],[38.4,-176],[44,-183.5],[51.4,-186]]
 ] as const).map(l=>curve(l))
 export const laneHalf=1.25
-// One look-out bench at the end of each road; the third number turns it.
-export const longBenches=[[11,185.4,Math.PI/2],[78.4,160,0],[4.8,-195.4,Math.PI/2],[54,-187.6,Math.PI]] as const
+// A look-out bench at the end of each road; the third number turns it. The road
+// beside the harbour has the big one of sea-bench.ts instead.
+export const longBenches=[[11,185.4,Math.PI/2],[4.8,-195.4,Math.PI/2],[54,-187.6,Math.PI]] as const
 const spans=longLanes.map(l=>{const xs=l.map(p=>p[0]),zs=l.map(p=>p[1]);return [Math.min(...xs)-6,Math.max(...xs)+6,Math.min(...zs)-6,Math.max(...zs)+6] as const})
 export const nearLongLane=(x:number,z:number,margin=0)=>longLanes.some((lane,n)=>{
  const [left,right,back,front]=spans[n]!
