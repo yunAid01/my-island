@@ -7,6 +7,7 @@ import {issueVisit} from '../visit-ticket.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
 import {fourRpc,transact} from './store.js'
 import {firstSave} from './save.js'
+import {loginAccount} from './names.js'
 import {issueFour,roomTopic} from './token.js'
 
 let seen={at:-Infinity,value:null}
@@ -40,7 +41,8 @@ export async function signIn(key,world,{login,password},rpc=fourRpc){
 function credentials(raw){
  const body=typeof raw==='string'?JSON.parse(raw):raw
  if(!body||typeof body!=='object'||Object.keys(body).length!==2||typeof body.login!=='string'||typeof body.password!=='string')return null
- return /^[a-z0-9_-]{1,24}$/.test(body.login)&&validAccountPassword(body.password)?body:null
+ const login=body.login.length<=64?loginAccount(body.login):''
+ return /^[a-z0-9_-]{1,24}$/.test(login)&&validAccountPassword(body.password)?{login,password:body.password}:null
 }
 export async function enterFourWorld(req,res,world,rpc=fourRpc){
  const key=saveKey()
