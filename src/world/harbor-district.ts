@@ -1,6 +1,7 @@
 import {parkLanes} from './homestead/hill-park.ts'
 import {gateLanes} from './homestead/gate-lanes.ts'
-import {hillBusLane} from './homestead/hill-bus-lane.ts'
+import {slopeWay} from './homestead/hill-slope.ts'
+import {hillBusLane,slopeFootLanes,slopeTopLane} from './homestead/hill-bus-lane.ts'
 import {bayLanes,hillBays} from './island-bus/station-bay.ts'
 import {platformScale} from './island-rail/size.ts'
 import {stops,stopPoint} from './island-rail/stops.ts'
@@ -66,13 +67,15 @@ export const districtLanes=[
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.
- ...highlandLanes,...parkLanes,hillBusLane,...hillBays,
+ ...highlandLanes,...parkLanes,hillBusLane,slopeTopLane,...slopeFootLanes,...hillBays,
  // Past the campfire, round behind the plaza, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
  // To the order window of 꾸익 건설.
  officeLane
 ] as const
-const laneLegs=districtLanes.flatMap(line=>line.slice(1).map(([u,v],i)=>{const [a,b]=line[i]!;return {a,b,dx:u-a,dz:v-b,x0:Math.min(a,u),x1:Math.max(a,u),z0:Math.min(b,v),z1:Math.max(b,v)}}))
+// The road up the slope lies on its own walls, so it is not paved with the rest.
+export const slopeLane=slopeWay.filter((_,i)=>i%2===0)
+const laneLegs=[...districtLanes,slopeLane].flatMap(line=>line.slice(1).map(([u,v],i)=>{const [a,b]=line[i]!;return {a,b,dx:u-a,dz:v-b,x0:Math.min(a,u),x1:Math.max(a,u),z0:Math.min(b,v),z1:Math.max(b,v)}}))
 export function districtLane(x:number,z:number,width=1.25){
  return laneLegs.some(({a,b,dx,dz,x0,x1,z0,z1})=>{
   if(x<x0-width||x>x1+width||z<z0-width||z>z1+width)return false

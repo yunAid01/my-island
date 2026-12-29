@@ -1,6 +1,7 @@
 import {strait} from '../src/world/homestead/capes.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {onSlope} from '../src/world/homestead/hill-slope.ts'
 import {ids} from '../src/world/terrain.ts'
 import {span,ground} from '../src/world/journey.ts'
 import {kinds,habitat} from '../src/world/biome.ts'
@@ -21,8 +22,9 @@ test('tenfold footprint and six different inhabitants per region on safe ground'
    const points=habitat(id,seed)
    assert.deepEqual(points,habitat(id,seed))
    assert.ok(new Set(points.map(v=>v.kind)).size>=6,id)
-   // The strait round the four homes and the first bridge took the ground from a few of them.
-   for(const p of points)if(id!=='home'||strait(p.x,p.z)<.05&&!(Math.abs(p.z)<1.5&&Math.abs(p.x+75)<20))assert.equal(ground(id,seed,p.x,p.z),p.y)
+   // The strait round the four homes and the first bridge took the ground from a few of them,
+   // and so did the road up the slope.
+   for(const p of points)if(id!=='home'||strait(p.x,p.z)<.05&&!onSlope(p.x,p.z)&&!(Math.abs(p.z)<1.5&&Math.abs(p.x+75)<20))assert.equal(ground(id,seed,p.x,p.z),p.y)
   }
  }
 })

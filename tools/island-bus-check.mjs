@@ -7,17 +7,18 @@ import {resolve} from 'node:path'
 import {setWestStationLayout} from '../src/world/city.ts'
 import {bayLeaving,busAt,roadPoint,tripLength} from '../src/world/island-bus/lane.ts'
 import {busRoads} from '../src/world/island-bus/road.ts'
+import {callPlace} from '../src/world/island-bus/call.ts'
 import {driverPlace,standPlace} from '../src/world/island-bus/stand.ts'
 // The minibuses in the real game: talk to 복슬이, ride over, ride back, walk.
-// `node tools/island-bus-check.mjs 1280|390 [bridge] [look|ride|walk]`; run `npm run build` first.
+// `node tools/island-bus-check.mjs 1280|390 [bridge] [look|ride|walk|call]` (`call` is for line 4); run `npm run build` first.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
 at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&scene.getObjectByName('island-buses')?.children.length>=12,dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),
 clock:()=>railClock(),skip(n){const c=globalThis.islandClimate,now=c.now;c.now=()=>now()+n*1000},
 info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
-aerial(x,y,z,u,v,w,fov=42){const c=new T.PerspectiveCamera(fov,innerWidth/innerHeight,1,900);c.position.set(x,y,z);c.lookAt(u,v,w);const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(null);renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL('image/png')}};renderer.setAnimationLoop(desk(frame))`
-assert.ok(src.includes('renderer.setAnimationLoop(desk(frame))'))
-const contents="import {railClock} from './world/island-rail/footing.ts'\n"+src.replace('renderer.setAnimationLoop(desk(frame))',()=>hook)
+aerial(x,y,z,u,v,w,fov=42){const c=new T.PerspectiveCamera(fov,innerWidth/innerHeight,1,900);c.position.set(x,y,z);c.lookAt(u,v,w);const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(null);renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL('image/png')}};renderer.setAnimationLoop(frame)`
+assert.ok(src.includes('renderer.setAnimationLoop(frame)'))
+const contents="import {railClock} from './world/island-rail/footing.ts'\n"+src.replace('renderer.setAnimationLoop(frame)',()=>hook)
 const {outputFiles}=await build({stdin:{contents,resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)}
@@ -47,7 +48,7 @@ try{
  assert.ok(busRoads()[i],'no such line')
  const b=busRoads()[i],byDriver=way=>{const d=driverPlace(i,way),s=way>0?12+3.6:b.length-15.6,p=roadPoint(b,s,way*bayLeaving(b,way)*.7);return {...p,yaw:Math.atan2(d.x-p.x,d.z-p.z)}}
  const far=(p,q)=>Math.hypot(p[0]-q.x,p[2]-q.z)
- for(const way of part==='walk'?[]:[-1,1]){
+ for(const way of part==='walk'||part==='call'?[]:[-1,1]){
   const p=byDriver(way),stand=standPlace(i,way),name=way>0?'main':'isle'
   await place(0,10);await page.waitForTimeout(600);await place(p.x,p.z,p.yaw);await label('복슬 기사님');await page.waitForTimeout(700);await shot(name+'-stand')
   const c=Math.cos(stand.yaw),s=Math.sin(stand.yaw)
@@ -55,11 +56,25 @@ try{
   if(way>0)console.log('at a stand',await page.evaluate(()=>window.review.info()))
   if(part==='look')continue
   await page.click('#use');await page.waitForFunction(()=>window.review.riding());await page.waitForTimeout(400);await shot(name+'-boarding')
-  await page.waitForFunction(([x,z,n])=>{const p=window.review.at();return Math.hypot(p[0]-x,p[2]-z)>n},[stand.x,stand.z,b.length*.3]);await shot(name+'-riding')
+  if(b.call){
+   // Half way up the slope, from the green below and from the camera of the game.
+   await page.waitForFunction(()=>{const p=window.review.at();return p[1]>2.2&&p[1]<4.6},undefined,{timeout:120000});const [x,y,z]=await at();await above(name+'-slope',x+9,y+5.5,z+13,x,y,z);await shot(name+'-climb')
+  }
+  await page.waitForFunction(([x,z,n])=>{const p=window.review.at();return Math.hypot(p[0]-x,p[2]-z)>n},[stand.x,stand.z,b.length*(b.call?.1:.3)]);await shot(name+'-riding')
   const [x,y,z]=await at();await above(name+'-road',x+7,y+4.2,z+8,x,y+1,z)
   await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(500);await shot(name+'-arrived')
   assert.ok(far(await at(),standPlace(i,-way))<4,'set down beside the other stand')
   await label('복슬 기사님')
+ }
+ if(part==='call')for(const way of [1,-1]){
+  // Called to the big station, ridden to the end, and back again as far as the station.
+  const p=callPlace(b,way),name='call-'+(way>0?'main':'isle'),end=standPlace(i,-way)
+  await place(0,10);await page.waitForTimeout(600);await place(p.x-way*.9,p.z,p.yaw);await label('복슬 버스 부르기');await shot(name+'-sign');await page.click('#use')
+  await label('버스 타기');await page.waitForTimeout(500);await shot(name+'-open');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
+  await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});assert.ok(far(await at(),end)<4,'driven on to the end');await label('복슬 기사님');await page.click('#use')
+  await label('꾸익역에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
+  await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(300);await shot(name+'-off')
+  assert.ok(far(await at(),p)<9,'set down at the big station')
  }
  if(!part||part==='walk'){
   // Walking past the middle brings the empty bus over; it never drives into you.

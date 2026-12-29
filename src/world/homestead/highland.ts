@@ -6,6 +6,7 @@ import {westStation} from './west-station.ts'
 import {stationTreeMap,westStationLayout} from './station-layout.ts'
 import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
+import {slopeGround} from './hill-slope.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
 import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,towerWall} from './lighthouse.ts'
 
@@ -121,6 +122,8 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  if(steps!==undefined)return steps
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
+ const slope=slopeGround(x,z)
+ if(slope!==undefined)return slope
  if(z>stairs.bottom||x<-70||x>112)return undefined
  const side=Math.abs(x-stepCentre(z))
  if(z>stairs.top&&side<stairs.half+.55){
