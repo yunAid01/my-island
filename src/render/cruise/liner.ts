@@ -41,6 +41,8 @@ function build(){
  // The stern board is as thick as the bulwark, and an oak rail runs along it.
  const top=lines.rim(0)-.03,wide=lines.wide(0,top)
  y.put(sheet(1,1,(a,b)=>[(b*2-1)*wide,top,-hullShape.length/2+a*.62]),paint.white)
+ // A flat board over the stern, banded like the sides.
+ for(const [low,high,color] of [[.62,3.3,paint.navy],[3.3,3.46,paint.gold],[3.46,top,paint.white]] as const)y.put(sheet(1,6,(a,b)=>{const h=low+(high-low)*a;return [(1-b*2)*lines.wide(0,h),h,lines.z(0,lines.height(0,h))-.03]}),color)
  for(const s of [-1,1]){
   const at=(u:number,h:number):V=>[s*(lines.wide(u,lines.rim(u))-.07),lines.rim(u)+h,lines.z(u,1)],along=(h:number)=>Array.from({length:24},(_,i)=>at(.004+i*.0385,h))
   for(const p of along(.3))if(Math.abs(p[2]-boardingGate.z)>boardingGate.wide+.1)y.put(new T.CylinderGeometry(.03,.04,.6,6),paint.white,p)

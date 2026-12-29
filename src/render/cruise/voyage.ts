@@ -11,6 +11,7 @@ import {keyLight,nightGlow,nightGrade} from '../nightfall.ts'
 import {openSea} from '../island-ride/open-sea.ts'
 import {isletPeriod,islets} from '../island-ride/sea-line.ts'
 import {homeCoast} from './coast.ts'
+import {windowGlow} from '../window-glow.ts'
 import {liner} from './liner.ts'
 import {wake} from './wake.ts'
 
@@ -35,7 +36,7 @@ export function voyage(){
  let minute=-1e9
  function hour(t:number){
   if(Math.abs(t-minute)<20)return
-  minute=t;nightGrade(islandNow(),grade);dome.set(grade);sea.set(grade);glow(grade.night)
+  minute=t;nightGrade(islandNow(),grade);dome.set(grade);sea.set(grade);glow(grade.night);windowGlow(grade.night)
   sky.color.copy(grade.sky);sky.groundColor.copy(grade.ground);sky.intensity=2.1*grade.skyI
   sun.color.copy(grade.sun);sun.intensity=2.6*grade.sunI;sun.position.copy(keyLight(grade,key)).multiplyScalar(50)
  }
