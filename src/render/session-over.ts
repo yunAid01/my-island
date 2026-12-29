@@ -20,7 +20,7 @@ function notice(why:Ending){
  box.style.cssText='position:fixed;inset:0;z-index:9000;display:grid;place-content:center;gap:14px;justify-items:center;padding:24px;background:#12332fcc;color:#fffbea;text-align:center;font-size:17px'
  text.id='loginAgainText';text.style.margin='0'
  text.textContent=endingText[why]+' 지금부터는 저장되지 않으니 다시 로그인해 주세요.'
- again.type='button';again.textContent='다시 로그인하기';again.onclick=()=>location.reload()
+ again.type='button';again.style.color='#3e382c';again.textContent='다시 로그인하기';again.onclick=()=>location.reload()
  box.append(text,again)
  // An open dialog sits above the page, so the notice must be one too.
  const dialog=document.createElement('dialog')
