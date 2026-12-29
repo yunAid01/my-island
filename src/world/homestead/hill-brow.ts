@@ -1,6 +1,7 @@
 import {activeCliffGuards} from './highland.ts'
 import {stairs,stepCentre} from './hill-steps.ts'
 import {smooth} from '../smooth.ts'
+import {shoulderPosts} from './hill-shoulder.ts'
 import {hillSlope,slopeOpen,slopePoint,slopeY} from './hill-slope.ts'
 import {railStair,stairPoint} from './rail-stairs.ts'
 
@@ -19,8 +20,8 @@ const rim=Array.from({length:6},(_,i)=>{const s=slopeOpen-11.4+i*1.86;return slo
 export function browRails():BrowRail[]{
  const guards=activeCliffGuards(),west=guards[guards.length-1]!.to
  return [
-  // The western rim round to the road up the slope.
-  {points:[west,[-37.5,-69],[-37.7,-66.7],[-37.6,-64.4],[-36.8,-62.5],...rim],shared:[true,false]},
+  // The western rim round behind the rocks of the tunnel to the road up the slope.
+  {points:[west,...shoulderPosts,[-36.8,-62.5],...rim],shared:[true,false]},
   // From the slope to the boulders of the falls.
   {points:[slopePoint(slopeOpen,slopeEdge),[-20.5,-66.85],[-18.4,-66.95]],shared:[true,false],start:slopeY(slopeOpen)},
   // From the eastern boulders to the hill steps.
