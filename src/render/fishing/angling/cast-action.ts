@@ -51,8 +51,8 @@ export function castAction(){
 
   // Rotate the lead shoulder away from the face for the backcast. During
   // recovery the thumbs turn inwards to support the fish under its belly.
-  right.position.set(-.377+.06*gather-.093*wristLoad-.12*pull,.81,.126*gather+.059*pull)
-  left.position.set(.377-.06*gather,.81,.126*gather)
+  right.position.set(-.377+.06*gather-.093*wristLoad-.12*pull,.795,.126*gather+.059*pull)
+  left.position.set(.377-.06*gather,.795,.126*gather)
   right.rotation.set(-1.48*hold-.48*wristLoad+.287*drive+.314*dip-.369*pull
    -.086*breath+.121*bite-1.656*gather,0,-.252-.204*hold-.975*wristLoad-.367*pull+.634*gather)
   left.rotation.set(-.686*hold-.86*torsoLoad+.372*drive-.469*bite-.859*pull-1.656*gather,

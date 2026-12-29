@@ -26,7 +26,7 @@ test('one smooth closed mirrored hand integrates thumb and fingertips with fewer
   assert.ok([...counts.values()].every(v=>v===2),'no disconnected thumb or surface opening')
   for(let j=0;j<normals.count;j++)assert.ok(Math.abs(a.fromBufferAttribute(normals,j).length()-1)<1e-5)
   const box=g.boundingBox
-  assert.ok(box.min.y>-.54&&box.max.y===.5)
+  assert.ok(box.min.y>-.54&&box.max.y===.6875,'the wrist runs on into the sleeve')
   assert.ok(box.min.z>=-.5&&box.max.z<=.6)
  }
  assert.equal(playerHandForm(-1),right)
