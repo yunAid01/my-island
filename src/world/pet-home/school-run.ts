@@ -6,7 +6,7 @@ import type {SchoolRoad} from './school-road.ts'
 
 // The timetable of the school bus. Each home has a turn of its own, so that one
 // family has left the yard of the kindergarten before the next one drives in.
-export const cycle=320,shift=80
+export const cycle=400,shift=80
 /** Seconds of a run: the first pet hops in, the bus leaves, class is over, the bus leaves again. */
 export const board=16.5,leave=23,home=112,again=127,hopTime=.75,between=1.05
 /** The run whose turn it is, and the seconds since it began. */

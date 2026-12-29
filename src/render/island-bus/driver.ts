@@ -8,6 +8,8 @@ const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.75});cloth.
 const wear=(m:T.Mesh)=>{m.material=cloth;return m}
 const navy=0x2f5d73,gold=0xffc83d,milk=0xfff6e0
 export const driverSize=1.12
+/** How high he hops on his way to the wheel: his cap stays under the roof. */
+export const driverHop=.3
 function cap(){
  const k=railJoiner(655)
  k.within(0,.27,-.02,{rx:-.1},()=>{
