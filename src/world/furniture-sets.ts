@@ -1,5 +1,5 @@
 // Append-only, after the kitchen (index 37 onward): seven more rooms' worth.
-// Rugs lie flat, so other pieces may stand on them. The last eight are sold only on the far islands.
+// Rugs lie flat, so other pieces may stand on them. From islandStart on they are sold only on the far islands.
 export const furnitureSets=[
  {name:'버섯 의자',price:110,w:1.16,d:1.16,color:0xe25a4b},
  {name:'그루터기 찻상',price:180,w:1.8,d:1.5,color:0xb98252},

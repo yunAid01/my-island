@@ -55,7 +55,8 @@ export function onlineCardRoom({token='',role=null,purse:island}:{token?:string,
   const r=state.room,g=r?.game
   if(r&&g&&r.stake&&!(way?.local&&way.people>1)){if(!g.finished)purse.place(r.id,r.stake);else if(g.miles)gain=purse.settle(r.id,g.miles[r.seat]??0)||gain}
   if(!g)gain=0
-  // Rounds that vanished without a result pay the stake back.
+  // Rounds that vanished without a result pay the stake back. Only called on an
+  // answer from the table: before that, a missing room means nothing.
   if(!g?.finished)purse.recover(id=>id===r?.id||id.startsWith('local-')!==!!way?.local)
  }
  function leave(ask=true){
@@ -94,7 +95,7 @@ export function onlineCardRoom({token='',role=null,purse:island}:{token?:string,
  dialog.querySelector<HTMLButtonElement>('[data-close]')!.onclick=close
  dialog.oncancel=e=>{e.preventDefault();if(table)leave();else close()};dialog.onkeydown=e=>e.stopPropagation()
  return {
-  open(mode?:OnlineMode){if(mode)lobby.choose(mode);if(dialog.open)return;dialog.showModal();stamp='';tell('',true);settle();render();if(way)void request({op:'read'})},close,covering:()=>!!table,
+  open(mode?:OnlineMode){if(mode)lobby.choose(mode);if(dialog.open)return;dialog.showModal();stamp='';tell('',true);render();if(way)void request({op:'read'})},close,covering:()=>!!table,
   // Friends in the park see which places in my fan are raised, never a card.
   tick(next:readonly Pose[]){peers=next;table?.watch(next)},
   packet():CardGesture|undefined{

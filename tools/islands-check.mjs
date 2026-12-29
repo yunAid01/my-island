@@ -61,6 +61,9 @@ try{
  await isle.click('#walk');await page.waitForTimeout(1500);assert.equal(await isle.evaluate(()=>document.body.classList.contains('exploring')),true)
  if(phone)await page.click('[data-trip-home]')
  else{
+  // Escape first closes the notebook, and only then means going home.
+  await isle.waitForSelector('[data-book]:visible');await isle.focus('#walk');await page.keyboard.press('KeyB');await isle.waitForSelector('#explore .sheet')
+  await page.keyboard.press('Escape');await isle.waitForSelector('#explore .sheet',{state:'detached'});assert.equal(await page.locator('#islandTrip iframe').count(),1,'closing the notebook stays on the island')
   await isle.focus('#walk')
   await page.keyboard.press('Escape')
  }

@@ -21,6 +21,7 @@ test('seasonal stock and story rewards remain separate from recommendations',()=
   assert.equal(picks.length,6)
   assert.ok(!picks.includes(20))
   assert.ok(!picks.includes(19))
+  assert.ok(picks.every(i=>i<81),'pieces of the far islands are sold there')
  }
  assert.deepEqual(furnitureRecommendations(NaN),[])
  assert.deepEqual(furnitureRecommendations(Date.parse('2027-02-28T14:59:59Z')),furnitureRecommendations(Date.parse('2027-02-28T15:00:00Z')))
