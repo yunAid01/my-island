@@ -65,6 +65,7 @@ export function partPool(scene:T.Scene,source:T.MeshStandardMaterial,cast:boolea
  let wanted=[0,0,0]
  return {
   hide(){mesh.visible=false},
+  dispose(){mesh.removeFromParent();mesh.dispose();material.dispose()},
   // Before the first part: make more room if the last frame ran out of it.
   begin(now:number){
    n=0

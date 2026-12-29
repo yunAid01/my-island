@@ -48,13 +48,21 @@ export function watchFrames(){
  wrap('bufferData',(t,d)=>{buffers.set(bound[t],bytes(d));add('uploadKB',bytes(d)/1024)})
  wrap('bufferSubData',(t,at,d,o,l)=>{add('uploadKB',bytes(d,l)/1024);add('uploads')})
  wrap('deleteBuffer',b=>{buffers.delete(b)})
+ // Shapes still on the graphics card, with the place each was first drawn in.
+ const shapes=new Map()
+ const remember=g=>{
+  if(shapes.has(g))return
+  const path=[];for(let o=object;o&&path.length<5;o=o.parent)path.unshift(o.name||o.type)
+  shapes.set(g,path.join('/')+' '+(object.material.name||'')+' v'+(g.attributes.position?.count??0))
+  const gone=()=>{shapes.delete(g);g.removeEventListener('dispose',gone)};g.addEventListener('dispose',gone)
+ }
  const scenes=new Set(),tools=new EventTarget()
  tools.addEventListener('observe',({detail:o})=>{
   if(o.isScene){scenes.add(o);return}
   if(renderer||!o.info)return
   renderer=o
   let real=o.renderBufferDirect
-  Object.defineProperty(o,'renderBufferDirect',{configurable:true,get:()=>{const call=real;return (...a)=>{object=a[4];used=a[3];if(a[0].isPerspectiveCamera)eye=a[0];return call(...a)}},set:f=>{real=f}})
+  Object.defineProperty(o,'renderBufferDirect',{configurable:true,get:()=>{const call=real;return (...a)=>{object=a[4];remember(a[2]);used=a[3];if(a[0].isPerspectiveCamera)eye=a[0];return call(...a)}},set:f=>{real=f}})
  })
  window.__THREE_DEVTOOLS__=tools
  const frames=[],next=window.requestAnimationFrame.bind(window)
@@ -65,7 +73,17 @@ export function watchFrames(){
   for(const scene of scenes)scene.traverse(o=>{for(const m of [o.material].flat())if(m)for(const v of Object.values(m))if(v?.isTexture&&v.image?.width&&!seen.has(v.source))seen.set(v.source,v.image.width*v.image.height*4*(v.generateMipmaps?4/3:1))})
   return [...seen.values()].reduce((a,b)=>a+b,0)/2**20
  }
+ // The biggest pictures kept on the graphics card, as uploaded.
+ const kept=new Map(),name=new WeakMap()
+ for(const k of ['texImage2D','texStorage2D'])wrap(k,function(...a){
+  const t=this.getParameter(this.TEXTURE_BINDING_2D),n=a.length,[w,h]=k==='texStorage2D'?[a[3],a[4]]:n>6?[a[3],a[4]]:[a[5]?.width??0,a[5]?.height??0]
+  if(t&&(k==='texStorage2D'||a[1]===0)){kept.set(t,[w,h,k==='texStorage2D'?a[1]:1,k==='texStorage2D'?a[2]:a[2]]);name.set(t,1)}
+ })
+ wrap('deleteTexture',t=>{kept.delete(t)})
  window.frameCost={
+  // Kept, although nothing in any scene uses them now.
+  lost(){const used=new Set();for(const s of scenes)s.traverse(o=>{if(o.geometry)used.add(o.geometry)});return [...shapes].filter(([g])=>!used.has(g)).map(([,n])=>n)},
+  pictures:()=>[...kept.values()],
   mute(on){muted=on},
   scenes,get renderer(){return renderer},
   async take(n){

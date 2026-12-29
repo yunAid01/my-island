@@ -5,7 +5,7 @@ import * as T from 'three'
 // would be smaller than a dot on the screen. A second list has the round parts with
 // fewer triangles, for those that are only a few dots wide.
 export type Joined={geometry:T.BufferGeometry,corners?:ArrayLike<number>}
-type Piece={x:number,y:number,z:number,r:number,index:number[],rough:number[]}
+type Piece={x:number,y:number,z:number,r:number,index:Uint32Array,rough:Uint32Array}
 export type Tile={ball:T.Sphere,steps:Step[],start:number,rough:number}
 type Step={radius:number,count:number,rough:number}
 const tiles=new WeakMap<T.BufferGeometry,Tile[]>()
@@ -24,19 +24,23 @@ function split(list:Piece[]):Piece[][]{
 }
 
 // Corners that fall into one cell become one of them. They keep their soft normals.
-function simpler(index:readonly number[],at:Float32Array,cell:number,from:number){
- const cells=new Map<string,number>(),to=new Map<number,number>(),out:number[]=[]
- for(const v of index){
-  if(to.has(v))continue
-  const key=[0,1,2].map(k=>Math.round((at[v*3+k]!-at[from*3+k]!)/cell)).join()
-  if(!cells.has(key))cells.set(key,v)
-  to.set(v,cells.get(key)!)
+// A part is at most four cells from its first corner to any other.
+const cells=new Int32Array(4096),filled=new Int32Array(4096),simple=new Uint32Array(3*4096)
+let turn=0
+function simpler(index:Uint32Array,at:Float32Array,cell:number,from:number){
+ if(index.length>simple.length)return index
+ turn++
+ const x=at[from*3]!,y=at[from*3+1]!,z=at[from*3+2]!,one=(v:number)=>{
+  const key=Math.round((at[v*3]!-x)/cell)+8+16*(Math.round((at[v*3+1]!-y)/cell)+8)+256*(Math.round((at[v*3+2]!-z)/cell)+8)
+  if(filled[key]!==turn){filled[key]=turn;cells[key]=v}
+  return cells[key]!
  }
+ let n=0
  for(let i=0;i<index.length;i+=3){
-  const a=to.get(index[i]!)!,b=to.get(index[i+1]!)!,c=to.get(index[i+2]!)!
-  if(a!==b&&b!==c&&a!==c)out.push(a,b,c)
+  const a=one(index[i]!),b=one(index[i+1]!),c=one(index[i+2]!)
+  if(a!==b&&b!==c&&a!==c){simple[n++]=a;simple[n++]=b;simple[n++]=c}
  }
- return out.length?out:[...index]
+ return n?simple.slice(0,n):index
 }
 
 // Every part gives flat triangles; `corners` names the shared corner each came from.
@@ -44,22 +48,32 @@ export function joinParts(parts:readonly Joined[]):T.BufferGeometry|undefined{
  const total=parts.reduce((n,p)=>n+p.geometry.attributes.position!.count,0)
  if(total<enough*3)return
  const at=new Float32Array(total*3),normal=new Float32Array(total*3),color=new Float32Array(total*3),pieces:Piece[]=[]
- let n=0
+ const flat=new Uint32Array(total)
+ let n=0,read=0,known=new Int32Array(1024)
  for(const {geometry,corners} of parts){
-  const {position:p,normal:q,color:c}=geometry.attributes as Record<string,T.BufferAttribute>,known=new Map<number,number>(),index:number[]=[],from=n
+  const {position,normal:facing,color:paint}=geometry.attributes as Record<string,T.BufferAttribute>,from=n,first=read
+  const p=position!.array,q=facing!.array,c=paint!.array,count=position!.count
   const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity]
-  for(let i=0;i<p!.count;i++){
-   const corner=corners?corners[i]!:i,old=known.get(corner)
-   if(old!==undefined){index.push(old);continue}
-   if(corners)known.set(corner,n)
+  if(corners){
+   let most=0;for(let i=0;i<count;i++)if(corners[i]!>most)most=corners[i]!
+   if(most>=known.length)known=new Int32Array(most*2)
+   known.fill(-1,0,most+1)
+  }
+  for(let i=0;i<count;i++){
+   if(corners){
+    const corner=corners[i]!,old=known[corner]!
+    if(old>=0){flat[read++]=old;continue}
+    known[corner]=n
+   }
    for(let k=0;k<3;k++){
-    const v=p!.array[i*3+k]!
-    at[n*3+k]=v;normal[n*3+k]=q!.array[i*3+k]!;color[n*3+k]=c!.array[i*3+k]!
+    const v=p[i*3+k]!,o=n*3+k
+    at[o]=v;normal[o]=q[i*3+k]!;color[o]=c[i*3+k]!
     if(v<low[k]!)low[k]=v
     if(v>high[k]!)high[k]=v
    }
-   index.push(n++)
+   flat[read++]=n++
   }
+  const index=flat.subarray(first,read)
   const [x,y,z]=low.map((v,k)=>(v+high[k]!)/2) as [number,number,number]
   const r=Math.hypot(high[0]!-x,high[1]!-y,high[2]!-z)
   pieces.push({x,y,z,r,index,rough:corners&&index.length>=72?simpler(index,at,r*.6,from):index})

@@ -254,7 +254,7 @@ export function joiner(seed:number){
   // `flat` keeps three corners of its own for every triangle.
   bake(name:string,flat=false){
    const m=new T.Mesh(joinParts(parts.map(geometry=>({geometry,corners:flat?undefined:corners.get(geometry)})))??mergeGeometries(parts),finish)
-   m.name=name;m.castShadow=m.receiveShadow=true
+   m.name=name;m.castShadow=m.receiveShadow=m.userData.ownGeometry=true
    parts.forEach(g=>g.dispose());parts.length=0
    return m
   }

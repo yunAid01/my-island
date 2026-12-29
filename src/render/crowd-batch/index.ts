@@ -7,8 +7,8 @@ import {partPool,type PartPool} from './pool.ts'
 // and each part was its own draw, twice with its shadow. Here every part keeps its
 // place and colour, but all parts of one kind of surface are drawn together.
 // Nothing in the scene changes: a part only sits out the ordinary pass it was drawn in.
-type Group={parts:T.Mesh[],copies:number,pool?:PartPool}
-const few=4
+type Group={parts:T.Mesh[],copies:number,seen:number,pool?:PartPool}
+const few=4,forget=900
 type Part={geometry:T.BufferGeometry,version:number,ok:boolean,ball:T.Sphere}
 export function crowdBatch(renderer:T.WebGLRenderer,scene:T.Scene){
  const parts=new WeakMap<T.Mesh,Part>(),looks=lookOfPaint(),groups=new Map<string,Group>()
@@ -39,8 +39,8 @@ export function crowdBatch(renderer:T.WebGLRenderer,scene:T.Scene){
   if(!key)return
   const name=key+(o.castShadow?'/cast':'/')+(o.receiveShadow?'/receive':'/')
   let group=groups.get(name)
-  if(!group){group={parts:[],copies:0};groups.set(name,group)}
-  group.parts.push(o);group.copies+=o instanceof T.InstancedMesh?o.count:1
+  if(!group){group={parts:[],copies:0,seen:now};groups.set(name,group)}
+  group.seen=now;group.parts.push(o);group.copies+=o instanceof T.InstancedMesh?o.count:1
  }
  function pack({parts:list,copies,pool}:Group){
   if(!pool){
@@ -74,7 +74,11 @@ export function crowdBatch(renderer:T.WebGLRenderer,scene:T.Scene){
   eye.setFromMatrixPosition(camera.matrixWorld)
   near=renderer.getDrawingBufferSize(size).y/2*camera.projectionMatrix.elements[5]!
   const own=scene.matrixWorldAutoUpdate
-  for(const g of groups.values()){g.parts.length=g.copies=0;g.pool?.hide()}
+  for(const [name,g] of groups){
+   g.parts.length=g.copies=0;g.pool?.hide()
+   // Left behind on another island: give its memory back.
+   if(now-g.seen>forget){g.pool?.dispose();groups.delete(name)}
+  }
   try{
    visit(scene)
    for(const g of groups.values())if(g.copies)g.pool=pack(g)

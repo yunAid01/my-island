@@ -16,6 +16,7 @@ const me=2,h=homeSites[me]
 const spots={plaza:{zone:'home',x:0,z:4},islet:{zone:'home',x:h.x+1.2,z:h.z+20.5},hunt:{zone:'lava',x:0,z:0}}
 await mkdir('.local-only/frame-cost',{recursive:true})
 const {open,rows,topics,errors,close}=await import('./seats-harness.mjs')
+const weight=([k,n])=>{const [w,h]=k.split('x');return w*h*n}
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
 // The other three seats walk in circles around the first one, with their pets.
 function walkers(place,at){
@@ -38,10 +39,11 @@ async function measure(place,size){
   return {revision:1,state}
  }
  for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await seat(slot),visitor:await seat(slot+2),letters:[],farm:null},1)})
- const {p,context}=await open(me,undefined,sizes[size],async page=>{
+ const began=performance.now(),{p,context}=await open(me,undefined,sizes[size],async page=>{
   await page.addInitScript(()=>localStorage.setItem('kkuik.graphics-quality.v1','standard'))
   await page.addInitScript(watchFrames)
  })
+ console.log('island up after',Math.round(performance.now()-began),'ms')
  const walking=walkers(place,spots[place])
  try{
   // Everything that arrives after the start has to be standing before counting.
@@ -59,6 +61,7 @@ async function measure(place,size){
   }
   if(shot){await p.evaluate(()=>window.frameCost.mute(false));await wait(Number(process.env.SHOT_WAIT)||9000);await p.screenshot({path:`.local-only/frame-cost/${shot}-${place}-${size}.png`})}
   console.log(place,size,JSON.stringify(cost))
+  if(args.includes('--pictures')){const m={};for(const one of await p.evaluate(()=>window.frameCost.pictures().map(x=>x.join('x'))))m[one]=(m[one]??0)+1;console.table(Object.entries(m).sort((a,b)=>weight(b)-weight(a)).slice(0,25))}
   if(who)await writeFile(`.local-only/frame-cost/${shot||'who'}-${place}-${size}.json`,JSON.stringify(who))
  }finally{clearInterval(walking);await context.close()}
 }
