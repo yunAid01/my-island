@@ -6,5 +6,5 @@ export const css = `#explore{position:fixed;inset:0;pointer-events:none;z-index:
 #explore .tip{position:absolute;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:#26323ae0;color:#fff;font-size:14px;max-width:calc(100vw - 210px);text-align:center;word-break:keep-all}
 #explore .skip{position:absolute;right:14px;bottom:calc(26px + env(safe-area-inset-bottom));padding:0 18px}
 .arriving :is(#places,#walk,#air,#stick,#label,#credit){display:none!important}.exploring #walk{background:#fffffff0!important;color:#26323a!important}.exploring #label{display:none}.exploring #stick{background:#fff5d9b0;border:3px solid #fff;width:112px;height:112px}.exploring #stick i{left:29px;top:29px;background:#3f9a8c;border:3px solid #fff}
-@media(max-width:560px){#explore .tip{bottom:calc(232px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);width:max-content}}
+@media(max-width:560px){#explore .tip{bottom:calc(232px + env(safe-area-inset-bottom));left:16px;transform:none;max-width:calc(100vw - 132px);width:max-content}}
 @media(prefers-reduced-motion:reduce){#explore .found{transition:none}}`;
