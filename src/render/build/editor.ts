@@ -3,7 +3,6 @@ import {hillLot,plotView} from '../../world/build/plots.ts'
 import {kindOf,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
 import type {World} from '../../world/build/rules.ts'
-import {buildLimit} from '../../world/build/save.js'
 import {buildSession,type Home,type Session} from '../../world/build/session.ts'
 import type {Site} from '../../world/build/site.ts'
 import {inStock,stock} from '../../world/build/stock.ts'
@@ -32,7 +31,7 @@ export function buildEditor(ctx:EditorOptions){
   if(!session)return
   const held=brush??chosen,kind=held&&kindOf(held.code)
   label=held&&kind?.slot===brazierSlot&&chosen?ctx.fire.label(owner):''
-  panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),count:session.pieces().length+' / '+buildLimit,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
+  panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),placed:session.pieces().length,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
    message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop,...label?{fire:label}:{}}}:{}})
  }
  const clear=()=>{ghost.clear();dragging=undefined;carried=undefined;last=undefined}
@@ -122,7 +121,7 @@ export function buildEditor(ctx:EditorOptions){
    if(inStock(ctx.purse(),ctx.yard(owner),session.pieces(),chosen.code)){brush={...chosen};chosen=undefined;say('')}else say('가방에 같은 소품이 더 없어.',true)
   }
   if(action==='remove'&&chosen){const p=chosen;chosen=undefined;if(!finish(session.remove(p)))chosen=p}
-  if(action==='undo'||action==='redo'){chosen=undefined;finish(session[action]())}
+  if(action==='undo'||action==='redo'||action==='reset'){chosen=undefined;if(action==='reset')brush=undefined;finish(session[action](),action==='reset'?'모두 치웠어. 되돌리기를 누르면 다시 놓여.':'')}
   if(action==='fire'){const error=ctx.fire.toggle(owner);say(error,!!error)}
   mark();sync()
  }
