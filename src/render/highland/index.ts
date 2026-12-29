@@ -15,6 +15,7 @@ import {lamps} from '../grand-station/kit.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {hillFlight} from './hill-steps.ts'
 import {batch,group} from '../toys.ts'
+import {onParkTrack} from './park/track.ts'
 
 const stone=[0xe6dcc8,0xd2c6b2,0xcbbfae,0xddd1bb],iron=0x4c5a66,white=0xfff8ec
 // Flagstones laid by hand from the top step past the terminal to the sea bridge.
@@ -75,7 +76,7 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
  highlandTrees.forEach(([x,z],i)=>{const [u,v]=treeMap(x,z);put('apple',u,v,1.05+.25*Math.sin(i*2.3))})
  // Flowers in loose drifts over the lawn, thicker beside the way.
  let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
- for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!extraReserved(u,v)&&!districtLane(u,v,1.9))put('posy',u,v,.8+.4*roll())}}
+ for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!extraReserved(u,v)&&!districtLane(u,v,1.9)){const size=.8+.4*roll();if(!onParkTrack(u,v))put('posy',u,v,size)}}}
  batch(garden)
 }
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
