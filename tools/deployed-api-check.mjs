@@ -5,7 +5,7 @@ import {resolve} from 'node:path'
 export async function checkDeployedApi(address,request=fetch,log=console.log){
  const site=new URL(address)
  if(site.protocol!=='https:'||site.username||site.password||site.search||site.hash||site.pathname!=='/')throw Error('Provide the HTTPS deployment origin only')
- for(const [route,op] of [['profile','load'],['garden','read'],['cards','read']]){
+ for(const [route,op] of [['profile','load'],['garden','read'],['cards','read'],['admin','overview']]){
   const response=await request(new URL('/api/'+route,site),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)})
   assert.equal(response.status,401,route+' must start and reject unauthenticated reads, not crash')
   log('PASS '+route+': deployed function starts and rejects unauthenticated access')

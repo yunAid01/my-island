@@ -41,7 +41,7 @@ function mountFourWorlds(config,legacy){
    secret.value=''
    await openIsland(r,()=>{heading.textContent='마을을 깨우는 중'})
    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
-  }catch(error){console.error(error);status.textContent='섬을 열지 못했어요. 연결을 확인하고 다시 시도해 주세요.'}
+  }catch(error){console.error(error);islandReport(error);status.textContent='섬을 열지 못했어요. 연결을 확인하고 다시 시도해 주세요.'}
   finally{voyage.hidden=true;arrival.hidden=false;submit.disabled=false}
  }
  legacy.hidden=true;return true

@@ -1,6 +1,7 @@
 import {pilotReady} from '../server/world-entry.js'
 import {fourReady} from '../server/four-worlds/entry.js'
 import {fourRenew,failed} from '../server/four-worlds/requests.js'
+import {noteSeen} from '../server/admin/note.js'
 import {verifyFour} from '../server/four-worlds/token.js'
 import {saveKey} from '../server/profile-token.js'
 import {verifyWorldSession} from '../server/world-membership.js'
@@ -26,7 +27,7 @@ export default async function world(req,res){
  if(req.method!=='POST')return res.status(405).end()
  const seat=verifyFour(req.headers?.authorization,saveKey())
  if(seat){
-  try{return res.status(200).end(JSON.stringify(await fourRenew(saveKey(),seat)))}
+  try{const [reply]=await Promise.all([fourRenew(saveKey(),seat),noteSeen(saveKey(),seat,req)]);return res.status(200).end(JSON.stringify(reply))}
   catch(error){return failed(res,error)}
  }
  const account=accountPreviewOperation(req.body)
