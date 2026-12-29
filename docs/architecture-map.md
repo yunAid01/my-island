@@ -14,6 +14,7 @@
 | 낚시·수산시장·수족관 | `src/world/fishing/`, `src/render/fishing/` | catalog/gear/encounter/market/aquarium, angling/gear/catalog/market/aquarium |
 | 농사·과수원 | `src/world/farming/`, `src/render/farming/`, `src/render/workshop/` | 순수 밭, 모션·저장 규칙 / 작물 표현 / 패널·밭·과수원 조작 |
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
+| 장기·체스 | `src/world/strategy/`, `src/render/strategy/` | 규칙·상대·두 기기 약속 / 판·말·움직임·로비; [설명](design/strategy-boards.md) |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
 | 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
 | 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
