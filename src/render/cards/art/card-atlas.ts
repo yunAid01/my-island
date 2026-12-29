@@ -1,14 +1,13 @@
 import * as T from 'three'
 import type {Card,Suit} from '../../../world/cards/rules/playing-cards.ts'
-import {gemCard} from '../../../world/cards/rules/fair-cards.ts'
 import {hwatu} from '../../../world/cards/rules/hwatu.ts'
 import {cardBack,type Deck} from './card-back.ts'
 import {cell,type Art,type Ctx} from './card-paint.ts'
 import {drawings,drawingSheet,type Drawing} from './drawing-data.ts'
-import {gemFace,stallKeeper} from './gem-faces.ts'
+import {guestArt,guestFace,stallFace,stallKeeper} from './gem-faces.ts'
 import {brightArt,hwatuFace,monthPet} from './hwatu-faces.ts'
 import {cardPet,petCardArt,type CardPet} from './pet-card-art.ts'
-import {crops,isFace,monthFaces,numberFaces,stallFaces,type Face} from './face-crops.ts'
+import {crops,isFace,monthFaces,numberFaces,type Face} from './face-crops.ts'
 import {courts,trumpFace} from './trump-faces.ts'
 export type {Deck} from './card-back.ts'
 export {cell} from './card-paint.ts'
@@ -19,7 +18,9 @@ export {gemTones} from './gem-faces.ts'
 const ids:Record<Deck,string[]>={
  boksul:[...(['S','H','D','C'] as const).flatMap(s=>Array.from({length:13},(_,i)=>s+(i+1))),'J0','J14'],
  hwatu:hwatu.map(c=>String(c.id)),
- gem:Array.from({length:36},(_,i)=>String(i))
+ // Ninety stalls and their visitors need two sheets; b1 to b3 back the packs.
+ gem:[...Array.from({length:40},(_,i)=>String(i)),...Array.from({length:10},(_,i)=>'v'+i),'b1'],
+ gem2:[...Array.from({length:50},(_,i)=>String(40+i)),'b2','b3']
 }
 export const faceId=(c:Card)=>c.suit+c.rank
 const parse=(id:string):Card=>({suit:id[0] as Suit,rank:Number(id.slice(1))})
@@ -44,10 +45,12 @@ const isDrawing=(name:string):name is Drawing=>name in drawings
 // Anyone who appears on the cards, on their own.
 export const portrait=(who:Drawing|CardPet|Face,rank:number):Promise<Art>=>isFace(who)?close(who):isDrawing(who)?drawn(who):inked(petCardArt(who,rank))
 async function face(c:Ctx,deck:Deck,id:string|undefined):Promise<()=>void>{
- if(id===undefined){const art=deck==='gem'?await inked(petCardArt('boksul',1)):await drawn('bigHug');return ()=>cardBack(c,deck,art)}
+ if(id===undefined){const art=deck==='gem'||deck==='gem2'?await inked(petCardArt('boksul',1)):await drawn('bigHug');return ()=>cardBack(c,deck,art)}
  if(deck==='boksul'){const card=parse(id),near=numberFaces[id],court=courts[id],art=await(near?close(near):court?drawn(court):inked(cardPet(card)));return ()=>trumpFace(c,card,art,!!near)}
+ if(id[0]==='b'){const art=await inked(petCardArt('boksul',1));return ()=>cardBack(c,deck,art,Number(id[1]))}
+ if(id[0]==='v'){const n=Number(id.slice(1)),art=await drawn(guestArt(n));return ()=>guestFace(c,n,art)}
  const n=Number(id)
- if(deck==='gem'){const art=await portrait(gemCard(n).points===2?stallFaces[(n%4)+Math.floor(n/12)*4]!:stallKeeper(n),2+n%7);return ()=>gemFace(c,n,art)}
+ if(deck!=='hwatu'){const art=await portrait(stallKeeper(n),2+n%7);return ()=>stallFace(c,n,art)}
  const {kind,month}=hwatu[n]!,art=kind==='bright'?await drawn(brightArt[month]!):kind==='animal'?await portrait(monthFaces[month]??monthPet(month),2+month%4):undefined
  return ()=>hwatuFace(c,n,art)
 }

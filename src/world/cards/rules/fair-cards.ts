@@ -62,22 +62,24 @@ export function shuffle(cards:number[],rand:()=>number){
  for(let i=cards.length-1;i>0;i--){const j=Math.min(i,Math.floor(rand()*(i+1)));[cards[i],cards[j]]=[cards[j]!,cards[i]!]}
  return cards
 }
-function discardPairs(cards:number[]){
+function discardPairs(cards:number[],laid?:number[]){
  const remaining:number[]=[]
  for(const c of cards){
   const r=rank(c),pair=remaining.findIndex(x=>r>=0&&rank(x)===r)
-  if(pair>=0)remaining.splice(pair,1)
+  if(pair>=0){const mate=remaining.splice(pair,1)[0]!;laid?.push(mate,c)}
   else remaining.push(c)
  }
  return remaining
 }
-export type JokerState={hands:number[][],last:number,pairs:number[],out?:number[]}
+export type JokerState={hands:number[][],last:number,pairs:number[],out?:number[],
+ // Finished pairs, oldest first: they lie face up where everyone sees them.
+ laid?:number[]}
 // Two to five seats, one joker in 53 cards. Pairs go down at once; whoever is
 // left holding the joker loses, so the order in which hands empty is kept.
 export function jokerStart(rand:()=>number,seats=2):JokerState{
  const deck=shuffle(Array.from({length:53},(_,i)=>i),rand)
- const raw=Array.from({length:seats},(_,s)=>deck.filter((_,i)=>i%seats===s)),hands=raw.map(discardPairs)
- return {hands,last:-1,pairs:raw.map((h,i)=>(h.length-hands[i]!.length)/2),out:hands.flatMap((h,i)=>h.length?[]:[i])}
+ const raw=Array.from({length:seats},(_,s)=>deck.filter((_,i)=>i%seats===s)),laid:number[]=[],hands=raw.map(h=>discardPairs(h,laid))
+ return {hands,laid,last:-1,pairs:raw.map((h,i)=>(h.length-hands[i]!.length)/2),out:hands.flatMap((h,i)=>h.length?[]:[i])}
 }
 const holding=(j:JokerState,from:number)=>{
  for(let k=1;k<j.hands.length;k++){const i=(from+k)%j.hands.length;if(j.hands[i]!.length)return i}
@@ -96,7 +98,7 @@ export function jokerPlay(j:JokerState,role:number,move:number,rand:()=>number){
  if(!jokerLegal(j,role,move))return false
  const from=jokerFrom(j,role),card=j.hands[from]!.splice(move,1)[0]!,n=j.hands[role]!.length
  j.last=card
- j.hands[role]=shuffle(discardPairs([...j.hands[role]!,card]),rand)
+ j.hands[role]=shuffle(discardPairs([...j.hands[role]!,card],j.laid),rand)
  j.pairs[role]!+=(n+1-j.hands[role]!.length)/2
  const out=j.out??=[];for(const i of [from,role])if(!j.hands[i]!.length&&!out.includes(i))out.push(i)
  return true

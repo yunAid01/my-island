@@ -235,8 +235,8 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
    table.log+=hex[seen[move]!]!
   }
   table.busy=!card||b.pair.length===2
-  ready=now()+(table.busy?(b.game==='four'?400:1000):0)
-  thinking=ready+640
+  ready=now()+(table.busy?(b.game==='four'?900:1300):0)
+  thinking=ready+1200
   return true
  }
  function play(move=-1){

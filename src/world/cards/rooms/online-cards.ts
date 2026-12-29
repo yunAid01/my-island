@@ -1,5 +1,5 @@
 import type {Suit} from '../rules/standard-cards.ts'
-import {deal,leastSeats,mostSeats,move,onlineModes,overOf,petMove,privateView,seatsOf,standard,turnOf,type Action,type OnlineMode,type PrivateGame} from './private-game.ts'
+import {deal,leastSeats,mostSeats,move,onlineModes,overOf,petMove,petWait,privateView,seatsOf,standard,turnOf,type Action,type OnlineMode,type PrivateGame} from './private-game.ts'
 import {validStake,type Stake} from './wager.ts'
 export {onlineModes,onlineNames,onlineSeats,mostSeats,leastSeats,type OnlineMode} from './private-game.ts'
 
@@ -24,10 +24,8 @@ export function validCardRequest(v:unknown):v is OnlineCommand{
 export type CardRoom={id:string,mode:OnlineMode,host:number,members:number[],rev:number,touched:number,game:PrivateGame|null,seats?:number,stake?:Stake}
 export const roomSeats=(r:Pick<CardRoom,'mode'|'seats'>)=>r.seats??leastSeats(r.mode)
 const lifetime=30*60_000
-// Long enough to see what a pet just did, short enough not to wait for it.
-export const petPause=850
 function sound(r:CardRoom,g:PrivateGame){
- if(g?.kind==='standard'?!Array.isArray(g.round?.hands):g?.kind==='gems'?!Array.isArray(g.scores)||!g.state:!Array.isArray(g?.state?.hands))return false
+ if(g?.kind==='standard'?!Array.isArray(g.round?.hands):g?.kind==='gems'?!Array.isArray(g.state?.kept)||!Array.isArray(g.state.wallets):!Array.isArray(g?.state?.hands))return false
  return seatsOf(g)===roomSeats(r)&&(standard(r.mode)?g.kind==='standard'&&g.round.mode===r.mode:g.kind===(r.mode==='joker'||r.mode==='gems'?r.mode:'hwatu'))
 }
 export function cardRooms(v:unknown):v is CardRoom[]|undefined{
@@ -57,7 +55,7 @@ export function cardRequest(rooms:CardRoom[],role:number,c:OnlineCommand,now:num
  if(c.op==='read'){
   // Reading is also what moves the table on while a pet friend is thinking.
   const g=own?.game
-  if(!own||!g||overOf(g)||turnOf(g)<own.members.length||now-own.touched<petPause)return reply(false)
+  if(!own||!g||overOf(g)||turnOf(g)<own.members.length||now-own.touched<petWait(g))return reply(false)
   const next=petMove(g,rand);if(!next)return reply(false)
   own.game=next;own.rev++;own.touched=now;return reply(true)
  }

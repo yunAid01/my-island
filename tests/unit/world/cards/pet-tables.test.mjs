@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cardRequest,cardView,leastSeats,mostSeats,onlineModes,petPause} from '../../../../src/world/cards/rooms/online-cards.ts'
+import {cardRequest,cardView,leastSeats,mostSeats,onlineModes} from '../../../../src/world/cards/rooms/online-cards.ts'
+import {petWait} from '../../../../src/world/cards/rooms/private-game.ts'
 import {deal,overOf,petMove,verdict} from '../../../../src/world/cards/rooms/private-game.ts'
 import {settle} from '../../../../src/world/cards/rooms/wager.ts'
 import {newRound,act} from '../../../../src/world/cards/rules/standard-cards.ts'
@@ -27,7 +28,7 @@ test('two friends and three pets share a table; pets move by themselves, slowly,
  for(const r of [0,1])assert.ok(ask(r,{op:'move',id,rev:rooms[0].rev,command:'draw',selection:[],suit:'S'}).changed)
  assert.equal(cardView(rooms,0,now).room.game.turn,2)
  const rev=rooms[0].rev;ask(0,{op:'read'});assert.equal(rooms[0].rev,rev,'no move before the pause')
- now+=petPause+1;ask(0,{op:'read'});assert.equal(rooms[0].rev,rev+1)
+ now+=petWait(rooms[0].game)+1;ask(0,{op:'read'});assert.equal(rooms[0].rev,rev+1)
  ask(1,{op:'read'});assert.equal(rooms[0].rev,rev+1,'two polls at once are one move')
 })
 test('a one-card round cannot be won with an attack card',()=>{

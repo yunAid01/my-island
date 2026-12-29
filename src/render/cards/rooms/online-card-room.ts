@@ -25,11 +25,11 @@ export function onlineCardRoom({token='',role=null,purse:island}:{token?:string,
  let table:ReturnType<typeof liveTable>|undefined,gain=0
  const tell=(text:string,ok=false)=>{status.dataset.ok=String(ok);status.textContent=text}
  const petTurn=(r:OnlineView['room'])=>!!r?.game&&!r.game.finished&&r.game.turn>=r.members.length
- // Pets answer a claim quickly and otherwise take a breath before they move.
  function pause(){
   const r=state.room
-  if(way?.local){if(!petTurn(r))return -1;const g=r!.game!;return g.kind==='standard'&&g.mode==='doubt'&&g.last?420:g.kind==='hwatu'?1150:900}
-  return petTurn(r)?1200:r?2500:4000
+  if(way?.local)return petTurn(r)?way.wait!():-1
+  // Look more often than anyone can move, so every screen shows every card.
+  return petTurn(r)?1000:r?.game&&!r.game.finished&&r.game.turn!==r.seat?2000:r?2500:4000
  }
  function schedule(){
   clearTimeout(timer);const wait=pause()

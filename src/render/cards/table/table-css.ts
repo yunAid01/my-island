@@ -9,7 +9,11 @@ export const tableCss=`.ct{position:absolute;inset:0;overflow:hidden;touch-actio
 .ct-name small{font-size:11.5px;color:#8d6b57;font-weight:700}
 .ct-name.current{background:#ffe07e;box-shadow:0 3px 0 #c98f38,0 0 0 4px #ffe9a455}
 .ct-name.current:before{content:"";position:absolute;bottom:-7px;width:14px;height:14px;border-radius:4px;background:#ffe07e;transform:rotate(45deg);z-index:-1}
-@media(max-width:560px){.ct-name{font-size:12.5px;padding:4px 10px 5px}.ct-name small{font-size:10.5px}}
+.ct-name.thinks small:after{content:" · 생각 중…";animation:ctThinks 1.1s ease-in-out infinite alternate}
+.ct-name.edge em{display:none}
+.ct-name em{font-style:normal;margin-top:4px;padding:3px 11px 4px;border-radius:12px;background:#d9f7bf;color:#33604a;font-size:14px;animation:ctSaid .35s cubic-bezier(.2,1.4,.4,1) .35s both}
+@keyframes ctThinks{from{opacity:.35}}@keyframes ctSaid{from{opacity:0;scale:.6}}
+@media(max-width:560px){.ct-name em{font-size:12px;padding:2px 9px 3px}.ct-name{font-size:12.5px;padding:4px 10px 5px}.ct-name small{font-size:10.5px}}
 .ct-look{position:absolute!important;top:42%;width:40px;height:64px;min-height:0!important;padding:0!important;border:0!important;border-radius:20px!important;background:#fffaeacc!important;color:#5b4033!important;font-size:22px!important;line-height:1;box-shadow:0 3px 9px #20100b44!important;z-index:400;cursor:pointer}
 .ct-look[data-look="-1"]{left:max(6px,env(safe-area-inset-left))}.ct-look[data-look="1"]{right:max(6px,env(safe-area-inset-right))}
 .ct-look[aria-pressed=true]{background:#d9f7bf!important}.ct-look[hidden]{display:none}`
