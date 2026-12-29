@@ -53,6 +53,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   lunarHalt(station)
   batch(root,true);return
  }
+ // A tree needs level soil all round its trunk; on the cliff face it would hang.
+ const level=(x:number,z:number)=>{const y=height(id,x,z,seed);return [[-.35,0],[.35,0],[0,-.35],[0,.35],[0,.6]].every(([u,v])=>Math.abs(height(id,x+u!,z+v!,seed)-y)<.22)}
  const pine=(x:number,z:number,size:number)=>{
   const g=at(x,z)
   g.scale.setScalar(size)
@@ -67,7 +69,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const x=rnd()*16-8,z=-10-rnd()*2.8
    // The terminal and the lighthouse keep their side of the hill open to the sea.
    const open=x*span>8||highlandReserved(x*span,z*span,1)
-   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3){const size=.51+rnd()*.52;if(!open)pine(x,z,size)}
+   if(Math.abs(x)>1.45&&height(id,x,z,0)>1.3){const size=.51+rnd()*.52;if(!open&&level(x,z))pine(x,z,size)}
   }
   for(let i=0;i<52;i++){
    const a=i*2.4,r=coast(a)+.56+rnd()*.9
