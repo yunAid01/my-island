@@ -1,4 +1,5 @@
-import {height,type Region} from './terrain.ts'
+import type {Region} from './terrain.ts'
+import {expeditionHeight} from './expedition-expansion.ts'
 import {spanFor} from './scale.ts'
 import {rise,harbor} from './harbor.ts'
 import {waterparkReserved} from './waterpark.ts'
@@ -11,20 +12,20 @@ export function whaleSightingSite(spec:WhaleSpec,seed:number,x:number,z:number,y
  const region:Region=spec.region,span=spanFor(region),port=harbor(region,seed)
  if(spec.water==='sky'||spec.water==='starlight'){
   const tx=x+10*Math.sin(yaw),tz=z+10*Math.cos(yaw),a=yaw+Math.PI/2
-  let h=Math.max(height(region,x/span,z/span,seed)*rise,ground(region,seed,x,z)??-Infinity)
-  for(const along of [-4,0,4])for(const side of [-2,0,2])h=Math.max(h,height(region,(tx+along*Math.sin(a)+side*Math.cos(a))/span,(tz+along*Math.cos(a)-side*Math.sin(a))/span,seed)*rise)
+  let h=Math.max(expeditionHeight(region,x/span,z/span,seed)*rise,ground(region,seed,x,z)??-Infinity)
+  for(const along of [-4,0,4])for(const side of [-2,0,2])h=Math.max(h,expeditionHeight(region,(tx+along*Math.sin(a)+side*Math.cos(a))/span,(tz+along*Math.cos(a)-side*Math.sin(a))/span,seed)*rise)
   return {x:tx,y:h+3.3,z:tz,yaw:a}
  }
  const depth=spec.size*.5+1.5
  if(spec.water==='deep'){
   const d=8,tx=x+d*Math.sin(yaw),tz=z+d*Math.cos(yaw)
-  return {x:tx,y:Math.max(3,height(region,tx/span,tz/span,seed)*rise+2.8),z:tz,yaw:yaw+Math.PI/2}
+  return {x:tx,y:Math.max(3,expeditionHeight(region,tx/span,tz/span,seed)*rise+2.8),z:tz,yaw:yaw+Math.PI/2}
  }
  const valid=(tx:number,tz:number)=>{
   if(Math.abs(tx-port.x)<4&&tz>port.start-1&&tz<port.end+2)return false
   if(region==='home'&&waterparkReserved(tx,tz))return false
   if(spec.water==='lake'&&Math.hypot(tx/span,tz/span)>=9)return false
-  return height(region,tx/span,tz/span,seed)<-.9
+  return expeditionHeight(region,tx/span,tz/span,seed)<-.9
  }
  for(const angle of [yaw,yaw+.26,yaw-.26,yaw+.52,yaw-.52])for(const d of [8,11,14,18]){
   const cx=x+d*Math.sin(angle),cz=z+d*Math.cos(angle),a=angle+Math.PI/2

@@ -12,7 +12,7 @@ export {trunkStair,ancientTrunk} from './tree-monument.ts'
 
 // Ten courses of dressed blocks, with a stair, a portal and a gilded cap. The
 // base keeps the square that walkers already go around.
-export function pyramid(parent:T.Object3D,w:number){
+export function pyramid(parent:T.Object3D,w:number,ground:(x:number,z:number)=>number=()=>0){
  const g=metres(parent,'desert',0,0,0),unit=spanFor('desert'),block=cut()
  const sand=[0xe9b873,0xdda35d,0xf2c987,0xd6964f,0xe4ad68] as const,joint=0xa8683a,gold=0xffcc4d
  const levels=Array.from({length:10},(_,j)=>({half:w*(1-j*.09)*unit/2,from:j?(j*w*.098-.24-w*.1)*rise:-3.1*rise,to:(j===0?w*.1:j*w*.098-.24+w*.1)*rise}))
@@ -21,15 +21,18 @@ export function pyramid(parent:T.Object3D,w:number){
   const h=l.to-l.from
   // A recessed core closes the joints between neighbouring blocks.
   box(g,joint,0,l.from+h/2-.05,0,l.half*2-.7,h-.06,l.half*2-.7)
-  const rows=j===0?[[l.to-1.1,1.1],[l.to-2.3,1.2],[l.to-3.6,1.3]] as const:[[l.from,h]] as const
+  // The first course goes on down wherever the dune falls away from it.
+  const rows:[number,number][]=j?[[l.from,h]]:[[l.to-1.1,1.1],[l.to-2.3,1.2],[l.to-3.6,1.3]]
+  if(!j)for(let y=l.to-5;y>l.from-1.3;y-=1.4)rows.push([y,1.4])
   for(const [r,[y,tall]] of rows.entries()){
    const count=Math.max(1,Math.round(l.half*2/2.5)),size=l.half*2/count
    for(let side=0;side<4;side++)for(let i=0;i<count;i++){
     const n=hash(i+j*17,side*7+r*3),at=(i+.5)*size-l.half,deep=1.1+.3*n
     // The stair and the portal interrupt the southern face.
     if(side===0&&Math.abs(at)<1.7&&(j>0||r<3))continue
-    const out=l.half-deep/2-.09*hash(i,side+j)
-    const m=shape(g,block,sand[Math.floor(n*5)]!,side%2?(side===1?out:-out):at,y,side%2?at:side===0?out:-out,size*.985,tall*.985,deep)
+    const out=l.half-deep/2-.09*hash(i,side+j),u=side%2?(side===1?out:-out):at,v=side%2?at:side===0?out:-out
+    if(r>2&&y+tall<Math.min(ground(u,v),ground(u*1.04,v*1.04))-.1)continue
+    const m=shape(g,block,sand[Math.floor(n*5)]!,u,y,v,size*.985,tall*.985,deep)
     if(side%2)m.rotation.y=PI/2
    }
   }
