@@ -30,3 +30,7 @@ export function faceMaterial(face:FolkFace,blink:boolean,talk:boolean){
  faces.set(key,mat)
  return mat
 }
+
+// A face is 1.4 MB on the graphics card, three times over with its blink and its
+// speech. Kept as drawings only: whoever is still there gets theirs back at the next draw.
+export function restFaces(){for(const m of faces.values())m.map?.dispose()}
