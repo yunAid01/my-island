@@ -41,7 +41,8 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
  }
  const arm=weaponArm<Aim>(()=>{
   const f=now!,near=foe(),p=f.actor.position
-  if(near)f.actor.rotation.y=Math.atan2(near.npc.x-p.x,near.npc.z-p.z)
+  // It may be reeling or in the middle of a pounce: turn to the body, not to the place it walks around.
+  if(near){near.npc.model.getWorldPosition(here);f.actor.rotation.y=Math.atan2(here.x-p.x,here.z-p.z)}
   const sure=near?.close&&near.linked?near.npc:undefined
   f.actor.userData.aim=sure?.model??null
   if(near?.close&&!near.linked)void hunt!.refresh()
@@ -50,7 +51,8 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   const f=now!,health=aim&&healthOf(aim.npc.model)
   if(!aim||!health?.hp||!aim.npc.model.visible||hidden.has(aim.npc.model)||f.tool!==aim.tool)return
   const {npc}=aim,{id,seed}=f,slot=npc.fieldSlot!,power=fieldPower(shop.state(),aim.tool),{x,z}=f.actor.position
-  const spot=()=>{npc.model.getWorldPosition(here);fallen={x:here.x,y:ground(id,seed,here.x,here.z)??f.actor.position.y,z:here.z}}
+  // Knocked out over the edge of an island, it leaves its coins where it stood, or else beside the hunter.
+  const spot=()=>{npc.model.getWorldPosition(here);for(const p of [here,npc,f.actor.position]){const y=ground(id,seed,p.x,p.z);if(Number.isFinite(y)){fallen={x:p.x,y:y!,z:p.z};return}}}
   if(hunt){
    const place={x,z,yaw:f.actor.rotation.y},won=()=>{record(id,slot)}
    if(hunt.hit?.(id,seed,slot,health.maxHp,place,power,won)){spot();health.sync(hunt.entry(id,seed,slot,health.maxHp)?.hp??health.hp)}
@@ -76,7 +78,7 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
     else if(f.t>=until-respawn+(impact.after?fallLength+hitStop:.3))model.visible=false
    }
    if(isWeapon(f.tool))arm.tick(f.t);else arm.cancel()
-   const p=f.actor.position;heap.tick(f.t,p,shop.state().gear[0]?4:1.75)
+   const p=f.actor.position;heap.tick(f.t,p,shop.state().gear[0]?4:2.6)
   },
   leave(){heap.clear();fallen=undefined;arm.cancel();for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}hidden.clear()}
  }

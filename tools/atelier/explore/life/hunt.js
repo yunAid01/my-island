@@ -78,7 +78,7 @@ export function hunt(L) {
       if (!me.wheel && !L.busy) { const word = fight.news(), tool = held || idle > 0 || swing >= 0 || word.woozy ? kind : ''; me.doing = tool || word.cue ? { ...word, tool, ...(swing >= 0 ? { strike: swing } : {}) } : null; }
       let fresh = false, near = 0; const host = L.people.all.some((p) => p.at && gap(p.at, me.at) < 3.4);   // beside a friend nobody is chased, and the toy hammer stays at hand
       for (const m of all) {
-        if (m.lost) continue; if (m.away > 0) { m.away -= dt; if (m.away > 0) continue; m.at = null; m.x = m.home.x; m.z = m.home.z; }
+        if (m.lost) continue; if (m.away > 0) { m.away = Math.max(0, m.away - dt); if (m.away) continue; m.at = null; m.x = m.home.x; m.z = m.home.z; }
         const far = gap(m, me.at); if (far > SEEN) { if (m.body) m.body.visible = m.soft.visible = false; continue; }
         if (!m.at) { if (fresh || far < 7 && m.home) continue; fresh = true; appear(m); if (!m.at) continue; }
         const age = m.blow ? t - m.blow.at : 0; if (m.blow && age >= (m.blow.fatal ? fallLength + hitStop : reelLength)) { if (m.blow.fatal) { gone(m); if (rival === m) { rival = null; fight.mark.hide(); } continue; } m.blow = null; }
