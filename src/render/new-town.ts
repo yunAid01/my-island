@@ -19,6 +19,7 @@ import {sewPetSuit} from './pet-sewing.ts'
 import {petSparkles} from './pet-sparkle.ts'
 import {openSewingRoom} from './pet-model.ts'
 import {aquariumRoom,type AquariumLink} from './harbor-town/aquarium-room.ts'
+import {capeHalls} from './harbor-town/cape-halls.ts'
 import {gardenRoomScene} from './plaza-gardens/garden-room.ts'
 import {insectRoomScene} from './plaza-gardens/insect-room.ts'
 import {hallNote} from '../world/harbor-town/aquarium-hall.ts'
@@ -62,7 +63,7 @@ export function newTown(ctx:Context){
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
- const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved}:undefined,wide.tide),(home:T.Object3D)=>{park=hillPark(home)},seaBridge,longShoreWalks,(home:T.Object3D)=>{beacon=lighthouse(home)}]
+ const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved}:undefined,wide.tide),(home:T.Object3D)=>{park=hillPark(home)},seaBridge,longShoreWalks,capeHalls,(home:T.Object3D)=>{beacon=lighthouse(home)}]
  let beacon:ReturnType<typeof lighthouse>|undefined,park:ReturnType<typeof hillPark>|undefined
  const haven=seaHaven(ctx.home,ctx.mail),lawn=parkRest(ctx.mail.friends,()=>park?.swings??[]),built=builtRest(ctx.mail.friends),train=wide.ride
  // The train and the seats over the sea both hold a traveller still.

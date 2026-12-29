@@ -65,7 +65,7 @@ export const districtLanes=[
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.
  ...highlandLanes,...parkLanes,
- // Past the campfire to the glasshouse and the insect house, and on to the garden lanes.
+ // Past the campfire, round behind the plaza, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
  // To the order window of 꾸익 건설.
  officeLane

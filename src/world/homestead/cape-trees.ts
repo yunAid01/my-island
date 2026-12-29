@@ -23,7 +23,9 @@ const headlands:readonly (readonly [number,number,TrunkKind])[]=[
  // In loose rows along the two long arms and over the low land under the hill.
  [-86,92,'pine'],[-62,100,'birch'],[-84,116,'maple'],[-65,122,'pine'],[-80,142,'birch'],[-62,148,'maple'],[-79,164,'pine'],[-64,172,'birch'],
  [-48,189.5,'maple'],[-34,177,'birch'],[-28,190,'pine'],[-10,180.8,'maple'],[4,189.5,'birch'],
- [92,96,'maple'],[92,114,'birch'],[77,126,'maple'],[86,143,'pine'],[74,146,'birch'],[85,157,'maple'],
+ // Six that stood where the culture street is now took new
+ // places further up the east meadow; saves count trees by their place in this list.
+ [86,84,'maple'],[94,34,'birch'],[90,70,'maple'],[102,24,'pine'],[84,32,'birch'],[92,23,'maple'],
  [-28,-163,'birch'],[-36,-182,'maple'],[-28,-196,'pine'],[-26,-178,'birch'],[-7,-176,'maple'],[-9,-184,'birch'],
  [96,4,'birch'],[100,10,'willow'],[111,-6,'maple'],[110,14,'birch'],[90,-19,'pine']
 ]

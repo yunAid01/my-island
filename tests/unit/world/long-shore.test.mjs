@@ -62,7 +62,7 @@ test('trees and benches root in the lawn, clear of the walks, and each bench sea
  for(const s of longRestSeats)assert.equal(restSeatAt(s.x,s.z),s)
 })
 test('ornaments and beds may stand on the new land, and saves reach no further than the sheet',()=>{
- for(const [x,z] of [[-235,124],[262,90],[-72,150],[84,120],[-240,-90],[-26,-172]]){
+ for(const [x,z] of [[-235,124],[262,90],[-72,150],[84,129],[-240,-90],[-26,-172]]){
   assert.ok(freeGround(x,z),x+','+z)
   const s={decor:[['bench']],freePlots:[],seeds:[0,0,0]}
   const p=toSaved(x,z);assert.equal(changeDecor(s,0,[p.x,p.z,0]),'');assert.ok(validDecor(s.decor))
