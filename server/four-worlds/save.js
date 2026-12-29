@@ -1,15 +1,26 @@
-// One save in the game, two documents in storage: what the person owns goes
-// with the account, what stands on the ground stays in that world.
+// One save in the game, two documents in storage. The person's belongings, own
+// house and decorations follow the account; fields, quests and shared things
+// stay in each world.
 import {initialAccountProfile,joinAccountProfile,splitAccountProfile} from '../account-profile-fields.js'
 import {validProfile} from '../profile-state.js'
 export const startMiles=2000
+const house={home:['built','levels','furniture','furnitureRooms','roomFinishes','decor'],top:['yard','looks']}
+function take(from,keys){
+ const out={}
+ for(const k of keys)if(Object.hasOwn(from,k)){out[k]=from[k];delete from[k]}
+ return out
+}
 export function joinSave(docs,seat){
  if(!docs.account.state||!docs.estate.state)return null
- return joinAccountProfile(docs.account.state,docs.estate.state,seat%2)
+ const {house:own,...assets}=docs.account.state,estate=docs.estate.state
+ if(!own?.home||!own.top)return null
+ return joinAccountProfile(assets,{...estate,...own.top,home:{...estate.home,...own.home}},seat%2)
 }
 export function splitSave(state){
  const parts=splitAccountProfile(state,state?.role)
- return parts&&{account:parts.assets,estate:parts.estate}
+ if(!parts)return null
+ const own={home:take(parts.estate.home,house.home),top:take(parts.estate,house.top)}
+ return {account:{...parts.assets,house:own},estate:parts.estate}
 }
 // Clothes and pets come along from the old island. Everything else starts new.
 export function firstAccount(seat,old){

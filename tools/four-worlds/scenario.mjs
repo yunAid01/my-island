@@ -55,13 +55,13 @@ export async function run(gameText){
  }
  assert.equal(rooms.size,4)
 
- // Money follows the person, the house stays in its world, and nothing is paid again.
+ // Money, house and decorations follow the person; fields stay, and nothing is paid again.
  let home=await join('dkrc','jiwon'),mine=await load(home)
- mine.state.home.miles-=500;mine.state.home.wood=9;mine.state.home.built=true;mine.state.spot={zone:'sky',seed:0,x:1,z:2,yaw:0}
+ mine.state.home.miles-=500;mine.state.home.wood=9;mine.state.home.built=true;mine.state.home.levels=[2,0];mine.state.home.decor=[['bench',10,12,1]];mine.state.home.freePlots=[];mine.state.home.cut[3]=77;mine.state.spot={zone:'sky',seed:0,x:1,z:2,yaw:0}
  assert.equal((await save(home,mine)).code,200)
  assert.equal((await save(home,mine)).code,409)
  const away=await join('boksul','jiwon'),there=await load(away)
- assert.equal(there.state.home.miles,1500);assert.equal(there.state.home.wood,9);assert.equal(there.state.home.built,false)
+ assert.equal(there.state.home.miles,1500);assert.equal(there.state.home.wood,9);assert.equal(there.state.home.built,true);assert.deepEqual(there.state.home.levels,[2,0]);assert.deepEqual(there.state.home.decor,[['bench',10,12,1]]);assert.equal(there.state.home.cut[3],0)
  // The first device is told that the account moved, and can no longer save.
  for(const [name,body] of [['profile',{op:'load'}],['world',{op:'renew'}],['garden',{op:'read'}],['hunt',{op:'read'}],['cards',{op:'read'}],['personal-farm',{op:'personal'}]]){
   const r=await call(name,body,{token:home.token})
