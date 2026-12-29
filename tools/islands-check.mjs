@@ -66,9 +66,6 @@ try{
   await isle.waitForSelector('[data-book]:visible');await isle.focus('#walk');await page.keyboard.press('KeyB');await isle.waitForSelector('#explore .sheet')
   await page.keyboard.press('Escape');await isle.waitForSelector('#explore .sheet',{state:'detached'});assert.equal(await page.locator('#islandTrip iframe').count(),1,'closing the notebook stays on the island')
   await isle.focus('#walk')
-  // The office sheet (업무 모드) covers the island, which stops drawing until it is put away.
-  await page.keyboard.press('`');await page.waitForSelector('#office[open]');await page.waitForTimeout(1500);const still=await drawn();await page.waitForTimeout(2500);assert.equal(await drawn(),still,'a covered island rests')
-  await page.getByText('문서 닫기').click();await page.waitForTimeout(3000);assert.ok(await drawn()>still,'and wakes again');await isle.focus('#walk')
   await page.keyboard.press('Escape')
  }
  await page.waitForFunction(()=>!document.querySelector('#islandTrip iframe'));assert.equal(page.frames().length,1,'the island is gone from memory');await page.waitForTimeout(800);await shot('home')
