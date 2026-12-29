@@ -13,7 +13,7 @@ import {waterparkGoal,waterparkLadder,waterparkSlideEnd,waterparkDeck as deck} f
 // it never changes any real user's profile or bypasses the waterpark movement.
 const main=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 assert.ok(main.includes('renderer.setAnimationLoop(frame)'))
-const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},spot(){const a=players[active].root,b=a.getObjectByName('portrait-body'),arms=b.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.81)<.01);return {x:a.position.x,y:a.position.y,z:a.position.z,pitch:b.rotation.x,stroke:arms.map(v=>v.quaternion.toArray()),park:!!scene.getObjectByName('seaside-waterpark')}}};renderer.setAnimationLoop(frame)`
+const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},spot(){const a=players[active].root,b=a.getObjectByName('portrait-body'),arms=b.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.795)<.01);return {x:a.position.x,y:a.position.y,z:a.position.z,pitch:b.rotation.x,stroke:arms.map(v=>v.quaternion.toArray()),park:!!scene.getObjectByName('seaside-waterpark')}}};renderer.setAnimationLoop(frame)`
 const {outputFiles}=await build({stdin:{contents:main.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){

@@ -73,6 +73,13 @@ try{
   await page.locator('#tailorMenu [data-look="125"]').click();await page.locator('#tailorWear').click()
   assert.deepEqual(await saved(),{owned:[0,125,127],wearing:125});assert.equal(await page.locator('body').getAttribute('data-miles'),'1000')
   await page.screenshot({path:local+'/'+label+'-closet.png'})
+  // The LCK rack: nine kits, drawn from the model, tried on.
+  await page.getByRole('button',{name:'닫기',exact:true}).click();await page.locator('#shop').click()
+  await page.getByRole('button',{name:'LCK',exact:true}).click()
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),9)
+  await page.locator('#tailorMenu [data-look="163"] i canvas').waitFor()
+  await page.locator('#tailorMenu [data-look="159"]').click();await page.waitForTimeout(400)
+  await page.screenshot({path:local+'/'+label+'-lck.png'})
   await page.close()
  }
  assert.deepEqual(errors,[])

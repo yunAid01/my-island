@@ -4,6 +4,7 @@ import {box,group,shape} from '../../toys.ts'
 import {clothShell,cord,hoop,lid,panel,panels,plain,rib,type Rows,type Shell,type Spot} from './surface.ts'
 import {skirt} from './skirt.ts'
 import {t1Mark} from './t1-mark.ts'
+import {teamShirt} from './team.ts'
 
 const turn=Math.PI/180,{smoothstep,lerp}=T.MathUtils
 const mirrored=(spots:readonly Spot[],s:number)=>spots.map(([a,y])=>[a*s*turn,y] as Spot)
@@ -14,6 +15,7 @@ const shirtRows:Rows=[[.315,.418],[.34,.432],[.50,.430],[.64,.424],[.74,.398],[.
 const shirtDepth=.775
 export function jersey(p:T.Group,o:DesignerOutfit){
  const s=clothShell(shirtRows,shirtDepth),white=o.id==='kd_t1_white'
+ if(o.team)return teamShirt(p,s,o,o.team)
  if(white){
   // Hip to armpit: a black sweep, a sliver of white, then the red side.
   const rise=(y:number)=>smoothstep(y,.34,.72)
@@ -109,8 +111,8 @@ const closed=(ease:number):Rows=>[[.30,.485+ease],[.42,.42+ease],[.50,.33+ease],
 export function sleeveCut(p:T.Group,o:DesignerOutfit){
  if(o.designer==='jersey'){
   const s=clothShell([[-.27,.475],[-.18,.49],[.0,.515],[.12,.525],...closed(.035)],1,.95),white=o.id==='kd_t1_white'
-  plain(p,s,o.color,10)
-  panel(p,s,o.trim,u=>[48*turn,lerp(-.12,.575,u)],u=>[132*turn,lerp(-.12,.575,u)],16,6,.018)
+  plain(p,s,o.team?.shoulder??o.color,10)
+  if(!o.team)panel(p,s,o.trim,u=>[48*turn,lerp(-.12,.575,u)],u=>[132*turn,lerp(-.12,.575,u)],16,6,.018)
   const hem=clothShell(white?[[-.285,.465],[-.28,.495],[-.24,.50],[-.23,.475]]:[[-.29,.465],[-.28,.505],[-.16,.515],[-.145,.485]],1,.95)
   plain(p,hem,white?o.color:o.trim,4)
   return

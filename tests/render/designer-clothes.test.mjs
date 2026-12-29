@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,Vector3,Quaternion} from 'three'
 import {clothes,wardrobe,chooseHat,changeClothes,validWardrobe} from '../../src/world/player-clothes.ts'
 import {designerClothes,laterDesigner} from '../../src/world/designer-clothes.ts'
+import {lckClothes} from '../../src/world/lck-clothes.ts'
 import {settlement} from '../../src/world/settlement.ts'
 import {validProfile} from '../../server/profile-state.js'
 import {lemonLap} from '../../src/render/player-clothes/designer/second-drop.ts'
@@ -15,15 +16,15 @@ import {dressPlayer,outfitSample,outfitOnStand} from '../../src/render/player-cl
 import {rackItems,rackNames} from '../../src/render/tailor-parts.ts'
 import {outfit} from '../../src/render/outfit.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
-const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154],kits=[125,126,128,154]
+const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154],lck=lckClothes.map((_,i)=>155+i),kits=[125,126,128,154,...lck]
 test('designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180]])
+ assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),[...laterDesigner,...lckClothes]);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180]])
  assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit','kd_t1_white','kd_t1_black','kd_lemon','kd_track','kd_wave'])
  assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340,180,180,340,280,260])
- assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop])
+ assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop]);assert.equal(rackNames[8],'LCK');assert.deepEqual(rackItems(8),lck)
  const original={owned:[0,1,17,118],wearing:118,hat:17},closet=wardrobe(original),other=wardrobe(original),home=settlement(null)
  assert.deepEqual(closet,original);home.miles=1000
- for(const i of [...ids,...drop]){
+ for(const i of [...ids,...drop,...lck]){
   const price=clothes[i].miles
   home.miles=price-1;const before=structuredClone(closet);assert.equal(changeClothes(home,closet,i),false);assert.deepEqual(closet,before)
   home.miles=price;assert(changeClothes(home,closet,i));assert.equal(home.miles,0)
@@ -109,7 +110,7 @@ test('second drop: own sleeves follow standing, seated and snacking arms; the kn
  const own=()=>root.getObjectsByProperty('name','designer-trousers').filter(m=>{for(let o=m;o;o=o.parent)if(!o.visible)return false;return true})
  const legs=()=>root.getObjectsByProperty('name','stride-thigh').map(m=>m.material)
  a.animate(1,0,false);const pants=legs()
- for(const i of drop){
+ for(const i of [...drop,...lck]){
   dressPlayer(root,i);a.animate(1,0,false);assert.equal(shown().length,2)
   if(i===127){
    assert.ok(legs().every((m,j)=>m!==pants[j]&&m.color.getHex()===0xffe4bd))
@@ -140,7 +141,7 @@ test('second drop: own sleeves follow standing, seated and snacking arms; the kn
  dressPlayer(root,0);a.animate(1,0,false);assert.equal(shown().length,0);assert.equal(own().length,0);assert.deepEqual(legs(),pants)
 })
 test('second drop: finite, light cuts inside the coat envelope',()=>{
- for(const i of drop){
+ for(const i of [...drop,...lck]){
   const sample=outfitSample(i),g=sample.pieces[1].geometry;g.computeBoundingBox()
   for(const name of ['position','normal','color'])assert(g.getAttribute(name).array.every(Number.isFinite),name)
   assert(g.index.count/3<10000,String(g.index.count/3));assert(g.boundingBox.min.y>.06&&g.boundingBox.max.y<1)

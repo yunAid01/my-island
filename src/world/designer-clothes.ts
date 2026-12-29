@@ -1,6 +1,7 @@
 import type {Outfit} from './player-clothes.ts'
+import type {Team} from './lck-clothes.ts'
 export type DesignerCut='runner'|'peach'|'sky'|'flower'|'formal'|'jersey'|'lemon'|'track'|'wave'
-export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true}
+export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true,team?:Team}
 // ownPants keeps the wearer's trousers; pictured cards show supplied product art.
 const outfit=(id:string,name:string,designer:DesignerCut,color:number,trim:number,lower:number,sleeve:number,accent:number,miles:number,note:string):DesignerOutfit=>
  ({id,name,designer,color,trim,lower,sleeve,accent,miles,note,wood:0,stock:[0,0,0,0]})
