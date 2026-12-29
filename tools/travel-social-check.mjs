@@ -91,8 +91,7 @@ async function chat(p,other,s,where,mobile=false){
  await p.locator('#chatPanel[open]').waitFor()
  await p.locator('#chatPanel input').fill(s)
  await p.locator('#chatPanel button[type=submit]').click()
- // With the log closed, a friend's words show in the preview by the chat button, not over the head.
- await other.locator('#chatNotice').filter({hasText:s}).waitFor({state:'visible',timeout:20000})
+ await other.locator('#chatNotice').filter({hasText:s}).waitFor({state:'visible',timeout:20000}) // a closed log previews it by the chat button
  await other.locator(where).click()
  await other.locator('#chatPanel li span').filter({hasText:s}).waitFor({timeout:20000})
  await p.locator('#chatPanel em').filter({hasText:'전달됨'}).waitFor({timeout:15000})
