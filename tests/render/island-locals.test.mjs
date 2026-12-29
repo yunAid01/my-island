@@ -30,5 +30,7 @@ test('they stand on open ground, stroll near home, make room and turn to whoever
  const away=Math.sign(a.at.x-b.at.x)||1;Object.assign(me,{x:a.at.x+away*2,z:a.at.z});assert.equal(people.step(.05,200,me,false),a)
  people.talk(a);for(let i=0;i<60;i++)people.step(.05,200+i*.05,me,true)
  assert.ok(Math.sin(a.yaw)*away>.99,'faces the player');assert.ok(a.body.last.speaking)
+ // Strolls are random: the other one may have stopped close by and would push back.
+ b.at.x=a.at.x-5
  const at={x:a.at.x+.2,y:.5,z:a.at.z};people.beside(at);assert.ok(Math.hypot(at.x-a.at.x,at.z-a.at.z)>.9)
 })

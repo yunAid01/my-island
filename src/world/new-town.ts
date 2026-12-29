@@ -1,3 +1,4 @@
+import {mileageShopApron} from './mileage-shop.ts'
 import type {Settlement} from './settlement.ts'
 import {districtLane,exchangeSite,petSite,mineSite,mineShopSite} from './harbor-district.ts'
 import {squareBlocked,squareReserved} from './farming/produce-market.ts'
@@ -8,6 +9,7 @@ import {stationReserved,westStationLayout} from './city.ts'
 import {hillHamletMode,hillHamletConflicts} from './residents/club/hill-hamlet.ts'
 import {westStationConflicts} from './homestead/west-station.ts'
 import {quayReserved} from './harbor-town/quay.ts'
+import {capeHallsBlocked,capeHallsReserved} from './harbor-town/cape-halls.ts'
 import {wideBlocked,wideReserved} from './homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
 import {walkingGround} from './journey.ts'
@@ -18,7 +20,7 @@ import {tailorReserved} from './tailor-shop.ts'
 import {bottaReserved} from './residents/botta/botta-village.ts'
 import {officeBlocked,officeReserved} from './build/office.ts'
 
-// The exchange faces the Sunset road. The mine and tool shop stand below the falls.
+// The exchange stands behind the plaza. The mine and tool shop stand below the falls.
 // w and d are half sizes of the solid footprint; everyone enters from the south.
 export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'|'garden'|'insectarium'
 export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
@@ -28,16 +30,16 @@ export const town:Record<TownKey,Site>={
  mineshop:{...mineShopSite,w:2.25,d:1.8,name:'곡괭이 상회',enter:'곡괭이 상회 들어가기'},
  mine:{...mineSite,name:'반짝이 광산',enter:'광산 들어가기'},
  aquarium:{x:24,z:106.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'},
- // Behind the plaza, one on each side of the campfire.
- garden:{x:-16,z:-30.3,w:9.5,d:5.9,name:'꾸익 식물원',enter:'식물원 들어가기'},
- insectarium:{x:16,z:-30.3,w:9,d:5.9,name:'꾸익 곤충원',enter:'곤충원 들어가기'}
+ // On the arm east of the harbour, behind the road along its shore.
+ garden:{x:88.6,z:115,w:7.6,d:4.72,name:'꾸익 식물원',enter:'식물원 들어가기'},
+ insectarium:{x:81.8,z:137,w:7.2,d:4.72,name:'꾸익 곤충원',enter:'곤충원 들어가기'}
 }
 export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
 export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
-export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||officeBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
+export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||capeHallsBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||officeBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
 export function townReserved(x:number,z:number,margin=0){
- return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||officeReserved(x,z,margin)||townKeys.some(k=>{
+ return quayReserved(x,z,margin)||capeHallsReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||officeReserved(x,z,margin)||townKeys.some(k=>{
   const s=town[k],front=z-s.z
   // Leave the existing forage patch beside the mine's narrow approach intact.
   const width=k==='mine'&&front>s.d+.55+margin?2.2:s.w+.5
@@ -50,7 +52,7 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||mileageShopApron(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
 // The straits round the four homes run where there used to be land.
 const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
