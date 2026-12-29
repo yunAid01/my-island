@@ -12,9 +12,8 @@ export async function fourRpc(name,body,request=fetch){
  return reply.json()
 }
 export function documentId(member,name){
- if(name==='account')return 'a/'+member.account
- if(name==='estate')return 'e/'+member.world+'/'+member.account
- const peer=/^estate:([a-z]{1,24})$/.exec(name)
+ if(name==='save')return 'e/'+member.world+'/'+member.account
+ const peer=/^save:([a-z]{1,24})$/.exec(name)
  if(peer)return 'e/'+member.world+'/'+peer[1]
  if(!/^[a-z0-9-]{1,24}$/.test(name))throw Error('Unknown document')
  return 'w/'+member.world+'/'+name
@@ -28,7 +27,7 @@ async function exchange(key,member,reads,writes,rpc){
 }
 export const sessionAlive=(key,member,rpc=fourRpc)=>exchange(key,member,[],[],rpc)
 const pause=attempt=>new Promise(done=>setTimeout(done,15+Math.random()*45*(attempt+1)))
-// `path` reads one part of a document, e.g. {name:'estate:jinju',path:['home','freePlots']}.
+// `path` reads one part of a document, e.g. {name:'save:jinju',path:['home','freePlots']}.
 export async function transact(key,member,{read=[],peek=[]},apply,rpc=fourRpc){
  const wanted=[...read.map(r=>typeof r==='string'?{name:r}:r),...peek.map(name=>({name,peek:true}))]
  const reads=wanted.map(({name,...rest})=>({id:documentId(member,name),...rest}))

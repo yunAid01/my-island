@@ -5,7 +5,6 @@ import {giftOps,villageGifts} from '../village-gifts.js'
 import {validFreePlots} from '../../src/world/farming/free-farm-save.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
 import {transact,sessionAlive,fourRpc} from './store.js'
-import {joinSave,splitSave} from './save.js'
 
 // A shared part of the world, kept in its own document so that a letter and a
 // harvest in the same second never compete.
@@ -15,17 +14,14 @@ export const worldPart=(key,member,name,empty,apply,rpc=fourRpc)=>transact(key,m
 },rpc)
 const reply=(code,data)=>({code,data})
 export async function fourProfile(key,member,body,rpc=fourRpc){
- if(body.op==='load'&&Object.keys(body).length===1)return transact(key,member,{read:['account','estate']},docs=>{
-  const state=joinSave(docs,member.role)
-  if(!state)throw Error('Unreadable save')
-  return {result:reply(200,{revision:docs.account.revision,state})}
+ if(body.op==='load'&&Object.keys(body).length===1)return transact(key,member,{read:['save']},({save:{revision,state}})=>{
+  if(!validProfile(state,member.role%2))throw Error('Unreadable save')
+  return {result:reply(200,{revision,state})}
  },rpc)
  if(body.op==='save'){
   if(!Number.isSafeInteger(body.revision)||body.revision<1||!validProfile(body.state,member.role%2)||Object.hasOwn(body.state,'post'))return reply(400)
-  const parts=splitSave(body.state)
-  if(!parts)return reply(400)
-  return transact(key,member,{peek:['account','estate']},docs=>docs.account.revision!==body.revision?{result:reply(409)}:
-   {write:parts,result:reply(200,{revision:body.revision+1})},rpc)
+  return transact(key,member,{peek:['save']},docs=>docs.save.revision!==body.revision?{result:reply(409)}:
+   {write:{save:body.state},result:reply(200,{revision:body.revision+1})},rpc)
  }
  if(giftOps.includes(body.op))return villageGifts(key,member.role,body,member,(k,_slot,apply)=>worldPart(k,member,'gifts',{},apply,rpc))
  if(typeof body.op==='string'&&body.op.startsWith('village'))
@@ -34,9 +30,9 @@ export async function fourProfile(key,member,body,rpc=fourRpc){
 }
 export async function fourFields(key,member,rpc=fourRpc){
  const people=fourWorlds[member.world].members
- const fields=await transact(key,member,{read:people.map(id=>({name:'estate:'+id,path:['home','freePlots']}))},docs=>({
+ const fields=await transact(key,member,{read:people.map(id=>({name:'save:'+id,path:['home','freePlots']}))},docs=>({
   result:people.map((id,seat)=>{
-   const plots=docs['estate:'+id].state??[]
+   const plots=docs['save:'+id].state??[]
    if(!validFreePlots(plots))throw Error('Invalid personal field')
    return {seat,plots}
   })}),rpc)

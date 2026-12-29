@@ -40,7 +40,7 @@ export async function run(gameText){
  assert.equal((await enter('boksul','jinju')).code,401)
  assert.equal((await enter('dkrc','hyerin')).code,401)
 
- // Everybody in every world, with one-time miles, old clothes and no old money.
+ // Everybody starts new in every world: 2,000 miles, and no old clothes, pets or money.
  const rooms=new Set()
  for(const [world,{members}] of Object.entries(fourWorlds)){
   const seats=await Promise.all(members.map(m=>join(world,m)))
@@ -48,22 +48,26 @@ export async function run(gameText){
   for(const [i,m] of members.entries()){
    const p=await load(seats[i])
    assert.equal(p.state.home.miles,2000,m);assert.equal(p.state.post,undefined)
-   if(m==='jiwon'){assert.deepEqual(p.state.wardrobe.owned,[0,5,9]);assert.equal(p.state.boksul,'pajamas');assert.deepEqual(p.state.petOutfits,{tiger:'star'})}
-   if(m==='hyerin')assert.deepEqual(p.state.wardrobe.owned,[0,13])
-   if(m==='kyungmin')assert.equal(p.state.wardrobe,undefined)
+   for(const k of ['wardrobe','petOutfits','boksul'])assert.equal(p.state[k],undefined,world+' '+m+' '+k)
+   assert.equal(p.revision,1)
   }
  }
  assert.equal(rooms.size,4)
 
- // Money, house, islet, tools and quests follow the person. Bag, fields and the
- // main island's decorations stay, and nothing is paid again.
+ // Nothing follows the person: whatever happens in one world, the other is
+ // exactly as it was, also with things standing on the very same spot.
+ const before=await join('boksul','jiwon'),untouched=await load(before)
  let home=await join('dkrc','jiwon'),mine=await load(home)
  mine.state.home.miles-=500;mine.state.home.wood=9;mine.state.home.built=true;mine.state.home.levels=[2,0];mine.state.home.can=true;mine.state.home.decor=[['bench',10,12,1],['light',-140,110,0],['fir']];mine.state.home.forage={flower:4,mushroom:0,timber:Array(8).fill(0),picked:{}};
  mine.state.quests=[{from:1,accepted:1,kind:5,topic:2,base:3,done:false}];mine.state.home.cut[3]=77;mine.state.spot={zone:'sky',seed:0,x:1,z:2,yaw:0}
+ mine.state.wardrobe={owned:[0,5],wearing:5};mine.state.petOutfits={tiger:'star'};mine.state.boksul='pajamas';mine.state.tool='sword'
+ const kept=structuredClone(mine.state)
  assert.equal((await save(home,mine)).code,200)
  assert.equal((await save(home,mine)).code,409)
  const away=await join('boksul','jiwon'),there=await load(away)
- assert.equal(there.state.home.miles,1500);assert.equal(there.state.home.wood,0);assert.equal(there.state.home.can,true);assert.equal(there.state.home.built,true);assert.deepEqual(there.state.home.levels,[2,0]);assert.deepEqual(there.state.home.decor,[['light',-140,110,0],['fir']]);assert.equal(there.state.quests[0].from,1);assert.equal(there.state.home.forage,undefined);assert.equal(there.state.home.cut[3],0)
+ assert.deepEqual(there,untouched)
+ there.state.home.miles=7;there.state.home.decor=[['fishtub',10,12,0]]
+ assert.equal((await save(away,there)).code,200)
  // The first device is told that the account moved, and can no longer save.
  for(const [name,body] of [['profile',{op:'load'}],['world',{op:'renew'}],['garden',{op:'read'}],['hunt',{op:'read'}],['cards',{op:'read'}],['personal-farm',{op:'personal'}]]){
   const r=await call(name,body,{token:home.token})
@@ -73,7 +77,7 @@ export async function run(gameText){
  assert.equal((await call('world',{op:'renew'},{token:away.token})).code,200)
  assert.equal((await call('profile',{op:'load'},{token:away.token.replace('.boksul.','.dkrc.')})).code,401)
  home=await join('dkrc','jiwon');mine=await load(home)
- assert.equal(mine.state.home.miles,1500);assert.equal(mine.state.home.built,true);assert.equal(mine.state.home.wood,9);assert.equal(mine.state.home.decor.length,3);assert.equal(mine.state.quests[0].base,3);assert.equal(mine.state.spot.zone,'sky')
+ assert.deepEqual(mine.state,kept);assert.equal(mine.revision,2)
 
  // Farm: five people at the shared field, one harvest each at most per crop.
  const five=[home,...await Promise.all(fourWorlds.dkrc.members.slice(1).map(m=>join('dkrc',m)))]
