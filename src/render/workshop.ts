@@ -582,5 +582,8 @@ export function workshop(ctx:Host){
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||mileageShopBlocked(x,z)||railBlocks(s.meadow,x,z)
- return {markets,decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
+ // The sheet names a bed; walking there, checks and rewards stay with the workshop.
+ const desk={ready:()=>ctx.onHome()&&ctx.freeVisible(),state:()=>s,now:farmTime,bed:(type:Task,i:number,crop=seed)=>{if(type!=='restore'){seed=crop;act({type,i,crop})}},
+  grass:(type:Task,i:number,crop=seed)=>{cell=i;seed=crop;care(type)},free:(type:Task,p:Point,crop=seed)=>{seed=crop;careFree(type,p)}}
+ return {desk,markets,decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
 }

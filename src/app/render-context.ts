@@ -30,7 +30,11 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
   return light.sun.shadow.getFrustum()
  })
  const beat=shadowBeat(),sight=walkerWindow(),crowd=crowdBatch(renderer,scene)
+ const render=renderer.render;let resting=false
+ // Rooms and rides draw with this renderer too, so all of them stop at once.
+ function still(on:boolean){resting=on;renderer.render=on?()=>{}:render}
  function drawWorld(view:T.Camera){
+  if(resting)return
   if(beat(performance.now(),light.sun.target.position))light.sun.shadow.needsUpdate=true
   sight.begin(view)
   try{packScenery(view,()=>crowd(view,renderer.shadowMap.enabled?light.sun.shadow.getFrustum():undefined,()=>renderer.render(scene,view)))}finally{sight.end()}
@@ -38,5 +42,5 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
  const light=daylight(scene,width<700?1024:2048)
  light.sun.shadow.autoUpdate=false
  const aim=drawSavings(renderer,light.sun.shadow,light.sun,sight.paint)
- return {renderer,software,scene,camera,light,drawWorld}
+ return {renderer,software,scene,camera,light,drawWorld,still}
 }

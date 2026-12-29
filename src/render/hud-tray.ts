@@ -3,7 +3,7 @@
 import {sprout} from './kkutendo.ts'
 import {uiFeel} from './ui-feel.ts'
 
-export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','play','wave','fish','zoom','crew','switch','graphicsQuality','scenicHud','leave'] as const
+export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','play','wave','fish','zoom','crew','switch','graphicsQuality','scenicHud','deskMode','leave'] as const
 const key='kkuik.menu.pinned'
 export function pinnedMenu(read:()=>string|null){
  try{return read()==='1'}catch{return false}
@@ -53,7 +53,7 @@ export function hudTray(){
   mark();open(pinned)
  }
  tray.addEventListener('click',e=>{
-  if(pinned||!(e.target instanceof Element)||!e.target.closest('button.stamp'))return
+  if(pinned||!(e.target instanceof Element)||!e.target.closest('button.stamp,#deskMode'))return
   open(false)
   const panel=document.querySelector('dialog[open]')
   const restore=()=>{if(!shown()&&!document.querySelector('dialog[open]'))more.focus({preventScroll:true})}

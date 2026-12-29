@@ -1,13 +1,16 @@
-let context:AudioContext|undefined,muted=false
-export const roomMuted=()=>muted
+let context:AudioContext|undefined,muted=false,hushed=false
+export const roomMuted=()=>muted||hushed
+const sleep=()=>{if(context?.state==='running')void context.suspend().catch(()=>{})}
+/** Silence for a while without touching the player's own choice. */
+export function hushRooms(on:boolean){hushed=on;if(on)sleep()}
 export function muteRoom(){
  muted=!muted
- if(muted&&context?.state==='running')void context.suspend().catch(()=>{})
+ if(muted)sleep()
  return muted
 }
 
 export function effectContext(){
- if(muted||typeof AudioContext==='undefined')return
+ if(roomMuted()||typeof AudioContext==='undefined')return
  try{
   const ctx=context??=new AudioContext()
   if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
