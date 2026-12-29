@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Vector3} from 'three'
-import {ground,landing,rise,span} from '../../src/world/journey.ts'
+import {ground,landing,rise,span,walkingGround} from '../../src/world/journey.ts'
 import {route} from '../../src/world/footpath.ts'
 import {settle} from '../../src/world/community.ts'
 import {retreatReserved,retreatSites,retreatBlocked} from '../../src/world/retreat-sites.ts'
@@ -15,7 +15,9 @@ test('eight touring groves have distinct, rooted trees, a clear stance and a rou
  for(const id of Object.keys(woodKinds))for(const seed of [0,42,99]){
   const trees=islandTrees(id,seed),sites=retreatSites(id,seed),monument=skylineSite(id,seed)
   const homes=settle(id,seed).residents
-  const ok=(x,z)=>ground(id,seed,x,z)!==null&&!retreatBlocked(sites,x,z)&&!skylineBlocked(monument,x,z)&&
+  // Trees of the outer land follow the first ones and stand on the newer ground.
+  const land=(x,z)=>ground(id,seed,x,z)??walkingGround(id,seed,x,z)
+  const ok=(x,z)=>land(x,z)!==null&&!retreatBlocked(sites,x,z)&&!skylineBlocked(monument,x,z)&&
    !treeBlocked(trees,x,z)&&!homes.some(h=>Math.abs(h.x-x)<1.67&&Math.abs(h.z-1.45-z)<1.42)
   const start=landing(id,seed)[0]
   assert.deepEqual(new Set(trees.map(p=>p.kind)),new Set(woodKinds[id]))
@@ -24,7 +26,7 @@ test('eight touring groves have distinct, rooted trees, a clear stance and a rou
   const target=trees.reduce((a,b)=>distance(a)<distance(b)?a:b)
   assert.ok(route(start,{x:target.x,z:target.z+axeReach},ok).length,id+' '+seed)
   for(const {x,y,z} of trees){
-   assert.equal(y,ground(id,seed,x,z))
+   assert.equal(y,land(x,z))
    assert.ok(!retreatReserved(sites,x,z)&&!skylineReserved(monument,x,z))
    assert.ok(treeBlocked(trees,x,z))
    assert.ok(ok(x,z+axeReach))

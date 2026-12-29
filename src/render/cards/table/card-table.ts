@@ -2,13 +2,16 @@ import * as T from 'three'
 import {previewRenderer} from '../../preview-stage.ts'
 import {placeTags} from './name-tags.ts'
 import {cardAtlas,type Deck} from '../art/card-atlas.ts'
-import {cardGeometry,halo,haloShape,shaded,thick} from './card-mesh.ts'
+import {cardGeometry,crownShape,halo,haloShape,shaded,thick} from './card-mesh.ts'
 import {chipGeometry,chipMaterial,chipThick} from './gem-chip.ts'
 import {cardSize,heldFan,loose,roomFor,type Room,type Spot} from './card-layout.ts'
 import {riffle,wave} from './riffle.ts'
 import {mostTurn,seatPlace,turnTo} from './seat-places.ts'
 import {tableCss} from './table-css.ts'
 import {tableGaze} from './table-gaze.ts'
+import {current,launch,pose,same,type Body,type Pose} from './table-body.ts'
+import {script} from './table-acts.ts'
+import {turnLight} from './turn-light.ts'
 import {slapSound} from './card-sound.ts'
 import {cardParlor} from './card-parlor.ts'
 import {sitter,sitterKey,type Clothes,type SeatedModel,type Sitter} from './card-seats.ts'
@@ -21,24 +24,27 @@ type Act={label:string,pick?:()=>void,mark?:Record<string,string>,pressed?:boole
 export type TableCard=Partial<Act>&{key:string,deck:Deck,face?:string,
  at:{hand:true}|{seat:number,slot:number,of:number}|Spot,glow?:boolean,
  // Not playable right now, so it steps back beside the ones that are.
- dim?:boolean,toss?:()=>void,badge?:string}
-export type TableSeat={who:Sitter,name:string,note:string,active:boolean,clothes?:Clothes,lift?:number[],mix?:number,offer?:boolean,empty?:boolean}
-export type TableStack={key:string,deck:Deck,count:number,x:number,z:number,size?:number,glow?:boolean}&Partial<Act>
+ dim?:boolean,
+ // The one card of a pile that counts: outlined in red.
+ top?:boolean,toss?:()=>void,badge?:string}
+export type TableSeat={who:Sitter,name:string,note:string,active:boolean,clothes?:Clothes,lift?:number[],mix?:number,offer?:boolean,empty?:boolean,
+ // What this friend just did, and whether everyone waits for them now.
+ say?:string,thinks?:boolean}
+export type TableStack={key:string,deck:Deck,face?:string,count:number,x:number,z:number,size?:number,glow?:boolean}&Partial<Act>
 export type TableGem={key:string,color:number,x:number,z:number,y?:number,tall?:number,lines?:number,size?:number,badge?:string}&Partial<Act>
 export type TableModel={game:string,seats:TableSeat[],cards:TableCard[],stacks?:TableStack[],gems?:TableGem[],
  // A smaller hand where the cloth in front of me is busy.
  low?:boolean,
  // Cards that appear out of nowhere come from here: a seat's fan or a stack.
  from?:{seat:number}|{stack:string}|{hand:true},
+ // Who made the move that led here (-1 is me). A new id is acted out once.
+ did?:{seat:number,id:string},mine?:boolean,
  // The chair changed hands: whatever is new was already lying there.
  snap?:boolean,
  // Lean over the table when what matters lies flat on it.
  over?:boolean}
 export type HandLook={order:string[],lift:number[],mix:number}
 
-type Pose={p:T.Vector3,q:T.Quaternion,s:number}
-type Body={mesh:T.Object3D,from:Pose,to:Pose,start:number,time:number,hop:number,held:boolean,slap?:boolean}
-const pose=():Pose=>({p:new T.Vector3(),q:new T.Quaternion(),s:1})
 const flat=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),flip=new T.Quaternion().setFromEuler(new T.Euler(0,Math.PI,0))
 const up=new T.Vector3(0,1,0)
 export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}){
@@ -46,15 +52,14 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
  box.innerHTML='<style>'+tableCss+'</style><canvas aria-hidden="true"></canvas><div class="ct-names" aria-hidden="true"></div><div class="ct-keys"></div>'
  host.prepend(box)
  const canvas=box.querySelector('canvas')!,paint=canvas.getContext('2d')!,keys=box.querySelector<HTMLElement>('.ct-keys')!,names=box.querySelector<HTMLElement>('.ct-names')!
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,30),parlor=cardParlor(scene)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,30),parlor=cardParlor(scene),glow=turnLight(scene)
  const eyeSpace=new T.Matrix4(),eyeTurn=new T.Quaternion(),bodies=new Map<string,Body>(),buttons=new Map<string,HTMLButtonElement>()
  const seated=new Map<string,SeatedModel>(),shown=new Map<string,{model:SeatedModel,at:T.Vector3,yaw:number,reach:number,seat:TableSeat,tag:HTMLElement}>()
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  let model:TableModel|undefined,room:Room={half:0},order:string[]=[],mix=0,hover='',drag:{key:string,x:number,y:number,moved:boolean,wx:number,wy:number}|undefined
- let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0,jolt=0
+ let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0,jolt=0,acted='',settles=0
  const clock=()=>performance.now()/1000
  const gaze=tableGaze(box,()=>{dirty=true},calm)
- const ease=(t:number)=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2
 
  function measure(){
   const w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight)
@@ -112,21 +117,8 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   if('slot'in c.at){const seat=model!.seats[c.at.seat]!;return seatPose(c.at.seat,c.at.slot,c.at.of,!!seat.lift?.includes(c.at.slot),!!seat.offer,wave(model!.cards,hover,c.at))}
   return tablePose(c.at)
  }
- function current(b:Body,now:number,out:Pose){
-  const t=b.time?Math.min(1,Math.max(0,(now-b.start)/b.time)):1,e=ease(t)
-  out.p.lerpVectors(b.from.p,b.to.p,e);out.p.y+=b.hop*4*t*(1-t)
-  out.q.slerpQuaternions(b.from.q,b.to.q,e);out.s=b.from.s+(b.to.s-b.from.s)*e
-  return t
- }
- function send(b:Body,to:Pose,now:number,quick=false,delay=0){
-  if(b.to.p.distanceToSquared(to.p)<1e-8&&Math.abs(b.to.q.dot(to.q))>.99999&&Math.abs(b.to.s-to.s)<1e-5)return
-  const here=current(b,now,pose()) ;void here
-  const from=pose();current(b,now,from);b.from=from;b.to=to
-  const far=from.p.distanceTo(to.p)
-  // Flight time follows the height a card is tossed to, as gravity would have it.
-  b.hop=quick||far<.35?0:Math.min(.55,.1+far*.11);b.start=now+delay
-  b.time=calm?0:quick?.16:far<.35?.22:Math.min(.8,Math.max(.34,2*Math.sqrt(2*b.hop/9.8)+far*.045))
-  dirty=true
+ function send(b:Body,to:Pose,now:number,quick=false,delay=0,laid?:number){
+  if(launch(b,to,now,{quick,delay,calm,...(laid?{laid}:{})}))dirty=true
  }
  function entry(from:TableModel['from']):Pose{
   if(from&&'seat'in from&&shown.has(String(from.seat)))return seatPose(from.seat,0,1,true,false)
@@ -139,38 +131,41 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   const bank=model!.gems!.find(o=>o.key.startsWith('bank')&&o.color===g.color);if(model!.snap||!bank||bank===g)return at
   const from=pose();from.p.set(bank.x,.2,bank.z);from.q.copy(at.q);from.s=at.s;return from
  }
- function light(mesh:T.Object3D,on:boolean,side=1){
+ function light(mesh:T.Object3D,on:boolean,side=1,shape=haloShape){
   let ring=mesh.children[0]
   if(on&&!ring){ring=new T.Mesh(haloShape,halo);ring.position.z=side*thick*.7;mesh.add(ring)}
-  if(ring)ring.visible=on
+  if(ring){ring.visible=on;(ring as T.Mesh).geometry=shape}
  }
  function place(){
   if(!model)return
-  const now=clock();let delay=0
+  const now=clock(),did=model.did&&model.did.id!==acted?model.did:undefined,play=script(model,bodies,did?.seat,calm);let delay=play.wait
+  if(did){acted=did.id;settles=now+play.end}
   const alive=new Set<string>()
   const add=(key:string,make:()=>T.Object3D,to:Pose,held:boolean,quick:boolean,start?:Pose)=>{
-   alive.add(key);let b=bodies.get(key)
+   alive.add(key);let b=bodies.get(key);const step=play.steps.get(key.slice(2)),stop=step?.via&&{...step.via,p:step.via.p.clone().setY(step.via.p.y+.02)},goes=stop??to
    if(!b){
-    const from=start??(model!.snap?to:entry(model!.from));b={mesh:make(),from,to:from,start:now,time:0,hop:0,held}
-    scene.add(b.mesh);bodies.set(key,b);send(b,to,now,false,calm?0:delay);delay+=.045
+    const from=start??(model!.snap?to:entry(step?.pack?undefined:model!.from));b={mesh:make(),from,to:from,start:now,time:0,hop:0,held}
+    scene.add(b.mesh);bodies.set(key,b);send(b,goes,now,false,calm?0:step?.wait??delay,step?.laid);b.slap=!!step?.laid;if(!step)delay+=.045
    }else{
     // From my fingers straight down onto the cloth.
-    b.slap=b.held&&!held&&to.p.y<.4
-    send(b,to,now,quick);if(b.slap&&b.time)b.time=Math.min(b.time,.3)
+    const down=b.held&&!held&&to.p.y<.4
+    if(down)b.slap=true
+    send(b,goes,now,quick,b.time?0:step?.wait??0,step?.laid)
    }
+   if(stop&&!same(b.to,to)&&!b.next)b.next={to,at:now+play.end-.3}
    b.held=held;return b
   }
   for(const c of model.cards){
    const held='hand'in c.at
    const b=add('c/'+c.key,()=>{const m=new T.Mesh(cardGeometry(c.deck,c.face),cardAtlas(c.deck).material);void cardAtlas(c.deck).ready.then(()=>{dirty=true});m.receiveShadow=true;return m},goal(c),held,(held&&bodies.get('c/'+c.key)?.held===true)||hover===c.key)
    const mesh=b.mesh as T.Mesh;mesh.geometry=cardGeometry(c.deck,c.face);mesh.material=c.dim?shaded(c.deck):cardAtlas(c.deck).material;mesh.castShadow=!held
-   light(mesh,!!c.glow)
+   light(mesh,!!c.glow||!!c.top,1,c.top?crownShape:haloShape)
   }
   for(const s of model.stacks??[]){
    if(!s.count){continue}
-   const at=tablePose({x:s.x,z:s.z,size:s.size??1}),b=add('s/'+s.key,()=>{const m=new T.Mesh(cardGeometry(s.deck),cardAtlas(s.deck).material);m.castShadow=m.receiveShadow=true;return m},at,false,true,at)
+   const at=tablePose({x:s.x,z:s.z,size:s.size??1,up:!!s.face}),b=add('s/'+s.key,()=>{const m=new T.Mesh(cardGeometry(s.deck,s.face),cardAtlas(s.deck).material);m.castShadow=m.receiveShadow=true;return m},at,false,true,at)
    // A stack is one thick card: its height tells how many are left.
-   b.mesh.userData.tall=Math.max(1,s.count*.62);light(b.mesh,!!s.glow,-1)
+   b.mesh.userData.tall=Math.max(1,s.count*.62);light(b.mesh,!!s.glow,s.face?1:-1)
   }
   for(const g of model.gems??[]){
    const size=g.size??.1,at=pose();at.p.set(g.x+loose(g.key,size*.05),.024+chipThick*size/2+(g.y??0),g.z+loose('z'+g.key,size*.05));at.q.setFromAxisAngle(up,loose(g.key,1.5));at.s=size
@@ -278,9 +273,10 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    used.add(id)
    const {x,z,yaw,scale}=places[i]!,at=new T.Vector3(x,0,z)
    m.root.position.copy(at);m.root.rotation.y=yaw;m.root.scale.setScalar(scale);if(s.clothes)m.dress(s.clothes)
-   const tag=document.createElement('div');tag.className='ct-name'+(s.active?' current':'');tag.textContent=s.name;const small=document.createElement('small');small.textContent=s.note;tag.append(small);names.append(tag)
+   const tag=document.createElement('div');tag.className='ct-name'+(s.active?' current':'')+(s.thinks?' thinks':'');tag.textContent=s.name;const small=document.createElement('small');small.textContent=s.note;tag.append(small);if(s.say){const said=document.createElement('em');said.textContent=s.say;tag.append(said)}names.append(tag)
    shown.set(String(i),{model:m,at,yaw,reach:shown.get(String(i))?.reach??0,seat:s,tag})
   }
+  const on=model.seats.findIndex(s=>s.active);glow.aim(on>=0?places[on]:model.mine?{x:0,z:1}:undefined,room.half)
   const eye=camera.position,offered=model.seats.findIndex(s=>s.offer),turn=offered<0?0:turnTo(places[offered]!,eye)
   gaze.limits(mostTurn(places,eye),Math.abs(turn)>.42?turn*(room.half>2?.5:.62):0);tags()
   for(let i=n;shown.delete(String(i));i++);
@@ -301,8 +297,9 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    const t=current(b,now,here);b.mesh.position.copy(here.p);b.mesh.quaternion.copy(here.q);b.mesh.scale.setScalar(here.s)
    if(b.held)b.mesh.scale.z=here.s*.25
    if(b.mesh.userData.tall){b.mesh.scale.z=here.s*b.mesh.userData.tall;b.mesh.position.y+=thick*here.s*b.mesh.userData.tall/2}
-   if(t>=1&&b.time){b.time=0;if(b.slap){b.slap=false;jolt=calm?0:now;slapSound()}}
+   if(t>=1&&b.time){b.time=0;if(b.slap){b.slap=false;jolt=calm?0:now;slapSound()}const n=b.next;if(n){b.next=undefined;send(b,n.to,now,false,n.at-now)}}
   }
+  if(glow.step(Math.min(.1,Math.max(0,now-last)),now,calm))moving=true
   // Breathing friends need fewer frames than a card in flight.
   const gap=slow?(moving?0:.4):moving||dirty?0:1/24
   if(now-painted<gap)return
@@ -326,7 +323,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   element:box,
   show(next:TableModel,space?:{top:number,bottom:number,side:number}){
    if(space)insets=space
-   if(next.game!==gameName){gameName=next.game;order=[];mix=0;gaze.reset();for(const b of bodies.values())scene.remove(b.mesh);bodies.clear()}
+   if(next.game!==gameName){gameName=next.game;order=[];mix=0;acted='';gaze.reset();for(const b of bodies.values())scene.remove(b.mesh);bodies.clear()}
    const old=model;model=next
    if(old?.over!==next.over)width=0
    order=arrange(order,next.cards.filter(c=>'hand'in c.at).map(c=>c.key))
@@ -334,6 +331,8 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    // A friend who just mixed their hand is seen doing it.
    next.seats.forEach((s,i)=>{if(old&&s.mix!==undefined&&old.seats[i]?.mix!==undefined&&s.mix!==old.seats[i]!.mix)for(const c of next.cards)if('slot'in c.at&&c.at.seat===i){const b=bodies.get('c/'+c.key);if(b){const mid=seatPose(i,0,1,false,false);mid.p.y+=loose(c.key+s.mix,.12);b.from=mid;b.to=mid;b.time=0}}})
    place();look();if(!raf)raf=requestAnimationFrame(draw)
+   // Seconds until this move has been fully seen.
+   return Math.max(0,settles-clock())
   },
   shuffle(){if(order.length<2)return;order=mixed(order);mix++;gathering=calm?0:clock()+.34;place();look()},
   sort(compare:(a:string,b:string)=>number){order=order.slice().sort(compare);place();look()},

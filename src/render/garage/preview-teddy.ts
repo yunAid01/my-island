@@ -1,12 +1,13 @@
 import {T,group,strut,solid,finishRig,warm,ink,wood,brass,type PreviewRig} from './preview-geometry.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {shape} from '../toys.ts'
+import {teddyPack} from './teddy-pack.ts'
 import type {PreviewVehicle} from '../../world/garage-preview/catalog.ts'
 const sides=[-1,1] as const
 const ball=new T.SphereGeometry(1,16,10),block=new RoundedBoxGeometry(1,1,1,1,.13)
 const oval=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h=w,d=w)=>shape(p,ball,c,x,y,z,w,h,d)
 const box=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,block,c,x,y,z,w,h,d)
-/** Standing plush bear, nose +Z. Rider's feet are supported by a real back frame. */
+/** Standing plush bear, nose +Z. Rider's feet rest on the pack's side pouches. */
 export function giantTeddy(v:PreviewVehicle,realRider=false):PreviewRig&{seat:number,seatZ:number}{
  const root=new T.Group();root.name=v.id
  const body=group(root,0,1.10,0),head=group(body,0,.99,.075)
@@ -49,35 +50,9 @@ export function giantTeddy(v:PreviewVehicle,realRider=false):PreviewRig&{seat:nu
    for(let i=-1;i<=1;i++)box(p,0xb6815e,i*.092,-.54,.37,.045,.022,.063)
   });return g
  })
- // Low-profile shoulder jige. Cushion is behind the head but at shoulder height.
- // Upper seat is fixed to rails and lower harness, legs straddle the shoulders.
+ // A wicker pack sits against the back; the rider perches on its lid behind the head.
  const rig=group(body,0,0,-.31)
- solid(rig,'jige-harness-and-frame',p=>{
-  for(const s of sides){
-   strut(p,wood,[s*.29,-.26,-.14],[s*.23,1.14,-.25],.055)
-   strut(p,wood,[s*.29,-.26,-.14],[s*.28,.88,-.59],.052)
-   strut(p,wood,[s*.28,.88,-.59],[s*.23,1.14,-.25],.047)
-   strut(p,0x4e7878,[s*.29,-.22,-.03],[s*.36,.15,.63],.044)
-   strut(p,0x4e7878,[s*.36,.15,.63],[s*.26,.69,.48],.044)
-   strut(p,0x4e7878,[s*.26,.69,.48],[s*.23,1.14,-.25],.044)
-   strut(p,wood,[s*.28,.88,-.59],[s*.28,.88,-.22],.045)
-   strut(p,wood,[s*.29,.52,-.24],[s*.53,.36,.25],.045)
-   box(p,wood,s*.54,.30,.26,.20,.09,.25)
-   box(p,0x6a99a6,s*.54,.356,.26,.19,.045,.24)
-  }
-  box(p,wood,0,.88,realRider?-.59:-.41,.65,.10,.49)
-  box(p,0x6a99a6,0,.96,realRider?-.59:-.41,.58,.08,.43)
-  if(realRider)for(const s of sides){
-   // Real avatar mittens and boots contact supported rails, no decorative rider.
-   strut(p,wood,[s*.23,1.14,-.25],[s*.30,1.34,-.49],.045)
-   box(p,0x4e7878,s*.30,1.34,-.49,.17,.07,.10)
-   strut(p,wood,[s*.29,.52,-.24],[s*.36,.79,-.47],.042)
-   box(p,wood,s*.36,.79,-.47,.21,.065,.21)
-   box(p,0x6a99a6,s*.36,.829,-.47,.19,.023,.20)
-  }
-  box(p,wood,0,.43,-.22,.61,.09,.12)
-  box(p,brass,0,.15,.64,.13,.105,.044)
- })
+ solid(rig,'wicker-pack-and-harness',p=>teddyPack(p,realRider))
  if(!realRider)solid(rig,'seated-original-islander',p=>{
   // Compact islander seated just above the plush bear's shoulders, facing +Z.
   box(p,0x577c99,0,1.20,-.44,.38,.42,.31)

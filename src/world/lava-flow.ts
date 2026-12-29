@@ -19,7 +19,7 @@ export function cooled(lots:readonly Footing[],wx:number,wz:number){
 export function lavaFlow(seed:number,wx:number,wz:number,lots:readonly Footing[]=[]){
  const x=wx/span,z=wz/span,r=Math.hypot(x,z+2),y=height('lava',x,z,seed)
  const seam=Math.abs(Math.sin(Math.atan2(z+2,x)*3+.37*Math.sin(y*1.7)))
- const channel=Math.min((.123-seam)*r*.34,(y-.37)*.6)
+ const channel=Math.min((.123-seam)*r*.34,(y-.37)*.6,(10.6-r)*.12)
  return Math.max(1.56-r,channel<-.3?channel:channel-.7*cooled(lots,wx,wz))
 }
 // The cone's steep shoulder: nobody would lay a road along the crater lip.

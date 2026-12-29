@@ -12,8 +12,9 @@ export function placeTags(shown:Iterable<Tagged>,camera:T.Camera,{width,height,t
   // Someone out of view keeps a tag at that edge of the screen.
   const x=(corner.z>1?-corner.x:corner.x)*.5+.5,left=T.MathUtils.clamp(x*width,64,width-64)
   // On a phone the two ends of the table are named beside the look buttons.
-  let top=near&&!over&&(x<0||x>1)?height*.46+82:T.MathUtils.clamp((.5-corner.y*.5)*height,roof+46,height*.6)
+  let top=near&&!over&&(x<0||x>1)?height*.46+82:T.MathUtils.clamp((.5-corner.y*.5)*height,roof+Math.max(46,s.tag.offsetHeight+5),height*.6)
   while(taken.some(([a,b])=>Math.abs(a-left)<92&&Math.abs(b-top)<42))top+=43
+  s.tag.classList.toggle('edge',near&&(x<0||x>1))
   taken.push([left,top]);s.tag.style.left=left+'px';s.tag.style.top=top+'px'
  }
 }

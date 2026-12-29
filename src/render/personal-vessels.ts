@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {buildHull,hullLines,sheet,yard,type Lines,type V} from './boat-form.ts'
+import {buildHull,eased,hullLines,sheet,yard,type Lines,type V} from './boat-form.ts'
 import {watercraftModel} from './watercraft-model.ts'
 import {kayakModel,pedalModel,skiffModel,catamaranModel} from './personal-extra-vessels.ts'
 import type {PersonalCraft} from '../world/personal-fleet.ts'
@@ -26,15 +26,15 @@ function sailboat(){
  const root=new T.Group(),body=yard()
  const lines:Lines={length:5.2,beam:1.95,draft:.36,free:.44,sheer:.2,transom:.71,rake:.28},l=hullLines(lines)
  buildHull(body,lines,[[navy,()=>.06],[coral,()=>.13],[cream,l.rim]],cream,teak,0xa67548,.19,teal)
- for(const s of [-1,1])seat(body,s*.54,.44,-1.08,.62)
+ seat(body,0,.44,-.66,1.5)
  helm(body,0,.78,.15);body.slab(navy,[0,-.08,-2.46],[.15,.72,.31],.05)
- body.tube(teak,[[0,.15,.60],[0,4.15,.60]],.065);body.tube(teak,[[0,1.02,.60],[0,1.02,-1.93]],.042)
- const sail=(u:number,v:number):V=>[.27*Math.sin(v*Math.PI)*Math.sin((1-u)*Math.PI*.75),1.06+u*2.92,.58-(1-u)*2.5*v]
- body.put(sheet(24,18,sail),(x,h,z)=>h<1.28?teal:h>3.5?coral:cream)
+ const sail=(u:number,v:number):V=>[.27*Math.sin(v*Math.PI)*Math.sin((1-u)*Math.PI*.75),1.06+u*2.92,.58-(1-u)*2.5*v],boom=eased(sail,.6,-.8)
+ body.tube(teak,[[0,.15,.60],[0,4.15,.60]],.065);body.tube(teak,[[0,1.02,.60],boom(0,1)].map(([x,,z]):V=>[x!,1.02,z!]),.042)
+ body.put(sheet(24,18,boom),(x,h,z)=>h<1.28?teal:h>3.5?coral:cream)
  body.tube(steel,[[0,4.15,.60],[0,.80,2.56]],.014,5)
  for(const s of [-1,1])rail(body,[.12,.35,.65,.8].map(u=>[s*(l.half(u)-.08),l.rim(u),l.z(u,1)] as V),.26)
  ring(body,[.57,.9,-2.15]);body.launch(root,.65)
- root.name='personal-sailboat';return {root,seat:new T.Vector3(0,.62,-.72)}
+ root.name='personal-sailboat';return {root,seat:new T.Vector3(0,.16,-.62)}
 }
 function cruise(){
  const root=new T.Group(),body=yard(),windows=yard()
@@ -59,7 +59,7 @@ function cruise(){
  windows.slab(glass,[0,2.04,2.48],[1.8,.34,.055],.07)
  body.slab(gold,[0,1.83,2.5],[1.95,.07,.07],.025)
  for(const x of [-.72,0,.72])body.slab(cream,[x,2.05,2.48],[.06,.37,.09],.018)
- helm(body,.45,2.61,.95);seat(body,.45,2.59,.22,.78)
+ helm(body,.45,2.74,.92);seat(body,.45,2.68,.22,.78)
  body.slab(teak,[0,.86,2.86],[1.29,.12,.68],.05)
  for(const s of [-1,1])body.slab(coral,[s*.42,1.02,2.88],[.64,.18,.63],.08)
  // Steps connect the passenger deck to the upper lounge, not floating props.
@@ -70,7 +70,7 @@ function cruise(){
  body.tube(steel,[[0,2.43,1.84],[0,3.43,1.84]],.035)
  body.put(sheet(8,6,(u,v)=>[.06*Math.sin(u*7),3.32-v*.31,1.83-u*.62]),coral)
  body.launch(root,.52);const panes=windows.launch(root,.27);panes.material.metalness=.13
- root.name='personal-cruise';return {root,seat:new T.Vector3(.45,2.27,.22)}
+ root.name='personal-cruise';return {root,seat:new T.Vector3(.45,2.36,.22)}
 }
 export function personalVessel(id:PersonalCraft){
  if(id==='kayak')return kayakModel();if(id==='pedal')return pedalModel();if(id==='skiff')return skiffModel();if(id==='catamaran')return catamaranModel()

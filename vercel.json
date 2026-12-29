@@ -3,6 +3,16 @@
   "installCommand": "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/world?admin=1"
+    },
+    {
+      "source": "/api/admin",
+      "destination": "/api/world?admin=1"
+    }
+  ],
   "functions": {
     "api/game.js": {
       "includeFiles": "private/game.*"
@@ -11,7 +21,7 @@
       "includeFiles": "private/islands/*"
     },
     "api/world.js": {
-      "includeFiles": "private/account-preview.txt"
+      "includeFiles": "private/{account-preview.txt,admin.html}"
     }
   },
   "git": {

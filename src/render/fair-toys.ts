@@ -58,6 +58,7 @@ export function dice(n:number){
 }
 export const cover=()=>({
  cards:svg('<g transform="rotate(-13 40 60)">'+path(cream,'M17 20H50Q56 20 56 26V80Q56 86 50 86H17Q11 86 11 80V26Q11 20 17 20Z')+path(rose,'M33 65C18 52 20 38 33 46C47 38 49 52 33 65Z')+'</g><g transform="rotate(11 64 56)">'+path('#5fae83','M48 15H82Q88 15 88 21V76Q88 82 82 82H48Q42 82 42 76V21Q42 15 48 15Z')+path(gold,'M65 32L70 43 82 44 73 52 76 64 65 58 54 64 57 52 48 44 60 43Z')+'</g>'),
+ strategy:svg('<path fill="#f0c070" d="M8 20H92V88H8Z"/><path fill="none" stroke-width="2" d="M8 43H92M8 65H92M36 20V88M64 20V88"/><path fill="'+cream+'" d="M24 45H44L52 53V71L44 79H24L16 71V53Z"/><text x="34" y="71" text-anchor="middle" font-size="25" fill="#1d7a4c" stroke="none" font-family="Jua,sans-serif">초</text>'+path('#6b4a7c','M60 72L65 48H77L82 72Z')+dot(71,38,12,'#6b4a7c',true)+path('#6b4a7c','M56 71H86V81H56Z')),
  memory:'<span class="fa-pair">'+portrait(1)+portrait(0)+'</span>',
  race:'<span class="fa-rally">'+svg(mascots[6]!)+dice(5)+'</span>',
  four:'<span class="fa-line">'+svg(path('#9875c9','M7 24Q7 14 17 14H83Q93 14 93 24V80H7Z')+

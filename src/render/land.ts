@@ -5,10 +5,12 @@ import {clouds} from './clouds.ts'
 import {sea} from './sea.ts'
 import {skyFor} from './daylight.ts'
 import {homeCascade} from './home-cascade.ts'
+import {moonRim} from './expedition/moon-rim.ts'
 import {tileGeometry} from './draw-savings.ts'
 import * as T from 'three'
 import {expeditionHeight,expeditionGrid,expeditionGridPoint} from '../world/expedition-expansion.ts'
 import {height,ease,type Region} from '../world/terrain.ts'
+import {coastAt,hasCoast} from '../world/expedition/coast.ts'
 
 export const palettes:Record<Region,number[]> = {
  home:[0xffdba0,0xd48a5c,0x92c65a,0x6cb05a,0x177399,0x49ddd0],
@@ -39,7 +41,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.computeVertexNormals()
  const wet=new T.Color(0xb58856)
- const shade=new T.Color()
+ const shade=new T.Color(),night=new T.Color(0x0d0a22)
  const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
  const row=wide+1,step=size/segments
  for(let i=0;i<pos.count;i++){
@@ -52,8 +54,11 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   let molten=false
   const curve=T.MathUtils.clamp((n(-1,0)+n(1,0)+n(0,-1)+n(0,1)-4*y)/(step*step)*.045,-1,1)
   const fleck=Math.sin(13*x+19*z)*.036+.052*Math.sin(2*x+Math.cos(z*4))*Math.cos(z*2)
-  shade.copy(grass).lerp(summit,ease(.25,4,y)).lerp(rock,ease(.13,.49,steep))
-  shade.lerp(sand,1-ease(-.41,-.17,y))
+  // Where the first shore now lies inland it is a meadow bank, not a beach.
+  const coast=hasCoast(id)&&y>-.6?coastAt(id,x,z,seed):null
+  const inner=coast&&!coast.lake?ease(1,2.2,coast.inland)*(coast.from>0?1-ease(.9,1.6,coast.from)*.6:1-ease(.2,.7,y)):0
+  shade.copy(grass).lerp(summit,ease(.25,4,y)).lerp(rock,ease(.13,.49,steep)*(1-.8*inner))
+  shade.lerp(sand,(1-ease(-.41,-.17,y))*(1-inner))
   if(id==='home'){
    shade.lerp(wet,.58*(1-ease(-.77,-.46,y)))
    shade.multiplyScalar(.96+.07*Math.sin(x*.78+Math.cos(z*.96))*Math.cos(z*.77))
@@ -62,10 +67,10 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
    const vein=Math.abs(Math.sin(Math.atan2(z+2,x)*3+.37*Math.sin(y*1.7)+fleck))
    // The glowing channels themselves are drawn per pixel in surface.ts; the
    // vertices only leave scorched rock there, so no jagged triangles show.
-   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37){shade.copy(rock).multiplyScalar(.7);molten=true}
+   if(Math.hypot(x,z+2)<1.56||vein<.123&&y>.37&&Math.hypot(x,z+2)<10.6){shade.copy(rock).multiplyScalar(.7);molten=true}
   }
   shade.multiplyScalar(1+fleck+.039*Math.sin(y*15))
-  if(id!=='lava'&&id!=='moon'&&y>-.12){
+  if(id!=='lava'&&id!=='moon'&&(y>-.12||inner>.5)){
    // Meadow clumps: two octaves of soft patches so open lawns are not flat.
    const clump=Math.sin(x*1.37+Math.sin(z*.83)*1.6)*Math.cos(z*1.21-Math.sin(x*.61))
    const tuft=Math.sin(x*4.3+z*2.1+Math.sin(z*3.7))*Math.sin(z*3.9-x*1.3)
@@ -78,6 +83,8 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
     shade.multiplyScalar(1-.22*curve)
    }else shade.lerp(id==='lava'?rock:lit,-.24*curve)
   }
+  // The moon ends in the dark: its underside fades before the mesh does.
+  if(id==='moon')shade.lerp(night,ease(-1,-2.5,y))
   shade.toArray(rgb,3*i)
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
@@ -91,7 +98,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   }
   geo.setIndex(keep)
  }
- if(id==='moon')trim(-2.88)
+ if(id==='moon'){moonRim(pos,seed);trim(-2.88)}
  const reach=geo.parameters.width/2,water=id==='deep'||id==='moon'?undefined:sea(id,geo,colors,skyFor(parent))
  if(id==='home')trim(-2.6)
  tileGeometry(geo,id==='home'?14:10,0,reach)

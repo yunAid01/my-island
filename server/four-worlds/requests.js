@@ -6,6 +6,8 @@ import {villagePresents} from '../village-presents.js'
 import {presentOps} from '../../src/world/presents/present-round.js'
 import {validFreePlots} from '../../src/world/farming/free-farm-save.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
+import {saveKey} from '../profile-token.js'
+import {noteFailure} from '../admin/note.js'
 import {transact,replace,sessionAlive,fourRpc} from './store.js'
 
 // A shared part of the world, kept in its own document so that a letter and a
@@ -42,4 +44,8 @@ export async function fourFields(key,member,rpc=fourRpc){
 }
 export const fourRenew=async(key,member,rpc=fourRpc)=>{await sessionAlive(key,member,rpc);return {ok:true}}
 // Someone signed in elsewhere: say so plainly instead of "try again".
-export const failed=(res,error)=>error?.sessionEnded?res.status(409).end('{"code":"session"}'):res.status(503).end()
+export async function failed(res,error){
+ if(error?.sessionEnded)return res.status(409).end('{"code":"session"}')
+ await noteFailure(saveKey(),error)
+ return res.status(503).end()
+}

@@ -20,7 +20,7 @@ export const fairStyle=`
 #fairTable [data-viewpoint][aria-pressed=true]{background:var(--plum);color:#fff6e4;border-color:#553575;box-shadow:0 2px #372844}
 #fairTable [data-viewpoint] svg{width:18px}
 #fairTable .fa-lobby,#fairTable .fa-wait{padding:7px var(--pad) 23px}
-#fairTable .fa-cards{display:flex;align-items:center;gap:16px;width:100%;padding:12px 18px!important;text-align:left;background:#fffdf3!important;border-radius:19px!important;box-shadow:0 4px #5fae4b,inset 0 0 0 3px #a9dd93!important}#fairTable .fa-cards svg{width:104px;flex:none}#fairTable .fa-cards strong{display:block;font-size:22px}#fairTable .fa-cards span{font-size:13.5px;line-height:1.5}
+#fairTable .fa-cards{display:flex;align-items:center;gap:16px;width:100%;padding:12px 18px!important;text-align:left;background:#fffdf3!important;border-radius:19px!important;box-shadow:0 4px #5fae4b,inset 0 0 0 3px #a9dd93!important}#fairTable .fa-cards svg{width:104px;flex:none}#fairTable .fa-strategy{margin-top:12px;box-shadow:0 4px #9a7fc4,inset 0 0 0 3px #cdb9ec!important}#fairTable .fa-cards strong{display:block;font-size:22px}#fairTable .fa-cards span{font-size:13.5px;line-height:1.5}
 #fairTable .fa-games{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,2vw,12px)}
 #fairTable .fa-games button{min-width:0;border:2px solid #dab482;padding:7px 0 11px;border-radius:13px;background:#ffe4ba;box-shadow:0 4px #d9a973;font-size:clamp(12px,3.6vw,16px);transition:transform .15s}
 #fairTable .fa-games button:nth-child(2){background:#d9f0df;border-color:#98c9af;box-shadow:0 4px #8ebaa4}

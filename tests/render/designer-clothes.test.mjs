@@ -15,9 +15,9 @@ import {dressPlayer,outfitSample,outfitOnStand} from '../../src/render/player-cl
 import {rackItems,rackNames} from '../../src/render/tailor-parts.ts'
 import {outfit} from '../../src/render/outfit.ts'
 import {publicPose,readPose} from '../../src/world/pair.ts'
-const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154],kits=[125,126,128,154]
+const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154,155,156],kits=[125,126,128,154,155,156]
 test('designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180]])
+ assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180],['lck_hle',180],['lck_hle_jacket',280]])
  assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit','kd_t1_white','kd_t1_black','kd_lemon','kd_track','kd_wave'])
  assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340,180,180,340,280,260])
  assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop])

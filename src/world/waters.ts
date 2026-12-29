@@ -1,7 +1,8 @@
 import type {PhysicalHabitat} from './fishing/catalog/fish-diversity.js'
 import {spanFor} from './scale.ts'
 import {basins,depthAt} from './basins.ts'
-import {height,type Region} from './terrain.ts'
+import type {Region} from './terrain.ts'
+import {expeditionHeight} from './expedition-expansion.ts'
 import {span,harbor,rise} from './harbor.ts'
 import {walkingGround} from './journey.ts'
 import {tideLine} from './marina.ts'
@@ -35,7 +36,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
  const port=harbor(id,seed)
  // Deep-sea fishing is already submerged and has its own local water plane.
  if(id==='deep')return {kind:'deep',yaw,distance:3.45}
- const standing=walkingGround(id,seed,x,z)??height(id,x/span,z/span,seed)*rise
+ const standing=walkingGround(id,seed,x,z)??expeditionHeight(id,x/span,z/span,seed)*rise
  const seaReach=castWithinDrop(standing,tideLine)
  // Prioritize the player's direction at any reachable length. Only turn
  // when the aimed ray has no valid water, including on the pier.
@@ -53,7 +54,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
    if(depthAt(id,u,v))continue
    if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)||builtFloor(u,v)!==undefined))continue
    const a=u/span,b=v/span
-   if(height(id,a,b,seed)>-.86||id==='home'&&bridge(a,b))continue
+   if(expeditionHeight(id,a,b,seed)>-.86||id==='home'&&bridge(a,b))continue
    const fresh=id==='desert'&&Math.hypot(a*.78,b-1)<2.18||id==='home'&&Math.abs(a-river(b))<2&&Math.abs(b)<15||id==='amazon'&&Math.hypot(a,b)<9
    return {kind:fresh?'lake':'sea',yaw:angle,distance:d}
   }

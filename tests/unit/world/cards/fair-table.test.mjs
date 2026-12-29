@@ -37,13 +37,13 @@ test('memory hides misses, keeps matches and extra turns, and deals all eight pa
  assert.ok(s.play(0)&&!s.play(0)&&s.play(1))
  assert.deepEqual(view().pair,[0,1]);assert.equal(view().turn,1)
  assert.ok(!s.play(2))
- time+=1001;s.tick([])
+ time+=1400;s.tick([])
  assert.deepEqual(view().pair,[])
  assert.ok(view().cards.every(c=>c===-1))
  for(let i=0;i<8;i++){
   assert.ok(s.play(i)&&s.play(i+8))
   assert.equal(view().turn,1)
-  time+=1100;s.tick([])
+  time+=1400;s.tick([])
   assert.ok(!s.play(i))
  }
  assert.deepEqual(view().wins,[1])
@@ -63,7 +63,7 @@ test('race resolves boosts and setbacks, clamps the winning roll and locks input
    while(die<left&&jumps[b.scores[b.turn]+die])die--
    assert.ok(s.play())
    assert.ok(!s.play())
-   time+=1100;s.tick([])
+   time+=1400;s.tick([])
    if(left===die)break
   }
   assert.equal(s.view().board.effect,d)
@@ -71,7 +71,7 @@ test('race resolves boosts and setbacks, clamps the winning roll and locks input
  }
  const s=session(null)
  assert.ok(s.local('race',4))
- for(let i=0;i<64&&!s.view().board.wins.length;i++){s.play();time+=1100;s.tick([])}
+ for(let i=0;i<64&&!s.view().board.wins.length;i++){s.play();time+=1400;s.tick([])}
  const b=s.view().board
  assert.equal(b.scores[b.wins[0]],finish)
  assert.ok(!s.play())
@@ -82,12 +82,12 @@ test('four drops to the lowest open row, rejects a full column, and checks diago
  assert.ok(s.local('four',2))
  for(const c of [0,1,1,2,4,2,2,3,4,3,5,3,3]){
   assert.ok(s.play(c))
-  time+=700;s.tick([])
+  time+=1400;s.tick([])
  }
  assert.deepEqual(s.view().board.wins,[0])
  assert.deepEqual([...s.view().board.line].sort((a,b)=>a-b),[17,23,29,35])
  s.leave();s.local('four',2)
- for(let i=0;i<6;i++){assert.ok(s.play(0));time+=700;s.tick([])}
+ for(let i=0;i<6;i++){assert.ok(s.play(0));time+=1400;s.tick([])}
  assert.ok(!s.play(0)&&!s.play(-1)&&!s.play(7))
 })
 
@@ -99,7 +99,7 @@ test('a computer takes its own turns in all three games and never publishes loca
   if(game==='memory')assert.ok(s.play(1))
   const seq=s.view().board.seq
   assert.ok(!s.view().mine&&!s.play(2))
-  for(let i=0;i<8;i++){time+=1050;s.tick([])}
+  for(let i=0;i<8;i++){time+=1400;s.tick([])}
   assert.ok(s.view().board.seq>seq)
   assert.equal(s.packet(),undefined)
  }
@@ -127,7 +127,7 @@ test('four devices retain seats, acknowledge each move once, ignore stale steps 
   assert.ok(current.play(step%7))
   assert.ok(!current.play(step%7))
   for(let i=0;i<4;i++)tick()
-  time+=500;tick();tick()
+  time+=950;tick();tick()
   for(const s of peers)assert.deepEqual(s.view().board,host.view().board)
   assert.equal(host.view().board.seq,step+1)
  }
@@ -147,7 +147,7 @@ test('only current members can submit inputs and hidden memory identities stay h
  assert.equal(h.packet().log,'')
  assert.ok(h.play(1)&&h.play(0))
  assert.equal(h.packet().log,'1100')
- time+=1100;h.tick([pose(2,g.packet())]);g.tick([pose(1,h.packet())])
+ time+=1400;h.tick([pose(2,g.packet())]);g.tick([pose(1,h.packet())])
  const wait=g.packet()
  assert.ok(g.play(3))
  h.tick([pose(2,wait),pose(3,g.packet())])

@@ -100,7 +100,7 @@ try{
   await page.click('#atlasMap')
   const chart=page.locator('#chart')
   await chart.waitFor({state:'visible'})
-  assert.equal(await chart.locator('.routes button[data-id]').count(),ids.length)
+  assert.equal(await chart.locator('.routes button[data-id]').count(),ids.length+1)
   await chart.screenshot({path:'.local-only/route-map-'+suffix+'.png'})
   await chart.locator('[data-id=ice]').click()
   assert.equal(await chart.locator('[data-id=ice]').getAttribute('aria-pressed'),'true')

@@ -1,24 +1,26 @@
 import type {IslandId} from '../world/islands.ts'
-import {ground} from '../world/journey.ts'
+import {walkingGround} from '../world/journey.ts'
 import {rise} from '../world/harbor.ts'
 import {spanFor} from '../world/scale.ts'
-import {height} from '../world/terrain.ts'
+import {expeditionGrid,expeditionHeight} from '../world/expedition-expansion.ts'
 
-// The height of the drawn land rather than of its formula. The landscape is a
-// 32-unit plane in 196 steps, and small props placed on the formula would sink
-// into a triangle or hover above it. The sky shelves use their own meshes.
-const step=32/196
+// The height of the drawn land rather than of its formula. The first island is
+// drawn on a fine square lattice, and small props placed on the formula would
+// sink into a triangle or hover above it. The gentler outer land is drawn on
+// wider cells and read from the formula; the sky shelves use their own meshes.
 export function footing(id:IslandId,seed:number){
- if(id==='sky')return (x:number,z:number)=>ground(id,seed,x,z)??-99
+ if(id==='sky')return (x:number,z:number)=>walkingGround(id,seed,x,z)??-99
+ const step=id==='amazon'?expeditionGrid.size/270:expeditionGrid.oldStep,half=id==='amazon'?22:16,edge=2*half/step
  const unit=spanFor(id),known=new Map<number,number>()
  const sample=(i:number,j:number)=>{
   const key=i*512+j
   let y=known.get(key)
-  if(y===undefined){y=height(id,i*step-16,j*step-16,seed);known.set(key,y)}
+  if(y===undefined){y=expeditionHeight(id,i*step-half,j*step-half,seed);known.set(key,y)}
   return y
  }
  return (x:number,z:number)=>{
-  const u=(x/unit+16)/step,v=(z/unit+16)/step,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j
+  const u=(x/unit+half)/step,v=(z/unit+half)/step,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j
+  if(u<0||v<0||u>=edge||v>=edge)return rise*expeditionHeight(id,x/unit,z/unit,seed)
   return rise*(a+b<=1?sample(i,j)*(1-a-b)+sample(i+1,j)*a+sample(i,j+1)*b:
    sample(i+1,j+1)*(a+b-1)+sample(i+1,j)*(1-b)+sample(i,j+1)*(1-a))
  }

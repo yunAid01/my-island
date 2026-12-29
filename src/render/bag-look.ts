@@ -2,7 +2,7 @@ import {talkLook} from './talk-look.ts'
 // Shared paper, headings and focus cues. Full-screen scenes own their stage.
 export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsPanel','avatarPicker','garage','islandTale','baitShop','playMenu','lifeCalendar',
  'fishBook','crewPanel','barberSalon','giftMenu','homeAquarium','marketMenu','marketInspect','exchangeMenu','mineMenu','petMenu','mailUnlock','local-emotion-pilot','together','mailDirections','nurseryMenu','barbecueMenu','tailorMenu','snackTray','pantry','carpoolPanel','travelMenus','parkCard','watercraftShop',
- 'whaleCollection','bottaVisit','onlineCardRoom','fairTable','postOffice','highStreet','studio'] as const
+ 'whaleCollection','bottaVisit','onlineCardRoom','strategyRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
 export const bagLook=talkLook+`

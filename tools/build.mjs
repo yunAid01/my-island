@@ -14,6 +14,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
 import {writeIslandVisits} from './island-visits.mjs'
 import {writeAccountRenderer} from './account-renderer-bundle.mjs'
+import {adminPage} from './admin/page.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
@@ -55,11 +56,14 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
+const report=(await readFile('web/error-report.js','utf8')).replace('{{build}}',(process.env.VERCEL_GIT_COMMIT_SHA??'').slice(0,7)||'local')
 const clock=await build({entryPoints:['src/app/arrival-clock.ts'],write:false,bundle:true,minify:true,format:'iife'})
 page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
 const loader=await readFile('web/island-loader.js','utf8')+await readFile('web/four-worlds-entry.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
+page=page.replace('/*error-report.js*/',()=>report)
 await writeFile('dist/index.html',page)
+await writeFile('private/admin.html',await adminPage())
 const accountRenderer=await writeAccountRenderer()
 const visits=await writeIslandVisits()
 console.log('Far islands: '+Object.entries(visits.cargo).map(([id,c])=>id+' '+(c.size/1e6).toFixed(1)+' MB in '+c.parts).join(', '))

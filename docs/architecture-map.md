@@ -14,6 +14,7 @@
 | 낚시·수산시장·수족관 | `src/world/fishing/`, `src/render/fishing/` | catalog/gear/encounter/market/aquarium, angling/gear/catalog/market/aquarium |
 | 농사·과수원 | `src/world/farming/`, `src/render/farming/`, `src/render/workshop/` | 순수 밭, 모션·저장 규칙 / 작물 표현 / 패널·밭·과수원 조작 |
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
+| 장기·체스 | `src/world/strategy/`, `src/render/strategy/` | 규칙·상대·두 기기 약속 / 판·말·움직임·로비; [설명](design/strategy-boards.md) |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
 | 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
 | 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
@@ -70,7 +71,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 |---|---|---|---|
 | 펫 명령 (F 버튼 위 모음, 늦게 받음; 친구에게는 `visit` 메시지로 명령 이름만 보냄) | src/world/pet-commands/{data,acts}.ts, 공·원반 던지기 {fetch,fetch-acts}.ts, 가만히 있을 때 놀기 {idle-plan,idle-acts,idle-gags}.ts (섬 시계로 정해 메시지 없음) | src/render/pet-commands/{bar,stage,index,fetching,toy-form,idling,idle-props}.ts, src/render/toy-toss.ts | tests/pet-commands/, tools/pet-commands-{check,sync-check,studio}.mjs, tools/pet-{fetch,idle}-studio.mjs |
 | 복슬 미니버스 (다리 넷은 가장 가까운 철도역까지, 언덕은 태영 집에서 언덕항구에 들러 비탈길로 깜깜끝역까지; 늦게 받음) | src/world/island-bus/ (station-bay 역 정류장 자리, road 길, lane 차선·회전, trip 속도, crossing 건널목 대기, stand 서는 자리, call 언덕항구 중간 정류장, friends 친구 버스), src/world/homestead/{gate-lanes,hill-bus-lane,hill-slope}.ts(절벽에 기댄 비탈길, 땅 모양은 안 바꿈), hill-shoulder.ts(터널 위 언덕 가장자리: 땅·난간·걷는 끝). 자세의 `rail`은 버스 길에서는 버스, 철길에서는 기차라는 뜻 | src/render/island-bus/ (model, driver, sign, fleet, ride, call, fit, passersby), src/render/highland/slope.ts | tests/island-bus/ride.test.mjs, tests/hill-{slope,shoulder}.test.mjs, tools/island-bus-{studio,check}.mjs |
-| 펫 집·펫 풀어두기·유치원 버스 (늦게 받음; 자세의 `loose`에 풀어둔 시각만 보내고 놀이·버스는 섬 시계로 정해 메시지 없음) | src/world/pet-home/ (spot 자리, roam 놀이 계획, school-road 길, school-run 시간표, lessons 유치원 놀이), src/world/homestead/yard-fence.ts | src/render/pet-home/ (freedom 기기 저장·따라다니는 펫 숨김, index 조립, cast 펫 모형, play 놀이, outing 버스, pupils 등하원, house, bag) | tests/pet-home/, tools/pet-{home,school}-check.mjs, tools/pet-home-{friends,studio}.mjs |
+| 펫 집·펫 풀어두기·유치원 버스 (늦게 받음; 자세의 `loose`에 풀어둔 시각만 보내고 놀이·버스는 섬 시계로 정해 메시지 없음) | src/world/pet-home/ (spot 자리, roam 놀이 계획, school-road 길(언덕 집은 비탈길로), school-run 시간표, lessons 유치원 놀이), src/world/homestead/yard-fence.ts | src/render/pet-home/ (freedom 기기 저장·따라다니는 펫 숨김, index 조립, cast 펫 모형, play 놀이, outing 버스, pupils 등하원, house, bag) | tests/pet-home/, tools/pet-{home,school}-check.mjs, tools/pet-home-{friends,studio}.mjs |
 | 업무 모드 (표처럼 보이는 화면, ` 키, 늦게 받음; 열려 있는 동안 그리기·소리 멈춤) | src/world/office/{ledger,queue,plain}.ts | src/render/office/ (index 조립, grid 표, stock 밭, letters 편지, notes 대화), src/app/office-desk.ts, src/app/render-context.ts의 still | tests/office/, tools/office-check.mjs |
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
 | 첫 접속·프레임 | src/app/later-room.ts | src/render/{shadow-beat,warm-shaders,bake-paint,graphics-quality}.ts, web/index.html, tools/{island-pack,build}.mjs, api/game.js | tests/island-pack.test.mjs, tests/render/{frame-pacing,graphics-quality}.test.mjs |
@@ -143,6 +144,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 멀티플레이·저장 | src/world/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/profile.ts, src/render/farming/garden-sync.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
 | 장기 스토리·출석 | src/world/{island-chronicle,hourly-quests}.ts, attendance.js, life-calendar.js, quest-save.js | src/render/{tale-book,life-calendar,quest-book}.ts | tests/{island-chronicle,quest-variety}.test.mjs, tools/{chronicle-check,life-calendar-check}.mjs |
 | 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | docs/ops/release-runbook.md, tests/{production-smoke,server-runtime,ai-rules}.test.mjs, 배포 전후 API 상태 확인 |
+| 관리실 | server/admin/ (api/world.js 경유) | web/admin/, web/error-report.js, tools/admin/schema.sql | docs/ops/admin-page.md, tests/admin-page.test.mjs, tools/admin/check.mjs |
 
 공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
 

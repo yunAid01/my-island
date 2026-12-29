@@ -18,13 +18,13 @@ test('gem game online replay and both peers exchange turns through presence',()=
  const pose=(role,s)=>({role,zone:'travel',park:true,seed:0,x:0,z:0,y:0,yaw:0,action:'',age:0,wave:false,table:s.packet()})
  const tick=()=>{const peers=[pose(0,a),pose(1,b)];a.tick(peers);b.tick(peers)}
  assert.ok(a.host('gems'));tick();assert.ok(b.join(0));tick();tick();assert.ok(a.start());tick()
- assert.ok(a.play(1));time+=1200;tick();tick()
- assert.ok(b.play(2));tick();time+=1200;tick();tick()
+ assert.ok(a.play(1));time+=1400;tick();tick()
+ assert.ok(b.play(2));tick();time+=1400;tick();tick()
  assert.deepEqual(a.view().board.gem,b.view().board.gem);assert.deepEqual(a.view().board.scores,b.view().board.scores)
- assert.ok(!b.play(1));assert.ok(a.play(2));time+=1200;tick();tick()
- assert.ok(b.play(9+2));tick();time+=1200;tick();tick()
+ assert.ok(!b.play(1));assert.ok(a.play(2));time+=1400;tick();tick()
+ assert.ok(b.play(9+2));tick();time+=1400;tick();tick()
  assert.ok(a.play(4));assert.equal(a.view().board.scores[0],1)
- time+=1200;tick();tick();assert.deepEqual(a.view().board.gem,b.view().board.gem);assert.deepEqual(b.view().board.gem.owned,[[0],[],[],[]])
+ time+=1400;tick();tick();assert.deepEqual(a.view().board.gem,b.view().board.gem);assert.deepEqual(b.view().board.gem.owned,[[0],[],[],[]])
 })
 test('joker game hides its local deck from presence, removes pairs, wins when other holds the joker',()=>{
  let state=1234567;const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/2**32}

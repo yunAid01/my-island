@@ -138,7 +138,7 @@ export function themePark(ctx:Options){
   target=index??-1
   state('walk')
  }
- const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#gostopRoom[open],#onlineCardRoom[open],#boksulTarotRoom[open]')
+ const atTable=()=>!!document.querySelector('#fairTable[open],#standardCardRoom[open],#gostopRoom[open],#onlineCardRoom[open],#boksulTarotRoom[open],#strategyRoom[open]')
  const {boarding,packet,bonk,resetInvitations}=rideGroup({ui,seat:ctx.seat,mode:()=>mode,elapsed:()=>elapsed,actor:()=>actor,world:()=>world!,party:()=>party,target:()=>target,setTarget:i=>{target=i},state,stand,atTable,message,launch})
  function leave(){
   if(mode==='haunt'){stand(13);return}
