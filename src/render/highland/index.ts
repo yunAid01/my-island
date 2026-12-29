@@ -4,7 +4,7 @@ import * as T from 'three'
 import {activeCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved} from '../../world/homestead/highland.ts'
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
 import {parkLanes} from '../../world/homestead/hill-park.ts'
-import {hillBusLane} from '../../world/homestead/hill-bus-lane.ts'
+import {hillBusLane,slopeTopLane} from '../../world/homestead/hill-bus-lane.ts'
 import {hillBays} from '../../world/island-bus/station-bay.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
 import {terrainMesh} from '../garden-terrain-sample.ts'
@@ -17,6 +17,7 @@ import {atelierMesh} from '../atelier.ts'
 import {lamps} from '../grand-station/kit.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {hillFlight} from './hill-steps.ts'
+import {slopeRoad} from './slope.ts'
 import {batch,group} from '../toys.ts'
 import {finishBake} from './park/materials.ts'
 import {laneSlabs} from './park/paving.ts'
@@ -29,7 +30,7 @@ export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boo
 // Inside the hill park the walks are laid by the park itself, up to these two gates.
 const eastGate=[-6.5,-111] as const,southGate=[-24,-102.2] as const
 function trail(k:Joiner,extra:readonly Lane[]=[]){
- const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate],...extra.map(lane=>[southGate,...lane.slice(1)]),...(extra.length?[hillBusLane]:[])]
+ const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate],...extra.map(lane=>[southGate,...lane.slice(1)]),...(extra.length?[hillBusLane]:[]),slopeTopLane]
  // The lay-bys of the minibus lie beside the way, a hair lower.
  if(extra.length)hillBays.forEach((lane,i)=>laneSlabs(k,highlandLevel-.012+i*.002,lane))
  lanes.forEach((lane,i)=>laneSlabs(k,highlandLevel+i*.005,lane))
@@ -71,7 +72,7 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const root=group(home as T.Group),k=joiner(941),slabs=joiner(947);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  const sample=terrainMesh(false)
- railStairs(k);hillFlight(k,root);trail(slabs,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
+ railStairs(k);hillFlight(k,root);trail(slabs,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)

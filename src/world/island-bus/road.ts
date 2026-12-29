@@ -2,13 +2,15 @@ import {bridgeRise,homeRoads,roadBridges} from '../homestead/roads.ts'
 import {westStationLayout} from '../homestead/station-layout.ts'
 import type {Spot} from '../homestead/wild-shore.ts'
 import {walkingGround} from '../journey.ts'
+import {hillCall} from '../homestead/hill-bus-lane.ts'
+import {onSlope} from '../homestead/hill-slope.ts'
 import {hillSides,hillWay,stationRoads,stations} from './station-bay.ts'
 
 // The whole road of a minibus, a sample a metre: from the stop by the station
 // over the level crossing and the bridge to the lay-by at the home island.
 // `side` and `far` tell on which side of it the two lay-bys are. The road on the
-// hill has neither crossing nor bridge.
-export type Road={line:readonly Spot[],rise:readonly number[],length:number,gate:number,bridge:number,side:1|-1,far:1|-1,pace:readonly number[]}
+// hill has neither crossing nor bridge, but `call`, a stop on the way.
+export type Road={line:readonly Spot[],rise:readonly number[],length:number,gate:number,bridge:number,side:1|-1,far:1|-1,pace:readonly number[],call?:number}
 const near=(line:readonly Spot[],[x,z]:Spot)=>line.reduce((best,p,i)=>Math.hypot(p[0]-x,p[1]-z)<Math.hypot(line[best]![0]-x,line[best]![1]-z)?i:best,0)
 // No faster round a bend than the passengers like, and brakes on well before it.
 export function bends(line:readonly Spot[]){
@@ -29,7 +31,9 @@ function islands():Road[]{
   return {line,rise,length:line.length-1,gate:near(line,inner.at(-1)!),bridge,side:stations[i]!.side,far:-1,pace:bends(line)}
  })
 }
-const hill=():Road=>({line:hillWay,rise:hillWay.map(([x,z])=>walkingGround('home',0,x,z)??0),length:hillWay.length-1,gate:-1e9,bridge:1e9,...hillSides,pace:bends(hillWay)})
+// Gently up and down the slope, and slow in the village lane.
+const easy=hillWay.map(([x,z])=>z>-42||onSlope(x,z,2)?7.5:12)
+const hill=():Road=>({line:hillWay,rise:hillWay.map(([x,z])=>walkingGround('home',0,x,z)??0),call:near(hillWay,hillCall),length:hillWay.length-1,gate:-1e9,bridge:1e9,...hillSides,pace:bends(hillWay).map((v,k)=>{let most=v;for(let j=Math.max(0,k-9);j<=Math.min(easy.length-1,k+9);j++)most=Math.min(most,Math.sqrt(easy[j]!**2+9*Math.abs(j-k)));return most})})
 let withHill:Road[]|undefined
 // The hill's line needs the big station on the hill, where the new islands have it.
 export function busRoads():readonly Road[]{

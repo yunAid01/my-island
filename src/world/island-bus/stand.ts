@@ -2,13 +2,16 @@ import {memberName,vacant} from '../house-lots.ts'
 import {stops} from '../island-rail/stops.ts'
 import {standAt} from './bay.ts'
 import {bayLeaving,busAt,busHalf,busLength,roadPoint,type Place,type Way} from './lane.ts'
+import {callPlace} from './call.ts'
 import {busRoads} from './road.ts'
 import {hillLine} from './station-bay.ts'
 
 // What stands in a lay-by: the bus, its driver and the sign of the stop.
 export const busName=(i:number)=>i===hillLine?(memberName(i)||'태영')+' 집':vacant(i)?'빈 섬':memberName(i)+' 섬'
 // The other end of each line is the railway station nearest to the bridge.
-export const stationNames=[...stops.slice(0,4).map(s=>s.name),'꾸익역']
+export const stationNames=[...stops.slice(0,4).map(s=>s.name),stops[2]!.name]
+// The big station, where the bus of the hill calls on its way.
+export const callName='꾸익역'
 export const ends=[1,-1] as const
 // The stand a bus leaves from when it goes `way`.
 export const standPlace=(i:number,way:Way)=>busAt(i,way,0)
@@ -19,6 +22,8 @@ const beside=(i:number,way:Way,ahead:number,right:number):Place=>{
 export const driverPlace=(i:number,way:Way)=>beside(i,way,2.75,2.35)
 export const signPlace=(i:number,way:Way)=>beside(i,way,-2.75,3.95)
 export const doorPlace=(i:number,way:Way)=>beside(i,way,.7,1.15)
+/** Where one steps down from a bus that has halted on the road. */
+export const doorOf=(p:Place):Place=>({...p,x:p.x-Math.cos(p.yaw)*1.5+Math.sin(p.yaw)*.7,z:p.z+Math.sin(p.yaw)*1.5+Math.cos(p.yaw)*.7})
 export const talkReach=2.6
 const inBus=(p:Place,x:number,z:number,grow:number)=>{
  const s=Math.sin(p.yaw),c=Math.cos(p.yaw),u=x-p.x,v=z-p.z
@@ -27,10 +32,10 @@ const inBus=(p:Place,x:number,z:number,grow:number)=>{
 // Waiting buses, told by whoever draws them. A bus on the road is not a wall.
 const waiting=new Map<number,Way>()
 export const setWaiting=(i:number,way?:Way)=>{if(way===undefined)waiting.delete(i);else waiting.set(i,way)}
-const signs=()=>places??=busRoads().flatMap((_,i)=>ends.map(way=>signPlace(i,way)))
+const signs=()=>places??=busRoads().flatMap((r,i)=>ends.flatMap(way=>[signPlace(i,way),...(r.call?[callPlace(r,way)]:[])]))
 let places:Place[]|undefined
 export function busBlocked(x:number,z:number){
- if((Math.abs(x)<66||Math.abs(x)>215)&&z>-90)return false
+ if((Math.abs(x)<56||Math.abs(x)>215)&&z>-90)return false
  for(const [i,way] of waiting){
   const p=standPlace(i,way)
   if(Math.abs(x-p.x)>6||Math.abs(z-p.z)>6)continue
