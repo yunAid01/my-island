@@ -34,12 +34,12 @@ function mark(){
  }
  return faces
 }
-// Printed on the wearer's left chest only, a hair above the cloth.
-export function t1Mark(p:T.Object3D,s:Shell,color:number,x:number,y:number,width:number){
+// Printed a hair above the cloth: a wearer's left chest, or a pet's front and back.
+export function t1Mark(p:T.Object3D,s:Pick<Shell,'at'>,color:number,x:number,y:number,width:number,lift=.007){
  const pos:number[]=[],spot=(u:number,v:number)=>{
-  let a=0,b=Math.PI/2
-  for(let i=0;i<18;i++){const m=(a+b)/2;if(s.at(m,v).x<u)a=m;else b=m}
-  return s.at(a,v,.007)
+  let a=x-width/2<0?-Math.PI/2:0,b=Math.PI/2
+  for(let i=0;i<19;i++){const m=(a+b)/2;if(s.at(m,v).x<u)a=m;else b=m}
+  return s.at(a,v,lift)
  }
  for(const f of mark())for(let i=0;i<3;i++)spot(x+f[2*i]!*width,y+f[2*i+1]!*width).toArray(pos,pos.length)
  const g=new T.BufferGeometry()

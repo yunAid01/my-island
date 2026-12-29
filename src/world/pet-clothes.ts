@@ -1,7 +1,8 @@
 import {bagOf,ruby,type Purse as MinePurse} from './mine.ts'
-import {petCharmKinds,petClothesKinds,petGemKinds,petIsleKinds,petTrailKinds,type PetRack} from './new-town-save.js'
+import {petCharmKinds,petClothesKinds,petGemKinds,petIsleKinds,petTeamKinds,petTrailKinds,type PetRack} from './new-town-save.js'
 import {rackOf} from './pet-looks.ts'
 import {islePets} from './far-isles/wares.ts'
+import {petTeamKits} from './pet-team-kits.ts'
 import type {SeasonOutfit} from './season-clothes.ts'
 
 // Ten sets a season for the pets, then the ruby cabinet. Written in the same
@@ -74,6 +75,7 @@ const sets:PetOutfit[]=[spring,summer,autumn,winter,gems].flatMap((list,season)=
 }))
 // The three charms keep their numbers, so those places stay empty here.
 islePets.forEach((o,i)=>{sets[petClothesKinds+petGemKinds+petCharmKinds+i]=o})
+sets.push(...petTeamKits)
 export const petClothes:readonly PetOutfit[]=sets
 export const petTrails=[
  {id:'heart',name:'하트 퐁퐁',note:'지나간 자리마다 작은 하트가 톡톡 떠올라.',ruby:1},
@@ -81,7 +83,7 @@ export const petTrails=[
  {id:'star',name:'별가루 발자국',note:'밤길도 환하게 반짝이는 별가루야.',ruby:2},
  {id:'bubble',name:'무지개 방울',note:'동글동글 떠오르다 퐁 하고 터져.',ruby:3}
 ] as const
-if(petClothes.length!==petClothesKinds+petGemKinds+petCharmKinds+petIsleKinds||petTrails.length!==petTrailKinds)throw Error('pet wardrobe does not match its save shape')
+if(petClothes.length!==petClothesKinds+petGemKinds+petCharmKinds+petIsleKinds+petTeamKinds||petTrails.length!==petTrailKinds)throw Error('pet wardrobe does not match its save shape')
 
 type Purse=MinePurse&{wood:number,stock:number[],petRack?:PetRack}
 export const rubies=(s:Purse)=>bagOf(s).ores[ruby]!

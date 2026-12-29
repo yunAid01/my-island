@@ -41,7 +41,7 @@ export async function soloWork(page,width){
    await finish('[data-job="water0"]')
    for(let n=0;n<4;n++){
     await page.click('[data-job="tab1"]')
-    await finish('[data-job^="chop"]')
+    await finish('[data-job="away-chop"]')
    }
    await page.click('[data-job="tab2"]')
    // This route includes a 137m walk, railway crossing and 6.4s construction.

@@ -48,7 +48,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
  back.textContent=hall?'‹ 물고기 기증 보기':'‹ 물고기 도감 보기'
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
- note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 광장 뒤 꾸익 곤충원에서 자기 방을 갖고 살아요.':
+ note.textContent=readOnly?'여행 중에는 곤충 도감을 살펴볼 수 있어요. 채집과 기증은 본섬에서 이용하세요.':hall?'기증한 곤충은 문화의 거리 꾸익 곤충원에서 자기 방을 갖고 살아요.':
   '곤충 그림을 누르면 뜰채를 들고 찾아가요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'

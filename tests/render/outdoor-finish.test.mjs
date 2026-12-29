@@ -35,7 +35,7 @@ test('the soft ground shade fits existing furniture footprints and leaves the co
  assert.equal(texture.format,T.RedFormat)
  const sample=({x,z})=>data[Math.floor(((z-plaza.z)/32+.5)*height)*width+Math.floor((x/32+.5)*width)]
  for(const site of [...plazaBenches,...plazaPlanters,plazaTree])assert.ok(sample(site)<225)
- assert.equal(sample(compass),255)
+ for(let i=0;i<16;i++)assert.equal(sample({x:compass.x+5.5*Math.cos(i*Math.PI/8),z:compass.z+5.5*Math.sin(i*Math.PI/8)}),255)
  assert.equal(sample({x:0,z:4}),255)
  assert.match(a.fragmentShader,/courtShade/)
 })

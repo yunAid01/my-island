@@ -1,4 +1,4 @@
-import {spaceLabel,touch} from '../../render/key-label.ts'
+import {touch} from '../../render/key-label.ts'
 import {nearTown,town} from '../../world/new-town.ts'
 import type * as T from 'three'
 import {nearGarage,garageSpot} from '../../world/village-garage.ts'
@@ -13,7 +13,7 @@ import {nearFishMarket} from '../../world/fish-market.ts'
 import {nearFlowerShop} from '../../world/flower-shop.ts'
 import {nearSupplies} from '../../world/shop-crew.ts'
 import {plazaTree} from '../../world/walk.ts'
-import type {Tool} from '../../world/equipment.ts'
+import {isWeapon,type Tool} from '../../world/equipment.ts'
 import type {Region} from '../../world/terrain.ts'
 import type {workshop} from '../../render/workshop.ts'
 import type {fishing} from '../../render/fishing.ts'
@@ -41,22 +41,30 @@ type Context={
  mailbox:ReturnType<typeof mailWalk>,street:ReturnType<typeof highStreet>,
  reset:()=>void,walk:(x:number,z:number,arrive:()=>void)=>void,enterShop:(key:Parameters<WalkInShops['enter']>[0])=>void,
  launchBoat:()=>void,rideCity:()=>void,picnic:()=>void,greet:()=>void,now:()=>number,vehicleBusy:()=>boolean,setFir:(show:boolean)=>void,
- quick:HTMLElement,use:HTMLElement,newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>,gifts:ReturnType<typeof laterRoom<ReturnType<typeof giftRoom>>>
+ quick:HTMLElement,use:HTMLElement,swing:()=>void,newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>,gifts:ReturnType<typeof laterRoom<ReturnType<typeof giftRoom>>>
 }
 type Frame={
- id:Region,p:T.Object3D,active:0|1,t:number,x:number,z:number,equipped:Tool,unavailable:boolean,sailing:boolean,
+ id:Region,p:T.Object3D,active:0|1,t:number,x:number,z:number,equipped:Tool,unavailable:boolean,striking:boolean,sailing:boolean,
  tourVisible:boolean,firPortrait:boolean,portAction:InteractionAction|undefined,residentAction:InteractionAction|undefined,nearby:InteractionAction|undefined
 }
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
-export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown,gifts}:Context){
- return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
+export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,swing,newTown,gifts}:Context){
+ const hit:InteractionAction={label:'휘두르기',run:swing,swing:true},say=(el:HTMLElement,key:string,a?:InteractionAction)=>{
+  el.hidden=!a
+  if(a){const label=(touch?'':key+' · ')+a.label;if(el.textContent!==label)el.textContent=label}
+ }
+ let was:{shortcut?:InteractionAction,action?:InteractionAction,inYard:boolean,watching:ReturnType<Context['school']['focus']>}|undefined
+ return function resolve({id,p,active,t,x,z,equipped,unavailable,striking,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
+  // The buttons stay where they are during a swing, so that the next press finds them.
+  if(striking&&was){
+   if(was.action?.swing&&nearby?.swing)say(use,'Space',was.action=nearby)
+   return {...was,action:was.action?.swing?was.action:undefined}
+  }
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
   const ride=id==='home'?newTown.ready()?.ride:undefined,riding=!!ride?.riding()
-  const shortcut=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
-  quick.hidden=!shortcut
-  if(shortcut){const label=(touch?'':'F · ')+shortcut.label;if(quick.textContent!==label)quick.textContent=label}
+  let shortcut:InteractionAction|undefined=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
   const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
   const inYard=id==='home'&&nearNursery(p.position.x,p.position.z)
   const watching=school.focus(t,inYard&&!walks.busy()&&Math.hypot(x,z)<.1)
@@ -79,15 +87,19 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
   const boatAction=id==='home'&&nearClubBerth(p.position.x,p.position.z)?{label:'보트 타기',run:()=>{reset();rides.dismount();launchBoat()}}:id==='home'&&nearBoatClubDoor(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
   const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:waterparkSlideAt(p.position.x,p.position.z)!.name+' 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
-  let action=unavailable?undefined:onWaterpark?(waterparkAction??boatAction??tubes.nearby(p.position.x,p.position.z,active)):
+  let action:InteractionAction|undefined=unavailable?undefined:onWaterpark?(waterparkAction??boatAction??tubes.nearby(p.position.x,p.position.z,active)):
    siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??seafood??clerk??florist??(id==='home'?studio.yard.nearby(p.position.x,p.position.z):undefined)??(id==='home'?gifts.ready()?.nearby(p.position.x,p.position.z):undefined)??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??(id==='home'?aquariums.nearby(p.position.x,p.position.z):undefined)??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)
   const platform=unavailable?undefined:ride?.nearby(p.position.x,p.position.z,()=>{reset();rides.dismount();fun.clear()})
   if(riding||platform)action=platform
   const underFir=id==='home'&&Math.hypot(p.position.x-plazaTree.x,p.position.z-plazaTree.z)<7.25
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
-  use.hidden=!action
-  if(action){const label=spaceLabel(action.label);if(use.textContent!==label)use.textContent=label}
-  return {shortcut,action,inYard,watching}
+  const armed=isWeapon(equipped)&&!unavailable&&!onWaterpark&&!riding&&!rides.current()
+  if(armed||action?.swing){
+   if(action?.swing)shortcut=undefined
+   else{action??=shortcut;shortcut=hit}
+  }
+  say(quick,shortcut?.swing?'Space':'F',shortcut);say(use,shortcut?.swing?'F':'Space',action)
+  return was={shortcut,action,inYard,watching}
  }
 }

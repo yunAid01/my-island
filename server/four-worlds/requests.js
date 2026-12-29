@@ -6,7 +6,7 @@ import {villagePresents} from '../village-presents.js'
 import {presentOps} from '../../src/world/presents/present-round.js'
 import {validFreePlots} from '../../src/world/farming/free-farm-save.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
-import {transact,sessionAlive,fourRpc} from './store.js'
+import {transact,replace,sessionAlive,fourRpc} from './store.js'
 
 // A shared part of the world, kept in its own document so that a letter and a
 // harvest in the same second never compete.
@@ -22,8 +22,7 @@ export async function fourProfile(key,member,body,rpc=fourRpc){
  },rpc)
  if(body.op==='save'){
   if(!Number.isSafeInteger(body.revision)||body.revision<1||!validProfile(body.state,member.role%2)||Object.hasOwn(body.state,'post'))return reply(400)
-  return transact(key,member,{peek:['save']},docs=>docs.save.revision!==body.revision?{result:reply(409)}:
-   {write:{save:body.state},result:reply(200,{revision:body.revision+1})},rpc)
+  return await replace(key,member,'save',body.revision,body.state,rpc)?reply(200,{revision:body.revision+1}):reply(409)
  }
  if(giftOps.includes(body.op))return villageGifts(key,member.role,body,member,(k,_slot,apply)=>worldPart(k,member,'gifts',{},apply,rpc))
  if(presentOps.includes(body.op))return villagePresents(key,member.role,body,member,(k,_slot,apply)=>worldPart(k,member,'presents',{},apply,rpc))

@@ -5,6 +5,7 @@ import {terrainMesh} from '../garden-terrain-sample.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {laidRoad} from '../island-wide/laid-road.ts'
 import {group} from '../toys.ts'
+import {seaBenchTerrace} from './sea-bench.ts'
 import {shoreDressing} from './shore-dressing.ts'
 
 const planks=[0xd8ab77,0xb78455,0xc79361,0xd6a16a],oak=0x9a6440,iron=0x4c5a66
@@ -46,5 +47,6 @@ export function longShoreWalks(home:T.Object3D){
   if(!south)for(const b of boardwalks)boards(k,sample,b)
   root.add(k.bake('long-shore-'+(south?'south':'north')))
  }
+ seaBenchTerrace(root)
  for(const mesh of shoreDressing())root.add(mesh)
 }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {joiner,type Joiner} from '../house-kit.ts'
-import {lampPost,lamps,type Lamps} from '../harbor-town/masonry.ts'
+import {blue,lampPost,lamps,stone,type Lamps} from '../harbor-town/masonry.ts'
 import {group} from '../toys.ts'
 import {daisy} from '../flowers/flower-models.ts'
 import {wallSign} from '../shop-room.ts'
@@ -8,7 +8,7 @@ import {crown,greens,lathe,mushroom} from './plants.ts'
 
 // The insect house is a ladybird sitting among honeycombs: a red spotted dome
 // for a back, a dark head with bright eyes for a porch, cells that glow.
-const red=0xe4473f,ink=0x3a2c36,cream=0xfff3d9,honey=0xf5b63c,comb=0xffd978,wax=0xd98f26
+const red=0xe4473f,ink=0x3a2c36,cream=stone.white,honey=0xf5b63c,comb=0xffd978,wax=0xd98f26
 const wide=3.3,tall=2.75,eaves=2.45,round=new T.SphereGeometry(1,24,8)
 // The body sits back from the porch so the face stands clear of the shell.
 const back=-.7
@@ -21,9 +21,9 @@ function hex(k:Joiner,c:number,x:number,y:number,z:number,r:number,d:number,turn
  const g=new T.CylinderGeometry(r,r,d,6);g.rotateX(Math.PI/2);k.put(g,c,x,y,z,{rz:turn},.04);g.dispose()
 }
 function shell(k:Joiner,glow:Lamps){
- k.stones(0xd9c39d,0,0,.35,7.4,.34,6.9,1,.6,0x84725c)
+ k.stones(stone.warm,0,0,.35,7.4,.34,6.9,1,.6,stone.shade)
  lathe(k,cream,0,.3,0,[[wide-.18,0],[wide-.1,.3],[wide-.14,eaves-.3],[0,eaves-.3]],40)
- lathe(k,0xe9c98f,0,.3,0,[[wide-.05,0],[wide+.02,.08],[wide+.02,.42],[wide-.1,.5]],40)
+ lathe(k,blue.roof,0,.3,0,[[wide-.05,0],[wide+.02,.08],[wide+.02,.42],[wide-.1,.5]],40)
  const body=new T.SphereGeometry(1,44,18,0,Math.PI*2,0,Math.PI/2);body.scale(wide+.34,tall,wide+.34);k.put(body,red,0,eaves,0,undefined,0,p=>.84+.2*p.y/tall);body.dispose()
  lathe(k,0xb8322f,0,eaves-.16,0,[[wide-.2,0],[wide+.36,.02],[wide+.4,.14],[wide+.3,.24]],44)
  // The seam between the wing cases, and seven spots on each.
@@ -51,7 +51,7 @@ function head(k:Joiner,glow:Lamps){
   // Round-topped double door of honey-coloured wood.
   k.box(ink,0,1.1,-.35,2.4,2.2,.8);k.box(wax,0,1.02,.08,1.95,2.05,.12);for(const s of [-1,1]){k.box(honey,s*.46,1.04,.16,.86,1.94,.08);hex(k,wax,s*.46,1.38,.2,.31,.06);k.ball(ink,s*.12,.98,.23,.06);for(let i=0;i<3;i++)hex(k,comb,s*.46+(i-1)*.22,.42,.2,.1,.04)
    const g=new T.CylinderGeometry(.24,.24,.03,6);g.rotateX(Math.PI/2);glow.add(g,s*.46,1.38,z+.245);g.dispose()}
-  for(let i=0;i<3;i++)k.box(0xf0dcb4,0,.06+.09*i,.95-.24*i,2.5-.2*i,.13,.42)
+  for(let i=0;i<3;i++)k.box(stone.white,0,.06+.09*i,.95-.24*i,2.5-.2*i,.13,.42)
  })
 }
 const gold=0xf2b63f
@@ -72,13 +72,13 @@ function caterpillar(k:Joiner,x:number,z:number){
  k.ball(0xf58d86,x+.74,.62,z+.36,.1,.06,.05);k.box(red,x+.42,1.16,z,.42,.06,.42);k.pole(red,x+.42,1.3,z,.17,.3)
 }
 export function ladybirdHouse(site:T.Group){
- const g=group(site);g.scale.setScalar(1.35)
+ const g=group(site);g.scale.setScalar(1.08)
  const k=joiner(1409),glow=lamps();k.within(0,0,back,{},()=>shell(k,glow));head(k,glow);honeycomb(k,glow,-1);honeycomb(k,glow,1);caterpillar(k,-3.7,3.35)
  // Toadstools, giant daisies and grass at the feet of the walls.
  for(const [x,z,s,c] of [[3.5,3.3,1.15,0xf08a4a],[4.2,3.6,.8,0xf4c542],[4.75,3.1,1,0xd95f8c]] as const)mushroom(k,x,0,z,s,c)
  for(const [x,z,h,c] of [[5.4,3.2,2.1,0xffffff],[6.1,3.4,1.6,0xffb3cf],[-6.1,2.9,2.2,0xffffff],[-5.5,3.1,1.6,0xc7a6f0]] as const){k.pole(0x4c9a4e,x,h/2,z,.045,h);daisy(k,c,x,h,z+.05,4);k.within(x,.05,z,{},()=>crown(k,greens,0,0,0,4,.9,.13,.8,.2))}
  for(let i=0;i<14;i++){const a=.9+i*.35,x=(wide+.55)*Math.sin(a),z=(wide+.55)*Math.cos(a);crown(k,greens,x,.02,z+back,4,.55,.07,1,.2)}
- for(const s of [-1,1])lampPost(k,glow,s*2.6,4.25,ink,red)
+ for(const s of [-1,1])lampPost(k,glow,s*2.6,4.25)
  g.add(k.bake('ladybird-house'));glow.light(g,0xffd98a,.12)
- wallSign(g,'꾸익 곤충원',1.7,.34,0,1.9,3.66,['#fff6df','#f2b63f','#7a2f2c']).name='insect-sign'
+ wallSign(g,'꾸익 곤충원',1.7,.34,0,1.75,3.8,['#fffaf0','#e9b44a','#23508a']).name='insect-sign'
 }

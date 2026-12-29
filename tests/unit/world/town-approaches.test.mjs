@@ -7,10 +7,10 @@ import {stopPoint,stops} from '../../../src/world/island-rail/stops.ts'
 import {platformScale} from '../../../src/world/island-rail/size.ts'
 import {pass} from '../../support/home-walk-fixture.mjs'
 
-test('the exchange opens onto the west station road and every shop door has a level path',()=>{
+test('the exchange stands right behind the plaza and every shop door has a level path',()=>{
  const gate=townDoor('exchange')
- assert.ok(gate.x>stops[0].x&&gate.x< -58&&gate.z>35&&gate.z<39)
- for(let z=gate.z;z<39;z+=.25)assert.ok(districtLane(gate.x,z,.5)&&pass(gate.x,z))
+ assert.ok(gate.x>5&&gate.x<20&&gate.z>-27&&gate.z<-24)
+ for(let z=gate.z;z<-23.4;z+=.25)assert.ok(districtLane(gate.x,z,.5)&&pass(gate.x,z))
  const mine=townDoor('mine')
  assert.ok(mine.z<townDoor('mineshop').z-10)
  for(let z=mine.z;z<-40.6;z+=.25)assert.ok(districtLane(mine.x,z,.5)&&pass(mine.x,z))
