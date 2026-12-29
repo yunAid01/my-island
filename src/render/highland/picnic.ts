@@ -12,12 +12,11 @@ export function hillPicnic(k:Joiner,level:number){
   k.tube(0x98663e,.035,[[x+.45,level+1.04,z],[x+.65,level+1.21,z],[x+.85,level+1.04,z]],7)
   for(const u of [-.5,-.05]){k.box(cream,x+u,level+.82,z,.29,.035,.29,undefined,.02);k.ball(0xe2a55d,x+u,level+.89,z,.11,.055,.1)}
  }
- // Seat boards end at .42 m, the height a resting friend sits at.
- for(const [x,z,ry] of parkBenches)k.within(x,level,z,{ry},()=>{
-  for(const u of [-.78,.78])k.box(green,u,.17,.05,.17,.36,.5,undefined,.025)
-  for(const v of [-.15,.07,.29])k.box(oak,0,.37,v,2,.09,.2,undefined,.02)
-  for(const u of [-.85,.85])k.box(green,u,.62,-.3,.08,.72,.08,{rx:-.12})
-  for(const y of [.68,.88])k.box(oak,0,y,-.27-(y-.68)*.12,2,.15,.07,{rx:-.12},.02)
- })
+ for(const [x,z] of parkBenches){
+  for(const u of [-.78,.78])k.box(green,x+u,level+.24,z,.19,.48,.52,undefined,.025)
+  for(const v of [-.16,.07,.3])k.box(oak,x,level+.51,z+v,2,.09,.21,undefined,.02)
+  for(const y of [.84,1.04])k.box(oak,x,level+y,z-.35,2,.15,.08,undefined,.02)
+  for(const u of [-.85,.85])k.box(green,x+u,level+.78,z-.33,.08,.65,.08)
+ }
 }
 export {shoreDescent} from './shore-stairs.ts'
