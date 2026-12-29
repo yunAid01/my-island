@@ -58,8 +58,7 @@ export function friendsGreen(home:T.Object3D){
  seaWall(k);pier(k,root)
  root.add(k.bake('friends-green-wood'))
  const garden=group(root)
- const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,floor(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
- for(const [x,z] of [[41.8,77],[52.6,77],[63.4,77],[73,79.6],[38,88.6],[47.6,90.6],[69.2,90.6]] as const)put('apple',x,z,1.15)
- for(let i=0;i<30;i++)put('posy',40.5+i*1.15+.3*Math.sin(i*3),87.6+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
+ const put=(x:number,z:number,size:number)=>{const m=atelierMesh('posy');m.position.set(x,floor(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
+ for(let i=0;i<30;i++)put(40.5+i*1.15+.3*Math.sin(i*3),87.6+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
  batch(garden)
 }
