@@ -23,7 +23,8 @@ function position(db,identity,site,t){
  assert.equal(db.trustedMove(identity,near(site),t).status,200)
 }
 test('actual catalog retains deployed home slot IDs, coordinates, expedition IDs and bounded size',()=>{
- assert.equal(sites.entries.size,374)
+ // 374 slots of the first map, then the 173 trees of the outer land after them.
+ assert.equal(sites.entries.size,374+173)
  for(const [slot,[x,z]] of trees.entries()){
   const item=sites.entries.get('home:0:tree:'+slot)
   assert.equal(item.x,x*span);assert.equal(item.z,z*span)
