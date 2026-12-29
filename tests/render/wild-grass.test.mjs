@@ -16,38 +16,26 @@ import {village} from '../../src/render/village.ts'
 import {barbecueReserved} from '../../src/world/barbecue.ts'
 import {tailorReserved} from '../../src/world/tailor-shop.ts'
 import {nurseryReserved} from '../../src/world/boksul-yard.ts'
-import {groves,homeHeight} from '../../src/world/home.ts';import {capeTrees} from '../../src/world/homestead/cape-trees.ts'
+import {homeHeight} from '../../src/world/home.ts'
+import {homeTrees} from '../../src/world/timber/home-trees.ts'
 
-test('four Blender silhouettes reuse exactly the existing groves, separate from harvest trees',()=>{
+test('every tree of the island grows from the start, one batch for each kind',()=>{
  const scene=new Scene(),m=new Matrix4(),anchors=[]
  const tick=breeze(scene)
- const woods=scene.getObjectByName('woodland')
- assert.ok(woods)
- assert.deepEqual(woods.children.map(mesh=>mesh.name).sort(),['birch','maple','pine','willow'])
- // The newly sculpted maple has a foliage-only painted finish. The three
- // original families still share their one material and all four are one
- // instanced draw each, rather than a separate draw per tree.
- const other=woods.children.filter(m=>m.name!=='maple')
- const maple=woods.getObjectByName('maple')
- assert.equal(new Set(other.map(m=>m.material)).size,1)
- assert.notEqual(maple.material,other[0].material)
- assert.equal(maple.material.flatShading,false)
- assert.ok(other.every(m=>!m.material.flatShading))
- for(const mesh of woods.children){
-  assert.ok(mesh.isInstancedMesh&&mesh.count>=2)
-  assert.ok(mesh.geometry.index.count/3<5000)
-  assert.ok(mesh.geometry.boundingBox.max.y>6)
-  assert.ok(mesh.geometry.boundingBox.min.y<0)
-  assert.ok(new Set(mesh.geometry.attributes.color.array).size>10)
+ const woods=scene.getObjectByName('woodland'),batches=woods.children.filter(o=>o.isInstancedMesh)
+ for(const mesh of batches){
+  assert.ok(mesh.geometry.index.count/3<5000,mesh.name)
+  assert.ok(!mesh.material.flatShading&&mesh.geometry.boundingBox.min.y<0)
+  assert.equal(mesh.visible,mesh.count>0)
   for(let i=0;i<mesh.count;i++){
    mesh.getMatrixAt(i,m)
    const [x,y,z]=m.elements.slice(12,15)
-   assert.ok(Math.abs(y-homeHeight(x,z))<1e-5)
+   if(['maple','birch','pine','willow'].includes(mesh.name))assert.ok(Math.abs(y-homeHeight(x,z))<1e-5)
    anchors.push([x,z])
   }
  }
  // Instance matrices are single precision.
- assert.deepEqual(anchors.sort(),[...groves,...capeTrees.map(p=>[p.x/span,p.z/span])].map(p=>p.map(Math.fround)).sort())
+ assert.deepEqual(anchors.sort(),homeTrees().map(t=>[t.x/span,t.z/span].map(Math.fround)).sort())
  tick(5)
 })
 

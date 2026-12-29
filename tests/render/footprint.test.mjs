@@ -58,7 +58,7 @@ test('expedition collision changes with the actual felled stump, saved reload, s
   const p=islandTrees('amazon',0).find(p=>treeRadius(p.kind,p.width)>stumpRadius+.08)
   assert.ok(p)
   const x=p.x+(treeRadius(p.kind,p.width)+stumpRadius)/2,z=p.z
-  assert.ok(forest.blocked(x,z));assert.ok(forest.chop(p,home));forest.tick(0)
+  assert.ok(forest.blocked(x,z));assert.ok(forest.chop(p,home,p));forest.tick(0)
   assert.ok(forest.blocked(x,z),'standing tree before contact')
   forest.tick(Infinity)
   assert.ok(!forest.blocked(x,z),'narrower visible stump no longer blocks former trunk verge')

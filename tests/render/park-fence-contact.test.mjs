@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {parkIsland} from '../../src/render/park-island.ts'
 import {woodlandGeometry} from '../../src/render/woodland.ts'
-import {atelierMesh} from '../../src/render/atelier.ts'
 import {parkTreeBaseRadius} from '../../src/world/park-timber.ts'
 import {parkGardens} from '../../src/render/park-gardens.ts'
 import {parkClear} from '../../src/world/theme-park.ts'
@@ -27,7 +26,7 @@ test('rendered fence contains no solid geometry across the walkable east boardwa
 })
 test('authored low-tree radii match model roots or skirt, before per-tree scaling',()=>{
  for(const kind of ['pine','maple','willow','birch','fir']){
-  const geo=kind==='fir'?atelierMesh(kind).geometry:woodlandGeometry(kind)
+  const geo=woodlandGeometry(kind)
   const p=geo.getAttribute('position');let r=0
   for(let i=0;i<p.count;i++)if(p.getY(i)>=-.15&&p.getY(i)<=.5)r=Math.max(r,Math.hypot(p.getX(i),p.getZ(i)))
   assert.ok(parkTreeBaseRadius[kind]>=r,kind)
