@@ -1,5 +1,7 @@
 import {pier} from './pier.ts'
 import {quay,quayBenches,quayBenchZ} from './quay.ts'
+import {railClock} from '../island-rail/footing.ts'
+import {westStationLayout} from '../homestead/station-layout.ts'
 import {callAt,portNames,shipNear,type Place,type Port} from './timetable.ts'
 
 // Where people wait for, board and leave the ships.
@@ -21,4 +23,6 @@ export function callText(port:'hill'|'front',seconds:number){
  const {wait,left}=callAt(port,seconds)
  return wait>0?'약 '+Math.ceil(wait)+'초 뒤 도착':'지금 정박 중 · '+Math.ceil(left)+'초 뒤 출발'
 }
+/** The ships' clock; none where the old terminal without the high pier still stands. */
+export const shipClock=()=>westStationLayout()?railClock():undefined
 export {portNames}

@@ -41,7 +41,7 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
   const x=-3.6+i*.313
   return [[x,6.86-.1*Math.sin((i%6)/6*Math.PI),2.42],[Math.sign(x||1)*(5.35+(i%12)*.3),5.5-.08*(i%3),1.62]] as [number,number,number][]
  }),.065,.35,1.7))
- wallSign(g,harbour?hillPort:'꾸익역',3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
+ wallSign(g,hillPort,3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
  wallSign(g,harbour?'유람선 타는 곳':'꾸버랜드행',2.7,.56,0,3.36,2.6,['#1f8f8a','#eab54c','#fffbe8'])
  // Two halos of light turn about the dome: the way to the future.
  const halo=group(g,0,11.7,-1),rings=[[3.05,.055],[3.45,.035]].map(([r,w],i)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,64));litGlass(m,i?0xffd27a:aqua,.55,2);halo.add(m);return m})

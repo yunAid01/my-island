@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {rise,span} from '../../world/harbor.ts'
 import {ship} from '../../world/cruise/route.ts'
+import {westStationLayout} from '../../world/homestead/station-layout.ts'
 import {shipAt} from '../../world/cruise/timetable.ts'
 import {yard} from '../boat-form.ts'
 import {fleet} from './fleet.ts'
@@ -16,7 +17,7 @@ export function cruise(home:T.Object3D,notice:(text:string)=>void){
  let ships:ReturnType<typeof fleet>|undefined,ladder:T.Object3D|undefined,down=0,clock=0
  return {ride,
   build(){
-   if(ships)return false
+   if(ships||!westStationLayout())return false
    const root=new T.Group();root.name='island-cruise';root.scale.set(1/span,1/rise,1/span);home.add(root)
    ships=fleet(root);ladder=sideLadder(root);waitingQuay(root);return true
   },

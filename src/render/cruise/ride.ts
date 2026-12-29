@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {walkingGround} from '../../world/journey.ts'
-import {railClock} from '../../world/island-rail/footing.ts'
-import {ashore,waitingAt,onFrontPier,passengerOf,portNames,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
+import {ashore,waitingAt,onFrontPier,passengerOf,portNames,shipClock,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
 import {aboard,callAt,petSeat,riderSeat,shipAt,type Place,type Port} from '../../world/cruise/timetable.ts'
 import {quayView} from './quay-view.ts'
 import {fitPet,minibus,type Passenger} from '../island-wide/passengers.ts'
@@ -16,7 +15,7 @@ const level=new T.Quaternion(),hip=.4,petSize=.8
 // without a word to the server. Whoever comes too early waits on the pier.
 export function cruiseRide(notice:(text:string)=>void){
  let on:number|Port|undefined,left:Port|undefined,told='',mine=(_:number)=>true,role=0,live=false
- const view=quayView(),last=new T.Vector3(),now=()=>railClock()??0,owner=(i:number)=>live?role:i
+ const view=quayView(),last=new T.Vector3(),now=()=>shipClock()??0,owner=(i:number)=>live?role:i
  const place=(q:{x:number,y:number,z:number,yaw:number},who:number,ship:number|Port):Place=>typeof ship==='string'?waitingSeat(ship,who):aboard(ship,now(),{...q,y:q.y-hip})
  function sit(actor:Passenger,who:number,ship:number|Port,t:number){
   const p=place(riderSeat(who),who,ship);actor.ridePose(t,level)
@@ -38,14 +37,14 @@ export function cruiseRide(notice:(text:string)=>void){
   notice(wait>0?'배가 '+Math.ceil(wait)+'초 뒤에 들어와. 바다 보며 기다리자!':'유람선에 탔어! 곧 출발해. 다음은 '+portNames[port==='hill'?'front':'hill']+'야.')
  }
  return {
-  frame:(lens:T.Camera)=>{if(railClock()!==undefined&&(on===undefined||on==='front'))view(lens,last,on==='front',now())},
+  frame:(lens:T.Camera)=>{if(shipClock()!==undefined&&(on===undefined||on==='front'))view(lens,last,on==='front',now())},
   riding:()=>on!==undefined,
   /** From the terminal: straight aboard, or to the bench until the next ship. */
   embark(prepare:()=>void){
-   if(railClock()!==undefined)go('hill',prepare)
+   if(shipClock()!==undefined)go('hill',prepare)
   },
   nearby(x:number,z:number,prepare:()=>void){
-   if(railClock()===undefined)return undefined
+   if(shipClock()===undefined)return undefined
    if(typeof on==='string'){const port=on;return {label:'그만 기다리기 · 약 '+Math.ceil(callAt(port,now()).wait)+'초',run:()=>land(port)}}
    if(on!==undefined){
     const at=shipAt(on,now()),name=portNames[at.port??at.next],ship=on

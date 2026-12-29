@@ -1,6 +1,5 @@
 import {everyText} from '../world/cruise/timetable.ts'
-import {callText} from '../world/cruise/ports.ts'
-import {railClock} from '../world/island-rail/footing.ts'
+import {callText,shipClock} from '../world/cruise/ports.ts'
 import {hillPort} from '../world/port-names.ts'
 import {stationLines,parkLine,lapLine,playLines,lineOpen,type IsleId,type LapId,type LineId} from '../world/station-lines.ts'
 
@@ -50,7 +49,7 @@ export function stationChoice(reset:()=>void){
  document.body.append(dialog)
  let depart:((id:LineId|LapId)=>void)|undefined,ticker=0
  // The lap card tells when its next ship leaves.
- const lap=dialog.querySelector<HTMLButtonElement>('[data-line=lap]'),times=()=>{const t=railClock();if(!lap)return;lap.hidden=t===undefined;if(t!==undefined)lap.querySelector('em')!.textContent=callText('hill',t)}
+ const lap=dialog.querySelector<HTMLButtonElement>('[data-line=lap]'),times=()=>{const t=shipClock();if(!lap)return;lap.hidden=t===undefined;dialog.classList.toggle('single',lap.hidden);dialog.classList.toggle('pair',!lap.hidden);if(t!==undefined)lap.querySelector('em')!.textContent=callText('hill',t)}
  dialog.addEventListener('close',()=>clearInterval(ticker))
  const close=()=>{depart=undefined;dialog.close();reset()}
  dialog.querySelector<HTMLButtonElement>('.later')!.onclick=close
