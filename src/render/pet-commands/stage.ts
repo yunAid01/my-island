@@ -38,7 +38,8 @@ export function commandStage(){
   if(act?.run&&!act.lead)aside(pos,[...borrowed.values()].filter(o=>o!==b).map(o=>o.pos),floor,.8)
   pos.y+=((floor(pos.x,pos.z)??root.position.y)+.008-pos.y)*(1-Math.exp(-dt*18))
   if(far<.09)b.settled??=t
-  const running=goal.run||b.settled===undefined&&far>.09
+  // On the way back to a walking owner nobody is in place yet, however settled they were at play.
+  const running=goal.run||(!act||b.settled===undefined)&&far>.09
   b.yaw=steer(b.yaw,running&&step>.002?Math.atan2(dx,dz):goal.yaw,dt)
   const pose=running?undefined:goal.pose,ease=Math.exp(-dt*14)
   // Interrupted half way over, a pet comes upright by the short way instead of in one jump.
