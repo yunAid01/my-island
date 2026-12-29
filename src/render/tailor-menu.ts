@@ -10,6 +10,8 @@ import {produceName,type Settlement} from '../world/settlement.ts'
 import {tailorBook,mirror,rackOf,gradeOf,rackNames,rackItems,racks,samples} from './tailor-parts.ts'
 import {style} from './tailor-style.ts'
 export {tailorBook,rackOf,gradeOf,rackItems,rackNames} from './tailor-parts.ts'
+// Sets from the far islands hang here once they are owned.
+const far=7
 export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlement,save:()=>void,notice:(s:string)=>void,avatar?:(owner:number)=>string|undefined){
  const book=tailorBook(profile,home,save)
  const panel=document.createElement('dialog')
@@ -32,7 +34,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const cards=new Map(clothes.map((_,i)=>[i,get('[data-look="'+i+'"]')] as const))
  let model:ReturnType<typeof mirror>|undefined,picture:ReturnType<typeof samples>|undefined
  let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false
- function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet||owned.includes(i))&&(!hats||!designerOf(clothes[i])))}
+ function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet&&rack!==far||owned.includes(i))&&(!hats||!designerOf(clothes[i])))}
  function paint(message=''){
   const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
   const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?designerOf(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,current=worn===index
@@ -49,7 +51,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   const short=needs.filter(([,have,need])=>have<need)
   get('.purse').textContent=home.miles.toLocaleString('ko-KR')
   for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
-   tab.hidden=closet&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i)&&(!hats||!designerOf(clothes[i])))
+   tab.hidden=(closet||Number(tab.dataset.rack)===far)&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i)&&(!hats||!designerOf(clothes[i])))
    tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rack))
   }
   const list=new Set(listed())
@@ -138,7 +140,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    const card=cards.get(index)!
    card.focus();card.scrollIntoView({block:'nearest'})
   },
-  open:()=>panel.open,
+  open:()=>panel.open,read:book.read,apply:book.apply,
   hat:(i:number)=>book.read(i).hat,
   wearing:(i:number)=>book.read(i).wearing
  }

@@ -102,3 +102,4 @@ def gable(k, f, u0, u1, v0, v1, z, h, roof, wall, eave=.5, along='u', thick=.18)
     for a, s in ((lo, 1), (hi, -1)):              # barge boards close the roof thickness
         for q in ([P(a, b0 - eave, z - drop - thick), P(a, m, z + h - thick), P(a, m, z + h), P(a, b0 - eave, z - drop)], [P(a, m, z + h - thick), P(a, b1 + eave, z - drop - thick), P(a, b1 + eave, z - drop), P(a, m, z + h)]):
             k.face(flip(q if s < 0 else q[::-1]), 'half-timber')
+    beam(k, P(lo, m, z + h + .05), P(hi, m, z + h + .05), .3, .16, roof, True)              # ridge tiles

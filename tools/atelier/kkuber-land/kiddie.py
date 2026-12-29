@@ -2,7 +2,8 @@
 import math
 import numpy as np
 from form import Kit, beam, ccw, dome, gable, lathe, tube
-from houses import windows
+from craft import window
+from entries import corners, ground
 from mass import Frame, panel
 from towers import arch, at, faces, finial, merlons, square, turret
 
@@ -25,7 +26,7 @@ def turntable(r, colours):
     """Spinning floor with little round cars; origin at its middle."""
     k = Kit(); lathe(k, 0, 0, 0, [(r - 1.2, 0), (r - 1.2, .35), (0, .36)], ['cream', 'deck'], 28); lathe(k, 0, 0, .35, [(1, 0), (.7, 1.6), (1.2, 2.2), (.3, 3)], [colours[0], 'gold', colours[1]], 12); n = max(6, int(r * 1.1))
     for i in range(n):
-        a = i / n * math.tau; c = at((0, 0), r - 2.7, a); m = colours[i % 3]; beam(k, (0, 0, .9), (*c, .8), .12, .12, 'steel-white'); lathe(k, *c, .4, [(.55, 0), (.95, .35), (.95, .8), (.7, .85), (.7, .4)], [m, m, 'ivory', 'ivory'], 10); lathe(k, *c, .7, [(.22, 0), (.2, .5), (.12, .62), (.19, .8), (0, 1.02)], ['sky', 'sky', 'skin', 'hair'], 6)
+        a = i / n * math.tau; c = at((0, 0), r - 2.7, a); m = colours[i % 3]; beam(k, (0, 0, .9), (*c, .8), .12, .12, 'steel-white'); lathe(k, *c, .4, [(.55, 0), (.95, .35), (.95, .8), (.7, .85), (.7, .4)], [m, m, 'ivory', 'ivory'], 10)
     return k
 
 
@@ -34,7 +35,9 @@ def hall(k, park, x, y, wall, roof, h, rise=.3, trim='ivory'):
     from shapely.geometry import Polygon
     ring, z = park.building(x, y); r = ccw([tuple(p) for p in Polygon(ring).minimum_rotated_rectangle.exterior.coords[:-1]]); f = max((Frame(a, b) for a, b in zip(r, r[1:] + r[:1])), key=lambda f: f.long); d = math.dist(r[0], r[1]) + math.dist(r[1], r[2]) - f.long
     k.walls(f.rect(0, f.long, 0, d), z - 4, z + h, wall); gable(k, f, 0, f.long, 0, d, z + h, d / 2 * rise, roof, wall, .8)
-    for g in (f, Frame(f.at(f.long, d), f.at(0, d))): windows(k, g, .4, f.long - .4, z + .4, 2.5, .66, 3.6, 'glass-light', trim); panel(k, g, 0, g.long, z + h - .8, z + h - .3, trim, .06)
+    for g in (f, Frame(f.at(f.long, d), f.at(0, d))): ground(k, g, .4, f.long - .4, z, ('royal', 'red', 'green-rail', 'wine')[int(abs(x)) % 4], 'ivory', 'granite', 3.2, 1.9, .75, 'glass-light', 'rose-pink', None, 'cloth'); corners(k, g, 0, f.long, z - .3, z + h, trim); panel(k, g, 0, g.long, z + h - .8, z + h - .3, trim, .06)
+    for g in (Frame(f.at(f.long, 0), f.at(f.long, d)), Frame(f.at(0, d), f.at(0, 0))):          # gable ends
+        ground(k, g, .4, d - .4, z, 'copper', 'ivory', 'granite', 3.4, 1.9, .75, 'glass-light', 'bloom-violet', None, 'cloth', 99); corners(k, g, 0, d, z - .3, z + h, trim); high = d / 2 * rise; high > 1.4 and window(k, g, d / 2, z + h + .15, 1.6, min(1.5, high * .55), trim, 'glass-blue')
     return f, d, z
 
 
@@ -43,7 +46,7 @@ def boats(park):
     lathe(k, *c, z + .2, [(2.6, 0), (2.4, .7), (1, .9), (.7, 2.2), (1.5, 2.5), (.3, 2.7), (.2, 3.6), (0, 4)], ['cast-rock', 'cast-rock', 'ivory', 'cyan', 'cyan', 'ivory', 'ivory'], 14); k.bake('campus-boat-pool')
     k = Kit()
     for i in range(9):
-        a = i / 9 * math.tau; p = at((0, 0), 8.6, a); d = (-math.sin(a), math.cos(a)); m = ('red', 'yellow', 'royal', 'green-rail')[i % 4]; tube(k, [(p[0] - d[0] * 1.3, p[1] - d[1] * 1.3, .45), (*p, .3), (p[0] + d[0] * 1.3, p[1] + d[1] * 1.3, .5)], .62, m, 9); lathe(k, *p, .75, [(.25, 0), (.22, .5), (.13, .62), (.2, .82), (0, 1.05)], ['ivory', 'ivory', 'skin', 'hair'], 6)
+        a = i / 9 * math.tau; p = at((0, 0), 8.6, a); d = (-math.sin(a), math.cos(a)); m = ('red', 'yellow', 'royal', 'green-rail')[i % 4]; tube(k, [(p[0] - d[0] * 1.3, p[1] - d[1] * 1.3, .45), (*p, .3), (p[0] + d[0] * 1.3, p[1] + d[1] * 1.3, .5)], .62, m, 9)
         for s in (-1.3, 1.3): lathe(k, p[0] + d[0] * s, p[1] + d[1] * s, .4, [(.05, -.4), (.55, 0), (0, .4)], m, 8)
     o = k.bake('spin-boats'); o.location = (*c, z + .1); park.rides.append({'name': 'spin', 'object': 'spin-boats', 'at': [*c, z + .1], 'speed': .22})
 

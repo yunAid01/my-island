@@ -1,24 +1,26 @@
-"""One place for colour: sampled from the owner's film, then warmed and lifted a little. Sizes stay real, only colour changes here."""
+"""One place for colour: the main island's honey stone, cream walls, terracotta and fresh green. Sizes stay real, only colour changes here."""
 import shapes
 import trees
 
 EXACT = {
-    'glass': 0x46656a, 'glass-light': 0x6b8785, 'glass-blue': 0x557d90, 'glass-dark': 0x3e545a, 'frame': 0x57534d, 'void': 0x2c2b2a, 'asphalt': 0x8b8782, 'kerb': 0xcfc9bd, 'paving': 0xcfc4b0, 'paving-grid': 0xd9d2c4, 'paving-warm': 0xb48d7c,
-    'maroon': 0xa88878, 'maroon-dark': 0x82675a, 'terracotta': 0xb98a6f, 'cream': 0xe7dcc5, 'pearl': 0xebe6da, 'white': 0xe8e3d7, 'grey-panel': 0xcdc8bd, 'glass-green': 0x629f88, 'glass-mint': 0x8db5a2, 'glass-noise': 0x6c9c80, 'glass-sky': 0xa4bdbd,
-    'olive': 0xa89664, 'sky-roof': 0xa9d2d0, 'deep-roof': 0x5589a3, 'roof': 0xcdc1aa, 'roof-dark': 0x6b655e, 'roof-red': 0xae5145, 'roof-blue': 0x6489a3, 'teal-roof': 0x7ba58d, 'tile-brown': 0x8f6350, 'tile-slate': 0x72716f, 'solar': 0x374a63,
-    'lawn': 0xa3ac5e, 'turf': 0x8fa152, 'turf-light': 0x9dae5d, 'hedge': 0x6f8845, 'wall-ivy': 0x7b9549, 'timber': 0xb78d62, 'ballast': 0xaa9d8b, 'sleeper': 0x8f8170, 'rail': 0x7f6e61, 'slate': 0x77726c, 'steel': 0xb3b2ab, 'metal': 0xaaa8a1, 'louvre': 0x9d9b94,
-    'concrete': 0xc2bcb0, 'granite': 0xd4cdbf, 'granite-dark': 0xa0978a, 'stone': 0xd9d6d0, 'stone-dark': 0xa9a194, 'brick-red': 0xa3796a, 'brick-orange': 0xb88e74, 'brick-tan': 0xc6ab92, 'brick-dark': 0x8e7463, 'sand': 0xdcc9a5, 'beige': 0xddcdb0,
-    'rock': 0x978b7b, 'bark': 0x775a41, 'leaf-core': 0x4c6330, 'sea': 0x4b9194, 'car-white': 0xece9e1, 'car-dark': 0x4b5057, 'rail-green': 0x5f8a6c, 'cobble': 0xcbc3b4, 'soil': 0xa9825c, 'track-red': 0xb66a51, 'court-blue': 0x688fa0,
-    'tile-orange': 0xd08557, 'tile-pink': 0xcc9c8d, 'tile-sky': 0xb4bcbb, 'awning-red': 0xb8604f, 'awning-cream': 0xead9ba, 'awning-green': 0x72906d, 'art-a': 0x7d93a8, 'art-b': 0xcf9468, 'art-c': 0x9bb08a, 'train-yellow': 0xe3b246,
+    'glass': 0x78aab2, 'glass-light': 0xa6d0c8, 'glass-blue': 0x82bad0, 'glass-dark': 0x5f909c, 'frame': 0x6b5344, 'void': 0x3a2f28, 'asphalt': 0x968a80, 'kerb': 0xe0cfae, 'paving': 0xe3c899, 'paving-grid': 0xecd7ae, 'paving-warm': 0xcf8f6a,
+    'maroon': 0xbd7f63, 'maroon-dark': 0x925b47, 'terracotta': 0xd2875c, 'cream': 0xf6e3b9, 'pearl': 0xf7ecd2, 'white': 0xf5ead2, 'grey-panel': 0xddd0b8, 'glass-green': 0x5fb089, 'glass-mint': 0x93cda9, 'glass-noise': 0x74b184, 'glass-sky': 0xa9d3d0,
+    'olive': 0xd8b762, 'sky-roof': 0x9fdcd5, 'deep-roof': 0x3f93b0, 'roof': 0xdcc598, 'roof-dark': 0x7b6452, 'roof-red': 0xcf5a41, 'roof-blue': 0x5a95ba, 'teal-roof': 0x5fb091, 'tile-brown': 0xa96546, 'tile-slate': 0x80736b, 'solar': 0x35557c,
+    'lawn': 0x95c44f, 'turf': 0x7fb846, 'turf-light': 0x95cb52, 'hedge': 0x5f9c3c, 'wall-ivy': 0x74ad45, 'timber': 0xcf9455, 'ballast': 0xb9a282, 'sleeper': 0x9a7c5d, 'rail': 0x846c5b, 'slate': 0x857566, 'steel': 0xbdb6a6, 'metal': 0xb7ae9d, 'louvre': 0xafa088,
+    'concrete': 0xd2c4a8, 'granite': 0xe4d3b0, 'granite-dark': 0xb5a080, 'stone': 0xe8dcc2, 'stone-dark': 0xbfa98a, 'brick-red': 0xc27455, 'brick-orange': 0xd58f5d, 'brick-tan': 0xdfb584, 'brick-dark': 0x9f6c4f, 'sand': 0xefd299, 'beige': 0xefd7a6,
+    'rock': 0xa89072, 'bark': 0x86593a, 'leaf-core': 0x47752c, 'sea': 0x3fa9ac, 'car-white': 0xf5eedc, 'car-dark': 0x565760, 'rail-green': 0x4f9a68, 'cobble': 0xdcc8a0, 'soil': 0xb57f4c, 'track-red': 0xcf6a48, 'court-blue': 0x5f9fbd,
+    'tile-orange': 0xe88a4c, 'tile-pink': 0xe6a28b, 'tile-sky': 0xb2d0cb, 'awning-red': 0xd9573f, 'awning-cream': 0xf8e0ae, 'awning-green': 0x5fa866, 'art-a': 0x6f9fc0, 'art-b': 0xe8964f, 'art-c': 0x95c573, 'train-yellow': 0xf2b93a,
     'cloth-a': 0x6485a3, 'cloth-b': 0xc67a5b, 'cloth-c': 0xdcb463, 'cloth-d': 0x7f9f77, 'skin': 0xe9c3a2, 'hair': 0x55423a, 'glow-warm': 0xffdca8, 'glow-white': 0xfaf3e2, 'glow-mint': 0xcfe6cf,
 }
 LEAVES = {                                             # shade, middle, sun
-    'foliage-oak': (0x5d7a38, 0x7b9849, 0xa0b45f), 'foliage-deep': (0x4c6733, 0x688540, 0x8aa152), 'foliage-gold': (0x8b9040, 0xaeac4e, 0xcdbf68),
-    'foliage-red': (0x8d4d37, 0xb06c46, 0xcb925c), 'foliage-pine': (0x415c3a, 0x587548, 0x768f5a), 'foliage-grass': (0x7e8f48, 0x9eaa5a, 0xbdc07c),
+    'foliage-oak': (0x4f8a2c, 0x6cae3a, 0x98cb52), 'foliage-deep': (0x3f7430, 0x57953a, 0x7cb848), 'foliage-gold': (0xb08f2c, 0xd6b13c, 0xeed063),
+    'foliage-red': (0xa94a2e, 0xd2703c, 0xe99b55), 'foliage-pine': (0x35683a, 0x4b8548, 0x6ca35c), 'foliage-grass': (0x76a53c, 0x98c44c, 0xc0d870),
 }
+
+EXTRA = {'bus-glass': (0xcfe9e6, .22, 0), 'hall-wall': (0xf3ddb4, .6, 0), 'hall-white': (0xfbf3e2, .6, 0), 'hall-floor': (0xe2cfae, .35, 0), 'hall-light': (0xffffff, .6, 0)}        # the viewer makes the first see-through and lights the hall ones from within
 
 
 def apply():
-    trees.FOLDER = shapes.FOLDER
+    trees.FOLDER = shapes.FOLDER; shapes.PALETTE.update(EXTRA)
     for name, (colour, rough, metal) in list(shapes.PALETTE.items()): shapes.PALETTE[name] = (EXACT.get(name, colour), max(rough, .22), metal * .5)
     for name, tones in LEAVES.items(): trees.LEAVES[name] = (tones, *trees.LEAVES[name][1:])

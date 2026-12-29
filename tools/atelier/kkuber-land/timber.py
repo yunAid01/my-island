@@ -93,13 +93,7 @@ def car():
     k.box(0, 0, .28, 1.35, 3.3, .22, 'rail-red'); k.box(0, 0, .5, 1.45, 3.2, .5, 'wine')
     for y in (-1.05, -.05, .95):
         k.box(0, y + .35, .95, 1.3, .16, .75, 'black')
-        for x in (-.33, .33): person(k, x, y, .8, ('yellow', 'sky', 'rose-red', 'mint')[int(x > 0) * 2 + int(y > -.5)])
     for x in (-.6, .6):
         for y in (-1.2, 1.2): lathe(k, x, y, 0, [(.16, 0), (.16, .24)], 'steel', 6)
     k.box(0, -1.68, .55, 1.2, .1, .3, 'gold')
     return k
-
-
-def person(k, x, y, z, shirt):
-    lathe(k, x, y, z, [(.2, 0), (.17, .5), (.06, .58)], shirt, 6); lathe(k, x, y, z + .56, [(.1, 0), (.15, .12), (.1, .27), (0, .3)], 'skin', 6)
-    lathe(k, x, y + .02, z + .7, [(.165, 0), (.12, .16), (0, .2)], 'hair', 6)

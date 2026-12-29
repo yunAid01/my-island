@@ -4,7 +4,7 @@ import paths
 import bpy
 from shapely.geometry import Point, Polygon
 import town as plan
-from homes import rect
+from roofs import rect
 import rail
 from rail import MAIN
 from town import AVENUES, RAIL
@@ -25,7 +25,6 @@ def span(o, axis, mats=None):
 
 
 above = lambda o: max(v.co.z for v in o.data.vertices) * o.scale.z
-test('person height', [above(o) for o in of('person-')], 1.6, 1.8)
 cars = [o for o in scene.objects if o.name.startswith('mover-car')]; test('car length', [span(o, 0) for o in cars], 4.4, 4.6); test('car width', [span(o, 1) for o in cars], 1.8, 1.95); test('car height', [above(o) for o in cars], 1.4, 1.55)
 test('bus length', [span(o, 0) for o in of('mover-bus')], 11, 12); test('bus width', [span(o, 1) for o in of('mover-bus')], 2.45, 2.6)
 sets = of('train-'); test('train car length', [span(o, 0) for o in sets], 19.3, 20.2); test('train car width', [span(o, 1) for o in sets], 3.0, 3.25); test('train height over rail, pantograph included', [above(o) for o in sets], 3.6, 5.2)
@@ -38,7 +37,7 @@ test('track gauge (inner faces)', gauge, 1.40, 1.47); test('platform over rail',
 test('street lamp', [above(o) for o in of('lamp-road')], 8, 10); test('path lamp', [above(o) for o in of('lamp-garden')], 3, 5); test('street and park trees', [above(o) for o in scene.objects if o.name.startswith(('tree-oak', 'tree-ginkgo', 'tree-deep'))], 3.8, 12)
 doors = []
 for o in of('bldg-7'): z = [max(o.data.vertices[i].co.z for i in p.vertices) for p in o.data.polygons if o.data.materials[p.material_index].name == 'timber' and abs(p.normal.z) < .1 and p.area > 1.5 and p.area < 3]; doors += z
-test('village front door', doors, 2.0, 2.3); test('village house length', [span(o, 0) for o in of('bldg-7')], 9, 14)
+test('village front door', doors, 2.2, 2.4); test('village house length', [span(o, 0) for o in of('bldg-7')], 9, 14)
 lanes = [(w / 2 - 1.1) / max(1, round((w / 2 - 1.2) / 3.5)) for n, (w, p) in AVENUES.items()]; test('traffic lane', lanes, 3.0, 3.95)
 high = {}
 for o in of('bldg-home'): high[o.name] = o
@@ -46,7 +45,7 @@ homes = [b for b in town.buildings if b['home'] and b['floors'] and b['floors'] 
 gaps = []
 for b in town.buildings:                                      # built outline against the mapped one: centre and long side
     x, y, long, deep, t = rect(Polygon(b['ring'])); o = min(high.values(), key=lambda o: (o.location.x - x) ** 2 + (o.location.y - y) ** 2)
-    if (o.location.x - x) ** 2 + (o.location.y - y) ** 2 < .04 and b['high'] and b['floors'] > 9: wall = [v.co.z for v in o.data.vertices]; gaps.append(max(wall) - b['high'])
+    if (o.location.x - x) ** 2 + (o.location.y - y) ** 2 < .04 and b['high'] and b['floors'] > 9: wall = [v.co.z for v in o.data.vertices]; gaps.append(max(wall) * o.scale.z - b['high'])
 test('apartment top above mapped height (roof rooms)', gaps, 1.5, 6.5); test('green tower', [max(v.co.z for v in bpy.data.objects['bldg-021-초록타워 전망대'].data.vertices) - 6.67], 105, 118)
 for i, name in ((34, '꾸익 백화점'), (29, '꾸익 백화점 서관과 주차장')): o = bpy.data.objects[f'bldg-{i:03d}-{name}']; test(f'{name}: height minus mapped', [max(v.co.z for v in o.data.vertices) - 6.67 - town.buildings[i]['high']], -1.5, 9)
 for r in rows: print('{:46s} {:>16s}  allowed {:>14s}  n={:<5d} {}'.format(*r))

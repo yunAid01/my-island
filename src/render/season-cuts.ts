@@ -23,7 +23,7 @@ export function seasonCoat(p:T.Group,o:SeasonOutfit){
  bodyWork[base!.op]!(p,f,o)
  for(const s of rest)coatStitch[s.op]!(p,f,s,o)
 }
-const trousers:Record<string,'c'|'t'|'d'>={tail:'c',suit:'c',overall:'c',wetsuit:'c',puffer:'c',jacket:'d',vest:'d',hoodie:'d',tee:'d',knit:'d',cardigan:'d'}
+const trousers:Record<string,'c'|'t'|'d'>={tail:'c',suit:'c',overall:'c',wetsuit:'c',puffer:'c',jacket:'d',varsity:'d',vest:'d',hoodie:'d',tee:'d',knit:'d',cardigan:'d'}
 export function seasonBoot(p:T.Group,o:SeasonOutfit){
  const {color,trim,accent,season,grade}=o,sole=deeper(color,.35)
  tailored(p,'brim',color,0,.187,.011,.317,.108,.346)

@@ -35,18 +35,6 @@ def car(mat):
     return k
 
 
-def bus():
-    """City bus 11.4 x 2.5 x 3.2 m."""
-    k = Kit(); body(k, [(-5.7, 2.4, .4, 3.05, .2), (-5.5, 2.5, .3, 3.15, .24), (5.4, 2.5, .3, 3.15, .24), (5.7, 2.36, .4, 3.0, .2)], 'cloth-d')
-    for s in (-1, 1):
-        for i in range(6): k.box(-4.6 + i * 1.75, s * 1.25, 1.25, 1.5, .05, 1.2, 'glass-dark')
-    for x in (1.2, 4.9): k.box(x, -1.26, .42, 1.1, .05, 2.1, 'glass-light')
-    k.box(5.68, 0, 1.1, .06, 2.1, 1.5, 'glass-dark'); k.box(5.69, 0, 2.66, .06, 1.5, .24, 'glow-warm'); k.box(-.5, 0, 3.12, 6.5, 1.5, .1, 'solar')
-    for x in (-3.4, 3.5):
-        for y in (-1.12, 1.12): wheel(k, x, y, .48, .28)
-    return k
-
-
 def pod():
     """Six-seat driverless pod, 3.9 x 1.9 x 2.2 m."""
     k = Kit(); body(k, [(-1.95, 1.5, .4, 1.7, .3), (-1.7, 1.86, .25, 2.05, .4), (1.7, 1.86, .25, 2.05, .4), (1.95, 1.5, .4, 1.7, .3)], 'pearl'); body(k, [(-1.0, 1.4, 1.98, 2.15, .06), (1.0, 1.4, 1.98, 2.15, .06)], 'solar')
@@ -64,17 +52,6 @@ def drone():
         k.box(0, a * .26, 0, .5, .04, .05, 'frame')
         for u in (-.2, .2): k.box(u, a * .26, .04, .04, .04, .28, 'frame')
         for b in (-1, 1): beam(k, (0, 0, .42), (a * .52, b * .52, .46), .05, .05, 'frame'); k.drum(a * .52, b * .52, .44, .04, .04, .1, 'frame', 6); k.drum(a * .52, b * .52, .54, .24, .24, .015, 'glass-sky', 12)
-    return k
-
-
-def person(n):
-    """Standing neighbour 1.64 to 1.76 m tall, rounded like the game's villagers but in true proportion to doors and cars."""
-    k = Kit(); rng = Random(n); shirt = ('cloth-a', 'cloth-b', 'cloth-c', 'cloth-d')[n % 4]; legs = ('car-dark', 'soil', 'steel', 'roof-blue')[n % 4]; h = (1.64, 1.76, 1.68, 1.72)[n % 4]; s = h / 1.7
-    for y in (-.1, .1): k.drum(0, y, .05 * s, .07, .09, .76 * s, legs, 8); k.box(.05, y, 0, .28, .11, .08, 'frame')
-    k.drum(0, 0, .78 * s, .17, .2, .3 * s, shirt, 10); k.drum(0, 0, 1.08 * s, .2, .1, .3 * s, shirt, 10); k.drum(0, 0, 1.36 * s, .05, .05, .06 * s, 'skin', 8, False)
-    for y in (-1, 1): beam(k, (0, y * .2, 1.3 * s), (.05, y * .27, .85 * s), .09, .09, shirt); blob(k, (.06, y * .28, .8 * s), .055, 'skin', rng, 6, 4, 1, 0)
-    blob(k, (0, 0, h - .16), .145, 'skin', rng, 10, 7, 1.06, 0); blob(k, (-.035, 0, h - .13), .162, 'hair', rng, 10, 7, .8, 0)
-    for y in (-.05, .05): k.box(.139, y, h - .17, .02, .025, .04, 'frame')
     return k
 
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {fourWorlds,memberNames} from '../../src/world/four-worlds.js'
 import {initialAccountProfile} from '../../server/account-profile-fields.js'
 import {pack} from '../../server/village-rows.js'
+import {islandStory} from './island-life.mjs'
 export const saveKeyHex='a'.repeat(64)
 export const passwords=Object.fromEntries(Object.keys(memberNames).map(a=>[a,'test-only-'+a+'-0123456789']))
 // Old island: 윤꾸익 and 효선 share row 0, 박꾸익 and 혜린 row 1.
@@ -93,6 +94,8 @@ export async function run(gameText){
  assert.equal((await call('profile',{op:'load'},{token:away.token.replace('.boksul.','.dkrc.')})).code,401)
  home=await join('dkrc','jiwon');mine=await load(home)
  assert.deepEqual(mine.state,kept);assert.equal(mine.revision,2)
+
+ await islandStory({join,load,save});home=await join('dkrc','jiwon')
 
  // Farm: five people at the shared field, one harvest each at most per crop.
  const five=[home,...await Promise.all(fourWorlds.dkrc.members.slice(1).map(m=>join('dkrc',m)))]

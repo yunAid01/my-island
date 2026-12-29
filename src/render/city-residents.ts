@@ -120,15 +120,17 @@ function crab(body:Kit,head:Kit){
 type Who=StopId|'barber'
 const builders:Record<Who,[(b:Kit,h:Kit)=>void,number]>={station:[conductor,.95],market:[merchant,1.12],garden:[gardener,.85],seaside:[keeper,1.18],archive:[owl,.95],barber:[crab,.86]}
 
+const paint=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.05})
+/** One resident on their own feet, wherever they are. */
+export function cityFigure(id:Who,mat=paint()){
+ const root=new T.Group(),head=new T.Group(),[build,neck]=builders[id],b=kit(),h=kit();build(b,h);root.name='city-resident-'+id;head.position.y=neck;head.add(h.mesh('city-resident-head',mat));root.add(b.mesh('city-resident-body',mat),head)
+ return {root,head,neck}
+}
 export function cityResidents(scene:T.Object3D){
- const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.05})
+ const mat=paint()
  const markerMat=new T.MeshBasicMaterial({color:0xffd36a,toneMapped:false})
  const people=[...cityStops,{id:'barber' as const,...barber}].map(s=>{
-  const root=new T.Group();root.name='city-resident-'+s.id;root.position.set(s.x,.12,s.z);root.rotation.y=s.yaw
-  const [build,neck]=builders[s.id],b=kit(),h=kit()
-  build(b,h)
-  root.add(b.mesh('city-resident-body',mat))
-  const head=new T.Group();head.position.y=neck;head.add(h.mesh('city-resident-head',mat));root.add(head)
+  const {root,head,neck}=cityFigure(s.id,mat);root.position.set(s.x,.12,s.z);root.rotation.y=s.yaw
   const marker=new T.Mesh(new T.OctahedronGeometry(.16),markerMat);marker.position.y=neck+.95;marker.scale.y=1.5;root.add(marker)
   scene.add(root)
   return {stop:s,root,head,marker,yaw:s.yaw}

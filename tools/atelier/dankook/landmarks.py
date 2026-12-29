@@ -1,4 +1,5 @@
 """Gate, symbol tower, waterfall: documented sizes, photo-read shapes."""
+import jua
 import math
 from random import Random
 import bpy
@@ -11,7 +12,7 @@ from shapes import Kit
 def text(kit, word, x, y, z, size, mat, depth=.12):
     """Block letters as mesh, standing upright, readable from -Y."""
     font = bpy.data.curves.new(word, 'FONT')
-    font.body, font.size, font.extrude, font.align_x, font.resolution_u = word, size, depth, 'CENTER', 2
+    font.font = jua.face(); font.body, font.size, font.extrude, font.align_x, font.resolution_u = word, size, depth, 'CENTER', 2
     o = bpy.data.objects.new(word, font); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
     m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     for f in m.polygons: kit.face([(x + m.vertices[i].co.x, y - m.vertices[i].co.z, z + m.vertices[i].co.y) for i in f.vertices], mat)
@@ -36,7 +37,7 @@ def tower():                                # 14 m: split pillar, slim pyramid (
     rough(k, 0, 0, 2.2, 1.5, 11, 11.6, rng); rough(k, -.72, 0, .74, 1.5, 11.6, 12.3, rng); rough(k, .72, 0, .74, 1.5, 11.6, 12.3, rng); rough(k, 0, 0, 2.2, 1.5, 12.3, 12.7, rng)
     pyramid(k, [(-1.1, -.75), (1.1, -.75), (1.1, .75), (-1.1, .75)], 12.7, 1.3, 'granite-dark', .02)
     for s in (0, math.pi):
-        t = Kit(); text(t, 'DKU', 0, -.85, 9.7, 1.75, 'letters'); text(t, '1947', 0, -.85, 9.2, .5, 'letters', .05)
+        t = Kit(); text(t, 'DKU', 0, -.85, 9.75, 1.15, 'letters'); text(t, '1947', 0, -.85, 9.2, .5, 'letters', .05)
         c, d = math.cos(s), math.sin(s)
         for f, m in zip(t.faces, t.mats): k.face([(t.verts[i][0] * c - t.verts[i][1] * d, t.verts[i][0] * d + t.verts[i][1] * c, t.verts[i][2]) for i in f], t.slots[m])
     ring = [(2.9 * math.cos(i * math.tau / 40), 1.5 * math.sin(i * math.tau / 40), 10.35 + .75 * math.cos(i * math.tau / 40)) for i in range(40)]
@@ -44,6 +45,7 @@ def tower():                                # 14 m: split pillar, slim pyramid (
         for lo, hi in ((-.07, .07),):
             k.face([(p[0], p[1], p[2] + lo), (q[0], q[1], q[2] + lo), (q[0], q[1], q[2] + hi), (p[0], p[1], p[2] + hi)], 'steel')
             k.face([(q[0], q[1], q[2] + lo), (p[0], p[1], p[2] + lo), (p[0], p[1], p[2] + hi), (q[0], q[1], q[2] + hi)], 'steel')
+    for s in (-1, 1): k.box(s * 1.95, 0, 10.35 + s * .5 - .05, 1.95, .1, .1, 'steel')       # arms that carry the ring
     for s in (-1, 1): coin(k, s * 3.9, -1.6, 2.25, 1.15, s * .45)
     return k
 

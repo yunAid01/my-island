@@ -1,6 +1,6 @@
 import {css} from './avatar-picker/style.ts'
 import {mirror,type Seat} from './avatar-picker/mirror.ts'
-import {hairColors,hairStyles,lookOf,readHair,readLook,type Hair,type HairColor,type HairStyle} from '../world/hair.ts'
+import {hairColors,hairStyles,isleCuts,lookOf,readHair,readLook,type Hair,type HairColor,type HairStyle} from '../world/hair.ts'
 import type {Avatar} from '../world/avatar.ts'
 import {barber} from '../world/city-district.ts'
 
@@ -26,7 +26,7 @@ export function barberSalon(host:HairChoice,done:(line?:string)=>void){
  const option=(row:HTMLElement,id:string,label:string,pick:()=>void)=>{
   const b=document.createElement('button');b.type='button';b.dataset.pick=id;b.setAttribute('aria-label',label);b.onclick=()=>{pick();show()};row.append(b);return b
  }
- for(const [id,name] of Object.entries(hairStyles)){const b=option(roster,id,name,()=>{style=id as HairStyle});b.dataset.avatar='';b.style.setProperty('--card','#f4ecd8');b.textContent=name}
+ for(const [id,name] of Object.entries(hairStyles)){if(id in isleCuts&&id!==style)continue;const b=option(roster,id,name,()=>{style=id as HairStyle});b.dataset.avatar='';b.style.setProperty('--card','#f4ecd8');b.textContent=name}
  for(const [id,[name,hex]] of Object.entries(hairColors)){
   const b=option(dyes,id,name,()=>{color=id as HairColor});b.title=name
   b.style.setProperty('--dye',hex?'#'+hex.toString(16):'linear-gradient(135deg,#fff 45%,#c0574a 46% 54%,#fff 55%)')

@@ -111,6 +111,7 @@ def paint(land, data, path):
         for i, r in enumerate(range(48, 12, -2)): s.fill(c.buffer(r).intersection(g), '#d3a083' if i % 2 else '#b97659')
         for k in (-1, 1): sunburst(s, Point(c.x + k * 21, c.y + k * 21), 12)
         for k in (-1, 1): s.fill(Point(c.x + 17 + k * 13, c.y - 17 + k * 13).buffer(8).intersection(g), '#a3ac5e')
+    import lakes                    # here, not above: lakes needs props, and props needs this file
     from planting import belt
     s.fill(belt(data, land), '#919d52')
     sunburst(s, Point(200, 100), 7)
@@ -124,6 +125,7 @@ def paint(land, data, path):
         elif a['kind'] == 'pitch' and g.centroid.x < -60: court(s, g, '#95918c', '#95918c', '#95918c')
         elif a['kind'] == 'pitch': court(s, g)
     for b in data['buildings']: s.fill(Polygon(b['ring']).buffer(2.5, join_style='mitre'), '#cdc3b1')
+    for lake in lakes.LAKES: s.fill(lakes.shape(lake, 1.4), '#8f9a55')
     im = s.im.resize((s.im.width // 2, s.im.height // 2), Image.LANCZOS)      # smooth edges
     im = cover(im, land, *land.core)
     speck = np.random.default_rng(7).normal(0, 1, (im.height, im.width))

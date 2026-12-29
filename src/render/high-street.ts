@@ -6,6 +6,7 @@ import {bottaHomes} from '../world/botta-village.ts'
 import {atStore,duty,order,price,shops} from '../world/high-street.ts'
 import {buyDecor,decorShop} from '../world/village-decor.ts'
 import {furnitureThemes} from '../world/theme-furniture.ts'
+import {islandStart} from '../world/furniture-sets.ts'
 import {furnishings,buyFurniture,furnitureAvailable} from '../world/furniture.ts'
 import {furnitureRecommendations,furnitureShopDay} from '../world/furniture-recommendations.ts'
 import type {Settlement} from '../world/settlement.ts'
@@ -234,7 +235,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  }
  function catalog(inside:boolean,i:number){
   preview??=displayCase()
-  const list=inside?furnishings:decorShop
+  const list=inside?furnishings.slice(0,islandStart):decorShop // Island pieces are sold on their island.
   const item=list[i]!
   body.replaceChildren()
   const tabs=row()
@@ -246,7 +247,7 @@ export function highStreet(home:T.Scene,ctx:Service){
   const theme=inside?furnitureThemes.find(t=>i>=t.from&&i<t.to)!:undefined
   if(theme){
    const kinds=row();kinds.className='row kinds'
-   for(const t of furnitureThemes)button(kinds,t.name,()=>{status.textContent='';catalog(true,t.from)}).setAttribute('aria-pressed',String(t===theme))
+   for(const t of furnitureThemes)if(t.from<islandStart)button(kinds,t.name,()=>{status.textContent='';catalog(true,t.from)}).setAttribute('aria-pressed',String(t===theme))
   }
   if(inside){
    selectedFurniture=i

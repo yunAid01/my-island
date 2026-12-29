@@ -43,18 +43,18 @@ def windows(some, note=None, close=False):
                     if 'stone-dark' not in own.materials: own.materials.append(material('stone-dark'))
                     own.polygons[p.index].material_index = own.materials.find('stone-dark'); shut += 1; continue
                 note('window behind a wall', (name, tuple(round(x) for x in c), hidden))
-            side = Vector((-n.y, n.x, 0)).normalized(); us = [v.dot(side) for v in vs]; zs = [v.z for v in vs]; planes[round(n.x, 1), round(n.y, 1), round(c.dot(n) * 4)].append((min(us), max(us), min(zs), max(zs), c))
+            side = Vector((-n.y, n.x, 0)).normalized(); us = [(v - s.lo).dot(side) for v in vs]; zs = [v.z for v in vs]; planes[round(n.x, 1), round(n.y, 1), round(c.dot(n) * 4)].append((min(us), max(us), min(zs), max(zs), c))
         for group in planes.values():
             group.sort(key=lambda a: a[0])
             for i, a in enumerate(group):
                 for b in group[i + 1:]:
                     if b[0] > a[1] - .15: break
-                    if note and min(a[3], b[3]) - max(a[2], b[2]) > .15: note('windows overlap', (name, tuple(round(x) for x in a[4])))
+                    if note and (a[4] - b[4]).length < (a[1] - a[0] + a[3] - a[2] + b[1] - b[0] + b[3] - b[2]) / 2 and min(a[3], b[3]) - max(a[2], b[2]) > .15: note('windows overlap', (name, tuple(round(x) for x in a[4])))
     return shut
 
 
-def loose(solid, ground, note, slack=.07):
-    """Every connected piece of an object must reach the ground or touch a piece that does."""
+def loose(solid, ground, note, slack=.07, hosts=()):
+    """Every connected piece of an object must reach the ground or touch a piece that does; trim may also touch one of its `hosts`."""
     me = solid.me; root = {}
 
     def find(a):
@@ -64,9 +64,11 @@ def loose(solid, ground, note, slack=.07):
     for p in me.polygons:
         a = find(key[p.vertices[0]])
         for i in p.vertices[1:]: root[find(key[i])] = a
-    boxes = {}
+    boxes, touch = {}, set(); hosts = [h for h in hosts if h.near(solid, 1)]
+    for k in {k for k in key if k in root} if hosts else ():
+        if find(k) not in touch and any((h.tree.find_nearest(k, slack + .03)[0]) is not None for h in hosts): touch.add(find(k))
     for k in {k for k in key if k in root}: b = boxes.setdefault(find(k), [list(k), list(k)]); b[0] = [min(x, y) for x, y in zip(b[0], k)]; b[1] = [max(x, y) for x, y in zip(b[1], k)]
-    pieces = list(boxes.values()); held = [b[0][2] < ground((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2) + .35 for b in pieces]; cell = collections.defaultdict(list); G = 8
+    pieces = list(boxes.values()); held = [b[0][2] < ground((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2) + .35 for b in pieces]; held = [h or r in touch for h, r in zip(held, boxes)]; cell = collections.defaultdict(list); G = 8
 
     def cells(b): return [(i, j) for i in range(math.floor((b[0][0] - slack) / G), math.floor((b[1][0] + slack) / G) + 1) for j in range(math.floor((b[0][1] - slack) / G), math.floor((b[1][1] + slack) / G) + 1)]
     for i, b in enumerate(pieces):

@@ -1,5 +1,5 @@
 // Append-only, after the kitchen (index 37 onward): seven more rooms' worth.
-// The rugs come last and lie flat, so other pieces may stand on them.
+// Rugs lie flat, so other pieces may stand on them. From islandStart on they are sold only on the far islands.
 export const furnitureSets=[
  {name:'버섯 의자',price:110,w:1.16,d:1.16,color:0xe25a4b},
  {name:'그루터기 찻상',price:180,w:1.8,d:1.5,color:0xb98252},
@@ -44,10 +44,29 @@ export const furnitureSets=[
  {name:'나뭇잎 러그',price:110,w:3.1,d:2,color:0x7fb562},
  {name:'뭉게구름 러그',price:140,w:3.1,d:2.1,color:0xdceefb},
  {name:'무지개 러그',price:150,w:3.1,d:1.75,color:0xe8584f},
- {name:'곰돌이 러그',price:160,w:2.6,d:2.7,color:0xc08a5a}
+ {name:'곰돌이 러그',price:160,w:2.6,d:2.7,color:0xc08a5a},
+ {name:'강의실 책걸상',price:240,w:1.3,d:1.8,color:0xd9a868},
+ {name:'캠퍼스 사물함',price:430,w:1.8,d:.9,color:0x5b8fc7},
+ {name:'DKRC 트로피장',price:620,w:2,d:.8,color:0x8a5434},
+ {name:'꼬마 곰상',price:520,w:1.5,d:1.3,color:0xa8683c},
+ {name:'지하철 의자',price:480,w:2.8,d:1.2,color:0x3f9a8c},
+ {name:'신호등 램프',price:260,w:.8,d:.8,color:0xf0b53c},
+ {name:'미니 자판기',price:690,w:1.4,d:1.1,color:0xe8604f},
+ {name:'도시 야경 창',price:780,w:2.6,d:.7,color:0x26305c},
+ {name:'낚싯대 거치대',price:300,w:1.8,d:.8,color:0x9a6a3c},
+ {name:'연못 수조',price:640,w:2.2,d:1,color:0x7fb8a8},
+ {name:'자랑스러운 어탁',price:360,w:1.9,d:0.74,color:0xf6ead0},
+ {name:'과잠 옷걸이',price:390,w:1.4,d:1,color:0x1f4f8f},
+ {name:'벚꽃 나무 벤치',price:720,w:2.6,d:2.2,color:0xf59ab8},
+ {name:'버스 정류장 벤치',price:580,w:2.7,d:1.25,color:0x5a9f66},
+ {name:'720-3 버스 침대',price:940,w:2.1,d:3,color:0x4f9a5c},
+ {name:'인형 뽑기 기계',price:760,w:1.4,d:1.6,color:0xff7a9c},
+ {name:'네온 물고기 간판',price:420,w:2,d:.6,color:0x2b2740},
+ {name:'꼬마 관제탑',price:690,w:1.4,d:1.4,color:0xdfe6ee}
 ] as const
-export const setsStart=37,setsEnd=setsStart+furnitureSets.length,rugsStart=setsEnd-6
-// The star rug of the first catalogue and the six at the very end.
-export const isRug=(index:number)=>index===13||index>=rugsStart&&index<setsEnd
+export const setsStart=37,setsEnd=setsStart+furnitureSets.length,rugsStart=75,rugsEnd=81,islandStart=81
+// The star rug of the first catalogue and the six of the rug room.
+export const isRug=(index:number)=>index===13||index>=rugsStart&&index<rugsEnd
 export const setThemes=[{name:'숲속',from:37,to:44},{name:'한옥',from:44,to:50},{name:'디저트',from:50,to:57},{name:'바다',from:57,to:63},
- {name:'우주',from:63,to:69},{name:'놀이방',from:69,to:75},{name:'러그',from:75,to:81}] as const
+ {name:'우주',from:63,to:69},{name:'놀이방',from:69,to:75},{name:'러그',from:75,to:81},{name:'캠퍼스',from:81,to:85},{name:'미래도시',from:85,to:89},
+ {name:'캠퍼스 낚시터',from:89,to:94},{name:'도시 정류장',from:94,to:99}] as const

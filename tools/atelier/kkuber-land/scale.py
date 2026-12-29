@@ -8,7 +8,7 @@ import drives
 
 bpy.ops.wm.open_mainfile(filepath=str(OUT / 'kkuber-land.blend')); every = [o for o in bpy.context.scene.objects if o.type == 'MESH']; bad = 0
 RANGES = (   # object, side measured (long, short, tall), low, high, what the range rests on
-    ('person-', 'tall', 1.6, 1.9, 'adult'), ('child-', 'tall', 1.0, 1.45, 'child'), ('bench', 'tall', .75, 1.0, 'park bench with back'), ('lamp-post', 'tall', 3, 5.5, 'path lamp'),
+    ('bench', 'tall', .75, 1.0, 'park bench with back'), ('lamp-post', 'tall', 3, 5.5, 'path lamp'),
     ('parked-', 'long', 4.2, 4.9, 'car'), ('parked-', 'short', 1.7, 2.1, 'car with mirrors'), ('parked-', 'tall', 1.35, 1.6, 'car'), ('horse-', 'long', 1.2, 2.1, 'carousel horse'),
     ('wheel-rotor', 'long', 38, 46, 'mid-size wheel'), ('wheel-cabin-', 'tall', 2, 3.4, 'four-seat cabin with hanger'), ('car-timber', 'long', 2.8, 3.8, 'three-row wooden coaster car'), ('car-steel', 'long', 1.8, 3.2, 'two-row coaster car'),
     ('car-log', 'long', 3.4, 5.2, 'four-row log boat'), ('car-cable-0a', 'tall', 2, 5, 'chair or cabin with hanger'), ('swing-ship', 'long', 11, 22, 'swinging ship'), ('truck-safari', 'long', 6, 12, 'safari bus'), ('tree-oak', 'tall', 5, 11, 'street tree'), ('tree-dawn', 'tall', 10, 19, 'dawn redwood'),
@@ -16,9 +16,8 @@ RANGES = (   # object, side measured (long, short, tall), low, high, what the ra
 
 
 def body(o):
-    """Length, width, height above its own foot; a held balloon is not part of the person."""
-    m = o.data; skin = [i for i, q in enumerate(m.materials) if q.name == 'skin'] if o.name.startswith(('person', 'child')) else []; top = max((m.vertices[i].co.z for p in m.polygons if p.material_index in skin for i in p.vertices), default=99) + .22
-    v = np.array([q.co for q in m.vertices if -.02 <= q.co.z <= top or not o.name.startswith(('person', 'child', 'bench'))]); return np.ptp(v, 0) * np.array(o.scale)
+    """Length, width, height above its own foot."""
+    v = np.array([q.co for q in o.data.vertices if q.co.z >= -.02 or not o.name.startswith('bench')]); return np.ptp(v, 0) * np.array(o.scale)
 
 
 for name, side, low, high, why in RANGES:

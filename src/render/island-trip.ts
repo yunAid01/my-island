@@ -1,74 +1,74 @@
+import type * as T from 'three'
+import {homeward,mayLand} from '../world/island-ride.ts'
 import {stationLines,type IsleId} from '../world/station-lines.ts'
+import {fetchIsland,type Handover,type Shipment} from './island-ride/cargo.ts'
+import {tripHud,type Stage} from './island-ride/hud.ts'
+import {shopCounter,type Till} from './island-ride/life/counter.ts'
+import {fittingRoom} from './island-ride/life/fitting.ts'
+import {lifeKeeper} from './island-ride/life/keeper.ts'
+import {islandLocals} from './island-ride/locals.ts'
+import {travelParty,type Traveller} from './island-ride/party.ts'
+import {islandRide} from './island-ride/scene.ts'
 
-// A trip to one of the three far islands. The island opens in its own frame over
-// the game, so leaving it gives back every bit of memory it used.
-type Cargo={v:string,parts:number,size:number}
-type Handover={model:Promise<Blob>,arrived:()=>void,fail:()=>void}
-const css=`
-#islandTrip{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;background:#a9cbe6;color:#5f4636}
-#islandTrip[hidden]{display:none}
-#islandTrip .top{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#fffaea}
-#islandTrip button{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#ffdf93;color:#5b3a2b;font:inherit;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #dcb765}
-#islandTrip button:focus-visible{outline:3px solid #f0a23a;outline-offset:2px}
-#islandTrip b{font-size:18px;white-space:nowrap}
-#islandTrip .view{position:relative;min-height:0}
-#islandTrip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#islandTrip .wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:#a9cbe6;font-size:17px;font-weight:800;text-align:center}
-#islandTrip .wait[hidden]{display:none}
-#islandTrip progress{width:min(260px,70vw);height:14px;accent-color:#3f9a8c}
-`
-export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>void){
- const box=document.createElement('section');box.id='islandTrip';box.hidden=true
- box.innerHTML='<style>'+css+'</style><div class="top"><button data-trip-home>꾸익역으로</button><b></b></div><div class="view"><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
- document.body.append(box)
- const find=<E extends HTMLElement>(q:string)=>box.querySelector<E>(q)!
- const title=find('b'),wait=find('.wait'),text=find('span'),bar=find<HTMLProgressElement>('progress'),again=find<HTMLButtonElement>('[data-trip-retry]'),home=find<HTMLButtonElement>('[data-trip-home]')
- let trip:AbortController|undefined,frame:HTMLIFrameElement|undefined
- const ask=async(id:IsleId,part:string,signal:AbortSignal)=>{
-  const reply=await fetch('/api/islands?id='+id+'&part='+part,{headers:{Authorization:'Bearer '+ticket},signal})
-  if(reply.status===401)throw Error('다녀온 지 오래됐어요. 게임에 다시 들어오면 출발할 수 있어요.')
-  if(!reply.ok||!reply.body)throw Error()
-  return reply
- }
- async function load(id:IsleId,signal:AbortSignal){
-  const page=await ask(id,'page',signal),cargo=JSON.parse(page.headers.get('X-Island-Cargo')??'') as Cargo,html=await page.text()
-  let got=0
-  const parts=await Promise.all(Array.from({length:cargo.parts},async(_,i)=>{
-   const reader=(await ask(id,i+'&v='+cargo.v,signal)).body!.getReader(),pieces:Uint8Array<ArrayBuffer>[]=[]
-   for(;;){const {done,value}=await reader.read();if(done)return pieces;pieces.push(value);got+=value.length;bar.value=got/cargo.size}
-  }))
-  if(got!==cargo.size)throw Error()
-  return {html,model:new Blob(parts.flat())}
- }
- const clear=()=>{trip?.abort();trip=undefined;frame?.remove();frame=undefined;delete (window as {islandCargo?:Handover}).islandCargo}
- function lost(why:string){
-  clear();wait.hidden=false;bar.hidden=true;again.hidden=false
-  text.textContent=why||'섬까지 가는 길이 끊겼어요. 잠시 후 다시 해보세요.'
- }
- function go(id:IsleId){
+// A trip to one of the three far islands. The train ride is drawn here while the
+// island downloads; the island then opens in its own frame over the game, so
+// leaving it gives back every bit of memory it used.
+const home=window as {islandCargo?:Handover}
+export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>void,who:Traveller,till:Till){
+ const hud=tripHud(),mirror=fittingRoom(who)
+ let stage:Stage='idle',id:IsleId='dankook',name='',seconds=0,hurried=false
+ let trip:AbortController|undefined,frame:HTMLIFrameElement|undefined,goods:Shipment|undefined
+ let ride:ReturnType<typeof islandRide>|undefined,party:ReturnType<typeof travelParty>|undefined,locals:ReturnType<typeof islandLocals>|undefined
+ const turn=(now:Stage)=>{stage=now;hud.stage(now)}
+ function clear(){trip?.abort();trip=undefined;goods=undefined;delete home.islandCargo;if(frame){party?.release();locals?.release();locals=undefined;frame.remove();frame=undefined}}
+ function finish(){clear();ride?.dispose();ride=party=undefined;turn('idle');reset();notice('꾸익역에 돌아왔어!')}
+ function lost(why=''){clear();turn('lost');hud.say(why.includes('요.')?why:'섬까지 가는 길이 끊겼어요. 잠시 후 다시 해보세요.');hud.again.focus()}
+ function go(to:IsleId){
   if(!ticket){notice('지금은 이 섬으로 가는 열차가 없어. 다시 접속해 줘.');return}
-  clear();reset();const now=trip=new AbortController(),name=stationLines.find(l=>l.id===id)!.name
-  title.textContent=name;text.textContent=name+(id==='dankook'?'으로':'로')+' 가는 중'
-  box.hidden=wait.hidden=bar.hidden=false;again.hidden=true;bar.value=0;home.focus();again.onclick=()=>go(id)
-  void load(id,now.signal).then(({html,model})=>{
-   if(trip!==now)return
-   text.textContent=name+'에 거의 다 왔어요'
-   const view=frame=document.createElement('iframe');view.title=name;view.srcdoc=html;let ready=false
-   ;(window as {islandCargo?:Handover}).islandCargo={model:Promise.resolve(model),
+  clear();reset();id=to;name=stationLines.find(l=>l.id===to)!.name;seconds=0;hurried=false
+  ride?.dispose();ride=islandRide(name);party??=travelParty(mirror.worn)
+  const now=trip=new AbortController();turn('out');hud.loaded(0);hud.say(name+' 준비하는 중');hud.skip.focus()
+  void fetchIsland(ticket,to,now.signal,hud.loaded).then(all=>{if(trip===now){goods=all;hud.say('곧 '+name+'에 닿아요')}}).catch((err:Error)=>{if(trip===now)lost(err.message)})
+ }
+ // Behind the mist: open the island's page and hand it the model and the travellers.
+ function land({html,model}:Shipment){
+  goods=undefined;turn('land');hud.title(name);hud.say(name+'에 거의 다 왔어요')
+  const now=trip!,view=document.createElement('iframe');view.title=name
+  window.setTimeout(()=>{
+   if(trip!==now||!party)return
+   frame=view;view.srcdoc=html;locals=islandLocals(id,who.role(),who.avatar());let ready=false
+   const life=lifeKeeper(id,till)
+   home.islandCargo={model:Promise.resolve(model),party,locals,life:{...life,shop:shopCounter(id,till,mirror.on,life.log)},
     arrived:()=>{
      if(frame!==view)return
-     ready=true;wait.hidden=true
-     // Keyboard events in a srcdoc iframe stay in its document.
-     view.contentDocument?.addEventListener('keydown',exitKey,{signal:now.signal})
+     ready=true;turn('isle')
+     // Keyboard events in a srcdoc iframe stay in its window. The island listens
+     // there first: Escape closes what is open before it means going home.
+     view.contentWindow?.addEventListener('keydown',exitKey,{signal:now.signal})
      view.focus()
-    },fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
-   wait.before(view)
-  }).catch((err:Error)=>{if(trip===now)lost(err.message.includes('요.')?err.message:'')})
+    },leave,fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
+   hud.show(view)
+  },750)
  }
- home.onclick=()=>{clear();box.hidden=true;reset();notice('꾸익역에 돌아왔어!')}
- function exitKey(e:KeyboardEvent){
-  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();home.click()}
+ function leave(){
+  if(stage!=='isle'){finish();return}
+  mirror.on.cloth=mirror.on.pet=mirror.on.hair=undefined;clear();reset();seconds=0;turn('home');hud.skip.focus()
  }
- box.addEventListener('keydown',e=>{e.stopPropagation();exitKey(e)})
- return {open:()=>!box.hidden,go}
+ hud.home.onclick=leave
+ hud.again.onclick=()=>go(id)
+ hud.skip.onclick=()=>{if(stage==='home')finish();else hurried=true;hud.skip.hidden=true}
+ function exitKey(e:KeyboardEvent){if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!e.repeat){e.preventDefault();leave()}}
+ hud.box.addEventListener('keydown',e=>{e.stopPropagation();exitKey(e)})
+ return {open:()=>stage!=='idle',go,
+  frame(renderer:T.WebGLRenderer,dt:number,clock:number){
+   if(!ride||!party||stage!=='out'&&stage!=='home'&&(stage!=='land'||frame))return
+   seconds+=Math.min(.2,dt)
+   const back=stage==='home'
+   if(back&&seconds>=homeward){finish();return}
+   party.sit(ride.seat,clock,seconds<3&&!back)
+   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight)
+   if(stage!=='land')hud.title(back?'꾸익역행 열차':name+'행 열차',caption)
+   renderer.render(ride.scene,ride.camera)
+   if(stage==='out'&&goods&&mayLand(seconds,true,hurried))land(goods)
+  }}
 }

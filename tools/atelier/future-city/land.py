@@ -6,11 +6,11 @@ import shapely
 from PIL import Image
 from shapely.ops import unary_union
 import paths
-from town import CITY, CLIMB, DEEP_STEP, HILLS, RISE, STEPS, VILLAGE, YARD
+from town import CITY, CLIMB, DEEP_STEP, HILLS, RISE, STEPS, UP, VILLAGE, YARD
 from terrain import picture
 
 STEP, DEEP = 4, 7
-X0, Y0, NX, NY = -640, -900, 381, 441              # 1520 x 1760 m
+X0, Y0, NX, NY = -640, -900, 577, 441              # 2304 x 1760 m
 ease = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1))
 
 
@@ -38,8 +38,8 @@ class Land:
             top = high * ease(deep / reach) * (1 + rough * .035) + rough * .5 * ease(deep / 30)
             h = np.maximum(h, CITY + np.maximum(top, 0))
         self.hill = h > CITY + .02
-        step = np.clip(np.floor((xs - 512) / DEEP_STEP) + 1, 0, STEPS) * RISE; road = np.interp(xs, [p[0] for p in CLIMB], [p[2] for p in CLIMB]) - .35
-        step = np.where(np.abs(ys + 443) < 8, road, step); near = far(VILLAGE)
+        step = np.clip(np.floor((xs - 876) / DEEP_STEP) + 1, 0, STEPS) * RISE; road = np.interp(xs, [p[0] for p in CLIMB], [p[2] for p in CLIMB]) - .35
+        step = np.where(np.abs(ys - UP) < 8, road, step); near = far(VILLAGE)
         h = np.where(near < 14, np.maximum(CITY + step * (1 - near / 14), h * (near > 0)), h)        # terraces of the hill village
         d = np.maximum(0, out + noise(rng, 9, 5) * np.clip(out / 25, 0, 1))
         low = CITY - ease(d / 9) * 3.1 - np.clip((d - 7) / 26, 0, 1) * (CITY - 3.1) - ease((d - 30) / 45) * DEEP      # bank, sand, sea bed

@@ -35,7 +35,6 @@ def trough(k, land, t):
 
 def boat():
     k = Kit(); tube(k, [(0, -1.75, .5), (0, 1.75, .5)], .82, 'timber', 9); [lathe(k, 0, y, .5, [(0, -.8), (.58, -.58), (.82, 0), (.58, .58), (0, .8)], 'timber-dark', 9) for y in (-1.75, 1.75)]
-    for i in range(8): x, y = (-.3, .3)[i % 2], -1.4 + i // 2 * .95; lathe(k, x, y, .95, [(.22, 0), (.19, .45), (.1, .55), (.13, .72), (0, .88)], [('yellow', 'red', 'sky', 'ivory')[i * 3 % 4], 'skin', 'skin', 'hair'], 7)
     return k
 
 
@@ -61,7 +60,6 @@ def chair(colour):
     """Two-seat gondola; hangs 3 m below the origin."""
     k = Kit(); beam(k, (0, 0, .1), (0, 0, -1.5), .08, .08, 'steel'); lathe(k, 0, 0, -3, [(0, 0), (.6, .02), (.85, .3), (.88, .7)], colour, 10); lathe(k, 0, 0, -1.7, [(1, 0), (.6, .25), (0, .35)], colour, 10)
     for i in range(4): a = i * math.pi / 2 + .78; beam(k, (.82 * math.cos(a), .82 * math.sin(a), -2.4), (.8 * math.cos(a), .8 * math.sin(a), -1.6), .06, .06, 'ivory')
-    for y in (-.35, .35): lathe(k, 0, y, -2.97, [(.22, 0), (.18, .5), (.11, .6), (.16, .8), (0, 1)], ['red' if y > 0 else 'ivory', 'skin', 'skin', 'hair'], 6)
     return k
 
 

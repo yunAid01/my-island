@@ -29,7 +29,7 @@ def face(kit, a, b, z, spots, skip):
             u0, u1 = u - WIDE / 2, u + WIDE / 2
             if buried(e, u0, u1, z0): continue
             e.pane(at, u0, z0, z1, 'granite'); at = u1; e.hole(u0, u1, z0, z1, .42, 'granite', 'glass', 0)
-            p = e.at; g = z0 + TALL * .2; e.pane(u0 + .07, u1 - .07, z0 + .07, g - .03, 'slate', .4)
+            p = e.at; g = z0 + TALL * .2; e.pane(u0 + .07, u1 - .07, z0 + .07, g - .03, 'slate', .4); kit.holes[-1] = (kit.holes[-1][0], len(kit.faces), *kit.holes[-1][2:])
             kit.face([p(u0 - .08, z0 - .3, -.09), p(u1 + .08, z0 - .3, -.09), p(u1 + .08, z0 - .14, -.09), p(u0 - .08, z0 - .14, -.09)], 'stone'); kit.face([p(u0 - .08, z0 - .14, -.09), p(u1 + .08, z0 - .14, -.09), p(u1 + .08, z0 - .14), p(u0 - .08, z0 - .14)], 'stone')
         e.pane(at, e.long, z0, z1, 'granite')
     e.pane(0, e.long, low, z + 23.3, 'granite')
@@ -84,7 +84,7 @@ def library(kit, r, z, floors):
     A, B, C, D = par(r[3], r[4], r[5]), par(r[8], r[9], r[10]), par(r[14], r[15], r[16]), par(r[19], r[20], r[0])
     hub = ccw([A[3], r[6], r[7], B[3], r[11], r[12], r[13], C[3], r[17], r[18], D[3]]); g = Frame(r[0], r[3]); mid, wide = g.long / 2, g.long
     for ring, room in ((A, (19, 16)), (B, (13, 12)), (C, (19, 14)), (D, (13, 16))): roof = cube(kit, ring, z, hub, r[3] if ring is A else r[0] if ring is D else (1e6, 0), room)
-    aerials(kit, *Frame(D[0], D[1]).at(Frame(D[0], D[1]).long - 1.6, 5), roof + 1, g.turn); aerials(kit, *Frame(B[0], B[1]).at(4.5, 1.6), roof + 1, Frame(B[0], B[1]).turn)
+    aerials(kit, *Frame(D[0], D[1]).at(Frame(D[0], D[1]).long - 1.6, 5), roof + .05, g.turn); aerials(kit, *Frame(B[0], B[1]).at(4.5, 1.6), roof + .05, Frame(B[0], B[1]).turn)
     kit.walls(hub, z - 9, roof - .4, 'granite'); kit.cap(hub, roof - .4, 'roof')
     up = Frame(D[3], A[3]); band(kit, [up.at(0, 0), up.at(up.long, 0), up.at(up.long, 1), up.at(0, 1)], roof - .4, 1.3, .12, 'granite'); lattice(kit, up, 0, up.long, roof - 12.6, roof - .6, 1.55, 2)
     low = Frame(r[1], r[2]); eave, foot = roof - 16.6, roof - 19.4                                                            # sloped hall roof, its fascia and the shaded doors below

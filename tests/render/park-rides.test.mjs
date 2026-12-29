@@ -40,7 +40,9 @@ test('wheel cabins remain upright, carousel horses rise and fall, the ship swing
  for(let t=0;t<28;t+=.18){
   w.push(sample(wheel,t).y)
   c.push(sample(carousel,t).y)
-  b.push(sample(ship,t).x)
+  // Riders sit on both end benches, so the middle of the four is the boat.
+  sample(ship,t)
+  b.push(ship.seats.reduce((sum,seat)=>sum+seat.getWorldPosition(new Vector3()).x,0)/ship.seats.length)
   assert.ok(wheel.seat.getWorldQuaternion(new Quaternion()).angleTo(new Quaternion())<1e-5)
  }
  assert.ok(Math.max(...w)-Math.min(...w)>6)

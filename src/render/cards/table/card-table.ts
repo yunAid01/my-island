@@ -1,7 +1,15 @@
 import * as T from 'three'
 import {previewRenderer} from '../../preview-stage.ts'
-import {cardAtlas,cellBounds,faceCell,cell,gemTones,type Deck} from '../art/card-atlas.ts'
+import {placeTags} from './name-tags.ts'
+import {cardAtlas,type Deck} from '../art/card-atlas.ts'
+import {cardGeometry,halo,haloShape,shaded,thick} from './card-mesh.ts'
+import {chipGeometry,chipMaterial,chipThick} from './gem-chip.ts'
 import {cardSize,heldFan,loose,roomFor,type Room,type Spot} from './card-layout.ts'
+import {riffle,wave} from './riffle.ts'
+import {mostTurn,seatPlace,turnTo} from './seat-places.ts'
+import {tableCss} from './table-css.ts'
+import {tableGaze} from './table-gaze.ts'
+import {slapSound} from './card-sound.ts'
 import {cardParlor} from './card-parlor.ts'
 import {sitter,sitterKey,type Clothes,type SeatedModel,type Sitter} from './card-seats.ts'
 import {arrange,mixed,moved} from '../../../world/cards/deck/card-gesture.ts'
@@ -11,11 +19,15 @@ import {arrange,mixed,moved} from '../../../world/cards/deck/card-gesture.ts'
 // lie exactly over what is drawn.
 type Act={label:string,pick?:()=>void,mark?:Record<string,string>,pressed?:boolean}
 export type TableCard=Partial<Act>&{key:string,deck:Deck,face?:string,
- at:{hand:true}|{seat:number,slot:number,of:number}|Spot,glow?:boolean,toss?:()=>void,badge?:string}
+ at:{hand:true}|{seat:number,slot:number,of:number}|Spot,glow?:boolean,
+ // Not playable right now, so it steps back beside the ones that are.
+ dim?:boolean,toss?:()=>void,badge?:string}
 export type TableSeat={who:Sitter,name:string,note:string,active:boolean,clothes?:Clothes,lift?:number[],mix?:number,offer?:boolean,empty?:boolean}
-export type TableStack={key:string,deck:Deck,count:number,x:number,z:number,size?:number}&Partial<Act>
-export type TableGem={key:string,color:number,x:number,z:number,y?:number,size?:number,badge?:string}&Partial<Act>
+export type TableStack={key:string,deck:Deck,count:number,x:number,z:number,size?:number,glow?:boolean}&Partial<Act>
+export type TableGem={key:string,color:number,x:number,z:number,y?:number,tall?:number,lines?:number,size?:number,badge?:string}&Partial<Act>
 export type TableModel={game:string,seats:TableSeat[],cards:TableCard[],stacks?:TableStack[],gems?:TableGem[],
+ // A smaller hand where the cloth in front of me is busy.
+ low?:boolean,
  // Cards that appear out of nowhere come from here: a seat's fan or a stack.
  from?:{seat:number}|{stack:string}|{hand:true},
  // The chair changed hands: whatever is new was already lying there.
@@ -24,72 +36,24 @@ export type TableModel={game:string,seats:TableSeat[],cards:TableCard[],stacks?:
  over?:boolean}
 export type HandLook={order:string[],lift:number[],mix:number}
 
-const thick=cardSize.thick
-function rounded(w:number,h:number,r:number){
- const s=new T.Shape(),x=w/2,y=h/2
- s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.absarc(x-r,-y+r,r,-Math.PI/2,0,false);s.lineTo(x,y-r);s.absarc(x-r,y-r,r,0,Math.PI/2,false)
- s.lineTo(-x+r,y);s.absarc(-x+r,y-r,r,Math.PI/2,Math.PI,false);s.lineTo(-x,-y+r);s.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5,false)
- return s
-}
-const outline=rounded(cardSize.w,cardSize.h,.052).getPoints(5)
-const shapes=new Map<string,T.BufferGeometry>()
-// Local +z is the face, -z the back and the edge samples the paper margin.
-export function cardGeometry(deck:Deck,face?:string){
- const n=faceCell(deck,face),key=deck+n,old=shapes.get(key);if(old)return old
- const position:number[]=[],normal:number[]=[],uv:number[]=[],index:number[]=[],m=outline.length-1
- const side=(z:number,c:number)=>{
-  const {u0,u1,v0,v1}=cellBounds(c),base=position.length/3
-  for(const p of [new T.Vector2(),...outline.slice(0,m)]){
-   position.push(p.x,p.y,z);normal.push(0,0,Math.sign(z))
-   const u=p.x/cardSize.w+.5,v=p.y/cardSize.h+.5;uv.push(u0+(z>0?u:1-u)*(u1-u0),v0+v*(v1-v0))
-  }
-  for(let i=0;i<m;i++){const a=base+1+i,b=base+1+(i+1)%m;index.push(base,...(z>0?[a,b]:[b,a]))}
- }
- side(thick/2,n);side(-thick/2,0)
- const paper=(cell.size-6)/cell.size,base=position.length/3
- for(let i=0;i<=m;i++){const p=outline[i%m]!,l=Math.hypot(p.x,p.y);for(const z of [thick/2,-thick/2]){position.push(p.x,p.y,z);normal.push(p.x/l,p.y/l,0);uv.push(paper,1-paper)}}
- for(let i=0;i<m;i++){const a=base+i*2;index.push(a,a+1,a+2,a+1,a+3,a+2)}
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index)
- shapes.set(key,g);return g
-}
-// Cut stones keep hard edges in the geometry itself, so the material stays smooth.
-const faceted=(g:T.BufferGeometry)=>{const cut=g.toNonIndexed();cut.computeVertexNormals();return cut}
-const jewel=[faceted(new T.ConeGeometry(1,1.35,3)),new T.OctahedronGeometry(1),faceted(new T.CylinderGeometry(.72,1,.8,8)),new T.OctahedronGeometry(1)]
-jewel[0]!.scale(1.05,.8,1.05);jewel[3]!.scale(.72,1.15,.72)
-const jewelInk=gemTones.map(([,mid],i)=>new T.MeshStandardMaterial({color:mid,emissive:gemTones[i]![2],emissiveIntensity:.35,roughness:.16,metalness:.12}))
-const halo=new T.MeshBasicMaterial({color:0xffe27d,transparent:true,opacity:.95})
-const haloShape=new T.ShapeGeometry((()=>{const s=rounded(cardSize.w+.075,cardSize.h+.075,.08);s.holes.push(new T.Path(rounded(cardSize.w-.02,cardSize.h-.02,.05).getPoints(5)));return s})())
-
 type Pose={p:T.Vector3,q:T.Quaternion,s:number}
-type Body={mesh:T.Object3D,from:Pose,to:Pose,start:number,time:number,hop:number,held:boolean}
+type Body={mesh:T.Object3D,from:Pose,to:Pose,start:number,time:number,hop:number,held:boolean,slap?:boolean}
 const pose=():Pose=>({p:new T.Vector3(),q:new T.Quaternion(),s:1})
 const flat=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),flip=new T.Quaternion().setFromEuler(new T.Euler(0,Math.PI,0))
 const up=new T.Vector3(0,1,0)
-const css=`.ct{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.ct canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ct .ct-keys button{all:unset!important;position:absolute!important;box-sizing:border-box!important;cursor:pointer!important;border-radius:8px!important;touch-action:none!important;color:transparent!important;font-size:1px!important;-webkit-tap-highlight-color:transparent!important;left:var(--x)!important;top:var(--y)!important;width:var(--w)!important;height:var(--h)!important;z-index:var(--z)!important}
-.ct .ct-keys button[aria-disabled=true]{cursor:default!important}
-.ct .ct-keys button:focus-visible{outline:3px solid #ffe27d!important;outline-offset:1px!important}
-.ct-keys [data-badge]:after{content:attr(data-badge);position:absolute;right:-7px;top:-9px;min-width:22px;height:22px;border-radius:11px;background:#e2543f;color:#fff8e6;font:800 13px/22px ui-rounded,sans-serif;text-align:center;box-shadow:0 2px 5px #0005}
-.ct-name{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;padding:6px 14px 7px;border-radius:17px;background:#fffaeaf2;color:#5b4033;font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 3px 0 #cfb58e99,0 7px 16px #20100b44;pointer-events:none}
-.ct-name small{font-size:11.5px;color:#8d6b57;font-weight:700}
-.ct-name.current{background:#ffe07e;box-shadow:0 3px 0 #c98f38,0 0 0 4px #ffe9a455}
-.ct-name.current:before{content:"";position:absolute;bottom:-7px;width:14px;height:14px;border-radius:4px;background:#ffe07e;transform:rotate(45deg);z-index:-1}
-@media(max-width:560px){.ct-name{font-size:12.5px;padding:4px 10px 5px}.ct-name small{font-size:10.5px}}`
-
 export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}){
  const box=document.createElement('div');box.className='ct'
- box.innerHTML='<style>'+css+'</style><canvas aria-hidden="true"></canvas><div class="ct-names" aria-hidden="true"></div><div class="ct-keys"></div>'
+ box.innerHTML='<style>'+tableCss+'</style><canvas aria-hidden="true"></canvas><div class="ct-names" aria-hidden="true"></div><div class="ct-keys"></div>'
  host.prepend(box)
  const canvas=box.querySelector('canvas')!,paint=canvas.getContext('2d')!,keys=box.querySelector<HTMLElement>('.ct-keys')!,names=box.querySelector<HTMLElement>('.ct-names')!
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,30),parlor=cardParlor(scene)
- const eyeSpace=new T.Matrix4(),bodies=new Map<string,Body>(),buttons=new Map<string,HTMLButtonElement>()
- const seated=new Map<string,SeatedModel>(),shown=new Map<string,{model:SeatedModel,at:T.Vector3,yaw:number,reach:number,seat:TableSeat}>()
+ const eyeSpace=new T.Matrix4(),eyeTurn=new T.Quaternion(),bodies=new Map<string,Body>(),buttons=new Map<string,HTMLButtonElement>()
+ const seated=new Map<string,SeatedModel>(),shown=new Map<string,{model:SeatedModel,at:T.Vector3,yaw:number,reach:number,seat:TableSeat,tag:HTMLElement}>()
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  let model:TableModel|undefined,room:Room={half:0},order:string[]=[],mix=0,hover='',drag:{key:string,x:number,y:number,moved:boolean,wx:number,wy:number}|undefined
- let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0
+ let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0,jolt=0
  const clock=()=>performance.now()/1000
+ const gaze=tableGaze(box,()=>{dirty=true},calm)
  const ease=(t:number)=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2
 
  function measure(){
@@ -110,26 +74,28 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   // Wide enough for the cloth, tall enough for the friends' heads.
   const across=Math.atan((room.half+(tall?.16:.5))/(tall?4.6:4.9)),need=2*Math.atan(Math.tan(across)/aspect)*180/Math.PI
   camera.fov=T.MathUtils.clamp(need,38,tall?62:46);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
-  eyeSpace.copy(camera.matrixWorld);dirty=true
+  eyeSpace.copy(camera.matrixWorld);eyeTurn.copy(camera.quaternion);face()
  }
+ // My hand stays in front of my chest; only the eyes travel.
+ function face(){camera.quaternion.setFromAxisAngle(up,gaze.yaw()).multiply(eyeTurn);camera.updateMatrixWorld(true);dirty=true}
  const depth=1.62,scratch=new T.Vector3()
  function view(){const hh=Math.tan(camera.fov*Math.PI/360)*depth;return {hh,hw:hh*camera.aspect,px:2*hh/height}}
- function handSize(){const {hh,px}=view(),tall=width/height<.95;return Math.min(hh*(tall?.38:.46),px*(tall?150:172))}
+ function handSize(){const {hh,px}=view(),tall=width/height<.95;return Math.min(hh*(tall?.38:.46),px*(tall?150:model?.low?138:172))}
  function handPose(i:number,n:number,raised:boolean,key:string):Pose{
   const {hh,hw,px}=view(),h=handSize(),reach=Math.max(.2,(width<700?27:30)*px/h),{cards}=heldFan(n,Math.min(hw*1.88-insets.side*2*px,h*8)/h,reach),c=cards[i]!
   const out=pose(),lift=raised?.2:hover===key?.07:0
   out.p.set(c.x*h,-hh+insets.bottom*px+h*.54+(c.y+lift)*h,-depth+c.depth*.0035+(raised?.006:0))
   if(gathering>clock()){out.p.x=loose(key,.05)*h;out.p.y=-hh+insets.bottom*px+h*.75;out.q.setFromEuler(new T.Euler(0,0,loose(key,.12)))}
   else out.q.setFromEuler(new T.Euler(-.05,0,c.tilt))
-  out.p.applyMatrix4(eyeSpace);out.q.premultiply(camera.quaternion);out.s=h/cardSize.h
+  out.p.applyMatrix4(eyeSpace);out.q.premultiply(eyeTurn);out.s=h/cardSize.h
   return out
  }
- function seatPose(s:number,slot:number,of:number,raised:boolean,offer:boolean):Pose{
+ function seatPose(s:number,slot:number,of:number,raised:boolean,offer:boolean,near={lift:0,push:0}):Pose{
   const seat=shown.get(String(s))!,out=pose(),two=offer&&of>10&&room.half<2,per=two?Math.ceil(of/2):of,row=two?Math.floor(slot/per):0
   const size=Math.min(per,of-row*per),k=slot-row*per-(size-1)/2,u=size<2?0:k/((size-1)/2)
   const open=offer?Math.min(.27,(room.half*1.72)/Math.max(1,size)):Math.min(.105,.86/Math.max(1,size)),scale=offer?.62:.52
   const turn=-u*(offer?.16:.42)*Math.min(1,size/6)
-  out.p.set(k*open,(offer?.14:0)-(offer?.05:.09)*u*u+(raised?.17:0)+(two?(.5-row)*.36:0),(offer?.34:0)+slot*.006)
+  out.p.set(k*open+near.push,(offer?.14:0)-(offer?.05:.09)*u*u+(raised?.17:near.lift)+(two?(.5-row)*.36:0),(offer?.34:0)+slot*.006)
   // Its owner reads the faces, so the backs lean toward me.
   out.q.setFromEuler(new T.Euler(.16,Math.PI,-turn));out.s=scale
   out.p.add(scratch.copy(seat.model.hold).multiplyScalar(seat.model.root.scale.x)).applyAxisAngle(up,seat.yaw).add(seat.at)
@@ -143,7 +109,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
  const raisedInHand=(c:TableCard)=>!!c.pressed
  function goal(c:TableCard):Pose{
   if('hand'in c.at)return handPose(order.indexOf(c.key),order.length,raisedInHand(c),c.key)
-  if('slot'in c.at){const seat=model!.seats[c.at.seat]!;return seatPose(c.at.seat,c.at.slot,c.at.of,!!seat.lift?.includes(c.at.slot)||hover===c.key,!!seat.offer)}
+  if('slot'in c.at){const seat=model!.seats[c.at.seat]!;return seatPose(c.at.seat,c.at.slot,c.at.of,!!seat.lift?.includes(c.at.slot),!!seat.offer,wave(model!.cards,hover,c.at))}
   return tablePose(c.at)
  }
  function current(b:Body,now:number,out:Pose){
@@ -164,9 +130,19 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
  }
  function entry(from:TableModel['from']):Pose{
   if(from&&'seat'in from&&shown.has(String(from.seat)))return seatPose(from.seat,0,1,true,false)
-  if(from&&'hand'in from)return (()=>{const p=pose();p.p.set(0,-.5,-depth).applyMatrix4(eyeSpace);p.q.copy(camera.quaternion);p.s=.4;return p})()
+  if(from&&'hand'in from)return (()=>{const p=pose();p.p.set(0,-.5,-depth).applyMatrix4(eyeSpace);p.q.copy(eyeTurn);p.s=.4;return p})()
   const stack=model?.stacks?.find(s=>!from||!('stack'in from)||s.key===from.stack)
   return stack?tablePose({x:stack.x,z:stack.z,y:stack.count*thick*.55+.05,size:stack.size??1}):tablePose({x:-room.half*.4,z:-.3})
+ }
+ // A chip in someone's hands was lifted off the bank's column of its colour.
+ function taken(g:TableGem,at:Pose){
+  const bank=model!.gems!.find(o=>o.key.startsWith('bank')&&o.color===g.color);if(model!.snap||!bank||bank===g)return at
+  const from=pose();from.p.set(bank.x,.2,bank.z);from.q.copy(at.q);from.s=at.s;return from
+ }
+ function light(mesh:T.Object3D,on:boolean,side=1){
+  let ring=mesh.children[0]
+  if(on&&!ring){ring=new T.Mesh(haloShape,halo);ring.position.z=side*thick*.7;mesh.add(ring)}
+  if(ring)ring.visible=on
  }
  function place(){
   if(!model)return
@@ -177,26 +153,28 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    if(!b){
     const from=start??(model!.snap?to:entry(model!.from));b={mesh:make(),from,to:from,start:now,time:0,hop:0,held}
     scene.add(b.mesh);bodies.set(key,b);send(b,to,now,false,calm?0:delay);delay+=.045
-   }else send(b,to,now,quick)
+   }else{
+    // From my fingers straight down onto the cloth.
+    b.slap=b.held&&!held&&to.p.y<.4
+    send(b,to,now,quick);if(b.slap&&b.time)b.time=Math.min(b.time,.3)
+   }
    b.held=held;return b
   }
   for(const c of model.cards){
    const held='hand'in c.at
    const b=add('c/'+c.key,()=>{const m=new T.Mesh(cardGeometry(c.deck,c.face),cardAtlas(c.deck).material);void cardAtlas(c.deck).ready.then(()=>{dirty=true});m.receiveShadow=true;return m},goal(c),held,(held&&bodies.get('c/'+c.key)?.held===true)||hover===c.key)
-   const mesh=b.mesh as T.Mesh;mesh.geometry=cardGeometry(c.deck,c.face);mesh.castShadow=!held
-   let ring=mesh.children[0]
-   if(c.glow&&!ring){ring=new T.Mesh(haloShape,halo);ring.position.z=thick*.7;mesh.add(ring)}
-   if(ring)ring.visible=!!c.glow
+   const mesh=b.mesh as T.Mesh;mesh.geometry=cardGeometry(c.deck,c.face);mesh.material=c.dim?shaded(c.deck):cardAtlas(c.deck).material;mesh.castShadow=!held
+   light(mesh,!!c.glow)
   }
   for(const s of model.stacks??[]){
    if(!s.count){continue}
    const at=tablePose({x:s.x,z:s.z,size:s.size??1}),b=add('s/'+s.key,()=>{const m=new T.Mesh(cardGeometry(s.deck),cardAtlas(s.deck).material);m.castShadow=m.receiveShadow=true;return m},at,false,true,at)
    // A stack is one thick card: its height tells how many are left.
-   b.mesh.userData.tall=Math.max(1,s.count*.62)
+   b.mesh.userData.tall=Math.max(1,s.count*.62);light(b.mesh,!!s.glow,-1)
   }
   for(const g of model.gems??[]){
-   const at=pose();at.p.set(g.x,.03+(g.size??.1)*.62+(g.y??0),g.z);at.q.setFromAxisAngle(up,loose(g.key,1.5));at.s=g.size??.1
-   add('g/'+g.key,()=>{const m=new T.Mesh(jewel[g.color]!,jewelInk[g.color]!);m.castShadow=true;return m},at,false,false)
+   const size=g.size??.1,at=pose();at.p.set(g.x+loose(g.key,size*.05),.024+chipThick*size/2+(g.y??0),g.z+loose('z'+g.key,size*.05));at.q.setFromAxisAngle(up,loose(g.key,1.5));at.s=size
+   add('g/'+g.key,()=>{const m=new T.Mesh(chipGeometry(g.color),chipMaterial());m.castShadow=m.receiveShadow=true;return m},at,false,false,taken(g,at))
   }
   for(const [key,b] of bodies)if(!alive.has(key)){scene.remove(b.mesh);bodies.delete(key)}
   buttonsFor();dirty=true
@@ -228,6 +206,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   for(const [k,v] of Object.entries(act.mark??{}))b.dataset[k]=v
   b.onclick=()=>{if(b!.dataset.dragged){delete b!.dataset.dragged;return}act.pick?.()}
   if(hand)grab(b,id,act)
+  else if(act.mark&&'take'in act.mark)riffle(b,{at:(x,y)=>nearest(x,y),point,box})
   return b
  }
  function buttonsFor(){
@@ -240,11 +219,17 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    add(c.key,c,goal(c),hand?200+order.indexOf(c.key):'slot'in c.at?20+c.at.slot:50,hand)
   }
   for(const s of model.stacks??[])if(s.pick&&s.count)add('stack-'+s.key,s,tablePose({x:s.x,z:s.z,y:s.count*thick*.6,size:s.size??1}),60,false)
-  for(const g of model.gems??[])if(g.pick||g.badge){const p=pose();p.p.set(g.x,.1+(g.y??0)*.5,g.z);p.q.copy(camera.quaternion);p.s=1;add('gem-'+g.key,g,p,70,false,(g.size??.1)*3,(g.size??.1)*3+(g.y??0))}
+  for(const g of model.gems??[])if(g.pick||g.badge){const p=pose(),w=(g.size??.1)*2.12*((g.lines??1)-1);p.p.set(g.x+w/2,(g.tall??.1)/2,g.z);p.q.copy(camera.quaternion);p.s=1;add('gem-'+g.key,g,p,70,false,(g.size??.1)*2.3+w,(g.size??.1)*1.6+(g.tall??0))}
   for(const [id,b] of buttons)if(!live.has(id)){if(hover===id)hover='';b.remove();buttons.delete(id)}
   // Reading order follows the hand as it is arranged, not as it was dealt.
   const wanted=order.filter(k=>buttons.has(k)).map(k=>buttons.get(k)!)
   if(wanted.some((b,i)=>keys.children[keys.children.length-wanted.length+i]!==b)&&!wanted.includes(document.activeElement as HTMLButtonElement)&&!drag)keys.append(...wanted)
+ }
+ // The card of the offered fan that lies under a sliding finger.
+ function nearest(x:number,y:number){
+  const r=box.getBoundingClientRect();let best='',near=70
+  for(const [id,b] of buttons)if('take'in b.dataset){const q=b.getBoundingClientRect(),d=Math.hypot(x-r.left-(q.left-r.left+Math.min(q.width,26)/2),Math.max(0,q.top-y,y-q.bottom)*.8);if(d<near){near=d;best=id}}
+  return best?{id:best,pick:()=>model?.cards.find(c=>c.key===best)?.pick?.()}:undefined
  }
  function point(id:string){if(drag||hover===id)return;hover=id;place()}
  function look(){
@@ -262,7 +247,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    if(!drag.moved&&Math.hypot(dx,dy)<9)return
    drag.moved=true;const r=box.getBoundingClientRect(),{hh,px}=view()
    const body=bodies.get('c/'+id);if(!body)return
-   const to=pose(),h=handSize();to.p.set((e.clientX-r.left-width/2)*px,hh-(e.clientY-r.top)*px,-depth+.2).applyMatrix4(eyeSpace);to.q.setFromEuler(new T.Euler(0,0,T.MathUtils.clamp(-dx*.001,-.2,.2))).premultiply(camera.quaternion);to.s=h/cardSize.h
+   const to=pose(),h=handSize();to.p.set((e.clientX-r.left-width/2)*px,hh-(e.clientY-r.top)*px,-depth+.2).applyMatrix4(eyeSpace);to.q.setFromEuler(new T.Euler(0,0,T.MathUtils.clamp(-dx*.001,-.2,.2))).premultiply(eyeTurn);to.s=h/cardSize.h
    body.from=to;body.to=to;body.time=0;dirty=true
    if(dy>-height*.16){
     // Nearest gap in the fan, ignoring the card in my fingers.
@@ -286,40 +271,44 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   if(!model)return
   const n=model.seats.length,used=new Set<string>()
   names.replaceChildren()
+  const places=model.seats.map((_,i)=>seatPlace(i,n,room.half))
   for(const [i,s] of model.seats.entries()){
    const id=sitterKey(s.who)+(model.seats.slice(0,i).some(o=>sitterKey(o.who)===sitterKey(s.who))?'-'+i:'')
    let m=seated.get(id);if(!m){m=sitter(scene,s.who);seated.set(id,m);m.root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})}
    used.add(id)
-   const k=i-(n-1)/2,at=new T.Vector3(k*(room.half<2?1.62:n===3?1.95:2.3),0,-2.08+(n===3&&i===1?-.16:.09*Math.abs(k))),yaw=-k*(n>1?.34:0)
-   m.root.position.copy(at);m.root.rotation.y=yaw;m.root.scale.setScalar(room.half<2&&n>1?.72:.84);if(s.clothes)m.dress(s.clothes)
-   const old=shown.get(String(i))
-   shown.set(String(i),{model:m,at,yaw,reach:old?.reach??0,seat:s})
-   const tag=document.createElement('div');tag.className='ct-name'+(s.active?' current':'');tag.textContent=s.name;const small=document.createElement('small');small.textContent=s.note;tag.append(small)
-   corner.set(at.x+(room.half<2?0:n===3?.74:.98),room.half<2?n>1?1.3:1.5:.98,at.z).project(camera)
-   tag.style.left=T.MathUtils.clamp((corner.x*.5+.5)*width,62,width-62)+'px';tag.style.top=Math.max(insets.top+46,(.5-corner.y*.5)*height)+'px';names.append(tag)
+   const {x,z,yaw,scale}=places[i]!,at=new T.Vector3(x,0,z)
+   m.root.position.copy(at);m.root.rotation.y=yaw;m.root.scale.setScalar(scale);if(s.clothes)m.dress(s.clothes)
+   const tag=document.createElement('div');tag.className='ct-name'+(s.active?' current':'');tag.textContent=s.name;const small=document.createElement('small');small.textContent=s.note;tag.append(small);names.append(tag)
+   shown.set(String(i),{model:m,at,yaw,reach:shown.get(String(i))?.reach??0,seat:s,tag})
   }
+  const eye=camera.position,offered=model.seats.findIndex(s=>s.offer),turn=offered<0?0:turnTo(places[offered]!,eye)
+  gaze.limits(mostTurn(places,eye),Math.abs(turn)>.42?turn*(room.half>2?.5:.62):0);tags()
   for(let i=n;shown.delete(String(i));i++);
   for(const [id,m] of seated)m.root.visible=used.has(id)
  }
+ const tags=()=>placeTags(shown.values(),camera,{width,height,top:insets.top,near:room.half<2,over:!!model?.over})
  function draw(time:number){
   raf=requestAnimationFrame(draw)
   if(!model||document.hidden)return
   const now=time/1000
   if(measure()){seats();place()}
   if(gathering&&now>gathering){gathering=0;place()}
-  let moving=!!drag||gathering>now
+  const turning=gaze.step(Math.min(.1,Math.max(0,now-last)));if(turning){face();tags();buttonsFor()}
+  let moving=!!drag||gathering>now||turning
   const here=pose()
   for(const b of bodies.values()){
    if(b.time&&now<b.start+b.time)moving=true
    const t=current(b,now,here);b.mesh.position.copy(here.p);b.mesh.quaternion.copy(here.q);b.mesh.scale.setScalar(here.s)
    if(b.held)b.mesh.scale.z=here.s*.25
    if(b.mesh.userData.tall){b.mesh.scale.z=here.s*b.mesh.userData.tall;b.mesh.position.y+=thick*here.s*b.mesh.userData.tall/2}
-   if(t>=1&&b.time)b.time=0
+   if(t>=1&&b.time){b.time=0;if(b.slap){b.slap=false;jolt=calm?0:now;slapSound()}}
   }
   // Breathing friends need fewer frames than a card in flight.
   const gap=slow?(moving?0:.4):moving||dirty?0:1/24
   if(now-painted<gap)return
   painted=now;dirty=false
+  halo.opacity=calm?.95:.8+.2*Math.sin(now*3.1)
+  const knock=Math.max(0,1-(now-jolt)/.22);camera.position.y=eyeSpace.elements[13]!-.035*knock*Math.sin(knock*9)
   for(const s of shown.values()){
    const playing=s.seat.active?1:0
    s.reach+=((s.seat.lift?.length?1:0)*.7-s.reach)*Math.min(1,Math.max(.03,now-last)*6)
@@ -337,7 +326,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
   element:box,
   show(next:TableModel,space?:{top:number,bottom:number,side:number}){
    if(space)insets=space
-   if(next.game!==gameName){gameName=next.game;order=[];mix=0;for(const b of bodies.values())scene.remove(b.mesh);bodies.clear()}
+   if(next.game!==gameName){gameName=next.game;order=[];mix=0;gaze.reset();for(const b of bodies.values())scene.remove(b.mesh);bodies.clear()}
    const old=model;model=next
    if(old?.over!==next.over)width=0
    order=arrange(order,next.cards.filter(c=>'hand'in c.at).map(c=>c.key))

@@ -1,9 +1,13 @@
 """Fable village: crooked houses round a fountain, octagon hall, play castles, ball pool, spiral hedge maze."""
 import math
+import facade
 from random import Random
 import numpy as np
 from shapely.geometry import LineString, Polygon
 from form import Kit, beam, ccw, dome, gable, lathe, offset, tube
+from craft import door, shift, slab
+from shops import lantern
+from entries import corners, ground, hood
 from facade import crown
 from houses import timbering, windows
 from mass import Frame, pyramid
@@ -16,7 +20,8 @@ def crooked(k, x, y, z, w, d, h, turn, wall, roof, rng):
     r = Frame(at((x, y), w / 2, turn + math.pi), at((x, y), w / 2, turn)).rect(0, w, -d / 2, d / 2); k.walls(r, z - 3, z + h, wall); lean = rng.uniform(-.8, .8); c = (x + lean, y + lean * .6); top = z + h + w * rng.uniform(.9, 1.2); o = offset(r, .8); k.cap(o, z + h - .3, 'half-timber', False)
     for a, b in zip(o, o[1:] + o[:1]):
         m = [((p[0] + c[0]) / 2 + (p[0] - c[0]) * -.14, (p[1] + c[1]) / 2 + (p[1] - c[1]) * -.14, (z + h) * .55 + top * .45 - .4) for p in (a, b)]; k.face([(*a, z + h - .3), (*b, z + h - .3), m[1], m[0]], roof); k.face([m[0], m[1], (*c, top)], roof)
-    finial(k, *c, top - .15, .7); f = Frame(r[0], r[1]); arch(k, f, w / 2, 1.5, z, 2.4, 'wine', .07, 'gold')
+    finial(k, *c, top - .15, .7); f = Frame(r[0], r[1]); up = max(facade.GROUND(*f.at(w / 2 + s, -.6)) for s in (-.6, 0, .6)); b = max(z, up) + .04; door(k, f, w / 2, b, 1, ('wine', 'green-rail', 'royal')[int(abs(x)) % 3], 'gold', False); arch(k, shift(f, .02), w / 2, 1.2, b + 2.35, .75, 'glass-light', .06, 'gold'); hood(k, f, w / 2, b + 3.35, 2.5, roof); [lantern(k, f, w / 2 + s, b + 2.2, .8) for s in (-.95, .95)]
+    for g in faces(r): corners(k, g, 0, g.long, z - .4, z + h - .25, 'half-timber'); timbering(k, g, 0, g.long, z + h * .62, z + h - .3); slab(k, g, 0, w * .5 - .7 if g.long == f.long and g.a == f.a else g.long, z - 1, z + .5, .12, 'cast-rock', under=False)
     for g in faces(r):
         if g.long > 4: windows(k, g, .3, g.long * .34, z + 1, 1.3, .7, 9, box='rose-red'); windows(k, g, g.long * .66, g.long - .3, z + 1, 1.3, .7, 9, box='bloom-yellow')
     p = f.at(w * .8, d * .7); lathe(k, *p, z + h, [(.4, 0), (.34, w * .55), (.5, w * .6), (.5, w * .68)], 'brick-red', 7)
@@ -25,16 +30,16 @@ def crooked(k, x, y, z, w, d, h, turn, wall, roof, rng):
 def village(park):
     rng, k = Random(5), Kit(); hub = (-194, -5)
     for (x, y), houses in (((-225, -15), ((-229, -21, 8, .5), (-220, -12, 7, .95), (-213, -4, 6.4, 1.3))), ((-195, -25), ((-206, -30, 6.4, .3), (-197, -23, 7.4, .35), (-186, -18, 6.6, .4)))):
-        ring, z = park.building(x, y); r = ccw([tuple(p) for p in ring]); k.walls(offset(r, -.3), z - 3, z + 3.6, 'butter'); crown(k, offset(r, -.3), z + 3.6, 'cream', .7); k.cap(offset(r, -.8), z + 3.72, 'green-rail'); [windows(k, g, .4, g.long - .4, z + .5, 2, .55, 2.8, 'glass-light', 'half-timber') for g in faces(offset(r, -.3)) if g.long > 2.5]
+        ring, z = park.building(x, y); r = ccw([tuple(p) for p in ring]); k.walls(offset(r, -.3), z - 3, z + 3.6, 'butter'); crown(k, offset(r, -.3), z + 3.6, 'cream', .7); k.cap(offset(r, -.8), z + 3.72, 'green-rail'); [ground(k, g, .4, g.long - .4, z, 'royal', 'ivory', 'cast-rock', 2.8, 1.6, .85, 'glass-light', 'rose-pink', 'mint', 'cloth') for g in faces(offset(r, -.3)) if g.long > 2.5]
         for i, (a, b, w, t) in enumerate(houses): crooked(k, a, b, z, w, w * .9, 4.6 + i % 2, math.atan2(hub[1] - b, hub[0] - a) + math.pi / 2, ('cream', 'blush', 'sky')[i], ('thatch', 'shingle-wine', 'thatch-dark')[i], rng)
     ring, z = park.building(-212, 67); r = ccw([tuple(p) for p in Polygon(ring).minimum_rotated_rectangle.exterior.coords[:-1]]); k.walls(offset(r, -1.2), z - 3, z + 5, 'cream'); f = max(faces(offset(r, -1.2)), key=lambda f: f.long); d = Polygon(offset(r, -1.2)).area / f.long
     gable(k, f, 0, f.long, 0, d, z + 5, d * .42, 'thatch', 'cream', 1.2)
-    for g in faces(offset(r, -1.2)): windows(k, g, .5, g.long - .5, z + .5, 2.4, .5, 3.4, 'glass-light', 'half-timber'); timbering(k, g, 0, g.long, z + 3.4, z + 5)
+    for g in faces(offset(r, -1.2)): ground(k, g, .5, g.long - .5, z, 'green-rail', 'half-timber', 'cast-rock', 3.4, 1.7, .85, 'glass-light', 'rose-red', None); corners(k, g, 0, g.long, z - .3, z + 5); timbering(k, g, 0, g.long, z + 3.5, z + 4.8)
     ring, z = park.building(-161, 73); f = max(faces(ccw([tuple(p) for p in Polygon(ring).minimum_rotated_rectangle.exterior.coords[:-1]])), key=lambda f: f.long); d = Polygon(ring).minimum_rotated_rectangle.area / f.long
     for u in np.arange(0, f.long + .1, f.long / 6):
         for v in (0, d): x, y = f.at(u, v); k.box(x, y, z - 1.5, .4, .4, 5.7, 'timber', f.turn)
     gable(k, f, 0, f.long, 0, d, z + 4, 4.6, 'thatch', 'timber', 1.4); k.prism(f.rect(0, f.long, 0, d), z - 2, z + .1, 'granite', 'deck')
-    ring, z = park.building(-133, 33); f = Frame((-128.6, 25), (-128.6, 41)); k.walls(f.rect(0, f.long, 0, 5), z - 3, z + 3.8, 'mint'); gable(k, f, 0, f.long, 0, 5, z + 3.8, 2.6, 'shingle', 'mint', .4); windows(k, f, .5, f.long - .5, z + .5, 2, .6, 3)
+    ring, z = park.building(-133, 33); f = Frame((-128.6, 25), (-128.6, 41)); k.walls(f.rect(0, f.long, 0, 5), z - 3, z + 3.8, 'mint'); gable(k, f, 0, f.long, 0, 5, z + 3.8, 2.6, 'shingle', 'mint', .4); ground(k, f, .5, f.long - .5, z, 'wine', 'ivory', 'cast-rock', 2.7, 1.6, .85, 'glass-light', 'bloom-violet', 'wine'); corners(k, f, 0, f.long, z - .3, z + 3.8)
     k.bake('place-fable-houses')
     k = Kit(); c = (-181, -14); z = park.land.at(*c); o = [at(c, 6, i * math.pi / 4 + .4) for i in range(8)]; k.prism(offset(o, .3), z - 2, z + .15, 'granite', 'paving-red')
     for p in o: lathe(k, *p, z, [(.3, 0), (.24, 3.8)], 'ivory', 8)

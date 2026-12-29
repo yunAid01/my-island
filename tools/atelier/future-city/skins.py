@@ -21,12 +21,12 @@ shapes.PALETTE.update({
     'void': (0x0b0e11, 1, 0), 'solar': (0x24395c, .18, .3), 'timber': (0xb98a5c, .85, 0), 'lawn': (0x7ea552, 1, 0), 'hedge': (0x4f7a3c, 1, 0), 'teal-roof': (0x4fae98, .9, 0), 'roof-red': (0xa8403c, .7, .1), 'roof-blue': (0x3f7fb8, .6, .15),
     'tile-slate': (0x565a66, .85, 0), 'tile-brown': (0x7a5548, .85, 0), 'awning-red': (0xc9604f, .85, 0), 'awning-cream': (0xf0dfc0, .85, 0), 'awning-green': (0x5b8f6b, .85, 0), 'train-steel': (0xcfd4d6, .3, .6), 'train-yellow': (0xf2c230, .4, .1),
     'olive': (0xa89664, .85, 0), 'track-red': (0xe0805e, .95, 0), 'court-blue': (0x5fa8dc, .9, 0), 'turf': (0x7fc24c, 1, 0), 'turf-light': (0x93d05a, 1, 0), 'tile-orange': (0xec9a54, .85, 0), 'tile-pink': (0xefa09a, .85, 0), 'tile-sky': (0xa9d3ea, .7, 0), 'skin': (0xf6cfae, .8, 0), 'cloth-a': (0x5f9ce0, .9, 0), 'cloth-b': (0xf0845e, .9, 0), 'cloth-c': (0xf6cf5a, .9, 0), 'cloth-d': (0x73bf86, .9, 0), 'hair': (0x5e4638, .9, 0),
-    'glow-warm': (0xffd9a0, .4, 0), 'glow-white': (0xe9f4ff, .4, 0), 'glow-mint': (0xa9f0dc, .4, 0), 'art-a': (0x6d8fd0, .6, 0), 'art-b': (0xe09a62, .6, 0), 'art-c': (0x7fc3a2, .6, 0), 'wall-ivy': (0x5f8a4a, 1, 0),
+    'glow-warm': (0xffd9a0, .4, 0), 'glow-white': (0xe9f4ff, .4, 0), 'glow-mint': (0xa9f0dc, .4, 0), 'art-a': (0x6d8fd0, .6, 0), 'art-b': (0xe09a62, .6, 0), 'art-c': (0x7fc3a2, .6, 0), 'wall-ivy': (0x5f8a4a, 1, 0), 'dirt': (0xe9cf9c, 1, 0),
 })
 tiles.TILES.update({
     'maroon': ('course', 3.2, 4), 'maroon-dark': ('panel', 2.4, 1.3), 'olive': ('panel', 3.2, 2.2), 'terracotta': ('brick', 1.84, 1.2), 'cream': ('panel', 3, 1.6), 'grey-panel': ('sheet', 3, 1.3), 'asphalt': ('stain', 7, 7), 'asphalt-red': ('stain', 5, 5),
     'paving': ('panel', 1.6, 1.2), 'paving-grid': ('grid', 6, 6), 'paving-warm': ('brick', 2.4, 1.6), 'ballast': ('gravel', 4, 4), 'sleeper': ('sleeper', 3, 3), 'solar': ('solar', 2.2, 3.4), 'timber': ('plank', 2, 1.2),
-    'lawn': ('stain', 5, 5), 'hedge': ('gravel', 2, 2), 'wall-ivy': ('gravel', 3, 3), 'sky-roof': ('sheet', 1.2, 60), 'deep-roof': ('sheet', 1.2, 60), 'roof-red': ('sheet', .9, 40), 'roof-blue': ('sheet', .9, 40), 'tile-slate': ('brick', 2.4, 2.2), 'tile-brown': ('brick', 2.4, 2.2), 'tile-orange': ('brick', 2.4, 2.2), 'tile-pink': ('brick', 2.4, 2.2), 'tile-sky': ('sheet', .9, 40),
+    'dirt': ('stain', 6, 6), 'lawn': ('stain', 5, 5), 'hedge': ('gravel', 2, 2), 'wall-ivy': ('gravel', 3, 3), 'sky-roof': ('sheet', 1.2, 60), 'deep-roof': ('sheet', 1.2, 60), 'roof-red': ('sheet', .9, 40), 'roof-blue': ('sheet', .9, 40), 'tile-slate': ('brick', 2.4, 2.2), 'tile-brown': ('brick', 2.4, 2.2), 'tile-orange': ('brick', 2.4, 2.2), 'tile-pink': ('brick', 2.4, 2.2), 'tile-sky': ('sheet', .9, 40),
 })
 own = tiles.pattern
 
@@ -54,9 +54,18 @@ tone.apply()
 plain = facade.Edge.hole
 
 
-def framed(self, u0, u1, z0, z1, d, wall, glass, bars):
+def bare(self, u0, u1, z0, z1, d, wall, glass, bars):
+    """Windows from the fourth floor up are never seen close: reveal, glass and the middle bars, a third of the triangles."""
+    k, p = self.kit, self.at; first = len(k.faces)
+    for q in ((p(u0, z0), p(u1, z0), p(u1, z0, d), p(u0, z0, d)), (p(u0, z1, d), p(u1, z1, d), p(u1, z1), p(u0, z1)), (p(u0, z0), p(u0, z0, d), p(u0, z1, d), p(u0, z1)), (p(u1, z1), p(u1, z1, d), p(u1, z0, d), p(u1, z0))): k.face(q, wall)
+    self.pane(u0, u1, z0, z1, glass, d); [self.pane(u - .05, u + .05, z0, z1, 'frame', d - .055) for u in (u0 + (u1 - u0) * (i + 1) / (bars + 1) for i in range(bars))]
+    k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
+
+
+def framed(self, u0, u1, z0, z1, d, wall, glass, bars, low=0):
     """Windows near eye level get a real casing standing proud of the glass and a sill that throws a shadow."""
-    plain(self, u0, u1, z0, z1, d, wall, glass, bars)
+    if z0 > (10.5 if facade.GROUND is None else 17) and wall != 'frame': return bare(self, u0, u1, z0, z1, d, wall, glass, bars)
+    plain(self, u0, u1, z0, z1, d, wall, glass, bars, low)
     if z0 > (9 if facade.GROUND is None else 17) or wall == 'frame' or u1 - u0 < .6: return
     k, w, e = self.kit, .08, d - .07; m = 'frame' if wall in ('white', 'pearl', 'cream', 'grey-panel') else 'pearl'
     for a, b, p, q in ((u0, u1, z0, z0 + w), (u0, u1, z1 - w, z1), (u0, u0 + w, z0 + w, z1 - w), (u1 - w, u1, z0 + w, z1 - w)): self.pane(a, b, p, q, m, e)
@@ -117,15 +126,3 @@ def stretch(pts, gap):
         s = line.length * i / n; p, a, b = line.interpolate(s), line.interpolate(max(0, s - 1)), line.interpolate(min(line.length, s + 1)); d = max(a.distance(b), 1e-6)
         out.append((p.x, p.y, float(np.interp(s, at, [q[2] if len(q) > 2 else 0 for q in pts])), (b.x - a.x) / d, (b.y - a.y) / d, s))
     return out
-
-
-def letters(k, word, x, y, z, size, mat, turn, depth=.05):
-    """Raised letters centred at x, y whose face looks along the angle `turn`."""
-    path = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
-    c = bpy.data.curves.new(word, 'FONT'); c.font = bpy.data.fonts.load(path, check_existing=True)
-    c.body, c.size, c.extrude, c.align_x, c.resolution_u = word, size, depth, 'CENTER', 1
-    o = bpy.data.objects.new(word, c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
-    m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); tx, ty = math.cos(turn), math.sin(turn)
-    for f in m.polygons:
-        k.face([(x - v.co.x * ty + v.co.z * tx, y + v.co.x * tx + v.co.z * ty, z + v.co.y) for v in (m.vertices[i] for i in f.vertices)], mat)
-    bpy.data.objects.remove(o)
