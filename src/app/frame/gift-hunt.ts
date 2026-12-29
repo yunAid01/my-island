@@ -10,4 +10,3 @@ export function giftHunt(gifts:readonly Object3D[],t:number,at:Vector3,found:(i:
   g.visible=false;found(i)
  })
 }
-export const giftNews=(found:number,all:number)=>found===all?'메리 크리스마스! 선물을 다 찾았어 ♥':'선물을 찾았어!  '+found+' / '+all

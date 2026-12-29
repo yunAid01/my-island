@@ -2,6 +2,8 @@ import {legacyLayoutEnabled,legacyLayoutClear} from '../server/legacy-layout.js'
 import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
 import {giftOps,villageGifts} from '../server/village-gifts.js'
+import {villagePresents} from '../server/village-presents.js'
+import {presentOps} from '../src/world/presents/present-round.js'
 import {gameIdentity} from '../server/world-access.js'
 import {fourProfile,failed} from '../server/four-worlds/requests.js'
 import {saveKey} from '../server/profile-token.js'
@@ -54,6 +56,7 @@ export default async function profile(req,res){
   if(!saving&&!post&&body?.op!=='load'){
    if(!body||typeof body!=='object')return res.status(400).end()
    if(giftOps.includes(body.op)){const {code,data}=await villageGifts(key,player,body,member);return res.status(code).end(JSON.stringify(data))}
+   if(presentOps.includes(body.op)){const {code,data}=await villagePresents(key,player,body,member);return res.status(code).end(JSON.stringify(data))}
    const proof=mailProofStatus(identity,req.headers?.['x-island-mail-proof'])
    if(proof!==200)return res.status(proof).end(proof===403?JSON.stringify({code:'mail-proof-required'}):undefined)
    const {code,data}=await villageMail(key,player,body,member)

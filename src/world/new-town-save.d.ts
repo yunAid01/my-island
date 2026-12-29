@@ -18,4 +18,4 @@ export function validMine(value:unknown):value is MineBag
 export function validPetRack(value:unknown):value is PetRack
 
 export function validTownFields(s:Record<string,unknown>,keys:string[]):boolean
-export function stripInvalidTownFields(s:{shares?:unknown,mine?:unknown,petRack?:unknown,giftLog?:unknown,defeated?:unknown,isles?:unknown}):void
+export function stripInvalidTownFields(s:{shares?:unknown,mine?:unknown,petRack?:unknown,giftLog?:unknown,defeated?:unknown,isles?:unknown,presents?:unknown}):void

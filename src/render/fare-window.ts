@@ -54,7 +54,7 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean,party:ReturnType<t
    q('.fare-ticket').style.setProperty('--ink',inks[to==='home'?from:to])
    q('.fare-body small').textContent=rail?'꾸익철도 승차권':'꾸익 항해 승선권'
    start!.textContent=place(from);end!.textContent=place(to)
-   q('.fare-purse').textContent='내 마일 '+host.state().miles.toLocaleString('ko-KR')
+   q('.fare-purse').textContent=host.state().miles.toLocaleString('ko-KR')+'마일 있어요'
    q('.fare-stub b').textContent=String(free?0:price)
    pay.textContent=free?'무료로 타기':'표 사기 · '+due+'마일';pay.disabled=!!short
    dialog.showModal()
