@@ -57,7 +57,8 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   hide(active)
  }
  // Ride as passengers on the existing ferry deck or train cabin mount.
- function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,train=false){
+ function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,seat:boolean|'rail'=false){
+  const train=seat===true
   const active=new Set<number>()
   for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
@@ -66,6 +67,8 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    const a=ensure(v),r=a.model.root,k=slot%5
    if(r.parent!==parent)parent.add(r)
    r.visible=true;r.scale.setScalar(train ? .32 : scale*.72)
+   // Along a ship's rail they stand in one row, looking out like their friend.
+   if(seat==='rail'){r.position.set(.62+k*.5,0,.06);r.rotation.set(0,Math.PI,0);a.pose=undefined;a.model.move(t+slot*.37,0,1/60);continue}
    r.position.set(train?(k%2===0?-1.05:.85):.88+Math.floor(k/2)*.65,train ? .31 : 0,train?.03-Math.floor(k/2)*.9:(k%2===0?-.57:.57))
    r.rotation.set(0,train?0:Math.PI/2,0);a.pose=undefined
    a.model.move(t+slot*.37,0,1/60)

@@ -28,11 +28,11 @@ try{
   await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
   await page.waitForSelector('#game:visible',{timeout:120000})
   await page.click('#openIsleMap');await page.click('#isleMap [data-walk=station]')
-  await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")',{timeout:150000})
+  await page.waitForSelector('#use:has-text("유람선 타기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
   await page.click('#use');await page.waitForSelector('#stationChoice[open]')
   // Only the original 꾸버랜드; the closed islands are neither offered nor fetched.
-  assert.deepEqual(await page.locator('#stationChoice [data-line]').evaluateAll(l=>l.map(b=>b.dataset.line)),['park'])
+  assert.deepEqual(await page.locator('#stationChoice [data-line]').evaluateAll(l=>l.map(b=>b.dataset.line)),['park','lap'])
   await page.waitForTimeout(500);await page.screenshot({path:'.local-only/choice-'+width+'.png'})
   await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'})
   const trip=async()=>{
@@ -42,7 +42,7 @@ try{
    await page.screenshot({path:'.local-only/park-'+width+'.png'})
    await leavePark(page);await page.waitForSelector('#parkTrip[data-stage=home]',{timeout:90000});await page.click('#parkTrip [data-trip-skip]')
    await page.waitForSelector('#parkTrip',{state:'hidden'});await page.waitForSelector('#game>#milesPurse:visible')
-   await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")',{timeout:30000})
+   await page.waitForSelector('#use:has-text("유람선 타기")',{timeout:30000})
   }
   await page.click('#use');await pickLine(page,'park');await trip()
   // The same trip from the map of the islands.

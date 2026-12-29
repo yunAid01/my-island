@@ -12,6 +12,9 @@ import {funnels,trimmings} from './fittings.ts'
 // the bow, y=0 the water line, one unit one metre.
 export const hullShape={length:ship.length,beam:ship.beam,draft:1.9,free:4.25,sheer:1.15,transom:.7,rake:.62}
 const lines=hullLines(hullShape)
+/** The opening in the promenade's rail on either side, where a gangway lands:
+ *  its place along the ship, the hull's half width, its rim and the deck. */
+export const boardingGate=(()=>{const z=-1,u=z/ship.length+.5;return {z,wide:.72,rim:lines.rim(u),half:lines.wide(u,lines.rim(u)),deck:3.86}})()
 export type Glass=ReturnType<typeof yard>
 let made:{body:T.BufferGeometry,wood:T.Material|T.Material[],lights:{geometry:T.BufferGeometry,color:number,day:number,night:number}[]}|undefined
 function build(){
@@ -40,8 +43,12 @@ function build(){
  y.put(sheet(1,1,(a,b)=>[(b*2-1)*wide,top,-hullShape.length/2+a*.62]),paint.white)
  for(const s of [-1,1]){
   const at=(u:number,h:number):V=>[s*(lines.wide(u,lines.rim(u))-.07),lines.rim(u)+h,lines.z(u,1)],along=(h:number)=>Array.from({length:24},(_,i)=>at(.004+i*.0385,h))
-  for(const p of along(.3))y.put(new T.CylinderGeometry(.03,.04,.6,6),paint.white,p)
-  wire(y,paint.oak,along(.61),.05,false);wire(y,paint.white,along(.32),.024,false)
+  for(const p of along(.3))if(Math.abs(p[2]-boardingGate.z)>boardingGate.wide+.1)y.put(new T.CylinderGeometry(.03,.04,.6,6),paint.white,p)
+  for(const e of [-1,1]){
+   const {z,wide}=boardingGate,part=(h:number)=>{const l=along(h).filter(p=>(p[2]-z)*e>wide+.2),end=at((z+e*wide)/ship.length+.5,h);return e>0?[end,...l]:[...l,end]}
+   wire(y,paint.oak,part(.61),.05,false);wire(y,paint.white,part(.32),.024,false)
+   y.put(new T.CylinderGeometry(.06,.07,.78,8),paint.gold,at((z+e*wide)/ship.length+.5,.36))
+  }
  }
  const body=y.launch(bay,.58),house=upper.launch(bay,.58),lift=(g:T.BufferGeometry)=>g.translate(0,raised,0)
  const glow=(g:Glass,color:number,day:number,night:number)=>({geometry:g.launch(bay).geometry,color,day,night})

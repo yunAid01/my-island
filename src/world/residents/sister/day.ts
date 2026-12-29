@@ -12,7 +12,7 @@ export const stops:readonly (Point&{yaw:number,scene:Scene,place:string})[]=[
  {x:17,z:4,yaw:1.57,scene:'pond',place:'광장 옆 연못가'},
  {x:-11.4,z:38.3,yaw:3.14,scene:'street',place:'큰길가 가게 앞'},
  {x:10.9,z:62.5,yaw:3.14,scene:'alley',place:'보따 마을 먹방 골목'},
- {x:11.1,z:93.6,yaw:.2,scene:'sea',place:'항구 바닷가'},
+ {x:11.1,z:93.6,yaw:.2,scene:'sea',place:'리스항구 바닷가'},
  {x:71,z:83.4,yaw:.2,scene:'home',place:'새 집 앞'}
 ]
 export const staying=150,pace=1.7

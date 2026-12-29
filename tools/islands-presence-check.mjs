@@ -56,7 +56,7 @@ try{
  await page.waitForSelector('#game:visible')
  await wait(()=>socket&&last?.zone==='home')
  socket.send(JSON.stringify({topic,event:'broadcast',payload:{event:'pose',payload:{role:1,zone:'home',seed:0,x:stationDoor.x+1,y:0,z:stationDoor.z,yaw:0,wave:false,action:'',age:0,session:'far-test-peer',revision:0,serial:++serial}}}))
- await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")')
+ await page.waitForSelector('#use:has-text("유람선 타기")')
  await page.click('#use');await page.waitForSelector('#stationChoice[open]')
  const before={x:last.x,z:last.z},beforeWrites=writes,beforeHome=structuredClone(row.state.home),beforeFish=structuredClone(row.state.fish)
  await page.click('#stationChoice [data-line=dankook]')

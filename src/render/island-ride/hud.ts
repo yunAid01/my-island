@@ -22,7 +22,7 @@ const css=`body.island-riding #game>:not(canvas){visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){#islandTrip .mist{transition:none}}
 `
 export type Stage='idle'|'out'|'land'|'clear'|'isle'|'home'|'lost'
-export function tripHud(id='islandTrip'){
+export function tripHud(id='islandTrip',back='꾸익역'){
  const box=document.createElement('section');box.id=id;box.hidden=true
  box.innerHTML='<style>'+css.replaceAll('#islandTrip','#'+id)+'</style><div class="top"><button data-trip-home></button><b><span></span><small></small></b><button data-trip-skip>빨리 가기 ▸</button></div><div class="view"><div class="mist"></div><div class="wait"><span role="status"></span><progress max="1"></progress><button data-trip-retry>다시 해보기</button></div></div>'
  document.body.append(box)
@@ -34,7 +34,7 @@ export function tripHud(id='islandTrip'){
    box.dataset.stage=now;box.hidden=now==='idle'
    document.body.classList.toggle('island-riding',now==='out'||now==='home'||now==='land')
    skip.hidden=now!=='out'&&now!=='home';wait.hidden=now==='isle'||now==='home'||now==='clear';again.hidden=now!=='lost';bar.hidden=now==='lost'
-   put(home,now==='out'?'그만두기':'꾸익역으로');home.hidden=now==='home'
+   put(home,now==='out'?'그만두기':back+'으로');home.hidden=now==='home'
   },
   title(to:string,where=''){put(name,to);put(caption,where)},
   say(words:string){put(text,words)},

@@ -6,15 +6,19 @@ import {planks,railing,span} from './masonry.ts'
 
 export type Spot=[x:number,y:number,z:number]
 const {trunk,head,gate,floor}=pier,PI=Math.PI
+// The garden gate at the end of the brick branch, between two capped posts.
+const gateFrom=8.75,gateTo=10.5
 // The walk along the cliff top and out over the beach: solid ground first,
 // then two brick spans where the hill falls away.
 export function trunkWalk(k:Joiner,bulbs:Spot[]){
  const {from,to,center:v,half}=trunk
  k.within(0,0,v,{},()=>{
   planks(k,from,to,half)
-  for(const s of [-1,1])railing(k,from+17.2,to-1.6,s*(half-.1))
+  for(const s of [-1,1])railing(k,s>0?gateTo:from+17.2,to-1.6,s*(half-.1))
   railing(k,from+.2,from+17,-half+.1)
   k.within(from+.12,0,0,{ry:PI/2},()=>railing(k,-half+.1,half-.1,0))
+  for(const x of [gateFrom,gateTo]){k.box(cream,x,.75,half-.05,.34,1.6,.34);k.box(trim,x,1.6,half-.05,.46,.12,.46);lathe(k,gold,x,1.66,half-.05,[[0,0],[.13,.02],[.17,.16],[.06,.3],[0,.42]],10)}
+  k.box(trim,(gateFrom+gateTo)/2,.06,half+.32,1.5,.2,.5)
   for(const [i,w] of [5.6,5.6].entries())k.within(46.7+(i+.5)*w,0,0,{},()=>span(k,w,half,1.95,-3.4))
   for(let x=12,i=0;x<to-3;x+=8.6,i++)lantern(k,bulbs,x,(i%2?1:-1)*(half-.1))
  })

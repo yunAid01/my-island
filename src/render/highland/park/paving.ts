@@ -16,7 +16,7 @@ function walk(k:Joiner,y:number,x:number,z:number,length:number,ry:number){
 // The open hill's lanes: the same straight rows without kerbs. Towards a bend
 // the rows lean over to the mitre, so one lane runs through without overlap.
 type Point=readonly [number,number]
-type Paving={colors:readonly number[],joint:number,row:number,across:number}
+export type Paving={colors:readonly number[],joint:number,row:number,across:number,half?:number,kerb?:number}
 const flagstone:Paving={colors:slab,joint,row:pitch,across:3}
 /** Red brick on edge, for the ways to the harbour. */
 export const brickLane:Paving={colors:[0xbf654b,0xcb7658,0xb1573f,0xc66e52],joint:0xd6bd9a,row:.38,across:4}
@@ -40,12 +40,15 @@ export function laneSlabs(k:Joiner,ground:number|((x:number,z:number)=>number),l
   const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();k.put(g,color,0,0,0,undefined,.025);g.dispose()
  }
  let row=0
+ const half=look.half??pitch*1.5,rim=look.kerb===undefined?.04:.17
  ways.forEach((w,i)=>{
   const n=Math.max(1,Math.round(w.l/look.row)),step=w.l/n
   for(let j=0;j<n;j++,row++){
-   quad(look.joint,at(i,j*step),at(i,(j+1)*step),-pitch*1.5-.04,pitch*1.5+.04,.032)
+   quad(look.joint,at(i,j*step),at(i,(j+1)*step),-half-rim,half+rim,.032)
+   // The edging course, one pale brick to every second row.
+   if(look.kerb!==undefined&&row%2===0)for(const s of [-1,1]){const e=j+2<=n?j+2:0;const p=at(i,j*step+.02),q=e?at(i,e*step-.02):i+1<ways.length?at(i+1,Math.min(1,2-(n-j))*ways[i+1]!.l-.02):at(i,w.l);quad(look.kerb,p,q,s>0?half+.01:-half-rim+.02,s>0?half+rim-.02:-half-.01,.062)}
    // Bricks shift by half every other row; flagstones lie straight.
-   const wide=pitch*3/look.across,half=pitch*1.5,shift=look.across>3&&row%2?wide/2:0
+   const wide=half*2/look.across,shift=look.across>3&&row%2?wide/2:0
    for(let s=shift?-1:0;s<look.across;s++){
     const a=Math.max(-half,s*wide+shift-half),b=Math.min(half,(s+1)*wide+shift-half),c=look.colors
     quad(c[look.across>3?(row*7+s*5+(row*s)%3+20)%c.length:(row+s+3)%2]!,at(i,j*step+.018),at(i,(j+1)*step-.018),a+.018,b-.018,.05)

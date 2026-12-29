@@ -4,6 +4,7 @@ import {ship} from '../../world/cruise/route.ts'
 import {shipAt} from '../../world/cruise/timetable.ts'
 import {yard} from '../boat-form.ts'
 import {fleet} from './fleet.ts'
+import {waitingQuay} from './quay.ts'
 import {paint} from './paint.ts'
 import {cruiseRide} from './ride.ts'
 
@@ -17,7 +18,7 @@ export function cruise(home:T.Object3D,notice:(text:string)=>void){
   build(){
    if(ships)return false
    const root=new T.Group();root.name='island-cruise';root.scale.set(1/span,1/rise,1/span);home.add(root)
-   ships=fleet(root);ladder=sideLadder(root);return true
+   ships=fleet(root);ladder=sideLadder(root);waitingQuay(root);return true
   },
   tick(seconds:number,gates:readonly Gate[]|undefined){
    if(!ships)return

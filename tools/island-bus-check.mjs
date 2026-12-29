@@ -72,7 +72,7 @@ try{
   await place(0,10);await page.waitForTimeout(600);await place(p.x-way*.9,p.z,p.yaw);await label('복슬 버스 부르기');await shot(name+'-sign');await page.click('#use')
   await label('버스 타기');await page.waitForTimeout(500);await shot(name+'-open');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
   await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});assert.ok(far(await at(),end)<4,'driven on to the end');await label('복슬 기사님');await page.click('#use')
-  await label('꾸익역에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
+  await label('언덕항구에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
   await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(300);await shot(name+'-off')
   assert.ok(far(await at(),p)<9,'set down at the big station')
  }

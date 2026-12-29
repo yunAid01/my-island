@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {seaLevel,ship} from '../../world/cruise/route.ts'
-import {shipAt} from '../../world/cruise/timetable.ts'
-import {furrow,furrowWidth,trackAge,trackRows} from '../../world/cruise/track.ts'
+import {furrowWidth,trackAge,trackRows,type Furrow} from '../../world/cruise/track.ts'
 import {hullLines} from '../boat-form.ts'
 import {duskLevel} from '../window-glow.ts'
 import {hullShape} from './liner.ts'
@@ -74,20 +73,20 @@ function collar(){
  return geometry([loop,...bows])
 }
 const material=()=>new T.ShaderMaterial({uniforms:{time:{value:0},speed:{value:0},night:duskLevel as {value:number}},vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
-/** The water round one ship. `index` is her place on the timetable; the ship
- *  that waits at her berth only has the lapping collar. */
-export function wake(root:T.Object3D,index?:number){
+/** The water round one ship. `course` tells where she was, row by row; one
+ *  that waits at her berth has none and only gets the lapping collar. */
+export function wake(root:T.Object3D,course?:(seconds:number,row:number)=>Furrow){
  const near=material(),hull=new T.Mesh(skirt??=collar(),near);hull.name='ship-foam';hull.renderOrder=2;root.add(hull)
- const cols=10,far=index===undefined?undefined:material(),strip=far&&new T.Mesh(geometry([sheet(trackRows-1,cols,(i,j)=>[0,0,0,j*2-1,i,0,3])]),far)
+ const cols=10,far=course&&material(),strip=far&&new T.Mesh(geometry([sheet(trackRows-1,cols,(i,j)=>[0,0,0,j*2-1,i,0,3])]),far)
  if(strip){strip.name='ship-furrow';strip.frustumCulled=false;strip.renderOrder=1;root.add(strip)}
- return (at:{x:number,z:number,yaw:number},seconds:number)=>{
-  const speed=index===undefined?0:Math.min(1,shipAt(index,seconds).speed/10)
+ return (at:{x:number,z:number,yaw:number,speed?:number},seconds:number)=>{
+  const speed=Math.min(1,(at.speed??0)/10)
   near.uniforms.time!.value=seconds%1000;near.uniforms.speed!.value=speed
   hull.position.set(at.x,ship.sea,at.z);hull.rotation.y=at.yaw
-  if(!strip||index===undefined||!far)return
+  if(!strip||!course||!far)return
   const p=strip.geometry.getAttribute('position'),f=strip.geometry.getAttribute('foam');let any=0
   for(let r=0;r<trackRows;r++){
-   const q=furrow(index,seconds,r),w=furrowWidth(q.age,q.speed),s=Math.min(1,q.speed/7);any=Math.max(any,s*(1-q.age/trackAge))
+   const q=course(seconds,r),w=furrowWidth(q.age,q.speed),s=Math.min(1,q.speed/7);any=Math.max(any,s*(1-q.age/trackAge))
    for(let j=0;j<=cols;j++){const u=j/cols*2-1,n=r*(cols+1)+j;p.setXYZ(n,q.x+q.sideX*w*u,seaLevel+swell,q.z+q.sideZ*w*u);f.setXYZW(n,u,q.age/trackAge,s,3)}
   }
   strip.visible=any>.02;p.needsUpdate=f.needsUpdate=true;far.uniforms.time!.value=seconds%1000

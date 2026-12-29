@@ -19,7 +19,7 @@ import {parkZoo} from '../park-zoo.ts'
 import {rinkScale,rinkTerrace} from '../park-rink-terrace.ts'
 import {parkFlowers} from '../park-flowers.ts'
 import {bumper} from '../bumper.ts'
-import {parkTrain} from '../park-train.ts'
+import {parkHarbour} from '../park-harbour.ts'
 import {fairground} from '../park-festival.ts'
 import {rideAttendants} from '../park-attendants.ts'
 import {hauntedExterior} from '../park-haunted.ts'
@@ -72,7 +72,7 @@ export function parkScene(){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.026
  scene.add(sky,sun)
- const island=parkIsland(scene),ferry=parkTrain(scene),fair=fairground(scene)
+ const island=parkIsland(scene),ferry=parkHarbour(scene),fair=fairground(scene)
  gardenDistrict(scene)
  hauntedExterior(scene)
  const railway=scenicRail(scene)

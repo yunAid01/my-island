@@ -86,7 +86,7 @@ try{
    assert.equal(await canvas.getAttribute('data-highlight'),'station')
    assert.equal(await map.locator('[data-walk=station]').getAttribute('data-map-highlight'),'true')
    if(width<500)await map.screenshot({path:'.local-only/home-map-touch-'+width+'.png'})
-   assert.equal(await map.locator('#islePicked span').textContent(),'꾸익역')
+   assert.equal(await map.locator('#islePicked span').textContent(),'언덕항구')
    assert.equal(await map.locator('#islePicked button').isEnabled(),true)
    await page.click('#isleScale')
    await checkDestinations(map)

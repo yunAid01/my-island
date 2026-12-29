@@ -1,19 +1,23 @@
+import {frontPort,hillPort} from '../port-names.ts'
 import {frontBerth,hillBerth,legLength,legs,sailAt,ship} from './route.ts'
 
 // Like the island train, the ships need no messages: every player works out
 // where they are from the shared clock. Two ships take turns, half a round
 // apart: when one reaches the front harbour, the one at 언덕항구 casts off.
 export type Port='hill'|'front'
-export const portNames:Record<Port,string>={hill:'언덕항구',front:'앞쪽 항구'}
+export const portNames:Record<Port,string>={hill:hillPort,front:frontPort}
 export const frontRest=22
+/** Like a railway: from either harbour a ship leaves every 150 seconds. */
+export const turnTime=150
+export const everyText='유람선 '+Math.floor(turnTime/60)+'분 '+turnTime%60+'초마다'
 // Eases away, holds its cruise and eases in again.
-const runs=legs.map((l,i)=>{const length=legLength(i as 0|1),ramp=l.cruise/l.ease;return {length,ramp,time:length/l.cruise+ramp}})
+// The way down takes exactly one interval; its pace follows from that.
+const down=legs[0],slow=down.ease/2*(turnTime-Math.sqrt(turnTime**2-4*legLength(0)/down.ease))
+const runs=legs.map((l,i)=>{const length=legLength(i as 0|1),cruise=i?l.cruise:slow,ramp=cruise/l.ease;return {length,ramp,cruise,time:length/cruise+ramp}})
 export const legTimes=runs.map(r=>r.time) as [number,number]
-/** Half a round: from one departure at 언덕항구 to the next. */
-export const turnTime=legTimes[0]
 export const hillRest=turnTime-frontRest-legTimes[1]
 function distance(leg:0|1,t:number){
- const {length,ramp,time}=runs[leg]!,{ease,cruise}=legs[leg]
+ const {length,ramp,time,cruise}=runs[leg]!,{ease}=legs[leg]
  if(t<ramp)return ease*t*t/2
  if(t>time-ramp)return length-ease*(time-t)**2/2
  return cruise*(t-ramp/2)
@@ -23,8 +27,8 @@ export type Sailing={x:number,z:number,yaw:number,speed:number,port?:Port,next:P
 export function shipAt(i:number,seconds:number):Sailing{
  const round=turnTime*2,t=(((seconds+i*turnTime)%round)+round)%round
  const under=(leg:0|1,s:number,next:Port):Sailing=>{
-  const {ramp,time}=runs[leg]!,{ease,cruise}=legs[leg]
-  return {...sailAt(leg,distance(leg,s)),speed:Math.min(cruise,ease*s,ease*Math.max(0,time-s))*(s<ramp||s>time-ramp?1:1),next,left:time-s}
+  const {time,cruise}=runs[leg]!,{ease}=legs[leg]
+  return {...sailAt(leg,distance(leg,s)),speed:Math.min(cruise,ease*s,ease*Math.max(0,time-s)),next,left:time-s}
  }
  if(t<turnTime)return under(0,t,'front')
  const s=t-turnTime

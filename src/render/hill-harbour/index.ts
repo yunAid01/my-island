@@ -3,6 +3,7 @@ import {joiner} from '../house-kit.ts'
 import {gold,lamps,lathe,navy,trim,warm} from '../grand-station/kit.ts'
 import {wallSign} from '../shop-room.ts'
 import {group} from '../toys.ts'
+import {hillPort} from '../../world/port-names.ts'
 import {pier} from '../../world/cruise/pier.ts'
 import {bench,headWalk,luggage,trunkWalk,tub,type Spot} from './pier.ts'
 import {harbourLight,pavilion} from './crown.ts'
@@ -29,7 +30,7 @@ export function hillHarbour(g:T.Group){
   for(const s of [-1,1]){lathe(k,navy,s*1.52,pier.floor,0,[[0,0],[.22,0],[.22,.3],[.12,.42],[.1,3.5],[.18,3.62],[0,3.66]],12);k.ball(gold,s*1.52,4.08,0,.16)}
   k.tube(navy,.06,[[-1.5,3.7,0],[-.8,4.55,0],[0,4.8,0],[.8,4.55,0],[1.5,3.7,0]]);k.box(trim,0,3.95,0,2.5,.78,.12)
  }))
- for(const s of [-1,1]){const sign=wallSign(g,'언덕항구',2.36,.66,10+s*.07,3.95,pier.trunk.center,['#33475c','#eab54c','#fff4d2']);sign.rotation.y=s*Math.PI/2}
+ for(const s of [-1,1]){const sign=wallSign(g,hillPort,2.36,.66,10+s*.07,3.95,pier.trunk.center,['#33475c','#eab54c','#fff4d2']);sign.rotation.y=s*Math.PI/2}
  return {gates:[1,-1].map(side=>gangway(g,side))}
 }
 /** A short oak bridge to a ship's terrace; it is drawn up while the berth is empty. */

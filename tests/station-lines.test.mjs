@@ -4,7 +4,7 @@ import {isIsle,islesOpen,lineOpen,openLines,playLines,stationLines} from '../src
 import {canFollowDestination,travelDestination} from '../src/world/travel-companion.ts'
 import {outbound} from '../src/world/travel-fares.ts'
 import {openVisits,visits} from '../tools/island-visits.mjs'
-test('꾸익역 sends its train to the original 꾸버랜드 and nowhere else',()=>{
+test('언덕항구 sends its liner to the original 꾸버랜드 and nowhere else',()=>{
  assert.deepEqual(openLines,['park']);assert.equal(islesOpen(),false)
  for(const id of ['dankook','kkuber-land','future-city','city','nowhere'])assert.equal(lineOpen(id),false,id)
  assert.deepEqual(openVisits,[],'closed islands are not packed for download')

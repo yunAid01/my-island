@@ -10,19 +10,22 @@ import {wallSign} from '../shop-room.ts'
 import {aqua,cream,gold,lamps,lathe,navy,trim,warm} from './kit.ts'
 import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
+import {hillPort} from '../../world/port-names.ts'
 import {hillHarbour} from '../hill-harbour/index.ts'
 
-// 꾸익역: the grand terminal on the hill, for the express to the future city.
+/** The terminal as it stands on the island, for other scenes that show it. */
+export const terminal:{root?:T.Group}={}
+// The grand terminal on the hill: 언덕항구 on today's island.
 export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number,seaExpress?:boolean}=station){
  if(!canBoardCity())return {gates:undefined,tick(){}}
- const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';g.rotation.y=site.yaw??0
+ const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';terminal.root=g;g.rotation.y=site.yaw??0
  // Each part is baked by itself, so none of them is one heavy step.
  const part=(name:string,seed:number,build:(k:ReturnType<typeof joiner>)=>void)=>{const k=joiner(seed);build(k);g.add(k.bake(name))}
  part('station-ground',211,k=>{
   k.stones(0xd9c3a0,0,0,-1.1,17.3,.5,6.6,2,.7,0x8d7a66)
   for(let i=0;i<3;i++)k.box([0xf1dfbe,0xe6d0a8,0xf1dfbe][i]!,0,.08+.15*i,2.62-.24*i,6.8-.5*i,.16,.56)
-  k.paving(0xe5cfa9,.0,4.2,11,2.8,6,.8)
-  k.pole(0xd98f5a,0,.03,4.2,1.15,.05);k.pole(0xfff0cf,0,.04,4.2,.85,.05);for(let i=0;i<4;i++)k.within(0,.07,4.2,{ry:i*Math.PI/4},()=>k.box(0x2f8f86,0,0,0,i%2?.9:1.5,.03,.14))
+  if(!site.seaExpress){k.paving(0xe5cfa9,.0,4.2,11,2.8,6,.8)
+  k.pole(0xd98f5a,0,.03,4.2,1.15,.05);k.pole(0xfff0cf,0,.04,4.2,.85,.05);for(let i=0;i<4;i++)k.within(0,.07,4.2,{ry:i*Math.PI/4},()=>k.box(0x2f8f86,0,0,0,i%2?.9:1.5,.03,.14))}
   // Triple lamps stand on the edge of the steps.
   for(const s of [-1,1]){lathe(k,navy,s*3.75,.0,2.55,[[0,0],[.26,0],[.26,.14],[.1,.24],[.06,.5],[.05,2.3],[.1,2.4],[0,2.4]],12);k.tube(navy,.035,[[s*3.75-.42,2.5,2.55],[s*3.75-.3,2.2,2.55],[s*3.75,2.3,2.55],[s*3.75+.3,2.2,2.55],[s*3.75+.42,2.5,2.55]])}
  })
@@ -38,7 +41,7 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
   const x=-3.6+i*.313
   return [[x,6.86-.1*Math.sin((i%6)/6*Math.PI),2.42],[Math.sign(x||1)*(5.35+(i%12)*.3),5.5-.08*(i%3),1.62]] as [number,number,number][]
  }),.065,.35,1.7))
- wallSign(g,harbour?'언덕항구':'꾸익역',3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
+ wallSign(g,harbour?hillPort:'꾸익역',3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
  wallSign(g,harbour?'유람선 타는 곳':'꾸버랜드행',2.7,.56,0,3.36,2.6,['#1f8f8a','#eab54c','#fffbe8'])
  // Two halos of light turn about the dome: the way to the future.
  const halo=group(g,0,11.7,-1),rings=[[3.05,.055],[3.45,.035]].map(([r,w],i)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,64));litGlass(m,i?0xffd27a:aqua,.55,2);halo.add(m);return m})

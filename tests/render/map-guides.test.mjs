@@ -38,7 +38,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  const tackle=guides.find(g=>g.key==='fishingStore')
  assert.deepEqual(tackle.marker,fishingStoreSite);assert.deepEqual(tackle.goal,fishingStoreDoor);assert.ok(nearFishingStore(tackle.goal.x,tackle.goal.z))
  const rail=guides.find(g=>g.key==='station')
- assert.equal(rail.label,'꾸익역')
+ assert.equal(rail.label,'언덕항구')
  assert.deepEqual(rail.marker,station)
  assert.deepEqual(rail.goal,stationDoor)
  assert.ok(nearStation(rail.goal.x,rail.goal.z))
