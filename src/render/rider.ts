@@ -111,7 +111,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
  rig.visible=false
  const sleeves:T.MeshStandardMaterial[]=[]
  const sides=[-1,1].map(s=>{
-  const sleeve=tailored(rig,'sleeve',park?0x79b965:0x399bca,0,0,0,0.23,0.2,0.23)
+  const sleeve=tailored(rig,'sleeve',park?0x79b965:0x399bca,0,0,0,0.23,0.2,0.23);sleeve.name='riding-sleeve';sleeve.userData.side=s
   sleeve.material=sleeve.material.clone();sleeves.push(sleeve.material)
   const wrist=tailored(rig,'sleeve',skin,0,0,0,0.188,0.188,0.188)
   const hand=playerHand(rig,s,skin,0,0,0,.248,.248,.248)

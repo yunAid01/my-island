@@ -4,37 +4,19 @@ import {tailored} from '../../tailoring.ts'
 import {shape,group} from '../../toys.ts'
 import {piping,button} from '../geometry.ts'
 import {carve} from '../../carvings.ts'
+import type {Rows} from './surface.ts'
+import {skirt,folded,clothRadius} from './skirt.ts'
+import {jersey,lemon,track,wave,type Seat} from './second-drop.ts'
 const ivory=0xfff8eb
 function top(p:T.Group,o:DesignerOutfit,height=.61,y=.61){
  tailored(p,'shirt',o.color,0,y,0,.855,height,.663)
 }
-type Rows=readonly (readonly [number,number])[]
 // Full hem with soft pleats, narrower at the waist and shoulder. The seated
 // cut lays the same cloth across the existing bent knees, not the body rig.
 const peachRows:Rows=[[.14,.535],[.165,.568],[.215,.575],[.29,.54],[.36,.466],[.425,.405],[.49,.36],[.54,.32]]
 const peachLap:Rows=[[.20,.67],[.24,.70],[.30,.68],[.37,.64],[.43,.60],[.50,.55],[.56,.44],[.615,.32]]
 const flowerRows:Rows=[[.11,.47],[.14,.49],[.23,.47],[.33,.415],[.43,.354],[.52,.33],[.69,.334],[.80,.36],[.84,.30]]
 const flowerLap:Rows=[[.20,.66],[.24,.70],[.30,.68],[.37,.64],[.43,.60],[.50,.55],[.56,.44],[.615,.32],[.69,.334],[.80,.36],[.84,.30]]
-function clothRadius(rows:Rows,y:number){
- for(let i=1;i<rows.length;i++)if(y<=rows[i]![0]){
-  const [a,r]=rows[i-1]!,[b,s]=rows[i]!
-  return T.MathUtils.lerp(r,s,T.MathUtils.clamp((y-a)/(b-a),0,1))
- }
- return rows.at(-1)![1]
-}
-const folded=(r:number,y:number,a:number)=>r*(1+(.013+.024*(1-T.MathUtils.smoothstep(y,.14,.58)))*Math.cos(8*a+.15*Math.sin(3*a)))
-// One closed cloth shell with eight gentle folds and millimetre-thick hem.
-function skirt(p:T.Group,color:number,rows:Rows,depth=.91){
- const n=48,pos:number[]=[],indices:number[]=[]
- const path=[...rows,...rows.slice().reverse().map(([y,r])=>[y+.009,r-.012] as [number,number])]
- path.forEach(([y,r],i)=>{for(let j=0;j<n;j++){
-  const a=j/n*Math.PI*2,k=i*n+j,l=i*n+(j+1)%n,fold=folded(r,y,a)
-  pos.push(fold*Math.sin(a),y,fold*depth*Math.cos(a)-.014)
-  if(i)indices.push(k-n,l-n,k,k,l-n,l)
- }})
- for(let j=0;j<n;j++){const a=(path.length-1)*n+j,b=(path.length-1)*n+(j+1)%n;indices.push(a,b,j,j,b,(j+1)%n)}
- const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();shape(p,g,color,0,0,0)
-}
 function ribbon(p:T.Group,o:DesignerOutfit,long:boolean,seated=false){
  const z=.346
  piping(p,ivory,.023,[[-.17,.85,.24],[-.06,.73,z],[.15,.65,z]])
@@ -72,7 +54,8 @@ function formal(p:T.Group,o:DesignerOutfit){
  patch(o.accent,[-.020,.78,.351,.020,.78,.351,.035,.65,.359,-.020,.78,.351,.035,.65,.359,0,.602,.359,-.020,.78,.351,0,.602,.359,-.035,.65,.359])
  for(const y of [.49,.40])button(p,0x656568,0,y,.33,.026)
 }
-export function designerCoat(p:T.Group,o:DesignerOutfit,seated=false){
+export function designerCoat(p:T.Group,o:DesignerOutfit,seat:Seat=false){
+ const seated=!!seat
  if(o.designer==='runner'){
   top(p,o,.53,.65);tailored(p,'brim',o.color,0,.855,0,.48,.07,.46)
   tailored(p,'brim',o.color,0,.395,0,.79,.055,.60)
@@ -85,5 +68,9 @@ export function designerCoat(p:T.Group,o:DesignerOutfit,seated=false){
  }else if(o.designer==='flower'){
   const rows=seated?flowerLap:flowerRows;skirt(p,o.color,rows)
   tailored(p,'brim',o.color,0,.824,0,.69,.075,.58);petals(p);embroidery(p,rows,seated)
- }else formal(p,o)
+ }else if(o.designer==='jersey')jersey(p,o)
+ else if(o.designer==='lemon')lemon(p,o,seat)
+ else if(o.designer==='track')track(p,o)
+ else if(o.designer==='wave')wave(p,o)
+ else formal(p,o)
 }

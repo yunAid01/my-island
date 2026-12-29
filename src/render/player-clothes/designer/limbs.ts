@@ -1,10 +1,11 @@
 import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 import {tailored} from '../../tailoring.ts'
+import {sewSleeve,hasSleeve} from './sleeves.ts'
 const skin=0xffe4bd
-const lower=(o:DesignerOutfit)=>o.designer==='peach'||o.designer==='flower'?skin:o.lower
+const lower=(o:DesignerOutfit)=>o.designer==='peach'||o.designer==='flower'||o.designer==='lemon'?skin:o.lower
 const calf=(o:DesignerOutfit)=>o.designer==='runner'?skin:lower(o)
-type Part={mesh:T.Mesh,original:T.MeshStandardMaterial,copy:T.MeshStandardMaterial,x:number,z:number,visible:boolean,map:T.Texture|null,vertexColors:boolean,kind:'thigh'|'calf'|'cuff'|'sleeve'}
+type Part={mesh:T.Mesh,original:T.MeshStandardMaterial,copy:T.MeshStandardMaterial,x:number,z:number,visible:boolean,map:T.Texture|null,vertexColors:boolean,kind:'thigh'|'calf'|'cuff'|'sleeve'|'ride'}
 type Fit={parts:Part[],last?:DesignerOutfit}
 const actors=new WeakMap<T.Object3D,Fit>()
 function prepare(root:T.Object3D):Fit{
@@ -17,6 +18,7 @@ function prepare(root:T.Object3D):Fit{
   if(!(obj instanceof T.Mesh))return
   if(['stride-thigh','riding-thigh'].includes(obj.name))add(obj,'thigh')
   else if(['stride-shin','riding-shin'].includes(obj.name))add(obj,'calf')
+  else if(obj.name==='riding-sleeve')add(obj,'ride')
   else if(obj.material instanceof T.MeshStandardMaterial&&obj.material.userData.animatedSleeve){
    // The standing sleeve already owns its animated material (used by friends).
    // Only scale its silhouette, never replace it or the shared hand socket.
@@ -31,18 +33,23 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
  if(fit.last===o)return
  fit.last=o
  for(const {mesh,copy,original,x,z,kind,visible,map,vertexColors} of fit.parts){
+  // Its own sleeve hangs from the arm that moves, standing or seated.
+  if(kind==='ride'){sewSleeve(mesh,o,mesh.userData.side as number,'ride');continue}
   if(kind==='sleeve'){
+   sewSleeve(mesh,o,Math.sign(mesh.parent!.position.x),'arm');original.userData.outfit=o
    // Bare upper arm uses the same animated colour/socket, without a knit
    // stripe painted on skin. Restore the exact original material on change.
-   const bare=o?.designer==='flower'
+   const bare=o?.designer==='flower'||o?.designer==='jersey'
    const next=bare?null:map,colors=bare?false:vertexColors
    if(original.map!==next||original.vertexColors!==colors){original.map=next;original.vertexColors=colors;original.needsUpdate=true}
   }
   if(!o){mesh.material=original;mesh.scale.x=x;mesh.scale.z=z;if(kind==='cuff')mesh.visible=visible;continue}
-  const widen=o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
+  // Slim the hidden thigh so that a bent knee stays under the knitted skirt.
+  const widen=o.designer==='lemon'&&kind==='thigh'?.7:o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
   mesh.scale.x=x*widen;mesh.scale.z=z*widen
   if(kind==='sleeve')continue
-  if(kind==='cuff')mesh.visible=o.designer!=='flower'&&visible
+  if(kind==='cuff')mesh.visible=o.designer!=='flower'&&!hasSleeve(o)&&visible
+  if(o.ownPants&&(kind==='thigh'||kind==='calf')){mesh.material=original;continue}
   mesh.material=copy
   const color=kind==='thigh'?lower(o):kind==='calf'?calf(o):o.sleeve
   copy.color.setHex(color)
@@ -57,8 +64,9 @@ export function designerStand(o:DesignerOutfit){
  for(const s of [-1,1]){
   const fit=o.designer==='flower'?.76:o.designer==='peach'||o.designer==='sky'?1.16:1
   const sleeve=tailored(p,'shirt',o.sleeve,s*.377,.712,0,.269*fit,.32,.291*fit)
-  if(o.designer==='flower')sleeve.material=bareArm
-  if(o.designer!=='flower')tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
+  if(o.designer==='flower'||o.designer==='jersey')sleeve.material=bareArm
+  sewSleeve(sleeve,o,s,'stand')
+  if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
   tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289)
   tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265)
  }

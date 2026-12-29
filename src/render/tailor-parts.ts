@@ -5,6 +5,7 @@ import {islandStorage,seatRole} from './island-storage.ts'
 import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../world/player-clothes.ts'
 import {designerOf} from '../world/designer-clothes.ts'
 import {designerLogoReady} from './player-clothes/designer/logo.ts'
+import {productPicture} from './player-clothes/designer/picture.ts'
 import {seasons,type SeasonOutfit} from '../world/season-clothes.ts'
 import {type Settlement} from '../world/settlement.ts'
 import {friend} from './friends.ts'
@@ -119,6 +120,7 @@ export function samples(){
   while(queue.length&&performance.now()-from<9){
    const [i,host]=queue.shift()!
    if(!host.closest('dialog[open]'))continue
+   if(designerOf(clothes[i])?.pictured){void productPicture(clothes[i]!.id,host);continue}
    if(designerOf(clothes[i])?.designer==='runner'&&!logoSettled){
     queue.push([i,host])
     if(!logoPending){logoPending=true;void designerLogoReady().then(()=>{logoSettled=true;logoPending=false;if(!frame&&queue.length)frame=requestAnimationFrame(sew)})}

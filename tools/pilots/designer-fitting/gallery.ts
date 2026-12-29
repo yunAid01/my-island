@@ -14,7 +14,7 @@ for(let row=0;row<3;row++)for(let i=0;i<ids.length;i++){
  const a=friend(scene,i%2===1)
  if(location.search.includes('before'))dressPlayer(a.root,0)
  else dressPlayer(a.root,ids[i]!)
- a.root.position.set((i-2.5)*2.24,(2-row)*2.37,0);a.root.rotation.y=[0,Math.PI/2,Math.PI][row]
+ a.root.position.set((i-(ids.length-1)/2)*1.24,(2-row)*2.37,0);a.root.rotation.y=[0,Math.PI/2,Math.PI][row]
  a.animate(1,0,false)
 }
 if(!location.search.includes('before')&&!await designerLogoReady())throw Error('DKRC original logo did not load')
