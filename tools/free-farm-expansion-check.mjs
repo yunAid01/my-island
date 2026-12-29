@@ -7,8 +7,7 @@ import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
 const src=await readFile('src/main.ts','utf8')
-let html=await readFile('web/index.html','utf8')
-for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){const art=await readFile('web/'+file,'utf8');html=html.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)}
+const html=await readFile('dist/index.html','utf8')
 const hook=`
  window.review={
   ready(){
