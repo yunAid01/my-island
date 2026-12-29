@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {woodlandGeometry} from '../woodland.ts'
+import {repaint} from '../trees/repaint.ts'
 import {kit} from '../city-kit.ts'
 import {finish,made} from '../city-finish.ts'
 import {campusGround,campusBuilding,campusPath,campusPlaza} from '../../world/campus-pilot/layout.ts'
@@ -21,12 +22,7 @@ export function campusTrees(root:T.Object3D,low=false,avoid:(x:number,z:number)=
   const shape=woodlandGeometry(kind)
   // woodlandGeometry returns a clone. Keep other islands' maple colours
   // intact; the campus reference's spring blossom palette is local only.
-  if(kind==='maple'){
-   const mask=shape.getAttribute('mapleFoliage'),colors=shape.getAttribute('color'),pink=new T.Color(0xf2b4c6)
-   for(let i=0;i<colors.count;i++)if(mask.getX(i)>.5){
-    const light=.70+.30*colors.getX(i);colors.setXYZ(i,pink.r*light,pink.g*light,pink.b*light)
-   }
-  }
+  if(kind==='maple')repaint(shape,0xd98aa4,0xffd9e4)
   const mesh=new T.InstancedMesh(shape,colorMat,list.length)
   list.forEach((p,i)=>{dummy.position.set(p.x,campusGround(p.x,p.z),p.z);dummy.scale.setScalar(p.scale);dummy.rotation.y=rand(i*13)*6.28;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)})
   mesh.name='campus-blender-'+kind;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)

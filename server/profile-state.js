@@ -1,3 +1,4 @@
+import {fruitKinds,fruitRow,validWoods} from '../src/world/timber/woods-save.js'
 import {placeReach,worldReach} from '../src/world/home-bounds.js'
 import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
@@ -105,18 +106,18 @@ function settlement(s,role){
   if(!fixed(s.seeds,3)&&!fixed(s.seeds,4))return false
   keys.push('seeds')
  }
- if(Object.hasOwn(s,'fruit')){
-  if(!fixed(s.fruit,3))return false
-  keys.push('fruit')
- }
  if(Object.hasOwn(s,'picked')){
   if(!fixed(s.picked,10))return false
   keys.push('picked')
  }
+ for(const [key,check] of [['fruit',fruitRow],['woods',validWoods]])if(Object.hasOwn(s,key)){
+  if(!check(s[key]))return false
+  keys.push(key)
+ }
  if(Object.hasOwn(s,'orchard')){
   const o=s.orchard
-  if(!fields(o,['seeds','trees'])||!fixed(o.seeds,3)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
-    fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<3&&natural(p.ready)&&
+  if(!fields(o,['seeds','trees'])||!fruitRow(o.seeds)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
+    fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<fruitKinds&&natural(p.ready)&&
     natural(p.grown)&&p.ready>=p.grown&&typeof p.felled==='boolean'))return false
   keys.push('orchard')
  }

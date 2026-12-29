@@ -6,8 +6,8 @@ const quad = 'varying vec2 uv0; void main(){ uv0 = uv; gl_Position = vec4(positi
 const COMMON = `varying vec2 uv0; uniform sampler2D depth; uniform vec2 size; uniform mat4 lens, back;
   vec3 at(vec2 p){ vec4 v = back * vec4(vec3(p, texture2D(depth, p).r) * 2. - 1., 1.); return v.xyz / v.w; }`;
 
-export function contact(renderer, scene, camera) {
-  if (light) return { size() {}, draw() { renderer.render(scene, camera); } };
+export function contact(renderer, camera, paint) {
+  if (light) return { size() {}, draw() { paint(); } };
   const colour = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const shade = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
   const u = { depth: { value: colour.depthTexture }, size: { value: new THREE.Vector2() }, lens: { value: camera.projectionMatrix }, back: { value: camera.projectionMatrixInverse }, picture: { value: colour.texture }, shade: { value: shade.texture } };
@@ -31,7 +31,7 @@ export function contact(renderer, scene, camera) {
   return {
     size(w, h) { const k = renderer.getPixelRatio(), x = Math.floor(w * k), y = Math.floor(h * k), half = k > 1.2 ? 2 : 1; colour.setSize(x, y); shade.setSize(Math.ceil(x / half), Math.ceil(y / half)); u.size.value.set(shade.width, shade.height); },
     draw() {
-      renderer.setRenderTarget(colour); renderer.render(scene, camera);
+      renderer.setRenderTarget(colour); paint();
       look.visible = true; join.visible = false; renderer.setRenderTarget(shade); renderer.render(stage, flat);
       look.visible = false; join.visible = true; renderer.setRenderTarget(null); renderer.render(stage, flat);
     },

@@ -16,6 +16,7 @@ import { sea } from './sea.js';
 import { sky } from './sky.js';
 import { walker } from './walk.js';
 import { cityStop } from '../../explore/city-stop.js';
+import { together } from '../../explore/crowd.js';
 import { explorer } from '../../explore/explore.js';
 
 // name, eye, look-at, where a walk begins and what it faces (x east, y north, z up)
@@ -28,7 +29,7 @@ renderer.setPixelRatio(sharpness());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer), orbit = new OrbitControls(camera, renderer.domElement);
-const picture = contact(renderer, scene, camera); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
+const picture = contact(renderer, camera, together(renderer, scene, camera, heavens.key)); looks.zenith = heavens.uniforms.zenith; looks.horizon = heavens.uniforms.horizon;
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2600, zoomToCursor: true });
 const solid = [], floor = [], still = [], lamps = [], parts = [], FLOOR = /^(island-|road-|deck-|rail-|viaduct|bldg-901)/, TINY = /^(tree-(flower|tuft|shrub|rock)|road-bench|lamp-garden)/;
 const HEAD = { 'lamp-road': [0, 8.8, 1.9], 'lamp-garden': [0, 3.5, 0] };
@@ -103,4 +104,4 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; if (walking) walk.step(dt, now); else orbit.update();
   heavens.frame(walking ? walk.focus() : orbit.target, walking ? 50 : camera.position.distanceTo(orbit.target) * 1.4); traffic.tick((Date.now() - start) / 1000, camera); mood.tick(camera, now); thin(); near(); minor(); picture.draw(); ready();
 });
-window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, walk, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info };
+window.city = { scene, mood, look: (a, b) => go(['', a, b]), go: (n) => go(PLACES.find((p) => p[0] === n)), mode, camera, walk, orbit, traffic, name, places: PLACES.map((p) => p[0]), info: renderer.info, renderer, picture };

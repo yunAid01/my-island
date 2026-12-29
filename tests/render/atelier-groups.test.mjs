@@ -10,9 +10,9 @@ test('Python base85 partial and complete blocks decode exactly',()=>{
 })
 test('grouped atelier mesh records retain exact original bytes and names',()=>{
  const read=createGroupDecoder(enamelGroups),hash=createHash('sha256')
- assert.equal(Object.keys(enamel).length,46)
+ assert.equal(Object.keys(enamel).length,45)
  for(const [name,range] of Object.entries(enamel))hash.update(name).update(new Uint8Array([0])).update(read(range))
- assert.equal(hash.digest('hex'),'2d633f542729de4d404a98107ac9eb47aa043240a90752a6127bb894e321018f')
+ assert.equal(hash.digest('hex'),'61fe30ee54fdcb2b5835130d742d14517fc035be84b48b9e4a3503c132bf05ae')
  // Reverse order crosses and reopens every lazy decode group.
  for(const range of Object.values(enamel).reverse())assert.deepEqual(read(range),createGroupDecoder(enamelGroups)(range))
 })

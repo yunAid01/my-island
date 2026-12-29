@@ -9,7 +9,7 @@ import {grid,type Piece} from './pieces.ts'
 // the bag; picked up, it returns. Yard pieces keep their numbered slot.
 type Purse={miles:number,wood:number,decor?:Decor}
 export type Stocked={code:number,name:string,count:number,price?:string}
-const bagLimit=60
+const bagLimit=120 // as many as a save holds, so clearing a shared islet always fits
 const isProp=(code:number)=>kindOf(code)?.slot===undefined&&kindOf(code)?.prop!==undefined
 const inHand=(yard:Yard,pieces:readonly Piece[],i:number)=>yard[i]==='bag'&&!pieces.some(p=>p.code===slotCode+i)
 export function stock(s:Purse,yard:Yard,pieces:readonly Piece[]):Stocked[]{

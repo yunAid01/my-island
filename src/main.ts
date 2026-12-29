@@ -1,5 +1,5 @@
 import {pickPortrait} from './app/input/pick-portrait.ts'
-import {islandGames} from './app/motion/island-games.ts'
+import {islandGames} from './app/motion/island-games.ts';import {officeDesk} from './app/office-desk.ts'
 import {duskLevel} from './render/window-glow.ts'
 import {lifeCalendar} from './render/life-calendar.ts'
 import {outdoorWeather} from './render/outdoor-weather.ts'
@@ -130,10 +130,10 @@ if(location.hostname!=='127.0.0.1'||document.body.dataset.localMain!=='1')await 
 export async function startIsland(account?:MainPort){
 const el=(id:string)=>document.getElementById(id)!
 const {role,worldId,worldPilot,sharedResources:resourcePreview,sharedHunt:huntPreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement,account)
-const {renderer,software,scene,camera,light,drawWorld}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
+const {renderer,software,scene,camera,light,drawWorld,still}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera),()=>active)
 const milkyWay=galaxy(scene)
-const {home,water,orchard,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}=homeScene(scene)
+const {home,water,woods,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}=homeScene(scene)
 let firPortrait=false
 const setFir=(show:boolean)=>{
  firPortrait=show
@@ -259,7 +259,7 @@ const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:(
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
-const studio=workshop({forest:tour.forest,profile,garden,resources,home,orchard,
+const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)
@@ -352,7 +352,7 @@ const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:
 const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
-const post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},live?villagePost(token):null)
+const village=live?villagePost(token):null,post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},village)
 const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.current(active,id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:islandNow,notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
@@ -691,6 +691,6 @@ score()
 notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
 await firstDraw(account,{renderer,scene,camera,frame,join:a=>a.join(room,players[active].root,()=>tour.localCrossing(active),tour.trip.busy,()=>{tools[active]='sword'})})
 el('game').hidden=false;el('login').hidden=true
-renderer.setAnimationLoop(frame)
+const desk=officeDesk({farm:studio.desk,busy:()=>walks.busy()||studio.working(),names:worldNames,me:mailRole,chat,mail:village,still,reset,outdoors:()=>studio.desk.ready()&&!abroad.open()&&!boats.inside()&&!gearShop.inside()&&!residents.cottage.inside()&&!angler.busy()&&!convoy.riding()&&!riding()&&!flume.busy()},notice);renderer.setAnimationLoop(desk(frame))
 return ()=>{renderer.setAnimationLoop(null);renderer.dispose();el('game').hidden=true}
 }

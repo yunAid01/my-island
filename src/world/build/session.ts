@@ -88,6 +88,8 @@ export function buildSession(store:Store){
    return r
   },
   remove:(gone:Piece)=>accept(pieces.filter(p=>p!==gone),past),
+  // Everything off this plot in one step, back to its owner.
+  reset:()=>pieces.length?accept([],past):{error:'치울 것이 없어.',back:0},
   recolour:(from:Piece,tint:number)=>{const next={...from,tint};const r=accept(pieces.map(p=>p===from?next:p),past);return {...r,piece:next}},
   undo(){const s=past.pop();if(!s)return {error:'되돌릴 것이 없어.',back:0};const r=accept(s,future);if(r.error)past.push(s);return r},
   redo(){

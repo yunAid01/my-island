@@ -12,13 +12,15 @@ export const lawnShading=(shore:string)=>`
     // and fine blade streaks run with the prevailing wind. Grass only, so
     // the beach and the cliff strata below keep their own shading.
     float lawn=smoothstep(-.12,.12,landHeight)*(1.-smoothstep(.1,.3,landSlope));
+    // Seen from above, marks on a cliff would be drawn out into long streaks.
+    float rock=smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
     float meadow=lawnNoise(p*.31)*.65+lawnNoise(p*.77+7.3)*.35;
     float clump=texture2D(islandGrain,p*.24).g;
     vec2 w=mat2(.87,.5,-.5,.87)*p;
     float blades=texture2D(islandGrain,w*.48).b-.5;
     float sheen=fade*fade;
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.74,.9,1.1),vec3(1.19,1.07,.75),meadow),lawn);
-    diffuseColor.rgb*=1.+lawn*(-.14*smoothstep(.48,.73,clump)+.34*blades*sheen)+(1.-lawn)*fade*(${shore});
+    diffuseColor.rgb*=1.+lawn*(-.14*smoothstep(.48,.73,clump)+.34*blades*sheen)+(1.-lawn)*(1.-rock)*fade*(${shore});
     diffuseColor.rgb*=1.+.036*fade*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+.03*lawn*grain*sheen;
     // A quiet printed lawn: pairs of small leaves, each turned its own way.
     // They thin out in drifts and melt into the green before they can shimmer.

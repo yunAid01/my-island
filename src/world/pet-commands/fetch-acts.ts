@@ -7,6 +7,8 @@ const away=(from:Point,to:Point,gap:number):Point=>{
  const d=Math.hypot(from.x-to.x,from.z-to.z)||1
  return {x:to.x+(from.x-to.x)/d*gap,z:to.z+(from.z-to.z)/d*gap}
 }
+/** Hurries when the owner has walked on in the meantime. */
+const home=(pos:Point,owner:Point,speed:number)=>Math.min(7.2,speed+1.6*Math.max(0,Math.hypot(pos.x-owner.x,pos.z-owner.z)-1))
 const face=(a:Point,b:Point)=>Math.atan2(b.x-a.x,b.z-a.z)
 type Runner={place:number,pos:Point,spot:Point}
 
@@ -26,7 +28,7 @@ function winner(t:Throw,c:Chase,{pos,spot}:Runner,owner:Owner,now:number):Act{
   return {...act,x:t.to.x,z:t.to.z,run:true,lead:true,speed:left>.05?Math.min(7.5,Math.max(1.2,far/left)):7.5,hop:leap(t,now)}
  }
  if(c.phase==='grab')return {...act,pose:still(.3,.5,{nod:.85*sin(PI*Math.min(1,since/.42)),bob:-.24*sin(PI*Math.min(1,since/.42))})}
- if(c.phase==='back')return {...act,...away(pos,owner,1.3),run:true,lead:true,speed:5,hop:Math.max(leap(t,now),.1*Math.max(0,sin(since*9)))}
+ if(c.phase==='back')return {...act,...away(pos,owner,1.3),run:true,lead:true,speed:home(pos,owner,5),hop:Math.max(leap(t,now),.1*Math.max(0,sin(since*9)))}
  // Bow to hand it over, then two proud hops.
  const bow=sin(PI*Math.min(1,since/.6)),joy=since>.7?Math.abs(sin((since-.7)*PI*2)):0
  return {...act,yaw:face(pos,owner),pose:still(.3+1.5*joy,.3,{nod:.5*bow,bob:-.14*bow,hop:.42*joy})}
@@ -40,7 +42,7 @@ function follower(t:Throw,c:Chase,{place,pos,spot}:Runner,owner:Owner,now:number
  if(age<release+lag)return {...act,...spot,yaw:face(spot,t.to),pose:still(.3,.3,{bob:-.08*ramp(age/.2),nod:-.08})}
  const out=c.phase==='chase'||c.phase==='grab',side=lanes[k]!*1.05,back=1.5+.35*Math.abs(lanes[k]!),a=way+seats[k]!
  const goal=out?{x:t.to.x-back*sin(way)+side*cos(way),z:t.to.z-back*cos(way)-side*sin(way)}:{x:owner.x+1.75*sin(a),z:owner.z+1.75*cos(a)}
- if(Math.hypot(goal.x-pos.x,goal.z-pos.z)>.12)return {...act,...goal,run:true,speed:4.2+.25*k,hop:out?.12*Math.max(0,sin(now*8+place)):0}
+ if(Math.hypot(goal.x-pos.x,goal.z-pos.z)>.12)return {...act,...goal,run:true,speed:out?4.2+.25*k:home(pos,owner,4.2+.25*k),hop:out?.12*Math.max(0,sin(now*8+place)):0}
  const joy=Math.abs(sin((now-c.since)*PI*1.7+place))
  return {...act,yaw:out?act.yaw:face(pos,owner),pose:still(.4+1.2*joy,.2,{hop:.2*joy})}
 }
