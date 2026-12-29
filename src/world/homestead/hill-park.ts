@@ -28,8 +28,29 @@ const shelterSolid=(x:number,z:number)=>{
   Math.abs(u-h.w*.41)<.13&&Math.abs(v)<h.d*.42||
   Math.abs(u-h.w*.18)<.30&&Math.abs(v)<h.d*.40
 }
-export const parkTables=[[-29,-115],[-15,-115]] as const
-export const parkBenches=[[-32,-105],[-12,-105],[-31,-120],[-12,-120]] as const
+export const parkTables=[[-29.3,-105.2],[-13.2,-105.2]] as const
+// The third number turns the bench; 0 looks out over the village.
+export const parkBenches=[[-18.6,-113.8,Math.PI],[-15.4,-113.8,Math.PI],[-17.4,-103.8,0],[-33,-104,0]] as const
+// The hill park stays inside the lawn that has always been kept for it, so no
+// saved ornament or bed has to move. Posts, kerbs and frames are solid.
+export const parkGazebo={x:-29.5,z:-116.4,r:2.3} as const
+export const parkFountain={x:-17,z:-117.6,r:2.35} as const
+export const parkGoal={x:-12,z:-111} as const
+export const parkTopiary={x:-19,z:-107,r:1.4} as const
+export const parkSwing={x:-23,z:-119.3,gap:1.05,leg:2.3,foot:.8} as const
+export const parkArch={x:-9.3,z:-111,half:1.6} as const
+export const parkLamps=[[-26.2,-114.6],[-20.6,-114.5],[-26.4,-104.6],[-21.4,-104.6]] as const
+export const parkHedges=[[-33.6,-26.4],[-19.6,-10.4]] as const
+export const hedgeZ=-120.8
+const posts=[...parkLamps.map(([x,z])=>[x,z,.34] as const),
+ ...[-1,1].map(s=>[parkArch.x,parkArch.z+s*parkArch.half,.45] as const),
+ ...[-1,1].flatMap(a=>[-1,1].map(b=>[parkSwing.x+a*parkSwing.leg,parkSwing.z+b*parkSwing.foot,.32] as const)),
+ [parkFountain.x,parkFountain.z,parkFountain.r+.3],[parkTopiary.x,parkTopiary.z,parkTopiary.r+.25]] as const
+// Four railed sides with a bench each; the north and south sides are open.
+function gazeboSolid(x:number,z:number){
+ const u=Math.abs(x-parkGazebo.x),v=Math.abs(z-parkGazebo.z),out=u*.866+v*.5,along=Math.abs(v*.866-u*.5)
+ return out>1.28&&out<2.25&&along<(out<1.75?.95:1.2)||Math.hypot(u-1.15,v-1.99)<.33
+}
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(n:number)=>{const t=clamp(n);return t*t*(3-2*t)}
 export const descentY=(z:number)=>descentTreads.find(t=>z<=t.top&&z>t.end)?.y??(z>=coastDescent.top?coastDescent.topY:coastDescent.bottomY)
@@ -60,7 +81,12 @@ export function descentGround(x:number,z:number):number|null|undefined{
 }
 export const descentRailGap=(x:number,z:number)=>z< -142&&Math.abs(x-coastDescent.x)<coastDescent.half+2.2
 export function parkBlocked(x:number,z:number){
- return shelterSolid(x,z)||parkTables.some(([a,b])=>Math.abs(x-a)<1.55&&Math.abs(z-b)<1.35)||
+ if(shelterSolid(x,z))return true
+ if(x< -36||x> -8||z< -122||z> -102)return false
+ return gazeboSolid(x,z)||posts.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||
+  Math.abs(x-parkSwing.x)<1.95&&Math.abs(z-parkSwing.z)<.42||
+  Math.abs(z-hedgeZ)<.55&&parkHedges.some(([a,b])=>x>a-.2&&x<b+.2)||
+  parkTables.some(([a,b])=>Math.abs(x-a)<1.55&&Math.abs(z-b)<1.35)||
   parkBenches.some(([a,b])=>Math.abs(x-a)<1.05&&Math.abs(z-b)<.55)
 }
 export function parkReserved(x:number,z:number,margin=0){
