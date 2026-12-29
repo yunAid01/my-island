@@ -23,7 +23,7 @@ test('another world gets the house, islet, pets, clothes, miles, tools and quest
  const {account}=splitSave(full(0)),{estate}=splitSave(initialAccountProfile(0)),there=joinSave(docs({account,estate}),0)
  assert.deepEqual(there.home.decor,[['light',-145,100,0],['fishtub',9,9,0],['fir']])
  assert.equal(there.home.wood,0);assert.equal(there.home.seeds,undefined);assert.equal(there.home.insects,undefined);assert.deepEqual(there.fish,{})
- assert.equal(there.home.caught,10);assert.equal(there.home.aquarium,1);assert.equal(there.wardrobe.wearing,3);assert.equal(there.receipts,undefined)
+ assert.equal(there.home.caught,10);assert.equal(there.home.aquarium,1);assert.equal(there.wardrobe.wearing,3);assert.deepEqual(there.receipts,[0,0,0])
  assert.deepEqual(there.quests.map(q=>q.base),[0,0,9])
 })
 test('two full worlds still open, and the islet circle is the real one',()=>{
