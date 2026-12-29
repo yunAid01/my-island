@@ -1,3 +1,4 @@
+import {impact} from './combat/impact.ts'
 import {islandNow} from '../island-time.ts'
 import {cover} from './walker-window.ts'
 import {clueFor} from '../world/island-tale.ts'
@@ -126,6 +127,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    }else model.rotation.y=dist<4?face:Math.atan2(-1.74*Math.sin(a),1.41*Math.cos(a))
    model.position.set(u/span,(y+float)/rise,v/span)
    const shared=actor.health&&company.hunt?company.hunt(id,seed,i-residents.length,model,actor.health):true
+   if(rank)impact.after?.(model)
    actor.health?.sample(t,dist,!!player&&shared)
    if(!model.visible||actor.health?.hp===0)return
    if(!rare&&dist<range){

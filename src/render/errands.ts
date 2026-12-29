@@ -19,6 +19,8 @@ import {group,shape,box,batch} from './toys.ts'
 import type {SharedHunt} from './hunt-sync.ts'
 import {huntOverlay} from './hunt-overlay.ts'
 import {huntContact} from './hunt-contact.ts'
+import {impact} from './combat/impact.ts'
+import {fight} from './combat/load.ts'
 import {ground} from '../world/journey.ts'
 import {ids,type Region} from '../world/terrain.ts'
 import {landmarkOffer} from './landmark-interaction.ts'
@@ -58,10 +60,13 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   }
   for(const [model,until] of hidden){
    if(t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
-   else if(t>=until-50+.52)model.visible=false
+   else if(t>=until-50+(impact.after?.82:.52))model.visible=false
   }
   contact?.tick(id,seed,actor,tool,t);hunt?.tick(id,!document.hidden&&!contact?.waiting(),local?.fieldSlot!==undefined,combatHint)
-  const s=shop.state(),p=actor.position
+  const s=shop.state(),p=actor.position,wild=id!=='home'
+  if(wild)fight()
+  if(impact.duel?.(wild?{key:current,t,actor,armed:isWeapon(tool)&&!document.querySelector('dialog[open]'),online:!!profile,alone:!hunt,ground:(x,z)=>ground(id,seed,x,z),notice}:undefined)){swing=-10;contact?.cancel()}
+  const woozy=impact.dizzy?.()
   for(const d of drops.slice()){
    const q=d.model.position,age=t+45-d.expires
    d.model.visible=age>=.53/2.1
@@ -78,6 +83,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   if(discovery)return discovery
   const other=crowdTales()?.(id,seed,p,local,book.heardKeys,chat,reset,()=>key===current&&where()===id,t)
   if(other)return other
+  if(woozy)return {label:'어질어질… '+Math.ceil(woozy)+'초',run(){}}
   const npc=local
   if(!npc||!npc.model.visible||hidden.has(npc.model))return
   if(npc.fieldSlot===undefined){
@@ -134,5 +140,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    notice((added?'도감 등록 · '+npc.name+'! ':'')+'가까이 다가가서 전리품을 주워 봐!')
   }}
  }
- return {tick,letter,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'},islandNow());else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'},islandNow());book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
+ return {tick,letter,sway:<D extends Parameters<NonNullable<typeof impact.sway>>[0]>(drift:D)=>impact.sway?.(drift)??drift,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'},islandNow());else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'},islandNow());book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:(t:number)=>t-swing<.78?t-swing:-1}
 }
