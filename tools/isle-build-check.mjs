@@ -46,6 +46,12 @@ try{for(const [width,height] of process.env.VIEW?[process.env.VIEW.split('x').ma
  await act('done');await drag([sx+14,sy-4],[sx+24,sy+height*.09]);console.log(width,'carried',await count(),await note())
  assert.equal(await count(),full,'nothing falls off a carried wall');await shot('carried')
  assert.ok(await act('right').then(()=>true));assert.equal(await count(),full)
+ // Clear everything: no, by Escape and by a press outside, then yes and back.
+ for(const no of [()=>act('no'),()=>page.keyboard.press('Escape'),()=>page.mouse.click(sx,sy-90)]){
+  await act('reset');assert.ok(await table.locator('.bAsk').isVisible());await no();assert.ok(!await table.locator('.bAsk').isVisible());assert.equal(await count(),full)
+ }
+ await act('reset');await shot('ask');await act('yes');assert.equal(await count(),0);await shot('cleared')
+ assert.ok(await table.locator('[data-act=reset]').isDisabled());await act('undo');assert.equal(await count(),full)
  await act('close');await shot('game')
  await page.reload();await enter(page);assert.equal(await count(),full,'the save comes back')
  for(const b of await table.locator('button:visible').all()){const x=await b.boundingBox();assert.ok(x.height>=36&&x.width>=26,'small button '+await b.innerText())}

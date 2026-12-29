@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import {zlibSync} from 'three/examples/jsm/libs/fflate.module.js'
 import {decodeBase64,decodeMesh,byteView,readUint16Array,unpackSignedBytes} from '../../src/render/binary-mesh.ts'
 import {atelierGeometry} from '../../src/render/atelier.ts'
-import {woodlandGeometry} from '../../src/render/woodland.ts'
 import {fauna} from '../../src/render/fauna.ts'
 import {form} from '../../src/render/monster-sculpt.ts'
 import {shell} from '../../src/render/tailoring.ts'
@@ -29,14 +28,10 @@ test('byteView, readUint16Array and unpackSignedBytes match typed-array decoding
  assert.ok(Math.abs(coords[2]-1)<1e-6)
 })
 
-test('shared binary mesh decoders produce intact geometries for atelier, woodland, fauna, monster and tailoring',()=>{
+test('shared binary mesh decoders produce intact geometries for atelier, fauna, monster and tailoring',()=>{
  const trunk=atelierGeometry('trunk')
  assert.ok(trunk.getAttribute('position').count>0)
  assert.ok(trunk.index&&trunk.index.count>0)
-
- const pine=woodlandGeometry('pine')
- assert.ok(pine.getAttribute('position').count>0)
- assert.ok(pine.index&&pine.index.count>0)
 
  const bird=fauna('primaryLeft')
  assert.ok(bird.getAttribute('position').count>0)

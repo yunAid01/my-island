@@ -98,7 +98,8 @@ export function trail(side:number,count:2|3|4=2){
    for(let j=0;j<i;j++)avoid(team[j]!,1)
    avoid(owner,1.12)
    const d=gap(p,target)
-   const f=reset?1:Math.min(1-Math.exp(-dt*12),dt*8/Math.max(d,.001))
+   // An ordinary run, and faster the further behind: a car or a train outruns eight metres a second.
+   const f=reset?1:Math.min(1-Math.exp(-dt*12),dt*(shot?8:Math.max(8,(d-3.5)*7))/Math.max(d,.001))
    const x=p.x+(target.x-p.x)*f,z=p.z+(target.z-p.z)*f
    const y=floor(x,z)
    p.distance=0

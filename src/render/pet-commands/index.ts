@@ -85,7 +85,7 @@ export function petOrders(ctx:Context){
    const said=heard[role],game=games[role]!
    if(said){heard[role]=undefined;if(root.visible)begin(role,said)}
    const able=root.visible&&(own?free&&!trick:!!peer&&!isDance(peer.action)&&!peer.vehicle&&!peer.tubes&&!peer.rail||!live)
-   if(own&&trick)for(const i of places)stage.giveBack(role*5+i,false)
+   if(own&&trick)for(const i of places)stage.giveBack(role*5+i)
    const pets=places.map(i=>carried.has(role*5+i)?undefined:model(role*5+i))
    if(own)allowed=able&&pets.some(Boolean)
    const me=people[role]!,fetch=able?game.acts(me,t,floor):undefined,rest=idle[role]!

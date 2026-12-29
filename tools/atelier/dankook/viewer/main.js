@@ -12,6 +12,7 @@ import { owner, place } from './placement.js';
 import { sea } from './sea.js';
 import { sky } from './sky.js';
 import { walker } from './walk.js';
+import { together } from '../../explore/crowd.js';
 import { explorer } from '../../explore/explore.js';
 import { seaStop } from '../../explore/sea-stop.js';
 
@@ -28,7 +29,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.4, 9000), heavens = sky(scene, renderer);
-const picture = contact(renderer, scene, camera);
+const picture = contact(renderer, camera, together(renderer, scene, camera, heavens.key));
 const orbit = new OrbitControls(camera, renderer.domElement);
 Object.assign(orbit, { enableDamping: true, maxPolarAngle: 1.54, minDistance: 3, maxDistance: 2200, zoomToCursor: true });
 
@@ -69,4 +70,4 @@ addEventListener('resize', size); size();
 go(PLACES[0]); const thin = distant(scene, camera); if (stop) mode(true, true);
 const clock = new THREE.Clock(); let ready = () => { ready = () => {}; arrived(); };
 renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; if (walking) walk.step(dt, now); else orbit.update(); heavens.frame(walking ? walk.focus() : orbit.target, walking ? 70 : camera.position.distanceTo(orbit.target) * 1.5); mood.tick(camera, clock.elapsedTime); thin(); picture.draw(); ready(); });
-window.campus = { scene, mood, look: (a, b) => go(['', a, b]), go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, walk, info: renderer.info };
+window.campus = { scene, mood, look: (a, b) => go(['', a, b]), go: (name) => go(PLACES.find((p) => p[0] === name)), mode, camera, walk, info: renderer.info, renderer, picture, places: PLACES.map((p) => p[0]) };

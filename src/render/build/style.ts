@@ -30,6 +30,12 @@ body:has(#isleBuild[open]) #game>:not(canvas){visibility:hidden}
 #isleBuild .bStrip button[aria-pressed=true]{background:#ffdfa0;color:inherit;box-shadow:inset 0 0 0 2px #c77927}
 #isleBuild .bStrip p{margin:0;padding:26px 14px;font-size:14px;color:#7a5a37}
 #isleBuild .bHand{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:96%;background:var(--paper);border-radius:18px;padding:7px 10px;box-shadow:0 4px #66462530}
+#isleBuild [data-act=reset]{background:var(--paper);box-shadow:0 3px #66462530;color:#a5432f}
+#isleBuild .bAsk{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,340px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px;background:var(--paper);border:3px solid #fffdf4;border-radius:20px;padding:16px;box-shadow:0 4px #66462530,0 9px 23px #24473130}
+#isleBuild .bAsk[hidden]{display:none}
+#isleBuild .bAsk p{flex:1 0 100%;margin:0 0 6px;font-size:16px;line-height:1.45;text-align:center;word-break:keep-all;white-space:pre-line}
+#isleBuild .bAsk button{flex:1}
+#isleBuild .bAsk .main{background:#b9503a}
 #isleBuild .bHand[hidden]{display:none}
 #isleBuild .bHand strong{font-size:14px;padding:0 4px;white-space:nowrap}
 #isleBuild .bHand input{width:120px;height:44px;accent-color:#c77927;margin:0}

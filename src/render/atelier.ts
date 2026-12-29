@@ -31,9 +31,9 @@ export function atelierGeometry(name:Part){
   return new T.Color(c)
  })
  const pos=new Float32Array(count*3),normal=new Int8Array(count*3),tint=new Uint8Array(count*3)
- const tree=name==='apple'||name==='cherry'
+ const tree=name==='cherry'
  const parts=tree?new Uint8Array(count):undefined
- const labels=tree?palette.map(c=>plantPart(name==='cherry',c.getHex())):[]
+ const labels=tree?palette.map(c=>plantPart(c.getHex())):[]
  for(let i=0;i<count;i++,at+=10){
   const c=palette[v.getUint8(at+9)]!
   if(parts)parts[i]=labels[v.getUint8(at+9)]!
@@ -58,7 +58,7 @@ export function atelierGeometry(name:Part){
  if(parts){
   relaxNormals(geo,3,1.2,.3)
   geo.setAttribute('plantPart',new T.BufferAttribute(parts,1))
-  leafSprays(geo,name==='cherry')
+  leafSprays(geo)
  }
  else if(name==='spray')relaxNormals(geo,2)
  geo.computeBoundingBox()
@@ -66,22 +66,8 @@ export function atelierGeometry(name:Part){
  cache.set(name,geo)
  return geo
 }
-// The authored apple tree with its red fruit left out, on the same vertices.
-let picked:T.BufferGeometry|undefined
-export function bareAppleTree(){
- if(picked)return picked
- const full=atelierGeometry('apple'),part=full.getAttribute('plantPart'),index=full.index!.array
- const fruit=(i:number)=>part.getX(i)===3
- const kept:number[]=[]
- for(let i=0;i<index.length;i+=3)if(!(fruit(index[i]!)&&fruit(index[i+1]!)&&fruit(index[i+2]!)))kept.push(index[i]!,index[i+1]!,index[i+2]!)
- picked=new T.BufferGeometry();picked.name='atelier-apple-picked'
- for(const [key,value] of Object.entries(full.attributes))picked.setAttribute(key,value)
- picked.setIndex(kept)
- picked.boundingBox=full.boundingBox;picked.boundingSphere=full.boundingSphere
- return picked
-}
 export function atelierMesh(name:Part){
- const mesh=new T.Mesh(atelierGeometry(name),name==='apple'||name==='cherry'?treePaint:name==='sword'||name==='spear'?metal:enamelPaint)
+ const mesh=new T.Mesh(atelierGeometry(name),name==='cherry'?treePaint:name==='sword'||name==='spear'?metal:enamelPaint)
  mesh.name='atelier-'+name
  mesh.castShadow=mesh.receiveShadow=true
  return mesh

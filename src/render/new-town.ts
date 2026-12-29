@@ -1,4 +1,4 @@
-import {westStationLayout,stationTreeMap} from '../world/city.ts'
+import {westStationLayout} from '../world/city.ts'
 import {westStationApproach,westStationReserved} from '../world/homestead/west-station.ts'
 import {prepareKeepers} from './shop-crew.ts'
 import type * as T from 'three'
@@ -61,7 +61,7 @@ export function newTown(ctx:Context){
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
- const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved,treeMap:stationTreeMap}:undefined,wide.tide),(home:T.Object3D)=>{park=hillPark(home)},seaBridge,longShoreWalks,(home:T.Object3D)=>{beacon=lighthouse(home)}]
+ const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved}:undefined,wide.tide),(home:T.Object3D)=>{park=hillPark(home)},seaBridge,longShoreWalks,(home:T.Object3D)=>{beacon=lighthouse(home)}]
  let beacon:ReturnType<typeof lighthouse>|undefined,park:ReturnType<typeof hillPark>|undefined
  const haven=seaHaven(ctx.home,ctx.mail),lawn=parkRest(ctx.mail.friends,()=>park?.swings??[]),train=wide.ride
  // The train and the seats over the sea both hold a traveller still.

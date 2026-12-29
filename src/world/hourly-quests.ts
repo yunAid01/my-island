@@ -1,3 +1,4 @@
+import {lastFelled} from './timber/felling.ts'
 import {validDaily,type Daily} from './daily.ts'
 import {regrowth,type Settlement} from './settlement.ts'
 import {residentName} from './community.ts'
@@ -79,7 +80,7 @@ export function questPool(home:Settlement,who:number,now:number){
  return topics.flatMap(({kind,topics})=>topics.map(topic=>objective(kind,topic,who)))
 }
 function count(home:Settlement,kind:number,topic:number){
- if(kind===3)return Math.max(...home.cut,...(home.orchard?.trees.map(t=>t?.felled?t.grown:0)??[]))
+ if(kind===3)return lastFelled(home)
  if(kind===4)return topic<6?home.insects?.total[topic]??0:Math.min(Number.MAX_SAFE_INTEGER,home.insects?.total.reduce((a,b)=>a+b,0)??0)
  if(kind===5)return home.forage?.flower??0
  if(kind===6)return home.forage?.mushroom??0

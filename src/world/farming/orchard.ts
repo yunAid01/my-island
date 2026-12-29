@@ -1,3 +1,4 @@
+import {fruitRow,wholeRow} from '../timber/woods-save.js'
 import {changeFruit} from '../provisions.ts'
 export {fruitTrees} from '../provisions.ts'
 import {fruitTrees} from '../provisions.ts'
@@ -17,7 +18,7 @@ const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function validOrchard(raw:unknown):raw is Orchard{
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==2)return false
  const {seeds,trees}=raw as Orchard
- return Array.isArray(seeds)&&seeds.length===fruitTrees.length&&seeds.every(natural)&&
+ return fruitRow(seeds)&&
   Array.isArray(trees)&&(trees.length===orchardStart||trees.length===orchardSites.length)&&trees.every(t=>t===null||
    !!t&&typeof t==='object'&&Object.keys(t).length===4&&natural(t.kind)&&t.kind<fruitTrees.length&&
    natural(t.grown)&&natural(t.ready)&&t.ready>=t.grown&&typeof t.felled==='boolean')
@@ -33,6 +34,7 @@ export function orchardAction(home:Settlement,action:TreeAction,slot:number,kind
  if(!natural(now)||!natural(now+treeHour))return '시계를 확인해 줘.'
  const grove:Orchard=home.orchard??{seeds:fruitTrees.map(()=>0),trees:Array(orchardStart).fill(null)}
  if(!validOrchard(grove))return '과수원 기록을 확인해 줘.'
+ grove.seeds=wholeRow(grove.seeds)
  if(action==='create'){
   home.orchard=grove
   return ''

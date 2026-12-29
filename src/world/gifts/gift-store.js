@@ -11,7 +11,7 @@ const count=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=m
 const seat=n=>count(n,seats-1)
 const row=(v,length,each)=>Array.isArray(v)&&v.length===length&&Object.keys(v).length===length&&v.every(each)
 // A good is named by its shelf and its place in the catalogue: 'crop:2'.
-const shelves={fishtub:/^fish:[가-힣A-Za-z ]{1,16}$/,fruitcrate:/^fruit:[0-2]$/,cropbarrel:/^crop:[0-3]$/,fieldbasket:/^field:[01]$/}
+const shelves={fishtub:/^fish:[가-힣A-Za-z ]{1,16}$/,fruitcrate:/^fruit:[0-7]$/,cropbarrel:/^crop:[0-3]$/,fieldbasket:/^field:[01]$/}
 export const fits=(kind,good)=>typeof good==='string'&&barrelKinds.includes(kind)&&shelves[kind].test(good)
 export const barrelId=(owner,kind)=>owner+'-'+kind
 export function readBarrel(id){

@@ -4,7 +4,7 @@ import {Scene,Group,Vector3,Matrix4} from 'three'
 import {span,rise} from '../../src/world/harbor.ts'
 import {farmContact,farmDuration} from '../../src/world/farm-motion.ts'
 import {settlement,perform,regrowth} from '../../src/world/settlement.ts'
-import {settlementView} from '../../src/render/settlement-view.ts'
+import {treeFall} from '../../src/render/settlement-view.ts'
 
 function orchard(){
  const home=new Scene(),trees=[new Group(),new Group()],state=settlement(null)
@@ -14,9 +14,10 @@ function orchard(){
   tree.scale.set(.38,.66,.38)
   home.add(tree)
  })
- const render=settlementView(home,trees)
+ const root=new Group();root.scale.set(1/span,1/rise,1/span);home.add(root)
+ const render=treeFall(root,trees)
  const draw=(dt,kind='chop',now=1000)=>{
-  render(state,dt,kind,1,dt,now)
+  render(state.cut,kind,1,dt,now)
   home.updateMatrixWorld(true)
  }
  const obj=name=>home.getObjectByName(name)

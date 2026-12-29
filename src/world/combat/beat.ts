@@ -13,3 +13,7 @@ export function drawnAge(age:number,lands:boolean){
 }
 /** Seconds the target has been moving since the blow; negative until the bite is over. */
 export const reelAge=(age:number)=>age-contact-hitStop
+/** What the hand feels: the bite comes `quick` seconds after the press, and the next swing may follow after `swingTime`. */
+export const quick=.12,swingTime=.44
+/** Where the drawn move is, `s` seconds after the press. The wind-up is hurried most, so a press answers at once. */
+export const paced=(s:number,whole=swingTime)=>s<=quick?s/quick*contact:Math.min(moveLength,contact+(s-quick)/(whole-quick)*(moveLength-contact))

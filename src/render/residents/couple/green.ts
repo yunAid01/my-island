@@ -24,8 +24,8 @@ function seaWall(k:Joiner){
  for(const p of rim){
   const l=Math.hypot(p[0]-last[0],p[1]-last[1]);if(l<.62)continue
   const x=(p[0]+last[0])/2,z=(p[1]+last[1])/2,ry=Math.atan2(p[0]-last[0],p[1]-last[1]),out=[Math.cos(ry)*-1.6,Math.sin(ry)*1.6] as const;last=p;row++
-  // No sea on the side where the east arm now joins the lawn.
-  if(longShoreGap(x,z)>0)continue
+  // No sea past the jetty, where the east arm now joins the lawn.
+  if(longShoreGap(x,z)>(x>jetty.x?-9:0))continue
   if(Math.abs(x-jetty.x)<jetty.half+.2&&z>90||greenLanes[0].some(([a,b])=>Math.hypot(x-a,z-b)<2.2))continue
   const low=Math.min(floor(x+out[0],z+out[1]),floor(x-out[0],z-out[1])),rows=Math.max(1,Math.min(5,Math.ceil((.05-low)/.34)))
   for(let r=0;r<rows;r++)k.within(x,-.08-r*.34,z,{ry},()=>k.box(stones[(row*3+r*5)%4]!,0,0,(r%2-.5)*.22,.5+.06*Math.sin(row*3+r),.33,l-.03,undefined,.05))
@@ -58,8 +58,7 @@ export function friendsGreen(home:T.Object3D){
  seaWall(k);pier(k,root)
  root.add(k.bake('friends-green-wood'))
  const garden=group(root)
- const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{const m=atelierMesh(kind);m.position.set(x,floor(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
- for(const [x,z] of [[41.8,77],[52.6,77],[63.4,77],[73,79.6],[38,88.6],[47.6,90.6],[69.2,90.6]] as const)put('apple',x,z,1.15)
- for(let i=0;i<30;i++)put('posy',40.5+i*1.15+.3*Math.sin(i*3),87.6+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
+ const put=(x:number,z:number,size:number)=>{const m=atelierMesh('posy');m.position.set(x,floor(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)}
+ for(let i=0;i<30;i++)put(40.5+i*1.15+.3*Math.sin(i*3),87.6+.35*Math.sin(i*2.3)+(i%3===0?.4:0),.75+.2*Math.sin(i*5))
  batch(garden)
 }

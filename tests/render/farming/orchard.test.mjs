@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {fruitTree} from '../../../src/render/trees/fruits.ts'
 import {Scene} from 'three'
 import {settlement} from '../../../src/world/settlement.ts'
 import {orchardAction,fruitTrees} from '../../../src/world/orchard.ts'
@@ -29,26 +30,27 @@ test('fruit appears at maturity, falls away after picking and the stump regrows 
  home.axe=true
  draw(undefined,0)
  assert.equal(scene.getObjectByName('my-orchard').visible,false)
+ home.miles=2000;orchardAction(home,'create',0,0,0);orchardAction(home,'expand',0,0,0)
  for(const i of fruitTrees.keys()){
   orchardAction(home,'buy',0,i,0)
   orchardAction(home,'plant',i,i,0)
  }
- const fruits=()=>scene.getObjectByName('fruit-0')
+ const mesh=()=>scene.getObjectByName('orchard-tree-0'),ripe=()=>mesh().geometry===fruitTree(0).full
  draw(home.orchard,60_000)
- assert.equal(fruits().visible,false)
+ assert.equal(ripe(),false)
  draw(home.orchard,180_000)
- assert.equal(fruits().visible,true)
- const last=fruits()
+ assert.equal(ripe(),true)
+ const last=mesh()
  orchardAction(home,'pick',0,0,180_000)
  draw(home.orchard,180_001)
- assert.equal(fruits().visible,false)
+ assert.equal(ripe(),false)
  orchardAction(home,'chop',0,0,190_000)
  draw(home.orchard,3_789_999)
  assert.equal(scene.getObjectByName('orchard-stumps').count,1)
  draw(home.orchard,3_790_000)
  assert.equal(scene.getObjectByName('orchard-stumps').count,0)
- assert.equal(fruits().visible,true)
- assert.equal(fruits(),last)
+ assert.equal(ripe(),true)
+ assert.equal(mesh(),last)
 })
 
 test('expansion visibly opens the new orchard in stages and restores all plots on rejoin',()=>{

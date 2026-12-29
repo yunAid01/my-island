@@ -26,6 +26,7 @@ test('all nine ports sell single worms at the same five-mile price. Five-packs n
 test('buy, carry, save, eat and harvest one of each fruit without paying twice or selling the same crop',()=>{
  const home=settlement(null)
  const profile={version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}}
+ orchardAction(home,'create',0,0,0);home.miles=180;orchardAction(home,'expand',0,0,0)
  for(const [i,fruit] of fruitTrees.entries()){
   assert.equal(changeFruit(home,i,'eat'),false)
   home.miles=fruit.sale
