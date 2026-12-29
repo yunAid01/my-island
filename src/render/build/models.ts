@@ -3,6 +3,7 @@ import {kindOf} from '../../world/build/kinds.ts'
 import {yardProp} from '../yard-props.ts'
 import {contactShade} from '../daylight.ts'
 import {livePhoto,propPhoto} from '../prop-photo.ts'
+import {workModel,workPicture} from './works/index.ts'
 import {castleFooting,castlePiece} from './castle.ts'
 import {lowPiece} from './fences.ts'
 
@@ -13,7 +14,10 @@ export function pieceModel(code:number){
  if(ready)return ready
  const root=new T.Group(),kind=kindOf(code)!
  if(kind.prop){root.add(yardProp(kind.prop));contactShade(root,1.98)()}
- else{
+ else if(kind.work!==undefined){
+  root.add(workModel(code))
+  root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=!(o.material as T.Material).transparent})
+ }else{
   const mesh=castlePiece(code)??lowPiece(code)!
   mesh.castShadow=!kind.flat;mesh.receiveShadow=true
   root.add(mesh)
@@ -26,5 +30,5 @@ export function pieceModel(code:number){
 }
 export const piecePhoto=(code:number)=>{
  const kind=kindOf(code)!
- return kind.prop?propPhoto(kind.prop):livePhoto('build-'+code,()=>{const g=new T.Group();g.add((castlePiece(code)??lowPiece(code)!));return g})
+ return kind.prop?propPhoto(kind.prop):kind.work!==undefined?livePhoto('build-'+code,()=>{const g=new T.Group(),m=workPicture(code);m.scale.setScalar(kind.tall?.16:.4);if(kind.wet)m.rotation.set(.55,.5,0);g.add(m);return g}):livePhoto('build-'+code,()=>{const g=new T.Group();g.add((castlePiece(code)??lowPiece(code)!));return g})
 }
