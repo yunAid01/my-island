@@ -46,10 +46,24 @@ function hourly(t,places){
  return {hour:w.stats.billed*60,worst}
 }
 const zones=['home','lava','ice','desert','amazon']
-test('five walking together: full rate, within 100 messages a second',t=>{
+test('five shuffling together never cost more than two messages a second each',t=>{
  const {hour}=hourly(t,zones.map(()=>({})))
- t.diagnostic('five together, always moving: '+hour+' messages/hour')
- assert.ok(hour>150000&&hour<=180000,String(hour))
+ t.diagnostic('five together, creeping in jerks: '+hour+' messages/hour')
+ assert.ok(hour<=180000,String(hour))
+})
+test('five really walking together: half the cost of fixed steps, and drawn where they are',t=>{
+ selectGuestStorage(0,'dkrc')
+ const w=island(t),people=zones.map((_,role)=>w.join(role))
+ // Up and down a 24 m path at walking speed, on a 60 Hz screen.
+ const place=(role,ms)=>{const d=(ms/1000*5+role*3)%48;return {x:d<24?d:48-d,z:role*2,yaw:d<24?1.57:-1.57}}
+ for(let ms=0;ms<70000;ms+=20){
+  if(ms===10000)w.stats.billed=0
+  people.forEach((c,role)=>c.update(pose(role,place(role,ms))));w.run(20)
+ }
+ const hour=w.stats.billed*60
+ t.diagnostic('five together, walking: '+hour+' messages/hour')
+ assert.ok(hour>0&&hour<=90000,String(hour))
+ people.forEach(c=>assert.equal(c.others().length,4))
 })
 test('five on five islands: map pins only, an eighth of the cost',t=>{
  const {hour}=hourly(t,zones.map(zone=>({zone})))
