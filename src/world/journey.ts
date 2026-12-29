@@ -1,4 +1,5 @@
 import {expeditionHeight,deepExpandedRadius,addedSkyFloor} from './expedition-expansion.ts'
+import {bridgeFloor} from './expedition/ice-bridge.ts'
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
 import {quayGround} from './harbor-town/quay.ts'
@@ -111,6 +112,7 @@ export function landing(id:Region,seed:number,row:boolean|number=false){
 // Actual walking alone uses the measured trunk footprint.
 export function walkingGround(id:Region,seed:number,x:number,z:number){
  if(id==='home'){const built=builtFloor(x,z);if(built!==undefined)return built}
+ if(id==='ice'){const arch=bridgeFloor(seed,x,z);if(arch!==undefined)return arch}
  const previous=ground(id,seed,x,z,false,true)
  if(previous!==null||id==='home')return previous
  const span=spanFor(id),u=x/span,v=z/span,r=Math.hypot(u,v)

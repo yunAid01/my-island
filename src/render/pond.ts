@@ -6,12 +6,14 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group} from './toys.ts'
 import {basins,fryAt,rim,type Basin} from '../world/basins.ts'
 import {suspension} from './ropeway.ts'
+import {iceBridgeModel} from './expedition/ice-bridge.ts'
 import {span,rise} from '../world/harbor.ts'
 import type {Region} from '../world/terrain.ts'
 
 export function fishingPool(parent:T.Object3D,id:Region,seed=0){
  const water=basins.filter(b=>b.id===id).map(b=>lake(parent,b))
  const bridge=suspension(parent,id,seed)
+ if(id==='ice')iceBridgeModel(parent,seed)
  return (t:number)=>{bridge?.(t);for(const update of water)update(t)}
 }
 function lake(parent:T.Object3D,site:Basin){
