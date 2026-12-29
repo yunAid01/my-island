@@ -2,6 +2,7 @@ import {worldNames} from "./island-storage.ts"
 import type {Pose} from '../world/pair.ts'
 import {travelDestination} from '../world/travel-companion.ts'
 import {ids,names} from '../world/terrain.ts'
+import {memberCount} from '../world/house-lots.ts'
 import type {connect} from './live.ts'
 
 const players=worldNames
@@ -176,8 +177,8 @@ export function crew(live:ReturnType<typeof connect>,role:number,hostToken:strin
    const hidden=!peer||!canFollow(peer)
    if(visit.hidden!==hidden)visit.hidden=hidden
   }
-  label(toggle,'친구 '+count+'/4')
-  if(dialog.open)label(title,'함께하는 친구들 '+count+'/4')
+  label(toggle,'친구 '+count+'/'+memberCount())
+  if(dialog.open)label(title,'함께하는 친구들 '+count+'/'+memberCount())
  }
  function close(){
   clear()
