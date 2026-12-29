@@ -1,12 +1,11 @@
+import {pickedFruit} from '../trees/fruits.ts'
 import {BufferGeometry,CatmullRomCurve3,Color,CylinderGeometry,Float32BufferAttribute,InstancedMesh,MathUtils,Matrix4,MeshStandardMaterial,TubeGeometry,Vector3,type Group} from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group,box,shape,batch} from '../toys.ts'
-import {forms} from '../forms.ts'
-import {carve} from '../carvings.ts'
+import {forms} from '../forms.ts';import {carve} from '../carvings.ts'
 
 const leaf=0x48813b,tip=0x9cc849,stem=0x4e7631,amber=0xffb13c
-const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39]
-const sides=[-1,1]
+const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39],sides=[-1,1]
 
 // Each pose is built once on first use, then toggled without rebuilding
 // meshes as the garden grows, is harvested or is loaded again.
@@ -104,7 +103,8 @@ export function pickedProduce(parent:Group,crop:number){
    shape(parent,produce[3]!,amber,s*.034,.132,0,.67,.67,.67).rotation.y=s*1.13
   }
   box(parent,0xc45e38,0,-.091,0,.114,.075,.083)
- }else if(crop<3){
+ }else if(crop>6)pickedFruit(parent,crop-4)
+ else if(crop<3){
   const k=crop===2?.59:1
   shape(parent,produce[crop]!,signs[crop]!,0,crop===2?-.169:0,0,k,k,k)
   if(crop===2){

@@ -26,4 +26,8 @@ function take(list,i){
  return true
 }
 export function eat(s,i){return take(s.dishes,i)}
-export function serveFruit(s,i){return i<3&&take(s.fruit,i)}
+export function serveFruit(s,i){
+ if(!Number.isInteger(i)||!Number.isSafeInteger(s.fruit?.[i])||s.fruit[i]<=0)return false
+ s.fruit[i]--
+ return true
+}

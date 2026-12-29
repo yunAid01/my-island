@@ -1,3 +1,4 @@
+import {lastFelled} from './timber/felling.ts'
 import {regrowth,type Settlement} from './settlement.ts'
 
 // The sender number matches errands (region index * 10 + resident index).
@@ -17,7 +18,7 @@ const requests=[
 ]
 const dayAt=(now:number)=>Math.floor((now+9*3600000)/86400000)
 function progress(s:Settlement,kind:number){
- if(kind===3)return Math.max(...s.cut,...(s.orchard?.trees.map(t=>t?.felled?t.grown:0)??[]))
+ if(kind===3)return lastFelled(s)
  return kind===1?s.caught:kind===2?s.harvested:0
 }
 type Result={message:string,daily?:Daily}

@@ -15,7 +15,7 @@ import {nearGardenLane,homeLots} from '../world/community.ts'
 import {span} from '../world/harbor.ts'
 import * as T from 'three'
 import {group,shape,box,oval,batch} from './toys.ts'
-import {trees,places} from '../world/walk.ts'
+import {places} from '../world/walk.ts'
 import {addFacadeHardware} from './facade-hardware.ts'
 import {gardenWalk} from './garden-walk.ts'
 import {litGlass} from './window-glow.ts'
@@ -103,16 +103,10 @@ export function cottage(root:T.Group,x:number,z=-4,paint?:number,finish:CottageF
  addFacadeHardware(g,'home',wood)
  return g
 }
-export function village(scene:T.Scene,orchard:T.Group[]=[]){
+export function village(scene:T.Scene){
  const root=group(scene)
  const grain=new T.SphereGeometry(1,5,3)
  for(const h of homeSites.slice(0,2))cottage(root,h.x/span,h.z/span)
- for(const [x,z] of trees){
-  const g=group(scene,x,0,z)
-  orchard.push(g)
-  g.scale.set(.38,.66,.38)
-  g.add(atelierMesh('apple'))
- }
  for(const obj of root.children)obj.scale.set(.38,.66,.38)
  let n=981
  function rand(){n=(n*16807)%2147483647;return n/2147483647}

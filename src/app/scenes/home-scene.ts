@@ -5,6 +5,7 @@ import {village} from '../../render/village.ts'
 import {friend} from '../../render/friends.ts'
 import {plazaFir} from '../../render/plaza-fir.ts'
 import {breeze} from '../../render/breeze.ts'
+import {standOf} from '../../render/timber/stand.ts'
 import {concertStage} from '../../render/concert-stage.ts'
 import {tailorShop} from '../../render/tailor-shop.ts'
 import {villageGarage} from '../../render/village-garage.ts'
@@ -23,11 +24,10 @@ export function homeScene(scene:T.Scene){
  scene.add(home)
  const water=landscape(home,'home',0)
  landmarks(home,'home',0)
- const orchard:T.Group[]=[]
- const gifts=village(home,orchard),players=[friend(scene,false),friend(scene,true)] as const
+ const gifts=village(home),players=[friend(scene,false),friend(scene,true)] as const
  const fir=plazaFir(home)
  const gust=breeze(home)
- const stage=concertStage(home)
+ const woods=standOf(home),stage=concertStage(home)
  tailorShop(home)
  const showroom=villageGarage(home)
  const daycare=nursery(home)
@@ -37,5 +37,5 @@ export function homeScene(scene:T.Scene){
  watercraftSign(home)
  const crewShops=prepareKeepers()
  const park=barbecuePark(home,barbecueCenter.x,barbecueCenter.z)
- return {home,water,orchard,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}
+ return {home,water,woods,gifts,players,fir,gust,stage,showroom,daycare,fishMarket,crewShops,park}
 }

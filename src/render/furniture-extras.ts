@@ -44,7 +44,7 @@ export function furnitureExtras(ctx:Service){
   title.textContent=store?'자작나무 서랍장':cold?'민트 냉장고':cook?'체리 조리대':'브런치 식탁'
   status.textContent=message||(store?'수확한 작물을 한 개씩 맡기거나 찾아가.':cold?'과수원과 가게에서 모은 과일을 한 입!':cook?'작물 1개로 간식 1개를 만들 수 있어. 한 번에 10개까지만 골라.':'조리대에서 만든 간식을 골라 봐.')
   contents.replaceChildren()
-  for(let i=0;i<(cold?3:4);i++){
+  for(let i=0;i<(cold?fruitTrees.length:4);i++){
    const row=document.createElement('div'),info=document.createElement('span')
    const crop=produceName(i),stock=s.stock[i]??0,kept=s.cupboard?.[i]??0,ready=s.dishes?.[i]??0
    const fruit=s.fruit?.[i]??0
