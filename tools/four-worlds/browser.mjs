@@ -31,12 +31,13 @@ export async function localIsland(){
   })
   ws.onClose(()=>{topics.get(joined)?.delete(ws);live.delete(ws)})
  }
- const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=d3d11']})
- async function join(world,login,{size={width:640,height:420},context,fps=0,wait=90000}={}){
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}:{channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=d3d11']})
+ async function join(world,login,{size={width:640,height:420},context,fps=0,wait=90000,setup}={}){
   context??=await browser.newContext({viewport:size});const p=await context.newPage()
   pages.push(p)
   p.on('pageerror',e=>errors.push(login+': '+e.message));p.on('console',m=>{if(m.type()==='error')errors.push(login+' console: '+m.text().slice(0,300))})
   await p.addInitScript(()=>{localStorage.setItem('kkuik.menu.pinned','1');localStorage.setItem('kkuik.graphics-quality.v1','low')})
+  await setup?.(p)
   // Several pages share one graphics card here; fewer frames, same game.
   if(fps)await p.addInitScript(fps=>{const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1000/fps)},fps)
   await p.route('**/*',r=>/^(blob|data):/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
