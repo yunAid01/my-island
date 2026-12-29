@@ -52,9 +52,9 @@ def mast(k, x, y, h=24):
 def ballpark(k):
     """Quarter circle that opens to the south-west; bases 27.4 m apart."""
     h, r = (-24, 322), 86; fan = lambda q, o=(0, 0): Polygon([(h[0] + o[0], h[1] + o[1])] + [(h[0] + o[0] + q * math.cos(a), h[1] + o[1] + q * math.sin(a)) for a in np.linspace(math.pi, 1.5 * math.pi, 28)])
-    out = fan(r).buffer(4, join_style='mitre'); FIELDS.append(out.buffer(1)); fill(k, out, G + .005, 'sand')
+    out = fan(r).buffer(4, join_style='mitre'); FIELDS.append(out.buffer(1)); fill(k, out, G + .005, 'dirt')
     for i in range(5): ring = fan(r - i * 11).difference(fan(r - (i + 1) * 11) if r - (i + 1) * 11 > 31 else Point(h).buffer(29)); fill(k, ring.difference(Point(h).buffer(29)), G + .02, 'turf' if i % 2 else 'turf-light')
-    d = 27.4; diamond = Polygon([h, (h[0] - d, h[1]), (h[0] - d, h[1] - d), (h[0], h[1] - d)]); fill(k, diamond.buffer(-3), G + .02, 'turf-light'); fill(k, Point(h[0] - 13.0, h[1] - 13.0).buffer(2.7), G + .05, 'sand')
+    d = 27.4; diamond = Polygon([h, (h[0] - d, h[1]), (h[0] - d, h[1] - d), (h[0], h[1] - d)]); fill(k, diamond.buffer(-3), G + .02, 'turf-light'); fill(k, Point(h[0] - 13.0, h[1] - 13.0).buffer(2.7), G + .05, 'dirt')
     for p in diamond.exterior.coords[:4]: fill(k, box(p[0] - .25, p[1] - .25, p[0] + .25, p[1] + .25), G + .05, 'mark-white')
     for e in ((h[0] - r, h[1]), (h[0], h[1] - r)): stripe(k, LineString([h, e]), G + .05, .1)
     edge = LineString([(h[0] + (r + 3) * math.cos(a), h[1] + (r + 3) * math.sin(a)) for a in np.linspace(math.pi, 1.5 * math.pi, 30)]); q = list(edge.coords)

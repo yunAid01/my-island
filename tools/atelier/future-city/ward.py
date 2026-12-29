@@ -16,10 +16,11 @@ side = lambda r, x, y: max(edges(r), key=lambda f: -f.t[1] * -x + f.t[0] * -y if
 
 
 def centre(town):
-    """Three storeys of tan brick round a glazed hall, a deep timber eave, solar roof: the everyday town office."""
-    i, b = town.find(*town.OFFICE); b['done'] = True; o = Polygon(b['ring']); k = Kit(); z, r = mass(k, o, None, Z, ['shop', 'pane', 'ribbon'], 'brick-tan', 4.1, top='cream'); f = side(r, 0, 1); u = f.long * .62
-    fronts.block(k, f, u - 9, u + 9, Z + 4.2, z - .3, 0, .5, 'frame'); [fronts.pane(k, f, u - 8.8 + j * 2.2, u - 6.72 + j * 2.2, Z + 4.4 + n * 3.8, Z + 7.9 + n * 3.8, .52, 'glass-sky') for j in range(8) for n in range(2)]; fronts.block(k, f, -.6, f.long + .6, z + 1.15, z + 1.45, 0, 2.2, 'timber'); fronts.block(k, f, 0, f.long, z + 1.08, z + 1.15, .3, 1.9, 'glow-warm')
-    gates.dress(k, o, Z, [(r, 4.1, z)], Random(4), [(f.at(u, 0), 11, 6.4, 3, '행정복지센터')], 'cream', None, lambda g: False, 'pearl'); fronts.block(k, f, f.long * .2 - 3.4, f.long * .2 + 3.4, z - 3.1, z - .5, 0, .3, 'pearl'); fronts.word(k, f, f.long * .2, z - 2.6, 1.5, '보정동', 'maroon-dark', .31); garden(k, r, z, 3); canopy(k, Frame(f.at(3, 4), f.at(f.long - 3, 4)), 0, f.long - 6, 0, 8, z + .1, 2.3)
+    """죽전로 40: three storeys of pale panels round a glazed hall, a taller grey stair block, a deep eave, solar roof and three flags."""
+    i, b = next((i, b) for i, b in enumerate(town.buildings) if b['kind'] == 'townhall'); b['done'] = True; o = Polygon(b['ring']); k = Kit(); z, r = mass(k, o, None, Z, ['pane', 'pane', 'ribbon'], 'white', 4.1, top='cream'); f = side(r, 0, 1); u = f.long * .6
+    fronts.block(k, f, u - 9, u + 9, Z + 4.2, z - .3, 0, .5, 'frame'); [fronts.pane(k, f, u - 8.8 + j * 2.2, u - 6.72 + j * 2.2, Z + 4.4 + n * 3.8, Z + 7.9 + n * 3.8, .52, 'glass-sky') for j in range(8) for n in range(2)]; fronts.block(k, f, -.6, f.long + .6, z + 1.15, z + 1.45, 0, 1.6, 'timber'); fronts.block(k, f, 0, f.long, z + 1.08, z + 1.15, .3, 1.3, 'glow-warm')
+    gates.dress(k, o, Z, [(r, 4.1, z)], Random(4), [(f.at(u, 0), 11, 6.4, 3, '행정복지센터')], 'cream', None, lambda g: False, 'pearl'); fronts.block(k, f, 2.4, 11.6, z - 3.3, z - .5, 0, .3, 'grey-panel'); fronts.word(k, f, 7, z - 2.7, 1.7, '보정동', 'deep-roof', .31); garden(k, r, z, 3); canopy(k, Frame(f.at(3, 4), f.at(f.long - 13, 4)), 0, f.long - 16, 0, 8, z + .1, 2.3)
+    t = f.rect(f.long - 10, f.long - 2, 5, 14); k.walls(t, z - .2, z + 5.2, 'grey-panel'); k.cap(t, z + 5.2, 'roof'); e = Frame(t[0], t[1]); [fronts.pane(k, e, 1.2 + j * 1.6, 1.8 + j * 1.6, z + 1.2, z + 4.4, .03, 'glass-blue') for j in range(4)]
     for j, m in enumerate(('awning-red', 'pearl', 'art-a')): p = f.at(5 + j * 1.6, -5.2); k.drum(*p, Z - .3, .09, .06, 8.3, 'steel', 8); k.face([(p[0], p[1], Z + 6.6), (p[0] + 1.6, p[1] + .3, Z + 6.5), (p[0] + 1.6, p[1] + .3, Z + 7.6), (p[0], p[1], Z + 7.7)], m); k.face([(p[0], p[1], Z + 7.7), (p[0] + 1.6, p[1] + .3, Z + 7.6), (p[0] + 1.6, p[1] + .3, Z + 6.5), (p[0], p[1], Z + 6.6)], m)
     k.bake(f'bldg-{i:03d}-보정동 행정복지센터')
 

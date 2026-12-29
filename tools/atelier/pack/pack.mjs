@@ -9,8 +9,8 @@ import { dedup, prune, quantize, reorder, textureCompress, weld } from '@gltf-tr
 import { MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
-const PART = 4_000_000;                                   // the host refuses replies over 4.5 MB
 const [, , id, given] = process.argv;
+const PART = id === 'future-city' ? 4_300_000 : 4_000_000;  // the host refuses replies over 4.5 MB, and an island may have ten parts
 if (!['dankook', 'kkuber-land', 'future-city'].includes(id)) throw Error('Name one island: dankook, kkuber-land or future-city');
 const folder = `.local-only/${id}/`, out = 'assets/islands/';
 const step = (accessor, unit) => { const a = accessor?.getArray(); if (a instanceof Float32Array) { for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * unit) / unit; accessor.setArray(a); } };

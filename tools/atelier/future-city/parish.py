@@ -1,40 +1,39 @@
-"""The big church at the bend of 죽전로: a broad pale hall behind a rounded glass foyer, and the slim tower everyone steers by."""
-import math
+"""새에덴교회 on 죽전로: a long hall of pale stone panels with a blue glass wall, and the tall slab tower with its name written downwards."""
 from random import Random
 import numpy as np
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 import fronts
 import gates
-from blocks import edges, garden, mass, ring_of
+from blocks import edges, garden, mass
 from mass import Frame
 from shapes import Kit
-from skins import beam
 from town import CITY
 
 Z, HALL = CITY + .17, 4.3
+WIDE, DEEP, TOP = 9.5, 15, Z + 54                                         # the tower on the corner towards the university: along the street, along the side, height
 
 
-def tower(k, f, u, v, foot, high):
-    """Slab tower 11 x 8 m: stone sides, a bowed glass front with floor lines, a lit cap and a plain cross."""
-    w, d = 11, 8; at = lambda a, b: f.at(u + a, v + b); ring = [at(-w / 2, 0), at(w / 2, 0), at(w / 2, d), at(-w / 2, d)]; k.walls(ring, foot, high, 'pearl'); k.cap(ring, high, 'roof')
-    bow = [(a, -2.2 * math.cos(a / 3.6 * math.pi / 2)) for a in np.linspace(-3.6, 3.6, 9)]
-    for (a, p), (b, q) in zip(bow, bow[1:]): k.face([(*at(a, p), foot), (*at(b, q), foot), (*at(b, q), high + 2.6), (*at(a, p), high + 2.6)], 'glass-sky')
-    top = [at(a, p) for a, p in bow]; k.cap(top, high + 2.6, 'pearl'); k.face([(*top[-1], high), (*top[0], high), (*top[0], high + 2.6), (*top[-1], high + 2.6)], 'pearl')
-    for z in np.arange(foot + 3.4, high + 2.7, 3.4):
-        for (a, p), (b, q) in zip(bow, bow[1:]): beam(k, (*at(a, p - .05), z), (*at(b, q - .05), z), .14, .3, 'pearl')
-    for a in (-w / 2 + .3, w / 2 - .3): k.box(*at(a, -.1), foot, .6, .5, high - foot + 1.2, 'stone', f.turn)
-    for side, g in ((0, Frame(ring[1], ring[2])), (1, Frame(ring[3], ring[0]))):
-        for z in np.arange(foot + 1, high - 7, 3.4): fronts.pane(k, g, 3.1, 4.9, z, z + 1.9, .03, 'glass')
-    front = Frame(at(-w / 2, -2.3), at(w / 2, -2.3)); m = w / 2; z = high + 2.6
-    k.box(*at(0, 2.5), high, 3.4, 3.4, 4.2, 'stone', f.turn); k.box(*at(0, 2.5), high + 4.2, .42, .42, 6.2, 'glow-white', f.turn); k.box(*at(0, 2.5), high + 8.0, 2.9, .42, .42, 'glow-white', f.turn)
-    for i, ch in enumerate('언덕교회'): fronts.word(k, front, m, high - 3.2 - i * 2.5, 1.9, ch, 'maroon-dark', .12, .06)
+def tower(k, f, low):
+    """Stone slab flush with the street wall; joints every storey, a strip of blue glass, the name in standing letters, lower dark shoulders behind."""
+    r = f.rect(0, WIDE, 0, DEEP); k.walls(r, Z - 2.2, TOP, 'grey-panel'); k.cap(r, TOP, 'roof')
+    side, street = Frame(r[3], r[0]), Frame(r[0], r[1])
+    for g, foot in ((side, Z), (street, Z), (Frame(r[1], r[2]), low), (Frame(r[2], r[3]), low)):
+        fronts.block(k, g, -.25, g.long + .25, TOP - .5, TOP + .5, -.2, .25, 'pearl')
+        for z in np.arange(foot + 3.6, TOP - 2, 4.3): fronts.block(k, g, .02, g.long - .02, z, z + .1, 0, .05, 'stone-dark')
+    for z in np.arange(Z + 8.2, TOP - 8, 4.3): fronts.pane(k, side, 1.2, 4.0, z + .15, z + 4.15, .07, 'glass-blue'); fronts.block(k, side, 2.55, 2.65, z + .15, z + 4.15, .07, .14, 'frame')
+    for g, u in ((side, 9.6), (street, WIDE / 2)): [fronts.word(k, g, u, TOP - 8.6 - i * 4.0, 3.2, ch, 'deep-roof', .04, .22) for i, ch in enumerate('새에덴교회')]
+    x, y = f.at(WIDE / 2, DEEP / 2); k.box(x, y, TOP, 3, 3, 2.4, 'grey-panel', f.turn); k.box(x, y, TOP + 2.4, .4, .4, 5.4, 'glow-white', f.turn); k.box(x, y, TOP + 5.6, 2.6, .4, .4, 'glow-white', f.turn)
+    for u0, u1, v0, v1, high in ((1, 9, DEEP, DEEP + 8, TOP - 10), (WIDE, WIDE + 8, 3, 13, TOP - 17)):
+        ring = f.rect(u0, u1, v0, v1); k.walls(ring, low - .3, high, 'louvre'); k.cap(ring, high, 'roof')
+        for e in edges(ring): n = int(e.long / 1.6); [fronts.block(k, e, (j + .5) * e.long / n - .09, (j + .5) * e.long / n + .09, low + 1.2, high, 0, .12, 'steel') for j in range(n) if Polygon(r).distance(Point(e.at(e.long / 2, -.3))) > .5]
 
 
 def church(town, put):
-    i, b = town.find(1030, -290); b['done'] = True; o = Polygon(b['ring']); k = Kit()
-    z, r = mass(k, o, None, Z, ['shop', 'pane', 'ribbon', 'pane', 'ribbon'], 'grey-panel', HALL, top='pearl', plan=lambda f: ['curtain'] * 5 if f.long < 7 else None); garden(k, r, z, 9)
-    front = max((f for f in edges(r)), key=lambda f: f.long)                    # the wall along 죽전로
-    for u in np.arange(6, front.long - 4, 10.6): k.box(*front.at(u, -.2), Z, 1.1, .7, z - Z + .9, 'stone', front.turn)
-    x, y = front.at(front.long * .45, 0); gates.dress(k, o, Z, [(r, HALL, z)], Random(9), [((x, y), 15, 8.4, 4, '꽃메 언덕교회')], 'cream', 'granite', stone='pearl', share=.4); tower(k, front, 12, 6.5, z - .2, Z + 58)
-    hall = Frame(front.at(34, 12), front.at(84, 12)); ring = hall.rect(0, 46, 0, 9); k.walls(ring, z, z + 5.4, 'pearl'); k.cap(ring, z + 5.4, 'teal-roof'); [fronts.pane(k, Frame(ring[0], ring[1]), 2 + j * 5.5, 5.6 + j * 5.5, z + 1, z + 4.4, .03, 'glass-light') for j in range(8)]          # the roof light of the great hall
-    k.bake(f'bldg-{i:03d}-꽃메 언덕교회')
+    i, b = town.find(1030, -290); b['done'] = True; o = Polygon(b['ring']).buffer(0); k = Kit(); f = max(edges([tuple(p[:2]) for p in (o.exterior.coords if o.exterior.is_ccw else o.exterior.coords[::-1])][:-1]), key=lambda f: f.long)          # the wall along 죽전로, its first corner towards the university
+    hall = o.difference(Polygon(f.rect(-3, WIDE, -2, DEEP)).buffer(.01)); long = lambda e: e.long > 40 and abs(e.t[0] * f.t[0] + e.t[1] * f.t[1]) > .99
+    z, r = mass(k, o, max(getattr(hall, 'geoms', [hall]), key=lambda p: p.area), Z, ['pane', 'pane', 'ribbon', 'ribbon', 'ribbon', 'pane'], 'grey-panel', HALL, top='louvre', plan=lambda e: ['pane', 'pane', 'skyglass', 'skyglass', 'skyglass', 'skyglass'] if long(e) else ['curtain'] * 2 + ['skyglass'] * 4 if e.long < 7 else None)
+    garden(k, r, z, 9); wall = max(edges(r), key=lambda e: e.long if long(e) and e.t[0] * f.t[0] > 0 else 0); x, y = wall.at(17, 0)
+    for u in np.arange(0, wall.long + .1, wall.long / 6): fronts.block(k, wall, max(0, u - .35), min(wall.long, u + .35), Z + 2 * HALL, z, 0, .45, 'pearl')
+    gates.dress(k, o, Z, [(r, HALL, z)], Random(9), [((x, y), 15, 8.4, 4, '새에덴교회')], 'pearl', None, lambda e: False, 'pearl'); tower(k, f, z)
+    top = Frame(wall.at(22, 12), wall.at(66, 12)).rect(0, 44, 0, 9); k.walls(top, z, z + 5.4, 'grey-panel'); k.cap(top, z + 5.4, 'teal-roof'); [fronts.pane(k, Frame(top[0], top[1]), 2 + j * 5.2, 5.4 + j * 5.2, z + 1, z + 4.4, .03, 'glass-light') for j in range(8)]          # the roof light of the great hall
+    k.bake(f'bldg-{i:03d}-새에덴교회')

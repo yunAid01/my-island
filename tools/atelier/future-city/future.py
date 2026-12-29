@@ -9,9 +9,9 @@ from skins import beam, stretch
 from town import AVENUES, CITY, flat
 
 
-def noise_tunnel():
-    """Green glazed noise tunnel as in the pictures, on steel hoops every 4 m, from the river bridge to the hill."""
-    k = Kit(); w = 17.6; z = CITY; pts = [(p[0], p[1], 0) for p in ((420, -14.0), *[q[:2] for q in AVENUES['poeun'][1][-2:]])]; pts[-1] = (474, -53.4, 0); q = stretch(pts, 4)
+def glass_tunnel(name, pts, w, gap):
+    """Green glazed noise tunnel as in the pictures, on steel hoops every `gap` metres."""
+    k = Kit(); z = CITY; q = stretch([(*p, 0) for p in pts], gap)
     arc = [(-w, 0), (-w, 4.6)] + [(-w * math.cos(t), 4.6 + 4.2 * math.sin(t)) for t in np.linspace(.22, math.pi - .22, 9)] + [(w, 4.6), (w, 0)]; at = lambda p, v, h: (p[0] - p[4] * v, p[1] + p[3] * v, z + h)
     for p in q:
         for a, b in zip(arc, arc[1:]): beam(k, at(p, *a), at(p, *b), .3, .3, 'pearl')
@@ -21,7 +21,14 @@ def noise_tunnel():
             g = [at(p, *a), at(p, *b), at(r, *b), at(r, *a)]; m = 'solar' if i in (3, 4, 7, 8) else 'glass-noise'; k.face(g, m if m != 'solar' else 'pearl'); k.face(g[::-1], m)
         for v, h in ((-w, 4.6), (w, 4.6), (0, 8.75)): beam(k, at(p, v, h), at(r, v, h), .2, .2, 'pearl')
         for v in (-6, 6): beam(k, at(p, v, 8.0), at(r, v, 8.0), .3, .08, 'glow-white')
-    k.bake('road-noise-tunnel')
+    k.bake(name)
+
+
+def noise_tunnel(): glass_tunnel('road-noise-tunnel', ((420, -14.0), AVENUES['poeun'][1][-2][:2], (474, -53.4)), 17.6, 4)          # from the river bridge to the hill
+def school_tunnel(): glass_tunnel('road-school-tunnel', TUBE, 16.1, 5)          # 동백죽전대로 beside the high school
+
+
+TUBE = ((1297, -66), (1270, -10), (1225, 84))
 
 
 def harbour(town, land):

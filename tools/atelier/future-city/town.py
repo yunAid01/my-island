@@ -37,6 +37,7 @@ UP = -559                                                # the climbing road run
 CLIMB = [(869, UP, 0), (883, UP, .25), (890, UP, RISE * .5), (876 + DEEP_STEP * 5.5, UP, RISE * 5.5), (876 + DEEP_STEP * 5.9, UP, RISE * 6)]
 # Tunnel mouths: x, y, direction into the hill
 PORTALS = {'motorway': [(-353, 566, 1.5708), (-353, -566, -1.5708)], 'ramp': [(-313.5, 566, 1.5708)], 'yonggu': [(127, 606, 1.5708), (87.6, -644, -1.5708)], 'poeun': [(478, -56.2, -.597)], 'dongbaek': [(1222, 90, 2.019), (1364, -272, -1.413)], 'rail': [(3, 566, 1.5708), (-15.8, -640, -1.5708)]}
+NEW = [('townhall', 3, 466, -486, 518, -463), ('hub', 4, 387, -518, 449, -456)]          # 죽전로 40 and 30: kind, floors, west, south, east, north
 END, SPARE = (1495, -31), (Point(1115, -215), Point(501, -470), Point(859, -536))          # where bus 24 turns; huts left out, one of them stands in the road
 parts = lambda g: [p for p in getattr(g, 'geoms', [g]) if not p.is_empty]
 flat = lambda pts: LineString([p[:2] for p in pts])
@@ -53,8 +54,6 @@ def runs(pts):
 
 
 class Town:
-    OFFICE = 450, -490
-
     def find(self, x, y): return next((i, b) for i, b in enumerate(self.buildings) if Polygon(b['ring']).contains(Point(x, y)))
 
     def __init__(self):
@@ -62,8 +61,8 @@ class Town:
         more = json.loads((HERE / 'east.json').read_text()); self.east = east = Polygon(more['zone'])          # the later part along bus 24 replaces what the first survey had there
         d['ways'] = [{**w, 'line': list(g.coords)} for w in d['ways'] for g in parts(LineString(w['line']).difference(east)) if g.length > 3] + more['ways']
         big = lambda b: b['kind'] == 'commercial' or b['ring'][0][0] > 1340 and b['ring'][0][1] < -30 and Polygon(b['ring']).area > 270
-        more['buildings'] = [{**b, 'east': True, **({'floors': 5, 'high': 20.5} if big(b) and not b['floors'] else {})} for b in more['buildings']] + [dict(home=False, floors=3, high=None, kind='office', east=True, ring=[(424, -503), (478, -503), (478, -479), (424, -479)])]
-        d['buildings'] = [b for b in d['buildings'] if not east.contains(Polygon(b['ring']).centroid) and not any(Polygon(b['ring']).distance(p) < 1 for p in SPARE)] + [b for b in more['buildings'] if not any(Polygon(b['ring']).contains(p) for p in SPARE)]          # the last one, the town office, is missing on the map
+        more['buildings'] = [{**b, 'east': True, **({'floors': 5, 'high': 20.5} if big(b) and not b['floors'] else {})} for b in more['buildings']] + [dict(home=False, floors=f, high=None, kind=kind, east=True, ring=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]) for kind, f, x0, y0, x1, y1 in NEW]
+        d['buildings'] = [b for b in d['buildings'] if not east.contains(Polygon(b['ring']).centroid) and not any(Polygon(b['ring']).distance(p) < 1 for p in SPARE)] + [b for b in more['buildings'] if b['kind'] in ('townhall', 'hub') or not any(Polygon(b['ring']).contains(p) for p in SPARE)]          # NEW comes last: the map does not have them yet
         self.data, self.isle = d, Polygon(d['shore']).union(east).buffer(4).buffer(-4)
         self.water = unary_union([Polygon(r).buffer(0) for r in d['water'] if Polygon(r).area > 9000]).simplify(.5)
         self.hills = unary_union([h[0] for h in HILLS])

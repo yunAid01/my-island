@@ -102,6 +102,7 @@ def avenue_trees(town, land, put, src, free):
             line = flat(r)
             for s in (-1, 1):
                 for x, y, _ in props.avenue(line, s * (w / 2 + 2.5), 9):
+                    if name == 'dongbaek' and y > -84: continue          # the glass tunnel stands here
                     if clear.contains(Point(x, y)): put(src['ginkgo' if 'yonggu' in name else 'oak'], x, y, CITY + .17, rng.uniform(0, 6.28), rng.uniform(.78, .9)); n += 1
     for lane in town.lanes:
         if lane['width'] < 6.9 or lane['line'].length < 30: continue
