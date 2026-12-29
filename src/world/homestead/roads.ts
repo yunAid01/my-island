@@ -1,29 +1,20 @@
 import {homeSites} from './sites.ts'
+import {curve} from './curve.ts'
+import type {Spot} from './wild-shore.ts'
 import {railCrossings} from '../island-rail/route.ts'
 import {homeHeight} from '../home.ts'
 import {rise,span} from '../harbor.ts'
 
-type Spot=readonly [x:number,z:number]
 // Where each road leaves the railway: just outside the level crossing.
 const gates=railCrossings.slice(0,4)
-function curve(points:readonly Spot[]){
- const out:Spot[]=[]
- for(let i=0;i<points.length-1;i++){
-  const [a,b,c,d]=[points[Math.max(0,i-1)]!,points[i]!,points[i+1]!,points[Math.min(points.length-1,i+2)]!],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1]))
-  for(let k=0;k<n;k++){
-   const t=k/n,mix=(j:0|1)=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t)
-   out.push([mix(0),mix(1)])
-  }
- }
- out.push(points[points.length-1]!)
- return out
-}
 // From the crossing over the water, round the front of the yard, then one path
 // up the middle of the yard to the door and one down to the private beach.
 export const homeRoads:readonly (readonly Spot[])[]=homeSites.map((h,i)=>{
  const side=Math.sign(h.x),k=-side,far=h.z<0,[gx,gz]=gates[i]!,z=h.z
- const exit:Spot=i===3?[gx+21,gz-9]:[gx+side*(far?13:10),gz+(far?-18:16)]
- return curve([[gx,gz],[gx+side*6,gz+(far?-2:3)],exit,[h.x+k*(far?26:28),far?z+3:z-8],[h.x+k*15.5,z+1],[h.x+k*13,z+9],[h.x+k*8,z+14.4],[h.x+k*.8,z+15],[h.x,z+22]])
+ const land:Spot=[h.x+k*(far?26:28),far?z+3:z-8],reach=land[0]-gx,fall=land[1]-gz
+ // One long easy bow over the water, steep near the railway and level ahead of the yard.
+ const bow=[.3,.55,.8].map(t=>[gx+reach*t,gz+fall*Math.sin(t*Math.PI/2)] as const)
+ return curve([[gx,gz],[gx+side*8,gz+fall*.08],...bow,land,[h.x+k*15.5,z+1],[h.x+k*13,z+9],[h.x+k*8,z+14.4],[h.x+k*.8,z+15],[h.x,z+22]])
 })
 export const doorPaths:readonly (readonly Spot[])[]=homeSites.map(h=>{const x=h.x-Math.sign(h.x)*.8;return [[x,h.z+15],[x,h.z+4.6]]})
 export type Bridge={line:readonly Spot[],from:number,to:number,length:number}
@@ -67,7 +58,7 @@ export const bridgeHalf=1.7
 export const bridgeRise=(b:Bridge,u:number)=>b.from+(b.to-b.from)*u+Math.min(1.5,.35+b.length*.035)*Math.sin(Math.PI*u)+.06
 // Height of the planks under a foot, or undefined beside the bridge.
 export function roadDeck(x:number,z:number){
- if(Math.abs(x)<46||Math.abs(x)>161)return undefined
+ if(Math.abs(x)<46||Math.abs(x)>250)return undefined
  for(const b of roadBridges()){
   const [first,last]=[b.line[0]!,b.line[b.line.length-1]!]
   if(x<Math.min(first[0],last[0])-2||x>Math.max(first[0],last[0])+2||z<Math.min(first[1],last[1])-6||z>Math.max(first[1],last[1])+6)continue
@@ -87,6 +78,7 @@ const all=[...legs(homeRoads),...legs(doorPaths)]
 export function nearHomeRoad(x:number,z:number,width:number){
  if(Math.abs(x)<50-width)return false
  return all.some(([[a,b],[u,v]])=>{
+  if(x<Math.min(a,u)-width||x>Math.max(a,u)+width||z<Math.min(b,v)-width||z>Math.max(b,v)+width)return false
   const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
   return (x-a-t*dx)**2+(z-b-t*dz)**2<width*width
  })

@@ -9,7 +9,7 @@ test('the atlas keeps every tree with a lighter silhouette and restores the walk
  const scene=new T.Scene(),home=new T.Scene()
  scene.add(home);home.scale.set(span,rise,span)
  const trees=woodland(home),pack=sceneryPass(scene)
- const map=new T.OrthographicCamera(-210,210,210,-210,.1,800)
+ const map=new T.OrthographicCamera(-320,320,320,-320,.1,800)
  map.position.set(0,320,1);map.lookAt(0,0,0)
  const counts=trees.children.map(m=>m.count)
  pack(map,()=>trees.children.forEach((m,i)=>{

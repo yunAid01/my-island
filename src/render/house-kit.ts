@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {paintPart} from './bake-paint.ts'
 import {buildingPaint as finish} from './material-grain.ts'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {joinParts,type Part} from './detail-tiles.ts'
 
 // Small-scale building work: boards, stones, shingles and thatch laid piece by
 // piece, then baked into one painted mesh, so a detailed house stays one draw.
@@ -47,12 +47,12 @@ export function slope(reach:number,rise:number,rows:number,flare=.35):Slope{
 export function joiner(seed:number){
  let n=(seed*7919+17)%2147483647
  const roll=()=>(n=n*16807%2147483647)/2147483647
- const parts:T.BufferGeometry[]=[],frames=[new T.Matrix4()]
+ const parts:Part[]=[],frames=[new T.Matrix4()]
  const mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  const matrix=(x:number,y:number,z:number,r:Turn={},w=1,h=1,d=1)=>
   local.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(r.rx??0,r.ry??0,r.rz??0)),new T.Vector3(w,h,d))
  function put(source:T.BufferGeometry,color:number,m:T.Matrix4,vary=.05,shade?:(p:T.Vector3,normal:T.Vector3)=>number){
-  parts.push(paintPart(source,m.clone().premultiply(frames[frames.length-1]!),color,1+(roll()-.5)*2*vary,shade))
+  parts.push(Object.assign(paintPart(source,m.clone().premultiply(frames[frames.length-1]!),color,1+(roll()-.5)*2*vary,shade),{corners:source.index?.array}))
  }
  const kit={
   roll,
@@ -248,9 +248,9 @@ export function joiner(seed:number){
    })
   },
   triangles:()=>parts.reduce((sum,g)=>sum+g.getAttribute('position').count/3,0),
-  bake(name:string){
-   const m=new T.Mesh(mergeGeometries(parts),finish)
-   m.name=name;m.castShadow=m.receiveShadow=true
+  bake(name:string,flat=false){
+   const m=new T.Mesh(joinParts(parts,flat),finish)
+   m.name=name;m.castShadow=m.receiveShadow=m.userData.ownGeometry=true
    parts.forEach(g=>g.dispose());parts.length=0
    return m
   }

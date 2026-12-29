@@ -46,12 +46,16 @@ export const sheet=`
 #pieceName:after{content:"";position:absolute;left:calc(50% - 8px);top:99%;border:8px solid transparent;border-top-color:#2a6f67;border-bottom:0}
 #pieceName[hidden]{display:none}
 @keyframes pieceName{from{scale:.7;opacity:0}}
-#roomDecor .moves{grid-column:1/-1;position:sticky;bottom:-8px;z-index:1;display:flex;gap:5px;margin:9px 0 0;padding:6px 0 8px;background:#fffaea}
+#roomDecor .moves{grid-column:1/-1;position:sticky;bottom:-8px;z-index:1;display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding:6px 0 8px;background:#fffaea}
+#roomDecor .moves :is(output,.heading){flex:1 0 100%}
+#roomDecor .heading{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800}
+#roomDecor .heading[hidden]{display:none}
+#roomDecor .heading input{flex:1;min-width:0;height:32px;margin:0;accent-color:#f0a23a}
 #roomDecor .moves button{flex:1;font-size:15px}
 #roomDecor .moves button:disabled{opacity:.45}
 #roomDecor .moves button:last-child{color:#b04a3c}
 #roomDecor .arrange>select{grid-column:1/-1;margin-top:7px}
-#roomDecor output{grid-column:1/-1;display:block;font-size:13px;font-weight:700;margin:8px 2px 0;color:#2f7f76}
+#roomDecor output{display:block;font-size:13px;font-weight:700;margin:0 2px;color:#2f7f76}
 #roomDecor .confirm{flex:none;padding:8px 16px 13px;background:#fffaea}
 @media(min-aspect-ratio:6/5) and (min-width:560px){
  #roomDecor{inset:0 max(12px,env(safe-area-inset-right)) 0 auto;margin:auto 0;width:min(410px,44vw);max-height:93dvh}

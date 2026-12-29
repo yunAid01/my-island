@@ -5,6 +5,7 @@ const walkers=new WeakMap<T.Camera,T.Vector3>()
 export function cover(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.Mesh)covers.add(o)})
 }
+export const isCover=(o:T.Object3D)=>covers.has(o)
 export function focusWalker(camera:T.Camera,feet:T.Vector3){walkers.set(camera,feet)}
 
 // Cut only pixels between the player and the lens. Project each fragment

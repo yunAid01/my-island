@@ -6,7 +6,7 @@ import {smooth} from '../smooth.ts'
 const lots=[{x:52.4,z:83.6,w:21.6,d:7.6},{x:57.2,z:93.8,w:22,d:8.4}] as const
 export const greenLanes=[
  [[14.2,93],[19,91.35],[28,87.8],[33,85.7],[36,83.2],[71.8,83.2]],
- [[35.8,83.3],[36.7,92.4],[39.2,100],[77.4,100]]
+ [[35.8,83.3],[36.7,92.4],[39.2,100],[77.4,100],[85.5,100.3]]
 ] as const
 const causeway=greenLanes[0].slice(0,4)
 // A wooden jetty off the sea wall. The planks are level with the lawn.

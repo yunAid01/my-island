@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {detailTiles,stretches} from './detail-tiles.ts'
 
 type Tiles={spheres:T.Sphere[],starts:number[],counts:number[]}
 const tiled=new WeakMap<T.BufferGeometry,Tiles>()
@@ -51,7 +52,7 @@ const kindOf=(o:T.Object3D)=>o instanceof T.InstancedMesh?o.instanceColor?2:1:0
 // rebuilds the program key every time the kind changes, about 90 times a frame.
 export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.DirectionalLight,paintFor?:(o:T.Object3D,m:T.Material)=>T.Material){
  const plain:Draw=renderer.renderBufferDirect.bind(renderer),twins=new WeakMap<T.Material,(T.Material|undefined)[]>()
- const frustum=new T.Frustum(),matrix=new T.Matrix4(),ball=new T.Sphere(),light=new T.Vector3(),lit=shadow.getFrustum()
+ const frustum=new T.Frustum(),matrix=new T.Matrix4(),placed=new T.Matrix4(),ball=new T.Sphere(),light=new T.Vector3(),eye=new T.Vector3(),size=new T.Vector2(),lit=shadow.getFrustum()
  let view:T.Frustum|undefined
  const touches=lit.intersectsSphere.bind(lit)
  // Three asks this for every shadow caster; the instance packer does as well.
@@ -63,14 +64,28 @@ export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.
   return set[kind]??=Object.create(m) as T.Material
  }
  renderer.renderBufferDirect=(camera,scene,geometry,material,object,group)=>{
-  const paint=twin(paintFor?.(object,material)??material,kindOf(object)),tiles=tiled.get(geometry)
-  if(!tiles){plain(camera,scene,geometry,paint,object,group);return}
+  const paint=twin(paintFor?.(object,material)??material,kindOf(object)),tiles=tiled.get(geometry),one=object instanceof T.InstancedMesh?object:undefined,near=!tiles&&(!one||one.count===1)?detailTiles(geometry):undefined
+  if(!tiles&&!near){plain(camera,scene,geometry,paint,object,group);return}
   const seen=camera===shadow.camera?lit:frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const range=geometry.drawRange,{start,count}=range
+  if(near){
+   // Half a dot of the picture, or of the shadow map, at the nearest point of the tile.
+   const e=camera.projectionMatrix.elements,dots=(camera===shadow.camera?shadow.mapSize.y:renderer.getDrawingBufferSize(size).y)*e[5]!
+   const world=one?(one.getMatrixAt(0,placed),placed.premultiply(one.matrixWorld)):object.matrixWorld,grow=world.getMaxScaleOnAxis()
+   eye.setFromMatrixPosition(camera.matrixWorld)
+   for(const tile of near){
+    ball.copy(tile.ball).applyMatrix4(world)
+    if(!seen.intersectsSphere(ball))continue
+    const far=e[11]?Math.max(0,eye.distanceTo(ball.center)-ball.radius):1
+    for(const [from,n] of stretches(tile,far/(dots*grow))){range.start=from;range.count=n;plain(camera,scene,geometry,paint,object,group)}
+   }
+   range.start=start;range.count=count
+   return
+  }
   // One call a tile: a joined range would be new to the driver at every step.
-  tiles.spheres.forEach((sphere,i)=>{
+  tiles!.spheres.forEach((sphere,i)=>{
    if(!seen.intersectsSphere(ball.copy(sphere).applyMatrix4(object.matrixWorld)))return
-   range.start=tiles.starts[i]!;range.count=tiles.counts[i]!
+   range.start=tiles!.starts[i]!;range.count=tiles!.counts[i]!
    plain(camera,scene,geometry,paint,object,group)
   })
   range.start=start;range.count=count

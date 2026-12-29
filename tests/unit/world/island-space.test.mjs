@@ -8,15 +8,16 @@ import {freeGround} from '../../../src/world/village-decor.ts'
 
 // Same 2 m survey on 68b044e, in square metres. Count walking surfaces including
 // piers and platforms, before movable furniture and temporary obstructions.
-test('half as much room again on the middle island, with the four original home footprints',()=>{
+test('a longer middle island, and four homes with twice their old room',()=>{
+ // Lawn alone is close to double; the wide new beaches come on top.
  const before=[31096,2684,2824,2764,2612],area=before.map(()=>0)
- for(let x=-219;x<=219;x+=2)for(let z=-190;z<=190;z+=2){
+ for(let x=-315;x<=315;x+=2)for(let z=-219;z<=219;z+=2){
   if(walkingGround('home',0,x,z)===null)continue
-  const i=capeGap(x,z)>-3?capes.findIndex(c=>Math.hypot(c.x-x,c.z-z)<66)+1:0
+  const i=capeGap(x,z)>-3?1+(x>0?1:0)+(z<0?2:0):0
   area[i]+=4
  }
- assert.ok(Math.abs(area[0]/before[0]-1.5)<.02,area.join(','))
- for(let i=1;i<5;i++)assert.ok(Math.abs(area[i]/before[i]-1)<.045,area.join(','))
+ assert.ok(Math.abs(area[0]/before[0]-1.9)<.03,area.join(','))
+ for(let i=1;i<5;i++)assert.ok(Math.abs(area[i]/before[i]-2.67)<.15,area.join(','))
 })
 
 test('west and east meadows cross the former coastline inside the extended loop',()=>{

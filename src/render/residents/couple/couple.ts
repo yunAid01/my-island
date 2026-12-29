@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {club,type CoupleId} from '../../../world/residents/club/people.ts'
-import {coupleAt,coupleStops} from '../../../world/residents/couple/days.ts'
+import {coupleAt,prepareCouple,coupleStops} from '../../../world/residents/couple/days.ts'
 import {coupleLines} from '../../../world/residents/couple/talk.ts'
 import {friend} from '../../friends.ts'
 import {relaxedReach} from '../../player-arm-fit.ts'
@@ -27,7 +27,7 @@ export function heroModel(parent:T.Object3D,id:CoupleId):Rig{
 export function pair(scene:T.Object3D,reset:()=>void){
  const one=(id:CoupleId)=>{
   const told:string[]=[]
-  return clockResident(scene,reset,parent=>heroModel(parent,id),{name:club[id].name,at:t=>coupleAt(id,t),place:stop=>coupleStops[id][stop]!.place,
+  return clockResident(scene,reset,parent=>heroModel(parent,id),{name:club[id].name,at:t=>coupleAt(id,t),prepare:(t,ahead)=>prepareCouple(id,t,ahead),place:stop=>coupleStops[id][stop]!.place,
    lines:(now,hour)=>coupleLines(id,now.speed?'move':coupleStops[id][now.stop]!.scene,hour,told),act(){}})
  }
  return {jiwon:one('jiwon'),yejin:one('yejin')}

@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import {club,type ClubId,type NewcomerId} from '../../../world/residents/club/people.ts'
-import {clubAt,clubStopAt} from '../../../world/residents/club/days.ts'
+import {clubAt,clubStopAt,prepareClub} from '../../../world/residents/club/days.ts'
 import {clubLines} from '../../../world/residents/club/talk.ts'
 import {hillRunTalk} from '../../../world/residents/club/dkrc-talk.ts'
 import {clubChatter} from '../../../world/residents/club/chatter.ts';import {overhearClub} from './chatter-bubble.ts'
@@ -24,7 +24,7 @@ export type Enter=(host:ReturnType<typeof neighborModel>,person:FriendResident)=
 function member(id:ClubId,scene:T.Object3D,reset:()=>void){
  const told:string[]=[]
  return clockResident(scene,reset,parent=>clubModel(parent,id),{
-  name:club[id].name,sharedClock:!!hillHamletMode(),at:t=>clubAt(id,t),place:stop=>clubStopAt(id,stop).place,
+  name:club[id].name,sharedClock:!!hillHamletMode(),at:t=>clubAt(id,t),prepare:(t,ahead)=>prepareClub(id,t,ahead),place:stop=>clubStopAt(id,stop).place,
   lines:(now,hour)=>now.groupRun==='pause'?hillRunTalk[id]:clubLines(id,now.speed?'move':clubStopAt(id,now.stop).scene,hour,told),
   act(rig,now,t,_,talking){if(!talking&&now.kind==='nap')rig.lounge(true,t);runningJacket(rig,id,now.groupRun==='run');if(id==='beomjin'){runningFlag(rig,t,now.groupRun==='run',now.speed);runningShades(rig.head,now.groupRun==='run')}}
  })

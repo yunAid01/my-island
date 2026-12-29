@@ -1,3 +1,4 @@
+import {worldReach} from '../home-bounds.js'
 // The order is the order of the buttons. Phones exchange the ids, so an id
 // never changes its meaning; a page that does not know one ignores it.
 export const petCommands={
@@ -32,6 +33,6 @@ export function readCommand(mail:unknown):Said|undefined{
  if(typeof command==='string'){const id=commandIds.find(id=>id===command);return id&&{command:id}}
  if(!toss||typeof toss!=='object')return
  const {to,first}=toss,toy=toyIds.find(id=>id===toss.toy)
- if(!toy||!to||typeof to!=='object'||![to.x,to.y,to.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isInteger(first)||first!<0||first!>4)return
+ if(!toy||!to||typeof to!=='object'||![to.x,to.y,to.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)||!Number.isInteger(first)||first!<0||first!>4)return
  return {toss:{toy,to:{x:to.x,y:to.y,z:to.z},first:first!}}
 }

@@ -5,7 +5,7 @@ const globalHome=new Set(['badges','worms','rest','gear','miles','wood','axe','c
  'attendance','starlight','bait','aquarium','cupboard','dishes','seeds','fruit','rodRack','fishingKit','whaleSightings','defeated',
  'watercraft','garage','relics','forged','shares','petRack'])
 const estateHome=new Set(['letter','built','levels','plots','cut','furniture','furnitureRooms','roomFinishes',
- 'freePlots','meadow','eastFarm','picked','decor','fireUntil','giftLog'])
+ 'freePlots','meadow','eastFarm','picked','decor','build','fireUntil','giftLog'])
 const globalTop=new Set(['fish','homeTank','wardrobe','tool','petOutfits','boksul'])
 const estateTop=new Set(['gifts','spot','journey','daily','quests','retreats','yard','looks','receipts'])
 // Split physical counts from local cooldown/sites at the validated boundary.

@@ -25,9 +25,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
- const segments=id==='home'?384:196
+ const segments=id==='home'?384:196,wide=id==='home'?546:segments
  const size=id==='home'?segments*(52/284):32
- const geo=new T.PlaneGeometry(size,size,segments,segments)
+ const geo=new T.PlaneGeometry(size*wide/segments,size,wide,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
  for(let i=0;i<pos.count;i++){
@@ -40,14 +40,14 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const wet=new T.Color(0xb58856)
  const shade=new T.Color()
  const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
- const row=segments+1,step=size/segments
+ const row=wide+1,step=size/segments
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i)
   const steep=1-geo.attributes.normal!.getY(i)
   // Cavity from the height grid, as in Blender's pointiness: creases collect
   // shade and moss, crests and ledge rims catch light and wear paler.
   const c=i%row,r=(i-c)/row
-  const n=(a:number,b:number)=>pos.getY(Math.min(segments,Math.max(0,r+b))*row+Math.min(segments,Math.max(0,c+a)))
+  const n=(a:number,b:number)=>pos.getY(Math.min(segments,Math.max(0,r+b))*row+Math.min(wide,Math.max(0,c+a)))
   let molten=false
   const curve=T.MathUtils.clamp((n(-1,0)+n(1,0)+n(0,-1)+n(0,1)-4*y)/(step*step)*.045,-1,1)
   const fleck=Math.sin(13*x+19*z)*.036+.052*Math.sin(2*x+Math.cos(z*4))*Math.cos(z*2)
@@ -81,15 +81,19 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
  const {mat,time}=surface(id,id==='home'?undefined:trailTexture(id,seed))
- if(id==='moon'){
+ // Nobody sees the sea bed below the wash, so the far floor costs nothing.
+ function trim(floor:number){
   const tris=geo.getIndex()!,keep:number[]=[]
   for(let i=0;i<tris.count;i+=3){
    const a=tris.getX(i),b=tris.getX(i+1),c=tris.getX(i+2)
-   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))> -2.88)keep.push(a,b,c)
+   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))>floor)keep.push(a,b,c)
   }
   geo.setIndex(keep)
  }
- tileGeometry(geo,id==='home'?12:10,0,size/2)
+ if(id==='moon')trim(-2.88)
+ const reach=geo.parameters.width/2,water=id==='deep'||id==='moon'?undefined:sea(id,geo,colors,skyFor(parent))
+ if(id==='home')trim(-2.6)
+ tileGeometry(geo,id==='home'?14:10,0,reach)
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -97,9 +101,8 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   const shimmer=reef(parent,seed)
   return (t:number)=>{time.value=t;shimmer(t)}
  }
- if(id==='moon')return (t:number)=>{time.value=t}
- const water=sea(id,geo,colors,skyFor(parent))
- tileGeometry(water.geometry,id==='home'?12:10,.4,size/2)
+ if(!water)return (t:number)=>{time.value=t}
+ tileGeometry(water.geometry,id==='home'?14:10,.4,reach)
  if(id==='home')homeCascade(land,water.material.uniforms.time!,skyFor(parent))
 
  parent.add(water)

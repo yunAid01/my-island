@@ -18,7 +18,7 @@ import {validGarage,type Vehicle} from './garage.ts'
 import {validOrchard,treeHour,type Orchard} from './orchard.ts'
 import {validMeadow,type Meadow} from './meadow.ts'
 import {validFreePlots,type FreePlot} from './free-farm-save.js'
-import {validDecor,type Decor} from './village-decor.ts'
+import {validDecor,type Decor} from './village-decor.ts';import {validBuild} from './build/save.js'
 import {validFurniture,type RoomPiece} from './furniture.ts'
 import {validFurnitureRooms} from './furniture-stock.js'
 import {validRoomFinishes,type RoomFinishes} from './room-finish-save.js'
@@ -37,7 +37,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
+ defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 // Tools, quests and shops share the same settlement even after another tab saves.
@@ -51,7 +51,7 @@ export function settlement(data:string|null):Settlement{
  if(!data)return s
  try{
   // The single-device save includes both gardens. They never enter an online home.
-  const {localYards,localFires,...home}=JSON.parse(data)
+  const {localYards,localFires,localBuilds,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight
@@ -69,7 +69,7 @@ export function settlement(data:string|null):Settlement{
   if(!validOrchard(v.orchard))delete v.orchard
   if(!validMeadow(v.meadow))delete v.meadow
   if(!validFreePlots(v.freePlots))delete v.freePlots
-  if(!validDecor(v.decor))delete v.decor
+  if(!validDecor(v.decor))delete v.decor;if(!validBuild(v.build))delete v.build
   if(!validFurniture(v.furniture))delete v.furniture
   if(!validFurnitureRooms(v.furnitureRooms,v.furniture??[]))delete v.furnitureRooms
   if(!validRoomFinishes(v.roomFinishes))delete v.roomFinishes

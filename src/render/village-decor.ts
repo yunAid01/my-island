@@ -3,20 +3,31 @@ import {ground} from '../world/journey.ts'
 import {blocksDecor,buyDecor,canDecorate,changeDecor,decorShop,freeGround,isBarrel,validDecor,type Decor} from '../world/village-decor.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Placement} from '../world/yard.ts'
+import {toSaved,toWorld} from '../world/homestead/isle-frame.ts'
+import {worldReach} from '../world/home-bounds.js'
 import {villageMenu} from './village-menu.ts'
 import {villageView,type Draft} from './village-view.ts'
 
 type Options={
  home:T.Scene,stock:()=>Settlement,player:()=>{x:number,z:number},people:()=>readonly {x:number,z:number}[],
- reset:()=>void,save:()=>boolean,locked:()=>boolean
+ reset:()=>void,save:()=>boolean,taken:(x:number,z:number)=>boolean,locked:()=>boolean
 }
 const empty:Decor=[]
+const dry=(x:number,z:number)=>{const p=toWorld(x,z);return freeGround(p.x,p.z)}
+// The workbench points in world metres; saves count in their island's frame.
+const placed=(x:number,z:number,turn:number):Placement|undefined=>{const p=toSaved(x,z);return p&&[p.x,p.z,turn]}
+const atSea='길과 건물을 피해 평평한 땅을 골라 줘.'
 export function villageDecor(ctx:Options){
  const menu=villageMenu(run),view=villageView(ctx.home)
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),focus=new T.Vector3()
  const mine=()=>ctx.stock().decor??empty
  let peer:Decor=empty,live:Decor=empty,barrels:Decor=empty,observed:Decor|undefined,cached:Decor|undefined,visible:Decor=empty
  let selected=-1,x=0,z=0,turn=0,draft:Draft|undefined
+ // Walls and fences set down freely on a home island take up their ground too.
+ function refusal(at:Placement){
+  const p=toWorld(at[0],at[1])
+  return canDecorate(ctx.stock(),selected,at,peer,ctx.people())||([[0,0],[-.7,-.7],[-.7,.7],[.7,-.7],[.7,.7]].some(([u,v])=>ctx.taken(p.x+u!,p.z+v!))?'섬에 세운 것과 겹쳐. 조금 옮겨 봐.':'')
+ }
  function packet(){
   const items=mine()
   if(items!==cached){
@@ -32,20 +43,20 @@ export function villageDecor(ctx:Options){
   observed=next
   if(previous&&next.length===previous.length&&next.every((item,i)=>item.every((v,k)=>previous[i]?.[k]===v)))return
   // Ignore out-of-bounds positions, even from friends on older builds.
-  live=next.filter(item=>item.length===4&&!isBarrel(item[0])&&freeGround(item[1],item[2]))
+  live=next.filter(item=>item.length===4&&!isBarrel(item[0])&&dry(item[1],item[2]))
   join()
  }
  function join(){peer=[...live,...barrels];if(menu.open())update()}
- function share(others:Decor){barrels=others.filter(item=>item.length===4&&freeGround(item[1],item[2]));join()}
+ function share(others:Decor){barrels=others.filter(item=>item.length===4&&dry(item[1],item[2]));join()}
  function near(){
   const p=ctx.player(),a=Math.round(p.x),b=Math.round(p.z)
   x=a;z=b
   if(selected<0)return
-  const people=ctx.people()
   for(let r=1;r<=15;r++){
    for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
     if(Math.max(Math.abs(i),Math.abs(j))!==r)continue
-    if(!canDecorate(ctx.stock(),selected,[a+i,b+j,turn],peer,people)){
+    const at=placed(a+i,b+j,turn)
+    if(at&&!refusal(at)){
      x=a+i;z=b+j;return
     }
    }
@@ -54,25 +65,24 @@ export function villageDecor(ctx:Options){
  function choose(i:number){
   const slot=mine()[i]
   selected=slot?i:-1
-  if(slot?.length===4){[,x,z,turn]=slot}
+  if(slot?.length===4){turn=slot[3];({x,z}=toWorld(slot[1],slot[2]))}
   else{turn=0;near()}
  }
  function update(message=''){
-  const at:Placement=[x,z,turn]
-  const error=selected<0?'':canDecorate(ctx.stock(),selected,at,peer,ctx.people())
-  draft=selected<0?undefined:{i:selected,at,valid:!error}
+  const at=placed(x,z,turn),error=selected<0?'':at?refusal(at):atSea
+  draft=selected<0?undefined:{i:selected,at:[x,z,turn],valid:!error}
   focus.set(x,ground('home',0,x,z)??0,z)
   menu.update({selected,x,z,turn,error,message,miles:ctx.stock().miles,shop:decorShop,
    items:mine().map(slot=>({kind:slot[0],name:decorShop.find(r=>r.kind===slot[0])!.name,
-    location:slot.length===1?'가방':slot[1]+', '+slot[2]}))})
+    location:slot.length===1?'가방':Object.values(toWorld(slot[1],slot[2])).join(', ')}))})
  }
  function run(action:string,i=-1){
   if(action==='close'){menu.hide();ctx.reset();return}
   if(action==='buy'||action==='place'||action==='return'){
    const barrel=action==='return'&&isBarrel(mine()[selected]?.[0]??'bench')
    if(ctx.locked())return update('저장 상태를 먼저 확인해 줘.')
-   const error=action==='buy'?buyDecor(ctx.stock(),i):
-    changeDecor(ctx.stock(),selected,action==='return'?'bag':[x,z,turn],peer,ctx.people())
+   const at=action==='return'?'bag':placed(x,z,turn)
+   const error=action==='buy'?buyDecor(ctx.stock(),i):!at?atSea:at!=='bag'&&refusal(at)||changeDecor(ctx.stock(),selected,at,peer,ctx.people())
    if(error)return update(error)
    if(action==='buy')choose(mine().length-1)
    if(action==='return'){selected=-1;near()}
@@ -82,8 +92,8 @@ export function villageDecor(ctx:Options){
   if(action==='choose')choose(i)
   if(action==='near')near()
   if(action==='rotate')turn=(turn+1)%4
-  x=Math.max(-150,Math.min(150,x+Number(action==='right')-Number(action==='left')))
-  z=Math.max(-150,Math.min(150,z+Number(action==='down')-Number(action==='up')))
+  x=Math.max(-worldReach,Math.min(worldReach,x+Number(action==='right')-Number(action==='left')))
+  z=Math.max(-worldReach,Math.min(worldReach,z+Number(action==='down')-Number(action==='up')))
   update()
  }
  // The florist opens the same workbench at the shelf of flowers.

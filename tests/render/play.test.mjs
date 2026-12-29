@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {playground} from '../../src/render/playground.ts'
 import {playNames} from '../../src/world/play.ts'
+import {hammerPart} from '../../src/render/hammer-play/part.ts'
+await hammerPart
 test('each toy uses finite transforms, then clears without adding scene nodes',()=>{
  const root=new T.Group(),body=new T.Group()
  const pair=()=>[new T.Group(),new T.Group()]
  const play=playground(root,body,pair(),pair(),false)
+ play('hammer',0,0,0)
  const props=root.children[0],count=props.children.length
  for(const game of Object.keys(playNames)){
   play(game,.51,.39,0)
@@ -43,8 +46,9 @@ test('toy hammer has a distinct overhead wind-up and follow through, with a larg
  const root=new T.Group(),body=new T.Group(),arms=[new T.Group(),new T.Group()],legs=[new T.Group(),new T.Group()]
  root.add(body);body.add(...arms,...legs)
  const play=playground(root,body,arms,legs,false)
+ play('hammer',1,.30,0)
  const mallet=root.getObjectByName('toy-hammer-mallet'),stars=root.getObjectByName('toy-hammer-dizzy-stars')
- play('hammer',1,.30,0);const raised=arms[1].rotation.x
+ const raised=arms[1].rotation.x
  play('hammer',1,.55,0);assert.ok(arms[1].rotation.x-raised>1.4);assert.ok(mallet.rotation.x>1.5)
  body.rotation.set(0,0,0);body.position.set(0,0,0)
  play('',1,.625,1)

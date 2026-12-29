@@ -5,9 +5,9 @@ import {height} from '../../world/terrain.ts'
 import {span,rise} from '../../world/harbor.ts'
 import {coastDescent,hillPier} from '../../world/homestead/hill-park.ts'
 export const coastBed=(x:number,z:number)=>height('home',x/span,z/span,0)*rise
-type Rock={x:number,y:number,z:number,w:number,h:number,d:number,yaw:number,moss:boolean}
+export type Rock={x:number,y:number,z:number,w:number,h:number,d:number,yaw:number,moss:boolean}
 const stone=[0x9d9689,0xa49e8f,0x978f81,0xafa799],moss=new Color(0x708253)
-const rock=(k:Joiner,s:Rock,i:number)=>{
+export const rock=(k:Joiner,s:Rock,i:number)=>{
  const g=shoreRockGeometry(i+143,s.w,s.h,s.d),pos=g.getAttribute('position'),norm=g.getAttribute('normal'),rgb:number[]=[]
  const p=new Vector3(),col=new Color(),base=new Color(stone[i%stone.length]!)
  for(let j=0;j<pos.count;j++){

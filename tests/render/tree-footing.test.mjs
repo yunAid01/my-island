@@ -49,7 +49,7 @@ test('all apple trunks meet the triangulated cliff in both station layouts',()=>
 test('groves, meadows, four home islands and village apples stay planted',()=>{
  const home=new T.Scene(),apples=[]
  home.scale.set(span,rise,span)
- assert.equal(checkInstances(woodland(home)),47*2) // nearby and distant silhouettes
+ assert.equal(checkInstances(woodland(home)),88*2) // nearby and distant silhouettes
  village(home,apples)
  home.updateMatrixWorld(true)
  assert.equal(apples.length,10)

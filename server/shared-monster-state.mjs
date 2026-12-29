@@ -1,3 +1,4 @@
+import {worldReach} from '../src/world/home-bounds.js'
 import {createHmac} from 'node:crypto'
 import {canStrike,isWeapon} from '../src/world/equipment.ts'
 import {fieldPower} from '../src/world/workbench.ts'
@@ -34,7 +35,7 @@ function positionOK(p,m,now,role,world){
  // not the attack packet, realtime peer broadcast or raw profile spot.
  return p&&p.role===role&&p.world===world&&p.region===m.region&&p.seed===m.seed&&p.mode==='field'&&
   isWeapon(p.tool)&&safe(p.at)&&p.at<=now&&now-p.at<=fresh&&
-  [p.x,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)&&
+  [p.x,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)&&
   Number.isFinite(walkingGround(m.region,m.seed,p.x,p.z))&&canStrike(p.tool,Math.max(0,Math.hypot(m.x-p.x,m.z-p.z)-m.reach))
 }
 function reward(secret,state,m,e,role,at){

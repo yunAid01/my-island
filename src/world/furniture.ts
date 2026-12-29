@@ -1,3 +1,4 @@
+import {placeStep,turnStep} from './furniture-stock.js'
 import type {HousePlan} from './house-plan.ts'
 import type {Settlement} from './settlement.ts'
 import {extraFurniture} from './appliances.ts'
@@ -44,9 +45,24 @@ export function buyFurniture(home:Settlement,index:number,epochMs=Date.now(),cha
  home.furniture=[...home.furniture??[],index]
  return ''
 }
-function touches(p:RoomPiece,x:number,z:number,dx:number,dz:number){
- const {w,d}=furnishings[p.index]!
- return Math.abs(p.x-x)<dx+(p.turn%2?d:w)/2&&Math.abs(p.z-z)<dz+(p.turn%2?w:d)/2
+type Box={x:number,z:number,w:number,d:number,c:number,s:number}
+// Quarter turns are exact, so rooms saved before free angles fit as they did.
+function box(p:RoomPiece,gap=0):Box{
+ const {w,d}=furnishings[p.index]!,a=p.turn*Math.PI/2,q=Number.isInteger(p.turn)
+ return {x:p.x,z:p.z,w:gap+w/2,d:gap+d/2,c:q?[1,0,-1,0][p.turn]!:Math.cos(a),s:q?[0,1,0,-1][p.turn]!:Math.sin(a)}
+}
+const reach=(b:Box,nx:number,nz:number)=>b.w*Math.abs(b.c*nx-b.s*nz)+b.d*Math.abs(b.s*nx+b.c*nz)
+// Two boxes touch unless one of their four sides separates them.
+function meets(a:Box,b:Box){
+ for(const {c,s} of [a,b])for(const [nx,nz] of [[c,-s],[s,c]] as const)if(Math.abs((a.x-b.x)*nx+(a.z-b.z)*nz)>=reach(b,nx,nz)+reach(a,nx,nz))return false
+ return true
+}
+const touches=(p:RoomPiece,x:number,z:number,w:number,d:number)=>meets(box(p),{x,z,w,d,c:1,s:0})
+export const roomStep=(p:RoomPiece):RoomPiece=>({...p,x:Math.round(p.x*placeStep)/placeStep,z:Math.round(p.z*placeStep)/placeStep,turn:(Math.round(p.turn*turnStep)/turnStep%4+4)%4})
+// The nearest place inside the walls.
+export function withinRoom(plan:HousePlan,p:RoomPiece){
+ const b=box(p),hold=(v:number,most:number)=>{const m=Math.floor(Math.max(0,most-.25)*placeStep)/placeStep;return Math.max(-m,Math.min(m,v))}
+ return {...p,x:hold(p.x,plan.width/2-reach(b,1,0)),z:hold(p.z,plan.depth/2-reach(b,0,1))}
 }
 export function furnitureBlocks(pieces:RoomPiece[],x:number,z:number){
  return pieces.some(p=>!isRug(p.index)&&touches(p,x,z,.43,.43))
@@ -54,8 +70,8 @@ export function furnitureBlocks(pieces:RoomPiece[],x:number,z:number){
 export function nearestPiece(pieces:RoomPiece[],x:number,z:number,reach=1.19){
  let nearest:RoomPiece|undefined
  for(const p of pieces){
-  const {w,d}=furnishings[p.index]!
-  const distance=Math.hypot(Math.max(0,Math.abs(x-p.x)-(p.turn%2?d:w)/2),Math.max(0,Math.abs(z-p.z)-(p.turn%2?w:d)/2))+(isRug(p.index)?.81:0)
+  const b=box(p),u=x-p.x,v=z-p.z
+  const distance=Math.hypot(Math.max(0,Math.abs(u*b.c-v*b.s)-b.w),Math.max(0,Math.abs(u*b.s+v*b.c)-b.d))+(isRug(p.index)?.81:0)
   if(distance<reach){nearest=p;reach=distance}
  }
  return nearest
@@ -99,16 +115,16 @@ function connected(plan:HousePlan,pieces:RoomPiece[],player?:Point){
  return reached&&!need.size&&!objects.size
 }
 export function canPlace(plan:HousePlan,pieces:RoomPiece[],p:RoomPiece,player?:Point){
- if(!p||!item(p.index)||!Number.isInteger(p.turn)||p.turn<0||p.turn>3||
-  !Number.isInteger(p.x*2)||!Number.isInteger(p.z*2)||typeof p.x!=='number'||typeof p.z!=='number')return false
- const {w,d}=furnishings[p.index]!,dx=(p.turn%2?d:w)/2,dz=(p.turn%2?w:d)/2
+ if(!p||!item(p.index)||typeof p.turn!=='number'||!Number.isInteger(p.turn*turnStep)||p.turn<0||p.turn>=4||
+  !Number.isInteger(p.x*placeStep)||!Number.isInteger(p.z*placeStep)||typeof p.x!=='number'||typeof p.z!=='number')return false
+ const mine=box(p),dx=reach(mine,1,0),dz=reach(mine,0,1),grown=box(p,.06)
  if(Math.abs(p.x)+dx>plan.width/2-.24||Math.abs(p.z)+dz>plan.depth/2-.24||
    touches(p,0,plan.entry,1.3,.82)||player&&touches(p,player.x,player.z,.55,.55))return false
  for(const fixed of plan.pieces){
   if(fixed&&touches(p,fixed.x,fixed.z,fixed.w/2+.08,fixed.d/2+.08))return false
  }
  if(!plan.room&&touches(p,plan.dresser.x,plan.dresser.z+1.39,1.55,.66))return false
- if(pieces.some(other=>(other.x===p.x&&other.z===p.z&&other.index===p.index)||!isRug(p.index)&&!isRug(other.index)&&touches(other,p.x,p.z,dx+.06,dz+.06)))return false
+ if(pieces.some(other=>(other.x===p.x&&other.z===p.z&&other.index===p.index)||!isRug(p.index)&&!isRug(other.index)&&meets(box(other),grown)))return false
  return connected(plan,[...pieces,p],player)
 }
 export function firstSpace(plan:HousePlan,pieces:RoomPiece[],index:number,player?:Point){

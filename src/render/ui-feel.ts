@@ -30,8 +30,8 @@ export function neighbour(from:Box,others:readonly Box[],dx:number,dz:number){
 
 const mitten='<path d="M12.5 4.5Q15.5 2.3 17.6 5.3L23 15.5Q26 12.8 28.2 15.6Q31.2 13.6 33 16.8Q36.2 15.8 37.2 19.4Q39.3 27.5 35.6 33L25.8 37.7Q19.6 37 16.6 31.7L9.8 25Q8.4 21.6 11.8 20.9L17 23.2L10.9 9.2Q9.9 6.2 12.5 4.5Z" fill="#fffdf4"/><path d="M35.8 32.4L38.6 37.8L28 43.4L25.4 37.6Z" fill="#e8674f"/><path d="M23 15.5L25.4 20.4M28.2 15.6L30 19.6M33 16.8L34.2 20" fill="none"/>'
 const svg=(size:number)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 46 46" stroke="#5a3f30" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+mitten+'</svg>'
-const groups='#hudTray,#graphicsPanel .choices,#playMenu nav,#playMenu section,#studio .toolTiles,#travelMenus .travel-links,#fishBook nav,#fishBook .fishGrid,#fishBook .pocketGrid,#fishBook .pocketLinks,#highStreet .photoShelf,#villageEditor .vStrip,#yardEditor .yardTray'
-const compact=':is(#game .islandDock button,#game #hudTray button.stamp,#fishBook .pocketGrid button,#fishBook .pocketLinks button,#toolBelt .toolSlots button,#highStreet .photoShelf button,#villageEditor .vStrip button,#yardEditor .yardTray button)'
+const groups='#hudTray,#graphicsPanel .choices,#playMenu nav,#playMenu section,#studio .toolTiles,#travelMenus .travel-links,#fishBook nav,#fishBook .fishGrid,#fishBook .pocketGrid,#fishBook .pocketLinks,#highStreet .photoShelf,#villageEditor .vStrip,#isleBuild .bStrip'
+const compact=':is(#game .islandDock button,#game #hudTray button.stamp,#fishBook .pocketGrid button,#fishBook .pocketLinks button,#toolBelt .toolSlots button,#highStreet .photoShelf button,#villageEditor .vStrip button,#isleBuild .bStrip button)'
 const css=`
 @media(hover:hover) and (pointer:fine){
  :is(button,summary,select,a[href],label):not(:disabled){cursor:url('data:image/svg+xml,${encodeURIComponent(svg(38))}') 11 4,pointer}

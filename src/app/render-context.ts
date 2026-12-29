@@ -3,6 +3,7 @@ import * as T from 'three'
 import {sceneryPass} from '../render/scenery-pass.ts'
 import {daylight} from '../render/daylight.ts'
 import {shadowBeat} from '../render/shadow-beat.ts'
+import {crowdBatch} from '../render/crowd-batch/index.ts'
 import {drawSavings} from '../render/draw-savings.ts'
 
 // Renderer, primary camera, lighting and shadow-aware scenery are composed here only.
@@ -28,11 +29,11 @@ export function createRenderContext(canvas:HTMLElement,pixelRatio:number,width:n
   light.sun.shadow.updateMatrices(light.sun)
   return light.sun.shadow.getFrustum()
  })
- const beat=shadowBeat(),sight=walkerWindow()
+ const beat=shadowBeat(),sight=walkerWindow(),crowd=crowdBatch(renderer,scene)
  function drawWorld(view:T.Camera){
   if(beat(performance.now(),light.sun.target.position))light.sun.shadow.needsUpdate=true
   sight.begin(view)
-  try{packScenery(view,()=>renderer.render(scene,view))}finally{sight.end()}
+  try{packScenery(view,()=>crowd(view,renderer.shadowMap.enabled?light.sun.shadow.getFrustum():undefined,()=>renderer.render(scene,view)))}finally{sight.end()}
  }
  const light=daylight(scene,width<700?1024:2048)
  light.sun.shadow.autoUpdate=false

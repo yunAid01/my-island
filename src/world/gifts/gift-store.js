@@ -1,3 +1,4 @@
+import {placeReach} from '../home-bounds.js'
 // Gifts waiting in the village's barrels, shared by the server and by local play.
 // Every giver and every taker counts upwards, so a message that is sent twice, or
 // an answer that never arrives, can neither copy a gift nor lose one.
@@ -17,7 +18,7 @@ export function readBarrel(id){
  const at=typeof id==='string'?id.indexOf('-'):-1,owner=Number(id?.slice?.(0,at)),kind=id?.slice?.(at+1)
  return at===1&&seat(owner)&&barrelKinds.includes(kind)?{owner,kind}:null
 }
-const spot=v=>row(v,3,Number.isInteger)&&Math.abs(v[0])<=150&&Math.abs(v[1])<=150&&count(v[2],3)
+const spot=v=>row(v,3,Number.isInteger)&&Math.abs(v[0])<=placeReach&&Math.abs(v[1])<=placeReach&&count(v[2],3)
 const spots=v=>plain(v)&&Object.entries(v).every(([id,at])=>readBarrel(id)&&spot(at))
 const parcel=v=>fields(v,['barrel','good','n','from','seq','time'])||fields(v,['barrel','good','n','from','seq','time','to','turn'])
 function validParcel(v){

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {sceneryBatch} from './scenery-pass.ts'
+import {nearLongLane} from '../world/homestead/long-shore.ts'
 import {concertSite,districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
 import {gardenLane,homeLots,nearGardenLane} from '../world/community.ts'
@@ -45,9 +46,9 @@ function network(){
  const pier=harbor('home',0)
  const spine=[...south.slice(0,77),...soften([south[77]!,...harbour.slice(1,-1),[pier.x,pier.start+.2]],1.6)]
  const walks:Walk[]=[
-  {line:spine,half:(_,z)=>spineWidth(z)},
+  {line:spine,half:(_,z)=>spineWidth(z),most:1.62},
   {line:[[0,.3],[0,plazaTree.z]],half:1.49},
-  ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z)})),
+  ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z),most:1.08})),
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
  ]
@@ -142,7 +143,8 @@ export function gardenWalk(scene:T.Scene){
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
   [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||x<4&&z>pierHead-.2
  for(const k of kerbs(paved.loops,.59)){
-  if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
+  // The friends' lane runs into the road down the east arm.
+  if(k.x>80&&nearLongLane(k.x,k.z)||doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
   // A paving triangle can straddle a bank. Bed its kerb in the local soil.
   const bed=Math.min(level(k.x,k.z)-.013,homeHeight(k.x/span,k.z/span)*rise+.065)
   curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,bed)
