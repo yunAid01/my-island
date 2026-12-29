@@ -1,5 +1,6 @@
 import type {Pose} from './pair.ts'
 import {isWeapon} from './equipment.ts'
+import type {WalkForecast} from './social/walk-forecast.ts'
 // Only continuously interpolated values are quantized in the *comparison*,
 // not the actual position packets. Preserve start/end of actions immediately.
 const q=(n:number,unit:number)=>Math.round(n/unit)
@@ -26,6 +27,9 @@ const onFastRoute=(p:Pose)=>p.zone==='room'||p.zone==='travel'||!!p.vehicle||!!p
 // 'four' is the public room of the four worlds, where up to five people share
 // one free monthly allowance: full rate near a friend, map pins otherwise.
 export type Budget=boolean|'four'
+export const onFoot=(p:Pose)=>!onFastRoute(p)&&!p.jump&&!p.game
+// Everything but the place, which friends' phones carry on by themselves.
+const standing=(p:Pose,revision:number)=>poseFingerprint({...p,x:0,y:0,z:0,yaw:0},revision)
 export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pilot:Budget){
  if(pilot===true)return {peers:peers.length>0,together:seesPeer(p,peers)}
  const publicPeers=secondary?peers.filter(o=>o.role!==(p.role^1)):peers
@@ -35,6 +39,12 @@ export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pi
   (onFastRoute(p)||onFastRoute(o)||Math.hypot(p.x-o.x,p.z-o.z)<=72)||
   p.zone==='travel'&&!!o.trip&&o.trip.id===p.trip?.id)
  return {peers:publicPeers.length>0,together}
+}
+// A turn right beside a friend is told quickly, one across the square is not,
+// and a full crowd shares the monthly allowance between them.
+export function turningPace(p:Pose,peers:readonly Pose[]){
+ const here=place(p),beside=peers.filter(o=>place(o)===here&&Math.hypot(p.x-o.x,p.z-o.z)<=14).length
+ return beside?beside>2?700:500:1000
 }
 export const apartInterval=3000
 // Peers forget a silent friend after 8.5 seconds, so 4 seconds may lose one packet.
@@ -50,11 +60,20 @@ export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:
 }
 // Avoid the full pose serialization before the earliest possible deadline.
 export function budgetedPose(p:Pose,revision:number,last:string,lastAction:string,elapsed:number,
- starting:boolean,secondary:boolean,pilot:Budget,peers:()=>readonly Pose[]){
+ starting:boolean,secondary:boolean,pilot:Budget,peers:()=>readonly Pose[],walk?:WalkForecast,now=0,told?:Pose){
  const action=poseActionKey(p)
  if(last&&!starting){
   if(action!==lastAction){if(elapsed<90)return}
   else{
+   if(walk&&told&&pilot==='four'&&onFoot(p)){
+    if(elapsed<250)return
+    const others=peers()
+    if(motionInterest(p,others,secondary,pilot).together){
+     const due=walk.due(p,now,turningPace(p,others))
+     if(!due&&(elapsed<500||elapsed<4500&&standing(p,revision)===standing(told,revision)))return
+     return {value:poseFingerprint(p,revision),action}
+    }
+   }
    if(elapsed<500)return
    const interest=motionInterest(p,peers(),secondary,pilot)
    const interval=(same:boolean)=>poseInterval(same,interest.peers,secondary,pilot,interest.together)

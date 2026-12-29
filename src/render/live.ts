@@ -1,4 +1,4 @@
-import {budgetedPose,legacyPose,poseStartsAction} from '../world/pose-budget.ts'
+import {budgetedPose,legacyPose,onFoot,poseStartsAction} from '../world/pose-budget.ts';import {walkForecast} from '../world/social/walk-forecast.ts'
 import {historyLimit,readChat,type Chat} from '../world/chat.ts'
 import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmHintLane} from './social/farm-hint-lane.ts'
 import {isRole,publicPose,readPose,type Pose} from '../world/pair.ts';import {hairMail} from '../world/hair-mail.ts'
@@ -41,7 +41,8 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let auth=world?.realtimeToken??''
  let session='',serial=0
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
- let latest:Pose|null=null,last='',lastAction='',sent=0,pong=0
+ const walk=pilot==='four'?walkForecast():undefined
+ let latest:Pose|null=null,told:Pose|undefined,last='',lastAction='',sent=0,pong=0
  const fieldHints=farmHintLane(role,farm)
  function current(i:number){
   const slot=peers.get(i)
@@ -134,14 +135,14 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  function broadcastPose(now:number,starting=false){
   const version=revision()
   if(!ready||!latest||version===null||(typeof document!=='undefined'&&document.hidden))return
-  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,pilot,()=>roles.flatMap(i=>current(i)?.pose??[]))
+  const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,pilot,()=>roles.flatMap(i=>current(i)?.pose??[]),walk,now,told)
    :legacyPose(latest,version,last,now-sent,starting,!!world,()=>roles.some(current))
   if(!next)return
-  last=next.value;lastAction=next.action;sent=now;const letter=mail.letter(latest)
+  last=next.value;lastAction=next.action;sent=now;told=latest;const letter=mail.letter(latest)
   if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}})
   const scenery=house?.letter(!!current(role^1))
   if(scenery)send('broadcast',{type:'broadcast',event:'house',payload:{role,session,scenery}})
-  send('broadcast',{type:'broadcast',event:'pose',payload:{...mail.bare(latest),session,revision:version,serial:++serial}})
+  send('broadcast',{type:'broadcast',event:'pose',payload:{...mail.bare(latest),...walk?.tell(latest,now,onFoot(latest)),session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{
   if(!ready)return
@@ -176,7 +177,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   update:(p:Pose,whole:Pose=p)=>{
    // A slow software frame can span a whole action between two timer ticks.
    const start=poseStartsAction(p,latest,privateRoom)
-   latest=p;house?.hold(whole)
+   latest=p;walk?.see(p,Date.now());house?.hold(whole)
    if(start)broadcastPose(Date.now(),true)
   },
   farmHints:()=>fieldHints.list(current),
