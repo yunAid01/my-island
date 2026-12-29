@@ -1,3 +1,4 @@
+import {mileageShopApron} from './mileage-shop.ts'
 import type {Settlement} from './settlement.ts'
 import {districtLane,exchangeSite,petSite,mineSite,mineShopSite} from './harbor-district.ts'
 import {squareBlocked,squareReserved} from './farming/produce-market.ts'
@@ -19,7 +20,7 @@ import {tailorReserved} from './tailor-shop.ts'
 import {bottaReserved} from './residents/botta/botta-village.ts'
 import {officeBlocked,officeReserved} from './build/office.ts'
 
-// The exchange faces the Sunset road. The mine and tool shop stand below the falls.
+// The exchange stands behind the plaza. The mine and tool shop stand below the falls.
 // w and d are half sizes of the solid footprint; everyone enters from the south.
 export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'|'garden'|'insectarium'
 export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
@@ -51,7 +52,7 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||mileageShopApron(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
 // The straits round the four homes run where there used to be land.
 const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){

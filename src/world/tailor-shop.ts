@@ -1,4 +1,4 @@
-export const tailorCenter={x:-4.6,z:23.6}
+export const tailorCenter={x:-6.2,z:29.95}
 export const tailorSpot={x:tailorCenter.x,z:tailorCenter.z+3}
 
 export function tailorBlocked(x:number,z:number){

@@ -1,4 +1,4 @@
-export const barbecueCenter={x:7,z:28}
+export const barbecueCenter={x:9.4,z:12.2}
 export const barbecueSpot={x:barbecueCenter.x,z:barbecueCenter.z+2.4}
 export function barbecueBlocked(x:number,z:number){
  return Math.abs(x-barbecueCenter.x)<2.34&&Math.abs(z-barbecueCenter.z)<1.56
