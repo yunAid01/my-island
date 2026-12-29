@@ -3,6 +3,7 @@ import {shape} from '../../toys.ts'
 import type {Shell} from './surface.ts'
 
 type Line=readonly (readonly [number,number])[]
+type Drawn=readonly Line[]
 // The mark traced from the supplied product art, in thousandths of its width.
 const outlines=[
  [[-499,206],[325,237],[280,142],[236,140],[62,-227],[27,-250],[-7,-244],[-36,-198],[136,131],[-413,117]],
@@ -11,11 +12,12 @@ const outlines=[
  [[303,163],[389,245],[501,248],[303,-227],[268,-250],[228,-238],[207,-204],[360,140],[308,137]]
 ] as const
 // Slice the flat outline into narrow columns so that it bends with the chest.
-export function sliced(outlines:readonly Line[]){
+export function sliced(shapes:readonly Drawn[]){
  const flat:number[]=[]
- for(const line of outlines){
-  const points=line.map(([x,y])=>new T.Vector2(x/1000,y/1000))
-  for(const face of T.ShapeUtils.triangulateShape(points,[])){
+ for(const drawn of shapes){
+  // The outline first, then its holes.
+  const lines=drawn.map(line=>line.map(([x,y])=>new T.Vector2(x/1000,y/1000))),points=lines.flat()
+  for(const face of T.ShapeUtils.triangulateShape(lines[0]!,lines.slice(1))){
    const [a,b,c]=face.map(i=>points[i]!) as [T.Vector2,T.Vector2,T.Vector2],turn=b.clone().sub(a).cross(c.clone().sub(a))
    flat.push(...(turn>0?[a,b,c]:[a,c,b]).flatMap(q=>[q.x,q.y]))
   }
@@ -36,7 +38,7 @@ export function sliced(outlines:readonly Line[]){
  return faces
 }
 // Printed a hair above the cloth: a wearer's left chest, or a pet's front and back.
-export const t1Mark=(p:T.Object3D,s:Pick<Shell,'at'>,color:number,x:number,y:number,width:number,lift=.007)=>print(p,s,sliced(outlines),color,x,y,width,lift)
+export const t1Mark=(p:T.Object3D,s:Pick<Shell,'at'>,color:number,x:number,y:number,width:number,lift=.007)=>print(p,s,sliced(outlines.map(line=>[line])),color,x,y,width,lift)
 export function print(p:T.Object3D,s:Pick<Shell,'at'>,faces:number[][],color:number,x:number,y:number,width:number,lift=.007){
  const pos:number[]=[],spot=(u:number,v:number)=>{
   let a=x-width/2<0?-Math.PI/2:0,b=Math.PI/2

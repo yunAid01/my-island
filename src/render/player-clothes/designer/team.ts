@@ -2,8 +2,8 @@ import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 import type {Team,TeamPattern} from '../../../world/lck-clothes.ts'
 import {cord,lid,panel,plain,type Shell,type Spot} from './surface.ts'
-import {print} from './t1-mark.ts'
-import {lettering} from './team-letters.ts'
+import {print,sliced} from './t1-mark.ts'
+import {teamMarks} from './team-marks.ts'
 
 // Patterns of the team kits, drafted on the shell of the shared shirt.
 const turn=Math.PI/180,{lerp}=T.MathUtils,round=2*Math.PI
@@ -44,6 +44,9 @@ const patterns:Record<TeamPattern,(p:T.Group,s:Shell,o:DesignerOutfit)=>void>={
  }}),
  pinstripe:(p,s,o)=>sides.forEach(k=>[30,46,62,78,94].forEach(a=>face(p,s,o.trim,k,u=>[a,lerp(.33,.56+.0012*a,u)],u=>[a+3.4,lerp(.33,.56+.0012*a,u)],8,1,.006)))
 }
+// Worn on the left chest like the T1 mark; tall marks are drawn narrower.
+const marks:Record<string,readonly [width:number,y:number]>={GEN:[.21,.655],HLE:[.25,.665],DK:[.235,.665],KT:[.22,.655],NS:[.185,.655],BFX:[.205,.655],DNS:[.115,.672],KRX:[.18,.655],BRO:[.195,.655]}
+const points=(flat:readonly number[])=>Array.from({length:flat.length/2},(_,i)=>[flat[2*i]!,flat[2*i+1]!] as const)
 export function teamShirt(p:T.Group,s:Shell,o:DesignerOutfit,team:Team){
  plain(p,s,o.color,16)
  for(const k of sides){
@@ -51,5 +54,6 @@ export function teamShirt(p:T.Group,s:Shell,o:DesignerOutfit,team:Team){
   cord(p,s,o.trim,.0085,[[26,.895],[44,.80],[66,.70]].map(([a,y])=>[a!*k*turn,y!] as Spot))
  }
  lid(p,s,o.color);patterns[team.pattern](p,s,o)
- print(p,s,lettering(team.letters),team.ink,0,.655,team.letters.length>2?.33:.23,.008)
+ const [width,y]=marks[team.code]!
+ teamMarks[team.code]!.forEach(([color,shapes],i)=>print(p,s,sliced(shapes.map(drawn=>drawn.map(points))),color||team.ink,.17,y,width,.007+.0022*i))
 }
