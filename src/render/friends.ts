@@ -114,7 +114,7 @@ export function friend(scene:T.Scene,park:boolean){
   tasting??=snackMotion(body,head,sleeves)
   tasting.pose(snack)
  },play(...args:Parameters<typeof play>){
-  if(args[0]||args[3]>0){held.hide();fitArms(false)}
+  if(args[0]||args[3]>0||args[6]?.crush){held.hide();fitArms(false)}
   if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()
   play(...args)
  },work(action:string,t:number,crop?:Harvest){

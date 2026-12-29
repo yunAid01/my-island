@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {publicPose,readPose} from '../src/world/pair.ts'
-import {hammerHits,hammerReactions,nearestFriend} from '../src/world/toy-hammer.ts'
+import {chargeOf,hammerHits,hammerReactions,nearestFriend,whirlAge} from '../src/world/toy-hammer.ts'
 
 const pose=(role,x,fields={})=>({role,zone:'home',seed:0,x,y:0,z:1,yaw:0,wave:false,action:'',age:0,...fields})
 test('only the winning strike supplies pressure for its own target',()=>{
@@ -51,4 +51,12 @@ test('public packets validate the global target, preserve opt-out and strip priv
    assert.equal(readPose({...p,...changes},self),null)
   }
  }
+})
+test('a whirl travels as a hammer action that no page counts as a hit',()=>{
+ for(const held of [0,.2,1,1.8,60]){
+  const age=whirlAge(held),p=pose(2,0,{action:'hammer',hammerTarget:1,age})
+  assert.ok(age>1&&age<=2);assert.equal(readPose(publicPose(p),0).age,age)
+  assert.deepEqual(hammerHits([p,pose(1,1)]),[0,0,0,0])
+ }
+ assert.deepEqual([0,.18,1.8,9].map(chargeOf),[0,0,100,100])
 })

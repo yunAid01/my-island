@@ -17,6 +17,7 @@ import {outfit} from './outfit.ts'
 import {dressPlayer} from './player-clothes.ts'
 import {contactShade} from './daylight.ts'
 import {peerMotion} from '../world/social/peer-motion.ts'
+import {peerSwing,type HammerAct} from '../world/toy-hammer.ts'
 
 // The existing vehicle and pet rigs have two local seats. Chat and position packets
 // always use the global seat number, including when a visitor is the local player.
@@ -34,13 +35,13 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
   const wardrobe=new Map<Region,T.Group>()
   root.visible=false
   let last:Pose|undefined,stamp=0
-  const motion=peerMotion(1)
+  const motion=peerMotion(1),swingOf=peerSwing()
   function hide(){
    root.visible=false
    last=undefined
    ride(undefined,0,0)
   }
-  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number,away?:number,pressure?:number){
+  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number,away?:number,act?:HammerAct){
    if(!p||!samePlace(p,zone,seed)){hide();return}
    if(!root.visible||last?.zone!==zone){
     if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
@@ -62,7 +63,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
    if(isWeapon(move))actor.strike(move,age)
-   actor.play(isPlay(move)&&!(move==='hammer'&&age>1)?move:'',world,age,hit,undefined,away,pressure)
+   const swing=move==='hammer'?swingOf(p,t):age
+   actor.play(isPlay(move)&&swing!==undefined?move:'',world,swing??0,hit,undefined,away,act)
    ride(p.vehicle,t,step)
    if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
    if(zone==='home'&&!p.vehicle){
@@ -81,8 +83,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number)
  return {
   ordered,
   hide(){for(const a of actors)a.hide()},
-  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],pressure:readonly number[]=[]){
-   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0,away[a.slot],pressure[a.slot])
+  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],acts:readonly HammerAct[]=[]){
+   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0,away[a.slot],acts[a.slot])
   }
  }
 }
