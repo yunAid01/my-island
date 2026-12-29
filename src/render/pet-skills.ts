@@ -244,7 +244,7 @@ export function petSkills(team:Team,active:()=>Seat,staying:(root:T.Group)=>bool
   if(!current)return
   current.fx.hide()
   const root=current.actor.root
-  root.matrixAutoUpdate=true
+  root.matrixAutoUpdate=true;delete root.userData.performing
   root.updateMatrix()
   current=undefined
   clock.cancel()
@@ -289,7 +289,7 @@ export function petSkills(team:Team,active:()=>Seat,staying:(root:T.Group)=>bool
   stage.scale.copy(root.scale).multiplyScalar(near?1:Math.max(.001,show))
   stage.rotation.y=spot.side*(id==='dragon'?.94:.18)
   stage.updateMatrix()
-  root.matrixAutoUpdate=false
+  root.matrixAutoUpdate=false;root.userData.performing=true
   root.matrix.copy(stage.matrix)
   root.matrixWorldNeedsUpdate=true
   // The trail already advanced the rig's gait and cooldowns this frame.
