@@ -16,7 +16,7 @@
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
 | 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
-| 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
+| 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
 | 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |
 | 항해·의상 | `src/render/voyage-vistas/`, `src/render/player-clothes/` | 섬별 조형·공용 geometry / 계절 의복·착용 |
 | 운영·데이터 | `api/`, `server/`, `web/`, `supabase/migrations/` | 공개 입장과 비공개 번들, API/인증·저장 경계는 변경 금지 |

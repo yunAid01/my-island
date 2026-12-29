@@ -64,7 +64,7 @@ export function newTown(ctx:Context){
  let beacon:ReturnType<typeof lighthouse>|undefined,park:ReturnType<typeof hillPark>|undefined
  const haven=seaHaven(ctx.home,ctx.mail),lawn=parkRest(ctx.mail.friends,()=>park?.swings??[]),train=wide.ride
  // The train and the seats over the sea both hold a traveller still.
- const ride:typeof train={...train,riding:()=>train.riding()||haven.sitting()||lawn.sitting(),nearby:(x,z,before)=>train.nearby(x,z,before)??haven.nearby(x,z,before)??lawn.nearby(x,z,before),carry(trip){train.carry(trip);haven.carry(trip);lawn.carry(trip)},frame(lens){train.frame(lens);haven.frame(lens)}}
+ const ride:typeof train={...train,riding:()=>train.riding()||haven.sitting()||lawn.sitting(),nearby:(x,z,before)=>train.nearby(x,z,before)??haven.nearby(x,z,before)??lawn.nearby(x,z,before),carry(trip){train.carry(trip);haven.carry(trip);lawn.carry(trip)},frame(lens){train.frame(lens);haven.frame(lens);lawn.frame(lens)}}
  let station:ReturnType<typeof grandStation>|undefined
  let digging:ReturnType<typeof mining>|undefined
  const indoor=prepareKeepers(keepers.map(({key,animal})=>({x:town[key].x,z:town[key].z,animal})))

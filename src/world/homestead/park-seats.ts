@@ -3,10 +3,10 @@ import {parkBenches,parkGazebo,parkSwing} from './hill-park.ts'
 
 // Every place to sit in the hill park. A friend is recognised by the spot
 // alone, so nothing new has to travel between players.
-export type ParkSeat={x:number,z:number,yaw:number,swing?:0|1}
+export type ParkSeat={x:number,z:number,yaw:number,swing?:0|1,y?:number,fire?:true}
 const turned=(x:number,z:number,yaw:number,side:number,forward:number):ParkSeat=>({
  x:x+side*Math.cos(yaw)+forward*Math.sin(yaw),z:z-side*Math.sin(yaw)+forward*Math.cos(yaw),yaw})
-export const gazeboSides=[30,150,210,330].map(d=>d*Math.PI/180)
+export const gazeboSides=[60,120,240,300].map(d=>d*Math.PI/180)
 export const gazeboBench=1.55
 export const parkSeats:readonly ParkSeat[]=[
  ...parkBenches.flatMap(([x,z,yaw])=>[-.5,.5].map(side=>turned(x,z,yaw,side,.08))),

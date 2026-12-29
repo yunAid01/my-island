@@ -8,8 +8,8 @@ test('the park bakes into few light meshes that stand on the lawn',()=>{
  const park=hillPark(home),root=home.getObjectByName('hill-park');home.updateMatrixWorld(true)
  let meshes=0,triangles=0
  root.traverse(o=>{if(o instanceof Mesh){meshes++;const g=o.geometry;triangles+=(g.index?.count??g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);for(const v of g.attributes.position.array)assert.ok(Number.isFinite(v))}})
- assert.ok(meshes<=12&&triangles<62000,meshes+'/'+triangles)
- const box=new Box3().setFromObject(root.getObjectByName('hill-park-stone'))
+ assert.ok(meshes<=14&&triangles<68000,meshes+'/'+triangles)
+ const box=new Box3().setFromObject(root.getObjectByName('hill-park-wood'))
  assert.ok(box.min.y>6.6&&box.min.y<6.9&&box.max.y<12)
  for(const s of park.swings){const p=s.getWorldPosition(new Vector3());assert.ok(p.y>9.2&&p.y<9.5)}
  park.tick(1,{x:-20,z:-112});assert.ok(root.visible)
