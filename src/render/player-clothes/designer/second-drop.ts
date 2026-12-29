@@ -12,12 +12,6 @@ const pair=(draw:(s:number)=>void)=>[-1,1].forEach(draw)
 
 const shirtRows:Rows=[[.315,.418],[.34,.432],[.50,.430],[.64,.424],[.74,.398],[.82,.345],[.88,.272],[.915,.225]]
 const shirtDepth=.775
-// A round rib neck that dips at the throat, where the chin leaves it in view.
-function crew(p:T.Object3D,s:Shell,color:number){
- const n=32,seam=(u:number)=>.852-.036*Math.cos(u*2*Math.PI)
- panel(p,s,color,u=>[u*2*Math.PI,s.high],u=>[u*2*Math.PI,seam(u)],n,3,.008)
- cord(p,s,color,.021,Array.from({length:n},(_,i)=>[i*2*Math.PI/n,seam(i/n)] as Spot),1,true)
-}
 export function jersey(p:T.Group,o:DesignerOutfit){
  const s=clothShell(shirtRows,shirtDepth),white=o.id==='kd_t1_white'
  if(white){
@@ -37,10 +31,9 @@ export function jersey(p:T.Group,o:DesignerOutfit){
  pair(k=>{
   const front=(u:number):Spot=>[k*58*turn,lerp(.70,.90,u)],back=(u:number):Spot=>[k*118*turn,lerp(.70,.90,u)]
   if(k>0)panel(p,s,o.trim,front,back,8,5,.007);else panel(p,s,o.trim,back,front,8,5,.007)
-  cord(p,s,o.trim,.0085,mirrored([[30,.83],[48,.775],[70,.69]],k))
+  cord(p,s,o.trim,.0085,mirrored([[26,.895],[44,.80],[66,.70]],k))
  })
  lid(p,s,o.color);hoop(p,s,white?o.color:0x36333a,.012,.325)
- crew(p,s,o.accent)
  t1Mark(p,s,o.trim,.185,.665,.205)
 }
 
