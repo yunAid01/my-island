@@ -2,12 +2,13 @@ import * as T from 'three'
 import {laterRoom} from '../app/later-room.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {YardBook} from './yard-book.ts'
+import {capeAt} from '../world/homestead/capes.ts'
 import {yardView} from './yard-view.ts'
 import type {isleRoom} from './build/room.ts'
 import type {Wire} from './build/share.ts'
 
 type Options={home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,people:()=>readonly {x:number,z:number}[],player:()=>{x:number,y:number,z:number},onHome:()=>boolean,
- locked:()=>boolean,reset:()=>void,save:()=>boolean,notice:(text:string)=>void}
+ locked:()=>boolean,reset:()=>void,save:()=>boolean,notice:(text:string)=>void,beds:(x:number,z:number)=>boolean}
 // The home island at the start of the game: old yard squares only. The building
 // table and everything set down freely follow once the island is on screen.
 export function yardStudio(ctx:Options){
@@ -20,6 +21,8 @@ export function yardStudio(ctx:Options){
   open:()=>!!room?.ready()?.open(),
   nearby:(x:number,z:number)=>room?.ready()?.nearby(x,z),
   blocked:(x:number,z:number)=>!!room?.ready()?.blocked(x,z),
+  // Until the free pieces have arrived nobody can tell what stands on an islet.
+  covers(x:number,z:number){const r=room?.ready();return r?r.covers(x,z):!!room&&capeAt(x,z)>=0},
   refresh:()=>room?.ready()?.refresh(),
   draw(t:number){
    view.draw(t)

@@ -12,9 +12,11 @@ import { axeReach } from '../world/island-trees.ts'
 import { marketMenus } from './market-square/market-menus.ts'
 import { atWorkReach,workStance } from '../world/work-stance.ts'
 import { harvested as harvestEvent } from './harvest-events.ts'
-import { seatNames,legacyHouseRole,guestStorage } from './island-storage.ts'
+import { seatRole,seatNames,legacyHouseRole,guestStorage } from './island-storage.ts'
 import { atHomeDoor,mainHomes } from '../world/main-homes.ts'
-import { memberWorld } from '../world/house-lots.ts'
+import { memberWorld,seatLimit } from '../world/house-lots.ts'
+import { onIslet,othersGround } from '../world/farming/home-beds.ts'
+import { savedIn } from '../world/homestead/isle-frame.ts'
 import { toolHeader,toolTiles } from './tool-menu.ts'
 import { questBook } from './quest-book.ts'
 import { craft,recipes } from '../world/workbench.ts'
@@ -69,7 +71,7 @@ export function workshop(ctx:Host){
  const draw=settlementView(ctx.home)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
- const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,ctx.profile?.commonFarm?60:ctx.profile?.personalFarm?48:undefined)
+ const drawFree=freeFarmView(ctx.home.parent??ctx.home,ctx.tilled,()=>ctx.player().position)
  let freeCell:Point|undefined,freeBefore:typeof s.freePlots,freeJob=false
  const drawOrchard=orchardView(ctx.home)
  let orchardJob:OrchardMotion|undefined
@@ -118,7 +120,7 @@ export function workshop(ctx:Host){
  const decor=villageDecor({home:ctx.home,taken:(x,z)=>yard.blocked(x,z),stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
  const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,player:()=>ctx.player().position,onHome:ctx.onHome,reset:ctx.reset,
-  locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
+  locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice,beds:common.beds})
  const {adventureLoot,specialtyWood,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,claimLoot,yardButton,spend,recordCatch,inventory}=workshopRewards(ctx,s,book,save,yard,decor)
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
@@ -200,14 +202,14 @@ export function workshop(ctx:Host){
    ctx.notice('동쪽 들판 공사 중 · 돌과 잡초를 치우고 있어.')
   })
  }
- const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)},s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
+ const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
    el('game').classList.add('working')
   }
  })
- const {freeObstacle,closeFree,digCandidate,openFree,careFreeExpansion,careFree}=free
+ const {freeObstacle,closeFree,chore,digCandidate,openFree,careFreeExpansion,careFree}=free
  function care(type:Task){
   const i=cell,{x,z}=bedSites[i]!
   panel.close()
@@ -281,7 +283,7 @@ export function workshop(ctx:Host){
   if(code==='tools'){show();return}
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
-   if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
+   if(/^freeseed[0-3]$/.test(code)){free.picked();seed=Number(code.at(-1));show(freePage);return}
    if(/^freeexpand-(north|east|south|west)$/.test(code)){careFreeExpansion(code.slice(11) as FieldDirection,freeCell);return}
    const action=({freeplant:'plant',freewater:'water',freeharvest:'harvest',freerestore:'restore'} as const)[code as 'freeplant']
    if(action)careFree(action,freeCell)
@@ -457,6 +459,7 @@ export function workshop(ctx:Host){
    const meadow=nearGrass()
    if(meadow)return meadow
   }
+  if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())
   if(!suggestion)return
   if('action' in suggestion&&suggestion.action.type==='plant'&&riceBlocked(suggestion.action.i))
@@ -470,7 +473,7 @@ export function workshop(ctx:Host){
  function nearby(){
   if(atPort())return {label:stores[ctx.region()].name,run:()=>show(4)}
   const free=ctx.freeVisible()?closeFree():undefined
-  if(free)return {label:'내 밭 돌보기',run:()=>openFree(free)}
+  if(free)return chore(free)
   if(!ctx.onHome())return awayTree(3.55)
   if(atShop())return {label:'꾸익 상점',run:()=>show(3)}
   const grove=nearGrove()

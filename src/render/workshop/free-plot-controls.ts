@@ -1,5 +1,6 @@
 import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
+import {crops,produceName,stage} from '../../world/settlement.ts'
 import type {Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
 import type {Host,WorkshopState} from './contracts.ts'
@@ -31,6 +32,16 @@ export function freePlotControls(input:ControlsInput){
   if(!spot||distance(here(spot).x,here(spot).z)>3.5||!canTill(s,ctx.region(),ctx.variant(),spot,freeObstacle))return
   return spot
  }
+ // What the bed underfoot is waiting for is one press away. Choosing seeds,
+ // widening and giving the lawn back stay on the page, also reached by shovel.
+ let sowing=false
+ function chore(p:NonNullable<ReturnType<typeof closeFree>>){
+  const n=stage(p,farmTime()),crop=seed(),use=(label:string,type:Task)=>({label,run:()=>careFree(type,p)})
+  if(n===3)return use(produceName(p.crop)+' 수확','harvest')
+  if(n===0&&s.can)return use('내 밭 물 주기','water')
+  if(n<0&&sowing&&s.seeds?.[crop])return use(crops[crop]+' 심기','plant')
+  return {label:'내 밭 돌보기',run:()=>openFree(p)}
+ }
  function openFree(spot:Point){select({x:spot.x,z:spot.z});show(freePage)}
  function careFreeExpansion(dir:FieldDirection,spot:Point){
   if(working()||!ctx.freeVisible()||freeLocked())return
@@ -52,6 +63,7 @@ export function freePlotControls(input:ControlsInput){
   if(working()||!ctx.freeVisible()||freeLocked())return
   const region=ctx.region(),variant=ctx.variant(),seat=ctx.active(),crop=seed()
   const before=findFree(s,region,variant,spot)
+  if(type==='plant')sowing=true
   if(type==='dig'&&!canTill(s,region,variant,spot,freeObstacle))return
   panel.close()
   approachWork(here(spot).x,here(spot).z,1.34,()=>{
@@ -66,5 +78,5 @@ export function freePlotControls(input:ControlsInput){
   })
  }
 
- return {freeObstacle,closeFree,digCandidate,openFree,careFreeExpansion,careFree}
+ return {freeObstacle,closeFree,chore,picked:()=>{sowing=true},digCandidate,openFree,careFreeExpansion,careFree}
 }

@@ -7,6 +7,7 @@ import {brazierSlot,burning,changeFire} from '../../world/hearth.ts'
 import {slotCode} from '../../world/build/kinds.ts'
 import {decode} from '../../world/build/pieces.ts'
 import {buildSite,type Site} from '../../world/build/site.ts'
+import {inside} from '../../world/build/shape.ts'
 import {firmGround,laySites} from '../../world/build/lay.ts'
 import {nearOffice} from '../../world/build/office.ts'
 import type {World} from '../../world/build/rules.ts'
@@ -22,7 +23,7 @@ import {livingWorks} from './living.ts'
 import {shareIsles,type Wire} from './share.ts'
 
 export type RoomOptions={home:T.Scene,book:YardBook,stock:()=>Settlement,active:()=>number,people:()=>readonly {x:number,z:number}[],player:()=>{x:number,y:number,z:number},onHome:()=>boolean,
- locked:()=>boolean,reset:()=>void,save:()=>boolean,obstacles:(x:number,z:number)=>boolean,live:Wire|null}
+ locked:()=>boolean,reset:()=>void,save:()=>boolean,obstacles:(x:number,z:number)=>boolean,beds:(x:number,z:number)=>boolean,live:Wire|null}
 // Everything free on the home islands and the yard on the hill: what stands, what blocks the way,
 // the building table and the news between friends. Arrives after the start.
 export function isleRoom(ctx:RoomOptions){
@@ -46,7 +47,7 @@ export function isleRoom(ctx:RoomOptions){
  }
  const load=(role:number,text:string)=>{if(plotHome(role)&&(text||sites.has(role)))stand(role,buildSite(floor,decode(role,text)))}
  const share=shareIsles(ctx.live,islandStorage,()=>ctx.book.build(ctx.active()),(role,text)=>{if(ownerOf(role)===undefined)load(role,text)})
- const world=(owner:number):World=>({role:seatRole(owner),ground:floor,people:ctx.people(),blocked:ctx.obstacles})
+ const world=(owner:number):World=>({role:seatRole(owner),ground:floor,people:ctx.people(),blocked:ctx.obstacles,beds:ctx.beds})
  const lit=(owner:number)=>burning(ctx.book.fire(owner),islandNow())
  const editor=buildEditor({home:ctx.home,owner:ctx.active,name:o=>seatNames()[o as 0|1],world,read:ctx.book.build,yard:ctx.book.get,purse:ctx.stock,
   locked:ctx.locked,save:ctx.save,reset:ctx.reset,
@@ -67,6 +68,8 @@ export function isleRoom(ctx:RoomOptions){
   show:editor.show,open:editor.open,focus:editor.focus,refresh,debug:editor.debug,
   nearby:(x:number,z:number)=>nearOffice(x,z)?{label:'꾸익 건설 · 주문하기',run:orders.show}:undefined,
   blocked(x:number,z:number){for(const s of sites.values())if(s.blocked(x,z))return true;return false},
+  // Is this ground taken by something built, paving and flower beds included?
+  covers:(x:number,z:number)=>[...sites.values()].some(site=>site.near(x,z).some(s=>!s.on&&[s.kind.base,...s.kind.bulk??[]].some(b=>(b.from??0)<2&&inside(s,b,x,z,.08)))),
   draw(t:number){
    share.tick()
    const p=ctx.player();if(ctx.onHome())keepDry(p)
