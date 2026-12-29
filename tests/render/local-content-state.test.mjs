@@ -27,7 +27,9 @@ test('direct placement keeps exact marked point, checks interior obstacles and c
  const w=rotatedFootprint(4,2,Math.PI/4);assert.ok(Math.abs(w.w-3*Math.SQRT2)<1e-8&&Math.abs(w.d-w.w)<1e-8)
 })
 test('personal landscaping allows expanded actual own cape beyond legacy 150m, rejects other homes and public courtyard',()=>{
- const point={x:183,z:-125},publicSpot={x:0,z:0}
+ // #68 moved the island. The former draft point is now outside private land.
+ assert.equal(capePermission(3,'personal',183,-125),false)
+ const point={x:214,z:-30},publicSpot={x:0,z:0}
  assert.equal(capePermission(3,'personal',point.x,point.z),true)
  assert.equal(capePermission(0,'personal',point.x,point.z),false)
  assert.equal(capePermission(0,'route',point.x,point.z),false)

@@ -10,10 +10,16 @@ import {townBlocked} from '../src/world/new-town.ts'
 import {capeTreeBlocked} from '../src/world/homestead/cape-trees.ts'
 import {settlement} from '../src/world/settlement.ts'
 test('new woodland slots do not change existing fruit-tree identities',()=>{
- assert.equal(homeWoodlandSites.length,47)
- assert.equal(new Set(homeWoodlandSites.map(s=>s.id)).size,47)
+ // Preserve all 47 original slots. The 41 trees added by #68 append after them.
+ assert.equal(homeWoodlandSites.length,88)
+ assert.equal(homeWoodlandSites.slice(0,47).length,47)
+ const now=1700000000000,old=Array.from({length:47},(_,i)=>now+i+1)
+ assert.deepEqual(woodlandCuts(old,now),[...old,...Array(41).fill(0)])
+ assert.deepEqual(homeWoodlandSites.slice(42,47).map(p=>[p.x,p.z]),[[96,4],[100,10],[111,-6],[110,14],[90,-19]])
+ assert.equal(new Set(homeWoodlandSites.map(s=>s.id)).size,88)
  assert.deepEqual(homeWoodlandSites.slice(0,12).map(s=>s.id),Array.from({length:12},(_,i)=>'grove:'+i))
- assert.deepEqual(homeWoodlandSites.slice(12).map(s=>s.id),Array.from({length:35},(_,i)=>'cape:'+i))
+ assert.deepEqual(homeWoodlandSites.slice(12,47).map(s=>s.id),Array.from({length:35},(_,i)=>'cape:'+i))
+ assert.deepEqual(homeWoodlandSites.slice(47).map(s=>s.id),Array.from({length:41},(_,i)=>'cape:'+(35+i)))
  for(const p of homeWoodlandSites)assert(Number.isFinite(p.x+p.y+p.z)&&p.width>=.845&&p.width<=.975)
 })
 test('axe, single reward, one-hour regrowth, malformed ledger and local save isolation',()=>{
@@ -37,12 +43,12 @@ test('actual instanced woodland swaps only cut tree for a stump and regrows',()=
  const home=new T.Scene(),root=woodland(home),draw=woodlandFor(home)
  const count=()=>root.children.reduce((n,m)=>n+m.count,0)
  const now=Date.now(),cuts=woodlandCuts(null,now)
- assert.equal(count(),47)
+ assert.equal(count(),88)
  cuts[0]=now+treeHour
  draw(cuts,-1,Infinity,now)
- assert.equal(count(),46)
+ assert.equal(count(),87)
  draw(cuts,-1,Infinity,now+treeHour)
- assert.equal(count(),47)
+ assert.equal(count(),88)
 })
 
 test('each new woodland tree has a dry chopping stance',()=>{

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {capes,legacyCapeGap,capeGap,personalCapeContains} from '../src/world/homestead/capes.ts'
+import {toSaved,toWorld} from '../src/world/homestead/isle-frame.ts'
 import {roadBridges} from '../src/world/homestead/roads.ts'
 import {walkingGround} from '../src/world/journey.ts'
 
@@ -9,11 +10,19 @@ test('four personal islands expand outward without losing original dry space or 
   let old=0,expanded=0
   for(let x=c.x-65;x<c.x+65;x+=2)for(let z=c.z-95;z<c.z+95;z+=2){
    if(legacyCapeGap(x,z)>4){old+=4;assert.ok(capeGap(x,z)>4)}
-   if(capeGap(x,z)>4)expanded+=4
+   if(capeGap(x,z)>4){
+    expanded+=4
+    const saved=toSaved(x,z)
+    assert.ok(saved)
+    assert.deepEqual(toWorld(saved.x,saved.z),{x,z})
+   }
    if(personalCapeContains(role,x,z))assert.ok(capes.filter((_,i)=>personalCapeContains(i,x,z)).length===1)
   }
-  assert.ok(expanded/old>=1.7&&expanded/old<=2.2)
-  const x=c.x+Math.sign(c.x)*12,z=c.z+Math.sign(c.z)*62
+  // Exact areas from the merged #68 coastline on #72, sampled on the same grid.
+  assert.deepEqual([old,expanded],[[2448,7176],[2592,6792],[2600,7232],[2332,6740]][role])
+  assert.ok(expanded>old*2.6)
+  const [x,z]=[[-272,103],[211,76],[-275,-102],[214,-30]][role]
+  assert.ok(legacyCapeGap(x,z)<-3)
   assert.ok(personalCapeContains(role,x,z))
   assert.equal(personalCapeContains((role+1)%4,x,z),false)
   assert.notEqual(walkingGround('home',0,x,z),null)
@@ -22,5 +31,6 @@ test('four personal islands expand outward without losing original dry space or 
 
 test('expansion leaves exact baseline bridge lengths, endpoints and elevations',()=>{
  const result=roadBridges().map(b=>[b.line[0],b.line.at(-1),b.from,b.to,b.length])
- assert.deepEqual(result,[[[-101.39764431486881,44.000142857142855],[-127.68872021484373,91.67147668457031],-0.0002613524382702778,-0.00017361706226587216,56],[[114.72795736151603,45.66062809766763],[126.12099731445312,91.79647692871092],-0.1970021142416613,-0.006268228770752686,50],[[-104.01290087463555,-31.83885422740526],[-123.9667543200601,-99.96660405709993],-0.018073260680256383,-0.0030133915826824472,72],[[118.462,-37.233],[152.45208414725772,-67.52980165289256],-0.3366419268548487,0,47]])
+ // #72 bridge fixture. The four moved homes must keep their existing decks.
+ assert.deepEqual(result,[[[-100.9967,44.247887084925566],[-189.71594374999998,111.46932604585278],0,-0.0004265264044982599,115],[[115.69,45.12332],[208.607568359375,97.55254870191622],-0.32335111867009286,0,109],[[-103.62006,-32.81133225060249],[-189,-89],-0.011371089597910507,-0.27861660887876377,105],[[116.4278222222222,-36.084136651426135],[214,-65],0,0,103]])
 })
