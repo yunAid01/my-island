@@ -67,8 +67,9 @@ try{
   assert.equal(stored(role).home.miles,before+100);assert.equal(stored(role).home.presents,1);assert.deepEqual(stored(role).gifts,[])
   sleep()
   await one.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
-  // Still standing where the fifth lay, so the first of the new five is met at once.
-  await one.says('1 / 5');await one.shot('again-'+size)
+  // The run carries on a little past the spot, so turn back to meet the new one.
+  await one.says(' / 5');await one.page.keyboard.down('ArrowDown')
+  await one.says('1 / 5');await one.page.keyboard.up('ArrowDown');await one.shot('again-'+size)
   assert.equal(stored(role).home.miles,before+100)
   await one.context.close()
  }))
