@@ -84,6 +84,10 @@ assert.ok(docs.some(d=>d.id==='e/healing/jinju'&&d.state.home.miles===4321));ass
 // Old copies are cleared, kind by kind.
 for(let i=0;i<12;i++)await own('backup')
 all=(await own('overview')).json();assert.equal(all.backups.filter(b=>b.kind==='manual').length,10);assert.equal(all.backups.filter(b=>b.kind==='before').length,2)
+// The oldest safety copy can still be put back, though making a new one clears it away.
+for(let i=0;i<8;i++)await own('restore',{...target,backup:all.backups[0].id,phrase:'힐링 월드 진주'})
+const copies=(await own('overview')).json().backups.filter(b=>b.kind==='before');assert.equal(copies.length,10)
+const oldest=await own('restore',{...target,backup:copies.at(-1).id,phrase:'힐링 월드 진주'});assert.equal(oldest.code,200);assert.equal(oldest.json().docs,1)
 // The public key opens none of it.
 for(const q of ['select * from island_admin.backup_docs','select * from island_admin.errors',"select island_admin.copy_all('production','manual')","select public.island_admin_overview_v1('x')","select public.island_admin_act_v1('x','backup','{}')"])await assert.rejects(db.query(q),q)
 const shell=await call('admin',undefined,{method:'GET'});assert.equal(shell.code,200);assert.match(shell.headers['Content-Security-Policy'],/default-src 'none'/);assert.ok(!shell.body.includes('{{nonce}}'))

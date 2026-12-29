@@ -62,9 +62,9 @@ export async function checkFair(browser,output='.'){
   await press(mobile,'flip="0"')
   await press(mobile,'flip="1"')
   assert.equal(await select(mobile,'open=true').count(),2)
-  await mobile.evaluate(()=>window.advance({ms:1100}))
+  await mobile.evaluate(()=>window.advance({ms:1350}))
   assert.equal(await select(mobile,'open=true').count(),0)
-  await mobile.evaluate(()=>window.advance({ms:800}))
+  await mobile.evaluate(()=>window.advance({ms:1250}))
   assert.equal(await select(mobile,'open=true').count(),1)
   assert.equal(await mobile.evaluate(()=>window.pose().table),undefined)
   await mobile.keyboard.press('Escape')
@@ -86,7 +86,7 @@ export async function checkFair(browser,output='.'){
   for(const actor of pair){
    await press(actor,'roll')
    await relay(pair)
-   await relay(pair,1100)
+   await relay(pair,1350)
    await relay(pair)
   }
   for(const page of pair)assert.deepEqual(await page.locator('#fairTable .fa-seat small').allTextContents(),['6칸','6칸'])
@@ -101,7 +101,7 @@ export async function checkFair(browser,output='.'){
    const seat=i%4
    await press(pages[seat],'drop="'+seat+'"')
    await relay(pages)
-   await relay(pages,450)
+   await relay(pages,950)
    await relay(pages)
   }
   for(const p of pages){

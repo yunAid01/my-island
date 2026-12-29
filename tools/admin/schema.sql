@@ -126,7 +126,7 @@ end $$;
 
 -- act: 'backup' | 'resolve' {key} | 'restore' {backup,world,account?}
 create or replace function public.island_admin_act_v1(access_key text,act text,arg jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare env text:=island_four.scope_of(access_key); made bigint; n int; place text:=arg->>'world'; who text:=arg->>'account'; source bigint:=(arg->>'backup')::bigint;
+declare env text:=island_four.scope_of(access_key); made bigint; n int; place text:=arg->>'world'; who text:=arg->>'account'; source bigint:=(arg->>'backup')::bigint; kept island_admin.backup_docs[];
 begin
  if act='backup' then
   made:=island_admin.copy_all(env,'manual');
@@ -141,10 +141,12 @@ begin
    and case when who is null then split_part(d.id,'/',2)=place else d.id='e/'||place||'/'||who end) then return '{"ok":false}'::jsonb; end if;
   -- 열려 있던 게임을 먼저 끝내야 늦은 저장이 되돌린 내용을 덮지 못한다.
   delete from island_four.sessions s where s.scope=env and s.world=place and (who is null or s.account=who);
+  -- 직전 백업이 가장 오래된 백업을 밀어낼 수 있으니, 고른 백업을 먼저 손에 쥔다.
+  select array_agg(d) into kept from island_admin.backup_docs d where d.backup=source
+   and case when who is null then split_part(d.id,'/',2)=place else d.id='e/'||place||'/'||who end;
   made:=island_admin.copy_all(env,'before');
   insert into island_four.docs as t(scope,id,revision,state)
-   select env,d.id,d.revision,d.state from island_admin.backup_docs d where d.backup=source
-    and case when who is null then split_part(d.id,'/',2)=place else d.id='e/'||place||'/'||who end
+   select env,d.id,d.revision,d.state from unnest(kept) d
    on conflict(scope,id) do update set revision=t.revision+1,state=excluded.state,saved_at=now();
   get diagnostics n=row_count;
   perform island_admin.log(env,'restore',who,place,source::text);
