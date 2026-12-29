@@ -2,10 +2,12 @@ import * as T from 'three'
 import {roundPosterior} from '../../posterior-head.ts'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
 import {sculpture,skin,tint} from './resident-sculpture.ts'
+import {isleCuts} from '../../../world/hair.ts'
+import {isleHair} from './isle-hair.ts'
 import {hairFinish} from './combed-crown.ts'
 
-export function hairPart(head:T.Group,spec:Pick<Neighbor,'hair'|'hairColor'|'prop'|'top'>){
- const {hair,hairColor:c}=spec
+export function hairPart(head:T.Group,spec:Pick<Neighbor,'hairColor'|'prop'|'top'>&{hair:Neighbor['hair']|keyof typeof isleCuts}){
+ const {hairColor:c}=spec,cut=spec.hair,hair=cut in isleCuts?isleCuts[cut as keyof typeof isleCuts]:cut as Neighbor['hair']
  const h=sculpture(hairFinish),shine=tint(c,.045),deep=tint(c,-.25)
  const short=hair==='short',wave=hair==='curl'
  const loose=wave||hair==='long'||hair==='bob'||hair==='bangs'
@@ -86,6 +88,7 @@ export function hairPart(head:T.Group,spec:Pick<Neighbor,'hair'|'hairColor'|'pro
    h.bead(c,s*.742,-.954,.252,.083,.111,.082)
   }
  }
+ isleHair(h,cut,c,spec.top)
  const mesh=h.mesh(head,'neighbor-hair');roundPosterior(mesh.geometry)
  // Only the hanging ends bend. Preserve the hairline, ears and hat sockets.
  if(loose||hair==='pony'||hair==='braid'){

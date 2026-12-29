@@ -79,7 +79,8 @@ class Garden:
         settle_map(path); o = k.bake('campus-' + name + '-plate'); o.data.materials.append(picture(name + '-map', path)); o.data.polygons[0].material_index = 1
         uv = (o.data.uv_layers.get('UVMap') or o.data.uv_layers.new(name='UVMap')).data
         for i, c in zip(o.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))): uv[i].uv = c
-        for kind, x, y, h, size, turn in self.clumps: park.put(park.clump(kind), x, y, h, turn, size)
+        for kind, x, y, h, size, turn in self.clumps:
+            if park.land.at(x, y) < h + .1: park.put(park.clump(kind), x, y, h, turn, size)      # where a path climbs over the bed's edge nothing grows through it
 
 
 def clump(colour, seed=1):

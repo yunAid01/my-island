@@ -39,7 +39,7 @@ export function grainTile(){
  return tile
 }
 
-const finishes={
+export const finishes={
  timber:{uv:'vec2(p.x+.45*p.z,p.y+p.z*.81)*vec2(.54,1.06)',sample:'mix(g.g*.31,g.r*.55,wood)'},
  stone:{uv:'vec2(p.x+.6*p.z,p.y-.69*p.z)*1.28',sample:'g.g*.43'},
  fur:{uv:'vec2(p.x+.71*p.z,p.y-.37*p.z)*1.84',sample:'g.b*.54'},

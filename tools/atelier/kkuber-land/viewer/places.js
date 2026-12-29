@@ -26,6 +26,7 @@ export const PLACES = [
 ];
 
 const NAMES = [
+  ['place-charm', '꽃과 화분'], ['place-sign', '가게 간판 (이름은 지어낸 것)'],
   ['place-street-station', '입구 거리 시계탑 역'], ['place-street-gate', '정문'], ['place-street-palace', '터키석 돔 궁전'], ['place-street-bazaar', '돔 시장'], ['place-street-castle', '작은 성'], ['place-street', '입구 거리 건물'],
   ['place-light-tree', '빛나무'], ['place-onion-tower', '줄무늬 양파 탑'], ['place-gable-row', '박공집 줄'], ['place-grand-stage', '큰 무대'], ['place-stage-wing', '무대 옆 건물'], ['place-brown-inn', '갈색 여관 (추정)'],
   ['place-rose-hall', '장미 온실 식당'], ['place-octagon', '팔각 전망 집'], ['place-garden', '정원 식당'], ['place-alpine', '알프스 마을'], ['place-panda-hall', '판다 집'], ['place-seal-pool', '물범 연못'], ['place-thatched-ring', '초가 동물 마을'],

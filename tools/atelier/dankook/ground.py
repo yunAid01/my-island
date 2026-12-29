@@ -1,5 +1,6 @@
 """Terrain: survey heights, levelled building pads, Deulsaem-gil cut."""
 import numpy as np
+import lakes
 from mass import Frame
 from stairway import plan
 from terrace import forehall, passage, terraces
@@ -86,7 +87,7 @@ class Ground:
                     out[j, i] += (want - out[j, i]) * t
         self.h = out; terraces(self, data, STEP)
         head = next(b for b in data['buildings'] if (b['name'] or '').startswith('범정관')); passage(self, head['ring'], head['z'], STEP); forehall(self, books['ring'], books['z'], STEP); self.approach(head['z'])
-        self.steps(data)
+        self.steps(data); lakes.dig(self, STEP)
 
     def approach(self, top):
         """Even slope for the wide stair between the fountain plaza and the head office."""

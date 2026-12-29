@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {group,shape} from './toys.ts'
-
+import {shipSeats} from './theme-park/ship-seats.ts'
 type Ride='wheel'|'carousel'|'ship'
 type Point=[number,number,number]
 type XY=[number,number]
@@ -355,12 +355,11 @@ function ship(root:T.Group){
    }
   }
  },2.365)
- const seats=[0,1,-1,2].map(i=>anchor(swing,i*.98,-drop,.024))
- const seat=seats[0]!
+ const seats=shipSeats(swing,-drop)
  function tick(t:number){
   swing.rotation.z=.844*sin(t*tau/4.51)
  }
- return {seat,seats,tick}
+ return {seat:seats[0]!,seats,tick}
 }
 
 export const constructionSeconds=3.6

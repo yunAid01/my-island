@@ -29,7 +29,7 @@ function frame(i:number){
 const taken=new Map<string,string>()
 export function livePhoto(key:string,model:()=>T.Object3D){
  let photo=taken.get(key)
- if(!photo&&typeof document!=='undefined'){const m=model();m.rotation.y=-.3;taken.set(key,photo=photograph(m))}
+ if(!photo&&typeof document!=='undefined'){const m=model();m.rotation.y=-.3;if(m.getObjectByProperty('isMesh',true))taken.set(key,photo=photograph(m))}
  return '<svg viewBox="0 0 48 48" aria-hidden="true" data-photo="'+key+'"'+(photo?' style="background:url('+photo+') center/contain no-repeat"':'')+'></svg>'
 }
 const flowerPhoto=(kind:FlowerKind)=>livePhoto(kind,()=>flowerModel(kind))

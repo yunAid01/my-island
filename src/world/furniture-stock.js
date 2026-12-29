@@ -1,4 +1,4 @@
-export const furnitureKinds=81
+export const furnitureKinds=99
 // Steps of a free place and heading: a sixteenth of a metre, and a
 // thirty-second of a quarter turn. Both are exact in binary, like old saves.
 export const placeStep=16,turnStep=32

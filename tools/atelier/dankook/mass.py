@@ -23,7 +23,7 @@ def block(kit, ring, z, looks, wall, tall=3.9, faces=None, top=None, foot='grani
     """Foundation, storeys, parapet. Returns roof height."""
     if foot: kit.walls(ring, z - 13, z, foot)
     roof = storeys(kit, ring, z, looks, tall, wall, faces)
-    crown(kit, ring, roof, top or wall)
+    crown(kit, ring, roof, top or wall); kit.blocks.append((ring, z, roof))
     f = max((Frame(a, b) for a, b in zip(ccw(ring), ccw(ring)[1:] + ccw(ring)[:1])), key=lambda f: f.long)
     if f.long > 24 and len(ring) < 13:      # outdoor units, a vent pipe and a hatch along the longest side
         for i in range(int(f.long / 7)): kit.box(*f.at(5 + i * 2.1, 2.6), roof, 1.5, 1.0, 1.35, 'white', f.turn); kit.box(*f.at(5 + i * 2.1, 2.08), roof + .3, 1.0, .06, .8, 'frame', f.turn)

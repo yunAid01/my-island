@@ -24,6 +24,8 @@ test('no purchase or craft takes partial payment, including saves without a rice
  const outfits=wardrobe()
  for(let i=1;i<clothes.length;i++){
   const plan=clothes[i],home=settlement(null)
+  // A quest's present has no price at all, so there is nothing to underpay.
+  if(plan.isle&&!plan.miles)continue
   home.miles=0;home.wood=plan.wood
   const before=structuredClone({home,outfits})
   assert.equal(changeClothes(home,outfits,i),false)

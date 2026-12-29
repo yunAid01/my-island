@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from land import NX, NY, STEP, X0, Y0
 from town import CITY, VILLAGE, parts
 
-WIDE = 4096
+WIDE = 4600
 
 
 class Paint:

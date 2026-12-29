@@ -86,3 +86,23 @@ def goals(land, at):
         for i in range(n + 1): x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n; k.drum(x, y, land.at(x, y) - .4, .06, .06, 4.4, 'net', 6)
         for z in (.1, 1.4, 2.7, 3.95): k.box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, land.at(*p) + z, math.dist(p, q), .05, .07, 'net', math.atan2(q[1] - p[1], q[0] - p[0]))
     return k
+
+
+CLOCK = (-125.6, 287.4)                      # verge below the ICT hall, where the campus road starts uphill
+
+
+def clock():
+    """Cast-iron street clock with four faces on a stepped stone foot, after the photo on the university site."""
+    k = Kit(); k.box(0, 0, -1.2, 2.6, 2.6, 1.9, 'granite'); k.box(0, 0, .7, 1.7, 1.7, .55, 'stone'); k.box(0, 0, 1.25, .8, .8, .3, 'frame'); k.box(0, 0, 1.55, .56, .56, 1.1, 'frame'); k.box(0, 0, 2.65, .7, .7, .12, 'line-yellow')
+    k.drum(0, 0, 2.77, .17, .12, 1.9, 'frame', 10); k.drum(0, 0, 4.67, .12, .4, .3, 'frame', 10); k.box(0, 0, 4.97, 1.1, 1.1, 1.2, 'frame'); k.box(0, 0, 6.17, 1.24, 1.24, .1, 'line-yellow'); k.drum(0, 0, 6.27, .5, .08, .5, 'frame', 8); k.drum(0, 0, 6.77, .07, .02, .35, 'line-yellow', 6)
+    for i in range(4):
+        c, s = math.cos(i * math.pi / 2), math.sin(i * math.pi / 2)
+        p = lambda u, h, out: (u * c + out * s, u * s - out * c, 5.57 + h)
+        disc = lambda r, out, mat: k.face([p(r * math.cos(a * math.pi / 10), r * math.sin(a * math.pi / 10), out) for a in range(20)], mat)
+        disc(.53, .565, 'line-yellow'); disc(.47, .575, 'white')
+
+        def hand(a, r0, r1, w, out=.59):
+            x, y = math.sin(a), math.cos(a); k.face([p(x * r - y * v, y * r + x * v, out) for r, v in ((r0, w), (r0, -w), (r1, -w), (r1, w))], 'frame')
+        for t in range(12): hand(t * math.pi / 6, .36, .44, .022 if t % 3 else .035)
+        hand(math.radians(305), -.05, .24, .03); hand(math.radians(54), -.07, .35, .02, .6)
+    return k

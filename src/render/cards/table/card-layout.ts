@@ -12,6 +12,18 @@ export function rows(n:number,room:Room,{z=0,size=1,gap=.07,width=room.half*2,de
   return {x:(i%per-(inLine-1)/2)*w,z:z+(line-(lines-1)/2)*(cardSize.h*size*depth*2+gap),size,up:true}
  })
 }
+// The flower-card floor: rows on both sides of a pack that lies at x=0. Cards
+// shrink a little before they would leave the cloth.
+export function around(n:number,room:Room,{z=0,size=1,gap=.05}:{z?:number,size?:number,gap?:number}={}):Spot[]{
+ const free=room.half-.06-cardSize.w*size/2-gap*2,fit=(s:number,lines:number)=>Math.max(1,Math.floor(free/(cardSize.w*s+gap)))*lines*2
+ let s=size,lines=2
+ while(fit(s,lines)<n&&s>size*.62){s-=.02;lines=s<size*.8?3:2}
+ const w=cardSize.w*s+gap,h=cardSize.h*s+gap,per=Math.max(1,Math.floor(free/w))
+ return Array.from({length:n},(_,i)=>{
+  const side=i<Math.ceil(n/2)?-1:1,k=side<0?i:i-Math.ceil(n/2),all=side<0?Math.ceil(n/2):Math.floor(n/2),cols=Math.min(per,Math.ceil(all/lines)),col=k%cols,line=Math.floor(k/cols),used=Math.ceil(all/cols)
+  return {x:side*(cardSize.w*size/2+gap*2+w*((side<0?cols-1-col:col)+.5)),z:z+(line-(used-1)/2)*h,size:s,up:true}
+ })
+}
 // Overlapped so every corner index still reads, as sets are laid down in play.
 export function spread(n:number,x:number,z:number,size:number,step=.3,limit=Infinity):Spot[]{
  const s=Math.min(step*size,n>1?limit/(n-1):Infinity)

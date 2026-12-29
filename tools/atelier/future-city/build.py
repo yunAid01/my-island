@@ -34,7 +34,7 @@ station.station(town, land); say('railway')
 scenery.everything(town, land, lines, put, say, scene)
 for o in scene.objects: o['name'] = o.name       # three.js cleans node names; the viewer reads this copy
 for m in list(bpy.data.objects):                       # library originals that were never placed
-    if m.name.startswith(('mover-', 'tree-', 'person-', 'lamp-', 'train-', 'road-bench', 'road-shelter')) and not m.get('used'): bpy.data.objects.remove(m)
+    if m.name.startswith(('mover-', 'tree-', 'lamp-', 'train-', 'road-bench', 'road-shelter')) and not m.get('used'): bpy.data.objects.remove(m)
 bpy.context.view_layer.update()
 print('windows bricked up because a wall stands in front:', audit.windows(audit.solids(scene, lambda n: n.startswith('bldg-')), close=True))
 size = {m: sum(len(p.vertices) - 2 for p in m.polygons) for m in {o.data for o in scene.objects}}; unique = sum(size.values())

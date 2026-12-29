@@ -8,7 +8,7 @@ test('source folder and file names follow lower-case kebab-case',()=>{
 })
 test('domain map resolves real rule, render, API and test paths and skips generated content',()=>{
  const paths=selectFiles('카드')
- for(const p of ['src/world/online-cards.ts','src/render/online-card-room.ts','api/cards.js','tests/online-cards.test.mjs'])assert.ok(paths.includes(p),p)
+ for(const p of ['src/world/online-cards.ts','src/render/cards/rooms/online-card-room.ts','api/cards.js','tests/online-cards.test.mjs'])assert.ok(paths.includes(p),p)
  assert.equal(inspectFile('server/online-cards-runtime.js').generated,true)
  assert.ok(generatedFiles().has('src/render/atelier-data.ts'))
  assert.ok(inspectFile('src/world/online-cards.ts').exports.includes('cardRequest'))

@@ -31,12 +31,15 @@ LOOKS = {
 OWN = ('skyglass', 'curtain', 'balcony', 'whitegrid', 'whiteglass', 'rough', 'parking', 'slot')
 
 
-GROUND = None
+GROUND, SILLS = None, False                  # an island that wants stone ledges under its windows turns SILLS on
 
 
 def buried(edge, u0, u1, sill, out=1.2):
     """True when the soil outside stands above the window sill."""
     return GROUND and max(GROUND(*edge.at(u, 0, -out)[:2]) for u in (u0, (u0 + u1) / 2, u1)) > sill - .05
+
+
+SILLED = ('small', 'pane', 'triple', 'ribbon', 'classic', 'dorm', 'rough', 'balcony')
 
 
 class Edge:
@@ -66,7 +69,14 @@ class Edge:
         for i in range(bars):
             u = u0 + (u1 - u0) * (i + 1) / (bars + 1)
             self.pane(u - .04, u + .04, g0, z1, 'frame', d - .055)
+        fate = int(abs(p(u0, 0)[0] * 7.3 + p(u0, 0)[1] * 3.1 + z0 * 5.7) * 10) % 10
+        if SILLS and glass == 'glass' and z1 - g0 > 1.2 and fate < 4: self.pane(u0 + edge, u1 - edge, z1 - (z1 - g0) * (.28, .45, .62, .8)[fate], z1 - edge, 'blind', d - .03)       # somebody has let the blind down
         k.holes.append((first, len(k.faces), [p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1)], wall))
+
+    def ledge(self, u0, u1, z, h=.13, out=.11):
+        """Stone sill: front, top and underside, thrown clear of the wall."""
+        p = self.at; self.pane(u0, u1, z - h, z, 'stone', -out)
+        self.kit.face([p(u0, z, -out), p(u1, z, -out), p(u1, z), p(u0, z)], 'stone'); self.kit.face([p(u0, z - h), p(u1, z - h), p(u1, z - h, -out), p(u0, z - h, -out)], 'stone')
 
 
 def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
@@ -94,6 +104,7 @@ def storeys(kit, ring, z, looks, tall=3.9, wall=None, faces=None):
             for u0, u1 in zip(edges[1:-1:2], edges[2:-1:2]):
                 if buried(e, u0, u1, base + sill): e.pane(u0, u1, base + sill, base + head, skin if look not in ('curtain', 'fins', 'columns') else 'stone-dark'); continue
                 e.hole(u0, u1, base + sill, base + head, deep, skin, glass, bars, .4 if look == 'office' else 0)
+                if SILLS and look in SILLED: e.ledge(u0 - .1, u1 + .1, base + sill)
                 if look == 'tall': m = base + sill + (head - sill) * .52; e.pane(u0, u1, m, m + .55, 'frame', deep - .06)
     return z + len(looks) * tall
 

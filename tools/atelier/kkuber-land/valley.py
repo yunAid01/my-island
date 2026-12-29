@@ -18,8 +18,7 @@ def truck():
     for x in (-1.1, 1.1):
         for y in (-1.7, .6, 2.9): k.box(x, y, 1.7, .1, .1, 1.4, 'timber-dark')
         for y in (-2.2, 2): k.box(x, y, 0, .4, 1.1, 1.1, 'black')
-    for y in (-.6, .6, 1.8):
-        for x in (-.6, .6): lathe(k, x, y, 1.7, [(.22, 0), (.18, .55)], 'sky' if x > 0 else 'rose', 6); lathe(k, x, y, 2.2, [(.1, 0), (.17, .16), (0, .34)], 'skin', 6)
+    for y in (-.6, .6, 1.8): k.box(0, y, 1.8, 1.9, .5, .08, 'timber'); k.box(0, y + .26, 1.88, 1.9, .08, .5, 'timber')
     return k
 
 

@@ -88,7 +88,7 @@ function gangway(k:Kit,x:number){
  k.box(ink,x,.62,0,carGap+.4,.12,.18)
  k.box(0x55616b,x,.62,0,.16,.2,.26)
 }
-function cab(k:Kit,root:T.Object3D,x:number,dir:1|-1,lit:boolean){
+function cab(k:Kit,root:T.Object3D,x:number,dir:1|-1,lit:boolean,to:string){
  const n=nose()
  k.geo(n,body,x+dir*0,1.5,0,1.15*dir,.9,.82)
  // Wrap-around windscreen, wipers, headlights or tail lights and a skirt plough.
@@ -102,8 +102,8 @@ function cab(k:Kit,root:T.Object3D,x:number,dir:1|-1,lit:boolean){
  k.box(0x4c5964,x+dir*1.02,.55,0,.12,.24,1.2,0,0,dir*.4)
  k.box(ink,x+dir*1.12,.68,0,.3,.12,.18)
  // Destination board above the screen.
- const board=new T.Mesh(new T.PlaneGeometry(.78,.2),new T.MeshBasicMaterial({map:signTexture('미래도시','#1d2833','#ffcf6a'),toneMapped:false}))
- board.position.set(x+dir*.92,2.12,0);board.rotation.set(0,dir*PI/2,0);board.rotateX(-.55);root.add(board)
+ const board=new T.Mesh(new T.PlaneGeometry(.78,.2),new T.MeshBasicMaterial({map:signTexture(to,'#1d2833','#ffcf6a'),toneMapped:false}))
+ board.position.set(x+dir*.92,2.12,0);board.rotation.set(0,dir*PI/2,0);board.rotateX(-.55);board.name='city-train-board';root.add(board)
 }
 
 // A car whose +z side opens into one wide panorama window: lower wall and
@@ -144,7 +144,7 @@ function cabin(k:Kit,root:T.Group,x:number){
  return seat
 }
 
-export function cityTrain(cars=3,open=-1){
+export function cityTrain(cars=3,open=-1,to='미래도시'){
  const root=new T.Group();root.name='city-train'
  const k=kit(),shell=section(carLength)
  const span=carLength+carGap
@@ -156,8 +156,8 @@ export function cityTrain(cars=3,open=-1){
   bogie(k,x-carLength*.33);bogie(k,x+carLength*.33)
   if(c===1||cars===1)pantograph(k,x)
   if(!tail)gangway(k,x-carLength/2-carGap/2)
-  if(lead)cab(k,root,x+carLength/2,1,true)
-  if(tail)cab(k,root,x-carLength/2,-1,false)
+  if(lead)cab(k,root,x+carLength/2,1,true,to)
+  if(tail)cab(k,root,x-carLength/2,-1,false,to)
  }
  root.add(k.mesh('city-train-body',new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.08})))
  return root

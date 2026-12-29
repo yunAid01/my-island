@@ -1,4 +1,4 @@
-"""Where the small things go: car parks that fit, the station square, lamps, stops, people, traffic for the stills."""
+"""Where the small things go: car parks that fit, the station square, lamps, stops, traffic for the stills."""
 import math
 from random import Random
 import numpy as np
@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 import gear
 import sports
-from homes import rect
+from roofs import rect
 from mass import Frame
 from shapes import Kit
 from skins import beam, fill, slab
@@ -15,10 +15,10 @@ from town import AVENUES, CITY, VILLAGE, flat, parts, runs
 
 SQUARE = box(9, -46, 100, -7)                       # station square, kept clear in the middle: arrival spot
 WALK = CITY + .17
-LOTS = [(-191, -292, -141, -214), (-283, 214, -256, 344), (392, -533, 498, -462), (-94, 505, -46, 538), (-330 + 14, -470, -262, -372), (150, -12, 214, 6)]
+LOTS = [(-191, -292, -141, -214), (-283, 214, -256, 344), (392, -548, 498, -510), (-94, 505, -46, 538), (-330 + 14, -470, -262, -372), (150, -12, 214, 6)]
 
 
-def sources(): return {**{f'car{i}': gear.car(m).bake(f'mover-car-{i}') for i, m in enumerate(('car-white', 'car-dark', 'cloth-b', 'steel', 'cloth-a', 'cloth-c'))}, 'bus': gear.bus().bake('mover-bus'), 'pod': gear.pod().bake('mover-pod'), 'drone': gear.drone().bake('mover-drone'), 'lamp': gear.lamp().bake('lamp-road'), 'glim': gear.garden_lamp().bake('lamp-garden'), 'bench': gear.bench().bake('road-bench'), 'stop': gear.shelter().bake('road-shelter'), **{f'who{i}': gear.person(i).bake(f'person-{i}') for i in range(4)}}
+def sources(): return {**{f'car{i}': gear.car(m).bake(f'mover-car-{i}') for i, m in enumerate(('car-white', 'car-dark', 'cloth-b', 'steel', 'cloth-a', 'cloth-c'))}, 'pod': gear.pod().bake('mover-pod'), 'drone': gear.drone().bake('mover-drone'), 'lamp': gear.lamp().bake('lamp-road'), 'glim': gear.garden_lamp().bake('lamp-garden'), 'bench': gear.bench().bake('road-bench'), 'stop': gear.shelter().bake('road-shelter')}
 
 
 def car_parks(town, put, src):
@@ -86,7 +86,7 @@ def verge(town, taken):
 
 
 def furnish(town, land, put, src, free, plaza):
-    """Lamps every 32 m, benches and garden lamps by the water, bus stops, neighbours."""
+    """Lamps every 32 m, benches and garden lamps by the water, bus stops. No people: the game brings its own."""
     from props import avenue
     clear, rng, lit = prep(free.difference(town.road.buffer(.5))), Random(12), []
     for name, (w, pts) in AVENUES.items():
@@ -114,14 +114,4 @@ def furnish(town, land, put, src, free, plaza):
             p, q = g.interpolate(s), g.interpolate(s + 1); z = land.at(p.x, p.y)
             if away.contains(p) or not .9 < z < 4 or not town.isle.contains(p): continue
             put(src['bench' if i % 2 else 'glim'], p.x, p.y, z - .02, math.atan2(q.y - p.y, q.x - p.x))
-    who = lambda x, y, z, t=None: put(src[f'who{rng.randrange(4)}'], x, y, z, rng.uniform(0, 6.28) if t is None else t)
-    from station import F, FLOOR
-    for u, v in ((30, 5.2), (36, 8.6), (60, 5.4), (75, 9.4), (102, 5.3), (103.2, 5.6), (128, 9.3), (146, 5.2), (170, 9.2), (52, -5.3), (88, -9.3), (118, -5.5), (133, -9.2), (164, -5.4), (182, -9.4)): who(*F.at(u, v), FLOOR)
-    for x, y in ((34, -20), (35.3, -20.4), (66, -34), (24, -30), (80, -16), (81, -17.2)):
-        if plaza.contains(Point(x, y)): who(x, y, WALK)
-    for x, y in ((231.2, -270), (232.6, -271.4), (230.4, -288), (233.5, -306), (232.4, -307), (231, -330), (233.8, -352), (230.6, -371)): who(x, y, WALK + .02)
-    spots = [p for p in parts(free.buffer(-1.0)) if p.geom_type == 'Polygon' and p.area > 30]
-    for i in range(70):
-        g = spots[rng.randrange(len(spots))]; p = g.exterior.interpolate(rng.random(), True)
-        if clear.contains(p) and all(p.distance(q) > 1 for q in lit): who(p.x, p.y, WALK)
     return lit

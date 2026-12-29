@@ -18,18 +18,21 @@ const looks:Record<typeof rods[number]['id'],RodLook>={
  comet:{blank:0x1d2759,tip:0xd9fbff,wrap:0xdfe9ff,guide:0xf4e3a1,band:0x5fc4ea,bamboo:false,girth:1.08,rough:.2,metal:.22}
 }
 export const rodLooks=rods.map(r=>looks[r.id])
+// Tackle from the far islands brings its own models, numbered from 100 up.
+export const visiting=new Map<string,()=>T.Object3D>(),visitor=(kind:string,i:number)=>visiting.get(kind+i)?.()
 const lines:Record<string,LineLook>={
  basic:{colors:[0xfff3d6],width:1},clear:{colors:[0xcff3fb],width:.68},
  braid:{colors:[0x4fae8c,0xf5d36b],width:1.25},stardust:{colors:[0xffe08a,0xffffff,0xffd0f0],width:1}
 }
 export const lineLooks=tackle.line.map(l=>lines[l.id]!)
 const part=(kind:string,id:string)=>atelierMesh((kind+'_'+id) as Part)
-export const gripModel=(i:number)=>part('grip',rods[i]!.id)
-export const reelModel=(i:number)=>part('reel',tackle.reel[i]!.id)
+export const gripModel=(i:number)=>visitor('rod',i)??part('grip',rods[i]!.id)
+export const reelModel=(i:number)=>visitor('reel',i)??part('reel',tackle.reel[i]!.id)
 export const spoolModel=(i:number)=>part('spool',tackle.line[i]!.id)
-export const baitModel=(i:number)=>part('bait',baitKinds[i]!.id)
+export const baitModel=(i:number)=>visitor('bait',i)??part('bait',baitKinds[i]!.id)
 let paper:T.MeshStandardMaterial|undefined
 export function floatModel(i:number){
+ const guest=visitor('float',i);if(guest)return guest
  const id=tackle.float[i]!.id,mesh=part('float',id)
  // The paper lantern keeps a small light of its own after dark.
  if(id==='lantern')mesh.material=paper??=Object.assign(mesh.material.clone(),{emissive:new T.Color(0xc06a18),emissiveIntensity:.42})
@@ -37,7 +40,7 @@ export function floatModel(i:number){
 }
 // Where the line leaves each reel: over a wheel, or off the lip of a spool.
 const outlets=[[0,-.2,.07],[0,-.24,.05],[0,-.148,.1],[0,-.14,.1]] as const
-export const lineOutlet=(i:number)=>new T.Vector3(...outlets[i]!)
+export const lineOutlet=(i:number)=>new T.Vector3(...outlets[i]??outlets[1])
 export function fullRod(parent:T.Object3D,gear:Pick<Gear,'rod'|'reel'|'line'>,rest:readonly T.Vector3[]){
  parent.add(gripModel(gear.rod),reelModel(gear.reel))
  const blank=rodBlank(parent,rodLooks[gear.rod]!,lineOutlet(gear.reel),lineLooks[gear.line])

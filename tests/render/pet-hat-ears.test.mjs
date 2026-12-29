@@ -16,6 +16,7 @@ test('short upright ears tuck under continuous caps while floppy ears and open c
   const face=pet.root.getObjectByName('portrait')
   assert.equal(visibleEars(pet).length,2,id+' bare')
   for(let i=0;i<petClothes.length;i++){
+   if(!petClothes[i])continue
    pet.dress('shop-'+i)
    assert.equal(visibleEars(pet).length,tucks&&!open.has(petClothes[i].hat.split(' ')[0])?0:2,id+' '+i)
    pet.move(.2,.03,.03)
@@ -39,6 +40,7 @@ test('Siru swaps only his clipped-ear sculpt, keeps face and eyes, and shares ca
  assert.equal(a.root.getObjectByName('siru-eyes'),eyes)
  assert.equal(face(b).geometry,original)
  for(let i=0;i<petClothes.length;i++){
+  if(!petClothes[i])continue
   a.dress('shop-'+i)
   assert.equal(face(a).geometry,open.has(petClothes[i].hat.split(' ')[0])?original:tucked)
  }

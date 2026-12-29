@@ -26,11 +26,11 @@ def wide(w):
 def tone(w):
     x, y = LineString(w['line']).centroid.coords[0]
     if w['kind'] in ('tertiary', 'secondary', 'residential', 'unclassified', 'service'): return '#6b6e72', '#c9c4b6'
-    if y > 118 and x < 45: return '#d9c7a0', '#b9a37c'                         # packed sand
-    if x < -205 and y > -30 or -215 < x < -140 and y > -20: return '#c08f78', '#e2cfaa'
-    if x > 110 and y < 30: return '#cdb48d', '#a48f6c'                         # zoo and valley: beige earth
-    if x < -200: return '#c58e7c', '#e8d9bf'                                   # magic zone: rose brick
-    return '#8d8f91', '#e6e0d0'
+    if y > 118 and x < 45: return '#efd3a0', '#e0a676'                         # packed sand
+    if x < -205 and y > -30 or -215 < x < -140 and y > -20: return '#e6bd86', '#dd9a70'
+    if x > 110 and y < 30: return '#e9c792', '#d79a6a'                         # zoo and valley: beige earth
+    if x < -200: return '#eebf96', '#e08f74'                                   # magic zone: rose stone
+    return '#ecc991', '#de9a6e'
 
 
 def paint(land, data, path, size=8192):
@@ -44,16 +44,16 @@ def paint(land, data, path, size=8192):
     for p in data.get('turns', []): s.fill(Point(p).buffer(8.9), '#c9c4b6'); s.fill(Point(p).buffer(8), '#6b6e72'); s.fill(Point(p).buffer(2.4), '#7fa653')
     lot = unary_union([Polygon(q).buffer(1.2, join_style='mitre') for _, _, q in data.get('bays', [])]).buffer(1.5).buffer(-1.5); s.fill(lot, '#c9c4b6'); s.fill(lot.buffer(-.4), '#767a80')
     for w, g, r in ways: s.fill(g.buffer(r / 2), tone(w)[0])
-    for shape, base, grid, pitch in ((STREET, '#75787c', '#868a8e', 9), (COURT, '#b98f7d', '#d9c3ac', 8), (SQUARE, '#b0806f', '#c79a86', 7), (ZOO, '#cbb48f', '#d9c6a4', 9)):
+    for shape, base, grid, pitch in ((STREET, '#edca92', '#f4dcae', 9), (COURT, '#efc48c', '#f7e2b8', 8), (SQUARE, '#eebb88', '#f6d9ae', 7), (ZOO, '#ecce98', '#f5e0b4', 9)):
         s.tiles(shape.intersection(land.campus), base, grid, pitch, .55)
-        s.line(shape.exterior.coords, '#e6ddc8', .7)
-    s.fill(Point(-256, 10).buffer(25.6), '#d9c7a0')            # spiral garden walk
-    s.fill(box(-231, -350, -92, -236), '#d8c39c')
-    s.tiles(box(-231, -366, -100, -344), '#b57f6c', '#caa08c', 6, 0)           # brick lane of the little gabled houses
-    s.fill(Point(262, -219).buffer(24), '#a9705f'); s.fill(Point(262, -219).buffer(9), '#5c9a4c')
+        s.line(shape.exterior.coords, '#de9a6e', .8)
+    s.fill(Point(-256, 10).buffer(25.6), '#efd3a0')            # spiral garden walk
+    s.fill(box(-231, -350, -92, -236), '#efd09a')
+    s.tiles(box(-231, -366, -100, -344), '#e6a67a', '#f2caa0', 6, 0)           # brick lane of the little gabled houses
+    s.fill(Point(262, -219).buffer(24), '#e2a074'); s.fill(Point(262, -219).buffer(9), '#5c9a4c')
     for i in range(8):
-        a = i * np.pi / 4; s.line([(262 + 10 * np.cos(a), -219 + 10 * np.sin(a)), (262 + 17 * np.cos(a), -219 + 17 * np.sin(a))], '#dcc7a2', 2.2)
-    for r in data['buildings']: s.fill(Polygon(r).buffer(1.6, join_style='mitre'), '#c4b8a2')
+        a = i * np.pi / 4; s.line([(262 + 10 * np.cos(a), -219 + 10 * np.sin(a)), (262 + 17 * np.cos(a), -219 + 17 * np.sin(a))], '#f6dfb2', 2.2)
+    for r in data['buildings']: s.fill(Polygon(r).buffer(1.6, join_style='mitre'), '#e3c08c')
     im = s.im.resize((s.im.width // 2, s.im.height // 2), Image.LANCZOS)
     im = cover(im, land, *land.core)
     rng = np.random.default_rng(7); speck = rng.normal(0, 1, (im.height, im.width))

@@ -105,7 +105,7 @@ def yard(town, land, lines):
 def portals(town, land):
     """Concrete tunnel mouths with a planted lid and a warm ring of light."""
     k = Kit()
-    for kind, wide, high, base in (('motorway', 35.5, 7, CITY + 6.5), ('ramp', 18.5, 7, CITY), ('yonggu', 32.5, 7, CITY), ('poeun', 32.5, 7, CITY), ('rail', 15, 7.2, RAIL - .4)):
+    for kind, wide, high, base in (('motorway', 35.5, 7, CITY + 6.5), ('ramp', 18.5, 7, CITY), ('yonggu', 32.5, 7, CITY), ('poeun', 32.5, 7, CITY), ('dongbaek', 29.5, 7, CITY), ('rail', 15, 7.2, RAIL - .4)):
         for x, y, a in PORTALS[kind]:
             c, s = math.cos(a), math.sin(a); at = lambda u, v: (x + c * u - s * v, y + s * u + c * v); long, t = 46, 1.4; h = wide / 2
             ring = lambda u0, u1, v0, v1: [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; low = CITY - 2

@@ -1,5 +1,6 @@
 // One set of switches for every campus material: snow on top faces, rain wetness, lit windows, trees in the wind.
 import * as THREE from 'three';
+import { see } from '../../explore/cut.js';
 
 export const looks = { snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, time: { value: 0 }, wind: { value: 0.2 }, zenith: { value: new THREE.Color('#4aaee6') }, horizon: { value: new THREE.Color('#b8ecf0') } };
 
@@ -16,11 +17,15 @@ const PAVE = `{ vec3 b = diffuseColor.rgb; float far = distance(wp, cameraPositi
 // Glass gives back the sky above a soft line of trees, more at a glancing angle.
 const MIRROR = `vec3 ray = normalize(wp - cameraPosition), back = reflect(ray, normalize(wn)); float edge = soft(vec3(back.xz * 7., 1.)) * .2 - .02, sheen = .16 + .7 * pow(1. - abs(dot(ray, normalize(wn))), 2.6);
   vec3 mirror = mix(vec3(.12, .15, .07), mix(horizon, zenith, pow(max(back.y, 0.), .6)), smoothstep(edge, edge + .07, back.y)) * sheen; diffuseColor.rgb *= (1. - sheen) * (.72 + .5 * soft(wp * .55));`;
+// Still water gives back the sky too, broken by slow ripples, and shows its own colour when you look straight down.
+const RIPPLE = `vec3 ray = normalize(wp - cameraPosition), wave = vec3(soft(vec3(wp.xz * 1.1, time * .35)) - .5, 0., soft(vec3(wp.zx * 1.3 + 9., time * .3)) - .5), back = reflect(ray, normalize(vec3(0., 1., 0.) + wave * .22)); float look = 1. - abs(ray.y), sheen = .1 + .62 * look * look * look, edge = soft(vec3(back.xz * 5., 2.)) * .22 + .02;
+  vec3 mirror = mix(vec3(.13, .2, .08), mix(horizon, zenith, pow(max(back.y, 0.), .6)), smoothstep(edge, edge + .1, back.y)) * sheen; diffuseColor.rgb *= (1. - sheen) * (.8 + .4 * soft(vec3(wp.xz * .5, time * .12)));`;
 
 export function dress(material) {
   if (material.userData.dressed) return; material.userData.dressed = true;
-  const name = material.name, glass = /^glass/.test(name), leaf = /^foliage/.test(name), lamp = name === 'lamp', liquid = /^(pool|pond|water|fall)$/.test(name), earth = /ground|coast|terrain|land/.test(name), pave = name === 'campus-map';
-  material.customProgramCacheKey = () => [glass, leaf, lamp, liquid, earth, pave].join();     // else three shares one shader between them all
+  const name = material.name, glass = /^glass/.test(name), leaf = /^foliage/.test(name), lamp = name === 'lamp', liquid = /^(pool|pond|water|fall)$/.test(name), still = /^(pond|pool)$/.test(name), earth = /ground|coast|terrain|land/.test(name), pave = name === 'campus-map';
+  const whole = liquid || earth || pave;                  // ground and water are never cut open
+  material.customProgramCacheKey = () => [glass, leaf, lamp, liquid, still, earth, pave].join();     // else three shares one shader between them all
   if (material.map) material.map.anisotropy = 8;
   const deep = /^(brick|cobble|bark|rock|slate)/.test(name) ? .5 : /^(granite|stone|beige|sand|paving|concrete)/.test(name) ? .3 : 0;
   if (material.map && deep) { material.bumpMap = material.map; material.bumpScale = deep; }     // joints and grain catch the light
@@ -39,11 +44,12 @@ export function dress(material) {
       float broad = soft(wp * .09) * .6 + soft(wp * .31) * .4, grain = soft(wp * 1.7) * .55 + soft(wp * 6.3) * .45 * near + .22 * (1. - near);
       vec3 stone = mix(vec3(.30, .21, .14), vec3(.56, .44, .31), soft(vec3(wp.x * .12, wp.y * .9 + broad * 5., wp.z * .12)) * .65 + grain * .45); stone = mix(stone, vec3(.19, .26, .08), smoothstep(.56, .72, broad) * .75);
       diffuseColor.rgb = mix(diffuseColor.rgb * (.93 + grain * .14), stone, cliff); if (diffuseColor.g > diffuseColor.r) diffuseColor.rgb *= .92 + broad * .16;` : ''}
-      ${pave ? PAVE : ''}${glass ? MIRROR : ''}
+      ${pave ? PAVE : ''}${glass ? MIRROR : ''}${still ? RIPPLE : ''}
       ${liquid ? '' : `float up = smoothstep(.3, .8, wn.y); diffuseColor.rgb *= 1. - .32 * wet * (.4 + .6 * up); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .97), snow * up * ${leaf ? '.75' : '.94'});`}`)
       .replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${liquid ? '' : 'roughnessFactor = mix(roughnessFactor, .28, wet * smoothstep(.6, .95, wn.y) * .8);'}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${still ? 'totalEmissiveRadiance += mirror * (1. - night * .9);' : ''}${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
+    if (!whole) see(s);
   };
 }
 

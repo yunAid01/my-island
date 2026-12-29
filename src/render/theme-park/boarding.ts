@@ -6,6 +6,7 @@ import {rideNames} from '../../world/theme-park.ts'
 import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../../world/ride-boarding.ts'
 import {guideCheck} from '../../world/park-voices.ts'
 import {restraint} from '../ride-restraint.ts'
+import {rideHead} from './ride-head.ts'
 
 type ParkActor=ReturnType<typeof friend>
 export function rideBoarding(ui:ReturnType<typeof parkPanel>){
@@ -48,5 +49,5 @@ export function rideBoarding(ui:ReturnType<typeof parkPanel>){
   })
  }
  function close(bar:number){belts.forEach(b=>b.close(bar))}
- return {buckle,unbuckle,boardingHud,walkIn,close}
+ return {buckle,unbuckle,boardingHud,walkIn,close,see:rideHead(ui)}
 }
