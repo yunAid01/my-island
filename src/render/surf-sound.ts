@@ -1,3 +1,4 @@
+import {audioOutput} from './audio-volume.ts'
 import type {ShoreKind} from '../world/shore-level.ts'
 import {surfCycle} from '../world/surf-cycle.ts'
 import {effectContext} from './room-sound.ts'
@@ -12,7 +13,7 @@ function wash(ctx:AudioContext,noise:AudioBuffer){
  function layer(type:BiquadFilterType,q:number){
   const filter=ctx.createBiquadFilter(),volume=ctx.createGain()
   filter.type=type;filter.Q.value=q;volume.gain.value=0
-  cut.connect(filter).connect(volume).connect(ctx.destination)
+  cut.connect(filter).connect(volume).connect(audioOutput(ctx,'sea'))
   return (hz:number,level:number,fade=.1)=>{
    filter.frequency.setTargetAtTime(hz,ctx.currentTime,fade)
    volume.gain.setTargetAtTime(level,ctx.currentTime,fade)

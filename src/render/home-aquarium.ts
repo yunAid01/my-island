@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import type {Profile} from './profile.ts'
 import type {Pose} from '../world/pair.ts'
-import {fish} from '../world/fishing.ts'
+import {fish,type Journal} from '../world/fishing.ts'
 import {tankCapacity,transferTank,validTank,validTankFor} from '../world/home-tank.ts'
 import {mainHomes,atHomeDoor} from '../world/main-homes.ts'
 import {otherHousehold} from '../world/house-lots.ts'
@@ -13,7 +13,8 @@ const style=`#homeAquarium{width:min(430px,95vw);border:0;border-radius:28px;bac
 #homeAquarium button,#homeAquarium select{min-height:44px;max-width:100%;border:none;border-radius:13px;background:#e5edda;color:#285a44;font:inherit;font-weight:700;padding:8px 12px}#homeAquarium button:disabled{opacity:.6}#homeAquarium .stock{margin:8px 0;padding:8px;background:#fffdf4;border-radius:14px}#homeAquarium .stock span{flex:1}#homeAquarium [role=status]{min-height:1.5em;color:#34654a}
 #roomControls{flex-wrap:wrap;max-width:92vw} #roomControls [data-home-tank]{min-height:44px;white-space:nowrap} #roomControls [data-home-tank][hidden]{display:none}
 `
-type Host={profile:Profile|null,role:()=>number,peer?:(role:number)=>Pose|null|undefined,reset:()=>void}
+export type LocalTankLink={tank:()=>string[],book:()=>Journal,transfer:(action:'deposit'|'retrieve',name:string)=>boolean}
+type Host={local?:()=>LocalTankLink|undefined,profile:Profile|null,role:()=>number,peer?:(role:number)=>Pose|null|undefined,reset:()=>void}
 export function tankSnapshot(profile:Profile|null){const tank=profile?.state.homeTank??[];return profile?.ready()&&!profile.locked()&&validTankFor(tank,profile.state.fish)?tank:undefined}
 export function aquariumInfo(owner:number,viewer:number,profile:Profile|null,peer?:Pose|null){
  if(owner===viewer){const tank=owner>=0&&owner<5&&Number.isInteger(owner)&&profile?.state.role===owner%2?tankSnapshot(profile):undefined;return {tank,editable:tank!==undefined}}
@@ -27,17 +28,19 @@ export function personalAquariums(ctx:Host){
  panel.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>panel.close()
  const button=document.createElement('button');button.type='button';button.dataset.homeTank='';button.hidden=true
  let timer:number|undefined,selected=-1,shown='',roomOwner=-1,visual:ReturnType<typeof homeTankView>|undefined
- const info=(owner:number)=>aquariumInfo(owner,ctx.role(),ctx.profile,ctx.peer?.(owner))
+ const info=(owner:number)=>{const local=!ctx.profile&&owner===ctx.role()?ctx.local?.():undefined;if(local)return {tank:local.tank(),editable:true};return aquariumInfo(owner,ctx.role(),ctx.profile,ctx.peer?.(owner))}
  const caption=(owner:number)=>((worldNames[owner]??'친구')+'의 수조')
  const status=panel.querySelector<HTMLElement>('[role=status]')!
  panel.onclose=()=>window.clearInterval(timer)
  function change(action:'deposit'|'retrieve',name:string){
   if(!panel.open)return
+  const local=!ctx.profile&&selected===ctx.role()?ctx.local?.():undefined
+  if(local){status.textContent=local.transfer(action,name)?(action==='deposit'?'내 수조로 옮겼어요.':'가방으로 돌려보냈어요.'):'소유량 또는 저장 상태를 확인해 주세요.';paint();return}
   if(!info(selected).editable||!ctx.profile||!transferTank(ctx.profile.state,action,name)){status.textContent='소유자·보유량·저장 상태를 확인해 주세요.';paint();return}
   const saved=ctx.profile.change();status.textContent=saved?(action==='deposit'?'내 수조로 옮겼어요.':'가방으로 돌려보냈어요.'):'이번 변경은 저장 확인이 필요해요.';paint()
  }
  function paint(){
-  const {tank,editable}=info(selected),book=editable?ctx.profile!.state.fish:undefined
+  const {tank,editable}=info(selected),book=editable?(ctx.profile?.state.fish??ctx.local?.()?.book()):undefined
   const key=JSON.stringify([selected,tank,editable,book?Object.entries(book).map(([name,e])=>[name,e.count]):null]);if(key===shown)return;shown=key
   panel.querySelector('#homeTankTitle')!.textContent=caption(selected)
   const content=panel.querySelector<HTMLElement>('[data-content]')!;content.replaceChildren()

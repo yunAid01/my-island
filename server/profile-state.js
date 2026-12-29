@@ -11,7 +11,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {validTankJournal} from '../src/world/home-tank-save.js'
-import {extraFish} from '../src/world/fish-expansion.js'
+import {extraFish} from '../src/world/fish-expansion.js';import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
 import {validFishingKit} from '../src/world/fishing-kit.js';import {flowerKinds} from '../src/world/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
@@ -27,7 +27,7 @@ const species=new Set([
  '도토리피라미 밤톨볼락 솔잎미꾸리 도토리복 밤송이볼락 개암열매돔 잣송이장어 호두금붕어 갈잎농어 솔방울망둑 단풍잉어 왕도토리비늘치',
  '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
 ].join(' ').split(' '))
-for(const entry of extraFish)species.add(entry.name)
+for(const name of [...extraFish.map(f=>f.name),...lavaNames])species.add(name)
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
 const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
@@ -103,7 +103,7 @@ function settlement(s,role){
   keys.push('meadow')
  }
  if(Object.hasOwn(s,'seeds')){
-  if(!fixed(s.seeds,3)&&!fixed(s.seeds,4))return false
+  if(![3,4].some(n=>fixed(s.seeds,n)))return false
   keys.push('seeds')
  }
  if(Object.hasOwn(s,'picked')){

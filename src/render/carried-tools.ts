@@ -60,21 +60,24 @@ export function carriedTools(right:T.Group){
  let kit:ReturnType<typeof rack>|undefined
  const angles=new T.Euler(0,0,0,'YXZ'),orientation=new T.Quaternion()
  function hide(){grip.visible=false}
- const rare=new Map<IslandId,T.Group>()
- function update(tool:Tool,t:number,swing:number,relic?:IslandId,gear?:string){
+ const rare=new Map<string,T.Group>()
+ function update(tool:Tool,t:number,swing:number,relic?:IslandId,gear?:string,rank=1){
   if(!tool){hide();return}
   kit??=rack(grip)
   if(tool==='rod'||tool==='net')kit.equip(gear)
   const id=fits(relic,tool)?relic:undefined
-  if(grip.userData.tool!==tool||grip.userData.relic!==id){
+  const key=id?id+':'+rank:undefined
+  if(grip.userData.tool!==tool||grip.userData.relic!==key){
    if(isWeapon(tool))fight()
-   grip.userData.relic=id
-   if(id&&!rare.has(id)){
-    const blade=rareModel(id)
-    rare.set(id,blade)
+   grip.userData.relic=key
+   if(id&&key&&!rare.has(key)){
+    const blade=rareModel(id,rank)
+    // Only the currently equipped model and legacy rack need to be retained.
+    for(const [old,model] of rare)if(old.startsWith(id+':')){model.removeFromParent();rare.delete(old)}
+    rare.set(key,blade)
     grip.add(blade)
    }
-   const display=id?rare.get(id):kit.models[tool]
+   const display=key?rare.get(key):kit.models[tool]
    grip.userData.tool=tool
    for(const child of grip.children)child.visible=child===display
   }

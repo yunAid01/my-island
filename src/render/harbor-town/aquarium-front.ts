@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {joiner} from '../house-kit.ts'
+import {aquariumWindowSchool} from './aquarium-window-school.ts'
 import {wallSign,type Kit} from '../shop-room.ts'
 import {whaleShark} from '../fishing/aquarium/aquarium-whale.ts'
 import {archShape,archTrim,blue,brass,dome,lamps,stone,turned,type Lamps} from './masonry.ts'
@@ -19,7 +20,11 @@ function waveRoof(k:Kit,s:number){
 }
 function hall(k:Kit,glow:Lamps){
  k.stones(stone.shade,0,-.05,0,w*2,.62,d*2,2,1.1,0xa9a99f)
- k.box(stone.white,0,high/2+.2,-.05,w*2-.3,high-.3,d*2-.3,undefined,.01)
+ // Recess the same hall shell, then close every front-wall section except the two glass bays.
+ k.box(stone.white,0,high/2+.2,-.41,w*2-.3,high-.3,d*2-1.02,undefined,.01)
+ const front=d-.56
+ for(const [x,wide] of [[0,10.8],[-9.675,.35],[9.675,.35]] as const)k.box(stone.white,x,high/2+.2,front,wide,high-.3,.72,undefined,.01)
+ for(const side of [-1,1]){k.box(stone.white,side*7.45,.535,front,4.1,.37,.72);k.box(stone.white,side*7.45,3.51,front,4.1,.48,.72)}
  k.box(stone.warm,0,high+.02,0,w*2+.12,.24,d*2+.12);k.box(blue.roof,0,high-.16,0,w*2-.18,.12,d*2-.18)
  for(const s of [-1,1]){waveRoof(k,s);for(const e of [-1,1])for(const x of [w-.12,5.05])k.box(stone.warm,s*x,high/2+.2,e*(d-.1),.5,high-.3,.42)}
  // Side and back walls carry round-headed windows too.
@@ -35,13 +40,17 @@ function showcase(k:Kit,g:T.Group,s:number){
   k.box(stone.white,0,-.09,.24,cw+.7,.2,.72)
   for(const e of [-1,1])k.box(blue.roof,e*(cw/2+.12),ch/2,.12,.24,ch+.1,.36);k.box(blue.roof,0,ch+.1,.12,cw+.48,.24,.36)
   for(const e of [-1,1])k.box(brass,e*cw/6,ch/2,.2,.05,ch,.05)
+  // Return walls and floor reveal a real recessed water volume.
+  for(const e of [-1,1])k.box(blue.deep,e*cw/2,ch/2,-.36,.08,ch,.8)
+  k.box(blue.deep,0,.02,-.36,cw,.08,.8)
+  k.within(0,0,-.69,{},()=>{
   // Coral and kelp stand against the lit back wall.
   for(let i=0;i<11;i++){const x=-cw/2+.25+i*.36,c=[0xf58d77,0xf7c25b,0x4fb58e,0xef78a0][i%4]!;if(i%4===2)k.tube(c,.045,[[x,.05,.06],[x+.1,.4,.08],[x-.07,.8,.06],[x+.06,1.15+.2*(i%3),.08]],5);else for(let j=-1;j<=1;j++)k.pole(c,x+j*.09,.24+.05*(i%3),.07,.045,.42+.12*(i%3),{rz:-j*.35})}
   for(let i=0;i<14;i++)k.ball(i%3?0xf3dcae:0xe9c98f,-cw/2+.16+i*.29,.05,.08,.2,.1,.1)
-  for(let i=0;i<7;i++){const x=-1.6+i*.53,y=1.1+.6*Math.sin(i*2.1)+.25,c=[0xffb03d,0xfff0d0,0xf26d5b,0x6b7fd6][i%4]!,f=i%2?1:-1;k.ball(c,x,y,.1,.17,.1,.05);k.cone(c,x-f*.2,y,.1,.1,.14,{rz:f*-Math.PI/2});k.ball(0x26333f,x+f*.09,y+.02,.145,.018)}
+  })
  })
- const water=new T.Mesh(new T.PlaneGeometry(cw,ch),new T.MeshStandardMaterial({color:0x1e8fb5,emissive:0x1a86b4,emissiveIntensity:.55,roughness:.4}));water.position.set(s*7.45,.72+ch/2,d-.1);g.add(water)
- const glass=new T.Mesh(new T.PlaneGeometry(cw,ch),new T.MeshStandardMaterial({color:0xcdf6ff,transparent:true,opacity:.16,roughness:.05,depthWrite:false}));glass.position.set(s*7.45,.72+ch/2,d+.09);g.add(glass)
+ const water=new T.Mesh(new T.PlaneGeometry(cw,ch),new T.MeshStandardMaterial({color:0x1e8fb5,emissive:0x1a86b4,emissiveIntensity:.55,roughness:.4}));water.position.set(s*7.45,.72+ch/2,d-.87);water.name="aquarium-window-back";g.add(water)
+ const glass=new T.Mesh(new T.PlaneGeometry(cw,ch),new T.MeshStandardMaterial({color:0xcdf6ff,transparent:true,opacity:.16,roughness:.05,depthWrite:false}));glass.position.set(s*7.45,.72+ch/2,d+.09);glass.name="aquarium-window-glass";g.add(glass)
 }
 function entrance(k:Kit,g:T.Group,glow:Lamps){
  // A shell-ribbed porch standing forward of the hall.
@@ -70,6 +79,7 @@ export function aquariumFront(g:T.Group){
  for(let i=0;i<14;i++){const a=(i+.5)*Math.PI/7,x=3.04*Math.sin(a),z=-.9+3.04*Math.cos(a);glow.add(new T.CircleGeometry(.24,16),x,high+1.68,z,a);const r=new T.TorusGeometry(.26,.06,6,16);k.put(r,brass,x,high+1.68,z,{ry:a});r.dispose()}
  for(const s of [-1,1]){turned(k,stone.white,s*4.5,high+.1,d-1,[[.78,0],[.78,1.5],[.9,1.6],[.9,1.75],[.7,1.75]],20);dome(k,s*4.5,high+1.8,d-1,.86,0,.3,.95)}
  g.add(k.bake('aquarium-hall'));glow.light(g,0xbfeeff,.12,.9)
+ aquariumWindowSchool(g)
  // The whale shark that swims above the porch, cast to a third of life size.
  const whale=new T.Group(),swim=whaleShark(whale);whale.position.set(0,5.95,d+.1);whale.scale.setScalar(.62);whale.rotation.set(.1,.16,.05);g.add(whale);swim(1.4)
  k.box(brass,0,5.4,d,.1,.5,.1)

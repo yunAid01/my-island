@@ -1,3 +1,4 @@
+import {audioOutput} from './audio-volume.ts'
 let context:AudioContext|undefined,muted=false,hushed=false
 export const roomMuted=()=>muted||hushed
 const sleep=()=>{if(context?.state==='running')void context.suspend().catch(()=>{})}
@@ -29,7 +30,7 @@ export function roomSound(notes:readonly number[]=[520,784],interval=.078,loud=.
    envelope.gain.setValueAtTime(.0001,at)
    envelope.gain.exponentialRampToValueAtTime(loud,at+.011)
    envelope.gain.exponentialRampToValueAtTime(.0001,at+ring)
-   note.connect(envelope).connect(ctx.destination)
+   note.connect(envelope).connect(audioOutput(ctx,'effects'))
    note.start(at)
    note.stop(at+ring+.005)
   })

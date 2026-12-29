@@ -7,7 +7,7 @@ import {donate} from '../../../../src/world/fishing.ts'
 import {waterTarget,pond,nearPond} from '../../../../src/world/waters.ts'
 import {ground,span} from '../../../../src/world/journey.ts'
 test('all islands offer eighteen reachable species with distinct day, night and rare draws',()=>{
- assert.equal(new Set(fish.map(f=>f.name)).size,162)
+ assert.equal(new Set(fish.map(f=>f.name)).size,302)
  for(const id of ids){
   const seen=new Set()
   for(const hour of [5,6,18])for(let i=0;i<1000;i++)seen.add(choose(id,hour,i/1000,0,'comet').name)
@@ -73,7 +73,7 @@ test('all holiday gifts remain on walkable ground beyond the lake bank',()=>{
 })
 
 test('large specimens require equipped advanced rods and their intended water; nets cannot bypass them',()=>{
- const giants=fish.slice(144)
+ const giants=fish.slice(144,162)
  assert.equal(giants.length,18)
  for(const f of giants){
   const req=fishRequirement(f.name),water=req.habitat==='fresh'?'lake':req.habitat

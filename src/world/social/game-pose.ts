@@ -1,17 +1,19 @@
 import {isSeat} from '../house-lots.ts'
 import {validRound,type Invitation,type Search,type Hiding} from './hide-seek.ts'
 import type {Pose} from '../pair.ts'
-import {ownerOf,petAt,type Dash,type Recall} from './pet-dash.ts'
-export type Game=Dash|Recall|Invitation|Search|Hiding
+import {ownerOf,petAt,emptyHands,validRecall,type Dash,type Recall} from './pet-dash.ts'
+import {validLure,type Lure} from './pet-lure.ts'
+export type Game=Dash|Recall|Invitation|Search|Hiding|Lure
 const validPower=(n:number)=>Number.isInteger(n)&&n>0&&n<=100
 function validGame(p:Pose){
  const g=p.game
  if(!g||typeof g!=='object'||p.zone!=='home')return false
  if(g.kind==='dash'||g.kind==='recall'){
   if(!Number.isSafeInteger(g.until)||g.until<=0||p.hammerOff)return false
-  return g.kind==='recall'?Object.keys(g).length===2:
-   Object.keys(g).length===3&&!!petAt(g.slot)&&ownerOf(g.slot)!==p.role
+  return g.kind==='recall'?validRecall(g,p.role):
+   (Object.keys(g).length===3&&g.scoop===undefined||Object.keys(g).length===4&&g.scoop===true)&&!!petAt(g.slot)&&ownerOf(g.slot)!==p.role&&emptyHands(p)
  }
+ if(g.kind==='lure')return validLure(g,p)
  return validRound(g,p.role)
 }
 function targeted(p:Pose){

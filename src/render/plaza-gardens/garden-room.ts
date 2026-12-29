@@ -11,6 +11,8 @@ import {crown,greens,lathe,orchid} from './plants.ts'
 import {alpine,fountain,hydrangeas,mapleGarden,tulips} from './garden-far.ts'
 import {helpers} from './helpers.ts'
 import {gardenDesk,gardenDeskWork,gardenHelperWork} from './garden-work.ts'
+import {gardenInteriorControl,type GardenLink} from './garden-interior-control.ts'
+import {gardenInteriorPlants} from './garden-interior-plants.ts'
 import {daylight,drift,glowing,paved,lawns,pathway,type Bed} from './room-kit.ts'
 import {fruits,snappers,sunny,topiary} from './garden-more.ts'
 import {desert,moonlit,orchids,pond,rainforest,roses} from './garden-beds.ts'
@@ -52,7 +54,7 @@ function hanging(k:Joiner){
  }
 }
 const beds:Record<string,(k:Joiner,b:Bed)=>void>={rose:roses,desert,pond,moon:moonlit,orchid:orchids,alpine,hydrangea:hydrangeas,sun:sunny,tulip:tulips,fountain,topiary,maple:mapleGarden,fruit:fruits,snap:snappers,fall:rainforest}
-export function gardenRoomScene():ShopScene{
+export function gardenRoomScene(link?:GardenLink,notice:(text:string)=>void=()=>{}):ShopScene{
  const scene=new T.Scene();scene.background=new T.Color(0x8fc3a4)
  const root=group(scene),k=joiner(1511),sky=shell(k,scene);desk(k);hanging(k);lawns(k,plan.stands.filter(s=>!/keeper|who/.test(s.id)),[0x9ccf74,0x8cc46c,0xa9d67c],0xd8c6a0);root.add(k.bake('garden-room'))
  // Each bed is its own piece, so the ones behind you are never drawn.
@@ -77,9 +79,10 @@ export function gardenRoomScene():ShopScene{
   ['fruit','과일나무 정원','#fff8d8','#e8a83a','#8a5a1a'],['snap','벌레잡이 정원','#f0fbe0','#7aa83a','#46661a'],['sun','해바라기 언덕','#fffbe0','#e8b14a','#7a5a14'],['tulip','튤립 들판','#fff3f6','#f0709a','#9a2f5a'],['alpine','눈꽃 고산 정원','#f2f9ff','#7d9fcf','#34527f'],['hydrangea','수국 언덕','#f1f0ff','#8088e0','#3f468f'],['maple','단풍 연못 정원','#fff3e8','#e0603a','#8a3418'],['fountain','소원 분수','#fffbe8','#e8b14a','#7a5a14'],['topiary','꾸익이 토피어리','#f0fbe9','#5fae55','#2f6a35']] as const){const b=at(id),s=wallSign(root,text,1.5,.38,b.x,.28,b.z+b.d+.07,[...colors]);s.rotation.x=-.18}
  wallSign(root,'꾸익 식물원',3.2,.62,0,3.78,-deep+.32,['#fffaf0','#8fc3a4','#2f7a62'])
  const s=at('keeper'),keeper=animalFigure(root,'fawn');keeper.model.position.set(s.x+gardenDesk.keeperX,gardenDesk.platformHeight,s.z+gardenDesk.keeperZ);const work=gardenDeskWork(root,keeper,s)
+ const planting=link&&gardenInteriorControl(link,notice),renderPlants=link&&gardenInteriorPlants(scene,link.stock)
  const day=new T.Color(0xcdeee4),dusk=new T.Color(0x3d5688)
- return {scene,light(now){light(now);sky.color.copy(day).lerp(dusk,.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(scene.userData.night as number|undefined)??0))))},tick(t,visitor){
-  waterClock.value=t;breathe(keeper,t);work(t,visitor);crew(t,visitor);jets(t);flakes(t);sails.rotation.z=t*.5;foam(t);spores(t);petals(t);bubble(t)
+ return {scene,...(planting?{openGarden:planting.open,floorPrompt:planting.prompt,floorAction:planting.action,floorBlocked:planting.blocked,clearFloor:planting.clear}:{}),light(now){light(now);sky.color.copy(day).lerp(dusk,.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(scene.userData.night as number|undefined)??0))))},tick(t,visitor){
+  renderPlants?.();waterClock.value=t;breathe(keeper,t);work(t,visitor);crew(t,visitor);jets(t);flakes(t);sails.rotation.z=t*.5;foam(t);spores(t);petals(t);bubble(t)
   for(const {bug,i} of wings){const a=t*(.32+.07*i)+i*2.1;bug.root.position.set((i-1)*8+2.3*Math.cos(a),1.9+.35*Math.sin(a*2.3),2+5*Math.sin(a*.9));bug.root.rotation.set(.15,Math.atan2(-2.3*Math.sin(a),4.5*Math.cos(a*.9)),0);bug.flap(t)}
  }}
 }

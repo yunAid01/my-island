@@ -17,6 +17,9 @@ export function understudies(){
   },
   // 1 is a whole neighbour, 0 nobody; talking and visiting need all of one.
   size:(role:number)=>size[role]??1,
+  // The actual couple avatar takes over instantly, so a reconnect cannot
+  // show both the live player and the same-face resident during fade-out.
+  avatarSize:(role:number)=>playing.has(role)?0:size[role]??1,
   home:(role:number)=>!playing.has(role)&&(size[role]??1)===1
  }
 }

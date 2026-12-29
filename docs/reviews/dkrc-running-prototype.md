@@ -1,0 +1,11 @@
+# DKRC running prototype
+Base 4048814 (#63); isolated local only.
+- Existing clock-resident running route uses longer distance-driven stride, 39% stance, brief airborne phase, arm counter-swing, lean, ground anchors; walk/idle stays unchanged.
+- Original flag logo, fixed hoist, speed and relative-wind curvature in an outboard safety envelope. Analytic model, not full physics. Larger participant flag 2.28 x 1.45, actual mitten socket and existing tools unchanged.
+- Two collision-checked guest slots sampled on existing route. Visual harness stages two actual Botta walking-host models with the DKRC group only; full-game guest approach, return, duplicate suppression, dedicated gait and roster gating are not integrated.
+- Existing explicit player join is legacy mode 4 only. No world membership, save, rewards or movement controls changed.
+- Review harness: tools/dkrc-running-prototype-preview.mjs uses installed Chrome and actual Three.js rigs and hill. Six angle inspection plus PC/mobile; screenshots not committed. Full game, multiplayer, actual guest life and mesh performance remain to verify.
+## Trailing flag and nearby prompt feedback revision
+Signed relative airflow is world breeze minus measured player displacement velocity (or exact group-path velocity), transformed into current runner-local coordinates. The pole is fixed to the right hand and tilted outboard; cloth vertices transform horizontal tail motion by the exact inverse lean. A small outward safety bend prevents wind from sweeping through the head. The old purely sideways flag is replaced by a dominant rearward tail at normal run speed. This is analytic cloth, not full cloth simulation.
+Prompt range now covers any of the moving group within seven metres, not a narrow spot behind the last runner. Joined range extends to ten metres to reduce flicker. The player still must be on the hill floor, not actively using another tool/menu, and not overlapping a runner. Existing interaction priority and movement remain unchanged. This is still an active-run legacy mode-four prototype; no new roster or multiplayer activation.
+Run the existing join preview with JOIN_NEAR_LEADER=1 to demonstrate the button alongside the leader rather than at the tail.

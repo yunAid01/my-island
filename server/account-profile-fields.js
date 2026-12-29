@@ -1,9 +1,10 @@
+import {insectCount,legacyInsectCount} from '../src/world/insect-count.js'
 import {validProfile} from './profile-state.js'
 const record=v=>!!v&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const has=(o,k)=>Object.hasOwn(o,k)
 const globalHome=new Set(['badges','worms','rest','gear','miles','wood','axe','can','stock','caught','harvested',
  'attendance','starlight','bait','aquarium','cupboard','dishes','seeds','fruit','rodRack','fishingKit','whaleSightings','defeated',
- 'watercraft','garage','relics','forged','shares','petRack'])
+ 'watercraft','garage','relics','forged','shares','petRack','isles'])
 const estateHome=new Set(['letter','built','levels','plots','cut','furniture','furnitureRooms','roomFinishes',
  'freePlots','meadow','eastFarm','picked','woods','decor','build','fireUntil','giftLog','presents'])
 const globalTop=new Set(['fish','homeTank','wardrobe','tool','petOutfits','boksul'])
@@ -62,6 +63,9 @@ export function joinAccountProfile(assets,estate,slot){
  for(const [k,v] of Object.entries(nested))if(has(a.home,k)||has(e.home,k)){
   if(!has(a.home,k))return null
   home[k]={...structuredClone(v.fallback),...structuredClone(a.home[k]),...structuredClone(e.home[k]??{})}
+  // A second estate may predate the account's expanded insect collection.
+  if(k==='insects'&&home[k].total?.length===insectCount&&Array.isArray(home[k].ready)&&home[k].ready.length===legacyInsectCount)
+   home[k].ready.push(...Array(insectCount-legacyInsectCount).fill(0))
  }
  const profile={version:1,role:slot,...pick(a,[...globalTop]),...pick(e,[...estateTop]),home}
  return validProfile(profile,slot)?profile:null

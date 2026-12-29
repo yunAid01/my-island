@@ -22,3 +22,32 @@ test('local explicit join and cancel leave position, inventory and other session
   for(const mode of [0,5]){selectHillHamlet(mode);assert.equal(session.join(frame),false)}
  }finally{selectHillHamlet(0)}
 })
+
+test('join button is reliably available near front, middle or back of moving team, then cancels if far or busy',()=>{
+ selectHillHamlet(4)
+ try{
+  const seconds=groupRunTiming(clubStay*3).run+14
+  const base={seconds,home:true,solo:true,busy:false,emptyHand:true},team=['beomjin','seoyeon','taeyoung']
+  for(const id of team){
+   const at=clubAt(id,seconds),session=runJoinPilot()
+   const around=[[-2,0],[2,0],[0,2],[0,-2]].map(([x,z])=>({...base,x:at.x+x,z:at.z+z}))
+   const options=around.filter(f=>session.label(f))
+   assert.ok(options.length>=2,JSON.stringify({id,around}))
+   for(const option of options){assert.ok(session.join(option));assert.ok(session.label(option));session.leave()}
+  }
+  assert.equal(runJoinPilot().label({...base,x:999,z:999}),undefined)
+  const at=clubAt('beomjin',seconds)
+  assert.equal(runJoinPilot().label({...base,x:at.x+2,z:at.z,busy:true}),undefined)
+ }finally{selectHillHamlet(0)}
+})
+test('actual rendered crew gate prevents phantom join while resident models load or are hidden',()=>{
+ selectHillHamlet(4)
+ try{
+  const seconds=groupRunTiming(clubStay*3).run+14,a=clubAt('taeyoung',seconds)
+  const frame={seconds,x:a.x-3.8*Math.sin(a.yaw),z:a.z-3.8*Math.cos(a.yaw),home:true,solo:true,busy:false,emptyHand:true}
+  const session=runJoinPilot(),shown={...frame,visibleRunners:['beomjin','seoyeon','taeyoung']}
+  assert.equal(session.label({...frame,visibleRunners:[]}),undefined)
+  assert.equal(session.label({...frame,visibleRunners:['beomjin','taeyoung']}),undefined)
+  assert.ok(session.join(shown));assert.equal(session.update({...shown,visibleRunners:[]}),false)
+ }finally{selectHillHamlet(0)}
+})

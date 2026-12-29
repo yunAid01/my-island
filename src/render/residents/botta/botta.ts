@@ -8,6 +8,7 @@ import type {Friendship} from '../../../world/residents/dialogue/conversation.ts
 import {bottaVillage} from './botta-village.ts'
 import {bottaAct,type Played} from './botta-acts.ts'
 import {bottaTopics,groupTalk,personalTalk} from '../../travel-talk-now.ts'
+import {residentGreeting} from '../dialogue/living-controls.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
 
 const ink=0x211c22,cream=0xfff9e9,honey=0xffb630
@@ -282,8 +283,8 @@ export function botta(scene:T.Scene,friendship?:Friendship){
   reaction=time
   const own=(who:Host)=>bottaHomes.indexOf(who)
   card??=visitCard(who=>({lines:personalTalk('botta',own(who),time)??[hostOpening(own(who),host.visits++)],topics:bottaTopics(own(who),who.choices)}),()=>{reaction=time})
-  const bonus=friendship?.(h.id,'talk'),first=host.visits++===0?[hostOpening(i,0)]:personalTalk('botta',i,time)??[hostOpening(i,host.visits)]
-  card.show(h,bonus?[...first,bonus]:first,bottaTopics(i,h.choices))
+  const prefix=residentGreeting(h.id,'alley','shop'),bonus=friendship?.(h.id,'talk'),first=host.visits++===0?[hostOpening(i,0)]:personalTalk('botta',i,time)??[hostOpening(i,host.visits)]
+  card.show(h,[...(prefix?[prefix]:[]),...first,...(bonus?[bonus]:[])],bottaTopics(i,h.choices))
  }
  function listen(g:ReturnType<typeof bottaMeetings>[number],p:T.Vector3){
   if(open())return
@@ -373,5 +374,5 @@ export function botta(scene:T.Scene,friendship?:Friendship){
   view.x=-side*.804;view.z=.595
   return actions[bottaHomes.indexOf(near)]
  }
- return {spot:bottaSpot,point,view,residents,open,paired,wide:()=>ear.open()&&wide,listening:ear.open,tick,band,meet:first.meet,blocked:bottaBlocked}
+ return {spot:bottaSpot,point,view,residents,open,samples:()=>set.visible&&!open()?(actors??[]).flatMap((host,i)=>{const path=bottaLife(i,travel);return path.moving||path.kind==='nap'?[]:[{id:bottaHomes[i]!.id,x:path.x,y:host.actor.position.y,z:path.z,stationary:true}]}):[],paired,wide:()=>ear.open()&&wide,listening:ear.open,tick,band,meet:first.meet,blocked:bottaBlocked}
 }

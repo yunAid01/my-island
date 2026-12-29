@@ -52,7 +52,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   hunt?.tick(id,!document.hidden&&!strikes.arm.waiting(),local?.fieldSlot!==undefined,combatHint)
   const p=actor.position,wild=id!=='home'
   if(wild||isWeapon(tool))fight()
-  if(impact.duel?.(wild?{key:current,t,actor,armed:isWeapon(tool)&&!document.querySelector('dialog[open]'),online:!!profile,alone:!hunt,ground:(x,z)=>ground(id,seed,x,z),notice}:undefined))strikes.arm.cancel()
+  if(impact.duel?.(wild?{key:current,t,actor,armed:isWeapon(tool)&&!globalThis.document?.querySelector?.('dialog[open]'),online:!!profile,alone:!hunt,ground:(x,z)=>ground(id,seed,x,z),notice}:undefined))strikes.arm.cancel()
   const woozy=impact.dizzy?.()
   const discovery=landmarkOffer(id,seed,()=>actor.position,()=>key===current&&where()===id,book)
   if(discovery)return discovery

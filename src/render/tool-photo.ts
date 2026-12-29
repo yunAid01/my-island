@@ -23,6 +23,12 @@ export const gearPhotos={rod:7,reel:4,line:4,float:4,bait:4,net:4} as const
 const gearCount=Object.values(gearPhotos).reduce((a,b)=>a+b,0)
 let tackleReady=false
 export function gearPhoto(kind:keyof typeof gearPhotos,index:number){
+ if(kind==='rod'&&index===gearPhotos.rod){
+  const icon=document.createElement('i')
+  icon.style.cssText='display:block;flex:none;width:52px;height:52px'
+  icon.innerHTML='<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><path d="M9 44L43 7" stroke="#462b33" stroke-width="4" stroke-linecap="round"/><path d="M24 28L43 7" stroke="#f4773c" stroke-width="2" stroke-linecap="round"/><path d="M12 42L20 32" stroke="#b86642" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="38" r="5" fill="#6b3740" stroke="#f2b871" stroke-width="2"/><path d="M43 7Q48 29 37 43" fill="none" stroke="#e6d9c0"/><path d="M35 42v5" stroke="#ff7136" stroke-width="3" stroke-linecap="round"/></svg>'
+  return icon
+ }
  if(!tackleReady){
   tackleReady=true
   const style=document.createElement('style')

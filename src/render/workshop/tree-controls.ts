@@ -14,13 +14,13 @@ import type {CloseUp,Host,WorkshopState} from './contracts.ts'
 type Tree=HomeTree|IslandTree
 type Tending=(type:'harvest'|'chop',spot:{x:number,z:number},apply:()=>string|undefined,crop?:number|'coconut')=>void
 type Input={
- ctx:Host,s:WorkshopState,busy:()=>boolean,show:(page:number)=>void,save:()=>void,tend:Tending,
+ ctx:Host,s:WorkshopState,bonus:()=>boolean,busy:()=>boolean,show:(page:number)=>void,save:()=>void,tend:Tending,
  approach:(x:number,z:number,reach:number,arrive:()=>void)=>void,
  claim:(slot:number)=>void
 }
 // The one way to deal with a tree, on every island: look at it, pick its fruit
 // or fell it.
-export function treeControls({ctx,s,busy,show,save,tend,approach,claim}:Input){
+export function treeControls({ctx,s,bonus,busy,show,save,tend,approach,claim}:Input){
  const {resources}=ctx,choice=treeChoice(ctx.reset),own=homeForest(ctx.woods,()=>s,ctx.now,resources)
  type Forest=Pick<typeof own,'nearest'|'slot'|'name'|'woods'>&{
   fruit:(t:Tree)=>number|undefined,crop:(t:Tree)=>number|'coconut',pick:(t:Tree,home:WorkshopState)=>string|undefined,
@@ -52,8 +52,9 @@ export function treeControls({ctx,s,busy,show,save,tend,approach,claim}:Input){
    const cut=at.chop(tree,s,ctx.player().position)
    if(!cut){ctx.notice('나무 상태를 다시 확인해 줘.');return}
    friends.felled(at.slot(tree as HomeTree),cut.until,cut.yaw)
-   harvestEvent('wood',3)
-   save();return cut.note
+   const extra=!ctx.onHome()&&bonus()
+   harvestEvent('wood',extra?4:3)
+   save();return cut.note+(extra?' · 섬 특화 도끼 목재 +1':'')
   })
  }
  function look(tree:Tree,rest:number){

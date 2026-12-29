@@ -14,7 +14,7 @@ function shell(x:number,z:number){
  const nx=216,ny=31,lip=7,rows=ny+lip+1,at=path.getSpacedPoints(nx),length=path.getLength(),positions:number[]=[],rgb:number[]=[],faces:number[]=[],c=new T.Color()
  for(let i=0;i<=nx;i++){
   const p=at[i]!,q=at[Math.min(nx,i+1)]!,r=at[Math.max(0,i-1)]!,tx=q.x-r.x,tz=q.z-r.z,l=Math.hypot(tx,tz),normalX=-tz/l,normalZ=tx/l,a=length*i/nx
-  const high=4.6+.4*Math.sin(a*.65)+.24*Math.sin(a*1.44+.6),crease=.5+.5*Math.sin(a*.79+Math.sin(a*.26)*2)
+  const high=4.9+.58*Math.sin(a*.46)+.28*Math.sin(a*1.44+.6),crease=.5+.5*Math.sin(a*.79+Math.sin(a*.26)*2)
   for(let j=0;j<rows;j++){
    const t=Math.min(1,j/ny),y=t*high,band=layer(a,y),ledge=Math.sin(band*8),seam=1-T.MathUtils.smoothstep(Math.abs(ledge),.06,.46)
    const rib=Math.abs(Math.sin(a*.43+.5*Math.sin(y*.63)))**3
@@ -31,12 +31,15 @@ function shell(x:number,z:number){
    }
    const out=-.37+corrugation-.095*seam+.18*Math.exp(-y*3)+over+fins
    const roof=Math.max(0,j-ny)/lip
-   const d=out-roof*(1.85+.32*Math.sin(a*.55))
+   const rear=p.z<-z+.6,arch=(p.x/1.92)**2+((y-1.35)/2.15)**2
+   const recess=rear?(1-T.MathUtils.smoothstep(arch,.65,1.16))*(1-T.MathUtils.smoothstep(y,2.7,3.65)):0
+   // A shadowed continuation at the end of the working chamber, beyond walkable ground.
+   const d=out-roof*(1.55+.32*Math.sin(a*.55))-.87*recess-.22*Math.sin(a*.52)*T.MathUtils.smoothstep(y,1.2,3.4)
    positions.push(p.x+normalX*d,y-.06+roof*(.35+.2*Math.sin(a*.92)),p.z+normalZ*d)
    const mottled=.5+.5*noise(a*.64,y*1.3,a*.22)
    const stripe=.5+.5*Math.sin(band*5.2+.5*Math.sin(a*.6))
    c.copy(dark).lerp(slate,.32+.46*mottled+.15*stripe).lerp(warm,.16+.19*(1-t))
-   c.multiplyScalar((1-.34*seam)*(1-.25*Math.exp(-y*2.8))*(1-.34*roof))
+   c.multiplyScalar((1-.34*seam)*(1-.25*Math.exp(-y*2.8))*(1-.34*roof)*(1-.79*recess))
    rgb.push(c.r,c.g,c.b)
    if(i&&j){const f=(i-1)*rows+j-1;faces.push(f,f+rows,f+1,f+1,f+rows,f+rows+1)}
   }

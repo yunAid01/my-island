@@ -30,5 +30,5 @@ export function clubChatter(t:number,present:readonly ChatterMember[]){
  const turn=Math.floor(age/chatterTurn),line=script[turn]
  if(!line)return
  const [who,text]=line,speaker=group.find(p=>p.id===who)!
- return {speaker,text,participants:group,turn,round,speaking:age%chatterTurn<chatterTurn-.35}
+ return {speaker,text,participants:group,lines:script,turn,round,speaking:age%chatterTurn<chatterTurn-.35}
 }

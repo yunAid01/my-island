@@ -50,7 +50,7 @@ impact.duel=h=>{
  watch??=setInterval(()=>{if(now()-seen>.6)leave()},400)
  // Every visit starts with all five hearts, however the last one ended.
  if(fresh){key=h.key;hearts=newHearts();foe=undefined;landed=undefined;mark?.hide()}
- bar??=heartBar(document.getElementById('game')??document.body,heartRules.full)
+ if(typeof document!=='undefined')bar??=heartBar(document.getElementById('game')??document.body,heartRules.full)
  const from=landed;landed=undefined;let struck=false
  if(from){
   const got=hurt(hearts,t)
@@ -63,7 +63,7 @@ impact.duel=h=>{
  }
  const back=mend(hearts,t,{friend:h.online&&hearts.left<=0?closest(h.actor,t):Infinity,eating:t-eaten<.4})
  if(back==='helped')h.notice('친구가 일으켜 줬어! 하트가 모두 돌아왔어.');else if(back==='up')h.notice('휴, 정신을 차렸어. 바닥에 붉은 원이 생기면 얼른 비켜서자!')
- const left=dizzyLeft(hearts,t);bar.show(hearts.left,left?'어질어질 '+Math.ceil(left)+'초':'')
+ const left=dizzyLeft(hearts,t);bar?.show(hearts.left,left?'어질어질 '+Math.ceil(left)+'초':'')
  return struck
 }
 impact.dizzy=()=>hunter?dizzyLeft(hearts,now()):0

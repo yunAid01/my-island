@@ -37,7 +37,7 @@ type Context={
  studio:ReturnType<typeof workshop>,fun:ReturnType<typeof playMenu>,hammer:ReturnType<typeof hammerControls>,
  residents:ReturnType<typeof neighbors>,mounts:ReturnType<typeof mount>[],footprints:ReturnType<typeof contactShade>[],
  portraitBodies:T.Object3D[],jumps:number[],tools:Tool[],visitors:ReturnType<typeof onlineVisitors>|null,
- scenery:(x:number,z:number)=>boolean,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined}
+ scenery:(x:number,z:number)=>boolean,bridgeFloor?:(region:Region,x:number,z:number)=>number|null,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined}
 }
 type Frame={
  p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,rooted:boolean,
@@ -47,7 +47,7 @@ type Frame={
 }
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
-export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,live,role,newTown}:Context){
+export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
   if(daze)({x,z}=daze.steer(x,z,t))
@@ -55,8 +55,8 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
   const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
   const barred=id==='home'?(a:number,b:number)=>scenery(a,b)||trainBlocks(a,b):scenery
-  const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,barred):
-   advance(id,seed,beforeX,beforeZ,vx,vz,dt,barred)
+  const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,barred,!live&&rides.variant(active)==='king-bear'?.68:1):
+   advance(id,seed,beforeX,beforeZ,vx,vz,dt,barred,(x,z)=>bridgeFloor?.(id,x,z)??null)
   for(const actor of players){
    const fallen=actor.root===p?effect.fall:nearbyPeer?.fall
    actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:0,12,dt)
@@ -80,7 +80,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   players.forEach((actor,i)=>{
    const distance=walked[i]!+(i===active?moved:0)
    const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
-   actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool),live&&i!==active?nearbyPeer?.gear:angler.gear())
+   actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool),live&&i!==active?nearbyPeer?.gear:angler.gear(),i===active?studio.equippedRelicRank(tool??''):1)
   })
   const joy=angler.joy()
   players.forEach((actor,i)=>actor.work(i===active?task.action:'',task.action?task.dt:attack,task.crop??(id==='home'?undefined:id)))
@@ -103,7 +103,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   players[active].snack(residents.snack()??bite)
   if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
-  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0)))
+  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0),live?undefined:rides.variant(i)))
   convoy.draw(t)
   if(id==='home'){
    players.forEach((actor,i)=>{const q=actor.root.position;if(i===active&&slidePoint&&!slidePoint.climb)actor.slide(t);else if(inSwimPose(q.x,q.y,q.z))actor.swim(t,i===active?moved>.001:walked[i]!>.001,q.x>waterparkPools[1].left);else if(inSlidePose(q.x,q.y,q.z))actor.slide(t)})

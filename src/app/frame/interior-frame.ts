@@ -53,7 +53,7 @@ export function interiorFrame({renderer,role,players,live,choices,hairs,tailor,c
   if(room.inside()){
    const {x,z}=movement.axes()
    const moved=room.update(x,z,dt,elapsed)
-   players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active],chosenRare(studio.state(),tools[active]))
+   players[active].animate(room.sleeping()?0:t,moved>.001?1:0,false,moved,room.busy()?'':tools[active],chosenRare(studio.state(),tools[active]),undefined,studio.equippedRelicRank(tools[active]!))
    room.pose()
    players[active].snack(room.snack())
    if(live)syncRoom(room.viewFor(role))

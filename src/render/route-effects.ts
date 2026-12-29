@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {galaxyHeight} from '../world/rail-profile.ts'
+import {routeFish,routeFishPose} from './route-fish.ts'
 import {charms} from './route-charms.ts'
 
 function sculpture(id:Region){
@@ -26,7 +27,7 @@ const hues={sky:0xe3fdff,desert:0xffd678,lava:0xff9b41,squirrel:0xffdea4,ice:0x9
 export function routeEffects(parent:T.Group,id:Region,reduced:boolean){
  const dive=id==='deep',water=id==='amazon',rail=id==='moon'
  const seed=(i:number)=>T.MathUtils.euclideanModulo(Math.sin(i*77.713+9.431)*34781,1)
- const pieces=new T.InstancedMesh(sculpture(id),new T.MeshStandardMaterial({
+ const pieces=new T.InstancedMesh(water||dive?routeFish(dive):sculpture(id),new T.MeshStandardMaterial({
   vertexColors:true,side:T.DoubleSide,roughness:.52,emissive:hues[id],emissiveIntensity:id==='lava'||rail?.39:.082
  }),reduced?24:dive?110:76)
  pieces.frustumCulled=false
@@ -68,6 +69,13 @@ export function routeEffects(parent:T.Group,id:Region,reduced:boolean){
    const {x,y,z,scale,angle:a}=layout[i]!
    const drift=dive?-1.95*t:id==='desert'?-1.32*t:Math.sin(a+t*.95)
    const px=back&&dive?127-x-drift:back?118-x+drift:x+drift
+   if(water||dive){
+    const pose=routeFishPose(t,a,dive,dive?!back:back,scale)
+    dummy.position.set((back?(dive?127:118)-x:x)+pose.dx,dive?-1.3+y*4+pose.y:pose.y,z+pose.z)
+    dummy.rotation.set(0,pose.yaw,pose.pitch)
+    dummy.scale.setScalar(scale)
+    dummy.updateMatrix();pieces.setMatrixAt(i,dummy.matrix);continue
+   }
    const wave=Math.sin(t*1.85+a)
    const base=water?1.7:dive?0:rail?7+galaxyHeight(px):7
    let h=base+(y-.35)*(water?6:10)+wave*.65

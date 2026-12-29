@@ -14,7 +14,7 @@ import {accountHomeVisits} from './account-home-visits.ts'
 import {localVoyage,pacedPort,type TripPlan} from './account-main-voyage.ts'
 declare const LOCAL_VISITS:boolean
 
-type Existing=Awaited<ReturnType<Transport>>&{worldId:string}
+type Existing=Awaited<ReturnType<Transport>>&{worldId:string,privateLifePilot?:boolean}
 type Start=(session:MainPort)=>Promise<()=>void>
 export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,release:()=>Promise<void>,
  display:SelfDisplay,row:Existing,start:Start,plan?:TripPlan){
@@ -110,7 +110,15 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
   const look={avatar:display.avatar,hair:display.hair}
   const check=startupLease(()=>lease.until,ready,async()=>{lease=await renew()})
   const prepare:MainPort['prepare']=phase=>{document.body.dataset.localStep=phase;return check()}
-  dispose=await start({live,role,capacity,worldId,profile,look,input,drawn,join,prepare,hunt:trip?.hunt})
+  const privateRequest:MainPort['privateRequest']=async(channel,body)=>{
+   if(!ready()||location.hostname!=='127.0.0.1')throw Error('Closed')
+   const result=await fetch(channel==='profile'?'/api/profile':'/api/private-photos',{
+    method:'POST',cache:'no-store',redirect:'error',credentials:'omit',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+ticket.token},body:JSON.stringify(body)})
+   if(!result.ok)throw Error('Private request refused')
+   return result.json()
+  }
+  dispose=await start({privateRequest:row.privateLifePilot===true?privateRequest:undefined,live,role,capacity,worldId,profile,look,input,drawn,join,prepare,hunt:trip?.hunt})
   if(closed){dispose();throw Error('Expired')}
   return {stop}
  }catch(e){

@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {interior} from '../../world/shop-interiors.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+
 import {wallSign} from '../shop-room.ts'
-import {glowing} from '../plaza-gardens/room-kit.ts'
 import {lathe,rocks} from '../plaza-gardens/plants.ts'
 import {bubbles,lightOn,surface} from './aquarium-water.ts'
 import {blue,brass,stone} from './masonry.ts'
-import {eel,jellyfish,penguin,seahorse,turtle,type Moving} from './sea-friends.ts'
+import {aquariumSites} from '../../world/fishing/aquarium/aquarium-accessories.ts'
+import {jellyfish,penguin,turtle,type Moving} from './sea-friends.ts'
 
 const at=(id:string)=>interior('aquarium').stands.find(s=>s.id===id)!
 const glass=new T.MeshPhysicalMaterial({color:0x8fe0ff,transparent:true,opacity:.14,roughness:.05,depthWrite:false,side:T.DoubleSide})
@@ -19,7 +19,7 @@ function pillar(k:Joiner,x:number,z:number,c:number){
 }
 function kelp(k:Joiner){
  // The left of the tunnel is a kelp forest; the right stays a coral garden.
- for(let i=0;i<34;i++){const x=-11.4+k.roll()*8.6,z=-3.2+k.roll()*5.8,h=1.2+1.1*k.roll(),q=i*1.7;k.tube(0x3f8a5c,.035,Array.from({length:7},(_,j)=>[x+.16*Math.sin(j*1.2+q),.1+h*j/6,z+.12*Math.cos(j*1.1+q)] as const),5)
+ for(let i=0;i<34;i++){const x=-11.4+k.roll()*8.6,z=-3.2+k.roll()*5.8,h=1.2+1.1*k.roll(),q=i*1.7;if(aquariumSites.some(([a,b])=>Math.hypot(x-a,z-b)<1.7))continue;k.tube(0x3f8a5c,.035,Array.from({length:7},(_,j)=>[x+.16*Math.sin(j*1.2+q),.1+h*j/6,z+.12*Math.cos(j*1.1+q)] as const),5)
   for(let j=1;j<7;j++)for(const e of [-1,1])k.ball([0x5fb36a,0x7cc35a,0x3f9a6a][(i+j)%3]!,x+.16*Math.sin(j*1.2+q)+e*.14,.1+h*j/6,z+.12*Math.cos(j*1.1+q),.16,.05,.06,{rz:e*.5})}
  rocks(k,[[-10.4,-1.8,.55],[-7.6,1.6,.42],[-5.2,-2.2,.38],[-9.2,.6,.34]],0x6f8a86)
  for(let i=0;i<16;i++)k.ball([0xf08a6a,0xf7bd57,0xe8739a][i%3]!,-11+k.roll()*7.6,.14,-3+k.roll()*5.4,.1,.07,.1)
@@ -64,21 +64,19 @@ export function hall(scene:T.Scene,root:T.Group){
  for(const [id,text] of [['penguins','펭귄 얼음마을'],['horses','해마와 정원장어'],['deep','깊은 바다'],['pearl','진주조개']] as const){const b=at(id),s=wallSign(root,text,Math.min(1.9,b.w*1.6),.4,b.x,.26,b.z+b.d+.05,['#fff8e6','#e9b44a','#23508a']);s.name='hall-sign'}
  const jellies=tints.map((c,i)=>{const b=at('jelly'+i),two=[0,1].map(j=>jellyfish(scene,c,j?.55:.85));return (t:number)=>two.forEach((m,j)=>{m.root.position.set(b.x+.3*Math.sin(t*.4+i+j*3),1.75+j*.85+.32*Math.sin(t*.5+i*1.3+j*2),b.z+.26*Math.cos(t*.37+i+j*3));m.move(t+i+j*1.7)})})
  const pen=at('penguins'),walkers=[0,1,2,3].map(i=>penguin(scene,i===3?.62:.85)),divers=[0,1].map(()=>penguin(scene,.75))
- const horse=at('horses'),riders=[0xffa94d,0xf27fb0,0xffd75e].map((c,i)=>seahorse(scene,c,i===2?.6:.95)),eels=Array.from({length:7},(_,i)=>eel(scene,i))
- const sea=[turtle(scene),turtle(scene,.6)],deep=at('deep'),lure=new T.Mesh(new T.SphereGeometry(.09,12,9),glowing(0xaef6ff,3)),angler=new T.Group();{const k=joiner(977);k.ball(0x5a4a7a,0,0,0,.4,.34,.3);k.ball(0x2a2040,.3,-.08,0,.14,.17,.22);for(let i=0;i<5;i++)k.cone(0xf4f0e0,.37,-.0,-.14+i*.07,.02,.11,{rx:Math.PI});for(const e of [-1,1]){k.ball(0xffffff,.2,.16,e*.18,.085);k.ball(0x1a1430,.255,.17,e*.2,.045);k.ball(0x7a68a0,-.05,-.1,e*.3,.16,.05,.12)}k.ball(0x7a68a0,-.46,.02,0,.13,.2,.05);k.tube(0x7a68a0,.02,[[.1,.3,0],[.25,.62,0],[.52,.6,0]],5);angler.add(k.bake('angler'))}angler.add(lure);lure.position.set(.54,.54,0);scene.add(angler)
+ const sea=[turtle(scene),turtle(scene,.6)],deep=at('deep')
  const squid=[0,1,2].map(i=>jellyfish(scene,[0x7fa8ff,0x9ff0ff,0xd0a8ff][i]!,.3)),glow=new T.PointLight(0x8fe6ff,3,3,1.6);glow.position.set(deep.x+.2,1.8,deep.z);scene.add(glow)
- const bubble=bubbles(scene,[[at('pearl').x+.5,at('pearl').z,2.5],[horse.x-1.9,horse.z+1.6,2.9],...tints.map((_,i)=>[at('jelly'+i).x+.5,at('jelly'+i).z,3.4] as const)])
+ const bubble=bubbles(scene,[[at('pearl').x+.5,at('pearl').z,2.5],[at('horses').x-1.9,at('horses').z+1.6,2.9],...tints.map((_,i)=>[at('jelly'+i).x+.5,at('jelly'+i).z,3.4] as const)])
  const face=(m:Moving,x:number,y:number,z:number,dx:number,dz:number)=>{m.root.position.set(x,y,z);m.root.rotation.y=Math.atan2(dx,dz)}
  return (t:number,z:number)=>{
+  // Fish live in the donated-specimen displays; non-fish educational animals keep their own exhibits.
   if(z>1){
    jellies.forEach(j=>j(t))
    walkers.forEach((m,i)=>{const a=t*.32-i*.55,x=1.3*Math.sin(a),q=.36*Math.cos(a*2);face(m,pen.x-.25+x,.86,pen.z-.62+q*.5,Math.cos(a),-Math.sin(2*a)*.4);m.move(t*1.4+i*.6)})
    divers.forEach((m,i)=>{const a=t*.75+i*3.1;face(m,pen.x+1.7*Math.sin(a),.5+.16*Math.sin(a*2),pen.z+1.2+.75*Math.cos(a),1.7*Math.cos(a),-.75*Math.sin(a));m.root.rotation.x=1.15;m.move(t*3+i)})
-   riders.forEach((m,i)=>{m.root.position.set(horse.x+(i-1)*.95+.18*Math.sin(t*.5+i),1.75+.22*Math.sin(t*.9+i*1.8),horse.z+.55+.3*Math.sin(t*.4+i*2));m.root.rotation.y=.5*Math.sin(t*.35+i);m.move(t+i)})
-   eels.forEach((m,i)=>{m.root.position.set(horse.x-1.7+i*.57,.55-.32*Math.max(0,Math.sin(t*.45+i*1.9)-.45),horse.z+1.55+.35*(i%2));m.move(t+i*.8)})
   }
   if(z<4){sea.forEach((m,i)=>{const a=t*(.11+.03*i)+i*2.6,rx=8.6-i*2,rz=1.3;face(m,rx*Math.sin(a),2.1+i*1.3+.3*Math.sin(a*3),-10.1+rz*Math.cos(a),rx*Math.cos(a),-rz*Math.sin(a));m.move(t+i)})
-   angler.position.set(deep.x+.18*Math.sin(t*.4),1.45+.1*Math.sin(t*.8),deep.z+.1);angler.rotation.y=-.5+.35*Math.sin(t*.3);squid.forEach((m,i)=>{m.root.position.set(deep.x-.7+i*.65,2.1+.18*Math.sin(t*.7+i*2),deep.z-.4+.2*Math.sin(t*.5+i));m.move(t*1.3+i)})}
+   squid.forEach((m,i)=>{m.root.position.set(deep.x-.7+i*.65,2.1+.18*Math.sin(t*.7+i*2),deep.z-.4+.2*Math.sin(t*.5+i));m.move(t*1.3+i)})}
   bubble(t)
  }
 }

@@ -1,3 +1,5 @@
+import {splitLocalSave} from './local-save-fields.ts'
+export {refreshSettlement} from './local-save-fields.ts'
 import {stripInvalidTownFields,type Shares,type MineBag,type PetRack,type GiftLog} from './new-town-save.js'
 import {validWhaleSightings,type WhaleKey} from './whale-sightings.js'
 import {validAttendance,type Attendance} from './attendance.js'
@@ -40,18 +42,12 @@ export type Settlement=ReturnType<typeof fresh> & {
  defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,presents?:number,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
-// Tools, quests and shops share the same settlement even after another tab saves.
-// Drop absent optional upgrades as well as replacing the saved resources.
-export function refreshSettlement(current:Settlement,next:Settlement){
- for(const key of Object.keys(current))if(!Object.hasOwn(next,key))Reflect.deleteProperty(current,key)
- Object.defineProperties(current,Object.getOwnPropertyDescriptors(next))
-}
 export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s
  try{
   // The single-device save includes both gardens. They never enter an online home.
-  const {localYards,localFires,localBuilds,...home}=JSON.parse(data)
+  const {home}=splitLocalSave(data)
   const v={...fresh(),...home} as Settlement
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight

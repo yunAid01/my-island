@@ -1,0 +1,8 @@
+# Monster bonus loot · local prototype
+Base 4048814. All new drops are optional game collectibles, not paid goods.
+- Eight existing expedition islands × 4 thematic bonus items = 32; home has no encounter loot.
+- Normal: material 45%, decoration 8%, blueprint 2%, pet decoration 0.5%; heavy 50/18/5/2%; chief 48/26/14/5%. Remaining chance: no bonus. One equal, independent roll per eligible contributing account per generation. Materials 1, 2–3, or 3–5 respectively; other types one.
+- Existing mileage/gear/pouch bonuses, defeat records, quests and owned items stay under the unchanged hunt domain. Server-pilot adapter calls that actual domain against private clones; HMAC domain includes world/monster/generation/account. Replay cannot award twice. No bonus for spectator. Candidate hunt/bonus/inventory rows must commit together, or not at all. Redemption uses existing accepted sequence and moves pending to owned once. Only the actor's bonus view is returned.
+- This local sidecar is world-scoped to prevent leaks. Real global-inventory merge across worlds, migration, API/UI/3D pickup, crafting/decoration use, pet cosmetics and live multiparty sync are deliberately unconnected and unverified. The caller must authenticate identity/pose and provide server-generated state/secret; never accept sidecar or actor objects from clients. Production guard, no route or database wiring.
+- Tests: node --test tests/monster-bonus-loot.test.mjs tests/mileage-rewards.test.mjs.
+- Preview: node tools/monster-loot-preview.mjs generates a standalone illustrative catalog using actual data, no network.

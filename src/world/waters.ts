@@ -1,3 +1,4 @@
+import type {PhysicalHabitat} from './fishing/catalog/fish-diversity.js'
 import {spanFor} from './scale.ts'
 import {basins,depthAt} from './basins.ts'
 import {height,type Region} from './terrain.ts'
@@ -63,4 +64,17 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
 
 export function nearPond(x:number,z:number,margin:number){
  return basins.some(p=>p.id==='home'&&Math.hypot(x*span-p.x,z*span-p.z)<p.r*p.stretch+margin)
+}
+
+// Preserve the historical 'lake'/'pool' cast wire and UI labels. At bite
+// time classify the *actual targeted point* for the new habitat roster.
+export function physicalFishHabitat(id:Region,x:number,z:number,spot:{kind:string,yaw:number,distance:number}):PhysicalHabitat|undefined{
+ if(spot.kind==='sea'||spot.kind==='deep')return spot.kind
+ if(spot.kind==='lake')return id==='home'||id==='amazon'?'river':'lake'
+ if(spot.kind!=='pool')return
+ const basin=depthAt(id,x+Math.sin(spot.yaw)*spot.distance,z+Math.cos(spot.yaw)*spot.distance)
+ if(!basin)return
+ // The home large freshwater lake and small shallow pond are distinct;
+ // ice's existing glacial basin is the frozen lake, not a new pond.
+ return id==='ice'||id==='home'&&basin===basins[0]?'lake':'pond'
 }

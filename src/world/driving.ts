@@ -12,8 +12,8 @@ export function clearance(id:Region,seed:number,x:number,z:number,kind:Vehicle,b
  }
  return true
 }
-export function drive(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,kind:Vehicle,blocked:Blocked){
- const speed=5.6*vehicles[kind].speed*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
+export function drive(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,kind:Vehicle,blocked:Blocked,pace=1){
+ const speed=5.6*vehicles[kind].speed*Math.max(.4,Math.min(1,Number.isFinite(pace)?pace:1))*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
  // Work in short steps so a dropped frame cannot jump a fence. Slide along the clear axis.
  const steps=Math.ceil(speed*Math.hypot(dx,dz)/.17)
  for(let i=0;i<steps;i++){

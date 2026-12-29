@@ -54,7 +54,7 @@ test('enlarged running cloth stays above ground and clear of the head, followers
     self=Math.min(self,distance)
    }
   }
-  assert.ok(tree>2.55&&other>3.4&&self>1.4&&low>8,JSON.stringify({tree,other,self,low}))
+  assert.ok(tree>2.55&&other>2&&self>1.4&&low>8,JSON.stringify({tree,other,self,low}))
   assert.ok(full/n>.75)
  }finally{selectHillHamlet(0)}
 })

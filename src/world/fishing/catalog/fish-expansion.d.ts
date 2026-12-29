@@ -1,2 +1,3 @@
 import type {Region} from '../../terrain.ts'
-export const extraFish:ReadonlyArray<{region:Region,name:string,period:'day'|'night'|'rare',color:number,size:number,kind:'bream'|'trout'|'puffer'|'catfish'|'gar'|'eel'|'ray'|'flat'|'carp'|'guppy'|'horse'|'angler',rod?:'star'|'comet',habitat?:'sea'|'fresh'|'pool'|'deep'}>
+import type {FishDiversity} from './fish-diversity.js'
+export const extraFish:ReadonlyArray<Partial<Omit<FishDiversity,'rod'|'habitat'>>&{region:Region,name:string,period:'day'|'night'|'rare',color:number,size:number,kind:'bream'|'trout'|'puffer'|'catfish'|'gar'|'eel'|'ray'|'flat'|'carp'|'guppy'|'horse'|'angler',rod?:'star'|'comet',habitat?:'sea'|'fresh'|'pool'|'deep'}>

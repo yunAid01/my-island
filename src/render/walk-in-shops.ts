@@ -1,6 +1,7 @@
-import {spaceLabel} from './key-label.ts'
+import { spaceLabel } from './key-label.ts'
 import {islandNow} from '../island-time.ts'
 import {exitRunner} from './exit-runner.ts'
+import {tunnelCamera} from './harbor-town/aquarium-reveal.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
 import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
@@ -34,7 +35,8 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   leaving=atDoor(key,p.x,p.z)
   near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
   useButton.hidden=!!snack
-  const label=spaceLabel(near?.label??'밖으로 나가기')
+  const floor=!leaving&&near?.id!=='keeper'?scenes.get(key)?.floorPrompt?.({x:p.x,z:p.z,yaw:actor.rotation.y}):undefined
+  const label=spaceLabel(floor??near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
    key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
@@ -54,17 +56,18 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   reset();key=next;actor=root;outside.copy(root.position);yaw=root.rotation.y;snack=undefined;saidUntil=0;lit=-1
   const door=entrance(next)
   place.scene.add(root);root.position.set(door.x,0,door.z);root.rotation.y=Math.PI
-  camera.userData.aspect=0
+  camera.userData.aspect=0;camera.fov=38
   hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;exitButton.textContent=next==='mine'?'광산 나가기':'매장 나가기';prompts()
  }
  function exit(){
   if(!actor||talking())return
-  outsideScene.add(actor);actor.position.copy(outside);actor.rotation.y=yaw;actor=key=near=snack=undefined
+  scenes.get(key!)?.clearFloor?.();outsideScene.add(actor);actor.position.copy(outside);actor.rotation.y=yaw;actor=key=near=snack=undefined
   hud.classList.remove('indoors','shop-open');delete hud.dataset.shop;exitButton.hidden=hint.hidden=true;useButton.hidden=true;reset()
  }
  exitButton.onclick=exit
  function use(){
   if(!actor||!key||snack||talking())return
+  if(!leaving&&near?.id!=='keeper'&&scenes.get(key)?.floorAction?.({x:actor.position.x,z:actor.position.z,yaw:actor.rotation.y}))return
   if(leaving||!near){exit();return}
   // Turn to what you are asking about before the shop answers.
   const p=actor.position,s=near
@@ -78,7 +81,9 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   if(snack){snack=advanceSnack(snack,dt);if(Math.hypot(x,z)>.1)snack=undefined}
   if(talking())return 0
   const p=actor.position,step=3.5*Math.min(dt,.05)/Math.max(1,Math.hypot(x,z))
-  const next=stepInterior(key,p.x,p.z,x*step,z*step),moved=Math.hypot(next.x-p.x,next.z-p.z)
+  let next=stepInterior(key,p.x,p.z,x*step,z*step);const blocked=scenes.get(key)?.floorBlocked
+  if(blocked?.(next.x,next.z)){const a=stepInterior(key,p.x,p.z,x*step,0),b=stepInterior(key,p.x,p.z,0,z*step);next=!blocked(a.x,a.z)?a:!blocked(b.x,b.z)?b:{x:p.x,z:p.z}}
+  const moved=Math.hypot(next.x-p.x,next.z-p.z)
   p.set(next.x,0,next.z)
   if(Math.hypot(x,z)>.05)actor.rotation.y=Math.atan2(x,z)
   prompts();return moved
@@ -87,13 +92,16 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const room=interior(key!),p=actor!.position,snap=camera.userData.aspect!==aspect
   if(snap){camera.userData.aspect=aspect;camera.aspect=aspect;camera.updateProjectionMatrix()}
   // Show about ten metres across on a wide screen and five and a half on a phone.
-  const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),far=Math.max(11.2,3/(half*aspect)),reach=half*aspect*far
+  const half=Math.tan(T.MathUtils.degToRad(38/2)),far=Math.max(11.2,3/(half*aspect)),reach=half*aspect*far
   const side=Math.max(0,room.x+.25-reach)
   const tx=T.MathUtils.clamp(p.x,-side,side),tz=T.MathUtils.clamp(p.z-1.6,-room.z+2.4,room.z-2.65)
   const ty=scenes.get(key!)!.aim?.(p.z)??1.15
   if(snap)aim.set(tx,ty,tz)
   else aim.lerp(new T.Vector3(tx,ty,tz),.14)
-  camera.position.set(aim.x,1.15+far*.56,aim.z+far*.83);camera.lookAt(aim)
+  const reveal=scenes.get(key!)!.reveal?.(p.x,p.z)??0
+  const pose=tunnelCamera(reveal,p,new T.Vector3(aim.x,1.15+far*.56,aim.z+far*.83),aim)
+  if(camera.fov!==pose.fov){camera.fov=pose.fov;camera.updateProjectionMatrix()}
+  camera.position.copy(pose.eye);camera.lookAt(pose.aim)
  }
  function draw(renderer:T.WebGLRenderer,time=clock){
   if(!key)return
@@ -105,7 +113,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  }
  function view():IndoorView{
   const room=key!
-  return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z),focus:talking(),...(snack?{snack}:{})}
+  return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),focus:talking(),...(snack?{snack}:{})}
  }
  return {enter,exit,use,say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
   eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}

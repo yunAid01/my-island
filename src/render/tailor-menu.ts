@@ -22,7 +22,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  <div class="front"><h2 id="tailorTitle">바늘꽃 옷집</h2><span class="purse"></span><button data-close aria-label="닫기">닫기</button></div>
  <p class="shopkeeper"></p>
  <div class="boutique"><div class="fitting">
- <div class="mirror"><div class="glass"></div><span class="grade"></span><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button></div>
+ <div class="mirror"><div class="glass"></div><span class="grade"></span><button class="turn" aria-label="캐릭터 90도 돌리기">↻ 돌리기</button><button class="runningGear" hidden aria-pressed="false">러닝화·안경 미리보기</button></div>
  <p class="about" role="status"></p><div class="price"></div>
  <div class="order"><button data-cancel hidden>취소</button><button hidden id="closetSwitch">모자·장식</button><button id="tailorWear"></button></div></div>
  <div class="stock"><nav class="racks" aria-label="계절">${rackNames.map((name,i)=>`<button data-rack="${i}">${name}</button>`).join('')}</nav>
@@ -33,7 +33,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const cancel=get('[data-cancel]'),about=get('.about'),rail=get('.rail'),accessory=get('#closetSwitch')
  const cards=new Map(clothes.map((_,i)=>[i,get('[data-look="'+i+'"]')] as const))
  let model:ReturnType<typeof mirror>|undefined,picture:ReturnType<typeof samples>|undefined
- let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false
+ let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false,gear=false
  function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet&&rack!==far||owned.includes(i))&&(!hats||!designerOf(clothes[i])))}
  function paint(message=''){
   const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
@@ -82,12 +82,14 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  }
  function select(i:number){
   index=i
+  if(designerOf(clothes[i])?.designer!=='runner'||hats)gear=false
+  const gearButton=get('.runningGear');gearButton.hidden=hats||designerOf(clothes[i])?.designer!=='runner';gearButton.setAttribute('aria-pressed',String(gear))
   confirm=false
   paint()
   try{
    model??=mirror(get('.glass'))
    const closetState=book.read(owner)
-   model.show(owner,hats?closetState.wearing:index,avatar?.(owner),hats?index:closetState.wearing===index?closetState.hat:undefined)
+   model.show(owner,hats?closetState.wearing:index,avatar?.(owner),hats?index:closetState.wearing===index?closetState.hat:undefined,gear)
   }catch{
    get('.glass').textContent='거울을 켜지 못했어.'
    get('.turn').hidden=true
@@ -101,6 +103,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]'))tab.onclick=()=>{rack=Number(tab.dataset.rack);browse()}
  for(const [i,card] of cards)card.onclick=()=>select(i)
  get('.turn').onclick=()=>model?.rotate()
+ get('.runningGear').onclick=()=>{gear=!gear;select(index)}
  get('[data-close]').onclick=()=>panel.close()
  panel.onkeydown=e=>{
   e.stopPropagation()
@@ -128,7 +131,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  return {
   show(ownedOnly=false,look?:number){
    if(panel.open)return
-   closet=ownedOnly;hats=false
+   closet=ownedOnly;hats=false;gear=false
    get('.shopkeeper').textContent=ownedOnly?'':visitShop('tailor')
    owner=active()
    panel.showModal()

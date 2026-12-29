@@ -8,6 +8,7 @@ import type {interior} from '../../render/room.ts'
 // controller owns the lease, snapshots, server checkpoints and narrow commands.
 type Root={visible:boolean,position:{x:number,y:number,z:number}}
 export type MainPort={
+ privateRequest?:import('../private-content.ts').PrivateRequest,
  look:Pick<PublicBody,'avatar'|'hair'>,
  role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
  hunt?:import('../../render/hunt-sync.ts').SharedHunt,

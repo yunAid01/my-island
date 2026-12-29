@@ -21,11 +21,11 @@ const style=`
 #fishBook .aquaDesk .bill{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:13px}
 #fishBook .aquaDesk .bill .short{color:#9d4126;font-weight:800}
 `
-export function aquariumDesk(s:Settlement,offer:CatchRow[],exhibits:number,near:boolean,donate:(name:string)=>void,build:(level:number)=>void){
+export function aquariumDesk(s:Settlement,offer:CatchRow[],exhibits:number,near:boolean,donate:(name:string)=>void,build:(level:number)=>void,ownExhibits=exhibits){
  const desk=document.createElement('div')
  desk.className='aquaDesk'
  const level=s.aquarium??0,plan=aquariumPlans[level]
- desk.innerHTML='<style>'+style+'</style><div class="aquaTitle">'+aquariumName(level)+'<small>물고기 '+exhibits+'종 기증</small></div>'+
+ desk.innerHTML='<style>'+style+'</style><div class="aquaTitle">'+aquariumName(level)+'<small>내 수조 '+ownExhibits+'종 · 공동 기록 '+exhibits+'종</small></div>'+
   '<section class="offer"><h4>물고기 넣기 · '+offer.length+'종 기증 가능</h4><div class="choices"></div><nav aria-label="기증 목록 페이지"></nav></section>'
  const options=desk.querySelector<HTMLElement>('.choices')!
  const nav=desk.querySelector<HTMLElement>('nav')!

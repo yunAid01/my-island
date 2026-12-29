@@ -1,10 +1,12 @@
+import {transportEnabled,isLocalLand,variantOffer,selectVariant,selectedLand,personalLand,landName,landVariants,transportBaseName} from '../world/local-transport.ts'
+import {setGarageArt} from './garage/art-choice.ts'
 import {menuPhoto} from './menu-photo.ts'
 import {capacity} from '../world/carpool.ts'
 import {visitShop} from './shop-crew.ts'
 import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../world/garage.ts'
 
 type Host={
- state:()=>{miles:number,garage?:Vehicle[]},save:()=>void,active:()=>number,locked:()=>boolean,
+ state:()=>{miles:number,garage?:Vehicle[]},save:()=>boolean|void,saveVariant?:()=>boolean,active:()=>number,locked:()=>boolean,
  notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean,leave?:()=>void
 }
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
@@ -47,13 +49,13 @@ export function garage(ctx:Host){
  off.textContent='내리기';off.setAttribute('aria-keyshortcuts','V')
  document.querySelector('.fieldActions')!.append(off)
  off.onclick=()=>{if(!current())return;ctx.reset();dismount();ctx.notice('다시 걸어가자!')}
- let pending:Vehicle|undefined,welcome=''
+ let pending:Vehicle|undefined,welcome='',ownedOnly=false
  const refreshOff=()=>{const hidden=!seats.has(ctx.active());if(off.hidden!==hidden)off.hidden=hidden}
  const current=(i=ctx.active())=>{refreshOff();return seats.get(i)}
  const dismount=(i=ctx.active())=>{const removed=seats.delete(i);refreshOff();return removed}
  function mount(id:Vehicle,bought=false){
   ctx.leave?.()
-  const i=ctx.active(),name=vehicles[id].name
+  const i=ctx.active(),look=selectedLand(ctx.state(),i,id),name=look?landName(look):vehicles[id].name
   if(!ownsVehicle(ctx.state(),id))return
   if(current()===id){dismount();ctx.notice('다시 걸어가자!');return}
   if(ctx.canMount&&!ctx.canMount(id)){
@@ -68,19 +70,26 @@ export function garage(ctx:Host){
   mount(current()??(ownsVehicle(ctx.state(),id)?id:'bike'))
  }
  function row(id:Vehicle){
-  const {name,price,speed}=vehicles[id],s=ctx.state()
+  const spec=vehicles[id],s=ctx.state(),variant=selectedLand(s,ctx.active(),id),name=variant?landName(variant):spec.name,price=spec.price,speed=Math.round(spec.speed*(variant==='king-bear'?.68:1)*100)/100
   const riding=current()===id,owned=ownsVehicle(s,id),short=price-s.miles
   const label=owned?riding?'내리기':current()?'갈아타기':'타기':short>0?miles(short)+' 부족':'구매'
   return '<section class="'+(riding?'riding':'')+'">'+icon(id)+'<div><strong>'+name+'</strong><small>'+
    (owned?riding?'탑승 중':price?'보유':'무료':miles(price))+' · '+speed+'배 · '+capacity(id)+'인승</small></div>'+
    '<button data-vehicle="'+id+'" aria-label="'+name+' '+label+'" '+(!owned&&short>0?'disabled':'')+'>'+label+'</button></section>'
  }
+ function chooseLocal(id:unknown){
+  const state=ctx.state(),role=ctx.active()
+  if(!isLocalLand(id)||ctx.locked()||!selectVariant(state,role,id,()=>ctx.saveVariant?.()===true)){ctx.notice('구매 조건 또는 저장 상태를 확인해 줘.');return}
+  setGarageArt(id);panel.close()
+  const base=landVariants[id]
+  if(current()!==base)mount(base);else ctx.notice(landName(id)+' 선택 완료!')
+ }
  function draw(id?:Vehicle){
   pending=id
-  panel.innerHTML=css+'<div class="top"><h2 id="garageTitle">탈것 차고</h2><span>'+miles(ctx.state().miles)+'</span><button data-close aria-label="차고 닫기">×</button></div>'+
+  panel.innerHTML=css+'<div class="top"><h2 id="garageTitle">탈것 구매점</h2><span>'+miles(ctx.state().miles)+'</span><button data-close aria-label="차고 닫기">×</button></div>'+
    '<p style="color:#267767;font-weight:700">'+welcome+'</p>'+ (id?'<div class="confirm">'+icon(id)+'<strong>'+vehicles[id].name+' · '+miles(vehicles[id].price)+'</strong><p>구매 후 '+miles(ctx.state().miles-vehicles[id].price)+'이 남아.</p></div>'+
     '<nav><button data-cancel>취소</button><button data-confirm="'+id+'">구매하고 타기</button></nav>':
-    Object.keys(vehicles).filter(isVehicle).map(row).join('')+'<p>걷기 기준 속도 · 구매 후 계속 이용 가능<span class="keyHint"><br><kbd>V</kbd> 마지막 탈것 타기 · 내리기</span></p>')
+    '<nav><button data-mode=shop>구매점</button><button data-mode=owned>내 차고</button><button data-art>3D 디자인 15종</button></nav>'+Object.keys(vehicles).filter(isVehicle).filter(v=>!ownedOnly||ownsVehicle(ctx.state(),v)).map(row).join('')+(ownedOnly&&transportEnabled(ctx.state())?personalLand(ctx.state(),ctx.active()).map(v=>'<section><div><strong>'+landName(v)+'</strong><small>개인 구매 변형</small></div><button data-local-variant="'+v+'">타기</button></section>').join(''):'')+'<p>걷기 기준 속도 · 구매 후 계속 이용 가능<span class="keyHint"><br><kbd>V</kbd> 마지막 탈것 타기 · 내리기</span></p>')
   panel.scrollTop=0
   if(id)panel.querySelector<HTMLButtonElement>('[data-cancel]')?.focus()
  }
@@ -101,6 +110,20 @@ export function garage(ctx:Host){
   const {vehicle,confirm}=b.dataset
   if('close' in b.dataset){panel.close();return}
   if('cancel' in b.dataset){cancel();return}
+  if(b.dataset.mode){ownedOnly=b.dataset.mode==='owned';draw();return}
+  if(b.dataset.localVariant){chooseLocal(b.dataset.localVariant);return}
+  if('art' in b.dataset){
+   void import('./vehicle-art-showcase.ts').then(m=>{
+    if(!panel.open)return
+    const s=ctx.state(),i=ctx.active(),offer=(id:string)=>isLocalLand(id)?variantOffer(s,i,id):undefined
+    m.vehicleArtShowcase(()=>{panel.close();ctx.notice('선택한 모델을 구매점 전시장에 두었어요.')},transportEnabled(s)?{
+     allowed:id=>!!offer(id)?.allowed&&!ctx.locked(),choose:chooseLocal,
+     label:id=>{const v=offer(id);return !v?'전시 전용':!v.eligible?'기본 탈것 먼저 구매':v.owned?'내 차고에서 선택':v.price.toLocaleString('ko-KR')+'마일 구매·선택'},
+     detail:id=>{const v=offer(id);return v?(v.id==='king-bear'?'개인 소유 · 실제 어깨 안장, 천천히 걸어요.':v.id==='king-dragon'?'보유 왕용용이의 무료 저고도 비행. 지형 안전 거리는 그대로예요.':v.id==='sport-car'?'개인 소유 · 오픈 웨지형 스포츠카, 기존 조향과 좌석 유지.':'개인 소유 · '+transportBaseName(v.id)+'의 안전 거리/속도 유지'):'아직 탑승 자세와 공간 검수가 남은 전시 모델입니다.'}
+    }:undefined)
+   })
+   return
+  }
   if(pending){
    if(confirm!==pending)return
    const id=pending
@@ -117,9 +140,9 @@ export function garage(ctx:Host){
  function button(host:HTMLElement){
   const entry=document.createElement('button'),id=current()
   entry.id='openGarage'
-  entry.innerHTML=icon(id??'bike')+'탈것 차고<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
+  entry.innerHTML=icon(id??'bike')+'탈것 구매점<span>'+(id?vehicles[id].name+' 탑승 중':'타기 · 구매')+' ›</span>'
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }
- return {button,show,preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
+ return {button,show,variant:(i=ctx.active())=>{const k=current(i);return k?selectedLand(ctx.state(),i,k):undefined},preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
 }

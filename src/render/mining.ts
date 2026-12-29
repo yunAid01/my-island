@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {nativeToolEffects} from '../world/gear-dungeon/native-tools.ts'
+import type {Specialty} from '../world/gear-dungeon/specialty-craft.ts'
+import {islandSky} from '../island-time.ts'
 import {bagOf,breakVein,ores,picks,ruby,veinCount,veinReady,veinRest} from '../world/mine.ts'
 import {mineFrom as from,mineUntil as until,minePace as pace,swingTime,strikesBy} from '../world/mine-motion.ts'
 export {swingTime,strikesBy} from '../world/mine-motion.ts'
@@ -9,7 +12,7 @@ import type {MineScene} from './mine-room.ts'
 
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
 type Purse={miles:number,mine?:MineBag}
-type Context={state:()=>Purse,save:()=>unknown,locked:()=>boolean,now:()=>number,say:(text:string)=>void,notice:(text:string)=>void}
+type Context={specialtyPick?:()=>Specialty|undefined,state:()=>Purse,save:()=>unknown,locked:()=>boolean,now:()=>number,say:(text:string)=>void,notice:(text:string)=>void}
 const css=`#mineBag{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:11;display:flex;gap:4px 10px;flex-wrap:wrap;max-width:min(52vw,420px);justify-content:flex-end;padding:8px 14px;border-radius:18px;background:#fffaea;color:#5f4636;font-weight:800;font-size:14px;pointer-events:none}
 #mineBag span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
 #mineBag i{width:13px;height:13px;border-radius:4px;background:var(--ore);box-shadow:inset 0 -3px 0 #00000026;rotate:45deg;scale:.85}
@@ -23,7 +26,8 @@ export function mining(scene:MineScene,ctx:Context){
  const bag=document.createElement('output');bag.id='mineBag';bag.hidden=true;bag.setAttribute('aria-label','내 광물 가방 · 채광과 광맥은 개인별로 저장돼요.');const title=document.createElement('strong');title.textContent='내 광물';bag.append(title);document.getElementById('game')!.append(bag)
  const counts=ores.map(o=>{const s=document.createElement('span');s.style.setProperty('--ore','#'+o.color.toString(16).padStart(6,'0'));s.title=o.name;s.append(document.createElement('i'),document.createElement('b'));bag.append(s);return s})
  const grips=new Map<number,T.Object3D>(),at=new T.Vector3()
- let helmet:T.Group|undefined,wearer:T.Object3D|undefined,vein=-1,age=0,spot:{x:number,z:number,yaw:number}|undefined,struck=0,shown='',checked=-1
+ const effects=()=>nativeToolEffects(ctx.specialtyPick?.(),{region:'home',weather:islandSky().rain>0?'rain':'clear',hour:(new Date(ctx.now()).getUTCHours()+9)%24})
+ let helmet:T.Group|undefined,wearer:T.Object3D|undefined,vein=-1,age=0,activePick=effects(),spot:{x:number,z:number,yaw:number}|undefined,struck=0,shown='',checked=-1
  function count(found:readonly number[]=[]){
   const {ores:have}=bagOf(ctx.state()),next=have.join()
   if(next===shown)return
@@ -34,7 +38,7 @@ export function mining(scene:MineScene,ctx:Context){
   if(ctx.locked())return '저장 상태를 확인해 줘.'
   const now=ctx.now(),s=ctx.state()
   if(!veinReady(s,i,now)){const left=Math.ceil(((s.mine?.veins[i]??0)-now)/60000);return '방금 캔 자리야. '+Math.min(veinRest/60000,left)+'분 뒤에 다시 반짝일 거야.'}
-  vein=i;age=-.3;struck=0;spot=undefined
+  vein=i;age=-.3;struck=0;spot=undefined;activePick=effects()
  }
  // Work from the side, so the pickaxe and the rock both stay in view.
  function sideOf(i:number,from:T.Vector3){
@@ -45,7 +49,7 @@ export function mining(scene:MineScene,ctx:Context){
  }
  function finish(){
   const i=vein;vein=-1
-  const found=breakVein(ctx.state(),i,ctx.now());if(!found)return
+  const found=breakVein(ctx.state(),i,ctx.now(),Math.random,activePick.oreChance);if(!found)return
   ctx.save();scene.ready(i,false);scene.burst(i,found);count(found)
   const kinds=[...new Set(found)].sort((a,b)=>b-a).map(k=>ores[k]!.name+' '+found.filter(n=>n===k).length+'개')
   ctx.say((found.includes(ruby)?'와, 루비다! ':'')+kinds.join(', ')+' 찾았어!')
@@ -77,7 +81,7 @@ export function mining(scene:MineScene,ctx:Context){
    spot??=sideOf(vein,actor.root.position)
    const p=actor.root.position,u=1-Math.exp(-dt*13),turn=Math.atan2(Math.sin(spot.yaw-actor.root.rotation.y),Math.cos(spot.yaw-actor.root.rotation.y))
    p.x+=(spot.x-p.x)*u;p.z+=(spot.z-p.z)*u;actor.root.rotation.y+=turn*u
-   age+=dt;if(age<0)return
+   age+=dt/activePick.mineTime;if(age<0)return
    const hits=strikesBy(age),need=picks[own.pick]!.hits
    while(struck<Math.min(hits,need)){struck++;scene.hit(vein)}
    // The last blow opens the vein; the arms finish their swing first.

@@ -1,7 +1,8 @@
 import {roomStaff} from '../staff/work-motions.ts'
 import * as T from 'three'
 import {insectHelpers,insectRoom as plan} from '../../world/plaza-gardens.ts'
-import {insects} from '../../world/insects.ts'
+import {insects,bugSpec,legacyBugs} from '../../world/insects.ts'
+import {exhibitMotion,museumCase} from './insect-museum-motion.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {group} from '../toys.ts'
 import {wallSign} from '../shop-room.ts'
@@ -12,7 +13,7 @@ import {daisy,rose,tulip} from '../flowers/flower-models.ts'
 import {crown,greens,lathe} from './plants.ts'
 import {daylight,drift,glowing,lawns,paved} from './room-kit.ts'
 import {helpers} from './helpers.ts'
-import {antHill,beetleRing,cocoons,dewWeb,hiding,wingWall,wrestlers} from './insect-corners.ts'
+import {antHill,beetleRing,cocoons,dewWeb,hiding,wingWall} from './insect-corners.ts'
 import {cabinet,stages} from './insect-cases.ts'
 
 const {x:wide,z:deep}=plan,high=4.3,honey=0xf5b63c,wax=0xd98f26,cream=0xfff3d9
@@ -53,26 +54,24 @@ const pane=new T.MeshPhysicalMaterial({color:0xeafaff,transparent:true,opacity:.
 export function insectRoomScene(donated:()=>readonly number[]):ShopScene{
  const scene=new T.Scene();scene.background=new T.Color(0xd98f26)
  const k=joiner(1613),root=group(scene);shell(k);desk(k);lawns(k,plan.stands.filter(s=>!/keeper|who|bloom/.test(s.id)),[0xa9d36a,0x94c862,0xb8da74],0xe0a03a);train(k);tower(k)
- const cases=insects.map((_,i)=>at('case'+i));cases.forEach((b,i)=>cabinet(k,b,stages[i]!));root.add(k.bake('insect-room'))
+ const cases=insects.slice(0,legacyBugs).map((_,i)=>at('case'+i));cases.forEach((b,i)=>cabinet(k,b,stages[i]!));root.add(k.bake('insect-room'))
  for(const [i,[id,make]] of Object.entries({beetle:beetleRing,ants:antHill,hidden:hiding,wings:wingWall,cocoon:cocoons,web:dewWeb}).entries()){const j=joiner(1620+i);make(j,at(id));root.add(j.bake('corner-'+id))}
- const crew=helpers(root,insectHelpers,(f,h,t,visitor)=>roomStaff(f,'insectarium',t,visitor,Number(h.id.slice(3))*2.7)),bout=wrestlers(root,at('beetle'))
+ const crew=helpers(root,insectHelpers,(f,h,t,visitor)=>roomStaff(f,'insectarium',t,visitor,Number(h.id.slice(3))*2.7))
  for(const [id,text] of [['beetle','장수풍뎅이 씨름장'],['ants','개미집 속 구경'],['hidden','숨은 곤충 찾기'],['wings','나비 날개 사진'],['cocoon','번데기 방'],['web','이슬 거미줄']] as const){const b=at(id),q=wallSign(root,text,1.7,.38,b.x,.3,b.z+b.d+.07,['#fff8e6','#e0a03a','#6b4426']);q.rotation.x=-.18}
  for(const b of cases){const g=new T.Mesh(new T.BoxGeometry(b.w*2-.1,2.4,b.d*2-.1),pane);g.position.set(b.x,1.72,b.z);g.renderOrder=6;scene.add(g)}
- const bugs=insects.map((_,i)=>{const bug=bugModel(i);bug.root.name='museum-bug-'+i;bug.root.scale.setScalar(1.45);scene.add(bug.root);return bug})
- // Butterflies resting and circling the flower tower belong to the house.
- const guests=[0,4,0,4,0].map((kind,i)=>{const bug=bugModel(kind);bug.root.name='tower-butterfly';bug.root.scale.setScalar(i%2?.85:1.05);scene.add(bug.root);return {bug,i}})
+ const bugs=insects.map((_,i)=>{const root=new T.Group();root.name='museum-bug-'+i;root.visible=false;scene.add(root);let model:ReturnType<typeof bugModel>|undefined;return {root,groundOffset:NaN,flap(t:number){if(!model){model=bugModel(i);root.add(model.root)}model.flap(t)}}})
  const night=cases[4]!,cave=cases[5]!
- const sparks=drift(scene,new T.SphereGeometry(1,8,6),glowing(0xd8ff6a,2.2),18,(o,i,t)=>{o.position.set(cave.x+(cave.w-.4)*Math.sin(i*2.4+t*.13),1.0+1.3*((i*.618)%1)+.1*Math.sin(t+i),cave.z+(cave.d-.4)*Math.cos(i*1.7+t*.1));o.scale.setScalar(.045*(.35+.65*Math.max(0,Math.sin(t*1.7+i*1.9))))})
+ const sparkLayer=new T.Group();scene.add(sparkLayer);sparkLayer.visible=false;const sparks=drift(sparkLayer,new T.SphereGeometry(1,8,6),glowing(0xd8ff6a,2.2),18,(o,i,t)=>{o.position.set(cave.x+(cave.w-.4)*Math.sin(i*2.4+t*.13),1.0+1.3*((i*.618)%1)+.1*Math.sin(t+i),cave.z+(cave.d-.4)*Math.cos(i*1.7+t*.1));o.scale.setScalar(.045*(.35+.65*Math.max(0,Math.sin(t*1.7+i*1.9))))})
  const stars=drift(scene,new T.SphereGeometry(1,6,5),glowing(0xcfe6ff,1.8),14,(o,i,t)=>{o.position.set(night.x+(night.w-.3)*Math.sin(i*2.1),1.4+1.2*((i*.381)%1),night.z-.2+.5*Math.cos(i*3));o.scale.setScalar(.03*(.4+.6*Math.abs(Math.sin(t*1.2+i))))})
  const {lamp,light}=daylight(scene,wide,deep,0xfffaf0,0xe6b97a);lamp(0x9fe070,9,6,cave.x,2.2,cave.z+.6);lamp(0x7f9fff,11,6,night.x,2.2,night.z+.6);lamp(0xffd9a0,8,9,at('keeper').x,3.2,13.6);lamp(0xffc9d8,6,7,0,3.4,at('bloom').z+2);lamp(0xffb870,7,7,at('ants').x,2.6,at('ants').z+1.4);lamp(0xcfe6ff,6,6,at('web').x,2.8,at('web').z+1)
- cases.forEach((b,i)=>{wallSign(root,insects[i]!.name,1.75,.36,b.x,2.98,b.z+b.d+.06,['#fffaf0','#'+stages[i]!.frame.toString(16).padStart(6,'0'),'#5a3a2a']).name='case-name-'+i})
+ cases.forEach((b,i)=>{wallSign(root,["나비관","벌관","물가 곤충관","딱정벌레관","밤의 날개관","빛나는 곤충관"][i]!,1.75,.36,b.x,2.98,b.z+b.d+.06,['#fffaf0','#'+stages[i]!.frame.toString(16).padStart(6,'0'),'#5a3a2a']).name='case-name-'+i})
  wallSign(root,'꾸익 곤충원',3,.6,0,3.55,-deep+.2,['#fff6df','#f2b63f','#7a2f2c'])
  const waiting=cases.map((b,i)=>{const card=wallSign(root,'준비 중\n'+insects[i]!.place,1.5,.6,b.x,1.35,b.z+b.d+.05,['#fffdf6','#c9a26a','#7a5a3a']);return card})
  const s=at('keeper'),keeper=animalFigure(root,'frog');keeper.model.position.set(s.x,.24,s.z-.35)
  return {scene,light,tick(t,visitor){
-  roomStaff(keeper,'insectarium',t,visitor);crew(t,visitor);bout(t);sparks(t);stars(t);const here=donated()
-  bugs.forEach((bug,i)=>{const home=here.includes(i),b=cases[i]!;bug.root.visible=home;waiting[i]!.visible=!home;if(!home)return
-   const a=t*(i===2?.9:.55)+i*1.7,rx=b.w-.75,rz=b.d-.65;bug.root.position.set(b.x+rx*Math.sin(a),1.75+.35*Math.sin(a*2.3),b.z+rz*Math.cos(a*1.3)*.8);bug.root.rotation.set(.35+.15*Math.sin(t+i),Math.atan2(rx*Math.cos(a),-1.04*rz*Math.sin(a*1.3)),0);bug.flap(t)})
-  guests.forEach(({bug,i})=>{const a=t*.42+i*1.257,rest=i%2;const r=rest?.95-.2*(i>2?1:0):1.95+.25*Math.sin(t*.5+i);bug.root.position.set(r*Math.cos(rest?i*2:a),rest?1.45+.4*(i>2?1:0):1.7+.4*Math.sin(a*2),at('bloom').z+r*Math.sin(rest?i*2:a));bug.root.rotation.set(rest?.5:.2,rest?i*2:-a,0);bug.flap(rest?t*.35:t)})
+  roomStaff(keeper,'insectarium',t,visitor);crew(t,visitor);stars(t);const here=donated();sparkLayer.visible=here.some(i=>museumCase(i)===5);if(sparkLayer.visible)sparks(t);waiting.forEach((card,i)=>card.visible=!here.some(id=>museumCase(id)===i))
+  bugs.forEach((bug,i)=>{const home=here.includes(i),extra=bugSpec(i),b=cases[museumCase(i)]!;bug.root.visible=home;if(!home)return
+   const motion=exhibitMotion(i,t,b.w,b.d);bug.root.scale.setScalar(extra?.68:1.0);bug.root.rotation.set(motion.pitch,motion.yaw,0);bug.flap(t*motion.rate);bug.root.position.set(b.x+motion.x,motion.y,b.z+motion.z);bug.root.userData.species=insects[i]!.name
+   if(motion.grounded){if(!Number.isFinite(bug.groundOffset)){bug.root.updateMatrixWorld(true);bug.groundOffset=motion.y-new T.Box3().setFromObject(bug.root).min.y}bug.root.position.y+=bug.groundOffset}})
  }}
 }

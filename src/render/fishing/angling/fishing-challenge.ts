@@ -18,7 +18,7 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
   '<div class="rhythm-track" aria-hidden="true">'+fishingTargets.map(x=>`<span class="rhythm-target" style="left:${x*100}%"><span>${heart}</span><i aria-hidden="true">×</i></span>`).join('')+
   '<span class="rhythm-fish" aria-hidden="true"><span class="rhythm-exclamation">!</span></span></div>'+
   '<div class="rhythm-top"><div class="rhythm-stats"><div class="rhythm-meter" role="progressbar" aria-label="물고기 체력" aria-valuemin="0" aria-valuemax="100"><i></i><span class="rhythm-badge">'+fishArt+'<span class="rhythm-count"></span></span></div>'+
-  '<div class="rhythm-hearts" role="img">'+('<span>'+heart+'</span>').repeat(3)+'</div></div>'+
+  '<div class="rhythm-hearts" role="img">'+('<span>'+heart+'</span>').repeat(2)+'</div></div>'+
   '<div class="rhythm-clock" role="timer" aria-label="남은 시간"><span class="rhythm-time"></span></div><div class="rhythm-phase cruise" aria-live="polite"></div></div>'+
   '<div class="rhythm-help">물고기가 동그라미 한가운데 올 때 눌러!</div>'+
   '<div class="rhythm-actions"><button class="rhythm-cancel" type="button">놓아주기</button><button class="rhythm-hit" type="button">'+fishArt+'<strong>HIT!</strong><small>Space</small></button></div>'
@@ -72,9 +72,9 @@ export function challengeOverlay(host:HTMLElement,hit:()=>void,cancel:()=>void){
    const share=s.stamina/s.maxStamina,hp=Math.round(share*100)
    bar.style.width=hp+'%';meter.style.setProperty('--hp',hp+'%');meter.dataset.low=share>.5?'0':share>.25?'1':'2';meter.setAttribute('aria-valuenow',String(hp))
    while(hearts.children.length<s.hearts)hearts.insertAdjacentHTML('beforeend','<span>'+heart+'</span>')
-   ;[...hearts.children].forEach((h,i)=>{h.classList.toggle('lost',i>=s.hearts);h.toggleAttribute('hidden',i>2&&i>=s.hearts)})
+   ;[...hearts.children].forEach((h,i)=>{h.classList.toggle('lost',i>=s.hearts);h.toggleAttribute('hidden',i>=c.maxHearts)})
    hearts.setAttribute('aria-label','남은 기회 '+s.hearts+'번')
-   const rank=c.tier==='legend'?'전설':c.tier==='rare'?'희귀':'일반';setText(help,rank+' · 흰색·노랑 HIT! 빨강 ×는 피하기');meter.setAttribute('aria-label',rank+' 물고기 체력')
+   const rank=c.tier==='legend'?'전설':c.tier==='rare'?'희귀':'일반';setText(help,rank+' · 흰색·노랑 HIT! 빨강 ×는 피하기 · 최대 하트 2');meter.setAttribute('aria-label',rank+' 물고기 체력')
    setText(count,`${s.stamina}/${s.maxStamina}`);setText(time,String(Math.ceil(s.remaining)));clock.style.setProperty('--left',(100*s.remaining/c.duration)+'%');clock.classList.toggle('urgent',s.remaining<5)
    const reaction=s.pattern&&s.phase!=='recovery'?reactions[s.pattern]:undefined
    phase.className='rhythm-phase '+(reaction?s.phase:'cruise')+(s.submerged?' dive':'')

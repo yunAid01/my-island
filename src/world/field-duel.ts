@@ -1,3 +1,5 @@
+import {relicBonus} from './gear-dungeon/native-relic-ranks.ts'
+import {nativeDungeonPace} from './gear-dungeon/native-route.ts'
 import {fits} from './rare-weapons.ts'
 import {attackMark,inMark,tiers,threats,type Level} from './attack-marks.ts'
 import {contact,evade,recovery,roster,type Blade} from './hollow.ts'
@@ -9,13 +11,14 @@ function confine(p:Point){
  const scale=19.1/Math.hypot(p.x,p.z)
  if(scale<1){p.x*=scale;p.z*=scale}
 }
-export function fieldDuel(id:IslandId,weapon:Blade,level:Level='중',relic?:IslandId){
+export function fieldDuel(id:IslandId,weapon:Blade,level:Level='중',relic?:IslandId,advanced=false,rank=1){
  const rare=fits(relic,weapon)?relic:undefined
- const {life:base,endurance,pace,windup,span}=tiers[level]
+ const legacy=tiers[level],native=advanced?nativeDungeonPace(id,level):{extraHp:0,pace:1,span:1,windup:1}
+ const base=legacy.life,endurance=legacy.endurance.map((v,i)=>v+Math.round(native.extraHp*(i===2?1:.6))),pace=legacy.pace*native.pace,span=legacy.span*native.span,windup=legacy.windup*native.windup
  const life=base+(rare==='squirrel'?2:0)
  const hero={x:0,z:5},foe={x:2.35,z:-3},mark={...hero}
  const pose={hero,foe,mark,reach:(weapon==='spear'?3.85:2.95)+(rare==='deep'?.6:0),radius:2*span,zone:attackMark(id,hero,foe,2*span),windup:0,strike:-Infinity,walk:0,distance:0,yaw:Math.PI}
- let clock=0,start=0,wave=0,hp:number=life,health:number=endurance[0],result:'play'|'win'|'lose'='play'
+ let clock=0,start=0,wave=0,hp:number=life,health:number=endurance[0]!,result:'play'|'win'|'lose'='play'
  let slash=-Infinity,impact=Infinity,dash=-Infinity,hurt=-Infinity,knock=-Infinity,parry=-Infinity,bonus=false
  let incoming=Infinity,rest=.6,dx=0,dz=0,evadeX=0,evadeZ=0
  function move(x:number,z:number){
@@ -60,7 +63,7 @@ export function fieldDuel(id:IslandId,weapon:Blade,level:Level='중',relic?:Isla
   if(clock>=impact){
    impact=Infinity
    if(gap<=pose.reach){
-    const damage=2+Number(!!rare)+(bonus?(rare==='lava'?2:1):0)
+    const damage=2+Number(!!rare)+(advanced&&rare?relicBonus(rank):0)+(bonus?(rare==='lava'?2:1):0)
     health=Math.max(0,health-damage)
     if(!health){
      knock=clock;incoming=Infinity

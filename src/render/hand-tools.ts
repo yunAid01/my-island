@@ -78,7 +78,7 @@ const styleText=`
 
 // Clockwise from the top, so the number keys read like a clock face.
 export const beltAngle=(i:number,count:number)=>i/count*Math.PI*2
-export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare){
+export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=>void,shop:()=>void,reset:()=>void,select?:EquipRare,rank?:(id:import('../world/islands.ts').IslandId)=>number){
  const style=document.createElement('style')
  style.textContent=styleText+inventoryPaper
  document.head.append(style)
@@ -121,7 +121,7 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
   if(panel.open)return
   reset()
   gear.replaceChildren()
-  equipMenu(gear,stock,equipped(),tool=>{choose(tool);refresh()},true,select)
+  equipMenu(gear,stock,equipped(),tool=>{choose(tool);refresh()},true,select,rank)
   const ring=Array.from(gear.querySelectorAll<HTMLButtonElement>('.toolSlots button'))
   ring.forEach((b,i)=>{
    const a=beltAngle(i,ring.length)

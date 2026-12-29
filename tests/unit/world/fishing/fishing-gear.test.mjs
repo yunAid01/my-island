@@ -27,7 +27,7 @@ test('equipped tackle is described in six digits and starter gear in none',()=>{
  assert.deepEqual(gearOf(home),starterGear);assert.equal(gearCode(gearOf(home)),undefined)
  buyRod(home,'comet');for(const [slot,id] of [['reel','master'],['line','stardust'],['float','pearl']])assert.ok(changeTackle(home,slot,id,true))
  const code=gearCode(gearOf(home));assert.equal(code,'633300');assert.deepEqual(readGear(code),gearOf(home))
- for(const bad of ['000000','733300','63330','6333000','63x300',633300,null])assert.equal(validGear(bad),false,String(bad))
+ for(const bad of ['000000','833300','63330','6333000','63x300',633300,null])assert.equal(validGear(bad),false,String(bad))
  assert.deepEqual(readGear('999999'),starterGear);assert.equal(tackle.line.length,4)
 })
 test('friends receive your tackle with a rod or net in hand and nothing else',()=>{

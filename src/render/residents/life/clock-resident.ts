@@ -6,6 +6,8 @@ import type {Walk} from '../../autowalk.ts'
 import {contactShade} from '../../daylight.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
+import {residentGreeting,mysteryActions} from '../dialogue/living-controls.ts'
+import {type ResidentId} from '../../../world/residents/dialogue/living-cast.ts'
 import {everydayAct} from './everyday-act.ts'
 import type {GroupRunPhase} from '../../../world/residents/club/group-run.ts'
 import {purse,type Slow} from '../../../world/slow-work.ts'
@@ -13,7 +15,7 @@ import {residentCanRest} from '../../../world/residents/life/resident-rail.ts'
 
 type Rig=ReturnType<typeof neighborModel>
 type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number,groupRun?:GroupRunPhase}
-type Life={sharedClock?:boolean,name:string,at:(seconds:number)=>Now,prepare:(seconds:number,ahead?:number)=>Slow<unknown>,place:(stop:number)=>string,
+type Life={sharedClock?:boolean,id?:ResidentId,actor?:()=>number|undefined,world?:()=>string|undefined,name:string,at:(seconds:number)=>Now,prepare:(seconds:number,ahead?:number)=>Slow<unknown>,place:(stop:number)=>string,
  lines:(now:Now,hour:number)=>readonly string[],act:(rig:Rig,now:Now,t:number,near:boolean,talking:boolean)=>void}
 // Finding a way over the whole island takes long. All of them together get a
 // few milliseconds a frame: more to appear at all, less for the walk after this.
@@ -32,7 +34,8 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
  }
  function greet(face:number){
   const from=face+.6;view={x:Math.sin(from),z:Math.cos(from)};mine=true
-  chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(islandNow())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
+  const lines=life.lines(at,islandCalendar(islandNow())?.hour??12),prefix=life.id&&residentGreeting(life.id,life.place(at.stop),at.kind,life.world?.())
+  chat.start({names:[life.name],members:[0],lines:(prefix?[prefix,...lines]:lines).map(text=>({who:0,text})),actions:life.id?mysteryActions(life.id,life.actor?.(),life.world?.()):undefined,reset,leave:'그만 듣기',last:'또 만나!'})
  }
  const open=()=>mine&&chat.open()
  // True once the walk of this hour is known; the next one follows quietly.
@@ -58,7 +61,7 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   root.position.set(at.x,ground('home',0,at.x,at.z)??root.position.y,at.z)
   const chatting=social&&!talking&&!teamBusy&&at.speed<=.05&&at.kind!=='nap'?social:undefined
   root.rotation.y+=turnTo(root.rotation.y,chatting?Math.atan2(chatting.x-at.x,chatting.z-at.z):talking||near&&at.speed<.05?face:at.yaw)*(smooth&&!first?1-Math.exp(-dt*9):1)
-  r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&!chatting&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking||!!chatting?.speaking)
+  r.animate(t,talking?0:at.speed,near&&at.speed<.05&&!talking&&!chatting&&at.kind!=='cheers'&&at.kind!=='nap',!!voice?.speaking||!!chatting?.speaking,undefined,!talking&&at.kind==='run')
   if(!talking)everydayAct(r,chatting?chatting.speaking?'talk':'hear':at.kind,t,5,false)
   life.act(r,at,t,near,talking)
   if(!near||talking||size<1||teamBusy||life.sharedClock&&at.speed>.05||!residentCanRest(at.x,at.z))return

@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import {speechPlacement,type SpeechPlacement} from '../../speech-placement.ts'
-type Talk={head:T.Object3D,root:T.Object3D,name:string,text:string}
+type Talk={head:T.Object3D,root:T.Object3D}
 let current:Talk|undefined,balloon:(SpeechPlacement&{title:HTMLElement,line:HTMLElement})|undefined
 const place=speechPlacement()
 export function overhearClub(talk?:Talk){current=talk}
@@ -13,7 +13,7 @@ export function drawClubSpeech(camera?:T.Camera,occupied:DOMRect[]=[]){
   node.className='speech resident-speech';node.hidden=true;node.setAttribute('aria-hidden','true');node.dataset.residentChatter='dkrc'
   node.append(title,line);document.getElementById('game')?.append(node);balloon={node,title,line,tail:'',transform:''}
  }
- if(balloon.title.textContent!==current.name)balloon.title.textContent=current.name
- if(balloon.line.textContent!==current.text)balloon.line.textContent=current.text
+ if(balloon.title.textContent)balloon.title.textContent=''
+ if(balloon.line.textContent!=='…')balloon.line.textContent='…'
  place(balloon,current.head,camera,occupied)
 }

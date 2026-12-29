@@ -7,6 +7,7 @@ import type {Settlement} from '../world/settlement.ts'
 import {joinLateAnimals} from './town-animals.ts'
 import type {LateAnimal} from './animal-crew.ts'
 import {townFront} from './town-fronts.ts'
+import {tickAquariumWindows} from './harbor-town/aquarium-window-school.ts'
 import {exchangeRoom} from './exchange-room.ts'
 import {exchangeMenu} from './exchange-menu.ts'
 import {mineRoom,mineShopRoom,type MineScene} from './mine-room.ts'
@@ -21,7 +22,10 @@ import {openSewingRoom} from './pet-model.ts'
 import {aquariumRoom,type AquariumLink} from './harbor-town/aquarium-room.ts'
 import {capeHalls} from './harbor-town/cape-halls.ts'
 import {gardenRoomScene} from './plaza-gardens/garden-room.ts'
+import type {GardenLink} from './plaza-gardens/garden-interior-control.ts'
 import {insectRoomScene} from './plaza-gardens/insect-room.ts'
+import {museumCase} from './plaza-gardens/insect-museum-motion.ts'
+import {insects} from '../world/insects.ts'
 import {hallNote} from '../world/harbor-town/aquarium-hall.ts'
 import {caseNote,gardenHelpers,gardenNote,gardenTales,insectHelpers} from '../world/plaza-gardens.ts'
 import {grandStation} from './grand-station/index.ts'
@@ -46,7 +50,7 @@ import type {ShopScene} from './shop-goods.ts'
 // Everything about the exchange, the pet shop, the mine and its shop. The file
 // is fetched after the island is up; the game walks on without it until then.
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
-type Context={home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,place:()=>T.Vector3,mail:Mail}
+type Context={specialtyPick?:()=>import('../world/gear-dungeon/specialty-craft.ts').Specialty|undefined,home:T.Object3D,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,garden?:GardenLink,place:()=>T.Vector3,mail:Mail}
 const keepers:readonly {key:TownKey,animal:LateAnimal,hello:readonly string[]}[]=[
  {key:'exchange',animal:'owl',hello:['어서 와! 숫자는 내가 두 번씩 세 뒀어.','생생전자가 오르면 내 깃털도 서더라.','쌀 때 사서 비쌀 때 파는 거야. 말은 쉽지!']},
  {key:'pets',animal:'rabbit',hello:['어서 와! 오늘은 누구 옷을 고를까?','털이 눌리지 않게 넉넉히 재단했어.','꼬리 구멍은 꼭 두 번씩 확인해!']},
@@ -58,7 +62,7 @@ const keepers:readonly {key:TownKey,animal:LateAnimal,hello:readonly string[]}[]
 export function newTown(ctx:Context){
  joinLateAnimals()
  const scenes=new Map<TownKey,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
- let unseen:T.Object3D[]|undefined
+ let unseen:T.Object3D[]|undefined,aquariumExterior:T.Group|undefined
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
@@ -76,7 +80,7 @@ export function newTown(ctx:Context){
  function scene(key:TownKey){
   let s=scenes.get(key)
   if(!s){
-   s=key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene():key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
+   s=key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
@@ -88,14 +92,17 @@ export function newTown(ctx:Context){
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},
    mine:(item:string)=>digging?.begin(Number(item.slice(4))),
    pets:(item:string)=>{rack.show(item==='gem'?40:item==='keeper'?undefined:windowSets(ctx.now())[Number(item.slice(4))],item==='keeper'?hello('pets'):undefined)}
-   ,aquarium:(item:string)=>{if(item==='main')ctx.tank.tour();else if(item==='keeper')ctx.tank.open();else return hallNote(item)},
-   garden:(item:string)=>item==='keeper'?'새순이: '+hello('garden'):gardenNote(item,gardenHelpers),
-   insectarium:(item:string)=>{if(item==='keeper')ctx.tank.hall();else if(item.startsWith('case')){const i=Number(item.slice(4));return caseNote(i,ctx.tank.bugs().includes(i))}else return gardenNote(item,insectHelpers)}
+   ,aquarium:(item:string)=>{if(item==='main')ctx.tank.tour();else if(item==='keeper')ctx.tank.open();else if(item==='horses'||item==='deep')return '기증한 물고기는 유리 터널과 메인 수조에서 만날 수 있어.';else return hallNote(item)},
+   garden:(item:string)=>{if(item==='keeper'&&ctx.garden){scene('garden').openGarden?.();return}return item==='keeper'?'새순이: '+hello('garden'):gardenNote(item,gardenHelpers)},
+   insectarium:(item:string)=>{if(item==='keeper')ctx.tank.hall();else if(item.startsWith('case')){const i=Number(item.slice(4));const displayed=ctx.tank.bugs().filter(id=>museumCase(id)===i&&insects[id]);return displayed.length?'내가 기증한 곤충: '+displayed.map(id=>insects[id]!.name).join(', '):caseNote(i,false)}else return gardenNote(item,insectHelpers)}
   } satisfies Record<TownKey,(item:string)=>string|void>,
   // One building a frame as it loads, then prepare nearby interiors.
   tick(t:number,p:{x:number,y:number,z:number},actor:Actor,seconds=t){
    digging?.leave(actor);wide.tick(t,seconds,p)
-   const next=waiting.shift();if(next){townFront(ctx.home,next);return}
+   // Paving must be visible before the aquarium facade; its walkable deck already exists.
+   if(harbor.buildQuay())return
+   if(aquariumExterior)tickAquariumWindows(aquariumExterior,t,ctx.home.visible&&Math.hypot(p.x-town.aquarium.x,p.z-town.aquarium.z)<48)
+   const next=waiting.shift();if(next){const front=townFront(ctx.home,next);if(next==='aquarium')aquariumExterior=front;return}
    const more=later.shift();if(more){more(ctx.home);return}
    if(!station){station=grandStation(ctx.home);return}
    if(wide.build()||harbor.build())return

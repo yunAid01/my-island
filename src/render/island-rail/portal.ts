@@ -2,8 +2,7 @@ import * as T from 'three'
 import {brass,cut,darkOak,iron,panes,railJoiner} from './parts.ts'
 
 const rock=[0x9d95a0,0x8a8492,0xb1a8ad,0x7b7684],mossy=[0x7fa653,0x6b9548,0x94b863]
-// The throat stays short enough for the rubble to cover it where the cliff curves away.
-const wide=3.3,high=4.15,deep=1.6
+const wide=3.3,high=4.15
 // The mouth of the cliff tunnel. The line runs along z and comes out toward +z;
 // the arch stones bed into boulders, so it can be pushed into any slope.
 export function tunnelMouth(seed=5){
@@ -11,15 +10,21 @@ export function tunnelMouth(seed=5){
  const face=new T.Shape();face.moveTo(-3.5,-.3);face.lineTo(-3.3,3.5)
  face.bezierCurveTo(-2.9,4.9,-1.4,5.55,0,5.6);face.bezierCurveTo(1.5,5.5,2.95,4.8,3.35,3.4);face.lineTo(3.5,-.3)
  const half=wide/2;face.lineTo(half,-.3);face.lineTo(half,high-half);face.absarc(0,high-half,half,0,Math.PI,false);face.lineTo(-half,-.3);face.closePath();cut(k,rock[1]!,face,-1.1,1,.02)
- // A dark throat behind the arch.
- // Passengers see the brick barrel behind it instead.
- const throat=new T.CylinderGeometry(wide/2,wide/2,deep,24,1,true,Math.PI/2,Math.PI);throat.rotateX(Math.PI/2);throat.scale(-1,1,1)
- const dark=railJoiner(seed)
- dark.put(throat,0x0d0c11,0,high-wide/2,-.9-deep/2,undefined,0);throat.dispose()
- for(const s of [-1,1])dark.box(0x0d0c11,s*(wide/2+.05),1.1,-.9-deep/2,.1,2.9,deep)
- dark.box(0x060508,0,1.75,-.9-deep,3.3,4.1,.1);dark.box(0x0d0c11,0,-.32,-.9-deep/2,3.4,.06,deep)
- // Pitch dark right from the arch; the train runs through it and is gone.
- const gloom=new T.Shape();gloom.moveTo(-half,-.3);gloom.lineTo(half,-.3);gloom.lineTo(half,high-half);gloom.absarc(0,high-half,half,0,Math.PI,false);gloom.closePath();cut(dark,0x060508,gloom,.02,.03,0)
+ // A short recessed, front-facing arch shadow stays INSIDE the original
+ // one-metre stone portal. The old 4m dark cylinder and box walls could
+ // protrude through the sloped cliff, making a tall black slab from the side.
+ // Passengers still see the separate full tunnelTube; this named mouth shadow
+ // is hidden by railway.tick when they are aboard inside.
+ const gloom=new T.Shape();gloom.moveTo(-half,-.3);gloom.lineTo(half,-.3);gloom.lineTo(half,high-half);gloom.absarc(0,high-half,half,0,Math.PI,false);gloom.closePath()
+ const shade=new T.ShapeGeometry(gloom,24)
+ // A softly darker crown gives depth behind the real dressed arch, not a
+ // pitch-black solid outside the opening. A one-sided surface has no back
+ // or side walls to bleed through the terrain.
+ const points=shade.getAttribute('position'),colors=new Float32Array(points.count*3),darkest=new T.Color(0x141218),warm=new T.Color(0x343036),c=new T.Color()
+ for(let i=0;i<points.count;i++)c.copy(darkest).lerp(warm,.55*(1-Math.min(1,Math.max(0,points.getY(i)/high)))).toArray(colors,i*3)
+ shade.setAttribute('color',new T.BufferAttribute(colors,3))
+ const dark=new T.Mesh(shade,new T.MeshBasicMaterial({vertexColors:true,side:T.FrontSide}))
+ dark.position.z=-.74;dark.name='tunnel-dark'
  // Dressed arch stones round the opening, then rough rubble climbing outward.
  const r=wide/2,spring=high-r,n=13
  for(const s of [-1,1])for(let j=0;j<5;j++)k.box(rock[(j+s+4)%3]!,s*(r+.24+(j%2)*.05),spring*(j+.5)/5,.02,.5+(j%2)*.12,spring/5-.03,.5,undefined,.07)
@@ -44,6 +49,6 @@ export function tunnelMouth(seed=5){
   k.cone(iron,s*2.32,2.86,.66,.17,.14);k.box(iron,s*2.32,2.44,.66,.22,.04,.22);k.pole(brass,s*2.32,2.95,.66,.03,.06);glow.box(s*2.32,2.62,.66,.17,.3,.17)
   k.box(darkOak,s*1.95,.16,.55,.5,.3,.5)
  }
- root.add(k.bake('tunnel-stone'),dark.bake('tunnel-dark'));glow.light(root)
+ root.add(k.bake('tunnel-stone'),dark);glow.light(root)
  return root
 }

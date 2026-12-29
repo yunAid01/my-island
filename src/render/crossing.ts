@@ -55,7 +55,7 @@ export function crossing(scene:T.Scene,id:Region){
   nightRoute(root)
  }else banks(scenery,id,haze[id],skyTint.value)
  const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- const vistas=voyageVistas(scenery,id)
+ const vistas=voyageVistas(scenery,id,haze[id],skyTint.value)
  const effects=routeEffects(root,id,reduced)
  const drift=new T.BufferGeometry()
  const points:number[]=[]

@@ -23,7 +23,7 @@ export function everydayAct(rig:Rig,social:string|undefined,t:number,i:number,we
  if(social==='run'){
   // Draw the shoulder in and up while supporting the running banner.
   if(rig.root.name==='club-beomjin')rig.rightHand.parent!.position.set(-.294,.876,-.062)
-  rig.body.position.y+=.075*Math.abs(Math.sin(t*9+i));rig.body.rotation.x+=.1
+  rig.body.rotation.x+=.025
   rig.head.rotation.z+=.07*Math.sin(t*9+i)
  }else if(social==='talk'||social==='hear'){
   // Nod along; every now and then the listener giggles.

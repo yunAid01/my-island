@@ -99,8 +99,8 @@ export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
   const z=near?port.start-4-rnd()*20:132*expeditionScale*(rnd()-.5)
   const y=fits(x,z)
   if(y===null)continue
-  const kind=kinds[grove.length%kinds.length]!,width=.68+.35*rnd()
-  grove.push({x,y,z,kind,angle:rnd()*Math.PI*2,width,height:width*(.87+.28*rnd())})
+  const kind=kinds[grove.length%kinds.length]!,width=.76+.19*rnd()
+  grove.push({x,y,z,kind,angle:rnd()*Math.PI*2,width,height:width*(.93+.14*rnd())})
  }
  if(id!=='sky'&&id!=='deep')stepInland(id,seed,grove,fits)
  cache.set(key,grove)

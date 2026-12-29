@@ -26,6 +26,7 @@ import {stride} from '../../world/footpath.ts'
 import {socialTable} from './life/resident-life.ts'
 import {personalTalk} from '../travel-talk-now.ts'
 import {residentConnections} from './dialogue/resident-connections.ts'
+import {residentGreeting,mountLivingClues,detectiveSummary,setLivingScope,residentButton as button} from './dialogue/living-controls.ts'
 import {residentEventControls} from './dialogue/resident-event-controls.ts'
 import {speakLine} from '../talk-text.ts'
 import {travelDialogue} from '../travel-dialogue.ts'
@@ -38,17 +39,9 @@ import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
 import {basins} from '../../world/basins.ts'
 import {friendDialogue,friendResidents} from '../../world/residents/roster/friend-residents.ts'
 import {friendResidentModel} from './visual/friend-resident-model.ts'
+import {crossResidentController} from './dialogue/cross-resident.ts'
 import {newcomersHere} from './club/arrive.ts';import {validatedWorldRoster,worldResidentVisible,type WorldResidentRoster} from '../../world/residents/club/world-roster.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
-
-function button(style:string,text:string,click:()=>void){
- const element=document.createElement('button')
- element.className=style
- element.type='button'
- element.textContent=text
- element.onclick=click
- return element
-}
 
 export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|null,
  walkTo:Walk,letter:ReturnType<typeof errands>['letter'],reset:()=>void,wearing?:(index:number)=>number,avatar?:(index:number)=>string|undefined,friendship?:Friendship,worldId?:string,actor?:()=>number){
@@ -195,6 +188,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    street.append(visit)
   }
   if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,...big.finder(()=>panel.close(),walkTo),meet,street)
+  if(!friendTown){const book=document.createElement('p');book.textContent='탐정 수첩 (로컬) · '+detectiveSummary(worldId).map(s=>s.title+' '+s.found+'/3'+(s.solved?' ✓':'')).join(' · ');panel.append(book)}
   panel.showModal()
  }
  function greet(person:typeof people[number]){
@@ -209,6 +203,8 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   actions.className='neighborActions'
   const eventActor=actor?.()??profile?.state.role;let index=0,lines=person.lines()
   const bonus=person.friend?undefined:friendship?.(person.id,'talk')
+  const greeting=person.friend?'':residentGreeting(person.id,'home',recentHobbies.get(people.indexOf(person))??'',worldId)
+  if(greeting)lines=[greeting,...lines]
   const memory=!person.friend?connections?.greet(eventActor,person.id):undefined
   if(bonus||memory)lines=[...lines,...(memory?[memory]:[]),...(bonus?[bonus]:[])]
   const back=button('back','이전',()=>{if(index){index--;update();line.classList.add('spoken');talkingUntil=0}})
@@ -256,7 +252,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(mail)actions.append(button('letter',mail.text,()=>{panel.close();mail.run()}))
   const visit=button('houseVisit','집 들어가기',()=>enter(person))
   visit.style.background='#ffc9cd'
-  actions.append(visit,back,next);events?.mount(actions,eventActor,person.id,recentHobbies.get(people.indexOf(person)))
+  actions.append(visit,back,next);events?.mount(actions,eventActor,person.id,recentHobbies.get(people.indexOf(person)));if(!person.friend)mountLivingClues(actions,eventActor,person.id,worldId)
   const bio=document.createElement('small')
   bio.className='neighborBio';bio.textContent=person.bio
   panel.replaceChildren(title,bio,line,actions)
@@ -266,7 +262,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   return panel.open&&speaker?people.indexOf(speaker):undefined
  }
  let groupShot=false
- const ear=travelDialogue(),whisper=murmurs(scene),cloth=picnic(scene,picnicSpot.x,ground('home',0,picnicSpot.x,picnicSpot.z)??0,picnicSpot.z)
+ const crossLife=crossResidentController(scene,reset,worldId),ear=travelDialogue(),whisper=murmurs(scene),cloth=picnic(scene,picnicSpot.x,ground('home',0,picnicSpot.x,picnicSpot.z)??0,picnicSpot.z)
  let scenePoint:{x:number,y:number,z:number}|undefined,sceneView:{x:number,z:number}|undefined
  function listen(group:{members:readonly number[],x:number,z:number,cycle:number,place?:string},p:T.Vector3){
   const [a,b]=group.members.map(i=>people[i]!.model().root.position)
@@ -280,6 +276,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
  }
  let previousPeer:Pose|null|undefined,peerStamp=0
  function tick(t:number,p:T.Vector3,visible:boolean,sharedSeconds?:number,peer?:Pose|null,occupiedRoles?:readonly number[]){
+  setLivingScope(actor?.()??profile?.state.role,worldId);crossLife.clear()
   away.tick(occupiedRoles??[profile?.state.role??0,profile?peer?.role:1,...(seatRole(0)===2?[2,3]:[])],t)
   if(speaker&&!available(people.indexOf(speaker)))panel.close();if(ear.now()?.members.some(i=>!available(i)))ear.close()
   atStage=visible&&nearStage(p.x,p.z)
@@ -398,6 +395,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
     if(!meal){meal=hostSip(rig);dining.set(rig,meal)}
     meal.pose(snack.age,snack.kind)
    }
+   if(!friendTown&&!facing&&!partnerHere&&!overheardNow&&!resting)crossLife.add(person.id,pose)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
    if(!friendTown&&person.id==='hyerin'&&d<36){
     const dog=siru.root,near=facing||pose.greet||social==='pet-talk'
@@ -417,7 +415,9 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   }
   cloth(lunching,dt)
   whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
-  if(ear.open()||big.open())return
+  const cross=crossLife.tick(animationTime,p,visible&&!friendTown&&!panel.open&&!ear.open()&&!big.open()&&!visitors.open(),[...big.samples(),...visitors.samples()])
+  if(ear.open()||big.open()||crossLife.open())return
+  if(cross)return cross
   if(visitorAction&&!panel.open)return visitorAction
   if(visible&&!panel.open){
    const doorstep=people.find(({porch},i)=>available(i)&&Math.abs(p.x-porch.x)<1.35&&p.z<porch.z-.68&&p.z>porch.z-2.92)
@@ -436,5 +436,5 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
   if(ear.open()&&scenePoint&&sceneView)return {point:scenePoint,view:sceneView,groupShot:false,wide:true}
   if(panel.open&&speaker&&view)return {point:speaker.model().root.position,view,groupShot}
  }
- return {cottage,tick,show,shot,visiting,setWorldRoster(value:unknown){const next=validatedWorldRoster(value);if(!next||next.worldId!==worldId)return false;authenticatedRoster=next;big.setWorldRoster(next);return true},performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||ear.open()||big.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
+ return {cottage,tick,show,shot,visiting,runningCrew:()=>big.samples().filter(s=>s.running).map(s=>s.id),setWorldRoster(value:unknown){const next=validatedWorldRoster(value);if(!next||next.worldId!==worldId)return false;authenticatedRoster=next;big.setWorldRoster(next);return true},performance:performanceFrame,snack:()=>bite,packet:()=>outfits?.packet(),open:()=>panel.open||crossLife.open()||ear.open()||big.open()||visitors.open(),blocked:(x:number,z:number)=>visitors.blocked(x,z)||teaBlocked(x,z)}
 }

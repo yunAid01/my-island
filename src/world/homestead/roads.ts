@@ -1,3 +1,4 @@
+import {capeGap} from './capes.ts'
 import {homeSites} from './sites.ts'
 import {curve} from './curve.ts'
 import type {Spot} from './wild-shore.ts'
@@ -82,4 +83,13 @@ export function nearHomeRoad(x:number,z:number,width:number){
   const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
   return (x-a-t*dx)**2+(z-b-t*dz)**2<width*width
  })
+}
+// Public approach segment for planning. The built road and deck remain intact.
+export const presetRoadSurface=(x:number,z:number)=>capeGap(x,z)<2.4
+export const presetHomeRoads=homeRoads.map(road=>{
+ const end=road.findIndex(([x,z])=>!presetRoadSurface(x,z))
+ return end<0?road:road.slice(0,end+1)
+})
+export function nearPresetHomeRoad(x:number,z:number,width:number){
+ return presetRoadSurface(x,z)&&nearHomeRoad(x,z,width)
 }

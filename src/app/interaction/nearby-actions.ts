@@ -7,6 +7,7 @@ import {nearTailor} from '../../world/tailor-shop.ts'
 import {nearNursery} from '../../world/boksul-yard.ts'
 import {nearBarbecue} from '../../world/barbecue.ts'
 import {waterparkReserved,nearWaterparkSlide,waterparkSlideAt,type waterparkRide} from '../../world/waterpark.ts'
+import {nearHarborBoatShop} from '../../world/harbor-town/boat-shop.ts'
 import {nearClubBerth,nearBoatClubDoor} from '../../world/watercraft-site.ts'
 import {nearFishingStore} from '../../world/fishing-store.ts'
 import {nearFishMarket} from '../../world/fish-market.ts'
@@ -72,7 +73,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    reset();rides.dismount()
    school.open(active,now,()=>{greet();daycare.call(now())})
   }}:undefined
-  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 차고 들어가기',run:()=>{
+  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 구매점 들어가기',run:()=>{
    reset()
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))
@@ -85,7 +86,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   const seafood=id==='home'&&nearFishMarket(p.position.x,p.position.z)?{label:'수산시장 · 물고기 팔기',run:angler.openMarket}:undefined
   const florist=id==='home'&&nearFlowerShop(p.position.x,p.position.z)?{label:'송이송이 꽃집 들어가기',run:()=>enterShop('flowers')}:undefined
   const grill=id==='home'&&nearBarbecue(p.position.x,p.position.z)?{label:'바비큐 굽기',run:picnic}:undefined
-  const boatAction=id==='home'&&nearClubBerth(p.position.x,p.position.z)?{label:'보트 타기',run:()=>{reset();rides.dismount();launchBoat()}}:id==='home'&&nearBoatClubDoor(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
+  const boatAction=id==='home'&&nearClubBerth(p.position.x,p.position.z)?{label:'보트 타기',run:()=>{reset();rides.dismount();launchBoat()}}:id==='home'&&nearHarborBoatShop(p.position.x,p.position.z)?{label:'꾸익 선박 구매점 들어가기',run:()=>enterShop('boats')}:id==='home'&&nearBoatClubDoor(p.position.x,p.position.z)?{label:'파도 보트 클럽 들어가기',run:()=>enterShop('boats')}:undefined
   const waterparkAction=onWaterpark&&nearWaterparkSlide(p.position.x,p.position.z)?{label:waterparkSlideAt(p.position.x,p.position.z)!.name+' 타기',run:()=>{reset();rides.dismount();fun.clear();flume.begin(p.position.x,p.position.z,t,active)}}:undefined
   let action:InteractionAction|undefined=unavailable?undefined:onWaterpark?(waterparkAction??boatAction??tubes.nearby(p.position.x,p.position.z,active)):
    siteAction??(id==='home'?mailbox.nearby():undefined)??(id==='home'?street.nearby(p.position.x,p.position.z):undefined)??trainAction??garageAction??boutique??townAction??seafood??clerk??florist??(id==='home'?studio.yard.nearby(p.position.x,p.position.z):undefined)??(id==='home'?gifts.ready()?.nearby(p.position.x,p.position.z):undefined)??pups??grill??(id==='home'&&nearFishingStore(p.position.x,p.position.z)?{label:'파도 낚시용품점 들어가기',run:()=>enterShop('fishing')}:undefined)??(id==='home'&&nearSupplies(p.position.x,p.position.z)?{label:'섬 매점 들어가기',run:()=>enterShop('supplies')}:undefined)??boatAction??portAction??residentAction??(id==='home'?aquariums.nearby(p.position.x,p.position.z):undefined)??studio.nearby()??(id==='home'&&!vehicleBusy()?studio.gather():undefined)??nearby??(angler.near()?{label:angler.shallows()?'뜰채로 잡기':'낚시',run:angler.press}:undefined)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {currentAllHomes,clubHomes,type HomeId} from '../../../world/residents/club/homes.ts'
+import {currentAllHomes,type HomeId} from '../../../world/residents/club/homes.ts'
 import {archWindow,lamps} from '../../grand-station/kit.ts'
 import {slope,type Joiner} from '../../house-kit.ts'
 import {placed} from '../../market-square/index.ts'
@@ -101,8 +101,4 @@ export function clubHouses(home:T.Object3D){
  }
  if(!pilot)return
  hillHamletGround(home)
- // The former NPC house locations are low, walkable green stepping pads.
- for(const h of clubHomes.filter(p=>hillHome(p.id)))placed(home,h,'club-green-'+h.id,611+h.id.length,k=>{
-  for(let i=0;i<5;i++)k.box([0xe6d9bd,0xd8c6a8][i%2]!,.15*Math.sin(i),.025,-1.3+i*.67,.75,.05,.57,{ry:.05*Math.sin(i*2)},.04)
- })
 }

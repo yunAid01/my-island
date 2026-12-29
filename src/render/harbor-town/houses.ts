@@ -2,6 +2,8 @@ import {tileGeometry} from '../draw-savings.ts'
 import type * as T from 'three'
 import {joiner} from '../house-kit.ts'
 import type {Kit} from '../shop-room.ts'
+import {harborBoatShop} from '../../world/harbor-town/boat-shop.ts'
+import {wallSign} from '../shop-room.ts'
 import {belvedere,domeHouses} from '../../world/harbor-town/quay.ts'
 import {archTrim,blue,brass,dome,rope,stone,timber,turned,type Lamps} from './masonry.ts'
 
@@ -70,4 +72,6 @@ export function domeRow(parent:T.Object3D,glow:Lamps){
   k.pole(brass,0,1.32,.1,.085,.85,{rx:Math.PI/2-.2});k.pole(blue.deep,0,1.42,.56,.1,.14,{rx:Math.PI/2-.2})
  })
  const homes=k.bake('dome-houses');tileGeometry(homes.geometry,6);parent.add(homes)
+ // A slim shop sign reuses the first facade. No paving/building footprint changes.
+ wallSign(parent,harborBoatShop.name,2.65,.35,harborBoatShop.x+.72,2.51,harborBoatShop.z+1.92,['#fff6df','#398b88','#24565e'])
 }
