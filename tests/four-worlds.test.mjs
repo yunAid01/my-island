@@ -6,7 +6,6 @@ import {tmpdir} from 'node:os'
 import {fourWorlds} from '../src/world/four-worlds.js'
 import {oldRows,passwords,run,saveKeyHex} from '../tools/four-worlds/scenario.mjs'
 import {installSql,readSchema} from '../tools/four-worlds/install.mjs'
-import {firstSaves} from '../server/four-worlds/entry.js'
 
 // The behaviour of schema.sql without a database. tools/four-worlds/check.mjs
 // runs the identical story on the real SQL before a release.
@@ -46,12 +45,4 @@ test('four worlds: sign-in, saves, farm, monsters, mail and re-entry through the
  assert.ok(!sql.includes('only-for-this-test'))
  process.chdir(dir);Object.assign(process.env,{VERCEL_ENV:'production',ISLAND_PASS:'0123456789abcdef',ISLAND_SAVE_KEY:saveKeyHex});globalThis.fetch=db.call
  try{await run('game')}finally{globalThis.fetch=before;process.chdir(home)}
-})
-
-test('an unreadable old save postpones the first sign-in instead of losing the clothes',async()=>{
- let writes=0
- const rpc=async(_,b)=>{writes+=b.writes.length;return {docs:Object.fromEntries(b.reads.map(r=>[r.id,{revision:0}]))}}
- const member={four:true,world:'dkrc',role:0,account:'jiwon',session:'11111111-1111-4111-8111-111111111111'}
- await assert.rejects(firstSaves(saveKeyHex,member,rpc,async()=>{throw Error('offline')}))
- assert.equal(writes,0)
 })

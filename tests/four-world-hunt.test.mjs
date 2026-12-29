@@ -6,13 +6,12 @@ import {initialAccountProfile} from '../server/account-profile-fields.js'
 import {huntSync} from '../src/render/hunt-sync.ts'
 import {fourWorlds} from '../src/world/four-worlds.js'
 const big=huntCatalog.find(m=>m.region==='lava'&&m.hp===12),small=huntCatalog.find(m=>m.region==='lava'&&m.hp===3)
-import {splitSave} from '../server/four-worlds/save.js'
 const attack=(sequence,m=big,generation=0)=>({op:'attack',region:m.region,slot:m.slot,generation,sequence})
 const hp=(r,m=big)=>r.data.monsters.find(x=>x.region===m.region&&x.slot===m.slot)
 function fixture(){
  let now=1e12,lose=false
  const docs=new Map(),stats={conflicts:0,reads:[]}
- const at=(m,n)=>n==='hunt'?m.world+'/hunt':n==='account'?m.account:m.world+'/'+m.account
+ const at=(m,n)=>n==='hunt'?m.world+'/hunt':m.world+'/'+m.account
  // Reads and commits are separate turns, so parallel callers truly collide.
  async function transact(_key,m,{read=[],peek=[]},apply){
   for(let i=0;i<20;i++){
@@ -37,8 +36,7 @@ function fixture(){
  function member(world,role,{near=big,tool='sword',gear=[0,0,0]}={}){
   const m={world,role,account:fourWorlds[world].members[role],session:'s'+role,four:true},p=initialAccountProfile(role%2)
   p.tool=tool;p.home.gear=gear;p.home.miles=2000;p.spot={zone:near.region,seed:0,x:near.x,z:near.z,yaw:0}
-  const s=splitSave(p);assert.ok(s)
-  docs.set(at(m,'account'),{revision:1,state:s.account});docs.set(at(m,'estate'),{revision:1,state:s.estate})
+  docs.set(at(m,'save'),{revision:1,state:p})
   return m
  }
  const run=(m,c)=>fourHunt('k',m,c,{transact,now:()=>now,random:()=>.5})
@@ -61,10 +59,10 @@ for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])
   const paid=await Promise.all(all.flatMap(m=>[f.run(m,redeem),f.run(m,redeem)]))
   assert.equal(paid.filter(r=>r.data.changed).length,capacity)
   all.forEach((m,i)=>{
-   const account=f.docs.get(m.account)
-   assert.equal(account.state.home.miles,2000+before[i].data.pending[0])
-   assert.deepEqual(account.state.home.gear,before[i].data.pending.slice(1))
-   assert.equal(account.revision,2);assert.equal(f.docs.get(f.at(m,'estate')).revision,2)
+   const save=f.docs.get(f.at(m,'save'))
+   assert.equal(save.state.home.miles,2000+before[i].data.pending[0])
+   assert.deepEqual(save.state.home.gear,before[i].data.pending.slice(1))
+   assert.equal(save.revision,2)
   })
   assert.deepEqual((await f.run(all[0],read)).data.pending,[0,0,0,0])
  })
@@ -73,6 +71,11 @@ test('worlds are isolated even for the same account, and a seat outside the rost
  await f.run(a,attack(1))
  assert.equal(hp(await f.run(a,read)).hp,11);assert.equal(hp(await f.run(b,read)).hp,12)
  assert.equal((await f.run(b,read)).data.sequence,0)
+ // The reward for a monster stays in the world where it fell.
+ for(let i=2;i<=12;i++){f.advance(800);await f.run(a,attack(i))}
+ const elsewhere=structuredClone(f.docs.get(f.at(b,'save')))
+ assert.equal((await f.run(a,redeem)).data.changed,true);assert.equal((await f.run(b,redeem)).data.changed,false)
+ assert.ok(f.docs.get(f.at(a,'save')).state.home.miles>2000);assert.deepEqual(f.docs.get(f.at(b,'save')),elsewhere)
  assert.equal((await f.run({...b,role:4},read)).status,403)
  assert.equal((await f.run({...b,world:'kkuik'},read)).status,403)
 })
