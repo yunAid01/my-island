@@ -8,8 +8,10 @@ import {ownIsland,settle,trapped,tryPiece,type Fit,type World} from './rules.ts'
 import {buildSite,type Site,type Standing} from './site.ts'
 import {buySlot,decorPieces,exchange,yardPieces} from './stock.ts'
 
-export type Home={miles:number,wood:number,decor?:Decor}
+export type Home={miles:number,wood:number,decor?:Decor,isles?:Record<string,number>}
 export type Store={read:()=>string,write:(text:string)=>void,yard:()=>Yard,home:()=>Home,world:()=>World}
+// Somebody is out on the boards, on a swing, in the water or up the tower.
+const inUse=(site:Site,o:{x:number,z:number})=>site.floorAt(o.x,o.z)!==undefined||[...site.near(o.x,o.z)].some(s=>s.kind.seats?.some(q=>{const [x,z]=place(s,q.u,q.v);return Math.hypot(x-o.x,z-o.z)<(q.swing===undefined?.4:1.2)}))
 // One sitting at the building table: every change is whole or refused, and can
 // be taken back. No screen, no scene.
 export function buildSession(store:Store){
@@ -18,6 +20,7 @@ export function buildSession(store:Store){
  const past:Piece[][]=[],future:Piece[][]=[]
  function accept(next:readonly Piece[],record?:Piece[][]){
   const w=store.world(),old=pieces,r=settle(w,next,site)
+  if(w.people.some(o=>inUse(site,o)&&!inUse(r.site,o)))return {error:'누가 쓰고 있어. 내려온 다음에 치워 줘.',back:0}
   if(trapped(w,r.site)&&!trapped(w,site))return {error:'친구가 갇히게 돼. 나갈 길을 하나 남겨 줘.',back:0}
   const error=exchange(store.home(),pieces,r.kept)
   if(error)return {error,back:0}

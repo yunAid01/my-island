@@ -3,6 +3,7 @@ import {railCrossings} from './island-rail/route.ts'
 import {platformScale} from './island-rail/size.ts'
 import {stops,stopPoint} from './island-rail/stops.ts'
 import {highlandLanes,hillTerminal} from './homestead/highland.ts'
+import {officeLane} from './build/office.ts'
 import {greenLanes} from './homestead/harbor-green.ts'
 // World metres. All civic sites keep their existing interaction/save identities.
 export const concertSite={x:26,z:37} as const
@@ -65,7 +66,9 @@ export const districtLanes=[
  // Up the stairs to the terminal on the hill, and on to the lighthouse.
  ...highlandLanes,...parkLanes,
  // Past the campfire to the glasshouse and the insect house, and on to the garden lanes.
- [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]]
+ [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
+ // To the order window of 꾸익 건설.
+ officeLane
 ] as const
 const laneLegs=districtLanes.flatMap(line=>line.slice(1).map(([u,v],i)=>{const [a,b]=line[i]!;return {a,b,dx:u-a,dz:v-b,x0:Math.min(a,u),x1:Math.max(a,u),z0:Math.min(b,v),z1:Math.max(b,v)}}))
 export function districtLane(x:number,z:number,width=1.25){

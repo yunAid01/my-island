@@ -13,13 +13,13 @@ export function local(s:Spot,x:number,z:number):Point{
 }
 export function inside(s:Spot,b:Block,x:number,z:number,grow=0){
  const [u,v]=local(s,x,z)
- return b.r?Math.hypot(u-(b.x??0),v)<b.r+grow:Math.abs(u-(b.x??0))<b.w/2+grow&&Math.abs(v)<b.d/2+grow
+ return b.r?Math.hypot(u-(b.x??0),v-(b.z??0))<b.r+grow:Math.abs(u-(b.x??0))<b.w/2+grow&&Math.abs(v-(b.z??0))<b.d/2+grow
 }
 function outline(s:Spot,b:Block,shrink:number):Point[]{
- const cx=b.x??0
- if(b.r)return Array.from({length:12},(_,i)=>place(s,cx+(b.r!-shrink)*Math.cos(i*Math.PI/6),(b.r!-shrink)*Math.sin(i*Math.PI/6)))
+ const cx=b.x??0,cz=b.z??0
+ if(b.r)return Array.from({length:12},(_,i)=>place(s,cx+(b.r!-shrink)*Math.cos(i*Math.PI/6),cz+(b.r!-shrink)*Math.sin(i*Math.PI/6)))
  const w=Math.max(.01,b.w/2-shrink),d=Math.max(.01,b.d/2-shrink)
- return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>place(s,cx+u!,v!))
+ return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>place(s,cx+u!,cz+v!))
 }
 // Two outlines cross unless some edge of either one separates them.
 export function crosses(a:Spot,p:Block,b:Spot,q:Block,shrink=.03){
@@ -35,15 +35,17 @@ export function crosses(a:Spot,p:Block,b:Spot,q:Block,shrink=.03){
 }
 // Points spread over a footprint, edges included.
 export function spread(s:Spot,b:Block,gap:number,inset=.06):Point[]{
- const cx=b.x??0,out:Point[]=[]
+ const cx=b.x??0,cz=b.z??0,out:Point[]=[]
  if(b.r){
-  out.push(place(s,cx,0))
+  out.push(place(s,cx,cz))
   const rings=Math.max(1,Math.ceil(b.r/gap))
-  for(let j=1;j<=rings;j++)for(let i=0;i<8;i++)out.push(place(s,cx+(b.r-inset)*j/rings*Math.cos(i*Math.PI/4),(b.r-inset)*j/rings*Math.sin(i*Math.PI/4)))
+  for(let j=1;j<=rings;j++)for(let i=0;i<8;i++)out.push(place(s,cx+(b.r-inset)*j/rings*Math.cos(i*Math.PI/4),cz+(b.r-inset)*j/rings*Math.sin(i*Math.PI/4)))
   return out
  }
  const w=Math.max(0,b.w/2-inset),d=Math.max(0,b.d/2-inset),nu=Math.max(2,Math.ceil(b.w/gap)),nv=Math.max(b.d>.3?2:1,Math.ceil(b.d/gap))
- for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)out.push(place(s,cx-w+2*w*i/nu,-d+2*d*j/nv))
+ for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)out.push(place(s,cx-w+2*w*i/nu,cz-d+2*d*j/nv))
  return out
 }
 export const ends=(s:Spot,run:number)=>[place(s,-run/2,0),place(s,run/2,0)] as const
+// How far a kind reaches from its middle, whichever way it is turned.
+export const reachOf=(blocks:readonly Block[])=>Math.max(...blocks.map(b=>Math.hypot(b.x??0,b.z??0)+(b.r??Math.max(b.w,b.d)/2)))

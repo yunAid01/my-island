@@ -16,6 +16,7 @@ import {toWorld} from './homestead/isle-frame.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {bottaReserved} from './residents/botta/botta-village.ts'
+import {officeBlocked,officeReserved} from './build/office.ts'
 
 // The exchange faces the Sunset road. The mine and tool shop stand below the falls.
 // w and d are half sizes of the solid footprint; everyone enters from the south.
@@ -34,9 +35,9 @@ export const town:Record<TownKey,Site>={
 export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
 export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
-export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
+export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||officeBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
 export function townReserved(x:number,z:number,margin=0){
- return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||townKeys.some(k=>{
+ return quayReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||officeReserved(x,z,margin)||townKeys.some(k=>{
   const s=town[k],front=z-s.z
   // Leave the existing forage patch beside the mine's narrow approach intact.
   const width=k==='mine'&&front>s.d+.55+margin?2.2:s.w+.5

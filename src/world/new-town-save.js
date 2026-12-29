@@ -36,7 +36,7 @@ export function validPetRack(v){
 // Two independent field guides share a local homestead. No entry means unseen.
 const validDefeated=v=>row(v,2,seat=>once(seat,64))
 export function validTownFields(s,keys){
- for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack],['giftLog',validGiftLog],['defeated',validDefeated],['isles',validIsles]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
+ for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack],['giftLog',validGiftLog],['defeated',validDefeated],['isles',validIsles],['presents',count]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
  return true
 }
-export function stripInvalidTownFields(s){if(!validIsles(s.isles))delete s.isles;if(!validDefeated(s.defeated))delete s.defeated;if(!validShares(s.shares))delete s.shares;if(!validMine(s.mine))delete s.mine;if(!validPetRack(s.petRack))delete s.petRack;if(!validGiftLog(s.giftLog))delete s.giftLog}
+export function stripInvalidTownFields(s){if(!count(s.presents))delete s.presents;if(!validIsles(s.isles))delete s.isles;if(!validDefeated(s.defeated))delete s.defeated;if(!validShares(s.shares))delete s.shares;if(!validMine(s.mine))delete s.mine;if(!validPetRack(s.petRack))delete s.petRack;if(!validGiftLog(s.giftLog))delete s.giftLog}

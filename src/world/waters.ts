@@ -7,6 +7,7 @@ import {tideLine} from './marina.ts'
 import {river,bridge} from './home.ts'
 import {quaySolid} from './harbor-town/quay.ts'
 import {hillPierSolid} from './homestead/hill-park.ts'
+import {builtFloor} from './build/places.ts'
 
 export function pond(id:Region){
  return basins.find(b=>b.id===id)??null
@@ -49,7 +50,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
    if(!seaReach)continue
    const u=x+d*Math.sin(angle),v=z+d*Math.cos(angle)
    if(depthAt(id,u,v))continue
-   if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)))continue
+   if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)||builtFloor(u,v)!==undefined))continue
    const a=u/span,b=v/span
    if(height(id,a,b,seed)>-.86||id==='home'&&bridge(a,b))continue
    const fresh=id==='desert'&&Math.hypot(a*.78,b-1)<2.18||id==='home'&&Math.abs(a-river(b))<2&&Math.abs(b)<15||id==='amazon'&&Math.hypot(a,b)<9

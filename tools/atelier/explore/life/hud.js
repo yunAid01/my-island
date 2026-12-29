@@ -4,6 +4,8 @@ import { css } from './hud-style.js';
 
 const el = (tag, name, html = '') => { const e = document.createElement(tag); e.className = name; e.innerHTML = html; return e; };
 export const number = (n) => n.toLocaleString('ko-KR');
+/** The same coin and big number as on 꾸익섬, in the corner and at the top of every sheet. */
+const purseTag = (spot, n) => { spot.innerHTML = `${number(n)}<small>마일</small>`; };
 
 export function lifeHud(box, camera) {
   const style = document.createElement('style'); style.textContent = css;
@@ -17,7 +19,7 @@ export function lifeHud(box, camera) {
   const api = {
     box, bag, act, hit, swap,
     get open() { return !!sheet; }, get offer() { return offer; }, close,
-    miles(n) { if (n !== purse) { purse = n; set(bag.firstChild, `${number(n)} 마일`); } },
+    miles(n) { if (n !== purse) { purse = n; for (const spot of box.querySelectorAll('.miles')) purseTag(spot, n); } },
     busy(yes) { box.classList.toggle('busy', yes); },
     toast(text, kind = '', seconds = 3.2) { const p = el('p', kind); p.textContent = text; toasts.append(p); while (toasts.children.length > 4) toasts.firstChild.remove(); setTimeout(() => p.remove(), seconds * 1000); },
     /** The one thing you can do right here. */
@@ -40,8 +42,8 @@ export function lifeHud(box, camera) {
     },
     /** tabs: [{name, lead, enter, rows: () => [{name, note, color, dot, host, button, off, dim, lit, pick, go}]}]. side: leave room to see yourself */
     sheet(title, tabs, done, side = false) {
-      close(); const node = el('div', side ? 'sheet side' : 'sheet', `<section role="dialog" aria-modal="true"><header><h2></h2><button data-close>닫기</button></header><nav></nav><p class="lead"></p><div class="rows"></div></section>`), nav = node.querySelector('nav'), rows = node.querySelector('.rows');
-      node.querySelector('h2').textContent = title; nav.hidden = tabs.length < 2; let tab = 0;
+      close(); const node = el('div', side ? 'sheet side' : 'sheet', `<section role="dialog" aria-modal="true"><header><h2></h2><span class="miles"></span><button data-close>닫기</button></header><nav></nav><p class="lead"></p><div class="rows"></div></section>`), nav = node.querySelector('nav'), rows = node.querySelector('.rows');
+      node.querySelector('h2').textContent = title; if (purse >= 0) purseTag(node.querySelector('.miles'), purse); nav.hidden = tabs.length < 2; let tab = 0;
       function paint() {
         const { lead, rows: list } = tabs[tab], top = rows.scrollTop; const words = typeof lead === 'function' ? lead() : lead; node.querySelector('.lead').textContent = words ?? ''; node.querySelector('.lead').hidden = !words;
         [...nav.children].forEach((b, i) => { b.ariaPressed = String(i === tab); });
