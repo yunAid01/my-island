@@ -11,12 +11,12 @@ function showVerdict(data,doors,now){
 }
 function showTiles(data,now){
  const tile=(label,value,note)=>el('div',{className:'tile'},el('span',{},label),el('b',{},value),el('small',{},note))
- const ready=data.storage==='ok',here=ready?data.people.filter(p=>p.online):[],open=ready?data.errors.filter(isOpen):[],last=ready&&data.backups[0]
+ const ready=data.storage==='ok',here=ready?data.people.filter(p=>p.online):[],open=ready?data.errors.filter(isOpen):[],last=ready&&data.backups[0],unknown='아직 볼 수 없어요'
  $('tiles').replaceChildren(
-  tile('지금 접속',ready?here.length+'명':'–',here.map(p=>people[p.account]).join(', ')||'아무도 없어요'),
-  tile('안 본 오류',ready?open.length+'개':'–',open.length?ago(open[0].last_at,now)+' 마지막':'깨끗해요'),
-  tile('저장소 속도',data.ms?(data.ms/1000).toFixed(1)+'초':'–',data.ms?'물어보고 답이 올 때까지':'확인할 수 없어요'),
-  tile('마지막 백업',last?ago(last.at,now):'–',last?backupKinds[last.kind]:'아직 없어요'))
+  tile('지금 접속',ready?here.length+'명':'–',ready?here.map(p=>people[p.account]).join(', ')||'아무도 없어요':unknown),
+  tile('안 본 오류',ready?open.length+'개':'–',open.length?ago(open[0].last_at,now)+' 마지막':ready?'깨끗해요':unknown),
+  tile('저장소 속도',data.ms?(data.ms/1000).toFixed(1)+'초':'–',data.ms?'물어보고 답이 올 때까지':unknown),
+  tile('마지막 백업',last?ago(last.at,now):'–',last?backupKinds[last.kind]:ready?'아직 없어요':unknown))
 }
 function showPeople(data,now){
  $('people').replaceChildren(...data.people?Object.keys(worlds).map(world=>{
@@ -50,7 +50,7 @@ function showBackups(data,download,choose){
  const line=b=>row(el('span',{},el('b',{},at(b.at)),el('br'),`${backupKinds[b.kind]} · ${size(b.bytes)}`),
   el('span',{className:'acts'},el('button',{type:'button',className:'quiet',onclick:event=>download(b,event.currentTarget)},'내려받기'),el('button',{type:'button',className:'quiet',onclick:()=>choose(b)},'되돌리기')))
  const all=data.backups??[],before=$('backups').querySelector('details')?.open
- $('backups').replaceChildren(...all.length?[el('ul',{className:'rows'},...all.slice(0,5).map(line))]:[empty('아직 백업이 없어요.')],
+ $('backups').replaceChildren(...all.length?[el('ul',{className:'rows'},...all.slice(0,5).map(line))]:[empty(data.backups?'아직 백업이 없어요.':'아직 볼 수 없어요.')],
   ...all.length>5?[el('details',{open:!!before},el('summary',{},`이전 백업 ${all.length-5}개`),el('ul',{className:'rows'},...all.slice(5).map(line)))]:[])
 }
 function showEvents(data){
