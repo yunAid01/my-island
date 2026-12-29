@@ -45,10 +45,10 @@ async function visit([width,height]){
  await page.screenshot({path:'.local-only/sound/menu-'+width+'.png'})
  await page.keyboard.press('Escape')
  if(width===1280){
-  const bells=()=>page.evaluate(()=>window.heard.filter(h=>h.pitch===1976).length)
+  const bells=()=>page.evaluate(()=>window.heard.filter(h=>h.pitch===3951).length)
   assert.equal(await bells(),0)
   await page.click('#tools');await page.click('[data-job="tab3"]');await page.click('[data-job="bait0"]')
-  await page.waitForFunction(()=>window.heard.some(h=>h.pitch===1976))
+  await page.waitForFunction(()=>window.heard.some(h=>h.pitch===3951))
   await page.waitForTimeout(500);assert.equal(await bells(),1,'one purchase rings once')
   await page.keyboard.press('Escape')
   await page.click('#graphicsQuality');await page.click('#menuMusic')

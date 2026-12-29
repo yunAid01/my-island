@@ -12,12 +12,33 @@ HERDS = ((animals.elephant, 7, (330, -290), 26, .95), (animals.giraffe, 7, (395,
          (animals.lion, 9, (560, -250), 26, 1.02), (animals.tiger, 7, (625, -300), 22, 1.02), (animals.bear, 9, (500, -325), 22, .76), (animals.zebra, 6, (700, -325), 20, .92), (animals.giraffe, 4, (680, -245), 18, 1.05), (animals.elephant, 3, (470, -350), 14, .9), (animals.deer, 6, (190, -130), 12, .62), (animals.flamingo, 9, (215, -30), 12, .78))
 
 
+def disc(k, x, y, z, r, side, mat, n=14, start=0., sweep=math.tau):
+    """Upright round plate facing sideways: side 1 looks to +x, -1 to -x."""
+    ring = [(x, y + r * math.cos(start + sweep * i / n), z + r * math.sin(start + sweep * i / n)) for i in range(n if sweep >= math.tau - 1e-6 else n + 1)]
+    k.face(ring if side > 0 else ring[::-1], mat)
+
+
+def tyre(k, x, y, r, side, wide=.34):
+    """Road wheel on a sideways axle: rubber, a pale rim and a hub cap; it stands on z = 0."""
+    n = 14; ring = [(y + r * math.cos(math.tau * i / n), r + r * math.sin(math.tau * i / n)) for i in range(n)]; lo, hi = x - wide / 2, x + wide / 2
+    for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]): k.face([(lo, a, b), (hi, a, b), (hi, c, d), (lo, c, d)][::-1], 'black')
+    for s, at in ((1, hi), (-1, lo)): disc(k, at, y, r, r, s, 'black', n)
+    out = hi if side > 0 else lo
+    disc(k, out + side * .012, y, r, r * .6, side, 'cream', n); disc(k, out + side * .024, y, r, r * .24, side, 'timber-dark', 8)
+
+
 def truck():
     """Open safari truck with a striped canopy; nose towards -y."""
-    k = Kit(); k.box(0, 0, .6, 2.3, 6.4, .5, 'giraffe-spot'); k.box(0, .7, 1.1, 2.3, 4.8, .7, 'giraffe'); k.box(0, -2.4, 1.1, 2.2, 1.5, .8, 'giraffe'); k.box(0, -1.62, 1.9, 2.1, .1, .8, 'glass-light'); k.box(0, .4, 3.05, 2.5, 5, .12, 'cream')
+    k = Kit(); k.box(0, 0, .6, 2.3, 6.4, .5, 'giraffe-spot'); k.box(0, .7, 1.1, 2.3, 4.8, .7, 'giraffe'); k.box(0, -2.4, 1.1, 2.2, 1.5, .8, 'giraffe'); k.box(0, -1.62, 1.9, 2.1, .1, .8, 'glass-light')
+    for i in range(5): k.box(0, -1.6 + i, 3.05, 2.5, 1, .12, 'cream' if i % 2 == 0 else 'giraffe-spot')            # canopy stripes
+    for y in (-3.3, 3.28): k.box(0, y, .62, 2.36, .2, .26, 'timber-dark')                                             # bumpers
+    k.box(0, -3.17, 1.22, 1.1, .06, .42, 'timber-dark')                                                               # grille
+    for x in (-.82, .82): k.box(x, -3.18, 1.3, .3, .1, .3, 'cream')                                                    # head lamps
     for x in (-1.1, 1.1):
+        side = 1 if x > 0 else -1
         for y in (-1.7, .6, 2.9): k.box(x, y, 1.7, .1, .1, 1.4, 'timber-dark')
-        for y in (-2.2, 2): k.box(x, y, 0, .4, 1.1, 1.1, 'black')
+        for y in (-2.2, 2): disc(k, side * 1.165, y, .56, .68, side, 'timber-dark', 12, 0, math.pi); tyre(k, side * 1.03, y, .52, side)
+        k.box(side * 1.2, -.1, .5, .24, 2.2, .1, 'timber-dark')                                                         # step along the side
     for y in (-.6, .6, 1.8): k.box(0, y, 1.8, 1.9, .5, .08, 'timber'); k.box(0, y + .26, 1.88, 1.9, .08, .5, 'timber')
     return k
 

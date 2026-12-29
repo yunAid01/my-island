@@ -4,6 +4,7 @@ import {span,rise} from '../world/harbor.ts'
 import {mainHomes} from '../world/main-homes.ts'
 import {legacyHouseRole} from './island-storage.ts'
 import {fields,plotCenters} from '../world/fields.ts'
+import {growingGrounds} from './farming/growing-grounds.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
 import {batch,box,group,shape} from './toys.ts'
@@ -109,11 +110,6 @@ function gardenWindmill(root:Group,frame:Group){
  const {x,z:center}=fields[0],z=center-2.982
  for(const s of sides){
   box(frame,oak,x+s*.217,.793,z,.125,1.685,.156).rotation.z=s*.173
-  for(let i=0;i<3;i++){
-   box(frame,oak,x+s*(.775+i*.987),.371,z,.144,.802,.163)
-   box(frame,cream,x+s*(.775+i*.987),.797,z,.171,.094,.191)
-  }
-  for(const y of [.232,.561])box(frame,plank,x+s*1.494,y,z-.115,2.913,.113,.096)
  }
  box(frame,plank,x,1.494,z,.381,.357,.35)
  box(frame,oak,x,1.494,z+.232,.106,.108,.284)
@@ -130,29 +126,6 @@ function gardenWindmill(root:Group,frame:Group){
  return rotor
 }
 
-// Hand-painted signs sit behind the beds, clear of the working lane.
-function gardenFence(frame:Group,field:typeof fields[number]){
- const pond=field===fields[1],paint=pond?0x249b98:0xd7553b
- const fence=group(frame,field.x,0,field.z-2.96)
- for(const y of [.25,.61])box(fence,plank,0,y,-.12,5.62,.125,.089)
- for(let i=-3;i<=3;i++){
-  const x=i*.9
-  box(fence,oak,x,.43,0,.146,.91,.17)
-  box(fence,paint,x,.884,0,.188,.127,.211)
- }
- box(fence,oak,0,1.19,0,1.39,.93,.163)
- box(fence,cream,0,1.19,.082,1.262,.802,.051)
- if(pond){
-  carve('beak',fence,paint,-.066,1.2,.143,.32,.21,.04)
-  carve('crest',fence,paint,.25,1.2,.143,.181,.17,.04).rotation.z=Math.PI/2
-  carve('pin',fence,cream,-.204,1.24,.185,.039,.039,.018)
- }else{
-  carve('chest',fence,paint,0,1.12,.143,.271,.225,.04)
-  box(fence,oak,0,1.38,.143,.041,.179,.025).rotation.z=.14
-  carve('leaf',fence,0x498346,.13,1.43,.149,.152,.064,.039)
- }
-}
-
 export function homestead(home:Scene){
  const root=group(home)
  root.name='kitchen-garden'
@@ -163,7 +136,7 @@ export function homestead(home:Scene){
  joinedField(soil,plotCenters.map(([x,z],i)=>({x,z,y:0,tag:i})),{pitchX:3,pitchZ:2.8,width:plotSize,depth:plotSize})
  const plots=plotCenters.map(([x,z],i)=>bed(root,x,z,i))
  const rotor=gardenWindmill(root,frame)
- for(const field of fields.slice(1))gardenFence(frame,field)
+ growingGrounds(root)
  batch(frame)
  const cottages=[0,1].map(i=>additions(home,i))
  return (stages:readonly number[],crops:readonly number[],levels:readonly number[],t:number)=>{

@@ -1,3 +1,4 @@
+import {spaceLabel,touch} from '../../render/key-label.ts'
 import {nearTown,town} from '../../world/new-town.ts'
 import type * as T from 'three'
 import {nearGarage,garageSpot} from '../../world/village-garage.ts'
@@ -49,7 +50,6 @@ type Frame={
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
-const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
 export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,newTown,gifts}:Context){
  return function resolve({id,p,active,t,x,z,equipped,unavailable,sailing,tourVisible,firPortrait,portAction,residentAction,nearby}:Frame){
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
@@ -87,7 +87,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   if(firPortrait&&(!underFir||unavailable||Math.hypot(x,z)>.12)){setFir(false);firPortrait=false}
   if(underFir&&!unavailable&&!action&&!firPortrait)action={label:'트리 한눈에 보기',run:()=>{reset();setFir(true)}}
   use.hidden=!action
-  if(action){const label=(touch?'':'Space · ')+action.label;if(use.textContent!==label)use.textContent=label}
+  if(action){const label=spaceLabel(action.label);if(use.textContent!==label)use.textContent=label}
   return {shortcut,action,inYard,watching}
  }
 }

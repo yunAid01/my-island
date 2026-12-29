@@ -1,3 +1,4 @@
+import {spaceLabel} from './key-label.ts'
 import {sunlight} from '../world/sunlight.ts'
 import {islandNow,islandWeather} from '../island-time.ts'
 import * as T from 'three'
@@ -70,7 +71,6 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  const hour=()=>new Date(islandNow()+9*3600000).getUTCHours()
  const phase=()=>roomPhase(sunlight(islandNow(),islandWeather()).hour)
  const night=()=>phase()==='night'
-
  let views:[ReturnType<typeof showroomWindow>,ReturnType<typeof showroomWindow>]|undefined,litMinute=-1
  function taste(kind:SnackKind){
   if(!actor||editor.editing()||act.busy()||play.seated()||snack)return false
@@ -114,7 +114,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    near==='books'?'오늘 읽을 책은 「찻잔 속 별」이야.':near==='tea'?'차가 식기 전에 한 잔 할까?':
    where+(guest?' · 천천히 구경해요.':' · 가구 가까이 걸어가 봐.')
   button.hidden=!action
-  if(action&&button.textContent!=='Space · '+action)button.textContent='Space · '+action
+  if(action&&button.textContent!==spaceLabel(action))button.textContent=spaceLabel(action)
   if(hint.textContent!==text)hint.textContent=text
   const label=play.secondLabel()??(play.seated()||piece?'':opened?'소품 바꾸기':kind==='books'?
    (page===pages.length-1?'처음부터':'다음 쪽'):kind==='bed'?(act.sleeping()?'푹 쉬고 일어나기':''):
