@@ -15,7 +15,7 @@ const sight=150
  * them; somebody in the way holds one up, and it makes up for it afterwards. */
 export function schoolBuses(parent:T.Object3D,taken:(x:number,z:number)=>boolean){
  const coaches=new Map<number,Coach>()
- holdBridge(i=>{const c=coaches.get(i);if(!c?.on||!c.driving)return false;const s=laneAt(c.road,c.way,c.d).s;return s>c.road.gate-60&&s<c.road.island+4})
+ holdBridge(i=>{const c=coaches.get(i);if(!c?.on||!c.driving)return false;const s=laneAt(c.road,c.way,c.d).s;return s>c.road.shared[0]&&s<c.road.shared[1]})
  function coach(role:number):Coach|undefined{
   const road=schoolRoad(role)
   if(!road)return
