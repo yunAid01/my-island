@@ -9,6 +9,7 @@ import {seatRole} from './island-storage.ts'
 import {guestStyle} from './guest-style.ts'
 import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
+import {paced} from '../world/combat/beat.ts'
 import {hollowRules,evade,contact,recovery,type Blade} from '../world/hollow.ts'
 import type {Region} from '../world/terrain.ts'
 import {ground} from '../world/journey.ts'
@@ -102,7 +103,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
  const faces=new Set([face.material])
  const feet=group(ring),shade=contactShade(feet,1.7),foes=opponents(ring,id)
  const size=new T.Vector2()
- let closed=false,last:number|undefined,elapsed=0
+ let closed=false,last:number|undefined,elapsed=0,again=-9
  const poof=group(ring)
  const stars=Array.from({length:9},(_,k)=>carve('spark',poof,k%2?0xffe270:0xfffbe3,0,0,0,.11,.17,.067))
  camera.position.set(0,5,10.5).add(ring.position)
@@ -114,6 +115,8 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   if(last!==undefined&&t>last&&t-last<3)elapsed+=field?Math.min(.125,t-last):t-last
   last=t
   game.advance(elapsed)
+  // A blow asked for a little too early is struck as soon as the arm is free.
+  if(elapsed-again<recovery)attack()
   const {time,until,waveAge,assault,evasion,hurt,knock,counter}=game.sample()
   const {result,wave}=game.status()
   const win=result==='win',lose=result==='lose'
@@ -162,7 +165,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
    (path?.yaw??lerp(1.092,aim,swing))-1.04*victory,.221*dodge-.128*flinch)
   hero.animate(time,path?.walk??0,win,(path?.distance??0)-walked,weapon,placement?.relic)
   walked=path?.distance??0
-  if(assault>=0&&assault<recovery)hero.strike(weapon,assault)
+  if(assault>=0&&assault<recovery)hero.strike(weapon,paced(assault,recovery))
   if(victory>0)hero.cheer(time,.27*Math.abs(sin(time*5))*victory,victory)
   faces.add(face.material)
   feet.position.set(hx,heroFloor,hz);shade(hop)
@@ -184,9 +187,10 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   renderer.render(scene,camera)
  }
  function attack(){
-  if(!closed&&game.attack())braceMonster(foes[game.status().wave-1]!.rig)
+  if(closed)return
+  if(game.attack()){again=-9;braceMonster(foes[game.status().wave-1]!.rig)}else if(elapsed-again>=recovery)again=elapsed
  }
- function dodge(){if(!closed)game.dodge()}
+ function dodge(){if(!closed){again=-9;game.dodge()}}
  function dispose(){
   if(closed)return
   closed=true

@@ -3,7 +3,7 @@ import {strikeSound} from './strike-sound.ts'
 type Spot={x:number,y:number,z:number}
 /** `gift` picks the colour of the parcel; leave it out when there are only coins. */
 export type Spoil={coins:number,gift?:number}
-type Piece={x:number,y:number,z:number,vx:number,vy:number,vz:number,spin:number,turn:number,flat:number,rest:boolean,gift:boolean}
+type Piece={x:number,y:number,z:number,vx:number,vy:number,vz:number,spin:number,turn:number,flat:number,rest:boolean,gift:boolean,lean?:T.Quaternion}
 type Heap={pieces:Piece[],born:number,picked:number,spoil:Spoil,done:()=>void}
 const most=8,heaps=4,gravity=13,half=.05,fly=.3,ready=1.5
 const gold=new T.Color(0xffc22e),colors=[0xeb5343,0x379dad,0x9568d4].map(c=>new T.Color(c)),ribbon=new T.Color(0xffdf84)
@@ -11,7 +11,7 @@ const gold=new T.Color(0xffc22e),colors=[0xeb5343,0x379dad,0x9568d4].map(c=>new 
  *  and jump to whoever comes close. It only shows a reward that is already in the bag, so none can be lost. */
 export function spoils(scene:T.Object3D,floor:(x:number,z:number,y:number)=>number|null){
  const round=new T.CylinderGeometry(.21,.21,half*2,14),cube=new T.BoxGeometry(.46,.42,.42),shine=()=>new T.MeshLambertMaterial({color:0xffffff,emissive:0x6e4a00})
- const coins=new T.InstancedMesh(round,shine(),most*heaps),boxes=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),heaps*2),one=new T.Object3D(),all:Heap[]=[]
+ const coins=new T.InstancedMesh(round,shine(),most*heaps),boxes=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),heaps*2),one=new T.Object3D(),up=new T.Vector3(),all:Heap[]=[]
  for(const m of [coins,boxes]){m.name='spoils';m.frustumCulled=false;m.count=0;m.visible=false}
  for(let i=0;i<most*heaps;i++)coins.setColorAt(i,gold)
  for(let i=0;i<heaps*2;i++)boxes.setColorAt(i,ribbon)
@@ -24,10 +24,16 @@ export function spoils(scene:T.Object3D,floor:(x:number,z:number,y:number)=>numb
   // Whatever would roll into the sea or a wall drops where it is.
   if(ground===null||ground>p.y+.5)p.vx=p.vz=0;else{p.x=x;p.z=z}
   p.vy-=gravity*dt;p.y+=p.vy*dt;p.turn+=p.spin*dt
-  const base=(floor(p.x,p.z,p.y)??p.y-1)+low
-  if(p.y>base||p.vy>0)return
+  const base=(floor(p.x,p.z,p.y)??p.y-low)+low
+  if(p.y>base)return
   p.y=base
-  if(p.vy>-1.3){p.rest=true;return}
+  if(p.vy>0)return
+  if(p.vy>-1.3){
+   // Lies along the slope it stopped on.
+   const h=(a:number,b:number)=>floor(p.x+a,p.z+b,p.y)??p.y-low
+   up.set(h(-.2,0)-h(.2,0),.4,h(0,-.2)-h(0,.2)).normalize();p.lean=new T.Quaternion().setFromUnitVectors(T.Object3D.DEFAULT_UP,up)
+   p.rest=true;return
+  }
   p.vy*=-.42;p.vx*=.55;p.vz*=.55;p.spin*=.5
  }
  return {
@@ -40,7 +46,7 @@ export function spoils(scene:T.Object3D,floor:(x:number,z:number,y:number)=>numb
    }
    all.push({pieces,born:t,picked:-1,spoil,done})
   },
-  tick(t:number,you:Spot|undefined,range=1.75){
+  tick(t:number,you:Spot|undefined,range=2.6){
    const dt=Math.min(.05,Math.max(0,t-last));last=t
    let c=0,b=0
    for(const h of [...all]){
@@ -53,7 +59,7 @@ export function spoils(scene:T.Object3D,floor:(x:number,z:number,y:number)=>numb
      if(p.rest)p.flat=Math.min(1,p.flat+dt*7)
      one.position.set(p.x,p.y,p.z)
      if(u)one.position.lerp(you as T.Vector3,k).y+=.95*k+.9*u*(1-u)
-     one.scale.setScalar(1-.75*k);one.rotation.set(p.gift?0:Math.PI/2*(1-p.flat),p.turn,0,'YXZ')
+     one.scale.setScalar(1-.75*k);one.rotation.set(p.gift?0:Math.PI/2*(1-p.flat),p.turn,0,'YXZ');if(p.lean)one.quaternion.premultiply(p.lean)
      if(!p.gift){one.updateMatrix();coins.setMatrixAt(c++,one.matrix);return}
      one.updateMatrix();boxes.setColorAt(b,colors[h.spoil.gift!]??gold);boxes.setMatrixAt(b++,one.matrix)
      one.scale.set(one.scale.x*.3,one.scale.y*1.04,one.scale.z*1.04);one.updateMatrix();boxes.setColorAt(b,ribbon);boxes.setMatrixAt(b++,one.matrix)
