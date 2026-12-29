@@ -1,9 +1,8 @@
 import type {Floor} from '../parade.ts'
 import {over,ready} from '../pet-commands/idle-acts.ts'
 import {dice,gags,games,roomy,shuffled,type Part,type Pet} from '../pet-commands/idle-plan.ts'
-import {capeTrees} from '../homestead/cape-trees.ts'
 import {petHouse} from './data.ts'
-import {onFloor,type Spot} from './spot.ts'
+import {hidden,onFloor,type Spot} from './spot.ts'
 
 // Pets let loose at home go their own way. Every page works out the same day
 // from the island clock, so friends see the same play without a message.
@@ -23,7 +22,7 @@ export function meadows(s:Spot,floor:Floor,most=8):Point[]{
  // In front of the house and beside it. Behind it nobody would see them.
  for(const far of [3.9,5.8,7.6,9.4])for(let i=0;i<13;i++){const a=(i-6)*Math.PI/10.6;tries.push({x:s.x+far*1.15*Math.sin(a),z:s.z+1.6+far*Math.cos(a)})}
  // Nor under a crown, which stands between them and the camera.
- const covered=(p:Point)=>capeTrees.some(t=>Math.abs(t.x-p.x)<4&&t.z>p.z-1.5&&t.z<p.z+9.5)
+ const covered=(p:Point)=>hidden(p,4,9.5)
  for(const shade of [false,true])for(const p of tries)if((shade?found.length<3:!covered(p))&&found.length<most&&open(p)&&found.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>3.6)&&roomy(p,1.7,floor))found.push(p)
  return found
 }

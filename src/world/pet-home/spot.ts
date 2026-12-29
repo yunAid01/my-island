@@ -1,4 +1,4 @@
-import {nearCapeTree} from '../homestead/cape-trees.ts'
+import {capeTrees,nearCapeTree} from '../homestead/cape-trees.ts'
 import {nearYardFence} from '../homestead/yard-fence.ts'
 import {homeAngle} from '../homestead/sites.ts'
 import {hillLot,nearWay,plotHome} from '../build/plots.ts'
@@ -20,9 +20,12 @@ export function petSpots(role:number):Spot[]{
  const hill=role===hillLot,side=hill?1:Math.sign(h.x),angle=hill?0:homeAngle(h.x)
  return (hill?hillPlaces:places).map(([u,v])=>({x:h.x+side*u,z:h.z+v,angle}))
 }
-/** The first place where the house, its rail, its sign and its doorstep all fit on level, empty lawn. */
+/** Whether a tree crown stands between a place and the camera, which looks from the front and a little from the right. */
+export const hidden=(p:{x:number,z:number},wide:number,deep:number,which=(_:typeof capeTrees[number])=>true)=>
+ capeTrees.some(t=>t.z>p.z-1.5&&t.z<p.z+deep&&Math.abs(t.x-p.x-(t.z-p.z)*.5)<wide&&which(t))
+/** The first place where the house, its rail, its sign and its doorstep all fit on level, empty lawn, rather not behind a willow. */
 export function petSpot(role:number,ground:(x:number,z:number)=>number|null,taken:Taken):Spot|undefined{
- return petSpots(role).find(s=>{
+ const fits=petSpots(role).filter(s=>{
   const y=ground(s.x,s.z)
   if(y===null)return false
   for(let i=0;i<=8;i++)for(let j=0;j<=7;j++){
@@ -31,6 +34,7 @@ export function petSpot(role:number,ground:(x:number,z:number)=>number|null,take
   }
   return true
  })
+ return fits.find(s=>!hidden(s,5,16,t=>t.kind==='willow'))??fits[0]
 }
 /** Walls, rail and sign, a body's width away. `grow` narrows it for a pet. */
 export function petHouseSolid(s:Spot,x:number,z:number,grow=.34){
