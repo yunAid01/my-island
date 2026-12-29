@@ -32,7 +32,7 @@ function seek(root:T.Object3D,reach:number):Target|undefined{
   model.getWorldPosition(tip);const dx=tip.x-me.x,dz=tip.z-me.z,far=Math.hypot(dx,dz)
   if(far>7||Math.abs(tip.y-me.y)>5||Math.cos(Math.atan2(dx,dz)-yaw)<.55)return
   box.makeEmpty();o.updateWorldMatrix(true,true)
-  o.traverse(q=>{const m=q as T.Mesh;if(!m.geometry||q.name==='impact'||/wing|tail/.test(q.name))return;m.geometry.boundingBox??(m.geometry.computeBoundingBox(),0);box.union(part.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld))})
+  o.traverse(q=>{const m=q as T.Mesh;if(!m.geometry||q.name==='impact'||/wing|tail/.test(q.name))return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();box.union(part.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld))})
   if(box.isEmpty())return
   box.getSize(size);const r=Math.max(.16,Math.min(size.x,size.z)*.36),gap=far-r
   if(gap<near&&gap<reach+2.1){near=gap;best={model,y:(box.min.y+box.max.y)/2-tip.y,r}}
