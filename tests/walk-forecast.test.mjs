@@ -47,3 +47,13 @@ test('a walk is carried on for a short while only, and impossible speeds are ref
  assert.deepEqual(publicPose(p).go,[6,0,0]);assert.deepEqual(readPose(p,0).go,[6,0,0])
  assert.equal(readPose({...p,go:[60,0,0]},0),null)
 })
+test('a turn told after a long straight walk is faded in, while a real jump still snaps',()=>{
+ const from={...pose(),go:[6,0,0]}
+ for(const seconds of [1.8,2.4]){
+  const arrive=p=>{const draw=peerMotion();let d,t=0;for(;t<seconds;t+=1/60)d=draw(from,t);const next=[draw(p,t)];for(let i=1;i<=90;i++)next.push(draw(p,t+i/60));return {before:d,next}}
+  const turn={...pose(),x:seconds*6-2.4,z:2.4,go:[0,0,6]},{before,next}=arrive(turn)
+  assert.ok(Math.hypot(next[0].x-before.x,next[0].z-before.z)<.4,'no jump after '+seconds)
+  assert.ok(Math.hypot(next[90].x-turn.x,next[90].z-turn.z-9)<.05,'and it ends on the true path')
+  assert.equal(arrive({...pose(),x:40}).next[0].x,40)
+ }
+})

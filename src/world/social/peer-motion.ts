@@ -17,8 +17,10 @@ export function peerMotion(fallback=.5,minimumSnap=6){
   const dt=Math.max(0,t-frame),interval=t-stamp,arrival=p!==last,gy=goal.y??0
   const changed=goal.x!==tx||gy!==ty||goal.z!==tz||Math.abs(wrapHeading(p.yaw-ta))>1e-5
   const limit=Math.max(minimumSnap,(p.vehicle?15:p.city?12:6)*(interval>=.07&&interval<=1.5?interval:fallback)+1)
+  // A told walk is judged from where it had led by now, not from where it began.
+  const led=goal===p&&last?.go?forecast({x:tx,y:ty,z:tz},last.go,interval):{x:tx,z:tz}
   const snap=reset||!last||t<frame||dt>1.5||!samePlace(last,p)||
-   changed&&Math.hypot(goal.x-tx,goal.z-tz)>limit
+   changed&&Math.hypot(goal.x-led.x,goal.z-led.z)>limit
   frame=t
   if(snap){
    x=tx=goal.x;y=ty=gy;z=tz=goal.z;yaw=ta=p.yaw
