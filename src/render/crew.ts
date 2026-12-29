@@ -1,8 +1,7 @@
 import {worldNames} from "./island-storage.ts"
 import type {Pose} from '../world/pair.ts'
 import {travelDestination} from '../world/travel-companion.ts'
-import {ids,names} from '../world/terrain.ts'
-import {memberCount} from '../world/house-lots.ts'
+import {ids,names} from '../world/terrain.ts';import {memberCount} from '../world/house-lots.ts'
 import type {connect} from './live.ts'
 
 const players=worldNames

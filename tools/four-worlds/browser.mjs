@@ -32,18 +32,20 @@ export async function localIsland(){
   ws.onClose(()=>{topics.get(joined)?.delete(ws);live.delete(ws)})
  }
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=d3d11']})
- async function join(world,login,{size={width:640,height:420},context}={}){
+ async function join(world,login,{size={width:640,height:420},context,fps=0,wait=90000}={}){
   context??=await browser.newContext({viewport:size});const p=await context.newPage()
   pages.push(p)
   p.on('pageerror',e=>errors.push(login+': '+e.message));p.on('console',m=>{if(m.type()==='error')errors.push(login+' console: '+m.text().slice(0,300))})
   await p.addInitScript(()=>{localStorage.setItem('kkuik.menu.pinned','1');localStorage.setItem('kkuik.graphics-quality.v1','low')})
+  // Several pages share one graphics card here; fewer frames, same game.
+  if(fps)await p.addInitScript(fps=>{const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1000/fps)},fps)
   await p.route('**/*',r=>/^(blob|data):/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
   await p.routeWebSocket('**',socket)
   await p.goto(base+'/')
   await p.click(`.account-world-card:has-text("${world}")`)
   await p.fill('#accountLoginId',login);await p.fill('#accountLoginPassword',passwords[login])
   await p.click('#accountEntry button[type=submit]')
-  await p.waitForSelector('#game:visible',{timeout:90000})
+  await p.waitForSelector('#game:visible',{timeout:wait})
   return {p,context,login}
  }
  return {base,db,join,pages,errors,requests,topics,traffic,live,close:async()=>{await browser.close();server.close();await db.close()}}
