@@ -23,12 +23,12 @@ const clock=()=>performance.now()/1000
 
 const shown=(o:T.Object3D|null)=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
 /** The monster in front of the fighter, measured from the body that is really drawn. */
-function seek(root:T.Object3D,reach:number):Target|undefined{
+function seek(root:T.Object3D,reach:number,only?:T.Object3D):Target|undefined{
  let top:T.Object3D=root,best:Target|undefined,near=Infinity;while(top.parent)top=top.parent
  const me=root.getWorldPosition(new T.Vector3()),yaw=root.rotation.y
  top.traverse(o=>{
   if(o.name!=='monster-body'&&o.name!=='foe-body')return
-  const model=o.parent;if(!model||!shown(model)||model.userData.out||hurts.get(model)?.fatal)return
+  const model=o.parent;if(!model||only&&model!==only||!shown(model)||model.userData.out||hurts.get(model)?.fatal)return
   model.getWorldPosition(tip);const dx=tip.x-me.x,dz=tip.z-me.z,far=Math.hypot(dx,dz)
   if(far>7||Math.abs(tip.y-me.y)>5||Math.cos(Math.atan2(dx,dz)-yaw)<.55)return
   box.makeEmpty();o.updateWorldMatrix(true,true)
@@ -78,7 +78,8 @@ export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:nu
  if(!bout||age<bout.age||now-bout.at>1){
   const index=nextMove(weapon,bout&&bout.move.weapon===weapon?bout:undefined,now),move=movesOf(weapon)[index]!
   bout={seen:new T.Vector3(),index,at:now-age,age,move,reach:none,swished:false,bitten:age>contact+.12}
-  const target=bout.bitten?undefined:seek(root,tips[weapon])
+  // A hunter whose rules already know whom this swing reaches says so; the drawn blow must agree.
+  const aim=root.userData.aim as T.Object3D|null|undefined,target=bout.bitten||aim===null?undefined:seek(root,tips[weapon],aim)
   if(target){const snap=keep(fighter),reach=measure(root,fighter,move,target);snap();if(reach){bout.reach=reach;bout.target=target;inside(root,target,bout.seen);if(healthOf(target.model as T.Group))braceMonster(target.model as T.Group)}}
   bouts.set(root,bout);light.begin()
  }

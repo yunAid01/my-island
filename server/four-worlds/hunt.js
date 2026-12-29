@@ -1,10 +1,10 @@
 // Shared monsters for one four-world village. The caller supplies an atomic
 // multi-document store; every decision below is made from the documents of a
 // single attempt, so a conflict simply replays the rule on fresh data.
-import {huntCatalog,huntCommand} from '../hunt-preview.js'
+import {chainMost,huntCatalog,huntCommand} from '../hunt-preview.js'
 import {seatsOf} from '../../src/world/four-worlds.js'
 import {validProfile} from '../profile-state.js'
-export const respawnMs=50000,cooldownMs=780
+export const respawnMs=50000,cooldownMs=300 // A swing takes 440 ms on screen; the rest is slack for an uneven connection.
 const name=m=>m.region+'/'+m.slot
 const catalog=new Map(huntCatalog.map(m=>[name(m),m]))
 const safe=n=>Number.isSafeInteger(n)&&n>=0
@@ -31,7 +31,7 @@ function field(state,id,now){
 const seatOf=(state,role)=>state.seats[role]??{sequence:0,at:0,target:'',generation:0,pending:none()}
 function view(state,revision,role,profileRevision,now){
  const {sequence,pending}=seatOf(state,role)
- return {now,revision,availableAt:0,sequence,pending,profileRevision,monsters:huntCatalog.map(m=>{
+ return {now,revision,availableAt:0,chain:chainMost,sequence,pending,profileRevision,monsters:huntCatalog.map(m=>{
   const [hp,generation,deadUntil]=field(state,name(m),now)
   return {region:m.region,slot:m.slot,maxHp:m.hp,hp,generation,deadUntil}
  })}
@@ -54,17 +54,17 @@ function pay(state,max,[,,,contributors,bonus],capacity,random){
  }
 }
 function strike(state,role,command,gear,capacity,now,random){
- const id=name(command),me=seatOf(state,role),{sequence,generation}=command
+ const id=name(command),me=seatOf(state,role),{sequence,generation,hits=1}=command
  // A lost reply is asked again, perhaps from another place: answer, never repeat.
  if(sequence===me.sequence&&me.target===id&&me.generation===generation)return {replayed:true}
  if(!gear)return {error:'position'}
  if(sequence!==me.sequence+1)return {error:'sequence'}
  // The saved time may come from a server whose clock is slightly ahead.
- if(Math.abs(now-me.at)<cooldownMs)return {error:'cooldown'}
+ if(Math.abs(now-me.at)<cooldownMs*hits)return {error:'cooldown'}
  const m=[...field(state,id,now)],bit=1<<role,max=catalog.get(id).hp
  if(m[1]!==generation||m[0]===0)return {error:'generation'}
  if(gear.bonus&&!(m[3]&bit))m[4]|=bit
- m[3]|=bit;m[0]=Math.max(0,m[0]-gear.power)
+ m[3]|=bit;m[0]=Math.max(0,m[0]-gear.power*hits)
  state.seats[role]={...me,sequence,at:now,target:id,generation}
  if(m[0]===0){m[2]=now+respawnMs;pay(state,max,m,capacity,random)}
  state.monsters[id]=m
