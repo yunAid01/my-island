@@ -186,18 +186,18 @@ const markers=new Map<string,T.BufferGeometry>()
 const highlight=new T.MeshBasicMaterial({color:0xfff6d8,side:T.DoubleSide})
 export function indoorPieces(parent:T.Object3D){
  const models=new Map<number,T.Group>()
- const ring=new T.Mesh<T.BufferGeometry,T.Material>(new T.BufferGeometry(),highlight)
+ const ring=new T.Mesh<T.BufferGeometry,T.Material>(new T.BufferGeometry(),highlight),refused=new T.MeshBasicMaterial({color:0xe2503f,side:T.DoubleSide})
  ring.visible=false
  parent.add(ring)
  const slides=new Map<T.Group,{start:T.Vector3,end:T.Vector3,angle:number,spin:number,age:number}>()
- function draw(pieces:RoomPiece[],selected=-1,desk=1){
+ function draw(pieces:RoomPiece[],selected=-1,desk=1,hold?:'yes'|'no'){ // hold: still in the hand, red where it cannot stay
   const kept=new Set(pieces.map(p=>pieceKey(pieces,p)))
   for(const [id,model] of models)if(!kept.has(id)){model.visible=false;slides.delete(model)}
   ring.visible=false
   for(const piece of pieces){
    const {index,x,z,turn}=piece,key=pieceKey(pieces,piece)
    let model=models.get(key)
-   const moving=!!model?.visible&&key===selected
+   const moving=!hold&&!!model?.visible&&key===selected
    if(!model){
     model=furnitureModel(parent,index);models.set(key,model)
     // Flat rugs need no contact. Everything else settles on the floor or the rug.
@@ -225,7 +225,7 @@ export function indoorPieces(parent:T.Object3D){
     ring.geometry=markers.get(size)!
     ring.position.set(x,.106,z)
     ring.rotation.y=angle
-    ring.visible=true
+    ring.visible=true;ring.material=hold==='no'?refused:highlight
    }
   }
  }

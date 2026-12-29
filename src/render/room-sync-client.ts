@@ -1,4 +1,4 @@
-import {readVisit,unpackRoom,type VisitDesign} from '../world/house-visit.ts'
+import {flatPieces,readVisit,unpackRoom,type VisitDesign} from '../world/house-visit.ts'
 import {roomDecor,roomParts} from '../world/room-decor.ts'
 export type RoomSnapshot={owner:number,revision:number,rooms:VisitDesign[]}
 const signed=(v:unknown):v is string=>typeof v==='string'&&v.length<=960&&/^[-\w]+\.[-\w]{43}$/.test(v)
@@ -11,7 +11,7 @@ export function readRoomSnapshot(raw:unknown,owner:number,after:number):RoomSnap
  for(const [i,room] of s.rooms.entries()){
   if(!room||room.room!==i||!Array.isArray(room.pieces)||room.pieces.some((p:unknown)=>!p||typeof p!=='object'))return
   const finish=room.finish??{...roomDecor(null,owner%2,owner>=2,i),desk:1}
-  const mail=readVisit({kind:'room',id:'server',room:i,level,decor:roomParts.map(k=>finish[k]),desk:finish.desk,pieces:room.pieces.flatMap((p:{index:number,x:number,z:number,turn:number})=>[p.index,p.x*2,p.z*2,p.turn])})
+  const mail=readVisit({kind:'room',id:'server',room:i,level,decor:roomParts.map(k=>finish[k]),desk:finish.desk,pieces:flatPieces(room.pieces),fine:1})
   if(mail?.kind!=='room')return
   const design=unpackRoom(mail)
   if(design.pieces.length!==room.pieces.length)return

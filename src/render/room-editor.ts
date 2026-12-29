@@ -1,5 +1,5 @@
 import type {HousePlan} from '../world/house-plan.ts'
-import {canPlace,firstSpace,furnishings,pieceKey,roomPieces,type RoomPiece} from '../world/furniture.ts'
+import {canPlace,firstSpace,furnishings,pieceKey,roomPieces,roomStep,withinRoom,type RoomPiece} from '../world/furniture.ts'
 import {shelfInventory} from './room-shelf.ts'
 import {furniturePhoto} from './prop-photo.ts'
 import {roomSound} from './room-sound.ts'
@@ -9,6 +9,7 @@ import {decorationBook,type RoomDesign} from './room-book.ts'
 import type {Settlement} from '../world/settlement.ts'
 import {availableFurniture,migrateFurniture,storeFurniture} from './furniture-ledger.ts'
 import {islandStorage,seatNames,seatRole} from './island-storage.ts'
+import type {HandView} from './room/hand.ts'
 import {sheet} from './room/editor-style.ts'
 import {migrateOwnerFinishes,ownerRoomDesign,stageOwnerRoom} from './room-sync-pilot.ts'
 
@@ -24,8 +25,9 @@ const partIcons:Record<keyof RoomDecor|'furniture',string>={
  furniture:line('<path d="M7 16V10Q7 7 10 7H20Q23 7 23 10V16" fill="#f0a23a"/><path d="M3 15Q3 12.5 5.5 12.500T8 15V17H22V15Q22 12.5 24.5 12.500T27 15V23H3Z" fill="#f7bd62"/><path d="M6 23V26M24 23V26"/>')
 }
 
-export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,selected?:number)=>void,
- plan:()=>HousePlan,player:()=>{x:number,z:number},owned:()=>number[],inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked=()=>false,syncRole?:()=>number){
+const blockedText='벽이나 다른 가구에 닿거나 지나갈 길이 막혀요.'
+export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,selected?:number,hold?:'yes'|'no')=>void,
+ plan:()=>HousePlan,player:()=>{x:number,z:number},owned:()=>number[],inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked=()=>false,syncRole?:()=>number,view?:HandView){
  const styles=document.createElement('style')
  styles.textContent=sheet
  document.head.append(styles)
@@ -48,12 +50,13 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
   <div class="arrange" hidden>
    <div class="themes" role="group" aria-label="가구 종류"></div>
    <div class="pieceShelf"></div>
-   <div class="moves">
+   <div class="moves"><output aria-live="polite"></output>
+    <label class="heading">방향<input data-turn type="range" min="0" max="127" step="1"></label>
     <button data-move="ArrowLeft" aria-label="왼쪽">←</button><button data-move="ArrowUp" aria-label="뒤로">↑</button>
     <button data-move="ArrowDown" aria-label="앞으로">↓</button><button data-move="ArrowRight" aria-label="오른쪽">→</button>
     <button data-move="rotate">회전</button><button data-move="store">보관</button>
    </div>
-   <select data-desk aria-label="책상 위 소품" hidden></select><output aria-live="polite"></output>
+   <select data-desk aria-label="책상 위 소품" hidden></select>
   </div></div>
   <section class="confirm"><button id="cancelRoomDecor">취소</button><button id="saveRoomDecor">저장하기</button></section>`
  document.body.append(panel)
@@ -129,13 +132,30 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
   }
   status.textContent='거기는 길이 막혀요. 다른 방향을 골라 주세요.'
  }
+ // Carried by a finger or turned by the slider. It is only kept where it fits;
+ // anywhere else it goes back when let go.
+ function hold(p:RoomPiece,to:RoomPiece,done:boolean){
+  const next=withinRoom(plan(),roomStep(to)),ok=canPlace(plan(),pieces().filter(q=>q!==p),next,player()),list=pieces().map(q=>q===p?next:q)
+  if(!done){preview({...draft,pieces:list},selected,ok?'yes':'no');status.textContent=ok?'손을 떼면 여기에 놓여요.':blockedText;return}
+  if(ok&&(next.x!==p.x||next.z!==p.z||next.turn!==p.turn)){draft={...draft,pieces:list};roomSound([520])}
+  sync()
+  if(!ok)status.textContent=blockedText
+ }
+ const heading=panel.querySelector<HTMLInputElement>('[data-turn]')!
+ for(const type of ['input','change'] as const)heading.addEventListener(type,()=>{const p=available();if(p)hold(p,{...p,turn:Number(heading.value)/32},type==='change')})
+ let hand:Promise<void>|undefined
+ function reach(){
+  if(view)hand??=import('./room/hand.ts').then(m=>m.roomHand(panel,view,{pieces:()=>pane.hidden?undefined:pieces(),
+   choose(p){selected=p?pieceKey(pieces(),p):-1;sync()},hold})).catch(()=>{hand=undefined})
+ }
  for(const b of moves)b.onclick=()=>move(b.dataset.move!)
  panel.onkeydown=e=>{
-  if(pane.hidden||e.target instanceof HTMLSelectElement||!e.code.startsWith('Arrow'))return
+  if(pane.hidden||e.target instanceof HTMLSelectElement||e.target===heading||!e.code.startsWith('Arrow'))return
   e.preventDefault();e.stopPropagation()
   move(e.code)
  }
  function tab(on:boolean){
+  if(on)reach()
   pane.hidden=!on;samples.hidden=on;theme.hidden=on
   panel.classList.toggle('arranging',on)
   if(on)for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed','false')
@@ -174,10 +194,11 @@ export function roomEditor(hud:HTMLElement,reset:()=>void,preview:(d:RoomDesign,
     b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;sync()};placed.append(b)
    }
    for(const b of moves)b.disabled=!available()
+   heading.parentElement!.hidden=!available();heading.value=String((available()?.turn??0)*32)
    desk.hidden=available()?.index!==6
    desk.value=String(draft.desk??1)
-   status.textContent=selected<0?(owned().length?'가구를 골라 놓아 보세요.':'마을 가구점에서 산 가구가 여기에 보여요.'):
-    furnishings[selected%furnishings.length]!.name+' · 방향키로 옮기거나 회전할 수 있어요.'
+   status.textContent=selected<0?(owned().length?'가구를 고르거나, 방 안의 가구를 끌어 보세요.':'마을 가구점에서 산 가구가 여기에 보여요.'):
+    furnishings[selected%furnishings.length]!.name+' · 방에서 끌어 옮기고, 막대로 방향을 돌려요.'
   }
   preview(draft,selected)
  }
