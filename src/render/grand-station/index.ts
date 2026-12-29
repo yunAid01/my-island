@@ -10,11 +10,11 @@ import {wallSign} from '../shop-room.ts'
 import {aqua,cream,gold,lamps,lathe,navy,trim,warm} from './kit.ts'
 import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
-import {westExpress} from './west-express.ts'
+import {hillHarbour} from '../hill-harbour/index.ts'
 
 // 꾸익역: the grand terminal on the hill, for the express to the future city.
 export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number,seaExpress?:boolean}=station){
- if(!canBoardCity())return {tick(){}}
+ if(!canBoardCity())return {gates:undefined,tick(){}}
  const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';g.rotation.y=site.yaw??0
  // Each part is baked by itself, so none of them is one heavy step.
  const part=(name:string,seed:number,build:(k:ReturnType<typeof joiner>)=>void)=>{const k=joiner(seed);build(k);g.add(k.bake(name))}
@@ -30,7 +30,7 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
  part('station-towers',227,k=>{for(const s of [-1,1])tower(k,g,s)})
  part('station-wings',229,k=>{for(const s of [-1,1])wing(k,g,s)})
  part('station-shed',233,k=>{shed(k,g,site.seaExpress);if(!site.seaExpress)express(k,g)})
- const tickPortal=site.seaExpress?westExpress(g,site):undefined
+ const harbour=site.seaExpress?hillHarbour(g):undefined
  lamps(g,warm,[-1,1].flatMap(s=>[[s*3.75-.42,2.66,2.55],[s*3.75,2.62,2.55],[s*3.75+.42,2.66,2.55]] as const),.16)
  // Fairy lights along the gable, the cornice and both wings.
  const colors=[0xffc46b,0xff8f9e,0x8fe4d4]
@@ -38,18 +38,19 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
   const x=-3.6+i*.313
   return [[x,6.86-.1*Math.sin((i%6)/6*Math.PI),2.42],[Math.sign(x||1)*(5.35+(i%12)*.3),5.5-.08*(i%3),1.62]] as [number,number,number][]
  }),.065,.35,1.7))
- wallSign(g,'꾸익역',3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
- wallSign(g,'꾸버랜드행',2.7,.56,0,3.36,2.6,['#1f8f8a','#eab54c','#fffbe8'])
+ wallSign(g,harbour?'언덕항구':'꾸익역',3.2,.86,0,6.42,2.36,['#33475c','#eab54c','#fff4d2'])
+ wallSign(g,harbour?'유람선 타는 곳':'꾸버랜드행',2.7,.56,0,3.36,2.6,['#1f8f8a','#eab54c','#fffbe8'])
  // Two halos of light turn about the dome: the way to the future.
  const halo=group(g,0,11.7,-1),rings=[[3.05,.055],[3.45,.035]].map(([r,w],i)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,64));litGlass(m,i?0xffd27a:aqua,.55,2);halo.add(m);return m})
  const pearls=group(halo);lamps(pearls,0xfff3c4,[0,1,2].map(i=>[3.05*Math.cos(i*2.094),3.05*Math.sin(i*2.094),0] as const),.15,.6,2)
  const hand=(w:number,h:number,x:number,y:number,z:number)=>{const arm=group(g,x,y,z),m=new T.Mesh(new T.BoxGeometry(w,h,.03),new T.MeshStandardMaterial({color:navy,roughness:.6}));m.position.y=h*.42;arm.add(m);return arm}
  const clocks=[[0,8.5,2.52,1],[-4.35,7.65,2.12,.48],[4.35,7.65,2.12,.48]].map(([x,y,z,s])=>[hand(.09*s!,.5*s!,x!,y!,z!),hand(.06*s!,.76*s!,x!,y!,z!+.02)] as const)
  lathePlinths(g)
+ halo.visible=!harbour
  return {
+  gates:harbour?.gates,
   tick(t:number,p:{x:number,z:number}){
    if(Math.hypot(p.x-site.x,p.z-site.z)>70)return
-   tickPortal?.(t)
    rings[0]!.rotation.set(Math.PI/2+.16*Math.sin(t*.35),.16*Math.cos(t*.35),0);pearls.rotation.copy(rings[0]!.rotation);pearls.rotateZ(t*.5)
    rings[1]!.rotation.set(Math.PI/2-.2*Math.cos(t*.28),.2*Math.sin(t*.28),0)
    const hour=(islandNow()/3600000+9)%12

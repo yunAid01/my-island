@@ -36,11 +36,8 @@ export function shed(k:Joiner,g:T.Group,seaExpress=false){
  }
  for(const a of [.5,1,1.57,2.14,2.64])k.box(copper,0,y+(r+.02)*Math.sin(a),z+(r+.02)*Math.cos(a),17,.06,.06)
  for(const v of [-1,1])k.box(gold,0,y,z+v*r,17.1,.12,.12)
- // Platform edge and track.
- if(seaExpress){
-  // Wheel plane .665 + actual train floor .8*1.25 = 1.665.
-  k.box(0xd9c6a4,0,1.0475,-.85,17,1.235,1.12);k.box(0xffd45e,0,1.67,-1.39,17,.01,.12)
- }else {k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)}
+ // Platform edge and track; the harbour lays its own oak walk here.
+ if(!seaExpress){k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)}
  if(!seaExpress)for(let i=0;i<20;i++)k.box(0x7d5d4c,-8.2+i*.863,.54,z+.1,.24,.08,1.7)
  if(!seaExpress)for(const v of [-.5,.5])k.box(0x9fb0ba,0,.62,z+.1+v,17,.09,.08)
 }

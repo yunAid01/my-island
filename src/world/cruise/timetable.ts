@@ -1,0 +1,58 @@
+import {frontBerth,hillBerth,legLength,legs,sailAt,ship} from './route.ts'
+
+// Like the island train, the ships need no messages: every player works out
+// where they are from the shared clock. Two ships take turns, half a round
+// apart: when one reaches the front harbour, the one at 언덕항구 casts off.
+export type Port='hill'|'front'
+export const portNames:Record<Port,string>={hill:'언덕항구',front:'앞쪽 항구'}
+export const frontRest=22
+// Eases away, holds its cruise and eases in again.
+const runs=legs.map((l,i)=>{const length=legLength(i as 0|1),ramp=l.cruise/l.ease;return {length,ramp,time:length/l.cruise+ramp}})
+export const legTimes=runs.map(r=>r.time) as [number,number]
+/** Half a round: from one departure at 언덕항구 to the next. */
+export const turnTime=legTimes[0]
+export const hillRest=turnTime-frontRest-legTimes[1]
+function distance(leg:0|1,t:number){
+ const {length,ramp,time}=runs[leg]!,{ease,cruise}=legs[leg]
+ if(t<ramp)return ease*t*t/2
+ if(t>time-ramp)return length-ease*(time-t)**2/2
+ return cruise*(t-ramp/2)
+}
+export type Sailing={x:number,z:number,yaw:number,speed:number,port?:Port,next:Port,left:number}
+/** Ship 0 or 1 at a shared second. `left` counts to casting off or arriving. */
+export function shipAt(i:number,seconds:number):Sailing{
+ const round=turnTime*2,t=(((seconds+i*turnTime)%round)+round)%round
+ const under=(leg:0|1,s:number,next:Port):Sailing=>{
+  const {ramp,time}=runs[leg]!,{ease,cruise}=legs[leg]
+  return {...sailAt(leg,distance(leg,s)),speed:Math.min(cruise,ease*s,ease*Math.max(0,time-s))*(s<ramp||s>time-ramp?1:1),next,left:time-s}
+ }
+ if(t<turnTime)return under(0,t,'front')
+ const s=t-turnTime
+ if(s<frontRest)return {...frontBerth,speed:0,port:'front',next:'hill',left:frontRest-s}
+ if(s<frontRest+legTimes[1])return under(1,s-frontRest,'hill')
+ return {...hillBerth,speed:0,port:'hill',next:'front',left:turnTime-s}
+}
+/** The ship lying at a port now, or the next one and how long it still takes. */
+export function callAt(port:Port,seconds:number){
+ const ships=[0,1].map(i=>({i,now:shipAt(i,seconds)})),here=ships.find(s=>s.now.port===port)
+ if(here)return {ship:here.i,wait:0,left:here.now.left}
+ return ships.map(({i,now})=>({ship:i,wait:now.next===port?now.left+(now.port===undefined?0:legTimes[now.next==='front'?0:1]):Infinity,left:0})).sort((a,b)=>a.wait-b.wait)[0]!
+}
+// The stern terrace on the sun deck: a bench for every friend, looking to port,
+// which is the side the island is on all the way round.
+export const benches=[-13.4,-12,-9.6,-8.2].map(z=>({x:1.25,y:ship.deck+.62,z,yaw:Math.PI/2})) as readonly {x:number,y:number,z:number,yaw:number}[]
+export type Place={x:number,y:number,z:number,yaw:number}
+/** A place on board, carried along; the ship rides the swell a little. */
+export function aboard(i:number,seconds:number,q:Place):Place{
+ const s=shipAt(i,seconds),c=Math.cos(s.yaw),k=Math.sin(s.yaw)
+ return {x:s.x+q.x*c+q.z*k,y:ship.sea+swell(i,seconds)+q.y,z:s.z-q.x*k+q.z*c,yaw:s.yaw+q.yaw}
+}
+export const swell=(i:number,seconds:number)=>.07*Math.sin(seconds*.7+i*2)
+export const riderSeat=(role:number)=>benches[role&3]!
+/** Pets sit on the planks in front of their friend's bench. */
+export const petSeat=(role:number,index:number):Place=>{const b=benches[role&3]!;return {x:b.x+1.05+.75*(index>>1),y:ship.deck+.02,z:b.z+(index%2?.36:-.36),yaw:Math.PI/2}}
+/** Which ship someone on the sea is aboard, judged by where they are. */
+export function shipNear(x:number,z:number,seconds:number,reach=26){
+ const near=[0,1].map(i=>{const s=shipAt(i,seconds);return {i,d:Math.hypot(s.x-x,s.z-z)}}).sort((a,b)=>a.d-b.d)[0]!
+ return near.d<reach?near.i:undefined
+}
