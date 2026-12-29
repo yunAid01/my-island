@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 import {localIsland} from './four-worlds/browser.mjs'
 import {fourWorlds} from '../src/world/four-worlds.js'
 import {cycle,shift} from '../src/world/pet-home/school-run.ts'
-const me=4,bus=process.argv.includes('bus'),wait=ms=>new Promise(ok=>setTimeout(ok,ms)),shots=bus?[12,17,20,24,176,181,186]:[-8,4,9]
+const me=4,bus=process.argv.includes('bus'),wait=ms=>new Promise(ok=>setTimeout(ok,ms)),shots=bus?[12,20,22.4,22.7,24,176,181,186]:[-8,4,9]
 const [world,{label,members}]=Object.entries(fourWorlds).find(([,w])=>w.members.length===5)
 await mkdir('.local-only',{recursive:true})
 const isle=await localIsland()
@@ -21,7 +21,7 @@ try{
  },{key:`kkuik.four.${world}.${members[me]}.kkuik.petlife.v1.${me%2}`,me,cycle,shift})})
  await wait(12000)
  const step=async(keys,ms)=>{for(const k of keys)await p.keyboard.down(k);await wait(ms);for(const k of keys)await p.keyboard.up(k)}
- for(const leg of (process.env.WALK??(bus?'ArrowDown:1500,ArrowRight:4600,ArrowDown:10000':'')).split(',').filter(Boolean)){const [keys,ms]=leg.split(':');await step(keys.split('+'),Number(ms))}
+ for(const leg of (process.env.WALK??(bus?'ArrowDown:1500,ArrowRight:5300,ArrowDown:5000,ArrowLeft+ArrowDown:2500':'')).split(',').filter(Boolean)){const [keys,ms]=leg.split(':');await step(keys.split('+'),Number(ms))}
  await p.evaluate(s=>window.setRun(s),shots[0]-8)
  for(const s of shots){
   if(await p.evaluate(()=>window.runClock())<s-20)await p.evaluate(s=>window.setRun(s),s-10)

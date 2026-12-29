@@ -4,12 +4,12 @@ import {besideBus,schoolRoad,type SchoolRoad} from '../../world/pet-home/school-
 import {again,busDuring,busOn,driveFrom,leave,runAt,schoolDay,type Drive} from '../../world/pet-home/school-run.ts'
 import {bridgeBusy,holdBridge} from '../../world/island-bus/stand.ts'
 import {driverSeat,inBus} from '../../world/island-bus/seats.ts'
-import {busDriver,type BusDriver} from '../island-bus/driver.ts'
+import {busDriver,driverHop,type BusDriver} from '../island-bus/driver.ts'
 import {islandBus,type IslandBus} from '../island-bus/model.ts'
 import {busStop} from '../island-bus/sign.ts'
 type Point={x:number,z:number}
 export type Run={k:number,start:number,out:Drive,back:Drive}
-type Coach={road:SchoolRoad,run?:Run,lag:number,bus?:IslandBus,driver?:BusDriver,sign?:T.Object3D,place:Place,way:Way,driving:boolean,open:boolean,looked:number,seated:number,d:number,on:boolean,seen:boolean}
+type Coach={road:SchoolRoad,run?:Run,lag:number,bus?:IslandBus,driver?:BusDriver,sign?:T.Object3D,place:Place,way:Way,driving:boolean,aboard:boolean,open:boolean,looked:number,seated:number,d:number,on:boolean,seen:boolean}
 const sight=150
 /** The school buses, one for each home whose pets run free. The clock drives
  * them; somebody in the way holds one up, and it makes up for it afterwards. */
@@ -20,7 +20,7 @@ export function schoolBuses(parent:T.Object3D,taken:(x:number,z:number)=>boolean
   const road=schoolRoad(role)
   if(!road)return
   let c=coaches.get(role)
-  if(!c){c={road,lag:0,place:busOn(road,-1,0),way:-1,driving:false,open:true,looked:-99,seated:0,d:0,on:false,seen:false};coaches.set(role,c)}
+  if(!c){c={road,lag:0,place:busOn(road,-1,0),way:-1,driving:false,aboard:false,open:true,looked:-99,seated:0,d:0,on:false,seen:false};coaches.set(role,c)}
   return c
  }
  /** Whether the lawn it turns on is empty: a home owner may have built there. */
@@ -46,9 +46,9 @@ export function schoolBuses(parent:T.Object3D,taken:(x:number,z:number)=>boolean
   if(!c.seen||!c.bus)return
   const {place:p}=c
   c.bus.root.position.set(p.x,p.y,p.z);c.bus.root.rotation.set(p.pitch,p.yaw,0,'YXZ');c.bus.roll(c.d,t,c.driving?5:0,0)
-  c.seated+=Math.max(-dt/.8,Math.min(dt/.8,(c.driving?1:0)-c.seated))
+  c.seated+=Math.max(-dt/.8,Math.min(dt/.8,(c.aboard?1:0)-c.seated))
   if(!close||!c.driver)return
-  const at=besideBus(c.road,c.way,2.75,2.35),q=inBus(p,driverSeat,.6),u=T.MathUtils.smoothstep(c.seated,0,1),hop=Math.sin(Math.PI*u)*1.1,r=c.driver.root
+  const at=besideBus(c.road,c.way,2.75,2.35),q=inBus(p,driverSeat,.6),u=T.MathUtils.smoothstep(c.seated,0,1),hop=Math.sin(Math.PI*u)*driverHop,r=c.driver.root
   r.position.set(at.x+(q.x-at.x)*u,at.y+(q.y-at.y)*u+hop,at.z+(q.z-at.z)*u);r.rotation.y=u>.5?p.yaw:at.yaw
   c.driver.tick(t,dt,Math.max(0,1-far/9),u>.9?1:0)
  }
@@ -72,7 +72,7 @@ export function schoolBuses(parent:T.Object3D,taken:(x:number,z:number)=>boolean
    const setsOut=c.run&&(e>=leave&&e<leave+.3||e>=again+c.run.back.time*.42&&e<again+c.run.back.time*.42+.3)
    const held=at.driving&&(ahead(c.place,people)||!!setsOut&&bridgeBusy(role))
    c.lag=held?Math.min(9,c.lag+dt):Math.max(0,c.lag-dt*.4)
-   c.way=at.way;c.driving=at.driving&&!(held&&c.lag<9);c.d=at.d;c.place=busOn(c.road,at.way,at.d)
+   c.way=at.way;c.driving=at.driving&&!(held&&c.lag<9);c.aboard=at.driving||!!c.run&&[leave,again].some(s=>e>s-1&&e<=s);c.d=at.d;c.place=busOn(c.road,at.way,at.d)
    draw(c,role,t,dt,eye)
    return c.run&&since!==undefined?{e,run:c.run,coach:c}:undefined
   },

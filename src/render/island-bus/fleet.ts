@@ -4,7 +4,7 @@ import type {Place} from '../../world/island-bus/lane.ts'
 import {busRoads} from '../../world/island-bus/road.ts'
 import {callPlace} from '../../world/island-bus/call.ts'
 import {busName,ends,signPlace,stationNames} from '../../world/island-bus/stand.ts'
-import {busDriver,type BusDriver} from './driver.ts'
+import {busDriver,driverHop,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
 import {busStop} from './sign.ts'
 
@@ -37,7 +37,7 @@ export function busFleet(root:T.Object3D){
    bus.root.position.set(at.x,at.y,at.z);bus.root.rotation.set(at.pitch,at.yaw,0,'YXZ');bus.roll(look.metres,t,look.speed,look.push)
    if(!close||!driver)return
    // He hops from his place beside the bus into the seat and back again.
-   const q=inBus(at,driverSeat,.6),u=aboard*aboard*(3-2*aboard),hop=Math.sin(Math.PI*u)*1.1
+   const q=inBus(at,driverSeat,.6),u=aboard*aboard*(3-2*aboard),hop=Math.sin(Math.PI*u)*driverHop
    driver.root.position.set(post.x+(q.x-post.x)*u,post.y+(q.y-post.y)*u+hop,post.z+(q.z-post.z)*u)
    driver.root.rotation.y=aboard>.5?at.yaw:post.yaw
    driver.tick(t,dt,look.wave,aboard>.9?1:0)
