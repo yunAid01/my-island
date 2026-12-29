@@ -8,10 +8,11 @@ globalThis.WebSocket=class{constructor(){setTimeout(()=>this.onopen?.())}close()
 const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8'),page=await readFile(new URL('../../private/admin.html',import.meta.url),'utf8')
 const {db}=await localDatabase()
 await pretendGame('game');await (await import('node:fs/promises')).writeFile('private/admin.html',page)
-const api=Object.fromEntries(await Promise.all(['admin','game','world','profile','garden','cards','islands'].map(async n=>[n,(await import('../../api/'+n+'.js')).default])))
+const api=Object.fromEntries(await Promise.all(['game','world','profile','garden','cards','islands'].map(async n=>[n,(await import('../../api/'+n+'.js')).default])))
 export async function call(name,body,{token,cookie,headers={},method='POST'}={}){
  const res={code:0,headers:{},setHeader(k,v){this.headers[k]=v},removeHeader(k){delete this.headers[k]},status(n){this.code=n;return this},end(v){this.body=v}}
- await api[name]({method,body,query:{},headers:{'content-type':'application/json','user-agent':'iPhone Mobile',...(token?{authorization:'Bearer '+token}:{}),...(cookie?{cookie}:{}),...headers}},res)
+ const admin=name==='admin'
+ await api[admin?'world':name]({method,body,query:admin?{admin:'1'}:{},headers:{'content-type':'application/json','user-agent':'iPhone Mobile',...(token?{authorization:'Bearer '+token}:{}),...(cookie?{cookie}:{}),...headers}},res)
  return {...res,json:()=>JSON.parse(res.body)}
 }
 const enter=async(world,login)=>{const r=await call('game',{login,password:passwords[login]},{headers:{'x-island-world':world}});assert.equal(r.code,200);return r.headers['X-Island-Profile']}
@@ -92,9 +93,9 @@ if(process.env.SERVE){
  const {createServer}=await import('node:http')
  createServer((req,res)=>{
   let raw='';req.on('data',c=>{raw+=c}).on('end',async()=>{
-   const url=new URL(req.url,'http://localhost'),name=url.pathname==='/admin'?'admin':url.pathname.slice(5)
+   const url=new URL(req.url,'http://localhost'),admin=/^(\/api)?\/admin$/.test(url.pathname),name=admin?'world':url.pathname.slice(5)
    if(!api[name]){res.statusCode=404;return res.end()}
-   res.status=n=>{res.statusCode=n;return res};req.query=Object.fromEntries(url.searchParams);req.body=raw
+   res.status=n=>{res.statusCode=n;return res};req.query=admin?{admin:'1'}:Object.fromEntries(url.searchParams);req.body=raw
    await api[name](req,res)
   })
  }).listen(Number(process.env.SERVE),()=>console.log('http://localhost:'+process.env.SERVE+'/admin'))

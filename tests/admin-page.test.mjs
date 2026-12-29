@@ -50,3 +50,21 @@ test('the page calls things fine only when they are',async()=>{
  assert.equal(level({backups:[]}),'warn');assert.equal(level({errors:[{last_at:iso,resolved_at:null}]}),'warn');assert.equal(level({database:450*1048576}),'warn');assert.equal(level({storage:'setup'}),'warn')
  assert.equal(level({storage:'down'}),'bad');assert.equal(level({realtime:false}),'bad');assert.equal(level({},[{name:'저장',ok:false}]),'bad')
 })
+test('the deployment stays within the twelve functions of the free plan',async()=>{
+ const {readdir}=await import('node:fs/promises'),{rewrites}=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
+ assert.ok((await readdir(new URL('../api/',import.meta.url))).length<=12)
+ for(const source of ['/admin','/api/admin'])assert.equal(rewrites.find(r=>r.source===source)?.destination,'/api/world?admin=1')
+})
+test('nothing but the empty page answers without the owner\'s cookie',async()=>{
+ const before={env:process.env.VERCEL_ENV,pass:process.env.ISLAND_PASS,save:process.env.ISLAND_SAVE_KEY},send=globalThis.fetch
+ Object.assign(process.env,{VERCEL_ENV:'production',ISLAND_PASS:'0123456789abcdef',ISLAND_SAVE_KEY:key})
+ globalThis.fetch=()=>assert.fail('asked the database')
+ try{
+  const {default:world}=await import('../api/world.js')
+  for(const op of ['overview','backup','resolve','download','restore','unknown'])for(const cookie of [undefined,'__Host-island-admin=1'])for(const authorization of [undefined,'Bearer x']){
+   const res={code:0,setHeader(){},status(n){this.code=n;return this},end(v){this.body=v}}
+   await world({method:'POST',query:{admin:'1'},headers:{'content-type':'application/json',cookie,authorization},body:{op}},res)
+   assert.equal(res.code,401,op);assert.equal(res.body,undefined)
+  }
+ }finally{globalThis.fetch=send;for(const [name,value] of [['VERCEL_ENV',before.env],['ISLAND_PASS',before.pass],['ISLAND_SAVE_KEY',before.save]])if(value===undefined)delete process.env[name];else process.env[name]=value}
+})

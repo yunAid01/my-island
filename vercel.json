@@ -6,21 +6,22 @@
   "rewrites": [
     {
       "source": "/admin",
-      "destination": "/api/admin"
+      "destination": "/api/world?admin=1"
+    },
+    {
+      "source": "/api/admin",
+      "destination": "/api/world?admin=1"
     }
   ],
   "functions": {
     "api/game.js": {
       "includeFiles": "private/game.*"
     },
-    "api/admin.js": {
-      "includeFiles": "private/admin.html"
-    },
     "api/islands.js": {
       "includeFiles": "private/islands/*"
     },
     "api/world.js": {
-      "includeFiles": "private/account-preview.txt"
+      "includeFiles": "private/{account-preview.txt,admin.html}"
     }
   },
   "git": {
