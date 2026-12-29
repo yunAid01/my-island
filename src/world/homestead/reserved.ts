@@ -1,4 +1,5 @@
 import {boardwalkY,longBenches,nearLongLane} from './long-shore.ts'
+import {growingBlocked} from '../farming/growing-grounds.ts'
 import {greenTreeBlocked} from './harbor-green.ts'
 import {plazaBlocked} from '../plaza.ts'
 import {homeSolid} from './sites.ts'
@@ -22,4 +23,4 @@ export function wideReserved(x:number,z:number,margin=0){
   hamletLots.some(([a,b])=>Math.abs(x-a)<terrace.half+margin&&z>b-terrace.back-margin&&z<b+terrace.front+margin)
 }
 // What a walker bumps into there; the train itself is checked as it passes.
-export const wideBlocked=(x:number,z:number)=>highlandBlocked(x,z)||plazaBlocked(x,z)||campfireBlocked(x,z)||longBenches.some(([a,b])=>Math.hypot(x-a,z-b)<.8)||stationBlocked(x,z)||capeTreeBlocked(x,z)||greenTreeBlocked(x,z)
+export const wideBlocked=(x:number,z:number)=>highlandBlocked(x,z)||plazaBlocked(x,z)||campfireBlocked(x,z)||longBenches.some(([a,b])=>Math.hypot(x-a,z-b)<.8)||stationBlocked(x,z)||capeTreeBlocked(x,z)||greenTreeBlocked(x,z)||growingBlocked(x,z)

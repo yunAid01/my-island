@@ -1,3 +1,4 @@
+import {onGrowingGround} from '../world/farming/growing-grounds.ts'
 import {cover} from './walker-window.ts'
 import {homeReserved} from '../world/forage.ts'
 import {stationReserved} from '../world/city.ts'
@@ -118,7 +119,7 @@ export function village(scene:T.Scene){
    homeLots.some(([a,b])=>Math.abs(a-u)<3.15&&Math.abs(b-v)<3.8)||v>=0&&v<56&&Math.abs(x-.55*Math.sin(z/1.5))<.41)continue
   // Clover flecks sit close to the lawn tone so they read as growth, not scraps.
   shape(root,grain,i%3?0x86bf4d:0x6ca944,x,.004,z,.03+rand()*.05,.006,.034).rotation.y=rand()*6
-  if(i%13||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
+  if(i%13||onGrowingGround(u,v)||nearYard(x*span,z*span)||nearMeadow(x*span,z*span)||nearStage(x*span,z*span)||Math.abs(x)<2||Math.hypot(x,z)<4.5)continue
   for(let j=0;j<5;j++)oval(root,i%2?0xfffbe5:0xff9184,x+.09*Math.cos(j*1.257),.16,z+.09*Math.sin(j*1.257),.083,.063,.08)
   oval(root,0xffbf28,x,.199,z,.068)
   oval(root,0x4a9d4a,x,.07,z,.036,.094,.035)
