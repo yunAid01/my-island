@@ -174,8 +174,8 @@ export function workshop(ctx:Host){
  }
  function lootJournal(host:HTMLElement){
   if(!adventureLoot())return
-  const card=document.createElement('details');card.className='warehouse';card.id='monsterLootJournal'
-  const title=document.createElement('summary');title.textContent='섬 전리품 수첩';card.append(title)
+  const card=document.createElement('section');card.className='warehouse';card.id='monsterLootJournal'
+  const title=document.createElement('h3');title.textContent='섬 전리품 수첩';card.append(title)
   const counts=book.loot(ctx.active()).counts,rows=Object.entries(counts)
   if(!rows.length){const tip=document.createElement('p');tip.textContent='외부 섬 수호자와 몬스터가 드물게 여러 전리품을 남겨요.';card.append(tip)}
   for(const [id,n] of rows){const item=lootItems[id];if(!item)continue;const row=document.createElement('p');row.dataset.loot=id;row.textContent=item.name+' × '+n+' · '+({material:'재료',decoration:'장식품 수집',blueprint:'설계도 수집',pet:'펫 장식 수집'}[item.kind]);card.append(row)}

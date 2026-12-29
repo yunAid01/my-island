@@ -1,8 +1,7 @@
 import {syncNativeWearable} from './render/gear-dungeon/native-wearable.ts'
 import {nativeEquippedSpecialty} from './app/local-specialty.ts'
 import {personalParking} from './render/garage/personal-parking.ts'
-import {localContent} from './app/local-content-workshop.ts'
-import {photoStudio} from './app/photo-studio.ts'
+import type {localContent} from './app/local-content-workshop.ts'
 import {pickPortrait} from './app/input/pick-portrait.ts'
 import {islandGames} from './app/motion/island-games.ts'
 import {duskLevel} from './render/window-glow.ts'
@@ -34,7 +33,7 @@ import {watercraftRide} from './render/watercraft-ride.ts'
 import {watercraftMooring} from './render/watercraft-mooring.ts'
 import {nearWatercraft} from './world/watercraft-site.ts'
 import {stationBlocked,stationDoor,canBoardCity,stationClosedMessage} from './world/city.ts'
-import {themePark} from './render/theme-park.ts'
+import {parkVisit} from './app/park-visit.ts'
 import {fareWindow} from './render/fare-window.ts'
 import {farIslands} from './app/far-islands.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
@@ -403,9 +402,8 @@ const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
 const tables=fairTables(live?role:null,token,{state:studio.state,save:studio.save,locked:()=>!!profile?.locked()},notice)
 const tripPets=()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId)
-const fair=themePark({petVisitors:tripPets,online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
- begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
-document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
+const fair=parkVisit({petVisitors:tripPets,online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
+ begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')},chat.parkToggle,notice)
 const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next=>hairs.cut(active,next)},sellReturn:go=>fares.offer('city','home',()=>{fares.collect('city','home');go()}),petVisitors:tripPets,role:()=>live?role:active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('꾸익역에 도착했어!')},notice)
 const {rideCityDirect,rideCity}=stationActions({city,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
@@ -708,9 +706,9 @@ score()
 notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
 await firstDraw(account,{renderer,scene,camera,frame,join:a=>a.join(room,players[active].root,()=>tour.localCrossing(active),tour.trip.busy,()=>{tools[active]='sword'})})
 el('game').hidden=false;el('login').hidden=true
-const memories=localDraft?photoStudio({scene,room:room.room,renderer,drawWorld,player:()=>players[active].root,scope:()=>({world:worldId,seat:live?role:seatRole(active),zone:tour.trip.where()}),ground:(x,z)=>scenery(x,z)||waterparkSwimming(x,z)?null:walkingGround('home',tour.trip.seed(),x,z),canShoot:()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!tour.visible()&&!city.open()&&!fair.open()&&!boats.inside()&&!gearShop.inside()&&!room.inside()&&!residents.cottage.inside()&&!abroad.away()&&!firPortrait&&!localMap.opened()&&!studio.open()&&!studio.yard.open()&&!studio.decor.open()&&!studio.working()&&!angler.busy()&&!rides.open()&&!walks.busy()&&!document.querySelector('dialog[open]'),ownRoom:()=>room.inside()&&room.visitor()===undefined&&!room.editing(),frameWall:room.photoWall,hud:el('game')}):null
+const memories=localDraft?(await import('./app/photo-studio.ts')).photoStudio({scene,room:room.room,renderer,drawWorld,player:()=>players[active].root,scope:()=>({world:worldId,seat:live?role:seatRole(active),zone:tour.trip.where()}),ground:(x,z)=>scenery(x,z)||waterparkSwimming(x,z)?null:walkingGround('home',tour.trip.seed(),x,z),canShoot:()=>tour.trip.where()==='home'&&!tour.trip.busy()&&!tour.visible()&&!city.open()&&!fair.open()&&!boats.inside()&&!gearShop.inside()&&!room.inside()&&!residents.cottage.inside()&&!abroad.away()&&!firPortrait&&!localMap.opened()&&!studio.open()&&!studio.yard.open()&&!studio.decor.open()&&!studio.working()&&!angler.busy()&&!rides.open()&&!walks.busy()&&!document.querySelector('dialog[open]'),ownRoom:()=>room.inside()&&room.visitor()===undefined&&!room.editing(),frameWall:room.photoWall,hud:el('game')}):null
 if(localDraft){
- content=localContent({scene,notice,home,host:el('game'),player:()=>players[active].root,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,
+ content=(await import('./app/local-content-workshop.ts')).localContent({scene,notice,home,host:el('game'),player:()=>players[active].root,active:()=>active,region:tour.trip.where,seed:tour.trip.seed,
  available:()=>!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!gearShop.inside()&&!city.open()&&!fair.open()&&!boats.inside()&&!abroad.away(),
  ground:(x,z)=>walkingGround('home',tour.trip.seed(),x,z),blocked:scenery,purse:studio.state,save:studio.save,reset,now:islandNow,gardenOpen:()=>gearShop.shop()==='garden',
  weather:()=>{const id=tour.trip.where(),age=weatherAge(id,worldTime),activeWeather=age>=0&&age<15;if(id==='ice'&&activeWeather)return 'snow';if(id==='sky'&&activeWeather)return 'wind';if(id==='lava'&&activeWeather)return 'heat';return rainStrength(id,worldTime)>0||islandSky().rain>0?'rain':'clear'}})

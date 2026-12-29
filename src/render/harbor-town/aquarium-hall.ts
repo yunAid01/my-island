@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {interior} from '../../world/shop-interiors.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+
 import {wallSign} from '../shop-room.ts'
 import {lathe,rocks} from '../plaza-gardens/plants.ts'
 import {bubbles,lightOn,surface} from './aquarium-water.ts'

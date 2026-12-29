@@ -55,6 +55,7 @@ function lake(parent:T.Object3D,site:Basin){
  // Keep one draw per pond. The body anchor must be the same point the net tests.
  const n=site.shallow?6:3
  const shoal=new T.InstancedMesh(fryShape,shadow,n*5)
+ shoal.userData.basinKey=site.key
  shoal.name=site.shallow?'pond-fry-shallows':'pond-fry-deep'
  shoal.instanceMatrix.setUsage(T.DynamicDrawUsage)
  shoal.boundingSphere=new T.Sphere(new T.Vector3(),Math.max(1,site.stretch)*r+1)

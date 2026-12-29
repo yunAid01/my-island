@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,oval,shape,group,batch} from '../toys.ts'
-import {dungeon,type NodeId} from '../../world/gear-dungeon/routes.ts'
+import {dungeon} from '../../world/gear-dungeon/routes.ts'
 import type {IslandId} from '../../world/islands.ts'
 import {monster} from '../monster.ts'
 import {terrainProp,guardian} from './dungeon-art.ts'

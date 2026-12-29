@@ -18,7 +18,7 @@ export const basins=[
  pool('deep',-5,4.5,4.85,1.32,0x4637ad,0xbd89d7,8,1.17),
  // Surveyed sloped public land, outside existing beds, orchard and roads.
  pool('home',58/unit,23/unit,3.5,1.02,0x69d4c8,0xcabb91,5,1,true,'home-hillside-small'),
- pool('home',71/unit,-2/unit,6,3.4,0x278a9c,0xc4ae8c,4,1,false,'home-hillside-large')
+ pool('home',-42/unit,-80/unit,6,6.74,0x278a9c,0xc4ae8c,4,1,false,'home-hillside-large')
 ]
 export type Basin=typeof basins[number]
 export const rim=(b:Basin,a:number)=>b.r*(1+.097*Math.sin(a*b.lobes)+.049*Math.sin(2*a))
@@ -43,8 +43,8 @@ export function bank(id:Region,x:number,z:number,h:number){
  return h
 }
 export function fryAt(b:Basin,i:number,time:number){
- const a=i*2.4+time*(.21+i*.026),d=b.r*(.34+i*.055)
- return {x:Math.cos(a)*d*b.stretch,z:Math.sin(a)*d,yaw:-a+.11*Math.sin(12*time+i)}
+ const a=i*2.4+time*(.21+i*.026),d=(b.id==='home'&&b.shallow?3.5:b.r)*(.34+i*.055)
+ return {x:Math.cos(a)*d*(b.id==='home'&&b.shallow?1:b.stretch),z:Math.sin(a)*d,yaw:-a+.11*Math.sin(12*time+i)}
 }
 
 // Sculpt the actual home terrain under these new ponds. Legacy pond and

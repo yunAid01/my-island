@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import * as T from 'three'
+
 import {insectRoomScene} from '../../src/render/plaza-gardens/insect-room.ts'
 import {exhibitMotion,museumCase} from '../../src/render/plaza-gardens/insect-museum-motion.ts'
 import {insects,bugKind} from '../../src/world/insects.ts'

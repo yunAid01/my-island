@@ -26,13 +26,13 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
- const segments=id==='home'?384:expeditionGrid.segments,wide=id==='home'?546:segments
+ const segments=id==='home'?384:id==='amazon'?270:expeditionGrid.segments,wide=id==='home'?546:segments
  const size=id==='home'?segments*(52/284):expeditionGrid.size
  const geo=new T.PlaneGeometry(size*wide/segments,size,wide,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
  for(let i=0;i<pos.count;i++){
-  const x=id==='home'?pos.getX(i):expeditionGridPoint(i%(segments+1)),z=id==='home'?pos.getZ(i):expeditionGridPoint(Math.floor(i/(segments+1)))
+  const x=id==='home'||id==='amazon'?pos.getX(i):expeditionGridPoint(i%(segments+1)),z=id==='home'||id==='amazon'?pos.getZ(i):expeditionGridPoint(Math.floor(i/(segments+1)))
   if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>21.9){
    pos.setXYZ(i,Math.abs(x)>21.9?110*Math.sign(x):x,-3,Math.abs(z)>21.9?110*Math.sign(z):z)
   }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):expeditionHeight(id,x,z,seed),z)

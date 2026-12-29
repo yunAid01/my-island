@@ -10,6 +10,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {validTankJournal} from '../src/world/home-tank-save.js'
+import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
 import {extraFish} from '../src/world/fish-expansion.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
@@ -27,6 +28,7 @@ const species=new Set([
  '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
 ].join(' ').split(' '))
 for(const entry of extraFish)species.add(entry.name)
+for(const key of lavaNames)species.add(key)
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
 const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype

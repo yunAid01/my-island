@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {nativeToolEffects} from '../src/world/gear-dungeon/native-tools.ts'
-import {nativeEquippedSpecialty} from '../src/app/local-specialty.ts'
+
 import {specialty} from '../src/world/gear-dungeon/specialty-craft.ts'
 import {friend} from '../src/render/friends.ts'
 import {dressPlayer} from '../src/render/player-clothes.ts'

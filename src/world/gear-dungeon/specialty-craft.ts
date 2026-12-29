@@ -51,10 +51,10 @@ function match(c:Specialty,x:Context){const t=themes[c.island];return (x.region=
 // Never grant ownership, alter inventory or write a new ID to a legacy rack.
 export function anglingEffects(legacy:Rod,bait:number,x:Context,rod?:Specialty,float?:Specialty){
  const base=rodSpec(legacy)
- let rare=catchRarity(bait,legacy,x.water),window:number=base.window,precision:number=base.precision,castWindow:number=0,seconds=0
+ let rare=catchRarity(bait,legacy,x.water),biteWindow=base.window,precision:number=base.precision,castWindow:number=0,seconds=0
  if(x.water!=='net'&&rod?.kind==='rod'&&valid(rod)){
   const t=themes[rod.island],weight=match(rod,x)*rod.tier/10
-  rare+=t.rod[0]*weight;window+=t.rod[1]*weight;precision+=t.rod[2]*weight
+  rare+=t.rod[0]*weight;biteWindow+=t.rod[1]*weight;precision+=t.rod[2]*weight
  }
  if(x.water!=='net'&&float?.kind==='float'&&valid(float)){
   const t=themes[float.island],weight=match(float,x)*float.tier/10
@@ -64,7 +64,7 @@ export function anglingEffects(legacy:Rod,bait:number,x:Context,rod?:Specialty,f
   seconds+=(fit?2.2:.5)*weight
   rare+=(fit?.024:.003)*weight
  }
- return {rare:clamp(rare,0,.45),window:clamp(window,0,.72),precision:clamp(precision,0,.014),castWindow:clamp(castWindow,0,1.17),seconds:clamp(seconds,0,6)}
+ return {rare:clamp(rare,0,.45),window:clamp(biteWindow,0,.72),precision:clamp(precision,0,.014),castWindow:clamp(castWindow,0,1.17),seconds:clamp(seconds,0,6)}
 }
 export function pilotCatch(legacy:Rod,x:Context,hour:number,roll:number,e:ReturnType<typeof anglingEffects>){
  if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('Roll')

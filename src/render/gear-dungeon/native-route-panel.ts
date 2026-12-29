@@ -16,7 +16,7 @@ export function nativeRoutePanel(panel:HTMLDialogElement,back:()=>void,look:()=>
  const card=add(panel,'section');card.className='route-card';card.hidden=true
  const camera=new T.OrthographicCamera(-8,8,8,-8,.05,110),screen=new T.Vector2()
  let scene:T.Scene|undefined,model:ReturnType<typeof dungeonModel>|undefined,hero:ReturnType<typeof friend>|undefined,run:DungeonRun|undefined,level:Level='중',ready:()=>void=()=>{}
- let motion:{next:DungeonRun,start:number,from:T.Vector3,to:T.Vector3}|undefined,time=0,walked=0,notice=''
+ let motion:{next:DungeonRun,start:number,from:T.Vector3,to:T.Vector3}|undefined,time=0,notice=''
  const actor='local',vector=(id:NodeId)=>{const n=dungeon(run!.island).nodes.find(n=>n.id===id)!;return new T.Vector3(n.x,n.h,n.z)}
  function button(parent:HTMLElement,title:string,key:string,value:string,action:()=>void,disabled=false){const b=add(parent,'button',title);b.type='button';b.dataset[key]=value;b.disabled=disabled;b.onclick=()=>{if(!b.disabled&&card.contains(b))action()};return b}
  function paint(){
@@ -42,7 +42,7 @@ export function nativeRoutePanel(panel:HTMLDialogElement,back:()=>void,look:()=>
   scene?.clear();scene=undefined;model=undefined;hero=undefined
  }
  function begin(id:IslandId,choice:Level,finish:()=>void){
-  hide();run=createRun('local-dungeon',id,[actor]);level=choice;ready=finish;notice='갈림길에서 단서를 찾아 수호자에게 가요.';time=walked=0
+  hide();run=createRun('local-dungeon',id,[actor]);level=choice;ready=finish;notice='갈림길에서 단서를 찾아 수호자에게 가요.';time=0
   scene=new T.Scene();scene.background=new T.Color(dungeon(id).ground).lerp(new T.Color(0x203447),.48);scene.add(new T.HemisphereLight(0xffecd1,0x6e88a0,2.1));const sun=new T.DirectionalLight(0xffe4b2,2.3);sun.position.set(-5,10,7);scene.add(sun)
   model=dungeonModel(scene,id,true);model.sync(run);const p=look();hero=friend(scene,p.role===1);applyAvatar(hero.root,p.avatar);dressPlayer(hero.root,p.wearing);hero.root.position.copy(vector('entry'));hero.root.rotation.y=Math.PI
   panel.classList.add('route-walk');card.hidden=false;panel.setAttribute('aria-label',dungeon(id).name+' 탐험');if(!panel.open)panel.showModal();paint()
@@ -59,7 +59,7 @@ export function nativeRoutePanel(panel:HTMLDialogElement,back:()=>void,look:()=>
  function draw(renderer:T.WebGLRenderer,t:number){
   if(!scene||!hero||!run)return false
   time=t;let speed=0,delta=0
-  if(motion){const {from,to,start,next}=motion,span=Math.max(.65,from.distanceTo(to)/3.4),u=T.MathUtils.clamp((t-start)/span,0,1),prior=hero.root.position.clone();hero.root.position.lerpVectors(from,to,u);hero.root.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);delta=prior.distanceTo(hero.root.position);walked+=delta;speed=1;if(u>=1){run=next;motion=undefined;model?.sync(run);notice='';paint()}}
+  if(motion){const {from,to,start,next}=motion,span=Math.max(.65,from.distanceTo(to)/3.4),u=T.MathUtils.clamp((t-start)/span,0,1),prior=hero.root.position.clone();hero.root.position.lerpVectors(from,to,u);hero.root.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);delta=prior.distanceTo(hero.root.position);speed=1;if(u>=1){run=next;motion=undefined;model?.sync(run);notice='';paint()}}
   hero.animate(t,speed,false,delta);model?.tick(t)
   renderer.getSize(screen);const aspect=Math.max(.2,screen.x/Math.max(1,screen.y)),height=Math.max(12,10/aspect),p=hero.root.position
   camera.top=height/2;camera.bottom=-height/2;camera.left=-height*aspect/2;camera.right=height*aspect/2;camera.updateProjectionMatrix();const offset=aspect<1?new T.Vector3(0,0,2.7):new T.Vector3(2.6,0,0)

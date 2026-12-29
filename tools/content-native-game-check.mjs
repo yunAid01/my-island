@@ -4,7 +4,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {clubDock} from '../src/world/watercraft-site.ts'
+
 import {groupRunTiming} from '../src/world/residents/club/group-run.ts'
 import {clubStay} from '../src/world/residents/club/days.ts'
 const out='.local-only/content-native-check'

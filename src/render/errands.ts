@@ -80,9 +80,9 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    q.y=d.model.userData.base+.44+Math.max(0,4*age*(1-age))+.08*Math.sin(t*5)
    if(age<.85||t<d.expires&&Math.hypot(p.x-q.x,p.z-q.z)>(s.gear[0]?4:1.75))continue
    if(t<d.expires){
-    if(shop.adventureLoot()&&d.owner!==active())continue
+    if(shop.adventureLoot?.()&&d.owner!==active())continue
     const reward=d.miles+(s.gear[2]?5:0)
-    const stored=shop.adventureLoot()?shop.claimLoot(id,d.token,d.loot,d.item,d.miles):shop.spend('loot',d.item,d.miles)
+    const stored=shop.adventureLoot?.()?shop.claimLoot(id,d.token,d.loot,d.item,d.miles):shop.spend('loot',d.item,d.miles)
     if(stored)notice((d.bonus?'대박! ':'')+'+'+reward+'마일'+(d.item<3?' · 펫 '+gear[d.item]:'')+(d.loot?' · '+lootItems[d.loot.id]!.name+' × '+d.loot.quantity:''))
    }
    removeDrop(d);drops.splice(drops.indexOf(d),1)
@@ -127,7 +127,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
    if(contact){contact.schedule(id,seed,actor,npc,tool,t);return}
    braceMonster(npc.model)
-   if(health.hit(fieldPower(s,tool)+relicBonus(shop.equippedRelicRank(tool)))>0)return
+   if(health.hit(fieldPower(s,tool)+relicBonus(shop.equippedRelicRank?.(tool)??0))>0)return
    const added=record(id,npc.fieldSlot!)
    tellNews({kind:'monster'},islandNow())
    // Reserve the defeated target immediately, let it finish the same
@@ -142,7 +142,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
     box(model,[0xeb5343,0x379dad,0x9568d4][item]!,0,.84,0,.6,.5,.55)
     box(model,0xffdf84,0,.84,0,.13,.53,.58)
    }
-   const loot=shop.adventureLoot()?rollBonusLoot(id,fieldMonster(id,npc.fieldSlot!).tier,Math.random(),Math.random()):null
+   const loot=shop.adventureLoot?.()?rollBonusLoot(id,fieldMonster(id,npc.fieldSlot!).tier,Math.random(),Math.random()):null
    if(loot)bonusLootView(model,loot)
    batch(model)
    const miles=monsterMileage(health.maxHp,Math.random())

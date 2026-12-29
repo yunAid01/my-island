@@ -59,7 +59,7 @@ try{
  assert.equal(await page.evaluate(()=>Object.values(window.reviewLife.fish()).reduce((a,v)=>a+v.count,0)),2)
  await page.click('#pondTrapPilot [data-close]')
  // Running actual entry: move the synthetic local calendar to a valid group run.
- const timing=groupRunTiming(clubStay*3),sec=Math.floor((initial/1000)/timing.period)*timing.period+timing.run+13
+ const timing=groupRunTiming(clubStay*3)
  await page.evaluate(t=>{window.reviewRunSeconds=t;window.reviewLife.nearRunner()},timing.run+13)
  await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('DKRC 러닝 합류하기'),undefined,{timeout:30000})
  assert.equal((await page.evaluate(()=>window.reviewLife.crew())).length,3);await page.screenshot({path:out+'/running-prompt.png'})
