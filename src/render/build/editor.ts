@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {plotView} from '../../world/build/plots.ts'
+import {hillLot,plotView} from '../../world/build/plots.ts'
 import {kindOf,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
 import type {World} from '../../world/build/rules.ts'
@@ -32,7 +32,7 @@ export function buildEditor(ctx:EditorOptions){
   if(!session)return
   const held=brush??chosen,kind=held&&kindOf(held.code)
   label=held&&kind?.slot===brazierSlot&&chosen?ctx.fire.label(owner):''
-  panel.update({title:ctx.name(owner)+'의 섬',count:session.pieces().length+' / '+buildLimit,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
+  panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),count:session.pieces().length+' / '+buildLimit,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
    message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop,...label?{fire:label}:{}}}:{}})
  }
  const clear=()=>{ghost.clear();dragging=undefined;carried=undefined;last=undefined}
