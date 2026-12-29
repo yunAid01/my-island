@@ -35,7 +35,7 @@ const state=async role=>{
  state.spot={zone:'home',seed:0,x:h.x+1.2+(role%2)*1.6,z:h.z+20.5,yaw:Math.PI}
  if(role===0&&process.env.SPOT){const [x,z]=process.env.SPOT.split(',').map(Number);Object.assign(state.spot,{x:h.x+x,z:h.z+z})}
  // An ornament from the older village table waits on the lawn to be taken over.
- if(role===owner){const {x,z}=toSaved(Math.round(h.x+17),Math.round(h.z+20));state.home.build=encode(owner,list);state.home.decor=[['bench',x,z,1]]}
+ if(role===owner){const {x,z}=toSaved(Math.round(h.x-20),Math.round(h.z+20));state.home.build=encode(owner,list);state.home.decor=[['bench',x,z,1]]}
  assert.ok(validProfile(state,role%2),'the server accepts the save')
  return {revision:1,state}
 }
@@ -55,6 +55,7 @@ try{
  await me.p.evaluate(()=>{document.querySelector('#satchel').click();document.querySelector('#openYard').click()})
  await me.p.waitForSelector('#isleBuild[open]',{timeout:40000});await me.p.waitForTimeout(800)
  await me.p.screenshot({path:out+'/table.png'})
+ if(process.env.DEBUG)console.log(await me.p.evaluate(()=>Object.entries(localStorage).filter(([k])=>/profile/.test(k)).map(([k,v])=>k+' '+JSON.stringify(JSON.parse(v).state?.home?.decor))),await me.p.innerText('#isleBuild output'))
  assert.equal(await count(me.p),list.length+1,'the older ornament can be moved here too')
  const {width,height}=me.p.viewportSize(),was=await copy()
  for(let i=0;i<4;i++){await me.p.mouse.move(width/2,height/2.4);await me.p.mouse.wheel(0,240)}
