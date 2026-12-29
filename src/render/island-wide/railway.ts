@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {railCrossings,railLoop} from '../../world/island-rail/route.ts'
 import {along,railAt,railLength} from '../../world/island-rail/line.ts'
+import {mouths,porch,tunnel} from '../../world/island-rail/mouth.ts'
 import {inTunnel} from '../../world/island-rail/grade.ts'
 import {deckLevel,setRailClock} from '../../world/island-rail/footing.ts'
 import {nearStop,stops} from '../../world/island-rail/stops.ts'
@@ -19,9 +20,7 @@ import {coachInside,tunnelTube} from './tunnel.ts'
 import {peephole} from './peephole.ts'
 
 const step=48
-// Where the line goes under the cliff and comes out again.
-const under=railLoop.map(([x,z])=>along([x,z])).filter(s=>inTunnel(railAt(s).z)).sort((a,b)=>a-b)
-export const tunnel={from:under[0]!,to:under[under.length-1]!} as const
+export {tunnel}
 export function railway(parent:T.Object3D){
  let behind=0,train:ReturnType<typeof islandTrain>|undefined,driver:Driver|undefined,inside:T.Object3D|undefined
  const see=peephole(),throats:T.Object3D[]=[],crossings:{root:T.Object3D,tick:(t:number,shut:number)=>void}[]=[],stations:{root:T.Object3D,tick:(t:number)=>void}[]=[]
@@ -35,8 +34,8 @@ export function railway(parent:T.Object3D){
   ()=>{parent.add(villageRailFence())},
   ...stops.map(s=>()=>{const m=stationModels[s.id]();m.root.scale.setScalar(platformScale);m.root.position.set(s.x,deckLevel(s),s.z);m.root.rotation.y=s.ry;see.open(m.root);parent.add(m.root);stations.push(m)}),
   ...railCrossings.map(c=>()=>{const d=along(c),p=railAt(d),m=levelCrossing();m.root.scale.setScalar(railScale);m.root.position.set(p.x,railLevel(d)+.02,p.z);m.root.rotation.y=p.yaw+Math.PI/2;parent.add(m.root);crossings.push(m)}),
-  ...[tunnel.from,tunnel.to].map((d,i)=>()=>{const p=railAt(d),m=tunnelMouth(5+i);m.scale.setScalar(railScale);m.position.set(p.x,railLevel(d),p.z);m.rotation.y=p.yaw+(i?0:Math.PI);throats.push(m.getObjectByName('tunnel-dark')!);parent.add(m)}),
-  ()=>{inside=tunnelTube(tunnel.from+1,tunnel.to-1);see.open(inside);parent.add(inside)},
+  ...mouths.map((p,i)=>()=>{const m=tunnelMouth(5+i);m.scale.setScalar(railScale);m.position.set(p.x,railLevel(p.s),p.z);m.rotation.y=p.yaw;throats.push(m.getObjectByName('tunnel-dark')!);parent.add(m)}),
+  ()=>{inside=tunnelTube(tunnel.from+1-porch,tunnel.to-1+porch);see.open(inside);parent.add(inside)},
   ()=>{train=islandTrain();see.open(train.root);parent.add(train.root)},
   ()=>{driver=engineDriver();train!.cars[0]!.root.getObjectByName('engine-footplate')!.add(driver.root)}
  ]
