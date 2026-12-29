@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {homeSites} from '../../world/homestead/sites.ts'
 import {nearHomeRoad} from '../../world/homestead/roads.ts'
+import {fenceAt,yardFences} from '../../world/homestead/yard-fence.ts'
 import {hamletLots,terrace} from '../../world/homestead/hamlet.ts'
 import {homeHeight} from '../../world/home.ts'
 import {rise,span} from '../../world/harbor.ts'
@@ -13,12 +14,11 @@ const paint=[0xe35b44,0x269a90,0xf34d90,0x7fb53d]
 // A low picket fence in the owner's colour round the sides of the yard, open
 // to the road, with flowers along it.
 export function homePlot(role:number){
- const root=new T.Group(),h=homeSites[role]!,k=railJoiner(331+role),side=Math.sign(h.x);root.name='home-plot-'+role
- const line:[number,number][]=[[-10.4,2],[-10.4,13],[-8.6,14.6]],lines=[line,line.map(([x,z]):[number,number]=>[-x,z])]
- for(const run of lines)for(let i=1;i<run.length;i++){
+ const root=new T.Group(),h=homeSites[role]!,k=railJoiner(331+role);root.name='home-plot-'+role
+ for(const run of yardFences)for(let i=1;i<run.length;i++){
   const [a,b]=run[i-1]!,[c,d]=run[i]!,l=Math.hypot(c-a,d-b),n=Math.round(l/.42),ry=Math.atan2(c-a,d-b)
   for(let j=0;j<=n;j++){
-   const x=h.x-side*.8+a+(c-a)*j/n,z=h.z+b+(d-b)*j/n
+   const [x,z]=fenceAt(h,[a+(c-a)*j/n,b+(d-b)*j/n])
    if(nearHomeRoad(x,z,1.7))continue
    const post=j%5===0||j===n
    if(post)turned(k,paint[role]!,x,0,z,[[.09,0],[.08,.7],[.12,.74],[.12,.8],[.05,.9],[0,.92]],10)
@@ -34,7 +34,8 @@ export function homePlot(role:number){
   const m=atelierMesh('posy');m.position.set(at[0],floor(...at),at[1]);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)
  }
  for(let i=0;i<13;i++)for(const s of [-1,1])put(s*(11.2+.25*Math.sin(i*2)),2.4+i*.85,.8+.2*Math.sin(i*5))
- for(const [x,z] of [[-8.6,-4.6],[8.4,-5.2],[-12.6,-1.4],[12.8,-2]] as const)for(let i=0;i<3;i++)put(x+Math.cos(i*2.1)*1.3,z+Math.sin(i*2.1)*1.1,.9)
+ // The pets' house stands in the outer corner.
+ for(const [x,z] of [[-8.6,-4.6],[8.4,-5.2],[-12.6,-1.4],[12.8,-2]] as const)if(x*h.x<0||Math.abs(x)<12)for(let i=0;i<3;i++)put(x+Math.cos(i*2.1)*1.3,z+Math.sin(i*2.1)*1.1,.9)
  batch(garden)
  return root
 }

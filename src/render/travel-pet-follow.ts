@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {petModel} from './pet-model.ts'
+import {petModel,type PetRig} from './pet-model.ts'
 import type {DragonAction} from './plaza-dragon.ts'
 import {showPetCharm} from './pet-charm.ts'
 import {contactShade} from './daylight.ts'
@@ -11,12 +11,12 @@ import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number}
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
-export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void}
+export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void,rig?:PetRig}
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 export function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
  const dog=siruModel(scene)
- return {root:dog.root,dress:dog.dress,move:(t,distance,dt)=>dog.tick(t,Math.min(1,distance/Math.max(.001,dt)/4))}
+ return {root:dog.root,rig:dog.rig,dress:dog.dress,move:(t,distance,dt)=>dog.tick(t,Math.min(1,distance/Math.max(.001,dt)/4))}
 }
 export function travelPetFollowers(scene:T.Scene,scale:number){
  const actors=new Map<number,Actor>()
