@@ -1,3 +1,4 @@
+import {softClothes} from './soft-body.ts'
 import * as T from 'three'
 import {characterSeat,memberWorld} from '../world/house-lots.ts'
 import {carve} from './carvings.ts'
@@ -86,7 +87,7 @@ function hairstyle(head:T.Object3D,knot:T.Object3D,role:2|3,color:number){
 function homeOutfit(shirt:T.Object3D,role:2|3){
  shirt.clear()
  const dress=role===2
- tailored(shirt,'shirt',dress?cream:cocoa,0,dress?.563:.623,0,dress?.896:.852,dress?.709:.608,.68)
+ softClothes(tailored(shirt,'shirt',dress?cream:cocoa,0,dress?.563:.623,0,dress?.896:.852,dress?.709:.608,.68))
  const details=group(shirt)
  if(dress){
   details.name='persimmon-sash'
@@ -112,7 +113,7 @@ function homeOutfit(shirt:T.Object3D,role:2|3){
    carve('pin',details,0x301d21,s*.168,.462,.338,.023,.023,.021)
   }
  }
- batch(details)
+ softClothes(...details.children);batch(details)
 }
 
 export function guestStyle(root:T.Group,role:2|3):void{

@@ -9,7 +9,7 @@ test('swimming articulates actual body, arms and legs; waterline keeps face visi
  const scene=new Scene(),actor=friend(scene,false),p=waterparkPools[0]
  actor.root.position.set((p.left+p.right)/2,waterparkGround((p.left+p.right)/2,(p.front+p.back)/2),(p.front+p.back)/2)
  const body=actor.root.getObjectByName('portrait-body'),head=actor.root.getObjectByName('portrait-head')
- const hands=body.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.81)<.01)
+ const hands=body.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.795)<.01)
  assert.equal(hands.length,2)
  actor.animate(1,1,false,.02);actor.swim(1,true)
  const a=hands.map(v=>v.quaternion.clone()),foot=actor.root.getObjectByName('stride-boot')

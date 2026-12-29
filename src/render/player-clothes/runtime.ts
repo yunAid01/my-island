@@ -6,7 +6,7 @@ import {seasonBoot,seasonCoat,seasonHat} from '../season-cuts.ts'
 import type {SeasonOutfit} from '../../world/season-clothes.ts'
 import {yarn} from './geometry.ts'
 import {cap,coat,boot} from './classic.ts'
-import {cut} from './sewing.ts'
+import {cut,fitted} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
 import {fitHeadwear} from './fit.ts'
 import {designerOf} from '../../world/designer-clothes.ts'
@@ -44,7 +44,7 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
   if(seated&&designer){
    const key=actor.index+seated
    let g=draped.get(key)
-   if(!g){g=cut(p=>designerCoat(p,designer,seated),designer);draped.set(key,g)}
+   if(!g){g=fitted(p=>designerCoat(p,designer,seated),designer);draped.set(key,g)}
    actor.pieces[1]!.geometry=g
   }else actor.pieces[1]!.geometry=pattern(actor.index)[1]!
  }
@@ -54,11 +54,11 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
 }
 
 const tailorSet=(o:Outfit)=>{
- const designer=designerOf(o);if(designer)return [cut(()=>{},o),cut(p=>designerCoat(p,designer),o),cut(()=>{},o)]
- if(!Object.hasOwn(o,'season'))return [cut(cap,o),cut(coat,o),cut(boot,o)]
+ const designer=designerOf(o);if(designer)return [cut(()=>{},o),fitted(p=>designerCoat(p,designer),o),cut(()=>{},o)]
+ if(!Object.hasOwn(o,'season'))return [cut(cap,o),fitted(coat,o),cut(boot,o)]
  const s=o as SeasonOutfit
  // A tiara is a narrow band that rests in the hair, not around it.
- return [cut(p=>{if(s.hat.startsWith('tiara')){p.scale.set(.87,1,.87);p.position.set(0,.015,.01)}seasonHat(p,s)},o),cut(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
+ return [cut(p=>{if(s.hat.startsWith('tiara')){p.scale.set(.87,1,.87);p.position.set(0,.015,.01)}seasonHat(p,s)},o),fitted(p=>seasonCoat(p,s),o),cut(p=>seasonBoot(p,s),o)]
 }
 // Keep only a full rail of reusable cuts. Evict GPU buffers; a live mount
 // retains its CPU geometry and Three may re-upload it on the next frame.

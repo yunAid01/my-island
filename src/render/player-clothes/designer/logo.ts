@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {dkrcMonoTexture} from '../../dkrc-mono-texture.ts'
+import {bend,softTorso} from '../../soft-body.ts'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 // Use the exact supplied silhouette: the mono asset's white coverage becomes
 // alpha. No black decal block, no new font, no back print or mirrored mapping.
@@ -11,7 +12,7 @@ export function designerLogo(o:DesignerOutfit){
   geometry=new T.PlaneGeometry(width,height,16,6)
   const p=geometry.getAttribute('position')
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,x,.637+y,.361-.018*(x/(width/2))**2)}
-  geometry.computeVertexNormals()
+  geometry.computeVertexNormals();bend(geometry,softTorso)
  }
  if(!material){const map=dkrcMonoTexture();material=new T.MeshStandardMaterial({color:0xfff8eb,alphaMap:map,transparent:true,alphaTest:.18,opacity:map?1:0,depthWrite:false,roughness:.93,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-2})}
  const print=new T.Mesh(geometry,material);print.name='designer-dkrc-original-logo';print.renderOrder=2
