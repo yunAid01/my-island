@@ -16,7 +16,7 @@ import type {EquipRare} from './render/equip-menu.ts'
 import {provisions} from './render/island-provisions.ts'
 import {carpool} from './render/carpool.ts'
 import {villagePost} from './render/village-post.ts'
-import {fairTable} from './render/fair-table.ts'
+import {fairTables} from './app/fair-tables.ts'
 import {cityVisit} from './app/city-visit.ts'
 import {stationActions} from './app/station-actions.ts'
 import {travelDestination,canFollowDestination} from './world/travel-companion.ts'
@@ -384,7 +384,7 @@ el('quests').onclick=async()=>{
 let shortcut:typeof action
 const quick=el('quick')
 quick.onclick=()=>shortcut?.run()
-const tables=fairTable(live?role:null,token)
+const tables=fairTables(live?role:null,token,notice)
 const fair=themePark({petVisitors:()=>travelPetVisitors({role:seatRole(active),...companions.packet(active),...school.packet(active)},worldId),online:!!live,now:islandNow,openBoard:tables.open,inventory:studio.state,save:studio.save,locked:()=>!!profile?.locked(),openBait:()=>kiosk.show(),seat:()=>active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),reset,
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>notice('꾸익 섬에 돌아왔어!')})
 document.querySelector('#funfair .bar .return')!.before(chat.parkToggle)
