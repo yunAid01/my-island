@@ -11,7 +11,7 @@ import {wallSign} from '../shop-room.ts'
 /** Where people wait for the ship at 리스항구: a small stage with two benches
  *  under the harbour's name and how often a ship calls. */
 export function waitingQuay(root:T.Object3D){
- const g=new T.Group(),k=joiner(877),{left,right,back,front,y}=quay,w=right-left,mid=(left+right)/2,d=front-back,z=(back+front)/2
+ const g=new T.Group(),k=joiner(877),{left,right,back,front,y}=quay,w=right-left,mid=(left+right)/2,d=front-back
  g.name='cruise-quay';root.add(g)
  const n=Math.round(d/.36);for(let i=0;i<n;i++)k.box(i%3?0xd59d64:0xc58a55,mid,y-.06,back+(i+.5)*d/n,w,.12,d/n-.02)
  for(const s of [back+.12,front-.12])k.box(0x8a5a3a,mid,y-.22,s,w,.2,.16)

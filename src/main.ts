@@ -386,7 +386,7 @@ const fair=parkVisit({petVisitors:tripPets,online:!!live,now:islandNow,openBoard
  begin:()=>{rides.dismount();guide.hide();skewer=undefined;fun.clear()},leave:()=>abroad.fromPark()},chat.parkToggle,notice)
 const city=cityVisit({hair:{look:()=>hairs.look(active),seat:()=>active,cut:next=>hairs.cut(active,next)},sellReturn:go=>fares.offer('city','home',()=>{fares.collect('city','home');go()}),petVisitors:tripPets,role:()=>live?role:active,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),online:!!live,openChat:()=>chat.parkToggle.click(),reset,
  leave:()=>notice('언덕항구에 도착했어!')},notice)
-const {rideCityDirect,rideCity,ridePark,goToPark}=stationActions({city,notice,walk,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!abroad.away()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
+const {rideCityDirect,rideCity,goToPark}=stationActions({city,notice,walk,baseReady:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!abroad.away()&&!fair.open()&&!city.open()&&!walks.busy()&&!studio.working()&&!angler.busy()&&!room.inside(),
  extrasReady:()=>!boats.inside()&&!flume.busy()&&!gearShop.inside(),position:()=>players[active].root.position,reset,
  offerCity:go=>fares.offer('home','city',go),chooseLine:abroad.offer,sail:before=>newTown.ready()?.sail(before),collectCity:()=>{fares.collect('home','city')},
  departPark:(ready,leave)=>abroad.toPark(fair,ready,leave),

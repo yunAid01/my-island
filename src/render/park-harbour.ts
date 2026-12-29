@@ -12,7 +12,7 @@ import {lightsUp} from './nightfall.ts'
 // leads down from her promenade to a landing, and a ramp on to the pier.
 export const crossingSeconds=7.4,seaTime=4.2
 const water=-.6,line=27.2,floor=1.5,edge=23.5,slope=21.3,foot=17.9,run=36
-const keel=water-.2*size,side=line-boardingGate.half*size,rim=keel+boardingGate.rim*size+.03,deckY=keel+boardingGate.deck*size,stand=line-3.4*size
+const keel=water-.2*size,side=line-boardingGate.half*size,rim=keel+boardingGate.rim*size+.03,deckY=keel+boardingGate.deck*size
 const {PI,sin}=Math
 /** Height under a passenger's feet between the deck and the park's paving. */
 export function quayHeight(z:number){
