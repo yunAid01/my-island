@@ -53,7 +53,7 @@ export function watercraftRide(host:Host){
  const label=hud.querySelector('b')!,leave=hud.querySelector('button')!
  let stage:ReturnType<typeof seaStage>|undefined,camera=new T.PerspectiveCamera(42,1,.15,150),active=false
  const appearances=boatAppearanceSelections(),models=new Map<PersonalCraft,ReturnType<typeof personalVessel>>(),riders=new Map<number,ReturnType<typeof friend>>()
- let rider:ReturnType<typeof friend>|undefined,model:ReturnType<typeof personalVessel>|undefined,id:Watercraft='raft',appearance:PersonalCraft='raft',motion=watercraftStart(),wakeIndex=0,lastWake=-10,bank=0
+ let oar:T.Object3D|undefined,rider:ReturnType<typeof friend>|undefined,model:ReturnType<typeof personalVessel>|undefined,id:Watercraft='raft',appearance:PersonalCraft='raft',motion=watercraftStart(),wakeIndex=0,lastWake=-10,bank=0
  const identity=new T.Quaternion()
  function transact(action:()=>boolean){
   const home=host.state(),before=home.watercraft?structuredClone(home.watercraft):undefined,amount=home.miles
@@ -118,6 +118,7 @@ export function watercraftRide(host:Host){
   if(!rider){rider=friend(stage.scene,role%2===1);if(role===2||role===3)guestStyle(rider.root,role);riders.set(role,rider)}
   for(const actor of riders.values())actor.root.visible=actor===rider
   applyAvatar(rider.root,host.avatar());dressPlayer(rider.root,host.wearing(),host.hat())
+  oar=model.root.getObjectByName('paddle');oar?.position.set(0,model.seat.y+.73,model.seat.z+.5)
   model.root.add(rider.root);rider.root.position.copy(model.seat);rider.root.rotation.set(0,0,0)
   motion=watercraftStart();bank=0;lastWake=-10;wakeIndex=0
   stage.wakes.forEach(w=>{w.born=-10;w.mesh.visible=false})
@@ -144,6 +145,7 @@ export function watercraftRide(host:Host){
   model.root.position.set(px,watercraftSwell(px,pz,t),pz)
   model.root.rotation.set(.038*Math.sin(t*2.2),yaw,bank+.025*Math.cos(t*2.7))
   rider.ridePose(t,identity)
+  if(oar)oar.rotation.z=.1*Math.sin(t*3.4)*Math.min(1,speed)
   stage.sea.material.uniforms.time!.value=t
   if(speed>.5&&t-lastWake>.14){
    lastWake=t;const w=stage.wakes[wakeIndex++%stage.wakes.length]!,back=id==='banana'?3.8:id==='yacht'?3:1.9

@@ -38,8 +38,8 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[],varian
    disk(p,c,.144,crank[1],.215,.085,.049)
    // Road and trail variants retain exact native contact points. Different
    // wheel width, frame details and cargo are baked into their own geometry.
-   if(variant==='road-bike'){strut(p,steel,[0,.85,.38],[0,1.12,.54],.021);box(p,c,0,1.01,-.22,.28,.08,.22)}
-   else if(variant==='mountain-bike'){strut(p,tyre,[0,.78,.38],[0,1.12,.60],.071);box(p,c,0,.93,-.38,.26,.05,.28)}
+   if(variant==='road-bike'){strut(p,steel,[0,.85,.38],[0,1.12,.54],.021);oval(p,leather,0,.835,-.19,.055,.075,.1)}
+   else if(variant==='mountain-bike'){strut(p,tyre,[0,.78,.38],[0,1.12,.60],.071);for(let j=0;j<8;j++){const a=.8-j*.2;box(p,c,0,r+.49*Math.cos(a),rear+.49*Math.sin(a),.13,.03,.115).rotation.x=a}}
    else{
    // Wicker basket with a raised rim and a support over the front wheel.
    strut(p,steel,[0,1.125,.623],[0,.932,.975],.024)
@@ -48,7 +48,7 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[],varian
    oval(p,forest,-.063,1.324,.973,.099,.044,.038).rotation.z=.39
    }
   }else{
-   profile(p,c,variant==='delivery-scooter'?[[-.86,.79],[-.42,.92],[-.17,.57],[.36,.53],[.49,1.12],[.68,1.02],[.48,.40],[-.30,.35]]:[[-.86,.79],[-.42,.95],[.29,.84],[.545,1.075],[.693,.979],[.429,.379],[-.21,.351],[-.301,.688]],.399)
+   profile(p,c,variant==='delivery-scooter'?[[-.86,.79],[-.42,.92],[-.17,.57],[.36,.53],[.49,1.12],[.68,1.02],[.48,.40],[-.30,.35]]:[[-.86,.79],[-.62,.83],[-.4,.78],[.2,.77],[.33,.86],[.545,1.075],[.693,.979],[.429,.379],[-.21,.351],[-.301,.688]],.399)
    // Knee-hugging tank: full behind the headstock, tapering into the seat.
    if(variant!=='delivery-scooter')shape(p,teardropForm,c,0,.95,.35,.215,.17,.3)
    else {box(p,c,0,.81,.53,.47,.55,.19);box(p,tyre,0,.50,.18,.44,.07,.50)}
@@ -76,8 +76,8 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[],varian
   }
   // The saddle is wide where the rider sits and narrows towards the tank.
   shape(p,saddleForm,leather,0,seat-.132,bike?0:-.219,bike?.22:.235,.08,bike?.21:.47)
-  oval(p,berry,0,bike?.781:.863,bike?-.482:-.933,.1,.068,.06)
-  if(bike)strut(p,steel,[0,.78,-.482],[0,.916,0],.02)
+  oval(p,berry,0,bike?.905:.8,bike?-.5:-.9,.1,.068,.06)
+  if(bike)strut(p,steel,[0,.905,-.482],[0,.9,0],.02)
  })
  const bars=group(root,0,seat+.326,.472)
  solid(bars,key+'-bars',p=>{
@@ -130,7 +130,7 @@ function roadster(root:T.Group,seat:number,updates:Update[],variant?:LandVariant
    // Stock seat, hand/steering contact, tire and arch centres stay untouched.
    box(p,paint,0,.595,1.084,1.23,.13,.82).rotation.x=.27
    box(p,tyre,0,.33,1.53,.92,.11,.09);box(p,tyre,0,.27,1.50,1.38,.045,.13)
-   box(p,steel,0,.415,1.35,.085,.015,.11).rotation.x=.27
+   box(p,cream,0,.604,1.086,.3,.13,.824).rotation.x=.27
   }else{
    box(p,paint,0,.716,1.089,1.24,.193,.792).rotation.x=.128
    box(p,cream,0,.816,1.089,.356,.021,.795).rotation.x=.128
@@ -152,7 +152,7 @@ function roadster(root:T.Group,seat:number,updates:Update[],variant?:LandVariant
   }
   for(const s of [-1,1]){
    if(sport){
-    const blade=box(p,cream,s*.49,.51,1.38,.35,.04,.20);blade.rotation.y=-s*.30;blade.rotation.x=.23
+    lamp(p,s*.46,.545,1.42,.105)
     box(p,0xe1595b,s*.47,.60,-1.17,.36,.055,.055)
     const vent=box(p,tyre,s*.78,.52,-.29,.035,.16,.37);vent.rotation.x=-.24
     box(p,tyre,s*.72,.34,.12,.16,.055,1.06)

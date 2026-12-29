@@ -73,7 +73,7 @@ function median(p:Livery,at:At,last:number){
 function portrait(p:Livery,at:At){
  const details=new Parts(),{kind,pearl,base,fin,name,variation}=p
  const horse=kind==='horse',flat=kind==='flat'||kind==='ray',gar=kind==='gar',eel=kind==='eel'
- const r=(gar?.037:eel?.041:kind==='angler'?.083:flat?.039:horse?.051:.058)*(.94+.14*variation)
+ const r=(gar?.037:eel?.041:kind==='angler'?.083:flat?.039:horse?.051:p.form==='medaka'?.043:.058)*(.94+.14*variation)
  const eyeColor=pearl.clone().lerp(fin,.34),night=/심연|눈먼|심해/.test(name)
  const pupil=night?new T.Color(0x255492):ink
  for(const s of [-1,1]){
@@ -104,10 +104,10 @@ function portrait(p:Livery,at:At){
   }
   if(kind==='catfish'||/잉어|용어|아로와나|대구/.test(name)){
    const start=at(0,z(4)),length=kind==='catfish'?(p.form==='whiskered'?.20+.11*variation:.235):.112
-   const c=kind==='catfish'?ink:fin
+   const c=kind==='catfish'?base.clone().lerp(ink,.6):fin
    for(const dir of (kind==='catfish'?[-1,1]:[1])){
-    details.filament(c,.009,[start,start.clone().add(V(-.038,dir*.029,s*(p.form==='whiskered'?.108:.086))),
-     start.clone().add(V(.012,dir*.057,s*.115)),start.clone().add(V(length*.58,-length*(dir===1?.48:1),s*length*.93))],.18)
+    details.filament(c,.009,[start,start.clone().add(V(-.016,dir*.018,s*(p.form==='whiskered'?.062:.05))),
+     start.clone().add(V(.022,dir*.034-.012,s*.105)),start.clone().add(V(length*.58,-length*(dir===1?.48:1),s*length*.93))],.18)
    }
   }
  }

@@ -9,13 +9,15 @@ import type { Settlement } from '../world/settlement.ts'
 function sculptExtra(i:number){
  const spec=bugSpec(i)!,kind=spec.kind,v=spec.variant,hue=spec.color,body=pieces(),wing=pieces()
  const lepid=kind==='butterfly'||kind==='moth',long=kind==='dragonfly',hard=kind==='beetle',cicada=kind==='cicada',jump=kind==='grasshopper'
- const w=hard?.105:cicada?.09:jump?.063:long?.043:kind==='moth'?.072:.052
+ const w=hard?.105:cicada?.104:jump?.063:long?.043:kind==='moth'?.072:.052
  const length=long?.49:jump?.31:hard?.23:.25
- body.bead(ink,0,.014,.065,w,w*.81,.105)
- body.bead(hard?hue:ink,0,.022,.17,w*.83,.07,.066)
+ // Grasshoppers are green all over; cicadas have a broad blunt head.
+ const coat=jump?hue:ink,shade=new T.Color(hue).multiplyScalar(.62).getHex()
+ body.bead(coat,0,.014,.065,w,w*.81,.105)
+ body.bead(hard?hue:coat,0,.022,.17,w*(cicada?1:.83),.07,cicada?.052:.066)
  for(let j=0;j<(long?8:5);j++){
-  const n=long?8:5,t=j/n,r=w*(long?.54:hard?1.08:.76)*(1-.5*t*t)
-  const tint=kind==='firefly'&&j>=2?hue:long||cicada?j%2?ink:hue:hard?ink:j%2?ink:0x665168
+  const n=long?8:5,t=j/n,r=w*(long?.54:hard?1.08:cicada?.95:jump?.9:.76)*(1-.5*t*t)
+  const tint=kind==='firefly'&&j>=2?hue:long||cicada?j%2?ink:hue:jump?j%2?shade:hue:hard?ink:j%2?ink:0x665168
   body.bead(tint,0,0,-.04-length*t,r,r*.78,length/n*.67)
  }
  if(kind==='moth')body.bead(0xc9b4b4,0,.025,.065,w*1.18,.075,.12)
@@ -23,15 +25,18 @@ function sculptExtra(i:number){
   const eye=long?0x224252:ink,e=long?.045:.031
   body.bead(long?0x75c9cc:0xe9d9bc,side*w*.76,.049,.194,e,.039,e)
   body.bead(eye,side*w*.89,.055,.216,e*.5,.022,.02)
-  const a=[side*w*.4,.051,.19] as [number,number,number]
-  const tip:[number,number,number]=[side*(lepid?.13:jump?.16:.09),lepid?.155:.087,lepid?.31:.27]
+  const a=[side*w*.24,.078,.19] as [number,number,number]
+  const tip:[number,number,number]=[side*(lepid?.13:jump?.10:.07),lepid?.155:.148,lepid?.31:jump?.34:.27]
   body.joint(a,tip,.006)
-  if(lepid)body.bead(hue,...tip,.012)
+  body.bead(lepid?hue:ink,...tip,lepid?.012:.01)
   if(kind==='moth')for(let j=1;j<5;j++){const t=j/5,start:[number,number,number]=[a[0]+(tip[0]-a[0])*t,a[1]+(tip[1]-a[1])*t,a[2]+(tip[2]-a[2])*t];body.joint(start,[start[0]+side*.036*(1-t),start[1]-.014,start[2]-.019],.004)}
   for(let j=-1;j<=1;j++){
-   const z=.035+j*.087,root:[number,number,number]=[side*w*.62,-.016,z],knee:[number,number,number]=[side*(w+(jump&&j===-1?.135:.05)),jump&&j===-1?.025:-.057,z-(jump&&j===-1?.1:.02)]
-   body.joint(root,knee,jump&&j===-1?.023:.009,hue)
-   body.joint(knee,[knee[0]+side*(jump&&j===-1?.1:.036),-.125,knee[2]+(jump&&j===-1?.11:-.03)],.007)
+   const z=.035+j*.087,hind=jump&&j===-1
+   // The jumping leg folds up past the back and comes down behind it.
+   const root:[number,number,number]=[side*w*.62,-.016,z],knee:[number,number,number]=hind?[side*(w+.05),.135,z-.18]:[side*(w+.05),-.057,z-.02]
+   body.joint(root,knee,hind?.021:.009,hue)
+   if(hind)body.bead(hue,(root[0]+knee[0])/2,(root[1]+knee[1])/2,(root[2]+knee[2])/2,.027,.05,.055)
+   body.joint(knee,hind?[knee[0]+side*.03,-.125,knee[2]-.07]:[knee[0]+side*.036,-.125,knee[2]-.03],hind?.009:.007,hind?shade:ink)
   }
  }
  if(hard){
@@ -44,7 +49,6 @@ function sculptExtra(i:number){
   }
   wing.bead(hue,.073,.031,-.115,.078,.073,.224)
   wing.joint([.02,.06,.078],[.021,.074,-.23],.006,0x503d4c)
-  for(let j=0;j<3;j++)wing.joint([.068+j*.019,.095,-.025],[.068+j*.014,.067,-.24],.004,0xd0ad83)
   wing.fan(0xc6dfea,.16,-.035,[[.015,.045],[.23,.03],[.32,-.07],[.2,-.24],[.05,-.24]])
  }else if(lepid){
   const wide=kind==='moth'?.53:.46,tail=(v===2||kind==='moth'&&v===3)?-.46:-.27
