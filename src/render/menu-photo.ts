@@ -19,10 +19,9 @@ let ready=false
 export async function developMenuPhotos(){
  if(ready||typeof document==='undefined')return
  ready=true
+ const style=document.createElement('style');document.head.append(style)
  const strips=await import('./collectible-photo-data.ts').catch(()=>undefined)
- if(!strips){ready=false;return}
+ if(!strips){style.remove();ready=false;return}
  const {collectibleAtlas,largeAtlas,coinPhoto,logsPhoto}=strips
- const style=document.createElement('style')
  style.textContent='svg.menuPhoto{'+photoFill+'}svg.largePhoto{background:var(--largePhotos) var(--at,0%) 0/'+large.length*100+'% 100% no-repeat}:root{--largePhotos:url("'+largeAtlas+'");--menuPhotos:url("'+collectibleAtlas+'");--coinPhoto:url("'+coinPhoto+'");--logsPhoto:url("'+logsPhoto+'")}'
- document.head.append(style)
 }
