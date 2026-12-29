@@ -8,19 +8,24 @@ import {travelDialogue} from '../../travel-dialogue.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 import {everydayAct} from './everyday-act.ts'
 import type {GroupRunPhase} from '../../../world/residents/club/group-run.ts'
+import {purse,type Slow} from '../../../world/slow-work.ts'
 import {residentCanRest} from '../../../world/residents/life/resident-rail.ts'
 
 type Rig=ReturnType<typeof neighborModel>
 type Now={x:number,z:number,yaw:number,stop:number,kind:string,speed:number,groupRun?:GroupRunPhase}
-type Life={sharedClock?:boolean,name:string,at:(seconds:number)=>Now,place:(stop:number)=>string,
+type Life={sharedClock?:boolean,name:string,at:(seconds:number)=>Now,prepare:(seconds:number,ahead?:number)=>Slow<unknown>,place:(stop:number)=>string,
  lines:(now:Now,hour:number)=>readonly string[],act:(rig:Rig,now:Now,t:number,near:boolean,talking:boolean)=>void}
+// Finding a way over the whole island takes long. All of them together get a
+// few milliseconds a frame: more to appear at all, less for the walk after this.
+const spend=purse(),first=6,later=2
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
 // Somebody drawn like the first five, but living only by the clock. Built when
 // a player first comes near; stops to talk, then catches up on foot.
 export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Object3D)=>Rig,life:Life){
  const chat=travelDialogue()
  let social:{x:number,z:number,speaking:boolean}|undefined
- let rig:Rig|undefined,mine=false,last=-1,behind=0,view:{x:number,z:number}|undefined,at=life.at(0)
+ let rig:Rig|undefined,mine=false,last=-1,behind=0,view:{x:number,z:number}|undefined,ready=false,work:Slow<unknown>|undefined,check=0
+ let at:Now={x:0,z:0,yaw:0,stop:0,kind:'walk',speed:0}
  function model(){
   if(!rig){rig=make(scene);rig.root.visible=false;contactShade(rig.root,1.37)()}
   return rig
@@ -30,7 +35,14 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   chat.start({names:[life.name],members:[0],lines:life.lines(at,islandCalendar(islandNow())?.hour??12).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 만나!'})
  }
  const open=()=>mine&&chat.open()
+ // True once the walk of this hour is known; the next one follows quietly.
+ function planned(t:number){
+  if(!work&&(!ready||Math.abs(t-check)>15)){work=life.prepare(t,ready?1:0);check=t}
+  if(work&&spend(work,t,ready?later:first)){work=undefined;ready=true}
+  return ready
+ }
  function tick(p:T.Vector3,visible:boolean,t:number,size=1){
+  if(!planned(t))return
   const dt=t-last,smooth=last>=0&&dt>0&&dt<=.3;let talking=open()
   last=t
   if(talking&&(!visible||size<1))chat.close()
@@ -55,7 +67,7 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
  function finder(leave:()=>void,walkTo:Walk){
   const go=document.createElement('button')
   go.type='button';go.className='visitBotta visitSister'
-  go.disabled=!!at.groupRun&&at.groupRun!=='pause';go.textContent=life.name+' 만나러 가기 · '+(go.disabled?'단체 러닝 중':at.speed?'이동 중':life.place(at.stop))
+  go.disabled=!ready||!!at.groupRun&&at.groupRun!=='pause';go.textContent=life.name+' 만나러 가기 · '+(!ready?'이동 중':go.disabled?'단체 러닝 중':at.speed?'이동 중':life.place(at.stop))
   go.onclick=()=>{const {x,z,yaw}=at;leave();walkTo(x+1.4*Math.sin(yaw),z+1.4*Math.cos(yaw),()=>{})}
   return go
  }

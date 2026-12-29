@@ -1,3 +1,4 @@
+import type {Slow} from './slow-work.ts'
 type Point={x:number,z:number}
 type Pass=(x:number,z:number)=>boolean
 type Cell=Point & {i:number,j:number,cost:number,score:number,parent?:Cell}
@@ -24,7 +25,7 @@ function pop(heap:Cell[]){
 }
 // The rough way of a long walk over the island: a wide grid that looks at each
 // spot once, given back cell by cell for a finer look.
-export function trail(a:Point,b:Point,ok:Pass):Point[]{
+export function* trail(a:Point,b:Point,ok:Pass):Slow<Point[]>{
  if(!ok(b.x,b.z))return []
  const heap:Cell[]=[{...a,i:0,j:0,cost:0,score:0}],seen=new Set<number>(),free=new Map<number,boolean>()
  const open=(i:number,j:number)=>{
@@ -39,6 +40,7 @@ export function trail(a:Point,b:Point,ok:Pass):Point[]{
   const p=pop(heap),key=p.i*4096+p.j
   if(seen.has(key))continue
   seen.add(key)
+  yield
   if(Math.hypot(p.x-b.x,p.z-b.z)<step*1.5)return marks(p,b)
   for(let m=-1;m<=1;m++)for(let n=-1;n<=1;n++){
    const i=p.i+m,j=p.j+n

@@ -2,7 +2,8 @@ import {hillClubStops} from './hill-days.ts'
 import type {ClubId} from './people.ts'
 import {along,type Path} from '../life/resident-ground.ts'
 import {stroll} from '../life/resident-outings.ts'
-import {groupRunApproach,runningLoop} from './group-run-route.ts'
+import {finish} from '../../slow-work.ts'
+import {groupRunApproach,loopPlan} from './group-run-route.ts'
 export const runners=['beomjin','seoyeon','taeyoung'] as const
 export const groupRunSpacing=4.5
 export type GroupRunPhase='gather'|'run'|'pause'|'return'
@@ -10,8 +11,8 @@ export type GroupRunAt={x:number,z:number,yaw:number,stop:number,kind:'run'|'wal
 const pace=1.8,runPace=3,walkRamp=.12,exerciseSeconds=240
 const wrap=(u:number)=>((u%1)+1)%1
 const point=(loop:Path,length:number)=>along(loop,wrap(length/loop.total),false)
-function plan(staying:number){
- const loop=runningLoop();if(!loop)return
+function* plan(staying:number){
+ const loop=yield* loopPlan();if(!loop)return
  const anchors=runners.map(id=>hillClubStops[id].at(-1)!)
  const slots=runners.map((_,i)=>point(loop,-i*groupRunSpacing))
  const legs:{path:Path,start:number,time:number}[]=[]
@@ -19,7 +20,7 @@ function plan(staying:number){
  // One approach at a time. Other runners' waiting spots are real exclusions.
  // Reverse the same routes in reverse order on the way home.
  for(let i=0;i<runners.length;i++){
-  const occupied=[...slots.slice(0,i),...anchors.slice(i+1)],path=groupRunApproach(anchors[i]!,slots[i]!,occupied)
+  const occupied=[...slots.slice(0,i),...anchors.slice(i+1)],path=yield* groupRunApproach(anchors[i]!,slots[i]!,occupied)
   if(!path)return
   const time=path.total/(pace*(1-walkRamp));legs.push({path,start:clock,time});clock+=time+1.4
  }
@@ -28,8 +29,18 @@ function plan(staying:number){
  if(back+total>exerciseSeconds-4)return
  return {loop,anchors,slots,legs,run,runTime,rest,back,total}
 }
-let cached:ReturnType<typeof plan>|undefined,period=0
-function getPlan(staying:number){if(period!==staying){cached=plan(staying);period=staying}return cached}
+type Plan=ReturnType<typeof plan> extends Generator<void,infer P>?P:never
+let cached:Plan|undefined,period=0,started:{staying:number,work:ReturnType<typeof plan>}|undefined
+// One plan for all three runners, whoever of them carries it a step further.
+export function* prepareGroupRun(staying:number){
+ while(period!==staying){
+  if(started?.staying!==staying)started={staying,work:plan(staying)}
+  const step=started.work.next()
+  if(step.done){cached=step.value;period=staying;started=undefined}
+  yield
+ }
+}
+function getPlan(staying:number){finish(prepareGroupRun(staying));return cached}
 const phase=(seconds:number,staying:number)=>((seconds%(staying+exerciseSeconds))+staying+exerciseSeconds)%(staying+exerciseSeconds)
 export function normalClubClock(seconds:number,staying:number){
  if(!getPlan(staying))return seconds

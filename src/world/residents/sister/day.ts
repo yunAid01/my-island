@@ -24,3 +24,4 @@ export function sisterAt(seconds:number):SisterPose{
  const beat=rest%20
  return {x,z,yaw,kind:beat<12?stops[stop]!.scene==='alley'?'cheers':'observe':beat<16?'stretch':'observe',speed:0,stop}
 }
+export const prepareSister=day.prepare
