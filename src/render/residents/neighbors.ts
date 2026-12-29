@@ -188,7 +188,7 @@ export function neighbors(scene:T.Scene,profile:import('../profile.ts').Profile|
    street.append(visit)
   }
   if(friendTown){help.textContent='산책하며 이웃 친구들의 이야기를 들어보세요.';panel.replaceChildren(title,list,help)}else panel.replaceChildren(title,list,help,...big.finder(()=>panel.close(),walkTo),meet,street)
-  if(!friendTown){const book=document.createElement('p');book.textContent='탐정 수첩 (로컬) · '+detectiveSummary(worldId).map(s=>s.title+' '+s.found+'/3'+(s.solved?' ✓':'')).join(' · ');panel.append(book)}
+  if(!friendTown){const book=document.createElement('p');book.textContent='탐정 수첩 · '+detectiveSummary(worldId).map(s=>s.title+' '+s.found+'/3'+(s.solved?' ✓':'')).join(' · ');panel.append(book)}
   panel.showModal()
  }
  function greet(person:typeof people[number]){

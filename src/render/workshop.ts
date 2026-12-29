@@ -113,7 +113,7 @@ export function workshop(ctx:Host){
  const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)
  const {gather,findPlant}=forageControls({ctx,s,panel,working,resourceState,save,temporary,distance,blocked:(x,z)=>blocked(x,z),
   begin(kind,slot){resourceJob={region:'home',seed:0,kind,slot};pending=undefined;harvested=undefined;job='harvest';index=-1;start=undefined;el('game').classList.add('working')}})
- const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
+ const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary()}
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
  const decor=villageDecor({home:ctx.home,taken:(x,z)=>yard.blocked(x,z),stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
