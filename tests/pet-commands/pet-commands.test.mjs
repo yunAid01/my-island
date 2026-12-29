@@ -7,11 +7,11 @@ import {readVisit} from '../../src/world/house-visit.ts'
 const flat=()=>0,owner={x:2,z:3,yaw:.6}
 const order=(command,start=10)=>({command,start,x:owner.x,z:owner.z})
 test('an order survives the trip to a friend, and anything else is ignored',()=>{
- for(const id of commandIds)assert.equal(readCommand(JSON.parse(JSON.stringify(commandMail(id)))),id)
+ for(const id of commandIds)assert.deepEqual(readCommand(JSON.parse(JSON.stringify(commandMail({command:id})))),{command:id})
  for(const bad of [null,'sit',{kind:'ask',command:'sit'},{kind:'pet-command',command:'toString'},{kind:'pet-command',command:3}])assert.equal(readCommand(bad),undefined)
 })
 test('a house visit never mistakes an order for a knock',()=>{
- for(const id of commandIds)assert.ok(!readVisit(commandMail(id)))
+ for(const id of commandIds)assert.ok(!readVisit(commandMail({command:id})))
 })
 test('attention lines five pets up beside the owner, all facing the same way',()=>{
  const line=[0,1,2,3,4].map(i=>petAct(order('attention'),owner,{x:0,z:0},i,12,1,flat))
