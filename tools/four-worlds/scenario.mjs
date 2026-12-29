@@ -40,6 +40,21 @@ export async function run(gameText){
  assert.equal((await enter('boksul','jinju')).code,401)
  assert.equal((await enter('dkrc','hyerin')).code,401)
 
+ // A person's own name is the same account as the English id, however a phone
+ // types it, and opens no other world or person.
+ const names={지원:'jiwon',예진:'yejin',서연:'seoyeon',범진:'beomjin',태영:'taeyoung',효선:'hyoseon',혜린:'hyerin',경민:'kyungmin',진주:'jinju'}
+ assert.deepEqual(Object.values(names).sort(),Object.keys(passwords).sort())
+ for(const [name,account] of Object.entries(names)){
+  const own=Object.keys(fourWorlds).find(w=>fourWorlds[w].members.includes(account))
+  for(const typed of [name,' '+name.normalize('NFD')+' ',account.toUpperCase()]){
+   const r=await enter(own,typed,passwords[account])
+   assert.equal(r.code,200,typed);assert.equal(r.headers['X-Island-Account'],account)
+  }
+ }
+ assert.equal((await enter('dkrc','지원',passwords.yejin)).code,401)
+ assert.equal((await enter('boksul','진주',passwords.jinju)).code,401)
+ for(const odd of ['없는이름','__proto__','constructor','지'.repeat(65),''])assert.equal((await enter('dkrc',odd,'wrong-password-123456')).code,401)
+
  // Everybody starts new in every world: 2,000 miles, and no old clothes, pets or money.
  const rooms=new Set()
  for(const [world,{members}] of Object.entries(fourWorlds)){
