@@ -1,4 +1,7 @@
 import {pilotReady} from '../server/world-entry.js'
+import {fourReady} from '../server/four-worlds/entry.js'
+import {fourRenew,failed} from '../server/four-worlds/requests.js'
+import {verifyFour} from '../server/four-worlds/token.js'
 import {saveKey} from '../server/profile-token.js'
 import {verifyWorldSession} from '../server/world-membership.js'
 import {worldLease} from '../server/world-storage.js'
@@ -17,9 +20,15 @@ export default async function world(req,res){
   if(scene&&accounts){
    try{if(await (await import('../server/account-scene/preview.mjs')).sceneWindowOpen())accounts.scene='server-hints-v1'}catch{}
   }
-  return res.status(200).end(JSON.stringify(accounts?{pilot:ready,accounts}:{pilot:ready}))
+  const four=await fourReady()
+  return res.status(200).end(JSON.stringify({pilot:ready,...(accounts?{accounts}:{}),...(four?{four}:{})}))
  }
  if(req.method!=='POST')return res.status(405).end()
+ const seat=verifyFour(req.headers?.authorization,saveKey())
+ if(seat){
+  try{return res.status(200).end(JSON.stringify(await fourRenew(saveKey(),seat)))}
+  catch(error){return failed(res,error)}
+ }
  const account=accountPreviewOperation(req.body)
  if(scene&&account?.op==='account-login'){
   try{

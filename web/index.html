@@ -602,7 +602,7 @@ const enter=form.querySelector('button[type=submit]')
 const worldPicker=document.getElementById('worldPicker')
 let pilotReady=false
 const world=()=>form.querySelector('input[name=world]:checked')?.value||'kkuik'
-fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(mountAccountEntry(v?.accounts,form))return;if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
+fetch('/api/world',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(mountFourWorlds(v?.four,form)||mountAccountEntry(v?.accounts,form))return;if(v?.pilot===true){pilotReady=true;worldPicker.hidden=!mode.hidden;for(const input of worldPicker.querySelectorAll('input[disabled]')){input.disabled=false;input.nextElementSibling.querySelector('small').textContent=input.value==='gang-park-park-min'?'친구 4명':'친구 3명'}}}).catch(()=>{})
 worldPicker.addEventListener('change',()=>{pass.value='';msg.textContent='';pass.focus()})
 function choose(group,seat){
  const picking=!!group

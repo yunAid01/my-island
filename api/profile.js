@@ -3,6 +3,7 @@ import {withRow} from '../server/village-rows.js'
 import {villageMail} from '../server/village-mail.js'
 import {giftOps,villageGifts} from '../server/village-gifts.js'
 import {gameIdentity} from '../server/world-access.js'
+import {fourProfile,failed} from '../server/four-worlds/requests.js'
 import {saveKey} from '../server/profile-token.js'
 import {validProfile} from '../server/profile-state.js'
 import {roomVisitOperation} from '../server/room-visit-grants.js'
@@ -33,6 +34,10 @@ export default async function profile(req,res){
   body=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
  if(!body||typeof body!=='object'||Array.isArray(body))return res.status(400).end()
+ if(member?.four){
+  try{const {code,data}=await fourProfile(key,member,body);return res.status(code).end(data===undefined?undefined:JSON.stringify(data))}
+  catch(error){return failed(res,error)}
+ }
  const saving=body.op==='save',post=body.op==='post'
  if(post&&!canPairPost(identity))return res.status(403).end()
  if(post&&Object.keys(body).length!==1)return res.status(400).end()
